@@ -45,6 +45,7 @@ is(Wx.map(x => x.d + ' ' + x.hm).join() === '2026-12-01 09:00,2026-12-03 09:00,2
   '매주 화·목 · 빠진 날(12/8) · 바뀐 회차(12/10 15시) · 끝(UNTIL) — ' + Wx.map(x => x.d.slice(5) + ' ' + x.hm).join(' / '));
 const X = N.parseIcs(ics(ev('UID:x\r\nSUMMARY:취소됨\r\nSTATUS:CANCELLED\r\nDTSTART;VALUE=DATE:20261203\r\n') + ev('UID:apexcrm-my-1\r\nSUMMARY:우리가 넣은 것\r\nDTSTART;VALUE=DATE:20261203\r\n')));
 is(N.expand(X, T, '2026-12-31').length === 0, '취소된 일정 · 우리가 넣은 apexcrm- 일정은 안 들여옴(겹침 방지)');
+is(N.expand(N.parseIcs(ics(ev('UID:biseo-todo-1\r\nSUMMARY:📋 할 일 3\r\nDTSTART;VALUE=DATE:20261203\r\n') + ev('UID:biseo-ab12\r\nSUMMARY:☀️ 브리핑\r\nDTSTART;TZID=Asia/Seoul:20261203T080000\r\n') + ev('UID:human2\r\nSUMMARY:사람 일정\r\nDTSTART;VALUE=DATE:20261203\r\n'))), T, '2026-12-31').map(x => x.t).join() === '사람 일정', 'PC 카톡 비서 일정(biseo-)은 안 들여옴 — 할 일 · 브리핑은 비서 몫');
 is(N.expand(N.parseIcs(ics(ev('UID:m\r\nSUMMARY:월급날\r\nDTSTART;VALUE=DATE:20260131\r\nRRULE:FREQ=MONTHLY\r\n'))), T, '2027-03-31').map(x => x.d).join() === '2026-12-31,2027-01-31,2027-03-31',
   '매달 31일 — 31일 없는 달(2월)은 건너뜀(지어내지 않음)');
 
@@ -148,7 +149,7 @@ function fakeNaver(opt) {
 
   /* ── [6] 되돌림 ────────────────────────────────────────────── */
   console.log('[6] 되돌림 — 고장 내면 이 자가 우나');
-  const N1 = coreOf(CORE.replace("if (!e.uid || e.uid.indexOf(UID_PRE) === 0 || e.st === 'CANCELLED') return;", "if (!e.uid || e.st === 'CANCELLED') return;"));
+  const N1 = coreOf(CORE.replace("e.uid.indexOf(UID_PRE) === 0 || e.uid.indexOf(SKIP_PRE) === 0", "e.uid.indexOf(SKIP_PRE) === 0"));
   is(N1.expand(X, T, '2026-12-31').length !== 0, 'apexcrm- 거름을 빼면 → 우리 일정이 다시 들어온다고 잡음');
   const w2 = N.desiredFrom([{ id: 'p1', d: '2026-12-01', t: '홍길동님 청구' }], [], { maskText: s => s, maskName: s => s }, T);
   is(leaks(w2[0].t), '가리기를 빼면 → 실명이 네이버로 간다고 잡음');

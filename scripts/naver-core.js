@@ -30,6 +30,9 @@ const NAVER = 'https://caldav.calendar.naver.com';
 const KV_ITEMS = 'apex_naver_cal_v1';      /* 앱이 읽는 칸 — 네이버 일정(가린 꼴 아님 · 본인 칸 · 본인만 읽음) */
 const KV_STATE = 'apex_naver_sync_v1';     /* 서버 기억 — 받아 둔 일정 · 보낸 일정의 지문 */
 const UID_PRE = 'apexcrm-';
+/* PC 카톡 비서가 넣는 일정(「📋 할 일 n」 하루 한 장 · ☀️/🌙 브리핑 · 시각 있는 할 일)은 안 들여옴 — 「내 캘린더」 에는 군더더기
+   (2026-11-29 카톡 비서 세션 요청 · 할 일은 비서 · CRM 약속·일정만 여기) */
+const SKIP_PRE = 'biseo-';
 const PAST_DAYS = 7, AHEAD_DAYS = 62;      /* 앞뒤 창 — 이 안의 것만 주고받음 */
 const MAX_WRITES = 40;                     /* 한 판에 네이버에 쓰는 수 */
 const DEFAULT_CAL = '개인 스케줄';
@@ -141,7 +144,7 @@ function expand(evs, from, to) {
   const over = {}, items = [];
   evs.forEach(e => { if (e.rid && e.uid) over[e.uid + '@' + e.rid] = 1; });
   evs.forEach(e => {
-    if (!e.uid || e.uid.indexOf(UID_PRE) === 0 || e.st === 'CANCELLED') return;
+    if (!e.uid || e.uid.indexOf(UID_PRE) === 0 || e.uid.indexOf(SKIP_PRE) === 0 || e.st === 'CANCELLED') return;
     const ds = e.rid ? ((e.s.d >= from && e.s.d <= to) ? [e.s.d] : []) : occurrences(e, from, to);
     ds.forEach(d => {
       if (!e.rid && over[e.uid + '@' + d]) return;
@@ -335,7 +338,7 @@ async function syncOnce(io) {
 }
 
 module.exports = {
-  NAVER, KV_ITEMS, KV_STATE, UID_PRE, PAST_DAYS, AHEAD_DAYS, MAX_WRITES, DEFAULT_CAL,
+  NAVER, KV_ITEMS, KV_STATE, UID_PRE, SKIP_PRE, PAST_DAYS, AHEAD_DAYS, MAX_WRITES, DEFAULT_CAL,
   kstYmd, addDays, parseIcs, occurrences, expand, buildIcs, hashOf, desiredFrom, apptsFrom,
   decodeXml, tag, responses, client, discover, syncOnce
 };
