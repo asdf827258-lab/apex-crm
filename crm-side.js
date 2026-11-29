@@ -140,10 +140,17 @@
   D.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('#dbBody .cus-open') : null; if (!b) return;
     var mm = /cusOpen\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!mm) return;
+    /* 👥 판 X609 — 고객 한 경로 ③: 앱 안이면 <b>앱의 고객 창 하나</b>로(부모 cshOpen — 이어진 분은 고객 창 · 아직이면 빠른 창).
+       부모가 그 배정 줄을 아직 못 읽었거나 앱 밖(단독 CRM)이면 아래 옆창 그대로. */
+    var P = app(mm[1]);
+    if (P) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); try { P.cshOpen('', mm[1]); } catch (e0) {} return; }
     var d = find(mm[1]); if (!can(d)) return;
     ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
     W.openDb(mm[1]);
   }, true);
+  function app(id) {
+    return T(function () { var P = W.parent; return (P && P !== W && typeof P.cshOpen === 'function' && typeof P.hdbRow === 'function' && P.hdbRow(id)) ? P : null; }, null);
+  }
 
   W.apexCsTab = function (tab) { var id = SIDE.id; if (!id || !MD[tab]) return; W[{ edit: 'openDb', call: 'openCall', card: 'cusOpen' }[tab]](id); };
   W.apexCsClose = function () { var t = SIDE.tab; if (t) W.closeModal(MD[t]); else off(); };
