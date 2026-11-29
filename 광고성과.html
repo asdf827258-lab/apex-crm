@@ -220,10 +220,28 @@ button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
     <div id="ladBody" class="lad"></div>
   </div>
 
+  <div class="card" id="setCard">
+    <h2>광고세트 &#183; 어디에 돈을 몰아주나</h2>
+    <p class="sub"><b>건당 비용이 싼 순서</b>입니다 &#8212; 광고 운영의 거의
+      전부가 비싼 세트를 끄고 싼 세트에 몰아주는 일입니다.
+      결과는 메타의 <b>잠재 고객(양식)</b> 수입니다.
+      <b>광고비를 모르면 건당 비용도 못 셉니다</b> &#8212; 그때는 비워 둡니다.</p>
+    <div class="tw"><table>
+      <thead><tr><th>세트</th><th>판단</th><th>결과</th><th>건당</th>
+        <th>하루예산</th><th>지출</th><th>노출</th><th>클릭</th></tr></thead>
+      <tbody id="bySet"></tbody>
+    </table></div>
+    <div id="setMsg"></div>
+  </div>
+
   <div class="card" id="hoCard">
     <h2>넘길 차례</h2>
-    <p class="sub">문의는 왔는데 <b>아직 설계사에게 안 넘어간 것</b>입니다.
-      넘기면 배정 DB(<b>dbs</b>)에 그대로 들어갑니다 — 쓰던 길 그대로입니다.</p>
+    <p class="sub">아직 <b>설계사에게 안 넘어간 사람</b>입니다 &#8212;
+      메타 양식으로 바로 들어온 <b>리드</b>와, 직원이 손으로 적은 <b>문의</b>를
+      한 곳에 모아 세웁니다. 넘기면 배정 DB(<b>dbs</b>)에 들어갑니다 &#8212;
+      쓰던 길 그대로입니다.
+      <b>리드는 이름&#183;연락처가 이미 적혀 있습니다</b> &#8212; 넘기고 나면
+      그 자리에서 지워지고 가린 이름만 남습니다.</p>
     <div id="hoBody"></div>
   </div>
 
@@ -368,7 +386,7 @@ async function load() {
   /* ⚠️ 못 셌으면 0 이 아니라 <b>모름</b>입니다 (1번) */
   ASSIGNED = (asg && !asg.error && typeof asg.count === "number") ? asg.count : null;
   draw(board.data || []);
-  await Promise.all([loadPlace(), loadReview(), hoLoad(), chgLoad()]);
+  await Promise.all([loadPlace(), loadReview(), hoLoad(), chgLoad(), setLoad()]);
   decide();
 }
 
@@ -392,13 +410,16 @@ function decide() {
    ★ 광고 판단은 <b>잴 수 있는 것</b>으로만 합니다. 꺼진 원천을 0 으로
      적으면 「노출이 없었다」 는 뜻이 되어 버립니다 — 모름과 0 은
      다릅니다 (1번). 그래서 칸마다 어디서 오는지와 켜졌나를 적습니다. */
-const SRC = { meta: null, place: null, review: null, chg: null };
+const SRC = { meta: null, place: null, review: null, chg: null,
+              set: null, lead: null };
 
 const SRC_DEF = [
   { k: "meta",   n: "광고비 · 노출 · 클릭", h: "메타 광고 토큰이 있어야 들어옵니다" },
   { k: "place",  n: "노출 자리별",          h: "migration_74_ad_place.sql" },
   { k: "review", n: "저녁 자가 점검",       h: "migration_75_ad_review.sql" },
-  { k: "chg",    n: "바꾼 것 기록",         h: "migration_88_ad_changes.sql" }
+  { k: "chg",    n: "바꾼 것 기록",         h: "migration_88_ad_changes.sql" },
+  { k: "set",    n: "광고세트 판",           h: "migration_89_ad_lead.sql" },
+  { k: "lead",   n: "메타 리드 양식",        h: "migration_89 + META_PAGE_TOKEN" }
 ];
 
 function readyDraw() {
@@ -426,9 +447,14 @@ const CALL = {
 };
 
 function adCall(o) {
-  const vis = Number(o["방문"] || 0), cta = Number(o["카톡"] || 0),
+  /* ⚠️ <b>모름과 0 은 다릅니다</b> (1번). 광고세트 줄에는 읽음·카톡이
+     <b>아예 없습니다</b> — 랜딩이 아니라 메타가 주는 수이기 때문입니다.
+     없는 것을 0 으로 읽으면 멀쩡한 세트에 「글이 안 읽힙니다」 가 붙습니다. */
+  const has = (k) => o[k] != null;
+  const vis = Number(o["방문"] || 0),
+        cta = has("카톡") ? Number(o["카톡"]) : null,
         inq = Number(o["문의"] || 0), sp = Number(o["지출"] || 0),
-        rd  = Number(o["읽음"] || 0);
+        rd  = has("읽음") ? Number(o["읽음"]) : null;
   if (vis < CALL.minVis)
     return { c: "cl-wait", t: "보류",
       why: "방문 " + n0(vis) + " — " + CALL.minVis + " 은 넘어야 비율을 믿습니다" };
@@ -441,7 +467,7 @@ function adCall(o) {
   if (cta === 0)
     return { c: "cl-fix", t: "문 고치기",
       why: "방문 " + n0(vis) + " 인데 상담 단추를 누른 사람이 0입니다" };
-  if (rd / vis < CALL.minRead)
+  if (rd != null && rd / vis < CALL.minRead)
     return { c: "cl-fix", t: "글 바꾸기",
       why: "4분의 1까지 읽은 사람 " + (100 * rd / vis).toFixed(0) + "% — 기준 " +
            (100 * CALL.minRead).toFixed(0) + "%" };
@@ -577,6 +603,87 @@ function todoDraw(sum, ads, assigned, hoWait) {
     ? T.map((x) => '<li' + (x.hot ? ' class="hot"' : "") + "><div><b>" + x.t + "</b>" +
         "<small>" + x.s + "</small></div></li>").join("")
     : '<li class="none">오늘 손댈 것이 없습니다. 숫자만 보십시오.</li>';
+}
+
+/* ── 광고세트 판 — Ads Manager 가 보여 주는 그 모양 ─────────────────
+   사장님 결정 2026-11-29 — 「1번으로 가자, 리드형식으로 가자」.
+
+   ★ 광고 운영의 거의 전부는 <b>건당 비용이 싼 세트에 몰아주고 비싼 세트를
+     끄는 일</b>입니다. 그래서 건당 비용 <b>싼 순서</b>로 세웁니다.
+   ⚠️ 판단은 <b>소재별과 같은 adCall</b> 이 내립니다 (5번). 광고세트에는
+     방문·읽음·카톡이 없으므로 <b>클릭을 「그 세트에서 온 사람」</b> 으로,
+     <b>결과를 문의</b>로 놓고 부릅니다. 없는 칸은 null 로 두어 adCall 이
+     「모름」 으로 다루게 합니다 — 0 으로 두면 멀쩡한 세트에 「글이 안
+     읽힙니다」 가 붙습니다 (1번). */
+let SET_LEADS = null;   /* 기간 안 리드 합 — 못 재면 null 입니다 */
+
+function setRow(o) {
+  /* 광고세트 한 줄을 판단하는 자가 아는 말로 옮깁니다 */
+  return { 방문: Number(o["클릭"] || 0), 문의: Number(o["결과"] || 0),
+           지출: Number(o["지출"] || 0), 읽음: null, 카톡: null };
+}
+
+async function setLoad() {
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  let rows = null;
+  try {
+    const { data, error } = await sb.from("ad_v_adset").select("*").gte("d", since);
+    if (error) throw error;
+    rows = data || [];
+  } catch (e) {
+    SRC.set = false;
+    SET_LEADS = null;
+    $("#bySet").innerHTML = '<tr><td colspan="8" class="muted">—</td></tr>';
+    $("#setMsg").innerHTML = adv("a-wn", "⚠️", "광고세트 판이 아직 안 섰습니다",
+      "<code>migration_89_ad_lead.sql</code> 을 Supabase 에서 한 번 돌리면 섭니다. " +
+      "숫자를 채우는 것은 그다음 — <b>메타 토큰</b>이 있어야 들어옵니다.");
+    return;
+  }
+  SRC.set = true;
+  setDraw(rows);
+}
+
+function setDraw(rows) {
+  const by = {};
+  rows.forEach((r) => {
+    const k = r["세트"] || "(세트 모름)";
+    const o = by[k] || (by[k] = { 세트이름: r["세트이름"] || k, 상태: r["상태"] || "",
+      하루예산: r["하루예산"], 지출: 0, 노출: 0, 클릭: 0, 결과: 0 });
+    if (r["하루예산"] != null) o.하루예산 = r["하루예산"];
+    if (r["상태"]) o.상태 = r["상태"];
+    ["지출", "노출", "클릭", "결과"].forEach((f) => o[f] += Number(r[f] || 0));
+  });
+  const ss = Object.entries(by);
+  SET_LEADS = ss.length ? ss.reduce((a, x) => a + x[1].결과, 0) : null;
+
+  /* 건당 비용 싼 순서. 못 재는 줄은 뒤로 — 지어낸 순서를 만들지 않습니다 */
+  const cpl = (o) => (o.지출 > 0 && o.결과 > 0) ? o.지출 / o.결과 : Infinity;
+  ss.sort((a, b) => {
+    const d = cpl(a[1]) - cpl(b[1]);
+    return d !== 0 && isFinite(d) ? d : b[1].결과 - a[1].결과;
+  });
+
+  $("#bySet").innerHTML = ss.length ? ss.map(([k, o]) => {
+    const unit = (o.지출 > 0 && o.결과 > 0) ? usd(o.지출 / o.결과)
+      : (o.결과 > 0 ? '<span class="muted">못 잼</span>' : "—");
+    const st = o.상태
+      ? '<span class="cl ' + (/ACTIVE/i.test(o.상태) ? "cl-up" : "cl-wait") + '">' +
+        esc(o.상태) + "</span> "
+      : "";
+    return "<tr><td>" + st + esc(o.세트이름) + "</td>" +
+      "<td>" + callCell(setRow(o)) + "</td>" +
+      "<td>" + n0(o.결과) + "</td><td>" + unit + "</td>" +
+      "<td>" + (o.하루예산 != null ? usd(o.하루예산) : '<span class="muted">못 잼</span>') + "</td>" +
+      "<td>" + (o.지출 > 0 ? usd(o.지출) : '<span class="muted">못 잼</span>') + "</td>" +
+      "<td>" + n0(o.노출) + "</td><td>" + n0(o.클릭) + "</td></tr>";
+  }).join("") : '<tr><td colspan="8" class="muted">기간 안에 광고세트 숫자가 없습니다.</td></tr>';
+
+  $("#setMsg").innerHTML = ss.length
+    ? ""
+    : adv("a-wn", "🔌", "광고세트 숫자가 비어 있습니다",
+        "표는 섰는데 채울 수가 없습니다 — <b>메타 토큰</b>이 들어오면 " +
+        "세트 이름 · 결과 · 건당 비용 · 예산이 여기 찍힙니다. " +
+        "<b>0 이라고 적지 않았습니다</b> — 안 썼다는 뜻이 되어 버립니다.");
 }
 
 /* ── 바꾼 것 · 그 뒤 어땠나 ──────────────────────────────────────
@@ -797,16 +904,44 @@ function bar(v, mx) {
 let HO_FP = [];   /* 설계사 목록 — 한 번만 받습니다 (7번) */
 
 async function hoLoad() {
+  /* ★ 넘길 사람은 두 곳에서 옵니다 — 메타 양식 리드(ad_leads)와 직원이 손으로
+       적은 문의(ad_inquiries). <b>칸을 둘로 나누지 않습니다</b> — 두 줄기를
+       한 목록으로 모아 한 단추로 넘깁니다 (5번. 두 자리에 두면 한쪽을
+       잊습니다).
+     ★ 리드에는 <b>이름·연락처가 이미 적혀 있습니다</b>. 직원이 다시 적지
+       않도록 칸에 미리 채워 둡니다. */
   let rows = null;
   try {
     const { data, error } = await sb.from("ad_inquiries")
       .select("*").eq("stage", "inq").order("at", { ascending: true }).limit(50);
     if (error) throw error;
-    rows = data || [];
+    rows = (data || []).map((x) => ({
+      src: "inq", id: "q" + x.id, raw: x, at: x.at,
+      from: x.channel || "", code: x.creative_code || "", memo: x.memo || "",
+      nm: "", ph: "", rg: ""
+    }));
   } catch (e) {
     $("#hoBody").innerHTML = adv("a-bad", "⚠️", "문의를 못 읽었습니다", esc(e.message || e));
     return;
   }
+  /* 리드 — 표가 아직 없거나 볼 권한이 없으면 <b>조용히 건너뜁니다</b>.
+     문의 쪽은 그대로 서야 하니까요. 못 읽었다는 것은 원천 칸이 말합니다. */
+  try {
+    const { data, error } = await sb.from("ad_leads")
+      .select("*").eq("stage", "new").order("at", { ascending: true }).limit(50);
+    if (error) throw error;
+    SRC.lead = true;
+    (data || []).forEach((x) => rows.push({
+      src: "lead", id: "l" + x.id, raw: x, at: x.at,
+      from: "메타 양식" + (x.form_name ? " · " + x.form_name : ""),
+      code: x.creative_code || "",
+      memo: [x.adset_name ? "세트 " + x.adset_name : "",
+             x.answers ? Object.keys(x.answers).map(
+               (k) => k + " — " + x.answers[k]).join(" · ") : ""].filter(Boolean).join(" · "),
+      nm: x.full_name || "", ph: x.phone || "", rg: x.region || ""
+    }));
+  } catch (e) { SRC.lead = false; }
+  rows.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   if (!HO_FP.length) {
     try {
       const { data } = await sb.from("profiles")
@@ -840,17 +975,20 @@ function hoHtml(rows) {
   return rows.map((r) => {
     const d = hoDays(r.at);
     const old = d >= 2;
+    const tag = r.src === "lead"
+      ? '<span class="cl cl-up">리드</span> '
+      : '<span class="cl cl-keep">문의</span> ';
     return '<div class="adv ' + (old ? "a-bad" : "a-wn") + '" style="display:block">' +
-      '<b>' + esc(String(r.at).slice(0, 10)) + '</b> · ' +
-      esc(r.channel || "(들어온 곳 모름)") +
-      (r.creative_code ? " · 소재 " + esc(label(r.creative_code)) : "") +
+      tag + '<b>' + esc(String(r.at).slice(0, 10)) + '</b> · ' +
+      esc(r.from || "(들어온 곳 모름)") +
+      (r.code ? " · 소재 " + esc(label(r.code)) : "") +
       (old ? ' <b style="color:#DC2626">' + d + '일째</b>' : "") +
       (r.memo ? '<p>' + esc(r.memo) + "</p>" : "") +
       '<div class="row" style="margin-top:10px">' +
       '<label>고객 이름 <span class="muted">배정 DB에 들어갑니다</span>' +
-      '<input id="hoNm' + r.id + '" placeholder="홍길동"></label>' +
-      '<label>연락처 <input id="hoPh' + r.id + '" placeholder="010-0000-0000"></label>' +
-      '<label>지역 <input id="hoRg' + r.id + '" placeholder="순천"></label>' +
+      '<input id="hoNm' + r.id + '" value="' + esc(r.nm) + '" placeholder="홍길동"></label>' +
+      '<label>연락처 <input id="hoPh' + r.id + '" value="' + esc(r.ph) + '" placeholder="010-0000-0000"></label>' +
+      '<label>지역 <input id="hoRg' + r.id + '" value="' + esc(r.rg) + '" placeholder="순천"></label>' +
       '<label>설계사 <select id="hoFp' + r.id + '">' + sel + "</select></label>" +
       '<label>&nbsp;<button id="hoGo' + r.id + '">설계사에게 넘김</button></label>' +
       "</div></div>";
@@ -874,16 +1012,28 @@ async function hoSend(r) {
       customer_name: nm,
       phone: (document.getElementById("hoPh" + r.id).value || "").trim() || null,
       region: (document.getElementById("hoRg" + r.id).value || "").trim() || null,
-      report_name: "광고 문의",
-      memo: [r.memo, r.creative_code ? "소재 " + r.creative_code : "",
-             r.channel ? "유입 " + r.channel : ""].filter(Boolean).join(" · ") || null
-    }]);
+      report_name: r.src === "lead" ? "광고 리드" : "광고 문의",
+      memo: [r.memo, r.code ? "소재 " + r.code : "",
+             r.from ? "유입 " + r.from : ""].filter(Boolean).join(" · ") || null
+    }]).select("id");
     if (e1) throw e1;
-    /* ② 그 다음에 문의 줄을 닫습니다 */
-    const { error: e2 } = await sb.from("ad_inquiries")
-      .update({ stage: "배정", matched: true, alias: osMaskNm(nm), updated_at: new Date().toISOString() })
-      .eq("id", r.id);
-    if (e2) throw e2;
+    /* ② 그 다음에 들어온 줄을 닫습니다. 줄기마다 닫는 자리가 다릅니다. */
+    if (r.src === "lead") {
+      /* ★ 리드 줄에서는 <b>실명·연락처를 지우고</b> 가린 이름만 남깁니다 —
+           넘긴 뒤에도 두 곳에 실명이 남아 있지 않게 (3번) */
+      const { error: e2 } = await sb.from("ad_leads").update({
+        stage: "배정", alias: osMaskNm(nm),
+        full_name: null, phone: null, email: null,
+        updated_at: new Date().toISOString()
+      }).eq("id", r.raw.id);
+      if (e2) throw e2;
+    } else {
+      const { error: e2 } = await sb.from("ad_inquiries")
+        .update({ stage: "배정", matched: true, alias: osMaskNm(nm),
+                  updated_at: new Date().toISOString() })
+        .eq("id", r.raw.id);
+      if (e2) throw e2;
+    }
   } catch (e) {
     btn.disabled = false;
     $("#hoBody").insertAdjacentHTML("afterbegin",
