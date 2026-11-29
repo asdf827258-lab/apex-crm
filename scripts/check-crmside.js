@@ -47,18 +47,26 @@ head('[5] 이름 단추 — 손으로 누를 때 · 내 고객만');
 is(/closest\('#dbBody \.cus-open'\)/.test(code) && /if \(!can\(d\)\) return;/.test(code) && /W\.openDb\(mm\[1\]\)/.test(code) && /, true\);/.test(code), '명단 이름 단추 → 내 고객이면 ✏️ 고치기(옆창) · 아니면 예전처럼 고객 한 장');
 is(/class="cus-open" onclick="cusOpen\('\$\{d\.id\}'\)"/.test(HTML), 'CRM 이름 단추 꼴(.cus-open · cusOpen(id))이 그대로');
 
-head('[6] 홈 → CRM 그분 옆창');
+head('[6] 홈 · CRM 이름 → 앱 고객 창 하나(판 X609) · 주소 ?open= 은 그대로');
 is(/W\.apexCrmSide = function \(id, tab\)/.test(code) && /get\('open'\)/.test(code) && /W\.apexCrmReady\(\)/.test(code), 'window.apexCrmSide · 주소 ?open= (CRM 이 다 읽은 뒤 — apexCrmReady)');
 is(/window\.apexCrmReady=function/.test(HTML), 'CRM 이 「다 읽었나」 를 답한다(apexCrmReady)');
-const CS = HV.slice(HV.indexOf('  function crmSide(id)'), HV.indexOf('  function nmGo('));
-is(CS.length > 300 && /g\.go\('crm'\)/.test(CS) && /w\.apexCrmSide\(id\)/.test(CS) && /w\.apexCrmReady\(\)/.test(CS) && /\+\+n > 48/.test(CS) && /g\.hdbOpen\(id\)/.test(CS) && /if \(crmOk\(id\)\) \{ crmSide\(id\); return; \}/.test(CS),
-  '홈 이름 → DB 통합 CRM 을 열고 그분 옆창 · 12초 안에 못 열면 예전 홈 고치기 창(hdbOpen)');
+/* 👥 판 X609 — 고객 한 경로 ③: 홈 이름 · CRM 명단 이름 모두 <b>앱의 고객 창 하나</b>(cshOpen). 옆창은 앱 밖(단독 CRM)에서만 */
+const CS = HV.slice(HV.indexOf('  function crmGo(id, key) {'), HV.indexOf('  function nmGo('));
+is(CS.length > 100 && /g\.cshOpen\('', id\)/.test(CS) && !/apexCrmSide|go\('crm'\)/.test(CS),
+  '홈 이름 → 앱의 고객 창(cshOpen · 판 X609) — DB 통합 CRM 옆창으로 안 보냄');
+is(/var P = app\(mm\[1\]\);\s*if \(P\) \{[^}]*P\.cshOpen\('', mm\[1\]\);/.test(code) && /typeof P\.cshOpen === 'function' && typeof P\.hdbRow === 'function' && P\.hdbRow\(id\)/.test(code),
+  'CRM 명단 이름 → 앱 안이면 부모 cshOpen(같은 고객 창) · 부모가 그 줄을 못 읽었거나 단독 CRM 이면 옆창 그대로');
 
 head('[7] 옆창이 읽는 CRM 함수 이름');
 const READ = ['stageOf', 'nextAppt', 'fmt', 'sgNextOf', 'sgUp', 'getCalls', 'srcOf', 'report', 'copyText', 'canEditDb', 'goPage'];
 const gone = READ.filter(n => !new RegExp('(async\\s+)?function\\s+' + n + '\\s*\\(').test(HTML));
 is(gone.length === 0, gone.length ? ('CRM 에서 사라진 이름 — ' + gone.join(' · ')) : '열한 개(' + READ.join(' · ') + ')가 그대로');
 is(['dbModal', 'callModal', 'cusModal', 'customerName', 'dbBody'].every(id => HTML.indexOf('id="' + id + '"') > 0), '창 세 개 · 명단 자리 id 가 그대로');
+
+head('[8] 🚪 문 — 앱 안 CRM 위 「👥 고객」 (판 X610 · 고객 한 경로 ④)');
+is(/function door\(\)/.test(code) && /typeof W\.parent\.go === 'function'/.test(code) && /P\.go\('clients'\)/.test(code) && /D\.querySelector\('\.top-actions'\)/.test(code) && /getElementById\('csCust'\)/.test(code),
+  '앱 안일 때만 위 단추 줄 맨 앞에 「👥 고객」 → 앱 고객 화면(go clients) · 한 번만 · 단독 CRM 은 안 붙임');
+is(/<div class="top-actions">/.test(HTML), 'CRM 위 단추 줄(.top-actions) 자리가 그대로');
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ CRM 고객 옆창은 있던 창을 옆으로 옮기기만 하고, 저장은 있던 그대로입니다');
 process.exit(bad ? 1 : 0);

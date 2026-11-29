@@ -3224,6 +3224,9 @@ body.insight-mode #insightScreen{display:block;}
 <script src="hm-door.js"></script>
 <script src="hm-tamsg.js"></script>
 <script src="home-v2.js"></script>
+<!-- 💬 팀원 약속 비서 (판 X577) — 늦음·놓칠 뻔·이름 가리기는 promise-rule.js 한 곳(서버 알람도 같은 파일) · 화면은 my-promise.js -->
+<script src="promise-rule.js"></script>
+<script src="my-promise.js"></script>
 <script src="cus-v2.js"></script>
 <script src="msg-v2.js"></script>
 <script src="cal-v2.js"></script>
@@ -22365,8 +22368,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-29 18:50';
-var APP_BUILD_NOTE='📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X607~X611 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X611) · 먼저 나간 <b>지점장 팀원 고객 고치기(판 X605)</b>와 <b>제안서 읽기 한화 꼴(판 X606)</b> 도 그대로 들어 있습니다.';
+var APP_BUILD='2026-11-29 20:35';
+var APP_BUILD_NOTE='📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X612~X616 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X616) · 먼저 나간 <b>판 X609 까지</b>도 그대로 들어 있습니다.';
 
 
 
@@ -82281,7 +82284,8 @@ function renderClientsPage(){
     '</div></div>';
   }
   cmCss();
-  if(OSC.view==='detail'&&OSC.current)return osClientDetailHtml(OSC.current);
+  /* 🖥 판 X608 — PC 는 왼쪽 명단 · 오른쪽 고객 창(cus-v2.js 의 나란히 · 빈 글이면 예전 그대로) */
+  if(OSC.view==='detail'&&OSC.current){ var cwh=osClientDetailHtml(OSC.current); try{ if(typeof cusV2Split==='function'){ var cws=cusV2Split(cwh); if(cws)return cws; } }catch(eSp){} return cwh; }
   /* 👥 새 고객 목록(시안 9차 · 판 X515 · cus-v2.js) — 빈 글이면 아래 예전 고객 365일 */
   try{ if(typeof cusV2ListPage==='function'){ var v2l=cusV2ListPage(); if(v2l)return v2l; } }catch(eV2l){}
   /* ⚠ 2026-09-26 · <b>이 화면도 왼쪽 여백이 0</b> 이었습니다. .osc-wrap 은
