@@ -126,13 +126,14 @@ function fakeNaver(opt) {
   /* ── [3b] 📋 할 일 → 네이버 (사업단장 「폰으로 APEX 할 일에다가만 하면 되는거고?」) ── */
   console.log('[3b] 📋 할 일 → 네이버');
   const TD = [{ id: 'a1', text: '홍길순님 서류 010-1234-5678', cat: '업무지원', due: '2026-12-01', time: '15:00' },
-    { id: 'b2', text: '끝낸 일', cat: '개인', due: '2026-12-02', done: true }, { id: 'c3', text: '날짜 없는 일' }];
+    { id: 'b2', text: '끝낸 일', cat: '개인', due: '2026-12-02', time: '09:00', done: true }, { id: 'c3', text: '날짜 없는 일' },
+    { id: 'd4', text: '시각 없는 할 일', cat: '행정', due: '2026-12-01' }];
   const G = fakeNaver();
   const tf = h => (G.files['/cal/me/home/' + h + '.ics'] || {}).d || '';
   const t1 = await N.syncOnce({ dav: G.dav, today: T, state: {}, plans: P, appts: [], todos: TD, M });
   is(t1.report.put === 3 && /SUMMARY:🤝 홍\*순님 서류 010-\*\*\*\*-\*\*\*\*/.test(tf('apexcrm-todo-a1')) && /T150000/.test(tf('apexcrm-todo-a1')) &&
-    /SUMMARY:✓ 🏠 끝낸 일/.test(tf('apexcrm-todo-b2')) && !tf('apexcrm-todo-c3') && !leaks(tf('apexcrm-todo-a1')),
-    '날짜 있는 할 일 → 네이버(시각 · 칸 그림 · 이름 · 전화 가림) · 끝낸 것은 ✓ · 날짜 없는 것은 안 보냄');
+    /SUMMARY:✓ 🏠 끝낸 일/.test(tf('apexcrm-todo-b2')) && !tf('apexcrm-todo-c3') && !tf('apexcrm-todo-d4') && !leaks(tf('apexcrm-todo-a1')),
+    '시각 있는 할 일(= 일정)만 네이버로(시각 · 칸 그림 · 이름 · 전화 가림) · 끝낸 것은 ✓ · 날짜 없는 것 · 시각 없는 것은 안 보냄(비서 「할 일」 위젯 몫)');
   G.log.length = 0;
   const t2 = await N.syncOnce({ dav: G.dav, today: T, state: t1.state, plans: [], appts: [], todos: [Object.assign({}, TD[0], { done: true })], M, noPull: true, only: N.TODO_PRE });
   is(t2.report.put === 1 && t2.report.del === 1 && /SUMMARY:✓ 🤝/.test(tf('apexcrm-todo-a1')) && !tf('apexcrm-todo-b2') && !!tf('apexcrm-my-p1') &&

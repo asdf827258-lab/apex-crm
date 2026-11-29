@@ -230,6 +230,9 @@ function desiredTodos(todos, M, today) {
     if (!t || !t.id || !/^\d{4}-\d{2}-\d{2}$/.test(due) || due < from || due > to) return;
     const id = String(t.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); if (!id) return;
     const hm = /^\d{2}:\d{2}$/.test(String(t.time || '')) ? t.time : '';
+    /* ★ 시각 있는 할 일(= 일정)만 — 시각 없는 할 일은 PC 비서가 네이버 「할 일」(VTODO · 폰 홈 화면 위젯)로 올리고 있어
+         여기서 또 일정으로 넣으면 같은 일이 두 번 섭니다 (2026-11-29 카톡 비서 세션과 나눔: 할 일=비서 위젯 · 일정=서버) */
+    if (!hm) return;
     out.push({ uid: TODO_PRE + id, d: due, hm: hm, t: ((t.done ? '✓ ' : '') + (TODO_IC[t.cat] || '📋') + ' ' + mask(t.text)).replace(/\s+/g, ' ').trim().slice(0, 80) });
   });
   return out;
