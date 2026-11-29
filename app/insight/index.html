@@ -1209,9 +1209,13 @@ const AN_TOP = 30;
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const AN_TOKEN = 'apex_002fbc8f3bb28d94ccfb6727a94c4f876f8b3d56';   // CRM APEX_CONFIG.appToken (공개값, /api/gemini 용)
 const slugOf = p => ((D.companies || []).find(c => c.company === p.company) || {}).slug || '';
-/* 🏛 사람이 받아야 하는 공시실(판 X613) — 웹 방화벽·암호화 화면 같은 <b>보호 장치</b>가 있어 서버가 못 연다. 우회하지 않는다.
+/* 🏛 사람이 받아야 하는 공시실(판 X613) — 서버가 못 여는 곳. 우회하지 않는다.
+   · 보호 장치(웹 방화벽·암호화 화면): 한화손보 · 메리츠 · 푸본현대
+   · 클라우드 서버에서 안 열림(국내 PC 에선 열림 — 2026-11-29 서울 서버·Netlify 둘 다 시험): DB생명(TLS) · AIG손보(무응답)
    설계사가 자기 브라우저로 공시실에서 받아 「📄 약관 PDF 고르기」 로 넣는다(파일은 이 화면에서만 읽고 어디에도 안 올림). */
 const AN_PUB = {
+  'db-life': ['https://www.idblife.com/notice/product/sale', '판매중 상품 → 상품명 검색 → 약관(주계약·특약)'],
+  'aig-fire': ['https://www.aig.co.kr/wo/dpwot001.html?menuId=MS702', '보험약관 → 상품명 검색 → 약관 받기'],
   'hanwha-fire': ['https://www.hwgeneralins.com/notice/ir/product-ing01.do', '장기보험 「상해/질병」 → 상품 → 판매기간 → 보험약관'],
   'meritz-fire': ['https://www.meritzfire.com/disclosure/product-announcement/product-list.do', '상품종류(내Mom대로·통합간편은 「상해보험」) → 상품 → 약관'],
   'fubon-hyundai-life': ['https://www.fubonhyundai.com/', '맨 아래 「공시실」 → 상품공시실 「상품목록」 → 판매중 → 상품명 검색 → 약관']
@@ -1230,14 +1234,11 @@ function anInit() {
     (r.data || []).forEach(x => { const p = byId(x.product_id); if (p && !p.terms && x.terms) { p.terms = x.terms; p.terms._live = { by: x.analyzer_name, at: x.analyzed_at, src: x.source_title }; n++; } });
     if (n) anRefresh();
   }); });
-  // 서울 서버 함수(26곳) + Node 중계(DB생명·AIG 처럼 서울 서버에선 안 열리는 곳 — 판 X613)
-  Promise.all([anFn({ action: 'companies' }).catch(() => ({})), anFn({ action: 'companies', via: 'node' }).catch(() => ({}))])
-    .then(([a, b]) => { AN.node = b.slugs || []; AN.slugs = [...new Set([...(a.slugs || []), ...AN.node])]; anRefresh(); });
+  anFn({ action: 'companies' }).then(j => { AN.slugs = j.slugs || []; anRefresh(); }).catch(() => { AN.slugs = []; });
 }
 const anTok = () => { try { return AN.w.OS.session.access_token; } catch (e) { return ''; } };
 function anFn(body, raw) {
-  const node = body.via === 'node' || (!!body.slug && (AN.node || []).includes(body.slug));   // 같은 규격 · 다른 서버(netlify/functions/yakgwan-node.mjs)
-  return fetch(node ? '/api/yakgwan-node' : AN.url + '/functions/v1/insight-yakgwan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + anTok(), apikey: AN.key }, body: JSON.stringify(body) })
+  return fetch(AN.url + '/functions/v1/insight-yakgwan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + anTok(), apikey: AN.key }, body: JSON.stringify(body) })
     .then(r => { if (raw) return r; return r.json().then(j => { if (!r.ok) throw new Error(j.error || ('서버 ' + r.status)); return j; }); });
 }
 function anRefresh() {
@@ -1249,7 +1250,7 @@ function anHTML(p) {
   if (!AN.sb) return '';
   const auto = !AN.slugs || AN.slugs.includes(slugOf(p));
   return `<button class="btn w" style="margin-top:10px" onclick="anStart(['${p.id}'])">🔎 약관 분석하기</button>
-    <div class="note">${auto ? '공시실에서 약관을 받아 읽고, 지급기준 5줄을 원문 그대로 대조해 채워요. 1~2분 걸려요.' : AN_PUB[slugOf(p)] ? '이 회사 공시실은 보호 장치가 있어 자동으로 못 열어요 — 누르면 공시실 여는 단추와 「약관 PDF 고르기」 가 나와요.' : '이 회사 공시실은 아직 자동으로 못 열어요 — 누르면 받아 둔 약관 PDF 를 고를 수 있어요.'}</div>`;
+    <div class="note">${auto ? '공시실에서 약관을 받아 읽고, 지급기준 5줄을 원문 그대로 대조해 채워요. 1~2분 걸려요.' : AN_PUB[slugOf(p)] ? '이 회사 공시실은 서버에서 자동으로 못 열어요 — 누르면 공시실 여는 단추와 「약관 PDF 고르기」 가 나와요.' : '이 회사 공시실은 아직 자동으로 못 열어요 — 누르면 받아 둔 약관 PDF 를 고를 수 있어요.'}</div>`;
 }
 const anWhen = t => { try { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${('0' + d.getHours()).slice(-2)}:${('0' + d.getMinutes()).slice(-2)}`; } catch (e) { return ''; } };
 function anLiveNote(t) {
@@ -1390,7 +1391,7 @@ async function anDownload(slug, ref) {
 function anPickFile(p) {
   return new Promise(res => {
     anUI('', null, `<div class="an-l">약관 PDF 를 골라 주세요 — ${esc(p.company)} 공시실(상품공시 → 판매상품 → 약관)에서 받은 파일이면 돼요. 파일은 이 화면에서만 읽고 어디에도 올리지 않아요.</div>
-      ${AN_PUB[slugOf(p)] ? `<a class="btn g w" style="display:flex;align-items:center;justify-content:center;margin-top:10px;text-align:center" href="${AN_PUB[slugOf(p)][0]}" target="_blank" rel="noopener">🏛 ${esc(p.company)} 공시실 열기</a><div class="note">${esc(AN_PUB[slugOf(p)][1])} — 받은 파일을 아래에서 고르세요.</div>` : ''}
+      ${AN_PUB[slugOf(p)] ? `<a class="btn g w" style="display:flex;align-items:center;justify-content:center;margin-top:10px;text-align:center;text-decoration:none;color:var(--t-ink)" href="${AN_PUB[slugOf(p)][0]}" target="_blank" rel="noopener">🏛 ${esc(p.company)} 공시실 열기</a><div class="note">${esc(AN_PUB[slugOf(p)][1])} — 받은 파일을 아래에서 고르세요.</div>` : ''}
       <label class="btn w" style="display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer">📄 약관 PDF 고르기<input type="file" accept="application/pdf,.pdf" id="anFile" style="display:none"></label>
       <button class="btn g w" style="margin-top:8px" onclick="anClose()">그만두기</button>`);
     const inp = $('anFile');

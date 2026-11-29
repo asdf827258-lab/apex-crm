@@ -122,7 +122,3 @@
   from = "/s/:code"
   to = "/.netlify/functions/shortlink?c=:code"
   status = 200
-
-# 🧭 약관 분석 Node 중계(판 X613) — 어댑터 파일을 import 로 묶는다
-[functions."yakgwan-node"]
-  node_bundler = "esbuild"
