@@ -1614,7 +1614,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .ppt input[type=checkbox]{width:20px;height:20px}
 .ppt tr.off td{opacity:.45}
 .ppt i{font-style:normal;color:var(--gy2);font-size:12px}
-/* 판 X605 — 못 읽은 줄은 빨간 칸에 원문 그대로 */
+/* 판 X606 — 못 읽은 줄은 빨간 칸에 원문 그대로 */
 .ppmiss{margin:0 0 10px;border:2px solid #E5484D;background:#FFF5F5;border-radius:12px;padding:10px 14px;font-size:13px;color:#191F28}
 .ppmiss>b.h{display:block;color:#B4232A;font-size:14px;margin-bottom:4px}.ppmiss ol{margin:6px 0 0;padding-left:22px}.ppmiss li{margin:3px 0;line-height:1.5}
 .ppmiss li code{font-family:inherit;background:#fff;border:1px solid #F3C2C4;border-radius:6px;padding:1px 6px;word-break:break-all}.ppmiss li i{font-style:normal;color:#B4232A;font-weight:700;margin-left:6px}
@@ -9397,7 +9397,7 @@ function ppMoney(line){var out=[],re=new RegExp(PP_TOK.source,'g'),m;
   while((m=re.exec(line))){var s=m[0];if(/^\$/.test(s)){out.push({t:s.replace(/\s/g,''),v:null,usd:parseFloat(s.replace(/[$,\s]/g,'')),i:m.index});continue;}
     var v=ppKr(s);if(v!==null)out.push({t:s.replace(/\s/g,''),v:v,i:m.index});}
   return out;}
-/* ── 판 X605 — 한화손해보험 제안서 꼴 · 못 읽은 줄은 「못 읽음」 으로 (사장님 말씀 2026-11-29
+/* ── 판 X606 — 한화손해보험 제안서 꼴 · 못 읽은 줄은 「못 읽음」 으로 (사장님 말씀 2026-11-29
    「제안서 단어 못 읽는것들 한화손해보험같은 경우는 글씨가 달라서 못 읽는것들은 못 읽었다고 체크해서 알려줘」) ──────────
    이 PC 의 PDF 161개(한화손보 7부 포함)를 같은 pdf.js 로 뽑아 보니 <b>글꼴 때문에 깨진 글자는 0건</b>이었다.
    한화에서 틀린 것은 글자가 아니라 <b>표 꼴</b>이었다 —
@@ -9541,7 +9541,7 @@ var PP_RULES=[
  [/암.{0,6}수술/, 'canSurg', 'surg-c'],
  /* ── 암 진단 ── */
  [/(통합암|부위별암|기관별암|암\(?부위)/, 'cancerI', 'cancer-all'],
- [/암진단.{0,4}\(?유사암(을)?제외|일반암.{0,4}진단|^일반암|^암\([^()]*유사암[^()]*제외\)\s*진단/, 'cancer', 'cancer'],   /* 판 X605 — 한화 「암(4대유사암제외)진단비」 는 일반암 */
+ [/암진단.{0,4}\(?유사암(을)?제외|일반암.{0,4}진단|^일반암|^암\([^()]*유사암[^()]*제외\)\s*진단/, 'cancer', 'cancer'],   /* 판 X606 — 한화 「암(4대유사암제외)진단비」 는 일반암 */
  [/(재진단암|재발암|계속받는암|두번째암)/, 'cancerR', 'cancer-re'],
  [/전이암/, 'cancerM', 'cancer-re'],
  [/(고액암|고액치료비암|특정고액|특정암진단)/, 'cancerH', 'cancer-high'],
@@ -9654,7 +9654,7 @@ function ppBase(raw){
   return t.replace(/_?[1-5]종/g,'').replace(/일반상해|상해|질병|재해|일반/g,'').replace(/III|II|I|Ⅲ|Ⅱ|Ⅰ/g,'').replace(/plus/ig,'').replace(/^\d+/,'');}
 function ppGroup(rows){
   rows.forEach(function(r){r.on=false;r.dup=false;r.why='';r.x2=false;});
-  /* 판 X605 — 같은 담보 · 같은 금액이 <b>다른 표</b>에 또 나오면(DB 「가입담보 요약」 + 「<< 상해보장 내용 >>」) 한 번만 — 하나씩 짝지어 뒤의 것을 접는다 */
+  /* 판 X606 — 같은 담보 · 같은 금액이 <b>다른 표</b>에 또 나오면(DB 「가입담보 요약」 + 「<< 상해보장 내용 >>」) 한 번만 — 하나씩 짝지어 뒤의 것을 접는다 */
   /* 머리줄이 같은 표는 쪽만 넘어간 <b>같은 표</b>다 — 짝짓지 않는다(KB 생보는 쪽마다 같은 머리줄).
      이름도 맞아야 한다 — 같은 칸 · 같은 금액인 앞 표의 줄 가운데 <b>이름이 가장 닮은</b> 것과만 짝짓는다(두 글자씩 겹친 비율 0.45 이상).
      통합암 28종처럼 금액이 다 같아도 이름(괄호 안)이 다르면 서로 다른 담보다 */
@@ -9669,7 +9669,7 @@ function ppGroup(rows){
     var g=G[k],plain=g.filter(function(r){return !PP_COND.test((''+r.raw).split(' · ')[0]);});
     if(plain.length&&plain.length<g.length)g.forEach(function(r){if(plain.indexOf(r)<0){r.dup=true;r.why='cond';}});
     var cl=[];
-    (plain.length?plain:g).forEach(function(r){var b=r.grp?('묶음:'+r.grp):ppBase(r.raw),c=null;   /* 판 X605 — 한 묶음(「- 」 세부 줄)의 같은 칸은 서로 대신하는 것 — 큰 것 하나 */
+    (plain.length?plain:g).forEach(function(r){var b=r.grp?('묶음:'+r.grp):ppBase(r.raw),c=null;   /* 판 X606 — 한 묶음(「- 」 세부 줄)의 같은 칸은 서로 대신하는 것 — 큰 것 하나 */
       for(var i=0;i<cl.length&&!c;i++)if(cl[i].b.indexOf(b)>=0||b.indexOf(cl[i].b)>=0)c=cl[i];
       if(c){c.m.push(r);if(b.length<c.b.length)c.b=b;}else cl.push({b:b,m:[r]});});
     cl.forEach(function(c){c.top=c.m.reduce(function(a,r){return r.v>a.v?r:a;});});
@@ -9731,7 +9731,7 @@ function ppParse(txt,fname,ocr){
   /* 담보 — 표에서만 */
   /* 사진(글자 인식)은 칸이 섞여 표 머리를 믿을 수 없다 — 줄 단위로 */
   var T=ocr?[]:ppTables(lines,/한화손해/.test(o.co));o.miss=(T.miss||[]).slice();o.bundle=(T.bundle||[]).map(function(r){return r.raw;});if(!T.length){T=ppLoose(lines);o.loose=true;}
-  /* 판 X605 — 글꼴이 숨긴 글자(U+E000~F8FF · 깨짐표)는 몇 개인지 세고, 그 글자가 든 줄은 원문 그대로 「못 읽은 줄」 에 */
+  /* 판 X606 — 글꼴이 숨긴 글자(U+E000~F8FF · 깨짐표)는 몇 개인지 세고, 그 글자가 든 줄은 원문 그대로 「못 읽은 줄」 에 */
   o.garb=(all.match(/[\uE000-\uF8FF\uFFFD]/g)||[]).length;
   if(o.garb)lines.forEach(function(L){if(PP_GARB.test(L)&&o.miss.length<60&&!o.miss.some(function(m){return m.raw===L.slice(0,140);}))o.miss.push({raw:L.slice(0,140),why:'글꼴이 글자를 숨겨 깨졌습니다'});});
   ppBenefit(lines,T);var mainDeath=ppMainDeath(all);
@@ -9749,7 +9749,7 @@ function ppParse(txt,fname,ocr){
   else if(o.loose)o.rows.concat(o.ext).forEach(function(r){if(!r.tbl)r.on=false;});
   /* 참고 담보도 같은 줄이 두 번 잡힌다(「기본계약1 …」 머리말만 다른 줄) — 하나만 켜고 나머지는 접는다 */
   var es={};o.ext.forEach(function(r){var c=(''+r.raw).split(' · ')[0].replace(/^(기본계약|선택계약)\S*\s+/,'').replace(/\s+/g,'')+'|'+r.v;if(es[c]){r.dup=true;r.on=false;}else es[c]=1;});
-  o.ok=(o.rows.length+o.other.length+o.ext.length+o.miss.length>0);   /* 판 X605 — 못 읽은 줄만 있어도 보여 준다 */
+  o.ok=(o.rows.length+o.other.length+o.ext.length+o.miss.length>0);   /* 판 X606 — 못 읽은 줄만 있어도 보여 준다 */
   return o;}
 function ppPick(){var f=document.getElementById('ppFile');
   if(!f){f=document.createElement('input');f.type='file';f.id='ppFile';f.accept='application/pdf,.pdf,image/*';f.style.display='none';
@@ -9861,7 +9861,7 @@ function ppPreview(){
       P.other.map(function(r,i){return row(r,i,'other');}).join('')+'</tbody></table></details>':'')+
     '<div class="ppa"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">취소</button>'+
      '<span>넣은 뒤에도 <b>③ 추가 보험</b>에서 언제든 고칠 수 있습니다. 회사마다 서식이 달라 <b>틀릴 수 있으니</b> 원문 줄과 꼭 맞춰 보세요.</span></div></div>';}
-/* 판 X605 — 「못 읽은 줄」: 표 안에 금액이 있는데 담보로 못 만든 줄 · 글꼴이 숨긴 글자가 든 줄. 원문 그대로 보이고 넣지 않는다 */
+/* 판 X606 — 「못 읽은 줄」: 표 안에 금액이 있는데 담보로 못 만든 줄 · 글꼴이 숨긴 글자가 든 줄. 원문 그대로 보이고 넣지 않는다 */
 function ppMissHtml(P){var L=P.miss||[];if(!L.length&&!P.garb)return '';
   return '<div class="ppmiss"><b class="h">❌ 제안서에서 못 읽은 줄 '+L.length+'개 — 넣지 않았습니다</b>'+
     (P.garb?'이 PDF 는 <b>글꼴이 글자 '+P.garb+'개를 숨겨</b> 그 자리를 글자로 못 꺼냈습니다(화면에서 인쇄하거나 회사 전용 글꼴을 쓴 PDF). ':'')+
