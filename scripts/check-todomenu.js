@@ -25,8 +25,9 @@ function check(ix, hv) {
   r.skin = /var T_SKIN=\{myperf:1,mytodo:1,/.test(ix);
   r.site = (ix.match(/var TODO_SITE='(https:\/\/apex-hb-todo\.netlify\.app\/?)';/) || [])[1] || '';
   r.links = /\{tab:'mytodo',[^\n]*links:\[\{t:'[^']+',u:TODO_SITE\}\]\}/.test(ix);
-  const g = (ix.match(/function go\(tab\)\{[\s\S]{0,1600}/) || [''])[0];
-  r.open = /if\(tab==='mytodo'&&typeof TODO_SITE==='string'\)window\.open\(TODO_SITE,'_blank','noopener'\)/.test(g);
+  /* 주소 줄(replaceState) 바로 뒤 — 빠른 return 들보다 앞이라 어느 화면에서 와도 닿음 (check-stay 3000자 규칙 때문에 맨 앞에 못 둠) */
+  const g = (ix.match(/function go\(tab\)\{[\s\S]{0,4000}/) || [''])[0];
+  r.open = /history\.replaceState\(null,'','#'\+tab\); \}catch\(e\)\{\}\n[^\n]*\n\s*try\{ if\(tab==='mytodo'&&typeof TODO_SITE==='string'\)window\.open\(TODO_SITE,'_blank','noopener'\)/.test(g);
   r.more = /cust: \[[^\]]*'myperf', 'mytodo'/.test(hv);
   { const j = hv.indexOf('function jvSheet()'), c = hv.indexOf("can('mytodo') ? ", j), o = hv.indexOf("go(\\'mytodo\\')", c); r.jv = j > 0 && c > j && c - j < 1600 && o > c && o - c < 300; }
   return r;
@@ -37,7 +38,7 @@ is(R.tabs, "TABS 「하루 시작」 — 내 업적 입력 다음에 {id:'mytodo
 is(R.meta && R.when && R.skin, 'TAB_META · NAV_WHEN(today) · T_SKIN');
 is(R.links && !!R.site, "LINKS — 「열기」 단추가 TODO_SITE(" + R.site + ')');
 console.log('[2] 누르면 새 창');
-is(R.open, "go('mytodo') 가 맨 앞에서 새 창(noopener) — 클릭 자리에서 열어 팝업이 안 막힘");
+is(R.open, "go('mytodo') 가 주소 줄 바로 뒤에서 새 창(noopener) — 빠른 return 보다 앞 · 클릭 자리에서 열어 팝업이 안 막힘");
 is((IX.match(/apex-hb-todo\.netlify\.app/g) || []).length === 1, '할 일 앱 주소는 TODO_SITE 한 곳(5번)');
 console.log('[3] 새 홈');
 is(R.more, '「☰ 다른 메뉴」 👥 고객 묶음에 내 할 일');
