@@ -33,7 +33,7 @@ is(/var slim=\(typeof navSlim==='function'\)&&navSlim\(\);\s*if\(slim&&!NAV_Q\)\
 is(/var h=\(slim\?'':\(navSlimBackHtml\(\)\+ezBarHtml\(\)\)\)\+navTopHtml\(\);/.test(PB) && /navVisGroups\(\)/.test(PB), '찾을 때는 예전처럼 전부에서(간편/전체 스위치만 안 세움)');
 const SH = fn('navSlimHtml');
 is(/onclick="navSlimTools\(\)"/.test(SH) && /메뉴 전체는 도구에/.test(SH) && /navSlimSet\(false\)/.test(SH) && /↩ 예전 메뉴/.test(SH), '「🧰 메뉴 전체는 도구에」 + 「↩ 예전 메뉴」(이 기기만)');
-is(/go\('tools'\)/.test(fn('navSlimTools')) && /classList\.remove\('open'\)/.test(fn('navSlimTools')), '누르면 폰 서랍을 닫고 도구 화면으로');
+is(/tbGo\('tools'\)/.test(fn('navSlimTools')) && /classList\.remove\('open'\)/.test(fn('navSlimTools')), '누르면 폰 서랍을 닫고 도구 화면으로');
 is(/navSlimSet\(true\)/.test(fn('navSlimBackHtml')) && /webdriver/.test(fn('navSlimBackHtml')), '예전 메뉴를 고른 기기에는 「새 메뉴로」 돌아가는 길(자동 점검에는 안 섬)');
 
 head('[3] 서랍 위는 그대로');
