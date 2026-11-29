@@ -259,12 +259,28 @@ exports.handler = async function (event) {
         "subscriptions?status=in.(active,past_due)&next_billing_at=lte." + encodeURIComponent(nowIso) + "&select=*",
         { method: "GET" }, SUPA, SKEY
       );
-      const results = [];
+      const results = [], events = [];
       for (const sub of due || []) {
         const r = await chargeOne(sub, ctx);
         results.push({ member_id: sub.member_id, ok: r.ok, error: r.error || null });
+        /* ★ 실패·종료를 <b>아는 곳에서</b> 알립니다 — 새 예약을 안 만듭니다 (5번 · 7번) */
+        if (!r.ok) events.push({
+          kind: r.ended ? "ended" : "fail",
+          member_id: sub.member_id,
+          fail_count: r.fail_count || null,
+          error: r.error || null,
+        });
       }
-      return json(200, { ok: true, charged: results.length, results }, cors);
+      /* ★★ 알림이 터져도 <b>결제는 멀쩡해야</b> 합니다 — 돈 긁는 일이 폰 알람보다
+           먼저입니다. 그래서 통째로 감싸고, 안 되면 그 까닭만 답에 적습니다 (1번).
+         ★ 만기 임박(D-7 · D-1)은 billPush 가 스스로 훑습니다 — 여기서 또 세지
+           않습니다 (5번). 그래서 결제가 0건인 날에도 한 번은 부릅니다. */
+      let push = null;
+      try {
+        const PC = require("../../scripts/push-core.js");
+        push = await PC.billPush(events);
+      } catch (e) { push = { ok: false, reason: (e && e.message) || "알림을 못 보냈습니다" }; }
+      return json(200, { ok: true, charged: results.length, results, push }, cors);
     }
 
     /* ── 3) 자동결제 해지 ── */
