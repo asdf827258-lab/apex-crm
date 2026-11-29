@@ -58,7 +58,7 @@ is(/같은 팀 지점장/.test(IX.slice(IX.indexOf('function hdbWhyNot('), IX.in
 head('[6] schema_version 그대로');
 is(!/schema_version/.test(migCode) && /var SETUP_VER=48;/.test(IX), '표 · 칸이 안 생겨 판 번호(48)는 그대로');
 
-head('[7] 👥 팀원 고객 창 — 담당자 기록 한 줄(판 X612 · 사장님 말씀 「응 고쳐」)');
+head('[7] 👥 팀원 고객 창 — 담당자 기록 한 줄(판 X615 · 사장님 말씀 「응 고쳐」)');
 {
   /* cmLoadAll · cmLoadFor · cmSave 를 떼어 가짜 서버로 돌려 본다 — 진짜 서버 안 부름 */
   const vm = require('vm');
