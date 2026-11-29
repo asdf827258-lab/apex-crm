@@ -600,7 +600,7 @@ function renderFind() {
   const sets = E.sets || [];
   if (sets.length) h += `<div class="h" style="font-size:20px">이런 고객엔 이 조합</div><div class="d">사업단이 미리 짜 둔 ${sets.length}가지예요.</div>` + sets.map(setHTML).join('');
   h += '</div></div>';
-  $('s-find').innerHTML = h;
+  $('s-find').innerHTML = (GJ ? '<div id="gj-wrap">' + gjHTML() + '</div>' : '') + h;
 }
 function setHTML(st) {
   const steps = (st.steps || []).filter(s => byId(s.id));
@@ -1130,9 +1130,80 @@ function ocTerms(p) {   // 원문 대조 ✓ 인 지급기준 줄만 — [항목
   return PR_KEYS.map(k => pr[k]).map((r, i) => r && r.v && r.quote && r.vf && r.vf.ok ? [PR_KEYS[i], String(r.v).slice(0, 80), pgcOf(r) || '원문'] : null).filter(Boolean).slice(0, 5);
 }
 function ocURL(p) {
-  const o = ocPlan(p); if (!o) return '';
-  return OC_URL + '?' + new URLSearchParams({ from: 'insight', kind: o.kind, ptype: o.ptype, term: o.term, age: OC.age, sex: OC.sex,
-    needs: Object.keys(o.nd).map(k => k + ':' + o.nd[k]).join(','), co: p.company || '', pn: nm(p), tr: JSON.stringify(ocTerms(p)) }).toString();
+  const o = ocPlanX(p); if (!o) return '';
+  const q = { from: 'insight', kind: o.kind, ptype: o.ptype, term: o.term, age: OC.age, sex: OC.sex,
+    needs: Object.keys(o.nd).map(k => k + ':' + o.nd[k]).join(','), co: p.company || '', pn: nm(p), tr: JSON.stringify(ocTerms(p)), rid: ocRid(p, o) };
+  if (/^https?:$/.test(location.protocol)) q.ret = location.origin;   // 한장비교가 금액을 돌려보낼 곳 (우리 CRM 주소만 받아 준다)
+  if (GJ) q.uw = gjUw();
+  return OC_URL + '?' + new URLSearchParams(q).toString();
+}
+/* 🩺 진료분석에서 온 조건이면 — 3·N·5 를 고르는 간편 상품은 이 고객이 통과하는 N 으로 조회 */
+function ocPlanX(p) {
+  const o = ocPlan(p); if (!o || !GJ) return o;
+  const t = gjTier(p);
+  if (t && t.flex && GJ.N) o.ptype = `간편3.${GJ.N}.5|간편3.${GJ.N}.|간편`;
+  return o;
+}
+/* ── 💰 금액이 돌아온다 (판 X604 · 2026-11-29 사장님 「설계금액도 비교해주고」)
+   한장비교가 이 조건으로 초안을 처음 띄우면 월 보험료(회사·합계·순위)만 이 창으로 보낸다 — 한장비교 주소에서 온 것만 받는다.
+   받은 금액은 이 기기에만 150건까지(고객 정보 없음 · 회사 한장비교 숫자라 설계사용) ── */
+const OC_ORIGIN = 'https://apex-hb-onecompare.netlify.app';
+let OCR = {};
+try { OCR = JSON.parse(localStorage.getItem('apexOcAmt') || '{}') || {}; } catch (e) {}
+const OCQ = { w: null, cur: '', ids: [], key: false };
+function ocRid(p, o) { return p.id + '|' + OC.age + OC.sex + '|' + o.ptype.split('|')[0]; }
+const ocNum = v => Math.max(0, Math.round(+v || 0)), ocStr = (v, n) => String(v == null ? '' : v).slice(0, n || 40);
+const ocCol = x => x && typeof x === 'object' ? { co: ocStr(x.co), pn: ocStr(x.pn, 80), t: ocNum(x.t), miss: ocNum(x.miss), rk: ocNum(x.rk) } : null;
+window.addEventListener('message', e => {
+  if (e.origin !== OC_ORIGIN) return;
+  const d = e.data; if (!d || typeof d !== 'object' || typeof d.rid !== 'string' || !d.rid) return;
+  if (d.type === 'apexOcNeedKey') { OCQ.key = true; ocPaint(); return; }
+  if (d.type !== 'apexOcResult') return;
+  OCQ.key = false;
+  const A = d.A || {}, B = d.B;
+  OCR[d.rid.slice(0, 160)] = { at: Date.now(), none: d.none ? ocStr(d.none, 60) : '', pt: ocStr(d.pt, 60), n: ocNum(d.n),
+    A: { mine: ocCol(A.mine), best: ocCol(A.best) }, B: B && typeof B === 'object' ? { mine: ocCol(B.mine), best: ocCol(B.best) } : null };
+  const ks = Object.keys(OCR).sort((a, b) => OCR[b].at - OCR[a].at); ks.slice(150).forEach(k => delete OCR[k]);
+  try { localStorage.setItem('apexOcAmt', JSON.stringify(OCR)); } catch (er) {}
+  ocPaint(); ocQNext(d.rid);
+});
+function ocRec(p) { const o = ocPlanX(p), r = o && OCR[ocRid(p, o)]; return r && Date.now() - r.at < 14 * 864e5 ? r : null; }
+const ocWon = v => v ? v.toLocaleString('ko-KR') + '원' : '-';
+function ocAmtLine(r, showB) {   // 한 줄 — 목록용 (B안 구성이 없는 상품은 B안 금액도 안 보인다)
+  if (!r) return '';
+  if (r.none) return `<div class="ln s13">💰 ${esc(r.none)}</div>`;
+  const a = r.A || {}, b = r.B || {};
+  return `<div class="ln" style="color:var(--ink)">💰 ${a.mine ? `이 회사 <b>${ocWon(a.mine.t)}</b> · ` : ''}A안 최저 ${ocWon(a.best && a.best.t)}${a.best ? ` (${esc(a.best.co)})` : ''}${showB && b.best ? ` · B안 최저 ${ocWon(b.best.t)}` : ''}</div>`;
+}
+function ocAmtBox(r, showB) {    // 💰 카드 안 — A안·B안 금액
+  if (!r) return '';
+  const d = new Date(r.at), when = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  if (r.none) return `<div class="s13" style="margin-top:10px;color:var(--ink2)">💰 ${when} 한장비교: ${esc(r.none)}</div>`;
+  const cell = (tag, x) => `<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><div class="s13" style="font-weight:800;color:var(--ink)">${tag}</div>
+    ${x.mine ? `<div class="s13" style="margin-top:4px;color:var(--ink2)">이 회사 <b style="color:var(--ink)">${ocWon(x.mine.t)}</b>${x.mine.rk ? ` · ${x.mine.rk}위/${r.n}곳` : ''}${x.mine.miss ? ` · 담보 ${x.mine.miss}개 없음` : ''}</div>` : ''}
+    ${x.best ? `<div class="s13" style="margin-top:4px;color:var(--ink2)">최저 <b style="color:var(--blue)">${ocWon(x.best.t)}</b> ${esc(x.best.co)}</div>` : ''}</div>`;
+  const a = r.A || {}, b = showB ? r.B : null;
+  const gap = b && a.best && b.best ? `<div class="s13" style="margin-top:6px;color:var(--ink2)">최저가끼리 A안 → B안 <b>월 ${b.best.t >= a.best.t ? '+' : ''}${(b.best.t - a.best.t).toLocaleString('ko-KR')}원</b></div>` : '';
+  return `<div style="display:grid;grid-template-columns:${b ? '1fr 1fr' : '1fr'};gap:8px;margin-top:10px">${cell('A안 월 보험료', a)}${b ? cell('B안 월 보험료', b) : ''}</div>${gap}
+    <div class="s13 mute" style="margin-top:4px">${when} 한장비교 · ${esc(r.pt)} · 담보별 한도·스코어링이 빠진 단순 보험료</div>`;
+}
+function ocPaint() { const sh = $('sheet'); if (sh && sh.classList.contains('on')) ocRe(); gjPaint(); }
+function ocOpen(u, focus) {
+  try { if (OCQ.w && !OCQ.w.closed) { OCQ.w.location.href = u; if (focus) OCQ.w.focus(); return true; } } catch (e) {}
+  OCQ.w = window.open(u, 'apexOC'); return !!OCQ.w;
+}
+function ocQStart(ids) {
+  ids = ids.filter(id => { const p = byId(id); return p && ocPlanX(p); });
+  if (!ids.length) { toast('금액을 볼 상품이 없어요'); return; }
+  const first = ids.shift(); ocGo(first); OCQ.ids = ids; ocPaint();
+}
+function ocQNext(rid) {
+  if (rid !== OCQ.cur) return;
+  const id = OCQ.ids.shift();
+  if (!id) { OCQ.cur = ''; ocPaint(); return; }
+  const p = byId(id), o = p && ocPlanX(p); if (!o) return ocQNext(rid);
+  OCQ.cur = ocRid(p, o);
+  setTimeout(() => { if (!ocOpen(ocURL(p), false)) { OCQ.ids = []; OCQ.cur = ''; } ocPaint(); }, 400);
 }
 /* B안 · 보장 넓게 — 한장비교(one.js B_CORE)와 같은 규칙: A안에 없는 3대 진단·치료·수술을 더한다. 0 = 회사 기본 가입금액
    (2026-11-27 사장님 「CRM상품전략기안에서도 B안 보이게해줘」) 금액은 회사 접속 열쇠가 있는 한장비교에서만 나온다 */
@@ -1143,7 +1214,8 @@ function ocB(p, o) {
   return OC_B.filter(([k]) => !o.nd[k]);
 }
 function ocCardHTML(p) {
-  const o = ocPlan(p); if (!o) return '';
+  const o = ocPlanX(p); if (!o) return '';
+  const r = ocRec(p), gt = gjTier(p);
   const nds = Object.keys(o.nd).map(k => `${OC_NEED_L[k]} ${ocAmt(o.nd[k])}`).join(' · ');
   const adds = ocB(p, o);
   const ab = adds.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
@@ -1159,15 +1231,143 @@ function ocCardHTML(p) {
       <input class="search" id="oc-age" type="number" inputmode="numeric" min="0" max="100" value="${OC.age}" style="width:96px;text-align:center" onchange="ocAge(0,this.value)">
       <span class="s13 mute">세 (보험나이)</span><button class="btn g" style="min-width:44px" onclick="ocAge(5)">+5</button></div>
     <div class="s13" style="margin-top:10px;color:var(--ink2)">${o.kind === 'F' ? '손보' : '생보'} · ${esc(o.ptype.split('|')[0])} · ${esc(o.term)}${adds.length ? '' : nds ? '<br>담보: ' + esc(nds) : ' · 회사 기본 설계'}</div>
-    ${ab}
-    <button class="btn w" style="margin-top:12px" onclick="ocGo('${p.id}')">💰 한장비교에서 ${adds.length ? 'A안·B안 ' : ''}금액·설계 초안 보기 ↗</button>
+    ${gt && gt.k !== 'X' ? `<div class="s13" style="margin-top:8px;color:var(--ink)">🩺 ${esc(gjUw())} — ${esc(gt.t)}</div>` : ''}
+    ${ab}${ocAmtBox(r, adds.length > 0)}
+    ${OCQ.key ? '<div class="s13" style="margin-top:8px;color:var(--red)">회사 접속 열쇠가 필요해요 — 회사 보험료비교 탭에서 🔑 APEX 앱으로 보내기를 누르면 한장비교 탭이 이어서 금액을 보내요.</div>' : ''}
+    <button class="btn w" style="margin-top:12px" onclick="ocGo('${p.id}')">💰 ${r ? '다시 조회 · ' : ''}한장비교에서 ${adds.length ? 'A안·B안 ' : ''}금액·설계 초안 보기 ↗</button>
     <div class="note">설계사용이에요 — 고객에게 보여 주지 마세요. 처음이면 한장비교 첫 화면 ①②③으로 회사 접속을 한 번 이어 두세요.</div></div>`;
 }
 function ocRe() { const sh = $('sheet'), c = $('oc-card'), p = sh && byId(sh.dataset.id); if (c && p) c.outerHTML = ocCardHTML(p); }
 function ocSex(k) { OC.sex = k; ocSave(); ocRe(); }
 function ocAge(d, v) { const a = v != null ? +v : OC.age + d; OC.age = Math.max(0, Math.min(100, Math.round(a) || 40)); ocSave(); ocRe(); }
-function ocGo(id) { const p = byId(id), u = p && ocURL(p); if (u) window.open(u, '_blank', 'noopener'); }
+function ocGo(id) {
+  const p = byId(id), u = p && ocURL(p); if (!u) return;
+  OCQ.ids = []; OCQ.cur = ocRid(p, ocPlanX(p));
+  if (!ocOpen(u, true)) { OCQ.cur = ''; toast('팝업이 막혔어요 — 이 화면의 팝업을 허용해 주세요'); }
+}
 function ocFrom(id) { openP(id); setTimeout(() => { const e = $('oc-card'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); }
+/* ───────── 🩺 병력 고객 맞춤 — 진료분석(알릴의무)에서 넘겨받은 조건 · 판 X604 ─────────
+   사장님 말씀 2026-11-29 「설계금액도 비교해주고, 예외질환 전략도, 고객의 병력으로 좋은상품을 가입할수 있도록 상품전략기에 같이 해보자」
+   진료분석 💰 카드 「🧭 상품전략기에서 맞는 상품·금액」 → 이 쪽 주소 꼬리 #goji={…} (꼬리라 서버로 안 간다)
+   싣고 오는 것: 간편 N · 일반심사 통과 · 보험나이 · 성별 · 회사별 예외질환 판정(가입 가능/기다림/원문 확인 + 상품 구분 낱말) · 걸린 병력 「건수」
+   ★ 병명·이름·생년월일은 오지 않는다 · 아무것도 저장하지 않는다. 판정은 A+에셋 예외질환 기준 참고용 — 최종은 보험사 심사.
+   상품을 다섯 칸으로
+     G 일반심사로 — 알릴의무 「예」가 없을 때만
+     B 예외질환으로 — 이 고객 N 보다 긴(문턱 높은) 간편인데, 그 회사 예외질환으로 걸린 병력이 모두 풀리는 상품
+     A 고지만으로 — 간편 3·M·5 에서 M ≤ 이 고객 N (간편 질문에 모두 「아니오」)
+     W 기다리면 — 예외질환 최소 경과가 아직 모자란 회사
+     R 원문 확인 — 예외 기준을 읽어 봐야 하는 회사
+     U 유형 확인 — 상품 이름에 3·N·5 가 없는 간편 (3·10·5 까지 통과한 고객이면 A) */
+let GJ = null;
+const GJ_MORE = {};
+function gjParse() {
+  const m = (location.hash || '').match(/^#goji=(.+)$/); if (!m) return null;
+  try {
+    const o = JSON.parse(decodeURIComponent(m[1])); if (!o || o.v !== 1) return null;
+    return { N: [2, 3, 5, 6, 8, 10].includes(+o.N) ? +o.N : 0, gen: !!o.gen, uwq: !!o.uwq,
+      age: Math.max(0, Math.min(100, Math.round(+o.age) || 40)), sex: o.sex === 'F' ? 'F' : 'M', ym: String(o.ym || '').slice(0, 7),
+      blk: Math.max(0, Math.round(+o.blk) || 0), pend: Math.max(0, Math.round(+o.pend) || 0),
+      co: (Array.isArray(o.co) ? o.co : []).slice(0, 60).map(c => Array.isArray(c) ? { nm: String(c[0] || '').slice(0, 30),
+        st: ['go', 'wait', 'read'].includes(c[1]) ? c[1] : 'read', wait: Math.max(0, Math.round(+c[2]) || 0),
+        toks: (Array.isArray(c[3]) ? c[3] : []).slice(0, 12).map(t => String(t).slice(0, 30)) } : null).filter(c => c && c.nm) };
+  } catch (e) { return null; }
+}
+const gjUw = () => GJ ? (GJ.N ? `간편 3·${GJ.N}·5 통과` : '간편 3·2·5 에도 걸림') + (GJ.gen ? ' · 일반심사 「예」 없음' : '') : '';
+/* 회사 이름 → 열쇠 (A+에셋 이름 「NH농협손해보험」 = 소식지 「농협손해보험」) — 같은 이름이라도 손보·생보는 가른다 */
+const GJ_BR = [[/푸본/, 'fubon'], [/DB|디비|동부/i, 'db'], [/한화/, 'hanwha'], [/흥국/, 'heungkuk'], [/라이나/, 'lina'], [/현대/, 'hyundai'],
+  [/KB|케이비/i, 'kb'], [/롯데/, 'lotte'], [/메리츠/, 'meritz'], [/농협|NH/i, 'nh'], [/삼성/, 'samsung'], [/하나/, 'hana'], [/MG|엠지/i, 'mg'],
+  [/AIG/i, 'aig'], [/처브|chubb/i, 'chubb'], [/신한/, 'shinhan'], [/교보/, 'kyobo'], [/동양/, 'dongyang'], [/ABL/i, 'abl'], [/미래에셋/, 'mirae'],
+  [/메트|metlife/i, 'met'], [/AIA/i, 'aia'], [/iM라이프|DGB/i, 'im'], [/KDB/i, 'kdb'], [/IBK/i, 'ibk']];
+function gjCoKey(t) { t = String(t || '').replace(/\s/g, ''); const b = GJ_BR.find(([re]) => re.test(t)); return (b ? b[1] : t) + (/화재|손해|손보|해상/.test(t) ? 'F' : 'L'); }
+/* 「3.10.5」「3N5」「3105」 → {a,m,c} (진료분석 hxPrdShape 와 같은 규칙) */
+function gjShape(t) {
+  const x = String(t || '');
+  const m = x.match(/(\d)\s*[.·・]\s*(\d{1,2}|N)\s*[.·・]\s*(\d{1,2})/i) || x.match(/(?<!\d)(\d)(N)(\d{1,2})(?!\d)/i) || x.match(/(?<![\d.])(3)(10|[2-8])(5|10)(?![\d.])/);
+  return m ? { a: +m[1], m: /n/i.test(m[2]) ? 'N' : +m[2], c: +m[3] } : null;
+}
+/* A+에셋 「가능상품구분」 낱말과 상품이 맞나 (진료분석 hxPrdFit 와 같은 규칙) */
+function gjFit(toks, name) {
+  return toks.some(t => { t = String(t).replace(/\s/g, '');
+    if (/공통/.test(t)) return true; if (/실손/.test(t)) return /실손/.test(name);
+    const A = gjShape(t), B = gjShape(name); if (!A || !B || A.a !== B.a || A.c !== B.c) return false;
+    return A.m === 'N' ? (B.m === 'N' || B.m >= 6) : (B.m === A.m || B.m === 'N'); });
+}
+function gjTier(p) {
+  if (!GJ || !p) return null;
+  const txt = [p.name, p.short].join(' '), sh = gjShape(txt);
+  if (!/^(cancer|health|brainheart|simple|care)$/.test(p.category) || /종신|정기보험/.test(txt)) return null;   // 종신·정기·연금·달러·운전자·어린이는 이 칸 밖 (한장비교에도 없다)
+  const simp = p.category === 'simple' || (p.subcategories || []).includes('simple') || /간편|유병|고당지|초경증/.test(txt) || !!(sh && sh.a === 3);
+  if (!simp || (sh && sh.a >= 4)) return GJ.gen ? { k: 'G', t: sh && sh.a >= 4 ? `${sh.a}·${sh.m}·${sh.c} 건강고지 — 알릴의무 「예」 없음` : '일반심사 — 알릴의무 「예」 없음' } : { k: 'X' };
+  const c = GJ.co.find(x => gjCoKey(x.nm) === gjCoKey(p.company));
+  /* 상품 이름에 간편 유형이 없으면 — 3·10·5 까지 통과한 고객만 「고지만으로」, 아니면 설계서로 유형부터 */
+  if (!sh) return GJ.N === 10 ? { k: 'A', flex: true, t: '간편 3·10·5 까지 통과 — 어느 간편 유형이든 질문에 모두 「아니오」' }
+    : c && c.st === 'go' && c.toks.some(t => /공통/.test(t)) ? { k: 'B', t: `${p.company} 예외질환(간편 공통) — 걸린 병력${GJ.blk ? ' ' + GJ.blk + '건' : ''} 모두 최소 경과 충족` }
+    : { k: 'U', t: '상품 이름에 간편 유형(3·N·5)이 없어요 — 설계서로 유형 확인' };
+  const flex = sh.m === 'N' || /~/.test(txt);
+  if (GJ.N && (flex || sh.m <= GJ.N)) return { k: 'A', flex, t: flex ? `간편 3·${GJ.N}·5 로 고르면 — 간편 질문에 모두 「아니오」` : `3·${sh.m}·${sh.c} — 이 고객은 3·${GJ.N}·5 까지 통과`,
+    warn: sh.c > 5 ? `세 번째 관문이 ${sh.c}년 — 진료기록은 5년치라 그 앞은 고객에게 확인` : '' };
+  if (!c) return { k: 'X' };
+  if (c.toks.length && !gjFit(c.toks, txt)) return { k: 'X' };
+  if (!c.toks.length || c.st === 'read') return { k: 'R', t: `${p.company} 예외질환 기준 — 원문 확인` };
+  if (c.st === 'go') return { k: 'B', t: `${p.company} 예외질환 — 걸린 병력${GJ.blk ? ' ' + GJ.blk + '건' : ''} 모두 최소 경과 충족` };
+  return { k: 'W', t: c.wait ? `${p.company} 예외질환 — 최소 경과까지 ${c.wait}일 더` : `${p.company} 예외질환 — 경과가 아직 모자라요` };
+}
+const GJ_SEC = [['G', '일반심사로', '알릴의무에 「예」가 없어요 — 보통 간편보다 보험료가 낮아요'],
+  ['B', '예외질환으로 — 문턱 높은 간편', '이 고객 N 보다 긴 간편이지만, 그 회사 예외질환으로 걸린 병력이 풀려요'],
+  ['A', '고지만으로 되는 간편', '간편 질문에 모두 「아니오」로 답할 수 있어요'],
+  ['W', '조금 기다리면', '예외질환 최소 경과가 아직 모자라요'],
+  ['R', '원문 확인 후', '예외 기준을 읽어 봐야 해요'],
+  ['U', '간편 유형 확인 후', '상품 이름에 3·N·5 가 없어 이 고객에게 맞는 유형인지 설계서로 봐야 해요']];
+function gjList() {
+  const L = {};
+  P.forEach(p => { const t = gjTier(p); if (t && t.k !== 'X') (L[t.k] = L[t.k] || []).push({ p, s: score(p), t }); });
+  Object.values(L).forEach(a => a.sort((x, y) => (isCur(y.p) - isCur(x.p)) || y.s - x.s));
+  return L;
+}
+function gjRow(x) {
+  const p = x.p, o = ocPlanX(p), r = o ? ocRec(p) : null;
+  return `<div class="li" onclick="openP('${p.id}')"><div class="bd"><div class="nm">${esc(nm(p))}${monthChip(p)}</div>
+      <div class="mt">${esc(p.company)} · ${catOf(p).l}</div><div class="ln">${esc(x.t.t)}</div>
+      ${x.t.warn ? `<div class="ln" style="color:var(--red)">${esc(x.t.warn)}</div>` : ''}${ocAmtLine(r, !!o && ocB(p, o).length > 0)}</div>
+    ${o ? `<button class="btn g" style="min-height:40px;flex:0 0 auto" onclick="event.stopPropagation();ocGo('${p.id}')" aria-label="금액 보기">💰</button>` : ''}</div>`;
+}
+function gjHTML() {
+  if (!GJ) return '';
+  const L = gjList(), cnt = st => GJ.co.filter(c => c.st === st).length;
+  const got = [].concat(...Object.values(L)).map(x => ({ x, r: ocPlanX(x.p) ? ocRec(x.p) : null })).filter(z => z.r && z.r.A && z.r.A.mine)
+    .sort((a, b) => a.r.A.mine.t - b.r.A.mine.t).slice(0, 3);
+  const left = OCQ.cur ? OCQ.ids.length + 1 : 0;
+  let h = `<div class="card" style="border:2px solid var(--blue)"><div class="ct">🩺 진료분석에서 온 병력 고객 <small>설계사용 · 고객에게 보여 주지 마세요</small></div>
+    <div style="font-size:16px;font-weight:800;color:var(--ink)">${GJ.sex === 'F' ? '여성' : '남성'} ${GJ.age}세 · ${esc(gjUw())}${GJ.uwq ? ' · 「확인」 답에 따라 달라져요' : ''}</div>
+    <div class="ln s13">${GJ.blk ? `간편에 걸린 병력 ${GJ.blk}건 → 예외질환 가입 가능 회사 ${cnt('go')}곳 · 기다리면 ${cnt('wait')}곳 · 원문 확인 ${cnt('read')}곳` : '간편 질문에 걸린 병력이 없어요'}</div>
+    ${GJ.pend ? '<div class="ln s13" style="color:var(--red)">예외질환 조회가 덜 끝났어요 — 진료분석에서 회사 목록이 다 뜬 뒤 다시 눌러 주세요.</div>' : ''}
+    ${GJ.ym && GJ.ym !== CUR ? `<div class="ln s13">진료분석 상품표는 ${esc(GJ.ym)}, 이 화면은 ${esc(CUR)} 기준이에요.</div>` : ''}
+    ${got.length > 1 ? `<div class="ln" style="margin-top:10px;color:var(--ink)"><b>💰 이 회사 금액 낮은 순</b> ${got.map((z, i) => `${i + 1}. ${esc(nm(z.x.p))} ${ocWon(z.r.A.mine.t)}`).join(' · ')}</div>` : ''}
+    ${OCQ.key ? '<div class="ln s13" style="color:var(--red)">회사 접속 열쇠가 필요해요 — 회사 보험료비교 탭에서 🔑 APEX 앱으로 보내기를 누르면 한장비교 탭이 이어서 금액을 보내요.</div>'
+      : left ? `<div class="ln s13">💰 한장비교에서 금액 받는 중… ${left}개 남음 (한장비교 탭은 닫지 마세요)</div>` : ''}
+    <div class="acts"><button class="btn" onclick="gjBatch()">💰 위 상품 금액 한 번에 (8개까지)</button><button class="btn g" onclick="gjClear()">조건 지우기</button></div>
+    <div class="note">예외질환 판정은 A+에셋 예외질환 기준을 진료기록에 대 본 참고용이에요. 최종 인수는 보험사 심사로 확정해요.</div></div>`;
+  GJ_SEC.forEach(([k, l, d]) => {
+    const a = L[k]; if (!a || !a.length) return;
+    const n = GJ_MORE[k] ? 30 : 4;
+    h += `<div class="card"><div class="ct">${l}<small>${a.length}개</small></div><div class="s13 mute">${d}</div>${a.slice(0, n).map(gjRow).join('')}
+      ${a.length > n ? `<button class="more" onclick="GJ_MORE['${k}']=1;gjPaint()">${a.length - n}개 더 보기</button>` : ''}</div>`;
+  });
+  if (!GJ_SEC.some(([k]) => (L[k] || []).length)) h += '<div class="card mute" style="text-align:center">이번 달 상품 중 이 조건에 맞는 것이 없어요.</div>';
+  return h;
+}
+function gjPaint() { const w = $('gj-wrap'); if (w) w.innerHTML = gjHTML(); }
+function gjBatch() {
+  const L = gjList(), ids = [];
+  ['G', 'B', 'A'].forEach(k => (L[k] || []).forEach(x => { if (ids.length < 8 && ocPlanX(x.p) && !ocRec(x.p)) ids.push(x.p.id); }));
+  if (!ids.length) { toast('위 상품 금액은 이미 다 받았어요'); return; }
+  ocQStart(ids);
+}
+function gjClear() {
+  GJ = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem('apexOcPick') || 'null'); if (v && /^[MF]$/.test(v.sex) && v.age > 0) Object.assign(OC, { sex: v.sex, age: +v.age }); } catch (e) {}
+  renderFind();
+}
 function closeP() { $('sheet').classList.remove('on'); document.body.style.overflow = ''; }
 
 /* ───────── 고객 화면 — 고객에게 보여 줄 말만 ───────── */
@@ -1895,6 +2095,8 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (
   subT();
   renderFooter(); anInit();
   if (!MKT()) { const b = document.querySelector('#tabs [data-t="talk"]'); if (b) b.remove(); $('tabs').style.gridTemplateColumns = 'repeat(4,1fr)'; delete RENDER.talk; }
+  GJ = gjParse();
+  if (GJ) { OC.sex = GJ.sex; OC.age = GJ.age; go('find'); return; }   // 🩺 진료분석에서 온 조건 — 성별·나이는 이 기기에 저장하지 않는다
   if (tkHash()) return;
   let t = 'home'; try { t = localStorage.getItem('apex-insight-tab') || 'home'; } catch (e) {}
   go(RENDER[t] ? t : 'home');
