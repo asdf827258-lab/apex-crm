@@ -21775,8 +21775,8 @@ function go(tab){
      주소만 저 뒤에 남아 있었다. <b>「지금 어디」를 적는 곳은 한 곳</b>이다
      (5번). 덤으로 주소를 복사해 드리면 <b>그 화면</b>이 열린다. */
   try{ if(window.history&&history.replaceState)history.replaceState(null,'','#'+tab); }catch(e){}
-  /* 📋 판 X622 — 할 일 앱은 새 창(클릭한 그 자리 · 주소 줄 뒤에 둠: check-stay 3000자) · 막히면 아래 「열기」 단추 */
-  try{ if(tab==='mytodo'&&typeof TODO_SITE==='string')window.open(TODO_SITE,'_blank','noopener'); }catch(e){}
+  /* 📋 판 X622 — 할 일 앱은 새 창: 사람이 누른 그 순간에만(userActivation — 브라우저도 그때만 팝업 허용 · 점검이 화면만 열 땐 안 엶 check-tap44) · 주소 줄 뒤(check-stay) · 막히면 아래 「열기」 단추 */
+  try{ if(tab==='mytodo'&&typeof TODO_SITE==='string'&&(!navigator.userActivation||navigator.userActivation.isActive))window.open(TODO_SITE,'_blank','noopener'); }catch(e){}
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNm){}  /* 🙈 이름 단추 — 주소 줄 뒤에 (check-stay 가 lastTab 과 주소 줄 사이를 잽니다) */
   /* 🗜 짧게 단추도 <b>같은 자리에서</b> 다시 맞춥니다 (판 X456).
      ⚠ 처음에 navFavBar 안에서만 맞췄더니 <b>단추가 영영 안 보였습니다</b> — 그때는

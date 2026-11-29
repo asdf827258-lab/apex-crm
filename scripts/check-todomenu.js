@@ -27,7 +27,7 @@ function check(ix, hv) {
   r.links = /\{tab:'mytodo',[^\n]*links:\[\{t:'[^']+',u:TODO_SITE\}\]\}/.test(ix);
   /* 주소 줄(replaceState) 바로 뒤 — 빠른 return 들보다 앞이라 어느 화면에서 와도 닿음 (check-stay 3000자 규칙 때문에 맨 앞에 못 둠) */
   const g = (ix.match(/function go\(tab\)\{[\s\S]{0,4000}/) || [''])[0];
-  r.open = /history\.replaceState\(null,'','#'\+tab\); \}catch\(e\)\{\}\n[^\n]*\n\s*try\{ if\(tab==='mytodo'&&typeof TODO_SITE==='string'\)window\.open\(TODO_SITE,'_blank','noopener'\)/.test(g);
+  r.open = /history\.replaceState\(null,'','#'\+tab\); \}catch\(e\)\{\}\n[^\n]*\n\s*try\{ if\(tab==='mytodo'&&typeof TODO_SITE==='string'&&\(!navigator\.userActivation\|\|navigator\.userActivation\.isActive\)\)window\.open\(TODO_SITE,'_blank','noopener'\)/.test(g);
   r.more = /cust: \[[^\]]*'myperf', 'mytodo'/.test(hv);
   { const j = hv.indexOf('function jvSheet()'), c = hv.indexOf("can('mytodo') ? ", j), o = hv.indexOf("go(\\'mytodo\\')", c); r.jv = j > 0 && c > j && c - j < 1600 && o > c && o - c < 300; }
   return r;
