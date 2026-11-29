@@ -22368,8 +22368,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-27 23:55';
-var APP_BUILD_NOTE='💬 <b>팀원 약속 비서</b>(판 X577). ◾ 새 오늘 화면 「🛰 자비스가 챙기는 중」 안에 「💬 내가 한 약속」 과 「📋 카톡 붙여넣기」 — 대화를 붙여 넣으면 이름 가운데 글자·전화번호를 가린 글을 먼저 보여 주고, AI 가 「누구에게 · 무엇을 · 언제까지」 한 줄로 뽑습니다. ✓ 확인을 눌러야 저장되고 카톡 원문은 어디에도 안 남습니다. ◾ 마감 지나면 「늦음」, 날짜 없이 3일이면 「놓칠 뻔」 · 시각 있는 약속은 📅 폰 달력에 담기. ◾ 이 약속은 담당 지점장·사업단장에게 공유돼요 — 매일 아침 8시(☀️ 아침 조회) 지점장은 자기 팀, 사업단장은 전체 숫자와 놓친 약속을 알람으로 받습니다. ◾ 팀원 본인 폰에도 — ☀️ 8시 오늘 챙길 약속 · 📋 12·17시 아직 남은 약속(남았을 때만) · ⏰ 시각 있는 약속 30분 전. ✓ 했어요를 누르면 다음 알림에서 빠집니다. ⚠ 서버 표(migration_85)를 돌린 뒤부터 열립니다. 재는 자 check-mypromise. ◾ 앞 판 — 🗂 DB 통합 CRM 고객 옆창(판 X594) · 미션+지금 이분 한 카드(판 X592) · 🤖 자비스가 짠 오늘 순서(판 X591) · 🤖 오늘의 미션 · ☀️ 팀 아침 점검(판 X589) · 📊 엑셀 색(판 X583) · 🧹 오늘 화면 여섯(판 X584) · 🩺 알릴의무/보험금찾아줌 이름(판 X582) · 📊 엑셀로 내려받기(판 X579) · 🖨 보장분석 전·후 인쇄(판 X578) 는 이미 main.';
+var APP_BUILD='2026-11-29 15:40';
+var APP_BUILD_NOTE='💬 <b>팀원 약속 비서</b>(판 X577). ◾ 새 오늘 화면 「🛰 자비스가 챙기는 중」 안에 「💬 내가 한 약속」 과 「📋 카톡 붙여넣기」 — 대화를 붙여 넣으면 이름 가운데 글자·전화번호를 가린 글을 먼저 보여 주고, AI 가 「누구에게 · 무엇을 · 언제까지」 한 줄로 뽑습니다. ✓ 확인을 눌러야 저장되고 카톡 원문은 어디에도 안 남습니다. ◾ 마감 지나면 「늦음」, 날짜 없이 3일이면 「놓칠 뻔」 · 시각 있는 약속은 📅 폰 달력에 담기. ◾ 이 약속은 담당 지점장·사업단장에게 공유돼요 — 매일 아침 8시(☀️ 아침 조회) 지점장은 자기 팀, 사업단장은 전체 숫자와 놓친 약속을 알람으로 받습니다. ◾ 팀원 본인 폰에도 — ☀️ 8시 오늘 챙길 약속 · 📋 12·17시 아직 남은 약속(남았을 때만) · ⏰ 시각 있는 약속 30분 전. ✓ 했어요를 누르면 다음 알림에서 빠집니다. ⚠ 서버 표(migration_85)를 돌린 뒤부터 열립니다. 재는 자 check-mypromise. ◾ 앞 판 — ⚡ 오늘 화면 가볍게 · 밀린 것 따로(판 X595~X602) · 🗂 DB 통합 CRM 고객 옆창(판 X594) · 미션+지금 이분 한 카드(판 X592) · 🤖 자비스가 짠 오늘 순서(판 X591) · 🤖 오늘의 미션 · ☀️ 팀 아침 점검(판 X589) · 📊 엑셀 색(판 X583) · 🧹 오늘 화면 여섯(판 X584) · 🩺 알릴의무/보험금찾아줌 이름(판 X582) · 📊 엑셀로 내려받기(판 X579) · 🖨 보장분석 전·후 인쇄(판 X578) 는 이미 main.';
 
 
 
@@ -28608,7 +28608,56 @@ function hmQPromise(){
   out.sort(function(a,b){return b.sc-a.sc;});
   return out;
 }
+/* ⚡ <b>오늘 할 일은 한 틱에 한 번만 짓습니다</b> (판 X600 · CLAUDE.md 7번).
+
+   ⚠ <b>재어 보니 한 번 그리는 동안 hmSteps 가 83번 돌았습니다.</b> 부르는 자리가
+     스물 몇 곳이고(hmLeft · hmNext · hmCount · hmMsPeople · hmNightStat ·
+     apptRows · misItems …) 저마다 또 서로를 부릅니다. 그런데 이 자는 돌 때마다
+     <b>달력을 통째로(mcalItems) · 마디를 통째로(mstDueList)</b> 다시 훑습니다 —
+     재어 보니 각각 <b>95번 · 89번</b>이었습니다. 폰에서 느리고 배터리를 먹습니다.
+
+   ★ <b>같은 틱 안에서는 한 번만 짓고 나눠 씁니다.</b> 한 틱 안에서는 달력도
+     배정 줄도 바뀌지 않습니다 — 바뀌는 일(저장·단계 올리기)은 모두 그 다음에
+     다시 그립니다.
+   ★ <b>틱이 끝나면 버립니다</b>(queueMicrotask). 다음에 부르면 새로 짓습니다 —
+     낡은 값을 들고 있으면 「눌러도 안 바뀐다」 가 됩니다. 판 X599 에서 jvData 를
+     아끼다 바로 그 꼴을 겪었습니다 (1번).
+   ★ <b>다시 그리기 전에도 버립니다</b>(hmStepsFresh) — 같은 틱 안에서 고치고
+     바로 그리는 자리가 있어서입니다. 부르는 곳은 hmPaint 와 새 오늘 화면의 html 뿐.
+   ★ <b>껍데기는 새로 줍니다</b>(slice) — 한 곳이 배열을 건드려도 다른 곳에 안 번집니다.
+   ★ 짓는 일 자체는 한 글자도 안 고쳤습니다 — 아래 hmStepsBuild 가 예전 그대로입니다. */
+var HM_STEPS_C=null;
+function hmStepsFresh(){ HM_STEPS_C=null; }
+/* ⚠ <b>재료가 바뀌면 같은 틱이라도 다시 짓습니다.</b> 처음에는 「한 틱 안에서는 안 바뀐다」 고
+   믿고 틱만 보았는데, <b>check-push 가 그 자리에서 울었습니다</b> — 그 자는 AR.db 를 비우고
+   <b>바로</b> almLine() 을 물어 「챙길 분이 없으면 글을 안 만드나」 를 봅니다. 묶음이 낡은
+   값을 줘서 <b>0건인데 알람이 울리는</b> 꼴이 됐습니다. 자가 맞고 제가 틀렸습니다 (1번·8번).
+   ★ 그래서 <b>싸게 알아볼 수 있는 것</b>을 같이 들고 다닙니다 — 날 · 보고 있는 분 ·
+     배정 줄과 고객 줄의 <b>그 배열 자체와 길이</b>. 갈아 끼우거나 늘거나 줄면 다시 짓습니다.
+   ★ 줄 속을 손으로 고치는 자리(hdbLocal 처럼)는 이것으로 못 보지만, 그 뒤에는 늘 다시
+     그리고 <b>다시 그리기 전에 버립니다</b>(hmStepsFresh). 두 겹입니다. */
+function hmStepsSame(c){
+  var A=(typeof AR==='object'&&AR)?AR:{};
+  return c
+    && c.db===(A.db||null) && c.cli===(A.cliRows||null)
+    && c.dbn===((A.db&&A.db.length)||0) && c.clin===((A.cliRows&&A.cliRows.length)||0)
+    && c.day===((typeof mcalToday==='function')?mcalToday():'')
+    && c.who===((typeof hwhoFor==='function')?(hwhoFor()||''):'');
+}
 function hmSteps(){
+  if(hmStepsSame(HM_STEPS_C))return HM_STEPS_C.v.slice();
+  var v=hmStepsBuild(),A=(typeof AR==='object'&&AR)?AR:{};
+  HM_STEPS_C={ v:v, db:(A.db||null), cli:(A.cliRows||null),
+    dbn:((A.db&&A.db.length)||0), clin:((A.cliRows&&A.cliRows.length)||0),
+    day:((typeof mcalToday==='function')?mcalToday():''),
+    who:((typeof hwhoFor==='function')?(hwhoFor()||''):'') };
+  try{
+    if(typeof queueMicrotask==='function')queueMicrotask(hmStepsFresh);
+    else setTimeout(hmStepsFresh,0);
+  }catch(e){ HM_STEPS_C=null; }
+  return v.slice();
+}
+function hmStepsBuild(){
   /* 달력 줄도 <b>거른 뒤</b>에 가져온다 — mcalItems 를 날것으로 읽으면
      팀원을 골라 놓아도 약속·생일·할 일은 <b>온 팀 것</b>이 그대로 올라왔다.
      꺼내는 자리는 mcalDay 하나다 (5번). */
@@ -33305,6 +33354,25 @@ function hmShortCss(){
 function hmShortApply(){
   hmShortCss();
   try{ document.body.classList.toggle('hm-short',hmShortOn()); }catch(e){}
+  /* 🗜 판 X597 — <b>새 오늘 화면도 같이 접습니다.</b>
+     ⚠ 위 옷은 <code>#hmTossHost</code>(옛 홈 틀) 밑만 감춥니다. 새 오늘 화면은
+       <code>#hv2</code> 라 <b>한 규칙에도 안 걸려</b>, 눌러도 높이가 그대로인데
+       화면은 「일곱을 감췄다」 고 적고 있었습니다 — 화면이 거짓을 말한 자리입니다 (1번).
+     ★ 새 화면은 <b>제 손으로 다시 그립니다</b>(HOME_V2.paint) — 옷으로 감추면
+       칸 이름을 여기 또 적게 되어, 저쪽에서 칸이 늘 때마다 이 줄이 낡습니다 (5번).
+     ★ 다시 그려도 <b>서버를 안 부릅니다</b> — 손에 든 값으로만 그립니다 (7번).
+       위 hmShortToggle 의 쪽지에 적힌 「renderHome 을 다시 부르면 빈 칸으로 돌아온다」 는
+       <b>옛 홈</b> 이야기이고, HOME_V2.paint 는 받아 둔 것을 다시 그릴 뿐입니다.  */
+  try{ if(window.HOME_V2&&HOME_V2.on&&HOME_V2.on())HOME_V2.paint(); }catch(e2){}
+  /* ★ <b>단추 이름도 같이</b> — 켜 놓고도 「🗜 짧게」 라고 적혀 있으면 눌러도
+     아무 일이 없는 줄 아십니다. 이름을 짓는 곳은 hmShortBtnHtml 하나이고,
+     여기서는 그 자가 지은 글을 그대로 얹습니다 (5번).                      */
+  try{ var _b=document.getElementById('hmShortBtn');
+       if(_b&&typeof hmShortBtnHtml==='function'){
+         var _d=document.createElement('div'); _d.innerHTML=hmShortBtnHtml();
+         var _n=_d.firstChild;
+         if(_n){ _b.innerHTML=_n.innerHTML; _b.setAttribute('aria-pressed',_n.getAttribute('aria-pressed')||'false'); }
+       } }catch(e3){}
 }
 function hmShortToggle(){
   var on=!hmShortOn();
@@ -40347,6 +40415,7 @@ function hmCliHtml(){
   return h+'</div></div></div>';
 }
 function hmPaint(){
+  hmStepsFresh();                      /* ⚡ 다시 그리기 전에는 새로 짓습니다 (판 X600 · 7번) */
   var a=document.getElementById('hmToday');
   if(a)a.innerHTML=hmTodayHtml();
   /* ✨ 새 오늘 화면(판 X502) — 켠 기기에서만 그 화면도 같이 다시 그립니다(home-v2.js · 꺼져 있으면 아무것도 안 함) */

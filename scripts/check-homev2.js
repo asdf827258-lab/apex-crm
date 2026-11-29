@@ -165,10 +165,18 @@ const ixc = 걷기(IX);
 is((IX.match(/<script src="home-v2\.js"><\/script>/g) || []).length === 1 && IX.indexOf('<script src="home-v2.js">') > IX.indexOf('<script src="hm-tamsg.js">'), 'index.html 이 home-v2.js 를 한 번, hm-tamsg.js 뒤에 싣는다');
 is((ixc.match(/HOME_V2\.apply\(/g) || []).length === 1 && /try\{ if\(window\.HOME_V2\)HOME_V2\.apply\(dyn\); \}catch/.test(ixc), '홈을 그린 바로 뒤 한 곳 · try 안');
 const hp = (IX.match(/function hmPaint\(\)\{[\s\S]*?\n\}/) || [''])[0];
-is(/try\{ if\(window\.HOME_V2&&HOME_V2\.paint\)HOME_V2\.paint\(\); \}catch/.test(hp) && (ixc.match(/HOME_V2\.paint\(/g) || []).length === 1, 'hmPaint 안 한 곳 · try 안 (데이터가 늦게 와도 새 화면이 따라옴)');
+/* 🗜 판 X597 — 다시 그리라고 부르는 자리가 <b>둘</b>이 되었습니다. 늘어난 하나는 같은 일을
+   또 하는 것이 아니라 <b>다른 일</b>입니다 — 데이터가 늦게 오면 hmPaint, 사장님이
+   「🗜 짧게」 를 누르면 hmShortApply(옛 홈은 옷으로 감추지만 #hv2 는 한 규칙에도 안 걸립니다).
+   그 <b>두 곳 말고</b> 다른 데서 부르면 여전히 웁니다. */
+const sa = (IX.match(/function hmShortApply\(\)\{[\s\S]*?\n\}/) || [''])[0];
+is(/try\{ if\(window\.HOME_V2&&HOME_V2\.paint\)HOME_V2\.paint\(\); \}catch/.test(hp)
+  && /try\{ if\(window\.HOME_V2&&HOME_V2\.on&&HOME_V2\.on\(\)\)HOME_V2\.paint\(\); \}catch/.test(sa)
+  && (ixc.match(/HOME_V2\.paint\(/g) || []).length === 2,
+  'hmPaint · hmShortApply 두 곳 · 둘 다 try 안 (데이터가 늦게 와도 · 짧게 눌러도 새 화면이 따라옴)');
 is((ixc.match(/HOME_V2\.chip\(/g) || []).length === 1 && /try\{ v2=\(window\.HOME_V2&&HOME_V2\.chip\)\?HOME_V2\.chip\(\):''; \}catch/.test(ixc), '인사 줄 단추 한 곳 · try 안');
-is((ixc.match(/HOME_V2/g) || []).length <= 11 && (ixc.match(/HOME_V2\.prefPut\(/g) || []).length === 1 && /cmLSSet\('apex_cli_real_'\+cmWho\(\),o\);\n  try\{ if\(window\.HOME_V2&&typeof HOME_V2\.prefPut==='function'\)HOME_V2\.prefPut\('real',o\); \}catch\(e\)\{\}/.test(IX.split('\r\n').join('\n').replace(/\n  \/\*[^\n]*\*\//g, '')),
-  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
+is((ixc.match(/HOME_V2/g) || []).length <= 15 && (ixc.match(/HOME_V2\.prefPut\(/g) || []).length === 1 && /cmLSSet\('apex_cli_real_'\+cmWho\(\),o\);\n  try\{ if\(window\.HOME_V2&&typeof HOME_V2\.prefPut==='function'\)HOME_V2\.prefPut\('real',o\); \}catch\(e\)\{\}/.test(IX.split('\r\n').join('\n').replace(/\n  \/\*[^\n]*\*\//g, '')),
+  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) + 짧게 보기 한 곳(hmShortApply · 판 X597) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
 
 console.log('\n[4] 칸 차례 = 시안 rHome');
 const H = (sc.match(/function html\(\) \{[\s\S]*?\n  \}/) || [''])[0];
@@ -193,7 +201,7 @@ is(부름.length === 1 && 부름[0] === ".from('dbs').select('id,lat,lng,next_ap
 is(scP.split(PEX_RPC).length === 2 && !/\.(insert|update|upsert|delete|rpc)\(/.test(scW) && !/supabase\./.test(sc), '서버에 쓰는 것은 「DB · 업적관리」 의 그 문(pipeline_save) 한 곳뿐 (판 X526 · 사장님이 고르신 「같은 서버 문 한 줄」)');
 is((sc.match(/fetch\('([^']+)'/g) || []).join() === "fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) 하나뿐');
 const 담기 = (scP.match(/setItem\(([^,]+),/g) || []).map(x => x.replace(/setItem\(|,/g, ''));
-is(담기.length === 4 && 담기.indexOf('KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 켜짐 표시 · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리)뿐 — ' + 담기.join(', '));
+is(담기.length === 5 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리)뿐 — ' + 담기.join(', '));
 
 console.log('\n[7] 옛 홈은 숨기기만 · 터지면 예전 화면');
 is(/hm-v2:not\(\.hm-v2-old\)>\*:not\(#hv2\)\{display:none!important\}/.test(sc), '옛 칸은 CSS 로 숨기기만(지우지 않음)');
@@ -212,8 +220,12 @@ const sels = (C.match(/'([^'{]+)\{/g) || []).map(s => s.slice(1, -1));
 /* @media 줄은 속의 고르개를 따로 꺼내 봅니다 — 넓은 화면에서 아래 세 칸을 흐름에 붙이는 한 줄 */
 const 미디어 = (C.match(/'@media[^{]*\{[^']*'/g) || []).map(x => x.replace(/^'@media[^{]*\{/, '').replace(/\}'$/, ''));
 const 속 = [].concat.apply([], 미디어.map(m => (m.match(/([^{}]+)\{/g) || []).map(x => x.slice(0, -1))));
+/* 🔎 판 X597 — <b>큰 글씨</b> 겹(<code>body.hv2-big …</code>)만 벗겨 보고, 그 뒤는 예전과
+   똑같이 깐깐하게 봅니다. 벗기는 데 <b>뒤에 빈칸이 있어야</b> 해서, 겹만 쓴
+   <code>body.hv2-big{…}</code>(본체를 물들이는 것)은 그대로 걸립니다. */
+const 벗김 = s => String(s).replace(/^\s*body\.hv2-big\s+/, '');
 const 바깥 = sels.filter(s => !/^@media/.test(s)).concat(속)
-  .filter(s => s.split(',').some(x => !/^\s*(\.hv2|#hv2|\.tab-pane\.hm-toss\.hm-v2)/.test(x.trim())));
+  .filter(s => s.split(',').some(x => !/^\s*(\.hv2|#hv2|\.tab-pane\.hm-toss\.hm-v2)/.test(벗김(x.trim()))));
 is(속.length >= 2, '넓은 화면 줄(@media) 속 고르개도 셌다 — ' + 속.length + '개');
 is(sels.length > 50 && !바깥.length, '옷 ' + sels.length + '줄이 모두 .hv2 · #hv2Sheet · #hv2Dim · 새 화면 판 아래 — 밖 ' + 바깥.length + (바깥.length ? ' ← ' + 바깥.slice(0, 3).join(' | ') : ''));
 
@@ -557,30 +569,65 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
   is(/💰 목표 계약금액 안 적힌 1분 — 홍갑돌님부터 적기/.test(t) && /HOME_V2\.amt\('d3'\)/.test(t), '목표 시트 — 「목표 계약금액 안 적힌 n분 — 누구부터」(내 것 · 만남 · 제안 · 청약 중)');
 
   X.g.HOME_V2.jv(); t = sh();
-  is(/🛰 자비스가 챙기는 중/.test(t) && /<h2>오늘 <small>4곳 남음/.test(t) && /jvw on">노쇼<\/span> 홍말순님 내일 14:00 약속<small>전날 확인 카톡/.test(t) && /jvw on">증권<\/span> 홍판서님 계약완료<small>증권 전달이 남았어요/.test(t) &&
-     /jvw on">약속 지남<\/span> 홍갑돌님 11\/20 약속 지남<small>/.test(t) && /jvw on">소개<\/span> 홍판서님 소개 여쭐 차례/.test(t) && !/임꺽정/.test(t),
-    '자비스 시트 「오늘」 — 내일 약속(노쇼) · 계약완료인데 증권 전 · 약속 지남 · 소개 차례 (남의 고객 안 섬)');
-  is(/미리 세워 둔 연락 <small>2개/.test(t) && /jvw">11\/26<\/span>.*홍기동 · 할 일/.test(t) && /jvw">11\/30<\/span>.*성춘향 · 약속 15:00/.test(t) && !/홍정돌/.test(t) && !/변학도/.test(t) && /osOpenClient\(&#39;c9&#39;\)|osOpenClient\('c9'\)/.test(t) && /go\('mycal'\)/.test(t),
+  /* 🎯 판 X599 — 사장님 말씀 「챙기는 중이 오늘의 미션하고 비슷한데 <b>이걸 하나로</b>」.
+     <b>약속(노쇼) · 약속 지남은 이제 「오늘의 미션」 이 안습니다</b> — 같은 분이 두 칸에 서던
+     것을 한쪽으로 모았습니다. 여기 남는 것은 📄 증권 · 🙌 소개입니다.
+     ★ <b>소리 없이 사라지면 안 됩니다</b> — 어디로 갔는지 적는지도 같이 봅니다 (1번). */
+  is(/🛰 자비스가 챙기는 중/.test(t) && /<h2>오늘 <small>2곳 남음/.test(t) && /jvw on">증권<\/span> 홍판서님 계약완료<small>증권 전달이 남았어요/.test(t) &&
+     /jvw on">소개<\/span> 홍판서님 소개 여쭐 차례/.test(t) && !/임꺽정/.test(t),
+    '자비스 시트 「오늘」 — 계약완료인데 증권 전 · 소개 차례 (남의 고객 안 섬)');
+  is(!/jvw on">노쇼<\/span>/.test(t) && !/jvw on">약속 지남<\/span>/.test(t) && /약속 · 지난 약속 2곳은 「오늘의 미션」 에서 챙겨요/.test(t),
+    '약속 · 지난 약속은 <b>여기 안 서고</b>, 어디서 챙기는지 그 자리에 적는다 (판 X599 · 1번·5번)');
+  /* ★ 2026-11-28 (판 X596) · <b>2개 → 3개</b>. ⚠ 이 수는 <b>버그를 못 박아 둔 수</b>였습니다 —
+     jvData 가 달력을 모레(n=2)부터 읽어, 씨의 <b>내일(11/24) 할 일 홍정돌</b>이 빠져
+     있었습니다. 사장님 말씀 「오늘 스케줄 밀린 것들 다 정리해 주는데 왜 그거 안 되고」 로
+     오늘(0)부터 읽게 고쳤고, 그러니 내일 할 일도 제자리에 섭니다. 내일 <b>약속</b>은
+     그대로 위 노쇼 묶음이 세고(두 번 안 셉니다 · 5번), 지난 것은 ⏳ 밀린 것으로 갈립니다
+     ★ 같이 걷은 것 — 여기 있던 <code>!/홍정돌/</code>. 「내일 할 일은 <b>안 보여야</b>
+       한다」 고 못 박고 있었고, 그것이 바로 안 되던 그 자리였습니다. 연락 주기 줄
+       (변학도 · touch)은 그대로 빠지는 것이 맞아 그 조건은 남깁니다.
+     (지난 것 ⏳ 밀린 것은 check-misdone 이 봅니다 — 두 자가 같은 것을 세지 않습니다). */
+  is(/미리 세워 둔 연락 <small>3개/.test(t) && /jvw">11\/24<\/span>.*홍정돌 · 할 일/.test(t) &&
+     /jvw">11\/26<\/span>.*홍기동 · 할 일/.test(t) && /jvw">11\/30<\/span>.*성춘향 · 약속 15:00/.test(t) && !/변학도/.test(t) && /osOpenClient\(&#39;c9&#39;\)|osOpenClient\('c9'\)/.test(t) && /go\('mycal'\)/.test(t),
     '「미리 세워 둔 연락」 — 달력의 2주 안 할 일 · 약속(내일 것은 위 노쇼로 · 연락 주기 줄은 안 섞음) · 누르면 그분 / 달력 그날');
   is(/💌 이번 달 보낼 마디 2/.test(t) && /jvnote/.test(t), '마디 · 끊기기 쉬운 자리 설명');
   const jl = X.g.HOME_V2 && SRC.indexOf("'오늘 끊기기 쉬운 자리 ' + n + '곳'") > 0 && SRC.indexOf("' · 미리 세운 연락 ' + J.P.length + '개'") > 0;
   is(jl, '오늘 화면 자비스 한 줄 — 「오늘 끊기기 쉬운 자리 n곳 · 미리 세운 연락 m개」(시안 문구)');
 
   console.log('\n[31] ✅ 챙기는 중 — 갈래 · 완료 (판 X584 · 사장님 말씀 「30명 정리하는데 깔끔하게 · 완료 처리 · 매일 스케줄 관리」)');
-  const pos = ['📌 약속 확인', '⏰ 약속 지남', '📄 증권 전달', '🙌 소개 요청', '미리 세워 둔 연락'].map(k => t.indexOf(k));
-  is(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])) && /오늘 0 \/ 4 마침/.test(t), '갈래 넷(약속 확인 → 약속 지남 → 증권 → 소개) → 미리 세운 연락 · 「오늘 0 / 4 마침」');
-  is(/HOME_V2\.close\(\);hdbOpen\('d4','증권전달'\)">✓ 전달했어요/.test(t) && /HOME_V2\.jvDo\('met','d3'\)">🤝 만났어요/.test(t) && /HOME_V2\.jvDo\('again','d3'\)">📅 다시 약속/.test(t) &&
-     /HOME_V2\.jvDo\('end','d3'\)">✖ 거절로 정리/.test(t) && /HOME_V2\.jvDo\('ref','d4'\)">🤝 소개 받았어요/.test(t) && /HOME_V2\.jvDo\('done','노쇼:d2'\)">✓ 했어요/.test(t),
-    '끝내기는 있던 길 — 증권 = 전달일 묻는 창(hdbOpen 증권전달) · 만났어요(AP→PC) · 다시 약속 · 거절로 정리 · 소개 받음 · 약속 확인 ✓');
+  /* 판 X599 — 갈래 넷 중 둘(약속 확인 · 약속 지남)이 미션으로 갔습니다 */
+  const pos = ['📄 증권 전달', '🙌 소개 요청', '미리 세워 둔 연락'].map(k => t.indexOf(k));
+  is(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])) && /오늘 0 \/ 2 마침/.test(t), '갈래 둘(증권 → 소개) → 미리 세운 연락 · 「오늘 0 / 2 마침」');
+  is(t.indexOf('📌 약속 확인') < 0 && t.indexOf('⏰ 약속 지남') < 0, '미션이 안은 갈래 둘은 여기 묶음으로 안 선다');
+  is(/HOME_V2\.close\(\);hdbOpen\('d4','증권전달'\)">✓ 전달했어요/.test(t) && /HOME_V2\.jvDo\('ref','d4'\)">🤝 소개 받았어요/.test(t),
+    '끝내기는 있던 길 — 증권 = 전달일 묻는 창(hdbOpen 증권전달) · 소개 받음');
+  /* 🎯 판 X599 — 옮겨 간 줄의 <b>단추가 미션 시트에서 그대로</b> 서는지 봅니다.
+     옮기기만 하고 단추를 잃으면 「하나로」 가 아니라 <b>없앤 것</b>입니다 (6번). */
+  X.g.HOME_V2.mis(2); const t2 = sh();
+  is(/HOME_V2\.jvDo\('met','d3'\)">🤝 만났어요/.test(t2) && /HOME_V2\.jvDo\('again','d3'\)">📅 다시 약속/.test(t2) && /HOME_V2\.jvDo\('end','d3'\)">✖ 거절로 정리/.test(t2),
+    '③ 기록 미션 — <b>약속 지남</b> 줄과 그 단추(만났어요 · 다시 약속 · 거절로 정리)가 그대로 선다');
+  X.g.HOME_V2.mis(3); const t3 = sh();
+  is(/HOME_V2\.jvDo\('done','노쇼:d2'\)">✓ 했어요/.test(t3) && /노쇼/.test(t3),
+    '④ 내일 준비 미션 — <b>내일 약속 확인</b> 줄과 「✓ 했어요」 가 그대로 선다');
+  X.g.HOME_V2.jv(); t = sh();
   const SK = {}, call = [];
   Object.assign(X.g, { hmDaySkips: k => (SK[k] || []).slice(), hmDaySkip: (k, id) => { (SK[k] = SK[k] || []).push(id); }, HM_REFER_KEY: 'rk',
     hmLateSkips: () => (SK.late || []).slice(), hmLateSkip: id => { (SK.late = SK.late || []).push(id); }, hmReferSkip: id => { (SK.rk = SK.rk || []).push(id); },
     hdbTo: (id, to) => call.push('to:' + id + ':' + to), hmLateEnd: id => call.push('end:' + id), hmReferGot: id => call.push('ref:' + id),
     hmLateAgain: id => call.push('again:' + id), setTimeout: () => 0 });
   X.g.HOME_V2.jvDo('done', '노쇼:d2'); t = sh();
-  is(SK.apex_hv2_jv_done_v1.join() === '노쇼:d2' && /오늘 1 \/ 4 마침/.test(t) && !/홍말순님 내일/.test(t) && /<h2>오늘 <small>3곳 남음/.test(t), '✓ 했어요 → 있던 하루 넘김 칸(hmDaySkip) · 줄에서 빠지고 「1 / 4 마침」');
+  /* 🎯 판 X599 — 「✓ 했어요」 는 이제 <b>미션 시트</b>에서 누릅니다. 담는 칸은 그대로
+     hmDaySkip 이고, 빠지는 곳도 그 미션 줄입니다. ⚠ 챙기는 중의 「n / m 마침」 은
+     <b>여기 남은 갈래만</b> 세야 합니다 — 보이지도 않는 줄을 마침으로 세면 거짓입니다 (1번). */
+  X.g.HOME_V2.mis(3); let t4 = sh();
+  is(SK.apex_hv2_jv_done_v1.join() === '노쇼:d2' && !/홍말순님 내일/.test(t4),
+    '✓ 했어요 → 있던 하루 넘김 칸(hmDaySkip) · <b>미션 ④ 줄에서 빠진다</b>');
+  X.g.HOME_V2.jv(); t = sh();
+  is(/오늘 0 \/ 2 마침/.test(t) && /<h2>오늘 <small>2곳 남음/.test(t) && !/jvdone/.test(t),
+    '챙기는 중 수는 <b>여기 남은 갈래만</b> 센다 — 미션 쪽 완료가 안 섞인다 (1번)');
   X.g.HOME_V2.jvDo('lateskip', 'd3'); X.g.HOME_V2.jvDo('refskip', 'd4'); t = sh();
-  is(SK.late.join() === 'd3' && SK.rk.join() === 'd4' && /오늘 3 \/ 4 마침/.test(t) && /✓ 오늘 마치거나 넘긴 3곳/.test(t), '약속 지남 · 소개 「오늘 넘김」 = 홈 🕗 · 💬 와 같은 칸(hmLateSkip · hmReferSkip)');
+  is(SK.late.join() === 'd3' && SK.rk.join() === 'd4' && /오늘 1 \/ 2 마침/.test(t) && /✓ 오늘 마치거나 넘긴 1곳/.test(t),
+    '약속 지남 · 소개 「오늘 넘김」 = 홈 🕗 · 💬 와 같은 칸(hmLateSkip · hmReferSkip) — 소개 하나만 여기 수에 든다');
   X.g.HOME_V2.jvDo('met', 'd3'); X.g.HOME_V2.jvDo('end', 'd3'); X.g.HOME_V2.jvDo('ref', 'd4'); X.g.HOME_V2.jvDo('againPut', 'd3');
   is(call.join() === 'to:d3:PC,end:d3,ref:d4,again:d3', '만났어요 = hdbTo(PC) · 거절 = hmLateEnd · 소개 = hmReferGot · 다시 약속 저장 = hmLateAgain — 새 저장 없음');
   const JVS = sc.slice(sc.indexOf('  var JV_DONE ='), sc.indexOf('  function jvHtml() {')) + sc.slice(sc.indexOf('  var JVG = ['), sc.indexOf('  function isCall('));
@@ -871,7 +918,8 @@ console.log('\n[26] 🎯 오늘의 미션 (판 X557 · 사장님 말씀 「오�
   const mi = h.indexOf('class="mis"'), he = h.indexOf('class="hello"'), mo = h.indexOf('class="steps5"');
   is(mi > he && mi < mo, '인사 바로 밑 · 다섯 걸음 위에 한 판');
   const heads = []; h.replace(/class="mis-r[^"]*" onclick="HOME_V2\.mis\((\d)\)"><span class="mis-c">[^<]*<\/span><span class="mis-t"><b>([^<]*)<\/b>/g, (m0, i, t) => { heads.push(i + t); return m0; });
-  is(heads.join('|') === '0전화 · 카톡|1오늘 약속|2통화 결과 · 만난 분 기록|3내일 상담 자료 준비|4SNS 올리기' && /<b>🎯 오늘의 미션<\/b><span>1 \/ 5<\/span>/.test(h),
+  /* 판 X599 — 머리에 「· 할 일 N건」 이 붙을 수 있습니다(오늘 할 줄이 몇인지) */
+  is(heads.join('|') === '0전화 · 카톡|1오늘 약속|2통화 결과 · 만난 분 기록|3내일 상담 자료 준비|4SNS 올리기' && /<b>🎯 오늘의 미션<\/b><span>1 \/ 5( · 할 일 \d+건)?<\/span>/.test(h),
     '다섯 차례 — 전화 · 카톡 → 오늘 약속 → 기록 → 내일 준비 → SNS (약속 없는 날은 약속 미션이 끝난 셈이라 1/5) — ' + heads.join('|'));
   is(/<small class="mis-j">🤖 홍길동님 · 홍길순님 — 안 받으시면 카톡으로<\/small>/.test(h) && /<small>오늘 약속 없음<\/small>/.test(h),
     '안 끝난 칸 밑은 자비스가 적은 한 줄(판 X589) — 걸 분 이름 · 약속 없는 날은 끝난 칸이라 「오늘 약속 없음」');
@@ -1048,7 +1096,10 @@ console.log('\n[33] 🤖 자비스가 적은 오늘의 미션 (판 X589 · 사�
     return X;
   };
   let X = mk(), S = i => X.g.HOME_V2.misSay(i).t;
-  is(S(0) === '홍길동님 · 홍길순님 외 3명 — 안 받으시면 카톡으로', '📞 걸 분 = 오늘 챙길 줄(hmLeft) 앞 두 분 + 외 n명 — ' + S(0));
+  /* 🎯 판 X599 — <b>임자가 있는 분은 빠집니다.</b> 약속(②) · 약속 지남(③) · 내일 확인(④) ·
+     증권 · 소개(챙기는 중)가 이미 안고 있는 분을 📞 에서 또 세우면 한 분이 두 줄이 됩니다 (5번).
+     그래서 「외 3명」 → 「외 1명」 입니다. 세는 곳은 misItems 하나입니다. */
+  is(S(0) === '홍길동님 · 홍길순님 외 1명 — 안 받으시면 카톡으로', '📞 걸 분 = 오늘 챙길 줄 중 <b>임자 없는 분</b> 앞 두 분 + 외 n명 — ' + S(0));
   is(S(1) === '14:00 임꺽정님 · 16:30 성춘향님', '🤝 오늘 약속 = 오늘 약속 카드 시각 · 이름 — ' + S(1));
   is(S(2) === '오늘 건 2통 — 결과 한 줄씩 · 만나고 나서 임꺽정님 · 성춘향님 팩트파인딩', '✍️ 오늘 건 통수 = 배정 줄 통화(AR.calls · 나 · 오늘만) · 만날 분 — ' + S(2));
   is(S(3) === '내일 10:00 이몽룡님 — 증권 받았으면 판독까지', '🩺 내일 약속 = 배정 줄(AR.db · 나 · 내일만 — 다른 담당 · 모레는 안 셈) — ' + S(3));
@@ -1117,7 +1168,21 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
   is(/'\.hv2 \.qtop \.sg\{flex:none;font-size:16px;font-weight:800/.test(SRC), '지금 이분 「AP · 만남」 칩 글씨 13px → 16px');
   is(/\(m \? '💰 목표 계약금액 ' \+ m \+ '만원' : '💰 목표 계약금액 \?'\)/.test(SRC) && /님 목표 계약금액', sub: '이분과 목표로 잡은 계약의 월 보험료예요/.test(SRC) && !/금액 \?'/.test(SRC.replace("'💰 목표 계약금액 ?'", '')),
     '「금액 ?」 → 「💰 목표 계약금액」 · 시트 제목도 「목표 계약금액」(칸은 같은 expect_premium)');
-  is(/return topHtml\(\) \+ whoHtml\(\) \+ helloHtml\(L\) \+ '<div class="hv2-g"><div class="hv2-c">' \+ \(part\(function \(\) \{ return misHtml\(L\); \}\) \|\| railHtml\(L\)\) \+\n\s*'<\/div><div class="hv2-c">' \+ mb\(monHtml\(\)\) \+ mb\(stepsHtml\(\)\) \+ mb\(jvHtml\(\)\) \+ inscHtml\(\)[^\n]*menuHtml\(\) \+ '<\/div><\/div>'/.test(SRC.split('\r\n').join('\n')),
+  /* 🗜 판 X597 — 예전에는 이 줄의 <b>글자를 그대로</b> 못 박았는데, 접는 문
+     (<code>sh ? '' : …</code>)이 들어오자 글자가 달라져 울었습니다. 못 박을 것은 글자가
+     아니라 <b>칸이 어느 쪽 기둥에 서는가</b>입니다 — 그것만 봅니다 (8번). */
+  const RET = (SRC.split('\r\n').join('\n').match(/return topHtml\(\)[\s\S]*?jvbHtml\(\);/) || [''])[0];
+  const 기둥 = RET.split('\'</div><div class="hv2-c">\'');
+  const 왼 = 기둥[0] || '', 오른 = 기둥[1] || '';
+  /* ⚠ <code>part(routeHtml)</code> 는 괄호 없이 넘기는 자리라 <code>routeHtml(</code> 로는
+     안 잡힙니다 — 이름만 봅니다 (jvHtml 은 jvbHtml 과 글자가 달라 섞이지 않습니다). */
+  const 차례 = (t, ns) => ns.map(n => t.indexOf(n)).every((q, i, a) => q > 0 && (!i || q > a[i - 1]));
+  is(기둥.length === 2
+    && 차례(왼, ['topHtml', 'whoHtml', 'helloHtml'])
+    && 왼.indexOf('<div class="hv2-g"><div class="hv2-c">') > 왼.indexOf('helloHtml(')
+    && 왼.indexOf('misHtml(') > 0 && 왼.indexOf('railHtml(') > 0 && 왼.indexOf('monHtml(') < 0
+    && 차례(오른, ['monHtml', 'stepsHtml', 'jvHtml', 'inscHtml', 'weekHtml', 'routeHtml', 'roadHtml', 'eveHtml', 'menuHtml'])
+    && /'<\/div><\/div>' \+\n\s*dockHtml\(\) \+ jvbHtml\(\);$/.test(RET),
     'PC 두 줄(판 X592) — 인사까지 위 한 줄 · 왼쪽 = 🎯 미션 카드 · 오른쪽 = 목표 · 다섯 걸음 · 챙기는 중(옮길 수 있음) → 🧭 상품전략 ~ ☰ 다른 메뉴');
   is(/@media\(min-width:1101px\)\{\.hv2\{max-width:1180px\}\.hv2 \.hv2-g\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(SRC), '1101px 이상에서만 두 줄 · 그 밑은 예전처럼 한 줄(560px)');
 }
