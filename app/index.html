@@ -77565,7 +77565,10 @@ function cmLoadAll(then){
     .eq('advisor_id',uid).then(function(r){
     CM.loaded=true;
     if(r&&r.error){if(then)then();return;}
-    var rows=(r&&r.data)||[],i,c,m;
+    var rows=(r&&r.data)||[],i,c,m,kk,keep={};
+    /* 👥 판 X615 — 지점장이 열어 둔 <b>팀원 고객 기록</b>(_own)은 내 줄을 다시 읽어도 남깁니다.
+       지우면 다음 저장이 내 이름으로 <b>둘째 줄</b>을 만들어 기록이 갈라집니다 */
+    for(kk in CM.meta)if(CM.meta[kk]&&CM.meta[kk]._own)keep[kk]=CM.meta[kk];
     CM.meta={};
     for(i=0;i<rows.length;i++){
       c=rows[i].content||{};
@@ -77573,8 +77576,30 @@ function cmLoadAll(then){
       m._rid=rows[i].id;
       CM.meta[rows[i].client_id]=m;
     }
+    for(kk in keep)CM.meta[kk]=keep[kk];
     if(then)then();
   },function(){CM.loaded=true;if(then)then();});
+}
+/* ══ 👥 <b>팀원 고객 기록 한 줄</b> (판 X615 · 고객 한 경로) ══════════════════
+   사장님 말씀 (2026-11-29) 「응 고쳐」 — 지점장이 팀원 고객 창을 열면 가족 · 연락 기록이 비어 보이던 것.
+   cmLoadAll 은 <b>내 줄</b>(advisor_id = 나)만 읽습니다. 서버 규칙(migration_87 · saved_reports_meta_leader_read)은
+   이미 같은 팀 지점장에게 팀원 client_meta 를 열어 두었으니, 창을 열 때 <b>그 담당자의 한 줄</b>만 받아 옵니다 (7번).
+   ★ 새 저장 코드 없음 — 쓰기는 cmSave 그대로(줄이 있으면 그 줄 번호로 고침 · 없으면 담당자 이름으로 넣음).
+   ★ 내 고객 · 담당자 모름 · 로그인 전이면 아무것도 안 합니다 — 지금과 똑같이 돕니다. */
+function cmLoadFor(c,then){
+  var sb=osClient(),uid=cmUid(),cur;
+  if(!c||!c.id||!sb||!uid||!c.advisor_id||c.advisor_id===uid){if(then)then(false);return;}
+  cur=CM.meta[c.id];
+  if(cur&&cur._own===c.advisor_id&&cur._rid){if(then)then(false);return;}
+  sb.from('saved_reports').select('id,client_id,content').eq('kind',CM_KIND)
+    .eq('client_id',c.id).eq('advisor_id',c.advisor_id).limit(1).then(function(r){
+    if(r&&r.error){if(then)then(false);return;}
+    var row=(r&&r.data&&r.data[0])||null,m=row?cmRead(row.content||{}):cmBlank();
+    if(row)m._rid=row.id;
+    m._own=c.advisor_id;
+    CM.meta[c.id]=m;
+    if(then)then(true);
+  },function(){if(then)then(false);});
 }
 /* no — 못 담았을 때 부르는 쪽에 알린다(판 X271). 여태는 토스트만 떠서, 🤖 자비스가
    「했습니다」 라고 말할지 「못 했습니다」 라고 말할지 알 길이 없었습니다 (1번).
@@ -77598,10 +77623,14 @@ function cmSave(id,patch,then,no){
     },bad);
     return;
   }
-  sb.from('saved_reports').insert({advisor_id:uid,client_id:id,
+  /* 👥 판 X615 — 팀원 고객(_own)이면 <b>담당자 이름</b>으로 넣습니다(서버 규칙 saved_reports_meta_leader_insert).
+     내 이름으로 넣으면 그 고객 기록이 두 줄로 갈라집니다 */
+  var own=m._own||'';
+  sb.from('saved_reports').insert({advisor_id:own||uid,client_id:id,
     kind:CM_KIND,title:'고객 관리',content:body}).then(function(r){
     if(r&&r.error){bad(r);return;}
     /* 방금 넣은 줄의 번호를 다시 받아 온다 — 다음 저장이 두 줄이 되면 안 된다 */
+    if(own){ cmLoadFor({id:id,advisor_id:own},function(){ if(then)then(); }); return; }
     cmLoadAll(then);
   },bad);
 }
@@ -82839,6 +82868,8 @@ function cusGo(o){
     OSC.current=cc;OSC.view='detail';go('clients');
     /* ✅ 동의는 <b>열 때 그 분 것 한 번</b>만 읽습니다 — 명단에 미리 다 받지 않습니다 (7번) */
     try{ cnsLoad(cc.id); }catch(eC){}
+    /* 👥 판 X615 — 지점장이 연 팀원 고객이면 담당자의 기록(가족 · 연락 · 다음 할 일) 한 줄 */
+    try{ cmLoadFor(cc,function(ok){ if(ok&&typeof cnsRepaint==='function')cnsRepaint(cc.id); }); }catch(eM){}
     try{ window.scrollTo(0,0); }catch(e1){}
   };
   if(c){ open(c); return; }
