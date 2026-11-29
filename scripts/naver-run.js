@@ -63,7 +63,7 @@ async function todosOf(owner) {
   } catch (e) { return null; }
 }
 
-/* ✓ 돌려받기 (판 X623) — 네이버에서 ✓ 를 붙인 할 일을 「끝냄」 으로. 칸을 <b>다시</b> 읽어(그사이 앱이 고쳤을 수 있음)
+/* ✓ 돌려받기 (판 X624) — 네이버에서 ✓ 를 붙인 할 일을 「끝냄」 으로. 칸을 <b>다시</b> 읽어(그사이 앱이 고쳤을 수 있음)
    그 id 만 바꾸고 다른 칸(nvDone · inbox · 다른 할 일)은 그대로 둡니다. 이미 끝낸 것 · 못 읽은 칸은 안 건드림 (1번). */
 async function markDone(owner, ids) {
   const k = await kvRaw(owner, TODO_KEY);

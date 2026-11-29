@@ -147,7 +147,7 @@ function fakeNaver(opt) {
   is(ck && ck.dn === 1 && t4.items.filter(x => x.u === 'a').every(x => x.dn === 0) && t4.items.every(x => x.u.indexOf('apexcrm-') !== 0),
     '네이버에서 제목 앞에 ✓ 를 붙이면 끝냄(dn) · uid 도 함께 받음 · 우리가 넣은 할 일은 다시 안 들여옴');
 
-  /* ── [3c] ✓ 돌려받기 (판 X623 · 사업단장 「네이버 일정 내가 완료하면 그것도 연동 되게 되어있나?」) ── */
+  /* ── [3c] ✓ 돌려받기 (판 X624 · 사업단장 「네이버 일정 내가 완료하면 그것도 연동 되게 되어있나?」) ── */
   console.log('[3c] ✓ 돌려받기 — 네이버에서 ✓ → 할 일 끝냄');
   const H = fakeNaver();
   const hf = h => (H.files['/cal/me/home/' + h + '.ics'] || {});
