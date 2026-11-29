@@ -1,4 +1,4 @@
-/* 🔢 보장 전·후 — 담보가 맞는 칸으로 가나 · 판 X622 (app/ba.html · ppRule · kbKeyOf · kbRemap)
+/* 🔢 보장 전·후 — 담보가 맞는 칸으로 가나 · 판 X628 (app/ba.html · ppRule · kbKeyOf · kbRemap)
 
    사장님 말씀 2026-11-29 「금액이 안맞는 부분이 많아 ppt에서, 특히 순환계 / 암주요치료비 / 비급여암주요치료비등 제대로 고쳐서」.
    이 PC 의 실제 보장분석 17부 · 제안서 89부를 지금 판과 고친 판으로 읽혀 한 줄씩 비교해서 찾은 것들이다(이름은 실제 담보명, 고객 이름 없음).
@@ -123,7 +123,7 @@ const KEEP = [
   console.log('    전 ' + R.b0 + '\n    후 ' + JSON.stringify(R.a0));
   is(R.b0.indexOf('"deathA":"60000"') >= 0 && +R.a0.deathA === 30000 && +R.a0.circT === 2000 && !R.a0.circD, '손대지 않은 계약 — 예전 규칙 값(상해사망 6억 · 순환계 진단 2천)이 새 규칙으로 바로잡힘');
   is(R.a1 === R.b1, '손으로 고친 계약은 한 칸도 안 바뀜');
-  is(R.v === 'X622' && R.info && R.info.n === 1 && R.info.kept === 1, '바로잡은 1건 · 그대로 둔 1건을 적어 둠 (' + JSON.stringify(R.info) + ')');
+  is(R.v === 'X628' && R.info && R.info.n === 1 && R.info.kept === 1, '바로잡은 1건 · 그대로 둔 1건을 적어 둠 (' + JSON.stringify(R.info) + ')');
   is(R.again === '1', '한 번만 돈다 — 그 뒤 손으로 고친 값을 다시 덮지 않음');
 
   head('[6] 조용함');
