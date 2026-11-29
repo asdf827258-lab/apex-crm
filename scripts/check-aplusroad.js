@@ -100,10 +100,34 @@ is(!/fetch\(\s*['"]https:\/\/www\.aplusga\.com/.test(DZ_C),
 is(/'\/api\/aplus-disease/.test(DZ_C), '  <b>우리 창구</b>(/api/aplus-disease)로 간다');
 is(/aplusga\.com/.test(FN_C), '  원본을 부르는 곳은 <b>서버 한 곳</b>이다');
 
+console.log('\n[6-2] 일부만 받은 답을 「다 받았다」고 하지 않는다 (2026-11-24 사고: 369건 중 160건)');
+/* 중계가 쪽 수십 개를 한꺼번에 불러 실패한 쪽을 [] 로 삼키고 ok 로 답했다. 회사가 통째로 빠진 채 화면은 「총 369건」. */
+is(/POOL\s*=\s*\d+/.test(FN_C) && /queue\.push\(pg\)/.test(FN_C), '  중계가 <b>몇 쪽씩만</b> 부르고 실패한 쪽은 <b>다시</b> 부른다');
+is(/partial\s*:\s*partial/.test(FN_C) && /missing\s*:\s*missing/.test(FN_C), '  다 못 받으면 <b>partial·missing</b> 으로 알린다');
+is(/noStore\s*\|\|/.test(FN_C) && /'no-store'/.test(FN_C), '  일부만 받은 답은 <b>캐시하지 않는다</b>');
+is(/function fillMissing/.test(DZ_C) && /&page='\s*\+\s*n/.test(DZ_C), '  화면이 빈 쪽을 <b>page=N 으로 채운다</b>');
+is(/state\.short/.test(DZ_C) && /끝내 못 받았습니다/.test(DZ_C), '  그래도 모자라면 <b>몇 건 못 받았는지</b> 적는다');
+is(/state\.total\s*>\s*0\)\s*throw/.test(DZ_C), '  원본엔 있는데 0건 받으면 <b>「없습니다」가 아니라 실패</b>라고 한다');
+/* 시간 초과(502) 때 CDN 이 다른 검색어의 옛 답을 돌려줬다(치아 44쪽 → 「우울」 6건) */
+is(/'Netlify-Vary'\s*:\s*'query=/.test(FN_C), '  캐시를 <b>검색어·쪽마다 따로</b> 둔다(Netlify-Vary)');
+is(/q\s*:\s*params\.q/.test(FN_C), '  답에 <b>물은 검색어</b>를 적는다');
+is(/function sameAns/.test(DZ_C) && /sameAns\(d, q, insr, prdt, n\)/.test(DZ_C) && /sameAns\(d, q, insr, prdt, 0\)/.test(DZ_C), '  화면이 <b>내가 물은 것의 답인지</b> 맞대 보고 아니면 버린다');
+/* #884 뒤에도 502 때 Netlify 가 옛 답(치아 42쪽 → 갑상선 2쪽)을 냈다 · 원본엔 웹방화벽이 있다(2026-11-25) */
+const POOLN = Number((FN_C.match(/POOL\s*=\s*(\d+)/) || [])[1] || 99);
+is(POOLN <= 3, '  원본을 <b>세 쪽까지만</b> 동시에 부른다(웹방화벽) — POOL ' + POOLN);
+is(!/json\(\s*50\d/.test(FN_C) && /json\(200,\s*\{\s*ok:\s*false/.test(FN_C), '  실패도 <b>200 + ok:false</b>(502 로 답하면 CDN 이 옛 답을 끼워 넣는다)');
+is(/'Netlify-CDN-Cache-Control'/.test(FN_C) && /s-maxage=86400/.test(FN_C), '  다 받은 답은 <b>CDN 에 하루</b>(원본을 하루 한 번만)');
+is(/방화벽/.test(FN_C) && /e\.waf\)\s*\{\s*stop = true/.test(FN_C), '  웹방화벽 안내문을 알아보고 <b>더 두드리지 않는다</b>');
+is(/left < EXPECT/.test(FN_C), '  끝까지 못 받을 쪽은 <b>시작하지 않는다</b>');
+is(!/lane\(\), lane\(\), lane\(\), lane\(\)/.test(DZ_C), '  화면도 <b>세 줄까지만</b> 채운다');
+
 console.log('\n[8] 창구가 배포에 실제로 열려 있다');
 is(/^\/api\/aplus-disease\s+\/\.netlify\/functions\/aplus-disease\s+200/m.test(RED),
    '  <code>_redirects</code> 에 창구가 있다 — 없으면 배포에서 404 다');
 is(/apex-aplus-disease\.js/.test(IDX), '  앱이 그 화면 파일을 <b>실제로 부른다</b>');
+/* 진료분석(고지체크 사이트·내 PC 파일)도 이 창구를 쓴다 (판 X501) — 다른 주소에 허락을 주되 아무 곳이나(*) 열지 않는다 */
+is(!/Allow-Origin['"\]]*\s*[:=]\s*['"]\*/.test(FN_C) && /CORS_OK\s*=\s*\[[^\]]*apex-hb-goji\.netlify\.app/.test(FN_C),
+   '  다른 주소 허락은 <b>아는 곳만</b>(고지체크 사이트·내 PC 파일) — 아무 곳이나(*) 안 연다');
 
 console.log('\n[9] 90일 로드맵 — 이어 붙이는 표가 한 곳에 있다 (5번)');
 is(/var ROAD_MAP\s*=\s*\[/.test(BR_C), '  90일 ↔ 교재 표(ROAD_MAP)가 있다');

@@ -199,7 +199,10 @@ const SEED = () => {
     o.ids = ['oscTopBar', 'cusCard', 'cmPanels', 'cliPhone', 'cliIncome', 'oscBaHost', 'oscPolHost', 'oscOld', 'oscReps', 'oscDocs', 'cmRrnIn']
       .filter(k => !document.getElementById(k));
     o.loose = [].slice.call(document.querySelectorAll('#cusWin > *')).filter(e =>
-      !e.hasAttribute('data-cus-tab') && !e.classList.contains('osc-detail-back') && !e.classList.contains('cus-head') && !e.classList.contains('cuw-shd') && e.id !== 'cmPanels')
+      !e.hasAttribute('data-cus-tab') && !e.classList.contains('osc-detail-back') && !e.classList.contains('cus-head') && !e.classList.contains('cuw-shd') && e.id !== 'cmPanels' &&
+      /* 🪪 새 고객 화면 상자(판 X512 · app/cus-v2.js) — 탭 표시 대신 자기 옷(#cusWin[data-tab="sum"][data-sheet=""]>.cv2-box)으로
+         요약 · 고치기 아님일 때만 섭니다. 탭 표시를 붙이면 위 「요약 맨 위」 · 아래 「인쇄 칸 수」 에 섞여 들어가 일부러 안 붙였습니다 (check-cusv2 [3]) */
+      !e.classList.contains('cv2-box'))
       .map(e => e.className || e.tagName);
     /* #cmPanels 안의 칸들도 하나하나 탭에 담겼나 — 안 담긴 칸은 <b>모든 탭</b>에 떠 있습니다 */
     const cp = document.getElementById('cmPanels');
@@ -368,7 +371,8 @@ const SEED = () => {
     return o;
   });
   const cnt = (t, re) => (t.match(re) || []).length;
-  const nm = await p.evaluate(() => OSC.current.name_masked);
+  /* 판 X585 — 화면에 쓰는 이름은 cmName(적은 실명 → 배정 DB 실명 → 가린 이름). 가린 이름만 세면 DB 실명이 선 고객에서 0 이 됩니다 */
+  const nm = await p.evaluate(() => (typeof cmName === 'function' && cmName(OSC.current)) || OSC.current.name_masked);
   Object.keys(R12).forEach(k => {
     const t = R12[k];
     is(cnt(t, new RegExp(nm.replace(/\*/g, '\\*'), 'g')) === 1, '  ' + k + ' — 이름이 한 번 (' + cnt(t, new RegExp(nm.replace(/\*/g, '\\*'), 'g')) + ')');
