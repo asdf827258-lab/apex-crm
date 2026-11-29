@@ -149,21 +149,24 @@ function fakeNaver(opt) {
 
   /* ── [4] 화면 ──────────────────────────────────────────────── */
   console.log('[4] 화면');
-  const W = { MCAL_KIND: { my: {} }, setInterval, clearInterval };
+  let reqs = 0;
+  const W = { MCAL_KIND: { my: {} }, setInterval, clearInterval, Event: function (n) { this.type = n; },
+    osClient: () => { reqs++; return { from() { reqs++; return {}; } }; } };
+  const LIS = {}; W.addEventListener = (n, f) => { LIS[n] = f; }; W.dispatchEvent = (e) => { if (LIS[e.type]) LIS[e.type](e); };
   W.mcalItems = function () { return { '2026-12-01': [{ k: 'my', t: '내 것' }] }; };
   W.mcalMonthEvents = function () { const o = W.mcalItems(); return Object.keys(o).reduce((n, k) => n + o[k].length, 0); };
   W.window = W; vm.runInNewContext(UI, W);
   const NV = W.NAVER_CAL;
-  is(!!W.MCAL_KIND.nv && W.mcalItems.__nv === 1, 'MCAL_KIND.nv(🟢) · mcalItems 를 감쌈(index.html 은 안 고침)');
+  is(!!W.MCAL_KIND.nv && W.mcalItems.__nv === 1 && /^var\(--t-/.test(W.MCAL_KIND.nv.c), 'MCAL_KIND.nv(🟢 · 색은 우리 색표 토큰 — check-mokgak) · mcalItems 를 감쌈(index.html 은 안 고침)');
   is(W.mcalItems()['2026-12-01'].length === 1 && NV.items().length === 0, '칸이 없으면(설정 전) 아무것도 안 더함');
-  is(NV._s.at === 0 && /if \(g\.lastTab === 'mycal'\) load\(false\)/.test(UI) && !/g\.go\s*=/.test(UI),
-    'mcalItems(홈도 부름)에서는 서버를 안 부르고 「내 캘린더」 가 열려 있을 때만(lastTab mycal) — 홈 첫 요청 기준선(check-boot) · go() 는 안 감쌈(check-bamake)');
-  W.lastTab = 'mycal'; W.osClient = () => ({ from() { const q = { select() { return q; }, eq() { return q; }, limit() { return Promise.resolve({ data: [] }); } }; return q; } });
-  W.mcalItems();
-  is(NV._s.at > 0, '「내 캘린더」 에서는 받아 옴');
-  NV._s.at = 0; W.lastTab = 'home';
-  NV._s.doc = { at: '2026-11-30T01:00:00Z', ok: true, items: [{ d: '2026-12-01', hm: '14:30', t: '치과' }, { d: '2026-12-02', hm: '', t: '휴가', ad: true }, { d: 'x', t: '깨진 줄' }] };
-  NV._s.at = Date.now();
+  W.lastTab = 'mycal'; W.mcalItems(); W.lastTab = 'home'; W.mcalItems();
+  is(reqs === 0 && !/from\('apex_user_kv'\)/.test(UI) && !/g\.go\s*=/.test(UI) && /APEX_KV_NAVER/.test(UI),
+    '서버를 따로 안 부름 — apex-kv-sync 가 받은 줄을 건네받음(check-boot · check-calmonth 요청 수 그대로) · go() 는 안 감쌈(check-bamake)');
+  const KVS = rd('app/apex-kv-sync.js');
+  is(/window\.APEX_KV_NAVER=nv; window\.dispatchEvent\(new Event\('apex-kv-naver'\)\)/.test(KVS) && /\.neq\('k','apex_naver_sync_v1'\)/.test(KVS),
+    'apex-kv-sync 가 apex_naver_cal_v1 줄을 건넴 · 서버 기억(apex_naver_sync_v1)은 앱으로 안 받음');
+  W.APEX_KV_NAVER = { k: 'apex_naver_cal_v1', v: JSON.stringify({ at: '2026-11-30T01:00:00Z', ok: true, items: [{ d: '2026-12-01', hm: '14:30', t: '치과' }, { d: '2026-12-02', hm: '', t: '휴가', ad: true }, { d: 'x', t: '깨진 줄' }] }) };
+  W.dispatchEvent(new W.Event('apex-kv-naver'));
   const o = W.mcalItems();
   is(o['2026-12-01'].length === 2 && o['2026-12-01'][1].k === 'nv' && o['2026-12-01'][1].s === '14:30 · 네이버' && o['2026-12-02'][0].s === '네이버 · 종일', '🟢 네이버 일정이 그날에 더해짐 · 깨진 줄은 버림');
   is(W.mcalMonthEvents() === 1, '「📆 이번 달 통째로 넣기」 파일에는 안 담음(네이버에 이미 있음)');
