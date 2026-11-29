@@ -37,6 +37,21 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); showPanel('brain'); go('edit'); });
   await pg.waitForTimeout(200);
 
+  /* 판 X632 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
+  head('[0] 🗺 이분 RP 순서 — 고객 자료가 있으면 이것부터');
+  const RP = await pg.evaluate(() => { const r = document.getElementById('bzRp'), f = flowCalc(), R = rankSuggest(), b = ageBand();
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    return { on: !!r, txt: r ? r.innerText.replace(/\s+/g, ' ') : '', steps: r ? r.querySelectorAll('.bz-step:not(.bz-pols)').length : 0, fsteps: f.steps.length,
+      say0: f.steps[0] && f.steps[0].rows[0] ? strip(f.steps[0].rows[0].say) : '', kind: f.kind, band: b ? b.t : '', pick: (R.pick || []).map(x => x.g.mid),
+      pols: r ? [].map.call(r.querySelectorAll('.bz-pols li > b'), x => x.textContent) : [], nPol: S.before.length + S.after.length }; });
+  is(RP.on, '두뇌를 열면 「🗺 이분 RP 순서」 가 먼저(고객 자료가 있을 때)');
+  is(RP.txt.indexOf(RP.kind) >= 0 && RP.steps === RP.fsteps && RP.txt.indexOf(RP.say0) >= 0, '이 고객 흐름(' + RP.kind + ') — 단계 ' + RP.steps + '개 · 말은 상담 흐름(flowCalc) 그대로');
+  is(!!RP.band && RP.txt.indexOf(RP.band + ' 기준 — 먼저 챙길 것') >= 0 && RP.pick.every(m => RP.txt.indexOf(m) >= 0), '연령대별 — ' + RP.band + ' 기준 먼저 챙길 묶음이 ③ 제안 순위와 같다(' + RP.pick.join(' · ') + ')');
+  const order = RP.pols.map(t => /다 낸/.test(t) ? 0 : /그대로/.test(t) ? 1 : /일부/.test(t) ? 2 : /정리/.test(t) ? 3 : 4);
+  is(RP.pols.length === RP.nPol && order.every((v, i) => !i || order[i - 1] <= v), '이분 보험 ' + RP.pols.length + '건을 다 낸 것 → 그대로 → 일부 → 정리 → 새로 순서로 — ' + RP.pols.join(' / '));
+  is(RP.txt.indexOf('① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다.') >= 0, '정리하는 계약이 있어 해지 불이익 ①② 를 심의 문구 그대로');
+  await pg.click('.bz-tabs button:has-text("고객이 이렇게 말하면")'); await pg.waitForTimeout(150);
+
   head('[1] 쉬운판이 먼저');
   const L = await pg.evaluate(() => ({ easy: !!document.querySelector('.card.bz'), full: !!document.getElementById('bq1'),
     q: document.querySelectorAll('.bz-q').length, g: [].map.call(document.querySelectorAll('.bz-g'), g => g.textContent.trim()), n: BRAIN_DOC.length }));
