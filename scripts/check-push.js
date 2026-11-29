@@ -612,7 +612,14 @@ const bu=x=>Buffer.from(x).toString('base64').replace(/\+/g,'-').replace(/\//g,'
        「고쳤는데 안 올렸다」 를 영영 못 잡습니다 (8번).               */
   /* 판 X174 (2026-10-23) — 고객 동의 표(client_consents)를 준비 SQL 에 넣고 판 번호를 <b>45 로 올렸습니다</b>
      (SETUP_VER 과 schema_version 같이). 그래서 지문을 새 값으로 바꿉니다. 아래 X84 쪽지는 그때 일입니다. */
-  const SQL_SIG = '3b193b8f984d';   /* ⚠⚠ 판 X586 (2026-11-27) — <b>판 번호를 일부러 안 올렸습니다</b> (X84 와 같은 판단).
+  const SQL_SIG = '5e6407f8b8dd';   /* ⚠⚠ 판 X605 (2026-11-29) — <b>판 번호를 일부러 안 올렸습니다</b> (X586 · X84 와 같은 판단).
+                                       고친 것: '00' 에 지점장 · 같은 팀 규칙 일곱(dbs · calls · clients · saved_reports client_meta,
+                                       is_my_teammate)을 <b>더하기만</b>. 표 · 칸은 안 생깁니다.
+                                       안 올린 까닭 — 준비를 마친 서버는 apex-crm 하나이고, 거기엔 같은 일곱이
+                                       migration_87(11-29 라이브 적용 · pg_policies 일곱 확인)로 이미 걸려 있습니다.
+                                       올리면 배너가 다시 떠서 다 들어 있는 글을 또 돌리라고 합니다. 새 서버는 처음부터 돌리니 고쳐진 대로 섭니다.
+                                       앞 지문 3b193b8f984d ↓ */
+  /* 판 X586 (2026-11-27) — <b>판 번호를 일부러 안 올렸습니다</b> (X84 와 같은 판단).
                                        고친 것: '00' 에 is_my_client · is_my_client_or_admin 의 anon 실행권 회수 +
                                        규칙 일곱 alter policy … to authenticated, '80' 의 recruits_* 회수를
                                        「from public, anon」 으로. 권한만 바뀌고 표 · 칸은 안 생깁니다.
