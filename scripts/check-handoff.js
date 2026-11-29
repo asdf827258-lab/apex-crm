@@ -32,19 +32,43 @@ const sql = fs.readdirSync(R).filter(f => /^migration_.*\.sql$/.test(f))
 /* ── 0. 칸이 서 있나 ─────────────────────────────────── */
 ok(/id="hoCard"/.test(page), '「넘길 차례」 칸이 없습니다');
 ok(/function hoLoad\(\)/.test(page) && /function hoSend\(/.test(page), 'hoLoad·hoSend 가 없습니다');
-ok(/hoLoad\(\);/.test(page.match(/async function load\(\)[\s\S]*?\n}/)[0]),
-  '화면을 열 때 「넘길 차례」 를 안 읽습니다');
+/* ⚠️ <b>글자 모양을 보지 말고 부르는지를 봅니다.</b> 2026-11-29 에 load() 가
+   여러 부름을 Promise.all 로 묶자 「hoLoad();」 의 세미콜론이 사라져 이 자가
+   빨간불을 켰습니다 — 화면은 멀쩡히 읽고 있었습니다 (8번 — 헛것). */
+const loadFn = (page.match(/async function load\(\)[\s\S]*?\n}\n/) || [''])[0];
+ok(loadFn !== '', 'load() 를 못 찾았습니다');
+ok(/hoLoad\(\)/.test(loadFn), '화면을 열 때 「넘길 차례」 를 안 읽습니다');
 
 const send = (page.match(/async function hoSend\(r\)[\s\S]*?\n}/) || [''])[0];
 ok(send !== '', 'hoSend 를 못 찾았습니다');
 
 /* ── 1. 실명이 광고 표에 남지 않나 (3번) ─────────────── */
-const upd = (send.match(/\.update\(\{[\s\S]*?\}\)/) || [''])[0];
-ok(upd !== '', '문의를 닫는 update 를 못 찾았습니다');
-ok(!/customer_name|phone|\bnm\b\s*,/.test(upd),
-  '★★ 광고 문의 표에 실명·연락처를 적습니다 — 거기엔 가린 이름만 둡니다 (3번)');
-ok(/alias:\s*osMaskNm\(/.test(upd), '가린 이름을 안 넣습니다 — alias 는 osMaskNm 을 지나야 합니다');
-ok(/stage:\s*["']배정["']/.test(upd), '넘긴 뒤에도 문의가 「넘길 차례」 에 남습니다');
+/* ⚠️ <b>update 가 이제 둘입니다</b> — 메타 리드 줄을 닫는 것과 수기 문의
+   줄을 닫는 것. 첫 번째만 보면 다른 쪽으로 실명이 새도 모릅니다. 둘 다 봅니다.
+   ⚠️ 그리고 <b>지우는 것과 적는 것은 다릅니다.</b> 2026-11-29 에 리드 줄에서
+   실명을 지우는 「phone: null」 을 이 자가 「적는다」 고 고발했습니다 —
+   정반대입니다. 헛것을 잡는 점검은 안 잡는 점검보다 나쁩니다(8번).
+   ★ <b>값을 넣는 것만</b> 잡습니다. null 로 지우는 것은 통과입니다. */
+const upds = (send.match(/\.update\(\{[\s\S]*?\}\)/g) || []);
+ok(upds.length >= 1, '들어온 줄을 닫는 update 를 못 찾았습니다');
+upds.forEach((u, i) => {
+  ok(!/customer_name\s*:(?!\s*null)/.test(u),
+    '★★ update ' + (i + 1) + ' 이 광고 표에 실명을 적습니다 (3번)');
+  ok(!/\bphone\s*:(?!\s*null)/.test(u),
+    '★★ update ' + (i + 1) + ' 이 광고 표에 연락처를 적습니다 (3번)');
+  ok(!/:\s*nm\b/.test(u),
+    '★★ update ' + (i + 1) + ' 이 적은 이름을 그대로 광고 표에 넣습니다 (3번)');
+  ok(/alias:\s*osMaskNm\(/.test(u),
+    'update ' + (i + 1) + ' 이 가린 이름을 안 넣습니다 — alias 는 osMaskNm 을 지나야 합니다');
+  ok(/stage:\s*["']배정["']/.test(u),
+    'update ' + (i + 1) + ' 뒤에도 그 줄이 「넘길 차례」 에 남습니다');
+});
+/* ★ 리드 줄은 넘긴 뒤 실명·연락처를 <b>지워야</b> 합니다 — 두 곳에 남지 않게 */
+const leadUpd = (send.match(/from\("ad_leads"\)\.update\(\{[\s\S]*?\}\)/) || [''])[0];
+if (leadUpd) {
+  ok(/full_name:\s*null/.test(leadUpd) && /phone:\s*null/.test(leadUpd),
+    '★★ 넘긴 뒤에도 리드 줄에 실명·연락처가 그대로 남습니다 (3번)');
+}
 
 /* 가리는 자가 실제로 가리나 — 「홍길동」 으로만 잽니다 (CLAUDE.md 3번) */
 const mk = (page.match(/function osMaskNm\(n\)[\s\S]*?\n}/) || [''])[0];
