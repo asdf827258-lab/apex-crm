@@ -237,6 +237,10 @@
       '.cv2.cl2 .li .t2.nx{color:var(--ink);font-weight:600}',
       '.cv2.cl2 .li .when{flex:none;margin-top:3px;font-size:13px;font-weight:800;color:var(--sub3)}.cv2.cl2 .li .when.now{color:var(--warn)}',
       '.cv2.cl2 .grp{font-size:12px;font-weight:800;color:var(--sub3);padding:12px 20px 4px}',
+      /* 판 X610 — 고객 한 경로 ④: 문 둘(👥 고객 · 🗂 팀·DB 관리) */
+      '.cv2 .door2{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--line2);margin:0 0 12px}',
+      '.cv2 .door2 button{flex:1;min-height:40px;border-radius:9px;font-size:14px;font-weight:800;color:var(--sub);text-align:center}',
+      '.cv2 .door2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}',
       /* 판 X608 — 고객 한 경로 ② 고객 창 머리: 이름 옆 단계 · 다음 할 일 띠 · 한눈에 / 고치기 · PC 명단 나란히 */
       '.cv2 .who .nm .chip{margin-left:6px;padding:1px 7px;font-size:12px;font-weight:800;vertical-align:3px}',
       '.cv2 .nxb{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6E5}',
@@ -754,7 +758,7 @@
       var q = T(function () { return g.OSC.q; }, '') || '';
       try { g.setTimeout(listRe, 0); } catch (e0) {}
       return '<div class="tab-pane on"><div class="cv2split"><div class="cv2sl"><div class="cv2 cl2" id="cl2">' +
-        '<div class="hd"><h1>고객</h1></div>' +
+        '<div class="hd"><h1>고객</h1></div>' + door2() +
         '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
         '<div id="oscList"></div></div></div><div class="cv2sr">' + dh + '</div></div></div>';
     } catch (e) { return ''; }
@@ -809,6 +813,11 @@
     var F = [['all', '전체']];
     STG.forEach(function (x, i) { if (x.s.length) F.push(['s' + i, x.t]); });
     return F.concat([['rej', '거절']]);
+  }
+  /* 🚪 판 X610 — 고객 한 경로 ④ (시안 왼쪽 줄 「👥 고객 · 🗂 팀·DB」). 고객 한 분 = 이 화면 · 팀을 보는 것 = DB 통합 CRM(팀·DB 관리판).
+     메뉴 이름(고객 365일 · DB 통합 CRM)은 그대로 — 찾기 낱말 · 점검 · 손에 익은 이름을 안 바꾸고 두 화면을 문 하나로 잇기만 */
+  function door2() {
+    return '<div class="door2"><button type="button" class="on">👥 고객</button><button type="button" onclick="go(\'crm\')">🗂 팀·DB 관리</button></div>';
   }
   function clDb(x) { if (x && x._db) return x; var L = T(function () { return g.crmDbsOf(x.id); }, null); return (L && L[0]) || null; }
   function clStage(x) { var d = clDb(x); return String((d && d.stage) || (x && (x.stage || x.tk)) || ''); }
@@ -884,7 +893,7 @@
         '<div class="cv2 cl2"><div class="hd"><h1>고객</h1><button type="button" class="vchip" onclick="cusV2ListUse(false)">↩ 예전 화면</button></div></div>' +
         /* 담당자 줄은 .cv2 밖 — 그 칩 옷(.t-chip)이 .cv2 button 초기화에 지지 않게 */
         '<div id="cliWho">' + who + '</div>' +
-        '<div class="cv2 cl2" id="cl2">' +
+        '<div class="cv2 cl2" id="cl2">' + door2() +
           '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
           '<div id="oscList">' + wait + '</div>' +
           '<button type="button" class="btn p" onclick="cregOpen()">＋ 고객 넣기</button>' +

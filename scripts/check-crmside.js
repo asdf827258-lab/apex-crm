@@ -63,5 +63,10 @@ const gone = READ.filter(n => !new RegExp('(async\\s+)?function\\s+' + n + '\\s*
 is(gone.length === 0, gone.length ? ('CRM 에서 사라진 이름 — ' + gone.join(' · ')) : '열한 개(' + READ.join(' · ') + ')가 그대로');
 is(['dbModal', 'callModal', 'cusModal', 'customerName', 'dbBody'].every(id => HTML.indexOf('id="' + id + '"') > 0), '창 세 개 · 명단 자리 id 가 그대로');
 
+head('[8] 🚪 문 — 앱 안 CRM 위 「👥 고객」 (판 X610 · 고객 한 경로 ④)');
+is(/function door\(\)/.test(code) && /typeof W\.parent\.go === 'function'/.test(code) && /P\.go\('clients'\)/.test(code) && /D\.querySelector\('\.top-actions'\)/.test(code) && /getElementById\('csCust'\)/.test(code),
+  '앱 안일 때만 위 단추 줄 맨 앞에 「👥 고객」 → 앱 고객 화면(go clients) · 한 번만 · 단독 CRM 은 안 붙임');
+is(/<div class="top-actions">/.test(HTML), 'CRM 위 단추 줄(.top-actions) 자리가 그대로');
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ CRM 고객 옆창은 있던 창을 옆으로 옮기기만 하고, 저장은 있던 그대로입니다');
 process.exit(bad ? 1 : 0);

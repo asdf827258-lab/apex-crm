@@ -213,6 +213,9 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   B8.g.innerWidth = 1440; const sp = SP('<div id="cusWin">창</div>'); B8.g.innerWidth = 390; const sp2 = SP('<div id="cusWin">창</div>');
   is(/class="cv2split"><div class="cv2sl"><div class="cv2 cl2" id="cl2">[\s\S]*id="oscList"[\s\S]*<div class="cv2sr"><div id="cusWin">창<\/div>/.test(sp) && sp2 === '' && box({}, { robot: true }).g.cusV2Split('<div>창</div>') === '',
     '② PC(1100px+) 왼쪽 명단 · 오른쪽 고객 창 · 폰 · 자동 점검 브라우저는 빈 글(예전 그대로)');
+  /* 판 X610 — ④ 문 둘: 👥 고객(여기) · 🗂 팀·DB 관리(go crm) — 명단 화면 · PC 나란히 둘 다 */
+  const DR = /<div class="door2"><button type="button" class="on">👥 고객<\/button><button type="button" onclick="go\('crm'\)">🗂 팀·DB 관리<\/button><\/div>/;
+  is(DR.test(sp) && DR.test(B8.g.cusV2ListPage()), '④ 문 둘 — 👥 고객 · 🗂 팀·DB 관리(DB 통합 CRM) · 명단 화면과 PC 나란히 둘 다');
 }
 B = box({}, { cmThrow: true }); h = paint(B);
 is(/class="who"/.test(h) && /class="qa4"/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');

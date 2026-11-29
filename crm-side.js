@@ -152,6 +152,16 @@
     return T(function () { var P = W.parent; return (P && P !== W && typeof P.cshOpen === 'function' && typeof P.hdbRow === 'function' && P.hdbRow(id)) ? P : null; }, null);
   }
 
+  /* 🚪 판 X610 — 고객 한 경로 ④: 앱 안이면 위 단추 줄 맨 앞에 「👥 고객」(앱 고객 화면으로). 이 화면은 팀 · DB 관리판 */
+  function door() {
+    var P = T(function () { return W.parent && W.parent !== W && typeof W.parent.go === 'function' ? W.parent : null; }, null);
+    var bar = D.querySelector('.top-actions'); if (!P || !bar || D.getElementById('csCust')) return;
+    var b = D.createElement('button'); b.className = 'btn btn-light'; b.id = 'csCust'; b.type = 'button'; b.textContent = '👥 고객';
+    b.title = '고객 한 분은 앱의 「고객」 화면에서 — 이 화면은 팀 · DB 관리';
+    b.onclick = function () { try { P.go('clients'); } catch (e) {} };
+    bar.insertBefore(b, bar.firstChild);
+  }
+  try { door(); } catch (eD) {}
   W.apexCsTab = function (tab) { var id = SIDE.id; if (!id || !MD[tab]) return; W[{ edit: 'openDb', call: 'openCall', card: 'cusOpen' }[tab]](id); };
   W.apexCsClose = function () { var t = SIDE.tab; if (t) W.closeModal(MD[t]); else off(); };
   W.apexCsCopy = function () { var d = find(SIDE.id); if (!d) return; try { W.copyText(W.report(d)); } catch (e) {} };
