@@ -57,6 +57,11 @@ self.addEventListener('message', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var go = (e.notification.data && e.notification.data.go) || HOME;
+  /* 📋 내 할 일(판 X614) 알람은 다른 주소(apex-hb-todo)를 엽니다 — CRM 창을 앞으로 가져오면 할 일이 안 보입니다 */
+  if (/^https?:/i.test(go) && go.indexOf(self.location.origin) !== 0) {
+    e.waitUntil(self.clients.openWindow ? self.clients.openWindow(go) : Promise.resolve());
+    return;
+  }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
       for (var i = 0; i < cs.length; i++) {

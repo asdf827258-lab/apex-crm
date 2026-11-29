@@ -7,6 +7,8 @@
  *   8:00   팀원 본인       ☀️ 오늘 챙길 약속 (MPR.memberPush)
  *   12:00 · 17:00 팀원 본인 📋 아직 남은 약속 — 남았을 때만
  *   매 판  팀원 본인       ⏰ 시각 있는 약속 30분 전 (MPR.soonPush)
+ *   📋 내 할 일(판 X614) — 「APEX 할 일」 앱 칸이 있는 사람 본인: 8시 오늘 할 일 · 12·17시 남은 것 ·
+ *      시각 있는 일 30분 전 (P.todoPush · 규칙은 app/todo-rule.js TDR · 지점장·대표 보고에는 안 넣음)
  *
  * ★ 왜 push-cron 에 안 두나 — push-cron 은 <b>매시 정각</b>에만 돕니다. 30분 전 알람은
  *   정각만으로는 못 맞춥니다. 그렇다고 push-cron 을 30분마다 돌리면 다른 알람(블로그 · 예상업적 …)이
@@ -24,9 +26,12 @@ exports.handler = async function () {
   /* 몇 초 늦게 깨어나도 그 판으로 봅니다 — 0~29분이면 0분 판, 30~59분이면 30분 판 */
   const k = new Date(Date.now() + 9 * 3600 * 1000);
   const h = k.getUTCHours(), min = k.getUTCMinutes() < 30 ? 0 : 30;
-  let r;
+  let r, t;
   try { r = await P.promisePush(h, { min: min }); }
   catch (e) { r = { ok: false, reason: String((e && e.message) || e).slice(0, 120) }; }
+  /* 📋 내 할 일(판 X614) — 약속이 실패해도 따로 돕니다. 본인 폰에만 · 규칙은 app/todo-rule.js */
+  try { t = await P.todoPush(h, { min: min }); }
+  catch (e) { t = { ok: false, reason: String((e && e.message) || e).slice(0, 120) }; }
   return { statusCode: 200, headers: P.JSON_HEAD,
-    body: JSON.stringify(Object.assign({ kstHour: h, min: min }, r)) };
+    body: JSON.stringify(Object.assign({ kstHour: h, min: min }, r, { todo: t })) };
 };
