@@ -32,8 +32,12 @@ const sql = fs.readdirSync(R).filter(f => /^migration_.*\.sql$/.test(f))
 /* ── 0. 칸이 서 있나 ─────────────────────────────────── */
 ok(/id="hoCard"/.test(page), '「넘길 차례」 칸이 없습니다');
 ok(/function hoLoad\(\)/.test(page) && /function hoSend\(/.test(page), 'hoLoad·hoSend 가 없습니다');
-ok(/hoLoad\(\);/.test(page.match(/async function load\(\)[\s\S]*?\n}/)[0]),
-  '화면을 열 때 「넘길 차례」 를 안 읽습니다');
+/* ⚠️ <b>글자 모양을 보지 말고 부르는지를 봅니다.</b> 2026-11-29 에 load() 가
+   여러 부름을 Promise.all 로 묶자 「hoLoad();」 의 세미콜론이 사라져 이 자가
+   빨간불을 켰습니다 — 화면은 멀쩡히 읽고 있었습니다 (8번 — 헛것). */
+const loadFn = (page.match(/async function load\(\)[\s\S]*?\n}\n/) || [''])[0];
+ok(loadFn !== '', 'load() 를 못 찾았습니다');
+ok(/hoLoad\(\)/.test(loadFn), '화면을 열 때 「넘길 차례」 를 안 읽습니다');
 
 const send = (page.match(/async function hoSend\(r\)[\s\S]*?\n}/) || [''])[0];
 ok(send !== '', 'hoSend 를 못 찾았습니다');
