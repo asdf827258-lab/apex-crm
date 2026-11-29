@@ -11,8 +11,8 @@
      3. 종신·연금·달러·기타는 회사 한장비교에 없으니 카드가 서지 않는다
      4. 약관 근거는 원문 대조 ✓ 줄만 싣는다
      5. B안(보장 넓게)은 한장비교 B_CORE 와 같은 규칙 — 카드에 A안·B안 구성을 나란히 (판 X593)
-     6. 💰 금액은 한장비교가 돌려보낸 것만(보낸 곳 확인) · 회사·상품·금액·순위만 이 기기에 (판 X604)
-     7. 🩺 진료분석에서 온 조건은 주소 꼬리(#goji)로만 — 병명·이름·생년월일 칸이 없고 저장하지 않는다 (판 X604)
+     6. 💰 금액은 한장비교가 돌려보낸 것만(보낸 곳 확인) · 회사·상품·금액·순위만 이 기기에 (판 X612)
+     7. 🩺 진료분석에서 온 조건은 주소 꼬리(#goji)로만 — 병명·이름·생년월일 칸이 없고 저장하지 않는다 (판 X612)
    node scripts/check-insightoc.js */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -28,7 +28,7 @@ is(!/birth|생년|cust|name:/.test(blk.replace(/\/\*[\s\S]*?\*\//g, '').replace(
 is(/고객에게 보여 주지 마세요/.test(blk), '<2> 「설계사용 · 고객에게 보여 주지 마세요」');
 is(/if \(!\/\^\(cancer\|health\|brainheart\|simple\|care\|kids\|driver\)\$\/\.test\(cat\)\) return null;/.test(blk), '<3> 종신·연금·달러·기타는 카드 없음');
 is(/r\.vf && r\.vf\.ok \?/.test(blk), '<4> 약관 근거는 원문 대조 ✓ 줄만');
-is(/OCQ\.w = window\.open\(u, 'apexOC'\)/.test(blk), '한장비교는 이름 붙은 한 창(apexOC)으로 — 금액을 돌려받으려고 noopener 를 뺐다 (판 X604)');
+is(/OCQ\.w = window\.open\(u, 'apexOC'\)/.test(blk), '한장비교는 이름 붙은 한 창(apexOC)으로 — 금액을 돌려받으려고 noopener 를 뺐다 (판 X612)');
 is(blk.includes("const OC_ORIGIN = 'https://apex-hb-onecompare.netlify.app';") && blk.includes('if (e.origin !== OC_ORIGIN) return;'), '<6> 금액은 한장비교 주소에서 온 것만 받는다');
 is(blk.includes('const ocCol = x => x && typeof x === \'object\' ? { co: ocStr(x.co), pn: ocStr(x.pn, 80), t: ocNum(x.t), miss: ocNum(x.miss), rk: ocNum(x.rk) } : null;')
   && blk.includes('A: { mine: ocCol(A.mine), best: ocCol(A.best) }, B: B && typeof B === \'object\' ? { mine: ocCol(B.mine), best: ocCol(B.best) } : null };'), '<6> 받아 두는 건 회사·상품 이름·금액·순위뿐 (고객 정보 칸 없음)');
