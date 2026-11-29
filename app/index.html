@@ -22365,8 +22365,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-29 04:05';
-var APP_BUILD_NOTE='⚡ <b>오늘 화면이 가벼워졌습니다</b>(판 X600). ◾ 「오늘 할 일」 을 짓는 자가 한 번 그리는 동안 <b>83번</b> 돌면서 그때마다 <b>달력과 마디를 통째로</b> 다시 훑고 있었습니다(각각 95번 · 89번). 폰에서 느리고 배터리를 먹던 자리입니다. ◾ 같은 순간에는 <b>한 번만 짓고 나눠 씁니다</b> — 달력 <b>95 → 15</b>, 마디 <b>89 → 9</b>, 홈 다시 그리기 <b>91 → 82ms</b>. 달력에 든 것이 많을수록 더 줄어듭니다. ◾ <b>보이는 것은 한 글자도 안 바뀝니다</b> — 짓는 일 자체를 안 고쳤습니다. ◾ 아끼다 낡은 값을 쓰지 않도록 <b>순간이 끝나면 버리고 다시 그리기 전에도 버립니다</b> — 「이분 끝」 을 누르면 그 자리에서 바로 하나 줄어드는지까지 자가 눌러서 확인합니다. ◾ ⚠ 짜는 길에 <b>알람 점검이 저를 잡아 주었습니다</b> — 고객 줄을 비우고 바로 물으면 낡은 답을 줘 <b>0건인데 알람이 울리는</b> 꼴이었습니다. 재료가 바뀌면 같은 순간이라도 다시 짓게 고쳤습니다. ◾ 재는 자 <b>check-onestep</b> — 되돌리면 여섯 자리가 웁니다. 점검 <b>514가지</b>.';
+var APP_BUILD='2026-11-29 17:30';
+var APP_BUILD_NOTE='👥 <b>지점장은 같은 팀원 고객을 고칠 수 있어요</b>(판 X605). ◾ 서버 규칙(migration_87 · 라이브 적용됨): 같은 팀 지점장이 팀원의 배정 DB 고치기 · 통화 남기기 · 고객 365일 기본 정보 고치기 · 가족·연락·생일 기록 읽고 고치기. ◾ 그대로: 계약 · 가입제안서 · 증권 파일은 담당자 본인만, 청구는 본인 · 관리자, 주민번호는 기기에만, 지우기는 안 늘림. ◾ 홈 고치기 창도 같은 팀 지점장에게 열려요(팀을 모르면 안 열림). 재는 자 check-leaderteam · check-hdb [10].';
 
 
 
@@ -29964,7 +29964,19 @@ function hdbCan(r){
   if(!r)return false;
   var me=(typeof arMyId==='function')?arMyId():'';
   if(me&&r.who===me)return true;      /* 내 고객 — 서버도 받아 준다 */
-  return hdbEditAll();
+  if(hdbEditAll())return true;
+  /* 👥 판 X605 — 지점장(leader)은 <b>같은 팀원</b>의 고객도 (사장님 말씀 2026-11-29 「고칠 수 있게」).
+     서버는 migration_87 의 is_my_teammate(role = leader · 같은 팀) 로 받는다 — 여기 자도 같은 뜻:
+     내 역할이 leader 이고 arTeamOf(나) 와 arTeamOf(그분 담당) 가 같을 때만. 팀을 모르면 열지 않는다(1번). */
+  return hdbLeadTeam(r.who);
+}
+function hdbLeadTeam(who){
+  try{
+    var role=((typeof osRole==='function')?osRole():'').toLowerCase();
+    if(role!=='leader'||!who||typeof arTeamOf!=='function')return false;
+    var me=(typeof arMyId==='function')?arMyId():'',t=me?arTeamOf(me):'';
+    return !!(t&&arTeamOf(who)===t);
+  }catch(e){ return false; }
 }
 /* 왜 못 고치는지 <b>한 줄로</b> 적는다. 「안 됩니다」 만 적으면 고장으로
    보입니다 — 남의 고객이라 그런 것이지 앱이 깨진 것이 아닙니다 (1번). */
@@ -29974,7 +29986,7 @@ function hdbWhyNot(r){
   try{ nm=(typeof hwhoName==='function')?hwhoName(r.who):''; }catch(e){}
   return '이분은 '+(nm&&nm!=='팀원'?('<b>'+((typeof osEsc==='function')?osEsc(nm):nm)+'</b> 님'):'<b>다른 분</b>')+
          ' 고객이라 여기서는 <b>못 바꿉니다</b> — 보기만 됩니다. '+
-         '고치실 수 있는 분은 <b>담당 설계사</b>와 <b>대표·본부장</b>입니다.';
+         '고치실 수 있는 분은 <b>담당 설계사</b> · <b>같은 팀 지점장</b> · <b>대표·본부장</b>입니다.';
 }
 function hdbStages(){
   try{ return (window.APEX_STAGE&&APEX_STAGE.order)?APEX_STAGE.order:[]; }catch(e){ return []; }
@@ -55155,6 +55167,33 @@ var HX_SQL={
   "alter policy coverage_docs_insert on storage.objects  to authenticated;",
   "alter policy coverage_docs_update on storage.objects  to authenticated;",
   "alter policy coverage_docs_delete on storage.objects  to authenticated;",
+  "",
+  "/* 👥 <b>지점장(leader)은 같은 팀원 고객을 고칠 수 있게</b> (판 X605 · 라이브는 migration_87 · 사장님 말씀 2026-11-29 「고칠 수 있게」 · 「바꿔」)",
+  "   있던 규칙은 한 자도 안 고치고 「지점장 · 같은 팀」 규칙 일곱을 더한다(permissive 라 OR 로 합쳐짐).",
+  "   팀원인지 = is_my_teammate(uuid) 하나 — 읽기 규칙이 쓰는 그 자. pipeline_save(목표 계약금액 등)는 이미 같은 팀 지점장 허용.",
+  "   안 여는 것(2026-10-22 원칙): 계약 · 제안서 · 증권 파일 = 본인만 · 청구 = 본인 · 관리자 · saved_reports 는 client_meta 만 · 지우기는 그대로. */",
+  "drop policy if exists dbs_update_leader_team on public.dbs;",
+  "create policy dbs_update_leader_team on public.dbs for update to authenticated",
+  "  using (public.is_my_teammate(assigned_to)) with check (public.is_my_teammate(assigned_to));",
+  "drop policy if exists calls_insert_leader_team on public.calls;",
+  "create policy calls_insert_leader_team on public.calls for insert to authenticated",
+  "  with check (created_by = auth.uid() and exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists calls_update_leader_team on public.calls;",
+  "create policy calls_update_leader_team on public.calls for update to authenticated",
+  "  using (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)))",
+  "  with check (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists clients_update_leader_team on public.clients;",
+  "create policy clients_update_leader_team on public.clients for update to authenticated",
+  "  using (public.is_my_teammate(advisor_id)) with check (public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_read on public.saved_reports;",
+  "create policy saved_reports_meta_leader_read on public.saved_reports for select to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_update on public.saved_reports;",
+  "create policy saved_reports_meta_leader_update on public.saved_reports for update to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id)) with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_insert on public.saved_reports;",
+  "create policy saved_reports_meta_leader_insert on public.saved_reports for insert to authenticated",
+  "  with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
   "",
   "insert into public.app_config(key, value)",
   "values ('schema_version', '48')",
