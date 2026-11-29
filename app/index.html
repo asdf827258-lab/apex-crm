@@ -29964,7 +29964,19 @@ function hdbCan(r){
   if(!r)return false;
   var me=(typeof arMyId==='function')?arMyId():'';
   if(me&&r.who===me)return true;      /* 내 고객 — 서버도 받아 준다 */
-  return hdbEditAll();
+  if(hdbEditAll())return true;
+  /* 👥 판 X605 — 지점장(leader)은 <b>같은 팀원</b>의 고객도 (사장님 말씀 2026-11-29 「고칠 수 있게」).
+     서버는 migration_87 의 is_my_teammate(role = leader · 같은 팀) 로 받는다 — 여기 자도 같은 뜻:
+     내 역할이 leader 이고 arTeamOf(나) 와 arTeamOf(그분 담당) 가 같을 때만. 팀을 모르면 열지 않는다(1번). */
+  return hdbLeadTeam(r.who);
+}
+function hdbLeadTeam(who){
+  try{
+    var role=((typeof osRole==='function')?osRole():'').toLowerCase();
+    if(role!=='leader'||!who||typeof arTeamOf!=='function')return false;
+    var me=(typeof arMyId==='function')?arMyId():'',t=me?arTeamOf(me):'';
+    return !!(t&&arTeamOf(who)===t);
+  }catch(e){ return false; }
 }
 /* 왜 못 고치는지 <b>한 줄로</b> 적는다. 「안 됩니다」 만 적으면 고장으로
    보입니다 — 남의 고객이라 그런 것이지 앱이 깨진 것이 아닙니다 (1번). */
@@ -29974,7 +29986,7 @@ function hdbWhyNot(r){
   try{ nm=(typeof hwhoName==='function')?hwhoName(r.who):''; }catch(e){}
   return '이분은 '+(nm&&nm!=='팀원'?('<b>'+((typeof osEsc==='function')?osEsc(nm):nm)+'</b> 님'):'<b>다른 분</b>')+
          ' 고객이라 여기서는 <b>못 바꿉니다</b> — 보기만 됩니다. '+
-         '고치실 수 있는 분은 <b>담당 설계사</b>와 <b>대표·본부장</b>입니다.';
+         '고치실 수 있는 분은 <b>담당 설계사</b> · <b>같은 팀 지점장</b> · <b>대표·본부장</b>입니다.';
 }
 function hdbStages(){
   try{ return (window.APEX_STAGE&&APEX_STAGE.order)?APEX_STAGE.order:[]; }catch(e){ return []; }
@@ -55155,6 +55167,33 @@ var HX_SQL={
   "alter policy coverage_docs_insert on storage.objects  to authenticated;",
   "alter policy coverage_docs_update on storage.objects  to authenticated;",
   "alter policy coverage_docs_delete on storage.objects  to authenticated;",
+  "",
+  "/* 👥 <b>지점장(leader)은 같은 팀원 고객을 고칠 수 있게</b> (판 X605 · 라이브는 migration_87 · 사장님 말씀 2026-11-29 「고칠 수 있게」 · 「바꿔」)",
+  "   있던 규칙은 한 자도 안 고치고 「지점장 · 같은 팀」 규칙 일곱을 더한다(permissive 라 OR 로 합쳐짐).",
+  "   팀원인지 = is_my_teammate(uuid) 하나 — 읽기 규칙이 쓰는 그 자. pipeline_save(목표 계약금액 등)는 이미 같은 팀 지점장 허용.",
+  "   안 여는 것(2026-10-22 원칙): 계약 · 제안서 · 증권 파일 = 본인만 · 청구 = 본인 · 관리자 · saved_reports 는 client_meta 만 · 지우기는 그대로. */",
+  "drop policy if exists dbs_update_leader_team on public.dbs;",
+  "create policy dbs_update_leader_team on public.dbs for update to authenticated",
+  "  using (public.is_my_teammate(assigned_to)) with check (public.is_my_teammate(assigned_to));",
+  "drop policy if exists calls_insert_leader_team on public.calls;",
+  "create policy calls_insert_leader_team on public.calls for insert to authenticated",
+  "  with check (created_by = auth.uid() and exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists calls_update_leader_team on public.calls;",
+  "create policy calls_update_leader_team on public.calls for update to authenticated",
+  "  using (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)))",
+  "  with check (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists clients_update_leader_team on public.clients;",
+  "create policy clients_update_leader_team on public.clients for update to authenticated",
+  "  using (public.is_my_teammate(advisor_id)) with check (public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_read on public.saved_reports;",
+  "create policy saved_reports_meta_leader_read on public.saved_reports for select to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_update on public.saved_reports;",
+  "create policy saved_reports_meta_leader_update on public.saved_reports for update to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id)) with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_insert on public.saved_reports;",
+  "create policy saved_reports_meta_leader_insert on public.saved_reports for insert to authenticated",
+  "  with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
   "",
   "insert into public.app_config(key, value)",
   "values ('schema_version', '48')",
