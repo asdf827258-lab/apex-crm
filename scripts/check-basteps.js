@@ -9,8 +9,8 @@
      [3] ★ 인쇄는 걸음과 상관없이 ①②③ 칸이 다 나온다(④ 단추 칸은 안 나옴)
      [4] 띠가 지금 자리를 말한다 — 보여주기 화면이면 ④ · 요청서면 ③ · 걸음마다 건수(45세 · 4건 · 새 2건)
      [5] 「다음 →」 로 ①→④ 끝까지 · ② 계약 카드의 「담보 고치기로 ▸」 는 ③ 으로 넘어간다
-     [6] 저장 ▾ 열고 닫기(바깥 누르기 · Esc) · 도구 ▾ 와 같이 안 열린다
-     [7] 폰 390 — 띠 120px 안 · 옆으로 안 밀림 · 걸음 단추 44px · 보내는 요청 0 · 오류 0                            */
+     [6] 📚 보는 자료 줄 그대로 · 더보기 안 「한 장으로 다 보기」  (11-29 main 합칠 때 저장 ▾ · 도구 ▾ 는 뺌)
+     [7] 폰 390 — 옆으로 안 밀림 · 띠 단추 44px · 보내는 요청 0 · 오류 0                            */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd();
@@ -45,8 +45,12 @@ const head = (t) => console.log('\n' + t);
     const b = document.querySelector('.bar'), shown = [].filter.call(b.querySelectorAll('button'), x => x.offsetParent && !x.closest('.moreBox'));
     return { n: shown.length, t: shown.map(x => x.textContent.replace(/\s+/g, ' ').trim()) };
   });
-  is(bar.n === 6, '늘 보이는 누를 것 ' + bar.n + '개 — ' + bar.t.join(' / ') + ' (예전 17개)');
-  is(/① 고객/.test(bar.t[0]) && /④ 보여주기/.test(bar.t[3]) && /저장/.test(bar.t[4]) && /도구/.test(bar.t[5]), '상담 순서 네 걸음 + 저장 ▾ + 도구 ▾');
+  is(/① 고객/.test(bar.t[0]) && /② 지금 보험/.test(bar.t[1]) && /③ 바꿀 것/.test(bar.t[2]) && /④ 보여주기/.test(bar.t[3]), '탭 셋(만들기 · 보여주기 · 요청서) 자리에 네 걸음 — ' + bar.t.slice(0, 4).join(' / '));
+  /* ★ 11-29 main 을 합치며 — 사장님이 다른 판에서 「딱 보이게」 하신 단추는 네 걸음이 숨기지 않는다(X534 · X541 · X556 · X578) */
+  const KEEP = ['AI 리포트', '제안서 설명자료', '엑셀로 내려받기', '담보별 분리자료', '고객 365일', '파일로 저장', '최종 보고서', '인쇄 (가로)'];
+  const lost = KEEP.filter(k => !bar.t.some(t => t.indexOf(k) >= 0));
+  is(lost.length === 0, '★ main 이 세운 단추는 그대로 보인다' + (lost.length ? ' — 안 보임: ' + lost.join(' · ') : ' (' + KEEP.length + '개)'));
+  is(!bar.t.some(t => /✍ 만들기|👤 고객에게 보여주기/.test(t)), '옛 탭 셋은 숨김(id 는 남음)');
   /* 예전 띠의 17가지 — 무엇을 부르는지(onclick)로 찾는다. 위 띠 상자 안이든 걸음 칸 안이든 */
   const OLD = [['✍ 만들기', "bsGo(1)"], ['👤 고객에게 보여주기', "go('show')"], ['📋 가입설계 요청서', "go('req')"],
     ['📋 자동 보장분석', "showPanel('fit')"], ['🧠 윤시현의 두뇌', "showPanel('brain')"], ['💾 고객 365일에 저장', 'baSaveToClient()'],
@@ -107,22 +111,18 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => beOld()); await pg.waitForTimeout(150);
   is(await pg.evaluate(() => bsStep() === 2 && !!document.querySelector('.pol.open .pad, .pol.open .qk')), '「읽어 온 금액 고치기」 → ② 로 돌아가 그 계약 담보판이 펴진다');
 
-  head('[6] 저장 ▾ · 도구 ▾');
-  await pg.click('#barSaveBtn');
-  is(await pg.evaluate(() => document.getElementById('barSaveBox').classList.contains('on')), '저장 ▾ 를 누르면 열린다');
+  head('[6] 📚 보는 자료 줄 그대로');
+  const doc = await pg.evaluate(() => { const d = document.getElementById('baDocBar'); return d ? [].map.call(d.querySelectorAll('button'), b => b.textContent.trim()).join(' / ') : ''; });
+  is(/두뇌/.test(doc) && /자동 보장분석/.test(doc) && /연령대별/.test(doc), '두 번째 줄(두뇌 · 자동 보장분석 · 기준) 그대로 — ' + doc.slice(0, 60));
   await pg.click('#barMoreBtn');
-  const both = await pg.evaluate(() => [document.getElementById('barSaveBox').classList.contains('on'), document.getElementById('barMoreBox').classList.contains('on')]);
-  is(!both[0] && both[1], '도구 ▾ 를 누르면 저장 ▾ 는 닫힌다(둘이 겹쳐 안 열림)');
-  await pg.evaluate(() => barMore(false)); await pg.click('#barSaveBtn'); await pg.keyboard.press('Escape');
-  is(!(await pg.evaluate(() => document.getElementById('barSaveBox').classList.contains('on'))), 'Esc 로 닫힌다');
-  await pg.click('#barSaveBtn'); await pg.mouse.click(600, 700);
-  is(!(await pg.evaluate(() => document.getElementById('barSaveBox').classList.contains('on'))), '바깥을 누르면 닫힌다');
+  is(await pg.evaluate(() => document.getElementById('barMoreBox').classList.contains('on') && !!document.getElementById('bsAllBtn')), '⋯ 더보기 안에 「📜 한 장으로 다 보기」');
+  await pg.evaluate(() => barMore(false));
 
   head('[7] 폰 · 44px · 조용함');
   await pg.setViewportSize({ width: 390, height: 844 }); await pg.evaluate(() => bsGo(2)); await pg.waitForTimeout(200);
   const ph = await pg.evaluate(() => ({ bar: Math.round(document.querySelector('.bar').getBoundingClientRect().height), w: document.documentElement.scrollWidth,
     tap: [].filter.call(document.querySelectorAll('.bar button'), b => b.offsetParent && !b.closest('.moreBox') && Math.round(b.getBoundingClientRect().height) < 44).length }));
-  is(ph.bar <= 120, '폰 위 띠 ' + ph.bar + 'px — 120px 안(그대로 두면 201px · 화면 4분의 1)');
+  console.log('    폰 위 띠 ' + ph.bar + 'px (main 의 단추를 그대로 두어 높이는 main 이 정함)');
   is(ph.w <= 390, '옆으로 안 밀림 — ' + ph.w);
   is(ph.tap === 0, '띠 단추 44px 아래 0개');
   is(out.length === 0, '보내는 요청 0' + (out.length ? ' — ' + out.slice(0, 2).join(' / ') : ''));
