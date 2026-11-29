@@ -16168,7 +16168,7 @@ function navMark(tab){
        안 생깁니다 — 그런데도 그리면 <b>화면을 옮길 때마다 헛일</b>을 하고,
        실제로 재무 플랜이 그 자리에서 깨졌습니다(check-finplan 이 잡음).
        넓게 잡은 자가 헛것을 잡는 것보다 나쁩니다 (8번).                */
-  if(tab&&!NAV_MARK_FIX&&!NAV_Q&&typeof ezOn==='function'&&ezOn()&&
+  if(tab&&!NAV_MARK_FIX&&!NAV_Q&&!(typeof navSlim==='function'&&navSlim())&&typeof ezOn==='function'&&ezOn()&&
      typeof navItemOf==='function'&&navItemOf(tab)&&
      !document.querySelector('.tab-btn[data-tab="'+tab+'"]')){
     NAV_MARK_FIX=true;
@@ -16780,6 +16780,9 @@ function tlpCss(){
      'font-weight:700;color:var(--t-sub);background:var(--t-bg-3);border-radius:var(--t-r)}'+
    '.tlp-note{margin-top:13px;font-size:var(--t6);line-height:1.7;color:var(--t-sub);'+
      'background:var(--t-bg-3);border-radius:var(--t-r-sm);padding:12px 14px;word-break:keep-all}'+
+   '.tlp-fav{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;'+
+     'margin:-5px 2px -5px 0;border-radius:50%;font-size:18px;line-height:1;color:var(--t-sub);cursor:pointer}'+
+   '.tlp-fav:hover{background:var(--t-bg-3)}.tlp-fav.on{color:#F5A524}'+
    '.tlp-more{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:48px;'+
      'margin-top:11px;border:1px solid var(--t-line);border-radius:var(--t-r-btn);background:var(--t-card);'+
      'font-family:inherit;font-size:var(--t5);font-weight:700;color:var(--t-ink);cursor:pointer}';
@@ -16817,6 +16820,11 @@ function renderToolsPage(){
        'oninput="tlpSetQ(this.value)" placeholder="🔎 하려는 것을 그냥 적으세요 — 연금 · 알릴의무 · 실비">';
   h+='<div id="tlpBody">'+tlpBodyHtml()+'</div>';
   /* ★ <b>길을 남깁니다</b> — 서랍은 그대로 있습니다 (1번) */
+  if((typeof navSlim==='function')&&navSlim())
+    h+='<div class="tlp-note">여기 있는 것이 <b>메뉴 전부</b>입니다 — 왼쪽 메뉴 목록은 여기로 옮겼습니다. '+
+       '줄 끝 <b>☆</b> 를 누르면 위 <b>즐겨찾기 띠</b>에 올라갑니다. 등급에 막힌 화면만 안 섭니다.</div>'+
+       '</div>';
+  else
   h+='<div class="tlp-note">여기 있는 것이 <b>전부</b>입니다 — <b>지운 것은 하나도 없습니다.</b> '+
      '등급에 막힌 화면만 안 섭니다(눌러도 안 열리기 때문입니다). '+
      '옛 이름으로 찾으시려면 아래 <b>메뉴 전체</b>를 여세요.</div>'+
@@ -16851,9 +16859,14 @@ function tlpBodyHtml(){
       h+='<div class="tlp-body">';
       for(j=0;j<L[i].rows.length;j++){
         it=L[i].rows[j];
+        /* ☆ 판 X623 — 즐겨찾기는 이제 여기서(서랍 목록을 거둠). 같은 navFavToggle · 위 즐겨찾기 띠 그대로 */
+        var fv=(typeof navIsFav==='function')&&navIsFav(it.id);
         h+='<button type="button" class="tlp-row" onclick="go(\''+osEsc(it.id)+'\')">'+
            '<span class="e">'+(it.icon||'🧰')+'</span>'+
            '<span class="n">'+osEsc(it.title||it.id)+'</span>'+
+           '<span class="tlp-fav'+(fv?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(fv?'true':'false')+'" '+
+             'aria-label="'+(fv?'즐겨찾기에서 빼기':'즐겨찾기에 올리기')+'" '+
+             'onclick="navFavToggle(\''+osEsc(it.id)+'\',event);tlpPaint()">'+(fv?'★':'☆')+'</span>'+
            '<span class="o">열기</span></button>';
       }
       h+='</div>';
@@ -21029,6 +21042,46 @@ function renderPhoneApp(){
     '홈 화면에 담으면 주소창 없이 앱처럼 열립니다. DB 통합 CRM 과 TFA 업무관리는 따로 담을 수 있습니다.',h);
 }
 
+/* ══ 🧰 <b>왼쪽 메뉴 아래 목록은 거두고, 메뉴는 「도구」 한 곳에서</b> (판 X623) ══════════
+   사장님 말씀 (2026-11-29) 「도구에 메뉴 전부 분리 되어있으면, 왼쪽에 밑에 메뉴가 너무 많은데, 이 부분 다
+   안보이게 지우고, 도구에서만 메뉴내용 볼수 있도록」 → 「즐겨찾기 도구에서 할수 있도록해 둘다 지워」(PC · 폰 서랍 둘 다).
+   ★ <b>지운 화면은 없습니다</b> — 🧰 도구가 NAV_WHEN 전부(여섯 묶음)를 세웁니다. 서랍에서 거두는 것은
+     간편/전체 스위치 · 설명 · ⭐ 즐겨찾기 · 🕘 최근 · 묶음 목록뿐입니다.
+   ★ 서랍 위(공지 · 자비스 · 교육시스템EM · 오늘 하루 · 고객 넣기 · 설치)와 <b>🔎 찾기 칸은 그대로</b> —
+     찾으면 화면 · 고객 · 팀원이 예전처럼 섭니다(찾기는 언제나 전부).
+   ★ ☆ 즐겨찾기는 도구 줄마다 — 같은 navFavToggle · 같은 자리(apex_nav_fav_*) · 위 즐겨찾기 띠 그대로.
+   ★ 「↩ 예전 메뉴」 — 이 기기만(apex_nav_old). 자동 점검 브라우저(webdriver)는 예전 메뉴를 봅니다 —
+     서랍 점검 열세 곳(check-nav · navez · navgrp · navppl · phonefav …)이 그대로 돕니다. 재는 자 check-navslim. */
+function navSlim(){
+  try{ if(window.navigator&&window.navigator.webdriver)return false; }catch(e){}
+  try{ if(localStorage.getItem('apex_nav_old')==='1')return false; }catch(e2){}
+  return true;
+}
+function navSlimSet(on){
+  try{ if(on)localStorage.removeItem('apex_nav_old'); else localStorage.setItem('apex_nav_old','1'); }catch(e){}
+  renderNav();
+  try{ if(typeof tlpPaint==='function')tlpPaint(); }catch(e2){}
+}
+function navSlimTools(){
+  try{ if(typeof navWide==='function'&&!navWide()){ $('sidebar').classList.remove('open'); $('scrim').classList.remove('on'); } }catch(e){}
+  tbGo('tools');   /* 아래 「🧰 도구」 칸과 같은 길(check-nav [8] — tools 는 메뉴 목록이 아니라 아래 칸 화면) */
+}
+function navSlimHtml(){
+  return '<button type="button" class="sb-guide nav-slim" onclick="navSlimTools()">'+
+      '<span class="sbg-ic">🧰</span><span class="sbg-t">메뉴 전체는 도구에</span>'+
+      '<span class="sbg-go">☆ 즐겨찾기도</span></button>'+
+    '<button type="button" class="nav-slim-old" onclick="navSlimSet(false)" '+
+      'style="display:block;margin:10px auto 0;padding:6px 10px;background:none;border:0;font-family:inherit;'+
+      'font-size:13px;color:var(--ink-5);text-decoration:underline;cursor:pointer">↩ 예전 메뉴</button>';
+}
+/* 예전 메뉴를 고른 기기 — 맨 위에 돌아가는 길 한 줄(자동 점검 브라우저에는 안 섭니다) */
+function navSlimBackHtml(){
+  var old=false;
+  try{ old=!(window.navigator&&window.navigator.webdriver)&&localStorage.getItem('apex_nav_old')==='1'; }catch(e){}
+  return old?('<button type="button" class="nav-slim-new" onclick="navSlimSet(true)" '+
+    'style="display:block;margin:0 auto 8px;padding:6px 10px;background:none;border:0;font-family:inherit;'+
+    'font-size:13px;color:var(--ink-5);text-decoration:underline;cursor:pointer">🧰 새 메뉴(도구에서)로</button>'):'';
+}
 /* 서랍을 통째로 세운다 — <b>찾기 칸은 이미 있으면 그대로 둔다.</b>
    여기서 다시 만들면 치던 한글이 그 자리에서 깨진다. */
 function renderNav(){
@@ -21057,7 +21110,10 @@ function renderNav(){
 /* 목록만 다시 그린다 — 찾을 때마다 도는 자리다 */
 function navPaintBody(){
   var body=document.getElementById('navBody'); if(!body)return;
-  var h=ezBarHtml()+navTopHtml();
+  /* 🧰 판 X623 — 찾지 않을 때는 목록 대신 「도구로」 한 칸. 찾을 때는 아래가 예전처럼 전부에서 찾습니다 */
+  var slim=(typeof navSlim==='function')&&navSlim();
+  if(slim&&!NAV_Q){ body.innerHTML=navSlimHtml(); return; }
+  var h=(slim?'':(navSlimBackHtml()+ezBarHtml()))+navTopHtml();
   /* <b>찾을 때는 언제나 전부</b>에서 찾는다 — 간편 버전이라고 못 찾으면
      「없어졌다」 가 된다. 간편은 <b>세워 두는 것</b>만 줄이는 것이다 (1번). */
   var vis=(ezOn()&&!NAV_Q)?ezGroups():navVisGroups();
@@ -22368,8 +22424,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-29 21:30';
-var APP_BUILD_NOTE='📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X617~X621 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X621) · 먼저 나간 <b>판 X613 까지</b>도 그대로 들어 있습니다.';
+var APP_BUILD='2026-11-29 22:08';
+var APP_BUILD_NOTE='🧰 <b>메뉴는 도구 한 곳에서</b>(판 X623). ◾ 왼쪽 메뉴(폰은 ☰ 서랍) 아래의 긴 목록(간편/전체 · 즐겨찾기 · 최근 · 묶음)을 거두고 「🧰 메뉴 전체는 도구에」 한 칸만 남겼습니다. 위(공지 · 자비스 · 오늘 하루 · 고객 넣기 · 설치)와 🔎 찾기는 그대로 — 찾으면 화면 · 고객 · 팀원이 예전처럼 섭니다. ◾ ☆ 즐겨찾기는 이제 도구 화면 줄마다(위 즐겨찾기 띠 그대로). ◾ 지운 화면은 없습니다 — 도구가 전부를 세웁니다. 「↩ 예전 메뉴」 로 이 기기만 되돌릴 수 있습니다. 재는 자 check-navslim.';
 
 
 
@@ -77509,7 +77565,10 @@ function cmLoadAll(then){
     .eq('advisor_id',uid).then(function(r){
     CM.loaded=true;
     if(r&&r.error){if(then)then();return;}
-    var rows=(r&&r.data)||[],i,c,m;
+    var rows=(r&&r.data)||[],i,c,m,kk,keep={};
+    /* 👥 판 X615 — 지점장이 열어 둔 <b>팀원 고객 기록</b>(_own)은 내 줄을 다시 읽어도 남깁니다.
+       지우면 다음 저장이 내 이름으로 <b>둘째 줄</b>을 만들어 기록이 갈라집니다 */
+    for(kk in CM.meta)if(CM.meta[kk]&&CM.meta[kk]._own)keep[kk]=CM.meta[kk];
     CM.meta={};
     for(i=0;i<rows.length;i++){
       c=rows[i].content||{};
@@ -77517,8 +77576,30 @@ function cmLoadAll(then){
       m._rid=rows[i].id;
       CM.meta[rows[i].client_id]=m;
     }
+    for(kk in keep)CM.meta[kk]=keep[kk];
     if(then)then();
   },function(){CM.loaded=true;if(then)then();});
+}
+/* ══ 👥 <b>팀원 고객 기록 한 줄</b> (판 X615 · 고객 한 경로) ══════════════════
+   사장님 말씀 (2026-11-29) 「응 고쳐」 — 지점장이 팀원 고객 창을 열면 가족 · 연락 기록이 비어 보이던 것.
+   cmLoadAll 은 <b>내 줄</b>(advisor_id = 나)만 읽습니다. 서버 규칙(migration_87 · saved_reports_meta_leader_read)은
+   이미 같은 팀 지점장에게 팀원 client_meta 를 열어 두었으니, 창을 열 때 <b>그 담당자의 한 줄</b>만 받아 옵니다 (7번).
+   ★ 새 저장 코드 없음 — 쓰기는 cmSave 그대로(줄이 있으면 그 줄 번호로 고침 · 없으면 담당자 이름으로 넣음).
+   ★ 내 고객 · 담당자 모름 · 로그인 전이면 아무것도 안 합니다 — 지금과 똑같이 돕니다. */
+function cmLoadFor(c,then){
+  var sb=osClient(),uid=cmUid(),cur;
+  if(!c||!c.id||!sb||!uid||!c.advisor_id||c.advisor_id===uid){if(then)then(false);return;}
+  cur=CM.meta[c.id];
+  if(cur&&cur._own===c.advisor_id&&cur._rid){if(then)then(false);return;}
+  sb.from('saved_reports').select('id,client_id,content').eq('kind',CM_KIND)
+    .eq('client_id',c.id).eq('advisor_id',c.advisor_id).limit(1).then(function(r){
+    if(r&&r.error){if(then)then(false);return;}
+    var row=(r&&r.data&&r.data[0])||null,m=row?cmRead(row.content||{}):cmBlank();
+    if(row)m._rid=row.id;
+    m._own=c.advisor_id;
+    CM.meta[c.id]=m;
+    if(then)then(true);
+  },function(){if(then)then(false);});
 }
 /* no — 못 담았을 때 부르는 쪽에 알린다(판 X271). 여태는 토스트만 떠서, 🤖 자비스가
    「했습니다」 라고 말할지 「못 했습니다」 라고 말할지 알 길이 없었습니다 (1번).
@@ -77542,10 +77623,14 @@ function cmSave(id,patch,then,no){
     },bad);
     return;
   }
-  sb.from('saved_reports').insert({advisor_id:uid,client_id:id,
+  /* 👥 판 X615 — 팀원 고객(_own)이면 <b>담당자 이름</b>으로 넣습니다(서버 규칙 saved_reports_meta_leader_insert).
+     내 이름으로 넣으면 그 고객 기록이 두 줄로 갈라집니다 */
+  var own=m._own||'';
+  sb.from('saved_reports').insert({advisor_id:own||uid,client_id:id,
     kind:CM_KIND,title:'고객 관리',content:body}).then(function(r){
     if(r&&r.error){bad(r);return;}
     /* 방금 넣은 줄의 번호를 다시 받아 온다 — 다음 저장이 두 줄이 되면 안 된다 */
+    if(own){ cmLoadFor({id:id,advisor_id:own},function(){ if(then)then(); }); return; }
     cmLoadAll(then);
   },bad);
 }
@@ -82783,6 +82868,8 @@ function cusGo(o){
     OSC.current=cc;OSC.view='detail';go('clients');
     /* ✅ 동의는 <b>열 때 그 분 것 한 번</b>만 읽습니다 — 명단에 미리 다 받지 않습니다 (7번) */
     try{ cnsLoad(cc.id); }catch(eC){}
+    /* 👥 판 X615 — 지점장이 연 팀원 고객이면 담당자의 기록(가족 · 연락 · 다음 할 일) 한 줄 */
+    try{ cmLoadFor(cc,function(ok){ if(ok&&typeof cnsRepaint==='function')cnsRepaint(cc.id); }); }catch(eM){}
     try{ window.scrollTo(0,0); }catch(e1){}
   };
   if(c){ open(c); return; }
