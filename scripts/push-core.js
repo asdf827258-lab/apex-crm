@@ -428,7 +428,15 @@ async function promisePush(h, opt) {
   });
   if (!out.size) return { ok: true, people: 0, sent: 0, rows: rows.length, team: team, mine: mine, min: min };
   if (opt.dry) return { ok: true, dry: true, people: out.size, rows: rows.length, msgs: msgs, out: out, meN: meN, soonN: soonN };
+  const d = await deliver(out);
+  if (!d.ok) return d;
+  return { ok: true, people: out.size, rows: rows.length, team: msgs.size, me: meN, soon: soonN, sent: d.sent, gone: d.gone, failed: d.failed };
+}
+
+/* ── 받는 사람 → [글…] 을 <b>그 사람 폰에만</b> 보냅니다 (약속 · 할 일 두 알람이 같이 씀 · 5번) ── */
+async function deliver(out) {
   const ids = Array.from(out.keys());
+  if (!ids.length) return { ok: true, sent: 0, gone: 0, failed: 0 };
   const s = await sb(TABLE + '?owner_id=in.(' + ids.join(',') + ')&select=*&limit=' + MAX_PER_RUN);
   if (!s.ok || !Array.isArray(s.json)) return { ok: false, reason: '폰 장부를 못 읽었습니다' };
   let sent = 0, gone = 0, failed = 0;
@@ -443,7 +451,44 @@ async function promisePush(h, opt) {
       else { failed++; await touch(row.endpoint, (row.fail || 0) + 1); }
     }
   }
-  return { ok: true, people: out.size, rows: rows.length, team: msgs.size, me: meN, soon: soonN, sent: sent, gone: gone, failed: failed };
+  return { ok: true, devices: s.json.length, sent: sent, gone: gone, failed: failed };
+}
+
+/* ══ 📋 <b>내 할 일</b> 알람 (판 X614 · 사업단장 2026-11-29 「어떻게 내게 스케줄을 관리하고 공유하고
+   알림을 띄울지 해결해봐」) ═══════════════════════════════════════════════════
+   「📋 APEX 할 일」 앱이 apex_user_kv 의 「apex_biseo_todos_v1」 칸에 적은 개인 할 일을 <b>CRM 서버가</b>
+   울립니다 — 이제까지는 PC 카톡 비서가 보내서 PC 가 자면 안 왔습니다.
+   ★ 그 칸이 있는 사람 <b>본인 폰에만</b>(push_subs.owner_id = 칸 주인). 지점장 · 대표 보고에는 안 넣습니다.
+   ★ 칸은 service role 로만 읽습니다(이 파일의 sb · 서버 안). 앱으로는 아무것도 안 나갑니다.
+   ★ 무엇을 언제 보낼지는 app/todo-rule.js(TDR) 한 곳 — 여기서는 세지 않습니다 (5번).
+   ★ 칸 글이 깨졌으면 그 사람은 <b>건너뜁니다</b> — 숫자를 지어내지 않습니다 (1번). 몇 명 건너뛰었는지는 bad 로 남김.
+   ★ 부르는 곳은 netlify/functions/promise-cron.js(30분마다) — 8 · 12 · 17시 정각 + 매 판 30분 전.   */
+async function todoPush(h, opt) {
+  opt = opt || {};
+  let T = null;
+  try { T = require('../app/todo-rule.js'); } catch (e) { T = null; }
+  if (!T) return { ok: false, reason: 'todo-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const slot = (T.MEM_H.indexOf(h) >= 0 && min === 0) || !!opt.force;
+  const today = opt.today || T.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;
+  const q = await sb('apex_user_kv?k=eq.' + encodeURIComponent(T.KEY) + '&select=user_id,v&limit=500');
+  if (!q.ok || !Array.isArray(q.json)) return { ok: false, reason: '할 일 칸을 못 읽었습니다 — ' + String(q.text || '').slice(0, 120) };
+  const out = new Map();
+  let bad = 0, slotN = 0, soonN = 0;
+  for (const r of q.json) {
+    const d = T.parse(r.v);
+    if (!d || !r.user_id) { bad++; continue; }
+    const L = [];
+    if (slot) { const m = T.slotPush(d.todos, opt.force ? T.MEM_H[0] : h, today); if (m) { slotN++; L.push(m); } }
+    const s = T.soonPush(d.todos, today, nowMin); if (s) { soonN++; L.push(s); }
+    if (L.length) out.set(r.user_id, L);
+  }
+  if (opt.dry) return { ok: true, dry: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, out: out };
+  if (!out.size) return { ok: true, people: 0, sent: 0, kv: q.json.length, bad: bad, slot: slot };
+  const dl = await deliver(out);
+  if (!dl.ok) return dl;
+  return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
@@ -460,5 +505,5 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush
 };
