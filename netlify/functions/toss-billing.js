@@ -81,6 +81,8 @@ async function tossCall(url, secret, payload, idempotencyKey) {
 }
 
 /** 한 건 결제 + 기록 + 등급 부여 */
+/* ★ 「몇 번까지 다시 긁나」 를 아는 곳은 여기 하나다 (5번) */
+const FAIL_MAX = 3;
 async function chargeOne(sub, ctx) {
   const { secret, SUPA, SKEY } = ctx;
   const plan = PLANS[sub.plan] || PLANS.basic;
@@ -123,13 +125,34 @@ async function chargeOne(sub, ctx) {
     prefer: "return=minimal",
   }, SUPA, SKEY).catch(() => {});
 
+  /* ★★ 실패를 세고, 세 번이면 <b>정말로 끝냅니다</b> (판 X611)
+       사장님 말씀 2026-11-29 「그 기간이 지나면 자동으로 종료되고 관리되도록」.
+     ⚠ 전에는 status 만 past_due 로 바꾸고 next_billing_at 을 <b>그대로</b> 두었습니다.
+       고르는 조건이 status in (active,past_due) and next_billing_at <= now 라서
+       <b>카드가 죽은 고객을 매일 밤 영원히 다시 긁었고</b>, 그 구독은 <b>영원히
+       past_due</b> 로 남았습니다 — 자동으로 종료되지 않았습니다.
+     ★ 이제 ⓐ 다음 시도를 <b>하루 뒤</b>로 미루고(하루 한 번만) ⓑ 횟수를 세어
+       ⓒ 세 번이면 status=canceled 로 <b>끝냅니다.</b>
+     ★ plan_until(이용기간)은 <b>안 건드립니다</b> — 이미 낸 몫은 끝까지 쓰시게 합니다.
+       기간이 지나면 앱이 스스로 닫습니다(osMyTier → osPlanExpired).
+     ⚠ fail_count 칸은 migration_88 로 생깁니다. <b>칸이 아직 없을 때도 돌아야</b>
+       하므로(1번), 줄에 그 칸이 보일 때만 같이 보냅니다 — 없는 칸을 보내면
+       PATCH 가 통째로 실패해 status 조차 안 바뀝니다. */
   if (failReason) {
+    const hasFC = Object.prototype.hasOwnProperty.call(sub, "fail_count");
+    const fc = (Number(sub.fail_count) || 0) + 1;
+    const give = hasFC && fc >= FAIL_MAX;
+    const body = give
+      ? { status: "canceled", last_error: failReason + " · " + FAIL_MAX + "번 잇달아 실패해 자동 종료했습니다", updated_at: now.toISOString() }
+      : { status: "past_due", last_error: failReason, next_billing_at: new Date(now.getTime() + 86400000).toISOString(), updated_at: now.toISOString() };
+    if (hasFC) body.fail_count = fc;
+    if (give && Object.prototype.hasOwnProperty.call(sub, "ended_at")) body.ended_at = now.toISOString();
     await sb("subscriptions?id=eq." + sub.id, {
       method: "PATCH",
-      body: JSON.stringify({ status: "past_due", last_error: failReason, updated_at: now.toISOString() }),
+      body: JSON.stringify(body),
       prefer: "return=minimal",
     }, SUPA, SKEY).catch(() => {});
-    return { ok: false, error: failReason };
+    return { ok: false, error: failReason, fail_count: hasFC ? fc : null, ended: !!give };
   }
 
   /* 처음 날은 <b>started_at</b> 에서 옵니다 — 칸을 새로 안 뒀습니다 (판 X291) */
@@ -141,6 +164,9 @@ async function chargeOne(sub, ctx) {
       last_paid_at: now.toISOString(),
       next_billing_at: next.toISOString(),
       last_error: null,
+      /* ★ 성공하면 <b>횟수를 0 으로</b> 되돌립니다. 안 되돌리면 몇 달 뒤 한 번
+           실패했을 때 「세 번째」 로 셈해 멀쩡한 구독을 끝내 버립니다. */
+      ...(Object.prototype.hasOwnProperty.call(sub, "fail_count") ? { fail_count: 0 } : {}),
       updated_at: now.toISOString(),
     }),
     prefer: "return=minimal",
