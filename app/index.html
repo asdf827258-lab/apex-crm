@@ -7772,7 +7772,13 @@ function osTossCardHtml(){
   return '<div class="card set-card" style="border-color:var(--t-on-3)"><div class="card-hd"><div class="card-title"><span class="ci">💳</span>토스페이먼츠 결제 연결 <span class="badge">관리자</span></div>'+
     '<div class="card-desc">구독 결제를 실제로 받으려면 토스 키를 연결하세요 · 현재: '+(ck?'<span class="badge green">연결됨</span>':'<span class="badge amber">미연결</span>')+'</div></div>'+
     '<div class="card-body">'+
-    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면, <b>결제 성공 시 구독이 자동 활성화</b>됩니다(관리자 승인 불필요). 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면 됩니다. 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    /* ★ 어느 결제수단이 자동이고 어느 것이 승인인지는 OS_PAY_WAY 한 곳만 안다 (5번) */
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px;background:var(--t-bg);border-radius:10px;padding:11px 12px">'+
+      '<b>열쇠를 꽂으면 바로 켜지는 것</b> — '+osEsc(osPayWayList(true).join(' · '))+'<br>'+
+      '<b>운영자가 확인해야 켜지는 것</b> — '+osEsc(osPayWayList(false).join(' · '))+
+      ' <span style="color:var(--ink-5)">(계좌·링크를 아래 결제수단 설정에 넣어야 칸이 섭니다)</span>'+
+    '</div>'+
     '<div class="frm"><div class="fld span2"><label>토스 클라이언트 키 (test_ck_… 또는 live_ck_…) '+(ck?'<span class="badge green">저장됨</span>':'')+'</label>'+
       '<input type="text" id="setTossKey" placeholder="'+(ck?osEsc(ckMask):'test_ck_...')+'"/>'+
       '<span class="hint" style="font-size:var(--t6);color:var(--ink-5)">공개 가능한 클라이언트 키만 입력하세요. 시크릿 키는 여기에 넣지 않습니다.</span></div></div>'+
@@ -7938,6 +7944,34 @@ function osPayMethodCard(icon,title,desc,onclick,accent){
     '<span style="display:block;font-size:var(--t6);color:var(--t-sub);margin-top:2px">'+osEsc(desc)+'</span></span>'+
     '<span style="color:'+(accent||'#1A56DB')+';font-weight:900;font-size:var(--t3);flex:none">›</span></button>';
 }
+/* ★★ 「이 결제수단은 자동인가 · 사람이 확인해야 하나」 를 아는 곳은 <b>여기 하나</b>다 (5번).
+   ⚠ 2026-11-29 — 안내 글 둘이 서로 다른 말을 하고 있었다. 결제 칸은 「구독은 결제/입금
+     확인 후 <b>운영자 승인으로</b> 활성화됩니다」, 설정 카드는 「결제 성공 시 구독이
+     <b>자동 활성화</b>됩니다(관리자 승인 불필요)」. <b>둘 다 반만 맞았다</b> — 카드·자동결제는
+     자동이고 나머지 셋은 승인이다. 한 화면이 같은 물음에 두 답을 내던 자리다 (0-1번).
+   ★ 그래서 글을 이 표에서 짓는다. 한 곳을 고치면 두 자리가 같이 바뀐다. */
+var OS_PAY_WAY = {
+  bill : { nm:'자동결제 등록(정기결제)',   auto:true  },
+  card : { nm:'카드 결제(1회)',            auto:true  },
+  bank : { nm:'계좌이체 · 무통장입금',     auto:false },
+  naver: { nm:'네이버페이',                auto:false },
+  kakao: { nm:'카카오페이 · 카카오뱅크',   auto:false }
+};
+function osPayAuto(k){ var w=OS_PAY_WAY[k]; return !!(w&&w.auto); }
+function osPayWayNm(k){ var w=OS_PAY_WAY[k]; return w?w.nm:(''+k); }
+function osPayWayList(auto){
+  var o=[],k; for(k in OS_PAY_WAY){ if(!OS_PAY_WAY.hasOwnProperty(k))continue;
+    if(!!OS_PAY_WAY[k].auto===!!auto)o.push(OS_PAY_WAY[k].nm); }
+  return o;
+}
+/* 결제 칸 아래 안내 글 — 표에서 짓는다 (손으로 적지 않는다) */
+function osPayNoteHtml(){
+  var A=osPayWayList(true), H=osPayWayList(false);
+  return '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">'+
+    '<b>'+osEsc(A.join(' · '))+'</b>은 결제가 끝나면 <b>구독이 바로 켜집니다</b>(운영자 승인 없이).<br>'+
+    osEsc(H.join(' · '))+'는 <b>운영자가 입금을 확인한 뒤</b> 켜집니다 — 결제 후 「확인 요청」 을 눌러 주세요.'+
+  '</div>';
+}
 function osPayOpen(planId){
   var plan=osPlanById(planId);if(!plan)return;
   var amount=(PRICE_CYCLE==='year')?plan.year:plan.month;
@@ -7952,7 +7986,7 @@ function osPayOpen(planId){
     osPayMethodCard('🏦','계좌이체 · 무통장입금','운영 계좌로 이체 후 확인','osPayBank(\''+plan.id+'\')','#0EA5A5')+
     osPayMethodCard('Ⓝ','네이버페이','네이버페이로 간편결제','osPaySimple(\''+plan.id+'\',\'naver\')','#03C75A')+
     osPayMethodCard('🟡','카카오페이 · 카카오뱅크','카카오페이/카카오뱅크 송금','osPaySimple(\''+plan.id+'\',\'kakao\')','#FEE500')+
-    '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">구독은 결제/입금 확인 후 운영자 승인으로 활성화됩니다. 카드 결제는 운영자 토스 연결 시 즉시 처리됩니다.</div>';
+    osPayNoteHtml();
   osPayShell('결제하기', body);
 }
 function osPayShell(title, inner){
@@ -8021,17 +8055,158 @@ function osPayReq(planId, method){
   var rec={name:(OS.profile&&OS.profile.name)||'',plan:plan.id,amount:amount,cycle:cyc,method:method,status:'pending'};
   try{if(OS.profile&&OS.profile.id)rec.user_id=OS.profile.id;}catch(e){}
   var sb=osClient();
-  var done=function(){
-    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc});}catch(e){}
+  /* ⚠ 2026-11-29 — 여기가 <b>거짓말을 하고 있었습니다.</b> 서버에 못 남겨도(표가 없거나
+       규칙이 막거나 네트워크가 끊겨도) 고객에게 「접수되었습니다」 라고 했습니다. 돈을 낸
+       사람이 기다리는데 운영자에게는 아무것도 안 갑니다. <b>화면이 거짓말하지 않습니다</b> (1번).
+     ★ 그래서 안 남았으면 안 남았다고 말하고, 운영자에게 바로 연락할 길을 줍니다. */
+  var done=function(err){
+    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc,saved:!err});}catch(e){}
+    if(err){
+      osPayShell('접수하지 못했습니다', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">⚠️</div>'+
+        '<div style="font-size:var(--t4);font-weight:900;color:var(--t-warn-d2);margin-top:8px">확인 요청이 <u>접수되지 않았습니다</u></div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">서버에 남기지 못했습니다 — <b>'+osEsc(err)+'</b><br>'+
+          '결제·입금은 그대로 처리되었을 수 있으니 <b>운영자에게 직접 알려 주세요.</b> 이 화면을 그대로 보여 주시면 됩니다.</div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:10px;background:var(--t-bg);border-radius:10px;padding:10px 11px;text-align:left">'+
+          'APEX '+osEsc(plan.name)+' · '+osEsc(cyc==='year'?'연간':'월간')+' · '+apexWon(amount)+' · '+osEsc(osPayWayNm(method))+'</div>'+
+        '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
+      return;
+    }
     osPayShell('요청 접수 완료', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">✅</div>'+
       '<div style="font-size:var(--t4);font-weight:900;color:var(--t-ink);margin-top:8px">확인 요청이 접수되었습니다</div>'+
       '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">운영자가 입금/결제를 확인한 뒤 <b>APEX '+osEsc(plan.name)+'</b> 구독을 활성화합니다. 잠시만 기다려 주세요.</div>'+
       '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
   };
   if(sb){
-    try{sb.from('payment_requests').insert(rec).then(function(r){ done(); },function(){ done(); });}
-    catch(e){ done(); }
-  }else{ done(); }
+    try{sb.from('payment_requests').insert(rec).then(
+      function(r){ done((r&&r.error)?((r.error.message||'서버가 받지 못했습니다')):''); },
+      function(){ done('서버에 닿지 못했습니다'); });}
+    catch(e){ done('서버에 닿지 못했습니다'); }
+  }else{ done('로그인 정보를 확인할 수 없습니다'); }
+}
+/* ════════ 💳 결제 확인 요청 — 들어온 것을 보고 그 자리에서 켠다 (판 X610) ════════
+   ⚠ 2026-11-29 에 재어 보니 <b>구멍이 있었습니다.</b> 계좌이체 · 네이버페이 ·
+     카카오페이로 낸 고객이 「결제 완료 · 확인 요청」 을 누르면 payment_requests 에
+     한 줄이 들어가는데, <b>그 표를 읽는 화면이 앱 어디에도 없었습니다</b> —
+     insert 1곳 · select 0곳. 서버 규칙(관리자 읽기·수정)은 이미 있었는데
+     화면이 없어서, 돈이 들어와도 사장님이 앱에서는 모르는 상태였습니다.
+   ★ 7번 — <b>열 때만</b> 읽습니다. 되풀이해서 서버를 부르지 않고, 설정 화면을
+     열기만 해도 읽지 않습니다. 단추를 누르셔야 한 번 읽습니다.
+   ★ 1번 — <b>「아직 안 봤다」 와 「0건」 을 가릅니다.</b> 안 불렀으면 0건이라
+     적지 않습니다. 표가 없으면 없다고 말하고 준비 SQL 을 내줍니다.         */
+var OS_PRQ = null;      /* 불러온 줄. null = 아직 안 불렀다 (0건과 다르다) */
+var OS_PRQ_ERR = '';
+var OS_PRQ_BUSY = '';
+
+/* ★ 기간을 셈하는 곳은 여기 하나다 (5번). 이미 남은 기간이 있으면 거기서 <b>이어</b> 붙인다 */
+function osPrqUntil(cycle, cur){
+  var base = Date.now();
+  try{ if(cur){ var d=new Date(cur); if(!isNaN(d.getTime())&&d.getTime()>base) base=d.getTime(); } }catch(e){}
+  var dt = new Date(base);
+  if(cycle==='year') dt.setFullYear(dt.getFullYear()+1); else dt.setMonth(dt.getMonth()+1);
+  return dt.toISOString();
+}
+function osPrqCardHtml(){
+  if(!(typeof osIsAppAdmin==='function'&&osIsAppAdmin()))return '';
+  return '<div class="card set-card"><div class="card-hd"><div class="card-title">'+
+      '<span class="ci">🧾</span>결제 확인 요청 <span class="badge">관리자</span></div>'+
+    '<div class="card-desc">계좌이체 · 네이버페이 · 카카오페이로 내신 분의 <b>「확인 요청」</b>이 여기로 옵니다. '+
+      '승인하면 등급과 이용기간이 바로 올라갑니다.</div></div>'+
+    '<div class="card-body"><div id="osPrqBox">'+osPrqBodyHtml()+'</div></div></div>';
+}
+function osPrqBodyHtml(){
+  if(OS_PRQ_ERR){
+    return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:var(--t6);color:var(--t-warn-d2);line-height:1.7">'+
+      '<b>불러오지 못했습니다</b> — '+osEsc(OS_PRQ_ERR)+'<br>'+
+      '표(<code>payment_requests</code>)가 아직 없으면 아래 준비 SQL 을 Supabase 에서 한 번 돌려 주세요.</div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">다시 불러오기</button>'+
+      '<button class="btn btn-ghost" onclick="osPayCopy(\''+encodeURIComponent(OS_PAY_SQL)+'\')">준비 SQL 복사</button></div>';
+  }
+  if(OS_PRQ===null){
+    /* ★ 0건이라고 적지 않는다 — 아직 안 물어봤다 (1번) */
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">아직 불러오지 않았습니다. '+
+      '<span style="color:var(--ink-5)">서버를 아껴 쓰려고 <b>누를 때만</b> 읽습니다 (화면을 열기만 해서는 읽지 않습니다).</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">📥 확인 요청 보기</button></div>';
+  }
+  var wait=OS_PRQ.filter(function(x){return (x.status||'pending')==='pending';});
+  var head='<div style="font-size:var(--t6);color:var(--ink-3);margin-bottom:9px">기다리는 요청 <b style="color:'+(wait.length?'var(--t-point)':'var(--ink-4)')+'">'+wait.length+'건</b>'+
+    (OS_PRQ.length>wait.length?(' <span style="color:var(--ink-5)">· 처리한 것 '+(OS_PRQ.length-wait.length)+'건</span>'):'')+'</div>';
+  if(!OS_PRQ.length)
+    return head+'<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">들어온 확인 요청이 <b>없습니다.</b></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+  var rows=OS_PRQ.map(osPrqRowHtml).join('');
+  return head+rows+'<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+}
+function osPrqRowHtml(x){
+  var st=(x.status||'pending');
+  var pill=(st==='pending')?osPillHtml('기다림','#FEF3C7','#B45309')
+          :(st==='approved')?osPillHtml('승인','#D1FAE5','#047857')
+          :osPillHtml('거절','#FEE2E2','#B91C1C');
+  var when=''; try{ when=(''+(x.created_at||'')).slice(0,16).replace('T',' '); }catch(e){}
+  var busy=(OS_PRQ_BUSY===x.id);
+  return '<div style="border:1px solid var(--t-line);border-radius:12px;padding:11px 12px;margin-bottom:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">'+
+      '<b style="font-size:var(--t6);color:var(--t-ink)">'+osEsc(x.name||'(이름 없음)')+'</b>'+pill+'</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.6">APEX '+osEsc(osPrqPlanNm(x.plan))+
+      ' · '+osEsc(x.cycle==='year'?'연간':'월간')+' · <b>'+apexWon(x.amount||0)+'</b>'+
+      ' · '+osEsc(osPayWayNm(x.method))+(when?(' <span style="color:var(--ink-5)">· '+osEsc(when)+'</span>'):'')+'</div>'+
+    (st==='pending'
+      ? ('<div class="btn-row" style="margin-top:9px">'+
+          '<button class="btn btn-primary" '+(busy?'disabled':'')+' onclick="osPrqOk(\''+osEsc(x.id)+'\')">'+(busy?'처리 중…':'✅ 승인 — 등급 올리기')+'</button>'+
+          '<button class="btn btn-ghost" '+(busy?'disabled':'')+' onclick="osPrqNo(\''+osEsc(x.id)+'\')">✖ 거절</button></div>')
+      : '')+
+  '</div>';
+}
+function osPrqPlanNm(id){
+  var p=(typeof osPlanById==='function')?osPlanById(id):null;
+  return p?p.name:(''+(id||'?'));   /* 모르면 지어내지 않고 그대로 보인다 (1번) */
+}
+function osPrqPaint(){ var e=document.getElementById('osPrqBox'); if(e)e.innerHTML=osPrqBodyHtml(); }
+function osPrqLoad(){
+  var sb=(typeof osClient==='function')?osClient():null;
+  if(!sb){ OS_PRQ_ERR='서버에 연결되어 있지 않습니다'; osPrqPaint(); return; }
+  OS_PRQ_ERR=''; OS_PRQ_BUSY=''; 
+  sb.from('payment_requests').select('id,created_at,user_id,name,plan,amount,cycle,method,status')
+    .order('created_at',{ascending:false}).limit(50).then(function(r){
+      if(r&&r.error){ OS_PRQ_ERR=(r.error.message||'읽지 못했습니다'); OS_PRQ=null; }
+      else { OS_PRQ=(r&&r.data)||[]; }
+      osPrqPaint();
+    },function(){ OS_PRQ_ERR='서버에 닿지 못했습니다'; OS_PRQ=null; osPrqPaint(); });
+}
+function osPrqFind(id){ var i; if(!OS_PRQ)return null; for(i=0;i<OS_PRQ.length;i++)if(OS_PRQ[i].id===id)return OS_PRQ[i]; return null; }
+/* ✅ 승인 — 등급(profiles.plan)과 이용기간(plan_until)을 올리고 줄을 approved 로 */
+function osPrqOk(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!x.user_id){ toast('이 요청에는 회원 정보가 없습니다 — 🙋 나 화면에서 등급을 직접 지정해 주세요.'); return; }
+  if(!confirm('APEX '+osPrqPlanNm(x.plan)+' ('+(x.cycle==='year'?'연간':'월간')+') 구독을 켤까요?\n\n'+(x.name||'')+' 님의 등급과 이용기간이 올라갑니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  /* 남은 기간이 있으면 이어 붙이려고 지금 값을 먼저 읽는다 */
+  sb.from('profiles').select('plan_until').eq('id',x.user_id).then(function(r0){
+    var cur=(r0&&r0.data&&r0.data[0])?r0.data[0].plan_until:null;
+    var until=osPrqUntil(x.cycle,cur);
+    sb.from('profiles').update({plan:x.plan,plan_until:until}).eq('id',x.user_id).then(function(r){
+      if(r&&r.error){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다: '+(r.error.message||'권한/정책을 확인하세요')); return; }
+      sb.from('payment_requests').update({status:'approved'}).eq('id',id).then(function(r2){
+        OS_PRQ_BUSY='';
+        if(typeof osAudit==='function')try{osAudit('pay_approve','subscription',x.plan,{user_id:x.user_id,amount:x.amount,cycle:x.cycle,method:x.method});}catch(e){}
+        if(r2&&r2.error){ osPrqPaint(); toast('등급은 올렸지만 요청 줄을 닫지 못했습니다: '+(r2.error.message||'')); return; }
+        toast('✅ '+(x.name||'')+' 님 구독을 켰습니다 — '+(''+until).slice(0,10)+' 까지');
+        osPrqLoad();
+      },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('요청 줄을 닫지 못했습니다 — 등급은 올라갔습니다.'); });
+    },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다 — 네트워크/권한을 확인하세요.'); });
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('회원 정보를 읽지 못했습니다.'); });
+}
+function osPrqNo(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!confirm((x.name||'')+' 님의 확인 요청을 거절할까요?\n\n등급은 바뀌지 않습니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  sb.from('payment_requests').update({status:'rejected'}).eq('id',id).then(function(r){
+    OS_PRQ_BUSY='';
+    if(r&&r.error){ osPrqPaint(); toast('거절하지 못했습니다: '+(r.error.message||'')); return; }
+    if(typeof osAudit==='function')try{osAudit('pay_reject','subscription',x.plan,{user_id:x.user_id||null});}catch(e){}
+    toast('거절로 표시했습니다.'); osPrqLoad();
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('서버에 닿지 못했습니다.'); });
 }
 /* 관리자: 결제수단 설정 카드 (계좌이체 계좌 + 네이버/카카오 링크) */
 var OS_PAY_SQL=[
@@ -22365,8 +22540,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-29 17:30';
-var APP_BUILD_NOTE='👥 <b>지점장은 같은 팀원 고객을 고칠 수 있어요</b>(판 X605). ◾ 서버 규칙(migration_87 · 라이브 적용됨): 같은 팀 지점장이 팀원의 배정 DB 고치기 · 통화 남기기 · 고객 365일 기본 정보 고치기 · 가족·연락·생일 기록 읽고 고치기. ◾ 그대로: 계약 · 가입제안서 · 증권 파일은 담당자 본인만, 청구는 본인 · 관리자, 주민번호는 기기에만, 지우기는 안 늘림. ◾ 홈 고치기 창도 같은 팀 지점장에게 열려요(팀을 모르면 안 열림). 재는 자 check-leaderteam · check-hdb [10].';
+var APP_BUILD='2026-11-29 19:10';
+var APP_BUILD_NOTE='💳 <b>결제가 칸마다 끝까지 갑니다</b>(판 X610). ◾ <b>토스 열쇠만 꽂으면</b> 🔁 자동결제 등록 · 💳 카드 결제(1회) <b>두 칸은 결제가 끝나면 구독이 바로 켜집니다</b>(운영자 승인 없이). ◾ ⚠ <b>구멍을 찾아 막았습니다</b> — 계좌이체 · 네이버페이 · 카카오페이로 내신 분이 「확인 요청」 을 누르면 서버에 줄이 쌓이는데 <b>그것을 읽는 화면이 한 곳도 없었습니다.</b> 돈이 들어와도 앱에서는 알 수 없었습니다. 이제 <b>⚙️ 설정 → 💳 결제·구독 → 🧾 결제 확인 요청</b> 에서 보고 그 자리에서 <b>✅ 승인</b> 하면 <b>등급과 이용기간이 같이</b> 올라갑니다(남은 기간이 있으면 거기서 이어 붙입니다). ◾ ⚠ <b>화면이 거짓말하던 자리 둘</b>도 고쳤습니다 — ⑴ 안내 글 둘이 서로 다른 말을 했습니다(한쪽은 「운영자 승인으로 활성화」, 한쪽은 「자동 활성화 · 승인 불필요」 — <b>둘 다 반만 맞았습니다</b>). 이제 <b>한 표</b>에서 글을 지어 두 자리가 같이 바뀝니다. ⑵ 「확인 요청」 이 서버에 <b>안 남았는데도</b> 「접수되었습니다」 라고 했습니다. 이제 안 됐으면 <b>안 됐다고</b> 말하고 무엇을 하실지 알려 드립니다. ◾ 서버는 <b>누를 때만</b> 읽습니다 — 설정을 열기만 해서는 읽지 않습니다. ◾ ⛔ 진짜 결제(charge-due)는 앱이 부르지 않습니다 — 매일 새벽 크론만 부릅니다.';
 
 
 
@@ -60427,6 +60602,8 @@ function renderSettings(){
     '</div><div class="set-sec" data-sec="pay">'+
 
     osTossCardHtml()+
+
+    osPrqCardHtml()+
 
     osPayCfgCardHtml()+
 
