@@ -229,6 +229,32 @@
       '.cv2.cl2 .li .t2 .chip{margin-right:4px;padding:0 6px}',
       '.cv2.cl2 .li>.chip{flex:none;margin-top:2px}',
       '.cv2.cl2 .none{padding:18px 20px;font-size:14px;color:var(--sub2);line-height:1.5}',
+      /* 판 X607 — 고객 한 경로 ① (시안 CRM_고객통합_시안 · 밝은 판): 이름 옆 단계 · 다음 할 일 한 줄 · 오른쪽 언제 · 오늘 · 영업 · 관리 · 전체 */
+      '.cv2 .chips.seg2{margin-bottom:6px}.cv2 .chips.sub2{margin:-2px 0 12px}',
+      '.cv2 .chips.sub2 .fchip{height:36px;padding:0 12px;font-size:13px;background:transparent;color:var(--sub2)}',
+      '.cv2 .chips.sub2 .fchip.on{background:var(--blue-l);color:var(--blue)}',
+      '.cv2.cl2 .li .t1 .chip{margin-left:4px;padding:0 6px;font-size:12px;font-weight:700;vertical-align:1px}',
+      '.cv2.cl2 .li .t2.nx{color:var(--ink);font-weight:600}',
+      '.cv2.cl2 .li .when{flex:none;margin-top:3px;font-size:13px;font-weight:800;color:var(--sub3)}.cv2.cl2 .li .when.now{color:var(--warn)}',
+      '.cv2.cl2 .grp{font-size:12px;font-weight:800;color:var(--sub3);padding:12px 20px 4px}',
+      /* 판 X610 — 고객 한 경로 ④: 문 둘(👥 고객 · 🗂 팀·DB 관리) */
+      '.cv2 .door2{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--line2);margin:0 0 12px}',
+      '.cv2 .door2 button{flex:1;min-height:40px;border-radius:9px;font-size:14px;font-weight:800;color:var(--sub);text-align:center}',
+      '.cv2 .door2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}',
+      /* 판 X608 — 고객 한 경로 ② 고객 창 머리: 이름 옆 단계 · 다음 할 일 띠 · 한눈에 / 고치기 · PC 명단 나란히 */
+      '.cv2 .who .nm .chip{margin-left:6px;padding:1px 7px;font-size:12px;font-weight:800;vertical-align:3px}',
+      '.cv2 .nxb{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6E5}',
+      '.cv2 .nxb .e{flex:none;font-size:22px}.cv2 .nxb .t{flex:1;min-width:0}',
+      '.cv2 .nxb .t small{display:block;font-size:12px;font-weight:800;color:#B7791F}.cv2 .nxb .t b{display:block;font-size:16px;font-weight:800;line-height:1.35}',
+      '.cv2 .nxb button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:800;text-align:center}',
+      '.cv2 .nxb.none{background:var(--line2)}.cv2 .nxb.none .t small{color:var(--sub3)}.cv2 .nxb.none button{background:#fff;color:var(--ink)}',
+      '.cv2 .tb2{display:flex;gap:22px;margin:14px 2px 4px;border-bottom:1px solid var(--line)}',
+      '.cv2 .tb2 button{height:44px;font-size:16px;font-weight:700;color:var(--sub3);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center}',
+      '.cv2 .tb2 button.on{color:var(--ink);border-color:var(--ink)}',
+      '.cv2 .ed .li .t2 b{color:var(--blue);font-weight:700}',
+      '@media(min-width:1100px){.cv2split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}' +
+        '.cv2split>.cv2sl{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}.cv2split>.cv2sr{min-width:0}' +
+        '.cv2split .cv2.cl2 .li.on{background:var(--blue-l);border-radius:14px}}',
       '.cv2 .btn{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:14px;font-size:16px;font-weight:700;width:100%;text-align:center;margin-top:12px}',
       '.cv2 .btn.p{background:var(--blue);color:#fff}',
       '.cv2 .amt.miss{background:var(--warn-l);color:var(--warn)}',
@@ -287,9 +313,15 @@
     /* 시안 그대로 — 나이 · 성별 · 동네만. 담당 · 「고치기」 는 시안에 없어 안 붙입니다(고치기는 「아는 것 › 나이 · 성별」) */
     var st = stageOf(), amt = d ? won(d.expect_premium) : '';
     return '<div class="who"><div class="av">' + E(nameOf(c).charAt(0)) + '</div><div class="wm">' +
-      '<div class="nm">' + E(nameOf(c)) + '님</div>' +
+      '<div class="nm">' + E(nameOf(c)) + '님' + stChip() + '</div>' +
       '<div class="mt">' + (bits.length ? E(bits.join(' · ')) : '아직 아는 게 적어요') + '</div></div>' +
       (st === '거절' ? '<span class="chip w">거절</span>' : amtBtn(d, amt)) + '</div>';
+  }
+  /* 판 X608 — 이름 옆 단계 칩(명단 줄과 같은 말 · 거절은 오른쪽 딱지가 따로 있어 안 붙임) */
+  function stChip() {
+    var st = stageOf(), i = stgI(st);
+    if (!st || st === '거절' || i < 0) return '';
+    return '<span class="chip ' + (i === STG.length - 1 ? 'g' : 'b') + '">' + E(STG[i].t) + '</span>';
   }
   /* 💰 예상 금액 칸 — 누르면 오늘 화면의 그 시트(HOME_V2.amt · 판 X526 시안 openAmt). 배정 줄이 없거나 시트가 없는 판이면 예전처럼 글자만 */
   function amtBtn(d, amt) {
@@ -677,9 +709,59 @@
     return t ? '<div class="src">' + E(t) + (m.ref ? ' · 소개 ' + E(m.ref) : '') + '</div>' : '';
   }
   function part(fn, c) { try { return fn(c) || ''; } catch (e) { return ''; } }
+  /* ── 판 X608 · 고객 한 경로 ② (시안 CRM_고객통합_시안 · 밝은 판) ──────────────────────
+     ★ 다음 할 일 띠 = 요약 「지금 할 일」 과 같은 자(nextTxt) + 단추 하나(오늘 약속이면 💬 확인 카톡 · 아니면 ✍️ 기록 · 없으면 📅 일정).
+     ★ 탭 둘 — 한눈에(지금 요약 그대로) / 고치기(있던 고치기 칸으로 가는 길만 모음 — cuwSheet · HOME_V2.amt · hdbOpen).
+       새 저장 코드 없음 · 서버 안 부름. 「더 보기」(연락 · 보장 · 서류 · 정보 탭)는 두 탭 모두 맨 아래 그대로. */
+  var CV = { tab: 'look' };
+  function schedGo(c) { return g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()'; }
+  function nextBand(c) {
+    var t = T(function () { return nextTxt(c); }, '') || '';
+    if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
+      '<button type="button" onclick="' + schedGo(c) + '">📅 일정 잡기</button></div>';
+    var td = /^오늘 .* 약속/.test(t);
+    var go = td ? (g.MSG_V2 ? 'cusV2Say()' : 'ccSms(\'' + Q(c.id) + '\')') : 'cusV2Log()';
+    return '<div class="nxb"><span class="e">' + (td ? '🤝' : '📌') + '</span><span class="t"><small>다음 할 일</small><b>' + E(t) + '</b></span>' +
+      '<button type="button" onclick="' + go + '">' + (td ? '💬 확인 카톡' : '✍️ 기록') + '</button></div>';
+  }
+  function tabsHtml() {
+    return '<div class="tb2"><button type="button" class="' + (CV.tab !== 'edit' ? 'on' : '') + '" onclick="cusV2Tab(\'look\')">한눈에</button>' +
+      '<button type="button" class="' + (CV.tab === 'edit' ? 'on' : '') + '" onclick="cusV2Tab(\'edit\')">고치기</button></div>';
+  }
+  function editHtml(c) {
+    var d = dbRow(), st = stageOf(), i = stgI(st), amt = d ? won(d.expect_premium) : '';
+    var R = [['👤', '사람 · 돈 · 메모', '이름 · 연락처 · 생년 · 소득 · 메모', 'cuwSheet(\'base\')'],
+      ['👪', '가족 · 소개', '가족 · 생일 · 소개해 준 분', 'cuwSheet(\'fam\')'],
+      ['💬', '이야기 · 상황', '지금 상황 · 걱정 · 메모', 'cuwSheet(\'story\')'],
+      ['🧾', '팩트파인딩', '소득 · 지출 · 기존 보험 · 걱정', 'cuwSheet(\'ff\')'],
+      ['🪜', '단계', st ? ('지금 <b>' + E(i >= 0 ? STG[i].t : st) + '</b>') : '아직 단계 없음', 'cuwSheet(\'stage\')']];
+    if (d && d.id && T(function () { return typeof g.HOME_V2.amt === 'function'; }, false)) R.push(['💰', '목표 계약금액', amt ? ('지금 <b>' + E(amt) + '</b>') : '아직 안 적음', 'HOME_V2.amt(\'' + Q(d.id) + '\')']);
+    if (d && d.id && typeof g.hdbOpen === 'function') R.push(['🗂', '배정 DB 칸 전부', '약속 · 지역 · 종류 · 메모 — 홈 · CRM 과 같은 칸', 'hdbOpen(\'' + Q(d.id) + '\')']);
+    R.push(['✅', '동의 네 갈래', '수집 · 주민번호 · 병력 · 광고', 'cuwSheet(\'cns\')']);
+    return '<div class="list ed" style="margin-top:12px">' + R.map(function (r) {
+      return '<button type="button" class="li" onclick="' + r[3] + '"><div class="tile">' + r[0] + '</div><div class="tx"><div class="t1">' + r[1] + '</div><div class="t2">' + r[2] + '</div></div><span class="ar">›</span></button>';
+    }).join('') + '</div>';
+  }
   function inner(c) {
-    return topHtml() + part(whoHtml, c) + part(qaHtml, c) + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) +
+    var hd = topHtml() + part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c) + tabsHtml();
+    if (CV.tab === 'edit') return hd + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
+    return hd + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) +
       part(knowHtml, c) + part(insHtml, c) + part(logHtml, c) + part(moreHtml, c) + part(srcHtml, c);
+  }
+  function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }
+  /* PC(1100px 이상) — 왼쪽 명단 · 오른쪽 고객 창 (renderClientsPage 가 고객 창을 그릴 때 한 줄로 부름).
+     명단 칸은 새 목록과 같은 id(cl2 · oscList)라 osRenderList → listPaint 가 그대로 그립니다. 폰 · 예전 화면 · 자동 점검 브라우저는 빈 글(예전 그대로) */
+  function split(dh) {
+    try {
+      if (!dh || !on() || robot() || !(g.innerWidth >= 1100)) return '';
+      css();
+      var q = T(function () { return g.OSC.q; }, '') || '';
+      try { g.setTimeout(listRe, 0); } catch (e0) {}
+      return '<div class="tab-pane on"><div class="cv2split"><div class="cv2sl"><div class="cv2 cl2" id="cl2">' +
+        '<div class="hd"><h1>고객</h1></div>' + door2() +
+        '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
+        '<div id="oscList"></div></div></div><div class="cv2sr">' + dh + '</div></div></div>';
+    } catch (e) { return ''; }
   }
 
   /* ── 붙이기 ─────────────────────────────────────────────────────── */
@@ -725,17 +807,58 @@
   }
 
   /* ── 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList) ─────────────────── */
-  var CL = { f: 'all', n: 60 };
+  var CL = { f: 'today', n: 60, auto: true };
   /* 단계 칩 — 시안 차례(전체 · 단계 · 거절). 라이브에 없는 「보장분석」(s 빈 칸)은 안 세웁니다 */
   function clF() {
     var F = [['all', '전체']];
     STG.forEach(function (x, i) { if (x.s.length) F.push(['s' + i, x.t]); });
     return F.concat([['rej', '거절']]);
   }
+  /* 🚪 판 X610 — 고객 한 경로 ④ (시안 왼쪽 줄 「👥 고객 · 🗂 팀·DB」). 고객 한 분 = 이 화면 · 팀을 보는 것 = DB 통합 CRM(팀·DB 관리판).
+     메뉴 이름(고객 365일 · DB 통합 CRM)은 그대로 — 찾기 낱말 · 점검 · 손에 익은 이름을 안 바꾸고 두 화면을 문 하나로 잇기만 */
+  function door2() {
+    return '<div class="door2"><button type="button" class="on">👥 고객</button><button type="button" onclick="go(\'crm\')">🗂 팀·DB 관리</button></div>';
+  }
   function clDb(x) { if (x && x._db) return x; var L = T(function () { return g.crmDbsOf(x.id); }, null); return (L && L[0]) || null; }
   function clStage(x) { var d = clDb(x); return String((d && d.stage) || (x && (x.stage || x.tk)) || ''); }
   function clKey(st) { if (st === '거절') return 'rej'; var i = stgI(st); return i < 0 ? '' : 's' + i; }
-  function clHit(x, f) { return f === 'all' || clKey(clStage(x)) === f; }
+  /* 판 X607 — 위 칩 넷(오늘 · 영업 · 관리 · 전체) + 영업일 때 단계 칩(예전 그대로 s0 … rej) */
+  var SEG = [['today', '오늘'], ['sales', '영업'], ['care', '관리'], ['all', '전체']];
+  function clHit(x, f) {
+    var k = clKey(clStage(x));
+    if (f === 'all') return true;
+    if (f === 'today') { var N = clNext(x); return !!(N && N.now); }
+    if (f === 'sales') return !!k && k !== 'rej' && k !== 's5';
+    if (f === 'care') return !x._db || k === 's5';
+    return k === f;
+  }
+  function segOf(f) { return (f === 'today' || f === 'care' || f === 'all') ? f : 'sales'; }
+  /* 다음 할 일 — 줄마다 한 줄 + 언제(오늘 · D-n · n일 지남). 고객 = 약속(next_appt) → 기한 된 할 일(cmNextAll) → 가까운 할 일 ·
+     배정 줄 = 약속(appt) → 단계(첫 전화 전 · 부재). 이미 있는 칸만 읽습니다 — 새로 세지 않음 · 저장 없음 */
+  function clWhen(ds, t) {
+    if (!ds || !t) return '';
+    if (ds === t) return '오늘';
+    var n = Math.round((new Date(ds + 'T00:00:00Z') - new Date(t + 'T00:00:00Z')) / 864e5);
+    return isNaN(n) ? '' : (n < 0 ? (-n) + '일 지남' : 'D-' + n);
+  }
+  function clNext(x) {
+    if (!x) return null;
+    var t = T(function () { return g.cuwToday(); }, ''), day = function (a) { return T(function () { return g.cuwApptDay(a); }, String(a).slice(0, 10)); };
+    var hm = function (a) { return T(function () { return String(g.cuwApptTxt(a)).split(' ')[1] || ''; }, ''); };
+    var md = function (d) { return d === t ? '오늘' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); };
+    var ap = x._db ? x.appt : x.next_appt;
+    if (ap) { var d = day(ap); if (d && d >= t) return { e: '🤝', t: md(d) + ' ' + hm(ap) + ' 약속', w: clWhen(d, t), now: d === t }; }
+    if (x._db) {
+      var st = String(x.stage || '미접촉');
+      if (st === '미접촉') return { e: '👋', t: '첫 전화 전', w: '', now: false };
+      if (st === '부재') return { e: '📞', t: '부재 — 다시 전화', w: '', now: false };
+      return null;
+    }
+    var A = T(function () { return g.cmNextAll(x.id); }, []) || [], i;
+    for (i = 0; i < A.length; i++) if (A[i] && A[i].due && t && A[i].due <= t) return { e: '📌', t: String(A[i].what || ''), w: clWhen(A[i].due, t), now: true };
+    if (A[0] && A[0].what) return { e: '📌', t: String(A[0].what), w: A[0].due ? clWhen(A[0].due, t) : '', now: false };
+    return null;
+  }
   function clRow(x) {
     var db = !!x._db, id = x.id, nm = db ? (x.name_masked || '') : nameOf(x);
     var m = db ? null : T(function () { return g.cmMetaOf(id); }, null);
@@ -747,12 +870,16 @@
     var l2 = [kn ? '아는 것 ' + kn.got + '/' + kn.all : '', d ? (d.region || '') : ''].filter(Boolean).join(' · ');
     var chip = k === 'rej' ? '<span class="chip w">거절</span>' :
       (si >= 0 ? '<span class="chip ' + (si === STG.length - 1 ? 'g' : 'b') + '">' + STG[si].t + '</span>' : (st ? '<span class="chip">' + E(st) + '</span>' : ''));
-    var go = db ? 'hmRtPerson(\'' + Q(x._dbid) + '\')' : 'osOpenClient(\'' + Q(id) + '\')';
+    /* 판 X607 — 배정 줄만 있는 분도 앱의 같은 창으로(cshOpen — 고객이면 고객 창 · 아직이면 빠른 창). 예전엔 hmRtPerson(다른 메뉴) */
+    var go = db ? 'cshOpen(\'\',\'' + Q(x._dbid) + '\')' : 'osOpenClient(\'' + Q(id) + '\')';
+    var N = T(function () { return clNext(x); }, null);
     var ini = String(nm || '').replace(/^\s*\[[^\]]*\]\s*/, '').charAt(0) || '?';
-    return '<button type="button" class="li" onclick="' + go + '"><div class="av s">' + E(ini) + '</div><div class="tx">' +
-      '<div class="t1">' + (nm ? E(nm) + '님' : '(이름 없음)') + (age != null ? ' <small>' + age + '세</small>' : '') + '</div>' +
+    var sel = !db && T(function () { return g.OSC.view === 'detail' && g.OSC.current && g.OSC.current.id === id; }, false);
+    return '<button type="button" class="li' + (sel ? ' on' : '') + '" onclick="' + go + '"><div class="av s">' + E(ini) + '</div><div class="tx">' +
+      '<div class="t1">' + (nm ? E(nm) + '님' : '(이름 없음)') + (age != null ? ' <small>' + age + '세</small>' : '') + chip + '</div>' +
+      (N && N.t ? '<div class="t2 nx">' + E(N.e + ' ' + N.t) + '</div>' : '') +
       ((m && m.care) || last ? '<div class="t2">' + (m && m.care ? '<span class="chip b">' + E(m.care) + '</span>' : '') + E(last) + '</div>' : '') +
-      (l2 ? '<div class="t2">' + E(l2) + '</div>' : '') + '</div>' + chip + '</button>';
+      (l2 ? '<div class="t2">' + E(l2) + '</div>' : '') + '</div>' + (N && N.w ? '<span class="when' + (N.now ? ' now' : '') + '">' + E(N.w) + '</span>' : '') + '</button>';
   }
   /* 틀 — 고객 탭을 열 때(renderClientsPage 첫 줄). 새 화면이 아니면 빈 글 → 예전 고객 365일 */
   function listPage() {
@@ -766,7 +893,7 @@
         '<div class="cv2 cl2"><div class="hd"><h1>고객</h1><button type="button" class="vchip" onclick="cusV2ListUse(false)">↩ 예전 화면</button></div></div>' +
         /* 담당자 줄은 .cv2 밖 — 그 칩 옷(.t-chip)이 .cv2 button 초기화에 지지 않게 */
         '<div id="cliWho">' + who + '</div>' +
-        '<div class="cv2 cl2" id="cl2">' +
+        '<div class="cv2 cl2" id="cl2">' + door2() +
           '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
           '<div id="oscList">' + wait + '</div>' +
           '<button type="button" class="btn p" onclick="cregOpen()">＋ 고객 넣기</button>' +
@@ -781,19 +908,28 @@
     if (!el('cl2') || !box) return false;
     rows = rows || [];
     var F = clF(), f = CL.f, i, n = {};
-    if (!F.some(function (x) { return x[0] === f; })) f = CL.f = 'all';
+    if (!F.some(function (x) { return x[0] === f; }) && !SEG.some(function (x) { return x[0] === f; })) f = CL.f = 'all';
     F.forEach(function (x) { n[x[0]] = 0; });
-    for (i = 0; i < rows.length; i++) { n.all++; var k = clKey(clStage(rows[i])); if (k && n[k] != null) n[k]++; }
+    SEG.forEach(function (x) { if (x[0] !== 'all') n[x[0]] = 0; });
+    for (i = 0; i < rows.length; i++) {
+      n.all++; var k = clKey(clStage(rows[i])); if (k && n[k] != null) n[k]++;
+      if (clHit(rows[i], 'today')) n.today++; if (clHit(rows[i], 'sales')) n.sales++; if (clHit(rows[i], 'care')) n.care++;
+    }
+    /* 처음 열 때 「오늘」 — 오늘 할 분이 없으면 「전체」 로(빈 화면으로 안 엶) */
+    if (CL.auto && f === 'today' && !n.today) f = CL.f = 'all';
     var L = rows.filter(function (x) { return clHit(x, f); });
     try { if (typeof g.cmSortRows === 'function') g.cmSortRows(L); } catch (e0) {}
+    /* 「오늘」 칸은 오늘 할 일이 있는 분이 맨 위(앞뒤 차례는 그대로) */
+    if (f === 'today' || f === 'all') { var nowF = L.filter(function (x) { var N = T(function () { return clNext(x); }, null); return N && N.now; }); if (nowF.length && f === 'all') L = nowF.concat(L.filter(function (x) { return nowF.indexOf(x) < 0; })); }
     if (!CL.arAsk && T(function () { return !g.AR.loaded && g.AR.busy !== 'load' && typeof g.arLoad === 'function'; }, false)) {
       CL.arAsk = 1; try { g.arLoad(); g.setTimeout(listRe, 2500); } catch (e4) {}
     }
     CL.nr = rows.filter(realMiss);
     try { if (CL.nr.length > 1 && typeof g.cmSortRows === 'function') g.cmSortRows(CL.nr); } catch (e3) {}
-    var h = realBand(CL.nr.length) + '<div class="chips">' + F.map(function (x) {
-      return '<button type="button" class="fchip' + (f === x[0] ? ' on' : '') + '" onclick="cusV2ListF(\'' + x[0] + '\')">' + x[1] + '<small>' + n[x[0]] + '</small></button>';
-    }).join('') + '</div><div class="list">';
+    var sg = segOf(f), chipB = function (x, on) { return '<button type="button" class="fchip' + (on ? ' on' : '') + '" onclick="cusV2ListF(\'' + x[0] + '\')">' + x[1] + '<small>' + n[x[0]] + '</small></button>'; };
+    var h = realBand(CL.nr.length) + '<div class="chips seg2">' + SEG.map(function (x) { return chipB(x, sg === x[0]); }).join('') + '</div>' +
+      (sg === 'sales' ? '<div class="chips sub2">' + F.filter(function (x) { return x[0] !== 'all' && x[0] !== 's5'; }).map(function (x) { return chipB(x, f === x[0]); }).join('') + '</div>' : '') +
+      '<div class="list">';
     if (!L.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
         (f !== 'all' ? '이 칸에는 아무도 없어요. 위 「전체」 를 누르면 다 돌아와요.' : '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.')) + '</div>';
@@ -859,7 +995,7 @@
     listRe();
   }
   function listRe() { try { if (typeof g.osRenderList === 'function') g.osRenderList(); } catch (e) {} }
-  function listF(f) { CL.f = f; CL.n = 60; listRe(); }
+  function listF(f) { CL.f = f; CL.auto = false; CL.n = 60; listRe(); }
   function listMore() { CL.n += 60; listRe(); }
   function listUse(v) {
     set(!!v);
@@ -891,6 +1027,9 @@
   g.cusV2ListPage = listPage;
   g.cusV2ListPaint = listPaint;
   g.cusV2ListF = listF;
+  g.cusV2ListNext = clNext;
+  g.cusV2Tab = tabGo;
+  g.cusV2Split = split;
   g.cusV2ListMore = listMore;
   g.cusV2ListUse = listUse;
   g.cusV2ListBack = listBack;

@@ -13,7 +13,7 @@
      [5] 표 안에 금액이 있는데 못 만든 줄 · 글꼴이 숨긴 글자(U+E000~F8FF)가 든 줄 → 빨간 「❌ 못 읽은 줄」 칸에 원문 그대로 · 넣지 않는다
      [6] 되돌리면 빨간불 — 세부 줄을 다시 버리면 [2] 가 깨진다
      [7] 조용한가
-     [8] 「신깁스치료비」 + 「깁스치료비」 · 「5대골절수술비」 + 「골절수술비」 는 따로 붙는 특약 — 더한다 (판 X608)   */
+     [8] 「신깁스치료비」 + 「깁스치료비」 · 「5대골절수술비」 + 「골절수술비」 는 따로 붙는 특약 — 더한다 (판 X611)   */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url'), os = require('os');
 const ROOT = process.cwd();
@@ -129,7 +129,7 @@ const HANWHA = doc([
     is(X.R.on.cancer !== 100 || X.R.on.cancer2 === 80 || X.R.on.cantxN !== 5000, '세부 줄을 버린 판은 [2] 가 틀린다 — 일반암 ' + X.R.on.cancer + ' · 유사암 ' + X.R.on.cancer2 + ' · 비급여 항암 ' + X.R.on.cantxN);
   }
 
-  head('[8] 앞에 「신」 · 「N대」 만 붙은 특약은 따로 더한다 (판 X608)');
+  head('[8] 앞에 「신」 · 「N대」 만 붙은 특약은 따로 더한다 (판 X611)');
   {
     const pg = await br.newPage();
     await pg.route('**://**', r => (r.request().url().indexOf('127.0.0.1:' + port) >= 0) ? r.continue() : r.abort());
@@ -153,5 +153,5 @@ const HANWHA = doc([
   await br.close(); srv.close();
   console.log('\n──────────────────────────────');
   if (bad) { console.log('✗ 제안서 못 읽은 줄 점검 실패 ' + bad + '개'); process.exit(1); }
-  console.log('✓ 제안서 읽기 — 한화 꼴(4대 · 「- 」 세부 줄 · 꺾인 만기 · 보장내용 표)을 맞게 읽고, 못 읽은 줄은 「못 읽음」 으로 보여 줍니다 (판 X606) · 「신」 「N대」 특약은 따로 더합니다 (판 X608)');
+  console.log('✓ 제안서 읽기 — 한화 꼴(4대 · 「- 」 세부 줄 · 꺾인 만기 · 보장내용 표)을 맞게 읽고, 못 읽은 줄은 「못 읽음」 으로 보여 줍니다 (판 X606) · 「신」 「N대」 특약은 따로 더합니다 (판 X611)');
 })().catch(e => { console.error(e); process.exit(1); });
