@@ -155,6 +155,13 @@ button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
       안 답하면 <b>모름</b>으로 두셔도 건수는 집계됩니다.</p></div></div>
   </div>
 
+
+  <div class="card" id="hoCard">
+    <h2>넘길 차례</h2>
+    <p class="sub">문의는 왔는데 <b>아직 설계사에게 안 넘어간 것</b>입니다.
+      넘기면 배정 DB(<b>dbs</b>)에 그대로 들어갑니다 — 쓰던 길 그대로입니다.</p>
+    <div id="hoBody"></div>
+  </div>
   <div class="card" id="revCard" hidden>
     <h2>어젯밤 판단</h2>
     <p class="sub">저녁 9시 10분에 스스로 보고 적어 둔 것입니다.
@@ -234,6 +241,7 @@ async function load() {
   draw(data || []);
   loadPlace();
   loadReview();
+  hoLoad();
 }
 
 function adv(cls, ic, t, d) {
@@ -301,6 +309,126 @@ function box(k, v, n, bad) {
 }
 function bar(v, mx) {
   return '<span class="bar"><i style="width:' + (100 * v / mx).toFixed(1) + '%"></i></span>';
+}
+
+/* ── 넘길 차례 — 문의를 설계사에게 배정한다 ──────────────────────
+   ★ 넘기는 길을 <b>새로 만들지 않습니다.</b> 배정 DB(dbs)가 이미 2,300줄
+     넘게 돌고 있고 설계사 서른 몇 분이 그걸로 받습니다. 광고에서 온 사람만
+     그 길에 안 올라타고 있었습니다 — 여기서 올려 줍니다 (5번).
+
+   ★ 실명은 <b>여기서 처음 적습니다.</b> ad_inquiries 에는 가린 이름(alias)만
+     있고 전화번호 칸이 아예 없습니다. 실명·연락처는 배정하는 이 순간에만
+     dbs 로 들어갑니다 (3번).
+
+   ⚠️ 두 곳에 쓰므로 순서가 중요합니다 — dbs 에 먼저 넣고, 성공한 뒤에
+     문의 줄을 '배정'으로 바꿉니다. 거꾸로 하면 넘긴 적 없는데 넘긴 것으로
+     남습니다. */
+let HO_FP = [];   /* 설계사 목록 — 한 번만 받습니다 (7번) */
+
+async function hoLoad() {
+  let rows = null;
+  try {
+    const { data, error } = await sb.from("ad_inquiries")
+      .select("*").eq("stage", "inq").order("at", { ascending: true }).limit(50);
+    if (error) throw error;
+    rows = data || [];
+  } catch (e) {
+    $("#hoBody").innerHTML = adv("a-bad", "⚠️", "문의를 못 읽었습니다", esc(e.message || e));
+    return;
+  }
+  if (!HO_FP.length) {
+    try {
+      const { data } = await sb.from("profiles")
+        .select("id,name,role,active").eq("active", true).order("name");
+      HO_FP = (data || []).filter((p) => p.name);
+    } catch (e) { HO_FP = []; }
+  }
+  $("#hoBody").innerHTML = hoHtml(rows);
+  rows.forEach((r) => {
+    const b = document.getElementById("hoGo" + r.id);
+    if (b) b.onclick = () => hoSend(r);
+  });
+}
+
+/* 며칠 묵었나 — 오래된 것이 위로 */
+function hoDays(at) {
+  return Math.floor((Date.now() - new Date(at).getTime()) / 864e5);
+}
+
+function hoHtml(rows) {
+  if (!rows.length) {
+    return adv("a-ok", "✅", "넘길 것이 없습니다", "들어온 문의를 전부 넘기셨습니다.");
+  }
+  if (!HO_FP.length) {
+    return adv("a-bad", "⚠️", "설계사 목록을 못 읽었습니다",
+      "배정할 사람을 고를 수 없어 넘기기를 세우지 않았습니다. 아무 이름도 지어내지 않습니다.");
+  }
+  const sel = HO_FP.map((p) => '<option value="' + esc(p.id) + '">' +
+    esc(p.name) + (p.role ? " · " + esc(p.role) : "") + "</option>").join("");
+  return rows.map((r) => {
+    const d = hoDays(r.at);
+    const old = d >= 2;
+    return '<div class="adv ' + (old ? "a-bad" : "a-wn") + '" style="display:block">' +
+      '<b>' + esc(String(r.at).slice(0, 10)) + '</b> · ' +
+      esc(r.channel || "(들어온 곳 모름)") +
+      (r.creative_code ? " · 소재 " + esc(label(r.creative_code)) : "") +
+      (old ? ' <b style="color:#DC2626">' + d + '일째</b>' : "") +
+      (r.memo ? '<p>' + esc(r.memo) + "</p>" : "") +
+      '<div class="row" style="margin-top:10px">' +
+      '<label>고객 이름 <span class="muted">배정 DB에 들어갑니다</span>' +
+      '<input id="hoNm' + r.id + '" placeholder="홍길동"></label>' +
+      '<label>연락처 <input id="hoPh' + r.id + '" placeholder="010-0000-0000"></label>' +
+      '<label>지역 <input id="hoRg' + r.id + '" placeholder="순천"></label>' +
+      '<label>설계사 <select id="hoFp' + r.id + '">' + sel + "</select></label>" +
+      '<label>&nbsp;<button id="hoGo' + r.id + '">설계사에게 넘김</button></label>' +
+      "</div></div>";
+  }).join("");
+}
+
+async function hoSend(r) {
+  const btn = document.getElementById("hoGo" + r.id);
+  const nm = (document.getElementById("hoNm" + r.id).value || "").trim();
+  const fp = document.getElementById("hoFp" + r.id).value;
+  if (!nm || !fp) {
+    $("#hoBody").insertAdjacentHTML("afterbegin",
+      adv("a-bad", "⚠️", "이름과 설계사를 고르셔야 넘어갑니다", "빈 줄로 배정하지 않습니다."));
+    return;
+  }
+  btn.disabled = true;
+  try {
+    /* ① 배정 DB 에 먼저 — 여기가 실패하면 문의는 그대로 남습니다 */
+    const { error: e1 } = await sb.from("dbs").insert([{
+      assigned_to: fp,
+      customer_name: nm,
+      phone: (document.getElementById("hoPh" + r.id).value || "").trim() || null,
+      region: (document.getElementById("hoRg" + r.id).value || "").trim() || null,
+      report_name: "광고 문의",
+      memo: [r.memo, r.creative_code ? "소재 " + r.creative_code : "",
+             r.channel ? "유입 " + r.channel : ""].filter(Boolean).join(" · ") || null
+    }]);
+    if (e1) throw e1;
+    /* ② 그 다음에 문의 줄을 닫습니다 */
+    const { error: e2 } = await sb.from("ad_inquiries")
+      .update({ stage: "배정", matched: true, alias: osMaskNm(nm), updated_at: new Date().toISOString() })
+      .eq("id", r.id);
+    if (e2) throw e2;
+  } catch (e) {
+    btn.disabled = false;
+    $("#hoBody").insertAdjacentHTML("afterbegin",
+      adv("a-bad", "⚠️", "넘기지 못했습니다", esc(e.message || e)));
+    return;
+  }
+  await hoLoad();
+  await load();
+}
+
+/* 가린 이름 — 문의 줄에는 실명을 남기지 않습니다 (3번).
+   한 글자 이름도 있으므로 가운데가 없으면 그대로 둡니다. */
+function osMaskNm(n) {
+  const s = String(n || "").trim();
+  if (s.length < 2) return s;
+  if (s.length === 2) return s[0] + "○";
+  return s[0] + "○".repeat(s.length - 2) + s[s.length - 1];
 }
 
 /* 어젯밤 판단 — ad_notes 한 줄. 저녁 함수가 적고 화면은 읽기만 한다.
