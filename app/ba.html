@@ -9648,6 +9648,13 @@ function ppFits(k,v){if(!k||!(v>0))return true;var u=UNIT[k];if(u==='D')return v
      보장내용(급부명 · 지급사유 · 지급금액)에 그 특약 금액이 있으면 그것을 따르고, 표 금액은 옆에 적어 둔다.
    ■ 주보험 · 주계약 (ppMainDeath) — 보장내용이 사망보험금이면 사망 담보로(삼성 주보험 300만 · NH 주계약 300만) */
 var PP_COND=/상급종합|181일|요양병원(?!제외)/;
+/* 같은 담보인가 — 한쪽 이름이 다른 쪽에 들어 있으면 같은 담보(조건만 다른 줄). 다만 앞에 「신」 · 「N대」 만 붙은 것은
+   <b>따로 붙는 다른 특약</b>이다 (판 X611 · 사장님 말씀 2026-11-29 「깁스치료비도 따로 더해지게 고쳐줘」 —
+   「신깁스치료비 100」 + 「깁스치료비 50」 = 150 · 「5대골절수술비 50」 + 「골절수술비 10」 = 60. ppBase 가 앞 숫자를 떼어 「대골절…」 이 된다) */
+function ppSameBase(a,b){
+  if(a===b)return true;var L=a.length>=b.length?a:b,s=L===a?b:a;if(!s)return true;
+  var i=L.indexOf(s);if(i<0)return false;if(i===0)return true;
+  return !/^(?:신|뉴|\d*대)$/.test(L.slice(0,i));}
 function ppBase(raw){
   var t=(''+raw).split(' · ')[0].replace(/\s+/g,'').replace(/\[[^\]]*\]/g,'');
   for(var z=0;z<2;z++)t=t.replace(/\(([^()]*)\)/g,function(m,x){return /맞춤|건강|감액|요양|정신|한방|일이상|일한도|시간이상|\d+[-~∼]\d+일|상급종합|종합병원|plus|매회|무배당|^무$|해약|간편|갱신|고급형|특정|기본|선택/i.test(x)?'':m;});
@@ -9670,7 +9677,7 @@ function ppGroup(rows){
     if(plain.length&&plain.length<g.length)g.forEach(function(r){if(plain.indexOf(r)<0){r.dup=true;r.why='cond';}});
     var cl=[];
     (plain.length?plain:g).forEach(function(r){var b=r.grp?('묶음:'+r.grp):ppBase(r.raw),c=null;   /* 판 X606 — 한 묶음(「- 」 세부 줄)의 같은 칸은 서로 대신하는 것 — 큰 것 하나 */
-      for(var i=0;i<cl.length&&!c;i++)if(cl[i].b.indexOf(b)>=0||b.indexOf(cl[i].b)>=0)c=cl[i];
+      for(var i=0;i<cl.length&&!c;i++)if(ppSameBase(cl[i].b,b))c=cl[i];
       if(c){c.m.push(r);if(b.length<c.b.length)c.b=b;}else cl.push({b:b,m:[r]});});
     cl.forEach(function(c){c.top=c.m.reduce(function(a,r){return r.v>a.v?r:a;});});
     if(UNIT[k]==='M'&&cl.length>1){var best=cl.reduce(function(a,c){return c.top.v>a.top.v?c:a;});
