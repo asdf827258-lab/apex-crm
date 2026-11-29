@@ -77,8 +77,11 @@ const TAP_UNDER = 0;
        · <...>.supabase.co          bohum_scores 를 anon 열쇠로 (apex-bohum-bridge.js)
        · apex-hb-onecompare.netlify.app  한장 보험료 비교 (남의 사이트를 품은 틀)
        · apex-sangdam-photo.netlify.app  비대면 상담사진 (같은 꼴)
-     셋 다 정당합니다 — 자가 전부 막고 「나가려 한 것」 만 셉니다. */
-const SRV_HOSTS = 3;
+     셋 다 정당합니다 — 자가 전부 막고 「나가려 한 것」 만 셉니다.
+     2026-11-30 (판 X622) · <b>4군데</b> — 하나 늘었습니다(사업단장 「메뉴에 넣어줘」):
+       · apex-hb-todo.netlify.app        📋 내 할 일 — 메뉴를 누르면 그 앱을 <b>새 창</b>으로 엶(go('mytodo') · 데이터를 부르는 게 아니라 창을 엶).
+         사람이 누른 순간에만 열게 했지만(userActivation) 이 자의 evaluate 는 「누름」 으로 쳐서 셉니다. */
+const SRV_HOSTS = 4;
 /* 📏 적는 칸 글씨가 16px 아래인 것 — 늘면 빨간불 ([6])
      2026-11-19 (판 X489) · 315개 전부 13px 이었습니다 → <b>0</b> */
 const FONT_UNDER = 0;
