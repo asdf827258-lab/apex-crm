@@ -50,7 +50,7 @@ const head = (t) => console.log('\n' + t);
   pg.on('pageerror', e => errs.push(String(e).slice(0, 160)));
   /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다(안 그러면 높이 자가 ① 칸만 잼) */
   await pg.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
-  /* 판 X509 — 두뇌가 쉬운판부터 열린다. 이 자는 예전 다섯 구역(전체 두뇌)을 보는 자라 전체로 연다 */
+  /* 판 X630 — 두뇌가 쉬운판부터 열린다. 이 자는 예전 다섯 구역(전체 두뇌)을 보는 자라 전체로 연다 */
   await pg.addInitScript(() => { window.BA_BRAIN_DEFAULT = 'full'; });
   await pg.goto('http://127.0.0.1:' + srv.address().port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(700);
@@ -182,7 +182,12 @@ const head = (t) => console.log('\n' + t);
     more: document.querySelectorAll('#barMoreBox button').length,
     openBefore: document.getElementById('barMoreBox').classList.contains('on')
   }));
-  is(bar.top <= 5, '위 띠에 늘 보이는 단추가 ' + bar.top + '개다 — 예전에는 열한 개였다');
+  /* ★ 판 X541 — 기준을 5 → <b>6</b> 으로 올립니다. 사장님이 2026-11-24 에
+     「파일로저장 옆에 원래 <b>고객 파일에 저장</b> 있었는데 그 칸 다시 확인」 하셨고,
+     그 칸은 위 띠에 있어야 합니다. 원래도 워크스페이스 안에서는 <b>여섯</b>이었고
+     (baSaveBtn 이 INFRAME 일 때만 섰습니다), 이 자는 밖에서 열어 다섯만 보고
+     있었습니다. 이제 어디서 열어도 여섯입니다. 열한 개로 돌아가지만 않으면 됩니다. */
+  is(bar.top <= 6, '위 띠에 늘 보이는 단추가 ' + bar.top + '개다 — 예전에는 열한 개였다');
   is(bar.more >= 5, '나머지 ' + bar.more + '개가 「⋯ 더보기」 안에 있다');
   is(!bar.openBefore, '처음에는 닫혀 있다');
   await pg.evaluate(() => barMore(true));
