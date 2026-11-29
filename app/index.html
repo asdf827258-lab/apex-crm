@@ -21656,8 +21656,7 @@ function go(tab){
      사라져야 한다 — 「← 홈」 을 누르셨을 때만 지우면, 메뉴로 오신 뒤에도
      띠가 남아 <b>안 끝난 일이 있는 것처럼</b> 보인다. */
   try{ if(tab==='home'&&typeof hmBackHide==='function')hmBackHide(); }catch(e){}
-  /* 📋 내 할 일(판 X622) — 다른 주소의 앱이라 <b>새 창</b>으로 엽니다. 누른 그 자리(클릭)에서 열어야 팝업이 안 막힙니다.
-     화면은 그대로 아래로 흘러 「열기」 단추 한 장을 세웁니다 — 막혔을 때 거기서 다시 누르시면 됩니다. */
+  /* 📋 판 X622 — 할 일 앱은 새 창(클릭 자리에서) · 막히면 아래 「열기」 단추 */
   try{ if(tab==='mytodo'&&typeof TODO_SITE==='string')window.open(TODO_SITE,'_blank','noopener'); }catch(e){}
   /* 위 띠(⭐ 즐겨찾기)는 <b>늘 그대로</b> 있다 — 접거나 펴지 않는다.
      고른 칸이 어디인지는 navMark 가 그 띠 안에서 표시해 준다.
@@ -69375,7 +69374,7 @@ var LINKS=[
     (2026-10-23 · HTTP 200 · <title>APEX HB · EM 전용 운영센터</title>).
     지어 적지 않습니다 (1번) — 못 본 것은 안 적습니다.                     */
  {tab:'emcenter',icon:'🎓',title:'EM 전용 운영센터',desc:'대시보드 · 주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 · 팀원 · 자료실 · 데이터.',links:[{t:'🎓 EM 전용 운영센터 열기',u:EM_SITE}]},
- {tab:'mytodo',icon:'📋',title:'📋 APEX 할 일 — 내 할 일',desc:'같은 CRM 아이디로 들어가면 내 할 일만 보여요(업무지원 · 행정 · 개인). 폰에서는 홈 화면에 담아 두면 앱처럼 열려요. 메뉴를 누르면 새 창이 열리고, 막혔으면 아래 단추로 여세요.',links:[{t:'📋 내 할 일 열기',u:TODO_SITE}]},
+ {tab:'mytodo',icon:'📋',title:'📋 APEX 할 일 — 내 할 일',desc:'같은 아이디로 내 할 일만 보여요. 새 창이 안 열렸으면 아래 단추를 누르세요.',links:[{t:'📋 내 할 일 열기',u:TODO_SITE}]},
  {tab:'myperf',icon:'✍️',title:'EM 운영센터 · 팀원 화면',desc:'담당 EM 이 확인하면 확정됩니다. 다음 달 받을 돈도 같이 보여요.',links:[{t:'✍️ 새 탭으로 열기',u:EM_SITE+'/#mine'}]},
  {tab:'ref_jeonsan',icon:'🖥️',title:'통합 보험 전산 · 사이버창구 (설계사 로그인)',desc:'각 보험사 전산·사이버창구를 한 곳에서 접속하는 통합 전산 포털입니다. 아래 버튼으로 전산 홈페이지에 들어가 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 전산 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'🏢 설계사닷컴 · 통합 전산 홈페이지 바로가기',u:'http://xn--989an19aika.com/'}]},
  {tab:'ref_jeonsan',icon:'🔐',title:'생명보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 생명보험사 설계사 전산(사이버창구)으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성생명',u:'https://ga.samsunglife.com'},{t:'한화생명',u:'https://hmp.hanwhalife.com/online/ga'},{t:'교보생명',u:'https://ga.kyobo.com'},{t:'신한라이프',u:'https://ga.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://sfa.nhlife.co.kr:8443/'},{t:'미래에셋생명',u:'http://www.loveageplan.com'},{t:'동양생명',u:'http://1004.myangel.co.kr'},{t:'흥국생명',u:'https://sales.heungkuklife.co.kr/'},{t:'KB라이프',u:'https://sfa.kblife.co.kr/'},{t:'메트라이프',u:'http://metplus.metlife.co.kr'},{t:'푸본현대생명',u:'https://ez.fubonhyundai.com/'},{t:'DB생명',u:'http://etopia.idblife.com'},{t:'iM라이프(구 DGB)',u:'https://fgs.dgbfnlife.com:8443'},{t:'AIA생명',u:'https://imap.aia.co.kr'},{t:'라이나생명',u:'https://ga.lina.co.kr'},{t:'처브라이프',u:'http://esmart.chubblife.co.kr'},{t:'ABL생명',u:'http://ga.abllife.co.kr'},{t:'KDB생명',u:'http://kss.kdblife.co.kr'},{t:'하나생명',u:'https://ga.hanalife.co.kr'},{t:'BNP파리바카디프',u:'http://ga.cardif.co.kr'},{t:'IBK연금보험',u:'https://sf.ibki.co.kr/'}]},
