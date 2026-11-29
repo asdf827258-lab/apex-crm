@@ -1,4 +1,4 @@
-/* ══ 🟢 네이버 캘린더 일정을 「내 캘린더」 에 함께 (판 X616) ═══════════════════
+/* ══ 🟢 네이버 캘린더 일정을 「내 캘린더」 에 함께 (판 X635) ═══════════════════
  *
  * 사업단장 말씀 (2026-11-29) — 「네이버캘린더 내꺼 내용이 내꺼 캘린더에 뜨도록」.
  * 서버(netlify/functions/naver-sync.js · 30분마다)가 네이버 「개인 스케줄」 을 읽어
@@ -22,7 +22,7 @@
     S.busy = true; S.at = Date.now();
     /* ★ 본인 칸만 읽힙니다(RLS apex_user_kv_own) — 아이디를 따로 묻지 않습니다.
        ★ 가장 흔한 꼴(select · eq · limit)만 씁니다 — 무엇이 없든 <b>조용히 넘어가고 화면을 안 깹니다</b>
-         (판 X616 · 처음에 maybeSingle 을 썼다가 점검의 가짜 장부에서 콘솔 오류가 났습니다). */
+         (판 X635 · 처음에 maybeSingle 을 썼다가 점검의 가짜 장부에서 콘솔 오류가 났습니다). */
     var done = function (r) {
       S.busy = false; S.loaded = true;
       var row = r && r.data && r.data.length ? r.data[0] : null, d = null;
