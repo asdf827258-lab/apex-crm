@@ -1775,6 +1775,75 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★ 모자라면 모자란다고 적되 <b>막지는 않는다</b> — 심의가 아니라 모양이다 (6번·복사 단추가 그대로 선다)');
   is(geo.dayNoBox, '  <b>안 재는 갈래에는 눈금을 안 세운다</b> — 없는 자를 띄우지 않는다 (8번)');
 
+  console.log('\n[27] 카드가 <b>읽히나</b> — 잘리지 않나 · 겹치지 않나 · 휑하지 않나 (판 X548)');
+  const crd = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    S.perweek = 7; plan();
+    const i = todayAt(); S.rows[i].kind = 'ask';
+    const LONGH = '실손과 진단비를 섞어 생각하면 또 한 번 어긋납니다';
+    S.rows[i].seed = { kind:'ask', title:'짧은 질문인가요?', src:'상담에서 받은 질문' };
+    S.rows[i].out = '## 제목 후보 5개\n- 짧은 제목\n## 본문\n글\n## ' + LONGH + '\n글입니다.\n## 둘째\n글입니다.\n';
+
+    /* ① 목차 — <b>「…」 로 자르지 않는다.</b> 자르면 무슨 소제목인지 못 읽는다 */
+    const t = build('toc', S.rows[i]);
+    out.tocCut   = /…|\.\.\./.test(t.svg);
+    out.tocLines = (t.svg.match(/<tspan/g) || []).length;   /* 머리글 1 + 소제목 줄들 */
+    out.tocWhole = LONGH.replace(/\s/g, '').split('').every(ch => t.svg.indexOf(ch) >= 0);
+    /* 소제목 둘 중 하나가 두 줄이다 — 둘 다 한 줄이었을 때의 키(418)보다 커야 한다 */
+    out.tocGrew  = t.h > 190 + (76 + 20) * 2 + 36;
+
+    /* ② 질문 카드 — <b>짧은 질문은 크게</b>, 긴 질문은 작게. 자리를 못 박지 않는다 */
+    const sizeOf = svg => Math.max.apply(null,
+      (svg.match(/font-size="(\d+)"/g) || []).map(x => +x.replace(/\D/g, '')));
+    const shortQ = build('ask', S.rows[i]);
+    S.rows[i].seed = { kind:'ask', title:'실손보험을 청구했는데 생각했던 금액보다 훨씬 적게 들어왔습니다 왜 이런 일이 생기나요?', src:'x' };
+    const longQ = build('ask', S.rows[i]);
+    out.askBig   = sizeOf(shortQ.svg);
+    out.askSmall = sizeOf(longQ.svg);
+    out.askSameH = shortQ.h === longQ.h && shortQ.h === 630;   /* 썸네일 결은 그대로 (세미나 15) */
+    /* 글 덩어리가 <b>가운데</b>에 오나 — 「300보다 아래」 로 재니 위에 못 박아도
+       310 이 나와 <b>안 울었습니다</b>(8번). 그래서 <b>짧은 질문과 긴 질문을 견줍니다</b> —
+       가운데로 모으면 짧은 쪽이 더 아래에서 시작하고, 못 박으면 둘이 같습니다.
+       ⚠ y 는 소수점이 붙는다(315.12) — \d+ 로만 재면 0 이 되어 헛 빨간불이 켜진다. */
+    /* ⚠⚠ <b>글줄의 y 로 재면 안 됩니다.</b> 글자 크기가 달라져서, 위에 못 박아도
+       짧은 쪽 y 가 긴 쪽보다 아래로 나옵니다 — 되돌림에서 그래서 안 울었습니다.
+       <b>그림이 앉은 자리</b>(top)를 바로 잽니다 — PIC.ask 의 옅은 동그라미 cy = top + 48. */
+    const topOf = svg => { const m = svg.match(/<circle cx="160" cy="([\d.]+)"[^>]*opacity="\.14"/);
+      return m ? Math.round(+m[1] - 48) : 0; };
+    S.rows[i].seed = { kind:'ask', title:'왜 적게 나왔나요?', src:'x' };
+    const tinyQ = build('ask', S.rows[i]);
+    out.askTopTiny  = topOf(tinyQ.svg);
+    out.askTopLong  = topOf(longQ.svg);
+
+    /* ③ 대표 이미지 — <b>긴 제목이 사람 그림 위로 안 올라탄다</b> */
+    S.rows[i].out = '## 제목 후보 5개\n- 실손보험 청구액이 생각보다 적게 들어왔을 때 지급내역서에서 확인해야 하는 세 가지 자리와 순서\n## 본문\n글\n';
+    const cv = build('cover', S.rows[i]);
+    out.cvH = cv.h;
+    out.cvWide = (() => {              /* 가장 긴 줄의 오른쪽 끝이 그림 기둥을 안 넘나 */
+      const sz = +(cv.svg.match(/font-size="(\d+)"[^>]*font-weight="800"/) || [0, 0])[1];
+      const ls = (cv.svg.match(/<tspan x="112"[^>]*>([^<]*)<\/tspan>/g) || [])
+        .map(x => x.replace(/<[^>]*>/g, ''));
+      const mx = Math.max.apply(null, ls.map(l => l.length)) || 0;
+      return { sz, mx, right: Math.round(112 + mx * sz * 1.02) };
+    })();
+    return out;
+  });
+  is(!crd.tocCut, '  목차가 <b>「…」 로 안 자른다</b> — 잘리면 무슨 소제목인지 못 읽는다');
+  is(crd.tocWhole, '  긴 소제목이 <b>글자 하나 안 빠지고</b> 들어간다');
+  is(crd.tocGrew && crd.tocLines === 4,
+     '  두 줄짜리가 있으면 <b>칸이 커진다</b> — 머리글 1 + 두 줄 + 한 줄 = ' + crd.tocLines + '줄');
+  is(crd.askBig > crd.askSmall,
+     '  질문 카드가 <b>짧으면 크게 · 길면 작게</b> 선다 — ' + crd.askBig + 'px / ' + crd.askSmall + 'px');
+  is(crd.askSameH, '  그래도 <b>키는 1200×630 그대로</b> — 썸네일 결이 들쭉날쭉하면 안 된다 (세미나 15)');
+  is(crd.askTopTiny >= 150 && crd.askTopTiny > crd.askTopLong,
+     '  짧은 질문이 <b>가운데로 모인다</b> — 한 줄짜리가 ' + crd.askTopTiny + 'px 에서 시작한다 ' +
+     '(위에 못 박으면 116px · 긴 질문은 ' + crd.askTopLong + 'px)');
+  is(crd.cvH === 630, '  대표 이미지는 <b>1200×630 고정</b> — 썸네일 비율을 안 흔든다');
+  is(crd.cvWide.right <= 1000,
+     '  ★ 긴 제목이 <b>사람 그림 위로 안 올라탄다</b> — 가장 긴 줄 오른쪽 끝 ' + crd.cvWide.right +
+     'px (그림 기둥 1000px). 글자를 줄이지 않고 <b>폭</b>을 줄인다');
+
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
   await browser.close(); srv.close();

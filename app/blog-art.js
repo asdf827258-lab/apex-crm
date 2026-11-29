@@ -323,8 +323,14 @@ const ART = {
   make(row){
     const W = SV.w, H = 630, ttl = pickTitle(row);
     if (!ttl) return { err:'제목을 아직 못 뽑았습니다 — 초안을 먼저 만들어 주세요.' };
-    let size = 66, ls = wrap(ttl, fits(SV.w - 144, size, 0));
-    if (ls.length > 3){ size = 56; ls = wrap(ttl, fits(SV.w - 144, size, 0)); }
+    /* ★ 여태 제목을 <b>카드 폭 전체</b>로 접었습니다. 오른쪽 아래에는 사람
+       그림이 서 있어서, 제목이 석 줄이 되면 <b>셋째 줄이 그 위로 올라탔습니다.</b>
+       짧은 제목으로만 눈으로 봐서 여태 안 들켰습니다. 그림이 서는 기둥만큼
+       비우고 접습니다 — 글자를 줄이지 않고 폭을 줄입니다 (이 파일 머리말). */
+    const PILLAR = 200;
+    let size = 66, ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0));
+    if (ls.length > 3){ size = 56; ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0)); }
+    if (ls.length > 4){ size = 48; ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0)).slice(0, 5); }
     const lh = size + 22;
     const top = Math.max(96, (H - ls.length * lh - 70) / 2);
     const n = seedn(row), c = kcolor(row);
@@ -361,14 +367,27 @@ const ART = {
  ask:{ t:'질문 카드', need:'seed',
   why:'상담에서 실제로 나온 질문을 그대로 크게 실은 카드입니다.',
   make(row){
-    const s = row.seed, W = SV.w, H = 630, ls = wrap(s.title, 17);
+    /* ★ 여태 글자 자리를 <b>y=300 에 못 박아</b> 두었습니다. 질문이 짧으면
+       위아래가 휑하고 길면 꼬리글로 내려앉았습니다. <b>가운데로 모으고</b>
+       길이에 따라 크기를 고릅니다 — 짧은 질문일수록 크게 섭니다.
+       썸네일 결을 지키려고 1200×630 은 그대로 둡니다 (세미나 15 「톤 일정」). */
+    const s = row.seed, W = SV.w, H = 630, c = kcolor(row);
+    let size = 58, ls = wrap(s.title, fits(W - 224, size, 0));
+    if (ls.length > 3){ size = 46; ls = wrap(s.title, fits(W - 224, size, 0)); }
+    if (ls.length > 4){ size = 40; ls = wrap(s.title, fits(W - 224, size, 0)).slice(0, 5); }
+    if (ls.length <= 2) size = 66, ls = wrap(s.title, fits(W - 224, size, 0));
+    const lh = size + 22, ico = 96, foo = 116;
+    /* 그림 · 글 · 꼬리글 세 덩어리를 한 묶음으로 보고 가운데에 놓는다 */
+    const blk = ico + 44 + ls.length * lh + 34 + TS.cap;
+    const top = Math.max(116, (H - blk) / 2);
     return { w:W, h:H, text:s.title, alt: s.title + ' — 상담에서 자주 나오는 질문 카드',
       svg: svg(W, H,
       '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+SV.soft+'"/>'+
       '<rect x="64" y="56" width="'+(W-128)+'" height="'+(H-112)+'" rx="'+RAD+'" fill="#FFFFFF"/>'+
-      PIC.ask(112, 116, 96, kcolor(row))+
-      tx(ls, 112, 300, ls.length>3?46:56, ls.length>3?66:78, SV.ink, 800)+
-      tx(['상담에서 실제로 나온 질문입니다'], 112, H-116, TS.cap, 0, kcolor(row), 800)+ foot(W,H,kcolor(row))) };
+      PIC.ask(112, top, ico, c)+
+      tx(ls, 112, top + ico + 44 + size * 0.82, size, lh, SV.ink, 800)+
+      tx(['상담에서 실제로 나온 질문입니다'], 112, top + blk, TS.cap, 0, c, 800)+
+      foot(W, H, c)) };
   }},
 
  steps:{ t:'순서 카드', need:'seed',
@@ -534,16 +553,24 @@ const ART = {
   make(row){
     const hs = pickHeads(row);
     if (!hs.length) return { err:'초안에서 소제목을 못 찾았습니다.' };
+    /* ★ 여태 <b>한 줄로 잘랐습니다</b>(clip) — 「…보험이 아닙…」 처럼 끊겨
+       <b>무슨 소제목인지 못 읽었습니다.</b> 목차는 읽으라고 있는 카드인데
+       읽을 수가 없었습니다. 두 줄까지 접고, 줄 수만큼 칸을 키웁니다.
+       세 줄은 안 갑니다 — 그만큼 긴 소제목이면 목차가 아니라 문단입니다. */
+    const W = SV.w, per = fits(W - 198, TS.body, 0), lh = 44;
+    const rows = hs.map(h => { const ls = wrap(h, per).slice(0, 2);
+      return { ls, h: Math.max(76, 34 + ls.length * lh) }; });
     /* 꼬리말이 앉을 자리를 아래에 비워 둔다 — 안 비우면 마지막 소제목과 겹친다 */
-    const W = SV.w, H = 190 + hs.length * 96 + 56;
+    const H = 190 + rows.reduce((a, r) => a + r.h + 20, 0) + 36;
     let b = tx(['이 글에서 다루는 것'], 64, 112, TS.h, 0, SV.ink, 800);
-    hs.forEach((h, i) => {
-      const y = 172 + i * 96;
-      b += '<rect x="64" y="'+y+'" width="'+(W-128)+'" height="76" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
-           '<circle cx="104" cy="'+(y+38)+'" r="7" fill="'+kcolor(row)+'"/>'+
-           tx([clip(h, fits(W - 198, TS.body, 0))], 134, y+50, TS.body, 0, SV.ink, 800);
+    let y = 172;
+    rows.forEach(r => {
+      b += '<rect x="64" y="'+y+'" width="'+(W-128)+'" height="'+r.h+'" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
+           '<circle cx="104" cy="'+(y + r.h / 2)+'" r="7" fill="'+kcolor(row)+'"/>'+
+           tx(r.ls, 134, y + (r.h - r.ls.length * lh) / 2 + TS.body, TS.body, lh, SV.ink, 800);
+      y += r.h + 20;
     });
-    return { w:W, h:H, text:hs.join(' '), alt:'이 글에서 다루는 내용 요약 카드', svg: svg(W, H, b + foot(W,H)) };
+    return { w:W, h:H, per, text:hs.join(' '), alt:'이 글에서 다루는 내용 요약 카드', svg: svg(W, H, b + foot(W,H)) };
   }}
 };
 
