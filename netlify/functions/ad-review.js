@@ -155,6 +155,13 @@ function judge(f, blind, state) {
       '앱 안 브라우저가 카톡으로 못 넘겨 주면 눌러도 아무 일이 안 납니다.');
   }
 
+  /* 넘어가지 않고 묵은 문의 — 광고보다 먼저 막힌 자리입니다 */
+  if (f.stuck) {
+    say.push('🙋 ' + f.stuck + '건이 ' + (f.stuckOldest ? f.stuckOldest + ' 부터 ' : '') +
+      '설계사에게 안 넘어갔습니다. 광고를 키우기 전에 이것부터 넘기십시오 — ' +
+      '들어온 사람을 세워 두고 더 부르는 것이 제일 아깝습니다.');
+  }
+
   /* 자리별 — 병을 둘로 갈라 말합니다 (판 X424 와 같은 기준 · 5번) */
   (f.places || []).forEach(p => {
     if (p.방문 < RULE.placeMinVisit || p.이탈기록 < RULE.placeMinExit) return;
@@ -216,6 +223,7 @@ function asksOf(blind, f, state) {
   });
   if (state === '멈춤') a.push('광고 켜기 — 지금 거의 안 돌고 있습니다');
   if (f.v7 && !f.cta7) a.push('인스타 앱 안에서 랜딩 열어 카톡 단추 눌러 보기(1분)');
+  if (f.stuck) a.push('묵은 문의 ' + f.stuck + '건 설계사에게 넘기기 — 광고성과 화면 「넘길 차례」');
   return a.filter((x, i) => a.indexOf(x) === i);
 }
 
@@ -273,6 +281,15 @@ async function gather() {
     : null;
 
   const inqRows = await sb('ad_inquiries?select=id&limit=2000');
+  /* ★ 넘어가지 않고 묵은 문의 — 광고를 아무리 잘 돌려도 여기서 멈추면 계약이 없습니다.
+     배정 DB(dbs)는 이미 잘 도는데 광고 문의만 안 올라타던 자리입니다 (판 X603). */
+  let stuck = 0, stuckOldest = null;
+  try {
+    const st = await sb('ad_inquiries?select=at&stage=eq.inq&order=at.asc&limit=200');
+    const two = Date.now() - 2 * 86400000;
+    (st || []).forEach(x => { if (new Date(x.at).getTime() < two) stuck++; });
+    if (st && st.length) stuckOldest = String(st[0].at).slice(0, 10);
+  } catch (e) { stuck = null; }
 
   /* 자리별 뷰는 아직 안 세워졌을 수 있습니다 — 없으면 없다고 둡니다 (1번) */
   let places = null, placeView = false;
@@ -298,7 +315,7 @@ async function gather() {
     f: {
       v7: sidsIn(from7, 'view'), r7: sidsIn(from7, 'read25'), cta7: sidsIn(from7, 'cta'),
       v21: sidsIn(from21, 'view'),
-      spend7: spend7, inq: inqRows.length,
+      spend7: spend7, inq: inqRows.length, stuck: stuck, stuckOldest: stuckOldest,
       places: Object.keys(byPlace).map(k => byPlace[k]).sort((a, b) => b.방문 - a.방문)
     }
   };
