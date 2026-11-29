@@ -485,14 +485,18 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      이 화면의 이유라, 제일 꼼꼼히 본다. */
   const paste = await page.evaluate(d => ({
     html: md2html(d, true), view: md2html(d, false),
-    plain: d
+    plain: d,
+    /* 같은 글을 <b>화면용</b>으로도 그려 둔다 — 파란 칸은 화면에만 서야 한다 */
+    screen: md2html(d, false)
   }), DRAFT);
   is(/<h2>지금 무슨 일이 있었나<\/h2>/.test(paste.html), '  ## 이 진짜 제목(h2)으로 바뀐다');
   is(/<table>[\s\S]*<th>구분<\/th>[\s\S]*<td>가<\/td>[\s\S]*<\/table>/.test(paste.html), '  표가 진짜 표(table)로 바뀐다');
   is(/<blockquote>한 줄 강조입니다\.<\/blockquote>/.test(paste.html), '  인용이 인용으로 바뀐다');
   is(/<ul><li>첫째<\/li><li>둘째<\/li><\/ul>/.test(paste.html), '  목록이 목록으로 바뀐다');
-  is(/class="ph"[^>]*>[\s\S]*뉴스 카드[\s\S]*그림을 넣으세요/.test(paste.html),
-     '  [이미지: …] 자리가 <b>「여기에 넣으세요」</b> 로 보인다 — 붙여넣고 어디인지 바로 안다');
+  is(/class="ph"[^>]*>[\s\S]*뉴스 카드[\s\S]*그림을 넣으세요/.test(paste.screen),
+     '  <b>화면에서는</b> [이미지: …] 자리가 「여기에 넣으세요」 로 선다 — 무엇이 빠졌는지 보인다');
+  is(!/그림을 넣으세요/.test(paste.html),
+     '  ★★ <b>붙여넣을 글에는 그 칸이 안 들어간다</b> — 우리끼리 보려고 적은 말이 고객 글에 실리면 안 된다');
   is(paste.html.indexOf('##') < 0 && paste.html.indexOf('| ---') < 0,
      '  붙여넣을 글에 마크다운 기호가 남지 않는다');
   const holes = await page.evaluate(() => ({
@@ -1090,11 +1094,18 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     out.imgs = (html.match(/<img /g) || []).length;
     out.dataUri = /<img src="data:image\/png;base64,/.test(html);
     out.alt = /alt="여덟 칸으로 나눈 보장 구조"/.test(html);
+    /* ★★ 못 만든 자리는 <b>붙여넣기에서 빠진다</b>(판 X608). 화면에는 그대로 선다.
+       그리고 <b>몇 자리를 뺐는지</b> 말할 수 있어야 한다 — 말없이 빼면 사장님은
+       그 그림이 들어간 줄 아신다 (1번·6번). */
     out.leftBox = (html.match(/class="ph"/g) || []).length;
-    out.leftName = /고객 사진/.test(html);
-    /* ④ 그림 없이 부르면 예전처럼 파란 칸만 — 옛 자리가 안 깨진다 */
+    const seen = md2html(packText(0), false, pngs);
+    out.screenBox = (seen.match(/class="ph"/g) || []).length;
+    out.screenName = /고객 사진/.test(seen);
+    out.gone = phGone(packText(0), pngs);
+    /* ④ 그림이 하나도 없어도 — 화면에는 다 서고 붙여넣기에는 하나도 안 간다 */
     const plain = md2html(packText(0), true);
-    out.plainBoxes = (plain.match(/class="ph"/g) || []).length;
+    out.plainBoxes = (md2html(packText(0), false).match(/class="ph"/g) || []).length;
+    out.plainPaste = (plain.match(/class="ph"/g) || []).length;
     out.plainImgs = (plain.match(/<img /g) || []).length;
     /* ⑤ 실제로 복사하면 그 그림이 클립보드 HTML 에 실린다 */
     let got = null;
@@ -1112,10 +1123,14 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(one.none, '  우리가 못 만드는 그림은 안 찾아 온다');
   is(one.imgs >= 1 && one.dataUri, '  붙여넣을 글에 <b>그림이 통째로</b> 들어간다');
   is(one.alt, '  alt 가 그대로 실린다 — 검색과 화면 낭독에 쓰인다');
-  is(one.leftBox === 1 && one.leftName,
-     '  <b>못 만든 자리만</b> 파란 칸으로 남는다 (' + one.leftBox + '군데)');
-  is(one.plainBoxes === 2 && one.plainImgs === 0,
-     '  그림 없이 부르면 예전처럼 파란 칸만 — 옛 자리가 안 깨진다');
+  is(one.screenBox === 1 && one.screenName,
+     '  <b>화면에는</b> 못 만든 자리만 파란 칸으로 선다 (' + one.screenBox + '군데)');
+  is(one.leftBox === 0,
+     '  ★★ <b>붙여넣을 글에서는 그 자리가 빠진다</b> — 「여기에 넣으세요」 가 네이버에 붙으면 안 된다');
+  is(one.gone.length === 1 && one.gone[0].indexOf('고객 사진') >= 0,
+     '  ★ <b>무엇을 뺐는지 이름을 댄다</b> — 말없이 빼면 들어간 줄 아신다 (' + (one.gone[0] || '없음') + ' · 1번)');
+  is(one.plainBoxes === 2 && one.plainPaste === 0 && one.plainImgs === 0,
+     '  그림이 하나도 없으면 화면엔 둘 다 서고 <b>붙여넣기엔 하나도 안 간다</b>');
   is(one.clipImgs >= 1, '  <b>실제로 복사하면</b> 클립보드에 그림이 실린다 (' + one.clipImgs + '장)');
   is(one.clipBig > 20000, '  글자만 가는 것이 아니다 (' + Math.round(one.clipBig/1024) + 'KB)');
   is(/setTimeout\(\(\)=>fin\(''\)/.test(SRC),
@@ -1843,6 +1858,65 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(crd.cvWide.right <= 1000,
      '  ★ 긴 제목이 <b>사람 그림 위로 안 올라탄다</b> — 가장 긴 줄 오른쪽 끝 ' + crd.cvWide.right +
      'px (그림 기둥 1000px). 글자를 줄이지 않고 <b>폭</b>을 줄인다');
+
+  console.log('\n[28] 체크 카드 · 표 칸 나누기 (판 X608 · 사장님 「관련 이미지 또는 표를 깔끔하게」)');
+  const nine = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    S.perweek = 7; plan();
+    const i = todayAt(); S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'질문', src:'상담에서 받은 질문' };
+    const MD = '## 본문\n글입니다.\n\n## 혼자서도 지금 해 보실 수 있는 것\n'
+      + '- 지급내역서를 열어 청구액과 지급액의 차이를 계산한다\n- 증권을 열어 담보 이름을 적어 둔다\n- 그 줄 번호만 적어 문의한다\n'
+      + '\n## 마무리\n글입니다.\n\n## 해시태그\n- #이것은해시태그\n- #이것도해시태그\n';
+    S.rows[i].out = MD;
+
+    /* ① 토막 <b>안</b>의 「- 」 만 센다 — 해시태그가 체크 항목으로 둔갑하면 안 된다 */
+    const d = pickChecks({ out: MD });
+    out.items = d.items.length;
+    out.noTag = d.items.every(x => x.indexOf('#') < 0);
+    /* ② 머리글이 <b>줄 끝까지</b> 들어간다 — 낱말까지만 집으면 「혼자서도」 로 잘린다 */
+    out.head = d.t;
+    const r = build('check', S.rows[i]);
+    out.card = !r.err && r.svg.indexOf('있는 것') >= 0;
+    out.boxes = (r.svg.match(/stroke-width="4"/g) || []).length;   /* 네모 칸 수 */
+    /* ③ 없으면 왜 못 그리는지 */
+    S.rows[i].out = '## 본문\n문단으로만 풀어 쓴 글입니다.\n';
+    const r2 = build('check', S.rows[i]);
+    out.noCard = !!r2.err && /문단으로 풀어 쓰면/.test(r2.err);
+    /* ④ ★ 글에서 <b>안 뺀다</b> — 리스트도 AI 가 집어 간다 (GEO) */
+    out.keep = artSource('check', MD) === '';
+    const cut = cutTaken(MD, { '체크 카드':'x' });
+    out.kept = /지급내역서를 열어/.test(cut);
+    /* ⑤ 일곱 갈래 전부에 붙어 있다 */
+    out.all = ORDER.every(k => KINDS[k].art.indexOf('check') >= 0);
+
+    /* ⑥ 표 — 칸을 <b>똑같이 반반</b>으로 자르지 않는다 */
+    S.rows[i].out = '## 본문\n\n| 아주아주 긴 왼쪽 칸 이름입니다 | 짧다 |\n|---|---|\n| 역시 아주 긴 글이 들어갑니다 | 둘 |\n';
+    const t = build('table', S.rows[i]);
+    /* ⚠ x 는 소수점이 붙는다(822.38) — \d+ 로 재면 둘째 칸을 못 읽어 <b>헛 빨간불</b>이
+       켜진다. 이 파일에서 소수점에 속은 것이 이번이 세 번째다. */
+    const xs = (t.svg.match(/<tspan x="([\d.]+)"/g) || [])
+      .map(x => Math.round(+(x.match(/[\d.]+/)[0])));
+    const uniq = xs.filter((v, j, a) => a.indexOf(v) === j).sort((a, b) => a - b);
+    out.cols = uniq;                      /* [머리글x, 첫칸x, 둘째칸x] */
+    out.wide = uniq.length >= 3 && (uniq[2] - uniq[1]) > 600;   /* 첫 칸이 반(568)보다 넓다 */
+    out.oneLine = (t.svg.match(/<tspan/g) || []).length === (t.svg.match(/<text/g) || []).length;
+    return out;
+  });
+  is(nine.items === 3 && nine.noTag,
+     '  체크 카드가 <b>그 토막의 「- 」 줄만</b> 센다 — 해시태그가 체크 항목으로 안 둔갑한다 (' + nine.items + '개)');
+  is(nine.head === '혼자서도 지금 해 보실 수 있는 것',
+     '  ★ 머리글을 <b>줄 끝까지</b> 집는다 — 낱말까지만 집으면 「혼자서도」 로 잘린다 (지금 「' + nine.head + '」)');
+  is(nine.card && nine.boxes === 3, '  네모 칸이 항목 수만큼 그려진다 (' + nine.boxes + '칸)');
+  is(nine.noCard, '  「- 」 줄이 없으면 <b>왜 못 그리는지</b> 적는다 — 문단으로 풀면 못 뽑는다');
+  is(nine.keep && nine.kept,
+     '  ★ 체크리스트도 <b>글자는 그대로 남는다</b> — 리스트는 AI 가 집어 가는 자리다 (GEO)');
+  is(nine.all, '  <b>일곱 갈래 전부</b>에 붙어 있다 — 주문서가 모든 갈래에 이 소제목을 시킨다');
+  is(nine.wide,
+     '  ★ 표 칸을 <b>글 길이에 맞춰</b> 나눈다 — 반반으로 자르면 긴 칸만 접히고 짧은 칸은 휑하다 (첫 칸 ' +
+     ((nine.cols[2] || 0) - (nine.cols[1] || 0)) + 'px)');
+  is(nine.oneLine, '  그래서 <b>접히는 줄이 없다</b> — 칸마다 한 줄에 선다');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
