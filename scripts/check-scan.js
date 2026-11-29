@@ -83,8 +83,20 @@ is(/check-phonefit|check-egress|check-billday/.test(SCAN), '  <b>임자가 따�
 head('[6] ★★ <b>사장님 진짜 서버를 안 부른다</b>');
 is(/createClient:/.test(SCAN) && /window\.__SB/.test(SCAN), '  <b>가짜 client</b> 로 「몇 번 부르려 했나」 만 센다');
 is(/LIVE_URL/.test(SCAN) && /if \(LIVE\) 라이브\(\);/.test(SCAN),
-  '  라이브는 <code>--live</code> 를 줄 때만 · <b>한 번</b>만 부른다');
-is(!/service_role|SUPABASE_SERVICE|SHARED_TOKEN/.test(SCAN), '  비밀을 들고 있지 않다 (10번)');
+  '  바깥은 <code>--live</code> 를 줄 때만 · <b>라이브() 한 곳에서만</b> 부른다');
+/* ★ 라이브에 물을 때 <b>절대 charge-due 를 부르지 않는다</b> — 진짜 카드에 돈이 긁힙니다.
+     이 줄이 없으면, 뒤에 누가 「결제도 재어 보자」 하고 그것을 부를 수 있습니다. */
+is(!/action["']? *: *["']charge-due/.test(SCAN) && !/"action":"charge-due/.test(SCAN),
+  '  <b>charge-due 를 보내지 않는다</b> — 진짜 결제가 납니다');
+/* ⚠ 2026-11-29 — 이 줄이 <b>글자를 못 박고</b> 있었습니다. 「SUPABASE_SERVICE」 라는
+     <b>이름</b>만 보아서, 「어느 환경변수가 비었나」 를 사장님께 알려 주는 <b>안내문</b>까지
+     비밀로 읽었습니다. 서버 함수(toss-billing.js)도 그 이름을 그대로 적습니다.
+   ★ 10번이 막는 것은 <b>값</b>입니다. 그래서 값꼴과, 그 열쇠를 <b>실제로 쓰는 것</b>을 봅니다. */
+is(!/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/.test(SCAN)       /* JWT 꼴 열쇠 */
+   && !/sb_secret_[A-Za-z0-9_-]{12,}/.test(SCAN)                  /* 새 꼴 열쇠 */
+   && !/service_role|SHARED_TOKEN/.test(SCAN)                     /* 쓸 일이 없는 말 */
+   && !/process\.env\.SUPABASE_SERVICE_ROLE_KEY/.test(SCAN),      /* 열쇠를 꺼내 쓰는 것 */
+  '  비밀 <b>값</b>을 들고 있지 않다 · 열쇠를 꺼내 쓰지 않는다 (10번)');
 
 head('[7] ★ <b>모르는 것은 모른다고 적는다</b> (1번)');
 is(/'\?'/.test(SCAN), '  못 잰 칸은 <b>「?」</b> 로 둔다 — 0 으로 적지 않습니다');
