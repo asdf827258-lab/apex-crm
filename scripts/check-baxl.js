@@ -414,6 +414,46 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   is(되풀이 === 0, '  줄마다 <b>같은 말을 되풀이하지 않는다</b> — 거르기·정렬만 무거워집니다 (' +
     되풀이 + '번 겹침)');
 
+  head('[12] ★★ 시트 안 칸이 <b>엑셀 규격 차례</b>인가 (판 X579 · 사장님 말씀 2026-11-26 「엑셀다운로드 계속 오류된다」)');
+  /* 엑셀은 <worksheet> 아래 칸의 차례가 규격(CT_Worksheet)과 다르면 <b>파일을 통째로 못 엽니다</b>(복구도 안 됨).
+     파이썬·브라우저는 차례를 안 따져 그동안 「열린다」 로 속았습니다 — <drawing> 이 pageSetup 앞에 있었습니다. */
+  const XORD = ['sheetPr', 'dimension', 'sheetViews', 'sheetFormatPr', 'cols', 'sheetData', 'sheetCalcPr', 'sheetProtection',
+    'protectedRanges', 'scenarios', 'autoFilter', 'sortState', 'dataConsolidate', 'customSheetViews', 'mergeCells', 'phoneticPr',
+    'conditionalFormatting', 'dataValidations', 'hyperlinks', 'printOptions', 'pageMargins', 'pageSetup', 'headerFooter',
+    'rowBreaks', 'colBreaks', 'customProperties', 'cellWatches', 'ignoredErrors', 'smartTags', 'drawing', 'legacyDrawing',
+    'legacyDrawingHF', 'picture', 'oleObjects', 'controls', 'webPublishItems', 'tableParts', 'extLst'];
+  const x12차례 = (xml) => {
+    const body = String(xml).replace(/^[\s\S]*?<worksheet[^>]*>/, '').replace(/<\/worksheet>\s*$/, '');
+    const top = []; let d = 0; const re = /<(\/?)([A-Za-z:]+)[^>]*?(\/?)>/g; let m;
+    while ((m = re.exec(body))) { if (m[1]) { d--; continue; } if (d === 0) top.push(m[2]); if (!m[3]) d++; }
+    let last = -1, bad1 = '';
+    top.forEach(t => { const k = XORD.indexOf(t); if (k < 0) { bad1 = bad1 || ('모르는 칸 ' + t); return; } if (k < last) bad1 = bad1 || (t + ' 가 ' + XORD[last] + ' 뒤에 있음'); last = Math.max(last, k); });
+    return bad1;
+  };
+  const x12시트 = Object.keys(Z || {}).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  const 어긋남 = x12시트.map(n => { const e = x12차례(Z[n]); return e ? n.replace('xl/worksheets/', '') + ': ' + e : ''; }).filter(Boolean);
+  is(x12시트.length >= 6 && 어긋남.length === 0, '  시트 ' + x12시트.length + '장 모두 규격 차례 (sheetData → … → pageSetup → drawing)' + (어긋남.length ? ' ← ' + 어긋남.slice(0, 3).join(' · ') : ''));
+  is(x12시트.some(n => /<drawing /.test(Z[n])), '  도해가 붙은 시트가 있다 — 차례를 잰 시트에 <drawing> 이 실제로 있다');
+  /* 되돌림 — 자가 진짜 잡는지: 옛 차례(drawing 을 printOptions 앞에)를 만들어 대 봅니다 */
+  const 옛 = '<worksheet><sheetData/><drawing r:id="rId1"/><printOptions/><pageMargins/><pageSetup/></worksheet>';
+  is(/drawing 뒤에|pageSetup 가 drawing|printOptions 가 drawing/.test(x12차례(옛)), '  ⑫ 옛 차례(drawing → printOptions)를 대면 운다 — 「' + x12차례(옛) + '」');
+  const src = fs.readFileSync(path.join(ROOT, 'app/ba-xl.js'), 'utf8');
+  is(src.indexOf('<drawing r:id="rId1"/>') > src.indexOf('paperSize="9"'), '  ba-xl.js 에서 <drawing> 을 쓰는 자리가 pageSetup 뒤다');
+
+  head('[13] ★★ 색이 <b>보이나</b> (판 X583 · 사장님 말씀 2026-11-26 「색상은 안 보여서 체크하고」)');
+  /* 결과 칸이 꼴 18(색 없음) 하나였고 바탕이 흰색과 거의 같았습니다. 그림 문자는 맑은 고딕에 없어 □ 로 찍혔습니다 */
+  const st13 = Z['xl/styles.xml'] || '';
+  const xf13 = (st13.match(/<cellXfs[\s\S]*?<\/cellXfs>/) || [''])[0].match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
+  const fl13 = st13.match(/<fill>[\s\S]*?<\/fill>/g) || [];
+  const s13 = Z['xl/worksheets/sheet1.xml'] || '';
+  const x13결과 = (s13.match(/<c r="[A-Z]+\d+" s="(\d+)" t="inlineStr"><is><t xml:space="preserve">(?:▲ 보장UP|▼ 줄어듦|빠짐|유지)<\/t>/g) || []);
+  const x13색없음 = x13결과.filter(x => { const sid = +x.match(/s="(\d+)"/)[1], f = +((xf13[sid] || '').match(/fillId="(\d+)"/) || [0, 0])[1]; return !/patternType="solid"/.test(fl13[f] || ''); });
+  is(x13결과.length >= 50 && x13색없음.length === 0, '  「결과」 칸 ' + x13결과.length + '곳이 모두 색으로 칠해졌다 (색 없는 칸 ' + x13색없음.length + ')');
+  const x13옅음 = fl13.filter(f => { const m = f.match(/fgColor rgb="FF([0-9A-F]{6})"/); if (!m) return false; const v = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)); return Math.min(...v) >= 0xF0; });
+  is(x13옅음.length === 0, '  흰색과 거의 같은 바탕(세 값 모두 F0 이상)이 없다 — ' + x13옅음.length + '개');
+  const x13그림 = Object.keys(Z).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).filter(n => /[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u23E9-\u23FA\u2600-\u27BF]/.test(Z[n]));
+  is(x13그림.length === 0, '  칸 글에 그림 문자(엑셀에서 □ 로 찍힘)가 없다' + (x13그림.length ? ' ← ' + x13그림.join(' ') : ''));
+
   await br.close(); srv.close();
   console.log('\n──────────────────────────────');
   console.log(bad ? ('✗ ' + bad + '군데 — 엑셀이 화면과 다른 말을 합니다')
