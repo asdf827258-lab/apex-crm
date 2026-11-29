@@ -21,6 +21,7 @@ let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 const CORE = rd('scripts/naver-core.js'), FN = rd('netlify/functions/naver-sync.js'), UI = rd('app/naver-cal.js');
+const RUN = rd('scripts/naver-run.js'), TFN = rd('netlify/functions/todo-naver.js');
 const TOML = rd('netlify.toml'), IX = rd('app/index.html');
 function coreOf(src) { const box = { module: { exports: {} }, require, Buffer, console }; vm.runInNewContext(src, box); return box.module.exports; }
 const N = coreOf(CORE);
@@ -122,6 +123,29 @@ function fakeNaver(opt) {
   let e401 = ''; try { await dl('PROPFIND', '/'); } catch (e) { e401 = e.message; }
   is(/401/.test(e401) && !/pw/.test(e401), '비밀번호가 틀리면 401 이라고 말함(비밀번호 글자는 안 남김)');
 
+  /* ── [3b] 📋 할 일 → 네이버 (사업단장 「폰으로 APEX 할 일에다가만 하면 되는거고?」) ── */
+  console.log('[3b] 📋 할 일 → 네이버');
+  const TD = [{ id: 'a1', text: '홍길순님 서류 010-1234-5678', cat: '업무지원', due: '2026-12-01', time: '15:00' },
+    { id: 'b2', text: '끝낸 일', cat: '개인', due: '2026-12-02', done: true }, { id: 'c3', text: '날짜 없는 일' }];
+  const G = fakeNaver();
+  const tf = h => (G.files['/cal/me/home/' + h + '.ics'] || {}).d || '';
+  const t1 = await N.syncOnce({ dav: G.dav, today: T, state: {}, plans: P, appts: [], todos: TD, M });
+  is(t1.report.put === 3 && /SUMMARY:🤝 홍\*순님 서류 010-\*\*\*\*-\*\*\*\*/.test(tf('apexcrm-todo-a1')) && /T150000/.test(tf('apexcrm-todo-a1')) &&
+    /SUMMARY:✓ 🏠 끝낸 일/.test(tf('apexcrm-todo-b2')) && !tf('apexcrm-todo-c3') && !leaks(tf('apexcrm-todo-a1')),
+    '날짜 있는 할 일 → 네이버(시각 · 칸 그림 · 이름 · 전화 가림) · 끝낸 것은 ✓ · 날짜 없는 것은 안 보냄');
+  G.log.length = 0;
+  const t2 = await N.syncOnce({ dav: G.dav, today: T, state: t1.state, plans: [], appts: [], todos: [Object.assign({}, TD[0], { done: true })], M, noPull: true, only: N.TODO_PRE });
+  is(t2.report.put === 1 && t2.report.del === 1 && /SUMMARY:✓ 🤝/.test(tf('apexcrm-todo-a1')) && !tf('apexcrm-todo-b2') && !!tf('apexcrm-my-p1') &&
+    !G.log.some(l => /^REPORT/.test(l) || /^PROPFIND \/cal\/me\/home\//.test(l)),
+    '저장 직후 판 — 할 일만 ✓ 고치고 지움 · 내 일정은 안 건드림 · 네이버 목록은 안 받음(몇 초)');
+  const t3 = await N.syncOnce({ dav: G.dav, today: T, state: t2.state, plans: [], appts: [], todos: null, M });
+  is(!!tf('apexcrm-todo-a1') && t3.report.del === 1 && !tf('apexcrm-my-p1'), '할 일 칸을 못 읽은 판(null) — 할 일 일정은 안 지움(「못 읽음」 을 「없음」 으로 안 침)');
+  G.files['/cal/me/home/chk.ics'] = { e: '"c"', d: ics(ev('UID:chk\r\nSUMMARY:✓ 김○○ 상담\r\nDTSTART;TZID=Asia/Seoul:20261201T100000\r\n')) };
+  const t4 = await N.syncOnce({ dav: G.dav, today: T, state: t3.state, plans: [], appts: [], todos: null, M });
+  const ck = t4.items.filter(x => x.u === 'chk')[0];
+  is(ck && ck.dn === 1 && t4.items.filter(x => x.u === 'a').every(x => x.dn === 0) && t4.items.every(x => x.u.indexOf('apexcrm-') !== 0),
+    '네이버에서 제목 앞에 ✓ 를 붙이면 끝냄(dn) · uid 도 함께 받음 · 우리가 넣은 할 일은 다시 안 들여옴');
+
   /* ── [4] 화면 ──────────────────────────────────────────────── */
   console.log('[4] 화면');
   const W = { MCAL_KIND: { my: {} }, setInterval, clearInterval };
@@ -141,11 +165,14 @@ function fakeNaver(opt) {
   /* ── [5] 이음 ──────────────────────────────────────────────── */
   console.log('[5] 이음');
   is(/\[functions\."naver-sync"\]\s*\n\s*schedule = "10,40 \* \* \* \*"/.test(TOML), '예약 — 매시 10 · 40분(약속 알람 0 · 30분과 안 겹침)');
-  is(/NAVER_CAL_ID[\s\S]*NAVER_CAL_PW[\s\S]*NAVER_CAL_OWNER/.test(FN) && /설정 전/.test(FN) && !/NAVER_CAL_PW\s*\|\|\s*'[^']+'/.test(FN), '열쇠는 환경변수에만 · 없으면 아무것도 안 함(코드에 비밀번호 없음)');
-  is(/promise-rule\.js/.test(FN) && /가리기 없이는 안 보냄/.test(FN), '가리기(promise-rule)를 못 읽으면 네이버로 안 보냄');
+  is(/NAVER_CAL_ID[\s\S]*NAVER_CAL_PW[\s\S]*NAVER_CAL_OWNER/.test(RUN) && /설정 전/.test(RUN) && !/NAVER_CAL_PW\s*\|\|\s*'[^']+'/.test(RUN), '열쇠는 환경변수에만 · 없으면 아무것도 안 함(코드에 비밀번호 없음)');
+  is(/promise-rule\.js/.test(RUN) && /가리기 없이는 안 보냄/.test(RUN), '가리기(promise-rule)를 못 읽으면 네이버로 안 보냄');
+  is(/runSync\('full'/.test(FN) && /runSync\('todo'/.test(TFN), '30분 판 · 저장 즉시 판이 같은 길(naver-run.js runSync) 하나');
+  is(/whoIs\(tok\)/.test(TFN) && /who\.uid !== c\.owner/.test(TFN) && /apex-hb-todo\.netlify\.app/.test(TFN) && !/Allow-Origin': '\*'/.test(TFN) && !/event\.body/.test(TFN),
+    '저장 즉시 길 — 로그인 확인 · 설정한 그 사람만 · 할 일 앱 주소만(CORS) · 앱이 보낸 글은 안 씀(서버가 칸을 직접 읽음)');
   is(/^apex_[a-z0-9_\-]{1,80}$/.test(N.KV_ITEMS) && /^apex_[a-z0-9_\-]{1,80}$/.test(N.KV_STATE), '칸 이름이 apex_user_kv 규칙(^apex_…)에 맞음 — ' + N.KV_ITEMS + ' · ' + N.KV_STATE);
   is(/<script src="my-promise\.js"><\/script>\n<!--[^\n]*-->\n<script src="naver-cal\.js"><\/script>/.test(IX), 'index.html 은 script 한 줄(my-promise.js 다음)');
-  is(/앞 판 목록은 그대로/.test(FN) && /Object\.assign\(\{\}, prev/.test(FN), '못 읽으면 앞 판 목록을 그대로 두고 까닭만 적음(빈 목록으로 안 덮음)');
+  is(/앞 판 목록은 그대로/.test(RUN) && /Object\.assign\(\{\}, prev/.test(RUN), '못 읽으면 앞 판 목록을 그대로 두고 까닭만 적음(빈 목록으로 안 덮음)');
 
   /* ── [6] 되돌림 ────────────────────────────────────────────── */
   console.log('[6] 되돌림 — 고장 내면 이 자가 우나');
@@ -153,7 +180,7 @@ function fakeNaver(opt) {
   is(N1.expand(X, T, '2026-12-31').length !== 0, 'apexcrm- 거름을 빼면 → 우리 일정이 다시 들어온다고 잡음');
   const w2 = N.desiredFrom([{ id: 'p1', d: '2026-12-01', t: '홍길동님 청구' }], [], { maskText: s => s, maskName: s => s }, T);
   is(leaks(w2[0].t), '가리기를 빼면 → 실명이 네이버로 간다고 잡음');
-  const N3 = coreOf(CORE.replace("if (j.uid.indexOf(UID_PRE) !== 0) continue;", '').replace("if (!wantBy[uid] && uid.indexOf(UID_PRE) === 0)", 'if (!wantBy[uid])'));
+  const N3 = coreOf(CORE.replace("if (j.uid.indexOf(UID_PRE) !== 0) continue;", '').replace("if (wantBy[uid] || uid.indexOf(UID_PRE) !== 0 || !mine(uid)) return;", 'if (wantBy[uid]) return;'));
   const F3 = fakeNaver({ files: { '/cal/me/home/human.ics': { e: '"h"', d: ics(ev('UID:human\r\nSUMMARY:사람\r\nDTSTART;VALUE=DATE:20261203\r\n')) } } });
   await N3.syncOnce({ dav: F3.dav, today: T, state: { push: { human: { h: 'x' } } }, plans: [], appts: [], M });
   is(!F3.files['/cal/me/home/human.ics'], '지우기 거름을 빼면 → 사람 일정이 지워진다고 잡음');

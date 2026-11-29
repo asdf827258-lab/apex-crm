@@ -139,7 +139,9 @@ function occurrences(ev, from, to) {
   }
   return out;
 }
-/* 받아 둔 VEVENT 들 → 창 안의 줄 [{d, hm, t, ad}] — 바뀐 회차(RECURRENCE-ID)는 원래 회차를 덮음 */
+/* 네이버에서 제목 앞에 ✓ 를 붙이면 「끝냄」 — 네이버 일정에는 완료 칸이 없어서 이 한 글자로 받습니다 (2026-11-29 사업단장과 정함) */
+function doneMark(sum) { return /^\s*(✓|✔|☑|\[완료\])/.test(String(sum || '')) ? 1 : 0; }
+/* 받아 둔 VEVENT 들 → 창 안의 줄 [{d, hm, t, ad, u(uid), dn(✓ 끝냄)}] — 바뀐 회차(RECURRENCE-ID)는 원래 회차를 덮음 */
 function expand(evs, from, to) {
   const over = {}, items = [];
   evs.forEach(e => { if (e.rid && e.uid) over[e.uid + '@' + e.rid] = 1; });
@@ -148,11 +150,11 @@ function expand(evs, from, to) {
     const ds = e.rid ? ((e.s.d >= from && e.s.d <= to) ? [e.s.d] : []) : occurrences(e, from, to);
     ds.forEach(d => {
       if (!e.rid && over[e.uid + '@' + d]) return;
-      items.push({ d: d, hm: e.s.hm || '', t: (e.sum || '(제목 없음)').slice(0, 80), ad: !!e.s.ad });
+      items.push({ d: d, hm: e.s.hm || '', t: (e.sum || '(제목 없음)').slice(0, 80), ad: !!e.s.ad, u: e.uid, dn: doneMark(e.sum) });
       /* 여러 날 종일 일정 — 끝 전날까지 (14일까지) */
       if (e.s.ad && e.e && e.e.ad && !e.rr) {
         for (let x = addDays(d, 1), k = 0; x < e.e.d && x <= to && k < 14; x = addDays(x, 1), k++)
-          items.push({ d: x, hm: '', t: (e.sum || '(제목 없음)').slice(0, 80), ad: true });
+          items.push({ d: x, hm: '', t: (e.sum || '(제목 없음)').slice(0, 80), ad: true, u: e.uid, dn: doneMark(e.sum) });
       }
     });
   });
@@ -212,6 +214,23 @@ function desiredFrom(plans, appts, M, today) {
     const nm = M && M.maskName ? M.maskName(String(a.name || '').replace(/님$/, '')) : '';
     out.push({ uid: UID_PRE + 'db-' + a.id, d: d, hm: /^\d{2}:\d{2}$/.test(hm) && hm !== '00:00' ? hm : '',
       t: ('📌 약속 — ' + (nm ? nm + '님' : '고객') + (a.region ? ' · ' + a.region : '')).slice(0, 80) });
+  });
+  return out;
+}
+/* 📋 할 일 앱(apex_user_kv apex_biseo_todos_v1) → 네이버 (2026-11-29 사업단장 「폰으로 APEX 할 일에다가만 하면 되는거고?」 — 네).
+   날짜(due) 있는 할 일만 · 시각 있으면 그 시각 1시간 · 없으면 종일 · 끝낸 것은 제목 앞에 ✓ 를 붙여 창 안에서 남김.
+   uid 는 apexcrm-todo-<할 일 id> — 이 자리만 고치고 지웁니다. 이름 · 전화번호는 가림 (3번). */
+const TODO_PRE = UID_PRE + 'todo-';
+const TODO_IC = { '업무지원': '🤝', '행정': '🗂', '개인': '🏠' };
+function desiredTodos(todos, M, today) {
+  const from = addDays(today, -PAST_DAYS), to = addDays(today, AHEAD_DAYS), out = [];
+  const mask = s => (M && M.maskText) ? M.maskText(String(s || '')) : String(s || '').replace(/01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}/g, '010-****-****');
+  (Array.isArray(todos) ? todos : []).forEach(t => {
+    const due = String((t && t.due) || '');
+    if (!t || !t.id || !/^\d{4}-\d{2}-\d{2}$/.test(due) || due < from || due > to) return;
+    const id = String(t.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); if (!id) return;
+    const hm = /^\d{2}:\d{2}$/.test(String(t.time || '')) ? t.time : '';
+    out.push({ uid: TODO_PRE + id, d: due, hm: hm, t: ((t.done ? '✓ ' : '') + (TODO_IC[t.cat] || '📋') + ' ' + mask(t.text)).replace(/\s+/g, ' ').trim().slice(0, 80) });
   });
   return out;
 }
@@ -278,8 +297,8 @@ async function syncOnce(io) {
   const pullNames = io.pull && io.pull.length ? io.pull : [DEFAULT_CAL];
   const pushName = io.push || DEFAULT_CAL;
   if (!st.cals[pushName]) { st.cals = await discover(io.dav); }
-  /* ① 네이버 → CRM */
-  for (const nm of pullNames) {
+  /* ① 네이버 → CRM — 할 일 앱이 저장 직후 부를 때(noPull)는 건너뜀(몇 초 안에 끝나게) */
+  for (const nm of (io.noPull ? [] : pullNames)) {
     const url = st.cals[nm];
     if (!url) { rep.errs.push('네이버에 「' + nm + '」 달력이 없어요'); continue; }
     const r = await io.dav('PROPFIND', url, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>', 1);
@@ -312,14 +331,20 @@ async function syncOnce(io) {
   const items = expand(evs, from, to);
   rep.pulled = items.length;
   /* ② CRM → 네이버 — apexcrm- 만 쓰고 지움 */
-  const want = desiredFrom(io.plans, io.appts, io.M, today), wantBy = {};
+  const mine = uid => !io.only || uid.indexOf(io.only) === 0;
+  const keepTodo = io.todos == null;      /* 할 일 칸을 못 읽은 판 — 할 일 일정은 지우지 않음(못 읽은 것을 「없음」 으로 치지 않음 · 1번) */
+  const want = desiredFrom(io.only ? [] : io.plans, io.only ? [] : io.appts, io.M, today).concat(desiredTodos(io.todos, io.M, today)).filter(w => mine(w.uid)), wantBy = {};
   want.forEach(w => { wantBy[w.uid] = w; });
   const base = st.cals[pushName];
   if (!base) rep.errs.push('네이버에 「' + pushName + '」 달력이 없어요 — 보내지 못했어요');
   else {
     const jobs = [];
     want.forEach(w => { if (!st.push[w.uid] || st.push[w.uid].h !== hashOf(w)) jobs.push({ k: 'put', w: w }); });
-    Object.keys(st.push).forEach(uid => { if (!wantBy[uid] && uid.indexOf(UID_PRE) === 0) jobs.push({ k: 'del', uid: uid }); });
+    Object.keys(st.push).forEach(uid => {
+      if (wantBy[uid] || uid.indexOf(UID_PRE) !== 0 || !mine(uid)) return;
+      if (keepTodo && uid.indexOf(TODO_PRE) === 0) return;
+      jobs.push({ k: 'del', uid: uid });
+    });
     rep.left = Math.max(0, jobs.length - MAX_WRITES);
     for (const j of jobs.slice(0, MAX_WRITES)) {
       try {
@@ -339,6 +364,6 @@ async function syncOnce(io) {
 
 module.exports = {
   NAVER, KV_ITEMS, KV_STATE, UID_PRE, SKIP_PRE, PAST_DAYS, AHEAD_DAYS, MAX_WRITES, DEFAULT_CAL,
-  kstYmd, addDays, parseIcs, occurrences, expand, buildIcs, hashOf, desiredFrom, apptsFrom,
+  kstYmd, addDays, parseIcs, occurrences, expand, buildIcs, hashOf, desiredFrom, apptsFrom, desiredTodos, doneMark, TODO_PRE,
   decodeXml, tag, responses, client, discover, syncOnce
 };
