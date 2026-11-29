@@ -12,7 +12,8 @@
      [4] 아래 「가입담보 및 보장내용」 표를 또 읽지 않는다(「김OO님의가입담보보장내용272.」 같은 이름이 안 생긴다)
      [5] 표 안에 금액이 있는데 못 만든 줄 · 글꼴이 숨긴 글자(U+E000~F8FF)가 든 줄 → 빨간 「❌ 못 읽은 줄」 칸에 원문 그대로 · 넣지 않는다
      [6] 되돌리면 빨간불 — 세부 줄을 다시 버리면 [2] 가 깨진다
-     [7] 조용한가                                                                                        */
+     [7] 조용한가
+     [8] 「신깁스치료비」 + 「깁스치료비」 · 「5대골절수술비」 + 「골절수술비」 는 따로 붙는 특약 — 더한다 (판 X608)   */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url'), os = require('os');
 const ROOT = process.cwd();
@@ -128,11 +129,29 @@ const HANWHA = doc([
     is(X.R.on.cancer !== 100 || X.R.on.cancer2 === 80 || X.R.on.cantxN !== 5000, '세부 줄을 버린 판은 [2] 가 틀린다 — 일반암 ' + X.R.on.cancer + ' · 유사암 ' + X.R.on.cancer2 + ' · 비급여 항암 ' + X.R.on.cantxN);
   }
 
+  head('[8] 앞에 「신」 · 「N대」 만 붙은 특약은 따로 더한다 (판 X608)');
+  {
+    const pg = await br.newPage();
+    await pg.route('**://**', r => (r.request().url().indexOf('127.0.0.1:' + port) >= 0) ? r.continue() : r.abort());
+    await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+    const C = await pg.evaluate(() => {
+      const t = ['가입담보 가입금액 보험료(원) 납기/만기', '1. 신깁스치료비(상해및질병) 1백만원 300 20년/90세', '2. 깁스치료비(상해및질병) 50만원 200 20년/90세',
+        '3. 5대골절수술비(동일사고당1회지급) 50만원 100 20년/90세', '4. 골절수술비(동일사고당1회지급) 10만원 100 20년/90세',
+        '5. 질병입원일당(종합병원)(1인실) 10만원 100 20년/90세', '6. 질병입원일당(종합병원)(1인실)(181일이상) 3만원 10 20년/90세', '합 계 1,000원'].join(String.fromCharCode(10));
+      const P = ppParse(t, 'x.pdf'); const on = {}; P.rows.filter(r => r.on).forEach(r => { on[r.k] = (on[r.k] || 0) + r.v; });
+      return { on, same: [ppSameBase('신깁스치료비', '깁스치료비'), ppSameBase('대골절수술비', '골절수술비'), ppSameBase('질병입원일당', '질병입원일당181일')] };
+    });
+    await pg.close();
+    is(C.on.cast === 150, '「신깁스치료비 100」 + 「깁스치료비 50」 → 깁스 <150만원>(전에는 100 하나) — ' + C.on.cast);
+    is(C.on.fracS === 60, '「5대골절수술비 50」 + 「골절수술비 10」 → 골절수술 <60만원> — ' + C.on.fracS);
+    is(C.same[0] === false && C.same[1] === false && C.same[2] === true, '같은 담보 가르기 — 신깁스≠깁스 · 5대골절≠골절 · 조건만 다른 입원일당은 같은 담보 — ' + C.same.join(','));
+  }
+
   head('[7] 조용한가');
   is(errs.length === 0, '페이지 에러 ' + errs.length + '건' + (errs.length ? ' — ' + errs.join(' | ') : ''));
 
   await br.close(); srv.close();
   console.log('\n──────────────────────────────');
   if (bad) { console.log('✗ 제안서 못 읽은 줄 점검 실패 ' + bad + '개'); process.exit(1); }
-  console.log('✓ 제안서 읽기 — 한화 꼴(4대 · 「- 」 세부 줄 · 꺾인 만기 · 보장내용 표)을 맞게 읽고, 못 읽은 줄은 「못 읽음」 으로 보여 줍니다 (판 X606)');
+  console.log('✓ 제안서 읽기 — 한화 꼴(4대 · 「- 」 세부 줄 · 꺾인 만기 · 보장내용 표)을 맞게 읽고, 못 읽은 줄은 「못 읽음」 으로 보여 줍니다 (판 X606) · 「신」 「N대」 특약은 따로 더합니다 (판 X608)');
 })().catch(e => { console.error(e); process.exit(1); });
