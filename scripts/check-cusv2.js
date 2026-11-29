@@ -335,15 +335,38 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
   is(/고객 365일 · 예전 목록/.test(pg) && /오늘의 미션 · 4년 유지관리/.test(pg), '예전 고객 365일(미션 · 4년 유지관리 · 달력 · 거르개)로 가는 줄 — 지운 것 없음');
   is(L.g.cusV2ListPaint(ROWS, '') === true, '새 틀이 서 있으면 목록을 그리고 true(osRenderList 는 거기서 멈춤)');
   let lh = L.els.oscList.innerHTML;
-  is(/cusV2ListF\('all'\)">전체<small>4/.test(lh) && /cusV2ListF\('s0'\)">첫 전화<small>1/.test(lh) && /cusV2ListF\('s1'\)">첫 만남<small>1/.test(lh) && /cusV2ListF\('s5'\)">관리<small>1/.test(lh) &&
-     /cusV2ListF\('rej'\)">거절<small>1/.test(lh) && !/cusV2ListF\('s2'\)/.test(lh) && /cusV2ListF\('s3'\)">제안/.test(lh) && /class="fchip on"[^>]*>전체/.test(lh),
-    '단계 칩 — 전체 · 첫 전화 · 첫 만남 · 제안 · 청약 · 관리 · 거절(시안 차례) · 수는 지금 명단 · 「보장분석」 칩 없음(늘 0명)');
-  is(/osOpenClient\('c1'\)"><div class="av s">홍<\/div>/.test(lh) && /홍길동님 <small>45세<\/small>/.test(lh) && /<span class="chip b">부모님 일<\/span>3일 전 연락/.test(lh) && /아는 것 4\/11 · 순천/.test(lh) && /<span class="chip b">첫 만남<\/span><\/button>/.test(lh),
-    '한 줄 — 이름 · 나이 / 지금 상황 칩 · 마지막 연락 / 아는 것 n/m · 동네 / 단계 칩 (라이브 값 그대로)');
+  /* 판 X607 — 위 칩 넷(오늘 · 영업 · 관리 · 전체) · 오늘 할 분이 없으면 처음엔 「전체」 · 단계 칩은 「영업」 아래로 */
+  is(/cusV2ListF\('today'\)">오늘<small>0/.test(lh) && /cusV2ListF\('sales'\)">영업<small>/.test(lh) && /cusV2ListF\('care'\)">관리<small>/.test(lh) &&
+     /cusV2ListF\('all'\)">전체<small>4/.test(lh) && /class="fchip on"[^>]*>전체/.test(lh) && !/cusV2ListF\('s0'\)/.test(lh),
+    '위 칩 넷 — 오늘 · 영업 · 관리 · 전체(판 X607) · 오늘 할 분이 없으면 「전체」 로 열림 · 단계 칩은 아직 안 보임');
+  L.g.cusV2ListF('sales'); L.g.cusV2ListPaint(ROWS, ''); let lhS = L.els.oscList.innerHTML;
+  is(/class="fchip on"[^>]*>영업/.test(lhS) && /cusV2ListF\('s0'\)">첫 전화<small>1/.test(lhS) && /cusV2ListF\('s1'\)">첫 만남<small>1/.test(lhS) &&
+     /cusV2ListF\('rej'\)">거절<small>1/.test(lhS) && !/cusV2ListF\('s2'\)/.test(lhS) && /cusV2ListF\('s3'\)">제안/.test(lhS) && !/cusV2ListF\('s5'\)/.test(lhS),
+    '「영업」 아래 단계 칩 — 첫 전화 · 첫 만남 · 제안 · 청약 · 거절(관리는 위 칩 · 「보장분석」 칩 없음)');
+  /* 판 X607 — 다음 할 일 한 줄 · 언제 · 「오늘」 칩 (있던 칸만 읽음) */
+  {
+    const g0 = { t: L.g.cuwToday, d: L.g.cuwApptDay, x: L.g.cuwApptTxt, n: L.g.cmNextAll };
+    Object.assign(L.g, { cuwToday: () => '2026-11-29', cuwApptDay: a => String(a).slice(0, 10), cuwApptTxt: a => '11/29 ' + String(a).slice(11, 16),
+      cmNextAll: id => (id === 'n2' ? [{ what: '증권 전달', due: '2026-11-27' }] : []) });
+    const NX = L.g.cusV2ListNext;
+    const a = NX({ id: 'db:x', _db: true, _dbid: 'x', appt: '2026-11-29T14:00:00', stage: 'AP' }), b = NX({ id: 'n1', next_appt: '2026-12-01T10:00:00' }),
+      c = NX({ id: 'n2' }), d = NX({ id: 'db:y', _db: true, _dbid: 'y', stage: '미접촉' }), e = NX({ id: 'n3' });
+    is(a && a.t === '오늘 14:00 약속' && a.w === '오늘' && a.now && b && b.w === 'D-2' && !b.now && c && c.t === '증권 전달' && c.w === '2일 지남' && c.now &&
+       d && d.t === '첫 전화 전' && !d.now && e === null,
+      '다음 할 일 — 오늘 약속 · D-2 약속 · 기한 지난 할 일(지남) · 배정 줄 첫 전화 전 · 없으면 안 지어냄 ' + JSON.stringify([a, b, c, d, e].map(x => x && x.w)));
+    const R2 = [{ id: 'db:x', _db: true, _dbid: 'x', name_masked: '홍*동', appt: '2026-11-29T14:00:00', stage: 'AP', src: '배정' }, { id: 'n2', name_masked: '홍*순' }, { id: 'n3', name_masked: '홍*서' }];
+    L.g.cusV2ListF('today'); L.g.cusV2ListPaint(R2, ''); const lt = L.els.oscList.innerHTML;
+    is(/class="fchip on"[^>]*>오늘<small>2/.test(lt) && /cshOpen\('','x'\)/.test(lt) && /🤝 오늘 14:00 약속/.test(lt) && /class="when now">오늘/.test(lt) && /📌 증권 전달/.test(lt) && /2일 지남/.test(lt) && !/홍\*서/.test(lt),
+      '「오늘」 칩 — 오늘 약속 · 기한 지난 할 일이 있는 분만 · 오른쪽에 언제(주황)');
+    Object.assign(L.g, { cuwToday: g0.t, cuwApptDay: g0.d, cuwApptTxt: g0.x, cmNextAll: g0.n });
+  }
+  L.g.cusV2ListF('all'); L.g.cusV2ListPaint(ROWS, '');
+  is(/osOpenClient\('c1'\)"><div class="av s">홍<\/div>/.test(lh) && /홍길동님 <small>45세<\/small>/.test(lh) && /<span class="chip b">부모님 일<\/span>3일 전 연락/.test(lh) && /아는 것 4\/11 · 순천/.test(lh) && /45세<\/small><span class="chip b">첫 만남<\/span><\/div>/.test(lh),
+    '한 줄 — 이름 · 나이 · 단계 칩(판 X607 이름 옆) / 지금 상황 칩 · 마지막 연락 / 아는 것 n/m · 동네 (라이브 값 그대로)');
   is(/<span class="chip g">관리<\/span>/.test(lh) && /<span class="chip w">거절<\/span>/.test(lh) && /연락 기록 없음/.test(lh) && !/아는 것 null/.test(lh),
     '관리는 초록 · 거절은 주황 딱지 · 기록 없으면 「연락 기록 없음」 · 모르는 아는 것은 안 적음(0/11 로 지어내지 않음)');
-  is(/hmRtPerson\('d9'\)">/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
-    '배정 DB 줄(아직 내 고객 아님) — 예전처럼 hmRtPerson · 가린 이름 · 어디서 왔나 · 동네');
+  is(/cshOpen\('','d9'\)">/.test(lh) && !/hmRtPerson\('d9'\)/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
+    '배정 DB 줄(아직 내 고객 아님) — 앱의 같은 창(cshOpen · 판 X607, 예전 hmRtPerson) · 가린 이름 · 어디서 왔나 · 동네');
   is(L.g.said.some(x => x[0] === 'sort' && x[1] === 4) && L.g.said.some(x => x[0] === 'who'), '차례는 예전 cmSortRows · 담당자 줄도 같이 다시 그림');
   L.g.cusV2ListF('rej');
   is(L.g.CUS_V2.CL.f === 'rej' && L.g.said.some(x => x[0] === 're'), '칩 → 고른 칸만 · 다시 그리기는 osRenderList 한 곳');
@@ -396,7 +419,7 @@ console.log('\n[15] ✏️ 실명 한 번에 적기 (판 X585)');
   let R = mkR({ c3: '변학도' });
   R.g.cusV2ListPaint(RW, '');
   let lh = R.B.els.oscList.innerHTML;
-  is(/class="nmb" onclick="cusV2Real\(\)">.*가린 이름만 있는 분 2명/.test(lh) && lh.indexOf('class="nmb"') < lh.indexOf('class="chips"'),
+  is(/class="nmb" onclick="cusV2Real\(\)">.*가린 이름만 있는 분 2명/.test(lh) && lh.indexOf('class="nmb"') < lh.indexOf('class="chips'),
     '목록 맨 위 띠 — 가린 이름만 있는 분 수(실명 있는 분 · 배정 DB · 이름 빈 줄은 안 셈)');
   R.g.cusV2Real();
   const sh = R.B.els.cv2Sheet ? R.B.els.cv2Sheet.innerHTML : '';
