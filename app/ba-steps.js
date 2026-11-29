@@ -1,28 +1,18 @@
 /* ══ 🧭 보장 전·후 — 네 걸음 메뉴 (판 X506) ═══════════════════════════════
    사장님 말씀 (2026-11-19) 「담보 수정하는게 너무 복잡해 더 보기 쉽게해 전체적인 메뉴도」 →
-   목업 ③ 메뉴 정리 → (2026-11-20) 「응 이제 그 다음거 해」.
+   (11-20) 「응 이제 그 다음거 해」 → (11-29) 「1번부터 머지할건데」.
 
-   예전 위 띠: 탭 3 · 단추 6 · 「⋯ 더보기」 안 7 = <b>누를 것 17개</b>, 만들기 화면은 칸 여덟을 위아래로.
-   이제: 상담 순서대로 <b>네 걸음</b> ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기 와
-         <b>💾 저장 ▾ · 🧰 도구 ▾</b> 둘. 걸음마다 그 칸만 보인다.
-   ★ 없어지는 기능은 없다 — 자리만 옮긴다(옮긴 곳은 아래 BS_MAP 주석 · check-basteps 가 하나하나 센다).
+   만들기 화면의 칸 여덟을 위아래로 훑지 않게 — 상담 순서대로 <b>네 걸음</b>:
+     ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기. 걸음마다 그 칸만 보이고, 끝에 「다음 →」.
+   ★ 위 띠의 <b>탭 셋(만들기 · 보여주기 · 요청서) 자리만</b> 네 걸음으로 바꾼다.
+     ⚠ 11-29 main 을 합칠 때 처음 판의 「💾 저장 ▾ · 🧰 도구 ▾」 는 뺐다 — 그사이 사장님이 다른 판에서
+       「엑셀로 다운로드 칸도 딱 보이게」(X534) · 「고객 파일에 저장 칸 다시」(X541) · 「인쇄 가로」(X578) ·
+       「📚 보는 자료」 줄(두뇌 · 자동 보장분석 · 기준 · 담보 사전)을 따로 세우셨다. 그 단추들은 그대로 둔다.
    ★ 칸은 <b>다 그려 두고 고른 걸음만 보인다</b> — 다른 화면 · 점검이 id 로 부르는 것이 그대로 있다.
-     인쇄하면 걸음과 상관없이 다 나온다(종이는 통째로 드리는 것).
-   ★ 「📜 한 장으로 다 보기」(도구 ▾) = 예전처럼 한 화면에 전부 — 익숙한 분을 위해 남긴다.
-
-   옮긴 곳
-     ✍ 만들기 탭            → ①②③ 걸음
-     👤 고객에게 보여주기 탭 → ④ 보여주기 · 「노트북으로 보여주기」
-     📋 가입설계 요청서 탭   → ③ 바꿀 것 맨 아래(바꿀 것을 정한 뒤 쓰니까) · ④ 에도
-     📋 자동 보장분석        → ② 지금 보험(지금 보험을 읽은 바로 다음) · 도구 ▾
-     🧠 윤시현의 두뇌        → 도구 ▾
-     💾 고객 365일 · 파일로 저장 · 📂 불러오기 → 저장 ▾
-     📄 최종 보고서 · 🖨 인쇄 · 💬 요약 한 장 이미지 → ④ 보여주기 (이미지는 도구 ▾ 에도)
-     📘 사용방법 · 🎓 보장분석 기준 · 👥 연령대별 기준 · 예시 채우기 · 전부 지우기 → 도구 ▾
-     🧾 숨은 · 미청구 보험금 칸 → ② 지금 보험(지금 보험 이야기라)
-     ⚙ 치료 기준 칸 → ③ 바꿀 것 맨 아래
-
-   ba.html 에는 위 띠 마크업 · editHtml 이 걸음 칸으로 감싸기 · renderIn 한 줄 · script 한 줄.
+     인쇄하면 걸음과 상관없이 다 나온다. 「⋯ 더보기 → 📜 한 장으로 다 보기」 = 예전처럼 한 화면에 전부.
+   ★ 걸음 칸 넣는 곳: ② 기존 보험 · 자동 보장분석 칸 · 숨은 보험금 / ③ 추가 보험 · ✏️ 담보 고치기 · 보험료 ·
+     표준표 · 치료 기준 · 요청서 칸 / ④ 보여주기 단추 묶음.
+   ba.html 에는 위 띠 nav · editHtml 이 걸음 칸으로 감싸기 · renderIn 한 줄 · script 한 줄.
    이름은 전부 bs* · CSS 는 .bsteps · .bs-* 안에만.                                          */
 
 var BS_NAME={1:'고객',2:'지금 보험',3:'바꿀 것',4:'보여주기'};
@@ -46,7 +36,9 @@ function bsPaint(){
   var sub={1:(S.who&&S.who.age?S.who.age+'세':''),2:(nB?nB+'건':''),3:(nA?'새 '+nA+'건':''),4:''};
   [].forEach.call(box.querySelectorAll('button[data-s]'),function(b){var s=+b.getAttribute('data-s');
     b.className='tab'+(s===on?' on':'');b.setAttribute('aria-current',s===on?'step':'false');
-    var em=b.querySelector('em');if(em)em.textContent=sub[s]?(' · '+sub[s]):'';});
+    var em=b.querySelector('em');if(em)em.textContent=(sub[s]&&S.mode!=='show')?(' · '+sub[s]):'';});
+  /* 발표 중에는 건수 · 화살표를 접는다 — 위 띠가 두 줄이 되면 발표 무대가 984 → 890px 로 준다(check-bafix12) */
+  box.classList.toggle('sh',S.mode==='show');
   var all=document.getElementById('bsAllBtn');if(all)all.textContent=(bsStep()===0)?'🧭 네 걸음으로 나눠 보기':'📜 한 장으로 다 보기';
 }
 function bsAllToggle(){bsGo(bsStep()===0?1:0);}
@@ -90,7 +82,7 @@ function bsNext(s){
 '.bar [hidden]{display:none!important}',
 '.bsteps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}',
 '.bsteps .tab{min-height:44px;font-size:var(--t5,14px);font-weight:800}.bsteps .tab em{font-style:normal;font-weight:700;opacity:.85}',
-'.bsteps .arw{color:var(--gy);font-size:13px}',
+'.bsteps .arw{color:var(--gy);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
 '@media (max-width:640px){.bsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:4px}.bsteps .arw,.bsteps em{display:none}.bsteps .tab{padding:4px 2px;font-size:13px;white-space:nowrap}.bar .lg{font-size:15px}.bar .sp{order:2;margin-left:auto}.bsteps{order:3}.bar .sp .btn{min-height:44px;padding:6px 10px}}',
 '#bsMain[data-step="1"] .bs-sec:not([data-s="1"]),#bsMain[data-step="2"] .bs-sec:not([data-s="2"]),',
 '#bsMain[data-step="3"] .bs-sec:not([data-s="3"]),#bsMain[data-step="4"] .bs-sec:not([data-s="4"]){display:none}',

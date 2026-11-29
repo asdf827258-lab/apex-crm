@@ -1589,6 +1589,10 @@ svg.ico{display:block;flex:none;vertical-align:-3px}
 #baScreen .fin-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#F2F4F6;}
 /* 재무설계가 떠 있는 동안에는 보장분석 껍데기를 덮지 않는다 */
 body.finance-mode #baScreen{display:none}
+/* 판 X556 — 전·후 만들기 안에서 여는 두 칸. top 은 안쪽 위 띠 높이로 ba-pd.js 가 맞춘다 */
+#baScreen .ba-sub{display:none;position:absolute;left:0;right:0;bottom:0;top:64px;z-index:310;overflow:auto;background:#F2F4F6;padding:18px 22px 96px}
+#baScreen .ba-sub.on{display:block}
+#baScreen .ba-sub .bapd-sw{display:none}
 #financeScreen{display:none;position:fixed;inset:0;z-index:300;background:#fff;}
 body.finance-mode .app{display:none;}
 body.finance-mode #financeScreen{display:block;}
@@ -2998,8 +3002,12 @@ body.insight-mode #insightScreen{display:block;}
   <!-- allow="fullscreen" 이 있어야 안쪽 「발표 — 화면 가득」 이 진짜 전체화면으로 간다.
        없어도 설계사 도구는 치워지지만, 브라우저 주소창까지는 안 사라진다. -->
   <iframe id="baFrame" class="fin-frame" title="보장분석 전·후 만들기" allow="fullscreen"></iframe>
+  <!-- 📑 AI 리포트 · 🧠 제안서 설명자료가 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · app/ba-pd.js) -->
+  <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 전&amp;후 만들기 안의 화면"></div>
   <div class="fin-float">
     <button class="ff-back" onclick="exitBa()">← 워크스페이스</button>
+    <button class="ff-add" onclick="bapdSw('bojang')" title="보험사 보장분석 PDF 로 AI 리포트">📑 AI 리포트</button>
+    <button class="ff-add" onclick="bapdSw('bapd')" title="보장분석·제안서로 컨셉 잡고 설명자료">🧠 제안서 설명자료</button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
     <button class="ff-ico" onclick="baReload()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="baNewTab()" title="새 탭에서 열기">↗</button>
@@ -3216,6 +3224,17 @@ body.insight-mode #insightScreen{display:block;}
 <script src="hm-door.js"></script>
 <script src="hm-tamsg.js"></script>
 <script src="home-v2.js"></script>
+<!-- 💬 팀원 약속 비서 (판 X577) — 늦음·놓칠 뻔·이름 가리기는 promise-rule.js 한 곳(서버 알람도 같은 파일) · 화면은 my-promise.js -->
+<script src="promise-rule.js"></script>
+<script src="my-promise.js"></script>
+<script src="cus-v2.js"></script>
+<script src="msg-v2.js"></script>
+<script src="cal-v2.js"></script>
+<script src="grow-v2.js"></script>
+<script src="team-v2.js"></script>
+<script src="am-v2.js"></script>
+<!-- 📱 폰 확인 한 장 (판 X576) — ?pchk=1 또는 🙋 나(대표만) · 결과는 내 설정 한 줄(user_prefs kv.pchk) -->
+<script src="pchk-v2.js"></script>
 <script src="hm-door-top.js"></script>
 <!-- 🎬 발표 덱 트랙 표 — 계산기와 <b>같은 한 파일</b>을 봅니다 (판 X333).
      사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로 다
@@ -15473,6 +15492,10 @@ var TABS=[
  ]},
  {group:'하루 시작',items:[
    {id:'home',icon:'🏠',title:'홈',cnt:'',ak:'홈'},
+   /* 🩺 고지체크 — 2026-11-26 사장님 「단숨에 고지체크가 메인메뉴가 되고 여기 안에서 예외질환에 맞는 상품까지 찾아서 연계」.
+      알릴의무 · 가입 가능한 회사·상품 · 보험금 찾아줌 · 청구 한 건이 이 한 화면(고지체크 진료분석) 안에 있다. 예외질환 인수확인 목록 메뉴는 숨겼다.
+      id 는 그대로 med_disclosure — 찾기 낱말·영업 한 바퀴·점검이 id 로 가리킨다. 권한(ak)도 원래 그대로. */
+   {id:'med_disclosure',tk:'청구·사후관리',icon:'🩺',title:'알릴의무/보험금찾아줌',cnt:'',ak:'청구·사후관리 고지체크 고지 알릴의무 병력 수술 이력 심사 심평원 진료내역 예외질환 가입 가능 상품 보험금 찾아줌'},
    {id:'airep',icon:'🧭',title:'TFA 업무관리',cnt:'',ak:'홈'},
    /* ✍️ <b>내 업적 입력</b> — 2026-11-03 사장님 말씀 「crm 메뉴에도 넣어주고」.
       몸은 EM 전용 운영센터의 「내 업적 · 받을 돈」(팀원 모드) — 넣은 업적이 담당 EM 업적 입력에
@@ -15499,7 +15522,11 @@ var TABS=[
    {id:'crm',tk:'DB CRM',icon:'🗄️',title:'DB 통합 CRM',cnt:'',ak:'DB CRM 지역 동선 지역동선 방문 길찾기'}
  ]},
  {group:'증권 분석',items:[
-   {id:'bojang',icon:'📑',title:'AI 보장분석',cnt:'',ak:'보장분석'},
+   /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
+      목록에서는 숨기고(hide) 이름을 「전&후 만들기 · AI 리포트」 로 바꿉니다. go('bojang')·주소·찾기·단계 칩은
+      그대로 열립니다 — 세 화면 머리에 같은 전환 띠(🔀 전·후 · 📑 AI 리포트 · 🧠 설명자료)가 섭니다(app/ba-pd.js). */
+   {id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true,ak:'보장분석'},
+   {id:'bapd',tk:'보장분석',icon:'🧠',title:'전&후 만들기 · 제안서 설명자료',cnt:'',hide:true,ak:'보장분석 제안서 설명자료 컨셉 연금 비과세 윤시현'},
    /* 비포&애프터는 <b>목록에서만</b> 숨긴다 — 전·후 비교를 메뉴에서 두 곳이
       묻지 않게. 들어가는 길은 고객 365일 → 고객 → 풀리포트의 「🔄 빠른
       비포&애프터」. hide 를 달면 목록에는 안 서지만 🔎 메뉴 찾기·음성·
@@ -15701,16 +15728,16 @@ var TABS=[
    {id:'claims',tk:'청구·사후관리',icon:'🧾',title:'청구·사후관리',cnt:'',ak:'청구·사후관리 보험금 서류'},
    {id:'med_silbi',tk:'청구·사후관리',icon:'🧮',title:'AI 실비계산기',cnt:'',ak:'청구·사후관리 실손 실비 병원비 얼마'},
    {id:'med_checkup',icon:'🩺',title:'AI 건강검진',cnt:'',ak:'청구·사후관리'},
-   {id:'med_disclosure',tk:'청구·사후관리',icon:'📋',title:'알릴의무 필터',cnt:'',ak:'청구·사후관리 고지 병력 수술 이력 심사'},
+   /* 💰 보험금 찾아줌 — 2026-11-26 「🩺 고지체크」 안으로 들어갔다(메뉴에서는 숨김 · 화면은 그대로 열림 · apex-alril-claim.js). */
+   {id:'ref_hidden',tk:'청구·사후관리',icon:'💰',title:'보험금 찾아줌',cnt:'',hide:true,ak:'청구·사후관리 보험금 찾아줌 숨은보험금 미청구 잠자는 보험금 시효 실손'},
    {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리'}
  ]},
  {group:'자료 조회',items:[
    {id:'ref_jeonsan',icon:'🏢',title:'보험사 전산',cnt:'',ak:'보험 레퍼런스'},
-   {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',ak:'보험 레퍼런스 유병자 인수 거절 병력'},
+   {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',hide:true,ak:'보험 레퍼런스 유병자 인수 거절 병력'},
    {id:'ref_kcd',icon:'📕',title:'질병코드·특약',cnt:'',ak:'계약관리'},
    {id:'ref_surgery',icon:'🔪',title:'수술명 검색',cnt:'',ak:'계약관리'},
-   {id:'ref_hira',icon:'🔗',title:'건강보험심사평가원',cnt:'',ak:'보험 레퍼런스'},
-   {id:'ref_hidden',tk:'보험 레퍼런스',icon:'💰',title:'숨은보험금찾기',cnt:'',ak:'보험 레퍼런스 미청구 잠자는 보험금 시효'}
+   {id:'ref_hira',icon:'🔗',title:'건강보험심사평가원',cnt:'',ak:'보험 레퍼런스'}
  ]},
  {group:'법인 컨설팅',items:[
    {id:'biz_diag',tk:'법인·사업자 컨설팅',icon:'🧭',title:'사업자 진단',cnt:'',ak:'법인·사업자 컨설팅 대표 절세 진단'},
@@ -15802,7 +15829,7 @@ var TAB_META={
  dz_guide:{tag:'CONSULT',title:'질병 보험가이드',desc:'질병마다 원인·치료과정·그 단계에서 열리는 담보·화법을 한 자리에 모아 둔 자료입니다. 담보 이름은 보장분석이 쓰는 이름 그대로입니다.'},
  treatpay:{tag:'ANALYSIS',title:'치료비 지급지도',desc:'질병별 치료 여정과 단계별 보장 지급, 보험 유무에 따른 가계 부담 차이를 그래프로 보여주는 상담자료입니다.'},
  endorse:{tag:'CONTRACT',title:'배서 안내서 생성',desc:'계약 변경(배서) 유형을 고르고 변경 전·후를 입력하면 필요서류·유의사항·고객 안내문을 한 번에 만들어 줍니다. 실제 배서 접수·심사는 보험사 기준을 따릅니다.'},
- bojang:{tag:'ANALYSIS',title:'AI 보장분석',desc:'보장분석 리포트 PDF를 올리면 1:1 맞춤 상담 리포트로 변환합니다.'},
+ bojang:{tag:'보장분석 전&후 만들기',title:'AI 리포트',desc:'보장분석 리포트 PDF를 올리면 1:1 맞춤 상담 리포트로 변환합니다.'},
  compare:{tag:'ANALYSIS',title:'제안서 비교',desc:'여러 보험사 제안서를 올리면 담보·보험료를 한눈에 비교합니다.'},
  katalk:{tag:'ANALYSIS',title:'제안서 카톡 설명',desc:'제안서 PDF를 고객에게 바로 보낼 카톡 설명 메시지로 만듭니다.'},
  mkt_combine:{tag:'MARKETING',title:'키워드 조합기',desc:'시드 키워드를 조합해 콘텐츠·검색 키워드를 대량 생성합니다.'},
@@ -15885,7 +15912,7 @@ var NAV_WHEN={
  home:'today', airep:'today', myperf:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
  /* 🤝 고객 만나기 — 준비하고, 앞에서 쓰는 것 */
- fact_find:'meet', bojang:'meet', frmake:'meet', compare:'meet',
+ fact_find:'meet', bojang:'meet', bapd:'meet', frmake:'meet', compare:'meet',
  onecmp:'meet', ai_prop:'meet', katalk:'meet', interpret:'meet', treatpay:'meet',
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
@@ -19480,10 +19507,20 @@ var MCAL_REAL={src:null,map:null};
 function mcalRealMap(){
   var D=(typeof AR!=='undefined'&&AR.db)?AR.db:[];
   if(MCAL_REAL.src===D&&MCAL_REAL.map)return MCAL_REAL.map;
-  var m={},i,r,k;
+  var m={},lk={},i,r,k;
+  /* 👤 판 X585 — 고객 번호로 <b>이어진</b> 배정 줄(dbs.client_id)의 실명. 이름 모양 견주기보다 확실해서 먼저 봅니다.
+     한 고객에 이어진 줄들의 이름이 서로 다르면 아무것도 안 씁니다(엉뚱한 이름 금지 · 1번). */
+  for(i=0;i<D.length;i++){
+    r=D[i];
+    if(!r||!r.client_id||!cmDbNameOk(r.name))continue;
+    k=''+r.client_id;
+    if(lk[k]===undefined)lk[k]=r.name;
+    else if(lk[k]!==r.name)lk[k]='';
+  }
+  MCAL_REAL.lk=lk;
   if(typeof osMaskName==='function')for(i=0;i<D.length;i++){
     r=D[i];
-    if(!r||!r.name||!r.who)continue;
+    if(!r||!cmDbNameOk(r.name)||!r.who)continue;
     k=r.who+'|'+osMaskName(r.name).replace(/\s/g,'');
     /* 같은 담당자에게 <b>같은 가린 이름</b>이 둘이면 누구인지 못 가린다 —
        그때는 아무 이름도 쓰지 않는다. 엉뚱한 사람 이름을 붙이면 그 자리가
@@ -19498,7 +19535,16 @@ function mcalRealOf(c){
   if(!c)return '';
   var r=(typeof cmRealOf==='function')?cmRealOf(c.id):'';
   if(r)return r;
-  return mcalRealMap()[(c.advisor_id||'')+'|'+(''+(c.name_masked||'')).replace(/\s/g,'')]||'';
+  return cmDbRealOf(c);
+}
+/* 👤 판 X585 — 사장님 말씀 「가린 이름은 원래 이름이 있을 텐데」 → 「자동으로 띄워」.
+   서버 고객 표(clients)엔 가린 이름뿐이지만, <b>배정 DB 표(dbs.customer_name)</b>엔 실명이 있습니다 — 이미 읽어 온 AR.db 에서 찾습니다(서버 더 안 부름 · 저장 안 함).
+   차례: ① 고객 번호로 이어진 줄(client_id) ② 같은 담당자 · 같은 가린 모양이 <b>딱 한 분</b>일 때(둘 이상이면 안 씀). 실명표(cmRealOf)가 늘 먼저. */
+function cmDbNameOk(n){ n=''+(n||''); return !!n&&n!=='(이름 없음)'&&!/[*○]/.test(n); }
+function cmDbRealOf(c){
+  if(!c||!c.id)return '';
+  var m=mcalRealMap(),lk=MCAL_REAL.lk||{};
+  return lk[''+c.id]||m[(c.advisor_id||'')+'|'+(''+(c.name_masked||'')).replace(/\s/g,'')]||'';
 }
 /* 화면에 쓰는 이름 — <b>아는 대로</b> */
 function mcalName(c){
@@ -20758,8 +20804,11 @@ function mcalNotMineHtml(){
     '</div>';
 }
 function renderMyCal(){
+  /* 📅 새 달력(시안 9차 · 판 X516 · cal-v2.js) — 빈 글이면 아래 예전 내 캘린더 */
+  try{ if(typeof calV2Html==='function'){ var v2c=calV2Html(); if(v2c)return v2c; } }catch(eV2c){}
   var c=mcalCfg();
-  var h=mcalCardHtml({apps:true,picks:true})+
+  var h=((typeof calV2Back==='function')?calV2Back():'')+   /* ✨ 새 달력으로 (판 X516) */
+    mcalCardHtml({apps:true,picks:true})+
 
     '<div class="card"><div class="card-hd"><div class="card-title">'+
       '<span class="ci">📲</span>폰 기본 달력에 넣기</div>'+
@@ -21384,7 +21433,7 @@ function osFullMode(on){
      화면 이름으로 셉니다(제가 그렇게 해서 한 번 울렸습니다 · 8번).          */
 var T_SKIN={myperf:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
             recruit:1,voiceasst:1,growboard:1,assistant:1,airep:1,brain:1,notice:1,
-            academy_notion:1,apexmaster:1,bojang:1,branch_coach:1,calc:1,calendar:1,
+            academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
             mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,ref_hidden:1,
@@ -21866,7 +21915,10 @@ function go(tab){
   else if(tab==='saybook'){sbkCss();dyn.innerHTML=renderSaybook();}
   /* 🎙 전체 대본 — 같은 파일을 대본 칸으로 띄웁니다 (판 X93 · 5번) */
   else if(tab==='ta_say')dyn.innerHTML=renderTaSayPage();
-  else if(tab==='content')dyn.innerHTML=renderContentHub();
+  /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
+     ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
+  else if(tab==='content'){ var v2g=''; try{ if(typeof growV2Html==='function')v2g=growV2Html(); }catch(eV2g){}
+    dyn.innerHTML=v2g||(((typeof growV2Back==='function')?growV2Back():'')+renderContentHub()); }
   else if(tab==='edu'){dyn.innerHTML=renderGrow();grAfter();}   /* 🌱 성장 로드맵 — app/apex-grow.js (판 X409) */
   else if(tab==='rej_gym')dyn.innerHTML=renderRejGymPage();
   else if(tab==='jiin_grow')dyn.innerHTML=renderJiinGrowPage();
@@ -21984,6 +22036,7 @@ function baNewTab(){
 }
 function exitBa(){
   /* 틀은 그대로 둔다 — 다음에 <b>즉시</b> 뜬다. 적어 두신 것도 안 사라진다 */
+  if(typeof baSubClose==='function')baSubClose();   /* 안에서 연 📑·🧠 도 닫는다 (판 X556) */
   $('baScreen').classList.remove('on');
   go('home');
 }
@@ -22089,6 +22142,13 @@ function baAskSave(){
   try{ f.contentWindow.postMessage({type:'apexBaAsk'},'*'); }catch(e){}
   toast('저장 준비 중…');
 }
+/* 📁 판 X570 — <b>DB 통합 CRM 안에서</b> 「엑셀로 명단 넣기」 를 누르면 이리로 옵니다.
+   그 화면은 덮개(iframe) 라 엑셀 읽는 기계가 거기 없습니다 — 두 벌 만들지 않고
+   본체의 그 창을 띄웁니다 (5번).                                            */
+window.addEventListener('message',function(ev){
+  var d=ev&&ev.data;
+  if(d&&d.type==='apexDbImp'&&typeof window.dbimpOpen==='function'){ try{ window.dbimpOpen(); }catch(e){} }
+});
 window.addEventListener('message',function(e){
   var d=e&&e.data; if(!d||!d.type)return;
   var fr=$('baFrame');
@@ -22308,8 +22368,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-20 16:43';
-var APP_BUILD_NOTE='📱 <b>보장 전·후 — 고객 카톡판</b>(판 X507 · 사장님 말씀 「고객이 카톡버전이나 조금 더 보기 쉽게」 · 「고객이 내 보험 자세히 이해할수 있도록」) — ④ 보여주기 「📱 카톡판」 을 누르면 그림 여러 장(표지·목차 → 내 보험 자세히 → 돈이 나오는 모양 → 늘어나는 것·줄어드는 것 → 보험료·꼭 보실 것)을 이 기기에서 구워 한 번에 보내거나 모두 저장합니다. 숫자는 이 화면 그대로, 줄어드는 것도 그대로, 해지가 있으면 해지 불이익 안내가 마지막 장에. ◾ 함께 들어 있는 판: 🧭 <b>보장 전·후 — 네 걸음 메뉴</b>(판 X506 · 사장님 말씀 「전체적인 메뉴도」 · 「응 이제 그 다음거 해」) — 위 띠 누를 것 17개를 ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기 네 걸음과 💾 저장 ▾ · 🧰 도구 ▾ 로 줄였습니다. 걸음마다 그 칸만 보이고, 걸음 끝 「다음 →」 로 이어집니다. 없어진 기능은 없습니다 — 「한 장으로 다 보기」(도구 ▾)로 예전처럼 한 화면도 됩니다. 인쇄는 걸음과 상관없이 전부. ◾ 함께 들어 있는 판: ✏️ <b>보장 전·후 — 담보 고치기 한 곳</b>(판 X510 · 사장님 말씀 「담보 수정하는게 너무 복잡해 더 보기 쉽게해」 · 「1달차 설계사라면 어떻게 해야 더 쉽겠니」) — 만들기 화면 ③ 아래 새 칸 하나에서 계약을 고르고 [−] [+] 로 금액을 고칩니다. 맨 위 순서 띠(계약마다 정하기 → 빈 곳 → 보험료·고객에게 말할 것)와 「지금 할 일」 단추 · 줄마다 기준 금액(모든 계약을 합쳐서) · 되돌리기 · 해지를 고르면 고객에게 꼭 말할 것. ⑤ 표준표는 읽기만 합니다. ◾ 함께 들어 있는 판: ✨ <b>오늘 화면이 새 화면(시안 9차)으로 바뀌었습니다</b>(판 X505 · 사장님 말씀 「우선 배포하고 새화면을 먼저 기준으로 하고, 구화면을 누르면 전 버전으로」) — 맨 위 「↩ 예전 화면」 을 누르면 그 기기는 전 버전으로, 전 버전 인사 줄 「✨ 새 화면」 으로 다시 돌아옵니다. 함께: 팀원 동그라미 한 줄 · 📣 알리기 걸음 · 📍 오늘 동선 거리 · 아래 🧭 상품전략 · 💬 화법 · 📚 공부 판.';
+var APP_BUILD='2026-11-29 23:18';
+var APP_BUILD_NOTE='📱 <b>보장 전·후 — 고객 카톡판</b>(판 X507 · 사장님 말씀 「고객이 카톡버전이나 조금 더 보기 쉽게」 · 「고객이 내 보험 자세히 이해할수 있도록」) — ④ 보여주기 「📱 카톡판」 을 누르면 그림 여러 장(표지·목차 → 내 보험 자세히 → 돈이 나오는 모양 → 늘어나는 것·줄어드는 것 → 보험료·꼭 보실 것)을 이 기기에서 구워 한 번에 보내거나 모두 저장합니다. 숫자는 이 화면 그대로, 줄어드는 것도 그대로, 해지가 있으면 해지 불이익 안내가 마지막 장에. ◾ 함께 들어 있는 판: 🧭 <b>보장 전·후 — 네 걸음 메뉴</b>(판 X506 · 사장님 말씀 「전체적인 메뉴도」 · 「응 이제 그 다음거 해」) — 위 띠 누를 것 17개를 ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기 네 걸음과 💾 저장 ▾ · 🧰 도구 ▾ 로 줄였습니다. 걸음마다 그 칸만 보이고, 걸음 끝 「다음 →」 로 이어집니다. 없어진 기능은 없습니다 — 「한 장으로 다 보기」(도구 ▾)로 예전처럼 한 화면도 됩니다. 인쇄는 걸음과 상관없이 전부. ◾ 함께 들어 있는 판: ✏️ <b>보장 전·후 — 담보 고치기 한 곳</b>(판 X629 · 사장님 말씀 「담보 수정하는게 너무 복잡해 더 보기 쉽게해」 · 「1달차 설계사라면 어떻게 해야 더 쉽겠니」) — 만들기 화면 ③ 아래 새 칸 하나에서 계약을 고르고 [−] [+] 로 금액을 고칩니다. 맨 위 순서 띠(계약마다 정하기 → 빈 곳 → 보험료·고객에게 말할 것)와 「지금 할 일」 단추 · 줄마다 기준 금액(모든 계약을 합쳐서) · 되돌리기 · 해지를 고르면 고객에게 꼭 말할 것. ⑤ 표준표는 읽기만 합니다. ◾ 함께 들어 있는 판: 📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X617~X621 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X621) · 먼저 나간 <b>판 X613 까지</b>도 그대로 들어 있습니다.';
 
 
 
@@ -24802,7 +24862,7 @@ var VA_ALIAS={
  '계산기':'finance','재무설계계산기':'finance','재무계산기':'finance','실무계산기':'calc',
  '제안서':'ai_prop','비교':'compare','카톡':'katalk',
  '청구':'claims','사후관리':'claims','실비':'med_silbi','실비계산기':'med_silbi',
- '건강검진':'med_checkup','알릴의무':'med_disclosure','고지':'med_disclosure',
+ '건강검진':'med_checkup','알릴의무':'med_disclosure','고지':'med_disclosure','고지체크':'med_disclosure','예외질환':'med_disclosure',
  '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_jeonsan',
  '코칭':'branch_coach','팀코칭':'branch_coach','내코칭':'mycoach',
  '조직도':'org','조직':'org','매뉴얼':'manual','업무매뉴얼':'manual',
@@ -25660,7 +25720,7 @@ var GB_AX=[
   fix:'시간을 정하세요. 오전 10시~11시는 전화만 합니다. 마음이 생길 때 하려면 안 하게 됩니다.'},
  {k:'cli', n:'고객', t:8,   u:'명', w:'최근 30일 새 고객 카드', tab:'clients', tn:'고객 365일',
   fix:'약속이 잡히면 끊자마자 카드를 만듭니다. 이따가는 없습니다.'},
- {k:'rep', n:'자료', t:8,   u:'건', w:'최근 30일 만든 자료',    tab:'bojang',  tn:'AI 보장분석',
+ {k:'rep', n:'자료', t:8,   u:'건', w:'최근 30일 만든 자료',    tab:'bojang',  tn:'전&후 만들기 · AI 리포트',
   fix:'만나기 전날 준비합니다. 당일 아침은 늦습니다. 준비 없이 나가면 그 상담은 이미 진 것입니다.'},
  {k:'stu', n:'공부', t:12,  u:'개', w:'합격한 주제',            tab:'growboard',tn:'배워서 터치할 것',
   fix:'하루 한 장만 읽습니다. 읽고 그날 한 명에게 써 봅니다. 안 써 본 화법은 상담에서 안 나옵니다.'}
@@ -26049,10 +26109,13 @@ function gbCalc(profs,att,calls,cli,rep,chk){
   };
   att.forEach(function(a){bump(a.member_id,'att',a.att_date);});
   calls.forEach(function(c){bump(c.created_by,'call',c.call_at);});
+  /* 👥 그날 몇 통인지도 남깁니다 — 팀 한눈에(team-v2.js · 판 X528)의 「오늘 전화」. 읽은 것을 버리지 않게만 (5번) */
+  GB.callDay={};calls.forEach(function(c){var k=c.created_by,d=gbD(c.call_at);if(!k)return;var o=(GB.callDay[k]=GB.callDay[k]||{});o[d]=(o[d]||0)+1;});
   cli.forEach(function(c){bump(c.advisor_id,'cli',c.created_at);});
   rep.forEach(function(c){bump(c.advisor_id,'rep',c.created_at);});
   var sum={},cnt={};
   GB.ckDay={};
+  GB.ckIt={};   /* 👥 그날 체크한 칸도 — 팀 한눈에(team-v2.js · 판 X528)의 「오늘 알리기」(d10) */
   chk.forEach(function(row){
     if(row.scope!=='day')return;
     var r=by[row.member_id];if(!r)return;
@@ -26060,6 +26123,7 @@ function gbCalc(profs,att,calls,cli,rep,chk){
     for(kk in (row.items||{}))if(row.items[kk]&&dayIds[kk])n++;
     /* 날짜별로도 <b>남긴다</b> — 달력이 팀원 것을 그릴 때 쓴다 (5번) */
     (GB.ckDay[row.member_id]=GB.ckDay[row.member_id]||{})[row.check_date]=n;
+    (GB.ckIt[row.member_id]=GB.ckIt[row.member_id]||{})[row.check_date]=row.items||{};
     sum[row.member_id]=(sum[row.member_id]||0)+n;
     cnt[row.member_id]=(cnt[row.member_id]||0)+1;
     r.any=true;
@@ -27183,7 +27247,7 @@ var FP_ROLE=[
  ['고객 상황을 그림으로 보여 주기','재무&보장 상담자료','fp_deck'],
  ['부족액을 숫자로 못 박기','재무설계 계산기','finance'],
  ['말을 어떻게 꺼낼지','재무설계 실전화법서','fp_talk'],
- ['보장에 뚫린 곳 찾기','AI 보장분석','bojang'],
+ ['보장에 뚫린 곳 찾기','전&후 만들기 · AI 리포트','bojang'],
  ['들은 것을 남기기','상담카드·팩트파인딩','fact_find'],
  ['고객 파일로 쌓기','고객 365일','clients']
 ];
@@ -28544,7 +28608,56 @@ function hmQPromise(){
   out.sort(function(a,b){return b.sc-a.sc;});
   return out;
 }
+/* ⚡ <b>오늘 할 일은 한 틱에 한 번만 짓습니다</b> (판 X600 · CLAUDE.md 7번).
+
+   ⚠ <b>재어 보니 한 번 그리는 동안 hmSteps 가 83번 돌았습니다.</b> 부르는 자리가
+     스물 몇 곳이고(hmLeft · hmNext · hmCount · hmMsPeople · hmNightStat ·
+     apptRows · misItems …) 저마다 또 서로를 부릅니다. 그런데 이 자는 돌 때마다
+     <b>달력을 통째로(mcalItems) · 마디를 통째로(mstDueList)</b> 다시 훑습니다 —
+     재어 보니 각각 <b>95번 · 89번</b>이었습니다. 폰에서 느리고 배터리를 먹습니다.
+
+   ★ <b>같은 틱 안에서는 한 번만 짓고 나눠 씁니다.</b> 한 틱 안에서는 달력도
+     배정 줄도 바뀌지 않습니다 — 바뀌는 일(저장·단계 올리기)은 모두 그 다음에
+     다시 그립니다.
+   ★ <b>틱이 끝나면 버립니다</b>(queueMicrotask). 다음에 부르면 새로 짓습니다 —
+     낡은 값을 들고 있으면 「눌러도 안 바뀐다」 가 됩니다. 판 X599 에서 jvData 를
+     아끼다 바로 그 꼴을 겪었습니다 (1번).
+   ★ <b>다시 그리기 전에도 버립니다</b>(hmStepsFresh) — 같은 틱 안에서 고치고
+     바로 그리는 자리가 있어서입니다. 부르는 곳은 hmPaint 와 새 오늘 화면의 html 뿐.
+   ★ <b>껍데기는 새로 줍니다</b>(slice) — 한 곳이 배열을 건드려도 다른 곳에 안 번집니다.
+   ★ 짓는 일 자체는 한 글자도 안 고쳤습니다 — 아래 hmStepsBuild 가 예전 그대로입니다. */
+var HM_STEPS_C=null;
+function hmStepsFresh(){ HM_STEPS_C=null; }
+/* ⚠ <b>재료가 바뀌면 같은 틱이라도 다시 짓습니다.</b> 처음에는 「한 틱 안에서는 안 바뀐다」 고
+   믿고 틱만 보았는데, <b>check-push 가 그 자리에서 울었습니다</b> — 그 자는 AR.db 를 비우고
+   <b>바로</b> almLine() 을 물어 「챙길 분이 없으면 글을 안 만드나」 를 봅니다. 묶음이 낡은
+   값을 줘서 <b>0건인데 알람이 울리는</b> 꼴이 됐습니다. 자가 맞고 제가 틀렸습니다 (1번·8번).
+   ★ 그래서 <b>싸게 알아볼 수 있는 것</b>을 같이 들고 다닙니다 — 날 · 보고 있는 분 ·
+     배정 줄과 고객 줄의 <b>그 배열 자체와 길이</b>. 갈아 끼우거나 늘거나 줄면 다시 짓습니다.
+   ★ 줄 속을 손으로 고치는 자리(hdbLocal 처럼)는 이것으로 못 보지만, 그 뒤에는 늘 다시
+     그리고 <b>다시 그리기 전에 버립니다</b>(hmStepsFresh). 두 겹입니다. */
+function hmStepsSame(c){
+  var A=(typeof AR==='object'&&AR)?AR:{};
+  return c
+    && c.db===(A.db||null) && c.cli===(A.cliRows||null)
+    && c.dbn===((A.db&&A.db.length)||0) && c.clin===((A.cliRows&&A.cliRows.length)||0)
+    && c.day===((typeof mcalToday==='function')?mcalToday():'')
+    && c.who===((typeof hwhoFor==='function')?(hwhoFor()||''):'');
+}
 function hmSteps(){
+  if(hmStepsSame(HM_STEPS_C))return HM_STEPS_C.v.slice();
+  var v=hmStepsBuild(),A=(typeof AR==='object'&&AR)?AR:{};
+  HM_STEPS_C={ v:v, db:(A.db||null), cli:(A.cliRows||null),
+    dbn:((A.db&&A.db.length)||0), clin:((A.cliRows&&A.cliRows.length)||0),
+    day:((typeof mcalToday==='function')?mcalToday():''),
+    who:((typeof hwhoFor==='function')?(hwhoFor()||''):'') };
+  try{
+    if(typeof queueMicrotask==='function')queueMicrotask(hmStepsFresh);
+    else setTimeout(hmStepsFresh,0);
+  }catch(e){ HM_STEPS_C=null; }
+  return v.slice();
+}
+function hmStepsBuild(){
   /* 달력 줄도 <b>거른 뒤</b>에 가져온다 — mcalItems 를 날것으로 읽으면
      팀원을 골라 놓아도 약속·생일·할 일은 <b>온 팀 것</b>이 그대로 올라왔다.
      꺼내는 자리는 mcalDay 하나다 (5번). */
@@ -29271,6 +29384,28 @@ function hmQdoneClear(){
   if(typeof toast==='function')toast('오늘 끝낸 표시를 지웠습니다');
   hmPaint();
 }
+/* ══ 📋 <b>오늘 목록 수를 남깁니다</b> (판 X550) ═══════════════════════════════
+   사장님 말씀 (2026-11-24) 「오늘 고객 관리는 CRM 에 자동으로 뜨게 했는데, 이 부분을 잘
+   이행했는지 체크한다면 TA 부분은 해결될 것 같은데」.
+   「이분 끝」 표시(apex_hm_qdone_v1 · apex_hm_done)는 이미 apex-kv-sync 가 서버로 올립니다.
+   그런데 <b>오늘 목록이 몇 분이었는지</b>(분모)는 어디에도 안 남아 「몇 분 중 몇 분」 을 못 셉니다.
+   ★ 세는 곳은 <b>hmLeft() 한 곳</b>입니다 — 띠 · 「다음 분으로 — n분 남았습니다」 와 같은 수 (5번).
+   ★ <b>내 화면일 때만</b> 적습니다 — 팀원 화면을 열어 본 지점장의 칸에 남의 수가 들어가면 안 됩니다.
+   ★ 이름 · 고객 id 는 안 남깁니다 — 숫자 셋뿐(n 목록 · done 끝낸 분 · left 남은 분).
+   ★ 그날 가장 컸던 목록 수를 둡니다 — 배정 DB 가 늦게 실려 오면 처음엔 작게 셉니다.
+   ★ 같으면 안 씁니다 — hmPaint 는 자주 돌고, 쓸 때마다 apex-kv-sync 가 서버를 부릅니다 (7번).
+   서버 apex_user_kv → 트리거가 날짜별로 옮겨 쌓음(EM 운영센터 em_hm_log · migration_70). */
+var HM_PLAN_KEY='apex_hm_plan_v1';
+function hmPlanNote(){
+  if(typeof hwhoIsMe==='function'&&!hwhoIsMe())return;
+  var Q=hmLeft(),t=(typeof mcalToday==='function')?mcalToday():'',o=null;
+  if(!t)return;
+  try{ o=JSON.parse(localStorage.getItem(HM_PLAN_KEY)||'null'); }catch(e){ o=null; }
+  var n=Q.all;
+  if(o&&o.d===t&&(o.n|0)>n)n=o.n|0;
+  if(o&&o.d===t&&o.n===n&&o.done===Q.done&&o.left===Q.n)return;
+  try{ localStorage.setItem(HM_PLAN_KEY,JSON.stringify({d:t,n:n,done:Q.done,left:Q.n})); }catch(e2){}
+}
 function hmQfin(key){
   if(!key)return;
   /* 📝 판 X288 — 끝낸 분의 빈칸을 <b>끝내기 전에</b> 집어 둡니다(끝내면 그 분이 줄에서 빠집니다) */
@@ -29832,7 +29967,19 @@ function hdbCan(r){
   if(!r)return false;
   var me=(typeof arMyId==='function')?arMyId():'';
   if(me&&r.who===me)return true;      /* 내 고객 — 서버도 받아 준다 */
-  return hdbEditAll();
+  if(hdbEditAll())return true;
+  /* 👥 판 X605 — 지점장(leader)은 <b>같은 팀원</b>의 고객도 (사장님 말씀 2026-11-29 「고칠 수 있게」).
+     서버는 migration_87 의 is_my_teammate(role = leader · 같은 팀) 로 받는다 — 여기 자도 같은 뜻:
+     내 역할이 leader 이고 arTeamOf(나) 와 arTeamOf(그분 담당) 가 같을 때만. 팀을 모르면 열지 않는다(1번). */
+  return hdbLeadTeam(r.who);
+}
+function hdbLeadTeam(who){
+  try{
+    var role=((typeof osRole==='function')?osRole():'').toLowerCase();
+    if(role!=='leader'||!who||typeof arTeamOf!=='function')return false;
+    var me=(typeof arMyId==='function')?arMyId():'',t=me?arTeamOf(me):'';
+    return !!(t&&arTeamOf(who)===t);
+  }catch(e){ return false; }
 }
 /* 왜 못 고치는지 <b>한 줄로</b> 적는다. 「안 됩니다」 만 적으면 고장으로
    보입니다 — 남의 고객이라 그런 것이지 앱이 깨진 것이 아닙니다 (1번). */
@@ -29842,7 +29989,7 @@ function hdbWhyNot(r){
   try{ nm=(typeof hwhoName==='function')?hwhoName(r.who):''; }catch(e){}
   return '이분은 '+(nm&&nm!=='팀원'?('<b>'+((typeof osEsc==='function')?osEsc(nm):nm)+'</b> 님'):'<b>다른 분</b>')+
          ' 고객이라 여기서는 <b>못 바꿉니다</b> — 보기만 됩니다. '+
-         '고치실 수 있는 분은 <b>담당 설계사</b>와 <b>대표·본부장</b>입니다.';
+         '고치실 수 있는 분은 <b>담당 설계사</b> · <b>같은 팀 지점장</b> · <b>대표·본부장</b>입니다.';
 }
 function hdbStages(){
   try{ return (window.APEX_STAGE&&APEX_STAGE.order)?APEX_STAGE.order:[]; }catch(e){ return []; }
@@ -30275,8 +30422,15 @@ function cregPaint(){
        '<input class="creg-in" id="cregPh" maxlength="20" inputmode="tel" autocomplete="off" value="'+osEsc(CREG.ph)+'" placeholder="010-0000-0000" oninput="cregDupPaint()">'+
        '<div id="cregDupBox">'+cregDupHtml()+'</div>'+
        '<button type="button" class="creg-go" onclick="cregStep(2)">다음 — 어디서 오셨나요</button>'+
-       '<button type="button" class="creg-c sm" onclick="cregGoXls()"><span class="e">📁</span><span class="m"><b>엑셀·CSV 에서</b><em>여러 명 한꺼번에</em>'+
-         '<span class="w">'+CREG_K[2].has+'</span><span class="cap">'+CREG_K[2].cap+'</span></span><span class="ar">›</span></button>';
+       /* 📊 판 X570 — 엑셀도 <b>어디로 넣을지 고르십니다.</b> 여태 이 단추 하나뿐이라
+          묻지 않고 늘 <b>고객 365일</b>로 갔습니다. 옛 길은 그대로 두고(6번) 그 옆에
+          <b>DB 통합 CRM</b> 문을 세웁니다 — 사장님 말씀 「DB고객명단 → DB통합CRM에
+          자동으로 입력 분류」 가 이 자리입니다. */
+       '<button type="button" class="creg-c sm" onclick="cregGoXls()"><span class="e">📇</span><span class="m"><b>엑셀·CSV → 고객 365일</b><em>내 고객 여러 명 한꺼번에</em>'+
+         '<span class="w">'+CREG_K[2].has+'</span><span class="cap">'+CREG_K[2].cap+'</span></span><span class="ar">›</span></button>'+
+       '<button type="button" class="creg-c sm" onclick="dbimpOpen()"><span class="e">📁</span><span class="m"><b>엑셀·CSV → DB 통합 CRM</b><em>DB 고객명단을 자동으로 입력·분류</em>'+
+         '<span class="w">종류·지역·나이·담당자를 읽어 나눕니다</span>'+
+         '<span class="cap">팀이 함께 보는 배정 DB 입니다 · 이미 있는 분은 안 넣습니다</span></span><span class="ar">›</span></button>';
   }else if(CREG.step===2){
     h+='<div class="creg-d"><b>'+osEsc(CREG.nm)+'</b>님은 어느 쪽인가요? 둘은 <b>다른 표</b>입니다. 넣는 자리만 여기 하나로 모았습니다.</div>';
     for(i=0;i<2;i++){
@@ -30385,8 +30539,19 @@ function cregGoDb(){
   if(a&&nm&&!a.value)a.value=nm;
   if(b&&ph&&!b.value)b.value=ph;
 }
-function cregGoXls(){ cregClose(); if(typeof cimpOpen==='function')cimpOpen();
+/* 📊 엑셀 — <b>어디로 넣을지 받습니다</b> (판 X570). 안 주시면 예전처럼 내 고객입니다.
+   ★ 「➕ 고객 넣기」 가 이미 「어느 쪽인지 먼저」 묻는 자리라(판 X133), 엑셀도 같은
+     갈래를 따라가게 했습니다 — 여태 엑셀만 <b>묻지 않고 고객으로</b> 갔습니다.    */
+function cregGoXls(dest){ cregClose(); if(typeof cimpOpen==='function')cimpOpen(dest);
   else if(typeof toast==='function')toast('엑셀 가져오기를 아직 못 읽었습니다 — 새로고침해 주세요'); }
+/* 📁 배정 DB(DB 통합 CRM)로 여러 명 — db-crm 에서도 이 문으로 들어옵니다 */
+window.dbimpOpen=function(){
+  if(typeof cregClose==='function')try{ cregClose(); }catch(e){}
+  if(typeof cimpOpen!=='function'){ if(typeof toast==='function')toast('엑셀 가져오기를 아직 못 읽었습니다 — 새로고침해 주세요'); return; }
+  /* 배정 DB 명단을 모르면 <b>지금 읽습니다</b> — 모른 채로 세면 같은 분이 한 줄 더 생깁니다 (1번) */
+  try{ if(typeof AR!=='undefined'&&!AR.loaded&&typeof arLoad==='function')arLoad(); }catch(e2){}
+  cimpOpen('db');
+};
 function cregCss(){
   if(document.getElementById('cregCss'))return;
   var st=document.createElement('style');st.id='cregCss';
@@ -30528,7 +30693,10 @@ function cliMakeMany(list,step,done){
   for(i=0;i<(list||[]).length;i++){
     nm=(''+((list[i]&&list[i].nm)||'')).replace(/^\s+|\s+$/g,'');
     if(!nm)continue;
-    L.push({nm:nm,ex:(list[i].ex||null),g:(list[i].g||'')});
+    /* k — <b>어느 줄이었나</b>. 판 X573 에서 보탰습니다: 배정 DB 와 다리를
+       놓으려면 돌아온 번호가 <b>어느 엑셀 줄</b>의 것인지 알아야 합니다.
+       put 의 차례를 믿으면 한 칸 밀려 <b>남의 다리</b>가 붙습니다 (판 X138). */
+    L.push({nm:nm,ex:(list[i].ex||null),g:(list[i].g||''),k:(list[i].k==null?null:list[i].k)});
   }
   if(!L.length){ out.why='넣을 분이 없습니다'; fin(); return; }
   /* ★★ <b>첫 묶음은 한 줄만</b> 넣어 봅니다 (판 X138). 우리가 지은 번호를
@@ -30542,7 +30710,7 @@ function cliMakeMany(list,step,done){
   var one=function(k,after){                      /* 묶음이 안 되는 서버 — 한 줄씩 */
     if(k>=L.length){ after(); return; }
     cliMake(L[k].nm,L[k].ex,function(id,msk,why){
-      if(id){ out.ok++; out.ids.push(id); out.put.push({id:id,g:L[k].g}); }
+      if(id){ out.ok++; out.ids.push(id); out.put.push({id:id,g:L[k].g,k:L[k].k}); }
       else if(msk){ out.noid++; if(!out.note)out.note=why||'번호를 못 받았습니다'; }
       else { out.fail++; if(!out.why)out.why=why||'저장하지 못했습니다'; }
       tick(); one(k+1,after);
@@ -30552,7 +30720,7 @@ function cliMakeMany(list,step,done){
     var j;
     for(j=0;j<part.length;j++){
       try{ if(typeof cmRealSet==='function')cmRealSet(part[j].id,part[j].nm); }catch(e){}
-      out.ok++; out.ids.push(part[j].id); out.put.push({id:part[j].id,g:part[j].g});
+      out.ok++; out.ids.push(part[j].id); out.put.push({id:part[j].id,g:part[j].g,k:part[j].k});
     }
     tick();
   };
@@ -30829,6 +30997,26 @@ var CIMP_F=[
   {k:'memo',t:'메모',       to:'adds', hint:'첫 상담 전',
    w:['메모','비고','특이사항','참고','note','memo','remark','내용'],
    rd:function(v){ return cimpRrnOut(v); }}
+,
+ /* ── 📁 <b>배정 DB(DB 통합 CRM)로 넣을 때만</b> 서는 칸 넷 (판 X570) ──
+    <code>db:true</code> 는 「이 칸은 배정 DB 로 넣을 때만 보여 준다」 는 뜻입니다.
+    표를 <b>두 벌로 나누지 않습니다</b> — 나누면 칸을 하나 더할 때 한쪽만 고쳐집니다 (5번).
+    ⚠ 주민번호 칸은 CIMP_NO 가 <b>아예 잠가</b> 둡니다 — 배정 DB 는 팀이 함께 보는
+      표라 더더욱 올라가면 안 됩니다 (3번 · 사장님 규칙 「서버 호출 0번」). */
+ {k:'rg', t:'지역 · 주소', to:'ex', db:true, hint:'순천시 조례동',
+  w:['지역','주소','거주','거주지','시군구','시도','동네','region','sigungu','address','addr'],
+  rd:function(v){ return cimpRrnOut(v).replace(/^\s+|\s+$/g,'').slice(0,60); }},
+ {k:'src',t:'DB 종류', to:'ex', db:true, hint:'소개 · 인터넷 · 리콜',
+  w:['종류','구분','db종류','디비종류','출처','유입','유입경로','경로','채널','source'],
+  rd:function(v){ return cimpTxt(v).slice(0,40); }},
+ {k:'got',t:'배정일', to:'ex', db:true, hint:'2026-11-26',
+  w:['배정일','배정','등록일','수신일','접수일','유입일','입고일','날짜','date'],
+  rd:function(v){ return dbimpDate(v); }},
+ {k:'who',t:'담당자(팀원)', to:'ex', db:true, hint:'팀원 이름',
+  w:['담당','담당자','배정자','설계사','담당설계사','owner','assignee','manager'],
+  /* ⚠ 여기 적힌 글은 <b>서버로 안 갑니다</b> — 우리 <b>팀원 명단</b>과 맞춰
+     그 팀원의 id 로만 바뀝니다. 못 맞추면 버리고 몇 줄인지 적습니다 (1번·3번). */
+  rd:function(v){ return cimpTxt(v).slice(0,20); }}
 ];
 /* 🙍 <b>사람 이름이 들어가는 칸</b> — 기본을 「안 가져옴」 으로 둡니다 (3번).
    ★★ 진짜 엑셀로 넣어 보고 찾은 자리입니다. 「담당」 열이 「메모에 적어 두기」 로
@@ -30874,10 +31062,23 @@ function cimpLocked(h){
 }
 /* 머리글 → 칸. <b>한 칸은 한 번만</b> 쓰입니다 — 「이름」 과 「고객이름」 이
    둘 다 있으면 앞의 것이 이깁니다. 못 알아본 것은 빈 글자(안 가져옴)입니다. */
+/* ── 📁 <b>어디로 넣나</b> — 묻는 곳은 여기 하나입니다 (판 X570 · 5번) ──
+   두 곳에서 각자 세면 읽은 파일은 배정 DB 로, 넣는 자리는 고객으로 갈라집니다. */
+function cimpDest(){ return (CIMP.dest==='db')?'db':'cli'; }
+function cimpIsDb(){ return cimpDest()==='db'; }
+function cimpDestNm(){ return cimpIsDb()?'📁 DB 통합 CRM (배정 DB)':'📇 고객 365일 (내 고객)'; }
+/* 지금 쓸 수 있는 칸들 — <b>db:true</b> 칸은 배정 DB 로 넣을 때만 섭니다.
+   표는 CIMP_F 한 벌이고 여기서 걸러만 냅니다 (5번). */
+function cimpFL(){
+  var out=[],i;
+  for(i=0;i<CIMP_F.length;i++){ if(CIMP_F[i].db&&!cimpIsDb())continue; out.push(CIMP_F[i]); }
+  return out;
+}
 function cimpGuess(head){
   var map={},used={},i,j,f,n;
-  for(i=0;i<CIMP_F.length;i++){
-    f=CIMP_F[i];
+  var FL=cimpFL();
+  for(i=0;i<FL.length;i++){
+    f=FL[i];
     for(j=0;j<head.length;j++){
       if(used[j]||cimpLocked(head[j]))continue;
       n=cimpNorm(head[j]); if(!n)continue;
@@ -30895,7 +31096,7 @@ function cimpGuess(head){
   }
   return map;
 }
-function cimpFOf(k){ var i; for(i=0;i<CIMP_F.length;i++)if(CIMP_F[i].k===k)return CIMP_F[i]; return null; }
+function cimpFOf(k){ var i,L=cimpFL(); for(i=0;i<L.length;i++)if(L[i].k===k)return L[i]; return null; }
 
 /* ── 값 읽는 자들 — 못 읽으면 <b>null</b> 입니다 (1번) ── */
 function cimpTxt(v){ return (''+(v==null?'':v)).replace(/^\s+|\s+$/g,''); }
@@ -30959,6 +31160,10 @@ var CIMP={open:false,step:'pick',fname:'',enc:'',bad:0,sheets:[],sheet:0,
              「전에 넣은 고객들도 갈래 붙일수 있게 해줘」). 기본은 <b>꺼짐</b>입니다 —
              이미 계신 분의 기록에 쓰는 일이라 사람이 한 번 누르게 합니다 (3번·6번). */
           fill:false,
+          /* 📁 <b>어디로 넣나</b> (판 X570) — 'cli' 내 고객(고객 365일) · 'db' 배정 DB(DB 통합 CRM).
+             묻는 곳은 <b>cimpDest 하나</b>입니다 — 두 곳에서 각자 세면 읽은 파일은 DB 로,
+             넣는 자리는 고객으로 갈라집니다 (5번). */
+          dest:'cli',
           sort:null,err:'',note:'',busy:'',at:0,of:0,res:null,_z:null,_ss:null};
 var CIMP_MAX=500;
 var CIMP_OK_EXT=/\.(xlsx|xlsm|csv|tsv|txt)$/i;
@@ -30972,10 +31177,28 @@ function cimpReset(){
   CIMP.maybe=false;CIMP.sort=null;CIMP.err='';CIMP.note='';CIMP.busy='';
   CIMP._names=null;CIMP._namesAt=-1;
   CIMP.at=0;CIMP.of=0;CIMP.res=null;CIMP._z=null;CIMP._ss=null;
+  /* ⚠ CIMP.dest 는 <b>안 지웁니다</b> — cimpOpen 이 열 때 정하고, 시트를 바꿔
+     다시 읽을 때 지워지면 배정 DB 로 가다가 고객으로 샙니다 (판 X570) */
 }
 /* ── 이미 계신 분을 아는 자 — 번호 뒷 8자리와 <b>이 기기에 둔 실명</b>으로만
    봅니다. 가린 이름(홍○○)으로 보면 성이 같은 분이 다 걸립니다 (3번).  */
 function cimpHaveIx(){
+  var o={tel:{},nm:{},n:0,loaded:false},L=[],i,c,t,r;
+  /* 📁 <b>배정 DB 로 넣을 때는 배정 DB 를 봅니다</b> (판 X570 · 5-1번).
+     고객 명단(OSC)과 견주면 「이미 있다」 는 답이 <b>엉뚱한 표</b>에서 나옵니다 —
+     같은 분이 배정 DB 에 한 줄 더 생기고, 그러면 팀이 같은 분께 두 번 전화합니다.
+     ★ 배정 DB 는 <b>팀이 함께 보는 표</b>라 실명이 그 줄에 그대로 있습니다 —
+       그래서 가리지 않고 이름 그대로 견줍니다 (3번 · 이름은 서버로 새 나가지 않습니다). */
+  if(cimpIsDb())return dbimpHave();
+  return cimpHaveCli();
+}
+/* 👥 <b>고객 365일(clients) 쪽 명단</b> — 짓는 곳은 <b>여기 하나</b>입니다 (5번).
+   ★ 판 X573 에서 떼어 냈습니다. 배정 DB 로 넣을 때도 「이 분이 <b>이미 내
+     고객인가</b>」 를 물어야 하는데, 그때 cimpHaveIx 는 배정 DB 를 돌려줍니다.
+     한 벌 더 베껴 두면 한쪽만 늙습니다 — 부르는 자리만 둘로 늡니다.
+   ⚠ 이름으로 견주는 것은 <b>이 기기에 실명이 담긴 분</b>뿐입니다 — 서버에는
+     김○○ 만 있습니다 (3번). 그래서 <b>번호가 1차</b>이고 이름은 2차입니다. */
+function cimpHaveCli(){
   var o={tel:{},nm:{},n:0,loaded:false},L=[],i,c,t,r;
   try{ L=(typeof OSC!=='undefined'&&OSC.list)?OSC.list:[]; o.loaded=!!(OSC&&OSC.loaded); }catch(e){ L=[]; }
   for(i=0;i<L.length;i++){
@@ -31157,8 +31380,11 @@ function cimpClose(){
   CIMP.open=false;
   var e=document.getElementById('cimpSheet'); if(e)e.classList.remove('on');
 }
-function cimpOpen(){
+function cimpOpen(dest){
   cimpCss(); cimpReset(); CIMP.open=true;
+  /* 📁 판 X570 — 어디로 넣을지 <b>열 때 정합니다.</b> 안 주시면 예전처럼 내 고객입니다 */
+  CIMP.dest=(dest==='db')?'db':'cli';
+  if(cimpIsDb())dbimpReset();
   /* 이미 계신 분을 모르면 <b>지금 읽습니다</b> — 모른 채로 세면 같은 분이
      한 줄 더 생깁니다 (1번) */
   try{ if(typeof OSC!=='undefined'&&!OSC.loaded&&typeof osLoadClients==='function')osLoadClients(); }catch(e){}
@@ -31173,6 +31399,11 @@ function cimpPaint(){
 }
 function cimpSay(){
   var h='';
+  /* 📁 판 X570 — <b>어디로 들어가는지</b>를 늘 맨 위에 적습니다. 고객 365일과
+     배정 DB 는 <b>다른 표</b>라, 잘못 들어가면 되돌리는 길이 손으로밖에 없습니다 (1번). */
+  h+='<div class="dbimp-dest'+(cimpIsDb()?' db':'')+'">'+(cimpIsDb()?'📁':'📇')+
+     ' 넣을 곳 — <b>'+osEsc(cimpDestNm().replace(/^[^ ]+ /,''))+'</b>'+
+     (cimpIsDb()?' <i>팀이 함께 보는 배정 DB 입니다</i>':' <i>나만 보는 내 고객입니다</i>')+'</div>';
   if(CIMP.err)h+='<div class="cimp-bad">'+osEsc(CIMP.err)+'</div>';
   if(CIMP.note)h+='<div class="cimp-note">'+osEsc(CIMP.note)+'</div>';
   return h;
@@ -31305,8 +31536,9 @@ function cimpMapHtml(){
       h+='<select onchange="cimpMapSet('+j+',this.value)">'+
          '<option value=""'+(k===''?' selected':'')+'>— 안 가져옴</option>'+
          '<option value="'+CIMP_MEMO+'"'+(k===CIMP_MEMO?' selected':'')+'>메모에 적어 두기</option>';
-      for(i=0;i<CIMP_F.length;i++){
-        f=CIMP_F[i];
+      var FL2=cimpFL();
+      for(i=0;i<FL2.length;i++){
+        f=FL2[i];
         if(used[f.k]&&f.k!==k)continue;        /* 한 칸은 한 번만 */
         h+='<option value="'+f.k+'"'+(k===f.k?' selected':'')+'>'+osEsc(f.t)+'</option>';
       }
@@ -31319,11 +31551,12 @@ function cimpMapHtml(){
   h+='<div class="cimp-lock">🙍 <b>「메모에 적어 두기」 로 고른 칸은 서버에 그대로 올라갑니다.</b> '+
      '사람 이름이 든 칸(담당·소개자)은 <b>안 가져옴</b>으로 두십시오 — 실명은 이 기기에만 둡니다. '+
      '이 파일의 <b>고객 이름</b>은 메모 안에서도 가려서 담습니다.</div>';
-  for(i=0;i<CIMP_F.length;i++)if(CIMP_F[i].man&&used[CIMP_F[i].k])money=true;
+  var FL3=cimpFL();
+  for(i=0;i<FL3.length;i++)if(FL3[i].man&&used[FL3[i].k])money=true;
   if(money){
     h+='<div class="cimp-unit"><b>돈 칸의 단위</b> — 앱은 <b>만원</b>으로 담습니다. 엑셀이 원으로 적혀 있으면 「원」 을 고르십시오.';
-    for(i=0;i<CIMP_F.length;i++){
-      f=CIMP_F[i]; if(!f.man||!used[f.k])continue;
+    for(i=0;i<FL3.length;i++){
+      f=FL3[i]; if(!f.man||!used[f.k])continue;
       h+='<div class="cimp-row"><span class="l">'+osEsc(f.t)+'</span><select onchange="cimpUnitSet(\''+f.k+'\',this.value)">'+
          '<option value="만원"'+((CIMP.unit[f.k]||'만원')==='만원'?' selected':'')+'>만원</option>'+
          '<option value="원"'+(CIMP.unit[f.k]==='원'?' selected':'')+'>원</option></select></div>'+
@@ -31331,6 +31564,8 @@ function cimpMapHtml(){
     }
     h+='</div>';
   }
+  /* 📁 판 X570 — 배정 DB 로 넣으실 때만 서는 세 가지 (배정일·종류·담당자) */
+  if(cimpIsDb())h+=dbimpSetHtml();
   h+='<div class="cimp-row"><span class="l">갈래로 나눌 칸</span><select onchange="cimpGrpSet(this.value)">'+
      '<option value="-1"'+(CIMP.grp<0?' selected':'')+'>— 안 나눔</option>';
   for(j=0;j<CIMP.head.length;j++){
@@ -31482,6 +31717,9 @@ window.cimpGrpOff=function(ix,off){
 };
 /* ── 넣기 — <b>cliMakeMany 하나</b>를 부릅니다 (5번) ── */
 window.cimpGo=function(){
+  /* 📁 <b>배정 DB 로 넣으실 때는 그쪽으로 갑니다</b> (판 X570) — 넣는 자리가
+     갈리는 곳은 여기 하나입니다. 두 곳에서 갈라지면 한쪽만 고쳐집니다 (5번). */
+  if(cimpIsDb())return dbimpGo();
   var P=cimpPickList();
   /* 🗂 <b>이미 계신 분에게 갈래만</b> 붙이러 오셨을 수도 있습니다 (판 X398) */
   var FI=cimpFill(),fill=(CIMP.fill&&FI.put.length)?FI.put:[];
@@ -31521,6 +31759,9 @@ window.cimpGo=function(){
   });
 };
 function cimpDoneHtml(){
+  /* 📁 판 X570 — 배정 DB 로 넣으셨으면 <b>그 말</b>을 합니다. 「고객 365일에서
+     바로 보입니다」 라고 적으면 거짓입니다 — 거기엔 한 줄도 안 들어갑니다 (1번). */
+  if(cimpIsDb())return dbimpDoneHtml();
   var r=CIMP.res||{ok:0,fail:0,noid:0},S=CIMP.sort||{dupHave:[],dupFile:[],noName:[],maybe:[]};
   /* ★ 머리글이 <b>그때 한 일</b>을 말합니다 (판 X398 · 1번) — 갈래만 붙이러
      오셨는데 「0명을 넣었습니다」 라고 적으면 아무것도 안 된 줄 아십니다. */
@@ -31550,10 +31791,68 @@ function cimpDoneHtml(){
      '</div>';
   return h;
 }
+/* ── 📁 <b>배정 DB 로 넣고 난 뒤</b> — 무엇과 겹쳐서 안 넣었는지 말합니다 (5-1번) ──
+   「건너뜀 3건」 만 적으면 사장님은 <b>빠뜨린 줄</b> 아십니다.                */
+function dbimpDoneHtml(){
+  var r=CIMP.res||{ok:0,fail:0},S=CIMP.sort||{dupHave:[],dupFile:[],noName:[],maybe:[],noTel:[]};
+  var h='<div class="cimp-t">'+(r.ok?'✅ ':'⚠️ ')+
+    (r.ok?('<b>'+r.ok+'명</b>을 <b>DB 통합 CRM</b> 에 넣었습니다'):'<b>한 분도 안 들어갔습니다</b>')+'</div>';
+  h+='<div class="cimp-d">📁 DB 관리 목록과 🏠 오늘 화면에서 바로 보입니다 — 단계는 「'+
+     osEsc(dbimpStage0()||'첫 단계')+'」 입니다.'+
+     /* 👥 판 X573 — 고객 365일에도 넣었으면 <b>거기서도 보인다</b>고 적습니다.
+        안 적으면 사장님이 두 화면을 왔다 갔다 하며 찾으십니다 (1번). */
+     ((r.cliNew||r.cliLink)?(' 🗂️ <b>고객 365일</b>에서도 보입니다 — 같은 분은 <b>한 줄</b>입니다.'):'')+
+     '</div>';
+  h+='<div class="cimp-bks">'+
+    cimpBucket('✅','넣었습니다',r.ok,'','ok')+
+    cimpBucket('🙈','이름이 없어 안 넣음',S.noName.length,'','no')+
+    cimpBucket('♻️','배정 DB 에 <b>이미 있어</b> 안 넣음',S.dupHave.length,'번호가 같은 분입니다 — 팀이 같은 분께 두 번 전화하지 않게 안 넣었습니다','dup')+
+    cimpBucket('📄','파일 안 중복으로 안 넣음',S.dupFile.length,'','dup')+
+    (CIMP.maybe?'':cimpBucket('🤔','같은 이름이라 안 넣음',S.maybe.length,'번호가 달라 같은 분인지 모릅니다','may'))+
+    cimpBucket('☎️','번호 없이 넣음',S.noTel.length,'번호가 없으면 전화를 못 겁니다 — 나중에 적어 주십시오','warn')+
+    cimpBucket('🙋','엑셀의 담당자가 <b>우리 팀원 명단에 없어</b> 내 것으로',r.noWho||0,
+      (r.noWhoNm&&r.noWhoNm.length)?('엑셀에 적힌 「'+osEsc(r.noWhoNm.slice(0,3).join(' · '))+'」 를 팀원 명단에서 못 찾았습니다'):'','warn')+
+    /* ★ 「명단에 없다」 와 「명단을 볼 수 없다」 는 <b>다른 말</b>입니다 (1번) */
+    cimpBucket('🔒','담당자를 <b>바꿀 수 없어</b> 내 것으로',r.cantWho||0,
+      '팀원에게 배정하는 것은 대표·관리자만 할 수 있습니다 — 엑셀에 적힌 담당자는 그대로 두고 메모에도 안 적었습니다','warn')+
+    /* 👥 판 X573 — 고객 365일 쪽은 <b>넷으로 갈라</b> 말합니다. 「N명 넣었습니다」
+       한 줄로 묶으면 <b>이어 붙인 분과 새로 만든 분</b>이 섞여, 사장님은 고객이
+       몇 명 늘었는지 모르십니다 (1번). 켜지 않으셨으면 네 칸 다 안 섭니다. */
+    cimpBucket('👥','고객 365일에 <b>새로</b>',r.cliNew||0,
+      '배정 DB 줄과 이어 붙였습니다 — 한 사람 = 한 줄','ok')+
+    cimpBucket('🔗','이미 계셔서 <b>이어만</b> 붙임',r.cliLink||0,
+      '번호가 같은 분입니다 — 고객 365일에 새로 만들지 않았습니다','ok')+
+    cimpBucket('🤷','이름이 같아 <b>고객 365일엔 안 만듦</b>',r.cliName||0,
+      (r.cliNameNm&&r.cliNameNm.length)
+        ? ('「'+osEsc(r.cliNameNm.join(' · '))+'」 — 번호가 달라 같은 분인지 모릅니다. 같은 분이면 명단에서 「내 고객으로」 를 눌러 주십시오')
+        : '번호가 달라 같은 분인지 모릅니다','may')+
+    cimpBucket('⛓️','<b>이어 붙이지 못함</b>',r.cliNoId||0,
+      r.cliWhy||'배정 DB 에는 들어갔지만 고객 번호를 못 받아 다리를 못 놓았습니다 — 명단에서 「내 고객으로」 를 눌러 주십시오','warn')+
+    cimpBucket('⛔','못 넣었습니다',r.fail,r.why||'','bad')+
+    '</div>';
+  if(r.why&&r.fail)h+='<div class="cimp-bad">'+osEsc(r.why)+'</div>';
+  h+='<div class="cimp-btns">'+
+     '<button type="button" class="cimp-b2" onclick="cimpReset();CIMP.dest=\'db\';dbimpReset();cimpPaint()">또 가져오기</button>'+
+     '<button type="button" class="cimp-b1" onclick="cimpClose();if(typeof go===\'function\')go(\'crm\')">DB 통합 CRM 보기 ›</button>'+
+     '</div>';
+  return h;
+}
 function cimpCss(){
   if(document.getElementById('cimpCss'))return;
   var st=document.createElement('style');st.id='cimpCss';
   st.textContent=
+   /* 📁 판 X570 — 배정 DB 로 넣을 때만 서는 칸들. <b>색은 토큰에서만</b> 옵니다 (5번).
+      ⚠ 처음에 <code>var(--t-warn-bg,#FFF8EE)</code> 처럼 썼는데 <b>--t-warn-bg 는 없는 이름</b>이라
+        늘 되돌림 hex 가 쓰였습니다 — check-onepal 이 「손으로 박은 색 둘」 로 세어 울었습니다.
+        있는 토큰(--t-warn-l · --t-line · --t-warn-d2)만 씁니다. 자가 옳았습니다 (8번). */
+   '.dbimp-dest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px;'+
+     'padding:8px 11px;border-radius:10px;background:var(--t-bg-3);border:1px solid var(--t-line);'+
+     'font-size:var(--t6,13px);font-weight:800;color:var(--t-ink)}'+
+   '.dbimp-dest.db{background:var(--t-warn-l);border-color:var(--t-line)}'+
+   '.dbimp-dest i{font-style:normal;font-weight:700;color:var(--t-sub2);font-size:var(--t7,12px)}'+
+   '.dbimp-set{background:var(--t-warn-l);border-color:var(--t-line)}'+
+   '.dbimp-ok{font-size:var(--t7,12px);font-weight:700;color:var(--t-sub);line-height:1.6}'+
+   '.dbimp-warn{margin-top:8px;font-size:var(--t7,12px);font-weight:700;line-height:1.7;color:var(--t-warn-d2)}'+
    '#cimpSheet{position:fixed;inset:0;z-index:5320;background:rgba(15,23,42,.5);'+
      'display:none;align-items:center;justify-content:center;padding:16px}'+
    '#cimpSheet.on{display:flex}'+
@@ -31643,6 +31942,8 @@ function cimpCss(){
      '.cimp-map td.hd,.cimp-map td.vv{max-width:84px}}';
   document.head.appendChild(st);
 }
+
+
 function hdbOpen(id,wantStage){
   hdbCss();
   var r=id?hdbRow(id):null;
@@ -31826,6 +32127,424 @@ function hdbSave(){
     done(res);
   },fail);
 }
+
+/* ★★ <b>왜 여기에 두나</b> (판 X570) — 이 식구는 <code>dbs</code> 에 <b>여러 줄을 넣는</b> 자리라,
+   한 줄을 넣는 <code>hdbSave</code> 바로 뒤가 제 자리입니다 (CLAUDE.md 11번 — 고치던 자리 가까이).
+   ⚠ 처음에 <code>cimp*</code> 식구 뒤에 두었다가 <b>check-cimp 가 울었습니다</b> —
+     그 자는 「<b>가져오기(cimp) 안에는 서버에 넣는 글이 한 줄도 없다</b>」 를 지키고,
+     제 블록이 딱 그 안에 들어가 그 선을 넘었습니다. 자가 옳습니다 — 읽는 자와
+     넣는 자를 섞지 않는 선이고, 그래서 자 말고 <b>코드를 옮겼습니다</b> (8번). */
+/* ══════════════════════════════════════════════════════════════════════
+   📁 <b>DB 고객명단 엑셀 → DB 통합 CRM 자동 입력·분류</b> (판 X570 · dbimp*)
+
+   사장님 말씀 (2026-11-26) — 「<b>DB고객명단 → DB통합CRM에 자동으로 입력
+   분류 기능 넣기 [엑셀]</b>」.
+
+   ── 손대기 전에 재어 본 것 ─────────────────────────────────────────
+   · <code>db-crm.html</code> 에 엑셀로 넣는 길이 <b>한 곳도 없었습니다.</b>
+     「+ DB 등록」 으로 <b>한 명씩 손으로</b> 적는 길만 있었습니다.
+   · 본체에는 엑셀을 읽는 기계가 <b>이미 다 있습니다</b> — cimp* 식구 쉰 가지
+     (zip·xlsx·CSV·인코딩·칸 맞추기·엑셀 날짜 수·주민번호 잠금·중복 걸러내기).
+     그런데 그것이 넣는 자리는 <b>늘 고객 365일</b> 하나뿐이었습니다.
+     「➕ 고객 넣기」 가 「어느 쪽인지 먼저」 묻는데(판 X133), 엑셀을 고르면
+     묻지 않고 고객으로 갔습니다.
+
+   ── 그래서 한 일 ──────────────────────────────────────────────────
+   ★★ <b>엑셀 읽는 기계를 한 줄도 새로 안 짰습니다</b> (사장님 규칙 · 5번).
+     cimp* 에 <b>「어디로 넣나」(CIMP.dest) 하나</b>를 두고, 넣는 자리만 갈랐습니다.
+   ★★ 넣는 길도 새로 안 짰습니다 — <code>hdbSave</code> 가 한 줄을 넣을 때 지키는
+     규칙(날짜를 지어내지 않는다 · 빈칸은 null · 없는 칸은 안 보낸다)을 <b>그대로</b>
+     따릅니다. 여기는 그것을 <b>여러 줄로</b> 하는 자리입니다.
+
+   ── 무엇을 자동으로 분류하나 ──────────────────────────────────────
+     · <b>DB 종류</b> — 파일의 종류 칸을 읽고, 이미 서버에 있는 종류와 <b>글자를
+       맞춰</b> 같은 것으로 모읍니다(「소개 DB」·「소개db」 → 「소개」). 맞는 것이
+       없으면 적힌 그대로 둡니다. 종류 칸이 없으면 사장님이 <b>한 번 고르십니다</b>.
+     · <b>지역</b> — 주소 칸에서 읽고, 동·읍·면은 <code>hmDongOf</code> 로 뽑습니다 (5번).
+     · <b>나이</b> — 생년에서 셉니다. 생년을 못 읽으면 <b>비웁니다</b>(0 이 아닙니다 · 1번).
+     · <b>단계</b> — 늘 <b>첫 단계</b>(미접촉)입니다. 계약·상담은 <b>절대 짐작하지
+       않습니다</b> — 짐작하면 그것이 계약 기록이 됩니다 (1번).
+     · <b>담당자</b> — 파일의 담당자 칸을 <b>우리 팀원 명단과만</b> 맞춥니다. 못 맞추면
+       버리고 <b>몇 줄인지 적습니다</b>. 적힌 글은 서버로 안 갑니다 (1번·3번).
+     · <b>배정일</b> — 파일에 있으면 그것을, 없으면 사장님이 <b>고르신 하루</b>를 씁니다.
+       서버가 비울 수 없는 칸이라 <b>오늘로 몰래 채우지 않습니다</b> (1번).
+
+   ── 같은 분을 두 번 넣지 않습니다 (5-1번) ──────────────────────────
+   cimpSort 가 이미 다섯 갈래로 갈라 줍니다 — 이름 빈 줄 · 파일 안 중복 ·
+   <b>이미 있는 분</b> · 이름만 같은 분 · 번호 없는 줄. 이 판에서 고친 것은
+   「이미 있는 분」 을 <b>어느 표에서 보나</b> 입니다: 배정 DB 로 넣을 때는
+   <b>배정 DB</b>(AR.db)를 봅니다. 고객 명단과 견주면 「이미 있다」 는 답이
+   엉뚱한 표에서 나와, 같은 분이 배정 DB 에 한 줄 더 생기고 <b>팀이 같은
+   분께 두 번 전화합니다.</b> 무엇과 겹쳐서 안 넣었는지도 적습니다 (5-1번).
+
+   ⚠ <b>주민번호는 아예 못 들어옵니다</b> — CIMP_NO 가 그 머리글을 잠급니다.
+     배정 DB 는 팀이 함께 보는 표라 더더욱입니다 (3번 · 「서버 호출 0번」).
+   ⚠ <b>표를 합치지 않습니다</b> — 여기서 넣는 것은 <code>dbs</code> 뿐이고
+     <code>clients</code> 는 한 줄도 안 건드립니다 (사장님 규칙).
+   ⚠ <b>서버를 아껴 씁니다</b> — 100줄씩 묶어 보내고, 몇 줄째인지 화면에
+     적습니다 (7번).
+   재는 자는 <code>check-dbimp</code> 입니다.
+   ══════════════════════════════════════════════════════════════════════ */
+var DBIMP={got:'',src:'',who:'',busy:'',at:0,of:0,res:null,err:'',
+           /* 👥 고객 365일에도 함께 넣나 (판 X573) — 기본은 <b>끔</b>입니다.
+              켜면 서버를 한 벌 더 부르고 고객 줄이 생기므로, 사장님이
+              <b>누르신 때만</b> 합니다 (7번). */
+           cli:false};
+var DBIMP_CHUNK=100;                 /* 한 번에 보내는 줄 수 (7번) */
+
+function dbimpReset(){
+  DBIMP.got='';DBIMP.src='';DBIMP.who='';DBIMP.busy='';DBIMP.at=0;DBIMP.of=0;
+  DBIMP.res=null;DBIMP.err='';
+}
+
+/* ── 엑셀 날짜 → <b>YYYY-MM-DD</b>. 못 읽으면 빈 글자입니다 (1번) ──
+   엑셀은 날짜를 「46387」 같은 <b>날수</b>로 담습니다(1899-12-30 부터).
+   그 셈은 cimpYear 가 이미 하고 있어 <b>같은 셈을 씁니다</b> (5번).      */
+function dbimpDate(v){
+  var t=cimpTxt(v); if(!t)return '';
+  var m=t.match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+  if(m)return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);
+  var d8=t.replace(/[^0-9]/g,'');
+  if(d8.length===8&&/^(19|20)/.test(d8))
+    return d8.slice(0,4)+'-'+d8.slice(4,6)+'-'+d8.slice(6,8);
+  if(/^\d+$/.test(t)){
+    var n=parseInt(t,10);
+    if(n>=10000&&n<=100000){
+      var dt=new Date(Date.UTC(1899,11,30)+n*86400000);
+      if(dt.getUTCFullYear()>=1900)
+        return dt.toISOString().slice(0,10);
+    }
+  }
+  return '';
+}
+
+/* ── 오늘 (이 기기 시각으로) — UTC 로 자르면 하루가 밀립니다 (판 X466) ── */
+function dbimpToday(){
+  var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+}
+
+/* ── 이미 배정 DB 에 있는 분 — 번호 뒷자리와 이름으로 ──────────────
+   ★ cimpHaveIx 와 <b>같은 모양</b>으로 돌려줍니다 — 그래야 cimpSort 를
+     한 줄도 안 고치고 그대로 씁니다 (5번).                              */
+function dbimpHave(){
+  var o={tel:{},nm:{},n:0,loaded:false},L=[],i,r,t,n;
+  try{ L=(typeof AR!=='undefined'&&AR.db)?AR.db:[]; o.loaded=!!(typeof AR!=='undefined'&&AR.loaded); }catch(e){ L=[]; }
+  for(i=0;i<L.length;i++){
+    r=L[i]; if(!r)continue; o.n++;
+    t=cimpTail(r.phone||r.ph||'');  if(t&&!o.tel[t])o.tel[t]=r;
+    n=cimpTxt(r.name||r.customer_name||r.nm||'').replace(/\s/g,'');
+    if(n&&!o.nm[n])o.nm[n]=r;
+  }
+  return o;
+}
+
+/* ── 이미 서버에 있는 DB 종류들 — <b>세는 곳은 arSrcCount 하나</b>입니다 (5번) ── */
+function dbimpSrcList(){
+  var c={},out=[],k;
+  try{ c=(typeof arSrcCount==='function')?arSrcCount('', (typeof AR!=='undefined'&&AR.db)||[]):{}; }catch(e){ c={}; }
+  for(k in c)if(c.hasOwnProperty(k)&&k)out.push(k);
+  try{ return (typeof arSrcSort==='function')?arSrcSort(out):out.sort(); }catch(e2){ return out.sort(); }
+}
+/* 적힌 종류를 <b>이미 있는 종류에 붙입니다</b> — 「소개 DB」·「소개db」 는
+   「소개」 와 같은 것입니다. 띄어쓰기·대소문자·「DB」 꼬리만 털어 견줍니다.
+   붙을 것이 없으면 <b>적힌 그대로</b> 둡니다 — 지어내지 않습니다 (1번).  */
+function dbimpSrcKey(v){
+  return cimpTxt(v).replace(/\s+/g,'').replace(/(db|디비)$/i,'').toLowerCase();
+}
+function dbimpSrcSnap(v){
+  var t=cimpTxt(v); if(!t)return '';
+  var L=dbimpSrcList(),k=dbimpSrcKey(t),i;
+  for(i=0;i<L.length;i++)if(dbimpSrcKey(L[i])===k)return L[i];
+  return t;
+}
+
+/* ── 지역 — 주소에서 <b>동·읍·면</b>이 보이면 그것까지 적습니다 ──
+   동을 뽑는 자는 hmDongOf 하나입니다 (5번).                            */
+function dbimpRegion(v){
+  var t=cimpTxt(v); if(!t)return '';
+  return t.slice(0,60);
+}
+
+/* ── 담당자 — <b>우리 팀원 명단과만</b> 맞춥니다 (1번·3번) ──
+   맞는 팀원이 없으면 빈 글자이고, 몇 줄이 그랬는지 화면에 적습니다.    */
+function dbimpWhoList(){
+  var L=[];
+  try{ L=(typeof hdbWhoList==='function')?hdbWhoList():[]; }catch(e){ L=[]; }
+  return L||[];
+}
+/* 팀원에게 배정할 수 있는 자리인가 — <b>대표·관리자만</b> 할 수 있습니다.
+   ★ 명단이 비는 까닭이 둘입니다: ⑴ 권한이 없어 <b>명단을 볼 수 없다</b>
+   ⑵ 명단은 있는데 <b>그 이름이 없다</b>. 둘을 섞어 말하면 거짓이 됩니다 —
+   설계사 한 분이 자기 명단을 넣으시는데 「우리 팀원 명단에 없습니다」 라고
+   적으면, 있는 팀원을 없다고 하는 셈입니다 (1번).                        */
+function dbimpCanWho(){ return dbimpWhoList().length>0; }
+function dbimpWhoOf(v){
+  var t=cimpTxt(v).replace(/\s/g,''); if(!t)return '';
+  var L=dbimpWhoList(),i;
+  for(i=0;i<L.length;i++)if(cimpTxt(L[i].nm).replace(/\s/g,'')===t)return L[i].id;
+  return '';
+}
+
+/* ── 첫 단계 — 늘 미접촉입니다. 계약·상담은 <b>짐작하지 않습니다</b> (1번) ── */
+function dbimpStage0(){
+  var L=[];
+  try{ L=(typeof hdbStages==='function')?hdbStages():[]; }catch(e){ L=[]; }
+  return (L&&L.length)?L[0]:'';
+}
+
+/* ── 한 줄 → <b>dbs 에 넣을 모양</b> (자동 분류가 일어나는 자리) ──────
+   ⚠ hdbSave 가 지키는 규칙 그대로입니다 — <b>빈칸은 null</b>(0 이 아님) ·
+     날짜를 지어내지 않음 · 없는 칸은 안 보냄.                            */
+function dbimpRow(o,me){
+  var e=o.ex||{},nm=cimpTxt(o.nm);
+  if(!nm)return null;
+  var got=cimpTxt(e.got)||DBIMP.got||'';
+  var src=e.src?dbimpSrcSnap(e.src):(DBIMP.src||'');
+  var who=e.who?dbimpWhoOf(e.who):'';
+  var rg=e.rg?dbimpRegion(e.rg):'';
+  var st=dbimpStage0();
+  var r={customer_name:nm,
+         phone:cimpTxt(e.ph)||null,
+         region:rg||null,
+         source:src||'일반',
+         stage:st||undefined,
+         /* 메모는 cimpOne 이 <b>이미 도장을 찍고 이름을 가려</b> 담아 둔 것입니다 —
+            여기서 또 가리지 않습니다 (5번) */
+         memo:cimpTxt(e.memo)?cimpTxt(e.memo).slice(0,500):null,
+         assigned_date:got,
+         updated_at:new Date().toISOString()};
+  if(!r.stage)delete r.stage;
+  /* 나이는 <b>생년에서 셉니다.</b> 생년을 못 읽었으면 비웁니다 — 0 은 「0살」 입니다 (1번) */
+  var by=e.by?Math.round(Number(e.by)):0;
+  if(by>=1900)r.age=(new Date()).getFullYear()-by+1;
+  r.assigned_to=who||DBIMP.who||me||'';
+  if(me)r.created_by=me;
+  /* 못 맞춘 까닭을 <b>갈라</b> 둡니다 — 'no' 명단에 그 이름이 없음 · 'cant' 명단을 볼 수 없음 */
+  r._why={who:(e.who&&!who)?cimpTxt(e.who):'',
+          whyWho:(e.who&&!who)?(dbimpCanWho()?'no':'cant'):'',
+          dong:rg?((typeof hmDongOf==='function')?hmDongOf(rg):''):''};
+  return r;
+}
+
+/* ── 여러 줄 넣기 — <b>100줄씩 묶어</b> 보냅니다 (7번) ────────────────
+   ⚠ 서버에 없는 칸을 보내면 <b>묶음이 통째로 거절당합니다.</b> 그러면 그 칸을
+     떼고 한 번 더 보냅니다 — hdbSave 가 쓰는 그 판정(down)을 그대로 씁니다.   */
+function dbimpMany(rows,prog,done){
+  var sb=(typeof osClient==='function')?osClient():null;
+  if(!sb){ done({ok:0,fail:rows.length,why:'서버에 연결되어 있지 않습니다.'}); return; }
+  var down=function(m){ return /column|42703|does not exist|schema cache/i.test(''+(m||'')); };
+  var drop=['age','memo','region','created_by'];   /* 없을 수 있는 칸 — 떼는 차례 */
+  var ok=0,fail=0,why='',di=0;
+  var clean=function(L){
+    var i,j,c,out=[];
+    for(i=0;i<L.length;i++){
+      c={};for(j in L[i])if(L[i].hasOwnProperty(j)&&j.charAt(0)!=='_')c[j]=L[i][j];
+      var d;for(d=0;d<di;d++)delete c[drop[d]];
+      out.push(c);
+    }
+    return out;
+  };
+  var send=function(ix){
+    if(ix>=rows.length){ done({ok:ok,fail:fail,why:why}); return; }
+    var part=rows.slice(ix,ix+DBIMP_CHUNK);
+    sb.from('dbs').insert(clean(part)).select('id').then(function(res){
+      if(res&&res.error){
+        if(down(res.error.message)&&di<drop.length){ di++; send(ix); return; }
+        fail+=part.length; if(!why)why=''+(res.error.message||'서버가 받지 않았습니다');
+      } else {
+        ok+=(res&&res.data&&res.data.length)?res.data.length:part.length;
+      }
+      if(prog)prog(Math.min(ix+part.length,rows.length),rows.length);
+      send(ix+DBIMP_CHUNK);
+    },function(er){
+      if(down(er&&er.message)&&di<drop.length){ di++; send(ix); return; }
+      fail+=part.length; if(!why)why=''+((er&&er.message)||'서버를 못 불렀습니다');
+      if(prog)prog(Math.min(ix+part.length,rows.length),rows.length);
+      send(ix+DBIMP_CHUNK);
+    });
+  };
+  send(0);
+}
+
+/* ── 📁 <b>넣기</b> — cimpGo 가 배정 DB 일 때 부르는 자리 ── */
+/* ══ 👥 <b>고객 365일에도 함께</b> — 한 벌로 양쪽에 (판 X573) ══════
+   사장님 말씀 (2026-11-26) 「<b>고객 365일에다가도 한번에</b> 못 넣나?」
+   여태 배정 DB → 내 고객 다리는 명단의 「내 고객으로」, <b>한 명씩</b>
+   뿐이었습니다(olToMine). 엑셀 한 벌이면 한 번에 놓습니다.
+
+   ★ <b>넣는 자를 새로 짜지 않습니다</b> (5번) — 고객은 cliMakeMany,
+     배정 DB 는 dbimpMany 그대로입니다. 다리(dbs.client_id)는 <b>넣기 전에</b>
+     그 줄에 박아 둡니다 — 그래서 <b>고치는 호출이 0번</b>입니다 (7번).
+   ★ <b>이미 내 고객인 분은 새로 만들지 않습니다</b> (5-1번) — 그 분 번호로
+     다리만 놓습니다. 고객 365일에 두 줄이 되면 증권·메모·갈래가 갈립니다.
+   ★ <b>이름만 같은 분은 손대지 않습니다</b> (1번) — 번호가 달라 같은 분인지
+     모릅니다. cimpFill 이 갈래를 붙일 때 그은 그 선과 <b>같은 선</b>입니다.
+   ★ <b>다리 칸이 없는 서버면 만들기 전에 멈춥니다</b> — 묻는 곳은 crmLinkOn
+     하나이고(5번) olToMine 과 <b>같은 말</b>을 합니다. 그냥 넣으면 다리 없는
+     고객이 생기고 <b>아무 말도 안 납니다</b>.
+   ⚠ <b>반대 방향은 안 합니다</b> — 개인 고객을 배정 DB 에 섞으면 배정
+     한도(일반 20 · 변액 +30)를 넘깁니다. 실제로 그 사고가 있었습니다.     */
+function dbimpCliOn(){ return !!DBIMP.cli; }
+window.dbimpCliSet=function(v){ DBIMP.cli=!!v; cimpPaint(); };
+/* 못 하는 까닭 — 있으면 <b>그 글</b>, 할 수 있으면 빈 글입니다 (1번).
+   ★ 그냥 넣고 괜찮은 듯이 말하는 것보다 <b>못 한다고 적는 것</b>이 낫습니다. */
+function dbimpCliWhy(){
+  var H=null;
+  if(typeof crmLinkOn==='function'&&!crmLinkOn())
+    return '고객 365일과 이어 붙이는 칸이 서버에 아직 없습니다 — 🏠 홈 맨 위 「🚀 서버 준비 SQL」 을 먼저 돌려 주십시오. 그냥 넣으면 이어지지 않은 고객이 생깁니다.';
+  try{ H=cimpHaveCli(); }catch(e){ H=null; }
+  if(!H||!H.loaded)
+    return '고객 365일 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오. 모른 채로 넣으면 이미 계신 분이 한 줄 더 생깁니다.';
+  return '';
+}
+/* 고를 분들을 <b>셋으로</b> 가릅니다 — 세는 곳은 여기 하나입니다 (5번).
+   at 은 <b>배정 DB 줄의 자리</b>입니다 — 그 자리에 다리를 박습니다. */
+function dbimpCliSplit(pick){
+  var H=cimpHaveCli(),mk=[],link=[],name=[],i,o,t,n,c;
+  for(i=0;i<(pick||[]).length;i++){
+    o=pick[i]; if(!o||!o.nm)continue;
+    t=cimpTail(o.ex&&o.ex.ph); n=(''+o.nm).replace(/\s/g,'');
+    c=(t&&H.tel[t])?H.tel[t]:null;
+    if(c&&c.id){ link.push({at:i,cid:c.id}); continue; }   /* 번호가 같다 = 같은 분 */
+    if(n&&H.nm[n]){ name.push({at:i,nm:o.nm}); continue; } /* 이름만 같다 = 모름 */
+    mk.push({nm:o.nm,ex:o.ex,g:o.g,k:i});
+  }
+  return {mk:mk,link:link,name:name,have:H};
+}
+/* 📁 <b>보내는 자리는 하나</b>입니다 (5번) — 고객 365일을 함께 하시든 안
+   하시든, 배정 DB 로 가는 길은 여기 한 줄입니다. 둘로 갈라지면 한쪽에만
+   다시 읽기·다시 그리기를 붙이게 됩니다.                               */
+function dbimpSend(rows,extra){
+  CIMP.busy='save';DBIMP.at=0;DBIMP.of=rows.length;CIMP.at=0;CIMP.of=rows.length;CIMP.err='';cimpPaint();
+  dbimpMany(rows,function(at,of){ CIMP.at=at;CIMP.of=of;DBIMP.at=at;DBIMP.of=of;cimpPaint(); },function(res){
+    CIMP.busy='';
+    var k; if(extra)for(k in extra)if(extra.hasOwnProperty(k))res[k]=extra[k];
+    CIMP.res=res;CIMP.step='done';cimpPaint();
+    /* 넣은 줄은 손에 든 것으로 못 맞춥니다 — 다시 받습니다 (7번 · 한 번만) */
+    try{ if(typeof arLoad==='function')arLoad(true); }catch(e){}
+    /* 고객을 새로 세웠으면 고객 365일도 다시 읽습니다 — 만들지 않았으면
+       <b>부르지 않습니다</b> (7번) */
+    try{ if(res.cliNew&&typeof osLoadClients==='function'){ OSC.loaded=false;OSC.busy=false;osLoadClients(); } }catch(e5){}
+    try{ if(typeof hmPaint==='function')hmPaint(); }catch(e2){}
+    try{ if(typeof hdbPaint==='function')hdbPaint(); }catch(e3){}
+  });
+}
+window.dbimpGo=function(){
+  var P=cimpPickList(),i,r,rows=[],pick=[],noWho=0,cantWho=0,noWhoNm={},me=null;
+  try{ me=(typeof arMyId==='function')?arMyId():null; }catch(e){ me=null; }
+  if(!P.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
+  if(!(CIMP.sort&&CIMP.sort.have.loaded)){
+    CIMP.err='배정 DB 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오. 모른 채로 넣으면 같은 분이 한 줄 더 생깁니다.';
+    cimpPaint();return; }
+  if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
+  /* 배정일은 서버가 <b>비울 수 없는 칸</b>입니다. 비운 채 보내면 통째로 거절당하고,
+     오늘로 몰래 채우면 그것이 배정일이 되어 버립니다 — 그 자리에서 여쭙니다 (1번) */
+  for(i=0;i<P.length;i++){
+    r=dbimpRow(P[i],me);
+    if(!r)continue;
+    if(!r.assigned_date){ CIMP.err='배정일을 정해 주십시오 — 서버가 비울 수 없는 칸이고, 오늘 날짜로 몰래 채우지 않습니다.';cimpPaint();return; }
+    if(!r.assigned_to){ CIMP.err='담당자를 정해 주십시오 — 누구 DB 인지 모르면 아무도 못 봅니다.';cimpPaint();return; }
+    if(r._why.who){ if(r._why.whyWho==='cant')cantWho++; else noWho++; noWhoNm[r._why.who]=1; }
+    /* 👥 판 X573 — 다리를 놓으려면 <b>이 줄이 누군지</b>를 들고 가야
+       합니다. dbimpRow 가 null 을 돌려주면 rows 가 짧아집니다 — 차례를
+       믿으면 한 칸 밀려 <b>남의 다리</b>가 붙습니다 (판 X138 에서 데인 자리). */
+    rows.push(r); pick.push(P[i]);
+  }
+  if(!rows.length){ CIMP.err='넣을 분이 없습니다 — 이름 칸이 다 비어 있습니다.';cimpPaint();return; }
+  if(CIMP.busy)return;
+  /* 👥 <b>고객 365일에도 함께</b> (판 X573) — 안 켜셨으면 예전 그대로입니다 (6번) */
+  var base={noWho:noWho,cantWho:cantWho,noWhoNm:Object.keys(noWhoNm)};
+  if(!dbimpCliOn()){ dbimpSend(rows,base); return; }
+  /* ★ <b>한 줄도 만들기 전에</b> 멈춥니다 — 다리 칸이 없거나 명단을 못
+       읽었으면, 이어지지 않은 고객이 생기고 <b>아무 말도 안 납니다</b> (1번) */
+  var cw=dbimpCliWhy();
+  if(cw){ CIMP.err=cw;cimpPaint();return; }
+  var sp=dbimpCliSplit(pick),j;
+  base.cliLink=sp.link.length; base.cliName=sp.name.length; base.cliNameNm=[];
+  for(j=0;j<sp.name.length&&j<3;j++)base.cliNameNm.push(sp.name[j].nm);
+  /* ★ 이미 내 고객인 분 — <b>그 분 번호로 다리만</b> 놓습니다 (5-1번).
+       새로 만들면 고객 365일에 두 줄이 되어 증권·메모가 갈립니다. */
+  for(j=0;j<sp.link.length;j++)rows[sp.link[j].at].client_id=sp.link[j].cid;
+  if(!sp.mk.length){ base.cliNew=0;base.cliNoId=0;dbimpSend(rows,base);return; }
+  CIMP.busy='save';CIMP.at=0;CIMP.of=sp.mk.length;DBIMP.at=0;DBIMP.of=sp.mk.length;CIMP.err='';cimpPaint();
+  /* 고객을 <b>먼저</b> 세우고, 받은 번호를 그 자리에 박은 뒤에 배정 DB 를
+     넣습니다. 그래서 <b>고치는 호출이 0번</b>입니다 (7번).
+     ⚠ 고객만 들어가고 배정 DB 가 엇나가면 어떻게 되나 — 그런 분도
+       <b>고객 365일에는 제대로 서 있습니다</b>(직접 넣으신 고객과 같습니다).
+       그래서 차례를 이렇게 두고, 된 만큼을 <b>갈라 적습니다</b> (1번). */
+  cliMakeMany(sp.mk,function(at,of){ CIMP.at=at;CIMP.of=of;DBIMP.at=at;DBIMP.of=of;cimpPaint(); },function(cr){
+    var put=(cr&&cr.put)||[],got=0,m;
+    for(m=0;m<put.length;m++){
+      if(put[m].k==null||!rows[put[m].k])continue;
+      rows[put[m].k].client_id=put[m].id; got++;
+    }
+    /* ★ <b>갈래도 같이 적습니다</b> — 고객 365일 길과 <b>같은 자</b>입니다 (판 X394 · 5번).
+       안 적으면 가져오기 화면에서만 나뉘고 고객 365일에서는 한 글자도 안 보입니다. */
+    try{ if(typeof cmSrcSaveMany==='function')cmSrcSaveMany(put,function(){}); }catch(e4){}
+    base.cliNew=cr?(cr.ok||0):0;
+    /* 만들었어도 <b>번호를 못 받으면 다리가 없습니다</b> — 그렇다고 셉니다 (1번) */
+    base.cliNoId=sp.mk.length-got;
+    if(cr&&cr.why)base.cliWhy=cr.why;
+    if(cr&&cr.note)base.cliNote=cr.note;
+    dbimpSend(rows,base);
+  });
+};
+
+/* ── 📁 칸 맞추기 아래에 서는 <b>세 가지</b> — 파일에 없으면 여기서 정합니다 ── */
+function dbimpSetHtml(){
+  var used={},j,i,L,h,sl,st=dbimpStage0();
+  for(j in CIMP.map)if(CIMP.map.hasOwnProperty(j))used[CIMP.map[j]]=1;
+  h='<div class="cimp-unit dbimp-set"><b>📁 배정 DB 로 넣습니다</b> — 파일에 없는 것만 여기서 정합니다.';
+  /* 배정일 */
+  h+='<div class="cimp-row"><span class="l">배정일</span>';
+  if(used.got)h+='<span class="dbimp-ok">엑셀의 <b>배정일</b> 칸에서 읽습니다</span>';
+  else h+='<input type="date" value="'+osEsc(DBIMP.got)+'" onchange="dbimpSet(\'got\',this.value)">';
+  h+='</div>';
+  if(!used.got&&!DBIMP.got)
+    h+='<div class="dbimp-warn">★ 비울 수 없는 칸입니다 — <b>오늘 날짜로 몰래 채우지 않습니다.</b> 직접 골라 주십시오.</div>';
+  /* 종류 */
+  h+='<div class="cimp-row"><span class="l">DB 종류</span>';
+  if(used.src)h+='<span class="dbimp-ok">엑셀의 <b>종류</b> 칸에서 읽고, 이미 쓰시는 종류와 <b>같은 것으로 모읍니다</b></span>';
+  else{
+    L=dbimpSrcList();
+    h+='<select onchange="dbimpSet(\'src\',this.value)"><option value="">— 일반</option>';
+    for(i=0;i<L.length;i++)h+='<option value="'+osEsc(L[i])+'"'+(DBIMP.src===L[i]?' selected':'')+'>'+osEsc(L[i])+'</option>';
+    h+='</select>';
+  }
+  h+='</div>';
+  /* 담당자 */
+  h+='<div class="cimp-row"><span class="l">담당자</span>';
+  sl=[];try{ sl=(typeof hdbWhoList==='function')?hdbWhoList():[]; }catch(e){ sl=[]; }
+  if(used.who)h+='<span class="dbimp-ok">엑셀의 <b>담당자</b> 칸을 <b>우리 팀원 명단과만</b> 맞춥니다 — 못 맞춘 줄은 아래 담당자로 갑니다</span>';
+  if(sl.length){
+    h+='<select onchange="dbimpSet(\'who\',this.value)"><option value="">— 나에게</option>';
+    for(i=0;i<sl.length;i++)h+='<option value="'+osEsc(sl[i].id)+'"'+(DBIMP.who===sl[i].id?' selected':'')+'>'+osEsc(sl[i].nm)+'</option>';
+    h+='</select>';
+  }else h+='<span class="dbimp-ok">나에게 배정합니다</span>';
+  h+='</div>';
+  /* 👥 <b>고객 365일에도 함께</b> (판 X573 · 사장님 말씀 「고객 365일에다가도
+     한번에 못 넣나?」). 기본은 <b>끔</b>입니다 — 켜면 서버를 한 벌 더 부르고
+     고객 줄이 생기니, 사장님이 <b>누르신 때만</b> 합니다 (7번).
+     ★ 못 하는 날에는 <b>까닭을 적어</b> 둡니다 — 잠긴 단추만 내밀면
+       사장님은 <b>없는 기능</b>이라 읽으십니다 (1번 · 6번).                  */
+  var cw=dbimpCliWhy();
+  h+='<label class="cimp-ck"><input type="checkbox"'+(DBIMP.cli?' checked':'')+
+     (cw?' disabled':'')+' onchange="dbimpCliSet(this.checked)"/>'+
+     '<span>같은 분을 <b>고객 365일에도 함께</b> 넣기'+
+     ' <i>(배정 DB 줄과 이어 붙여 — 한 사람 = 한 줄)</i></span></label>';
+  if(cw)h+='<div class="dbimp-warn">★ <b>지금은 못 합니다</b> — '+cw+'</div>';
+  else if(DBIMP.cli)h+='<div class="dbimp-warn">★ <b>이미 고객 365일에 계신 분은 새로 만들지 않고</b> 그 분과 이어 붙입니다(번호가 같은 분). '+
+     '★ <b>이름만 같은 분은 손대지 않습니다</b> — 번호가 달라 같은 분인지 모릅니다. '+
+     '★ 이름은 서버에 <b>가려서</b> 올라가고 실명은 이 기기에만 담깁니다(3번).</div>';
+  h+='<div class="dbimp-warn">★ <b>단계는 늘 「'+osEsc(st||'첫 단계')+'」</b> 입니다 — 상담·계약은 짐작하지 않습니다. '+
+     '★ <b>나이</b>는 생년에서 셈하고, 생년을 못 읽으면 <b>비웁니다</b>(0 이 아닙니다). '+
+     '★ <b>주민번호 칸은 아예 안 가져옵니다</b> — 팀이 함께 보는 표입니다.</div>';
+  h+='</div>';
+  return h;
+}
+window.dbimpSet=function(k,v){ DBIMP[k]=v||'';cimpPaint(); };
+
 /* fresh 를 켜면 <b>화면에서 베낄 않는다</b> — 방금 불러온 값으로
    첫 칸을 세우는 자리다. 그 전 화면은 「불러오는 중」이라 베낄 것이 없다. */
 function hdbRepaintForm(fresh){
@@ -32647,6 +33366,25 @@ function hmShortCss(){
 function hmShortApply(){
   hmShortCss();
   try{ document.body.classList.toggle('hm-short',hmShortOn()); }catch(e){}
+  /* 🗜 판 X597 — <b>새 오늘 화면도 같이 접습니다.</b>
+     ⚠ 위 옷은 <code>#hmTossHost</code>(옛 홈 틀) 밑만 감춥니다. 새 오늘 화면은
+       <code>#hv2</code> 라 <b>한 규칙에도 안 걸려</b>, 눌러도 높이가 그대로인데
+       화면은 「일곱을 감췄다」 고 적고 있었습니다 — 화면이 거짓을 말한 자리입니다 (1번).
+     ★ 새 화면은 <b>제 손으로 다시 그립니다</b>(HOME_V2.paint) — 옷으로 감추면
+       칸 이름을 여기 또 적게 되어, 저쪽에서 칸이 늘 때마다 이 줄이 낡습니다 (5번).
+     ★ 다시 그려도 <b>서버를 안 부릅니다</b> — 손에 든 값으로만 그립니다 (7번).
+       위 hmShortToggle 의 쪽지에 적힌 「renderHome 을 다시 부르면 빈 칸으로 돌아온다」 는
+       <b>옛 홈</b> 이야기이고, HOME_V2.paint 는 받아 둔 것을 다시 그릴 뿐입니다.  */
+  try{ if(window.HOME_V2&&HOME_V2.on&&HOME_V2.on())HOME_V2.paint(); }catch(e2){}
+  /* ★ <b>단추 이름도 같이</b> — 켜 놓고도 「🗜 짧게」 라고 적혀 있으면 눌러도
+     아무 일이 없는 줄 아십니다. 이름을 짓는 곳은 hmShortBtnHtml 하나이고,
+     여기서는 그 자가 지은 글을 그대로 얹습니다 (5번).                      */
+  try{ var _b=document.getElementById('hmShortBtn');
+       if(_b&&typeof hmShortBtnHtml==='function'){
+         var _d=document.createElement('div'); _d.innerHTML=hmShortBtnHtml();
+         var _n=_d.firstChild;
+         if(_n){ _b.innerHTML=_n.innerHTML; _b.setAttribute('aria-pressed',_n.getAttribute('aria-pressed')||'false'); }
+       } }catch(e3){}
 }
 function hmShortToggle(){
   var on=!hmShortOn();
@@ -39689,6 +40427,7 @@ function hmCliHtml(){
   return h+'</div></div></div>';
 }
 function hmPaint(){
+  hmStepsFresh();                      /* ⚡ 다시 그리기 전에는 새로 짓습니다 (판 X600 · 7번) */
   var a=document.getElementById('hmToday');
   if(a)a.innerHTML=hmTodayHtml();
   /* ✨ 새 오늘 화면(판 X502) — 켠 기기에서만 그 화면도 같이 다시 그립니다(home-v2.js · 꺼져 있으면 아무것도 안 함) */
@@ -39713,6 +40452,8 @@ function hmPaint(){
   try{ if(typeof ccHomePaint==='function')ccHomePaint(); }catch(eCc){}
   /* 📒 이번 달 기록도 같이 — 접촉을 하나 남기면 그 수가 바로 바뀝니다 (판 X130) */
   try{ mlogPaint(); }catch(eMl){}
+  /* 📋 오늘 목록이 몇 분이었는지 남깁니다 — EM 운영센터 「스케줄 체크」 가 「이분 끝」 을 몇 분 중 몇 분 했나로 셉니다 (hmPlanNote 한 곳) */
+  try{ hmPlanNote(); }catch(ePl){}
   /* 📍 <b>곁칸 넷을 어디에 세울지</b> — 오늘 카드를 다시 그리면 그 안의 자리도
      새로 생기므로, 바로 뒤에서 정합니다 (hmSidePlace 한 곳 · 5번). */
   try{ hmSidePlace(); }catch(eSp){}
@@ -47701,7 +48442,7 @@ var AC_ROAD=[
  {r:'DAY 15~28',p:'3~4주',goal:'접촉(TA) · 팩트파인딩(AP)',focus:'약속 만들기 · 질문으로 문제 발견',out:'TA 스크립트 · 상담카드 10건',grow:'연락 → 상담 연결',
   tools:[['fact_find','📝','상담카드·팩트파인딩'],['cs_assist','💬','AI 상담 어시스턴트'],['crm','🗄️','DB 통합 CRM']]},
  {r:'DAY 29~42',p:'5~6주',goal:'보장 풀컨셉',focus:'치료비 통장 · 간병 · 생활위험',out:'보장분석 3건 · 3분 설명',grow:'상품 설명 → 가계 방어 설명',
-  tools:[['bojang','📑','AI 보장분석'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']]},
+  tools:[['bojang','📑','전&후 만들기 · AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']]},
  {r:'DAY 43~56',p:'7~8주',goal:'저축 풀컨셉',focus:'현금흐름 · 목적자금 · 세금 · 유동성',out:'8통장 진단 5건 · 목적별 설계표',grow:'수익률 중심 → 목적 중심',
   tools:[['wallets','🗺️','8통장 진단지도'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']]},
  {r:'DAY 57~70',p:'9~10주',goal:'연금 · 투자 · 재무지도',focus:'위험성향 · 노후 · 보장과 저축 연결',out:'풀컨셉 제안서 1건',grow:'상품 판매 → 삶의 순서 설계',
@@ -47746,7 +48487,7 @@ var AC_WEEKS=[
   study:'진단 · 수술 · 치료 · 소득공백 구조',
   out:'보장분석 3건 · 3분 설명 · 사례 2개',criterion:'보장을 담보가 아니라 가계 방어 구조로 설명한다',
   crm:'AI 보장분석으로 기존계약의 강점을 먼저 정리하고, 치료비 지급지도로 "언제 얼마가 필요한가"를 보여 줍니다.',
-  tools:[['bojang','📑','AI 보장분석'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']],
+  tools:[['bojang','📑','전&후 만들기 · AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']],
   todo:['보장분석 3건 실행 후 고객 365일에 저장','치료비 지급지도로 소득공백 설명 연습','기존계약 강점을 먼저 말하는 순서 지키기']},
 
  {n:6,stage:'보장Ⅱ',topic:'실손 · 간병 · 재가급여 · 생활위험',
@@ -47806,7 +48547,7 @@ var AC_STUDY=[
  ['접촉 TA','첫 멘트·거절 대응·재접촉',3,'cs_assist','AI 상담 어시스턴트'],
  ['팩트파인딩','소득·가족·보장·걱정·우선순위',4,'fact_find','상담카드·팩트파인딩'],
  ['치료비 통장','암·뇌·심 진단/수술/치료/소득공백',5,'treatpay','치료비 지급지도'],
- ['보장분석','강점·공백·중복·구조위험',5,'bojang','AI 보장분석'],
+ ['보장분석','강점·공백·중복·구조위험',5,'bojang','전&후 만들기 · AI 리포트'],
  ['생활보장','실손·간병·재가·운전자·화재',6,'ref_kcd','질병코드·특약'],
  ['청구 실무','지급명세서·서류·부지급 대응',6,'claims','청구·사후관리'],
  ['현금흐름','소득·지출·비상금·부채·저축여력',7,'wallets','8통장 진단지도'],
@@ -48400,7 +49141,7 @@ var MAN_CASE=[
   s:['<b>AI 보장분석</b>에 PDF 를 올립니다 — 계약과 담보가 그대로 섭니다.',
      '숫자가 이상하면 <b>보험 해석</b>에서 담보 하나하나를 봅니다.',
      '고객에게 보여 줄 것은 <b>비포&애프터</b>로 만듭니다.'],
-  c:[['bojang','📑','AI 보장분석'],['interpret','🧠','보험 해석'],['frmake','🔀','보장분석 전&후 만들기']],
+  c:[['bojang','📑','전&후 만들기 · AI 리포트'],['interpret','🧠','보험 해석'],['frmake','🔀','보장분석 전&후 만들기']],
   t:'가지고 계신 보장분석 PDF 를 하나 올려 보십시오. <b>읽은 값 표로</b> 를 눌러 원문과 견줘 보시면, 무엇을 읽고 무엇을 못 읽었는지 그대로 보입니다.'},
 
  {k:'reorg',ic:'🔄',w:'「보험을 정리하고 싶다」 고 한다',
@@ -48720,7 +49461,7 @@ function manFlow(){
   var h='<div style="font-size:var(--t6);color:var(--t-ink);line-height:1.7">APEX YUN PRO 는 <b>‘보험을 파는 설계사가 아닌, 삶을 설계하는 설계사’</b>를 위한 올인원 워크스페이스입니다. 상담 준비 → 상담 → 설계·시각화 → 클로징 → 청구·사후관리 → 콘텐츠까지 한 흐름으로 씁니다. <b>메뉴 갈래가 이 흐름 순서대로</b> 놓여 있습니다 — 위에서 아래로 내려가면 그게 하루입니다.</div>';
   h+=manUL([
     '<b>아침 (15분)</b> · 🌅 하루 시작 · '+manChip('home','🏠','홈')+'에서 오늘 할 일과 팔로업을 봅니다. '+manChip('airep','🧭','TFA 업무관리')+'에서 오늘 터치할 사람이 뜹니다. 리더는 '+manChip('report','📊','대표 브리핑')+'으로 팀 상태를 확인합니다.',
-    '<b>상담 전 (20분)</b> · 🗂 내 고객 → 🛡 증권 분석 · '+manChip('clients','🗂️','고객 365일')+'에서 지난 기록을 확인하고, '+manChip('bojang','📑','AI 보장분석')+'에 증권 PDF 를 넣어 <b>19~21장짜리 리포트</b>를 뽑습니다. 더 파고들 때 '+manChip('interpret','🧠','보험 해석')+' · '+manChip('treatpay','💉','치료비 지급지도')+' · '+manChip('wallets','🗺️','8통장 지도')+'.',
+    '<b>상담 전 (20분)</b> · 🗂 내 고객 → 🛡 증권 분석 · '+manChip('clients','🗂️','고객 365일')+'에서 지난 기록을 확인하고, '+manChip('bojang','📑','전&후 만들기 · AI 리포트')+'에 증권 PDF 를 넣어 <b>19~21장짜리 리포트</b>를 뽑습니다. 더 파고들 때 '+manChip('interpret','🧠','보험 해석')+' · '+manChip('treatpay','💉','치료비 지급지도')+' · '+manChip('wallets','🗺️','8통장 지도')+'.',
     /* 🧭 판 X350 — 짧게(check-read 80자). */
     '<b>상품 고를 때</b> · '+manChip('insight','🧭','상품전략기')+'에서 이번 달 신상품·추천 순위를 봅니다.',
     '<b>상담 중</b> · 💬 상담 도구 · '+manChip('wallets','🗺️','8통장 진단')+'으로 현황을 짚고, '+manChip('cs_needs','⚡','니즈 시뮬레이터')+' · '+manChip('cs_assist','💬','AI 어시스턴트')+'로 니즈를 환기한 뒤 '+manChip('finance','📊','재무설계 계산기')+'의 <b>팩트파인딩 → 재무설계 PPT</b>를 한 장씩 넘기며 설명하고, '+manChip('frmake','🔀','보장분석 전&후 만들기')+'로 전후를 보여줍니다.',
@@ -48728,7 +49469,7 @@ function manFlow(){
     '<b>계약하면</b> · '+manChip('myperf','✍️','내 업적 입력')+'에 한 번 넣습니다.',
     /* 💬 판 X275 — 상황마다 보낼 문자를 한자리에서 (보낼 말 모음). */
     '<b>상담 후</b> · 📁 계약·청구 · '+manChip('katalk','💬','제안서 카톡설명')+'으로 요약을 발송(준법 확인)하고, '+manChip('saybook','💬','보낼 말 모음')+'에서 그 상황에 맞는 문자를 골라 보냅니다. '+manChip('contracts','📜','계약관리 판단')+' · '+manChip('endorse','✍️','배서 안내서')+'로 후속 처리합니다.',
-    '<b>청구 발생 시</b> · '+manChip('claims','🧾','청구·사후관리')+'에서 접수하고 '+manChip('med_silbi','🧮','AI 실비계산기')+' · '+manChip('med_disclosure','📋','알릴의무 필터')+'로 점검합니다.',
+    '<b>청구 발생 시</b> · '+manChip('claims','🧾','청구·사후관리')+'에서 접수하고 '+manChip('med_silbi','🧮','AI 실비계산기')+' · '+manChip('med_disclosure','🩺','알릴의무/보험금찾아줌')+'로 점검합니다.',
     '<b>저녁 (마케팅 20분)</b> · ✍️ 콘텐츠 제작 · '+manChip('blog','📝','블로그')+' · '+manChip('threads','🧵','Threads')+' · '+manChip('insta','📸','인스타')+'로 콘텐츠 하나를 만들고, '+manChip('simui','🛡️','외부글 심의필터')+'로 준법 통과 후 발행합니다.'
   ]);
   h+='<div style="background:var(--t-bg-b);border:1px solid var(--t-line-b);border-radius:11px;padding:11px 13px;margin-top:9px;font-size:var(--t6);color:var(--t-point-d);line-height:1.68">왼쪽 메뉴는 <b>늘 펴져 있습니다</b> — 접히지 않습니다. 칸이 많으니 <b>아래로 내려</b> 보시고, 자주 쓰는 것은 이름 옆 <b>☆</b> 를 눌러 맨 위 즐겨찾기 띠에 올려 두십시오. 그래도 없으면 <b>요금 등급</b>이나 <b>직급</b> 때문입니다.</div>';
@@ -48750,7 +49491,7 @@ var MAN_MAP=[
      chips:[['clients','🗂️','고객 365일'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
      how:'고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
     {no:4,ic:'🛡',cat:'증권 분석',when:'만나기 전, 혼자 뜯어볼 때',
-     chips:[['bojang','📑','AI 보장분석'],['frmake','🔀','보장분석 전&후 만들기'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
+     chips:[['bojang','📑','전&후 만들기 · AI 리포트'],['frmake','🔀','보장분석 전&후 만들기'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
      how:'증권을 받아서 분석하고 제안서까지 만드는 전 과정입니다. 열 개가 한 칸에 모여 있어 왔다 갔다 하지 않습니다. 부족한 담보가 나오면 한장 보험료 비교로 어느 회사가 그 담보를 제일 싸게 주는지 바로 봅니다.'},
     {no:5,ic:'💬',cat:'상담 도구',when:'고객 앞에서 쓸 때',
      chips:[['cs_assist','💬','AI 상담 어시스턴트'],['cs_needs','⚡','니즈 시뮬레이터'],['ins_asst','🩺','보험 비서'],['cs_gso','🤖','금소법 AI'],['kijun','📏','보험의 기준 · 셀프 점검'],['utphoto','📸','비대면 상담사진·멘트'],['fp_deck','📊','재무&보장 상담자료'],['dz_guide','🩺','질병 보험가이드'],['mikki_talk','🎣','미끼상품&접촉전략'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']],
@@ -48759,10 +49500,10 @@ var MAN_MAP=[
      chips:[['inv_stock','📈','주식관리'],['inv_fund','💠','펀드관리'],['inv_perf','📐','성과·자산배분'],['inv_econ','🌡️','경제동향 실시간']],
      how:'고객 계좌의 평가손익·수익률을 보고, 목표 도달과 손절선 이탈을 먼저 알려 줍니다. 성과·자산배분에서는 입출금이 섞여도 정확한 수익률(XIRR)과 목표 비중 대비 조정안을 냅니다. <b>주문은 넣지 않습니다</b> — 실제 매매는 토스 앱에서 직접 하시고, 여기서는 근거와 설명 문장을 만듭니다.'},
     {no:7,ic:'📁',cat:'계약·청구',when:'만난 뒤',
-     chips:[['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['med_disclosure','📋','알릴의무 필터']],
+     chips:[['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
      how:'계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
     {no:8,ic:'🔎',cat:'자료 조회',when:'언제든 꺼내 볼 때',
-     chips:[['ref_jeonsan','🏢','보험사 전산'],['ref_underwrite','⚠️','예외질환 인수확인'],['ref_kcd','📕','질병코드·특약'],['ref_surgery','🔪','수술명 검색'],['ref_hira','🔗','심평원'],['ref_hidden','💰','숨은보험금찾기']],
+     chips:[['ref_jeonsan','🏢','보험사 전산'],['ref_kcd','📕','질병코드·특약'],['ref_surgery','🔪','수술명 검색'],['ref_hira','🔗','심평원']],
      how:'전산 로그인·질병코드·수술명·인수 조회를 한 곳에서 엽니다. 예전에 두 칸으로 흩어져 있던 것을 모았습니다.'},
     {no:9,ic:'🏭',cat:'법인 컨설팅',when:'사업자·법인 고객일 때',
      chips:[['biz_diag','🧭','사업자 진단'],['biz_fund','🏦','정책자금'],['biz_tax','🧾','세금컨설팅'],['biz_ins','☂️','보험 솔루션'],['biz_retire','🪙','퇴직금 관리'],['biz_staff','👥','직원관리']],
@@ -48925,7 +49666,7 @@ function manFrame(){
 function manProcess(){
   var h='<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.6;margin-bottom:4px">모든 상담은 이 5단계를 따릅니다. 신입에게는 <b>답만 주지 말고 “왜 이 질문을 하는지”</b>를 함께 가르칩니다. 고객의 핵심 문제는 <b>최대 3개</b>로 요약합니다.</div>';
   h+=manStepBox(1,'관계·신뢰 (라포)','상담의 목적을 함께 합의합니다. 파는 자리가 아니라 “현재를 점검하고 빈틈을 함께 찾는 자리”임을 정합니다.');
-  h+=manStepBox(2,'현황 파악','증권·현금흐름·건강을 확인합니다. '+manChip('clients','🗂️','고객 365일')+manChip('interpret','🧠','보험 해석')+manChip('bojang','📑','AI 보장분석')+' <span style="color:var(--t-sub)">— 기존 계약의 강점을 먼저 인정합니다.</span>');
+  h+=manStepBox(2,'현황 파악','증권·현금흐름·건강을 확인합니다. '+manChip('clients','🗂️','고객 365일')+manChip('interpret','🧠','보험 해석')+manChip('bojang','📑','전&후 만들기 · AI 리포트')+' <span style="color:var(--t-sub)">— 기존 계약의 강점을 먼저 인정합니다.</span>');
   h+=manStepBox(3,'핵심 문제 3개로 요약','8통장 지도로 빈틈을 뽑아 <b>가장 중요한 문제 3개</b>로 정리합니다. '+manChip('wallets','🗺️','8통장 진단지도')+' <span style="color:var(--t-sub)">— 많이 나열하지 않고 우선순위를 정합니다.</span>');
   h+=manStepBox(4,'설계·시각화','문제를 숫자와 그림으로 “보이게” 만듭니다. '+manChip('finance','📊','재무설계 계산기')+manChip('frmake','🔀','보장분석 전&후 만들기')+manChip('treatpay','💉','치료비 지급지도')+' <span style="color:var(--t-sub)">— A/B/C 대안을 제시하고 고객이 고르게 합니다.</span>');
   h+=manStepBox(5,'클로징·사후관리 약속','결정을 정리해 발송하고 사후관리를 약속합니다. '+manChip('katalk','💬','제안서 카톡설명')+manChip('claims','🧾','청구·사후관리')+' <span style="color:var(--t-sub)">— 발송 전 준법감시 확인. 고위험 제안은 본부장 승인 후 발송.</span>');
@@ -48945,7 +49686,7 @@ function manClaimSop(){
     '접수 → 담보 확인 → 필요서류 안내 → 청구 → 지급 확인 → 사후관리 기록 순으로 진행합니다. '+manChip('claims','🧾','청구·사후관리'),
     '<b>입금 알림만으로 담보를 추정하지 않습니다.</b> 지급명세서로 지급 사유·담보를 확인합니다.',
     '실제 지급사례는 <b>‘지급 보장’ 표현 금지</b>. 동의·검증등급·준법상태가 있는 사례만 사용하고, raw 증거 이미지는 공개 배포하지 않습니다.',
-    '한 번의 치료에서 실손과 여러 정액특약이 각각 작동할 수 있음을 사례로 설명합니다. '+manChip('med_silbi','🧮','AI 실비계산기')+manChip('med_disclosure','📋','알릴의무 필터'),
+    '한 번의 치료에서 실손과 여러 정액특약이 각각 작동할 수 있음을 사례로 설명합니다. '+manChip('med_silbi','🧮','AI 실비계산기')+manChip('med_disclosure','🩺','알릴의무/보험금찾아줌'),
     '<b>납입면제</b> 등은 보험금 지급과 별도로 “장기 현금흐름을 지킨 재무 성과”로 기록·관리합니다.'
   ]);
 }
@@ -49160,7 +49901,7 @@ function manLead(){
     '<b>전화를 안 건다</b> · 이유는 셋입니다 — 시간이 없다 / 걸 데가 없다 / 걸기가 두렵다. <b>어느 쪽인지부터 가릅니다.</b> 시간이면 콜 시간을 고정하고, 걸 데가 없으면 미접촉 DB 를 같이 열고, 두려우면 옆에서 한 통을 같이 듣습니다(끼어들지 않습니다).',
     '<b>통화는 도는데 약속이 없다</b> · 통화량 문제가 아니라 <b>첫 30초</b>입니다. 실제로 어떻게 여는지 말해보게 합니다. "언제 시간 되세요"로 묻고 있으면 그게 원인입니다 — <b>두 개 중 고르게</b> 바꿉니다.',
     '<b>약속은 잡히는데 못 만난다</b> · 잡은 날과 만나는 날 사이가 <b>5일</b>을 넘으면 절반이 사라집니다. 당일 확인 문자, 전날 한 번 더.',
-    '<b>상담은 하는데 안 넘어간다</b> · 대개 설명이 깁니다. <b>고객이 말한 걱정 하나</b>로 좁히고 '+manChip('bojang','📑','AI 보장분석')+' · '+manChip('frmake','🔀','보장분석 전&후 만들기')+'로 그 하나만 눈에 보이게 만듭니다. 상품을 더 넣지 않습니다 — 선택지가 늘면 결정이 미뤄집니다.'
+    '<b>상담은 하는데 안 넘어간다</b> · 대개 설명이 깁니다. <b>고객이 말한 걱정 하나</b>로 좁히고 '+manChip('bojang','📑','전&후 만들기 · AI 리포트')+' · '+manChip('frmake','🔀','보장분석 전&후 만들기')+'로 그 하나만 눈에 보이게 만듭니다. 상품을 더 넣지 않습니다 — 선택지가 늘면 결정이 미뤄집니다.'
   ]);
 
   h+='<div style="font-weight:800;color:var(--t-ink);font-size:var(--t6);margin:16px 0 4px">대화 원칙 4가지</div>';
@@ -51112,13 +51853,13 @@ var RT_STEP=[
    {s:'무엇부터 물어볼지 모르겠습니다',w:'만나기 전날',tab:'fact_find',tn:'상담카드·팩트파인딩',
     how:'네 칸을 미리 열어 둡니다. 화면에 있는 순서대로 물으면 됩니다. 외울 필요가 없습니다.',
     out:'질문 순서'},
-   {s:'증권을 받았습니다',w:'받은 그 자리',tab:'bojang',tn:'AI 보장분석',
+   {s:'증권을 받았습니다',w:'받은 그 자리',tab:'bojang',tn:'전&후 만들기 · AI 리포트',
     how:'사진을 올리면 어떤 담보가 있고 어디가 비었는지 정리됩니다. 그 자리에서 판단은 하지 않습니다. 읽어만 줍니다.',
     out:'보장 분석표'},
-   {s:'건강 이야기가 나왔습니다',w:'상담 중',tab:'med_disclosure',tn:'알릴의무 필터',
+   {s:'건강 이야기가 나왔습니다',w:'상담 중',tab:'med_disclosure',tn:'알릴의무/보험금찾아줌',
     how:'알려야 하는 내용인지 먼저 확인합니다. 가입이 되는지는 다음 화면에서 봅니다. 임의로 판단하지 않습니다.',
     out:'고지 안내'},
-   {s:'치료 이력이 걸릴 것 같습니다',w:'고지 확인 뒤',tab:'ref_underwrite',tn:'예외질환 인수확인',
+   {s:'치료 이력이 걸릴 것 같습니다',w:'고지 확인 뒤',tab:'med_disclosure',tn:'알릴의무/보험금찾아줌',
     how:'미리 확인합니다. 청약을 넣고 나서 알면 고객이 먼저 마음을 접습니다.',
     out:'인수 가능 여부'},
    {s:'들은 것을 어디에 적어야 하나요',w:'헤어지고 10분 안',tab:'fact_find',tn:'상담카드·팩트파인딩',
@@ -53200,7 +53941,7 @@ var HX_SQL={
   "end;",
   "$$;",
   "",
-  "revoke all on function public.recruits_purge(int) from public;",
+  "revoke all on function public.recruits_purge(int) from public, anon;   /* 판 X586 — Supabase 는 anon 에게 따로 준다 */",
   "grant execute on function public.recruits_purge(int) to authenticated;",
   "",
   "/* schema_version 은 적지 않는다. 메인은 47 이후로 이 값을 더 이상",
@@ -53271,7 +54012,7 @@ var HX_SQL={
   "end;",
   "$$;",
   "",
-  "revoke all on function public.recruits_assign(uuid[], uuid) from public;",
+  "revoke all on function public.recruits_assign(uuid[], uuid) from public, anon;   /* 판 X586 */",
   "grant execute on function public.recruits_assign(uuid[], uuid) to authenticated;",
   "",
   "/* schema_version 은 적지 않는다. 메인은 47 이후로 이 값을 더 이상",
@@ -54414,6 +55155,48 @@ var HX_SQL={
   "create policy claims_mine_admin on public.claims for all",
   "  using (public.is_my_client_or_admin(client_id))",
   "  with check (public.is_my_client_or_admin(client_id));",
+  "",
+  "/* 🔒 <b>로그인 안 한 사람(anon)은 이 두 자를 못 부르게</b> (판 X586 · 라이브는 migration_86 · 판 X575)",
+  "   Supabase 는 새 함수를 만들면 anon 에게 실행권을 따로 직접 준다 — grant … to authenticated 만",
+  "   적으면 anon 도 그대로 부른다. 그래서 「from public, anon」 을 같이 회수한다.",
+  "   위 규칙 일곱은 몸에서 is_my_client 를 부르므로 로그인한 사람에게만 건다 — 안 그러면",
+  "   anon 이 그 표를 만질 때 빈 답 대신 「함수 권한 없음」 오류가 난다. 조건은 안 바꾸고 역할만 좁힌다. */",
+  "revoke execute on function public.is_my_client(uuid)          from public, anon;",
+  "revoke execute on function public.is_my_client_or_admin(uuid) from public, anon;",
+  "alter policy policies_mine        on public.policies  to authenticated;",
+  "alter policy documents_mine       on public.documents to authenticated;",
+  "alter policy proposals_mine       on public.proposals to authenticated;",
+  "alter policy coverage_docs_read   on storage.objects  to authenticated;",
+  "alter policy coverage_docs_insert on storage.objects  to authenticated;",
+  "alter policy coverage_docs_update on storage.objects  to authenticated;",
+  "alter policy coverage_docs_delete on storage.objects  to authenticated;",
+  "",
+  "/* 👥 <b>지점장(leader)은 같은 팀원 고객을 고칠 수 있게</b> (판 X605 · 라이브는 migration_87 · 사장님 말씀 2026-11-29 「고칠 수 있게」 · 「바꿔」)",
+  "   있던 규칙은 한 자도 안 고치고 「지점장 · 같은 팀」 규칙 일곱을 더한다(permissive 라 OR 로 합쳐짐).",
+  "   팀원인지 = is_my_teammate(uuid) 하나 — 읽기 규칙이 쓰는 그 자. pipeline_save(목표 계약금액 등)는 이미 같은 팀 지점장 허용.",
+  "   안 여는 것(2026-10-22 원칙): 계약 · 제안서 · 증권 파일 = 본인만 · 청구 = 본인 · 관리자 · saved_reports 는 client_meta 만 · 지우기는 그대로. */",
+  "drop policy if exists dbs_update_leader_team on public.dbs;",
+  "create policy dbs_update_leader_team on public.dbs for update to authenticated",
+  "  using (public.is_my_teammate(assigned_to)) with check (public.is_my_teammate(assigned_to));",
+  "drop policy if exists calls_insert_leader_team on public.calls;",
+  "create policy calls_insert_leader_team on public.calls for insert to authenticated",
+  "  with check (created_by = auth.uid() and exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists calls_update_leader_team on public.calls;",
+  "create policy calls_update_leader_team on public.calls for update to authenticated",
+  "  using (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)))",
+  "  with check (exists (select 1 from public.dbs d where d.id = calls.db_id and public.is_my_teammate(d.assigned_to)));",
+  "drop policy if exists clients_update_leader_team on public.clients;",
+  "create policy clients_update_leader_team on public.clients for update to authenticated",
+  "  using (public.is_my_teammate(advisor_id)) with check (public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_read on public.saved_reports;",
+  "create policy saved_reports_meta_leader_read on public.saved_reports for select to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_update on public.saved_reports;",
+  "create policy saved_reports_meta_leader_update on public.saved_reports for update to authenticated",
+  "  using (kind = 'client_meta' and public.is_my_teammate(advisor_id)) with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
+  "drop policy if exists saved_reports_meta_leader_insert on public.saved_reports;",
+  "create policy saved_reports_meta_leader_insert on public.saved_reports for insert to authenticated",
+  "  with check (kind = 'client_meta' and public.is_my_teammate(advisor_id));",
   "",
   "insert into public.app_config(key, value)",
   "values ('schema_version', '48')",
@@ -57733,6 +58516,7 @@ var TAB_ELSEWHERE={insta:{
   go:'biz_news', b:'📅 오늘의 카드뉴스로'}};
 function tabElsewhereHtml(tab){
   var e=TAB_ELSEWHERE[tab]; if(!e)return '';
+  if(typeof e.html==='function')return e.html();   /* 보장분석 전&후 세 칸 띠 (app/ba-pd.js) */
   return '<div class="notice" style="margin:0 0 14px"><b>'+e.t+'</b><br>'+e.d+
     '<div class="btn-row" style="margin-top:9px"><button type="button" class="btn btn-primary" '+
     'style="padding:6px 12px;font-size:var(--t6)" onclick="go(\''+e.go+'\')">'+e.b+'</button></div></div>';
@@ -71459,7 +72243,7 @@ function osLandingJourney(){
 }
 function osLoginGateHtml(){
   var logo='<svg viewBox="0 0 240 220" fill="#fff" style="width:38px;height:36px" aria-hidden="true"><path d="M120 26 212 190 168 190 120 104 72 190 28 190Z"/><path d="M120 120 176 214 146 214 120 168 94 214 64 214Z"/></svg>';
-  var chips=['치료비 통장','AI 보장분석','제2의 두뇌','정책자금','90일 아카데미'];
+  var chips=['치료비 통장','보장분석 전&후','제2의 두뇌','정책자금','90일 아카데미'];
   var chipH='';for(var i=0;i<chips.length;i++){chipH+='<span style="font-size:var(--t6);font-weight:700;background:rgba(255,255,255,.15);padding:5px 11px;border-radius:999px">'+esc(chips[i])+'</span>';}
   var loginCard='<div style="background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);padding:26px 24px;width:100%;max-width:380px;box-sizing:border-box">'+
     '<div style="font-size:var(--t3);font-weight:800;color:var(--t-ink);margin-bottom:4px">로그인 후 이용하세요</div>'+
@@ -74681,7 +75465,7 @@ function osQuickGuideBody(){
   var member=[
     ['🤖','APEX 자비스 모드 — 막히면 여기','화면 전부가 한 장에 있습니다. 서랍(☰) 안내 칸의 파란 칸. 막히는 것을 적으면 「자비스」가 순서를 짜서 지도에 불을 켜 주고, 듣기 싫어도 짚어야 할 말까지 해 줍니다. 🎤 를 누르면 말로 물어봐도 됩니다.'],
     ['🧠','윤시현의 두뇌 — 막힘 없는 상담','상담이 막히면 질문만 입력 → 약관·화법·전략을 즉답. "지식 추가"에 내 노하우를 넣을수록 더 나처럼 답합니다.'],
-    ['📑','AI 보장분석','고객 증권을 올리면 담보 공백·중복을 찾아 1:1 리포트. 리모델링 상담의 결정적 무기.'],
+    ['📑','보장분석 전&후 · AI 리포트','고객 증권을 올리면 담보 공백·중복을 찾아 1:1 리포트. 리모델링 상담의 결정적 무기.'],
     ['📝','고객 상담카드','상담 현장에서 정보를 한 장으로 취합 → AI 니즈분석·상담지 인쇄까지.'],
     ['📊','재무설계 계산기','은퇴자금·필요보장액을 즉석 계산 → "숫자로" 니즈를 확정.'],
     ['🃏','카드뉴스·블로그','이미지만 넣으면 5장 카드뉴스, 주제만 넣으면 SEO 블로그가 자동.'],
@@ -75967,7 +76751,7 @@ function osRepListLoad(){var sb=osClient(),host=$('oscReps');if(!sb||!OSC.curren
    ⚠ 여기가 둘이면 한쪽만 고쳐집니다. 실제로 그랬습니다 — 목록 이름표는 'baba' 만
      알고 담는 쪽은 'ba_state' 라, 서류 탭에 날 이름 <b>📄 ba_state</b> 가 떴습니다.
    ★ <b>모르는 갈래는 그대로 적습니다</b> — 지어내지 않습니다 (1번).            */
-var OS_REP_NAME={bojang:'📑 AI 보장분석',baba:'🔄 보장분석 전·후',
+var OS_REP_NAME={bojang:'📑 전&후 · AI 리포트',baba:'🔄 보장분석 전·후',
                  finance:'📊 재무설계',consult:'🎯 컨설팅',fact_find:'📝 상담카드'};
 try{ OS_REP_NAME[CHK_KIND]='🔄 보장분석 전·후'; }catch(eRK){}
 function osRepKindName(k){ return OS_REP_NAME[k]||('📄 '+(k||'자료')); }
@@ -76276,6 +77060,8 @@ function cmRealSet(id,v){
   v=(''+(v||'')).replace(/^\s+|\s+$/g,'');
   if(v)o[id]=v.slice(0,20);else delete o[id];
   cmLSSet('apex_cli_real_'+cmWho(),o);
+  /* 👤 판 X584 — 폰 · PC 가 같은 실명을 보게 내 설정 한 줄(user_prefs · 그 사람 줄만)에도 — 새 오늘 화면이 없으면 예전처럼 이 기기에만 */
+  try{ if(window.HOME_V2&&typeof HOME_V2.prefPut==='function')HOME_V2.prefPut('real',o); }catch(e){}
 }
 /* 🙌 <b>소개해 주신 분의 실명</b> — 고객 실명과 <b>똑같이</b> 이 기기에만
    둡니다 (3번). 서버에는 고객 번호(ref) 나 가린 이름(refx) 만 갑니다. */
@@ -76512,6 +77298,7 @@ function cmRrnBirth(v){
 function cmName(c){
   if(!c)return '';
   var r=cmRealOf(c.id);
+  if(!r)try{ r=cmDbRealOf(c); }catch(e){ r=''; }   /* 👤 판 X585 — 배정 DB 의 실명(이어진 줄 · 딱 한 분) */
   return r||c.name_masked||'(이름 없음)';
 }
 
@@ -77520,32 +78307,33 @@ function ccMsgWhy(id){
   return {k:'plain',idle:idle};
 }
 function ccMsgText(id){
+  /* 판 X533 — 사장님 말씀 「모든 멘트들이 고객이 관리받고 있다고 느끼도록 세심하고 따뜻해야해」 — 꼴 다섯 · 고르는 자(ccMsgWhy) ·
+     이름 안 넣음 · 금액 안 넣음 · 안 지킬 약속 안 적음은 그대로(check-ccmsg). 말투만 다듬고 이모지는 줄 끝에 하나씩. */
   var by='';
   try{ by=(OS.profile&&OS.profile.name)||''; }catch(e){}
-  var head='고객님 안녕하세요, '+(by?(by+' 입니다.'):'보험 담당자입니다.');
-  var W=ccMsgWhy(id),body='',tail='궁금하신 것 있으시면 편하게 말씀 주세요.';
+  var head='고객님 안녕하세요 😊 '+(by?(by+' 입니다.'):'보험 담당자입니다.');
+  var W=ccMsgWhy(id),body='',tail='궁금하신 것 있으시면 언제든 편하게 말씀 주세요.';
   if(W.k==='bd'){
-    head='고객님 안녕하세요, '+(by?(by+' 입니다.'):'보험 담당자입니다.');
-    body=(W.d===0?'오늘 생신이시지요. 축하드립니다.'
-                 :('곧 생신이시지요('+W.d+'일 남았습니다). 미리 축하드립니다.'))+
-         '\n\n한 해 잘 보내시길 바랍니다.';
-    tail='따로 챙겨 드릴 것이 있는지도 한 번 살펴 두겠습니다.';
+    body=(W.d===0?'오늘 생신이시지요? 🎂 진심으로 축하드립니다.'
+                 :('곧 생신이시지요('+W.d+'일 남았습니다) 🎂 미리 축하드립니다.'))+
+         '\n\n올 한 해도 건강하고 좋은 일만 가득하시길 바랄게요 🍀';
+    tail='따로 챙겨 드릴 것이 있는지도 한 번 살펴 둘게요 🙂';
   }else if(W.k==='next'){
-    body='지난번에 말씀드린 「'+W.what+'」 건으로 연락드립니다.'+
+    body='지난번에 말씀드린 「'+W.what+'」 건으로 연락드려요 📌'+
          (W.due?('\n'+W.due+'까지 정리해 두기로 했던 그 건입니다.'):'')+
-         '\n\n편하신 시간 알려 주시면 그때 맞춰 드리겠습니다.';
+         '\n\n편하신 시간 알려 주시면 그때 맞춰 드릴게요 🙂';
   }else if(W.k==='news'){
     var L=(typeof NLIVE!=='undefined'&&NLIVE.items)?NLIVE.items:[],it=L[W.i]||{};
-    body=(W.idle!=null&&W.idle>=60?'오랜만에 인사드립니다.\n\n':'잘 지내고 계신지요.\n\n')+
-         '고객님께 해당될 수 있는 소식이 있어 전해 드립니다.\n· '+(it.t||'')+
+    body=(W.idle!=null&&W.idle>=60?'오랜만에 인사드립니다 🙂\n\n':'잘 지내고 계신지요? 🙂\n\n')+
+         '고객님께 도움이 될 만한 소식이 있어 전해 드려요 📰\n· '+(it.t||'')+
          (it.s?('\n  (출처 '+it.s+')'):'');
   }else if(W.k==='long'){
-    body='그동안 연락이 뜸했습니다. 죄송합니다.\n\n'+
-         '바뀐 것이 있으신지, 지금 보장이 그대로 맞는지 한 번 봐 드리고 싶습니다.';
-    tail='통화 편하신 시간만 알려 주시면 제가 맞추겠습니다.';
+    body='그동안 연락이 뜸했습니다. 죄송해요 🙏\n\n'+
+         '바뀐 것이 있으신지, 지금 보장이 그대로 맞는지\n한 번 꼼꼼히 봐 드리고 싶어요.';
+    tail='통화 편하신 시간만 알려 주시면 제가 맞출게요 🙂';
   }else{
     /* <b>아는 것이 없을 때</b> — 짧게 끝냅니다. 안 지킬 약속을 안 적습니다 (1번) */
-    body='잘 지내고 계신지요.';
+    body='잘 지내고 계신지요? 안부 여쭤요 🙂';
   }
   return head+'\n\n'+body+'\n\n'+tail;
 }
@@ -80816,39 +81604,65 @@ var MST_QUARTER={ic:'📞', t:'석 달 점검 전화', cat:'ins', kind:'call',
       '다녀오신 일이 있으면 청구되는 것이 있는지 제가 대신 살펴보겠습니다.'};
 /* 전화 없는 달 — 짧은 문자 한 통. 주제는 <b>차례로 돌립니다</b> — 같은 말을
    석 달 내리 보내면 읽지 않습니다. 기사는 mstNews 가 cat 으로 붙입니다(9번). */
+/* 판 X533 — 사장님 말씀 (2026-11-24) 「줄맞춤과 이모지로 깔끔하게 · 고객이 관리받고 있다고 느끼도록 세심하고 따뜻하게」 —
+   여덟 안부 글(say)을 다듬었습니다. 주제 · 까닭(why) · 차례는 그대로, 금액 · 상품 · 보장 약속은 안 넣습니다. */
 var MST_TOUCH=[
  {ic:'🧾', t:'청구는 사진 한 장으로', cat:'ins',
   why:'받을 돈을 놓친 고객은 보험이 쓸모없다고 느낍니다. 청구를 도와 드린 고객이 오래 갑니다.',
-  say:'고객님, 안녕하세요. 혹시 그사이 병원 다녀오신 일 있으시면 영수증이나 진료비 세부내역 사진만 보내 주세요.\n' +
-      '청구되는 것이 있는지 제가 대신 살펴보겠습니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '혹시 그사이 병원 다녀오신 일 있으셨나요? 🏥\n' +
+      '\n' +
+      '영수증이나 진료비 세부내역 사진만 보내 주시면\n' +
+      '청구되는 것이 있는지 제가 대신 꼼꼼히 살펴볼게요 📋\n' +
+      '작은 금액도 놓치지 않게 챙겨 드릴게요 🙂'},
  {ic:'💳', t:'보험료 잘 빠지는지', cat:'econ',
   why:'통장·카드를 바꾸고 자동이체를 안 옮기면 미납이 쌓여 계약이 끊깁니다.',
-  say:'고객님, 안녕하세요. 이번 달도 보험료가 정상으로 빠졌는지 한 번만 봐 주세요.\n' +
-      '통장이나 카드를 바꾸셨으면 말씀만 주시면 제가 같이 바꿔 드리겠습니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '이번 달 보험료가 잘 빠졌는지 한 번만 봐 주세요 💳\n' +
+      '\n' +
+      '통장이나 카드를 바꾸셨다면 말씀만 주세요.\n' +
+      '제가 같이 바꿔 드릴게요 🙂'},
  {ic:'📰', t:'전할 소식 하나', cat:'econ',
   why:'용건 없는 연락이 관계를 잇습니다. 붙일 기사는 「고객에게 전할 뉴스」에서 실제로 받아 둔 것만 붙습니다.',
-  say:'고객님, 안녕하세요. 요즘 알아 두시면 좋을 소식이 있어 인사 겸 보내 드립니다.\n' +
-      '궁금하신 점 있으시면 편하게 물어봐 주세요.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '요즘 알아 두시면 좋을 소식이 있어 인사 겸 보내 드려요 📰\n' +
+      '\n' +
+      '궁금하신 점 있으시면 언제든 편하게 물어봐 주세요 🙂'},
  {ic:'🩺', t:'건강검진 받으셨는지', cat:'ins',
   why:'검진 결과는 보장을 다시 볼 가장 자연스러운 계기입니다.',
-  say:'고객님, 안녕하세요. 올해 건강검진은 받으셨는지요.\n' +
-      '결과지에 마음 쓰이는 것이 있으면 사진으로 보내 주세요. 지금 보장으로 대비가 되는지 같이 살펴보겠습니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '올해 건강검진은 받으셨는지 궁금해서 연락드려요 🩺\n' +
+      '\n' +
+      '결과지에 마음 쓰이는 것이 있으시면 사진으로 편하게 보내 주세요.\n' +
+      '지금 보장으로 대비가 되는지 같이 살펴볼게요 📋'},
  {ic:'👨‍👩‍👧', t:'가족 안부', cat:'help',
   why:'가족 보장 이야기는 안부에서 시작됩니다. 권하지 말고 「봐 드릴 수 있다」 까지만.',
-  say:'고객님, 안녕하세요. 가족분들도 다 평안하시지요.\n' +
-      '배우자분이나 자녀분 보장이 궁금하시면 언제든 편하게 물어봐 주세요. 보기만 해 드려도 됩니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '가족분들도 다 평안하시지요? 🏡\n' +
+      '\n' +
+      '배우자분이나 자녀분 보장이 궁금하시면 언제든 편하게 물어봐 주세요.\n' +
+      '보기만 해 드려도 괜찮아요 🙂'},
  {ic:'📮', t:'연락처·주소 확인', cat:'help',
   why:'안내문이 엉뚱한 곳으로 가면 갱신·미납 안내를 놓치십니다.',
-  say:'고객님, 안녕하세요. 혹시 이사하셨거나 연락처가 바뀌신 것은 없으시지요.\n' +
-      '보험사 안내문이 다른 곳으로 가면 중요한 안내를 놓치실 수 있어 여쭙습니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '혹시 이사하셨거나 연락처가 바뀌신 것은 없으신가요? 📮\n' +
+      '\n' +
+      '보험사 안내문이 다른 곳으로 가면 중요한 안내를 놓치실 수 있어서 여쭤봐요.\n' +
+      '바뀐 것이 있으면 말씀만 주세요. 제가 정리해 드릴게요 🙂'},
  {ic:'🔎', t:'숨은 보험금 한 번', cat:'ins',
   why:'예전 보험의 안 찾아간 돈을 찾아 드리면, 지금 보험을 지킬 까닭이 하나 더 생깁니다.',
-  say:'고객님, 안녕하세요. 예전에 드신 보험 중에 안 찾아가신 돈이 있는지 한 번 확인해 보시겠어요.\n' +
-      '내보험찾아줌에서 조회되는데, 어려우시면 제가 같이 봐 드리겠습니다.'},
+  say:'고객님, 안녕하세요 😊\n' +
+      '예전에 드신 보험 중에 안 찾아가신 돈이 있는지 한 번 확인해 보시겠어요? 🔎\n' +
+      '\n' +
+      '「내보험찾아줌」에서 조회되는데,\n' +
+      '어려우시면 제가 같이 봐 드릴게요 🙂'},
  {ic:'🍂', t:'계절 안부', cat:'help',
   why:'아무 용건 없는 한 줄이 「이 사람은 계속 챙긴다」 를 남깁니다.',
-  say:'고객님, 안녕하세요. 날씨가 바뀌는 때라 건강 잘 챙기시라고 연락드렸습니다.\n' +
-      '필요하신 것 있으시면 언제든 편하게 연락 주세요.'}
+  say:'고객님, 안녕하세요 😊\n' +
+      '날씨가 바뀌는 때라 건강 잘 챙기시라고 연락드려요 🍂\n' +
+      '\n' +
+      '필요하신 것 있으시면 언제든 편하게 연락 주세요.\n' +
+      '늘 곁에서 챙기겠습니다 🙏'}
 ];
 /* 48개월 표를 <b>한 번</b> 짓습니다 — 화면은 이 표만 읽습니다 */
 var MST_STEPS=(function(){
@@ -80982,27 +81796,42 @@ function mstNews(cat,n){
     if((L[i].cats||[]).indexOf(cat)>=0)out.push(L[i]);
   return out;
 }
+/* ★ 판 X546 — 사장님 말씀 2026-11-23 「고객이 관심있을만한 것들을 뉴스로 보내던」.
+   ⚠ 여기 두 곳이 기사 한 줄에서 <b>.title · .link · .source</b> 를 꺼내고 있었습니다.
+     실제 칸 이름은 nlLoad 가 정하는 <b>.t · .u · .s</b> 입니다 — 그래서 카톡 칸에
+     「제목 없음 · 언론사 미상」 이 찍히고 주소는 #, 「보낼 말 복사」 에는 기사가
+     <b>한 번도 안 붙었습니다</b>(라이브에서 그려 보고 찾았습니다).
+   ★ 칸 이름을 <b>외워 쓰지 않습니다</b> — 꺼내는 곳을 여기 하나로 둡니다 (5번).
+   ★ 못 읽은 줄은 <b>버립니다</b> — 「제목 없음」 을 지어 적지 않습니다 (1번).  */
+function mstArt(it){
+  if(!it)return null;
+  var t=(it.t||'').trim(), u=(it.u||'').trim(), sc=(it.s||'').trim();
+  if(!t||!u)return null;
+  return {t:t,u:u,s:sc,d:it.d||''};
+}
 function mstNewsHtml(cat){
-  var L=mstNews(cat,3),i,h='';
-  if(!L.length)
+  var R=[],i,h='',a;
+  mstNews(cat,3).forEach(function(it){var q=mstArt(it);if(q)R.push(q);});
+  if(!R.length)
     return '<div class="mst-nonews">받아 둔 기사가 <b>아직 없습니다.</b> 지어내지 않습니다 — '+
       '<button type="button" class="mst-lk" onclick="go(\'news_live\')">🌐 고객에게 전할 뉴스</button> '+
       '에서 먼저 모아 주시면 이 자리에 <b>그 기사 그대로</b> 붙습니다.</div>';
   h='<div class="mst-news"><div class="mst-nh">붙일 만한 기사 — 제목·언론사·주소 그대로입니다</div>';
-  for(i=0;i<L.length;i++)
-    h+='<a class="mst-ni" href="'+osEsc(L[i].link||'#')+'" target="_blank" rel="noopener">'+
-       '<b>'+osEsc(L[i].title||'제목 없음')+'</b>'+
-       '<span>'+osEsc(L[i].source||'언론사 미상')+(L[i].d?(' · '+osEsc(String(L[i].d).slice(0,10))):'')+'</span></a>';
+  for(i=0;i<R.length;i++){
+    a=R[i];
+    h+='<a class="mst-ni" href="'+osEsc(a.u)+'" target="_blank" rel="noopener">'+
+       '<b>'+osEsc(a.t)+'</b>'+
+       '<span>'+(a.s?osEsc(a.s):'')+(a.d?((a.s?' · ':'')+osEsc(String(a.d).slice(0,10))):'')+'</span></a>';
+  }
   return h+'</div>';
 }
 /* 보낼 말 — 기사를 고르셨으면 제목·주소를 <b>그대로</b> 뒤에 붙입니다 */
 function mstSay(id,m){
   var st=mstStep(m);
   if(!st)return '';
-  var t=st.say,L=mstNews(st.cat,1);
-  if(L.length&&L[0].link)
-    t+='\n\n[읽어 보실 만한 기사]\n'+(L[0].title||'')+
-       (L[0].source?(' — '+L[0].source):'')+'\n'+L[0].link;
+  var t=st.say,a=mstArt(mstNews(st.cat,1)[0]);
+  /* 기사는 <b>제목 · 언론사 · 주소를 그대로</b> 옮깁니다 — 지어내지 않습니다 (9번) */
+  if(a) t+='\n\n[읽어 보실 만한 기사]\n'+a.t+(a.s?(' — '+a.s):'')+'\n'+a.u;
   return t;
 }
 function mstCopy(id,m){
@@ -81455,7 +82284,10 @@ function renderClientsPage(){
     '</div></div>';
   }
   cmCss();
-  if(OSC.view==='detail'&&OSC.current)return osClientDetailHtml(OSC.current);
+  /* 🖥 판 X608 — PC 는 왼쪽 명단 · 오른쪽 고객 창(cus-v2.js 의 나란히 · 빈 글이면 예전 그대로) */
+  if(OSC.view==='detail'&&OSC.current){ var cwh=osClientDetailHtml(OSC.current); try{ if(typeof cusV2Split==='function'){ var cws=cusV2Split(cwh); if(cws)return cws; } }catch(eSp){} return cwh; }
+  /* 👥 새 고객 목록(시안 9차 · 판 X515 · cus-v2.js) — 빈 글이면 아래 예전 고객 365일 */
+  try{ if(typeof cusV2ListPage==='function'){ var v2l=cusV2ListPage(); if(v2l)return v2l; } }catch(eV2l){}
   /* ⚠ 2026-09-26 · <b>이 화면도 왼쪽 여백이 0</b> 이었습니다. .osc-wrap 은
      폭만 정하고 여백을 안 줍니다 — 찾기 칸도 제목도 화면 끝에 붙습니다.
      ★ 도구 화면 때와 <b>같은 길</b>로 고칩니다 — 여백을 여기서 새로 만들지
@@ -81464,6 +82296,7 @@ function renderClientsPage(){
      ★ check-toolspage 의 「제목이 다른 화면과 같은 자리에서 시작한다」 가
        이 자리를 잡았습니다 — 앞 판에서 만든 자가 바로 일했습니다 (8번). */
   return '<div class="tab-pane on"><div class="osc-wrap">'+
+    ((typeof cusV2ListBack==='function')?cusV2ListBack():'')+   /* ✨ 새 고객 목록으로 (판 X515) */
     /* 목업의 머리 — 제목과 한 줄 설명. 옷은 ui.css 의 .t-h1 · .t-sub 입니다 */
     '<div class="t-h1" style="margin-bottom:4px">고객 <span>한 벌로</span></div>'+
     '<div class="t-sub" style="margin:0 0 4px">배정 DB 와 고객 365일을 '+
@@ -81486,7 +82319,22 @@ function renderClientsPage(){
       /* ★ 새 판 — 고객을 넣는 길은 <b>➕ 고객 넣기 한 흐름</b>(cregOpen) 하나입니다. 여기만 옛 「이름 한 칸」 창을
          열면 번호로 이미 계신 분인지 안 묻고, 「주민번호 등은 저장하지 않습니다」 라는 지금은 틀린 말을 합니다
          (고객 창 서류 탭에 이 기기에만 담는 칸이 있음). 옛 창(osNewClient)은 지우지 않았습니다 (6번). */
-      '<button class="os-btn" style="width:auto;padding:9px 16px" onclick="cregOpen()">+ 새 고객</button>'+
+      /* 📥 <b>엑셀도 된다고 단추가 제 입으로 말합니다</b> (판 X573 · 사장님 말씀
+         「고객 365일에다가도 한번에 못 넣나?」).
+         ★ <b>길은 이미 있었습니다</b> — 이 단추를 누르면 첫 칸에 「📇 엑셀·CSV →
+           고객 365일」 이 섭니다. 그런데 이름이 <b>「새 고객」 한 명</b>이라, 열어
+           보지 않으면 여러 분이 되는지 알 수가 없었습니다 — 기능이 없던 것이
+           아니라 <b>화면이 그 말을 안 한 것</b>입니다 (1번).
+         ★ <b>단추를 더하지 않고 이름만 고쳤습니다</b> — 여기 주석이 위에 적어 둔
+           대로 「고객을 넣는 길은 cregOpen <b>한 흐름</b>」 이고, 엑셀도 그 안에
+           있습니다. 하나 더 세우면 길이 둘인 척하게 됩니다 (5번).
+         ★ 그리고 폰에서 <b>한 줄에 못 들어갑니다</b> — 재어 보니 띠가 358px 인데
+           찾기 칸이 최소 180 · 「+ 새 고객」 86 · 새 단추 113 + 틈 24 = <b>403px</b>
+           이라 둘째 줄이 생겨 고객 365일 화면이 <b>56px</b> 길어졌습니다
+           (check-phonefit 의 clients 눈금 3.2 → 3.3 으로 울었습니다). 이름만
+           고치면 찾기 칸이 알아서 줄어 <b>한 줄</b>에 섭니다 (0-1번 — 눈금을
+           올려서 넘어가지 않습니다).                                         */
+      '<button class="os-btn" style="width:auto;padding:9px 14px" onclick="cregOpen()" title="한 분씩 · 엑셀·CSV 로 여러 분 한꺼번에">➕ 고객 넣기 · 엑셀</button>'+
     '</div>'+
     /* <b>기다림도 화면입니다.</b> 「불러오는 중…」 한 줄을 세우면 목록이
        올 때 화면이 통째로 튀어, 누르려던 자리가 손가락 아래에서 사라집니다.
@@ -81780,6 +82628,8 @@ function osRenderList(){
     if(CM.pick&&(all[i].advisor_id||'')!==CM.pick)continue;
     if(cmHit(all[i],q))rows.push(all[i]);
   }
+  /* 👥 새 고객 목록 틀이 서 있으면 그쪽이 그립니다 — 담당자 · 찾기까지 거른 줄 그대로 (판 X515 · cus-v2.js) */
+  try{ if(typeof cusV2ListPaint==='function'&&cusV2ListPaint(rows,q))return; }catch(eV2p){}
   /* ★ 칩은 <b>담당자·찾기를 지난 뒤</b>에 셉니다 — 그래야 「오늘 3」 이
      지금 보이는 목록의 3 과 같습니다. 칩 줄 자체도 그 수로 그립니다. */
   var chips=cliFHtml(rows);
@@ -83060,6 +83910,7 @@ function cuwPaint(c){
   for(i=0;i<P.length;i++){ e=document.getElementById(P[i][0]); if(e)e.innerHTML=P[i][1](c); }
   try{ cuwSayPaint(c); }catch(x){}
   try{ oscTopPaint(); }catch(x){}
+  try{ if(typeof cusV2Paint==='function')cusV2Paint(c); }catch(eV2){}   /* 🪪 새 고객 화면도 같이 (판 X512) */
 }
 function osClientDetailHtml(c){
   var cs=c.consent_status||'none',id=c.id;
@@ -83072,6 +83923,8 @@ function osClientDetailHtml(c){
     '<div class="cuw-shd"><button type="button" onclick="cuwSheet(\'\')">‹</button><span id="cuwShT">'+osEsc(cuwSheetT(CUW.sheet))+'</span>'+
       '<button type="button" class="x" onclick="cuwSheet(\'\')">닫기</button></div>'+
     /* ── 요약 ── */
+    /* 🪪 새 고객 화면 (판 X512 · app/cus-v2.js) — 시안 디자인 요약. 예전 요약은 아래 그대로 그려지고 새 화면일 때만 감춰집니다 */
+    '<div class="cv2-box" id="cv2Box">'+((typeof cusV2Html==='function')?cusV2Html(c):'')+'</div>'+
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum','<div id="cusCard">'+cusAppCardHtml(c)+'</div>')+
     cusSec('sum','<div id="cuwSum2">'+cuwSum2Html(c)+'</div>')+
@@ -92677,10 +93530,13 @@ go(bootTab());
 try{osBootAuth();}catch(e){}
 try{osNoticeLoad();}catch(e){}
 </script>
-<script src="apex-aplus-disease.js"></script>
-<script src="apex-goji-open.js?v=20261117a"></script>
+<script src="apex-aplus-disease.js?v=20261126a"></script>
+<script src="ba-pd.js"></script>
+<script src="apex-goji-open.js?v=20261126a"></script>
+<script src="apex-alril-claim.js?v=20261126b"></script>
 <script src="apex-cn-themes.js?v=20261104a"></script>
 <script src="insight-inbox.js?v=20261109a"></script>
 <script src="apex-grow.js?v=20261117b"></script>
+<script src="apex-ac90auto.js?v=20261125a"></script>
 </body>
 </html>
