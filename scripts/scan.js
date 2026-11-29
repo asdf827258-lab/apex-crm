@@ -16,7 +16,7 @@
      node scripts/scan.js              전부 재고 보여 줍니다 (브라우저 · 2~3분)
      node scripts/scan.js --fast       브라우저 없는 것만 (몇 초)
      node scripts/scan.js --save       재고 docs/본체눈금.tsv 에 한 줄 보탭니다
-     node scripts/scan.js --live       라이브 전송량까지 (바깥을 <b>한 번</b> 부릅니다)
+     node scripts/scan.js --live       라이브 전송량 + <b>결제 열쇠가 꽂혔나</b> (바깥을 <b>두 번</b>)
 
    ── 이 자가 재는 것 ─────────────────────────────────────────────────
      ① 받는 양    — 날것 · 눌러서(gzip) · 최근 7일 판 수(판마다 다시 받습니다)
@@ -33,7 +33,8 @@
      길이·글씨는 check-phonefit, 되풀이 부름은 check-egress, 결제는 check-nopay 가
      이미 빨간불을 켭니다 — 여기서 또 세지 않습니다 (5번).
    ★ <b>사장님 진짜 서버를 안 부릅니다</b> — 가짜 client 로 「몇 번 부르려 했나」 만
-     셉니다. <code>--live</code> 를 주실 때만 라이브를 <b>한 번</b> 부릅니다(전송량).
+     셉니다. <code>--live</code> 를 주실 때만 라이브를 <b>두 번</b> 부릅니다(전송량 · 결제 열쇠).
+     ⛔ 둘 다 <b>읽기만</b> 합니다 — charge-due 는 절대 안 부릅니다(진짜 결제가 납니다).
    ★ <b>모르는 것은 모른다고 적습니다</b> (1번) — 재다 실패하면 그 칸은 「?」 입니다.
 
    ── 아직 못 재는 것 (다음 세션이 이어서 할 자리) ──────────────────────
@@ -93,7 +94,14 @@ function 돈() {
   칸('플랜', (plans.match(/\{id:'/g) || []).length);
   칸('값', (plans.match(/month:(\d+)/g) || []).map(x => Math.round(+x.slice(6) / 1000) + '천').join('/') || '?');
   칸('빌링서버함수', ['toss-billing.js', 'toss-confirm.js'].filter(f => fs.existsSync(path.join(ROOT, 'netlify/functions', f))).length);
-  칸('자동결제크론', /schedule *= *"0 21 28-31/.test(읽기('netlify.toml')) ? '있음' : '없음');
+  /* ⚠ 2026-11-29 — 여기서도 제가 <b>헛것을 잡았습니다</b>. 처음에 netlify.toml 의
+       <code>schedule = "0 21 28-31..."</code> 을 보았는데 그것은 <b>invest-monthly</b> 이고
+       자동결제가 아닙니다. 「있음」 이라고 적힌 그 줄은 <b>거짓</b>이었습니다.
+       자동결제 크론은 <b>GitHub Actions</b> 에 있습니다. 이름이 아니라 <b>charge-due 를
+       부르는가</b> 로 봅니다 — 파일 이름이 바뀌어도 안 틀립니다. */
+  const cron = 읽기('.github/workflows/billing-cron.yml');
+  칸('자동결제크론', (/charge-due/.test(cron) && /cron: *"/.test(cron))
+    ? ('있음 ' + ((cron.match(/cron: *"([^"]+)"/) || [])[1] || '')) : '없음');
   /* ★ 열쇠는 <b>코드에 없어야 정상</b>입니다 (CLAUDE.md 10번) — 있으면 그것이 사고입니다.
      ⚠ 처음에 <code>/live_ck_|test_sk_/</code> 로만 보았더니 <b>헛것을 잡았습니다</b> —
        화면에 「test_ck_… 또는 live_ck_…」 라고 <b>모양을 적어 둔 안내 글</b>을 열쇠로
@@ -233,18 +241,53 @@ async function 브라우저() {
 function 라이브() {
   const o = 쉘('curl -s --max-time 60 -o /dev/null -H "Accept-Encoding: gzip, br" -w "%{size_download}" ' + JSON.stringify(LIVE_URL));
   칸('라이브받은KB', o ? KB(+o) : '?');
+  결제열쇠();
+}
+/* ── 결제 열쇠가 <b>실제로</b> 꽂혀 있나 (--live 일 때만) ──────────────
+   사장님 말씀 (2026-11-29) 「토스 자동결제 전에 하려고 돈 주고 신청 했는데 확인해줄래」.
+   코드가 다 있어도 <b>Netlify 환경변수가 비어 있으면 한 푼도 안 들어옵니다.</b>
+   그런데 열쇠는 코드에 없는 것이 정상이라(10번) 저장소만 봐서는 알 수 없습니다.
+   ★ 그래서 <b>라이브에 물어봅니다</b> — 그 자리에서 함수가 제 입으로 답합니다 (1번).
+
+   ⛔ <b>charge-due 는 절대 안 부릅니다</b> — 진짜 카드에 돈이 긁힙니다.
+   ★ 대신 <code>{"action":"issue"}</code> 를 <b>빈손으로</b> 보냅니다. 함수가 보는 차례가
+     ① TOSS_SECRET_KEY 없으면 500 ② SUPABASE_SERVICE_ROLE_KEY 없으면 500
+     ③ 둘 다 있으면 비로소 400 「필수 값 누락」 이라서, <b>토스를 부르기도 전에 · 표를
+     건드리기도 전에</b> 되돌아옵니다. 결제도 안 되고 줄도 안 생깁니다.
+   ★ 열쇠 값은 안 받아 적습니다 — <b>꽂혔나 안 꽂혔나</b>만 봅니다. */
+function 결제열쇠() {
+  /* ⚠ LIVE_URL 은 <b>화면</b> 주소(/app/index.html)입니다 — 뒤에 /api 를 그대로 붙이면
+       엉뚱한 곳을 물어 「모름」 이 나옵니다(제가 처음에 그랬습니다). <b>뿌리만</b> 뗍니다. */
+  const 뿌리 = (LIVE_URL.match(/^https?:\/\/[^/]+/) || [''])[0];
+  const r = 쉘('curl -s --max-time 30 -X POST ' + JSON.stringify(뿌리 + '/api/toss-billing') +
+    ' -H "Content-Type: application/json" -d ' + JSON.stringify('{"action":"issue"}'));
+  const 답 = String(r || '');
+  칸('결제열쇠',
+    /필수 값 누락/.test(답) ? '됨 — 열쇠 둘 다 꽂혔습니다'
+    : /TOSS_SECRET_KEY/.test(답) ? '안 됨 — Netlify 에 TOSS_SECRET_KEY 가 없습니다'
+    : /SUPABASE_SERVICE_ROLE_KEY/.test(답) ? '안 됨 — Netlify 에 SUPABASE_SERVICE_ROLE_KEY 가 없습니다'
+    : 답 ? '모름 — 라이브가 딴 말을 합니다' : '모름 — 라이브에 못 닿았습니다');
 }
 
 /* ── 적기 ──────────────────────────────────────────────────────── */
 const COLS = ['날짜','판','날것KB','눌러서KB','라이브받은KB','판7일','화면수','HTML파일','서버표자리','서버함수','되풀이',
   '열때표','표종류','가만히45초','첫화면누를것','첫화면px','오늘px','오늘누를것','작은글자','짧게px','짧게누를것','크게작은글자',
-  '요금제화면','플랜','값','빌링서버함수','자동결제크론','열쇠가코드에','돈받을준비','점검','말씀','됨','반만','안됨','보류'];
+  '요금제화면','플랜','값','빌링서버함수','자동결제크론','열쇠가코드에','결제열쇠','돈받을준비','점검','말씀','됨','반만','안됨','보류'];
 
+/* ★ 칸이 늘면 <b>줄머리도 한 벌 더</b> 붙습니다 (아래 남기기). 그래서 「마지막 줄에
+     맞는 줄머리」 는 <b>맨 위</b>가 아니라 <b>그 줄 바로 앞의 마지막 줄머리</b>입니다.
+   ⚠ 2026-11-29 — 처음에 L[0] 만 보았습니다. 칸을 하나 끼우자 지난 줄과 <b>한 칸씩
+     밀려</b> 엉뚱한 수를 견주게 됩니다. 어긋난 자리는 조용해서 더 위험합니다 (1번). */
+function 줄머리앞(L, i) {
+  for (let k = i - 1; k >= 0; k--) if ((L[k].split('\t')[0] || '') === '날짜') return L[k].split('\t');
+  return null;
+}
 function 보이기() {
   const 지난 = (() => { try {
     const L = fs.readFileSync(HIST, 'utf8').split('\n').filter(Boolean);
     if (L.length < 2) return null;
-    const h = L[0].split('\t'), v = L[L.length - 1].split('\t'), o = {};
+    const h = 줄머리앞(L, L.length - 1); if (!h) return null;
+    const v = L[L.length - 1].split('\t'), o = {};
     h.forEach((k, i) => o[k] = v[i]); return o;
   } catch (e) { return null; } })();
   const 줄 = (k, 단위) => {
@@ -274,7 +317,7 @@ function 보이기() {
   }
   console.log('\n  ⑥ 돈 — 구독은 <b>코드가 이미 다 되어 있습니다</b>');
   줄('요금제화면'); 줄('플랜', '개'); 줄('값', '원/월'); 줄('빌링서버함수', '개');
-  줄('자동결제크론'); 줄('열쇠가코드에'); 줄('돈받을준비');
+  줄('자동결제크론'); 줄('열쇠가코드에'); if (LIVE) 줄('결제열쇠'); 줄('돈받을준비');
   console.log('\n  ⑦ 대장 · 점검');
   줄('점검', '가지'); 줄('말씀', '가지'); 줄('됨', ''); 줄('반만', ''); 줄('안됨', ''); 줄('보류', '');
   console.log('\n  ⚠ 아직 못 재는 것 — <b>바이트</b>. 「몇 번」 은 재지만 「몇 바이트」 는 못 잽니다.');
@@ -284,8 +327,20 @@ function 보이기() {
   if (!SAVE) console.log('  남기시려면  node scripts/scan.js --save');
 }
 function 남기기() {
+  /* ★ 칸이 늘거나 줄면 <b>줄머리를 한 벌 더</b> 붙입니다 — 옛 줄은 옛 줄머리로 그대로
+       읽히고, 새 줄은 새 줄머리로 읽힙니다. 옛 줄을 고쳐 쓰지 않습니다(그것은 역사입니다).
+     ⚠ 그냥 붙이면 <b>조용히 한 칸씩 밀립니다</b> — 다음 세션이 엉뚱한 수를 견줍니다. */
   let head = '';
-  if (!fs.existsSync(HIST)) head = COLS.join('\t') + '\n';
+  const 지금머리 = COLS.join('\t');
+  if (!fs.existsSync(HIST)) head = 지금머리 + '\n';
+  else {
+    const L = fs.readFileSync(HIST, 'utf8').split('\n').filter(Boolean);
+    const h = L.filter(l => (l.split('\t')[0] || '') === '날짜').pop();
+    if (h !== 지금머리) {
+      head = 지금머리 + '\n';
+      console.log('  · 칸이 바뀌어 줄머리를 한 벌 더 붙였습니다 (옛 줄은 옛 줄머리로 그대로 읽힙니다)');
+    }
+  }
   const line = COLS.map(k => (R[k] == null ? '' : String(R[k]))).join('\t') + '\n';
   fs.appendFileSync(HIST, head + line, 'utf8');
   console.log('  ✓ docs/본체눈금.tsv 에 한 줄 보탰습니다 (이제 다음 세션이 견줄 수 있습니다)');
