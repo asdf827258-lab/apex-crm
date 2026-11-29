@@ -21064,7 +21064,7 @@ function navSlimSet(on){
 }
 function navSlimTools(){
   try{ if(typeof navWide==='function'&&!navWide()){ $('sidebar').classList.remove('open'); $('scrim').classList.remove('on'); } }catch(e){}
-  go('tools');
+  tbGo('tools');   /* 아래 「🧰 도구」 칸과 같은 길(check-nav [8] — tools 는 메뉴 목록이 아니라 아래 칸 화면) */
 }
 function navSlimHtml(){
   return '<button type="button" class="sb-guide nav-slim" onclick="navSlimTools()">'+
