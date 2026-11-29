@@ -19,20 +19,22 @@
   function load(force) {
     if (S.busy || (!force && S.at && Date.now() - S.at < TTL)) return;
     var c = sb(); if (!c) return;
-    S.busy = true;
+    S.busy = true; S.at = Date.now();
+    /* ★ 본인 칸만 읽힙니다(RLS apex_user_kv_own) — 아이디를 따로 묻지 않습니다.
+       ★ 가장 흔한 꼴(select · eq · limit)만 씁니다 — 무엇이 없든 <b>조용히 넘어가고 화면을 안 깹니다</b>
+         (판 X616 · 처음에 maybeSingle 을 썼다가 점검의 가짜 장부에서 콘솔 오류가 났습니다). */
+    var done = function (r) {
+      S.busy = false; S.loaded = true;
+      var row = r && r.data && r.data.length ? r.data[0] : null, d = null;
+      try { d = row && row.v ? JSON.parse(row.v) : null; } catch (e) { d = null; }
+      var had = !!(S.doc && S.doc.items && S.doc.items.length);
+      S.doc = d;
+      if ((d && d.items && d.items.length) || had) { try { if (typeof g.mcalPaint === 'function') g.mcalPaint(); } catch (e2) {} }
+    };
     try {
-      c.auth.getUser().then(function (u) {
-        var me = u && u.data && u.data.user && u.data.user.id;
-        if (!me) { S.busy = false; return; }
-        return c.from('apex_user_kv').select('v,updated_at').eq('user_id', me).eq('k', KEY).maybeSingle().then(function (r) {
-          S.busy = false; S.at = Date.now(); S.loaded = true;
-          var d = null;
-          try { d = r && r.data && r.data.v ? JSON.parse(r.data.v) : null; } catch (e) { d = null; }
-          var had = !!(S.doc && S.doc.items && S.doc.items.length);
-          S.doc = d;
-          if ((d && d.items && d.items.length) || had) { try { if (typeof g.mcalPaint === 'function') g.mcalPaint(); } catch (e2) {} }
-        }, function () { S.busy = false; S.at = Date.now(); });
-      }, function () { S.busy = false; });
+      var q = c.from('apex_user_kv').select('v,updated_at').eq('k', KEY).limit(1);
+      if (q && typeof q.then === 'function') q.then(function (r) { try { done(r); } catch (e) { S.busy = false; } }, function () { S.busy = false; });
+      else S.busy = false;
     } catch (e) { S.busy = false; }
   }
   /* 네이버 줄 [{d, hm, t, ad}] — 칸이 없거나 깨졌으면 [] */
