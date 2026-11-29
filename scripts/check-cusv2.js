@@ -116,7 +116,9 @@ is(IX.split(hostLine).length === 2 && IX.indexOf(hostLine) < IX.indexOf(`cusSec(
   '요약 자리(cv2Box) 한 줄이 osClientDetailHtml 안, 예전 요약(cuwNow) 바로 앞 — 파일이 없어도 빈 칸');
 const cp = IX.slice(IX.indexOf('function cuwPaint(c){'), IX.indexOf('function osClientDetailHtml(c){'));
 is(/try\{ if\(typeof cusV2Paint==='function'\)cusV2Paint\(c\); \}catch\(eV2\)\{\}/.test(cp), 'cuwPaint 안에서 다시 그리기 — typeof · try 안');
-is((IX.match(/cusV2/g) || []).length === 10, 'index.html 에 cusV2 이름은 열 번뿐 — 고객 창 세 자리(네 번) + 고객 목록 세 자리(여섯 번 · 판 X515)');
+is((IX.match(/cusV2/g) || []).length === 12, 'index.html 에 cusV2 이름은 열두 번뿐 — 고객 창 세 자리(네 번) + 고객 목록 세 자리(여섯 번 · 판 X515) + PC 나란히 한 자리(두 번 · 판 X608)');
+is(/if\(OSC\.view==='detail'&&OSC\.current\)\{ var cwh=osClientDetailHtml\(OSC\.current\); try\{ if\(typeof cusV2Split==='function'\)\{ var cws=cusV2Split\(cwh\); if\(cws\)return cws; \} \}catch\(eSp\)\{\} return cwh; \}/.test(IX),
+  'PC 나란히(판 X608) — 고객 창을 그릴 때 한 줄 · typeof · try 안 · 빈 글이면 예전 그대로');
 
 console.log('\n[4] 칸 차례 = 시안 openCust');
 B = box({}); h = paint(B);
@@ -160,7 +162,7 @@ const cssBody = (SRC.match(/var C = \[([\s\S]*?)\];/) || ['', ''])[1];
 const rules = [];
 (cssBody.match(/'([^']*)'/g) || []).map(s => s.slice(1, -1)).join('').replace(/@media[^{]*\{((?:[^{}]*\{[^}]*\})*)\}/g, (m0, inner) => { inner.replace(/([^{}]+)\{/g, (m, sel) => { rules.push(sel.trim()); }); return ''; })
   .replace(/([^{}]+)\{[^}]*\}/g, (m, sel) => { rules.push(sel.trim()); return ''; });
-const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\]>|#cusWin>\.cv2-box)/.test(s)));
+const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|\.cv2split\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\]>|#cusWin>\.cv2-box)/.test(s)));   /* .cv2split = PC 나란히 틀(판 X608 · 1100px 이상에서만) */
 /* ★ 판 X512 CI — 새 화면 상자에 예전 칸 표시(data-cus-tab)를 붙였더니 check-cuswin 이 「요약 맨 위」 와 「인쇄 칸 수」 에 그 상자를 세어 빨간불 */
 is(!/data-cus-tab/.test(IX.slice(IX.indexOf('id="cv2Box"') - 40, IX.indexOf('id="cv2Box"') + 40)) && /#cusWin>\.cv2-box\{display:none\}/.test(SRC) && /#cusWin\[data-tab="sum"\]\[data-sheet=""\]>\.cv2-box\{display:block\}/.test(SRC),
   '새 화면 상자는 예전 칸 표시(data-cus-tab)를 안 씀 — 요약 · 고치기 아님일 때만 자기 옷으로 보임(예전 창 점검의 맨 위 · 인쇄 칸 수에 안 섞임)');
@@ -188,6 +190,30 @@ is(/<span>사는 곳<\/span><b>＋ 적기<\/b>/.test(h) && !/class="steps"[\s\S]
 is(/지금 상황이나 나이를 적으면 나와요/.test(h) && !/이분 여정/.test(h), '아무것도 모르면 권할 것은 지어내지 않고 「적으면 나와요」 · 단계 모르면 여정 칸 없음');
 B = box({}, { stage: '거절' }); h = paint(B);
 is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」 딱지');
+/* 판 X608 — 고객 한 경로 ② 고객 창 머리 */
+{
+  let B8 = box({}, { appt: '2026-11-20 14:00' }), h8 = paint(B8);
+  is(/님<span class="chip b">첫 만남<\/span><\/div>/.test(h8) && !/님<span class="chip[^"]*">거절/.test(paint(box({}, { stage: '거절' }))),
+    '② 이름 옆 단계 칩(AP → 첫 만남) · 거절은 이름 옆에 안 붙임(오른쪽 딱지 따로)');
+  is(/<div class="nxb"><span class="e">🤝<\/span><span class="t"><small>다음 할 일<\/small><b>오늘 [^<]*약속<\/b><\/span><button type="button" onclick="[^"]+">💬 확인 카톡<\/button><\/div>/.test(h8),
+    '② 다음 할 일 띠 — 오늘 약속이면 「💬 확인 카톡」 (요약 「지금 할 일」 과 같은 자)');
+  let h9 = paint(box({}, { next: [{ what: '증권 전달', due: '2026-11-19' }] }));
+  is(/<b>기한 지남 · 증권 전달<\/b><\/span><button type="button" onclick="cusV2Log\(\)">✍️ 기록<\/button>/.test(h9), '② 할 일이면 「✍️ 기록」');
+  let h10 = paint(box({}, {}));
+  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요[\s\S]*?📅 일정 잡기/.test(h10), '② 할 일 · 약속이 없으면 「📅 일정 잡기」(지어내지 않음)');
+  is(/<div class="tb2"><button type="button" class="on" onclick="cusV2Tab\('look'\)">한눈에<\/button><button type="button" class="" onclick="cusV2Tab\('edit'\)">고치기<\/button><\/div>/.test(h8) && /class="steps"/.test(h8),
+    '② 탭 둘 — 처음은 「한눈에」(지금 요약 그대로)');
+  B8.g.cusV2Tab('edit'); B8.flush(); let he = B8.els.cv2Box.innerHTML;
+  is(/class="on" onclick="cusV2Tab\('edit'\)">고치기/.test(he) && /cuwSheet\('base'\)/.test(he) && /cuwSheet\('fam'\)/.test(he) && /cuwSheet\('stage'\)/.test(he) && /cuwSheet\('cns'\)/.test(he) && !/class="steps"/.test(he) && /cusTab\('info'\)/.test(he),
+    '② 「고치기」 — 있던 고치기 칸으로 가는 길만(사람 · 가족 · 이야기 · 팩트 · 단계 · 동의) · 요약 칸은 숨김 · 「더 보기」 는 그대로');
+  B8.g.cusV2Tab('look');
+  const S8 = SRC.slice(SRC.indexOf('  function editHtml(c) {'), SRC.indexOf('  function inner(c) {'));
+  is(S8.length > 300 && !/\.rpc\(|\.from\(|setItem|fetch\(/.test(S8), '② 고치기 칸은 길만 — 새 저장 · 서버 없음');
+  const SP = B8.g.cusV2Split;
+  B8.g.innerWidth = 1440; const sp = SP('<div id="cusWin">창</div>'); B8.g.innerWidth = 390; const sp2 = SP('<div id="cusWin">창</div>');
+  is(/class="cv2split"><div class="cv2sl"><div class="cv2 cl2" id="cl2">[\s\S]*id="oscList"[\s\S]*<div class="cv2sr"><div id="cusWin">창<\/div>/.test(sp) && sp2 === '' && box({}, { robot: true }).g.cusV2Split('<div>창</div>') === '',
+    '② PC(1100px+) 왼쪽 명단 · 오른쪽 고객 창 · 폰 · 자동 점검 브라우저는 빈 글(예전 그대로)');
+}
 B = box({}, { cmThrow: true }); h = paint(B);
 is(/class="who"/.test(h) && /class="qa4"/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');
 B = box({}, { next: [{ what: '보장분석 결과 전화', due: '2026-11-19' }] }); h = paint(B);

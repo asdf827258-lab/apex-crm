@@ -237,6 +237,20 @@
       '.cv2.cl2 .li .t2.nx{color:var(--ink);font-weight:600}',
       '.cv2.cl2 .li .when{flex:none;margin-top:3px;font-size:13px;font-weight:800;color:var(--sub3)}.cv2.cl2 .li .when.now{color:var(--warn)}',
       '.cv2.cl2 .grp{font-size:12px;font-weight:800;color:var(--sub3);padding:12px 20px 4px}',
+      /* 판 X608 — 고객 한 경로 ② 고객 창 머리: 이름 옆 단계 · 다음 할 일 띠 · 한눈에 / 고치기 · PC 명단 나란히 */
+      '.cv2 .who .nm .chip{margin-left:6px;padding:1px 7px;font-size:12px;font-weight:800;vertical-align:3px}',
+      '.cv2 .nxb{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6E5}',
+      '.cv2 .nxb .e{flex:none;font-size:22px}.cv2 .nxb .t{flex:1;min-width:0}',
+      '.cv2 .nxb .t small{display:block;font-size:12px;font-weight:800;color:#B7791F}.cv2 .nxb .t b{display:block;font-size:16px;font-weight:800;line-height:1.35}',
+      '.cv2 .nxb button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:800;text-align:center}',
+      '.cv2 .nxb.none{background:var(--line2)}.cv2 .nxb.none .t small{color:var(--sub3)}.cv2 .nxb.none button{background:#fff;color:var(--ink)}',
+      '.cv2 .tb2{display:flex;gap:22px;margin:14px 2px 4px;border-bottom:1px solid var(--line)}',
+      '.cv2 .tb2 button{height:44px;font-size:16px;font-weight:700;color:var(--sub3);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center}',
+      '.cv2 .tb2 button.on{color:var(--ink);border-color:var(--ink)}',
+      '.cv2 .ed .li .t2 b{color:var(--blue);font-weight:700}',
+      '@media(min-width:1100px){.cv2split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}' +
+        '.cv2split>.cv2sl{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}.cv2split>.cv2sr{min-width:0}' +
+        '.cv2split .cv2.cl2 .li.on{background:var(--blue-l);border-radius:14px}}',
       '.cv2 .btn{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:14px;font-size:16px;font-weight:700;width:100%;text-align:center;margin-top:12px}',
       '.cv2 .btn.p{background:var(--blue);color:#fff}',
       '.cv2 .amt.miss{background:var(--warn-l);color:var(--warn)}',
@@ -295,9 +309,15 @@
     /* 시안 그대로 — 나이 · 성별 · 동네만. 담당 · 「고치기」 는 시안에 없어 안 붙입니다(고치기는 「아는 것 › 나이 · 성별」) */
     var st = stageOf(), amt = d ? won(d.expect_premium) : '';
     return '<div class="who"><div class="av">' + E(nameOf(c).charAt(0)) + '</div><div class="wm">' +
-      '<div class="nm">' + E(nameOf(c)) + '님</div>' +
+      '<div class="nm">' + E(nameOf(c)) + '님' + stChip() + '</div>' +
       '<div class="mt">' + (bits.length ? E(bits.join(' · ')) : '아직 아는 게 적어요') + '</div></div>' +
       (st === '거절' ? '<span class="chip w">거절</span>' : amtBtn(d, amt)) + '</div>';
+  }
+  /* 판 X608 — 이름 옆 단계 칩(명단 줄과 같은 말 · 거절은 오른쪽 딱지가 따로 있어 안 붙임) */
+  function stChip() {
+    var st = stageOf(), i = stgI(st);
+    if (!st || st === '거절' || i < 0) return '';
+    return '<span class="chip ' + (i === STG.length - 1 ? 'g' : 'b') + '">' + E(STG[i].t) + '</span>';
   }
   /* 💰 예상 금액 칸 — 누르면 오늘 화면의 그 시트(HOME_V2.amt · 판 X526 시안 openAmt). 배정 줄이 없거나 시트가 없는 판이면 예전처럼 글자만 */
   function amtBtn(d, amt) {
@@ -685,9 +705,59 @@
     return t ? '<div class="src">' + E(t) + (m.ref ? ' · 소개 ' + E(m.ref) : '') + '</div>' : '';
   }
   function part(fn, c) { try { return fn(c) || ''; } catch (e) { return ''; } }
+  /* ── 판 X608 · 고객 한 경로 ② (시안 CRM_고객통합_시안 · 밝은 판) ──────────────────────
+     ★ 다음 할 일 띠 = 요약 「지금 할 일」 과 같은 자(nextTxt) + 단추 하나(오늘 약속이면 💬 확인 카톡 · 아니면 ✍️ 기록 · 없으면 📅 일정).
+     ★ 탭 둘 — 한눈에(지금 요약 그대로) / 고치기(있던 고치기 칸으로 가는 길만 모음 — cuwSheet · HOME_V2.amt · hdbOpen).
+       새 저장 코드 없음 · 서버 안 부름. 「더 보기」(연락 · 보장 · 서류 · 정보 탭)는 두 탭 모두 맨 아래 그대로. */
+  var CV = { tab: 'look' };
+  function schedGo(c) { return g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()'; }
+  function nextBand(c) {
+    var t = T(function () { return nextTxt(c); }, '') || '';
+    if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
+      '<button type="button" onclick="' + schedGo(c) + '">📅 일정 잡기</button></div>';
+    var td = /^오늘 .* 약속/.test(t);
+    var go = td ? (g.MSG_V2 ? 'cusV2Say()' : 'ccSms(\'' + Q(c.id) + '\')') : 'cusV2Log()';
+    return '<div class="nxb"><span class="e">' + (td ? '🤝' : '📌') + '</span><span class="t"><small>다음 할 일</small><b>' + E(t) + '</b></span>' +
+      '<button type="button" onclick="' + go + '">' + (td ? '💬 확인 카톡' : '✍️ 기록') + '</button></div>';
+  }
+  function tabsHtml() {
+    return '<div class="tb2"><button type="button" class="' + (CV.tab !== 'edit' ? 'on' : '') + '" onclick="cusV2Tab(\'look\')">한눈에</button>' +
+      '<button type="button" class="' + (CV.tab === 'edit' ? 'on' : '') + '" onclick="cusV2Tab(\'edit\')">고치기</button></div>';
+  }
+  function editHtml(c) {
+    var d = dbRow(), st = stageOf(), i = stgI(st), amt = d ? won(d.expect_premium) : '';
+    var R = [['👤', '사람 · 돈 · 메모', '이름 · 연락처 · 생년 · 소득 · 메모', 'cuwSheet(\'base\')'],
+      ['👪', '가족 · 소개', '가족 · 생일 · 소개해 준 분', 'cuwSheet(\'fam\')'],
+      ['💬', '이야기 · 상황', '지금 상황 · 걱정 · 메모', 'cuwSheet(\'story\')'],
+      ['🧾', '팩트파인딩', '소득 · 지출 · 기존 보험 · 걱정', 'cuwSheet(\'ff\')'],
+      ['🪜', '단계', st ? ('지금 <b>' + E(i >= 0 ? STG[i].t : st) + '</b>') : '아직 단계 없음', 'cuwSheet(\'stage\')']];
+    if (d && d.id && T(function () { return typeof g.HOME_V2.amt === 'function'; }, false)) R.push(['💰', '목표 계약금액', amt ? ('지금 <b>' + E(amt) + '</b>') : '아직 안 적음', 'HOME_V2.amt(\'' + Q(d.id) + '\')']);
+    if (d && d.id && typeof g.hdbOpen === 'function') R.push(['🗂', '배정 DB 칸 전부', '약속 · 지역 · 종류 · 메모 — 홈 · CRM 과 같은 칸', 'hdbOpen(\'' + Q(d.id) + '\')']);
+    R.push(['✅', '동의 네 갈래', '수집 · 주민번호 · 병력 · 광고', 'cuwSheet(\'cns\')']);
+    return '<div class="list ed" style="margin-top:12px">' + R.map(function (r) {
+      return '<button type="button" class="li" onclick="' + r[3] + '"><div class="tile">' + r[0] + '</div><div class="tx"><div class="t1">' + r[1] + '</div><div class="t2">' + r[2] + '</div></div><span class="ar">›</span></button>';
+    }).join('') + '</div>';
+  }
   function inner(c) {
-    return topHtml() + part(whoHtml, c) + part(qaHtml, c) + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) +
+    var hd = topHtml() + part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c) + tabsHtml();
+    if (CV.tab === 'edit') return hd + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
+    return hd + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) +
       part(knowHtml, c) + part(insHtml, c) + part(logHtml, c) + part(moreHtml, c) + part(srcHtml, c);
+  }
+  function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }
+  /* PC(1100px 이상) — 왼쪽 명단 · 오른쪽 고객 창 (renderClientsPage 가 고객 창을 그릴 때 한 줄로 부름).
+     명단 칸은 새 목록과 같은 id(cl2 · oscList)라 osRenderList → listPaint 가 그대로 그립니다. 폰 · 예전 화면 · 자동 점검 브라우저는 빈 글(예전 그대로) */
+  function split(dh) {
+    try {
+      if (!dh || !on() || robot() || !(g.innerWidth >= 1100)) return '';
+      css();
+      var q = T(function () { return g.OSC.q; }, '') || '';
+      try { g.setTimeout(listRe, 0); } catch (e0) {}
+      return '<div class="tab-pane on"><div class="cv2split"><div class="cv2sl"><div class="cv2 cl2" id="cl2">' +
+        '<div class="hd"><h1>고객</h1></div>' +
+        '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
+        '<div id="oscList"></div></div></div><div class="cv2sr">' + dh + '</div></div></div>';
+    } catch (e) { return ''; }
   }
 
   /* ── 붙이기 ─────────────────────────────────────────────────────── */
@@ -795,7 +865,8 @@
     var go = db ? 'cshOpen(\'\',\'' + Q(x._dbid) + '\')' : 'osOpenClient(\'' + Q(id) + '\')';
     var N = T(function () { return clNext(x); }, null);
     var ini = String(nm || '').replace(/^\s*\[[^\]]*\]\s*/, '').charAt(0) || '?';
-    return '<button type="button" class="li" onclick="' + go + '"><div class="av s">' + E(ini) + '</div><div class="tx">' +
+    var sel = !db && T(function () { return g.OSC.view === 'detail' && g.OSC.current && g.OSC.current.id === id; }, false);
+    return '<button type="button" class="li' + (sel ? ' on' : '') + '" onclick="' + go + '"><div class="av s">' + E(ini) + '</div><div class="tx">' +
       '<div class="t1">' + (nm ? E(nm) + '님' : '(이름 없음)') + (age != null ? ' <small>' + age + '세</small>' : '') + chip + '</div>' +
       (N && N.t ? '<div class="t2 nx">' + E(N.e + ' ' + N.t) + '</div>' : '') +
       ((m && m.care) || last ? '<div class="t2">' + (m && m.care ? '<span class="chip b">' + E(m.care) + '</span>' : '') + E(last) + '</div>' : '') +
@@ -948,6 +1019,8 @@
   g.cusV2ListPaint = listPaint;
   g.cusV2ListF = listF;
   g.cusV2ListNext = clNext;
+  g.cusV2Tab = tabGo;
+  g.cusV2Split = split;
   g.cusV2ListMore = listMore;
   g.cusV2ListUse = listUse;
   g.cusV2ListBack = listBack;
