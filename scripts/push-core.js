@@ -499,11 +499,129 @@ function pickAt(h) {
   return 'or=(hours.cs.{' + h + '},and(hours.is.null,hour.eq.' + h + '))';
 }
 
+/* ══ 💳 구독 알림 — 결제 실패 · 자동 종료 · 만료 임박 (판 X633) ══════
+   사장님 말씀 2026-11-29 「둘 다 만들어줘 구독 장부부터」 — 둘째가 이것입니다.
+
+   ⚠ 왜 — 결제가 실패해도 <b>아무도 몰랐습니다.</b> 설정 화면을 열어 봐야 알고,
+     고객은 자기 카드가 안 긁힌 것을 모른 채 쓰다가 기간이 끝나 닫혔습니다.
+     구독 장사에서 가장 아픈 것이 <b>모르고 지나가는 실패</b>입니다.
+
+   ★ <b>새 예약(크론)을 안 만들었습니다</b> (5번 · 7번). 자동결제 크론이 이미
+     매일 새벽 도니, <b>그 자리에서</b> 알립니다 — 실패를 아는 곳이 그곳입니다.
+   ★ 알림 틀(열쇠 · 봉하기 · 죽은 주소 지우기)은 <b>이 파일 것을 그대로</b>
+     씁니다 — 베끼지 않습니다.
+   ★ <b>D-7 과 D-1 에만</b> 보냅니다. 「7일 이내」 로 하면 이레 내리 같은 말을
+     보냅니다. 두 날만 집으면 <b>기억해 둘 것이 없고</b> 안 쌓입니다 (1번).
+   ★ 못 읽으면 <b>한 통도 안 보냅니다</b> — 지어낸 수를 폰에 띄우지 않습니다 (1번).
+   ★ 대표에게는 <b>모아서 한 통</b>, 본인에게는 <b>자기 것만</b>.
+   ⚠ 고객 자료는 한 줄도 안 나갑니다 — 구독하신 설계사(팀원) 이름뿐입니다 (3번). */
+const BILL_BOSS = ['owner', 'admin', 'master'];
+const BILL_DAYS = [7, 1];        /* 만료 며칠 전에 알리나 — 여기 하나 (5번) */
+
+function billKstYmd(ms) {
+  return new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+/* 며칠 남았나 — 한국 날짜로 가릅니다 (앱의 osPlanLeftDays 와 같은 뜻) */
+function billLeft(until, now) {
+  try {
+    const a = billKstYmd(Date.parse(until)), b = billKstYmd(now);
+    if (!a || !b) return null;
+    return Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+  } catch (e) { return null; }
+}
+/* ev : charge-due 가 준 것 — [{kind:'fail'|'ended', member_id, fail_count, error}] */
+async function billPush(ev, opt) {
+  opt = opt || {};
+  const bad = await ready();
+  if (bad) return { ok: false, sent: 0, reason: bad };
+  const now = opt.now || Date.now();
+
+  const got = await Promise.all([
+    sb('profiles?select=id,name,role,active,plan,plan_until&limit=2000'),
+    sb(TABLE + '?select=*&limit=' + MAX_PER_RUN)
+  ]);
+  for (const x of got) {
+    if (!x.ok || !Array.isArray(x.json)) return { ok: false, sent: 0, reason: '장부를 못 읽었습니다 — ' + String(x.text || '').slice(0, 120) };
+  }
+  const pp = got[0].json, subs = onePerDevice(got[1].json);
+  const nm = {}, off = new Set(), boss = [];
+  pp.forEach(x => {
+    nm[x.id] = x.name || '팀원';
+    if (x.active === false) off.add(x.id);
+    else if (BILL_BOSS.indexOf(x.role) >= 0) boss.push(x.id);
+  });
+
+  /* ① 만기 임박 — D-7 · D-1 인 분만 */
+  const soon = [];
+  pp.forEach(x => {
+    if (off.has(x.id) || BILL_BOSS.indexOf(x.role) >= 0) return;   /* 대표는 늘 열려 있습니다 */
+    if (!x.plan_until) return;                                      /* 기간 없음 = 무기한 (1번) */
+    const d = billLeft(x.plan_until, now);
+    if (d != null && BILL_DAYS.indexOf(d) >= 0) soon.push({ id: x.id, days: d });
+  });
+
+  /* ② 사람마다 보낼 글 */
+  const mine = new Map();
+  const put = (id, m) => { if (!id || off.has(id)) return; (mine.get(id) || mine.set(id, []).get(id)).push(m); };
+  (ev || []).forEach(e => {
+    if (e.kind === 'fail')
+      put(e.member_id, {
+        title: '💳 카드 결제가 안 됐습니다',
+        body: '남은 이용기간까지는 그대로 쓰실 수 있어요. 카드를 다시 걸어 주세요.'
+            + (e.fail_count ? (' (' + e.fail_count + '번째)') : ''),
+        tag: 'apex-bill-me', url: '/app/index.html#pricing'
+      });
+    else if (e.kind === 'ended')
+      put(e.member_id, {
+        title: '💳 자동결제가 끝났습니다',
+        body: '카드 결제가 잇달아 안 돼 자동으로 종료했어요. 다시 등록하시면 이어집니다.',
+        tag: 'apex-bill-me', url: '/app/index.html#pricing'
+      });
+  });
+  soon.forEach(x => put(x.id, {
+    title: '⏳ 구독이 ' + x.days + '일 뒤 끝납니다',
+    body: x.days === 1 ? '내일까지입니다. 이어서 쓰시려면 결제해 주세요.' : '이어서 쓰시려면 미리 결제해 주세요.',
+    tag: 'apex-bill-soon', url: '/app/index.html#pricing'
+  }));
+
+  /* ③ 대표 — 모아서 한 통. <b>아무 일도 없으면 안 보냅니다</b> (7번) */
+  const nf = (ev || []).filter(e => e.kind === 'fail').length;
+  const ne = (ev || []).filter(e => e.kind === 'ended').length;
+  if (nf || ne || soon.length) {
+    const bits = [];
+    if (nf) bits.push('결제 실패 ' + nf + '명');
+    if (ne) bits.push('자동 종료 ' + ne + '명');
+    if (soon.length) bits.push('곧 끝남 ' + soon.length + '명');
+    const who = (ev || []).filter(e => e.kind === 'fail' || e.kind === 'ended')
+      .map(e => nm[e.member_id] || '팀원').slice(0, 4).join(' · ');
+    boss.forEach(id => put(id, {
+      title: '💳 구독에 챌 것이 있습니다',
+      body: bits.join(' · ') + (who ? (' — ' + who) : ''),
+      tag: 'apex-bill-boss', url: '/app/index.html#settings'
+    }));
+  }
+  if (!mine.size) return { ok: true, sent: 0, reason: '알릴 것이 없습니다' };
+
+  /* ④ 보냅니다 — 죽은 주소는 그 자리에서 지웁니다 (7번) */
+  let sent = 0;
+  for (const row of subs) {
+    const L = mine.get(row.owner_id);
+    if (!L || !L.length) continue;
+    for (const m of L) {
+      const r = await sendOne(row, m);
+      if (r.ok) { sent++; continue; }
+      if (r.status === 404 || r.status === 410) { await drop(row); break; }
+    }
+  }
+  return { ok: true, sent: sent, fails: nf, ended: ne, soon: soon.length };
+}
+
 module.exports = {
   JSON_HEAD, TABLE, TTL, TEST_GAP_MS, MAX_PER_RUN, SB_KEY, SB_ANON,
   whoIs, isKeyFault, keyDiag, keyShape,
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
+  billPush, billLeft, BILL_DAYS, BILL_BOSS
 };

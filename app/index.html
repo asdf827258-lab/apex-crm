@@ -7775,7 +7775,13 @@ function osTossCardHtml(){
   return '<div class="card set-card" style="border-color:var(--t-on-3)"><div class="card-hd"><div class="card-title"><span class="ci">💳</span>토스페이먼츠 결제 연결 <span class="badge">관리자</span></div>'+
     '<div class="card-desc">구독 결제를 실제로 받으려면 토스 키를 연결하세요 · 현재: '+(ck?'<span class="badge green">연결됨</span>':'<span class="badge amber">미연결</span>')+'</div></div>'+
     '<div class="card-body">'+
-    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면, <b>결제 성공 시 구독이 자동 활성화</b>됩니다(관리자 승인 불필요). 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면 됩니다. 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    /* ★ 어느 결제수단이 자동이고 어느 것이 승인인지는 OS_PAY_WAY 한 곳만 안다 (5번) */
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px;background:var(--t-bg);border-radius:10px;padding:11px 12px">'+
+      '<b>열쇠를 꽂으면 바로 켜지는 것</b> — '+osEsc(osPayWayList(true).join(' · '))+'<br>'+
+      '<b>운영자가 확인해야 켜지는 것</b> — '+osEsc(osPayWayList(false).join(' · '))+
+      ' <span style="color:var(--ink-5)">(계좌·링크를 아래 결제수단 설정에 넣어야 칸이 섭니다)</span>'+
+    '</div>'+
     '<div class="frm"><div class="fld span2"><label>토스 클라이언트 키 (test_ck_… 또는 live_ck_…) '+(ck?'<span class="badge green">저장됨</span>':'')+'</label>'+
       '<input type="text" id="setTossKey" placeholder="'+(ck?osEsc(ckMask):'test_ck_...')+'"/>'+
       '<span class="hint" style="font-size:var(--t6);color:var(--ink-5)">공개 가능한 클라이언트 키만 입력하세요. 시크릿 키는 여기에 넣지 않습니다.</span></div></div>'+
@@ -7864,21 +7870,217 @@ function osMySubCardHtml(){
   var until=OS.profile.plan_until?(''+OS.profile.plan_until).slice(0,10):'';
   return '<div class="card set-card"><div class="card-hd"><div class="card-title"><span class="ci">💳</span>내 구독</div>'+
     '<div class="card-desc">현재 등급과 결제 상태입니다.</div></div><div class="card-body">'+
-    '<div style="font-size:var(--t6);color:var(--ink-2);line-height:1.9">등급: <b>'+osEsc(t.label)+'</b>'+(until?(' · 이용기간: <b>~'+osEsc(until)+'</b>'):'')+'<div id="osMySubBox" style="font-size:var(--t6);color:var(--ink-4);margin-top:4px">구독 정보를 불러오는 중…</div></div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-2);line-height:1.9">등급: <b>'+osEsc(t.label)+'</b>'+
+      /* ★ 남은 날은 osPlanLeftTxt 한 곳에서 옵니다 — 두 화면이 다른 날을 찍지 않게 (5번) */
+      (until?(' · 이용기간: <b>~'+osEsc(until)+'</b> <span style="font-weight:800'+
+        (osPlanLeftTone(OS.profile)?(';color:'+osPlanLeftTone(OS.profile)):'')+'">('+osEsc(osPlanLeftTxt(OS.profile))+')</span>')
+            :(' · 이용기간: <b>기간 없음</b>'))+'<div id="osMySubBox" style="font-size:var(--t6);color:var(--ink-4);margin-top:4px">구독 정보를 불러오는 중…</div></div>'+
     '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="go(\'pricing\')">플랜 보기 · 자동결제 등록</button><button class="btn btn-ghost" onclick="osBillCancel()">자동결제 해지</button></div>'+
   '</div></div>';
 }
 function osMySubLoad(){
   var box=document.getElementById('osMySubBox');if(!box)return;var sb=osClient();if(!sb||!OS.profile){box.textContent='';return;}
-  sb.from('subscriptions').select('plan,cycle,status,amount,last_paid_at,next_billing_at').eq('member_id',OS.profile.id).then(function(r){
+  sb.from('subscriptions').select('plan,cycle,status,amount,last_paid_at,next_billing_at,last_error').eq('member_id',OS.profile.id).then(function(r){
     if(r.error){box.textContent='자동결제 미등록 (결제 SQL 실행 후 표시)';return;}
     var row=(r.data&&r.data[0]);
     if(!row){box.textContent='자동결제 미등록 — 플랜을 선택해 등록하세요.';return;}
-    box.innerHTML='자동결제: <b>'+(row.status==='active'?'<span style="color:#059669">사용 중</span>':osEsc(row.status||''))+'</b>'+
+    /* ★ 상태를 우리 말로 적는 곳은 여기 하나다 (5번) — 영어 status 를 그대로
+         보여 주면 「past_due」 라고 찍혀 고객이 무슨 말인지 모릅니다. */
+    var stTxt=(row.status==='active')?'<span style="color:#059669">사용 중</span>'
+             :(row.status==='past_due')?'<span style="color:var(--t-warn-d2)">결제가 안 됐습니다</span>'
+             :(row.status==='canceled')?'<span style="color:var(--ink-4)">해지됨</span>'
+             :osEsc(row.status||'');
+    box.innerHTML='자동결제: <b>'+stTxt+'</b>'+
       (row.amount?(' · '+apexWon(row.amount)+'/'+(row.cycle==='year'?'년':'월')):'')+
       (row.last_paid_at?(' · 최근 결제 '+(''+row.last_paid_at).slice(0,10)):'')+
-      (row.next_billing_at?(' · <b>다음 결제 '+(''+row.next_billing_at).slice(0,10)+'</b>'):'');
+      (row.next_billing_at?(' · <b>다음 결제 '+(''+row.next_billing_at).slice(0,10)+'</b>'):'')+
+      /* ★★ 결제가 안 됐으면 <b>그 까닭과 할 일</b>을 그 자리에서 말합니다 (1번 · 6번) */
+      ((row.status==='past_due')
+        ? ('<div style="margin-top:7px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 10px;color:var(--t-warn-d2);line-height:1.65">'+
+            '<b>카드 결제가 안 됐습니다.</b>'+(row.last_error?(' — '+osEsc(row.last_error)):'')+'<br>'+
+            '남은 이용기간까지는 <b>그대로 쓰실 수 있습니다.</b> 카드를 다시 걸어 주세요 — '+
+            '<b>'+osPlanLeftTxt(OS.profile)+'</b>'+
+            '<div class="btn-row" style="margin-top:8px"><button class="btn btn-primary" style="padding:6px 12px;font-size:var(--t6)" onclick="go(\'pricing\')">카드 다시 등록</button></div>'+
+          '</div>')
+        : (row.status==='canceled')
+        ? ('<div style="margin-top:7px;background:var(--t-bg);border-radius:10px;padding:9px 10px;color:var(--ink-3);line-height:1.65">'+
+            '자동결제가 <b>해지</b>되어 있습니다.'+(row.last_error?(' — '+osEsc(row.last_error)):'')+'<br>'+
+            '이용기간: <b>'+osPlanLeftTxt(OS.profile)+'</b>'+
+          '</div>')
+        : '');
   },function(){box.textContent='';});
+}
+/* ════════ 💰 구독 장부 — <b>실제로 들어온 돈</b> (판 X632) ════════
+   사장님 말씀 2026-11-29 「둘 다 만들어줘 구독 장부부터」.
+
+   ⚠ 왜 — payments 표에 결제마다 한 줄이 쌓이는데, 읽는 자리가 「사람마다 <b>최근
+     한 건</b>」 뿐이었습니다. 「이분이 1년간 언제 얼마씩 냈나」 를 볼 자리가 없었고,
+     📊 팀 결제 현황의 「월 예상 매출」 은 <b>지금 돌고 있는 구독 금액의 합(예상)</b>
+     이라 <b>실제로 들어온 돈</b>이 아닙니다. 구독 사업에서 제일 보고 싶은 수입니다.
+
+   ★ 새 표를 만들지 않았습니다 — 이미 쌓이던 payments 를 <b>제대로 읽을</b> 뿐입니다.
+   ★ 7번 — <b>누를 때만</b> 읽습니다. 설정을 열기만 해서는 안 읽습니다.
+   ★ 1번 — 「아직 안 봤다」 와 「0원」 을 가릅니다. 못 읽으면 못 읽었다고 합니다.
+   ★ 3번 — <b>고객 자료가 한 줄도 안 들어갑니다.</b> 여기 서는 이름은 구독하신
+     설계사(팀원) 이름뿐입니다. 세금 쓸 일에 필요해 가리지 않습니다.           */
+var OS_LDG = null;        /* 불러온 줄. null = 아직 안 불렀다 (0건과 다르다) */
+var OS_LDG_ERR = '';
+var OS_LDG_NM = {};       /* member_id → 이름 */
+var OS_LDG_WHO = '';      /* 펼쳐 둔 사람 */
+var OS_LDG_FAIL = false;  /* 실패만 보기 */
+
+/* ★ 달별로 묶어 셈하는 곳은 <b>여기 하나</b>입니다 (5번).
+     들어온 돈은 <b>status='paid'</b> 만 셉니다 — 실패한 결제를 매출에 넣으면
+     사장님이 안 받은 돈을 받은 것으로 읽습니다 (1번). */
+function osLdgMonths(rows){
+  var m = {}, i, r, k;
+  for (i = 0; i < (rows || []).length; i++) {
+    r = rows[i]; k = osKstYm(r.paid_at); if (!k) continue;
+    if (!m[k]) m[k] = { ym: k, won: 0, n: 0, bad: 0 };
+    if (r.status === 'paid') { m[k].won += (r.amount || 0); m[k].n++; }
+    else m[k].bad++;
+  }
+  return Object.keys(m).sort().reverse().map(function (k2) { return m[k2]; });
+}
+function osLdgYm(d){ return osKstYm(new Date(d).toISOString()); }
+function osLdgCardHtml(){
+  if (!(typeof osIsOwner === 'function' && osIsOwner())) return '';
+  return '<div class="card set-card" style="border-color:#BFD4FB"><div class="card-hd"><div class="card-title">'+
+      '<span class="ci">💰</span>구독 장부 <span class="badge">대표</span></div>'+
+    '<div class="card-desc"><b>실제로 들어온 돈</b>을 달별로 봅니다. 위 「월 예상 매출」 은 '+
+      '지금 돌고 있는 구독 금액의 <b>합(예상)</b>이고, 여기는 <b>정말 결제된 것</b>입니다.</div></div>'+
+    '<div class="card-body"><div id="osLdgBox">'+osLdgBodyHtml()+'</div></div></div>';
+}
+function osLdgBodyHtml(){
+  if (OS_LDG_ERR)
+    return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:var(--t6);color:var(--t-warn-d2);line-height:1.7">'+
+      '<b>불러오지 못했습니다</b> — '+osEsc(OS_LDG_ERR)+'</div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osLdgLoad()">다시 불러오기</button></div>';
+  if (OS_LDG === null)
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">아직 불러오지 않았습니다. '+
+      '<span style="color:var(--ink-5)">서버를 아껴 쓰려고 <b>누를 때만</b> 읽습니다.</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osLdgLoad()">📥 장부 열기</button></div>';
+  if (!OS_LDG.length)
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">결제된 것이 <b>아직 없습니다.</b> '+
+      '<span style="color:var(--ink-5)">토스 열쇠를 꽂고 첫 결제가 들어오면 여기에 쌓입니다.</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osLdgLoad()">🔄 다시</button></div>';
+
+  var ms = osLdgMonths(OS_LDG);
+  var now = osLdgYm(Date.now());
+  var pv = new Date(); pv.setMonth(pv.getMonth() - 1);
+  var prev = osLdgYm(pv.getTime());
+  var f = function (k) { var i; for (i = 0; i < ms.length; i++) if (ms[i].ym === k) return ms[i]; return null; };
+  var a = f(now), b = f(prev);
+  var tot = ms.reduce(function (x, y) { return x + y.won; }, 0);
+  var badN = OS_LDG.filter(function (r) { return r.status !== 'paid'; }).length;
+  var BX = '<div style="flex:1;min-width:116px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px">';
+  var cap = function (t, v, col) {
+    return BX + '<div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">' + osEsc(t) + '</div>'+
+      '<div style="font-size:var(--t2);font-weight:900;color:' + col + '">' + v + '</div></div>';
+  };
+  var head = '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px">'+
+    cap('이번 달 들어온 돈', a ? apexWon(a.won) : '0원', 'var(--t-point)')+
+    cap('지난달', b ? apexWon(b.won) : '0원', 'var(--ink-2)')+
+    cap('모두 더해', apexWon(tot), '#059669')+
+    (badN ? cap('실패한 결제', badN + '건', 'var(--t-neg-d)') : '')+
+  '</div>';
+
+  /* 달별 — 막대는 가장 큰 달을 100 으로 둡니다 */
+  var mx = ms.reduce(function (x, y) { return Math.max(x, y.won); }, 1);
+  var bars = ms.slice(0, 12).map(function (x) {
+    var w = Math.round(x.won / mx * 100);
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">'+
+      '<span style="width:62px;font-size:var(--t6);color:var(--ink-4);flex:none">' + osEsc(x.ym) + '</span>'+
+      '<span style="flex:1;height:14px;background:var(--ink-8);border-radius:7px;overflow:hidden">'+
+        '<span style="display:block;height:100%;width:' + w + '%;background:var(--t-point);border-radius:7px"></span></span>'+
+      '<b style="width:96px;text-align:right;font-size:var(--t6);flex:none">' + apexWon(x.won) + '</b>'+
+      '<span style="width:52px;text-align:right;font-size:var(--t6);color:var(--ink-5);flex:none">' + x.n + '건'+
+        (x.bad ? ('<span style="color:var(--t-neg-d)"> ✕' + x.bad + '</span>') : '') + '</span>'+
+    '</div>';
+  }).join('');
+
+  /* 사람별 — 누르면 그 사람 결제 내역이 펼쳐집니다 */
+  var byWho = {};
+  OS_LDG.forEach(function (r) {
+    var k = r.member_id || '(없음)';
+    if (!byWho[k]) byWho[k] = { id: k, won: 0, n: 0, bad: 0, rows: [] };
+    if (r.status === 'paid') { byWho[k].won += (r.amount || 0); byWho[k].n++; } else byWho[k].bad++;
+    byWho[k].rows.push(r);
+  });
+  var who = Object.keys(byWho).map(function (k) { return byWho[k]; })
+    .sort(function (x, y) { return y.won - x.won; });
+  var whoH = who.map(function (w) {
+    var open = (OS_LDG_WHO === w.id);
+    var nm = OS_LDG_NM[w.id] || '(이름 모름)';
+    var inner = open ? ('<div style="margin:6px 0 2px;border-top:1px dashed var(--ink-7);padding-top:6px">'+
+      w.rows.filter(function (r) { return !OS_LDG_FAIL || r.status !== 'paid'; }).map(function (r) {
+        return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:var(--t6);padding:3px 0;color:var(--ink-3)">'+
+          '<span>' + osEsc((''+(r.paid_at||'')).slice(0,10)) + '</span>'+
+          '<span style="flex:1;color:var(--ink-5)">' + osEsc(osLdgPlanNm(r.plan)) + (r.cycle==='year'?' 연간':' 월간') + '</span>'+
+          '<b>' + apexWon(r.amount||0) + '</b>'+
+          '<span style="width:58px;text-align:right">' + (r.status==='paid'
+            ? '<span style="color:#059669">성공</span>'
+            : '<span style="color:var(--t-neg-d)">실패</span>') + '</span>'+
+        '</div>'+ (r.status!=='paid'&&r.fail_reason ? ('<div style="font-size:var(--t6);color:var(--t-neg-d);padding-left:2px">— '+osEsc(r.fail_reason)+'</div>') : '');
+      }).join('') + '</div>') : '';
+    return '<div style="border:1px solid var(--t-line);border-radius:11px;padding:9px 11px;margin-bottom:7px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="osLdgWho(\'' + osEsc(w.id) + '\')">'+
+        '<b style="font-size:var(--t6)">' + osEsc(nm) + '</b>'+
+        '<span style="font-size:var(--t6);color:var(--ink-4)">' + w.n + '건'+
+          (w.bad?('<span style="color:var(--t-neg-d)"> ✕'+w.bad+'</span>'):'') + '</span>'+
+        '<b style="font-size:var(--t6);color:var(--t-point)">' + apexWon(w.won) + '</b>'+
+        '<span style="color:var(--ink-5);font-size:var(--t6)">' + (open ? '▲' : '▼') + '</span>'+
+      '</div>' + inner + '</div>';
+  }).join('');
+
+  return head+
+    '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin:12px 0 7px">달별로 들어온 돈</div>'+ bars +
+    '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin:14px 0 7px">누가 얼마를 냈나 <span style="font-weight:600;color:var(--ink-5)">(누르면 내역)</span></div>'+ whoH +
+    '<div class="btn-row" style="margin-top:11px">'+
+      '<button class="btn btn-ghost" onclick="osLdgLoad()">🔄 다시 불러오기</button>'+
+      '<button class="btn '+(OS_LDG_FAIL?'btn-primary':'btn-ghost')+'" onclick="osLdgFailToggle()">'+(OS_LDG_FAIL?'✓ 실패만 보는 중':'실패만 보기')+'</button>'+
+      '<button class="btn btn-ghost" onclick="osLdgCsv()">⬇ 엑셀(CSV)로 내리기</button>'+
+    '</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-5);line-height:1.6;margin-top:8px">'+
+      '들어온 돈은 <b>성공한 결제만</b> 셉니다 — 실패한 것을 매출에 넣으면 안 받은 돈을 받은 것으로 읽습니다. '+
+      '달은 <b>한국 날짜</b>로 가릅니다.</div>';
+}
+function osLdgPlanNm(id){
+  var p = (typeof osPlanById === 'function') ? osPlanById(id) : null;
+  return p ? p.name : ('' + (id || '?'));   /* 모르면 지어내지 않습니다 (1번) */
+}
+function osLdgPaint(){ var e = document.getElementById('osLdgBox'); if (e) e.innerHTML = osLdgBodyHtml(); }
+function osLdgWho(id){ OS_LDG_WHO = (OS_LDG_WHO === id) ? '' : id; osLdgPaint(); }
+function osLdgFailToggle(){ OS_LDG_FAIL = !OS_LDG_FAIL; osLdgPaint(); }
+function osLdgLoad(){
+  var sb = (typeof osClient === 'function') ? osClient() : null;
+  if (!sb) { OS_LDG_ERR = '서버에 연결되어 있지 않습니다'; osLdgPaint(); return; }
+  OS_LDG_ERR = '';
+  Promise.all([
+    sb.from('payments').select('member_id,amount,status,plan,cycle,paid_at,fail_reason,order_id').order('paid_at', { ascending: false }).limit(1000),
+    sb.from('profiles').select('id,name')
+  ]).then(function (res) {
+    if (res[0] && res[0].error) { OS_LDG_ERR = (res[0].error.message || '읽지 못했습니다'); OS_LDG = null; osLdgPaint(); return; }
+    OS_LDG = (res[0] && res[0].data) || [];
+    OS_LDG_NM = {};
+    (((res[1] || {}).data) || []).forEach(function (x) { OS_LDG_NM[x.id] = x.name || ''; });
+    osLdgPaint();
+  }, function () { OS_LDG_ERR = '서버에 닿지 못했습니다'; OS_LDG = null; osLdgPaint(); });
+}
+/* ⬇ 엑셀 — 내려주는 틀은 osCsvDown 한 곳입니다 (5번).
+     ★ 고객 자료가 한 줄도 안 들어갑니다 (3번) — 구독하신 설계사 이름·금액·날짜뿐입니다. */
+function osLdgCsv(){
+  if (!OS_LDG || !OS_LDG.length) { toast('내릴 것이 없습니다 — 먼저 장부를 열어 주세요.'); return; }
+  var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var head = ['결제일', '한국달', '이름', '플랜', '주기', '금액(원)', '결과', '실패 까닭', '주문번호'];
+  var body = OS_LDG.map(function (r) {
+    return [(''+(r.paid_at||'')).slice(0,10), osKstYm(r.paid_at), OS_LDG_NM[r.member_id] || '',
+      osLdgPlanNm(r.plan), (r.cycle === 'year' ? '연간' : '월간'), (r.amount || 0),
+      (r.status === 'paid' ? '성공' : '실패'), (r.fail_reason || ''), (r.order_id || '')
+    ].map(esc).join(',');
+  }).join('\n');
+  if (osCsvDown('구독장부_' + osTodayStr() + '.csv', head.map(esc).join(',') + '\n' + body))
+    toast(OS_LDG.length + '건을 내려받았습니다.');
 }
 /* 운영자(대표) 결제 현황 대시보드 */
 function osPayAdminCardHtml(){
@@ -7891,7 +8093,7 @@ function osPayAdminLoad(){
   var host=document.getElementById('osPayAdminBox');if(!host)return;var sb=osClient();if(!sb)return;
   Promise.all([
     sb.from('profiles').select('id,name,role,plan,plan_until,active').order('name'),
-    sb.from('subscriptions').select('member_id,plan,cycle,status,amount,last_paid_at,next_billing_at'),
+    sb.from('subscriptions').select('member_id,plan,cycle,status,amount,last_paid_at,next_billing_at,last_error,fail_count,ended_at'),
     sb.from('payments').select('member_id,amount,status,paid_at').order('paid_at',{ascending:false}).limit(300)
   ]).then(function(res){
     var profs=(res[0]&&res[0].data)||[];
@@ -7899,26 +8101,40 @@ function osPayAdminLoad(){
     var subErr=(res[1]&&res[1].error),subs={},pays={};
     ((res[1]&&res[1].data)||[]).forEach(function(x){subs[x.member_id]=x;});
     ((res[2]&&res[2].data)||[]).forEach(function(x){if(!pays[x.member_id])pays[x.member_id]=x;});
-    var paid=0,sum=0;
+    var paid=0,sum=0,soon=0,gone=0;   /* soon = 7일 이내 끝남 · gone = 이미 끝남 (판 X616) */
     var rows=profs.filter(function(p2){return p2.active!==false;}).map(function(p2){
       var sub=subs[p2.id],lastPay=pays[p2.id];
       var tier=osTierById(osPlanToTier(p2.plan))||osTierById('free');  /* ★ 여기 색을 또 적지 않습니다 — 표에게 묻습니다 (5번) */
       var expired=p2.plan_until&&(new Date(p2.plan_until).getTime()<Date.now());
       if(sub&&sub.status==='active'){paid++;sum+=(sub.amount||0);}
-      var st=sub?(sub.status==='active'?'<span class="badge green">자동결제 중</span>':'<span class="badge">'+osEsc(sub.status||'')+'</span>'):'<span class="badge gray">미등록</span>';
+      /* ★ 상태를 <b>우리 말로</b> 적습니다 — past_due 를 그대로 찍으면 아무도 못 읽습니다 (판 X616).
+           말로 바꾸는 곳은 여기 하나이고, 고객 「내 구독」 도 같은 말을 씁니다 (5번). */
+      var st=sub?((sub.status==='active')?'<span class="badge green">자동결제 중</span>'
+             :(sub.status==='past_due')?('<span class="badge amber">결제 안 됨'+((sub.fail_count|0)>0?(' '+(sub.fail_count|0)+'회'):'')+'</span>')
+             :(sub.status==='canceled')?('<span class="badge gray">'+(sub.ended_at?'자동 종료':'해지')+'</span>')
+             :('<span class="badge">'+osEsc(sub.status||'')+'</span>'))
+             :'<span class="badge gray">미등록</span>';
+      /* ★ 남은 날은 osPlanLeftTxt 한 곳에서 옵니다 — 고객 화면과 <b>같은 답</b>입니다 (5번) */
+      var leftN=osPlanLeftDays(p2), leftT=osPlanLeftTxt(p2), tone=osPlanLeftTone(p2);
+      if(leftN!==null&&leftN>=0&&leftN<=7)soon++;
+      if(leftN!==null&&leftN<0)gone++;
       return '<tr style="border-top:1px solid var(--ink-8)">'+
         '<td style="padding:7px 6px;font-weight:700">'+osEsc(p2.name||'-')+(p2.role==='owner'?' <span class="badge">대표</span>':'')+'</td>'+
         '<td style="padding:7px 6px"><span style="font-size:var(--t6);font-weight:800;border-radius:6px;padding:2px 8px;color:'+tier.color+';background:'+tier.bg+'">'+osEsc(tier.label)+'</span>'+(expired?' <span style="font-size:var(--t6);color:#DC2626;font-weight:700">만료</span>':'')+'</td>'+
         '<td style="padding:7px 6px;text-align:center">'+st+'</td>'+
         '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(lastPay?osEsc((''+lastPay.paid_at).slice(0,10)):(sub&&sub.last_paid_at?osEsc((''+sub.last_paid_at).slice(0,10)):'-'))+'</td>'+
         '<td style="padding:7px 6px;text-align:right;white-space:nowrap;font-weight:700;color:var(--t-point)">'+(sub&&sub.next_billing_at?osEsc((''+sub.next_billing_at).slice(0,10)):'-')+'</td>'+
-        '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(p2.plan_until?osEsc((''+p2.plan_until).slice(0,10)):'-')+'</td>'+
+        '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(p2.plan_until?osEsc((''+p2.plan_until).slice(0,10)):'-')+
+          '<div style="font-size:11px'+(tone?(';color:'+tone+';font-weight:800'):';color:var(--ink-5)')+'">'+osEsc(leftT)+'</div></td>'+
       '</tr>';
     }).join('');
     host.innerHTML=(subErr?sqlNeedHtml('11','자동결제·결제일을 담을 자리'):'')+
       '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px">'+
+        /* ★★ 사장님이 <b>챙겨야 할 수</b>를 맨 위에 — 0 이면 아예 안 세웁니다(헛걱정을 만들지 않습니다) */
+        (soon?('<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">7일 내 끝남</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-warn-d2)">'+soon+'명</div></div>'):'')+
+        (gone?('<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">이미 끝남</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-neg-d)">'+gone+'명</div></div>'):'')+
         '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">자동결제 중</div><div style="font-size:var(--t2);font-weight:900;color:#059669">'+paid+'명</div></div>'+
-        '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">월 예상 매출</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-point)">'+apexWon(sum)+'</div></div>'+
+        '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">월 예상(구독 합계)</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-point)">'+apexWon(sum)+'</div></div>'+
       '</div>'+
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--t6)"><thead><tr style="color:var(--ink-5);font-size:var(--t6)">'+
       '<th style="text-align:left;padding:5px 6px">이름</th><th style="text-align:left;padding:5px 6px">등급</th><th style="text-align:center;padding:5px 6px">결제상태</th><th style="text-align:right;padding:5px 6px">최근 결제일</th><th style="text-align:right;padding:5px 6px">다음 결제일</th><th style="text-align:right;padding:5px 6px">이용기간</th>'+
@@ -7941,6 +8157,34 @@ function osPayMethodCard(icon,title,desc,onclick,accent){
     '<span style="display:block;font-size:var(--t6);color:var(--t-sub);margin-top:2px">'+osEsc(desc)+'</span></span>'+
     '<span style="color:'+(accent||'#1A56DB')+';font-weight:900;font-size:var(--t3);flex:none">›</span></button>';
 }
+/* ★★ 「이 결제수단은 자동인가 · 사람이 확인해야 하나」 를 아는 곳은 <b>여기 하나</b>다 (5번).
+   ⚠ 2026-11-29 — 안내 글 둘이 서로 다른 말을 하고 있었다. 결제 칸은 「구독은 결제/입금
+     확인 후 <b>운영자 승인으로</b> 활성화됩니다」, 설정 카드는 「결제 성공 시 구독이
+     <b>자동 활성화</b>됩니다(관리자 승인 불필요)」. <b>둘 다 반만 맞았다</b> — 카드·자동결제는
+     자동이고 나머지 셋은 승인이다. 한 화면이 같은 물음에 두 답을 내던 자리다 (0-1번).
+   ★ 그래서 글을 이 표에서 짓는다. 한 곳을 고치면 두 자리가 같이 바뀐다. */
+var OS_PAY_WAY = {
+  bill : { nm:'자동결제 등록(정기결제)',   auto:true  },
+  card : { nm:'카드 결제(1회)',            auto:true  },
+  bank : { nm:'계좌이체 · 무통장입금',     auto:false },
+  naver: { nm:'네이버페이',                auto:false },
+  kakao: { nm:'카카오페이 · 카카오뱅크',   auto:false }
+};
+function osPayAuto(k){ var w=OS_PAY_WAY[k]; return !!(w&&w.auto); }
+function osPayWayNm(k){ var w=OS_PAY_WAY[k]; return w?w.nm:(''+k); }
+function osPayWayList(auto){
+  var o=[],k; for(k in OS_PAY_WAY){ if(!OS_PAY_WAY.hasOwnProperty(k))continue;
+    if(!!OS_PAY_WAY[k].auto===!!auto)o.push(OS_PAY_WAY[k].nm); }
+  return o;
+}
+/* 결제 칸 아래 안내 글 — 표에서 짓는다 (손으로 적지 않는다) */
+function osPayNoteHtml(){
+  var A=osPayWayList(true), H=osPayWayList(false);
+  return '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">'+
+    '<b>'+osEsc(A.join(' · '))+'</b>은 결제가 끝나면 <b>구독이 바로 켜집니다</b>(운영자 승인 없이).<br>'+
+    osEsc(H.join(' · '))+'는 <b>운영자가 입금을 확인한 뒤</b> 켜집니다 — 결제 후 「확인 요청」 을 눌러 주세요.'+
+  '</div>';
+}
 function osPayOpen(planId){
   var plan=osPlanById(planId);if(!plan)return;
   var amount=(PRICE_CYCLE==='year')?plan.year:plan.month;
@@ -7955,7 +8199,7 @@ function osPayOpen(planId){
     osPayMethodCard('🏦','계좌이체 · 무통장입금','운영 계좌로 이체 후 확인','osPayBank(\''+plan.id+'\')','#0EA5A5')+
     osPayMethodCard('Ⓝ','네이버페이','네이버페이로 간편결제','osPaySimple(\''+plan.id+'\',\'naver\')','#03C75A')+
     osPayMethodCard('🟡','카카오페이 · 카카오뱅크','카카오페이/카카오뱅크 송금','osPaySimple(\''+plan.id+'\',\'kakao\')','#FEE500')+
-    '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">구독은 결제/입금 확인 후 운영자 승인으로 활성화됩니다. 카드 결제는 운영자 토스 연결 시 즉시 처리됩니다.</div>';
+    osPayNoteHtml();
   osPayShell('결제하기', body);
 }
 function osPayShell(title, inner){
@@ -8024,17 +8268,185 @@ function osPayReq(planId, method){
   var rec={name:(OS.profile&&OS.profile.name)||'',plan:plan.id,amount:amount,cycle:cyc,method:method,status:'pending'};
   try{if(OS.profile&&OS.profile.id)rec.user_id=OS.profile.id;}catch(e){}
   var sb=osClient();
-  var done=function(){
-    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc});}catch(e){}
+  /* ⚠ 2026-11-29 — 여기가 <b>거짓말을 하고 있었습니다.</b> 서버에 못 남겨도(표가 없거나
+       규칙이 막거나 네트워크가 끊겨도) 고객에게 「접수되었습니다」 라고 했습니다. 돈을 낸
+       사람이 기다리는데 운영자에게는 아무것도 안 갑니다. <b>화면이 거짓말하지 않습니다</b> (1번).
+     ★ 그래서 안 남았으면 안 남았다고 말하고, 운영자에게 바로 연락할 길을 줍니다. */
+  var done=function(err){
+    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc,saved:!err});}catch(e){}
+    if(err){
+      osPayShell('접수하지 못했습니다', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">⚠️</div>'+
+        '<div style="font-size:var(--t4);font-weight:900;color:var(--t-warn-d2);margin-top:8px">확인 요청이 <u>접수되지 않았습니다</u></div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">서버에 남기지 못했습니다 — <b>'+osEsc(err)+'</b><br>'+
+          '결제·입금은 그대로 처리되었을 수 있으니 <b>운영자에게 직접 알려 주세요.</b> 이 화면을 그대로 보여 주시면 됩니다.</div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:10px;background:var(--t-bg);border-radius:10px;padding:10px 11px;text-align:left">'+
+          'APEX '+osEsc(plan.name)+' · '+osEsc(cyc==='year'?'연간':'월간')+' · '+apexWon(amount)+' · '+osEsc(osPayWayNm(method))+'</div>'+
+        '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
+      return;
+    }
     osPayShell('요청 접수 완료', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">✅</div>'+
       '<div style="font-size:var(--t4);font-weight:900;color:var(--t-ink);margin-top:8px">확인 요청이 접수되었습니다</div>'+
       '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">운영자가 입금/결제를 확인한 뒤 <b>APEX '+osEsc(plan.name)+'</b> 구독을 활성화합니다. 잠시만 기다려 주세요.</div>'+
       '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
   };
   if(sb){
-    try{sb.from('payment_requests').insert(rec).then(function(r){ done(); },function(){ done(); });}
-    catch(e){ done(); }
-  }else{ done(); }
+    try{sb.from('payment_requests').insert(rec).then(
+      function(r){ done((r&&r.error)?((r.error.message||'서버가 받지 못했습니다')):''); },
+      function(){ done('서버에 닿지 못했습니다'); });}
+    catch(e){ done('서버에 닿지 못했습니다'); }
+  }else{ done('로그인 정보를 확인할 수 없습니다'); }
+}
+/* ★ CSV 를 내려주는 틀 — <b>여기 하나</b>입니다 (5번 · 판 X632).
+   ⚠ 똑같은 열 줄이 채용 쪽 <b>두 곳</b>에 베껴져 있었습니다. 세 번째를 또 베끼지 않고
+     모았고, 그 둘도 이 자를 부르게 바꿨습니다. 글(csv)은 각자 짓습니다 —
+     짓는 법이 저마다 다르기 때문입니다.
+   ★ 맨 앞 BOM 은 엑셀이 한글을 안 깨뜨리게 하는 표식입니다. <b>여기서만</b> 붙입니다 —
+     부르는 쪽에서 또 붙이면 두 번 붙어 첫 칸 이름이 깨집니다. */
+function osCsvDown(fname, csv){
+  try{
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+    a.download=fname;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    return true;
+  }catch(e){ toast('내려받지 못했습니다 — '+((e&&e.message)||'')); return false; }
+}
+/* ★ 한국 달(YYYY-MM) — <b>여기 하나</b>에서 셈합니다 (5번 · 판 X632).
+   결제일은 사장님과 고객이 <b>한국 달력</b>으로 보시는 날입니다. 서버(UTC)로 세면
+   한국 1일 오전 결제가 <b>지난달</b>로 잡혀 월 매출이 어긋납니다.
+   ⚠ 이 파일에 KST 를 품은 자가 이미 셋 있습니다(GB_KST · CK_KST · mcal). 하나로
+     모으는 것은 그 세 갈래를 같이 건드리는 일이라 <b>따로 할 일</b>로 둡니다 —
+     남의 갈래 상수를 끌어다 쓰면 그쪽이 이름을 바꿀 때 조용히 깨집니다. */
+function osKstYm(iso){
+  try{
+    var t=Date.parse(iso); if(isNaN(t))return '';
+    return new Date(t+9*3600*1000).toISOString().slice(0,7);
+  }catch(e){ return ''; }
+}
+/* ════════ 💳 결제 확인 요청 — 들어온 것을 보고 그 자리에서 켠다 (판 X622) ════════
+   ⚠ 2026-11-29 에 재어 보니 <b>구멍이 있었습니다.</b> 계좌이체 · 네이버페이 ·
+     카카오페이로 낸 고객이 「결제 완료 · 확인 요청」 을 누르면 payment_requests 에
+     한 줄이 들어가는데, <b>그 표를 읽는 화면이 앱 어디에도 없었습니다</b> —
+     insert 1곳 · select 0곳. 서버 규칙(관리자 읽기·수정)은 이미 있었는데
+     화면이 없어서, 돈이 들어와도 사장님이 앱에서는 모르는 상태였습니다.
+   ★ 7번 — <b>열 때만</b> 읽습니다. 되풀이해서 서버를 부르지 않고, 설정 화면을
+     열기만 해도 읽지 않습니다. 단추를 누르셔야 한 번 읽습니다.
+   ★ 1번 — <b>「아직 안 봤다」 와 「0건」 을 가릅니다.</b> 안 불렀으면 0건이라
+     적지 않습니다. 표가 없으면 없다고 말하고 준비 SQL 을 내줍니다.         */
+var OS_PRQ = null;      /* 불러온 줄. null = 아직 안 불렀다 (0건과 다르다) */
+var OS_PRQ_ERR = '';
+var OS_PRQ_BUSY = '';
+
+/* ★ 기간을 셈하는 곳은 여기 하나다 (5번). 이미 남은 기간이 있으면 거기서 <b>이어</b> 붙인다 */
+function osPrqUntil(cycle, cur){
+  var base = Date.now();
+  try{ if(cur){ var d=new Date(cur); if(!isNaN(d.getTime())&&d.getTime()>base) base=d.getTime(); } }catch(e){}
+  var dt = new Date(base);
+  if(cycle==='year') dt.setFullYear(dt.getFullYear()+1); else dt.setMonth(dt.getMonth()+1);
+  return dt.toISOString();
+}
+function osPrqCardHtml(){
+  if(!(typeof osIsAppAdmin==='function'&&osIsAppAdmin()))return '';
+  return '<div class="card set-card"><div class="card-hd"><div class="card-title">'+
+      '<span class="ci">🧾</span>결제 확인 요청 <span class="badge">관리자</span></div>'+
+    '<div class="card-desc">계좌이체 · 네이버페이 · 카카오페이로 내신 분의 <b>「확인 요청」</b>이 여기로 옵니다. '+
+      '승인하면 등급과 이용기간이 바로 올라갑니다.</div></div>'+
+    '<div class="card-body"><div id="osPrqBox">'+osPrqBodyHtml()+'</div></div></div>';
+}
+function osPrqBodyHtml(){
+  if(OS_PRQ_ERR){
+    return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:var(--t6);color:var(--t-warn-d2);line-height:1.7">'+
+      '<b>불러오지 못했습니다</b> — '+osEsc(OS_PRQ_ERR)+'<br>'+
+      '표(<code>payment_requests</code>)가 아직 없으면 아래 준비 SQL 을 Supabase 에서 한 번 돌려 주세요.</div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">다시 불러오기</button>'+
+      '<button class="btn btn-ghost" onclick="osPayCopy(\''+encodeURIComponent(OS_PAY_SQL)+'\')">준비 SQL 복사</button></div>';
+  }
+  if(OS_PRQ===null){
+    /* ★ 0건이라고 적지 않는다 — 아직 안 물어봤다 (1번) */
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">아직 불러오지 않았습니다. '+
+      '<span style="color:var(--ink-5)">서버를 아껴 쓰려고 <b>누를 때만</b> 읽습니다 (화면을 열기만 해서는 읽지 않습니다).</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">📥 확인 요청 보기</button></div>';
+  }
+  var wait=OS_PRQ.filter(function(x){return (x.status||'pending')==='pending';});
+  var head='<div style="font-size:var(--t6);color:var(--ink-3);margin-bottom:9px">기다리는 요청 <b style="color:'+(wait.length?'var(--t-point)':'var(--ink-4)')+'">'+wait.length+'건</b>'+
+    (OS_PRQ.length>wait.length?(' <span style="color:var(--ink-5)">· 처리한 것 '+(OS_PRQ.length-wait.length)+'건</span>'):'')+'</div>';
+  if(!OS_PRQ.length)
+    return head+'<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">들어온 확인 요청이 <b>없습니다.</b></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+  var rows=OS_PRQ.map(osPrqRowHtml).join('');
+  return head+rows+'<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+}
+function osPrqRowHtml(x){
+  var st=(x.status||'pending');
+  var pill=(st==='pending')?osPillHtml('기다림','#FEF3C7','#B45309')
+          :(st==='approved')?osPillHtml('승인','#D1FAE5','#047857')
+          :osPillHtml('거절','#FEE2E2','#B91C1C');
+  var when=''; try{ when=(''+(x.created_at||'')).slice(0,16).replace('T',' '); }catch(e){}
+  var busy=(OS_PRQ_BUSY===x.id);
+  return '<div style="border:1px solid var(--t-line);border-radius:12px;padding:11px 12px;margin-bottom:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">'+
+      '<b style="font-size:var(--t6);color:var(--t-ink)">'+osEsc(x.name||'(이름 없음)')+'</b>'+pill+'</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.6">APEX '+osEsc(osPrqPlanNm(x.plan))+
+      ' · '+osEsc(x.cycle==='year'?'연간':'월간')+' · <b>'+apexWon(x.amount||0)+'</b>'+
+      ' · '+osEsc(osPayWayNm(x.method))+(when?(' <span style="color:var(--ink-5)">· '+osEsc(when)+'</span>'):'')+'</div>'+
+    (st==='pending'
+      ? ('<div class="btn-row" style="margin-top:9px">'+
+          '<button class="btn btn-primary" '+(busy?'disabled':'')+' onclick="osPrqOk(\''+osEsc(x.id)+'\')">'+(busy?'처리 중…':'✅ 승인 — 등급 올리기')+'</button>'+
+          '<button class="btn btn-ghost" '+(busy?'disabled':'')+' onclick="osPrqNo(\''+osEsc(x.id)+'\')">✖ 거절</button></div>')
+      : '')+
+  '</div>';
+}
+function osPrqPlanNm(id){
+  var p=(typeof osPlanById==='function')?osPlanById(id):null;
+  return p?p.name:(''+(id||'?'));   /* 모르면 지어내지 않고 그대로 보인다 (1번) */
+}
+function osPrqPaint(){ var e=document.getElementById('osPrqBox'); if(e)e.innerHTML=osPrqBodyHtml(); }
+function osPrqLoad(){
+  var sb=(typeof osClient==='function')?osClient():null;
+  if(!sb){ OS_PRQ_ERR='서버에 연결되어 있지 않습니다'; osPrqPaint(); return; }
+  OS_PRQ_ERR=''; OS_PRQ_BUSY=''; 
+  sb.from('payment_requests').select('id,created_at,user_id,name,plan,amount,cycle,method,status')
+    .order('created_at',{ascending:false}).limit(50).then(function(r){
+      if(r&&r.error){ OS_PRQ_ERR=(r.error.message||'읽지 못했습니다'); OS_PRQ=null; }
+      else { OS_PRQ=(r&&r.data)||[]; }
+      osPrqPaint();
+    },function(){ OS_PRQ_ERR='서버에 닿지 못했습니다'; OS_PRQ=null; osPrqPaint(); });
+}
+function osPrqFind(id){ var i; if(!OS_PRQ)return null; for(i=0;i<OS_PRQ.length;i++)if(OS_PRQ[i].id===id)return OS_PRQ[i]; return null; }
+/* ✅ 승인 — 등급(profiles.plan)과 이용기간(plan_until)을 올리고 줄을 approved 로 */
+function osPrqOk(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!x.user_id){ toast('이 요청에는 회원 정보가 없습니다 — 🙋 나 화면에서 등급을 직접 지정해 주세요.'); return; }
+  if(!confirm('APEX '+osPrqPlanNm(x.plan)+' ('+(x.cycle==='year'?'연간':'월간')+') 구독을 켤까요?\n\n'+(x.name||'')+' 님의 등급과 이용기간이 올라갑니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  /* 남은 기간이 있으면 이어 붙이려고 지금 값을 먼저 읽는다 */
+  sb.from('profiles').select('plan_until').eq('id',x.user_id).then(function(r0){
+    var cur=(r0&&r0.data&&r0.data[0])?r0.data[0].plan_until:null;
+    var until=osPrqUntil(x.cycle,cur);
+    sb.from('profiles').update({plan:x.plan,plan_until:until}).eq('id',x.user_id).then(function(r){
+      if(r&&r.error){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다: '+(r.error.message||'권한/정책을 확인하세요')); return; }
+      sb.from('payment_requests').update({status:'approved'}).eq('id',id).then(function(r2){
+        OS_PRQ_BUSY='';
+        if(typeof osAudit==='function')try{osAudit('pay_approve','subscription',x.plan,{user_id:x.user_id,amount:x.amount,cycle:x.cycle,method:x.method});}catch(e){}
+        if(r2&&r2.error){ osPrqPaint(); toast('등급은 올렸지만 요청 줄을 닫지 못했습니다: '+(r2.error.message||'')); return; }
+        toast('✅ '+(x.name||'')+' 님 구독을 켰습니다 — '+(''+until).slice(0,10)+' 까지');
+        osPrqLoad();
+      },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('요청 줄을 닫지 못했습니다 — 등급은 올라갔습니다.'); });
+    },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다 — 네트워크/권한을 확인하세요.'); });
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('회원 정보를 읽지 못했습니다.'); });
+}
+function osPrqNo(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!confirm((x.name||'')+' 님의 확인 요청을 거절할까요?\n\n등급은 바뀌지 않습니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  sb.from('payment_requests').update({status:'rejected'}).eq('id',id).then(function(r){
+    OS_PRQ_BUSY='';
+    if(r&&r.error){ osPrqPaint(); toast('거절하지 못했습니다: '+(r.error.message||'')); return; }
+    if(typeof osAudit==='function')try{osAudit('pay_reject','subscription',x.plan,{user_id:x.user_id||null});}catch(e){}
+    toast('거절로 표시했습니다.'); osPrqLoad();
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('서버에 닿지 못했습니다.'); });
 }
 /* 관리자: 결제수단 설정 카드 (계좌이체 계좌 + 네이버/카카오 링크) */
 var OS_PAY_SQL=[
@@ -22431,8 +22843,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-30 00:30';
-var APP_BUILD_NOTE='📋 <b>메뉴에 「내 할 일」</b>(판 X634 · 사업단장 말씀 「메뉴에 넣어줘」) — 왼쪽 메뉴 「하루 시작」 · 새 홈 「☰ 다른 메뉴」 👥 고객 · 자비스 시트 맨 위에서 누르면 📋 APEX 할 일 앱이 새 창으로 열려요(같은 아이디 · 내 것만). 막혔으면 그 화면의 「📋 내 할 일 열기」 단추로. ◾ 앞 판 — ✏️ 도구 메뉴를 내 마음대로(판 X625) · 📜 상품전략기 약관 근거 46개 더(판 X624) · 🧰 메뉴는 도구 한 곳에서(판 X623) · 📮 증권 전달 첫 장 · 가족 장(판 X617~X621) · 🏛 <b>상품전략기 「🔎 약관 분석」 — 못 읽던 회사</b>(판 X613 · 사장님 말씀 「못 읽는 회사들은 어떻게 읽을지 계획을 짜고 구성해봐」) — KDB생명 약관을 이제 버튼 한 번으로 엽니다(서버 공시실 27곳). DB생명·AIG손보(클라우드 서버에선 안 열림)와 한화손보·메리츠·푸본현대(공시실 보호 장치)는 「약관 분석하기」 를 누르면 그 회사 공시실 여는 단추와 찾아가는 순서가 나와요 — 받은 PDF 를 고르면 이 화면에서만 읽어요.';
+var APP_BUILD='2026-11-30 01:30';
+var APP_BUILD_NOTE='📋 <b>메뉴에 「내 할 일」</b>(판 X634 · 사업단장 말씀 「메뉴에 넣어줘」) — 왼쪽 메뉴 「하루 시작」 · 새 홈 「☰ 다른 메뉴」 👥 고객 · 자비스 시트 맨 위에서 누르면 📋 APEX 할 일 앱이 새 창으로 열려요(같은 아이디 · 내 것만). 막혔으면 그 화면의 「📋 내 할 일 열기」 단추로. ◾ 앞 판 — 💳 결제 — 칸마다 끝까지 · 자동 종료 · 구독 장부 · 결제 알림(판 X616 · X622 · X631~X633) · ✏️ 도구 메뉴를 내 마음대로(판 X625) · 📜 상품전략기 약관 근거 46개 더(판 X624) · 🧰 메뉴는 도구 한 곳에서(판 X623) · 📮 증권 전달 첫 장 · 가족 장(판 X617~X621) · 🏛 <b>상품전략기 「🔎 약관 분석」 — 못 읽던 회사</b>(판 X613 · 사장님 말씀 「못 읽는 회사들은 어떻게 읽을지 계획을 짜고 구성해봐」) — KDB생명 약관을 이제 버튼 한 번으로 엽니다(서버 공시실 27곳). DB생명·AIG손보(클라우드 서버에선 안 열림)와 한화손보·메리츠·푸본현대(공시실 보호 장치)는 「약관 분석하기」 를 누르면 그 회사 공시실 여는 단추와 찾아가는 순서가 나와요 — 받은 PDF 를 고르면 이 화면에서만 읽어요.';
 
 
 
@@ -58949,12 +59361,9 @@ function rqSegCsv(k){
   var rows=rqSegList(k);
   if(!rows.length){toast('이 묶음에 후보가 없습니다');return;}
   var esc2=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
-  var csv='﻿'+['이름','연락처','보낼 문구'].map(esc2).join(',')+'\n'+
+  var csv=['이름','연락처','보낼 문구'].map(esc2).join(',')+'\n'+
     rows.map(function(r){return [r.name,r.phone,rqMsg(r)].map(esc2).join(',');}).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='채용_'+k+'_문구_'+osTodayStr()+'.csv';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  osCsvDown('채용_'+k+'_문구_'+osTodayStr()+'.csv', csv);
   toast(rows.length+'명분 문구를 내려받았습니다');
 }
 function rqPaintSeg(){
@@ -60061,11 +60470,8 @@ function rqCsv() {
       rqLeft(r) ? ('이탈: ' + (r.left_reason || '')) : (rqStayed(r) ? '정착' : (r.started_at ? '진행중' : ''))
     ].map(esc2).join(',');
   }).join('\n');
-  var csv = '﻿' + head.map(esc2).join(',') + '\n' + body;
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = '채용대기열_' + osTodayStr() + '.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  var csv = head.map(esc2).join(',') + '\n' + body;
+  osCsvDown('채용대기열_' + osTodayStr() + '.csv', csv);
   toast(rows.length + '명을 내려받았습니다');
 }
 
@@ -60478,6 +60884,8 @@ function renderSettings(){
 
     osPayAdminCardHtml()+
 
+    osLdgCardHtml()+
+
     '</div><div class="set-sec" data-sec="check">'+
 
     /* 📦 <b>옮긴 자리 한 줄</b> — 지운 것이 아닙니다 (6번).
@@ -60493,6 +60901,8 @@ function renderSettings(){
     '</div><div class="set-sec" data-sec="pay">'+
 
     osTossCardHtml()+
+
+    osPrqCardHtml()+
 
     osPayCfgCardHtml()+
 
@@ -70713,6 +71123,33 @@ function osPlanToTier(plan){ /* profiles.plan → 카테고리 id */
   if(p.indexOf('basic')>=0||p.indexOf('베이직')>=0)return 'basic';
   if(p.indexOf('vip')>=0)return 'vip';
   return 'free';
+}
+/* ★★ 「이용기간이 며칠 남았나」 를 아는 곳은 <b>여기 하나</b>다 (5번 · 판 X616).
+   ⚠ 두 화면(고객 「내 구독」 · 대표 「팀 결제 현황」)이 각자 셈하면 같은 사람에게
+     다른 날이 찍힙니다 — 돈 이야기에서 가장 하면 안 되는 것입니다 (1번).
+   ★ <b>모름(null)과 0 을 가릅니다</b> — plan_until 이 비면 「무기한」 이고
+     「오늘 끝남」 이 아닙니다. 손으로 등급을 주신 분이 그렇습니다.             */
+function osPlanLeftDays(pf){
+  try{
+    var u=pf&&pf.plan_until; if(!u)return null;            /* 무기한 — 0 이 아니다 */
+    var d=new Date(u); if(isNaN(d.getTime()))return null;
+    return Math.ceil((d.getTime()-Date.now())/86400000);   /* 지났으면 0 이하 */
+  }catch(e){ return null; }
+}
+function osPlanLeftTxt(pf){
+  var n=osPlanLeftDays(pf);
+  if(n===null)return '기간 없음';
+  if(n<0)return '끝났습니다';
+  if(n===0)return '오늘 끝납니다';
+  return n+'일 남았습니다';
+}
+/* 눈에 띄게 할 때 — 7일 이내면 주황, 지났으면 빨강 */
+function osPlanLeftTone(pf){
+  var n=osPlanLeftDays(pf);
+  if(n===null)return '';
+  if(n<0)return 'var(--t-neg-d)';
+  if(n<=7)return 'var(--t-warn-d2)';
+  return '';
 }
 function osPlanExpired(pf){
   try{var u=pf&&pf.plan_until;if(!u)return false;var d=new Date(u);if(isNaN(d.getTime()))return false;return d.getTime()<Date.now();}catch(e){return false;}
