@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   check-myday.js — 📅 <b>오늘 내 일정 · 팀원 스스로 체크 · 💌 교육매니저 한마디</b> (판 X567)
+   check-myday.js — 📅 <b>오늘 내 일정 · 팀원 스스로 체크 · 💌 교육매니저 한마디</b> (판 X627)
 
    사장님 말씀 (2026-11-24) — 「더 쉽고 이걸 스스로 체크할 수 있도록 / 교육매니저도 함께하고
    체크하도록 · 독려하고 스케줄 부족한 부분들을 같이 알아봐 주고 해 나갈 수 있도록」.
@@ -42,7 +42,8 @@ const tick = () => new Promise(r => setTimeout(r, 5));
 
 (async () => {
   console.log('\n[1] 새 오늘 화면 차례 · 싣기');
-  is(/monHtml\(\) \+ part\(mydayHtml\) \+ stepsHtml\(\)/.test(HV), '목표 → 📅 오늘 내 일정 → 다섯 걸음 (part 로 감쌈 — 터져도 빈 칸)');
+  { const h = HV.slice(HV.indexOf('function html()')), a = h.indexOf('mb(monHtml())'), m = h.indexOf('part(mydayHtml)'), z = h.indexOf('mb(stepsHtml())');
+    is(a > 0 && m > a && z > m && h.indexOf('mb(part(mydayHtml))') > 0, '목표 → 📅 오늘 내 일정 → 다섯 걸음 (part 로 감쌈 — 터져도 빈 칸 · 짧게 보기에도 남음)'); }
   is(/function mydayHtml\(\) \{ return g\.MY_DAY \? g\.MY_DAY\.html\(\) : ''; \}/.test(HV), 'my-day.js 가 없어도 빈 칸');
   const a = IX.indexOf('<script src="home-v2.js"></script>'), b = IX.indexOf('<script src="my-day.js"></script>');
   is(a > 0 && b > a, 'index.html — home-v2.js 다음에 my-day.js');
