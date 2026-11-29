@@ -55,8 +55,10 @@
     var wrap = function () {
       var out = orig.apply(this, arguments);
       if (S.skip) return out;
-      /* ★ 여기서 서버를 부르지 않습니다 — 홈도 mcalItems 를 불러서, 부르면 홈 첫 요청이 하나 늘었습니다(check-boot 기준선 25 → 26).
-           불러오기는 「내 캘린더」 를 열 때(go('mycal')) 한 번 — 아래 goHook */
+      /* ★ 「내 캘린더」 가 열려 있을 때(lastTab === 'mycal')만 서버에서 받아 옴(10분에 한 번) — 받으면 mcalPaint 로 다시 그림.
+           홈도 mcalItems 를 불러서, 거기서 부르면 홈 첫 요청이 하나 늘었습니다(check-boot 기준선 25 → 26).
+           go() 를 감싸지 않습니다 — 다른 점검이 go 의 글을 읽습니다(check-bamake). */
+      try { if (g.lastTab === 'mycal') load(false); } catch (e0) {}
       try {
         items().forEach(function (x) {
           (out[x.d] = out[x.d] || []).push({ k: 'nv', t: x.t, s: x.hm ? x.hm + ' · 네이버' : '네이버 · 종일' });
@@ -76,16 +78,6 @@
     return true;
   }
   if (!hook()) { var n = 0, t = setInterval(function () { if (hook() || ++n > 40) clearInterval(t); }, 500); }
-  /* 「내 캘린더」 를 열 때만 서버에서 받아 옴(10분에 한 번) — 받으면 mcalPaint 로 다시 그림 */
-  function goHook() {
-    if (typeof g.go !== 'function' || g.go.__nv) return typeof g.go === 'function';
-    var og = g.go;
-    var w = function (tab) { var r = og.apply(this, arguments); try { if (tab === 'mycal') load(false); } catch (e) {} return r; };
-    w.__nv = 1;
-    g.go = w;
-    return true;
-  }
-  if (!goHook()) { var n2 = 0, t2 = setInterval(function () { if (goHook() || ++n2 > 40) clearInterval(t2); }, 500); }
 
   g.NAVER_CAL = { KEY: KEY, load: load, items: items, status: status, _s: S };
 })(window);

@@ -156,8 +156,12 @@ function fakeNaver(opt) {
   const NV = W.NAVER_CAL;
   is(!!W.MCAL_KIND.nv && W.mcalItems.__nv === 1, 'MCAL_KIND.nv(🟢) · mcalItems 를 감쌈(index.html 은 안 고침)');
   is(W.mcalItems()['2026-12-01'].length === 1 && NV.items().length === 0, '칸이 없으면(설정 전) 아무것도 안 더함');
-  is(NV._s.at === 0 && !/load\(false\);\s*\n\s*try \{\s*\n\s*items\(\)/.test(UI) && /tab === 'mycal'\) load\(false\)/.test(UI),
-    'mcalItems(홈도 부름)에서는 서버를 안 부르고 「내 캘린더」 를 열 때만(go mycal) — 홈 첫 요청 기준선(check-boot)');
+  is(NV._s.at === 0 && /if \(g\.lastTab === 'mycal'\) load\(false\)/.test(UI) && !/g\.go\s*=/.test(UI),
+    'mcalItems(홈도 부름)에서는 서버를 안 부르고 「내 캘린더」 가 열려 있을 때만(lastTab mycal) — 홈 첫 요청 기준선(check-boot) · go() 는 안 감쌈(check-bamake)');
+  W.lastTab = 'mycal'; W.osClient = () => ({ from() { const q = { select() { return q; }, eq() { return q; }, limit() { return Promise.resolve({ data: [] }); } }; return q; } });
+  W.mcalItems();
+  is(NV._s.at > 0, '「내 캘린더」 에서는 받아 옴');
+  NV._s.at = 0; W.lastTab = 'home';
   NV._s.doc = { at: '2026-11-30T01:00:00Z', ok: true, items: [{ d: '2026-12-01', hm: '14:30', t: '치과' }, { d: '2026-12-02', hm: '', t: '휴가', ad: true }, { d: 'x', t: '깨진 줄' }] };
   NV._s.at = Date.now();
   const o = W.mcalItems();
