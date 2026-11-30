@@ -58,5 +58,56 @@ is(/같은 팀 지점장/.test(IX.slice(IX.indexOf('function hdbWhyNot('), IX.in
 head('[6] schema_version 그대로');
 is(!/schema_version/.test(migCode) && /var SETUP_VER=48;/.test(IX), '표 · 칸이 안 생겨 판 번호(48)는 그대로');
 
+head('[7] 👥 팀원 고객 창 — 담당자 기록 한 줄(판 X615 · 사장님 말씀 「응 고쳐」)');
+{
+  /* cmLoadAll · cmLoadFor · cmSave 를 떼어 가짜 서버로 돌려 본다 — 진짜 서버 안 부름 */
+  const vm = require('vm');
+  const cut = (a0, b0) => { const i = IX.indexOf(a0), j = IX.indexOf(b0, i); return i > 0 && j > i ? IX.slice(i, j) : ''; };
+  const src = cut('var CM_FIELDS=[', '/* ⚠⚠ <b>여기는 묶지 마십시오</b>') + cut('function cmLoadAll(then){', '/* ── 🗂 <b>갈래를 한 번에 적는다</b>');
+  const ME = 'leader1', MATE = 'mate1';
+  const DB = [{ id: 'r-me', advisor_id: ME, client_id: 'c-mine', content: { fam: [] } },
+              { id: 'r-mate', advisor_id: MATE, client_id: 'c-mate', content: { fam: [{ n: '배우자' }] } }];
+  const log = [];
+  function Q(op, body) { this.op = op; this.body = body; this.f = {}; }
+  Q.prototype.select = function () { return this; };
+  Q.prototype.eq = function (k, v) { this.f[k] = v; return this; };
+  Q.prototype.limit = function () { return this; };
+  Q.prototype.then = function (ok) {
+    log.push({ op: this.op, f: Object.assign({}, this.f), body: this.body });
+    if (this.op === 'select') ok({ data: DB.filter(r => Object.keys(this.f).every(k => k === 'kind' || r[k] === this.f[k])) });
+    else if (this.op === 'insert') { DB.push(Object.assign({ id: 'r-new' + DB.length }, this.body)); ok({ data: null }); }
+    else ok({ data: null });
+  };
+  const sbx = {
+    OS: { profile: { id: ME }, session: { user: { id: ME } } }, toast: () => 0,
+    osClient: () => ({ from: () => ({ select() { return new Q('select'); }, insert(b) { return new Q('insert', b); }, update(b) { return new Q('update', b); } }) })
+  };
+  sbx.cmUid = () => ME;
+  let ran = true;
+  try { vm.createContext(sbx); vm.runInContext('var CM={meta:{}};var CM_KIND="client_meta";' + src, sbx); } catch (e) { ran = false; console.log('    ' + e.message); }
+  is(ran && typeof sbx.cmLoadFor === 'function', 'cmLoadFor 가 있고 떼어 돌릴 수 있다');
+  if (ran) {
+    let got = null;
+    sbx.cmLoadFor({ id: 'c-mate', advisor_id: MATE }, ok => { got = ok; });
+    const m = sbx.CM.meta['c-mate'] || {};
+    is(got === true && m._rid === 'r-mate' && m._own === MATE && (m.fam || []).length === 1, '팀원 고객 → 담당자 줄(가족 기록 포함)을 읽어 그 줄 번호 · 담당자를 쥔다');
+    let mine = null; sbx.cmLoadFor({ id: 'c-mine', advisor_id: ME }, ok => { mine = ok; });
+    is(mine === false && log.filter(x => x.op === 'select').length === 1, '내 고객은 서버를 안 부른다(cmLoadAll 이 이미 읽음)');
+    sbx.cmLoadAll();
+    is(sbx.CM.meta['c-mate'] && sbx.CM.meta['c-mate']._rid === 'r-mate' && sbx.CM.meta['c-mine']._rid === 'r-me', '내 줄을 다시 읽어도 팀원 고객 기록은 남는다(지우면 다음 저장이 둘째 줄을 만든다)');
+    sbx.cmSave('c-mate', { story: 'x' });
+    const up = log[log.length - 1];
+    is(up.op === 'update' && up.f.id === 'r-mate', '팀원 고객 고치기 → 담당자 줄 그대로 고침(새 줄 안 만듦)');
+    sbx.CM.meta['c-new'] = Object.assign(sbx.cmBlank(), { _own: MATE });
+    sbx.cmSave('c-new', { story: 'y' });
+    const ins = log.find(x => x.op === 'insert');
+    is(ins && ins.body.advisor_id === MATE && sbx.CM.meta['c-new']._rid, '팀원 고객에 첫 기록 → 담당자 이름으로 넣고, 넣은 줄 번호를 받아 둔다');
+    sbx.cmSave('c-mine2', { story: 'z' });
+    const ins2 = log.filter(x => x.op === 'insert').pop();
+    is(ins2 && ins2.body.advisor_id === ME, '내 고객 첫 기록은 예전처럼 내 이름으로');
+  }
+  is(/cmLoadFor\(cc,function\(ok\)\{ if\(ok&&typeof cnsRepaint==='function'\)cnsRepaint\(cc\.id\); \}\);/.test(cut('function cusGo(o){', 'function osBackToList(')), '고객 창(cusGo)을 열 때 한 번 · 다 읽으면 cnsRepaint 자리로 다시 그림');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 지점장 팀 고치기 규칙은 라이브 · 새 서버 · 앱이 같은 뜻이고, 안 여는 것은 그대로입니다');
 process.exit(bad ? 1 : 0);
