@@ -37,7 +37,7 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); showPanel('brain'); go('edit'); });
   await pg.waitForTimeout(200);
 
-  /* 판 X632 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
+  /* 판 X640 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
   head('[0] 🗺 이분 RP 순서 — 고객 자료가 있으면 이것부터');
   const RP = await pg.evaluate(() => { const r = document.getElementById('bzRp'), f = flowCalc(), R = rankSuggest(), b = ageBand();
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
@@ -50,6 +50,26 @@ const head = (t) => console.log('\n' + t);
   const order = RP.pols.map(t => /다 낸/.test(t) ? 0 : /그대로/.test(t) ? 1 : /일부/.test(t) ? 2 : /정리/.test(t) ? 3 : 4);
   is(RP.pols.length === RP.nPol && order.every((v, i) => !i || order[i - 1] <= v), '이분 보험 ' + RP.pols.length + '건을 다 낸 것 → 그대로 → 일부 → 정리 → 새로 순서로 — ' + RP.pols.join(' / '));
   is(RP.txt.indexOf('① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다.') >= 0, '정리하는 계약이 있어 해지 불이익 ①② 를 심의 문구 그대로');
+
+  /* 판 X641 — 사장님 말씀 2026-11-30 「윤시현의 두뇌랑 보험설명 알려주는 부분 자세히 … 토스테마로 각각 분류해서」 */
+  head('[0-2] 📋 보험 하나씩 — 계약마다 숫자가 화면 셈 그대로');
+  await pg.evaluate(() => { if (S.before[1]) S.before[1].act = 'cancel'; save(); });
+  await pg.click('.bz-tabs button:has-text("보험 하나씩")'); await pg.waitForTimeout(150);
+  const PC = await pg.evaluate(() => { const T = autoCalc(), P = bzPols(), cards = [].slice.call(document.querySelectorAll('#bzPol .bz-pc')), bad = [];
+    P.forEach((x, i) => { const c = cards[i]; if (!c) { bad.push(i + ':카드 없음'); return; }
+      const t = c.innerText.replace(/\s+/g, ' '), pc = payCalc(x.p, 'before');
+      if (pc.prem !== null && x.a !== 'endo' && t.indexOf(fee(pc.prem)) < 0) bad.push(i + ':매달');
+      bzRows(x.p.cov).forEach(gr => gr.rows.forEach(r => { if (x.a !== 'endo' && t.indexOf(amt(r.k, num(x.p.cov[r.k]))) < 0) bad.push(i + ':' + r.k); }));
+      if (x.a === 'cancel') bzRows(x.p.cov).forEach(gr => gr.rows.forEach(r => { const want = (T.a[r.k] || 0) > 0 ? '남는 보험' : '빠지면 비어요';
+        const row = [].filter.call(c.querySelectorAll('.bz-cr'), e => e.querySelector('.n').textContent === bzNm(r.k))[0];
+        if (!row || row.innerText.indexOf(want) < 0) bad.push(i + ':정리 ' + r.k); }));
+    });
+    const cx = cards.filter(c => /정리하는 보험/.test(c.querySelector('.ph').textContent));
+    return { n: cards.length, nP: P.length, bad: bad, cx: cx.length, cxNote: cx.every(c => c.innerText.indexOf('① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다.') >= 0),
+      groups: document.querySelectorAll('#bzPol .bz-cg .gh').length }; });
+  is(PC.n === PC.nP && PC.n > 0, '계약 ' + PC.n + '건 모두 카드 하나씩');
+  is(PC.bad.length === 0 && PC.groups > 0, '매달 · 담보 금액이 payCalc · amt 그대로, 담보는 묶음 ' + PC.groups + '개로' + (PC.bad.length ? ' — 다름: ' + PC.bad.slice(0, 4).join(' / ') : ''));
+  is(PC.cx > 0 && PC.cxNote, '정리하는 계약 — 담보마다 「남는 보험에 있음 / 빠지면 비어요」 가 autoCalc 후 합계와 같고, 해지 불이익 ①② 그대로');
   await pg.click('.bz-tabs button:has-text("고객이 이렇게 말하면")'); await pg.waitForTimeout(150);
 
   head('[1] 쉬운판이 먼저');
@@ -68,10 +88,11 @@ const head = (t) => console.log('\n' + t);
       const fig = a.querySelector('.bz-fig .t').textContent.replace(/\s+/g, ' ').trim(), say = a.querySelector('.bz-say .t').textContent.replace(/\s+/g, ' ').trim();
       const rp = a.querySelectorAll('.bz-b').length;
       if (fig !== strip(d.fig) || say !== strip(d.back) || rp !== (d.rp || []).length * 2) bad.push(i + ':' + d.t);
+      ['next', 'show', 'no'].forEach(f => { const e = a.querySelector('.bz-' + f + ' .t'); if (d[f] && (!e || e.textContent.replace(/\s+/g, ' ').trim() !== strip(d[f]))) bad.push(i + ':' + f); });
     }
     return bad;
   });
-  is(same.length === 0, '12장 모두 한 줄 그림 · 이렇게 말하세요 · 주고받기가 BRAIN_DOC 그대로' + (same.length ? ' — 다름: ' + same.join(' / ') : ''));
+  is(same.length === 0, '12장 모두 한 줄 그림 · 이렇게 말하세요 · 주고받기 · 그다음 물을 말 · 어디서 보여 주나 · 하지 말 말이 BRAIN_DOC 그대로' + (same.length ? ' — 다름: ' + same.join(' / ') : ''));
 
   head('[3] 이 고객에게');
   const H = await pg.evaluate(() => { const hot = {}; brainPick().hot.forEach(x => { const i = BRAIN_DOC.indexOf(x.d); if (i >= 0 && !hot[i]) hot[i] = x; });
