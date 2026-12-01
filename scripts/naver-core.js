@@ -329,6 +329,41 @@ async function syncOnce(io) {
     }
     st.pull[nm] = now;
   }
+  /* ①-b ✓ 돌려받기 (판 X636 · 사업단장 「네이버 일정 내가 완료하면 그것도 연동 되게 되어있나?」) —
+     우리가 넣은 할 일 일정(apexcrm-todo-)에 네이버에서 제목 앞 ✓ 를 붙였으면 그 할 일을 「끝냄」 으로 돌려 줌(rep.doneBack).
+     ★ 바뀐 것(etag)만 받음 · 이미 끝낸 할 일은 안 셈 · 사람이 만든 일정은 여기서 안 봄(그건 ③ dn 으로 앱 「📅 일정」 에만).
+     ★ 이 판의 보내기는 앱의 옛 목록(안 끝냄)으로 하지만 글이 같으면 안 씀 — 사람이 붙인 ✓ 를 덮지 않음. 다음 판에 끝냄(✓)으로 고쳐 씀. */
+  rep.doneBack = [];
+  if (!io.noPull && st.cals[pushName]) {
+    const purl = st.cals[pushName];
+    const lr = await io.dav('PROPFIND', purl, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>', 1);
+    if (lr.status < 400) {
+      const look = [];
+      responses(lr.text).forEach(x => {
+        const h = decodeXml(tag(x, 'href') || '').trim(), mm = /\/(apexcrm-todo-[A-Za-z0-9_-]+)\.ics$/.exec(h);
+        if (!mm || !st.push[mm[1]]) return;
+        const e = decodeXml(tag(x, 'getetag') || '').trim();
+        if (st.push[mm[1]].e !== e) look.push({ h: h, uid: mm[1], e: e });
+      });
+      const openIds = {};
+      (Array.isArray(io.todos) ? io.todos : []).forEach(t => { if (t && t.id && !t.done) openIds[String(t.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)] = 1; });
+      for (let i = 0; i < look.length; i += 50) {
+        const part = look.slice(i, i + 50);
+        const body = '<?xml version="1.0"?><c:calendar-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>' +
+          part.map(x => '<d:href>' + x.h.replace(/&/g, '&amp;') + '</d:href>').join('') + '</c:calendar-multiget>';
+        const m = await io.dav('REPORT', purl, body, 1);
+        responses(m.text).forEach(x => {
+          const h = decodeXml(tag(x, 'href') || '').trim(), data = tag(x, 'calendar-data');
+          const it = part.filter(p => p.h === h)[0];
+          if (!it || data == null) return;
+          const ev = parseIcs(decodeXml(data))[0];
+          st.push[it.uid].e = decodeXml(tag(x, 'getetag') || '').trim() || it.e;
+          const id = it.uid.slice(TODO_PRE.length);
+          if (ev && doneMark(ev.sum) && openIds[id]) rep.doneBack.push(id);
+        });
+      }
+    }
+  }
   const from = addDays(today, -PAST_DAYS), to = addDays(today, AHEAD_DAYS), evs = [];
   pullNames.forEach(nm => Object.keys(st.pull[nm] || {}).forEach(h => (st.pull[nm][h].v || []).forEach(e => evs.push(e))));
   const items = expand(evs, from, to);
@@ -353,7 +388,7 @@ async function syncOnce(io) {
       try {
         if (j.k === 'put') {
           const r = await io.dav('PUT', base.replace(/\/?$/, '/') + j.w.uid + '.ics', buildIcs(j.w, io.now), null, { 'Content-Type': 'text/calendar; charset=utf-8' });
-          if (r.status < 300) { st.push[j.w.uid] = { h: hashOf(j.w) }; rep.put++; } else rep.errs.push('넣기 ' + r.status);
+          if (r.status < 300) { st.push[j.w.uid] = { h: hashOf(j.w) }; rep.put++; } else rep.errs.push('넣기 ' + r.status);   /* e(지문)는 비움 — 다음 판 목록에서 새로 봄 */
         } else {
           if (j.uid.indexOf(UID_PRE) !== 0) continue;                         /* 남의 일정은 절대 안 지움 */
           const r = await io.dav('DELETE', base.replace(/\/?$/, '/') + j.uid + '.ics');
