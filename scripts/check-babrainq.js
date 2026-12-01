@@ -8,7 +8,7 @@
      [2] ★★ 글이 두뇌 그대로 — 12장 모두 한 줄 그림 · 이렇게 말하세요 · 주고받기 수가 BRAIN_DOC 과 같다(지어낸 말 없음)
      [3] 이 고객에게 바로 걸리는 말(brainPick().hot)은 🎯 · 그 고객 숫자 줄이 맨 위
      [4] 「📚 전체 두뇌 보기」 → 예전 다섯 구역 그대로 · 「🙂 쉬운판으로」 돌아오기
-     [0-0] 🎓 따라하기(판 X643) — 준비 → 1차 → 2차 → 계약 → 계약 후, 단계마다 끝나면 · 가는 기준 · 목표 · 그대로 읽을 말 · 넘어가는 때 · 하지 말 것, 🎭 연습 · 교재
+     [0-0] 🎓 따라하기(판 X647) — 준비 → 1차 → 2차 → 계약 → 계약 후, 단계마다 끝나면 · 가는 기준 · 목표 · 그대로 읽을 말 · 넘어가는 때 · 하지 말 것, 🎭 연습 · 교재
      [5] 누를 때 화면 전체를 다시 안 그린다 · 44px · 폰 390 한 줄로 · 보내는 요청 0 · 오류 0                    */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
@@ -38,7 +38,7 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); showPanel('brain'); go('edit'); });
   await pg.waitForTimeout(200);
 
-  /* 판 X643 — 사장님 말씀 2026-12-01 「신입이 보고 따라만 해도 … 따라만 해도 계약까지 가능하도록 점검하고, 교육 시스템을」 */
+  /* 판 X647 — 사장님 말씀 2026-12-01 「신입이 보고 따라만 해도 … 따라만 해도 계약까지 가능하도록 점검하고, 교육 시스템을」 */
   head('[0-0] 🎓 따라하기 — 준비 → 1차 → 2차 → 계약 → 계약 후 · 1~2차 말은 flowCalc 그대로');
   await pg.evaluate(() => { if (S.before[1]) S.before[1].act = 'cancel'; save(); render(); });
   await pg.waitForTimeout(150);
@@ -86,7 +86,7 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { bzTabSet('go'); bzGoReset(); });
   await pg.waitForTimeout(150);
 
-  /* 판 X640 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
+  /* 판 X644 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
   head('[0] 🧭 상담 전 준비 안 — 이분 RP 순서(연령대 · 보험 정리 순서)');
   const RP = await pg.evaluate(() => { const r = document.getElementById('bzRp'), f = flowCalc(), R = rankSuggest(), b = ageBand();
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
@@ -100,7 +100,7 @@ const head = (t) => console.log('\n' + t);
   is(RP.pols.length === RP.nPol && order.every((v, i) => !i || order[i - 1] <= v), '이분 보험 ' + RP.pols.length + '건을 다 낸 것 → 그대로 → 일부 → 정리 → 새로 순서로 — ' + RP.pols.join(' / '));
   is(RP.txt.indexOf('① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다.') >= 0, '정리하는 계약이 있어 해지 불이익 ①② 를 심의 문구 그대로');
 
-  /* 판 X641 — 사장님 말씀 2026-11-30 「윤시현의 두뇌랑 보험설명 알려주는 부분 자세히 … 토스테마로 각각 분류해서」 */
+  /* 판 X645 — 사장님 말씀 2026-11-30 「윤시현의 두뇌랑 보험설명 알려주는 부분 자세히 … 토스테마로 각각 분류해서」 */
   head('[0-2] 📋 보험 하나씩 — 계약마다 숫자가 화면 셈 그대로');
   await pg.evaluate(() => { if (S.before[1]) S.before[1].act = 'cancel'; save(); });
   await pg.click('.bz-tabs button:has-text("보험 하나씩")'); await pg.waitForTimeout(150);
