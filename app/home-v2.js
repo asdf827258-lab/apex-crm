@@ -1118,7 +1118,9 @@
   /* 🎯 판 X592 — 사장님 말씀 「오늘의 미션과 지금 이분을 합쳐서 효율적인 방안을 만들자」:
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
+  var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
+    MIS_ALL = null;
     if (typeof g.hmMsCk !== 'function' || !T(function () { return g.CK_ITEMS.day.length; }, 0)) return '';
     var S = MIS.map(misState), n = S.filter(function (x) { return x.done; }).length, all = n === MIS.length;
     /* 🎯 판 X599 — 미션 수(0/5)만으로는 <b>하루가 얼마나 남았는지</b> 모릅니다.
@@ -1126,7 +1128,8 @@
     var todo = 0; MIS.forEach(function (m, k) { if (!S[k].done) todo += (T(function () { return misItems(m); }, []) || []).length; });
     var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' + n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '') + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>';
-    if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>';
+    /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
+    if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
        나눕니다 — 위 「n / 5」 는 <b>오늘 미션을 몇 칸 끝냈나</b>, 이 칸은
        <b>어느 단계에 몇 분이 있나</b> 입니다. 한 이름을 둘에 쓰면 사장님이
@@ -1151,7 +1154,9 @@
         (i !== cur || m.j === 'call' ? '' : R.length ? T(function () { return misItemsHtml(R, 3, i); }, '')
           : (m.j !== 'appt' ? T(function () { return misPlHtml(misPlan(m), 3, i); }, '') : ''));
     }).join('');
+    /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
     h += part(actHtml);
+    MIS_ALL = all;
     return h + '<div class="mis-now">' + railHtml(L) + '</div></div>';
   }
   function misSheet(i) {
@@ -2187,7 +2192,7 @@
     return topHtml() + (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
       '<div class="hv2-g"><div class="hv2-c">' + (part(function () { return misHtml(L); }) || railHtml(L)) +
       '</div><div class="hv2-c">' + (sh ? '' : mb(monHtml())) + mb(fold('steps', stepsHtml())) + mb(jvHtml()) +
-      (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)) + fold('road', roadHtml()) + eveHtml(L) + menuHtml()) + '</div></div>' +
+      (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)) + fold('road', roadHtml()) + (MIS_ALL === null ? eveHtml(L) : '') + menuHtml()) + '</div></div>' +
       dockHtml() + jvbHtml();
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */
