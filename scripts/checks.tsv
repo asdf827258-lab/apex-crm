@@ -541,3 +541,4 @@ fast	🧭 도구 맨 위 「지금 할 일」 (판 X640 · 사장님 말씀 2026
 fast	🎙 상품전략기 5분 화법 (판 X642 · 사장님 말씀 2026-12-01 「상품에 대한 화법도 더 디테일하게 길게, 5분 이상 꽉 채울 수 있게」) — app/insight/talk5.js · 상품마다 열 마디 · 이번 달 전부 5분 이상 · 상품 글은 그 상품 칸에서 · 더한 글에 숫자 없음 · openP/tkOutHTML 감싸기	node scripts/check-talk5.js
 fast	📖 화법 한 권 (판 X643 · 사장님 말씀 2026-12-01 「모든 화법 · 세일즈 자료를 하나로 … 심화과정까지 빠져들도록」) — app/talkbook.html · 여섯 장 × 여덟 마디 · 글은 apex-stage · ta-open · ta-trend · ta-best · mikki-talk-data 에서 읽음 · 책 장 열쇠 실제 존재 · 새 글에 숫자 없음	node scripts/check-talkbook.js
 fast	📚 성장 로드맵 「전체 과목」 (판 X644 · 사장님 말씀 2026-12-01 「공부할 수 있는 부분들을 모두 깔끔하게 정리해줘」) — GR_SUBJ 과목 일곱 · 같은 화면 두 과목 안 섬 · 성장 묶음 메뉴 빠짐 없음 · 체크는 한 길과 같은 열쇠 · Lv.1 화법 한 권	node scripts/check-growall.js
+fast	🗓 달력 한 달 연락 계획 (판 X645 · 사장님 말씀 2026-12-01 「캘린더에서도 한달 스케줄을 미리 짜달라고 했는데 계속 당일거 밖에 없어서, 확실하게」) — cal-plan.js · 오늘 목록과 같은 TDO 규칙 · 하루 n분 · 일하는 날 · 안 닿으면 다시 · 원본 mcalItems 안 고침	node scripts/check-calplan.js
