@@ -88,11 +88,12 @@ const 폰 = { width: 390, height: 844 };
                높이: rr ? Math.round(rr.height) : 0, 윗변: rr ? Math.round(rr.top) : 0, 글: b ? b.innerText : '',
                격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false,
                표: !!(window.APEX_TRACKS && window.APEX_TRACKS.ORDER.length) };
-    }, 폰인가 ? '#dkmBtn' : '.fst-s4 .fst-trk');
-    is(r.있나 && r.보이나 && !/발표\s*덱/.test(r.글), '  ' + 이름 + ' — ' + (폰인가 ? '머리줄 단추' : '메뉴의 트랙 칸') + '가 <b>보이고</b> 「발표 덱」 이라 부르지 않는다 — 「' + (r.글 || '').replace(/\s+/g, ' ').trim() + '」');
+    }, '#finEmptyCard .fe-show');   /* 판 X671 — 숫자가 비면 첫 화면은 신입 길 카드이고, 그 카드의 「📚 보여 줄 자료」 가 같은 일곱을 엽니다(폰 · PC 같은 자리).
+                                      숫자가 들어온 뒤의 머리줄 단추 · 메뉴 칸은 check-deckdoor · check-rookie 가 봅니다 */
+    is(r.있나 && r.보이나 && !/발표\s*덱/.test(r.글), '  ' + 이름 + ' — ' + '첫 화면 「보여 줄 자료」' + '가 <b>보이고</b> 「발표 덱」 이라 부르지 않는다 — 「' + (r.글 || '').replace(/\s+/g, ' ').trim() + '」');
     is(r.높이 >= 44, '  ' + 이름 + ' — 누르는 자리가 <b>' + r.높이 + 'px</b> (44px 이상 · 사장님 계약)');
     if (폰인가) {
-      is(!r.격자펴짐, '  폰에서 카테고리 격자는 <b>접혀 있다</b> — 그래서 이 단추가 필요한 것입니다 ' +
+      is(!r.격자펴짐, '  폰에서 카테고리 격자는 <b>접혀 있다</b> — 그래서 첫 화면 단추가 필요한 것입니다 ' +
          '(펴져 있으면 이 자가 거짓 자리를 보고 있는 것입니다 · 8번)');
       is(r.윗변 + r.높이 <= 폰.height, '  폰 <b>첫 화면(' + 폰.height + 'px) 안</b>에 든다 — 윗변 ' +
          r.윗변 + 'px + 높이 ' + r.높이 + 'px = ' + (r.윗변 + r.높이) + 'px');
@@ -101,7 +102,7 @@ const 폰 = { width: 390, height: 844 };
     }
     is(r.표, '  ' + 이름 + ' — 트랙 표(apex-tracks.js)를 읽었다');
     if (r.있나 && r.보이나) {
-      await pg.click(폰인가 ? '#dkmBtn' : '.fst-s4 .fst-trk'); await pg.waitForTimeout(1500);
+      await pg.click('#finEmptyCard .fe-show'); await pg.waitForTimeout(1500);
       const t = await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
       is(/상담덱\.html\?/.test(t) && /grp=재무/.test(t), '  ' + 이름 + ' — 누르면 <b>재무 트랙 일곱</b>이 앱 안 창으로 열린다');
     }

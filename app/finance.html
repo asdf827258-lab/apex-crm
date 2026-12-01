@@ -1853,6 +1853,7 @@ function finEmptyPaint(){
       '<li><b>12~13장</b> — 고객에게 맞는 자료를 보여 드려요</li><li><b>14장</b> — 진단서를 인쇄해 드려요</li></ol><small>장마다 아래 띠에 「🗣 이렇게」 할 말이 떠요.</small></div>'+
       '<div class="fe-b"><button type="button" class="fe-go" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X667 — STEP 1 이 첫 문 */
       '<span class="fe-more">🧰 선배 도구</span>'+
+      '<button type="button" class="fe-s fe-show" onclick="finShow()">📚 보여 줄 자료</button>'+   /* 판 X333 — 숫자가 비어도 늘 보이게 */
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
       '<button type="button" class="fe-s" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
       '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button>'+
@@ -1981,7 +1982,8 @@ img.ico3d{ width:22px; height:22px; display:block; object-fit:contain; }
 #finEmptyCard .fe-b button.fe-go{flex-basis:100%;min-height:56px;font-size:17px;border-radius:16px}
 #finEmptyCard .fe-more{flex-basis:100%;font-size:13px;font-weight:800;color:#4E5968;margin-top:6px}
 body.fin-empty:not(.fe-tools) .top-tab-grid, body.fin-empty:not(.fe-tools) #ultimate-print-buttons,
-body.fin-empty:not(.fe-tools) #ezBtn, body.fin-empty:not(.fe-tools) #dkmBtn, body.fin-empty:not(.fe-tools) #fstBar{display:none !important}
+body.fin-empty:not(.fe-tools) #ezBtn, body.fin-empty:not(.fe-tools) #fstBar{display:none !important}
+/* ⚠ 「📚 보여 줄 자료」 는 숫자가 비어도 늘 보입니다 — 판 X333 「발표덱이 바로 보이게 · 감춰져 있어서 안 보인다」. 폰은 머리줄 단추, PC 는 선배 도구 줄 */
 body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
 /* 만원 칸 지키기 (판 X671) */
 .fu-u{font-style:normal;font-weight:700;color:#636C78}
