@@ -357,7 +357,7 @@ function bzPrint(){
     '.pq li{margin:0 0 8px;break-inside:avoid}.pb{break-before:page}.bar{position:sticky;top:0;background:#fff;padding:6px 0;text-align:right}.bar button{font:inherit;font-weight:800;padding:8px 14px;border-radius:10px;border:0;background:#3182F6;color:#fff;margin-left:6px}'+
     '@media print{.bar{display:none}@page{size:A4;margin:12mm}}';
   var w=window.open('','_blank');if(!w){alert('새 창이 막혔습니다 — 팝업을 허용해 주세요.');return;}
-  w.document.open();w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신입 따라하기 교재</title><style>'+css+'</style></head><body>'+
+  w.document.open();w.document.write('<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신입 따라하기 교재</title><style>:root{color-scheme:light}body{background:#fff}'+css+'</style></head><body>'+
     '<div class="bar"><button onclick="window.print()">🖨 인쇄 · PDF</button><button onclick="window.close()">✕ 닫기</button></div>'+h+'</body></html>');w.document.close();
 }
 function bzGoHtml(){return bzTab()==='prac'?'<div class="bz-sub"><span>상담 밖에서 — 혼자 연습하고, 교육 때 교재로 뽑아 쓰세요.</span><button class="pr" onclick="bzPrint()">🖨 교육 교재로 뽑기</button></div>'+bzPracHtml():bzRunHtml();}
