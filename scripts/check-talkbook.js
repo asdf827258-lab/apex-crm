@@ -38,7 +38,7 @@ const ctx = { console, Math, JSON, String, Object, Array, Date, setTimeout: () =
   document: { getElementById: el, createElement: el, body: { appendChild() {} } } };
 ctx.window = ctx; vm.createContext(ctx);
 for (const f of ['apex-stage.js', 'ta-open.js', 'ta-trend.js', 'ta-best.js', 'app/상담자료/mikki-talk-data.js']) { try { vm.runInContext(rd(f), ctx); } catch (e) { console.log('    ' + f + ' ' + e.message); } }
-const js = (PG.match(/<script>\n\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
+const js = (PG.match(/<script>\r?\n\(function\(\)\{[\s\S]*?<\/script>/) || [''])[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
 let TB = null; try { vm.runInContext(js, ctx); TB = ctx.TALKBOOK; } catch (e) { console.log('    ' + e.message); }
 
 console.log('\n[3] 여섯 장 × 여덟 마디');
