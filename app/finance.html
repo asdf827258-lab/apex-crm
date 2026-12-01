@@ -1837,6 +1837,7 @@ function finBizSync(){
 }
 function finEmptyPaint(){
   finBizSync();
+  try{ finManInit(); }catch(e){}   /* 판 X671 — 고객을 불러와 칸이 채워질 때도 만원 칸을 다시 봅니다 */
   var miss=finMissing(), empty=miss.length>0;
   document.body.classList.toggle('fin-empty',empty);
   var h3=document.querySelector('#finEmptyCard h3'); if(h3) h3.textContent=miss.join(' · ')+' 칸을 채우면 여기에 분석이 섭니다';
@@ -1845,10 +1846,17 @@ function finEmptyPaint(){
     var c=document.createElement('div'); c.id='finEmptyCard';
     c.innerHTML=finChar('raise')+'<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
-      '<div class="fe-b"><button type="button" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X667 — STEP 1 이 첫 문 */
+      /* 판 X671 — 신입 길(사장님 말씀 「신입 3개월차가 할수 있는지 부터 점검해」 → 「전부다해」). 재어 보니 첫 화면 단추가 33개 ·
+         같은 문이 셋씩 겹쳐 어디서 시작할지 몰랐습니다. 신입에게는 <b>한 길</b>만 크게 — 쉬운 상담 14장 안에 보여 줄 자료(12~13장)와
+         진단서 인쇄(14장)가 다 들어 있습니다. 나머지 문은 「선배 도구」 로 작게, 메뉴는 「메뉴 전부 보기」 를 누르면 섭니다 */
+      '<div class="fe-road"><b>🌱 신입 길 — 이것 하나로 끝까지</b><ol><li><b>쉬운 상담 14장</b> — 퀴즈로 고객과 같이 칸을 채워요</li>'+
+      '<li><b>12~13장</b> — 고객에게 맞는 자료를 보여 드려요</li><li><b>14장</b> — 진단서를 인쇄해 드려요</li></ol><small>장마다 아래 띠에 「🗣 이렇게」 할 말이 떠요.</small></div>'+
+      '<div class="fe-b"><button type="button" class="fe-go" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X667 — STEP 1 이 첫 문 */
+      '<span class="fe-more">🧰 선배 도구</span>'+
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
-      '<button type="button" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
-      '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button></div>';
+      '<button type="button" class="fe-s" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
+      '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button>'+
+      '<button type="button" class="fe-s fe-tools" onclick="document.body.classList.toggle(\'fe-tools\')">📂 메뉴 전부 보기</button></div>';
     pane.parentNode.insertBefore(c,pane.parentNode.firstChild);
     var bar=document.createElement('div'); bar.id='finSampleBar';
     bar.innerHTML='🧪 <b>견본(홍길동) 숫자</b>로 보는 중입니다 — 실제 고객이 아닙니다. 고객 숫자를 넣거나 불러오면 사라집니다.';
@@ -1862,6 +1870,42 @@ document.addEventListener('input',function(e){
   setTimeout(finEmptyPaint,0);
 },true);
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(finEmptyPaint,0); }); else setTimeout(finEmptyPaint,0);
+/* ═══ 만원 칸 지키기 (판 X671) — 사장님 말씀 2026-12-01 「이게 신입 3개월차가 할수 있는지 부터 점검해」 → 「전부다해」
+   재어 보니 주거비 칸에 150만원을 「1500000」(원)으로 적으면 매달 150억이 나가는 것으로 셌고, 경고가 0 이었습니다.
+   입력 72칸 중 22칸은 이름표에 「만원」 이 없었습니다(CLAUDE.md 4번 — 만 배 오류).
+   ★ 어느 칸이 만원인지는 <b>이 표 한 곳</b>(FIN_MAN)이 압니다. 값을 몰래 고치지 않습니다 — 알리고, 누르면 바꿉니다(1번).
+   ★ 문턱: 매달 칸 1억(10,000) · 연봉 10억(100,000) · 자산 1,000억(10,000,000) 이상이면 원으로 적은 것으로 봅니다. ═══ */
+var FIN_MAN={
+  month:['s_target','s_nps','s_retire_pen','s_biz_rev','s_biz_cost','s_self','s_spouse','s_yellow','s_passive','s_other','s_housing','s_loan','s_food','s_telecom',
+    's_transport','s_insurance','s_medical','s_edu','s_support','s_dining','s_shopping','s_travel','s_choice_etc','s_emerg','s_pension','s_irp','s_isa','s_taxfree',
+    's_general','r_monthly_rent','d_pay'],
+  year:['s_gross'],
+  asset:['s_pen_now','s_pen_acc','s_realty','s_severance','s_debt','s_emerg_acc','r_house_val','r_jeonse','r_mortgage','r_target_val','inh_total','inh_gift','inh_cash'],
+  lim:{month:10000, year:100000, asset:10000000}
+};
+function finManKind(id){ for(var k in {month:1,year:1,asset:1}) if(FIN_MAN[k].indexOf(id)>=0) return k; return null; }
+function finManCheck(e){
+  var k=finManKind(e.id); if(!k) return;
+  var v=parseFloat(String(e.value).replace(/,/g,'')), w=document.getElementById('fuw_'+e.id), bad=isFinite(v)&&v>=FIN_MAN.lim[k];
+  if(!bad){ if(w) w.remove(); e.classList.remove('fu-bad'); return; }
+  var fix=Math.round(v/10000);
+  if(!w){ w=document.createElement('div'); w.id='fuw_'+e.id; w.className='fu-warn'; e.parentNode.insertBefore(w,e.nextSibling); }
+  w.innerHTML='⚠️ 원으로 적으셨나요? 이 칸은 <b>만원</b> 단위예요 — '+Math.round(v).toLocaleString()+'원이면 <b>'+fix.toLocaleString()+'</b>'+
+    '<button type="button" onclick="finManFix(\''+e.id+'\')">'+fix.toLocaleString()+' 으로 바꾸기</button>';
+  e.classList.add('fu-bad');
+}
+function finManFix(id){ var e=document.getElementById(id); if(!e) return; var v=parseFloat(String(e.value).replace(/,/g,'')); if(!isFinite(v)) return;
+  e.value=String(Math.round(v/10000)); e.dispatchEvent(new Event('input',{bubbles:true})); finManCheck(e); }
+function finManInit(){
+  ['month','year','asset'].forEach(function(k){ FIN_MAN[k].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    var lb=e.closest('.sf')&&e.closest('.sf').querySelector('label');
+    if(lb&&!/만/.test(lb.textContent)&&!lb.querySelector('.fu-u')) lb.insertAdjacentHTML('beforeend',' <em class="fu-u">(만원)</em>');
+    if(!e._fu){ e._fu=1; e.addEventListener('input',function(){ finManCheck(e); }); }
+    finManCheck(e);
+  }); });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',finManInit); else finManInit();
 function finEmergKind(E){ return !E.known||E.months==null?'warn':(E.months>=FIN_RULE.emergOk?'good':(E.months>=FIN_RULE.emergWarn?'warn':'bad')); }
 function finCashKind(d){ return d.surplus>=0&&d.saveRatio>=FIN_RULE.saveGood?'good':d.surplus>=0?'warn':'bad'; }
 function finDebtKind(d){ return d.dsr<=FIN_RULE.dsrOk&&d.ltv<=FIN_RULE.ltvOk?'good':(d.dsr<=FIN_RULE.dsrWarn||d.ltv<=FIN_RULE.ltvWarn?'warn':'bad'); }
@@ -1929,6 +1973,21 @@ img.ico3d{ width:22px; height:22px; display:block; object-fit:contain; }
 .fst-say .tz-bub{ position:relative; background:#fff; border:1px solid var(--tz-line); border-radius:4px 18px 18px 18px; padding:10px 14px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
 #finEmptyCard .tz-char{ width:72px; height:72px; float:right; margin:-4px 0 6px 12px; }
 @media (max-width:980px){ .fst-say .tz-char{ width:36px; height:36px; } }
+/* 신입 길 (판 X671) — 숫자가 비었을 때 첫 화면은 길 하나. 메뉴 · 머리 단추는 「메뉴 전부 보기」 를 눌러야 섭니다 */
+#finEmptyCard .fe-road{margin-top:14px;background:#F2F7FF;border-radius:16px;padding:12px 16px}
+#finEmptyCard .fe-road > b{font-size:15px;color:#1B64DA}
+#finEmptyCard .fe-road ol{margin:6px 0 0 20px;padding:0;font-size:15px;line-height:1.75;color:#191F28}
+#finEmptyCard .fe-road small{display:block;margin-top:4px;font-size:13px;color:#4E5968}
+#finEmptyCard .fe-b button.fe-go{flex-basis:100%;min-height:56px;font-size:17px;border-radius:16px}
+#finEmptyCard .fe-more{flex-basis:100%;font-size:13px;font-weight:800;color:#4E5968;margin-top:6px}
+body.fin-empty:not(.fe-tools) .top-tab-grid, body.fin-empty:not(.fe-tools) #ultimate-print-buttons,
+body.fin-empty:not(.fe-tools) #ezBtn, body.fin-empty:not(.fe-tools) #dkmBtn, body.fin-empty:not(.fe-tools) #fstBar{display:none !important}
+body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
+/* 만원 칸 지키기 (판 X671) */
+.fu-u{font-style:normal;font-weight:700;color:#636C78}
+.sf input.fu-bad{border-color:#E5484D !important;background:#FFF5F5 !important}
+.fu-warn{font-size:13px;line-height:1.5;color:#B4232A;background:#FFF0F0;border-radius:10px;padding:7px 9px;margin-top:3px}
+.fu-warn button{display:block;margin-top:5px;min-height:44px;width:100%;border:0;border-radius:10px;background:#B4232A;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 @media print{ .tz-char{ display:none !important; } .sidebar{ display:none !important; } }
 </style>
 </head>
@@ -3050,6 +3109,17 @@ var FIN_TERMS={
   '부담부증여':'대출 같은 빚을 함께 넘기는 증여',
   '과세가액':'세금을 매기는 바탕이 되는 금액',
   '상속공제':'상속세를 셈하기 전에 빼 주는 금액 — 요건에 따라 달라요',
+  /* 판 X671 — 신입 점검에서 풀이 없이 서 있던 말(상속 탭 · 부동산 탭 · 종합 재무설계). 숫자 · 한도는 안 적습니다(2번) */
+  '과세표준':'세금을 매기는 바탕 금액 — 재산에서 공제를 뺀 뒤 남은 몫',
+  '누진공제':'구간마다 세율이 달라 한 번에 셈하려고 빼 주는 금액 — 계산을 쉽게 하는 장치예요',
+  '연부연납':'세금을 여러 해에 나눠 내는 것 — 신청하고 요건을 갖춰야 해요',
+  '법정상속분':'유언이 없을 때 법이 정한 나눔 몫',
+  '실효세율':'전체 재산 대비 실제로 내는 세금의 비율',
+  '인적공제':'자녀 · 연로한 가족 · 장애가 있는 가족이 있으면 더 빼 주는 공제 — 요건에 따라 달라요',
+  '일괄공제':'인적공제를 하나하나 세는 대신 한 번에 빼 주는 공제 — 둘 중 큰 쪽을 써요',
+  '동거주택':'부모와 오래 함께 산 집을 물려받을 때 빼 주는 공제 — 요건이 까다로워요',
+  '원리금균등':'매달 같은 금액(원금 + 이자)을 갚는 방식',
+  '추가납입':'기본 보험료 외에 더 넣는 돈 — 비용이 적게 붙는 대신 한도가 있어요',
   '금융소득 종합과세':'이자·배당이 정해진 선을 넘으면 다른 소득과 합쳐 세금을 매기는 것',
   '변액':'보험료 일부를 펀드에 넣어 성과에 따라 돈이 달라지는 보험 — 원금 손실이 날 수 있어요',
   '재가급여':'장기요양 등급을 받으면 집에서 받는 돌봄 서비스',

@@ -438,6 +438,17 @@ body.nomemo .memo{display:none}
   .rpt{box-shadow:none;border:1px solid #D1D6DB}
   .rpt-h,.road div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.fu-warn{flex-basis:100%;font-size:14px;line-height:1.5;color:#B4232A;background:#FFF0F0;border-radius:10px;padding:8px 10px;margin-top:6px}
+.fu-warn button{display:block;margin-top:6px;min-height:44px;width:100%;border:0;border-radius:10px;background:#B4232A;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+/* 판 X671 — 「이렇게 말해 보세요」 (신입 점검 · 사장님 말씀 「전부다해」). 설계사만 봅니다 — 발표(nomemo)에서는 숨깁니다.
+   아래 띠의 빈 왼쪽에 앉혀 장 높이를 한 픽셀도 안 씁니다(가로 한 장 = 한 화면 · check-fpland) */
+.nav .say{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.45;color:#5B3B00;background:#FFF7E6;border:1.5px dashed #F5B94A;border-radius:14px;padding:6px 12px}
+.nav .say b{flex:none;font-weight:800;color:#8A5A00}
+.nav .say span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nav .say:empty{display:none}
+body.nomemo .nav .say{display:none}
+@media (max-width:760px){ .nav-row{flex-wrap:wrap} .nav .say{flex-basis:100%} .nav .say span{-webkit-line-clamp:3} }
+@media print{ .nav .say{display:none} }
 /* 판 X670 — 캐릭터 (사장님 말씀 「재무설계 이것도 토스 테마와 캐릭터 활용을 해줘」).
    퀴즈는 고객 쪽(생각하는 얼굴 think)이 묻고, 결론 · 진단은 설계사 쪽(안내하는 사람 guide)이 말합니다. 그림이 없으면 아무것도 안 섭니다 */
 .tz-char{display:block;width:88px;height:88px;object-fit:contain;flex:none}
@@ -775,6 +786,7 @@ body.nomemo .memo{display:none}
 </main>
 
 <div class="nav"><div class="nav-row">
+  <div class="say" id="sayBox" aria-live="polite"></div>
   <button class="prev" onclick="go(cur-1)">이전</button>
   <button class="next" id="nextBtn" onclick="go(cur+1)">시작하기</button>
 </div></div>
@@ -1066,6 +1078,24 @@ function paint(){
 }
 
 /* ── 넘기기 · 덱 지도 · 발표 ─────────────────────────── */
+/* 장마다 「이렇게 말해 보세요」 — 단정하지 않고 묻는 말로(사장님 말씀 「사람같지 않다」 반려 · 질문을 섞어서).
+   숫자 · 상품 이름 · 세율은 안 넣습니다 — 숫자는 화면이 말하고, 신입은 물어보기만 합니다(1 · 2번). 열넷이 장 순서 그대로 */
+const EZ_SAY = [
+  '오늘은 상품 얘기는 잠깐 미뤄 두고, 돈이 어디로 흐르는지부터 같이 볼까요? 20분쯤 걸리는데 괜찮으세요?',
+  '혹시 몇 살까지 일하실 생각이세요? 그 뒤로 얼마나 오래 사실지 같이 한번 그려 볼까요?',
+  '이 중에 요즘 제일 마음 쓰이는 게 어떤 거예요? 누르신 순서대로 같이 볼게요.',
+  '감으로 먼저 골라 보시겠어요? 맞히는 게 중요한 게 아니라, 실제랑 얼마나 다른지 보는 거예요.',
+  '국민연금 예상액, 조회해 보신 적 있으세요? 모르시면 「모름」 으로 두고 다음에 같이 찾아봐요.',
+  '대출이랑 아이 학비, 대략 몇 살쯤 끝날 것 같으세요? 정확하지 않아도 괜찮아요.',
+  '이건 눌러만 주시면 돼요. 목돈이 생기면 어떻게 두고 싶으세요?',
+  '여섯 개 중에 어디가 제일 눈에 들어오세요? 기준은 공식 기준이 아니라 저희 상담 기준이에요.',
+  '결론부터 말씀드려도 될까요? 이 세 가지를 이 순서로요. 혹시 지금 바로 어려운 게 있으세요?',
+  '수익률은 약속드릴 수 없어서 세 가지로 보여 드려요. 어느 쪽이 마음 편하세요?',
+  '빨간 부분이 은퇴 뒤에도 나가는 돈이에요. 이 해들을 앞으로 당길 수 있을지 같이 볼까요?',
+  '이 숫자, 처음 보셨어요? 출처가 있는 숫자만 가져왔어요.',
+  '고객님 숫자로 넣으면 이렇게 돼요. 다섯 장짜리로 더 자세히 보시겠어요?',
+  '오늘 얘기를 한 장으로 드릴게요. 30일 안에 하실 것부터 같이 표시해 볼까요?'
+];
 const NEXT = ['시작하기','목표 고르기','진단 시작','다음 퀴즈','다음 퀴즈','마지막 퀴즈','결과 보기','결론 보기','근거 ① 노후','근거 ② 대출 · 교육','근거 ③ 맞춤 트랙','해답 보기','진단서로 정리','인쇄하기'];
 function paintBar(){
   $('secbar').innerHTML = SECS.map(sec => { const idx = pages.map((p,i)=>[p,i]).filter(([p])=>p.dataset.sec===sec);
@@ -1078,6 +1108,7 @@ function go(i){
   /* 장 머리 — 갈래 · 장 번호는 한 곳(여기)에서만 셉니다 */
   pages.forEach((p,j) => { let h = p.querySelector(':scope > .sh'); if (!h) { h = document.createElement('div'); h.className = 'sh'; p.prepend(h); }
     h.innerHTML = `<span class="sec">${String(SECS.indexOf(p.dataset.sec)+1).padStart(2,'0')} ${p.dataset.sec}<em>${esc(p.dataset.t)}</em></span><span>${String(j+1).padStart(2,'0')} / ${pages.length}</span>`; });
+  const sb = $('sayBox'); if (sb) sb.innerHTML = EZ_SAY[cur] ? `<b>🗣 이렇게</b><span>「${esc(EZ_SAY[cur])}」</span>` : '';
   const nb = $('nextBtn'); nb.textContent = NEXT[cur] || '다음'; nb.className = 'next ' + (pages[cur].dataset.c || '');
   document.querySelector('.prev').style.visibility = cur ? 'visible' : 'hidden';
   paintBar(); paint(); window.scrollTo(0,0); measureChrome();
@@ -1138,7 +1169,19 @@ function hostPull(){
 
 /* 입력 · 퀴즈 · 모름 */
 const readF = el => el.value === '' ? null : (el.tagName === 'SELECT' ? el.value : +el.value);
-document.querySelectorAll('[data-f]').forEach(el => { S.f[el.dataset.f] = readF(el); el.addEventListener('input', () => { S.f[el.dataset.f] = readF(el); hostPush(el.dataset.f); paint(); }); });
+/* 만원 칸 지키기 (판 X671 · 신입 점검) — 원으로 적으면 만 배가 됩니다(4번). 값은 몰래 안 고치고, 알리고 누르면 바꿉니다.
+   매달 칸 1억 · 쌓인 돈 칸 1,000억 이상이면 원으로 본 것입니다 */
+const EZ_MAN = { income:'m', spend:'m', loanPay:'m', goal:'m', nps:'m', edu:'m', debt:'a', pacc:'a', emergAmt:'a' }, EZ_LIM = { m:10000, a:10000000 };
+function ezManCheck(el){
+  const k = EZ_MAN[el.dataset.f]; if (!k) return;
+  const box = el.closest('.field'), v = +el.value; let w = box && box.querySelector('.fu-warn');
+  if (!(v >= EZ_LIM[k])) { if (w) w.remove(); return; }
+  const fix = Math.round(v / 10000);
+  if (!w) { w = document.createElement('div'); w.className = 'fu-warn'; box.appendChild(w); }
+  w.innerHTML = `⚠️ 원으로 적으셨나요? 이 칸은 <b>만원</b>이에요 — <b>${fix.toLocaleString()}</b><button type="button">${fix.toLocaleString()} 으로 바꾸기</button>`;
+  w.querySelector('button').onclick = () => { el.value = fix; el.dispatchEvent(new Event('input', {bubbles:true})); };
+}
+document.querySelectorAll('[data-f]').forEach(el => { S.f[el.dataset.f] = readF(el); el.addEventListener('input', () => { S.f[el.dataset.f] = readF(el); ezManCheck(el); hostPush(el.dataset.f); paint(); }); });
 document.querySelectorAll('[data-quiz]').forEach(box => box.addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
   const q = box.dataset.quiz; S.quiz[q] = b.dataset.v;
