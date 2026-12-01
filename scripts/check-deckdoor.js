@@ -65,6 +65,8 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await p.goto('http://127.0.0.1:' + PORT + '/app/finance.html',
                { waitUntil: 'domcontentloaded', timeout: 90000 });
   await p.waitForTimeout(4000);
+  /* 판 X671 — 숫자가 비면 신입 길만 서고 메뉴는 「메뉴 전부 보기」 뒤에 접힙니다. 메뉴 칸을 재므로 펴고 잽니다 */
+  await p.evaluate(() => document.body.classList.add('fe-tools')); await p.waitForTimeout(200);
 
   /* ══ 판 X665 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」 ══
      「▶️ 발표 덱」 한 칸(고르기 판 apexPickTrack)을 거쳐야 보이던 트랙을 <b>메뉴에 그대로 풀었습니다</b> —
