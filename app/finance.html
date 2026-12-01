@@ -1137,6 +1137,9 @@ a { color: inherit; text-decoration: none; }
   font-family: inherit; font-size: var(--t6,13px); font-weight: 900; cursor: pointer;
   background: #0F172A; color: #FFD66B; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #1B2740; }
+/* 🧩 쉬운 상담 (판 X642) — 발표 덱 단추와 같은 모양 · 파란 옷 */
+.dkm-btn.ez-btn { background: #3182F6; color: #fff; box-shadow: 0 6px 16px rgba(49,130,246,.28); }
+.dkm-btn.ez-btn:hover { background: #1B64DA; }
 @media print { .dkm-btn { display: none !important; } }
 .tbm-btn { display: none; }
 @media screen and (max-width: 980px) {
@@ -2239,6 +2242,10 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
              것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
            ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
              두 벌로 만들지 않습니다 (5번). -->
+      <!-- 🧩 쉬운 상담 14장 (판 X642) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
+           「재무설계 계산기를 단순화 … 퀴즈를 통해 고객 팩트파인딩 … 발표덱도 재구성」 → 「a,b 같이」.
+           ★ 여는 자는 apexOpenModal 하나 (5번) · 발표 덱 단추 옆에 선다(폰·컴퓨터 둘 다). -->
+      <button type="button" class="dkm-btn ez-btn" id="ezBtn" onclick="ezOpen()" title="쉬운 상담 — 목표 · 퀴즈 · 처방 · 진단서 14장 (이 계산기의 칸을 읽고 답을 같은 칸에 적습니다)">🧩 쉬운 상담</button>
       <button type="button" class="dkm-btn" id="dkmBtn" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로">▶️ 발표 덱</button>
     </div>
     <div class="top-tab-grid">
@@ -10349,6 +10356,12 @@ function apexPresent(track, presentMode){
   if(presentMode !== false) url += '&present=1';
   apexOpenModal(url);
 }
+/* 🧩 쉬운 상담 14장 (판 X642) — 재무설계/쉬운계산기_목업.html 을 이 창 위에 엽니다.
+   그 화면은 같은 출처라 이 창의 finCore · finReady 를 그대로 부르고, 퀴즈 답을 이 창의
+   같은 칸(s_target · s_nps · ins_life …)에 적습니다 — 칸 짝은 그 화면의 EZ_FIN 한 표에만 있습니다(5번).
+   닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
+var EZ_URL='재무설계/쉬운계산기_목업.html';
+function ezOpen(){ apexOpenModal(EZ_URL); }
 function apexOpenModal(url){
   apexCloseModal();
   var w=document.createElement('div');

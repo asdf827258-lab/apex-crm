@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -30,10 +30,18 @@
   흐름 14장
     시작   01 표지(오늘의 순서)   02 왜 지금(내 인생 시간표 + 통계청)
     목표   03 우선순위 고르기
-    진단   04~08 퀴즈 다섯 (팩트파인딩)   09 재무 건강 지표 여섯
-    처방   10 결론 먼저 — 최종 제안   11 근거① 노후   12 근거② 보장
-           13 근거③ 맞춤 트랙 (덱 106장 → 1장)
+    진단   04~07 퀴즈 넷 (팩트파인딩)   08 재무 건강 지표 여섯
+    처방   09 결론 먼저 — 최종 제안   10 근거① 노후   11 근거② 보장
+           12~13 근거③ 맞춤 트랙 — 문제 → 해답 (덱 106장 → 2장)
     마무리 14 재무 진단서 + 실행 로드맵
+
+  ── 3판 (사장님 「a,b 같이 해줘봐」) ─────────────────────────────
+   · B — 트랙을 「문제 한 장 → 해답 한 장」 으로 늘리고, 14장을 넘지 않게
+     퀴즈 「가족」 · 「아플 때」 를 「지키기」 한 장으로 합쳤습니다(퀴즈 다섯 → 넷).
+   · A — 본 계산기(finance.html)의 「🧩 쉬운 상담」 단추로 열면 <b>계산기의 칸을
+     읽고, 퀴즈 답을 같은 칸에 적습니다</b>(EZ_FIN 한 표 · 5번). 노후 「준비된 돈」 은
+     계산기의 finReady() 가 센 값을 그대로 씁니다 — 두 곳에서 따로 세지 않습니다.
+     계산기 밖에서 열면(파일 · 미리보기) 화면 안 단순 셈으로 돌고, 그렇다고 밝힙니다.
 
   ⚠ 목업입니다. 셈은 화면 안 단순 셈이고 본 계산기(finance.html finCore)와
     아직 안 이어졌습니다. 화면에도 그렇게 적습니다.
@@ -238,6 +246,11 @@ table.t tr.hl td{background:var(--blue-l);font-weight:700}
 /* 목업 메모 */
 .memo{border:1.5px dashed #F5B94A;background:#FFFBF2;border-radius:14px;padding:10px 12px;font-size:12px;color:#8A5A00;line-height:1.55;margin-top:4px;margin-bottom:12px}
 .memo b{color:#6B4400}
+/* 계산기와 이어졌을 때만 · 아닐 때만 서는 글 */
+.hostOn{display:none}
+body.host .hostOn{display:block}
+body.host .hostOff{display:none}
+.link-tag{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-l);padding:3px 8px;border-radius:99px;white-space:nowrap}
 body.nomemo .memo{display:none}
 
 @media (min-width:900px){
@@ -249,6 +262,9 @@ body.nomemo .memo{display:none}
   .map-g{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:420px){
+  .brand{display:none}
+  .top-row{gap:6px}
+  .tbtn{padding:7px 8px}
   .flow4{grid-template-columns:repeat(2,1fr)}
   .road{grid-template-columns:1fr}
   .num input,.num select{width:88px}
@@ -272,6 +288,7 @@ body.nomemo .memo{display:none}
   <div class="top-row">
     <span class="brand">APEX · 재무설계</span>
     <span class="mock-tag">목업</span>
+    <span class="link-tag hostOn" style="display:none" id="linkTag">🔗 계산기와 연결</span>
     <span class="sp"></span>
     <button class="tbtn" onclick="openMap()">☰ 덱 지도</button>
     <button class="tbtn" onclick="document.body.classList.toggle('nomemo')">메모</button>
@@ -292,7 +309,7 @@ body.nomemo .memo{display:none}
   </div>
   <div class="flow4">
     <div><small>STEP 1</small><b>🎯 목표</b><span>무엇이 가장<br>중요한가</span></div>
-    <div><small>STEP 2</small><b>🧩 진단</b><span>퀴즈 다섯으로<br>지금 확인</span></div>
+    <div><small>STEP 2</small><b>🧩 진단</b><span>퀴즈 넷으로<br>지금 확인</span></div>
     <div><small>STEP 3</small><b>💊 처방</b><span>결론 먼저,<br>근거는 숫자로</span></div>
     <div><small>STEP 4</small><b>📋 실행</b><span>진단서와<br>할 일 로드맵</span></div>
   </div>
@@ -304,7 +321,7 @@ body.nomemo .memo{display:none}
     </div>
     <p class="small" style="margin-top:8px">이름은 기본으로 가려서 보여요. 인쇄·카톡에도 가린 이름이 나가요.</p>
   </div>
-  <div class="memo"><b>설계사 메모</b> · 1판(12장)에 발표 덱(트랙 다섯 · 106장)을 합쳐 <b>14장 한 흐름</b>으로 만들었습니다. 덱의 트랙은 퀴즈 답으로 하나를 골라 13장에 한 장으로 접어 넣었고, 자세히 보여 줄 때는 원래 덱으로 넘어갑니다. 위의 「☰ 덱 지도」로 아무 장이나 바로 갈 수 있습니다.</div>
+  <div class="memo"><b>설계사 메모</b> · 계산기 목업에 발표 덱(트랙 다섯 · 106장)을 합쳐 <b>14장 한 흐름</b>으로 만들었습니다. 덱의 트랙은 퀴즈 답으로 하나를 골라 12~13장에 <b>문제 → 해답 두 장</b>으로 접어 넣었고, 자세히 보여 줄 때는 원래 덱으로 넘어갑니다. 위의 「☰ 덱 지도」로 아무 장이나 바로 갈 수 있습니다.</div>
 </section>
 
 <!-- 02 왜 지금 ─────────────────────────────── -->
@@ -344,7 +361,7 @@ body.nomemo .memo{display:none}
 <section class="pg" id="p4" data-sec="진단" data-t="퀴즈 1 · 매달 돈의 흐름" data-c="q">
   <div class="two">
     <div>
-      <div class="qnum">🧩 퀴즈 1 / 5 · 현금흐름</div>
+      <div class="qnum">🧩 퀴즈 1 / 4 · 현금흐름</div>
       <div class="qq">월급이 들어오면,<br>한 달 뒤에 얼마가 남을까요?</div>
       <p class="lead" style="margin-bottom:4px">감으로 먼저 골라 보세요.</p>
       <div class="opts" data-quiz="flowGuess"><button class="opt" data-v="10">10%쯤</button><button class="opt" data-v="20">20%쯤</button><button class="opt" data-v="30">30% 이상</button></div>
@@ -352,10 +369,12 @@ body.nomemo .memo{display:none}
     </div>
     <div class="card">
       <h3>실제로 적어 볼게요 <small>만원 / 월</small></h3>
-      <div class="field"><label>매달 들어오는 돈<small>세후 · 부부면 합쳐서</small></label><div class="num"><input type="number" inputmode="numeric" data-f="income" value="500"><em>만원</em></div></div>
+      <div class="field"><label>매달 들어오는 돈<small class="hostOff">세후 · 부부면 합쳐서</small><small class="hostOn">계산기의 소득 합계(연봉÷12 + 그 밖의 소득)</small></label><div class="num"><input type="number" inputmode="numeric" data-f="income" value="500"><em>만원</em></div></div>
       <div class="field"><label>생활비<small>대출 원리금·보험료는 빼고</small></label><div class="num"><input type="number" inputmode="numeric" data-f="spend" value="300"><em>만원</em></div></div>
       <div class="field"><label>대출 원리금<small>없으면 0</small></label><div class="num"><input type="number" inputmode="numeric" data-f="loanPay" value="80"><em>만원</em></div></div>
       <div class="field"><label>보험료 합계</label><div class="num"><input type="number" inputmode="numeric" data-f="insPay" value="40"><em>만원</em></div></div>
+      <div class="field"><label>남은 대출 원금<small>없으면 0</small></label><div class="num"><input type="number" inputmode="numeric" data-f="debt" value="15000"><em>만원</em></div></div>
+      <p class="small hostOn" style="margin-top:8px">🔗 들어오는 돈·생활비는 계산기의 <b>수입·지출 표가 원본</b>이에요. 여기서 바꾼 값은 이 상담에만 쓰고, 표는 그대로 둡니다.</p>
     </div>
   </div>
 </section>
@@ -364,7 +383,7 @@ body.nomemo .memo{display:none}
 <section class="pg" id="p5" data-sec="진단" data-t="퀴즈 2 · 노후와 연금" data-c="q">
   <div class="two">
     <div>
-      <div class="qnum">🧩 퀴즈 2 / 5 · 노후 · OX</div>
+      <div class="qnum">🧩 퀴즈 2 / 4 · 노후 · OX</div>
       <div class="qq">「국민연금만 있으면<br>노후 생활비는 된다」</div>
       <div class="opts c2" data-quiz="npsOX"><button class="opt" data-v="O" style="font-size:26px">⭕</button><button class="opt" data-v="X" style="font-size:26px">❌</button></div>
       <div class="reveal" id="rv5ox">정답은 <b>「사람마다 달라요」</b>. 그래서 <b>내 예상액</b>을 알아야 해요.<br>국민연금은 내가 낸 돈이 내 계좌에 쌓이는 구조가 아니고(부과방식), 2026년 개혁으로 보험료율은 2033년 13%까지 오르고 소득대체율은 43%로 조정됐어요.<div class="src" style="border-color:#CFE3FF">출처: 보건복지부 연금개혁 보도자료 · 국민연금공단 공표 자료 (2026년 8월 확인 기준) · APEX 통합상담 덱 「문제 02」 장에서 옮김</div></div>
@@ -374,41 +393,28 @@ body.nomemo .memo{display:none}
       <div class="field"><label>은퇴 후 한 달 생활비<small>배우자와 함께 정한 금액이면 더 좋아요</small></label><div class="num"><input type="number" inputmode="numeric" data-f="goal" value="250"><em>만원/월</em></div></div>
       <div class="field"><label>지금 나이</label><div class="num"><input type="number" inputmode="numeric" data-f="age" value="45"><em>세</em></div></div>
       <div class="field"><label>은퇴 나이<small>월급이 멈추는 때</small></label><div class="num"><input type="number" inputmode="numeric" data-f="rage" value="60"><em>세</em></div></div>
-      <div class="field"><label>국민연금 예상액<small>공단 조회액</small></label><div class="num"><input type="number" inputmode="numeric" data-f="nps" value="90"><em>만원/월</em><button class="unk" data-unk="nps">모름</button></div></div>
-      <div class="field"><label>연금·IRP·퇴직금 쌓인 돈<small>합쳐서</small></label><div class="num"><input type="number" inputmode="numeric" data-f="pacc" value="6000"><em>만원</em><button class="unk" data-unk="pacc">모름</button></div></div>
-    </div>
-  </div>
-  <div class="memo"><b>설계사 메모</b> · 「모름」은 <b>0이 아닙니다</b>. 진단에서 「확인 필요」로 남고, 진단서의 「30일 안에 할 일」로 넘어갑니다. 「노후 적정 생활비」 통계는 원래 덱에 출처가 안 붙어 있어 옮기지 않았습니다.</div>
-</section>
-
-<!-- 06 퀴즈 3 · 가족 ─────────────────────────────── -->
-<section class="pg" id="p6" data-sec="진단" data-t="퀴즈 3 · 가족 지키기" data-c="q">
-  <div class="two">
-    <div>
-      <div class="qnum">🧩 퀴즈 3 / 5 · 가족 지키기</div>
-      <div class="qq">내가 갑자기 없으면,<br>가족은 몇 달을 버틸까요?</div>
-      <div class="opts" data-quiz="famGuess"><button class="opt" data-v="6">6개월</button><button class="opt" data-v="24">2년</button><button class="opt" data-v="60">5년 이상</button></div>
-      <div class="reveal" id="rv6"></div>
-    </div>
-    <div class="card">
-      <div class="field"><label>사망보험금 합계<small>증권 기준</small></label><div class="num"><input type="number" inputmode="numeric" data-f="life" value="10000"><em>만원</em><button class="unk" data-unk="life">모름</button></div></div>
-      <div class="field"><label>남은 대출<small>없으면 0</small></label><div class="num"><input type="number" inputmode="numeric" data-f="debt" value="15000"><em>만원</em></div></div>
       <div class="field"><label>막내 자녀 나이<small>자녀가 없으면 비워 두세요</small></label><div class="num"><input type="number" inputmode="numeric" data-f="kid" value="10"><em>세</em></div></div>
+      <div class="field"><label>국민연금 예상액<small>공단 조회액</small></label><div class="num"><input type="number" inputmode="numeric" data-f="nps" value="90"><em>만원/월</em><button class="unk" data-unk="nps">모름</button></div></div>
+      <div class="field"><label>연금·IRP·변액 쌓인 돈<small>합쳐서</small></label><div class="num"><input type="number" inputmode="numeric" data-f="pacc" value="6000"><em>만원</em><button class="unk" data-unk="pacc">모름</button></div></div>
     </div>
   </div>
+  <div class="memo"><b>설계사 메모</b> · 「모름」은 <b>0이 아닙니다</b>. 진단에서 「확인 필요」로 남고, 진단서의 「30일 안에 할 일」로 넘어갑니다. 계산기와 이어져 있으면 계산기 칸도 비워 둡니다.</div>
 </section>
 
-<!-- 07 퀴즈 4 · 아플 때 ─────────────────────────────── -->
-<section class="pg" id="p7" data-sec="진단" data-t="퀴즈 4 · 아플 때" data-c="q">
+<!-- 06 퀴즈 3 · 지키기 (가족 + 아플 때) ─────────────────────────────── -->
+<section class="pg" id="p6" data-sec="진단" data-t="퀴즈 3 · 가족과 내 월급 지키기" data-c="q">
   <div class="two">
     <div>
-      <div class="qnum">🧩 퀴즈 4 / 5 · 아플 때</div>
+      <div class="qnum">🧩 퀴즈 3 / 4 · 지키기</div>
       <div class="qq">진단비는 병원비일까요,<br>월급일까요?</div>
       <div class="opts c2" data-quiz="dxQ"><button class="opt" data-v="병원비">🏥 병원비</button><button class="opt" data-v="월급">💵 월급</button></div>
-      <div class="reveal" id="rv7q">병원비는 실손이 먼저 막아요. 진단비는 <b>일을 쉬는 동안의 월급</b> 역할이에요. 그래서 「몇 달을 버티나」로 잽니다.</div>
+      <div class="reveal" id="rv7q">병원비는 실손이 먼저 막아요. 진단비는 <b>일을 쉬는 동안의 월급</b> 역할이에요. 사망보험금도 같아요 — <b>가족이 몇 달을 버티나</b>로 잽니다.</div>
+      <div class="reveal on" id="rv6" style="background:#fff"></div>
       <div class="reveal on" id="rv7" style="background:#fff"></div>
     </div>
     <div class="card">
+      <h3>증권을 펴 놓고 같이 적어요 <small>만원</small></h3>
+      <div class="field"><label>사망보험금 합계</label><div class="num"><input type="number" inputmode="numeric" data-f="life" value="10000"><em>만원</em><button class="unk" data-unk="life">모름</button></div></div>
       <div class="field"><label>암 진단비</label><div class="num"><input type="number" inputmode="numeric" data-f="dxC" value="3000"><em>만원</em><button class="unk" data-unk="dxC">모름</button></div></div>
       <div class="field"><label>뇌혈관 진단비</label><div class="num"><input type="number" inputmode="numeric" data-f="dxB" value="1000"><em>만원</em><button class="unk" data-unk="dxB">모름</button></div></div>
       <div class="field"><label>심장 진단비</label><div class="num"><input type="number" inputmode="numeric" data-f="dxH" value="1000"><em>만원</em><button class="unk" data-unk="dxH">모름</button></div></div>
@@ -418,9 +424,9 @@ body.nomemo .memo{display:none}
   </div>
 </section>
 
-<!-- 08 퀴즈 5 · 빠른 넷 ─────────────────────────────── -->
-<section class="pg" id="p8" data-sec="진단" data-t="퀴즈 5 · 빠르게 넷" data-c="q">
-  <div class="qnum">🧩 퀴즈 5 / 5 · 빠르게 넷</div>
+<!-- 07 퀴즈 4 · 빠른 넷 ─────────────────────────────── -->
+<section class="pg" id="p7" data-sec="진단" data-t="퀴즈 4 · 빠르게 넷" data-c="q">
+  <div class="qnum">🧩 퀴즈 4 / 4 · 빠르게 넷</div>
   <div class="qq">마지막이에요. 눌러만 주세요</div>
   <div class="two">
     <div class="card qcard">
@@ -439,13 +445,13 @@ body.nomemo .memo{display:none}
     <div class="card qcard">
       <h4>목돈이 생기면 어떻게 두고 싶으세요?</h4>
       <div class="opts" data-quiz="lump"><button class="opt" data-v="c">매달 받기</button><button class="opt" data-v="d">달러로 나눠 두기</button><button class="opt" data-v="t">오래 굴리기</button></div>
-      <p class="small" style="margin-top:8px">이 답으로 13장의 「맞춤 트랙」을 고릅니다.</p>
+      <p class="small" style="margin-top:8px">이 답으로 12~13장의 「맞춤 트랙」을 고릅니다.</p>
     </div>
   </div>
 </section>
 
-<!-- 09 진단 ─────────────────────────────── -->
-<section class="pg" id="p9" data-sec="진단" data-t="재무 건강 지표 여섯">
+<!-- 08 진단 ─────────────────────────────── -->
+<section class="pg" id="p8" data-sec="진단" data-t="재무 건강 지표 여섯">
   <span class="term">재무비율 진단 · 지표 여섯</span>
   <h2><span class="who">고객</span>님 재무 건강,<br>여섯 개 지표로 봤어요</h2>
   <div class="verdict" id="verdict"></div>
@@ -453,8 +459,8 @@ body.nomemo .memo{display:none}
   <div class="src">기준선(|)은 공식 기준이 아니라 <b>APEX 상담 기준</b>입니다 — 상담에서 함께 바꿀 수 있어요. 회색은 「모름」으로 답한 칸이라 판정하지 않았습니다.</div>
 </section>
 
-<!-- 10 결론 먼저 ─────────────────────────────── -->
-<section class="pg" id="p10" data-sec="처방" data-t="결론 · 최종 제안">
+<!-- 09 결론 먼저 ─────────────────────────────── -->
+<section class="pg" id="p9" data-sec="처방" data-t="결론 · 최종 제안">
   <span class="term">결론 먼저 · 최종 제안</span>
   <h2>이 세 가지를,<br>이 순서로 하시면 됩니다</h2>
   <div class="two w64">
@@ -466,11 +472,11 @@ body.nomemo .memo{display:none}
       <p class="small" style="margin-top:10px">나누는 비율은 상담에서 함께 정하는 출발점이에요. 상품·보험료는 심사 결과에 따릅니다.</p>
     </div>
   </div>
-  <div class="memo"><b>설계사 메모</b> · 고객 리포트 표준(결론 먼저 → 수익률별 → 근거 → 요약) 순서를 따랐습니다. 다음 세 장(11~13)이 이 결론의 근거입니다.</div>
+  <div class="memo"><b>설계사 메모</b> · 고객 리포트 표준(결론 먼저 → 수익률별 → 근거 → 요약) 순서를 따랐습니다. 다음 네 장(10~13)이 이 결론의 근거입니다.</div>
 </section>
 
-<!-- 11 근거 ① 노후 ─────────────────────────────── -->
-<section class="pg" id="p11" data-sec="처방" data-t="근거 ① 노후 · 수익률별">
+<!-- 10 근거 ① 노후 ─────────────────────────────── -->
+<section class="pg" id="p10" data-sec="처방" data-t="근거 ① 노후 · 수익률별">
   <span class="term">근거 ① 노후 소득 · 3층 연금</span>
   <h2>은퇴 뒤 한 달,<br>어디서 얼마가 오나요</h2>
   <div class="two">
@@ -489,8 +495,8 @@ body.nomemo .memo{display:none}
   </div>
 </section>
 
-<!-- 12 근거 ② 보장 ─────────────────────────────── -->
-<section class="pg" id="p12" data-sec="처방" data-t="근거 ② 가족 · 건강 보장">
+<!-- 11 근거 ② 보장 ─────────────────────────────── -->
+<section class="pg" id="p11" data-sec="처방" data-t="근거 ② 가족 · 건강 보장">
   <span class="term">근거 ② 위험 보장 · 필요 vs 준비</span>
   <h2>가족과 내 월급,<br>얼마나 지켜지고 있나요</h2>
   <div class="two">
@@ -508,14 +514,21 @@ body.nomemo .memo{display:none}
   <div class="src">가족에게 필요한 돈 = 남은 대출 + 막내가 25세가 될 때까지의 생활비(지금 생활비 그대로 · 물가 반영 안 함 · 자녀가 없으면 3년). 진단비 기준 12개월은 APEX 상담 기준입니다. 보장은 약관과 심사 결과에 따릅니다.</div>
 </section>
 
-<!-- 13 근거 ③ 맞춤 트랙 ─────────────────────────────── -->
-<section class="pg" id="p13" data-sec="처방" data-t="근거 ③ 맞춤 트랙 (덱 접음)">
-  <span class="term">근거 ③ 고객님께 맞는 트랙</span>
+<!-- 12 근거 ③ 맞춤 트랙 · 문제 ─────────────────────────────── -->
+<section class="pg" id="p12" data-sec="처방" data-t="근거 ③ 맞춤 트랙 · 문제">
+  <span class="term">근거 ③ 고객님께 맞는 트랙 · <b>문제</b></span>
   <h2 id="trkH"></h2>
   <p class="lead" id="trkWhy"></p>
   <div class="tabs" id="tabs"></div>
-  <div class="card" id="trkBody"></div>
-  <div class="memo"><b>설계사 메모</b> · 원래 발표 덱의 다섯 트랙(₩ 연금 · $ 달러 · 📈 투자 · 🎓 교육 · 🏢 쿠폰, 106장)을 트랙마다 <b>핵심 한 장</b>으로 접었습니다. 퀴즈 답으로 하나가 먼저 열리고, 탭으로 바꿀 수 있습니다. 「원래 덱에서 자세히」를 누르면 그 트랙이 발표 모드로 열립니다. 숫자는 덱에 <b>출처와 함께 실린 것만</b> 옮겼습니다.</div>
+  <div class="card" id="trkProb"></div>
+  <div class="memo"><b>설계사 메모</b> · 원래 발표 덱의 다섯 트랙(₩ 연금 · $ 달러 · 📈 투자 · 🎓 교육 · 🏢 쿠폰, 106장)을 트랙마다 <b>문제 한 장 → 해답 한 장</b>으로 접었습니다. 퀴즈 답으로 하나가 먼저 열리고, 탭으로 바꿀 수 있습니다. 숫자는 덱에 <b>출처와 함께 실린 것만</b> 옮겼습니다.</div>
+</section>
+
+<!-- 13 근거 ③ 맞춤 트랙 · 해답 ─────────────────────────────── -->
+<section class="pg" id="p13" data-sec="처방" data-t="근거 ③ 맞춤 트랙 · 해답">
+  <span class="term">근거 ③ <span id="trkName2"></span> · <b>해답</b></span>
+  <h2 id="trkH2"></h2>
+  <div class="card" id="trkSol"></div>
 </section>
 
 <!-- 14 진단서 ─────────────────────────────── -->
@@ -598,7 +611,10 @@ function calc(){
   const goal = val('goal'), age = val('age'), rage = val('rage');
   const nps = val('nps'), pacc = val('pacc');
   const payYrs = (rage != null) ? Math.max(1, LIVE_TO - rage) : null;
-  const pMonthly = (pacc != null && payYrs) ? pacc / (payYrs*12) : null;
+  /* 계산기와 이어져 있으면 「준비된 돈」 은 계산기가 센 값 하나(finReady)를 씁니다 — 여기서 다시 세지 않습니다 (5번) */
+  const R = hostReady();
+  /* 쌓인 돈이 「모름」 이면 노후는 판정하지 않습니다 — 아는 것만으로 「며칠 준비」 를 말하면 그것을 사실로 믿습니다 (1번) */
+  const pMonthly = pacc == null ? null : R ? (nps != null ? Math.max(0, R.total - nps) : null) : payYrs ? pacc / (payYrs*12) : null;
   const have = (nps != null && pMonthly != null) ? nps + pMonthly : null;
   const gap = (have != null && goal != null) ? Math.max(0, goal - have) : null;
   const life = val('life'), debt = val('debt') || 0, kid = val('kid');
@@ -675,55 +691,89 @@ function hbars(rows, max, mark, markLbl){
   return s;
 }
 
-/* ── 맞춤 트랙 — 덱 다섯 트랙을 한 장씩 (숫자는 덱에 출처와 함께 실린 것만) ── */
+/* ── 맞춤 트랙 — 덱 다섯 트랙을 「문제 한 장 → 해답 한 장」 으로 (숫자는 덱에 출처와 함께 실린 것만) ── */
 const DECK = '../상담자료/통합상담_APEX.html';
 const TRK = {
-  w:{n:'₩ 연금', h:'연금에서 가장 비싼 것은<br>돈이 아니라 시간이에요', why:'노후 소득 충족률이 가장 먼저 손볼 자리라 연금 트랙을 먼저 열었어요.'},
-  d:{n:'$ 달러', h:'달러는 투자가 아니라<br>보험이에요', why:'목돈을 「달러로 나눠 두기」로 답하셔서 달러 트랙을 먼저 열었어요.'},
-  t:{n:'📈 투자', h:'같은 돈도 언제 시작했느냐로<br>갈려요', why:'목돈을 「오래 굴리기」로 답하셔서 투자 트랙을 먼저 열었어요.'},
-  e:{n:'🎓 교육', h:'교육비와 노후가<br>같은 해에 겹쳐요', why:'자녀 목표를 고르셨고 막내가 아직 어려 교육 트랙을 먼저 열었어요.'},
-  c:{n:'🏢 쿠폰', h:'「건물을 갖는 것」과<br>「월세를 받는 것」은 달라요', why:'목돈을 「매달 받기」로 답하셔서 쿠폰 트랙을 먼저 열었어요.'}
+  w:{n:'₩ 연금', hp:'국민연금은 내 노후의<br>바닥이지, 전부가 아니에요', hs:'연금에서 가장 비싼 것은<br>돈이 아니라 시간이에요', why:'노후 소득 충족률이 가장 먼저 손볼 자리라 연금 트랙을 먼저 열었어요.', more:'연금 트랙 — 국민연금 · 시간 · 수익률별 · 상속까지'},
+  d:{n:'$ 달러', hp:'위기가 오면,<br>원화는 약해졌어요', hs:'달러는 투자가 아니라<br>보험이에요', why:'목돈을 「달러로 나눠 두기」로 답하셔서 달러 트랙을 먼저 열었어요.', more:'달러 트랙 — 위기와 환율 · 달러 예금과 다른 점 · 환율별 성적표'},
+  t:{n:'📈 투자', hp:'같은 돈도 언제 시작했느냐로<br>갈려요', hs:'수익률보다 먼저,<br>그릇과 끝까지 갈 금액이에요', why:'목돈을 「오래 굴리기」로 답하셔서 투자 트랙을 먼저 열었어요.', more:'투자 트랙 — 나눠 넣기 · 실제 지수 · 담는 그릇 · 건강보험료'},
+  e:{n:'🎓 교육', hp:'아이 하나 가르치는 데<br>월 60만원이 들어요', hs:'교육비와 노후가<br>겹치는 해부터 봐요', why:'자녀 목표를 고르셨고 막내가 아직 어려 교육 트랙을 먼저 열었어요.', more:'교육 트랙 — 나라가 주는 돈 · 달러로 모으기 · 환율과 유학비'},
+  c:{n:'🏢 쿠폰', hp:'「건물을 갖는 것」과<br>「월세를 받는 것」은 달라요', hs:'건물 대신,<br>목돈을 맡겨 두고 매달 받는 길', why:'목돈을 「매달 받기」로 답하셔서 쿠폰 트랙을 먼저 열었어요.', more:'쿠폰 트랙 — 받는 방법 · 얼마 넣으면 얼마 · 부동산과 나란히'}
 };
-function pickTrack(c, I){
+function pickTrack(c){
   if (S.trk) return S.trk;
   if (S.quiz.lump) return S.quiz.lump;
   if (S.goals.includes('kids') && c.kid != null && c.kid <= 15) return 'e';
   return 'w';
 }
-function trackBody(k, c, A){
-  const deep = (lbl) => { const q = new URLSearchParams({track:k, present:'1'}); if (c.age != null) q.set('age', c.age); if (c.rage != null) q.set('start', c.rage);
-    return `<a class="deeplink" href="${DECK}?${q}" target="_blank" rel="noopener"><span>▶ 원래 덱에서 자세히<small>${lbl}</small></span><span>→</span></a>`; };
-  if (k === 'w') {
-    const y = c.workYrs, pm = A.pen || 0;
-    const now = (y != null && c.payYrs) ? payout(fvMonthly(pm, y, 2), c.payYrs, 2) : null;
-    const late = (y != null && y > 5 && c.payYrs) ? payout(fvMonthly(pm, y-5, 2), c.payYrs, 2) : null;
-    return `<div class="cols3"><div class="stat"><b>13%</b><span>국민연금 보험료율<br>2033년까지 인상</span></div><div class="stat"><b>43%</b><span>소득대체율<br>(2026년 개혁)</span></div><div class="stat"><b class="red">2055년</b><span>기금 소진<br>전망</span></div></div>
-      <p style="font-size:15px;line-height:1.65;margin-top:12px">국민연금은 <b>바닥</b>이고, 개인연금은 그 위의 <b>차액</b>이에요. 둘은 경쟁이 아니라 순서예요.${now != null && late != null ? `<br>매달 ${man(pm)}을 <b>지금</b> 시작하면 은퇴 뒤 매달 약 <b>${man(now)}</b>, <b>5년 미루면</b> 약 <b class="red">${man(late)}</b>이에요(연 2% 예시).` : ''}</p>
-      <div class="src">출처: 보건복지부 연금개혁 보도자료 · 국민연금공단 공표 자료 (2026년 8월 확인 기준) · APEX 통합상담 덱 「문제 02」 장에서 옮김. 금액 줄은 11장과 같은 단순 복리 예시입니다.</div>${deep('연금 트랙 — 국민연금 · 시간 · 수익률별 · 상속까지')}`;
-  }
-  if (k === 'd') return `<div class="cols3"><div class="stat"><b>57.8%</b><span>세계 외환보유액 중<br>달러 비중 (2024)</span></div><div class="stat"><b>1,965원</b><span>1997.12.24<br>원/달러 종가</span></div><div class="stat"><b>1,574원</b><span>2009.03.03<br>원/달러 종가</span></div></div>
-      <p style="font-size:15px;line-height:1.65;margin-top:12px">위기가 오면 세계 돈이 달러로 몰리고 원화는 약해졌어요. 달러 자산은 <b>내 자산이 가장 필요한 바로 그때</b> 원화로 환산한 값이 올라가요. 환율은 한쪽으로만 가지 않아요 — 그래서 <b>나눠 두는 것</b>이에요.</p>
-      <div class="src">출처: IMF COFER 세계 외환보유액 통화 비중(2024년 57.8%) · 위기 국면 환율 종가는 언론 보도 · APEX 통합상담 덱 「달러」 장에서 옮김. 수치는 시점에 따라 변동합니다.</div>${deep('달러 트랙 — 위기와 환율 · 달러 예금과 다른 점 · 환율별 성적표')}`;
+const P_ = t => `<p style="font-size:15px;line-height:1.65;margin-top:12px">${t}</p>`;
+const pts = L => `<div style="display:grid;gap:8px;margin-top:4px">${L.map(([h,t],i)=>`<div class="fix" style="padding:10px 0"><span class="n">${i+1}</span><div><b>${h}</b><p>${t}</p></div></div>`).join('')}</div>`;
+function trackProb(k, c, A){
+  if (k === 'w') return `<div class="cols3"><div class="stat"><b>13%</b><span>국민연금 보험료율<br>2033년까지 인상</span></div><div class="stat"><b>43%</b><span>소득대체율<br>(2026년 개혁)</span></div><div class="stat"><b class="red">2055년</b><span>기금 소진<br>전망</span></div></div>` +
+    P_('국민연금은 내가 낸 돈이 내 계좌에 쌓이는 구조가 아니에요(부과방식). 그래서 가입자가 줄고 받는 사람이 늘면 구조가 흔들려요. <b>더 내고 조금 더 받는</b> 방향으로 바뀌었지만, 올린 보험료는 지금부터 내고 늘어난 급여는 한참 뒤에 받아요.') +
+    `<div class="src">출처: 보건복지부 연금개혁 보도자료 · 국민연금공단 공표 자료 (2026년 8월 확인 기준) · APEX 통합상담 덱 「문제 02」 장에서 옮김. 제도는 계속 바뀝니다.</div>`;
+  if (k === 'd') return `<div class="cols3" style="grid-template-columns:1fr 1fr"><div class="stat"><b>1,965원</b><span>1997.12.24<br>원/달러 종가</span></div><div class="stat"><b>1,574원</b><span>2009.03.03<br>원/달러 종가</span></div></div>` +
+    `<table class="t" style="margin-top:12px"><thead><tr><th>위기가 오면</th><th>원화 자산만</th><th>달러 자산도</th></tr></thead><tbody><tr><td>자산 값</td><td class="red">주가·집값 ↓</td><td>원화 자산 ↓</td></tr><tr><td>환율</td><td class="red">불리</td><td class="green">원화로 바꾼 값 ↑</td></tr><tr><td>막을 수단</td><td class="red">없음</td><td class="green">달러가 방어막</td></tr></tbody></table>` +
+    P_('한국 경제가 나빠서가 아니라, 위기 때 세계 돈이 안전자산인 <b>달러로 몰리기</b> 때문이에요. 구조가 그대로라 다음 위기에도 같은 일이 되풀이돼요.') +
+    `<div class="src">출처: 위기 국면 원/달러 환율 종가는 언론 보도 · APEX 통합상담 덱 「달러」 장에서 옮김. 수치는 시점에 따라 변동합니다.</div>`;
   if (k === 't') {
-    const pm = A.inv || 0, y = c.workYrs || 0, i = 6;
-    const pts = n => { let comp = [], simp = []; for (let t=0;t<=n;t++){ comp.push(fvMonthly(pm, t, i)); simp.push(pm*12*t*(1 + i/100*t/2)); } return {comp, simp}; };
-    const P = pts(Math.max(1,y)), mx = Math.max(...P.comp, 1), W = 340, H = 120;
-    const line = (arr, col) => `<polyline fill="none" stroke="${col}" stroke-width="3" points="${arr.map((v,t)=>`${(10+t/(arr.length-1)*W).toFixed(1)},${(H-v/mx*(H-10)).toFixed(1)}`).join(' ')}"/>`;
-    return `<svg viewBox="0 0 360 130" style="width:100%;display:block">${line(P.simp,'#C9CED4')}${line(P.comp,'#3182F6')}</svg>
-      <div class="leg"><span><i style="background:#3182F6"></i>복리 — 이자에 이자 · <b>${man(P.comp[P.comp.length-1])}</b></span><span><i style="background:#C9CED4"></i>단리 — 원금에만 · <b>${man(P.simp[P.simp.length-1])}</b></span></div>
-      <p style="font-size:15px;line-height:1.65;margin-top:10px">매달 ${man(pm)}을 은퇴까지 ${y}년 넣는다고 그렸어요. 1~2년은 차이가 없지만 <b>길게 두면 크게 벌어져요</b>. 그래서 <b>끝까지 갈 수 있는 금액</b>으로 시작해요.</p>
-      <div class="src">연 6% 가정의 그림입니다 — 수익을 약속하지 않으며, 변액상품은 원금 손실이 날 수 있습니다.</div>${deep('투자 트랙 — 나눠 넣기 · 실제 지수 · 담는 그릇 · 건강보험료')}`;
+    const pm = A.inv || 0, y = Math.max(6, c.workYrs || 0), i = 6, mx = fvMonthly(pm, y, i) || 1, W = 340, H = 120;
+    const line = (start, col) => { let s = []; for (let t = 0; t <= y; t++) s.push(`${(10+t/y*W).toFixed(1)},${(H-(t<start?0:fvMonthly(pm, t-start, i))/mx*(H-10)).toFixed(1)}`); return `<polyline fill="none" stroke="${col}" stroke-width="3" points="${s.join(' ')}"/>`; };
+    return `<svg viewBox="0 0 360 130" style="width:100%;display:block">${line(5,'#C9CED4')}${line(0,'#3182F6')}</svg>
+      <div class="leg"><span><i style="background:#3182F6"></i>지금 시작 · <b>${man(fvMonthly(pm, y, i))}</b></span><span><i style="background:#C9CED4"></i>5년 뒤 시작 · <b>${man(fvMonthly(pm, y-5, i))}</b></span></div>` +
+      P_(`매달 ${man(pm)}을 ${y}년 동안 그렸어요. 1~2년은 차이가 없지만, <b>이자에 이자가 붙는 시간</b>이 짧아지면 끝에서 크게 벌어져요.`) +
+      `<div class="src">연 6% 가정의 그림입니다 — 수익을 약속하지 않습니다.</div>`;
   }
-  if (k === 'e') return `<div class="cols3"><div class="stat"><b>60.4만원</b><span>사교육 받는 학생<br>1인당 월평균</span></div><div class="stat"><b>79.3만원</b><span>고등학생<br>월평균</span></div><div class="stat"><b>75.7%</b><span>사교육<br>참여율</span></div></div>
-      <p style="font-size:15px;line-height:1.65;margin-top:12px">${c.kid != null && c.age != null ? `막내가 ${KID_INDEP}세가 될 때 <b class="who">고객</b>님은 <b>${c.age + (KID_INDEP - c.kid)}세</b>${c.rage != null && c.age + (KID_INDEP - c.kid) > c.rage ? ` — <b class="red">은퇴(${c.rage}세) 뒤</b>예요. 교육비와 노후가 겹쳐요.` : '예요.'}` : '자녀 나이를 적으시면 교육비가 끝나는 해를 보여 드려요.'} 이것은 사교육비만이고, 학비·등록금·유학은 들어 있지 않아요.</p>
-      <div class="src">출처: 교육부 · 국가데이터처 「2025년 초중고 사교육비 조사」 (2026-03-12 발표) · 「사교육 받는 학생」 기준 · APEX 통합상담 덱 「교육」 장에서 옮김</div>${deep('교육 트랙 — 나라가 주는 돈 · 달러로 모으기 · 환율과 유학비')}`;
+  if (k === 'e') return `<div class="cols3"><div class="stat"><b>60.4만원</b><span>사교육 받는 학생<br>1인당 월평균</span></div><div class="stat"><b>79.3만원</b><span>고등학생<br>월평균</span></div><div class="stat"><b>75.7%</b><span>사교육<br>참여율</span></div></div>` +
+    P_('이것은 <b>사교육비만</b>이에요. 학비·등록금·유학은 들어 있지 않아요. 그리고 이 돈이 나가는 해가 노후를 모아야 하는 해와 겹쳐요.') +
+    `<div class="src">출처: 교육부 · 국가데이터처 「2025년 초중고 사교육비 조사」 (2026-03-12 발표) · 「사교육 받는 학생」 기준 · APEX 통합상담 덱 「교육」 장에서 옮김</div>`;
+  return `<table class="t"><thead><tr><th></th><th>건물로 월세</th></tr></thead><tbody>
+      <tr><td>비는 달</td><td class="red">공실이면 0</td></tr><tr><td>관리</td><td>수리 · 세입자 관리</td></tr>
+      <tr><td>먼저 오는 고지서</td><td>재산세 등 보유 비용</td></tr><tr><td>세금</td><td>임대소득 과세</td></tr></tbody></table>` +
+    P_('「건물이 있다」와 「매달 돈이 들어온다」는 다른 일이에요. 원하시는 것이 <b>매달 들어오는 돈</b>이라면, 건물은 그 길 중 하나일 뿐이에요.') +
+    `<div class="src">APEX 통합상담 덱 「쿠폰」 장의 비교를 옮김. 세금·보유 비용은 상황에 따라 다르며 세무 전문가와 확인합니다.</div>`;
+}
+function trackSol(k, c, A){
+  const deep = () => { const q = new URLSearchParams({track:k, present:'1'}); if (c.age != null) q.set('age', c.age); if (c.rage != null) q.set('start', c.rage);
+    return `<a class="deeplink" href="${DECK}?${q}" target="_blank" rel="noopener"><span>▶ 원래 덱에서 자세히<small>${TRK[k].more}</small></span><span>→</span></a>`; };
+  if (k === 'w') {
+    const pm = A.pen || 0, y = c.workYrs;
+    const rows = [0, 5, 10].map(d => ({t: d ? d+'년 미루면' : '지금 시작', v: (y != null && y > d && c.payYrs) ? payout(fvMonthly(pm, y-d, 2), c.payYrs, 2) : null}));
+    const mx = Math.max(...rows.map(r => r.v || 0), 1);
+    return `<h3>매달 ${man(pm)}을 연금으로 — 언제 시작하느냐에 따라 <small>은퇴 뒤 매달 · 연 2% 예시</small></h3>
+      <svg viewBox="0 0 360 140" style="width:100%;display:block">${hbars(rows.map((r,i) => ({t:r.t, v:r.v, c:i?'#F04452':'#3182F6', l:man(r.v)})), mx, null, '')}</svg>` +
+      pts([['국민연금 — 바닥', '조회액을 알고, 끊기지 않게 지켜요.'], ['퇴직연금 — 기둥', '받는 방법에 따라 세금이 달라져요. 요건 충족 시의 경우를 세무 전문가와 봐요.'], ['개인연금 — 차액', `필요한 돈과 위 둘의 차이를 <b>매달 ${man(pm)}</b>부터 채워요.`]]) +
+      `<div class="src">단순 복리 예시 · 상품 수익률 아님 · 실제 수령액은 상품 제안서의 표로만 말씀드립니다.</div>` + deep();
+  }
+  if (k === 'd') return `<div class="cols3" style="grid-template-columns:1fr 2fr"><div class="stat"><b>57.8%</b><span>세계 외환보유액 중<br>달러 비중 (2024)</span></div><div class="stat" style="text-align:left"><span style="font-size:14px;line-height:1.6;margin:0">각국 중앙은행이 <strong>비상금으로 쌓아 두는 돈</strong>의 절반 이상이 달러예요. 위기에 달러를 갖는다는 건 그 구조의 반대편에 서는 거예요.</span></div></div>` +
+    pts([['나눠 두기', '모든 돈을 달러로 바꾸는 게 아니라, 목돈의 일부를 달러로 나눠 둬요.'], ['한쪽으로만 가지 않아요', '환율은 오르기도 내리기도 해요. 그래서 「맞히기」가 아니라 「대비」예요.'], ['담는 방법', '달러 예금과 달러 보험은 쓰임이 달라요 — 원래 덱에서 나란히 보여 드려요.']]) +
+    `<div class="src">출처: IMF COFER 세계 외환보유액 통화 비중(2024년 57.8%) · APEX 통합상담 덱 「달러」 장에서 옮김. 수치는 시점에 따라 변동합니다.</div>` + deep();
+  if (k === 't') return pts([
+      ['끝까지 갈 수 있는 금액', `큰 금액보다 <b>끊기지 않을 금액</b>이에요. 오늘 제안은 매달 ${man(A.inv || 0)}이에요.`],
+      ['담는 그릇', '같은 시장에 넣어도 어떤 그릇(계좌·보험)에 담느냐에 따라 남는 돈이 달라요.'],
+      ['세금보다 무서운 건강보험료', '소득으로 잡히면 은퇴 뒤 건강보험료가 따라와요. 세법이 정한 요건을 채운 저축성보험의 차익은 소득으로 보지 않아요 — <b>요건 충족 시</b>의 이야기이고, 판단은 세무 전문가·공단과 함께해요.']]) +
+    `<div class="src">APEX 통합상담 덱 「투자」 장에서 옮김. 변액상품은 원금 손실이 날 수 있습니다. 기준 금액은 법령과 공단이 정하며 해마다 바뀌어 여기 적지 않습니다.</div>` + deep();
+  if (k === 'e') {
+    let tl = '<p class="small">막내 나이를 적으시면 교육비가 끝나는 해와 은퇴하는 해를 한 줄에 놓아 드려요.</p>';
+    if (c.kid != null && c.age != null && c.rage != null) {
+      const end = c.age + Math.max(0, KID_INDEP - c.kid), lo = c.age, hi = Math.max(end, c.rage) + 3, X = a => 10 + (a - lo) / (hi - lo) * 340;
+      const ov = end > c.rage;
+      tl = `<svg viewBox="0 0 360 110" style="width:100%;display:block">
+        <rect x="${X(lo)}" y="20" width="${X(end)-X(lo)}" height="24" rx="6" fill="#FE9800"/><text x="${X(lo)+6}" y="36" font-size="12" font-weight="700" fill="#fff">교육비 · 독립까지</text>
+        <rect x="${X(c.rage)}" y="56" width="${X(hi)-X(c.rage)}" height="24" rx="6" fill="#F04452"/><text x="${X(c.rage)+6}" y="72" font-size="12" font-weight="700" fill="#fff">은퇴 뒤</text>
+        ${ov ? `<rect x="${X(c.rage)}" y="16" width="${X(end)-X(c.rage)}" height="68" fill="none" stroke="#0F2A4A" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+        ${[[lo,'지금 '+lo+'세'],[c.rage,'은퇴 '+c.rage+'세'],[end,'막내 독립 '+end+'세']].map(([a,l],i)=>`<text x="${X(a)}" y="${98 + (i===2&&Math.abs(X(end)-X(c.rage))<70?0:0)}" text-anchor="${i?'middle':'start'}" font-size="11" font-weight="700" fill="#4E5968" dy="${i===2?0:0}">${l}</text>`).join('')}</svg>` +
+        P_(ov ? `막내가 독립할 때 고객님은 <b>${end}세</b> — <b class="red">은퇴 뒤 ${end - c.rage}년</b>이 교육비와 겹쳐요.` : `막내가 <b>${end}세</b>(고객님 나이)에 독립해 은퇴 전에 교육비가 끝나요.`);
+    }
+    return tl + pts([['겹치는 해를 먼저', '교육비가 끝나는 해와 은퇴하는 해를 한 줄에 놓고 봐요.'], ['나라가 주는 돈은 따로', '아이 몫으로 받는 지원금을 생활비에 섞지 말고 따로 모아요.'], ['유학을 생각하신다면', '학비를 정하는 건 학교가 아니라 환율일 수 있어요 — 원래 덱에서 보여 드려요.']]) +
+      `<div class="src">막내 독립 ${KID_INDEP}세는 셈을 위한 가정입니다. 지원금 제도와 금액은 상담 시점에 확인합니다.</div>` + deep();
+  }
   return `<table class="t"><thead><tr><th></th><th>건물로 월세</th><th>목돈 맡기고 쿠폰</th></tr></thead><tbody>
       <tr><td>비는 달</td><td>공실이면 0</td><td>정해진 날 지급 구조</td></tr>
       <tr><td>관리</td><td>수리·세입자 관리</td><td>관리할 건물 없음</td></tr>
-      <tr><td>먼저 오는 고지서</td><td>재산세 등 보유 비용</td><td>보유세 없음</td></tr>
-      <tr><td>세금</td><td>임대소득 과세</td><td>요건 충족 시 비과세 가능</td></tr></tbody></table>
-    <p style="font-size:15px;line-height:1.65;margin-top:12px">「건물이 있다」와 「매달 돈이 들어온다」는 다른 일이에요. 원하시는 것이 <b>매달 들어오는 돈</b>이라면 길이 하나 더 있어요.</p>
-    <div class="src">비과세는 <b>요건 충족 시</b>의 경우이며, 요건과 판단은 세무 전문가와 함께합니다. 지급 구조와 금액은 상품 제안서로만 말씀드립니다.</div>${deep('쿠폰 트랙 — 받는 방법 · 얼마 넣으면 얼마 · 부동산과 나란히')}`;
+      <tr><td>세금</td><td>임대소득 과세</td><td>요건 충족 시 비과세 가능</td></tr></tbody></table>` +
+    pts([['받은 것 + 남은 것', '매달 받은 돈과 끝에 남는 돈을 함께 봐요.'], ['금액은 제안서로만', '얼마 넣으면 얼마 받는지는 상품 제안서의 표로만 말씀드려요.']]) +
+    `<div class="src">비과세는 <b>요건 충족 시</b>의 경우이며, 요건과 판단은 세무 전문가와 함께합니다.</div>` + deep();
 }
 
 /* ── 그리기 ─────────────────────────── */
@@ -764,7 +814,6 @@ function paint(){
     : (c.life < c.debt ? `사망보험금 ${man(c.life)}으로는 대출 ${man(c.debt)}도 다 못 갚아요 — <b class="red">${man(c.debt - c.life)}</b>이 빚으로 남아요.`
       : `사망보험금 ${man(c.life)}에서 대출 ${man(c.debt)}을 갚으면 생활비로 <b>${c.famM}개월</b>을 버텨요.`) +
       (c.kid != null ? `<br>막내가 ${KID_INDEP}세가 되려면 <b>${c.famYrs}년(${c.famYrs*12}개월)</b>이 남았어요.` : '');
-  $('rv6').classList.toggle('on', !!S.quiz.famGuess);
   /* 07 퀴즈 4 */
   const dm = c.dxMo('C');
   $('rv7').innerHTML = dm != null ? `암 진단비로 생활비 <b>${dm}개월</b>을 버텨요.${c.dxMin != null ? ' 셋 중 가장 짧은 것은 <b>'+c.dxMin+'개월</b>이에요.' : ''}` : '진단비를 모르시면 증권을 같이 확인해요.';
@@ -799,11 +848,11 @@ function paint(){
     const bar = (x, segs, lbl) => { let y = base; segs.forEach(g => { if (!g.v) return; const h = sc(g.v); y -= h; s += `<rect x="${x}" y="${y}" width="90" height="${h}" fill="${g.c}" ${g.dash?'stroke="#F04452" stroke-dasharray="5 4" stroke-width="2" fill-opacity=".12"':''}/>${h>18?`<text x="${x+45}" y="${y+h/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${g.dash?'#F04452':'#fff'}">${g.t} ${Math.round(g.v)}</text>`:''}`; }); s += `<text x="${x+45}" y="${base+18}" text-anchor="middle" font-size="13" font-weight="800" fill="#191F28">${lbl}</text>`; };
     if (c.goal != null) bar(30, [{v:c.goal, c:'#0F2A4A', t:'목표'}], '필요한 돈');
     if (c.have != null) { const po = mid.po || 0, rest = Math.max(0, (c.goal||0) - c.have - po);
-      bar(150, [{v:c.nps, c:'#8B95A1', t:'국민연금'}, {v:c.pMonthly, c:'#4E5968', t:'쌓인 돈'}, {v:po, c:'#3182F6', t:'제안 연금'}, {v:rest, c:'#F04452', t:'남은 빈칸', dash:true}], '준비 + 제안'); }
+      bar(150, [{v:c.nps, c:'#8B95A1', t:'국민연금'}, {v:c.pMonthly, c:'#4E5968', t:HOST?'그 밖의 연금':'쌓인 돈'}, {v:po, c:'#3182F6', t:'제안 연금'}, {v:rest, c:'#F04452', t:'남은 빈칸', dash:true}], '준비 + 제안'); }
     else s += `<text x="195" y="110" text-anchor="middle" font-size="13" fill="#8B95A1">국민연금 · 쌓인 돈을 「모름」으로 두셨어요</text>`;
     s += `<text x="260" y="40" font-size="11" fill="#8B95A1">연 2% 예시</text>`;
     $('penSvg').innerHTML = s;
-    $('penLeg').innerHTML = c.have == null ? '' : [['#8B95A1','국민연금',c.nps],['#4E5968','쌓인 돈 (나눠 받기)',c.pMonthly],['#3182F6','제안 연금 (연 2%)',mid.po],['#F04452','남은 빈칸',Math.max(0,(c.goal||0)-c.have-(mid.po||0))]].map(([col,t,v])=>`<span><i style="background:${col}"></i>${t} <b>${man(v)}</b></span>`).join(''); }
+    $('penLeg').innerHTML = c.have == null ? '' : [['#8B95A1','국민연금',c.nps],['#4E5968',HOST?'그 밖의 연금 (계산기 셈)':'쌓인 돈 (나눠 받기)',c.pMonthly],['#3182F6','제안 연금 (연 2%)',mid.po],['#F04452','남은 빈칸',Math.max(0,(c.goal||0)-c.have-(mid.po||0))]].map(([col,t,v])=>`<span><i style="background:${col}"></i>${t} <b>${man(v)}</b></span>`).join(''); }
 
   /* 12 보장 */
   $('famSvg').innerHTML = hbars([{t:'필요한 돈', v:c.famNeed, c:'#0F2A4A', l:man(c.famNeed)}, {t:'사망보험금', v:c.life, c:c.life!=null&&c.famNeed&&c.life>=c.famNeed?'#03B26C':'#F04452', l:man(c.life)}], Math.max(c.famNeed||0, c.life||0, 1), null, '');
@@ -811,11 +860,13 @@ function paint(){
   $('dxSvg').innerHTML = hbars([['C','암'],['B','뇌혈관'],['H','심장']].map(([k,t]) => { const m = c.dxMo(k); return {t, v:m, c: m==null?'#C9CED4': m>=12?'#03B26C': m>=6?'#FE9800':'#F04452', l:m==null?'':m+'개월'}; }), 24, 12, '기준 12개월');
   $('silsonTxt').innerHTML = S.f.silson ? `실손 <b>${esc(S.f.silson)}</b> — 세대마다 자기부담과 갱신이 달라요. 해지 전엔 꼭 같이 확인해요.` : '실손 세대를 「모름」으로 두셨어요 — 증권으로 확인해요.';
 
-  /* 13 트랙 */
-  const tk = pickTrack(c, I);
-  $('trkH').innerHTML = TRK[tk].h; $('trkWhy').textContent = S.trk ? '탭으로 고르신 트랙이에요.' : TRK[tk].why;
+  /* 12·13 트랙 — 문제 → 해답 */
+  const tk = pickTrack(c);
+  $('trkH').innerHTML = TRK[tk].hp; $('trkWhy').textContent = S.trk ? '탭으로 고르신 트랙이에요.' : TRK[tk].why;
   $('tabs').innerHTML = Object.keys(TRK).map(k => `<button class="tab${k===tk?' on':''}" onclick="setTrk('${k}')">${TRK[k].n}</button>`).join('');
-  $('trkBody').innerHTML = trackBody(tk, c, A);
+  $('trkProb').innerHTML = trackProb(tk, c, A);
+  $('trkName2').textContent = TRK[tk].n; $('trkH2').innerHTML = TRK[tk].hs;
+  $('trkSol').innerHTML = trackSol(tk, c, A);
 
   /* 14 진단서 */
   $('rptMeta').textContent = '상담일 ' + today() + ' · 고른 목표: ' + (S.goals.length ? S.goals.map(k => GOALS.find(g=>g.k===k).t).join(' → ') : '—');
@@ -835,7 +886,7 @@ function paint(){
   $('road').innerHTML = [['30일 안에 · 확인', D30], ['90일 안에 · 실행', D90], ['1년 뒤 · 점검', D1Y]].map(([h,l]) => `<div><b>${h}</b><ul>${l.slice(0,4).map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
   $('method').innerHTML = [
     '남는 돈 = 들어오는 돈 − 생활비 − 대출 원리금 − 보험료 (고객 답)',
-    `노후: 쌓인 돈을 은퇴부터 ${LIVE_TO}세까지 수익 없이 나눠 받는다고 단순 가정`,
+    HOST ? '노후 준비된 돈: 본 계산기의 셈 그대로(국민연금 + 퇴직연금 + 개인연금 + 쌓인 돈의 적립 계획)' : `노후: 쌓인 돈을 은퇴부터 ${LIVE_TO}세까지 수익 없이 나눠 받는다고 단순 가정`,
     `수익률별 표: 연 ${RATES.join('% · ')}% 단순 복리 예시 · 상품 수익 아님 · 사업비·세금·물가 미반영`,
     `가족 필요 자금: 남은 대출 + 막내 ${KID_INDEP}세까지 지금 생활비(자녀 없으면 3년)`,
     '「모름」으로 답한 칸은 0으로 세지 않고 판정에서 뺌'
@@ -845,7 +896,7 @@ function paint(){
 }
 
 /* ── 넘기기 · 덱 지도 · 발표 ─────────────────────────── */
-const NEXT = ['시작하기','목표 고르기','진단 시작','다음 퀴즈','다음 퀴즈','다음 퀴즈','다음 퀴즈','결과 보기','결론 보기','근거 ① 노후','근거 ② 보장','근거 ③ 맞춤 트랙','진단서로 정리','인쇄하기'];
+const NEXT = ['시작하기','목표 고르기','진단 시작','다음 퀴즈','다음 퀴즈','마지막 퀴즈','결과 보기','결론 보기','근거 ① 노후','근거 ② 보장','근거 ③ 맞춤 트랙','해답 보기','진단서로 정리','인쇄하기'];
 function paintBar(){
   $('secbar').innerHTML = SECS.map(sec => { const idx = pages.map((p,i)=>[p,i]).filter(([p])=>p.dataset.sec===sec);
     return `<div class="${pages[cur].dataset.sec===sec?'cur':''}"><b>${sec}</b><span>${idx.map(([,i])=>`<i class="${i<=cur?'on':''}"></i>`).join('')}</span></div>`; }).join('');
@@ -865,9 +916,46 @@ function openMap(){ $('mapG').innerHTML = pages.map((p,i) => `<button class="${i
 function closeMap(){ $('map').classList.remove('on'); }
 function present(){ document.body.classList.add('nomemo'); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch(e){} }
 
+/* ── 본 계산기와 잇기 (A) ─────────────────────────────
+   계산기(finance.html)의 「🧩 쉬운 상담」 이 이 화면을 같은 출처의 창(iframe)으로 엽니다.
+   그때만 HOST 가 섭니다. 칸 짝은 <b>이 표 하나</b>(EZ_FIN)에만 둡니다 — 단위는 양쪽 다 만원.
+   계산기가 원본인 칸(소득 · 생활비)은 읽기만 하고 적지 않습니다. */
+const HOST = (() => { try { const p = window.parent; if (p && p !== window && typeof p.finCore === 'function' && typeof p.finReady === 'function') return p; } catch(e){} return null; })();
+const EZ_FIN = { age:'s_age', rage:'s_rage', goal:'s_target', nps:'s_nps', pacc:'s_pen_acc', kid:'inh_youngest',
+                 life:'ins_life', dxC:'ins_cancer_dx', dxB:'ins_brain', dxH:'ins_heart', emergAmt:'s_emerg_acc',
+                 loanPay:'s_loan', insPay:'s_insurance' };
+function hostEl(id){ try { return HOST ? HOST.document.getElementById(id) : null; } catch(e){ return null; } }
+function hostReady(){ if (!HOST) return null; try { return HOST.finReady(); } catch(e){ return null; } }
+function hostPush(k){
+  const id = EZ_FIN[k], e = hostEl(id); if (!e) return;
+  const v = S.unk[k] ? '' : (S.f[k] == null ? '' : String(S.f[k]));
+  if (e.value === v) return;
+  e.value = v; e.dispatchEvent(new HOST.Event('input', {bubbles:true}));
+}
+function hostPull(){
+  if (!HOST) return;
+  document.body.classList.add('host');
+  const nm = hostEl('s_name'); S.name = nm ? nm.value.trim() : ''; $('nm').value = S.name;
+  let d = null; try { d = HOST.finCore(); } catch(e){}
+  const fin = id => { const e = hostEl(id); return e ? String(e.value).trim() : ''; };
+  const num = x => { const n = parseFloat(String(x).replace(/,/g,'')); return isFinite(n) ? n : null; };
+  const set = (k, v) => { const el = document.querySelector(`[data-f="${k}"]`); S.f[k] = v; if (el) el.value = v == null ? '' : v; };
+  /* 소득 · 생활비는 계산기의 표가 원본 — 읽기만 (생활비 = 꼭 나가는 돈 + 고르는 돈 − 대출 − 보험료) */
+  const loan = num(fin('s_loan')), ins = num(fin('s_insurance'));
+  set('income', d && d.income ? Math.round(d.income) : null);
+  set('spend', d && (d.fixed + d.choice) ? Math.round(d.fixed + d.choice - (loan || 0) - (ins || 0)) : null);
+  const debt = d ? d.debt : null; set('debt', debt ? Math.round(debt) : null);
+  Object.keys(EZ_FIN).forEach(k => {
+    const raw = fin(EZ_FIN[k]), b = document.querySelector(`[data-unk="${k}"]`);
+    if (raw === '' && b) { S.unk[k] = true; b.classList.add('on'); const el = document.querySelector(`[data-f="${k}"]`); if (el) { el.value = ''; el.disabled = true; el.style.opacity = .35; } S.f[k] = null; }
+    else set(k, num(raw));
+  });
+  $('linkTag').style.display = '';
+}
+
 /* 입력 · 퀴즈 · 모름 */
 const readF = el => el.value === '' ? null : (el.tagName === 'SELECT' ? el.value : +el.value);
-document.querySelectorAll('[data-f]').forEach(el => { S.f[el.dataset.f] = readF(el); el.addEventListener('input', () => { S.f[el.dataset.f] = readF(el); paint(); }); });
+document.querySelectorAll('[data-f]').forEach(el => { S.f[el.dataset.f] = readF(el); el.addEventListener('input', () => { S.f[el.dataset.f] = readF(el); hostPush(el.dataset.f); paint(); }); });
 document.querySelectorAll('[data-quiz]').forEach(box => box.addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
   const q = box.dataset.quiz; S.quiz[q] = b.dataset.v;
@@ -880,9 +968,10 @@ document.querySelectorAll('[data-quiz]').forEach(box => box.addEventListener('cl
 document.querySelectorAll('[data-unk]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.unk; S.unk[k] = !S.unk[k]; b.classList.toggle('on', S.unk[k]);
   const inp = document.querySelector(`[data-f="${k}"]`); if (inp) { inp.disabled = S.unk[k]; inp.style.opacity = S.unk[k] ? .35 : 1; }
-  paint();
+  hostPush(k); paint();
 }));
 document.addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return; if (e.key==='ArrowRight'||e.key===' ') { e.preventDefault(); go(cur+1); } if (e.key==='ArrowLeft') go(cur-1); if (e.key==='Escape') closeMap(); });
+hostPull();
 go(0);
 </script>
 </body>

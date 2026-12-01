@@ -12,6 +12,11 @@
      [8] (2판 · 「발표덱도 재구성해야지」) 덱 다섯 트랙(w·d·t·e·c)이 다 접혀 들어 있고,
          원래 덱(통합상담_APEX.html)으로 가는 길이 트랙을 달고 서나 — 길은 안 지운다
      [9] 통계를 적은 장마다 출처가 붙나 · 지표 기준선이 「APEX 상담 기준」 이라고 밝히나
+    [10] (3판 · 「a,b 같이」) 트랙이 「문제 → 해답」 두 장으로 서나 (B)
+    [11] (3판 · A) 본 계산기와 이어지나 — finance.html 에 「🧩 쉬운 상담」 단추(ezBtn)가 서고
+         ezOpen 이 이 파일을 여나 · 칸 짝(EZ_FIN)이 한 표뿐이고 그 칸이 양쪽에 <b>정말 있나</b>
+         · 계산기가 원본인 소득 · 생활비는 적지 않나 · 노후 「준비된 돈」 을 계산기의 finReady
+         로 받나(두 곳에서 따로 세지 않기 · 5번)
      [3] 「모름」 이 0 이 아니라 null 인가 (1번)
      [4] 이름은 기본 가림인가 (3번)
      [5] 「심사 결과에 따릅니다」 · 「요건 충족 시」 가 있나 (2번)
@@ -34,7 +39,7 @@ const secs = [...s.matchAll(/<section class="pg[^"]*" id="p(\d+)" data-sec="([^"
 if (secs.length !== pages.length) bad.push(`[2] data-sec 를 단 장이 ${secs.length} — 장 수 ${pages.length} 와 다릅니다`);
 secs.forEach(m => { const i = ORDER.indexOf(m[2]); if (i < 0) bad.push(`[2] p${m[1]} 갈래 「${m[2]}」 를 모릅니다`); else if (i < last) bad.push(`[2] p${m[1]} 순서가 거꾸로 — ${m[2]}`); else last = i; });
 const quiz = (s.match(/class="qnum"/g) || []).length;
-if (quiz < 5 || quiz > 6) bad.push(`[2] 퀴즈가 ${quiz}개 — 다섯~여섯이어야 합니다`);
+if (quiz < 4 || quiz > 6) bad.push(`[2] 퀴즈가 ${quiz}개 — 넷~여섯이어야 합니다`);
 const iConc = s.indexOf('data-t="결론'), iWhy = s.indexOf('data-t="근거');
 if (iConc < 0 || iWhy < 0 || iConc > iWhy) bad.push('[2] 처방에서 결론이 근거보다 먼저 서지 않습니다');
 if (secs.length && secs[secs.length - 1][2] !== '마무리') bad.push('[2] 마지막 장이 마무리(전문가 한 장)가 아닙니다');
@@ -66,5 +71,31 @@ for (const [stat, srcWord] of [['76.5%', '통계청 사회조사'], ['57.8%', 'I
 }
 if (!/APEX 상담 기준/.test(s)) bad.push('[9] 지표 기준선이 「APEX 상담 기준」 이라고 밝히지 않습니다');
 
+const iP = s.indexOf('data-t="근거 ③ 맞춤 트랙 · 문제"'), iS = s.indexOf('data-t="근거 ③ 맞춤 트랙 · 해답"');
+if (iP < 0 || iS < 0 || iP > iS) bad.push('[10] 트랙이 「문제 → 해답」 두 장으로 서지 않습니다');
+if (!/function trackProb\(/.test(s) || !/function trackSol\(/.test(s)) bad.push('[10] 트랙 문제(trackProb) · 해답(trackSol)이 따로 없습니다');
+
+const FIN = path.join(process.cwd(), 'app', 'finance.html');
+const fin = fs.existsSync(FIN) ? fs.readFileSync(FIN, 'utf8') : '';
+if (!/id="ezBtn"[^>]*onclick="ezOpen\(\)"/.test(fin)) bad.push('[11] finance.html 에 「🧩 쉬운 상담」 단추(ezBtn → ezOpen)가 없습니다');
+const um = /var EZ_URL='([^']+)'/.exec(fin);
+if (!um) bad.push('[11] finance.html 에 EZ_URL 이 없습니다');
+else if (path.join(process.cwd(), 'app', um[1]) !== F) bad.push(`[11] EZ_URL(${um[1]})이 이 파일을 가리키지 않습니다`);
+if (!/function ezOpen\(\)\{ apexOpenModal\(EZ_URL\); \}/.test(fin)) bad.push('[11] ezOpen 이 여는 자(apexOpenModal) 하나를 쓰지 않습니다 (5번)');
+const maps = s.match(/const EZ_FIN = \{/g) || [];
+if (maps.length !== 1) bad.push(`[11] 칸 짝(EZ_FIN)이 ${maps.length}벌입니다 — 한 표여야 합니다`);
+const mm = /const EZ_FIN = \{([\s\S]*?)\};/.exec(s);
+if (mm) {
+  const pairs = [...mm[1].matchAll(/(\w+):'([\w]+)'/g)];
+  if (pairs.length < 8) bad.push(`[11] 칸 짝이 ${pairs.length}개뿐입니다`);
+  for (const [, k, id] of pairs) {
+    if (!s.includes(`data-f="${k}"`)) bad.push(`[11] EZ_FIN 의 「${k}」 칸이 이 화면에 없습니다`);
+    if (!fin.includes(`id="${id}"`)) bad.push(`[11] EZ_FIN 의 「${id}」 칸이 finance.html 에 없습니다 — 답이 허공에 적힙니다`);
+    if (/^(income|spend)$/.test(k)) bad.push(`[11] 계산기가 원본인 「${k}」 를 적고 있습니다 — 읽기만 해야 합니다`);
+  }
+}
+if (!/const R = hostReady\(\);/.test(s) || !/HOST\.finReady\(\)/.test(s)) bad.push('[11] 노후 「준비된 돈」 을 계산기의 finReady 로 받지 않습니다 — 두 곳에서 따로 셉니다');
+if (!/pacc == null \? null/.test(s)) bad.push('[11] 쌓인 돈이 「모름」 인데 노후를 판정합니다 (1번)');
+
 if (bad.length) { console.error('✗ check-fpmock\n  ' + bad.join('\n  ')); process.exit(1); }
-console.log(`✓ check-fpmock — ${pages.length}장 · 퀴즈 ${quiz} · 결론→근거 · 덱 트랙 다섯 접음 · 출처 · 모름=null · 이름 가림 · 조건 문구 · tnum 없음 · 목업 표시`);
+console.log(`✓ check-fpmock — ${pages.length}장 · 퀴즈 ${quiz} · 결론→근거 · 덱 트랙 다섯 문제→해답 · 계산기와 이음(EZ_FIN) · 출처 · 모름=null · 이름 가림 · 조건 문구 · tnum 없음 · 목업 표시`);
