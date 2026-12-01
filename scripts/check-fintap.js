@@ -80,6 +80,9 @@ const 재기 = () => {
     await p.goto('http://127.0.0.1:' + PORT + '/app/finance.html',
                  { waitUntil: 'domcontentloaded', timeout: 90000 });
     await p.waitForTimeout(3500);
+    /* 판 X671 — 숫자가 비면 신입 길만 서고 메뉴는 「메뉴 전부 보기」 뒤에 접힙니다. 이 자는 메뉴 칸 손가락을 재므로 펴고 잽니다
+       (신입 길 단추의 44px 은 check-rookie · 이 자의 [폰 390] 이 함께 봅니다) */
+    await p.evaluate(() => document.body.classList.add('fe-tools')); await p.waitForTimeout(200);
     본[W] = await p.evaluate(재기);
     await ctx.close();
   }
