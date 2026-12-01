@@ -153,7 +153,7 @@ const SEED = () => {
   const 옛낱말 = await pg.evaluate(() => /본인 점검란/.test((navItemOf('academy') || {}).ak || ''));
   is(옛낱말, '  옛 이름은 <b>찾기 낱말</b>에 남았다 — 옛 이름으로 찾아도 열린다');
 
-  sec('[4] 🌱 성장 로드맵이 선다 — 세 장 · 레벨 다섯');
+  sec('[4] 🌱 성장 로드맵이 선다 — 네 장 · 레벨 다섯');
   const E = await pg.evaluate(() => new Promise(r => {
     go('edu');
     setTimeout(() => r({
@@ -167,8 +167,9 @@ const SEED = () => {
       sw: document.documentElement.scrollWidth, iw: innerWidth }), 900);
   }));
   is(/성장 로드맵/.test(E.제목), '  화면이 선다 ← ' + E.제목);
-  is(E.장.length === 3 && /한 길/.test(E.장[0]) && /매번/.test(E.장[1]) && /고객 앞/.test(E.장[2]),
-     '  세 장 — 교육은 한 길 한 칸 ← ' + E.장.join(' · '));
+  /* 판 X644 — 넷째 장 「📚 전체 과목」(공부할 수 있는 것 전부를 과목으로 · 사장님 말씀 2026-12-01). 교육 순서는 여전히 한 길 한 칸 */
+  is(E.장.length === 4 && /한 길/.test(E.장[0]) && /매번/.test(E.장[1]) && /고객 앞/.test(E.장[2]) && /전체 과목/.test(E.장[3]),
+     '  네 장 — 교육은 한 길 한 칸 · 넷째는 전체 과목 ← ' + E.장.join(' · '));
   is(E.층 === 5, '  레벨 <b>다섯</b>(Lv.0~4) ← ' + E.층);
   is(E.목표 === 0, '  레벨마다 이름 · 한 줄 · 목표가 있다');
   is(!/undefined|NaN|\[object/.test(E.글), '  화면에 <b>부서진 값</b>이 없다');
