@@ -20,6 +20,7 @@ console.log('\n[1] 싣는 줄 · 서버 안 부름');
 const tags = PAGE.match(/<script src="talk5\.js[^"]*"><\/script>/g) || [];
 is(tags.length === 1 && PAGE.lastIndexOf('<script src="talk5.js') > PAGE.lastIndexOf('if (tkHash()) return;') && PAGE.lastIndexOf('<script src="talk5.js') < PAGE.lastIndexOf('</body>'), '한 번만 · 쪽 맨 끝(</body> 앞)');
 is(JS.length > 0 && !/fetch\(|\.from\(|\.rpc\(|localStorage\.setItem|XMLHttpRequest/.test(JS), '서버 안 부름 · 저장 없음');
+is(/@media print\{body\.t5on>\*:not\(#t5\)/.test(JS) && !/@media print\{[^}]*?(^|[^.])body>\*:not/.test(JS) && /classList\.add\('t5on'\)/.test(JS) && /classList\.remove\('t5on'\)/.test(JS), '인쇄 규칙은 화법 창을 연 때만(body.t5on) — 안 열면 상품전략기 인쇄 그대로 (화면 점검 (5) 인쇄 빈 종이)');
 
 /* 쪽의 상품 자료 */
 const m = PAGE.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/);

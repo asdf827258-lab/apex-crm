@@ -176,7 +176,7 @@
       '#t5 .l.fp i{background:var(--t-point,#1A56DB);color:#fff}#t5 .l.cu i{background:#FFF4E5;color:#B45309}#t5 .l.cu span{color:#8A5A12;font-weight:600}' +
       '#t5 .l.memo{background:var(--t-bg-3,#F7F9FA);border-radius:12px;padding:9px 11px}#t5 .l.memo i{background:#E8F7EF;color:#047857}#t5 .l.memo span{font-size:13.5px;color:var(--t-ink-2,#4E5968)}' +
       '#t5 .t5note{margin-top:14px;font-size:12.5px;color:var(--t-sub,#636C78);line-height:1.7}' +
-      '@media print{#t5 .t5top{display:none}#t5{position:static;overflow:visible}body>*:not(#t5){display:none!important}}';
+      '@media print{body.t5on>*:not(#t5){display:none!important}body.t5on #t5 .t5top{display:none}body.t5on #t5{position:static;overflow:visible}}';   /* 화법 창을 열었을 때만 — 안 열면 상품전략기 인쇄 그대로 */
     document.head.appendChild(st);
   }
   var CUR = null;
@@ -209,7 +209,7 @@
           }).join('') + '</div></div>';
       }).join('') +
       '<div class="t5note">이 화법은 그 상품의 소식지 · 약관 분석 칸을 상담 차례로 이은 것이에요. 숫자는 화면에 적힌 근거가 있는 것만 들어 있어요 — 보장 범위 · 금액은 약관 · 설계서로 확인한 뒤 말하세요. 사례는 교육용 예시예요.</div></div>';
-    box.classList.add('on'); box.scrollTop = 0;
+    box.classList.add('on'); box.scrollTop = 0; document.body.classList.add('t5on');
   }
   function wrap() {
     if (typeof g.openP === 'function' && !g.openP._t5) {
@@ -240,7 +240,7 @@
     }
   }
   g.t5Open = open;
-  g.t5Close = function () { var b = document.getElementById('t5'); if (b) b.classList.remove('on'); };
+  g.t5Close = function () { var b = document.getElementById('t5'); if (b) b.classList.remove('on'); document.body.classList.remove('t5on'); };
   g.t5Tog = function (i) { var s = document.getElementById('t5s' + i); if (s) s.classList.toggle('off'); };
   g.t5All = function () { document.querySelectorAll('#t5 .t5sec').forEach(function (s) { s.classList.remove('off'); }); };
   g.t5Copy = function () {
