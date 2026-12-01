@@ -147,7 +147,7 @@
       '.tg-row .o{flex:none;font-size:var(--t6);font-weight:700;color:var(--t-point)}' +
       '.tg-row.sm{min-height:46px;background:none}.tg-row.sm .k{background:var(--t-bg-2);color:var(--t-sub2)}' +
       '.tg-more,.tg-next,.tg-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:var(--t-r-sm);background:none;font-family:inherit;font-size:var(--t6);font-weight:700;color:var(--t-sub2);cursor:pointer}' +
-      '.tg-next{justify-content:flex-start;padding:0 12px;background:var(--t-point-l);color:var(--t-ink)}.tg-next b{color:var(--t-point)}' +
+      '.tg-next{justify-content:flex-start;padding:8px 12px;background:var(--t-point-l);color:var(--t-ink);text-align:left;line-height:1.5}.tg-next b{color:var(--t-point)}' +
       '.tg-open{border:1px dashed var(--t-line);margin-top:13px}' +
       '.tg-side{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:11px;border-top:1px solid var(--t-line-2)}' +
       '.tg-side span{align-self:center;font-size:var(--t6);color:var(--t-sub);margin-right:2px}' +
@@ -199,7 +199,7 @@
     var nx = stage ? T(function () { return g.APEX_STAGE.next(stage); }, '') : '', ni = nx ? idxOfStage(nx) : -1;
     if (ni >= 0 && ni !== cur) {
       var nb = B[ni], nAim = T(function () { return g.APEX_STAGE.aimText(nx); }, '');
-      h += '<button type="button" class="tg-next" onclick="tgPick(' + ni + ')">다음 → <b>' + esc(label(nb)) + '</b> ' + esc(nAim || nb.sub || '') + '</button>';
+      h += '<button type="button" class="tg-next" onclick="tgPick(' + ni + ')"><span>다음 → <b>' + esc(label(nb)) + '</b> ' + esc(nAim || nb.sub || '') + '</span></button>';   /* 글을 한 덩어리로 — 길면 세 토막으로 갈라지던 것(판 X640 라이브 점검) */
     }
     /* ⑤ 단계 밖 상황 */
     var SD = side();
