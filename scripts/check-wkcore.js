@@ -54,7 +54,7 @@ const head = (t) => console.log('\n' + t);
   const endBtns = await pg.$$eval('#wkOv .wk-end button', (bs) => bs.map((x) => x.textContent.trim()));
   is(endBtns.length === 1 && /답 지우기/.test(endBtns[0]), '정리 장에는 「처음부터 · 답 지우기」 만 — ' + JSON.stringify(endBtns));
   const nSl = await pg.evaluate(() => wkSlides().length);
-  is(nSl >= 30 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장');
+  is(nSl >= 20 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장 (판 X664 — 보험 장 넷 · 물음 다섯을 빼 스물 이상)');
   await pg.evaluate(() => wkClose());
 
   head('나. ★★ 점검 답은 고객마다');

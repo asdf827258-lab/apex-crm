@@ -20,6 +20,8 @@
   지키는 자: check-tracks
   ═══════════════════════════════════════════════════════════════
 -->
+<!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
+<link rel="stylesheet" href="../ui.css">
 <style>
 :root{ --bg:#F2F4F6; --card:#fff; --ink:#191F28; --sub:#4E5968; --mute:#8B95A1; --line:#E5E8EB; --navy:#0F2A4A; --blue:#3182F6; --tc:#3182F6; }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -161,21 +163,25 @@ let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
 ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);
-const S = { trk: A.T[Q.get('track')] ? Q.get('track') : null, i: Math.max(0, Math.min(4, +(Q.get('i') || 0))), knobs: {} };
+/* 판 X664 — 묶음 하나만 열기(grp=재무). 재무설계 계산기는 보험을 뺐으므로 이 덱도 「재무」 묶음만 엽니다.
+   ORD · GRPS 가 이 화면의 차례입니다 — A.ORDER 를 직접 읽지 않습니다(5번) */
+const GRP = A.GROUPS.includes(Q.get('grp')) ? Q.get('grp') : null;
+const ORD = GRP ? A.ORDER.filter(k => A.T[k].g === GRP) : A.ORDER, GRPS = GRP ? [GRP] : A.GROUPS;
+const S = { trk: ORD.includes(Q.get('track')) ? Q.get('track') : null, i: Math.max(0, Math.min(4, +(Q.get('i') || 0))), knobs: {} };
 const $ = id => document.getElementById(id);
 
 function tabs(){
-  $('tabs').innerHTML = A.ORDER.map((k, i) => (i && A.T[k].g !== A.T[A.ORDER[i - 1]].g ? '<span class="tsep"></span>' : '') + `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
+  $('tabs').innerHTML = ORD.map((k, i) => (i && A.T[k].g !== A.T[ORD[i - 1]].g ? '<span class="tsep"></span>' : '') + `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
   $('dots').innerHTML = S.trk ? A.T[S.trk].s.map((_, j) => `<i class="${j <= S.i ? 'on' : ''}"></i>`).join('') : '';
   $('sample').classList.toggle('on', isSample);
 }
 function home(){ S.trk = null; paint(); send(); }
 function open_(k, i){ S.trk = k; S.i = i || 0; paint(); send(); }
 function step(d){
-  if (!S.trk) { open_(A.ORDER[0], 0); return; }
-  const n = A.T[S.trk].s.length, ix = A.ORDER.indexOf(S.trk);
-  if (S.i + d >= n) { if (ix < A.ORDER.length - 1) open_(A.ORDER[ix + 1], 0); else home(); return; }
-  if (S.i + d < 0) { if (ix > 0) open_(A.ORDER[ix - 1], A.T[A.ORDER[ix - 1]].s.length - 1); else home(); return; }
+  if (!S.trk) { open_(ORD[0], 0); return; }
+  const n = A.T[S.trk].s.length, ix = ORD.indexOf(S.trk);
+  if (S.i + d >= n) { if (ix < ORD.length - 1) open_(ORD[ix + 1], 0); else home(); return; }
+  if (S.i + d < 0) { if (ix > 0) open_(ORD[ix - 1], A.T[ORD[ix - 1]].s.length - 1); else home(); return; }
   S.i += d; paint(); send();
 }
 function deckLink(t){
@@ -188,11 +194,11 @@ function slideHTML(trk, i){
   return `<section class="sl ${sl.k}">
     <div class="L"><span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
     <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}</div>
-    <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, 보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
+    <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, ${t.g === '보장' ? '보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다' : '세금은 요건 충족 시, 대출은 금융기관 심사 결과에 따릅니다'}</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
   </section>`;
 }
 /* 다음 장 — 트랙 끝이면 다음 트랙 첫 장 */
-function nextOf(trk, i){ const n = A.T[trk].s.length, ix = A.ORDER.indexOf(trk); if (i < n - 1) return [trk, i + 1]; return ix < A.ORDER.length - 1 ? [A.ORDER[ix + 1], 0] : null; }
+function nextOf(trk, i){ const n = A.T[trk].s.length, ix = ORD.indexOf(trk); if (i < n - 1) return [trk, i + 1]; return ix < ORD.length - 1 ? [ORD[ix + 1], 0] : null; }
 function paint(){
   tabs();
   if (PRESENTER) return paintPresenter();
@@ -201,7 +207,7 @@ function paint(){
     document.documentElement.style.setProperty('--tc', '#3182F6');
     /* 묶음 — 소개 · 보장 · 재무 (A.GROUPS 한 곳이 차례를 압니다 · 5번) */
     m.innerHTML = `<section class="cover"><h1>고객님께 맞는 이야기 하나를<br>다섯 장으로 보여 드려요</h1><p>① 고객이 하는 말 → ② 숫자로 보는 현실 → ③ 원리 한 장 → ④ <b>고객님 숫자로</b> → ⑤ 해답 세 가지</p>
-      ${A.GROUPS.map(g => `<div class="grp"><h3>${g}</h3><div class="grid7">${A.ORDER.filter(k => A.T[k].g === g).map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck || g !== '재무' ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></div>`).join('')}</section>`;
+      ${GRPS.map(g => `<div class="grp"><h3>${g}</h3><div class="grid7">${ORD.filter(k => A.T[k].g === g).map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck || g !== '재무' ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></div>`).join('')}</section>`;
     nx.textContent = '첫 트랙부터'; measure(); return;
   }
   const t = A.T[S.trk], n = t.s.length;
@@ -210,8 +216,8 @@ function paint(){
   /* 가정 칸 — 바꾸면 그 장만 다시 셉니다 */
   m.querySelectorAll('[data-knob]').forEach(inp => inp.addEventListener('change', () => {
     const o = S.knobs[S.trk + S.i] = S.knobs[S.trk + S.i] || {}; const v = parseFloat(inp.value); if (isFinite(v)) o[inp.dataset.knob] = v; paint(); send(); }));
-  const ix = A.ORDER.indexOf(S.trk);
-  nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < A.ORDER.length - 1 ? `다음 트랙 · ${A.T[A.ORDER[ix + 1]].n}` : '트랙 고르기로');
+  const ix = ORD.indexOf(S.trk);
+  nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${A.T[ORD[ix + 1]].n}` : '트랙 고르기로');
   measure(); window.scrollTo(0, 0);
 }
 /* ── 🎤 발표자 보기 (판 X661) — 사장님 말씀 「발표자 보기에서 다음 장이 미리 보여야 상담 · 강의가 매끄럽다」.
@@ -235,8 +241,8 @@ function paintPresenter(){
       <div class="pr-timer" id="prTimer"></div>
     </div></div>`;
   fitPreview(); tick();
-  const n = t.s.length, ix = A.ORDER.indexOf(S.trk);
-  $('next').textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < A.ORDER.length - 1 ? `다음 트랙 · ${A.T[A.ORDER[ix + 1]].n}` : '트랙 고르기로');
+  const n = t.s.length, ix = ORD.indexOf(S.trk);
+  $('next').textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${A.T[ORD[ix + 1]].n}` : '트랙 고르기로');
   measure();
 }
 /* 미리보기 — 1600×900 장을 상자 폭에 맞춰 줄입니다 */
@@ -246,7 +252,7 @@ if (PRESENTER) { setInterval(tick, 1000); window.addEventListener('resize', fitP
 /* ── 📚 트랙 수업 (판 X663) — 롤플레이 · 거절 셋 · 퀴즈 둘. 먼저 말해 보고 「보기」 로 맞춰 봅니다.
    내용은 apex-tracks.js 의 NOTES · LESSONS 한 곳(5번) · 저장하지 않습니다 */
 function openLesson(){
-  const trk = S.trk || A.ORDER[0], t = A.T[trk], L = A.LESSONS[trk];
+  const trk = S.trk || ORD[0], t = A.T[trk], L = A.LESSONS[trk];
   let ov = $('lsOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'lsOv'; document.body.appendChild(ov); }
   const rp = t.s.map((sl, i) => { const n = A.note(trk, i); return `<div class="ls-item"><div class="ls-k">${A.KIND[sl.k]} · ${A.headOf(trk, i).replace(/<br>/g, ' ')}</div>
     <p class="ls-q">🗣 <b>먼저 물어보기</b> — 내가 먼저 말해 보고, 눌러서 맞춰 봐요</p><button class="ls-rev" onclick="this.nextElementSibling.hidden=false;this.remove()">보기</button>
@@ -279,16 +285,16 @@ function cardHTML(trk){
   </div>`;
 }
 function openCard(){
-  const trk = S.trk || A.ORDER[0]; const c = A.card(trk);
+  const trk = S.trk || ORD[0]; const c = A.card(trk);
   let ov = $('kcOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'kcOv'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); }
   ov.innerHTML = `<div class="kc-wrap">${cardHTML(trk)}<div class="kc-btns"><button onclick="saveCard()">📥 이미지로 저장</button><button onclick="copyCard()">📋 문구 복사</button><button onclick="document.getElementById('kcOv').remove()">닫기</button></div><div class="kc-msg" id="kcMsg"></div></div>`;
 }
-function copyCard(){ const c = A.card(S.trk || A.ORDER[0]); const m = $('kcMsg');
+function copyCard(){ const c = A.card(S.trk || ORD[0]); const m = $('kcMsg');
   try { navigator.clipboard.writeText(c.text).then(() => m.textContent = '복사했어요 — 카톡에 붙여 넣으세요', () => m.textContent = '복사를 못 했어요 — 길게 눌러 직접 복사해 주세요'); } catch(e){ m.textContent = '복사를 못 했어요'; } }
 /* 이미지 — 누를 때만 html2canvas 를 불러옵니다(앱의 다른 화면과 같은 판 · 열 때는 안 부름) */
 function saveCard(){
   const m = $('kcMsg'); m.textContent = '이미지로 만드는 중…';
-  const go = () => window.html2canvas($('kcCard'), {scale:3, backgroundColor:null}).then(cv => { const a = document.createElement('a'); a.download = 'APEX_' + A.T[S.trk || A.ORDER[0]].n.replace(/[^가-힣A-Za-z0-9]/g, '') + '_카톡카드.png'; a.href = cv.toDataURL('image/png'); a.click(); m.textContent = '저장했어요 (세로 1080 × 1920)'; }).catch(() => m.textContent = '이미지로 못 만들었어요 — 화면을 캡처해 주세요');
+  const go = () => window.html2canvas($('kcCard'), {scale:3, backgroundColor:null}).then(cv => { const a = document.createElement('a'); a.download = 'APEX_' + A.T[S.trk || ORD[0]].n.replace(/[^가-힣A-Za-z0-9]/g, '') + '_카톡카드.png'; a.href = cv.toDataURL('image/png'); a.click(); m.textContent = '저장했어요 (세로 1080 × 1920)'; }).catch(() => m.textContent = '이미지로 못 만들었어요 — 화면을 캡처해 주세요');
   if (window.html2canvas) return go();
   const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = go; sc.onerror = () => m.textContent = '이미지 도구를 못 불러왔어요 — 화면을 캡처해 주세요'; document.head.appendChild(sc);
 }

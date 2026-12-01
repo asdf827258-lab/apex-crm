@@ -49,7 +49,7 @@ const PROFILE = {
   s_target: '300', s_nps: '120', s_pension: '34', s_irp: '25', s_isa: '30',
   s_taxfree: '30', s_general: '10',
   s_realty: '50000', s_debt: '20000', s_severance: '4000',
-  s_inf: '3', s_ret: '5', ins_life: '10000', ins_monthly: '45'
+  s_inf: '3', s_ret: '5'   /* 판 X664 — 보험 칸(ins_*)은 계산기에서 뺌 */
 };
 
 /* 부서진 값 — 화면 글자에 이게 보이면 무조건 고장이다 */
@@ -137,9 +137,10 @@ const BROKEN = [
     { name: '클로징 · 목돈', tab: 'total',
       set: 'CZ.mode="lump";CZ.amt=10000;czPaint();',
       box: 'closeOne', want: /1억/, deny: /1조|10,000억/ },
-    { name: '상속 · 남기려는 금액', tab: 'inherit',
-      set: 'lgvSet("face",30000);',
-      box: 'inherit-content', pick: '.card', want: /3억/, deny: /30,000억|300,000만원/ },
+    /* 판 X664 — 「남기려는 금액」(사망보험금 · 은행 · 현금 한 장)은 뺐습니다. 대신 들어온 「상속세 낼 현금 준비」 를 되짚습니다 */
+    { name: '상속 · 준비한 현금', tab: 'inherit',
+      set: 'document.getElementById("inh_cash").value="30000";renderInherit();',
+      box: 'inherit-content', pick: '.card', want: /준비한 현금\s*(30,000만원|3억)/, deny: /30,000억|300,000만원|3조/ },
     { name: '부동산 · 집값', tab: 'realestate',
       set: 'document.getElementById("s_realty").value="50000";renderRealEstate();',
       box: 'realestate-content', pick: '.card', want: /5억/, deny: /50,000만원|5조/ }

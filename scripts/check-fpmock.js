@@ -52,7 +52,10 @@ if (!/data-unk=/.test(s)) bad.push('[3] 「모름」 단추가 없습니다');
 if (!/mask:true/.test(s)) bad.push('[4] 이름이 기본 가림이 아닙니다 (mask:true)');
 if (/\$\{S\.name\}/.test(s)) bad.push('[4] S.name 을 가리지 않고 바로 찍는 자리가 있습니다 — who() 를 부르십시오');
 
-if (!/심사 결과에 따릅니다/.test(s)) bad.push('[5] 「심사 결과에 따릅니다」 가 없습니다');
+/* 판 X664 — 보험을 뺐으므로 「보험료 · 보장은 심사 결과에 따릅니다」 대신 「대출 조건은 금융기관 심사에 따릅니다」 가 그 자리입니다.
+   보험 말이 다시 들어오면 옛 문구도 다시 요구합니다 */
+if (!/심사(?: 결과)?에 따릅니다/.test(s)) bad.push('[5] 「… 심사에 따릅니다」 가 없습니다');
+if (/보험료 합계|사망보험금|진단비/.test(s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '')) && !/심사 결과에 따릅니다/.test(s)) bad.push('[5] 보험 칸이 있는데 「심사 결과에 따릅니다」 가 없습니다');
 if (!/요건 충족 시/.test(s)) bad.push('[5] 「요건 충족 시」 가 없습니다');
 
 if (/font-feature-settings[^;}]*tnum/.test(s)) bad.push('[6] tnum 이 있습니다 — 인쇄하면 숫자가 사라집니다');
@@ -68,7 +71,15 @@ is_(/<script src="apex-tracks\.js"><\/script>/.test(s), '[8] 쉬운 상담이 �
 for (const k of ['w', 'h', 't', 'v', 'd', 'e', 'c']) is_(new RegExp(`\\bT\\.${k} = \\{ n:'`).test(tf), `[8] 트랙 「${k}」 가 트랙 파일에 없습니다`);
 is_(!/const TRK = \{\s*\n\s*w:\{n:/.test(s), '[8] 쉬운 상담에 트랙 내용을 따로 적었습니다 — 두 벌이 됩니다(5번)');
 is_(/const DECK = '상담덱\.html'/.test(s) && fs.existsSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html')), '[8] 상담 덱으로 가는 길(DECK)이 없습니다');
-is_(/new URLSearchParams\(\{track:k, i:'0'\}\)/.test(s), '[8] 상담 덱으로 갈 때 트랙을 달고 가지 않습니다');
+is_(/new URLSearchParams\(\{track:k, i:'0', grp:'재무'\}\)/.test(s), '[8] 상담 덱으로 갈 때 트랙 · 「재무」 묶음을 달고 가지 않습니다(판 X664)');
+/* [12] 판 X664 — 사장님 말씀 2026-12-01 「재무설계 계산기에서 보험은 전부 빼버려 이미 다른데 너무 많고 전체적인 재구성을 해줘」 */
+const body12 = s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+is_(!/사망보험금|진단비|실손|data-f="(life|dxC|dxB|dxH|silson|insPay)"/.test(body12), '[12] 쉬운 상담에 보험 칸(사망보험금 · 진단비 · 실손 · 보험료)이 남아 있습니다');
+is_(/data-t="퀴즈 3 · 집 · 대출 · 교육"/.test(s) && /data-f="loanYrs"/.test(s) && /data-f="edu"/.test(s), '[12] 퀴즈 3 이 「집 · 대출 · 교육」(대출 남은 기간 · 교육비)이 아닙니다');
+is_(/\{k:'loan',[^}]*은퇴 뒤 남는 해/.test(s) && /\{k:'edu',[^}]*은퇴 뒤 남는 해/.test(s) && !/\{k:'(health|family)',/.test(s), '[12] 지표가 「대출 · 교육비 — 은퇴 뒤 남는 해」 로 바뀌지 않았습니다');
+is_(/id="p11"[^>]*data-t="근거 ② 대출 · 교육 · 은퇴"/.test(s) && /id="tlSvg"/.test(s), '[12] 11장이 「대출 · 교육 · 은퇴」 시간표가 아닙니다');
+is_(/const TRK_ORD = AT \? AT\.ORDER\.filter\(k => TRK\[k\]\.g === '재무'\)/.test(s) && !/AT\.ORDER\.map/.test(s) && !/health:'ca'/.test(s), '[12] 맞춤 트랙 탭이 「재무」 묶음만 보이지 않습니다');
+is_(/const EZ_LOCAL = \['loanYrs'\]/.test(s), '[12] 계산기에 없는 칸(대출 남은 기간)을 이어진 때 「모름」 으로 비우지 않습니다 — 견본 값이 사실처럼 섭니다(1번)');
 const deckF = path.join(process.cwd(), 'app', '상담자료', '통합상담_APEX.html');
 is_(/상담자료\/통합상담_APEX\.html/.test(fs.existsSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html')) ? fs.readFileSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html'), 'utf8') : '') && fs.existsSync(deckF), '[8] 상담 덱에서 원본 덱으로 가는 길이 끊겼습니다(길은 안 지운다)');
 

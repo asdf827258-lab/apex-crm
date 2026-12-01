@@ -65,8 +65,8 @@ is(inL.length === 0, 'L 안의 뒤꼬리(메모 · 출처 · 인쇄)' + (inL.len
     is(over.length === 0, `${W}×${H} — 열네 장 모두 한 화면` + (over.length ? ' — ' + over.join(' · ') : ''));
     /* 한 화면에 맞추려고 <b>준법 문구를 숨기면</b> 안 됩니다 — 진단서의 고지 · 퀴즈의 「심사 결과에 따릅니다」 (1 · 2번) */
     await p.evaluate(() => go(13)); await p.waitForTimeout(80);
-    const nt = await p.evaluate(() => { const e = document.querySelector('#p14 .notice'); const r = e && e.getBoundingClientRect(); return !!e && getComputedStyle(e).display !== 'none' && r.height > 10 && r.bottom <= innerHeight + 1 && /확정 금액을 보장하지 않습니다/.test(e.textContent) && /심사 결과/.test(e.textContent) && /요건 충족 시/.test(e.textContent); });
-    is(nt, `${W}×${H} — 진단서 고지(확정 아님 · 심사 결과 · 요건 충족 시)가 <b>보이고</b> 화면 안에 있다`);
+    const nt = await p.evaluate(() => { const e = document.querySelector('#p14 .notice'); const r = e && e.getBoundingClientRect(); return !!e && getComputedStyle(e).display !== 'none' && r.height > 10 && r.bottom <= innerHeight + 1 && /확정 금액을 보장하지 않습니다/.test(e.textContent) && /심사(?: 결과)?에 따릅니다/.test(e.textContent) && /요건 충족 시/.test(e.textContent); });
+    is(nt, `${W}×${H} — 진단서 고지(확정 아님 · 대출 심사 · 요건 충족 시 — 판 X664 에서 보험 문구를 대출로)가 <b>보이고</b> 화면 안에 있다`);
     await p.close();
   }
   console.log('[4] 제목 글자가 화면 높이를 따라 커지나');

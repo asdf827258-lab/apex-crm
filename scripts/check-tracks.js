@@ -168,6 +168,19 @@ is(!/무조건|반드시 오릅|확정 수익|지금 안 하면|원금 보장/.t
   await pl.click('#lsOv [data-qi="0"] .ls-opts button >> nth=0'); await pl.click('#lsOv [data-qi="1"] .ls-opts button >> nth=0');
   is(/퀴즈 1 \/ 2 맞힘/.test(await pl.evaluate(() => document.getElementById('lsScore').textContent)), '퀴즈가 채점된다(하나 틀리면 1 / 2)');
   await pl.close();
+  /* [12] 판 X664 — 사장님 말씀 「재무설계 계산기에서 보험은 전부 빼버려」. 계산기에서 여는 덱은 grp=재무 로 재무 일곱 트랙만 */
+  console.log('[12] 묶음 하나만 열기 (grp=재무)');
+  const pg = await b.newPage({ viewport: { width: 1280, height: 800 } }); pg.on('pageerror', e => errs.push(e.message));
+  await pg.route('**://**', r => /^file:/.test(r.request().url()) ? r.continue() : r.abort());
+  await pg.goto('file://' + DF + '?grp=' + encodeURIComponent('재무') + '&track=ca&income=500'); await pg.waitForTimeout(300);
+  const G = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabs .tab')].map(x => x.textContent), trk: S.trk, grps: [...document.querySelectorAll('.grp h3')].map(x => x.textContent), sample: document.getElementById('sample').classList.contains('on') }));
+  const fin7 = A.ORDER.filter(k => A.T[k].g === '재무').map(k => A.T[k].n);
+  is(G.tabs.join('|') === fin7.join('|') && G.trk === null && G.grps.join() === '재무', `재무 일곱 트랙만 서고 보장 트랙(track=ca)은 안 열린다 — ${G.tabs.length}개 · ${G.grps.join()}`);
+  await pg.evaluate(() => open_('c', 4)); await pg.evaluate(() => step(1));
+  is(await pg.evaluate(() => S.trk) === null, '재무 마지막 트랙 끝에서 「다음」 은 보장으로 넘어가지 않고 고르기로 돌아간다');
+  await pg.evaluate(() => open_('w', 0));
+  is(await pg.evaluate(() => !/보험의 보장/.test(document.querySelector('.sl .foot').textContent)), '재무 장의 바닥 글에 보험 문구가 없다');
+  await pg.close();
   is(errs.length === 0, '안 터졌다' + (errs.length ? ' — ' + errs[0] : ''));
   await b.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });

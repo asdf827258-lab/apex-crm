@@ -63,7 +63,7 @@ is(taxy.length === 0, '세금 말 풀이에 「요건」 을 붙였다' + (taxy.
 const needSay = tblKeys.filter(k => !['guide', 'deck'].includes(k));
 const noSay = needSay.filter(k => !new RegExp(`\\{key:'${k}'[^\\n]*\\n?\\s*say:function`).test(tbl));
 is(noSay.length === 0, '처방 · 진단 · 실행 칸마다 한 줄 결론(say)이 있다' + (noSay.length ? ' — 없음: ' + noSay.join(', ') : ''));
-for (const [k, id] of [['pension', 's_target'], ['insurance', 'ins_cancer_dx'], ['edufund', 'inh_youngest'], ['realestate', 'r_mortgage']]) {
+for (const [k, id] of [['pension', 's_target'], ['edufund', 'inh_youngest'], ['realestate', 'r_mortgage']]) {
   const seg = tbl.slice(tbl.indexOf(`{key:'${k}'`), tbl.indexOf('}},', tbl.indexOf(`{key:'${k}'`)));
   is(seg.includes(`finKn('${id}')`) || seg.includes(`'${id}'`), `「${k}」 결론이 비었을 때(${id})를 먼저 묻는다 — 0 으로 말하지 않기`);
 }
@@ -78,15 +78,17 @@ is(/var PAIN = stepOf\(3\)\.tabs/.test(s) && /stepOf\(2\)\.tabs/.test(s) && /ste
 
 console.log('[4] 왼쪽 입력 칸 세 묶음');
 const grp = [...s.matchAll(/<div class="sb-grp"><b>(\d)<\/b>([^<]+)</g)].map(m => m[1] + m[2]);
-is(grp.length === 3 && /나와 목표/.test(grp[0]) && /돈의 흐름/.test(grp[1]) && /지키기/.test(grp[2]), '묶음 — ' + grp.join(' · '));
-const order = ['<!-- 기본 정보 -->', '<!-- 은퇴/연금 설정 -->', '<!-- 소득 -->', '<!-- 필수 지출 -->', '<!-- 선택 지출 -->', '<!-- 저축/투자 -->', '<!-- 보험 대시보드 설정 -->', '<!-- 부동산 설정 -->', '<!-- 💵 달러보험 (통합) -->', '<!-- 상속·증여 설정 -->'];
+/* 판 X664 — 사장님 말씀 「재무설계 계산기에서 보험은 전부 빼버려」. 셋째 묶음 「지키기」(보험 입력)를 빼고 「자산 · 남길 것」 */
+is(grp.length === 3 && /나와 목표/.test(grp[0]) && /돈의 흐름/.test(grp[1]) && /자산 · 남길 것/.test(grp[2]) && !/지키기|보장/.test(grp[2]), '묶음 — ' + grp.join(' · '));
+is(!/<!-- 보험 대시보드 설정 -->|id="ins_[a-z_]+"/.test(s), '보험 입력 칸(ins_*)이 돌아오지 않았다(판 X664)');
+const order = ['<!-- 기본 정보 -->', '<!-- 은퇴/연금 설정 -->', '<!-- 소득 -->', '<!-- 필수 지출 -->', '<!-- 선택 지출 -->', '<!-- 저축/투자 -->', '<!-- 부동산 설정 -->', '<!-- 💵 달러보험 (통합) -->', '<!-- 상속·증여 설정 -->'];
 const pos = order.map(m => s.indexOf(m));
-is(pos.every(x => x > 0) && pos.every((x, i) => !i || x > pos[i - 1]), '입력 칸 열 묶음이 그 순서로 선다');
+is(pos.every(x => x > 0) && pos.every((x, i) => !i || x > pos[i - 1]), '입력 칸 아홉 묶음이 그 순서로 선다');
 const gp = [...s.matchAll(/<div class="sb-grp">/g)].map(m => m.index);
 is(gp.length === 3 && gp[0] < pos[0] && pos[1] < gp[1] && gp[1] < pos[2] && pos[5] < gp[2] && gp[2] < pos[6], '묶음 머리가 제 칸들 앞에 선다');
 const sb = s.slice(s.indexOf('<div class="sidebar">'), s.indexOf('<!-- /sb-scroll -->'));
 const ids = (sb.match(/ id="[\w-]+"/g) || []).length;
-is(ids >= 80, `왼쪽 입력 칸 id ${ids}개 — 자리만 옮기고 안 지웠다(80 이상)`);
+is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 지웠다(65 이상 · 판 X664)`);
 
 (async () => {
   console.log('[5] 브라우저 — 그려지고 · 이어지고 · 추천이 붙나');
@@ -121,10 +123,10 @@ is(ids >= 80, `왼쪽 입력 칸 id ${ids}개 — 자리만 옮기고 안 지웠
   }
   const want = await p.evaluate(() => finStepTabs().map(x => x.key).filter(k => k !== 'deck'));
   is(seen.join(' ') === want.join(' '), '「다음」 만 눌러 진단 → 처방 → 실행을 다 건넌다 — ' + seen.join(' → '));
-  await p.evaluate(() => finStepRecommend(['insurance', 'pension', 'nope']));
+  await p.evaluate(() => finStepRecommend(['edufund', 'pension', 'nope']));
   const r = await p.evaluate(() => [...document.querySelectorAll('.fst-badge')].map(x => finTabKey(x.parentNode) + '=' + x.textContent).sort().join(' '));
-  is(r === 'insurance=추천 1 pension=추천 2', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
-  is(await p.evaluate(() => apexFlow.state().pain) === 'insurance', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
+  is(r === 'edufund=추천 1 pension=추천 2', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
+  is(await p.evaluate(() => apexFlow.state().pain) === 'edufund', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
   console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
   await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);
   const say1 = await p.evaluate(() => { const x = document.querySelector('#fstBar .fst-say'); return x ? x.textContent : ''; });
