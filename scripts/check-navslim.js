@@ -56,5 +56,9 @@ is(/function tlpGroups\(/.test(IX) && /NAV_WHEN_G/.test(fn('tlpGroupsBy')) && /f
 const NEW = SL + PB + SH + fn('navSlimSet') + fn('navSlimTools') + fn('navSlimBackHtml');
 is(!/sb\.|\.from\(|\.rpc\(|fetch\(/.test(NEW) && (NEW.match(/localStorage\.setItem/g) || []).length === 1, '서버 안 부름 · 이 기기 한 줄(apex_nav_old)만');
 
+head('[7] 즐겨찾기 띠 끝 딱지 (판 X638)');
+const TP = fn('tnPaint');
+is(/if\(\(typeof navSlim==='function'\)&&navSlim\(\)\)\s*h\+='<button type="button" class="tn-more" onclick="navSlimTools\(\)">🧰 메뉴 전체<\/button>';\s*else\s*h\+='<button type="button" class="tn-more" onclick="toggleNav\(\)">☰ 메뉴 전체<\/button>';/.test(TP), '새 메뉴 = 「🧰 메뉴 전체」 → 도구 화면 · 예전 메뉴 · 자동 점검 = 「☰ 메뉴 전체」 → 서랍(같은 tn-more 칸)');
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 메뉴는 도구 한 곳 · 서랍 위와 찾기는 그대로 · ☆ 는 도구에서');
 process.exit(bad ? 1 : 0);
