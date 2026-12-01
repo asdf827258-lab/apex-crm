@@ -8,7 +8,7 @@
      [2] ★★ 글이 두뇌 그대로 — 12장 모두 한 줄 그림 · 이렇게 말하세요 · 주고받기 수가 BRAIN_DOC 과 같다(지어낸 말 없음)
      [3] 이 고객에게 바로 걸리는 말(brainPick().hot)은 🎯 · 그 고객 숫자 줄이 맨 위
      [4] 「📚 전체 두뇌 보기」 → 예전 다섯 구역 그대로 · 「🙂 쉬운판으로」 돌아오기
-     [0-0] 🎓 따라하기(판 X643) — 단계마다 목표 · 그대로 읽을 말 · 넘어가는 때 · 하지 말 것, 3차 계약까지, 혼자 연습 · 교육 교재
+     [0-0] 🎓 따라하기(판 X643) — 준비 → 1차 → 2차 → 계약 → 계약 후, 단계마다 끝나면 · 가는 기준 · 목표 · 그대로 읽을 말 · 넘어가는 때 · 하지 말 것, 🎭 연습 · 교재
      [5] 누를 때 화면 전체를 다시 안 그린다 · 44px · 폰 390 한 줄로 · 보내는 요청 0 · 오류 0                    */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
@@ -39,53 +39,62 @@ const head = (t) => console.log('\n' + t);
   await pg.waitForTimeout(200);
 
   /* 판 X643 — 사장님 말씀 2026-12-01 「신입이 보고 따라만 해도 … 따라만 해도 계약까지 가능하도록 점검하고, 교육 시스템을」 */
-  head('[0-0] 🎓 따라하기 — 고객 자료가 있으면 이것부터 · 1~2차 말은 flowCalc 그대로 · 3차 계약까지');
+  head('[0-0] 🎓 따라하기 — 준비 → 1차 → 2차 → 계약 → 계약 후 · 1~2차 말은 flowCalc 그대로');
   await pg.evaluate(() => { if (S.before[1]) S.before[1].act = 'cancel'; save(); render(); });
   await pg.waitForTimeout(150);
   const GO = await pg.evaluate(() => { const g = document.getElementById('bzGo'), f = flowCalc(), X = bzSteps();
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
     const rows = [].slice.call(document.querySelectorAll('#bzGo .bz-gr')), nF = f.steps.reduce((a, st) => a + st.rows.length, 0);
-    const cur = document.querySelector('#bzGo .bz-gr.cur'), sign = X.st[2] ? X.st[2].rows.map(r => r.t) : [];
+    const cur = document.querySelector('#bzGo .bz-gr.cur'), sign = X.st[3].rows.map(r => r.t), aft = X.st[4].rows.map(r => r.t);
     const noGo = f.steps.reduce((a, st) => a.concat(st.rows.filter(r => !BZ_GO[r.t]).map(r => r.t)), []);
-    return { on: !!g, tab: (document.querySelector('.bz-tabs button.on') || {}).textContent, n: rows.length, nF: nF, nS: sign.length, sign: sign,
-      cur: cur ? cur.innerText.replace(/\s+/g, ' ') : '', say0: strip(f.steps[0].rows[0].say), goal0: strip(f.steps[0].rows[0].goal),
-      shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, noGo: noGo,
-      cx: X.st[2].rows.some(r => r.say === BZ_CX), alril: sign.some(t => /알릴 의무/.test(t)), intro: sign.some(t => /소개/.test(t)) }; });
-  is(GO.on && /따라하기/.test(GO.tab || ''), '두뇌를 열면 「🎓 따라하기」 가 먼저(고객 자료가 있을 때)');
-  is(GO.n === GO.nF + GO.nS, '단계 ' + GO.n + '개 = 1·2차 ' + GO.nF + '개(flowCalc) + 3차 계약까지 ' + GO.nS + '개');
-  is(GO.cur.indexOf(GO.say0) >= 0 && GO.cur.indexOf(GO.goal0) >= 0 && /넘어가도 되는 때/.test(GO.cur) && /하지 마세요/.test(GO.cur) && /전문가로 보이는 이유/.test(GO.cur),
-    '「지금 여기」 단계 — 목표 · 그대로 읽을 말(flowCalc 그대로) · 넘어가는 때 · 하지 말 것 · 전문가 이유');
-  is(GO.shut === GO.n - 1, '지금 단계 하나만 펼치고 나머지 ' + GO.shut + '개는 한 줄(목표)로 접힘');
+    const stg = [].map.call(document.querySelectorAll('#bzGo .bz-stg'), e => e.innerText.replace(/\s+/g, ' '));
+    return { on: !!g, tab: (document.querySelector('.bz-tabs button.on') || {}).textContent, tabs: [].map.call(document.querySelectorAll('.bz-tabs button'), b => b.textContent),
+      n: rows.length, nF: nF, nS: sign.length, nA: aft.length, sign: sign, aft: aft, cur: cur ? cur.innerText.replace(/\s+/g, ' ') : '', close: strip(f.close),
+      shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, noGo: noGo, stg: stg, map: document.querySelectorAll('#bzGo .bz-map button').length,
+      prep: !!document.querySelector('#bzS0 ~ #bzRp, #bzGo #bzRp'), kit: document.querySelectorAll('#bzGo .bz-kit .y, #bzGo .bz-kit .n').length,
+      cx: X.st[3].rows.some(r => r.say === BZ_CX), alril: sign.some(t => /알릴 의무/.test(t)), intro: aft.some(t => /소개/.test(t)) }; });
+  is(GO.on && /따라하기/.test(GO.tab || '') && GO.tabs.join('|') === '🎓 따라하기|📋 보험 하나씩|💬 고객이 이렇게 말하면|🎭 연습 · 교재',
+    '두뇌를 열면 「🎓 따라하기」 가 먼저 — 탭 넷: ' + GO.tabs.join(' · '));
+  is(GO.stg.length === 5 && GO.map === 5 && GO.stg.every(t => /이 단계가 끝나면/.test(t) && /다음 단계로 가는 기준/.test(t)),
+    '다섯 단계(준비 · 1차 · 2차 · 계약 · 계약 후) — 단계마다 「끝나면」 · 「가는 기준」, 위 단계 띠에서 바로 가기');
+  is(GO.prep && GO.kit === 4, '상담 전 준비 — 화면에 넣어 둘 것 4칸 · 이 고객 한눈에 · 연령대 먼저 챙길 것 · 보험 정리 순서(예전 「오늘 순서」)');
+  is(GO.n === 1 + GO.nF + GO.nS + GO.nA, '단계 ' + GO.n + '개 = 준비 1 + 1·2차 ' + GO.nF + '(flowCalc) + 계약 ' + GO.nS + ' + 계약 후 ' + GO.nA);
+  is(GO.cur.indexOf(GO.close) >= 0 && GO.shut === GO.n - 1, '처음 「지금 여기」 = 준비(오늘 마지막에 할 말 = flowCalc 그대로) · 나머지 ' + GO.shut + '개는 한 줄로 접힘');
   is(GO.noGo.length === 0, '1·2차 모든 단계에 넘어가는 때 · 하지 말 것이 있다' + (GO.noGo.length ? ' — 없음: ' + GO.noGo.join(' / ') : ''));
-  is(GO.cx && GO.alril && GO.intro, '3차 — 알릴 의무 · 해지 불이익(심의 문구 BZ_CX 그대로) · 소개까지: ' + GO.sign.join(' / '));
+  is(GO.cx && GO.alril && GO.intro, '계약 — 알릴 의무 · 해지 불이익(심의 문구 BZ_CX 그대로) / 계약 후 — 소개는 보험금 나온 날: ' + GO.aft.join(' / '));
   await pg.click('#bzGo .bz-gr.cur .g-next'); await pg.waitForTimeout(150);
-  const GO2 = await pg.evaluate(() => ({ done: document.querySelectorAll('#bzGo .bz-gr.done').length, prog: (document.querySelector('#bzGo .gp em') || {}).textContent || '',
-    cur: (document.querySelector('#bzGo .bz-gr.cur .gh b') || {}).textContent || '', want: bzSteps().st[0].rows[1].t, panel: !!document.getElementById('bzGo') }));
-  is(GO2.done === 1 && /^1 \//.test(GO2.prog) && GO2.cur === GO2.want && GO2.panel, '「✓ 했어요」 → 한 단계 접히고 다음(' + GO2.cur + ')이 「지금 여기」 · ' + GO2.prog);
-  await pg.click('.bz-sub button:has-text("혼자 연습")'); await pg.waitForTimeout(120);
+  const GO2 = await pg.evaluate(() => { const f = flowCalc(), r0 = f.steps[0].rows[0];
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const c = document.querySelector('#bzGo .bz-gr.cur');
+    return { done: document.querySelectorAll('#bzGo .bz-gr.done').length, prog: (document.querySelector('#bzGo .gp em') || {}).textContent || '',
+      t: c ? c.querySelector('.gh b').textContent : '', want: r0.t, txt: c ? c.innerText.replace(/\s+/g, ' ') : '', say0: strip(r0.say), goal0: strip(r0.goal) }; });
+  is(GO2.done === 1 && /^1 \//.test(GO2.prog) && GO2.t === GO2.want, '「✓ 했어요」 → 준비가 접히고 1차 첫 단계(' + GO2.t + ')가 「지금 여기」 · ' + GO2.prog);
+  is(GO2.txt.indexOf(GO2.say0) >= 0 && GO2.txt.indexOf(GO2.goal0) >= 0 && /넘어가도 되는 때/.test(GO2.txt) && /하지 마세요/.test(GO2.txt) && /전문가로 보이는 이유/.test(GO2.txt),
+    '단계 카드 — 목표 · 그대로 읽을 말(flowCalc 그대로) · 넘어가는 때 · 하지 말 것 · 전문가 이유');
+  await pg.click('.bz-tabs button:has-text("연습 · 교재")'); await pg.waitForTimeout(120);
   await pg.click('.bz-pq .g-next'); await pg.waitForTimeout(120);
   const PR = await pg.evaluate(() => { const L = bzPool(), q = L[((S.bzPq || 0) % L.length + L.length) % L.length];
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
     const say = document.querySelector('#bzGo .bz-say .t'), bad = L.filter(x => x.i !== undefined && x.a !== BRAIN_DOC[x.i].back).length;
     return { n: L.length, nDoc: BRAIN_DOC.filter(d => d.q && d.back).length, ok: !!say && say.textContent.replace(/\s+/g, ' ').trim() === strip(q.a), bad: bad, self: document.querySelectorAll('#bzGo .bz-self input').length }; });
-  is(PR.n > PR.nDoc && PR.ok && PR.bad === 0 && PR.self === 3, '🎭 혼자 연습 ' + PR.n + '문제(두뇌 ' + PR.nDoc + ' + 단계 「하시면」) — 모범 답은 두뇌 글 그대로 · 스스로 점검 3칸');
+  is(PR.n > PR.nDoc && PR.ok && PR.bad === 0 && PR.self === 3, '🎭 연습 · 교재 ' + PR.n + '문제(두뇌 ' + PR.nDoc + ' + 단계 「하시면」) — 모범 답은 두뇌 글 그대로 · 스스로 점검 3칸');
   const [pop] = await Promise.all([pg.waitForEvent('popup'), pg.click('.bz-sub button.pr')]);
   await pop.waitForLoadState('domcontentloaded');
   const PT = await pop.evaluate(() => ({ t: document.body.innerText, rows: document.querySelectorAll('table tr').length, pq: document.querySelectorAll('.pq li').length }));
-  is(/단장 점검표/.test(PT.t) && PT.rows === GO.n + 1 && PT.pq === PR.n && /고객 배포 금지/.test(PT.t), '🖨 교육 교재 — 단계 ' + GO.n + '개 · 단장 점검표 · 역할극 ' + PT.pq + '문제 · 「고객 배포 금지」');
+  is(/단장 점검표/.test(PT.t) && PT.rows === GO.n + 1 && PT.pq === PR.n && /상담 전 준비/.test(PT.t) && /다음 단계로 가는 기준/.test(PT.t) && /고객 배포 금지/.test(PT.t), '🖨 교육 교재 — 단계 ' + GO.n + '개 · 단장 점검표 · 역할극 ' + PT.pq + '문제 · 「고객 배포 금지」');
   await pop.close();
-  await pg.evaluate(() => { bzGoSet('run'); bzGoReset(); });
-  await pg.click('.bz-tabs button:has-text("오늘 순서")'); await pg.waitForTimeout(150);
+  await pg.evaluate(() => { bzTabSet('go'); bzGoReset(); });
+  await pg.waitForTimeout(150);
 
   /* 판 X640 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
-  head('[0] 🗺 이분 RP 순서 — 고객 자료가 있으면 이것부터');
+  head('[0] 🧭 상담 전 준비 안 — 이분 RP 순서(연령대 · 보험 정리 순서)');
   const RP = await pg.evaluate(() => { const r = document.getElementById('bzRp'), f = flowCalc(), R = rankSuggest(), b = ageBand();
     const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
     return { on: !!r, txt: r ? r.innerText.replace(/\s+/g, ' ') : '', steps: r ? r.querySelectorAll('.bz-step:not(.bz-pols)').length : 0, fsteps: f.steps.length,
       say0: f.steps[0] && f.steps[0].rows[0] ? strip(f.steps[0].rows[0].say) : '', kind: f.kind, band: b ? b.t : '', pick: (R.pick || []).map(x => x.g.mid),
       pols: r ? [].map.call(r.querySelectorAll('.bz-pols li > b'), x => x.textContent) : [], nPol: S.before.length + S.after.length }; });
-  is(RP.on, '「🗺 오늘 순서」 탭 — 이분 RP 순서');
-  is(RP.txt.indexOf(RP.kind) >= 0 && RP.steps === RP.fsteps && RP.txt.indexOf(RP.say0) >= 0, '이 고객 흐름(' + RP.kind + ') — 단계 ' + RP.steps + '개 · 말은 상담 흐름(flowCalc) 그대로');
+  is(RP.on, '따라하기 「상담 전 준비」 안에 이분 RP 순서');
+  is(RP.steps === 0, '준비 칸에는 상담 순서를 또 적지 않는다(아래 1 · 2차 단계와 같은 글 — 겹침 0)');
   is(!!RP.band && RP.txt.indexOf(RP.band + ' 기준 — 먼저 챙길 것') >= 0 && RP.pick.every(m => RP.txt.indexOf(m) >= 0), '연령대별 — ' + RP.band + ' 기준 먼저 챙길 묶음이 ③ 제안 순위와 같다(' + RP.pick.join(' · ') + ')');
   const order = RP.pols.map(t => /다 낸/.test(t) ? 0 : /그대로/.test(t) ? 1 : /일부/.test(t) ? 2 : /정리/.test(t) ? 3 : 4);
   is(RP.pols.length === RP.nPol && order.every((v, i) => !i || order[i - 1] <= v), '이분 보험 ' + RP.pols.length + '건을 다 낸 것 → 그대로 → 일부 → 정리 → 새로 순서로 — ' + RP.pols.join(' / '));
