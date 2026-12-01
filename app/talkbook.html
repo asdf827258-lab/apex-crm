@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="light"/>
+<meta name="robots" content="noindex,nofollow">
+<title>화법 한 권 · APEX</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- ══ 📖 <b>화법 한 권</b> — 판 X643 · 2026-12-01 ══════════════════════════════
+     사장님 말씀 「모든 화법, 세일즈에 관련된 자료를 하나로 정리하고 만들고 싶고, 화법을 아주 상세히
+     그리고 니즈환기와 질문 포인트들 만들고 …」 → 「하나씩 너가 마무리까지 다 해줘, 화법 공부를 진짜
+     제대로 만들고 싶어. 상세히 심화과정까지 빠져들도록」.
+
+     ★ <b>흩어져 있던 화법을 상담 차례(첫 연락 → TA → AP → PC → CS → 계약 뒤)로 한 권에 엮습니다.</b>
+       글을 옮겨 적지 않고 <b>원래 자리를 그대로 읽습니다</b> — 고치면 여기도 따라 바뀝니다(5번):
+         ../apex-stage.js  단계 목표 · 길(MAP) · 거절 28(OBJ) · 부재·거절 말(SAY) · 카톡 10묶음(TOUCH) ·
+                           전화 다섯 마디(TA_FRAME) · 약속 안내(APPT) · 단계 점검(CHK) · 증권 전달 차례(PDEL_STEP)
+         ../ta-open.js     DB 종류별 첫 마디(TA5)       ../ta-trend.js  화제별 전화 대본(TA_TREND)
+         ../ta-best.js     실제 반론 사례(TA_BEST)      상담자료/mikki-talk-data.js  걱정 10가지 물꼬(MK_TALK)
+       깊이 들어가는 것은 책 장으로 바로 엽니다 — 재무설계 실전화법서 30장 · 미끼상품&접촉전략 28장 ·
+       상품전략기 5분 화법(상품마다) · 보험 마스터 아카데미.
+     ★ 이 화면이 <b>새로 적은 글</b>은 셋뿐입니다 — AP 첫 만남 여는 말 · 걱정별 SPIN 질문(상황 → 문제 →
+       걱정 키우기 → 해결) · 단계별 「고객에게 묻는 말과 묻는 까닭」. <b>금액 · 비율 같은 숫자는 한 자도 없습니다.</b>
+     ★ 저장: 「읽었어요」 표시만 이 기기(apex_tb_read). 서버 안 부름. 이름은 [고객] 그대로.
+     재는 자: scripts/check-talkbook.js                                                       -->
+<style>
+:root{--pt:var(--t-point,#1A56DB);--ptl:var(--t-point-l,#EBF3FF);--ink:var(--t-ink,#191F28);--sub:var(--t-sub,#636C78);--line:var(--t-line,#E5E8EB);--bg:var(--t-bg,#F2F4F6);--card:var(--t-card,#fff);--pos:var(--t-pos,#059669);--posl:var(--t-pos-l,#ECFDF5);--warn:var(--t-warn-d,#8A5A12);--warnl:var(--t-warn-l,#FFF7ED);--neg:var(--t-neg,#DC2626);--negl:var(--t-neg-l,#FEF2F2);--pur:var(--t-pur,#7C3AED);--purl:var(--t-pur-l,#F5F3FF)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:14px 12px 80px}
+button{font-family:inherit}
+.hero{background:var(--t-hero,linear-gradient(135deg,#0F172A,#1A56DB));color:#fff;border-radius:22px;padding:20px 18px}
+.hero h1{margin:0;font-size:23px;letter-spacing:-.5px}.hero p{margin:6px 0 0;font-size:13.5px;line-height:1.65;opacity:.9}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px}.prog .bar{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}.prog .bar i{display:block;height:100%;background:#fff;border-radius:8px}
+.prog b{font-size:13px;white-space:nowrap}
+.toc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:620px){.toc{grid-template-columns:repeat(4,1fr)}}
+.toc button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:74px;padding:11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;cursor:pointer}
+.toc button .e{font-size:20px}.toc button b{font-size:14px}.toc button small{font-size:11.5px;color:var(--sub);font-weight:600}
+.toc button.on{border-color:var(--pt);box-shadow:0 0 0 2px var(--ptl)}
+.toc button .done{margin-top:auto;font-size:11px;font-weight:800;color:var(--pos)}
+.ch{margin-top:16px}
+.chh{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}.chh .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pt);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.chh h2{margin:0;font-size:20px;letter-spacing:-.4px}.chh small{display:block;font-size:12.5px;color:var(--sub);font-weight:600;margin-top:2px}
+.lv{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.lv span{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub)}.lv span.ok{background:var(--posl);color:var(--pos);border-color:transparent}
+.sec{background:var(--card);border-radius:18px;margin-top:10px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:12px 14px;border:0;background:none;text-align:left;cursor:pointer}
+.sh .ic{flex:none;font-size:20px}.sh .tt{flex:1;min-width:0}.sh .tt b{display:block;font-size:16px}.sh .tt small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.45}
+.sh .rd{flex:none;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--bg);color:var(--sub)}.sh .rd.ok{background:var(--posl);color:var(--pos)}
+.sh .ar{flex:none;color:#B0B8C1}
+.sb{padding:0 14px 16px;display:none}.sec.open .sb{display:block}.sec.open .sh .ar{transform:rotate(90deg)}
+.aim{font-size:17px;font-weight:800;line-height:1.5}.way{margin-top:6px;font-size:14px;line-height:1.7;color:var(--t-ink-2,#4E5968)}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--ptl);color:var(--pt);margin-right:4px}
+.ln{display:flex;gap:8px;margin-top:9px}.ln i{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:3px 7px;border-radius:7px;height:fit-content;margin-top:3px;white-space:nowrap}
+.ln span{font-size:15.5px;line-height:1.75;white-space:pre-line}
+.ln.fp i{background:var(--pt);color:#fff}.ln.cu i{background:#FFF4E5;color:#B45309}.ln.cu span{color:#8A5A12;font-weight:600}
+.ln.memo{background:var(--t-bg-3,#F7F9FA);border-radius:12px;padding:9px 11px}.ln.memo i{background:#E8F7EF;color:#047857}.ln.memo span{font-size:13.5px;color:var(--t-ink-2,#4E5968)}
+.ln.no{background:var(--negl);border-radius:12px;padding:9px 11px}.ln.no i{background:var(--neg);color:#fff}.ln.no span{font-size:13.5px;color:#7F1D1D}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.box h4{margin:0 0 4px;font-size:15px}.box .s{font-size:12.5px;color:var(--sub);line-height:1.6}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px;font-weight:700;color:var(--t-ink-2,#4E5968);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--pt);border-color:var(--pt);color:#fff}
+.q{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--t-line-2,#F1F3F5)}.q:last-child{border:0}
+.q .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ptl);color:var(--pt);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.q b{display:block;font-size:15px;line-height:1.55}.q small{display:block;font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.55}
+.spin{display:grid;gap:8px;margin-top:10px}.spin div{border-radius:12px;padding:10px 12px;background:var(--t-bg-3,#F7F9FA)}.spin div em{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--pur);margin-bottom:3px}.spin div span{font-size:14.5px;line-height:1.6}
+.obj{border:1px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.obj>button{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:10px 12px;border:0;background:#fff;text-align:left;cursor:pointer;font-size:15px;font-weight:700}
+.obj>button em{font-style:normal;margin-left:auto;color:#B0B8C1}.obj .ob{display:none;padding:0 12px 12px}.obj.open .ob{display:block}
+.msg{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}.msg h5{margin:0;font-size:14.5px}.msg .w{font-size:12px;color:var(--sub);margin-top:2px}
+.msg pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.65;background:var(--t-bg-3,#F7F9FA);border-radius:10px;padding:10px;margin:8px 0 0}
+.btn{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--ptl);color:var(--pt);font-size:13.5px;font-weight:800;cursor:pointer}
+.btn.p{background:var(--pt);color:#fff}.btn.w{width:100%}.btn.g{background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.deep{display:grid;gap:8px;margin-top:6px}.deep button{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;cursor:pointer}
+.deep button .e{font-size:20px}.deep button b{display:block;font-size:14.5px}.deep button small{display:block;font-size:12px;color:var(--sub);margin-top:2px}.deep button .lvl{margin-left:auto;flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--purl);color:var(--pur)}
+.card3{border-radius:16px;padding:16px;background:linear-gradient(135deg,#F5F3FF,#EBF3FF);margin-top:8px}
+.card3 .say{font-size:18px;font-weight:800;line-height:1.5;color:#2E1F7A}.card3 .hint{font-size:12.5px;color:var(--sub);margin-top:6px}
+.read{display:flex;justify-content:flex-end;margin-top:12px}.read button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:800;color:var(--sub);cursor:pointer}.read button.ok{background:var(--posl);color:var(--pos);border-color:transparent}
+#vw{position:fixed;inset:0;z-index:50;background:#fff;display:none;flex-direction:column}#vw.on{display:flex}
+#vw .vt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}#vw .vt b{flex:1;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vw .vt button{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer}#vw iframe{flex:1;border:0;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(25,31,40,.92);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:60}.toast.on{opacity:1}
+.foot{margin-top:18px;font-size:12px;color:var(--sub);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><h1>📖 화법 한 권</h1>
+    <p>첫 연락부터 소개까지, 상담 차례대로 한 권에 엮었어요. 장마다 <b>목표 → 그대로 읽는 대본 → 니즈환기 → 질문 포인트 → 거절과 답 → 보낼 카톡 → 더 깊게 → 연습</b> 차례예요.</p>
+    <div class="prog"><div class="bar"><i id="pgI"></i></div><b id="pgT"></b></div></div>
+  <div class="toc" id="toc"></div>
+  <div id="body"></div>
+  <div class="foot">글은 원래 자리(단계 표 · TA 대본 · 거절 28 · 카톡 묶음 · 미끼 걱정 10)를 그대로 읽어요 — 그쪽을 고치면 여기도 바뀌어요. 이 화면이 새로 쓴 글(AP 여는 말 · 걱정별 SPIN 질문 · 묻는 까닭)에는 금액 · 비율 숫자가 없어요. 사례는 「예를 들어」 교육용이에요. 고객에게 보내는 글은 심의 · 광고 기준을 따르세요.</div>
+</div>
+<div id="vw"><div class="vt"><button onclick="vwClose()" aria-label="닫기">←</button><b id="vwT"></b></div><iframe id="vwF" title="책"></iframe></div>
+<div class="toast" id="toast"></div>
+<script src="../apex-stage.js"></script>
+<script src="../ta-open.js"></script>
+<script src="../ta-trend.js"></script>
+<script src="../ta-best.js"></script>
+<script src="상담자료/mikki-talk-data.js"></script>
+<script>
+(function(){
+'use strict';
+var S=window.APEX_STAGE||null, A=window.TA5||null, TR=window.TA_TREND||null, BEST=window.TA_BEST||null, MK=window.MK_TALK||null;
+function $(id){return document.getElementById(id)}
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function B(s){return E(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>')}               /* 원문의 <b> 만 살림 */
+function P(s){return String(s==null?'':s).replace(/<[^>]*>/g,'')}            /* 복사용 — 꾸밈 걷기 */
+function fill(t){                                                         /* 자리표 — 이름은 [고객] 그대로, 지어 넣지 않음 */
+  var s=String(t||'');
+  try{ if(S&&S.objFill)s=S.objFill(s,'','');}catch(e){}
+  return s.split('{kw}').join(UI.kw||'보장 점검').split('[나]').join('(제 이름)').split('{나}').join('(제 이름)');
+}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},1500)}
+function copy(t){var ok=function(){toast('복사했어요')};var fb=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+
+/* ── 읽음 표시 — 이 기기에만 ── */
+var RK='apex_tb_read',READ={};
+try{READ=JSON.parse(localStorage.getItem(RK)||'{}')||{}}catch(e){READ={}}
+function setRead(id,v){if(v)READ[id]=1;else delete READ[id];try{localStorage.setItem(RK,JSON.stringify(READ))}catch(e){}}
+
+/* ── 책 · 화면 열기 ── */
+var BK={fp:{u:'재무설계/실전화법서.html',t:'재무설계 실전화법서'},mk:{u:'상담자료/미끼상품_접촉전략.html',t:'미끼상품&접촉전략'},ins:{u:'insight/index.html',t:'상품전략기'}};
+function vw(book,anchor){var b=BK[book];if(!b)return;$('vwT').textContent=b.t;var f=$('vwF');f.src=b.u+(anchor?'#'+anchor:'');$('vw').classList.add('on')}
+function vwClose(){$('vw').classList.remove('on');$('vwF').src='about:blank'}
+function goApp(id){try{if(window.parent&&window.parent!==window&&typeof window.parent.go==='function'){window.parent.go(id);return}}catch(e){}toast('앱 메뉴에서 여세요 — '+id)}
+
+/* ══ 이 화면이 새로 적은 글 (숫자 없음) ══════════════════════════════ */
+/* 걱정별 SPIN — 상황(S) · 문제(P) · 걱정 키우기(I) · 해결(N). MK_TALK 걱정 열 가지와 같은 열쇠 */
+var SPIN={
+ cancer3:{S:'지금 갖고 계신 보험 중에 큰 병 쪽은 어떤 게 있으세요?',P:'혹시 그 보험에서 진단받으면 얼마가 나오는지, 치료가 길어지면 또 나오는지 보신 적 있으세요?',I:'치료 때문에 몇 달 일을 쉬시게 되면, 그동안 생활비는 어디서 마련하실 것 같으세요?',N:'만약 진단받는 날 목돈이 따로 나온다면, 그 돈은 어디에 먼저 쓰고 싶으세요?'},
+ hospital:{S:'최근에 병원 다녀오신 적 있으세요? 실비는 갖고 계세요?',P:'실비로 돌려받으실 때 생각보다 덜 나왔던 적은 없으세요?',I:'수술이나 입원이 한 번 생기면 병원비 말고도 나가는 돈이 꽤 되는데, 그건 어떻게 하셨어요?',N:'수술하면 정해진 돈이 바로 나오는 칸이 있다면, 마음이 좀 편하시겠어요?'},
+ accident:{S:'일하실 때나 운동하실 때 다칠 일이 좀 있으신 편이세요?',P:'다치셨을 때 지금 보험에서 무엇이 나오는지 아세요?',I:'골절이나 깁스로 몇 주 손을 못 쓰시면 일은 어떻게 되세요?',N:'다친 날 바로 받을 수 있는 돈이 있으면, 쉬는 동안 걱정이 덜하시겠죠?'},
+ driver:{S:'운전은 얼마나 자주 하세요? 운전자보험은 따로 있으세요?',P:'그 운전자보험 들어 두신 지 오래되셨어요? 지금 기준이랑 같은지 보신 적 있으세요?',I:'사고가 나서 합의나 벌금, 변호사가 필요해지면 그 돈은 자동차보험에서 안 나오는데, 알고 계셨어요?',N:'그런 일이 생겨도 혼자 감당하지 않게 정리해 두면 어떨까요?'},
+ life:{S:'지금 가족 중에 고객님 수입에 기대는 분이 몇 분이세요?',P:'만약의 일이 생기면 가족에게 남는 돈이 얼마인지 따져 보신 적 있으세요?',I:'고객님이 안 계시면, 남은 가족이 지금 생활을 몇 년이나 이어 갈 수 있을까요?',N:'가족이 시간을 벌 수 있게 미리 정해 두면, 지금 마음이 어떠실 것 같으세요?'},
+ care:{S:'부모님 연세가 어떻게 되세요? 혹시 주변에 간병 이야기 들으신 적 있으세요?',P:'간병이 필요해지면 가족 중 누가 돌보게 될지 이야기해 보신 적 있으세요?',I:'간병이 길어지면 가족 한 사람이 일을 그만두는 경우도 많은데, 그때는 어떻게 하실 것 같으세요?',N:'누가 돌볼지를 돈으로 미리 정해 두면, 가족끼리 부담이 덜하겠죠?'},
+ women:{S:'요즘 건강검진은 꼬박꼬박 받으세요? 신경 쓰이는 곳 있으세요?',P:'여성 쪽 질환이나 수술이 지금 보험에서 되는지 보신 적 있으세요?',I:'치료 때문에 일이나 육아를 쉬셔야 하면, 그 공백은 누가 메우게 될까요?',N:'그런 때를 위한 칸 하나를 작게라도 두시면 어떨까요?'},
+ child:{S:'아이가 지금 몇 살이에요? 아이 보험은 언제 들어 두셨어요?',P:'아이가 크게 아프면 지금 보험에서 무엇이 나오는지 아세요?',I:'아이가 입원하면 부모님 한 분은 일을 쉬셔야 할 수도 있는데, 그 기간은 어떻게 버티실 것 같으세요?',N:'아이가 어른이 될 때까지 걱정 하나를 덜어 두면 어떠세요?'},
+ tooth:{S:'치과는 최근에 언제 가 보셨어요?',P:'치료비가 생각보다 많이 나와서 미루신 적은 없으세요?',I:'이를 미루다 보면 나중에 더 큰 치료가 되는 경우가 많은데, 그때 비용은 어떻게 하실 것 같으세요?',N:'치과 갈 때마다 덜 망설이게 해 두면 좋지 않을까요?'},
+ estate:{S:'자녀분들께 물려주실 것에 대해 생각해 보신 적 있으세요?',P:'나중에 세금이나 나누는 문제로 가족끼리 어려워질 수 있다는 이야기 들어 보셨어요?',I:'준비 없이 그날이 오면 가족이 서둘러 팔거나 빌려야 할 수도 있는데, 괜찮으실까요?',N:'가족이 다투지 않게 미리 정리해 두시면 어떨까요?'}
+};
+/* 단계별 「고객에게 묻는 말 — 묻는 까닭」 */
+var ASK={
+ first:[['혹시 지금 잠깐 통화 괜찮으세요?','허락을 먼저 받으면 그다음 말을 들어 주십니다. 안 괜찮다 하시면 시간 두 개를 드립니다.'],['신청하신 거 기억나세요?','기억을 되살리면 「모르는 전화」 가 「내가 부른 전화」 가 됩니다.'],['요즘 보험 때문에 신경 쓰이시는 거 있으세요?','고객 입에서 나온 걱정 하나가 그날의 대본이 됩니다.']],
+ ta:[['이번 주랑 다음 주 중에 어느 쪽이 편하세요?','「언제 시간 되세요」 는 거절할 자리가 됩니다 — 두 개 중에 고르시게 합니다.'],['댁이 편하세요, 가까운 카페가 편하세요?','장소를 고르시면 약속이 「내 약속」 이 됩니다.'],['그날 증권이나 보험 앱 화면만 보여 주실 수 있으세요?','들고 올 것을 정하면 만남이 「설명 듣는 자리」 가 아니라 「같이 보는 자리」 가 됩니다.']],
+ ap:[['오늘 이 자리에서 꼭 알고 가고 싶으신 게 있으세요?','고객이 정한 목표 하나로 시작하면 끝까지 듣습니다.'],['지금 보험은 누가, 어떻게 권해서 드셨어요?','기존 담당자와 산 이유를 알면 깎아내리지 않고 이어 갈 수 있습니다.'],['만약 내일 병원에 가셔야 한다면 제일 걱정되는 게 뭐예요?','걱정의 순서가 곧 제안의 순서입니다.'],['한 달에 보험에 쓰셔도 마음 편한 금액은 어느 정도세요?','금액을 먼저 정해 두면 제안이 그 안에서 맞춰집니다.']],
+ pc:[['보내 드린 것 중에 제일 걸리셨던 게 어떤 부분이에요?','「어떠셨어요」 는 「좋던데요」 로 끝납니다. 걸리는 한 가지를 받아 내야 다음이 있습니다.'],['A안과 B안 중에 어느 쪽이 더 마음에 가세요?','고르는 질문은 「할까 말까」 를 「어느 쪽」 으로 바꿉니다.'],['가족분과 상의하신다면, 어떤 점을 가장 물어보실 것 같으세요?','그 질문에 대한 답을 미리 한 장으로 드리면 상의가 빨라집니다.']],
+ cs:[['혹시 최근에 병원에서 약을 처방받거나 검사받으신 적 있으세요?','알릴 의무는 고객을 지키는 절차입니다 — 나중에 보험금이 안 나오는 일을 막습니다.'],['서명하실 때 휴대폰 한 대만 있으면 되는데, 편하신 시간 있으세요?','준비물을 줄여 드리면 서명 날이 가벼워집니다.'],['심사에서 연락 오면 저한테 먼저 알려 주실 수 있으세요?','연락 길을 정해 두면 기다리는 동안 불안이 줄어듭니다.']],
+ after:[['증권 받으시고 궁금한 거 있으셨어요?','증권 전달은 다음 연락의 문입니다 — 질문 하나가 다음 만남이 됩니다.'],['병원 가실 일 생기면 청구 전에 저한테 먼저 연락 주실 수 있으세요?','이 약속 하나가 가장 고마워하시는 순간을 만듭니다.'],['주변에 보험 때문에 고민하시는 분 계시면, 제가 한 번 정리해 드려도 될까요?','소개는 부탁이 아니라 「도와드릴 수 있다」 는 제안으로 꺼냅니다.']]
+};
+/* AP · PC · CS 여는 말 — 짧게, 숫자 없이 */
+var OPEN={
+ ap:[['fp','오늘 시간 내 주셔서 감사해요. 오늘은 뭘 팔려고 온 게 아니라, 지금 갖고 계신 보험이 어떤지 같이 보려고 왔어요.'],['fp','보시다가 궁금한 건 언제든 끊고 물어보셔도 돼요. 제가 오늘 할 일은 세 가지예요 — 듣고, 같이 보고, 다음에 볼 날을 정하는 것.'],['cu','네, 그럼 한번 볼게요.'],['fp','먼저 하나만 여쭤볼게요. 오늘 이 자리에서 꼭 알고 가고 싶으신 게 있으세요?'],['memo','오늘 결론을 재촉하지 않아요. 「다음 자리」 를 받아 오는 것이 AP 의 성공입니다.']],
+ pc:[['fp','지난번에 말씀하신 걱정 기억하시죠? 그것부터 맞춰서 한 장으로 가져왔어요.'],['fp','보시기 전에 하나만 여쭤볼게요. 보내 드린 것 중에 제일 걸리셨던 게 어떤 부분이에요?'],['cu','보험료가 좀 부담되긴 해요.'],['fp','그렇죠, 그게 제일 중요해요. 그럼 꼭 필요한 것만 남긴 판으로 같이 줄여 볼게요.'],['memo','「어떠셨어요」 대신 「어느 쪽이 걸리셨어요」. 걸리는 것 하나를 받아 내면 그날 할 일이 정해집니다.']],
+ cs:[['fp','서명은 휴대폰 인증번호 하나면 돼요. 주민번호 같은 건 제가 받아 적지 않고, 고객님이 화면에 직접 넣으시게 할게요.'],['fp','그리고 꼭 정확하게 해야 하는 게 하나 있어요 — 병원 다니신 이력이요. 있는 그대로 알려 주셔야 나중에 보험금 받으실 때 문제가 없어요.'],['cu','작은 것도 다 적어야 해요?'],['fp','물어보는 것만 있는 그대로요. 헷갈리시면 같이 보면서 하나씩 확인할게요.'],['memo','알릴 의무를 가볍게 넘기면 나중에 보험금이 안 나옵니다. 고객을 지키는 절차라고 말해요.']]
+};
+
+/* ══ 장 — 상담 차례 ═════════════════════════════════════════════════ */
+var CH=[
+ {k:'first',e:'👋',t:'첫 연락',sub:'미접촉 · 부재 · 거절 — 30초 안에 약속만',st:['미접촉','부재','거절'],touch:['미접촉','부재','거절'],obj:1,
+  deep:[['mk','c11','👋','첫 마디 — 문 여는 인사','미끼책 11장','기본'],['mk','c12','💥','니즈환기 4단계 대화','미끼책 12장','실전'],['mk','c17','🙅','「됐어요」 소리 넘기기','미끼책 17장','실전'],['mk','c24','🛡️','거절·반론 30선 대응집','미끼책 24장','심화'],['app','ta_script','☎️','TA 스크립트 — 통화 5단계 · 롤플레잉 카드','앱 화면','실전'],['app','rej_gym','🥊','거절 근육 훈련 — 10일 과정','앱 화면','심화']]},
+ {k:'ta',e:'📞',t:'TA — 만날 날짜',sub:'상품 설명은 전화로 안 한다 · 날짜 두 개를 드린다',st:['TA'],touch:['TA'],obj:1,
+  deep:[['fp','c5','🚪','오프닝 — 문을 여는 3분','화법서 5장','기본'],['mk','c13','🎬','실전 롱 스크립트 — 5분 대화','미끼책 13장','실전'],['app','ta_say','🎙','TA 전체 대본 — 화제별 다섯 마디','앱 화면','실전'],['app','ta_train','🎓','신입 TA 교육 — 보장분석 DB 6단계','앱 화면','심화'],['mk','c21','💬','비대면 미끼 — 카톡·문자로 문 열기','미끼책 21장','심화']]},
+ {k:'ap',e:'🤝',t:'AP — 첫 만남',sub:'듣고, 같이 보고, 다음 자리를 받아 온다',st:['AP'],touch:['AP'],
+  deep:[['fp','c1','🧭','상담은 이 순서로 흐른다','화법서 1장','기본'],['fp','c4','❓','SPIN — 고객이 스스로 말하게','화법서 4장','기본'],['fp','c7','🪄','비유 화법 — 어려운 것을 아는 것으로','화법서 7장','실전'],['fp','c8','👥','연령대별 접근 화법','화법서 8장','실전'],['fp','c10','🧾','급여 · 비급여 · 정액 — 치료비의 3','화법서 10장','심화'],['fp','c27','⏱','60분 완결 상담 대본','화법서 27장','심화']]},
+ {k:'pc',e:'📝',t:'PC — 제안',sub:'걸리는 것 한 가지를 받아 낸다',st:['PC'],touch:['PC'],
+  deep:[['ins','','🎙','상품마다 5분 화법 — 상품전략기','상품전략기','실전'],['fp','c11','🎗️','암 화법','화법서 11장','실전'],['fp','c12','❤️','뇌·심 화법','화법서 12장','실전'],['fp','c15','🌱','연금 화법','화법서 15장','심화'],['fp','c23','🏁','완성 화법 — 재무설계 클로징','화법서 23장','심화'],['fp','c24','🛡️','거절처리 20','화법서 24장','심화'],['mk','c14','📈','작은 계약을 큰 계약으로 잇기','미끼책 14장','심화']]},
+ {k:'cs',e:'✍️',t:'CS — 청약',sub:'걸릴 것을 먼저 본다 · 알릴 의무는 정확히',st:['CS'],touch:['CS'],
+  deep:[['fp','c26','⚖️','반드시 지켜야 할 것','화법서 26장','기본'],['mk','c18','🚧','넘으면 안 되는 선','미끼책 18장','기본'],['app','med_disclosure','🩺','알릴의무 확인 — 병력으로 거르기','앱 화면','실전'],['app','ref_underwrite','⚠️','예외질환 인수확인','앱 화면','실전'],['fp','c29','✅','상담 전후 체크리스트','화법서 29장','심화']]},
+ {k:'after',e:'📮',t:'계약 뒤 · 소개',sub:'증권을 같이 펴고, 청구는 저에게 먼저, 그리고 가족',st:['계약완료','증권전달','소개완료'],touch:['기고객','입원','무사고'],
+  deep:[['app','pdel','📮','증권 전달 — 속지 · 안내장','앱 화면','기본'],['mk','c16','💝','보험금 청구 고객, 마음을 사로잡기','미끼책 16장','실전'],['mk','c16b','👨‍👩‍👧','가족으로 넓히는 미끼 10가지','미끼책 16+장','심화'],['fp','c9','📚','보상 사례와 미지급 사례','화법서 9장','심화'],['fp','c25','🔁','매일의 루틴','화법서 25장','심화']]}
+];
+var UI={ch:0,open:{},db:0,tr:0,worry:'cancer3',kw:'',drill:null,drillShow:false};
+
+/* ── 마디(섹션) 틀 ── */
+function sec(id,ic,t,sub,inner){
+  var r=!!READ[id],o=!!UI.open[id];
+  return '<div class="sec'+(o?' open':'')+'" id="s_'+id+'"><button class="sh" onclick="tbTog(\''+id+'\')"><span class="ic">'+ic+'</span><span class="tt"><b>'+E(t)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+
+    '<span class="rd'+(r?' ok':'')+'">'+(r?'✓ 읽음':'안 읽음')+'</span><span class="ar">›</span></button>'+
+    '<div class="sb">'+inner+'<div class="read"><button class="'+(r?'ok':'')+'" onclick="tbRead(\''+id+'\')">'+(r?'✓ 읽었어요':'다 읽었어요')+'</button></div></div></div>';
+}
+function ln(w,t){var l={fp:'설계사',cu:'고객',memo:'💡',no:'🚫'}[w]||'';return '<div class="ln '+w+'"><i>'+l+'</i><span>'+B(fill(t))+'</span></div>'}
+
+/* ① 목표 */
+function goalHtml(c){
+  var h='';
+  c.st.forEach(function(st){var m=S&&S.of?S.of(st):null;if(!m||!m.aim)return;
+    h+='<div class="box"><span class="tag">'+E(st)+'</span>'+(m.ch?'<span class="tag" style="background:#F2F4F6;color:#4E5968">'+E(m.ch)+'</span>':'')+
+      '<div class="aim" style="margin-top:6px">'+B(m.aim)+'</div>'+(m.way?'<div class="way">'+B(m.way)+'</div>':'')+
+      (m.q&&m.q.length?'<div class="s" style="margin-top:8px;font-size:12.5px;color:var(--sub)">스스로 가려 볼 것 — '+m.q.map(E).join(' · ')+'</div>':'')+'</div>';});
+  return h||'<div class="way">단계 표를 아직 못 읽었어요.</div>';
+}
+/* ② 대본 */
+function scriptHtml(c){
+  var h='';
+  if(c.k==='first'){
+    var F=(S&&S.taFrame)||[];
+    if(F.length){h+='<div class="box"><h4>☎️ 전화를 여는 다섯 마디</h4><div class="s">얼굴이 웃으면 목소리가 따라 웃어요. ③ 은 고객이 어디서 오셨는지(아래 DB)에 맞춰 바뀝니다.</div>';
+      F.forEach(function(f){h+='<div class="ln fp"><i>'+E(f.n)+' '+E(f.t)+'</i><span>'+B(f.s)+'</span></div><div class="ln memo"><i>💡</i><span>'+B(f.d)+'</span></div>'});h+='</div>';}
+    if(A&&A.DBS){var d=A.DBS[UI.db]||A.DBS[0],th=A.THEMES[d.theme]||{};UI.kw=th.kw||'';
+      h+='<div class="box"><h4>③ 용건 한 줄 — 어디서 오신 분인가</h4><div class="seg">'+A.DBS.map(function(x,i){return '<button class="'+(i===UI.db?'on':'')+'" onclick="tbDb('+i+')">'+E(x.label)+'</button>'}).join('')+'</div>'+
+        ln('fp','[고객]님이 '+(d.src||'')+' '+(th.kw||'')+' 신청하셔서 연락드렸어요.')+(th.why?ln('fp',th.why):'')+(th.third?ln('fp','오늘은 '+th.third+'만 짚어 드리려고요.'):'')+
+        (th.gain&&th.gain.length?'<div class="ln memo"><i>💡</i><span>만나면 드릴 것 — '+th.gain.map(B).join(' · ')+'</span></div>':'')+(th.mech?ln('memo',th.mech):'')+'</div>';}
+    ['부재','거절'].forEach(function(k){var s=S&&S.say&&S.say[k];if(!s)return;
+      h+='<div class="box"><h4>'+E(s.chip||k)+' — '+E(s.t||'')+'</h4>'+ln('fp',s.say)+(s.next?ln('memo','그래도 어려우시면 — '+s.next):'')+(s.tip?ln('memo',s.tip):'')+(s.avoid?ln('no',s.avoid):'')+(s.stop?ln('memo','멈출 때 — '+s.stop):'')+'</div>';});
+  } else if(c.k==='ta'){
+    var L=TR&&TR.list?TR.list.concat(TR.bare?[TR.bare]:[]):[];
+    if(L.length){var x=L[UI.tr]||L[0],y=x.say||{};
+      h+='<div class="box"><h4>🎙 화제를 골라 다섯 마디</h4><div class="s">여는 말 → 이득 → 제가 할 일 → 둘 중 고르기 → 못 정하실 때. 묻지 않고 <b>알려 드리는 말</b>로 적혀 있어요.</div><div class="seg">'+
+        L.map(function(z,i){return '<button class="'+(i===UI.tr?'on':'')+'" onclick="tbTr('+i+')">'+E((z.ic||'')+' '+(z.t||'').slice(0,14))+'</button>'}).join('')+'</div>'+
+        [['open','여는 말'],['gain','이득'],['act','제가 할 일'],['pick','둘 중 고르기'],['hold','못 정하실 때']].map(function(p){return y[p[0]]?'<div class="ln fp"><i>'+p[1]+'</i><span>'+B(fill(y[p[0]]))+'</span></div>':''}).join('')+
+        (x.bridge?ln('memo','이어 가는 말 — '+x.bridge):'')+(x.avoid?ln('no',x.avoid):'')+'</div>';}
+    var AP=(S&&S.appt)||[];if(AP.length)h+='<div class="box"><h4>📅 약속을 잡은 뒤 — 바로 보내는 안내</h4>'+AP.slice(0,2).map(function(a){return '<div class="msg"><h5>'+E(a.t)+'</h5><pre>'+E(fill(P(a.text)))+'</pre><div class="row"><button class="btn" onclick="tbCopy(this)">📋 복사</button></div></div>'}).join('')+'</div>';
+  } else if(OPEN[c.k]){
+    h+='<div class="box"><h4>🚪 자리를 여는 말</h4>'+OPEN[c.k].map(function(l){return ln(l[0],l[1])}).join('')+'</div>';
+    var K=(S&&S.chk)||[],ck=K.filter(function(z){return c.st.indexOf(z.k)>=0})[0];
+    if(ck)h+='<div class="box"><h4>'+E(ck.e||'')+' 증권을 읽었을 때 · 안 읽었을 때</h4>'+(ck.had?ln('fp',String(ck.had).split('{cov}').join('(빈 곳)')):'')+(ck.none?ln('memo','증권을 못 읽었으면 — '+ck.none):'')+(ck.ask?ln('fp',ck.ask):'')+'</div>';
+  } else if(c.k==='after'){
+    var PD=(S&&S.pdel)||[];
+    PD.forEach(function(p){h+='<div class="box"><h4>'+E(p.ic||'')+' '+(p.n||'')+'. '+B(p.t)+'</h4>'+(p.say?ln('fp',p.say):'')+(p.why?ln('memo','왜 — '+p.why):'')+(p.no?ln('no',p.no):'')+'</div>'});
+  }
+  return h;
+}
+/* ③ 니즈환기 */
+function needHtml(c){
+  if(!MK)return '<div class="way">미끼 자료를 못 읽었어요.</div>';
+  var ks=Object.keys(MK.CATS),w=MK.CATS[UI.worry]?UI.worry:ks[0],x=MK.CATS[w],sp=SPIN[w];
+  var h='<div class="s" style="font-size:13px;color:var(--sub);line-height:1.6">걱정을 고르면 <b>던지는 한마디 → 사례 → 빈 곳</b>과, 만나서 쓰는 <b>SPIN 네 질문</b>이 섭니다.</div>'+
+    '<div class="seg" style="margin-top:8px">'+ks.map(function(k){return '<button class="'+(k===w?'on':'')+'" onclick="tbWorry(\''+k+'\')">'+E(MK.CATS[k].label)+'</button>'}).join('')+'</div>';
+  h+='<div class="card3"><div class="hint">💬 던지는 한마디</div><div class="say">“'+E(x.hook)+'”</div></div>'+
+    (x.cs?ln('fp','예를 들어 이런 분이 계셨어요. '+x.cs):'')+(x.gap?ln('fp',x.gap):'')+
+    (x.dambo&&x.dambo.length?ln('memo','이 걱정에 맞는 작은 담보 — '+x.dambo.join(' · ')):'');
+  if(sp&&(c.k==='ap'||c.k==='pc'||c.k==='first'||c.k==='ta'))h+='<div class="box"><h4>❓ SPIN 네 질문 — 고객이 스스로 말하게</h4><div class="spin">'+
+    [['S','상황 — 지금 어떤가'],['P','문제 — 무엇이 비었나'],['I','걱정 키우기 — 그러면 어떻게 되나'],['N','해결 — 채우면 무엇이 좋은가']].map(function(q){return '<div><em>'+q[0]+' · '+q[1]+'</em><span>'+E(sp[q[0]])+'</span></div>'}).join('')+
+    '</div><div class="ln memo"><i>💡</i><span>I(걱정 키우기)에서 고객이 「그러네요」 하면 그다음은 상품이 아니라 N 을 물어요. 답은 고객 입에서 나와야 해요.</span></div></div>';
+  if(c.k==='pc')h+=ln('memo','상품마다 비유 · 돈 나오는 순서 · 거절까지 5분 넘는 화법은 상품전략기 「🎙 5분 화법」 에 있어요 — 아래 「더 깊게」.');
+  return h;
+}
+/* ④ 질문 포인트 */
+function askHtml(c){
+  var L=ASK[c.k]||[];
+  return L.map(function(q,i){return '<div class="q"><span class="n">'+(i+1)+'</span><div><b>“'+E(q[0])+'”</b><small>왜 묻나 — '+E(q[1])+'</small></div></div>'}).join('');
+}
+/* ⑤ 거절과 답 */
+function objHtml(c){
+  var h='';
+  if(c.obj&&S&&S.obj){
+    h+='<div class="s" style="font-size:13px;color:var(--sub)">누르면 <b>마음 읽기 → 첫 마디 → 호응 · 핵심 · 비유 · 약속</b> 차례로 펼쳐져요. '+S.obj.length+'가지.</div>';
+    h+=S.obj.map(function(o,i){var id=c.k+'o'+i,op=!!UI.open[id];
+      return '<div class="obj'+(op?' open':'')+'"><button onclick="tbObj(\''+id+'\')">🙅 “'+E(o.title)+'”<em>›</em></button><div class="ob">'+
+        (o.heart?ln('memo','마음 읽기 — '+o.heart):'')+(o.one?ln('fp',o.one):'')+
+        (o.say||[]).map(function(s){return '<div class="ln fp"><i>'+E(s[0])+'</i><span>'+B(fill(s[1]))+'</span></div>'}).join('')+
+        (o.follow&&!(o.say||[]).some(function(s){return s[1]===o.follow})?ln('fp',o.follow):'')+(o.tip?ln('memo',o.tip):'')+(o.avoid?ln('no',o.avoid):'')+(o.stop?ln('memo','멈출 때 — '+o.stop):'')+'</div></div>';}).join('');
+    if(BEST&&BEST.list&&c.k==='ta')h+='<div class="box"><h4>🏆 현장에서 통한 반론 다섯</h4><div class="s">'+E(BEST.src||'')+'</div>'+BEST.list.map(function(b){return '<div class="ln cu"><i>고객</i><span>'+E(b.ask)+'</span></div>'+(b.lines||[]).map(function(l){return '<div class="ln fp"><i>설계사</i><span>'+E(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</span></div>'}).join('')+(b.point?ln('memo',P(b.point).replace(/\*\*/g,'')):'')}).join('')+'</div>';
+  } else {
+    h+='<div class="s" style="font-size:13px;color:var(--sub);line-height:1.6">이 자리의 거절은 상품마다 · 상황마다 달라서 책과 상품전략기에 모아 두었어요.</div><div class="deep">'+
+      [['fp','c24','🛡️','거절처리 20','재무설계 실전화법서 24장'],['mk','c24','🛡️','거절·반론 30선','미끼상품&접촉전략 24장'],['ins','','🎙','상품마다 「고객이 이렇게 말하면」','상품전략기 — 상품 한 장']].map(deepBtn).join('')+'</div>';
+    var tc=(S&&S.touch&&S.touch[c.st[0]])||[],hold=tc.filter(function(z){return /생각|상의|못 오/.test(z.t)});
+    hold.forEach(function(z){h+='<div class="box"><h4>💬 「'+E(z.t)+'」 일 때</h4>'+(z.how?'<div class="way">'+B(z.how)+'</div>':'')+'</div>'});
+  }
+  return h;
+}
+/* ⑥ 보낼 카톡 */
+function msgHtml(c){
+  var h='',T=(S&&S.touch)||{};
+  c.touch.forEach(function(k){(T[k]||[]).forEach(function(g){
+    h+='<div class="box"><h4>'+E(g.t)+'</h4><div class="s">'+E(g.when||'')+'</div>'+(g.how?'<div class="way" style="font-size:13px">'+B(g.how)+'</div>':'')+
+      (g.msg||[]).map(function(m){return '<div class="msg"><h5>'+E(m.t||'')+'</h5><div class="w">'+E(m.ch||'')+'</div><pre>'+E(fill(P(m.text)))+'</pre><div class="row"><button class="btn" onclick="tbCopy(this)">📋 복사</button></div></div>'}).join('')+'</div>';});});
+  return (h||'<div class="way">이 자리의 카톡 묶음이 없어요.</div>')+'<div class="ln memo"><i>💡</i><span>상품 · 혜택 문구를 덧붙이면 광고가 돼요 — 일정 · 안부 · 요청받은 안내만 보내요.</span></div>';
+}
+/* ⑦ 더 깊게 */
+function deepBtn(d){
+  var on=d[0]==='app'?'goApp(\''+d[1]+'\')':'vw(\''+d[0]+'\',\''+d[1]+'\')';
+  return '<button onclick="'+on+'"><span class="e">'+d[2]+'</span><span><b>'+E(d[3])+'</b><small>'+E(d[4])+'</small></span>'+(d[5]?'<span class="lvl">'+E(d[5])+'</span>':'')+'</button>';
+}
+function deepHtml(c){
+  var lv={'기본':1,'실전':2,'심화':3};
+  var L=c.deep.slice().sort(function(a,b){return lv[a[5]]-lv[b[5]]});
+  return '<div class="s" style="font-size:13px;color:var(--sub);line-height:1.6">기본 → 실전 → 심화 차례로 펴 보세요. 책은 그 장에서 바로 열려요.</div><div class="deep">'+L.map(deepBtn).join('')+'</div>';
+}
+/* ⑧ 연습 */
+function drillHtml(c){
+  var h='';
+  if(c.obj&&S&&S.obj){
+    var o=UI.drill!=null?S.obj[UI.drill]:null;
+    h+='<div class="s" style="font-size:13px;color:var(--sub)">카드를 뽑으면 고객 말이 나와요. <b>먼저 소리 내어 답해 보고</b> 펼쳐서 맞춰 보세요.</div>';
+    if(o){h+='<div class="card3"><div class="hint">🙅 고객이 이렇게 말해요</div><div class="say">“'+E(o.title)+'”</div></div>';
+      h+=UI.drillShow?((o.say||[]).map(function(s){return '<div class="ln fp"><i>'+E(s[0])+'</i><span>'+B(fill(s[1]))+'</span></div>'}).join('')+(o.tip?ln('memo',o.tip):'')):'<button class="btn w" style="margin-top:10px" onclick="tbShow()">🔓 답 펼치기</button>';}
+    h+='<button class="btn p w" style="margin-top:10px" onclick="tbDraw()">🎲 '+(o?'다음 카드':'카드 뽑기')+'</button>';
+  } else {
+    var ks=MK?Object.keys(SPIN):[],k=ks[(UI.drill||0)%ks.length]||'cancer3',sp=SPIN[k];
+    h+='<div class="s" style="font-size:13px;color:var(--sub)">걱정이 하나 나와요. <b>SPIN 네 질문을 내 말로 먼저 해 보고</b> 펼쳐 보세요.</div>'+
+      '<div class="card3"><div class="hint">🧑 고객의 걱정</div><div class="say">'+E(MK&&MK.CATS[k]?MK.CATS[k].label:k)+'</div></div>'+
+      (UI.drillShow&&sp?'<div class="spin">'+['S','P','I','N'].map(function(q){return '<div><em>'+q+'</em><span>'+E(sp[q])+'</span></div>'}).join('')+'</div>':'<button class="btn w" style="margin-top:10px" onclick="tbShow()">🔓 펼치기</button>')+
+      '<button class="btn p w" style="margin-top:10px" onclick="tbDraw()">🎲 다른 걱정</button>';
+  }
+  return h;
+}
+/* 하면 안 되는 말 — 흩어진 「피할 말」 을 한곳에서 (원문 그대로) */
+function noHtml(){
+  var L=[];
+  ((S&&S.obj)||[]).forEach(function(o){if(o.avoid)L.push(['거절 「'+o.title+'」',o.avoid])});
+  ['부재','거절'].forEach(function(k){var s=S&&S.say&&S.say[k];if(s&&s.avoid)L.push([k,s.avoid])});
+  ((S&&S.pdel)||[]).forEach(function(p){if(p.no)L.push(['증권 전달 '+p.n,p.no])});
+  ((TR&&TR.list)||[]).forEach(function(t){if(t.avoid)L.push(['화제 「'+t.t+'」',t.avoid])});
+  return '<div class="s" style="font-size:13px;color:var(--sub)">TA 스크립트 · 거절 28 · 증권 전달 · 화제별 대본에 흩어져 있던 「피할 말」 '+L.length+'가지를 원문 그대로 모았어요.</div>'+
+    L.map(function(x){return '<div class="ln no"><i>'+E(x[0].slice(0,12))+'</i><span>'+B(x[1])+'</span></div>'}).join('');
+}
+
+function chHtml(i){
+  var c=CH[i],p=c.k,ids=['g','s','n','a','o','m','d','x'].map(function(s){return p+'_'+s});
+  var done=ids.filter(function(id){return READ[id]}).length;
+  var lv1=['g','s','n','a'].every(function(s){return READ[p+'_'+s]}),lv2=lv1&&['o','m'].every(function(s){return READ[p+'_'+s]}),lv3=lv2&&['d','x'].every(function(s){return READ[p+'_'+s]});
+  return '<div class="ch"><div class="chh"><span class="no">'+(i+1)+'</span><div><h2>'+c.e+' '+E(c.t)+'</h2><small>'+E(c.sub)+'</small></div></div>'+
+    '<div class="lv"><span class="'+(lv1?'ok':'')+'">① 기본 — 목표 · 대본 · 니즈환기 · 질문</span><span class="'+(lv2?'ok':'')+'">② 실전 — 거절 · 카톡</span><span class="'+(lv3?'ok':'')+'">③ 심화 — 책 · 연습</span></div>'+
+    sec(p+'_g','🎯','이 자리의 목표','무엇을 하면 성공인가',goalHtml(c))+
+    sec(p+'_s','🗣️','그대로 읽는 대본','설계사 말 · 고객 반응 · 💡 코칭',scriptHtml(c))+
+    sec(p+'_n','💥','니즈환기','걱정 하나를 고객 입으로 — 한마디 · 사례 · SPIN',needHtml(c))+
+    sec(p+'_a','❓','질문 포인트','고객에게 묻는 말과 묻는 까닭',askHtml(c))+
+    sec(p+'_o','🛡️','거절과 답','먼저 인정하고, 질문으로 돌려준다',objHtml(c))+
+    sec(p+'_m','💬','보낼 카톡 · 문자','그대로 복사해 보내도 되는 글',msgHtml(c))+
+    sec(p+'_d','📚','더 깊게 — 심화','책 장 · 앱 화면으로 바로',deepHtml(c))+
+    sec(p+'_x','🎲','연습','먼저 소리 내어, 그다음 펼쳐 보기',drillHtml(c))+
+    (i===0?sec('no_all','🚫','하면 안 되는 말 — 모아 보기','흩어진 「피할 말」 원문 그대로',noHtml()):'')+
+    '<div class="row" style="justify-content:space-between;margin-top:14px">'+(i?'<button class="btn g" onclick="tbCh('+(i-1)+')">‹ '+E(CH[i-1].t)+'</button>':'<span></span>')+(i<CH.length-1?'<button class="btn p" onclick="tbCh('+(i+1)+')">다음 장 · '+E(CH[i+1].t)+' ›</button>':'<span></span>')+'</div></div>';
+}
+function paint(){
+  var all=0,rd=0;
+  CH.forEach(function(c){['g','s','n','a','o','m','d','x'].forEach(function(s){all++;if(READ[c.k+'_'+s])rd++})});
+  $('pgI').style.width=(all?rd/all*100:0)+'%';$('pgT').textContent=rd+' / '+all+' 마디';
+  $('toc').innerHTML=CH.map(function(c,i){var n=['g','s','n','a','o','m','d','x'].filter(function(s){return READ[c.k+'_'+s]}).length;
+    return '<button class="'+(i===UI.ch?'on':'')+'" onclick="tbCh('+i+')"><span class="e">'+c.e+'</span><b>'+(i+1)+'. '+E(c.t)+'</b><small>'+E(c.sub.split(' — ')[c.sub.indexOf(' — ')>=0?1:0].split(' · ')[0])+'</small>'+(n?'<span class="done">'+n+' / 8</span>':'')+'</button>'}).join('');
+  $('body').innerHTML=chHtml(UI.ch);
+}
+window.tbTog=function(id){UI.open[id]=!UI.open[id];var e=$('s_'+id);if(e)e.classList.toggle('open',!!UI.open[id])};
+window.tbRead=function(id){setRead(id,!READ[id]);var y=window.scrollY;paint();window.scrollTo(0,y);if(READ[id])toast('✓ 읽음 표시')};
+window.tbCh=function(i){UI.ch=i;UI.drill=null;UI.drillShow=false;paint();window.scrollTo(0,0);try{history.replaceState(null,'','#'+CH[i].k)}catch(e){}};
+window.tbDb=function(i){UI.db=i;UI.open[CH[UI.ch].k+'_s']=1;var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbTr=function(i){UI.tr=i;UI.open[CH[UI.ch].k+'_s']=1;var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbWorry=function(k){UI.worry=k;UI.open[CH[UI.ch].k+'_n']=1;var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbObj=function(id){UI.open[id]=!UI.open[id];var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbDraw=function(){var n=(S&&S.obj&&CH[UI.ch].obj)?S.obj.length:Object.keys(SPIN).length,prev=UI.drill;do{UI.drill=Math.floor(Math.random()*n)}while(n>1&&UI.drill===prev);UI.drillShow=false;UI.open[CH[UI.ch].k+'_x']=1;var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbShow=function(){UI.drillShow=true;var y=window.scrollY;paint();window.scrollTo(0,y)};
+window.tbCopy=function(b){var pre=b.closest('.msg').querySelector('pre');copy(pre.textContent)};
+window.vw=vw;window.vwClose=vwClose;window.goApp=goApp;
+window.TALKBOOK={CH:CH,SPIN:SPIN,ASK:ASK,OPEN:OPEN,chHtml:chHtml,noHtml:noHtml,READ:READ};
+var h=(location.hash||'').replace('#','');CH.forEach(function(c,i){if(c.k===h)UI.ch=i});
+paint();
+})();
+</script>
+</body>
+</html>
