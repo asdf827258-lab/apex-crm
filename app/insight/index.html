@@ -1157,7 +1157,7 @@ const ocCol = x => x && typeof x === 'object' ? { co: ocStr(x.co), pn: ocStr(x.p
 window.addEventListener('message', e => {
   if (e.origin !== OC_ORIGIN) return;
   const d = e.data; if (!d || typeof d !== 'object' || typeof d.rid !== 'string' || !d.rid) return;
-  if (d.type === 'apexOcNeedKey') { OCQ.key = true; ocPaint(); return; }
+  if (d.type === 'apexOcNeedKey') { if (!OCQ.key) toast('회사 접속 열쇠가 만료됐어요 — 아래 안내대로 🔑 를 다시 눌러 주세요'); OCQ.key = true; ocPaint(); return; }
   if (d.type !== 'apexOcResult') return;
   OCQ.key = false;
   const A = d.A || {}, B = d.B;
@@ -1187,7 +1187,25 @@ function ocAmtBox(r, showB) {    // 💰 카드 안 — A안·B안 금액
   return `<div style="display:grid;grid-template-columns:${b ? '1fr 1fr' : '1fr'};gap:8px;margin-top:10px">${cell('A안 월 보험료', a)}${b ? cell('B안 월 보험료', b) : ''}</div>${gap}
     <div class="s13 mute" style="margin-top:4px">${when} 한장비교 · ${esc(r.pt)} · 담보별 한도·스코어링이 빠진 단순 보험료</div>`;
 }
-function ocPaint() { const sh = $('sheet'); if (sh && sh.classList.contains('on')) ocRe(); gjPaint(); }
+function ocPaint() { const sh = $('sheet'); if (sh && sh.classList.contains('on')) ocRe(); gjPaint(); ocBar(); }
+/* 화면 아래 고정 띠 — 목록 어디를 보고 있어도 「열쇠 만료」·「받는 중」이 보이게 (판 X650 · 2026-11-29 사장님 「금액 안들어와 확인해줘」 →
+   실제 원인은 회사 접속 열쇠 만료였는데, 안내가 맨 위 카드에만 있어 못 봤다) */
+function ocBar() {
+  let el = $('oc-bar');
+  const left = OCQ.cur ? OCQ.ids.length + 1 : 0;
+  if (!OCQ.key && !left) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'oc-bar'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:640px;margin:0 auto;border-radius:16px;padding:12px 14px;' +
+    'display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:14px;line-height:1.5;' +
+    (OCQ.key ? 'background:#fff4f4;color:#c0262d;border:2px solid #f04452' : 'background:#fff;color:var(--ink);border:2px solid var(--blue)');
+  el.innerHTML = OCQ.key
+    ? `<div style="flex:1;min-width:0"><b>🔑 회사 접속 열쇠가 만료됐어요</b><br><span style="color:var(--ink2)">오마이매니저 → <b>보험료비교</b>를 새로 열고 즐겨찾기 <b>🔑 APEX 앱으로 보내기</b>를 누르면, 한장비교 탭이 저절로 이어서 금액을 보내요${left ? ` (${left}개 남음)` : ''}.</span></div>
+       <button class="btn g" style="flex:0 0 auto;min-height:40px" onclick="ocBarTab()">한장비교 탭</button>`
+    : `<div style="flex:1;min-width:0"><b>💰 한장비교에서 금액 받는 중… ${left}개 남음</b><br><span style="color:var(--ink2)">한장비교 탭은 닫지 마세요</span></div>
+       <button class="btn g" style="flex:0 0 auto;min-height:40px" onclick="ocBarStop()">그만</button>`;
+}
+function ocBarTab() { try { if (OCQ.w && !OCQ.w.closed) { OCQ.w.focus(); return; } } catch (e) {} toast('한장비교 탭이 닫혔어요 — 💰 를 다시 눌러 주세요'); OCQ.key = false; OCQ.cur = ''; OCQ.ids = []; ocPaint(); }
+function ocBarStop() { OCQ.ids = []; OCQ.cur = ''; ocPaint(); }
 function ocOpen(u, focus) {
   try { if (OCQ.w && !OCQ.w.closed) { OCQ.w.location.href = u; if (focus) OCQ.w.focus(); return true; } } catch (e) {}
   OCQ.w = window.open(u, 'apexOC'); return !!OCQ.w;
@@ -1244,6 +1262,7 @@ function ocGo(id) {
   const p = byId(id), u = p && ocURL(p); if (!u) return;
   OCQ.ids = []; OCQ.cur = ocRid(p, ocPlanX(p));
   if (!ocOpen(u, true)) { OCQ.cur = ''; toast('팝업이 막혔어요 — 이 화면의 팝업을 허용해 주세요'); }
+  ocBar();
 }
 function ocFrom(id) { openP(id); setTimeout(() => { const e = $('oc-card'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); }
 /* ───────── 🩺 병력 고객 맞춤 — 진료분석(알릴의무)에서 넘겨받은 조건 · 판 X612 ─────────
