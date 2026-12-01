@@ -138,6 +138,7 @@
       '.hv2 .mis-bar{height:6px;border-radius:3px;background:var(--line2);margin:10px 4px 6px;overflow:hidden}.hv2 .mis-bar i{display:block;height:100%;background:var(--blue);border-radius:3px}',
       '.hv2 .mis.all .mis-bar i{background:var(--green)}',
       '.hv2 .mis-ok{font-size:15px;font-weight:800;color:var(--green);padding:4px 4px 6px}',
+      '.hv2 .c6{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px 6px;font-size:14px;color:var(--sub)}.hv2 .c6 b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .c6 b.ok{color:var(--green)}',
       '.hv2 .mis-r{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;text-align:left}',
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
@@ -1118,6 +1119,33 @@
   /* 🎯 판 X592 — 사장님 말씀 「오늘의 미션과 지금 이분을 합쳐서 효율적인 방안을 만들자」:
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
+  /* 🏆 오늘 600클럽 점수 (판 X668 · 사장님 말씀 2026-12-01 「진짜 너무 많아서, 오늘에서 완료하면 오늘의 점수 포인트만
+     추가 표기하면 되지 너무 복잡하면 안된다」).
+     ★ <b>새로 적는 칸이 없습니다</b> — 오늘 이미 남은 기록으로만 셉니다 (5번):
+       통화 = 배정 줄 통화(misCalls · AR.calls) · 만남 = 오늘 약속 카드에서 「🤝 만났어요」 한 곳(apptRows) ·
+       계약 · 증권전달 = 배정 줄의 계약일 · 증권 전달일이 오늘(actData 와 같은 cAt · pAt) · SNS = 체크판 d10 ✓.
+     ★ 점수는 온탑 본부 600클럽 포스터(활동관리 양식 기준) 그대로 — 여기 <b>한 곳</b>입니다.
+       만남은 포스터의 「얼찍」(3P) 칸으로 셉니다. 포스터의 나머지(초회상담 · 동행 · 소개 · 면담 · 채용 · 교육)는
+       앱이 그날 기록을 따로 안 가져서 <b>안 셉니다</b> — 지어내지 않습니다 (1번). 단톡방 인증은 그대로입니다.
+     ★ 하루 목표 = 600P ÷ 20영업일 = 30P · 지점장은 800P ÷ 20 = 40P. 저장 없음 · 서버 안 부름. */
+  var C6_PT = { ta: 1, meet: 3, con: 5, pol: 3, sns: 5 };
+  function c6Html() {
+    var n = misCalls(); if (n == null) return '';
+    var A = T(function () { return apptRows(); }, null), met = A ? A.all - A.left.length : 0;
+    var w = who() || T(function () { return g.arMyId(); }, ''), td = ymdPlus(0), con = 0, pol = 0;
+    (T(function () { return g.AR.db; }, []) || []).forEach(function (r) {
+      if (!r || (w && r.who !== w)) return;
+      if (String(r.cAt || '').slice(0, 10) === td) con++;
+      if (String(r.pAt || '').slice(0, 10) === td) pol++;
+    });
+    var sns = (T(function () { return g.hmMsCk(); }, {}) || {}).d10 ? 1 : 0;
+    var p = n * C6_PT.ta + met * C6_PT.meet + con * C6_PT.con + pol * C6_PT.pol + sns * C6_PT.sns;
+    var goal = T(function () { return g.OS.profile.role; }, '') === 'branch_manager' ? 40 : 30;
+    var bits = [['통화', n, C6_PT.ta], ['만남', met, C6_PT.meet], ['계약', con, C6_PT.con], ['증권', pol, C6_PT.pol], ['SNS', sns, C6_PT.sns]]
+      .filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + x[1] + '×' + x[2]; }).join(' · ');
+    return '<div class="c6"><b class="' + (p >= goal ? 'ok' : '') + '">🏆 오늘 600클럽 ' + p + 'P / ' + goal + 'P' + (p >= goal ? ' 달성 🎉' : '') + '</b>' +
+      '<span>' + (bits || '통화 · 만남을 하면 저절로 올라가요') + '</span></div>';
+  }
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
     MIS_ALL = null;
@@ -1128,6 +1156,7 @@
     var todo = 0; MIS.forEach(function (m, k) { if (!S[k].done) todo += (T(function () { return misItems(m); }, []) || []).length; });
     var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' + n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '') + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>';
+    h += part(c6Html);   /* 🏆 판 X668 — 오늘 600클럽 점수 한 줄 */
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을

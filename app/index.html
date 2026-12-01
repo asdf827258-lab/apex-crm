@@ -10464,8 +10464,6 @@ var AR_CAT=[
     보낼 수 있게 한다. 화면은 /edu-pipeline.html 한 장을 그 자리에
     띄운다 — CRM 본체에 코드를 섞지 않는다(아래 dbpHtml 주석). */
  ['dbperf','📊','DB · 업적관리','배정한 DB가 계약까지 갔는지 달별로','all'],
- /* ── 🏆 600클럽 · 9:10 미팅 (사장님 말씀 2026-12-01) — 아래 c6Html ── */
- ['club','🏆','600클럽 · 9:10 미팅','매일 30P 기록 · TA·AP·PC·CS 한눈에','all'],
  ['team', '👀','팀원 관리',     '팀원 전원을 한눈에',              'all'],
  /* ── 「TFA 안에 대표 브리핑이 없다」 ────────────────────────────────
     아침에 여는 화면은 TFA 인데 이 한 장은 왼쪽 큰 메뉴의 「조직 관리」
@@ -14394,21 +14392,6 @@ function dbpHtml(){
     '<iframe src="/edu-pipeline.html?v='+encodeURIComponent(v)+'" title="DB · 업적관리" '+
     'loading="lazy" style="display:block;width:100%;height:78vh;min-height:560px;border:0"></iframe></div>';
 }
-/* ══════ 🏆 <b>600클럽 · 9:10 미팅</b> ══════════════════════════════════
-   사장님 말씀 (2026-12-01) — 「아침 문화 미팅은 심플하게 TA할분 AP PC CS
-   * CRM으로 확인후 아침 9시 10분 미팅 월-목 / 매일 600클럽을 기록하는
-   캘린더도 만들어주고」 → 「CRM의 활용으로 연계해서 해줘」.
-   위 dbpHtml 과 같은 방식 — 화면은 /club600.html 한 장이고 본체에 코드를
-   섞지 않습니다. 단계 수는 dbs, 하루 기록은 club_days 를 그대로 읽습니다.
-   ★ <b>누구나</b> 엽니다 — 팀원은 자기 하루를 적어야 하니까요. 남의 것이
-     보이는지는 서버(RLS · tp_can_read)가 정합니다. */
-function c6Html(){
-  if(!OS.profile)return '<div class="ar-none">로그인 후 볼 수 있습니다.</div>';
-  var v=(typeof APP_BUILD!=='undefined')?APP_BUILD:'1';
-  return '<div style="border:1px solid var(--ink-7);border-radius:10px;overflow:hidden;background:#fff">'+
-    '<iframe src="/club600.html?v='+encodeURIComponent(v)+'" title="600클럽 · 9:10 미팅" '+
-    'loading="lazy" style="display:block;width:100%;height:78vh;min-height:560px;border:0"></iframe></div>';
-}
 /* ══════ 🩺 <b>고객 체크</b> — 읽은 증권으로 무엇을 터치하나 ══════════
    사장님 말씀 (2026-09-21) —
      「TA가 모두 끝난다면 / AP · PC · CS 상황에 맞게 해야되는것들
@@ -15129,7 +15112,6 @@ function arBodyHtml(cat){
   if(cat==='cold'||cat==='old')return arTouchHtml();
   if(cat==='lead')return arLeadHtml();
   if(cat==='dbperf')return dbpHtml();
-  if(cat==='club')return c6Html();
   if(cat==='team'){
     /* 리더의 사업계획서와 지점 총괄이 팀원 목록보다 <b>위</b>에 온다.
        계획을 세우고 나서 사람을 보는 순서다. */
@@ -22874,8 +22856,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-01 23:55';
-var APP_BUILD_NOTE='🏆 <b>600클럽 · ☀️ 9:10 미팅 — TFA 업무관리에 한 칸</b>(판 X668 · 사장님 말씀 「아침 문화 미팅은 심플하게 TA할분 AP PC CS * CRM으로 확인후 아침 9시 10분 미팅 월-목 / 매일 600클럽을 기록하는 캘린더도 만들어주고」 → 「CRM의 활용으로 연계해서 해줘」) — ① 9:10 미팅: 한 사람씩 TA 할 분 · AP(오늘 AP) · PC · CS 수를 DB 에서 바로 세어 한 표로, 맨 위에 「어제 목표를 채운 사람」. 고객 이름은 안 나와요. ② 내 600클럽: 활동을 + 로 올리면 점수가 자동, 달력에 ★, 이번 달 누적 · 남은 영업일 · 하루 필요한 점수, 단톡방 인증 문구 복사. 오늘과 어제만 적어요. 300클럽 · 지점장 기준도. ③ 팀 600클럽(팀장 · 지점장 · 대표): 팀원 × 날짜 표 · 달성/순항/분발/경고/탈락 위험. 기록은 서버 새 표 club_days(본인만 쓰고, 읽기는 팀원 약속과 같은 문 tp_can_read). ※ 먼저 나간 판 X667(오늘 돌아보기)도 그대로 들어 있어요.';
+var APP_BUILD='2026-12-01 23:58';
+var APP_BUILD_NOTE='🏆 <b>오늘 화면에 「오늘 600클럽 n P / 30P」 한 줄</b>(판 X668 · 사장님 말씀 「진짜 너무 많아서, 오늘에서 완료하면 오늘의 점수 포인트만 추가 표기하면 되지 너무 복잡하면 안된다」) — 따로 적는 칸 없이 오늘 이미 남은 기록으로 저절로 셉니다: 오늘 통화 1통 1P · 만난 약속(🤝 만났어요) 3P · 계약 5P · 증권전달 3P · SNS 올리기 ✓ 5P(온탑 본부 600클럽 포스터 점수). 🎯 오늘의 미션 칸 맨 위에 섭니다. ※ 먼저 나간 판 X667(오늘 돌아보기)도 그대로 들어 있어요.';
 
 
 
