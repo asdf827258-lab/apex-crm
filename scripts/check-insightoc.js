@@ -40,7 +40,7 @@ is(blk.includes("const OC_B = [['cancer_diag', 3000], ['cancer_main', 2000], ['b
 is(/B안 · 보장 넓게/.test(blk) && /A안 · 이 상품 담보/.test(blk), '<5> 💰 카드에 A안·B안 구성이 나란히');
 is(blk.includes("if (!/^(cancer|health|brainheart|simple)$/.test(p.category)) return [];"), '<5> B안은 암·건강·뇌심·간편 상품만 (치매·어린이·운전자는 A안만)');
 const bar = (S.match(/function ocBar\(\) \{[\s\S]*?\n\}/) || [''])[0];
-is(bar.includes('position:fixed') && bar.includes('회사 접속 열쇠가 만료됐어요') && bar.includes('금액 받는 중'), '<6> 열쇠 만료·받는 중은 화면 아래 고정 띠로 — 목록 어디서나 보인다 (판 X622)');
+is(bar.includes('position:fixed') && bar.includes('회사 접속 열쇠가 만료됐어요') && bar.includes('금액 받는 중'), '<6> 열쇠 만료·받는 중은 화면 아래 고정 띠로 — 목록 어디서나 보인다 (판 X640)');
 const gj = (S.match(/\nlet GJ = null;[\s\S]*?\nfunction gjClear\(\)/) || [''])[0];
 is(!!gj, '🩺 병력 고객 맞춤 묶음이 있다 (GJ … gjClear)');
 is(gj.includes("(location.hash || '').match(/^#goji=(.+)$/)"), '<7> 진료분석 조건은 주소 꼬리 #goji 로만 받는다');

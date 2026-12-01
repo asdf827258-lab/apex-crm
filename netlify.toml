@@ -17,7 +17,8 @@
   # promise-rule.js — 💬 팀원 약속(판 X577). 늦음·놓칠 뻔·이름 가리기·알람 글 한 벌.
   # 앱(my-promise.js)도 <b>같은 파일</b>을 읽습니다 — 지점장 알람이 팀원 화면과 같은 수를 말합니다.
   included_files = ["config/**", "app/day-rank.js", "app/alm-slots.js",
-                    "apex-pex.js", "apex-won.js", "app/promise-rule.js"]
+                    "apex-pex.js", "apex-won.js", "app/promise-rule.js",
+                    "app/todo-rule.js"]
 
 # 야간 자동 근무 — 매일 새벽 5시(KST, UTC 20:00) 서버에서 스스로 실행
 # 앱을 켜두지 않아도 AI 부서들이 데이터를 읽고 회의록·보고서를 만들어 둔다.
@@ -86,6 +87,12 @@
 # 💬 팀원 약속 알람 — 매시 0분 · 30분 (판 X577). 8시 지점장·대표 아침 조회 + 팀원 본인 8·12·17시 +
 #    시각 있는 약속 30분 전. push-cron 과 따로 둔다 — push-cron 을 30분마다 돌리면 다른 알람이 두 번 간다.
 #    무엇을 언제 보낼지는 app/promise-rule.js 한 곳(included_files 에 있음). 예약 전용(HTTP 403).
+# 🟢 네이버 캘린더 ↔ CRM 내 캘린더 — 매시 10분 · 40분 (판 X635). 내 일정·약속을 네이버 「개인 스케줄」 로(uid apexcrm- 만 쓰고 지움),
+#    네이버 「개인 스케줄」 을 apex_user_kv 칸으로. 무엇을 주고받는지는 scripts/naver-core.js 한 곳. 열쇠는 환경변수 NAVER_CAL_ID · NAVER_CAL_PW · NAVER_CAL_OWNER.
+#    약속 알람(0 · 30분)과 안 겹치게 10분 밀었다. 예약 전용(HTTP 403).
+[functions."naver-sync"]
+  schedule = "10,40 * * * *"
+
 [functions."promise-cron"]
   schedule = "0,30 * * * *"
 
