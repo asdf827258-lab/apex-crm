@@ -27,24 +27,29 @@ function bzOrder(){var seen={},G=BZ_GROUP.map(function(g){return [g[0],g[1].filt
 function bzCur(H){var c=S.bzCur;if(c!==undefined&&BRAIN_DOC[c])return +c;var k=Object.keys(H);return k.length?+k[0]:(BZ_GROUP[0][1][0]||0);}
 function bzPick(i){S.bzCur=i;save();var w=document.getElementById('bzWrap');if(w){w.innerHTML=bzBody();var a=document.getElementById('bzAns');
   if(a&&window.innerWidth<820)a.scrollIntoView({behavior:'smooth',block:'start'});}else render();}
+/* 💬 카톡처럼 — 판 X647 · 사장님 말씀 (2026-12-01) 「글만 잔뜩 있는건 잘 보이도록 테마를 짜줘, 또는 카카오톡 대화처럼」.
+   대본(내가 할 말 · 고객 반응 · 내 답)은 대화방 말풍선으로: 내 말 = 오른쪽 노랑, 고객 = 왼쪽 흰색, 보여줄 화면 = 가운데 알림 줄.
+   글은 그대로 — 앞뒤 따옴표만 뗀다(말풍선이 이미 「말」 이라서). 설명 글(넘어가는 때 · 하지 말 것 · 이유)은 「설계사 메모」 한 장. */
+function bzUnq(t){return String(t||'').replace(/^\s*["“]/,'').replace(/["”]\s*$/,'');}
+function bzMe(t,lab,cls){return t?'<div class="bz-km '+(cls||'')+'"><div class="w">'+(lab?'<small>'+lab+'</small>':'')+'<div class="bz-bb t">'+bzUnq(t)+'</div></div></div>':'';}
+function bzCu(t,lab,cls){return t?'<div class="bz-kc '+(cls||'')+'"><i class="av" aria-hidden="true">🙂</i><div class="w"><small>'+(lab||'고객')+'</small><div class="bz-bb">'+t+'</div></div></div>':'';}
+function bzSys(t){return '<div class="bz-ks"><span>'+t+'</span></div>';}
+function bzMemo(rows){rows=rows.filter(function(r){return r[2];});return rows.length?'<div class="bz-memo"><div class="mh">📝 설계사 메모 <small>고객에게 읽지 않는 칸</small></div>'+
+  rows.map(function(r){return '<div class="bz-box '+r[0]+'"><div class="l">'+r[1]+'</div><div class="t">'+r[2]+'</div></div>';}).join('')+'</div>':'';}
 function bzBox(cls,lab,body){return body?'<div class="bz-box '+cls+'"><div class="l">'+lab+'</div><div class="t">'+body+'</div></div>':'';}
 function bzBody(){
   var H=bzHot(),cur=bzCur(H),d=BRAIN_DOC[cur]||BRAIN_DOC[0],G=bzOrder();
   var l='<div class="bz-l"><b class="bz-lh">고객이 이렇게 말하면</b><p class="bz-ls">누르세요 — 옆에 답이 나옵니다'+(Object.keys(H).length?' · 🎯 = 이 고객에게 바로 걸리는 말':'')+'</p>'+
     G.map(function(g){return '<div class="bz-g">'+g[0]+'</div>'+g[1].map(function(i){var x=BRAIN_DOC[i];
       return '<button class="bz-q'+(i===cur?' on':'')+(H[i]?' hot':'')+'" onclick="bzPick('+i+')">'+(H[i]?'🎯 ':'')+x.ic+' '+esc(bzStrip(x.q))+'</button>';}).join('');}).join('')+'</div>';
-  var hot=H[cur],rp=(d.rp||[]).map(function(t){return '<div class="bz-b c"><small>고객</small>'+t.c+'</div><div class="bz-b m"><small>나</small>'+t.m+'</div>';}).join('');
+  var hot=H[cur],rp=(d.rp||[]).map(function(t){return bzCu(t.c,'고객','bz-b')+bzMe(t.m,'','bz-b');}).join('');
   var a='<div class="bz-a" id="bzAns"><div class="bz-ah"><p class="bz-qq">'+d.ic+' '+d.q+'</p><p class="bz-tg">'+d.t+(d.tag?' · '+d.tag:'')+'</p></div>'+
     (hot&&(hot.you||hot.why)?'<div class="bz-box bz-you"><div class="l">🎯 이 고객에게</div><div class="t">'+(hot.you||'')+(hot.why?'<div class="why">'+hot.why+'</div>':'')+'</div></div>':'')+
-    '<div class="bz-sec"><b>고객 앞에서</b><span>그대로 읽으셔도 됩니다</span></div>'+
-    bzBox('bz-fig','🖼 한 줄 그림',d.fig)+
-    bzBox('bz-say','💬 이렇게 말하세요',d.back)+
-    (rp?'<div class="bz-box bz-rp"><div class="l">🔁 또 물으면 — 이렇게 주고받아요</div><div class="bz-chat">'+rp+'</div></div>':'')+
-    bzBox('bz-next','➡ 그다음 이렇게 물어보세요',d.next)+
-    ((d.show||d.no||d.ex||d.so)?'<div class="bz-sec"><b>설계사만 보기</b><span>고객에게 읽지 않는 칸</span></div>':'')+
-    bzBox('bz-show','📍 어디서 보여 주나',d.show)+
-    bzBox('bz-no','🚫 이렇게는 말하지 마세요',d.no)+
-    bzBox('bz-why','💡 왜 그런지',(d.ex||'')+(d.ex&&d.so?'<div class="so">':'')+(d.so||'')+(d.ex&&d.so?'</div>':''))+'</div>';
+    '<div class="bz-sec"><b>고객 앞에서</b><span>노란 말풍선을 그대로 읽으세요</span></div>'+
+    '<div class="bz-kt">'+bzCu(esc(bzStrip(d.q)))+bzMe(d.fig,'나 · 한 줄 그림','bz-fig')+bzMe(d.back,'나 · 이렇게 말하세요','bz-say')+
+      (rp?bzSys('🔁 또 물으면 — 이렇게 주고받아요')+rp:'')+bzMe(d.next,'나 · 그다음 이렇게 물어보세요','bz-next')+'</div>'+
+    bzMemo([['bz-show','📍 어디서 보여 주나',d.show],['bz-no','🚫 이렇게는 말하지 마세요',d.no],
+      ['bz-why','💡 왜 그런지',(d.ex||'')+(d.ex&&d.so?'<div class="so">':'')+(d.so||'')+(d.ex&&d.so?'</div>':'')]])+'</div>';
   return l+a;
 }
 /* ══ 🗺 이분 RP 순서 (판 X644) ═══════════════════════════════════════════════
@@ -146,7 +151,7 @@ function bzPolCard(x,i,T){
     '<div class="bz-tiles">'+tiles.map(function(t){return '<div><div class="k">'+t[0]+'</div><div class="v">'+t[1]+'</div></div>';}).join('')+'</div>'+
     (note?'<p class="bz-pn">'+note+'</p>':'')+
     (body||'<p class="bz-pn">적어 둔 담보가 없습니다 — 「✏️ 담보 고치기」 에서 넣으면 여기서 묶음별로 보입니다.</p>')+
-    '<div class="bz-box bz-say"><div class="l">💬 이렇게 설명하세요</div><div class="t">'+x.say+'</div></div>'+
+    '<div class="bz-kt one">'+bzMe(x.say,'나 · 이렇게 설명하세요','bz-say')+'</div>'+
     (x.cx?'<div class="note w">'+BZ_CX+'</div>':'')+'</div>';
   return h;
 }
@@ -284,14 +289,12 @@ function bzRowHtml(st,r,cur){
   if(done)return h+'</div>';
   if(!cur&&S.bzOpenK!==k)return h.replace('<div class="bz-c bz-gr','<div class="bz-c bz-gr shut')+
     '<button class="g-peek" onclick="bzPeek(\''+ka+'\')"><span>🎯 '+r.goal+'</span><em>펼치기 ▾</em></button></div>';
-  h+='<div class="g-goal"><span>🎯 이 단계 목표</span>'+r.goal+'</div>'+
-    '<div class="g-do"><span>📌 할 일</span>'+r.d+'</div>'+
-    bzBox('bz-say','💬 그대로 읽으세요',r.say)+
-    (r.show&&r.show!=='—'?'<div class="g-show">👀 보여줄 화면 · '+esc(r.show)+(/보험 하나씩/.test(r.show)||/계약별/.test(r.show)?' <button class="bz-more2" onclick="bzTabSet(\'pol\')">📋 지금 열기</button>':'')+'</div>':'')+
-    '<div class="g-2">'+(r.ok?'<div class="g-ok"><span>✅ 다음으로 넘어가도 되는 때</span>'+r.ok+'</div>':'')+
-      (r.no?'<div class="g-no"><span>⛔ 이건 하지 마세요</span>'+r.no+'</div>':'')+'</div>'+
-    (r.if1?'<div class="g-if"><span>🔀 '+esc(r.if1)+'</span>'+r.if2+'</div>':'')+
-    (r.pro?'<div class="g-pro"><span>🏅 이게 전문가로 보이는 이유</span>'+r.pro+'</div>':'')+
+  var cuM=/「([^」]+)」/.exec(r.if1||''),show=(r.show&&r.show!=='—');
+  h+='<div class="g-top"><div><span>🎯 이 단계 목표</span>'+r.goal+'</div><div><span>📌 할 일</span>'+r.d+'</div></div>'+
+    '<div class="bz-kt">'+bzMe(r.say,'나 · 그대로 읽으세요','bz-say')+
+      (show?bzSys('👀 이때 보여 줄 화면 · '+esc(r.show))+(/보험 하나씩/.test(r.show)||/계약별/.test(r.show)?'<div class="bz-ks"><button class="bz-more2" onclick="bzTabSet(\'pol\')">📋 지금 열기</button></div>':''):'')+
+      (r.if1?(cuM?bzCu(esc(cuM[1]),'고객이 이렇게 말하면'):bzSys('🔀 '+esc(r.if1)))+bzMe(r.if2,'나',''):'')+'</div>'+
+    bzMemo([['g-ok','✅ 다음으로 넘어가도 되는 때',r.ok],['g-no','⛔ 이건 하지 마세요',r.no],['g-pro','🏅 이게 전문가로 보이는 이유',r.pro]])+
     '<div class="g-act">'+(li>=0?'<button class="bz-more2" onclick="bzOpenQ('+li+')">💬 두뇌 카드 · '+esc(r.lk)+'</button>':'')+
     '<button class="g-next" onclick="bzDoneT(\''+ka+'\',1)">✓ 했어요 — 다음 단계로</button></div>';
   return h+'</div>';
@@ -323,9 +326,10 @@ function bzPracHtml(){
   var h='<div class="bz-c bz-goh"><div class="cap">🎭 혼자 연습 · '+n+'문제</div><b>고객 말을 듣고 소리 내어 답해 보세요</b>'+
     '<p>맞장구 → 그림 한 줄 → 질문으로 끝내기. 답한 뒤 「모범 답 보기」 를 누르고 스스로 점검합니다.</p>'+
     '<div class="gp"><em>지금까지 '+sc.n+'문제 · 세 가지 다 지킨 답 '+sc.all+'번</em></div></div>';
-  h+='<div class="bz-c bz-pq"><div class="cap">'+(i+1)+'번 · '+esc(q.src||'')+'</div><div class="bz-chat"><div class="bz-b c"><small>고객</small>'+esc(q.c)+'</div></div>';
+  h+='<div class="bz-c bz-pq"><div class="cap">'+(i+1)+'번 · '+esc(q.src||'')+'</div><div class="bz-kt">'+bzCu(esc(q.c))+
+    (sh?bzMe(q.fig,'나 · 한 줄 그림','bz-fig')+bzMe(q.a,'나 · 모범 답','bz-say')+bzMe(q.nx,'나 · 이어서 물을 말','bz-next'):bzSys('🎤 소리 내어 답해 본 뒤 아래를 누르세요'))+'</div>';
   if(!sh)h+='<button class="g-next" onclick="S.bzPshow=1;save();bzGoRe()">답했어요 — 모범 답 보기</button></div>';
-  else{h+='</div>'+(q.fig?bzBox('bz-fig','🖼 한 줄 그림',q.fig):'')+bzBox('bz-say','💬 모범 답',q.a)+(q.nx?bzBox('bz-next','➡ 이어서 물을 말',q.nx):'')+
+  else{h+='</div>'+
     '<div class="bz-c bz-self"><div class="cap">스스로 점검</div>'+BZ_SELF.map(function(t,j){return '<label><input type="checkbox" '+(ck[j]?'checked ':'')+'onchange="S.bzPck=S.bzPck||{};S.bzPck['+j+']=this.checked;save()"> '+t+'</label>';}).join('')+
     '<div class="g-act">'+(q.i!==undefined?'<button class="bz-more2" onclick="bzOpenQ('+q.i+')">💬 이 카드 전체 보기</button>':'')+
     '<button class="g-next" onclick="bzPracNext()">다음 문제 ▶</button></div></div>';}
@@ -470,6 +474,24 @@ function bzHtml(){
 '.bz .bz-kit i{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;border:2px solid #D1D6DB;color:#fff}.bz .bz-kit .y i{background:var(--tgr);border-color:var(--tgr)}',
 '.bz .bz-kit em{font-style:normal;font-size:12px;font-weight:800;color:var(--trd);background:var(--trd2);border-radius:6px;padding:1px 6px}.bz .bz-kit .src{font-size:12px;color:var(--tc);margin-top:6px}',
 '.bz .bz-sub span{flex:1;min-width:0;font-size:14px;color:var(--ts);align-self:center}',
+'.bz .bz-kt{background:#BACEE0;border-radius:18px;padding:14px 12px;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}.bz .bz-kt.one{margin-top:10px}',
+'.bz .bz-km,.bz .bz-kc{display:flex;gap:8px;align-items:flex-start;width:100%}.bz .bz-km{justify-content:flex-end}',
+'.bz .bz-km .w,.bz .bz-kc .w{max-width:min(620px,84%);min-width:0;display:flex;flex-direction:column}.bz .bz-km .w{align-items:flex-end}',
+'.bz .bz-km small,.bz .bz-kc small{font-size:12px;font-weight:700;color:#2E3A46;margin:0 4px 4px}',
+'.bz .bz-kc .av{flex:none;width:38px;height:38px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}',
+'.bz .bz-bb{background:#fff;color:#191919;border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:16px;line-height:1.65;box-shadow:0 1px 1px rgba(0,0,0,.06);word-break:keep-all;overflow-wrap:anywhere}',
+'.bz .bz-km .bz-bb{background:#FEE500;border-radius:16px 4px 16px 16px}.bz .bz-km.bz-say .bz-bb{font-size:17px;font-weight:600}',
+'.bz .bz-kt .bz-bb b{color:#191919;font-weight:800}.bz .bz-km .bz-bb b{box-shadow:inset 0 -.45em 0 rgba(255,255,255,.6)}',
+'.bz .bz-ks{display:flex;justify-content:center}.bz .bz-ks span{background:#3D4D5C;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;text-align:center;max-width:92%}.bz .bz-ks .bz-more2{margin:0;background:#fff;color:#191919}',
+'.bz .g-top{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px}@media (max-width:620px){.bz .g-top{grid-template-columns:1fr}}',
+'.bz .g-top>div{background:var(--tg);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;color:var(--tt)}.bz .g-top span{display:block;font-size:12px;font-weight:800;color:var(--tc);margin-bottom:2px}',
+'.bz .bz-memo{border:1px solid var(--tl);border-radius:16px;margin-top:12px;overflow:hidden;background:#fff}.bz .bz-memo .mh{font-size:14px;font-weight:800;color:var(--tt);padding:10px 14px;background:#FAFBFC;border-bottom:1px solid var(--tl)}.bz .bz-memo .mh small{font-size:13px;font-weight:700;color:var(--tc);margin-left:6px}',
+'.bz .bz-memo>.bz-box{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;margin:0;border-radius:0;background:#fff;padding:11px 14px;border-top:1px solid var(--tl)}.bz .bz-memo>.bz-box:nth-child(2){border-top:0}',
+'@media (max-width:620px){.bz .bz-memo>.bz-box{grid-template-columns:1fr;gap:2px}}',
+'.bz .bz-memo>.bz-box .l{margin:0;font-size:13px}.bz .bz-memo>.bz-box .t{font-size:15px;line-height:1.65;color:var(--tt)}',
+'.bz .bz-memo .g-ok .l{color:var(--tgr)}.bz .bz-memo .g-no .l,.bz .bz-memo .bz-no .l{color:var(--trd)}.bz .bz-memo .g-pro .l{color:var(--tpu)}',
+'.bz .bz-memo>.bz-no,.bz .bz-memo>.g-no{background:#FFF8F8}',
+'.bz .bz-kt .bz-b{max-width:none;padding:0;border-radius:0;font-size:inherit;background:none;align-self:auto}',
 '.bz .bz-fin b{font-size:18px}.bz .bz-fin p{margin:6px 0 0;font-size:15px;color:var(--ts);line-height:1.65}',
 '.bz .bz-pq .bz-b{font-size:19px;font-weight:700}.bz .bz-self label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.bz .bz-self input{width:22px;height:22px}'
 ].join('\n');document.head.appendChild(st);})();

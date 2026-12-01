@@ -43,13 +43,13 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { if (S.before[1]) S.before[1].act = 'cancel'; save(); render(); });
   await pg.waitForTimeout(150);
   const GO = await pg.evaluate(() => { const g = document.getElementById('bzGo'), f = flowCalc(), X = bzSteps();
-    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); };
     const rows = [].slice.call(document.querySelectorAll('#bzGo .bz-gr')), nF = f.steps.reduce((a, st) => a + st.rows.length, 0);
     const cur = document.querySelector('#bzGo .bz-gr.cur'), sign = X.st[3].rows.map(r => r.t), aft = X.st[4].rows.map(r => r.t);
     const noGo = f.steps.reduce((a, st) => a.concat(st.rows.filter(r => !BZ_GO[r.t]).map(r => r.t)), []);
-    const stg = [].map.call(document.querySelectorAll('#bzGo .bz-stg'), e => e.innerText.replace(/\s+/g, ' '));
+    const stg = [].map.call(document.querySelectorAll('#bzGo .bz-stg'), e => e.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' '));
     return { on: !!g, tab: (document.querySelector('.bz-tabs button.on') || {}).textContent, tabs: [].map.call(document.querySelectorAll('.bz-tabs button'), b => b.textContent),
-      n: rows.length, nF: nF, nS: sign.length, nA: aft.length, sign: sign, aft: aft, cur: cur ? cur.innerText.replace(/\s+/g, ' ') : '', close: strip(f.close),
+      n: rows.length, nF: nF, nS: sign.length, nA: aft.length, sign: sign, aft: aft, cur: cur ? cur.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' ') : '', close: strip(f.close),
       shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, noGo: noGo, stg: stg, map: document.querySelectorAll('#bzGo .bz-map button').length,
       prep: !!document.querySelector('#bzS0 ~ #bzRp, #bzGo #bzRp'), kit: document.querySelectorAll('#bzGo .bz-kit .y, #bzGo .bz-kit .n').length,
       cx: X.st[3].rows.some(r => r.say === BZ_CX), alril: sign.some(t => /알릴 의무/.test(t)), intro: aft.some(t => /소개/.test(t)) }; });
@@ -64,19 +64,19 @@ const head = (t) => console.log('\n' + t);
   is(GO.cx && GO.alril && GO.intro, '계약 — 알릴 의무 · 해지 불이익(심의 문구 BZ_CX 그대로) / 계약 후 — 소개는 보험금 나온 날: ' + GO.aft.join(' / '));
   await pg.click('#bzGo .bz-gr.cur .g-next'); await pg.waitForTimeout(150);
   const GO2 = await pg.evaluate(() => { const f = flowCalc(), r0 = f.steps[0].rows[0];
-    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); };
     const c = document.querySelector('#bzGo .bz-gr.cur');
     return { done: document.querySelectorAll('#bzGo .bz-gr.done').length, prog: (document.querySelector('#bzGo .gp em') || {}).textContent || '',
-      t: c ? c.querySelector('.gh b').textContent : '', want: r0.t, txt: c ? c.innerText.replace(/\s+/g, ' ') : '', say0: strip(r0.say), goal0: strip(r0.goal) }; });
+      t: c ? c.querySelector('.gh b').textContent : '', want: r0.t, txt: c ? c.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' ') : '', say0: strip(r0.say), goal0: strip(r0.goal) }; });
   is(GO2.done === 1 && /^1 \//.test(GO2.prog) && GO2.t === GO2.want, '「✓ 했어요」 → 준비가 접히고 1차 첫 단계(' + GO2.t + ')가 「지금 여기」 · ' + GO2.prog);
   is(GO2.txt.indexOf(GO2.say0) >= 0 && GO2.txt.indexOf(GO2.goal0) >= 0 && /넘어가도 되는 때/.test(GO2.txt) && /하지 마세요/.test(GO2.txt) && /전문가로 보이는 이유/.test(GO2.txt),
     '단계 카드 — 목표 · 그대로 읽을 말(flowCalc 그대로) · 넘어가는 때 · 하지 말 것 · 전문가 이유');
   await pg.click('.bz-tabs button:has-text("연습 · 교재")'); await pg.waitForTimeout(120);
   await pg.click('.bz-pq .g-next'); await pg.waitForTimeout(120);
   const PR = await pg.evaluate(() => { const L = bzPool(), q = L[((S.bzPq || 0) % L.length + L.length) % L.length];
-    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); };
     const say = document.querySelector('#bzGo .bz-say .t'), bad = L.filter(x => x.i !== undefined && x.a !== BRAIN_DOC[x.i].back).length;
-    return { n: L.length, nDoc: BRAIN_DOC.filter(d => d.q && d.back).length, ok: !!say && say.textContent.replace(/\s+/g, ' ').trim() === strip(q.a), bad: bad, self: document.querySelectorAll('#bzGo .bz-self input').length }; });
+    return { n: L.length, nDoc: BRAIN_DOC.filter(d => d.q && d.back).length, ok: !!say && say.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim() === strip(q.a), bad: bad, self: document.querySelectorAll('#bzGo .bz-self input').length }; });
   is(PR.n > PR.nDoc && PR.ok && PR.bad === 0 && PR.self === 3, '🎭 연습 · 교재 ' + PR.n + '문제(두뇌 ' + PR.nDoc + ' + 단계 「하시면」) — 모범 답은 두뇌 글 그대로 · 스스로 점검 3칸');
   const [pop] = await Promise.all([pg.waitForEvent('popup'), pg.click('.bz-sub button.pr')]);
   await pop.waitForLoadState('domcontentloaded');
@@ -89,8 +89,8 @@ const head = (t) => console.log('\n' + t);
   /* 판 X644 — 사장님 말씀 2026-11-29 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게」 · 「연령대별」 */
   head('[0] 🧭 상담 전 준비 안 — 이분 RP 순서(연령대 · 보험 정리 순서)');
   const RP = await pg.evaluate(() => { const r = document.getElementById('bzRp'), f = flowCalc(), R = rankSuggest(), b = ageBand();
-    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
-    return { on: !!r, txt: r ? r.innerText.replace(/\s+/g, ' ') : '', steps: r ? r.querySelectorAll('.bz-step:not(.bz-pols)').length : 0, fsteps: f.steps.length,
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); };
+    return { on: !!r, txt: r ? r.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' ') : '', steps: r ? r.querySelectorAll('.bz-step:not(.bz-pols)').length : 0, fsteps: f.steps.length,
       say0: f.steps[0] && f.steps[0].rows[0] ? strip(f.steps[0].rows[0].say) : '', kind: f.kind, band: b ? b.t : '', pick: (R.pick || []).map(x => x.g.mid),
       pols: r ? [].map.call(r.querySelectorAll('.bz-pols li > b'), x => x.textContent) : [], nPol: S.before.length + S.after.length }; });
   is(RP.on, '따라하기 「상담 전 준비」 안에 이분 RP 순서');
@@ -106,7 +106,7 @@ const head = (t) => console.log('\n' + t);
   await pg.click('.bz-tabs button:has-text("보험 하나씩")'); await pg.waitForTimeout(150);
   const PC = await pg.evaluate(() => { const T = autoCalc(), P = bzPols(), cards = [].slice.call(document.querySelectorAll('#bzPol .bz-pc')), bad = [];
     P.forEach((x, i) => { const c = cards[i]; if (!c) { bad.push(i + ':카드 없음'); return; }
-      const t = c.innerText.replace(/\s+/g, ' '), pc = payCalc(x.p, 'before');
+      const t = c.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' '), pc = payCalc(x.p, 'before');
       if (pc.prem !== null && x.a !== 'endo' && t.indexOf(fee(pc.prem)) < 0) bad.push(i + ':매달');
       bzRows(x.p.cov).forEach(gr => gr.rows.forEach(r => { if (x.a !== 'endo' && t.indexOf(amt(r.k, num(x.p.cov[r.k]))) < 0) bad.push(i + ':' + r.k); }));
       if (x.a === 'cancel') bzRows(x.p.cov).forEach(gr => gr.rows.forEach(r => { const want = (T.a[r.k] || 0) > 0 ? '남는 보험' : '빠지면 비어요';
@@ -130,14 +130,14 @@ const head = (t) => console.log('\n' + t);
 
   head('[2] ★★ 글이 두뇌 그대로');
   const same = await pg.evaluate(async () => {
-    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(); };
     const bad = [];
     for (let i = 0; i < BRAIN_DOC.length; i++) {
       bzPick(i); const d = BRAIN_DOC[i], a = document.getElementById('bzAns');
-      const fig = a.querySelector('.bz-fig .t').textContent.replace(/\s+/g, ' ').trim(), say = a.querySelector('.bz-say .t').textContent.replace(/\s+/g, ' ').trim();
+      const fig = a.querySelector('.bz-fig .t').textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(), say = a.querySelector('.bz-say .t').textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim();
       const rp = a.querySelectorAll('.bz-b').length;
       if (fig !== strip(d.fig) || say !== strip(d.back) || rp !== (d.rp || []).length * 2) bad.push(i + ':' + d.t);
-      ['next', 'show', 'no'].forEach(f => { const e = a.querySelector('.bz-' + f + ' .t'); if (d[f] && (!e || e.textContent.replace(/\s+/g, ' ').trim() !== strip(d[f]))) bad.push(i + ':' + f); });
+      ['next', 'show', 'no'].forEach(f => { const e = a.querySelector('.bz-' + f + ' .t'); if (d[f] && (!e || e.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim() !== strip(d[f]))) bad.push(i + ':' + f); });
     }
     return bad;
   });
@@ -147,7 +147,7 @@ const head = (t) => console.log('\n' + t);
   const H = await pg.evaluate(() => { const hot = {}; brainPick().hot.forEach(x => { const i = BRAIN_DOC.indexOf(x.d); if (i >= 0 && !hot[i]) hot[i] = x; });
     const ks = Object.keys(hot); bzPick(+ks[0]); const you = (document.querySelector('#bzAns .bz-you .t') || {}).textContent || '';
     const w = document.createElement('div'); w.innerHTML = hot[ks[0]].you || '';
-    return { n: ks.length, mark: document.querySelectorAll('.bz-q.hot').length, you: you.replace(/\s+/g, ' ').trim(), want: w.textContent.replace(/\s+/g, ' ').trim() }; });
+    return { n: ks.length, mark: document.querySelectorAll('.bz-q.hot').length, you: you.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim(), want: w.textContent.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim() }; });
   is(H.n > 0 && H.mark === H.n, '🎯 표시 ' + H.mark + '개 = 바로 걸리는 말 ' + H.n + '개');
   is(!!H.want && H.you.indexOf(H.want) === 0, '고른 말 맨 위에 그 고객 숫자 줄 — ' + H.you.slice(0, 50));
 
