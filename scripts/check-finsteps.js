@@ -43,7 +43,7 @@ const gs = s.indexOf('<div class="top-tab-grid">'), ge = s.indexOf('<!-- 1. 종�
 const grid = s.slice(gs, ge > 0 ? ge : gs + 20000);
 const keyOf = o => { const m = /switchTab\('(\w+)'/.exec(o); return m ? m[1] : /goConsult/.test(o) ? 'consult' : /apexPickTrack/.test(o) ? 'deck' : ''; };
 const menu = [...grid.matchAll(/<button class="report-tab[^"]*" onclick="([^"]+)"/g)].map(m => keyOf(m[1]));
-is(menu.length >= 12, `메뉴 칸 ${menu.length}개를 찾았다 (0개면 이 자가 아무것도 못 보는 것입니다)`);
+is(menu.length >= 11, `메뉴 칸 ${menu.length}개를 찾았다 (판 X664 보험 · X665 발표 덱 한 칸을 시켜서 뺌) (0개면 이 자가 아무것도 못 보는 것입니다)`);
 const miss = menu.filter(k => !tblKeys.includes(k));
 is(miss.length === 0, '표에 없는 메뉴 칸 — ' + (miss.join(', ') || '없음'));
 const ghost = tblKeys.filter(k => !menu.includes(k));
@@ -103,7 +103,7 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   await p.goto(`http://127.0.0.1:${srv.address().port}/app/finance.html`); await p.waitForTimeout(1500);
   const m = await p.evaluate(() => ({ grp: document.querySelectorAll('.top-tab-grid .fst-grp').length, etc: document.querySelectorAll('.fst-etc').length,
     loose: [...document.querySelectorAll('.top-tab-grid .report-tab')].filter(x => !x.closest('.fst-grp')).length,
-    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-act').length }));
+    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act').length }));
   is(m.grp === 4 && m.etc === 0 && m.loose === 0, `메뉴 네 묶음 · 「그 밖」 ${m.etc} · 묶음 밖 칸 ${m.loose}`);
   is(m.acts === 2, `STEP 1 에 「쉬운 상담」 · 「함께 점검 상담」 — ${m.acts}개`);
   is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /ezOpen/.test(f.getAttribute('onclick') || ''); }),
@@ -127,6 +127,21 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   const r = await p.evaluate(() => [...document.querySelectorAll('.fst-badge')].map(x => finTabKey(x.parentNode) + '=' + x.textContent).sort().join(' '));
   is(r === 'edufund=추천 1 pension=추천 2', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
   is(await p.evaluate(() => apexFlow.state().pain) === 'edufund', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
+  /* 판 X665 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
+     「▶️ 발표 덱」 한 칸 대신 그 안의 재무 트랙이 STEP 4 「보여 줄 자료」 로 메뉴에 풀려 서나 · 누르면 그 트랙이 열리나 */
+  console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X665)');
+  const sh = await p.evaluate(() => {
+    const A = window.APEX_TRACKS, want = A ? A.ORDER.filter(k => A.T[k].g === '재무') : [];
+    const got = [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.getAttribute('data-trk'));
+    const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
+    return { want: want.join(','), got: got.join(','), label: !!document.querySelector('.fst-s4 .fst-show-k'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
+  });
+  is(sh.want.split(',').length === 7 && sh.got === sh.want && sh.label, `STEP 4 「보여 줄 자료」 에 재무 트랙 일곱이 apex-tracks.js 차례대로 — ${sh.got}`);
+  is(!sh.deckWord && !sh.pick, '메뉴 · 위 띠에 「발표 덱」 이라는 말과 그 한 칸(apexPickTrack)이 없다');
+  await p.click('.fst-s4 .fst-trk[data-trk="v"]'); await p.waitForTimeout(900);
+  const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
+  is(/상담덱\.html\?/.test(fr) && /[?&]track=v(&|$)/.test(fr) && /grp=재무/.test(fr), '「배당주」 를 누르면 그 트랙이 재무 묶음으로 바로 열린다');
+  await p.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
   await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);
   const say1 = await p.evaluate(() => { const x = document.querySelector('#fstBar .fst-say'); return x ? x.textContent : ''; });

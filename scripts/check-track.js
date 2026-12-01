@@ -61,9 +61,14 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   is(await page.locator('#apexPresentBtn').count() === 0, '우하단 「발표」 단추는 없다 — 발표는 함께 점검 상담 한 곳');
   await page.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
   await page.click('#wkOv .wk-door-deck');
-  await page.waitForTimeout(320);
+  await page.waitForTimeout(900);
+  /* 판 X665 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 정리 장의 문은 이제 「📚 보여 줄 자료」 —
+     재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다. 옛 고르기 판(apexPickTrack)은 지우지 않았고 아래에서 그대로 잽니다 (6번) */
+  const door = await page.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
+  is(/상담덱\.html\?/.test(door) && /grp=재무/.test(door) && !(await page.$('#wkOv')), '정리 장의 「보여 줄 자료로 이어 보기」 를 누르면 상담 창이 닫히고 재무 트랙 일곱이 열린다');
+  await page.evaluate(() => { apexCloseModal(); apexPickTrack(); }); await page.waitForTimeout(320);
   const sheet = await page.locator('#apexTrackSheet').count();
-  is(sheet === 1 && !(await page.$('#wkOv')), '정리 장의 「발표 덱으로 이어 보기」 를 누르면 상담 창이 닫히고 고르기 판이 뜬다');
+  is(sheet === 1, '옛 고르기 판(apexPickTrack)도 그대로 뜬다');
   is(await page.locator('#apexTrackSheet #apexInf').count() === 1, '발표 물가상승률은 고르기 판 안에서 고른다');
   const tracks = await page.$$eval('#apexTrackSheet .tk[data-tk]',
     els => els.map(e => ({ k: e.getAttribute('data-tk'),

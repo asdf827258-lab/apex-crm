@@ -125,8 +125,10 @@ const head = (t) => console.log('\n' + t);
   await pg.click('#wkOv .wk-door-ppt');
   is(await pg.evaluate(() => (document.getElementById('tab-plan') || {}).classList.contains('on') && !document.getElementById('wkOv')), '정리 장의 「PPT 12장으로 보기」 → PPT 가 열린다');
   await pg.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  await pg.click('#wkOv .wk-door-deck');
-  is(await pg.evaluate(() => !!document.getElementById('apexTrackSheet') && !!document.querySelector('#apexTrackSheet #apexInf')), '정리 장의 「발표 덱으로 이어 보기」 → 트랙 고르기 판 (물가상승률도 그 안에)');
+  await pg.click('#wkOv .wk-door-deck'); await pg.waitForTimeout(600);
+  /* 판 X665 — 「발표 덱」 이라 부르지 않고 「📚 보여 줄 자료」 — 재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다 */
+  is(await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return !!f && /grp=%EC%9E%AC%EB%AC%B4|grp=재무/.test(f.getAttribute('src') || ''); }), '정리 장의 「보여 줄 자료로 이어 보기」 → 재무 트랙 일곱');
+  await pg.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   await pg.evaluate(() => { if (typeof apexClosePick === 'function') apexClosePick(); wkSave({ ans: {}, vals: {} }); wkAnswer('nps', '모름'); });
   const g = await pg.evaluate(() => { switchTab('guide', document.querySelector('.report-tab')); const t = (document.getElementById('tab-guide') || {}).innerText || '';
     switchTab('final', null); const m = (document.getElementById('tab-final') || {}).innerText || ''; return { t, m, qs: WK_ITEMS.map((x) => x.q) }; });

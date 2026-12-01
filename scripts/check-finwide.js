@@ -99,7 +99,7 @@ async function walk(page) {
   console.log('\n[1] 폰 390px — <b>열세 칸을 하나씩</b> 눌러 본다');
   const a = await open(390, 844);
   const r390 = await walk(a.page);
-  is(r390.names.length >= 12, '  카테고리가 ' + r390.names.length + '칸 있다 (12칸 이상)');
+  is(r390.names.length >= 11, '  카테고리가 ' + r390.names.length + '칸 있다 (11칸 이상 · 판 X664 · X665 에서 두 칸을 시켜서 뺌)');
   is(r390.leak.length === 0,
      '  <b>어느 칸을 열어도 옆으로 안 샌다</b>' +
      (r390.leak.length ? (' — 새는 칸 ' + r390.leak.length + '개') : ' (' + r390.names.length + '칸)'));
@@ -156,7 +156,7 @@ async function walk(page) {
              tbn: (document.getElementById('tbmBtn') ? getComputedStyle(document.getElementById('tbmBtn')).display : 'none') };
   });
   is(pc.sbDisp !== 'none' && pc.sb > 200, '  PC 에서 입력칸이 그대로 선다 — ' + pc.sb + 'px');
-  is(pc.tabs >= 12, '  카테고리 ' + pc.tabs + '칸이 그대로 있다');
+  is(pc.tabs >= 11, '  카테고리 ' + pc.tabs + '칸이 그대로 있다');
   is(pc.tbn === 'none', '  PC 에서는 접기 단추가 안 뜬다');
   const rpc = await walk(c.page);
   is(rpc.leak.length === 0, '  PC 에서도 <b>안 샌다</b>' + (rpc.leak.length ? (' — ' + rpc.leak.map(x => x.n).join(' · ')) : ''));

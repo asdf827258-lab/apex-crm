@@ -177,8 +177,8 @@ const look = (page) => page.evaluate(() => {
   await page.evaluate(() => { const b = document.getElementById('tbmBtn'); if (b) b.click(); });
   await page.waitForTimeout(420);
   const g2 = await look(page);
-  is(g2.tshut === false && !!g2.grid && g2.grid.disp !== 'none' && g2.tabs >= 12,
-     '  단추를 누르면 <b>열두 칸이 다 뜬다</b> — ' + g2.tabs + '칸');
+  is(g2.tshut === false && !!g2.grid && g2.grid.disp !== 'none' && g2.tabs >= 11,
+     '  단추를 누르면 <b>열한 칸이 다 뜬다</b>(판 X664 · X665 에서 두 칸을 시켜서 뺌) — ' + g2.tabs + '칸');
   /* 접었을 때 머리띠가 <b>실제로</b> 줄어들어야 한다. 클래스만 붙고 높이가
      그대로면 아무것도 안 접힌 것이다 (8번) */
   is(!!g1.top && !!g2.top && g2.top.h - g1.top.h >= 150,
@@ -219,7 +219,7 @@ const look = (page) => page.evaluate(() => {
      '  PC 에서 입력칸이 <b>그대로 선다</b> — ' + pc.sidebar.w + 'px (접어 둔 채로 넓혀도)');
   is(pc.btn.disp === 'none', '  PC 에서는 접기 단추가 <b>아예 안 뜬다</b>');
   is(pc.close.disp === 'none', '  PC 에서는 닫기 단추도 <b>안 뜬다</b>');
-  is(!!pc.grid && pc.grid.disp !== 'none' && pc.tabs >= 12,
+  is(!!pc.grid && pc.grid.disp !== 'none' && pc.tabs >= 11,
      '  PC 에서 카테고리가 <b>그대로 선다</b> — ' + pc.tabs + '칸 (접어 둔 채로 넓혀도)');
   is(!!pc.tbn && pc.tbn.disp === 'none', '  PC 에서는 카테고리 접기 단추가 <b>아예 안 뜬다</b>');
 
