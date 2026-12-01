@@ -1188,7 +1188,7 @@ function ocAmtBox(r, showB) {    // 💰 카드 안 — A안·B안 금액
     <div class="s13 mute" style="margin-top:4px">${when} 한장비교 · ${esc(r.pt)} · 담보별 한도·스코어링이 빠진 단순 보험료</div>`;
 }
 function ocPaint() { const sh = $('sheet'); if (sh && sh.classList.contains('on')) ocRe(); gjPaint(); ocBar(); }
-/* 화면 아래 고정 띠 — 목록 어디를 보고 있어도 「열쇠 만료」·「받는 중」이 보이게 (판 X640 · 2026-11-29 사장님 「금액 안들어와 확인해줘」 →
+/* 화면 아래 고정 띠 — 목록 어디를 보고 있어도 「열쇠 만료」·「받는 중」이 보이게 (판 X650 · 2026-11-29 사장님 「금액 안들어와 확인해줘」 →
    실제 원인은 회사 접속 열쇠 만료였는데, 안내가 맨 위 카드에만 있어 못 봤다) */
 function ocBar() {
   let el = $('oc-bar');
