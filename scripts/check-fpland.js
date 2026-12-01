@@ -50,7 +50,7 @@ is(inL.length === 0, 'L 안의 뒤꼬리(메모 · 출처 · 인쇄)' + (inL.len
     await p.evaluate(() => document.body.classList.add('nomemo'));
     const n = await p.evaluate(() => document.querySelectorAll('.pg').length), over = [];
     /* 장마다 + 트랙 장(12 · 13)은 트랙 다섯을 다 — 트랙마다 글 길이가 다릅니다 */
-    const plan = []; for (let i = 0; i < n; i++) { if (i === 11 || i === 12) for (const t of ['w', 'd', 't', 'e', 'c']) plan.push([i, t]); else plan.push([i, null]); }
+    const plan = []; for (let i = 0; i < n; i++) { if (i === 11 || i === 12) for (const t of ['w', 'h', 't', 'v', 'd', 'e', 'c']) plan.push([i, t]); else plan.push([i, null]); }
     for (const [i, trk] of plan) {
       await p.evaluate(([i, trk]) => { if (trk) setTrk(trk); go(i); }, [i, trk]); await p.waitForTimeout(80);
       const m = await p.evaluate(() => { const pg = document.querySelector('.pg.on'), L = pg.querySelector(':scope > .L'), R = pg.querySelector(':scope > .R'), two = pg.querySelector(':scope > .two');

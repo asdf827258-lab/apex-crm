@@ -10702,6 +10702,19 @@ function apexPresent(track, presentMode){
    닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
 var EZ_URL='재무설계/쉬운계산기_목업.html';
 function ezOpen(){ apexOpenModal(EZ_URL); }
+/* 🆕 상담 덱 (판 X658) — 이 계산기의 숫자를 주소로 넘깁니다. 빈 칸은 안 넘깁니다(덱이 「칸을 채우면」 이라고 말합니다 · 1번).
+   소득 · 생활비는 계산기의 셈(finCore) 그대로 — 쉬운 상담이 읽는 것과 같은 정의입니다 */
+var EZ_DECK='재무설계/상담덱.html';
+function ezDeckUrl(){
+  var q=[], put=function(k,v){ if(v!=null&&isFinite(v)) q.push(k+'='+Math.round(v)); }, raw=function(id){ var e=document.getElementById(id); var v=e?String(e.value).trim():''; return v===''?null:+v; };
+  var d=null; try{ d=finCore(); }catch(e){}
+  var loan=raw('s_loan'), ins=raw('s_insurance');
+  if(d&&d.income>0){ put('income',d.income); put('spend',d.fixed+d.choice-(loan||0)-(ins||0)); }
+  put('loanPay',loan); put('insPay',ins); if(d&&d.debt>0) put('debt',d.debt);
+  put('age',raw('s_age')); put('rage',raw('s_rage')); put('goal',raw('s_target')); put('nps',raw('s_nps')); put('pacc',raw('s_pen_acc'));
+  put('kid',raw('inh_youngest')); put('life',raw('ins_life'));
+  return EZ_DECK+(q.length?'?'+q.join('&'):'');
+}
 function apexOpenModal(url){
   apexCloseModal();
   var w=document.createElement('div');
@@ -10773,6 +10786,7 @@ function apexPickTrack(){
         'align-items:center;gap:7px}'+
       '#apexTrackSheet .tk .w{font-size:var(--t6,13px);color:#6B7688;margin-top:3px;line-height:1.5}'+
       '#apexTrackSheet .tk.now{border-color:#C8A25B;background:#FFFDF6}'+
+      '#apexTrackSheet .tk.tk-new{border-color:#3182F6;background:#F5F9FF}'+
       '#apexTrackSheet .tk .now-b{font-size:var(--t6,13px);font-weight:800;color:#8A6A1F;background:#F7EFD9;'+
         'border-radius:999px;padding:2px 7px;margin-left:auto}'+
       '#apexTrackSheet .tk-inf{display:flex;align-items:center;gap:6px;font-size:var(--t6,13px);font-weight:700;color:#42506A;margin:0 2px 10px}'+
@@ -10811,6 +10825,9 @@ function apexPickTrack(){
     return;
   }
   var h='<div class="tk-h">어느 트랙으로 발표할까요</div>'+
+    /* 판 X658 — 새 상담 덱(일곱 트랙 × 다섯 장)을 맨 위에. 아래 옛 트랙 다섯은 그대로 둡니다(길은 안 지운다 · 6번) */
+    '<button type="button" class="tk tk-new" data-new="1"><span class="n">🆕 상담 덱 — 일곱 트랙</span>'+
+    '<span class="w">연금 · 주택자금 · 투자 · 배당주 · 달러 · 교육 · 쿠폰 — 질문 · 현실 · 원리 · 고객님 숫자 · 해답 다섯 장</span></button>'+
     '<label class="tk-inf">발표 물가상승률 <input id="apexInf" type="number" step="0.1" min="0" max="15" value="'+apexInf()+'"> %</label>';
   order.forEach(function(k){
     h += '<button type="button" class="tk'+(k===now?' now':'')+'" data-tk="'+k+'">'+
@@ -10824,6 +10841,7 @@ function apexPickTrack(){
   var inf=document.getElementById('apexInf'); if(inf) inf.oninput=apexInfSave;
   w.addEventListener('click', function(e){
     var b=e.target.closest ? e.target.closest('.tk') : null;
+    if(b && b.getAttribute('data-new')){ apexClosePick(); apexOpenModal(ezDeckUrl()); return; }
     if(b && b.getAttribute('data-tk')){ var k=b.getAttribute('data-tk'); apexClosePick(); apexPresent(k); return; }
     if(e.target.classList && e.target.classList.contains('tk-x')) apexClosePick();
   });

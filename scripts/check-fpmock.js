@@ -27,6 +27,7 @@
 const fs = require('fs'), path = require('path');
 const F = path.join(process.cwd(), 'app', '재무설계', '쉬운계산기_목업.html');
 const bad = [];
+const is_ = (ok, m) => { if (!ok) bad.push(m); };
 if (!fs.existsSync(F)) { console.error('✗ 목업 파일이 없습니다: ' + F); process.exit(1); }
 const s = fs.readFileSync(F, 'utf8');
 
@@ -59,15 +60,22 @@ if (/font-feature-settings[^;}]*tnum/.test(s)) bad.push('[6] tnum 이 있습니�
 if (!/class="mock-tag">목업</.test(s)) bad.push('[7] 화면에 「목업」 이라고 밝히지 않습니다');
 if (!/세까지 수익 없이 나눠 받는다고 단순 가정/.test(s)) bad.push('[7] 노후 칸의 단순 가정(90세 · 수익 없음)을 밝히지 않습니다');
 
-for (const k of ['w', 'd', 't', 'e', 'c']) if (!new RegExp(`\\b${k}:\\{n:'`).test(s)) bad.push(`[8] 덱 트랙 「${k}」 가 접혀 들어 있지 않습니다`);
-if (!/const DECK = '\.\.\/상담자료\/통합상담_APEX\.html'/.test(s)) bad.push('[8] 원래 덱으로 가는 길(DECK)이 없습니다');
-if (!/URLSearchParams\(\{track:k/.test(s)) bad.push('[8] 원래 덱으로 갈 때 트랙을 달고 가지 않습니다');
+/* 판 X658 — 트랙 내용은 apex-tracks.js 한 곳으로 옮겼습니다(상담 덱과 같은 것). 그 파일을 같이 읽습니다 */
+const TF = path.join(process.cwd(), 'app', '재무설계', 'apex-tracks.js');
+const tf = fs.existsSync(TF) ? fs.readFileSync(TF, 'utf8') : '';
+is_(tf.length > 0, '[8] 트랙 파일(apex-tracks.js)이 없습니다');
+is_(/<script src="apex-tracks\.js"><\/script>/.test(s), '[8] 쉬운 상담이 트랙 파일을 안 읽습니다');
+for (const k of ['w', 'h', 't', 'v', 'd', 'e', 'c']) is_(new RegExp(`\\bT\\.${k} = \\{ n:'`).test(tf), `[8] 트랙 「${k}」 가 트랙 파일에 없습니다`);
+is_(!/const TRK = \{\s*\n\s*w:\{n:/.test(s), '[8] 쉬운 상담에 트랙 내용을 따로 적었습니다 — 두 벌이 됩니다(5번)');
+is_(/const DECK = '상담덱\.html'/.test(s) && fs.existsSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html')), '[8] 상담 덱으로 가는 길(DECK)이 없습니다');
+is_(/new URLSearchParams\(\{track:k, i:'0'\}\)/.test(s), '[8] 상담 덱으로 갈 때 트랙을 달고 가지 않습니다');
 const deckF = path.join(process.cwd(), 'app', '상담자료', '통합상담_APEX.html');
-if (fs.existsSync(deckF) && !/\['w','d','t','e','c'\]\.includes\(trk\)/.test(fs.readFileSync(deckF, 'utf8'))) bad.push('[8] 원래 덱이 트랙 w·d·t·e·c 를 더는 받지 않습니다 — 길이 끊겼습니다');
+is_(/상담자료\/통합상담_APEX\.html/.test(fs.existsSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html')) ? fs.readFileSync(path.join(process.cwd(), 'app', '재무설계', '상담덱.html'), 'utf8') : '') && fs.existsSync(deckF), '[8] 상담 덱에서 원본 덱으로 가는 길이 끊겼습니다(길은 안 지운다)');
 
-for (const [stat, srcWord] of [['76.5%', '통계청 사회조사'], ['57.8%', 'IMF COFER'], ['60.4만원', '사교육비 조사'], ['43%', '보건복지부']]) {
-  const i = s.indexOf(stat); if (i < 0) continue;
-  const near = s.slice(i, i + 2500); if (!near.includes(srcWord)) bad.push(`[9] 통계 ${stat} 근처에 출처(${srcWord})가 없습니다`);
+const ST = s + '\n' + tf;
+for (const [stat, srcWord] of [['76.5%', '통계청 사회조사'], ['57.8%', 'IMF COFER'], ['60.4만원', '사교육비 조사'], ['43%', '보건복지부'], ['11.7배', '주거실태조사'], ['4.98%', '한국은행'], ['2.63%', '한국거래소'], ['연 11.5%', 'Fidelity'], ['39.5%', '자금순환']]) {
+  const i = ST.indexOf(stat); if (i < 0) { bad.push(`[9] 통계 ${stat} 를 못 찾았습니다`); continue; }
+  const near = ST.slice(i, i + 3000); if (!near.includes(srcWord)) bad.push(`[9] 통계 ${stat} 근처에 출처(${srcWord})가 없습니다`);
 }
 if (!/APEX 상담 기준/.test(s)) bad.push('[9] 지표 기준선이 「APEX 상담 기준」 이라고 밝히지 않습니다');
 

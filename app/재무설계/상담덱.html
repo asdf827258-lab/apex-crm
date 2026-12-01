@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>APEX 상담 덱 · 일곱 트랙</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<!--
+  ═══════════════════════════════════════════════════════════════
+  APEX 상담 덱 — 일곱 트랙 × 다섯 장 (판 X658)
+  사장님 말씀 2026-12-01 「주택자금 / 투자 / 배당주 / 해주고 발표덱 전부 재구성해줘
+  상담자료로 어필이 안되 이정도로는」
+
+  트랙: ₩ 연금 · 🏠 주택자금(새로) · 📈 투자 · 💰 배당주(새로) · $ 달러 · 🎓 교육 · 🏢 쿠폰
+  장마다: ① 고객이 하는 말 → ② 숫자로 보는 현실 → ③ 원리 한 장 → ④ 고객님 숫자로 → ⑤ 해답
+  내용은 apex-tracks.js 한 곳 (5번) — 이 파일은 그리기만 합니다.
+  고객 숫자: 주소(?age=45&rage=60&goal=250 …)로 받습니다. 없으면 「예시 고객」 이라고 띠에 밝힙니다(1번).
+  옛 덱(상담자료/통합상담_APEX.html)은 지우지 않았습니다 — 트랙마다 마지막 장에서 「원본 자료」 로 갑니다.
+  지키는 자: check-tracks
+  ═══════════════════════════════════════════════════════════════
+-->
+<style>
+:root{ --bg:#F2F4F6; --card:#fff; --ink:#191F28; --sub:#4E5968; --mute:#8B95A1; --line:#E5E8EB; --navy:#0F2A4A; --blue:#3182F6; --tc:#3182F6; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:rgba(242,244,246,.95);backdrop-filter:blur(8px);padding:10px 3vw 8px}
+.top-row{display:flex;align-items:center;gap:8px;max-width:1680px;margin:0 auto}
+.brand{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy);white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:8px 12px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tbtn{flex:none;min-height:40px;font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px;background:#fff;color:var(--sub)}
+.dots{display:flex;gap:4px;max-width:1680px;margin:8px auto 0}
+.dots i{flex:1;height:4px;border-radius:2px;background:#D1D6DB}
+.dots i.on{background:var(--tc)}
+.sample{max-width:1680px;margin:6px auto 0;font-size:12px;font-weight:700;color:#8A5A00;background:#FFF7E6;border-radius:8px;padding:5px 10px;display:none}
+.sample.on{display:block}
+main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px)}
+/* 표지 — 트랙 고르기 */
+.cover h1{font-size:clamp(30px,5vh,56px);font-weight:800;letter-spacing:-.02em;line-height:1.28;margin:2vh 0 1vh}
+.cover p{font-size:clamp(15px,2.2vh,22px);color:var(--sub);line-height:1.6;margin-bottom:3vh}
+.grid7{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.6vh}
+.tk{text-align:left;background:#fff;border-radius:20px;padding:2.4vh 1.6vw;border:2px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;flex-direction:column;gap:8px;min-height:20vh}
+.tk:hover{border-color:var(--tc)}
+.tk .ic{font-size:clamp(26px,4.4vh,44px)}
+.tk b{font-size:clamp(17px,2.6vh,26px);font-weight:800}
+.tk span{font-size:clamp(13px,1.8vh,18px);color:var(--sub);line-height:1.5}
+.tk .new{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#F04452;border-radius:99px;padding:2px 8px}
+/* 장 */
+.sl{display:grid;gap:2vh 3vw}
+.sl .L .kind{display:inline-flex;align-items:center;gap:6px;font-size:clamp(12px,1.7vh,16px);font-weight:800;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,#fff);border-radius:99px;padding:5px 12px;margin-bottom:1.6vh}
+.sl .L h2{font-size:clamp(26px,5vh,58px);font-weight:800;line-height:1.28;letter-spacing:-.025em}
+.sl .L .tn{font-size:clamp(13px,1.8vh,17px);font-weight:700;color:var(--mute);margin-top:1.6vh}
+.sl .R{background:#fff;border-radius:24px;padding:clamp(16px,3vh,36px);box-shadow:0 1px 3px rgba(0,0,0,.04);min-width:0}
+.sl.hook .R{background:transparent;box-shadow:none;padding:0}
+.foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--mute);margin-top:1.4vh}
+.more{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#E9EEF5;color:var(--navy);font-weight:700;font-size:14px;text-decoration:none}
+.more small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px}
+/* 아래 단추 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(to top,var(--bg) 70%,rgba(242,244,246,0));padding:12px 3vw calc(12px + env(safe-area-inset-bottom))}
+.nav-row{max-width:1680px;margin:0 auto;display:flex;gap:8px;justify-content:flex-end}
+.nav button{height:clamp(48px,6.4vh,62px);border-radius:16px;font-size:clamp(15px,2.1vh,20px);font-weight:700}
+.prev{width:96px;background:#fff;color:var(--sub)}
+.next{flex:0 1 min(440px,100%);background:var(--navy);color:#fff}
+@media screen and (min-width:900px) and (min-aspect-ratio:5/4){
+  .sl{grid-template-columns:minmax(320px,36%) 1fr;align-items:center;min-height:calc(100vh - var(--topH,110px) - var(--navH,80px) - 24px)}
+  .sl .foot{grid-column:1/-1;margin-top:0}
+}
+@media screen and (min-width:900px) and (min-aspect-ratio:5/4) and (max-height:820px){
+  .sl .R{padding:2.2vh 1.8vw}.more{margin-top:8px;padding:10px 14px}.foot{margin-top:.6vh}
+}
+@media (max-width:899px), (max-aspect-ratio:5/4){
+  .sl .L h2 br{display:none}
+  .next{flex:1}
+}
+@media print{.top,.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row">
+    <span class="brand">APEX · 상담 덱</span>
+    <div class="tabs" id="tabs"></div>
+    <button class="tbtn" onclick="home()">☰ 트랙</button>
+    <button class="tbtn" onclick="full()">▶ 발표</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="sample" id="sample">👀 예시 고객(홍○동)의 숫자로 보여 드리는 중이에요 — 쉬운 상담이나 계산기에서 열면 고객님 숫자로 바뀝니다.</div>
+</div>
+<main id="main"></main>
+<div class="nav"><div class="nav-row"><button class="prev" onclick="step(-1)">이전</button><button class="next" id="next" onclick="step(1)">다음</button></div></div>
+
+<script src="apex-tracks.js"></script>
+<script>
+const A = window.APEX_TRACKS; A.css();
+/* 고객 숫자 — 주소로 받습니다. 없으면 예시(홍길동)이고, 그렇다고 띠에 적습니다 */
+const Q = new URLSearchParams(location.search);
+const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv'];
+const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, life:10000, pen:29, inv:15};
+let ctx = {}, isSample = !NUM.some(k => Q.has(k));
+NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
+const S = { trk: A.T[Q.get('track')] ? Q.get('track') : null, i: Math.max(0, Math.min(4, +(Q.get('i') || 0))), knobs: {} };
+const $ = id => document.getElementById(id);
+
+function tabs(){
+  $('tabs').innerHTML = A.ORDER.map(k => `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
+  $('dots').innerHTML = S.trk ? A.T[S.trk].s.map((_, j) => `<i class="${j <= S.i ? 'on' : ''}"></i>`).join('') : '';
+  $('sample').classList.toggle('on', isSample);
+}
+function home(){ S.trk = null; paint(); }
+function open_(k, i){ S.trk = k; S.i = i || 0; paint(); }
+function step(d){
+  if (!S.trk) { open_(A.ORDER[0], 0); return; }
+  const n = A.T[S.trk].s.length, ix = A.ORDER.indexOf(S.trk);
+  if (S.i + d >= n) { if (ix < A.ORDER.length - 1) open_(A.ORDER[ix + 1], 0); else home(); return; }
+  if (S.i + d < 0) { if (ix > 0) open_(A.ORDER[ix - 1], A.T[A.ORDER[ix - 1]].s.length - 1); else home(); return; }
+  S.i += d; paint();
+}
+function deckLink(t){
+  if (!t.deck) return '';
+  const q = new URLSearchParams({track:t.deck, present:'1'}); if (ctx.age != null) q.set('age', ctx.age); if (ctx.rage != null) q.set('start', ctx.rage);
+  return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>📚 원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
+}
+function paint(){
+  tabs();
+  const m = $('main'), nx = $('next');
+  if (!S.trk) {
+    document.documentElement.style.setProperty('--tc', '#3182F6');
+    m.innerHTML = `<section class="cover"><h1>고객님께 맞는 이야기 하나를<br>다섯 장으로 보여 드려요</h1><p>① 고객이 하는 말 → ② 숫자로 보는 현실 → ③ 원리 한 장 → ④ <b>고객님 숫자로</b> → ⑤ 해답 세 가지</p>
+      <div class="grid7">${A.ORDER.map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></section>`;
+    nx.textContent = '첫 트랙부터'; measure(); return;
+  }
+  const t = A.T[S.trk], sl = t.s[S.i], n = t.s.length;
+  document.documentElement.style.setProperty('--tc', t.c);
+  const kn = S.knobs[S.trk + S.i] || {};
+  const src = A.srcOf(S.trk, S.i);
+  m.innerHTML = `<section class="sl ${sl.k}">
+    <div class="L"><span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(S.trk, S.i)}</h2><div class="tn">${t.n} · ${S.i + 1} / ${n}</div></div>
+    <div class="R">${A.body(S.trk, S.i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${S.i === n - 1 ? deckLink(t) : ''}</div>
+    <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, 보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다</span><span>${A.esc(t.n)} ${S.i + 1}/${n}</span></div>
+  </section>`;
+  /* 가정 칸 — 바꾸면 그 장만 다시 셉니다 */
+  m.querySelectorAll('[data-knob]').forEach(inp => inp.addEventListener('change', () => {
+    const o = S.knobs[S.trk + S.i] = S.knobs[S.trk + S.i] || {}; const v = parseFloat(inp.value); if (isFinite(v)) o[inp.dataset.knob] = v; paint(); }));
+  const ix = A.ORDER.indexOf(S.trk);
+  nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < A.ORDER.length - 1 ? `다음 트랙 · ${A.T[A.ORDER[ix + 1]].n}` : '트랙 고르기로');
+  measure(); window.scrollTo(0, 0);
+}
+function measure(){ const r = document.documentElement.style, t = document.querySelector('.top'), n = document.querySelector('.nav'); if (t) r.setProperty('--topH', t.offsetHeight + 'px'); if (n) r.setProperty('--navH', n.offsetHeight + 'px'); }
+function full(){ try { document.documentElement.requestFullscreen(); } catch(e){} }
+window.addEventListener('resize', measure);
+document.addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') home(); });
+paint();
+</script>
+</body>
+</html>
