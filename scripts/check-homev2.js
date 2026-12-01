@@ -1288,7 +1288,18 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
     '지금 이분 — 카톡 한 통(안부) → 아는 분(TA) → 처음 거는 분(미접촉 · 부재) · 같은 무게 안은 원래 차례 ← ' + 카드차례.join(','));
   is(/가벼운 분부터 · 옆으로 넘겨요/.test(h), '머리에 「가벼운 분부터」 — 왜 이 차례인지 한 마디');
   is(RW.length === 5 && 카드차례.length === 5, '누가 서는지 · 몇 분인지는 그대로(차례만 바꿈)');
-  is(/function lightOrd\(L\)/.test(SRC) && (SRC.match(/lightOrd\(/g) || []).length === 4, '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd)');
+  /* ⚠ 2026-12-01 (판 X665) — 여기가 <b>부름 횟수를 4로 못 박고</b> 있었습니다. 뜻은
+     「줄 세우는 자가 <b>하나</b>이고 그 셋이 다 그것을 부른다」 인데, 재는 것은 철자(횟수)
+     였습니다. 그래서 단계별 미션이 <b>좁힌 줄도 같은 차례로</b> 세우려고 lightOrd 를 한 번
+     더 부르자, 뜻을 지키는 고침인데도 빨간불이 켜졌습니다 — 헛것을 잡는 자는 안 잡는 자보다
+     나쁩니다 (8번). 이제 <b>뜻으로</b> 봅니다: 선언이 하나인가 · 그 세 자리가 <b>저마다</b>
+     부르나. 새 자리가 늘어도 안 울고, 세 자리 중 하나가 손으로 줄을 세우면 그대로 웁니다. */
+  var LO1 = (SRC.match(/function lightOrd\(/g) || []).length;
+  var LO3 = ['return lightOrd((T(function () { return g.hmLeft();',
+             'var L = lightOrd((T(function () { return g.hmLeft();',
+             'var list = lightOrd((L && L.list) || []), all ='].filter(function (t) { return SRC.indexOf(t) >= 0; });
+  is(LO1 === 1 && LO3.length === 3,
+    '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd) — 선언 ' + LO1 + '곳 · 부르는 세 자리 ' + LO3.length + '/3');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');

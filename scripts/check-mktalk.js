@@ -210,7 +210,7 @@ is(!!C4 && C4.indexOf('간편가입 패밀리케어 정기보험(무) 해약환�
 const KL3 = PJ5('kb-life-03');
 is(!!KL3 && KL3.indexOf('종신 아님') >= 0, 'KB 100세든든연금 — 100세까지 나오는 연금(종신 아님)');
 
-console.log('\n[16] 📜 약관 근거 여섯 번째 묶음 — 보호 장치 공시실(메리츠·푸본현대)에서 사람이 받은 약관 6개 (판 X659 · 사장님 말씀 「응, 이어서 해」 · 「켰어, 받아」)');
+console.log('\n[16] 📜 약관 근거 여섯 번째 묶음 — 보호 장치 공시실(메리츠·푸본현대)에서 사람이 받은 약관 6개 (판 X666 · 사장님 말씀 「응, 이어서 해」 · 「켰어, 받아」)');
 is(TP.length >= 155, '약관 발췌가 붙은 상품 ' + TP.length + '개 (149 → 155 이상)');
 const NEWT6 = ['meritz-fire-05', 'fubon-hyundai-life-01', 'fubon-hyundai-life-02', 'fubon-hyundai-life-03', 'fubon-hyundai-life-04', 'fubon-hyundai-life-05'];
 let tq6 = 0, tbad6 = 0;
