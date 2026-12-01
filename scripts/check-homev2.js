@@ -1273,6 +1273,22 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
   X.g.HOME_V2.rtPick('', 0); h = X.els.hv2.innerHTML;
   is(/<small>약속 2곳/.test(h), '「📅 약속 동선」 을 누르면 약속 동선으로 돌아옴');
   is(!/RT_PICK[^;\n]*setItem|setItem\([^)]*RT_PICK/.test(SRC), '고른 동네는 저장 안 함(이 화면이 떠 있는 동안만)');
+  /* 🌱 가벼운 것부터 (사장님 말씀 2026-12-01 「가볍게 시작할수 있는것부터 따라가게 해주고」) */
+  const RW = [
+    { k: 'db', tk: '미접촉', t: '홍길동', s: '아직 한 번도 안 걸었습니다', key: 'db:w1:미접촉', id: 'w1' },
+    { k: 'db', tk: 'TA', t: '홍길순', s: '사흘째 연락 없음', key: 'db:w2:TA', id: 'w2' },
+    { k: 'touch', t: '홍갑돌', s: '30일째 — 안부', key: 'touch:w3:' },
+    { k: 'db', tk: '부재', t: '홍말순', s: '부재 1번', key: 'db:w4:부재', id: 'w4' },
+    { k: 'touch', t: '홍철호', s: '생일 지남', key: 'touch:w5:' }
+  ];
+  X = box({ apex_home_v2: '1' }, '', { rows: RW });
+  X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
+  const 카드차례 = (h.match(/<div class="qc" data-i="\d+">[\s\S]*?class="nm"[^>]*>([^<]+)님/g) || []).map(x => x.replace(/[\s\S]*>([^<]+)님$/, '$1'));
+  is(카드차례.join(',') === '홍갑돌,홍철호,홍길순,홍길동,홍말순',
+    '지금 이분 — 카톡 한 통(안부) → 아는 분(TA) → 처음 거는 분(미접촉 · 부재) · 같은 무게 안은 원래 차례 ← ' + 카드차례.join(','));
+  is(/가벼운 분부터 · 옆으로 넘겨요/.test(h), '머리에 「가벼운 분부터」 — 왜 이 차례인지 한 마디');
+  is(RW.length === 5 && 카드차례.length === 5, '누가 서는지 · 몇 분인지는 그대로(차례만 바꿈)');
+  is(/function lightOrd\(L\)/.test(SRC) && (SRC.match(/lightOrd\(/g) || []).length === 4, '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd)');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');

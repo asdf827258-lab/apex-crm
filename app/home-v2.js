@@ -839,6 +839,23 @@
   /* ⚡ 한 번 그리는 동안 <b>미션마다 한 번만</b> 묻습니다 (7번) — 머리의 「할 일 N건」 과
      줄 펴기가 저마다 부르면 같은 것을 두 번 셉니다. 그릴 때마다 비웁니다(jvFresh). */
   var MIC = {};
+  /* 🌱 <b>가벼운 것부터</b> — 판 X658 · 사장님 말씀 (2026-12-01) 「가볍게 시작할수 있는것부터 따라가게 해주고」.
+     오늘 챙길 분(hmLeft)의 차례만 바꿉니다 — 누가 서는지 · 몇 분인지는 그대로(새로 세지 않음 · 5번).
+       0 = 카톡 한 통으로 끝나는 분(안부 · 관리 — 문구가 이미 서 있음)
+       1 = 아는 분 이어가기(연락 · 만남 · 제안 · 청약 · 약속 — 이미 말을 나눈 분)
+       2 = 처음 거는 분(미접촉 · 부재 — 가장 무거운 첫 전화)
+     같은 무게 안에서는 원래 차례 그대로(오늘 목록이 정한 급한 차례를 안 흔듦).
+     ★ 「지금 이분」 카드 · 📞 미션 줄 · 자비스 한 마디가 <b>같은 차례</b>를 씁니다(한 화면 두 답 금지 · 1번). */
+  function lightW(x) {
+    if (!x) return 3;
+    if (x.k === 'touch') return 0;
+    if (x.k === 'db' && /^(미접촉|부재)$/.test(String(x.tk || ''))) return 2;
+    return 1;
+  }
+  function lightOrd(L) {
+    return (L || []).map(function (x, i) { return { x: x, i: i, w: lightW(x) }; })
+      .sort(function (a, b) { return (a.w - b.w) || (a.i - b.i); }).map(function (o) { return o.x; });
+  }
   function misItems(m) {
     if (MIC[m.j]) return MIC[m.j];
     return (MIC[m.j] = misItemsOf(m));
@@ -854,7 +871,7 @@
        ★ 그래서 <b>임자가 있는 분은 뺍니다</b> — 약속(②) · 약속 지남(③) · 내일 확인(④) ·
          증권 · 소개(챙기는 중). 「지금 이분」 카드는 그대로 전부 들고 있어 빠지지 않습니다 (6번). */
       var own = misClaimed();
-      return ((T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] }).list || [])
+      return lightOrd((T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] }).list || [])   /* 🌱 가벼운 분부터 (판 X658) */
         .filter(function (x) { return x && x.k !== 'appt' && !(x.id && own[x.id]); })
         .map(function (x) {
           return { kind: 'call', key: x.key, x: x, w: '전화', t: nameOf(x) + '님', s: strip(x.s || '') || '전화 → 안 받으시면 카톡' };
@@ -907,7 +924,7 @@
     var door = cl + 'hmDoorGo(\'\',\'\')', rail = cl + 'HOME_V2.step(0)';
     var appts = function () { return (T(function () { return g.hmSteps(); }, []) || []).filter(function (x) { return x && x.k === 'appt'; }); };
     if (m.j === 'call') {
-      var L = (T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] }).list || [];
+      var L = lightOrd((T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] }).list || []);   /* 🌱 판 X658 */
       L.slice(0, 5).forEach(function (x) { add('📞 ' + nameOf(x) + '님', strip(x.s || '') || '전화 → 안 받으시면 카톡', op(x)); });
       if (L.length > 5) add('나머지 ' + (L.length - 5) + '분', '지금 이분 카드에서 한 분씩 넘기며', rail);
       if (L.length) add('💬 안 받으신 분은 그 자리에서 카톡', '카드의 카톡 문구 복사 → 보내기', rail);
@@ -1588,8 +1605,8 @@
     return '<div class="qask" onclick="HOME_V2.askAfter()"><div class="q">🙋 ' + E(strip(a.q.ask)) + '</div>' + ans + '</div>';
   }
   function railHtml(L) {
-    var list = (L && L.list) || [], all = (L && L.all) || list.length;
-    var h = '<div class="qhd"><b>지금 이분</b><span>' + (all - list.length) + ' / ' + all + (list.length > 1 ? ' · 옆으로 넘겨요' : '') + '</span></div>';
+    var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
+    var h = '<div class="qhd"><b>지금 이분</b><span>' + (all - list.length) + ' / ' + all + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '') + '</span></div>';
     if (!list.length) return h + '<div class="qempty"><b>🎉</b>오늘 볼 분을 다 챙겼어요</div>';
     h += '<div class="qrail" id="hv2Rail" onscroll="HOME_V2.dots()">' + list.map(cardHtml).join('') + '</div>';
     /* 점은 시안처럼 여덟 개까지 — 카드가 많으면(팀원 화면은 100장 넘음) 점 하나가 여러 장을 맡습니다.
