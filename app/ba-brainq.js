@@ -57,7 +57,7 @@ function bzBody(){
         정리하는 계약에는 해지 불이익 ①② 를 심의 문구 그대로.
    말(say)은 flowCalc 가 이미 짓는 문장 그대로 — 여기서 새로 짓는 말은 계약 한 줄의 틀뿐. */
 var BZ_CX='보험계약자가 기존 보험계약을 해지하고 새로운 보험계약을 체결하는 과정에서<br>① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다.<br>② 가입 상품에 따라 새로운 면책기간 적용 및 보장 제한 등 기타 불이익이 발생할 수 있습니다.';
-function bzTab(){var t=S.bzTab,has=(S.before.length||S.after.length);if(t==='rp'||t==='pol'||t==='q')return (t!=='q'&&!has)?'q':t;return has?'rp':'q';}
+function bzTab(){var t=S.bzTab,has=(S.before.length||S.after.length);if(t==='go'||t==='q')return t;if(t==='rp'||t==='pol')return has?t:'q';return has?'go':'q';}
 function bzTabSet(t){S.bzTab=t;save();render();window.scrollTo(0,0);}
 function bzGo(i){S.bzTab='pol';save();render();setTimeout(function(){var e=document.getElementById('bzP'+i);if(e)e.scrollIntoView({block:'start'});},30);}
 function bzNm(k){return (typeof beNm==='function')?beNm(k):(SNAME[k]||NAME[k]||k);}
@@ -157,18 +157,181 @@ function bzPolHtml(){
   return '<div class="bz-c bz-sum">'+BZ_DEC.filter(function(d){return cnt[d[1]];}).map(function(d){return '<span class="bz-chip '+d[1]+'">'+d[0].replace(/ —.*|\(.*\)/,'')+' '+cnt[d[1]]+'건</span>';}).join('')+'</div>'+
     P.map(function(x,i){return bzPolCard(x,i,T);}).join('');
 }
+/* ══ 🎓 따라하기 — 신입이 보고 따라만 해도 계약까지 (판 X643) ══════════════════════════
+   사장님 말씀 (2026-12-01) 「신입이 보고 따라만 해도 고객을 이해시키고 인정받고 전문가로, 따라만 해도 계약까지 가능하도록
+   점검하고, 교육 시스템을 만들어야 … 전문가의 시선으로, 하지만 신입 입장에서 따라만 가도 가능하도록」.
+   점검에서 찾은 빈 곳 넷:
+     ① 오늘 순서(flowCalc)에 이미 있는 🎯 목표 · 📌 할 일 · ⏱ 시간이 두뇌 탭에선 안 보였다 → 단계마다 다 꺼낸다.
+     ② 「다음으로 넘어가도 되는 때」 가 없어 신입이 언제 넘어갈지 모른다 → ✅ 넘어가는 신호 · ⛔ 하지 말 것 · 🏅 전문가로 보이는 이유.
+     ③ 흐름이 2차 「기간으로 닫기」 에서 끝났다 — 청약(알릴 의무 · 해지 불이익 · 심사 안내) · 관리 약속 · 소개가 없었다 → 3차 「계약까지」.
+     ④ 연습할 곳이 없었다 → 🎭 혼자 연습(고객 말 → 소리 내어 답 → 모범 답 · 스스로 세 가지 점검) · 🖨 교육 교재(단장 점검표 포함).
+   ★ 1 · 2차 글은 flowCalc 그대로, 연습 답은 BRAIN_DOC 그대로. 새로 쓴 것은 신호 · 하지 말 것 · 이유 · 3차 대본뿐이고 숫자는 화면 셈(premCalc · bzPols) 그대로.
+   ★ 3차의 해지 불이익은 BZ_CX(심의 문구) 그대로 · 알릴 의무 기간은 상품마다 달라 「청약서 그대로」 로만. */
+var BZ_RULE=[
+ ['🙅','팔기 전에 정리부터','다 낸 보험 · 잘 든 보험은 「그대로 두세요」 를 <b>먼저</b> 말합니다.'],
+ ['📊','숫자는 화면이 말하게','금액은 내 입으로 지어내지 않습니다 — 화면에 뜬 숫자만 읽습니다.'],
+ ['☝️','한 번에 하나만','비는 곳은 <b>가장 큰 것 하나</b>만 보여 줍니다.'],
+ ['❓','말 끝은 질문으로','설명을 마칠 때마다 「어떠세요?」 로 고객에게 공을 넘깁니다.'],
+ ['⚖️','불리한 것도 내가 먼저','오른 보험료 · 해지 불이익을 고객보다 <b>먼저</b> 말합니다.']];
+var BZ_GO={
+ '열기':{ok:'고객이 가족 · 건강 · 일 이야기를 <b>먼저 한 가지 이상</b> 꺼내면',no:'보험 · 상품 이야기를 먼저 꺼내기. 서류부터 펴기.',pro:'첫 3분을 고객 이야기로 쓰면 「팔러 온 사람」 이 아니라 「들으러 온 사람」 이 됩니다.'},
+ '지금 뭘 들고 계신지 보여주기':{ok:'「이게 이런 거였어요?」 처럼 <b>몰랐던 걸</b> 말하면',no:'「이거 잘못 드셨네요」 — 좋다 · 나쁘다 평가하기. 전에 권한 사람 탓하기.',pro:'본인도 모르던 계약을 한 줄씩 풀어 주는 이 장면에서 처음 「전문가」 로 보입니다.',lk:'범위가 좁으면 금액이 커도 소용없다'},
+ '납입 끝난 계약 짚기':{ok:'「그럼 이건 두면 되겠네요」 를 <b>고객이 먼저</b> 말하면',no:'납입 끝난 계약을 정리 목록에 넣기.',pro:'안 파는 말을 먼저 하면, 그다음 하는 말을 믿습니다.',lk:'납입이 끝난 계약은 해지해도 안 싸진다'},
+ '비는 곳 하나만 보여주기':{ok:'「그럼 그건 어떻게 해요?」 하고 <b>방법을 물으면</b>',no:'비는 곳을 한꺼번에 다 꺼내기. 금액 · 상품 이름부터 말하기.',pro:'하나만 보여 주면 「내 문제」 로 받아들이고, 다섯 개를 보여 주면 「영업」 으로 받아들입니다.',lk:'실손과 진단비는 아예 다른 물건이다'},
+ '숙제 드리고 닫기':{ok:'다음 만날 날을 <b>고객 입으로</b> 정하면',no:'첫 만남에서 청약서 꺼내기.',pro:'숙제를 드리면 다음 만남이 「영업 약속」 이 아니라 「고객 일」 이 됩니다.'},
+ '지난번 숙제 확인':{ok:'실손 세대 · 검진 결과를 <b>들었으면</b>',no:'검진에 걸린 게 있다는데 「괜찮아요, 그냥 하죠」 하기 — 사실대로 알려야 합니다.',pro:'심사부터 가늠하는 사람은 「다 해 놓고 막히는」 일을 안 만듭니다.'},
+ '몸으로 보여주기':{ok:'고객이 <b>직접 화면을 눌러</b> 보면',no:'숫자를 전부 읽어 주기 — 비어 있는 자리만 짚습니다.',pro:'말 대신 그림을 쓰면 고객이 집에 가서 가족에게 그대로 설명할 수 있습니다.',lk:'한 사건에 지갑이 여럿이다'},
+ '범위 이야기':{ok:'「넓은 쪽이 낫겠네요」 하면',no:'「그건 쓸모없는 보험이에요」 — 전에 든 보험 깎아내리기.',pro:'금액이 아니라 「언제 열리느냐」 를 설명할 수 있으면 비교가 안 되는 전문가가 됩니다.',lk:'범위가 좁으면 금액이 커도 소용없다'},
+ '전 · 후 보여주기':{ok:'계약마다 그대로 · 바꾸기 · 정리를 <b>고객이 고르면</b>',no:'혼자 다 정해 와서 「이걸로 하세요」 하기.',pro:'같이 눌러 만든 안은 고객이 「내가 정한 것」 으로 기억합니다.',lk:'해지는 되돌릴 수 없다'},
+ '돈 이야기':{ok:'「앞으로 낼 돈」 을 <b>다시 묻거나</b> 고개를 끄덕이면',no:'오른 보험료를 숨기거나 작게 말하기 — 먼저 「올랐습니다」.',pro:'불리한 숫자를 먼저 말하는 사람을 고객은 끝까지 믿습니다.',lk:'보험료는 소득이 아니라 여유에서 낸다'},
+ '기간으로 닫기':{ok:'「이걸로 해 주세요」 · 「어떻게 하면 돼요?」',no:'「오늘 안 하시면 손해」 · 「이번 달까지만」 — 재촉하기.',pro:'결정은 고객이 합니다. 설계사는 미루면 <b>무엇이 밀리는지</b> 사실만 말합니다.',lk:'가입한 날부터 시계가 돈다'}};
+function bzSign(){
+  var P=premCalc(),L=bzPols(),n={keep:0,endo:0,cancel:0,new:0,done:0};L.forEach(function(x){n[x.ch]=(n[x.ch]||0)+1;});
+  var parts=[['그대로',n.keep+n.done],['일부 바꾸기',n.endo],['정리',n.cancel],['새로',n.new]].filter(function(x){return x[1];}).map(function(x){return x[0]+' '+x[1]+'건';});
+  var R=[];
+  R.push({t:'오늘 정한 것 다시 읽기',m:'3분',
+    d:'정한 것을 <b>한 번 더 소리 내어</b> 읽습니다'+(parts.length?' — '+parts.join(' · '):'')+
+      ((S.before.length||S.after.length)?' · 매달 <b>'+fee(P.monB)+' → '+fee(P.monA)+'</b>.':'.'),
+    show:'📋 보험 하나씩 (이 두뇌의 둘째 탭)',goal:'「<b>내가 정한 것</b>」 을 고객이 한 번 더 듣게 합니다',
+    say:'"오늘 정하신 걸 한 번만 다시 읽어 드릴게요. … 이 중에 <b>마음에 걸리는 게</b> 하나라도 있으세요?"',
+    if1:'「하나는 좀 빼고 싶어요」 하시면',if2:'"그럼요, <b>빼는 게 맞으면 빼야죠.</b> 어느 거요? 바로 눌러서 숫자 다시 보여 드릴게요."',
+    ok:'「없어요, 이대로 할게요」',no:'고객이 망설인 계약을 그냥 넘어가기 — 걸리는 건 지금 묻습니다.',pro:'계약 전에 한 번 더 확인하는 사람이 계약 뒤에도 믿음을 지킵니다.'});
+  R.push({t:'알릴 것은 사실대로 (알릴 의무)',m:'5분',
+    d:'청약서의 병원 질문을 <b>고객이 직접, 사실대로</b> 답하게 합니다. 묻는 기간 · 질문은 상품마다 달라 <b>청약서 글 그대로</b> 읽습니다.',
+    show:'청약서 · CRM 🩺 알릴의무 확인',goal:'나중에 보험금이 <b>막히지 않게</b> 지금 막습니다',
+    say:'"청약서에 병원 다녀오신 걸 묻는 칸이 있어요. <b>기억나시는 대로, 사실대로만</b> 답하시면 돼요. 헷갈리시는 건 같이 확인해 볼까요?"',
+    if1:'「그거 안 적으면 안 돼요?」 하시면',if2:'"적으셔야 해요. 안 적으면 <b>나중에 보험금이 안 나올 수</b> 있어서요. 적고도 들 수 있는 길이 있는지 제가 같이 찾아볼게요."',
+    ok:'질문마다 고객이 <b>직접</b> 예 · 아니요를 답하면',no:'「그건 안 적어도 돼요」 — 알리지 말라고 권하는 말은 <b>보험업법이 금지</b>합니다.',pro:'알릴 의무를 꼼꼼히 챙긴 설계사가 청구 때 고객을 지켜 줍니다 — 그게 소개로 돌아옵니다.'});
+  if(n.cancel)R.push({t:'해지 불이익 읽어 드리기',m:'2분',
+    d:'정리하는 계약이 <b>'+n.cancel+'건</b> 있습니다. 아래 문장을 <b>한 글자도 바꾸지 말고</b> 읽어 드립니다.',
+    show:'📋 보험 하나씩 — 정리하는 보험 카드 아래',goal:'고객이 <b>알고 정했다</b>는 것을 남깁니다',
+    say:BZ_CX,
+    if1:'「그럼 해지하지 말까요?」 하시면',if2:'"그래서 <b>새 보험 심사가 끝나고 보장이 시작된 걸 확인한 다음</b>에 정리하시는 거예요. 그 전까지는 지금 보험 그대로 두세요."',
+    ok:'고객이 「들었어요」 하고 고개를 끄덕이면',no:'새 보험 심사 결과가 나오기 전에 지금 보험부터 해지하기.',pro:'불이익을 내 입으로 먼저 읽어 주는 것 — 오래가는 설계사의 습관입니다.',lk:'해지는 되돌릴 수 없다'});
+  R.push({t:'심사 · 보장 시작 안내',m:'2분',
+    d:'보험료 · 보장은 <b>심사 결과</b>에 따릅니다. 처음 얼마 동안 줄거나 안 되는 담보(면책 · 감액)는 <b>증권 · 약관</b>의 날짜로 같이 확인합니다.',
+    show:'—',goal:'「무조건 된다」 가 아니라 <b>사실대로</b> 기대를 맞춥니다',
+    say:'"보험료랑 보장은 <b>심사 결과에 따라</b> 정해져요. 결과 나오면 제가 먼저 연락드릴게요. 처음 얼마 동안은 줄거나 안 되는 담보도 있어서, 증권 나오면 그 날짜를 <b>같이 확인</b>해요. 괜찮으시죠?"',
+    if1:'「그럼 언제부터 되는 거예요?」 하시면',if2:'"담보마다 달라서 <b>증권에 적힌 날짜</b>로 정확히 짚어 드릴게요. 제가 어림으로 말씀드리면 안 되는 부분이라서요."',
+    ok:'「결과 나오면 연락 주세요」',no:'「무조건 가입돼요」 · 「바로 다 나와요」 — 장담하기.',pro:'모르는 건 「확인해서 알려 드리겠다」 고 말하는 것이 전문가입니다.'});
+  R.push({t:'맡겨 주시면 — 약속 읽기',m:'3분',
+    d:'계약 뒤에 해 드릴 일을 <b>표 그대로</b> 읽습니다 — '+BA_TRUST.map(function(x){return x.ic+' '+x.t;}).join(' · ')+'.',
+    show:'🤝 맡겨 주시면 (고객에게 보여주기 장)',goal:'계약이 「끝」 이 아니라 「시작」 이 되게 합니다',
+    say:'"계약하고 끝이 아니에요. 앞으로 이렇게 챙겨 드릴게요. … 이 중에 <b>제일 마음 놓이는 게</b> 뭐예요?"',
+    ok:'고객이 하나를 <b>골라 말하면</b>',no:'표에 없는 약속을 덧붙이기 — 지킬 수 있는 것만.',pro:'관리 약속을 구체적으로 말하는 사람에게 고객은 가족을 맡깁니다.'});
+  R.push({t:'소개 — 씨앗만 심기',m:'1분',
+    d:'오늘은 <b>부탁만</b> 해 둡니다. 진짜 소개는 <b>보험금이 나온 날</b> 받습니다(고객 세일즈 7칸의 마지막 칸).',
+    show:'—',goal:'다음 고객으로 가는 <b>문</b>을 열어 둡니다',
+    say:'"하나만 부탁드려도 될까요? 제가 잘 챙겨 드리는 걸 보시고, 주변에 <b>보험 한 번 정리해 보고 싶어 하는 분</b>이 계시면 그때 제 얘기 한 번만 해 주시겠어요?"',
+    if1:'「누구 있긴 한데…」 하시면',if2:'"그분께 제 연락처만 전해 주세요. <b>그분이 편하실 때 직접</b> 연락 주시면 돼요."',
+    ok:'「그럴게요」',no:'그 자리에서 다른 사람 연락처를 받아 적기 — 그분이 직접 연락하시게 합니다.',pro:'잘 챙겨 드린 뒤에 받은 소개가 가장 쉽게 계약이 됩니다.'});
+  return {n:3,t:'3차 — 계약까지',sub:'「이걸로 할게요」 가 나오면 이어서',rows:R};
+}
+function bzSteps(){var f=flowCalc(),S2=f.steps.map(function(st){return {n:st.n,t:st.t,sub:st.sub,rows:st.rows.map(function(r){var g=BZ_GO[r.t]||{};
+    return Object.assign({},r,{ok:g.ok,no:g.no,pro:g.pro,lk:g.lk});})};});S2.push(bzSign());return {f:f,st:S2};}
+function bzKey(st,r){return st.n+':'+r.t;}
+function bzDocIdx(t){for(var i=0;i<BRAIN_DOC.length;i++)if(BRAIN_DOC[i].t===t)return i;return -1;}
+function bzOpenQ(i){S.bzTab='q';S.bzCur=i;save();render();window.scrollTo(0,0);}
+function bzGoMode(){return S.bzGoM==='prac'?'prac':'run';}
+function bzGoSet(m){S.bzGoM=m;save();bzGoRe();}
+function bzGoRe(){var e=document.getElementById('bzGo');if(e)e.innerHTML=bzGoHtml();}
+function bzDoneT(k,next){S.bzDone=S.bzDone||{};S.bzOpenK='';if(S.bzDone[k])delete S.bzDone[k];else S.bzDone[k]=1;save();bzGoRe();
+  if(next){var c=document.querySelector('#bzGo .bz-gr.cur');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});}}
+function bzPeek(k){S.bzOpenK=k;save();bzGoRe();}
+function bzGoReset(){S.bzDone={};save();bzGoRe();}
+function bzRowHtml(st,r,cur){
+  var k=bzKey(st,r),done=!!(S.bzDone||{})[k],ka=k.replace(/'/g,"\\'"),li=r.lk?bzDocIdx(r.lk):-1;
+  var h='<div class="bz-c bz-gr'+(done?' done':'')+(cur?' cur':'')+'"><div class="gh">'+
+    '<button class="ck" aria-label="했어요" onclick="bzDoneT(\''+ka+'\')">'+(done?'✓':'')+'</button><b>'+esc(r.t)+'</b>'+
+    '<span class="m">⏱ '+esc(r.m||'')+'</span>'+(cur?'<span class="now">지금 여기</span>':'')+'</div>';
+  if(done)return h+'</div>';
+  if(!cur&&S.bzOpenK!==k)return h.replace('<div class="bz-c bz-gr','<div class="bz-c bz-gr shut')+
+    '<button class="g-peek" onclick="bzPeek(\''+ka+'\')"><span>🎯 '+r.goal+'</span><em>펼치기 ▾</em></button></div>';
+  h+='<div class="g-goal"><span>🎯 이 단계 목표</span>'+r.goal+'</div>'+
+    '<div class="g-do"><span>📌 할 일</span>'+r.d+'</div>'+
+    bzBox('bz-say','💬 그대로 읽으세요',r.say)+
+    (r.show&&r.show!=='—'?'<div class="g-show">👀 보여줄 화면 · '+esc(r.show)+(/보험 하나씩/.test(r.show)||/계약별/.test(r.show)?' <button class="bz-more2" onclick="bzTabSet(\'pol\')">📋 지금 열기</button>':'')+'</div>':'')+
+    '<div class="g-2">'+(r.ok?'<div class="g-ok"><span>✅ 다음으로 넘어가도 되는 때</span>'+r.ok+'</div>':'')+
+      (r.no?'<div class="g-no"><span>⛔ 이건 하지 마세요</span>'+r.no+'</div>':'')+'</div>'+
+    (r.if1?'<div class="g-if"><span>🔀 '+esc(r.if1)+'</span>'+r.if2+'</div>':'')+
+    (r.pro?'<div class="g-pro"><span>🏅 이게 전문가로 보이는 이유</span>'+r.pro+'</div>':'')+
+    '<div class="g-act">'+(li>=0?'<button class="bz-more2" onclick="bzOpenQ('+li+')">💬 두뇌 카드 · '+esc(r.lk)+'</button>':'')+
+    '<button class="g-next" onclick="bzDoneT(\''+ka+'\',1)">✓ 했어요 — 다음 단계로</button></div>';
+  return h+'</div>';
+}
+function bzRunHtml(){
+  var X=bzSteps(),all=[],D=S.bzDone||{};X.st.forEach(function(st){st.rows.forEach(function(r){all.push(bzKey(st,r));});});
+  var nd=all.filter(function(k){return D[k];}).length,cur=all.filter(function(k){return !D[k];})[0];
+  var h='<div class="bz-c bz-goh"><div class="cap">신입 따라하기 · 이 고객 흐름</div><b>'+esc(X.f.kind)+'</b> <span class="tm">⏱ '+X.f.time+'</span>'+
+    '<p>'+X.f.why+'</p><div class="gp"><span class="bz-bar"><span style="width:'+Math.round(nd*100/Math.max(1,all.length))+'%"></span></span>'+
+    '<em>'+nd+' / '+all.length+' 단계 했어요</em>'+(nd?'<button class="bz-more2" onclick="bzGoReset()">↺ 처음부터</button>':'')+'</div></div>';
+  h+='<div class="bz-st">⭐ 언제나 지키는 다섯 가지</div><div class="bz-c bz-rule">'+BZ_RULE.map(function(x){return '<div><i>'+x[0]+'</i><b>'+x[1]+'</b><span>'+x[2]+'</span></div>';}).join('')+'</div>';
+  X.st.forEach(function(st){
+    h+='<div class="bz-st">'+(st.n===3?'✍️ ':'🗣 ')+esc(st.t)+' <small>'+esc(st.sub)+'</small></div>';
+    st.rows.forEach(function(r){h+=bzRowHtml(st,r,bzKey(st,r)===cur);});});
+  if(!cur)h+='<div class="bz-c bz-fin"><b>🎉 끝까지 따라오셨습니다.</b><p>고객이 한 말 중 막혔던 것은 「💬 고객이 이렇게 말하면」 에서 찾아 두고, 「🎭 혼자 연습」 으로 다음 상담 전에 소리 내어 연습하세요.</p></div>';
+  return h;
+}
+/* 🎭 혼자 연습 — 고객 말은 BRAIN_DOC q · 1~3차 「하시면」 줄, 모범 답은 그 글 그대로 */
+function bzPool(){var L=[];BRAIN_DOC.forEach(function(d,i){if(d.q&&d.back)L.push({c:bzStrip(d.q),a:d.back,fig:d.fig,nx:d.next,i:i,src:d.t});});
+  try{bzSteps().st.forEach(function(st){st.rows.forEach(function(r){var m=/「([^」]+)」/.exec(r.if1||'');if(m&&r.if2)L.push({c:m[1],a:r.if2,src:st.t+' · '+r.t});});});}catch(e){}
+  return L;}
+var BZ_SELF=['맞장구부터 했나요? (「그렇죠」 · 「맞아요」)','그림 한 줄(비유)을 썼나요?','질문으로 끝냈나요?'];
+function bzPracHtml(){
+  var L=bzPool(),n=L.length,i=((S.bzPq||0)%n+n)%n,q=L[i],sh=!!S.bzPshow,ck=S.bzPck||{},sc=S.bzPsc||{n:0,all:0};
+  var h='<div class="bz-c bz-goh"><div class="cap">🎭 혼자 연습 · '+n+'문제</div><b>고객 말을 듣고 소리 내어 답해 보세요</b>'+
+    '<p>맞장구 → 그림 한 줄 → 질문으로 끝내기. 답한 뒤 「모범 답 보기」 를 누르고 스스로 점검합니다.</p>'+
+    '<div class="gp"><em>지금까지 '+sc.n+'문제 · 세 가지 다 지킨 답 '+sc.all+'번</em></div></div>';
+  h+='<div class="bz-c bz-pq"><div class="cap">'+(i+1)+'번 · '+esc(q.src||'')+'</div><div class="bz-chat"><div class="bz-b c"><small>고객</small>'+esc(q.c)+'</div></div>';
+  if(!sh)h+='<button class="g-next" onclick="S.bzPshow=1;save();bzGoRe()">답했어요 — 모범 답 보기</button></div>';
+  else{h+='</div>'+(q.fig?bzBox('bz-fig','🖼 한 줄 그림',q.fig):'')+bzBox('bz-say','💬 모범 답',q.a)+(q.nx?bzBox('bz-next','➡ 이어서 물을 말',q.nx):'')+
+    '<div class="bz-c bz-self"><div class="cap">스스로 점검</div>'+BZ_SELF.map(function(t,j){return '<label><input type="checkbox" '+(ck[j]?'checked ':'')+'onchange="S.bzPck=S.bzPck||{};S.bzPck['+j+']=this.checked;save()"> '+t+'</label>';}).join('')+
+    '<div class="g-act">'+(q.i!==undefined?'<button class="bz-more2" onclick="bzOpenQ('+q.i+')">💬 이 카드 전체 보기</button>':'')+
+    '<button class="g-next" onclick="bzPracNext()">다음 문제 ▶</button></div></div>';}
+  return h;
+}
+function bzPracNext(){var ck=S.bzPck||{},sc=S.bzPsc||{n:0,all:0};sc.n++;if(ck[0]&&ck[1]&&ck[2])sc.all++;S.bzPsc=sc;
+  var n=bzPool().length,j=S.bzPq||0,k=j;if(n>1)while(k===j)k=Math.floor(Math.random()*n);S.bzPq=k;S.bzPshow=0;S.bzPck={};save();bzGoRe();
+  var e=document.getElementById('bzGo');if(e)e.scrollIntoView({block:'start'});}
+/* 🖨 교육 교재 — 견본 고객으로 뽑으면 교재, 실제 고객으로 뽑으면 그분 상담 대본. 새 창에서 인쇄(폰 · CRM 안에서도) */
+function bzPrint(){
+  var X=bzSteps(),L=bzPool(),c=function(s){return String(s||'');},nm=(S.who&&S.who.name)?esc(S.who.name)+' 님':'견본 고객';
+  var h='<h1>신입 따라하기 — 보장 전·후 상담 교재</h1><p class="s">'+nm+' · '+esc(X.f.kind)+' · '+X.f.time+' · APEX 사업단 내부 교육용(고객 배포 금지)</p>'+
+    '<h2>언제나 지키는 다섯 가지</h2><ol>'+BZ_RULE.map(function(x){return '<li><b>'+x[1]+'</b> — '+x[2]+'</li>';}).join('')+'</ol>';
+  X.st.forEach(function(st){h+='<h2>'+esc(st.t)+' <small>'+esc(st.sub)+'</small></h2>';
+    st.rows.forEach(function(r,j){h+='<div class="r"><h3>'+(j+1)+'. '+esc(r.t)+' <small>⏱ '+esc(r.m||'')+'</small></h3>'+
+      '<p><b>🎯 목표</b> '+c(r.goal)+'</p><p><b>📌 할 일</b> '+c(r.d)+'</p><p class="say"><b>💬 그대로 읽기</b> '+c(r.say)+'</p>'+
+      (r.show&&r.show!=='—'?'<p><b>👀 보여줄 화면</b> '+esc(r.show)+'</p>':'')+(r.ok?'<p><b>✅ 넘어가는 때</b> '+c(r.ok)+'</p>':'')+
+      (r.no?'<p><b>⛔ 하지 말 것</b> '+c(r.no)+'</p>':'')+(r.if1?'<p><b>🔀 '+esc(r.if1)+'</b> '+c(r.if2)+'</p>':'')+(r.pro?'<p><b>🏅 전문가로 보이는 이유</b> '+c(r.pro)+'</p>':'')+'</div>';});});
+  h+='<h2 class="pb">단장 점검표 — 동행 · 역할극 때 채점</h2><table><tr><th>단계</th><th>목표</th><th>○</th><th>△</th><th>✗</th><th>한마디</th></tr>'+
+    X.st.map(function(st){return st.rows.map(function(r){return '<tr><td>'+esc(st.t.split(' — ')[0])+' · '+esc(r.t)+'</td><td>'+c(r.goal)+'</td><td></td><td></td><td></td><td></td></tr>';}).join('');}).join('')+'</table>';
+  h+='<h2 class="pb">역할극 문제 '+L.length+'개 — 고객 말 → 모범 답</h2><ol class="pq">'+L.map(function(q){return '<li><b>고객 「'+esc(q.c)+'」</b><br>'+(q.fig?c(q.fig)+'<br>':'')+c(q.a)+'</li>';}).join('')+'</ol>';
+  var css='body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:#191F28;margin:0;padding:16px 20px;font-size:13px;line-height:1.6}h1{font-size:22px;margin:0}.s{color:#6B7684;margin:2px 0 14px}'+
+    'h2{font-size:17px;margin:18px 0 8px;padding:6px 10px;background:#F2F4F6;border-radius:8px}h2 small,h3 small{color:#8B95A1;font-weight:600;font-size:12px}h3{font-size:15px;margin:0 0 4px}'+
+    '.r{border:1px solid #E5E8EB;border-radius:10px;padding:10px 12px;margin:0 0 8px;break-inside:avoid}.r p{margin:3px 0}.say{background:#E8F3FF;border-radius:6px;padding:4px 8px}'+
+    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #D1D6DB;padding:5px 6px;vertical-align:top;font-size:12px}th{background:#F2F4F6}td:nth-child(n+3):nth-child(-n+5){width:26px}td:last-child{width:22%}'+
+    '.pq li{margin:0 0 8px;break-inside:avoid}.pb{break-before:page}.bar{position:sticky;top:0;background:#fff;padding:6px 0;text-align:right}.bar button{font:inherit;font-weight:800;padding:8px 14px;border-radius:10px;border:0;background:#3182F6;color:#fff;margin-left:6px}'+
+    '@media print{.bar{display:none}@page{size:A4;margin:12mm}}';
+  var w=window.open('','_blank');if(!w){alert('새 창이 막혔습니다 — 팝업을 허용해 주세요.');return;}
+  w.document.open();w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신입 따라하기 교재</title><style>'+css+'</style></head><body>'+
+    '<div class="bar"><button onclick="window.print()">🖨 인쇄 · PDF</button><button onclick="window.close()">✕ 닫기</button></div>'+h+'</body></html>');w.document.close();
+}
+function bzGoHtml(){var m=bzGoMode();
+  return '<div class="bz-sub">'+[['run','📋 상담 따라하기'],['prac','🎭 혼자 연습']].map(function(t){return '<button class="'+(m===t[0]?'on':'')+'" onclick="bzGoSet(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+
+    '<button class="pr" onclick="bzPrint()">🖨 교육 교재로 뽑기</button></div>'+(m==='prac'?bzPracHtml():bzRunHtml());}
 function bzHtml(){
   var tb=bzTab();
-  var lead={rp:'이 고객 나이 · 가족 · 지금 보험 · 바꿀 것으로 짠 <b>오늘 순서</b>입니다. 위에서부터 그대로 하시면 됩니다.',
+  var lead={go:'신입도 <b>위에서부터 그대로</b> 하면 계약까지 갑니다 — 단계마다 목표 · 그대로 읽을 말 · 넘어가는 때 · 하지 말 것. 「🎭 혼자 연습」 으로 미리 소리 내어 연습하세요.',
+    rp:'이 고객 나이 · 가족 · 지금 보험 · 바꿀 것으로 짠 <b>오늘 순서</b>입니다. 위에서부터 그대로 하시면 됩니다.',
     pol:'계약마다 <b>무엇이 들어 있고 · 얼마를 냈고 · 어떻게 되는지</b>를 묶음별로 정리했습니다. 고객과 같이 한 장씩 넘기세요.',
     q:'고객이 한 말을 누르면 답이 나옵니다 — <b>고객 앞에서</b> 읽을 칸과 <b>설계사만 보는</b> 칸으로 나눴습니다. '+
       '여는 말 · 상담 흐름 · 병원비 공부방은 「📚 전체 두뇌 보기」 에 그대로 있습니다.'}[tb];
   return '<div class="card bz"><h2>🧠 윤시현의 두뇌'+
     '<span class="r"><button class="mini" onclick="bzSet(\'full\')">📚 전체 두뇌 보기</button><button class="mini" onclick="closePanel()">닫기</button></span></h2>'+
-    '<div class="bz-tabs">'+[['rp','🗺 오늘 순서'],['pol','📋 보험 하나씩'],['q','💬 고객이 이렇게 말하면']].map(function(t){
+    '<div class="bz-tabs">'+[['go','🎓 따라하기'],['rp','🗺 오늘 순서'],['pol','📋 보험 하나씩'],['q','💬 고객이 이렇게 말하면']].map(function(t){
       return '<button class="'+(tb===t[0]?'on':'')+'" onclick="bzTabSet(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>'+
     '<p class="bz-lead">'+lead+'</p><div class="bz-pane">'+
-    (tb==='rp'?'<div id="bzRp">'+bzRp()+'</div>':tb==='pol'?'<div id="bzPol">'+bzPolHtml()+'</div>':'<div class="bz-w" id="bzWrap">'+bzBody()+'</div>')+'</div></div>';
+    (tb==='go'?'<div id="bzGo">'+bzGoHtml()+'</div>':tb==='rp'?'<div id="bzRp">'+bzRp()+'</div>':tb==='pol'?'<div id="bzPol">'+bzPolHtml()+'</div>':'<div class="bz-w" id="bzWrap">'+bzBody()+'</div>')+'</div></div>';
 }
 
 (function(){var st=document.createElement('style');st.textContent=[
@@ -232,5 +395,28 @@ function bzHtml(){
 '.bz .bz-cr em{display:block;font-style:normal;font-size:12px;font-weight:800;margin-top:1px}.bz .bz-cr em.ok{color:var(--tgr)}.bz .bz-cr em.gap{color:var(--trd)}.bz .bz-cr em.nw{color:var(--tpu)}.bz .bz-cr em.add{color:var(--tc)}',
 '.bz .bz-cr.chg{background:var(--tb2);border-radius:10px;padding:6px 10px;margin:2px -10px}',
 '.bz .bz-pc .bz-say{margin-top:10px}',
-'.bz .say::before,.bz .say::after{content:none}'
+'.bz .say::before,.bz .say::after{content:none}',
+/* 🎓 따라하기 (판 X643) */
+'.bz .bz-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.bz .bz-sub button{min-height:44px;border-radius:12px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:800;padding:0 16px;cursor:pointer;color:var(--ts)}',
+'.bz .bz-sub button.on{background:var(--tt);color:#fff}.bz .bz-sub button.pr{margin-left:auto;background:var(--tb2);color:var(--tbd)}',
+'.bz .bz-goh .cap,.bz .bz-pq .cap,.bz .bz-self .cap{font-size:13px;font-weight:800;color:var(--tc);margin-bottom:4px}.bz .bz-goh>b{font-size:20px;letter-spacing:-.3px}',
+'.bz .bz-goh .tm{font-size:13px;color:var(--ts);background:var(--tg);border-radius:8px;padding:3px 10px;margin-left:4px}.bz .bz-goh p{margin:10px 0 0;font-size:15px;color:var(--ts);line-height:1.65}',
+'.bz .bz-goh .gp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.bz .bz-goh .gp .bz-bar{flex:1;min-width:120px;margin:0}.bz .bz-goh .gp em{font-style:normal;font-size:14px;font-weight:800;color:var(--tbd)}.bz .bz-goh .gp .bz-more2{margin:0}',
+'.bz .bz-rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;padding:14px}',
+'.bz .bz-rule>div{background:var(--tg);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ts);line-height:1.55}.bz .bz-rule i{font-style:normal;font-size:20px;display:block}.bz .bz-rule>div>b{display:block;font-size:16px;color:var(--tt);margin:2px 0}',
+'.bz .bz-gr .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bz .bz-gr .gh b{font-size:18px;letter-spacing:-.3px}.bz .bz-gr .gh .m{font-size:13px;color:var(--tc);font-weight:700}',
+'.bz .bz-gr .ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #D1D6DB;background:#fff;font:inherit;font-size:20px;font-weight:800;color:#fff;cursor:pointer}',
+'.bz .bz-gr.done{padding-top:10px;padding-bottom:10px;opacity:.75}.bz .bz-gr.done .ck{background:var(--tgr);border-color:var(--tgr)}.bz .bz-gr.done .gh b{text-decoration:line-through;color:var(--tc)}',
+'.bz .bz-gr.cur{box-shadow:0 0 0 2px var(--tb)}.bz .bz-gr .now{background:var(--tb);color:#fff;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:800}',
+'.bz .bz-gr .g-goal,.bz .bz-gr .g-do{font-size:16px;line-height:1.65;margin:10px 0 0}.bz .bz-gr .g-goal span,.bz .bz-gr .g-do span,.bz .bz-gr .g-ok span,.bz .bz-gr .g-no span,.bz .bz-gr .g-if span,.bz .bz-gr .g-pro span{display:block;font-size:13px;font-weight:800;color:var(--tc);margin-bottom:2px}',
+'.bz .bz-gr .bz-box{margin:12px 0 0}.bz .bz-gr .g-show{font-size:14px;color:var(--ts);margin:8px 2px 0}.bz .bz-gr .g-show .bz-more2{margin:0 0 0 6px}',
+'.bz .bz-gr .g-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}@media (max-width:620px){.bz .bz-gr .g-2{grid-template-columns:1fr}}',
+'.bz .bz-gr .g-ok,.bz .bz-gr .g-no,.bz .bz-gr .g-if,.bz .bz-gr .g-pro{border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}',
+'.bz .bz-gr .g-ok{background:var(--tgr2)}.bz .bz-gr .g-ok span{color:var(--tgr)}.bz .bz-gr .g-no{background:var(--trd2)}.bz .bz-gr .g-no span{color:var(--trd)}',
+'.bz .bz-gr .g-if{background:var(--tg);margin-top:8px}.bz .bz-gr .g-if span{color:var(--tor)}.bz .bz-gr .g-pro{background:var(--tpu2);margin-top:8px}.bz .bz-gr .g-pro span{color:var(--tpu)}',
+'.bz .g-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.bz .g-act .bz-more2{margin:0}',
+'.bz .g-next{min-height:48px;border:0;border-radius:14px;background:var(--tb);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 18px;cursor:pointer;margin-left:auto}.bz .bz-pq .g-next{margin:12px 0 0}',
+'.bz .bz-gr.shut{padding-top:12px;padding-bottom:12px}.bz .g-peek{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;margin-top:6px;border:0;border-radius:12px;background:var(--tg);font:inherit;font-size:14px;color:var(--ts);text-align:left;padding:8px 12px;cursor:pointer}.bz .g-peek span{flex:1;min-width:0}.bz .g-peek em{font-style:normal;font-weight:800;color:var(--tbd);flex:none}',
+'.bz .bz-fin b{font-size:18px}.bz .bz-fin p{margin:6px 0 0;font-size:15px;color:var(--ts);line-height:1.65}',
+'.bz .bz-pq .bz-b{font-size:19px;font-weight:700}.bz .bz-self label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.bz .bz-self input{width:22px;height:22px}'
 ].join('\n');document.head.appendChild(st);})();
