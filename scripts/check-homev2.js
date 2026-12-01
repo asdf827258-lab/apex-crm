@@ -201,7 +201,7 @@ is(부름.length === 1 && 부름[0] === ".from('dbs').select('id,lat,lng,next_ap
 is(scP.split(PEX_RPC).length === 2 && !/\.(insert|update|upsert|delete|rpc)\(/.test(scW) && !/supabase\./.test(sc), '서버에 쓰는 것은 「DB · 업적관리」 의 그 문(pipeline_save) 한 곳뿐 (판 X526 · 사장님이 고르신 「같은 서버 문 한 줄」)');
 is((sc.match(/fetch\('([^']+)'/g) || []).join() === "fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) 하나뿐');
 const 담기 = (scP.match(/setItem\(([^,]+),/g) || []).map(x => x.replace(/setItem\(|,/g, ''));
-is(담기.length === 5 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리)뿐 — ' + 담기.join(', '));
+is(담기.length === 6 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문)뿐 — ' + 담기.join(', '));
 
 console.log('\n[7] 옛 홈은 숨기기만 · 터지면 예전 화면');
 is(/hm-v2:not\(\.hm-v2-old\)>\*:not\(#hv2\)\{display:none!important\}/.test(sc), '옛 칸은 CSS 로 숨기기만(지우지 않음)');
@@ -310,7 +310,7 @@ B = box({ apex_home_v2: '1' }, '', { appts: [], db: DB2, geo: DB2.map((r, i) => 
 B.g.hwhoFor = () => 'me';
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
-is(h.indexOf('추천 1</span><span class="x">홍정돌님') >= 0 && h.indexOf('km(어림)') >= 0 && h.indexOf('주소 모르는 곳 4') >= 0,'단계 앞쪽 여섯이 좌표가 없어도 좌표 있는 둘을 먼저 골라 거리가 선다 · 나머지는 「주소 모르는 곳」');
+is(h.indexOf('추천 1</span><span class="x">홍정돌님') >= 0 && h.indexOf('km(어림)') >= 0 && h.indexOf('주소 모르는 곳 3') >= 0,'단계 앞쪽 여섯이 좌표가 없어도 좌표 있는 둘을 먼저 골라 거리가 선다 · 나머지 셋은 「주소 모르는 곳」(다섯 분 · 판 X658)');
 is(sc.indexOf('.qc:last-child:not(:only-child){scroll-snap-align:end}') >= 0,'마지막 카드는 끝에 맞춰 멈춘다 — 넘기면 끝까지 간다(튕겨 돌아오지 않음)');
 B = box({ apex_home_v2: '1', apexRouteKmV1: JSON.stringify({ '34.9500,127.4900,34.9500,127.5800': { km: 11.2, min: 19 } }) }, '',
   { appts: [{ id: 'a1' }, { id: 'a0' }, { id: 'a2' }], geo: [{ id: 'a1', lat: 34.95, lng: 127.49 }, { id: 'a0', lat: 34.95, lng: 127.49 }, { id: 'a2', lat: 34.95, lng: 127.58 }] });
@@ -1235,6 +1235,60 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   is(BL.length > 300 && /innerWidth >= 1101/.test(BL) && /data-mv/.test(BL) && !/setItem|\.rpc\(|\.from\(|fetch\(/.test(BL), '⚖️ 좌우 맞춤 — 넓은 화면에서만 · 오른쪽 위 칸을 옮기고 짧은 쪽을 늘림 · 저장 없음');
   const AC = sc.slice(sc.indexOf('  function actData() {'), sc.indexOf('  function misPlan('));
   is(AC.length > 500 && !/setItem|\.rpc\(|\.from\(|fetch\(|insert|update\(/.test(AC), '영업활동은 이미 읽은 줄만 — 서버 · 저장 없음');
+}
+
+console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + 동선 (사장님 말씀 2026-12-01 「안봐도 되는것들은 접어줘」 · 「지역을 선택하면 추천 5명 … 동선까지」)');
+{
+  const DB3 = ['홍길동', '홍길순', '홍갑돌', '홍말순', '홍철호', '홍기동', '홍정돌'].map((n, i) => ({ id: 's' + i, who: 'me', name: n, region: i % 2 ? '순천시' : '순천', dong: '조례동', stage: ['AP', 'PC', 'TA', '미접촉', '미접촉', '부재', 'CS'][i], days: i }))
+    .concat([{ id: 'y1', who: 'me', name: '임꺽정', region: '여수시', dong: '학동', stage: 'TA', days: 3 }, { id: 'y2', who: 'me', name: '임순이', region: '여수', dong: '', stage: '미접촉', days: 1 }]);
+  const GEO3 = DB3.map((r, i) => ({ id: r.id, lat: 34.9 + i / 200, lng: 127.5 + (i % 3) / 100 }));
+  let X = box({ apex_home_v2: '1' }, '', { appts: [], db: DB3, geo: GEO3 });
+  X.g.HOME_V2.apply(dyn(X)); let h = X.els.hv2.innerHTML;
+  const FZ = ['steps', 'insc', 'week', 'route', 'road'];
+  is(FZ.every(k => h.indexOf('data-f="' + k + '"') > 0) && !/class="hv2-f on"/.test(h) && /\.hv2 \.hv2-f:not\(\.on\)>\.hv2-fb\{display:none\}/.test(SRC),
+    '키 큰 다섯 칸(다섯 걸음 · 상품전략 · 이번 주 · 오늘 어디로? · 내 고객 한눈에)이 접힌 줄로 · 처음엔 다 접힘');
+  is(/class="mon"/.test(h) && h.indexOf('class="jv"') > 0 && h.indexOf('class="eve"') > 0 && !/data-f="(mon|jv|eve|menu)"/.test(h),
+    '이미 한 줄짜리(목표 · 챙기는 중 · 돌아보기 · 다른 메뉴)는 안 접음');
+  is(/<b>내 고객 한눈에<\/b><small>첫 전화 3 · 연락 1 · 만남 0/.test(h) && /<b>다섯 걸음<\/b><small>연락 0 \/ 2 · 만남 약속 0/.test(h),
+    '접힌 줄에도 한 줄 요약(단계별 수 · 걸음 수) — 안 펴도 무엇이 있는지 앎');
+  is(/<b>오늘 어디로\?<\/b><small>순천\S* 5분 · 가까운 차례로/.test(h) && /들를 분 5명/.test(h), '들를 분은 다섯 — 동네가 가장 많은 순천(「순천」 · 「순천시」 한 동네)');
+  is((h.split('class="list rt5">')[1] || '').split('HOME_V2.crm(').length - 1 >= 5 && h.indexOf('class="rtpk"') < h.indexOf('class="rtc"') && h.indexOf('class="rtc"') < h.indexOf('class="list rt5"'),
+    '펼친 줄 안 차례 — 「어느 동네로 가세요?」 단추 → 동선 그림 → 다섯 분 명단(누르면 그분 고객 창)');
+  is(/class="on" onclick="HOME_V2\.rtPick\('순천',0\)">순천 7<\/button>/.test(h) && /onclick="HOME_V2\.rtPick\('여수',0\)">여수 2<\/button>/.test(h) && h.indexOf('📅 약속 동선') < 0,
+    '「어느 동네로 가세요?」 — 내 배정 DB 에 실제로 있는 동네 · 사람 수 단추(약속 없는 날엔 약속 단추 없음)');
+  X.g.HOME_V2.rtPick('여수', 0); h = X.els.hv2.innerHTML;
+  is(/<b>오늘 어디로\?<\/b><small>여수\S* 2분/.test(h) && /class="hv2-f on" data-f="route"/.test(h) && /추천 동선 여수/.test(h) && /class="on" onclick="HOME_V2\.rtPick\('여수',0\)"/.test(h) && /임꺽정/.test(h),
+    '여수를 누르면 — 그 동네 분들로 동선을 다시 짜고, 그 줄은 펴진 채로');
+  X.g.HOME_V2.route(); let s9 = (X.els.hv2Sheet || {}).innerHTML || '';
+  is(/어느 동네로 가세요\?/.test(s9) && /rtPick\('순천',1\)/.test(s9) && /추천 동선/.test(s9), '동선 시트에도 같은 동네 단추(누르면 시트도 그 동네로)');
+  X.g.HOME_V2.fold('week');
+  is(/"week":1/.test(X.store.apex_hv2_open || '') && (X.g.HOME_V2.paint(), /class="hv2-f on" data-f="week"/.test(X.els.hv2.innerHTML)), '편 줄은 이 기기에 남음(apex_hv2_open) — 다시 그려도 펴진 채');
+  X.g.HOME_V2.fold('week');
+  is(!/"week"/.test(X.store.apex_hv2_open || ''), '다시 누르면 접힘');
+  X = box({ apex_home_v2: '1' }, '', { appts: [{ id: 'a1' }, { id: 'a2' }], db: DB3, geo: GEO3.concat([{ id: 'a1', lat: 34.95, lng: 127.49 }, { id: 'a2', lat: 34.95, lng: 127.58 }]) });
+  X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
+  is(/class="on" onclick="HOME_V2\.rtPick\('',0\)">📅 약속 동선/.test(h) && /<b>오늘 어디로\?<\/b><small>약속 2곳/.test(h), '약속이 있는 날 — 맨 앞 「📅 약속 동선」 이 골라져 있고 요약은 약속');
+  X.g.HOME_V2.rtPick('순천', 0); h = X.els.hv2.innerHTML;
+  is(/추천 동선 순천/.test(h) && !/<small>약속 2곳/.test(h), '약속이 있어도 동네를 고르면 그 동네 다섯 분');
+  X.g.HOME_V2.rtPick('', 0); h = X.els.hv2.innerHTML;
+  is(/<small>약속 2곳/.test(h), '「📅 약속 동선」 을 누르면 약속 동선으로 돌아옴');
+  is(!/RT_PICK[^;\n]*setItem|setItem\([^)]*RT_PICK/.test(SRC), '고른 동네는 저장 안 함(이 화면이 떠 있는 동안만)');
+  /* 🌱 가벼운 것부터 (사장님 말씀 2026-12-01 「가볍게 시작할수 있는것부터 따라가게 해주고」) */
+  const RW = [
+    { k: 'db', tk: '미접촉', t: '홍길동', s: '아직 한 번도 안 걸었습니다', key: 'db:w1:미접촉', id: 'w1' },
+    { k: 'db', tk: 'TA', t: '홍길순', s: '사흘째 연락 없음', key: 'db:w2:TA', id: 'w2' },
+    { k: 'touch', t: '홍갑돌', s: '30일째 — 안부', key: 'touch:w3:' },
+    { k: 'db', tk: '부재', t: '홍말순', s: '부재 1번', key: 'db:w4:부재', id: 'w4' },
+    { k: 'touch', t: '홍철호', s: '생일 지남', key: 'touch:w5:' }
+  ];
+  X = box({ apex_home_v2: '1' }, '', { rows: RW });
+  X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
+  const 카드차례 = (h.match(/<div class="qc" data-i="\d+">[\s\S]*?class="nm"[^>]*>([^<]+)님/g) || []).map(x => x.replace(/[\s\S]*>([^<]+)님$/, '$1'));
+  is(카드차례.join(',') === '홍갑돌,홍철호,홍길순,홍길동,홍말순',
+    '지금 이분 — 카톡 한 통(안부) → 아는 분(TA) → 처음 거는 분(미접촉 · 부재) · 같은 무게 안은 원래 차례 ← ' + 카드차례.join(','));
+  is(/가벼운 분부터 · 옆으로 넘겨요/.test(h), '머리에 「가벼운 분부터」 — 왜 이 차례인지 한 마디');
+  is(RW.length === 5 && 카드차례.length === 5, '누가 서는지 · 몇 분인지는 그대로(차례만 바꿈)');
+  is(/function lightOrd\(L\)/.test(SRC) && (SRC.match(/lightOrd\(/g) || []).length === 4, '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd)');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
