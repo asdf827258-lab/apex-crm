@@ -438,6 +438,16 @@ body.nomemo .memo{display:none}
   .rpt{box-shadow:none;border:1px solid #D1D6DB}
   .rpt-h,.road div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* 판 X670 — 캐릭터 (사장님 말씀 「재무설계 이것도 토스 테마와 캐릭터 활용을 해줘」).
+   퀴즈는 고객 쪽(생각하는 얼굴 think)이 묻고, 결론 · 진단은 설계사 쪽(안내하는 사람 guide)이 말합니다. 그림이 없으면 아무것도 안 섭니다 */
+.tz-char{display:block;width:88px;height:88px;object-fit:contain;flex:none}
+.tz-q{display:flex;align-items:flex-end;gap:12px}
+.tz-q .tz-char{width:76px;height:76px;margin-bottom:4px}
+.cover .tz-char{width:clamp(56px,9vh,112px);height:clamp(56px,9vh,112px);margin-bottom:1vh}
+.tz-say{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.tz-say .tz-char{width:64px;height:64px}
+.tz-say span{background:#fff;border:1px solid var(--line,#E5E8EB);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.5}
+@media print{.tz-char{display:none!important}}
 </style>
 </head>
 <body>
@@ -771,6 +781,8 @@ body.nomemo .memo{display:none}
 
 <div class="map" id="map" onclick="if(event.target===this)closeMap()"><div class="map-in"><h3>덱 지도 — 14장</h3><div class="map-g" id="mapG"></div></div></div>
 
+<!-- 판 X670 — 3D 그림 · 캐릭터는 계산기 · 결과지와 같은 한 곳(apex_report_icons.js · Fluent Emoji 3D · MIT) -->
+<script src="../apex_report_icons.js"></script>
 <script src="apex-tracks.js"></script>
 <script>
 /* ── 상태 ─────────────────────────── */
@@ -1153,6 +1165,17 @@ function measureChrome(){
   if (t) r.setProperty('--topH', t.offsetHeight + 'px'); if (n) r.setProperty('--navH', n.offsetHeight + 'px');
 }
 window.addEventListener('resize', measureChrome);
+/* 캐릭터 붙이기 — 한 번만 (판 X670) */
+function tzChars(){
+  const I = window.APEX_REPORT_ICONS; if (!I) return;
+  const img = k => I[k] ? `<img class="tz-char" src="${I[k]}" alt="" aria-hidden="true">` : '';
+  const cv = document.querySelector('#p1 .cover'); if (cv && !cv.querySelector('.tz-char')) cv.insertAdjacentHTML('afterbegin', img('guide'));
+  document.querySelectorAll('.pg[data-c="q"] .qq').forEach(q => { if (q.parentNode.classList.contains('tz-q')) return;
+    const w = document.createElement('div'); w.className = 'tz-q'; q.parentNode.insertBefore(w, q); w.insertAdjacentHTML('beforeend', img('think')); w.appendChild(q); });
+  const v = $('verdict'); if (v && !document.querySelector('#p8 .tz-say')) v.insertAdjacentHTML('beforebegin', `<div class="tz-say">${img('guide')}<span>지표 여섯으로 지금을 봤어요. 기준선은 APEX 상담 기준이에요.</span></div>`);
+  const fx = document.querySelector('#p9 .L h2'); if (fx && !document.querySelector('#p9 .tz-say')) fx.insertAdjacentHTML('beforebegin', `<div class="tz-say">${img('guide')}<span>결론부터 말씀드릴게요.</span></div>`);
+}
+tzChars();
 hostPull();
 go(0);
 measureChrome();

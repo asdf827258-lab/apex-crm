@@ -133,6 +133,8 @@ body.pres .sample, body.pres #prBtn{display:none}
 /* 폰 — 위 띠에 단추가 넷이라 옆으로 밀렸습니다. 발표자 보기는 두 화면에서 쓰는 것이라 폰에선 숨깁니다 */
 @media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 6px;font-size:11px}}
 @media print{.top,.nav{display:none}}
+.tz-char{display:block;width:clamp(64px,11vh,120px);height:clamp(64px,11vh,120px);object-fit:contain;margin:0 0 1.4vh}
+@media print{.tz-char{display:none!important}}
 </style>
 </head>
 <body>
@@ -152,6 +154,8 @@ body.pres .sample, body.pres #prBtn{display:none}
 <main id="main"></main>
 <div class="nav"><div class="nav-row"><button class="prev" onclick="step(-1)">이전</button><button class="next" id="next" onclick="step(1)">다음</button></div></div>
 
+<!-- 판 X670 — 3D 캐릭터는 계산기 · 결과지와 같은 한 곳(apex_report_icons.js · Fluent Emoji 3D · MIT) -->
+<script src="../apex_report_icons.js"></script>
 <script src="apex-tracks.js"></script>
 <script>
 const A = window.APEX_TRACKS; A.css();
@@ -189,10 +193,12 @@ function deckLink(t){
   const q = new URLSearchParams({track:t.deck, present:'1'}); if (ctx.age != null) q.set('age', ctx.age); if (ctx.rage != null) q.set('start', ctx.rage);
   return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>📚 원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
 }
+/* 판 X670 — 캐릭터: ① 질문은 고객 쪽(생각하는 얼굴), ⑤ 해답은 설계사 쪽(안내하는 사람). 그 밖의 장은 숫자가 주인공이라 비웁니다 */
+function tzChar(k){ const I = window.APEX_REPORT_ICONS, m = {hook:'think', act:'guide'}[k]; return (I && m && I[m]) ? `<img class="tz-char" src="${I[m]}" alt="" aria-hidden="true">` : ''; }
 function slideHTML(trk, i){
   const t = A.T[trk], sl = t.s[i], n = t.s.length, kn = S.knobs[trk + i] || {}, src = A.srcOf(trk, i);
   return `<section class="sl ${sl.k}">
-    <div class="L"><span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
+    <div class="L">${tzChar(sl.k)}<span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
     <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}</div>
     <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, ${t.g === '보장' ? '보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다' : '세금은 요건 충족 시, 대출은 금융기관 심사 결과에 따릅니다'}</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
   </section>`;

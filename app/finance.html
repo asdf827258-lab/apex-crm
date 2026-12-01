@@ -1843,7 +1843,7 @@ function finEmptyPaint(){
   var pane=document.querySelector('.tab-pane'); if(!pane||!pane.parentNode) return;
   if(!document.getElementById('finEmptyCard')){
     var c=document.createElement('div'); c.id='finEmptyCard';
-    c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
+    c.innerHTML=finChar('raise')+'<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
       '<div class="fe-b"><button type="button" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X667 — STEP 1 이 첫 문 */
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
@@ -1868,6 +1868,69 @@ function finDebtKind(d){ return d.dsr<=FIN_RULE.dsrOk&&d.ltv<=FIN_RULE.ltvOk?'go
 var IP_RULE={ indepAge:25 };   /* 막내 독립 나이 — APEX 원칙(가정). 판 X664 — 보험 기준값 수(배우자 해 · 치료 개월 · 보험료 8~15%)는 뺐습니다 */
 function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(age<IP_AGE[i].lt) return IP_AGE[i]; return IP_AGE[IP_AGE.length-1]; }
 </script>
+<style id="finTossTheme">
+/* ═══════════════════════════════════════════════════════════
+   토스 테마 + 3D 캐릭터 (판 X670) — 사장님 말씀 2026-12-01 「재무설계 이것도 토스 테마와 캐릭터 활용을 해줘」
+   고객 결과지(토스 테마 리포트)와 같은 결로 맞춥니다 — 밝은 회색 바탕 · 흰 카드 · 파랑 · 둥근 모서리 · 3D 아이콘.
+   ★ 덮개 한 장입니다 — 위의 칸 모양은 그대로 두고 <b>색 · 모서리 · 그림자만</b> 여기서 바꿉니다. 지우면 옛 옷으로 돌아갑니다.
+   ★ 글자 파랑은 #1B64DA(흰 바탕 5.41) — 토스 파랑 #3182F6 은 흰 바탕 3.71 이라 <b>선 · 막대 · 바탕</b>에만 씁니다(check-read 4.5).
+   ★ 3D 그림은 apex_report_icons.js 한 곳(Fluent Emoji 3D · MIT)에서 옵니다 — 토스의 캐릭터를 떠 오지 않습니다(9번).
+   ═══════════════════════════════════════════════════════════ */
+:root{ --primary:#1B64DA; --primary-hover:#1550B8; --primary-light:#E8F3FF; --primary-pale:#F2F7FF;
+  --tz-blue:#3182F6; --tz-bg:#F2F4F6; --tz-ink:#191F28; --tz-sub:#4E5968; --tz-line:#E5E8EB;
+  --r:14px; --r-md:20px; --r-lg:24px; --shadow-blue:0 6px 16px rgba(49,130,246,.22);
+  --font:'Pretendard Variable','Pretendard','Inter',-apple-system,BlinkMacSystemFont,sans-serif; }
+body{ background:var(--tz-bg); }
+/* ── 왼쪽 입력 기둥 — 어두운 남색 → 흰 판 ── */
+.sidebar{ background:#fff; border-right:1px solid var(--tz-line); box-shadow:none; }
+.sidebar .sb-top{ background:#fff; border-bottom:1px solid #F2F4F6; }
+.sb-logo{ color:var(--tz-ink); } .sb-logo span{ color:var(--primary); } .sb-sub{ color:#636C78; }
+.sb-pin{ background:var(--primary-light); border-bottom:1px solid #D6E8FF; }
+.sb-pin .pin-k, .sb-pin .pin-in span{ color:var(--primary); } .sb-pin .pin-k em{ color:#636C78; }
+.sb-pin .pin-in input{ background:#fff; border:1px solid #C9DEFB; color:var(--tz-ink); }
+.sb-pin .pin-x{ color:var(--tz-sub); } .sb-pin .pin-x b{ color:var(--tz-ink); }
+.input-guide{ background:#fff; border:1px solid var(--tz-line); color:var(--tz-ink); display:flex; gap:10px; align-items:flex-start; }
+.input-guide .ig-desc{ color:var(--tz-sub); }
+.input-guide .tz-char{ width:52px; height:52px; flex:none; }
+.sb-scroll{ scrollbar-color:#D1D6DB transparent; } .sb-scroll::-webkit-scrollbar-thumb{ background:#D1D6DB; }
+.sb-grp{ color:var(--tz-ink); border-top:1px solid #F2F4F6; } .sb-grp b{ background:var(--tz-blue); } .sb-grp em{ color:#636C78; }
+.sb-section, .sb-section:first-child{ background:#fff; border:1px solid var(--tz-line); border-radius:14px; }
+.sb-section:hover{ background:#FAFBFC; }
+.sb-sec-head, .sb-section:first-child .sb-sec-head{ color:var(--tz-ink); font-weight:800; }
+.sb-sec-head:hover{ color:var(--primary); } .sb-sec-head .ar{ color:#636C78; }
+.sb-body{ border-top:1px solid #F2F4F6; }
+.sf label{ color:var(--tz-sub); letter-spacing:0; text-transform:none; }
+.sidebar small[style], .sidebar [style*="rgba(255,255,255"]{ color:#636C78 !important; }
+.sf input, .sf select, .sidebar textarea{ background:var(--tz-bg) !important; border:1px solid transparent !important; border-radius:10px !important; color:var(--tz-ink) !important; }
+.sf input:focus, .sf select:focus, .sidebar textarea:focus{ background:#fff !important; border-color:var(--tz-blue) !important; box-shadow:0 0 0 3px rgba(49,130,246,.15) !important; }
+.sf input::placeholder, .sidebar textarea::placeholder{ color:#8B95A1; } .sf select option{ background:#fff; color:var(--tz-ink); }
+.sf-moved{ color:#636C78; background:#F9FAFB; border-color:#D1D6DB; }
+.sb-note{ color:var(--primary); background:var(--primary-light); border-left-color:var(--tz-blue); }
+.tab-btn{ color:var(--tz-sub); } .tab-btn:hover{ background:#F2F4F6; color:var(--tz-ink); }
+.tab-btn.on{ background:var(--primary-light); color:var(--primary); } .tab-btn.on::before{ background:var(--tz-blue); }
+.gen-btn{ background:var(--primary); border-radius:14px; box-shadow:none; } .gen-btn:hover{ background:var(--primary-hover); box-shadow:none; }
+.gen-btn.wk-btn{ background:var(--tz-ink); } .gen-btn.wk-btn.glc-btn{ background:var(--primary); }
+/* ── 위 띠 · 메뉴 ── */
+.report-topbar{ background:rgba(242,244,246,.94); border-bottom:1px solid var(--tz-line); }
+.report-tab, .fst-act{ border-radius:14px; border-color:var(--tz-line); box-shadow:none; }
+.report-tab:hover{ border-color:#C9DEFB; box-shadow:none; }
+.report-tab.on{ background:var(--primary-light); border-color:var(--tz-blue); box-shadow:none; }
+.report-tab.on .rt-title{ color:var(--primary); }
+.fst-grp{ border-radius:20px; }
+.dkm-btn.ez-btn, .dkm-btn.dkm-ph{ background:var(--primary); color:#fff; border-radius:14px; box-shadow:0 6px 16px rgba(27,100,218,.22); }
+/* 3D 아이콘 — 이모지 자리에 같은 크기로 앉힙니다 */
+img.ico3d{ width:22px; height:22px; display:block; object-fit:contain; }
+.report-tab .rt-ico img.ico3d, .fst-act .rt-ico img.ico3d{ width:24px; height:24px; }
+/* ── 카드 ── */
+.card{ border:0; border-radius:20px; box-shadow:0 1px 3px rgba(0,0,0,.04); } .card:hover{ box-shadow:0 4px 14px rgba(0,0,0,.06); }
+/* ── 한 줄 결론 = 캐릭터가 말합니다 ── */
+.fst-say{ display:flex; align-items:flex-start; gap:10px; border-top:0; padding-top:10px; }
+.fst-say .tz-char{ width:44px; height:44px; flex:none; }
+.fst-say .tz-bub{ position:relative; background:#fff; border:1px solid var(--tz-line); border-radius:4px 18px 18px 18px; padding:10px 14px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+#finEmptyCard .tz-char{ width:72px; height:72px; float:right; margin:-4px 0 6px 12px; }
+@media (max-width:980px){ .fst-say .tz-char{ width:36px; height:36px; } }
+@media print{ .tz-char{ display:none !important; } .sidebar{ display:none !important; } }
+</style>
 </head>
 <body>
 <div class="app">
@@ -1895,7 +1958,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 
   <!-- 좌측 입력 안내 -->
   <div class="input-guide">
-    <div class="ig-title">👤 고객 정보를 왼쪽에서 바로 입력</div>
+    <div class="ig-title">고객 정보를 왼쪽에서 바로 입력</div>
     <div class="ig-desc">① 나와 목표 → ② 돈의 흐름 → ③ 자산·남길 것 순서로 채우면 오른쪽 보고서가 자동 계산됩니다. 처음이면 위의 <b>🧩 쉬운 상담</b>으로 퀴즈를 풀며 채워도 됩니다.</div>
   </div>
 
@@ -2849,12 +2912,14 @@ function finStepsBuild(){
     var row=grp.querySelector('.fst-row');
     (s.acts||[]).forEach(function(a){
       var x=document.createElement('button'); x.type='button'; x.className='fst-act'; x.title=a.t+' — '+a.s;
-      x.innerHTML='<span class="rt-ico">'+a.ico+'</span><span class="fst-at">'+a.t+'</span>';
+      x.innerHTML='<span class="rt-ico">'+(finIco3d(FIN_ICON3D.act[a.fn])||a.ico)+'</span><span class="fst-at">'+a.t+'</span>';
       x.onclick=function(){ if(typeof window[a.fn]==='function') window[a.fn](); };
       row.appendChild(x);
     });
     (s.tabs||[]).forEach(function(t){
-      for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; B[i].setAttribute('data-step',s.n); row.appendChild(B[i]); break; } }
+      for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; B[i].setAttribute('data-step',s.n);
+        var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[t.key]); if(ic&&im) ic.innerHTML=im;   /* 판 X670 — 이모지 → 3D */
+        row.appendChild(B[i]); break; } }
     });
     if(s.show) finShowRow(row,s.show);
     frag.appendChild(grp);
@@ -2869,6 +2934,14 @@ function finStepsBuild(){
   }
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
+/* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
+var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
+    edufund:'cap',inherit:'hall',guide:'speech',total:'memo'},
+  act:{ezOpen:'puzzle',wkOpen:'compass'},
+  trk:{w:'bank',h:'house',t:'chart',v:'coin',d:'dollar',e:'cap',c:'office'} };
+function finIco3d(k,cls){ var I=window.APEX_REPORT_ICONS; return (I&&I[k])?'<img class="'+(cls||'ico3d')+'" src="'+I[k]+'" alt="" aria-hidden="true">':''; }
+/* 캐릭터 — 설계사 쪽 안내(guide). 그림이 없으면(파일이 안 실림) 비워 두고 글만 섭니다 */
+function finChar(k){ return finIco3d(k||'guide','tz-char'); }
 /* 보여 줄 자료 — 재무 트랙을 메뉴 칸으로 풉니다(판 X665). 누르면 그 트랙 첫 장이 오늘 숫자로 섭니다 */
 function finShowList(g){
   var A=window.APEX_TRACKS; if(!A) return [];
@@ -2882,7 +2955,7 @@ function finShowRow(row,sh){
   L.forEach(function(x){
     var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-trk'; b.setAttribute('data-trk',x.k);
     b.title=x.n+' — '+x.hook; b.style.setProperty('--tc',x.c);
-    b.innerHTML='<span class="rt-ico">'+x.ico+'</span><span class="fst-at">'+x.n+'</span>';
+    b.innerHTML='<span class="rt-ico">'+(finIco3d(FIN_ICON3D.trk[x.k])||x.ico)+'</span><span class="fst-at">'+x.n+'</span>';
     b.onclick=function(){ finShow(x.k); };
     row.appendChild(b);
   });
@@ -2909,7 +2982,7 @@ function finStepPaint(){
     '<span class="fst-bar-t">'+finStepLabel(key)+'</span><span class="fst-bar-s">'+cur.s+'</span></div>'+
     '<div class="fst-bar-r">'+(prv?'<button type="button" class="fst-nav" data-go="'+prv.key+'">← 이전</button>':'')+
     (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
-    (say?'<div class="fst-say">💡 '+say+'</div>':'')+'<div class="fst-toc"></div>';
+    (say?'<div class="fst-say">'+(finChar()||'💡 ')+'<span class="tz-bub">'+say+'</span></div>':'')+'<div class="fst-toc"></div>';
   /* 같은 글이면 다시 안 그립니다 — 그려도 아래 관찰자가 또 부르므로, 안 그러면 끝없이 돕니다 */
   var tocN=pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title').length;
   if(bar._html===html && bar._tocN===tocN && bar.parentNode===pane && pane.firstChild===bar) return;
@@ -3037,7 +3110,8 @@ function finTermsInit(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finTermsInit);
 else finTermsInit();
-function finStepsInit(){ finStepsBuild(); finStepPaint(); }
+function finStepsInit(){ finStepsBuild(); finStepPaint();
+  var ig=document.querySelector('.input-guide'); if(ig&&!ig.querySelector('.tz-char')){ var w=document.createElement('div'); w.innerHTML=finChar(); if(w.firstChild){ var t=document.createElement('div'); while(ig.firstChild) t.appendChild(ig.firstChild); ig.appendChild(w.firstChild); ig.appendChild(t); } } }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
 else finStepsInit();
 

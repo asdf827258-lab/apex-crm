@@ -97,7 +97,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   is(m.칸수 >= 11, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 보험 대시보드 · 발표 덱 한 칸을 뺀 열하나가 그대로 있다 (6번)');
 
   console.log('\n[2] 🧷 <b>트랙 이름을 두 곳에 두지 않는다</b> (5번)');
-  is(m.이름.every((n, i) => (m.글[i] || '').replace(/^\S+\s*/, '') === n), '  ★★ 칸 이름이 <b>APEX_TRACKS 의 글자 그대로</b> — ' + m.이름.join(' · '));
+  is(m.이름.every((n, i) => (m.글[i] || '').replace(/^[^\uAC00-\uD7A3]+/, '') === n), '  ★★ 칸 이름이 <b>APEX_TRACKS 의 글자 그대로</b> — ' + m.이름.join(' · '));
   const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
   const 짓는곳 = src.slice(src.indexOf('function finShowList('), src.indexOf('function finShow(k)'));
   const 베낌 = m.이름.filter(n => 짓는곳.indexOf(n) >= 0);
