@@ -208,9 +208,13 @@ table.t tr.hl td{background:var(--blue-l);font-weight:700}
 .rpt-h .sc{text-align:right;white-space:nowrap}
 .rpt-h .sc b{font-size:34px;font-weight:800}
 .rpt-h .sc small{display:block;font-size:11px;color:#9FB6D3}
-.rpt-b{padding:18px 22px}
+.rpt-b{padding:18px 22px;display:flex;flex-direction:column}
+.rpt-c1,.rpt-c2{display:contents}
+.rpt-c1>:nth-child(1){order:1}.rpt-c1>:nth-child(2){order:2}.rpt-c2>:nth-child(1){order:3}.rpt-c2>:nth-child(2){order:4}
+.rpt-c2>:nth-child(3){order:5}.rpt-c2>:nth-child(4){order:6}.rpt-c1>:nth-child(3){order:7}.rpt-c1>:nth-child(4){order:8}
+.rpt-c2>:nth-child(5){order:9}.rpt-c2>:nth-child(6){order:10}
 .rpt-sec{font-size:12px;font-weight:800;color:var(--navy);letter-spacing:.04em;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
-.rpt-sec:first-child{margin-top:0}
+.rpt-c1>.rpt-sec:first-child{margin-top:0}
 .rt{width:100%;border-collapse:collapse;font-size:13px}
 .rt th{text-align:left;color:var(--mute);font-weight:600;padding:6px;border-bottom:1px solid var(--line);font-size:11px}
 .rt td{padding:7px 6px;border-bottom:1px solid #F2F4F6;vertical-align:top}
@@ -269,12 +273,155 @@ body.nomemo .memo{display:none}
   .road{grid-template-columns:1fr}
   .num input,.num select{width:88px}
 }
+
+/* ══ 가로 화면 (태블릿 가로 · PC · TV) — 사장님 말씀 「세로버전으로 고객 퀴즈 맞추면서 했던것들
+   가로 버전으로 잘 맞춰서 늘려주고」 ══════════════════════════════════════════
+   장마다 왼쪽(L) = 묻는 말 · 결론, 오른쪽(R) = 입력 · 그림. 한 장이 한 화면에 서게
+   글자와 칸을 <b>화면 높이(vh)</b>에 맞춰 키웁니다 — 1280×800 태블릿부터 1920×1080 TV 까지.
+   폰(세로)은 이 블록 밖이라 하나도 안 바뀝니다(바꾸기 전 · 뒤 폰 화면을 한 장씩 견줘 같음을 확인).
+   ★ 맞추려고 고지 문구를 숨기지 않습니다 — 좁은 화면에선 글자를 줄입니다. (판 X657) 지키는 자: check-fpland */
+@media screen and (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .top-row,.secbar,.nav-row { max-width: min(1680px, 94vw); }
+  .top { padding: 1vh 3vw .8vh; }
+  main { max-width: min(1680px, 94vw); padding: 0 0 var(--navH, 80px); }
+  .pg.on { display: grid; grid-template-columns: minmax(330px, 34%) 1fr; column-gap: 3.2vw; row-gap: 1.6vh;
+    min-height: calc(100vh - var(--topH, 70px) - var(--navH, 80px) - 2px); align-content: center; align-items: center; }
+  .pg > .sh { grid-column: 1 / -1; align-self: start; margin: 1.2vh 0 0; font-size: clamp(12px, 1.6vh, 16px); }
+  .pg > .two, .pg > .memo, .pg > .src, .pg > .hostOn { grid-column: 1 / -1; }
+  .pg > .src { margin-top: 0; }
+  .pg > .two { grid-template-columns: minmax(330px, 0.9fr) 1.1fr; gap: 3.2vw; align-items: center; }
+  .L { align-self: center; }
+  .pg.lay-top.on { grid-template-columns: 1fr; align-content: center; }
+  .pg.lay-top .L { display: flex; align-items: baseline; gap: 1.4vw; flex-wrap: wrap; }
+  .pg.lay-top .L h2 { margin-bottom: 0; }
+  .pg.lay-top .L .lead { margin: 0; }
+  /* 인쇄 · 처음부터 — 폰에서는 진단서 아래, 가로에서는 제목 줄 오른쪽 */
+  #p14 > .noprint { grid-row: 2; grid-column: 1; justify-self: end; align-self: center; margin: 0 !important; }
+  #p14 > .noprint .chip-btn { padding: 1.2vh 1.6vw !important; flex: 0 0 auto !important; }
+  #p14 .L { grid-row: 2; grid-column: 1; padding-right: 320px; }
+  .pg.lay-top .L .memo, .pg.lay-top .L .src, .pg.lay-top .L .hostOn { flex-basis: 100%; margin: 0; }
+  .R { min-width: 0; align-self: center; }
+  /* 글자 — 화면 높이에 맞춰 */
+  h1 { font-size: clamp(34px, 5.6vh, 64px); }
+  h2, .qq { font-size: clamp(30px, 5.2vh, 60px); line-height: 1.28; margin-bottom: 1.4vh; }
+  .lead { font-size: clamp(16px, 2.5vh, 26px); }
+  .term, .qnum { font-size: clamp(12px, 1.6vh, 16px); padding: .5vh 1vh; }
+  .card { padding: clamp(16px, 2.6vh, 32px); border-radius: clamp(18px, 2.4vh, 28px); margin-bottom: 1.4vh; }
+  .card h3 { font-size: clamp(17px, 2.6vh, 28px); }
+  .small, .src { font-size: clamp(11px, 1.45vh, 15px); }
+  .field { padding: 1vh 0; }
+  .field label { font-size: clamp(15px, 2.3vh, 24px); }
+  .field label small { font-size: clamp(11px, 1.45vh, 15px); }
+  .num input, .num select { width: clamp(100px, 11vw, 170px); font-size: clamp(17px, 2.7vh, 30px); padding: 1vh 1.2vh; }
+  .num em { font-size: clamp(11px, 1.5vh, 15px); }
+  .opt { font-size: clamp(16px, 2.6vh, 28px); padding: 2vh 1vh; border-radius: 1.8vh; }
+  .opts { gap: 1.2vh; margin-top: 1.4vh; }
+  .reveal { font-size: clamp(15px, 2.4vh, 25px); padding: 2.2vh; }
+  .stat b { font-size: clamp(24px, 4vh, 46px); }
+  .stat span { font-size: clamp(12px, 1.6vh, 17px); }
+  .stat { padding: 2vh 1vh; }
+  /* 장마다 */
+  #p1 .cover { padding: 5vh 3vw; min-height: 52vh; display: flex; flex-direction: column; justify-content: center; }
+  #p1 .cover p { font-size: clamp(15px, 2.4vh, 24px); }
+  #p1 .cover h1 { font-size: clamp(36px, 6.4vh, 72px); }
+  #p1 .cover .meta { font-size: clamp(13px, 1.9vh, 19px); }
+  #p1 .flow4 { margin-top: 0; gap: 1.2vh; }
+  #p1 .flow4 div { padding: 2.2vh 1vh; }
+  #p1 .flow4 b { font-size: clamp(15px, 2.4vh, 24px); }
+  #p1 .flow4 span { font-size: clamp(11px, 1.6vh, 16px); }
+  #p1 .R .card { margin-top: 1.6vh; }
+  #p2 .R .two { grid-template-columns: 1fr 1fr; gap: 1.6vw; align-items: stretch; }
+  #p3 .goals { grid-template-columns: repeat(3, 1fr); gap: 1.6vh; }
+  #p3 .goal { padding: 3vh 1.6vw; min-height: 24vh; }
+  #p3 .goal .ic { font-size: clamp(28px, 5vh, 52px); margin-bottom: 1.4vh; }
+  #p3 .goal b { font-size: clamp(16px, 2.6vh, 26px); }
+  #p3 .goal span { font-size: clamp(12px, 1.7vh, 17px); }
+  #p7 .R .two { grid-template-columns: 1fr 1fr; gap: 1.4vh 1.4vw; }
+  #p7 .qcard h4 { font-size: clamp(14px, 2vh, 20px); }
+  #p8 .ind { grid-template-columns: repeat(2, 1fr); gap: 1.4vh; }
+  #p8 .ix { padding: 2vh 1.4vw; }
+  #p8 .ix-v { font-size: clamp(20px, 3.2vh, 36px); }
+  #p8 .ix-t { font-size: clamp(14px, 1.9vh, 19px); }
+  #p8 .verdict { padding: 2.6vh 1.6vw; margin-top: 1vh; }
+  #p8 .verdict .big { font-size: clamp(40px, 7vh, 80px); }
+  #p8 .verdict p { font-size: clamp(14px, 2vh, 20px); }
+  #p9 .R .two, #p10 .R .two, #p11 .R .two { grid-template-columns: 1fr 1fr; gap: 1.4vw; align-items: stretch; }
+  #p9 .R .two.w64 { grid-template-columns: 1.2fr 1fr; }
+  #p9 .fix b { font-size: clamp(16px, 2.3vh, 24px); }
+  #p9 .fix p { font-size: clamp(13px, 1.8vh, 18px); }
+  #p9 .fix .n { width: 4.4vh; height: 4.4vh; font-size: 2vh; }
+  #p10 table.t, #p12 table.t, #p13 table.t { font-size: clamp(13px, 1.8vh, 18px); }
+  #p10 table.t td { padding: .8vh 6px; }
+  #p10 #delay { padding: 1.6vh; margin-top: 1vh; }
+  #p12 .R .card, #p13 .R .card { margin: 0; }
+  #p12 .tabs { flex-wrap: wrap; overflow: visible; }
+  #p12 .tab { font-size: clamp(13px, 1.7vh, 17px); padding: 1.1vh 1.4vh; }
+  /* 해답 카드 — 가로에선 그림 · 표(왼쪽) | 세 가지(오른쪽) · 출처와 덱 길은 아래 한 줄 */
+  #trkSol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.4vw; row-gap: 0; align-items: start; }
+  #trkSol > * { grid-column: 1; }
+  #trkSol > .pts { grid-column: 2; grid-row: 1 / span 6; margin-top: 0 !important; }
+  #trkSol > .src, #trkSol > .deeplink { grid-column: 1 / -1; }
+  #trkSol:not(:has(> :not(.pts):not(.src):not(.deeplink))) > .pts { grid-column: 1 / -1; grid-row: auto; grid-template-columns: repeat(3, 1fr); }
+  #p13 .fix b { font-size: clamp(15px, 2.1vh, 22px); }
+  #p13 .fix p { font-size: clamp(13px, 1.7vh, 17px); }
+  /* 진단서 — 가로에선 두 단으로 (왼쪽 지표 · 가정 / 오른쪽 제안 · 로드맵 · 서명) */
+  #p14 .rpt-b { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.4vw; align-items: start; padding: 2vh 2vw; }
+  #p14 .rpt-c1, #p14 .rpt-c2 { display: block; }
+  #p14 .rpt-c2 > .rpt-sec:first-child { margin-top: 0; }
+  #p14 .rpt-h { padding: 1.6vh 2vw; }
+  #p14 .rpt-h h2 { font-size: clamp(20px, 3.2vh, 34px); }
+  #p14 .rt, #p14 #rptFix, #p14 .road li, #p14 .method li { font-size: clamp(11px, 1.55vh, 16px) !important; }
+  #p14 .L h2 br { display: none; }
+  #p14 .rt td { padding: .45vh .5vw; }
+  #p14 .rt td .small { font-size: clamp(10px, 1.3vh, 13px); }
+  #p14 .rpt-h p { font-size: clamp(11px, 1.4vh, 14px); }
+  #p14 .rpt-h .sc b { font-size: clamp(26px, 4vh, 40px); }
+  #p14 .rpt-h .kk { font-size: clamp(10px, 1.2vh, 12px); }
+  #p14 .road div { padding: 1.2vh .9vw; }
+  #p14 .sign { margin-top: 1.2vh; padding-top: 1vh; }
+  #p14 .notice { margin-top: 1vh; padding: 1vh 1vw; }
+  #p14 .rpt-sec { margin: 1.6vh 0 .8vh; }
+  #p14 .road { grid-template-columns: repeat(3, 1fr); gap: .8vw; }
+  #p14 .notice { font-size: clamp(10px, 1.3vh, 13px); }
+  /* 아래 단추 — 오른쪽에 작게 */
+  .nav { padding: 1.2vh 3vw calc(1.2vh + env(safe-area-inset-bottom)); }
+  .nav-row { justify-content: flex-end; }
+  .nav button { height: clamp(48px, 6.4vh, 64px); font-size: clamp(15px, 2.1vh, 21px); }
+  .next { flex: 0 0 min(420px, 36vw); }
+}
+/* 폭이 좁은 가로 화면(4:3 · 1024) — 진단서 두 단이 좁아 줄이 늘어납니다. 글자 · 틈을 조입니다 */
+@media screen and (min-width: 900px) and (max-width: 1150px) and (min-aspect-ratio: 5/4) {
+  #p14 .rpt-b { column-gap: 1.6vw; padding: 1.4vh 1.6vw; }
+  #p14 .road { gap: .6vw; }
+  #p14 .road div { padding: .9vh .7vw; }
+  #p14 .road li { margin-bottom: 2px; line-height: 1.35; }
+  #p14 .rt, #p14 #rptFix, #p14 .road li, #p14 .method li { font-size: 11px !important; line-height: 1.45 !important; }
+  #p14 .method li { margin-left: 12px; }
+  #p14 .L { padding-right: 250px; }
+  #p14 .L h2 { font-size: 26px; }
+  #p14 .notice { font-size: 10.5px; line-height: 1.45; }
+  #p14 .rpt-h { padding: 1.2vh 1.6vw; }
+  #p14 .rpt-sec { margin: 1vh 0 .5vh; padding-bottom: 4px; }
+  #p14 .sign { margin-top: .8vh; padding-top: .6vh; }
+  #p14 .rt th { padding: 4px; }
+}
+/* 키가 낮은 가로 화면(768 · 720) — 한 장에 서도록 조금만 조입니다 */
+@media screen and (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 820px) {
+  h2, .qq { font-size: clamp(26px, 4.6vh, 40px); margin-bottom: 1vh; }
+  .card { padding: 2vh 1.6vw; margin-bottom: 1vh; }
+  .pg.on { row-gap: 1vh; }
+  .src { margin-top: .8vh; padding-top: .6vh; }
+  #p14 .rt td .small { display: none; }
+  #p14 .rpt-sec { margin: 1.2vh 0 .6vh; }
+}
 @media print{
   @page{size:A4;margin:11mm}
   body{background:#fff}
   .top,.nav,.memo,.pg,.map{display:none!important}
   #p14{display:block!important}
-  #p14 .sh,#p14 > h2,#p14 > .lead,#p14 .noprint{display:none!important}
+  #p14 .sh,#p14 .L,#p14 > h2,#p14 > .lead,#p14 .noprint{display:none!important}
+  #p14 .R{display:block!important}
+  .rpt-b{display:block!important}
   main{padding:0;max-width:none}
   .rpt{box-shadow:none;border:1px solid #D1D6DB}
   .rpt-h,.road div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -300,12 +447,15 @@ body.nomemo .memo{display:none}
 
 <!-- 01 표지 ─────────────────────────────── -->
 <section class="pg on" id="p1" data-sec="시작" data-t="표지 · 오늘의 순서">
+  <div class="L">
   <div class="cover">
     <div class="kk">FINANCIAL PLANNING REVIEW</div>
     <h1><span class="who">고객</span>님<br>재무설계 리포트</h1>
     <p>오늘은 상품이 아니라 <b style="color:#fff">돈의 구조</b>를 봅니다.<br>목표를 정하고, 퀴즈로 지금을 확인하고, 처방을 한 장으로 드립니다.</p>
     <div class="meta"><span>상담일 <b id="cvDate"></b></span><span>소요 <b>약 20분</b></span><span>구성 <b>14장</b></span></div>
   </div>
+  </div>
+  <div class="R">
   <div class="flow4">
     <div><small>STEP 1</small><b>🎯 목표</b><span>무엇이 가장<br>중요한가</span></div>
     <div><small>STEP 2</small><b>🧩 진단</b><span>퀴즈 넷으로<br>지금 확인</span></div>
@@ -321,12 +471,16 @@ body.nomemo .memo{display:none}
     <p class="small" style="margin-top:8px">이름은 기본으로 가려서 보여요. 인쇄·카톡에도 가린 이름이 나가요.</p>
   </div>
   <div class="memo"><b>설계사 메모</b> · 계산기 목업에 발표 덱(트랙 다섯 · 106장)을 합쳐 <b>14장 한 흐름</b>으로 만들었습니다. 덱의 트랙은 퀴즈 답으로 하나를 골라 12~13장에 <b>문제 → 해답 두 장</b>으로 접어 넣었고, 자세히 보여 줄 때는 원래 덱으로 넘어갑니다. 위의 「☰ 덱 지도」로 아무 장이나 바로 갈 수 있습니다.</div>
+  </div>
 </section>
 
 <!-- 02 왜 지금 ─────────────────────────────── -->
-<section class="pg" id="p2" data-sec="시작" data-t="왜 지금 · 내 인생 시간표">
+<section class="pg lay-top" id="p2" data-sec="시작" data-t="왜 지금 · 내 인생 시간표">
+  <div class="L">
   <h2>버는 시간은 정해져 있고,<br>쓰는 시간은 길어지고 있어요</h2>
   <p class="lead">숫자를 보기 전에, <b class="who">고객</b>님의 시간표부터 볼게요.</p>
+  </div>
+  <div class="R">
   <div class="two">
     <div class="card">
       <span class="term">생애 현금흐름 · 내 인생 시간표</span>
@@ -345,14 +499,19 @@ body.nomemo .memo{display:none}
       <div class="src">출처: <b>통계청 사회조사</b> — 노후 준비 방법(2021년 이후, 전국 기준, 복수응답) · APEX 통합상담 덱 「문제 01」 장에서 옮김</div>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- 03 목표 ─────────────────────────────── -->
 <section class="pg" id="p3" data-sec="목표" data-t="재무목표 우선순위">
+  <div class="L">
   <span class="term">재무목표 우선순위</span>
   <h2>가장 마음 쓰이는 것,<br>순서대로 눌러 주세요</h2>
   <p class="lead">누른 순서가 오늘 처방의 순서가 돼요. 2~3개면 충분해요.</p>
+  </div>
+  <div class="R">
   <div class="goals" id="goals"></div>
+  </div>
   <div class="memo"><b>설계사 메모</b> · 계산기의 목표(연금·은퇴·교육·대출·보장·상속·비상금)를 카드 여섯으로 묶었습니다. 같은 급의 문제가 여럿이면 여기서 고른 순서가 처방 순서를 정합니다.</div>
 </section>
 
@@ -425,8 +584,11 @@ body.nomemo .memo{display:none}
 
 <!-- 07 퀴즈 4 · 빠른 넷 ─────────────────────────────── -->
 <section class="pg" id="p7" data-sec="진단" data-t="퀴즈 4 · 빠르게 넷" data-c="q">
+  <div class="L">
   <div class="qnum">🧩 퀴즈 4 / 4 · 빠르게 넷</div>
   <div class="qq">마지막이에요. 눌러만 주세요</div>
+  </div>
+  <div class="R">
   <div class="two">
     <div class="card qcard">
       <h4>급할 때 연금을 안 깨도 되는 비상금이 따로 있나요?</h4>
@@ -447,21 +609,29 @@ body.nomemo .memo{display:none}
       <p class="small" style="margin-top:8px">이 답으로 12~13장의 「맞춤 트랙」을 고릅니다.</p>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- 08 진단 ─────────────────────────────── -->
 <section class="pg" id="p8" data-sec="진단" data-t="재무 건강 지표 여섯">
+  <div class="L">
   <span class="term">재무비율 진단 · 지표 여섯</span>
   <h2><span class="who">고객</span>님 재무 건강,<br>여섯 개 지표로 봤어요</h2>
   <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="R">
   <div class="ind" id="ind"></div>
+  </div>
   <div class="src">기준선(|)은 공식 기준이 아니라 <b>APEX 상담 기준</b>입니다 — 상담에서 함께 바꿀 수 있어요. 회색은 「모름」으로 답한 칸이라 판정하지 않았습니다.</div>
 </section>
 
 <!-- 09 결론 먼저 ─────────────────────────────── -->
-<section class="pg" id="p9" data-sec="처방" data-t="결론 · 최종 제안">
+<section class="pg lay-top" id="p9" data-sec="처방" data-t="결론 · 최종 제안">
+  <div class="L">
   <span class="term">결론 먼저 · 최종 제안</span>
   <h2>이 세 가지를,<br>이 순서로 하시면 됩니다</h2>
+  </div>
+  <div class="R">
   <div class="two w64">
     <div class="card" id="fixes"></div>
     <div class="card">
@@ -471,14 +641,18 @@ body.nomemo .memo{display:none}
       <p class="small" style="margin-top:10px">나누는 비율은 상담에서 함께 정하는 출발점이에요. 상품·보험료는 심사 결과에 따릅니다.</p>
     </div>
   </div>
+  </div>
   <p class="small hostOn" style="margin:-4px 0 12px">🔗 계산기 메뉴 <b>STEP 3 처방</b>에 이 순서대로 「추천」 표시를 달았어요. 닫고 그 칸을 열면 자세한 셈이 나와요.</p>
   <div class="memo"><b>설계사 메모</b> · 고객 리포트 표준(결론 먼저 → 수익률별 → 근거 → 요약) 순서를 따랐습니다. 다음 네 장(10~13)이 이 결론의 근거입니다.</div>
 </section>
 
 <!-- 10 근거 ① 노후 ─────────────────────────────── -->
-<section class="pg" id="p10" data-sec="처방" data-t="근거 ① 노후 · 수익률별">
+<section class="pg lay-top" id="p10" data-sec="처방" data-t="근거 ① 노후 · 수익률별">
+  <div class="L">
   <span class="term">근거 ① 노후 소득 · 3층 연금</span>
   <h2>은퇴 뒤 한 달,<br>어디서 얼마가 오나요</h2>
+  </div>
+  <div class="R">
   <div class="two">
     <div class="card">
       <h3>필요한 돈 vs 준비된 돈 <small>만원 / 월</small></h3>
@@ -493,12 +667,16 @@ body.nomemo .memo{display:none}
       <div class="src">단순 복리 예시입니다 — <b>상품 수익률이 아니며</b> 사업비·세금·물가를 빼지 않았습니다. 실제 수령액은 상품 제안서의 표로만 말씀드립니다.</div>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- 11 근거 ② 보장 ─────────────────────────────── -->
-<section class="pg" id="p11" data-sec="처방" data-t="근거 ② 가족 · 건강 보장">
+<section class="pg lay-top" id="p11" data-sec="처방" data-t="근거 ② 가족 · 건강 보장">
+  <div class="L">
   <span class="term">근거 ② 위험 보장 · 필요 vs 준비</span>
   <h2>가족과 내 월급,<br>얼마나 지켜지고 있나요</h2>
+  </div>
+  <div class="R">
   <div class="two">
     <div class="card">
       <h3>가족 지키기 <small>만원</small></h3>
@@ -511,48 +689,65 @@ body.nomemo .memo{display:none}
       <p class="small" style="margin-top:6px" id="silsonTxt"></p>
     </div>
   </div>
+  </div>
   <div class="src">가족에게 필요한 돈 = 남은 대출 + 막내가 25세가 될 때까지의 생활비(지금 생활비 그대로 · 물가 반영 안 함 · 자녀가 없으면 3년). 진단비 기준 12개월은 APEX 상담 기준입니다. 보장은 약관과 심사 결과에 따릅니다.</div>
 </section>
 
 <!-- 12 근거 ③ 맞춤 트랙 · 문제 ─────────────────────────────── -->
 <section class="pg" id="p12" data-sec="처방" data-t="근거 ③ 맞춤 트랙 · 문제">
+  <div class="L">
   <span class="term">근거 ③ 고객님께 맞는 트랙 · <b>문제</b></span>
   <h2 id="trkH"></h2>
   <p class="lead" id="trkWhy"></p>
   <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="R">
   <div class="card" id="trkProb"></div>
+  </div>
   <div class="memo"><b>설계사 메모</b> · 원래 발표 덱의 다섯 트랙(₩ 연금 · $ 달러 · 📈 투자 · 🎓 교육 · 🏢 쿠폰, 106장)을 트랙마다 <b>문제 한 장 → 해답 한 장</b>으로 접었습니다. 퀴즈 답으로 하나가 먼저 열리고, 탭으로 바꿀 수 있습니다. 숫자는 덱에 <b>출처와 함께 실린 것만</b> 옮겼습니다.</div>
 </section>
 
 <!-- 13 근거 ③ 맞춤 트랙 · 해답 ─────────────────────────────── -->
 <section class="pg" id="p13" data-sec="처방" data-t="근거 ③ 맞춤 트랙 · 해답">
+  <div class="L">
   <span class="term">근거 ③ <span id="trkName2"></span> · <b>해답</b></span>
   <h2 id="trkH2"></h2>
+  </div>
+  <div class="R">
   <div class="card" id="trkSol"></div>
+  </div>
 </section>
 
 <!-- 14 진단서 ─────────────────────────────── -->
-<section class="pg" id="p14" data-sec="마무리" data-t="재무 진단서 · 실행 로드맵">
-  <h2>오늘 상담을<br>한 장으로 드려요</h2>
+<section class="pg lay-top" id="p14" data-sec="마무리" data-t="재무 진단서 · 실행 로드맵">
+  <div class="L">
+  <h2>오늘 상담을 <br>한 장으로 드려요</h2>
   <p class="lead">이 한 장을 들고 다음에 만나요.</p>
+  </div>
+  <div class="R">
   <article class="rpt">
     <div class="rpt-h">
       <div><div class="kk">APEX YUN PRO · FINANCIAL CHECK-UP REPORT</div><h2><span class="who">고객</span>님 재무 진단서</h2><p id="rptMeta"></p></div>
       <div class="sc"><b id="rptScore"></b><small>지표 여섯 중 튼튼</small></div>
     </div>
     <div class="rpt-b">
-      <div class="rpt-sec">01 · 재무 건강 지표</div>
-      <table class="rt"><thead><tr><th>지표</th><th class="r">지금</th><th class="r">APEX 기준</th><th class="r">판정</th></tr></thead><tbody id="rptInd"></tbody></table>
-      <div class="rpt-sec">02 · 최종 제안 (우선순위)</div>
-      <ol id="rptFix" style="padding-left:18px;font-size:13.5px;line-height:1.75"></ol>
-      <div class="rpt-sec">03 · 실행 로드맵</div>
-      <div class="road" id="road"></div>
-      <div class="rpt-sec">04 · 셈 방법과 가정</div>
-      <ul class="method" id="method"></ul>
-      <div class="sign"><div>상담 설계사<br><b>APEX 재무설계</b></div><div style="text-align:right">상담일<br><b id="rptDay"></b></div></div>
-      <div class="notice">이 자료는 상담에서 나눈 답으로 만든 <b>점검용 요약</b>이며 확정 금액을 보장하지 않습니다. 보험의 보장·보험료는 약관과 심사 결과에 따릅니다. 세금 관련 내용은 요건 충족 시의 경우이며, 판단은 세무 전문가와 함께합니다. 지표 기준은 공식 기준이 아닌 APEX 상담 기준입니다.</div>
+      <div class="rpt-c1">
+        <div class="rpt-sec">01 · 재무 건강 지표</div>
+        <table class="rt"><thead><tr><th>지표</th><th class="r">지금</th><th class="r">APEX 기준</th><th class="r">판정</th></tr></thead><tbody id="rptInd"></tbody></table>
+        <div class="rpt-sec">04 · 셈 방법과 가정</div>
+        <ul class="method" id="method"></ul>
+      </div>
+      <div class="rpt-c2">
+        <div class="rpt-sec">02 · 최종 제안 (우선순위)</div>
+        <ol id="rptFix" style="padding-left:18px;font-size:13.5px;line-height:1.75"></ol>
+        <div class="rpt-sec">03 · 실행 로드맵</div>
+        <div class="road" id="road"></div>
+        <div class="sign"><div>상담 설계사<br><b>APEX 재무설계</b></div><div style="text-align:right">상담일<br><b id="rptDay"></b></div></div>
+        <div class="notice">이 자료는 상담에서 나눈 답으로 만든 <b>점검용 요약</b>이며 확정 금액을 보장하지 않습니다. 보험의 보장·보험료는 약관과 심사 결과에 따릅니다. 세금 관련 내용은 요건 충족 시의 경우이며, 판단은 세무 전문가와 함께합니다. 지표 기준은 공식 기준이 아닌 APEX 상담 기준입니다.</div>
+      </div>
     </div>
   </article>
+  </div>
   <div class="noprint" style="display:flex;gap:8px;margin-top:12px">
     <button class="chip-btn" style="flex:1;padding:14px;background:#fff" onclick="window.print()">🖨 A4 로 뽑기</button>
     <button class="chip-btn" style="flex:1;padding:14px;background:#fff" onclick="go(0)">↺ 처음부터</button>
@@ -707,7 +902,7 @@ function pickTrack(c){
   return 'w';
 }
 const P_ = t => `<p style="font-size:15px;line-height:1.65;margin-top:12px">${t}</p>`;
-const pts = L => `<div style="display:grid;gap:8px;margin-top:4px">${L.map(([h,t],i)=>`<div class="fix" style="padding:10px 0"><span class="n">${i+1}</span><div><b>${h}</b><p>${t}</p></div></div>`).join('')}</div>`;
+const pts = L => `<div class="pts" style="display:grid;gap:8px;margin-top:4px">${L.map(([h,t],i)=>`<div class="fix" style="padding:10px 0"><span class="n">${i+1}</span><div><b>${h}</b><p>${t}</p></div></div>`).join('')}</div>`;
 function trackProb(k, c, A){
   if (k === 'w') return `<div class="cols3"><div class="stat"><b>13%</b><span>국민연금 보험료율<br>2033년까지 인상</span></div><div class="stat"><b>43%</b><span>소득대체율<br>(2026년 개혁)</span></div><div class="stat"><b class="red">2055년</b><span>기금 소진<br>전망</span></div></div>` +
     P_('국민연금은 내가 낸 돈이 내 계좌에 쌓이는 구조가 아니에요(부과방식). 그래서 가입자가 줄고 받는 사람이 늘면 구조가 흔들려요. <b>더 내고 조금 더 받는</b> 방향으로 바뀌었지만, 올린 보험료는 지금부터 내고 늘어난 급여는 한참 뒤에 받아요.') +
@@ -911,7 +1106,7 @@ function go(i){
     h.innerHTML = `<span class="sec">${String(SECS.indexOf(p.dataset.sec)+1).padStart(2,'0')} ${p.dataset.sec}<em>${esc(p.dataset.t)}</em></span><span>${String(j+1).padStart(2,'0')} / ${pages.length}</span>`; });
   const nb = $('nextBtn'); nb.textContent = NEXT[cur] || '다음'; nb.className = 'next ' + (pages[cur].dataset.c || '');
   document.querySelector('.prev').style.visibility = cur ? 'visible' : 'hidden';
-  paintBar(); paint(); window.scrollTo(0,0);
+  paintBar(); paint(); window.scrollTo(0,0); measureChrome();
 }
 function openMap(){ $('mapG').innerHTML = pages.map((p,i) => `<button class="${i===cur?'on':''}" onclick="closeMap();go(${i})"><small>${String(i+1).padStart(2,'0')} · ${p.dataset.sec}</small>${esc(p.dataset.t)}</button>`).join(''); $('map').classList.add('on'); }
 function closeMap(){ $('map').classList.remove('on'); }
@@ -982,8 +1177,15 @@ document.querySelectorAll('[data-unk]').forEach(b => b.addEventListener('click',
   hostPush(k); paint();
 }));
 document.addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return; if (e.key==='ArrowRight'||e.key===' ') { e.preventDefault(); go(cur+1); } if (e.key==='ArrowLeft') go(cur-1); if (e.key==='Escape') closeMap(); });
+/* 가로 화면 — 한 장이 한 화면에 서도록 위 · 아래 띠 높이를 재어 CSS 에 넘깁니다 */
+function measureChrome(){
+  const t = document.querySelector('.top'), n = document.querySelector('.nav'), r = document.documentElement.style;
+  if (t) r.setProperty('--topH', t.offsetHeight + 'px'); if (n) r.setProperty('--navH', n.offsetHeight + 'px');
+}
+window.addEventListener('resize', measureChrome);
 hostPull();
 go(0);
+measureChrome();
 </script>
 </body>
 </html>
