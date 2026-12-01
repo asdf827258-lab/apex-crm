@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>APEX 할 일 · 위젯</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<!-- ══ 🖥 할 일 위젯 — CRM 안으로 (판 X672) ══════════════════════════════════
+     사업단장 말씀 (2026-12-01) 「이거 CRM에 연결하기로 했잖아」 — 따로 있던 위젯(apex-hb-todo.netlify.app/widget.html)은
+     주소가 달라 CRM 과 <b>따로 로그인</b>해야 했습니다. 이제 CRM 과 같은 주소(/app/todo-widget.html)라
+     CRM 에 한 번 들어와 있으면 그대로 열립니다.
+     ★ 로그인 창이 없습니다 — CRM(app/index.html) · 하루 한 장(app/day.html)과 같은 프로젝트 · 같은 anon 키 ·
+       같은 supabase-js(@2) · 같은 저장 열쇠(sb-…-auth-token). 세션이 없으면 「CRM 에서 먼저 로그인」 만.
+     ★ 나가기(signOut) 단추가 없습니다 — 같은 세션이라 누르면 CRM 까지 로그아웃됩니다.
+     ★ 같은 칸(apex_user_kv 「apex_biseo_todos_v1」) · 같은 저장 방식(다시 읽고 → 얹고 → upsert · 저장 뒤 todo-naver).
+     ★ 서비스워커를 등록하지 않습니다(CRM sw.js 그대로). service_role 키는 절대 넣지 않습니다. -->
+<script>
+window.APEX_SB = window.APEX_SB || {
+  url: "https://miakdhxtqofpndtlyzxa.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pYWtkaHh0cW9mcG5kdGx5enhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxNzA5NDIsImV4cCI6MjA5OTc0Njk0Mn0.Rodj7B8brXLiIP3g4kLJl4oCzMKlbYzy1SgwSAFhzOU"
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* 바탕화면 위젯 — 「📋 APEX 할 일」 앱과 같은 목록(apex_user_kv 「apex_biseo_todos_v1」)을 보고 바로 체크한다.
+   넓은 화면(Lively 배경화면 = 모니터 전체)이면 오른쪽 세로 패널, 좁은 창(엣지 앱 창)이면 창 가득. */
+:root{--ink:#191F28;--sub:#4E5968;--mute:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--soft:#E8F3FF;--red:#F04452;--grn:#16A34A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Pretendard,'Malgun Gothic',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{background:var(--bg);overflow:hidden}
+body.wall{background:radial-gradient(1200px 700px at 78% 30%,#24416E 0%,#0F1A2E 55%,#0A111F 100%)}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 22px 16px;background:var(--bg)}
+body.wall .panel{inset:auto;top:28px;bottom:40px;right:32px;width:560px;border-radius:28px;padding:28px 28px 20px;
+  background:rgba(242,244,246,.86);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.hd{display:flex;align-items:center;gap:16px}
+.ring{flex:none;width:76px;height:76px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800}
+.hd h1{margin:0;font-size:26px;letter-spacing:-.5px}
+.hd p{margin:4px 0 0;font-size:16px;color:var(--sub);font-weight:600}
+.hd .sp{flex:1}
+.badge{flex:none;background:var(--soft);color:#1B64DA;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:800}
+.add{display:flex;gap:8px;margin:18px 0 6px}
+.add input{flex:1;min-width:0;border:1.5px solid var(--blue);border-radius:14px;padding:14px 16px;font:inherit;font-size:18px;background:#fff;outline:none}
+.add button{flex:none;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;padding:0 18px;cursor:pointer}
+.chips{display:flex;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer}
+.chips button.on{background:var(--soft);border-color:var(--blue);color:#1B64DA}
+.list{flex:1;overflow-y:auto;margin:0 -6px;padding:0 6px}
+.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:#C9CFD6;border-radius:3px}
+.grp{font-size:15px;font-weight:800;color:var(--sub);margin:16px 4px 8px;display:flex;justify-content:space-between}
+.grp.late{color:var(--red)}
+.card{background:#fff;border-radius:18px;padding:4px 16px}
+.it{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.chk{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid #B0B8C1;background:#fff;color:#fff;font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.chk:hover{border-color:var(--blue)}
+.it.late .chk{border-color:var(--red)}
+.it.dn .chk{background:var(--grn);border-color:var(--grn)}
+.tx{flex:1;min-width:0}
+.tx div{font-size:19px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.it.late .tx div{color:var(--red);font-weight:700}
+.it.dn .tx div{text-decoration:line-through;color:var(--mute)}
+.tx small{display:block;font-size:14px;color:var(--mute);margin-top:3px;font-weight:600}
+.tm{flex:none;font-size:15px;font-weight:800;color:#1B64DA;background:var(--soft);border-radius:8px;padding:3px 8px}
+.empty{color:var(--sub);text-align:center;padding:22px 0;font-size:17px}
+.ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+.ft a,.ft button{color:var(--mute);background:none;border:0;font:inherit;cursor:pointer;text-decoration:none}
+.login{margin:auto 0;background:#fff;border-radius:22px;padding:26px}
+.login h2{margin:0 0 6px;font-size:24px}.login p{margin:0 0 16px;color:var(--sub);line-height:1.55;font-size:16px}
+.login a,.login button{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;padding:14px;cursor:pointer;margin-top:8px}
+.login button{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:16px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="panel" id="panel"></div>
+<script>
+/* CRM 과 같은 설정 · 같은 기본 저장 열쇠 → CRM 에 들어와 있으면 그 세션 그대로 (새 로그인 없음) */
+const SB = window.supabase.createClient(window.APEX_SB.url, window.APEX_SB.key);
+const CRM = './';   /* 같은 주소의 CRM 본체(/app/) */
+const KEY = 'apex_biseo_todos_v1', ME = '바탕화면 위젯';
+const CATS = ['업무지원','행정','개인'], IC = {'업무지원':'🤝','행정':'🗂','개인':'🏠'};
+const WD = ['일','월','화','수','목','금','토'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+/* 「오늘」 은 한국 시간 기준(PC 시계가 다른 나라로 맞춰져 있어도) */
+const kst = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000);
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(kst());
+const nowIso = () => { const d = kst(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const rid = () => Math.random().toString(16).slice(2,10);
+let USER = null, DOC = {todos:[], inbox:[]}, QCAT = '업무지원';
+try { QCAT = localStorage.getItem('apex_widget_qcat') || '업무지원'; } catch(e) {}
+
+function layout(){ document.body.classList.toggle('wall', innerWidth >= 1400); }
+addEventListener('resize', layout); layout();
+function toast(m){ let t = $('#toast'); if (!t){ t = document.createElement('div'); t.id='toast'; t.className='toast'; document.body.appendChild(t); }
+  t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 1800); }
+const typing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' && a.value.trim(); };
+
+let TIMERS = false;
+async function boot(){
+  let s = null;
+  try { s = (await SB.auth.getSession()).data.session; } catch(e) { s = null; }
+  USER = s && s.user;
+  if (!USER) return loginView();
+  await load(); render();
+  if (TIMERS) return; TIMERS = true;
+  setInterval(()=>{ if (USER && !typing()) load().then(()=>{ if (!typing()) render(); }); }, 30000);
+  addEventListener('focus', ()=>{ if (USER && !typing()) load().then(()=>{ if (!typing()) render(); }); });
+  document.addEventListener('visibilitychange', ()=>{ if (USER && !document.hidden && !typing()) load().then(render); });
+  setInterval(()=>{ if (USER && !typing()) render(); }, 60000);   // 자정 넘으면 「오늘」 다시 셈
+}
+/* 로그인 창은 없음 — CRM 에서 들어오면 이 창이 저절로 목록으로 바뀜(같은 주소라 로그인 표가 바뀌면 storage 알림이 옴) */
+function loginView(){
+  USER = null;
+  $('#panel').innerHTML = `<div class="login"><h2>📋 APEX 할 일</h2>
+    <p>CRM 에서 먼저 로그인해 주세요.<br>CRM 에 들어와 있으면 여기도 바로 목록이 떠요.</p>
+    <a id="crm" href="${CRM}" target="_blank" rel="noopener">CRM 에서 먼저 로그인</a>
+    <button id="re">로그인했어요 · 다시 확인</button></div>`;
+  $('#re').onclick = boot;
+}
+addEventListener('storage', e => { if (!USER && e.key && /^sb-.+-auth-token/.test(e.key) && e.newValue) boot(); });
+SB.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && USER) loginView(); });
+async function load(){
+  if (!USER) return;
+  const { data, error } = await SB.from('apex_user_kv').select('v').eq('user_id', USER.id).eq('k', KEY).maybeSingle();
+  if (error) return;
+  try { DOC = data && data.v ? JSON.parse(data.v) : {todos:[], inbox:[]}; } catch(e) { DOC = {todos:[], inbox:[]}; }
+  DOC.todos = DOC.todos || []; DOC.inbox = DOC.inbox || [];
+}
+/* 앱과 같은 저장 방식 — 누르면 화면 먼저, 저장은 서버 최신을 다시 읽어 그 위에 얹어서(다른 기기 변경을 덮지 않게) */
+let QUEUE = [], SAVING = false;
+function change(fn, msg){ try { fn(DOC); } catch(e) {} render(); if (msg) toast(msg); QUEUE.push(fn); flush(); }
+async function flush(){
+  if (SAVING || !QUEUE.length || !USER) return;
+  SAVING = true; const fns = QUEUE.splice(0);
+  try {
+    const { data, error } = await SB.from('apex_user_kv').select('v').eq('user_id', USER.id).eq('k', KEY).maybeSingle();
+    if (error) throw error;
+    let f; try { f = data && data.v ? JSON.parse(data.v) : {todos:[], inbox:[]}; } catch(e) { f = {todos:[], inbox:[]}; }
+    f.todos = f.todos || []; f.inbox = f.inbox || [];
+    fns.forEach(fn => { try { fn(f); } catch(e) {} });
+    f.updated = new Date().toISOString(); f.by = ME;
+    const r = await SB.from('apex_user_kv').upsert({ user_id: USER.id, k: KEY, v: JSON.stringify(f) });
+    if (r.error) throw r.error;
+    pingNaver();
+    if (!QUEUE.length) { DOC = f; if (!typing()) render(); }
+  } catch(e) {
+    QUEUE.unshift(...fns); toast('⚠ 저장 못 했어요 — 다시 시도할게요');
+    setTimeout(()=>{ SAVING = false; flush(); }, 4000); return;
+  }
+  SAVING = false; if (QUEUE.length) flush();
+}
+let PING_T = 0;   // 앱과 똑같이 — 저장 뒤 네이버 일정 맞추기(서버)
+function pingNaver(){ clearTimeout(PING_T); PING_T = setTimeout(async ()=>{ try { const s = (await SB.auth.getSession()).data.session; if (!s) return;
+  await fetch('/.netlify/functions/todo-naver', { method:'POST', headers:{ Authorization:'Bearer '+s.access_token } }); } catch(e) {} }, 1500); }
+
+function ring(done, total){
+  const r = 31, c = 2*Math.PI*r, p = total ? done/total : 0;
+  return `<div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#E5E8EB" stroke-width="9"/>
+    <circle cx="38" cy="38" r="${r}" fill="none" stroke="${p>=1?'#16A34A':'#3182F6'}" stroke-width="9" stroke-linecap="round"
+    stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${Math.round(p*100)}%</b></div>`;
+}
+function item(t, td){
+  const late = !t.done && t.due && t.due < td;
+  const d = t.due ? new Date(t.due+'T00:00:00') : null;
+  const sub = [IC[t.cat]+' '+(t.cat||''), late ? `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})부터 밀림` : '', t.done && t.doneAt ? '끝 '+t.doneAt.slice(11,16)+(t.doneBy?' · '+t.doneBy:'') : ''].filter(Boolean).join(' · ');
+  return `<div class="it ${late?'late':''} ${t.done?'dn':''}" data-id="${esc(t.id)}"><button class="chk" title="${t.done?'되돌리기':'끝냄'}">${t.done?'✓':''}</button>
+    <div class="tx"><div>${esc(t.text)}</div><small>${esc(sub)}</small></div>${t.time && !t.done ? `<span class="tm">${esc(t.time)}</span>` : ''}</div>`;
+}
+function render(){
+  if (!USER) return;
+  const td = today(), k = kst();
+  const open = DOC.todos.filter(t=>!t.done);
+  const key = t => (t.time||'99') + (t.prio||2) + (t.created||'');
+  const late = open.filter(t=>t.due && t.due < td).sort((a,b)=>a.due<b.due?-1:1);
+  const now = open.filter(t=>(t.due===td) || (!t.due && t.star===td)).sort((a,b)=>key(a)<key(b)?-1:1);
+  const nod = open.filter(t=>!t.due && t.star!==td).sort((a,b)=>(a.prio||2)-(b.prio||2) || ((a.created||'')<(b.created||'')?-1:1));
+  const doneT = DOC.todos.filter(t=>t.done && (t.doneAt||'').slice(0,10)===td).sort((a,b)=>(b.doneAt||'')<(a.doneAt||'')?-1:1);
+  const total = late.length + now.length + doneT.length;
+  const waiting = (DOC.inbox||[]).length;
+  const sec = (title, arr, cls='') => arr.length ? `<div class="grp ${cls}"><span>${title}</span><span>${arr.length}</span></div><div class="card">${arr.map(t=>item(t, td)).join('')}</div>` : '';
+  const keepVal = $('#qtx') ? $('#qtx').value : '';
+  $('#panel').innerHTML = `
+    <div class="hd">${ring(doneT.length, total)}<div><h1>오늘 할 일</h1><p>${k.getMonth()+1}월 ${k.getDate()}일 ${WD[k.getDay()]}요일 · 남은 ${late.length+now.length}개</p></div>
+      <span class="sp"></span>${waiting?`<span class="badge" title="앱에 붙여 넣은 카톡 — 15분 안에 할 일로 바뀌어요">📥 ${waiting}</span>`:''}</div>
+    <div class="add"><input id="qtx" placeholder="➕ 할 일 적고 엔터" autocomplete="off"><button id="qgo">넣기</button></div>
+    <div class="chips">${CATS.map(c=>`<button data-c="${c}" class="${c===QCAT?'on':''}">${IC[c]} ${c}</button>`).join('')}</div>
+    <div class="list">
+      ${sec('🔴 밀린 일', late, 'late')}
+      ${sec('📌 오늘', now)}
+      ${!late.length && !now.length ? '<div class="empty">오늘 할 일을 다 끝냈어요 🎉</div>' : ''}
+      ${sec('🗂 날짜 없는 일', nod)}
+      ${sec('✅ 오늘 끝낸 일', doneT)}
+    </div>
+    <div class="ft"><span>30초마다 새로 받아요 · 같은 목록: 앱·CRM·폰</span><span><a href="${CRM}" target="_blank" rel="noopener">CRM 열기</a></span></div>`;
+  const q = $('#qtx'); q.value = keepVal;
+  q.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) add(); };
+  $('#qgo').onclick = add;
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ QCAT=b.dataset.c; try{localStorage.setItem('apex_widget_qcat',QCAT);}catch(e){} render(); });
+  document.querySelectorAll('.it .chk').forEach(b=>b.onclick=()=>{
+    const id = b.closest('.it').dataset.id, cur = DOC.todos.find(x=>x.id===id); if (!cur) return;
+    const v = !cur.done, at = v ? nowIso()+'+09:00' : '', by = v ? ME : '';
+    change(d=>{ const t = d.todos.find(x=>x.id===id); if (t){ t.done=v; t.doneAt=at; t.doneBy=by; } }, v ? '✓ 끝! 잘했어요' : '되돌렸어요');
+  });
+}
+function add(){
+  const q = $('#qtx'), text = q.value.trim(); if (!text) return;
+  const t = {id:rid(), text, cat:QCAT, due:today(), time:'', who:'', room:'', src:'', prio:2, from:'me', created:nowIso(), done:false, doneAt:'', by:ME};
+  q.value = '';
+  change(d=>{ if (!d.todos.some(x=>x.id===t.id)) d.todos.push(t); }, `넣었어요 · ${IC[QCAT]} ${QCAT} · 오늘`);
+  setTimeout(()=>{ const x = $('#qtx'); if (x) x.focus(); }, 0);
+}
+boot();
+</script>
+</body>
+</html>
