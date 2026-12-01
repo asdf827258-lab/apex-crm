@@ -9,7 +9,7 @@
    ★ 「📚 전체 두뇌」 로 예전 다섯 구역이 그대로 열린다(여는 말 · 상담 흐름 · 병원비 공부방은 거기에).
    ba.html 은 brainHtml 맨 앞 한 줄 · 전체판 머리 단추 하나 · script 한 줄. 이름은 bz* · CSS 는 .bz 안.
 
-   판 X645 — 사장님 말씀 (2026-11-30) 「윤시현의 두뇌랑 보험설명 알려주는 부분 자세히 알려주고 토스테마로 각각 분류해서
+   판 X649 — 사장님 말씀 (2026-11-30) 「윤시현의 두뇌랑 보험설명 알려주는 부분 자세히 알려주고 토스테마로 각각 분류해서
    가독성과, 이해가 쉽도록 정리해주고 머지해」.
      ① 탭 셋 — 🗺 오늘 순서 · 📋 보험 하나씩 · 💬 고객이 이렇게 말하면. 회색 바탕 위 흰 카드(토스풍), 칸마다 제목을 단다.
      ② 💬 — 두뇌 카드에 이미 있던 네 칸(next · show · no · ex+so)이 쉬운판에 안 보였다. 「고객 앞에서」 · 「설계사만 보기」 두 묶음으로 꺼낸다.
@@ -27,7 +27,7 @@ function bzOrder(){var seen={},G=BZ_GROUP.map(function(g){return [g[0],g[1].filt
 function bzCur(H){var c=S.bzCur;if(c!==undefined&&BRAIN_DOC[c])return +c;var k=Object.keys(H);return k.length?+k[0]:(BZ_GROUP[0][1][0]||0);}
 function bzPick(i){S.bzCur=i;save();var w=document.getElementById('bzWrap');if(w){w.innerHTML=bzBody();var a=document.getElementById('bzAns');
   if(a&&window.innerWidth<820)a.scrollIntoView({behavior:'smooth',block:'start'});}else render();}
-/* 💬 카톡처럼 — 판 X647 · 사장님 말씀 (2026-12-01) 「글만 잔뜩 있는건 잘 보이도록 테마를 짜줘, 또는 카카오톡 대화처럼」.
+/* 💬 카톡처럼 — 판 X651 · 사장님 말씀 (2026-12-01) 「글만 잔뜩 있는건 잘 보이도록 테마를 짜줘, 또는 카카오톡 대화처럼」.
    대본(내가 할 말 · 고객 반응 · 내 답)은 대화방 말풍선으로: 내 말 = 오른쪽 노랑, 고객 = 왼쪽 흰색, 보여줄 화면 = 가운데 알림 줄.
    글은 그대로 — 앞뒤 따옴표만 뗀다(말풍선이 이미 「말」 이라서). 설명 글(넘어가는 때 · 하지 말 것 · 이유)은 「설계사 메모」 한 장. */
 function bzUnq(t){return String(t||'').replace(/^\s*["“]/,'').replace(/["”]\s*$/,'');}
@@ -52,7 +52,7 @@ function bzBody(){
       ['bz-why','💡 왜 그런지',(d.ex||'')+(d.ex&&d.so?'<div class="so">':'')+(d.so||'')+(d.ex&&d.so?'</div>':'')]])+'</div>';
   return l+a;
 }
-/* ══ 🗺 이분 RP 순서 (판 X644) ═══════════════════════════════════════════════
+/* ══ 🗺 이분 RP 순서 (판 X648) ═══════════════════════════════════════════════
    사장님 말씀 (2026-11-29) 「이분의 보험 rp를 어떤 순서대로 하는지 고객의 상황에 맞게 말해주는 내용 시스템」 ·
    「연령대별」 · 「윤시현의 두뇌부터 전체적인 디테일한 재수정」.
    이 고객 상황으로 만든 순서는 이미 있었다 — 전체 두뇌 ③ 「상담 흐름」(flowCalc). 그런데 다섯 구역 셋째 칸이라 안 보였다.
@@ -115,7 +115,7 @@ function bzRp(noSteps){
   if(f.care.length)h+='<div class="bz-st">⚠ 이 흐름에서 조심할 것</div><div class="bz-c bz-care"><ul>'+f.care.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
   return h;
 }
-/* ══ 📋 보험 하나씩 (판 X645) ═══════════════════════════════════════════════ */
+/* ══ 📋 보험 하나씩 (판 X649) ═══════════════════════════════════════════════ */
 function bzYm(m){if(m===null||m===undefined)return '—';var y=Math.floor(m/12),r=m%12;return y?(y+'년'+(r?' '+r+'개월':'')):(r+'개월');}
 function bzRows(cov){var G=[];STD.forEach(function(g){var rs=g.rows.filter(function(r){var v=num((cov||{})[r.k]);return v!==null&&v>0;});if(rs.length)G.push({g:g,rows:rs});});return G;}
 function bzPolCard(x,i,T){
@@ -162,7 +162,7 @@ function bzPolHtml(){
   return '<div class="bz-c bz-sum">'+BZ_DEC.filter(function(d){return cnt[d[1]];}).map(function(d){return '<span class="bz-chip '+d[1]+'">'+d[0].replace(/ —.*|\(.*\)/,'')+' '+cnt[d[1]]+'건</span>';}).join('')+'</div>'+
     P.map(function(x,i){return bzPolCard(x,i,T);}).join('');
 }
-/* ══ 🎓 따라하기 — 신입이 보고 따라만 해도 계약까지 (판 X647) ══════════════════════════
+/* ══ 🎓 따라하기 — 신입이 보고 따라만 해도 계약까지 (판 X651) ══════════════════════════
    사장님 말씀 (2026-12-01) 「신입이 보고 따라만 해도 고객을 이해시키고 인정받고 전문가로, 따라만 해도 계약까지 가능하도록
    점검하고, 교육 시스템을 만들어야 … 전문가의 시선으로, 하지만 신입 입장에서 따라만 가도 가능하도록」.
    점검에서 찾은 빈 곳 넷:
@@ -442,7 +442,7 @@ function bzHtml(){
 '.bz .bz-cr.chg{background:var(--tb2);border-radius:10px;padding:6px 10px;margin:2px -10px}',
 '.bz .bz-pc .bz-say{margin-top:10px}',
 '.bz .say::before,.bz .say::after{content:none}',
-/* 🎓 따라하기 (판 X647) */
+/* 🎓 따라하기 (판 X651) */
 '.bz .bz-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.bz .bz-sub button{min-height:44px;border-radius:12px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:800;padding:0 16px;cursor:pointer;color:var(--ts)}',
 '.bz .bz-sub button.on{background:var(--tt);color:#fff}.bz .bz-sub button.pr{margin-left:auto;background:var(--tb2);color:var(--tbd)}',
 '.bz .bz-goh .cap,.bz .bz-pq .cap,.bz .bz-self .cap{font-size:13px;font-weight:800;color:var(--tc);margin-bottom:4px}.bz .bz-goh>b{font-size:20px;letter-spacing:-.3px}',
