@@ -1133,6 +1133,14 @@ abbr.fin-term { text-decoration: none; border-bottom: 1.5px dotted #3182F6; curs
   padding: 10px 12px; font-size: 13px; line-height: 1.6; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 #finTermTip b { display: block; color: #8EC5FF; font-size: 12px; margin-bottom: 2px; }
 @media print { .fst-bar, .fst-act, #finTermTip { display: none !important; } abbr.fin-term { border-bottom: 0; } }
+/* 폰 머리띠 — 붙어 다니는(sticky) 자리라 높을수록 보고서가 가립니다. 재어 보니 300px(화면의 36%).
+   인쇄 단추 셋(STEP 4 실행 일)은 「📂」 를 열 때만 섭니다 — 지운 것이 아니라 메뉴 안으로 (판 X656 · 6번) */
+@media screen and (max-width: 980px) {
+  body.tbm-shut #ultimate-print-buttons { display: none !important; }
+  body.tbm-shut .report-kicker { display: none; }
+  /* 폰에서는 결론을 단추보다 먼저 — 읽고 나서 넘깁니다 */
+  .fst-bar-l { order: 1; } .fst-say { order: 2; } .fst-bar-r { order: 3; } .fst-toc { order: 4; }
+}
 .tab-pane { padding-top: 18px; }
 .print-guide-card {
   border: 1px solid #BFDBFE;
