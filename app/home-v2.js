@@ -178,6 +178,31 @@
       '.hv2 .act-r em{font-style:normal;font-size:13px;font-weight:800;color:var(--blue)}.hv2 .act-r b{font-size:22px;font-weight:800;line-height:1.2}',
       '.hv2 .act-r small{font-size:13px;color:var(--sub2);line-height:1.25}',
       '.hv2 .act-r button.on{background:var(--blue-l);box-shadow:inset 0 0 0 1.5px var(--blue)}',
+      /* 📋 단계별 미션 다섯 칸 (판 X665) — 옷은 바로 위 .act-r 과 같은 꼴, 칸만 넷 → 다섯 */
+      '.hv2 .stm{margin:4px 0 2px;padding:11px 4px 2px;border-top:1px solid var(--line2)}',
+      '.hv2 .stm-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 8px;gap:8px}',
+      '.hv2 .stm-h b{font-size:16px;font-weight:800}.hv2 .stm-h span{font-size:13px;color:var(--sub2);text-align:right}',
+      '.hv2 .stm-r{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}',
+      '.hv2 .stm-r button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;padding:7px 2px;border-radius:14px;background:#F7F9FC;text-align:center}',
+      '.hv2 .stm-r em{font-style:normal;font-size:12px;font-weight:800;color:var(--blue);line-height:1.25}',
+      '.hv2 .stm-r b{font-size:21px;font-weight:800;line-height:1.15}',
+      '.hv2 .stm-r b i{font-style:normal;font-size:12px;font-weight:700;color:var(--sub2)}',
+      '.hv2 .stm-r small{font-size:11px;color:var(--sub2);line-height:1.3}',
+      '.hv2 .stm-r button.on{background:var(--blue-l);box-shadow:inset 0 0 0 1.5px var(--blue)}',
+      '.hv2 .stm-r button.ok{background:var(--green-l)}.hv2 .stm-r button.ok em{color:var(--green)}',
+      '.hv2 .stm-r button.late em{color:var(--warn)}',
+      '.hv2 .stm-aim{font-size:13px;line-height:1.65;color:var(--sub);padding:9px 4px 2px}',
+      '.hv2 .stm-aim b{color:var(--ink);font-weight:800}',
+      /* 밀려 있던 분 · 그 동네에서 더 만날 분 — 같은 꼴, 빛깔만 다름 */
+      '.hv2 .stm-x{display:inline-block;margin-left:7px;padding:3px 8px;border-radius:10px;background:var(--blue-l);font-size:12px;font-weight:800;color:var(--blue)}',
+      '.hv2 .stmL{margin-top:11px;border-radius:12px;padding:10px 12px;background:var(--warn-l)}',
+      '.hv2 .stmL.near{background:var(--blue-l)}',
+      '.hv2 .stmL .lb{font-size:13px;font-weight:800;color:var(--warn);line-height:1.5;padding-bottom:5px}',
+      '.hv2 .stmL.near .lb{color:var(--blue)}',
+      '.hv2 .stmL button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:42px;text-align:left;font-size:14px;flex-wrap:wrap}',
+      '.hv2 .stmL button+button{border-top:1px solid rgba(0,0,0,.06)}',
+      '.hv2 .stmL b{font-weight:800}.hv2 .stmL small{color:var(--sub2);font-size:12px}',
+      '.hv2 .stmL .mo{font-size:12px;color:var(--sub2);padding-top:6px}',
       '.hv2 .mis-now{margin:10px -14px -8px;padding:2px 14px 14px;background:#EAF0F9;border-radius:0 0 var(--r) var(--r)}',
       '.hv2 .mis-now .qhd{margin-top:14px}',
       '.hv2 .hv2-b:empty{display:none}',
@@ -746,6 +771,125 @@
     if (id) { try { g.hmRtPerson(id); } catch (e3) {} }
   }
   function nmGo(x) { var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || '') : ''; return 'HOME_V2.crm(\'' + Q(id) + '\',\'' + Q((x && x.key) || '') + '\')'; }
+  /* ══ 📋 <b>단계별 미션 다섯</b> — 누르면 「지금 이분」 이 그분들만 (판 X665) ══
+     사장님 말씀 (2026-12-01) —
+       「오늘의 미션 / TA - 10통 / AP- 1건 + [주변 사람 추천] /
+         증권전달 - [안된사람들 모두 띄어줘] / PC - [재 연락] /
+         CS - 기 고객 안부연락 …
+         <b>지금이분에서 한명만 띄우는데 오늘 미션 이름을 클릭하면 오늘 이분으로
+         넘어가서 디테일한 관리를 할수 있도록</b> 만들어」
+
+     ★ <b>사람을 새로 고르지 않습니다</b> (5번) — hmLeft().list(=hmSteps→arTouch)
+       그대로이고 여기서는 <b>단계로 가르기만</b> 합니다. 그래서 「지금 이분」 카드와
+       같은 분을 같은 차례로 말합니다.
+     ★ <b>단계 뜻도 지어내지 않습니다</b> — apex-stage.js 의 aim 그대로 옮겼습니다
+       (TA = 만날 날짜 · AP = 다음 자리 · PC = 걸리는 것 한 가지 · CS = 청약 날짜 ·
+       증권전달 = 잘 받으셨는지 + 소개 한 분).
+     ★ <b>목표 수는 「목표」 라고 적습니다</b> (1번) — 세어 본 수가 아닙니다.
+       TA 는 이미 있는 하루 목표(HM_MS_N) 를 <b>그 한 곳에서 읽고</b>, AP 1건은
+       사장님이 이 말씀에서 정하신 수라 아래 <b>한 곳</b>에만 적습니다.
+     ★ <b>증권전달은 「안 된 분 모두」</b> — 오늘 목록의 규칙(TDO 증권전달 =
+       within · 기본 15일)이 그 날수를 넘기면 그분을 <b>빼 버립니다</b>. 계약하고
+       40일이 지나 증권을 못 보낸 분이 <b>조용히 사라지는</b> 자리입니다. 그래서
+       배정 줄에서 그 단계인 분 <b>전부</b>를 보고, 오늘 목록에 없던 분은
+       <b>⚠ N일째</b> 로 따로 세웁니다 — 한 수로 뭉개면 「오늘 3분」 과
+       「모두 7분」 이 같은 칸에서 두 답이 됩니다 (0-1번). 날수는 증권 전달일
+       (pAt) → 계약일(cAt) 차례로 보고, <b>못 세면 모른다고</b> 적습니다 (1번).
+     ★ <b>AP 의 「＋ 주변 사람 추천」</b> 은 이미 있는 recRoute() 를 부릅니다 —
+       동네를 묶는 자는 그 하나입니다 (5번).
+     ★ <b>단추를 감추지 않습니다</b> (6번) — 미션 다섯 칸·📊 영업활동·「지금 이분」 은
+       그대로 있고, 고른 미션은 「✕ 전체」 로 언제든 풉니다.                   */
+  var STM_AP_GOAL = 1;              /* 사장님 말씀 「AP- 1건」 — 하루 목표. 여기 한 곳 */
+  var STM = [
+    { k: 'ta', e: '☎️', t: 'TA', st: ['미접촉', 'TA', '부재'],
+      goal: function () { return T(function () { return g.msN(); }, 0) || 0; },
+      aim: '전화로 <b>만날 날짜</b>만 잡고 끊습니다' },
+    { k: 'ap', e: '🤝', t: 'AP', st: ['AP'], near: 1,
+      goal: function () { return STM_AP_GOAL; },
+      aim: '만나서 펴 놓고 <b>다음 자리</b>를 잡습니다 · 아래에서 그 동네 분을 더 묶으세요' },
+    { k: 'pdel', e: '📜', t: '증권전달', st: ['증권전달'], all: 1,
+      aim: '잘 받으셨는지 확인하고 <b>소개 한 분</b>을 여쭙습니다' },
+    { k: 'pc', e: '📝', t: 'PC', st: ['PC'],
+      aim: '제안서에 <b>걸리는 것 한 가지</b>를 받아 냅니다 — 재 연락' },
+    { k: 'cs', e: '✍️', t: 'CS', st: ['CS', '기고객'],
+      aim: '청약 서류와 <b>날짜</b>를 잡습니다 · 기고객은 <b>안부</b>부터' }
+  ];
+  var STM_F = '';                   /* 지금 고른 미션 — 「지금 이분」 을 그 단계로만 좁힙니다 */
+  function stmOf(k) { var i; for (i = 0; i < STM.length; i++) if (STM[i].k === k) return STM[i]; return null; }
+  /* 그 미션의 분들 — <b>오늘 목록에서 가르기만</b> 합니다 (5번) */
+  function stmRows(m, L) {
+    var list = (L && L.list) || [];
+    if (!m) return list;
+    return list.filter(function (x) { return x && x.k === 'db' && m.st.indexOf(String(x.tk || '')) >= 0; });
+  }
+  /* ⚠ 그 단계인데 <b>오늘 목록에 없는 분</b> — 날수 규칙이 빼 버린 분들 */
+  function stmOff(m, L) {
+    if (!m || !m.all) return [];
+    var have = {}, w = who(), all = T(function () { return g.hwhoIsAll(); }, false);
+    stmRows(m, L).forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) {
+      return r && r.id && !have[r.id] && m.st.indexOf(String(r.stage || '')) >= 0 && (all || !w || r.who === w);
+    }).map(function (r) {
+      var at = r.pAt || r.cAt || '';
+      return { id: r.id, nm: nameOf({ t: r.name || '' }),
+               d: at ? T(function () { return g.arDaysAgo(at); }, null) : null, rg: r.region || '' };
+    }).sort(function (a, b) { return (b.d == null ? -1 : b.d) - (a.d == null ? -1 : a.d); });
+  }
+  /* 오늘 목록에 <b>이미 선 분</b>의 아이디 — 추천에서 빼려고 (5번) */
+  function stmSeen(L) {
+    var o = {};
+    ((L && L.list) || []).forEach(function (x) { if (x && x.id) o[x.id] = 1; });
+    return o;
+  }
+  function stmHtml(L) {
+    /* 배정 줄을 아직 못 읽었으면 <b>아무 칸도 안 세웁니다</b> — 0 은 「없다」 가 아니라 「모른다」 입니다 (1번) */
+    if (!T(function () { return g.AR.loaded; }, false)) return '';
+    var tot = 0;
+    var h = STM.map(function (m) {
+      var c = stmRows(m, L).length, o = stmOff(m, L).length, gl = m.goal ? m.goal() : 0, num = c + o;
+      tot += num;
+      var cls = [];
+      if (STM_F === m.k) cls.push('on');
+      if (gl && c >= gl) cls.push('ok');
+      if (o) cls.push('late');
+      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
+        '<em>' + m.e + ' ' + E(m.t) + '</em>' +
+        '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
+        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small></button>';
+    }).join('');
+    var f = STM_F ? stmOf(STM_F) : null;
+    /* ⚠ 「다섯 단계 N분」 이라고 <b>무엇을 센 수인지</b> 적습니다. 바로 아래 「지금 이분」 의
+       「0 / N」 은 <b>오늘 목록 전체</b>(약속·생일·계약완료까지)라 수가 다릅니다 — 그냥
+       「모두 N분」 이라 적으면 한 화면이 같은 물음에 두 답을 합니다 (0-1번 · 1번). */
+    return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
+      (tot ? '다섯 단계 ' + tot + '분 · 이름을 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
+      '<div class="stm-r">' + h + '</div>' +
+      (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
+  }
+  /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
+  function stmOffHtml(m, off) {
+    var SHOW = 12, w = T(function () { return g.tdoWait(m.st[0]); }, 0);
+    return '<div class="stmL"><div class="lb">⚠ ' + E(m.t) + ' 안 된 분 ' + off.length + '분 — ' +
+      (w ? w + '일이 지나 ' : '') + '오늘 목록에서 빠져 있었어요</div>' +
+      off.slice(0, SHOW).map(function (q) {
+        return '<button type="button" onclick="HOME_V2.crm(\'' + Q(q.id) + '\',\'\')"><b>' + E(q.nm) + '님</b>' +
+          '<small>' + (q.d == null ? '며칠째인지 몰라요' : q.d + '일째') + (q.rg ? ' · ' + E(q.rg) : '') + '</small></button>';
+      }).join('') +
+      (off.length > SHOW ? '<div class="mo">외 ' + (off.length - SHOW) + '분 — DB 통합 CRM 에서 다 봐요</div>' : '') + '</div>';
+  }
+  /* ＋ 그 동네에서 더 만날 분 — 묶는 자는 recRoute 하나입니다 (5번) */
+  function stmNearHtml(seen) {
+    var R = T(function () { return recRoute(); }, null);
+    if (!R || !R.list || !R.list.length) R = { rg: '', list: T(function () { return recAny(); }, []) || [] };
+    /* <b>이미 띄운 분은 뺍니다</b> — 같은 분이 두 곳에 서면 두 번 챙기시게 됩니다 (5번) */
+    var L = (R.list || []).filter(function (r) { return r && r.id && !(seen || {})[r.id]; });
+    if (!L.length) return '';
+    return '<div class="stmL near"><div class="lb">＋ 그 동네에서 더 만날 분' + (R.rg ? ' · ' + E(R.rg) : '') + '</div>' +
+      L.slice(0, 6).map(function (r) {
+        return '<button type="button" onclick="HOME_V2.crm(\'' + Q(r.id) + '\',\'\')"><b>' + E(nameOf({ t: r.name || '' })) + '님</b>' +
+          '<small>' + E([r.stage || '첫 전화', [r.region, r.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '</small></button>';
+      }).join('') + '</div>';
+  }
   /* 📊 이번 달 영업활동 (판 X592 · 사장님 말씀 「이번달 영업활동 보고 TA-AP-PC-CS 몇건인지 위와 연결해서」).
      ★ 새로 세는 자 없음 — 배정 줄(AR.db) · 통화 장부(AR.calls) 그대로. 보고 있는 분(hwhoFor · 없으면 나)만.
        TA = 이번 달 통화(calls · 그달 건 통수) · AP = 이번 달로 잡힌 약속(next_appt 가 이번 달) ·
@@ -974,7 +1118,7 @@
   /* 🎯 판 X592 — 사장님 말씀 「오늘의 미션과 지금 이분을 합쳐서 효율적인 방안을 만들자」:
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
-  var MIS_ALL = null;   /* 판 X659 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
+  var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
     MIS_ALL = null;
     if (typeof g.hmMsCk !== 'function' || !T(function () { return g.CK_ITEMS.day.length; }, 0)) return '';
@@ -984,8 +1128,13 @@
     var todo = 0; MIS.forEach(function (m, k) { if (!S[k].done) todo += (T(function () { return misItems(m); }, []) || []).length; });
     var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' + n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '') + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>';
-    /* 🌙 판 X659 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
+    /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
+    /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
+       나눕니다 — 위 「n / 5」 는 <b>오늘 미션을 몇 칸 끝냈나</b>, 이 칸은
+       <b>어느 단계에 몇 분이 있나</b> 입니다. 한 이름을 둘에 쓰면 사장님이
+       같은 물음에 두 답을 보십니다 (0-1번). */
+    h += part(function () { return stmHtml(L); });
     var cur = -1; S.forEach(function (x, k) { if (cur < 0 && !x.done) cur = k; });
     /* 🎯 판 X599 — <b>지금 할 미션은 줄을 펼쳐 그 자리에서 끝냅니다.</b>
        예전에는 「자비스가 짠 순서」 를 폈는데 그 단추가 거의 다 <b>다른 화면으로 보내는 것</b>
@@ -1611,8 +1760,29 @@
   }
   function railHtml(L) {
     var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
-    var h = '<div class="qhd"><b>지금 이분</b><span>' + (all - list.length) + ' / ' + all + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '') + '</span></div>';
-    if (!list.length) return h + '<div class="qempty"><b>🎉</b>오늘 볼 분을 다 챙겼어요</div>';
+    /* 📋 판 X665 — <b>미션 이름을 누르면 그 단계 분들만</b> 섭니다 (사장님 말씀
+       「오늘 미션 이름을 클릭하면 오늘 이분으로 넘어가서 디테일한 관리를」).
+       ★ 수를 새로 세지 않습니다 — hmLeft 가 센 그 줄에서 <b>가르기만</b> 합니다 (5번).
+       ★ 차례도 새로 안 정합니다 — 좁힌 뒤에도 <b>lightOrd 한 곳</b>(🌱 가벼운 분부터 ·
+         판 X658)을 그대로 지납니다. 여기서 또 줄 세우면 전체와 좁힌 쪽의 차례가
+         갈려, 같은 분이 자리를 옮겨 다닙니다 (5번).
+       ★ 「✕ 전체」 로 언제든 풉니다 — 감추는 것이 아니라 좁히는 것입니다 (6번). */
+    var fm = STM_F ? stmOf(STM_F) : null, off = [];
+    if (fm) {
+      off = T(function () { return stmOff(fm, L); }, []) || [];
+      list = lightOrd(T(function () { return stmRows(fm, L); }, []) || []);
+    }
+    var h = '<div class="qhd"><b>지금 이분</b><span>' +
+      (fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
+            '<button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
+          : (all - list.length) + ' / ' + all + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '')) + '</span></div>';
+    if (!list.length) {
+      h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
+        (fm ? E(fm.t) + ' 는 오늘 목록에서 다 챙겼어요' : '오늘 볼 분을 다 챙겼어요') + '</div>';
+      if (fm && off.length) h += T(function () { return stmOffHtml(fm, off); }, '');
+      if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
+      return h;
+    }
     h += '<div class="qrail" id="hv2Rail" onscroll="HOME_V2.dots()">' + list.map(cardHtml).join('') + '</div>';
     /* 점은 시안처럼 여덟 개까지 — 카드가 많으면(팀원 화면은 100장 넘음) 점 하나가 여러 장을 맡습니다.
        ⚠ 판 X511 전에는 카드 수만큼 점을 세워, 147장이면 점 147개(1,600px 넘는 줄)가 섰습니다. */
@@ -1621,6 +1791,8 @@
       for (var di = 0; di < nd; di++) dh += '<i class="' + (di === 0 ? 'on' : '') + '"></i>';
       h += '<div class="dots" id="hv2Dots">' + dh + '</div>';
     }
+    if (fm && off.length) h += T(function () { return stmOffHtml(fm, off); }, '');
+    if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
     return h;
   }
   /* 🧭 이번 달 상품전략 — 상황별 1위 상품(HM_DOOR_TOP) · 오늘 볼 분 중 맞는 분 */
@@ -2770,6 +2942,13 @@
     /* 판 X512 까지 목표 칸이 하던 일 — 「내 업적 · 월간보고」 로. 이제 시트 맨 아래 단추 */
     goalOld: function () { close(); try { g.arGoCat('perf'); } catch (e) {} try { g.go('airep'); } catch (e2) {} },
     stage: stageSheet,
+    /* 📋 판 X665 — 단계 이름을 누르면 「지금 이분」 이 그 단계로 좁혀지고 그 자리로 갑니다.
+       같은 칸을 다시 누르면 풀립니다(✕ 전체와 같은 길 · 6번). */
+    stm: function (k) {
+      STM_F = (k && STM_F === k) ? '' : (k || '');
+      paint();
+      try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    },
     step: function (i) {
       if (i === 0) { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (i === 1) { foldTo('week', true); var w = el('hv2Week'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }

@@ -1214,7 +1214,7 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
     '미션 카드 안 📊 11월 영업활동 네 칸 — 「이번 달」 · 「지금」 을 칸마다 적음(지어내지 않음)');
   const a = h.indexOf('class="mis-r'), b = h.indexOf('class="act"'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
   is(a > 0 && b > a && c > b && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례 — 미션 다섯 줄 → 📊 영업활동 → 지금 이분(카드 안 아래 띠) · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
-  is(!/class="eve"/.test(h), '🌙 돌아보기 — 미션이 남았으면 안 섬(판 X659)');
+  is(!/class="eve"/.test(h), '🌙 돌아보기 — 미션이 남았으면 안 섬(판 X667)');
   { const Y = mk({ ck: { d4: 1, d5: 1, d6: 1, d8: 1, d9: 1, d10: 1 } }); Y.g.hmSteps = () => []; Y.g.HOME_V2.paint(); const hy = Y.els.hv2.innerHTML;
     is(/class="mis-ok">[^<]*<\/div><button type="button" class="eve"/.test(hy) && hy.split('class="eve"').length === 2, '🌙 미션을 다 끝내면 돌아보기가 「미션 완료」 바로 밑 그 자리에 한 번 ← ' + (hy.split('class="eve"').length - 1) + '번'); }
   X.g.HOME_V2.act('ta'); let t = X.els.hv2Sheet.innerHTML;
@@ -1291,7 +1291,18 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
     '지금 이분 — 카톡 한 통(안부) → 아는 분(TA) → 처음 거는 분(미접촉 · 부재) · 같은 무게 안은 원래 차례 ← ' + 카드차례.join(','));
   is(/가벼운 분부터 · 옆으로 넘겨요/.test(h), '머리에 「가벼운 분부터」 — 왜 이 차례인지 한 마디');
   is(RW.length === 5 && 카드차례.length === 5, '누가 서는지 · 몇 분인지는 그대로(차례만 바꿈)');
-  is(/function lightOrd\(L\)/.test(SRC) && (SRC.match(/lightOrd\(/g) || []).length === 4, '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd)');
+  /* ⚠ 2026-12-01 (판 X665) — 여기가 <b>부름 횟수를 4로 못 박고</b> 있었습니다. 뜻은
+     「줄 세우는 자가 <b>하나</b>이고 그 셋이 다 그것을 부른다」 인데, 재는 것은 철자(횟수)
+     였습니다. 그래서 단계별 미션이 <b>좁힌 줄도 같은 차례로</b> 세우려고 lightOrd 를 한 번
+     더 부르자, 뜻을 지키는 고침인데도 빨간불이 켜졌습니다 — 헛것을 잡는 자는 안 잡는 자보다
+     나쁩니다 (8번). 이제 <b>뜻으로</b> 봅니다: 선언이 하나인가 · 그 세 자리가 <b>저마다</b>
+     부르나. 새 자리가 늘어도 안 울고, 세 자리 중 하나가 손으로 줄을 세우면 그대로 웁니다. */
+  var LO1 = (SRC.match(/function lightOrd\(/g) || []).length;
+  var LO3 = ['return lightOrd((T(function () { return g.hmLeft();',
+             'var L = lightOrd((T(function () { return g.hmLeft();',
+             'var list = lightOrd((L && L.list) || []), all ='].filter(function (t) { return SRC.indexOf(t) >= 0; });
+  is(LO1 === 1 && LO3.length === 3,
+    '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd) — 선언 ' + LO1 + '곳 · 부르는 세 자리 ' + LO3.length + '/3');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
