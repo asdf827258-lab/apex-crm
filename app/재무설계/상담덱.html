@@ -97,6 +97,22 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
 .kc-btns button{min-height:44px;padding:10px 16px;border-radius:12px;background:#fff;font-weight:800;font-size:14px}
 .kc-btns button:first-child{background:#3182F6;color:#fff}
 .kc-msg{color:#fff;font-size:13px;font-weight:700;min-height:18px}
+/* 📚 수업 */
+#lsOv{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);overflow:auto;padding:16px}
+.ls{max-width:860px;margin:0 auto;background:#fff;border-radius:22px;padding:20px 22px 26px}
+.ls-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:-20px;background:#fff;padding:8px 0;z-index:1}
+.ls-hd b{font-size:20px}.ls-hd span{font-size:13px;color:var(--mute);flex:1}
+.ls-hd button{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--bg);font-weight:800}
+.ls h3{font-size:16px;color:var(--tc);margin:18px 0 8px}
+.ls-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ls-k{font-size:12px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.ls-q,.ls-c{font-size:15px;margin:0 0 8px;line-height:1.5}.ls-c{font-weight:700}
+.ls-rev{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--tc);color:#fff;font-weight:800;font-size:14px}
+.ls-a p{margin:4px 0;font-size:15px;line-height:1.55}.ls-a p.w{color:#F04452;font-size:13px}
+.ls-opts{display:flex;flex-wrap:wrap;gap:6px}.ls-opts button{min-height:40px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.ls-opts button.ok{background:#E5F8F0;border-color:#03B26C;color:#047857}.ls-opts button.no{background:#FDECEE;border-color:#F04452;color:#B91C1C}
+.ls-why{font-size:14px;color:var(--sub);margin:8px 0 0}
+.ls-score{font-size:16px;font-weight:800;color:var(--navy);margin-top:10px}.ls-bk{font-size:13px;color:var(--mute);margin-top:12px}
 /* 🎤 발표자 보기 */
 body.pres .sample, body.pres #prBtn{display:none}
 .pr{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
@@ -113,7 +129,7 @@ body.pres .sample, body.pres #prBtn{display:none}
 .pr-empty{padding:40px;font-size:18px;color:var(--sub)}
 @media (max-width:899px){.pr{grid-template-columns:1fr}}
 /* 폰 — 위 띠에 단추가 넷이라 옆으로 밀렸습니다. 발표자 보기는 두 화면에서 쓰는 것이라 폰에선 숨깁니다 */
-@media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 7px}}
+@media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 6px;font-size:11px}}
 @media print{.top,.nav{display:none}}
 </style>
 </head>
@@ -124,6 +140,7 @@ body.pres .sample, body.pres #prBtn{display:none}
     <div class="tabs" id="tabs"></div>
     <button class="tbtn" onclick="home()">☰ 트랙</button>
     <button class="tbtn" onclick="full()">▶ 발표</button>
+    <button class="tbtn" id="lsBtn" onclick="openLesson()" title="수업 — 이 트랙 롤플레이 · 거절 셋 · 퀴즈 둘 (신입 교육)">📚 수업</button>
     <button class="tbtn" id="cardBtn" onclick="openCard()" title="카톡 카드 — 이 트랙을 세로 한 장으로 (답은 안 주고 「만나서 같이 봐요」)">🖼 카톡</button>
     <button class="tbtn" id="prBtn" onclick="openPresenter()" title="발표자 보기 — 지금 장 · 다음 장 미리보기 · 화법 노트 (새 창 · 두 창이 같이 넘어갑니다)">🎤 발표자</button>
   </div>
@@ -226,6 +243,28 @@ function paintPresenter(){
 function fitPreview(){ document.querySelectorAll('.pv-box').forEach(b => { const pv = b.querySelector('.pv'); if (!pv) return; const k = b.clientWidth / 1600; pv.style.transform = `scale(${k})`; b.style.height = Math.round(900 * k) + 'px'; }); }
 function tick(){ const e = $('prTimer'); if (!e) return; const s = Math.floor((Date.now() - T0) / 1000); e.textContent = '⏱ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 if (PRESENTER) { setInterval(tick, 1000); window.addEventListener('resize', fitPreview); }
+/* ── 📚 트랙 수업 (판 X663) — 롤플레이 · 거절 셋 · 퀴즈 둘. 먼저 말해 보고 「보기」 로 맞춰 봅니다.
+   내용은 apex-tracks.js 의 NOTES · LESSONS 한 곳(5번) · 저장하지 않습니다 */
+function openLesson(){
+  const trk = S.trk || A.ORDER[0], t = A.T[trk], L = A.LESSONS[trk];
+  let ov = $('lsOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'lsOv'; document.body.appendChild(ov); }
+  const rp = t.s.map((sl, i) => { const n = A.note(trk, i); return `<div class="ls-item"><div class="ls-k">${A.KIND[sl.k]} · ${A.headOf(trk, i).replace(/<br>/g, ' ')}</div>
+    <p class="ls-q">🗣 <b>먼저 물어보기</b> — 내가 먼저 말해 보고, 눌러서 맞춰 봐요</p><button class="ls-rev" onclick="this.nextElementSibling.hidden=false;this.remove()">보기</button>
+    <div class="ls-a" hidden><p>🗣 ${A.esc(n.ask)}</p><p>💬 ${A.esc(n.say)}</p><p class="w">⚠ ${A.esc(n.warn)}</p></div></div>`; }).join('');
+  const ob = L.obj.map(o => `<div class="ls-item"><p class="ls-c">🙋 ${A.esc(o[0])}</p><button class="ls-rev" onclick="this.nextElementSibling.hidden=false;this.remove()">대답 보기</button><div class="ls-a" hidden><p>💬 ${A.esc(o[1])}</p></div></div>`).join('');
+  const qz = L.quiz.map((q, qi) => `<div class="ls-item" data-qi="${qi}"><p class="ls-c">❓ ${A.esc(q[0])}</p><div class="ls-opts">${q[1].map((o, oi) => `<button onclick="lsPick(this,${oi},${q[2]})">${A.esc(o)}</button>`).join('')}</div><p class="ls-why" hidden>${A.esc(q[3])}</p></div>`).join('');
+  ov.innerHTML = `<div class="ls" style="--tc:${t.c}"><div class="ls-hd"><b>📚 ${t.n} 수업</b><span>롤플레이 → 거절 셋 → 퀴즈 둘 · 약 30분</span><button onclick="document.getElementById('lsOv').remove()">닫기 ✕</button></div>
+    <h3>① 롤플레이 — 다섯 장, 설계사 역</h3>${rp}<h3>② 자주 듣는 거절 셋</h3>${ob}<h3>③ 퀴즈 둘</h3>${qz}<div class="ls-score" id="lsScore"></div>
+    <p class="ls-bk">📕 긴 대본 — 실전 화법서 「${A.esc((A.NOTES[trk] || {}).book || '')}」</p></div>`;
+  ov.scrollTop = 0;
+}
+function lsPick(b, oi, ans){
+  const box = b.closest('.ls-item'); if (box.dataset.done) return; box.dataset.done = '1';
+  b.classList.add(oi === ans ? 'ok' : 'no'); if (oi !== ans) box.querySelectorAll('.ls-opts button')[ans].classList.add('ok');
+  box.querySelector('.ls-why').hidden = false;
+  const all = [...document.querySelectorAll('#lsOv [data-qi]')], done = all.filter(x => x.dataset.done), ok = all.filter(x => x.querySelector('.ok') && x.querySelector('button.ok') === x.querySelector('.ls-opts button.ok:not(.no)') && !x.querySelector('.no'));
+  if (done.length === all.length) $('lsScore').textContent = `퀴즈 ${ok.length} / ${all.length} 맞힘`;
+}
 /* ── 🖼 카톡 카드 (판 X662) — 세로 한 장 · 이미지 저장 · 문구 복사 ── */
 function cardHTML(trk){
   const c = A.card(trk); if (!c) return '';

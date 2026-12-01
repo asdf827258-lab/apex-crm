@@ -20,6 +20,8 @@
      [9] (브라우저) 발표자 보기 — 다음 장 미리보기가 정말 다음 장이고, 두 창이 서로 따라 넘어가나
     [10] (판 X662) 카톡 카드 — 트랙마다 점검 질문 둘(「?」 로 끝남) · <b>숫자 · 답을 안 적음</b>(만나서 드림) ·
          이름을 안 적음(3번) · 세로 360×640 안에 섬 · 이미지 도구(html2canvas)는 누를 때만 부름(7번)
+    [11] (판 X663) 트랙 수업 — 트랙마다 거절 셋 · 퀴즈 둘 · 정답 번호가 보기 안에 있나 · 대답에 숫자 · 단정 ·
+         절판 말이 없나 · (브라우저) 수업 화면이 서고 「보기」 로 화법 노트가 펴지고 퀴즈가 채점되나
    ⚠ 파일만 엽니다 — 바깥(글꼴 포함)을 막고 잽니다. 글꼴이 안 와도 한 화면에 서야 합니다.
    ══════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -89,6 +91,14 @@ const badCard = A.ORDER.filter(k => { const c = A.card(k); return !c || c.pts.le
 is(badCard.length === 0, '카드마다 질문 둘 · 「?」 로 끝남 · 숫자(답) 없음' + (badCard.length ? ' — ' + badCard.join(',') : ''));
 is(!/<script[^>]+html2canvas/.test(df), '상담 덱이 열 때 이미지 도구를 안 부른다 — 누를 때만');
 
+console.log('[11] 트랙 수업 (정적)');
+const badL = A.ORDER.filter(k => { const L = A.LESSONS[k]; return !L || L.obj.length !== 3 || L.quiz.length !== 2 || L.quiz.some(q => !(q[2] >= 0 && q[2] < q[1].length) || !q[3]); });
+is(badL.length === 0, '트랙마다 거절 셋 · 퀴즈 둘 · 정답이 보기 안' + (badL.length ? ' — ' + badL.join(',') : ''));
+const ansTxt = A.ORDER.map(k => A.LESSONS[k].obj.map(o => o[1]).join(' ')).join(' ');
+/* 「15분이면 돼요」 는 만남 길이 약속이지 금액 · 수익이 아니라 뺍니다 — 헛것 금지(8번) */
+is(!/\d/.test(ansTxt.replace(/15분/g, '')), '거절 대답에 금액 · 수익 · 한도 숫자를 안 적었다');
+is(!/무조건|반드시 오릅|확정 수익|지금 안 하면|원금 보장/.test(ansTxt), '거절 대답에 단정 · 절판 말이 없다');
+
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { is(false, 'playwright 가 없습니다'); return done(); }
   const b = await chromium.launch(); const errs = [];
@@ -146,6 +156,18 @@ is(!/<script[^>]+html2canvas/.test(df), '상담 덱이 열 때 이미지 도구�
   is(over.length === 0, '열세 장 모두 세로 360×640 안에 서고 이름이 없다' + (over.length ? ' — ' + over.join(',') : ''));
   is(await pc.evaluate(() => !window.html2canvas), '카드를 열기만 해서는 이미지 도구를 안 불렀다');
   await pc.close();
+  console.log('[11] 트랙 수업 (브라우저)');
+  const pl = await b.newPage({ viewport: { width: 1280, height: 800 } }); pl.on('pageerror', e => errs.push(e.message));
+  await pl.route('**://**', r => /^file:/.test(r.request().url()) ? r.continue() : r.abort());
+  await pl.goto('file://' + DF); await pl.waitForTimeout(300);
+  await pl.evaluate(() => { open_('hr', 2); openLesson(); }); await pl.waitForTimeout(100);
+  const L1 = await pl.evaluate(() => ({ items: document.querySelectorAll('#lsOv .ls-item').length, hidden: [...document.querySelectorAll('#lsOv .ls-a')].every(x => x.hidden) }));
+  is(L1.items === 10 && L1.hidden, `수업 화면 — 롤플레이 다섯 · 거절 셋 · 퀴즈 둘(${L1.items}칸) · 처음엔 답이 접혀 있다`);
+  await pl.click('#lsOv .ls-rev'); 
+  is(await pl.evaluate(() => !document.querySelector('#lsOv .ls-a').hidden && /🗣/.test(document.querySelector('#lsOv .ls-a').innerText)), '「보기」 를 누르면 그 장의 화법 노트가 펴진다');
+  await pl.click('#lsOv [data-qi="0"] .ls-opts button >> nth=0'); await pl.click('#lsOv [data-qi="1"] .ls-opts button >> nth=0');
+  is(/퀴즈 1 \/ 2 맞힘/.test(await pl.evaluate(() => document.getElementById('lsScore').textContent)), '퀴즈가 채점된다(하나 틀리면 1 / 2)');
+  await pl.close();
   is(errs.length === 0, '안 터졌다' + (errs.length ? ' — ' + errs[0] : ''));
   await b.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });
