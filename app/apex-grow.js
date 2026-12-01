@@ -245,6 +245,90 @@ var GR_CUST=[
    {go:'endorse',d:'계약 변경 — 필요서류 · 고객 안내문'},
    {go:'car_fault',d:'자동차사고 — 고객에게 건네는 안내문 인쇄'}]}
 ];
+/* ── 📚 전체 과목 (판 X644) — 사장님 말씀 2026-12-01 「공부도 마찬가지로 공부할 수 있는 부분들을 모두 깔끔하게 정리해줘」 ──
+   한 길(레벨 순서)과 따로, <b>공부할 수 있는 것 전부</b>를 과목으로 한 번에. 같은 화면이 두 과목에 서지 않습니다.
+   ★ 체크는 한 길과 <b>같은 자리</b>(grState · go:id · acad:L) — 여기서 ✓ 하면 한 길에도 ✓. 새 저장 없음.
+   ★ 이름 · 그림은 메뉴 표(TABS)에서 · 못 여는 화면은 안 섬(navItemOf) · 교재 장 이름은 GR_ACAD 그대로.
+   ★ 한 줄 설명은 그 화면이 하는 일 — 숫자 없음. */
+var GR_SUBJ=[
+ {e:'📱',t:'앱 다루기',s:'어디에 무엇이 있나 — 처음 일주일',it:[
+   ['manual','앱 전체 지도 — 외우지 말고 어디 있는지만'],
+   ['apexmaster','하루 한 장씩 실제로 만들어 보는 14일'],
+   ['phone_app','폰 홈 화면에 앱처럼 깔기'],
+   ['apexmap','자비스에게 묻기 · 앱 전체 지도']]},
+ {e:'💬',t:'화법 · 세일즈',s:'첫 연락부터 소개까지 — 할 말',it:[
+   ['talkbook','첫 연락부터 소개까지 — 단계마다 대본 · 니즈환기 · 질문 · 거절 · 카톡 · 연습'],
+   ['ta_say','화제별 전화 대본 — 여는 말부터 못 정하실 때까지'],
+   ['ta_script','통화 5단계 · 롤플레잉 카드 · 평가표'],
+   ['ta_train','신입 TA — 무사고 할인 · 보장분석 DB 6단계'],
+   ['silson5','30초 TA · 5세대 실비 · 무사고 할인'],
+   ['rej_gym','거절에 익숙해지는 10일'],
+   ['mikki_talk','작은 담보로 대화를 여는 책 — 니즈환기 4단계'],
+   ['fp_talk','재무설계 실전화법서 서른 장 — SPIN · 비유 · 거절 20 · 60분 대본'],
+   ['saybook','상황별로 보낼 문자 · 카톡'],
+   ['jiin_grow','지인 명단으로 걷는 8주']]},
+ {e:'📕',t:'보험 지식',s:'담보 · 약관 · 질병 — 교재 한 권과 찾아보기',acad:['L0','L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','TEST','CASE'],it:[
+   ['bohum','교재 첫 화면 — 성장 경로 · 현장 과제 · 통독'],
+   ['dz_guide','질병마다 원인 · 치료 · 그때 열리는 담보 · 화법'],
+   ['ref_kcd','질병코드로 특약 범위 찾기'],
+   ['ref_surgery','수술명으로 분류 찾기'],
+   ['treatpay','암 · 뇌 · 심장 — 어느 담보에서 나오나']]},
+ {e:'🧭',t:'이번 달 상품',s:'매달 바뀌는 것 — 소식지 · 약관 · 상품마다 5분 화법',it:[
+   ['insight','이번 달 결론 · 추천 순위 · 약관 비교 · 🎙 상품마다 5분 화법'],
+   ['biz_news','정책 · 상품 뉴스']]},
+ {e:'💰',t:'재무 · 연금 · 세금',s:'보장 다음의 대화',it:[
+   ['fp_deck','재무 · 보장 상담 덱'],
+   ['finance','연금 · 노후 · 목돈 · 현금흐름 · 상속 발표 덱'],
+   ['calc','실무 계산기'],
+   ['biz_tax','세금 컨설팅'],
+   ['biz_retire','퇴직금 · 연금 · IRP'],
+   ['inv_fund','펀드 관리']]},
+ {e:'📈',t:'과정 · 진도',s:'스스로 재는 곳',it:[
+   ['academy','90일 아카데미 — 주간 실행 · 졸업 기준'],
+   ['ckboard','오늘 할 일 체크 — 스스로 재는 하루'],
+   ['growboard','팀이 어디서 새는지 · 잘하는 사람과 무엇이 다른지'],
+   ['mycoach','받은 코칭에 답하고 정리하기'],
+   ['academy_notion','노션 교육 자료']]},
+ {e:'🎤',t:'리더 · 강사',s:'내가 걸어온 길을 팀에',it:[
+   ['bcd_lec','B · C · D 영업 강의 — 강사 대본'],
+   ['educal','교육 캘린더 — 주간 · 팀별 교육'],
+   ['branch_coach','팀 코칭'],
+   ['teamhub','오늘 체크 · 이번 주 · 업무 루트'],
+   ['emcenter','팀 업적 · 시책 · 주간 마감']]}
+];
+function grAllRows(S){
+  var out=[],i,it,a;
+  for(i=0;i<(S.it||[]).length;i++){
+    it=(typeof navItemOf==='function')?navItemOf(S.it[i][0]):null;
+    if(it)out.push({k:'go:'+S.it[i][0],ic:it.icon||'•',n:it.title||S.it[i][0],d:S.it[i][1],open:"grOpen('go','"+S.it[i][0]+"')"});
+  }
+  if(S.acad&&typeof navItemOf==='function'&&navItemOf('bohum'))
+    for(i=0;i<S.acad.length;i++){ a=S.acad[i]; if(GR_ACAD[a])out.push({k:'acad:'+a,ic:'📕',n:'교재 '+(/^L\d/.test(a)?a+' · ':'')+GR_ACAD[a],d:'',open:"grOpen('acad','"+a+"')"}); }
+  return out;
+}
+function grAllHtml(){
+  var v=grState(),h='',tot=0,dn=0,i,j,S,L,n;
+  var blocks=[];
+  for(i=0;i<GR_SUBJ.length;i++){
+    S=GR_SUBJ[i]; L=grAllRows(S); if(!L.length)continue;
+    n=0; for(j=0;j<L.length;j++)if(v.done[L[j].k])n++;
+    tot+=L.length; dn+=n;
+    var open=!!(GR.subj&&GR.subj[i]);
+    blocks.push('<div class="t-card gr-subj'+(open?' on':'')+'"><button type="button" class="gr-subj-h" onclick="grSubj('+i+')">'+
+      '<span class="e">'+S.e+'</span><span class="tt"><b>'+osEsc(S.t)+'</b><i>'+osEsc(S.s)+'</i></span>'+
+      '<span class="gr-pill">'+n+' / '+L.length+'</span><span class="ar">'+(open?'▲':'▼')+'</span></button>'+
+      (open?'<div class="gr-subj-b">'+L.map(function(x){ var on=!!v.done[x.k];
+        return '<div class="gr-step'+(on?' on':'')+'"><button type="button" class="gr-ck" aria-label="'+(on?'끝냄 취소':'끝냈어요')+'" onclick="grTick(\''+x.k+'\')">'+(on?'✓':'')+'</button>'+
+          '<button type="button" class="gr-sb" onclick="'+x.open+'"><span class="n">'+osEsc(x.ic)+' '+osEsc(x.n)+'</span>'+(x.d?'<span class="d">'+osEsc(x.d)+'</span>':'')+'</button></div>';
+      }).join('')+'</div>':'')+'</div>');
+  }
+  h+='<div class="t-card"><div class="gr-hd">📚 공부할 수 있는 것 전부<span class="gr-pill">'+dn+' / '+tot+'</span></div>'+
+     '<div class="gr-goal">과목을 누르면 펼쳐져요. 순서대로 걷고 싶으면 <b>🪜 한 길</b>, 여기는 <b>빠진 곳 없이 한눈에</b>. 체크는 한 길과 같은 자리라 어디서 해도 같이 올라가요.</div>'+
+     '<div class="gr-allbar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div></div>';
+  return h+blocks.join('')+
+    '<div class="gr-foot">체크는 이 기기에만 남습니다. 못 여는 화면(등급)은 서지 않습니다. 이번 달 상품은 매달 바뀌니 「끝」 이 아니라 달마다 다시 봅니다.</div>';
+}
+function grSubj(i){ GR.subj=GR.subj||{}; GR.subj[i]=!GR.subj[i]; grPaint(); }
 /* 고객 앞에 꺼내지 않는 것 — 까닭과 함께 */
 var GR_CUST_NO=[
  '🧭 <b>상품전략기</b> — GA 소식지를 읽은 것입니다. 그 화면에 「판매인 교육용 · 고객 제시 불가」 라고 적혀 있습니다.',
@@ -385,6 +469,15 @@ function grCss(){
     '.gr-seg button{flex:1;min-height:44px;border:0;border-radius:14px;background:none;font-family:inherit;'+
       'font-size:var(--t5);font-weight:800;color:var(--t-sub);cursor:pointer}'+
     '.gr-seg button.on{background:var(--t-point);color:#fff}'+
+    '.gr-subj{padding:0;overflow:hidden}.gr-subj-h{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:12px 14px;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}'+
+    '.gr-subj-h .e{font-size:22px;flex:none}.gr-subj-h .tt{flex:1;min-width:0}.gr-subj-h .tt b{display:block;font-size:16px;color:var(--t-ink)}.gr-subj-h .tt i{display:block;font-style:normal;font-size:12.5px;color:var(--t-sub);margin-top:2px}'+
+    '.gr-subj-h .ar{flex:none;color:var(--t-sub3,#B0B8C1);font-size:12px}.gr-subj-b{padding:0 14px 12px}'+
+    '.gr-subj-b .gr-step{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--t-line-2)}'+
+    '.gr-ck{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--t-line);background:var(--t-card);font-size:18px;font-weight:800;color:var(--t-pos);cursor:pointer}'+
+    '.gr-step.on .gr-ck{background:var(--t-pos-l);border-color:transparent}.gr-sb{flex:1;min-width:0;min-height:44px;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer;padding:2px 0}'+
+    '.gr-sb .n{display:block;font-size:15px;font-weight:700;color:var(--t-ink)}.gr-step.on .gr-sb .n{color:var(--t-sub)}.gr-sb .d{display:block;font-size:12.5px;color:var(--t-sub);margin-top:2px;line-height:1.5}'+
+    '.gr-allbar{height:8px;border-radius:8px;background:var(--t-bg-2);overflow:hidden;margin-top:10px}.gr-allbar i{display:block;height:100%;background:var(--t-point);border-radius:8px}'+
+    '@media(max-width:420px){.gr-seg{flex-wrap:wrap}.gr-seg button{flex:1 1 45%}}'+
     '.gr-seg button i{display:block;font-style:normal;font-size:var(--t6);font-weight:600}'+
     '.gr-lad{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}'+
     '.gr-lad button{flex:1 0 auto;min-width:92px;min-height:56px;border:1px solid var(--t-line);border-radius:14px;'+
@@ -488,13 +581,14 @@ function grPaint(){
   grAfter();
 }
 function grInnerHtml(){
-  var T=[['path','🪜 한 길','순서대로 · 교육'],['know','🧰 매번','찾아 쓰기'],['cust','🤝 고객 앞','같이 보기']],i,h='<div class="gr-seg" role="tablist">';
+  var T=[['path','🪜 한 길','순서대로 · 교육'],['know','🧰 매번','찾아 쓰기'],['cust','🤝 고객 앞','같이 보기'],['all','📚 전체 과목','빠짐없이 한눈에']],i,h='<div class="gr-seg" role="tablist">';
   for(i=0;i<T.length;i++)
     h+='<button type="button" role="tab" class="'+(GR.tab===T[i][0]?'on':'')+'" onclick="grTab(\''+T[i][0]+'\')">'+
        T[i][1]+'<i>'+T[i][2]+'</i></button>';
   h+='</div>';
   if(GR.tab==='know')return h+grKnowHtml();
   if(GR.tab==='cust')return h+grCustHtml();
+  if(GR.tab==='all')return h+grAllHtml();
   return h+grPathHtml();
 }
 
