@@ -58,6 +58,7 @@ function scan(k) {
   const port = srv.address().port;
   const br = await chromium.launch();
   const pg = await br.newPage({ viewport: { width: 1400, height: 900 } });
+  await pg.route('**://**', r => /^http:\/\/127\.0\.0\.1/.test(r.request().url()) || /^(about|data|blob):/.test(r.request().url()) || /^https:\/\/cdn\.jsdelivr\.net\/npm\/pretendard/.test(r.request().url()) ? r.continue() : r.abort());   /* 바깥은 끊음(check-netblock) — 글꼴만 받음: 넘침은 실제 글꼴(Pretendard)로 재야 맞다 */
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e).slice(0, 160)));
   const base = 'http://127.0.0.1:' + port + '/app/ba-report.html';
