@@ -2341,9 +2341,9 @@ var STD=[
      이름 맞추기는 위에서부터라 「통합암진단비」 가 일반암의 「암진단비」 에 먼저 걸리지 않게 <b>맨 위</b>에 둡니다. */
   {k:'cancerI',n:'통합암 진단비 (부위마다 · 전이 포함)',s:'통합암 진단비',u:'L',std:0,syn:['통합암','부위별암','계속받는암']},
   {k:'cancer', n:'일반암 (최초 1회)',u:'L',std:5000,syn:['일반암','악성신생물','암진단비','암진단급여금'],not:['유사','소액','제자리','경계성','갑상선','재진단','전이','통원','입원','수술']},
-  {k:'cancerH',n:'고액암 (위·폐·간·췌 등)',u:'L',std:3000,syn:['고액암','특정암','5대암','뇌암','혈액암','백혈병']},
-  {k:'cancer2',n:'유사암 (각각 1회)',u:'L',std:1000,syn:['유사암','소액암','제자리암','경계성종양','갑상선암','기타피부암']},
-  {k:'cancerR',n:'재진단암 · 재발암',u:'L',std:3000,syn:['재진단암','재발암','2차암']},
+  {k:'cancerH',n:'고액암 (위·폐·간·췌 등)',u:'L',std:3000,syn:['고액암','특정암','5대암','뇌암','혈액암','백혈병'],not:['수술','치료','표적','약물']},   /* 판 X628 — 「특정암수술」 이 고액암 진단비로 갔다 */
+  {k:'cancer2',n:'유사암 (각각 1회)',u:'L',std:1000,syn:['유사암','소액암','제자리암','경계성종양','갑상선암','갑상샘암','기타피부암','점막내암']},
+  {k:'cancerR',n:'재진단암 · 재발암',u:'L',std:3000,syn:['재진단암','재발암','2차암','이차암']},
   {k:'cancerM',n:'전이암',u:'L',std:3000,syn:['전이암','원격전이']}
  ]},
  {big:'3대질병 의료보장',mid:'암 치료비',ic:'💊',c:'#DB7C4A',part:'chest',rows:[
@@ -2356,7 +2356,7 @@ var STD=[
   {k:'robotS', n:'암 로봇수술비 (다빈치 등)',s:'암 로봇수술',u:'L',std:0,syn:['로봇수술','다빈치']},
   {k:'cantxN', n:'비급여 암 주요치료비 (수술/약물/방사선)',s:'비급여 암주요치료비',u:'L',std:0,
    syn:['비급여암주요치료비','암주요치료비(비급여','비급여암주요','본인부담포함)암주요치료비','비급여(전액본인부담']},
-  {k:'cantx',  n:'암 주요치료비 (급여 · 수술/약물/방사선)',s:'급여 암주요치료비',u:'L',std:3000,syn:['암주요치료비','주요치료비','하이클래스'],not:['비급여']},
+  {k:'cantx',  n:'암 주요치료비 (급여 · 수술/약물/방사선)',s:'급여 암주요치료비',u:'L',std:3000,syn:['암주요치료비','주요치료비','암특정치료비'],not:['비급여','순환계','뇌혈관','심혈관','심장']},
   {k:'target', n:'표적항암 약물허가 치료비',u:'L',std:3000,syn:['표적항암','표적항암약물','표적치료']},
   {k:'immuno', n:'면역항암 치료비',u:'L',std:3000,syn:['면역항암','면역치료','키트루다','옵디보']},
   {k:'antican',n:'항암방사선 치료비',u:'L',std:1000,syn:['항암방사선','방사선치료'],not:['표적','약물']},
@@ -2379,7 +2379,7 @@ var STD=[
  ]},
  {big:'3대질병 의료보장',mid:'심장',ic:'❤️',c:'#E05B5B',part:'heart',rows:[
   {k:'heartA',n:'심혈관질환 진단',    cov:100,u:'L',std:2000,syn:['심혈관질환','특정심장'],not:['수술','허혈','주요치','통합치']},
-  {k:'heart', n:'허혈성심장질환 진단',cov:60, u:'L',std:2000,syn:['허혈성심장','허혈성 심장'],not:['수술']},
+  {k:'heart', n:'허혈성심장질환 진단',cov:60, u:'L',std:2000,syn:['허혈성심장','허혈성 심장','허혈심장'],not:['수술']},
   {k:'mi',    n:'급성심근경색 진단',  cov:9,  u:'L',std:2000,syn:['급성심근경색','심근경색']},
   {k:'heartOp',n:'심혈관 수술비',u:'L',std:1000,syn:['허혈성심장질환수술','심혈관수술','심장수술']},
   {k:'arrhy', n:'기타 심장부정맥',u:'L',std:500,syn:['부정맥']},
@@ -2396,7 +2396,7 @@ var STD=[
   {k:'circS',n:'순환계질환 수술비',u:'L',std:2000,syn:['순환계질환수술','심뇌혈관수술','뇌심혈관수술']},
   {k:'circT',n:'혈전용해 · 색전제거 치료비',u:'L',std:1000,syn:['혈전용해','색전제거','혈전제거']},
   {k:'stent',n:'스텐트 · 개두술 (관혈)',u:'L',std:2000,syn:['스텐트','관상동맥중재','개두술','관혈수술']},
-  {k:'icuC', n:'순환계 중환자실 입원',u:'D',std:20,syn:['중환자실입원','ICU']}
+  {k:'icuC', n:'순환계 중환자실 입원',u:'D',std:20,syn:['순환계중환자실','심뇌혈관중환자실','뇌심혈관중환자실']}
  ]},
  {big:'3대질병 의료보장',mid:'수술비',ic:'💉',c:'#B45309',part:'arm',rows:[
   {k:'surg',  n:'질병 수술비',u:'L',std:30,syn:['질병수술'],not:['종','특정']},
@@ -2432,7 +2432,7 @@ var STD=[
  {big:'생활 보장',mid:'골절 · 화상',ic:'🦴',c:'#7C6A55',part:'arm',rows:[
   {k:'fracS',n:'골절 수술비',            u:'L',std:0,syn:['골절수술','골절(치아파절제외)수술']},
   {k:'cast', n:'깁스 치료비',            u:'L',std:0,syn:['깁스','기브스','부목치료']},
-  {k:'frac', n:'골절 진단비 (치아파절 제외)',s:'골절 진단비',u:'L',std:0,syn:['골절진단','골절(치아파절제외)','5대골절','골절'],not:['수술','깁스']},
+  {k:'frac', n:'골절 진단비 (치아파절 제외)',s:'골절 진단비',u:'L',std:0,syn:['골절진단','골절(치아파절제외)','5대골절','골절'],not:['수술','깁스','부목','기브스']},
   {k:'burnS',n:'화상 수술비',            u:'L',std:0,syn:['화상수술']},
   {k:'burn', n:'화상 진단비 (중증화상 포함)',s:'화상 진단비',u:'L',std:0,syn:['화상진단','중증화상','심재성','화상'],not:['수술']}
  ]},
@@ -2454,21 +2454,25 @@ var ROW={},NAME={},SNAME={},UNIT={},SSTD={},COV={},MID={},MIC={};
 var UNIT_LB={L:'만원',D:'/일',M:'/월',A:'한도'},UNIT_FULL={L:'목돈',D:'하루',M:'매달',A:'한도'};
 /* 이름 맞추기 — KB 표준담보명·원문명 어느 쪽이 와도 */
 function mapName(name){
-  var T=(''+name).replace(/\s+/g,''),i,j,q;
+  /* 판 X628 — <b>가장 긴 이름표</b>가 이긴다. 예전엔 표 위에서부터 처음 맞는 것을 골라 「허혈성심장질환수술」 이 「허혈성심장」(진단)에
+     먼저 걸려 수술비가 진단비로 갔다(빼는 낱말 창이 짧아 「수술」 도 못 봤다). 창을 넓히면 「질병수술비(상급종합병원)」 의 「종」 이
+     「1~5종」 빼는 낱말에 걸려 다른 곳이 틀어진다 — 그래서 창은 그대로 두고, 더 길게(더 자세히) 맞는 칸을 고른다. 길이가 같으면 표 위쪽. */
+  var T=(''+name).replace(/\s+/g,''),i,j,q,best=null,bl=0;
   for(i=0;i<STD.length;i++)for(j=0;j<STD[i].rows.length;j++){
     var r=STD[i].rows[j];
     for(q=0;q<(r.syn||[]).length;q++){
-      var idx=T.indexOf((''+r.syn[q]).replace(/\s+/g,''));
-      if(idx<0)continue;
+      var sy=(''+r.syn[q]).replace(/\s+/g,''),idx=T.indexOf(sy);
+      if(idx<0||sy.length<=bl)continue;
       if(r.not){
-        var head=T.slice(Math.max(0,idx-7),idx+8),z,bad=false;
+        /* 빼는 낱말 창 — 이름표 길이만큼 뒤로(「골절(치아파절제외)깁스」 의 깁스) · 짧은 이름표는 예전 그대로 8자 */
+        var head=T.slice(Math.max(0,idx-7),idx+Math.max(8,sy.length+4)),z,bad=false;
         for(z=0;z<r.not.length;z++)if(head.indexOf(r.not[z])>=0){bad=true;break;}
         if(bad)continue;
       }
-      return r.k;
+      best=r.k;bl=sy.length;
     }
   }
-  return null;
+  return best;
 }
 /* 사건 — 그 사건에서 열리는 담보만 */
 var EVENTS=[
@@ -3055,6 +3059,8 @@ function renderIn(){
      원본에서 한 번 채운다.</b> 안 그러면 다시 올리기 전까지 「앞으로 낼
      돈」이 계속 안 뜬다. 손으로 적어 두신 값은 안 건드린다. */
   try{ kbBackfill(); }catch(e){}
+  /* 판 X628 — 예전 규칙으로 넣어 둔 KB 계약을 새 규칙으로(손대지 않은 계약만) */
+  try{ var _rm=kbRemap(); if(_rm&&typeof toast==='function')setTimeout(function(){toast('KB 계약 '+_rm+'건의 담보 칸을 바로잡았습니다 — 순환계 · 암 치료비 · 수술/진단 구분',6000);},400); }catch(e){}
   /* ★ 판 X541 — 사장님 말씀 2026-11-24 「파일로저장 옆에 원래 <b>고객 파일에 저장</b>
      있었는데 그 칸 다시 확인」. 워크스페이스 밖에서 열면 이 단추를 <b>아예 숨기고</b>
      있었습니다 — 사장님 눈에는 「있던 칸이 없어졌다」 로 보입니다.
@@ -3777,15 +3783,80 @@ function kbYears(payTerm,term,age){
   }
   return null;
 }
+/* ══ 판 X628 — KB 담보를 어느 칸에 넣나 ══════════════════════════════════════════════
+   사장님 말씀 (2026-11-29) 「금액이 안맞는 부분이 많아 ppt에서, 특히 순환계 / 암주요치료비 / 비급여암주요치료비등 제대로 고쳐서」.
+   예전엔 KB 의 <b>큰 분류(std)</b> 를 먼저 믿었다 — 「기타 인보험(정액)담보」 · 「혈전용해치료비」 · 「뇌혈관질환수술」 처럼 넓은 분류라
+   실제 보장분석 17부에서: 특정순환계(수술 · 중환자실 · 혈전제거)가 <b>순환계 진단비</b>로(2,200만원), 급성심근경색 혈전용해가 <b>뇌</b> 혈전으로,
+   심뇌혈관 주요치료가 <b>뇌혈관 수술비</b>로, 허혈성심장질환수술이 <b>허혈성 진단비</b>로, 특정암수술이 <b>고액암 진단비</b>로,
+   상해 · 질병 중환자실 일당이 <b>순환계</b> 중환자실로 갔다 → 발표 「기준의 몇 배」 · 목돈 합계가 부풀었다.
+   ■ 이제 담보 이름(raw)을 제안서와 <b>같은 규칙(ppRule)</b> 으로 먼저 본다. 이름으로 칸을 못 정하면 그때 큰 분류.
+   ■ 큰 분류가 「혈전용해」 면 이름에서 어느 쪽 병인지만 본다(「급성심근경색증(I21)」 은 진단비가 아니라 심장 혈전 치료).
+   ■ 이미 넣어 둔 고객은 kbRemap 이 <b>손대지 않은 계약만</b> 다시 맞춘다.                                          */
+var KB_MAP_V='X628';
+function kbClot(raw){var t=(''+(raw||'')).replace(/\s+/g,'');
+  if(/뇌|I6[0-9]/.test(t))return 'brainT';if(/심|허혈|I2[0-5]/.test(t))return 'heartTx';return 'circT';}
+/* 같은 갈래 — 이름은 <b>같은 갈래 안에서만</b> 큰 분류를 고쳐 쓴다(암 진단 · 암 치료 · 순환계 · 중환자실).
+   ⚠ 이름을 무조건 먼저 믿으면 「질병수술비(1~8종)」 → 질병수술 · 「암직접치료통원특약」 → 암주요치료비 · 종신보험 사망보험금 빠짐 ·
+     「상해사망 고도후유장해」 → 후유장해처럼 오히려 틀렸다(보장분석 17부 전·후 비교로 확인). 갈래가 다르면 KB 큰 분류를 믿는다. */
+var KB_FAM={cancer:'cd',cancerH:'cd',cancer2:'cd',cancerI:'cd',cancerR:'cd',cancerM:'cd',
+  cantx:'ct',cantxN:'ct',target:'ct',immuno:'ct',antican:'ct',anticanD:'ct',proton:'ct',radIM:'ct',robotS:'ct',canSurg:'ct',
+  circD:'cv',circS:'cv',circT:'cv',cvTx:'cv',brainT:'cv',brainTx:'cv',heartTx:'cv',heartOp:'cv',brainS:'cv',
+  brain:'cv',stroke:'cv',brainh:'cv',braini:'cv',heart:'cv',heartA:'cv',mi:'cv',icuC:'icu',icu:'icu'};
+function kbKeyOf(std,raw){
+  var st=(''+(std||'')).replace(/\s+/g,'');
+  if(/혈전용해/.test(st))return kbClot(raw);
+  var old=mapName(std||''),r=ppRule(raw||'');
+  if(!r.k&&r.d&&/^(similar|hormone|cart)$/.test(r.d))return '';  /* 유사암 치료 · 호르몬 · 카티 — 제안서처럼 칸에 안 넣는다(참고) */
+  if(!old)return r.k||ppRule(std||'').k||mapName(raw||'')||'';   /* 큰 분류로 못 정하면(「기타 인보험」 등) 이름으로 — 자세한 규칙(ppRule) 먼저 */
+  if(r.k&&KB_FAM[r.k]&&KB_FAM[r.k]===KB_FAM[old])return r.k;    /* 같은 갈래 안에서는 이름이 더 자세하다 */
+  return old;
+}
+/* 예전(판 X628 앞) 칸 정하기 — 이미 넣어 둔 계약이 <b>손대지 않은 그대로인지</b> 알아보는 데만 쓴다 */
+var KB_OLD_SYN={cantx:['암주요치료비','주요치료비','하이클래스'],heart:['허혈성심장','허혈성 심장'],icuC:['중환자실입원','ICU']};
+var KB_OLD_NOT={cantx:['비급여']};
+function kbOldName(name){
+  var T=(''+name).replace(/\s+/g,''),i,j,q;
+  for(i=0;i<STD.length;i++)for(j=0;j<STD[i].rows.length;j++){
+    var r=STD[i].rows[j],sy=KB_OLD_SYN[r.k]||r.syn||[],nt=KB_OLD_NOT[r.k]||r.not;
+    for(q=0;q<sy.length;q++){var idx=T.indexOf((''+sy[q]).replace(/\s+/g,''));if(idx<0)continue;
+      if(nt){var head=T.slice(Math.max(0,idx-7),idx+8),z,bad=false;for(z=0;z<nt.length;z++)if(head.indexOf(nt[z])>=0){bad=true;break;}if(bad)continue;}
+      return r.k;}
+  }
+  return null;
+}
+function kbCovOf(c,fn,one){var cov={},j,seen={};for(j=0;j<(c.covs||[]).length;j++){var v=c.covs[j],k=fn(v);if(!k)continue;var m=kbMan(v.won);if(m===null)continue;
+  if(one){var sk=k+'|'+(v.raw||'')+'|'+v.won;if(seen[sk])continue;seen[sk]=1;}
+  cov[k]=String((num(cov[k])||0)+m);}return cov;}
+function kbSame(a,b){var k,x=a||{},y=b||{};for(k in x)if(num(x[k])!==num(y[k]))return false;for(k in y)if(num(x[k])!==num(y[k]))return false;return true;}
+function kbRemap(){
+  var K=S.kbRaw;if(!K||!K.contracts||!K.contracts.length||S.kbMapV===KB_MAP_V)return 0;
+  var used={},n=0,kept=0;
+  S.before.forEach(function(pol){
+    if(!pol.kb)return;var i,c=null;
+    for(i=0;i<K.contracts.length;i++){if(used[i])continue;var x=K.contracts[i];if((x.co||'')===(pol.co||'')&&(x.nm||'')===(pol.nm||'')){c=x;used[i]=1;break;}}
+    if(!c)return;
+    var old=kbCovOf(c,function(v){return kbOldName(v.std||v.raw)||kbOldName(v.raw);}),neu=kbCovOf(c,function(v){return kbKeyOf(v.std,v.raw);},1);
+    if(kbSame(old,neu))return;
+    if(!kbSame(pol.cov,old)){kept++;return;}   /* 손으로 고친 계약은 그대로 둔다 */
+    var was=JSON.stringify(pol.cov);pol.cov=neu;
+    if(pol.act==='endo'&&JSON.stringify(pol.cov2||{})===was)pol.cov2=JSON.parse(JSON.stringify(neu));
+    n++;
+  });
+  S.kbMapV=KB_MAP_V;S.kbRemapInfo={n:n,kept:kept};save();
+  return n;
+}
 function kbApply(K,fname){
   var added=0,pols=0,no=0,noTerm=0,noStart=0,derived=0,lump=0,i,j;
   var age=(K.person&&K.person.age)||null;
   for(i=0;i<K.contracts.length;i++){
-    var c=K.contracts[i],cov={},n=0;
+    var c=K.contracts[i],cov={},n=0,once={};
     for(j=0;j<(c.covs||[]).length;j++){
-      var v=c.covs[j],key=mapName(v.std||v.raw)||mapName(v.raw);
+      var v=c.covs[j],key=kbKeyOf(v.std,v.raw);
       if(!key){no++;continue;}
       var m=kbMan(v.won);if(m===null)continue;
+      /* 판 X628 — KB 는 한 담보를 분류마다 또 적는다(「無재해사망특약 3억」 이 상해사망 · 상해80%후유장해 두 줄). 같은 칸으로 오면 한 번만 —
+         두 번 더하면 상해사망 6억이 된다. 다른 칸(뇌졸중 · 심근경색 · 암)으로 가는 것은 그대로 각각(그 병마다 나오는 돈이다) */
+      var ok1=key+'|'+(v.raw||'')+'|'+v.won;if(once[ok1])continue;once[ok1]=1;
       cov[key]=(num(cov[key])||0)+m;n++;
     }
     /* 가입일자와 납입기간을 <b>넣는다</b> — 이게 없으면 「앞으로 낼 돈」이 안 선다 */
@@ -3801,7 +3872,7 @@ function kbApply(K,fname){
       premMan:once?'':(c.paidUp?'0':(kbMan(c.premWon)===null?'':kbMan(c.premWon))),premMan2:'',act:'keep',kb:true,cov:cov,cov2:{}});
     added+=n;pols++;
   }
-  S.kbRaw=K;S.kbInfo={file:fname,pols:pols,covs:added,no:no,noTerm:noTerm,noStart:noStart,derived:derived,lump:lump,
+  S.kbRaw=K;S.kbMapV=KB_MAP_V;S.kbInfo={file:fname,pols:pols,covs:added,no:no,noTerm:noTerm,noStart:noStart,derived:derived,lump:lump,
     person:(K.person&&K.person.name)||''};
   save();render();
 }
@@ -9534,12 +9605,24 @@ var PP_RULES=[
  [/(순환계|심뇌|뇌심|뇌[·∙ㆍ]?심장|뇌혈관|뇌졸중|심장|심혈관|심근경색).{0,12}(생활비|생활자금|생활보장|생활연금)/, 'bhLiv', 'cv-life'],
  [/암.{0,12}(생활비|생활자금|생활보장|생활연금)/, 'canLiv', 'cancer-life'],
  /* ── 유사암 치료 · 수술 — 칸이 없다(유사암 「진단」 만 칸이 있다) ── */
- [/(갑상선|기타피부|유사암|제자리|경계성)(?!.{0,2}제외).{0,24}(치료|수술|방사선|약물)/, '', 'similar'],   /* 판 X373 — 사전 id 는 유사암 그대로, 풀이는 ppExp 가 「치료비」 로 따로 (「유사암 진단비」 로 풀던 것) */
+ [/(?<!암\()(갑상선|갑상샘|기타피부|유사암|제자리|경계성|점막내)(?!.{0,4}(제외|포함)).{0,24}(치료|수술|방사선|약물)/, '', 'similar'],   /* 판 X628 — 「암(특정유사암포함)항암중입자」 는 유사암 치료가 아니다(포함 = 넓은 암) */   /* 판 X373 — 사전 id 는 유사암 그대로, 풀이는 ppExp 가 「치료비」 로 따로 (「유사암 진단비」 로 풀던 것) */
  /* ── 순환계 치료비 — 뇌 · 심장보다 먼저(「심뇌혈관」 안에 「뇌혈관」 이 들어 있다) ── */
- [/(뇌졸중|뇌경색|뇌혈관).{0,8}(혈전용해|혈전제거|혈전절제)/, 'brainT', 'cv-tx'],
+ /* 판 X628 — 다쳐서 생긴 뇌 · 내장 손상은 질병(뇌혈관) 칸이 아니다(「뇌,내장손상수술비」 가 뇌혈관 수술비로 갔다) */
+ [/상해성?.{0,2}뇌(출혈|손상)|뇌[,·]?내장손상|내장손상/, '', ''],
+ /* 「수술(혈전제거술 제외)」 은 수술이다 — 「혈전제거」 낱말에 끌려 혈전 칸으로 갔다 */
+ [/수술\(혈전(제거|용해|절제)술?제외\)/, 'circS', 'surg-c'],
+ /* 혈전 치료 — 어느 쪽 병인지 이름에 있으면 그쪽으로. 「(혈전용해치료시)(뇌혈관질환)」 · 「(심혈관,기타)」 가 한 칸(circT)에 더해져
+    뇌혈관에도 2천 · 심장에도 2천으로 셌다. 뇌 → 뇌 혈전(brainT) · 심장 → 심혈관 치료(heartTx) · 둘 다 아니면 순환계(circT) */
+ /* 판 X628 — 「뇌혈관·허혈성심장질환 특정치료비」 · 「뇌졸중·급성심근경색증 특정치료비」 는 뇌 · 심장 둘 다 — 뇌 칸(brainTx)만이 아니라 순환계 */
+ [/(뇌혈관|뇌졸중|뇌).{0,3}[·∙ㆍ,및]{1,2}.{0,3}(허혈성?심장|심근경색|급성심근|심장|심혈관).{0,14}(치료비|주요치료|통합치료|직접치료)/, 'cvTx', 'cv-tx'],
+ [/(뇌졸중|뇌경색|뇌혈관).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(뇌혈관|뇌졸중|뇌경색|I6[0-9])/, 'brainT', 'cv-tx'],
+ [/(심혈관|심장|심근경색|허혈|I2[0-5]).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(심혈관|심장|심근경색|허혈|I2[0-5])/, 'heartTx', 'cv-tx'],
  [/(혈전용해|혈전제거|혈전절제|색전제거)/, 'circT', 'cv-tx'],
  [/(스텐트|관상동맥중재|혈관중재|개두술)/, 'stent', 'cv-tx'],
- [/(순환계|심뇌혈관|뇌심혈관|뇌[·∙ㆍ]?심장|뇌심장|심뇌).{0,10}(주요치료|통합치료|직접치료|치료비|치료보장)/, 'cvTx', 'cv-tx'],
+ /* 판 X628 — 「특정순환계질환(주요손상및질환) 통합치료비」 처럼 사이가 길어도(10 → 16자) */
+ [/(순환계|심뇌혈관|뇌심혈관|뇌[·∙ㆍ]?심장|뇌심장|심뇌).{0,16}(주요치료|통합치료|직접치료|치료비|치료보장)/, 'cvTx', 'cv-tx'],
+ /* 일당이 아닌 순환계 중환자실(「특정순환계(중환자실)」 100만원 한 번)은 치료비 — 일당 칸에 넣으면 「하루 100만원」 이 된다 */
+ [/(순환계|심뇌혈관|뇌심혈관).{0,12}중환자실(?!.{0,6}(입원일당|입원비|일당))/, 'cvTx', 'cv-tx'],
  [/(뇌혈관|뇌졸중|뇌출혈|뇌경색).{0,10}(주요치료|통합치료|직접치료|치료비|치료보장)/, 'brainTx', 'cv-tx'],
  [/(심혈관|허혈성심장|심장질환|심근경색).{0,10}(주요치료|통합치료|직접치료|치료비|치료보장)/, 'heartTx', 'cv-tx'],
  /* ── 암 치료비 — 「비급여 · 전액본인부담」 이 붙으면 비급여 칸 ── */
@@ -9549,16 +9632,20 @@ var PP_RULES=[
  [/선별급여/, '', 'sel-pay'],
  [/(카티|CAR-?T)/i, '', 'cart'],
  [/호르몬.{0,6}(약물|치료)/, '', 'hormone'],
- [/표적항암/, 'target', 'target'],
- [/면역항암/, 'immuno', 'immune'],
+ /* 판 X628 — 방사선 종류를 표적보다 먼저: 「표적항암방사선치료비(항암양성자방사선)」 · 「(세기조절방사선)」 이 표적항암 약물로 갔다 */
  [/(양성자|중입자)/, 'proton', 'proton'],
  [/(세기조절|IMRT|토모테라피)/i, 'radIM', 'imrt'],
+ /* 「고액(표적)항암치료비」 · 「고액항암약물허가치료」 도 표적 */
+ [/표적.{0,3}항암|고액항암.{0,4}(약물)?허가|^고액항암치료/, 'target', 'target'],
+ [/면역항암/, 'immuno', 'immune'],
  [/(다빈치|로봇).{0,8}암|암.{0,8}(다빈치|로봇)/, 'robotS', 'robot'],
  [/다학제/, '', 'mdt'],
  [/색전술/, '', 'embo'],
  [/암.{0,10}(검사비|검사지원)/, '', 'cancer-test'],
  [/(비급여|전액본인부담).{0,20}암.{0,14}(주요치료|통합치료|직접치료|치료비|치료보장|치료지원)/, 'cantxN', 'nonpay'],
  [/암.{0,14}(주요치료|통합치료|직접치료|치료비|치료보장|치료지원).{0,24}(비급여|전액본인부담)/, 'cantxN', 'nonpay'],
+ /* 판 X628 — 「암 전액본인부담(비급여포함) 통합치료비」 — 「암」 과 「통합치료」 사이에 비급여가 낀 꼴(급여 칸으로 갔다) */
+ [/암.{0,6}(전액본인부담|비급여).{0,16}(주요치료|통합치료|직접치료|치료비)/, 'cantxN', 'nonpay'],
  [/항암방사선.{0,6}약물|항암약물.{0,6}방사선|항암방사선[·∙ㆍ]?약물/, 'antican', 'chemo'],
  [/항암방사선/, 'antican', 'chemo'],
  [/항암약물/, 'anticanD', 'chemo'],
@@ -9568,10 +9655,10 @@ var PP_RULES=[
  /* ── 암 진단 ── */
  [/(통합암|부위별암|기관별암|암\(?부위)/, 'cancerI', 'cancer-all'],
  [/암진단.{0,4}\(?유사암(을)?제외|일반암.{0,4}진단|^일반암|^암\([^()]*유사암[^()]*제외\)\s*진단/, 'cancer', 'cancer'],   /* 판 X606 — 한화 「암(4대유사암제외)진단비」 는 일반암 */
- [/(재진단암|재발암|계속받는암|두번째암)/, 'cancerR', 'cancer-re'],
+ [/(재진단암|재발암|계속받는암|두번째암|이차암|2차암)/, 'cancerR', 'cancer-re'],
  [/전이암/, 'cancerM', 'cancer-re'],
  [/(고액암|고액치료비암|특정고액|특정암진단)/, 'cancerH', 'cancer-high'],
- [/(유사암|갑상선암|기타피부암|제자리암|경계성종양)(?!.{0,2}제외).{0,10}진단/, 'cancer2', 'similar'],
+ [/(유사암|갑상선암|갑상샘암|기타피부암|제자리암|경계성종양|점막내암)(?!.{0,2}제외).{0,10}진단/, 'cancer2', 'similar'],
  /* ── 뇌 · 심장 진단 · 수술 · 중환자실 — 순환계(뇌+심장)를 먼저(「심뇌혈관」 안에 「뇌혈관」 이 있다) ── */
  [/(순환계|심뇌혈관|뇌심혈관).{0,6}수술/, 'circS', 'surg-c'],
  [/(순환계|심뇌혈관|뇌심혈관).{0,6}진단/, 'circD', ''],
@@ -9654,6 +9741,10 @@ function ppDict(id){
 /* 담보 이름 한 줄 → {k:칸, d:사전 id} */
 function ppRule(name){
   var t=(''+name).replace(/\s+/g,'').replace(/[Ⅰ]/g,'I').replace(/[Ⅱ]/g,'II').replace(/[Ⅲ]/g,'III');
+  /* 판 X628 — 「뇌혈관질환진단및2종치료비(뇌혈관질환진단비) 1천만원」 은 진단비다. 바깥 이름의 「치료비」 에 끌려 치료비 칸으로 갔다 —
+     묶음 이름 끝 괄호가 「…진단비」 면 괄호 안 이름으로 다시 본다 */
+  var pin=t.match(/\(([^()]*진단(비|급여금)?)\)$/);
+  if(pin&&/치료|및/.test(t.slice(0,pin.index))){var pr=ppRule(pin[1]);if(pr.k)return pr;}
   for(var i=0;i<PP_RULES.length;i++)if(PP_RULES[i][0].test(t))return {k:PP_RULES[i][1],d:PP_RULES[i][2]};
   var k=mapName(name);
   if(!k&&/암(진단비?)?$/.test(t)&&!/유사|갑상선|피부|제자리|경계성/.test(t))k='cancer';   /* 표 칸에 「암」 만 적힌 줄(사진에서 흔함) */
