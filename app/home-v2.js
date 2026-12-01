@@ -1821,7 +1821,7 @@
     st_cs: ['ref_underwrite', 'med_disclosure', 'ref_jeonsan', 'cs_gso'],
     st_cm: ['pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
-    talk: ['silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
+    talk: ['talkbook', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
     study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
     grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
     cust: ['clients', 'crm', 'rjnews', 'home', 'ckboard', 'myperf', 'mytodo', 'mycal'],
@@ -1910,7 +1910,7 @@
      열 수 없는 화면은 안 세웁니다. 이름·그림은 메뉴 표 그대로(여기 안 적음 · 5번). */
   var DOCK = {
     prod:  { e: '🧭', t: '상품전략', h: '이번 달 무엇을 들고 갈지', ids: ['insight', 'mikki_talk', 'mikki'], re: /상품전략|미끼|보험사 전산|상품 비교|보험료비교/ },
-    talk:  { e: '💬', t: '화법', h: '전화 · 만남 · 거절 · 재무설계에서 할 말', ids: ['mikki_talk', 'fp_talk', 'ta_script', 'ta_say', 'rej_gym'], re: /화법|대본|거절|스크립트|멘트|상담자료/ },
+    talk:  { e: '💬', t: '화법', h: '전화 · 만남 · 거절 · 재무설계에서 할 말', ids: ['talkbook', 'mikki_talk', 'fp_talk', 'ta_script', 'ta_say', 'rej_gym'], re: /화법|대본|거절|스크립트|멘트|상담자료/ },
     study: { e: '📚', t: '공부', h: '배우고 익히는 곳', ids: ['bohum', 'edu', 'academy', 'ta_train', 'bcd_lec', 'jiin_grow', 'educal', 'growboard'], re: /아카데미|교육|강의|공부|성장|교재|시험|사전/ }
   };
   function dockItems(k) {
@@ -1959,7 +1959,9 @@
   function talkSheet() {
     var A = T(function () { return g.APEX_STAGE; }, null);
     TXT = [];
-    var h = '<h1>💬 화법</h1><div class="sub">단계를 고르면 그대로 말할 문장이 나와요</div>' +
+    /* 📖 판 X643 — 맨 위에 「화법 한 권」(첫 연락 → 소개 · 니즈환기 · 질문 · 거절 · 심화 · 연습을 한 권에). 열 수 없으면 안 섬 */
+    var tbBtn = can('talkbook') ? '<button type="button" class="btn p" style="margin-top:10px" onclick="HOME_V2.close();go(\'talkbook\')">📖 화법 한 권 펴기 — 첫 연락부터 소개까지 · 심화 · 연습</button>' : '';
+    var h = '<h1>💬 화법</h1><div class="sub">단계를 고르면 그대로 말할 문장이 나와요</div>' + tbBtn +
       '<div class="tseg">' + TALK_TAB.map(function (x) { return '<button type="button" class="' + (TALKK === x[0] ? 'on' : '') + '" onclick="HOME_V2.talk(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>';
     var st = TALK_ST[TALKK], M = st && A ? T(function () { return A.of(st); }, null) : null;
     if (M && TALKK !== 'miss') {
