@@ -471,6 +471,7 @@ body.nomemo .memo{display:none}
       <p class="small" style="margin-top:10px">나누는 비율은 상담에서 함께 정하는 출발점이에요. 상품·보험료는 심사 결과에 따릅니다.</p>
     </div>
   </div>
+  <p class="small hostOn" style="margin:-4px 0 12px">🔗 계산기 메뉴 <b>STEP 3 처방</b>에 이 순서대로 「추천」 표시를 달았어요. 닫고 그 칸을 열면 자세한 셈이 나와요.</p>
   <div class="memo"><b>설계사 메모</b> · 고객 리포트 표준(결론 먼저 → 수익률별 → 근거 → 요약) 순서를 따랐습니다. 다음 네 장(10~13)이 이 결론의 근거입니다.</div>
 </section>
 
@@ -788,6 +789,7 @@ function paint(){
   $('cvDate').textContent = today();
   paintGoals();
   const c = calc(), I = indicators(c), P = priorities(I), A = allocate(c, I);
+  hostRecommend(P);
 
   /* 02 시간표 */
   if (c.age != null && c.rage != null) {
@@ -923,6 +925,16 @@ const HOST = (() => { try { const p = window.parent; if (p && p !== window && ty
 const EZ_FIN = { age:'s_age', rage:'s_rage', goal:'s_target', nps:'s_nps', pacc:'s_pen_acc', kid:'inh_youngest',
                  life:'ins_life', dxC:'ins_cancer_dx', dxB:'ins_brain', dxH:'ins_heart', emergAmt:'s_emerg_acc',
                  loanPay:'s_loan', insPay:'s_insurance' };
+/* 처방 지표 → 계산기 STEP 3 의 칸 (계산기 메뉴에 「추천」 을 답니다 · 표는 계산기의 FIN_STEPS) */
+const EZ_TAB = { emerg:'cashflow', save:'cashflow', health:'insurance', family:'insurance', debt:'realestate', retire:'pension' };
+const EZ_GOAL_TAB = { kids:'edufund', estate:'inherit', house:'realestate' };
+function hostRecommend(P){
+  if (!HOST || typeof HOST.finStepRecommend !== 'function') return;
+  const keys = P.map(x => EZ_TAB[x.k]).concat(S.goals.map(g => EZ_GOAL_TAB[g]).filter(Boolean));
+  const sig = keys.join(',');
+  if (hostRecommend.last === sig) return; hostRecommend.last = sig;
+  try { HOST.finStepRecommend(keys); } catch(e){}
+}
 function hostEl(id){ try { return HOST ? HOST.document.getElementById(id) : null; } catch(e){ return null; } }
 function hostReady(){ if (!HOST) return null; try { return HOST.finReady(); } catch(e){ return null; } }
 function hostPush(k){

@@ -957,6 +957,11 @@ a { color: inherit; text-decoration: none; }
 .sidebar .sb-top {
   background: linear-gradient(180deg, rgba(96,165,250,.08), rgba(255,255,255,0));
 }
+.sb-grp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; margin: 16px 2px 8px; padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,.10); font-size: var(--t5,14px); font-weight: 900; color: #fff; letter-spacing: -.02em; }
+.sb-grp b { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #3182F6; color: #fff; font-size: 12px; }
+.sb-grp em { font-style: normal; flex-basis: 100%; font-size: var(--t6,13px); font-weight: 600; color: rgba(255,255,255,.55); padding-left: 29px; }
 .input-guide {
   margin: 10px 12px 0;
   padding: 12px 13px;
@@ -1068,6 +1073,53 @@ a { color: inherit; text-decoration: none; }
 .report-tab .rt-sub { display: none; }
 .report-tab.on .rt-title { color: var(--white); }
 .report-tab.on .rt-sub { color: rgba(255,255,255,.48); }
+/* ══ 재무설계 4단계 묶음 (판 X644) — 칸은 그대로, 자리만 네 묶음으로 ══
+   표는 FIN_STEPS 하나 · 그리는 것은 finStepsBuild 하나 (5번).
+   ★ 칸 높이는 44px 그대로(판 X225) · 칸 이름은 이제 <b>안 잘립니다</b>(묶음마다 줄을 넘깁니다). */
+.top-tab-grid.fst-on { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.fst-grp { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 14px;
+  background: var(--fst-bg); border: 1px solid var(--fst-ln); flex: 0 1 auto; min-width: 0; }
+.fst-s1 { --fst-c:#2563EB; --fst-bg:#EFF6FF; --fst-ln:#DBEAFE; }
+.fst-s2 { --fst-c:#6D28D9; --fst-bg:#F5F3FF; --fst-ln:#EDE9FE; }
+.fst-s3 { --fst-c:#047857; --fst-bg:#ECFDF5; --fst-ln:#D1FAE5; }
+.fst-s4 { --fst-c:#0F2A4A; --fst-bg:#F1F5F9; --fst-ln:#E2E8F0; }
+.fst-etc { --fst-c:#64748B; --fst-bg:#F8FAFC; --fst-ln:#E2E8F0; }
+.fst-hd { display: flex; flex-direction: column; align-items: flex-start; min-width: 62px; padding: 0 4px; line-height: 1.2; }
+.fst-hd b { font-size: 11px; font-weight: 900; letter-spacing: .08em; color: var(--fst-c); }
+.fst-hd span { font-size: var(--t4,15px); font-weight: 900; color: var(--ink-1); letter-spacing: -.03em; }
+.fst-hd em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink-5); white-space: nowrap; }
+.fst-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.fst-grp .report-tab { flex: 0 0 auto; position: relative; }
+.fst-grp .report-tab .rt-title { overflow: visible; text-overflow: clip; }
+.fst-act { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 12px; border-radius: var(--r);
+  border: 1px solid #BFDBFE; background: #fff; color: #1D4ED8; font-family: inherit; font-size: var(--t6,13px);
+  font-weight: 900; letter-spacing: -.03em; cursor: pointer; box-shadow: var(--shadow-xs); }
+.fst-act:hover { border-color: #3182F6; background: #F5F9FF; }
+.fst-badge { position: absolute; top: -8px; right: -6px; font-size: 10px; font-weight: 900; color: #fff;
+  background: #F04452; border-radius: 99px; padding: 2px 6px; box-shadow: 0 2px 6px rgba(240,68,82,.35); }
+/* 보고서 맨 위 「지금 몇 단계 · 다음」 띠 */
+.fst-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 14px; padding: 10px 12px; border-radius: 14px; background: var(--fst-bg); border: 1px solid var(--fst-ln); }
+.fst-bar-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.fst-pill { font-size: 12px; font-weight: 900; color: #fff; background: var(--fst-c); border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+.fst-pill i { font-style: normal; opacity: .7; margin-left: 2px; }
+.fst-rec { font-size: 12px; font-weight: 900; color: #F04452; background: #FDECEE; border-radius: 99px; padding: 4px 9px; white-space: nowrap; }
+.fst-bar-t { font-size: var(--t4,15px); font-weight: 900; color: var(--ink-1); letter-spacing: -.03em; white-space: nowrap; }
+.fst-bar-s { font-size: var(--t6,13px); color: var(--ink-4); line-height: 1.5; }
+.fst-bar-r { display: flex; gap: 6px; flex-wrap: wrap; }
+.fst-nav { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--fst-ln); background: #fff;
+  color: var(--ink-3); font-family: inherit; font-size: var(--t6,13px); font-weight: 800; cursor: pointer; }
+.fst-nav.go { background: var(--fst-c); border-color: var(--fst-c); color: #fff; }
+@media (max-width: 980px) {
+  .top-tab-grid.fst-on { flex-direction: column; flex-wrap: nowrap; }
+  .fst-grp { flex-direction: column; align-items: stretch; }
+  .fst-hd { flex-direction: row; align-items: baseline; gap: 6px; }
+  .fst-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .fst-grp .report-tab .rt-title { overflow: hidden; text-overflow: ellipsis; }
+  .fst-bar-r { width: 100%; }
+  .fst-nav { flex: 1; }
+}
+@media print { .fst-bar, .fst-act { display: none !important; } }
 .tab-pane { padding-top: 18px; }
 .print-guide-card {
   border: 1px solid #BFDBFE;
@@ -1833,7 +1885,8 @@ function finEmptyPaint(){
     var c=document.createElement('div'); c.id='finEmptyCard';
     c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
-      '<div class="fe-b"><button type="button" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
+      '<div class="fe-b"><button type="button" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X644 — STEP 1 이 첫 문 */
+      '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
       '<button type="button" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
       '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button></div>';
     pane.parentNode.insertBefore(c,pane.parentNode.firstChild);
@@ -1913,11 +1966,14 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <!-- 좌측 입력 안내 -->
   <div class="input-guide">
     <div class="ig-title">👤 고객 정보를 왼쪽에서 바로 입력</div>
-    <div class="ig-desc">기본정보 → 소득/지출 → 연금 → 부동산 → 상속 순서로 채우면 오른쪽 보고서가 자동 계산됩니다.</div>
+    <div class="ig-desc">① 나와 목표 → ② 돈의 흐름 → ③ 지키기·자산 순서로 채우면 오른쪽 보고서가 자동 계산됩니다. 처음이면 위의 <b>🧩 쉬운 상담</b>으로 퀴즈를 풀며 채워도 됩니다.</div>
   </div>
 
   <div class="sb-scroll">
 
+    <!-- 판 X644 — 입력 칸도 상담 순서(목표 → 돈의 흐름 → 지키기·자산)로 묶었습니다.
+         칸은 하나도 안 바꾸고 자리만 옮겼습니다 — id · oninput 그대로라 계산은 같습니다. -->
+    <div class="sb-grp"><b>1</b>나와 목표<em>누구이고, 은퇴 뒤 얼마가 필요한가</em></div>
     <!-- 기본 정보 -->
     <div class="sb-section on" style="margin-top:8px">
       <div class="sb-sec-head" onclick="sbToggle(this)">
@@ -1956,6 +2012,35 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
          나면 바로 그 밑에서 「다음에 무엇을 열지」가 보여야 한다. -->
     <div id="flowSlot"></div>
 
+    <!-- 은퇴/연금 설정 -->
+    <div class="sb-section">
+      <div class="sb-sec-head" onclick="sbToggle(this)">
+        <span><span class="ico">🏛️</span>은퇴 & 연금 설정</span><span class="ar">▾</span>
+      </div>
+      <div class="sb-body">
+        <div class="sf2">
+          <div class="sf"><label>목표 은퇴 월 생활비</label><input placeholder="예: 400" type="number" id="s_target" oninput="render()"></div>
+          <div class="sf"><label>기대 수익률(%)</label><input type="number" id="s_ret" value="5" step="0.5" oninput="render()"></div>
+        </div>
+        <div class="sf2">
+          <div class="sf"><label>물가상승률(%)</label><div class="sf-moved">👆 맨 위 고정 칸으로 옮겼습니다</div></div>
+          <div class="sf"><label>국민연금 예상(만/월)</label><input placeholder="예: 80" type="number" id="s_nps" oninput="render()"></div>
+        </div>
+        <div class="sf2">
+          <div class="sf"><label>퇴직연금 예상(만/월)</label><input placeholder="예: 0" type="number" id="s_retire_pen" oninput="render()"></div>
+          <div class="sf"><label>개인연금 현재액(만)</label><input placeholder="예: 0" type="number" id="s_pen_now" oninput="render()"></div>
+          <div class="sf"><label>연금저축·IRP·달러·변액 쌓인 금액(만원) <small style="font-weight:600;color:#94A3B8">모르면 비워 두세요</small></label><input type="number" id="s_pen_acc" placeholder="모름" min="0" oninput="render()"></div>
+        </div>
+        <div class="sf2">
+          <div class="sf"><label>부동산 자산(만원)</label><input placeholder="예: 80000" type="number" id="s_realty" oninput="render()"></div>
+          <div class="sf"><label>퇴직금 예상(만원)</label><input placeholder="예: 15000" type="number" id="s_severance" oninput="render()"></div>
+        </div>
+        <div class="sf"><label>근속연수(년) <small style="font-weight:600;color:#94A3B8">퇴직소득세를 셀 때 · 모르면 비워 두세요</small></label><input placeholder="예: 20" type="number" id="s_sev_years" min="0" oninput="render()"></div>
+        <div class="sf"><label>총 부채(만원)</label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="sb-grp"><b>2</b>지금 돈의 흐름<em>들어오고 · 나가고 · 모으는 돈</em></div>
     <!-- 소득 -->
     <div class="sb-section on">
       <div class="sb-sec-head" onclick="sbToggle(this)">
@@ -2045,59 +2130,42 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       </div>
     </div>
 
-    <!-- 은퇴/연금 설정 -->
-    <div class="sb-section">
+    <div class="sb-grp"><b>3</b>지키기 · 자산 · 남길 것<em>보장 · 집 · 달러 · 상속</em></div>
+    <!-- 보험 대시보드 설정 -->
+    <div class="sb-section on">
       <div class="sb-sec-head" onclick="sbToggle(this)">
-        <span><span class="ico">🏛️</span>은퇴 & 연금 설정</span><span class="ar">▾</span>
+        <span><span class="ico">🛡️</span>보험 대시보드 입력</span><span class="ar">▾</span>
       </div>
       <div class="sb-body">
+        <div class="sb-note">고객 증권 내용을 입력하면 암·뇌·심·간병·재가급여 중심 보고서가 자동 생성됩니다.</div>
         <div class="sf2">
-          <div class="sf"><label>목표 은퇴 월 생활비</label><input placeholder="예: 400" type="number" id="s_target" oninput="render()"></div>
-          <div class="sf"><label>기대 수익률(%)</label><input type="number" id="s_ret" value="5" step="0.5" oninput="render()"></div>
+          <div class="sf"><label>월 보험료(만원)</label><input placeholder="예: 45" type="number" id="ins_monthly" oninput="renderInsuranceDashboard();renderContentFirstFinalReport&&renderContentFirstFinalReport();"></div>
+          <div class="sf"><label>갱신형 건수</label><input placeholder="예: 2" type="number" id="ins_renewal" oninput="renderInsuranceDashboard();"></div>
         </div>
-        <div class="sf2">
-          <div class="sf"><label>물가상승률(%)</label><div class="sf-moved">👆 맨 위 고정 칸으로 옮겼습니다</div></div>
-          <div class="sf"><label>국민연금 예상(만/월)</label><input placeholder="예: 80" type="number" id="s_nps" oninput="render()"></div>
+        <div class="sf3">
+          <div class="sf"><label>암 진단비</label><input placeholder="예: 3000" type="number" id="ins_cancer_dx" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>암 치료비</label><input placeholder="예: 1000" type="number" id="ins_cancer_treat" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>표적/면역/CAR-T</label><input placeholder="예: 0" type="number" id="ins_advanced_cancer" oninput="renderInsuranceDashboard();"></div>
         </div>
-        <div class="sf2">
-          <div class="sf"><label>퇴직연금 예상(만/월)</label><input placeholder="예: 0" type="number" id="s_retire_pen" oninput="render()"></div>
-          <div class="sf"><label>개인연금 현재액(만)</label><input placeholder="예: 0" type="number" id="s_pen_now" oninput="render()"></div>
-          <div class="sf"><label>연금저축·IRP·달러·변액 쌓인 금액(만원) <small style="font-weight:600;color:#94A3B8">모르면 비워 두세요</small></label><input type="number" id="s_pen_acc" placeholder="모름" min="0" oninput="render()"></div>
+        <div class="sf3">
+          <div class="sf"><label>뇌혈관 진단비</label><input placeholder="예: 1000" type="number" id="ins_brain" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>허혈성 심장 진단비</label><input placeholder="예: 1000" type="number" id="ins_heart" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>뇌·심 주요치료비</label><input placeholder="예: 0" type="number" id="ins_vascular_treat" oninput="renderInsuranceDashboard();"></div>
         </div>
-        <div class="sf2">
-          <div class="sf"><label>부동산 자산(만원)</label><input placeholder="예: 80000" type="number" id="s_realty" oninput="render()"></div>
-          <div class="sf"><label>퇴직금 예상(만원)</label><input placeholder="예: 15000" type="number" id="s_severance" oninput="render()"></div>
+        <div class="sf3">
+          <div class="sf"><label>수술비 합산</label><input placeholder="예: 300" type="number" id="ins_surgery" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>입원일당/간병인</label><input placeholder="예: 0" type="number" id="ins_caregiver" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>재가급여/장기요양</label><input placeholder="예: 0" type="number" id="ins_homecare" oninput="renderInsuranceDashboard();"></div>
         </div>
-        <div class="sf"><label>근속연수(년) <small style="font-weight:600;color:#94A3B8">퇴직소득세를 셀 때 · 모르면 비워 두세요</small></label><input placeholder="예: 20" type="number" id="s_sev_years" min="0" oninput="render()"></div>
-        <div class="sf"><label>총 부채(만원)</label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
+        <div class="sf3">
+          <div class="sf"><label>운전자 보장</label><input placeholder="예: 0" type="number" id="ins_driver" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>종신/사망보험금</label><input placeholder="예: 0" type="number" id="ins_life" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>실손 세대</label><select id="ins_silson" onchange="renderInsuranceDashboard();"><option>확인필요</option><option>1세대</option><option>2세대</option><option>3세대</option><option>4세대</option><option>없음</option></select></div>
+        </div>
+        <div class="sf"><label>보험 특이사항</label><textarea id="ins_memo" oninput="renderInsuranceDashboard();" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:5px 8px;font-size:var(--t6,13px);color:white;width:100%;resize:none;min-height:48px;line-height:1.5" placeholder="예: 가족력, 갱신보험료 부담, 최근 청구력, 간병 걱정 등"></textarea></div>
       </div>
     </div>
 
-    <!-- 💵 달러보험 (통합) -->
-    <div class="sb-section">
-      <div class="sb-sec-head" onclick="sbToggle(this)">
-        <span><span class="ico">💵</span>달러보험 시뮬레이션</span><span class="ar">▾</span>
-      </div>
-      <div class="sb-body">
-        <div class="sf2">
-          <div class="sf"><label>월 납입(만원)</label><input type="number" id="d_pay" value="50" oninput="render()"></div>
-          <div class="sf"><label>납입 기간(년)</label><input type="number" id="d_payy" value="10" oninput="render()"></div>
-        </div>
-        <div class="sf2">
-          <div class="sf"><label>거치 기간(년)</label><input type="number" id="d_waity" value="10" oninput="render()"></div>
-          <div class="sf"><label>비과세 유지(년)</label><input type="number" id="d_tax_year" value="10" oninput="render()"></div>
-        </div>
-        <div class="sf2">
-          <div class="sf"><label>지금 원/달러</label><input type="number" id="d_rate_now" oninput="fxSet(this.value,null);fxSync();render()"></div>
-          <div class="sf"><label>예상 환율</label><input type="number" id="d_rate_target" oninput="fxSet(null,this.value);fxSync();render()"></div>
-        </div>
-        <div id="d_fx_note"></div>
-        <div class="sf"><label>환급율(%) — 해지 시 납입 대비 수령</label><input type="number" id="d_refund_rate" value="85" step="1" oninput="render()"></div>
-        <div class="sb-note">환차익은 현재→예상 환율로 자동 계산됩니다. 환급율은 해지 시 납입보험료 대비 수령 비율이며, 10년 유지 등 요건 충족 시 비과세가 적용됩니다(판단은 세무 전문가 확인).</div>
-      </div>
-    </div>
-
-  
     <!-- 부동산 설정 -->
     <div class="sb-section">
       <div class="sb-sec-head" onclick="sbToggle(this)">
@@ -2144,41 +2212,31 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       </div>
     </div>
 
-    <!-- 보험 대시보드 설정 -->
-    <div class="sb-section on">
+    <!-- 💵 달러보험 (통합) -->
+    <div class="sb-section">
       <div class="sb-sec-head" onclick="sbToggle(this)">
-        <span><span class="ico">🛡️</span>보험 대시보드 입력</span><span class="ar">▾</span>
+        <span><span class="ico">💵</span>달러보험 시뮬레이션</span><span class="ar">▾</span>
       </div>
       <div class="sb-body">
-        <div class="sb-note">고객 증권 내용을 입력하면 암·뇌·심·간병·재가급여 중심 보고서가 자동 생성됩니다.</div>
         <div class="sf2">
-          <div class="sf"><label>월 보험료(만원)</label><input placeholder="예: 45" type="number" id="ins_monthly" oninput="renderInsuranceDashboard();renderContentFirstFinalReport&&renderContentFirstFinalReport();"></div>
-          <div class="sf"><label>갱신형 건수</label><input placeholder="예: 2" type="number" id="ins_renewal" oninput="renderInsuranceDashboard();"></div>
+          <div class="sf"><label>월 납입(만원)</label><input type="number" id="d_pay" value="50" oninput="render()"></div>
+          <div class="sf"><label>납입 기간(년)</label><input type="number" id="d_payy" value="10" oninput="render()"></div>
         </div>
-        <div class="sf3">
-          <div class="sf"><label>암 진단비</label><input placeholder="예: 3000" type="number" id="ins_cancer_dx" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>암 치료비</label><input placeholder="예: 1000" type="number" id="ins_cancer_treat" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>표적/면역/CAR-T</label><input placeholder="예: 0" type="number" id="ins_advanced_cancer" oninput="renderInsuranceDashboard();"></div>
+        <div class="sf2">
+          <div class="sf"><label>거치 기간(년)</label><input type="number" id="d_waity" value="10" oninput="render()"></div>
+          <div class="sf"><label>비과세 유지(년)</label><input type="number" id="d_tax_year" value="10" oninput="render()"></div>
         </div>
-        <div class="sf3">
-          <div class="sf"><label>뇌혈관 진단비</label><input placeholder="예: 1000" type="number" id="ins_brain" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>허혈성 심장 진단비</label><input placeholder="예: 1000" type="number" id="ins_heart" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>뇌·심 주요치료비</label><input placeholder="예: 0" type="number" id="ins_vascular_treat" oninput="renderInsuranceDashboard();"></div>
+        <div class="sf2">
+          <div class="sf"><label>지금 원/달러</label><input type="number" id="d_rate_now" oninput="fxSet(this.value,null);fxSync();render()"></div>
+          <div class="sf"><label>예상 환율</label><input type="number" id="d_rate_target" oninput="fxSet(null,this.value);fxSync();render()"></div>
         </div>
-        <div class="sf3">
-          <div class="sf"><label>수술비 합산</label><input placeholder="예: 300" type="number" id="ins_surgery" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>입원일당/간병인</label><input placeholder="예: 0" type="number" id="ins_caregiver" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>재가급여/장기요양</label><input placeholder="예: 0" type="number" id="ins_homecare" oninput="renderInsuranceDashboard();"></div>
-        </div>
-        <div class="sf3">
-          <div class="sf"><label>운전자 보장</label><input placeholder="예: 0" type="number" id="ins_driver" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>종신/사망보험금</label><input placeholder="예: 0" type="number" id="ins_life" oninput="renderInsuranceDashboard();"></div>
-          <div class="sf"><label>실손 세대</label><select id="ins_silson" onchange="renderInsuranceDashboard();"><option>확인필요</option><option>1세대</option><option>2세대</option><option>3세대</option><option>4세대</option><option>없음</option></select></div>
-        </div>
-        <div class="sf"><label>보험 특이사항</label><textarea id="ins_memo" oninput="renderInsuranceDashboard();" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:5px 8px;font-size:var(--t6,13px);color:white;width:100%;resize:none;min-height:48px;line-height:1.5" placeholder="예: 가족력, 갱신보험료 부담, 최근 청구력, 간병 걱정 등"></textarea></div>
+        <div id="d_fx_note"></div>
+        <div class="sf"><label>환급율(%) — 해지 시 납입 대비 수령</label><input type="number" id="d_refund_rate" value="85" step="1" oninput="render()"></div>
+        <div class="sb-note">환차익은 현재→예상 환율로 자동 계산됩니다. 환급율은 해지 시 납입보험료 대비 수령 비율이며, 10년 유지 등 요건 충족 시 비과세가 적용됩니다(판단은 세무 전문가 확인).</div>
       </div>
     </div>
 
+  
     <!-- 상속·증여 설정 -->
     <div class="sb-section">
       <div class="sb-sec-head" onclick="sbToggle(this)">
@@ -2223,8 +2281,8 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <div class="report-topbar">
     <div class="report-top-head">
       <div>
-        <div class="report-kicker">APEX YUN PRO · TOTAL REPORT</div>
-        <div class="report-title">종합보고서 메뉴</div>
+        <div class="report-kicker">APEX YUN PRO · 재무설계 4단계</div>
+        <div class="report-title">목표 → 진단 → 처방 → 실행</div>
       </div>
       <!-- 폰에서만 서는 단추 — 머리띄가 sticky 라 어디를 봐도 여기 있다 -->
       <button type="button" class="sbm-btn" id="sbmBtn" onclick="sbmToggle()" aria-expanded="false">✏️ 고객정보 입력</button>
@@ -2813,12 +2871,137 @@ function tbmInit(){
      자체를 본다. 답을 아는 곳은 여전히 한 곳이다 (5번).
      서버를 부르는 것이 아니라 판 안의 일이라 되풀이해도 값이 안 든다 (7번). */
   try{
-    if(window.MutationObserver)new MutationObserver(function(){ tbmPaint(); })
+    if(window.MutationObserver)new MutationObserver(function(){ tbmPaint(); if(typeof finStepPaint==='function') finStepPaint(); })
       .observe(g,{subtree:true,attributes:true,attributeFilter:['class']});
   }catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tbmInit);
 else tbmInit();
+
+/* ══ 재무설계 4단계 — 목표 → 진단 → 처방 → 실행 (판 X644) ═══════════════════
+   사장님 말씀 (2026-12-01) 「재무설계 계산기 안에 모든 내용을 재배치해야 하는데,
+   전체적으로 재구성하고 만들어줘」 (그 앞 「단순화하고 쉽게 따라가서 … 퀴즈로 팩트파인딩
+   … 솔루션 전달까지」).
+
+   메뉴 열세 칸이 한 줄로 늘어서 있어 「무엇부터 여나」 를 상담자가 고르고 있었습니다.
+   그래서 칸을 <b>상담 순서 네 단계</b>로 묶습니다 — 칸 자체(단추 · onclick)는 하나도 안
+   바꾸고 <b>자리만</b> 옮깁니다(길은 안 지운다 · 6번).
+
+   ★ 순서를 아는 곳은 <b>이 표 하나</b>입니다 (5번) —
+       · 위 메뉴의 네 묶음
+       · 보고서마다 맨 위에 서는 「지금 몇 단계 · 다음」 띠
+       · 왼쪽 「▶ 상담 순서」(진단 셋 → 아픈 곳 하나 → 종합 재무설계)
+     셋이 다 이 표를 읽습니다. 순서를 바꾸려면 여기만 고칩니다.
+   ★ 「지금 어느 칸인가」 는 켜진 칸(.report-tab.on) 하나가 압니다 — tbmNow 와 같은 자리.
+   ★ 표에 없는 칸이 생기면 「그 밖」 묶음으로 갑니다 — 사라지지 않습니다.
+     지키는 자: check-fpmock [12]                                                */
+var FIN_STEPS=[
+  {n:1,k:'목표',t:'무엇이 중요한가',acts:[
+    {ico:'🧩',t:'쉬운 상담',s:'목표 고르기 · 퀴즈 넷 · 진단서 14장',fn:'ezOpen'},
+    {ico:'🧭',t:'함께 점검 상담',s:'물음을 같이 답하며 칸을 채웁니다',fn:'wkOpen'}]},
+  {n:2,k:'진단',t:'지금 어떤가',tabs:[
+    {key:'factcheck',s:'빈 곳을 고객이 먼저 말하게 합니다'},
+    {key:'dashboard',s:'수입 · 지출 · 재무 점수를 한 화면에'},
+    {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기'}]},
+  {n:3,k:'처방',t:'무엇을 하나',tabs:[
+    {key:'pension',why:'노후가 막막하다',s:'은퇴 뒤 매달 받을 돈 — 국민연금 · 퇴직 · 개인연금 · 건보료'},
+    {key:'insurance',why:'병원비·간병이 두렵다',s:'가족과 내 월급을 지키는 보장 — 암 · 뇌 · 심장 · 간병. 보장은 심사 결과에 따릅니다'},
+    {key:'consult',s:'월급에 맞춘 투자 배분'},
+    {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌'},
+    {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나'},
+    {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해'},
+    {key:'inherit',why:'물려줄 게 걱정',s:'물려줄 때의 세금과 현금 — 요건 충족 시의 경우를 세무 전문가와 함께'}]},
+  {n:4,k:'실행',t:'정리하고 전달',tabs:[
+    {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장'},
+    {key:'guide',s:'상담 순서와 계약 전환 화법'},
+    {key:'deck',s:'고객 앞에서 보여 줄 발표 덱 — 트랙 다섯'}]}
+];
+/* 메뉴 칸 하나가 어느 칸인가 — onclick 을 읽습니다 (칸에 이름표를 또 적지 않습니다) */
+function finTabKey(b){
+  var o=(b&&b.getAttribute('onclick'))||'', m=/switchTab\('(\w+)'/.exec(o);
+  if(m) return m[1];
+  if(/goConsult/.test(o)) return 'consult';
+  if(/apexPickTrack/.test(o)) return 'deck';
+  return '';
+}
+function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,step:s}); }); }); return L; }
+function finStepBtn(key){
+  var B=document.querySelectorAll('.top-tab-grid .report-tab');
+  for(var i=0;i<B.length;i++) if(finTabKey(B[i])===key) return B[i];
+  return null;
+}
+function finStepLabel(key){
+  var b=finStepBtn(key); if(!b) return key;
+  var i=b.querySelector('.rt-ico'), t=b.querySelector('.rt-title');
+  return ((i?i.textContent+' ':'')+(t?t.textContent:'')).trim();
+}
+var FIN_REC=[];   /* 쉬운 상담이 고른 처방 칸 — finStepRecommend 가 채웁니다 */
+function finStepsBuild(){
+  var g=document.querySelector('.top-tab-grid'); if(!g||g.classList.contains('fst-on')) return;
+  var B=[].slice.call(g.querySelectorAll('.report-tab')), used={};
+  var frag=document.createDocumentFragment();
+  FIN_STEPS.forEach(function(s){
+    var grp=document.createElement('div'); grp.className='fst-grp fst-s'+s.n; grp.setAttribute('data-step',s.n);
+    grp.innerHTML='<div class="fst-hd"><b>STEP '+s.n+'</b><span>'+s.k+'</span><em>'+s.t+'</em></div><div class="fst-row"></div>';
+    var row=grp.querySelector('.fst-row');
+    (s.acts||[]).forEach(function(a){
+      var x=document.createElement('button'); x.type='button'; x.className='fst-act'; x.title=a.t+' — '+a.s;
+      x.innerHTML='<span class="rt-ico">'+a.ico+'</span><span class="fst-at">'+a.t+'</span>';
+      x.onclick=function(){ if(typeof window[a.fn]==='function') window[a.fn](); };
+      row.appendChild(x);
+    });
+    (s.tabs||[]).forEach(function(t){
+      for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; B[i].setAttribute('data-step',s.n); row.appendChild(B[i]); break; } }
+    });
+    frag.appendChild(grp);
+  });
+  var rest=B.filter(function(b,i){ return !used[i]; });
+  if(rest.length){
+    var o=document.createElement('div'); o.className='fst-grp fst-etc';
+    o.innerHTML='<div class="fst-hd"><b>그 밖</b></div><div class="fst-row"></div>';
+    rest.forEach(function(b){ o.querySelector('.fst-row').appendChild(b); });
+    frag.appendChild(o);
+    try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
+  }
+  g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
+}
+/* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
+function finStepPaint(){
+  var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
+  var bar=document.getElementById('fstBar');
+  if(!on||!pane){ if(bar) bar.style.display='none'; return; }
+  var key=finTabKey(on), L=finStepTabs(), ix=-1;
+  for(var i=0;i<L.length;i++) if(L[i].key===key){ ix=i; break; }
+  if(ix<0){ if(bar) bar.style.display='none'; return; }
+  if(!bar){ bar=document.createElement('div'); bar.id='fstBar'; }
+  var cur=L[ix], prv=L[ix-1], nxt=L[ix+1], s=cur.step, sl=s.tabs.length, si=0;
+  for(var j=0;j<sl;j++) if(s.tabs[j].key===key) si=j;
+  var rec=FIN_REC.indexOf(key);
+  bar.className='fst-bar fst-s'+s.n; bar.style.display='';
+  bar.innerHTML='<div class="fst-bar-l"><span class="fst-pill">STEP '+s.n+' · '+s.k+' <i>'+(si+1)+'/'+sl+'</i></span>'+
+    (rec>=0?'<span class="fst-rec">쉬운 상담 추천 '+(rec+1)+'</span>':'')+
+    '<span class="fst-bar-t">'+finStepLabel(key)+'</span><span class="fst-bar-s">'+cur.s+'</span></div>'+
+    '<div class="fst-bar-r">'+(prv?'<button type="button" class="fst-nav" data-go="'+prv.key+'">← 이전</button>':'')+
+    (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>';
+  if(bar.parentNode!==pane||pane.firstChild!==bar) pane.insertBefore(bar,pane.firstChild);
+  [].forEach.call(bar.querySelectorAll('.fst-nav'),function(x){ x.onclick=function(){ var b=finStepBtn(x.getAttribute('data-go')); if(b){ b.click(); try{ window.scrollTo(0,0); var m=document.querySelector('.main'); if(m) m.scrollTop=0; }catch(e){} } }; });
+}
+/* 쉬운 상담이 처방 칸을 골라 보내면 메뉴에 「추천」 을 답니다 — 같은 창(EZ_URL)에서만 부릅니다 */
+function finStepRecommend(keys){
+  FIN_REC=[]; (keys||[]).forEach(function(k){ if(FIN_REC.indexOf(k)<0&&finStepBtn(k)) FIN_REC.push(k); });
+  [].forEach.call(document.querySelectorAll('.top-tab-grid .report-tab'),function(b){
+    var r=FIN_REC.indexOf(finTabKey(b)), t=b.querySelector('.fst-badge');
+    if(r<0){ if(t) t.parentNode.removeChild(t); return; }
+    if(!t){ t=document.createElement('span'); t.className='fst-badge'; b.appendChild(t); }
+    t.textContent='추천 '+(r+1);
+  });
+  try{ var p=FIN_REC.filter(function(k){ return finStepTabs().some(function(x){ return x.key===k&&x.why; }); })[0];
+       if(p&&window.apexFlow&&window.apexFlow.pain) window.apexFlow.pain(p); }catch(e){}
+  finStepPaint();
+}
+function finStepsInit(){ finStepsBuild(); finStepPaint(); }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
+else finStepsInit();
 
 /* 네이버증권 연동 */
 function jsEsc(v){ return String(v || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' '); }
@@ -10573,15 +10756,14 @@ function apexWrapSwitchTab(){
 var KEY = 'apex_flow';
 var FLOW = { on:false, i:0, pain:'pension' };
 
-/* ④ 자리에 올 수 있는 것들 — 고객이 말한 통증 그대로 */
-var PAIN = [
-  { id:'pension',    tab:'pension',    t:'🏦 연금 시뮬레이션', why:'노후가 막막하다' },
-  { id:'invest',     tab:'invest',     t:'📈 투자 포트폴리오', why:'목돈을 굴리고 싶다' },
-  { id:'edufund',    tab:'edufund',    t:'🎓 교육자금',        why:'애들 학비가 걱정' },
-  { id:'insurance',  tab:'insurance',  t:'🛡️ 보험 대시보드',   why:'병원비·간병이 두렵다' },
-  { id:'realestate', tab:'realestate', t:'🏠 부동산·대출',     why:'집·대출이 무겁다' },
-  { id:'inherit',    tab:'inherit',    t:'🏛️ 상속·증여',       why:'물려줄 게 걱정' }
-];
+/* ④ 자리에 올 수 있는 것들 — 고객이 말한 통증 그대로.
+   판 X644 — 이 목록과 ①~③·⑤ 의 순서는 이제 <b>FIN_STEPS 한 표</b>에서 옵니다 (5번).
+   전에는 여기에 따로 적혀 있어, 위 메뉴 순서와 두 벌이었습니다.
+   ①~③ = STEP 2 진단의 칸들 · ④ = STEP 3 처방 중 「why」 가 있는 칸 · ⑤ = STEP 4 의 첫 칸 */
+function stepOf(n){ for(var i=0;i<FIN_STEPS.length;i++) if(FIN_STEPS[i].n===n) return FIN_STEPS[i]; return {tabs:[]}; }
+function label(key){ return (typeof finStepLabel==='function') ? finStepLabel(key) : key; }
+var PAIN = stepOf(3).tabs.filter(function(x){ return !!x.why; })
+  .map(function(x){ return { id:x.key, tab:x.key, why:x.why, get t(){ return label(x.key); } }; });
 
 function painOf(){
   for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===FLOW.pain) return PAIN[i];
@@ -10589,13 +10771,12 @@ function painOf(){
 }
 function steps(){
   var p = painOf();
-  return [
-    { tab:'factcheck', t:'팩트체크',       s:'빈 곳을 고객이 먼저 말하게 한다' },
-    { tab:'dashboard', t:'종합 대시보드',   s:'확인한 것을 한 장으로 요약' },
-    { tab:'cashflow',  t:'현금흐름 분석',   s:'어디서 옮길 수 있는지 찾는다' },
-    { tab:p.tab,       t:p.t,              s:p.why + ' — 여기 하나만 깊게' },
-    { tab:'total',     t:'종합 재무설계',   s:'한 장으로 닫고 고객 365일에 저장' }
-  ];
+  var dx = stepOf(2).tabs.map(function(x){ return { tab:x.key, t:label(x.key).replace(/^\S+\s/,''), s:x.s }; });
+  var end = stepOf(4).tabs[0];
+  return dx.concat([
+    { tab:p.tab, t:p.t, s:p.why + ' — 여기 하나만 깊게' },
+    { tab:end.key, t:label(end.key).replace(/^\S+\s/,''), s:end.s }
+  ]);
 }
 
 function load(){
@@ -10827,6 +11008,8 @@ window.addEventListener('message', function(e){
 /* 바깥에서 부를 수 있게 — 부모 앱과 점검판이 쓴다 */
 window.apexFlow = {
   start:start, stop:stop, go:function(i){ start(i); },
+  /* 판 X644 — 쉬운 상담이 고른 처방 칸을 ④ 자리로 (켜지는 않습니다 — 상담자가 누릅니다) */
+  pain:function(p){ for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===p){ FLOW.pain=p; save(); paint(); return true; } return false; },
   state:function(){ return { on:FLOW.on, i:FLOW.i, pain:FLOW.pain, steps:steps() }; }
 };
 
