@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ══════════════════════════════════════════════════════════════════
-   check-finsteps — 재무설계 계산기가 「목표 → 진단 → 처방 → 실행」 네 단계로 서나 (판 X644)
+   check-finsteps — 재무설계 계산기가 「목표 → 진단 → 처방 → 실행」 네 단계로 서나 (판 X655)
    사장님 말씀 2026-12-01 「재무설계 계산기 안에 모든 내용을 재배치해야 하는데,
    전체적으로 재구성하고 만들어줘」.
 
@@ -15,6 +15,12 @@
      [5] (브라우저) 메뉴가 네 묶음으로 그려지고 「그 밖」 이 없나 · 보고서 맨 위에
          「STEP · 다음」 띠가 서고 「다음」 을 누르면 정말 다음 칸이 열리나 ·
          쉬운 상담이 보낸 추천이 메뉴에 「추천 n」 으로 붙나
+     [6] (판 X656 · 사장님 말씀 「안에서, 복잡하고 어려운 내용들을 쉽게, 좋은 기능들은 보기쉽고
+         편리하게 다듬어봐」) 화면마다 💡 한 줄 결론이 서고 입력을 따라가나 · 칸이 비면
+         「모름」 으로 말하나(지어내지 않기 · 1번) · 긴 화면에 목차가 서고 접힌 카드도 펴고 가나 ·
+         어려운 말 풀이가 한 표(FIN_TERMS)뿐이고 <b>숫자를 안 적나</b>(2번) · 세금 말은 「요건」 을
+         붙이나 · 누르면 풀이가 화면 안에 뜨나 · 깊은 표는 접혀 있나 · 가만히 두면 안 도나(끝없이
+         다시 그리지 않기)
    ⚠ 바깥을 한 번도 안 부릅니다.
    ══════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -44,6 +50,25 @@ const ghost = tblKeys.filter(k => !menu.includes(k));
 is(ghost.length === 0, '표에만 있고 메뉴에 없는 칸 — ' + (ghost.join(', ') || '없음'));
 const noPane = tblKeys.filter(k => !['consult', 'deck'].includes(k) && !s.includes(`id="tab-${k}"`));
 is(noPane.length === 0, '표의 칸마다 보고서 판(tab-…)이 있다' + (noPane.length ? ' — 없음: ' + noPane.join(', ') : ''));
+console.log('[6] 쉽게 · 보기 쉽게 (정적)');
+const td = s.match(/var FIN_TERMS=\{/g) || [];
+is(td.length === 1, `어려운 말 풀이표(FIN_TERMS)가 ${td.length}벌`);
+const tt = s.slice(s.indexOf('var FIN_TERMS={'), s.indexOf('};', s.indexOf('var FIN_TERMS={')));
+const defs = [...tt.matchAll(/'([^']+)':'([^']+)'/g)];
+is(defs.length >= 25, `풀이 ${defs.length}개 (25 이상)`);
+const withNum = defs.filter(d => /\d/.test(d[2])).map(d => d[1]);
+is(withNum.length === 0, '풀이에 숫자(한도 · 나이 · %)를 안 적었다 (2번)' + (withNum.length ? ' — ' + withNum.join(', ') : ''));
+const taxy = defs.filter(d => /^(비과세|세액공제|상속공제|ISA)$/.test(d[1]) && !/요건/.test(d[2])).map(d => d[1]);
+is(taxy.length === 0, '세금 말 풀이에 「요건」 을 붙였다' + (taxy.length ? ' — 빠짐: ' + taxy.join(', ') : ''));
+const needSay = tblKeys.filter(k => !['guide', 'deck'].includes(k));
+const noSay = needSay.filter(k => !new RegExp(`\\{key:'${k}'[^\\n]*\\n?\\s*say:function`).test(tbl));
+is(noSay.length === 0, '처방 · 진단 · 실행 칸마다 한 줄 결론(say)이 있다' + (noSay.length ? ' — 없음: ' + noSay.join(', ') : ''));
+for (const [k, id] of [['pension', 's_target'], ['insurance', 'ins_cancer_dx'], ['edufund', 'inh_youngest'], ['realestate', 'r_mortgage']]) {
+  const seg = tbl.slice(tbl.indexOf(`{key:'${k}'`), tbl.indexOf('}},', tbl.indexOf(`{key:'${k}'`)));
+  is(seg.includes(`finKn('${id}')`) || seg.includes(`'${id}'`), `「${k}」 결론이 비었을 때(${id})를 먼저 묻는다 — 0 으로 말하지 않기`);
+}
+is(/class="card fold"[^>]*>[^]*?8대 지출 항목별 컨설팅/.test(s.slice(s.indexOf('8-PILLAR EXPENSE CONSULTING') - 200, s.indexOf('8-PILLAR EXPENSE CONSULTING') + 200)), '8대 지출 컨설팅(1,100px)은 접혀 있다');
+is(/card\('STEP 2 · GAP','하루가 만드는 차이', s2, '', 1\)/.test(s), '달러 네 걸음 STEP 2~4 는 접혀 있다');
 for (const fn of ['ezOpen', 'wkOpen']) is(new RegExp(`function ${fn}\\(`).test(s), `STEP 1 의 ${fn} 이 정말 있다`);
 
 console.log('[3] 왼쪽 「상담 순서」 가 같은 표를 읽나');
@@ -100,6 +125,31 @@ is(ids >= 80, `왼쪽 입력 칸 id ${ids}개 — 자리만 옮기고 안 지웠
   const r = await p.evaluate(() => [...document.querySelectorAll('.fst-badge')].map(x => finTabKey(x.parentNode) + '=' + x.textContent).sort().join(' '));
   is(r === 'insurance=추천 1 pension=추천 2', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
   is(await p.evaluate(() => apexFlow.state().pain) === 'insurance', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
+  console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
+  await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);
+  const say1 = await p.evaluate(() => { const x = document.querySelector('#fstBar .fst-say'); return x ? x.textContent : ''; });
+  is(/모자라요|남아요/.test(say1) && /\d/.test(say1), '대시보드에 💡 한 줄 결론이 선다 — ' + say1.trim());
+  await p.evaluate(() => { const e = document.getElementById('s_food'); e.value = String((+e.value || 0) + 200); e.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(900);
+  const say2 = await p.evaluate(() => { const x = document.querySelector('#fstBar .fst-say'); return x ? x.textContent : ''; });
+  is(say2 && say2 !== say1, '입력을 바꾸면 결론도 따라온다 — ' + say2.trim());
+  await p.evaluate(() => finStepBtn('total').click()); await p.waitForTimeout(800);
+  const toc = await p.evaluate(() => [...document.querySelectorAll('#fstBar .fst-chip')].map(x => x.textContent));
+  is(toc.length >= 6, `긴 화면(종합 재무설계)에 목차 ${toc.length}칸`);
+  const opened = await p.evaluate(async () => { const c = [...document.querySelectorAll('#fstBar .fst-chip')].find(x => /하루가/.test(x.textContent)); if (!c) return null;
+    c.click(); await new Promise(r => setTimeout(r, 400)); const card = [...document.querySelectorAll('.tab-pane.on .card.fold')].find(x => /하루가/.test(x.textContent)); return card ? card.classList.contains('open') : null; });
+  is(opened === true, '목차로 접힌 카드에 가면 펴고 간다');
+  await p.evaluate(() => finStepBtn('pension').click()); await p.waitForTimeout(800);
+  const tip = await p.evaluate(async () => { const a = [...document.querySelectorAll('.tab-pane.on abbr.fin-term')].find(x => x.offsetParent); if (!a) return null;
+    a.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200)); a.click(); await new Promise(r => setTimeout(r, 100));
+    const t = document.getElementById('finTermTip'), r = t.getBoundingClientRect(); return { k: a.getAttribute('data-t'), show: getComputedStyle(t).display !== 'none', inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, txt: t.textContent }; });
+  is(!!tip && tip.show && tip.inView, '어려운 말을 누르면 풀이가 화면 안에 뜬다 — ' + (tip ? tip.txt : '(그은 말 없음)'));
+  const emptySay = await p.evaluate(async () => { const e = document.getElementById('s_target'), old = e.value; e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 700)); const x = document.querySelector('#fstBar .fst-say'); const t = x ? x.textContent : '';
+    e.value = old; e.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 500)); return t; });
+  is(/비어 있어요/.test(emptySay) && !/만원이 비어요/.test(emptySay), '목표 생활비를 지우면 결론이 「비어 있어요」 라고 말한다 — 0 으로 셈하지 않는다 (1번) — ' + emptySay.trim());
+  const before = await p.evaluate(() => { window.__m = 0; new MutationObserver(() => window.__m++).observe(document.querySelector('.main'), { childList: true, subtree: true, attributes: true }); return 0; });
+  await p.waitForTimeout(1500);
+  is(await p.evaluate(() => window.__m) === 0, '가만히 두면 화면이 안 바뀐다 (다시 그리기가 끝없이 돌지 않는다)');
   is(errs.length === 0, '안 터졌다' + (errs.length ? ' — ' + errs[0] : ''));
   await b.close(); srv.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });

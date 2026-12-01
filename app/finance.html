@@ -1073,7 +1073,7 @@ a { color: inherit; text-decoration: none; }
 .report-tab .rt-sub { display: none; }
 .report-tab.on .rt-title { color: var(--white); }
 .report-tab.on .rt-sub { color: rgba(255,255,255,.48); }
-/* ══ 재무설계 4단계 묶음 (판 X644) — 칸은 그대로, 자리만 네 묶음으로 ══
+/* ══ 재무설계 4단계 묶음 (판 X655) — 칸은 그대로, 자리만 네 묶음으로 ══
    표는 FIN_STEPS 하나 · 그리는 것은 finStepsBuild 하나 (5번).
    ★ 칸 높이는 44px 그대로(판 X225) · 칸 이름은 이제 <b>안 잘립니다</b>(묶음마다 줄을 넘깁니다). */
 .top-tab-grid.fst-on { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
@@ -1119,7 +1119,20 @@ a { color: inherit; text-decoration: none; }
   .fst-bar-r { width: 100%; }
   .fst-nav { flex: 1; }
 }
-@media print { .fst-bar, .fst-act { display: none !important; } }
+.fst-say { flex-basis: 100%; font-size: var(--t4,15px); color: var(--ink-2); line-height: 1.6; padding: 8px 2px 0; border-top: 1px dashed var(--fst-ln); }
+.fst-say b { color: var(--fst-c); font-weight: 900; }
+.fst-say b.fst-neg { color: #E11D48; }
+.fst-toc { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: thin; align-items: center; }
+.fst-toc-k { font-size: 11px; font-weight: 900; color: var(--fst-c); letter-spacing: .06em; white-space: nowrap; }
+.fst-chip { flex: 0 0 auto; min-height: 44px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--fst-ln); background: #fff;
+  color: var(--ink-3); font-family: inherit; font-size: var(--t6,13px); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fst-chip:hover { border-color: var(--fst-c); color: var(--fst-c); }
+/* 어려운 말 — 점선 · 누르면 풀이 */
+abbr.fin-term { text-decoration: none; border-bottom: 1.5px dotted #3182F6; cursor: help; }
+#finTermTip { position: fixed; z-index: 9500; display: none; max-width: 300px; background: #191F28; color: #fff; border-radius: 12px;
+  padding: 10px 12px; font-size: 13px; line-height: 1.6; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#finTermTip b { display: block; color: #8EC5FF; font-size: 12px; margin-bottom: 2px; }
+@media print { .fst-bar, .fst-act, #finTermTip { display: none !important; } abbr.fin-term { border-bottom: 0; } }
 .tab-pane { padding-top: 18px; }
 .print-guide-card {
   border: 1px solid #BFDBFE;
@@ -1189,7 +1202,7 @@ a { color: inherit; text-decoration: none; }
   font-family: inherit; font-size: var(--t6,13px); font-weight: 900; cursor: pointer;
   background: #0F172A; color: #FFD66B; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #1B2740; }
-/* 🧩 쉬운 상담 (판 X642) — 발표 덱 단추와 같은 모양 · 파란 옷 */
+/* 🧩 쉬운 상담 (판 X654) — 발표 덱 단추와 같은 모양 · 파란 옷 */
 .dkm-btn.ez-btn { background: #3182F6; color: #fff; box-shadow: 0 6px 16px rgba(49,130,246,.28); }
 .dkm-btn.ez-btn:hover { background: #1B64DA; }
 @media print { .dkm-btn { display: none !important; } }
@@ -1885,7 +1898,7 @@ function finEmptyPaint(){
     var c=document.createElement('div'); c.id='finEmptyCard';
     c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
-      '<div class="fe-b"><button type="button" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X644 — STEP 1 이 첫 문 */
+      '<div class="fe-b"><button type="button" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X655 — STEP 1 이 첫 문 */
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
       '<button type="button" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
       '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button></div>';
@@ -1971,7 +1984,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 
   <div class="sb-scroll">
 
-    <!-- 판 X644 — 입력 칸도 상담 순서(목표 → 돈의 흐름 → 지키기·자산)로 묶었습니다.
+    <!-- 판 X655 — 입력 칸도 상담 순서(목표 → 돈의 흐름 → 지키기·자산)로 묶었습니다.
          칸은 하나도 안 바꾸고 자리만 옮겼습니다 — id · oninput 그대로라 계산은 같습니다. -->
     <div class="sb-grp"><b>1</b>나와 목표<em>누구이고, 은퇴 뒤 얼마가 필요한가</em></div>
     <!-- 기본 정보 -->
@@ -2300,7 +2313,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
              것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
            ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
              두 벌로 만들지 않습니다 (5번). -->
-      <!-- 🧩 쉬운 상담 14장 (판 X642) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
+      <!-- 🧩 쉬운 상담 14장 (판 X654) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
            「재무설계 계산기를 단순화 … 퀴즈를 통해 고객 팩트파인딩 … 발표덱도 재구성」 → 「a,b 같이」.
            ★ 여는 자는 apexOpenModal 하나 (5번) · 발표 덱 단추 옆에 선다(폰·컴퓨터 둘 다). -->
       <button type="button" class="dkm-btn ez-btn" id="ezBtn" onclick="ezOpen()" title="쉬운 상담 — 목표 · 퀴즈 · 처방 · 진단서 14장 (이 계산기의 칸을 읽고 답을 같은 칸에 적습니다)">🧩 쉬운 상담</button>
@@ -2424,8 +2437,8 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
     </div>
 
     <!-- 8대 지출 컨설팅 -->
-    <div class="card" style="margin-bottom:12px">
-      <div class="card-hd"><div class="card-tag">8-PILLAR EXPENSE CONSULTING</div><div class="card-title">8대 지출 항목별 컨설팅</div></div>
+    <div class="card fold" style="margin-bottom:12px"><!-- 판 X656 · 1,143px — 펴서 봅니다 -->
+      <div class="card-hd"><div class="card-tag">8-PILLAR EXPENSE CONSULTING</div><div class="card-title">8대 지출 항목별 컨설팅<span class="fold-n">눌러서 펴기</span></div></div>
       <div class="card-body" id="eight-pillar"></div>
     </div>
 
@@ -2878,7 +2891,7 @@ function tbmInit(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tbmInit);
 else tbmInit();
 
-/* ══ 재무설계 4단계 — 목표 → 진단 → 처방 → 실행 (판 X644) ═══════════════════
+/* ══ 재무설계 4단계 — 목표 → 진단 → 처방 → 실행 (판 X655) ═══════════════════
    사장님 말씀 (2026-12-01) 「재무설계 계산기 안에 모든 내용을 재배치해야 하는데,
    전체적으로 재구성하고 만들어줘」 (그 앞 「단순화하고 쉽게 따라가서 … 퀴즈로 팩트파인딩
    … 솔루션 전달까지」).
@@ -2900,22 +2913,40 @@ var FIN_STEPS=[
     {ico:'🧩',t:'쉬운 상담',s:'목표 고르기 · 퀴즈 넷 · 진단서 14장',fn:'ezOpen'},
     {ico:'🧭',t:'함께 점검 상담',s:'물음을 같이 답하며 칸을 채웁니다',fn:'wkOpen'}]},
   {n:2,k:'진단',t:'지금 어떤가',tabs:[
-    {key:'factcheck',s:'빈 곳을 고객이 먼저 말하게 합니다'},
-    {key:'dashboard',s:'수입 · 지출 · 재무 점수를 한 화면에'},
-    {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기'}]},
+    {key:'factcheck',s:'빈 곳을 고객이 먼저 말하게 합니다',
+      say:function(d){ return d.income>0 ? '들어오는 '+psWon(d.income)+' 중 <b>'+Math.round(d.fixedRatio)+'%</b>가 꼭 나가는 돈이에요 — 아래 세 가지에서 새는 곳을 고객이 먼저 짚게 하세요' : ''; }},
+    {key:'dashboard',s:'수입 · 지출 · 재무 점수를 한 화면에',
+      say:function(d){ return d.income>0 ? (d.surplus>=0 ? '매달 <b>'+psWon(d.surplus)+'</b>이 남아요' : '매달 <b class="fst-neg">'+psWon(-d.surplus)+'</b>이 모자라요')+' · 재무 점수 <b>'+Math.round(d.score)+'</b> / 100' : ''; }},
+    {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기',
+      say:function(d){ return d.income>0 ? '꼭 나가는 돈 <b>'+psWon(d.fixed)+'</b> · 고르는 돈 <b>'+psWon(d.choice)+'</b> · 모으는 돈 <b>'+psWon(d.saving)+'</b> — 옮길 수 있는 것은 「고르는 돈」 부터예요' : ''; }}]},
   {n:3,k:'처방',t:'무엇을 하나',tabs:[
-    {key:'pension',why:'노후가 막막하다',s:'은퇴 뒤 매달 받을 돈 — 국민연금 · 퇴직 · 개인연금 · 건보료'},
-    {key:'insurance',why:'병원비·간병이 두렵다',s:'가족과 내 월급을 지키는 보장 — 암 · 뇌 · 심장 · 간병. 보장은 심사 결과에 따릅니다'},
-    {key:'consult',s:'월급에 맞춘 투자 배분'},
-    {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌'},
-    {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나'},
-    {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해'},
-    {key:'inherit',why:'물려줄 게 걱정',s:'물려줄 때의 세금과 현금 — 요건 충족 시의 경우를 세무 전문가와 함께'}]},
+    {key:'pension',why:'노후가 막막하다',s:'은퇴 뒤 매달 받을 돈 — 국민연금 · 퇴직 · 개인연금 · 건보료',
+      say:function(d){ if(!finKn('s_target')) return '목표 생활비 칸이 비어 있어요 — 채우면 비는 돈을 셉니다';
+        return '은퇴 뒤 매달 <b>'+psWon(d.totalPension)+'</b> 준비 · 목표 '+psWon(d.target)+(d.pensionGap>0?' → <b class="fst-neg">'+psWon(d.pensionGap)+'</b>이 비어요':' → <b>다 채워요</b>'); }},
+    {key:'insurance',why:'병원비·간병이 두렵다',s:'가족과 내 월급을 지키는 보장 — 암 · 뇌 · 심장 · 간병. 보장은 심사 결과에 따릅니다',
+      say:function(d){ var k=['ins_cancer_dx','ins_brain','ins_heart'].some(finKn); if(!k) return '증권 칸이 비어 있어요 — 암 · 뇌 · 심장 진단비부터 채워요';
+        var v=function(id,x){ return finKn(id)?psWon(x):'모름'; };
+        return (d.income>0?'보험료 소득의 <b>'+Math.round(d.insRatio)+'%</b> · ':'')+'암 <b>'+v('ins_cancer_dx',d.cancer)+'</b> · 뇌 <b>'+v('ins_brain',d.brain)+'</b> · 심장 <b>'+v('ins_heart',d.heart)+'</b>'; }},
+    {key:'consult',s:'월급에 맞춘 투자 배분',
+      say:function(d){ return d.income>0 ? (d.surplus>0 ? '매달 남는 <b>'+psWon(d.surplus)+'</b> 안에서 나눌 자리를 정해요' : '먼저 매달 남는 돈을 만들어야 나눌 수 있어요 — 지금은 <b class="fst-neg">'+psWon(-d.surplus)+'</b> 모자라요') : ''; }},
+    {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌',
+      say:function(d){ return '투자 성향 「<b>'+d.riskType+'</b>」 기준이에요 — 변액은 원금 손실이 날 수 있어요'; }},
+    {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나',
+      say:function(d){ if(d.mort>0) return '주택대출 <b>'+psWon(d.mort)+'</b> · 매달 상환 약 <b>'+psWon(d.mortPay)+'</b>'+(d.income>0?' (소득의 '+Math.round(d.dsr)+'%)':'');
+        return finKn('r_mortgage') ? '주택대출이 없어요' : '주택대출 칸이 비어 있어요'; }},
+    {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해',
+      say:function(d){ var y=document.getElementById('inh_youngest'); return finKn('inh_youngest') ? '막내 <b>'+y.value+'세</b> — 교육비가 끝나는 해와 은퇴하는 해를 같이 봐요' : '막내 자녀 나이를 적으면 교육비와 노후가 겹치는 해를 봐요'; }},
+    {key:'inherit',why:'물려줄 게 걱정',s:'물려줄 때의 세금과 현금 — 요건 충족 시의 경우를 세무 전문가와 함께',
+      say:function(d){ if(!d.estateKnown) return '상속 재산 칸이 비어 있어요';
+        return '지금 적은 값으로 셈한 상속세 <b>'+psWon(d.inheritTax)+'</b>'+(d.inheritGap>0?' · 낼 현금 <b class="fst-neg">'+psWon(d.inheritGap)+'</b> 모자라요':'')+' — 공제 요건은 세무 전문가와 확인해요'; }}]},
   {n:4,k:'실행',t:'정리하고 전달',tabs:[
-    {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장'},
+    {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장',
+      say:function(d){ return d.income>0 ? '재무 점수 <b>'+Math.round(d.score)+'</b> / 100 — 「오늘 정하실 것」 부터 위에서 아래로 읽어 드리면 됩니다' : ''; }},
     {key:'guide',s:'상담 순서와 계약 전환 화법'},
     {key:'deck',s:'고객 앞에서 보여 줄 발표 덱 — 트랙 다섯'}]}
 ];
+/* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
+function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
 /* 메뉴 칸 하나가 어느 칸인가 — onclick 을 읽습니다 (칸에 이름표를 또 적지 않습니다) */
 function finTabKey(b){
   var o=(b&&b.getAttribute('onclick'))||'', m=/switchTab\('(\w+)'/.exec(o);
@@ -2924,7 +2955,7 @@ function finTabKey(b){
   if(/apexPickTrack/.test(o)) return 'deck';
   return '';
 }
-function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,step:s}); }); }); return L; }
+function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s}); }); }); return L; }
 function finStepBtn(key){
   var B=document.querySelectorAll('.top-tab-grid .report-tab');
   for(var i=0;i<B.length;i++) if(finTabKey(B[i])===key) return B[i];
@@ -2969,22 +3000,51 @@ function finStepsBuild(){
 function finStepPaint(){
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
-  if(!on||!pane){ if(bar) bar.style.display='none'; return; }
+  if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
   var key=finTabKey(on), L=finStepTabs(), ix=-1;
   for(var i=0;i<L.length;i++) if(L[i].key===key){ ix=i; break; }
-  if(ix<0){ if(bar) bar.style.display='none'; return; }
+  if(ix<0){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
   if(!bar){ bar=document.createElement('div'); bar.id='fstBar'; }
   var cur=L[ix], prv=L[ix-1], nxt=L[ix+1], s=cur.step, sl=s.tabs.length, si=0;
   for(var j=0;j<sl;j++) if(s.tabs[j].key===key) si=j;
-  var rec=FIN_REC.indexOf(key);
-  bar.className='fst-bar fst-s'+s.n; bar.style.display='';
-  bar.innerHTML='<div class="fst-bar-l"><span class="fst-pill">STEP '+s.n+' · '+s.k+' <i>'+(si+1)+'/'+sl+'</i></span>'+
+  var rec=FIN_REC.indexOf(key), say='';
+  try{ if(cur.say&&!document.body.classList.contains('fin-empty')) say=cur.say(finCore())||''; }catch(e){ say=''; }
+  /* 같은 값이면 다시 안 적습니다 — class 를 다시 적기만 해도 관찰자가 「바뀌었다」 고 봅니다 */
+  if(bar.className!=='fst-bar fst-s'+s.n) bar.className='fst-bar fst-s'+s.n;
+  if(bar.style.display) bar.style.display='';
+  var html='<div class="fst-bar-l"><span class="fst-pill">STEP '+s.n+' · '+s.k+' <i>'+(si+1)+'/'+sl+'</i></span>'+
     (rec>=0?'<span class="fst-rec">쉬운 상담 추천 '+(rec+1)+'</span>':'')+
     '<span class="fst-bar-t">'+finStepLabel(key)+'</span><span class="fst-bar-s">'+cur.s+'</span></div>'+
     '<div class="fst-bar-r">'+(prv?'<button type="button" class="fst-nav" data-go="'+prv.key+'">← 이전</button>':'')+
-    (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>';
+    (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
+    (say?'<div class="fst-say">💡 '+say+'</div>':'')+'<div class="fst-toc"></div>';
+  /* 같은 글이면 다시 안 그립니다 — 그려도 아래 관찰자가 또 부르므로, 안 그러면 끝없이 돕니다 */
+  var tocN=pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title').length;
+  if(bar._html===html && bar._tocN===tocN && bar.parentNode===pane && pane.firstChild===bar) return;
+  bar._html=html; bar._tocN=tocN; bar.innerHTML=html;
   if(bar.parentNode!==pane||pane.firstChild!==bar) pane.insertBefore(bar,pane.firstChild);
+  finTocPaint(bar, pane);
   [].forEach.call(bar.querySelectorAll('.fst-nav'),function(x){ x.onclick=function(){ var b=finStepBtn(x.getAttribute('data-go')); if(b){ b.click(); try{ window.scrollTo(0,0); var m=document.querySelector('.main'); if(m) m.scrollTop=0; }catch(e){} } }; });
+}
+/* 긴 화면의 목차 — 그 화면의 카드 제목을 눌러 바로 갑니다. 접힌 카드는 펴고 갑니다.
+   (보험 3,700px · 종합 재무설계 5,900px — 내리다 길을 잃던 자리) */
+function finTocPaint(bar, pane){
+  var box=bar.querySelector('.fst-toc'); if(!box) return;
+  var hs=[].slice.call(pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title'))
+    .filter(function(h){ return h.offsetParent!==null && !h.closest('#fstBar'); });
+  if(hs.length && hs[0].classList.contains('sec-title') && hs[0].closest('.sec-hd')===pane.querySelector('.sec-hd')) hs.shift();   /* 화면 제목은 빼고 */
+  if(hs.length<4){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='';
+  box.innerHTML='<span class="fst-toc-k">이 화면</span>'+hs.map(function(h,i){
+    var t=(h.cloneNode(true)); [].forEach.call(t.querySelectorAll('.fold-n'),function(x){ x.remove(); });
+    var x=t.textContent.replace(/\s+/g,' ').trim(), cut=x.split(/ — | & /)[0];
+    if(cut.length>16) cut=cut.slice(0,15)+'…';
+    return '<button type="button" class="fst-chip" data-i="'+i+'" title="'+x.replace(/"/g,'&quot;')+'">'+cut+'</button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('.fst-chip'),function(c){ c.onclick=function(){
+    var h=hs[+c.getAttribute('data-i')], card=h.closest('.card');
+    if(card&&card.classList.contains('fold')&&!card.classList.contains('open')&&typeof foldSet==='function') foldSet(card,true);
+    try{ h.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ h.scrollIntoView(); }
+  }; });
 }
 /* 쉬운 상담이 처방 칸을 골라 보내면 메뉴에 「추천」 을 답니다 — 같은 창(EZ_URL)에서만 부릅니다 */
 function finStepRecommend(keys){
@@ -2999,6 +3059,95 @@ function finStepRecommend(keys){
        if(p&&window.apexFlow&&window.apexFlow.pain) window.apexFlow.pain(p); }catch(e){}
   finStepPaint();
 }
+
+/* ══ 어려운 말 풀이 (판 X656) — 사장님 말씀 「복잡하고 어려운 내용들을 쉽게」 ══════════
+   보고서에 나오는 전문 용어를 화면마다 <b>처음 한 번</b> 점선으로 긋고, 누르면 쉬운 말이 뜹니다.
+   글자는 하나도 안 바꿉니다(감싸기만) — 그래서 인쇄 · 다른 자가 읽는 글은 그대로입니다.
+   ★ 한도 · 나이 · 개월 같은 숫자는 적지 않습니다 — 개정되면 바뀌는 값이라 (2번).
+   풀이를 아는 곳은 이 표 하나입니다 (5번). 지키는 자: check-finsteps [6]          */
+var FIN_TERMS={
+  'DSR':'총부채원리금상환비율 — 한 해 소득 중 모든 대출의 원금·이자로 나가는 몫',
+  'LTV':'담보인정비율 — 집값 중 은행이 빌려주는 몫',
+  'DTI':'총부채상환비율 — 소득 중 주택대출 원리금과 다른 대출 이자로 나가는 몫',
+  '소득대체율':'은퇴 전 소득과 견줘 연금으로 받는 돈의 비율',
+  '피부양자':'가족의 건강보험에 얹혀 보험료를 따로 안 내는 사람 — 소득·재산 요건이 있어요',
+  '지역가입자':'직장 가입자가 아니어서 건강보험료를 소득·재산 기준으로 직접 내는 사람',
+  '경험생명표':'보험사가 연금과 보험료를 셈할 때 쓰는 「사람들이 몇 살까지 사는가」 표',
+  'GMDB':'최저사망보증 — 펀드 성과와 상관없이 사망 때 정해진 금액 이상을 주는 장치',
+  'ISA':'개인종합자산관리계좌 — 한 계좌에 여러 상품을 담고, 요건을 채우면 세금 혜택이 있는 통장',
+  'IRP':'개인형 퇴직연금 — 퇴직금을 받거나 따로 넣어 두었다가 노후에 연금으로 받는 계좌',
+  '세액공제':'낼 세금에서 바로 빼 주는 것 — 요건을 채워야 해요',
+  '비과세':'세금을 매기지 않는 것 — 요건을 채웠을 때만이에요',
+  '해약환급금':'중간에 해지하면 돌려받는 돈',
+  '환급률':'낸 돈과 견줘 돌려받는 돈의 비율',
+  '공시이율':'보험사가 정해 알리는 적립 이율 — 바뀔 수 있어요',
+  '최저보증':'이율이 아무리 낮아져도 그 아래로는 안 내려가게 약속한 선',
+  '부담부증여':'대출 같은 빚을 함께 넘기는 증여',
+  '과세가액':'세금을 매기는 바탕이 되는 금액',
+  '상속공제':'상속세를 셈하기 전에 빼 주는 금액 — 요건에 따라 달라요',
+  '금융소득 종합과세':'이자·배당이 정해진 선을 넘으면 다른 소득과 합쳐 세금을 매기는 것',
+  '변액':'보험료 일부를 펀드에 넣어 성과에 따라 돈이 달라지는 보험 — 원금 손실이 날 수 있어요',
+  '갱신형':'정해진 기간마다 보험료를 다시 정하는 보험 — 오를 수 있어요',
+  '실손':'실제로 쓴 병원비를 정해진 만큼 돌려주는 보험',
+  '재가급여':'장기요양 등급을 받으면 집에서 받는 돌봄 서비스',
+  '장기요양':'혼자 생활하기 어려울 때 돌봄을 받는 제도 — 등급 판정이 필요해요',
+  'ETF':'여러 종목을 한 번에 담아 주식처럼 사고파는 펀드',
+  '리밸런싱':'시간이 지나 틀어진 비율을 처음 정한 대로 다시 맞추는 것',
+  '밸런싱':'나눠 둔 비율을 정한 대로 맞추는 것',
+  '정기금':'정해진 때마다 나눠 받는 돈',
+  '중도인출':'해지하지 않고 쌓인 돈 일부를 꺼내 쓰는 것',
+  '사업비':'보험료 중 보험사의 운영·판매에 쓰이는 몫',
+  '납입면제':'정해진 일이 생기면 남은 보험료를 안 내도 되는 것',
+  '잉여금':'쓰고 남는 돈',
+  '현금흐름':'들어오고 나가는 돈의 흐름'
+};
+function finTermsWrap(root){
+  if(!root||root._termBusy) return; root._termBusy=true;
+  try{
+    var done={}; [].forEach.call(root.querySelectorAll('abbr.fin-term'),function(a){ done[a.getAttribute('data-t')]=1; });
+    var keys=Object.keys(FIN_TERMS).filter(function(k){ return !done[k]; }).sort(function(a,b){ return b.length-a.length; });
+    if(!keys.length) return;
+    var re=new RegExp('('+keys.map(function(k){ return /^[A-Z]+$/.test(k)?'\\b'+k+'\\b':k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }).join('|')+')');
+    var NF=window.NodeFilter;   /* 브라우저가 주는 것 — window 로 부릅니다(check-twins 의 「선언 없는 이름」 이 아닙니다) */
+    var w=document.createTreeWalker(root,NF.SHOW_TEXT,{acceptNode:function(n){
+      var p=n.parentNode; if(!p||!n.nodeValue||!re.test(n.nodeValue)) return NF.FILTER_REJECT;
+      if(p.closest&&p.closest('svg,script,style,textarea,select,option,button,input,abbr,.fst-bar,a')) return NF.FILTER_REJECT;
+      if(p.offsetParent===null) return NF.FILTER_REJECT;   /* 접힌 카드 속 · 안 보이는 글은 건너뜁니다 — 펴면 그때 긋습니다 */
+      return NF.FILTER_ACCEPT; }});
+    var list=[], n; while((n=w.nextNode())) list.push(n);
+    list.forEach(function(t){
+      var m=re.exec(t.nodeValue); if(!m||done[m[1]]) return;
+      var k=m[1]; done[k]=1;
+      var after=t.splitText(m.index); after.nodeValue=after.nodeValue.slice(k.length);
+      var a=document.createElement('abbr'); a.className='fin-term'; a.setAttribute('data-t',k); a.title=FIN_TERMS[k]; a.textContent=k;
+      t.parentNode.insertBefore(a,after);
+    });
+  } finally { root._termBusy=false; }
+}
+function finTermTip(ev){
+  var a=ev.target&&ev.target.closest&&ev.target.closest('abbr.fin-term'), tip=document.getElementById('finTermTip');
+  if(!a){ if(tip) tip.style.display='none'; return; }
+  if(!tip){ tip=document.createElement('div'); tip.id='finTermTip'; document.body.appendChild(tip); }
+  var k=a.getAttribute('data-t'), r=a.getBoundingClientRect();
+  tip.innerHTML='<b>'+k+'</b>'+FIN_TERMS[k];
+  tip.style.display='block';
+  /* 화면에 붙여 띄웁니다 — PC 는 보고서 칸(.main)이 따로 굴러가서 문서 기준으로 재면 엉뚱한 데 섭니다 */
+  var x=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,r.left)), y=r.bottom+6;
+  if(y+tip.offsetHeight>window.innerHeight-8) y=Math.max(8,r.top-tip.offsetHeight-6);
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+function finTermsInit(){
+  document.addEventListener('click',finTermTip);
+  var hide=function(){ var t=document.getElementById('finTermTip'); if(t) t.style.display='none'; };
+  window.addEventListener('scroll',hide,true);
+  var main=document.querySelector('.main'); if(!main) return;
+  var t=null, go=function(){ t=null; var p=document.querySelector('.tab-pane.on'); if(p) finTermsWrap(p); try{ finStepPaint(); }catch(e){} };
+  go();
+  /* 보고서는 입력할 때마다 다시 그려집니다 — 다 그린 뒤 한 번만 긋습니다(서버를 안 부르는 판 안의 일 · 7번) */
+  try{ new MutationObserver(function(){ if(t) clearTimeout(t); t=setTimeout(go,250); }).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); }catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finTermsInit);
+else finTermsInit();
 function finStepsInit(){ finStepsBuild(); finStepPaint(); }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
 else finStepsInit();
@@ -4285,8 +4434,8 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
     </div>
 
     <!-- 8대 지출 항목 컨설팅 요약 -->
-    <div class="card">
-      <div class="card-hd"><div class="card-tag">8-PILLAR ACTION GUIDE</div><div class="card-title">8대 지출 항목별 실행 가이드</div></div>
+    <div class="card fold"><!-- 판 X656 — 표 하나, 펴서 봅니다 -->
+      <div class="card-hd"><div class="card-tag">8-PILLAR ACTION GUIDE</div><div class="card-title">8대 지출 항목별 실행 가이드<span class="fold-n">눌러서 펴기</span></div></div>
       <div class="card-body">
         <table class="fc-table">
           <thead><tr><th>항목</th><th>현재</th><th>권장</th><th>상태</th><th>실행 포인트</th></tr></thead>
@@ -10539,7 +10688,7 @@ function apexPresent(track, presentMode){
   if(presentMode !== false) url += '&present=1';
   apexOpenModal(url);
 }
-/* 🧩 쉬운 상담 14장 (판 X642) — 재무설계/쉬운계산기_목업.html 을 이 창 위에 엽니다.
+/* 🧩 쉬운 상담 14장 (판 X654) — 재무설계/쉬운계산기_목업.html 을 이 창 위에 엽니다.
    그 화면은 같은 출처라 이 창의 finCore · finReady 를 그대로 부르고, 퀴즈 답을 이 창의
    같은 칸(s_target · s_nps · ins_life …)에 적습니다 — 칸 짝은 그 화면의 EZ_FIN 한 표에만 있습니다(5번).
    닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
@@ -10757,7 +10906,7 @@ var KEY = 'apex_flow';
 var FLOW = { on:false, i:0, pain:'pension' };
 
 /* ④ 자리에 올 수 있는 것들 — 고객이 말한 통증 그대로.
-   판 X644 — 이 목록과 ①~③·⑤ 의 순서는 이제 <b>FIN_STEPS 한 표</b>에서 옵니다 (5번).
+   판 X655 — 이 목록과 ①~③·⑤ 의 순서는 이제 <b>FIN_STEPS 한 표</b>에서 옵니다 (5번).
    전에는 여기에 따로 적혀 있어, 위 메뉴 순서와 두 벌이었습니다.
    ①~③ = STEP 2 진단의 칸들 · ④ = STEP 3 처방 중 「why」 가 있는 칸 · ⑤ = STEP 4 의 첫 칸 */
 function stepOf(n){ for(var i=0;i<FIN_STEPS.length;i++) if(FIN_STEPS[i].n===n) return FIN_STEPS[i]; return {tabs:[]}; }
@@ -11008,7 +11157,7 @@ window.addEventListener('message', function(e){
 /* 바깥에서 부를 수 있게 — 부모 앱과 점검판이 쓴다 */
 window.apexFlow = {
   start:start, stop:stop, go:function(i){ start(i); },
-  /* 판 X644 — 쉬운 상담이 고른 처방 칸을 ④ 자리로 (켜지는 않습니다 — 상담자가 누릅니다) */
+  /* 판 X655 — 쉬운 상담이 고른 처방 칸을 ④ 자리로 (켜지는 않습니다 — 상담자가 누릅니다) */
   pain:function(p){ for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===p){ FLOW.pain=p; save(); paint(); return true; } return false; },
   state:function(){ return { on:FLOW.on, i:FLOW.i, pain:FLOW.pain, steps:steps() }; }
 };
@@ -12746,9 +12895,10 @@ function renderDollarSim(){
       '<b>5년납</b> · 계약일로부터 '+D.switchYear+'년('+D.switchAge+'세) 경과 후 주계약 해약환급금 전액 전환 기준. '+
       '제안서 원문 수치를 그대로 옮겼습니다.</div>'+
     card('STEP 1 · NOW','얼마를, 얼마 동안 넣습니까', s1, '제안서 기준 금액입니다')+
-    card('STEP 2 · GAP','하루가 만드는 차이', s2)+
-    card('STEP 3 · PLAN',D.switchYear+'년째 갈림길 — 확정으로 둘까, 이율을 탈까', s3, '두 곡선을 같이 봅니다')+
-    card('STEP 4 · RESULT','전환한 뒤 쓸 수 있는 세 가지', s4)+
+    /* 판 X656 — 달러 네 걸음은 STEP 1 만 펴 두고 나머지는 접습니다(합쳐 1,600px) */
+    card('STEP 2 · GAP','하루가 만드는 차이', s2, '', 1)+
+    card('STEP 3 · PLAN',D.switchYear+'년째 갈림길 — 확정으로 둘까, 이율을 탈까', s3, '두 곡선을 같이 봅니다', 1)+
+    card('STEP 4 · RESULT','전환한 뒤 쓸 수 있는 세 가지', s4, '', 1)+
     tail;
 }
 
