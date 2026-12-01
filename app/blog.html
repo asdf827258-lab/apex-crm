@@ -177,6 +177,8 @@ mark.bad{background:#FEE2E2;border-bottom:2px solid var(--bad);color:var(--bad);
       <button onclick="plan()">🗓️ 한 달치 편성</button>
       <span style="font-size:13px;color:var(--sub)">주</span>
       <span id="wk"></span>
+      <span style="font-size:13px;color:var(--sub);margin-left:8px">어떤 블로그</span>
+      <span id="mix"></span>
     </div>
     <div class="note" id="mixNote"></div>
   </div>
@@ -291,9 +293,35 @@ const KINDS = {
      + '막히는 자리: ' + s.title + (s.why ? ('\n왜 그런가: ' + s.why) : '')
      + '\n푸는 순서:\n' + (s.steps || '') + (s.real ? ('\n현장에서 진짜 이런 일이 많다: ' + s.real) : '')
      + '\n\n위 순서와 메뉴 이름을 그대로 쓴다. 지도에 없는 기능·성과·수입을 만들어 넣지 않는다. '
-     + '「이렇게 하면 얼마 번다」 로 끌지 말고, 「막히던 자리가 이 순서로 풀린다」 로 쓴다.' }
+     + '「이렇게 하면 얼마 번다」 로 끌지 말고, 「막히던 자리가 이 순서로 풀린다」 로 쓴다.' },
+
+ free: { t:'내가 정한 주제', ic:'✍️', reader:'고객',
+   g:'일반',
+   c:'#B45309',
+   why:'<b>아무 주제나</b> 됩니다 — 보험과 상관없어도 괜찮습니다. 적어 두신 주제 그대로 한 편을 씁니다.',
+   empty:'아직 없습니다. 아래 칸에 쓰고 싶은 주제를 한 줄로 적어 두세요.',
+   mine:{ ph:'예: 연말정산 전에 챙겨 두면 좋은 서류', label:'쓰고 싶은 주제 담기 — <b>아는 것만</b> (이름은 빼고)' },
+   art:['cover','table','quote','check','qna','toc'],
+   order: s => '아래 주제로 블로그 글 한 편을 써 줘. <b>보험 이야기를 끌어오지 않는다</b> — 주제에서 벗어나는 순간 읽는 사람이 나갑니다.\n\n'
+     + '주제: ' + s.title
+     + '\n\n검색해서 들어온 사람이 <b>그 자리에서 쓸 수 있는 것</b>을 준다. 모르는 수치·날짜·가격은 지어내지 말고 [[확인 필요: …]] 로 비운다. '
+     + '상품이나 상담으로 끌지 않는다 — 글 끝 한 줄이면 충분하다.' },
+
+ place: { t:'다녀온 곳', ic:'📍', reader:'고객',
+   g:'일반',
+   c:'#C2410C',
+   why:'다녀오신 <b>가게·장소</b> 이야기입니다. 세미나에서 들으신 <b>기초 공사</b>가 이것입니다 — 사는 동네에서 검색이 들어옵니다.',
+   empty:'아직 없습니다. 다녀오신 곳을 한 줄로 적어 두세요 — <b>가게 이름과 무엇을 하셨는지</b>.',
+   mine:{ ph:'예: ○○동 칼국수집 — 점심에 줄 서서 먹음 · 주차 어려움', label:'다녀온 곳 담기 — <b>직접 다녀오신 곳만</b> (사람 이름은 빼고)' },
+   art:['cover','table','quote','check','qna','toc'],
+   order: s => '다녀온 곳 이야기를 블로그 글 한 편으로 써 줘. <b>보험 이야기를 끌어오지 않는다.</b>\n\n'
+     + '다녀온 곳: ' + s.title
+     + '\n\n⚠ <b>위에 적힌 것 밖의 맛·가격·메뉴·분위기를 만들어 넣지 않는다</b> — 가 보지 않은 사람이 지어내면 그 자리에서 들킵니다. '
+     + '적힌 것이 모자라면 <b>짧게 끝낸다.</b> 가격·영업시간·휴무일은 [[확인 필요: …]] 로 비운다 — 바뀌는 값이라 틀리면 손님이 헛걸음합니다.\n'
+     + '운전해서 가는 곳이면 <b>주차와 가는 길</b>을 꼭 적는다(세미나 8). '
+     + '별점 매기듯 평가하지 않고, <b>무엇을 보고 가면 좋은지</b>를 적는다. 협찬·체험단으로 읽힐 말은 쓰지 않는다.' }
 };
-const ORDER = ['econ','news','ask','day','ours','culture','growth'];
+const ORDER = ['econ','news','ask','day','ours','culture','growth','free','place'];
 /* ══════════ 정리된 글 — 표 · 리스트 · 자주 묻는 것 ══════════
    사장님 세미나 심화 「지금 SEO 가 아니라 GEO · AI 가 정리된 글을 선호 · 표/리스트/Q&A」.
    ★ <b>모든 갈래에 안 시킵니다.</b> 「오늘 있었던 일」 은 <b>짧게 끝내라</b>고 시켜 둔
@@ -301,7 +329,10 @@ const ORDER = ['econ','news','ask','day','ours','culture','growth'];
      지어내게 됩니다 — 막아 둔 그 자리로 되돌아갑니다 (1번).
    ★ 어느 갈래에 시키나를 아는 곳은 <b>이 표 하나</b>입니다 — 주문서도 눈금도
      여기에 묻습니다 (5번). */
-const GEOKIND = { econ:1, news:1, ask:1, ours:1 };
+/* ★ 일반 갈래(free·place)에도 시킵니다 — 「주차 되나요」 「웨이팅 얼마나」 는
+   맛집 글에서 가장 많이 검색되는 꼴이라, 자주 묻는 것이 거기서 제일 셉니다.
+   지어내지 말라는 못은 그대로라 「제가 간 날은 …였습니다」 로 적힙니다 (1번). */
+const GEOKIND = { econ:1, news:1, ask:1, ours:1, free:1, place:1 };
 function geoOn(kind){ return !!GEOKIND[kind]; }
 /* ══════════ 두 갈래 ══════════
    블로그는 <b>두 가지 일</b>을 한다 — 고객에게 어필하는 것과 회사를 알리는 것.
@@ -311,15 +342,46 @@ const GROUPS = {
  '고객': { t:'고객에게 어필', ic:'💙', c:'#1A56DB',
    why:'<b>고객이 검색해서 들어오는 글</b>입니다. 우리 이야기를 하지 않고 <b>고객의 문제</b>를 풉니다. 여기서 사람이 들어옵니다.' },
  '홍보': { t:'회사 홍보', ic:'🏢', c:'#047857',
-   why:'<b>들어온 사람이 우리를 알아보는 글</b>입니다. 자랑이 아니라 <b>무엇을 어떻게 해 드리는지</b>를 적습니다. 어필 글이 있어야 이 글이 읽힙니다.' }
+   why:'<b>들어온 사람이 우리를 알아보는 글</b>입니다. 자랑이 아니라 <b>무엇을 어떻게 해 드리는지</b>를 적습니다. 어필 글이 있어야 이 글이 읽힙니다.' },
+ /* ══ 보험 이야기가 <b>한 줄도 안 들어가는</b> 글 ══════════════════════
+    사장님 말씀 (2026-12-01) 「꼭 보험 뿐만 아니라, 일반 블로그까지 가능하도록」.
+    세미나 7·8 의 <b>기초 공사</b>(맛집·장소로 블로그를 키우는 것)도 여기로 섭니다.
+    ★ 게이트는 <b>그대로 돕니다</b> — 「내돈내산」·체험단 막는 자는 오히려 맛집 글에
+      더 필요하고, 걸린 말 표는 글에 그 말이 나올 때만 걸리므로 헛것을 안 잡습니다.
+    ★ 다만 <b>준법 꼬리글은 글에 맞춰</b> 붙입니다 (cmpNeed) — 돈 이야기가 없는
+      글 끝에 「상담 참고용 · 광고 심의 전 초안」 이 붙으면 말이 안 됩니다. */
+ '일반': { t:'보험 말고 다른 이야기', ic:'🌿', c:'#B45309',
+   why:'<b>보험 이야기가 안 들어가는 글</b>입니다. 블로그를 키우는 바닥이 되고(세미나 7·8 「기초 공사」), 정보 글만 있는 블로그에는 이웃이 안 붙습니다.' }
 };
-const GORDER = ['고객','홍보'];
+const GORDER = ['고객','홍보','일반'];
 /* 스무 편이 한 바퀴 — 홍보는 열에 하나. 매일 올리면 스무 날에 한 바퀴 돈다.
    정보 글만 이어지면 이웃이 안 붙어서 「오늘 있었던 일」을 넷에 하나꼴로 끼운다. */
-const MIX = ['econ','ask','day','news','ours',
-             'econ','ask','day','news','culture',
-             'econ','ask','day','news','ours',
-             'day', 'econ','ask','growth','day'];
+/* ══════════ 스무 편 한 바퀴 ══════════
+   <b>어떤 블로그를 돌리시나</b>에 따라 한 바퀴가 달라집니다 (사장님 말씀 2026-12-01
+   「꼭 보험 뿐만 아니라, 일반 블로그까지」). 표를 <b>한 곳</b>에 두고 고르개가
+   그것을 가리킵니다 — 삼항 사슬로 늘어놓으면 갈래를 하나 더할 때 빠뜨립니다 (5번). */
+const MIXES = {
+ '보험': ['econ','ask','day','news','ours',
+          'econ','ask','day','news','culture',
+          'econ','ask','day','news','ours',
+          'day', 'econ','ask','growth','day'],
+ /* 일반 블로그 — 보험 글은 한 편도 안 섭니다. 다녀온 곳이 바닥을 깝니다(세미나 7·8) */
+ /* ★ <b>일반 묶음만</b> 섭니다. 「오늘 있었던 일」 을 섞어 봤는데, 그 갈래는 고객
+    묶음이라 「보험 글은 한 편도 안 섭니다」 라는 말이 거짓이 됩니다 — 한 줄이라도
+    거짓이면 그 줄을 믿을 수 없습니다 (1번). 일기 같은 글은 「내가 정한 주제」 로 씁니다. */
+ '일반': ['free','place','free','place','free',
+          'place','free','place','free','place',
+          'free','place','free','place','free',
+          'place','free','place','free','place'],
+ /* 둘 다 — 보름은 보험, 닷새는 일반. 일반 글이 바닥을 깔고 보험 글이 그 위에 섭니다 */
+ '둘 다': ['econ','ask','place','news','ours',
+           'econ','ask','free','news','culture',
+           'econ','ask','place','news','ours',
+           'day', 'econ','ask','free','growth']
+};
+const MIXORDER = ['보험','일반','둘 다'];
+/* 지금 한 바퀴가 무엇인가 — <b>묻는 곳은 여기 하나</b>다 (5번) */
+function mixNow(){ return MIXES[S.mix] || MIXES['보험']; }
 
 /* 홍보·문화 글감 — 우리가 <b>실제로 하는 일</b>만. 없는 일을 적으면 그 순간 지어낸 것이 된다. */
 const OURS = [
@@ -395,12 +457,13 @@ const LEN_ORDER = ['짧게','보통','길게','아주 길게'];
 function lenNow(){ return LENS[S.len] || LENS['보통']; }
 
 /* ══════════ 담아 두는 것 ══════════ */
-const S = { rows:[], perweek:7, len:'보통', busy:-1, news:{ at:'', items:[], err:'' }, comply:null, complyMine:false };
+const S = { rows:[], perweek:7, len:'보통', mix:'보험', busy:-1, news:{ at:'', items:[], err:'' }, comply:null, complyMine:false };
 const KEY = 'apex_blog_studio';
 const MINE = k => 'apex_blog_mine_' + k;
 function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(v){ S.rows=v.rows||[]; S.perweek=v.perweek||7; S.len=LENS[v.len]?v.len:'보통'; S.news=v.news||S.news; } }catch(e){} }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify({rows:S.rows,perweek:S.perweek,len:S.len,news:S.news})); }
+  if(v){ S.rows=v.rows||[]; S.perweek=v.perweek||7; S.len=LENS[v.len]?v.len:'보통';
+         S.mix=MIXES[v.mix]?v.mix:'보험'; S.news=v.news||S.news; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({rows:S.rows,perweek:S.perweek,len:S.len,mix:S.mix,news:S.news})); }
   catch(e){ toast('글이 많아 다 저장하지 못했습니다. 만든 글은 복사해 두세요.'); } }
 function mine(k){ try{ const v=JSON.parse(localStorage.getItem(MINE(k))||'[]'); return v.push?v:[]; }catch(e){ return []; } }
 function mineSave(k,a){ try{ localStorage.setItem(MINE(k),JSON.stringify(a)); }catch(e){} }
@@ -483,7 +546,10 @@ function seeds(){
     day: mineSeeds('day','오늘 있었던 일로 적어 두신 것'),
     ours: listSeeds('ours',OURS,'우리가 실제로 하는 일'),
     culture: listSeeds('culture',CULTURE,'우리가 실제로 지키는 방식').concat(mineSeeds('culture','적어 두신 우리 문화')),
-    growth: growthSeeds()
+    growth: growthSeeds(),
+    /* 일반 갈래 — 적어 두신 것에서만 나온다. 주제를 지어내지 않는다 (1번) */
+    free: mineSeeds('free','쓰고 싶은 주제로 적어 두신 것'),
+    place: mineSeeds('place','다녀오신 곳으로 적어 두신 것')
   };
 }
 
@@ -549,7 +615,7 @@ function plan(){
   for(let i=0;i<n;i++){
     const day=i*gap, k2=ymd(day);
     if(keep[k2]){ rows.push(keep[k2]); delete keep[k2]; continue; }
-    const kind=MIX[i%MIX.length], pool=s[kind]||[];
+    const M=mixNow(), kind=M[i%M.length], pool=s[kind]||[];
     const seed=pool.length?pool[used[kind]%pool.length]:null;
     used[kind]++;
     rows.push({ ymd:k2, when:dlabel(day), kind, seed, out:'', guard:null, up:false });
@@ -563,6 +629,10 @@ function plan(){
 }
 function setWeek(n){ S.perweek=n; save(); paint(); }
 function setLen(k){ if(!LENS[k]) return; S.len=k; save(); paint(); }
+/* 어떤 블로그를 돌리시나 — 바꾸면 <b>한 바퀴가 통째로</b> 바뀝니다. 이미 쓴 글은
+   plan() 이 날짜로 지켜 주므로 안 사라집니다. */
+function setMix(k){ if(!MIXES[k]) return; S.mix=k; save(); paint();
+  toast('「'+k+'」 로 바꿨습니다 — «한 달치 편성» 을 다시 누르시면 그 차례로 섭니다.'); }
 
 /* ══════════ 준법 문구 — config/compliance.json ══════════ */
 /* ══════════ 누가 쓰는지 ══════════
@@ -1020,12 +1090,30 @@ function md2html(md,forPaste,pngs){
 }
 
 /* ══════════ 올리기 ══════════ 이 화면의 이유 */
+/* ══════════ 준법 꼬리글이 이 글에 붙나 ══════════
+   여태는 <b>무조건</b> 붙였습니다. 보험 글만 쓰던 동안에는 맞았지만, 맛집 글
+   끝에 「상담 참고용 · 광고 심의 전 초안입니다」 가 붙으면 말이 안 됩니다.
+
+   ★★ <b>빼는 쪽이 훨씬 위험합니다.</b> 보험 글에서 빠지면 준법 문제입니다.
+     그래서 <b>두 가지가 다 맞을 때만</b> 뺍니다 —
+       ① 갈래가 「일반」 묶음이고 (보험 갈래는 언제나 붙습니다)
+       ② 글에 <b>돈·보험 말이 한 마디도</b> 없을 때.
+     ②는 넉넉히 봅니다. 애매하면 붙이는 쪽입니다 (1번·2번).
+   ★ 묻는 곳은 여기 하나입니다 — 꼬리를 붙이는 자(packText)와 「아직 기본
+     문구입니다」 를 띄우는 자가 따로 재면 한쪽만 맞습니다 (5번). */
+const FINWORD = /보험|보장|담보|특약|보험료|가입|심사|청구|지급|해지|납입|연금|저축|변액|펀드|주식|투자|ETF|수익률|이율|금리|환율|달러|외화|세액공제|비과세|절세|상속|증여|과세|세금|자산|노후|상담|설계|증권|공제|실손|진단비|암보험|종신|정기|화재|운전자/;
+function cmpNeed(md,kind){
+  const d=KINDS[kind];
+  if(!d||d.g!=='일반') return true;        /* 보험 갈래는 언제나 붙는다 */
+  return FINWORD.test(String(md||''));     /* 일반 갈래라도 돈 이야기가 섞이면 붙인다 */
+}
 function packText(i){
   /* 작업란(제목 후보·메타 설명)은 <b>독자가 읽을 글이 아니다</b> — 걷어 내고 나간다.
      사장님이 쓰실 것은 ③ 올리기의 «제목·설명» 칸에서 따로 복사하십니다. */
   const row=S.rows[i], c=S.comply, out=deskCut(row.out);
   let tail='';
-  if(c){
+  const need=cmpNeed(out,row.kind);
+  if(c&&need){
     tail='\n\n──────────\n'+(c['카드_하단_고정']||'');
     if(/변액|펀드|주식|투자|ETF|수익률/.test(out)&&c['투자상품_문구']) tail+='\n'+c['투자상품_문구'];
     if(/달러|외화|환율/.test(out)&&c['달러보험_문구']) tail+='\n'+c['달러보험_문구'];
@@ -1033,7 +1121,7 @@ function packText(i){
     /* 없는 것은 안 적는다 — 심의필 번호를 안 받으셨는데 적으면 그것이 거짓말이다 */
     const stamp=[c['소속']||'', c['광고심의필']?('광고심의필 '+c['광고심의필']):''].filter(Boolean).join(' · ');
     if(stamp) tail+='\n'+stamp;
-  }else{
+  }else if(need){
     tail='\n\n──────────\n[준법 문구를 못 읽었습니다 — config/compliance.json 을 확인하고 회사 문구를 직접 붙여 주세요]';
   }
   /* 글쓴이 — 준법 문구보다 <b>앞</b>에, 적어 두신 것이 있을 때만.
@@ -1314,17 +1402,23 @@ function paintSeeds(){
       ks.map(card).join('')+'</div>';
   }).join('');
   $('wk').innerHTML=[1,2,3,5,7].map(n=>'<button class="sm'+(S.perweek===n?' p':'')+'" onclick="setWeek('+n+')">'+(n===7?'매일':n+'편')+'</button>').join(' ');
+  $('mix').innerHTML=MIXORDER.map(k=>'<button class="sm'+(S.mix===k?' p':'')+'" onclick="setMix(\''+k+'\')">'+esc(k)+'</button>').join(' ');
   $('len').innerHTML=LEN_ORDER.map(k=>'<button class="sm'+(S.len===k?' p':'')+'" onclick="setLen(\''+k+'\')">'+
     esc(k)+' <span style="opacity:.65">'+esc(LENS[k].chars)+'</span></button>').join(' ');
-  const c={}; MIX.forEach(k=>c[k]=(c[k]||0)+1);
-  const gc={}; MIX.forEach(k=>{ const g=KINDS[k].g; gc[g]=(gc[g]||0)+1; });
-  $('mixNote').innerHTML='스무 편 한 바퀴 — '+
+  const c={}; mixNow().forEach(k=>c[k]=(c[k]||0)+1);
+  const gc={}; mixNow().forEach(k=>{ const g=KINDS[k].g; gc[g]=(gc[g]||0)+1; });
+  const onlyGen=gc['고객']===undefined&&gc['홍보']===undefined;
+  $('mixNote').innerHTML='스무 편 한 바퀴 (<b>'+esc(S.mix)+'</b>) — '+
     GORDER.map(g=>'<b style="color:'+GROUPS[g].c+'">'+GROUPS[g].ic+' '+GROUPS[g].t+' '+gc[g]+'편</b>').join(' · ')+
     '. 갈래로는 '+ORDER.filter(k=>c[k]).map(k=>KINDS[k].ic+' '+KINDS[k].t+' '+c[k]).join(' · ')+'. '+
     '<b>고객에게 나가는 홍보</b>(🏢 우리가 해 드리는 일)는 <b>열에 한 편</b>입니다 — 자랑만 올리는 블로그는 읽히지 않아서, '+
     '어필 글이 있어야 그 한 편이 읽힙니다. 회사 갈래 전체로는 다섯에 하나이고, 나머지 둘은 <b>동료가 읽는 글</b>(문화·성장)입니다. '+
     '동료가 읽는 글(문화·성장)도 <b>같은 블로그</b>에 올립니다 — 둘로 나누면 둘 다 안 큽니다. '+
-    '대신 네이버 <b>카테고리를 나눠</b> 올리세요(예: 「고객에게」 · 「우리가 일하는 방식」).';
+    '대신 네이버 <b>카테고리를 나눠</b> 올리세요(예: 「고객에게」 · 「우리가 일하는 방식」).'+
+    (gc['일반'] ? ('<br><b style="color:'+GROUPS['일반'].c+'">🌿 보험 말고 다른 이야기 '+gc['일반']+'편</b> — 보험 이야기가 안 들어가는 글입니다. '+
+      '세미나에서 들으신 <b>기초 공사</b>가 이것입니다(7·8). ★ 돈·보험 말이 한 마디도 없는 글에는 <b>준법 꼬리글을 안 붙입니다</b> — '+
+      '맛집 글 끝에 「상담 참고용」 이 붙으면 말이 안 되니까요. 섞이면 그때는 붙습니다.') : '')+
+    (onlyGen ? '<br><b>보험 글은 한 편도 안 섭니다.</b> 보험 글도 쓰시려면 위에서 「둘 다」 를 고르세요.' : '');
 }
 function paintRows(){
   if(!S.rows.length){ $('rows').innerHTML='<div class="note">아직 편성하지 않았습니다. 위에서 «한 달치 편성»을 누르세요.</div>'; return; }
@@ -1518,7 +1612,7 @@ async function show(i){
     orphanBox(i,g)+
     geoBox(i)+
     stayBox(i)+
-    (S.complyMine ? '' :
+    (S.complyMine || !cmpNeed(deskCut(row.out),row.kind) ? '' :
       '<div class="gate no" style="margin-top:-4px"><b>글 끝에 붙는 준법 문구가 아직 기본값입니다.</b><ul>'+
       '<li>회사 문구가 아니라 <code>config/compliance.json</code> 의 견본입니다. '+
       '<a onclick="cmpOpen()" style="cursor:pointer;text-decoration:underline">여기서 회사 문구로 바꾸세요</a>.</li>'+

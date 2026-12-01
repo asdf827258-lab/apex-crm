@@ -1614,6 +1614,10 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .ppt input[type=checkbox]{width:20px;height:20px}
 .ppt tr.off td{opacity:.45}
 .ppt i{font-style:normal;color:var(--gy2);font-size:12px}
+/* 판 X606 — 못 읽은 줄은 빨간 칸에 원문 그대로 */
+.ppmiss{margin:0 0 10px;border:2px solid #E5484D;background:#FFF5F5;border-radius:12px;padding:10px 14px;font-size:13px;color:#191F28}
+.ppmiss>b.h{display:block;color:#B4232A;font-size:14px;margin-bottom:4px}.ppmiss ol{margin:6px 0 0;padding-left:22px}.ppmiss li{margin:3px 0;line-height:1.5}
+.ppmiss li code{font-family:inherit;background:#fff;border:1px solid #F3C2C4;border-radius:6px;padding:1px 6px;word-break:break-all}.ppmiss li i{font-style:normal;color:#B4232A;font-weight:700;margin-left:6px}
 .ppo{margin-top:8px;font-size:13px}.ppo summary{cursor:pointer;color:#8A4B08;padding:4px 0}
 .ppa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.ppa span{font-size:12.5px;color:var(--gy)}
 /* 넣기 단추를 표 위로 · 크게 — 표가 길면 맨 아래 단추가 안 보였다 (판 X437) */
@@ -9393,34 +9397,84 @@ function ppMoney(line){var out=[],re=new RegExp(PP_TOK.source,'g'),m;
   while((m=re.exec(line))){var s=m[0];if(/^\$/.test(s)){out.push({t:s.replace(/\s/g,''),v:null,usd:parseFloat(s.replace(/[$,\s]/g,'')),i:m.index});continue;}
     var v=ppKr(s);if(v!==null)out.push({t:s.replace(/\s/g,''),v:v,i:m.index});}
   return out;}
-function ppTables(lines){
-  var rows=[],i,j;
+/* ── 판 X606 — 한화손해보험 제안서 꼴 · 못 읽은 줄은 「못 읽음」 으로 (사장님 말씀 2026-11-29
+   「제안서 단어 못 읽는것들 한화손해보험같은 경우는 글씨가 달라서 못 읽는것들은 못 읽었다고 체크해서 알려줘」) ──────────
+   이 PC 의 PDF 161개(한화손보 7부 포함)를 같은 pdf.js 로 뽑아 보니 <b>글꼴 때문에 깨진 글자는 0건</b>이었다.
+   한화에서 틀린 것은 글자가 아니라 <b>표 꼴</b>이었다 —
+     ① 순번이 다른 줄에 있으면 「4대유사암진단비」 의 4 를 순번으로 보고 떼어 「대유사암진단비」 가 됐다 → 순번은 <b>띄어쓰기 · 점</b>이 뒤따를 때만 뗀다
+     ② 한 담보를 「- 」 세부 줄로 쪼갠다(「암진단및치료비 10,100만원」 = 암진단비 100 + 비급여 항암 5,000 + 유사암 항암 5,000) —
+        세부 줄을 설명으로 보고 <b>버리고 합계만</b> 읽었다 → 세부 줄을 담보로 읽고, 합계 줄은 「묶음 합계」 로 빼 둔다
+        (같은 묶음 · 같은 칸의 세부 줄은 서로 대신하는 것이라 큰 것 하나 — 4대유사암 80 = 20 × 4 가 아니라 20)
+     ③ 만기 칸이 꺾여 「100세만기 / 전기납 /」 「20년갱신」 이 다음 담보 이름 앞에 붙었다 → 만기 · 납입 줄은 이름이 아니다
+     ④ 아래 「가입담보 및 보장내용」 표(같은 담보 + 설명 문장)를 또 읽어 「이채규님의가입담보보장내용272.」 같은 이름이 생겼다 → 위 표를 읽었으면 보장내용 표는 건너뛴다
+   그리고 표 안에서 금액이 있는데 담보로 못 만든 줄 · 글꼴이 숨긴 글자(U+E000~F8FF · 깨짐표)가 든 줄은 <b>버리지 않고</b>
+   rows.miss 에 원문 그대로 모아 「❌ 못 읽은 줄」 로 보여 준다(넣지는 않는다 — 지어내지 않음 1번). */
+var PP_GARB=/[\uE000-\uF8FF\uFFFD]/;
+/* 세부 줄 이름에서 묶음 이름을 벗긴다 — 「암진단및치료비(암(4대유사암제외)진단비)(간편)」 → 「암(4대유사암제외)진단비(간편)」.
+   묶음 이름 꼬리의 「(간편)」 은 떼고 맞춰 본다. 괄호 안이 담보 이름(진단비 · 치료비 …)일 때만 — 「4대유사암진단비(기타피부암)」 은 그대로 */
+function ppUnwrap(name,pn){
+  var bases=[pn],b=pn;for(var t=0;t<2;t++){var m=b.match(/^(.+?)\([^()]*\)$/);if(!m)break;b=m[1];bases.push(b);}
+  for(var q=0;q<bases.length;q++){var B=bases[q];if(!B||name.indexOf(B+'(')!==0)continue;
+    var st=B.length,dep=0,e=-1;for(var c=st;c<name.length;c++){if(name[c]==='(')dep++;else if(name[c]===')'){dep--;if(!dep){e=c;break;}}}
+    if(e<0)return name;var inn=name.slice(st+1,e);
+    return /진단비|치료비|수술비|입원|일당|생활비|장해|사망|간병/.test(inn)?(inn+name.slice(e+1)):name;}
+  return name;}
+/* 표 머리줄인가 — 「가입금액」 + (보험료 · 보험기간 · 납입 · 납기). 설명 문장(「… 경우 보험가입금액 지급」)은 머리가 아니다 ④.
+   「지급사유」 는 머리말이다(생보 「특약(주계약)명 및 보험금 지급사유 가입금액 …」). DB 는 긴 안내 문장이 머리라 길이로는 못 가른다 */
+function ppHead(H){
+  if(/^급여명\s*지급사유\s*지급금액/.test(H))return true;     /* 흥국생명 「급여명 지급사유 지급금액」 — 받는 돈 표(예전에는 그 위 「※ … 지급합니다」 문장이 우연히 머리 노릇을 했다). NH 「급부명 …」 은 ppBenefit 이 따로 읽는다 */
+  if(!(/가입\s*금액/.test(H)&&/(보험료|보험기간|납입|납기)/.test(H)))return false;
+  if(/감액|예시|기준으로|이용 시|이용하/.test(H))return false;
+  return !/경우|곱하여|지급(?!사유)/.test(H);}
+function ppTables(lines,skipDet){
+  var rows=[],miss=[],i,j;rows.miss=miss;rows.bundle=[];
+  function lost(L,why){if(miss.length<60&&!miss.some(function(m){return m.raw===L;}))miss.push({raw:L.slice(0,140),why:why});}
   for(i=0;i<lines.length;i++){
     var H=lines[i];
-    if(!(/가입\s*금액/.test(H)&&/(보험료|보험기간|납입|납기)/.test(H)))continue;
-    if(/감액|예시|기준으로|이용 시|이용하/.test(H))continue;
-    var manCol=/가입\s*금액\s*\(\s*만원\s*\)/.test(H),buf=[],got=0;
+    if(!ppHead(H))continue;
+    if(skipDet&&/보장\s*내용/.test(H)&&rows.length)continue;                          /* ④ 한화만 — 메리츠는 보장내용 표에 세부 금액(주요치료 ▶)이 있다 */
+    var manCol=/가입\s*금액\s*\(\s*만원\s*\)/.test(H),buf=[],got=0,par=-1,inter=/지급사유/.test(H);
     for(j=i+1;j<lines.length&&j<i+160;j++){
       var L=lines[j];
-      if(/가입\s*금액/.test(L)&&/(보험료|보험기간|납입|납기)/.test(L))break;            /* 다음 표 머리 — 바깥 고리가 다시 잡는다 */
+      if(ppHead(L))break;                                                               /* 다음 표 머리 — 바깥 고리가 다시 잡는다 */
+      if(inter&&/^※|^【|^용형】/.test(L)){buf=[];continue;}                            /* KB 생보 「… 지급사유」 표는 담보마다 ※ 안내가 끼어 있다 — 끝이 아니다 */
       if(got&&(/^합\s*계|합\s*계\s*보\s*험\s*료|실납입\s*보험료|가입담보리스트는|상품제안서_가입담보|선택된 특약이 없|^※|^주\s*의|^■|^▣|영업담당자|page\s*[:\d]|고객콜센터/.test(L)))break;
-      if(/보장보험료\s*합계|담보사항|^\[.*\]$|^선택특약$|보험료자동납입|지정대리청구|^\d{10,}/.test(L)){buf=[];continue;}
+      if(PP_GARB.test(L)){lost(L,'글꼴이 글자를 숨겨 깨졌습니다');buf=[];continue;}
+      if(/보장보험료\s*합계|담보사항|^\[.*\]$|^선택특약$|보험료자동납입|지정대리청구|^\d{10,}|님의\s*가입\s*담보/.test(L)){buf=[];continue;}
       var M=ppMoney(L),amt=null,tail='';
       if(M.length&&(M[0].v!==null||M[0].usd)){amt=M[0];tail=L.slice(0,amt.i);}
       else if(manCol){var mm=L.match(/^(.*?\D)\s([0-9][0-9,]*)\s+(?:종신|\d{2,3}\s*세|\d{1,2}\s*년)/);if(mm){amt={t:mm[2]+'만원',v:parseFloat(mm[2].replace(/,/g,'')),i:mm[1].length};tail=mm[1];}}
-      /* 꺾인 이름만 잇는다 — 설명 문장(「~경우」 「지급」 「합니다」)은 이름이 아니다 */
-      if(!amt){if(/^[,.\d\s%\/년세|~\-]+$/.test(L)||/^,/.test(L)){continue;}if(L.length<70&&!/^\d+$/.test(L)&&!/경우|지급하|지급합|지급사유|합니다|입니다|약관|※|보험금을|정의|세부/.test(L))buf.push(L);else buf=[];if(buf.length>3)buf.shift();continue;}
+      /* 꺾인 이름만 잇는다 — 설명 문장(「~경우」 「지급」 「합니다」) · 만기 칸(「100세만기 / 전기납 /」 「20년갱신」 ③)은 이름이 아니다 */
+      if(!amt){if(/^[,.\d\s%\/년세|~\-]+$/.test(L)||/^,/.test(L)){continue;}
+        if(/만기\s*\/|\/\s*전기납|^전기납|^\/?\s*\d+\s*년\s*갱신$|^\d+\s*(?:세|년)\s*만기$/.test(L)){buf=[];continue;}
+        var mN=L.match(/(?:지급함|합니다|입니다)\s*(\d{1,3}\.\s*\S.*)$/);if(mN)L=mN[1];   /* 「…를 지급함13. (일반심사)통합암 …」 — 앞 문장 꼬리가 같은 줄에 붙었다 */
+        if(/^\d{1,3}\.\s*\S/.test(L)&&L.length<90){buf=[L];continue;}                  /* 「3. (일반심사)항암방사선치료 특약」 — 번호 붙은 담보 이름 줄은 새로 시작(위 설명 문장을 붙이지 않는다) */
+        if(L.length<70&&!/^\d+$/.test(L)&&!/경우|지급하|지급합|지급함|지급사유|합니다|입니다|약관|※|보험금을|정의|세부/.test(L))buf.push(L);else buf=[];if(buf.length>3)buf.shift();continue;}
       var nm0=buf.join('')+tail,isMain=/^\s*(?:\d{1,3}\s+)?(?:주계약|주보험)/.test(nm0);
       /* 판 X373 — 금액 칸이 「안내참조」 인 줄은 금액이 없다 — 뒤에 붙은 다음 줄(메리츠 화재 「풍수재손해 1억5천만원」)만 담보로 */
       if(/안내참조/.test(nm0))nm0=nm0.replace(/^.*안내참조.*?\d+\s*년\s*\/\s*\d+\s*(?:년|세)\s*/,'');
-      var name=(nm0).replace(/^\s*(?:기본계약|입원일당|치료비|진단비|수술비|재물\/배상|배상책임|화재손해|건물|주계약|선택특약)?\s*\d{0,4}\s*/,'').replace(/\s+/g,' ').trim();
+      /* ① 순번은 띄어쓰기 · 점이 뒤따를 때만 — 「4대유사암」 「5대골절」 의 숫자는 이름이다 */
+      var name=(nm0).replace(/^\s*(?:(?:기본계약|입원일당|치료비|진단비|수술비|재물\/배상|배상책임|화재손해|건물|주계약|선택특약)\s*\d{0,4}\s*|\d{1,4}\s*\.\s*|\d{1,4}\s+)/,'').replace(/\s+/g,' ').trim();
+      name=name.replace(/^\((?:[^()]*?(?:고지|간편|건강|맞춤|유병|심사)[^()]*)\)\s*/,'');   /* DB 「1. (건강고지)상해사망」 — 고지 꼬리표는 이름이 아니다 */
       buf=[];
-      if(name.length<2||name.length>80||/납입면제|납입지원|보험료자동|대리청구|제도성|보험료|해약환급금(?!형)|환급률|환율|원화환산|경우|지급합니다|약관|있습니다|남성|여성|기준|상령일|사용금액|미만|초과|손실|예시|차액|(?:은|는)$/.test(name))continue;   /* 판 X373 — 「지급받는 사망보험금은 3,815만원으로 … 손실」 · 「1일당 간병인 사용금액 7만원」 은 설명 문장 */
-      if(/^[-·•]|\s:\s|:$|^\(|^\//.test(name))continue;                  /* 「- MRI촬영(급여) : 5만원」 같은 설명 줄 */
-      rows.push({raw:name+' · '+amt.t,name:name,v:amt.v,usd:amt.usd||null,main:isMain});got++;
+      if(/^\d+\s*(?:년|개월|세)(?:\s*이후|\s*\[[^\]]*\])?$/.test(name))continue;   /* 「1년 · 1,061,304원」 「10년 이후 2,000만원」 — 해약환급금 · 경과 표의 기간 줄 */
+      var big=(amt.v>=1||amt.usd);
+      if(/(?:았|었|였)을\s*때|확정\s*되고|피보험자가/.test(name)){if(big&&got>=0)lost((name.length>70?name.slice(0,70)+'…':name)+' · '+amt.t,'담보 이름 대신 지급 설명 문장이 읽혔습니다');continue;}   /* 받는 돈 표의 「… 받았을 때 1,000만원」 — 이름이 아니라 설명. 지어 넣지 않고 못 읽음으로 */
+      if(/납입면제|납입지원|보험료자동|대리청구|제도성/.test(name))continue;                 /* 제도성 특약 — 담보가 아니다(일부러 뺌) */
+      if(name.length<2||name.length>80||/보험료|해약환급금(?!형)|환급률|환율|원화환산|경우|지급합니다|약관|있습니다|(?:남성|여성)(?=[\s\d,:]|$)|기준|상령일|사용금액|미만|초과|손실|예시|차액|하며|하여|합산|최대한도|한도는|피보험자가|(?:은|는)$/.test(name)){   /* 판 X373 — 「지급받는 사망보험금은 3,815만원으로 … 손실」 · 「1일당 간병인 사용금액 7만원」 은 설명 문장 */
+        if(big&&got&&name.length>=2&&name.length<=80&&!/보험료|해약환급금|환급률|환율|원화환산|손실|차액|예시|경우|하며|하여|합산|최대한도|한도는|(?:은|는)$/.test(name))lost((name.length>70?name.slice(0,70)+'…':name)+' · '+amt.t,/피보험자가/.test(name)?'담보 이름 뒤에 지급 설명이 붙어 가리지 못했습니다':'설명 문장인지 담보인지 가리지 못했습니다');
+        continue;}
+      /* ② 「- 」 세부 줄 — 바로 위 담보를 쪼갠 것(한화). 「- MRI촬영(급여) : 5만원」 처럼 「:」 이 있으면 설명 줄 */
+      var sub=/^[-–]\s*\S/.test(name)&&!/\s:\s|:$/.test(name)&&par>=0;
+      if(sub){name=ppUnwrap(name.replace(/^[-–]\s*/,''),rows[par].name);rows[par].bundle=true;}
+      else if(/^[-·•]|\s:\s|:$|^\(|^\//.test(name))continue;                  /* 「- MRI촬영(급여) : 5만원」 같은 설명 줄 */
+      rows.push({tb:i,th:H.replace(/\s+/g,''),raw:name+' · '+amt.t,name:name,v:amt.v,usd:amt.usd||null,main:isMain,grp:sub?rows[par].name:''});got++;
+      if(!sub)par=rows.length-1;
     }
   }
-  return rows;}
+  /* 묶음 합계 줄은 담보가 아니라 세부 줄의 합 — 빼고 따로 알린다 */
+  var out=rows.filter(function(r){return !r.bundle;});out.miss=miss;out.bundle=rows.filter(function(r){return r.bundle;});
+  return out;}
 /* 이름 맞추기 앞에서 — 제안서에만 나오는 이름을 우리 칸으로 (STD 의 이름 맞추기는 KB 리더와 같이 쓰므로 건드리지 않는다) */
 /* ══ 📚 제안서 담보 이름 — 담보사전(kijun-dict.js) 기준으로 읽기 (판 X357) ══════════════════════════
    사장님 말씀 2026-11-05 「제안서 추가 입력하는거 제대로 확인해서 모든 치료비등을 이해할수 있도록 · 담보사전에 있는 담보부터
@@ -9487,7 +9541,7 @@ var PP_RULES=[
  [/암.{0,6}수술/, 'canSurg', 'surg-c'],
  /* ── 암 진단 ── */
  [/(통합암|부위별암|기관별암|암\(?부위)/, 'cancerI', 'cancer-all'],
- [/암진단.{0,4}\(?유사암(을)?제외|일반암.{0,4}진단|^일반암/, 'cancer', 'cancer'],
+ [/암진단.{0,4}\(?유사암(을)?제외|일반암.{0,4}진단|^일반암|^암\([^()]*유사암[^()]*제외\)\s*진단/, 'cancer', 'cancer'],   /* 판 X606 — 한화 「암(4대유사암제외)진단비」 는 일반암 */
  [/(재진단암|재발암|계속받는암|두번째암)/, 'cancerR', 'cancer-re'],
  [/전이암/, 'cancerM', 'cancer-re'],
  [/(고액암|고액치료비암|특정고액|특정암진단)/, 'cancerH', 'cancer-high'],
@@ -9594,18 +9648,36 @@ function ppFits(k,v){if(!k||!(v>0))return true;var u=UNIT[k];if(u==='D')return v
      보장내용(급부명 · 지급사유 · 지급금액)에 그 특약 금액이 있으면 그것을 따르고, 표 금액은 옆에 적어 둔다.
    ■ 주보험 · 주계약 (ppMainDeath) — 보장내용이 사망보험금이면 사망 담보로(삼성 주보험 300만 · NH 주계약 300만) */
 var PP_COND=/상급종합|181일|요양병원(?!제외)/;
+/* 같은 담보인가 — 한쪽 이름이 다른 쪽에 들어 있으면 같은 담보(조건만 다른 줄). 다만 앞에 「신」 · 「N대」 만 붙은 것은
+   <b>따로 붙는 다른 특약</b>이다 (판 X611 · 사장님 말씀 2026-11-29 「깁스치료비도 따로 더해지게 고쳐줘」 —
+   「신깁스치료비 100」 + 「깁스치료비 50」 = 150 · 「5대골절수술비 50」 + 「골절수술비 10」 = 60. ppBase 가 앞 숫자를 떼어 「대골절…」 이 된다) */
+function ppSameBase(a,b){
+  if(a===b)return true;var L=a.length>=b.length?a:b,s=L===a?b:a;if(!s)return true;
+  var i=L.indexOf(s);if(i<0)return false;if(i===0)return true;
+  return !/^(?:신|뉴|\d*대)$/.test(L.slice(0,i));}
 function ppBase(raw){
   var t=(''+raw).split(' · ')[0].replace(/\s+/g,'').replace(/\[[^\]]*\]/g,'');
   for(var z=0;z<2;z++)t=t.replace(/\(([^()]*)\)/g,function(m,x){return /맞춤|건강|감액|요양|정신|한방|일이상|일한도|시간이상|\d+[-~∼]\d+일|상급종합|종합병원|plus|매회|무배당|^무$|해약|간편|갱신|고급형|특정|기본|선택/i.test(x)?'':m;});
   return t.replace(/_?[1-5]종/g,'').replace(/일반상해|상해|질병|재해|일반/g,'').replace(/III|II|I|Ⅲ|Ⅱ|Ⅰ/g,'').replace(/plus/ig,'').replace(/^\d+/,'');}
 function ppGroup(rows){
-  var G={};rows.forEach(function(r){r.on=false;r.dup=false;r.why='';if(r.v>0)(G[r.k]=G[r.k]||[]).push(r);});
+  rows.forEach(function(r){r.on=false;r.dup=false;r.why='';r.x2=false;});
+  /* 판 X606 — 같은 담보 · 같은 금액이 <b>다른 표</b>에 또 나오면(DB 「가입담보 요약」 + 「<< 상해보장 내용 >>」) 한 번만 — 하나씩 짝지어 뒤의 것을 접는다 */
+  /* 머리줄이 같은 표는 쪽만 넘어간 <b>같은 표</b>다 — 짝짓지 않는다(KB 생보는 쪽마다 같은 머리줄).
+     이름도 맞아야 한다 — 같은 칸 · 같은 금액인 앞 표의 줄 가운데 <b>이름이 가장 닮은</b> 것과만 짝짓는다(두 글자씩 겹친 비율 0.45 이상).
+     통합암 28종처럼 금액이 다 같아도 이름(괄호 안)이 다르면 서로 다른 담보다 */
+  function bg(r){var h=(''+r.raw).split(' · ')[0].replace(/\d+\s*[~\-]\s*\d+\s*종/g,'').replace(/[^가-힣A-Za-z]/g,''),o={},n=0;for(var c=0;c<h.length-1;c++){var g=h.substr(c,2);if(!o[g]){o[g]=1;n++;}}o.__n=n;return o;}
+  function dice(a,b){var hit=0;for(var g in a)if(g!=='__n'&&b[g])hit++;return (a.__n+b.__n)?2*hit/(a.__n+b.__n):0;}
+  var used=[];rows.forEach(function(r){if(!(r.v>0)||r.tb==null)return;var B=bg(r),best=null,bs=0.45;
+    rows.forEach(function(o){if(o===r||o.tb==null||o.tb>=r.tb||o.th===r.th||o.k!==r.k||o.x2||used.indexOf(o)>=0||Math.abs(o.v-r.v)>=0.001)return;var d=dice(bg(o),B);if(d>=bs){bs=d;best=o;}});
+    if(!best)rows.forEach(function(o){if(o===r||o.tb==null||o.tb>=r.tb||o.th===r.th||o.k!==r.k||o.x2||used.indexOf(o)>=0)return;var d=dice(bg(o),B);if(d>=0.7&&d>=bs){bs=d;best=o;}});   /* 금액만 다른 같은 담보(체증형 「5년후 18만」 ↔ 요약 15만) — 앞 표 것 하나만 */
+    if(best){used.push(best);r.x2=true;r.dup=true;r.why='twice';}});
+  var G={};rows.forEach(function(r){if(r.v>0&&!r.x2)(G[r.k]=G[r.k]||[]).push(r);});
   Object.keys(G).forEach(function(k){
     var g=G[k],plain=g.filter(function(r){return !PP_COND.test((''+r.raw).split(' · ')[0]);});
     if(plain.length&&plain.length<g.length)g.forEach(function(r){if(plain.indexOf(r)<0){r.dup=true;r.why='cond';}});
     var cl=[];
-    (plain.length?plain:g).forEach(function(r){var b=ppBase(r.raw),c=null;
-      for(var i=0;i<cl.length&&!c;i++)if(cl[i].b.indexOf(b)>=0||b.indexOf(cl[i].b)>=0)c=cl[i];
+    (plain.length?plain:g).forEach(function(r){var b=r.grp?('묶음:'+r.grp):ppBase(r.raw),c=null;   /* 판 X606 — 한 묶음(「- 」 세부 줄)의 같은 칸은 서로 대신하는 것 — 큰 것 하나 */
+      for(var i=0;i<cl.length&&!c;i++)if(ppSameBase(cl[i].b,b))c=cl[i];
       if(c){c.m.push(r);if(b.length<c.b.length)c.b=b;}else cl.push({b:b,m:[r]});});
     cl.forEach(function(c){c.top=c.m.reduce(function(a,r){return r.v>a.v?r:a;});});
     if(UNIT[k]==='M'&&cl.length>1){var best=cl.reduce(function(a,c){return c.top.v>a.top.v?c:a;});
@@ -9627,7 +9699,8 @@ function ppMainDeath(all){var i=all.search(/주\s*(?:보험|계약)[^\n]{0,40}�
 /* 미리보기 줄 옆 꼬리표 — 왜 체크했는지 · 왜 뺐는지 */
 function ppWhy(r){
   var t='';
-  if(r.why==='cond')t+=' <em class="dup">조건이 붙은 줄(상급종합병원 · 181일 이상 · 요양병원) — 기본 칸에서 뺌</em>';
+  if(r.why==='twice')t+=' <em class="dup">다른 표에 같은 담보 · 같은 금액이 또 나옴 — 한 번만</em>';
+  else if(r.why==='cond')t+=' <em class="dup">조건이 붙은 줄(상급종합병원 · 181일 이상 · 요양병원) — 기본 칸에서 뺌</em>';
   else if(r.why==='alt')t+=' <em class="dup">다른 급여 특약 — 매달 칸이라 큰 것 하나만</em>';
   else if(r.why==='add')t+=' <em class="dup add">따로 붙는 특약 — 더해서 넣음</em>';
   else if(r.dup)t+=' <em class="dup">같은 담보 · 조건만 다름</em>';
@@ -9664,11 +9737,14 @@ function ppParse(txt,fname,ocr){
   if(!o.term&&/종신/.test(all))o.term='종신';
   /* 담보 — 표에서만 */
   /* 사진(글자 인식)은 칸이 섞여 표 머리를 믿을 수 없다 — 줄 단위로 */
-  var T=ocr?[]:ppTables(lines);if(!T.length){T=ppLoose(lines);o.loose=true;}
+  var T=ocr?[]:ppTables(lines,/한화손해/.test(o.co));o.miss=(T.miss||[]).slice();o.bundle=(T.bundle||[]).map(function(r){return r.raw;});if(!T.length){T=ppLoose(lines);o.loose=true;}
+  /* 판 X606 — 글꼴이 숨긴 글자(U+E000~F8FF · 깨짐표)는 몇 개인지 세고, 그 글자가 든 줄은 원문 그대로 「못 읽은 줄」 에 */
+  o.garb=(all.match(/[\uE000-\uF8FF\uFFFD]/g)||[]).length;
+  if(o.garb)lines.forEach(function(L){if(PP_GARB.test(L)&&o.miss.length<60&&!o.miss.some(function(m){return m.raw===L.slice(0,140);}))o.miss.push({raw:L.slice(0,140),why:'글꼴이 글자를 숨겨 깨졌습니다'});});
   ppBenefit(lines,T);var mainDeath=ppMainDeath(all);
   T.forEach(function(r,n){
     var R=ppRule(r.name),k=R.k;if(!ppFits(k,r.v))k='';   /* 판 X357 — 단위가 안 맞으면 칸은 비우고 사전 id 는 남긴다 */
-    var row={n:n,raw:r.raw,k:k,d:R.d||(k?(PP_K2D[k]||''):''),v:r.v,on:false,usd:r.usd,tv:r.tv,per:!!r.per,tbl:!!r.tbl};
+    var row={n:n,tb:r.tb,th:r.th,grp:r.grp||'',raw:r.raw,k:k,d:R.d||(k?(PP_K2D[k]||''):''),v:r.v,on:false,usd:r.usd,tv:r.tv,per:!!r.per,tbl:!!r.tbl};
     if(!k&&!row.d&&r.main&&mainDeath){row.d='death';row.raw=(''+r.raw).replace(' · ',' (주계약 = 사망보험금) · ');}
     if(!k&&row.d)row.on=PP_EXT_OFF.indexOf(row.d)<0;   /* 칸 없는 사전 담보는 「참고 담보」 로 남기는 것이 기본 — 재산 · 법률 담보는 꺼 둔다(보장분석과 상관없음) */
     (k?o.rows:(row.d?o.ext:o.other)).push(row);});
@@ -9680,7 +9756,7 @@ function ppParse(txt,fname,ocr){
   else if(o.loose)o.rows.concat(o.ext).forEach(function(r){if(!r.tbl)r.on=false;});
   /* 참고 담보도 같은 줄이 두 번 잡힌다(「기본계약1 …」 머리말만 다른 줄) — 하나만 켜고 나머지는 접는다 */
   var es={};o.ext.forEach(function(r){var c=(''+r.raw).split(' · ')[0].replace(/^(기본계약|선택계약)\S*\s+/,'').replace(/\s+/g,'')+'|'+r.v;if(es[c]){r.dup=true;r.on=false;}else es[c]=1;});
-  o.ok=(o.rows.length+o.other.length+o.ext.length>0);
+  o.ok=(o.rows.length+o.other.length+o.ext.length+o.miss.length>0);   /* 판 X606 — 못 읽은 줄만 있어도 보여 준다 */
   return o;}
 function ppPick(){var f=document.getElementById('ppFile');
   if(!f){f=document.createElement('input');f.type='file';f.id='ppFile';f.accept='application/pdf,.pdf,image/*';f.style.display='none';
@@ -9773,7 +9849,10 @@ function ppPreview(){
     '<div class="ppc"><span class="g">✓ 알아본 담보 <b>'+P.rows.length+'</b>줄 — 체크된 <b>'+nOn+'</b>줄이 들어갑니다</span>'+
       (nDup?'<span class="y">같은 담보 · 조건만 다른 줄 <b>'+nDup+'</b>줄은 <b>큰 금액 하나만</b> 체크해 두었습니다</span>':'')+(nAdd?'<span class="g">따로 붙는 특약 <b>'+nAdd+'</b>줄은 <b>더해서</b> 넣습니다</span>':'')+(nTv?'<span class="y">표 가입금액과 보장내용 지급액이 달라 <b>보장내용</b> 금액으로 읽은 줄 <b>'+nTv+'</b> — 원문을 꼭 보세요</span>':'')+
       (nExt?'<span class="b">📚 담보사전에는 있지만 표준표에 칸이 없는 담보 <b>'+nExt+'</b>줄 — 계산에는 안 넣고 이 계약의 「참고 담보」 로 남깁니다</span>':'')+
-      (P.other.length?'<span class="r">못 알아본 줄 <b>'+P.other.length+'</b> — 아래 「못 알아본 줄」 에서 담보를 고르면 들어갑니다</span>':'')+'</div>'+
+      ((P.miss||[]).length?'<span class="r">❌ 못 읽은 줄 <b>'+P.miss.length+'</b> — 아래 빨간 칸에 원문 그대로 · 넣지 않았습니다</span>':'')+
+      (P.other.length?'<span class="r">❓ 담보 이름을 못 알아본 줄 <b>'+P.other.length+'</b> — 아래에서 담보를 고르면 들어갑니다</span>':'')+
+      ((P.bundle||[]).length?'<span class="y">묶음 합계 줄 <b>'+P.bundle.length+'</b>개는 「- 」 세부 줄로 나눠 읽었습니다(합계는 안 넣음)</span>':'')+'</div>'+
+    ppMissHtml(P)+
     (P.loose&&!P.ocr?'<div class="note w ppw">🔎 <b>담보 표(가입금액 · 보험료 머리줄)를 찾지 못해 줄마다 읽었습니다</b> — <b>납입 · 만기가 같이 적힌 표 모양 줄만</b> 체크했습니다. 원문과 꼭 맞춰 보세요.</div>':'')+
     (P.ocr?'<div class="note w ppw">🔎 <b>사진(또는 스캔)에서 글자를 짐작해 읽었습니다.</b> 숫자 · 담보 이름이 틀릴 수 있어 <b>하나도 체크하지 않았습니다</b> — 원문과 맞춰 본 줄만 체크해 넣으세요.</div>':'')+
     (nUsd||P.usd?'<div class="note w ppw">💵 <b>달러 상품</b>입니다 — 달러 금액은 칸에 안 넣었습니다. 원화로 바꾼 금액을 직접 적어 주세요.</div>':'')+
@@ -9785,10 +9864,16 @@ function ppPreview(){
     (nDup?'<button class="mini ppdt" onclick="var t=document.querySelector(\'.ppv .ppt\');t.classList.toggle(\'hidedup\');this.textContent=t.classList.contains(\'hidedup\')?\'조건만 다른 줄 '+nDup+'개 보기 ▾\':\'조건만 다른 줄 접기 ▴\';">조건만 다른 줄 '+nDup+'개 보기 ▾</button>':'')+
     (P.ext.length?'<div class="ppe"><div class="ppeh">📚 <b>담보사전에는 있지만 표준표에 칸이 없는 담보 '+nExt+'줄</b> — 체크한 줄은 이 계약의 <b>참고 담보</b>로 남습니다(표준 금액이 없어 계산 · 부족 셈에는 안 넣음). 칸을 고르면 그 칸으로 들어갑니다.</div>'+
       '<table class="ppt hidedup" data-a="ext"><tbody>'+P.ext.map(function(r,i){return row(r,i,'ext');}).join('')+'</tbody></table></div>':'')+
-    (P.other.length?'<details class="ppo"><summary>담보처럼 보이지만 <b>못 알아본 줄 '+P.other.length+'개</b> — 담보를 골라 체크하면 같이 들어갑니다</summary><table class="ppt" data-a="other"><tbody>'+
+    (P.other.length?'<details class="ppo" open><summary>❓ 담보처럼 보이지만 <b>이름을 못 알아본 줄 '+P.other.length+'개</b> — 담보를 골라 체크하면 같이 들어갑니다</summary><table class="ppt" data-a="other"><tbody>'+
       P.other.map(function(r,i){return row(r,i,'other');}).join('')+'</tbody></table></details>':'')+
     '<div class="ppa"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">취소</button>'+
      '<span>넣은 뒤에도 <b>③ 추가 보험</b>에서 언제든 고칠 수 있습니다. 회사마다 서식이 달라 <b>틀릴 수 있으니</b> 원문 줄과 꼭 맞춰 보세요.</span></div></div>';}
+/* 판 X606 — 「못 읽은 줄」: 표 안에 금액이 있는데 담보로 못 만든 줄 · 글꼴이 숨긴 글자가 든 줄. 원문 그대로 보이고 넣지 않는다 */
+function ppMissHtml(P){var L=P.miss||[];if(!L.length&&!P.garb)return '';
+  return '<div class="ppmiss"><b class="h">❌ 제안서에서 못 읽은 줄 '+L.length+'개 — 넣지 않았습니다</b>'+
+    (P.garb?'이 PDF 는 <b>글꼴이 글자 '+P.garb+'개를 숨겨</b> 그 자리를 글자로 못 꺼냈습니다(화면에서 인쇄하거나 회사 전용 글꼴을 쓴 PDF). ':'')+
+    '아래 줄은 <b>원문 그대로</b>입니다 — 제안서를 보고 맞는 담보면 <b>「+ 제안 더하기」</b> 또는 <b>③ 추가 보험</b>에서 직접 적어 주세요.'+
+    (L.length?'<ol>'+L.map(function(m){return '<li><code>'+esc(m.raw)+'</code><i>'+esc(m.why)+'</i></li>';}).join('')+'</ol>':'')+'</div>';}
 function ppTog(a,i,on){__PP.P[a][i].on=on;var t=document.querySelector('.ppv .ppt[data-a="'+a+'"]');if(t){var tr=t.querySelectorAll('tbody tr')[i];if(tr)tr.className=on?'':'off';}}
 function ppKey(a,i,k){var r=__PP.P[a][i];r.k=k;if(k)r.d=PP_K2D[k]||r.d;if(k&&a!=='rows')r.on=true;ppSet(ppPreview());if(k&&a==='other'){var d=document.querySelector('.ppo');if(d)d.open=true;}}
 /* 그 줄이 무엇인지 — 담보사전의 한 줄(w) 그대로. 사전에 없으면 안 적는다(지어내지 않음) */

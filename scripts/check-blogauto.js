@@ -111,9 +111,13 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  치운 도구 이름이 다른 곳에도 안 남았다 — 없는 이름을 부르지 않는다');
 
   console.log('\n[2] 갈래 표가 한 곳인가 · 누가 읽나가 달려 있는가');
-  const kinds = await page.evaluate(() => ORDER.map(k => ({ k, t:KINDS[k].t, reader:KINDS[k].reader,
+  const kinds = await page.evaluate(() => ORDER.map(k => ({ k, t:KINDS[k].t, reader:KINDS[k].reader, g:KINDS[k].g,
     why:!!KINDS[k].why, order:typeof KINDS[k].order === 'function', art:(KINDS[k].art||[]).length })));
-  is(kinds.length === 7, '  갈래가 일곱이다 — ' + kinds.map(x => x.t).join(' · '));
+  /* 판 X652 — 보험 일곱 + 일반 둘. 수를 못 박는 대신 <b>묶음별로</b> 센다. */
+  is(kinds.filter(x => x.g !== '일반').length === 7,
+     '  보험 갈래가 <b>일곱</b>이다 — ' + kinds.filter(x => x.g !== '일반').map(x => x.t).join(' · '));
+  is(kinds.filter(x => x.g === '일반').length === 2,
+     '  일반 갈래가 <b>둘</b>이다 — ' + kinds.filter(x => x.g === '일반').map(x => x.t).join(' · '));
   is(await page.evaluate(() => ORDER.length === Object.keys(KINDS).length), '  차례표가 하나도 안 빠뜨렸다');
   is(kinds.every(x => x.why && x.order && x.art >= 2), '  갈래마다 왜·주문서·쓸 그림이 표 안에 있다');
   is(kinds.every(x => x.reader === '고객' || x.reader === '동료'), '  갈래마다 누가 읽나가 달려 있다');
@@ -184,12 +188,16 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     S.perweek = 5; plan();
     const by = {}, rd = {};
     S.rows.forEach(r => { by[r.kind] = (by[r.kind]||0)+1; const w = KINDS[r.kind].reader; rd[w] = (rd[w]||0)+1; });
-    return { by, rd, n:S.rows.length, mix:MIX.slice(0), missing: ORDER.filter(k => !MIX.includes(k)) };
+    /* 판 X652 — 한 바퀴가 블로그 갈래마다 다르다. <b>보험 한 바퀴</b>를 잰다.
+       일반 갈래(free·place)는 거기 안 서는 것이 맞으므로 빠진 것에서 뺀다. */
+    setMix('보험'); const M = mixNow();
+    return { by, rd, n:S.rows.length, mix:M.slice(0),
+             missing: ORDER.filter(k => KINDS[k].g !== '일반' && !M.includes(k)) };
   });
   is(mix.n === 20, '  주 5편이면 한 달 20편 (' + mix.n + ')');
   is(mix.mix.length % 10 === 0 && mix.mix.filter(x => x === 'ours').length === mix.mix.length / 10,
      '  열에 홍보 하나 (' + mix.mix.length + '편에 ' + mix.mix.filter(x => x === 'ours').length + '편)');
-  is(mix.missing.length === 0, '  일곱 갈래가 모두 비율에 있다' + (mix.missing.length ? ' — 빠짐: ' + mix.missing : ''));
+  is(mix.missing.length === 0, '  보험 한 바퀴에 <b>일곱 갈래가 모두</b> 있다' + (mix.missing.length ? ' — 빠짐: ' + mix.missing : ''));
   /* 정보 글만 이어지면 이웃이 안 붙는다 — 사람이 보이는 글이 실제로 자주 도는가 */
   is(mix.mix.filter(x => x === 'day').length * 4 >= mix.mix.length,
      '  「오늘 있었던 일」 이 넷에 하나꼴로 돈다 (' + mix.mix.filter(x => x === 'day').length + '/' + mix.mix.length + ')');
@@ -883,9 +891,10 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     const grps = document.querySelectorAll('#seeds .grp');
     out.cards = GORDER.map((g, i) => grps[i] ? grps[i].querySelectorAll('.seed').length : -1);
     const gc = {}, kc = {};
-    MIX.forEach(k => { gc[KINDS[k].g] = (gc[KINDS[k].g]||0) + 1; kc[k] = (kc[k]||0) + 1; });
+    setMix('보험'); const MX = mixNow();
+    MX.forEach(k => { gc[KINDS[k].g] = (gc[KINDS[k].g]||0) + 1; kc[k] = (kc[k]||0) + 1; });
     out.ours = kc.ours; out.crew = (kc.culture||0) + (kc.growth||0);
-    out.mix = gc; out.mixLen = MIX.length;
+    out.mix = gc; out.mixLen = MX.length;
     out.mixNote = document.getElementById('mixNote').textContent;
 
     /* ② 자동 심의 — 빠진 것은 붙이고, 걸린 말은 AI 에게 되돌린다 */
@@ -964,14 +973,16 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     out.small = small; out.minBody = MINBODY;
     return out;
   });
-  is(two.groups.join('·') === '고객·홍보', '  두 갈래다 — ' + two.groups.join(' · '));
+  is(two.groups.join('·') === '고객·홍보·일반', '  <b>세 묶음</b>이다 — ' + two.groups.join(' · '));
   is(two.everyKind, '  갈래마다 어느 쪽인지 <b>표에 달려 있다</b>');
   /* SRC 는 노드 쪽에서 본다 — 페이지 안에는 없다 */
   is(!/g\s*===\s*['"]고객['"]\s*\?[\s\S]{0,120}['"]홍보['"]\s*\?/.test(SRC),
-     '  두 갈래를 삼항 사슬로 나열하지 않았다');
-  is(two.headings.length === 2 && /고객에게 어필/.test(two.headings[0]) && /회사 홍보/.test(two.headings[1]),
-     '  글감 창고가 <b>두 칸으로</b> 선다 — ' + two.headings.join(' / '));
-  is(two.cards[0] === 4 && two.cards[1] === 3, '  어필 4갈래 · 홍보 3갈래 (' + two.cards.join(' / ') + ')');
+     '  묶음을 삼항 사슬로 나열하지 않았다');
+  is(two.headings.length === 3 && /고객에게 어필/.test(two.headings[0]) && /회사 홍보/.test(two.headings[1])
+     && /보험 말고 다른/.test(two.headings[2]),
+     '  글감 창고가 <b>세 칸으로</b> 선다 — ' + two.headings.join(' / '));
+  is(two.cards[0] === 4 && two.cards[1] === 3 && two.cards[2] === 2,
+     '  어필 4갈래 · 홍보 3갈래 · 일반 2갈래 (' + two.cards.join(' / ') + ')');
   is(two.ours * 10 === two.mixLen,
      '  <b>고객에게 나가는 홍보</b>는 열에 하나다 (' + two.ours + '/' + two.mixLen + ')');
   is(two.mix['홍보'] * 5 === two.mixLen,
@@ -1094,7 +1105,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     out.imgs = (html.match(/<img /g) || []).length;
     out.dataUri = /<img src="data:image\/png;base64,/.test(html);
     out.alt = /alt="여덟 칸으로 나눈 보장 구조"/.test(html);
-    /* ★★ 못 만든 자리는 <b>붙여넣기에서 빠진다</b>(판 X608). 화면에는 그대로 선다.
+    /* ★★ 못 만든 자리는 <b>붙여넣기에서 빠진다</b>(판 X651). 화면에는 그대로 선다.
        그리고 <b>몇 자리를 뺐는지</b> 말할 수 있어야 한다 — 말없이 빼면 사장님은
        그 그림이 들어간 줄 아신다 (1번·6번). */
     out.leftBox = (html.match(/class="ph"/g) || []).length;
@@ -1395,7 +1406,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(morn.blockedSsi, '  <b>「성춘향씨가」</b> 도 막는다');
   is(morn.notFalse, '  <b>「날씨가」 「손님이」 는 안 막는다</b> — 헛것은 안 잡는 것보다 나쁘다 (8번)');
 
-  console.log('\n[23] 하나의 이야기로 쓰나 · <b>한 번에</b> 심의를 지나나 (판 X606)');
+  console.log('\n[23] 하나의 이야기로 쓰나 · <b>한 번에</b> 심의를 지나나 (판 X649)');
   const tale = await page.evaluate(async () => {
     const out = {};
     localStorage.clear(); S.comply = null; await comply();
@@ -1480,7 +1491,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(say.writeSay && say.writeNoGet && say.writeBox,
      '  <b>적는 날</b>에는 「적어 주시면」 · 「글감 적으러 가기」 · 한 줄 칸');
 
-  console.log('\n[24] 네이버에서 겪어 보신 규칙 — 내돈내산 · 올리는 법 · 체류시간 (판 X605)');
+  console.log('\n[24] 네이버에서 겪어 보신 규칙 — 내돈내산 · 올리는 법 · 체류시간 (판 X648)');
   const nav = await page.evaluate(async () => {
     const out = {};
     localStorage.clear(); S.comply = null; await comply();
@@ -1561,7 +1572,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(nav.calc === nav.hand && nav.tail,
      '  셈이 손으로 푼 값과 같다 — ' + nav.calc + '초 (준법 문구·글쓴이까지 센 글자로 셈)');
 
-  console.log('\n[25] 겪은 이야기 서랍 — 담은 것만 보기로 나가나 · 이름은 안 새나 (판 X602)');
+  console.log('\n[25] 겪은 이야기 서랍 — 담은 것만 보기로 나가나 · 이름은 안 새나 (판 X645)');
   /* 담는 자가 <b>하나</b>여야 한다 — 서랍이 둘인데 이름 검사가 하나에만 붙으면
      그 길로 실명이 AI 까지 그대로 갑니다 (5번·3번). 글자로 못 박습니다. */
   const body = (nm) => {
@@ -1678,7 +1689,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(exp.gone && exp.goneAll,
      '  지우면 주문서에서도 <b>빠진다</b> — 마지막 하나를 지우면 그 대목째 사라진다');
 
-  console.log('\n[26] GEO — 표 · 리스트 · <b>자주 묻는 것</b> 을 시키나 · Q&A 글자가 안 빠지나 (판 X603)');
+  console.log('\n[26] GEO — 표 · 리스트 · <b>자주 묻는 것</b> 을 시키나 · Q&A 글자가 안 빠지나 (판 X646)');
   /* 어느 갈래에 시키나를 아는 곳이 <b>하나</b>인가 (5번) */
   is((SRC.match(/const GEOKIND\s*=/g) || []).length === 1, '  <b>GEOKIND</b> 표가 한 곳뿐이다 (5번)');
   const bGeo = (() => { const i = SRC.indexOf('function geoOf('); const j = SRC.indexOf('\n}', i);
@@ -1790,7 +1801,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★ 모자라면 모자란다고 적되 <b>막지는 않는다</b> — 심의가 아니라 모양이다 (6번·복사 단추가 그대로 선다)');
   is(geo.dayNoBox, '  <b>안 재는 갈래에는 눈금을 안 세운다</b> — 없는 자를 띄우지 않는다 (8번)');
 
-  console.log('\n[27] 카드가 <b>읽히나</b> — 잘리지 않나 · 겹치지 않나 · 휑하지 않나 (판 X607)');
+  console.log('\n[27] 카드가 <b>읽히나</b> — 잘리지 않나 · 겹치지 않나 · 휑하지 않나 (판 X650)');
   const crd = await page.evaluate(async () => {
     const out = {};
     localStorage.clear(); S.comply = null; await comply();
@@ -1917,6 +1928,88 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★ 표 칸을 <b>글 길이에 맞춰</b> 나눈다 — 반반으로 자르면 긴 칸만 접히고 짧은 칸은 휑하다 (첫 칸 ' +
      ((nine.cols[2] || 0) - (nine.cols[1] || 0)) + 'px)');
   is(nine.oneLine, '  그래서 <b>접히는 줄이 없다</b> — 칸마다 한 줄에 선다');
+
+  console.log('\n[29] 보험 말고 <b>일반 블로그</b>로도 도나 (판 X652 · 사장님 「꼭 보험 뿐만 아니라, 일반 블로그까지 가능하도록」)');
+  is((SRC.match(/const MIXES\s*=/g) || []).length === 1, '  한 바퀴 표가 <b>한 곳</b>뿐이다 (5번)');
+  is(!/MIX\[/.test(SRC), '  한 바퀴를 <b>mixNow() 에게만</b> 묻는다 — 옛 MIX 를 직접 읽는 자리가 없다');
+  const gen = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    /* ① 고르개 — 세 가지가 있고, 고르면 한 바퀴가 바뀐다 */
+    out.modes = MIXORDER.slice();
+    setMix('일반'); out.genOnly = mixNow().every(k => KINDS[k].g === '일반');
+    setMix('보험'); out.insNoGen = mixNow().every(k => KINDS[k].g !== '일반');
+    setMix('둘 다'); out.both = mixNow().some(k => KINDS[k].g === '일반')
+                            && mixNow().some(k => KINDS[k].g !== '일반');
+    out.kept = (() => { setMix('일반'); S.perweek = 7; plan();
+      const i = todayAt(); S.rows[i].out = '## 본문\n써 둔 글입니다.\n'; save();
+      setMix('보험'); plan();
+      return S.rows.some(r => (r.out || '').indexOf('써 둔 글입니다') >= 0); })();
+
+    /* ② ★★ 준법 꼬리글 — <b>빼는 쪽이 위험하다.</b> 둘 다 맞을 때만 뺀다 */
+    setMix('일반'); S.perweek = 7; plan();
+    const i = todayAt();
+    const FOOD = '## 본문\n점심에 줄이 길었습니다. 주차는 공영주차장이 편합니다.\n';
+    const INS  = '## 본문\n실손보험 청구는 서류 한 장에서 막힙니다.\n';
+    const put = (k, md) => { S.rows[i].kind = k;
+      S.rows[i].seed = { kind:k, title:'ㅇ', src:'ㅇ' }; S.rows[i].out = md; return packText(i); };
+    const hasTail = t => /상담 참고용|광고 심의|준법 문구를 못 읽었/.test(t);
+    out.foodNo  = !hasTail(put('place', FOOD));          /* 맛집 글 — 안 붙는다 */
+    out.freeNo  = !hasTail(put('free',  FOOD));
+    out.mixYes  = hasTail(put('place',  FOOD + INS));    /* 돈 말이 섞이면 붙는다 */
+    out.insYes  = hasTail(put('ask',    FOOD));          /* 보험 갈래는 언제나 붙는다 */
+    out.insYes2 = hasTail(put('day',    FOOD));
+    /* 낱말 하나만 섞여도 붙나 — 넉넉히 보는지 */
+    out.oneWord = hasTail(put('place', '## 본문\n연금 이야기가 한 번 나옵니다.\n'));
+    /* ③ 「아직 기본 문구입니다」 도 <b>같은 자에게</b> 묻는다 (5번) */
+    S.rows[i].kind = 'place'; S.rows[i].out = FOOD;
+    S.rows[i].guard = guard(FOOD, 'place', S.rows[i]); await show(i);
+    out.warnNo = !/준법 문구가 아직 기본값/.test(document.getElementById('view').innerText);
+    S.rows[i].out = FOOD + INS; S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]); await show(i);
+    out.warnYes = /준법 문구가 아직 기본값/.test(document.getElementById('view').innerText);
+
+    /* ④ 게이트는 <b>그대로 돈다</b> — 체험단 막는 자는 맛집 글에 더 필요하다 */
+    out.ban = guard('## 본문\n체험단으로 제공 받아 작성했습니다.\n', 'place', S.rows[i]).hits.length > 0;
+    out.noFalse = guard(FOOD, 'place', S.rows[i]).hits.length === 0;
+    /* ⑤ 주문서가 <b>보험을 끌어오지 말라</b>고 시킨다 · 지어내지 말라고도 */
+    S.rows[i].kind = 'place'; S.rows[i].seed = { kind:'place', title:'○○동 칼국수집', src:'다녀온 곳' };
+    const bare = t => String(t).replace(/<\/?b>/g, '');
+    const u = bare(userPrompt(S.rows[i]));
+    /* ★ <b>두 갈래를 다</b> 잰다. place 만 재다 보니 free 쪽 주문서에서
+       「보험을 끌어오지 말라」 를 지워도 아무 자도 안 울었다 (8번). */
+    S.rows[i].kind = 'free'; S.rows[i].seed = { kind:'free', title:'연말정산 서류', src:'적어 두신 주제' };
+    const uf = bare(userPrompt(S.rows[i]));
+    S.rows[i].kind = 'place'; S.rows[i].seed = { kind:'place', title:'○○동 칼국수집', src:'다녀온 곳' };
+    out.noIns  = /보험 이야기를 끌어오지 않는다/.test(u) && /보험 이야기를 끌어오지 않는다/.test(uf);
+    out.freeNoMake = /지어내지 말고 \[\[확인 필요/.test(uf);
+    out.noMake = /맛·가격·메뉴·분위기를 만들어 넣지 않는다/.test(u) && /짧게 끝낸다/.test(u);
+    out.park   = /주차와 가는 길/.test(u);
+    out.still  = /자주 묻는 것/.test(u) && /「- 」 로 시작하는 줄/.test(u);   /* GEO 는 그대로 */
+    out.cards  = KINDS.place.art.length;
+    out.noIns2 = ['free','place'].every(k => KINDS[k].art.every(a => ['cover','table','quote','check','qna','toc'].indexOf(a) >= 0));
+    return out;
+  });
+  is(gen.modes.length === 3, '  <b>어떤 블로그</b>를 고르는 자리가 있다 — ' + gen.modes.join(' · '));
+  is(gen.genOnly, '  「일반」 을 고르면 한 바퀴에 <b>보험 갈래가 한 편도 없다</b>');
+  is(gen.insNoGen, '  「보험」 은 예전 그대로다 — 일반 갈래가 안 섞인다');
+  is(gen.both, '  「둘 다」 는 <b>섞어서</b> 세운다');
+  is(gen.kept, '  고르개를 바꿔도 <b>써 둔 글은 안 사라진다</b>');
+  is(gen.foodNo && gen.freeNo,
+     '  ★★ 돈 이야기가 없는 일반 글에는 <b>준법 꼬리글을 안 붙인다</b> — 맛집 글 끝에 「상담 참고용」 은 말이 안 된다');
+  is(gen.mixYes && gen.oneWord,
+     '  ★★ 보험·돈 말이 <b>한 마디라도</b> 섞이면 붙인다 — 빼는 쪽이 훨씬 위험하다 (1번·2번)');
+  is(gen.insYes && gen.insYes2, '  ★★ <b>보험 갈래는 글 내용과 무관하게 언제나</b> 붙인다');
+  is(gen.warnNo && gen.warnYes,
+     '  「아직 기본 문구입니다」 경고도 <b>같은 자에게</b> 묻는다 — 안 붙는 글에 경고만 뜨지 않는다 (5번)');
+  is(gen.ban && gen.noFalse,
+     '  게이트는 <b>그대로 돈다</b> — 체험단·협찬은 막고(맛집 글에 더 필요하다) 멀쩡한 글은 안 막는다');
+  is(gen.noIns, '  <b>두 갈래 주문서 다</b> 보험 이야기를 끌어오지 말라고 시킨다');
+  is(gen.freeNoMake, '  「내가 정한 주제」 도 <b>모르는 수치는 지어내지 말라</b>고 시킨다 (1번)');
+  is(gen.noMake, '  ★ <b>맛·가격·메뉴를 지어내지 말고</b> 모자라면 짧게 끝내라고 시킨다 (1번)');
+  is(gen.park, '  <b>주차와 가는 길</b>을 적으라고 시킨다 (세미나 8)');
+  is(gen.still, '  정리된 글(표·리스트·자주 묻는 것)은 <b>일반 글에서도</b> 그대로 시킨다');
+  is(gen.noIns2 && gen.cards === 6,
+     '  일반 갈래 카드에 <b>보험 그림이 안 섞인다</b> — 8통장·실손과 정액은 안 붙인다 (' + gen.cards + '장)');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 

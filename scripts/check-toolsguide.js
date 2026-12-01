@@ -1,0 +1,97 @@
+/* check-toolsguide.js — 🧭 도구 맨 위 「지금 할 일」 (판 X640 · app/tools-guide.js)
+
+   사장님 말씀 (2026-12-01) 「너무 메뉴가 많고, 이것들을 상황에 맞게 메뉴를 추천하고 방향성을 잡아주길 원하는거거든」
+
+   재는 것 (진짜 apex-stage.js + tools-guide.js 를 가짜 창에서 돌림 — 서버 안 부름)
+     [1] 싣는 줄 한 줄 — tlp-my.js 뒤 · </body> 앞
+     [2] 길 한 줄 = apex-stage 표(BOX)의 단계 칸 그대로 · 칸마다 내 고객 수(팀원 것 · 거절 · 소개완료는 안 셈)
+     [3] 지금 할 칸 — 오늘 약속 → 계약에 가까운 칸 → 고객 없으면 첫 연락 · 왜 골랐는지 한 줄
+     [4] 그 칸 메뉴 셋(①②③) = 표의 차례 · 등급에 막힌 것 · 🙈 뺀 것은 안 섬 · 다음 칸 길
+     [5] 안 서는 때 — 자동 점검 브라우저 · 찾는 중 · ✏️ 메뉴 정리 중 · 접으면 한 줄
+     [6] 저장 없음 — 서버 안 부름 · 이 기기 한 줄(apex_tg_fold)만                                   */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const head = t => console.log('\n' + t);
+const IX = R('app/index.html'), JS = R('app/tools-guide.js'), STG = R('apex-stage.js');
+
+head('[1] 싣는 줄');
+const tags = IX.match(/<script src="tools-guide\.js[^"]*"><\/script>/g) || [];
+const iTag = IX.indexOf('<script src="tools-guide.js'), iMy = IX.indexOf('<script src="tlp-my.js');
+is(tags.length === 1 && iMy > 0 && iTag > iMy && iTag < IX.lastIndexOf('</body>'), '한 번만 · tlp-my.js 뒤 · </body> 앞');
+
+const TODAY = '2026-12-01';
+function mk(o) {
+  o = o || {};
+  const store = {}, w = {
+    TLP_Q: '', painted: 0, navigator: { webdriver: !!o.robot },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    osEsc: s => String(s), tlpPaint: () => { w.painted++; }, setTimeout: () => 0,
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild: () => 0 }, querySelector: () => null },
+    OS: { profile: { id: 'me' } }, OSC: { list: o.rows || [] },
+    cuwToday: () => TODAY, cuwApptDay: a => String(a).slice(0, 10),
+    navItemOf: id => (o.locked || []).indexOf(id) >= 0 ? null : { id, icon: '•', title: 'T_' + id },
+    TLP_MY: { my: () => ({ hide: o.hide || [] }), ed: { on: !!o.edit } }
+  };
+  w.tlpBodyHtml = () => '<ORIG>';
+  w.window = w;
+  vm.createContext(w);
+  vm.runInContext(STG, w);
+  vm.runInContext(JS, w);
+  return { w, store };
+}
+const row = (id, stage, x) => Object.assign({ id, name: id, stage, advisor_id: 'me' }, x || {});
+const BASE = [row('a', '미접촉'), row('b', '미접촉'), row('c', 'TA'), row('d', 'AP'), row('e', 'PC'), row('f', '계약완료'),
+  row('g', '거절'), row('h', '소개완료'), row('t', 'CS', { advisor_id: 'other' })];
+
+head('[2] 길 한 줄 — 표 그대로 · 내 고객 수');
+let A = mk({ rows: BASE });
+const G = A.w.TOOLS_GUIDE, BOX = A.w.APEX_STAGE.box;
+is(!!G && JSON.stringify(G.path().map(x => x.i)) === JSON.stringify(BOX.map((b, i) => (b.st && b.st.length) ? i : -1).filter(i => i >= 0)), '길 칸 = apex-stage BOX 의 단계 칸(베끼지 않음)');
+is(G.side().length === BOX.filter(b => !(b.st && b.st.length)).length && G.side().length >= 1, '단계 밖 칸(사후관리 · 언제나 · 법인 · 투자)은 「그 밖에」 로');
+const C = G.tally(), ix = s => G.path().find(x => x.b.st.indexOf(s) >= 0).i;
+is(C.n[ix('미접촉')] === 2 && C.n[ix('TA')] === 1 && C.n[ix('PC')] === 1 && C.n[ix('계약완료')] === 1, '칸마다 내 고객 수(미접촉 2 · TA 1 · PC 1 · 계약 뒤 1)');
+is(C.n[ix('CS')] === 0, '팀원 고객(advisor_id 다름)은 안 셈 · 거절 · 소개완료도 안 셈');
+
+head('[3] 지금 할 칸');
+is(G.rec(C).i === ix('PC') && /계약에 가장 가까워요/.test(G.rec(C).why), '오늘 약속이 없으면 계약에 가장 가까운 칸(PC) · 까닭 한 줄');
+A = mk({ rows: BASE.concat([row('z', 'TA', { next_appt: TODAY + 'T14:00:00+09:00' })]) });
+is(A.w.TOOLS_GUIDE.rec(A.w.TOOLS_GUIDE.tally()).i === ix('TA') && /오늘 약속 1분/.test(A.w.TOOLS_GUIDE.rec(A.w.TOOLS_GUIDE.tally()).why), '오늘 약속이 있는 분의 칸(TA)이 먼저');
+A = mk({ rows: [] });
+const r0 = A.w.TOOLS_GUIDE.rec(A.w.TOOLS_GUIDE.tally());
+is(r0.i === ix('미접촉') && /고객을 넣으면/.test(r0.why), '고객이 없으면 첫 연락 칸 · 「고객을 넣으면 골라 드려요」(없는 숫자를 지어내지 않음)');
+
+head('[4] 그 칸 메뉴 · 다음 길');
+A = mk({ rows: BASE });
+let h = A.w.tlpBodyHtml();
+const pcItems = BOX[ix('PC')].items;
+const first3 = (h.match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 3).map(s => s.match(/go\('([^']+)'/)[1]);
+is(JSON.stringify(first3) === JSON.stringify(pcItems.slice(0, 3)), '①②③ = 표(BOX) 의 그 칸 앞 셋 — ' + first3.join(' · '));
+is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)">다음 → <b>CS 청약<\/b>/.test(h), '「더 보기」 · 다음 → CS 청약');
+is(/<ORIG>$/.test(h) && /^<div class="tg" id="tgCard">/.test(h), '맨 위에 한 칸 + 원래 도구 화면 그대로 아래');
+A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
+const f2 = (A.w.tlpBodyHtml().match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 1).map(s => s.match(/go\('([^']+)'/)[1]);
+is(f2[0] === pcItems[2], '🙈 뺀 메뉴 · 등급에 막힌 메뉴는 안 섬(다음 것이 ①로)');
+A = mk({ rows: BASE });
+A.w.tgPick(ix('CS'));
+h = A.w.tlpBodyHtml();
+is(/✋ 고르신 칸/.test(h) && /tgPick\(-1\)/.test(h) && A.w.painted === 1, '다른 칸을 누르면 그 칸 · 「추천 칸으로」 돌아가는 길');
+
+head('[5] 안 서는 때');
+is(mk({ robot: true, rows: BASE }).w.tlpBodyHtml() === '<ORIG>', '자동 점검 브라우저 — 예전 도구 화면 그대로');
+A = mk({ rows: BASE }); A.w.TLP_Q = '연금';
+is(A.w.tlpBodyHtml() === '<ORIG>', '찾는 중에는 안 섬');
+is(mk({ rows: BASE, edit: true }).w.tlpBodyHtml() === '<ORIG>', '✏️ 메뉴 정리 중에는 안 섬');
+A = mk({ rows: BASE }); A.w.tgFold(true);
+h = A.w.tlpBodyHtml();
+is(/tgFold\(false\)/.test(h) && !/tgCard/.test(h) && A.store.apex_tg_fold === '1', '접으면 한 줄(「펴기」) · 이 기기에만 기억');
+A.w.tgFold(false); is(!('apex_tg_fold' in A.store) && /tgCard/.test(A.w.tlpBodyHtml()), '펴면 다시 섬');
+
+head('[6] 저장 없음');
+is(!/sb\.|\.from\(|\.rpc\(|fetch\(|prefPut/.test(JS) && (JS.match(/localStorage\.setItem/g) || []).length === 1, '서버 안 부름 · 이 기기 한 줄(apex_tg_fold)만');
+is(/min-height:44px/.test(JS) && /\.tg-row\{[^}]*min-height:52px/.test(JS), '누르는 칸은 44px 이상(폰 손가락)');
+
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 상황 → 메뉴 셋 → 다음 길 · 표는 apex-stage 한 곳 · 저장 없음');
+process.exit(bad ? 1 : 0);
