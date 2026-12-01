@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;min-height:40px;padding:8px 12px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.tsep{flex:none;width:1px;background:#D1D6DB;margin:6px 2px}
 .tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .tbtn{flex:none;min-height:40px;font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px;background:#fff;color:var(--sub)}
 .dots{display:flex;gap:4px;max-width:1680px;margin:8px auto 0}
@@ -48,6 +49,9 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
 .tk .ic{font-size:clamp(26px,4.4vh,44px)}
 .tk b{font-size:clamp(17px,2.6vh,26px);font-weight:800}
 .tk span{font-size:clamp(13px,1.8vh,18px);color:var(--sub);line-height:1.5}
+.grp{margin-bottom:2.4vh}
+.grp h3{font-size:clamp(13px,1.8vh,17px);font-weight:800;color:var(--mute);letter-spacing:.06em;margin:0 0 1.2vh}
+.cover .tk{min-height:15vh}
 .tk .new{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#F04452;border-radius:99px;padding:2px 8px}
 /* 장 */
 .sl{display:grid;gap:2vh 3vw}
@@ -76,6 +80,40 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
   .sl .L h2 br{display:none}
   .next{flex:1}
 }
+/* 🖼 카톡 카드 — 360 × 640 (저장할 때 3배 → 1080 × 1920) */
+#kcOv{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px}
+.kc-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.kc{width:360px;height:640px;background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;padding:26px 24px;position:relative;font-family:Pretendard,-apple-system,sans-serif;color:#191F28}
+.kc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:#8B95A1}
+.kc-top span:last-child{font-size:28px}
+.kc-band{align-self:flex-start;margin-top:22px;font-size:13px;font-weight:800;color:#fff;background:var(--tc);border-radius:99px;padding:5px 12px}
+.kc-q{font-size:25px;font-weight:800;line-height:1.38;letter-spacing:-.02em;margin-top:16px}
+.kc-sub{font-size:14px;color:#8B95A1;font-weight:700;margin:26px 0 10px}
+.kc-pt{display:flex;gap:10px;align-items:flex-start;background:#F7F9FB;border-radius:14px;padding:14px;margin-bottom:10px;font-size:16px;font-weight:700;line-height:1.5}
+.kc-pt i{flex:none;width:20px;height:20px;border:2.5px solid var(--tc);border-radius:5px;margin-top:2px}
+.kc-cta{margin-top:auto;background:#0F2A4A;color:#fff;border-radius:16px;padding:16px;font-size:15px;font-weight:700;line-height:1.55}
+.kc-foot{font-size:10px;color:#8B95A1;margin-top:10px;text-align:center}
+.kc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kc-btns button{min-height:44px;padding:10px 16px;border-radius:12px;background:#fff;font-weight:800;font-size:14px}
+.kc-btns button:first-child{background:#3182F6;color:#fff}
+.kc-msg{color:#fff;font-size:13px;font-weight:700;min-height:18px}
+/* 🎤 발표자 보기 */
+body.pres .sample, body.pres #prBtn{display:none}
+.pr{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+.pr-lab{font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.pv-box{position:relative;overflow:hidden;border-radius:14px;background:var(--bg);box-shadow:0 0 0 2px var(--tc)}
+.pv-box.sm{box-shadow:0 0 0 1px var(--line);margin-bottom:14px}
+.pv{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:top left;padding:40px 48px;pointer-events:none}
+.pv .sl{min-height:820px !important;grid-template-columns:minmax(320px,36%) 1fr;align-items:center}
+.pv .sl .L h2{font-size:52px}
+.pr-note{background:#fff;border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.6}
+.pr-note p{margin:0 0 10px}.pr-note p b{display:block;font-size:12px;color:var(--tc);margin-bottom:2px}
+.pr-note p.w b{color:#F04452}.pr-note p.bk{font-size:13px;color:var(--mute);margin:0}
+.pr-timer{margin-top:10px;font-size:22px;font-weight:800;color:var(--navy)}
+.pr-empty{padding:40px;font-size:18px;color:var(--sub)}
+@media (max-width:899px){.pr{grid-template-columns:1fr}}
+/* 폰 — 위 띠에 단추가 넷이라 옆으로 밀렸습니다. 발표자 보기는 두 화면에서 쓰는 것이라 폰에선 숨깁니다 */
+@media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 7px}}
 @media print{.top,.nav{display:none}}
 </style>
 </head>
@@ -86,6 +124,8 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
     <div class="tabs" id="tabs"></div>
     <button class="tbtn" onclick="home()">☰ 트랙</button>
     <button class="tbtn" onclick="full()">▶ 발표</button>
+    <button class="tbtn" id="cardBtn" onclick="openCard()" title="카톡 카드 — 이 트랙을 세로 한 장으로 (답은 안 주고 「만나서 같이 봐요」)">🖼 카톡</button>
+    <button class="tbtn" id="prBtn" onclick="openPresenter()" title="발표자 보기 — 지금 장 · 다음 장 미리보기 · 화법 노트 (새 창 · 두 창이 같이 넘어갑니다)">🎤 발표자</button>
   </div>
   <div class="dots" id="dots"></div>
   <div class="sample" id="sample">👀 예시 고객(홍○동)의 숫자로 보여 드리는 중이에요 — 쉬운 상담이나 계산기에서 열면 고객님 숫자로 바뀝니다.</div>
@@ -98,56 +138,120 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
 const A = window.APEX_TRACKS; A.css();
 /* 고객 숫자 — 주소로 받습니다. 없으면 예시(홍길동)이고, 그렇다고 띠에 적습니다 */
 const Q = new URLSearchParams(location.search);
-const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv'];
-const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, life:10000, pen:29, inv:15};
-let ctx = {}, isSample = !NUM.some(k => Q.has(k));
+const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv','dxC','dxB','dxH','caTreat'];
+const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
+let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
+/* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
+ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);
 const S = { trk: A.T[Q.get('track')] ? Q.get('track') : null, i: Math.max(0, Math.min(4, +(Q.get('i') || 0))), knobs: {} };
 const $ = id => document.getElementById(id);
 
 function tabs(){
-  $('tabs').innerHTML = A.ORDER.map(k => `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
+  $('tabs').innerHTML = A.ORDER.map((k, i) => (i && A.T[k].g !== A.T[A.ORDER[i - 1]].g ? '<span class="tsep"></span>' : '') + `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
   $('dots').innerHTML = S.trk ? A.T[S.trk].s.map((_, j) => `<i class="${j <= S.i ? 'on' : ''}"></i>`).join('') : '';
   $('sample').classList.toggle('on', isSample);
 }
-function home(){ S.trk = null; paint(); }
-function open_(k, i){ S.trk = k; S.i = i || 0; paint(); }
+function home(){ S.trk = null; paint(); send(); }
+function open_(k, i){ S.trk = k; S.i = i || 0; paint(); send(); }
 function step(d){
   if (!S.trk) { open_(A.ORDER[0], 0); return; }
   const n = A.T[S.trk].s.length, ix = A.ORDER.indexOf(S.trk);
   if (S.i + d >= n) { if (ix < A.ORDER.length - 1) open_(A.ORDER[ix + 1], 0); else home(); return; }
   if (S.i + d < 0) { if (ix > 0) open_(A.ORDER[ix - 1], A.T[A.ORDER[ix - 1]].s.length - 1); else home(); return; }
-  S.i += d; paint();
+  S.i += d; paint(); send();
 }
 function deckLink(t){
   if (!t.deck) return '';
   const q = new URLSearchParams({track:t.deck, present:'1'}); if (ctx.age != null) q.set('age', ctx.age); if (ctx.rage != null) q.set('start', ctx.rage);
   return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>📚 원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
 }
+function slideHTML(trk, i){
+  const t = A.T[trk], sl = t.s[i], n = t.s.length, kn = S.knobs[trk + i] || {}, src = A.srcOf(trk, i);
+  return `<section class="sl ${sl.k}">
+    <div class="L"><span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
+    <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}</div>
+    <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, 보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
+  </section>`;
+}
+/* 다음 장 — 트랙 끝이면 다음 트랙 첫 장 */
+function nextOf(trk, i){ const n = A.T[trk].s.length, ix = A.ORDER.indexOf(trk); if (i < n - 1) return [trk, i + 1]; return ix < A.ORDER.length - 1 ? [A.ORDER[ix + 1], 0] : null; }
 function paint(){
   tabs();
+  if (PRESENTER) return paintPresenter();
   const m = $('main'), nx = $('next');
   if (!S.trk) {
     document.documentElement.style.setProperty('--tc', '#3182F6');
+    /* 묶음 — 소개 · 보장 · 재무 (A.GROUPS 한 곳이 차례를 압니다 · 5번) */
     m.innerHTML = `<section class="cover"><h1>고객님께 맞는 이야기 하나를<br>다섯 장으로 보여 드려요</h1><p>① 고객이 하는 말 → ② 숫자로 보는 현실 → ③ 원리 한 장 → ④ <b>고객님 숫자로</b> → ⑤ 해답 세 가지</p>
-      <div class="grid7">${A.ORDER.map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></section>`;
+      ${A.GROUPS.map(g => `<div class="grp"><h3>${g}</h3><div class="grid7">${A.ORDER.filter(k => A.T[k].g === g).map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck || g !== '재무' ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></div>`).join('')}</section>`;
     nx.textContent = '첫 트랙부터'; measure(); return;
   }
-  const t = A.T[S.trk], sl = t.s[S.i], n = t.s.length;
+  const t = A.T[S.trk], n = t.s.length;
   document.documentElement.style.setProperty('--tc', t.c);
-  const kn = S.knobs[S.trk + S.i] || {};
-  const src = A.srcOf(S.trk, S.i);
-  m.innerHTML = `<section class="sl ${sl.k}">
-    <div class="L"><span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(S.trk, S.i)}</h2><div class="tn">${t.n} · ${S.i + 1} / ${n}</div></div>
-    <div class="R">${A.body(S.trk, S.i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${S.i === n - 1 ? deckLink(t) : ''}</div>
-    <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, 보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다</span><span>${A.esc(t.n)} ${S.i + 1}/${n}</span></div>
-  </section>`;
+  m.innerHTML = slideHTML(S.trk, S.i);
   /* 가정 칸 — 바꾸면 그 장만 다시 셉니다 */
   m.querySelectorAll('[data-knob]').forEach(inp => inp.addEventListener('change', () => {
-    const o = S.knobs[S.trk + S.i] = S.knobs[S.trk + S.i] || {}; const v = parseFloat(inp.value); if (isFinite(v)) o[inp.dataset.knob] = v; paint(); }));
+    const o = S.knobs[S.trk + S.i] = S.knobs[S.trk + S.i] || {}; const v = parseFloat(inp.value); if (isFinite(v)) o[inp.dataset.knob] = v; paint(); send(); }));
   const ix = A.ORDER.indexOf(S.trk);
   nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < A.ORDER.length - 1 ? `다음 트랙 · ${A.T[A.ORDER[ix + 1]].n}` : '트랙 고르기로');
   measure(); window.scrollTo(0, 0);
+}
+/* ── 🎤 발표자 보기 (판 X661) — 사장님 말씀 「발표자 보기에서 다음 장이 미리 보여야 상담 · 강의가 매끄럽다」.
+   두 창은 BroadcastChannel 한 줄로 맞춥니다(서버를 안 부릅니다 · 7번). 어느 창에서 넘겨도 다른 창이 따라옵니다. */
+const PRESENTER = Q.get('presenter') === '1';
+let CH = null, quiet = false, T0 = Date.now();
+try { CH = new BroadcastChannel('apex-deck'); CH.onmessage = e => { const d = e.data || {}; if (d.type !== 'go') return; quiet = true; S.trk = d.trk; S.i = d.i; S.knobs = d.knobs || {}; paint(); quiet = false; }; } catch(e){}
+function send(){ if (quiet || !CH) return; try { CH.postMessage({type:'go', trk:S.trk, i:S.i, knobs:S.knobs}); } catch(e){} }
+function openPresenter(){ const q = new URLSearchParams(location.search); q.set('presenter', '1'); if (S.trk) { q.set('track', S.trk); q.set('i', S.i); } window.open(location.pathname + '?' + q, 'apexPresenter', 'width=1280,height=800'); }
+function paintPresenter(){
+  const m = $('main'); document.body.classList.add('pres');
+  if (!S.trk) { m.innerHTML = '<div class="pr-empty">트랙을 고르면 여기에 지금 장 · 다음 장 · 화법 노트가 섭니다.</div>' + ''; $('next').textContent = '첫 트랙부터'; measure(); return; }
+  const t = A.T[S.trk], nx = nextOf(S.trk, S.i), note = A.note(S.trk, S.i);
+  document.documentElement.style.setProperty('--tc', t.c);
+  m.innerHTML = `<div class="pr">
+    <div class="pr-now"><div class="pr-lab">지금 · ${t.n} ${A.KIND[t.s[S.i].k]}</div><div class="pv-box"><div class="pv">${slideHTML(S.trk, S.i)}</div></div></div>
+    <div class="pr-side">
+      <div class="pr-lab">다음 · ${nx ? A.T[nx[0]].n + ' ' + A.KIND[A.T[nx[0]].s[nx[1]].k] : '끝 — 트랙 고르기'}</div>
+      <div class="pv-box sm">${nx ? `<div class="pv">${slideHTML(nx[0], nx[1])}</div>` : ''}</div>
+      <div class="pr-note">${note ? `<p><b>🗣 먼저 물어보기</b>${A.esc(note.ask)}</p><p><b>💬 이 장의 한마디</b>${A.esc(note.say)}</p><p class="w"><b>⚠ 조심할 말</b>${A.esc(note.warn)}</p><p class="bk">📕 긴 대본 — 실전 화법서 「${A.esc(note.book)}」</p>` : ''}</div>
+      <div class="pr-timer" id="prTimer"></div>
+    </div></div>`;
+  fitPreview(); tick();
+  const n = t.s.length, ix = A.ORDER.indexOf(S.trk);
+  $('next').textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < A.ORDER.length - 1 ? `다음 트랙 · ${A.T[A.ORDER[ix + 1]].n}` : '트랙 고르기로');
+  measure();
+}
+/* 미리보기 — 1600×900 장을 상자 폭에 맞춰 줄입니다 */
+function fitPreview(){ document.querySelectorAll('.pv-box').forEach(b => { const pv = b.querySelector('.pv'); if (!pv) return; const k = b.clientWidth / 1600; pv.style.transform = `scale(${k})`; b.style.height = Math.round(900 * k) + 'px'; }); }
+function tick(){ const e = $('prTimer'); if (!e) return; const s = Math.floor((Date.now() - T0) / 1000); e.textContent = '⏱ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+if (PRESENTER) { setInterval(tick, 1000); window.addEventListener('resize', fitPreview); }
+/* ── 🖼 카톡 카드 (판 X662) — 세로 한 장 · 이미지 저장 · 문구 복사 ── */
+function cardHTML(trk){
+  const c = A.card(trk); if (!c) return '';
+  return `<div class="kc" id="kcCard" style="--tc:${c.c}">
+    <div class="kc-top"><span>APEX 재무설계</span><span>${c.ico}</span></div>
+    <div class="kc-band">${A.esc(c.n)} 점검</div>
+    <div class="kc-q">${A.esc(c.hook)}</div>
+    <div class="kc-sub">이런 생각, 해 보셨나요?</div>
+    ${c.pts.map(p => `<div class="kc-pt"><i></i><span>${A.esc(p)}</span></div>`).join('')}
+    <div class="kc-cta">${A.esc(c.cta)}</div>
+    <div class="kc-foot">상담 참고 자료 · 보장 · 보험료는 약관과 심사 결과에 따릅니다</div>
+  </div>`;
+}
+function openCard(){
+  const trk = S.trk || A.ORDER[0]; const c = A.card(trk);
+  let ov = $('kcOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'kcOv'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); }
+  ov.innerHTML = `<div class="kc-wrap">${cardHTML(trk)}<div class="kc-btns"><button onclick="saveCard()">📥 이미지로 저장</button><button onclick="copyCard()">📋 문구 복사</button><button onclick="document.getElementById('kcOv').remove()">닫기</button></div><div class="kc-msg" id="kcMsg"></div></div>`;
+}
+function copyCard(){ const c = A.card(S.trk || A.ORDER[0]); const m = $('kcMsg');
+  try { navigator.clipboard.writeText(c.text).then(() => m.textContent = '복사했어요 — 카톡에 붙여 넣으세요', () => m.textContent = '복사를 못 했어요 — 길게 눌러 직접 복사해 주세요'); } catch(e){ m.textContent = '복사를 못 했어요'; } }
+/* 이미지 — 누를 때만 html2canvas 를 불러옵니다(앱의 다른 화면과 같은 판 · 열 때는 안 부름) */
+function saveCard(){
+  const m = $('kcMsg'); m.textContent = '이미지로 만드는 중…';
+  const go = () => window.html2canvas($('kcCard'), {scale:3, backgroundColor:null}).then(cv => { const a = document.createElement('a'); a.download = 'APEX_' + A.T[S.trk || A.ORDER[0]].n.replace(/[^가-힣A-Za-z0-9]/g, '') + '_카톡카드.png'; a.href = cv.toDataURL('image/png'); a.click(); m.textContent = '저장했어요 (세로 1080 × 1920)'; }).catch(() => m.textContent = '이미지로 못 만들었어요 — 화면을 캡처해 주세요');
+  if (window.html2canvas) return go();
+  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = go; sc.onerror = () => m.textContent = '이미지 도구를 못 불러왔어요 — 화면을 캡처해 주세요'; document.head.appendChild(sc);
 }
 function measure(){ const r = document.documentElement.style, t = document.querySelector('.top'), n = document.querySelector('.nav'); if (t) r.setProperty('--topH', t.offsetHeight + 'px'); if (n) r.setProperty('--navH', n.offsetHeight + 'px'); }
 function full(){ try { document.documentElement.requestFullscreen(); } catch(e){} }

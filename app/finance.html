@@ -10713,6 +10713,9 @@ function ezDeckUrl(){
   put('loanPay',loan); put('insPay',ins); if(d&&d.debt>0) put('debt',d.debt);
   put('age',raw('s_age')); put('rage',raw('s_rage')); put('goal',raw('s_target')); put('nps',raw('s_nps')); put('pacc',raw('s_pen_acc'));
   put('kid',raw('inh_youngest')); put('life',raw('ins_life'));
+  put('dxC',raw('ins_cancer_dx')); put('dxB',raw('ins_brain')); put('dxH',raw('ins_heart')); put('caTreat',raw('ins_cancer_treat'));   /* 판 X660 — 보장 트랙 ④ */
+  var sil=document.getElementById('ins_silson'), sv=sil?String(sil.value).trim():'';
+  if(/^[1-4]세대$|^없음$/.test(sv)) q.push('silson='+encodeURIComponent(sv));   /* 「확인필요」 는 안 넘깁니다 — 모름 */
   return EZ_DECK+(q.length?'?'+q.join('&'):'');
 }
 function apexOpenModal(url){

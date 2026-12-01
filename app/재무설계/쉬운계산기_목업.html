@@ -895,7 +895,7 @@ function hbars(rows, max, mark, markLbl){
 const AT = window.APEX_TRACKS; if (AT) AT.css();
 const DECK = '상담덱.html';
 const TRK = AT ? AT.T : {};
-const GOAL_TRK = { house:'h', kids:'e' };
+const GOAL_TRK = { house:'h', kids:'e', health:'ca' };
 function pickTrack(c){
   if (S.trk) return S.trk;
   if (S.quiz.lump) return S.quiz.lump;
@@ -903,8 +903,9 @@ function pickTrack(c){
   return 'w';
 }
 const kindAt = (k, kind) => TRK[k].s.findIndex(x => x.k === kind);
-function trkCtx(c, A){ return {age:c.age, rage:c.rage, income:c.inc, spend:c.sp, loanPay:c.lp, insPay:c.ip, debt:c.debt, goal:c.goal, nps:c.nps, pacc:c.pacc, kid:c.kid, life:c.life, pen:A.pen, inv:A.inv}; }
-function deckHref(k, x){ const q = new URLSearchParams({track:k, i:'0'}); Object.keys(x).forEach(n => { if (x[n] != null && isFinite(x[n])) q.set(n, Math.round(x[n])); }); return `${DECK}?${q}`; }
+function trkCtx(c, A){ return {age:c.age, rage:c.rage, income:c.inc, spend:c.sp, loanPay:c.lp, insPay:c.ip, debt:c.debt, goal:c.goal, nps:c.nps, pacc:c.pacc, kid:c.kid, life:c.life, pen:A.pen, inv:A.inv,
+  dxC:c.dx.C, dxB:c.dx.B, dxH:c.dx.H, silson: S.f.silson || null}; }
+function deckHref(k, x){ const q = new URLSearchParams({track:k, i:'0'}); Object.keys(x).forEach(n => { if (n === 'silson') { if (x[n]) q.set(n, x[n]); } else if (x[n] != null && isFinite(x[n])) q.set(n, Math.round(x[n])); }); return `${DECK}?${q}`; }
 function trackProb(k, c, A){ const i = kindAt(k, 'fact'); return AT.body(k, i, trkCtx(c, A)) + `<div class="src">${AT.srcOf(k, i)}</div>`; }
 function trackSol(k, c, A){
   const x = trkCtx(c, A), iy = kindAt(k, 'you'), ia = kindAt(k, 'act');
