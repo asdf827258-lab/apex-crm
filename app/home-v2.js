@@ -1616,8 +1616,10 @@
   }
   /* 이번 주 — 날을 누르면 그날 일정 · 오늘이면 동선 */
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var WK_IT = null;   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
   function weekHtml() {
     var it = T(function () { return g.mcalItems(); }, null);
+    WK_IT = it;
     if (!it) return '';
     var d = new Date(), dow = (d.getDay() + 6) % 7, mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow), W = '월화수목금토일', sel = (SEL == null) ? dow : SEL, i;
     var day = function (k) { return (T(function () { return g.mcalDay(it, k); }, []) || []).filter(function (z) { return z && z.k !== 'rt'; }); };
@@ -1911,7 +1913,7 @@
       return ks.length + '갈래' + (p && p.nm ? ' · ' + p.nm : '') + ' — 고객에게 꺼낼 한 줄';
     }
     if (k === 'week') {
-      var it = T(function () { return g.mcalItems(); }, null);
+      var it = WK_IT;   /* ⚡ 이번 주 칸이 방금 읽은 달력 그대로 — 한 번 그릴 때 달력을 또 훑지 않음(check-onestep) */
       var L = it ? (T(function () { return g.mcalDay(it, ymd(new Date())); }, []) || []).filter(function (z) { return z && z.k !== 'rt'; }) : [];
       var ap = L.filter(function (z) { return z.k === 'appt'; }).length;
       return L.length ? '오늘 ' + L.length + '건' + (ap ? ' · 약속 ' + ap : '') + ' — 날을 누르면 그날 일정' : '오늘은 일정이 없어요 — ＋ 일정 · 달력 크게';
