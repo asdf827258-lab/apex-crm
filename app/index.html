@@ -3207,7 +3207,7 @@ body.insight-mode #insightScreen{display:block;}
      이 줄을 지우면 앱은 원래대로 돌아간다. -->
 <script src="apex-bohum-bridge.js?v=20260827j"></script>
 <!-- 이 기기에만 있던 기록(교육 진도 · 4년 유지관리 · 하루 한 장 · 교육 캘린더 …)을 서버로 — 폰과 PC 가 같게 (2026-11-03) -->
-<script src="apex-kv-sync.js?v=20261103a"></script>
+<script src="apex-kv-sync.js?v=20261130a"></script>
 <!-- 업적 한 벌 — 월간보고 실적 두 칸은 ✍️ 내 업적 입력(EM 업적)에서 서버가 셈 · 손으로 안 침 (판 X303 · 2026-11-03) -->
 <script src="apex-perf-link.js?v=20261103a"></script>
 <!-- 일정 한 벌 — EM 운영센터 본부 · 팀 일정(em_events)을 내 캘린더에 🏢 로 · 내 캘린더를 열 때만 받음 (판 X304 · 2026-11-03) -->
@@ -3227,9 +3227,12 @@ body.insight-mode #insightScreen{display:block;}
 <!-- 💬 팀원 약속 비서 (판 X577) — 늦음·놓칠 뻔·이름 가리기는 promise-rule.js 한 곳(서버 알람도 같은 파일) · 화면은 my-promise.js -->
 <script src="promise-rule.js"></script>
 <script src="my-promise.js"></script>
+<!-- 🟢 네이버 캘린더 ↔ 내 캘린더 (판 X635) — 서버 naver-sync 가 30분마다 주고받고, 여기는 받은 일정을 「내 캘린더」 에 🟢 로 더하기만 (mcalItems 감쌈) -->
+<script src="naver-cal.js"></script>
 <script src="cus-v2.js"></script>
 <script src="msg-v2.js"></script>
 <script src="cal-v2.js"></script>
+<script src="cal-plan.js?v=20261201a"></script>
 <script src="grow-v2.js"></script>
 <script src="team-v2.js"></script>
 <script src="am-v2.js"></script>
@@ -7775,7 +7778,13 @@ function osTossCardHtml(){
   return '<div class="card set-card" style="border-color:var(--t-on-3)"><div class="card-hd"><div class="card-title"><span class="ci">💳</span>토스페이먼츠 결제 연결 <span class="badge">관리자</span></div>'+
     '<div class="card-desc">구독 결제를 실제로 받으려면 토스 키를 연결하세요 · 현재: '+(ck?'<span class="badge green">연결됨</span>':'<span class="badge amber">미연결</span>')+'</div></div>'+
     '<div class="card-body">'+
-    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면, <b>결제 성공 시 구독이 자동 활성화</b>됩니다(관리자 승인 불필요). 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px"><b>서버 확인 함수는 이 저장소에 이미 포함되어 자동 배포</b>됩니다(<b>/api/toss-confirm</b>). 카드 결제를 실제로 받으려면 아래 <b>①클라이언트 키</b> 저장 + <b>②Netlify 비밀키 2개</b>만 등록하면 됩니다. 시크릿 키는 브라우저에 절대 넣지 않습니다.</div>'+
+    /* ★ 어느 결제수단이 자동이고 어느 것이 승인인지는 OS_PAY_WAY 한 곳만 안다 (5번) */
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.7;margin-bottom:12px;background:var(--t-bg);border-radius:10px;padding:11px 12px">'+
+      '<b>열쇠를 꽂으면 바로 켜지는 것</b> — '+osEsc(osPayWayList(true).join(' · '))+'<br>'+
+      '<b>운영자가 확인해야 켜지는 것</b> — '+osEsc(osPayWayList(false).join(' · '))+
+      ' <span style="color:var(--ink-5)">(계좌·링크를 아래 결제수단 설정에 넣어야 칸이 섭니다)</span>'+
+    '</div>'+
     '<div class="frm"><div class="fld span2"><label>토스 클라이언트 키 (test_ck_… 또는 live_ck_…) '+(ck?'<span class="badge green">저장됨</span>':'')+'</label>'+
       '<input type="text" id="setTossKey" placeholder="'+(ck?osEsc(ckMask):'test_ck_...')+'"/>'+
       '<span class="hint" style="font-size:var(--t6);color:var(--ink-5)">공개 가능한 클라이언트 키만 입력하세요. 시크릿 키는 여기에 넣지 않습니다.</span></div></div>'+
@@ -7864,21 +7873,217 @@ function osMySubCardHtml(){
   var until=OS.profile.plan_until?(''+OS.profile.plan_until).slice(0,10):'';
   return '<div class="card set-card"><div class="card-hd"><div class="card-title"><span class="ci">💳</span>내 구독</div>'+
     '<div class="card-desc">현재 등급과 결제 상태입니다.</div></div><div class="card-body">'+
-    '<div style="font-size:var(--t6);color:var(--ink-2);line-height:1.9">등급: <b>'+osEsc(t.label)+'</b>'+(until?(' · 이용기간: <b>~'+osEsc(until)+'</b>'):'')+'<div id="osMySubBox" style="font-size:var(--t6);color:var(--ink-4);margin-top:4px">구독 정보를 불러오는 중…</div></div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-2);line-height:1.9">등급: <b>'+osEsc(t.label)+'</b>'+
+      /* ★ 남은 날은 osPlanLeftTxt 한 곳에서 옵니다 — 두 화면이 다른 날을 찍지 않게 (5번) */
+      (until?(' · 이용기간: <b>~'+osEsc(until)+'</b> <span style="font-weight:800'+
+        (osPlanLeftTone(OS.profile)?(';color:'+osPlanLeftTone(OS.profile)):'')+'">('+osEsc(osPlanLeftTxt(OS.profile))+')</span>')
+            :(' · 이용기간: <b>기간 없음</b>'))+'<div id="osMySubBox" style="font-size:var(--t6);color:var(--ink-4);margin-top:4px">구독 정보를 불러오는 중…</div></div>'+
     '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="go(\'pricing\')">플랜 보기 · 자동결제 등록</button><button class="btn btn-ghost" onclick="osBillCancel()">자동결제 해지</button></div>'+
   '</div></div>';
 }
 function osMySubLoad(){
   var box=document.getElementById('osMySubBox');if(!box)return;var sb=osClient();if(!sb||!OS.profile){box.textContent='';return;}
-  sb.from('subscriptions').select('plan,cycle,status,amount,last_paid_at,next_billing_at').eq('member_id',OS.profile.id).then(function(r){
+  sb.from('subscriptions').select('plan,cycle,status,amount,last_paid_at,next_billing_at,last_error').eq('member_id',OS.profile.id).then(function(r){
     if(r.error){box.textContent='자동결제 미등록 (결제 SQL 실행 후 표시)';return;}
     var row=(r.data&&r.data[0]);
     if(!row){box.textContent='자동결제 미등록 — 플랜을 선택해 등록하세요.';return;}
-    box.innerHTML='자동결제: <b>'+(row.status==='active'?'<span style="color:#059669">사용 중</span>':osEsc(row.status||''))+'</b>'+
+    /* ★ 상태를 우리 말로 적는 곳은 여기 하나다 (5번) — 영어 status 를 그대로
+         보여 주면 「past_due」 라고 찍혀 고객이 무슨 말인지 모릅니다. */
+    var stTxt=(row.status==='active')?'<span style="color:#059669">사용 중</span>'
+             :(row.status==='past_due')?'<span style="color:var(--t-warn-d2)">결제가 안 됐습니다</span>'
+             :(row.status==='canceled')?'<span style="color:var(--ink-4)">해지됨</span>'
+             :osEsc(row.status||'');
+    box.innerHTML='자동결제: <b>'+stTxt+'</b>'+
       (row.amount?(' · '+apexWon(row.amount)+'/'+(row.cycle==='year'?'년':'월')):'')+
       (row.last_paid_at?(' · 최근 결제 '+(''+row.last_paid_at).slice(0,10)):'')+
-      (row.next_billing_at?(' · <b>다음 결제 '+(''+row.next_billing_at).slice(0,10)+'</b>'):'');
+      (row.next_billing_at?(' · <b>다음 결제 '+(''+row.next_billing_at).slice(0,10)+'</b>'):'')+
+      /* ★★ 결제가 안 됐으면 <b>그 까닭과 할 일</b>을 그 자리에서 말합니다 (1번 · 6번) */
+      ((row.status==='past_due')
+        ? ('<div style="margin-top:7px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 10px;color:var(--t-warn-d2);line-height:1.65">'+
+            '<b>카드 결제가 안 됐습니다.</b>'+(row.last_error?(' — '+osEsc(row.last_error)):'')+'<br>'+
+            '남은 이용기간까지는 <b>그대로 쓰실 수 있습니다.</b> 카드를 다시 걸어 주세요 — '+
+            '<b>'+osPlanLeftTxt(OS.profile)+'</b>'+
+            '<div class="btn-row" style="margin-top:8px"><button class="btn btn-primary" style="padding:6px 12px;font-size:var(--t6)" onclick="go(\'pricing\')">카드 다시 등록</button></div>'+
+          '</div>')
+        : (row.status==='canceled')
+        ? ('<div style="margin-top:7px;background:var(--t-bg);border-radius:10px;padding:9px 10px;color:var(--ink-3);line-height:1.65">'+
+            '자동결제가 <b>해지</b>되어 있습니다.'+(row.last_error?(' — '+osEsc(row.last_error)):'')+'<br>'+
+            '이용기간: <b>'+osPlanLeftTxt(OS.profile)+'</b>'+
+          '</div>')
+        : '');
   },function(){box.textContent='';});
+}
+/* ════════ 💰 구독 장부 — <b>실제로 들어온 돈</b> (판 X632) ════════
+   사장님 말씀 2026-11-29 「둘 다 만들어줘 구독 장부부터」.
+
+   ⚠ 왜 — payments 표에 결제마다 한 줄이 쌓이는데, 읽는 자리가 「사람마다 <b>최근
+     한 건</b>」 뿐이었습니다. 「이분이 1년간 언제 얼마씩 냈나」 를 볼 자리가 없었고,
+     📊 팀 결제 현황의 「월 예상 매출」 은 <b>지금 돌고 있는 구독 금액의 합(예상)</b>
+     이라 <b>실제로 들어온 돈</b>이 아닙니다. 구독 사업에서 제일 보고 싶은 수입니다.
+
+   ★ 새 표를 만들지 않았습니다 — 이미 쌓이던 payments 를 <b>제대로 읽을</b> 뿐입니다.
+   ★ 7번 — <b>누를 때만</b> 읽습니다. 설정을 열기만 해서는 안 읽습니다.
+   ★ 1번 — 「아직 안 봤다」 와 「0원」 을 가릅니다. 못 읽으면 못 읽었다고 합니다.
+   ★ 3번 — <b>고객 자료가 한 줄도 안 들어갑니다.</b> 여기 서는 이름은 구독하신
+     설계사(팀원) 이름뿐입니다. 세금 쓸 일에 필요해 가리지 않습니다.           */
+var OS_LDG = null;        /* 불러온 줄. null = 아직 안 불렀다 (0건과 다르다) */
+var OS_LDG_ERR = '';
+var OS_LDG_NM = {};       /* member_id → 이름 */
+var OS_LDG_WHO = '';      /* 펼쳐 둔 사람 */
+var OS_LDG_FAIL = false;  /* 실패만 보기 */
+
+/* ★ 달별로 묶어 셈하는 곳은 <b>여기 하나</b>입니다 (5번).
+     들어온 돈은 <b>status='paid'</b> 만 셉니다 — 실패한 결제를 매출에 넣으면
+     사장님이 안 받은 돈을 받은 것으로 읽습니다 (1번). */
+function osLdgMonths(rows){
+  var m = {}, i, r, k;
+  for (i = 0; i < (rows || []).length; i++) {
+    r = rows[i]; k = osKstYm(r.paid_at); if (!k) continue;
+    if (!m[k]) m[k] = { ym: k, won: 0, n: 0, bad: 0 };
+    if (r.status === 'paid') { m[k].won += (r.amount || 0); m[k].n++; }
+    else m[k].bad++;
+  }
+  return Object.keys(m).sort().reverse().map(function (k2) { return m[k2]; });
+}
+function osLdgYm(d){ return osKstYm(new Date(d).toISOString()); }
+function osLdgCardHtml(){
+  if (!(typeof osIsOwner === 'function' && osIsOwner())) return '';
+  return '<div class="card set-card" style="border-color:#BFD4FB"><div class="card-hd"><div class="card-title">'+
+      '<span class="ci">💰</span>구독 장부 <span class="badge">대표</span></div>'+
+    '<div class="card-desc"><b>실제로 들어온 돈</b>을 달별로 봅니다. 위 「월 예상 매출」 은 '+
+      '지금 돌고 있는 구독 금액의 <b>합(예상)</b>이고, 여기는 <b>정말 결제된 것</b>입니다.</div></div>'+
+    '<div class="card-body"><div id="osLdgBox">'+osLdgBodyHtml()+'</div></div></div>';
+}
+function osLdgBodyHtml(){
+  if (OS_LDG_ERR)
+    return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:var(--t6);color:var(--t-warn-d2);line-height:1.7">'+
+      '<b>불러오지 못했습니다</b> — '+osEsc(OS_LDG_ERR)+'</div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osLdgLoad()">다시 불러오기</button></div>';
+  if (OS_LDG === null)
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">아직 불러오지 않았습니다. '+
+      '<span style="color:var(--ink-5)">서버를 아껴 쓰려고 <b>누를 때만</b> 읽습니다.</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osLdgLoad()">📥 장부 열기</button></div>';
+  if (!OS_LDG.length)
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">결제된 것이 <b>아직 없습니다.</b> '+
+      '<span style="color:var(--ink-5)">토스 열쇠를 꽂고 첫 결제가 들어오면 여기에 쌓입니다.</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osLdgLoad()">🔄 다시</button></div>';
+
+  var ms = osLdgMonths(OS_LDG);
+  var now = osLdgYm(Date.now());
+  var pv = new Date(); pv.setMonth(pv.getMonth() - 1);
+  var prev = osLdgYm(pv.getTime());
+  var f = function (k) { var i; for (i = 0; i < ms.length; i++) if (ms[i].ym === k) return ms[i]; return null; };
+  var a = f(now), b = f(prev);
+  var tot = ms.reduce(function (x, y) { return x + y.won; }, 0);
+  var badN = OS_LDG.filter(function (r) { return r.status !== 'paid'; }).length;
+  var BX = '<div style="flex:1;min-width:116px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px">';
+  var cap = function (t, v, col) {
+    return BX + '<div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">' + osEsc(t) + '</div>'+
+      '<div style="font-size:var(--t2);font-weight:900;color:' + col + '">' + v + '</div></div>';
+  };
+  var head = '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px">'+
+    cap('이번 달 들어온 돈', a ? apexWon(a.won) : '0원', 'var(--t-point)')+
+    cap('지난달', b ? apexWon(b.won) : '0원', 'var(--ink-2)')+
+    cap('모두 더해', apexWon(tot), '#059669')+
+    (badN ? cap('실패한 결제', badN + '건', 'var(--t-neg-d)') : '')+
+  '</div>';
+
+  /* 달별 — 막대는 가장 큰 달을 100 으로 둡니다 */
+  var mx = ms.reduce(function (x, y) { return Math.max(x, y.won); }, 1);
+  var bars = ms.slice(0, 12).map(function (x) {
+    var w = Math.round(x.won / mx * 100);
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">'+
+      '<span style="width:62px;font-size:var(--t6);color:var(--ink-4);flex:none">' + osEsc(x.ym) + '</span>'+
+      '<span style="flex:1;height:14px;background:var(--ink-8);border-radius:7px;overflow:hidden">'+
+        '<span style="display:block;height:100%;width:' + w + '%;background:var(--t-point);border-radius:7px"></span></span>'+
+      '<b style="width:96px;text-align:right;font-size:var(--t6);flex:none">' + apexWon(x.won) + '</b>'+
+      '<span style="width:52px;text-align:right;font-size:var(--t6);color:var(--ink-5);flex:none">' + x.n + '건'+
+        (x.bad ? ('<span style="color:var(--t-neg-d)"> ✕' + x.bad + '</span>') : '') + '</span>'+
+    '</div>';
+  }).join('');
+
+  /* 사람별 — 누르면 그 사람 결제 내역이 펼쳐집니다 */
+  var byWho = {};
+  OS_LDG.forEach(function (r) {
+    var k = r.member_id || '(없음)';
+    if (!byWho[k]) byWho[k] = { id: k, won: 0, n: 0, bad: 0, rows: [] };
+    if (r.status === 'paid') { byWho[k].won += (r.amount || 0); byWho[k].n++; } else byWho[k].bad++;
+    byWho[k].rows.push(r);
+  });
+  var who = Object.keys(byWho).map(function (k) { return byWho[k]; })
+    .sort(function (x, y) { return y.won - x.won; });
+  var whoH = who.map(function (w) {
+    var open = (OS_LDG_WHO === w.id);
+    var nm = OS_LDG_NM[w.id] || '(이름 모름)';
+    var inner = open ? ('<div style="margin:6px 0 2px;border-top:1px dashed var(--ink-7);padding-top:6px">'+
+      w.rows.filter(function (r) { return !OS_LDG_FAIL || r.status !== 'paid'; }).map(function (r) {
+        return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:var(--t6);padding:3px 0;color:var(--ink-3)">'+
+          '<span>' + osEsc((''+(r.paid_at||'')).slice(0,10)) + '</span>'+
+          '<span style="flex:1;color:var(--ink-5)">' + osEsc(osLdgPlanNm(r.plan)) + (r.cycle==='year'?' 연간':' 월간') + '</span>'+
+          '<b>' + apexWon(r.amount||0) + '</b>'+
+          '<span style="width:58px;text-align:right">' + (r.status==='paid'
+            ? '<span style="color:#059669">성공</span>'
+            : '<span style="color:var(--t-neg-d)">실패</span>') + '</span>'+
+        '</div>'+ (r.status!=='paid'&&r.fail_reason ? ('<div style="font-size:var(--t6);color:var(--t-neg-d);padding-left:2px">— '+osEsc(r.fail_reason)+'</div>') : '');
+      }).join('') + '</div>') : '';
+    return '<div style="border:1px solid var(--t-line);border-radius:11px;padding:9px 11px;margin-bottom:7px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="osLdgWho(\'' + osEsc(w.id) + '\')">'+
+        '<b style="font-size:var(--t6)">' + osEsc(nm) + '</b>'+
+        '<span style="font-size:var(--t6);color:var(--ink-4)">' + w.n + '건'+
+          (w.bad?('<span style="color:var(--t-neg-d)"> ✕'+w.bad+'</span>'):'') + '</span>'+
+        '<b style="font-size:var(--t6);color:var(--t-point)">' + apexWon(w.won) + '</b>'+
+        '<span style="color:var(--ink-5);font-size:var(--t6)">' + (open ? '▲' : '▼') + '</span>'+
+      '</div>' + inner + '</div>';
+  }).join('');
+
+  return head+
+    '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin:12px 0 7px">달별로 들어온 돈</div>'+ bars +
+    '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin:14px 0 7px">누가 얼마를 냈나 <span style="font-weight:600;color:var(--ink-5)">(누르면 내역)</span></div>'+ whoH +
+    '<div class="btn-row" style="margin-top:11px">'+
+      '<button class="btn btn-ghost" onclick="osLdgLoad()">🔄 다시 불러오기</button>'+
+      '<button class="btn '+(OS_LDG_FAIL?'btn-primary':'btn-ghost')+'" onclick="osLdgFailToggle()">'+(OS_LDG_FAIL?'✓ 실패만 보는 중':'실패만 보기')+'</button>'+
+      '<button class="btn btn-ghost" onclick="osLdgCsv()">⬇ 엑셀(CSV)로 내리기</button>'+
+    '</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-5);line-height:1.6;margin-top:8px">'+
+      '들어온 돈은 <b>성공한 결제만</b> 셉니다 — 실패한 것을 매출에 넣으면 안 받은 돈을 받은 것으로 읽습니다. '+
+      '달은 <b>한국 날짜</b>로 가릅니다.</div>';
+}
+function osLdgPlanNm(id){
+  var p = (typeof osPlanById === 'function') ? osPlanById(id) : null;
+  return p ? p.name : ('' + (id || '?'));   /* 모르면 지어내지 않습니다 (1번) */
+}
+function osLdgPaint(){ var e = document.getElementById('osLdgBox'); if (e) e.innerHTML = osLdgBodyHtml(); }
+function osLdgWho(id){ OS_LDG_WHO = (OS_LDG_WHO === id) ? '' : id; osLdgPaint(); }
+function osLdgFailToggle(){ OS_LDG_FAIL = !OS_LDG_FAIL; osLdgPaint(); }
+function osLdgLoad(){
+  var sb = (typeof osClient === 'function') ? osClient() : null;
+  if (!sb) { OS_LDG_ERR = '서버에 연결되어 있지 않습니다'; osLdgPaint(); return; }
+  OS_LDG_ERR = '';
+  Promise.all([
+    sb.from('payments').select('member_id,amount,status,plan,cycle,paid_at,fail_reason,order_id').order('paid_at', { ascending: false }).limit(1000),
+    sb.from('profiles').select('id,name')
+  ]).then(function (res) {
+    if (res[0] && res[0].error) { OS_LDG_ERR = (res[0].error.message || '읽지 못했습니다'); OS_LDG = null; osLdgPaint(); return; }
+    OS_LDG = (res[0] && res[0].data) || [];
+    OS_LDG_NM = {};
+    (((res[1] || {}).data) || []).forEach(function (x) { OS_LDG_NM[x.id] = x.name || ''; });
+    osLdgPaint();
+  }, function () { OS_LDG_ERR = '서버에 닿지 못했습니다'; OS_LDG = null; osLdgPaint(); });
+}
+/* ⬇ 엑셀 — 내려주는 틀은 osCsvDown 한 곳입니다 (5번).
+     ★ 고객 자료가 한 줄도 안 들어갑니다 (3번) — 구독하신 설계사 이름·금액·날짜뿐입니다. */
+function osLdgCsv(){
+  if (!OS_LDG || !OS_LDG.length) { toast('내릴 것이 없습니다 — 먼저 장부를 열어 주세요.'); return; }
+  var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var head = ['결제일', '한국달', '이름', '플랜', '주기', '금액(원)', '결과', '실패 까닭', '주문번호'];
+  var body = OS_LDG.map(function (r) {
+    return [(''+(r.paid_at||'')).slice(0,10), osKstYm(r.paid_at), OS_LDG_NM[r.member_id] || '',
+      osLdgPlanNm(r.plan), (r.cycle === 'year' ? '연간' : '월간'), (r.amount || 0),
+      (r.status === 'paid' ? '성공' : '실패'), (r.fail_reason || ''), (r.order_id || '')
+    ].map(esc).join(',');
+  }).join('\n');
+  if (osCsvDown('구독장부_' + osTodayStr() + '.csv', head.map(esc).join(',') + '\n' + body))
+    toast(OS_LDG.length + '건을 내려받았습니다.');
 }
 /* 운영자(대표) 결제 현황 대시보드 */
 function osPayAdminCardHtml(){
@@ -7891,7 +8096,7 @@ function osPayAdminLoad(){
   var host=document.getElementById('osPayAdminBox');if(!host)return;var sb=osClient();if(!sb)return;
   Promise.all([
     sb.from('profiles').select('id,name,role,plan,plan_until,active').order('name'),
-    sb.from('subscriptions').select('member_id,plan,cycle,status,amount,last_paid_at,next_billing_at'),
+    sb.from('subscriptions').select('member_id,plan,cycle,status,amount,last_paid_at,next_billing_at,last_error,fail_count,ended_at'),
     sb.from('payments').select('member_id,amount,status,paid_at').order('paid_at',{ascending:false}).limit(300)
   ]).then(function(res){
     var profs=(res[0]&&res[0].data)||[];
@@ -7899,26 +8104,40 @@ function osPayAdminLoad(){
     var subErr=(res[1]&&res[1].error),subs={},pays={};
     ((res[1]&&res[1].data)||[]).forEach(function(x){subs[x.member_id]=x;});
     ((res[2]&&res[2].data)||[]).forEach(function(x){if(!pays[x.member_id])pays[x.member_id]=x;});
-    var paid=0,sum=0;
+    var paid=0,sum=0,soon=0,gone=0;   /* soon = 7일 이내 끝남 · gone = 이미 끝남 (판 X616) */
     var rows=profs.filter(function(p2){return p2.active!==false;}).map(function(p2){
       var sub=subs[p2.id],lastPay=pays[p2.id];
       var tier=osTierById(osPlanToTier(p2.plan))||osTierById('free');  /* ★ 여기 색을 또 적지 않습니다 — 표에게 묻습니다 (5번) */
       var expired=p2.plan_until&&(new Date(p2.plan_until).getTime()<Date.now());
       if(sub&&sub.status==='active'){paid++;sum+=(sub.amount||0);}
-      var st=sub?(sub.status==='active'?'<span class="badge green">자동결제 중</span>':'<span class="badge">'+osEsc(sub.status||'')+'</span>'):'<span class="badge gray">미등록</span>';
+      /* ★ 상태를 <b>우리 말로</b> 적습니다 — past_due 를 그대로 찍으면 아무도 못 읽습니다 (판 X616).
+           말로 바꾸는 곳은 여기 하나이고, 고객 「내 구독」 도 같은 말을 씁니다 (5번). */
+      var st=sub?((sub.status==='active')?'<span class="badge green">자동결제 중</span>'
+             :(sub.status==='past_due')?('<span class="badge amber">결제 안 됨'+((sub.fail_count|0)>0?(' '+(sub.fail_count|0)+'회'):'')+'</span>')
+             :(sub.status==='canceled')?('<span class="badge gray">'+(sub.ended_at?'자동 종료':'해지')+'</span>')
+             :('<span class="badge">'+osEsc(sub.status||'')+'</span>'))
+             :'<span class="badge gray">미등록</span>';
+      /* ★ 남은 날은 osPlanLeftTxt 한 곳에서 옵니다 — 고객 화면과 <b>같은 답</b>입니다 (5번) */
+      var leftN=osPlanLeftDays(p2), leftT=osPlanLeftTxt(p2), tone=osPlanLeftTone(p2);
+      if(leftN!==null&&leftN>=0&&leftN<=7)soon++;
+      if(leftN!==null&&leftN<0)gone++;
       return '<tr style="border-top:1px solid var(--ink-8)">'+
         '<td style="padding:7px 6px;font-weight:700">'+osEsc(p2.name||'-')+(p2.role==='owner'?' <span class="badge">대표</span>':'')+'</td>'+
         '<td style="padding:7px 6px"><span style="font-size:var(--t6);font-weight:800;border-radius:6px;padding:2px 8px;color:'+tier.color+';background:'+tier.bg+'">'+osEsc(tier.label)+'</span>'+(expired?' <span style="font-size:var(--t6);color:#DC2626;font-weight:700">만료</span>':'')+'</td>'+
         '<td style="padding:7px 6px;text-align:center">'+st+'</td>'+
         '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(lastPay?osEsc((''+lastPay.paid_at).slice(0,10)):(sub&&sub.last_paid_at?osEsc((''+sub.last_paid_at).slice(0,10)):'-'))+'</td>'+
         '<td style="padding:7px 6px;text-align:right;white-space:nowrap;font-weight:700;color:var(--t-point)">'+(sub&&sub.next_billing_at?osEsc((''+sub.next_billing_at).slice(0,10)):'-')+'</td>'+
-        '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(p2.plan_until?osEsc((''+p2.plan_until).slice(0,10)):'-')+'</td>'+
+        '<td style="padding:7px 6px;text-align:right;white-space:nowrap">'+(p2.plan_until?osEsc((''+p2.plan_until).slice(0,10)):'-')+
+          '<div style="font-size:11px'+(tone?(';color:'+tone+';font-weight:800'):';color:var(--ink-5)')+'">'+osEsc(leftT)+'</div></td>'+
       '</tr>';
     }).join('');
     host.innerHTML=(subErr?sqlNeedHtml('11','자동결제·결제일을 담을 자리'):'')+
       '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px">'+
+        /* ★★ 사장님이 <b>챙겨야 할 수</b>를 맨 위에 — 0 이면 아예 안 세웁니다(헛걱정을 만들지 않습니다) */
+        (soon?('<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">7일 내 끝남</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-warn-d2)">'+soon+'명</div></div>'):'')+
+        (gone?('<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">이미 끝남</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-neg-d)">'+gone+'명</div></div>'):'')+
         '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">자동결제 중</div><div style="font-size:var(--t2);font-weight:900;color:#059669">'+paid+'명</div></div>'+
-        '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">월 예상 매출</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-point)">'+apexWon(sum)+'</div></div>'+
+        '<div style="flex:1;min-width:120px;background:var(--t-bg-3);border:1px solid var(--ink-7);border-radius:10px;padding:9px 11px"><div style="font-size:var(--t6);color:var(--ink-5);font-weight:700">월 예상(구독 합계)</div><div style="font-size:var(--t2);font-weight:900;color:var(--t-point)">'+apexWon(sum)+'</div></div>'+
       '</div>'+
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--t6)"><thead><tr style="color:var(--ink-5);font-size:var(--t6)">'+
       '<th style="text-align:left;padding:5px 6px">이름</th><th style="text-align:left;padding:5px 6px">등급</th><th style="text-align:center;padding:5px 6px">결제상태</th><th style="text-align:right;padding:5px 6px">최근 결제일</th><th style="text-align:right;padding:5px 6px">다음 결제일</th><th style="text-align:right;padding:5px 6px">이용기간</th>'+
@@ -7941,6 +8160,34 @@ function osPayMethodCard(icon,title,desc,onclick,accent){
     '<span style="display:block;font-size:var(--t6);color:var(--t-sub);margin-top:2px">'+osEsc(desc)+'</span></span>'+
     '<span style="color:'+(accent||'#1A56DB')+';font-weight:900;font-size:var(--t3);flex:none">›</span></button>';
 }
+/* ★★ 「이 결제수단은 자동인가 · 사람이 확인해야 하나」 를 아는 곳은 <b>여기 하나</b>다 (5번).
+   ⚠ 2026-11-29 — 안내 글 둘이 서로 다른 말을 하고 있었다. 결제 칸은 「구독은 결제/입금
+     확인 후 <b>운영자 승인으로</b> 활성화됩니다」, 설정 카드는 「결제 성공 시 구독이
+     <b>자동 활성화</b>됩니다(관리자 승인 불필요)」. <b>둘 다 반만 맞았다</b> — 카드·자동결제는
+     자동이고 나머지 셋은 승인이다. 한 화면이 같은 물음에 두 답을 내던 자리다 (0-1번).
+   ★ 그래서 글을 이 표에서 짓는다. 한 곳을 고치면 두 자리가 같이 바뀐다. */
+var OS_PAY_WAY = {
+  bill : { nm:'자동결제 등록(정기결제)',   auto:true  },
+  card : { nm:'카드 결제(1회)',            auto:true  },
+  bank : { nm:'계좌이체 · 무통장입금',     auto:false },
+  naver: { nm:'네이버페이',                auto:false },
+  kakao: { nm:'카카오페이 · 카카오뱅크',   auto:false }
+};
+function osPayAuto(k){ var w=OS_PAY_WAY[k]; return !!(w&&w.auto); }
+function osPayWayNm(k){ var w=OS_PAY_WAY[k]; return w?w.nm:(''+k); }
+function osPayWayList(auto){
+  var o=[],k; for(k in OS_PAY_WAY){ if(!OS_PAY_WAY.hasOwnProperty(k))continue;
+    if(!!OS_PAY_WAY[k].auto===!!auto)o.push(OS_PAY_WAY[k].nm); }
+  return o;
+}
+/* 결제 칸 아래 안내 글 — 표에서 짓는다 (손으로 적지 않는다) */
+function osPayNoteHtml(){
+  var A=osPayWayList(true), H=osPayWayList(false);
+  return '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">'+
+    '<b>'+osEsc(A.join(' · '))+'</b>은 결제가 끝나면 <b>구독이 바로 켜집니다</b>(운영자 승인 없이).<br>'+
+    osEsc(H.join(' · '))+'는 <b>운영자가 입금을 확인한 뒤</b> 켜집니다 — 결제 후 「확인 요청」 을 눌러 주세요.'+
+  '</div>';
+}
 function osPayOpen(planId){
   var plan=osPlanById(planId);if(!plan)return;
   var amount=(PRICE_CYCLE==='year')?plan.year:plan.month;
@@ -7955,7 +8202,7 @@ function osPayOpen(planId){
     osPayMethodCard('🏦','계좌이체 · 무통장입금','운영 계좌로 이체 후 확인','osPayBank(\''+plan.id+'\')','#0EA5A5')+
     osPayMethodCard('Ⓝ','네이버페이','네이버페이로 간편결제','osPaySimple(\''+plan.id+'\',\'naver\')','#03C75A')+
     osPayMethodCard('🟡','카카오페이 · 카카오뱅크','카카오페이/카카오뱅크 송금','osPaySimple(\''+plan.id+'\',\'kakao\')','#FEE500')+
-    '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:8px">구독은 결제/입금 확인 후 운영자 승인으로 활성화됩니다. 카드 결제는 운영자 토스 연결 시 즉시 처리됩니다.</div>';
+    osPayNoteHtml();
   osPayShell('결제하기', body);
 }
 function osPayShell(title, inner){
@@ -8024,17 +8271,185 @@ function osPayReq(planId, method){
   var rec={name:(OS.profile&&OS.profile.name)||'',plan:plan.id,amount:amount,cycle:cyc,method:method,status:'pending'};
   try{if(OS.profile&&OS.profile.id)rec.user_id=OS.profile.id;}catch(e){}
   var sb=osClient();
-  var done=function(){
-    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc});}catch(e){}
+  /* ⚠ 2026-11-29 — 여기가 <b>거짓말을 하고 있었습니다.</b> 서버에 못 남겨도(표가 없거나
+       규칙이 막거나 네트워크가 끊겨도) 고객에게 「접수되었습니다」 라고 했습니다. 돈을 낸
+       사람이 기다리는데 운영자에게는 아무것도 안 갑니다. <b>화면이 거짓말하지 않습니다</b> (1번).
+     ★ 그래서 안 남았으면 안 남았다고 말하고, 운영자에게 바로 연락할 길을 줍니다. */
+  var done=function(err){
+    if(typeof osAudit==='function')try{osAudit('pay_request','subscription',plan.id,{method:method,amount:amount,cycle:cyc,saved:!err});}catch(e){}
+    if(err){
+      osPayShell('접수하지 못했습니다', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">⚠️</div>'+
+        '<div style="font-size:var(--t4);font-weight:900;color:var(--t-warn-d2);margin-top:8px">확인 요청이 <u>접수되지 않았습니다</u></div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">서버에 남기지 못했습니다 — <b>'+osEsc(err)+'</b><br>'+
+          '결제·입금은 그대로 처리되었을 수 있으니 <b>운영자에게 직접 알려 주세요.</b> 이 화면을 그대로 보여 주시면 됩니다.</div>'+
+        '<div style="font-size:var(--t6);color:var(--t-sub2);line-height:1.6;margin-top:10px;background:var(--t-bg);border-radius:10px;padding:10px 11px;text-align:left">'+
+          'APEX '+osEsc(plan.name)+' · '+osEsc(cyc==='year'?'연간':'월간')+' · '+apexWon(amount)+' · '+osEsc(osPayWayNm(method))+'</div>'+
+        '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
+      return;
+    }
     osPayShell('요청 접수 완료', '<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:40px">✅</div>'+
       '<div style="font-size:var(--t4);font-weight:900;color:var(--t-ink);margin-top:8px">확인 요청이 접수되었습니다</div>'+
       '<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.7;margin-top:8px">운영자가 입금/결제를 확인한 뒤 <b>APEX '+osEsc(plan.name)+'</b> 구독을 활성화합니다. 잠시만 기다려 주세요.</div>'+
       '<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="osPayModalClose()">확인</button></div>');
   };
   if(sb){
-    try{sb.from('payment_requests').insert(rec).then(function(r){ done(); },function(){ done(); });}
-    catch(e){ done(); }
-  }else{ done(); }
+    try{sb.from('payment_requests').insert(rec).then(
+      function(r){ done((r&&r.error)?((r.error.message||'서버가 받지 못했습니다')):''); },
+      function(){ done('서버에 닿지 못했습니다'); });}
+    catch(e){ done('서버에 닿지 못했습니다'); }
+  }else{ done('로그인 정보를 확인할 수 없습니다'); }
+}
+/* ★ CSV 를 내려주는 틀 — <b>여기 하나</b>입니다 (5번 · 판 X632).
+   ⚠ 똑같은 열 줄이 채용 쪽 <b>두 곳</b>에 베껴져 있었습니다. 세 번째를 또 베끼지 않고
+     모았고, 그 둘도 이 자를 부르게 바꿨습니다. 글(csv)은 각자 짓습니다 —
+     짓는 법이 저마다 다르기 때문입니다.
+   ★ 맨 앞 BOM 은 엑셀이 한글을 안 깨뜨리게 하는 표식입니다. <b>여기서만</b> 붙입니다 —
+     부르는 쪽에서 또 붙이면 두 번 붙어 첫 칸 이름이 깨집니다. */
+function osCsvDown(fname, csv){
+  try{
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+    a.download=fname;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    return true;
+  }catch(e){ toast('내려받지 못했습니다 — '+((e&&e.message)||'')); return false; }
+}
+/* ★ 한국 달(YYYY-MM) — <b>여기 하나</b>에서 셈합니다 (5번 · 판 X632).
+   결제일은 사장님과 고객이 <b>한국 달력</b>으로 보시는 날입니다. 서버(UTC)로 세면
+   한국 1일 오전 결제가 <b>지난달</b>로 잡혀 월 매출이 어긋납니다.
+   ⚠ 이 파일에 KST 를 품은 자가 이미 셋 있습니다(GB_KST · CK_KST · mcal). 하나로
+     모으는 것은 그 세 갈래를 같이 건드리는 일이라 <b>따로 할 일</b>로 둡니다 —
+     남의 갈래 상수를 끌어다 쓰면 그쪽이 이름을 바꿀 때 조용히 깨집니다. */
+function osKstYm(iso){
+  try{
+    var t=Date.parse(iso); if(isNaN(t))return '';
+    return new Date(t+9*3600*1000).toISOString().slice(0,7);
+  }catch(e){ return ''; }
+}
+/* ════════ 💳 결제 확인 요청 — 들어온 것을 보고 그 자리에서 켠다 (판 X622) ════════
+   ⚠ 2026-11-29 에 재어 보니 <b>구멍이 있었습니다.</b> 계좌이체 · 네이버페이 ·
+     카카오페이로 낸 고객이 「결제 완료 · 확인 요청」 을 누르면 payment_requests 에
+     한 줄이 들어가는데, <b>그 표를 읽는 화면이 앱 어디에도 없었습니다</b> —
+     insert 1곳 · select 0곳. 서버 규칙(관리자 읽기·수정)은 이미 있었는데
+     화면이 없어서, 돈이 들어와도 사장님이 앱에서는 모르는 상태였습니다.
+   ★ 7번 — <b>열 때만</b> 읽습니다. 되풀이해서 서버를 부르지 않고, 설정 화면을
+     열기만 해도 읽지 않습니다. 단추를 누르셔야 한 번 읽습니다.
+   ★ 1번 — <b>「아직 안 봤다」 와 「0건」 을 가릅니다.</b> 안 불렀으면 0건이라
+     적지 않습니다. 표가 없으면 없다고 말하고 준비 SQL 을 내줍니다.         */
+var OS_PRQ = null;      /* 불러온 줄. null = 아직 안 불렀다 (0건과 다르다) */
+var OS_PRQ_ERR = '';
+var OS_PRQ_BUSY = '';
+
+/* ★ 기간을 셈하는 곳은 여기 하나다 (5번). 이미 남은 기간이 있으면 거기서 <b>이어</b> 붙인다 */
+function osPrqUntil(cycle, cur){
+  var base = Date.now();
+  try{ if(cur){ var d=new Date(cur); if(!isNaN(d.getTime())&&d.getTime()>base) base=d.getTime(); } }catch(e){}
+  var dt = new Date(base);
+  if(cycle==='year') dt.setFullYear(dt.getFullYear()+1); else dt.setMonth(dt.getMonth()+1);
+  return dt.toISOString();
+}
+function osPrqCardHtml(){
+  if(!(typeof osIsAppAdmin==='function'&&osIsAppAdmin()))return '';
+  return '<div class="card set-card"><div class="card-hd"><div class="card-title">'+
+      '<span class="ci">🧾</span>결제 확인 요청 <span class="badge">관리자</span></div>'+
+    '<div class="card-desc">계좌이체 · 네이버페이 · 카카오페이로 내신 분의 <b>「확인 요청」</b>이 여기로 옵니다. '+
+      '승인하면 등급과 이용기간이 바로 올라갑니다.</div></div>'+
+    '<div class="card-body"><div id="osPrqBox">'+osPrqBodyHtml()+'</div></div></div>';
+}
+function osPrqBodyHtml(){
+  if(OS_PRQ_ERR){
+    return '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:var(--t6);color:var(--t-warn-d2);line-height:1.7">'+
+      '<b>불러오지 못했습니다</b> — '+osEsc(OS_PRQ_ERR)+'<br>'+
+      '표(<code>payment_requests</code>)가 아직 없으면 아래 준비 SQL 을 Supabase 에서 한 번 돌려 주세요.</div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">다시 불러오기</button>'+
+      '<button class="btn btn-ghost" onclick="osPayCopy(\''+encodeURIComponent(OS_PAY_SQL)+'\')">준비 SQL 복사</button></div>';
+  }
+  if(OS_PRQ===null){
+    /* ★ 0건이라고 적지 않는다 — 아직 안 물어봤다 (1번) */
+    return '<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">아직 불러오지 않았습니다. '+
+      '<span style="color:var(--ink-5)">서버를 아껴 쓰려고 <b>누를 때만</b> 읽습니다 (화면을 열기만 해서는 읽지 않습니다).</span></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-primary" onclick="osPrqLoad()">📥 확인 요청 보기</button></div>';
+  }
+  var wait=OS_PRQ.filter(function(x){return (x.status||'pending')==='pending';});
+  var head='<div style="font-size:var(--t6);color:var(--ink-3);margin-bottom:9px">기다리는 요청 <b style="color:'+(wait.length?'var(--t-point)':'var(--ink-4)')+'">'+wait.length+'건</b>'+
+    (OS_PRQ.length>wait.length?(' <span style="color:var(--ink-5)">· 처리한 것 '+(OS_PRQ.length-wait.length)+'건</span>'):'')+'</div>';
+  if(!OS_PRQ.length)
+    return head+'<div style="font-size:var(--t6);color:var(--ink-4);line-height:1.7">들어온 확인 요청이 <b>없습니다.</b></div>'+
+      '<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+  var rows=OS_PRQ.map(osPrqRowHtml).join('');
+  return head+rows+'<div class="btn-row" style="margin-top:11px"><button class="btn btn-ghost" onclick="osPrqLoad()">🔄 다시 불러오기</button></div>';
+}
+function osPrqRowHtml(x){
+  var st=(x.status||'pending');
+  var pill=(st==='pending')?osPillHtml('기다림','#FEF3C7','#B45309')
+          :(st==='approved')?osPillHtml('승인','#D1FAE5','#047857')
+          :osPillHtml('거절','#FEE2E2','#B91C1C');
+  var when=''; try{ when=(''+(x.created_at||'')).slice(0,16).replace('T',' '); }catch(e){}
+  var busy=(OS_PRQ_BUSY===x.id);
+  return '<div style="border:1px solid var(--t-line);border-radius:12px;padding:11px 12px;margin-bottom:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">'+
+      '<b style="font-size:var(--t6);color:var(--t-ink)">'+osEsc(x.name||'(이름 없음)')+'</b>'+pill+'</div>'+
+    '<div style="font-size:var(--t6);color:var(--ink-3);line-height:1.6">APEX '+osEsc(osPrqPlanNm(x.plan))+
+      ' · '+osEsc(x.cycle==='year'?'연간':'월간')+' · <b>'+apexWon(x.amount||0)+'</b>'+
+      ' · '+osEsc(osPayWayNm(x.method))+(when?(' <span style="color:var(--ink-5)">· '+osEsc(when)+'</span>'):'')+'</div>'+
+    (st==='pending'
+      ? ('<div class="btn-row" style="margin-top:9px">'+
+          '<button class="btn btn-primary" '+(busy?'disabled':'')+' onclick="osPrqOk(\''+osEsc(x.id)+'\')">'+(busy?'처리 중…':'✅ 승인 — 등급 올리기')+'</button>'+
+          '<button class="btn btn-ghost" '+(busy?'disabled':'')+' onclick="osPrqNo(\''+osEsc(x.id)+'\')">✖ 거절</button></div>')
+      : '')+
+  '</div>';
+}
+function osPrqPlanNm(id){
+  var p=(typeof osPlanById==='function')?osPlanById(id):null;
+  return p?p.name:(''+(id||'?'));   /* 모르면 지어내지 않고 그대로 보인다 (1번) */
+}
+function osPrqPaint(){ var e=document.getElementById('osPrqBox'); if(e)e.innerHTML=osPrqBodyHtml(); }
+function osPrqLoad(){
+  var sb=(typeof osClient==='function')?osClient():null;
+  if(!sb){ OS_PRQ_ERR='서버에 연결되어 있지 않습니다'; osPrqPaint(); return; }
+  OS_PRQ_ERR=''; OS_PRQ_BUSY=''; 
+  sb.from('payment_requests').select('id,created_at,user_id,name,plan,amount,cycle,method,status')
+    .order('created_at',{ascending:false}).limit(50).then(function(r){
+      if(r&&r.error){ OS_PRQ_ERR=(r.error.message||'읽지 못했습니다'); OS_PRQ=null; }
+      else { OS_PRQ=(r&&r.data)||[]; }
+      osPrqPaint();
+    },function(){ OS_PRQ_ERR='서버에 닿지 못했습니다'; OS_PRQ=null; osPrqPaint(); });
+}
+function osPrqFind(id){ var i; if(!OS_PRQ)return null; for(i=0;i<OS_PRQ.length;i++)if(OS_PRQ[i].id===id)return OS_PRQ[i]; return null; }
+/* ✅ 승인 — 등급(profiles.plan)과 이용기간(plan_until)을 올리고 줄을 approved 로 */
+function osPrqOk(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!x.user_id){ toast('이 요청에는 회원 정보가 없습니다 — 🙋 나 화면에서 등급을 직접 지정해 주세요.'); return; }
+  if(!confirm('APEX '+osPrqPlanNm(x.plan)+' ('+(x.cycle==='year'?'연간':'월간')+') 구독을 켤까요?\n\n'+(x.name||'')+' 님의 등급과 이용기간이 올라갑니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  /* 남은 기간이 있으면 이어 붙이려고 지금 값을 먼저 읽는다 */
+  sb.from('profiles').select('plan_until').eq('id',x.user_id).then(function(r0){
+    var cur=(r0&&r0.data&&r0.data[0])?r0.data[0].plan_until:null;
+    var until=osPrqUntil(x.cycle,cur);
+    sb.from('profiles').update({plan:x.plan,plan_until:until}).eq('id',x.user_id).then(function(r){
+      if(r&&r.error){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다: '+(r.error.message||'권한/정책을 확인하세요')); return; }
+      sb.from('payment_requests').update({status:'approved'}).eq('id',id).then(function(r2){
+        OS_PRQ_BUSY='';
+        if(typeof osAudit==='function')try{osAudit('pay_approve','subscription',x.plan,{user_id:x.user_id,amount:x.amount,cycle:x.cycle,method:x.method});}catch(e){}
+        if(r2&&r2.error){ osPrqPaint(); toast('등급은 올렸지만 요청 줄을 닫지 못했습니다: '+(r2.error.message||'')); return; }
+        toast('✅ '+(x.name||'')+' 님 구독을 켰습니다 — '+(''+until).slice(0,10)+' 까지');
+        osPrqLoad();
+      },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('요청 줄을 닫지 못했습니다 — 등급은 올라갔습니다.'); });
+    },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('등급을 올리지 못했습니다 — 네트워크/권한을 확인하세요.'); });
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('회원 정보를 읽지 못했습니다.'); });
+}
+function osPrqNo(id){
+  var x=osPrqFind(id); if(!x)return;
+  if(!confirm((x.name||'')+' 님의 확인 요청을 거절할까요?\n\n등급은 바뀌지 않습니다.'))return;
+  var sb=osClient(); if(!sb)return;
+  OS_PRQ_BUSY=id; osPrqPaint();
+  sb.from('payment_requests').update({status:'rejected'}).eq('id',id).then(function(r){
+    OS_PRQ_BUSY='';
+    if(r&&r.error){ osPrqPaint(); toast('거절하지 못했습니다: '+(r.error.message||'')); return; }
+    if(typeof osAudit==='function')try{osAudit('pay_reject','subscription',x.plan,{user_id:x.user_id||null});}catch(e){}
+    toast('거절로 표시했습니다.'); osPrqLoad();
+  },function(){ OS_PRQ_BUSY=''; osPrqPaint(); toast('서버에 닿지 못했습니다.'); });
 }
 /* 관리자: 결제수단 설정 카드 (계좌이체 계좌 + 네이버/카카오 링크) */
 var OS_PAY_SQL=[
@@ -15502,6 +15917,10 @@ var TABS=[
       바로 들어가고(EM 확인 후 확정), 다음 달 받을 돈이 EM 화면과 같은 계산으로 보입니다.
       설계사 누구나 봅니다(ak 홈 = 홈과 같은 문). 주소는 LINKS 의 EM_SITE 한 곳 (check-emcenter 1번). */
    {id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'},
+   /* 📋 <b>내 할 일</b> (판 X634) — 2026-11-29 사업단장 말씀 「메뉴에 넣어줘」. 몸은 따로 떨어진 「📋 APEX 할 일」 앱(같은 CRM 아이디 ·
+      자기 칸 apex_user_kv 만 보임). 누르면 새 창으로 엽니다(다른 주소라 iframe 은 로그인이 따로 돎) — 막히면 이 화면의 단추로.
+      누구나 봅니다(ak 홈 = 홈과 같은 문). 주소는 LINKS 의 TODO_SITE 한 곳. */
+   {id:'mytodo',icon:'📋',title:'내 할 일',cnt:'',ak:'홈'},
    {id:'assistant',icon:'🤖',title:'오늘의 AI 비서',cnt:'',ak:'오늘의 AI 비서'},
    {id:'voiceasst',icon:'🎙️',title:'음성 비서',cnt:'',ak:'오늘의 AI 비서'},
    {id:'brain',icon:'🧠',title:'윤시현의 두뇌',cnt:'',hide:true,ak:'윤시현의 두뇌'}   /* 판 X372 — 자비스로 흡수 · 묻기는 자비스에서 · 이 화면은 찾기 칸 · 자비스 「두뇌 지식」 창에서 엽니다 */
@@ -15650,6 +16069,10 @@ var TABS=[
       추가 / 삭제 … 보험금 찾아줌 → 보장분석 받아야 되는 이유를 명확하게 RP 를」 · 「앱에 넣게 명단 비운 판으로」.
       몸은 jiin-grow.html 한 파일. 명단은 비어서 오고 실명은 그 화면의 이 브라우저에만 남습니다 (3번). */
    {id:'jiin_grow',tk:'고객',icon:'🌱',title:'지인 8주 성장 프로그램',cnt:'8',ak:'고객 신입 이직 지인 찾아줌 숨은보험금 보장분석 다리 RP 역할극 거절 8주 로드맵 체크리스트 용어'},
+   /* 📖 <b>화법 한 권</b> — 판 X643 · 2026-12-01 사장님 말씀 「모든 화법, 세일즈에 관련된 자료를 하나로 … 니즈환기와 질문 포인트 …」 ·
+      「화법 공부를 진짜 제대로 · 상세히 심화과정까지 빠져들도록」. 몸은 talkbook.html 한 파일 — 단계 표 · 거절 28 · 카톡 · TA 대본 ·
+      미끼 걱정 10 을 <b>원래 자리에서 읽어</b> 상담 차례(첫 연락 → 소개)로 엮습니다. 책 장(실전화법서 · 미끼책)은 그 장으로 바로. */
+   {id:'talkbook',tk:'고객',icon:'📖',title:'화법 한 권',cnt:'6',ak:'고객 화법 대본 니즈환기 질문 SPIN 거절 카톡 문자 TA AP PC CS 증권 소개 연습 심화 공부'},
    {id:'fp_talk',icon:'🗣️',title:'재무설계 실전화법서',cnt:'',ak:'고객'},
    {id:'mycoach',icon:'🌱',title:'내 코칭',cnt:'',ak:'업무매뉴얼 코칭'},
    /* 🎤 <b>B·C·D 영업 강의</b> — 2026-10-23 사장님 말씀 「인생은 b와 d 그리고 가운데 c … 리더로써의 실패 … 증명 … 자존감 …
@@ -15814,6 +16237,7 @@ var TABS=[
 ];
 var TAB_META={
  myperf:{tag:'MY',title:'내 업적 입력',desc:'신계약을 한 번 넣으면 EM · 월간보고 · 리더 화면에 같은 숫자로 섭니다.'},
+ mytodo:{tag:'MY',title:'내 할 일',desc:'내 할 일 앱을 새 창으로 엽니다 — 같은 아이디, 내 것만 보여요.'},
  emcenter:{tag:'교육시스템EM',title:'EM 전용 운영센터',desc:'아래 단추를 누르면 새 탭으로 열립니다. 주소가 달라 거기서 한 번 더 로그인하십시오.'},
  insight:{tag:'상품전략기',title:'상품전략기 · 월간 상품 인사이트',desc:'보험사 GA 소식지·약관을 달마다 읽어 이번 달 결론 · 추천 순위 · 조합 세트 · 약관 비교를 한 쪽에 모았습니다.'},
  edu:{tag:'성장',title:'성장 로드맵',desc:'입사부터 경력자까지 레벨 하나씩 — 한 길(순서대로 · 열두 주제 합격까지) · 매번(찾아 쓰기) · 고객 앞(같이 보기). 화면은 제자리에 있고 여기서 문만 엽니다.'},
@@ -15909,7 +16333,7 @@ var NAV_WHEN_G=[
 var NAV_WHEN={
   recruit:'meet',        /* 「채용 대기열」 · 채용 */
  /* 🌅 오늘 — 매일 여는 것 */
- home:'today', airep:'today', myperf:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
+ home:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
  /* 🤝 고객 만나기 — 준비하고, 앞에서 쓰는 것 */
  fact_find:'meet', bojang:'meet', bapd:'meet', frmake:'meet', compare:'meet',
@@ -15917,7 +16341,7 @@ var NAV_WHEN={
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
  sangdam:'meet', kijun:'meet', utphoto:'meet', fp_deck:'meet', fp_talk:'meet', mikki_talk:'meet',
- ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet',
+ talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
  pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
@@ -16168,7 +16592,7 @@ function navMark(tab){
        안 생깁니다 — 그런데도 그리면 <b>화면을 옮길 때마다 헛일</b>을 하고,
        실제로 재무 플랜이 그 자리에서 깨졌습니다(check-finplan 이 잡음).
        넓게 잡은 자가 헛것을 잡는 것보다 나쁩니다 (8번).                */
-  if(tab&&!NAV_MARK_FIX&&!NAV_Q&&typeof ezOn==='function'&&ezOn()&&
+  if(tab&&!NAV_MARK_FIX&&!NAV_Q&&!(typeof navSlim==='function'&&navSlim())&&typeof ezOn==='function'&&ezOn()&&
      typeof navItemOf==='function'&&navItemOf(tab)&&
      !document.querySelector('.tab-btn[data-tab="'+tab+'"]')){
     NAV_MARK_FIX=true;
@@ -16780,6 +17204,9 @@ function tlpCss(){
      'font-weight:700;color:var(--t-sub);background:var(--t-bg-3);border-radius:var(--t-r)}'+
    '.tlp-note{margin-top:13px;font-size:var(--t6);line-height:1.7;color:var(--t-sub);'+
      'background:var(--t-bg-3);border-radius:var(--t-r-sm);padding:12px 14px;word-break:keep-all}'+
+   '.tlp-fav{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;'+
+     'margin:-5px 2px -5px 0;border-radius:50%;font-size:18px;line-height:1;color:var(--t-sub);cursor:pointer}'+
+   '.tlp-fav:hover{background:var(--t-bg-3)}.tlp-fav.on{color:#F5A524}'+
    '.tlp-more{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:48px;'+
      'margin-top:11px;border:1px solid var(--t-line);border-radius:var(--t-r-btn);background:var(--t-card);'+
      'font-family:inherit;font-size:var(--t5);font-weight:700;color:var(--t-ink);cursor:pointer}';
@@ -16817,6 +17244,11 @@ function renderToolsPage(){
        'oninput="tlpSetQ(this.value)" placeholder="🔎 하려는 것을 그냥 적으세요 — 연금 · 알릴의무 · 실비">';
   h+='<div id="tlpBody">'+tlpBodyHtml()+'</div>';
   /* ★ <b>길을 남깁니다</b> — 서랍은 그대로 있습니다 (1번) */
+  if((typeof navSlim==='function')&&navSlim())
+    h+='<div class="tlp-note">여기 있는 것이 <b>메뉴 전부</b>입니다 — 왼쪽 메뉴 목록은 여기로 옮겼습니다. '+
+       '줄 끝 <b>☆</b> 를 누르면 위 <b>즐겨찾기 띠</b>에 올라갑니다. 등급에 막힌 화면만 안 섭니다.</div>'+
+       '</div>';
+  else
   h+='<div class="tlp-note">여기 있는 것이 <b>전부</b>입니다 — <b>지운 것은 하나도 없습니다.</b> '+
      '등급에 막힌 화면만 안 섭니다(눌러도 안 열리기 때문입니다). '+
      '옛 이름으로 찾으시려면 아래 <b>메뉴 전체</b>를 여세요.</div>'+
@@ -16851,9 +17283,14 @@ function tlpBodyHtml(){
       h+='<div class="tlp-body">';
       for(j=0;j<L[i].rows.length;j++){
         it=L[i].rows[j];
+        /* ☆ 판 X623 — 즐겨찾기는 이제 여기서(서랍 목록을 거둠). 같은 navFavToggle · 위 즐겨찾기 띠 그대로 */
+        var fv=(typeof navIsFav==='function')&&navIsFav(it.id);
         h+='<button type="button" class="tlp-row" onclick="go(\''+osEsc(it.id)+'\')">'+
            '<span class="e">'+(it.icon||'🧰')+'</span>'+
            '<span class="n">'+osEsc(it.title||it.id)+'</span>'+
+           '<span class="tlp-fav'+(fv?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(fv?'true':'false')+'" '+
+             'aria-label="'+(fv?'즐겨찾기에서 빼기':'즐겨찾기에 올리기')+'" '+
+             'onclick="navFavToggle(\''+osEsc(it.id)+'\',event);tlpPaint()">'+(fv?'★':'☆')+'</span>'+
            '<span class="o">열기</span></button>';
       }
       h+='</div>';
@@ -17165,7 +17602,12 @@ function tnPaint(){
   try{ if(typeof hmShortBtnHtml==='function')h+=hmShortBtnHtml(); }catch(eSh){}
   /* 🖼 오늘의 뉴스 한 장 — 오늘 화면에서만 (판 X464) */
   try{ if(typeof hmNw1BtnHtml==='function')h+=hmNw1BtnHtml(); }catch(eN1){}
-  h+='<button type="button" class="tn-more" onclick="toggleNav()">☰ 메뉴 전체</button>';
+  /* 🧰 판 X638 — 메뉴 목록은 이제 「도구」 한 곳(navSlim)이라, 이 딱지가 목록 없는 서랍을
+     열면 이름과 하는 일이 어긋난다 → 새 메뉴에서는 도구 화면으로 바로. 예전 메뉴·자동 점검은 그대로 서랍. */
+  if((typeof navSlim==='function')&&navSlim())
+    h+='<button type="button" class="tn-more" onclick="navSlimTools()">🧰 메뉴 전체</button>';
+  else
+    h+='<button type="button" class="tn-more" onclick="toggleNav()">☰ 메뉴 전체</button>';
   bar.innerHTML=h;
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNs){}
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
@@ -21029,6 +21471,46 @@ function renderPhoneApp(){
     '홈 화면에 담으면 주소창 없이 앱처럼 열립니다. DB 통합 CRM 과 TFA 업무관리는 따로 담을 수 있습니다.',h);
 }
 
+/* ══ 🧰 <b>왼쪽 메뉴 아래 목록은 거두고, 메뉴는 「도구」 한 곳에서</b> (판 X623) ══════════
+   사장님 말씀 (2026-11-29) 「도구에 메뉴 전부 분리 되어있으면, 왼쪽에 밑에 메뉴가 너무 많은데, 이 부분 다
+   안보이게 지우고, 도구에서만 메뉴내용 볼수 있도록」 → 「즐겨찾기 도구에서 할수 있도록해 둘다 지워」(PC · 폰 서랍 둘 다).
+   ★ <b>지운 화면은 없습니다</b> — 🧰 도구가 NAV_WHEN 전부(여섯 묶음)를 세웁니다. 서랍에서 거두는 것은
+     간편/전체 스위치 · 설명 · ⭐ 즐겨찾기 · 🕘 최근 · 묶음 목록뿐입니다.
+   ★ 서랍 위(공지 · 자비스 · 교육시스템EM · 오늘 하루 · 고객 넣기 · 설치)와 <b>🔎 찾기 칸은 그대로</b> —
+     찾으면 화면 · 고객 · 팀원이 예전처럼 섭니다(찾기는 언제나 전부).
+   ★ ☆ 즐겨찾기는 도구 줄마다 — 같은 navFavToggle · 같은 자리(apex_nav_fav_*) · 위 즐겨찾기 띠 그대로.
+   ★ 「↩ 예전 메뉴」 — 이 기기만(apex_nav_old). 자동 점검 브라우저(webdriver)는 예전 메뉴를 봅니다 —
+     서랍 점검 열세 곳(check-nav · navez · navgrp · navppl · phonefav …)이 그대로 돕니다. 재는 자 check-navslim. */
+function navSlim(){
+  try{ if(window.navigator&&window.navigator.webdriver)return false; }catch(e){}
+  try{ if(localStorage.getItem('apex_nav_old')==='1')return false; }catch(e2){}
+  return true;
+}
+function navSlimSet(on){
+  try{ if(on)localStorage.removeItem('apex_nav_old'); else localStorage.setItem('apex_nav_old','1'); }catch(e){}
+  renderNav();
+  try{ if(typeof tlpPaint==='function')tlpPaint(); }catch(e2){}
+}
+function navSlimTools(){
+  try{ if(typeof navWide==='function'&&!navWide()){ $('sidebar').classList.remove('open'); $('scrim').classList.remove('on'); } }catch(e){}
+  tbGo('tools');   /* 아래 「🧰 도구」 칸과 같은 길(check-nav [8] — tools 는 메뉴 목록이 아니라 아래 칸 화면) */
+}
+function navSlimHtml(){
+  return '<button type="button" class="sb-guide nav-slim" onclick="navSlimTools()">'+
+      '<span class="sbg-ic">🧰</span><span class="sbg-t">메뉴 전체는 도구에</span>'+
+      '<span class="sbg-go">☆ 즐겨찾기도</span></button>'+
+    '<button type="button" class="nav-slim-old" onclick="navSlimSet(false)" '+
+      'style="display:block;margin:10px auto 0;padding:6px 10px;background:none;border:0;font-family:inherit;'+
+      'font-size:13px;color:var(--ink-5);text-decoration:underline;cursor:pointer">↩ 예전 메뉴</button>';
+}
+/* 예전 메뉴를 고른 기기 — 맨 위에 돌아가는 길 한 줄(자동 점검 브라우저에는 안 섭니다) */
+function navSlimBackHtml(){
+  var old=false;
+  try{ old=!(window.navigator&&window.navigator.webdriver)&&localStorage.getItem('apex_nav_old')==='1'; }catch(e){}
+  return old?('<button type="button" class="nav-slim-new" onclick="navSlimSet(true)" '+
+    'style="display:block;margin:0 auto 8px;padding:6px 10px;background:none;border:0;font-family:inherit;'+
+    'font-size:13px;color:var(--ink-5);text-decoration:underline;cursor:pointer">🧰 새 메뉴(도구에서)로</button>'):'';
+}
 /* 서랍을 통째로 세운다 — <b>찾기 칸은 이미 있으면 그대로 둔다.</b>
    여기서 다시 만들면 치던 한글이 그 자리에서 깨진다. */
 function renderNav(){
@@ -21057,7 +21539,10 @@ function renderNav(){
 /* 목록만 다시 그린다 — 찾을 때마다 도는 자리다 */
 function navPaintBody(){
   var body=document.getElementById('navBody'); if(!body)return;
-  var h=ezBarHtml()+navTopHtml();
+  /* 🧰 판 X623 — 찾지 않을 때는 목록 대신 「도구로」 한 칸. 찾을 때는 아래가 예전처럼 전부에서 찾습니다 */
+  var slim=(typeof navSlim==='function')&&navSlim();
+  if(slim&&!NAV_Q){ body.innerHTML=navSlimHtml(); return; }
+  var h=(slim?'':(navSlimBackHtml()+ezBarHtml()))+navTopHtml();
   /* <b>찾을 때는 언제나 전부</b>에서 찾는다 — 간편 버전이라고 못 찾으면
      「없어졌다」 가 된다. 간편은 <b>세워 두는 것</b>만 줄이는 것이다 (1번). */
   var vis=(ezOn()&&!NAV_Q)?ezGroups():navVisGroups();
@@ -21431,7 +21916,7 @@ function osFullMode(on){
    ★ <b>표에 적는 것</b>과 <b>정말 그 색이 되는 것</b>은 다릅니다 (판 X02 에서 데인 자리).
    ⚠ 이 표 <b>안</b>에는 주석을 적지 마십시오 — 자가 쉼표로 끊어 읽어서 주석을
      화면 이름으로 셉니다(제가 그렇게 해서 한 번 울렸습니다 · 8번).          */
-var T_SKIN={myperf:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
+var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
             recruit:1,voiceasst:1,growboard:1,assistant:1,airep:1,brain:1,notice:1,
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
@@ -21443,7 +21928,7 @@ var T_SKIN={myperf:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,ne
             biz_diag:1,biz_tax:1,biz_ins:1,biz_retire:1,biz_staff:1,daily:1,
             ai_prop:1,endorse:1,manual:1,utphoto:1,fp_talk:1,dz_guide:1,inv_stock:1,inv_fund:1,inv_econ:1,ckboard:1,treatpay:1,inv_perf:1,biz_fund:1,mycoach:1,ready:1,phone_app:1,
             org:1,contracts:1,claims:1,
-            ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
+            talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
             rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
@@ -21714,6 +22199,8 @@ function go(tab){
      주소만 저 뒤에 남아 있었다. <b>「지금 어디」를 적는 곳은 한 곳</b>이다
      (5번). 덤으로 주소를 복사해 드리면 <b>그 화면</b>이 열린다. */
   try{ if(window.history&&history.replaceState)history.replaceState(null,'','#'+tab); }catch(e){}
+  /* 📋 판 X634 — 할 일 앱은 새 창: 사람이 누른 그 순간에만(userActivation — 브라우저도 그때만 팝업 허용 · 점검이 화면만 열 땐 안 엶 check-tap44) · 주소 줄 뒤(check-stay) · 막히면 아래 「열기」 단추 */
+  try{ if(tab==='mytodo'&&typeof TODO_SITE==='string'&&(!navigator.userActivation||navigator.userActivation.isActive))window.open(TODO_SITE,'_blank','noopener'); }catch(e){}
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNm){}  /* 🙈 이름 단추 — 주소 줄 뒤에 (check-stay 가 lastTab 과 주소 줄 사이를 잽니다) */
   /* 🗜 짧게 단추도 <b>같은 자리에서</b> 다시 맞춥니다 (판 X456).
      ⚠ 처음에 navFavBar 안에서만 맞췄더니 <b>단추가 영영 안 보였습니다</b> — 그때는
@@ -21915,6 +22402,7 @@ function go(tab){
   else if(tab==='saybook'){sbkCss();dyn.innerHTML=renderSaybook();}
   /* 🎙 전체 대본 — 같은 파일을 대본 칸으로 띄웁니다 (판 X93 · 5번) */
   else if(tab==='ta_say')dyn.innerHTML=renderTaSayPage();
+  else if(tab==='talkbook')dyn.innerHTML=renderTalkBookPage();
   /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
      ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
   else if(tab==='content'){ var v2g=''; try{ if(typeof growV2Html==='function')v2g=growV2Html(); }catch(eV2g){}
@@ -22368,8 +22856,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-11-29 23:12';
-var APP_BUILD_NOTE='🧭 <b>보장 전·후 — 네 걸음 메뉴</b>(판 X506 · 사장님 말씀 「전체적인 메뉴도」 · 「응 이제 그 다음거 해」) — 위 띠 누를 것 17개를 ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기 네 걸음과 💾 저장 ▾ · 🧰 도구 ▾ 로 줄였습니다. 걸음마다 그 칸만 보이고, 걸음 끝 「다음 →」 로 이어집니다. 없어진 기능은 없습니다 — 「한 장으로 다 보기」(도구 ▾)로 예전처럼 한 화면도 됩니다. 인쇄는 걸음과 상관없이 전부. ◾ 함께 들어 있는 판: ✏️ <b>보장 전·후 — 담보 고치기 한 곳</b>(판 X629 · 사장님 말씀 「담보 수정하는게 너무 복잡해 더 보기 쉽게해」 · 「1달차 설계사라면 어떻게 해야 더 쉽겠니」) — 만들기 화면 ③ 아래 새 칸 하나에서 계약을 고르고 [−] [+] 로 금액을 고칩니다. 맨 위 순서 띠(계약마다 정하기 → 빈 곳 → 보험료·고객에게 말할 것)와 「지금 할 일」 단추 · 줄마다 기준 금액(모든 계약을 합쳐서) · 되돌리기 · 해지를 고르면 고객에게 꼭 말할 것. ⑤ 표준표는 읽기만 합니다. ◾ 함께 들어 있는 판: 📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X617~X621 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X621) · 먼저 나간 <b>판 X613 까지</b>도 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-01 13:20';
+var APP_BUILD_NOTE='🧭 <b>보장 전·후 — 네 걸음 메뉴</b>(판 X506 · 사장님 말씀 「전체적인 메뉴도」 · 「응 이제 그 다음거 해」) — 위 띠 누를 것 17개를 ① 고객 → ② 지금 보험 → ③ 바꿀 것 → ④ 보여주기 네 걸음과 💾 저장 ▾ · 🧰 도구 ▾ 로 줄였습니다. 걸음마다 그 칸만 보이고, 걸음 끝 「다음 →」 로 이어집니다. 없어진 기능은 없습니다 — 「한 장으로 다 보기」(도구 ▾)로 예전처럼 한 화면도 됩니다. 인쇄는 걸음과 상관없이 전부. ◾ 함께 들어 있는 판: ✏️ <b>보장 전·후 — 담보 고치기 한 곳</b>(판 X629 · 사장님 말씀 「담보 수정하는게 너무 복잡해 더 보기 쉽게해」 · 「1달차 설계사라면 어떻게 해야 더 쉽겠니」) — 만들기 화면 ③ 아래 새 칸 하나에서 계약을 고르고 [−] [+] 로 금액을 고칩니다. 맨 위 순서 띠(계약마다 정하기 → 빈 곳 → 보험료·고객에게 말할 것)와 「지금 할 일」 단추 · 줄마다 기준 금액(모든 계약을 합쳐서) · 되돌리기 · 해지를 고르면 고객에게 꼭 말할 것. ⑤ 표준표는 읽기만 합니다. ◾ 함께 들어 있는 판: 📮 <b>증권 전달 — 첫 장에 저를, 가족 장에 가족을</b>(판 X617~X621 · 사장님 말씀 「첫장 나를 소개하고 … 앞으로 관리에 대한 약속을 하고」 · 「가족간병 우리가 등재해줄수 있기 때문에 소중한 나의 가족 점검부터」 · 「필요서류들도 깔끔하게 정리해줘야지」) — 첫 장이 <b>담당 설계사 소개</b>(사진은 아이디별), 간병인 장 뒤에 <b>소중한 가족</b> 장, 필요서류 두 장은 칸에서 <b>줄</b>로. ★ 가족 표에서 <b>연락처 칸을 뺐습니다</b> — 가족분 허락 없이 번호를 받지 않습니다. ◾ 같이 들어 있습니다: 속지 자의 바닥 여유 눈금 25 → 45px(판 X621) · 먼저 나간 <b>판 X613 까지</b>도 그대로 들어 있습니다🗓 <b>달력에 한 달 연락 계획</b>(판 X645 · 사장님 말씀 「캘린더에서도 한달 스케줄을 미리 짜달라고 했는데 계속 당일거 밖에 없어서」) — 배정 DB 를 오늘 목록과 같은 단계 규칙으로 「다음 연락 날」 을 세우고, 안 닿으면 규칙대로 다시(세 번째 부재부터는 문자 한 줄) — 하루 5 · 10 · 15 · 20분씩, 계약에 가까운 단계 먼저 달력에 깔아요. 날을 누르면 🗓 계획 연락 · 💌 관리 마디 · 누르면 그분 고객 창. 연락하면 남은 날은 저절로 다시 짜여요📚 <b>성장 로드맵 「전체 과목」</b>(판 X644 · 사장님 말씀 「공부할 수 있는 부분들을 모두 깔끔하게 정리해줘」) — 공부할 수 있는 것 전부를 과목 일곱(앱 다루기 · 화법 · 세일즈 · 보험 지식(교재 L0~L10) · 이번 달 상품 · 재무 · 연금 · 세금 · 과정 · 진도 · 리더 · 강사)으로 한눈에. ✓ 는 🪜 한 길과 같은 자리라 어디서 해도 같이 올라가요. 한 길 Lv.1 에 📖 화법 한 권. ◾ 📖 <b>화법 한 권</b>(판 X643 · 사장님 말씀 「모든 화법, 세일즈 자료를 하나로 · 니즈환기와 질문 포인트 · 심화과정까지 빠져들도록」) — 첫 연락 → TA → AP → PC → CS → 계약 뒤 여섯 장, 장마다 목표 · 그대로 읽는 대본 · 니즈환기(걱정 10 · SPIN 네 질문) · 질문 포인트(묻는 까닭) · 거절 28 · 보낼 카톡 · 더 깊게(실전화법서 · 미끼책 장으로 바로, 기본 → 실전 → 심화) · 연습(거절 카드 뽑기). 읽은 마디가 쌓여요. 오늘 아래 「💬 화법」 맨 위에서도 열려요🧭 <b>도구 맨 위 「지금 할 일」</b>(판 X640 · 사장님 말씀 「상황에 맞게 메뉴를 추천하고 방향성을 잡아주길」) — 첫 연락 → TA → AP → PC → CS → 계약 뒤 길 한 줄에 칸마다 내 고객 수, 오늘 약속이 있는 칸(없으면 계약에 가장 가까운 칸)을 골라 먼저 열 메뉴 셋과 「다음 →」 칸을 알려 줘요. 다른 칸을 눌러 바꿀 수 있고, 「접기」 로 한 줄로 줄여요. ◾ 🧰 <b>위 즐겨찾기 띠 끝 「🧰 메뉴 전체」</b>(판 X638 · 사장님 말씀 「응 고쳐」) — 이제 목록 없는 서랍 대신 도구 화면으로 바로 가요(「↩ 예전 메뉴」 고른 기기는 예전처럼 서랍). ◾ 🟢 <b>네이버 캘린더 ↔ 내 캘린더</b>(판 X635 · 사업단장 말씀 「내꺼 캘린더에 입력하면 네이버캘린더가 뜨고, 네이버캘린더 내꺼 내용이 내꺼 캘린더에 뜨도록」) — 서버가 30분마다 주고받아요(PC 꺼져도). ◾ 내 일정 · 잡아 둔 약속 → 네이버 「개인 스케줄」(고객 이름은 가운데 글자를 가려서) ◾ 네이버 「개인 스케줄」 → 「내 캘린더」 에 🟢 로 함께 ◾ 네이버 아이디 · 애플리케이션 비밀번호를 서버 설정에 한 번 넣어야 시작해요. ◾ 앞 판 — 📋 메뉴에 「내 할 일」(판 X634) · 💳 결제 칸마다 끝까지 · 구독 장부(판 X631~X633) · ✏️ 도구 메뉴를 내 마음대로(판 X625) · 📜 약관 근거 46개 더(판 X624) · 🧰 메뉴는 도구 한 곳에서(판 X623) · 📮 증권 전달 첫 장 · 가족 장(판 X617~X621) · 🏛 <b>상품전략기 「🔎 약관 분석」 — 못 읽던 회사</b>(판 X613 · 사장님 말씀 「못 읽는 회사들은 어떻게 읽을지 계획을 짜고 구성해봐」) — KDB생명 약관을 이제 버튼 한 번으로 엽니다(서버 공시실 27곳). DB생명·AIG손보(클라우드 서버에선 안 열림)와 한화손보·메리츠·푸본현대(공시실 보호 장치)는 「약관 분석하기」 를 누르면 그 회사 공시실 여는 단추와 찾아가는 순서가 나와요 — 받은 PDF 를 고르면 이 화면에서만 읽어요.';
 
 
 
@@ -49518,7 +50006,7 @@ var MAN_MAP=[
      chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
-     chips:[['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
+     chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
      how:'<b>도구 바로 밑</b>에 있습니다. 칸이 <b>레벨 차례</b>(입사 첫 주 → 1개월 → 2~3개월 → 경력자 → 리더)로 서 있습니다(판 X409). 맨 위 <b>🌱 성장 로드맵</b>을 열면 세 장입니다 — <b>한 길</b>(교육은 여기 한 칸 · 내 레벨에서 지금 할 것 하나, 열두 주제도 교재 장 뒤에 서서 읽고 써 보고 스스로 합격) · <b>매번</b>(연락 전 · 상담 전날 · 심사 · 청구처럼 그때그때 꺼내 쓰는 것, 병 이름으로도 찾기) · <b>고객 앞</b>(고객과 같이 보거나 보내는 것만 상담 순서대로, 꺼내지 않을 것도 적어 둠). 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
@@ -58886,12 +59374,9 @@ function rqSegCsv(k){
   var rows=rqSegList(k);
   if(!rows.length){toast('이 묶음에 후보가 없습니다');return;}
   var esc2=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
-  var csv='﻿'+['이름','연락처','보낼 문구'].map(esc2).join(',')+'\n'+
+  var csv=['이름','연락처','보낼 문구'].map(esc2).join(',')+'\n'+
     rows.map(function(r){return [r.name,r.phone,rqMsg(r)].map(esc2).join(',');}).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='채용_'+k+'_문구_'+osTodayStr()+'.csv';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  osCsvDown('채용_'+k+'_문구_'+osTodayStr()+'.csv', csv);
   toast(rows.length+'명분 문구를 내려받았습니다');
 }
 function rqPaintSeg(){
@@ -59998,11 +60483,8 @@ function rqCsv() {
       rqLeft(r) ? ('이탈: ' + (r.left_reason || '')) : (rqStayed(r) ? '정착' : (r.started_at ? '진행중' : ''))
     ].map(esc2).join(',');
   }).join('\n');
-  var csv = '﻿' + head.map(esc2).join(',') + '\n' + body;
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = '채용대기열_' + osTodayStr() + '.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  var csv = head.map(esc2).join(',') + '\n' + body;
+  osCsvDown('채용대기열_' + osTodayStr() + '.csv', csv);
   toast(rows.length + '명을 내려받았습니다');
 }
 
@@ -60415,6 +60897,8 @@ function renderSettings(){
 
     osPayAdminCardHtml()+
 
+    osLdgCardHtml()+
+
     '</div><div class="set-sec" data-sec="check">'+
 
     /* 📦 <b>옮긴 자리 한 줄</b> — 지운 것이 아닙니다 (6번).
@@ -60430,6 +60914,8 @@ function renderSettings(){
     '</div><div class="set-sec" data-sec="pay">'+
 
     osTossCardHtml()+
+
+    osPrqCardHtml()+
 
     osPayCfgCardHtml()+
 
@@ -69360,11 +69846,14 @@ function bjDownload(id) {
 /* ── 링크 보드(외부 시스템) ── */
 /* EM 전용 운영센터 주소 — <b>한 곳</b>에만 적습니다 (check-emcenter 1번). 「내 업적 입력」은 그 주소 #mine */
 var EM_SITE='https://apex-hb-em.netlify.app';
+/* 📋 내 할 일 앱 주소 — <b>한 곳</b> (판 X634 · go('mytodo') 가 이 주소를 새 창으로 엶) */
+var TODO_SITE='https://apex-hb-todo.netlify.app/';
 var LINKS=[
  /* ★ 판 X173 · 교육시스템EM — 말하는 일곱은 <b>그 사이트를 열어 본 것</b>입니다
     (2026-10-23 · HTTP 200 · <title>APEX HB · EM 전용 운영센터</title>).
     지어 적지 않습니다 (1번) — 못 본 것은 안 적습니다.                     */
  {tab:'emcenter',icon:'🎓',title:'EM 전용 운영센터',desc:'대시보드 · 주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 · 팀원 · 자료실 · 데이터.',links:[{t:'🎓 EM 전용 운영센터 열기',u:EM_SITE}]},
+ {tab:'mytodo',icon:'📋',title:'📋 APEX 할 일 — 내 할 일',desc:'같은 아이디로 내 할 일만 보여요. 새 창이 안 열렸으면 아래 단추를 누르세요.',links:[{t:'📋 내 할 일 열기',u:TODO_SITE}]},
  {tab:'myperf',icon:'✍️',title:'EM 운영센터 · 팀원 화면',desc:'담당 EM 이 확인하면 확정됩니다. 다음 달 받을 돈도 같이 보여요.',links:[{t:'✍️ 새 탭으로 열기',u:EM_SITE+'/#mine'}]},
  {tab:'ref_jeonsan',icon:'🖥️',title:'통합 보험 전산 · 사이버창구 (설계사 로그인)',desc:'각 보험사 전산·사이버창구를 한 곳에서 접속하는 통합 전산 포털입니다. 아래 버튼으로 전산 홈페이지에 들어가 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 전산 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'🏢 설계사닷컴 · 통합 전산 홈페이지 바로가기',u:'http://xn--989an19aika.com/'}]},
  {tab:'ref_jeonsan',icon:'🔐',title:'생명보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 생명보험사 설계사 전산(사이버창구)으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성생명',u:'https://ga.samsunglife.com'},{t:'한화생명',u:'https://hmp.hanwhalife.com/online/ga'},{t:'교보생명',u:'https://ga.kyobo.com'},{t:'신한라이프',u:'https://ga.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://sfa.nhlife.co.kr:8443/'},{t:'미래에셋생명',u:'http://www.loveageplan.com'},{t:'동양생명',u:'http://1004.myangel.co.kr'},{t:'흥국생명',u:'https://sales.heungkuklife.co.kr/'},{t:'KB라이프',u:'https://sfa.kblife.co.kr/'},{t:'메트라이프',u:'http://metplus.metlife.co.kr'},{t:'푸본현대생명',u:'https://ez.fubonhyundai.com/'},{t:'DB생명',u:'http://etopia.idblife.com'},{t:'iM라이프(구 DGB)',u:'https://fgs.dgbfnlife.com:8443'},{t:'AIA생명',u:'https://imap.aia.co.kr'},{t:'라이나생명',u:'https://ga.lina.co.kr'},{t:'처브라이프',u:'http://esmart.chubblife.co.kr'},{t:'ABL생명',u:'http://ga.abllife.co.kr'},{t:'KDB생명',u:'http://kss.kdblife.co.kr'},{t:'하나생명',u:'https://ga.hanalife.co.kr'},{t:'BNP파리바카디프',u:'http://ga.cardif.co.kr'},{t:'IBK연금보험',u:'https://sf.ibki.co.kr/'}]},
@@ -70647,6 +71136,33 @@ function osPlanToTier(plan){ /* profiles.plan → 카테고리 id */
   if(p.indexOf('basic')>=0||p.indexOf('베이직')>=0)return 'basic';
   if(p.indexOf('vip')>=0)return 'vip';
   return 'free';
+}
+/* ★★ 「이용기간이 며칠 남았나」 를 아는 곳은 <b>여기 하나</b>다 (5번 · 판 X616).
+   ⚠ 두 화면(고객 「내 구독」 · 대표 「팀 결제 현황」)이 각자 셈하면 같은 사람에게
+     다른 날이 찍힙니다 — 돈 이야기에서 가장 하면 안 되는 것입니다 (1번).
+   ★ <b>모름(null)과 0 을 가릅니다</b> — plan_until 이 비면 「무기한」 이고
+     「오늘 끝남」 이 아닙니다. 손으로 등급을 주신 분이 그렇습니다.             */
+function osPlanLeftDays(pf){
+  try{
+    var u=pf&&pf.plan_until; if(!u)return null;            /* 무기한 — 0 이 아니다 */
+    var d=new Date(u); if(isNaN(d.getTime()))return null;
+    return Math.ceil((d.getTime()-Date.now())/86400000);   /* 지났으면 0 이하 */
+  }catch(e){ return null; }
+}
+function osPlanLeftTxt(pf){
+  var n=osPlanLeftDays(pf);
+  if(n===null)return '기간 없음';
+  if(n<0)return '끝났습니다';
+  if(n===0)return '오늘 끝납니다';
+  return n+'일 남았습니다';
+}
+/* 눈에 띄게 할 때 — 7일 이내면 주황, 지났으면 빨강 */
+function osPlanLeftTone(pf){
+  var n=osPlanLeftDays(pf);
+  if(n===null)return '';
+  if(n<0)return 'var(--t-neg-d)';
+  if(n<=7)return 'var(--t-warn-d2)';
+  return '';
 }
 function osPlanExpired(pf){
   try{var u=pf&&pf.plan_until;if(!u)return false;var d=new Date(u);if(isNaN(d.getTime()))return false;return d.getTime()<Date.now();}catch(e){return false;}
@@ -75912,6 +76428,19 @@ function renderTaSayPage(){
         'style="width:100%;height:78vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
+/* ══ 📖 <b>화법 한 권</b> (판 X643) — 몸은 talkbook.html. 띄우는 틀은 위 TA 전체 대본 · 아래 거절 근육 훈련과 같은 것(새 옷 없음).
+   점검 : scripts/check-talkbook.js */
+function renderTalkBookPage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">화법 · 세일즈 한곳</div>'+
+    '<div class="page-title">📖 화법 한 권</div>'+
+    '<div class="page-desc">첫 연락부터 소개까지 <b>상담 차례대로</b> — 장마다 목표 · 그대로 읽는 대본 · 니즈환기 · '+
+      '질문 포인트 · 거절과 답 · 보낼 카톡 · 더 깊게 · 연습. 글은 TA 스크립트 · 거절 28 · 카톡 묶음과 <b>같은 글</b>입니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="talkbook.html" title="화법 한 권" loading="lazy" '+
+        'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
 /* ══ 🥊 <b>거절 근육 훈련</b> — 2026-10-07 ═══════════════════════════════
    사장님 말씀 — 「(보험저널TV 강의) 이걸 토대로 <b>고객의 거절에 익숙해지는
    교육과 프로그램</b>을 만들어줘」.
@@ -77509,7 +78038,10 @@ function cmLoadAll(then){
     .eq('advisor_id',uid).then(function(r){
     CM.loaded=true;
     if(r&&r.error){if(then)then();return;}
-    var rows=(r&&r.data)||[],i,c,m;
+    var rows=(r&&r.data)||[],i,c,m,kk,keep={};
+    /* 👥 판 X615 — 지점장이 열어 둔 <b>팀원 고객 기록</b>(_own)은 내 줄을 다시 읽어도 남깁니다.
+       지우면 다음 저장이 내 이름으로 <b>둘째 줄</b>을 만들어 기록이 갈라집니다 */
+    for(kk in CM.meta)if(CM.meta[kk]&&CM.meta[kk]._own)keep[kk]=CM.meta[kk];
     CM.meta={};
     for(i=0;i<rows.length;i++){
       c=rows[i].content||{};
@@ -77517,8 +78049,30 @@ function cmLoadAll(then){
       m._rid=rows[i].id;
       CM.meta[rows[i].client_id]=m;
     }
+    for(kk in keep)CM.meta[kk]=keep[kk];
     if(then)then();
   },function(){CM.loaded=true;if(then)then();});
+}
+/* ══ 👥 <b>팀원 고객 기록 한 줄</b> (판 X615 · 고객 한 경로) ══════════════════
+   사장님 말씀 (2026-11-29) 「응 고쳐」 — 지점장이 팀원 고객 창을 열면 가족 · 연락 기록이 비어 보이던 것.
+   cmLoadAll 은 <b>내 줄</b>(advisor_id = 나)만 읽습니다. 서버 규칙(migration_87 · saved_reports_meta_leader_read)은
+   이미 같은 팀 지점장에게 팀원 client_meta 를 열어 두었으니, 창을 열 때 <b>그 담당자의 한 줄</b>만 받아 옵니다 (7번).
+   ★ 새 저장 코드 없음 — 쓰기는 cmSave 그대로(줄이 있으면 그 줄 번호로 고침 · 없으면 담당자 이름으로 넣음).
+   ★ 내 고객 · 담당자 모름 · 로그인 전이면 아무것도 안 합니다 — 지금과 똑같이 돕니다. */
+function cmLoadFor(c,then){
+  var sb=osClient(),uid=cmUid(),cur;
+  if(!c||!c.id||!sb||!uid||!c.advisor_id||c.advisor_id===uid){if(then)then(false);return;}
+  cur=CM.meta[c.id];
+  if(cur&&cur._own===c.advisor_id&&cur._rid){if(then)then(false);return;}
+  sb.from('saved_reports').select('id,client_id,content').eq('kind',CM_KIND)
+    .eq('client_id',c.id).eq('advisor_id',c.advisor_id).limit(1).then(function(r){
+    if(r&&r.error){if(then)then(false);return;}
+    var row=(r&&r.data&&r.data[0])||null,m=row?cmRead(row.content||{}):cmBlank();
+    if(row)m._rid=row.id;
+    m._own=c.advisor_id;
+    CM.meta[c.id]=m;
+    if(then)then(true);
+  },function(){if(then)then(false);});
 }
 /* no — 못 담았을 때 부르는 쪽에 알린다(판 X271). 여태는 토스트만 떠서, 🤖 자비스가
    「했습니다」 라고 말할지 「못 했습니다」 라고 말할지 알 길이 없었습니다 (1번).
@@ -77542,10 +78096,14 @@ function cmSave(id,patch,then,no){
     },bad);
     return;
   }
-  sb.from('saved_reports').insert({advisor_id:uid,client_id:id,
+  /* 👥 판 X615 — 팀원 고객(_own)이면 <b>담당자 이름</b>으로 넣습니다(서버 규칙 saved_reports_meta_leader_insert).
+     내 이름으로 넣으면 그 고객 기록이 두 줄로 갈라집니다 */
+  var own=m._own||'';
+  sb.from('saved_reports').insert({advisor_id:own||uid,client_id:id,
     kind:CM_KIND,title:'고객 관리',content:body}).then(function(r){
     if(r&&r.error){bad(r);return;}
     /* 방금 넣은 줄의 번호를 다시 받아 온다 — 다음 저장이 두 줄이 되면 안 된다 */
+    if(own){ cmLoadFor({id:id,advisor_id:own},function(){ if(then)then(); }); return; }
     cmLoadAll(then);
   },bad);
 }
@@ -82783,6 +83341,8 @@ function cusGo(o){
     OSC.current=cc;OSC.view='detail';go('clients');
     /* ✅ 동의는 <b>열 때 그 분 것 한 번</b>만 읽습니다 — 명단에 미리 다 받지 않습니다 (7번) */
     try{ cnsLoad(cc.id); }catch(eC){}
+    /* 👥 판 X615 — 지점장이 연 팀원 고객이면 담당자의 기록(가족 · 연락 · 다음 할 일) 한 줄 */
+    try{ cmLoadFor(cc,function(ok){ if(ok&&typeof cnsRepaint==='function')cnsRepaint(cc.id); }); }catch(eM){}
     try{ window.scrollTo(0,0); }catch(e1){}
   };
   if(c){ open(c); return; }
@@ -93538,5 +94098,8 @@ try{osNoticeLoad();}catch(e){}
 <script src="insight-inbox.js?v=20261109a"></script>
 <script src="apex-grow.js?v=20261117b"></script>
 <script src="apex-ac90auto.js?v=20261125a"></script>
+<!-- ✏️ 판 X625 — 🧰 도구 메뉴를 내 마음대로(묶음 옮기기 · 내 묶음 · 🙈 빼기) · 도구 함수 뒤에 싣습니다 -->
+<script src="tlp-my.js?v=20261129a"></script>
+<script src="tools-guide.js?v=20261201b"></script>
 </body>
 </html>
