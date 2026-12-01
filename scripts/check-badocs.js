@@ -62,6 +62,7 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   await ctx.route('**://**', rt => rt.request().url().indexOf('127.0.0.1:' + P) >= 0
     ? rt.continue() : rt.abort());
   const pg = await ctx.newPage();
+  await pg.addInitScript(() => { window.BA_BRAIN_DEFAULT = 'full'; });   /* 판 X630 이후 두뇌는 쉬운판이 먼저 — 이 자는 예전 다섯 구역을 잰다 */
   pg.on('pageerror', e => 터짐.push(String(e.message).slice(0, 100)));
   pg.on('dialog', d => d.accept());
   await pg.goto('http://127.0.0.1:' + P + '/app/ba.html', { waitUntil: 'load', timeout: 90000 });

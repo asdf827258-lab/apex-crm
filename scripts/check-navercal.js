@@ -147,6 +147,32 @@ function fakeNaver(opt) {
   is(ck && ck.dn === 1 && t4.items.filter(x => x.u === 'a').every(x => x.dn === 0) && t4.items.every(x => x.u.indexOf('apexcrm-') !== 0),
     '네이버에서 제목 앞에 ✓ 를 붙이면 끝냄(dn) · uid 도 함께 받음 · 우리가 넣은 할 일은 다시 안 들여옴');
 
+  /* ── [3c] ✓ 돌려받기 (판 X636 · 사업단장 「네이버 일정 내가 완료하면 그것도 연동 되게 되어있나?」) ── */
+  console.log('[3c] ✓ 돌려받기 — 네이버에서 ✓ → 할 일 끝냄');
+  const H = fakeNaver();
+  const hf = h => (H.files['/cal/me/home/' + h + '.ics'] || {});
+  const TD2 = [{ id: 'q1', text: '상담 준비', cat: '업무지원', due: '2026-12-01', time: '10:00' }, { id: 'q2', text: '서류', cat: '행정', due: '2026-12-01', time: '11:00' }];
+  const u1 = await N.syncOnce({ dav: H.dav, today: T, state: {}, plans: [], appts: [], todos: TD2, M });
+  const u2 = await N.syncOnce({ dav: H.dav, today: T, state: u1.state, plans: [], appts: [], todos: TD2, M });
+  is(u1.report.doneBack.length === 0 && u2.report.doneBack.length === 0 && u2.state.push['apexcrm-todo-q1'].e === '"p"', '넣은 판 · 다음 판 — ✓ 가 없으면 돌려받을 것 없음(지문만 적어 둠)');
+  H.files['/cal/me/home/apexcrm-todo-q1.ics'] = { e: '"u"', d: hf('apexcrm-todo-q1').d.replace('SUMMARY:', 'SUMMARY:✓ ') };
+  const u3 = await N.syncOnce({ dav: H.dav, today: T, state: u2.state, plans: [], appts: [], todos: TD2, M });
+  is(u3.report.doneBack.join() === 'q1' && u3.report.put === 0 && /SUMMARY:✓ /.test(hf('apexcrm-todo-q1').d), '네이버에서 ✓ 붙인 할 일만 돌려받음(q1) · 이 판엔 안 덮어씀(사람이 붙인 ✓ 그대로)');
+  const u4 = await N.syncOnce({ dav: H.dav, today: T, state: u3.state, plans: [], appts: [], todos: [Object.assign({}, TD2[0], { done: true }), TD2[1]], M });
+  is(u4.report.doneBack.length === 0 && u4.report.put === 1 && /SUMMARY:✓ 🤝 상담 준비/.test(hf('apexcrm-todo-q1').d), '다음 판 — 끝낸 할 일은 다시 안 셈 · 서버 꼴(✓ 🤝 …)로 고쳐 씀');
+  const u5 = await N.syncOnce({ dav: H.dav, today: T, state: u4.state, plans: [], appts: [], todos: TD2, M, noPull: true, only: N.TODO_PRE });
+  is(u5.report.doneBack.length === 0, '저장 직후 판(noPull)은 돌려받기 안 함(몇 초)');
+  /* 할 일 칸 고쳐 쓰기 — 가짜 장부로 naver-run.markDone */
+  const DOC = { todos: [{ id: 'q1', text: '상담 준비', done: false }, { id: 'q2', text: '서류', done: false }, { id: 'q3', text: '이미', done: true, doneAt: '2026-11-01T09:00' }], inbox: [{ x: 1 }], nvDone: { 'chk@2026-12-01': '2026-12-01T10:00' } };
+  let wrote = null;
+  const RB = { module: { exports: {} }, require: (m) => m === './naver-core.js' ? N : require(m), process: { env: { SUPABASE_SERVICE_ROLE_KEY: 'k' } }, console,
+    fetch: async (u, o) => { if (o && o.method === 'POST') { wrote = JSON.parse(JSON.parse(o.body).v); return { ok: true, status: 201, text: async () => '' }; }
+      const body = JSON.stringify([{ v: JSON.stringify(DOC) }]); return { ok: true, status: 200, text: async () => body }; } };
+  vm.runInNewContext(RUN, RB);
+  const nDone = await RB.module.exports.markDone('00000000-0000-0000-0000-000000000000', ['q1', 'q3', 'zz']);
+  is(nDone === 1 && wrote && wrote.todos[0].done === true && wrote.todos[0].doneFrom === 'naver' && wrote.todos[1].done === false && wrote.todos[2].doneAt === '2026-11-01T09:00' &&
+    wrote.inbox.length === 1 && wrote.nvDone['chk@2026-12-01'], '할 일 칸 — 그 할 일만 끝냄 · 이미 끝낸 것 · 다른 칸(inbox · nvDone)은 그대로');
+
   /* ── [4] 화면 ──────────────────────────────────────────────── */
   console.log('[4] 화면');
   let reqs = 0;
@@ -190,6 +216,11 @@ function fakeNaver(opt) {
   is(N1.expand(X, T, '2026-12-31').length !== 0, 'apexcrm- 거름을 빼면 → 우리 일정이 다시 들어온다고 잡음');
   const w2 = N.desiredFrom([{ id: 'p1', d: '2026-12-01', t: '홍길동님 청구' }], [], { maskText: s => s, maskName: s => s }, T);
   is(leaks(w2[0].t), '가리기를 빼면 → 실명이 네이버로 간다고 잡음');
+  const N4 = coreOf(CORE.replace('if (ev && doneMark(ev.sum) && openIds[id])', 'if (ev && openIds[id])'));
+  const H4 = fakeNaver();
+  const v1 = await N4.syncOnce({ dav: H4.dav, today: T, state: {}, plans: [], appts: [], todos: TD2, M });
+  const v2 = await N4.syncOnce({ dav: H4.dav, today: T, state: v1.state, plans: [], appts: [], todos: TD2, M });
+  is(v2.report.doneBack.length !== 0, '✓ 거름을 빼면 → ✓ 안 붙인 할 일까지 끝냄으로 돌려받는다고 잡음');
   const N3 = coreOf(CORE.replace("if (j.uid.indexOf(UID_PRE) !== 0) continue;", '').replace("if (wantBy[uid] || uid.indexOf(UID_PRE) !== 0 || !mine(uid)) return;", 'if (wantBy[uid]) return;'));
   const F3 = fakeNaver({ files: { '/cal/me/home/human.ics': { e: '"h"', d: ics(ev('UID:human\r\nSUMMARY:사람\r\nDTSTART;VALUE=DATE:20261203\r\n')) } } });
   await N3.syncOnce({ dav: F3.dav, today: T, state: { push: { human: { h: 'x' } } }, plans: [], appts: [], M });
