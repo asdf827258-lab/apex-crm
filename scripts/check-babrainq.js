@@ -158,6 +158,24 @@ const head = (t) => console.log('\n' + t);
   await pg.click('h2 .mini:has-text("쉬운판으로")'); await pg.waitForTimeout(150);
   is(await pg.evaluate(() => !!document.querySelector('.card.bz')), '「🙂 쉬운판으로」 돌아온다');
 
+  head('[4-9] 👓 글씨가 읽히나 — 탭 넷 모두 대비 4.5(큰 글씨 3) · 12px 이상 (판 X647 · 「가독성까지 체크해」)');
+  const RD = [];
+  for (const t of ['따라하기', '보험 하나씩', '고객이 이렇게 말하면', '연습 · 교재']) {
+    await pg.click('.bz-tabs button:has-text("' + t + '")'); await pg.waitForTimeout(150);
+    RD.push(await pg.evaluate(t => { const root = document.querySelector('.card.bz'), bad = [];
+      const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const a = m.slice(0, 3).map(v => { v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return { L: .2126 * a[0] + .7152 * a[1] + .0722 * a[2], a: m[3] === undefined ? 1 : +m[3] }; };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement) { const l = lum(getComputedStyle(e).backgroundColor); if (l && l.a > .5) return l.L; } return 1; };
+      root.querySelectorAll('*').forEach(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        if (!r.width || cs.visibility === 'hidden' || ![].some.call(el.childNodes, n => n.nodeType === 3 && /[가-힣0-9A-Za-z]/.test(n.textContent))) return;
+        const fs = parseFloat(cs.fontSize), fg = lum(cs.color), bg = bgOf(el), cr = (Math.max(fg.L, bg) + .05) / (Math.min(fg.L, bg) + .05);
+        const big = fs >= 18.66 || (fs >= 14 && +cs.fontWeight >= 700);
+        if (fs < 12 || cr < (big ? 3 : 4.5)) bad.push(t + ' ' + fs + 'px ' + cr.toFixed(1) + ' 「' + el.textContent.trim().slice(0, 14) + '」'); });
+      return bad; }, t));
+  }
+  const RDall = [].concat.apply([], RD);
+  is(RDall.length === 0, '탭 넷 모두 글씨 대비 · 크기 통과' + (RDall.length ? ' — 걸림 ' + RDall.length + ': ' + RDall.slice(0, 4).join(' / ') : ''));
+  await pg.click('.bz-tabs button:has-text("고객이 이렇게 말하면")'); await pg.waitForTimeout(150);
+
   head('[5] 다시 그리지 않기 · 44px · 폰 · 조용함');
   const keep = await pg.evaluate(() => { window.__bzCard = document.querySelector('.card.bz'); bzPick(2); return document.querySelector('.card.bz') === window.__bzCard; });
   is(keep, '말을 눌러도 화면 전체를 다시 안 그린다(답 칸만)');
