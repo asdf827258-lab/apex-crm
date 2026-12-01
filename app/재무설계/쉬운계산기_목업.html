@@ -101,7 +101,7 @@ h2{font-size:25px;line-height:1.35;font-weight:800;letter-spacing:-.02em;margin-
 .two{display:grid;gap:12px}
 .cols3{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
 .stat{background:var(--soft);border-radius:14px;padding:14px 10px;text-align:center}
-.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.stat b{display:block;font-size:clamp(18px,5.4vw,26px);font-weight:800;letter-spacing:-.02em;color:var(--navy);white-space:nowrap}
 .stat span{font-size:12px;color:var(--sub);line-height:1.4;display:block;margin-top:4px}
 
 /* 표지 */
@@ -268,7 +268,6 @@ body.nomemo .memo{display:none}
   .flow4{grid-template-columns:repeat(2,1fr)}
   .road{grid-template-columns:1fr}
   .num input,.num select{width:88px}
-  .cols3 .stat b{font-size:21px}
 }
 @media print{
   @page{size:A4;margin:11mm}
@@ -762,8 +761,8 @@ function trackSol(k, c, A){
         <rect x="${X(lo)}" y="20" width="${X(end)-X(lo)}" height="24" rx="6" fill="#FE9800"/><text x="${X(lo)+6}" y="36" font-size="12" font-weight="700" fill="#fff">교육비 · 독립까지</text>
         <rect x="${X(c.rage)}" y="56" width="${X(hi)-X(c.rage)}" height="24" rx="6" fill="#F04452"/><text x="${X(c.rage)+6}" y="72" font-size="12" font-weight="700" fill="#fff">은퇴 뒤</text>
         ${ov ? `<rect x="${X(c.rage)}" y="16" width="${X(end)-X(c.rage)}" height="68" fill="none" stroke="#0F2A4A" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
-        ${[[lo,'지금 '+lo+'세'],[c.rage,'은퇴 '+c.rage+'세'],[end,'막내 독립 '+end+'세']].map(([a,l],i)=>`<text x="${X(a)}" y="${98 + (i===2&&Math.abs(X(end)-X(c.rage))<70?0:0)}" text-anchor="${i?'middle':'start'}" font-size="11" font-weight="700" fill="#4E5968" dy="${i===2?0:0}">${l}</text>`).join('')}</svg>` +
-        P_(ov ? `막내가 독립할 때 고객님은 <b>${end}세</b> — <b class="red">은퇴 뒤 ${end - c.rage}년</b>이 교육비와 겹쳐요.` : `막내가 <b>${end}세</b>(고객님 나이)에 독립해 은퇴 전에 교육비가 끝나요.`);
+        ${[[lo,'지금 '+lo+'세'],[c.rage,'은퇴 '+c.rage+'세'],[end,'막내 독립 '+end+'세']].map(([a,l],i)=>`<text x="${X(a)}" y="${i===2 ? 12 : 98}" text-anchor="${i===0?'start':i===2&&X(a)>300?'end':'middle'}" font-size="11" font-weight="700" fill="#4E5968">${l}</text>`).join('')}</svg>` +
+        P_(ov ? `막내가 독립할 때 고객님은 <b>${end}세</b> — <b class="red">은퇴 뒤 ${end - c.rage}년</b>이 교육비와 겹쳐요.` : `고객님이 <b>${end}세</b>일 때 막내가 독립해, ${end === c.rage ? '<b>은퇴하는 해에</b>' : '은퇴 전에'} 교육비가 끝나요.`);
     }
     return tl + pts([['겹치는 해를 먼저', '교육비가 끝나는 해와 은퇴하는 해를 한 줄에 놓고 봐요.'], ['나라가 주는 돈은 따로', '아이 몫으로 받는 지원금을 생활비에 섞지 말고 따로 모아요.'], ['유학을 생각하신다면', '학비를 정하는 건 학교가 아니라 환율일 수 있어요 — 원래 덱에서 보여 드려요.']]) +
       `<div class="src">막내 독립 ${KID_INDEP}세는 셈을 위한 가정입니다. 지원금 제도와 금액은 상담 시점에 확인합니다.</div>` + deep();
