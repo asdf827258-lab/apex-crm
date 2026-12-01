@@ -336,6 +336,7 @@ const CSS = `
 .at-pt em{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:#0F2A4A;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .at-pt b{display:block;font-size:clamp(16px,2.3vh,24px);margin-bottom:3px}
 .at-pt p{font-size:clamp(13px,1.85vh,19px);color:#4E5968;line-height:1.6;margin:0}
+.at-pt p b{display:inline;font-size:inherit;margin:0;color:#1B64DA}
 .at-cta{margin-top:12px;background:#0F2A4A;color:#fff;border-radius:14px;padding:14px 16px;font-size:clamp(15px,2.2vh,22px);font-weight:800}
 .at-t{width:100%;border-collapse:collapse;font-size:clamp(13px,1.9vh,19px)}
 .at-t th{text-align:left;color:#8B95A1;font-weight:700;padding:8px;border-bottom:1px solid #E5E8EB;font-size:clamp(12px,1.6vh,16px)}
