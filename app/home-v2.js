@@ -471,7 +471,10 @@
       '.hv2 .hv2-fb{padding:0 8px 10px;border-top:1px solid var(--line2)}',
       '.hv2 .hv2-fb>.sec:first-child{display:none}',
       '.hv2 .hv2-fb>*:first-child,.hv2 .hv2-fb>.sec:first-child+*{margin-top:8px}',
-      '.hv2 .rtpk{margin-top:10px;padding:0 6px}',
+      '.hv2 .rtpk{margin-top:10px;padding:0 6px 4px}',
+      '.hv2 .rt5{padding:0;margin-top:8px}',
+      '.hv2 .rt5 .li{padding:10px 8px}',
+      '.hv2 .rt5 .tile.no{background:#1A56DB;color:#fff;font-size:16px;font-weight:800;width:36px;height:36px;border-radius:18px}',
       '.hv2 .rtpk-q,#hv2Sheet .rtpk-q{font-size:15px;font-weight:800;margin:4px 0 8px}',
       '.hv2 .rtpk-q small,#hv2Sheet .rtpk-q small{font-size:13px;font-weight:600;color:var(--sub2);margin-left:4px}',
       '.hv2 .rtpk-r,#hv2Sheet .rtpk-r{display:flex;flex-wrap:wrap;gap:8px}',
@@ -1958,6 +1961,14 @@
     return '<div class="rtpk"><div class="rtpk-q">어느 동네로 가세요? <small>내 고객이 있는 동네 · 사람 수</small></div><div class="rtpk-r">' +
       (hasA ? b('', '📅 약속 동선') : '') + R.map(function (r) { return b(r.k, r.k + ' ' + r.n); }).join('') + '</div></div>';
   }
+  /* 🗺 펼친 「오늘 어디로?」 안에 다섯 분을 바로 — 그림의 번호와 같은 차례 · 누르면 그분 고객 창(시트를 안 열어도 됨) */
+  function rtList() {
+    var D = routeData();
+    if (D.kind !== 'rec' || !D.near.length) return '';
+    return '<div class="list rt5">' + D.near.slice(0, 5).map(function (n, i) {
+      return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>';
+    }).join('') + '</div>';
+  }
   function html() {
     jvFresh();                                   /* ⚡ 이번 그리기는 처음부터 — jvData · misItems (7번) */
     T(function () { return g.hmStepsFresh(); }, 0);   /* ⚡ 오늘 할 일도 — 판 X600 (7번) */
@@ -1985,7 +1996,7 @@
     return topHtml() + (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
       '<div class="hv2-g"><div class="hv2-c">' + (part(function () { return misHtml(L); }) || railHtml(L)) +
       '</div><div class="hv2-c">' + (sh ? '' : mb(monHtml())) + mb(fold('steps', stepsHtml())) + mb(jvHtml()) +
-      (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(routeHtml) + rtChips(0)) + fold('road', roadHtml()) + eveHtml(L) + menuHtml()) + '</div></div>' +
+      (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)) + fold('road', roadHtml()) + eveHtml(L) + menuHtml()) + '</div></div>' +
       dockHtml() + jvbHtml();
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */

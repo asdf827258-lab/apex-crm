@@ -1252,6 +1252,8 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
   is(/<b>내 고객 한눈에<\/b><small>첫 전화 3 · 연락 1 · 만남 0/.test(h) && /<b>다섯 걸음<\/b><small>연락 0 \/ 2 · 만남 약속 0/.test(h),
     '접힌 줄에도 한 줄 요약(단계별 수 · 걸음 수) — 안 펴도 무엇이 있는지 앎');
   is(/<b>오늘 어디로\?<\/b><small>순천\S* 5분 · 가까운 차례로/.test(h) && /들를 분 5명/.test(h), '들를 분은 다섯 — 동네가 가장 많은 순천(「순천」 · 「순천시」 한 동네)');
+  is((h.split('class="list rt5">')[1] || '').split('HOME_V2.crm(').length - 1 >= 5 && h.indexOf('class="rtpk"') < h.indexOf('class="rtc"') && h.indexOf('class="rtc"') < h.indexOf('class="list rt5"'),
+    '펼친 줄 안 차례 — 「어느 동네로 가세요?」 단추 → 동선 그림 → 다섯 분 명단(누르면 그분 고객 창)');
   is(/class="on" onclick="HOME_V2\.rtPick\('순천',0\)">순천 7<\/button>/.test(h) && /onclick="HOME_V2\.rtPick\('여수',0\)">여수 2<\/button>/.test(h) && h.indexOf('📅 약속 동선') < 0,
     '「어느 동네로 가세요?」 — 내 배정 DB 에 실제로 있는 동네 · 사람 수 단추(약속 없는 날엔 약속 단추 없음)');
   X.g.HOME_V2.rtPick('여수', 0); h = X.els.hv2.innerHTML;
