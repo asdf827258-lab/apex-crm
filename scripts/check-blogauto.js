@@ -1801,7 +1801,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★ 모자라면 모자란다고 적되 <b>막지는 않는다</b> — 심의가 아니라 모양이다 (6번·복사 단추가 그대로 선다)');
   is(geo.dayNoBox, '  <b>안 재는 갈래에는 눈금을 안 세운다</b> — 없는 자를 띄우지 않는다 (8번)');
 
-  console.log('\n[27] 카드가 <b>읽히나</b> — 잘리지 않나 · 겹치지 않나 · 휑하지 않나 (판 X650)');
+  console.log('\n[27] 카드가 <b>읽히나</b> — 잘리지 않나 · 겹치지 않나 · 휑하지 않나 (판 X653)');
   const crd = await page.evaluate(async () => {
     const out = {};
     localStorage.clear(); S.comply = null; await comply();
