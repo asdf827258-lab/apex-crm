@@ -1213,7 +1213,7 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   is(/<em>TA<\/em><b>2<\/b><small>이번 달 통화/.test(h) && /<em>AP<\/em><b>2<\/b><small>이번 달 약속/.test(h) && /<em>PC<\/em><b>1<\/b><small>지금 제안/.test(h) && /<em>CS<\/em><b>1<\/b><small>지금 청약 · 계약 1/.test(h) && /📊 11월 영업활동/.test(h),
     '미션 카드 안 📊 11월 영업활동 네 칸 — 「이번 달」 · 「지금」 을 칸마다 적음(지어내지 않음)');
   const a = h.indexOf('class="mis-r'), b = h.indexOf('class="act"'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
-  is(a > 0 && c > a && b > c && h.indexOf('data-f="road"') > 0 && b > h.indexOf('data-f="road"') && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례 — 미션 다섯 줄 → 지금 이분 · 📊 영업활동은 「📇 내 고객 한눈에」 접힌 줄 안(판 X659 · 12차 「영업활동 4칸(한눈에로)」)');
+  is(a > 0 && b > a && c > b && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례 — 미션 다섯 줄 → 📊 영업활동 → 지금 이분(카드 안 아래 띠) · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
   is(!/class="eve"/.test(h), '🌙 돌아보기 — 미션이 남았으면 안 섬(판 X659)');
   { const Y = mk({ ck: { d4: 1, d5: 1, d6: 1, d8: 1, d9: 1, d10: 1 } }); Y.g.hmSteps = () => []; Y.g.HOME_V2.paint(); const hy = Y.els.hv2.innerHTML;
     is(/class="mis-ok">[^<]*<\/div><button type="button" class="eve"/.test(hy) && hy.split('class="eve"').length === 2, '🌙 미션을 다 끝내면 돌아보기가 「미션 완료」 바로 밑 그 자리에 한 번 ← ' + (hy.split('class="eve"').length - 1) + '번'); }
