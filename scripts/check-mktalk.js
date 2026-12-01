@@ -210,5 +210,19 @@ is(!!C4 && C4.indexOf('간편가입 패밀리케어 정기보험(무) 해약환�
 const KL3 = PJ5('kb-life-03');
 is(!!KL3 && KL3.indexOf('종신 아님') >= 0, 'KB 100세든든연금 — 100세까지 나오는 연금(종신 아님)');
 
+console.log('\n[16] 📜 약관 근거 여섯 번째 묶음 — 보호 장치 공시실(메리츠·푸본현대)에서 사람이 받은 약관 6개 (판 X659 · 사장님 말씀 「응, 이어서 해」 · 「켰어, 받아」)');
+is(TP.length >= 155, '약관 발췌가 붙은 상품 ' + TP.length + '개 (149 → 155 이상)');
+const NEWT6 = ['meritz-fire-05', 'fubon-hyundai-life-01', 'fubon-hyundai-life-02', 'fubon-hyundai-life-03', 'fubon-hyundai-life-04', 'fubon-hyundai-life-05'];
+let tq6 = 0, tbad6 = 0;
+NEWT6.forEach(id => { const p = TP.find(x => x.id === id); if (!p) { tbad6++; return; }
+  [...(p.terms.clauses || []), ...Object.values(p.terms.pay_rules || {})].forEach(q => { if (!q || !q.quote) return; tq6++; if (!(q.vf && q.vf.ok) || q.quote.indexOf('…') >= 0) tbad6++; }); });
+is(tq6 >= 80 && tbad6 === 0, '새 6개 상품의 약관 문장 ' + tq6 + '개가 전부 PDF 에서 글자 그대로 (어긋남 ' + tbad6 + ')');
+const KF6 = id => { const p = SEED ? SEED.products.find(x => x.id === id) : null; return p ? JSON.stringify(p.key_features || []) : ''; };
+is(KF6('meritz-fire-05').indexOf('구속·정식기소 등 지급사유') >= 0 && KF6('meritz-fire-05').indexOf('메리츠 장기보험 외 변호사비 계약이 있으면 비용으로만') >= 0, '메리츠 운전자 — 현물은 구속·정식기소 등 지급사유 때, 다른 변호사비 계약이 있으면 비용으로만 (「경찰조사부터 추가 비용 없음」 아님)');
+is(PJ5('fubon-hyundai-life-02').indexOf('매년 받는 연금액은 공시이율에 따라 달라질 수 있') >= 0, '푸본 연금다운 — 보증은 연금 계산 기준금액, 연금액은 공시이율 따라 변함');
+is(KF6('fubon-hyundai-life-04').indexOf('진단 첫해분은 확정') >= 0 && KF6('fubon-hyundai-life-04').indexOf('최초 진단 1회만') >= 0, '푸본 마이픽 — 검진지원 첫해 확정 · 최초 진단 1회만');
+is(PJ5('fubon-hyundai-life-03').indexOf('3년 미만 해지 시 환급금 0원') >= 0, '푸본 탑픽II — 3년 미만 해지 시 환급금 0원, 3~5년 표준형 50%');
+is(KF6('fubon-hyundai-life-05').indexOf('10/20/30년납 또는 전기납') >= 0, '푸본 스마트픽 — 전기납만이 아니라 10/20/30년납도');
+
 console.log('\n' + (bad ? '✗ ' + bad + '곳이 어긋났습니다' : '✓ 상품전략기 한 칸에서 「무엇을 권할까」 와 「어떻게 말을 꺼낼까」 가 같은 대본으로 이어집니다.'));
 process.exit(bad ? 1 : 0);
