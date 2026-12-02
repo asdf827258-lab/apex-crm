@@ -1305,5 +1305,20 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
     '카드 · 📞 미션 줄 · 자비스 순서가 같은 차례 한 곳(lightOrd) — 선언 ' + LO1 + '곳 · 부르는 세 자리 ' + LO3.length + '/3');
 }
 
+console.log('\n[X668] 🛰 챙기는 중은 미션 카드 안 맨 아래 (사장님 고름 2026-12-01 「챙기는 중 → 미션 안으로」)');
+{
+  const CKI = [['d4', '전화 10통', '', '', ''], ['d5', '카톡 10건', '', '', ''], ['d6', '통화 결과 입력', '', '', 'crm'], ['d8', '팩트파인딩', '', '', 'fact_find'], ['d9', '내일 자료', '', '', 'ai_prop'], ['d10', 'SNS 1건', '', '', '']];
+  const X = box({ apex_home_v2: '1' }, '', { db: [{ id: 'x1', who: 'me', stage: 'TA', name: '이몽룡' }] });
+  Object.assign(X.g, { CK_ITEMS: { day: CKI }, hmMsCk: () => ({}), hmIsDone: () => false, hmQdone: () => false, mcalToday: () => '2026-11-27' }); X.g.AR.loaded = true;
+  X.g.HOME_V2.apply(dyn(X)); const h = X.els.hv2.innerHTML;
+  const cut = h.indexOf('</div><div class="hv2-c">', h.indexOf('class="mis"'));
+  const jvAt = h.indexOf('class="jv"');
+  is(/class="mis"/.test(h) && (h.match(/class="jv"/g) || []).length === 1 && jvAt > h.indexOf('class="mis-now"') && (cut < 0 || jvAt < cut),
+    '챙기는 중이 <b>한 번만</b> · 미션 카드 안 「지금 이분」 다음 맨 아래');
+  is(h.indexOf('class="act') > 0 && h.indexOf('class="act') < h.indexOf('class="mis-now"'), '📊 영업활동 네 칸은 미션 카드 안 그 자리 그대로(빼지 않음)');
+  is(/\(MIS_JV \? '' : mb\(jvHtml\(\)\)\)/.test(SRC) && /MIS_ALL = null; MIS_JV = false;/.test(SRC),
+    '미션 카드를 못 세우는 판이면 예전처럼 오른쪽에 섬 — 길은 안 지움');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
 process.exit(bad ? 1 : 0);
