@@ -60,6 +60,8 @@ input[type=range]{padding:0;border:0}
       <input id="fPw" type="range" min="60" max="150" step="1" value="100">
       <label>사진 위아래 <span id="vPy"></span></label>
       <input id="fPy" type="range" min="-300" max="300" step="5" value="0">
+      <label>바탕 ON TOP 로고 크기 (B) <span id="vWz"></span></label>
+      <input id="fWz" type="range" min="50" max="160" step="1" value="100">
     </div>
     <div class="btns">
       <button id="bSave">PNG 저장</button>
@@ -449,18 +451,17 @@ function rimFoil(m, T, o){
 }
 /* ★ 바탕에 크게 눌러 찍은 ON TOP ∞ — 사진 뒤 */
 function wmInf(x, T, cx, cy, w){
+  /* 단계 금속색으로 은은하게 + 윗선 빛 · 아랫선 그늘 — 「더 뚜렷하게」 (2026-12-02 사장님) */
   var im=IMG.inf, h=w*im.height/im.width, m=cv(w*K,h*K); ctx(m).drawImage(im,0,0,m.width,m.height);
-  var f=solid(m, T.dark?'rgba(255,255,255,.085)':'rgba(255,255,255,.5)'), fx=ctx(f);
-  fx.globalCompositeOperation='source-atop';
-  fx.drawImage(edge(m, 4*K, T.dark?'rgba(255,255,255,.38)':'rgba(255,255,255,.95)', 1.5*K),0,0);
-  fx.drawImage(edge(m, -4*K, T.dark?'rgba(0,0,0,.55)':'rgba(110,80,50,.3)', 1.5*K),0,0);
-  x.drawImage(f, cx-w/2, cy-h/2, w, h);
+  x.save(); x.globalAlpha=T.dark?.30:.34; x.drawImage(metalFill(m, T.metal, 80), cx-w/2, cy-h/2, w, h); x.restore();
+  x.drawImage(edge(m, 4*K, T.dark?'rgba(255,255,255,.5)':'rgba(255,255,255,.95)', 1.5*K), cx-w/2, cy-h/2, w, h);
+  x.drawImage(edge(m, -4*K, T.dark?'rgba(0,0,0,.6)':'rgba(90,60,30,.35)', 1.5*K), cx-w/2, cy-h/2, w, h);
 }
 
 /* ── 디자인 B · 세로 배너 — 큰 3W 아래 주수, 그 밑에 사진 (다른 세션 시안을 이 색표로) ── */
 var LAYOUT_B={
-  story:{H:1920, ap:[112,132], inf:[200,146], on:[38,306], w3:[280,580], wk:[108,718], org:[44,822], nm:[100,934], cg:1006, ph:[620,1040]},
-  card: {H:1350, ap:[96,62],  inf:[150,52],  on:[30,172], w3:[176,360], wk:[74,452],  org:[38,532], nm:[80,622],  cg:676, ph:[540,712]}
+  story:{H:1920, ap:[150,128], inf:[300,128], on:[50,330], w3:[262,594], wk:[104,724], org:[44,820], nm:[100,930], cg:1000, ph:[620,1040], wm:1080},
+  card: {H:1350, ap:[124,58],  inf:[220,44],  on:[40,186], w3:[166,368], wk:[70,452],  org:[36,520], nm:[78,604],  cg:654, ph:[540,700], wm:980}
 };
 function drawB(out, d){
   var T=tierOf(d.weeks), L=LAYOUT_B[d.fmt==='story'?'story':'card'], W=1080, H=L.H;
@@ -468,7 +469,8 @@ function drawB(out, d){
   var x=ctx(out); x.setTransform(1,0,0,1,0,0);
   x.drawImage(drawBg(T,W,H),0,0); x.scale(K,K);
   /* 바탕에 크게 ON TOP ∞ — 사진 뒤에서 보이는 로고 */
-  wmInf(x, T, W/2, L.ph[1]+L.ph[0]*.2, 1400);
+  var wmW=L.wm*(d.wz||100)/100;   /* CONGRATULATIONS 바로 아래에서 시작 — 글을 덮지 않게 */
+  wmInf(x, T, W/2, L.cg+26+wmW*IMG.inf.height/IMG.inf.width/2, wmW);
   /* 은테 두 줄 — 사진이 그 앞으로 나온다 */
   var sv=bands(x.createLinearGradient(0,0,W,H), SILVER);
   x.save(); x.strokeStyle=sv; x.lineWidth=3; rrect(x,26,26,W-52,H-52,40); x.stroke();
@@ -480,7 +482,7 @@ function drawB(out, d){
   x.restore();
 
   /* 오른쪽 위 마크 */
-  put(x, foil(apMask(L.ap[0]),T,{depth:2,blur:4,ang:100}), W-48-L.ap[0]/2, L.ap[1]);
+  put(x, foil(apMask(L.ap[0]),T,{depth:3,blur:5,ang:100}), W-58-L.ap[0]/2, L.ap[1]);
   /* ∞ */
   var im=IMG.inf, iw=L.inf[0], ih=iw*im.height/im.width;
   var m=cv(iw*K, ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
@@ -584,13 +586,13 @@ var FMT='card', STYLE='A';
 function data(){
   return { weeks: Math.max(1, Math.round(+$('fWeeks').value||50)), org:$('fOrg').value.trim(),
            name:$('fName').value.trim(), role:$('fRole').value.trim(), head:$('fHead').value.trim(),
-           fmt:FMT, style:STYLE, photo:IMG.photo||null, pz:+$('fPw').value, po:+$('fPy').value };
+           fmt:FMT, style:STYLE, photo:IMG.photo||null, pz:+$('fPw').value, po:+$('fPy').value, wz:+$('fWz').value };
 }
 /* 한글 글꼴은 글자 묶음별로 나눠 받는다 — 그 이름의 글자를 먼저 받아야 캔버스에 바로 선다 */
 function fontsFor(d){ var f=document.fonts; return Promise.all([f.load('900 140px "Noto Sans KR"',d.name||'가'), f.load('700 60px "Noto Sans KR"',(d.org||'')+(d.role||'')+'가'), f.load('900 100px "Noto Serif KR"','주')]); }
 var seq=0;
 function paint(){
-  var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) render($('cv'), d); }); $('vPw').textContent=d.pz+'%'; $('vPy').textContent=(d.po>0?'+':'')+d.po; var t=tierOf(d.weeks);
+  var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) render($('cv'), d); }); $('vPw').textContent=d.pz+'%'; $('vWz').textContent=d.wz+'%'; $('vPy').textContent=(d.po>0?'+':'')+d.po; var t=tierOf(d.weeks);
   $('tName').textContent='지금 단계 — '+t.name+' ('+t.w+'주'+(t.w===400?' 이상':' 대')+')';
   Array.prototype.forEach.call(document.querySelectorAll('.tiers button'), function(b){ b.classList.toggle('on', +b.dataset.w===t.w); });
   return d;
@@ -612,7 +614,7 @@ function init(){
     b.onclick=function(){ $('fWeeks').value=t.w; paint(); };
     box.appendChild(b);
   });
-  ['fWeeks','fOrg','fName','fRole','fHead','fPw','fPy'].forEach(function(id){ $(id).addEventListener('input',later); });
+  ['fWeeks','fOrg','fName','fRole','fHead','fPw','fPy','fWz'].forEach(function(id){ $(id).addEventListener('input',later); });
   function pick(boxId, set){ Array.prototype.forEach.call(document.querySelectorAll('#'+boxId+' button'), function(b){ b.onclick=function(){
     set(b); document.querySelectorAll('#'+boxId+' button').forEach(function(o){ o.classList.toggle('on',o===b); });
     $('photoBox').hidden=!(FMT==='story'||STYLE==='B'); paint(); }; }); }
