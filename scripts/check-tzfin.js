@@ -27,7 +27,10 @@ is(/Fluent Emoji 3D · MIT/.test(IC) && /fluentui-emoji/.test(IC), '묶음 머�
 const FIN = fs.readFileSync(path.join(ROOT, 'app', 'finance.html'), 'utf8');
 const tblTxt = (FIN.match(/var FIN_ICON3D=\{[\s\S]*?\};/) || [''])[0];
 const names = [...tblTxt.matchAll(/:'([a-z]+)'/g)].map(m => m[1]);
-is(names.length >= 20 && names.every(n => I[n]), `계산기 표(FIN_ICON3D)의 이름 ${names.length}개가 다 묶음에 있다` + (names.filter(n => !I[n]).length ? ' — 없음: ' + names.filter(n => !I[n]).join(',') : ''));
+/* 판 X673 — 보여 줄 자료의 그림 이름은 10장의 장들(apex-fp10.js 의 i3)이 들고 있습니다 */
+const FPJ = fs.readFileSync(path.join(ROOT, 'app', '재무설계', 'apex-fp10.js'), 'utf8');
+names.push(...[...FPJ.matchAll(/i3:'([a-z]+)'/g)].map(m => m[1]));
+is(names.length >= 17 && names.every(n => I[n]), `계산기 표(FIN_ICON3D)의 이름 ${names.length}개가 다 묶음에 있다` + (names.filter(n => !I[n]).length ? ' — 없음: ' + names.filter(n => !I[n]).join(',') : ''));
 is((FIN.match(/<style id="finTossTheme">/g) || []).length === 1, '토스 덮개는 한 장(#finTossTheme)');
 is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="finTossTheme">'), FIN.indexOf('<style id="finTossTheme">') + 200)), '새 파일 이름에 toss 를 안 썼다(check-tossname)');
 
@@ -52,14 +55,14 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
     const inp = document.querySelector('.sidebar .sf input');
     return { bg, low, inpC: inp ? cr(getComputedStyle(inp).color, getComputedStyle(inp).backgroundColor) : 0,
       tab: document.querySelectorAll('.top-tab-grid .report-tab .rt-ico img.ico3d').length, tabs: document.querySelectorAll('.top-tab-grid .report-tab').length,
-      act: document.querySelectorAll('.fst-s1 .fst-act img.ico3d').length, trk: document.querySelectorAll('.fst-trk img.ico3d').length,
+      act: document.querySelectorAll('.fst-s1 .fst-act img.ico3d').length, trk: document.querySelectorAll('.fst-trk img.ico3d').length, trkN: document.querySelectorAll('.fst-trk').length,
       say: !!document.querySelector('#fstBar .fst-say .tz-char') };
   });
   is(/rgb\(255, 255, 255\)/.test(r.bg), '입력 기둥이 흰 판이다 — ' + r.bg);
   is(r.low.length === 0, '입력 기둥 글씨가 흰 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
   is(r.inpC >= 4.5, '입력 칸 글씨 대비 ' + r.inpC.toFixed(2));
   is(r.tab === r.tabs && r.tabs >= 11, `메뉴 칸 ${r.tabs}개가 모두 3D 그림 — ${r.tab}`);
-  is(r.act === 2 && r.trk === 7, `STEP 1 문 둘 · 보여 줄 자료 일곱이 3D 그림 — ${r.act} · ${r.trk}`);
+  is(r.act === 2 && r.trk >= 4 && r.trk === r.trkN, `STEP 1 문 둘 · 보여 줄 자료 바로 가기가 모두 3D 그림 — ${r.act} · ${r.trk} / ${r.trkN}`);
   is(r.say, '한 줄 결론을 캐릭터가 말한다');
   await f.emulateMedia({ media: 'print' });
   is(await f.evaluate(() => [...document.querySelectorAll('.tz-char')].every(e => getComputedStyle(e).display === 'none')), '인쇄에서는 캐릭터를 숨긴다');

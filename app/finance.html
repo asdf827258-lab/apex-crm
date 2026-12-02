@@ -1591,6 +1591,7 @@ input.fin-lock{background:rgba(49,130,246,.10)!important}
 <script src="pension-engine.js"></script>
 <!-- 판 X665 — 보여 줄 자료(재무 일곱 트랙)의 이름 · 아이콘은 apex-tracks.js 한 곳에서 옵니다 (5번). 메뉴 STEP 4 가 그것을 풀어 세웁니다 -->
 <script src="재무설계/apex-tracks.js"></script>
+<script src="재무설계/apex-fp10.js"></script>
 <script src="apex_report_icons.js"></script>
 <script src="apex_report_engine.js"></script>
 <script>
@@ -2939,7 +2940,7 @@ var FIN_STEPS=[
     {key:'guide',s:'상담 순서와 계약 전환 화법'}],
     /* 판 X665 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 「▶️ 발표 덱」 한 칸 대신
        그 안의 재무 트랙 일곱을 메뉴에 그대로 세웁니다. 목록은 APEX_TRACKS 한 곳(재무 묶음) — 여기 다시 적지 않습니다 */
-    show:{t:'보여 줄 자료', g:'재무'}}
+    show:{t:'보여 줄 자료 · 10장'}}
 ];
 /* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
 function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
@@ -2999,29 +3000,25 @@ function finStepsBuild(){
 var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
     edufund:'cap',inherit:'hall',guide:'speech',total:'memo'},
   act:{ezOpen:'puzzle',wkOpen:'compass'},
-  trk:{w:'bank',h:'house',t:'chart',v:'coin',d:'dollar',e:'cap',c:'office'} };
+  /* 보여 줄 자료(재무설계 10장)의 바로 가기 그림은 그 장들이 들고 있습니다(apex-fp10.js 의 i3) */ };
 function finIco3d(k,cls){ var I=window.APEX_REPORT_ICONS; return (I&&I[k])?'<img class="'+(cls||'ico3d')+'" src="'+I[k]+'" alt="" aria-hidden="true">':''; }
 /* 캐릭터 — 설계사 쪽 안내(guide). 그림이 없으면(파일이 안 실림) 비워 두고 글만 섭니다 */
 function finChar(k){ return finIco3d(k||'guide','tz-char'); }
-/* 보여 줄 자료 — 재무 트랙을 메뉴 칸으로 풉니다(판 X665). 누르면 그 트랙 첫 장이 오늘 숫자로 섭니다 */
-function finShowList(g){
-  var A=window.APEX_TRACKS; if(!A) return [];
-  return A.ORDER.filter(function(k){ return A.T[k].g===g; }).map(function(k){
-    var t=A.T[k]; return {k:k, ico:t.ico, n:String(t.n).replace(/^[^\uAC00-\uD7A3]+\s/,''), hook:t.hook, c:t.c};
-  });
-}
+/* 보여 줄 자료 — 판 X665 에서 트랙 일곱을 메뉴 칸으로 풀었고, 판 X673(사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고
+   10장 이내로 만들어」)부터는 <b>재무설계 10장 한 편</b>의 바로 가기입니다. 이름 · 장 번호 · 그림은 APEX_FP.chapters() 한 곳 */
+function finShowList(){ return window.APEX_FP ? window.APEX_FP.chapters() : []; }   /* 밖(apex-fp10.js)에서 오는 이름 — window 로 부릅니다(check-twins) */
 function finShowRow(row,sh){
-  var L=finShowList(sh.g); if(!L.length) return;
+  var L=finShowList(); if(!L.length) return;
   var h=document.createElement('span'); h.className='fst-show-k'; h.textContent=sh.t; row.appendChild(h);
   L.forEach(function(x){
-    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-trk'; b.setAttribute('data-trk',x.k);
-    b.title=x.n+' — '+x.hook; b.style.setProperty('--tc',x.c);
-    b.innerHTML='<span class="rt-ico">'+(finIco3d(FIN_ICON3D.trk[x.k])||x.ico)+'</span><span class="fst-at">'+x.n+'</span>';
-    b.onclick=function(){ finShow(x.k); };
+    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-trk'; b.setAttribute('data-i',x.i);
+    b.title='재무설계 10장 — '+(x.i+1)+'장 '+x.m+'부터';
+    b.innerHTML='<span class="rt-ico">'+(finIco3d(x.i3)||'▶')+'</span><span class="fst-at">'+x.m+'</span>';
+    b.onclick=function(){ finShow(x.i); };
     row.appendChild(b);
   });
 }
-function finShow(k){ apexOpenModal(ezDeckUrl()+(k?'&track='+encodeURIComponent(k):'')); }
+function finShow(i){ apexOpenModal(ezDeckUrl()+'&track=fp'+(i>0?'&i='+i:'')); }
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
@@ -10186,6 +10183,9 @@ function ezDeckUrl(){
   put('loanPay',loan); put('insPay',ins); if(d&&d.debt>0) put('debt',d.debt);
   put('age',raw('s_age')); put('rage',raw('s_rage')); put('goal',raw('s_target')); put('nps',raw('s_nps')); put('pacc',raw('s_pen_acc'));
   put('kid',raw('inh_youngest'));
+  /* 판 X673 — 10장이 진단에 쓰는 숫자: 준비된 연금(계산기 셈 한 곳 · finReady) · 쌓인 비상금 · 교육비. 빈 칸은 안 넘깁니다 */
+  try{ var R=finReady(); if(R&&R.total>0&&finKn('s_nps')) put('ready',R.total); }catch(e){}   /* 국민연금을 모르면 준비된 돈을 안 넘깁니다 — 덜 센 값을 「준비된 돈」 이라 말하지 않게(1번) */
+  put('emerg',raw('s_emerg_acc')); put('edu',raw('s_edu'));
   /* 판 X664 — 계산기에서 보험을 뺐습니다. 사망보험금 · 진단비 · 실손은 안 넘기고, 덱은 「재무」 묶음만 엽니다(grp=재무) */
   q.push('grp='+encodeURIComponent('재무'));
   return EZ_DECK+(q.length?'?'+q.join('&'):'');

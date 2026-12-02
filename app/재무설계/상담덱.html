@@ -133,6 +133,8 @@ body.pres .sample, body.pres #prBtn{display:none}
 /* 폰 — 위 띠에 단추가 넷이라 옆으로 밀렸습니다. 발표자 보기는 두 화면에서 쓰는 것이라 폰에선 숨깁니다 */
 @media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 6px;font-size:11px}}
 @media print{.top,.nav{display:none}}
+/* 10장 안의 「더 깊게」 — 장 높이를 덜 쓰게 한 줄로 (판 X673) */
+.more.sm{padding:6px 12px;margin-top:8px}.more.sm small{display:none}.more.sm span{font-size:clamp(12px,1.6vh,15px)}
 .tz-char{display:block;width:clamp(64px,11vh,120px);height:clamp(64px,11vh,120px);object-fit:contain;margin:0 0 1.4vh}
 @media print{.tz-char{display:none!important}}
 </style>
@@ -157,12 +159,13 @@ body.pres .sample, body.pres #prBtn{display:none}
 <!-- 판 X670 — 3D 캐릭터는 계산기 · 결과지와 같은 한 곳(apex_report_icons.js · Fluent Emoji 3D · MIT) -->
 <script src="../apex_report_icons.js"></script>
 <script src="apex-tracks.js"></script>
+<script src="apex-fp10.js"></script>
 <script>
-const A = window.APEX_TRACKS; A.css();
+const A = window.APEX_TRACKS; A.css(); if (window.APEX_FP) APEX_FP.css();
 /* 고객 숫자 — 주소로 받습니다. 없으면 예시(홍길동)이고, 그렇다고 띠에 적습니다 */
 const Q = new URLSearchParams(location.search);
-const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv','dxC','dxB','dxH','caTreat'];
-const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
+const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv','dxC','dxB','dxH','caTreat','ready','emerg','edu','loanYrs'];
+const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, ready:null, emerg:500, edu:80, loanYrs:null, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
 let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
@@ -170,8 +173,15 @@ ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대
 /* 판 X664 — 묶음 하나만 열기(grp=재무). 재무설계 계산기는 보험을 뺐으므로 이 덱도 「재무」 묶음만 엽니다.
    ORD · GRPS 가 이 화면의 차례입니다 — A.ORDER 를 직접 읽지 않습니다(5번) */
 const GRP = A.GROUPS.includes(Q.get('grp')) ? Q.get('grp') : null;
-const ORD = GRP ? A.ORDER.filter(k => A.T[k].g === GRP) : A.ORDER, GRPS = GRP ? [GRP] : A.GROUPS;
-const S = { trk: ORD.includes(Q.get('track')) ? Q.get('track') : null, i: Math.max(0, Math.min(4, +(Q.get('i') || 0))), knobs: {} };
+/* 판 X673 — 사장님 말씀 「재무설계, 발표덱이 너무 허접해, 내용도 너무 흩어져있고 10장 이내로 만들어」.
+   계산기에서 여는 덱(grp=재무)은 트랙 일곱 × 다섯 장이 아니라 <b>재무설계 10장 한 편</b>(apex-fp10.js)입니다.
+   따로 열 때는 맨 앞에 10장, 그 뒤에 트랙 자료실(소개 · 보장 · 재무)이 그대로 섭니다(길은 안 지움 · 6번) */
+const FP = A.T.fp ? ['fp'] : [];
+const ORD = GRP === '재무' && FP.length ? FP : GRP ? A.ORDER.filter(k => A.T[k].g === GRP) : FP.concat(A.ORDER);
+const GRPS = GRP === '재무' && FP.length ? ['재무설계'] : GRP ? [GRP] : (FP.length ? ['재무설계'] : []).concat(A.GROUPS);
+/* 한 편만 서면(계산기에서 연 10장) 고르기 판을 건너뛰고 첫 장부터 · 장 번호는 그 트랙 장 수 안에서 */
+const S0 = ORD.includes(Q.get('track')) ? Q.get('track') : (ORD.length === 1 ? ORD[0] : null);
+const S = { trk: S0, i: S0 ? Math.max(0, Math.min(A.T[S0].s.length - 1, +(Q.get('i') || 0))) : 0, knobs: {} };
 const $ = id => document.getElementById(id);
 
 function tabs(){
@@ -194,12 +204,12 @@ function deckLink(t){
   return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>📚 원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
 }
 /* 판 X670 — 캐릭터: ① 질문은 고객 쪽(생각하는 얼굴), ⑤ 해답은 설계사 쪽(안내하는 사람). 그 밖의 장은 숫자가 주인공이라 비웁니다 */
-function tzChar(k){ const I = window.APEX_REPORT_ICONS, m = {hook:'think', act:'guide'}[k]; return (I && m && I[m]) ? `<img class="tz-char" src="${I[m]}" alt="" aria-hidden="true">` : ''; }
+function tzChar(k){ const I = window.APEX_REPORT_ICONS, m = {hook:'think', act:'guide', open:'guide', go:'guide'}[k]; return (I && m && I[m]) ? `<img class="tz-char" src="${I[m]}" alt="" aria-hidden="true">` : ''; }
 function slideHTML(trk, i){
   const t = A.T[trk], sl = t.s[i], n = t.s.length, kn = S.knobs[trk + i] || {}, src = A.srcOf(trk, i);
   return `<section class="sl ${sl.k}">
     <div class="L">${tzChar(sl.k)}<span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
-    <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}</div>
+    <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}${sl.deep && A.T[sl.deep] ? deckLink(A.T[sl.deep]).replace('class="more"', 'class="more sm"') : ''}</div>
     <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, ${t.g === '보장' ? '보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다' : '세금은 요건 충족 시, 대출은 금융기관 심사 결과에 따릅니다'}</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
   </section>`;
 }
@@ -287,7 +297,7 @@ function cardHTML(trk){
     <div class="kc-sub">이런 생각, 해 보셨나요?</div>
     ${c.pts.map(p => `<div class="kc-pt"><i></i><span>${A.esc(p)}</span></div>`).join('')}
     <div class="kc-cta">${A.esc(c.cta)}</div>
-    <div class="kc-foot">상담 참고 자료 · 보장 · 보험료는 약관과 심사 결과에 따릅니다</div>
+    <div class="kc-foot">상담 참고 자료 · ${A.T[trk].g === '보장' || A.T[trk].g === '소개' ? '보장 · 보험료는 약관과 심사 결과에 따릅니다' : '세금은 요건 충족 시 · 대출은 금융기관 심사에 따릅니다'}</div>
   </div>`;
 }
 function openCard(){

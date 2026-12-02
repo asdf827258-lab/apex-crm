@@ -168,16 +168,17 @@ is(!/무조건|반드시 오릅|확정 수익|지금 안 하면|원금 보장/.t
   await pl.click('#lsOv [data-qi="0"] .ls-opts button >> nth=0'); await pl.click('#lsOv [data-qi="1"] .ls-opts button >> nth=0');
   is(/퀴즈 1 \/ 2 맞힘/.test(await pl.evaluate(() => document.getElementById('lsScore').textContent)), '퀴즈가 채점된다(하나 틀리면 1 / 2)');
   await pl.close();
-  /* [12] 판 X664 — 사장님 말씀 「재무설계 계산기에서 보험은 전부 빼버려」. 계산기에서 여는 덱은 grp=재무 로 재무 일곱 트랙만 */
+  /* [12] 판 X664 · X673 — 계산기에서 여는 덱(grp=재무)에는 보험이 없고, 재무설계 10장 한 편이 섭니다 */
   console.log('[12] 묶음 하나만 열기 (grp=재무)');
   const pg = await b.newPage({ viewport: { width: 1280, height: 800 } }); pg.on('pageerror', e => errs.push(e.message));
   await pg.route('**://**', r => /^file:/.test(r.request().url()) ? r.continue() : r.abort());
   await pg.goto('file://' + DF + '?grp=' + encodeURIComponent('재무') + '&track=ca&income=500'); await pg.waitForTimeout(300);
-  const G = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabs .tab')].map(x => x.textContent), trk: S.trk, grps: [...document.querySelectorAll('.grp h3')].map(x => x.textContent), sample: document.getElementById('sample').classList.contains('on') }));
-  const fin7 = A.ORDER.filter(k => A.T[k].g === '재무').map(k => A.T[k].n);
-  is(G.tabs.join('|') === fin7.join('|') && G.trk === null && G.grps.join() === '재무', `재무 일곱 트랙만 서고 보장 트랙(track=ca)은 안 열린다 — ${G.tabs.length}개 · ${G.grps.join()}`);
-  await pg.evaluate(() => open_('c', 4)); await pg.evaluate(() => step(1));
-  is(await pg.evaluate(() => S.trk) === null, '재무 마지막 트랙 끝에서 「다음」 은 보장으로 넘어가지 않고 고르기로 돌아간다');
+  /* 판 X673 — 사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고 10장 이내로 만들어」. 계산기에서 연 덱(grp=재무)은
+     이제 트랙 일곱이 아니라 <b>재무설계 10장 한 편</b>입니다 — 보장 트랙(track=ca)은 여전히 안 열립니다. 10장의 속은 check-fp10 이 봅니다 */
+  const G = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabs .tab')].map(x => x.textContent), trk: S.trk, fpn: A.T.fp && A.T.fp.n }));
+  is(!!G.fpn && G.tabs.join('|') === G.fpn && G.trk === 'fp', `계산기에서 열면 재무설계 10장 한 편만 서고 보장 트랙(track=ca)은 안 열린다 — ${G.tabs.join('|')} · ${G.trk}`);
+  await pg.evaluate(() => open_('fp', A.T.fp.s.length - 1)); await pg.evaluate(() => step(1));
+  is(await pg.evaluate(() => S.trk) === null, '10장 끝에서 「다음」 은 보장으로 넘어가지 않고 처음 판으로 돌아간다');
   await pg.evaluate(() => open_('w', 0));
   is(await pg.evaluate(() => !/보험의 보장/.test(document.querySelector('.sl .foot').textContent)), '재무 장의 바닥 글에 보험 문구가 없다');
   await pg.close();

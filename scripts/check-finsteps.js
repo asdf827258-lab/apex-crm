@@ -131,16 +131,17 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
      「▶️ 발표 덱」 한 칸 대신 그 안의 재무 트랙이 STEP 4 「보여 줄 자료」 로 메뉴에 풀려 서나 · 누르면 그 트랙이 열리나 */
   console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X665)');
   const sh = await p.evaluate(() => {
-    const A = window.APEX_TRACKS, want = A ? A.ORDER.filter(k => A.T[k].g === '재무') : [];
-    const got = [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.getAttribute('data-trk'));
+    const want = window.APEX_FP ? APEX_FP.chapters().map(c => String(c.i)) : [];   /* 판 X673 — 재무설계 10장의 바로 가기 */
+    const got = [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.getAttribute('data-i'));
     const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
     return { want: want.join(','), got: got.join(','), label: !!document.querySelector('.fst-s4 .fst-show-k'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
   });
-  is(sh.want.split(',').length === 7 && sh.got === sh.want && sh.label, `STEP 4 「보여 줄 자료」 에 재무 트랙 일곱이 apex-tracks.js 차례대로 — ${sh.got}`);
+  is(sh.want.split(',').length >= 4 && sh.got === sh.want && sh.label, `STEP 4 「보여 줄 자료」 에 재무설계 10장의 바로 가기가 장 차례대로 — ${sh.got}`);
   is(!sh.deckWord && !sh.pick, '메뉴 · 위 띠에 「발표 덱」 이라는 말과 그 한 칸(apexPickTrack)이 없다');
-  await p.click('.fst-s4 .fst-trk[data-trk="v"]'); await p.waitForTimeout(900);
+  await p.click('.fst-s4 .fst-trk >> nth=2'); await p.waitForTimeout(900);
   const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
-  is(/상담덱\.html\?/.test(fr) && /[?&]track=v(&|$)/.test(fr) && /grp=재무/.test(fr), '「배당주」 를 누르면 그 트랙이 재무 묶음으로 바로 열린다');
+  const want3 = await p.evaluate(() => APEX_FP.chapters()[2].i);
+  is(/상담덱\.html\?/.test(fr) && /[?&]track=fp(&|$)/.test(fr) && new RegExp('[?&]i=' + want3 + '(&|$)').test(fr) && /grp=재무/.test(fr), '셋째 바로 가기를 누르면 10장의 그 장이 바로 열린다');
   await p.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
   await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);

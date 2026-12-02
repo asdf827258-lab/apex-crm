@@ -76,7 +76,9 @@ is_(/new URLSearchParams\(\{track:k, i:'0', grp:'재무'\}\)/.test(s), '[8] 상�
 const body12 = s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 is_(!/사망보험금|진단비|실손|data-f="(life|dxC|dxB|dxH|silson|insPay)"/.test(body12), '[12] 쉬운 상담에 보험 칸(사망보험금 · 진단비 · 실손 · 보험료)이 남아 있습니다');
 is_(/data-t="퀴즈 3 · 집 · 대출 · 교육"/.test(s) && /data-f="loanYrs"/.test(s) && /data-f="edu"/.test(s), '[12] 퀴즈 3 이 「집 · 대출 · 교육」(대출 남은 기간 · 교육비)이 아닙니다');
-is_(/\{k:'loan',[^}]*은퇴 뒤 남는 해/.test(s) && /\{k:'edu',[^}]*은퇴 뒤 남는 해/.test(s) && !/\{k:'(health|family)',/.test(s), '[12] 지표가 「대출 · 교육비 — 은퇴 뒤 남는 해」 로 바뀌지 않았습니다');
+/* 판 X673 — 지표 여섯은 재무설계 10장과 한 곳(apex-fp10.js)으로 옮겼습니다. 쉬운 상담은 그것을 부릅니다 */
+const fp10 = fs.existsSync(path.join(process.cwd(), 'app', '재무설계', 'apex-fp10.js')) ? fs.readFileSync(path.join(process.cwd(), 'app', '재무설계', 'apex-fp10.js'), 'utf8') : '';
+is_(/\{k:'loan',[^}]*은퇴 뒤 남는 해/.test(fp10) && /\{k:'edu',[^}]*은퇴 뒤 남는 해/.test(fp10) && !/\{k:'(health|family)',/.test(s + fp10) && /window\.APEX_FP/.test(s) && /<script src="apex-fp10\.js"><\/script>/.test(s), '[12] 지표가 「대출 · 교육비 — 은퇴 뒤 남는 해」 로 바뀌지 않았습니다');
 is_(/id="p11"[^>]*data-t="근거 ② 대출 · 교육 · 은퇴"/.test(s) && /id="tlSvg"/.test(s), '[12] 11장이 「대출 · 교육 · 은퇴」 시간표가 아닙니다');
 is_(/const TRK_ORD = AT \? AT\.ORDER\.filter\(k => TRK\[k\]\.g === '재무'\)/.test(s) && !/AT\.ORDER\.map/.test(s) && !/health:'ca'/.test(s), '[12] 맞춤 트랙 탭이 「재무」 묶음만 보이지 않습니다');
 is_(/const EZ_LOCAL = \['loanYrs'\]/.test(s), '[12] 계산기에 없는 칸(대출 남은 기간)을 이어진 때 「모름」 으로 비우지 않습니다 — 견본 값이 사실처럼 섭니다(1번)');

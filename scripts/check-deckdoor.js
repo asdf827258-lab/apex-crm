@@ -75,15 +75,16 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
        [2] 트랙 이름이 <b>APEX_TRACKS 한 곳</b>에서 온다 (5번) — 메뉴 만드는 자리에 이름을 또 적지 않는다
        [3] 누르면 <b>그 트랙</b>이 앱 안 창으로 열린다(오늘 숫자 · 재무 묶음)
        [4] 판 X333 의 <b>옛 덱(통합상담 · 발표 모드)으로 가는 길은 그대로</b> — 트랙 끝 장 「원본 자료에서 더 깊게」 (6번) */
-  console.log('\n[1] 📚 <b>덱 안의 내용이 메뉴에 풀려</b> 선다 (판 X665)');
+  /* 판 X673 — 사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고 10장 이내로 만들어」. 메뉴의 보여 줄 자료는
+     트랙 일곱이 아니라 <b>재무설계 10장의 바로 가기</b>입니다. 이름 · 장 번호는 그 장들이 들고 있습니다(APEX_FP.chapters · 5번) */
+  console.log('\n[1] 📚 <b>보여 줄 자료가 메뉴에 풀려</b> 선다 (판 X665 · X673)');
   const m = await p.evaluate(() => {
     const 보이나 = (e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; };
-    const A = window.APEX_TRACKS, want = A ? A.ORDER.filter(k => A.T[k].g === '재무') : [];
+    const want = window.APEX_FP ? APEX_FP.chapters() : [];
     const items = [...document.querySelectorAll('.fst-s4 .fst-trk')];
     return {
-      want: want, got: items.map(e => e.getAttribute('data-trk')), 보임: items.filter(보이나).length,
-      글: items.map(e => (e.innerText || '').replace(/\s+/g, ' ').trim()),
-      이름: want.map(k => String(A.T[k].n).replace(/^[^가-힣]+\s/, '')),
+      want: want.map(c => String(c.i)), got: items.map(e => e.getAttribute('data-i')), 보임: items.filter(보이나).length,
+      글: items.map(e => (e.innerText || '').replace(/\s+/g, ' ').trim()), 이름: want.map(c => c.m),
       높이: items.map(e => Math.round(e.getBoundingClientRect().height)),
       옆: [...document.querySelectorAll('.top-tab-grid .report-tab')].map(e => Math.round(e.getBoundingClientRect().height)),
       칸수: document.querySelectorAll('.report-tab').length,
@@ -91,29 +92,30 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
       한칸: !!document.querySelector('[onclick*="apexPickTrack"]')
     };
   });
-  is(m.want.length === 7 && m.got.join() === m.want.join() && m.보임 === 7, '  ★★ STEP 4 「보여 줄 자료」 에 재무 트랙 <b>일곱</b>이 다 보인다 — ' + m.글.join(' · '));
+  is(m.want.length >= 4 && m.got.join() === m.want.join() && m.보임 === m.want.length, '  ★★ STEP 4 「보여 줄 자료」 에 10장의 바로 가기가 다 보인다 — ' + m.글.join(' · '));
   is(!m.말 && !m.한칸, '  ★★ 메뉴 · 위 띠에 <b>「발표 덱」 이라는 말과 그 한 칸</b>이 없다');
   is(m.높이.length && m.높이.every(h => h >= 44) && m.옆.length && m.높이.every(h => Math.abs(h - m.옆[0]) <= 2),
      '  ★ 새 칸이 <b>옆 칸과 같은 결</b> · 44px 이상 — ' + (m.높이[0] || 0) + 'px · 옆 ' + (m.옆[0] || 0) + 'px');
   /* 판 X664 에서 보험 대시보드, 판 X665 에서 발표 덱 한 칸을 <b>시켜서</b> 뺐습니다 — 열셋 → 열하나. 그보다 줄면 시키지 않은 칸이 사라진 것입니다 (6번) */
   is(m.칸수 >= 11, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 보험 대시보드 · 발표 덱 한 칸을 뺀 열하나가 그대로 있다 (6번)');
 
-  console.log('\n[2] 🧷 <b>트랙 이름을 두 곳에 두지 않는다</b> (5번)');
-  is(m.이름.every((n, i) => (m.글[i] || '').replace(/^[^\uAC00-\uD7A3]+/, '') === n), '  ★★ 칸 이름이 <b>APEX_TRACKS 의 글자 그대로</b> — ' + m.이름.join(' · '));
+  console.log('\n[2] 🧷 <b>이름을 두 곳에 두지 않는다</b> (5번)');
+  is(m.이름.every((n, i) => (m.글[i] || '').replace(/^[^가-힣]+/, '') === n), '  ★★ 칸 이름이 <b>10장이 들고 있는 이름 그대로</b> — ' + m.이름.join(' · '));
   const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
-  const 짓는곳 = src.slice(src.indexOf('function finShowList('), src.indexOf('function finShow(k)'));
+  const 짓는곳 = src.slice(src.indexOf('function finShowList('), src.indexOf('function finShow(i)'));
   const 베낌 = m.이름.filter(n => 짓는곳.indexOf(n) >= 0);
-  is(짓는곳.length > 100 && 베낌.length === 0, '  ★ 메뉴 만드는 자리가 트랙 이름을 <b>안 베낀다</b> — 베낀 것 ' + (베낌.length ? 베낌.join(' · ') : '0개'));
+  is(짓는곳.length > 100 && 베낌.length === 0, '  ★ 메뉴 만드는 자리가 장 이름을 <b>안 베낀다</b> — 베낀 것 ' + (베낌.length ? 베낌.join(' · ') : '0개'));
 
-  console.log('\n[3] ▶ 누르면 <b>그 트랙</b>이 오늘 숫자로 열린다');
-  await p.click('.fst-s4 .fst-trk[data-trk="d"]'); await p.waitForTimeout(1500);
+  console.log('\n[3] ▶ 누르면 <b>그 장</b>이 오늘 숫자로 열린다');
+  const last = m.want[m.want.length - 1];
+  await p.click('.fst-s4 .fst-trk[data-i="' + last + '"]'); await p.waitForTimeout(1500);
   const deck = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return { 창: !!document.getElementById('apexDeckModal'), 주소: f ? decodeURIComponent(f.getAttribute('src') || '') : '' }; });
   is(deck.창, '  덱이 <b>앱 안 창</b>으로 열린다 (새 탭으로 안 튄다)');
-  is(/상담덱\.html\?/.test(deck.주소) && /[?&]track=d(&|$)/.test(deck.주소) && /grp=재무/.test(deck.주소), '  ★★ 고른 트랙 그대로 · 재무 묶음으로 — ' + (deck.주소 || '(없음)'));
+  is(/상담덱\.html\?/.test(deck.주소) && /[?&]track=fp(&|$)/.test(deck.주소) && new RegExp('[?&]i=' + last + '(&|$)').test(deck.주소) && /grp=재무/.test(deck.주소), '  ★★ 고른 장 그대로 · 재무설계 10장으로 — ' + (deck.주소 || '(없음)'));
 
   console.log('\n[4] 🚪 <b>옛 덱(통합상담 · 발표 모드)으로 가는 길도 그대로</b> (6번 · 판 X333)');
   const dk = fs.readFileSync(path.join(ROOT, 'app/재무설계/상담덱.html'), 'utf8');
-  is(/상담자료\/통합상담_APEX\.html\?/.test(dk) && /track:t\.deck, present:'1'/.test(dk), '  상담 자료 트랙 끝 장에 「원본 자료에서 더 깊게」 — 통합상담 덱을 <b>발표 모드</b>로');
+  is(/상담자료\/통합상담_APEX\.html\?/.test(dk) && /track:t\.deck, present:'1'/.test(dk) && /sl\.deep && A\.T\[sl\.deep\] \? deckLink\(A\.T\[sl\.deep\]\)/.test(dk), '  10장의 노후 · 목돈 장에도 「원본 자료에서 더 깊게」 — 통합상담 덱을 <b>발표 모드</b>로(판 X333 길)');
   const decks = await p.evaluate(() => { const A = window.APEX_TRACKS; return ['w', 'd', 't', 'e', 'c'].every(k => A.T[k].deck === k); });
   is(decks, '  ★ 옛 트랙 다섯(₩ · $ · 📈 · 🎓 · 🏢)이 다 「원본 자료」 짝을 가졌다');
   is(src.indexOf('wkClose();finShow()') >= 0, '  「함께 점검 상담」 정리 장의 문도 <b>보여 줄 자료</b>로 이어진다');
@@ -124,5 +126,5 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await b.close(); srv.close();
   console.log('\n──────────────────────────────');
   if (bad) { console.log('✗ ' + bad + '가지 빨간불 — 보여 줄 자료로 가는 문이 막혔습니다'); process.exit(1); }
-  console.log('✓ 메뉴에 재무 트랙 일곱이 풀려 서고, 누르면 그 트랙이 열리고, 옛 덱 길도 그대로입니다.');
+  console.log('✓ 메뉴에 재무설계 10장의 바로 가기가 풀려 서고, 누르면 그 장이 열리고, 옛 덱 길도 그대로입니다.');
 })();

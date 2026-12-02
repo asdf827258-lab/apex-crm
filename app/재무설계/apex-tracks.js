@@ -709,6 +709,8 @@ window.APEX_TRACKS = { T, ORDER, GROUPS, KIND, FACTS, NOTES, CARDS, LESSONS,
   card(trk){ const t = T[trk]; return t && CARDS[trk] ? { ico:t.ico, n:t.n, c:t.c, hook:t.hook, pts:CARDS[trk], cta:CARD_CTA,
     text: t.hook + '\n\n' + CARDS[trk].map(x => '☐ ' + x).join('\n') + '\n\n' + CARD_CTA } : null; },
   note(trk, i){ const n = NOTES[trk]; return n && n.s[i] ? { ask:n.s[i][0], say:n.s[i][1], warn:n.s[i][2], book:n.book } : null; }, body, srcOf, headOf, css, man, esc, fv, pay, pvAnnuity, payoffMonths,
+  /* 판 X673 — 그림 · 글 조각을 「재무설계 10장」(apex-fp10.js)이 같이 씁니다. 따로 그리지 않습니다(5번) */
+  ui:{ bars, lines, stack, timeline, flow, stats, pts, table, src, say, need, knob, has, C },
   /* 확인된 통계를 넣는 자리 — 리서치로 채웁니다 */
   setFacts(k, f){ FACTS[k] = f; } };
 })();

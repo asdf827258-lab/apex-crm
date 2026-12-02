@@ -796,6 +796,7 @@ body.nomemo .nav .say{display:none}
 <!-- 판 X670 — 3D 그림 · 캐릭터는 계산기 · 결과지와 같은 한 곳(apex_report_icons.js · Fluent Emoji 3D · MIT) -->
 <script src="../apex_report_icons.js"></script>
 <script src="apex-tracks.js"></script>
+<script src="apex-fp10.js"></script>
 <script>
 /* ── 상태 ─────────────────────────── */
 const GOALS = [
@@ -859,47 +860,10 @@ function calc(){
           workYrs: (rage != null && age != null) ? Math.max(0, rage - age) : null};
 }
 
-/* 지표 여섯 — 기준은 APEX 상담 기준 (화면·진단서에 밝힘) */
-function indicators(c){
-  const lv = (v, g, w, hiGood=true) => v == null ? 'unk' : hiGood ? (v >= g ? 'good' : v >= w ? 'warn' : 'bad') : (v <= g ? 'good' : v <= w ? 'warn' : 'bad');
-  const pct = (a, b) => (a != null && b) ? Math.round(a / b * 100) : null;
-  const sav = pct(c.left, c.inc), dsr = c.inc ? pct(c.lp, c.inc) : null;
-  const ret = (c.have != null && c.goal) ? pct(c.have, c.goal) : null;
-  return [
-    {k:'emerg', layer:0, g:'emerg', t:'비상예비자금', e:'급할 때 쓸 돈', v:c.emM, u:'개월', s:lv(c.emM,3,1), base:'3개월 이상', max:6, mark:3},
-    {k:'save', layer:1, g:null, t:'저축 여력률', e:'들어오는 돈 중 남는 몫', v:sav, u:'%', s:lv(sav,20,10), base:'20% 이상', max:40, mark:20},
-    {k:'debt', layer:1, g:'house', t:'부채 상환 비율', e:'들어오는 돈 중 대출 원리금', v:dsr, u:'%', s:lv(dsr,20,35,false), base:'20% 이하', max:50, mark:20, low:true},
-    /* 판 X664 — 「건강 보장 지수」 · 「가족 보장 충족률」 대신 끝나는 해 둘. 0년이면 은퇴 전에 끝납니다 */
-    {k:'loan', layer:1, g:'house', t:'대출 — 은퇴 뒤 남는 해', e:'은퇴하고도 대출을 갚는 해', v:c.loanOver, u:'년', s:lv(c.loanOver,0,3,false), base:'0년 (은퇴 전에 끝)', max:10, mark:0, low:true},
-    {k:'edu', layer:1, g:'kids', t:'교육비 — 은퇴 뒤 남는 해', e:'은퇴하고도 교육비가 나가는 해', v:c.eduOver, u:'년', s:lv(c.eduOver,0,3,false), base:'0년 (은퇴 전에 끝)', max:10, mark:0, low:true},
-    {k:'retire', layer:2, g:'retire', t:'노후 소득 충족률', e:'은퇴 뒤 필요한 돈 중 준비된 몫', v:ret, u:'%', s:lv(ret,90,60), base:'90% 이상', max:120, mark:90}
-  ];
-}
-const COL = {good:'#03B26C', warn:'#FE9800', bad:'#F04452', unk:'#C9CED4'};
-const WORD = {good:'튼튼', warn:'보강', bad:'먼저', unk:'확인'};
-const fmtV = x => x.v == null ? '확인 필요' : x.v + (x.u === '%' ? '%' : x.u);
-
-/* 처방 — 나쁨 → 모름 → 보강, 같으면 바닥부터, 같으면 고르신 목표 먼저 */
-const HOW = {
-  emerg:['비상금 통장부터', '생활비 3개월치를 연금과 떨어진 통장에 모아요. 급할 때 연금을 깨지 않게요.'],
-  loan:['대출 끝나는 해를 은퇴 앞으로', '남는 돈 일부로 원금을 먼저 갚아, 은퇴 뒤까지 원리금이 남지 않게 해요. 대출 조건은 금융기관 심사에 따릅니다.'],
-  edu:['교육비를 은퇴 전 통장으로 따로', '은퇴 뒤에도 이어지는 학비는 지금부터 교육 통장에 따로 모아 연금을 깨지 않게 해요.'],
-  save:['새는 돈 한 줄 찾기', '고정지출에서 한 줄을 찾아 매달 남는 돈부터 만들어요.'],
-  debt:['대출 끝나는 날 당기기', '원리금 비중을 낮추고 은퇴 전에 끝나는 길을 같이 봐요.'],
-  retire:['연금으로 빈 날 채우기', '은퇴까지 남은 기간에 맞춰 매달 넣을 연금을 정해요. 수령액은 상품 제안서 표로 확인해요.']
-};
-function priorities(I){
-  const sev = {bad:0, unk:1, warn:2, good:9};
-  const gi = x => x.g && S.goals.includes(x.g) ? S.goals.indexOf(x.g) : 9;
-  return I.filter(x => x.s !== 'good').sort((a,b) => (sev[a.s]-sev[b.s]) || (a.layer-b.layer) || (gi(a)-gi(b))).slice(0,3);
-}
-/* 남는 돈 나누기 — 바닥이 비면 바닥에 먼저 (목업 출발값) */
-function allocate(c, I){
-  const st = k => I.find(x => x.k===k).s;
-  const W = {emerg: st('emerg')==='good'?0:3, goal:(st('loan')!=='good'||st('edu')!=='good')?2:1, pen: st('retire')==='good'?2:4, inv:2};
-  const tot = W.emerg+W.goal+W.pen+W.inv, left = Math.max(0, c.left||0);
-  const A = {}; Object.keys(W).forEach(k => A[k] = Math.round(left * W[k] / tot)); return A;
-}
+/* 지표 여섯 · 고칠 순서 · 남는 돈 나누기 — 판 X673 부터 「재무설계 10장」 과 <b>한 곳</b>(apex-fp10.js · APEX_FP)을 씁니다.
+   두 화면이 따로 판정하면 같은 고객에게 「튼튼」 과 「먼저」 가 나란히 섭니다(5번 · 0-1번) */
+const { indicators, HOW, COL, WORD, fmtV, allocate } = window.APEX_FP;
+const priorities = I => window.APEX_FP.priorities(I, S.goals);
 
 /* ── 그림 (직접 그린 SVG) ─────────────────────────── */
 function donut(parts){
