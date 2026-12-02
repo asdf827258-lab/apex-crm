@@ -65,26 +65,26 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
 var GOLD   = ['#5e3d0e','#a77a2c','#f2d58a','#fff6d8','#d9ac52','#8a6020','#e9c877','#fff1c4','#b8872f'];
 var TIERS = [
   {w:50,  en:'CHAMPAGNE', name:'샴페인',  dark:false,
-   bg:['#fffaf3','#f5e6d4','#e3c9ad'], metal:['#4f3010','#9c6a33','#e2b77c','#fbe7c6','#c48e52','#7a4c20','#d9a96e','#f6dcb4','#9a6a35'],
+   bg:['#fffaf3','#f5e6d4','#e3c9ad'], num:'#9a6631', metal:['#4f3010','#9c6a33','#e2b77c','#fbe7c6','#c48e52','#7a4c20','#d9a96e','#f6dcb4','#9a6a35'],
    ink:'#1b130c', sub:'#6b4a2a', spark:'255,244,220', sheen:'255,255,255'},
   {w:100, en:'SILVER', name:'실버',       dark:false,
-   bg:['#fdfeff','#e7ecf2','#c6d0dc'], metal:['#2e3640','#6f7b89','#c9d2dc','#ffffff','#a3afbd','#56616e','#d5dde6','#f4f7fa','#7b8796'],
+   bg:['#fdfeff','#e7ecf2','#c6d0dc'], num:'#5c6876', metal:['#2e3640','#6f7b89','#c9d2dc','#ffffff','#a3afbd','#56616e','#d5dde6','#f4f7fa','#7b8796'],
    ink:'#111821', sub:'#4c5764', spark:'255,255,255', sheen:'255,255,255'},
   {w:150, en:'ROSE GOLD', name:'로즈골드', dark:false,
-   bg:['#fff7f4','#f4ddd6','#dfbdb3'], metal:['#5a2a23','#a35d51','#e8a99b','#ffe6de','#c98072','#7d3e35','#e2a194','#fbd9cf','#9a564c'],
+   bg:['#fff7f4','#f4ddd6','#dfbdb3'], num:'#a65b4f', metal:['#5a2a23','#a35d51','#e8a99b','#ffe6de','#c98072','#7d3e35','#e2a194','#fbd9cf','#9a564c'],
    ink:'#1c0f0c', sub:'#7c4a42', spark:'255,238,232', sheen:'255,255,255'},
-  {w:200, en:'EMERALD', name:'에메랄드',  dark:true,
-   bg:['#1f6a55','#0e3a2f','#03140f'], metal:GOLD, ink:'#fffaf0', sub:'#e6cf96', spark:'255,236,190', sheen:'200,255,230'},
+  {w:200, en:'TOPAZ', name:'토파즈',  dark:true,   /* 초록(에메랄드)은 뺐다 — 「현대홈 같다」 (2026-12-02 사장님) */
+   bg:['#8a5426','#4a280d','#180a02'], num:'#e8bb5e', metal:GOLD, ink:'#fffaf0', sub:'#efd39a', spark:'255,236,200', sheen:'255,220,170'},
   {w:250, en:'SAPPHIRE', name:'사파이어', dark:true,
-   bg:['#244b98','#0f2557','#030a1f'], metal:['#2b3a5c','#7487ad','#cbd8f2','#ffffff','#9fb3da','#4d6089','#dbe5f8','#ffffff','#8297c2'],
+   bg:['#244b98','#0f2557','#030a1f'], num:'#e4ebf8', metal:['#2b3a5c','#7487ad','#cbd8f2','#ffffff','#9fb3da','#4d6089','#dbe5f8','#ffffff','#8297c2'],
    ink:'#f7faff', sub:'#c3d3f2', spark:'220,232,255', sheen:'190,215,255'},
   {w:300, en:'RUBY', name:'루비',         dark:true,
-   bg:['#962a47','#4f0f21','#190308'], metal:GOLD, ink:'#fff8f1', sub:'#f0d2a0', spark:'255,228,200', sheen:'255,190,200'},
+   bg:['#962a47','#4f0f21','#190308'], num:'#e8bb5e', metal:GOLD, ink:'#fff8f1', sub:'#f0d2a0', spark:'255,228,200', sheen:'255,190,200'},
   {w:350, en:'AMETHYST', name:'아메시스트', dark:true,
-   bg:['#64399f','#301858','#0f0522'], metal:['#3d2a55','#8a6fae','#dcc6f2','#fff7ff','#b596d6','#5e4580','#e8d6fa','#ffffff','#9d80c2'],
+   bg:['#64399f','#301858','#0f0522'], num:'#e6d4f6', metal:['#3d2a55','#8a6fae','#dcc6f2','#fff7ff','#b596d6','#5e4580','#e8d6fa','#ffffff','#9d80c2'],
    ink:'#fdf8ff', sub:'#d9c3f2', spark:'240,225,255', sheen:'225,200,255'},
   {w:400, en:'BLACK DIAMOND', name:'블랙다이아', dark:true,
-   bg:['#3a3a42','#141418','#020203'], metal:GOLD, ink:'#ffffff', sub:'#ecd39a', spark:'255,248,225', sheen:'255,255,255'}
+   bg:['#3a3a42','#141418','#020203'], num:'#ecc066', metal:GOLD, ink:'#ffffff', sub:'#ecd39a', spark:'255,248,225', sheen:'255,255,255'}
 ];
 
 /* 주수 → 단계. 50주 미만은 첫 단계, 400주 이상은 마지막 단계. 이 질문에 답하는 곳은 여기 하나. */
@@ -134,7 +134,8 @@ function foil(m, T, o){
   /* 두께 — 한 줄씩 아래로 쌓는다 */
   if(depth){ var ex=solid(m,dark); for(var i=depth;i>0;i--) x.drawImage(ex,pad,pad+i);
     x.globalAlpha=.55; x.drawImage(solid(m,T.metal[1]),pad,pad+1); x.globalAlpha=1; }
-  /* 면 */
+  /* 면 — flat 이면 한 색 (숫자는 그라데이션 없이 한 색이 더 선명하다 — 2026-12-02 사장님) */
+  if(o.flat){ x.drawImage(solid(m,o.flat),pad,pad); c.pad=pad; return c; }
   var f=metalFill(m, T.metal, o.ang), fx=ctx(f);
   fx.globalCompositeOperation='source-atop';
   fx.drawImage(edge(m, 2.2*K, 'rgba(255,255,255,.95)', 1*K),0,0);
@@ -278,7 +279,7 @@ function draw(out, d){
   var parts=function(s){ return [{t:head+'\u2009', font:'900 '+(s*K)+'px "Cinzel"', size:s*K},{t:'주', font:'900 '+(s*.92*K)+'px "Noto Serif KR"', size:s*K}]; };
   var nm=textMask(parts(sz), 2*K);
   while(nm.width/K>880 && sz>90){ sz-=6; nm=textMask(parts(sz), 2*K); }
-  var nf=foil(nm,T,{depth:8,blur:12,ang:T.dark?68:84});
+  var nf=foil(nm,T,{depth:8,blur:12,flat:T.num});
   put(x, nf, W/2, 610 - nm.base/K);
 
   /* 가운데 줄 */
@@ -312,7 +313,7 @@ function draw(out, d){
 
   /* 반짝임 */
   var R=rng(T.w*7+1);
-  [[205,606,30],[930,330,36],[150,1170,28],[704,68,24],[1010,1235,22]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.9); });
+  [[930,330,36],[150,1170,28],[704,68,24],[1010,1235,22]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.9); });
 }
 
 /* 가운데 마름모가 있는 금선 — 끝은 흐리게 */
@@ -348,7 +349,7 @@ function drawSheet(out, d){
   var im=IMG.inf, iw=170, ih=iw*im.height/im.width, m=cv(iw*K,ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
   put(x, foil(m,TOP,{depth:2,blur:5,ang:95}), SW/2, 46);
   var tt=textMask([{t:'3W AWARD', font:'900 '+(84*K)+'px "Cinzel"', size:84*K}], 10*K);
-  put(x, foil(tt,TOP,{depth:5,blur:9,ang:70}), SW/2+5, 46+ih+16);
+  put(x, foil(tt,TOP,{depth:5,blur:9,flat:TOP.num}), SW/2+5, 46+ih+16);
   x.textAlign='center'; x.fillStyle='#e9d6a6'; x.font='700 30px "Noto Sans KR"'; x.letterSpacing='2px';
   x.fillText('50주마다 한 단계 · 8단계 색', SW/2, 46+ih+16+84+70); x.letterSpacing='0px';
   /* 카드 8장 */
@@ -363,7 +364,7 @@ function drawSheet(out, d){
     x.lineWidth=1.5; x.strokeStyle=bands(x.createLinearGradient(cx,cy,cx+cw,cy+ch),t.metal); x.globalAlpha=.8; rrect(x,cx,cy,cw,ch,18); x.stroke(); x.globalAlpha=1;
     /* 이름표 — 금박 주수 + 색 이름 */
     var lb=textMask([{t:t.w+(t.w===400?'+':''), font:'900 '+(40*K)+'px "Cinzel"', size:40*K},{t:'주', font:'900 '+(36*K)+'px "Noto Serif KR"', size:40*K}], 1*K);
-    put(x, foil(lb, t.dark?t:Object.assign({},t,{dark:true}), {depth:2,blur:4,ang:80}), cx+cw/2, cy+ch+20);
+    put(x, foil(lb, Object.assign({},t,{dark:true}), {depth:2,blur:4,flat:t.dark?t.num:t.metal[6]}), cx+cw/2, cy+ch+20);
     x.textAlign='center'; x.font='700 22px "Noto Sans KR"'; x.fillStyle='#d8cfc0'; x.letterSpacing='1px';
     x.fillText(t.name+'  ·  '+t.en, cx+cw/2, cy+ch+98); x.letterSpacing='0px';
   });
