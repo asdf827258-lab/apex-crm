@@ -141,7 +141,7 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   await p.click('.fst-s4 .fst-trk >> nth=2'); await p.waitForTimeout(900);
   const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
   const want3 = await p.evaluate(() => APEX_FP.chapters()[2].i);
-  is(/상담덱\.html\?/.test(fr) && /[?&]track=fp(&|$)/.test(fr) && new RegExp('[?&]i=' + want3 + '(&|$)').test(fr) && /grp=재무/.test(fr), '셋째 바로 가기를 누르면 10장의 그 장이 바로 열린다');
+  is(/재무설계\/계산기\.html\?/.test(fr) && new RegExp('[?&]show=' + want3 + '(&|$)').test(fr), '셋째 바로 가기를 누르면 그 장이 바로 열린다(새 계산기의 보여 주기 · 판 X687)');
   await p.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
   await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);

@@ -19,6 +19,10 @@
     「🧰 선배 도구」 가 그 칸을 엽니다(길은 안 지움 · 6번).
   ★ 지어내지 않습니다(1번) — 모르는 칸은 「모름」(0 이 아님) · 만원 칸에 원을 적으면 알림(4번) · 세율 · 한도 숫자 없음(2번).
   ★ 실명을 받지 않습니다(3번) — 이름 칸이 없고, 값은 이 창에만 있습니다(서버 · 저장소에 안 보냄 · 7번).
+  ★ 판 X687 — 사장님 말씀 2026-12-02 「발표 덱도 다 풀어서 다시 만들어줘, 더욱 쉽게 그리고 각 창마다 이미지 모두 정리해서 띄어줘」.
+    10장(발표 덱)을 따로 두지 않고 열 장을 네 걸음에 다 풀었습니다(① 0 · 1 / ② 2~5 / ③ 6~8 / ④ 9). 카드마다 3D 그림 하나 ·
+    고객이 묻는 쉬운 말 한 줄 · 한눈 숫자 하나(셈은 APEX_FP). 걸음 단추 · 칸 묶음 · 목표 고르기에도 그림이 섭니다.
+    고객에게는 「🖥 보여 주기」 가 <b>같은 카드</b>를 한 장씩 크게 띄웁니다(설계사 메모 「먼저 물어보기」 는 숨김).
   지키는 자: check-newcalc
   ════════════════════════════════════════════════════════════════════
 -->
@@ -81,10 +85,34 @@ main{max-width:1280px;margin:0 auto;padding:16px 20px 120px}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tools button{min-height:52px;border-radius:14px;background:var(--bg);text-align:left;padding:8px 12px;font-size:15px;font-weight:700}
 .tools button small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
-.ov{position:fixed;inset:0;z-index:50;background:#0B1220;display:flex;flex-direction:column}
-.ov-top{display:flex;justify-content:flex-end;padding:8px}
-.ov-top button{min-height:44px;padding:0 16px;border-radius:12px;background:#fff;font-weight:800}
-.ov iframe{flex:1;border:0;background:var(--bg)}
+.step{flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:10px}
+.step img{width:36px;height:36px;flex:none}.step span{display:flex;flex-direction:column}
+.inp h4{display:flex;align-items:center;gap:6px}.inp h4 img{width:24px;height:24px}
+.goal b{display:flex;align-items:center;gap:6px}.goal b img{width:28px;height:28px}
+/* 카드 — 그림 · 쉬운 물음 · 한눈 숫자 · 그림표 · (설계사만) 먼저 물어보기 */
+.cd-h{display:flex;align-items:center;gap:14px;margin:-2px 0 12px}
+.cd-im{width:60px;height:60px;flex:none}
+.cd-q{flex:1;min-width:0}.cd-q h3{margin:0!important;font-size:19px;line-height:1.35}.cd-q small{display:block;font-size:13px;color:var(--mute);margin-top:3px;font-weight:600}
+.cd-a{flex:none;text-align:right;background:var(--blueL);border-radius:14px;padding:8px 14px}
+.cd-a small{display:block;font-size:12px;font-weight:700;color:var(--sub)}.cd-a b{font-size:24px;font-weight:800;color:var(--blueT);white-space:nowrap}
+.cd-a.r{background:#FFF1EC}.cd-a.r b{color:#C2410C}
+.res .at-svg{max-height:420px}.sh-body .at-svg{max-height:44vh}
+.cd-note{margin-top:12px;background:#FFF8E6;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;color:#5B4300}
+.cd-note b{color:#5B4300}
+/* 보여 주기 — 같은 카드를 한 장씩 크게(따로 덱을 두지 않음) */
+.show{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+body.showing{overflow:hidden}
+.sh-top{display:flex;align-items:center;gap:12px;padding:12px 20px;width:100%;max-width:1200px;margin:0 auto}
+.sh-top img{width:40px;height:40px}.sh-step{font-size:17px;font-weight:800;color:var(--blueT)}.sh-n{color:var(--mute);font-weight:700}.sh-top .sp{flex:1}
+.sh-top button{min-height:44px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:800}
+.sh-bar{height:4px;background:var(--line);max-width:1160px;width:calc(100% - 40px);margin:0 auto 12px;border-radius:4px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--blue)}
+.sh-body{flex:1;overflow:auto;padding:0 20px}
+.sh-body section{max-width:1160px;margin:0 auto;background:#fff;border-radius:24px;padding:28px 32px}
+.sh-body .cd-im{width:96px;height:96px}.sh-body .cd-q h3{font-size:clamp(22px,2.6vw,34px)}.sh-body .cd-q small{font-size:15px}
+.sh-body .cd-a b{font-size:clamp(26px,3.2vw,42px)}.sh-body .cd-note{display:none}
+.sh-nav{display:flex;justify-content:center;gap:10px;padding:12px 16px 16px}
+.sh-nav button{min-height:56px;min-width:140px;border-radius:16px;font-weight:800;font-size:17px;background:var(--blueT);color:#fff}
+.sh-nav button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.sh-nav button:disabled{opacity:.35}
 .sample{display:none;max-width:1280px;margin:0 auto 4px;padding:0 20px;font-size:13px;color:#8A5A00}
 body.is-sample .sample{display:block}
 @media (max-width:900px){
@@ -92,11 +120,13 @@ body.is-sample .sample{display:block}
   .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 10px}.step{padding:6px 8px;min-height:52px}.step b{font-size:15px}
   .top-in{padding:10px 12px 0}main{padding:12px 12px 100px}.tools{grid-template-columns:1fr 1fr}
   .tb{padding:0 10px;font-size:13px}.brand{font-size:15px}
-  .top{position:static}.step b{display:none}.step small{font-size:15px;color:var(--ink)}.step{align-items:center;text-align:center}
+  .top{position:static}.step b{display:none}.step small{font-size:15px;color:var(--ink)}.step{flex-direction:column!important;justify-content:center!important;gap:2px;text-align:center}.step img{width:28px;height:28px}
+  .cd-h{flex-wrap:wrap}.cd-im{width:48px;height:48px}.cd-a{flex-basis:100%;text-align:left;display:flex;align-items:baseline;justify-content:space-between}
+  .sh-body section{padding:18px 16px}.sh-body .cd-im{width:64px;height:64px}.sh-nav button{min-width:0;flex:1}.sh-top{padding:10px 12px}.sh-body{padding:0 12px}
   .f input{width:92px;font-size:16px}.f em{width:auto;min-width:24px}.f label{min-width:120px}
 }
 @media print{
-  .top,.inp,.next,.tools-sec,.say img{display:none!important}
+  .top,.inp,.next,.tools-sec,.say img,.cd-note,.show{display:none!important}
   .pane{display:block!important;break-after:page}.pane[data-k="goal"]{display:none!important}
   body{background:#fff}.res>section{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
 }
@@ -108,7 +138,7 @@ body.is-sample .sample{display:block}
   <button class="tb" onclick="sample()">🧪 견본(홍길동)</button>
   <button class="tb" onclick="clearAll()">↺ 비우기</button>
   <button class="tb" onclick="window.print()">🖨 진단서 인쇄</button>
-  <button class="tb pri" onclick="show10()">📋 10장으로 보여 주기</button>
+  <button class="tb pri" onclick="showOpen()">🖥 고객에게 보여 주기</button>
 </div>
 <div class="sample">🧪 견본(홍길동) 숫자로 보는 중이에요 — 실제 고객이 아닙니다. 칸을 고치면 사라집니다.</div>
 <nav class="steps" id="steps"></nav></div>
@@ -136,16 +166,32 @@ const FIELDS = {
   retp:{l:'퇴직연금 예상', s:'모르면 비워 두세요(빼고 셉니다)', u:'만원/월', man:'m'},
   pacc:{l:'연금 · IRP · 변액 쌓인 돈', s:'합쳐서', u:'만원', man:'a'}
 };
+/* ★ 판 X687 — 10장(발표 덱)을 따로 두지 않고 열 장을 네 걸음에 다 풀었습니다. 고객에게는 「🖥 보여 주기」 가 같은 카드를 한 장씩 크게 띄웁니다.
+   걸음 · 묶음 · 카드마다 그림이 하나씩 섭니다(그림 이름은 apex_report_icons.js 한 묶음 · Fluent 3D · MIT) */
 const STEPS = [
-  {k:'goal', n:'① 목표', t:'무엇이 중요한가', groups:[['나와 목표', ['age', 'rage', 'goal', 'kid']]], slides:[], goals:true},
-  {k:'dx', n:'② 진단', t:'지금 어떤가', groups:[['매달', ['income', 'spend', 'loanPay', 'edu']], ['쌓인 것 · 갚을 것', ['emerg', 'debt', 'loanYrs']], ['노후 연금', ['nps', 'retp', 'pacc']]], slides:[2, 3, 4, 5]},
-  {k:'rx', n:'③ 처방', t:'무엇을 하나', groups:[], slides:[6, 7, 8]},
-  {k:'go', n:'④ 실행', t:'정리하고 전달', groups:[], slides:[9], tools:true}
+  {k:'goal', n:'① 목표', t:'무엇이 중요한가', im:'target', say:'think', groups:[['나와 목표', ['age', 'rage', 'goal', 'kid'], 'target']], slides:[0, 1], goals:true},
+  {k:'dx', n:'② 진단', t:'지금 어떤가', im:'bars', say:'guide', groups:[['매달', ['income', 'spend', 'loanPay', 'edu'], 'money'], ['쌓인 것 · 갚을 것', ['emerg', 'debt', 'loanYrs'], 'coin'], ['노후 연금', ['nps', 'retp', 'pacc'], 'bank']], slides:[2, 3, 4, 5]},
+  {k:'rx', n:'③ 처방', t:'무엇을 하나', im:'bulb', say:'raise', groups:[], slides:[6, 7, 8]},
+  {k:'go', n:'④ 실행', t:'정리하고 전달', im:'check', say:'guide', groups:[], slides:[9], tools:true}
 ];
+/* 카드 — 그림(im) · 고객이 묻는 쉬운 말(q) · 한눈 숫자(a · 셈은 APEX_FP 한 곳). 숫자가 비면 한눈 숫자를 세우지 않습니다(1번) */
+const CARD = {
+  0:{im:'compass', q:'오늘 20분, 이렇게 함께 봐요'},
+  1:{im:'hourglass', q:'다른 사람들은 노후를 어떻게 준비할까요?', a:c => c.age != null && c.rage != null ? {t:'은퇴 뒤 쓰기만', v:(FP.LIVE_TO - c.rage) + '년'} : null},
+  2:{im:'money', q:'월급, 어디로 가고 있나요?', a:c => c.left == null ? null : {t:'매달 남는 돈', v:man(c.left), r:c.left <= 0}},
+  3:{im:'shield', q:'우리 집 재무 건강, 몇 개가 튼튼할까요?', a:(c, I) => I.every(x => x.s === 'unk') ? null : {t:'튼튼한 지표', v:I.filter(x => x.s === 'good').length + ' / 6'}},
+  4:{im:'umbrella', q:'은퇴 뒤 한 달, 얼마가 비나요?', a:c => c.gap == null ? null : c.gap <= 0 ? {t:'은퇴 뒤 한 달', v:'다 채워져요'} : {t:'매달 비는 돈', v:man(c.gap), r:true}},
+  5:{im:'calendar', q:'대출 · 교육비 · 은퇴, 몇 살에 겹치나요?', a:c => c.loanOver == null ? null : {t:'은퇴 뒤에도 갚는 대출', v:c.loanOver + '년', r:c.loanOver > 0}},
+  6:{im:'bank', q:'노후 빈칸, 어떻게 채울까요?'},
+  7:{im:'house', q:'집 · 대출, 어디까지 괜찮을까요?'},
+  8:{im:'coin', q:'목돈, 어디에 담아 둘까요?'},
+  9:{im:'check', q:'오늘, 무엇부터 할까요?'}
+};
+const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
 const S = { step:0, v:{}, unk:{}, goals:[], knobs:{} };
 const $ = id => document.getElementById(id);
-const I3 = k => (window.APEX_REPORT_ICONS || {})[k] ? `<img src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
+const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
 /* 주소로 받은 값(옛 계산기 · 쉬운 상담이 넘김) — 빈 칸은 「모름」 */
 (function(){ const Q = new URLSearchParams(location.search); Object.keys(FIELDS).forEach(k => { const v = Q.get(k); if (v !== null && v !== '' && isFinite(+v)) S.v[k] = +v; });
@@ -159,7 +205,7 @@ function fieldHTML(k){ const f = FIELDS[k], v = S.v[k];
     <input id="i_${k}" type="number" inputmode="decimal" value="${v == null || S.unk[k] ? '' : v}" ${S.unk[k] ? 'disabled' : ''}><em>${f.u}</em>
     <button type="button" class="unk${S.unk[k] ? ' on' : ''}" data-unk="${k}">모름</button></div>`; }
 function goalsHTML(){ return `<h4>마음 쓰이는 것 — 누른 순서가 처방 순서예요</h4><div class="goals">${FP.GOALS.map(g => { const r = S.goals.indexOf(g.k);
-  return `<button type="button" class="goal${r >= 0 ? ' on' : ''}" data-goal="${g.k}"><i>${r + 1}</i><b>${g.ic} ${g.t}</b><span>${g.d}</span></button>`; }).join('')}</div>`; }
+  return `<button type="button" class="goal${r >= 0 ? ' on' : ''}" data-goal="${g.k}"><i>${r + 1}</i><b>${I3(GOAL_IM[g.k]) || g.ic} ${g.t}</b><span>${g.d}</span></button>`; }).join('')}</div>`; }
 
 /* 걸음마다 캐릭터가 한 줄로 말합니다 — 숫자는 APEX_FP 한 곳의 셈 */
 function sayLine(k){
@@ -175,27 +221,28 @@ function sumHTML(){ const c = FP.calc(ctx()), I = FP.indicators(c), row = (t, v,
     row('대출 끝나는 나이', c.loanEnd == null ? (c.noLoan ? '대출 없음' : '확인 필요') : c.loanEnd + '세' + (c.loanEst ? ' (어림)' : '')) +
     `<h4>지표 여섯</h4><div class="sm-ind">${I.map(x => `<span style="--c:${FP.COL[x.s]}"><i>${FP.WORD[x.s]}</i>${esc(x.t)}</span>`).join('')}</div>
     <button type="button" class="sm-edit" data-go="1">✏️ ② 진단 숫자 고치기</button>`; }
-function slideCard(i){ const sl = A.T.fp.s[i], head = A.headOf('fp', i).replace(/<br>/g, ' '), src = A.srcOf('fp', i);
-  return `<section data-slide="${i}"><h3>${head}</h3>${A.body('fp', i, ctx(), S.knobs[i])}${src ? `<div class="at-src">${src}</div>` : ''}</section>`; }
-function lifeCard(){ const c = FP.calc(ctx()); if (c.age == null || c.rage == null) return '';
-  return `<section><h3>내 인생 시간표<small>버는 시간과 쓰기만 하는 시간 (90세 가정)</small></h3>${U.timeline([{a:c.age, b:c.rage, c:U.C.blue, t:`버는 시간 ${c.rage - c.age}년`}, {a:c.rage, b:FP.LIVE_TO, c:U.C.red, t:`쓰기만 ${FP.LIVE_TO - c.rage}년`}], c.age, FP.LIVE_TO, [{a:c.rage, t:`은퇴 ${c.rage}세`}])}</section>`; }
+/* 카드 한 장 — 작업 화면과 보여 주기가 같은 것을 씁니다(두 벌로 안 그림 · 5번) */
+function cardHTML(i){ const C = CARD[i], c = FP.calc(ctx()), I = FP.indicators(c), a = C.a ? C.a(c, I) : null;
+  const sub = A.headOf('fp', i).replace(/<br>/g, ' '), body = A.body('fp', i, ctx(), S.knobs[i]), src = A.srcOf('fp', i), nt = A.note('fp', i);
+  return `<section class="cd" data-slide="${i}"><header class="cd-h">${I3(C.im, 'cd-im')}<div class="cd-q"><h3>${C.q}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${a ? `<div class="cd-a${a.r ? ' r' : ''}"><small>${a.t}</small><b>${a.v}</b></div>` : ''}</header>
+    ${body}${src ? `<div class="at-src">${src}</div>` : ''}${nt ? `<div class="cd-note">🗣 <b>먼저 물어보기</b> ${esc(nt.ask)}<br>💬 ${esc(nt.say)}</div>` : ''}</section>`; }
 const TOOLS = [['pension', '🏦 연금 상품 시뮬레이션', '상품 · 경험생명표 · 건보료'], ['invest', '📈 투자 포트폴리오', 'ETF · 변액 · 절세 계좌'], ['realestate', '🏠 부동산 · 대출', '은행원 관점 · LTV · DSR'],
   ['edufund', '🎓 교육자금', '나라 지원금 · 겹치는 해'], ['inherit', '🏛 상속 · 증여', '공제 · 납부재원 — 세무 전문가와'], ['total', '🧾 종합 재무설계', '한 장 정리 · 고객 365일 저장']];
 function toolsHTML(){ return `<section class="tools-sec"><h3>🧰 선배 도구<small>더 깊은 셈은 옛 계산기에 있어요 — 누르면 그 칸이 열립니다</small></h3><div class="tools">${TOOLS.map(t => `<button type="button" data-tool="${t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div></section>`; }
 
+function resHTML(s, i){ return `<div class="say">${I3(s.say)}<span>${sayLine(s.k)}</span></div>` + s.slides.map(cardHTML).join('') + (s.tools ? toolsHTML() : '') +
+  `<div class="next">${i > 0 ? `<button type="button" class="ghost" data-go="${i - 1}">← ${STEPS[i - 1].n}</button>` : ''}${i < STEPS.length - 1 ? `<button type="button" data-go="${i + 1}">${STEPS[i + 1].n} →</button>` : `<button type="button" onclick="showOpen()">🖥 고객에게 보여 주기</button>`}</div>`; }
 function paint(){
-  $('steps').innerHTML = STEPS.map((s, i) => `<button type="button" class="step${i === S.step ? ' on' : ''}${i < S.step ? ' done' : ''}" data-step="${i}"><small>${s.n}</small><b>${s.t}</b></button>`).join('');
+  $('steps').innerHTML = STEPS.map((s, i) => `<button type="button" class="step${i === S.step ? ' on' : ''}${i < S.step ? ' done' : ''}" data-step="${i}">${I3(s.im)}<span><small>${s.n}</small><b>${s.t}</b></span></button>`).join('');
   $('main').innerHTML = STEPS.map((s, i) => {
-    const inp = (s.goals ? goalsHTML() : '') + s.groups.map(([h, ks]) => `<h4>${h}</h4>` + ks.map(fieldHTML).join('')).join('');
-    const res = `<div class="say">${I3('guide')}<span>${sayLine(s.k)}</span></div>` + (s.k === 'goal' ? lifeCard() : '') + s.slides.map(slideCard).join('') + (s.tools ? toolsHTML() : '') +
-      `<div class="next">${i > 0 ? `<button type="button" class="ghost" data-go="${i - 1}">← ${STEPS[i - 1].n}</button>` : ''}${i < STEPS.length - 1 ? `<button type="button" data-go="${i + 1}">${STEPS[i + 1].n} →</button>` : `<button type="button" onclick="show10()">📋 10장으로 보여 주기</button>`}</div>`;
-    return `<div class="pane${i === S.step ? ' on' : ''}" data-k="${s.k}">${inp ? `<div class="inp"><h3>${s.n} ${s.t}</h3>${inp}</div>` : `<div class="inp"><h3>${s.n} ${s.t}</h3><div class="sm">${sumHTML()}</div></div>`}<div class="res">${res}</div></div>`;
+    const inp = (s.goals ? goalsHTML() : '') + s.groups.map(([h, ks, im]) => `<h4>${I3(im)}${h}</h4>` + ks.map(fieldHTML).join('')).join('');
+    return `<div class="pane${i === S.step ? ' on' : ''}" data-k="${s.k}"><div class="inp"><h3>${s.n} ${s.t}</h3>${inp || `<div class="sm">${sumHTML()}</div>`}</div><div class="res">${resHTML(s, i)}</div></div>`;
   }).join('');
   document.querySelectorAll('.f input').forEach(e => manCheck(e));
 }
 /* 칸을 고칠 때는 결과 쪽만 다시 그립니다 — 칸 포커스가 안 날아갑니다 */
 function paintKeepInputs(){ const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; const y = window.scrollY;
-  STEPS.forEach((s, i) => { const pane = document.querySelectorAll('.pane')[i]; if (!pane) return; const res = pane.querySelector('.res'); const html = `<div class="say">${I3('guide')}<span>${sayLine(s.k)}</span></div>` + (s.k === 'goal' ? lifeCard() : '') + s.slides.map(slideCard).join('') + (s.tools ? toolsHTML() : '') + res.querySelector('.next').outerHTML; res.innerHTML = html; const sm = pane.querySelector('.sm'); if (sm) sm.innerHTML = sumHTML(); });
+  STEPS.forEach((s, i) => { const pane = document.querySelectorAll('.pane')[i]; if (!pane) return; const res = pane.querySelector('.res'); res.innerHTML = resHTML(s, i); const sm = pane.querySelector('.sm'); if (sm) sm.innerHTML = sumHTML(); });
   if (id && $(id)) { $(id).focus(); try { $(id).setSelectionRange(pos, pos); } catch(e){} } window.scrollTo(0, y); }
 function manCheck(e){ const k = e.id.slice(2), f = FIELDS[k]; if (!f || !f.man) return; const box = e.closest('.f'); let w = box.querySelector('.fu-warn'); const fix = FP.manFix(+e.value, f.man);
   if (fix == null || e.value === '') { if (w) w.remove(); return; }
@@ -204,9 +251,22 @@ function manCheck(e){ const k = e.id.slice(2), f = FIELDS[k]; if (!f || !f.man) 
 function go(i){ S.step = Math.max(0, Math.min(STEPS.length - 1, i)); paint(); window.scrollTo(0, 0); }
 function sample(){ S.v = Object.assign({}, SAMPLE); S.unk = {loanYrs:true, retp:true}; S.goals = ['retire', 'house']; document.body.classList.add('is-sample'); paint(); }
 function clearAll(){ if (!confirm('적은 숫자를 다 지울까요?')) return; S.v = {}; S.unk = {}; S.goals = []; S.knobs = {}; document.body.classList.remove('is-sample'); go(0); }
-/* 10장 — 같은 숫자를 주소로 넘깁니다(빈 칸은 안 넘김 · 서버 안 거침) */
-function deckUrl(){ const x = ctx(), q = new URLSearchParams({grp:'재무', track:'fp'}); Object.keys(x).forEach(k => { if (k === 'goals') { if (x.goals) q.set('goals', x.goals); } else if (x[k] != null && isFinite(x[k])) q.set(k, Math.round(x[k])); }); return '상담덱.html?' + q; }
-function show10(){ const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="ov-top"><button type="button" onclick="this.closest('.ov').remove()">닫기 ✕</button></div><iframe src="${deckUrl()}" title="재무설계 10장"></iframe>`; document.body.appendChild(o); }
+/* 🖥 고객에게 보여 주기 — 네 걸음의 카드를 차례로 한 장씩 크게. 칸 · 설계사 메모(먼저 물어보기)는 안 보입니다.
+   10장을 따로 열지 않습니다 — 같은 카드 · 같은 숫자 한 벌(판 X687) */
+function showList(){ const L = []; STEPS.forEach((s, si) => s.slides.forEach(i => { if (cardHTML(i)) L.push({ i, si }); })); return L; }
+let SH = null;
+/* slide 를 주면 그 카드에서(옛 계산기 메뉴 「보여 줄 자료」 → 주소 show=N), 안 주면 지금 걸음의 첫 카드에서 */
+function showOpen(slide){ const L = showList(); if (!L.length) return;
+  let k = L.findIndex(x => slide != null ? x.i === slide : x.si === S.step); if (k < 0) k = 0; S.step = L[k].si; paint();
+  SH = { k }; let o = $('show'); if (!o) { o = document.createElement('div'); o.id = 'show'; o.className = 'show'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '고객에게 보여 주기'); document.body.appendChild(o); }
+  document.body.classList.add('showing'); showPaint(); }
+function showPaint(){ const o = $('show'); if (!o || !SH) return; const L = showList(); SH.k = Math.max(0, Math.min(L.length - 1, SH.k)); const it = L[SH.k], st = STEPS[it.si];
+  o.innerHTML = `<div class="sh-top">${I3(st.im)}<span class="sh-step">${st.n} ${st.t}</span><span class="sh-n">${SH.k + 1} / ${L.length}</span><span class="sp"></span><button type="button" data-sh="x">닫기 ✕</button></div>
+    <div class="sh-bar"><i style="width:${(SH.k + 1) / L.length * 100}%"></i></div><div class="sh-body">${cardHTML(it.i)}</div>
+    <div class="sh-nav"><button type="button" class="ghost" data-sh="-1" ${SH.k ? '' : 'disabled'}>← 이전</button><button type="button" data-sh="1" ${SH.k < L.length - 1 ? '' : 'disabled'}>다음 →</button></div>`; }
+function showClose(){ const o = $('show'); if (o) o.remove(); SH = null; document.body.classList.remove('showing'); }
+document.addEventListener('keydown', e => { if (!SH) return; if (e.target.closest && e.target.closest('input')) return;
+  if (e.key === 'Escape') showClose(); else if (/^(ArrowRight|PageDown| )$/.test(e.key)) { SH.k++; showPaint(); e.preventDefault(); } else if (/^(ArrowLeft|PageUp)$/.test(e.key)) { SH.k--; showPaint(); e.preventDefault(); } });
 /* 선배 도구 — 옛 계산기 안에서 열렸으면 그 칸으로(쪽지 한 장 · postMessage — 주소가 달라도 됩니다), 따로 열렸으면 옛 계산기를 새 탭으로.
    옛 창은 아는 칸 이름만 받고, 그 창이 연 이 창에서 온 쪽지만 받습니다(ncOnMsg) */
 function tool(k){ if (window.parent && window.parent !== window) { window.parent.postMessage({ type:'apex-nc-tool', tab:k }, '*'); return; }
@@ -219,11 +279,13 @@ document.addEventListener('click', e => {
   const gl = e.target.closest('[data-goal]'); if (gl) { const k = gl.dataset.goal, i = S.goals.indexOf(k); if (i >= 0) S.goals.splice(i, 1); else S.goals.push(k); paint(); return; }
   const fx = e.target.closest('[data-fix]'); if (fx) { S.v[fx.dataset.fix] = +fx.dataset.v; paint(); return; }
   const t = e.target.closest('[data-tool]'); if (t) return tool(t.dataset.tool);
+  const sh = e.target.closest('[data-sh]'); if (sh) { if (sh.dataset.sh === 'x') return showClose(); SH.k += +sh.dataset.sh; return showPaint(); }
 });
 document.addEventListener('input', e => { const inp = e.target.closest('.f input'); if (inp) { const k = inp.id.slice(2); S.v[k] = inp.value === '' ? null : +inp.value; document.body.classList.remove('is-sample'); manCheck(inp); paintKeepInputs(); return; }
   const kn = e.target.closest('[data-knob]'); if (kn) { const sec = kn.closest('[data-slide]'), i = +sec.dataset.slide, v = parseFloat(kn.value); if (isFinite(v)) { S.knobs[i] = Object.assign({}, S.knobs[i], {[kn.dataset.knob]: v}); } } });
-document.addEventListener('change', e => { if (e.target.closest('[data-knob]')) paintKeepInputs(); });
+document.addEventListener('change', e => { if (e.target.closest('[data-knob]')) { paintKeepInputs(); if (SH) showPaint(); } });
 paint();
+(function(){ const v = new URLSearchParams(location.search).get('show'); if (v !== null && /^\d+$/.test(v)) showOpen(+v); })();
 </script>
 </body>
 </html>

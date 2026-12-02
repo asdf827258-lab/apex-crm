@@ -66,7 +66,10 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(FP), '세율 숫
   is(mm.items.length >= 4 && mm.items.join() === mm.want.join(), '메뉴 「보여 줄 자료」 = 10장의 바로 가기(이름은 장이 들고 있는 한 곳) — ' + mm.items.join(' · '));
   await f.click('.fst-s4 .fst-trk[data-i="6"]'); await f.waitForTimeout(1200);
   const fr = await f.evaluate(() => decodeURIComponent((document.querySelector('#apexDeckModal iframe') || {}).src || ''));
-  is(/track=fp/.test(fr) && /[?&]i=6/.test(fr) && /grp=재무/.test(fr), '「노후」 를 누르면 10장의 7장이 계산기 숫자로 열린다');
+  /* 판 X687 — 10장을 새 계산기 창 안에 풀었습니다. 바로 가기는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
+  const ff = f.frames().find(x => /%EA%B3%84%EC%82%B0%EA%B8%B0|계산기\.html/.test(x.url()));
+  const shown = ff ? await ff.evaluate(() => ({ slide: (document.querySelector('#show section.cd') || {}).dataset ? document.querySelector('#show section.cd').dataset.slide : '', txt: (document.querySelector('#show') || {}).innerText || '' })) : {};
+  is(/계산기\.html/.test(fr) && /[?&]show=6/.test(fr) && /[?&]income=500/.test(fr) && shown.slide === '6' && /노후 빈칸/.test(shown.txt), '「노후」 를 누르면 새 계산기의 보여 주기가 그 장(7장)에서 계산기 숫자로 열린다 — ' + (shown.slide || '안 열림'));
   await f.close();
   const over = [];
   for (const [w, h] of [[1366, 768], [1280, 720], [1024, 768], [1920, 1080], [1440, 900]]) {

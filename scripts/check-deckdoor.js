@@ -111,7 +111,8 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await p.click('.fst-s4 .fst-trk[data-i="' + last + '"]'); await p.waitForTimeout(1500);
   const deck = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return { 창: !!document.getElementById('apexDeckModal'), 주소: f ? decodeURIComponent(f.getAttribute('src') || '') : '' }; });
   is(deck.창, '  덱이 <b>앱 안 창</b>으로 열린다 (새 탭으로 안 튄다)');
-  is(/상담덱\.html\?/.test(deck.주소) && /[?&]track=fp(&|$)/.test(deck.주소) && new RegExp('[?&]i=' + last + '(&|$)').test(deck.주소) && /grp=재무/.test(deck.주소), '  ★★ 고른 장 그대로 · 재무설계 10장으로 — ' + (deck.주소 || '(없음)'));
+  /* 판 X687 — 10장을 새 계산기 창 안에 풀었습니다. 보여 줄 자료는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
+  is(/재무설계\/계산기\.html\?/.test(deck.주소) && new RegExp('[?&]show=' + last + '(&|$)').test(deck.주소), '  ★★ 고른 장 그대로 · 새 계산기의 보여 주기로(오늘 숫자는 ncUrl 이 함께 실음) — ' + (deck.주소 || '(없음)'));
 
   console.log('\n[4] 🚪 <b>옛 덱(통합상담 · 발표 모드)으로 가는 길도 그대로</b> (6번 · 판 X333)');
   const dk = fs.readFileSync(path.join(ROOT, 'app/재무설계/상담덱.html'), 'utf8');

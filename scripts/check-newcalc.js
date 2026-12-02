@@ -8,10 +8,13 @@
      [1] 셈은 한 곳 — 새 창이 지표 · 처방 · 셈을 제 것으로 두지 않고 APEX_FP · APEX_TRACKS 를 부른다(5번) ·
          서버 · 저장소를 안 부른다(7번 · 3번) · 이름 칸이 없다 · 보험 말 · 세율 숫자가 없다(판 X664 · 2번)
      [2] 네 걸음 — 견본으로 넷 모두 「칸을 채우면」 없이 선다 · 걸음마다 캐릭터 한 줄
-     [3] 숫자가 10장과 같다 — 새 창의 남는 돈 · 빈칸이 같은 숫자로 연 10장의 3장 · 5장과 같다 · 고른 목표 순서가 10장까지 간다
+     [3] 숫자가 10장과 같다(옛 계산기 메뉴가 아직 10장을 엽니다) — 새 창의 남는 돈 · 빈칸이 같은 숫자로 연 10장의 3장 · 5장과 같다 · 고른 목표 순서가 10장까지 간다
      [4] 지어내지 않는다 — 만원 칸에 원을 적으면 알리고 몰래 안 고친다 · 「모름」 은 0 이 아니라 빈칸 · 비면 「채우면」
      [5] 칸을 적는 동안 포커스가 안 날아간다(결과만 다시 그림)
      [6] 옛 계산기 — 「🆕 새 계산기」 단추가 그 숫자를 들고 새 창을 연다 · 새 창의 「선배 도구」 가 옛 창의 그 칸을 연다
+     [8] 판 X687 「발표 덱도 다 풀어서 … 더욱 쉽게 … 각 창마다 이미지 모두 정리해서 띄어줘」 — 10장 열 장이 네 걸음에 다 풀려 있다 ·
+         걸음 단추 · 칸 묶음 · 목표 · 카드 · 캐릭터 줄마다 그림 · 카드마다 쉬운 물음(?) · 「보여 주기」 가 같은 카드를 차례로 한 장씩
+         (← → · Esc · 메모 숨김 · 손잡이를 돌리면 보여 주기도 다시 셈) · 따로 덱을 열지 않는다
      [7] 폰(390) — 네 걸음 모두 옆으로 안 샌다 · 누를 것 44px 이상 · 인쇄는 칸을 숨기고 결과만
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -49,17 +52,45 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   is(st[0].inp === 4 && st[1].inp === 10 && st[2].inp === 0 && st[3].inp === 0, `칸은 그 걸음에 필요한 것만 — 목표 ${st[0].inp} · 진단 ${st[1].inp} · 처방 ${st[2].inp} · 실행 ${st[3].inp}`);
 
   console.log('[3] 숫자가 10장과 같다');
-  const nc = await p.evaluate(() => { const c = APEX_FP.calc(ctx()); go(1); return { left: c.left, gap: c.gap, txt: document.querySelector('.pane.on .res').innerText.replace(/\s+/g, ' '), url: deckUrl() }; });
+  const nc = await p.evaluate(() => { const c = APEX_FP.calc(ctx()); go(1); return { left: c.left, gap: c.gap, txt: document.querySelector('.pane.on .res').innerText.replace(/\s+/g, ' '), }; });
   is(nc.left === 80 && Math.round(nc.gap) === 143 && /매달 80만원이 남아요/.test(nc.txt) && /143만원/.test(nc.txt), `진단 — 남는 ${nc.left} · 빈칸 ${Math.round(nc.gap)} (500 − 340 − 80 · 250 − 107)`);
   /* 고른 목표가 주소로 10장에 가서, 새 창의 실행 걸음과 10장의 실행 장이 같은 첫 줄을 낸다 */
   const mine = await p.evaluate(() => { S.goals = ['retire', 'house']; paint(); go(3); return document.querySelector('.pane.on section[data-slide="9"]').innerText.replace(/\s+/g, ' '); });
-  const url = await p.evaluate(() => deckUrl());
+  const url = await p.evaluate(() => { const x = ctx(), q = new URLSearchParams({ grp:'재무', track:'fp' }); Object.keys(x).forEach(k => { if (x[k] != null && x[k] !== '') q.set(k, k === 'goals' ? x[k] : Math.round(x[k])); }); return '상담덱.html?' + q; });
   const d = await open('app/재무설계/' + url);
   const dk = await d.evaluate(() => { const t = []; [2, 4, 9].forEach(i => { open_('fp', i); t.push(document.getElementById('main').innerText.replace(/\s+/g, ' ')); }); return { t, goals: ctx.goals }; });
   is(/매달 80만원이 남아요/.test(dk.t[0]) && /143만원/.test(dk.t[1]), '같은 숫자로 연 10장의 3장 · 5장이 새 창과 같다(남는 80 · 빈칸 143)');
   const first = t => (t.match(/1 ([^ ]+ [^ ]+)/) || [])[1];
   is(dk.goals === 'retire,house' && first(dk.t[2]) && first(dk.t[2]) === first(mine), `고른 목표 순서가 10장 실행 장까지 같이 간다 — ${dk.goals} · 첫 줄 「${first(mine)}」`);
   await d.close();
+
+  console.log('[8] 덱을 풀어 쉽게 · 그림');
+  const im = await p.evaluate(() => { const ic = APEX_REPORT_ICONS, isI = e => !!e && Object.values(ic).includes(e.src);
+    const slides = [].concat(...STEPS.map(s => s.slides)).sort((a, b) => a - b).join(','), out = [];
+    for (let i = 0; i < 4; i++) { go(i); const m = document.querySelector('.pane.on');
+      out.push({ cards: [...m.querySelectorAll('section.cd')].map(c => ({ im: isI(c.querySelector('.cd-h img.cd-im')), q: /\?$/.test(c.querySelector('.cd-q h3').textContent.trim()) || /봐요$/.test(c.querySelector('.cd-q h3').textContent.trim()), note: !!c.querySelector('.cd-note') })),
+        heads: [...m.querySelectorAll('.inp h4')].filter(h => !/마음 쓰이는/.test(h.textContent) && !/지표 여섯/.test(h.textContent)).map(h => isI(h.querySelector('img'))), say: isI(m.querySelector('.say img')) }); }
+    return { slides, n: APEX_FP.n, steps: [...document.querySelectorAll('#steps .step')].map(b => isI(b.querySelector('img'))), goals: (go(0), [...document.querySelectorAll('.goal')].map(b => isI(b.querySelector('b img')))), out,
+      deck: /상담덱\.html|show10|<iframe/.test(document.documentElement.outerHTML) }; });
+  const cards = [].concat(...im.out.map(o => o.cards));
+  is(im.slides === [...Array(im.n).keys()].join(','), `10장 열 장이 네 걸음에 다 풀려 있다 — ${im.slides}`);
+  is(im.steps.length === 4 && im.steps.every(Boolean) && im.goals.length === 6 && im.goals.every(Boolean), '걸음 단추 넷 · 목표 여섯에 그림');
+  is(cards.length === im.n && cards.every(c => c.im), `카드 ${cards.length}장마다 3D 그림`);
+  is(im.out.every(o => o.say && o.heads.every(Boolean)), '걸음마다 캐릭터 줄 · 칸 묶음 머리에 그림');
+  is(cards.every(c => c.q), '카드 머리가 고객이 묻는 쉬운 말(물음)');
+  is(cards.every(c => c.note), '카드마다 설계사 메모 「🗣 먼저 물어보기」');
+  is(!im.deck, '따로 덱(상담덱 · iframe)을 열지 않는다 — 같은 창의 「보여 주기」');
+  await p.evaluate(() => go(1)); await p.click('.top .tb.pri'); await p.waitForTimeout(200);
+  const sh0 = await p.evaluate(() => ({ open: !!document.getElementById('show'), n: document.querySelector('.sh-n').textContent, i: document.querySelector('#show section.cd').dataset.slide, note: getComputedStyle(document.querySelector('#show .cd-note')).display, inp: !document.querySelector('#show input:not([data-knob])') }));
+  is(sh0.open && sh0.n === `3 / ${im.n}` && sh0.i === '2', `보여 주기가 지금 걸음(② 진단)의 첫 카드에서 열린다 — ${sh0.n} · ${sh0.i}장`);
+  is(sh0.note === 'none' && sh0.inp, '보여 주기에는 설계사 메모 · 입력 칸이 안 보인다');
+  const seq = []; for (let j = 0; j < im.n; j++) { seq.push(await p.evaluate(() => document.querySelector('#show section.cd').dataset.slide)); await p.keyboard.press('ArrowRight'); }
+  is(seq.join(',') === ['2', '3', '4', '5', '6', '7', '8', '9', '9', '9'].join(','), '→ 로 진단부터 실행까지 차례로 넘어간다(끝에서 멈춤) — ' + seq.join(','));
+  await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100);
+  const kb = await p.evaluate(() => { const k = document.querySelector('#show [data-knob="r"]'); if (!k) return 'no-knob'; const before = document.querySelector('#show section.cd').innerText; k.value = '7'; k.dispatchEvent(new Event('input', { bubbles: true })); k.dispatchEvent(new Event('change', { bubbles: true })); return before !== document.querySelector('#show section.cd').innerText; });
+  is(kb === true, '보여 주기에서 금리를 바꾸면 그 자리에서 다시 셈한다(7장 집 · 대출) — ' + kb);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  is(await p.evaluate(() => !document.getElementById('show') && !document.body.classList.contains('showing')), 'Esc 로 닫힌다');
 
   console.log('[4] 지어내지 않는다');
   await p.evaluate(() => go(1));
@@ -114,5 +145,5 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   is(errs.length === 0, '안 터졌다' + (errs.length ? ' — ' + errs[0] : ''));
   await b.close();
   if (bad.length) { console.error(`\n✗ check-newcalc — 고칠 자리 ${bad.length}곳`); process.exit(1); }
-  console.log('\n✓ check-newcalc — 새 계산기가 네 걸음으로 서고, 숫자는 10장과 한 곳에서 나옵니다');
+  console.log('\n✓ check-newcalc — 새 계산기가 네 걸음으로 서고, 10장이 그 안에 풀려 그림과 함께 섭니다');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -3023,7 +3023,9 @@ function finShowRow(row,sh){
     row.appendChild(b);
   });
 }
-function finShow(i){ apexOpenModal(ezDeckUrl()+'&track=fp'+(i>0?'&i='+i:'')); }
+/* 판 X687 — 사장님 말씀 「발표 덱도 다 풀어서 다시 만들어줘」. 보여 줄 자료는 이제 따로 덱(상담덱)이 아니라
+   새 계산기 창 안의 같은 카드를 「보여 주기」 로 엽니다(그 장에서 · 이 계산기 숫자 그대로 · ncUrl 한 곳) */
+function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'show='+(i>0?i:0)); }
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
@@ -10177,7 +10179,7 @@ function apexPresent(track, presentMode){
    닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
 var EZ_URL='재무설계/쉬운계산기_목업.html';
 function ezOpen(){ apexOpenModal(EZ_URL); }
-/* 🆕 상담 덱 (판 X681) — 이 계산기의 숫자를 주소로 넘깁니다. 빈 칸은 안 넘깁니다(덱이 「칸을 채우면」 이라고 말합니다 · 1번).
+/* 🆕 상담 덱 (판 X688) — 이 계산기의 숫자를 주소로 넘깁니다. 빈 칸은 안 넘깁니다(덱이 「칸을 채우면」 이라고 말합니다 · 1번).
    소득 · 생활비는 계산기의 셈(finCore) 그대로 — 쉬운 상담이 읽는 것과 같은 정의입니다 */
 var EZ_DECK='재무설계/상담덱.html';
 function ezDeckUrl(){
@@ -10320,7 +10322,7 @@ function apexPickTrack(){
     return;
   }
   var h='<div class="tk-h">어느 트랙으로 발표할까요</div>'+
-    /* 판 X681 — 새 상담 덱(일곱 트랙 × 다섯 장)을 맨 위에. 아래 옛 트랙 다섯은 그대로 둡니다(길은 안 지운다 · 6번) */
+    /* 판 X688 — 새 상담 덱(일곱 트랙 × 다섯 장)을 맨 위에. 아래 옛 트랙 다섯은 그대로 둡니다(길은 안 지운다 · 6번) */
     '<button type="button" class="tk tk-new" data-new="1"><span class="n">🆕 상담 덱 — 일곱 트랙</span>'+
     '<span class="w">연금 · 주택자금 · 투자 · 배당주 · 달러 · 교육 · 쿠폰 — 질문 · 현실 · 원리 · 고객님 숫자 · 해답 다섯 장</span></button>'+
     '<label class="tk-inf">발표 물가상승률 <input id="apexInf" type="number" step="0.1" min="0" max="15" value="'+apexInf()+'"> %</label>';
