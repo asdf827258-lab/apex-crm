@@ -1363,5 +1363,34 @@ console.log('\n[X676] ⚠ 고객 정보 정리 안 됨 — 자비스 알람 (사
   is(!/GAP[^\n]*setItem|gapSeen[^\n]*setItem/.test(SRC), '알림은 저장 안 함 · 새 서버 부름 없음(위 [6] 이 같이 잼)');
 }
 
+console.log('\n[X682] 👵 기고객도 빈칸 알림 (사장님 고름 2026-12-02 「기고객도 빈칸 알림」)');
+{
+  const OK = { id: 'g2', who: 'me', name: '김두리', stage: 'TA', phone: '010-1234-5678' };
+  const CL = [
+    { id: 'c1', advisor_id: 'me', name_masked: '홍순자', phone: '', birth_year: null },        /* 📵 · 🎂 */
+    { id: 'c2', advisor_id: 'me', name_masked: '홍영감', phone: '010-2222-3333', birth_year: 1950 },   /* 🗓 기록 없음 */
+    { id: 'c3', advisor_id: 'me', name_masked: '홍옛날' },                                         /* 옛 서버 — 칸이 없음 = 모름 */
+    { id: 'c4', advisor_id: 'you', name_masked: '남의분', phone: '', birth_year: null },        /* 남의 고객 */
+    { id: 'c5', advisor_id: 'me', name_masked: '홍번호', phone: '', birth_year: 1970 }          /* 고객 창 번호는 없지만 CM_BASE 번호 있음 */
+  ];
+  const put = (X, osc) => Object.assign(X.g, { OSC: osc, CM_BASE: { c5: { ph: '010-5555-6666' } }, cmName: c => c.name_masked,
+    mcalMine: L => L.filter(x => !x.who || x.who === 'me'), hmQPromise: () => [{ id: 'c2', pk: 'never' }, { id: 'c1', pk: 'over' }],
+    osOpenClient: () => {} });
+  let X = box({ apex_home_v2: '1' }, '', { db: [OK] }); put(X, { loaded: true, list: CL });
+  X.g.HOME_V2.apply(dyn(X)); let h = X.els.hv2.innerHTML;
+  const G = X.g.HOME_V2.gaps(), sig = G.G.map(q => q.k + ':' + q.L.map(r => r.id).join('+')).join(',');
+  is(G.n === 2 && sig === 'cphone:c1,cby:c1,cnever:c2', '기고객 세 갈래(번호 · 출생년도 · 연락 기록) — 옛 서버 칸 없음 · 남의 고객 · CM_BASE 번호 있는 분은 안 셈 ← ' + sig + ' · ' + G.n + '명');
+  is(/⚠ 고객 정보 정리 안 됨 2명/.test(h) && /기고객 번호 없음 1명 · 기고객 출생년도 없음 1명 · 기고객 연락 기록 없음 1명/.test(h), '챙기는 중 빨간 줄 · 자비스 말풍선에 기고객도 같이');
+  X.g.HOME_V2.jvGap(); let t = ((X.els.hv2Sheet || {}).innerHTML || '').replace(/&#39;/g, "'");
+  is(/📵 기고객 번호 없음 <small>1명/.test(t) && /<span class="gpw">기고객<\/span> 홍순자님/.test(t) && /osOpenClient\(\\?'c1\\?'\)/.test(t) && !/HOME_V2\.crm\(\\?'c1/.test(t),
+    '시트 — 기고객 줄은 「기고객」 딱지 · 누르면 그분 고객 창(osOpenClient · 배정 DB 창 아님)');
+  X = box({ apex_home_v2: '1' }, '', { db: [OK] }); put(X, { loaded: false, list: null });
+  X.g.HOME_V2.apply(dyn(X));
+  is(X.g.HOME_V2.gaps().n === 0 && X.g.HOME_V2.gaps().G.length === 0, '명단을 아직 못 읽었으면 기고객 갈래는 안 섬(모름 · 지어내지 않음)');
+  X = box({ apex_home_v2: '1' }, '', { db: [OK] }); put(X, { loaded: true, err: '네트워크 오류', list: [] });
+  X.g.HOME_V2.apply(dyn(X)); X.g.HOME_V2.jv(); t = (X.els.hv2Sheet || {}).innerHTML || '';
+  is(/고객 365일 명단을 못 읽었어요/.test(t) && /기고객 빈칸은 못 셌어요/.test(t), '명단을 못 읽었으면 시트에 그렇다고 한 줄');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
 process.exit(bad ? 1 : 0);
