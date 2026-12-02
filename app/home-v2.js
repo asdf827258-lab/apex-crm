@@ -1118,9 +1118,10 @@
   /* 🎯 판 X592 — 사장님 말씀 「오늘의 미션과 지금 이분을 합쳐서 효율적인 방안을 만들자」:
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
+  var MIS_JV = false;  /* 판 X668 — 🛰 챙기는 중을 미션 카드 안에 세웠나(세웠으면 오른쪽에 또 안 세움) */
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
-    MIS_ALL = null;
+    MIS_ALL = null; MIS_JV = false;
     if (typeof g.hmMsCk !== 'function' || !T(function () { return g.CK_ITEMS.day.length; }, 0)) return '';
     var S = MIS.map(misState), n = S.filter(function (x) { return x.done; }).length, all = n === MIS.length;
     /* 🎯 판 X599 — 미션 수(0/5)만으로는 <b>하루가 얼마나 남았는지</b> 모릅니다.
@@ -1157,7 +1158,11 @@
     /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
     h += part(actHtml);
     MIS_ALL = all;
-    return h + '<div class="mis-now">' + railHtml(L) + '</div></div>';
+    /* 🛰 판 X668 — 사장님 고름 (2026-12-01) 「챙기는 중 → 미션 안으로」(12차 시안 거둠 중 하나만).
+       따로 서던 한 칸을 미션 카드 <b>맨 아래</b>로 — 칸 안 모양 · 누르면 여는 시트는 그대로이고 자리만 옮깁니다.
+       ★ 부르는 차례도 그대로(지금 이분 다음) · 못 세우면(미션을 못 세우는 판) 예전처럼 오른쪽에 섭니다 — 길은 안 지웁니다 (6번). */
+    var now = '<div class="mis-now">' + railHtml(L) + '</div>', jv = part(jvHtml); MIS_JV = !!jv;
+    return h + now + jv + '</div>';
   }
   function misSheet(i) {
     jvFresh();
@@ -2191,7 +2196,7 @@
     var sh = shortOn();
     return topHtml() + (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
       '<div class="hv2-g"><div class="hv2-c">' + (part(function () { return misHtml(L); }) || railHtml(L)) +
-      '</div><div class="hv2-c">' + (sh ? '' : mb(monHtml())) + mb(fold('steps', stepsHtml())) + mb(jvHtml()) +
+      '</div><div class="hv2-c">' + (sh ? '' : mb(monHtml())) + mb(fold('steps', stepsHtml())) + (MIS_JV ? '' : mb(jvHtml())) +
       (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)) + fold('road', roadHtml()) + (MIS_ALL === null ? eveHtml(L) : '') + menuHtml()) + '</div></div>' +
       dockHtml() + jvbHtml();
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
