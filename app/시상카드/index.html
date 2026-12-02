@@ -84,7 +84,9 @@ var TIERS = [
    bg:['#64399f','#301858','#0f0522'], num:'#e6d4f6', metal:['#3d2a55','#8a6fae','#dcc6f2','#fff7ff','#b596d6','#5e4580','#e8d6fa','#ffffff','#9d80c2'],
    ink:'#fdf8ff', sub:'#d9c3f2', spark:'240,225,255', sheen:'225,200,255'},
   {w:400, en:'BLACK DIAMOND', name:'블랙다이아', dark:true,
-   bg:['#3a3a42','#141418','#020203'], num:'#ecc066', metal:GOLD, ink:'#ffffff', sub:'#ecd39a', spark:'255,248,225', sheen:'255,255,255'}
+   /* 금 말고 실버로 전부 — 숫자·로고·테·이름표 (2026-12-02 사장님) */
+   bg:['#3a3a42','#141418','#020203'], num:'#e6e9ee', metal:['#34373e','#868d97','#d8dce2','#ffffff','#b3b9c2','#5a6069','#e4e7ec','#ffffff','#98a0aa'],
+   ink:'#ffffff', sub:'#cfd4dc', spark:'236,241,250', sheen:'255,255,255'}
 ];
 
 /* 주수 → 단계. 50주 미만은 첫 단계, 400주 이상은 마지막 단계. 이 질문에 답하는 곳은 여기 하나. */
@@ -336,7 +338,7 @@ var SW=2208, SH=1880, SS=1.5;
 function drawSheet(out, d){
   out.width=SW*SS; out.height=SH*SS;
   var x=ctx(out); x.setTransform(SS,0,0,SS,0,0);
-  var TOP=TIERS[TIERS.length-1];
+  var TOP={metal:GOLD, num:'#ecc066', dark:true};   /* 한 장 머리글은 금 — 400주가 실버가 된 뒤로 따로 둔다 */
   var g=x.createRadialGradient(SW/2,260,40,SW/2,SH/2,SW*.75);
   g.addColorStop(0,'#26262c'); g.addColorStop(.55,'#121215'); g.addColorStop(1,'#040405');
   x.fillStyle=g; x.fillRect(0,0,SW,SH);
