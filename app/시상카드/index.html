@@ -409,7 +409,7 @@ function drawStory(out, d){
 
 /* 사진 자리 — 스토리(A)·배너(B) 함께 쓴다. 크기·높이는 막대(%·±)로 기본값에서 옮긴다 */
 function photoSlot(x, T, W, H, d, basePw, baseTop, cx){
-  var pw=basePw*(d.pz||100)/100, top=baseTop+(d.po||0); cx=cx||W/2;   /* cx — 사진 가운데 (C 는 오른쪽) */
+  var pw=basePw*(d.pz||100)/100, top=baseTop+(d.po||0); cx=(cx||W/2)-(d.hx||0)*pw;   /* cx — 사진 가운데 (C 는 오른쪽) · hx — 얼굴이 사진 가운데서 벗어난 만큼(폭 대비) 되돌려 얼굴을 가운데로 */
   var hl=x.createRadialGradient(cx,top+pw*.36,20,cx,top+pw*.44,pw*.85);
   hl.addColorStop(0,rgba(T.dark?T.spark:'255,255,255',T.dark?.30:.75)); hl.addColorStop(1,rgba(T.dark?T.spark:'255,255,255',0));
   x.fillStyle=hl; x.fillRect(0,top-200,W,H-top+200);
