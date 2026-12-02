@@ -1392,5 +1392,43 @@ console.log('\n[X682] 👵 기고객도 빈칸 알림 (사장님 고름 2026-12-
   is(/고객 365일 명단을 못 읽었어요/.test(t) && /기고객 빈칸은 못 셌어요/.test(t), '명단을 못 읽었으면 시트에 그렇다고 한 줄');
 }
 
+console.log('\n[X683] 📋 빈칸을 단계별로 가름 — 「지금 이분」 에 연결 (사장님 말씀 2026-12-02 「이걸 분류해서 오늘 할일에 띄어서 연결하고 싶은데 오늘이분? 거기에 맞추어서」)');
+{
+  const DBQ = [
+    { id: 'q1', who: 'me', name: '김하나', stage: '미접촉', phone: '' },                                 /* ☎️ TA · 📵 */
+    { id: 'q2', who: 'me', name: '김두리', stage: 'TA', phone: '010-1234-5678' },                       /* 정상 */
+    { id: 'q3', who: 'me', name: '김세나', stage: 'AP', phone: '010', appt: '', region: '', dong: '' }, /* 🤝 AP · 📅 + 🏘 (한 분) */
+    { id: 'q4', who: 'me', name: '김네나', stage: '계약완료', cAt: '', pAt: '' },                      /* 📜 증권전달 · 📜 */
+    { id: 'q5', who: 'me', name: '김다섯', stage: 'PC', region: '', dong: '' }                          /* 📝 PC · 🏘 */
+  ];
+  const CL = [{ id: 'c1', advisor_id: 'me', name_masked: '홍순자', phone: '', birth_year: 1950 }];    /* ✍️ CS · 기고객 📵 */
+  const put = (X) => { X.g.AR.loaded = true; X.g.AR.calls = []; Object.assign(X.g, { OSC: { loaded: true, list: CL }, CM_BASE: {}, cmName: c => c.name_masked,
+    mcalMine: L => L, hmQPromise: () => [], osOpenClient: () => {}, msN: () => 10,
+    CK_ITEMS: { day: [['d4', '전화 10통', '', '', ''], ['d6', '통화 결과', '', '', ''], ['d9', '내일 자료', '', '', ''], ['d10', 'SNS', '', '', '']] } }); };   /* 미션 카드가 서야 📋 단계별이 섬 */
+  let X = box({ apex_home_v2: '1' }, '', { db: DBQ }); put(X);
+  X.g.HOME_V2.apply(dyn(X)); let h = X.els.hv2.innerHTML;
+  const chip = k => ((h.split('<div class="stm-r">')[1] || '').split('</button>').filter(b => b.indexOf(k) >= 0)[0] || '');
+  is(/⚠ 빈칸 1/.test(chip('TA')) && /⚠ 빈칸 1/.test(chip('AP')) && /⚠ 빈칸 1/.test(chip('증권전달')) && /⚠ 빈칸 1/.test(chip('PC')) && /⚠ 빈칸 1/.test(chip('CS')),
+    '단계 칸 다섯에 「⚠ 빈칸 N」 — 미접촉→TA · AP · 계약완료→증권전달 · PC · 기고객→CS (두 칸 빈 AP 분도 1명)');
+  is(/정보 빈칸 5분/.test(h) && /class="gap/.test(h), '📋 단계별 머리에 「정보 빈칸 5분」 · 칸 테두리 표시');
+  X.g.HOME_V2.stm('ap'); h = X.els.hv2.innerHTML;
+  const gb = (h.split('id="hv2StmGap"')[1] || '').split('<div class="stmL')[0] || '';
+  is(/AP 고객 정보 빈칸 1분/.test(gb) && /김세나님/.test(gb) && /📅 약속 날짜 없음 · 🏘 동네 없음/.test(gb) && !/김하나|김다섯|홍순자/.test(gb),
+    'AP 를 누르면 「지금 이분」 밑에 그 단계 빈칸만 · 한 분이 두 칸 비면 한 줄에 둘 다');
+  is(/HOME_V2\.crm\(\\?'q3\\?'/.test(gb.replace(/&#39;/g, "'")), '이름을 누르면 그분 고객 창(채우는 곳)');
+  X.g.HOME_V2.stm('cs'); h = X.els.hv2.innerHTML;
+  is(/홍순자님/.test(h) && /osOpenClient\(\\?'c1/.test(h.replace(/&#39;/g, "'")), 'CS 를 누르면 기고객 빈칸도 · 누르면 고객 365일 창');
+  X.g.HOME_V2.jvGap(); let t = ((X.els.hv2Sheet || {}).innerHTML || '').replace(/&#39;/g, "'");
+  is(/class="gpk"/.test(t) && /HOME_V2\.stmGo\(\\?'ta\\?'\)">☎️ TA 1/.test(t) && /HOME_V2\.stmGo\(\\?'pdel\\?'\)">📜 증권전달 1/.test(t) && /stmGo\(\\?'cs\\?'\)">✍️ CS 1/.test(t),
+    '자비스 시트 빈칸 묶음에 「오늘 단계별로」 칩 — 누르면 그 단계 지금 이분으로');
+  X.g.HOME_V2.stmGo('pdel'); X.g.HOME_V2.stmGo('pdel'); h = X.els.hv2.innerHTML;
+  is(/증권전달 고객 정보 빈칸 1분/.test(h) && /김네나님/.test(h), '칩은 눌러도 다시 눌러도 그 단계로(되풀어지지 않음)');
+  X = box({ apex_home_v2: '1' }, '', { db: [DBQ[1]] }); put(X); X.g.OSC.list = [];
+  X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
+  is(!/⚠ 빈칸|정보 빈칸/.test(h), '빈칸이 없으면 단계 칸에도 안 붙음(지어내지 않음)');
+  is(/function stmGap\(k\) \{\s*var Gp = T\(jvGaps/.test(SRC) && !/setItem/.test(SRC.slice(SRC.indexOf('function stmKeyOf'), SRC.indexOf('function stmGapHtml'))),
+    '세는 자는 jvGaps 하나(새로 안 셈) · 저장 없음');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
 process.exit(bad ? 1 : 0);
