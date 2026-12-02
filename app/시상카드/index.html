@@ -50,7 +50,7 @@ input[type=range]{padding:0;border:0}
     <label>머리말</label>
     <input id="fHead" value="3W">
     <label>디자인</label>
-    <div class="fmt" id="styleBtns"><button data-s="A" class="on">A 유리 카드</button><button data-s="B">B 세로 배너</button></div>
+    <div class="fmt" id="styleBtns"><button data-s="A" class="on">A 유리 카드</button><button data-s="B">B 세로 배너</button><button data-s="C">C 좌우</button></div>
     <label>모양</label>
     <div class="fmt" id="fmtBtns"><button data-f="card" class="on">카드 4:5</button><button data-f="story">스토리 9:16</button></div>
     <div id="photoBox" hidden>
@@ -60,7 +60,7 @@ input[type=range]{padding:0;border:0}
       <input id="fPw" type="range" min="60" max="150" step="1" value="100">
       <label>사진 위아래 <span id="vPy"></span></label>
       <input id="fPy" type="range" min="-300" max="300" step="5" value="0">
-      <label>바탕 ON TOP 로고 크기 (B) <span id="vWz"></span></label>
+      <label>바탕 ON TOP 로고 크기 (B·C) <span id="vWz"></span></label>
       <input id="fWz" type="range" min="50" max="160" step="1" value="100">
     </div>
     <div class="btns">
@@ -408,24 +408,24 @@ function drawStory(out, d){
 }
 
 /* 사진 자리 — 스토리(A)·배너(B) 함께 쓴다. 크기·높이는 막대(%·±)로 기본값에서 옮긴다 */
-function photoSlot(x, T, W, H, d, basePw, baseTop){
-  var pw=basePw*(d.pz||100)/100, top=baseTop+(d.po||0);
-  var hl=x.createRadialGradient(W/2,top+pw*.36,20,W/2,top+pw*.44,pw*.85);
+function photoSlot(x, T, W, H, d, basePw, baseTop, cx){
+  var pw=basePw*(d.pz||100)/100, top=baseTop+(d.po||0); cx=cx||W/2;   /* cx — 사진 가운데 (C 는 오른쪽) */
+  var hl=x.createRadialGradient(cx,top+pw*.36,20,cx,top+pw*.44,pw*.85);
   hl.addColorStop(0,rgba(T.dark?T.spark:'255,255,255',T.dark?.30:.75)); hl.addColorStop(1,rgba(T.dark?T.spark:'255,255,255',0));
   x.fillStyle=hl; x.fillRect(0,top-200,W,H-top+200);
   if(d.photo){
     var ph=pw*d.photo.height/d.photo.width;
     x.save(); x.imageSmoothingQuality='high'; x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(80,50,20,.25)'; x.shadowBlur=40; x.shadowOffsetY=10;
-    x.drawImage(d.photo,(W-pw)/2,top,pw,ph); x.restore();
+    x.drawImage(d.photo,cx-pw/2,top,pw,ph); x.restore();
   } else {
     /* 사진이 없으면 자리만 — 지어낸 얼굴은 넣지 않는다 */
     var u=pw/730;
     x.save(); x.globalAlpha=T.dark?.18:.22; x.fillStyle=T.dark?'#fff':T.metal[0];
-    x.beginPath(); x.ellipse(W/2,top+190*u,130*u,165*u,0,0,7); x.fill();
-    x.beginPath(); x.moveTo(W/2-400*u,H); x.bezierCurveTo(W/2-400*u,top+430*u,W/2-180*u,top+390*u,W/2,top+390*u); x.bezierCurveTo(W/2+180*u,top+390*u,W/2+400*u,top+430*u,W/2+400*u,H); x.fill();
+    x.beginPath(); x.ellipse(cx,top+190*u,130*u,165*u,0,0,7); x.fill();
+    x.beginPath(); x.moveTo(cx-400*u,H); x.bezierCurveTo(cx-400*u,top+430*u,cx-180*u,top+390*u,cx,top+390*u); x.bezierCurveTo(cx+180*u,top+390*u,cx+400*u,top+430*u,cx+400*u,H); x.fill();
     x.restore();
-    x.textAlign='center'; x.font='700 34px "Noto Sans KR"'; x.fillStyle=T.sub; x.fillText('사진을 넣어 주세요', W/2, Math.min(H-110, top+700*u));
-    x.font='400 24px "Noto Sans KR"'; x.fillText('배경을 뺀 PNG(누끼)가 제일 곱습니다', W/2, Math.min(H-65, top+745*u));
+    x.textAlign='center'; x.font='700 34px "Noto Sans KR"'; x.fillStyle=T.sub; x.fillText('사진을 넣어 주세요', cx, Math.min(H-110, top+700*u));
+    x.font='400 24px "Noto Sans KR"'; x.fillText('배경을 뺀 PNG(누끼)가 제일 곱습니다', cx, Math.min(H-65, top+745*u));
   }
   /* 아래로 스며들기 — 사진 끝이 칼로 자른 듯 보이지 않게 */
   var fd=x.createLinearGradient(0,H-260,0,H);
@@ -532,9 +532,70 @@ function sideRules(x, cx, y, inner, len, T, dot){
   x.restore();
 }
 
+
+/* ── 디자인 C · 좌우 — 위에 「3W 250주」 한 줄, 아래 왼쪽에 이름 · 오른쪽에 사진 (2026-12-02 사장님) ── */
+var LAYOUT_C={
+  story:{H:1920, ap:[140,120], inf:[240,118], on:[44,296], w3:[190,520], rule:580, col:[80,410], org:[42,840], nm:[128,990], role:[52,1064], cg:1130, line:[790,1160], ph:[780,640,700], wm:[1000,360,1390]},
+  card: {H:1350, ap:[110,52],  inf:[180,38],  on:[36,186], w3:[150,338], rule:384, col:[76,370], org:[34,478], nm:[100,600], role:[44,662], cg:724, line:[436,752],  ph:[640,412,720], wm:[880,340,1030]}
+};
+function drawC(out, d){
+  var T=tierOf(d.weeks), L=LAYOUT_C[d.fmt==='story'?'story':'card'], W=1080, H=L.H;
+  out.width=W*K; out.height=H*K;
+  var x=ctx(out); x.setTransform(1,0,0,1,0,0);
+  x.drawImage(drawBg(T,W,H),0,0); x.scale(K,K);
+  /* 바탕 ∞ — 왼쪽 아래에서 사진 뒤로 */
+  wmInf(x, T, L.wm[1], L.wm[2], L.wm[0]*(d.wz||100)/100);
+  /* 은테 두 줄 */
+  var sv=bands(x.createLinearGradient(0,0,W,H), SILVER);
+  x.save(); x.strokeStyle=sv; x.lineWidth=3; rrect(x,26,26,W-52,H-52,40); x.stroke();
+  x.globalAlpha=.6; x.lineWidth=1.2; rrect(x,40,40,W-80,H-80,30); x.stroke(); x.restore();
+  /* 위 — 마크 · ∞ · ON TOP */
+  put(x, foil(apMask(L.ap[0]),T,{depth:3,blur:5,ang:100}), W-58-L.ap[0]/2, L.ap[1]);
+  var im=IMG.inf, iw=L.inf[0], ih=iw*im.height/im.width;
+  var m=cv(iw*K, ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
+  put(x, foil(m,T,{depth:3,blur:6,ang:95}), W/2, L.inf[1]);
+  var ot=textMask([{t:'ON TOP', font:'700 '+(L.on[0]*K)+'px "Cormorant Garamond"', size:L.on[0]*K}], L.on[0]*.42*K);
+  put(x, foil(ot,T,{depth:2,blur:5,flat:T.num}), W/2+L.on[0]*.2, L.on[1]-ot.base/K);
+  sideRules(x, W/2, L.on[1]-L.on[0]*.33, ot.width/K/2+18, 150, T, true);
+  /* 3W 250주 — 한 줄, 은테 */
+  var head=(d.head||'3W')+' '+d.weeks, sz=L.w3[0];
+  var parts=function(z){ return [{t:head+' ', font:'900 '+(z*K)+'px "Cinzel"', size:z*K},{t:'주', font:'900 '+(z*.92*K)+'px "Noto Serif KR"', size:z*K}]; };
+  var nm=textMask(parts(sz), 2*K);
+  while(nm.width/K>900 && sz>80){ sz-=6; nm=textMask(parts(sz), 2*K); }
+  put(x, rimFoil(nm,T,{rim:5,depth:9,blur:13,flat:T.num}), W/2, L.w3[1]-nm.base/K);
+  diamondRule(x, W/2, L.rule, 300, 0, bands(x.createLinearGradient(0,0,W,0),T.metal), T, true);
+
+  /* 사진 (오른쪽) — 글보다 먼저, 글이 위에 선다 */
+  photoSlot(x, T, W, H, d, L.ph[0], L.ph[1], L.ph[2]);
+
+  /* 왼쪽 — 세로 금선 · 소속 · 이름 · 직책 · CONGRATULATIONS */
+  var X0=L.col[0], MW=L.col[1]-12;
+  var lg=x.createLinearGradient(0,L.line[0],0,L.line[1]); lg.addColorStop(0,rgba(hex2rgb(T.num),0)); lg.addColorStop(.25,T.num); lg.addColorStop(.75,T.num); lg.addColorStop(1,rgba(hex2rgb(T.num),0));
+  x.fillStyle=lg; x.fillRect(X0-22, L.line[0], 2, L.line[1]-L.line[0]);
+  x.textAlign='left'; x.fillStyle=T.ink;
+  var sh=function(){ x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?10:0; x.shadowOffsetY=T.dark?3:1.5; };
+  /* 소속 — 길면 두 줄 */
+  x.save(); sh(); x.font='700 '+L.org[0]+'px "Noto Sans KR"';
+  var org=d.org||'', lines=[org];
+  if(x.measureText(org).width>MW && org.indexOf(' ')>0){ var cut=org.lastIndexOf(' '); lines=[org.slice(0,cut), org.slice(cut+1)]; }
+  lines.forEach(function(t,i){ var z=L.org[0]; do{ x.font='700 '+z+'px "Noto Sans KR"'; if(x.measureText(t).width<=MW) break; z-=2; }while(z>22);
+    x.fillText(t, X0, L.org[1]+(i-(lines.length-1))*L.org[0]*1.3); });
+  x.restore();
+  /* 이름 — 칸에 맞춰 줄인다 */
+  var ns=L.nm[0]; do{ x.font='900 '+ns+'px "Noto Sans KR"'; if(x.measureText(d.name).width<=MW) break; ns-=4; }while(ns>50);
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.6)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?16:10; x.shadowOffsetY=6;
+  x.fillStyle=T.ink; x.fillText(d.name, X0-4, L.nm[1]); x.restore();
+  if(d.role){ x.save(); sh(); x.font='700 '+L.role[0]+'px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.letterSpacing='4px'; x.fillText(d.role, X0, L.role[1]); x.restore(); }
+  var cgs=d.fmt==='story'?20:17;
+  var cg=textMask([{t:'CONGRATULATIONS', font:'600 '+(cgs*K)+'px "Cinzel"', size:cgs*K}], cgs*.45*K);
+  var cgc=foil(cg,T,{depth:0,blur:3,flat:T.num}); x.drawImage(cgc, X0-10*K/K - cgc.pad/K, L.cg-cg.base/K-cgc.pad/K, cgc.width/K, cgc.height/K);
+
+  [[905,L.w3[1]-L.w3[0]*.75,30],[150,L.w3[1]-L.w3[0]*.15,24],[980,L.ph[1]+260,24],[120,L.line[1]+120,22]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.85); });
+}
+
 function hex2rgb(h){ h=h.replace('#',''); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }).join(','); }
 /* 무엇을 그릴지 답하는 곳은 여기 하나 — 디자인(A·B) × 모양(카드·스토리) */
-function render(out, d){ if(d.style==='B') return drawB(out,d); return d.fmt==='story' ? drawStory(out,d) : draw(out,d); }
+function render(out, d){ if(d.style==='B') return drawB(out,d); if(d.style==='C') return drawC(out,d); return d.fmt==='story' ? drawStory(out,d) : draw(out,d); }
 
 /* ── 8단계 한 장 — 50주마다 바뀌는 색을 한눈에 ───────────── */
 var SW=2208, SH=1880, SS=1.5;
@@ -599,7 +660,7 @@ function paint(){
 }
 function save(c, d){
   var a=document.createElement('a');
-  a.download='3W_'+d.weeks+'주_'+tierOf(d.weeks).name+(d.style==='B'?'_배너':'')+(d.fmt==='story'?'_스토리':'')+'_'+(d.name||'')+'.png';
+  a.download='3W_'+d.weeks+'주_'+tierOf(d.weeks).name+(d.style==='B'?'_배너':d.style==='C'?'_좌우':'')+(d.fmt==='story'?'_스토리':'')+'_'+(d.name||'')+'.png';
   a.href=c.toDataURL('image/png'); a.click();
 }
 var timer=0; function later(){ clearTimeout(timer); timer=setTimeout(paint,120); }
@@ -617,7 +678,7 @@ function init(){
   ['fWeeks','fOrg','fName','fRole','fHead','fPw','fPy','fWz'].forEach(function(id){ $(id).addEventListener('input',later); });
   function pick(boxId, set){ Array.prototype.forEach.call(document.querySelectorAll('#'+boxId+' button'), function(b){ b.onclick=function(){
     set(b); document.querySelectorAll('#'+boxId+' button').forEach(function(o){ o.classList.toggle('on',o===b); });
-    $('photoBox').hidden=!(FMT==='story'||STYLE==='B'); paint(); }; }); }
+    $('photoBox').hidden=!(FMT==='story'||STYLE!=='A'); paint(); }; }); }
   pick('fmtBtns', function(b){ FMT=b.dataset.f; });
   pick('styleBtns', function(b){ STYLE=b.dataset.s; });
   /* 사진은 이 브라우저 안에서만 쓴다 — 어디로도 올리지 않는다 */
