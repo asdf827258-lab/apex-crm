@@ -142,6 +142,7 @@
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
       '.hv2 .mis-r.done .mis-c{background:var(--green);color:#fff;font-weight:800}',
+      '.hv2 .mis-t small.mis-gp{color:#F04452;font-weight:700}',   /* 판 X685 */
       '.hv2 .mis-t{flex:1;min-width:0;display:flex;flex-direction:column}.hv2 .mis-t b{font-size:16px;font-weight:700}',
       '.hv2 .mis-t small{font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.hv2 .mis-r.done .mis-t b{color:var(--sub2);text-decoration:line-through}',
@@ -848,18 +849,49 @@
     for (var i = 0; i < STM.length; i++) if (STM[i].st.indexOf(st) >= 0) return STM[i].k;
     return '';
   }
-  function stmGap(k) {
+  function stmGap(k) { return gapWho(function (q, r) { return r.sk === k; }); }
+  /* 빈칸 줄(jvGaps)에서 고른 분들을 <b>한 분 한 줄</b>로 묶는 곳 — 단계(stmGap) · 미션(misGap)이 같이 씁니다 (5번) */
+  function gapWho(pick) {
     var Gp = T(jvGaps, null), by = {}, out = [];
     if (!Gp || Gp.st !== 'ok') return out;
     Gp.G.forEach(function (q) {
       q.L.forEach(function (r) {
-        if (!r || r.sk !== k) return;
+        if (!r || !T(function () { return pick(q, r); }, false)) return;
         var o = by[r.go];
         if (!o) { o = by[r.go] = { nm: r.nm, lab: r.lab, go: r.go, t: [] }; out.push(o); }
         o.t.push(q.e + ' ' + q.t);
       });
     });
     return out;
+  }
+  /* 🎯 <b>빈칸을 미션 할 일에도</b> — 판 X685 · 사장님 고름 (2026-12-02) 「빈칸을 미션 할 일에도」.
+     오늘의 미션 다섯 중 <b>그 빈칸 때문에 못 하는 미션</b>에 붙입니다. 표는 여기 한 곳 (5번):
+       · 📞 전화 · 카톡 ← 📵 전화번호 없음 · 📵 기고객 번호 없음 (걸 수가 없음)
+       · 🤝 오늘 약속 ← 📅 약속 날짜 없음 · 🏘 동네 없음 (약속 확인 · 동선을 못 챙김)
+       · ✍️ 기록 ← 🗓 기고객 연락 기록 없음 · 📜 계약일 없음 · 🎂 기고객 출생년도 없음 · 🪪 이름 없음 (적어야 할 칸)
+       · 🩺 내일 자료 · 📣 SNS ← 없음
+     ★ 할 일 수(misItems · 「할 일 N건」)는 <b>안 바꿉니다</b> — 빈칸은 「사람을 만나 끝내는 일」 과 다른 물음이라
+       줄 수에 섞으면 머리 · 딱지 · 자비스 줄이 서로 다른 답을 합니다 (1번). 미션 줄 밑 빨간 한 줄 + 미션 시트 맨 위 묶음.
+     ★ 세는 자는 jvGaps 하나(새로 안 셈) · 저장 없음 · 서버 안 부름. */
+  var MIS_GAP = { call: ['phone', 'cphone'], appt: ['appt', 'dong'], rec: ['cnever', 'cat', 'cby', 'name'] };
+  function misGap(m) {
+    var ks = MIS_GAP[m && m.j] || [];
+    return ks.length ? gapWho(function (q) { return ks.indexOf(q.k) >= 0; }) : [];
+  }
+  function misGapTxt(L) {
+    var c = {};
+    L.forEach(function (p) { p.t.forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
+    return '⚠ 정보 빈칸 ' + L.length + '분 — ' + Object.keys(c).map(function (t) { return t.replace(/^\S+ /, '') + ' ' + c[t]; }).join(' · ');
+  }
+  function misGapHtml(m) {
+    var L = T(function () { return misGap(m); }, []) || [];
+    if (!L.length) return '';
+    var SHOW = 8;
+    return '<div class="jvgap" id="hv2MisGap"><b>' + E(misGapTxt(L)) + '</b><p>이 칸이 비어 있으면 이 미션을 자비스가 못 챙겨요. 이름을 누르면 고객 창 — 「고치기」 에서 채우면 빠져요.</p>' +
+      L.slice(0, SHOW).map(function (p) {
+        return '<div class="gpr"><button type="button" class="gpr-n" onclick="' + p.go + '"><span class="gpw">' + E(p.lab) + '</span> ' + E(p.nm) + '님<small>' + E(p.t.join(' · ')) + ' — 눌러서 채우기</small></button></div>';
+      }).join('') +
+      (L.length > SHOW ? '<button type="button" class="jvmore" onclick="HOME_V2.jvGap()">나머지 ' + (L.length - SHOW) + '분 — 자비스 시트에서 다 보기 ›</button>' : '') + '</div>';
   }
   function stmGapHtml(m, L) {
     var SHOW = 8;
@@ -1207,8 +1239,10 @@
       var say = st.done ? null : T(function () { return misSay(m); }, null);
       var R = st.done ? [] : (T(function () { return misItems(m); }, []) || []);
       var cnt = R.length ? '<span class="mis-n">' + R.length + '건</span>' : '';
+      var gq = st.done ? [] : (T(function () { return misGap(m); }, []) || []);   /* 판 X685 — 이 미션의 정보 빈칸 */
       return '<button type="button" class="mis-r' + (st.done ? ' done' : '') + '" onclick="HOME_V2.mis(' + i + ')"><span class="mis-c">' + (st.done ? '✓' : m.e) + '</span>' +
-        '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.sub) + '</small>') + '</span>' + cnt + '<span class="ar">›</span></button>' +
+        '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.sub) + '</small>') +
+        (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' + cnt + '<span class="ar">›</span></button>' +
         (i !== cur || m.j === 'call' ? '' : R.length ? T(function () { return misItemsHtml(R, 3, i); }, '')
           : (m.j !== 'appt' ? T(function () { return misPlHtml(misPlan(m), 3, i); }, '') : ''));
     }).join('');
@@ -1227,7 +1261,7 @@
     var m = MIS[i]; if (!m) return;
     if (m.appt) {
       var A = apptRows();
-      if (!A.left.length) { sheet('<h1>🤝 오늘 약속</h1><div class="sub">' + (A.all ? '오늘 약속 ' + A.all + '곳을 다 챙겼어요 👏' : '오늘은 잡힌 약속이 없어요') + '</div>' + (A.all ? '' : '<button type="button" class="btn g" onclick="HOME_V2.close();go(\'mycal\')">📅 달력에서 약속 보기</button>')); return; }
+      if (!A.left.length) { sheet('<h1>🤝 오늘 약속</h1><div class="sub">' + (A.all ? '오늘 약속 ' + A.all + '곳을 다 챙겼어요 👏' : '오늘은 잡힌 약속이 없어요') + '</div>' + misGapHtml(m) + (A.all ? '' : '<button type="button" class="btn g" onclick="HOME_V2.close();go(\'mycal\')">📅 달력에서 약속 보기</button>')); return; }
       /* ✅ 판 X596 — 사장님 말씀 (2026-11-28) 「오늘 할일에서는 <b>완료를 칠 수가 없는데</b>」.
          ⚠ <b>재어 보니 미션 다섯 중 이 칸만 완료 단추가 0개였습니다</b>(나머지 넷은 체크판
            칸이 있어 「✓ 했어요」 가 섭니다). MIS 표에서 이 칸만 ck 가 없고, 이 가지가
@@ -1240,7 +1274,7 @@
          ★ 단계는 <b>안 바꿉니다</b> — 단계를 올리는 것은 「🤝 만났어요」 가 할 일입니다.
            여기서 올리면 안 만나고 미룬 약속도 PC 로 올라갑니다 (1번). 그래서 두 단추를
            나란히 둡니다 — 「만났어요」 는 단계까지, 「다녀왔어요」 는 오늘 표시만. */
-      sheet('<h1>🤝 오늘 약속</h1><div class="sub">만나면 「🤝 만났어요」(단계까지) · 그 밖은 「✓ 다녀왔어요」(오늘 표시만)</div>' + misJvHtml(m) +
+      sheet('<h1>🤝 오늘 약속</h1><div class="sub">만나면 「🤝 만났어요」(단계까지) · 그 밖은 「✓ 다녀왔어요」(오늘 표시만)</div>' + misGapHtml(m) + misJvHtml(m) +
         /* 옷은 <b>있는 것</b>을 씁니다 — 바로 아래 체크줄과 같은 칸입니다 (새 CSS 0줄) */
         /* 🎯 판 X599 — 줄을 짓는 곳을 <b>misItems 하나</b>로 모았습니다 (5번). 달력(hmSteps)과
            배정 줄(AR.db) 양쪽 약속을 합치되 이름+시각이 같으면 한 줄입니다 — 여태 달력 쪽만
@@ -1255,7 +1289,7 @@
        체크판 칸(「✓ 했어요」)은 <b>그 아래 그대로</b> 둡니다 — 없애지 않습니다 (6번). */
     var IT = T(function () { return misItems(m); }, []) || [];
     var h = '<h1>' + m.e + ' ' + E(m.t) + '</h1><div class="sub">' +
-      (IT.length ? '오늘 ' + IT.length + '건 — 한 줄씩 그 자리에서 끝내세요 · 다 하면 아래 「✓ 했어요」' : '끝내면 「✓ 했어요」 — 실행 체크판에도 같이 담겨요') + '</div>' +
+      (IT.length ? '오늘 ' + IT.length + '건 — 한 줄씩 그 자리에서 끝내세요 · 다 하면 아래 「✓ 했어요」' : '끝내면 「✓ 했어요」 — 실행 체크판에도 같이 담겨요') + '</div>' + misGapHtml(m) +
       (IT.length ? misItemsHtml(IT, 0, i) : '') + misJvHtml(m) + '<div class="list" style="margin-top:12px;padding:0">' + m.ck.map(function (id) {
       var c = ckItem(id), on = !!ck[id];
       return '<div class="mis-s"><div class="mis-s1"><span class="e">' + (on ? '✅' : '⬜') + '</span><div><b>' + E(c.t) + '</b>' + (c.d ? '<small>' + E(c.d) + '</small>' : '') + '</div></div><div class="mis-s2">' +
