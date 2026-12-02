@@ -6,7 +6,7 @@
 <title>3W 시상 카드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+KR:wght@900&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <script src="logos.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -21,12 +21,12 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .tiers button{border:2px solid transparent;border-radius:10px;padding:6px 2px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.25}
 .tiers button.on{border-color:#1d1d1f}
-.tiers small{display:block;font-weight:400;font-size:10.5px;opacity:.8}
+.tiers small{display:block;font-weight:400;font-size:10.5px;opacity:.85}
 .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:12px;border-radius:12px;border:0;cursor:pointer;background:#1d1d1f;color:#fff}
 .btns button.ghost{background:#eee;color:#1d1d1f}
 .note{font-size:12px;color:#888;margin-top:12px;line-height:1.6}
-.stage canvas{width:100%;max-width:720px;height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.15);display:block}
+.stage canvas{width:100%;max-width:640px;height:auto;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.18);display:block}
 .tname{font-size:14px;font-weight:700;margin:0 0 10px}
 </style>
 </head>
@@ -44,47 +44,46 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
     <input id="fName" value="홍길동">
     <label>직책</label>
     <input id="fRole" value="지점장">
-    <label>머리말 (3W)</label>
+    <label>머리말</label>
     <input id="fHead" value="3W">
     <div class="btns">
       <button id="bSave">PNG 저장</button>
       <button class="ghost" id="bAll">8단계 한 번에</button>
     </div>
-    <p class="note">1080×1080 · 카톡·인스타 그대로.<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
+    <p class="note">1080×1350 (인스타·카톡 세로) · 2배 해상도로 저장 (2160×2700).<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
   </div>
   <div class="stage">
     <p class="tname" id="tName"></p>
-    <canvas id="cv" width="1080" height="1080"></canvas>
+    <canvas id="cv"></canvas>
   </div>
 </div>
 <script>
 /* ── 50주 단위 색 ─────────────────────────────────────────────
-   한 단계 = 한 객체. 단계를 늘릴 때는 이 표에 한 줄만 보탠다 (CLAUDE.md 5번). */
+   한 단계 = 한 객체. 단계를 늘릴 때는 이 표에 한 줄만 보탠다 (CLAUDE.md 5번).
+   metal : 금박 띠 — 어두운 것부터 밝은 것까지 번갈아 (빛이 비껴 맞는 금속 느낌)  */
+var GOLD   = ['#5e3d0e','#a77a2c','#f2d58a','#fff6d8','#d9ac52','#8a6020','#e9c877','#fff1c4','#b8872f'];
 var TIERS = [
-  {w:50,  key:'champagne', name:'샴페인',     dark:false,
-   bg:['#fdf7f0','#f7e9dc','#efd9c6'], glass:'rgba(255,255,255,.38)', edge:'rgba(255,255,255,.85)',
-   num:['#c99560','#a06a35','#6b4219'], line:'#6e4a28', ink:'#111111', curve:'#d6ab6c', spark:'255,250,235', logo:'#2a1c12', mark:'#a77a4c'},
-  {w:100, key:'silver', name:'실버',          dark:false,
-   bg:['#f8fafc','#e8edf3','#d3dbe5'], glass:'rgba(255,255,255,.42)', edge:'rgba(255,255,255,.9)',
-   num:['#bfc8d3','#7b8796','#3b4552'], line:'#4d5765', ink:'#10161e', curve:'#aebbcb', spark:'255,255,255', logo:'#262e38', mark:'#8794a5'},
-  {w:150, key:'rosegold', name:'로즈골드',     dark:false,
-   bg:['#fdf3f1','#f6e0db','#ebc9c1'], glass:'rgba(255,255,255,.4)', edge:'rgba(255,255,255,.88)',
-   num:['#e6aa9d','#b86d60','#7a3d35'], line:'#844a42', ink:'#1b0f0d', curve:'#dea597', spark:'255,246,242', logo:'#38211d', mark:'#c0857a'},
-  {w:200, key:'emerald', name:'에메랄드',      dark:true,
-   bg:['#20624f','#123d32','#08211b'], glass:'rgba(255,255,255,.07)', edge:'rgba(240,215,150,.45)',
-   num:['#fbe9b6','#dcb260','#a8792c'], line:'#d9b466', ink:'#fffaf0', curve:'#d9b466', spark:'255,240,200', logo:'#ecd291', mark:'#e7c77c'},
-  {w:250, key:'sapphire', name:'사파이어',     dark:true,
-   bg:['#22448c','#13285a','#08132e'], glass:'rgba(255,255,255,.07)', edge:'rgba(200,218,255,.45)',
-   num:['#ffffff','#cddbf6','#8aa3d3'], line:'#a9bfe8', ink:'#f7faff', curve:'#9db6e6', spark:'225,235,255', logo:'#e2ebff', mark:'#bcd0f5'},
-  {w:300, key:'ruby', name:'루비',            dark:true,
-   bg:['#86253b','#521324','#26060f'], glass:'rgba(255,255,255,.07)', edge:'rgba(255,215,160,.45)',
-   num:['#ffe8b4','#e3b061','#ad762a'], line:'#e0b468', ink:'#fff8f0', curve:'#dfae66', spark:'255,232,200', logo:'#f0d39a', mark:'#e8bf78'},
-  {w:350, key:'amethyst', name:'아메시스트',   dark:true,
-   bg:['#57338a','#331c5a','#150a2c'], glass:'rgba(255,255,255,.07)', edge:'rgba(225,200,255,.45)',
-   num:['#fdf0ff','#dcbcf0','#9e77c1'], line:'#cdaee8', ink:'#fcf8ff', curve:'#c4a2e6', spark:'240,225,255', logo:'#ecdcff', mark:'#d7bff2'},
-  {w:400, key:'blackdiamond', name:'블랙다이아', dark:true,
-   bg:['#303036','#17171b','#050506'], glass:'rgba(255,255,255,.06)', edge:'rgba(240,210,140,.5)',
-   num:['#fff4cc','#f1c96a','#b5832a'], line:'#e8c26b', ink:'#ffffff', curve:'#e3bb62', spark:'255,245,215', logo:'#f2d491', mark:'#ecc775'}
+  {w:50,  en:'CHAMPAGNE', name:'샴페인',  dark:false,
+   bg:['#fffaf3','#f5e6d4','#e3c9ad'], metal:['#4f3010','#9c6a33','#e2b77c','#fbe7c6','#c48e52','#7a4c20','#d9a96e','#f6dcb4','#9a6a35'],
+   ink:'#1b130c', sub:'#6b4a2a', spark:'255,244,220', sheen:'255,255,255'},
+  {w:100, en:'SILVER', name:'실버',       dark:false,
+   bg:['#fdfeff','#e7ecf2','#c6d0dc'], metal:['#2e3640','#6f7b89','#c9d2dc','#ffffff','#a3afbd','#56616e','#d5dde6','#f4f7fa','#7b8796'],
+   ink:'#111821', sub:'#4c5764', spark:'255,255,255', sheen:'255,255,255'},
+  {w:150, en:'ROSE GOLD', name:'로즈골드', dark:false,
+   bg:['#fff7f4','#f4ddd6','#dfbdb3'], metal:['#5a2a23','#a35d51','#e8a99b','#ffe6de','#c98072','#7d3e35','#e2a194','#fbd9cf','#9a564c'],
+   ink:'#1c0f0c', sub:'#7c4a42', spark:'255,238,232', sheen:'255,255,255'},
+  {w:200, en:'EMERALD', name:'에메랄드',  dark:true,
+   bg:['#1f6a55','#0e3a2f','#03140f'], metal:GOLD, ink:'#fffaf0', sub:'#e6cf96', spark:'255,236,190', sheen:'200,255,230'},
+  {w:250, en:'SAPPHIRE', name:'사파이어', dark:true,
+   bg:['#244b98','#0f2557','#030a1f'], metal:['#2b3a5c','#7487ad','#cbd8f2','#ffffff','#9fb3da','#4d6089','#dbe5f8','#ffffff','#8297c2'],
+   ink:'#f7faff', sub:'#c3d3f2', spark:'220,232,255', sheen:'190,215,255'},
+  {w:300, en:'RUBY', name:'루비',         dark:true,
+   bg:['#962a47','#4f0f21','#190308'], metal:GOLD, ink:'#fff8f1', sub:'#f0d2a0', spark:'255,228,200', sheen:'255,190,200'},
+  {w:350, en:'AMETHYST', name:'아메시스트', dark:true,
+   bg:['#64399f','#301858','#0f0522'], metal:['#3d2a55','#8a6fae','#dcc6f2','#fff7ff','#b596d6','#5e4580','#e8d6fa','#ffffff','#9d80c2'],
+   ink:'#fdf8ff', sub:'#d9c3f2', spark:'240,225,255', sheen:'225,200,255'},
+  {w:400, en:'BLACK DIAMOND', name:'블랙다이아', dark:true,
+   bg:['#3a3a42','#141418','#020203'], metal:GOLD, ink:'#ffffff', sub:'#ecd39a', spark:'255,248,225', sheen:'255,255,255'}
 ];
 
 /* 주수 → 단계. 50주 미만은 첫 단계, 400주 이상은 마지막 단계. 이 질문에 답하는 곳은 여기 하나. */
@@ -95,138 +94,277 @@ function tierOf(weeks){
   return TIERS[i];
 }
 
-var IMG = {};
-function loadImg(src){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ok(im)}; im.src=src; }); }
+var W=1080, H=1350, K=2;            /* 논리 크기 · 저장 배율 */
+var IMG={};
 
-/* 흰 로고를 한 색으로 물들인다 (sx..sh 는 잘라 쓸 원본 칸) */
-function tint(im, color, sx, sy, sw, sh){
-  var c=document.createElement('canvas'); c.width=sw; c.height=sh;
-  var x=c.getContext('2d'); x.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
-  x.globalCompositeOperation='source-in'; x.fillStyle=color; x.fillRect(0,0,sw,sh);
+/* ── 도구 ─────────────────────────────────────────── */
+function cv(w,h){ var c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.ceil(h); return c; }
+function ctx(c){ return c.getContext('2d'); }
+function rrect(x,X,y,w,h,r){ x.beginPath(); x.moveTo(X+r,y); x.arcTo(X+w,y,X+w,y+h,r); x.arcTo(X+w,y+h,X,y+h,r); x.arcTo(X,y+h,X,y,r); x.arcTo(X,y,X+w,y,r); x.closePath(); }
+function rng(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+function bands(g, stops){ stops.forEach(function(s,i){ g.addColorStop(i/(stops.length-1), s); }); return g; }
+function rgba(rgb,a){ return 'rgba('+rgb+','+a+')'; }
+
+/* 마스크(흰 실루엣) → 한 색 */
+function solid(m, color){ var c=cv(m.width,m.height), x=ctx(c); x.drawImage(m,0,0); x.globalCompositeOperation='source-in'; x.fillStyle=color; x.fillRect(0,0,c.width,c.height); return c; }
+/* 마스크 → 금박 띠 (비스듬히) */
+function metalFill(m, stops, ang){
+  var c=cv(m.width,m.height), x=ctx(c); x.drawImage(m,0,0); x.globalCompositeOperation='source-in';
+  var a=(ang==null?100:ang)*Math.PI/180, cx=c.width/2, cy=c.height/2, r=Math.max(c.width,c.height)*.5;
+  x.fillStyle=bands(x.createLinearGradient(cx-Math.cos(a)*r,cy-Math.sin(a)*r,cx+Math.cos(a)*r,cy+Math.sin(a)*r), stops);
+  x.fillRect(0,0,c.width,c.height); return c;
+}
+/* 모서리 빛 — 마스크에서 dy 만큼 민 자기 자신을 빼면 한쪽 테두리만 남는다 */
+function edge(m, dy, color, soft){
+  var c=solid(m,color), x=ctx(c); x.globalCompositeOperation='destination-out'; x.drawImage(m,0,dy);
+  if(!soft) return c;
+  var d=cv(c.width,c.height), y=ctx(d); y.filter='blur('+soft+'px)'; y.drawImage(c,0,0);
+  y.filter='none'; y.globalCompositeOperation='destination-in'; y.drawImage(m,0,0); return d;
+}
+
+/* ★ 입체 금박 — 그림자 · 두께 · 면 · 윗모서리 빛 · 아랫모서리 그늘 · 비껴 맞는 광택 */
+function foil(m, T, o){
+  o=o||{}; var depth=Math.round((o.depth==null?6:o.depth)*K), pad=Math.round(40*K);
+  var c=cv(m.width+pad*2, m.height+pad*2), x=ctx(c);
+  var dark=T.metal[0];
+  /* 바닥 그림자 */
+  x.save(); x.filter='blur('+(o.blur||9)*K+'px)'; x.globalAlpha=T.dark?.6:.3;
+  x.drawImage(solid(m,'#000'), pad, pad+depth+5*K); x.restore();
+  /* 두께 — 한 줄씩 아래로 쌓는다 */
+  if(depth){ var ex=solid(m,dark); for(var i=depth;i>0;i--) x.drawImage(ex,pad,pad+i);
+    x.globalAlpha=.55; x.drawImage(solid(m,T.metal[1]),pad,pad+1); x.globalAlpha=1; }
+  /* 면 */
+  var f=metalFill(m, T.metal, o.ang), fx=ctx(f);
+  fx.globalCompositeOperation='source-atop';
+  fx.drawImage(edge(m, 2.2*K, 'rgba(255,255,255,.95)', 1*K),0,0);
+  fx.drawImage(edge(m, -2.2*K, 'rgba(0,0,0,.45)', 1*K),0,0);
+  /* 광택 한 줄 */
+  var g=fx.createLinearGradient(0,0,f.width,f.height*.6);
+  var ga=o.glint==null?(T.dark?.55:.22):o.glint;  /* 밝은 바탕에선 광택을 줄인다 — 은·로즈골드 글자가 바탕에 묻혔다 */
+  g.addColorStop(.30,'rgba(255,255,255,0)'); g.addColorStop(.42,'rgba(255,255,255,'+ga+')'); g.addColorStop(.47,'rgba(255,255,255,'+ga*.2+')'); g.addColorStop(.56,'rgba(255,255,255,0)');
+  fx.fillStyle=g; fx.fillRect(0,0,f.width,f.height);
+  x.drawImage(f,pad,pad);
+  c.pad=pad; return c;
+}
+function put(x, c, cx, top){ /* 가운데 맞춰 놓기 (논리 좌표) */ x.drawImage(c, cx-c.width/K/2, top-c.pad/K, c.width/K, c.height/K); }
+
+/* 글자 → 흰 마스크. parts = [{t, font}] — 한 줄 안에서 글꼴을 섞는다 */
+function textMask(parts, ls){
+  var t=cv(10,10), x=ctx(t), w=0, hMax=0;
+  parts.forEach(function(p){ x.font=p.font; x.letterSpacing=(ls||0)+'px'; p.w=x.measureText(p.t).width; w+=p.w; hMax=Math.max(hMax, p.size); });
+  var c=cv(w+20*K, hMax*1.35), y=ctx(c), at=10*K;
+  y.fillStyle='#fff'; y.textBaseline='alphabetic';
+  parts.forEach(function(p){ y.font=p.font; y.letterSpacing=(ls||0)+'px'; y.fillText(p.t, at, hMax*1.05); at+=p.w; });
+  c.base=hMax*1.05; return c;
+}
+
+/* 하단 에이플러스에셋 마크 — 원본이 작아 도형으로 다시 그렸다 (540×330 칸). 겹치는 자리는 틈을 판다. */
+function apMask(wLogical){
+  var s=wLogical*K/540, c=cv(540*s, 330*s), x=ctx(c);
+  x.scale(s,s); x.lineJoin='miter'; x.miterLimit=6; x.lineCap='butt';
+  function leg(pts, lw){ x.beginPath(); x.moveTo(pts[0],pts[1]); x.lineTo(pts[2],pts[3]); x.lineTo(pts[4],pts[5]); x.lineWidth=lw; }
+  function cut(fn){ x.save(); x.globalCompositeOperation='destination-out'; fn(true); x.restore(); x.save(); x.fillStyle=x.strokeStyle='#fff'; fn(false); x.restore(); }
+  x.save(); x.beginPath(); x.rect(0,0,540,302); x.clip();
+  var Y=[52,345, 116,146, 158,248], R=[134,345, 214,100, 252,190], B=[214,345, 325,48, 436,345];
+  cut(function(g){ leg(Y,32+(g?14:0)); x.stroke(); });
+  cut(function(g){ leg(R,32+(g?14:0)); x.stroke(); });
+  cut(function(g){ leg(B,46+(g?14:0)); x.stroke(); });
+  x.restore();
+  function swoosh(){ x.beginPath(); x.moveTo(90,247);
+    x.bezierCurveTo(200,241,300,224,372,201); x.bezierCurveTo(432,181,476,151,478,120); x.bezierCurveTo(480,90,452,63,414,46);
+    x.bezierCurveTo(472,58,516,92,507,130); x.bezierCurveTo(497,170,444,201,382,217); x.bezierCurveTo(300,236,190,253,90,255); x.closePath(); }
+  cut(function(g){ swoosh(); if(g){ x.lineWidth=12; x.stroke(); } x.fill(); });
   return c;
 }
-function rrect(x,X,y,w,h,r){ x.beginPath(); x.moveTo(X+r,y); x.arcTo(X+w,y,X+w,y+h,r); x.arcTo(X+w,y+h,X,y+h,r); x.arcTo(X,y+h,X,y,r); x.arcTo(X,y,X+w,y,r); x.closePath(); }
-function fitFont(x, txt, font, size, maxW){ do{ x.font=font.replace('{s}',size); if(x.measureText(txt).width<=maxW) break; size-=4; }while(size>40); return size; }
 
-/* 씨앗이 같으면 같은 반짝이 — 같은 카드는 몇 번 뽑아도 같은 그림 */
-function rng(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
-
-function draw(cv, d){
-  var t=tierOf(d.weeks), x=cv.getContext('2d'), W=1080, H=1080;
-  x.clearRect(0,0,W,H);
-  x.save();
-
-  /* 바탕 */
-  var g=x.createRadialGradient(W*.5,H*.42,40,W*.5,H*.5,W*.78);
-  g.addColorStop(0,t.bg[0]); g.addColorStop(.55,t.bg[1]); g.addColorStop(1,t.bg[2]);
-  x.fillStyle=g; x.fillRect(0,0,W,H);
-
-  /* 금빛 곡선 두 줄 */
-  x.lineCap='round';
-  [[0,780, 300,700, 760,240, 1080,90, 2.2,.75],[0,880, 260,1000, 700,1100, 1080,880, 1.6,.55],[ -20,250, 200,330, 380,320, 560,230, 1.2,.35]].forEach(function(c){
-    x.beginPath(); x.moveTo(c[0],c[1]); x.bezierCurveTo(c[2],c[3],c[4],c[5],c[6],c[7]);
-    x.strokeStyle=t.curve; x.globalAlpha=c[9]; x.lineWidth=c[8]; x.stroke();
-  });
-  x.globalAlpha=1;
-
-  /* 반짝이 */
-  var R=rng(t.w*97+7);
-  for(var i=0;i<26;i++){
-    var px=R()*W, py=R()*H, pr=4+R()*(t.dark?20:16), a=.18+R()*(t.dark?.45:.6);
-    if(px>90&&px<990&&py>235&&py<925) a*=t.dark?.12:.35;   /* 글씨 위에는 거의 안 뿌린다 */
-    var sg=x.createRadialGradient(px,py,0,px,py,pr);
-    sg.addColorStop(0,'rgba('+t.spark+','+a+')'); sg.addColorStop(1,'rgba('+t.spark+',0)');
-    x.fillStyle=sg; x.beginPath(); x.arc(px,py,pr,0,Math.PI*2); x.fill();
-  }
-
-  /* 맨 위 ON TOP 로고 */
-  var lw=IMG.ontop.width, lh=IMG.ontop.height;
-  var top=tint(IMG.ontop, t.logo, 0,0,lw,lh);
-  var s=1.0; x.drawImage(top, (W-lw*s)/2, 26, lw*s, lh*s);
-
-  /* 유리 카드 */
-  var CX=68, CY=212, CW=944, CH=734;
-  x.save();
-  x.shadowColor=t.dark?'rgba(0,0,0,.45)':'rgba(120,80,40,.16)'; x.shadowBlur=50; x.shadowOffsetY=16;
-  rrect(x,CX,CY,CW,CH,64); x.fillStyle=t.glass; x.fill();
+/* 네 갈래 반짝임 */
+function star(x, px, py, r, rgb, a){
+  x.save(); x.globalCompositeOperation='lighter';
+  var g=x.createRadialGradient(px,py,0,px,py,r*.35); g.addColorStop(0,rgba(rgb,a)); g.addColorStop(1,rgba(rgb,0));
+  x.fillStyle=g; x.beginPath(); x.arc(px,py,r*.35,0,7); x.fill();
+  [[r,1.2],[r*.62,1.2]].forEach(function(s,i){
+    x.save(); x.translate(px,py); x.rotate(i?Math.PI/4:0);
+    for(var k=0;k<2;k++){ x.rotate(Math.PI/2*k);
+      var lg=x.createLinearGradient(-s[0],0,s[0],0); lg.addColorStop(0,rgba(rgb,0)); lg.addColorStop(.5,rgba(rgb,a*(i?.5:1))); lg.addColorStop(1,rgba(rgb,0));
+      x.fillStyle=lg; x.fillRect(-s[0],-s[1],s[0]*2,s[1]*2); }
+    x.restore(); });
   x.restore();
-  var gg=x.createLinearGradient(0,CY,0,CY+CH);
-  gg.addColorStop(0,t.dark?'rgba(255,255,255,.10)':'rgba(255,255,255,.35)'); gg.addColorStop(1,'rgba(255,255,255,0)');
-  rrect(x,CX,CY,CW,CH,64); x.fillStyle=gg; x.fill();
-  x.lineWidth=2.5; x.strokeStyle=t.edge; rrect(x,CX,CY,CW,CH,64); x.stroke();
-
-  /* 카드 속 커다란 ∞ 물무늬 */
-  x.save(); rrect(x,CX,CY,CW,CH,64); x.clip();
-  var inf=tint(IMG.ontop, t.mark, 0,0,lw,92);
-  x.globalAlpha=t.dark?.10:.16; x.drawImage(inf, 90, 420, 900, 900*92/lw);
-  x.restore(); x.globalAlpha=1;
-
-  /* 3W 50주 */
-  var head=(d.head||'3W')+' '+d.weeks+'주';
-  var ns=fitFont(x, head, '900 {s}px "Noto Serif KR", serif', 196, 860);
-  x.textAlign='center'; x.textBaseline='alphabetic';
-  var ny=478, ng=x.createLinearGradient(0,ny-ns*.78,0,ny+ns*.05);
-  ng.addColorStop(0,t.num[0]); ng.addColorStop(.5,t.num[1]); ng.addColorStop(1,t.num[2]);
-  x.save(); x.shadowColor=t.dark?'rgba(0,0,0,.45)':'rgba(90,55,20,.22)'; x.shadowBlur=10; x.shadowOffsetY=5;
-  x.fillStyle=ng; x.fillText(head, W/2, ny); x.restore();
-
-  /* 가로줄 */
-  x.fillStyle=t.line; x.fillRect(262,523,556,3);
-
-  /* 소속 */
-  var os=fitFont(x, d.org, '700 {s}px "Noto Sans KR", sans-serif', 66, 840);
-  x.fillStyle=t.ink; x.fillText(d.org, W/2, 664);
-
-  /* 이름 + 직책 — 둘을 한 덩이로 가운데 */
-  x.font='900 128px "Noto Sans KR", sans-serif'; var nw=x.measureText(d.name).width;
-  x.font='700 58px "Noto Sans KR", sans-serif';  var rw=d.role?x.measureText(d.role).width:0;
-  var gap=d.role?22:0, sx0=(W-(nw+gap+rw))/2;
-  x.textAlign='left';
-  x.font='900 128px "Noto Sans KR", sans-serif'; x.fillText(d.name, sx0, 842);
-  if(d.role){ x.font='700 58px "Noto Sans KR", sans-serif'; x.fillText(d.role, sx0+nw+gap, 838); }
-
-  /* 맨 아래 에이플러스에셋 마크 — 어두운 단계는 흰 한 색으로 */
-  var ap=IMG.aplus, aw=ap.width*1.15, ah=ap.height*1.15;
-  var mark=t.dark?tint(ap,'#ffffff',0,0,ap.width,ap.height):ap;
-  x.drawImage(mark, (W-aw)/2, 984, aw, ah);
-
-  x.restore();
-  return t;
 }
 
+/* ── 바탕 ─────────────────────────────────────────── */
+function drawBg(T){
+  var c=cv(W*K,H*K), x=ctx(c); x.scale(K,K);
+  var g=x.createRadialGradient(W*.5,H*.36,30,W*.5,H*.52,W*.95);
+  g.addColorStop(0,T.bg[0]); g.addColorStop(.5,T.bg[1]); g.addColorStop(1,T.bg[2]);
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  /* 비단 물결 — 흐린 빛 띠 셋 */
+  x.save(); x.filter='blur(26px)';
+  [[-100,520, 300,300, 700,760, 1200,330, 90, .22],[-100,1040, 420,860, 760,1240, 1200,980, 70, .16],[-100,180, 260,60, 640,320, 1200,40, 60, .14]].forEach(function(s){
+    x.beginPath(); x.moveTo(s[0],s[1]); x.bezierCurveTo(s[2],s[3],s[4],s[5],s[6],s[7]);
+    x.lineTo(s[6],s[7]+s[8]); x.bezierCurveTo(s[4],s[5]+s[8]*1.6,s[2],s[3]+s[8]*.4,s[0],s[1]+s[8]); x.closePath();
+    x.fillStyle=rgba(T.sheen, s[9]*(T.dark?.9:1.4)); x.fill(); });
+  x.restore();
+  /* 금실 — 두 줄씩 나란히, 끝은 흐리게 */
+  [[0,880, 330,780, 760,300, 1080,150],[0,1130, 300,1220, 720,1300, 1080,1090],[-20,330, 200,410, 420,390, 640,280]].forEach(function(s,n){
+    for(var k=0;k<2;k++){ var o=k*9;
+      x.beginPath(); x.moveTo(s[0],s[1]+o); x.bezierCurveTo(s[2],s[3]+o,s[4],s[5]+o,s[6],s[7]+o);
+      var lg=bands(x.createLinearGradient(0,0,W,0), T.metal);
+      x.strokeStyle=lg; x.globalAlpha=(n===2?.35:.8)*(k?.45:1); x.lineWidth=k?.8:1.6; x.stroke(); }
+  });
+  x.globalAlpha=1;
+  /* 흐린 빛망울 */
+  var R=rng(T.w*131+3);
+  for(var i=0;i<16;i++){
+    var px=R()*W, py=R()*H, pr=8+R()*30, a=.12+R()*(T.dark?.25:.4);
+    if(px>80&&px<1000&&py>300&&py<1160) a*=.3;
+    x.save(); x.filter='blur('+(2+R()*6)+'px)';
+    x.fillStyle=rgba(T.spark,a); x.beginPath(); x.arc(px,py,pr,0,7); x.fill(); x.restore();
+  }
+  /* 가장자리 어둡게 */
+  var v=x.createRadialGradient(W/2,H*.45,W*.35,W/2,H*.5,W*.95);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,T.dark?'rgba(0,0,0,.55)':'rgba(90,60,30,.16)');
+  x.fillStyle=v; x.fillRect(0,0,W,H);
+  /* 종이 결 */
+  var n=cv(256,256), nx=ctx(n), id=nx.createImageData(256,256), Rn=rng(99);
+  for(var p=0;p<id.data.length;p+=4){ var q=Rn()*255; id.data[p]=id.data[p+1]=id.data[p+2]=q; id.data[p+3]=T.dark?16:12; }
+  nx.putImageData(id,0,0); x.fillStyle=x.createPattern(n,'repeat'); x.fillRect(0,0,W,H);
+  return c;
+}
+
+/* ── 카드 한 장 ───────────────────────────────────── */
+function draw(out, d){
+  var T=tierOf(d.weeks);
+  out.width=W*K; out.height=H*K;
+  var x=ctx(out); x.setTransform(1,0,0,1,0,0);
+  var bg=drawBg(T); x.drawImage(bg,0,0);
+  x.scale(K,K);
+
+  /* 맨 위 ON TOP */
+  var im=IMG.inf, iw=330, ih=iw*im.height/im.width;
+  var m=cv(iw*K, ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
+  put(x, foil(m,T,{depth:3,blur:6,ang:95}), W/2, 62);
+  var ot=textMask([{t:'ON TOP', font:'700 '+(48*K)+'px "Cormorant Garamond"', size:48*K}], 16*K);
+  put(x, foil(ot,T,{depth:2,blur:5}), W/2+8, 62+ih+8);
+
+  /* 유리 카드 */
+  var CX=64, CY=300, CW=952, CH=880, CR=58;
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.6)':'rgba(110,70,30,.22)'; x.shadowBlur=60; x.shadowOffsetY=24;
+  rrect(x,CX,CY,CW,CH,CR); x.fillStyle=T.dark?'rgba(20,20,20,.25)':'rgba(255,255,255,.3)'; x.fill(); x.restore();
+  x.save(); rrect(x,CX,CY,CW,CH,CR); x.clip();
+  x.setTransform(1,0,0,1,0,0); x.filter='blur('+(22*K)+'px)'; x.drawImage(bg,0,0); x.filter='none'; x.scale(K,K);
+  x.fillStyle=T.dark?'rgba(255,255,255,.07)':'rgba(255,255,255,.26)'; x.fillRect(CX,CY,CW,CH);
+  var gl=x.createLinearGradient(CX,CY,CX+CW*.6,CY+CH);
+  gl.addColorStop(0,T.dark?'rgba(255,255,255,.16)':'rgba(255,255,255,.55)'); gl.addColorStop(.45,'rgba(255,255,255,0)');
+  x.fillStyle=gl; x.fillRect(CX,CY,CW,CH);
+  /* 카드 속 커다란 ∞ 물무늬 */
+  x.globalAlpha=T.dark?.07:.1; x.drawImage(solid(m,T.metal[2]), 70, 640, 940, 940*ih/iw); x.globalAlpha=1;
+  x.restore();
+  /* 금테 두 줄 + 모서리 마름모 */
+  var fr=bands(x.createLinearGradient(CX,CY,CX+CW,CY+CH), T.metal);
+  x.lineWidth=3; x.strokeStyle=fr; rrect(x,CX,CY,CW,CH,CR); x.stroke();
+  x.globalAlpha=.55; x.lineWidth=1; rrect(x,CX+16,CY+16,CW-32,CH-32,CR-14); x.stroke(); x.globalAlpha=1;
+  x.save(); x.lineWidth=1.2; x.strokeStyle=rgba('255,255,255',T.dark?.25:.9); x.beginPath(); x.moveTo(CX+CR,CY+1.5); x.lineTo(CX+CW-CR,CY+1.5); x.stroke(); x.restore();
+
+  /* 단계 이름표 */
+  x.textAlign='center';
+  x.font='600 22px "Cinzel"'; x.letterSpacing='9px'; x.fillStyle=T.sub;
+  var lab=T.en+' · '+T.w+(T.w===400?'+':'')+' WEEKS'; var lw=x.measureText(lab).width;
+  x.fillText(lab, W/2+4, 384); x.letterSpacing='0px';
+  diamondRule(x, W/2, 376, lw/2+26, 70, fr, T);
+
+  /* ★ 3W 50주 — 입체 금박 */
+  var head=(d.head||'3W')+' '+d.weeks, sz=200;
+  var parts=function(s){ return [{t:head+'\u2009', font:'900 '+(s*K)+'px "Cinzel"', size:s*K},{t:'주', font:'900 '+(s*.92*K)+'px "Noto Serif KR"', size:s*K}]; };
+  var nm=textMask(parts(sz), 2*K);
+  while(nm.width/K>880 && sz>90){ sz-=6; nm=textMask(parts(sz), 2*K); }
+  var nf=foil(nm,T,{depth:8,blur:12,ang:T.dark?68:84});
+  put(x, nf, W/2, 610 - nm.base/K);
+
+  /* 가운데 줄 */
+  diamondRule(x, W/2, 676, 300, 0, fr, T, true);
+
+  /* 소속 */
+  x.fillStyle=T.ink; x.textAlign='center';
+  var os=64; do{ x.font='700 '+os+'px "Noto Sans KR"'; if(x.measureText(d.org).width<=820) break; os-=2; }while(os>30);
+  x.letterSpacing='1px';
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?8:0; x.shadowOffsetY=T.dark?2:1.5;
+  x.fillText(d.org, W/2, 800); x.restore();
+  x.letterSpacing='0px';
+
+  /* 이름 + 직책 */
+  var ns=140; x.font='900 '+ns+'px "Noto Sans KR"'; var nw=x.measureText(d.name).width;
+  x.font='700 58px "Noto Sans KR"'; var rw=d.role?x.measureText(d.role).width:0;
+  var gap=d.role?26:0, sx0=(W-(nw+gap+rw))/2;
+  x.textAlign='left';
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?14:10; x.shadowOffsetY=6;
+  x.font='900 '+ns+'px "Noto Sans KR"'; x.fillStyle=T.ink; x.fillText(d.name, sx0, 990);
+  x.restore();
+  if(d.role){ x.font='700 58px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 984); }
+
+  /* CONGRATULATIONS */
+  x.textAlign='center';
+  var cg=textMask([{t:'CONGRATULATIONS', font:'600 '+(24*K)+'px "Cinzel"', size:24*K}], 12*K);
+  put(x, foil(cg,T,{depth:0,blur:3,glint:0,ang:90}), W/2+6, 1080);
+
+  /* 하단 에이플러스에셋 마크 (금박) */
+  var ap=apMask(170); put(x, foil(ap,T,{depth:3,blur:6,ang:100}), W/2, 1212);
+
+  /* 반짝임 */
+  var R=rng(T.w*7+1);
+  [[205,606,30],[930,330,36],[150,1170,28],[704,68,24],[1010,1235,22]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.9); });
+}
+
+/* 가운데 마름모가 있는 금선 — 끝은 흐리게 */
+function diamondRule(x, cx, y, half, inner, stroke, T, big){
+  x.save();
+  [-1,1].forEach(function(dir){
+    var x0=cx+dir*(inner?half:18), x1=cx+dir*(inner?half+inner:half);
+    var g=x.createLinearGradient(x0,0,x1,0); g.addColorStop(0,T.metal[2]); g.addColorStop(1,'rgba(0,0,0,0)');
+    if(!inner){ g=x.createLinearGradient(cx+dir*18,0,cx+dir*half,0); g.addColorStop(0,T.metal[4]); g.addColorStop(.6,T.metal[2]); g.addColorStop(1,rgba(T.dark?'255,255,255':'0,0,0',0)); }
+    x.fillStyle=g; x.fillRect(Math.min(x0,x1), y-(big?1.25:.75), Math.abs(x1-x0), big?2.5:1.5);
+  });
+  if(big){ x.translate(cx,y); x.rotate(Math.PI/4); x.fillStyle=stroke; x.fillRect(-7,-7,14,14);
+    x.strokeStyle=T.metal[3]; x.lineWidth=1; x.strokeRect(-11,-11,22,22); }
+  x.restore();
+}
+
+/* ── 화면 ─────────────────────────────────────────── */
+function $(id){ return document.getElementById(id); }
 function data(){
   return { weeks: Math.max(1, Math.round(+$('fWeeks').value||50)), org:$('fOrg').value.trim(),
            name:$('fName').value.trim(), role:$('fRole').value.trim(), head:$('fHead').value.trim() };
 }
-function $(id){ return document.getElementById(id); }
-
+/* 한글 글꼴은 글자 묶음별로 나눠 받는다 — 그 이름의 글자를 먼저 받아야 캔버스에 바로 선다 */
+function fontsFor(d){ var f=document.fonts; return Promise.all([f.load('900 140px "Noto Sans KR"',d.name||'가'), f.load('700 60px "Noto Sans KR"',(d.org||'')+(d.role||'')+'가'), f.load('900 100px "Noto Serif KR"','주')]); }
+var seq=0;
 function paint(){
-  var d=data(), t=draw($('cv'), d);
+  var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) draw($('cv'), d); }); var t=tierOf(d.weeks);
   $('tName').textContent='지금 단계 — '+t.name+' ('+t.w+'주'+(t.w===400?' 이상':' 대')+')';
   Array.prototype.forEach.call(document.querySelectorAll('.tiers button'), function(b){ b.classList.toggle('on', +b.dataset.w===t.w); });
   return d;
 }
-function save(cv, d){
+function save(c, d){
   var a=document.createElement('a');
   a.download='3W_'+d.weeks+'주_'+tierOf(d.weeks).name+'_'+(d.name||'')+'.png';
-  a.href=cv.toDataURL('image/png'); a.click();
+  a.href=c.toDataURL('image/png'); a.click();
 }
+var timer=0; function later(){ clearTimeout(timer); timer=setTimeout(paint,120); }
 
 function init(){
   var box=$('tierBtns');
   TIERS.forEach(function(t){
     var b=document.createElement('button'); b.dataset.w=t.w;
     b.style.background='linear-gradient(160deg,'+t.bg[0]+','+t.bg[2]+')';
-    b.style.color=t.dark?t.num[1]:t.num[2];
+    b.style.color=t.dark?t.metal[3]:t.metal[0];
     b.innerHTML=t.w+'주<small>'+t.name+'</small>';
     b.onclick=function(){ $('fWeeks').value=t.w; paint(); };
     box.appendChild(b);
   });
-  ['fWeeks','fOrg','fName','fRole','fHead'].forEach(function(id){ $(id).addEventListener('input',paint); });
-  $('bSave').onclick=function(){ save($('cv'), paint()); };
+  ['fWeeks','fOrg','fName','fRole','fHead'].forEach(function(id){ $(id).addEventListener('input',later); });
+  $('bSave').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); draw(c,d); save(c,d); }); };
   $('bAll').onclick=function(){
-    var d=data(), c=document.createElement('canvas'); c.width=c.height=1080;
-    TIERS.forEach(function(t,i){ setTimeout(function(){ var dd=Object.assign({},d,{weeks:t.w}); draw(c,dd); save(c,dd); }, i*350); });
+    var d=data(), c=cv(1,1);
+    fontsFor(d).then(function(){ TIERS.forEach(function(t,i){ setTimeout(function(){ var dd=Object.assign({},d,{weeks:t.w}); draw(c,dd); save(c,dd); }, i*600); }); });
   };
   var q=new URLSearchParams(location.search);
   [['w','fWeeks'],['org','fOrg'],['name','fName'],['role','fRole'],['head','fHead']].forEach(function(p){ if(q.has(p[0])) $(p[1]).value=q.get(p[0]); });
@@ -234,14 +372,16 @@ function init(){
   window.CARD_READY=true;
 }
 
-Promise.all([loadImg(LOGO_ONTOP), loadImg(LOGO_APLUS),
-  document.fonts.load('900 100px "Noto Serif KR"','3W 50주'),
-  document.fonts.load('700 60px "Noto Sans KR"','온탑사업단 지점장'),
-  document.fonts.load('900 120px "Noto Sans KR"','홍길동')
-]).then(function(r){ IMG.ontop=r[0]; IMG.aplus=r[1]; return document.fonts.ready; }).then(init);
+function loadImg(src){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ok(im)}; im.src=src; }); }
+Promise.all([loadImg(LOGO_INF),
+  document.fonts.load('900 100px "Cinzel"','3W 0123456789'), document.fonts.load('600 30px "Cinzel"','CONGRATULATIONS'),
+  document.fonts.load('700 40px "Cormorant Garamond"','ON TOP'),
+  document.fonts.load('900 100px "Noto Serif KR"','주'),
+  document.fonts.load('700 60px "Noto Sans KR"','온탑사업단 더원원지점장'), document.fonts.load('900 120px "Noto Sans KR"','홍길동')
+]).then(function(r){ IMG.inf=r[0]; return document.fonts.ready; }).then(init);
 
 /* 바깥에서 한 장 그려 받기 (일괄 뽑기용) */
-window.renderCard=function(d){ var c=document.createElement('canvas'); c.width=c.height=1080; draw(c,d); return c.toDataURL('image/png'); };
+window.renderCard=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); draw(c,d); return c.toDataURL('image/png'); }); };
 </script>
 </body>
 </html>
