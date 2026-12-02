@@ -164,10 +164,12 @@ body.pres .sample, body.pres #prBtn{display:none}
 const A = window.APEX_TRACKS; A.css(); if (window.APEX_FP) APEX_FP.css();
 /* 고객 숫자 — 주소로 받습니다. 없으면 예시(홍길동)이고, 그렇다고 띠에 적습니다 */
 const Q = new URLSearchParams(location.search);
-const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv','dxC','dxB','dxH','caTreat','ready','emerg','edu','loanYrs'];
+const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps','pacc','kid','life','pen','inv','dxC','dxB','dxH','caTreat','ready','emerg','edu','loanYrs','retp'];
 const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, ready:null, emerg:500, edu:80, loanYrs:null, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
 let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
+/* 고르신 목표(새 계산기 · 판 X686) — 아는 이름만, 누른 순서 그대로 */
+ctx.goals = isSample ? '' : (Q.get('goals') || '').split(',').filter(k => (window.APEX_FP ? APEX_FP.GOALS : []).some(g => g.k === k)).join(',');
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
 ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);
 /* 판 X664 — 묶음 하나만 열기(grp=재무). 재무설계 계산기는 보험을 뺐으므로 이 덱도 「재무」 묶음만 엽니다.

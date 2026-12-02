@@ -799,14 +799,7 @@ body.nomemo .nav .say{display:none}
 <script src="apex-fp10.js"></script>
 <script>
 /* ── 상태 ─────────────────────────── */
-const GOALS = [
-  {k:'retire', ic:'🏖', t:'노후 생활비', d:'은퇴 뒤 매달 받을 돈'},
-  {k:'emerg',  ic:'🛟', t:'비상금', d:'급할 때 안 깨는 돈'},
-  {k:'invest', ic:'📈', t:'목돈 굴리기', d:'투자 · 배당 · 달러'},
-  {k:'house',  ic:'🏠', t:'집 · 대출', d:'대출을 언제 끝내나'},
-  {k:'kids',   ic:'🎓', t:'자녀 교육 · 독립', d:'교육비와 노후가 겹치나'},
-  {k:'estate', ic:'🎁', t:'물려주기', d:'남길 때 드는 세금·현금'}
-];
+const GOALS = window.APEX_FP.GOALS;   /* 판 X686 — 목표 여섯은 APEX_FP 한 곳(새 계산기와 같이 씀 · 5번) */
 const S = { name:'홍길동', mask:true, goals:[], quiz:{}, unk:{}, f:{}, trk:null, knob:{} };
 const pages = [...document.querySelectorAll('.pg')];
 const SECS = ['시작','목표','진단','처방','마무리'];
@@ -1135,7 +1128,7 @@ function hostPull(){
 const readF = el => el.value === '' ? null : (el.tagName === 'SELECT' ? el.value : +el.value);
 /* 만원 칸 지키기 (판 X671 · 신입 점검) — 원으로 적으면 만 배가 됩니다(4번). 값은 몰래 안 고치고, 알리고 누르면 바꿉니다.
    매달 칸 1억 · 쌓인 돈 칸 1,000억 이상이면 원으로 본 것입니다 */
-const EZ_MAN = { income:'m', spend:'m', loanPay:'m', goal:'m', nps:'m', edu:'m', debt:'a', pacc:'a', emergAmt:'a' }, EZ_LIM = { m:10000, a:10000000 };
+const EZ_MAN = { income:'m', spend:'m', loanPay:'m', goal:'m', nps:'m', edu:'m', debt:'a', pacc:'a', emergAmt:'a' }, EZ_LIM = window.APEX_FP.MAN_LIM;   /* 문턱은 APEX_FP 한 곳 */
 function ezManCheck(el){
   const k = EZ_MAN[el.dataset.f]; if (!k) return;
   const box = el.closest('.field'), v = +el.value; let w = box && box.querySelector('.fu-warn');

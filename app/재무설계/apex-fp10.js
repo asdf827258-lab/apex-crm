@@ -25,7 +25,8 @@ function calc(x, k){
   const age = has(x.age) ? x.age : null, rage = has(x.rage) ? x.rage : null, goal = has(x.goal) ? x.goal : null, nps = has(x.nps) ? x.nps : null;
   const payYrs = rage != null ? Math.max(1, LIVE_TO - rage) : null, workYrs = (age != null && rage != null) ? Math.max(0, rage - age) : null;
   /* 준비된 연금 — 계산기가 셈한 값(ready)이 있으면 그것 하나(5번). 없으면 국민연금 + 쌓인 돈을 은퇴~90세 나눠 받기 */
-  const have = has(x.ready) ? x.ready : (nps != null && has(x.pacc) && payYrs ? nps + x.pacc / (payYrs * 12) : null);
+  /* 판 X686 — 퇴직연금 예상(월 · retp)을 적으면 함께 셉니다. 비우면 빼고 세고 그렇다고 밝힙니다(1번) */
+  const have = has(x.ready) ? x.ready : (nps != null && has(x.pacc) && payYrs ? nps + (has(x.retp) ? x.retp : 0) + x.pacc / (payYrs * 12) : null);
   const gap = (have != null && goal != null) ? Math.max(0, goal - have) : null;
   const debt = x.debt || 0, kid = has(x.kid) ? x.kid : null, noLoan = !lp && !debt;
   /* 대출 끝나는 해 — 적어 준 남은 해가 있으면 그것, 없으면 지금 갚는 돈 · 금리 가정으로 셈(셈이라고 밝힘) */
@@ -37,7 +38,7 @@ function calc(x, k){
   const over = e => (e != null && rage != null) ? Math.max(0, e - rage) : null;
   const em = has(x.emerg) ? x.emerg : null, emM = (em != null && sp) ? +(em / (sp + lp)).toFixed(1) : null;
   return { inc, sp, lp, left, goal, age, rage, nps, have, gap, payYrs, workYrs, debt, kid, noLoan, loanYrs, loanEst, loanEnd, loanOver: over(loanEnd),
-           edu, eduYrs, eduEnd, eduOver: edu === 0 ? 0 : over(eduEnd), em, emM, pMonthly: (have != null && nps != null) ? Math.max(0, have - nps) : null };
+           edu, eduYrs, eduEnd, eduOver: edu === 0 ? 0 : over(eduEnd), em, emM, retpMissing: !has(x.ready) && !has(x.retp), pMonthly: (have != null && nps != null) ? Math.max(0, have - nps) : null };
 }
 
 /* ── 지표 여섯 — 기준은 APEX 상담 기준(공식 기준 아님 · 화면에 밝힘) ── */
@@ -164,7 +165,7 @@ const S = [
         U.say(c.left > 0 ? `남는 돈에서 목돈 · 투자 몫은 매달 약 <b>${man(al.inv)}</b>(출발값) — 그릇은 <b>쓸 때</b>를 먼저 정하고 고르세요.` : '매달 남는 돈이 생기면 그릇을 고를 수 있어요 — 남는 돈부터 만들어요.') + '</div>'; },
     src: () => A.FACTS.t.src + ' · 세제는 요건 충족 시의 경우이며 판단은 세무 전문가와 함께합니다 · 원금 손실이 날 수 있는 상품이 있습니다' },
   { k:'go', m:'실행', i3:'check', h:'이 세 가지를,<br>이 순서로 하시면 됩니다', body: x => {
-      const c = calc(x), I = indicators(c), P = priorities(I);
+      const c = calc(x), I = indicators(c), P = priorities(I, String(x.goals || '').split(',').filter(Boolean));   /* 고르신 목표가 오면 그 순서를 먼저 */
       const D30 = []; if (c.nps == null) D30.push('국민연금공단에서 예상 연금액 조회'); if (c.have == null) D30.push('연금 · IRP · 퇴직금 쌓인 돈 확인');
       if (!c.noLoan && !has(x.loanYrs)) D30.push('대출 서류로 남은 기간 · 금리 확인'); if (c.edu == null) D30.push('교육비 · 막내 나이 적기'); if (!D30.length) D30.push('은퇴 생활비를 가족과 함께 정하기');
       const D90 = P.slice(0, 2).map(p => HOW[p.k][0]); if (!D90.length) D90.push('지금 구조 유지');
@@ -225,5 +226,17 @@ function css(){ A.css(); if (document.getElementById('apexFpCss')) return; const
 
 /* 계산기 메뉴의 「바로 가기」 — 이름(m)이 붙은 장만 · 이름 · 그림 · 장 번호는 위 열 장 한 곳에서 */
 const chapters = () => S.map((sl, i) => sl.m ? {i, m:sl.m, i3:sl.i3} : null).filter(Boolean);
-window.APEX_FP = { chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
+/* 재무 목표 여섯 — 쉬운 상담 · 새 계산기가 같이 씁니다(5번). g 는 지표의 g 와 짝(고칠 순서에서 고르신 목표 먼저) */
+const GOALS = [
+  {k:'retire', ic:'🏖', t:'노후 생활비', d:'은퇴 뒤 매달 받을 돈'},
+  {k:'emerg',  ic:'🛟', t:'비상금', d:'급할 때 안 깨는 돈'},
+  {k:'invest', ic:'📈', t:'목돈 굴리기', d:'투자 · 배당 · 달러'},
+  {k:'house',  ic:'🏠', t:'집 · 대출', d:'대출을 언제 끝내나'},
+  {k:'kids',   ic:'🎓', t:'자녀 교육 · 독립', d:'교육비와 노후가 겹치나'},
+  {k:'estate', ic:'🎁', t:'물려주기', d:'남길 때 드는 세금·현금'}
+];
+/* 만원 칸 지키기 — 원으로 적으면 만 배(4번). 매달 칸 1억 · 쌓인 돈 칸 1,000억 이상이면 원으로 본 것. 고친 값을 돌려주고, 아니면 null */
+const MAN_LIM = { m:10000, a:10000000 };
+const manFix = (v, kind) => (isFinite(v) && v >= MAN_LIM[kind]) ? Math.round(v / 10000) : null;
+window.APEX_FP = { MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
 })();
