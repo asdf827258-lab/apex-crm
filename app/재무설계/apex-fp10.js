@@ -318,7 +318,7 @@ function deepHTML(i, x, kn){
   const d = deep(i, x, kn); if (!d) return '';
   const blk = (ic, t, inner) => inner ? `<div class="fp-db"><h5>${ic} ${t}</h5>${inner}</div>` : '';
   const ul = L => L && L.length ? '<ul>' + L.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
-  return `<details class="fp-deep" data-deep="${i}"><summary>🔍 자세히 — 어떻게 셌나 · 어려운 말 · 이렇게 해 보세요</summary><div class="fp-dg">` +
+  return `<details class="fp-deep" data-deep="${i}"><summary>🔍 자세히<span class="fp-ds">&nbsp;— 어떻게 셌나 · 어려운 말 · 이렇게 해 보세요</span></summary><div class="fp-dg">` +
     blk('🧮', '이 숫자는 이렇게 셌어요', ul(d.how)) +
     blk('📖', '어려운 말', d.words && d.words.length ? '<dl>' + d.words.map(([t, e]) => `<dt>${t}</dt><dd>${e}</dd>`).join('') + '</dl>' : '') +
     blk('✅', '이렇게 해 보세요', ul(d.todo)) +
@@ -333,7 +333,7 @@ const DEEP_CSS = `.fp-deep{margin-top:12px;border:1px solid #E5E8EB;border-radiu
 .fp-db ul{margin:0;padding-left:18px}.fp-db li{font-size:14px;line-height:1.6;color:#333D4B;margin:2px 0}.fp-db li b{color:#1B64DA}
 .fp-db dl{margin:0}.fp-db dt{font-size:14px;font-weight:800;color:#191F28;margin-top:4px}.fp-db dd{margin:0 0 4px;font-size:14px;line-height:1.55;color:#4E5968}
 .fp-dz{color:#6B7684;font-size:13px}
-@media (max-width:700px){.fp-dg{grid-template-columns:1fr}}
+@media (max-width:700px){.fp-dg{grid-template-columns:1fr}.fp-ds{display:none}}
 @media print{.fp-deep{break-inside:avoid}.fp-deep>summary::after{content:''}}`;
 window.APEX_FP = { deep, deepHTML, DEEP_CSS, MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
 })();
