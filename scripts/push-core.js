@@ -616,6 +616,70 @@ async function billPush(ev, opt) {
   return { ok: true, sent: sent, fails: nf, ended: ne, soon: soon.length };
 }
 
+/* ══ 🤖 <b>클로드 세션이 끝났습니다</b> — 컴퓨터에만 (판 X685 · 사장님 말씀 2026-12-02
+   「클로드 … 세션이 완료되면 나에게 알람이 고정되도록」 → 「컴퓨터에 알람 시스템을 만들어줘」) ══
+   scripts/claude-done.js(클로드의 Stop 갈고리)가 push.js ?a=claude 로 부르면 여기서 보냅니다.
+   ★ <b>컴퓨터에만</b> — 기기 이름(ua)에 폰·태블릿 표시가 있으면 안 보냅니다. ua 가 비어 무슨
+     기기인지 모르면 <b>안 보내고 몇 대인지 셉니다</b>(unknown) — 폰일 수도 있습니다 (1번).
+   ★ <b>대표 본인에게만</b>(profiles.role owner·master) — CLAUDE_NOTIFY_UID 가 있으면 그 한 사람.
+   ★ 세션마다 딱지가 따로(claude-<세션>) — 세션 셋이 끝나면 석 장, 같은 세션이 또 끝나면 그 한 장이 바뀝니다.
+   ★ <b>누르기 전까지 남습니다</b>(sticky → sw.js 의 requireInteraction).
+   ★ 여는 주소는 claude.ai/code 뿐입니다 — 남이 보낸 주소를 알람에 실어 여는 일은 없습니다.
+   ★ 고객 이름이 들어올 자리가 없습니다 — 받는 것은 저장소·갈래 이름과 세션 번호뿐 (3번).      */
+const CLAUDE_DESK_NO = /Mobi|Android|iPhone|iPad|iPod/i;
+function claudeIsDesk(ua) {
+  ua = String(ua || '');
+  if (!ua) return null;                       /* 모른다 — 지어 정하지 않는다 */
+  return !CLAUDE_DESK_NO.test(ua);
+}
+function claudeNote(m) {
+  m = m || {};
+  const clean = (x, n) => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
+  const sid = clean(m.sid, 64).replace(/[^A-Za-z0-9_-]/g, '');
+  const where = clean(m.where, 80);
+  const go = /^https:\/\/claude\.ai\/code(\/[A-Za-z0-9_\/-]*)?$/.test(String(m.go || '')) ? String(m.go) : 'https://claude.ai/code';
+  return {
+    title: '🤖 클로드 세션이 끝났습니다',
+    body: (where ? where + ' — ' : '') + '다음 말씀을 기다립니다. 눌러서 여세요.',
+    tag: 'claude-' + (sid || 'x'),
+    go: go,
+    sticky: true
+  };
+}
+async function claudePush(m) {
+  const bad = await ready();
+  if (bad) return { ok: false, reason: bad };
+  let ids = [];
+  const one = String(process.env.CLAUDE_NOTIFY_UID || '').trim();
+  if (one) ids = [one];
+  else {
+    const p = await sb('profiles?role=in.(owner,master)&select=id&limit=5');
+    ids = (p.json || []).map(r => r.id).filter(Boolean);
+  }
+  if (!ids.length) return { ok: false, reason: '알람 받을 대표를 못 찾았습니다 — CLAUDE_NOTIFY_UID 를 넣어 주세요.' };
+  const s = await sb(TABLE + '?owner_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&select=*&limit=' + MAX_PER_RUN);
+  if (!s.ok || !Array.isArray(s.json)) return { ok: false, reason: '기기 장부를 못 읽었습니다' };
+  let unknown = 0, phones = 0;
+  const desks = onePerDevice(s.json).filter(r => {
+    const d = claudeIsDesk(r.ua);
+    if (d === null) { unknown++; return false; }
+    if (!d) { phones++; return false; }
+    return true;
+  });
+  if (!desks.length) return { ok: false, sent: 0, phones: phones, unknown: unknown,
+    reason: '알람을 켠 컴퓨터가 없습니다 — 컴퓨터 크롬에서 APEX 를 열어 「🔔 알람 켜기」 를 눌러 주세요.' };
+  const note = claudeNote(m);
+  let sent = 0, gone = 0, failed = 0;
+  for (const row of desks) {
+    let r;
+    try { r = await sendOne(row, note); } catch (e) { failed++; continue; }
+    if (r.ok) sent++;
+    else if (r.status === 404 || r.status === 410) { gone++; await drop(row.endpoint); }
+    else failed++;
+  }
+  return { ok: sent > 0, sent: sent, gone: gone, failed: failed, phones: phones, unknown: unknown };
+}
+
 module.exports = {
   JSON_HEAD, TABLE, TTL, TEST_GAP_MS, MAX_PER_RUN, SB_KEY, SB_ANON,
   whoIs, isKeyFault, keyDiag, keyShape,
@@ -623,5 +687,6 @@ module.exports = {
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
   promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
-  billPush, billLeft, BILL_DAYS, BILL_BOSS
+  billPush, billLeft, BILL_DAYS, BILL_BOSS,
+  claudePush, claudeNote, claudeIsDesk
 };
