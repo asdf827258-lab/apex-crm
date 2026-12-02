@@ -66,10 +66,10 @@ const 폰 = { width: 390, height: 844 };
   const TRK = fs.existsSync(path.join(ROOT, 'apex-track.js'))
     ? fs.readFileSync(path.join(ROOT, 'apex-track.js'), 'utf8') : '';
 
-  /* 판 X665 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
+  /* 판 X682 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
      PC 는 메뉴 STEP 4 「보여 줄 자료」 에 재무 트랙 일곱이 <b>펴져</b> 섭니다. 폰은 메뉴가 접혀(판 X254) 그 일곱이 안 보이므로
      머리줄 「📚 보여 줄 자료」 단추(dkmBtn)가 같은 일곱을 엽니다. 이 자는 <b>두 화면 모두에서 안 펴도 닿나</b>를 잽니다 */
-  head('[1] ★ 보여 줄 자료(재무 트랙 일곱) — 폰은 머리줄 단추, PC 는 메뉴에 펴져 · 안 펴도 닿는다 (판 X665)');
+  head('[1] ★ 보여 줄 자료(재무 트랙 일곱) — 폰은 머리줄 단추, PC 는 메뉴에 펴져 · 안 펴도 닿는다 (판 X682)');
   for (const vp of [폰, { width: 1440, height: 900 }]) {
     const ctx = await br.newContext({ viewport: vp });
     /* 🔌 바깥을 막습니다 — 점검이 사장님 진짜 서버를 읽지 않습니다 (7번) */

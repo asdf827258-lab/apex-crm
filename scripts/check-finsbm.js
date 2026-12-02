@@ -178,7 +178,7 @@ const look = (page) => page.evaluate(() => {
   await page.waitForTimeout(420);
   const g2 = await look(page);
   is(g2.tshut === false && !!g2.grid && g2.grid.disp !== 'none' && g2.tabs >= 11,
-     '  단추를 누르면 <b>열한 칸이 다 뜬다</b>(판 X664 · X665 에서 두 칸을 시켜서 뺌) — ' + g2.tabs + '칸');
+     '  단추를 누르면 <b>열한 칸이 다 뜬다</b>(판 X664 · X682 에서 두 칸을 시켜서 뺌) — ' + g2.tabs + '칸');
   /* 접었을 때 머리띠가 <b>실제로</b> 줄어들어야 한다. 클래스만 붙고 높이가
      그대로면 아무것도 안 접힌 것이다 (8번) */
   is(!!g1.top && !!g2.top && g2.top.h - g1.top.h >= 150,
