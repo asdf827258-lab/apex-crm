@@ -381,6 +381,20 @@ node scripts/scan.js --live      # 라이브 전송량까지 (바깥을 한 번)
 (2026-10-10 에 그랬습니다). 병합 바로 전에 **PR 의 머리(`head_sha`)를 다시
 물어** 초록이 그 머리에 붙은 것인지 대조하십시오 (8번).
 
+⚠⚠ **충돌이 나면 CI 가 아예 안 돕니다 — 초록도 빨강도 안 뜹니다.** PR 이
+main 과 부딪히면(`mergeable:false` · `mergeable_state:"dirty"`) GitHub 은 병합본을
+만들 수 없어 `pull_request` 를 **띄우지 않습니다.** 그런데 Netlify 셋은 그대로
+붙으므로, 점검 칸만 보면 「아직 도는 중」 과 **구별이 안 됩니다.** 2026-12-02 에
+제가 그 자리에서 **75분을 헛기다렸습니다** — 고친 것을 밀고 CI 를 기다리는 동안
+main 이 한 걸음 나가(판 X684) PR 이 더러워졌고, 점검은 한 번도 뜨지 않았습니다.
+**기다리기 전에 `mergeable` 을 먼저 물으십시오.** 몇 분이 지나도 점검이 안 뜨면
+도는 중이 아니라 **충돌입니다** — `git merge origin/main` 으로 받아 붙이면 그때
+돕니다.
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<번호> --jq '{head:.head.sha,mergeable:.mergeable,state:.mergeable_state}'
+```
+
 ### 차례
 
 ```bash
