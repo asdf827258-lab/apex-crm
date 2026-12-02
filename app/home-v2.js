@@ -142,7 +142,7 @@
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
       '.hv2 .mis-r.done .mis-c{background:var(--green);color:#fff;font-weight:800}',
-      '.hv2 .mis-t small.mis-gp{color:#F04452;font-weight:700}',   /* 판 X684 */
+      '.hv2 .mis-t small.mis-gp{color:#F04452;font-weight:700}',   /* 판 X685 */
       '.hv2 .mis-t{flex:1;min-width:0;display:flex;flex-direction:column}.hv2 .mis-t b{font-size:16px;font-weight:700}',
       '.hv2 .mis-t small{font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.hv2 .mis-r.done .mis-t b{color:var(--sub2);text-decoration:line-through}',
@@ -864,7 +864,7 @@
     });
     return out;
   }
-  /* 🎯 <b>빈칸을 미션 할 일에도</b> — 판 X684 · 사장님 고름 (2026-12-02) 「빈칸을 미션 할 일에도」.
+  /* 🎯 <b>빈칸을 미션 할 일에도</b> — 판 X685 · 사장님 고름 (2026-12-02) 「빈칸을 미션 할 일에도」.
      오늘의 미션 다섯 중 <b>그 빈칸 때문에 못 하는 미션</b>에 붙입니다. 표는 여기 한 곳 (5번):
        · 📞 전화 · 카톡 ← 📵 전화번호 없음 · 📵 기고객 번호 없음 (걸 수가 없음)
        · 🤝 오늘 약속 ← 📅 약속 날짜 없음 · 🏘 동네 없음 (약속 확인 · 동선을 못 챙김)
@@ -1239,7 +1239,7 @@
       var say = st.done ? null : T(function () { return misSay(m); }, null);
       var R = st.done ? [] : (T(function () { return misItems(m); }, []) || []);
       var cnt = R.length ? '<span class="mis-n">' + R.length + '건</span>' : '';
-      var gq = st.done ? [] : (T(function () { return misGap(m); }, []) || []);   /* 판 X684 — 이 미션의 정보 빈칸 */
+      var gq = st.done ? [] : (T(function () { return misGap(m); }, []) || []);   /* 판 X685 — 이 미션의 정보 빈칸 */
       return '<button type="button" class="mis-r' + (st.done ? ' done' : '') + '" onclick="HOME_V2.mis(' + i + ')"><span class="mis-c">' + (st.done ? '✓' : m.e) + '</span>' +
         '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.sub) + '</small>') +
         (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' + cnt + '<span class="ar">›</span></button>' +
