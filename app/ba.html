@@ -275,6 +275,15 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .bk-jump button:hover,.gd2-jump button:hover,.kjjump a:hover{background:var(--jbl,#EEF4FF);border-color:var(--jb,#B8D3FF)}
 .bk-jump button b,.kjjump a b{font-size:var(--t6);font-weight:800;color:var(--jbk,var(--gy))}
+/* ⚠ <b>「이 고객」 표시를 붙여 놓고 그 옷을 안 만들었습니다</b> (판 X691).
+   bkJump 가 👥 연령대별 기준에서 이 고객 구간에 class="on" 을 달아 주는데, 여기
+   규칙이 없어 <b>다른 칩과 똑같이</b> 섰습니다 — 전에는 그 자리에 구간 색을 칠하고
+   있었으니 <b>제가 없앤 것</b>입니다. 컴퓨터 화면을 찍어 보고 알았습니다 (1번).
+   점 하나를 앞에 세워 <b>글자 색만으로</b> 가르지 않습니다 (대비 규칙). */
+.bk-jump button.on{background:var(--jbl);border-color:var(--jb);color:var(--jbk);font-weight:800}
+.bk-jump button.on::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--jb);flex:0 0 auto}
+.bk-jump button.on::after{content:"이 고객";font-size:var(--t6);font-weight:800;color:var(--jbk);
+ background:#fff;border-radius:6px;padding:1px 6px;margin-left:2px}
 @media print{.bk-jump,.gd2-jump,.kjjump{display:none}}
 /* ── 머리글 <b>층은 셋</b>입니다 — 크기와 막대 굵기로 냅니다 ──────────────
    ⚠ 처음에 꼭지 머리와 그 안의 작은 머리를 <b>한 규칙</b>으로 묶었습니다. 그러면
