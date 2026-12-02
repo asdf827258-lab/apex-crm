@@ -138,7 +138,7 @@
       '.hv2 .mis-bar{height:6px;border-radius:3px;background:var(--line2);margin:10px 4px 6px;overflow:hidden}.hv2 .mis-bar i{display:block;height:100%;background:var(--blue);border-radius:3px}',
       '.hv2 .mis.all .mis-bar i{background:var(--green)}',
       '.hv2 .mis-ok{font-size:15px;font-weight:800;color:var(--green);padding:4px 4px 6px}',
-      '.hv2 .c6{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px 6px;font-size:14px;color:var(--sub)}.hv2 .c6 b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .c6 b.ok{color:var(--green)}',
+      '.hv2 .c6{padding:2px 4px 6px;font-size:14px;color:var(--sub)}.hv2 .c6>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hv2 .c6>summary::-webkit-details-marker{display:none}.hv2 .c6 b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .c6 b.ok{color:var(--green)}.hv2 .c6 .c6a{margin-left:auto;font-size:13px;color:var(--sub)}.hv2 .c6 .c6a::after{content:" ▾"}.hv2 .c6[open] .c6a::after{content:" ▴"}.hv2 .c6m{margin:8px 0 4px;font-size:15px;font-weight:800;color:var(--ink)}.hv2 .c6w{margin:6px 0;padding:8px;border:1px solid var(--line,#e5e8eb);border-radius:10px}.hv2 .c6h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.hv2 .c6h b{font-size:14px}.hv2 .c6g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.hv2 .c6g div{text-align:center;padding:6px 0;border-radius:8px;background:var(--bg2,#f2f4f6);font-size:13px;line-height:1.3}.hv2 .c6g div b{display:block;font-size:15px}.hv2 .c6g .ok{background:#e8f7ee}.hv2 .c6g .ok b{color:var(--green)}.hv2 .c6g .td{outline:2px solid var(--ink)}.hv2 .c6g .no{opacity:.35}',
       '.hv2 .mis-r{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;text-align:left}',
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
@@ -1129,22 +1129,70 @@
        앱이 그날 기록을 따로 안 가져서 <b>안 셉니다</b> — 지어내지 않습니다 (1번). 단톡방 인증은 그대로입니다.
      ★ 하루 목표 = 600P ÷ 20영업일 = 30P · 지점장은 800P ÷ 20 = 40P. 저장 없음 · 서버 안 부름. */
   var C6_PT = { ta: 1, meet: 3, con: 5, pol: 3, sns: 5 };
-  function c6Html() {
-    var n = misCalls(); if (n == null) return '';
-    var A = T(function () { return apptRows(); }, null), met = A ? A.all - A.left.length : 0;
-    var w = who() || T(function () { return g.arMyId(); }, ''), td = ymdPlus(0), con = 0, pol = 0;
+  /* 📅 판 X668 — 사장님 말씀 2026-12-02 「캘린더 주간별로 따로 만들어서 쌓아갈수 있도록 만들어줘 600클럽 하면서」.
+     ★ 한 줄을 누르면 이번 달이 <b>주마다 한 칸</b>(월~금)으로 펼쳐집니다 — 새 화면 · 새로 적는 칸 없음.
+     ★ 지난 날도 남은 기록으로 다시 셉니다: 통화(AR.calls 의 날짜) · 계약 · 증권(cAt · pAt) · SNS(체크판이 이번 달 하루치를 남겨 둠 — apex_ck_day_날짜).
+       「🤝 만났어요」 만 그날이 지나면 지워지는 자리라, 오늘 센 수를 이 기기에 날짜별로 적어 둡니다(apex_c6_met_사람 · 두 달 치만).
+       다른 기기에서 누른 만남은 그 기기에만 남습니다 — 못 읽은 날은 0 이 아니라 그냥 안 센 것입니다 (1번). */
+  function c6MetKey(w) { return 'apex_c6_met_' + (w || 'me'); }
+  function c6MetLoad(w) { return T(function () { return JSON.parse(g.localStorage.getItem(c6MetKey(w)) || '{}'); }, {}) || {}; }
+  function c6MetSave(w, ds, n) {
+    var o = c6MetLoad(w); if (o[ds] === n) return;
+    o[ds] = n; var cut = ymdPlus(-62); Object.keys(o).forEach(function (k) { if (k < cut) delete o[k]; });
+    T(function () { g.localStorage.setItem(c6MetKey(w), JSON.stringify(o)); return 1; }, 0);
+  }
+  function c6Day(ds, w, td, met) {
+    var o = { n: 0, met: 0, con: 0, pol: 0, sns: 0 };
+    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === ds && (!w || c.w === w)) o.n++; });
     (T(function () { return g.AR.db; }, []) || []).forEach(function (r) {
       if (!r || (w && r.who !== w)) return;
-      if (String(r.cAt || '').slice(0, 10) === td) con++;
-      if (String(r.pAt || '').slice(0, 10) === td) pol++;
+      if (String(r.cAt || '').slice(0, 10) === ds) o.con++;
+      if (String(r.pAt || '').slice(0, 10) === ds) o.pol++;
     });
-    var sns = (T(function () { return g.hmMsCk(); }, {}) || {}).d10 ? 1 : 0;
-    var p = n * C6_PT.ta + met * C6_PT.meet + con * C6_PT.con + pol * C6_PT.pol + sns * C6_PT.sns;
-    var goal = T(function () { return g.OS.profile.role; }, '') === 'branch_manager' ? 40 : 30;
-    var bits = [['통화', n, C6_PT.ta], ['만남', met, C6_PT.meet], ['계약', con, C6_PT.con], ['증권', pol, C6_PT.pol], ['SNS', sns, C6_PT.sns]]
+    if (ds === td) {
+      var A = T(function () { return apptRows(); }, null); o.met = A ? A.all - A.left.length : 0;
+      o.sns = (T(function () { return g.hmMsCk(); }, {}) || {}).d10 ? 1 : 0;
+    } else {
+      o.met = +(met[ds] || 0);
+      o.sns = T(function () { return JSON.parse(g.localStorage.getItem('apex_ck_day_' + ds) || '{}').d10; }, 0) ? 1 : 0;
+    }
+    o.p = o.n * C6_PT.ta + o.met * C6_PT.meet + o.con * C6_PT.con + o.pol * C6_PT.pol + o.sns * C6_PT.sns;
+    return o;
+  }
+  function c6Week(td, w, goal, met) {
+    var t = new Date(td + 'T00:00:00Z'), y = t.getUTCFullYear(), mo = t.getUTCMonth(), wk = [], cur = null, sum = 0;
+    var d = new Date(Date.UTC(y, mo, 1)), D = ['일', '월', '화', '수', '목', '금', '토'];
+    while (d.getUTCMonth() === mo) {
+      var wd = d.getUTCDay(), ds = d.toISOString().slice(0, 10);
+      if (wd >= 1 && wd <= 5) {
+        if ((!cur || wd === 1) && ds > td) break;   /* 아직 안 온 주는 안 그림 — 지난 주가 아래로 쌓임 */
+        if (!cur || wd === 1) { cur = { c: [], s: 0, g: 0 }; wk.push(cur); for (var i = 1; i < wd; i++) cur.c.push(''); }
+        var fut = ds > td, x = fut ? null : c6Day(ds, w, td, met);
+        if (x) { cur.s += x.p; sum += x.p; }
+        cur.g += goal;
+        cur.c.push('<div class="' + (fut ? 'no' : x.p >= goal ? 'ok' : '') + (ds === td ? ' td' : '') + '">' + (+ds.slice(8)) + ' ' + D[wd] + '<b>' + (fut ? '·' : x.p + (x.p >= goal ? '✓' : '')) + '</b></div>');
+      }
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    var h = '<div class="c6m">' + (mo + 1) + '월 누적 ' + sum + 'P / ' + goal * 20 + 'P</div>';
+    for (var k = wk.length - 1; k >= 0; k--) {
+      while (wk[k].c.length < 5) wk[k].c.push('<div class="no"><b>·</b></div>');
+      wk[k].c = wk[k].c.map(function (c) { return c || '<div class="no"><b>·</b></div>'; });
+      h += '<div class="c6w"><div class="c6h"><b>' + (mo + 1) + '월 ' + (k + 1) + '주</b><span>' + wk[k].s + 'P / ' + wk[k].g + 'P</span></div><div class="c6g">' + wk[k].c.join('') + '</div></div>';
+    }
+    return h;
+  }
+  function c6Html() {
+    var n = misCalls(); if (n == null) return '';
+    var w = who() || T(function () { return g.arMyId(); }, ''), td = ymdPlus(0), met = c6MetLoad(w);
+    var o = c6Day(td, w, td, met); o.n = n; o.p = o.n * C6_PT.ta + o.met * C6_PT.meet + o.con * C6_PT.con + o.pol * C6_PT.pol + o.sns * C6_PT.sns;
+    c6MetSave(w, td, o.met);
+    var p = o.p, goal = T(function () { return g.OS.profile.role; }, '') === 'branch_manager' ? 40 : 30;
+    var bits = [['통화', o.n, C6_PT.ta], ['만남', o.met, C6_PT.meet], ['계약', o.con, C6_PT.con], ['증권', o.pol, C6_PT.pol], ['SNS', o.sns, C6_PT.sns]]
       .filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + x[1] + '×' + x[2]; }).join(' · ');
-    return '<div class="c6"><b class="' + (p >= goal ? 'ok' : '') + '">🏆 오늘 600클럽 ' + p + 'P / ' + goal + 'P' + (p >= goal ? ' 달성 🎉' : '') + '</b>' +
-      '<span>' + (bits || '통화 · 만남을 하면 저절로 올라가요') + '</span></div>';
+    return '<details class="c6"' + (g.__c6o ? ' open' : '') + ' ontoggle="window.__c6o=this.open"><summary><b class="' + (p >= goal ? 'ok' : '') + '">🏆 오늘 600클럽 ' + p + 'P / ' + goal + 'P' + (p >= goal ? ' 달성 🎉' : '') + '</b>' +
+      '<span>' + (bits || '통화 · 만남을 하면 저절로 올라가요') + '</span><span class="c6a">📅 주간</span></summary>' +
+      T(function () { return c6Week(td, w, goal, met); }, '') + '</details>';
   }
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
