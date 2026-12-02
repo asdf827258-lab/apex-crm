@@ -2301,6 +2301,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-steps.js?v=1"></script>
 <script src="ba-kakao.js?v=1"></script>
 <script src="ba-brainq.js?v=1"></script>
+<script src="ba-one.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    보장 전 · 후 만들기
@@ -3643,8 +3644,35 @@ function stHtml(){
     '<p>사장님 엑셀의 <b>담보 목록 · 3단 계층 · 표준금액</b>을 그대로 썼습니다. 위 계약에서 <b>자동으로</b> 채워지고, '+
     '<b>읽기만 합니다</b> — 금액은 위 <b>✏️ 담보 고치기</b> 한 곳에서 고칩니다(판 X629). 예전에 여기서 손으로 고친 칸은 <span class="tag h">손</span> 표시로 남고 <b>↺</b> 로 되돌립니다. '+
     '괄호 안 <b>%</b> 는 <b>그 사건이 왔을 때 이 담보가 열릴 확률</b>입니다.</p>'+
-    '<div id="stBox">'+stBody()+'</div></div>';
+    /* 🎨 판 X675 — <b>접힌 채로 섭니다</b>. 재어 보니 이 칸 하나가 3,585px(만들기 화면의 52%)
+       였고, 바로 위 ★ 칸이 같은 전·후를 <b>적을 수 있게</b> 보여 줍니다. <b>지우지 않았습니다</b> —
+       단추로 펴면 그대로입니다 (6번). ⚠ 「📜 한 장으로 다 보기」(걸음 0 · 인쇄 · 옛 점검)에서는
+       <b>예전처럼 펴져</b> 있습니다 — 그쪽은 전부를 한눈에 보는 자리입니다. */
+    stFoldHtml()+'</div>';
 }
+/* 접었나 — 「한 장으로 다 보기」 면 늘 펴고, 걸음 ③ 이면 담아 둔 것(기본 접힘)을 따릅니다 */
+function stShut(){
+  if(typeof bsStep==='function'&&bsStep()===0)return false;
+  return S.stShut!==false;
+}
+function stFoldHtml(){
+  var shut=stShut();
+  /* 「한 장으로 다 보기」 에서는 <b>접을 일이 없으니 단추도 안 세웁니다</b> — 그 화면의
+     높이 선(check-baeasy 9,000px)을 단추 두 줄로 넘기지 않으려고요 (1번). */
+  if(typeof bsStep==='function'&&bsStep()===0)
+    return '<div id="stBox">'+stBody()+'</div>';
+  return '<div class="st-fold">'+
+    '<button class="mini" id="stFoldBtn" onclick="stShutGo()" aria-expanded="'+(shut?'false':'true')+'">'+
+      (shut?'📊 표준 담보표 전부 보기 ▾':'표준 담보표 접기 ▴')+'</button>'+
+    (shut?'<span class="st-fnote">금액은 위 <b>★ 전 · 후 한 장에서 적기</b> 에서 바로 칩니다</span>':'')+
+    '</div><div id="stBox"'+(shut?' hidden':'')+'>'+stBody()+'</div>';
+}
+function stShutGo(){ S.stShut=!stShut(); save(); render(); }
+/* ⚠ hidden 은 브라우저 기본 옷이라 칸의 display 가 이깁니다 — 못 박아 둡니다 */
+(function(){var st=document.createElement('style');st.textContent=
+ '#stBox[hidden]{display:none!important}'+
+ '.st-fold{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 2px}'+
+ '.st-fnote{font-size:13px;color:var(--gy)}';document.head.appendChild(st);})();
 function stBody(){
   var C=calc(),h='';
   STD.forEach(function(g){
@@ -4214,7 +4242,9 @@ function editHtml(){
   return '<div class="grid"><div id="bsMain" data-step="'+st+'">'+
     bsSec(1,whoHtml())+
     bsSec(2,beforeHtml()+bsFitCard()+claimHtml())+
-    bsSec(3,afterHtml()+(typeof beHtml==='function'?beHtml():'')+premHtml()+stHtml()+scenHtml()+bsReqCard())+
+    /* 🎨 판 X675 — <b>전·후를 나란히 적는 칸이 맨 위</b>입니다 (사장님 말씀 2026-12-02
+       「한장에서, 쉽게 보장분석 전후 입력할 수 있도록해」). 아래 칸들은 <b>그대로</b> 있습니다 (6번). */
+    bsSec(3,(typeof bzHtml==='function'?bzHtml():'')+afterHtml()+(typeof beHtml==='function'?beHtml():'')+premHtml()+stHtml()+scenHtml()+bsReqCard())+
     bsSec(4,bsShowCard())+bsNext(st)+
     '</div><div class="side" id="sideBox">'+sideHtml()+'</div></div>';
 }

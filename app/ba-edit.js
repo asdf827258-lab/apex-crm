@@ -164,8 +164,9 @@ function beHtml(){
   L.forEach(beRemember);
   if(x&&!s.seen[beKey(x)]&&s.sel===beKey(x))s.seen[beKey(x)]=1;
   var h='<div class="card" id="beCard"><h2><span class="n">✏️</span>담보 고치기 — 한 곳에서</h2>'+
-    '<p>담보 금액은 <b>여기 한 곳</b>에서 고칩니다. 왼쪽에서 계약을 고르고, <b>[−] [+]</b> 로 금액을 올리고 내리세요(숫자를 누르면 직접 적기). '+
-    '오른쪽 요약과 ⑤ 표준표는 저절로 따라옵니다. 그대로 · 일부 바꾸기 · 정리 = 유지 · 배서 · 해지.</p>'+
+    '<p>빠르게 적는 것은 위 <b>★ 전 · 후 한 장에서 적기</b> 에서 하세요. 여기는 <b>계약마다 자세히</b> — '+
+    '그대로 · 일부 바꾸기 · 정리(= 유지 · 배서 · 해지)를 고르고, 기준 금액과 견주고, 되돌리고, 보험료를 적는 자리입니다. '+
+    '두 자리가 <b>같은 값</b>을 고칩니다 — 어느 쪽에서 쳐도 같이 바뀝니다.</p>'+
     '<div class="guide" id="beGuide">'+beGuide()+'</div>';
   if(!x)return h+'</div>';
   /* 왼쪽 — 계약 목록 */
@@ -228,10 +229,40 @@ function beHtml(){
   if(bag)m+='<div class="qadd"><input id="beQ" placeholder="🔎 보장 찾기 — 쉬운 말도 약관 말도 돼요 · 예) 암 · 뇌 · 입원 · 골절" value="'+esc(BE.q)+'" oninput="beQ(this.value)">'+
     '<div id="beRes">'+beResHtml()+'</div></div>';
   m+='<div class="old"><button class="mini" onclick="beOld()">'+(a==='keep'||a==='cancel'?'✍️ 읽어 온 금액이 틀렸으면 — 지금 담보 고치기':'✍️ 한 번에 적기(붙여넣기) · 부위별 칸 열기')+'</button></div>';
-  return h+'<div class="ewrap">'+left+'<div class="emain">'+m+'</div></div></div>';
+  /* 🎨 판 X675 — <b>몸통은 접힌 채로</b> 섭니다 (사장님 말씀 2026-12-02 「칸이 너무
+     세분화해서 나눠지고 있고 … 한장에서, 쉽게 보장분석 전후 입력할 수 있도록해」).
+     재어 보니 이 칸이 1,198px · 단추 28개인데 <b>보이는 입력칸은 0개</b>였습니다 —
+     금액을 적으려면 계약을 고르고 판을 열어야 했습니다. 바로 위 <b>★ 전·후 한 장</b> 이
+     그 일을 한 줄에서 하므로, 여기는 <b>「👉 지금 할 일」 한 줄만</b> 남기고 접습니다.
+     ★ <b>지우지 않았습니다</b> (6번) — 계약마다 유지·배서·해지 고르기 · 기준 금액 견주기 ·
+       되돌리기 · 해지 안내 · 보험료 칸은 단추를 누르면 그대로입니다.
+     ★ 「📜 한 장으로 다 보기」(걸음 0 · 인쇄 · 옛 점검)에서는 <b>예전처럼 펴져</b> 있습니다. */
+  var shut=beShut();
+  /* 「한 장으로 다 보기」 에서는 접는 단추를 안 세웁니다 — 위와 같은 까닭입니다 */
+  if(!shut&&typeof bsStep==='function'&&bsStep()===0)
+    return h+'<div class="ewrap">'+left+'<div class="emain">'+m+'</div></div></div>';
+  return h+
+    '<div class="be-fold"><button class="mini" id="beFoldBtn" onclick="beShutGo()" aria-expanded="'+(shut?'false':'true')+'">'+
+      (shut?'✏️ 계약마다 자세히 고치기 ▾':'접기 ▴')+'</button>'+
+      (shut?'<span class="be-fnote">유지 · 배서 · 해지 고르기 · 기준 견주기 · 되돌리기 · 보험료</span>':'')+
+    '</div>'+
+    '<div class="ewrap"'+(shut?' hidden':'')+'>'+left+'<div class="emain">'+m+'</div></div></div>';
 }
+/* 접었나 — 「한 장으로 다 보기」 면 늘 펴고, 걸음 ③ 이면 담아 둔 것(기본 접힘)을 따릅니다 */
+function beShut(){
+  if(typeof bsStep==='function'&&bsStep()===0)return false;
+  return S.beShut!==false;
+}
+function beShutGo(){ S.beShut=!beShut(); save(); render(); }
 
 /* ── 모양 — #beCard 안에만 ── */
+/* 🎨 판 X675 — 접는 줄 */
+(function(){var st=document.createElement('style');st.textContent=
+ /* ⚠ hidden 은 브라우저 기본 옷(display:none)이라 <b>이 칸의 display 가 이깁니다</b> —
+     재어 보니 접었는데 1,198 → 1,244px 로 <b>늘었습니다</b>. 못 박아 둡니다. */
+ '#beCard .ewrap[hidden]{display:none!important}'+
+ '#beCard .be-fold{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px}'+
+ '#beCard .be-fnote{font-size:13px;color:var(--gy)}';document.head.appendChild(st);})();
 (function(){var st=document.createElement('style');st.textContent=[
 '#beCard .guide{background:var(--bg);border-radius:14px;padding:12px 14px;margin:10px 0 14px}',
 '#beCard .gsteps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
