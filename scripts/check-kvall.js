@@ -107,6 +107,7 @@ const 까닭 = {
   'apexRouteViewV1'     : '보기 취향 — 어느 보기인가',
   'apexTaOpen'          : '보기 취향 — 대본 칸을 펴 두었나',
   'apex-insight-tab'    : '보기 취향 — 어느 탭이었나 (apex_last_tab 과 같은 갈래)',
+  'apex-insight-pick'   : '보기 취향 — 상품전략기 🧩 조합 빌더에 이 기기에서 담아 둔 상품 id 목록(고객 정보 아님 · 판 X680)',
   'kdTheme'             : '보기 취향 — 덱 밝기 (kdCost 등 자료는 올라갑니다)',
   'sajumbti'            : '이 기기 — 사주 상담카드(app/saju-mbti.html)는 손님 휴대폰에서 로그인 없이 여는 화면입니다. 생년월일·검사 답안이 서버로 넘어가지 않는 것이 이 화면의 약속이라 올리지 않습니다',
   'bohum_device'        : '이 기기 — 기기 번호라 기기마다 달라야 합니다',
