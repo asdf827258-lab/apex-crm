@@ -265,6 +265,8 @@
       '.hv2 .jv-t{flex:1;min-width:0;display:flex;flex-direction:column}',
       '.hv2 .jv-t b{font-size:15px}',
       '.hv2 .jv-t small{font-size:13px;color:var(--sub2)}',
+      '.hv2 .jv-gap{display:block;font-style:normal;font-size:13px;font-weight:700;color:#F04452;margin:2px 0 1px}',
+      '.hv2 .jv-gap.w{color:var(--sub2);font-weight:600}',
       /* 지금 이분 */
       '.hv2 .qhd{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}',
       '.hv2 .qhd b{font-size:18px;font-weight:800}',
@@ -441,6 +443,17 @@
       '#hv2Sheet .chipr{display:flex;gap:6px;flex-wrap:wrap}',
       '#hv2Sheet .jvw{flex:none;min-width:58px;height:28px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--line2);color:var(--sub2)}',
       '#hv2Sheet .jvw.on{background:var(--warn-l);color:var(--warn)}',
+      '#hv2Sheet .jvgap{background:#FFF0F1;border:1.5px solid #FFC9CE;border-radius:16px;padding:12px 4px 8px;margin:12px 0 4px}',
+      '#hv2Sheet .jvgap>b{display:block;padding:0 12px;font-size:16px;font-weight:800;color:#D22030}',
+      '#hv2Sheet .jvgap>p{margin:4px 12px 6px;font-size:14px;color:var(--sub);line-height:1.55}',
+      '#hv2Sheet .jvgap>.btn{margin:4px 12px 4px;width:calc(100% - 24px)}',
+      '#hv2Sheet .jvgap.w{background:#F2F4F6;border-color:#E5E8EB}',
+      /* 빈칸 줄은 챙기는 중 줄(.jvr · .jvr-n · .jvw)과 <b>다른 이름의 옷</b>(꼴은 같음) — 챙기는 중 줄을 세는 자(check-onedo [2])에 안 섞이게 */
+      '#hv2Sheet .gpr{padding:10px 16px 12px}#hv2Sheet .gpr+.gpr{border-top:1px solid var(--line2)}',
+      '#hv2Sheet .gpr-n{display:block;width:100%;text-align:left;font-size:16px;font-weight:700;color:var(--ink);background:none;padding:0}',
+      '#hv2Sheet .gpr-n small{display:block;font-size:13px;font-weight:500;color:var(--sub2);margin-top:2px;line-height:1.4}',
+      '#hv2Sheet .gpw{min-width:58px;height:28px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--warn-l);color:var(--warn)}',
+      '#hv2Sheet .jvgap.w>b{color:var(--sub)}',
       '#hv2Sheet .jvnote{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--sub);line-height:1.6}',
       '#hv2Sheet .chipr button,#hv2Sheet .chipr .pick{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;height:52px;padding:0 12px;border-radius:14px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);text-align:center;overflow:hidden}',
       '#hv2Sheet .chipr small{font-size:12px;font-weight:600;color:var(--sub2)}',
@@ -979,7 +992,7 @@
   /* ⚠ <b>다시 그리기 전에는 반드시 비웁니다.</b> 처음에 html() 에서만 비웠더니,
      「⏭ 오늘 넘김」 을 눌러 시트를 다시 그릴 때 <b>낡은 값을 그대로 써서 줄이 안 빠졌습니다</b> —
      눌러도 아무 일이 없는 것처럼 보입니다 (1번). 아끼려다 거짓말을 하면 안 됩니다. */
-  function jvFresh() { JVC = null; MIC = {}; }
+  function jvFresh() { JVC = null; MIC = {}; GPC = null; }
   /* ⚡ 한 번 그리는 동안 <b>미션마다 한 번만</b> 묻습니다 (7번) — 머리의 「할 일 N건」 과
      줄 펴기가 저마다 부르면 같은 것을 두 번 셉니다. 그릴 때마다 비웁니다(jvFresh). */
   var MIC = {};
@@ -1333,10 +1346,117 @@
   function jvNotMis(x) { return MIS_OWN.indexOf(x.g) < 0; }
   function jvLeft(J) { return (J.L || []).filter(jvNotMis); }
   function jvFin(J) { return (J.K || []).filter(jvNotMis); }
+  /* ⚠ <b>고객 정보 정리 안 됨</b> — 판 X676 · 사장님 말씀 (2026-12-02)
+       「오늘 미션 할일 기준파악하고 자비스가 수집하는 내용 제대로 수집해 —
+         만약 그게 안된다면, 자비스에서 고객정보 정리가 안되었다고 알람을 띄어줘」.
+     재어 보니 자비스(jvData)와 오늘의 미션(misSay · misItems · stmRows)은 <b>배정 DB 한 줄(AR.db)</b>의
+     네 칸으로 사람을 모읍니다 — 단계(stage) · 약속 날짜(appt) · 계약일 · 증권 전달일(cAt · pAt) · 동네(region · dong).
+     전화는 번호(phone)가 있어야 겁니다. 그 칸이 <b>비어 있으면 그분은 소리 없이 빠집니다</b> —
+       · 📵 미접촉 · 부재 · TA 인데 번호가 없음 → 📞 전화 · 카톡 미션에 서도 걸 수가 없음
+       · 📅 AP 인데 약속 날짜가 없음 → 📌 약속 확인 · ⏰ 약속 지남 · 🩺 내일 자료 어디에도 안 섬
+       · 📜 계약완료 · 증권전달인데 계약일 · 전달일이 둘 다 없음 → 📄 증권 전달 며칠째인지 못 셈
+       · 🏘 AP · PC · CS 인데 지역 · 동네가 없음 → 🗺 오늘 어디로? 동선에 못 묶음
+       · 🪪 이름 없음 → 카톡 · 기록에 이름이 안 섬
+     그리고 <b>배정 DB 를 아직 못 읽었거나(읽는 중) 읽다 막혔으면(AR.err)</b> 자비스 줄이 비어
+     「오늘은 다 챙겼어요」 라고 말했습니다 — 못 모은 것을 다 한 것처럼 말하면 안 됩니다 (1번).
+     ★ 세는 자를 새로 만들지 않습니다 — 자비스와 같은 AR.db · 같은 사람(who) 거름 그대로, 칸이 비었나만 봅니다 (5번).
+       닫힌 분(closed · 거절)은 안 셉니다. 저장 없음 · 서버 안 부름.
+     ★ 알림은 세 곳 — 🛰 챙기는 중 줄(빨간 한 줄) · 자비스 시트 맨 위(누가 무엇이 비었나 · 누르면 그분 고객 창) ·
+       🤖 자비스 말풍선(처음 한 번 · 「정리하기」 를 누르면 시트로 가고 말풍선은 예전 말로). */
+  var GAP = [
+    ['phone', '📵', '전화번호 없음', '📞 전화 · 카톡 미션에서 걸 수가 없어요', function (r) { return /^(미접촉|부재|TA)$/.test(String(r.stage || '')) && !String(r.phone || '').replace(/\D/g, ''); }],
+    ['appt', '📅', '약속 날짜 없음', 'AP 인데 날짜가 없어 약속 확인 · 약속 지남을 못 챙겨요', function (r) { return r.stage === 'AP' && !String(r.appt || '').slice(0, 10).trim(); }],
+    ['cat', '📜', '계약일 없음', '증권 전달이 며칠째인지 못 세요', function (r) { return /^(계약완료|증권전달)$/.test(String(r.stage || '')) && !r.cAt && !r.pAt; }],
+    ['dong', '🏘', '동네 없음', '🗺 오늘 어디로? 동선에 못 묶어요', function (r) { return /^(AP|PC|CS)$/.test(String(r.stage || '')) && !String(r.region || '').trim() && !String(r.dong || '').trim(); }],
+    ['name', '🪪', '이름 없음', '카톡 · 기록에 이름이 안 서요', function (r) { var n = String(r.name || '').trim(); return !n || n === '(이름 없음)'; }]
+  ];
+  var GPC = null;
+  /* 👵 <b>기고객도</b> — 판 X682 · 사장님 고름 (2026-12-02) 「기고객도 빈칸 알림」.
+     CS 미션의 「기고객 안부」 는 고객 365일 명단(OSC.list)에서 옵니다(홈 hmQPromise · 30일 약속).
+     그 명단의 칸이 비어도 자비스는 소리 없이 놓칩니다 —
+       · 📵 번호 없음 → 안부를 카톡 · 전화로 못 보냄(고객 창 번호 · CM_BASE 번호 둘 다 봄)
+       · 🎂 출생년도 없음 → 나이를 몰라 나이에 맞는 안부 · 점검을 못 고름
+       · 🗓 통화 · 만남 기록이 한 번도 없음 → 안부 차례를 「한 번도 없음」 으로만 셈(hmQPromise 의 never 그대로 · 새로 안 셈)
+     ★ <b>모르면 안 셉니다</b> (1번) — 옛 서버라 그 칸을 안 읽어 왔으면(칸 이름이 줄에 없음) 빈칸이 아니라 「모름」 입니다.
+     ★ 누구 것인가는 mcalMine 한 곳에 묻습니다(달력 · 홈과 같은 거름 · 5번). 명단을 아직 못 읽었으면 기고객 갈래는 안 섭니다.
+     ★ 누르면 그분 고객 창(osOpenClient) — 거기 「고치기」 에서 채웁니다. 저장 없음 · 서버 안 부름. */
+  var GAP_C = [
+    ['cphone', '📵', '기고객 번호 없음', '💌 기고객 안부(CS 미션)를 카톡 · 전화로 못 보내요', function (c) {
+      if (!('phone' in c)) return false;
+      var b = T(function () { return g.CM_BASE[c.id].ph; }, '') || '';
+      return !String(c.phone || b || '').replace(/\D/g, ''); }],
+    ['cby', '🎂', '기고객 출생년도 없음', '나이를 몰라 나이에 맞는 안부 · 점검을 못 골라요', function (c) {
+      return ('birth_year' in c) && (c.birth_year == null || String(c.birth_year).trim() === ''); }],
+    ['cnever', '🗓', '기고객 연락 기록 없음', '통화 · 만남이 한 번도 안 적혀 안부 차례를 못 세요 — 했으면 기록 한 줄', function (c, nv) { return !!nv[c.id]; }]
+  ];
+  function cliRows() {
+    var O = T(function () { return g.OSC; }, null);
+    if (!O || !O.loaded || O.err || !O.list) return null;
+    var L = O.list.filter(function (c) { return c && c.id; }).map(function (c) { return { c: c, who: c.advisor_id || '' }; });
+    var M = T(function () { return g.mcalMine(L); }, null);
+    return (M || L).map(function (x) { return x.c; });
+  }
+  function jvGaps() {
+    if (GPC) return GPC;
+    var A = T(function () { return g.AR; }, null);
+    if (!A) return (GPC = { st: 'none', G: [], n: 0 });                    /* 배정 DB 가 없는 화면 — 알릴 것 없음 */
+    if (A.err) return (GPC = { st: 'err', err: String(A.err), G: [], n: 0 });
+    if (A.db == null) return (GPC = { st: 'wait', G: [], n: 0 });          /* arLoad 가 읽기 전에 AR.db = null */
+    var w = who(), seen = {}, n = 0;
+    var mine = (A.db || []).filter(function (r) { return r && r.id && (!w || r.who === w) && !String(r.closed || '').trim() && r.stage !== '거절'; });
+    var G = GAP.map(function (q) {
+      var L = mine.filter(function (r) { return T(function () { return q[4](r); }, false); });
+      L.forEach(function (r) { if (!seen['d' + r.id]) { seen['d' + r.id] = 1; n++; } });
+      return { k: q[0], e: q[1], t: q[2], why: q[3], L: L.map(function (r) {
+        return { id: r.id, nm: nameOf({ t: r.name || '' }), lab: r.stage || '—', go: 'HOME_V2.crm(\'' + Q(r.id) + '\',\'\')' }; }) };
+    });
+    /* 👵 기고객 (판 X682) */
+    var C = cliRows(), nv = {};
+    if (C) {
+      (T(function () { return g.hmQPromise(); }, []) || []).forEach(function (x) { if (x && x.pk === 'never' && x.id) nv[x.id] = 1; });
+      G = G.concat(GAP_C.map(function (q) {
+        var L = C.filter(function (c) { return T(function () { return q[4](c, nv); }, false); });
+        L.forEach(function (c) { if (!seen['c' + c.id]) { seen['c' + c.id] = 1; n++; } });
+        return { k: q[0], e: q[1], t: q[2], why: q[3], L: L.map(function (c) {
+          return { id: c.id, nm: nameOf({ t: T(function () { return g.cmName(c); }, '') || c.name_masked || '' }), lab: '기고객', go: 'HOME_V2.close();osOpenClient(\'' + Q(c.id) + '\')' }; }) };
+      }));
+    }
+    var cerr = T(function () { return g.OSC.err; }, '') || '';
+    G = G.filter(function (x) { return x.L.length; });
+    return (GPC = { st: 'ok', G: G, n: n, all: mine.length, cerr: cerr ? String(cerr) : '' });
+  }
+  function jvGapTxt(Gp) {
+    if (Gp.st === 'err') return '⚠ 고객 정보를 못 읽었어요 — 자비스가 못 모았어요';
+    if (Gp.st === 'wait') return '고객 정보를 읽는 중…';
+    return Gp.n ? '⚠ 고객 정보 정리 안 됨 ' + Gp.n + '명 — 자비스가 못 챙겨요' : '';
+  }
+  function gapHtml() {
+    var Gp = jvGaps();
+    if (Gp.st === 'err') return '<div class="jvgap" id="hv2Gap"><b>⚠ 고객 정보를 못 읽었어요</b><p>' + E(Gp.err) + ' — 그래서 자비스가 오늘 챙길 분을 못 모았어요. 아래가 비어 있어도 「다 챙겼다」 는 뜻이 아니에요.</p>' +
+      '<button type="button" class="btn g" onclick="HOME_V2.close();try{arLoad(true)}catch(e){}">다시 불러오기</button></div>';
+    if (Gp.st === 'wait') return '<div class="jvgap w" id="hv2Gap"><b>고객 정보를 읽는 중이에요</b><p>다 읽으면 자비스가 오늘 챙길 분을 모아요.</p></div>';
+    var ce = Gp.cerr ? '<div class="jvgap w"><b>고객 365일 명단을 못 읽었어요</b><p>' + E(Gp.cerr) + ' — 그래서 기고객 빈칸은 못 셌어요.</p></div>' : '';   /* 판 X682 */
+    if (!Gp.n) return ce;
+    var h = ce + '<div class="jvgap" id="hv2Gap"><b>⚠ 고객 정보 정리가 안 됐어요 — ' + Gp.n + '명</b><p>칸이 비어 있으면 자비스가 그분을 오늘 미션에 못 넣어요. 이름을 누르면 고객 창이 열려요 — 「고치기」 에서 채우면 이 줄에서 빠져요.</p>';
+    Gp.G.forEach(function (q) {
+      var open = !!JVO.more['gap_' + q.k], S = open ? q.L : q.L.slice(0, 5);
+      h += '<div class="jvg"><div class="jvg-h">' + q.e + ' ' + E(q.t) + ' <small>' + q.L.length + '명 · ' + E(q.why) + '</small></div>' +
+        S.map(function (r) {
+          return '<div class="gpr"><button type="button" class="gpr-n" onclick="' + r.go + '"><span class="gpw">' + E(r.lab) + '</span> ' + E(r.nm) + '님<small>' + E(q.t) + ' — 눌러서 채우기</small></button></div>';
+        }).join('') +
+        (q.L.length > 5 ? '<button type="button" class="jvmore" onclick="HOME_V2.jvDo(\'more\',\'gap_' + q.k + '\')">' + (open ? '접기 ▴' : '나머지 ' + (q.L.length - 5) + '명 더 보기 ▾') + '</button>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
   function jvHtml() {
-    var J = jvOnce(), Lf = jvLeft(J), n = Lf.length;
-    return '<button type="button" class="jv" onclick="HOME_V2.jv()"><span class="jv-i">🛰</span><span class="jv-t"><b>자비스가 챙기는 중</b><small>' +
-      (n ? '오늘 끊기기 쉬운 자리 ' + n + '곳' : '오늘은 다 챙겼어요') + (jvFin(J).length ? ' · ✓ ' + jvFin(J).length : '') + ((J.D && J.D.length) ? ' · ⏳ 밀린 것 ' + J.D.length + '개' : '') + ' · 미리 세운 연락 ' + J.P.length + '개' + (J.madi ? ' · 마디 ' + J.madi : '') + '</small></span><span class="ar">›</span></button>';
+    var J = jvOnce(), Lf = jvLeft(J), n = Lf.length, Gp = jvGaps(), gt = jvGapTxt(Gp), S = [];
+    if (n) S.push('오늘 끊기기 쉬운 자리 ' + n + '곳'); else if (Gp.st !== 'wait' && Gp.st !== 'err' && !Gp.n) S.push('오늘은 다 챙겼어요');   /* 빈칸이 있으면 「다 챙겼다」 가 아님 (1번) */
+    if (jvFin(J).length) S.push('✓ ' + jvFin(J).length);
+    if (J.D && J.D.length) S.push('⏳ 밀린 것 ' + J.D.length + '개');
+    S.push('미리 세운 연락 ' + J.P.length + '개');
+    if (J.madi) S.push('마디 ' + J.madi);
+    return '<button type="button" class="jv" onclick="HOME_V2.jv()"><span class="jv-i">🛰</span><span class="jv-t"><b>자비스가 챙기는 중</b>' +
+      (gt ? '<em class="jv-gap' + (Gp.st === 'wait' ? ' w' : '') + '">' + E(gt) + '</em>' : '') + '<small>' + S.join(' · ') + '</small></span><span class="ar">›</span></button>';
   }
   /* 🤖 자비스로 합친 AI (시안 9차 openJarvis · PLACE 의 'ai' 일곱 · 판 X530) — 사장님 말씀 「AI 7개 → 자비스 하나로」(2026-11-24).
      ★ 묻는 곳은 자비스 하나 — 「APEX 자비스 모드」(apexmap · 서랍 맨 위 그 칸과 같은 길 · 말로 물으면 화면을 엶).
@@ -1456,12 +1576,13 @@
       return '<button type="button" class="li" onclick="' + go + '"><span class="jvw' + (on ? ' on' : '') + '">' + E(x.w) + '</span><div class="tx"><div class="t1" style="white-space:normal;font-size:15px">' + E(x.t) + '</div></div><span class="ar">›</span></button>';
     };
     var h = '<h1>🛰 자비스가 챙기는 중</h1><div class="sub">고객이 중간에 끊기기 쉬운 자리 — 하나씩 끝내면 줄에서 빠져요</div>' +
+      part(gapHtml) +   /* ⚠ 판 X676 — 고객 정보 정리 안 됨(맨 위 · 비었으면 안 섬) */
       /* 📋 판 X634 — 사업단장 「메뉴에 넣어줘」 · 내 할 일 앱(새 창) 단추 한 줄. 몸은 index.html go('mytodo') */
       (can('mytodo') ? '<div class="list" style="margin:10px 0 4px"><button type="button" class="li" onclick="HOME_V2.close();go(\'mytodo\')"><div class="tile">📋</div><div class="tx"><div class="t1">내 할 일</div><div class="t2">개인 할 일 앱 — 새 창으로 열려요</div></div><span class="ar">›</span></button></div>' : '') +
       '<div class="jvp"><div class="bar"><i style="width:' + (all ? Math.round(Kf.length * 100 / all) : 100) + '%"></i></div><span>오늘 ' + Kf.length + ' / ' + all + ' 마침</span></div>' +
       (옮긴 ? '<div class="jvnote" style="margin:10px 0 0">🎯 <b>약속 · 지난 약속 ' + 옮긴 + '곳은 「오늘의 미션」 에서 챙겨요</b> — 같은 분이 두 곳에 서지 않게 한쪽으로 모았습니다(판 X599). 홈의 🎯 오늘의 미션에서 그 자리에 단추가 섭니다.</div>' : '') +
       '<h2>오늘 <small>' + Lf.length + '곳 남음</small></h2>';
-    if (!Lf.length) h += '<div class="list"><div class="li"><div class="tx"><div class="t2">' + (옮긴 ? '남은 것은 미션에서 챙겨요' : '오늘은 다 챙겼어요') + '</div></div></div></div>';
+    if (!Lf.length) h += '<div class="list"><div class="li"><div class="tx"><div class="t2">' + (옮긴 ? '남은 것은 미션에서 챙겨요' : jvGaps().n ? '끊기기 쉬운 자리는 다 챙겼어요 — 위 빈칸은 따로 채워 주세요' : '오늘은 다 챙겼어요') + '</div></div></div></div>';
     JVG.forEach(function (G) {
       if (MIS_OWN.indexOf(G[0]) >= 0) return;                 /* 미션이 안은 갈래 (5번) */
       var L = Lf.filter(function (x) { return x.g === G[0]; }); if (!L.length) return;
@@ -2050,7 +2171,7 @@
     cust: ['clients', 'crm', 'rjnews', 'home', 'ckboard', 'myperf', 'mytodo', 'mycal'],
     find: ['ref_kcd', 'ref_surgery', 'ref_hira'],
     money: ['biz_diag', 'biz_fund', 'biz_tax', 'biz_ins', 'biz_retire', 'biz_staff', 'inv_stock', 'inv_fund', 'inv_perf', 'inv_econ'],
-    team: ['airep', 'org', 'attend', 'audit', 'teamhub', 'daily', 'report', 'branch_coach', 'hq', 'emcenter', 'educal'],
+    team: ['airep', 'org', 'banner3w', 'attend', 'audit', 'teamhub', 'daily', 'report', 'branch_coach', 'hq', 'emcenter', 'educal'],
     me: ['me', 'notice', 'settings', 'pricing', 'terms', 'ready', 'health', 'phone_app', 'voice'],
     ai: ['assistant', 'voiceasst', 'brain', 'cs_assist', 'ins_asst', 'apexmap', 'helpme']
   };
@@ -2097,11 +2218,15 @@
      ★ 접음 = 키가 큰 다섯 칸 — 👣 다섯 걸음 · 🧭 상품전략 · 📆 이번 주 · 🗺 오늘 어디로? · 📇 내 고객 한눈에(영업 한 바퀴).
        접힌 줄에도 <b>한 줄 요약</b>(수 · 오늘 동네)이 서서, 안 펴도 무엇이 있는지 압니다.
      ★ 지우는 것이 아니라 접는 것 — 칸 차례 · 칸 안 모양은 그대로이고 겉에 문 하나만 둡니다(그래서 칸 안 점검자가 그대로 봅니다).
-     ★ 편 것은 이 기기에 남습니다(apex_hv2_open · 서버 안 감). 처음엔 다 접힘. */
-  var FOLD_KEY = 'apex_hv2_open';
+     ★ 편 것은 이 기기에 남습니다(apex_hv2_open · 서버 안 감). 처음엔 다 접힘.
+     ★ 판 X676 — 사장님 말씀 (2026-12-02) 「우선은 다 펼쳐놔줘」. 이제 <b>처음엔 다 펴짐</b> — 이 기기에 남기는 것은
+       거꾸로 <b>접은 줄</b>입니다(apex_hv2_shut · 서버 안 감). 예전 「편 줄」 표(apex_hv2_open)는 안 읽습니다 —
+       읽으면 예전에 안 편 줄이 다시 접힌 채로 서서 「다 펼쳐 놔」 가 안 됩니다 (1번). 접기 문은 그대로라 필요하면 접습니다. */
+  var FOLD_KEY = 'apex_hv2_shut';
   var FOLD_T = { steps: ['👣', '다섯 걸음'], insc: ['🧭', '이번 달 상품전략'], week: ['📆', '이번 주'], route: ['🗺', '오늘 어디로?'], road: ['📇', '내 고객 한눈에'] };
-  function foldOpen() { return T(function () { return JSON.parse(g.localStorage.getItem(FOLD_KEY) || '{}') || {}; }, {}) || {}; }
-  function foldSet(k, v) { var o = foldOpen(); if (v) o[k] = 1; else delete o[k]; try { g.localStorage.setItem(FOLD_KEY, JSON.stringify(o)); } catch (e) {} }
+  function foldShut() { return T(function () { return JSON.parse(g.localStorage.getItem(FOLD_KEY) || '{}') || {}; }, {}) || {}; }
+  function foldOpen() { var sh = foldShut(), o = {}; Object.keys(FOLD_T).forEach(function (k) { if (!sh[k]) o[k] = 1; }); return o; }
+  function foldSet(k, v) { var o = foldShut(); if (v) delete o[k]; else o[k] = 1; try { g.localStorage.setItem(FOLD_KEY, JSON.stringify(o)); } catch (e) {} }
   function foldSum(k) {
     if (k === 'steps') {
       return WAY.map(function (w) { var v = T(function () { return g[w[2]](); }, null); return w[1] + ' ' + (v == null ? '—' : v); }).join(' · ') + ' · 알리기 ' + (promoDone() ? '1/1' : '0/1');
@@ -2425,7 +2550,17 @@
     var h = jvbHtml(), t = g.document.createElement('div'); t.innerHTML = h;
     if (t.firstChild) b.parentNode.replaceChild(t.firstChild, b); else b.parentNode.removeChild(b);
   }
+  /* ⚠ 판 X676 — 자비스 알람: 고객 정보가 비어 자비스가 못 챙기는 분이 있으면 말풍선이 <b>먼저</b> 알립니다.
+     「정리하기」 를 누르면 시트 맨 위 정리 칸으로 가고, 그 뒤로는 말풍선이 예전 말(지금 칸 따라)로 돌아갑니다(이 화면 동안 · 저장 안 함). */
+  function jvbGap() {
+    if (JVB.gapSeen) return null;
+    var Gp = jvGaps();
+    if (Gp.st === 'err') return { t: '⚠ 고객 정보를 못 읽었어요 — 그래서 오늘 챙길 분을 못 모았어요', go: 'HOME_V2.jvGap()', lab: '확인' };
+    if (!Gp.n) return null;
+    return { t: '⚠ 고객 정보 정리가 안 됐어요 — ' + Gp.G.map(function (q) { return q.t + ' ' + q.L.length + '명'; }).join(' · ') + '. 이대로면 제가 못 챙겨요', go: 'HOME_V2.jvGap()', lab: '정리하기' };
+  }
   function jvbData(i) {
+    var ga = T(jvbGap, null); if (ga) return ga;
     var d = JVB.sec !== 'card' ? T(function () { return jvbSecData(JVB.sec); }, null) : null; if (d) return d;
     var L = (T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] }).list || [], x = L[i] || L[0];
     if (x) {
@@ -2979,6 +3114,8 @@
     talkCp: function (i) { copyT(TXT[i]); },
     studyMore: function () { STUDY_ALL = STUDY_ALL ? 0 : 1; studySheet(); },
     jv: jvSheet, jvDo: jvDo,
+    jvGap: function () { JVB.gapSeen = true; jvbRe(); jvSheet(); var b = el('hv2Gap'); if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'start' }); } catch (e) {} } },
+    gaps: function () { GPC = null; return jvGaps(); },
     ai: aiSheet,
     aiAdd: aiAddSheet,
     met: metSheet, metGo: metGo,
