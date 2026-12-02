@@ -448,6 +448,11 @@
       '#hv2Sheet .jvgap>p{margin:4px 12px 6px;font-size:14px;color:var(--sub);line-height:1.55}',
       '#hv2Sheet .jvgap>.btn{margin:4px 12px 4px;width:calc(100% - 24px)}',
       '#hv2Sheet .jvgap.w{background:#F2F4F6;border-color:#E5E8EB}',
+      /* 빈칸 줄은 챙기는 중 줄(.jvr · .jvr-n · .jvw)과 <b>다른 이름의 옷</b>(꼴은 같음) — 챙기는 중 줄을 세는 자(check-onedo [2])에 안 섞이게 */
+      '#hv2Sheet .gpr{padding:10px 16px 12px}#hv2Sheet .gpr+.gpr{border-top:1px solid var(--line2)}',
+      '#hv2Sheet .gpr-n{display:block;width:100%;text-align:left;font-size:16px;font-weight:700;color:var(--ink);background:none;padding:0}',
+      '#hv2Sheet .gpr-n small{display:block;font-size:13px;font-weight:500;color:var(--sub2);margin-top:2px;line-height:1.4}',
+      '#hv2Sheet .gpw{min-width:58px;height:28px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--warn-l);color:var(--warn)}',
       '#hv2Sheet .jvgap.w>b{color:var(--sub)}',
       '#hv2Sheet .jvnote{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--sub);line-height:1.6}',
       '#hv2Sheet .chipr button,#hv2Sheet .chipr .pick{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;height:52px;padding:0 12px;border-radius:14px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);text-align:center;overflow:hidden}',
@@ -1397,7 +1402,7 @@
       var open = !!JVO.more['gap_' + q.k], S = open ? q.L : q.L.slice(0, 5);
       h += '<div class="jvg"><div class="jvg-h">' + q.e + ' ' + E(q.t) + ' <small>' + q.L.length + '명 · ' + E(q.why) + '</small></div>' +
         S.map(function (r) {
-          return '<div class="jvr"><button type="button" class="jvr-n" onclick="HOME_V2.crm(\'' + Q(r.id) + '\',\'\')"><span class="jvw on">' + E(r.stage || '—') + '</span> ' + E(nameOf({ t: r.name || '' })) + '님<small>' + E(q.t) + ' — 눌러서 채우기</small></button></div>';
+          return '<div class="gpr"><button type="button" class="gpr-n" onclick="HOME_V2.crm(\'' + Q(r.id) + '\',\'\')"><span class="gpw">' + E(r.stage || '—') + '</span> ' + E(nameOf({ t: r.name || '' })) + '님<small>' + E(q.t) + ' — 눌러서 채우기</small></button></div>';
         }).join('') +
         (q.L.length > 5 ? '<button type="button" class="jvmore" onclick="HOME_V2.jvDo(\'more\',\'gap_' + q.k + '\')">' + (open ? '접기 ▴' : '나머지 ' + (q.L.length - 5) + '명 더 보기 ▾') + '</button>' : '') + '</div>';
     });
