@@ -16196,6 +16196,9 @@ var TABS=[
    {id:'org',icon:'🏢',title:'조직도',cnt:'',ak:'조직'},
    {id:'attend',icon:'🗓️',title:'출근 현황',cnt:'',ak:'DB CRM'},
    {id:'audit',icon:'🛡️',title:'감사로그',cnt:'',ak:'매니저 관리'},
+   /* 🏆 <b>3W 축하 배너</b> — 판 X681 · 2026-12-02 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」 ·
+      「얼굴의 원본은 절대 건드리지 말고」. 몸은 banner.html 한 파일 · 재료는 app/banner/ · 사진은 이 기기 안에서만 (3번). */
+   {id:'banner3w',tk:'조직',icon:'🏆',title:'3W 축하 배너',cnt:'',ak:'조직 축하 배너 포스터 3W 주 시상 승격 사진 합성 지점장'},
    /* ── 아래 여섯은 눈에서만 뺀다. <b>지우지 않는다.</b> ──────────────
       같은 일이 TFA 업무관리 안에 있어서 메뉴에 두 번 서 있었다.
       hide 를 달면 왼쪽 목록에서는 안 보이지만
@@ -16361,7 +16364,7 @@ var NAV_WHEN={
  bohum:'know', manual:'know', apexmap:'know', apexmaster:'know', helpme:'know',
  academy_notion:'know', academy:'know', mycoach:'know', growboard:'know',
  /* ⚙️ 팀 · 설정 */
- org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run',
+ org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run', banner3w:'run',
  report:'run', branch_coach:'run', hq:'run',
  emcenter:'run',        /* 「EM 전용 운영센터」 · 교육시스템EM — 업적·시책·월급은 조직을 돌리는 일입니다 */
  educal:'run',          /* 「APEX 교육 캘린더」 · 교육시스템EM — 교육 일정을 짜는 것도 조직을 돌리는 일입니다 */
@@ -21930,7 +21933,7 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             org:1,contracts:1,claims:1,
             talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
-            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1};
+            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
    ★ 여기는 <b>한 번 넣었다 뺐다 다시 넣은</b> 자리입니다. 까닭을 남깁니다.
 
@@ -22403,6 +22406,7 @@ function go(tab){
   /* 🎙 전체 대본 — 같은 파일을 대본 칸으로 띄웁니다 (판 X93 · 5번) */
   else if(tab==='ta_say')dyn.innerHTML=renderTaSayPage();
   else if(tab==='talkbook')dyn.innerHTML=renderTalkBookPage();
+  else if(tab==='banner3w')dyn.innerHTML=renderBanner3wPage();
   /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
      ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
   else if(tab==='content'){ var v2g=''; try{ if(typeof growV2Html==='function')v2g=growV2Html(); }catch(eV2g){}
@@ -22856,8 +22860,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-02 19:27';
-var APP_BUILD_NOTE='🧭 <b>상품전략기 12월 판 + 🧩 조합 빌더 다시</b>(판 X680 · 사장님 말씀 「상품 12월거 넣을건데 … 약관도 발췌해와줘 똑같이 그리고 상품 조합기가 빠져있어서 … 원래 있었거든」) — 12월 소식지 30개사 140개 상품을 새로 분석하고, 131개에 약관 근거(문장 1,870개 전부 PDF 와 글자 그대로)를 붙였어요. 새 검수자가 해설·카드를 다시 봐서 약관과 어긋난 카드 문장을 고쳤어요(예: 디비통치 「연간한도 없이」 → 비급여 쪽 연간 총 8천만). 11월 9일 화면을 줄일 때 빠졌던 「🧩 조합 빌더」 탭을 다시 세웠어요 — 상품을 담으면 사건별로 어디서 얼마가 나오는지·겹침·빈 곳·첫해 감액을 한 번에. 11월 판은 그대로 보관(지난달 상품 53개도 같이 추천).';
+var APP_BUILD='2026-12-02 19:52';
+var APP_BUILD_NOTE='🏆 <b>3W 축하 배너 만들기</b>(판 X681 · 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」) — 도구 → 🏢 조직 관리 → 🏆 3W 축하 배너. 색 넷(네이비·와인·블랙골드·샴페인) · 3W 한 줄/두 줄 · 얼굴 위주 사진은 팔짱 상반신으로 합성(얼굴은 크기만 바뀌고 원본 그대로) · PNG 저장 · 카톡으로 보내기. 사진은 이 기기 안에서만 처리돼 서버로 가지 않아요. 바로 앞 판(이미 라이브): 🧭 상품전략기 12월 판 + 🧩 조합 빌더 다시(X680) · ⚠ 자비스가 고객 정보 빈칸을 알려 드려요(X676).';
 
 
 
@@ -50003,7 +50007,7 @@ var MAN_MAP=[
      chips:[['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
      how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 콘텐츠(8번)와 광고(9번)를 나눠 두었습니다.'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
-     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
+     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
      chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
@@ -76439,6 +76443,20 @@ function renderTalkBookPage(){
     '<div class="card"><div class="card-body" style="padding:0">'+
       '<iframe src="talkbook.html" title="화법 한 권" loading="lazy" '+
         'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
+/* ══ 🏆 <b>3W 축하 배너</b> (판 X681) — 몸은 banner.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
+   ★ allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
+   점검 : scripts/check-banner.js */
+function renderBanner3wPage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">팀 축하</div>'+
+    '<div class="page-title">🏆 3W 축하 배너</div>'+
+    '<div class="page-desc">사진 · 주수 · 성함 · 소속을 넣으면 <b>금박 축하 배너</b>로 뽑습니다. 얼굴 위주 사진은 팔짱 상반신으로 '+
+      '합성하고, 얼굴은 <b>크기만</b> 바뀝니다. 사진은 <b>이 기기 안에서만</b> 처리됩니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="banner.html" title="3W 축하 배너" loading="lazy" allow="web-share" '+
+        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
 /* ══ 🥊 <b>거절 근육 훈련</b> — 2026-10-07 ═══════════════════════════════
