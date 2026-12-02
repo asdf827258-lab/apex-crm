@@ -88,20 +88,20 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
     /* 고치기 전 — 걸음 ③ 이 몇 px 이었나를 그 자리에서 잽니다(선이 아니라 견줌용) */
     bsGo(3); await w(550);
     O.step3 = Math.round(document.documentElement.scrollHeight);
-    const c = () => document.getElementById('bzCard');
+    const c = () => document.getElementById('bprCard');
     O.stood = !!c();
     if (!c()) return O;
-    O.th = [].map.call(c().querySelectorAll('.bz-t th'), (t) => t.textContent.trim()).slice(0, 4);
-    O.ins = c().querySelectorAll('input.bz-in').length;
-    O.insB = c().querySelectorAll('input.bz-in.b').length;
-    O.insA = c().querySelectorAll('input.bz-in.a').length;
-    O.sel = [].map.call(c().querySelectorAll('select.bz-sel'), (s) => ({
+    O.th = [].map.call(c().querySelectorAll('.bpr-t th'), (t) => t.textContent.trim()).slice(0, 4);
+    O.ins = c().querySelectorAll('input.bpr-in').length;
+    O.insB = c().querySelectorAll('input.bpr-in.b').length;
+    O.insA = c().querySelectorAll('input.bpr-in.a').length;
+    O.sel = [].map.call(c().querySelectorAll('select.bpr-sel'), (s) => ({
       cls: s.className, cur: (s.selectedOptions[0] || {}).text || '', n: s.options.length }));
     /* [3] 색이 갈렸나 — 바탕을 실제로 읽습니다(이름이 아니라 그려진 색) */
-    const tb = c().querySelector('.bz-t td.b'), ta = c().querySelector('.bz-t td.a');
+    const tb = c().querySelector('.bpr-t td.b'), ta = c().querySelector('.bpr-t td.a');
     O.bgB = tb ? getComputedStyle(tb).backgroundColor : '';
     O.bgA = ta ? getComputedStyle(ta).backgroundColor : '';
-    const thB = c().querySelector('.bz-t th.b'), thA = c().querySelector('.bz-t th.a');
+    const thB = c().querySelector('.bpr-t th.b'), thA = c().querySelector('.bpr-t th.a');
     O.kB = thB ? getComputedStyle(thB).color : ''; O.kA = thA ? getComputedStyle(thA).color : '';
     /* [11] 이 칸 안에서 44px · 13px */
     const vis = (e) => e.offsetParent && e.getBoundingClientRect().height > 0;
@@ -113,7 +113,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
       return hasText && parseFloat(getComputedStyle(e).fontSize) < 13;
     }).map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize)) + 'px ' + e.textContent.trim().slice(0, 14));
     /* [2] 실제로 쳐 보기 */
-    const row = c().querySelector('.bz-t tr:nth-child(2)');
+    const row = c().querySelector('.bpr-t tr:nth-child(2)');
     O.rowNm = row ? (row.querySelector('td.nm') || {}).textContent.trim().slice(0, 14) : '';
     /* ⚠ calc() 는 <b>모든 계약을 합친</b> 수입니다. 처음에 「칸에 친 수 = calc」 로 쟀다가
        틀렸습니다(다른 계약 몫 3,000 이 더해져 13,000 이었습니다) — 그것이 바로 이 칸이
@@ -123,15 +123,15 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
     O.preKeys = pre;
     const bIn = row && row.querySelector('td.b input'), aIn = row && row.querySelector('td.a input');
     if (bIn) { bIn.value = '3천'; bIn.dispatchEvent(new Event('change', { bubbles: true })); await w(320); }
-    const row2 = c().querySelector('.bz-t tr:nth-child(2)');
+    const row2 = c().querySelector('.bpr-t tr:nth-child(2)');
     const aIn2 = row2 && row2.querySelector('td.a input');
     if (aIn2) { aIn2.value = '1억'; aIn2.dispatchEvent(new Event('change', { bubbles: true })); await w(320); }
-    const row3 = c().querySelector('.bz-t tr:nth-child(2)');
+    const row3 = c().querySelector('.bpr-t tr:nth-child(2)');
     O.afterB = row3 ? (row3.querySelector('td.b input') || {}).value : '';
     O.afterA = row3 ? (row3.querySelector('td.a input') || {}).value : '';
     O.diff = row3 ? (row3.querySelector('td.d') || {}).textContent.trim() : '';
     /* 담긴 곳 · calc 도 같은 수인가 — 담보 열쇠를 찾아 견줍니다 */
-    const xb = bzCur('b'), xa = bzCur('a');
+    const xb = bprCur('b'), xa = bprCur('a');
     const findK = (bag, v) => Object.keys(bag || {}).filter((k) => String(bag[k]) === v)[0] || '';
     O.kb = findK(xb && xb.p[xb.field], '3000');
     O.ka = findK(xa && xa.p[xa.field], '10000');
@@ -144,7 +144,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
     O.moveA = (O.ka && pre['a' + O.ka] !== C.a[O.ka]) || (O.ka && C.a[O.ka] >= 10000);
     /* [5] 머리글이 어느 쪽인지 적나 */
     O.lead = (c().querySelector('p') || {}).textContent.replace(/\s+/g, ' ').trim();
-    O.sum = (c().querySelector('.bz-sum') || {}).textContent.replace(/\s+/g, ' ').trim();
+    O.sum = (c().querySelector('.bpr-sum') || {}).textContent.replace(/\s+/g, ' ').trim();
     /* [7][8] 접힘 · 펴기 */
     O.stShut = !!(document.getElementById('stBox') || {}).hidden;
     O.beShut = !!(document.querySelector('#beCard .ewrap') || {}).hidden;
@@ -158,7 +158,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
     O.beParts = document.querySelectorAll('#beCard .ep').length;
     /* [9] 「한 장으로 다 보기」 */
     bsGo(0); await w(600);
-    O.mode0Card = !!document.getElementById('bzCard');
+    O.mode0Card = !!document.getElementById('bprCard');
     O.mode0St = !(document.getElementById('stBox') || {}).hidden;
     O.mode0Be = !(document.querySelector('#beCard .ewrap') || {}).hidden;
     O.mode0Btn = !!document.getElementById('stFoldBtn');
@@ -167,9 +167,9 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
     bsGo(3); await w(450);
     const k0 = O.kb || 'cancer';
     setMan('b', k0, '9999'); await w(120);
-    bzPaint(); await w(400);
-    O.manMark = !!document.querySelector('#bzCard .bz-man');
-    O.manNote = (document.querySelector('#bzCard .bz-mnote') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 90);
+    bprPaint(); await w(400);
+    O.manMark = !!document.querySelector('#bprCard .bpr-man');
+    O.manNote = (document.querySelector('#bprCard .bpr-mnote') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 90);
     manClear(); await w(250);
     return O;
   });
