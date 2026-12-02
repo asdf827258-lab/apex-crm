@@ -13,6 +13,7 @@
      [7] 주수가 길어도 3W 줄이 판 밖으로 안 나간다 (네 자리 · A·B 둘 다)
      [8] 성함이 길어도 판 밖으로 안 나간다
      [9] 주수를 바꾸면 그 자리 금박 글자가 바뀐다 (지어낸 고정 그림이 아니다)
+     [10] 도구 메뉴 🏢 조직 관리에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -168,6 +169,16 @@ const DRAW = (skin) => {
   const w50 = s50[1] - s50[0], w1500 = s1500[1] - s1500[0];
   is(w1500 > w50 + 60, '50주 → 1500주 — 3W 줄 폭이 넓어진다 (' + w50 + ' → ' + w1500 + ')');
   is(s1500[0] > 40 && s1500[1] < 1215, '1500주도 판 안 — ' + s1500);
+
+  sec('[10] 도구 메뉴');
+  const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+  const grp = (IX.match(/\{group:'조직 관리',items:\[[\s\S]*?\n \]\}/) || [''])[0];
+  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && !/id:'banner3w'[^}]*hide:true/.test(grp), '🏢 조직 관리 묶음에 「3W 축하 배너」 (숨김 아님)');
+  is(/\bbanner3w:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
+  is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX), '누르면 renderBanner3wPage 로 열린다');
+  const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
+  is(/<iframe src=\\?"banner\.html\\?"/.test(rf) && /allow=\\?"web-share\\?"/.test(rf), '몸은 banner.html 한 파일 · allow="web-share"');
+  is(/\['banner3w','🏆','3W 축하 배너'\]/.test(IX), '사용가이드 조직 관리 칸에도');
 
   sec('[화면 오류]');
   is(errs.length === 0, '오류 0 — ' + errs.join(' | '));
