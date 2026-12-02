@@ -168,7 +168,14 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 /* ⚠ 칸 사이를 13 → 18px 로 벌렸다가 되돌렸습니다 — 카드 열셋에 +65px 라
    「한 장으로 다 보기」 가 8,938 → 9,114px 로 선(check-baeasy 9,000px)을 넘었습니다.
    <b>구분은 띠·이름표·밑줄 셋으로 충분합니다</b> — 자리까지 먹을 일이 아닙니다 (1번·8번). */
-.card{position:relative;overflow:hidden}
+.card{position:relative}
+/* ⚠⚠ 여기에 <b>overflow:hidden</b> 을 같이 넣었다가 <b>제안서 미리보기의 붙박이 머리
+   띠가 깨졌습니다</b> — overflow 를 주면 그 칸이 스스로 스크롤 상자가 되어, 안에 있던
+   position:sticky 가 <b>화면이 아니라 카드를 기준으로</b> 붙습니다. 표 가운데까지
+   내리면 「넣기」 단추가 띠 밑으로 들어가 <b>눌리지 않았습니다</b>(단추 110 · 띠 끝 118).
+   check-ppfix 가 CI 에서 잡아 주었습니다 — 제 화면만 보고는 몰랐습니다.
+   ★ 띠는 <b>제 둥근 모서리를 제가 가지고</b> 있으므로(border-radius:16px 0 0 16px)
+     잘라 낼 것이 없습니다. overflow 는 뺍니다 — 쓸 데가 없는데 남의 자리를 망칩니다. */
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
   background:var(--jb,transparent);border-radius:16px 0 0 16px}
 .card[class*="jb-"]{padding-left:23px}
