@@ -23,6 +23,9 @@
     10장(발표 덱)을 따로 두지 않고 열 장을 네 걸음에 다 풀었습니다(① 0 · 1 / ② 2~5 / ③ 6~8 / ④ 9). 카드마다 3D 그림 하나 ·
     고객이 묻는 쉬운 말 한 줄 · 한눈 숫자 하나(셈은 APEX_FP). 걸음 단추 · 칸 묶음 · 목표 고르기에도 그림이 섭니다.
     고객에게는 「🖥 보여 주기」 가 <b>같은 카드</b>를 한 장씩 크게 띄웁니다(설계사 메모 「먼저 물어보기」 는 숨김).
+  ★ 판 X689 — 사장님 말씀 「많이 쉬워졌는데 하나 전문성은 유지하되, 세부적인 도움을 줄수있는것들을 쉽게 풀어줘야한다고」.
+    카드마다 「🔍 자세히」 — 이 숫자는 이렇게 셌어요(고객 숫자를 넣은 식) · 어려운 말 · 이렇게 해 보세요(어디서 무엇을) · 조심할 점.
+    글은 apex-fp10.js 의 deep() 한 곳 · 겉은 그대로 쉽게.
   지키는 자: check-newcalc
   ════════════════════════════════════════════════════════════════════
 -->
@@ -189,7 +192,7 @@ const CARD = {
 };
 const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
-const S = { step:0, v:{}, unk:{}, goals:[], knobs:{} };
+const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{} };
 const $ = id => document.getElementById(id);
 const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
@@ -225,7 +228,7 @@ function sumHTML(){ const c = FP.calc(ctx()), I = FP.indicators(c), row = (t, v,
 function cardHTML(i){ const C = CARD[i], c = FP.calc(ctx()), I = FP.indicators(c), a = C.a ? C.a(c, I) : null;
   const sub = A.headOf('fp', i).replace(/<br>/g, ' '), body = A.body('fp', i, ctx(), S.knobs[i]), src = A.srcOf('fp', i), nt = A.note('fp', i);
   return `<section class="cd" data-slide="${i}"><header class="cd-h">${I3(C.im, 'cd-im')}<div class="cd-q"><h3>${C.q}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${a ? `<div class="cd-a${a.r ? ' r' : ''}"><small>${a.t}</small><b>${a.v}</b></div>` : ''}</header>
-    ${body}${src ? `<div class="at-src">${src}</div>` : ''}${nt ? `<div class="cd-note">🗣 <b>먼저 물어보기</b> ${esc(nt.ask)}<br>💬 ${esc(nt.say)}</div>` : ''}</section>`; }
+    ${body}${src ? `<div class="at-src">${src}</div>` : ''}${FP.deepHTML(i, ctx(), S.knobs[i]).replace('<details ', S.open[i] ? '<details open ' : '<details ')}${nt ? `<div class="cd-note">🗣 <b>먼저 물어보기</b> ${esc(nt.ask)}<br>💬 ${esc(nt.say)}</div>` : ''}</section>`; }
 const TOOLS = [['pension', '🏦 연금 상품 시뮬레이션', '상품 · 경험생명표 · 건보료'], ['invest', '📈 투자 포트폴리오', 'ETF · 변액 · 절세 계좌'], ['realestate', '🏠 부동산 · 대출', '은행원 관점 · LTV · DSR'],
   ['edufund', '🎓 교육자금', '나라 지원금 · 겹치는 해'], ['inherit', '🏛 상속 · 증여', '공제 · 납부재원 — 세무 전문가와'], ['total', '🧾 종합 재무설계', '한 장 정리 · 고객 365일 저장']];
 function toolsHTML(){ return `<section class="tools-sec"><h3>🧰 선배 도구<small>더 깊은 셈은 옛 계산기에 있어요 — 누르면 그 칸이 열립니다</small></h3><div class="tools">${TOOLS.map(t => `<button type="button" data-tool="${t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div></section>`; }
@@ -283,6 +286,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { const inp = e.target.closest('.f input'); if (inp) { const k = inp.id.slice(2); S.v[k] = inp.value === '' ? null : +inp.value; document.body.classList.remove('is-sample'); manCheck(inp); paintKeepInputs(); return; }
   const kn = e.target.closest('[data-knob]'); if (kn) { const sec = kn.closest('[data-slide]'), i = +sec.dataset.slide, v = parseFloat(kn.value); if (isFinite(v)) { S.knobs[i] = Object.assign({}, S.knobs[i], {[kn.dataset.knob]: v}); } } });
+/* 🔍 자세히 — 펼친 것은 다시 그려도 펼친 채로(숫자를 고칠 때마다 접히지 않게) */
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.fp-deep')) S.open[d.dataset.deep] = d.open; }, true);
+/* 인쇄에는 「자세히」 를 다 펴서 냅니다(진단서에 셈 · 풀이가 같이 나가게) */
+window.addEventListener('beforeprint', () => document.querySelectorAll('details.fp-deep').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }));
+window.addEventListener('afterprint', () => document.querySelectorAll('details.fp-deep').forEach(d => { d.open = !!d.dataset.wasOpen; }));
 document.addEventListener('change', e => { if (e.target.closest('[data-knob]')) { paintKeepInputs(); if (SH) showPaint(); } });
 paint();
 (function(){ const v = new URLSearchParams(location.search).get('show'); if (v !== null && /^\d+$/.test(v)) showOpen(+v); })();

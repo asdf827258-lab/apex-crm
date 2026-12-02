@@ -15,6 +15,9 @@
      [8] 판 X687 「발표 덱도 다 풀어서 … 더욱 쉽게 … 각 창마다 이미지 모두 정리해서 띄어줘」 — 10장 열 장이 네 걸음에 다 풀려 있다 ·
          걸음 단추 · 칸 묶음 · 목표 · 카드 · 캐릭터 줄마다 그림 · 카드마다 쉬운 물음(?) · 「보여 주기」 가 같은 카드를 차례로 한 장씩
          (← → · Esc · 메모 숨김 · 손잡이를 돌리면 보여 주기도 다시 셈) · 따로 덱을 열지 않는다
+     [9] 판 X689 「전문성은 유지하되, 세부적인 도움을 … 쉽게 풀어줘」 — 카드마다 「🔍 자세히」 넷(어떻게 셌나 · 어려운 말 · 이렇게 해 보세요 · 조심할 점) ·
+         셈 줄에 고객 숫자가 그대로 들어간다(옮겨 적은 값이 아니라 같은 셈) · 풀이에 숫자(한도 · 세율)가 없다 · 세제에는 「요건 충족 시」 ·
+         숫자를 고쳐도 펼친 채 · 인쇄에는 다 펴서 · 보여 주기에서도 펼 수 있다 · 숫자가 비면 셈 줄 대신 「채우면」
      [7] 폰(390) — 네 걸음 모두 옆으로 안 샌다 · 누를 것 44px 이상 · 인쇄는 칸을 숨기고 결과만
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -44,6 +47,7 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   is(await p.evaluate(() => document.querySelectorAll('#steps .step').length === 4 && /목표/.test(STEPS[0].n) && /진단/.test(STEPS[1].n) && /처방/.test(STEPS[2].n) && /실행/.test(STEPS[3].n)), '걸음이 넷 — 목표 · 진단 · 처방 · 실행');
   const e0 = await p.evaluate(() => { go(1); return document.querySelector('.pane.on .res').innerText; });
   is(/채우면|적으면/.test(e0) && !/\d+만원이 남아요/.test(e0), '숫자가 비면 셈하지 않고 「채우면」 이라고 말한다(1번)');
+  is(await p.evaluate(() => /채우면 여기에 셈이 섭니다/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent) && !/= -?\d+만원/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent)), '「자세히」 도 숫자가 비면 셈 줄 대신 「채우면」');
   await p.click('text=견본(홍길동)'); await p.waitForTimeout(300);
   const st = [];
   for (let i = 0; i < 4; i++) st.push(await p.evaluate(i => { go(i); const m = document.querySelector('.pane.on'); return { need: m.querySelectorAll('.at-need,.at-pending').length, say: !!m.querySelector('.say img') && m.querySelector('.say span').innerText.length > 10, inp: m.querySelectorAll('.inp input').length }; }, i));
@@ -91,6 +95,33 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   is(kb === true, '보여 주기에서 금리를 바꾸면 그 자리에서 다시 셈한다(7장 집 · 대출) — ' + kb);
   await p.keyboard.press('Escape'); await p.waitForTimeout(100);
   is(await p.evaluate(() => !document.getElementById('show') && !document.body.classList.contains('showing')), 'Esc 로 닫힌다');
+
+  console.log('[9] 자세히 — 전문가 속을 쉽게');
+  const dp = await p.evaluate(() => { const out = []; for (let i = 0; i < 4; i++) { go(i); document.querySelectorAll('.pane.on details.fp-deep').forEach(d => {
+      out.push({ i: d.dataset.deep, h: [...d.querySelectorAll('.fp-db h5')].map(h => h.textContent.replace(/^\S+\s/, '')), how: (d.querySelector('.fp-db ul') || {}).textContent || '',
+        words: [...d.querySelectorAll('dd')].map(e => e.textContent), txt: d.textContent }); }); } return out; });
+  is(dp.length === im.n && dp.every(d => ['이 숫자는 이렇게 셌어요', '어려운 말', '이렇게 해 보세요', '조심할 점'].every(t => d.h.includes(t))), `카드 ${dp.length}장마다 「🔍 자세히」 넷(셈 · 어려운 말 · 할 일 · 조심)`);
+  const how2 = (dp.find(d => d.i === '2') || {}).how || '', how4 = (dp.find(d => d.i === '4') || {}).how || '', how7 = (dp.find(d => d.i === '7') || {}).how || '';
+  is(/500만원/.test(how2) && /340만원/.test(how2) && /= 80만원/.test(how2) && /16%/.test(how2), '셈 줄에 고객 숫자 — 남는 돈 = 500 − 340 − 80 = 80 · 16%');
+  is(/90만원/.test(how4) && /모름 → 빼고 셈/.test(how4) && /107만원/.test(how4) && /143만원/.test(how4), '노후 빈칸 셈 — 국민연금 90 + 퇴직연금(모름은 빼고 셈이라고 밝힘) + 쌓인 연금 → 107 · 빈칸 143');
+  /* 앞 [8] 에서 금리 손잡이를 7% 로 돌려 두었습니다 — 셈 줄의 두 금액이 그 카드 겉의 금액과 같은지 봅니다(같은 셈 · 손잡이까지) */
+  const card7 = await p.evaluate(() => { go(2); return document.querySelector('.pane.on section[data-slide="7"]').innerText.replace(/\s+/g, ' '); });
+  const m7 = [...how7.matchAll(/= ((?:\d+억 ?)?[\d,]+만원)/g)].map(x => x[1]);
+  is(m7.length === 2 && m7.every(v => card7.indexOf(v) >= 0) && /연 7%/.test(how7), '집 · 대출 셈 줄의 두 금액이 카드 겉과 같다(손잡이 금리 7% 까지) — ' + m7.join(' · '));
+  is(dp.every(d => d.words.every(t => !/\d/.test(t))), '어려운 말 풀이에 숫자(한도 · 세율 · 나이)가 없다(2번)');
+  is(dp.every(d => !/세액공제|과세|비과세|세제|세금 혜택/.test(d.txt) || /요건 충족 시/.test(d.txt)), '세금 말이 나오는 카드에는 「요건 충족 시」');
+  is(dp.every(d => !/보험금|사망|진단비|실손|보장(?!하지)/.test(d.txt)), '보험 말이 없다(판 X664)');
+  await p.evaluate(() => { go(1); document.querySelector('.pane.on details.fp-deep[data-deep="2"]').open = true; }); await p.waitForTimeout(80);
+  await p.fill('#i_income', '520'); await p.waitForTimeout(120);
+  const kept = await p.evaluate(() => { const d = document.querySelector('.pane.on details.fp-deep[data-deep="2"]'); return { open: d.open, how: d.querySelector('ul').textContent }; });
+  is(kept.open && /520만원/.test(kept.how), '숫자를 고치면 펼친 채로 셈 줄이 바로 바뀐다 — 520');
+  await p.fill('#i_income', '500'); await p.waitForTimeout(80);
+  await p.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  is(await p.evaluate(() => [...document.querySelectorAll('details.fp-deep')].every(d => d.open)), '인쇄에는 「자세히」 를 다 펴서 낸다');
+  await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await p.evaluate(() => showOpen(4)); await p.waitForTimeout(80);
+  is(await p.evaluate(() => { const d = document.querySelector('#show details.fp-deep'); return !!d && getComputedStyle(d).display !== 'none'; }), '보여 주기에서도 「자세히」 를 펼 수 있다(고객이 물을 때)');
+  await p.evaluate(() => showClose());
 
   console.log('[4] 지어내지 않는다');
   await p.evaluate(() => go(1));
