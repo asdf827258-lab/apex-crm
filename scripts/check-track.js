@@ -62,7 +62,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   await page.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
   await page.click('#wkOv .wk-door-deck');
   await page.waitForTimeout(900);
-  /* 판 X682 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 정리 장의 문은 이제 「📚 보여 줄 자료」 —
+  /* 판 X690 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 정리 장의 문은 이제 「📚 보여 줄 자료」 —
      재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다. 옛 고르기 판(apexPickTrack)은 지우지 않았고 아래에서 그대로 잽니다 (6번) */
   const door = await page.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
   /* 판 X687 — 「발표 덱도 다 풀어서」: 보여 줄 자료는 새 계산기 창의 「보여 주기」(10장을 그 창에 풀었음) */

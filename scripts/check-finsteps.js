@@ -43,7 +43,7 @@ const gs = s.indexOf('<div class="top-tab-grid">'), ge = s.indexOf('<!-- 1. 종�
 const grid = s.slice(gs, ge > 0 ? ge : gs + 20000);
 const keyOf = o => { const m = /switchTab\('(\w+)'/.exec(o); return m ? m[1] : /goConsult/.test(o) ? 'consult' : /apexPickTrack/.test(o) ? 'deck' : ''; };
 const menu = [...grid.matchAll(/<button class="report-tab[^"]*" onclick="([^"]+)"/g)].map(m => keyOf(m[1]));
-is(menu.length >= 11, `메뉴 칸 ${menu.length}개를 찾았다 (판 X664 보험 · X682 발표 덱 한 칸을 시켜서 뺌) (0개면 이 자가 아무것도 못 보는 것입니다)`);
+is(menu.length >= 11, `메뉴 칸 ${menu.length}개를 찾았다 (판 X664 보험 · X690 발표 덱 한 칸을 시켜서 뺌) (0개면 이 자가 아무것도 못 보는 것입니다)`);
 const miss = menu.filter(k => !tblKeys.includes(k));
 is(miss.length === 0, '표에 없는 메뉴 칸 — ' + (miss.join(', ') || '없음'));
 const ghost = tblKeys.filter(k => !menu.includes(k));
@@ -127,9 +127,9 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   const r = await p.evaluate(() => [...document.querySelectorAll('.fst-badge')].map(x => finTabKey(x.parentNode) + '=' + x.textContent).sort().join(' '));
   is(r === 'edufund=추천 1 pension=추천 2', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
   is(await p.evaluate(() => apexFlow.state().pain) === 'edufund', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
-  /* 판 X682 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
+  /* 판 X690 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
      「▶️ 발표 덱」 한 칸 대신 그 안의 재무 트랙이 STEP 4 「보여 줄 자료」 로 메뉴에 풀려 서나 · 누르면 그 트랙이 열리나 */
-  console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X682)');
+  console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X690)');
   const sh = await p.evaluate(() => {
     const want = window.APEX_FP ? APEX_FP.chapters().map(c => String(c.i)) : [];   /* 판 X673 — 재무설계 10장의 바로 가기 */
     const got = [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.getAttribute('data-i'));
