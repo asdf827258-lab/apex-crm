@@ -49,6 +49,7 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
     <div class="btns">
       <button id="bSave">PNG 저장</button>
       <button class="ghost" id="bAll">8단계 한 번에</button>
+      <button class="ghost" id="bSheet">한 장으로 묶기</button>
     </div>
     <p class="note">1080×1350 (인스타·카톡 세로) · 2배 해상도로 저장 (2160×2700).<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
   </div>
@@ -328,6 +329,51 @@ function diamondRule(x, cx, y, half, inner, stroke, T, big){
   x.restore();
 }
 
+
+/* ── 8단계 한 장 — 50주마다 바뀌는 색을 한눈에 ───────────── */
+var SW=2208, SH=1880, SS=1.5;
+function drawSheet(out, d){
+  out.width=SW*SS; out.height=SH*SS;
+  var x=ctx(out); x.setTransform(SS,0,0,SS,0,0);
+  var TOP=TIERS[TIERS.length-1];
+  var g=x.createRadialGradient(SW/2,260,40,SW/2,SH/2,SW*.75);
+  g.addColorStop(0,'#26262c'); g.addColorStop(.55,'#121215'); g.addColorStop(1,'#040405');
+  x.fillStyle=g; x.fillRect(0,0,SW,SH);
+  /* 금실 */
+  [[0,338, 700,318, 1500,350, 2208,322],[0,1846, 700,1826, 1500,1858, 2208,1832]].forEach(function(s){
+    for(var k=0;k<2;k++){ var o=k*10; x.beginPath(); x.moveTo(s[0],s[1]+o); x.bezierCurveTo(s[2],s[3]+o,s[4],s[5]+o,s[6],s[7]+o);
+      x.strokeStyle=bands(x.createLinearGradient(0,0,SW,0),TOP.metal); x.globalAlpha=k?.3:.6; x.lineWidth=k?.8:1.5; x.stroke(); } });
+  x.globalAlpha=1;
+  /* 머리 — ∞ · 3W AWARD · 설명 */
+  var im=IMG.inf, iw=170, ih=iw*im.height/im.width, m=cv(iw*K,ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
+  put(x, foil(m,TOP,{depth:2,blur:5,ang:95}), SW/2, 46);
+  var tt=textMask([{t:'3W AWARD', font:'900 '+(84*K)+'px "Cinzel"', size:84*K}], 10*K);
+  put(x, foil(tt,TOP,{depth:5,blur:9,ang:70}), SW/2+5, 46+ih+16);
+  x.textAlign='center'; x.fillStyle='#e9d6a6'; x.font='700 30px "Noto Sans KR"'; x.letterSpacing='2px';
+  x.fillText('50주마다 한 단계 · 8단계 색', SW/2, 46+ih+16+84+70); x.letterSpacing='0px';
+  /* 카드 8장 */
+  var cw=480, ch=600, gap=36, mx=(SW-(cw*4+gap*3))/2, y0=380, rowH=ch+120;
+  var tmp=cv(1,1);
+  TIERS.forEach(function(t,i){
+    var col=i%4, row=Math.floor(i/4), cx=mx+col*(cw+gap), cy=y0+row*rowH;
+    draw(tmp, Object.assign({},d,{weeks:t.w}));
+    x.save(); x.shadowColor='rgba(0,0,0,.7)'; x.shadowBlur=40; x.shadowOffsetY=18;
+    rrect(x,cx,cy,cw,ch,18); x.fillStyle='#000'; x.fill(); x.restore();
+    x.save(); rrect(x,cx,cy,cw,ch,18); x.clip(); x.drawImage(tmp,cx,cy,cw,ch); x.restore();
+    x.lineWidth=1.5; x.strokeStyle=bands(x.createLinearGradient(cx,cy,cx+cw,cy+ch),t.metal); x.globalAlpha=.8; rrect(x,cx,cy,cw,ch,18); x.stroke(); x.globalAlpha=1;
+    /* 이름표 — 금박 주수 + 색 이름 */
+    var lb=textMask([{t:t.w+(t.w===400?'+':''), font:'900 '+(40*K)+'px "Cinzel"', size:40*K},{t:'주', font:'900 '+(36*K)+'px "Noto Serif KR"', size:40*K}], 1*K);
+    put(x, foil(lb, t.dark?t:Object.assign({},t,{dark:true}), {depth:2,blur:4,ang:80}), cx+cw/2, cy+ch+20);
+    x.textAlign='center'; x.font='700 22px "Noto Sans KR"'; x.fillStyle='#d8cfc0'; x.letterSpacing='1px';
+    x.fillText(t.name+'  ·  '+t.en, cx+cw/2, cy+ch+98); x.letterSpacing='0px';
+  });
+  /* 흐름 줄 — 카드 사이를 잇는 작은 화살 */
+  x.fillStyle='#b9975a';
+  for(var r=0;r<2;r++) for(var c2=0;c2<3;c2++){
+    var ax=mx+(c2+1)*(cw+gap)-gap/2, ay=y0+r*rowH+ch/2;
+    x.beginPath(); x.moveTo(ax-6,ay-9); x.lineTo(ax+6,ay); x.lineTo(ax-6,ay+9); x.closePath(); x.fill(); }
+}
+
 /* ── 화면 ─────────────────────────────────────────── */
 function $(id){ return document.getElementById(id); }
 function data(){
@@ -366,6 +412,7 @@ function init(){
     var d=data(), c=cv(1,1);
     fontsFor(d).then(function(){ TIERS.forEach(function(t,i){ setTimeout(function(){ var dd=Object.assign({},d,{weeks:t.w}); draw(c,dd); save(c,dd); }, i*600); }); });
   };
+  $('bSheet').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); var a=document.createElement('a'); a.download='3W_8단계_한장_'+(d.name||'')+'.png'; a.href=c.toDataURL('image/png'); a.click(); }); };
   var q=new URLSearchParams(location.search);
   [['w','fWeeks'],['org','fOrg'],['name','fName'],['role','fRole'],['head','fHead']].forEach(function(p){ if(q.has(p[0])) $(p[1]).value=q.get(p[0]); });
   paint();
@@ -381,6 +428,7 @@ Promise.all([loadImg(LOGO_INF),
 ]).then(function(r){ IMG.inf=r[0]; return document.fonts.ready; }).then(init);
 
 /* 바깥에서 한 장 그려 받기 (일괄 뽑기용) */
+window.renderSheet=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); return c.toDataURL('image/png'); }); };
 window.renderCard=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); draw(c,d); return c.toDataURL('image/png'); }); };
 </script>
 </body>
