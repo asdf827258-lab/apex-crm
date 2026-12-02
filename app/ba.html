@@ -42,6 +42,17 @@
     그리고 색 구분 선으로 칸을 제대로 구분해서 각자 하는일을 다르게 하고싶어」) ══
     ★ 값은 <b>사장님 토스판 시안(docs/토스판_사본.html)</b>에 적힌 <b>열아홉 가지 그대로</b>입니다 —
       이름도 값도 지어내지 않았습니다. 본체(app/index.html)가 쓰는 그 토큰과 같아, 두 화면이 한 색을 씁니다 (5번).
+    ★ <b>그 아래 넷(--t-*-d)은 시안에 없어 본체에서 빌려 온 값입니다</b> (판 X691).
+      시안에는 진한 쪽이 <b>--t-point-d 하나뿐</b>인데, 이름표 알약은 <b>옅은 칸 위에 글자</b>로
+      앉으므로 나머지 빛깔에도 진한 쪽이 있어야 대비 4.5 를 넘깁니다.
+      넷 다 <b>본체(app/index.html)가 이미 쓰는 색</b>입니다 — 세어 보았습니다:
+      #5B21B6 5곳 · #92400E 20곳 · #065F46 5곳 · #991B1B 6곳. #065F46 은 시안에도 한 곳 있습니다.
+      ⚠ 처음에 이 자리에 「<b>제가 고른 값 · Tailwind 800</b>」 이라고 적었습니다 —
+        <b>세어 보지 않고 쓴 말</b>이었고, 판 X690 에 제가 직접 적어 둔 「본체에서 빌려 왔다」 와
+        <b>어긋났습니다.</b> 세어 보고 고쳤습니다. 어디서 온 값인지는 <b>지어내면 안 됩니다</b> (1번).
+      ⚠ 판 X690 에서는 이 넷을 <b>.card.jb-* 규칙 안에 값으로 박아</b> 두었습니다. 이제
+        두뇌·기준 선반(.bk-*)도 같은 색이 필요해, 박아 두면 <b>두 곳</b>이 됩니다 —
+        한 곳으로 올리고 양쪽이 그것을 가리킵니다 (5번).
     ⚠ <b>처음에 「시안 그대로」 라고만 적고 회색 둘(--t-gry · --t-gry-l)을 끼워 넣었습니다</b> —
       #98A2B3 은 본체에만 있고 #F4F6F8 은 <b>어디에도 없는 제가 지어낸 값</b>이었습니다.
       세어 보고 알았습니다(시안 0곳). 둘 다 <b>뺐습니다</b> — 조용한 칸 둘은 시안의
@@ -57,6 +68,8 @@
  --t-warn:#D97706;--t-warn-l:#FFF7ED;
  --t-neg:#DC2626;--t-neg-l:#FEF2F2;
  --t-pur:#7C3AED;--t-pur-l:#F5F3FF;
+ /* 글자용 진한 쪽 — 시안에 없는 넷 (판 X691 · 위 머리글 참고) */
+ --t-pur-d:#5B21B6;--t-warn-d:#92400E;--t-pos-d:#065F46;--t-neg-d:#991B1B;
 --dkb:#3182F6;--dkb2:#1B64DA;--dkm:#3182F6;--dkg:#F9FAFB;
  --nv:#191F28;--gy:#636C78;--gy2:#636C78;--ln:#E5E8EB;--bg:#F2F4F6;
  /* ★★ --gy2 는 <b>#8B95A1</b> 이었습니다 — 흰 바탕에서 대비가 <b>3.0</b> 이라
@@ -178,10 +191,10 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
      잘라 낼 것이 없습니다. overflow 는 뺍니다 — 쓸 데가 없는데 남의 자리를 망칩니다. */
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
   background:var(--jb,transparent);border-radius:16px 0 0 16px}
-.card[class*="jb-"]{padding-left:23px}
-.card[class*="jb-"]>h2{padding-bottom:6px;border-bottom:2px solid var(--jbl,var(--ln));margin-bottom:3px}
+.card[class*="jb-"],.card[class*="bk-"]{padding-left:23px}
+.card[class*="jb-"]>h2,.card[class*="bk-"]>h2{padding-bottom:6px;border-bottom:2px solid var(--jbl,var(--ln));margin-bottom:3px}
 /* 밑줄이 먹는 자리만큼 바로 아래 설명 줄에서 돌려받습니다 — 길이가 안 늘게 */
-.card[class*="jb-"]>p{margin-bottom:9px}
+.card[class*="jb-"]>p,.card[class*="bk-"]>p{margin-bottom:9px}
 /* ⚠ <b>대비 7곳이 4.5 아래</b>라고 check-read 가 울었습니다. 옅은 바탕에 옅은 글자를
    올린 탓입니다 — 이 파일 머리글이 적어 둔 그 경고입니다(「옅은 회색으로 층을 나누지
    않습니다」). 그래서 <b>띠 색(--jb)과 글자 색(--jbk)을 가릅니다</b> —
@@ -189,11 +202,11 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
    ★ 진한 넷(#5B21B6 · #92400E · #991B1B · #065F46)도 <b>지어낸 값이 아닙니다</b> —
      넷 다 본체(app/index.html)가 이미 쓰는 색입니다(5·20·6·5곳). 시안에는 진한 색이
      --t-point-d 하나뿐이라, 없는 것은 <b>본체에서 빌려 왔습니다</b>. check-bajob 이 봅니다. */
-.card[class*="jb-"]>h2 .n{background:var(--jbk,var(--jb))}
-.card[class*="jb-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
+.card[class*="jb-"]>h2 .n,.card[class*="bk-"]>h2 .n{background:var(--jbk,var(--jb))}
+.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
   height:24px;padding:0 9px;border-radius:8px;background:var(--jbl);color:var(--jb);
   font-size:13px;font-weight:800;letter-spacing:-.01em;order:-1;flex:0 0 auto}
-.card[class*="jb-"]>h2::after{color:var(--jbk,var(--jb))}
+.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{color:var(--jbk,var(--jb))}
 /* ⚠ 두 번 틀렸습니다 — ⑴ order:99 로 제목 <b>뒤</b>에 두었더니 오른쪽 단추 묶음
    (.r 은 margin-left:auto)에 밀려 <b>아래로 떨어졌습니다</b>. ⑵ 그래서 flex:0 0 100% 로
    한 줄 올렸더니 이번엔 알약이 <b>칸 폭 전체(358px)</b>가 됐습니다 — width:max-content
@@ -201,15 +214,108 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
    ★ 이제 <b>제목 바로 앞</b>에 붙입니다 — 글자를 꼭 감싸고, 자리가 늘 같고,
      <b>높이가 0px 늘어납니다</b>. 위로 한 줄 빼면 카드 열셋에 +570px 라
      길이 선(check-baedit 8,800px · check-baeasy 9,000px)을 넘습니다 (1번·8번). */
-.card.jb-who  {--jb:var(--t-pur);  --jbl:var(--t-pur-l);  --jbk:#5B21B6;--jbn:"누구인가"}
+.card.jb-who  {--jb:var(--t-pur);  --jbl:var(--t-pur-l);  --jbk:var(--t-pur-d);--jbn:"누구인가"}
 .card.jb-have {--jb:var(--t-sub);  --jbl:var(--t-bg);     --jbk:var(--gyd);--jbn:"지금 있는 것"}
 .card.jb-do   {--jb:var(--t-point);--jbl:var(--t-point-l);--jbk:var(--t-point-d);--jbn:"지금 하는 일"}
-.card.jb-money{--jb:var(--t-warn); --jbl:var(--t-warn-l); --jbk:#92400E;--jbn:"돈"}
+.card.jb-money{--jb:var(--t-warn); --jbl:var(--t-warn-l); --jbk:var(--t-warn-d);--jbn:"돈"}
 .card.jb-read {--jb:var(--t-sub2); --jbl:var(--t-bg);     --jbk:var(--gyd);--jbn:"읽는 자료"}
-.card.jb-next {--jb:var(--t-pos);  --jbl:var(--t-pos-l);  --jbk:#065F46;--jbn:"다음"}
-.card.jb-bad  {--jb:var(--t-neg);  --jbl:var(--t-neg-l);  --jbk:#991B1B;--jbn:"탈"}
-@media print{.card[class*="jb-"]>h2::after{display:none}
-  .card[class*="jb-"]{padding-left:19px}.card::before{width:3px}}
+.card.jb-next {--jb:var(--t-pos);  --jbl:var(--t-pos-l);  --jbk:var(--t-pos-d);--jbn:"다음"}
+.card.jb-bad  {--jb:var(--t-neg);  --jbl:var(--t-neg-l);  --jbk:var(--t-neg-d);--jbn:"탈"}
+
+/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 한 벌 옷으로 (판 X691) ═══════════════
+   사장님 말씀 (2026-12-03) 「<b>윤시현의 두뇌 보장분석 기준 전부 디자인 갈아엎어서
+   처음부터 다시 만들어</b>」.
+
+   ── 손대기 전에 재어 본 것 ────────────────────────────────────────────
+   여섯 패널이 <b>저마다 다른 옷</b>을 입고 있었습니다 — 겉옷 세 벌(br2 · st2 · gd2),
+   집안 넷(gd2 25클래스 · kj/sd3 11 · ag 15 · ghd 1), <b>목차를 만드는 자리 둘</b>
+   (gdJump 한 곳 · kjjump 손으로 셋), <b>꼭지 머리를 만드는 자리 넷</b>
+   (gdHead · kjh · ghd 14곳 · sh3). 한 가지를 다섯 벌로 입히고 있었습니다 (5번).
+   그리고 패널마다 <b>거대한 카드 하나</b>였습니다 — 두뇌 10,508px(폰 11화면) ·
+   연령대 17,863px · <b>담보 사전 43,102px(46화면)</b>.
+
+   ── 이 자리에서 고친 것 ───────────────────────────────────────────────
+   ★ <b>기계를 새로 만들지 않았습니다.</b> 판 X690 이 만든 띠·이름표·밑선 기계의
+     <b>문만 넓혔습니다</b>([class*="bk-"] 를 더함). 그래서 띠 굵기·알약 모양·인쇄
+     규칙을 <b>고칠 자리가 한 곳</b>입니다. 아래 여섯 줄은 <b>낱말</b>뿐입니다 (5번).
+   ★ 문법은 X690 과 <b>똑같습니다</b> — ① 왼쪽 6px 띠 ② 제목 앞 이름표 ③ 제목 밑 선.
+     낱말만 다릅니다: 만들기 화면은 <b>일의 차례</b>(누구인가 · 지금 하는 일 …),
+     이 선반은 <b>무엇을 주는가</b>(말 · 진단 · 근거 · 순서 · 범위 · 길).
+     ⚠ 그래서 <b>같은 파랑이 두 곳에서 다른 뜻</b>입니다 — 만들기에서는 「지금 하는 일」,
+       선반에서는 「근거」. 빛깔만으로 외우게 하지 않으려고 <b>알약이 그 낱말을 글로</b>
+       적습니다. X690 에 적어 둔 그대로 「하나만으로는 약하다」 입니다.             */
+.card.bk-brain{--jb:var(--t-pur);  --jbl:var(--t-pur-l);  --jbk:var(--t-pur-d);  --jbn:"말"}
+.card.bk-fit  {--jb:var(--t-neg);  --jbl:var(--t-neg-l);  --jbk:var(--t-neg-d);  --jbn:"진단"}
+.card.bk-std  {--jb:var(--t-point);--jbl:var(--t-point-l);--jbk:var(--t-point-d);--jbn:"근거"}
+.card.bk-age  {--jb:var(--t-warn); --jbl:var(--t-warn-l); --jbk:var(--t-warn-d); --jbn:"순서"}
+.card.bk-dict {--jb:var(--t-sub);  --jbl:var(--t-bg);     --jbk:var(--gyd);      --jbn:"범위"}
+.card.bk-guide{--jb:var(--t-pos);  --jbl:var(--t-pos-l);  --jbk:var(--t-pos-d);  --jbn:"길"}
+
+/* ── 패널 제목 줄은 <b>붙박이</b> — 어디까지 내려가도 어느 칸인지 알고 닫을 수 있습니다 ──
+   ⚠ 붙박이(sticky)는 <b>제일 가까운 스크롤 상자</b>를 기준으로 붙습니다 — 조상 아무 데나
+     overflow 가 있으면 화면이 아니라 그 상자에 붙습니다. 판 X690 에서 .card 에
+     overflow:hidden 을 넣었다가 제안서 미리보기의 붙박이 띠를 깼습니다.
+     .card 에는 지금 overflow 가 없습니다 — <b>넣지 마십시오.</b> */
+.card[class*="bk-"]>h2{position:sticky;top:var(--barh,0px);z-index:6;background:#fff;
+ padding-top:9px;margin-top:-9px}
+@media print{.card[class*="bk-"]>h2{position:static}}
+/* ⚠ <b>--barh 를 숫자로 적지 않습니다.</b> 위 도구 띠(.bar)는 붙박이에 z-index 60 이고,
+   높이가 <b>폰 271px · 컴퓨터 118px</b> 로 다릅니다(단추가 줄바꿈하는 탓). top:0 으로
+   두었더니 제목이 <b>띠 뒤에 통째로 가려</b> 37,000px 를 내려가도 안 보였습니다 —
+   찍어 보고 알았습니다. 판 X330 이 적어 둔 top:64px 도 같은 <b>짐작한 숫자</b>였습니다.
+   ★ bkBarH() 가 <b>실제 높이를 재어</b> --barh 에 적습니다 — 창을 줄여도 따라옵니다 (1번). */
+
+/* ── 목차와 꼭지 머리 — <b>한 규칙</b>이 맡습니다 (5번) ──
+   전에는 목차가 .gd2-jump 와 .kjjump 두 벌, 꼭지 머리가 .gd2-h · .kjh · .ghd · .sh3
+   네 벌이었습니다. 같은 것이 여러 벌이면 <b>한쪽만 고쳐지고 끝납니다</b>. */
+.bk-jump,.gd2-jump,.kjjump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0}
+.bk-jump button,.gd2-jump button,.kjjump a,.kjjump button{
+ appearance:none;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:999px;
+ background:var(--bg);font:inherit;font-size:var(--t5);font-weight:800;color:var(--nv);
+ cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.bk-jump button:hover,.gd2-jump button:hover,.kjjump a:hover{background:var(--jbl,#EEF4FF);border-color:var(--jb,#B8D3FF)}
+.bk-jump button b,.kjjump a b{font-size:var(--t6);font-weight:800;color:var(--jbk,var(--gy))}
+@media print{.bk-jump,.gd2-jump,.kjjump{display:none}}
+/* ── 머리글 <b>층은 셋</b>입니다 — 크기와 막대 굵기로 냅니다 ──────────────
+   ⚠ 처음에 꼭지 머리와 그 안의 작은 머리를 <b>한 규칙</b>으로 묶었습니다. 그러면
+     층이 둘로 줄어 <b>다 같이 소리칩니다</b> — 어디가 묶음이고 어디가 그 안인지
+     모르게 됩니다. 이 파일 머리글이 적어 둔 그대로 「층은 <b>굵기와 크기</b>로 냅니다」.
+     옅은 회색으로 층을 나누지 않습니다.
+       ① 패널 제목  20px · 띠 6px   ← .card.bk-* > h2 (알약이 붙는 그 줄)
+       ② 꼭지 머리  17px · 막대 4px ← .bk-h · .gd2-h · .kjh   (묶음)
+       ③ 작은 머리  15px · 막대 3px ← .ghd · .sh3            (묶음 안)
+   ★ ②와 ③은 <b>저마다 한 곳</b>에서만 정합니다. ③(.ghd)은 여기 오기 전에
+     <b>두 군데(743·774줄)에 두 번</b> 적혀 있었습니다 — 그것도 걷어냈습니다 (5번). */
+.card[class*="bk-"]>h2{font-size:var(--t2)}
+/* ⚠ 폰에서 이 줄이 <b>104px</b>(두 줄)이었습니다. 위 도구 띠 271px 와 합쳐 화면의 40% 가
+   덮개가 됩니다. 폰에서는 제목을 17px 로 내리고 꼬리 단추를 좁혀 <b>한 줄</b>로 세웁니다 —
+   층은 그대로입니다(꼭지 머리도 17px 이지만 이 줄에는 빛깔 알약이 붙습니다). */
+@media(max-width:560px){
+ .card[class*="bk-"]>h2{font-size:var(--t3);gap:6px}
+ .card[class*="bk-"]>h2 .r{gap:4px}
+ .card[class*="bk-"]>h2 .r .mini{padding:5px 9px}
+ .card[class*="bk-"]>h2::after{height:22px;padding:0 7px}
+ .card[class*="bk-"]>h2 .bk-tail{display:none}
+ /* 꼭지 설명은 폰에서 <b>왼쪽에 붙입니다</b> — margin-left:auto 로 두면 줄바꿈한 뒤
+    오른쪽 끝에 혼자 서서 제목과 짝이 안 맞아 보입니다 (찍어 보고 알았습니다). */
+ .bk-h>em,.gd2-h>em,.kjh em{margin-left:0;width:100%;margin-top:2px}
+}
+.bk-sw{margin:8px 0 2px}
+.bk-h,.gd2-h,.kjh{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+ margin:18px 0 11px;padding:0 0 8px 11px;border-top:0;border-left:4px solid var(--jb,var(--nv));
+ border-bottom:2px solid var(--jbl,var(--ln));font-size:var(--t3);font-weight:800;color:var(--nv)}
+.bk-h>i,.gd2-h>i{font-style:normal;flex:none;width:28px;height:28px;border-radius:9px;
+ background:var(--jb,var(--nv));color:#fff;font-weight:800;font-size:var(--t5);
+ display:flex;align-items:center;justify-content:center}
+.bk-h>b,.gd2-h>b{font-size:var(--t3);font-weight:800;color:var(--nv)}
+.bk-h>em,.gd2-h>em,.kjh em{font-style:normal;font-size:var(--t5);font-weight:700;color:var(--gy);margin-left:auto}
+.ghd,.sh3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ margin:15px 0 9px;padding:0 0 5px 9px;border-top:0;border-left:3px solid var(--jbl,var(--ln));
+ font-size:var(--t4);font-weight:800;color:var(--nv)}
+.ghd span,.ghd em{font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy)}
+.bk-sec,.gd2-sec,.kjg{margin:0 0 18px;scroll-margin-top:70px}
+@media print{.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{display:none}
+  .card[class*="jb-"],.card[class*="bk-"]{padding-left:19px}.card::before{width:3px}}
 .card>h2{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card>h2 .n{width:22px;height:22px;border-radius:7px;background:var(--nv);color:#fff;font-size:var(--t6);font-weight:800;
  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -659,7 +765,6 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .bn .bback.sub em{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--gy2);
   background:#F2F4F6;border-radius:5px;padding:1px 7px;margin-right:5px}
 .bn .bback.sub b{color:var(--gy)}
-.ghd{display:flex;align-items:center;gap:8px}
 /* ── 🧠 윤시현의 두뇌 ── */
 .brains{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:11px}
 .bn{border:1px solid var(--ln);border-radius:14px;padding:15px 16px;background:#fff;display:flex;flex-direction:column}
@@ -690,7 +795,6 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
   border-radius:5px;padding:1px 6px}
 .gf .gb div{font-size:var(--t6);color:var(--gy);line-height:1.7}
 .gf .gb div b{display:inline;color:var(--nv);font-size:var(--t6)}
-.ghd{font-size:var(--t5);font-weight:800;margin:16px 0 4px;padding-top:13px;border-top:1px solid var(--ln)}
 .gsub{font-size:var(--t6);color:var(--gy);line-height:1.7;margin:0 0 10px}
 .gsub b{color:var(--nv)}
 .gsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:9px}
@@ -1256,7 +1360,9 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
    종이는 접을 수가 없습니다. */
 .apwrap{margin-bottom:14px}
 .aptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
-.aptb{appearance:none;border:1px solid var(--ln);background:#fff;border-radius:99px;
+/* ★ 판 X691 — 이 넷이 <b>39px</b> 였습니다(손가락 바닥 44px). 👥 연령대별 기준
+   담보안 탭입니다 — check-bafit 은 만들기 화면만 보므로 못 봤습니다 (0-2번). */
+.aptb{appearance:none;border:1px solid var(--ln);background:#fff;border-radius:99px;min-height:44px;
  padding:7px 13px;font:inherit;font-size:var(--t6);font-weight:800;color:var(--gy);cursor:pointer}
 .aptb.on{color:#fff}
 .aptb.pr{margin-left:auto;border-color:#CFE0FE;background:var(--bl2);color:var(--blt)}
@@ -2119,14 +2225,6 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
    접기만 한다. 글씨 13px · 누르는 곳 44px 바닥(check-bafit)은 그대로 지킨다. */
 .gd2,.br2,.st2{line-height:1.75}
 .gd2-lead{font-size:16px!important;color:var(--nv)!important;margin:4px 0 12px!important}
-.gd2-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:sticky;top:64px;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--ln)}
-.gd2-jump button{min-height:44px;padding:0 16px;border:1px solid var(--ln);border-radius:99px;background:#F8FAFC;font:inherit;font-size:14.5px;font-weight:700;color:var(--nv);cursor:pointer}
-.gd2-jump button:hover{background:#EEF4FF;border-color:#B8D3FF}
-.gd2-sec{margin:0 0 18px;scroll-margin-top:130px}
-.gd2-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;padding:10px 0 8px;border-top:2px solid var(--nv)}
-.gd2-h i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;background:var(--nv);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
-.gd2-h b{font-size:18.5px;font-weight:800;color:var(--nv)}
-.gd2-h em{font-style:normal;font-size:14px;font-weight:600;color:var(--gy2)}
 .gd2-fold>summary{list-style:none;cursor:pointer;min-height:44px}
 .gd2-fold>summary::-webkit-details-marker{display:none}
 .gd2-fold>summary .gd2-h::after{content:'펴기 ▾';margin-left:auto;font-size:14px;font-weight:700;color:var(--blt,#1B64DA)}
@@ -2155,14 +2253,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .br2 .brc p,.br2 .brm p{font-size:14.5px;line-height:1.7}
 .br2 .fwsay,.br2 .fwif,.br2 .fwd{font-size:14.5px;line-height:1.75}
 /* 📗 담보 사전 (판 X556) — 묶음마다 한 칸 · 접지 않는다 */
-.kjjump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
-.kjjump a{font-size:var(--t6);font-weight:800;color:var(--blt);background:var(--bl2);
- border-radius:999px;padding:8px 13px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.kjg{margin:18px 0 0;scroll-margin-top:120px}
-.kjh{display:flex;align-items:center;gap:7px;font-size:var(--t4);font-weight:800;color:var(--nv);
- border-bottom:2px solid var(--ln);padding-bottom:8px;margin-bottom:11px}
 .kjh .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
-.kjh em{font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gyd);margin-left:auto}
 .kjs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:11px}
 .kjc{border:1px solid var(--ln);border-radius:13px;padding:12px 14px;background:#fff}
 .kjn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:9px}
@@ -2173,19 +2264,45 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .kjn .kjp{background:var(--or2);color:var(--or)}
 .kja{font-size:var(--t6);font-weight:700;color:var(--gyd);background:var(--bg);
  border-radius:8px;padding:7px 9px;margin-bottom:8px}
-.kja i,.kjl i,.kjy i{display:block;font-style:normal;font-size:11.5px;font-weight:800;
- color:var(--gy);letter-spacing:.02em;margin-bottom:2px}
+/* ══ 이름표는 <b>줄을 먹지 않습니다</b> — 글 앞에 알약으로 (판 X691) ══════════
+   ⚠ 여기 있던 것은 <b>display:block · 11.5px</b> 였습니다. 그래서 담보마다
+     「약관에서 보는 범위 / 무엇인가 / 왜 필요한가 / 어떻게 나오나 / 확인할 것」
+     이름표가 <b>저마다 제 줄을 차지</b>했습니다 — 담보 한 장에 줄이 열이고,
+     📗 담보 사전이 <b>43,102px(폰 46화면)</b>이 되었습니다.
+     게다가 11.5px 는 <b>13px 바닥 아래</b>입니다 — 이 한 줄이 사전에서만
+     <b>553곳</b>, 여섯 패널을 합쳐 <b>619곳</b>을 깨고 있었습니다.
+     아무도 안 울렸습니다 — check-bafit 은 <b>만들기 화면만</b> 봅니다 (0-2번).
+   ★ 고친 길: <b>inline-block</b> 으로 바꿔 이름표를 글 앞에 붙입니다.
+     글자는 13px(--t6)로 <b>올리면서</b> 줄 수는 <b>줄어듭니다</b> — 줄이는 유일한
+     길이 이것입니다. 접어 숨기는 길은 쓰지 않습니다 (사장님 말씀 「숨기지말고
+     보이도록 해줘」 · 판 X556).
+   ★ <b>한 곳에서 정합니다</b> — 아래 한 덩어리가 여섯 패널의 이름표 전부를
+     맡습니다. 집안마다 따로 두면 또 11.5px 가 끼어듭니다 (5번). */
+.kja>i,.kjl>i,.kjy>i,.ssay>i,.bshow>span,.bno>span,.bnext>span,.bpw>span,
+.a3m>.al,.acore>.al,.atalk5>.al,.ab.nq>.al{
+ display:inline-block;font-style:normal;font-size:var(--t6);font-weight:800;
+ letter-spacing:0;margin:0 7px 0 0;padding:1px 7px;border-radius:6px;
+ background:var(--bg);color:var(--gy);vertical-align:.08em;white-space:nowrap}
+/* 알약 빛깔 — 이름표가 <b>무슨 이름표인가</b>를 말합니다 */
+.ssay>i,.atalk5>.al{background:var(--gr2);color:var(--gr)}
+.a3m>.al{background:var(--bl2);color:var(--blt)}
+.kjl.y>i{background:var(--bl2);color:var(--blt)}
+.kjl.c>i,.kjy.n>i{background:var(--or2);color:var(--or)}
+.kjl.one>i{background:var(--nv);color:#fff}
+.bshow>span{background:var(--bl2);color:var(--blt)}
+.bno>span{background:var(--rd2);color:var(--rd)}
+.bnext>span{background:var(--gr2);color:var(--gr)}
 .kjl{font-size:var(--t5);color:var(--nv);line-height:1.62;margin-bottom:8px;
  border-left:3px solid var(--ln);padding-left:9px}
 .kjl.one{border-left-color:var(--nv);font-weight:700}
 /* 「고객에게 이렇게」 — 공부한 것을 입으로 옮기는 줄 (판 X556) */
 .ssay{margin-top:10px;background:var(--gr2);border:1px solid #BBF7D0;border-radius:10px;
  padding:9px 11px;font-size:var(--t5);font-weight:700;color:#065F46;line-height:1.6}
-.ssay i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--gr);margin-bottom:3px}
+/* 알약은 위 한 덩어리가 맡습니다 — 여기서 크기를 또 정하지 않습니다 (5번) */
 /* 두뇌 — 보여 줄 화면 · 하면 안 되는 말 · 그다음 물음 (판 X562) */
 .bshow,.bno,.bnext{margin-top:8px;border-radius:9px;padding:8px 10px;font-size:var(--t6);
  font-weight:700;line-height:1.62}
-.bshow span,.bno span,.bnext span{display:block;font-size:11px;font-weight:800;margin-bottom:3px;letter-spacing:.02em}
+/* 알약은 위 한 덩어리가 맡습니다 (5번) */
 .bshow{background:var(--bl2);color:#0B3F8F}.bshow span{color:var(--blt)}
 /* 📣 설계 설명 화법 (판 X560) */
 .bplan{border:1px solid var(--ln);border-radius:13px;padding:14px 16px;background:#fff}
@@ -2193,7 +2310,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .bps:first-child{border-top:0;padding-top:2px}
 .bps>div:last-child{flex:1;min-width:0}
 .bpn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--nv);color:#fff;
- font-size:12px;font-weight:800;text-align:center;line-height:24px}
+ font-size:var(--t6);font-weight:800;text-align:center;line-height:24px}
 .bpt{font-size:var(--t6);font-weight:800;color:var(--gy);margin-bottom:5px;letter-spacing:.02em}
 .bpl{font-size:var(--t4);font-weight:700;color:var(--nv);line-height:1.72}
 .bpl.i,.bpl .i{font-size:var(--t6);font-weight:700;color:var(--gy2)}
@@ -2205,12 +2322,12 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .bpch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .bpch b{font-size:var(--t5);font-weight:800;color:var(--nv)}
 .bpch em{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt);margin-left:auto}
-.bpk{font-size:11px;font-weight:800;color:#fff;background:var(--bl);border-radius:5px;padding:2px 6px}
+.bpk{font-size:var(--t6);font-weight:800;color:#fff;background:var(--bl);border-radius:5px;padding:2px 6px}
 .bpk.s{background:var(--gy2)}
 .bpw{font-size:var(--t6);font-weight:700;color:var(--gyd);line-height:1.6;margin-top:5px;
  border-left:3px solid var(--bl);padding-left:8px}
 .bpw.h{border-left-color:var(--ln)}
-.bpw span{display:block;font-size:11px;font-weight:800;color:var(--gy);margin-bottom:2px}
+/* 알약은 위 한 덩어리가 맡습니다 (5번) */
 .bprb{margin-bottom:9px}
 .bpq{font-size:var(--t5);font-weight:800;color:var(--or);background:var(--or2);
  border-radius:9px;padding:7px 10px;display:inline-block}
@@ -2219,8 +2336,8 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .bp3{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
 .bp3i{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--bl2);
  border:1px solid #BFDBFE;border-radius:11px;padding:9px 11px}
-.bp3i span{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--bl);color:#fff;
- font-size:12px;font-weight:800;text-align:center;line-height:22px}
+.bp3i span{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:var(--bl);color:#fff;
+ font-size:var(--t6);font-weight:800;text-align:center;line-height:23px}
 .bp3i b{font-size:var(--t5);font-weight:800;color:var(--nv)}
 .bp3i em{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt);margin-left:auto;white-space:nowrap}
 .bpask{background:var(--or2);border:1px solid #FDE68A;border-radius:11px;padding:10px 12px;margin-bottom:9px;
@@ -2239,18 +2356,19 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .ab.nq li{font-weight:800;color:#92400E}
 table.agcmp td.anq{font-weight:700;color:#92400E}
 .a3m{margin:10px 0;background:var(--bl2);border-radius:10px;padding:9px 11px}
-.a3m .al{font-size:11.5px;font-weight:800;color:var(--blt);margin-bottom:5px}
+.a3m>.al{margin-bottom:5px}
 .a3m ol{margin:0;padding-left:19px}
 .a3m li{font-size:var(--t5);font-weight:700;color:#0B3F8F;line-height:1.62;margin-bottom:4px}
 .apcalc{display:block;margin-top:5px;font-size:var(--t6);font-weight:800;color:var(--gr)}
 /* 핵심 담보 · 설계 화법 · 고치기 (판 X562) */
-.ah .edm{font-style:normal;font-size:11.5px;font-weight:800;color:var(--pu);background:var(--pu2);
+.ah .edm{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--pu);background:var(--pu2);
  border-radius:5px;padding:2px 6px}
 .acore{margin:11px 0;border:1px solid var(--ln);border-radius:11px;padding:10px 12px;background:#fff}
-.acore .al{font-size:11.5px;font-weight:800;color:var(--gy);margin-bottom:7px}
+.acore>.al{margin-bottom:7px}
 .ac{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px}
-.ac .acn{flex:0 0 auto;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11.5px;
- font-weight:800;text-align:center;line-height:20px;margin-top:1px}
+/* 번호 동그라미 — 11.5px 는 바닥 아래라 13px 로 올리고 동그라미도 22px 로 (판 X691) */
+.ac .acn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;color:#fff;font-size:var(--t6);
+ font-weight:800;text-align:center;line-height:22px;margin-top:1px}
 .ac b{display:block;font-size:var(--t5);font-weight:800;color:var(--nv)}
 .ac em{display:block;font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gyd);line-height:1.58;margin-top:2px}
 .ac.one{background:var(--bl2);border-radius:9px;padding:7px 8px;margin:-2px -4px 8px}
@@ -2258,15 +2376,15 @@ table.agcmp td.anq{font-weight:700;color:#92400E}
  font-size:var(--t6);font-weight:700;color:var(--gy2);line-height:1.6}
 .adrop b{color:var(--or)}
 .atalk5{margin:11px 0;background:var(--gr2);border:1px solid #BBF7D0;border-radius:11px;padding:10px 12px}
-.atalk5 .al{font-size:11.5px;font-weight:800;color:var(--gr);margin-bottom:6px}
+.atalk5>.al{margin-bottom:6px}
 .atalk5 ol{margin:0;padding-left:19px}
 .atalk5 li{font-size:var(--t5);font-weight:700;color:#065F46;line-height:1.66;margin-bottom:6px}
 .aged{border:2px solid var(--bl);border-radius:12px;padding:12px 13px;margin-top:10px;background:#fff}
 .agedh{font-size:var(--t5);font-weight:800;color:var(--blt);margin-bottom:9px}
-.agedh span{display:block;font-size:11.5px;font-weight:700;color:var(--gy2);margin-top:2px}
-.agedl{font-size:11.5px;font-weight:800;color:var(--gy);margin:11px 0 6px;border-top:1px solid var(--ln);padding-top:9px}
+.agedh span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy);margin-top:2px}
+.agedl{font-size:var(--t6);font-weight:800;color:var(--gy);margin:11px 0 6px;border-top:1px solid var(--ln);padding-top:9px}
 .agedr{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
-.agedr label{flex:0 0 72px;font-size:11.5px;font-weight:800;color:var(--gyd)}
+.agedr label{flex:0 0 76px;font-size:var(--t6);font-weight:800;color:var(--gyd)}
 .agedr input,.agedr select,.agedr textarea{flex:1;min-width:120px;min-height:44px;border:1px solid var(--ln);
  border-radius:9px;padding:8px 10px;font-size:var(--t6);font-weight:700;font-family:inherit}
 .agedr input.n{flex:0 0 78px;min-width:78px;text-align:right}
@@ -2278,7 +2396,7 @@ table.agcmp td.anq{font-weight:700;color:#92400E}
 table.agcmp th{vertical-align:top;text-align:left}
 table.agcmp td{vertical-align:top;font-size:var(--t6);line-height:1.6}
 table.agcmp tr.on{background:var(--bl2)}
-table.agcmp th em{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--bl)}
+table.agcmp th em{display:block;font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt)}
 table.agcmp td.acore1{font-size:var(--t5);font-weight:800;white-space:nowrap}
 table.agcmp td.adp{color:var(--or);font-weight:700}
 .kjl.y{border-left-color:var(--bl)}
@@ -2371,12 +2489,9 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
          이 화면은 PDF 를 읽을 때만 썼습니다. 보이는 자리를 만듭니다 (5번). -->
   <div class="bar2 noprint" id="baDocBar">
     <span class="b2l">📚 보는 자료</span>
-    <button class="btn n" onclick="showPanel('brain');go('edit')">🧠 윤시현의 두뇌</button>
-    <button class="btn n" onclick="showPanel('fit');go('edit')">📋 자동 보장분석</button>
-    <button class="btn n" onclick="showPanel('study');go('edit')">🎓 보장분석 기준</button>
-    <button class="btn n" onclick="showPanel('age');go('edit')">👥 연령대별 기준</button>
-    <button class="btn n" onclick="showPanel('dict');go('edit')">📗 담보 사전</button>
-    <button class="btn n" onclick="showPanel('guide');go('edit')">📘 사용방법</button>
+    <!-- 🧠 두뇌 · 기준 선반 여섯 — <b>BK_SHELF 표에서</b> 세웁니다 (판 X691 · 5번).
+         여기 손으로 적어 두면 표와 어긋납니다 — 실제로 어긋나 있었습니다. -->
+    <span id="bkShelfBtns"></span>
   </div>
   <div id="app"></div>
 </div>
@@ -4006,6 +4121,59 @@ function kbApply(K,fname){
     person:(K.person&&K.person.name)||''};
   save();render();
 }
+/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 적는 자리는 <b>여기 하나</b> (판 X691) ══
+   전에는 손으로 적힌 자리가 <b>셋</b>이었습니다 — 위 큰 단추 여섯 줄 · 아래 띠 단추
+   여섯 줄 · 패널마다 제 머리글. 하나를 늘리면 셋을 다 고쳐야 하고, 실제로 낱말이
+   어긋나 있었습니다(아래 띠는 📗 담보 사전을 「📖 표준 담보」 라고 불렀습니다).
+   ★ <b>이 표 하나를 고치면 세 자리가 같이 바뀝니다</b> (5번).
+   ★ 「하는 일」 은 알약에 <b>글로</b> 찍히는 그 낱말입니다 — CSS 의 --jbn 과 같은 값을
+     두 곳에 두지 않으려고, 알약은 CSS 가 찍고 여기 job 은 <b>띠·목록에만</b> 씁니다. */
+var BK_SHELF=[
+  {k:'brain',ic:'🧠',t:'윤시현의 두뇌',job:'말',  cls:'bk-brain',sub:'고객을 이해시키는 말'},
+  {k:'fit',  ic:'📋',t:'자동 보장분석',job:'진단',cls:'bk-fit',  sub:'이 고객에게 무엇이 비나'},
+  {k:'study',ic:'🎓',t:'보장분석 기준',job:'근거',cls:'bk-std',  sub:'이 도구가 무엇을 근거로 셈하나'},
+  {k:'age',  ic:'👥',t:'연령대별 기준',job:'순서',cls:'bk-age',  sub:'나이마다 급한 것이 다릅니다'},
+  {k:'dict', ic:'📗',t:'담보 사전',    job:'범위',cls:'bk-dict', sub:'약관에서 보는 범위'},
+  {k:'guide',ic:'📘',t:'사용방법',     job:'길',  cls:'bk-guide',sub:'이 도구를 쓰는 법'}
+];
+function bkOf(k){for(var i=0;i<BK_SHELF.length;i++)if(BK_SHELF[i].k===k)return BK_SHELF[i];return null;}
+/* 도구 띠 높이를 재어 --barh 에 적는다 — 붙박이 제목이 그 밑에 붙도록 */
+function bkBarH(){try{var b=document.querySelector('.bar');
+  document.documentElement.style.setProperty('--barh',(b?Math.round(b.getBoundingClientRect().height):0)+'px');}catch(e){}}
+try{window.addEventListener('resize',bkBarH);}catch(e){}
+/* 위 큰 단추 · 아래 띠 단추 — 둘 다 이 표에서 나옵니다 */
+function bkShelfBtns(){return BK_SHELF.map(function(x){
+  return '<button class="btn n" onclick="bkGo(\''+x.k+'\');go(\'edit\')" title="'+esc(x.sub)+'">'+
+    x.ic+' '+esc(x.t)+'</button>';}).join('');}
+function bkMiniBtns(){return BK_SHELF.map(function(x){
+  return '<button class="mini'+(S.panel===x.k?' on':'')+'" onclick="bkGo(\''+x.k+'\')">'+
+    x.ic+' '+esc(x.t)+'</button>';}).join('');}
+function bkShelfFill(){var e=document.getElementById('bkShelfBtns');if(e)e.innerHTML=bkShelfBtns();}
+/* ⚠ 여기에 <b>선반 띠(여섯 칸을 다시 세우는 줄)</b>를 만들었다가 <b>걷어냈습니다</b> (판 X691).
+   화면을 찍어 보니 위 「📚 보는 자료」 띠에 <b>이미 여섯이 서 있는데</b> 패널 안에 똑같은
+   여섯을 또 세워, 한 화면에 <b>같은 목록이 둘</b>이었습니다 (5번). 눈으로 보고 알았습니다.
+   ★ 대신 <b>패널 제목 줄을 붙박이</b>로 했습니다 — 37,000px 를 내려가도 「📗 담보 사전 [범위]」
+     와 <b>닫기</b>가 늘 보입니다. 줄은 하나 늘지 않고, 목록은 여전히 한 곳뿐입니다. */
+/* 옮겨 타기 — 같은 칸을 누르면 닫히지 않고 맨 위로만 갑니다 (6번: 길을 지우지 않습니다) */
+function bkGo(k){ if(S.panel===k){window.scrollTo(0,0);return;} S.panel=k; save(); render(); bkBarH(); window.scrollTo(0,0); }
+/* 목차 — <b>만드는 자리 하나</b>. [[id,아이콘,이름,(수),(이 고객인가)],…] */
+function bkJump(L){return '<nav class="bk-jump noprint">'+L.map(function(x){
+  return '<button type="button"'+(x[4]?' class="on"':'')+' onclick="bkJumpTo(\''+x[0]+'\')">'+x[1]+' '+x[2]+
+    (x[3]!==undefined&&x[3]!==null&&x[3]!==''?' <b>'+x[3]+'</b>':'')+'</button>';}).join('')+'</nav>';}
+function bkJumpTo(id){var e=document.getElementById(id);if(!e)return;
+  if(e.tagName==='DETAILS')e.open=true;
+  try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){e.scrollIntoView();}}
+/* 꼭지 머리 — <b>만드는 자리 하나</b> */
+function bkHead(n,t,sub){return '<div class="bk-h">'+(n?'<i>'+n+'</i>':'')+'<b>'+t+'</b>'+
+  (sub?'<em>'+sub+'</em>':'')+'</div>';}
+/* 패널 머리 — 아이콘 · 이름 · 꼬리 단추. 알약(하는 일)은 CSS 가 찍습니다 */
+function bkTop(k,extra,nameTail){var x=bkOf(k)||{ic:'',t:''};
+  /* 꼬리(「— 담보 77가지」)는 폰에서 접습니다 — 붙박이 제목이 <b>두 줄</b>이 되어
+     화면을 더 먹습니다. 같은 수가 바로 아래 설명 줄에 또 적혀 있어 잃는 것이 없습니다. */
+  return '<h2>'+x.ic+' '+esc(x.t)+(nameTail?'<span class="bk-tail">'+nameTail+'</span>':'')+
+    '<span class="r">'+(extra||'')+'<button class="mini" onclick="closePanel()">닫기</button>'+
+    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>';}
+
 function showPanel(p){S.panel=(S.panel===p)?'':p;save();render();}
 function panelHtml(){
   if(S.panel==='raw')return rawHtml();
@@ -4082,16 +4250,14 @@ function dictHtml(){
     n++;var d=null;try{d=ppDict(PP_K2D[r.k]||'');}catch(e){}
     if(d||DESC[r.k])have++;else miss++;
   });});
-  var h='<div class="card st2"><h2>📗 담보 사전 — 담보 '+n+'가지'+
-    '<span class="r"><button class="mini" onclick="closePanel()">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card st2 bk-dict">'+bkTop('dict',null,' — 담보 '+n+'가지')+
     '<p class="gd2-lead">담보마다 <b>약관에서 보는 범위 · 무엇인가 · 왜 필요한가 · 어떻게 나오나 · 확인할 것</b>을 '+
     '적어 두었습니다. 고객 앞에서 <b>그대로 읽으셔도</b> 됩니다.<br>'+
     '글이 적힌 담보 <b>'+have+' / '+n+'가지</b>'+(miss?(' · 아직 없는 담보 <b>'+miss+'가지</b> — 지어내지 않습니다'):' — <b>빠진 담보가 없습니다.</b>')+'</p>';
   /* 묶음마다 한 칸 — 접지 않습니다 (사장님 말씀 「숨기지말고 보이도록」) */
-  h+='<div class="kjjump">'+STD.map(function(g,i){
-    return '<a href="#kj'+i+'">'+g.ic+' '+esc(g.mid)+'</a>';
-  }).join('')+'</div>';
+  h+=bkJump(STD.map(function(g,i){
+    return ['kj'+i,g.ic,esc(g.mid),g.rows.length];
+  }));
   STD.forEach(function(g,i){
     h+='<section id="kj'+i+'" class="kjg"><div class="kjh">'+
       '<span class="dot" style="background:'+g.c+'"></span>'+g.ic+' <b>'+esc(g.mid)+'</b>'+
@@ -4151,13 +4317,11 @@ function sideHtml(){
   h+='<div class="sum"><button class="btn" style="width:100%" onclick="go(\'show\')">👤 고객에게 보여주기</button>'+
     '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+
       '<button class="mini'+(S.panel==='raw'?' on':'')+'" onclick="showPanel(\'raw\')">📋 읽은 값 표로</button>'+
-      '<button class="mini'+(S.panel==='dict'?' on':'')+'" onclick="showPanel(\'dict\')">📖 표준 담보</button>'+
       '<button class="mini'+(S.panel==='pay'?' on':'')+'" onclick="showPanel(\'pay\')">💰 납입내역</button>'+
-      '<button class="mini'+(S.panel==='study'?' on':'')+'" onclick="showPanel(\'study\')">🎓 보장분석 기준</button>'+
-      '<button class="mini'+(S.panel==='age'?' on':'')+'" onclick="showPanel(\'age\')">👥 연령대별 기준</button>'+
-      '<button class="mini'+(S.panel==='guide'?' on':'')+'" onclick="showPanel(\'guide\')">📘 사용방법</button>'+
-      '<button class="mini'+(S.panel==='brain'?' on':'')+'" onclick="showPanel(\'brain\')">🧠 윤시현의 두뇌</button>'+
-      '<button class="mini'+(S.panel==='fit'?' on':'')+'" onclick="showPanel(\'fit\')">📋 자동 보장분석</button></div></div>';
+      /* 🧠 두뇌 · 기준 선반 여섯 — <b>표에서</b> (판 X691 · 5번). 손으로 적어 두었더니
+         이 띠만 📗 담보 사전을 <b>「📖 표준 담보」</b> 라고 다른 이름으로 불렀습니다 —
+         같은 칸인데 이름이 둘이면 사장님은 <b>다른 화면인 줄</b> 압니다 (1번). */
+      bkMiniBtns()+'</div></div>';
   return h;
 }
 /* 기준 · 사용방법은 <b>제 칸</b>을 갖는다 — 만들기 화면 아래에 붙여 두면
@@ -5018,16 +5182,14 @@ var STUDY_DOC2=[
 
 function studyHtml(){
   var ALL=STUDY_DOC.concat(STUDY_DOC2);
-  var h='<div class="card st2"><h2>🎓 보장분석 기준 — 꼭지 '+ALL.length+'가지'+
-    '<span class="r"><button class="mini" onclick="closePanel()">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card st2 bk-std">'+bkTop('study',null,' — 꼭지 '+ALL.length+'가지')+
     '<p class="gd2-lead">이 도구가 <b>무엇을 근거로</b> 셈하는지를 모았습니다. '+
     '꼭지마다 <b>「고객에게 이렇게」</b> 한마디를 달아 두었으니 <b>그대로 읽으셔도</b> 됩니다.</p>';
   /* 목차 — 접지 않습니다 (사장님 말씀 「숨기지말고 보이도록」) */
-  h+='<div class="kjjump">'+STUDY_GRP.map(function(g){
+  h+=bkJump(STUDY_GRP.map(function(g){
     var n=0;ALL.forEach(function(d){if(d.g===g.k)n++;});
-    return '<a href="#sg-'+g.k+'">'+g.ic+' '+esc(g.t)+' <b>'+n+'</b></a>';
-  }).join('')+'</div>';
+    return ['sg-'+g.k,g.ic,esc(g.t),n];
+  }));
   STUDY_GRP.forEach(function(g){
     var mine=ALL.filter(function(d){return d.g===g.k;});
     if(!mine.length)return;
@@ -5601,18 +5763,15 @@ function agePremLine(g){
 }
 function ageHtml(){
   var me=ageBand(),a=num(S.who.age);
-  var h='<div class="card st2"><h2>👥 연령대별 기준 — 여섯 구간'+
-    '<span class="r"><button class="mini" onclick="closePanel()">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card st2 bk-age">'+bkTop('age',null,' — 여섯 구간')+
     '<p>같은 담보라도 <b>몇 살이냐</b>에 따라 급한 순서가 달라집니다. '+
     (a===null?'<b>고객 나이를 넣으시면</b> 그 구간이 표시됩니다.'
              :('지금 고객은 <b>'+a+'세</b> — <b>'+esc(me?me.t:'?')+'</b> 구간입니다.'))+
     ' 이 표는 <b>상담 기준</b>이지 법정 기준이 아닙니다.</p>';
   /* 목차 — 여섯 구간으로 바로 (판 X556 · 접지 않습니다) */
-  h+='<div class="kjjump">'+AGE_GUIDE.map(function(g){
-    return '<a href="#ag-'+g.k+'"'+((me&&me.k===g.k)?' style="background:'+g.c+';color:#fff"':'')+'>'+
-      g.ic+' '+esc(g.t)+'</a>';
-  }).join('')+'</div>';
+  h+=bkJump(AGE_GUIDE.map(function(g){
+    return ['ag-'+g.k,g.ic,esc(g.t),'',(me&&me.k===g.k)];
+  }));
   /* 여섯 구간 <b>한눈에</b> — 나이를 옮겨 가며 견주실 때 (판 X556) */
   h+='<div class="ghd">🔭 여섯 구간 <b>한눈에</b>'+
      '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--gy2)">— 어느 나이에 무엇이 달라지는지 가로로 견줍니다</span></div>'+
@@ -5750,11 +5909,9 @@ function guideHtml(){
   /* 판 X330 — 사장님 말씀 「사용가이드 · 윤시현의 두뇌 어려워서 조금 더 쉽고 가독성 높여서」.
      내용은 한 글자도 안 뺐다 — 순서만 「자주 쓰는 것 먼저」 로, 긴 것은 「펴기」 안으로 접었다.
      ① 빠른 시작 ② 상담 자리에서(BA_WALK 한 곳 — 고객 화면 🧭 길잡이와 같은 표 · 5번) ③ 칸 하나씩 ④ 자주 막히는 것 */
-  var h='<div class="card gd2"><h2>📘 사용방법'+
-    '<span class="r"><button class="mini" onclick="showPanel(\'guide\')">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card gd2 bk-guide">'+bkTop('guide')+
     '<p class="gd2-lead">처음이시면 아래 <b>다섯 단계</b>만 따라 하시면 됩니다. <b>3분</b>이면 한 건이 끝납니다.</p>'+
-    gdJump([['gq1','🚀','빠른 시작'],['gq2','🗣','상담 자리에서'],['gq3','✍','칸 하나씩'],['gq4','❓','자주 막히는 것']]);
+    bkJump([['gq1','🚀','빠른 시작'],['gq2','🗣','상담 자리에서'],['gq3','✍','칸 하나씩'],['gq4','❓','자주 막히는 것']]);
   /* ① 빠른 시작 */
   h+='<section id="gq1" class="gd2-sec">'+gdHead(1,'빠른 시작 — 다섯 단계','이것만 하시면 한 건이 끝납니다')+
     '<div class="gfast">'+GUIDE_FAST.map(function(g){
@@ -5790,12 +5947,12 @@ function guideHtml(){
     '위 띠에 <b>🎓 보장분석 기준</b>(14꼭지)과 <b>👥 연령대별 기준</b>(6구간)도 있습니다 — 공부하시거나 그대로 보여 주셔도 됩니다.</div>';
   return h+'</div>';
 }
-/* 패널 머리 · 바로 가기 — 사용방법 · 윤시현의 두뇌가 같이 쓴다 (판 X330) */
-function gdHead(n,t,sub){return '<div class="gd2-h"><i>'+n+'</i><b>'+t+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>';}
-function gdJump(L){return '<nav class="gd2-jump noprint">'+L.map(function(x){
-  return '<button type="button" onclick="gdGo(\''+x[0]+'\')">'+x[1]+' '+x[2]+'</button>';}).join('')+'</nav>';}
-function gdGo(id){var e=document.getElementById(id);if(!e)return;if(e.tagName==='DETAILS')e.open=true;
-  try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){e.scrollIntoView();}}
+/* 패널 머리 · 바로 가기 — 판 X330 의 이름들입니다.
+   ★ <b>지우지 않습니다</b>(사장님 말씀 「함수를 지우지 마십시오」) — <b>부르는 자리만
+     한 곳으로</b> 모았습니다. 셋 다 bk* 를 가리킬 뿐이라, 모양을 고칠 자리는 하나입니다 (5번). */
+function gdHead(n,t,sub){return bkHead(n,t,sub);}
+function gdJump(L){return bkJump(L);}
+function gdGo(id){return bkJumpTo(id);}
 
 
 /* ══ 🧠 윤시현의 두뇌 ═══════════════════════════════════════════════
@@ -6520,9 +6677,7 @@ function fitEasyHtml(){
 }
 function fitHtml(){
   var o=fitCalc();
-  var h='<div class="card jb-have"><h2>📋 자동 보장분석 진단서'+
-    '<span class="r"><button class="mini" onclick="closePanel()">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card bk-fit">'+bkTop('fit',null,' 진단서')+
     '<p>넣으신 계약과 <b>이 집의 숫자</b>(소득 · 생활비 · 가족)로 <b>적정 금액을 다시 셈했습니다.</b> '+
     '「표준 5,000만원」은 모두에게 같은 값이지만, <b>월 생활비 200만원인 집과 500만원인 집</b>의 필요액은 다릅니다. '+
     '아래 <b>'+FIT_TABS.length+'칸</b>을 눌러 하나씩 보십시오 — <b>인쇄하면 '+FIT_TABS.length+'칸이 전부 나옵니다.</b> '+
@@ -7308,12 +7463,14 @@ function brainHtml(){
   /* 판 X330 — 「쉽고 가독성 높여서」. 순서를 <b>상담 직전에 보는 것부터</b>로 바꿨다:
      ① 이 고객에게 바로 걸리는 말 ② 이렇게 여십시오 ③ 이 흐름으로 ④ 병원비 공부방(접음) ⑤ 그 밖의 비유. 내용은 그대로. */
   var B=brainPick();
-  var h='<div class="card br2"><h2>🧠 윤시현의 두뇌 — 보험을 이해시키는 말'+
-    '<span class="r">'+(typeof bzSet==='function'?'<button class="mini" onclick="bzSet(\'easy\')">🙂 쉬운판으로</button>':'')+'<button class="mini" onclick="closePanel()">닫기</button>'+
-    '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>'+
+  var h='<div class="card br2 bk-brain">'+bkTop('brain',null,' — 보험을 이해시키는 말')+
+    /* 보기를 바꾸는 단추는 <b>붙박이 줄 밖</b>에 둡니다 — 그 줄에 셋이 서면 폰에서
+       두 줄(94px)이 되어 도구 띠 271px 와 합쳐 화면을 너무 먹습니다 (재어 보고 알았습니다).
+       붙박이 줄이 지키는 것은 <b>어느 칸인가 · 닫기</b> 둘뿐입니다. */
+    (typeof bzSet==='function'?'<div class="bk-sw noprint"><button class="mini" onclick="bzSet(\'easy\')">🙂 쉬운판으로 보기</button></div>':'')+
     '<p class="gd2-lead">숫자를 <b>보여 주는 것</b>과 <b>이해시키는 것</b>은 다른 일입니다. 고객은 「3,000만원」을 못 느낍니다 — '+
     '<b>아는 것에 빗대야</b> 압니다.</p>'+
-    gdJump([['bq0','📣','이 설계 설명'],['bq1','🎯','바로 걸리는 말'],['bq2','👋','이렇게 여십시오'],['bq3','🗺','상담 흐름'],['bq4','🏥','병원비 공부방'],['bq5','📚','그 밖의 비유']])+
+    bkJump([['bq0','📣','이 설계 설명'],['bq1','🎯','바로 걸리는 말'],['bq2','👋','이렇게 여십시오'],['bq3','🗺','상담 흐름'],['bq4','🏥','병원비 공부방'],['bq5','📚','그 밖의 비유']])+
     '<div class="noprint" style="margin:-4px 0 13px">'+
       '<button class="mini'+(S.brainAll?' on':'')+'" onclick="brainAllOpen()">'+
         (S.brainAll?'📂 카드 속까지 펴짐 — 접기':'📂 카드 속(자세히 · 되받아침)까지 전부 펴기')+'</button>'+
@@ -10418,7 +10575,7 @@ function nxCss(){
 if(INFRAME)baPost({type:'apexBaReady'});
 
 
-S=load();render();
+S=load();render();bkShelfFill();bkBarH();   /* 🧠 두뇌·기준 선반 단추를 BK_SHELF 에서 세우고, 도구 띠 높이를 잰다 (판 X691) */
 </script>
 </body>
 </html>
