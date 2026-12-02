@@ -28,6 +28,9 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
 .note{font-size:12px;color:#888;margin-top:12px;line-height:1.6}
 .stage canvas{width:100%;max-width:640px;height:auto;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.18);display:block}
 .tname{font-size:14px;font-weight:700;margin:0 0 10px}
+.fmt{display:flex;gap:6px}.fmt button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:9px;border-radius:10px;border:2px solid #ddd;background:#fff;cursor:pointer}
+.fmt button.on{border-color:#1d1d1f;background:#1d1d1f;color:#fff}
+input[type=range]{padding:0;border:0}
 </style>
 </head>
 <body>
@@ -46,12 +49,22 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
     <input id="fRole" value="지점장">
     <label>머리말</label>
     <input id="fHead" value="3W">
+    <label>모양</label>
+    <div class="fmt"><button data-f="card" class="on">카드 4:5</button><button data-f="story">스토리 9:16</button></div>
+    <div id="photoBox" hidden>
+      <label>사진 (배경 뺀 PNG 권장)</label>
+      <input id="fPhoto" type="file" accept="image/*">
+      <label>사진 크기 <span id="vPw"></span></label>
+      <input id="fPw" type="range" min="500" max="1200" step="10" value="730">
+      <label>사진 높이 <span id="vPy"></span></label>
+      <input id="fPy" type="range" min="700" max="1200" step="5" value="895">
+    </div>
     <div class="btns">
       <button id="bSave">PNG 저장</button>
       <button class="ghost" id="bAll">8단계 한 번에</button>
       <button class="ghost" id="bSheet">한 장으로 묶기</button>
     </div>
-    <p class="note">1080×1350 (인스타·카톡 세로) · 2배 해상도로 저장 (2160×2700).<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
+    <p class="note">카드 1080×1350 · 스토리 1080×1920 — 2배 해상도로 저장.<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
   </div>
   <div class="stage">
     <p class="tname" id="tName"></p>
@@ -196,7 +209,8 @@ function star(x, px, py, r, rgb, a){
 }
 
 /* ── 바탕 ─────────────────────────────────────────── */
-function drawBg(T){
+function drawBg(T, bw, bh){
+  var W=bw||1080, H=bh||1350, sy=H/1350;   /* 카드(4:5)·스토리(9:16) 함께 — 세로만 늘린다 */
   var c=cv(W*K,H*K), x=ctx(c); x.scale(K,K);
   var g=x.createRadialGradient(W*.5,H*.36,30,W*.5,H*.52,W*.95);
   g.addColorStop(0,T.bg[0]); g.addColorStop(.5,T.bg[1]); g.addColorStop(1,T.bg[2]);
@@ -204,12 +218,14 @@ function drawBg(T){
   /* 비단 물결 — 흐린 빛 띠 셋 */
   x.save(); x.filter='blur(26px)';
   [[-100,520, 300,300, 700,760, 1200,330, 90, .22],[-100,1040, 420,860, 760,1240, 1200,980, 70, .16],[-100,180, 260,60, 640,320, 1200,40, 60, .14]].forEach(function(s){
+    s=s.map(function(v,k){ return (k%2&&k<8)?v*sy:v; });
     x.beginPath(); x.moveTo(s[0],s[1]); x.bezierCurveTo(s[2],s[3],s[4],s[5],s[6],s[7]);
     x.lineTo(s[6],s[7]+s[8]); x.bezierCurveTo(s[4],s[5]+s[8]*1.6,s[2],s[3]+s[8]*.4,s[0],s[1]+s[8]); x.closePath();
     x.fillStyle=rgba(T.sheen, s[9]*(T.dark?.9:1.4)); x.fill(); });
   x.restore();
   /* 금실 — 두 줄씩 나란히, 끝은 흐리게 */
   [[0,880, 330,780, 760,300, 1080,150],[0,1130, 300,1220, 720,1300, 1080,1090],[-20,330, 200,410, 420,390, 640,280]].forEach(function(s,n){
+    s=s.map(function(v,k){ return k%2?v*sy:v; });
     for(var k=0;k<2;k++){ var o=k*9;
       x.beginPath(); x.moveTo(s[0],s[1]+o); x.bezierCurveTo(s[2],s[3]+o,s[4],s[5]+o,s[6],s[7]+o);
       var lg=bands(x.createLinearGradient(0,0,W,0), T.metal);
@@ -220,7 +236,7 @@ function drawBg(T){
   var R=rng(T.w*131+3);
   for(var i=0;i<16;i++){
     var px=R()*W, py=R()*H, pr=8+R()*30, a=.12+R()*(T.dark?.25:.4);
-    if(px>80&&px<1000&&py>300&&py<1160) a*=.3;
+    if(px>80&&px<1000&&py>300*sy&&py<1160*sy) a*=.3;
     x.save(); x.filter='blur('+(2+R()*6)+'px)';
     x.fillStyle=rgba(T.spark,a); x.beginPath(); x.arc(px,py,pr,0,7); x.fill(); x.restore();
   }
@@ -333,6 +349,83 @@ function diamondRule(x, cx, y, half, inner, stroke, T, big){
 }
 
 
+
+/* ── 인스타 스토리 9:16 — 위에 글, 아래에 사진 (사진은 배경을 뺀 PNG 가 제일 곱다) ── */
+var STW=1080, STH=1920;
+function drawStory(out, d){
+  var T=tierOf(d.weeks), W=STW, H=STH;
+  out.width=W*K; out.height=H*K;
+  var x=ctx(out); x.setTransform(1,0,0,1,0,0);
+  x.drawImage(drawBg(T,W,H),0,0); x.scale(K,K);
+  var fr=bands(x.createLinearGradient(0,0,W,H), T.metal);
+
+  /* 맨 위 ON TOP — 스토리 윗줄(프로필 띠)을 피해 150 아래부터 */
+  var im=IMG.inf, iw=230, ih=iw*im.height/im.width;
+  var m=cv(iw*K, ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
+  put(x, foil(m,T,{depth:3,blur:6,ang:95}), W/2, 160);
+  var ot=textMask([{t:'ON TOP', font:'700 '+(38*K)+'px "Cormorant Garamond"', size:38*K}], 14*K);
+  put(x, foil(ot,T,{depth:2,blur:5}), W/2+7, 160+ih+6);
+
+  /* 이름표 */
+  x.textAlign='center'; x.font='600 21px "Cinzel"'; x.letterSpacing='9px'; x.fillStyle=T.sub;
+  var lab=T.en+' · '+T.w+(T.w===400?'+':'')+' WEEKS', lw=x.measureText(lab).width;
+  x.fillText(lab, W/2+4, 372); x.letterSpacing='0px';
+  diamondRule(x, W/2, 364, lw/2+26, 70, fr, T);
+
+  /* 3W 50주 — 한 색 입체 */
+  var head=(d.head||'3W')+' '+d.weeks, sz=184;
+  var parts=function(s){ return [{t:head+' ', font:'900 '+(s*K)+'px "Cinzel"', size:s*K},{t:'주', font:'900 '+(s*.92*K)+'px "Noto Serif KR"', size:s*K}]; };
+  var nm=textMask(parts(sz), 2*K);
+  while(nm.width/K>900 && sz>90){ sz-=6; nm=textMask(parts(sz), 2*K); }
+  put(x, foil(nm,T,{depth:8,blur:12,flat:T.num}), W/2, 560 - nm.base/K);
+  diamondRule(x, W/2, 612, 280, 0, fr, T, true);
+
+  /* 소속 · 이름 */
+  x.fillStyle=T.ink; x.textAlign='center';
+  var os=54; do{ x.font='700 '+os+'px "Noto Sans KR"'; if(x.measureText(d.org).width<=860) break; os-=2; }while(os>30);
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?8:0; x.shadowOffsetY=T.dark?2:1.5;
+  x.fillText(d.org, W/2, 700); x.restore();
+  var ns=118; x.font='900 '+ns+'px "Noto Sans KR"'; var nw=x.measureText(d.name).width;
+  x.font='700 52px "Noto Sans KR"'; var rw=d.role?x.measureText(d.role).width:0;
+  var gap=d.role?24:0, sx0=(W-(nw+gap+rw))/2; x.textAlign='left';
+  x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?14:10; x.shadowOffsetY=6;
+  x.font='900 '+ns+'px "Noto Sans KR"'; x.fillStyle=T.ink; x.fillText(d.name, sx0, 840); x.restore();
+  if(d.role){ x.font='700 52px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 834); }
+
+  /* 금테 두 줄 — 사진이 그 위로 올라와 테를 뚫고 나온다 */
+  x.lineWidth=2.5; x.strokeStyle=fr; rrect(x,30,30,W-60,H-60,44); x.stroke();
+  x.globalAlpha=.5; x.lineWidth=1; rrect(x,44,44,W-88,H-88,34); x.stroke(); x.globalAlpha=1;
+
+  /* 사진 자리 */
+  var pw=d.pw||730, top=d.py||895;
+  var hl=x.createRadialGradient(W/2,top+260,20,W/2,top+320,620);
+  hl.addColorStop(0,rgba(T.dark?T.spark:'255,255,255',T.dark?.30:.75)); hl.addColorStop(1,rgba(T.dark?T.spark:'255,255,255',0));
+  x.fillStyle=hl; x.fillRect(0,top-200,W,H-top+200);
+  if(d.photo){
+    var ph=pw*d.photo.height/d.photo.width;
+    x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(80,50,20,.25)'; x.shadowBlur=40; x.shadowOffsetY=10;
+    x.drawImage(d.photo,(W-pw)/2,top,pw,ph); x.restore();
+  } else {
+    /* 사진이 없으면 자리만 — 지어낸 얼굴은 넣지 않는다 */
+    x.save(); x.globalAlpha=T.dark?.18:.22; x.fillStyle=T.dark?'#fff':T.metal[0];
+    x.beginPath(); x.ellipse(W/2,top+190,130,165,0,0,7); x.fill();
+    x.beginPath(); x.moveTo(W/2-400,H); x.bezierCurveTo(W/2-400,top+430,W/2-180,top+390,W/2,top+390); x.bezierCurveTo(W/2+180,top+390,W/2+400,top+430,W/2+400,H); x.fill();
+    x.restore();
+    x.textAlign='center'; x.font='700 34px "Noto Sans KR"'; x.fillStyle=T.sub; x.fillText('사진을 넣어 주세요', W/2, top+700);
+    x.font='400 24px "Noto Sans KR"'; x.fillText('배경을 뺀 PNG(누끼)가 제일 곱습니다', W/2, top+745);
+  }
+  /* 아래로 스며들기 — 사진 끝이 칼로 자른 듯 보이지 않게 */
+  var fd=x.createLinearGradient(0,H-260,0,H);
+  fd.addColorStop(0,rgba(hex2rgb(T.bg[2]),0)); fd.addColorStop(1,rgba(hex2rgb(T.bg[2]),T.dark?.92:.6));
+  x.fillStyle=fd; x.fillRect(0,H-260,W,260);
+
+  /* 에이플러스에셋 마크 — 오른쪽 위 */
+  var ap=apMask(118); put(x, foil(ap,T,{depth:2,blur:4,ang:100}), W-132, 178);
+  [[930,330,34],[150,520,26],[920,1010,30],[170,1240,24]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.85); });
+}
+function hex2rgb(h){ h=h.replace('#',''); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }).join(','); }
+function render(out, d){ return d.fmt==='story' ? drawStory(out,d) : draw(out,d); }
+
 /* ── 8단계 한 장 — 50주마다 바뀌는 색을 한눈에 ───────────── */
 var SW=2208, SH=1880, SS=1.5;
 function drawSheet(out, d){
@@ -379,22 +472,24 @@ function drawSheet(out, d){
 
 /* ── 화면 ─────────────────────────────────────────── */
 function $(id){ return document.getElementById(id); }
+var FMT='card';
 function data(){
   return { weeks: Math.max(1, Math.round(+$('fWeeks').value||50)), org:$('fOrg').value.trim(),
-           name:$('fName').value.trim(), role:$('fRole').value.trim(), head:$('fHead').value.trim() };
+           name:$('fName').value.trim(), role:$('fRole').value.trim(), head:$('fHead').value.trim(),
+           fmt:FMT, photo:IMG.photo||null, pw:+$('fPw').value, py:+$('fPy').value };
 }
 /* 한글 글꼴은 글자 묶음별로 나눠 받는다 — 그 이름의 글자를 먼저 받아야 캔버스에 바로 선다 */
 function fontsFor(d){ var f=document.fonts; return Promise.all([f.load('900 140px "Noto Sans KR"',d.name||'가'), f.load('700 60px "Noto Sans KR"',(d.org||'')+(d.role||'')+'가'), f.load('900 100px "Noto Serif KR"','주')]); }
 var seq=0;
 function paint(){
-  var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) draw($('cv'), d); }); var t=tierOf(d.weeks);
+  var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) render($('cv'), d); }); $('vPw').textContent=d.pw; $('vPy').textContent=d.py; var t=tierOf(d.weeks);
   $('tName').textContent='지금 단계 — '+t.name+' ('+t.w+'주'+(t.w===400?' 이상':' 대')+')';
   Array.prototype.forEach.call(document.querySelectorAll('.tiers button'), function(b){ b.classList.toggle('on', +b.dataset.w===t.w); });
   return d;
 }
 function save(c, d){
   var a=document.createElement('a');
-  a.download='3W_'+d.weeks+'주_'+tierOf(d.weeks).name+'_'+(d.name||'')+'.png';
+  a.download='3W_'+d.weeks+'주_'+tierOf(d.weeks).name+(d.fmt==='story'?'_스토리':'')+'_'+(d.name||'')+'.png';
   a.href=c.toDataURL('image/png'); a.click();
 }
 var timer=0; function later(){ clearTimeout(timer); timer=setTimeout(paint,120); }
@@ -409,11 +504,16 @@ function init(){
     b.onclick=function(){ $('fWeeks').value=t.w; paint(); };
     box.appendChild(b);
   });
-  ['fWeeks','fOrg','fName','fRole','fHead'].forEach(function(id){ $(id).addEventListener('input',later); });
-  $('bSave').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); draw(c,d); save(c,d); }); };
+  ['fWeeks','fOrg','fName','fRole','fHead','fPw','fPy'].forEach(function(id){ $(id).addEventListener('input',later); });
+  Array.prototype.forEach.call(document.querySelectorAll('.fmt button'), function(b){ b.onclick=function(){
+    FMT=b.dataset.f; document.querySelectorAll('.fmt button').forEach(function(o){ o.classList.toggle('on',o===b); });
+    $('photoBox').hidden=FMT!=='story'; paint(); }; });
+  /* 사진은 이 브라우저 안에서만 쓴다 — 어디로도 올리지 않는다 */
+  $('fPhoto').onchange=function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ loadImg(r.result).then(function(im){ IMG.photo=im; paint(); }); }; r.readAsDataURL(f); };
+  $('bSave').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); render(c,d); save(c,d); }); };
   $('bAll').onclick=function(){
     var d=data(), c=cv(1,1);
-    fontsFor(d).then(function(){ TIERS.forEach(function(t,i){ setTimeout(function(){ var dd=Object.assign({},d,{weeks:t.w}); draw(c,dd); save(c,dd); }, i*600); }); });
+    fontsFor(d).then(function(){ TIERS.forEach(function(t,i){ setTimeout(function(){ var dd=Object.assign({},d,{weeks:t.w}); render(c,dd); save(c,dd); }, i*600); }); });
   };
   $('bSheet').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); var a=document.createElement('a'); a.download='3W_8단계_한장_'+(d.name||'')+'.png'; a.href=c.toDataURL('image/png'); a.click(); }); };
   var q=new URLSearchParams(location.search);
@@ -432,7 +532,7 @@ Promise.all([loadImg(LOGO_INF),
 
 /* 바깥에서 한 장 그려 받기 (일괄 뽑기용) */
 window.renderSheet=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); return c.toDataURL('image/png'); }); };
-window.renderCard=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); draw(c,d); return c.toDataURL('image/png'); }); };
+window.renderCard=function(d){ return fontsFor(d).then(function(){ return d.photoSrc?loadImg(d.photoSrc):null; }).then(function(ph){ if(ph) d.photo=ph; var c=cv(1,1); render(c,d); return c.toDataURL('image/png'); }); };
 </script>
 </body>
 </html>
