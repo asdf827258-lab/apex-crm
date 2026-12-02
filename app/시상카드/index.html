@@ -431,6 +431,32 @@ function photoSlot(x, T, W, H, d, basePw, baseTop){
   x.fillStyle=fd; x.fillRect(0,H-260,W,260);
 }
 
+
+/* ★ 은테 두른 글자 — 바깥 은색 테 · 안쪽 어두운 틈 · 한 색 면 (B 의 3W · 주수) */
+var SILVER=['#3c4048','#9aa1ab','#e9ecf0','#ffffff','#c3c9d1','#6c737c','#eef1f4','#ffffff','#a9b0ba'];
+function dilate(m, r){
+  var c=cv(m.width+2*r, m.height+2*r), x=ctx(c);
+  [1,.6,.3].forEach(function(k){ for(var a=0;a<24;a++){ var t=a/24*Math.PI*2; x.drawImage(m, r+Math.cos(t)*r*k, r+Math.sin(t)*r*k); } });
+  x.drawImage(m,r,r); return c;
+}
+function rimFoil(m, T, o){
+  var R=Math.ceil(o.rim*K), r2=Math.ceil(R*.4);
+  var c=foil(dilate(m,R), Object.assign({},T,{metal:SILVER}), {depth:o.depth, blur:o.blur, ang:o.ang||72, glint:.5});
+  var x=ctx(c), off=c.pad+R;
+  x.drawImage(solid(dilate(m,r2), T.dark?'#0b0b0e':T.metal[0]), off-r2, off-r2);
+  x.drawImage(solid(m, o.flat), off, off);
+  c.pad=off; return c;
+}
+/* ★ 바탕에 크게 눌러 찍은 ON TOP ∞ — 사진 뒤 */
+function wmInf(x, T, cx, cy, w){
+  var im=IMG.inf, h=w*im.height/im.width, m=cv(w*K,h*K); ctx(m).drawImage(im,0,0,m.width,m.height);
+  var f=solid(m, T.dark?'rgba(255,255,255,.085)':'rgba(255,255,255,.5)'), fx=ctx(f);
+  fx.globalCompositeOperation='source-atop';
+  fx.drawImage(edge(m, 4*K, T.dark?'rgba(255,255,255,.38)':'rgba(255,255,255,.95)', 1.5*K),0,0);
+  fx.drawImage(edge(m, -4*K, T.dark?'rgba(0,0,0,.55)':'rgba(110,80,50,.3)', 1.5*K),0,0);
+  x.drawImage(f, cx-w/2, cy-h/2, w, h);
+}
+
 /* ── 디자인 B · 세로 배너 — 큰 3W 아래 주수, 그 밑에 사진 (다른 세션 시안을 이 색표로) ── */
 var LAYOUT_B={
   story:{H:1920, ap:[112,132], inf:[200,146], on:[38,306], w3:[280,580], wk:[108,718], org:[44,822], nm:[100,934], cg:1006, ph:[620,1040]},
@@ -441,6 +467,12 @@ function drawB(out, d){
   out.width=W*K; out.height=H*K;
   var x=ctx(out); x.setTransform(1,0,0,1,0,0);
   x.drawImage(drawBg(T,W,H),0,0); x.scale(K,K);
+  /* 바탕에 크게 ON TOP ∞ — 사진 뒤에서 보이는 로고 */
+  wmInf(x, T, W/2, L.ph[1]+L.ph[0]*.2, 1400);
+  /* 은테 두 줄 — 사진이 그 앞으로 나온다 */
+  var sv=bands(x.createLinearGradient(0,0,W,H), SILVER);
+  x.save(); x.strokeStyle=sv; x.lineWidth=3; rrect(x,26,26,W-52,H-52,40); x.stroke();
+  x.globalAlpha=.6; x.lineWidth=1.2; rrect(x,40,40,W-80,H-80,30); x.stroke(); x.restore();
   /* 사진 뒤 큰 금빛 호 두 줄 */
   var cy=L.ph[1]+L.ph[0]*.55;
   x.save(); x.strokeStyle=bands(x.createLinearGradient(0,0,W,0),T.metal);
@@ -460,10 +492,10 @@ function drawB(out, d){
 
   /* 3W — 크게 */
   var w3=textMask([{t:d.head||'3W', font:'900 '+(L.w3[0]*K)+'px "Cinzel"', size:L.w3[0]*K}], 2*K);
-  put(x, foil(w3,T,{depth:10,blur:14,flat:T.num}), W/2, L.w3[1]-w3.base/K);
+  put(x, rimFoil(w3,T,{rim:5,depth:10,blur:14,flat:T.num}), W/2, L.w3[1]-w3.base/K);
   /* 주수 */
   var wk=textMask([{t:String(d.weeks), font:'900 '+(L.wk[0]*K)+'px "Cinzel"', size:L.wk[0]*K},{t:'주', font:'900 '+(L.wk[0]*.9*K)+'px "Noto Serif KR"', size:L.wk[0]*K}], 1*K);
-  put(x, foil(wk,T,{depth:5,blur:8,flat:T.num}), W/2, L.wk[1]-wk.base/K);
+  put(x, rimFoil(wk,T,{rim:3,depth:5,blur:8,flat:T.num}), W/2, L.wk[1]-wk.base/K);
 
   /* 소속 · 이름 */
   x.fillStyle=T.ink; x.textAlign='center';
