@@ -163,7 +163,7 @@ function beHtml(){
   var L=beList(),x=beCur(),s=beS();
   L.forEach(beRemember);
   if(x&&!s.seen[beKey(x)]&&s.sel===beKey(x))s.seen[beKey(x)]=1;
-  var h='<div class="card" id="beCard"><h2><span class="n">✏️</span>담보 고치기 — 한 곳에서</h2>'+
+  var h='<div class="card jb-do" id="beCard"><h2><span class="n">✏️</span>담보 고치기 — 한 곳에서</h2>'+
     '<p>빠르게 적는 것은 위 <b>★ 전 · 후 한 장에서 적기</b> 에서 하세요. 여기는 <b>계약마다 자세히</b> — '+
     '그대로 · 일부 바꾸기 · 정리(= 유지 · 배서 · 해지)를 고르고, 기준 금액과 견주고, 되돌리고, 보험료를 적는 자리입니다. '+
     '두 자리가 <b>같은 값</b>을 고칩니다 — 어느 쪽에서 쳐도 같이 바뀝니다.</p>'+

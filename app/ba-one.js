@@ -200,7 +200,7 @@ function bprHtml(){
       L.map(function(x){ return '<option value="'+esc(bprKey(x))+'"'+(bprKey(x)===bprKey(cur)?' selected':'')+'>'+esc(bprNm(x))+'</option>'; }).join('')+
       '</select>';
   };
-  return '<div class="card" id="bprCard"><h2><span class="n">★</span>전 · 후 한 장에서 적기'+
+  return '<div class="card jb-do" id="bprCard"><h2><span class="n">★</span>전 · 후 한 장에서 적기'+
     '<span class="r"><button class="mini" onclick="bprAll(1)">다른 계약 것도</button>'+
     '<button class="mini" onclick="bprAllOpen(1)">빈 담보까지 전부</button>'+
     '<button class="mini" onclick="bprAll(0);bprAllOpen(0)">고른 계약만</button></span></h2>'+

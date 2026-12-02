@@ -45,20 +45,20 @@ function bsAllToggle(){bsGo(bsStep()===0?1:0);}
 
 /* ② 지금 보험 — 자동 보장분석 (예전 위 띠 단추) */
 function bsFitCard(){
-  return '<div class="card bs-fit noprint"><h2><span class="n">📋</span>자동 보장분석</h2>'+
+  return '<div class="card jb-have bs-fit noprint"><h2><span class="n">📋</span>자동 보장분석</h2>'+
     '<p>지금 보험을 다 넣었으면 한 번 눌러 보세요 — 빠진 곳 · 겹친 곳을 한 장으로 정리합니다.</p>'+
     '<button class="btn" onclick="showPanel(\'fit\')">📋 자동 보장분석 열기</button></div>';
 }
 /* ③ 바꿀 것 맨 아래 — 가입설계 요청서 */
 function bsReqCard(){
-  return '<div class="card bs-fit noprint"><h2><span class="n">📋</span>가입설계 요청서</h2>'+
+  return '<div class="card jb-next bs-fit noprint"><h2><span class="n">📋</span>가입설계 요청서</h2>'+
     '<p>바꿀 것을 다 정했으면 — 지금까지 정한 것을 옮겨 적지 않고 요청서 한 장으로 뽑습니다.</p>'+
     '<button class="btn" onclick="go(\'req\')">📋 가입설계 요청서 만들기</button></div>';
 }
 /* ④ 보여주기 — 고객 앞에서 쓰는 것만 */
 function bsShowCard(){
   var b=function(ic,t,d,fn,cls){return '<button class="bs-big'+(cls?' '+cls:'')+'" onclick="'+fn+'"><span class="ic">'+ic+'</span><b>'+t+'</b><small>'+d+'</small></button>';};
-  return '<div class="card noprint"><h2><span class="n">4</span>보여주기</h2>'+
+  return '<div class="card jb-next noprint"><h2><span class="n">4</span>보여주기</h2>'+
     '<p>고객 앞에서 쓰는 것만 모았습니다. 숫자는 ①②③ 에서 정한 그대로 나옵니다.</p><div class="bs-grid">'+
     b('💻','노트북으로 보여주기','한 장씩 넘기는 보고서 (짧게 보기 · 다 보기)',"go('show')",'pri')+
     (typeof bkOpen==='function'?b('📱','카톡판 — 장마다 그림','표지 · 목차부터 내 보험 자세히 · 보험료까지 여러 장 — 넘겨 보는 그림','bkOpen()','pri'):'')+
