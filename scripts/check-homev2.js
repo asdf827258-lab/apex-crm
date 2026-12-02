@@ -1426,8 +1426,41 @@ console.log('\n[X683] 📋 빈칸을 단계별로 가름 — 「지금 이분」
   X = box({ apex_home_v2: '1' }, '', { db: [DBQ[1]] }); put(X); X.g.OSC.list = [];
   X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
   is(!/⚠ 빈칸|정보 빈칸/.test(h), '빈칸이 없으면 단계 칸에도 안 붙음(지어내지 않음)');
-  is(/function stmGap\(k\) \{\s*var Gp = T\(jvGaps/.test(SRC) && !/setItem/.test(SRC.slice(SRC.indexOf('function stmKeyOf'), SRC.indexOf('function stmGapHtml'))),
+  is(/function stmGap\(k\) \{ return gapWho\(/.test(SRC) && /function gapWho\(pick\) \{\s*var Gp = T\(jvGaps/.test(SRC) && !/setItem/.test(SRC.slice(SRC.indexOf('function stmKeyOf'), SRC.indexOf('function stmGapHtml'))),
     '세는 자는 jvGaps 하나(새로 안 셈) · 저장 없음');
+}
+
+console.log('\n[X684] 🎯 빈칸을 미션 할 일에도 (사장님 고름 2026-12-02 「빈칸을 미션 할 일에도」)');
+{
+  const DBQ = [
+    { id: 'q1', who: 'me', name: '김하나', stage: '미접촉', phone: '' },                                 /* 📞 · 📵 */
+    { id: 'q2', who: 'me', name: '김두리', stage: 'TA', phone: '010-1234-5678' },                       /* 정상 */
+    { id: 'q3', who: 'me', name: '김세나', stage: 'AP', phone: '010', appt: '', region: '', dong: '' }, /* 🤝 · 📅 + 🏘 */
+    { id: 'q4', who: 'me', name: '김네나', stage: '계약완료', cAt: '', pAt: '' },                      /* ✍️ · 📜 */
+    { id: 'q5', who: 'me', name: '김다섯', stage: 'PC', region: '', dong: '' }                          /* 🤝 · 🏘 */
+  ];
+  const CL = [{ id: 'c1', advisor_id: 'me', name_masked: '홍순자', phone: '', birth_year: 1950 }];    /* 📞 기고객 번호 · ✍️ 연락 기록 없음 */
+  const CK = { day: [['d4', '전화 10통', '', '', ''], ['d5', '카톡 10건', '', '', ''], ['d6', '통화 결과', '', '', ''], ['d8', '팩트파인딩', '', '', ''], ['d9', '내일 자료', '', '', ''], ['d10', 'SNS', '', '', '']] };
+  const put = (X, cl, pr) => { X.g.AR.loaded = true; X.g.AR.calls = []; Object.assign(X.g, { OSC: { loaded: true, list: cl }, CM_BASE: {}, cmName: c => c.name_masked,
+    mcalMine: L => L, hmQPromise: () => pr, osOpenClient: () => {}, msN: () => 10, CK_ITEMS: CK }); };
+  let X = box({ apex_home_v2: '1' }, '', { db: DBQ }); put(X, CL, [{ id: 'c1', pk: 'never' }]);
+  X.g.HOME_V2.apply(dyn(X)); let h = X.els.hv2.innerHTML;
+  const row = t => (h.split('class="mis-r').filter(b => b.indexOf('<b>' + t + '</b>') >= 0)[0] || '').split('</button>')[0];
+  is(/class="mis-gp">⚠ 정보 빈칸 2분 — 전화번호 없음 1 · 기고객 번호 없음 1/.test(row('전화 · 카톡')), '📞 전화 · 카톡 줄 밑에 빨간 한 줄 — 번호 없는 분(배정 DB · 기고객 함께) ← ' + (row('전화 · 카톡').match(/mis-gp">[^<]*/) || [''])[0]);
+  is(/class="mis-gp">⚠ 정보 빈칸 2분 — 계약일 없음 1 · 기고객 연락 기록 없음 1/.test(row('통화 결과 · 만난 분 기록')), '✍️ 기록 줄 밑에 — 계약일 없음 · 연락 기록 없음 ← ' + (row('통화 결과 · 만난 분 기록').match(/mis-gp">[^<]*/) || [''])[0]);
+  is(!/mis-gp/.test(row('내일 상담 자료 준비')) && !/mis-gp/.test(row('SNS 올리기')), '🩺 내일 자료 · 📣 SNS 에는 안 붙음(그 미션을 막는 빈칸이 아님)');
+  X.g.HOME_V2.mis(0); let t = ((X.els.hv2Sheet || {}).innerHTML || '').replace(/&#39;/g, "'");
+  const gb = (t.split('id="hv2MisGap"')[1] || '').split('<div class="jvgap')[0];
+  is(/김하나님/.test(gb) && /홍순자님/.test(gb) && /osOpenClient\(\\?'c1/.test(gb) && /HOME_V2\.crm\(\\?'q1/.test(gb) && !/김세나|김네나/.test(gb) && t.indexOf('id="hv2MisGap"') < t.indexOf('class="list"'),
+    '📞 미션 시트 맨 위에 그 미션 빈칸만 · 누르면 고객 창(배정 DB · 고객 365일 각자)');
+  X.g.HOME_V2.mis(1); t = ((X.els.hv2Sheet || {}).innerHTML || '');
+  is(/김세나님<small>📅 약속 날짜 없음 · 🏘 동네 없음/.test(t) && /김다섯님/.test(t), '🤝 약속 미션 시트 — 약속 날짜 · 동네 빈칸(한 분 한 줄)');
+  is(!/misGap|gapWho/.test(SRC.slice(SRC.indexOf('function misItemsOf'), SRC.indexOf('function misItemRow'))), '할 일 수(misItems · 「할 일 N건」)는 안 바꿈 — 빈칸은 다른 물음');
+  X = box({ apex_home_v2: '1' }, '', { db: [DBQ[1]] }); put(X, [], []);
+  X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML; X.g.HOME_V2.mis(0);
+  is(!/mis-gp/.test(h) && !/hv2MisGap/.test((X.els.hv2Sheet || {}).innerHTML || ''), '빈칸이 없으면 미션에도 안 붙음(지어내지 않음)');
+  is(/var MIS_GAP = \{ call: \['phone', 'cphone'\], appt: \['appt', 'dong'\], rec: \['cnever', 'cat', 'cby', 'name'\] \}/.test(SRC) && (SRC.match(/var MIS_GAP/g) || []).length === 1,
+    '미션 ↔ 빈칸 표는 한 곳(MIS_GAP)');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
