@@ -82,7 +82,9 @@ function bsNext(s){
 '.bar [hidden]{display:none!important}',
 '.bsteps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}',
 '.bsteps .tab{min-height:44px;font-size:var(--t5,14px);font-weight:800}.bsteps .tab em{font-style:normal;font-weight:700;opacity:.85}',
-'.bsteps .arw{color:var(--gy);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
+/* ⛔ 판 X694 — 화살표가 주황 머리띄 위에 서게 되어 회색(#505050)은 대비 3.11 입니다.
+   check-read 가 네 곳을 잡았습니다. 검정은 8.09 입니다. */
+'.bsteps .arw{color:var(--e-ink);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
 /* ⚠ 판 X693 — 여기에 <b>.bar .sp{order:2}</b> 와 <b>.bar .sp .btn</b> 이 있었는데,
    내보내기 단추 묶음이 <b>위 띠를 떠나</b> 「📦 묶음」 으로 내려가면서 <b>죽은 규칙</b>이
    되었습니다. 지웠습니다 — 안 쓰는 규칙을 두면 다음 사람이 그것을 보고 찾습니다.
