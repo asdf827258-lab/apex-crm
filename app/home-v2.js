@@ -2243,14 +2243,19 @@
   var WK_IT = null;   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
   /* 🗓 판 X711 — <b>이번 주 · 이번 달 연락 계획을 미리 깔아 둡니다</b> (사장님 말씀 2026-12-03 「이번주에서, 왜 자꾸 월간 스케줄
      주간스케줄 정리가 미리 안되어있냐고 / 미리 먼저 해주고, 앞에서 정리하면 새로운 스케줄을 매일 아침마다 정리하는 방식으로」).
-     ★ 계획은 <b>달력과 같은 한 곳</b>(cal-plan.js CAL_PLAN.merge · 판 X645 — 단계 규칙대로 다음 연락 날 · 하루 n분 · 안 닿으면 다시).
+     ★ 계획은 <b>달력과 같은 한 곳</b>(cal-plan.js CAL_PLAN.plan · 판 X645 — 단계 규칙대로 다음 연락 날 · 하루 n분 · 안 닿으면 다시).
        달력 원본(mcalItems · WK_IT)은 안 건드리고 <b>그릴 때만</b> 더합니다 — 섞으면 오늘 목록이 두 겹이 됩니다(cal-plan 머리말).
      ★ 「매일 아침 정리」 = 저장해 둔 계획이 아니라 <b>열 때마다 어제 연락 결과(단계 · 연락일)로 다시 셈</b> — 누를 것 없음.
      ★ 날마다 몇 분인지 날짜 밑에 · 고른 날엔 계획 한 줄(첫 연락 · 다시). 오늘 계획은 위 「지금 이분」 과 같은 차례. 저장 없음. */
   function wkPlan(it) {
     if (!T(function () { return g.AR.loaded; }, false)) return it;   /* 배정 DB 를 아직 못 읽었으면 그대로(계획 쪽이 읽으러 가며 달력을 다시 그리지 않게) */
-    var P = T(function () { return g.CAL_PLAN && typeof g.CAL_PLAN.merge === 'function' ? g.CAL_PLAN.merge(it) : null; }, null);
-    return P || it;
+    /* plan() 만 — merge() 는 관리 마디(mstDueList)를 또 세서 한 번 그릴 때 마디가 한 번 늘어남(check-onestep 바닥값). 이번 주 칸의 마디는 달력 원본에 이미 있음 */
+    var P = T(function () { return g.CAL_PLAN && typeof g.CAL_PLAN.plan === 'function' ? g.CAL_PLAN.plan() : null; }, null);
+    if (!P || !P.ok) return it;
+    var o = {};
+    Object.keys(it).forEach(function (k) { o[k] = (it[k] || []).slice(); });
+    Object.keys(P.days || {}).forEach(function (k) { o[k] = (o[k] || []).concat(P.days[k]); });
+    return o;
   }
   function wkPlanN(it, keyOk) {
     var n = 0, a = 0;

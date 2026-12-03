@@ -45,6 +45,22 @@
   .msg{min-height:22px;font-size:14px;color:var(--gold2);text-align:center;font-weight:600}
   .msg.err{color:#c0392b}
   .hint{font-size:13px;color:var(--sub);background:var(--field);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .tabs button{flex:1;justify-content:center}
+  [hidden]{display:none!important}
+  .bl{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 12px}
+  .bl th,.bl td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:middle}
+  .bl th{font-size:12px;color:var(--sub);font-weight:600}
+  .bl img{width:34px;height:34px;object-fit:cover;border-radius:6px;display:block}
+  .bl .no{color:#b03a2e;font-size:13px}
+  .bl .ok{color:#2f7d4f;font-size:13px}
+  .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%;align-items:start}
+  .bl td:nth-child(3),.bl td:nth-child(4){white-space:nowrap}
+  .bcell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+  .bcell img{width:100%;border-radius:8px;display:block;background:#e9e4d8;aspect-ratio:1250/3749;object-fit:cover}
+  .bcell b{font-size:14px}
+  .bcell .why{color:#b03a2e}
+  .bcell button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:inherit;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -53,6 +69,11 @@
   <p>사진 · 주수 · 성함 · 소속을 넣으면 금박 배너로 뽑아 드립니다. 사진은 <b>이 기기 안에서만</b> 처리되고 서버로 가지 않습니다.</p>
 </header>
 <main>
+  <div class="col">
+  <div class="tabs chips" id="tabs" role="tablist">
+    <button type="button" data-v="one" aria-pressed="true">👤 한 명</button>
+    <button type="button" data-v="many" aria-pressed="false">👥 여러 명 한 번에 (엑셀)</button>
+  </div>
   <section class="card" id="form">
     <label class="f"><span>① 사진</span>
       <div class="drop" id="drop" role="button" tabindex="0">
@@ -102,12 +123,36 @@
     <button class="btn main" id="make" disabled>배너 만들기</button>
     <button class="btn sub" id="savePng" disabled>⬇ 고화질 저장 (PNG)</button>
     <button class="btn sub" id="share" disabled>💬 카톡 등으로 보내기 (JPG)</button>
+    <button class="btn sub" id="bnbPut" hidden>↩ 여러 명 목록에 이 판으로 바꿔 넣기</button>
     <p class="note">⚠ 「팔짱 상반신으로」 는 준비된 정장 몸에 이 분의 얼굴·머리·목·어깨를 <b>원본 그대로</b> 얹는 합성입니다. 배너 주인공께 합성이라는 것을 알려 주세요.</p>
   </section>
 
-  <section class="pv">
+  <section class="card" id="batch" hidden>
+    <div class="hint">엑셀 한 장에 <b>한 줄에 한 분</b>씩 적고, 사진을 한꺼번에 고르면 <b>모두 만들어 ZIP 하나</b>로 드립니다.
+      사진은 「사진 파일」 칸의 이름으로, 비어 있으면 <b>파일 이름에 든 성함</b>으로 짝을 짓습니다.</div>
+    <button class="btn sub" id="bnbTpl" style="margin:0 0 14px">📄 엑셀 양식 받기</button>
+    <label class="f"><span>① 엑셀 (.xlsx) 또는 CSV</span>
+      <div class="drop" id="bnbXlDrop" role="button" tabindex="0"><div><b id="bnbXlT">명단 고르기</b><small>칸: 사진 파일 · 성함 · 직함 · 소속 · 주수 · 색 · 배치 · 사진 종류 (· 크기 · 좌우 · 위아래)</small></div></div>
+      <input type="file" id="bnbXl" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </label>
+    <label class="f"><span>② 사진 여러 장</span>
+      <div class="drop" id="bnbPhDrop" role="button" tabindex="0"><div><b id="bnbPhT">사진 고르기 (여러 장)</b><small>한 번에 여러 장을 고르세요 · 파일 이름에 성함이 들어 있으면 저절로 짝지어집니다</small></div></div>
+      <input type="file" id="bnbPh" accept="image/*" multiple hidden>
+    </label>
+    <div id="bnbList"></div>
+    <button class="btn main" id="bnbGo" disabled>모두 만들기</button>
+    <button class="btn sub" id="bnbZip" disabled>📦 ZIP 으로 모두 받기</button>
+    <p class="note">주수·성함·사진이 빠진 줄은 <b>지어 채우지 않고 건너뜁니다</b> — 왜 건너뛰었는지 줄마다 적습니다. 직함·소속이 비면 그 줄은 비운 채로 나갑니다.</p>
+  </section>
+  </div>
+
+  <section class="pv" id="pvOne">
     <div class="msg" id="msg">사진과 성함·주수를 넣어 주세요</div>
     <canvas id="pv" width="500" height="1500"></canvas>
+  </section>
+  <section class="pv" id="pvMany" hidden>
+    <div class="msg" id="bnbMsg">명단과 사진을 고르면 여기에 한 분씩 섭니다</div>
+    <div class="bgrid" id="bnbGrid"></div>
   </section>
 </main>
 
@@ -336,8 +381,8 @@ function bnAuto(c){
 }
 
 /* ---------------- ② 사람 한 장 (배너 좌표 · 배율 k) ---------------- */
-function bnPerson(o, k){
-  var A = bnState.assets, c = bnState.cut, au = c.auto;
+function bnPerson(o, k, cut){
+  var A = bnState.assets, c = cut || bnState.cut, au = c.auto;
   var W = Math.round(BN_W*k), H = Math.round(BN_H*k);
   var flip = o.flip;                      /* true: 받침을 다시 뒤집음 (V 가 왼쪽인 사진) */
   var ax = flip ? BN_W - BN_ANCHOR.x : BN_ANCHOR.x;
@@ -636,13 +681,13 @@ function bnOpts(){
     org: document.getElementById('org').value.trim()
   };
 }
-function bnRender(o, k){
+function bnRender(o, k, cut){
   var W = Math.round(BN_W*k), H = Math.round(BN_H*k);
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var ctx = cv.getContext('2d', {willReadFrequently:true}); ctx.imageSmoothingQuality = 'high';
   return Promise.all([bnBg(o.theme, o.layout), document.fonts.load('900 150px Pretendard'), document.fonts.load('600 64px Pretendard')]).then(function(r){
     ctx.drawImage(r[0], 0, 0, W, H);
-    var P = bnPerson(o, k);
+    var P = bnPerson(o, k, cut);
     bnPaint(ctx, P, o.theme);
     bnHeadline(ctx, o.theme, o.layout, o.weeks, k);
     bnTexts(ctx, o.theme, o.layout, o.org, o.name, o.title, k);
@@ -694,6 +739,7 @@ function bnMake(){
       var pv = document.getElementById('pv'); pv.width = 500; pv.height = 1500;
       pv.getContext('2d').drawImage(cv, 0, 0, 500, 1500);
       document.getElementById('savePng').disabled = false; document.getElementById('share').disabled = false;
+      document.getElementById('bnbPut').hidden = bnState.fromBatch == null;
       bnMsg('완성했습니다 ✨ 저장하거나 보내세요');
     }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
       .then(function(){ b.disabled = false; });
@@ -733,6 +779,7 @@ function bnInit(){
     var url = URL.createObjectURL(f);
     bnImg(url).then(function(im){
       bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null;
+      bnState.fromBatch = null; document.getElementById('bnbPut').hidden = true;
       var t = document.getElementById('thumb'); t.src = url; t.style.display = 'block';
       document.getElementById('dropT').textContent = '사진 바꾸기';
       ['sSize', 'sX', 'sY'].forEach(function(id){ var s = document.getElementById(id); s.value = s.defaultValue; s.nextElementSibling.textContent = s.value + (id === 'sSize' ? '%' : ''); });
@@ -758,5 +805,6 @@ function bnInit(){
 }
 bnInit();
 </script>
+<script src="banner-batch.js"></script>
 </body>
 </html>

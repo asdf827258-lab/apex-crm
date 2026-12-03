@@ -1573,14 +1573,14 @@ console.log('\n[X711] 🗓 이번 주 — 한 달 연락 계획을 미리 깔아
   let merged = 0;
   Object.assign(X.g, {
     mcalItems: () => base, mcalDay: (I, ds) => I[ds] || [], AR: { db: [], loaded: true },
-    CAL_PLAN: { merge: it => { merged++; const o = {}; Object.keys(it).forEach(k => { o[k] = it[k].slice(); }); Object.keys(plan).forEach(k => { o[k] = (o[k] || []).concat(plan[k]); }); return o; } }
+    CAL_PLAN: { plan: () => { merged++; return { ok: true, days: plan }; } }
   });
   X.g.HOME_V2.apply(dyn(X));
   const wk = () => { const h = X.els.hv2.innerHTML, a = h.indexOf('id="hv2Week"'); return a < 0 ? '' : h.slice(a, h.indexOf('class="row2"', a)); };
   let w = wk();
   const wn = (later && later <= ymd(sun) ? 5 : 2), mn = 2 + (later && later.slice(0, 7) === td.slice(0, 7) ? 3 : 0);
   is(merged > 0 && new RegExp('🗓 <b>연락 계획 미리 깔아 뒀어요</b> — 이번 주 ' + wn + '분 · 이번 달 남은 ' + mn + '분').test(w) && /☀️ 매일 아침 어제 연락 결과\(단계 · 연락일\)대로 다시 짜요/.test(w),
-    '이번 주 칸 머리 — 달력과 같은 계획(CAL_PLAN.merge)으로 이번 주 · 이번 달 몇 분 · 「매일 아침 다시 짜요」 ← ' + w.slice(0, 200));
+    '이번 주 칸 머리 — 달력과 같은 계획(CAL_PLAN.plan)으로 이번 주 · 이번 달 몇 분 · 「매일 아침 다시 짜요」 ← ' + w.slice(0, 200));
   is(/<small>2분<\/small><\/button>/.test(w), '날짜 밑에 그날 계획 몇 분');
   is(/class="tl wkpl"><span class="t">계획<\/span><span class="x">🗓 2분 — 첫 연락 1 · 다시 1 · 위 「지금 이분」 차례 그대로/.test(w) && /15:00/.test(w),
     '오늘 고르면 — 약속은 그대로 · 계획 한 줄(첫 연락 · 다시 · 지금 이분과 같은 차례)');
