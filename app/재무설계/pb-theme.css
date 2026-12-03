@@ -99,3 +99,17 @@ svg [fill="#FFF7E6" i]{fill:var(--pb-goldL)} svg text[fill="#FFF7E6" i]{fill:var
 [style*="background:#F1F5F9" i]{background:var(--pb-line2) !important} [style*=";color:#F1F5F9" i],[style^="color:#F1F5F9" i],[style*=" color:#F1F5F9" i]{color:var(--pb-line2) !important}
 [style*="background:#E8F3FF" i]{background:var(--pb-navyL) !important} [style*=";color:#E8F3FF" i],[style^="color:#E8F3FF" i],[style*=" color:#E8F3FF" i]{color:var(--pb-navyL) !important}
 [style*="background:#FFF7E6" i]{background:var(--pb-goldL) !important} [style*=";color:#FFF7E6" i],[style^="color:#FFF7E6" i],[style*=" color:#FFF7E6" i]{color:var(--pb-goldL) !important}
+/* 판 X701 — 옛 계산기 그림(테일윈드 색)도 같은 자리에서 남색 · 금 · 뜻 색으로 */
+svg [fill="#0F9D58" i]{fill:var(--pb-posF)} svg text[fill="#0F9D58" i]{fill:var(--pb-pos)} svg [stroke="#0F9D58" i]{stroke:var(--pb-posF)} svg [stop-color="#0F9D58" i]{stop-color:var(--pb-posF)}
+svg [fill="#047857" i]{fill:var(--pb-pos)} svg text[fill="#047857" i]{fill:var(--pb-pos)} svg [stroke="#047857" i]{stroke:var(--pb-pos)} svg [stop-color="#047857" i]{stop-color:var(--pb-pos)}
+svg [fill="#EF4444" i]{fill:var(--pb-negF)} svg text[fill="#EF4444" i]{fill:var(--pb-neg)} svg [stroke="#EF4444" i]{stroke:var(--pb-negF)} svg [stop-color="#EF4444" i]{stop-color:var(--pb-negF)}
+svg [fill="#B91C1C" i]{fill:var(--pb-neg)} svg text[fill="#B91C1C" i]{fill:var(--pb-neg)} svg [stroke="#B91C1C" i]{stroke:var(--pb-neg)} svg [stop-color="#B91C1C" i]{stop-color:var(--pb-neg)}
+svg [fill="#F97316" i]{fill:var(--pb-warnF)} svg text[fill="#F97316" i]{fill:var(--pb-warn)} svg [stroke="#F97316" i]{stroke:var(--pb-warnF)} svg [stop-color="#F97316" i]{stop-color:var(--pb-warnF)}
+svg [fill="#9CA3AF" i]{fill:var(--pb-slate)} svg text[fill="#9CA3AF" i]{fill:var(--pb-mute)} svg [stroke="#9CA3AF" i]{stroke:var(--pb-slate)} svg [stop-color="#9CA3AF" i]{stop-color:var(--pb-slate)}
+svg [fill="#9AA2AD" i]{fill:var(--pb-slate)} svg text[fill="#9AA2AD" i]{fill:var(--pb-mute)} svg [stroke="#9AA2AD" i]{stroke:var(--pb-slate)} svg [stop-color="#9AA2AD" i]{stop-color:var(--pb-slate)}
+svg [fill="#0F172A" i]{fill:var(--pb-ink)} svg text[fill="#0F172A" i]{fill:var(--pb-ink)} svg [stroke="#0F172A" i]{stroke:var(--pb-ink)} svg [stop-color="#0F172A" i]{stop-color:var(--pb-ink)}
+svg [fill="#101828" i]{fill:var(--pb-ink)} svg text[fill="#101828" i]{fill:var(--pb-ink)} svg [stroke="#101828" i]{stroke:var(--pb-ink)} svg [stop-color="#101828" i]{stop-color:var(--pb-ink)}
+svg [fill="#EEF1F5" i]{fill:var(--pb-line2)} svg text[fill="#EEF1F5" i]{fill:var(--pb-line2)} svg [stroke="#EEF1F5" i]{stroke:var(--pb-line2)} svg [stop-color="#EEF1F5" i]{stop-color:var(--pb-line2)}
+svg [fill="#E5E7EB" i]{fill:var(--pb-line)} svg text[fill="#E5E7EB" i]{fill:var(--pb-line)} svg [stroke="#E5E7EB" i]{stroke:var(--pb-line)} svg [stop-color="#E5E7EB" i]{stop-color:var(--pb-line)}
+svg [fill="#F3F4F6" i]{fill:var(--pb-line2)} svg text[fill="#F3F4F6" i]{fill:var(--pb-line2)} svg [stroke="#F3F4F6" i]{stroke:var(--pb-line2)} svg [stop-color="#F3F4F6" i]{stop-color:var(--pb-line2)}
+svg [fill="#4338CA" i]{fill:var(--pb-navy2)} svg text[fill="#4338CA" i]{fill:var(--pb-navy2)} svg [stroke="#4338CA" i]{stroke:var(--pb-navy2)} svg [stop-color="#4338CA" i]{stop-color:var(--pb-navy2)}
