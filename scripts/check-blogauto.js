@@ -2100,6 +2100,71 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★★ 화면에는 빈 자리가 서고, <b>붙여넣기에는 고른 사진만</b> 간다 — 「넣으세요」 가 네이버에 붙으면 안 된다');
   is(wb.w === 1280, '  사진을 <b>긴 변 ' + wb.w + 'px</b> 으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
 
+  console.log('\n[31] 핵심 낱말을 <b>세어만</b> 주나 (판 X698 · 사장님 확인 2026-12-03 「키워드도 맞아」)');
+  const kw = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    S.perweek = 7; plan();
+    const i = todayAt(); S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'실손보험 청구했는데 일부만 나왔어요?', src:'상담에서 받은 질문' };
+    const BODY = '## 본문\n' + '실손 청구는 이렇습니다. '.repeat(11) + '\n보장 내용은 심사 결과에 따릅니다.\n';
+    S.rows[i].out = BODY;
+    const k = kwOf(i);
+    /* ① 조사가 붙은 제목 토막을 <b>실제로 쓰인 꼴</b>로 줄여 센다 */
+    /* ⚠ 없는 값을 그냥 읽으면 자가 <b>빨간불 대신 터집니다</b> — 터진 점검은
+       알람이 아니라 그냥 안 보이는 것입니다. 되돌림에서 실제로 그랬습니다 (8번). */
+    const by = {}; k.list.forEach(x => by[x.w] = x);
+    const N = w => (by[w] || {}).n || 0;
+    out.found = k.list.length;
+    out.ko = N('청구') === 11;
+    out.silson = N('실손') === 11;
+    out.raw = k.list.every(x => x.n > 0);
+    /* ② 센 꼴이 제목 토막과 다르면 <b>어디서 나온 것인지</b> 밝힌다 (1번) */
+    out.from = (by['청구'] || {}).from === '청구했는데';
+    out.fromKnown = !!by['청구'];
+    /* ③ 제목에 없는 말은 안 센다 — 우리가 핵심어를 고르면 그것이 지어낸 것이다 */
+    out.noMake = !by['보장'] && !by['심사'];
+    /* ④ 그림·사진 자리는 글에서 빼고 센다 */
+    S.rows[i].out = BODY + '\n[이미지: 질문 카드 | alt: 실손 청구 실손 청구]\n[사진: 실손 청구 사진]\n';
+    const k2 = kwOf(i); const by2 = {}; k2.list.forEach(x => by2[x.w] = x);
+    out.skipArt = ((by2['청구'] || {}).n || 0) === 11;
+    /* ⑤ 화면에 서고, <b>막지 않는다</b> */
+    S.rows[i].out = BODY;
+    S.rows[i].guard = guard(BODY, 'ask', S.rows[i]); await show(i);
+    const v = document.getElementById('view').innerText;
+    out.shown = /핵심 낱말/.test(v) && /청구/.test(v);
+    out.say   = /막지 않습니다 — 세어만 드립니다/.test(v);
+    out.why   = /억지로 끼워 넣고/.test(v) && /체류시간과 싸웁니다/.test(v);
+    out.ok    = S.rows[i].guard.ok === true && !!document.getElementById('cpBtn');
+    out.many  = KW_MANY; out.kinds = KW_KINDS;
+    /* ⑥ 핵심어가 <b>너무 여러 가지</b>면 그렇다고 적는다 (세미나 20) */
+    S.rows[i].seed = { kind:'ask',
+      title:'실손 청구 지급 심사 보장 담보 특약 약관 서류 접수 영수증 진단서 처리', src:'x' };
+    S.rows[i].out = '## 본문\n실손 청구 지급 심사 보장 담보 특약 약관 서류 접수 영수증 진단서 처리입니다.\n보장 내용은 심사 결과에 따릅니다.\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]); await show(i);
+    out.over = kwOf(i).kinds >= KW_KINDS;
+    out.overSay = /서로 다른 핵심어가/.test(document.getElementById('view').innerText)
+               && /10개를 넘으면/.test(document.getElementById('view').innerText);
+    /* ⑦ 주문서는 <b>하나로 좁히라</b>고만 시키고 횟수를 못 박지 않는다 */
+    const u = String(userPrompt(S.rows[i])).replace(/<\/?b>/g, '');
+    out.order = /핵심 낱말 하나/.test(u) && /자연스럽게 되풀이/.test(u);
+    out.noPin = !/10번 이상/.test(u) && /횟수를 채우려고 억지로 끼워 넣지 않는다/.test(u);
+    return out;
+  });
+  is(kw.ko && kw.silson,
+     '  ★ 조사가 붙은 제목 토막을 <b>쓰인 꼴로 줄여</b> 센다 — 「청구했는데」 를 그대로 세면 1번이 나온다'
+     + (kw.found ? '' : ' ← 낱말을 <b>하나도 못 찾았습니다</b>'));
+  is(kw.from && kw.fromKnown, '  센 꼴이 제목과 다르면 <b>어디서 나온 것인지</b> 밝힌다 (1번)');
+  is(kw.noMake, '  ★ <b>제목에 없는 말은 안 센다</b> — 우리가 핵심어를 고르면 그것이 지어낸 것이다');
+  is(kw.skipArt, '  그림·사진 자리는 <b>빼고</b> 센다 — alt 글자가 본문 수에 섞이면 안 된다');
+  is(kw.shown, '  ③ 올리기 칸에 <b>낱말과 횟수</b>가 선다');
+  is(kw.say && kw.why && kw.ok,
+     '  ★★ <b>막지 않는다 — 세어만 준다.</b> 열 번을 시키면 AI 가 억지로 끼워 넣어 체류시간과 싸운다 (복사 단추가 그대로 선다)');
+  is(kw.over && kw.overSay,
+     '  핵심어가 <b>' + kw.kinds + '가지를 넘으면</b> 그렇다고 적는다 — 무엇을 노린 글인지 흐려진다 (세미나 20)');
+  is(kw.order && kw.noPin,
+     '  주문서는 <b>하나로 좁히라</b>고만 시키고 <b>횟수를 못 박지 않는다</b>');
+
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
   await browser.close(); srv.close();
