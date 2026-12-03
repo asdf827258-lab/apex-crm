@@ -25,7 +25,7 @@ function calc(x, k){
   const age = has(x.age) ? x.age : null, rage = has(x.rage) ? x.rage : null, goal = has(x.goal) ? x.goal : null, nps = has(x.nps) ? x.nps : null;
   const payYrs = rage != null ? Math.max(1, LIVE_TO - rage) : null, workYrs = (age != null && rage != null) ? Math.max(0, rage - age) : null;
   /* 준비된 연금 — 계산기가 셈한 값(ready)이 있으면 그것 하나(5번). 없으면 국민연금 + 쌓인 돈을 은퇴~90세 나눠 받기 */
-  /* 판 X686 — 퇴직연금 예상(월 · retp)을 적으면 함께 셉니다. 비우면 빼고 세고 그렇다고 밝힙니다(1번) */
+  /* 판 X692 — 퇴직연금 예상(월 · retp)을 적으면 함께 셉니다. 비우면 빼고 세고 그렇다고 밝힙니다(1번) */
   const have = has(x.ready) ? x.ready : (nps != null && has(x.pacc) && payYrs ? nps + (has(x.retp) ? x.retp : 0) + x.pacc / (payYrs * 12) : null);
   const gap = (have != null && goal != null) ? Math.max(0, goal - have) : null;
   const debt = x.debt || 0, kid = has(x.kid) ? x.kid : null, noLoan = !lp && !debt;
@@ -79,6 +79,25 @@ function allocate(c, I){
   const tot = W.emerg + W.goal + W.pen + W.inv, left = Math.max(0, c.left || 0);
   const o = {}; Object.keys(W).forEach(k => o[k] = Math.round(left * W[k] / tot)); return o;
 }
+
+/* ── 처방 셈 한 곳(판 X693) — 10장 처방 ① · ② · 자세히 · 새 계산기 카드가 같은 숫자를 부릅니다(5번) ── */
+function rxPen(c, k){ if (c.workYrs == null || c.goal == null || c.have == null) return null;
+  const al = allocate(c, indicators(c)), pm = k.pm > 0 ? k.pm : (al.pen || 0), own = k.pm > 0;
+  const rows = RATES.map(r => { const f = A.fv(pm, c.workYrs, r), po = A.pay(f, c.payYrs, r); return { r, f, po, fill: c.goal ? Math.min(100, Math.round((c.have + po) / c.goal * 100)) : null }; });
+  const late = c.workYrs > 5 ? A.pay(A.fv(pm, c.workYrs - 5, 2), c.payYrs, 2) : null, now2 = A.pay(A.fv(pm, c.workYrs, 2), c.payYrs, 2);
+  return { pm, own, rows, late, now2 }; }
+function rxLoan(c, k){ if (c.inc == null || c.sp == null) return null;
+  const canPay = Math.max(0, Math.round(Math.max(0, c.left) * k.s / 100)) + c.lp, loan = A.pvAnnuity(canPay, k.y, k.r);
+  return { canPay, loan, room: c.debt > 0 ? loan - c.debt : null }; }
+/* 상태 말 — 화면에 적는 판정 낱말(새 계산기). 10장 · 쉬운 상담은 WORD(쉬운 말)를 그대로 씁니다 */
+const GRADE = {good:'양호', warn:'보완', bad:'우선', unk:'확인 필요'};
+/* 목돈 그릇 — 10장 처방 ③ 표와 새 계산기가 같은 줄을 씁니다(5번) */
+const VESSELS = [
+  ['🏦 연금저축 · IRP', '노후에 쓸 돈', '세액공제 · 연금으로 받을 때 세금이 가벼움(요건 충족 시)', '중간에 꺼내면 혜택을 돌려줄 수 있어요'],
+  ['🧺 ISA', '몇 해 안에 쓸 목돈', '예금 · ETF를 한 계좌에, 세금 혜택(요건 충족 시)', '의무 기간 · 한도'],
+  ['📈 지수 ETF', '오래 굴릴 돈', '넓게 나눠 시장을 따라가요', '오르내림 · 원금 손실 가능'],
+  ['💰 배당주 · 배당 ETF', '매달 받고 싶은 돈', '배당이 현금으로 들어와요', '배당은 줄 수 있어요'],
+  ['💵 달러 자산', '나눠 둘 돈', '원화가 약할 때 버팀목', '환율이 반대면 원화로 손해']];
 
 /* ── 이 장들만 쓰는 그림 조각 ── */
 function gauges(I){
@@ -135,9 +154,7 @@ const S = [
     src: () => '교육비는 막내 25세까지 지금 금액 그대로(물가 미반영) · 대출 남은 기간을 모르면 지금 갚는 돈과 금리 가정으로 셈 — 실제 조건은 금융기관 심사에 따릅니다' },
   { k:'rx', m:'노후', i3:'bank', deep:'w', h:'처방 ① 노후 —<br>빈칸을 연금으로 채워요', knobs:{pm:0}, body: (x, k) => {
       const c = calc(x); if (c.workYrs == null || c.goal == null || c.have == null) return U.need('나이 · 은퇴 나이 · 목표 생활비 · 국민연금을 채우면 처방을 셉니다');
-      const I = indicators(c), al = allocate(c, I), pm = k.pm > 0 ? k.pm : (al.pen || 0);
-      const rows = RATES.map(r => { const f = A.fv(pm, c.workYrs, r), po = A.pay(f, c.payYrs, r); return [`연 ${r}%`, man(f), man(po), c.goal ? Math.min(100, Math.round((c.have + po) / c.goal * 100)) + '%' : '—']; });
-      const late = c.workYrs > 5 ? A.pay(A.fv(pm, c.workYrs - 5, 2), c.payYrs, 2) : null, now2 = A.pay(A.fv(pm, c.workYrs, 2), c.payYrs, 2);
+      const { pm, rows: R, late, now2 } = rxPen(c, k), rows = R.map(o => [`연 ${o.r}%`, man(o.f), man(o.po), o.fill != null ? o.fill + '%' : '—']);
       return U.say(`매달 <b>${man(pm)}</b>을 은퇴까지 <b>${c.workYrs}년</b> 넣고, 은퇴부터 ${LIVE_TO}세까지 나눠 받는다고 셌어요.`) +
         U.table(['연 수익률 가정', '은퇴 때 쌓인 돈', '매달 더 받는 돈', '빈칸 채움'], rows) +
         (late != null ? U.say(`<b class="r">5년 미루면</b> 같은 돈으로 매달 받는 돈이 <b>${man(now2)} → <span class="r">${man(late)}</span></b>(연 2% 예시) — 연금에서 가장 비싼 건 <b>시간</b>이에요.`) : '') +
@@ -145,7 +162,7 @@ const S = [
     src: () => '단순 복리 예시 — 상품 수익률이 아니며 사업비 · 세금 · 물가를 빼지 않았습니다. 실제 수령액은 상품 제안서의 표로만 말씀드립니다.' },
   { k:'rx', m:'집 · 대출 · 교육', i3:'house', h:'처방 ② 집 · 대출 · 교육 —<br>갚을 수 있는 만큼, 은퇴 전에', knobs:{r:4, y:30, s:70}, body: (x, k) => {
       const c = calc(x, k); if (c.inc == null || c.sp == null) return U.need('들어오는 돈 · 생활비를 채우면 갚을 수 있는 돈을 셉니다');
-      const canPay = Math.max(0, Math.round(Math.max(0, c.left) * k.s / 100)) + c.lp, loan = A.pvAnnuity(canPay, k.y, k.r);
+      const { canPay, loan } = rxLoan(c, k);
       return U.bars([{t:'매달 갚을 수 있는 돈', v:canPay, l:man(canPay), c:C.green}, {t:'지금 갚는 돈', v:c.lp, l:man(c.lp), c:C.gray}], {x0:180}) +
         U.say(`남는 돈의 ${k.s}%까지 갚는 데 쓴다면, ${k.y}년 · 연 ${k.r}%로 감당할 수 있는 대출 <b>총액</b>은 약 <b>${man(loan)}</b>이에요.` +
           (c.debt > 0 ? (loan > c.debt ? ` 지금 대출 ${man(c.debt)}을 빼면 <b>더 빌릴 수 있는 돈은 약 ${man(loan - c.debt)}</b>.` : ` <b class="r">지금 대출(${man(c.debt)})이 이미 그보다 많아요</b> — 더 빌리기보다 <b>줄이는 길</b>이 먼저예요.`) : '') +
@@ -156,21 +173,13 @@ const S = [
   { k:'rx', m:'목돈 그릇', i3:'coin', deep:'t', h:'처방 ③ 목돈 —<br>돈마다 담을 그릇이 달라요', body: x => {
       const c = calc(x), I = indicators(c), al = allocate(c, I);
       return '<div class="fp-tight">' + firstStats(A.FACTS.t.body()) +
-        U.table(['그릇', '어떤 돈에', '좋은 점', '조심할 점'], [
-          ['🏦 연금저축 · IRP', '노후에 쓸 돈', '세액공제 · 연금으로 받을 때 세금이 가벼움(요건 충족 시)', '중간에 꺼내면 혜택을 돌려줄 수 있어요'],
-          ['🧺 ISA', '몇 해 안에 쓸 목돈', '예금 · ETF를 한 계좌에, 세금 혜택(요건 충족 시)', '의무 기간 · 한도'],
-          ['📈 지수 ETF', '오래 굴릴 돈', '넓게 나눠 시장을 따라가요', '오르내림 · 원금 손실 가능'],
-          ['💰 배당주 · 배당 ETF', '매달 받고 싶은 돈', '배당이 현금으로 들어와요', '배당은 줄 수 있어요'],
-          ['💵 달러 자산', '나눠 둘 돈', '원화가 약할 때 버팀목', '환율이 반대면 원화로 손해']]) +
+        U.table(['그릇', '어떤 돈에', '좋은 점', '조심할 점'], VESSELS) +
         U.say(c.left > 0 ? `남는 돈에서 목돈 · 투자 몫은 매달 약 <b>${man(al.inv)}</b>(출발값) — 그릇은 <b>쓸 때</b>를 먼저 정하고 고르세요.` : '매달 남는 돈이 생기면 그릇을 고를 수 있어요 — 남는 돈부터 만들어요.') + '</div>'; },
     src: () => A.FACTS.t.src + ' · 세제는 요건 충족 시의 경우이며 판단은 세무 전문가와 함께합니다 · 원금 손실이 날 수 있는 상품이 있습니다' },
   { k:'go', m:'실행', i3:'check', h:'이 세 가지를,<br>이 순서로 하시면 됩니다', body: x => {
-      const c = calc(x), I = indicators(c), P = priorities(I, String(x.goals || '').split(',').filter(Boolean));   /* 고르신 목표가 오면 그 순서를 먼저 */
-      const D30 = []; if (c.nps == null) D30.push('국민연금공단에서 예상 연금액 조회'); if (c.have == null) D30.push('연금 · IRP · 퇴직금 쌓인 돈 확인');
-      if (!c.noLoan && !has(x.loanYrs)) D30.push('대출 서류로 남은 기간 · 금리 확인'); if (c.edu == null) D30.push('교육비 · 막내 나이 적기'); if (!D30.length) D30.push('은퇴 생활비를 가족과 함께 정하기');
-      const D90 = P.slice(0, 2).map(p => HOW[p.k][0]); if (!D90.length) D90.push('지금 구조 유지');
+      const { P, D30, D90, D365 } = plan(x);
       return (P.length ? U.pts(P.map(p => [HOW[p.k][0], HOW[p.k][1]])) : U.say('여섯 지표가 모두 튼튼해요 — 오늘은 지키는 법만 정리해요.')) +
-        cols3([['30일 안에 · 확인', D30], ['90일 안에 · 실행', D90], ['1년 뒤 · 점검', ['지표 여섯 다시 재기', '소득 · 가족 변화 반영']]]) +
+        cols3([['30일 안에 · 확인', D30], ['90일 안에 · 실행', D90], ['1년 뒤 · 점검', D365]]) +
         '<div class="at-cta">✅ 오늘 정할 것 — 첫 번째 한 가지와 다음 만날 날</div>'; },
     src: () => '이 자료는 상담에서 나눈 숫자로 만든 점검용 요약이며 확정 금액을 보장하지 않습니다. 세금은 요건 충족 시의 경우이고, 대출 조건은 금융기관 심사에 따릅니다.' }
 ];
@@ -238,6 +247,14 @@ const GOALS = [
 /* 만원 칸 지키기 — 원으로 적으면 만 배(4번). 매달 칸 1억 · 쌓인 돈 칸 1,000억 이상이면 원으로 본 것. 고친 값을 돌려주고, 아니면 null */
 const MAN_LIM = { m:10000, a:10000000 };
 const manFix = (v, kind) => (isFinite(v) && v >= MAN_LIM[kind]) ? Math.round(v / 10000) : null;
+/* 실행 계획 한 곳(판 X693) — 10장의 실행 장과 새 계산기의 실행 카드가 같은 것을 부릅니다(5번) */
+function plan(x){
+  x = x || {}; const c = calc(x), I = indicators(c), P = priorities(I, String(x.goals || '').split(',').filter(Boolean));   /* 고르신 목표가 오면 그 순서를 먼저 */
+  const D30 = []; if (c.nps == null) D30.push('국민연금공단에서 예상 연금액 조회'); if (c.have == null) D30.push('연금 · IRP · 퇴직금 쌓인 돈 확인');
+  if (!c.noLoan && !has(x.loanYrs)) D30.push('대출 서류로 남은 기간 · 금리 확인'); if (c.edu == null) D30.push('교육비 · 막내 나이 적기'); if (!D30.length) D30.push('은퇴 생활비를 가족과 함께 정하기');
+  const D90 = P.slice(0, 2).map(p => HOW[p.k][0]); if (!D90.length) D90.push('지금 구조 유지');
+  return { P, D30, D90, D365: ['지표 여섯 다시 재기', '소득 · 가족 변화 반영'] };
+}
 /* ══ 🔍 자세히 — 장마다 「쉬운 겉 · 전문가 속」 (판 X689) ═══════════════════════════════════
    사장님 말씀 2026-12-02 「많이 쉬워졌는데 하나 전문성은 유지하되, 세부적인 도움을 줄수있는것들을 쉽게 풀어줘야한다고」.
    겉(쉬운 물음 · 한눈 숫자 · 그림)은 그대로 두고, 펼치면 넷이 섭니다 —
@@ -247,7 +264,7 @@ const manFix = (v, kind) => (isFinite(v) && v >= MAN_LIM[kind]) ? Math.round(v /
      ⚠️ care  조심할 점 — 요건 충족 시 · 심사 결과 · 단순 셈이라는 것(1 · 2번)
    숫자가 비면 식을 세우지 않고 「채우면 셈이 섭니다」 라고 말합니다(1번). ═══════════════════════════════════════════ */
 const pc = (a, b) => (a != null && b) ? Math.round(a / b * 100) : null;
-const WANT = t => `<span class="fp-dz">${t}을(를) 채우면 여기에 셈이 섭니다</span>`;
+const WANT = t => `<span class="fp-dz">${t}을(를) 입력하면 계산됩니다</span>`;
 function deep(i, x, kn){
   x = x || {}; const sl = S[i]; if (!sl) return null;
   const k = Object.assign({}, sl.knobs || {}, kn || {}), c = calc(x, k), I = indicators(c), al = allocate(c, I), w = man;
@@ -263,7 +280,7 @@ function deep(i, x, kn){
          care:['통계는 발표된 날짜 기준이라, 새 자료가 나오면 바뀝니다.'] },
     2: { how: c.inc == null || c.sp == null ? [WANT('들어오는 돈 · 생활비')] :
            [`남는 돈 = 들어오는 돈 <b>${w(c.inc)}</b> − 생활비 <b>${w(c.sp)}</b> − 대출 원리금 <b>${w(c.lp)}</b> = <b>${w(c.left)}</b>`,
-            `저축 여력률 = 남는 돈 ÷ 들어오는 돈 = <b>${pc(c.left, c.inc)}%</b> (APEX 상담 기준 20% 이상이면 튼튼)`],
+            `저축 여력률 = 남는 돈 ÷ 들어오는 돈 = <b>${pc(c.left, c.inc)}%</b> (APEX 상담 기준 20% 이상이면 양호)`],
          words:[['세후 소득', '세금 · 공제가 빠지고 통장에 실제로 들어오는 돈'], ['고정지출 · 변동지출', '매달 같은 돈(관리비 · 통신비 · 원리금)과 달마다 다른 돈(식비 · 쇼핑)'], ['선저축', '월급날 저축 몫을 먼저 떼고, 남은 돈으로 생활하는 방식']],
          todo:['통장을 넷으로 나눠요 — 월급 → 생활비 · 비상금 · 목적자금 · 노후/투자', '월급날 다음 날 자동이체 — 남는 돈이 「남으면」 이 아니라 「먼저」 빠지게', '한 해에 한 번 나가는 돈(자동차세 · 명절 · 연납)은 달로 나눠 생활비에 넣어 두세요'],
          care:['생활비가 실제보다 적게 적히면 남는 돈이 부풀어요 — 카드 명세서 석 달 평균으로 맞춰 보세요.'] },
@@ -273,7 +290,7 @@ function deep(i, x, kn){
          care:['기준선은 공식 기준이 아니라 APEX 상담 기준이에요 — 가정 형편에 맞춰 함께 바꿀 수 있어요.'] },
     4: { how: c.have == null || c.goal == null ? [WANT('목표 생활비 · 국민연금 · 쌓인 연금')] :
            (x.ready != null ? [`준비된 돈 = 계산기가 셈한 값 <b>${w(c.have)}</b> (국민연금 · 퇴직연금 · 개인연금 · 쌓인 돈)`] :
-           [`준비된 돈 = 국민연금 <b>${w(c.nps)}</b> + 퇴직연금 <b>${x.retp != null ? w(x.retp) : '모름 → 빼고 셈'}</b> + 쌓인 연금 <b>${w(x.pacc)}</b> ÷ (${c.payYrs}년 × 12달) = <b>${w(c.have)}</b>`])
+           [`준비된 돈 = 국민연금 <b>${w(c.nps)}</b> + 퇴직연금 <b>${x.retp != null ? w(x.retp) : '모름(제외하고 계산)'}</b> + 쌓인 연금 <b>${w(x.pacc)}</b> ÷ (${c.payYrs}년 × 12달) = <b>${w(c.have)}</b>`])
            .concat([`빈칸 = 목표 <b>${w(c.goal)}</b> − 준비 <b>${w(c.have)}</b> = <b>${w(c.gap)}</b> · 한 달 30일 중 준비된 날 <b>${daysOf(c.have, c.goal)}일</b>`]),
          words:[['국민연금 예상액', '지금까지 낸 기록으로 공단이 어림한 값 — 앞으로 더 내면 늘어요'], ['퇴직연금', '회사가 쌓아 주는 연금 — 퇴직 때 IRP 로 옮겨 연금으로 받을 수 있어요(요건 충족 시)'], ['오늘 돈', '물가가 오르기 전 지금 가치 — 실제 은퇴 때 금액은 더 커 보여요']],
          todo: [c.nps == null ? '「내 곁에 국민연금」 에서 예상 연금액을 조회해 칸을 채워요' : '', x.retp == null && x.ready == null ? '퇴직연금 예상액을 회사 담당 부서 · 「통합연금포털」 에서 확인하면 빈칸이 정확해져요' : '', '목표 생활비는 배우자와 함께 — 한 사람 숫자로 정하면 나중에 흔들려요'].filter(Boolean),
@@ -285,7 +302,7 @@ function deep(i, x, kn){
          words:[['원리금균등', '매달 같은 돈을 갚는 방식 — 처음엔 이자 몫이 크고 원금은 천천히 줄어요'], ['중도상환수수료', '약속보다 일찍 원금을 갚을 때 은행이 받는 수수료 — 일정 기간이 지나면 없어지기도 해요'], ['변동금리 · 고정금리', '시장 금리에 따라 바뀌는 금리와, 정해진 기간 동안 그대로인 금리']],
          todo:['대출 약정서나 은행 앱에서 만기 · 금리 종류 · 중도상환수수료 기간을 확인해요', '교육비는 막내가 언제 독립할지 가족과 먼저 정해요 — 대학 · 유학 · 결혼 지원에 따라 크게 달라요'],
          care:['교육비는 지금 금액 그대로(물가 미반영) · 대출 조건은 금융기관 심사에 따릅니다.'] },
-    6: (() => { const pm = k.pm > 0 ? k.pm : (al.pen || 0), ok = c.workYrs != null && c.goal != null && c.have != null;
+    6: (() => { const R = rxPen(c, k), ok = !!R, pm = R ? R.pm : 0;
          return { how: !ok ? [WANT('나이 · 은퇴 나이 · 목표 생활비 · 국민연금')] : [
            `매달 넣을 돈 <b>${w(pm)}</b> ${k.pm > 0 ? '(직접 정한 금액)' : `= 남는 돈 ${w(c.left)} 중 연금 몫(출발값)`}`,
            `은퇴 때 쌓인 돈 = 매달 ${w(pm)} × <b>${c.workYrs}년</b>, 연 수익률 0 · 2 · 4% 세 가지 가정의 복리`,
@@ -294,7 +311,7 @@ function deep(i, x, kn){
          todo:['회사 퇴직연금이 DB 인지 DC 인지 먼저 확인해요 — DC 면 운용을 같이 봐요', '매달 넣을 돈은 자동이체로 — 「남으면 넣기」 는 거의 안 남아요', '실제 수령액은 상품 제안서의 표로만 확인해요'],
          care:['단순 복리 예시예요 — 사업비 · 세금 · 물가를 빼지 않았고, 수익률은 약속이 아닙니다.', '세액공제 · 연금 과세는 요건 충족 시의 이야기이고, 판단은 세무 전문가와 함께합니다.'] }; })(),
     7: (() => { if (c.inc == null || c.sp == null) return { how:[WANT('들어오는 돈 · 생활비')], words:[], todo:[], care:[] };
-         const canPay = Math.max(0, Math.round(Math.max(0, c.left) * k.s / 100)) + c.lp, loan = A.pvAnnuity(canPay, k.y, k.r);
+         const { canPay, loan } = rxLoan(c, k);
          return { how:[`매달 갚을 수 있는 돈 = 남는 돈 <b>${w(Math.max(0, c.left))}</b> × ${k.s}% + 지금 갚는 돈 <b>${w(c.lp)}</b> = <b>${w(canPay)}</b>`,
            `감당할 수 있는 대출 총액 = 매달 ${w(canPay)}을 <b>${k.y}년 · 연 ${k.r}%</b> 원리금균등으로 거꾸로 셈 = <b>${w(loan)}</b>` + (c.debt > 0 ? ` · 지금 대출 ${w(c.debt)}과 견줌` : '')],
          words:[['LTV', '집값 중 대출로 빌릴 수 있는 몫 — 지역 · 집 수에 따라 규제가 달라요'], ['DSR', '모든 대출의 한 해 원리금 ÷ 한 해 소득 — 은행이 한도를 정할 때 봐요'], ['원리금균등 · 원금균등', '매달 같은 돈을 갚거나, 원금을 같게 갚아 처음엔 많이 내고 갈수록 줄거나']],
@@ -316,13 +333,13 @@ function deep(i, x, kn){
 }
 function deepHTML(i, x, kn){
   const d = deep(i, x, kn); if (!d) return '';
-  const blk = (ic, t, inner) => inner ? `<div class="fp-db"><h5>${ic} ${t}</h5>${inner}</div>` : '';
+  const blk = (ic, t, inner) => inner ? `<div class="fp-db"><h5>${t}</h5>${inner}</div>` : '';
   const ul = L => L && L.length ? '<ul>' + L.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
-  return `<details class="fp-deep" data-deep="${i}"><summary>🔍 자세히<span class="fp-ds">&nbsp;— 어떻게 셌나 · 어려운 말 · 이렇게 해 보세요</span></summary><div class="fp-dg">` +
-    blk('🧮', '이 숫자는 이렇게 셌어요', ul(d.how)) +
-    blk('📖', '어려운 말', d.words && d.words.length ? '<dl>' + d.words.map(([t, e]) => `<dt>${t}</dt><dd>${e}</dd>`).join('') + '</dl>' : '') +
-    blk('✅', '이렇게 해 보세요', ul(d.todo)) +
-    blk('⚠️', '조심할 점', ul(d.care)) + '</div></details>';
+  return `<details class="fp-deep" data-deep="${i}"><summary>자세히 보기<span class="fp-ds">&nbsp;· 계산 근거 · 용어 풀이 · 실행 가이드</span></summary><div class="fp-dg">` +
+    blk('', '계산 근거', ul(d.how)) +
+    blk('', '용어 풀이', d.words && d.words.length ? '<dl>' + d.words.map(([t, e]) => `<dt>${t}</dt><dd>${e}</dd>`).join('') + '</dl>' : '') +
+    blk('', '실행 가이드', ul(d.todo)) +
+    blk('', '유의 사항', ul(d.care)) + '</div></details>';
 }
 const DEEP_CSS = `.fp-deep{margin-top:12px;border:1px solid #E5E8EB;border-radius:14px;background:#FAFBFC}
 .fp-deep>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:800;color:#1B64DA}
@@ -335,5 +352,7 @@ const DEEP_CSS = `.fp-deep{margin-top:12px;border:1px solid #E5E8EB;border-radiu
 .fp-dz{color:#6B7684;font-size:13px}
 @media (max-width:700px){.fp-dg{grid-template-columns:1fr}.fp-ds{display:none}}
 @media print{.fp-deep{break-inside:avoid}.fp-deep>summary::after{content:''}}`;
-window.APEX_FP = { deep, deepHTML, DEEP_CSS, MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
+/* 장마다 손잡이 출발값 — 새 계산기가 셈에 같은 출발값을 씁니다 */
+const knobsOf = (i, kn) => Object.assign({}, (S[i] || {}).knobs || {}, kn || {});
+window.APEX_FP = { plan, rxPen, rxLoan, knobsOf, GRADE, VESSELS, daysOf, deep, deepHTML, DEEP_CSS, MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
 })();

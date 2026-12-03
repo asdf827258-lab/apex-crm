@@ -1,4 +1,4 @@
-/* check-newcalc — 새 재무설계 계산기 창이 네 걸음으로 서나 (판 X686)
+/* check-newcalc — 새 재무설계 계산기 창이 네 걸음으로 서나 (판 X692)
 
    사장님 말씀 (2026-12-02) 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
    옛 창(app/finance.html)은 입력 72칸 · 메뉴 열하나 · 덧칠 여러 겹이라 칸을 고쳐도 덮였습니다.
@@ -18,6 +18,9 @@
      [9] 판 X689 「전문성은 유지하되, 세부적인 도움을 … 쉽게 풀어줘」 — 카드마다 「🔍 자세히」 넷(어떻게 셌나 · 어려운 말 · 이렇게 해 보세요 · 조심할 점) ·
          셈 줄에 고객 숫자가 그대로 들어간다(옮겨 적은 값이 아니라 같은 셈) · 풀이에 숫자(한도 · 세율)가 없다 · 세제에는 「요건 충족 시」 ·
          숫자를 고쳐도 펼친 채 · 인쇄에는 다 펴서 · 보여 주기에서도 펼 수 있다 · 숫자가 비면 셈 줄 대신 「채우면」
+     [10] 판 X693 「말도 … 와닿지 않고, 줄맞춤도 … 엉망 … 신뢰할수 있는 시스템과 테마를 만들어야지」 — 카드 제목이 물음이 아니라 결론(그 카드의 숫자가 든 한 문장) ·
+         판정 말은 양호 · 보완 · 우선 · 확인 필요 한 벌 · 카드 열 장의 머리글 크기 · 안쪽 여백 · 둥글기가 같다 · 칸 · 막대 · 시간표 · 표의 줄이 같은 선에 선다
+         (입력 칸 왼쪽 끝 · 금액 오른쪽 끝 · 시간표 줄 시작) · 단추 · 제목에 이모지가 없다 · 숫자 폭 맞춤은 화면에서만(인쇄 X · 4-1번)
      [7] 폰(390) — 네 걸음 모두 옆으로 안 샌다 · 누를 것 44px 이상 · 인쇄는 칸을 숨기고 결과만
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -29,8 +32,8 @@ const code = NC.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
 
 console.log('[1] 셈은 한 곳 (정적)');
 is(/src="apex-tracks\.js"/.test(NC) && /src="apex-fp10\.js"/.test(NC), '새 창이 apex-tracks · apex-fp10 을 싣는다');
-is(!/function (indicators|priorities|allocate|calc)\b|const (HOW|GOALS|MAN_LIM) = [\[{]/.test(code) && /FP\.calc\(/.test(code) && /FP\.indicators\(/.test(code) && /A\.body\('fp'/.test(code),
-  '지표 · 처방 · 셈 · 목표 · 만원 한도를 제 것으로 두지 않고 APEX_FP 를 부른다(5번)');
+is(!/function (indicators|priorities|allocate|calc)\b|const (HOW|GOALS|MAN_LIM) = [\[{]/.test(code) && /FP\.calc\(/.test(code) && /FP\.indicators\(/.test(code) && /FP\.rxPen\(/.test(code) && /FP\.rxLoan\(/.test(code) && /FP\.plan\(/.test(code) && !/A\.(fv|pay|pvAnnuity|payoffMonths)\(/.test(code),
+  '지표 · 처방 셈(rxPen · rxLoan · plan) · 목표 · 만원 한도를 제 것으로 두지 않고 APEX_FP 를 부른다(5번)');
 is(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|supabase/i.test(code), '서버 · 저장소를 부르지 않는다 — 값은 이 창에만(3 · 7번)');
 is(!/(이름|성함|주민)/.test(code.replace(/홍길동/g, '')), '이름 · 주민번호 칸이 없다(3번)');
 is(!/보험금|사망|진단비|실손|보장(?!하지)/.test(code), '보험 말이 없다(판 X664)');
@@ -46,8 +49,8 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   const p = await open('app/재무설계/계산기.html');
   is(await p.evaluate(() => document.querySelectorAll('#steps .step').length === 4 && /목표/.test(STEPS[0].n) && /진단/.test(STEPS[1].n) && /처방/.test(STEPS[2].n) && /실행/.test(STEPS[3].n)), '걸음이 넷 — 목표 · 진단 · 처방 · 실행');
   const e0 = await p.evaluate(() => { go(1); return document.querySelector('.pane.on .res').innerText; });
-  is(/채우면|적으면/.test(e0) && !/\d+만원이 남아요/.test(e0), '숫자가 비면 셈하지 않고 「채우면」 이라고 말한다(1번)');
-  is(await p.evaluate(() => /채우면 여기에 셈이 섭니다/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent) && !/= -?\d+만원/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent)), '「자세히」 도 숫자가 비면 셈 줄 대신 「채우면」');
+  is(/채우면|적으면|입력하면/.test(e0) && !/\d+만원이 남습니다/.test(e0), '숫자가 비면 셈하지 않고 「입력하면 계산됩니다」 라고 말한다(1번)');
+  is(await p.evaluate(() => /입력하면 계산됩니다/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent) && !/= -?\d+만원/.test(document.querySelector('.pane.on details.fp-deep[data-deep="2"]').textContent)), '「자세히」 도 숫자가 비면 셈 줄 대신 「입력하면 계산됩니다」');
   await p.click('text=견본(홍길동)'); await p.waitForTimeout(300);
   const st = [];
   for (let i = 0; i < 4; i++) st.push(await p.evaluate(i => { go(i); const m = document.querySelector('.pane.on'); return { need: m.querySelectorAll('.at-need,.at-pending').length, say: !!m.querySelector('.say img') && m.querySelector('.say span').innerText.length > 10, inp: m.querySelectorAll('.inp input').length }; }, i));
@@ -57,7 +60,7 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
 
   console.log('[3] 숫자가 10장과 같다');
   const nc = await p.evaluate(() => { const c = APEX_FP.calc(ctx()); go(1); return { left: c.left, gap: c.gap, txt: document.querySelector('.pane.on .res').innerText.replace(/\s+/g, ' '), }; });
-  is(nc.left === 80 && Math.round(nc.gap) === 143 && /매달 80만원이 남아요/.test(nc.txt) && /143만원/.test(nc.txt), `진단 — 남는 ${nc.left} · 빈칸 ${Math.round(nc.gap)} (500 − 340 − 80 · 250 − 107)`);
+  is(nc.left === 80 && Math.round(nc.gap) === 143 && /매달 80만원이 남습니다/.test(nc.txt) && /143만원/.test(nc.txt), `진단 — 남는 ${nc.left} · 빈칸 ${Math.round(nc.gap)} (500 − 340 − 80 · 250 − 107)`);
   /* 고른 목표가 주소로 10장에 가서, 새 창의 실행 걸음과 10장의 실행 장이 같은 첫 줄을 낸다 */
   const mine = await p.evaluate(() => { S.goals = ['retire', 'house']; paint(); go(3); return document.querySelector('.pane.on section[data-slide="9"]').innerText.replace(/\s+/g, ' '); });
   const url = await p.evaluate(() => { const x = ctx(), q = new URLSearchParams({ grp:'재무', track:'fp' }); Object.keys(x).forEach(k => { if (x[k] != null && x[k] !== '') q.set(k, k === 'goals' ? x[k] : Math.round(x[k])); }); return '상담덱.html?' + q; });
@@ -72,16 +75,16 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   const im = await p.evaluate(() => { const ic = APEX_REPORT_ICONS, isI = e => !!e && Object.values(ic).includes(e.src);
     const slides = [].concat(...STEPS.map(s => s.slides)).sort((a, b) => a - b).join(','), out = [];
     for (let i = 0; i < 4; i++) { go(i); const m = document.querySelector('.pane.on');
-      out.push({ cards: [...m.querySelectorAll('section.cd')].map(c => ({ im: isI(c.querySelector('.cd-h img.cd-im')), q: /\?$/.test(c.querySelector('.cd-q h3').textContent.trim()) || /봐요$/.test(c.querySelector('.cd-q h3').textContent.trim()), note: !!c.querySelector('.cd-note') })),
+      out.push({ cards: [...m.querySelectorAll('section.cd')].map(c => ({ im: isI(c.querySelector('.cd-h img.cd-im')), q: !/[?？]$/.test(c.querySelector('.cd-t h3').textContent.trim()) && /^(진단|처방|현실|개요|실행)/.test(c.querySelector('.cd-eb').textContent), note: !!c.querySelector('.cd-note') })),
         heads: [...m.querySelectorAll('.inp h4')].filter(h => !/마음 쓰이는/.test(h.textContent) && !/지표 여섯/.test(h.textContent)).map(h => isI(h.querySelector('img'))), say: isI(m.querySelector('.say img')) }); }
-    return { slides, n: APEX_FP.n, steps: [...document.querySelectorAll('#steps .step')].map(b => isI(b.querySelector('img'))), goals: (go(0), [...document.querySelectorAll('.goal')].map(b => isI(b.querySelector('b img')))), out,
+    return { slides, n: APEX_FP.n, steps: [...document.querySelectorAll('#steps .step')].map(b => isI(b.querySelector('img'))), goals: (go(0), [...document.querySelectorAll('.goal')].map(b => isI(b.querySelector('img')))), out,
       deck: /상담덱\.html|show10|<iframe/.test(document.documentElement.outerHTML) }; });
   const cards = [].concat(...im.out.map(o => o.cards));
   is(im.slides === [...Array(im.n).keys()].join(','), `10장 열 장이 네 걸음에 다 풀려 있다 — ${im.slides}`);
   is(im.steps.length === 4 && im.steps.every(Boolean) && im.goals.length === 6 && im.goals.every(Boolean), '걸음 단추 넷 · 목표 여섯에 그림');
   is(cards.length === im.n && cards.every(c => c.im), `카드 ${cards.length}장마다 3D 그림`);
   is(im.out.every(o => o.say && o.heads.every(Boolean)), '걸음마다 캐릭터 줄 · 칸 묶음 머리에 그림');
-  is(cards.every(c => c.q), '카드 머리가 고객이 묻는 쉬운 말(물음)');
+  is(cards.every(c => c.q), '카드 머리는 갈래 이름(진단 1 · 현금흐름 …) + 결론 한 문장(물음 아님 · 판 X693)');
   is(cards.every(c => c.note), '카드마다 설계사 메모 「🗣 먼저 물어보기」');
   is(!im.deck, '따로 덱(상담덱 · iframe)을 열지 않는다 — 같은 창의 「보여 주기」');
   await p.evaluate(() => go(1)); await p.click('.top .tb.pri'); await p.waitForTimeout(200);
@@ -98,12 +101,12 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
 
   console.log('[9] 자세히 — 전문가 속을 쉽게');
   const dp = await p.evaluate(() => { const out = []; for (let i = 0; i < 4; i++) { go(i); document.querySelectorAll('.pane.on details.fp-deep').forEach(d => {
-      out.push({ i: d.dataset.deep, h: [...d.querySelectorAll('.fp-db h5')].map(h => h.textContent.replace(/^\S+\s/, '')), how: (d.querySelector('.fp-db ul') || {}).textContent || '',
+      out.push({ i: d.dataset.deep, h: [...d.querySelectorAll('.fp-db h5')].map(h => h.textContent.trim()), how: (d.querySelector('.fp-db ul') || {}).textContent || '',
         words: [...d.querySelectorAll('dd')].map(e => e.textContent), txt: d.textContent }); }); } return out; });
-  is(dp.length === im.n && dp.every(d => ['이 숫자는 이렇게 셌어요', '어려운 말', '이렇게 해 보세요', '조심할 점'].every(t => d.h.includes(t))), `카드 ${dp.length}장마다 「🔍 자세히」 넷(셈 · 어려운 말 · 할 일 · 조심)`);
+  is(dp.length === im.n && dp.every(d => ['계산 근거', '용어 풀이', '실행 가이드', '유의 사항'].every(t => d.h.includes(t))), `카드 ${dp.length}장마다 「🔍 자세히」 넷(셈 · 어려운 말 · 할 일 · 조심)`);
   const how2 = (dp.find(d => d.i === '2') || {}).how || '', how4 = (dp.find(d => d.i === '4') || {}).how || '', how7 = (dp.find(d => d.i === '7') || {}).how || '';
   is(/500만원/.test(how2) && /340만원/.test(how2) && /= 80만원/.test(how2) && /16%/.test(how2), '셈 줄에 고객 숫자 — 남는 돈 = 500 − 340 − 80 = 80 · 16%');
-  is(/90만원/.test(how4) && /모름 → 빼고 셈/.test(how4) && /107만원/.test(how4) && /143만원/.test(how4), '노후 빈칸 셈 — 국민연금 90 + 퇴직연금(모름은 빼고 셈이라고 밝힘) + 쌓인 연금 → 107 · 빈칸 143');
+  is(/90만원/.test(how4) && /모름\(제외하고 계산\)/.test(how4) && /107만원/.test(how4) && /143만원/.test(how4), '노후 빈칸 셈 — 국민연금 90 + 퇴직연금(모름은 빼고 셈이라고 밝힘) + 쌓인 연금 → 107 · 빈칸 143');
   /* 앞 [8] 에서 금리 손잡이를 7% 로 돌려 두었습니다 — 셈 줄의 두 금액이 그 카드 겉의 금액과 같은지 봅니다(같은 셈 · 손잡이까지) */
   const card7 = await p.evaluate(() => { go(2); return document.querySelector('.pane.on section[data-slide="7"]').innerText.replace(/\s+/g, ' '); });
   const m7 = [...how7.matchAll(/= ((?:\d+억 ?)?[\d,]+만원)/g)].map(x => x[1]);
@@ -122,6 +125,35 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   await p.evaluate(() => showOpen(4)); await p.waitForTimeout(80);
   is(await p.evaluate(() => { const d = document.querySelector('#show details.fp-deep'); return !!d && getComputedStyle(d).display !== 'none'; }), '보여 주기에서도 「자세히」 를 펼 수 있다(고객이 물을 때)');
   await p.evaluate(() => showClose());
+
+  console.log('[10] 믿을 수 있는 체계 — 결론 · 한 벌 · 줄맞춤');
+  const ds = await p.evaluate(() => { const out = { head: [], grade: [], box: new Set(), h3: new Set(), fin: [], money: [], tl: [], emo: [], kpi: [] };
+    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, L = r => Math.round(r.left), Rr = r => Math.round(r.right);
+    for (let i = 0; i < 4; i++) { go(i); const m = document.querySelector('.pane.on');
+      m.querySelectorAll('section.cd').forEach(c => { const cs = getComputedStyle(c), h = c.querySelector('.cd-t h3');
+        out.head.push({ i: +c.dataset.slide, t: h.textContent.trim() }); out.box.add(cs.paddingTop + cs.paddingLeft + cs.borderRadius); out.h3.add(getComputedStyle(h).fontSize);
+        c.querySelectorAll('.chip').forEach(e => out.grade.push(e.textContent.trim()));
+        const hv = [...c.querySelectorAll('.hb-v')].map(e => Rr(e.getBoundingClientRect())); if (hv.length) out.money.push(new Set(hv).size);
+        const tt = [...c.querySelectorAll('.tl-t')].map(e => L(e.getBoundingClientRect()) + ':' + Rr(e.getBoundingClientRect())); if (tt.length) out.tl.push(new Set(tt).size);
+        c.querySelectorAll('.kpis').forEach(k => { const b = [...k.querySelectorAll('.kpi b')].map(e => getComputedStyle(e).fontSize); out.kpi.push(new Set(b).size); });
+        if (emoji.test(h.textContent)) out.emo.push(c.dataset.slide); });
+      const fi = [...m.querySelectorAll('.inp .fi')].map(e => L(e.getBoundingClientRect()) + ':' + Rr(e.getBoundingClientRect())); if (fi.length) out.fin.push(new Set(fi).size);
+      m.querySelectorAll('.next button, .unk').forEach(b => { if (emoji.test(b.textContent)) out.emo.push(b.textContent.trim()); }); }
+    document.querySelectorAll('.top .tb, .step').forEach(b => { if (emoji.test(b.textContent)) out.emo.push(b.textContent.trim()); });
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n'), pr = (css.match(/@media print\{[\s\S]*?\n\}/) || [''])[0];
+    return { head: out.head, grade: [...new Set(out.grade)], box: out.box.size, h3: out.h3.size, fin: out.fin, money: out.money, tl: out.tl, kpi: out.kpi, emo: out.emo,
+      tnumPrint: /tabular-nums|tnum/.test(pr) || /^[^@]*\{[^}]*(tabular-nums|"tnum")/m.test(css.replace(/@media screen\{[^\n]*\}\}?/g, '')), GRADE: Object.values(APEX_FP.GRADE) }; });
+  const H = i => (ds.head.find(x => x.i === i) || {}).t || '';
+  is(/80만원/.test(H(2)) && /143만원/.test(H(4)) && /10년/.test(H(5)) && /2억 \d/.test(H(7)) && /\d+개/.test(H(3)) && /^가장 먼저/.test(H(9)),
+    '카드 제목이 결론 — 진단 「매달 80만원이 남습니다」 · 노후 「143만원이 부족」 · 일정 「10년」 · 대출 「2억 …」 · 지표 「N개가 양호」 · 실행 「가장 먼저」');
+  is(ds.grade.length > 0 && ds.grade.every(g => ds.GRADE.includes(g)), '판정 말은 한 벌 — ' + ds.grade.join(' · '));
+  is(ds.box === 1 && ds.h3 === 1, `카드 열 장의 안쪽 여백 · 둥글기 · 제목 크기가 같다 (여백 ${ds.box}벌 · 제목 ${ds.h3}벌)`);
+  is(ds.fin.length === 2 && ds.fin.every(n => n === 1), '입력 칸이 걸음마다 한 줄 선에 선다(왼쪽 끝 · 너비 같음) — ' + ds.fin.join(','));
+  is(ds.money.length > 0 && ds.money.every(n => n === 1), '가로 막대의 금액이 오른쪽 끝 한 선에 선다 — ' + ds.money.join(','));
+  is(ds.tl.length > 0 && ds.tl.every(n => n === 1), '나이 시간표의 줄들이 같은 시작 · 끝에 선다 — ' + ds.tl.join(','));
+  is(ds.kpi.every(n => n === 1), '한 줄의 한눈 숫자는 같은 크기');
+  is(!ds.emo.length, '카드 제목 · 단추 · 걸음에 이모지가 없다' + (ds.emo.length ? ' — ' + ds.emo.slice(0, 3).join(' / ') : ''));
+  is(!ds.tnumPrint, '숫자 폭 맞춤(tabular-nums)은 @media screen 안에만 — 인쇄 PDF 를 다시 읽을 수 있게(4-1번)');
 
   console.log('[4] 지어내지 않는다');
   await p.evaluate(() => go(1));

@@ -1073,7 +1073,7 @@ a { color: inherit; text-decoration: none; }
 .report-tab .rt-sub { display: none; }
 .report-tab.on .rt-title { color: var(--white); }
 .report-tab.on .rt-sub { color: rgba(255,255,255,.48); }
-/* ══ 재무설계 4단계 묶음 (판 X684) — 칸은 그대로, 자리만 네 묶음으로 ══
+/* ══ 재무설계 4단계 묶음 (판 X695) — 칸은 그대로, 자리만 네 묶음으로 ══
    표는 FIN_STEPS 하나 · 그리는 것은 finStepsBuild 하나 (5번).
    ★ 칸 높이는 44px 그대로(판 X225) · 칸 이름은 이제 <b>안 잘립니다</b>(묶음마다 줄을 넘깁니다). */
 .top-tab-grid.fst-on { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
@@ -1139,7 +1139,7 @@ abbr.fin-term { text-decoration: none; border-bottom: 1.5px dotted #3182F6; curs
 #finTermTip b { display: block; color: #8EC5FF; font-size: 12px; margin-bottom: 2px; }
 @media print { .fst-bar, .fst-act, #finTermTip { display: none !important; } abbr.fin-term { border-bottom: 0; } }
 /* 폰 머리띠 — 붙어 다니는(sticky) 자리라 높을수록 보고서가 가립니다. 재어 보니 300px(화면의 36%).
-   인쇄 단추 셋(STEP 4 실행 일)은 「📂」 를 열 때만 섭니다 — 지운 것이 아니라 메뉴 안으로 (판 X685 · 6번) */
+   인쇄 단추 셋(STEP 4 실행 일)은 「📂」 를 열 때만 섭니다 — 지운 것이 아니라 메뉴 안으로 (판 X696 · 6번) */
 @media screen and (max-width: 980px) {
   body.tbm-shut #ultimate-print-buttons { display: none !important; }
   body.tbm-shut .report-kicker { display: none; }
@@ -1215,7 +1215,7 @@ abbr.fin-term { text-decoration: none; border-bottom: 1.5px dotted #3182F6; curs
   font-family: inherit; font-size: var(--t6,13px); font-weight: 900; cursor: pointer;
   background: #0F172A; color: #FFD66B; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #1B2740; }
-/* 🧩 쉬운 상담 (판 X683) — 발표 덱 단추와 같은 모양 · 파란 옷 */
+/* 🧩 쉬운 상담 (판 X694) — 발표 덱 단추와 같은 모양 · 파란 옷 */
 .dkm-btn.ez-btn { background: #1B64DA; color: #fff; box-shadow: 0 6px 16px rgba(49,130,246,.28); }
 .dkm-btn.ez-btn:hover { background: #1550B8; }
 .dkm-btn.nc-btn { background: #fff; color: #1B64DA; border: 1.5px solid #1B64DA; }
@@ -1853,7 +1853,7 @@ function finEmptyPaint(){
          진단서 인쇄(14장)가 다 들어 있습니다. 나머지 문은 「선배 도구」 로 작게, 메뉴는 「메뉴 전부 보기」 를 누르면 섭니다 */
       '<div class="fe-road"><b>🌱 신입 길 — 이것 하나로 끝까지</b><ol><li><b>쉬운 상담 14장</b> — 퀴즈로 고객과 같이 칸을 채워요</li>'+
       '<li><b>12~13장</b> — 고객에게 맞는 자료를 보여 드려요</li><li><b>14장</b> — 진단서를 인쇄해 드려요</li></ol><small>장마다 아래 띠에 「🗣 이렇게」 할 말이 떠요.</small></div>'+
-      '<div class="fe-b"><button type="button" class="fe-go" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X684 — STEP 1 이 첫 문 */
+      '<div class="fe-b"><button type="button" class="fe-go" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X695 — STEP 1 이 첫 문 */
       '<span class="fe-more">🧰 선배 도구</span>'+
       '<button type="button" class="fe-s fe-show" onclick="finShow()">📚 보여 줄 자료</button>'+   /* 판 X333 — 숫자가 비어도 늘 보이게 */
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
@@ -2027,7 +2027,7 @@ body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
 
   <div class="sb-scroll">
 
-    <!-- 판 X684 — 입력 칸도 상담 순서(목표 → 돈의 흐름 → 지키기·자산)로 묶었습니다.
+    <!-- 판 X695 — 입력 칸도 상담 순서(목표 → 돈의 흐름 → 지키기·자산)로 묶었습니다.
          칸은 하나도 안 바꾸고 자리만 옮겼습니다 — id · oninput 그대로라 계산은 같습니다. -->
     <div class="sb-grp"><b>1</b>나와 목표<em>누구이고, 은퇴 뒤 얼마가 필요한가</em></div>
     <!-- 기본 정보 -->
@@ -2323,10 +2323,10 @@ body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
              것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
            ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
              두 벌로 만들지 않습니다 (5번). -->
-      <!-- 🧩 쉬운 상담 14장 (판 X683) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
+      <!-- 🧩 쉬운 상담 14장 (판 X694) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
            「재무설계 계산기를 단순화 … 퀴즈를 통해 고객 팩트파인딩 … 발표덱도 재구성」 → 「a,b 같이」.
            ★ 여는 자는 apexOpenModal 하나 (5번) · 발표 덱 단추 옆에 선다(폰·컴퓨터 둘 다). -->
-      <!-- 🆕 새 재무설계 계산기 (판 X686) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
+      <!-- 🆕 새 재무설계 계산기 (판 X692) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
            목표 → 진단 → 처방 → 실행 네 걸음 한 창(재무설계/계산기.html). 이 계산기의 숫자를 그대로 들고 갑니다(ncUrl · 주소 · 서버 안 거침).
            옛 창은 지우지 않습니다 — 보시고 정하시면 바꿔 끼웁니다. 여는 자는 apexOpenModal 하나(5번) -->
       <button type="button" class="dkm-btn nc-btn" id="ncBtn" onclick="ncOpen()" title="새 재무설계 계산기 — 목표 · 진단 · 처방 · 실행 네 걸음 (이 계산기의 숫자를 그대로 들고 갑니다)">🆕 새 계산기</button>
@@ -2451,7 +2451,7 @@ body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
     </div>
 
     <!-- 8대 지출 컨설팅 -->
-    <div class="card fold" style="margin-bottom:12px"><!-- 판 X685 · 1,143px — 펴서 봅니다 -->
+    <div class="card fold" style="margin-bottom:12px"><!-- 판 X696 · 1,143px — 펴서 봅니다 -->
       <div class="card-hd"><div class="card-tag">8-PILLAR EXPENSE CONSULTING</div><div class="card-title">8대 지출 항목별 컨설팅<span class="fold-n">눌러서 펴기</span></div></div>
       <div class="card-body" id="eight-pillar"></div>
     </div>
@@ -2895,7 +2895,7 @@ function tbmInit(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tbmInit);
 else tbmInit();
 
-/* ══ 재무설계 4단계 — 목표 → 진단 → 처방 → 실행 (판 X684) ═══════════════════
+/* ══ 재무설계 4단계 — 목표 → 진단 → 처방 → 실행 (판 X695) ═══════════════════
    사장님 말씀 (2026-12-01) 「재무설계 계산기 안에 모든 내용을 재배치해야 하는데,
    전체적으로 재구성하고 만들어줘」 (그 앞 「단순화하고 쉽게 따라가서 … 퀴즈로 팩트파인딩
    … 솔루션 전달까지」).
@@ -3090,7 +3090,7 @@ function finStepRecommend(keys){
   finStepPaint();
 }
 
-/* ══ 어려운 말 풀이 (판 X685) — 사장님 말씀 「복잡하고 어려운 내용들을 쉽게」 ══════════
+/* ══ 어려운 말 풀이 (판 X696) — 사장님 말씀 「복잡하고 어려운 내용들을 쉽게」 ══════════
    보고서에 나오는 전문 용어를 화면마다 <b>처음 한 번</b> 점선으로 긋고, 누르면 쉬운 말이 뜹니다.
    글자는 하나도 안 바꿉니다(감싸기만) — 그래서 인쇄 · 다른 자가 읽는 글은 그대로입니다.
    ★ 한도 · 나이 · 개월 같은 숫자는 적지 않습니다 — 개정되면 바뀌는 값이라 (2번).
@@ -4472,7 +4472,7 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
     </div>
 
     <!-- 8대 지출 항목 컨설팅 요약 -->
-    <div class="card fold"><!-- 판 X685 — 표 하나, 펴서 봅니다 -->
+    <div class="card fold"><!-- 판 X696 — 표 하나, 펴서 봅니다 -->
       <div class="card-hd"><div class="card-tag">8-PILLAR ACTION GUIDE</div><div class="card-title">8대 지출 항목별 실행 가이드<span class="fold-n">눌러서 펴기</span></div></div>
       <div class="card-body">
         <table class="fc-table">
@@ -10173,7 +10173,7 @@ function apexPresent(track, presentMode){
   if(presentMode !== false) url += '&present=1';
   apexOpenModal(url);
 }
-/* 🧩 쉬운 상담 14장 (판 X683) — 재무설계/쉬운계산기_목업.html 을 이 창 위에 엽니다.
+/* 🧩 쉬운 상담 14장 (판 X694) — 재무설계/쉬운계산기_목업.html 을 이 창 위에 엽니다.
    그 화면은 같은 출처라 이 창의 finCore · finReady 를 그대로 부르고, 퀴즈 답을 이 창의
    같은 칸(s_target · s_nps · s_pen_acc …)에 적습니다 — 칸 짝은 그 화면의 EZ_FIN 한 표에만 있습니다(5번).
    닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
@@ -10197,7 +10197,7 @@ function ezDeckUrl(){
   q.push('grp='+encodeURIComponent('재무'));
   return EZ_DECK+(q.length?'?'+q.join('&'):'');
 }
-/* 🆕 새 계산기 (판 X686) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
+/* 🆕 새 계산기 (판 X692) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
 var NC_URL='재무설계/계산기.html';
 function ncUrl(){ var u=ezDeckUrl(), i=u.indexOf('?'); var q=(i<0?'':u.slice(i+1)).split('&').filter(function(x){ return x&&!/^grp=/.test(x); }); return NC_URL+(q.length?'?'+q.join('&'):''); }
 function ncOpen(){ apexOpenModal(ncUrl()); }
@@ -10429,7 +10429,7 @@ var KEY = 'apex_flow';
 var FLOW = { on:false, i:0, pain:'pension' };
 
 /* ④ 자리에 올 수 있는 것들 — 고객이 말한 통증 그대로.
-   판 X684 — 이 목록과 ①~③·⑤ 의 순서는 이제 <b>FIN_STEPS 한 표</b>에서 옵니다 (5번).
+   판 X695 — 이 목록과 ①~③·⑤ 의 순서는 이제 <b>FIN_STEPS 한 표</b>에서 옵니다 (5번).
    전에는 여기에 따로 적혀 있어, 위 메뉴 순서와 두 벌이었습니다.
    ①~③ = STEP 2 진단의 칸들 · ④ = STEP 3 처방 중 「why」 가 있는 칸 · ⑤ = STEP 4 의 첫 칸 */
 function stepOf(n){ for(var i=0;i<FIN_STEPS.length;i++) if(FIN_STEPS[i].n===n) return FIN_STEPS[i]; return {tabs:[]}; }
@@ -10680,7 +10680,7 @@ window.addEventListener('message', function(e){
 /* 바깥에서 부를 수 있게 — 부모 앱과 점검판이 쓴다 */
 window.apexFlow = {
   start:start, stop:stop, go:function(i){ start(i); },
-  /* 판 X684 — 쉬운 상담이 고른 처방 칸을 ④ 자리로 (켜지는 않습니다 — 상담자가 누릅니다) */
+  /* 판 X695 — 쉬운 상담이 고른 처방 칸을 ④ 자리로 (켜지는 않습니다 — 상담자가 누릅니다) */
   pain:function(p){ for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===p){ FLOW.pain=p; save(); paint(); return true; } return false; },
   state:function(){ return { on:FLOW.on, i:FLOW.i, pain:FLOW.pain, steps:steps() }; }
 };
@@ -12293,7 +12293,7 @@ function renderDollarSim(){
       '<b>5년납</b> · 계약일로부터 '+D.switchYear+'년('+D.switchAge+'세) 경과 후 주계약 해약환급금 전액 전환 기준. '+
       '제안서 원문 수치를 그대로 옮겼습니다.</div>'+
     card('STEP 1 · NOW','얼마를, 얼마 동안 넣습니까', s1, '제안서 기준 금액입니다')+
-    /* 판 X685 — 달러 네 걸음은 STEP 1 만 펴 두고 나머지는 접습니다(합쳐 1,600px) */
+    /* 판 X696 — 달러 네 걸음은 STEP 1 만 펴 두고 나머지는 접습니다(합쳐 1,600px) */
     card('STEP 2 · GAP','하루가 만드는 차이', s2, '', 1)+
     card('STEP 3 · PLAN',D.switchYear+'년째 갈림길 — 확정으로 둘까, 이율을 탈까', s3, '두 곡선을 같이 봅니다', 1)+
     card('STEP 4 · RESULT','전환한 뒤 쓸 수 있는 세 가지', s4, '', 1)+

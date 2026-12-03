@@ -69,7 +69,7 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(FP), '세율 숫
   /* 판 X687 — 10장을 새 계산기 창 안에 풀었습니다. 바로 가기는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
   const ff = f.frames().find(x => /%EA%B3%84%EC%82%B0%EA%B8%B0|계산기\.html/.test(x.url()));
   const shown = ff ? await ff.evaluate(() => ({ slide: (document.querySelector('#show section.cd') || {}).dataset ? document.querySelector('#show section.cd').dataset.slide : '', txt: (document.querySelector('#show') || {}).innerText || '' })) : {};
-  is(/계산기\.html/.test(fr) && /[?&]show=6/.test(fr) && /[?&]income=500/.test(fr) && shown.slide === '6' && /노후 빈칸/.test(shown.txt), '「노후」 를 누르면 새 계산기의 보여 주기가 그 장(7장)에서 계산기 숫자로 열린다 — ' + (shown.slide || '안 열림'));
+  is(/계산기\.html/.test(fr) && /[?&]show=6/.test(fr) && /[?&]income=500/.test(fr) && shown.slide === '6' && /노후 연금/.test(shown.txt), '「노후」 를 누르면 새 계산기의 보여 주기가 그 장(7장)에서 계산기 숫자로 열린다 — ' + (shown.slide || '안 열림'));
   await f.close();
   const over = [];
   for (const [w, h] of [[1366, 768], [1280, 720], [1024, 768], [1920, 1080], [1440, 900]]) {

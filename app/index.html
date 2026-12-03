@@ -21670,7 +21670,9 @@ var OS_FULL_MODES=['finance-mode','crm-mode','sangdam-mode','bohum-mode','pdel-m
                       멀쩡히 떠 있는데 눈에는 안 보인다. 바로 위 주석이 「여기 이름만
                       적으면 된다」 고 적어 두었는데, 칸을 만들면서 그 한 줄을
                       빠뜨린 것이다. check-stayput 이 이제 이것을 센다. */
-                   'onecmp-mode','educal-mode','insight-mode'];
+                   'onecmp-mode','educal-mode',
+                   /* 💼 돈의 전문가 상담 — app/fp-one.js 가 세우는 덮개 */
+                   'fpone-mode','insight-mode'];
 function osFullMode(on){
   var b=document.body,i;
   for(i=0;i<OS_FULL_MODES.length;i++)
@@ -22860,8 +22862,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-02 20:00';
-var APP_BUILD_NOTE='👵 <b>기고객도 빈칸 알림</b>(판 X682 · 사장님 고름 「기고객도 빈칸 알림」 · 고객 365일 명단에서 번호 없음 · 출생년도 없음 · 통화·만남 기록 없음 → 🛰 챙기는 중 빨간 줄 · 🤖 말풍선 · 시트 맨 위, 누르면 그분 고객 창 · 옛 서버라 칸을 안 읽어 왔으면 안 셈). 🏆 <b>3W 축하 배너 만들기</b>(판 X681 · 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」) — 도구 → 🏢 조직 관리 → 🏆 3W 축하 배너. 색 넷(네이비·와인·블랙골드·샴페인) · 3W 한 줄/두 줄 · 얼굴 위주 사진은 팔짱 상반신으로 합성(얼굴은 크기만 바뀌고 원본 그대로) · PNG 저장 · 카톡으로 보내기. 사진은 이 기기 안에서만 처리돼 서버로 가지 않아요. 바로 앞 판(이미 라이브): 🧭 상품전략기 12월 판 + 🧩 조합 빌더 다시(X680) · ⚠ 자비스가 고객 정보 빈칸을 알려 드려요(X676).';
+var APP_BUILD='2026-12-03 09:30';
+var APP_BUILD_NOTE='💼 <b>「재무&보장 상담자료」 맨 앞에 돈의 전문가 상담 58장 + 📄 화법 한 장 + 🎓 이해 교육</b>(판 X677 · X686 · 사장님 말씀 「자 이걸 이제 삽입해줘」 · 「재무설계 상담화법자료도 아주 자세하게 한장 붙이고, 이걸 자세하게 이해할수 있도록 설명하는 교육자료」 · 민수·준호 이야기 → 보험의 정의 → 돈의 자리 → 연금·세금 → 달러 · N 으로 대본 · 화법 한 장 = 묶음 11개마다 꼭 할 말·묻는 질문·고객 말 받기·조심 · 교육 = 왜 이 순서인가·개념 8·연습·확인 문제 · KB 보장분석 덱과 저장은 옆 단추로 그대로). 🎯 <b>빈칸을 미션 할 일에도</b>(판 X685 · 사장님 고름 「빈칸을 미션 할 일에도」 · 📞 전화·카톡 ← 번호 없음 · 🤝 약속 ← 약속 날짜·동네 없음 · ✍️ 기록 ← 계약일·연락 기록·출생년도·이름 없음 → 미션 줄 밑 빨간 한 줄 + 미션 시트 맨 위 명단, 「할 일 N건」 수는 그대로) · 📋 <b>빈칸을 단계별로</b>(판 X683 · 사장님 말씀 「이걸 분류해서 오늘 할일에 띄어서 연결 … 오늘이분? 거기에 맞추어서」 · 고객 정보 빈칸을 TA · AP · 증권전달 · PC · CS 칸에 「⚠ 빈칸 N」 으로 · 칸을 누르면 「지금 이분」 밑에 그 단계 빈칸 묶음 · 자비스 시트에 단계별 칩) · 👵 <b>기고객도 빈칸 알림</b>(판 X682 · 사장님 고름 「기고객도 빈칸 알림」 · 고객 365일 명단에서 번호 없음 · 출생년도 없음 · 통화·만남 기록 없음 → 🛰 챙기는 중 빨간 줄 · 🤖 말풍선 · 시트 맨 위, 누르면 그분 고객 창 · 옛 서버라 칸을 안 읽어 왔으면 안 셈). 🏆 <b>3W 축하 배너 만들기</b>(판 X681 · 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」) — 도구 → 🏢 조직 관리 → 🏆 3W 축하 배너. 색 넷(네이비·와인·블랙골드·샴페인) · 3W 한 줄/두 줄 · 얼굴 위주 사진은 팔짱 상반신으로 합성(얼굴은 크기만 바뀌고 원본 그대로) · PNG 저장 · 카톡으로 보내기. 사진은 이 기기 안에서만 처리돼 서버로 가지 않아요. 바로 앞 판(이미 라이브): 🧭 상품전략기 메리츠 통합2대질환진단비 약관(X684) · 🧭 상품전략기 12월 판 + 🧩 조합 빌더 다시(X680) · ⚠ 자비스가 고객 정보 빈칸을 알려 드려요(X676).';
 
 
 
@@ -28068,12 +28070,19 @@ function utpBagOpen(){
 function renderFpDeck(){
   fpCss();
   var h='<div class="card"><div class="card-body">'+
-    '<div class="btn-row"><button class="btn btn-primary" onclick="fpDeckOpen()">상담 화면 열기</button>'+
+    '<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen()">💼 돈의 전문가 상담 열기</button>'+
+    '<button class="btn btn-ghost" onclick="fpOneOpen(\'talk\')">📄 화법 한 장</button>'+
+    '<button class="btn btn-ghost" onclick="fpOneOpen(\'edu\')">🎓 이해 교육</button>'+
+    '<button class="btn btn-ghost" onclick="fpDeckOpen()">KB 보장분석 덱</button>'+
     '<button class="btn btn-ghost" onclick="go(\'fp_talk\')">실전화법서</button>'+
     '<button class="btn btn-ghost" onclick="go(\'finance\')">재무설계 계산기</button>'+
-    '<button class="btn btn-ghost" onclick="fpDeckNewTab()">새 탭에서</button></div>'+
-    '<div class="notice">고객 앞에서 여는 화면입니다. 열기 전에 <b>설계사 프로필</b>을 한 번만 채워 두면 '+
-    '다음부터 그대로 뜹니다. 상담이 끝나면 화면 왼쪽 아래 <b>저장</b>을 눌러 고객 파일로 남기세요.</div>'+
+    '<button class="btn btn-ghost" onclick="fpOneNewTab()">새 탭에서</button></div>'+
+    '<div class="notice"><b>💼 돈의 전문가 상담</b> — 한 세트 58장(민수·준호 이야기 → 보험의 정의 → 돈의 자리 → 연금·세금 → 달러). '+
+    '화면에서 <b>N</b> 을 누르면 대본이 열리고, 장마다 <b>⚠ 조심 · 📌 알기</b>가 맨 위에 있습니다. 고객 숫자는 그 덱 안에만 남고 서버로 가지 않습니다.</div>'+
+    '<div class="notice"><b>📄 화법 한 장 · 🎓 이해 교육</b> — 화법 한 장은 58장을 묶음 11개로 줄여 <b>꼭 할 말 · 묻는 질문 · 고객 말 받기 · 조심</b>과 외울 숫자 · 하지 말 것 · 바꿔 말하기를 모은 설계사용 정리입니다(상담 전 5분). '+
+    '이해 교육은 왜 이 순서인지 · 꼭 알아야 할 개념 8가지 · 연습법 · 확인 문제를 담은 교육 자료입니다. 둘 다 고객 앞에 띄우지 않습니다 — 덮개 아래 <b>덱 · 화법 · 교육</b> 으로 오갑니다.</div>'+
+    '<div class="notice"><b>KB 보장분석 덱</b> — KB 보장분석 PDF 를 읽어 보여 주는 화면입니다. 열기 전에 <b>설계사 프로필</b>을 한 번만 채워 두면 '+
+    '다음부터 그대로 뜹니다. 상담이 끝나면 화면 왼쪽 아래 <b>저장</b>을 눌러 고객 파일로 남기세요(아래 「저장한 상담」 은 이 덱 것입니다).</div>'+
     '</div></div>';
 
   h+='<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">⏱️</span>60분 흐름</div>'+
@@ -28113,7 +28122,8 @@ function renderFpDeck(){
     '확정되지 않은 수익률·환급률을 단정해서 말하지 않습니다. (금융소비자보호법)</div>'+
     '</div></div>';
   return osPage('재무','재무&보장 상담자료',
-    'KB 보장분석 PDF 를 읽어 <b>지금 보장 → 빈자리 → 노후</b>까지 한 번에 보여 줍니다. '+
+    '<b>💼 돈의 전문가 상담</b>(58장)으로 고객 앞에서 이야기를 풀고, '+
+    'KB 보장분석 PDF 가 있으면 <b>KB 보장분석 덱</b>으로 <b>지금 보장 → 빈자리 → 노후</b>까지 한 번에 보여 줍니다. '+
     '고객정보 칸을 채우면 <b>퇴직금·주택연금</b>이 그 자리에서 나오고, '+
     '끝나면 그대로 고객 파일로 남아 <b>재무설계 계산기</b>로 넘어갑니다.',h);
 }
@@ -94118,6 +94128,7 @@ try{osNoticeLoad();}catch(e){}
 <script src="apex-ac90auto.js?v=20261125a"></script>
 <!-- ✏️ 판 X625 — 🧰 도구 메뉴를 내 마음대로(묶음 옮기기 · 내 묶음 · 🙈 빼기) · 도구 함수 뒤에 싣습니다 -->
 <script src="tlp-my.js?v=20261129a"></script>
+<script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 </body>
 </html>

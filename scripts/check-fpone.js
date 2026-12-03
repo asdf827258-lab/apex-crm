@@ -1,0 +1,73 @@
+/* 💼 <b>돈의 전문가 상담</b> — 「재무&보장 상담자료」 맨 앞 단추가 합본 58장을 제 덮개로 여나 ·
+   KB 보장분석 덱과 그 저장 · 계산기 연결은 그대로인가.
+
+   판 X677 · 사장님 말씀 2026-12-02 「자 이걸 이제 삽입해줘」
+   (돈의 전문가 한 세트 합본 → CRM 재무&보장 상담자료 칸 · 합본 58장)
+
+   ★ 몸(app/재무설계/돈의전문가_한세트합본.html)은 이 저장소에서 만들지 않습니다.
+     사장님 PC 의 코드\재무상담PPT\build.py 가 뽑은 것을 그대로 옮겨 놓습니다.
+   ★ KB 덱의 틀(#fpDeckFrame)은 💾 저장 · 🧮 계산기 자동 전달 · 이어서 가 물고 있습니다.
+     그 주소(FP_DECK_URL)를 합본으로 바꾸면 셋이 조용히 깨집니다 — [2] 가 지킵니다.
+
+   ── 보는 것 ─────────────────────────────────────────────────
+     [1] 덮개 — 맨 앞 단추 · fp-one.js 를 부름 · 덮개 이름이 OS_FULL_MODES 에 · ESC · 주소가 실제 파일
+     [2] KB 덱 그대로 — FP_DECK_URL 이 KB 덱 · KB 덱 단추가 남음 · 「저장한 상담」 카드가 남음
+     [3] 쪽 — noindex(설계사 대본에 소식지 숫자 주의 줄이 있음) · 58장 · 서버로 보내는 요청 없음
+   브라우저를 안 띄웁니다 — 몇 초면 끝납니다.                                   */
+const fs = require('fs'), path = require('path');
+const ROOT = process.cwd();
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const sec = (t) => console.log('\n' + t);
+
+const SRC = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+const JSP = path.join(ROOT, 'app/fp-one.js');
+const JS = fs.existsSync(JSP) ? fs.readFileSync(JSP, 'utf8') : '';
+
+console.log('💼 돈의 전문가 상담 (판 X677)');
+
+sec('[1] 맨 앞 단추가 합본을 제 덮개로 연다');
+const fd = SRC.slice(SRC.indexOf('function renderFpDeck(){'), SRC.indexOf('function osFpDeckAfterRender('));
+is(fd.length > 100, 'renderFpDeck 를 찾았다');
+is(/<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen\(\)">💼 돈의 전문가 상담 열기<\/button>/.test(fd), '첫 단추(파란 단추)가 <b>💼 돈의 전문가 상담 열기</b>다');
+is(/<script src="fp-one\.js\?v=[^"]+"><\/script>/.test(SRC), 'index.html 이 fp-one.js 를 부른다');
+is(JS.length > 0, 'app/fp-one.js 가 있다');
+is(/var OS_FULL_MODES=\[[^\]]*'fpone-mode'/.test(SRC), '덮개 이름(fpone-mode)이 OS_FULL_MODES 에 있다 — 빠지면 다른 화면으로 옮겨도 덮고 있습니다');
+is(/osFullMode\('fpone-mode'\)/.test(JS), 'fpOneOpen 이 osFullMode 로 연다');
+is(/Escape[\s\S]{0,80}fpone-mode[\s\S]{0,40}exitFpOne\(\)/.test(JS), 'ESC 로 닫힌다');
+is(/exitFpOne\(\);go\(\\'home\\'\)">← 워크스페이스/.test(JS), '「← 워크스페이스」 단추가 있다');
+const um = JS.match(/var URL='([^']+)'/);
+is(!!um && fs.existsSync(path.join(ROOT, 'app', um[1])), '주소가 실제 파일이다 — ' + (um ? 'app/' + um[1] : '(없음)'));
+is(!/fpDeckFrame/.test(JS.replace(/\/\*[\s\S]*?\*\//g, '')), 'KB 덱의 틀(#fpDeckFrame)을 건드리지 않는다');
+
+sec('[2] KB 보장분석 덱과 저장 · 계산기 연결은 그대로');
+is(/var FP_DECK_URL='상담자료\/KB보장분석\.html';/.test(SRC), 'FP_DECK_URL 은 여전히 KB 덱이다 (💾 저장 · 🧮 자동 전달 · 이어서 가 이 틀을 씁니다)');
+is(/onclick="fpDeckOpen\(\)">KB 보장분석 덱<\/button>/.test(fd), '「KB 보장분석 덱」 단추가 남아 있다');
+is(/저장한 상담/.test(fd) && /fpRepHtml\(\)/.test(fd), '「저장한 상담」 카드가 남아 있다');
+
+sec('[3] 쪽이 성하다');
+const PAGE = um ? path.join(ROOT, 'app', um[1]) : '';
+const H = PAGE && fs.existsSync(PAGE) ? fs.readFileSync(PAGE, 'utf8') : '';
+is(H.length > 200000, '합본이 있다 (' + Math.round(H.length / 1024) + 'KB)');
+is(/<meta name="robots" content="noindex,nofollow">/.test(H), '<b>noindex</b> — 설계사 대본에 소식지 숫자 주의 줄이 들어 있습니다');
+const n = (H.match(/\badd\(\{/g) || []).length;
+is(n >= 40, '장 만드는 줄 ' + n + '개 (40 밑이면 잘못 옮긴 것)');
+is(!/\bfetch\(|XMLHttpRequest|supabase/i.test(H), '서버로 보내는 요청이 없다 — 고객 숫자는 그 덱(localStorage) 안에만 남습니다');
+
+sec('[4] 📄 화법 한 장 · 🎓 이해 교육 (판 X686)');
+is(/onclick="fpOneOpen\(\\'talk\\'\)">📄 화법 한 장<\/button>/.test(fd), '「📄 화법 한 장」 단추가 있다');
+is(/onclick="fpOneOpen\(\\'edu\\'\)">🎓 이해 교육<\/button>/.test(fd), '「🎓 이해 교육」 단추가 있다');
+is(/data-k="deck"[\s\S]{0,80}data-k="talk"[\s\S]{0,80}data-k="edu"/.test(JS), '덮개 아래 막대에서 덱 · 화법 · 교육을 오간다');
+[['talk', '돈의전문가_상담화법_한장.html', ['꼭 할 말', '고객 말 받기', '외울 숫자', '바꿔 말하기']],
+ ['edu', '돈의전문가_이해교육.html', ['왜 이 순서인가', '꼭 알아야 할 개념 8가지', '연습하는 법', '확인 문제']]].forEach(function (x) {
+  is(JS.indexOf("'재무설계/" + x[1] + "'") > 0, x[0] + ' 주소가 fp-one.js 에 있다');
+  const P = path.join(ROOT, 'app/재무설계', x[1]);
+  const T = fs.existsSync(P) ? fs.readFileSync(P, 'utf8') : '';
+  is(T.length > 30000, x[1] + ' 이 있다 (' + Math.round(T.length / 1024) + 'KB)');
+  is(/<meta name="robots" content="noindex,nofollow">/.test(T) && /data-theme="light"/.test(T), x[1] + ' — noindex · 흰색 고정');
+  is(x[2].every(function (w) { return T.indexOf(w) > 0; }), x[1] + ' — 큰 칸(' + x[2].join(' · ') + ')이 다 있다');
+  is(!/\bfetch\(|XMLHttpRequest|supabase/i.test(T), x[1] + ' — 서버로 보내는 요청이 없다');
+});
+
+console.log('\n' + (bad ? '✗ ' + bad + '곳 어긋남' : '✓ 모두 맞음'));
+process.exit(bad ? 1 : 0);
