@@ -376,7 +376,7 @@ function bzHtml(){
     (typeof bkTop==='function'
       ? bkTop('brain')
       : '<h2>🧠 윤시현의 두뇌<span class="r"><button class="mini" onclick="closePanel()">닫기</button></span></h2>')+
-    /* 보기 바꾸기는 붙박이 줄 밖 — 판 X711 (ba.html 의 그 까닭과 같습니다) */
+    /* 보기 바꾸기는 붙박이 줄 밖 — 판 X717 (ba.html 의 그 까닭과 같습니다) */
     '<div class="bk-sw noprint"><button class="mini" onclick="bzSet(\'full\')">📚 전체 두뇌 보기</button></div>'+
     '<div class="bz-tabs">'+[['go','🎓 따라하기'],['pol','📋 보험 하나씩'],['q','💬 고객이 이렇게 말하면'],['prac','🎭 연습 · 교재']].map(function(t){
       return '<button class="'+(tb===t[0]?'on':'')+'" onclick="bzTabSet(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>'+
@@ -385,7 +385,7 @@ function bzHtml(){
 }
 
 (function(){var st=document.createElement('style');st.textContent=[
-/* ══ 빛깔 — <b>제 색을 안 가집니다</b> (판 X711) ══════════════════════════
+/* ══ 빛깔 — <b>제 색을 안 가집니다</b> (판 X717) ══════════════════════════
    ⚠ 여기 있던 열여섯 색은 <b>이 파일만의 사설 테마</b>였습니다. 그래서 사장님의
      두뇌 화면은 앱의 나머지와 <b>파랑·초록·빨강·주황·보라가 전부 다른 색</b>이었습니다 —
        파랑 #3182F6 / 글자파랑 #1B64DA 는 같았지만,
@@ -401,7 +401,7 @@ function bzHtml(){
 /* ⚠ 처음에 네 강조색을 <b>밝은 쪽</b>(--gr · --rd · --or · --pu)으로 돌렸다가
    check-babrainq 가 울었습니다 — 해지 칩이 <b>대비 5.3 → 4.41</b> 로 떨어졌습니다
    (#DC2626 글자를 #FEF2F2 옅은 빨강 위에 올린 탓). 전보다 안 읽히게 만든 것입니다.
-   ★ 이 파일에서 네 색은 거의 다 <b>옅은 칸 위의 글자</b>입니다. 그래서 판 X711 이
+   ★ 이 파일에서 네 색은 거의 다 <b>옅은 칸 위의 글자</b>입니다. 그래서 판 X717 이
      :root 로 올려 둔 <b>진한 쪽</b>을 가리킵니다 — 재어 보니 7.5~8.6 입니다.
      값은 여전히 <b>한 곳</b>(ba.html :root)에서 옵니다 (5번 · 8번). */
 '.bz{--tb:var(--bl);--tb2:var(--bl2);--tbd:var(--blt);--tt:var(--nv);--ts:var(--gyd);--tc:var(--gy);--tl:var(--ln);--tg:var(--bg);--tgr:var(--t-pos-d);--tgr2:var(--gr2);--trd:var(--t-neg-d);--trd2:var(--rd2);--tor:var(--t-warn-d);--tor2:var(--or2);--tpu:var(--t-pur-d);--tpu2:var(--pu2)}',

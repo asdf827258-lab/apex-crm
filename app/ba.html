@@ -42,7 +42,7 @@
     그리고 색 구분 선으로 칸을 제대로 구분해서 각자 하는일을 다르게 하고싶어」) ══
     ★ 값은 <b>사장님 토스판 시안(docs/토스판_사본.html)</b>에 적힌 <b>열아홉 가지 그대로</b>입니다 —
       이름도 값도 지어내지 않았습니다. 본체(app/index.html)가 쓰는 그 토큰과 같아, 두 화면이 한 색을 씁니다 (5번).
-    ★ <b>그 아래 넷(--t-*-d)은 시안에 없어 본체에서 빌려 온 값입니다</b> (판 X711).
+    ★ <b>그 아래 넷(--t-*-d)은 시안에 없어 본체에서 빌려 온 값입니다</b> (판 X717).
       시안에는 진한 쪽이 <b>--t-point-d 하나뿐</b>인데, 이름표 알약은 <b>옅은 칸 위에 글자</b>로
       앉으므로 나머지 빛깔에도 진한 쪽이 있어야 대비 4.5 를 넘깁니다.
       넷 다 <b>본체(app/index.html)가 이미 쓰는 색</b>입니다 — 세어 보았습니다:
@@ -73,7 +73,7 @@
  --t-warn:var(--e-ora-p);--t-warn-l:var(--e-tint2);
  --t-neg:var(--e-ink);--t-neg-l:var(--e-panel);
  --t-pur:var(--e-ink2);--t-pur-l:var(--e-line2);
- /* 글자용 진한 쪽 — 시안에 없는 넷 (판 X711 · 위 머리글 참고) */
+ /* 글자용 진한 쪽 — 시안에 없는 넷 (판 X717 · 위 머리글 참고) */
  --t-pur-d:var(--e-ink);--t-warn-d:var(--e-ora-d);--t-pos-d:var(--e-sub);--t-neg-d:var(--e-ink);
 --dkb:var(--e-ora);--dkb2:var(--e-ora-d);--dkm:var(--e-ora);--dkg:#F2F2F2;
  /* ══ 🟧 편집판 색 (판 X713 · 사장님 말씀 2026-12-03 「색상 디자인을 참조해서
@@ -411,7 +411,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .card.jb-next {--jb:var(--t-pos);  --jbl:var(--t-pos-l);  --jbk:var(--t-pos-d);--jbn:"다음"}
 .card.jb-bad  {--jb:var(--t-neg);  --jbl:var(--t-neg-l);  --jbk:var(--t-neg-d);--jbn:"탈"}
 
-/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 한 벌 옷으로 (판 X711) ═══════════════
+/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 한 벌 옷으로 (판 X717) ═══════════════
    사장님 말씀 (2026-12-03) 「<b>윤시현의 두뇌 보장분석 기준 전부 디자인 갈아엎어서
    처음부터 다시 만들어</b>」.
 
@@ -436,7 +436,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 /* ── <b>번호 01~06</b> (판 X713) ────────────────────────────────
    사장님께서 두 번 「AI가 만든 티」 라고 하셨습니다. 시안을 다시 재어 보니,
    시안은 갈래를 <b>빛깔로 가르지 않았습니다</b> — 주황 <b>번호 01~07</b> 로 갈랐습니다.
-   빛깔 여섯은 제가 판 X711 에 고른 것이고, 무지개는 지금 여섯이지만
+   빛깔 여섯은 제가 판 X717 에 고른 것이고, 무지개는 지금 여섯이지만
    칸이 하나 늘면 일곱째 빛깔을 또 지어내야 합니다. 번호는 그럴 일이 없습니다.
    ★ 띄는 <b>조용한 회색/검정</b> 으로 낮추고, <b>번호만 검정 네모에 주황</b> 입니다 —
      시안의 머리띄 그대로입니다. 낱말(말 · 진단 …)은 그대로 둡니다 —
@@ -479,7 +479,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .bk-jump button:hover,.gd2-jump button:hover,.kjjump a:hover{background:var(--jbl,var(--e-tint2));border-color:var(--jb,var(--e-tint))}
 .bk-jump button b,.kjjump a b{font-size:var(--t6);font-weight:800;color:var(--jbk,var(--gy))}
-/* ⚠ <b>「이 고객」 표시를 붙여 놓고 그 옷을 안 만들었습니다</b> (판 X711).
+/* ⚠ <b>「이 고객」 표시를 붙여 놓고 그 옷을 안 만들었습니다</b> (판 X717).
    bkJump 가 👥 연령대별 기준에서 이 고객 구간에 class="on" 을 달아 주는데, 여기
    규칙이 없어 <b>다른 칩과 똑같이</b> 섰습니다 — 전에는 그 자리에 구간 색을 칠하고
    있었으니 <b>제가 없앤 것</b>입니다. 컴퓨터 화면을 찍어 보고 알았습니다 (1번).
@@ -1710,7 +1710,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
    종이는 접을 수가 없습니다. */
 .apwrap{margin-bottom:14px}
 .aptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
-/* ★ 판 X711 — 이 넷이 <b>39px</b> 였습니다(손가락 바닥 44px). 👥 연령대별 기준
+/* ★ 판 X717 — 이 넷이 <b>39px</b> 였습니다(손가락 바닥 44px). 👥 연령대별 기준
    담보안 탭입니다 — check-bafit 은 만들기 화면만 보므로 못 봤습니다 (0-2번). */
 .aptb{appearance:none;border:1px solid var(--ln);background:#fff;border-radius:var(--r3,7px);min-height:44px;
  padding:7px 13px;font:inherit;font-size:var(--t6);font-weight:800;color:var(--gy);cursor:pointer}
@@ -2614,7 +2614,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .kjn .kjp{background:var(--or2);color:var(--or)}
 .kja{font-size:var(--t6);font-weight:700;color:var(--gyd);background:var(--bg);
  border-radius:var(--r3,7px);padding:7px 9px;margin-bottom:8px}
-/* ══ 이름표는 <b>줄을 먹지 않습니다</b> — 글 앞에 알약으로 (판 X711) ══════════
+/* ══ 이름표는 <b>줄을 먹지 않습니다</b> — 글 앞에 알약으로 (판 X717) ══════════
    ⚠ 여기 있던 것은 <b>display:block · 11.5px</b> 였습니다. 그래서 담보마다
      「약관에서 보는 범위 / 무엇인가 / 왜 필요한가 / 어떻게 나오나 / 확인할 것」
      이름표가 <b>저마다 제 줄을 차지</b>했습니다 — 담보 한 장에 줄이 열이고,
@@ -2716,7 +2716,7 @@ table.agcmp td.anq{font-weight:700;color:var(--e-ora-d)}
 .acore{margin:11px 0;border:1px solid var(--ln);border-radius:var(--r3,7px);padding:10px 12px;background:#fff}
 .acore>.al{margin-bottom:7px}
 .ac{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px}
-/* 번호 동그라미 — 11.5px 는 바닥 아래라 13px 로 올리고 동그라미도 22px 로 (판 X711) */
+/* 번호 동그라미 — 11.5px 는 바닥 아래라 13px 로 올리고 동그라미도 22px 로 (판 X717) */
 .ac .acn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;color:#fff;font-size:var(--t6);
  font-weight:800;text-align:center;line-height:22px;margin-top:1px}
 .ac b{display:block;font-size:var(--t5);font-weight:800;color:var(--nv)}
@@ -2876,7 +2876,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
          이 화면은 PDF 를 읽을 때만 썼습니다. 보이는 자리를 만듭니다 (5번). -->
   <div class="bar2 noprint" id="baDocBar">
     <span class="b2l">📚 보는 자료</span>
-    <!-- 🧠 두뇌 · 기준 선반 여섯 — <b>BK_SHELF 표에서</b> 세웁니다 (판 X711 · 5번).
+    <!-- 🧠 두뇌 · 기준 선반 여섯 — <b>BK_SHELF 표에서</b> 세웁니다 (판 X717 · 5번).
          여기 손으로 적어 두면 표와 어긋납니다 — 실제로 어긋나 있었습니다. -->
     <span id="bkShelfBtns"></span>
     <!-- 🙋 이 메뉴 옆 말풍선 — 지금 어느 자료를 펴면 좋은지 (판 X712) -->
@@ -4525,7 +4525,7 @@ function kbApply(K,fname){
     person:(K.person&&K.person.name)||''};
   save();render();
 }
-/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 적는 자리는 <b>여기 하나</b> (판 X711) ══
+/* ══ 🧠 <b>두뇌 · 기준 선반</b> — 여섯 칸을 적는 자리는 <b>여기 하나</b> (판 X717) ══
    전에는 손으로 적힌 자리가 <b>셋</b>이었습니다 — 위 큰 단추 여섯 줄 · 아래 띠 단추
    여섯 줄 · 패널마다 제 머리글. 하나를 늘리면 셋을 다 고쳐야 하고, 실제로 낱말이
    어긋나 있었습니다(아래 띠는 📗 담보 사전을 「📖 표준 담보」 라고 불렀습니다).
@@ -4617,7 +4617,7 @@ function bkMiniBtns(){return BK_SHELF.map(function(x){
   return '<button class="mini'+(S.panel===x.k?' on':'')+'" onclick="bkGo(\''+x.k+'\')">'+
     x.ic+' '+esc(x.t)+'</button>';}).join('');}
 function bkShelfFill(){var e=document.getElementById('bkShelfBtns');if(e)e.innerHTML=bkShelfBtns();}
-/* ⚠ 여기에 <b>선반 띠(여섯 칸을 다시 세우는 줄)</b>를 만들었다가 <b>걷어냈습니다</b> (판 X711).
+/* ⚠ 여기에 <b>선반 띠(여섯 칸을 다시 세우는 줄)</b>를 만들었다가 <b>걷어냈습니다</b> (판 X717).
    화면을 찍어 보니 위 「📚 보는 자료」 띠에 <b>이미 여섯이 서 있는데</b> 패널 안에 똑같은
    여섯을 또 세워, 한 화면에 <b>같은 목록이 둘</b>이었습니다 (5번). 눈으로 보고 알았습니다.
    ★ 대신 <b>패널 제목 줄을 붙박이</b>로 했습니다 — 37,000px 를 내려가도 「📗 담보 사전 [범위]」
@@ -4786,7 +4786,7 @@ function sideHtml(){
     '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+
       '<button class="mini'+(S.panel==='raw'?' on':'')+'" onclick="showPanel(\'raw\')">📋 읽은 값 표로</button>'+
       '<button class="mini'+(S.panel==='pay'?' on':'')+'" onclick="showPanel(\'pay\')">💰 납입내역</button>'+
-      /* 🧠 두뇌 · 기준 선반 여섯 — <b>표에서</b> (판 X711 · 5번). 손으로 적어 두었더니
+      /* 🧠 두뇌 · 기준 선반 여섯 — <b>표에서</b> (판 X717 · 5번). 손으로 적어 두었더니
          이 띠만 📗 담보 사전을 <b>「📖 표준 담보」</b> 라고 다른 이름으로 불렀습니다 —
          같은 칸인데 이름이 둘이면 사장님은 <b>다른 화면인 줄</b> 압니다 (1번). */
       bkMiniBtns()+'</div></div>';
@@ -11043,7 +11043,7 @@ function nxCss(){
 if(INFRAME)baPost({type:'apexBaReady'});
 
 
-S=load();render();bkShelfFill();bkBarH();bmTalk();   /* 🧠 두뇌·기준 선반 단추를 BK_SHELF 에서 세우고, 도구 띠 높이를 잰다 (판 X711) */
+S=load();render();bkShelfFill();bkBarH();bmTalk();   /* 🧠 두뇌·기준 선반 단추를 BK_SHELF 에서 세우고, 도구 띠 높이를 잰다 (판 X717) */
 </script>
 </body>
 </html>
