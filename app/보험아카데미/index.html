@@ -579,6 +579,7 @@ td:first-child{font-weight:600;color:var(--ink)}
 <script src="data1.js?v=20260827i"></script>
 <script src="data2.js?v=20260827i"></script>
 <script src="practice.js?v=20260828a"></script>
+<script src="books.js?v=20261204a"></script>
 <script src="host-link.js?v=20260827j"></script>
 <script>
 (function(){
@@ -2624,6 +2625,7 @@ function route(){
       if(ok){ stepDone(1); stepDone(2); setMsg('ok','이미 연결돼 있습니다. 팀원 점수가 자동으로 모입니다.'); }
       else setMsg('no','아직 서버가 설정되지 않았습니다 — '+esc(SYNC.state.msg));
     }); }
+  else if(window.BOOKS && BOOKS[id]){ v.innerHTML = bkView(id); }   /* 실전 교과서 네 권 TA · AP · PC · CS — books.js (판 X712) */
   else { location.hash = C[0].id; return; }
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){
     a.classList.toggle('on', a.dataset.id===id);
