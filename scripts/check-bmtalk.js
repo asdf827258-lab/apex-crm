@@ -109,7 +109,13 @@ const srv = http.createServer((rq, rs) => {
        자보다 나쁩니다 (8번). <b>자료를 부르는 것만</b> 셉니다. */
     await pg.route('**://**', (r) => { const u = r.request().url();
       if (u.indexOf('127.0.0.1:' + port) >= 0) return r.continue();
-      if (!/\.(woff2?|ttf|otf|css)(\?|$)/i.test(u)) out.push(u.slice(0, 60));
+      /* ⚠ 판 X718 — 글꼴 주소를 <b>확장자</b>로만 걸러 두었는데, 구글 폰트는
+         「/css2?family=…」 라 <b>css2</b> 입니다(확장자가 아닙니다). 그래서 제목 명조를
+         받는 주소가 「바깥 부름」 으로 걸렸습니다 — 앱이 아니라 자가 틀린 것입니다 (8번).
+         ★ 넓히되 <b>느슨하게는 안 합니다</b> — 글꼴 두 주소만 더 받고, 그 밖의
+           바깥 부름은 여전히 그대로 걸립니다. 돈의길 덱이 쓰는 바로 그 주소입니다. */
+      const FONTSRV = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//i;
+      if (!FONTSRV.test(u) && !/\.(woff2?|ttf|otf|css)(\?|$)/i.test(u)) out.push(u.slice(0, 60));
       return r.abort(); });
     await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
     await pg.waitForTimeout(1200);

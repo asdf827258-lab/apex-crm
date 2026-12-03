@@ -13,6 +13,14 @@
 <meta name="color-scheme" content="light"/>
 <title>보장 전·후 만들기 — APEX YUN PRO</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 🟣 판 X718 · <b>부드럽고 예쁜 글씨체</b> — 제목에만 얹는 명조입니다.
+     사장님 말씀 (2026-12-03) 「<b>부드럽고 예쁜 글씨체</b>」.
+     ★ 돈의길 덱(app/재무설계/돈의전문가_한세트합본.html)이 받는 <b>그 글꼴, 그 주소</b>
+       입니다 — 새로 고르지 않았습니다. 무게도 그 덱과 같이 600·700 둘만 받습니다.
+     ★ 못 받아 오면 조용히 'Nanum Myeongjo' → 시스템 명조로 섭니다(display=swap).
+       글씨체 하나 때문에 화면이 비면 안 됩니다.                              -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <!-- 🎨 토스판 한 벌 — 토큰과 .t- 클래스는 app/ui.css <b>한 곳</b>에만 있습니다 (CLAUDE.md 5번) -->
 <link rel="stylesheet" href="ui.css">
 <style>
@@ -69,13 +77,19 @@
  --t-bg:var(--e-bg);--t-card:var(--e-card);--t-ink:var(--e-ink);--t-line:var(--e-line);
  --t-sub:var(--e-sub);--t-sub2:var(--e-mute);
  --t-point:var(--e-ora);--t-point-l:var(--e-tint);--t-point-d:var(--e-ora-d);
- --t-pos:var(--e-ora-d);--t-pos-l:var(--e-bg);
- --t-warn:var(--e-ora-p);--t-warn-l:var(--e-tint2);
- --t-neg:var(--e-ink);--t-neg-l:var(--e-panel);
- --t-pur:var(--e-ink2);--t-pur-l:var(--e-line2);
+ /* 판 X718 — 띠 일곱이 <b>덱의 상태색</b>을 가리킵니다. 칸 채움은 덱 값,
+    글씨(--t-*-d)는 같은 색조의 짙은 쪽입니다 (바로 위 네 갈래와 한 벌 · 5번). */
+ --t-pos:#2E7D64;--t-pos-l:var(--gr2);
+ --t-warn:#C98A2B;--t-warn-l:var(--or2);
+ --t-neg:#C8463D;--t-neg-l:var(--rd2);
+ /* ⚠ 처음에 --t-pur 를 navy2 로 두었더니, 그 갈래의 칸에서 띠가 <b>navy2 → navy2</b>
+    가 되어 <b>그라데이션이 사라졌습니다</b>(재어 보니 두 끝이 같은 색이었습니다).
+    띠 아래끝이 navy2 라서 그렇습니다 — 갈래 색이 거기와 같으면 안 됩니다.
+    저장소에 있는 짙은 보라 #5B21B6(20곳)로 바꿉니다. 일곱이 여전히 서로 다릅니다. */
+ --t-pur:#5B21B6;--t-pur-l:#F5F3FF;
  /* 글자용 진한 쪽 — 시안에 없는 넷 (판 X717 · 위 머리글 참고) */
- --t-pur-d:var(--e-ink);--t-warn-d:var(--e-ora-d);--t-pos-d:var(--e-sub);--t-neg-d:var(--e-ink);
---dkb:var(--e-ora);--dkb2:var(--e-ora-d);--dkm:var(--e-ora);--dkg:#F2F2F2;
+ --t-pur-d:var(--e-ink);--t-warn-d:var(--or);--t-pos-d:var(--gr);--t-neg-d:var(--rd);
+--dkb:var(--e-ora);--dkb2:var(--e-ora-d);--dkm:var(--e-ora);--dkg:var(--e-soft);
  /* ══ 🟧 편집판 색 (판 X713 · 사장님 말씀 2026-12-03 「색상 디자인을 참조해서
     웹사이트 꾸민것처럼 예쁘게 만들어서 해줘 <b>전체적인 테마를</b>」) ════════
     ★ 값은 사장님이 주신 PDF(미리비즈 트렌드 보고서 9쪽)에서 <b>점 116만 개를 세어</b>
@@ -98,17 +112,58 @@
     ★ <b>선도 한 계단 연하게</b> — #C9C9C9 → #DBDBDB(편집판 시안에 1.51% 있는 값).
       ⚠ 다만 <b>적는 칸의 테두리는 안 낮춥니다</b> — 거기는 칸이 어디서 끝나는지가
       보여야 해서(check-baed [5] 대비 3) --e-ink2 그대로입니다.                     */
- --e-ora:#FF7B0F;--e-ora-p:#DF6B0D;--e-ora-l:#F6A05A;--e-ora-ll:#EEC09A;--e-ora-d:#A54F09;
- --e-ink:#191F28;--e-ink2:#292929;--e-sub:#505050;--e-mute:#949494;
- --e-bg:#E6E6E6;--e-panel:#D0D0D0;--e-line:#DBDBDB;--e-line2:#DBDBDB;--e-card:#FFFFFF;
+ /* ── 🟣 판 X718 · <b>돈의길판 — 종이는 그 덱에서, 보라는 사장님 파일에서</b> ──────
+    사장님 말씀 (2026-12-03) 「<b>돈의길 테마에서 보라색</b>에 <b>부드럽고 예쁜 글씨체</b>와
+    <b>캐릭터가 소개해주는</b> 테마로 만들건데 지금 기존에 <b>자간, 테마, 폴더이름 등,
+    구분 하는 모든 테마가 기존의 기준을 벗어나고</b>, 보여주는 부분들이 변경되기를 바래」.
+    ★ 「돈의 길」 은 <b>app/재무설계/돈의전문가_한세트합본.html</b> 입니다 — 저장소에서
+      그 말이 나오는 유일한 파일(8곳)이고, 전순철 단장 특강 자료입니다.
+      ⚠ 그 덱의 강조색은 <b>보라가 아니라 청록</b>(--gold:#2fa3af)입니다. 그래서
+      <b>종이·선·잉크·상태색은 그 덱에서 그대로</b> 가져오고, <b>청록이 하던 역할만</b>
+      보라로 바꿔 끼웠습니다. 보라는 <b>이미 저장소에 있는 값</b>에서만 골랐습니다
+      (저장소 보라 전부를 세어 보고 많이 쓰인 쪽을 택했습니다 — #7C3AED 189곳 · #F5F3FF 51곳
+      · #C4B5FD 34곳 · #6D28D9 33곳 · #5B21B6 20곳 · #DDD6FE 14곳).
+    ⛔ <b>덱의 청록 밝기는 안 가져왔습니다.</b> #2fa3af 는 그 종이 위 대비가 <b>2.49</b>
+      입니다 — 1280×720 무대를 멀리서 보는 자리라 거기서는 됩니다. 그런데 보장분석은
+      <b>하루 종일 14px 로 읽는 도구</b>라 그 숫자를 옮기면 글이 안 읽힙니다. 그래서
+      칸은 #7C3AED(종이 위 4.71), <b>글씨는 #6D28D9</b>(5.87)로 올렸습니다.
+    ★ 어디서 왔는지와 <b>대비를 못 넘겨 뺀 값</b>(#8B5CF6 3.50 · #A855F7 3.27)까지
+      <b>docs/돈의길판_시안.html</b> 에 적어 두었습니다. check-baed·check-bagil 이
+      그 파일을 그때그때 읽어 견줍니다 — 자 안에 베껴 적지 않습니다 (5번).           */
+ --e-ora:#7C3AED;     /* 덱 --gold 의 역할 · 강조 <b>칸</b> (저장소 189곳 · 종이 위 4.71 · 흰 글 5.70) */
+ --e-ora-p:#5B21B6;   /* 눌렸을 때 (20곳 · 흰 글 8.98) */
+ --e-ora-l:#C4B5FD;   /* 덱 --gold2 의 역할 · 연한 끝 (34곳 · 글 안 얹음) */
+ --e-ora-ll:#DDD6FE;  /* 더 연한 테두리 (14곳) */
+ --e-ora-d:#6D28D9;   /* 강조 <b>글</b> (33곳 · 종이 위 5.87 · 흰 위 7.10) */
+ /* 잉크 넷 — 덱의 --ink · --navy · --sub · --mute <b>그대로</b>입니다 */
+ --e-ink:#1F2427;--e-ink2:#161616;--e-sub:#2C3033;--e-mute:#6D6964;
+ /* 종이·칸·선 — 덱의 --bg · --line · --card · --soft · --navy2 <b>그대로</b> */
+ --e-bg:#ECE9E4;--e-panel:#DCD8D0;--e-line:#DCD8D0;--e-line2:#DCD8D0;--e-card:#FFFFFF;
+ --e-soft:#F3F1ED;--e-navy2:#2F3E46;
+ /* ── <b>부드럽고 예쁜 글씨체</b> — 덱이 하는 그대로 ────────────────────
+    덱은 --serif 를 <b>온 화면에 쓰지 않습니다</b> — 14곳에만 씁니다(제목·눈썹글).
+    본문은 고딕입니다. ★ 그대로 따릅니다. 14px 본문을 명조로 깔면 하루 종일 보는
+    도구에서 오히려 읽기가 어려워집니다 — 바닥 13px·대비 4.5 와 같은 결의 판단입니다. */
+ /* ⚠ 덱의 --serif 는 맨 앞이 <b>'ApexSym'</b> 인데, 그 이름은 <b>그 덱 안에서만</b>
+    @font-face 로 섭니다. 이 화면에는 없어서 적어 두면 <b>거짓말하는 이름</b>이 됩니다 —
+    읽는 사람이 「아이콘 글꼴이 걸려 있구나」 하고 믿습니다. 빼고 적습니다 (1번). */
+ --sf:'Noto Serif KR','Nanum Myeongjo','Batang',serif;
+ /* ── <b>칸을 가르는 법</b> — 덱의 왼쪽 6px 그라데이션 띠 (.sl:before) ───
+    굵은 테두리로 가르지 않습니다. 띠 하나입니다. 굵기도 덱에서 센 값입니다. */
+ --e-bar:6px;
  /* ── <b>모서리 사다리</b> — 토스판 시안이 쓰는 값에서 골랐습니다
     (거기 많은 순서대로 11 · 14 · 12 · 9 · 10 · 7 · 6 · 5px). 세 가지만 둡니다 —
     열 가지가 흔어지면 그것이 바로 「색감이 안 맞는」 자리가 됩니다 (5번). */
- --r1:14px;--r2:10px;--r3:7px;
+ /* 판 X718 — <b>덱에서 세어</b> 다시 잡았습니다. 많이 쓴 순서로
+    12px ×20 · 14px ×9 · 10px ×9 · 8px ×8 · 알약 99px ×12 · 동그라미 50% ×24.
+    세 가지 + 알약만 둡니다 (열 가지가 흩어지면 그것이 「안 맞는」 자리가 됩니다 · 5번). */
+ --r1:14px;--r2:12px;--r3:8px;--rp:99px;
  /* 섞어 만든 둘 — <b>시안에 없습니다.</b> 주황을 흰 바탕에 12% · 8% 로 탄 값입니다.
     시안은 보고서라 「옅은 주황 바탕 위 글씨」 가 없는데 우리 화면에는 그 자리가
     꼭 있어 유도했습니다. 비율을 적어 두는 것은 되짚을 수 있어야 하기 때문입니다 (1번). */
- --e-tint:#FFEFE2;--e-tint2:#FFF4EC;
+ /* 옅은 보라 둘 — <b>섞어 만들지 않았습니다.</b> 저장소에 이미 있는 값입니다
+    (#F5F3FF 51곳 · #FBFAFF 9곳). 덱의 --gold-s(#e2f3f4)가 하던 자리입니다. */
+ --e-tint:#F5F3FF;--e-tint2:#FBFAFF;
  /* ── <b>옛 이름이 새 색을 가리킵니다</b> ────────────────────
     이 화면에는 옛 토큰을 쓰는 자리가 <b>1,000곳 남짓</b>입니다(--nv 181 · --ln 151 ·
     --gy2 151 · --gy 117 …). 규칙을 하나씩 고치면 빠뜨린 자리가 생기고, 두 벌이
@@ -144,14 +199,30 @@
     ★ 뜻을 <b>색만으로 나르지 않습니다</b> — 이 화면은 이미 글자표시(🔵🟢)와
       낱말을 함께 답니다(check-bapair 가 그것을 잽니다). 색을 못 보셔도 읽힙니다.
     ⚠ 네 값이 서로 달라야 check-bajob 이 「같은 일끼리 같은 색」 을 잴 수 있습니다. */
- --rd:var(--e-ink);--rd2:var(--e-panel);
- --gr:var(--e-sub);--gr2:var(--e-bg);
- --or:var(--e-ora-d);--or2:var(--e-tint);
+ /* ── 판 X718 · <b>네 갈래를 덱의 상태색으로</b> ─────────────────────────
+    판 X713 에서는 시안에 색이 둘(주황·검정)뿐이라 네 갈래를 <b>세기</b>로 갈랐습니다.
+    돈의길 덱에는 <b>따뜻하고 눅은 상태색이 네 벌</b> 있어 이제 빛깔로 가릅니다 —
+      --red:#C8463D/--red-s:#FBEFED · --green:#2E7D64/--green-s:#EAF4EF
+      --amber:#C98A2B/--amber-s:#FBF3E4 · --blue:#2F3E46/--blue-s:#E8F1F2
+    ⚠ <b>그런데 그 색을 글씨로는 못 씁니다</b> — 옅은 짝 위에서 해지 4.24 · 유지 4.41 ·
+      배서 2.66 으로 <b>넷 다 4.5 를 못 넘습니다.</b> 덱은 그 색을 큰 무대의 <b>칸 채움</b>
+      으로만 쓰기 때문입니다. 그래서 <b>글씨는 짙은 쪽</b>을 씁니다 —
+      저장소를 색조별로 세어, <b>덱과 같은 색조</b>이면서 이미 쓰이고 있는 값을 골랐습니다:
+        해지 #B42318 (색조 4° · 덱 red 도 4° · 34곳 · 옅은칸 위 5.85)
+        유지 #065F46 (163° · 덱 green 161° · 74곳 · 6.84)
+        배서 #8A5A12 ( 36° · 덱 amber  36° · 61곳 · 5.36)
+        신규 #6D28D9 (263° · 20곳 · 6.48)
+      ★ 색조가 같아 <b>덱의 칸 채움과 한 식구로 보입니다</b> — 밝기만 글 읽히는 쪽입니다.
+    ⚠ 뜻을 <b>색만으로 나르지 않습니다</b> — 글자표시(🔵🟢)와 낱말을 함께 답니다
+      (check-bapair). 색을 못 보셔도 읽힙니다.                                      */
+ --rd:#B42318;--rd2:#FBEFED;
+ --gr:#065F46;--gr2:#EAF4EF;
+ --or:#8A5A12;--or2:#FBF3E4;
  /* ⛔ 판 X713 — 신규는 <b>글씨로</b> 쓰입니다(.tag.h · .rqb.endo). 눌린 주황(#DF6B0D)은
     옆은 바탕 위에서 <b>3.11</b> 이고, 아무리 옆은 바탕을 써도 4.5 를 못 넘깁니다.
     그래서 잉크2(#292929 · 15.9)로 내립니다 — 네 갈래는 여전히 서로 다릅니다
     (해지 #000000 · 유지 #505050 · 배서 #A54F09 · 신규 #292929). check-read 가 잡았습니다. */
- --pu:var(--e-ink2);--pu2:var(--e-tint2);
+ --pu:#6D28D9;--pu2:#F5F3FF;
   /* ── <b>글자 계단</b> — 본체(app/index.html)와 <b>같은 여섯 칸</b>입니다.
      이름이 갈리면 두 화면의 글자 크기가 따로 놀고, 같은 앱이 아닌 것처럼 보입니다.
      <b>13px 이 바닥</b>입니다 — 폰에서 그 아래는 안경을 벗으면 안 읽힙니다.
@@ -182,9 +253,16 @@
   /* 판 X716 — 한 계단 <b>풀었습니다</b>. 바짝 조이면 편집처럼 보이지만
      하루 종일 보는 도구에서는 숙다스러운 것이 낫습니다 (「부드럽게」).
      판 X712 의 값으로 돌아갑니다 — 그것이 이 화면에서 오래 쓰던 값입니다. */
-  --ls1:-.035em; --ls2:-.03em; --ls3:-.024em; --ls4:-.018em; --ls5:-.012em; --ls6:-.006em;
-  /* 아주 작은 이름표만 <b>풉니다</b> — 13px 아래로 못 내리니 자간으로 숨을 틔웁니다 */
-  --lsw:.02em;
+  /* ── 판 X718 · <b>덱에서 세어</b> 다시 잡았습니다 (사장님 말씀 「자간 …
+     구분 하는 모든 테마가 기존의 기준을 벗어나고」). 많이 쓴 순서로
+     -.02em ×12 · -.03em ×10 · -.04em ×6 · -.045em ×2 · -.01em ×2 · 눈썹글 +.06~.08em.
+     ★ 이제 <b>재어서 나온 값</b>입니다 — 판 X713 의 여섯은 시안 PDF 가 윤곽선뿐이라
+       못 재고 제 판단으로 적은 것이었습니다. 그것을 그 덱의 값으로 바꿉니다 (1번). */
+  --ls1:-.04em; --ls2:-.03em; --ls3:-.02em; --ls4:-.02em; --ls5:-.01em; --ls6:-.01em;
+  /* ── <b>눈썹글 자간</b> — 덱의 .kk 가 쓰는 값 그대로(.08em)입니다.
+     「폴더이름」(갈래 · 하는 일)이 이 자간으로 섭니다. 13px 아래로 못 내리니
+     자간으로 숨을 틔우는 자리이기도 합니다. */
+  --lsw:.08em;
 }
 /* ★★ <b>고객에게 보여주기는 손대지 않습니다</b> (사장님 말씀 2026-10-21
    「고객에게 보여주는 건 지금 좋으니까 냅두고」).
@@ -240,7 +318,10 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
      멀리서도 보입니다. 테두리도 검정으로 짙어집니다.
    ⚠ <b>손가락 44px · 글씨 13px</b> 바닥은 그대로입니다(판 X241 · X146 · X147).
    ⛔ <b>고객 화면(.show)은 빗어냉니다</b> — 거기는 적는 칸이 없고 올둔 옥이 다릅니다. */
-input,select,textarea{border:1px solid var(--e-ink2);border-radius:var(--r2);background:var(--e-card);
+/* 판 X718 — 테두리를 <b>순검정(#161616)에서 덱의 mute(#6D6964)</b> 로 낮춥니다.
+   ⚠ 덱의 선(#DCD8D0)까지 내리지는 <b>않습니다</b> — 흰 바탕에서 1.42 라 칸이 어디서
+     끝나는지 안 보입니다(check-baed [5] 바닥 3.0). mute 는 5.45 로 넉넉합니다. */
+input,select,textarea{border:1px solid var(--e-mute);border-radius:var(--r2);background:var(--e-card);
  color:var(--e-ink);font-weight:700}
 input:disabled,select:disabled,textarea:disabled{background:var(--e-bg);color:var(--e-sub);border-color:var(--e-line)}
 input::placeholder,textarea::placeholder{color:var(--e-sub);font-weight:600}
@@ -254,14 +335,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    시안의 얼굴입니다 — <b>주황 바탕 · 검정 글씨</b>. 흰 글씨는 대비 2.60 이라
    안 씁니다(검정은 8.09). 오른쪽 끝 검정 블록도 시안 그대로입니다.
    ⚠ 흐림막(backdrop-filter)을 뺐습니다 — 주황 바탕은 불투명해야 글씨가 섭니다. */
-.bar{position:sticky;top:0;z-index:60;background:var(--e-ora);color:var(--e-ink);
- border-bottom:1px solid var(--e-ink);margin:-16px -14px 16px;padding:10px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.bar .lg{font-size:18px;font-weight:800;letter-spacing:var(--ls2);color:var(--e-ink)}
-.bar .lg em{font-style:normal;color:var(--e-ink);background:var(--e-ink);color:var(--e-ora);padding:1px 7px;margin-left:2px}
+/* ── 🟣 판 X718 · <b>머리띠를 뒤집었습니다</b> ─────────────────────────────
+   주황은 <b>밝은</b> 색이라 검정 글씨를 얹었습니다(8.09). 보라는 <b>짙은</b> 색이라
+   그 짝이 <b>2.75</b> 로 떨어집니다 — 그대로 두면 머리띠 글씨가 안 읽힙니다.
+   그래서 <b>흰 글씨</b>로 뒤집습니다(흰 on #7C3AED = <b>5.70</b>).
+   아래 단추·탭·이름표도 같은 이유로 전부 뒤집었습니다 (한 번에 · 5번). */
+/* ⚠ 판 X718 — 처음에 머리띠를 <b>민 보라 한 장</b>(#7C3AED)으로 깔았더니 너무
+   세게 났습니다. 덱은 큰 평면을 그렇게 칠하지 않습니다 — 무대 테두리는 <b>짙은 색</b>
+   이고 보라는 <b>띠·눈썹글·단추</b>에만 씁니다. 그래서 칸 띠와 <b>같은 그라데이션</b>
+   (짙은 보라 → navy2)으로 바꿉니다 — 화면에 그 기울기가 한 벌뿐이라 눈이 편합니다.
+   흰 글씨 대비는 양 끝 다 넉넉합니다 — #5B21B6 8.98 · #2F3E46 11.06. */
+.bar{position:sticky;top:0;z-index:60;color:#fff;
+ background:linear-gradient(135deg,var(--e-ora-p) 0%,var(--e-navy2) 100%);
+ border-bottom:3px solid var(--e-ora);margin:-16px -14px 16px;padding:10px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bar .lg{font-family:var(--sf);font-size:19px;font-weight:700;letter-spacing:var(--ls2);color:#fff}
+.bar .lg em{font-style:normal;background:var(--e-ora);color:#fff;padding:1px 9px;margin-left:3px;border-radius:var(--rp)}
 /* 머리띠 위 단추는 검정 테두리 — 주황 위에서 흰 단추가 떠 보이지 않게 */
 .bar .btn,.bar .mini{border-color:var(--e-ink)}
 .bar .mini{background:var(--e-card);color:var(--e-ink);font-weight:800}
-.bar .mini.on{background:var(--e-ink);color:var(--e-ora)}
+.bar .mini.on{background:#fff;color:var(--e-ora-d);border-color:#fff}
 .bar .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 /* 📚 보는 자료 띠 (판 X556) — 위 띠 아래 제 줄. 보여주기 때는 접힌다 */
 /* ══ 판 X715 · <b>소리를 하나만</b> ══════════════════════════════
@@ -274,10 +366,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
      고급스러운 편집은 <b>소리를 하나만</b> 냅니다. 머리띄(주황)는 두고,
      둘째 띄는 <b>바탕색에 검은 줄</b>로 낮춥니다. 지금 펜 칸만 검정으로 두드러집니다. */
 .bar2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
- margin:-8px -14px 15px;padding:9px 14px;background:var(--e-bg);border-bottom:2px solid var(--e-ink)}
+ margin:-8px -14px 15px;padding:9px 14px;background:var(--e-soft);border-bottom:1px solid var(--e-line)}
 .bar2 .btn,.bar2 .mini{border-color:var(--e-line)}
 .bar2 .mini{background:var(--e-card);color:var(--e-ink)}
-.bar2 .mini.on{background:var(--e-ink);border-color:var(--e-ink);color:var(--e-ora)}
+.bar2 .mini.on{background:var(--e-ora);border-color:var(--e-ora);color:#fff}
 .bar2.off{display:none}
 .bar2 .b2l{font-size:var(--t6);font-weight:800;color:var(--e-ink);margin-right:3px;letter-spacing:var(--lsw)}
 .bar2 .btn{min-height:44px}
@@ -290,7 +382,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    짬은 회색 채움은 <b>셋째 목소리</b>였고, 같은 묶음 안에서 어느 것이 더 중한지를
    <b>색으로 두 번</b> 말하고 있었습니다. 묶음 이름표(📤 내보내기)가 이미 말해 줍니다.
    ⚠ 글자는 한 글자도 안 건드렸습니다 — 옷만 바꿉니다 (6번). */
-.btn.xlb{background:var(--e-card);border-color:var(--e-ink);color:var(--e-ink);font-weight:800}
+/* 판 X718 — 테두리를 <b>검정에서 연한 선</b>으로. 편집판에서는 굵은 검은 테가
+   어법이었지만 돈의길 덱에는 검은 테가 <b>한 곳도 없습니다</b> — 「부드럽게」. */
+.btn.xlb{background:var(--e-card);border-color:var(--e-line);color:var(--e-ink);font-weight:800}
 /* ⚠⚠ <b>이 줄은 건드렸다가 그대로 되돌렸습니다</b> (판 X690). --gr 은 var(--e-sub)(청록)
    인데 「토스 색판에 없는 색」 이라며 시안의 --t-pos(var(--e-ora-d))로 바꿨더니 <b>흰 글씨
    대비가 3.77</b> 로 떨어져 check-read 가 울었습니다 — 옛 색은 <b>5.3</b> 이라
@@ -303,10 +397,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .btn.xlb:hover{background:var(--e-tint)}
 /* 네 걸음 · 탭 — 시안의 섹션 탭입니다. 지금 선 칸은 <b>검정 바탕에 주황 글씨</b> —
    머리띄(주황) 위에 서도 가라지고, 검정띄(보는 자료) 위에서도 가라집니다. */
-.tab{appearance:none;border:1.5px solid var(--e-ink);background:var(--e-card);color:var(--e-ink);border-radius:var(--r2);padding:7px 15px;font-size:var(--t6);font-weight:700;
+.tab{appearance:none;border:1px solid var(--e-line);background:var(--e-card);color:var(--e-ink);border-radius:var(--r2);padding:7px 15px;font-size:var(--t6);font-weight:700;
   min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .tab:hover{background:var(--e-tint)}
-.tab.on{background:var(--e-ink);border-color:var(--e-ink);color:var(--e-ora);font-weight:800}
+/* ⚠ 판 X718 — 켜진 탭을 보라로 채웠더니 <b>머리띠와 같은 보라</b>라 사라졌습니다
+   (재어 보니 둘 다 rgb(124,58,237)). 띠 위에서는 <b>흰 채움</b>으로 뒤집습니다 —
+   흰 칸에 보라 글씨 5.70. 띠 밖(흰 바탕)에서는 보라 채움에 흰 글씨입니다. */
+.tab.on{background:var(--e-ora);border-color:var(--e-ora);color:#fff;font-weight:800}
+.bar .tab.on,.bar .mini.on{background:#fff;border-color:#fff;color:var(--e-ora-d);font-weight:800}
+.bar .tab{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
 /* ★★ <b>누르는 것은 44px</b> — 이 저장소의 철칙입니다. 재어 보니 이 화면의
    단추 69개 중 <b>67개</b>가 44px 밑이었고, 사장님이 제일 많이 누르시는
    유지·배서·해지가 <b>45×26px</b> 였습니다 (사장님 말씀 2026-10-21).
@@ -317,17 +416,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    ⛔ 주황 위 흰 글씨는 대비 2.60 입니다 — <b>검정이 8.09</b> 라 검정을 씁니다.
    세 층입니다 — 주된 것(주황) · 보조(흰 바탕 · 검정 테두리) · 조용한 것(회색 테두리).
    두께운 테두리(1.5px)는 시안의 각진 사각형을 살리려는 것입니다.           */
-.btn{appearance:none;border:1.5px solid var(--e-ink);background:var(--e-ora);color:var(--e-ink);border-radius:var(--r2);padding:8px 15px;font-size:var(--t6);font-weight:800;
+.btn{appearance:none;border:1px solid var(--e-ora);background:var(--e-ora);color:#fff;border-radius:var(--r2);padding:8px 15px;font-size:var(--t6);font-weight:800;
   min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .btn:hover{background:var(--e-ora-p)}
-.btn:active{background:var(--e-ink);color:var(--e-ora)}
+.btn:active{background:var(--e-ora-p);color:#fff}
 .btn.g{background:var(--e-card);color:var(--e-ink)}.btn.g:hover{background:var(--e-tint)}/* ★ 판 X541 — 워크스페이스 밖에서 연 「고객 365일에 저장」. 숨기지 않고 흐리게 둡니다 —   눌러 보면 무엇을 해야 하는지 말해 줍니다 (6번). */.btn.g.baOut{opacity:.52;border-style:dashed}.btn.n{background:var(--e-card);border-color:var(--e-line);border-width:1px;color:var(--e-sub);font-weight:700}.btn.n:hover{border-color:var(--e-ink);color:var(--e-ink);background:var(--e-card)}
 .btn.d{background:var(--e-card);border-color:var(--e-ink);border-style:dashed;color:var(--e-ink)}.btn.d:hover{background:var(--e-panel)}
 .mini{appearance:none;border:1px solid var(--e-line);background:var(--e-card);color:var(--e-sub);border-radius:var(--r2);padding:5px 12px;font-size:var(--t6);font-weight:700;
   min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .mini:hover{border-color:var(--e-ink);color:var(--e-ink)}
-.mini.on{background:var(--e-ink);border-color:var(--e-ink);color:var(--e-ora);font-weight:800}.mini.d{border-color:var(--e-tint);color:var(--rd)}
-.mini.go{background:var(--e-ora);border-color:var(--e-ink);color:var(--e-ink);font-weight:800}
+.mini.on{background:var(--e-ora);border-color:var(--e-ora);color:#fff;font-weight:800}.mini.d{border-color:var(--e-tint);color:var(--rd)}
+.mini.go{background:var(--e-ora);border-color:var(--e-ora);color:#fff;font-weight:800}
 /* ★ <b>격자 칸은 기본으로 안 줄어듭니다.</b> grid 자식의 min-width 는 auto(=내용
    크기)라, 안에 넓은 것(표·입력줄)이 하나 있으면 칸이 그만큼 버티고 <b>화면 밖으로</b>
    밀려납니다. 폰에서 옆으로 새던 자리가 여기였습니다 — 잘린 줄은 아무도 안 읽습니다.
@@ -338,7 +437,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 @media(max-width:1180px){.grid{grid-template-columns:1fr}.side{position:static}}
 /* 칸 — 시안의 칸은 <b>각지고 선이 또렷</b>합니다. 띄우지 않고 <b>붙여</b> 세워
    한 판처럼 보이게 합니다(시안의 2단 조판). 그림자는 안 씁니다. */
-.card{background:var(--e-card);border:1px solid var(--e-line);border-radius:var(--r1);box-shadow:0 1px 2px rgba(25,31,40,.04);padding:13px 18px;margin-bottom:8px}
+/* ── 🟣 판 X718 · <b>칸을 가르는 법 — 왼쪽 6px 띠</b> ──────────────────────
+   덱은 칸을 굵은 테두리로 가르지 않습니다. <b>.sl:before 로 왼쪽에 6px
+   그라데이션 띠</b>(위는 강조색 · 아래는 navy2) 하나를 세웁니다. 그것만으로
+   「여기가 한 칸」 이 보이고, 테두리를 굵히지 않아 화면이 부드럽습니다.
+   ★ 띠는 <b>글씨가 아니라 선</b>이라 대비 4.5 가 아니라 3.0 이 바닥입니다 —
+     종이 위 #7C3AED 는 4.71 이라 넉넉히 넘습니다.
+   ⚠ 안쪽 왼 여백을 띠만큼 띄웁니다(18 → 20px). 안 띄우면 글이 띠에 붙습니다. */
+.card{background:var(--e-card);border:1px solid var(--e-line);border-radius:var(--r1);box-shadow:0 1px 2px rgba(31,36,39,.04);padding:13px 18px;margin-bottom:8px}
 /* ══ 🎨 <b>칸 구분 — 색 선으로 하는 일을 가릅니다</b> (판 X690) ═══════════════════
    사장님 말씀 (2026-12-02) 「색 구분 선으로 칸을 제대로 구분해서 <b>각자 하는일을
    다르게</b> 하고싶어」 → 「응 그리고 <b>칸 구분을 명확하게</b> 해줘」.
@@ -374,10 +480,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    check-ppfix 가 CI 에서 잡아 주었습니다 — 제 화면만 보고는 몰랐습니다.
    ★ 띠는 <b>제 둥근 모서리를 제가 가지고</b> 있으므로(border-radius:var(--r3,7px)
      잘라 낼 것이 없습니다. overflow 는 뺍니다 — 쓸 데가 없는데 남의 자리를 망칩니다. */
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
-  background:var(--jb,transparent);border-radius:var(--r3,7px)}
+/* ── 🟣 판 X718 · <b>띠를 덱의 그라데이션으로 · 모든 칸에</b> ──────────────
+   ⚠ 처음에 이 띠를 <b>새로 만들었습니다</b> — 그러자 같은 것이 두 곳이 되고, 뒤에
+     선 이 규칙이 제 것을 덮어 <b>아무 띠도 안 칠해졌습니다</b>(backgroundImage:none).
+     그것이 5번이 말하는 자리입니다. 새 벌을 걷고 <b>여기 하나</b>만 고쳤습니다.
+   ⚠ 같이 넣었던 <b>overflow:hidden 도 걷었습니다</b> — 바로 윗 주석이 「넣지 말라」
+     고 적어 둔 그것입니다(제안서 미리보기의 붙박이 머리띠가 깨집니다 · check-ppfix).
+     제가 그 주석을 읽고도 넣었습니다.
+   ★ 덱의 .sl:before 는 <b>위는 강조색 · 아래는 navy2</b> 인 세로 그라데이션입니다.
+     그대로 옮깁니다. 띠는 <b>글씨가 아니라 선</b>이라 바닥이 4.5 가 아니라 3.0 입니다.
+   ★ 이제 <b>갈래가 없는 칸에도</b> 띠가 섭니다(기본 보라). 덱은 모든 장에 띠를
+     세웁니다 — 그것이 「칸이 어디서 시작하나」 를 말하는 그 덱의 방식입니다.   */
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--e-bar);
+  background:linear-gradient(180deg,var(--jb,var(--e-ora)),var(--e-navy2));border-radius:var(--r3)}
+.card{padding-left:23px}
 .card[class*="jb-"],.card[class*="bk-"]{padding-left:23px}
-.card[class*="jb-"]>h2,.card[class*="bk-"]>h2{padding-bottom:6px;border-bottom:2px solid var(--jbl,var(--ln));margin-bottom:3px}
+.card[class*="jb-"]>h2,.card[class*="bk-"]>h2{padding-bottom:6px;border-bottom:1px solid var(--e-line);margin-bottom:3px}
 /* 밑줄이 먹는 자리만큼 바로 아래 설명 줄에서 돌려받습니다 — 길이가 안 늘게 */
 .card[class*="jb-"]>p,.card[class*="bk-"]>p{margin-bottom:9px}
 /* ⚠ <b>대비 7곳이 4.5 아래</b>라고 check-read 가 울었습니다. 옅은 바탕에 옅은 글자를
@@ -392,10 +510,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    네 갈래 색(#000000 · #292929 · #505050 · #A54F09) 위에서 <b>흰 글씨</b>는
    21 · 15.9 · 8.06 · 5.64 로 넷 다 4.5 를 넘깁니다. 한 가지로 둡니다. */
 .card[class*="jb-"]>h2 .n,.card[class*="bk-"]>h2 .n{background:var(--jbk,var(--jb));color:#fff}
-.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
-  height:24px;padding:0 7px;border-radius:var(--r3,7px);background:var(--jbl);color:var(--jb);
-  font-size:13px;font-weight:800;letter-spacing:var(--ls6);order:-1;flex:0 0 auto}
-.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{color:var(--jbk,var(--jb))}
+/* ── 🟣 판 X718 · <b>갈래 이름을 눈썹글 말투로</b> ──────────────────────────
+   덱의 .kk 는 <b>바탕 없는 글씨 + 넓은 자간 + 옆에 가는 줄</b>입니다. 알약을 벗기고
+   그 말투로 바꿉니다 — 글꼴만 바뀌고 <b>자리와 높이는 그대로</b>입니다.
+   ⚠ <b>한 줄 위로 빼지 않습니다</b> — 바로 아래 주석이 적어 둔 그대로, 카드 열셋에
+     +570px 라 길이 선(check-baeasy 9,000px)을 넘습니다. 알약이 아니어도 그 셈은 같습니다.
+   ★ 자료 칸(.bk-*)은 한 번에 하나만 펴므로 그 셈에 안 듭니다 — 거기는 위에 세운
+     <b>.kk 눈썹글</b>이 「갈래 · 하는 일」 을 통째로 적습니다. 그래서 여기서는
+     그쪽 알약을 <b>끕니다</b> — 같은 이름이 두 번 찍히면 안 됩니다 (5번).       */
+.card[class*="jb-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
+  height:24px;padding:0 9px 0 0;margin-right:2px;border-right:1px solid var(--e-line);
+  color:var(--jbk,var(--jb));font-size:var(--t6);font-weight:800;letter-spacing:var(--lsw);
+  order:-1;flex:0 0 auto}
+.card[class*="bk-"]>h2::after{content:none}
 /* ⚠ 두 번 틀렸습니다 — ⑴ order:99 로 제목 <b>뒤</b>에 두었더니 오른쪽 단추 묶음
    (.r 은 margin-left:auto)에 밀려 <b>아래로 떨어졌습니다</b>. ⑵ 그래서 flex:0 0 100% 로
    한 줄 올렸더니 이번엔 알약이 <b>칸 폭 전체(358px)</b>가 됐습니다 — width:max-content
@@ -441,19 +568,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    ★ 띄는 <b>조용한 회색/검정</b> 으로 낮추고, <b>번호만 검정 네모에 주황</b> 입니다 —
      시안의 머리띄 그대로입니다. 낱말(말 · 진단 …)은 그대로 둡니다 —
      번호만 있으면 「01 이 무엇인가」 를 외워야 하기 때문입니다 (1번).           */
-.card.bk-brain{--jb:var(--t-pur);  --jbl:var(--t-pur-l);  --jbk:var(--t-pur-d);  --jbn:"말";  --jbno:"01"}
+.card.bk-brain{--jb:var(--t-pur);  --jbl:var(--t-pur-l);  --jbk:var(--t-pur-d);  --jbn:"말하기";  --jbno:"01"}
 .card.bk-fit  {--jb:var(--t-neg);  --jbl:var(--t-neg-l);  --jbk:var(--t-neg-d);  --jbn:"진단";--jbno:"02"}
 .card.bk-std  {--jb:var(--t-point);--jbl:var(--t-point-l);--jbk:var(--t-point-d);--jbn:"근거";--jbno:"03"}
 .card.bk-age  {--jb:var(--t-warn); --jbl:var(--t-warn-l); --jbk:var(--t-warn-d); --jbn:"순서";--jbno:"04"}
 .card.bk-dict {--jb:var(--t-sub);  --jbl:var(--t-bg);     --jbk:var(--gyd);      --jbn:"범위";--jbno:"05"}
 .card.bk-guide{--jb:var(--t-pos);  --jbl:var(--t-pos-l);  --jbk:var(--t-pos-d);  --jbn:"길";  --jbno:"06"}
 /* 번호 네모 — 검정 바탕에 주황 숫자(대비 8.09). 닫는 고리처럼 제목 맨 앞에 섭니다 */
-.card[class*="bk-"]>h2::before{content:var(--jbno,"");order:-2;flex:0 0 auto;
- display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 6px;
- background:var(--e-ink);color:var(--e-ora);font-size:var(--t5);font-weight:900;letter-spacing:0;
- font-variant-numeric:tabular-nums}
-@media print{.card[class*="bk-"]>h2::before{background:#000;color:#fff}}
-@media(max-width:560px){.card[class*="bk-"]>h2::before{min-width:26px;height:22px;font-size:var(--t6)}}
+/* ── 🟣 판 X718 · <b>번호 01~06 을 걷었습니다</b> ──────────────────────────
+   사장님 말씀 「<b>폴더이름 등, 구분 하는 모든 테마가 기존의 기준을 벗어나고</b>」.
+   판 X717 은 여섯 칸을 <b>번호</b>로 갈랐습니다 — 번호는 순서를 말하는데, 이 여섯은
+   <b>순서가 없습니다.</b> 아무 데서나 펴는 선반입니다. 그래서 돈의길 덱의 말투
+   <b>「갈래 · 하는 일」</b> 로 바꿉니다 (그 덱 눈썹글 40개가 전부 그 꼴입니다).
+   ★ 글은 <b>BK_SHELF 표 한 곳</b>에만 있습니다 — 여기 CSS 는 꼴만 봅니다 (5번).
+   ⚠ --jbno(번호)는 <b>지우지 않고 그대로 둡니다</b> — 인쇄에서 「몇 번째 자료」 를
+     적는 자리가 아직 그것을 봅니다 (6번 · 길을 안 지웁니다).                   */
+.card[class*="bk-"]>h2{flex-wrap:wrap}
+.card[class*="bk-"]>.kk{color:var(--jbk,var(--e-ora-d))}
+.card[class*="bk-"]>.kk b{font-weight:800;color:var(--jbk,var(--e-ora-d))}
+@media print{.card[class*="bk-"]>.kk{color:#000}.card[class*="bk-"]>.kk:after{background:#000}}
 
 /* ── 패널 제목 줄은 <b>붙박이</b> — 어디까지 내려가도 어느 칸인지 알고 닫을 수 있습니다 ──
    ⚠ 붙박이(sticky)는 <b>제일 가까운 스크롤 상자</b>를 기준으로 붙습니다 — 조상 아무 데나
@@ -537,10 +670,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    이름표 안여백 9→7 · 머리줄 안 단추 안여백 15→11. 글씨 크기는 그대로입니다. */
 /* 판 X716 — 제목 무게 900 → <b>800</b>. 900 은 화면에서 딱딱하게 보입니다 —
    크기와 자간으로 이미 제목인 줄 알아볼 수 있습니다 (사장님 말씀 「부드럽게」) */
-.card>h2{margin:0 0 3px;font-size:var(--t2);font-weight:800;letter-spacing:var(--ls2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* ── 🟣 판 X718 · <b>제목에만 명조</b> (사장님 말씀 「부드럽고 예쁜 글씨체」) ──
+   덱이 하는 그대로입니다 — 그 파일도 --serif 를 <b>14곳</b>(제목·눈썹글)에만 씁니다.
+   본문 14px 까지 명조로 깔면 하루 종일 보는 도구에서 오히려 읽기가 어려워집니다.
+   ⚠ 굵기도 800 → <b>700</b> 으로 내립니다 — 명조는 800 이 없어 브라우저가
+     억지로 굵혀(합성) 글자가 뭉갭니다. 덱의 제목도 700 입니다. */
+.card>h2{font-family:var(--sf);margin:0 0 3px;font-size:var(--t2);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--e-ink)}
+.card>h2 .r,.card>h2 .bk-tail{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif}
+/* ── 🟣 판 X718 · <b>눈썹글 — 「갈래 · 하는 일」</b> ────────────────────────
+   사장님 말씀 「<b>폴더이름 등, 구분 하는 모든 테마가 기존의 기준을 벗어나고</b>」.
+   ★ 이름 짓는 법도 <b>덱에서 읽었습니다</b> — 그 파일의 눈썹글 40개가 한 꼴입니다:
+     「시작 · 저희가 하는 일」 「모으기 · 연금 한 장」 「굴리기 · 왜 변액인가」
+     「함께 점검 · 보험 점검표」 「전문가 · 계약 뒤에 하는 일」 「설계사용 · 숫자의 출처」
+     → <b>갈래 · 하는 일</b>. 번호 01~06 이 아니라 이 말투로 바꿉니다.
+   ★ 글은 <b>BK_SHELF 표 한 곳</b>에만 적습니다 (5번). 여기 CSS 는 꼴만 봅니다.
+   ⚠ 덱의 .kk 는 uppercase 를 겁니다 — 한글에는 아무 일도 안 하므로 안 겁니다. */
+.kk{display:flex;align-items:center;gap:10px;font-size:var(--t6);font-weight:800;
+ color:var(--jbk,var(--e-ora-d));letter-spacing:var(--lsw);margin:0 0 7px;min-height:0}
+.kk:after{content:'';flex:1;height:1px;background:var(--e-line)}
+.card>.kk+h2{margin-top:0}
 .card>h2 .r .btn,.card>h2 .r .mini{padding-left:11px;padding-right:11px}
 .card>h2 .r{gap:5px}
-.card>h2 .n{width:22px;height:22px;border-radius:var(--r3,7px);background:var(--e-ink);color:var(--e-ora);font-size:var(--t6);font-weight:800;
+.card>h2 .n{width:22px;height:22px;border-radius:var(--rp);background:var(--e-ora);color:#fff;font-size:var(--t6);font-weight:800;
  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .card>h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 /* ══ 📖 <b>칸 안 읽는 글</b> (판 X698 · 사장님 말씀 2026-12-03
@@ -685,6 +836,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bar2 .bm-b::before{border-right-color:var(--ln)}
 .bar2 .bm-b::after{border-right-color:#fff}
 @media print{.bm{display:none}}
+/* ── 🙋 판 X718 · <b>소개 말풍선</b> — 자료를 펴면 캐릭터가 먼저 말합니다 ──
+   꼴(.bm-f · .bm-b · .bm-n · .bm-x)은 <b>위에 있는 것을 그대로</b> 씁니다 —
+   새로 짜지 않습니다 (5번). 자리와 빛깔만 바꿉니다.
+   ⚠ 바탕을 아주 연한 보라로 두어 <b>「이건 설명이고 자료가 아니다」</b> 가 보입니다.
+     꼬리 세 조각(테두리·바탕·화살)을 <b>같이</b> 바꿔야 꼬리가 안 어긋납니다. */
+.bm.bm-in{flex:1 1 100%;order:0;margin:0 0 10px;align-items:flex-start}
+.bm.bm-in .bm-b{background:var(--e-tint);border:1px solid var(--e-ora-l);border-radius:var(--r2);max-width:46em}
+.bm.bm-in .bm-b::before{border-right-color:var(--e-ora-l)}
+.bm.bm-in .bm-b::after{border-right-color:var(--e-tint)}
+.bm.bm-in .bm-n{font-size:var(--t5);font-weight:800}
+.bm.bm-in .bm-n b{font-family:var(--sf);font-weight:700;color:var(--e-ora-d)}
+.bm.bm-in .bm-x{font-weight:400;color:var(--e-sub)}
 
 /* ══ 📦 묶음 — 이름표를 달아 무엇을 하는 칸인지 글로 적습니다 (판 X712) ══════ */
 /* 넓은 창에서는 <b>두 칸</b>으로 — 묶음 넷을 세로로 쌓으면 그만큼 만들기 화면이
@@ -694,9 +857,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 @media(min-width:900px){.bg{padding:6px 10px}.bg .sp .btn{padding:7px 11px}}
 /* 단추 묶음은 <b>읽는 종이가 아닙니다</b> — 바탕 위에 얼려 흰 종이를
    아끼고, 칸(.card)이 <b>종이로 떠 보이게</b> 합니다 (판 X715) */
-.bg{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--e-bg);
+/* ⚠ 판 X718 — 묶음 칸이 <b>종이와 똑같은 색</b>이 됐습니다(둘 다 #ECE9E4) — 옛 색판에서는
+   종이가 흰색이라 회색 칸이 떠 보였는데, 돈의길 종이는 그 회색 자리입니다. 재어 보고
+   알았습니다. 덱의 <b>--soft(#F3F1ED)</b> 로 한 칸 <b>밝혀</b> 올립니다 — 종이 위 1.07
+   이라 눈에는 얕지만, 테두리 선(#DCD8D0)과 함께 보면 칸이 또렷합니다. */
+.bg{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--e-soft);
  border:1px solid var(--e-line);border-radius:var(--r1);padding:7px 11px}
-.bgl{flex:0 0 auto;font-size:var(--t6);font-weight:800;color:var(--gyd);
+.bgl{font-family:var(--sf);font-weight:700;flex:0 0 auto;font-size:var(--t5);color:var(--gyd);
  background:var(--bg);border-radius:var(--r3,7px);padding:6px 11px;white-space:nowrap}
 .bg .sp{margin-left:0;flex:1 1 auto}
 /* 지우는 단추만 <b>조용한 얼굴</b>로 맨 끝에 — 숨기지는 않습니다 (6번) */
@@ -1208,7 +1375,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .prem b{white-space:nowrap}
 .pbox .pv2 .c b{font-size:16px}
 .big2 .c b{font-size:var(--t2)}
-.sum .hh,.card>h2{letter-spacing:var(--ls5)}
+/* ── 🟣 판 X718 · 칸 제목 자간을 <b>--ls2</b> 로 ───────────────────────────
+   ⚠ 제목 자간이 <b>두 곳</b>에 적혀 있었고(.card>h2 규칙 · 여기), 뒤에 선 이 줄이
+     이겨서 20px 제목이 <b>-.01em</b> 으로 섰습니다 — 재어 보고 알았습니다(-0.2px).
+     위 규칙에서 자간을 빼고 <b>여기 한 곳</b>만 둡니다 (5번).
+   ★ 덱의 .sl h2 는 -.04em 입니다. 우리 제목은 20px(덱은 38px)이라 한 계단 푼
+     <b>--ls2(-.03em)</b> 을 씁니다 — 「크면 좁히고 작으면 푼다」. */
+.card>h2{letter-spacing:var(--ls2)}
+.sum .hh{letter-spacing:var(--ls5)}
 /* ── 「더 넣을 것」 줄 맞추기 ── */
 .nd .nh{min-height:20px}
 .nd .nb{min-height:19px}
@@ -4532,41 +4706,85 @@ function kbApply(K,fname){
    ★ <b>이 표 하나를 고치면 세 자리가 같이 바뀝니다</b> (5번).
    ★ 「하는 일」 은 알약에 <b>글로</b> 찍히는 그 낱말입니다 — CSS 의 --jbn 과 같은 값을
      두 곳에 두지 않으려고, 알약은 CSS 가 찍고 여기 job 은 <b>띠·목록에만</b> 씁니다. */
+/* ── 🟣 판 X718 · <b>「폴더이름」 을 돈의길 말투로</b> ─────────────────────
+   사장님 말씀 (2026-12-03) 「<b>자간, 테마, 폴더이름 등, 구분 하는 모든 테마가
+   기존의 기준을 벗어나고</b>, 보여주는 부분들이 변경되기를 바래」.
+   ★ 꼴은 <b>app/재무설계/돈의전문가_한세트합본.html</b> 에서 읽었습니다 — 그 덱의
+     눈썹글 40개가 한 꼴입니다: <b>「갈래 · 하는 일」</b>
+       시작 · 저희가 하는 일 / 모으기 · 연금 한 장 / 굴리기 · 왜 변액인가
+       함께 점검 · 보험 점검표 / 전문가 · 계약 뒤에 하는 일 / 설계사용 · 숫자의 출처
+   ★ fold = <b>갈래</b>(큰 묶음) · job = <b>하는 일</b>. 눈썹글은 그 둘을 이어 붙입니다.
+     여기 한 곳에만 적습니다 — 화면·말풍선·점검이 전부 이 표를 봅니다 (5번).       */
 var BK_SHELF=[
-  {k:'brain',ic:'🧠',t:'윤시현의 두뇌',job:'말',  cls:'bk-brain',sub:'고객을 이해시키는 말'},
-  {k:'fit',  ic:'📋',t:'자동 보장분석',job:'진단',cls:'bk-fit',  sub:'이 고객에게 무엇이 비나'},
-  {k:'study',ic:'🎓',t:'보장분석 기준',job:'근거',cls:'bk-std',  sub:'이 도구가 무엇을 근거로 셈하나'},
-  {k:'age',  ic:'👥',t:'연령대별 기준',job:'순서',cls:'bk-age',  sub:'나이마다 급한 것이 다릅니다'},
-  {k:'dict', ic:'📗',t:'담보 사전',    job:'범위',cls:'bk-dict', sub:'약관에서 보는 범위'},
-  {k:'guide',ic:'📘',t:'사용방법',     job:'길',  cls:'bk-guide',sub:'이 도구를 쓰는 법'}
+  {k:'brain',ic:'🧠',t:'윤시현의 두뇌',fold:'말하기',job:'고객을 이해시키는 말',
+   cls:'bk-brain',sub:'고객을 이해시키는 말',me:'어려운 말을 고객 말로 바꿔 드려요'},
+  {k:'fit',  ic:'📋',t:'자동 보장분석',fold:'진단',  job:'무엇이 비어 있나',
+   cls:'bk-fit',  sub:'이 고객에게 무엇이 비나',me:'적어 주신 것만 보고 빈 곳을 짚어 드려요'},
+  {k:'study',ic:'🎓',t:'보장분석 기준',fold:'근거',  job:'숫자의 출처',
+   cls:'bk-std', sub:'이 도구가 무엇을 근거로 셈하나',me:'이 도구가 어디서 온 숫자로 셈하는지 보여 드려요'},
+  {k:'age',  ic:'👥',t:'연령대별 기준',fold:'순서',  job:'나이마다 급한 것',
+   cls:'bk-age', sub:'나이마다 급한 것이 다릅니다',me:'연령대마다 먼저 채울 것을 알려 드려요'},
+  {k:'dict', ic:'📗',t:'담보 사전',    fold:'범위',  job:'약관이 보는 곳',
+   cls:'bk-dict',sub:'약관에서 보는 범위',me:'담보 하나가 어디까지 보는지 찾아 드려요'},
+  {k:'guide',ic:'📘',t:'사용방법',     fold:'길',    job:'이 도구를 쓰는 법',
+   cls:'bk-guide',sub:'이 도구를 쓰는 법',me:'처음이시면 여기서 길을 알려 드려요'}
 ];
+/* 눈썹글 한 줄 — 「갈래 · 하는 일」. 부르는 곳이 여럿이라 <b>여기 하나</b>만 둡니다 (5번). */
+function bkKk(k){var x=bkOf(k); if(!x||!x.fold)return '';
+  return '<div class="kk"><b>'+esc(x.fold)+'</b> · '+esc(x.job)+'</div>';}
 function bkOf(k){for(var i=0;i<BK_SHELF.length;i++)if(BK_SHELF[i].k===k)return BK_SHELF[i];return null;}
 
 /* ══ 🙋 <b>말풍선</b> — 지금 무엇을 하고 그다음 무엇을 (판 X712) ═══════════════
    얼굴은 <b>직접 그렸습니다</b> — 동그란 머리 · 눈 둘 · 웃는 입 · 어깨, 선 다섯입니다.
    그림을 가져다 쓰지 않습니다 (9번). 크기는 36px 하나뿐이라 어디서나 같게 섭니다. */
+var BM_N=0;   /* 한 화면에 얼굴이 여럿 서므로 clipPath 이름이 겹치면 안 됩니다 */
 function bmFace(){
-  return '<svg class="bm-f" viewBox="0 0 36 36" aria-hidden="true" focusable="false">'+
-    /* ── 🙋 두 번째 얼굴 (판 X716 · 사장님 말씀 「조금더 <b>부드럽게</b> … 캐릭터까지」) ──
-       판 X713 얼굴은 <b>각진 네모에 2px 검은 테두리</b>였습니다 — 세고 딱딱했습니다.
-       모서리를 <b>둥글게</b>(사다리의 --r1 과 같은 릿값) 깎고, 테두리를 뺀 대신
-       <b>연한 주황 테두리</b>를 두르고, 선을 2 → 1.4px 로 얇혔습니다.
-       잉크도 순검정(#000000)에서 <b>#191F28</b> 로 낮추었습니다 — 화면 전체와 같은 잉크입니다.
-       ★ 도형 열하나를 <b>직접 그렸습니다</b> — 밖에서 받은 그림은 한 장도 없습니다 (9번). */
-    /* ⚠ 어깨가 둥글게 깎은 네모 <b>밖으로 샐지고</b> 있었습니다 — 안쪽으로 잘라 넣습니다 */
-    '<defs><clipPath id="bmClip"><rect x="1" y="1" width="34" height="34" rx="9" ry="9"/></clipPath></defs>'+
-    '<g clip-path="url(#bmClip)">'+
-    '<rect x="1" y="1" width="34" height="34" rx="9" ry="9" fill="#FF7B0F"/>'+
-    '<rect x="1.7" y="1.7" width="32.6" height="32.6" rx="8.4" ry="8.4" fill="none" stroke="#EEC09A" stroke-width="1.4"/>'+
-    '<path d="M4.6 35c0-6.3 6.1-10.2 13.4-10.2S31.4 28.7 31.4 35z" fill="#191F28"/>'+
-    '<path d="M12.8 24.4h10.4v2.3L18 30.4l-5.2-3.7z" fill="#FF7B0F"/>'+
-    '<path d="M10.6 15.3a7.4 8.1 0 0 1 14.8 0v2.3a7.4 8.1 0 0 1-14.8 0z" fill="#FFFFFF" stroke="#191F28" stroke-width="1.4"/>'+
-    '<path d="M10.3 13.1C10.3 8.5 13.6 5.5 18 5.5s7.7 3 7.7 7.6c-1.3-.7-2.2-1.9-2.6-3.2-2.6 1.9-7.7 2.2-10.2.5-.3 1.2-1.2 2.3-2.6 2.7z" fill="#191F28"/>'+
-    '<path d="M14.3 16.4h1.7M20 16.4h1.7" stroke="#191F28" stroke-width="1.9" stroke-linecap="round"/>'+
-    '<path d="M15.5 19.5c1.5 1.4 3.5 1.4 5 0" stroke="#191F28" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+  /* ── 🙋 <b>세 번째 얼굴</b> (판 X718 · 사장님 말씀 2026-12-03
+       「<b>이모티콘 자체가 이러질 않았고</b> … <b>부드럽고 예쁜</b> 글씨체와
+       <b>캐릭터가 소개해주는</b> 테마로」) ─────────────────────────────────
+     판 X713 은 <b>각진 네모 + 2px 검은 테두리</b>, 판 X716 은 <b>둥근 네모 + 주황</b>
+     이었습니다. 둘 다 <b>세고 각졌습니다</b> — 사장님이 「이러질 않았고」 하신 자리입니다.
+     이번 얼굴은 —
+       ■ 네모가 아니라 <b>동그라미</b>입니다. 각이 하나도 없습니다.
+       ■ 바탕은 <b>아주 연한 보라</b>(#F5F3FF) · 테 <b>#DDD6FE</b> — 눈이 안 아픕니다.
+       ■ 얼굴 윤곽선을 <b>검정에서 연한 보라(#C4B5FD)</b> 로 바꿨습니다. 선이 안 셉니다.
+       ■ <b>볼</b> 둘을 넣었습니다(#DDD6FE) — 「예쁜」 쪽은 이 두 점이 만듭니다.
+       ■ 눈은 짧은 선이 아니라 <b>동그란 점</b>, 입은 1.3px 둥근 끝 곡선입니다.
+       ■ 머리·눈·입은 덱의 <b>navy2(#2F3E46)</b> — 순검정을 안 씁니다.
+     ★ 도형 <b>열하나를 직접 그렸습니다</b> — 밖에서 받은 그림은 한 장도 없습니다 (9번).
+     ★ 쓰인 색 일곱은 전부 <b>docs/돈의길판_시안.html</b> 에 있는 값입니다.
+     ⚠ 어깨가 동그라미 밖으로 새지 않게 <b>동그라미로 오려</b> 넣습니다. 오리는 틀
+       이름에 <b>번호를 붙입니다</b> — 한 화면에 얼굴이 여덟까지 서는데 이름이 같으면
+       브라우저가 <b>첫 틀 하나만</b> 써서 나머지 얼굴의 어깨가 삐져 나옵니다.      */
+  var id='bmC'+(++BM_N);
+  return '<svg class="bm-f" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'+
+    '<defs><clipPath id="'+id+'"><circle cx="20" cy="20" r="18.6"/></clipPath></defs>'+
+    '<circle cx="20" cy="20" r="18.6" fill="#F5F3FF"/>'+
+    '<g clip-path="url(#'+id+')">'+
+    '<path d="M5.2 33.6c2.5-4.6 8.2-7.2 14.8-7.2s12.3 2.6 14.8 7.2v6.4H5.2z" fill="#7C3AED"/>'+
+    '<path d="M16 26.8h8v2.2L20 32.6l-4-3.6z" fill="#F5F3FF"/>'+
+    '<path d="M11.4 17.6a8.6 9.4 0 0 1 17.2 0v2.4a8.6 9.4 0 0 1-17.2 0z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>'+
+    '<path d="M11 16.5c0-5.4 3.8-9.1 9-9.1s9 3.7 9 9.1c-1.6-.5-2.7-1.8-3.2-3.3-3.2 2.4-8.9 2.7-12.1.8-.4 1.3-1.3 2.3-2.7 2.5z" fill="#2F3E46"/>'+
+    '<circle cx="14.2" cy="21.2" r="1.7" fill="#DDD6FE"/>'+
+    '<circle cx="25.8" cy="21.2" r="1.7" fill="#DDD6FE"/>'+
+    '<circle cx="16.6" cy="18.4" r="1.15" fill="#2F3E46"/>'+
+    '<circle cx="23.4" cy="18.4" r="1.15" fill="#2F3E46"/>'+
+    '<path d="M17.3 21.9c1.6 1.5 3.8 1.5 5.4 0" fill="none" stroke="#2F3E46" stroke-width="1.3" stroke-linecap="round"/>'+
     '</g>'+
+    '<circle cx="20" cy="20" r="18.6" fill="none" stroke="#DDD6FE" stroke-width="1.3"/>'+
   '</svg>';
 }
+/* ── 🙋 <b>소개</b> — 「캐릭터가 소개해주는 테마」 (판 X718) ──────────────────
+   사장님 말씀 「<b>캐릭터가 소개해주는</b> 테마로 만들건데」.
+   여섯 자료를 펴면 <b>맨 위에서 캐릭터가 「여기는 무엇을 하는 자리입니다」</b> 라고
+   먼저 말합니다. 글은 <b>BK_SHELF 표의 me 칸</b> 한 곳에만 있습니다 (5번).
+   ★ 말풍선 꼴은 <b>이미 있는 .bm · .bm-b · .bm-n · .bm-x 를 그대로 부릅니다</b> —
+     새 꼴을 짜지 않습니다. 자리만 .bm-in 으로 바꿉니다.
+   ★ <b>지어내지 않습니다</b> (1번) — 그 자료가 실제로 하는 일만 적습니다. */
+function bmIntro(k){var x=bkOf(k); if(!x||!x.me)return '';
+  return '<div class="bm bm-in">'+bmFace()+'<div class="bm-b">'+
+    '<span class="bm-n">여기는 <b>'+esc(x.t)+'</b> 입니다</span>'+
+    '<span class="bm-x">'+esc(x.me)+'</span></div></div>';}
 /* ★ <b>묻는 곳은 여기 하나</b>입니다 (5번) — 네 걸음 옆과 📚 보는 자료 옆이
    같은 답을 씁니다. 두 곳에서 각자 세면 한쪽만 고쳐지고 어긋납니다.
    ★ <b>지어내지 않습니다</b> (1번) — 나이 · 계약 수 · 바꾼 수를 읽어서만 말합니다. */
@@ -4638,7 +4856,8 @@ function bkHead(n,t,sub){return '<div class="bk-h">'+(n?'<i>'+n+'</i>':'')+'<b>'
 function bkTop(k,extra,nameTail){var x=bkOf(k)||{ic:'',t:''};
   /* 꼬리(「— 담보 77가지」)는 폰에서 접습니다 — 붙박이 제목이 <b>두 줄</b>이 되어
      화면을 더 먹습니다. 같은 수가 바로 아래 설명 줄에 또 적혀 있어 잃는 것이 없습니다. */
-  return '<h2>'+x.ic+' '+esc(x.t)+(nameTail?'<span class="bk-tail">'+nameTail+'</span>':'')+
+  /* 🟣 판 X718 — 제목 <b>위</b>에 눈썹글 「갈래 · 하는 일」 이 섭니다 (덱의 .kk 자리). */
+  return bmIntro(k)+bkKk(k)+'<h2>'+x.ic+' '+esc(x.t)+(nameTail?'<span class="bk-tail">'+nameTail+'</span>':'')+
     '<span class="r">'+(extra||'')+'<button class="mini" onclick="closePanel()">닫기</button>'+
     '<button class="mini" onclick="window.print()">🖨 인쇄</button></span></h2>';}
 
