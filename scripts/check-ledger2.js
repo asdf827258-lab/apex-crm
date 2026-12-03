@@ -129,7 +129,7 @@ is(/plan_until\) return;/.test(bp), '  기간이 비면 <b>무기한</b>이라 �
 /* ── [7] 알림을 실제로 돌려 본다 (가짜 서버 · 가짜 폰) ─────────── */
 head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
 (async () => {
-  const sent = [], dropped = [];
+  const sent = [];
   const P = require(path.join(ROOT, 'scripts/push-core.js'));
   const real = { ready: P.ready, sb: P.sb, sendOne: P.sendOne, drop: P.drop };
   const now = Date.parse('2026-11-29T01:00:00Z');
@@ -140,11 +140,13 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
   let src2 = PC
     .replace(/async function ready\(\)[\s\S]*?\n\}/, 'async function ready(){ return null; }')
     .replace(/async function sb\(path, opts\)[\s\S]*?\n\}/,
-      'async function sb(p){ return globalThis.__SBFAKE(p); }')
+      'async function sb(p,o){ return globalThis.__SBFAKE(p,o); }')
     .replace(/async function sendOne\(row, msg\)[\s\S]*?\n\}/,
-      'async function sendOne(row,msg){ return globalThis.__SENDFAKE(row,msg); }')
-    .replace(/async function drop\(row\)[\s\S]*?\n\}/,
-      'async function drop(row){ globalThis.__DROPFAKE(row); return true; }');
+      'async function sendOne(row,msg){ return globalThis.__SENDFAKE(row,msg); }');
+  /* ⚠ 판 X692 — 여기서 예전에 drop 을 가짜로 바꾸려 했는데, 찾는 꼴이 <b>drop(row)</b> 라 진짜 함수
+       <b>drop(endpoint)</b> 와 안 맞아 <b>아무것도 안 바꿨습니다</b>. 그리고 410 을 한 번도 안 보내 봐서,
+       billPush 가 drop(row) 로 「endpoint=eq.[object Object]」 를 지우던 것을 이 자가 못 봤습니다.
+       이제 진짜 drop 을 그대로 두고, 그것이 가짜 장부(sb)에 <b>어느 주소를 지우라고</b> 하는지 받아 적습니다. */
   globalThis.__SBFAKE = async (p) => {
     if (/^profiles/.test(p)) return { ok: true, json: [
       { id: 'boss', name: '홍대표', role: 'owner', active: true, plan_until: null },
@@ -160,7 +162,6 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
     ], text: '' };
   };
   globalThis.__SENDFAKE = async (row, msg) => { sent.push({ to: row.owner_id, t: msg.title, b: msg.body, tag: msg.tag }); return { ok: true, status: 201 }; };
-  globalThis.__DROPFAKE = (row) => dropped.push(row.owner_id);
   fake._compile(src2, path.join(ROOT, 'scripts/push-core.js'));
   const F = fake.exports;
 
@@ -195,6 +196,24 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
   sent.length = 0;
   const err = await F.billPush([{ kind: 'fail', member_id: 'u1' }], { now: now });
   is(err.ok === false && sent.length === 0, '  ★★ 못 읽으면 <b>한 통도 안 보낸다</b> — ' + (err.reason || '').slice(0, 40));
+
+  /* ★★ 죽은 주소 — 410 을 받으면 <b>그 주소를</b> 지우라고 하나 (판 X692) */
+  const dels = [];
+  globalThis.__SBFAKE = async (p, o) => {
+    if (o && o.method === 'DELETE') { dels.push(p); return { ok: true, json: [], text: '' }; }
+    if (/^profiles/.test(p)) return { ok: true, json: [
+      { id: 'boss', name: '홍대표', role: 'owner', active: true, plan_until: null },
+      { id: 'u3', name: '홍길중', role: 'advisor', active: true, plan_until: null }], text: '' };
+    return { ok: true, json: [
+      { owner_id: 'boss', ua: 'A', endpoint: 'https://push.test/live', p256dh: 'x', auth: 'y', created_at: '1' },
+      { owner_id: 'u3', ua: 'D', endpoint: 'https://push.test/gone', p256dh: 'x', auth: 'y', created_at: '1' }], text: '' };
+  };
+  globalThis.__SENDFAKE = async (row) => (/gone$/.test(row.endpoint) ? { ok: false, status: 410 } : { ok: true, status: 201 });
+  await F.billPush([{ kind: 'fail', member_id: 'u3', fail_count: 1 }], { now: now });
+  is(dels.length === 1 && dels[0].indexOf('endpoint=eq.' + encodeURIComponent('https://push.test/gone')) >= 0,
+    '  ★★ 410 을 준 <b>그 주소</b>를 장부에서 지운다 — ' + (dels[0] || '지우라는 말이 없음').slice(0, 70));
+  is(!dels.some(d => /object%20Object|object Object/.test(d)), '  ★★ 「[object Object]」 를 지우라고 하지 않는다');
+  is(!dels.some(d => /live/.test(d)), '  살아 있는 주소는 안 지운다');
 
   Object.assign(P, real);
   console.log('\n' + '─'.repeat(30));

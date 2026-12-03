@@ -610,7 +610,9 @@ async function billPush(ev, opt) {
     for (const m of L) {
       const r = await sendOne(row, m);
       if (r.ok) { sent++; continue; }
-      if (r.status === 404 || r.status === 410) { await drop(row); break; }
+      /* ⚠ drop 은 <b>주소(endpoint)</b>를 받습니다. 여기서 줄(row)을 통째로 넘겨 「endpoint=eq.[object Object]」 를
+         지우려 했고, 죽은 주소가 장부에 남아 결제 알림마다 또 실패했습니다 (판 X692 · check-ledger2 [7]) */
+      if (r.status === 404 || r.status === 410) { await drop(row.endpoint); break; }
     }
   }
   return { ok: true, sent: sent, fails: nf, ended: ne, soon: soon.length };
