@@ -246,16 +246,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bar .mini.on{background:var(--e-ink);color:var(--e-ora)}
 .bar .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 /* 📚 보는 자료 띠 (판 X556) — 위 띠 아래 제 줄. 보여주기 때는 접힌다 */
+/* ══ 판 X715 · <b>소리를 하나만</b> ══════════════════════════════
+   사장님 말씀 「전체적으로 <b>색감 다 맞추어서 자연스럽고 고급스럽게</b>」.
+   ★ 짐작하지 않고 화면의 점을 세어 <b>시안과 견줬습니다</b> —
+     주황은 오히려 <b>적었고</b>(우리 6.2% · 시안 18.4%), 차이는 <b>바탕</b>이었습니다 —
+     시안은 <b>회색 53%</b> 에 흰색이 조금인데 우리는 <b>흰색이 72%</b> 였습니다.
+     흰 종이 위에 센 색을 올리면 싸고 시끄럽게 보입니다.
+   ★ 그리고 <b>큰 소리가 둘</b>이었습니다 — 주황 통띄 바로 밑에 <b>검정 통띄</b>.
+     고급스러운 편집은 <b>소리를 하나만</b> 냅니다. 머리띄(주황)는 두고,
+     둘째 띄는 <b>바탕색에 검은 줄</b>로 낮춥니다. 지금 펜 칸만 검정으로 두드러집니다. */
 .bar2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
- margin:-8px -14px 15px;padding:9px 14px;background:var(--e-ink);border-bottom:2px solid var(--e-ora)}
-.bar2 .btn,.bar2 .mini{border-color:var(--e-card)}
+ margin:-8px -14px 15px;padding:9px 14px;background:var(--e-bg);border-bottom:2px solid var(--e-ink)}
+.bar2 .btn,.bar2 .mini{border-color:var(--e-line)}
+.bar2 .mini{background:var(--e-card);color:var(--e-ink)}
+.bar2 .mini.on{background:var(--e-ink);border-color:var(--e-ink);color:var(--e-ora)}
 .bar2.off{display:none}
-.bar2 .b2l{font-size:var(--t6);font-weight:800;color:var(--e-ora);margin-right:3px}
+.bar2 .b2l{font-size:var(--t6);font-weight:800;color:var(--e-ink);margin-right:3px;letter-spacing:var(--lsw)}
 .bar2 .btn{min-height:44px}
 /* 📊 내보내는 단추는 <b>한눈에</b> — 사장님이 「딱 보이게」 하신 자리.
    ⚠ <b>--t-seal 을 쓰지 않습니다</b> — 그 색은 광고심의 규정이 정한 색이라
      뜻이 다른 자리에 끌어다 쓰면 안 됩니다. 이 화면이 이미 가진 --gr 입니다. */
-.btn.xlb{background:var(--gr);border-color:var(--gr);color:#fff;font-weight:800}
+/* ── 판 X715 · <b>단추 목소리를 둘로</b> ──────────────────────────
+   한 줄에 <b>짬은 회색 채움 · 주황 채움 · 흰 테두리</b> 세 가지가 섞여 있었습니다.
+   고급스러운 편집은 목소리를 <b>둘</b>로 둡니다 — 주된 것(주황)과 나머지(흰 종이).
+   짬은 회색 채움은 <b>셋째 목소리</b>였고, 같은 묶음 안에서 어느 것이 더 중한지를
+   <b>색으로 두 번</b> 말하고 있었습니다. 묶음 이름표(📤 내보내기)가 이미 말해 줍니다.
+   ⚠ 글자는 한 글자도 안 건드렸습니다 — 옷만 바꿉니다 (6번). */
+.btn.xlb{background:var(--e-card);border-color:var(--e-ink);color:var(--e-ink);font-weight:800}
 /* ⚠⚠ <b>이 줄은 건드렸다가 그대로 되돌렸습니다</b> (판 X690). --gr 은 var(--e-sub)(청록)
    인데 「토스 색판에 없는 색」 이라며 시안의 --t-pos(var(--e-ora-d))로 바꿨더니 <b>흰 글씨
    대비가 3.77</b> 로 떨어져 check-read 가 울었습니다 — 옛 색은 <b>5.3</b> 이라
@@ -265,7 +282,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
      박는</b> 것이고(사장님 말씀 「토큰과 클래스는 반드시 한 곳에만」) 애초에 이 단추는
      <b>칸 구분과 아무 상관이 없습니다.</b> 그래서 --gr 그대로 두었습니다 —
      <b>고칠 까닭이 없는 자리는 안 고칩니다.</b> */
-.btn.xlb:hover{filter:brightness(1.1)}
+.btn.xlb:hover{background:var(--e-tint)}
 /* 네 걸음 · 탭 — 시안의 섹션 탭입니다. 지금 선 칸은 <b>검정 바탕에 주황 글씨</b> —
    머리띄(주황) 위에 서도 가라지고, 검정띄(보는 자료) 위에서도 가라집니다. */
 .tab{appearance:none;border:1.5px solid var(--e-ink);background:var(--e-card);color:var(--e-ink);border-radius:0;padding:7px 15px;font-size:var(--t6);font-weight:700;
@@ -653,7 +670,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bgs{display:grid;gap:7px;margin:0 0 11px}
 @media(min-width:900px){.bgs{grid-template-columns:1fr 1fr;gap:6px 8px}}
 @media(min-width:900px){.bg{padding:6px 10px}.bg .sp .btn{padding:7px 11px}}
-.bg{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;
+/* 단추 묶음은 <b>읽는 종이가 아닙니다</b> — 바탕 위에 얼려 흰 종이를
+   아끼고, 칸(.card)이 <b>종이로 떠 보이게</b> 합니다 (판 X715) */
+.bg{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--e-bg);
  border:1px solid var(--ln);border-radius:0;padding:7px 11px}
 .bgl{flex:0 0 auto;font-size:var(--t6);font-weight:800;color:var(--gyd);
  background:var(--bg);border-radius:0;padding:6px 11px;white-space:nowrap}

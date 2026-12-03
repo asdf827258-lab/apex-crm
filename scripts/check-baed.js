@@ -203,6 +203,51 @@ const srv = http.createServer((rq, rs) => {
   is(!dim.length, '번호가 읽히나 (대비 4.5) — 못 넘은 곳 ' + dim.length +
     (dim.length ? ' ⟨' + dim.map((x) => x.k + ' ' + x.fg + '/' + x.bg + ' ' + x.r).join(' / ') + '⟩' : ''));
 
+  /* ── 판 X715 · 사장님 말씀 「전체적으로 <b>색감 다 맞추어서 자연스럽고 고급스럽게</b>」 ──
+     ★ 짐작하지 않고 화면의 <b>점을 세어</b> 시안과 견줬습니다 — 주황은 오히려 적었고
+       (우리 6.2% · 시안 18.4%) 차이는 <b>바탕</b>이었습니다: 시안은 회색 53% 에 흰색이
+       조금인데 우리는 <b>흰색이 72%</b> 였습니다. 흰 종이 위에 센 색을 올리면 싸 보입니다.
+     ★ 그리고 <b>큰 소리가 둘</b>이었습니다 — 주황 통띠 바로 밑에 검정 통띠.
+       고급스러운 편집은 소리를 <b>하나</b>만 냅니다. 아래 둘이 그것을 지킵니다.         */
+  const PX = await pg.evaluate(() => {
+    const vis = (e) => { const b = e.getBoundingClientRect(); return e.offsetParent && b.width > 2 && b.height > 2; };
+    const hex = (c) => { const m = String(c).match(/(\d+),\s*(\d+),\s*(\d+)/);
+      return m ? '#' + [1, 2, 3].map((i) => (+m[i]).toString(16).padStart(2, '0')).join('').toUpperCase() : ''; };
+    const W = document.documentElement.clientWidth;
+    const O = { bands: [], area: {}, tot: 0 };
+    [].forEach.call(document.querySelectorAll('body *'), (e) => {
+      if (e.closest('.show') || !vis(e)) return;
+      const cs = getComputedStyle(e), b = e.getBoundingClientRect();
+      /* ⚠ 투명한 바탕을 세면 안 됩니다 — rgba(0,0,0,0) 이 검정으로 읽혀
+         처음에 「흰색 3% · 회색 0%」 라는 헛수가 나왔습니다 (판 X715) */
+      const bc = String(cs.backgroundColor);
+      if (/transparent/.test(bc) || /rgba\([^)]*,\s*0\s*\)/.test(bc)) return;
+      const h = hex(bc);
+      if (!h) return;
+      /* 바탕이 칠해진 넓이 — 겹치면 위엣것이 이기지만, 비율을 보는 데는 넉넉합니다 */
+      O.area[h] = (O.area[h] || 0) + Math.round(b.width * b.height);
+      O.tot += Math.round(b.width * b.height);
+      /* 창 폭의 60% 넘는 <b>가로 띠</b> 가운데 주황 채움 */
+      if (b.width >= W * 0.6 && b.height >= 28 && ['#FF7B0F', '#DF6B0D'].indexOf(h) >= 0)
+        O.bands.push({ t: (e.className || e.tagName).toString().slice(0, 18), w: Math.round(b.width), h: Math.round(b.height) });
+    });
+    const g1 = document.querySelector('.bar2'), g2 = document.querySelector('.bgs .bg');
+    O.bar2 = g1 ? hex(getComputedStyle(g1).backgroundColor) : '';
+    O.bg = g2 ? hex(getComputedStyle(g2).backgroundColor) : '';
+    return O;
+  });
+  head('[9] 큰 소리는 하나인가 — 창을 가로지르는 띠');
+  is(PX.bands.length === 1, '주황 통띠가 ' + PX.bands.length + '개 (하나여야 합니다 — 머리띠)' +
+    (PX.bands.length !== 1 ? ' ⟨' + PX.bands.map((b) => b.t + ' ' + b.w + 'x' + b.h).join(' / ') + '⟩' : ''));
+
+  head('[10] 흰 종이가 화면을 다 덮지 않나');
+  /* ⚠ 처음엔 「칠해진 넓이의 몇 %」 로 쟀는데 겹친 칸을 겹겹이 세어 눈과 안 맞았고,
+     게다가 <b>보여주기로 바뀐 뒤</b>에 재고 있었습니다(흰색 37% · 회색 0% 라는 헛수).
+     자는 <b>고친 그것</b>을 재야 합니다 — 소리를 하나로 줄이려고 바꾼 두 자리입니다. */
+  is(!!PX.bar2 && PX.bar2 === '#E6E6E6',
+    '「보는 자료」 띠가 바탕색인가 — 「' + (PX.bar2 || '(없음)') + '」 (검정 통띠면 큰 소리가 둘입니다)');
+  is(!!PX.bg && PX.bg === '#E6E6E6',
+    '단추 묶음이 바탕 위에 앉았나 — 「' + (PX.bg || '(없음)') + '」 (흰 종이면 칸이 종이로 안 떠 보입니다)');
   /* [4] 고객 화면 — 보여주기로 바꿔 재어 봅니다 */
   await pg.evaluate(() => { S.mode = 'show'; save(); render(); });
   await pg.waitForTimeout(1200);
