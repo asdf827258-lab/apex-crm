@@ -28,10 +28,16 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = path.resolve(__dirname, '..');
 const BA = fs.readFileSync(path.join(ROOT, 'app/ba.html'), 'utf8');
-const SIAN = fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8');
+/* ★★ 판 X716 — 사장님 시안이 <b>둘</b>입니다. 「조금더 부드럽게 다듬어서
+   <b>토스 테마와</b> 글씨체, 구분선, 캐릭터까지」 라 하셔서 색은 편집판에서,
+   부드러움(잉크 · 모서리)은 토스판에서 가져왔습니다. 둘 다 주신 것입니다.
+   ⚠ 「둘 다 받는다」 지 「아무거나 받는다」 가 아닙니다 — 두 파일 밖의 값은
+   여전히 정확히 쏵니다 (되돌림 [1] 이 그것을 보여 줍니다).                    */
+const SIAN = fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8')
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8');
 
 /* 시안 값을 <b>베껴 적지 않습니다</b> — 그 파일에서 읽습니다 (5번) */
-const SIAN_VALS = (SIAN.match(/--e-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
+const SIAN_VALS = (SIAN.match(/--[te]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
   .map((m) => m.split(':')[1].trim().toUpperCase());
 
 let bad = 0;
@@ -111,7 +117,7 @@ const srv = http.createServer((rq, rs) => {
       const r = getComputedStyle(e).borderTopLeftRadius || '';
       if (/%/.test(r)) return;                 /* 동그라미는 시안에도 있습니다 */
       const n = parseFloat(r);
-      if (n > 2) O.round.push({ tag: e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0], r: r });
+      if (n > 0) O.round.push({ tag: e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0], r: r });
     });
 
     /* [5] 적는 칸이 칸으로 보이나 */
@@ -124,7 +130,8 @@ const srv = http.createServer((rq, rs) => {
       const bw = parseFloat(cs.borderTopWidth) || 0;
       const r = C(cs.borderTopColor, cs.backgroundColor);
       const rad = parseFloat(cs.borderTopLeftRadius) || 0;
-      if (bw < 1 || r === null || r < 3 || rad > 2)
+      /* 판 X716 — 이제 모서리는 둥글어도 됩니다. 다만 <b>사다리 안</b>이어야 합니다 */
+      if (bw < 1 || r === null || r < 3 || [0, 7, 10, 14].indexOf(Math.round(rad)) < 0)
         O.fieldBad.push({ n: (e.name || e.id || e.placeholder || e.tagName).slice(0, 16), bw: bw, r: r, rad: rad });
     });
 
@@ -148,13 +155,28 @@ const srv = http.createServer((rq, rs) => {
   is(!R.oraBad.length, '주황 위 글씨가 모두 4.5 를 넘나 — 못 넘은 곳 ' + R.oraBad.length +
     (R.oraBad.length ? ' ⟨' + R.oraBad.slice(0, 4).map((x) => x.t + ' ' + x.fg + '/' + x.bg + ' ' + x.r).join(' / ') + '⟩' : ''));
 
-  head('[3] 각진가 — 시안에는 둥근 모서리가 없습니다');
-  is(R.round.length <= 2, '고객 화면 밖에 둥근 자리 ' + R.round.length + '곳 (2곳까지 봐줍니다)' +
-    (R.round.length ? ' ⟨' + R.round.slice(0, 5).map((x) => x.tag + ' ' + x.r).join(' / ') + '⟩' : ''));
+  head('[3] 모서리가 한 벌인가');
+  /* ⚠ 판 X713 에서는 <b>「각진가」</b> 를 쟀습니다 — 미리비즈 시안에 둥근 모서리가
+     없었기 때문입니다. 2026-12-03 에 사장님께서 「조금더 <b>부드럽게</b> 다듬어서
+     <b>토스 테마와</b> …」 라고 하셔서 <b>그 말씀이 뒤집었습니다.</b>
+     ★ 그렇다고 <b>아무렇게나 둥글어도 된다</b>는 뜻이 아닙니다 — 지키려는 것은
+       「<b>모서리가 제멋대로 흩어지지 않았나</b>」 입니다. 열 가지가 섞이면 그것이 바로
+       사장님이 말씀하신 「색감이 안 맞는」 자리가 됩니다 (5번).
+     ★ 사다리는 <b>셋</b>입니다 — --r1(14px) · --r2(10px) · --r3(7px). 값은 사장님
+       토스판 시안이 쓰는 것에서 골랐습니다(거기 많은 순 11 · 14 · 12 · 9 · 10 · 7 · 6 · 5px).
+     ⚠ 띠(.bar)와 표는 각진 채로 둡니다 — 창을 가로지르는 것은 둥글면 어색합니다.     */
+  const RSET = {};
+  R.round.forEach((x) => { RSET[x.r] = (RSET[x.r] || 0) + 1; });
+  const okR = ['0px', '7px', '10px', '14px', '50%'];
+  const strayR = Object.keys(RSET).filter((k) => okR.indexOf(k) < 0);
+  is(R.round.length > 0, '둥근 모서리가 실제로 섰나 — ' + R.round.length + '곳 (0이면 다 각진 것입니다)');
+  is(!strayR.length, '모서리가 사다리 셋(7 · 10 · 14px) 안인가 — 밖의 값 ' + strayR.length +
+    (strayR.length ? ' ⟨' + strayR.slice(0, 5).join(' / ') + '⟩' : '') +
+    '  ⟨지금 쓰는 것: ' + Object.keys(RSET).sort().join(' · ') + '⟩');
 
   head('[5] 적는 칸이 칸으로 보이나 (' + R.fieldN + '칸)');
   is(R.fieldN >= 10, '적는 칸이 실제로 섰나 — ' + R.fieldN + '칸');
-  is(!R.fieldBad.length, '테두리가 보이고(대비 3) 각진가 — 어긋난 곳 ' + R.fieldBad.length +
+  is(!R.fieldBad.length, '테두리가 보이고(대비 3) 모서리가 사다리 안인가 — 어긋난 곳 ' + R.fieldBad.length +
     (R.fieldBad.length ? ' ⟨' + R.fieldBad.slice(0, 4).map((x) => x.n + ' 선' + x.bw + 'px 대비' + x.r + ' 둥금' + x.rad).join(' / ') + '⟩' : ''));
 
   head('[6] 캐릭터가 직접 그린 SVG 인가 (9번)');

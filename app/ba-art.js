@@ -603,7 +603,7 @@
   var CSS =
     ':root{color-scheme:light}' +
     /* ⚠ 자간 눈금은 <b>app/ba.html 의 :root</b> 가 원본입니다 (판 X712). 여기는 <b>다른 문서</b>라(제 :root 를 가진 새 창) 그 값을 물려받지 못해 <b>같은 값을 비춰</b> 둡니다 — 안 적으면 var(--ls1) 이 안 풀려 자간이 통째로 사라집니다. 두 벌이 어긋나면 <b>check-bmtalk 이 빨간불</b>을 켭니다 (5번·8번). */
-        ':root{--ls1:-.045em;--ls2:-.038em;--ls3:-.03em;--ls4:-.022em;--ls5:-.014em;--ls6:-.006em;--lsw:.02em;}' +
+        ':root{--ls1:-.035em;--ls2:-.03em;--ls3:-.024em;--ls4:-.018em;--ls5:-.012em;--ls6:-.006em;--lsw:.02em;}' +
     '*{box-sizing:border-box;margin:0;padding:0}' +
     'body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;' +
       'color:#191F28;background:#F2F4F6;-webkit-text-size-adjust:100%}' +

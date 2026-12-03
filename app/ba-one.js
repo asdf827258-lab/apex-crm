@@ -235,19 +235,19 @@ function bprCss(){
    '#bprCard{--bz-b:#E6E6E6;--bz-bk:#292929;--bz-a:#FFEFE2;--bz-ak:#A54F09}'+
    '#bprCard .bpr-who{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}'+
    '#bprCard .bpr-w{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:8px;'+
-     'padding:9px 11px;border-radius:0;border:1px solid var(--ln)}'+
+     'padding:9px 11px;border-radius:var(--r3,7px);border:1px solid var(--ln)}'+
    '#bprCard .bpr-w.b{background:var(--bz-b)}#bprCard .bpr-w.a{background:var(--bz-a)}'+
    '#bprCard .bpr-w>span{flex:none;font-size:13px;font-weight:800}'+
    '#bprCard .bpr-w.b>span{color:var(--bz-bk)}#bprCard .bpr-w.a>span{color:var(--bz-ak)}'+
    '#bprCard .bpr-sel{flex:1 1 auto;min-width:0;min-height:44px;font-family:inherit;font-size:14px;'+
-     'border:1px solid var(--ln);border-radius:0;background:#fff;padding:0 8px}'+
+     'border:1px solid var(--ln);border-radius:var(--r3,7px);background:#fff;padding:0 8px}'+
    '#bprCard .bpr-no{font-size:13px;color:var(--gy);display:flex;align-items:center;gap:7px;flex-wrap:wrap}'+
    '#bprCard .bpr-g{border-left:4px solid var(--ln);padding-left:10px;margin:12px 0}'+
    '#bprCard .bpr-gh{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;padding:2px 0 6px;flex-wrap:wrap}'+
-   '#bprCard .bpr-gh .dot{width:9px;height:9px;border-radius:0;flex:none}'+
+   '#bprCard .bpr-gh .dot{width:9px;height:9px;border-radius:var(--r3,7px);flex:none}'+
    '#bprCard .bpr-gn{font-size:13px;font-weight:700;color:var(--gy)}'+
    '#bprCard .bpr-mini{min-height:44px;padding:0 11px;border:1px solid var(--ln);background:#fff;'+
-     'border-radius:0;font-family:inherit;font-size:13px;font-weight:700;color:var(--gyd);cursor:pointer}'+
+     'border-radius:var(--r3,7px);font-family:inherit;font-size:13px;font-weight:700;color:var(--gyd);cursor:pointer}'+
    '#bprCard .bpr-t{width:100%;border-collapse:collapse;table-layout:fixed}'+
    '#bprCard .bpr-t th{font-size:13px;font-weight:800;text-align:left;padding:5px 6px;color:var(--gy);'+
      'border-bottom:1px solid var(--ln)}'+
@@ -264,18 +264,18 @@ function bprCss(){
    /* 손가락이 닿게 40px — 폰에서 칸이 좁아도 숫자가 오른쪽에 붙습니다 */
    '#bprCard .bpr-in{width:100%;min-height:44px;box-sizing:border-box;text-align:right;'+
      'font-family:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;'+
-     'border:1px solid var(--ln);border-radius:0;background:#fff;padding:0 7px}'+
+     'border:1px solid var(--ln);border-radius:var(--r3,7px);background:#fff;padding:0 7px}'+
    '#bprCard .bpr-in.b:focus{outline:2px solid var(--bz-bk);outline-offset:-1px}'+
    '#bprCard .bpr-in.a:focus{outline:2px solid var(--bz-ak);outline-offset:-1px}'+
    '#bprCard .bpr-man{margin-left:3px;font-size:13px}'+
-   '#bprCard .bpr-sum{margin-top:12px;padding:11px 12px;border-radius:0;background:var(--bz-a);'+
+   '#bprCard .bpr-sum{margin-top:12px;padding:11px 12px;border-radius:var(--r3,7px);background:var(--bz-a);'+
      'font-size:14px;font-weight:700;color:var(--nv)}'+
    '#bprCard .bpr-sum b.b{color:var(--bz-bk)}#bprCard .bpr-sum b.a{color:var(--bz-ak)}'+
    '#bprCard .bpr-sum em{font-style:normal;font-weight:800;margin-left:7px}'+
    '#bprCard .bpr-sum em.up{color:var(--gr)}#bprCard .bpr-sum em.dn{color:var(--or)}'+
    '#bprCard .bpr-sum small{display:block;margin-top:5px;font-size:13px;font-weight:600;color:var(--gy)}'+
    '#bprCard .bpr-mnote,#bprCard .bpr-hid,#bprCard .bpr-none{margin-top:10px;font-size:13px;line-height:1.7;color:var(--gyd);display:flex;align-items:center;gap:8px;flex-wrap:wrap}'+
-   '#bprCard .bpr-mnote{background:var(--or2);border-radius:0;padding:9px 11px}'+
+   '#bprCard .bpr-mnote{background:var(--or2);border-radius:var(--r3,7px);padding:9px 11px}'+
    /* ⚠ 폰에서 12px 로 줄이고 있었습니다 — 이 앱의 바닥은 <b>글씨 13px · 손가락 44px</b>
         입니다(판 X241 · check-bafit). 폭만 줄이고 <b>글씨는 안 줄입니다</b>. */
    '@media (max-width:520px){#bprCard .bpr-t th.nm{width:33%}#bprCard .bpr-t th.b,#bprCard .bpr-t th.a{width:23%}'+
