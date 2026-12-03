@@ -132,7 +132,11 @@
  --rd:var(--e-ink);--rd2:var(--e-panel);
  --gr:var(--e-sub);--gr2:var(--e-bg);
  --or:var(--e-ora-d);--or2:var(--e-tint);
- --pu:var(--e-ora-p);--pu2:var(--e-tint2);
+ /* ⛔ 판 X694 — 신규는 <b>글씨로</b> 쓰입니다(.tag.h · .rqb.endo). 눌린 주황(#DF6B0D)은
+    옆은 바탕 위에서 <b>3.11</b> 이고, 아무리 옆은 바탕을 써도 4.5 를 못 넘깁니다.
+    그래서 잉크2(#292929 · 15.9)로 내립니다 — 네 갈래는 여전히 서로 다릅니다
+    (해지 #000000 · 유지 #505050 · 배서 #A54F09 · 신규 #292929). check-read 가 잡았습니다. */
+ --pu:var(--e-ink2);--pu2:var(--e-tint2);
   /* ── <b>글자 계단</b> — 본체(app/index.html)와 <b>같은 여섯 칸</b>입니다.
      이름이 갈리면 두 화면의 글자 크기가 따로 놀고, 같은 앱이 아닌 것처럼 보입니다.
      <b>13px 이 바닥</b>입니다 — 폰에서 그 아래는 안경을 벗으면 안 읽힙니다.
@@ -348,7 +352,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    ★ 진한 넷(var(--e-ora-d) · var(--e-ora-d) · var(--e-ora-d) · var(--e-sub))도 <b>지어낸 값이 아닙니다</b> —
      넷 다 본체(app/index.html)가 이미 쓰는 색입니다(5·20·6·5곳). 시안에는 진한 색이
      --t-point-d 하나뿐이라, 없는 것은 <b>본체에서 빌려 왔습니다</b>. check-bajob 이 봅니다. */
-.card[class*="jb-"]>h2 .n,.card[class*="bk-"]>h2 .n{background:var(--jbk,var(--jb))}
+/* ⛔ 판 X694 — 번호 칩은 갈래 색을 바탕으로 입는데, 글자가 주황이라
+   짙은 주황(#A54F09) 바탕 위에서 대비가 <b>2.17</b> 이었습니다(check-read 가 잡음).
+   네 갈래 색(#000000 · #292929 · #505050 · #A54F09) 위에서 <b>흰 글씨</b>는
+   21 · 15.9 · 8.06 · 5.64 로 넷 다 4.5 를 넘깁니다. 한 가지로 둡니다. */
+.card[class*="jb-"]>h2 .n,.card[class*="bk-"]>h2 .n{background:var(--jbk,var(--jb));color:#fff}
 .card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
   height:24px;padding:0 7px;border-radius:0;background:var(--jbl);color:var(--jb);
   font-size:13px;font-weight:800;letter-spacing:var(--ls6);order:-1;flex:0 0 auto}
