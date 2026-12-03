@@ -616,7 +616,7 @@ async function billPush(ev, opt) {
   return { ok: true, sent: sent, fails: nf, ended: ne, soon: soon.length };
 }
 
-/* ══ 🤖 <b>클로드 세션이 끝났습니다</b> — 컴퓨터에만 (판 X685 · 사장님 말씀 2026-12-02
+/* ══ 🤖 <b>클로드 세션이 끝났습니다</b> — 컴퓨터에만 (판 X692 · 사장님 말씀 2026-12-02
    「클로드 … 세션이 완료되면 나에게 알람이 고정되도록」 → 「컴퓨터에 알람 시스템을 만들어줘」) ══
    scripts/claude-done.js(클로드의 Stop 갈고리)가 push.js ?a=claude 로 부르면 여기서 보냅니다.
    ★ <b>컴퓨터에만</b> — 기기 이름(ua)에 폰·태블릿 표시가 있으면 안 보냅니다. ua 가 비어 무슨

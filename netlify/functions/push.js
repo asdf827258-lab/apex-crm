@@ -3,7 +3,7 @@
  * 앱(app/index.html 의 alm*)이 여기에 두 가지를 묻습니다 —
  *   GET  ?key=1       이 서버의 공개 열쇠를 주세요 (구독할 때 한 번)
  *   POST {endpoint}   이 폰에 시험 알람을 한 번 보내 주세요
- *   POST ?a=claude    🤖 클로드 세션이 끝났다 — 대표 컴퓨터에 (판 X685 · 열쇠 있어야)
+ *   POST ?a=claude    🤖 클로드 세션이 끝났다 — 대표 컴퓨터에 (판 X692 · 열쇠 있어야)
  *
  * ★ <b>여기에 예약(schedule)을 걸지 마십시오.</b> Netlify 는 예약으로 등록한
  *   함수를 <b>HTTP 로 못 부르게</b> 막습니다 — 403 을 돌려줍니다. 처음에는
@@ -120,7 +120,7 @@ exports.handler = async function (event) {
       body: JSON.stringify({ ok: true, saved: true }) };
   }
 
-  /* ①-3 🤖 <b>클로드 세션이 끝났다</b> (판 X685) — scripts/claude-done.js 가 부릅니다.
+  /* ①-3 🤖 <b>클로드 세션이 끝났다</b> (판 X692) — scripts/claude-done.js 가 부릅니다.
      ★ <b>열쇠가 맞아야만</b> 보냅니다. 주소를 아는 누구나 사장님 컴퓨터에 알람을 띄우면 안 됩니다.
        열쇠는 Netlify 환경변수 CLAUDE_NOTIFY_TOKEN — 없으면 <b>없다고</b> 말하고 안 보냅니다 (1번 · 10번).
      ★ 받은 열쇠도 서버 열쇠도 되돌려 주지 않습니다. 같은지만 봅니다(길이가 새지 않게 해시로 견줍니다). */

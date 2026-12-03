@@ -27,7 +27,7 @@ function show(d) {
     body: body,
     tag: d.tag || TAG,
     renotify: true,
-    /* 🤖 판 X685 — 클로드 세션 끝 알람은 <b>누르기 전까지 화면에 남습니다</b>(sticky). 다른 알람은 그대로 */
+    /* 🤖 판 X692 — 클로드 세션 끝 알람은 <b>누르기 전까지 화면에 남습니다</b>(sticky). 다른 알람은 그대로 */
     requireInteraction: !!d.sticky,
     icon: d.icon || '/app/icons/icon-192.png',
     badge: d.badge || '/app/icons/icon-192.png',
