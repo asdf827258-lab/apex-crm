@@ -72,7 +72,12 @@ const FACE = (BA.match(/function bmFace\(\)\{[\s\S]*?\n\}/) || [''])[0];
 if (!FACE) fail('[6] bmFace() 를 못 찾았습니다');
 else {
   if (!/<svg/.test(FACE)) fail('[6] 얼굴이 SVG 가 아닙니다');
-  if (/<image|url\(|\.png|\.jpg|https?:/i.test(FACE)) fail('[6] 얼굴에 <b>바깥 그림</b>이 섞였습니다 — 직접 그립니다 (9번)');
+  /* ⚠ 판 X716 — 이 줄이 <b>헛것을 잡았습니다.</b> 얼굴을 둥글게 깎으려고
+     <b>clip-path="url(#bmClip)"</b> 을 넣었는데, url( 만 보고 「밖에서 받은 그림」 이라
+     울었습니다. <b>url(#…) 은 제 안을 가리키는 것</b>이지 밖이 아닙니다.
+     지키려는 것은 「밖에서 그림을 끌어다 쓰지 않나」 입니다 — 거기에 맞게 좁힙니다.
+     ⚠ 느슨하게 푸는 것이 아닙니다 — url(http…) · url(….png) 은 그대로 쏵니다 (8번). */
+  if (/<image|url\((?!#)|\.png|\.jpg|https?:/i.test(FACE)) fail('[6] 얼굴에 <b>바깥 그림</b>이 섞였습니다 — 직접 그립니다 (9번)');
   const n = (FACE.match(/<(circle|path|rect|line|ellipse)/g) || []).length;
   if (n < 4) fail('[6] 얼굴이 도형 ' + n + '개뿐입니다 — 사람으로 안 보입니다');
   else say.push('얼굴은 직접 그린 SVG 도형 ' + n + '개');
