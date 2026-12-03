@@ -61,11 +61,11 @@
 -->
 <!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
 <link rel="stylesheet" href="../ui.css">
-<!-- 판 X698 — 테마 C(프라이빗 뱅킹: 아이보리 · 짙은 남색 · 금). 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번) -->
+<!-- 판 X714 — 테마 C(프라이빗 뱅킹: 아이보리 · 짙은 남색 · 금). 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번) -->
 <link rel="stylesheet" href="pb-theme.css">
 <style>
 :root{
-  /* 판 X698 — 테마 C. 옛 이름은 그대로 두고 pb-theme.css 의 토큰에 잇기만 합니다(새 색 이름 없음 · 5번).
+  /* 판 X714 — 테마 C. 옛 이름은 그대로 두고 pb-theme.css 의 토큰에 잇기만 합니다(새 색 이름 없음 · 5번).
      파랑 · 보라 같은 장식 색은 남색으로, 뜻이 있는 색(좋음 · 주의 · 나쁨)만 pos · warn · neg 로 */
   --bg:var(--pb-ivory); --card:var(--pb-card); --ink:var(--pb-ink); --sub:var(--pb-sub); --mute:var(--pb-mute); --line:var(--pb-line); --soft:var(--pb-ivory);
   --blue:var(--pb-navy2); --blue-d:var(--pb-navy); --blue-l:var(--pb-navyL); --red:var(--pb-neg); --red-l:var(--pb-negL); --green:var(--pb-pos); --green-l:var(--pb-posL);
@@ -94,7 +94,7 @@ input,select{font:inherit;color:inherit}
 
 /* ── 장 ── */
 main{max-width:1180px;margin:0 auto;padding:6px 16px 110px}
-/* 판 X698 — 움직임 고정(사장님 「애니메이션 효과등을 고정시키고, 보일수 있도록」). 장이 열리는 순간 다 제자리에 섭니다 —
+/* 판 X714 — 움직임 고정(사장님 「애니메이션 효과등을 고정시키고, 보일수 있도록」). 장이 열리는 순간 다 제자리에 섭니다 —
    올라오기 · 흐려지기를 뺐습니다. 발표자 보기의 다음 장 미리보기 · 인쇄 · 캡처에서도 같은 장이 보입니다 */
 .pg{display:none}
 .pg.on{display:block}
@@ -279,7 +279,7 @@ table.t tr.hl td{background:var(--pb-navyL);color:var(--pb-navy);font-weight:800
 .memo{border:1.5px dashed var(--pb-gold);background:var(--pb-goldL);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--pb-ink2);line-height:1.55;margin-top:4px;margin-bottom:12px}
 .memo b{color:var(--pb-goldT)}
 /* 계산기와 이어졌을 때만 · 아닐 때만 서는 글 */
-/* 판 X698 — !important: 칸 이름표 안의 작은 글(.field label small{display:block})이 이것을 이겨,
+/* 판 X714 — !important: 칸 이름표 안의 작은 글(.field label small{display:block})이 이것을 이겨,
    계산기 밖에서도 「계산기의 소득 합계 …」 가 같이 서던 자리를 막습니다 */
 .hostOn{display:none}
 body:not(.host) .hostOn{display:none!important}
@@ -491,7 +491,7 @@ body.nomemo .nav .say{display:none}
 .tz-say .tz-char{width:64px;height:64px}
 .tz-say span{background:#fff;border:1px solid var(--pb-line);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.5;color:var(--pb-navy)}
 @media print{.tz-char{display:none!important}}
-/* ══ 판 X698 — 12 · 13장 트랙 카드를 테마 C 로. 글 · 그림은 apex-tracks.js 가 그리고(그 파일은 안 고침),
+/* ══ 판 X714 — 12 · 13장 트랙 카드를 테마 C 로. 글 · 그림은 apex-tracks.js 가 그리고(그 파일은 안 고침),
    여기서는 <b>이 화면의 CSS 로만</b> 모양 · 색을 맞춥니다. SVG 의 fill · stroke 속성은 CSS 가 이깁니다 ══ */
 .trk .at-stat{background:var(--pb-ivory);border:1px solid var(--pb-line2)}
 .trk .at-stat b{color:var(--pb-navy)}
@@ -898,7 +898,7 @@ const who = () => S.mask ? maskName(S.name) : (String(S.name||'').trim() || '고
 /* 모름이면 null — 0 과 다릅니다 (CLAUDE.md 1번) */
 const val = k => { if (S.unk[k]) return null; const v = S.f[k]; return (v === '' || v == null || isNaN(v)) ? null : +v; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`; };
-/* 판 X698 — 그림(SVG) 색은 pb-theme.css 의 토큰을 <b>읽어서</b> 씁니다. 여기서 색을 새로 정하지 않습니다(5번) */
+/* 판 X714 — 그림(SVG) 색은 pb-theme.css 의 토큰을 <b>읽어서</b> 씁니다. 여기서 색을 새로 정하지 않습니다(5번) */
 const PB = (() => { const cs = getComputedStyle(document.documentElement), o = {};
   ['navy','navy2','navyF','navyL','gold','goldT','goldL','pos','posF','warn','warnF','neg','negF','negL','unk','unkF','slate','ink','ink2','sub','mute','line','line2'].forEach(k => o[k] = cs.getPropertyValue('--pb-' + k).trim());
   return o; })();

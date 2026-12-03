@@ -24,7 +24,7 @@ function check(ix, hv) {
   r.when = /myperf:'today', mytodo:'today'/.test(ix);
   r.skin = /var T_SKIN=\{myperf:1,mytodo:1,/.test(ix);
   r.site = (ix.match(/var TODO_SITE='(https:\/\/apex-hb-todo\.netlify\.app\/?)';/) || [])[1] || '';
-  r.links = /\{tab:'mytodo',[^\n]*links:\[\{t:'[^']+',u:TODO_SITE\}\]\}/.test(ix);
+  r.links = /\{tab:'mytodo',[^\n]*links:\[\{t:'[^']+',u:TODO_SITE\}(,\{t:'[^']+',u:'todo-widget\.html'\})?\]\}/.test(ix);   /* 둘째 단추 = 🖥 할 일 위젯(판 X672) */
   /* 주소 줄(replaceState) 바로 뒤 — 빠른 return 들보다 앞이라 어느 화면에서 와도 닿음 (check-stay 3000자 규칙 때문에 맨 앞에 못 둠) */
   const g = (ix.match(/function go\(tab\)\{[\s\S]{0,4000}/) || [''])[0];
   r.open = /history\.replaceState\(null,'','#'\+tab\); \}catch\(e\)\{\}\n[^\n]*\n\s*try\{ if\(tab==='mytodo'&&typeof TODO_SITE==='string'&&\(!navigator\.userActivation\|\|navigator\.userActivation\.isActive\)\)window\.open\(TODO_SITE,'_blank','noopener'\)/.test(g);

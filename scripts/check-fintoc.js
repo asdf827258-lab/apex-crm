@@ -11,7 +11,7 @@
      [3] 폰 (390) — 메뉴 접기(tbm-shut)가 목차 모양 규칙에 지지 않는다(★ 처음 만들 때 실제로 졌습니다 — 접어도 열네 줄이 다 펴져 있었음) ·
          펴면 목록이 선다 · 옆으로 넘치지 않는다
      [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
-     [5] 📽 내 발표 자료 (판 X708 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
+     [5] 📽 내 발표 자료 (판 X715 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
          누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -92,7 +92,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
-  console.log('[5] 📽 내 발표 자료 (판 X708 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
+  console.log('[5] 📽 내 발표 자료 (판 X715 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
   p = await open({ width: 1440, height: 900 }, true);
   const md = await p.evaluate(() => {
     const T = window.APEX_TRACK, want = T ? T.keys() : [];

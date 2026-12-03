@@ -36,7 +36,7 @@
 -->
 <link rel="stylesheet" href="pb-theme.css">
 <style>
-/* ══ 디자인 체계 (판 X702 · 판 X707 프라이빗 테마 C — 색은 pb-theme.css 한 곳) — 색 · 간격 · 글자 크기를 한 벌로. 화면 안의 모든 칸이 이 값만 씁니다 ══
+/* ══ 디자인 체계 (판 X702 · 판 X713 프라이빗 테마 C — 색은 pb-theme.css 한 곳) — 색 · 간격 · 글자 크기를 한 벌로. 화면 안의 모든 칸이 이 값만 씁니다 ══
    색  : 글 ink · ink2 · sub · mute / 선 line · line2 / 바탕 bg · card / 브랜드 brand(글) · brandF(채움) · navy
          판정 pos(양호) · warn(보완) · neg(우선) · unk(확인 필요) — 글 · 채움 · 옅은 바탕 세 벌
    간격: 4 · 8 · 12 · 16 · 24  /  둥글기: 8 · 12 · 16
@@ -199,7 +199,7 @@ body.memo-off .cd-note{display:none}
 .call{display:grid;grid-template-columns:4px minmax(0,1fr);gap:12px;padding:14px 16px;border-radius:12px;background:var(--line2);font-size:14px;line-height:1.6;color:var(--ink2)}
 .call::before{content:'';border-radius:2px;background:var(--brandF)}.call.neg::before{background:var(--negF)}
 .call b{color:var(--ink)}.call b.r{color:var(--neg)}
-/* 왜 지금 — 카드마다 고객 숫자로 한 줄(판 X707). 겁주지 않고, 셈 그대로 */
+/* 왜 지금 — 카드마다 고객 숫자로 한 줄(판 X713). 겁주지 않고, 셈 그대로 */
 .why{display:grid;gap:6px;padding:16px 20px;border-radius:12px;background:var(--goldL);border-left:4px solid var(--gold);font-size:15px;line-height:1.65;color:var(--ink)}
 .why b.k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--goldT)}
 .why b{color:var(--navy)}.why b.r{color:var(--neg)}
@@ -359,7 +359,7 @@ const CARD = {
 };
 const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
-const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false };   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X707). 「상담 메모」 로 켭니다 */
+const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false };   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X713). 「상담 메모」 로 켭니다 */
 const $ = id => document.getElementById(id);
 const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
@@ -471,7 +471,7 @@ const VIEW = {
         '<div class="cta">오늘 정할 것 — 첫 번째 과제 한 가지와 다음 상담 날짜</div>' }; }
 };
 
-/* ══ 왜 지금 준비해야 할까요 — 카드마다 한 줄(판 X707 · 사장님 말씀 「왜 가입해야되는지 명확하고 직관적이게」).
+/* ══ 왜 지금 준비해야 할까요 — 카드마다 한 줄(판 X713 · 사장님 말씀 「왜 가입해야되는지 명확하고 직관적이게」).
    ★ 겁주는 말 · 지어낸 숫자 없이 <b>고객님 숫자를 곱한 셈</b>만 씁니다(1번). 단순 합계는 단순 합계라고 밝힙니다.
    ★ 상품을 권하지 않습니다 — 「왜 지금 순서를 정해야 하나」 를 숫자로 보여 줄 뿐, 상품은 제안서의 표로만(1 · 2번). ══ */
 const why = (t, note) => t ? `<div class="why"><b class="k">왜 지금 준비해야 할까요</b><span>${t}</span>${note ? `<small>${note}</small>` : ''}</div>` : '';

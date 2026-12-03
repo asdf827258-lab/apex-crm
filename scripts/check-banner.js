@@ -14,6 +14,14 @@
      [8] 성함이 길어도 판 밖으로 안 나간다
      [9] 주수를 바꾸면 그 자리 금박 글자가 바뀐다 (지어낸 고정 그림이 아니다)
      [10] 도구 메뉴 🏢 조직 관리에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
+   ── 👥 여러 명 한 번에 (판 X707 · 「사진하고 + 엑셀로 내용정리해서 보내주면 … 한번에 읽어내서 자동으로」)
+     [11] 📄 양식이 진짜 .xlsx 이고, 이 화면이 그대로 다시 읽는다 (왕복)
+     [12] 사진 짝 — 「사진 파일」 칸 이름 · 비면 파일 이름에 든 성함 · 맥(NFD) 파일 이름도
+     [13] ★★ 지어내지 않는다 — 주수·성함·사진 빠진 줄은 안 만들고 까닭을 적는다 ·
+          직함이 비면 「지점장」 을 채워 넣지 않는다 · 모르는 색은 기본값 + 그렇게 했다고 적는다
+     [14] 모두 만들기 → 만든 수만큼 ZIP 에 들고, 파일 이름이 「3W_주수주_성함.jpg」 · 다 그린 뒤에도 결과가 안 지워진다
+     [15] ✏️ 고치기 → 한 명 화면으로 그 줄 값이 그대로 오고, 고친 판을 목록에 바꿔 넣는다
+     [16] ★★ 여러 명도 서버로 안 나간다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -121,7 +129,7 @@ const DRAW = (skin) => {
   sec('[5] ★★ 사진이 서버로 안 나간다');
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner\/)/.test(r.u));
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -179,6 +187,72 @@ const DRAW = (skin) => {
   const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
   is(/<iframe src=\\?"banner\.html\\?"/.test(rf) && /allow=\\?"web-share\\?"/.test(rf), '몸은 banner.html 한 파일 · allow="web-share"');
   is(/\['banner3w','🏆','3W 축하 배너'\]/.test(IX), '사용가이드 조직 관리 칸에도');
+
+  sec('[11] 📄 양식 왕복');
+  await pg.click('#tabs button[data-v=many]');
+  const ROWS = [
+    ['sample.png', '홍길동', '지점장', '온탑사업단 견본지점', 200, '네이비', 'A', '얼굴 위주'],
+    ['', '홍길순', '', '', '120주', '와인', 'b', ''],
+    ['a1', '홍길삼', '팀장', '', '', '', '', ''],
+    ['', '홍길사', '', '', 30, '', '', ''],
+    ['sample', '홍길오', '', '견본지점', 70, '보라', '두줄', '상반신']];
+  const xl = await pg.evaluate(async (rows) => Array.from(new Uint8Array(await bnbTemplate(rows).arrayBuffer())), ROWS);
+  const xlBuf = Buffer.from(xl);
+  is(xlBuf[0] === 0x50 && xlBuf[1] === 0x4B, '양식은 zip 묶음(.xlsx)이다');
+  const back = await pg.evaluate(async (a) => bnbXlsx(new Uint8Array(a).buffer), xl);
+  is(back.length === 6 && back[0][0] === '사진 파일' && back[0][4] === '주수' && back[1][1] === '홍길동' && back[1][4] === '200',
+     '이 화면이 다시 읽으면 머리글·값이 그대로 — ' + JSON.stringify(back[1]));
+  const csvRows = await pg.evaluate(() => bnbCsv('\uFEFF성함,주수,사진 파일\r\n"홍길동",50,"a.jpg"\r\n'));
+  is(csvRows[0][0] === '성함' && csvRows[1][1] === '50', 'CSV(BOM · 따옴표)도 읽는다');
+
+  sec('[12] 사진 짝 · [13] 지어내지 않는다');
+  await pg.setInputFiles('#bnbXl', { name: '명단.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: xlBuf });
+  await pg.setInputFiles('#bnbPh', [
+    { name: 'sample.png', mimeType: 'image/png', buffer: buf },
+    { name: '홍길순_프로필.png'.normalize('NFD'), mimeType: 'image/png', buffer: buf }]);
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5, null, { timeout: 20000 });
+  const its = await pg.evaluate(() => bnb.items.map(it => ({ n: it.name, ok: !it.why.length, why: it.why.join('|'), note: it.note.join('|'),
+    f: it.file && it.file.name.normalize('NFC'), th: it.theme, lay: it.layout, mode: it.mode, title: it.title, w: it.weeks })));
+  is(its[0].ok && its[0].f === 'sample.png', '「사진 파일」 칸 이름으로 짝 (확장자 달라도) — ' + its[0].f);
+  is(its[1].ok && its[1].f === '홍길순_프로필.png' && its[1].w === '120', '칸이 비면 파일 이름에 든 성함으로 · 맥(NFD) 이름도 · 「120주」 → 120');
+  is(its[1].title === '', '★★ 직함이 비면 비운 채로 — 「지점장」 을 채워 넣지 않는다');
+  is(!its[2].ok && /주수가 비어/.test(its[2].why) && /a1/.test(its[2].why), '★★ 주수 빈 줄은 안 만들고 까닭 — ' + its[2].why);
+  is(!its[3].ok && /홍길사/.test(its[3].why), '★★ 사진 없는 줄은 안 만들고 까닭 — ' + its[3].why);
+  is(its[4].ok && its[4].th === 'navy' && /보라/.test(its[4].note) && its[4].lay === 'B' && its[4].mode === 'asis',
+     '모르는 색은 기본값 + 그렇게 했다고 적음 · 「두줄」→B · 「상반신」→그대로 — ' + its[4].note);
+  is(await pg.$eval('#bnbGo', b => !b.disabled && /3명/.test(b.textContent)), '「모두 만들기 (3명)」');
+
+  sec('[14] 모두 만들기 → ZIP');
+  await pg.click('#bnbGo');
+  await pg.waitForFunction(() => /완성|멈췄/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 180000 });
+  const made = await pg.evaluate(() => bnb.items.filter(it => it.blob).length);
+  is(made === 3, '세 장 완성 (다 그린 뒤에도 결과가 남아 있다) — ' + made);
+  is(await pg.$$eval('#bnbGrid .why', e => e.length) === 2, '건너뛴 두 줄은 칸에 까닭이 선다');
+  await pg.click('#bnbZip');
+  await pg.waitForFunction(() => !!bnb.lastZip, null, { timeout: 20000 });
+  const zl = await pg.evaluate(async () => { const z = bnbZipRead(await bnb.lastZip.arrayBuffer()); return z ? z.names : null; });
+  is(zl && zl.length === 3 && zl.indexOf('3W_200주_홍길동.jpg') >= 0 && zl.indexOf('3W_120주_홍길순.jpg') >= 0 && zl.indexOf('3W_70주_홍길오.jpg') >= 0,
+     'ZIP 에 세 장 · 이름 「3W_주수주_성함.jpg」 — ' + JSON.stringify(zl));
+  const jpg = await pg.evaluate(async () => { const z = bnbZipRead(await bnb.lastZip.arrayBuffer()); return z ? (await z.text('3W_200주_홍길동.jpg') || '').length : 0; });
+  is(jpg > 50000, 'ZIP 안 그림이 비어 있지 않다');
+
+  sec('[15] ✏️ 고치기 → 한 명 화면');
+  await pg.click('#bnbGrid .bcell[data-i="1"] button[data-a=edit]');
+  await pg.waitForFunction(() => !document.getElementById('form').hidden, null, { timeout: 10000 });
+  const f1 = await pg.evaluate(() => ({ n: document.getElementById('name').value, w: document.getElementById('weeks').value, t: document.getElementById('title').value, th: bnState.theme, lay: bnState.layout }));
+  is(f1.n === '홍길순' && f1.w === '120' && f1.t === '' && f1.th === 'wine' && f1.lay === 'B', '그 줄 값이 그대로 — ' + JSON.stringify(f1));
+  await pg.fill('#sSize', '110'); await pg.dispatchEvent('#sSize', 'input');
+  await make();
+  is(await pg.isVisible('#bnbPut'), '고친 뒤 「목록에 바꿔 넣기」 단추가 선다');
+  await pg.click('#bnbPut');
+  await pg.waitForFunction(() => /바꿔 넣었/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 10000 });
+  is(await pg.evaluate(() => bnb.items[1].size === 110 && !!bnb.items[1].blob), '목록의 그 줄이 고친 판으로 (크기 110%)');
+
+  sec('[16] ★★ 여러 명도 서버로 안 나간다');
+  const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
+  is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
+  is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[화면 오류]');
   is(errs.length === 0, '오류 0 — ' + errs.join(' | '));

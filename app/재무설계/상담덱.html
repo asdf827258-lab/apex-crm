@@ -22,10 +22,10 @@
 -->
 <!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
 <link rel="stylesheet" href="../ui.css">
-<!-- 판 X698 — 프라이빗 테마(C): 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다 -->
+<!-- 판 X714 — 프라이빗 테마(C): 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다 -->
 <link rel="stylesheet" href="pb-theme.css">
 <style>
-/* ══ 판 X698 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
+/* ══ 판 X714 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
    사장님 말씀 2026-12-03 「애니메이션 효과등을 고정시키고 … 테마를 다시 정리해 … 고객이 단번에 이해와 필요성, 안정감」.
    - 트랙 색(--tc)은 이제 장식으로 쓰지 않습니다 — 남색 한 결. 트랙은 이름 · 아이콘으로 가립니다.
    - 내용(글 · 숫자 · 그림)은 apex-tracks.js · apex-fp10.js 가 만듭니다. 그 두 JS 가 넣는 CSS(apexTrackCss2 · apexFpCss)는
@@ -249,7 +249,7 @@ const GRPS = GRP === '재무' && FP.length ? ['재무설계'] : GRP ? [GRP] : (F
 const S0 = ORD.includes(Q.get('track')) ? Q.get('track') : (ORD.length === 1 ? ORD[0] : null);
 const S = { trk: S0, i: S0 ? Math.max(0, Math.min(A.T[S0].s.length - 1, +(Q.get('i') || 0))) : 0, knobs: {} };
 const $ = id => document.getElementById(id);
-/* 판 X698 — 탭 · 단추 · 제목에는 트랙 이름만(앞의 그림 글자는 뺍니다). 이름 자체는 apex-tracks.js 한 곳(5번) · 그림은 표지 · 카드의 아이콘 자리에 그대로 */
+/* 판 X714 — 탭 · 단추 · 제목에는 트랙 이름만(앞의 그림 글자는 뺍니다). 이름 자체는 apex-tracks.js 한 곳(5번) · 그림은 표지 · 카드의 아이콘 자리에 그대로 */
 const nm = k => String(A.T[k].n).replace(/^[^\p{L}\p{N}]+\s*/u, '') || A.T[k].n;
 
 function tabs(){
