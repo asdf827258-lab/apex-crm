@@ -22,55 +22,116 @@
 -->
 <!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
 <link rel="stylesheet" href="../ui.css">
+<!-- 판 X698 — 프라이빗 테마(C): 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다 -->
+<link rel="stylesheet" href="pb-theme.css">
 <style>
-:root{ --bg:#F2F4F6; --card:#fff; --ink:#191F28; --sub:#4E5968; --mute:#8B95A1; --line:#E5E8EB; --navy:#0F2A4A; --blue:#3182F6; --tc:#3182F6; }
+/* ══ 판 X698 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
+   사장님 말씀 2026-12-03 「애니메이션 효과등을 고정시키고 … 테마를 다시 정리해 … 고객이 단번에 이해와 필요성, 안정감」.
+   - 트랙 색(--tc)은 이제 장식으로 쓰지 않습니다 — 남색 한 결. 트랙은 이름 · 아이콘으로 가립니다.
+   - 내용(글 · 숫자 · 그림)은 apex-tracks.js · apex-fp10.js 가 만듭니다. 그 두 JS 가 넣는 CSS(apexTrackCss2 · apexFpCss)는
+     머리 맨 끝에 붙어 같은 무게면 이기므로, 여기서는 「.sl」 · 「body」 를 앞에 달아 색만 덮습니다(셈 · 글은 안 건드림).
+   - SVG 그림 안의 색(fill)은 JS 가 넣는 것이라 덮지 않습니다.
+   ═════════════════════════════════════════════════════════════════════════════════════════════ */
+:root{ --bg:var(--pb-ivory); --card:var(--pb-card); --ink:var(--pb-ink); --sub:var(--pb-sub); --mute:var(--pb-mute); --line:var(--pb-line); --navy:var(--pb-navy); --blue:var(--pb-navy); --tc:var(--pb-navy); color-scheme:light; }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+/* 움직임 없음이 기본 — 장을 여는 순간 모두 제자리(발표자 미리보기 · 인쇄 · 캡처). 단추의 짧은 hover 만 둡니다 */
+.sl,.sl *,.pv *,.cover *,.kc *,.ls *{animation:none!important;transition:none!important}
+html,body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.top{position:sticky;top:0;z-index:20;background:rgba(242,244,246,.95);backdrop-filter:blur(8px);padding:10px 3vw 8px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--pb-ivory) 96%,transparent);backdrop-filter:blur(8px);padding:10px 3vw 8px;box-shadow:0 1px 0 var(--pb-line)}
 .top-row{display:flex;align-items:center;gap:8px;max-width:1680px;margin:0 auto}
-.brand{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy);white-space:nowrap}
+.brand{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--pb-navy);white-space:nowrap;padding-left:10px;border-left:3px solid var(--pb-gold)}
 .tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;min-height:40px;padding:8px 12px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
-.tsep{flex:none;width:1px;background:#D1D6DB;margin:6px 2px}
-.tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.tbtn{flex:none;min-height:40px;font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px;background:#fff;color:var(--sub)}
+.tab{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;background:var(--pb-card);border:1px solid var(--pb-line);font-size:14px;font-weight:700;color:var(--pb-sub);white-space:nowrap;transition:border-color .15s}
+.tab:hover{border-color:var(--pb-gold)}
+.tsep{flex:none;width:1px;background:var(--pb-line);margin:6px 2px}
+.tab.on{background:var(--pb-navy);border-color:var(--pb-navy);color:var(--pb-card)}
+.tbtn{flex:none;min-height:40px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--pb-card);border:1px solid var(--pb-line);color:var(--pb-ink2)}
+.tbtn:hover{border-color:var(--pb-gold)}
 .dots{display:flex;gap:4px;max-width:1680px;margin:8px auto 0}
-.dots i{flex:1;height:4px;border-radius:2px;background:#D1D6DB}
-.dots i.on{background:var(--tc)}
-.sample{max-width:1680px;margin:6px auto 0;font-size:12px;font-weight:700;color:#8A5A00;background:#FFF7E6;border-radius:8px;padding:5px 10px;display:none}
+.dots i{flex:1;height:3px;border-radius:2px;background:var(--pb-line)}
+.dots i.on{background:var(--pb-gold)}
+.sample{max-width:1680px;margin:6px auto 0;font-size:12px;font-weight:700;color:var(--pb-goldT);background:var(--pb-goldL);border:1px solid var(--pb-line);border-radius:8px;padding:5px 10px;display:none}
 .sample.on{display:block}
 main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px)}
 /* 표지 — 트랙 고르기 */
-.cover h1{font-size:clamp(30px,5vh,56px);font-weight:800;letter-spacing:-.02em;line-height:1.28;margin:2vh 0 1vh}
-.cover p{font-size:clamp(15px,2.2vh,22px);color:var(--sub);line-height:1.6;margin-bottom:3vh}
+.cover h1{font-size:clamp(30px,5vh,56px);font-weight:800;letter-spacing:-.02em;line-height:1.28;margin:2vh 0 1vh;color:var(--pb-navy)}
+.cover p{font-size:clamp(16px,2.2vh,22px);color:var(--pb-sub);line-height:1.6;margin-bottom:3vh}
+.cover p b{color:var(--pb-navy)}
 .grid7{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.6vh}
-.tk{text-align:left;background:#fff;border-radius:20px;padding:2.4vh 1.6vw;border:2px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;flex-direction:column;gap:8px;min-height:20vh}
-.tk:hover{border-color:var(--tc)}
+.tk{text-align:left;background:var(--pb-card);border-radius:18px;padding:2.4vh 1.6vw;border:1px solid var(--pb-line);box-shadow:0 1px 2px color-mix(in srgb,var(--pb-navy) 4%,transparent);display:flex;flex-direction:column;gap:8px;min-height:20vh;transition:border-color .15s}
+.tk:hover{border-color:var(--pb-gold)}
 .tk .ic{font-size:clamp(26px,4.4vh,44px)}
-.tk b{font-size:clamp(17px,2.6vh,26px);font-weight:800}
-.tk span{font-size:clamp(13px,1.8vh,18px);color:var(--sub);line-height:1.5}
+.tk b{font-size:clamp(18px,2.6vh,26px);font-weight:800;color:var(--pb-navy)}
+.tk span{font-size:clamp(15px,1.9vh,18px);color:var(--pb-sub);line-height:1.5}
 .grp{margin-bottom:2.4vh}
-.grp h3{font-size:clamp(13px,1.8vh,17px);font-weight:800;color:var(--mute);letter-spacing:.06em;margin:0 0 1.2vh}
+.grp h3{display:flex;align-items:center;gap:8px;font-size:clamp(13px,1.8vh,17px);font-weight:800;color:var(--pb-goldT);letter-spacing:.12em;margin:0 0 1.2vh}
+.grp h3::before{content:'';width:18px;height:2px;background:var(--pb-gold)}
 .cover .tk{min-height:15vh}
-.tk .new{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#F04452;border-radius:99px;padding:2px 8px}
+.tk .new{align-self:flex-start;font-size:12px;font-weight:800;color:var(--pb-goldT);background:var(--pb-goldL);border:1px solid var(--pb-gold);border-radius:99px;padding:1px 8px}
 /* 장 */
 .sl{display:grid;gap:2vh 3vw}
-.sl .L .kind{display:inline-flex;align-items:center;gap:6px;font-size:clamp(12px,1.7vh,16px);font-weight:800;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,#fff);border-radius:99px;padding:5px 12px;margin-bottom:1.6vh}
-.sl .L h2{font-size:clamp(26px,5vh,58px);font-weight:800;line-height:1.28;letter-spacing:-.025em}
-.sl .L .tn{font-size:clamp(13px,1.8vh,17px);font-weight:700;color:var(--mute);margin-top:1.6vh}
-.sl .R{background:#fff;border-radius:24px;padding:clamp(16px,3vh,36px);box-shadow:0 1px 3px rgba(0,0,0,.04);min-width:0}
+.sl .L .kind{display:inline-flex;align-items:center;gap:8px;font-size:clamp(13px,1.8vh,17px);font-weight:800;letter-spacing:.08em;color:var(--pb-goldT);margin-bottom:1.6vh}
+.sl .L .kind::before{content:'';width:22px;height:2px;background:var(--pb-gold)}
+.sl .L h2{font-size:clamp(26px,5vh,58px);font-weight:800;line-height:1.28;letter-spacing:-.025em;color:var(--pb-navy);text-wrap:balance}
+.sl .L .tn{font-size:clamp(14px,1.8vh,17px);font-weight:700;color:var(--pb-mute);margin-top:1.6vh}
+.sl .R{background:var(--pb-card);border-radius:20px;padding:clamp(16px,3vh,36px);box-shadow:0 0 0 1px var(--pb-line),0 1px 3px color-mix(in srgb,var(--pb-navy) 5%,transparent);min-width:0;display:flex;flex-direction:column}
 .sl.hook .R{background:transparent;box-shadow:none;padding:0}
-.foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--mute);margin-top:1.4vh}
-.more{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#E9EEF5;color:var(--navy);font-weight:700;font-size:14px;text-decoration:none}
-.more small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px}
+/* 한눈에 — 진단 · 고객님 숫자 장은 「그래서 어떻다」 한 줄(.at-say)을 그림보다 먼저 세웁니다(결론 → 근거). 글은 그대로이고 자리만 바꿉니다 */
+.sl.dx .R>p.at-say:last-of-type,.sl.you .R>p.at-say:last-of-type{order:-1;margin:0 0 14px;padding:2px 0 2px 14px;border-left:3px solid var(--pb-gold);font-size:clamp(17px,2.5vh,25px);line-height:1.5;font-weight:700;color:var(--pb-ink)}
+.foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--pb-mute);margin-top:1.4vh}
+.more{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--pb-navyL);color:var(--pb-navy);font-weight:700;font-size:15px;text-decoration:none}
+.more small{display:block;font-weight:500;color:var(--pb-sub);font-size:13px;margin-top:2px}
+/* 내용 조각(apex-tracks · apex-fp10 이 그린 것) — 색만 테마 C 로. 크기 · 셈은 그대로 */
+.sl .at-stat{background:var(--pb-ivory);border:1px solid var(--pb-line2)}
+.sl .at-stat b{color:var(--pb-navy)}
+.sl .at-stat.red{background:var(--pb-negL);border-color:var(--pb-negL)}
+.sl .at-stat.red b{color:var(--pb-neg)}
+.sl .at-stat span{color:var(--pb-sub)}
+.sl .at-say{color:var(--pb-ink)}
+.sl .at-say b,.sl .at-fs span b,.sl .at-pt p b{color:var(--pb-navy)}
+.sl .at-say b.r,.sl .at-t .r,.sl .r{color:var(--pb-neg)}
+.sl .g{color:var(--pb-pos)}
+.sl .at-sub{color:var(--pb-sub)}
+.sl .at-hook-q{color:var(--pb-navy);background:var(--pb-goldL);border:1px solid var(--pb-line)}
+.sl .at-chips span{background:var(--pb-card);border-color:var(--pb-line);color:var(--pb-ink)}
+.sl .at-chips em,.sl .at-pt em{background:var(--pb-navy);color:var(--pb-card)}
+.sl .at-fs{background:var(--pb-ivory);border:1px solid var(--pb-line2)}
+.sl .at-fs b{color:var(--pb-navy)}
+.sl .at-fs span,.sl .at-pt p{color:var(--pb-sub)}
+.sl .at-flow>i{color:var(--pb-goldT)}
+.sl .at-pt{border-bottom-color:var(--pb-line)}
+.sl .at-cta{background:var(--pb-navy);color:var(--pb-card);border-left:4px solid var(--pb-gold)}
+.sl .at-t th{color:var(--pb-sub);border-bottom-color:var(--pb-line)}
+.sl .at-t td{border-bottom-color:var(--pb-line2)}
+.sl .at-src{color:var(--pb-mute);border-top-color:var(--pb-line)}
+.sl .at-need{background:var(--pb-warnL);border-color:var(--pb-warnF);color:var(--pb-warn)}
+.sl .at-pending{background:var(--pb-unkL);border-color:var(--pb-unkF);color:var(--pb-unk)}
+.sl .at-leg{color:var(--pb-sub)}.sl .at-leg b{color:var(--pb-ink)}
+.sl .at-knob{background:var(--pb-ivory);color:var(--pb-sub)}
+.sl .at-knob input{border-color:var(--pb-line);color:var(--pb-ink);background:var(--pb-card)}
+.sl .at-knob em{color:var(--pb-mute)}
+.sl .fp-gi,.sl .fp-road>div{background:var(--pb-ivory);border:1px solid var(--pb-line2)}
+.sl .fp-gi small{color:var(--pb-sub)}
+.sl .fp-bar{background:var(--pb-line)}
+.sl .fp-bar u{background:var(--pb-navy)}
+.sl .fp-bd{color:var(--pb-card)}
+.sl .fp-bd.good{background:var(--pb-pos)}.sl .fp-bd.warn{background:var(--pb-warn)}.sl .fp-bd.bad{background:var(--pb-neg)}.sl .fp-bd.unk{background:var(--pb-unk)}
+.sl .fp-road b{color:var(--pb-navy)}
+/* 지표 여섯 — 값 글자 · 막대 색은 JS 가 style 로 넣지만(흰 바탕 대비 2.0~3.4), 칸이 좋음 · 주의 · 나쁨 · 모름 이름표(class)를 들고 있어
+   그 뜻 그대로 테마 C 의 뜻 색으로 바꿉니다(글자는 대비 4.5 이상). 셈 · 판정은 그대로 */
+.sl .fp-gi.good .fp-gv{color:var(--pb-pos)!important}.sl .fp-gi.good .fp-bar i{background:var(--pb-posF)!important}
+.sl .fp-gi.warn .fp-gv{color:var(--pb-warn)!important}.sl .fp-gi.warn .fp-bar i{background:var(--pb-warnF)!important}
+.sl .fp-gi.bad .fp-gv{color:var(--pb-neg)!important}.sl .fp-gi.bad .fp-bar i{background:var(--pb-negF)!important}
+.sl .fp-gi.unk .fp-gv{color:var(--pb-unk)!important}.sl .fp-gi.unk .fp-bar i{background:var(--pb-unkF)!important}
+.sl .fp-gi small{font-size:clamp(13px,1.5vh,14px)}
 /* 아래 단추 */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(to top,var(--bg) 70%,rgba(242,244,246,0));padding:12px 3vw calc(12px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:12px 3vw calc(12px + env(safe-area-inset-bottom))}
 .nav-row{max-width:1680px;margin:0 auto;display:flex;gap:8px;justify-content:flex-end}
-.nav button{height:clamp(48px,6.4vh,62px);border-radius:16px;font-size:clamp(15px,2.1vh,20px);font-weight:700}
-.prev{width:96px;background:#fff;color:var(--sub)}
-.next{flex:0 1 min(440px,100%);background:var(--navy);color:#fff}
+.nav button{height:clamp(48px,6.4vh,62px);border-radius:14px;font-size:clamp(16px,2.1vh,20px);font-weight:700}
+.prev{width:96px;background:var(--pb-card);border:1px solid var(--pb-line)!important;color:var(--pb-ink2)}
+.next{flex:0 1 min(440px,100%);background:var(--pb-navy);color:var(--pb-card)}
 @media screen and (min-width:900px) and (min-aspect-ratio:5/4){
   .sl{grid-template-columns:minmax(320px,36%) 1fr;align-items:center;min-height:calc(100vh - var(--topH,110px) - var(--navH,80px) - 24px)}
   .sl .foot{grid-column:1/-1;margin-top:0}
@@ -79,62 +140,65 @@ main{max-width:1680px;margin:0 auto;padding:12px 3vw calc(var(--navH,80px) + 8px
   .sl .R{padding:2.2vh 1.8vw}.more{margin-top:8px;padding:10px 14px}.foot{margin-top:.6vh}
 }
 @media (max-width:899px), (max-aspect-ratio:5/4){
-  .sl .L h2 br{display:none}
   .next{flex:1}
 }
+/* 폰 — 제목 줄바꿈(<br>)을 지우면 「준비한다지만,스스로」 처럼 붙어 읽혔습니다. 줄바꿈은 두고 크기만 줄입니다 */
+@media (max-width:520px){ .sl .L h2{font-size:clamp(24px,7vw,30px);line-height:1.32} }
 /* 🖼 카톡 카드 — 360 × 640 (저장할 때 3배 → 1080 × 1920) */
-#kcOv{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px}
+#kcOv{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--pb-navy) 60%,transparent);display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px}
 .kc-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
-.kc{width:360px;height:640px;background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;padding:26px 24px;position:relative;font-family:Pretendard,-apple-system,sans-serif;color:#191F28}
-.kc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:#8B95A1}
+.kc{width:360px;height:640px;background:var(--pb-ivory);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;padding:26px 24px;position:relative;font-family:Pretendard,-apple-system,sans-serif;color:var(--pb-ink);box-shadow:inset 0 5px 0 var(--pb-gold);word-break:keep-all}
+.kc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--pb-goldT)}
 .kc-top span:last-child{font-size:28px}
-.kc-band{align-self:flex-start;margin-top:22px;font-size:13px;font-weight:800;color:#fff;background:var(--tc);border-radius:99px;padding:5px 12px}
-.kc-q{font-size:25px;font-weight:800;line-height:1.38;letter-spacing:-.02em;margin-top:16px}
-.kc-sub{font-size:14px;color:#8B95A1;font-weight:700;margin:26px 0 10px}
-.kc-pt{display:flex;gap:10px;align-items:flex-start;background:#F7F9FB;border-radius:14px;padding:14px;margin-bottom:10px;font-size:16px;font-weight:700;line-height:1.5}
-.kc-pt i{flex:none;width:20px;height:20px;border:2.5px solid var(--tc);border-radius:5px;margin-top:2px}
-.kc-cta{margin-top:auto;background:#0F2A4A;color:#fff;border-radius:16px;padding:16px;font-size:15px;font-weight:700;line-height:1.55}
-.kc-foot{font-size:10px;color:#8B95A1;margin-top:10px;text-align:center}
+.kc-band{align-self:flex-start;margin-top:22px;font-size:13px;font-weight:800;color:var(--pb-card);background:var(--pb-navy);border-radius:99px;padding:5px 12px}
+.kc-q{font-size:25px;font-weight:800;line-height:1.38;letter-spacing:-.02em;margin-top:16px;color:var(--pb-navy)}
+.kc-sub{font-size:14px;color:var(--pb-sub);font-weight:700;margin:26px 0 10px}
+.kc-pt{display:flex;gap:10px;align-items:flex-start;background:var(--pb-card);border:1px solid var(--pb-line);border-radius:14px;padding:14px;margin-bottom:10px;font-size:16px;font-weight:700;line-height:1.5}
+.kc-pt i{flex:none;width:20px;height:20px;border:2.5px solid var(--pb-gold);border-radius:5px;margin-top:2px}
+.kc-cta{margin-top:auto;background:var(--pb-navy);color:var(--pb-card);border-radius:16px;padding:16px;font-size:15px;font-weight:700;line-height:1.55}
+.kc-foot{font-size:10px;color:var(--pb-mute);margin-top:10px;text-align:center}
 .kc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.kc-btns button{min-height:44px;padding:10px 16px;border-radius:12px;background:#fff;font-weight:800;font-size:14px}
-.kc-btns button:first-child{background:#3182F6;color:#fff}
-.kc-msg{color:#fff;font-size:13px;font-weight:700;min-height:18px}
+.kc-btns button{min-height:44px;padding:10px 16px;border-radius:12px;background:var(--pb-card);color:var(--pb-ink);font-weight:800;font-size:14px}
+.kc-btns button:first-child{background:var(--pb-navy);color:var(--pb-card)}
+.kc-msg{color:var(--pb-card);font-size:13px;font-weight:700;min-height:18px}
 /* 📚 수업 */
-#lsOv{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);overflow:auto;padding:16px}
-.ls{max-width:860px;margin:0 auto;background:#fff;border-radius:22px;padding:20px 22px 26px}
-.ls-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:-20px;background:#fff;padding:8px 0;z-index:1}
-.ls-hd b{font-size:20px}.ls-hd span{font-size:13px;color:var(--mute);flex:1}
-.ls-hd button{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--bg);font-weight:800}
-.ls h3{font-size:16px;color:var(--tc);margin:18px 0 8px}
-.ls-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-.ls-k{font-size:12px;font-weight:800;color:var(--mute);margin-bottom:6px}
-.ls-q,.ls-c{font-size:15px;margin:0 0 8px;line-height:1.5}.ls-c{font-weight:700}
-.ls-rev{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--tc);color:#fff;font-weight:800;font-size:14px}
-.ls-a p{margin:4px 0;font-size:15px;line-height:1.55}.ls-a p.w{color:#F04452;font-size:13px}
-.ls-opts{display:flex;flex-wrap:wrap;gap:6px}.ls-opts button{min-height:40px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700}
-.ls-opts button.ok{background:#E5F8F0;border-color:#03B26C;color:#047857}.ls-opts button.no{background:#FDECEE;border-color:#F04452;color:#B91C1C}
-.ls-why{font-size:14px;color:var(--sub);margin:8px 0 0}
-.ls-score{font-size:16px;font-weight:800;color:var(--navy);margin-top:10px}.ls-bk{font-size:13px;color:var(--mute);margin-top:12px}
-/* 🎤 발표자 보기 */
+#lsOv{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--pb-navy) 60%,transparent);overflow:auto;padding:16px}
+.ls{max-width:860px;margin:0 auto;background:var(--pb-card);border-radius:20px;padding:20px 22px 26px;border-top:4px solid var(--pb-gold)}
+.ls-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:-20px;background:var(--pb-card);padding:8px 0;z-index:1}
+.ls-hd b{font-size:20px;color:var(--pb-navy)}.ls-hd span{font-size:14px;color:var(--pb-mute);flex:1}
+.ls-hd button{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--pb-ivory);border:1px solid var(--pb-line);font-weight:800}
+.ls h3{font-size:17px;color:var(--pb-goldT);letter-spacing:.04em;margin:18px 0 8px}
+.ls-item{border:1px solid var(--pb-line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ls-k{font-size:13px;font-weight:800;color:var(--pb-mute);margin-bottom:6px}
+.ls-q,.ls-c{font-size:16px;margin:0 0 8px;line-height:1.5}.ls-c{font-weight:700}
+.ls-rev{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--pb-navy);color:var(--pb-card);font-weight:800;font-size:14px}
+.ls-a p{margin:4px 0;font-size:16px;line-height:1.55}.ls-a p.w{color:var(--pb-neg);font-size:14px}
+.ls-opts{display:flex;flex-wrap:wrap;gap:6px}.ls-opts button{min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--pb-line);background:var(--pb-card);font-weight:700}
+.ls-opts button.ok{background:var(--pb-posL);border-color:var(--pb-posF);color:var(--pb-pos)}.ls-opts button.no{background:var(--pb-negL);border-color:var(--pb-negF);color:var(--pb-neg)}
+.ls-why{font-size:15px;color:var(--pb-sub);margin:8px 0 0}
+.ls-score{font-size:16px;font-weight:800;color:var(--pb-navy);margin-top:10px}.ls-bk{font-size:14px;color:var(--pb-mute);margin-top:12px}
+/* 🎤 발표자 보기 — 미리보기는 같은 장을 줄여 그린 것이라 움직임 없이 다 보입니다 */
 body.pres .sample, body.pres #prBtn{display:none}
 .pr{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
-.pr-lab{font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}
-.pv-box{position:relative;overflow:hidden;border-radius:14px;background:var(--bg);box-shadow:0 0 0 2px var(--tc)}
-.pv-box.sm{box-shadow:0 0 0 1px var(--line);margin-bottom:14px}
+.pr-lab{font-size:13px;font-weight:800;color:var(--pb-goldT);letter-spacing:.04em;margin-bottom:6px}
+.pv-box{position:relative;overflow:hidden;border-radius:14px;background:var(--bg);box-shadow:0 0 0 2px var(--pb-navy)}
+.pv-box.sm{box-shadow:0 0 0 1px var(--pb-line);margin-bottom:14px}
 .pv{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:top left;padding:40px 48px;pointer-events:none}
 .pv .sl{min-height:820px !important;grid-template-columns:minmax(320px,36%) 1fr;align-items:center}
 .pv .sl .L h2{font-size:52px}
-.pr-note{background:#fff;border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.6}
-.pr-note p{margin:0 0 10px}.pr-note p b{display:block;font-size:12px;color:var(--tc);margin-bottom:2px}
-.pr-note p.w b{color:#F04452}.pr-note p.bk{font-size:13px;color:var(--mute);margin:0}
-.pr-timer{margin-top:10px;font-size:22px;font-weight:800;color:var(--navy)}
-.pr-empty{padding:40px;font-size:18px;color:var(--sub)}
+.pr-note{background:var(--pb-card);border:1px solid var(--pb-line);border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.6}
+.pr-note p{margin:0 0 10px}.pr-note p b{display:block;font-size:13px;color:var(--pb-goldT);margin-bottom:2px}
+.pr-note p.w b{color:var(--pb-neg)}.pr-note p.bk{font-size:14px;color:var(--pb-mute);margin:0}
+.pr-timer{margin-top:10px;font-size:22px;font-weight:800;color:var(--pb-navy)}
+.pr-empty{padding:40px;font-size:18px;color:var(--pb-sub)}
 @media (max-width:899px){.pr{grid-template-columns:1fr}}
 /* 폰 — 위 띠에 단추가 넷이라 옆으로 밀렸습니다. 발표자 보기는 두 화면에서 쓰는 것이라 폰에선 숨깁니다 */
-@media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 6px;font-size:11px}}
-@media print{.top,.nav{display:none}}
+@media (max-width:520px){.brand,#prBtn{display:none}.top-row{gap:5px}.tbtn{padding:8px 8px;font-size:12px}.tab{font-size:13px;padding:8px 12px}}
+@media print{.top,.nav{display:none}
+  /* 인쇄 — 접힌 답 · 풀이까지 다 펴서 */
+  .ls-a[hidden],.ls-why[hidden]{display:block!important}.ls-rev{display:none!important}}
 /* 10장 안의 「더 깊게」 — 장 높이를 덜 쓰게 한 줄로 (판 X673) */
-.more.sm{padding:6px 12px;margin-top:8px}.more.sm small{display:none}.more.sm span{font-size:clamp(12px,1.6vh,15px)}
+.more.sm{padding:6px 12px;margin-top:8px}.more.sm small{display:none}.more.sm span{font-size:clamp(13px,1.6vh,15px)}
 .tz-char{display:block;width:clamp(64px,11vh,120px);height:clamp(64px,11vh,120px);object-fit:contain;margin:0 0 1.4vh}
 @media print{.tz-char{display:none!important}}
 </style>
@@ -144,11 +208,11 @@ body.pres .sample, body.pres #prBtn{display:none}
   <div class="top-row">
     <span class="brand">APEX · 상담 자료</span>
     <div class="tabs" id="tabs"></div>
-    <button class="tbtn" onclick="home()">☰ 트랙</button>
-    <button class="tbtn" onclick="full()">▶ 발표</button>
-    <button class="tbtn" id="lsBtn" onclick="openLesson()" title="수업 — 이 트랙 롤플레이 · 거절 셋 · 퀴즈 둘 (신입 교육)">📚 수업</button>
-    <button class="tbtn" id="cardBtn" onclick="openCard()" title="카톡 카드 — 이 트랙을 세로 한 장으로 (답은 안 주고 「만나서 같이 봐요」)">🖼 카톡</button>
-    <button class="tbtn" id="prBtn" onclick="openPresenter()" title="발표자 보기 — 지금 장 · 다음 장 미리보기 · 화법 노트 (새 창 · 두 창이 같이 넘어갑니다)">🎤 발표자</button>
+    <button class="tbtn" onclick="home()">트랙</button>
+    <button class="tbtn" onclick="full()">발표</button>
+    <button class="tbtn" id="lsBtn" onclick="openLesson()" title="수업 — 이 트랙 롤플레이 · 거절 셋 · 퀴즈 둘 (신입 교육)">수업</button>
+    <button class="tbtn" id="cardBtn" onclick="openCard()" title="카톡 카드 — 이 트랙을 세로 한 장으로 (답은 안 주고 「만나서 같이 봐요」)">카톡</button>
+    <button class="tbtn" id="prBtn" onclick="openPresenter()" title="발표자 보기 — 지금 장 · 다음 장 미리보기 · 화법 노트 (새 창 · 두 창이 같이 넘어갑니다)">발표자 보기</button>
   </div>
   <div class="dots" id="dots"></div>
   <div class="sample" id="sample">👀 예시 고객(홍○동)의 숫자로 보여 드리는 중이에요 — 쉬운 상담이나 계산기에서 열면 고객님 숫자로 바뀝니다.</div>
@@ -185,9 +249,11 @@ const GRPS = GRP === '재무' && FP.length ? ['재무설계'] : GRP ? [GRP] : (F
 const S0 = ORD.includes(Q.get('track')) ? Q.get('track') : (ORD.length === 1 ? ORD[0] : null);
 const S = { trk: S0, i: S0 ? Math.max(0, Math.min(A.T[S0].s.length - 1, +(Q.get('i') || 0))) : 0, knobs: {} };
 const $ = id => document.getElementById(id);
+/* 판 X698 — 탭 · 단추 · 제목에는 트랙 이름만(앞의 그림 글자는 뺍니다). 이름 자체는 apex-tracks.js 한 곳(5번) · 그림은 표지 · 카드의 아이콘 자리에 그대로 */
+const nm = k => String(A.T[k].n).replace(/^[^\p{L}\p{N}]+\s*/u, '') || A.T[k].n;
 
 function tabs(){
-  $('tabs').innerHTML = ORD.map((k, i) => (i && A.T[k].g !== A.T[ORD[i - 1]].g ? '<span class="tsep"></span>' : '') + `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.T[k].n}</button>`).join('');
+  $('tabs').innerHTML = ORD.map((k, i) => (i && A.T[k].g !== A.T[ORD[i - 1]].g ? '<span class="tsep"></span>' : '') + `<button class="tab${k === S.trk ? ' on' : ''}" onclick="open_('${k}',0)">${A.esc(nm(k))}</button>`).join('');
   $('dots').innerHTML = S.trk ? A.T[S.trk].s.map((_, j) => `<i class="${j <= S.i ? 'on' : ''}"></i>`).join('') : '';
   $('sample').classList.toggle('on', isSample);
 }
@@ -203,14 +269,14 @@ function step(d){
 function deckLink(t){
   if (!t.deck) return '';
   const q = new URLSearchParams({track:t.deck, present:'1'}); if (ctx.age != null) q.set('age', ctx.age); if (ctx.rage != null) q.set('start', ctx.rage);
-  return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>📚 원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
+  return `<a class="more" href="../상담자료/통합상담_APEX.html?${q}" target="_blank" rel="noopener"><span>원본 자료에서 더 깊게<small>기존 통합상담 덱의 같은 트랙 — 표와 계산기가 더 있어요</small></span><span>→</span></a>`;
 }
 /* 판 X670 — 캐릭터: ① 질문은 고객 쪽(생각하는 얼굴), ⑤ 해답은 설계사 쪽(안내하는 사람). 그 밖의 장은 숫자가 주인공이라 비웁니다 */
 function tzChar(k){ const I = window.APEX_REPORT_ICONS, m = {hook:'think', act:'guide', open:'guide', go:'guide'}[k]; return (I && m && I[m]) ? `<img class="tz-char" src="${I[m]}" alt="" aria-hidden="true">` : ''; }
 function slideHTML(trk, i){
   const t = A.T[trk], sl = t.s[i], n = t.s.length, kn = S.knobs[trk + i] || {}, src = A.srcOf(trk, i);
   return `<section class="sl ${sl.k}">
-    <div class="L">${tzChar(sl.k)}<span class="kind">${t.ico} ${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
+    <div class="L">${tzChar(sl.k)}<span class="kind">${A.KIND[sl.k]}</span><h2>${A.headOf(trk, i)}</h2><div class="tn">${t.n} · ${i + 1} / ${n}</div></div>
     <div class="R">${A.body(trk, i, ctx, kn)}${sl.k !== 'you' && sl.k !== 'hook' && src ? `<div class="at-src">${src}</div>` : ''}${i === n - 1 ? deckLink(t) : ''}${sl.deep && A.T[sl.deep] ? deckLink(A.T[sl.deep]).replace('class="more"', 'class="more sm"') : ''}</div>
     <div class="foot"><span>APEX 재무설계 · 상담 참고 자료 — 확정 금액을 보장하지 않으며, ${t.g === '보장' ? '보험의 보장 · 보험료는 약관과 심사 결과에 따릅니다' : '세금은 요건 충족 시, 대출은 금융기관 심사 결과에 따릅니다'}</span><span>${A.esc(t.n)} ${i + 1}/${n}</span></div>
   </section>`;
@@ -222,20 +288,18 @@ function paint(){
   if (PRESENTER) return paintPresenter();
   const m = $('main'), nx = $('next');
   if (!S.trk) {
-    document.documentElement.style.setProperty('--tc', '#3182F6');
     /* 묶음 — 소개 · 보장 · 재무 (A.GROUPS 한 곳이 차례를 압니다 · 5번) */
     m.innerHTML = `<section class="cover"><h1>고객님께 맞는 이야기 하나를<br>다섯 장으로 보여 드려요</h1><p>① 고객이 하는 말 → ② 숫자로 보는 현실 → ③ 원리 한 장 → ④ <b>고객님 숫자로</b> → ⑤ 해답 세 가지</p>
-      ${GRPS.map(g => `<div class="grp"><h3>${g}</h3><div class="grid7">${ORD.filter(k => A.T[k].g === g).map(k => { const t = A.T[k]; return `<button class="tk" style="--tc:${t.c}" onclick="open_('${k}',0)">${t.deck || g !== '재무' ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${t.n}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></div>`).join('')}</section>`;
+      ${GRPS.map(g => `<div class="grp"><h3>${g}</h3><div class="grid7">${ORD.filter(k => A.T[k].g === g).map(k => { const t = A.T[k]; return `<button class="tk" onclick="open_('${k}',0)">${t.deck || g !== '재무' ? '' : '<span class="new">새 트랙</span>'}<span class="ic">${t.ico}</span><b>${A.esc(nm(k))}</b><span>${A.esc(t.hook)}</span></button>`; }).join('')}</div></div>`).join('')}</section>`;
     nx.textContent = '첫 트랙부터'; measure(); return;
   }
   const t = A.T[S.trk], n = t.s.length;
-  document.documentElement.style.setProperty('--tc', t.c);
   m.innerHTML = slideHTML(S.trk, S.i);
   /* 가정 칸 — 바꾸면 그 장만 다시 셉니다 */
   m.querySelectorAll('[data-knob]').forEach(inp => inp.addEventListener('change', () => {
     const o = S.knobs[S.trk + S.i] = S.knobs[S.trk + S.i] || {}; const v = parseFloat(inp.value); if (isFinite(v)) o[inp.dataset.knob] = v; paint(); send(); }));
   const ix = ORD.indexOf(S.trk);
-  nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${A.T[ORD[ix + 1]].n}` : '트랙 고르기로');
+  nx.textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${nm(ORD[ix + 1])}` : '트랙 고르기로');
   measure(); window.scrollTo(0, 0);
 }
 /* ── 🎤 발표자 보기 (판 X661) — 사장님 말씀 「발표자 보기에서 다음 장이 미리 보여야 상담 · 강의가 매끄럽다」.
@@ -249,18 +313,17 @@ function paintPresenter(){
   const m = $('main'); document.body.classList.add('pres');
   if (!S.trk) { m.innerHTML = '<div class="pr-empty">트랙을 고르면 여기에 지금 장 · 다음 장 · 화법 노트가 섭니다.</div>' + ''; $('next').textContent = '첫 트랙부터'; measure(); return; }
   const t = A.T[S.trk], nx = nextOf(S.trk, S.i), note = A.note(S.trk, S.i);
-  document.documentElement.style.setProperty('--tc', t.c);
   m.innerHTML = `<div class="pr">
-    <div class="pr-now"><div class="pr-lab">지금 · ${t.n} ${A.KIND[t.s[S.i].k]}</div><div class="pv-box"><div class="pv">${slideHTML(S.trk, S.i)}</div></div></div>
+    <div class="pr-now"><div class="pr-lab">지금 · ${nm(S.trk)} ${A.KIND[t.s[S.i].k]}</div><div class="pv-box"><div class="pv">${slideHTML(S.trk, S.i)}</div></div></div>
     <div class="pr-side">
-      <div class="pr-lab">다음 · ${nx ? A.T[nx[0]].n + ' ' + A.KIND[A.T[nx[0]].s[nx[1]].k] : '끝 — 트랙 고르기'}</div>
+      <div class="pr-lab">다음 · ${nx ? nm(nx[0]) + ' ' + A.KIND[A.T[nx[0]].s[nx[1]].k] : '끝 — 트랙 고르기'}</div>
       <div class="pv-box sm">${nx ? `<div class="pv">${slideHTML(nx[0], nx[1])}</div>` : ''}</div>
       <div class="pr-note">${note ? `<p><b>🗣 먼저 물어보기</b>${A.esc(note.ask)}</p><p><b>💬 이 장의 한마디</b>${A.esc(note.say)}</p><p class="w"><b>⚠ 조심할 말</b>${A.esc(note.warn)}</p><p class="bk">📕 긴 대본 — 실전 화법서 「${A.esc(note.book)}」</p>` : ''}</div>
       <div class="pr-timer" id="prTimer"></div>
     </div></div>`;
   fitPreview(); tick();
   const n = t.s.length, ix = ORD.indexOf(S.trk);
-  $('next').textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${A.T[ORD[ix + 1]].n}` : '트랙 고르기로');
+  $('next').textContent = S.i < n - 1 ? `다음 · ${A.KIND[t.s[S.i + 1].k]}` : (ix < ORD.length - 1 ? `다음 트랙 · ${nm(ORD[ix + 1])}` : '트랙 고르기로');
   measure();
 }
 /* 미리보기 — 1600×900 장을 상자 폭에 맞춰 줄입니다 */
@@ -277,7 +340,7 @@ function openLesson(){
     <div class="ls-a" hidden><p>🗣 ${A.esc(n.ask)}</p><p>💬 ${A.esc(n.say)}</p><p class="w">⚠ ${A.esc(n.warn)}</p></div></div>`; }).join('');
   const ob = L.obj.map(o => `<div class="ls-item"><p class="ls-c">🙋 ${A.esc(o[0])}</p><button class="ls-rev" onclick="this.nextElementSibling.hidden=false;this.remove()">대답 보기</button><div class="ls-a" hidden><p>💬 ${A.esc(o[1])}</p></div></div>`).join('');
   const qz = L.quiz.map((q, qi) => `<div class="ls-item" data-qi="${qi}"><p class="ls-c">❓ ${A.esc(q[0])}</p><div class="ls-opts">${q[1].map((o, oi) => `<button onclick="lsPick(this,${oi},${q[2]})">${A.esc(o)}</button>`).join('')}</div><p class="ls-why" hidden>${A.esc(q[3])}</p></div>`).join('');
-  ov.innerHTML = `<div class="ls" style="--tc:${t.c}"><div class="ls-hd"><b>📚 ${t.n} 수업</b><span>롤플레이 → 거절 셋 → 퀴즈 둘 · 약 30분</span><button onclick="document.getElementById('lsOv').remove()">닫기 ✕</button></div>
+  ov.innerHTML = `<div class="ls"><div class="ls-hd"><b>${A.esc(nm(trk))} 수업</b><span>롤플레이 → 거절 셋 → 퀴즈 둘 · 약 30분</span><button onclick="document.getElementById('lsOv').remove()">닫기 ✕</button></div>
     <h3>① 롤플레이 — 다섯 장, 설계사 역</h3>${rp}<h3>② 자주 듣는 거절 셋</h3>${ob}<h3>③ 퀴즈 둘</h3>${qz}<div class="ls-score" id="lsScore"></div>
     <p class="ls-bk">📕 긴 대본 — 실전 화법서 「${A.esc((A.NOTES[trk] || {}).book || '')}」</p></div>`;
   ov.scrollTop = 0;
@@ -292,7 +355,7 @@ function lsPick(b, oi, ans){
 /* ── 🖼 카톡 카드 (판 X662) — 세로 한 장 · 이미지 저장 · 문구 복사 ── */
 function cardHTML(trk){
   const c = A.card(trk); if (!c) return '';
-  return `<div class="kc" id="kcCard" style="--tc:${c.c}">
+  return `<div class="kc" id="kcCard">
     <div class="kc-top"><span>APEX 재무설계</span><span>${c.ico}</span></div>
     <div class="kc-band">${A.esc(c.n)} 점검</div>
     <div class="kc-q">${A.esc(c.hook)}</div>
@@ -305,7 +368,7 @@ function cardHTML(trk){
 function openCard(){
   const trk = S.trk || ORD[0]; const c = A.card(trk);
   let ov = $('kcOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'kcOv'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); }
-  ov.innerHTML = `<div class="kc-wrap">${cardHTML(trk)}<div class="kc-btns"><button onclick="saveCard()">📥 이미지로 저장</button><button onclick="copyCard()">📋 문구 복사</button><button onclick="document.getElementById('kcOv').remove()">닫기</button></div><div class="kc-msg" id="kcMsg"></div></div>`;
+  ov.innerHTML = `<div class="kc-wrap">${cardHTML(trk)}<div class="kc-btns"><button onclick="saveCard()">이미지로 저장</button><button onclick="copyCard()">문구 복사</button><button onclick="document.getElementById('kcOv').remove()">닫기</button></div><div class="kc-msg" id="kcMsg"></div></div>`;
 }
 function copyCard(){ const c = A.card(S.trk || ORD[0]); const m = $('kcMsg');
   try { navigator.clipboard.writeText(c.text).then(() => m.textContent = '복사했어요 — 카톡에 붙여 넣으세요', () => m.textContent = '복사를 못 했어요 — 길게 눌러 직접 복사해 주세요'); } catch(e){ m.textContent = '복사를 못 했어요'; } }
