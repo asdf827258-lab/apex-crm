@@ -602,6 +602,8 @@
 
   var CSS =
     ':root{color-scheme:light}' +
+    /* ⚠ 자간 눈금은 <b>app/ba.html 의 :root</b> 가 원본입니다 (판 X712). 여기는 <b>다른 문서</b>라(제 :root 를 가진 새 창) 그 값을 물려받지 못해 <b>같은 값을 비춰</b> 둡니다 — 안 적으면 var(--ls1) 이 안 풀려 자간이 통째로 사라집니다. 두 벌이 어긋나면 <b>check-bmtalk 이 빨간불</b>을 켭니다 (5번·8번). */
+        ':root{--ls1:-.035em;--ls2:-.03em;--ls3:-.024em;--ls4:-.018em;--ls5:-.012em;--ls6:-.006em;--lsw:.02em;}' +
     '*{box-sizing:border-box;margin:0;padding:0}' +
     'body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;' +
       'color:#191F28;background:#F2F4F6;-webkit-text-size-adjust:100%}' +
@@ -611,7 +613,7 @@
     '.ar-h{display:flex;align-items:center;gap:10px;border-bottom:3px solid;padding-bottom:9px;margin-bottom:12px}' +
     '.ar-ic{font-size:26px;line-height:1}' +
     '.ar-t{flex:1;display:flex;flex-direction:column;gap:2px}' +
-    '.ar-t b{font-size:20px;letter-spacing:-.4px}.ar-t i{font-style:normal;font-size:11.5px;color:#8B95A1}' +
+    '.ar-t b{font-size:20px;letter-spacing:var(--ls2)}.ar-t i{font-style:normal;font-size:11.5px;color:#8B95A1}' +
     '.ar-cnt{font-size:11.5px;color:#6B7684;white-space:nowrap}.ar-cnt b{color:#D94A4A}' +
     '.ar-no{font-size:11px;color:#B0B8C1;white-space:nowrap}' +
     '.ar-art{margin:2px 0 12px}.ar-art svg{display:block;width:100%;height:auto}' +
@@ -645,7 +647,7 @@
     '.ar-note{margin-top:10px;font-size:10.5px;line-height:1.6;color:#8B95A1}' +
     /* 표지 */
     '.cv{justify-content:center;text-align:center}' +
-    '.cv h1{font-size:34px;letter-spacing:-1px;margin-bottom:8px}' +
+    '.cv h1{font-size:34px;letter-spacing:var(--ls1);margin-bottom:8px}' +
     '.cv .who{font-size:19px;color:#3E6FD9;font-weight:700;margin-bottom:4px}' +
     '.cv .dt{font-size:12px;color:#8B95A1;margin-bottom:26px}' +
     '.cv .sum{display:flex;gap:10px;justify-content:center;margin-bottom:26px}' +

@@ -163,9 +163,10 @@ function beHtml(){
   var L=beList(),x=beCur(),s=beS();
   L.forEach(beRemember);
   if(x&&!s.seen[beKey(x)]&&s.sel===beKey(x))s.seen[beKey(x)]=1;
-  var h='<div class="card" id="beCard"><h2><span class="n">✏️</span>담보 고치기 — 한 곳에서</h2>'+
-    '<p>담보 금액은 <b>여기 한 곳</b>에서 고칩니다. 왼쪽에서 계약을 고르고, <b>[−] [+]</b> 로 금액을 올리고 내리세요(숫자를 누르면 직접 적기). '+
-    '오른쪽 요약과 ⑤ 표준표는 저절로 따라옵니다. 그대로 · 일부 바꾸기 · 정리 = 유지 · 배서 · 해지.</p>'+
+  var h='<div class="card jb-do" id="beCard"><h2><span class="n">✏️</span>담보 고치기 — 한 곳에서</h2>'+
+    '<p>빠르게 적는 것은 위 <b>★ 전 · 후 한 장에서 적기</b> 에서 하세요. 여기는 <b>계약마다 자세히</b> — '+
+    '그대로 · 일부 바꾸기 · 정리(= 유지 · 배서 · 해지)를 고르고, 기준 금액과 견주고, 되돌리고, 보험료를 적는 자리입니다. '+
+    '두 자리가 <b>같은 값</b>을 고칩니다 — 어느 쪽에서 쳐도 같이 바뀝니다.</p>'+
     '<div class="guide" id="beGuide">'+beGuide()+'</div>';
   if(!x)return h+'</div>';
   /* 왼쪽 — 계약 목록 */
@@ -228,73 +229,104 @@ function beHtml(){
   if(bag)m+='<div class="qadd"><input id="beQ" placeholder="🔎 보장 찾기 — 쉬운 말도 약관 말도 돼요 · 예) 암 · 뇌 · 입원 · 골절" value="'+esc(BE.q)+'" oninput="beQ(this.value)">'+
     '<div id="beRes">'+beResHtml()+'</div></div>';
   m+='<div class="old"><button class="mini" onclick="beOld()">'+(a==='keep'||a==='cancel'?'✍️ 읽어 온 금액이 틀렸으면 — 지금 담보 고치기':'✍️ 한 번에 적기(붙여넣기) · 부위별 칸 열기')+'</button></div>';
-  return h+'<div class="ewrap">'+left+'<div class="emain">'+m+'</div></div></div>';
+  /* 🎨 판 X675 — <b>몸통은 접힌 채로</b> 섭니다 (사장님 말씀 2026-12-02 「칸이 너무
+     세분화해서 나눠지고 있고 … 한장에서, 쉽게 보장분석 전후 입력할 수 있도록해」).
+     재어 보니 이 칸이 1,198px · 단추 28개인데 <b>보이는 입력칸은 0개</b>였습니다 —
+     금액을 적으려면 계약을 고르고 판을 열어야 했습니다. 바로 위 <b>★ 전·후 한 장</b> 이
+     그 일을 한 줄에서 하므로, 여기는 <b>「👉 지금 할 일」 한 줄만</b> 남기고 접습니다.
+     ★ <b>지우지 않았습니다</b> (6번) — 계약마다 유지·배서·해지 고르기 · 기준 금액 견주기 ·
+       되돌리기 · 해지 안내 · 보험료 칸은 단추를 누르면 그대로입니다.
+     ★ 「📜 한 장으로 다 보기」(걸음 0 · 인쇄 · 옛 점검)에서는 <b>예전처럼 펴져</b> 있습니다. */
+  var shut=beShut();
+  /* 「한 장으로 다 보기」 에서는 접는 단추를 안 세웁니다 — 위와 같은 까닭입니다 */
+  if(!shut&&typeof bsStep==='function'&&bsStep()===0)
+    return h+'<div class="ewrap">'+left+'<div class="emain">'+m+'</div></div></div>';
+  return h+
+    '<div class="be-fold"><button class="mini" id="beFoldBtn" onclick="beShutGo()" aria-expanded="'+(shut?'false':'true')+'">'+
+      (shut?'✏️ 계약마다 자세히 고치기 ▾':'접기 ▴')+'</button>'+
+      (shut?'<span class="be-fnote">유지 · 배서 · 해지 고르기 · 기준 견주기 · 되돌리기 · 보험료</span>':'')+
+    '</div>'+
+    '<div class="ewrap"'+(shut?' hidden':'')+'>'+left+'<div class="emain">'+m+'</div></div></div>';
 }
+/* 접었나 — 「한 장으로 다 보기」 면 늘 펴고, 걸음 ③ 이면 담아 둔 것(기본 접힘)을 따릅니다 */
+function beShut(){
+  if(typeof bsStep==='function'&&bsStep()===0)return false;
+  return S.beShut!==false;
+}
+function beShutGo(){ S.beShut=!beShut(); save(); render(); }
 
 /* ── 모양 — #beCard 안에만 ── */
+/* 🎨 판 X675 — 접는 줄 */
+(function(){var st=document.createElement('style');st.textContent=
+ /* ⚠ hidden 은 브라우저 기본 옷(display:none)이라 <b>이 칸의 display 가 이깁니다</b> —
+     재어 보니 접었는데 1,198 → 1,244px 로 <b>늘었습니다</b>. 못 박아 둡니다. */
+ '#beCard .ewrap[hidden]{display:none!important}'+
+ '#beCard .be-fold{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px}'+
+ '#beCard .be-fnote{font-size:13px;color:var(--gy)}';document.head.appendChild(st);})();
 (function(){var st=document.createElement('style');st.textContent=[
-'#beCard .guide{background:var(--bg);border-radius:14px;padding:12px 14px;margin:10px 0 14px}',
+'#beCard .guide{background:var(--bg);border-radius:var(--r3,7px);padding:12px 14px;margin:10px 0 14px}',
 '#beCard .gsteps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
-'#beCard .gsteps span{display:flex;align-items:center;gap:6px;font-size:var(--t5,14px);font-weight:800;color:var(--gy);background:#fff;border-radius:20px;padding:6px 12px}',
-'#beCard .gsteps span i{font-style:normal;width:22px;height:22px;border-radius:11px;background:var(--ln);color:var(--nv);display:grid;place-items:center;font-size:13px}',
+'#beCard .gsteps span{display:flex;align-items:center;gap:6px;font-size:var(--t5,14px);font-weight:800;color:var(--gy);background:#fff;border-radius:var(--r3,7px);padding:6px 12px}',
+'#beCard .gsteps span i{font-style:normal;width:22px;height:22px;border-radius:var(--r3,7px);background:var(--ln);color:var(--nv);display:grid;place-items:center;font-size:13px}',
 '#beCard .gsteps span.now{background:var(--bl2);color:var(--blt)}#beCard .gsteps span.now i{background:var(--blt);color:#fff}',
 '#beCard .gsteps span.ok{background:var(--gr2);color:var(--gr)}#beCard .gsteps span.ok i{background:var(--gr);color:#fff}',
 '#beCard .gundo{margin-left:auto;min-height:44px}#beCard .gundo:disabled{color:var(--gy);background:var(--bg);cursor:default}',
 '#beCard .gnow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:var(--t4,15px);font-weight:700;line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}',
-'#beCard .gnow .mini{min-height:44px}#beCard .gnow span{flex:1;min-width:240px}#beCard .gnow b{color:var(--blt)}#beCard .gnow .btn{min-height:44px;font-size:var(--t5,14px)}',
+'#beCard .gnow .mini{min-height:44px}#beCard .gnow span{flex:1;min-width:240px;max-width:46em}#beCard .gnow b{color:var(--blt)}#beCard .gnow .btn{min-height:44px;font-size:var(--t5,14px)}',
 '#beCard .ewrap{display:grid;grid-template-columns:286px minmax(0,1fr);gap:14px;align-items:start}',
 '@media (max-width:860px){#beCard .ewrap{grid-template-columns:1fr}}',
 '#beCard .eg{font-size:13px;font-weight:800;color:var(--gy);margin:4px 0 6px}',
-'#beCard .ep{border:1.5px solid var(--ln);border-radius:12px;padding:9px 11px;margin-bottom:7px;cursor:pointer;background:#fff}',
+'#beCard .ep{border:1.5px solid var(--ln);border-radius:var(--r3,7px);padding:9px 11px;margin-bottom:7px;cursor:pointer;background:#fff}',
 '#beCard .ep.on{border-color:var(--bl);box-shadow:0 0 0 3px var(--bl2)}',
 '#beCard .ep .co{font-size:13px;font-weight:700;color:var(--gy)}#beCard .ep .nm{font-size:var(--t4,15px);font-weight:800;color:var(--nv);margin:1px 0}',
 '#beCard .ep .mm{font-size:13px;color:var(--gy)}',
-'#beCard .dot{display:inline-block;font-size:13px;font-weight:800;color:var(--or);background:var(--or2);border-radius:6px;padding:0 6px;margin-left:5px}',
+'#beCard .dot{display:inline-block;font-size:13px;font-weight:800;color:var(--or);background:var(--or2);border-radius:var(--r3,7px);padding:0 6px;margin-left:5px}',
 '#beCard .dot.ok{color:var(--gr);background:var(--gr2)}',
 '#beCard .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}',
-'#beCard .seg button{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#fff;font:inherit;font-size:13px;font-weight:800;color:var(--gy);cursor:pointer;padding:0 2px;white-space:nowrap}',
+'#beCard .seg button{min-height:44px;border-radius:var(--r3,7px);border:1px solid var(--ln);background:#fff;font:inherit;font-size:13px;font-weight:800;color:var(--gy);cursor:pointer;padding:0 2px;white-space:nowrap}',
 '#beCard .seg button.on.keep{background:var(--gr);color:#fff;border-color:var(--gr)}#beCard .seg button.on.endo{background:var(--or);color:#fff;border-color:var(--or)}',
 '#beCard .seg button.on.cancel{background:var(--rd);color:#fff;border-color:var(--rd)}',
-'#beCard .eadd{width:100%;min-height:44px;border-radius:12px;border:1.5px dashed var(--ln);background:#fff;font:inherit;font-weight:800;color:var(--gy);cursor:pointer;margin-top:2px}',
-'#beCard .none{font-size:13px;color:var(--gy);margin:6px 2px}',
-'#beCard .emain{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;min-width:0}',
+'#beCard .eadd{width:100%;min-height:44px;border-radius:var(--r3,7px);border:1.5px dashed var(--ln);background:#fff;font:inherit;font-weight:800;color:var(--gy);cursor:pointer;margin-top:2px}',
+/* 판 X714 — 안내글도 읽는 글입니다. 13px(바닥)에 붙여 두면 이름표처럼 보입니다 */
+'#beCard .none{font-size:var(--t5,14px);line-height:1.7;color:var(--gy);margin:6px 2px}',
+'#beCard .emain{border:1px solid var(--ln);border-radius:var(--r3,7px);padding:12px 14px;min-width:0}',
 '#beCard .hd2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}',
 '#beCard .hd2 h3{margin:0;font-size:var(--t3,17px)}#beCard .hd2 p{margin:3px 0 0;font-size:var(--t5,14px);color:var(--gy)}',
 '#beCard .hdr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#beCard .hdr .mini{min-height:44px}',
-'#beCard .st{font-size:13px;font-weight:800;border-radius:8px;padding:4px 9px;white-space:nowrap}',
+'#beCard .st{font-size:13px;font-weight:800;border-radius:var(--r3,7px);padding:4px 9px;white-space:nowrap}',
 '#beCard .st.keep{background:var(--gr2);color:var(--gr)}#beCard .st.endo{background:var(--or2);color:var(--or)}#beCard .st.cancel{background:#fff;color:var(--rd);box-shadow:inset 0 0 0 1px var(--rd)}#beCard .st.new{background:var(--bl2);color:var(--blt)}',
 '#beCard .prem{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}#beCard .prem label{font-size:var(--t5,14px);font-weight:800}',
 '#beCard .prem .uwr{display:flex;align-items:center;gap:6px}#beCard .prem input{width:150px;min-height:44px;text-align:right;font-weight:800}',
 '#beCard .prem input.need{border-color:var(--rd)}',
-'#beCard .lock{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:var(--t5,14px);color:var(--gyd);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}',
+'#beCard .lock{background:var(--bg);border-radius:var(--r3,7px);padding:10px 12px;font-size:var(--t5,14px);line-height:1.7;color:var(--gyd);margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}',
 '#beCard .lock .mini{min-height:44px}#beCard .lock.blu{background:var(--bl2);color:var(--blt)}#beCard .lock .chips{width:100%}',
 '#beCard .note.told label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:800;cursor:pointer;min-height:44px}#beCard .note.told input{width:20px;height:20px}',
 '#beCard .er{display:grid;grid-template-columns:28px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--ln)}',
 '#beCard .er .ic{font-size:19px;text-align:center}',
 '#beCard .er .t b{display:block;font-size:var(--t4,15px);line-height:1.35;color:var(--nv)}#beCard .er .t small{display:block;font-size:13px;color:var(--gy);margin-top:1px}',
-'#beCard .er .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--or);background:var(--or2);border-radius:6px;padding:0 6px;margin-left:4px}',
+'#beCard .er .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--or);background:var(--or2);border-radius:var(--r3,7px);padding:0 6px;margin-left:4px}',
 '#beCard .er .t em.n{color:var(--gr);background:var(--gr2)}',
-'#beCard .er .t[role=button]{cursor:pointer;min-height:44px;border-radius:8px}#beCard .er .t[role=button]:hover b{color:var(--blt)}',
-'#beCard .er .q{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--bg);color:var(--gyd);font-size:13px;font-weight:800;margin-left:5px;vertical-align:1px}',
-'#beCard .std{display:inline-block;margin-top:4px;font:inherit;font-size:13px;font-weight:800;border-radius:7px;padding:2px 8px;border:0;text-align:left;line-height:1.4}',
+'#beCard .er .t[role=button]{cursor:pointer;min-height:44px;border-radius:var(--r3,7px)}#beCard .er .t[role=button]:hover b{color:var(--blt)}',
+'#beCard .er .q{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--r3,7px);background:var(--bg);color:var(--gyd);font-size:13px;font-weight:800;margin-left:5px;vertical-align:1px}',
+'#beCard .std{display:inline-block;margin-top:4px;font:inherit;font-size:13px;font-weight:800;border-radius:var(--r3,7px);padding:2px 8px;border:0;text-align:left;line-height:1.4}',
 '#beCard .std.lo{background:var(--or2);color:var(--or);cursor:pointer;min-height:32px}#beCard .std.ok{background:var(--gr2);color:var(--gr)}',
 '#beCard .stp{display:flex;align-items:center;gap:4px}',
-'#beCard .stp>button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:20px;font-weight:800;cursor:pointer;color:var(--nv)}',
+'#beCard .stp>button{width:44px;height:44px;border-radius:var(--r3,7px);border:1px solid var(--ln);background:#fff;font-size:20px;font-weight:800;cursor:pointer;color:var(--nv)}',
 '#beCard .stp .v{min-width:108px;min-height:44px;text-align:center;font:inherit;font-size:var(--t3,16px);font-weight:800;line-height:1.2;border:0;background:none;color:var(--nv);cursor:text}',
 '#beCard .stp .v:disabled{cursor:default;color:var(--gyd)}#beCard .stp .v small{display:block;font-size:13px;color:var(--gy);font-weight:700}',
 '#beCard .vin{display:flex;flex-direction:column;align-items:center}#beCard .vin input{width:112px;min-height:44px;text-align:center;font-weight:800;border:1.5px solid var(--bl)}#beCard .vin small{font-size:13px;color:var(--gy)}',
-'#beCard .er .x{width:44px;height:44px;border-radius:10px;border:0;background:none;color:var(--gy);font-size:18px;cursor:pointer}',
+'#beCard .er .x{width:44px;height:44px;border-radius:var(--r3,7px);border:0;background:none;color:var(--gy);font-size:18px;cursor:pointer}',
 '#beCard .er .x:hover{background:var(--rd2);color:var(--rd)}',
 '#beCard .er.off .t b{text-decoration:line-through;color:var(--gyd)}#beCard .er.off .ic{filter:grayscale(1)}',
-'#beCard .er .when{grid-column:2/-1;font-size:var(--t5,14px);color:var(--gyd);background:var(--bg);border-radius:10px;padding:8px 10px}',
-'#beCard .blank{border:2px dashed var(--ln);border-radius:12px;padding:14px;text-align:center;color:var(--gy);font-size:var(--t5,14px)}',
-'#beCard .qadd{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px}',
+'#beCard .er .when{grid-column:2/-1;font-size:var(--t5,14px);color:var(--gyd);background:var(--bg);border-radius:var(--r3,7px);padding:8px 10px}',
+'#beCard .blank{border:2px dashed var(--ln);border-radius:var(--r3,7px);padding:14px;text-align:center;color:var(--gy);font-size:var(--t5,14px)}',
+'#beCard .qadd{margin-top:12px;background:var(--bg);border-radius:var(--r3,7px);padding:10px}',
 '#beCard .qadd input{width:100%;min-height:44px;font-size:var(--t4,15px)}',
 '#beCard .lb{font-size:13px;font-weight:800;color:var(--gyd);margin:9px 0 6px}',
 '#beCard .chips{display:flex;flex-wrap:wrap;gap:6px}',
-'#beCard .chips button{min-height:44px;border-radius:22px;border:1px solid var(--ln);background:#fff;font:inherit;font-size:var(--t5,14px);font-weight:700;padding:0 13px;cursor:pointer;color:var(--nv)}',
+'#beCard .chips button{min-height:44px;border-radius:var(--r3,7px);border:1px solid var(--ln);background:#fff;font:inherit;font-size:var(--t5,14px);font-weight:700;padding:0 13px;cursor:pointer;color:var(--nv)}',
 '#beCard .chips button.hot{border-color:var(--rd);background:#fff;color:var(--rd)}',
 '#beCard .old{margin-top:10px;text-align:right}#beCard .old .mini{min-height:44px}',
-'#beToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--nv);color:#fff;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483000;max-width:calc(100% - 32px)}',
+'#beToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--nv);color:#fff;border-radius:var(--r3,7px);padding:12px 18px;font-size:15px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483000;max-width:calc(100% - 32px)}',
 '#beToast.on{opacity:1}'
 ].join('\n');document.head.appendChild(st);})();

@@ -191,7 +191,7 @@ const NEED = 48;   /* ★ 판 X503 — 채용 대기열을 넣으면서 SETUP_VE
     옛clm: (typeof CUS_TAB_OLD !== 'undefined') ? CUS_TAB_OLD.clm : ''
   }));
   is(TABS.수 === 4, '  ★★ 탭이 <b>넷</b>이다 — ' + TABS.이름 +
-     ' (사장님 말씀 2026-10-23 「탭 다섯으로」 → 2026-12-03 「연락과 요약을 합치고」(판 X712) · 새 탭을 만들지 않습니다)');
+     ' (사장님 말씀 2026-10-23 「탭 다섯으로」 → 2026-12-03 「연락과 요약을 합치고」(판 X720) · 새 탭을 만들지 않습니다)');
   is(TABS.옛clm === 'cov', "  옛 이름 clm 은 여전히 <b>cov</b> 로 받는다 — 옛 길이 안 끊긴다 (6번)");
   const OPEN = await page.evaluate(async () => {
     CLMW.cid = 'c1'; CLMW.busy = false; CLMW.rows = []; CLMW.err = '';

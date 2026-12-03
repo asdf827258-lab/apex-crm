@@ -102,7 +102,23 @@ const head = (t) => console.log('\n' + t);
 
   head('[6] 💬 요약 한 장 그림');
   is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑에 「요약 한 장 이미지」 단추');
-  is(await pg.evaluate(() => !!document.querySelector('#barMoreBox [onclick*="frImage"]')), '위 띠 「더보기」 에도 단추');
+  /* ⚠ 전에는 <b>「⋯ 더보기」 뚜껑 안</b>에 있나를 봤습니다. 판 X712 에서 사장님 말씀
+     「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을 없앴으므로</b> 이제 그 상자가
+     없습니다. 지킬 것은 「위에서도 그 단추에 닿을 수 있나」 이므로, 이제 <b>뚜껑 없이
+     바로</b> 서 있는지를 봅니다 — 더 센 조건입니다 (8번). */
+  /* ⚠ 여기는 <b>보여주기 모드</b>입니다(바로 윗줄이 .showctl 을 봅니다). 판 X712 에서
+     단추 묶음은 <b>보여주기 때 접히므로</b>(발표 무대를 밀지 않으려고 · 판 X541)
+     그대로 재면 「안 선다」 고 웁니다 — 제가 한 번 그렇게 울렸습니다.
+     ★ 묻는 것은 「<b>만들기 화면에서 뚜껑 없이 닿을 수 있나</b>」 이므로 걸음을
+       만들기로 돌려 놓고 재고, 재고 나서 <b>보여주기로 되돌려</b> 둡니다 (8번). */
+  is(await pg.evaluate(async () => {
+    const was = S.mode; go('edit'); await new Promise((r) => setTimeout(r, 350));
+    const b = [].slice.call(document.querySelectorAll('[onclick*="frImage"]'))
+      .filter((x) => !x.closest('.showctl'))[0];
+    const ok = !!(b && b.offsetParent && !b.closest('.moreBox'));
+    if (was === 'show') { go('show'); await new Promise((r) => setTimeout(r, 350)); }
+    return ok;
+  }), '만들기 화면 「📤 내보내기」 묶음에도 <b>뚜껑 없이</b> 단추가 선다');
   await pg.evaluate(() => frImage());
   let got = false;
   try { await pg.waitForSelector('#frImgBox img', { timeout: 30000 }); got = true; } catch (e) {}

@@ -152,10 +152,15 @@ const head = (t) => console.log('\n' + t);
   is(!!H.want && H.you.indexOf(H.want) === 0, '고른 말 맨 위에 그 고객 숫자 줄 — ' + H.you.slice(0, 50));
 
   head('[4] 전체 두뇌 · 돌아오기');
-  await pg.click('.bz h2 .mini:has-text("전체 두뇌")'); await pg.waitForTimeout(150);
+  /* ⚠ 전에는 '.bz h2 .mini...' 라고 <b>단추가 어느 줄에 있는지까지</b> 못 박아
+     두었습니다. 판 X717 에서 보기 바꾸는 단추를 <b>붙박이 제목 줄 밖</b>으로
+     내리자(폰에서 그 줄이 94px·두 줄이 되어) 이 자가 울었습니다 — 길은 그대로
+     있는데 <b>자리만</b> 바뀐 것입니다. 이 자가 지키려는 것은 「전체 두뇌로 갔다
+     돌아오나」 이지 「그 단추가 h2 안에 있나」 가 아닙니다. 자리를 풀었습니다 (8번). */
+  await pg.click('.card.bz .mini:has-text("전체 두뇌")'); await pg.waitForTimeout(150);
   const F = await pg.evaluate(() => ({ secs: ['bq1', 'bq2', 'bq3', 'bq4', 'bq5'].filter(id => document.getElementById(id)).length, easy: !!document.querySelector('.card.bz') }));
   is(F.secs === 5 && !F.easy, '「📚 전체 두뇌 보기」 → 예전 다섯 구역 그대로');
-  await pg.click('h2 .mini:has-text("쉬운판으로")'); await pg.waitForTimeout(150);
+  await pg.click('.mini:has-text("쉬운판으로")'); await pg.waitForTimeout(150);
   is(await pg.evaluate(() => !!document.querySelector('.card.bz')), '「🙂 쉬운판으로」 돌아온다');
 
   head('[4-9] 👓 글씨가 읽히나 — 탭 넷 모두 대비 4.5(큰 글씨 3) · 12px 이상 (판 X657 · 「가독성까지 체크해」)');
