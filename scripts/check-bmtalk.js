@@ -141,10 +141,23 @@ const srv = http.createServer((rq, rs) => {
         talkVis: vis(talk), talkSvg: !!(talk && talk.querySelector('svg')),
         doc: (doc && doc.textContent || '').replace(/\s+/g, ' ').trim(),
         docVis: vis(doc), docSvg: !!(doc && doc.querySelector('svg')),
-        /* 말풍선이 걸음 <b>뒤</b>에 서나 */
+        /* 말풍선이 걸음 <b>앞(위)</b>에 서지 않나.
+           ⚠ 처음에 <b>윗변끼리</b> 견줬다가 <b>헛것을 잡았습니다</b> — 넓은 창에서는
+             말풍선이 걸음 <b>옆에 나란히</b> 서는데, 띠가 가운데 정렬이라 말풍선이
+             더 높으면 윗변이 걸음보다 <b>위</b>가 됩니다. 옆에 선 것을 「앞에 섰다」 로
+             읽었습니다 (8번).
+           ★ 「앞에 섰다」 는 <b>한 줄 위에 통째로</b> 있다는 뜻입니다 — 그러면 말풍선의
+             <b>아랫변</b>이 걸음의 <b>윗변</b>보다 위에 있습니다. 그렇게 잽니다.
+             옆에 나란히 서면 세로로 겹치므로 통과합니다. */
         after: (function () { const n = document.querySelector('.bsteps'), t = talk;
           if (!n || !t) return null; const a = n.getBoundingClientRect(), b = t.getBoundingClientRect();
-          return b.top >= a.top; })(),
+          /* 세로로 겹치면 <b>같은 줄</b> — 그때는 말풍선이 걸음 <b>오른쪽</b>이어야 합니다.
+             안 겹치면 <b>다른 줄</b> — 그때는 걸음 <b>아래</b>여야 합니다.
+             ⚠ 처음에 윗변끼리 견줬다가 「옆에 선 것」 을 「앞에 섰다」 로 읽었고(헛것),
+               고쳐 놓으니 이번엔 <b>되돌려도 안 울었습니다</b>(너무 느슨). 둘 다 틀렸습니다.
+               지킬 것은 <b>읽는 차례</b>(걸음 → 말풍선)이므로 그대로 잽니다 (8번). */
+          const sameRow = b.top < a.bottom - 2 && b.bottom > a.top + 2;
+          return sameRow ? (b.left >= a.right - 2) : (b.top >= a.bottom - 2); })(),
         grp: grp.length, lab: grp.filter((g) => ((g.querySelector('.bgl') || {}).textContent || '').trim()).length,
         max: grp.reduce((m, g) => Math.max(m, g.querySelectorAll('button').length), 0),
         btn: grp.reduce((m, g) => m + g.querySelectorAll('button').length, 0),
