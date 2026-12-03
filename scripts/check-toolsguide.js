@@ -8,7 +8,8 @@
      [3] 지금 할 칸 — 오늘 약속 → 계약에 가까운 칸 → 고객 없으면 첫 연락 · 왜 골랐는지 한 줄
      [4] 그 칸 메뉴 셋(①②③) = 표의 차례 · 등급에 막힌 것 · 🙈 뺀 것은 안 섬 · 다음 칸 길
      [5] 안 서는 때 — 자동 점검 브라우저 · 찾는 중 · ✏️ 메뉴 정리 중 · 접으면 한 줄
-     [6] 저장 없음 — 서버 안 부름 · 이 기기 한 줄(apex_tg_fold)만                                   */
+     [6] 서버 직접 호출 없음 · 담는 곳은 이 기기(apex_tg_fold · apex_tg_my_<나>) + 내 계정 한 줄(tg_my)뿐
+     [7] ✏️ 메뉴 배치 (판 X641) — 차례 바꾸기 · 빼기 · 찾아 더하기 · 처음대로(두 번) · ＋ 내 상황 칸 · 다른 기기에서 더 새로 고친 것이 이김 · 안 바꾼 칸은 표 그대로 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -25,7 +26,7 @@ is(tags.length === 1 && iMy > 0 && iTag > iMy && iTag < IX.lastIndexOf('</body>'
 const TODAY = '2026-12-01';
 function mk(o) {
   o = o || {};
-  const store = {}, w = {
+  const store = {}, put = [], w = {
     TLP_Q: '', painted: 0, navigator: { webdriver: !!o.robot },
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     osEsc: s => String(s), tlpPaint: () => { w.painted++; }, setTimeout: () => 0,
@@ -33,14 +34,18 @@ function mk(o) {
     OS: { profile: { id: 'me' } }, OSC: { list: o.rows || [] },
     cuwToday: () => TODAY, cuwApptDay: a => String(a).slice(0, 10),
     navItemOf: id => (o.locked || []).indexOf(id) >= 0 ? null : { id, icon: '•', title: 'T_' + id },
-    TLP_MY: { my: () => ({ hide: o.hide || [] }), ed: { on: !!o.edit } }
+    TLP_MY: { my: () => ({ hide: o.hide || [] }), ed: { on: !!o.edit } },
+    navWho: () => 'me', toast: () => 0, Date,
+    HOME_V2: { prefGet: k => (k === 'tg_my' ? o.acc : undefined), prefPut: (k, v) => put.push([k, JSON.parse(JSON.stringify(v))]) },
+    NAV_WHEN: Object.assign({ zz_tool: 'know', yy_tool: 'know' }, ...(o.extra || []).map(id => ({ [id]: 'know' }))),
+    navHit: (it, q) => (it.title + ' ' + it.id).indexOf(q) >= 0
   };
   w.tlpBodyHtml = () => '<ORIG>';
   w.window = w;
   vm.createContext(w);
   vm.runInContext(STG, w);
   vm.runInContext(JS, w);
-  return { w, store };
+  return { w, store, put };
 }
 const row = (id, stage, x) => Object.assign({ id, name: id, stage, advisor_id: 'me' }, x || {});
 const BASE = [row('a', '미접촉'), row('b', '미접촉'), row('c', 'TA'), row('d', 'AP'), row('e', 'PC'), row('f', '계약완료'),
@@ -69,7 +74,7 @@ let h = A.w.tlpBodyHtml();
 const pcItems = BOX[ix('PC')].items;
 const first3 = (h.match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 3).map(s => s.match(/go\('([^']+)'/)[1]);
 is(JSON.stringify(first3) === JSON.stringify(pcItems.slice(0, 3)), '①②③ = 표(BOX) 의 그 칸 앞 셋 — ' + first3.join(' · '));
-is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)">다음 → <b>CS 청약<\/b>/.test(h), '「더 보기」 · 다음 → CS 청약');
+is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 청약<\/b>/.test(h), '「더 보기」 · 다음 → CS 청약');
 is(/<ORIG>$/.test(h) && /^<div class="tg" id="tgCard">/.test(h), '맨 위에 한 칸 + 원래 도구 화면 그대로 아래');
 A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
 const f2 = (A.w.tlpBodyHtml().match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 1).map(s => s.match(/go\('([^']+)'/)[1]);
@@ -89,9 +94,46 @@ h = A.w.tlpBodyHtml();
 is(/tgFold\(false\)/.test(h) && !/tgCard/.test(h) && A.store.apex_tg_fold === '1', '접으면 한 줄(「펴기」) · 이 기기에만 기억');
 A.w.tgFold(false); is(!('apex_tg_fold' in A.store) && /tgCard/.test(A.w.tlpBodyHtml()), '펴면 다시 섬');
 
-head('[6] 저장 없음');
-is(!/sb\.|\.from\(|\.rpc\(|fetch\(|prefPut/.test(JS) && (JS.match(/localStorage\.setItem/g) || []).length === 1, '서버 안 부름 · 이 기기 한 줄(apex_tg_fold)만');
-is(/min-height:44px/.test(JS) && /\.tg-row\{[^}]*min-height:52px/.test(JS), '누르는 칸은 44px 이상(폰 손가락)');
+head('[6] 담는 곳');
+is(!/sb\.|\.from\(|\.rpc\(|fetch\(/.test(JS), '서버 직접 호출 없음');
+is((JS.match(/prefPut\('([^']+)'/g) || []).join() === "prefPut('tg_my'" && /apex_tg_my_/.test(JS) && /apex_tg_fold/.test(JS), '이 기기(apex_tg_fold · apex_tg_my_<나>) + 내 계정 한 줄(tg_my)뿐 — tlp-my 와 같은 자리');
+is(/min-height:44px/.test(JS) && /\.tg-row\{[^}]*min-height:52px/.test(JS) && /\.tg-ib\{[^}]*min-width:44px;min-height:44px/.test(JS), '누르는 칸은 44px 이상(폰 손가락)');
 
-console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 상황 → 메뉴 셋 → 다음 길 · 표는 apex-stage 한 곳 · 저장 없음');
+head('[7] ✏️ 메뉴 배치');
+A = mk({ rows: BASE });
+const TA = ix('TA'), taBase = BOX[TA].items.slice();
+A.w.tgPick(TA); A.w.tgEdit();
+h = A.w.tlpBodyHtml();
+is(/class="tg-ed"/.test(h) && (h.match(/tgMv\('/g) || []).length === taBase.length * 2 && /id="tgAddQ"/.test(h), '고치는 판 — 줄마다 ↑ ↓ 빼기 · 찾아 더하는 칸');
+A.w.tgMv(taBase[1], -1);
+let ids = A.w.TOOLS_GUIDE.items(BOX[TA]).map(x => x.id);
+is(ids[0] === taBase[1] && ids[1] === taBase[0] && A.put.length === 1 && A.put[0][0] === 'tg_my', '↑ 로 차례 바꿈 → 내 계정 한 줄(tg_my)에 담음');
+A.w.tgDrop(taBase[2]);
+is(A.w.TOOLS_GUIDE.items(BOX[TA]).every(x => x.id !== taBase[2]), '빼기');
+A.w.tgAddFind('zz');
+A.w.tgAdd('zz_tool');
+ids = A.w.TOOLS_GUIDE.items(BOX[TA]).map(x => x.id);
+is(ids[ids.length - 1] === 'zz_tool', '찾아서 더하기(맨 뒤에)');
+is(JSON.stringify(A.w.TOOLS_GUIDE.items(BOX[ix('AP')]).map(x => x.id)) === JSON.stringify(BOX[ix('AP')].items), '안 바꾼 칸(AP)은 표 그대로');
+A.w.tgReset();
+is(!!A.w.TOOLS_GUIDE.my().box['st:TA'], '처음대로 — 한 번 누르면 묻기만');
+A.w.tgReset();
+is(!A.w.TOOLS_GUIDE.my().box['st:TA'] && JSON.stringify(A.w.TOOLS_GUIDE.items(BOX[TA]).map(x => x.id)) === JSON.stringify(taBase), '두 번 누르면 표 그대로 돌아옴');
+A.w.tgEditDone();
+A.w.tgOwnStart(true);
+A.w.document.getElementById = id => id === 'tgOwnName' ? { value: ' 개척 ' } : null;
+A.w.tgOwnNew();
+const own = A.w.TOOLS_GUIDE.my().own;
+const ob = A.w.TOOLS_GUIDE.boxes()[BOX.length];
+is(own.length === 1 && own[0].t === '개척' && ob && ob.own === own[0].k && A.w.TOOLS_GUIDE.S.edit && A.w.TOOLS_GUIDE.S.pick === BOX.length, '＋ 내 상황 「개척」 — 빈 칸이 생기고 바로 메뉴 배치로');
+A.w.tgAdd('yy_tool');
+h = A.w.tlpBodyHtml();
+is(A.w.TOOLS_GUIDE.items(ob).map(x => x.id).join() === 'yy_tool' && /📁 개척/.test(h), '내 칸에 메뉴를 넣음 · 「그 밖에」 에 📁 개척');
+is(A.w.TOOLS_GUIDE.rec(A.w.TOOLS_GUIDE.tally()).i === ix('PC'), '내 칸이 생겨도 추천 칸 고르기는 그대로');
+A.w.tgOwnDel(); A.w.tgOwnDel();
+is(!A.w.TOOLS_GUIDE.my().own.length && !A.w.TOOLS_GUIDE.my().box['own:' + own[0].k], '내 칸 지우기(두 번) — 칸과 그 배치가 같이 사라짐');
+A = mk({ rows: BASE, acc: { box: { 'st:TA': ['zz_tool'] }, own: [], at: Date.now() + 1000 } });
+is(A.w.TOOLS_GUIDE.items(BOX[TA]).map(x => x.id).join() === 'zz_tool' && /zz_tool/.test(A.store.apex_tg_my_me || ''), '다른 기기에서 더 새로 고친 배치가 이김(받아서 이 기기에도 둠)');
+
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 상황 → 메뉴 셋 → 다음 길 · 칸마다 내 배치 · 내 상황 칸 · 표는 apex-stage 한 곳');
 process.exit(bad ? 1 : 0);

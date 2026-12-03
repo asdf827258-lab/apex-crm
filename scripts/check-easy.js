@@ -74,7 +74,9 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   await new Promise((r) => srv.listen(PORT, r));
   const br = await chromium.launch({ args: ['--no-sandbox'] });
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); } catch (e) {} });
+  /* 🗂 판 X658 — 오늘 화면의 키 큰 다섯 칸이 접힌 줄이 됐습니다. 이 자는 「짧게 보기 · 큰 글씨」 를 재므로
+     <b>다 편 상태</b>(예전과 같은 화면)에서 잽니다 — 접기 자체는 check-homev2 [X658] 이 임자입니다 (5번). */
+  await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); localStorage.setItem('apex_hv2_open', '{"steps":1,"insc":1,"week":1,"route":1,"road":1}'); } catch (e) {} });
   const 바깥부름 = [];
   await ctx.route('**://**', (r) => {
     const u = r.request().url();

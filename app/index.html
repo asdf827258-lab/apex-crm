@@ -3232,6 +3232,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="cus-v2.js"></script>
 <script src="msg-v2.js"></script>
 <script src="cal-v2.js"></script>
+<script src="cal-plan.js?v=20261201a"></script>
 <script src="grow-v2.js"></script>
 <script src="team-v2.js"></script>
 <script src="am-v2.js"></script>
@@ -16068,6 +16069,10 @@ var TABS=[
       추가 / 삭제 … 보험금 찾아줌 → 보장분석 받아야 되는 이유를 명확하게 RP 를」 · 「앱에 넣게 명단 비운 판으로」.
       몸은 jiin-grow.html 한 파일. 명단은 비어서 오고 실명은 그 화면의 이 브라우저에만 남습니다 (3번). */
    {id:'jiin_grow',tk:'고객',icon:'🌱',title:'지인 8주 성장 프로그램',cnt:'8',ak:'고객 신입 이직 지인 찾아줌 숨은보험금 보장분석 다리 RP 역할극 거절 8주 로드맵 체크리스트 용어'},
+   /* 📖 <b>화법 한 권</b> — 판 X643 · 2026-12-01 사장님 말씀 「모든 화법, 세일즈에 관련된 자료를 하나로 … 니즈환기와 질문 포인트 …」 ·
+      「화법 공부를 진짜 제대로 · 상세히 심화과정까지 빠져들도록」. 몸은 talkbook.html 한 파일 — 단계 표 · 거절 28 · 카톡 · TA 대본 ·
+      미끼 걱정 10 을 <b>원래 자리에서 읽어</b> 상담 차례(첫 연락 → 소개)로 엮습니다. 책 장(실전화법서 · 미끼책)은 그 장으로 바로. */
+   {id:'talkbook',tk:'고객',icon:'📖',title:'화법 한 권',cnt:'6',ak:'고객 화법 대본 니즈환기 질문 SPIN 거절 카톡 문자 TA AP PC CS 증권 소개 연습 심화 공부'},
    {id:'fp_talk',icon:'🗣️',title:'재무설계 실전화법서',cnt:'',ak:'고객'},
    {id:'mycoach',icon:'🌱',title:'내 코칭',cnt:'',ak:'업무매뉴얼 코칭'},
    /* 🎤 <b>B·C·D 영업 강의</b> — 2026-10-23 사장님 말씀 「인생은 b와 d 그리고 가운데 c … 리더로써의 실패 … 증명 … 자존감 …
@@ -16191,6 +16196,9 @@ var TABS=[
    {id:'org',icon:'🏢',title:'조직도',cnt:'',ak:'조직'},
    {id:'attend',icon:'🗓️',title:'출근 현황',cnt:'',ak:'DB CRM'},
    {id:'audit',icon:'🛡️',title:'감사로그',cnt:'',ak:'매니저 관리'},
+   /* 🏆 <b>3W 축하 배너</b> — 판 X681 · 2026-12-02 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」 ·
+      「얼굴의 원본은 절대 건드리지 말고」. 몸은 banner.html 한 파일 · 재료는 app/banner/ · 사진은 이 기기 안에서만 (3번). */
+   {id:'banner3w',tk:'조직',icon:'🏆',title:'3W 축하 배너',cnt:'',ak:'조직 축하 배너 포스터 3W 주 시상 승격 사진 합성 지점장'},
    /* ── 아래 여섯은 눈에서만 뺀다. <b>지우지 않는다.</b> ──────────────
       같은 일이 TFA 업무관리 안에 있어서 메뉴에 두 번 서 있었다.
       hide 를 달면 왼쪽 목록에서는 안 보이지만
@@ -16336,7 +16344,7 @@ var NAV_WHEN={
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
  sangdam:'meet', kijun:'meet', utphoto:'meet', fp_deck:'meet', fp_talk:'meet', mikki_talk:'meet',
- ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet',
+ talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
  pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
@@ -16356,7 +16364,7 @@ var NAV_WHEN={
  bohum:'know', manual:'know', apexmap:'know', apexmaster:'know', helpme:'know',
  academy_notion:'know', academy:'know', mycoach:'know', growboard:'know',
  /* ⚙️ 팀 · 설정 */
- org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run',
+ org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run', banner3w:'run',
  report:'run', branch_coach:'run', hq:'run',
  emcenter:'run',        /* 「EM 전용 운영센터」 · 교육시스템EM — 업적·시책·월급은 조직을 돌리는 일입니다 */
  educal:'run',          /* 「APEX 교육 캘린더」 · 교육시스템EM — 교육 일정을 짜는 것도 조직을 돌리는 일입니다 */
@@ -18579,6 +18587,20 @@ function almReg(cb){
     });
   }catch(e){ ALM.err='알람 일꾼을 못 켰습니다.'; almPaint(); }
 }
+/* 🔔 알람을 눌렀는데 앱이 <b>이미 열려 있으면</b> — 알람 일꾼(sw.js)이 「이 화면으로」 하고 말해 줍니다 (판 X692).
+   예전에는 앞으로만 가져와 결제 알림을 눌러도 보던 화면 그대로였습니다. 화면 이름은 bootTab 과 같은 꼴만 받습니다. */
+(function almGoListen(){
+  try{
+    if(!('serviceWorker' in navigator))return;
+    navigator.serviceWorker.addEventListener('message',function(e){
+      var m=(e&&e.data)||{};
+      if(m.t!=='go')return;
+      var t=String(m.tab||'');
+      if(!/^[a-z_]{2,32}$/i.test(t))return;
+      if(typeof go==='function')go(t);
+    });
+  }catch(e){}
+})();
 /* 서버 열쇠 — <b>한 번만</b> 묻습니다 (7번). 없으면 없다고 적습니다 (1번) */
 function almKeyLoad(cb){
   if(ALM.keyAt&&(Date.now()-ALM.keyAt)<ALM_KEY_TTL){if(cb)cb(ALM.key);return;}
@@ -21662,7 +21684,9 @@ var OS_FULL_MODES=['finance-mode','crm-mode','sangdam-mode','bohum-mode','pdel-m
                       멀쩡히 떠 있는데 눈에는 안 보인다. 바로 위 주석이 「여기 이름만
                       적으면 된다」 고 적어 두었는데, 칸을 만들면서 그 한 줄을
                       빠뜨린 것이다. check-stayput 이 이제 이것을 센다. */
-                   'onecmp-mode','educal-mode','insight-mode'];
+                   'onecmp-mode','educal-mode',
+                   /* 💼 돈의 전문가 상담 — app/fp-one.js 가 세우는 덮개 */
+                   'fpone-mode','insight-mode'];
 function osFullMode(on){
   var b=document.body,i;
   for(i=0;i<OS_FULL_MODES.length;i++)
@@ -21923,9 +21947,9 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             biz_diag:1,biz_tax:1,biz_ins:1,biz_retire:1,biz_staff:1,daily:1,
             ai_prop:1,endorse:1,manual:1,utphoto:1,fp_talk:1,dz_guide:1,inv_stock:1,inv_fund:1,inv_econ:1,ckboard:1,treatpay:1,inv_perf:1,biz_fund:1,mycoach:1,ready:1,phone_app:1,
             org:1,contracts:1,claims:1,
-            ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
+            talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
-            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1};
+            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
    ★ 여기는 <b>한 번 넣었다 뺐다 다시 넣은</b> 자리입니다. 까닭을 남깁니다.
 
@@ -22397,6 +22421,8 @@ function go(tab){
   else if(tab==='saybook'){sbkCss();dyn.innerHTML=renderSaybook();}
   /* 🎙 전체 대본 — 같은 파일을 대본 칸으로 띄웁니다 (판 X93 · 5번) */
   else if(tab==='ta_say')dyn.innerHTML=renderTaSayPage();
+  else if(tab==='talkbook')dyn.innerHTML=renderTalkBookPage();
+  else if(tab==='banner3w')dyn.innerHTML=renderBanner3wPage();
   /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
      ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
   else if(tab==='content'){ var v2g=''; try{ if(typeof growV2Html==='function')v2g=growV2Html(); }catch(eV2g){}
@@ -22850,8 +22876,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-01 17:30';
-var APP_BUILD_NOTE="🌿 <b>블로그 — 보험 말고 일반 블로그로도 돕니다</b>(판 X652 · 사장님 「꼭 보험 뿐만 아니라, 일반 블로그까지」). 맨 위에 <b>어떤 블로그</b> 고르개가 섰습니다 — 보험 · 일반 · 둘 다. 「일반」 을 고르시면 한 바퀴에 보험 글이 <b>한 편도 안 섭니다.</b> 갈래 둘이 늘었습니다 — <b>✍️ 내가 정한 주제</b>(아무 주제나) · <b>📍 다녀온 곳</b>(가게·장소, 세미나에서 들으신 「기초 공사」). ★★ 그러면서 <b>위험한 자리 하나</b>를 고쳤습니다 — 준법 꼬리글(「상담 참고용 · 광고 심의 전 초안입니다」)이 여태 <b>무조건</b> 붙어서, 칼국수집 글 끝에도 붙었습니다. 이제 <b>일반 갈래이면서 돈·보험 말이 한 마디도 없을 때만</b> 뺍니다. 낱말 하나만 섞여도 붙고, 보험 갈래는 글 내용과 무관하게 언제나 붙습니다 — 빼는 쪽이 훨씬 위험하니까요. ★ 게이트는 <b>그대로</b> 돕니다 — 「내돈내산」·체험단 막는 자는 맛집 글에 오히려 더 필요합니다. ◾ 같이 실려 나가는 다른 판 — <b>X644~X649 · X651 · X653</b>(블로그 운영 규칙 · 겪은 이야기 서랍 · 자주 묻는 것 · 카드 디자인 · 체크 카드). ⚠ 이 번호들은 <b>네 번째로</b> 민 것입니다(11번 ③).";
+var APP_BUILD='2026-12-03 17:35';
+var APP_BUILD_NOTE="📷 <b>블로그 — 사장님 사진을 끼워 넣습니다 · 열세 단계 뼈대</b>(판 X696 · 화이트보드 2026-12-03). ① <b>사진</b> — 글에 「[사진: 가게 외부 간판]」 같은 자리가 서고, ③ 올리기 칸에서 <b>파일을 고르시면</b> 그 자리에 끼워 한 번에 복사됩니다. ★★ 고르신 사진은 <b>아무 데도 저장하지 않습니다</b> — 이 브라우저 칸에도 서버에도 안 갑니다. 새로 고치면 사라지니 <b>복사 직전에</b> 고르세요. 긴 변 1280px 로 줄여 담습니다. 안 고르신 자리는 붙여넣기에서 빠지고, 몇 자리를 뺐는지 말해 드립니다. ② <b>열세 단계 글 뼈대</b> — 제목(검색창에 칠 말로 · 「나만 아는 가게」 금지) · 서브제목 · 인사 · 아이스브레이킹 · <b>오늘 쓰는 까닭</b> · 위치(영업시간·브레이크타임·라스트오더·주차·대중교통) · 가게 외부/내부 · 메뉴 · <b>맛 평가(「맛없다」 안 씀)</b> · 느낌 · 재방문 · 마무리 · 「서이추·공감·댓글」 한 줄. 갈래마다 <b>맞는 단계만</b> 섭니다 — 보험 글에는 맛·라스트오더가 안 실립니다. ③ 겪은 이야기 서랍의 <b>갈래 고르개가 19px</b> 이라 손가락이 안 닿던 것도 고쳤습니다(44px). ◾ 같이 실려 나가는 다른 판 — <b>X646~X653 · X694 · X695</b>(겪은 이야기 서랍 · 자주 묻는 것 · 카드 디자인 · 일반 블로그).";
 
 
 
@@ -28058,12 +28084,19 @@ function utpBagOpen(){
 function renderFpDeck(){
   fpCss();
   var h='<div class="card"><div class="card-body">'+
-    '<div class="btn-row"><button class="btn btn-primary" onclick="fpDeckOpen()">상담 화면 열기</button>'+
+    '<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen()">💼 돈의 전문가 상담 열기</button>'+
+    '<button class="btn btn-ghost" onclick="fpOneOpen(\'talk\')">📄 화법 한 장</button>'+
+    '<button class="btn btn-ghost" onclick="fpOneOpen(\'edu\')">🎓 이해 교육</button>'+
+    '<button class="btn btn-ghost" onclick="fpDeckOpen()">KB 보장분석 덱</button>'+
     '<button class="btn btn-ghost" onclick="go(\'fp_talk\')">실전화법서</button>'+
     '<button class="btn btn-ghost" onclick="go(\'finance\')">재무설계 계산기</button>'+
-    '<button class="btn btn-ghost" onclick="fpDeckNewTab()">새 탭에서</button></div>'+
-    '<div class="notice">고객 앞에서 여는 화면입니다. 열기 전에 <b>설계사 프로필</b>을 한 번만 채워 두면 '+
-    '다음부터 그대로 뜹니다. 상담이 끝나면 화면 왼쪽 아래 <b>저장</b>을 눌러 고객 파일로 남기세요.</div>'+
+    '<button class="btn btn-ghost" onclick="fpOneNewTab()">새 탭에서</button></div>'+
+    '<div class="notice"><b>💼 돈의 전문가 상담</b> — 한 세트 58장(민수·준호 이야기 → 보험의 정의 → 돈의 자리 → 연금·세금 → 달러). '+
+    '화면에서 <b>N</b> 을 누르면 대본이 열리고, 장마다 <b>⚠ 조심 · 📌 알기</b>가 맨 위에 있습니다. 고객 숫자는 그 덱 안에만 남고 서버로 가지 않습니다.</div>'+
+    '<div class="notice"><b>📄 화법 한 장 · 🎓 이해 교육</b> — 화법 한 장은 58장을 묶음 11개로 줄여 <b>꼭 할 말 · 묻는 질문 · 고객 말 받기 · 조심</b>과 외울 숫자 · 하지 말 것 · 바꿔 말하기를 모은 설계사용 정리입니다(상담 전 5분). '+
+    '이해 교육은 왜 이 순서인지 · 꼭 알아야 할 개념 8가지 · 연습법 · 확인 문제를 담은 교육 자료입니다. 둘 다 고객 앞에 띄우지 않습니다 — 덮개 아래 <b>덱 · 화법 · 교육</b> 으로 오갑니다.</div>'+
+    '<div class="notice"><b>KB 보장분석 덱</b> — KB 보장분석 PDF 를 읽어 보여 주는 화면입니다. 열기 전에 <b>설계사 프로필</b>을 한 번만 채워 두면 '+
+    '다음부터 그대로 뜹니다. 상담이 끝나면 화면 왼쪽 아래 <b>저장</b>을 눌러 고객 파일로 남기세요(아래 「저장한 상담」 은 이 덱 것입니다).</div>'+
     '</div></div>';
 
   h+='<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">⏱️</span>60분 흐름</div>'+
@@ -28103,7 +28136,8 @@ function renderFpDeck(){
     '확정되지 않은 수익률·환급률을 단정해서 말하지 않습니다. (금융소비자보호법)</div>'+
     '</div></div>';
   return osPage('재무','재무&보장 상담자료',
-    'KB 보장분석 PDF 를 읽어 <b>지금 보장 → 빈자리 → 노후</b>까지 한 번에 보여 줍니다. '+
+    '<b>💼 돈의 전문가 상담</b>(58장)으로 고객 앞에서 이야기를 풀고, '+
+    'KB 보장분석 PDF 가 있으면 <b>KB 보장분석 덱</b>으로 <b>지금 보장 → 빈자리 → 노후</b>까지 한 번에 보여 줍니다. '+
     '고객정보 칸을 채우면 <b>퇴직금·주택연금</b>이 그 자리에서 나오고, '+
     '끝나면 그대로 고객 파일로 남아 <b>재무설계 계산기</b>로 넘어갑니다.',h);
 }
@@ -49997,10 +50031,10 @@ var MAN_MAP=[
      chips:[['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
      how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 콘텐츠(8번)와 광고(9번)를 나눠 두었습니다.'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
-     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
+     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
-     chips:[['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
+     chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
      how:'<b>도구 바로 밑</b>에 있습니다. 칸이 <b>레벨 차례</b>(입사 첫 주 → 1개월 → 2~3개월 → 경력자 → 리더)로 서 있습니다(판 X409). 맨 위 <b>🌱 성장 로드맵</b>을 열면 세 장입니다 — <b>한 길</b>(교육은 여기 한 칸 · 내 레벨에서 지금 할 것 하나, 열두 주제도 교재 장 뒤에 서서 읽고 써 보고 스스로 합격) · <b>매번</b>(연락 전 · 상담 전날 · 심사 · 청구처럼 그때그때 꺼내 쓰는 것, 병 이름으로도 찾기) · <b>고객 앞</b>(고객과 같이 보거나 보내는 것만 상담 순서대로, 꺼내지 않을 것도 적어 둠). 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
@@ -76422,6 +76456,33 @@ function renderTaSayPage(){
         'style="width:100%;height:78vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
+/* ══ 📖 <b>화법 한 권</b> (판 X643) — 몸은 talkbook.html. 띄우는 틀은 위 TA 전체 대본 · 아래 거절 근육 훈련과 같은 것(새 옷 없음).
+   점검 : scripts/check-talkbook.js */
+function renderTalkBookPage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">화법 · 세일즈 한곳</div>'+
+    '<div class="page-title">📖 화법 한 권</div>'+
+    '<div class="page-desc">첫 연락부터 소개까지 <b>상담 차례대로</b> — 장마다 목표 · 그대로 읽는 대본 · 니즈환기 · '+
+      '질문 포인트 · 거절과 답 · 보낼 카톡 · 더 깊게 · 연습. 글은 TA 스크립트 · 거절 28 · 카톡 묶음과 <b>같은 글</b>입니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="talkbook.html" title="화법 한 권" loading="lazy" '+
+        'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
+/* ══ 🏆 <b>3W 축하 배너</b> (판 X681) — 몸은 banner.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
+   ★ allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
+   점검 : scripts/check-banner.js */
+function renderBanner3wPage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">팀 축하</div>'+
+    '<div class="page-title">🏆 3W 축하 배너</div>'+
+    '<div class="page-desc">사진 · 주수 · 성함 · 소속을 넣으면 <b>금박 축하 배너</b>로 뽑습니다. 얼굴 위주 사진은 팔짱 상반신으로 '+
+      '합성하고, 얼굴은 <b>크기만</b> 바뀝니다. 사진은 <b>이 기기 안에서만</b> 처리됩니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="banner.html" title="3W 축하 배너" loading="lazy" allow="web-share" '+
+        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
 /* ══ 🥊 <b>거절 근육 훈련</b> — 2026-10-07 ═══════════════════════════════
    사장님 말씀 — 「(보험저널TV 강의) 이걸 토대로 <b>고객의 거절에 익숙해지는
    교육과 프로그램</b>을 만들어줘」.
@@ -94081,6 +94142,7 @@ try{osNoticeLoad();}catch(e){}
 <script src="apex-ac90auto.js?v=20261125a"></script>
 <!-- ✏️ 판 X625 — 🧰 도구 메뉴를 내 마음대로(묶음 옮기기 · 내 묶음 · 🙈 빼기) · 도구 함수 뒤에 싣습니다 -->
 <script src="tlp-my.js?v=20261129a"></script>
-<script src="tools-guide.js?v=20261201a"></script>
+<script src="fp-one.js?v=20261202b"></script>
+<script src="tools-guide.js?v=20261201c"></script>
 </body>
 </html>

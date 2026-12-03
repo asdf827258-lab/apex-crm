@@ -63,6 +63,24 @@ async function todosOf(owner) {
   } catch (e) { return null; }
 }
 
+/* ✓ 돌려받기 (판 X636) — 네이버에서 ✓ 를 붙인 할 일을 「끝냄」 으로. 칸을 <b>다시</b> 읽어(그사이 앱이 고쳤을 수 있음)
+   그 id 만 바꾸고 다른 칸(nvDone · inbox · 다른 할 일)은 그대로 둡니다. 이미 끝낸 것 · 못 읽은 칸은 안 건드림 (1번). */
+async function markDone(owner, ids) {
+  const k = await kvRaw(owner, TODO_KEY);
+  if (!k.has || k.bad || !k.v || !Array.isArray(k.v.todos)) return 0;
+  const want = {}; (ids || []).forEach(i => { want[i] = 1; });
+  const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);   /* 할 일 앱과 같은 꼴(한국 시각 YYYY-MM-DDTHH:MM) */
+  let n = 0;
+  k.v.todos.forEach(t => {
+    const id = String((t && t.id) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (t && !t.done && want[id]) { t.done = true; t.doneAt = at; t.doneFrom = 'naver'; n++; }
+  });
+  if (!n) return 0;
+  k.v.updated = new Date().toISOString(); k.v.by = 'naver-sync';
+  await kvPut(owner, TODO_KEY, k.v);
+  return n;
+}
+
 /* mode: 'full'(30분 판) · 'todo'(할 일 앱 저장 직후 — 받기 없이 할 일만) */
 async function runSync(mode, started, fetchFn) {
   const c = cfg(), bad = notReady(c);
@@ -98,6 +116,11 @@ async function runSync(mode, started, fetchFn) {
       pull: c.pull, push: c.push,
       noPull: mode === 'todo', only: mode === 'todo' ? N.TODO_PRE : null
     });
+    let doneBack = 0;
+    if (mode !== 'todo' && out.report.doneBack && out.report.doneBack.length) {
+      try { doneBack = await markDone(owner, out.report.doneBack); } catch (e) { out.report.errs.push('✓ 돌려받기를 못 적었어요'); }
+    }
+    out.report.doneBackN = doneBack;
     await kvPut(owner, N.KV_STATE, out.state);
     if (mode !== 'todo') await kvPut(owner, N.KV_ITEMS, { at: new Date().toISOString(), ok: true, items: out.items, report: out.report });
     return Object.assign({ ok: true, mode: mode, todos: todos == null ? '못 읽음' : todos.length, ms: Date.now() - started }, out.report);
@@ -109,4 +132,4 @@ async function runSync(mode, started, fetchFn) {
   }
 }
 
-module.exports = { runSync, cfg, notReady, todosOf, TODO_KEY };
+module.exports = { runSync, cfg, notReady, todosOf, markDone, TODO_KEY };
