@@ -2410,7 +2410,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
       <!-- 🧩 쉬운 상담 14장 (판 X694) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
            「재무설계 계산기를 단순화 … 퀴즈를 통해 고객 팩트파인딩 … 발표덱도 재구성」 → 「a,b 같이」.
            ★ 여는 자는 apexOpenModal 하나 (5번) · 발표 덱 단추 옆에 선다(폰·컴퓨터 둘 다). -->
-      <!-- 🆕 새 재무설계 계산기 (판 X692) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
+      <!-- 🆕 새 재무설계 계산기 (판 X699) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
            목표 → 진단 → 처방 → 실행 네 걸음 한 창(재무설계/계산기.html). 이 계산기의 숫자를 그대로 들고 갑니다(ncUrl · 주소 · 서버 안 거침).
            옛 창은 지우지 않습니다 — 보시고 정하시면 바꿔 끼웁니다. 여는 자는 apexOpenModal 하나(5번) -->
       <button type="button" class="dkm-btn nc-btn" id="ncBtn" onclick="ncOpen()" title="새 재무설계 계산기 — 목표 · 진단 · 처방 · 실행 네 걸음 (이 계산기의 숫자를 그대로 들고 갑니다)">🆕 새 계산기</button>
@@ -10303,7 +10303,7 @@ function ezDeckUrl(){
   q.push('grp='+encodeURIComponent('재무'));
   return EZ_DECK+(q.length?'?'+q.join('&'):'');
 }
-/* 🆕 새 계산기 (판 X692) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
+/* 🆕 새 계산기 (판 X699) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
 var NC_URL='재무설계/계산기.html';
 function ncUrl(){ var u=ezDeckUrl(), i=u.indexOf('?'); var q=(i<0?'':u.slice(i+1)).split('&').filter(function(x){ return x&&!/^grp=/.test(x); }); return NC_URL+(q.length?'?'+q.join('&'):''); }
 function ncOpen(){ apexOpenModal(ncUrl()); }

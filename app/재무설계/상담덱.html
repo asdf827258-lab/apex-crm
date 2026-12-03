@@ -232,7 +232,7 @@ const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps
 const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, ready:null, emerg:500, edu:80, loanYrs:null, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
 let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
-/* 고르신 목표(새 계산기 · 판 X692) — 아는 이름만, 누른 순서 그대로 */
+/* 고르신 목표(새 계산기 · 판 X699) — 아는 이름만, 누른 순서 그대로 */
 ctx.goals = isSample ? '' : (Q.get('goals') || '').split(',').filter(k => (window.APEX_FP ? APEX_FP.GOALS : []).some(g => g.k === k)).join(',');
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
 ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);
