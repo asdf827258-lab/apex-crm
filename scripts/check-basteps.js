@@ -57,7 +57,22 @@ const head = (t) => console.log('\n' + t);
     ['💾 파일로 저장', 'doSave()'], ['📄 최종 보고서', 'frPrint()'], ['🖨 인쇄 · PDF', 'window.print()'], ['💬 요약 한 장 이미지', 'frImage()'],
     ['📘 사용방법', "showPanel('guide')"], ['🎓 보장분석 기준', "showPanel('study')"], ['👥 연령대별 기준', "showPanel('age')"],
     ['📂 불러오기', "getElementById('loadFile').click()"], ['예시 채우기', 'doSample()'], ['전부 지우기', 'doReset()'], ['⋯ 더보기 (→ 도구 ▾)', 'barMore()']];
-  const miss = await pg.evaluate(O => O.filter(o => ![].some.call(document.querySelectorAll('[onclick]'), e => (e.getAttribute('onclick') || '').indexOf(o[1]) >= 0)).map(o => o[0]), OLD);
+  /* ⚠ 이 자는 <b>부르는 함수 이름</b>으로 길을 찾습니다. 판 X691 에서 🧠 두뇌 · 기준
+     선반 여섯을 BK_SHELF 표 한 곳에서 세우며 단추가 showPanel('brain') 대신
+     <b>bkGo('brain')</b> 을 부르게 되자, 네 자리가 <b>「빠짐」</b> 이라고 울었습니다 —
+     단추는 그 자리에 그대로 있고 눌리는데 말입니다.
+     ★ bkGo 는 showPanel 과 <b>같은 칸을 엽니다</b>. 다른 점은 같은 칸을 다시 눌러도
+       <b>닫히지 않고</b> 맨 위로만 간다는 것뿐입니다(길을 지우지 않으려고 그랬습니다).
+     ★ 그래서 <b>둘 다 받습니다</b>. 지킬 것은 「그 칸으로 가는 길이 있나」 이지
+       <b>어느 함수를 부르나</b>가 아닙니다 (8번 · 사장님 말씀 「함수를 지우지 마십시오」).
+     ⚠ 넓히되 <b>느슨하게는 안 합니다</b> — 칸 이름(brain · guide · study · age)이
+       그대로 들어 있어야 통과합니다. 단추를 지우면 여전히 웁니다. */
+  const ALT = (sel) => { const m = String(sel).match(/showPanel\('([a-z]+)'\)/);
+    return m ? [sel, "bkGo('" + m[1] + "')"] : [sel]; };
+  const OLD2 = OLD.map(o => [o[0], ALT(o[1])]);
+  const miss = await pg.evaluate(O => O.filter(o => !o[1].some(sel =>
+    [].some.call(document.querySelectorAll('[onclick]'), e => (e.getAttribute('onclick') || '').indexOf(sel) >= 0)
+  )).map(o => o[0]), OLD2);
   is(miss.length === 0, '★★ 예전 17가지가 전부 아직 누를 자리가 있다' + (miss.length ? ' — 빠짐: ' + miss.join(' · ') : ''));
 
   head('[2] 걸음마다 그 칸만');
