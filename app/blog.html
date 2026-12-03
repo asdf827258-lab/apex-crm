@@ -749,6 +749,15 @@ const CF = [
 ];
 function cmpMine(){ try{ const v=JSON.parse(localStorage.getItem(CKEY)||'null');
   return (v && v['카드_하단_고정']) ? v : null; }catch(e){ return null; } }
+/* ══ 광고심의필 번호가 들어 있나 ══════════════════════════════════
+   2026-12-03 사장님 지시로 <b>표준 문구</b>를 config/compliance.json 에 넣었습니다.
+   그래서 「문구가 아직 없다」 는 말은 이제 거짓입니다 — 문구는 있습니다.
+   ★★ 그런데 <b>심의필 번호만은 우리가 못 만듭니다.</b> 회사 준법감시인이 실제로
+     내주는 번호라, 지어 넣으면 <b>받지 않은 심의를 받았다</b>고 말하는 종이가
+     됩니다 (1번). 그래서 화면이 할 말을 <b>그 하나</b>로 바꿉니다.
+   ★ 묻는 곳은 여기 하나입니다 — 띄우는 자와 붙이는 자가 따로 재면 어긋납니다 (5번). */
+function cmpGam(){ const own=cmpMine()||{}, c=S.comply||{};
+  return String(own['광고심의필']||c['광고심의필']||'').trim(); }
 async function comply(){
   if(S.comply!==null) return S.comply;
   const own=cmpMine();
@@ -764,12 +773,16 @@ function cmpOpen(){ CMP_OPEN=!CMP_OPEN; paint();
   if(CMP_OPEN) $('cmp').scrollIntoView({behavior:'smooth',block:'center'}); }
 function cmpBox(){
   const c=S.comply||{}, own=cmpMine()||{};
-  return '<h2>🛡 준법 문구 — 회사 것으로 바꾸세요</h2>'+
-    (S.complyMine
-      ? '<div class="gate ok">회사 문구가 들어가 있습니다. 글 끝에 이 문구가 붙어 나갑니다.</div>'
-      : '<div class="gate no"><b>아직 기본 문구입니다.</b><ul>'+
-        '<li>지금 붙는 문구는 <code>config/compliance.json</code> 의 <b>견본</b>입니다 — 그 파일 스스로 「회사 준법감시 지침에 맞게 수정하세요」 라고 적혀 있습니다.</li>'+
-        '<li>회사 문구를 <b>우리가 지어낼 수 없습니다.</b> 준법감시 지침에 적힌 문장을 <b>그대로</b> 아래에 붙여 넣으세요.</li>'+
+  const gam=cmpGam();
+  return '<h2>🛡 준법 문구</h2>'+
+    (gam
+      ? '<div class="gate ok"><b>심의필 '+esc(gam)+'</b> 가 글 끝에 함께 찍혀 나갑니다.</div>'
+      : '<div class="gate no"><b>광고심의필 번호가 비어 있습니다 — 이것 하나가 남았습니다.</b><ul>'+
+        '<li>문구는 <b>들어가 있습니다</b>(2026-12-03 표준). 약관·상품설명서 확인 · 심사 결과 · 해약환급금 · 기존계약 해지 불이익 · 청약철회를 담았습니다. '+
+        '<b>법령에 있는 숫자(예금자보호 한도·세제 한도·나이)는 일부러 한 개도 안 적었습니다</b> — 시행령이 바뀌면 그 줄이 거짓이 됩니다.</li>'+
+        '<li>★★ <b>심의필 번호만은 우리가 못 만듭니다.</b> 회사 준법감시인이 내주는 번호라, 지어 넣으면 <b>받지 않은 심의를 받았다</b>고 말하는 종이가 됩니다. '+
+        '받으시면 아래 칸에 넣으세요 — 그때부터 글 끝에 같이 찍힙니다.</li>'+
+        '<li>회사 준법감시 지침에 <b>다른 문장</b>이 있으면 그것이 우선입니다. 아래에 붙여 넣으시면 이 브라우저에서 그 문구를 씁니다.</li>'+
         '</ul></div>')+
     '<div class="desc">여기 넣은 문구는 <b>이 브라우저에만</b> 저장됩니다. 팀 전체가 같은 문구를 쓰시려면 '+
     '<code>config/compliance.json</code> 에 넣어야 합니다 — 문구를 알려 주시면 그 파일에 넣어 드립니다.</div>'+
@@ -1824,11 +1837,14 @@ async function show(i){
     geoBox(i)+
     kwBox(i)+
     stayBox(i)+
-    (S.complyMine || !cmpNeed(deskCut(row.out),row.kind) ? '' :
-      '<div class="gate no" style="margin-top:-4px"><b>글 끝에 붙는 준법 문구가 아직 기본값입니다.</b><ul>'+
-      '<li>회사 문구가 아니라 <code>config/compliance.json</code> 의 견본입니다. '+
-      '<a onclick="cmpOpen()" style="cursor:pointer;text-decoration:underline">여기서 회사 문구로 바꾸세요</a>.</li>'+
-      '<li>막지는 않습니다 — 다만 <b>회사 문구인 줄 알고 올리시면 안 됩니다.</b></li></ul></div>')+
+    /* ★ 할 말이 <b>하나</b>로 줄었습니다 — 문구는 들어 있고, 비어 있는 것은
+       심의필 번호뿐입니다. 묻는 곳은 cmpGam 하나입니다 (5번). */
+    (cmpGam() || !cmpNeed(deskCut(row.out),row.kind) ? '' :
+      '<div class="gate no" style="margin-top:-4px"><b>광고심의필 번호가 비어 있습니다.</b><ul>'+
+      '<li>준법 문구 자체는 <b>붙어 나갑니다</b>(표준). 비어 있는 것은 <b>번호 하나</b>입니다 — '+
+      '<a onclick="cmpOpen()" style="cursor:pointer;text-decoration:underline">여기서 넣으세요</a>.</li>'+
+      '<li>★ 번호는 <b>우리가 못 만듭니다</b> — 지어 넣으면 받지 않은 심의를 받았다고 말하는 것이 됩니다.</li>'+
+      '<li>막지는 않습니다 — 다만 <b>심의를 받은 글인 줄 알고 올리시면 안 됩니다.</b></li></ul></div>')+
     '<div class="row">'+
       (g.ok
         ? '<button class="p" id="cpBtn" onclick="copyRich('+i+')">📋 서식 있는 복사 (편집기에 그대로)</button>'
