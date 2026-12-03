@@ -29,6 +29,9 @@ code.split('\n').forEach((ln, i) => { let m; TOSS.lastIndex = 0; while ((m = TOS
   if (/(stroke|fill|stop-color)\s*=\s*["']?[^"'>]*$/.test(pre)) continue; left.push(m[0] + ' @' + ln.trim().slice(0, 50)); } });
 is(left.length === 0, '옛 계산기 그리는 코드에 파랑 · 보라 · 청록 hex 가 없다(색은 --pb-*)' + (left.length ? ` — ${left.length}곳: ` + left.slice(0, 3).join(' / ') : ''));
 is(/function finRank\(/.test(FIN) && /finRank\(expSegs\)/.test(FIN) && /finRank\(savSegs\)/.test(FIN), '지출 · 저축 도넛은 finRank 하나로 큰 순서 + 「그 밖」');
+const PBT = fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8');
+is(['3182F6', 'F04452', '03B26C', 'FE9800', '6B5CE7', 'EC4899', '0EA5E9'].every(h => new RegExp('svg \\[fill="#' + h + '" i\\]\\{fill:var\\(--pb-').test(PBT)),
+  '덱 · 계산기 그림(apex-tracks · apex-fp10) 속 토스 색을 pb-theme.css 한 곳에서 남색 · 금 · 뜻 색으로 바꿔 입힌다');
 is(/function finPbRoot\(/.test(FIN) && (FIN.match(/\+= ?finPbRoot\(\)/g) || []).length >= 2, '따로 여는 인쇄 창 둘 다 --pb-* 값을 싣는다(finPbRoot)');
 
 (async () => {
