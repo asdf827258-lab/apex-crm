@@ -14,6 +14,8 @@
               🤝 약속 미션은 팀원 기기에서만 끝났는지 알아(만났어요 · 이분 끝) — 그래서 여기서는 「오늘 약속 n곳」 으로만 적습니다(지어내지 않음).
        약속 = 배정 줄 약속(AR.db appt · 달력 · 챙기는 중과 같은 자) · 전화 = 성장판 그날 통수(GB.callDay — 팀 한눈에와 같은 자)
        활동 0 = 팀 한눈에(TEAM_V2.team)의 그 판정 그대로
+       ⚠ 고객 정보 빈칸 = 팀 한눈에(TEAM_V2.team)의 gp — 오늘 화면 자비스 빈칸과 같은 자(HOME_V2.infoGapOf · 배정 DB 만) · 판 X691
+         사장님 고름 (2026-12-03) 「지점장 팀 명단 줄」 — 줄마다 빨간 한 줄 · 넓은 칸을 누르면 빈칸 많은 분부터 · 카톡 문구에 팀원 이름 · 분 수만
      못 읽었으면 「…」 — 0 으로 안 적습니다(1번).
    ② 💬 아침 점검 카톡 문구 — 출근 전 · 미션 안 연 분 · 오늘 약속을 한 덩이로 <b>복사만</b>(보내기는 사장님이 · 저장 없음).
        팀원 이름만 들어가고 고객 이름은 안 들어갑니다.
@@ -54,6 +56,7 @@
       '.am2 .tt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:16px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}',
       '.am2 .tt b{font-size:22px;font-weight:800}.am2 .tt b.w{color:var(--warn)}.am2 .tt span{font-size:13px;color:var(--sub2)}',
       '.am2 .tt.on{background:var(--ink);color:#fff}.am2 .tt.on span{color:#D1D6DB}.am2 .tt.on b.w{color:#FFB38A}',
+      '.am2 .tt.wide{grid-column:1/-1}.am2 .tt b.gp{color:#F04452}.am2 .tt.on b.gp{color:#FF9AA2}',   /* 판 X691 */
       '.am2 .rows{background:#fff;border-radius:18px;padding:2px 16px;margin-top:12px}',
       '.am2 .r{display:block;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line2);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}',
       '.am2 .r:first-child{border-top:0}',
@@ -65,6 +68,7 @@
       '.am2 .md{display:inline-flex;gap:3px}.am2 .md i{font-style:normal;display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 4px;border-radius:8px;background:var(--line2);opacity:.45;font-size:13px}',
       '.am2 .md i.on{background:var(--blue-l);opacity:1}',
       '.am2 .rb em{font-style:normal;font-weight:700;color:var(--warn)}.am2 .rb b{color:var(--ink)}',
+      '.am2 .rb em.gp{flex-basis:100%;color:#F04452}',   /* 판 X691 */
       '.am2 .btn{display:flex;align-items:center;justify-content:center;height:52px;width:100%;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}',
       '.am2 .btn.p{background:var(--blue);color:#fff}.am2 .btn.g{background:#fff;color:var(--ink)}',
       '.am2 .msg{white-space:pre-wrap;background:#FFFBEA;border:1px solid #F5E3A3;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:10px}',
@@ -108,7 +112,7 @@
     var it = ready() ? (T(function () { return B.ckIt[t.id][cd]; }, {}) || {}) : null;
     var mis = it ? MIS4.map(function (m) { return m[2].every(function (k) { return !!it[k]; }); }) : null;
     return {
-      id: t.id, nm: t.nm, tm: t.tm, call: t.call, zero: t.zero,
+      id: t.id, nm: t.nm, tm: t.tm, call: t.call, zero: t.zero, gp: t.gp || null,
       att: ready() ? !!(row && row.lastAtt === gd) : null,
       mis: mis, misN: mis ? mis.filter(Boolean).length : null,
       ap: apptsOf(t.id)
@@ -118,18 +122,20 @@
     return (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me; }).map(one);
   }
   function sortL(L) {
+    if (S.q === 'gap') return L.slice().sort(function (a, b) { return (b.gp ? b.gp.n : 0) - (a.gp ? a.gp.n : 0); });   /* 판 X691 — 빈칸 많은 분부터 */
     return L.slice().sort(function (a, b) {
       var x = (a.att === false ? 0 : 1) - (b.att === false ? 0 : 1); if (x) return x;
       return (a.misN || 0) - (b.misN || 0);
     });
   }
   function counts(L) {
-    var c = { noatt: 0, nomis: 0, ap: 0, apN: 0, zero: 0 };
+    var c = { noatt: 0, nomis: 0, ap: 0, apN: 0, zero: 0, gp: 0, gpN: 0, gpOk: false };
     L.forEach(function (t) {
       if (t.att === false) c.noatt++;
       if (t.misN === 0) c.nomis++;
       if (t.ap && t.ap.length) { c.ap += t.ap.length; c.apN++; }
       if (t.zero) c.zero++;
+      if (t.gp) { c.gpOk = true; if (t.gp.n) { c.gp++; c.gpN += t.gp.n; } }
     });
     return c;
   }
@@ -140,7 +146,8 @@
     var md = t.mis ? '<span class="md" aria-label="오늘의 미션 ' + t.misN + ' / 4">' + MIS4.map(function (m, i) { return '<i class="' + (t.mis[i] ? 'on' : '') + '" title="' + E(m[1]) + '">' + m[0] + '</i>'; }).join('') + '<b style="margin-left:4px;font-size:13px">' + t.misN + '/4</b></span>' : '<span>미션 …</span>';
     var ap = t.ap == null ? '🤝 …' : t.ap.length ? '🤝 약속 <b>' + t.ap.length + '곳</b>' + (t.ap[0] ? ' · ' + E(t.ap[0]) + '부터' : '') : '🤝 약속 없음';
     return '<button type="button" class="r" onclick="amV2Member(\'' + Q(t.id) + '\')"><div class="ra"><div class="rn">' + E(t.nm) + '<small>' + E(t.tm) + '</small></div>' + at + '</div>' +
-      '<div class="rb">' + md + '<span>' + ap + '</span><span>📞 ' + (t.call == null ? '…' : t.call + '통') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') + '</div></button>';
+      '<div class="rb">' + md + '<span>' + ap + '</span><span>📞 ' + (t.call == null ? '…' : t.call + '통') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') +
+      (t.gp && t.gp.n ? '<em class="gp">⚠ 고객 정보 빈칸 ' + t.gp.n + '분 — ' + t.gp.c.map(function (x) { return x.e + ' ' + E(x.t) + ' ' + x.n; }).join(' · ') + '</em>' : '') + '</div></button>';
   }
   /* ── ② 아침 점검 카톡 문구 — 복사만 ─────────────────────────────── */
   function msgText(L) {
@@ -150,6 +157,8 @@
     if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? '\n⏰ 출근 전: ' + na.map(nmOf).join(' · ') : ''));
     if (ap.length) out.push('🤝 오늘 약속: ' + ap.map(function (t) { return nmOf(t) + ' ' + t.ap.length + '곳'; }).join(' · '));
     if (nm.length) out.push('🎯 미션 아직 안 연 분: ' + nm.map(nmOf).join(' · '));
+    var gq = L.filter(function (t) { return t.gp && t.gp.n; }).sort(function (a, b) { return b.gp.n - a.gp.n; });   /* 판 X691 — 팀원 이름 · 분 수만 */
+    if (gq.length) out.push('📋 고객 정보 빈칸: ' + gq.map(function (t) { return nmOf(t) + ' ' + t.gp.n + '분'; }).join(' · ') + ' — 고객 창 「고치기」 에서 채워 주세요');
     out.push('');
     out.push('🎯 오늘의 미션 다섯 칸 — 📞 전화·카톡 / 🤝 약속 / ✍️ 기록 / 🩺 내일 자료 / 📣 SNS');
     out.push('끝낼 때마다 「✓ 했어요」 눌러 주세요. 오늘도 한 칸씩 💪');
@@ -187,15 +196,17 @@
     var c = counts(L0);
     var L = L0.filter(function (t) {
       if (S.q === 'noatt') return t.att === false; if (S.q === 'nomis') return t.misN === 0; if (S.q === 'ap') return !!(t.ap && t.ap.length); if (S.q === 'zero') return !!t.zero;
+      if (S.q === 'gap') return !!(t.gp && t.gp.n);
       return true;
     });
     var r = ready();
     var tile = function (k, big, lab, warn) { return '<button type="button" class="tt' + (S.q === k ? ' on' : '') + '" onclick="amV2Q(\'' + k + '\')"><b class="' + (warn ? 'w' : '') + '">' + big + '</b><span>' + lab + '</span></button>'; };
     return '<h1>☀️ 팀 아침 점검</h1><div class="lead">' + E(dayLabel()) + ' · ' + L0.length + '명 · 출근 → 오늘의 미션 → 약속 순서로 보세요</div>' +
       '<div class="tg">' + tile('noatt', r ? c.noatt + '명' : '…', '출근 전', c.noatt) + tile('nomis', r ? c.nomis + '명' : '…', '미션 아직 안 연 분', c.nomis) +
-        tile('ap', T(function () { return g.AR.loaded; }, false) ? c.ap + '곳' : '…', '오늘 약속' + (c.apN ? ' · ' + c.apN + '명' : '')) + tile('zero', r ? c.zero + '명' : '…', '오늘 활동 0', c.zero) + '</div>' +
+        tile('ap', T(function () { return g.AR.loaded; }, false) ? c.ap + '곳' : '…', '오늘 약속' + (c.apN ? ' · ' + c.apN + '명' : '')) + tile('zero', r ? c.zero + '명' : '…', '오늘 활동 0', c.zero) +
+        '<button type="button" class="tt wide' + (S.q === 'gap' ? ' on' : '') + '" onclick="amV2Q(\'gap\')"><b class="' + (c.gp ? 'gp' : '') + '">' + (c.gpOk ? c.gp + '명' : '…') + '</b><span>고객 정보 빈칸 있는 팀원' + (c.gpN ? ' · 모두 ' + c.gpN + '분 — 누르면 많은 분부터' : '') + '</span></button>' + '</div>' +
       '<div class="rows">' + (L.length ? sortL(L).map(rowHtml).join('') : '<div class="wait">해당하는 사람이 없어요</div>') + '</div>' +
-      '<div class="foot">미션 네 칸 = 📞 전화·카톡 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS (팀원이 「✓ 했어요」 누른 것) · 🤝 약속은 곳 수로</div>' +
+      '<div class="foot">미션 네 칸 = 📞 전화·카톡 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS (팀원이 「✓ 했어요」 누른 것) · 🤝 약속은 곳 수로 · ⚠ 고객 정보 빈칸 = 배정 DB 의 번호 · 약속 날짜 · 계약일 · 동네 · 이름 칸(오늘 화면 자비스와 같은 자 · 팀원 기고객 명단은 여기서 못 읽어 안 셈)</div>' +
       '<h2>💬 아침 점검 카톡 문구</h2><div class="msg">' + E(msgText(L0)) + '</div>' +
       '<button type="button" class="btn p" onclick="amV2Copy()">📋 문구 복사 — 팀 단톡방에 붙여넣기</button>' +
       ckHtml(c);

@@ -1463,5 +1463,25 @@ console.log('\n[X685] 🎯 빈칸을 미션 할 일에도 (사장님 고름 2026
     '미션 ↔ 빈칸 표는 한 곳(MIS_GAP)');
 }
 
+console.log('\n[X691] 👥 팀원 한 분의 고객 정보 빈칸 — 지점장 팀 명단 줄 (사장님 고름 2026-12-03 「지점장 팀 명단 줄」)');
+{
+  const DBQ = [
+    { id: 't1', who: 'u1', name: '김하나', stage: '미접촉', phone: '' },                                  /* 📵 */
+    { id: 't2', who: 'u1', name: '김두리', stage: 'AP', phone: '010', appt: '', region: '', dong: '' },  /* 📅 + 🏘 — 한 분 */
+    { id: 't3', who: 'u1', name: '김세나', stage: 'TA', phone: '010-1111-2222' },                       /* 정상 */
+    { id: 't4', who: 'u1', name: '김네나', stage: '미접촉', phone: '', closed: '2026-12-01' },          /* 닫힘 — 안 셈 */
+    { id: 't5', who: 'u1', name: '김다섯', stage: '거절', phone: '' },                                  /* 거절 — 안 셈 */
+    { id: 't6', who: 'u2', name: '김여섯', stage: '미접촉', phone: '' }                                  /* 다른 팀원 */
+  ];
+  let X = box({ apex_home_v2: '1' }, '', { db: DBQ }); X.g.AR.loaded = true;
+  const a = X.g.HOME_V2.infoGapOf('u1');
+  is(a && a.n === 2 && a.c.map(x => x.k + x.n).join(',') === 'phone1,appt1,dong1', 'u1 — 2분(한 분이 두 칸 비어도 1분) · 칸은 GAP 차례 · 닫힘 · 거절 · 남의 분 뺌 ← ' + JSON.stringify(a && a.c.map(x => x.k + x.n)));
+  is(X.g.HOME_V2.infoGapOf('u2').n === 1 && X.g.HOME_V2.infoGapOf('u9').n === 0 && X.g.HOME_V2.infoGapOf('') === null, '다른 팀원은 그분 것만 · 배정 없는 분은 0 · 이름표 없으면 null');
+  X.g.AR.db = null; is(X.g.HOME_V2.infoGapOf('u1') === null, '배정 DB 를 아직 못 읽었으면 null(0분이라 안 함)');
+  X.g.AR.db = DBQ; X.g.AR.err = 'x'; is(X.g.HOME_V2.infoGapOf('u1') === null, '읽다 틀렸으면 null');
+  is(/function gapLive\(r\)/.test(SRC) && /return gapLive\(r\) && \(!w \|\| r\.who === w\)/.test(SRC) && !/OSC|cliRows|GAP_C/.test(SRC.slice(SRC.indexOf('function infoGapOf'), SRC.indexOf('function jvGapTxt'))),
+    '거름은 내 오늘 화면과 한 곳(gapLive) · 팀원 기고객은 못 읽어 안 셈(OSC 안 봄)');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
 process.exit(bad ? 1 : 0);
