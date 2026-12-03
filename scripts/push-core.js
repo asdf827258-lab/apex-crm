@@ -560,7 +560,8 @@ async function billPush(ev, opt) {
     if (d != null && BILL_DAYS.indexOf(d) >= 0) soon.push({ id: x.id, days: d });
   });
 
-  /* ② 사람마다 보낼 글 */
+  /* ② 사람마다 보낼 글
+     ⚠ 판 X692 — 누르면 열 곳은 <b>go</b> 입니다(알람 일꾼 sw.js 가 읽는 이름). 예전에 url 로 적어 늘 홈이 열렸습니다 */
   const mine = new Map();
   const put = (id, m) => { if (!id || off.has(id)) return; (mine.get(id) || mine.set(id, []).get(id)).push(m); };
   (ev || []).forEach(e => {
@@ -569,19 +570,19 @@ async function billPush(ev, opt) {
         title: '💳 카드 결제가 안 됐습니다',
         body: '남은 이용기간까지는 그대로 쓰실 수 있어요. 카드를 다시 걸어 주세요.'
             + (e.fail_count ? (' (' + e.fail_count + '번째)') : ''),
-        tag: 'apex-bill-me', url: '/app/index.html#pricing'
+        tag: 'apex-bill-me', go: '/app/index.html#pricing'
       });
     else if (e.kind === 'ended')
       put(e.member_id, {
         title: '💳 자동결제가 끝났습니다',
         body: '카드 결제가 잇달아 안 돼 자동으로 종료했어요. 다시 등록하시면 이어집니다.',
-        tag: 'apex-bill-me', url: '/app/index.html#pricing'
+        tag: 'apex-bill-me', go: '/app/index.html#pricing'
       });
   });
   soon.forEach(x => put(x.id, {
     title: '⏳ 구독이 ' + x.days + '일 뒤 끝납니다',
     body: x.days === 1 ? '내일까지입니다. 이어서 쓰시려면 결제해 주세요.' : '이어서 쓰시려면 미리 결제해 주세요.',
-    tag: 'apex-bill-soon', url: '/app/index.html#pricing'
+    tag: 'apex-bill-soon', go: '/app/index.html#pricing'
   }));
 
   /* ③ 대표 — 모아서 한 통. <b>아무 일도 없으면 안 보냅니다</b> (7번) */
@@ -597,25 +598,28 @@ async function billPush(ev, opt) {
     boss.forEach(id => put(id, {
       title: '💳 구독에 챌 것이 있습니다',
       body: bits.join(' · ') + (who ? (' — ' + who) : ''),
-      tag: 'apex-bill-boss', url: '/app/index.html#settings'
+      tag: 'apex-bill-boss', go: '/app/index.html#settings'
     }));
   }
   if (!mine.size) return { ok: true, sent: 0, reason: '알릴 것이 없습니다' };
 
   /* ④ 보냅니다 — 죽은 주소는 그 자리에서 지웁니다 (7번) */
-  let sent = 0;
+  let sent = 0, failed = 0;
   for (const row of subs) {
     const L = mine.get(row.owner_id);
     if (!L || !L.length) continue;
     for (const m of L) {
-      const r = await sendOne(row, m);
+      /* ⚠ 판 X692 — 한 기기에서 터져도(열쇠 모양·네트워크) <b>다음 기기로</b> 갑니다. 예전에는 하나가 터지면
+         그 판의 남은 알림이 전부 안 나갔습니다. 몇 통 못 갔는지는 failed 로 남깁니다 (1번) */
+      let r;
+      try { r = await sendOne(row, m); } catch (e) { failed++; continue; }
       if (r.ok) { sent++; continue; }
       /* ⚠ drop 은 <b>주소(endpoint)</b>를 받습니다. 여기서 줄(row)을 통째로 넘겨 「endpoint=eq.[object Object]」 를
          지우려 했고, 죽은 주소가 장부에 남아 결제 알림마다 또 실패했습니다 (판 X692 · check-ledger2 [7]) */
       if (r.status === 404 || r.status === 410) { await drop(row.endpoint); break; }
     }
   }
-  return { ok: true, sent: sent, fails: nf, ended: ne, soon: soon.length };
+  return { ok: true, sent: sent, failed: failed, fails: nf, ended: ne, soon: soon.length };
 }
 
 /* ══ 🤖 <b>클로드 세션이 끝났습니다</b> — 컴퓨터에만 (판 X692 · 사장님 말씀 2026-12-02

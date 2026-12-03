@@ -161,7 +161,7 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
       { owner_id: 'u3', ua: 'D', endpoint: 'e4', p256dh: 'x', auth: 'y', created_at: '1' }
     ], text: '' };
   };
-  globalThis.__SENDFAKE = async (row, msg) => { sent.push({ to: row.owner_id, t: msg.title, b: msg.body, tag: msg.tag }); return { ok: true, status: 201 }; };
+  globalThis.__SENDFAKE = async (row, msg) => { sent.push({ to: row.owner_id, t: msg.title, b: msg.body, tag: msg.tag, go: msg.go, url: msg.url }); return { ok: true, status: 201 }; };
   fake._compile(src2, path.join(ROOT, 'scripts/push-core.js'));
   const F = fake.exports;
 
@@ -177,6 +177,11 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
   is(/결제 실패 1명/.test(to('boss')[0].b || '') && /곧 끝남 1명/.test(to('boss')[0].b || ''),
     '  그 한 통에 <b>무엇이 몇 명</b>인지 적힌다 — ' + (to('boss')[0] || {}).b);
   is(!/홍길동.*전화|010/.test(JSON.stringify(sent)), '  보낸 글에 전화번호가 없다 (3번)');
+  /* ★★ 판 X692 — 누르면 열 곳을 <b>go</b> 로 적나. 알람 일꾼(sw.js)은 data.go 만 읽습니다. url 로 적으면 늘 홈이 열립니다 */
+  is(to('u3')[0].go === '/app/index.html#pricing' && to('u1')[0].go === '/app/index.html#pricing',
+    '  ★★ 본인 알림을 누르면 <b>요금제</b>로 간다 (go = ' + to('u3')[0].go + ')');
+  is((to('boss')[0] || {}).go === '/app/index.html#settings', '  ★ 대표 알림을 누르면 <b>설정</b>으로 간다');
+  is(sent.every(x => x.url === undefined), '  ★★ 알람 일꾼이 안 읽는 url 칸을 안 쓴다');
 
   /* 아무 일도 없는 날 — 대표에게 안 보내야 한다.
      ⚠ 여기 처음에 「|| true」 를 붙인 줄을 하나 두었습니다. <b>항상 통과하는 줄</b>은
@@ -214,6 +219,56 @@ head('[7] ★★ <b>실제로 보내 본다</b> — 바깥 0번');
     '  ★★ 410 을 준 <b>그 주소</b>를 장부에서 지운다 — ' + (dels[0] || '지우라는 말이 없음').slice(0, 70));
   is(!dels.some(d => /object%20Object|object Object/.test(d)), '  ★★ 「[object Object]」 를 지우라고 하지 않는다');
   is(!dels.some(d => /live/.test(d)), '  살아 있는 주소는 안 지운다');
+
+  /* ★★ 한 기기에서 터져도 <b>다음 기기로</b> 가나 (판 X692) */
+  sent.length = 0;
+  globalThis.__SBFAKE = async (p, o) => {
+    if (o && o.method) return { ok: true, json: [], text: '' };
+    if (/^profiles/.test(p)) return { ok: true, json: [
+      { id: 'boss', name: '홍대표', role: 'owner', active: true, plan_until: null },
+      { id: 'u3', name: '홍길중', role: 'advisor', active: true, plan_until: null }], text: '' };
+    return { ok: true, json: [
+      { owner_id: 'boss', ua: 'A', endpoint: 'https://push.test/boom', p256dh: 'x', auth: 'y', created_at: '1' },
+      { owner_id: 'u3', ua: 'D', endpoint: 'https://push.test/ok', p256dh: 'x', auth: 'y', created_at: '1' }], text: '' };
+  };
+  globalThis.__SENDFAKE = async (row, msg) => {
+    if (/boom$/.test(row.endpoint)) throw new Error('bad p256dh');
+    sent.push({ to: row.owner_id, t: msg.title }); return { ok: true, status: 201 };
+  };
+  let boom = null;
+  try { boom = await F.billPush([{ kind: 'fail', member_id: 'u3', fail_count: 1 }], { now: now }); } catch (e) { boom = { threw: String(e && e.message) }; }
+  is(!!boom && !boom.threw, '  ★★ 한 기기가 터져도 billPush 가 <b>안 터진다</b>' + (boom && boom.threw ? ' — ' + boom.threw : ''));
+  is(sent.length === 1 && sent[0].to === 'u3', '  ★★ 터진 기기 다음 기기에는 <b>그대로 간다</b>');
+  is(!!boom && boom.failed === 1, '  못 간 수를 센다 (failed ' + (boom && boom.failed) + ') — 1번');
+
+  /* ★★ 알림을 누르면 <b>이미 열린 앱</b>도 그 화면으로 가나 (판 X692) — 알람 일꾼을 가짜 브라우저에서 돌립니다 */
+  const SWsrc = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
+  const swClick = async (go, clientUrl) => {
+    const H = {}, said = [], opened = [];
+    let focused = 0;
+    const cl = { url: clientUrl, focus: () => { focused++; return Promise.resolve(); }, postMessage: (m) => said.push(m) };
+    const self = {
+      addEventListener: (k, f) => { H[k] = f; }, skipWaiting: () => {}, location: { origin: 'https://apex.test' },
+      registration: { showNotification: () => Promise.resolve() },
+      clients: { claim: () => Promise.resolve(), matchAll: () => Promise.resolve(clientUrl ? [cl] : []),
+                 openWindow: (u) => { opened.push(u); return Promise.resolve(); } }
+    };
+    require('vm').runInNewContext(SWsrc, { self: self, Promise: Promise });
+    let w = null;
+    H.notificationclick({ notification: { close: () => {}, data: { go: go } }, waitUntil: (p) => { w = p; } });
+    await w;
+    return { said: said, focused: focused, opened: opened };
+  };
+  const c1 = await swClick('/app/index.html#pricing', 'https://apex.test/app/index.html');
+  is(c1.focused === 1 && c1.said.length === 1 && c1.said[0].t === 'go' && c1.said[0].tab === 'pricing',
+    '  ★★ 앱이 열려 있으면 앞으로 가져오고 「pricing 으로」 라고 말한다 — ' + JSON.stringify(c1.said));
+  const c2 = await swClick('/app/index.html', 'https://apex.test/app/index.html');
+  is(c2.focused === 1 && c2.said.length === 0, '  ★ 화면을 안 가리킨 알람(아침 알람 등)은 <b>보던 화면 그대로</b>');
+  const c3 = await swClick('/app/index.html#pricing', '');
+  is(c3.opened[0] === '/app/index.html#pricing', '  앱이 닫혀 있으면 그 주소로 새로 연다(bootTab 이 #pricing 을 읽습니다)');
+  const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+  is(/function almGoListen\(\)[\s\S]{0,400}serviceWorker\.addEventListener\('message'[\s\S]{0,200}m\.t!=='go'[\s\S]{0,120}\/\^\[a-z_\]\{2,32\}\$\/i\.test\(t\)[\s\S]{0,80}go\(t\)/.test(IX),
+    '  ★ 앱이 그 말을 받아 <b>그 화면으로 간다</b> — 화면 이름은 bootTab 과 같은 꼴만 받는다');
 
   Object.assign(P, real);
   console.log('\n' + '─'.repeat(30));
