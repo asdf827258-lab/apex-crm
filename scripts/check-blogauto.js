@@ -2100,7 +2100,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★★ 화면에는 빈 자리가 서고, <b>붙여넣기에는 고른 사진만</b> 간다 — 「넣으세요」 가 네이버에 붙으면 안 된다');
   is(wb.w === 1280, '  사진을 <b>긴 변 ' + wb.w + 'px</b> 으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
 
-  console.log('\n[31] 핵심 낱말을 <b>세어만</b> 주나 (판 X697 · 사장님 확인 2026-12-03 「키워드도 맞아」)');
+  console.log('\n[31] 핵심 낱말을 <b>세어만</b> 주나 (판 X698 · 사장님 확인 2026-12-03 「키워드도 맞아」)');
   const kw = await page.evaluate(async () => {
     const out = {};
     localStorage.clear(); S.comply = null; await comply();
