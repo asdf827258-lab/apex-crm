@@ -1,6 +1,8 @@
 # Claude Code 로컬 설정(개인 권한·토큰 포함) — 저장소·배포에서 제외
 settings.local.json
-.claude/
+.claude/*
+# 🤖 판 X692 — 세션이 끝나면 컴퓨터 알람(Stop 갈고리). 이 한 파일만 올린다 · 열쇠 없음
+!.claude/settings.json
 
 # OS/에디터 잡파일
 .DS_Store
