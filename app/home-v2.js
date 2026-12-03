@@ -142,6 +142,7 @@
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
       '.hv2 .mis-r.done .mis-c{background:var(--green);color:#fff;font-weight:800}',
+      '.hv2 .mis-t small.mis-gp{color:#F04452;font-weight:700}',   /* 판 X685 */
       '.hv2 .mis-t{flex:1;min-width:0;display:flex;flex-direction:column}.hv2 .mis-t b{font-size:16px;font-weight:700}',
       '.hv2 .mis-t small{font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.hv2 .mis-r.done .mis-t b{color:var(--sub2);text-decoration:line-through}',
@@ -203,6 +204,10 @@
       '.hv2 .stmL button+button{border-top:1px solid rgba(0,0,0,.06)}',
       '.hv2 .stmL b{font-weight:800}.hv2 .stmL small{color:var(--sub2);font-size:12px}',
       '.hv2 .stmL .mo{font-size:12px;color:var(--sub2);padding-top:6px}',
+      /* 판 X683 — 단계별 고객 정보 빈칸 */
+      '.hv2 .stmL.gp{background:#FFF0F1}.hv2 .stmL.gp .lb{color:#D22030}',
+      '.hv2 .stm-r s.gp{text-decoration:none;font-size:11px;font-weight:800;color:#F04452;line-height:1.3;margin-top:1px}',
+      '.hv2 .stm-r button.gap:not(.on){box-shadow:inset 0 0 0 1.5px rgba(240,68,82,.45)}',
       '.hv2 .mis-now{margin:10px -14px -8px;padding:2px 14px 14px;background:#EAF0F9;border-radius:0 0 var(--r) var(--r)}',
       '.hv2 .mis-now .qhd{margin-top:14px}',
       '.hv2 .hv2-b:empty{display:none}',
@@ -448,6 +453,8 @@
       '#hv2Sheet .jvgap>p{margin:4px 12px 6px;font-size:14px;color:var(--sub);line-height:1.55}',
       '#hv2Sheet .jvgap>.btn{margin:4px 12px 4px;width:calc(100% - 24px)}',
       '#hv2Sheet .jvgap.w{background:#F2F4F6;border-color:#E5E8EB}',
+      '#hv2Sheet .gpk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 12px 8px}#hv2Sheet .gpk small{font-size:13px;font-weight:700;color:var(--sub2);margin-right:2px}',
+      '#hv2Sheet .gpk button{padding:7px 12px;border-radius:999px;background:#fff;font-size:14px;font-weight:800;color:#D22030;box-shadow:inset 0 0 0 1.5px #FFC9CE}',
       /* 빈칸 줄은 챙기는 중 줄(.jvr · .jvr-n · .jvw)과 <b>다른 이름의 옷</b>(꼴은 같음) — 챙기는 중 줄을 세는 자(check-onedo [2])에 안 섞이게 */
       '#hv2Sheet .gpr{padding:10px 16px 12px}#hv2Sheet .gpr+.gpr{border-top:1px solid var(--line2)}',
       '#hv2Sheet .gpr-n{display:block;width:100%;text-align:left;font-size:16px;font-weight:700;color:var(--ink);background:none;padding:0}',
@@ -829,6 +836,71 @@
   ];
   var STM_F = '';                   /* 지금 고른 미션 — 「지금 이분」 을 그 단계로만 좁힙니다 */
   function stmOf(k) { var i; for (i = 0; i < STM.length; i++) if (STM[i].k === k) return STM[i]; return null; }
+  /* ⚠ <b>빈칸도 단계로 가릅니다</b> — 판 X683 · 사장님 말씀 (2026-12-02) 「이걸 분류해서 오늘 할일에 띄어서 연결하고 싶은데 오늘이분? 거기에 맞추어서」.
+     자비스 시트 맨 위 「고객 정보 정리 안 됨」(jvGaps · 판 X676 · X682)을 <b>새로 세지 않고</b> 그 줄을 단계 다섯(STM)으로 가르기만 합니다 (5번).
+       · 단계 뜻은 STM.st 한 곳 — 미접촉 · TA · 부재 → ☎️ TA · AP → 🤝 AP · 증권전달 → 📜 · PC → 📝 · CS → ✍️
+       · 계약완료는 다음 걸음이 증권 전달이라 📜 증권전달 칸으로 (계약일이 비면 증권 며칠째를 못 셈 — 그 칸 일입니다)
+       · 기고객(고객 365일 명단)은 ✍️ CS 칸 — CS 의 「기고객 안부」 가 그 명단에서 옵니다
+       · 단계가 비어 있으면 미접촉으로 봅니다(📊 영업활동과 같은 자) · 다섯 어디에도 안 맞으면 자비스 시트에만 남습니다(안 버림)
+     ★ 한 분이 두 칸이 비면 한 줄에 둘 다 적습니다(두 줄로 세면 두 분인 줄 압니다 · 1번). 저장 없음 · 서버 안 부름. */
+  function stmKeyOf(st) {
+    st = String(st || '').trim() || '미접촉';
+    if (st === '계약완료') return 'pdel';
+    for (var i = 0; i < STM.length; i++) if (STM[i].st.indexOf(st) >= 0) return STM[i].k;
+    return '';
+  }
+  function stmGap(k) { return gapWho(function (q, r) { return r.sk === k; }); }
+  /* 빈칸 줄(jvGaps)에서 고른 분들을 <b>한 분 한 줄</b>로 묶는 곳 — 단계(stmGap) · 미션(misGap)이 같이 씁니다 (5번) */
+  function gapWho(pick) {
+    var Gp = T(jvGaps, null), by = {}, out = [];
+    if (!Gp || Gp.st !== 'ok') return out;
+    Gp.G.forEach(function (q) {
+      q.L.forEach(function (r) {
+        if (!r || !T(function () { return pick(q, r); }, false)) return;
+        var o = by[r.go];
+        if (!o) { o = by[r.go] = { nm: r.nm, lab: r.lab, go: r.go, t: [] }; out.push(o); }
+        o.t.push(q.e + ' ' + q.t);
+      });
+    });
+    return out;
+  }
+  /* 🎯 <b>빈칸을 미션 할 일에도</b> — 판 X685 · 사장님 고름 (2026-12-02) 「빈칸을 미션 할 일에도」.
+     오늘의 미션 다섯 중 <b>그 빈칸 때문에 못 하는 미션</b>에 붙입니다. 표는 여기 한 곳 (5번):
+       · 📞 전화 · 카톡 ← 📵 전화번호 없음 · 📵 기고객 번호 없음 (걸 수가 없음)
+       · 🤝 오늘 약속 ← 📅 약속 날짜 없음 · 🏘 동네 없음 (약속 확인 · 동선을 못 챙김)
+       · ✍️ 기록 ← 🗓 기고객 연락 기록 없음 · 📜 계약일 없음 · 🎂 기고객 출생년도 없음 · 🪪 이름 없음 (적어야 할 칸)
+       · 🩺 내일 자료 · 📣 SNS ← 없음
+     ★ 할 일 수(misItems · 「할 일 N건」)는 <b>안 바꿉니다</b> — 빈칸은 「사람을 만나 끝내는 일」 과 다른 물음이라
+       줄 수에 섞으면 머리 · 딱지 · 자비스 줄이 서로 다른 답을 합니다 (1번). 미션 줄 밑 빨간 한 줄 + 미션 시트 맨 위 묶음.
+     ★ 세는 자는 jvGaps 하나(새로 안 셈) · 저장 없음 · 서버 안 부름. */
+  var MIS_GAP = { call: ['phone', 'cphone'], appt: ['appt', 'dong'], rec: ['cnever', 'cat', 'cby', 'name'] };
+  function misGap(m) {
+    var ks = MIS_GAP[m && m.j] || [];
+    return ks.length ? gapWho(function (q) { return ks.indexOf(q.k) >= 0; }) : [];
+  }
+  function misGapTxt(L) {
+    var c = {};
+    L.forEach(function (p) { p.t.forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
+    return '⚠ 정보 빈칸 ' + L.length + '분 — ' + Object.keys(c).map(function (t) { return t.replace(/^\S+ /, '') + ' ' + c[t]; }).join(' · ');
+  }
+  function misGapHtml(m) {
+    var L = T(function () { return misGap(m); }, []) || [];
+    if (!L.length) return '';
+    var SHOW = 8;
+    return '<div class="jvgap" id="hv2MisGap"><b>' + E(misGapTxt(L)) + '</b><p>이 칸이 비어 있으면 이 미션을 자비스가 못 챙겨요. 이름을 누르면 고객 창 — 「고치기」 에서 채우면 빠져요.</p>' +
+      L.slice(0, SHOW).map(function (p) {
+        return '<div class="gpr"><button type="button" class="gpr-n" onclick="' + p.go + '"><span class="gpw">' + E(p.lab) + '</span> ' + E(p.nm) + '님<small>' + E(p.t.join(' · ')) + ' — 눌러서 채우기</small></button></div>';
+      }).join('') +
+      (L.length > SHOW ? '<button type="button" class="jvmore" onclick="HOME_V2.jvGap()">나머지 ' + (L.length - SHOW) + '분 — 자비스 시트에서 다 보기 ›</button>' : '') + '</div>';
+  }
+  function stmGapHtml(m, L) {
+    var SHOW = 8;
+    return '<div class="stmL gp" id="hv2StmGap"><div class="lb">⚠ ' + E(m.t) + ' 고객 정보 빈칸 ' + L.length + '분 — 채워야 자비스가 오늘 미션에 넣어요</div>' +
+      L.slice(0, SHOW).map(function (p) {
+        return '<button type="button" onclick="' + p.go + '"><b>' + E(p.nm) + '님</b><small>' + E(p.lab) + ' · ' + E(p.t.join(' · ')) + ' — 눌러서 채우기</small></button>';
+      }).join('') +
+      (L.length > SHOW ? '<div class="mo">외 ' + (L.length - SHOW) + '분 — 🛰 자비스가 챙기는 중 맨 위에서 다 봐요</div>' : '') + '</div>';
+  }
   /* 그 미션의 분들 — <b>오늘 목록에서 가르기만</b> 합니다 (5번) */
   function stmRows(m, L) {
     var list = (L && L.list) || [];
@@ -857,25 +929,29 @@
   function stmHtml(L) {
     /* 배정 줄을 아직 못 읽었으면 <b>아무 칸도 안 세웁니다</b> — 0 은 「없다」 가 아니라 「모른다」 입니다 (1번) */
     if (!T(function () { return g.AR.loaded; }, false)) return '';
-    var tot = 0;
+    var tot = 0, gT = 0;
     var h = STM.map(function (m) {
       var c = stmRows(m, L).length, o = stmOff(m, L).length, gl = m.goal ? m.goal() : 0, num = c + o;
-      tot += num;
+      var gp = stmGap(m.k).length;   /* 판 X683 — 그 단계 빈칸 수(사람 수 · 세는 자는 jvGaps) */
+      tot += num; gT += gp;
       var cls = [];
       if (STM_F === m.k) cls.push('on');
       if (gl && c >= gl) cls.push('ok');
       if (o) cls.push('late');
+      if (gp) cls.push('gap');
       return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
         '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
-        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small></button>';
+        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +
+        (gp ? '<s class="gp">⚠ 빈칸 ' + gp + '</s>' : '') + '</button>';
     }).join('');
     var f = STM_F ? stmOf(STM_F) : null;
     /* ⚠ 「다섯 단계 N분」 이라고 <b>무엇을 센 수인지</b> 적습니다. 바로 아래 「지금 이분」 의
        「0 / N」 은 <b>오늘 목록 전체</b>(약속·생일·계약완료까지)라 수가 다릅니다 — 그냥
        「모두 N분」 이라 적으면 한 화면이 같은 물음에 두 답을 합니다 (0-1번 · 1번). */
     return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
-      (tot ? '다섯 단계 ' + tot + '분 · 이름을 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
+      (tot ? '다섯 단계 ' + tot + '분 · 이름을 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') +
+      (gT ? ' · <b style="color:#F04452">정보 빈칸 ' + gT + '분</b>' : '') + '</span></div>' +
       '<div class="stm-r">' + h + '</div>' +
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
@@ -1163,8 +1239,10 @@
       var say = st.done ? null : T(function () { return misSay(m); }, null);
       var R = st.done ? [] : (T(function () { return misItems(m); }, []) || []);
       var cnt = R.length ? '<span class="mis-n">' + R.length + '건</span>' : '';
+      var gq = st.done ? [] : (T(function () { return misGap(m); }, []) || []);   /* 판 X685 — 이 미션의 정보 빈칸 */
       return '<button type="button" class="mis-r' + (st.done ? ' done' : '') + '" onclick="HOME_V2.mis(' + i + ')"><span class="mis-c">' + (st.done ? '✓' : m.e) + '</span>' +
-        '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.sub) + '</small>') + '</span>' + cnt + '<span class="ar">›</span></button>' +
+        '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.sub) + '</small>') +
+        (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' + cnt + '<span class="ar">›</span></button>' +
         (i !== cur || m.j === 'call' ? '' : R.length ? T(function () { return misItemsHtml(R, 3, i); }, '')
           : (m.j !== 'appt' ? T(function () { return misPlHtml(misPlan(m), 3, i); }, '') : ''));
     }).join('');
@@ -1183,7 +1261,7 @@
     var m = MIS[i]; if (!m) return;
     if (m.appt) {
       var A = apptRows();
-      if (!A.left.length) { sheet('<h1>🤝 오늘 약속</h1><div class="sub">' + (A.all ? '오늘 약속 ' + A.all + '곳을 다 챙겼어요 👏' : '오늘은 잡힌 약속이 없어요') + '</div>' + (A.all ? '' : '<button type="button" class="btn g" onclick="HOME_V2.close();go(\'mycal\')">📅 달력에서 약속 보기</button>')); return; }
+      if (!A.left.length) { sheet('<h1>🤝 오늘 약속</h1><div class="sub">' + (A.all ? '오늘 약속 ' + A.all + '곳을 다 챙겼어요 👏' : '오늘은 잡힌 약속이 없어요') + '</div>' + misGapHtml(m) + (A.all ? '' : '<button type="button" class="btn g" onclick="HOME_V2.close();go(\'mycal\')">📅 달력에서 약속 보기</button>')); return; }
       /* ✅ 판 X596 — 사장님 말씀 (2026-11-28) 「오늘 할일에서는 <b>완료를 칠 수가 없는데</b>」.
          ⚠ <b>재어 보니 미션 다섯 중 이 칸만 완료 단추가 0개였습니다</b>(나머지 넷은 체크판
            칸이 있어 「✓ 했어요」 가 섭니다). MIS 표에서 이 칸만 ck 가 없고, 이 가지가
@@ -1196,7 +1274,7 @@
          ★ 단계는 <b>안 바꿉니다</b> — 단계를 올리는 것은 「🤝 만났어요」 가 할 일입니다.
            여기서 올리면 안 만나고 미룬 약속도 PC 로 올라갑니다 (1번). 그래서 두 단추를
            나란히 둡니다 — 「만났어요」 는 단계까지, 「다녀왔어요」 는 오늘 표시만. */
-      sheet('<h1>🤝 오늘 약속</h1><div class="sub">만나면 「🤝 만났어요」(단계까지) · 그 밖은 「✓ 다녀왔어요」(오늘 표시만)</div>' + misJvHtml(m) +
+      sheet('<h1>🤝 오늘 약속</h1><div class="sub">만나면 「🤝 만났어요」(단계까지) · 그 밖은 「✓ 다녀왔어요」(오늘 표시만)</div>' + misGapHtml(m) + misJvHtml(m) +
         /* 옷은 <b>있는 것</b>을 씁니다 — 바로 아래 체크줄과 같은 칸입니다 (새 CSS 0줄) */
         /* 🎯 판 X599 — 줄을 짓는 곳을 <b>misItems 하나</b>로 모았습니다 (5번). 달력(hmSteps)과
            배정 줄(AR.db) 양쪽 약속을 합치되 이름+시각이 같으면 한 줄입니다 — 여태 달력 쪽만
@@ -1211,7 +1289,7 @@
        체크판 칸(「✓ 했어요」)은 <b>그 아래 그대로</b> 둡니다 — 없애지 않습니다 (6번). */
     var IT = T(function () { return misItems(m); }, []) || [];
     var h = '<h1>' + m.e + ' ' + E(m.t) + '</h1><div class="sub">' +
-      (IT.length ? '오늘 ' + IT.length + '건 — 한 줄씩 그 자리에서 끝내세요 · 다 하면 아래 「✓ 했어요」' : '끝내면 「✓ 했어요」 — 실행 체크판에도 같이 담겨요') + '</div>' +
+      (IT.length ? '오늘 ' + IT.length + '건 — 한 줄씩 그 자리에서 끝내세요 · 다 하면 아래 「✓ 했어요」' : '끝내면 「✓ 했어요」 — 실행 체크판에도 같이 담겨요') + '</div>' + misGapHtml(m) +
       (IT.length ? misItemsHtml(IT, 0, i) : '') + misJvHtml(m) + '<div class="list" style="margin-top:12px;padding:0">' + m.ck.map(function (id) {
       var c = ckItem(id), on = !!ck[id];
       return '<div class="mis-s"><div class="mis-s1"><span class="e">' + (on ? '✅' : '⬜') + '</span><div><b>' + E(c.t) + '</b>' + (c.d ? '<small>' + E(c.d) + '</small>' : '') + '</div></div><div class="mis-s2">' +
@@ -1403,12 +1481,12 @@
     if (A.err) return (GPC = { st: 'err', err: String(A.err), G: [], n: 0 });
     if (A.db == null) return (GPC = { st: 'wait', G: [], n: 0 });          /* arLoad 가 읽기 전에 AR.db = null */
     var w = who(), seen = {}, n = 0;
-    var mine = (A.db || []).filter(function (r) { return r && r.id && (!w || r.who === w) && !String(r.closed || '').trim() && r.stage !== '거절'; });
+    var mine = (A.db || []).filter(function (r) { return gapLive(r) && (!w || r.who === w); });
     var G = GAP.map(function (q) {
       var L = mine.filter(function (r) { return T(function () { return q[4](r); }, false); });
       L.forEach(function (r) { if (!seen['d' + r.id]) { seen['d' + r.id] = 1; n++; } });
       return { k: q[0], e: q[1], t: q[2], why: q[3], L: L.map(function (r) {
-        return { id: r.id, nm: nameOf({ t: r.name || '' }), lab: r.stage || '—', go: 'HOME_V2.crm(\'' + Q(r.id) + '\',\'\')' }; }) };
+        return { id: r.id, nm: nameOf({ t: r.name || '' }), sk: stmKeyOf(r.stage), lab: r.stage || '—', go: 'HOME_V2.crm(\'' + Q(r.id) + '\',\'\')' }; }) };
     });
     /* 👵 기고객 (판 X682) */
     var C = cliRows(), nv = {};
@@ -1418,12 +1496,30 @@
         var L = C.filter(function (c) { return T(function () { return q[4](c, nv); }, false); });
         L.forEach(function (c) { if (!seen['c' + c.id]) { seen['c' + c.id] = 1; n++; } });
         return { k: q[0], e: q[1], t: q[2], why: q[3], L: L.map(function (c) {
-          return { id: c.id, nm: nameOf({ t: T(function () { return g.cmName(c); }, '') || c.name_masked || '' }), lab: '기고객', go: 'HOME_V2.close();osOpenClient(\'' + Q(c.id) + '\')' }; }) };
+          return { id: c.id, nm: nameOf({ t: T(function () { return g.cmName(c); }, '') || c.name_masked || '' }), sk: 'cs', lab: '기고객', go: 'HOME_V2.close();osOpenClient(\'' + Q(c.id) + '\')' }; }) };
       }));
     }
     var cerr = T(function () { return g.OSC.err; }, '') || '';
     G = G.filter(function (x) { return x.L.length; });
     return (GPC = { st: 'ok', G: G, n: n, all: mine.length, cerr: cerr ? String(cerr) : '' });
+  }
+  /* 👥 <b>팀원 한 분의 고객 정보 빈칸</b> — 판 X691 · 사장님 고름 (2026-12-03) 「지점장 팀 명단 줄」.
+     지점장 화면(📊 우리 팀 한눈에 · ☀️ 팀 아침 점검)에서 팀원마다 「⚠ 고객 정보 빈칸 N분」 한 줄 — 누가 정리가 안 됐는지 한눈에.
+     ★ 자는 위 GAP 표 하나 — 내 오늘 화면 빈칸과 같은 칸 · 같은 거름(gapLive: 닫힘 · 거절 뺌) (5번).
+     ★ 배정 DB(AR.db) 만 셉니다 — 고객 365일 명단(OSC.list)은 내 것만 읽어 와서(osMineOnly) 팀원 기고객 빈칸은 <b>모릅니다</b> → 안 셈 (1번).
+     ★ 못 읽었으면(AR 없음 · 오류 · 읽기 전) null — 「0분」 이라고 안 적습니다. 한 분이 두 칸 비어도 1분. 저장 없음 · 서버 안 부름. */
+  function gapLive(r) { return !!(r && r.id && !String(r.closed || '').trim() && r.stage !== '거절'); }
+  function infoGapOf(id) {
+    var A = T(function () { return g.AR; }, null);
+    if (!id || !A || A.err || A.db == null) return null;
+    var c = {}, n = 0;
+    (A.db || []).forEach(function (r) {
+      if (!gapLive(r) || r.who !== id) return;
+      var hit = 0;
+      GAP.forEach(function (q) { if (T(function () { return q[4](r); }, false)) { c[q[0]] = (c[q[0]] || 0) + 1; hit = 1; } });
+      n += hit;
+    });
+    return { n: n, c: GAP.filter(function (q) { return c[q[0]]; }).map(function (q) { return { k: q[0], e: q[1], t: q[2], n: c[q[0]] }; }) };
   }
   function jvGapTxt(Gp) {
     if (Gp.st === 'err') return '⚠ 고객 정보를 못 읽었어요 — 자비스가 못 모았어요';
@@ -1438,6 +1534,10 @@
     var ce = Gp.cerr ? '<div class="jvgap w"><b>고객 365일 명단을 못 읽었어요</b><p>' + E(Gp.cerr) + ' — 그래서 기고객 빈칸은 못 셌어요.</p></div>' : '';   /* 판 X682 */
     if (!Gp.n) return ce;
     var h = ce + '<div class="jvgap" id="hv2Gap"><b>⚠ 고객 정보 정리가 안 됐어요 — ' + Gp.n + '명</b><p>칸이 비어 있으면 자비스가 그분을 오늘 미션에 못 넣어요. 이름을 누르면 고객 창이 열려요 — 「고치기」 에서 채우면 이 줄에서 빠져요.</p>';
+    /* 판 X683 — 단계별로 가른 수 · 누르면 오늘 화면 「지금 이분」 이 그 단계로 좁혀지고 빈칸 묶음이 섭니다 */
+    var K = STM.map(function (m) { return { m: m, n: stmGap(m.k).length }; }).filter(function (x) { return x.n; });
+    if (K.length) h += '<div class="gpk"><small>오늘 단계별로</small>' + K.map(function (x) {
+      return '<button type="button" onclick="HOME_V2.stmGo(\'' + x.m.k + '\')">' + x.m.e + ' ' + E(x.m.t) + ' ' + x.n + '</button>'; }).join('') + '</div>';
     Gp.G.forEach(function (q) {
       var open = !!JVO.more['gap_' + q.k], S = open ? q.L : q.L.slice(0, 5);
       h += '<div class="jvg"><div class="jvg-h">' + q.e + ' ' + E(q.t) + ' <small>' + q.L.length + '명 · ' + E(q.why) + '</small></div>' +
@@ -1893,9 +1993,10 @@
          판 X658)을 그대로 지납니다. 여기서 또 줄 세우면 전체와 좁힌 쪽의 차례가
          갈려, 같은 분이 자리를 옮겨 다닙니다 (5번).
        ★ 「✕ 전체」 로 언제든 풉니다 — 감추는 것이 아니라 좁히는 것입니다 (6번). */
-    var fm = STM_F ? stmOf(STM_F) : null, off = [];
+    var fm = STM_F ? stmOf(STM_F) : null, off = [], gpL = [];
     if (fm) {
       off = T(function () { return stmOff(fm, L); }, []) || [];
+      gpL = T(function () { return stmGap(fm.k); }, []) || [];   /* 판 X683 — 그 단계 고객 정보 빈칸 */
       list = lightOrd(T(function () { return stmRows(fm, L); }, []) || []);
     }
     var h = '<div class="qhd"><b>지금 이분</b><span>' +
@@ -1905,7 +2006,8 @@
     if (!list.length) {
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
         (fm ? E(fm.t) + ' 는 오늘 목록에서 다 챙겼어요' : '오늘 볼 분을 다 챙겼어요') + '</div>';
-      if (fm && off.length) h += T(function () { return stmOffHtml(fm, off); }, '');
+      if (fm && gpL.length) h += T(function () { return stmGapHtml(fm, gpL); }, '');
+    if (fm && off.length) h += T(function () { return stmOffHtml(fm, off); }, '');
       if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
       return h;
     }
@@ -1917,6 +2019,7 @@
       for (var di = 0; di < nd; di++) dh += '<i class="' + (di === 0 ? 'on' : '') + '"></i>';
       h += '<div class="dots" id="hv2Dots">' + dh + '</div>';
     }
+    if (fm && gpL.length) h += T(function () { return stmGapHtml(fm, gpL); }, '');
     if (fm && off.length) h += T(function () { return stmOffHtml(fm, off); }, '');
     if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
     return h;
@@ -3084,6 +3187,12 @@
     stage: stageSheet,
     /* 📋 판 X665 — 단계 이름을 누르면 「지금 이분」 이 그 단계로 좁혀지고 그 자리로 갑니다.
        같은 칸을 다시 누르면 풀립니다(✕ 전체와 같은 길 · 6번). */
+    infoGapOf: infoGapOf,   /* 판 X691 — 지점장 팀 명단 줄(team-v2 · am-v2 가 부름) */
+    /* 판 X683 — 자비스 시트 단계별 칩: 시트를 닫고 그 단계로 좁힌 뒤 빈칸 묶음으로 */
+    stmGo: function (k) {
+      close(); STM_F = k || ''; paint();
+      try { var r = el('hv2StmGap') || el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    },
     stm: function (k) {
       STM_F = (k && STM_F === k) ? '' : (k || '');
       paint();

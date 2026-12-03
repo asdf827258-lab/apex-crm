@@ -49,7 +49,7 @@ function box(opt) {
     AR: opt.ar === false ? { loaded: false } : { loaded: true, db: [
       { id: 'a', who: 'u1', appt: TD + 'T16:30:00', name: '홍갑돌' }, { id: 'b', who: 'u1', appt: TD + 'T14:00:00', name: '임꺽정' },
       { id: 'c', who: 'u3', appt: '2026-11-28T10:00:00', name: '성춘향' }, { id: 'd', who: 'u2', appt: null, name: '변학도' }] },
-    TEAM_V2: { team: () => [{ id: 'me', me: true, nm: '나', tm: '본부' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 12, zero: false },
+    TEAM_V2: { team: () => opt.team || [{ id: 'me', me: true, nm: '나', tm: '본부' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 12, zero: false },
       { id: 'u2', nm: '홍길순', tm: '건우TEAM', call: 0, zero: true }, { id: 'u3', nm: '홍판서', tm: '미은TEAM', call: null, zero: null }] },
     CK_LDR: LDR, ckLoad: sc => (sc === 'day' ? ck : {}), ckToggle: (sc, id) => { said.push(['ck', sc, id]); if (ck[id]) delete ck[id]; else ck[id] = 1; },
     gbMiss: () => [{}, {}], gbScope: () => [],
@@ -145,6 +145,28 @@ console.log('\n[7] 서버 · 저장 · 글씨');
   const px = (code.match(/font-size:(\d+)px/g) || []).map(x => +x.replace(/\D/g, ''));
   is(px.length > 5 && px.every(n => n >= 13), '13px 밑 글씨 없음 — ' + Math.min.apply(null, px) + 'px');
   is(/min-width:28px;height:24px/.test(code) && /\.am2 \.cb\{flex:none;width:44px;height:44px/.test(code) && /\.am2 \.btn\{[^}]*height:52px/.test(code), '누르는 칸 44px 이상(체크 · 단추)');
+}
+
+console.log('\n[8] ⚠ 고객 정보 빈칸 — 팀원 한 줄씩 (판 X691 · 사장님 고름 2026-12-03 「지점장 팀 명단 줄」)');
+{
+  const GP1 = { n: 3, c: [{ k: 'phone', e: '📵', t: '전화번호 없음', n: 2 }, { k: 'appt', e: '📅', t: '약속 날짜 없음', n: 1 }] };
+  const TEAM = [{ id: 'me', me: true, nm: '나', tm: '본부' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 12, zero: false, gp: GP1 },
+    { id: 'u2', nm: '홍길순', tm: '건우TEAM', call: 0, zero: true, gp: { n: 0, c: [] } }, { id: 'u3', nm: '홍판서', tm: '미은TEAM', call: 3, zero: false, gp: { n: 1, c: [{ k: 'dong', e: '🏘', t: '동네 없음', n: 1 }] } }];
+  const B = box({ team: TEAM }); B.g.amV2Open(); let h = html(B);
+  const row = n => (h.split('class="r"').filter(b => b.indexOf('<div class="rn">' + n + '<small>') >= 0)[0] || '').split('</button>')[0];
+  is(/<em class="gp">⚠ 고객 정보 빈칸 3분 — 📵 전화번호 없음 2 · 📅 약속 날짜 없음 1<\/em>/.test(row('홍길동')) && /고객 정보 빈칸 1분 — 🏘 동네 없음 1/.test(row('홍판서')) && !/class="gp"/.test(row('홍길순')),
+    '팀원 줄마다 빨간 한 줄 — 몇 분 · 무슨 칸 몇(빈칸 없는 분은 안 붙음)');
+  is(/class="tt wide" onclick="amV2Q\('gap'\)"><b class="gp">2명<\/b><span>고객 정보 빈칸 있는 팀원 · 모두 4분 — 누르면 많은 분부터<\/span>/.test(h), '넓은 칸 — 빈칸 있는 팀원 2명 · 모두 4분');
+  B.g.amV2Q('gap'); h = html(B);
+  const order = []; h.replace(/<div class="rn">([^<]+)<small>/g, (m, n) => { order.push(n); return m; });
+  is(order.join('|') === '홍길동|홍판서' && /class="tt wide on"/.test(h), '누르면 빈칸 있는 분만 · 많은 분부터 — ' + order.join('|'));
+  const c = B.g.AM_V2.msgText(B.g.AM_V2.team());
+  is(/📋 고객 정보 빈칸: 홍길동 3분 · 홍판서 1분 — 고객 창 「고치기」 에서 채워 주세요/.test(c) && !/홍갑돌|임꺽정|성춘향|변학도|전화번호/.test(c), '카톡 문구 — 팀원 이름 · 분 수만(고객 이름 · 칸 이름 없음)');
+  const N = box({ team: TEAM.map(t => Object.assign({}, t, { gp: null })) }); N.g.amV2Open(); const n = html(N);
+  is(/<b class="">…<\/b><span>고객 정보 빈칸 있는 팀원<\/span>/.test(n) && !/class="gp"/.test(n) && !/고객 정보 빈칸:/.test(N.g.AM_V2.msgText(N.g.AM_V2.team())), '못 읽었으면(gp null) 「…」 — 「0명」 이라 안 적고 카톡 줄도 안 씀(1번)');
+  is(/gp: T\(function \(\) \{ return g\.HOME_V2\.infoGapOf\(id\); \}, null\)/.test(TM) && /t\.gp && t\.gp\.n \? '<em class="gp">⚠ 고객 정보 빈칸 ' \+ t\.gp\.n \+ '분<\/em>'/.test(TM),
+    '📊 우리 팀 한눈에 줄에도 같은 수 — 세는 자는 HOME_V2.infoGapOf 하나(팀 한눈에 → 아침 점검이 그대로 받음)');
+  is(!/infoGapOf|GAP\b/.test(걷기(AM)), '아침 점검은 세지 않고 받기만(새 자 없음)');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 팀 아침 점검은 있던 칸만 읽고, 체크는 실행 체크판 그 칸에 담습니다');
