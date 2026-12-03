@@ -58,7 +58,9 @@ const 쪽 = [
   { 이름: '🎓 TA 훈련',    길: '/app/ta-train.html',
     글: [['출처 링크', /\.tt-src a\{[^}]*min-height:44px/]] },
   { 이름: '✍️ 블로그',     길: '/app/blog.html',
-    글: [['적는 칸 열둘', /input,textarea\{[^}]*min-height:44px/]] },
+    /* 판 X654 — <b>select</b> 를 이 줄에 빠뜨려 겪은 이야기 서랍의 갈래 고르개가
+       19px 로 섰고 이 자가 잡았습니다. 이제 셋이 다 들어가야 통과합니다. */
+    글: [['적는 칸·고르개', /input,textarea,select\{[^}]*min-height:44px/]] },
   { 이름: '🙅 거절 훈련장', 길: '/app/reject-gym.html',
     글: [['출처 링크', /\.rg-src a\{[^}]*min-height:44px/]] }
 ];

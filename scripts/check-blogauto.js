@@ -2011,6 +2011,95 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(gen.noIns2 && gen.cards === 6,
      '  일반 갈래 카드에 <b>보험 그림이 안 섞인다</b> — 8통장·실손과 정액은 안 붙인다 (' + gen.cards + '장)');
 
+  console.log('\n[30] 열세 단계 뼈대 · <b>사진</b> (판 X654 · 사장님 화이트보드 2026-12-03)');
+  is((SRC.match(/const STEPS\s*=/g) || []).length === 1, '  단계표가 <b>한 곳</b>뿐이다 (5번)');
+  /* ★★ 고른 사진이 <b>어디에도 저장되면 안 된다</b> — 간판·얼굴·차 번호가 찍힌다 (3번) */
+  is(!/localStorage\.setItem\([^)]*PHOTOS|PHOTOS[^\n]*localStorage/.test(SRC),
+     '  ★★ 고른 사진을 <b>localStorage 에 안 담는다</b>');
+  is(!/JSON\.stringify\(\{rows:[^}]*PHOTOS/.test(SRC) && !/photos:/.test(SRC),
+     '  ★★ save() 에도 <b>안 싣는다</b> — 새로 고치면 사라지는 것이 맞다');
+  const wb = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    setMix('일반'); S.perweek = 7; plan();
+    const i = todayAt();
+    const bare = t => String(t).replace(/<\/?b>/g, '');
+
+    /* ① 열세 단계가 다 있고 번호가 1~13 */
+    out.n = STEPS.length;
+    out.nums = STEPS.map(x => x.n).join(',');
+    out.allHow = STEPS.every(x => x.t && x.how);
+    /* ② 갈래마다 서는 단계가 다르다 — 보험 글에 「맛 평가」 가 서면 안 된다 */
+    out.place = stepsFor('place').length;
+    out.ask   = stepsFor('ask').length;
+    out.askNoFood = stepsFor('ask').every(x => x.on !== 'place');
+    out.placeAll  = stepsFor('place').map(x => x.n).join(',');
+
+    /* ③ 주문서에 실린다 — 화이트보드의 못 세 개가 글자로 */
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'○○동 칼국수집', src:'다녀온 곳' };
+    const u = bare(userPrompt(S.rows[i]));
+    out.rode   = /글 뼈대 — 이 차례를 빠짐없이/.test(u);
+    out.title  = /검색창에 실제로 칠 말/.test(u) && /아무도 안 치는 말/.test(u);
+    out.sub    = /제목과 겹치지 않는 말/.test(u);
+    out.noBad  = /「맛없다」 는 쓰지 않는다/.test(u);
+    out.hours  = /영업시간·브레이크타임·라스트오더/.test(u);
+    out.again  = /또 갈 것인지/.test(u);
+    out.close  = /오늘 내용이 유익하셨다면 서이추·공감·댓글 부탁드립니다/.test(u);
+    out.noNum  = /번호를 글에 적지 않는다/.test(u);
+    /* ★ 인사·아이스브레이킹이 <b>한 줄</b>로 묶여 있나 — 안 묶으면 「무른 도입은 실패」 와 부딪힌다 */
+    out.short  = /인사[\s\S]{0,120}한 줄/.test(u) && /바로 다음 문단이 장면/.test(u);
+    /* ④ 보험 글에는 맛·위치 단계가 안 실린다 */
+    S.rows[i].kind = 'ask'; S.rows[i].seed = { kind:'ask', title:'질문', src:'상담' };
+    const ua = bare(userPrompt(S.rows[i]));
+    out.askClean = !/맛없다/.test(ua) && !/라스트오더/.test(ua) && /글 뼈대/.test(ua);
+
+    /* ⑤ 사진 — 자리를 시키고, 세고, 끼우고, 안 고르면 뺀다 */
+    out.ask10 = /열 자리 이상/.test(ua);                    /* 일반·고객 갈래는 열 자리 */
+    out.name  = /사진1」 처럼 적으면/.test(ua);
+    out.noLazy= /사진으로 때울 수 있다고 <b>글을 줄이지 않는다<\/b>/.test(userPrompt(S.rows[i]));
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    S.rows[i].out = '## 본문\n글입니다.\n\n[사진: 가게 외부 간판]\n\n[사진: 칼국수 한 그릇]\n';
+    out.slots = photoSlots(packText(i));
+    out.box   = (() => { S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]); return true; })();
+    /* 사진을 손으로 끼워 본다 — 파일 고르기는 바깥 일이라 여기서는 결과만 잰다 */
+    Object.keys(PHOTOS).forEach(k => delete PHOTOS[k]);
+    out.goneAll = phGone(packText(i), {}).length;
+    PHOTOS['가게 외부 간판'] = { u:'data:image/jpeg;base64,AA', w:1280, h:853 };
+    out.gone1 = phGone(packText(i), {}).length;
+    const seen = md2html(packText(i), false, {});
+    const paste = md2html(packText(i), true, {});
+    out.screenBox = (seen.match(/사진을 넣으세요/g) || []).length;
+    out.pasteBox  = (paste.match(/사진을 넣으세요/g) || []).length;
+    out.pasteImg  = (paste.match(/data:image\/jpeg/g) || []).length;
+    out.w = PHOTO_W;
+    Object.keys(PHOTOS).forEach(k => delete PHOTOS[k]);
+    return out;
+  });
+  is(wb.n === 13 && wb.nums === '1,2,3,4,5,6,7,8,9,10,11,12,13' && wb.allHow,
+     '  단계가 <b>열셋</b>이고 저마다 무엇·어떻게가 달려 있다');
+  is(wb.place === 13 && wb.ask === 8 && wb.askNoFood,
+     '  <b>다녀온 곳은 열셋 전부</b>, 보험 글은 ' + wb.ask + '단계 — 위치·메뉴·맛 평가는 안 선다');
+  is(wb.rode && wb.noNum, '  주문서에 <b>차례가 실리고</b>, 번호는 글에 안 적게 시킨다');
+  is(wb.title, '  ★ 제목은 <b>검색창에 칠 말</b>로 — 「나만 아는 ○○」 는 막는다');
+  is(wb.sub, '  서브제목은 <b>제목과 안 겹치게</b>');
+  is(wb.noBad, '  ★ <b>「맛없다」 는 안 쓴다</b> — 사장님 규칙. 안 맞으면 내 입맛으로 적는다');
+  is(wb.hours, '  위치에 <b>영업시간·브레이크타임·라스트오더</b>까지 적게 시킨다');
+  is(wb.again && wb.close, '  재방문 의사와 <b>「서이추·공감·댓글」</b> 한 줄로 닫는다');
+  is(wb.short,
+     '  ★ 인사·아이스브레이킹을 <b>한 줄로</b> 묶었다 — 안 묶으면 「무른 도입은 실패」 와 부딪힌다');
+  is(wb.askClean, '  보험 글 주문서에는 <b>맛·라스트오더가 안 실린다</b> — 없는 단계를 억지로 안 준다 (8번)');
+  is(wb.ask10 && wb.name && wb.noLazy,
+     '  사진을 <b>열 자리 이상</b> 시키고, 이름을 「사진1」 로 적지 말라고, 사진으로 글을 줄이지 말라고 시킨다');
+  is(wb.slots.length === 2 && wb.slots[0] === '가게 외부 간판',
+     '  <b>[사진: …] 자리를 읽어 낸다</b> (' + wb.slots.join(' / ') + ')');
+  is(wb.goneAll === 2 && wb.gone1 === 1,
+     '  안 고르신 자리를 <b>빠질 자리로 센다</b> — 하나 고르면 하나로 줄어든다');
+  is(wb.screenBox === 1 && wb.pasteBox === 0 && wb.pasteImg === 1,
+     '  ★★ 화면에는 빈 자리가 서고, <b>붙여넣기에는 고른 사진만</b> 간다 — 「넣으세요」 가 네이버에 붙으면 안 된다');
+  is(wb.w === 1280, '  사진을 <b>긴 변 ' + wb.w + 'px</b> 으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
+
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
   await browser.close(); srv.close();
