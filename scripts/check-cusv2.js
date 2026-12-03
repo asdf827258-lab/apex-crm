@@ -64,7 +64,7 @@ function box(store, opt) {
     ccMsgText: () => '[ccMsg] 고객님 안녕하세요',
     HM_TAMSG: { list: x => (x && x.k === 'touch' ? ['m1'] : []), text: (k, x, ch) => '안부 ' + k + '·' + ch, area: () => '' },
     MST_TOUCH: [{ ic: '🧾', t: '청구', why: '받을 돈', say: '영수증' }, { ic: '💳', t: '보험료 잘 빠지는지', why: '미납', say: '이번 달도' }], OS: { profile: { name: '홍판서' } },
-    TA_MSG: { MSG: [{ k: 'ok', t: '만남 승낙' }, { k: 'eve', t: '전날 확인' }, { k: 'go', t: '당일 출발' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'later', t: '결정 보류 1주 후' }, { k: 'signed', t: '계약 감사' }],
+    TA_MSG: { MSG: [{ k: 'ok', t: '만남 승낙' }, { k: 'eve', t: '전날 확인' }, { k: 'go', t: '당일 출발' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'report', t: '분석표 전달' }, { k: 'later', t: '결정 보류 1주 후' }, { k: 'signed', t: '계약 감사' }],
       textFor: (k, f, ch) => '[' + k + '] ' + f.c + '님 · ' + (f.me || '') + ' · ' + ch },
     localStorage: ls, navigator: { webdriver: !!opt.robot }, document: doc, setTimeout: f => { Q.push(f); return 0; }, toast: () => {},
     osEsc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
@@ -136,9 +136,8 @@ is(/cusLog/.test(IX + OTHER), 'cusLog(통화 + 접촉 한 줄기)가 앱에 있�
 const sheets = (IX.match(/var CUW_SHEETS=\[[^\n]*/) || [''])[0];
 is(/\['base'/.test(sheets) && /\['stage'/.test(sheets), '부르는 고치기 화면 base · stage 가 CUW_SHEETS 에 있다');
 const tabs = (IX.match(/var CUS_TABS=\[[^\n]*/) || [''])[0];
-is(['cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0) && /var CUS_TAB_OLD={[^
-]*talk:'sum'/.test(IX),
-  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X710 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
+is(['cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0) && IX.indexOf("var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov',talk:'sum'}") >= 0,
+  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X711 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
 
 console.log('\n[6] 「＋ 적기」 가 데려가는 칸이 있다');
 const F = (sc.match(/cusV2Jump\(\\'([A-Za-z]+)\\'\)/g) || []).map(s => s.match(/\\'([A-Za-z]+)\\'/)[1]);
@@ -512,6 +511,26 @@ console.log('\n[16] 👤 배정 DB 의 실명을 자동으로 (판 X585)');
     cliWhoPaint: () => {}, osRenderList: () => {}, cmRealOf: () => '', cmRealSet: () => {}, cmDbRealOf: c => (c.id === 'c1' ? '홍길동' : ''), AR: { loaded: true } });
   g.cusV2ListPaint([{ id: 'c1', name_masked: '홍*동' }, { id: 'c2', name_masked: '홍*순' }], '');
   is(/가린 이름만 있는 분 1명/.test(B.els.oscList.innerHTML), '실명 한 번에 적기 띠는 DB 에서도 못 찾은 분만 셈');
+}
+
+console.log('\n[X711] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장분석 자료만들기 → 💬 이어서 연락 (사장님 말씀 2026-12-03)');
+{
+  const B = box({}, { stage: 'AP' }); const h = paint(B);
+  is(!/8통장/.test(h) && /<b>아는 것<\/b><small>\d+ \/ 9칸/.test(h), '「아는 것」 에서 「8통장 진단」 칸이 빠짐(아홉 칸) — 붙여 둔 값은 안 지움');
+  const t = B.g.CUS_V2.baTouch();
+  is(/💬 이 자료로 이어서 연락/.test(t) && /cusV2Msg\('report'\)">📑 분석표 전달 카톡/.test(t) && /cusV2Msg\('later'\)">⏳ 1주 뒤 여쭤보기/.test(t) && /📅 다음 연락 잡기/.test(t),
+    '보장분석 자료 칸 밑 — 📑 분석표 전달 · ⏳ 1주 뒤 · 📅 다음 연락');
+  B.g.__msgLog = []; B.g.cusV2Msg('report'); const o = B.g.__msgLog[0] || { items: [] };
+  is(o.items[0] && o.items[0].k === 'report' && o.items[0].text('kakao') === '[report] 홍*동님 · 홍판서 · kakao' && o.items.length > 1,
+    '「📑 분석표 전달」 → 보내기 화면 맨 앞이 TA 스크립트 「분석표 전달」 글(여정 오늘 칸이 아니어도) · 나머지 글도 그대로');
+  const N = box({}, { stage: 'AP', noMsg: 1 }); paint(N);
+  const tn = N.g.CUS_V2.baTouch();
+  is(!/cusV2Msg/.test(tn) && /📅 다음 연락 잡기/.test(tn), '보내기 화면(msg-v2.js)이 없는 판이면 다음 연락만');
+  const ba = IX.slice(IX.indexOf('function oscBaHtml(){'), IX.indexOf('function oscBaPaint(){'));
+  is((ba.match(/📝 보장분석 자료만들기/g) || []).length === 2 && !/보장분석 전&후 만들기<\/button>/.test(ba) && /CUS_V2\.baTouch\(\)/.test(ba),
+    '고객 창 보장 탭 단추 이름 「보장분석 전&후 만들기」 → 「📝 보장분석 자료만들기」 · 이어서 연락 줄은 cus-v2 한 곳');
+  const bs = SRC.slice(SRC.indexOf('function baTouch'), SRC.indexOf('/* 고객 화면 칸 — 오늘 보낼 만한 글'));
+  is(bs.length > 50 && !/localStorage|\.from\(|\.rpc\(/.test(bs), '저장 없음 · 서버 안 부름');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 고객 화면은 예전 고객 창을 안 깨고 시안 차례로 섭니다');

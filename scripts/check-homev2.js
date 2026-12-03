@@ -1560,5 +1560,38 @@ console.log('\n[X709] 🎁 지금 이분 — 추천 상품 + 짧은 멘트 · �
   is(/onSent/.test(SRC.slice(SRC.indexOf('function prodSend'), SRC.indexOf('function askHtml'))) && !/localStorage|\.from\(/.test(SRC.slice(SRC.indexOf('function prodSay'), SRC.indexOf('function askHtml'))), '보냈어요 = 이분 끝(hmQfin, 있던 보내기 화면 그대로) · 새 저장 없음');
 }
 
+console.log('\n[X711] 🗓 이번 주 — 한 달 연락 계획을 미리 깔아 둠 · 매일 아침 다시 정리 (사장님 말씀 2026-12-03)');
+{
+  const pad = n => ('0' + n).slice(-2), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const now = new Date(), td = ymd(now), dow = (now.getDay() + 6) % 7;
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  const later = (dow < 6) ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) : '';
+  const base = { [td]: [{ k: 'appt', t: '홍약속', s: '15:00 · 카페' }] };
+  const plan = { [td]: [{ k: 'plan', t: '홍길동', st: '미접촉' }, { k: 'plan', t: '홍길순', st: 'TA', again: 1 }] };
+  if (later) plan[later] = [{ k: 'plan', t: '홍갑돌', st: '부재' }, { k: 'plan', t: '홍을동', st: 'TA' }, { k: 'plan', t: '홍병동', st: 'TA', again: 1 }];
+  const X = box({ apex_home_v2: '1' }, '', {});
+  let merged = 0;
+  Object.assign(X.g, {
+    mcalItems: () => base, mcalDay: (I, ds) => I[ds] || [], AR: { db: [], loaded: true },
+    CAL_PLAN: { merge: it => { merged++; const o = {}; Object.keys(it).forEach(k => { o[k] = it[k].slice(); }); Object.keys(plan).forEach(k => { o[k] = (o[k] || []).concat(plan[k]); }); return o; } }
+  });
+  X.g.HOME_V2.apply(dyn(X));
+  const wk = () => { const h = X.els.hv2.innerHTML, a = h.indexOf('id="hv2Week"'); return a < 0 ? '' : h.slice(a, h.indexOf('class="row2"', a)); };
+  let w = wk();
+  const wn = (later && later <= ymd(sun) ? 5 : 2), mn = 2 + (later && later.slice(0, 7) === td.slice(0, 7) ? 3 : 0);
+  is(merged > 0 && new RegExp('🗓 <b>연락 계획 미리 깔아 뒀어요</b> — 이번 주 ' + wn + '분 · 이번 달 남은 ' + mn + '분').test(w) && /☀️ 매일 아침 어제 연락 결과\(단계 · 연락일\)대로 다시 짜요/.test(w),
+    '이번 주 칸 머리 — 달력과 같은 계획(CAL_PLAN.merge)으로 이번 주 · 이번 달 몇 분 · 「매일 아침 다시 짜요」 ← ' + w.slice(0, 200));
+  is(/<small>2분<\/small><\/button>/.test(w), '날짜 밑에 그날 계획 몇 분');
+  is(/class="tl wkpl"><span class="t">계획<\/span><span class="x">🗓 2분 — 첫 연락 1 · 다시 1 · 위 「지금 이분」 차례 그대로/.test(w) && /15:00/.test(w),
+    '오늘 고르면 — 약속은 그대로 · 계획 한 줄(첫 연락 · 다시 · 지금 이분과 같은 차례)');
+  is(base[td].length === 1 && !base[td].some(z => z.k === 'plan'), '달력 원본(mcalItems)은 안 고침 — 오늘 목록이 두 겹이 안 됨');
+  X.g.AR.loaded = false; merged = 0; X.g.HOME_V2.paint(); w = wk();
+  is(merged === 0 && !/연락 계획 미리/.test(w), '배정 DB 를 아직 못 읽었으면 계획을 안 셈(읽으러 가며 달력을 다시 그리지 않게)');
+  delete X.g.CAL_PLAN; X.g.AR.loaded = true; X.g.HOME_V2.paint(); w = wk();
+  is(/15:00/.test(w) && !/연락 계획 미리/.test(w), 'cal-plan.js 가 없는 판이면 예전 그대로');
+  const wsrc = SRC.slice(SRC.indexOf('function wkPlan'), SRC.indexOf('/* 영업 한 바퀴'));
+  is(!/localStorage|\.from\(|\.rpc\(/.test(wsrc), '저장 없음 · 서버 안 부름');
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
 process.exit(bad ? 1 : 0);
