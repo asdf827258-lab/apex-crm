@@ -1,0 +1,96 @@
+/* check-fintoc — 재무설계 계산기 「모든 메뉴 목차 · 토스 테마」 (이름에 toss 를 안 씁니다 — 토스페이먼츠와 부딪힘 · S09) — 재무설계 계산기가 「토스 테마 · 모든 메뉴 목차」 로 서나 (판 X706)
+
+   사장님 말씀 (2026-12-03) 「하 진짜 끝까지 별론데, 그냥 아예 너가 재무설계 계산기 모든 메뉴를 목차로 토스테마로 따와,,
+   전혀 신경쓰지말고 디자인을」. 판 X701(A · PB 대시보드 — 남색 · 금 · 아이보리, 위에 네 단계 띠)을 토스 옷으로 바꿨습니다.
+
+   재는 것
+     [1] 색 (정적) — finToss 블록이 finV2 뒤에 있다(뒤에 와야 이깁니다) · 값은 pb-theme.css :root.pb-toss 한 곳 · 두 계산기가 같은 옷 ·
+         글자로 쓰는 토큰이 흰 바탕과 회색 바탕 모두 4.5 이상
+     [2] 목차 (1440) — 메뉴가 왼쪽 숫자 옆 한 기둥(고정 · 화면 높이) · 칸이 전부 그 기둥 안에 보이고 44px 이상 ·
+         본문이 기둥과 안 겹친다 · 지금 칸은 옅은 파랑 바탕 · 바탕 회색(#F2F4F6) · 카드 흰 바탕 둥근 24 · 영어 머리(card-tag) 없음
+     [3] 폰 (390) — 메뉴 접기(tbm-shut)가 목차 모양 규칙에 지지 않는다(★ 처음 만들 때 실제로 졌습니다 — 접어도 열네 줄이 다 펴져 있었음) ·
+         펴면 목록이 선다 · 옆으로 넘치지 않는다
+     [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
+   ⚠ 바깥을 한 번도 안 부릅니다. */
+const path = require('path'), fs = require('fs');
+const ROOT = path.join(__dirname, '..');
+const bad = [];
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad.push(m); };
+const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
+
+console.log('[1] 색 (정적)');
+const v2 = FIN.indexOf('<style id="finV2">'), tz = FIN.indexOf('<style id="finToss">');
+is(tz > 0, '토스 블록(finToss)이 있다');
+is(tz > v2, '토스 블록이 A 틀(finV2) 뒤에 온다 — 앞에 오면 집니다');
+const PB = fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8');
+const NC = fs.readFileSync(path.join(ROOT, 'app/재무설계/계산기.html'), 'utf8');
+const pt = PB.indexOf(':root.pb-toss{'), blk = pt > 0 ? PB.slice(pt, PB.indexOf('}', pt)) : '';
+is(pt > 0, '토스 값은 pb-theme.css 의 :root.pb-toss 한 곳(5번)');
+is(/<html[^>]*class="[^"]*\bpb-toss\b/.test(FIN) && /<html[^>]*class="[^"]*\bpb-toss\b/.test(NC), '두 계산기(옛 창 · 새 창)가 같은 토스 옷을 입는다(html class="pb-toss")');
+const tok = n => { const m = blk.match(new RegExp('--pb-' + n + ':\\s*(#[0-9A-Fa-f]{6})')); return m ? m[1] : null; };
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const GREY = lum('#F2F4F6');
+['ink', 'ink2', 'sub', 'mute', 'navy', 'goldT', 'pos', 'warn', 'neg'].forEach(n => {
+  const h = tok(n); const r = h ? 1.05 / (lum(h) + .05) : 0, g = h ? (GREY + .05) / (lum(h) + .05) : 0;
+  is(h && r >= 4.5 && g >= 4.5, `글자 토큰 --pb-${n} ${h || '없음'} — 흰 바탕 ${r.toFixed(2)} · 회색 바탕 ${g.toFixed(2)} (둘 다 4.5 이상)`);
+});
+is(/--pb-ivory:\s*#F2F4F6/i.test(blk), '바탕은 토스 회색 #F2F4F6');
+const fb = tz > 0 ? FIN.slice(tz, FIN.indexOf('</style>', tz)) : '';
+is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스 블록이 색 값을 따로 정하지 않는다(값은 pb-theme.css)');
+
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { is(false, 'playwright 가 없습니다'); return done(); }
+  const b = await chromium.launch(), errs = [];
+  const open = async (vp, sample, init) => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => errs.push(e.message));
+    await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+    if (init) await p.addInitScript(init);
+    await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
+    if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500); } return p; };
+
+  console.log('[2] 목차 (1440)');
+  let p = await open({ width: 1440, height: 900 }, true);
+  const d = await p.evaluate(() => {
+    const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
+    const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
+      .map(t => (t.textContent || '').trim().slice(0, 10));
+    const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
+    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card');
+    const tag = document.querySelector('.tab-pane.on .card-tag');
+    return { pos: cs.position, left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), n: tabs.length, out,
+      paneL: Math.round(pane.left), onBg: on ? getComputedStyle(on).backgroundColor : '', bodyBg: getComputedStyle(document.body).backgroundColor,
+      cardBg: card ? getComputedStyle(card).backgroundColor : '', cardR: card ? getComputedStyle(card).borderTopLeftRadius : '',
+      tagShown: !!(tag && tag.offsetParent) };
+  });
+  is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
+  is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
+  is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
+  is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
+  is(d.bodyBg === 'rgb(242, 244, 246)', `바탕 토스 회색 — ${d.bodyBg}`);
+  is(d.cardBg === 'rgb(255, 255, 255)' && d.cardR === '24px', `카드 흰 바탕 · 둥근 24 — ${d.cardBg} · ${d.cardR}`);
+  is(!d.tagShown, '카드 영어 머리(card-tag)가 안 보인다');
+  await p.close();
+
+  console.log('[3] 폰 (390)');
+  p = await open({ width: 390, height: 844 }, true, () => { try { localStorage.setItem('apex_fin_tbm_v1', '1'); } catch (e) {} });
+  const ph = await p.evaluate(() => ({ shut: document.body.classList.contains('tbm-shut'),
+    g: getComputedStyle(document.querySelector('.top-tab-grid')).display, sw: document.documentElement.scrollWidth }));
+  is(ph.shut && ph.g === 'none', `접힌 메뉴는 정말 접힌다 — tbm-shut ${ph.shut} · display ${ph.g}`);
+  is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
+  await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
+  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
+    return { g: getComputedStyle(document.querySelector('.top-tab-grid')).display, vis: t.filter(x => x.offsetParent && x.getBoundingClientRect().height >= 44).length, n: t.length }; });
+  is(op.g !== 'none' && op.vis === op.n && op.n >= 11, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
+  await p.close();
+
+  console.log('[4] 빈 계산기');
+  p = await open({ width: 1440, height: 900 }, false);
+  const em = await p.evaluate(() => ({ e: document.body.classList.contains('fin-empty'), g: getComputedStyle(document.querySelector('.top-tab-grid')).display }));
+  is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
+  await p.close();
+
+  is(errs.length === 0, '페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
+  await b.close(); done();
+})();
+function done() { console.log(bad.length ? `\n✗ ${bad.length}가지 어긋남` : '\n✓ 토스 목차 그대로'); process.exit(bad.length ? 1 : 0); }

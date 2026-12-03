@@ -16,6 +16,22 @@
   --pb-unk:#5A616D; --pb-unkF:#B9BEC6; --pb-unkL:#F1F2F4;
   --pb-slate:#8C97A8;
 }
+/* ── 판 X706 · 토스 옷 — <html class="pb-toss"> 인 창만 (두 계산기 · 사장님 말씀 2026-12-03 「재무설계 계산기 모든 메뉴를 목차로 토스테마로」).
+   발표 덱 · 고객 덱은 그대로 C 입니다. 같은 이름(--pb-*)에 값만 토스 — 그리는 코드는 한 글자도 안 바뀝니다(5번).
+   ★ 글자로 쓰는 값은 흰 바탕 4.5 이상 · 회색 바탕(#F2F4F6) 위 옅은 글씨도 4.5 이상(mute #5F6B7A = 흰 5.4 · 회색 4.9).
+     그래서 글자 파랑은 #1B64DA(5.4), 토스 채움 파랑 #3182F6(3.6)은 --ft-blue 로 <b>채움 · 선</b>에만 씁니다. */
+:root.pb-toss{
+  --pb-ivory:#F2F4F6; --pb-card:#FFFFFF; --pb-ink:#191F28; --pb-ink2:#333D4B; --pb-sub:#4E5968; --pb-mute:#5F6B7A;
+  --pb-line:#E5E8EB; --pb-line2:#F2F4F6;
+  --pb-navy:#1B64DA; --pb-navy2:#1957C2; --pb-navyF:#64A8FF; --pb-navyL:#E8F3FF;
+  --pb-gold:#3182F6; --pb-goldT:#1B64DA; --pb-goldL:#E8F3FF;
+  --pb-pos:#037A50; --pb-posF:#03B26C; --pb-posL:#F0FAF6;
+  --pb-warn:#A35400; --pb-warnF:#FE9800; --pb-warnL:#FFF3E0;
+  --pb-neg:#D22030; --pb-negF:#F04452; --pb-negL:#FFEEEE;
+  --pb-unk:#4E5968; --pb-unkF:#B0B8C1; --pb-unkL:#F2F4F6;
+  --pb-slate:#8B95A1;
+  --ft-blue:#3182F6; --ft-g50:#F9FAFB; --ft-g100:#F2F4F6; --ft-g200:#E5E8EB; --ft-g400:#B0B8C1;
+}
 
 /* ── 판 X698 · 그림 색도 테마 C — 발표 덱 · 계산기 그림(apex-tracks · apex-fp10 · 옛 계산기 SVG)은 토스 색을 속성으로 적습니다.
    SVG 속성(fill="#…")은 CSS 가 이기므로 여기 한 곳에서 남색 · 금 · 뜻 색으로 바꿔 입힙니다. 그림 그리는 코드는 그대로입니다(5번 — 색은 이 파일 하나). */

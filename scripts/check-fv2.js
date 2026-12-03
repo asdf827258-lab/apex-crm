@@ -48,14 +48,17 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');
     const ch = document.querySelector('.tab-pane.on .fst-say .tz-char');
     return { rows: ['s_age', 's_rage', 's_gross', 's_food'].every(row), title: (document.getElementById('fv2Title') || {}).textContent,
-      four: grps.length === 4 && grps.every(g => Math.abs(g.top - grps[0].top) < 2) && grps[0].left < grps[1].left && grps[2].left < grps[3].left,
+      /* 판 X706 — 네 단계가 위 띠에 나란히(A) 또는 왼쪽 목차에 위에서 아래로(토스) — 어느 쪽이든 넷이 차례대로 */
+      four: grps.length === 4 && ((grps.every(g => Math.abs(g.top - grps[0].top) < 2) && grps[0].left < grps[1].left && grps[2].left < grps[3].left) ||
+        (grps[0].top < grps[1].top && grps[1].top < grps[2].top && grps[2].top < grps[3].top)),
+      onRow: getComputedStyle(document.querySelector('.top-tab-grid .report-tab.on')).backgroundColor,
       hidden: tabs.filter(t => !t.offsetParent || t.getBoundingClientRect().width === 0).length, n: tabs.length,
       onBg: getComputedStyle(on).backgroundColor, sayPx: say ? parseFloat(getComputedStyle(say).fontSize) : 0, char: ch ? getComputedStyle(ch).display : 'none' }; });
   is(r.rows, '왼쪽 숫자 칸 — 이름과 숫자가 한 줄(이름 왼쪽 · 숫자 오른쪽)');
   is(r.title === '홍길동님 재무설계', '머리가 누구의 재무설계인지 말한다 — 「' + r.title + '」');
-  is(r.four, '네 단계 지도가 나란히 넷');
+  is(r.four, '네 단계가 차례대로 넷(위 띠에 나란히 · 또는 왼쪽 목차에 위에서 아래로 — 판 X706)');
   is(r.n >= 12 && r.hidden === 0, `지도 칸 ${r.n}개가 전부 보인다(숨긴 칸 ${r.hidden})`);
-  is(r.onBg === 'rgb(14, 35, 64)', '지금 단계 칸만 남색 — ' + r.onBg);
+  is(r.onBg === 'rgb(14, 35, 64)' || r.onRow === 'rgb(232, 243, 255)', '지금 칸이 눈에 띈다 — 단계 남색(A) ' + r.onBg + ' · 또는 칸 옅은 파랑(토스 · 판 X706) ' + r.onRow);
   is(r.sayPx >= 24, `결론 한 줄 글자 ${r.sayPx}px (24 이상)`);
   is(r.char === 'none', '결론 줄에 캐릭터 그림이 없다');
 

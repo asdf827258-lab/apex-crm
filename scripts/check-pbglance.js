@@ -44,10 +44,16 @@ is(/function finPbRoot\(/.test(FIN) && (FIN.match(/\+= ?finPbRoot\(\)/g) || []).
   console.log('[1] 메뉴 · 첫 화면');
   const p = await open('finance.html');
   await p.evaluate(() => finSample()); await p.waitForTimeout(600);
-  const m = await p.evaluate(() => { const t = document.querySelector('.report-topbar'), k = document.querySelector('#tab-dashboard .mb, .mb');
-    return { pos: getComputedStyle(t).position, h: Math.round(t.getBoundingClientRect().height), kpi: k ? Math.round(k.getBoundingClientRect().bottom) : 9999 }; });
-  is(m.pos !== 'sticky' && m.pos !== 'fixed', '컴퓨터에서 메뉴 머리띠가 따라 내려오지 않는다 — ' + m.pos);
-  is(m.h <= 260, `메뉴 머리띠 높이 ${m.h}px (260 이하 · 전에는 380)`);
+  const m = await p.evaluate(() => { const t = document.querySelector('.report-topbar'), k = document.querySelector('#tab-dashboard .mb, .mb'), r = t.getBoundingClientRect();
+    const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
+    return { pos: getComputedStyle(t).position, h: Math.round(r.height), w: Math.round(r.width), side: r.width <= 300 && r.right <= pane.left + 1, kpi: k ? Math.round(k.getBoundingClientRect().bottom) : 9999 }; });
+  /* 판 X706 — 사장님 말씀 「모든 메뉴를 목차로 토스테마로」 로 메뉴가 <b>위 머리띠</b>에서 <b>왼쪽 목차 기둥</b>으로 옮겨 갔습니다.
+     이 자가 막던 것은 「메뉴가 본문 위를 덮고 따라 내려와 첫 화면을 먹는 것」 입니다 — 옆 기둥은 본문 위를 안 덮으므로 그 뜻을 그대로 잽니다 */
+  if (m.side) is(true, `메뉴가 본문 옆 목차 기둥(${m.w}px) — 본문 위를 덮지 않는다(판 X706)`);
+  else {
+    is(m.pos !== 'sticky' && m.pos !== 'fixed', '컴퓨터에서 메뉴 머리띠가 따라 내려오지 않는다 — ' + m.pos);
+    is(m.h <= 260, `메뉴 머리띠 높이 ${m.h}px (260 이하 · 전에는 380)`);
+  }
   is(m.kpi <= 900, `종합 대시보드 한눈 숫자 칸이 첫 화면 안에 선다 — 아래 끝 ${m.kpi}px`);
   const ph = await open('finance.html', { width: 390, height: 844 });
   is(await ph.evaluate(() => getComputedStyle(document.querySelector('.report-topbar')).position) === 'sticky', '폰에서는 머리띠가 그대로 붙어 있다(고객정보 입력 단추)');
