@@ -178,12 +178,19 @@
     여기서 옛 값을 되돌려 둡니다 — 한 마디만 주시면 여기도 갈아입힙니다.
     ★ 규칙을 두 벌로 만들지 않습니다. <b>토큰 한 벌만 바꿔 끼웁니다</b> (5번) —
       바로 윗줄의 글자 계단이 쓰던 그 방법입니다. 값은 판 X693 까지 쓰던 그것입니다. */
- --e-ora:var(--e-ora-d);--e-ora-p:var(--e-ora-d);--e-ora-d:var(--e-ora-d);
- --e-ink:var(--e-ink);--e-ink2:var(--e-sub);--e-sub:var(--e-sub);--e-mute:var(--e-mute);
- --e-bg:var(--e-tint2);--e-panel:var(--e-tint2);--e-line:var(--e-tint2);--e-line2:var(--e-tint2);
- --e-tint:var(--e-tint2);--e-tint2:var(--e-tint2);
- --rd:var(--e-ora-d);--rd2:var(--e-tint2);--gr:var(--e-sub);--gr2:var(--e-tint2);
- --or:var(--e-ora-d);--or2:var(--e-tint2);--pu:var(--e-ora-d);--pu2:var(--e-tint2);--gd:var(--e-ora-d); }
+ /* ⚠⚠ 판 X694 · <b>여기를 제 손으로 한 번 깨뜨렸습니다.</b> 날색을 쓸어 담을 때
+    「.show 가 적힌 줄은 건너뛴다」 고 만 두었는데, 이 블록은 <b>이어지는 줄</b>이라
+    .show 라는 글자가 없어 <b>그대로 쓸렸고</b>, 값이 제 자신을 가리켜(--e-ora:var(--e-ora))
+    고객 화면 색이 <b>빈 값</b>이 됐습니다. check-baed 의 [4] 가 잡았습니다 —
+    자를 먼저 쓴 덕에 고객 앞까지 안 나갔습니다 (8번).
+    같은 일로 <b>.show.deck 의 남색·금색 덧웃</b>도 쓸렸는데, 손대기 전 파일에서
+    그 블록을 통째로 되살렸습니다(14줄). 아래 넷줄은 <b>판 X693 까지 쓰던 값 그대로</b>입니다. */
+ --e-ora:#3182F6;--e-ora-p:#1B64DA;--e-ora-l:#93C5FD;--e-ora-ll:#BFDBFE;--e-ora-d:#1B64DA;
+ --e-ink:#191F28;--e-ink2:#4E5968;--e-sub:#636C78;--e-mute:#8B95A1;
+ --e-bg:#F2F4F6;--e-panel:#F1F3F5;--e-line:#E5E8EB;--e-line2:#E5E8EB;--e-card:#FFFFFF;
+ --e-tint:#E8F3FF;--e-tint2:#F8FAFC;
+ --rd:#DC2626;--rd2:#FEF2F2;--gr:#0F766E;--gr2:#ECFDF5;
+ --or:#B45309;--or2:#FFFBEB;--pu:#7C3AED;--pu2:#F5F3FF;--gd:#B99A3A; }
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
  background:var(--bg);color:var(--nv);font-size:var(--t5);line-height:1.6;-webkit-font-smoothing:antialiased;
@@ -1348,21 +1355,21 @@ tr.stmore td{text-align:center;background:var(--e-tint2);padding:6px}
 /* flex:none 이 없으면 무대가 <b>눌린다</b> — .deck-fit 이 flex 라
    1280 이 화면 폭에 맞춰 1220 으로 줄어들고, 그러면 16:9 가 아니다. */
 .show.deck{width:1280px;height:720px;flex:none;max-width:none;margin:0;padding:0;
- border:0;border-radius:0;overflow:hidden;position:relative;
+ border:0;border-radius:20px;overflow:hidden;position:relative;
  transform-origin:top left;box-shadow:0 18px 50px rgba(15,22,32,.13);
  font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
  /* 테마 색을 <b>변수로</b> 갈아 끼운다 — 막대·강조·왼쪽 띠가 한꺼번에 따라온다.
     자리마다 색을 다시 적으면 한 군데를 빠뜨린다 (5번).
     판 X315 — 무대 전체를 <b>보험 자산 운용보고서</b>(ba-report.html)와 같은 남색 · 금색 ·
     상아색으로 (사장님 말씀 「머지해 바꿔줘」 — 나머지 파란 장도). 만들기 화면은 토스 파랑 그대로. */
- --dkb:var(--e-ink);--dkb2:var(--e-ora-d);--dkm:var(--e-ora-d);--dkg:var(--e-tint2);--gd:var(--e-ora-d);
- --bl:var(--e-ora-d);--blt:var(--e-ora-d);--bl2:var(--e-tint2);
+ --dkb:#0F1A2C;--dkb2:#2A5BD7;--dkm:#B08D57;--dkg:#FBF9F4;--gd:#B08D57;
+ --bl:#2A5BD7;--blt:#2A5BD7;--bl2:#EEF2FB;
 }
 /* 오른쪽 위 <b>흰 알약</b> — 무대에 <b>한 번만</b> 단다. 장마다 달면
    장을 늘릴 때 빠뜨린다. 글은 무대가 들고 있다(data-badge). */
 .show.deck::after{content:attr(data-badge);position:absolute;right:0;top:40px;z-index:4;
- background:var(--dkb);color:var(--e-ora-l);font-size:15px;font-weight:700;letter-spacing:var(--ls4);
- padding:8px 26px 8px 22px;border-radius:0;
+ background:var(--dkb);color:#E2C27D;font-size:15px;font-weight:700;letter-spacing:var(--ls4);
+ padding:8px 26px 8px 22px;border-radius:99px 0 0 99px;
  box-shadow:0 3px 12px rgba(9,20,40,.18);white-space:nowrap}
 .deck-fit{display:flex;align-items:flex-start;justify-content:center;overflow:hidden;
  height:calc(100vh - 232px);min-height:360px}
@@ -1378,12 +1385,12 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .show.deck>section.cur>h3{display:block;padding:44px var(--pad) 20px;
  margin:0 calc(var(--pad)*-1) 20px;
  background-color:#fff;background-repeat:no-repeat;background-position:0 0;background-size:100% 5px;
- background-image:linear-gradient(90deg,var(--e-ink) 0 78%,var(--e-ora-d) 78% 100%);
- border-bottom:1px solid var(--e-tint2);
+ background-image:linear-gradient(90deg,#0F1A2C 0 78%,#B08D57 78% 100%);
+ border-bottom:1px solid #E7E0D2;
  color:var(--dkb);font-size:35px;font-weight:700;letter-spacing:var(--ls1);line-height:1.24}
 .show.deck>section.cur>h3::before{content:var(--no,'');font-weight:800;margin-right:13px;color:#B08D57}
 .show.deck>section.cur>h3 small{display:block;font-size:16px;font-weight:500;
- color:var(--e-sub);margin-top:7px;letter-spacing:var(--ls3)}
+ color:#6B7684;margin-top:7px;letter-spacing:var(--ls3)}
 /* 본문 — 가운데를 다 쓴다 */
 .show.deck>section.cur{font-size:17px;line-height:1.7}
 /* 설계사용 설명(.sd)은 <b>안 세운다</b> — 아래 「읽는 말」이 같은 것을
@@ -1400,7 +1407,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
    그 표지를 그대로 띄우고(.hdrep — 4대 위험 고리 · 보유 담보 · 더 받는 돈),
    아직 아무것도 안 적혔으면 아래 글 표지가 같은 색으로 선다 (0 을 그리지 않는다 — 1번). */
 .show.deck>#sHd.cur{justify-content:center;align-items:flex-start;border:0;
- padding:0 84px 92px;background:radial-gradient(1100px 620px at 82% 18%,var(--e-sub) 0%,var(--e-ink) 58%,var(--e-ink) 100%)}
+ padding:0 84px 92px;background:radial-gradient(1100px 620px at 82% 18%,#24365A 0%,#0F1A2C 58%,#0A1220 100%)}
 .show.deck>#sHd.cur>*,.show.deck>#sEnd.cur>*,.show.deck>#sToc.cur>*{margin-left:0;margin-right:0}
 /* 금색 테 한 줄 — 보고서 표지와 같은 자리 */
 .show.deck>#sHd.cur::before{content:'';position:absolute;inset:16px;border:1px solid rgba(201,168,106,.32);z-index:0;pointer-events:none}
@@ -1410,7 +1417,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  letter-spacing:var(--ls1);font-weight:800;max-width:760px}
 .show.deck>#sHd.cur h1 span{display:block;color:#E2C27D}
 .show.deck>#sHd.cur p{display:inline-block;font-size:17px;font-weight:600;color:#D9E0EA;
- background:none;border:1px solid rgba(201,168,106,.45);border-radius:0;padding:10px 22px;letter-spacing:var(--ls3)}
+ background:none;border:1px solid rgba(201,168,106,.45);border-radius:99px;padding:10px 22px;letter-spacing:var(--ls3)}
 .show.deck>#sHd.cur p b{color:#E2C27D}
 /* 칸 셋 — 이 종이가 무엇을 담고 있는지. <b>무대에서만</b> 세운다. */
 .hdks,.hdrep{display:none}
@@ -1429,7 +1436,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .show.deck>#sHd.cur .hdk b.no{color:#AEB9CA}
 /* 보고서 표지를 <b>그대로</b> 띄운다 — 손을 대지 않는 그림(넘기기는 바깥 무대가 한다) */
 .show.deck>#sHd.cur .hdrep{display:block;position:absolute;inset:0;width:100%;height:100%;
- border:0;margin:0;z-index:5;pointer-events:none;background:var(--e-ink)}
+ border:0;margin:0;z-index:5;pointer-events:none;background:#0F1A2C}
 .show.deck>#sHd.cur:has(>.hdrep)::before{display:none}   /* 금색 테는 보고서 표지가 들고 있다 — 두 겹이 안 되게 */
 .show.deck:has(>#sHd.cur)::after{display:none}   /* 오른쪽 위 흰 알약 — 표지에서는 걷는다 */
 @media print{.hdrep{display:none!important}}
@@ -1941,8 +1948,8 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .show.deck>#sClose.cur .nxt{padding-top:10px;padding-bottom:10px}
 .czs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:9px}
 .czs4>div{background:var(--dkb,var(--e-ink));border-radius:0;padding:7px 13px;color:#fff}
-.czs4 span{display:block;font-size:12.5px;font-weight:700;color:var(--e-ora-l)}
-.czs4 b{font-size:16px;font-weight:800;color:var(--e-line);white-space:nowrap}.czs4 b i{font-style:normal;margin:0 5px}.czs4 b em{font-style:normal;color:#fff}.czs4 b em.o{color:var(--e-ora-l)}
+.czs4 span{display:block;font-size:12.5px;font-weight:700;color:#C9A86A}
+.czs4 b{font-size:16px;font-weight:800;color:#AEB9CA;white-space:nowrap}.czs4 b i{font-style:normal;margin:0 5px}.czs4 b em{font-style:normal;color:#fff}.czs4 b em.o{color:#E2C27D}
 /* 📄 최종 보고서 (판 X319) — 화면에는 안 보이고, 뽑을 때만 이것만 선다 */
 #finalRep{display:none}
 @media print{
@@ -1951,9 +1958,9 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  body.frpOn{background:#fff!important}
 }
 /* 판 X578 — 최종 보고서 쪽 틀: 남색 테 + 안쪽 금색 실선 + 네 귀퉁이 금색 꺾쇠. 한 틀 = 한 쪽 */
-#finalRep .frpw{position:relative;box-sizing:border-box;height:277mm;padding:9mm 10mm 7mm;border:1.4px solid var(--e-ink);overflow:hidden;break-after:page;page-break-after:always;background:#fff}
+#finalRep .frpw{position:relative;box-sizing:border-box;height:277mm;padding:9mm 10mm 7mm;border:1.4px solid #0F1A2C;overflow:hidden;break-after:page;page-break-after:always;background:#fff}
 #finalRep .frpw:last-child{break-after:auto;page-break-after:auto}
-#finalRep .frpw::before{content:'';position:absolute;inset:2mm;border:.8px solid var(--e-ora-l);pointer-events:none}
+#finalRep .frpw::before{content:'';position:absolute;inset:2mm;border:.8px solid #C9A86A;pointer-events:none}
 #finalRep .frpw::after{content:'';position:absolute;inset:.9mm;pointer-events:none;background:
  linear-gradient(var(--e-ora-d),var(--e-ora-d)) left top/9mm 2px no-repeat,linear-gradient(var(--e-ora-d),var(--e-ora-d)) left top/2px 9mm no-repeat,
  linear-gradient(var(--e-ora-d),var(--e-ora-d)) right top/9mm 2px no-repeat,linear-gradient(var(--e-ora-d),var(--e-ora-d)) right top/2px 9mm no-repeat,
@@ -1962,38 +1969,38 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 #finalRep .frpw.long{height:auto;min-height:277mm;overflow:visible}
 #finalRep .frpw>.frpg{break-after:auto;page-break-after:auto;min-height:0}
 .showctl .prgh{flex-basis:100%;font-size:14px;font-weight:800;color:var(--nv,#191F28);margin:6px 0 -2px}
-#finalRep,#frImg{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:var(--e-ink);letter-spacing:var(--ls4);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#finalRep,#frImg{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:#191F28;letter-spacing:var(--ls4);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .frpg{position:relative;break-after:page;page-break-after:always;min-height:272mm;padding:0 0 12mm}
 .frpg:last-child{break-after:auto;page-break-after:auto}
-.frh{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--e-sub);border-bottom:2px solid var(--e-ink);padding-bottom:4px;margin-bottom:10px}
-.frpg>h2{font-size:21px;font-weight:800;color:var(--e-ink);margin:4px 0 10px;letter-spacing:var(--ls2)}
+.frh{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#8A6D3B;border-bottom:2px solid #0F1A2C;padding-bottom:4px;margin-bottom:10px}
+.frpg>h2{font-size:21px;font-weight:800;color:#0F1A2C;margin:4px 0 10px;letter-spacing:var(--ls2)}
 .frpg>h2 em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:0;background:var(--e-ink);color:var(--e-ora-l);font-size:15px;margin-right:9px;vertical-align:2px}
-.frpg>h2 small{display:block;font-size:12px;font-weight:600;color:var(--e-sub);margin-top:3px;letter-spacing:var(--ls6)}
-.frf{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:10px;color:var(--e-mute);border-top:1px solid var(--e-tint2);padding-top:4px}
-.frf b{color:var(--e-ink)}
-.frpg h4{font-size:14px;font-weight:800;color:var(--e-ink);margin:14px 0 6px}
-.frn{font-size:11.5px;color:var(--e-sub);line-height:1.5;margin:8px 0 0}
+.frpg>h2 small{display:block;font-size:12px;font-weight:600;color:#68737F;margin-top:3px;letter-spacing:var(--ls6)}
+.frf{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:10px;color:#8B95A1;border-top:1px solid #E7E0D2;padding-top:4px}
+.frf b{color:#0F1A2C}
+.frpg h4{font-size:14px;font-weight:800;color:#0F1A2C;margin:14px 0 6px}
+.frn{font-size:11.5px;color:#68737F;line-height:1.5;margin:8px 0 0}
 .frcv{background:var(--e-ink);background-image:radial-gradient(700px 300px at 85% 10%,var(--e-sub) 0%,var(--e-ink) 60%,var(--e-ink) 100%);border-radius:0;padding:18px 22px;margin-bottom:12px;color:#fff}
 .frcv p{margin:0;font-size:11px;font-weight:700;letter-spacing:var(--lsw);color:var(--e-ora-l)}
 .frcv h1{margin:6px 0 12px;font-size:34px;font-weight:800;letter-spacing:var(--ls1)}.frcv h1 span{color:var(--e-ora-l)}
 .frcv table{border-collapse:collapse;font-size:12.5px}.frcv th{color:var(--e-ora-l);text-align:left;font-weight:700;padding:3px 14px 3px 0}.frcv td{padding:3px 26px 3px 0;color:#fff}
 #finalRep .czs4,#frImg .czs4{grid-template-columns:repeat(2,minmax(0,1fr))}
-#finalRep .czs4>div,#frImg .czs4>div{padding:8px 14px;background:var(--e-ink)}
+#finalRep .czs4>div,#frImg .czs4>div{padding:8px 14px;background:#0F1A2C}
 .frt{width:100%;border-collapse:collapse;font-size:12.5px;break-inside:avoid}
-.frt th{background:var(--e-tint2);color:var(--e-sub);font-weight:700;text-align:left;padding:6px 8px;border-bottom:2px solid var(--e-ink)}
-.frt td{padding:6px 8px;border-bottom:1px solid var(--e-tint2);vertical-align:top;line-height:1.4}
-.frt .r,.frg .r{color:var(--e-ora-d);font-weight:700}.frt .o{color:var(--e-ora-d);font-weight:700}.frt .n{color:var(--e-mute)}
+.frt th{background:#F6F1E7;color:#68737F;font-weight:700;text-align:left;padding:6px 8px;border-bottom:2px solid #0F1A2C}
+.frt td{padding:6px 8px;border-bottom:1px solid #E7E0D2;vertical-align:top;line-height:1.4}
+.frt .r,.frg .r{color:#E5484D;font-weight:700}.frt .o{color:#0F9D6E;font-weight:700}.frt .n{color:#8B95A1}
 .frp2{border:1px solid var(--e-tint2);border-radius:0;padding:8px 12px;margin-bottom:8px;break-inside:avoid}
-.frph{font-size:13.5px;margin-bottom:5px}.frph b{color:var(--e-ink)}
+.frph{font-size:13.5px;margin-bottom:5px}.frph b{color:#0F1A2C}
 .frph .tg{font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:0;padding:0 8px;margin-left:6px}
-.frph .tg.keep{color:var(--e-sub)}.frph .tg.endo{color:var(--e-ora-d)}.frph .tg.cancel{color:var(--e-ora-d)}.frph .tg.new{color:var(--e-ora-d)}
+.frph .tg.keep{color:#4E5968}.frph .tg.endo{color:#B08D57}.frph .tg.cancel{color:#E5484D}.frph .tg.new{color:#0F9D6E}
 .frpc span{display:inline-block;font-size:11.5px;font-weight:600;background:var(--e-tint2);border-radius:0;padding:2px 7px;margin:0 4px 4px 0}
-.frpc span b{color:var(--e-ora-d)}.frpc span.x{background:var(--e-tint2);text-decoration:line-through;color:var(--e-mute)}.frpc span.x b{color:var(--e-ora-d)}.frpc span.n{background:var(--e-tint2);color:var(--e-mute)}
+.frpc span b{color:#2A5BD7}.frpc span.x{background:#FDECEC;text-decoration:line-through;color:#8B95A1}.frpc span.x b{color:#E5484D}.frpc span.n{background:#F2F4F6;color:#8B95A1}
 .frgw{column-count:2;column-gap:12px}
 .frg{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:9px;break-inside:avoid}
-.frg th{background:var(--e-ink);color:#fff;font-weight:700;text-align:right;padding:4px 6px;font-size:11px}.frg th:first-child{text-align:left;color:var(--e-ora-l)}
-.frg td{padding:2.5px 6px;border-bottom:1px solid var(--e-tint2);text-align:right;white-space:nowrap}.frg td:first-child{text-align:left;white-space:normal}
-.frg td i{font-style:normal;font-weight:900}.frg tr.o i{color:var(--e-ora-d)}.frg tr.h i{color:var(--e-ora-d)}.frg tr.x i{color:var(--e-ora-d)}.frg tr.x td:first-child{color:var(--e-ora-d)}
+.frg th{background:#0F1A2C;color:#fff;font-weight:700;text-align:right;padding:4px 6px;font-size:11px}.frg th:first-child{text-align:left;color:#E2C27D}
+.frg td{padding:2.5px 6px;border-bottom:1px solid #EFEAE0;text-align:right;white-space:nowrap}.frg td:first-child{text-align:left;white-space:normal}
+.frg td i{font-style:normal;font-weight:900}.frg tr.o i{color:#0F9D6E}.frg tr.h i{color:#C2730A}.frg tr.x i{color:#E5484D}.frg tr.x td:first-child{color:#B4232A}
 .frm{column-count:2;column-gap:14px}
 .frm>div{break-inside:avoid;font-size:11px;line-height:1.4;color:var(--e-sub);padding:4px 0;border-bottom:1px solid var(--e-tint2)}
 .frm b{display:block;color:var(--e-ink);font-size:12px}
@@ -2048,7 +2055,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .pext>b{color:var(--e-ora-d);margin-right:6px}.pext>span{color:var(--gy2);font-size:12px}
 .pext>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.pext em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--e-tint2);border-radius:0;padding:2px 4px 2px 10px}
 .pext em .mini{min-height:28px;padding:0 8px}
-.frpc span.r{background:var(--e-tint2);color:var(--e-ora-d)}.frpc span.r i{font-style:normal;font-size:10px;color:var(--e-mute)}
+.frpc span.r{background:#EEF2FB;color:#2A4A9B}.frpc span.r i{font-style:normal;font-size:10px;color:#8B95A1}
 .ppw{margin:0 0 8px}.ppt em.dup.add{color:var(--e-sub);background:var(--e-tint2)}.ppt em.dup{font-style:normal;font-size:11.5px;font-weight:800;color:#8A6A2F;background:var(--e-tint2);border-radius:0;padding:0 6px;margin-left:4px}
 .kb.pp{margin-bottom:12px}
 .ppv{border:1px solid var(--ln);border-radius:0;padding:10px 12px;background:#fff;margin-top:8px}
@@ -2163,7 +2170,7 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
    인쇄에 안 섞이고, 「몇 장인가」 를 세는 자리(section 만 센다)도 그대로다. */
 .show:not(.deck) section>h3[data-ic]{align-items:center}
 .show section>h3>.baic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;
- background:var(--bl2);color:var(--blt,var(--e-ora-d));flex:none}
+ background:var(--bl2);color:var(--blt,#1B64DA);flex:none}
 .show.deck>section.cur>h3>.baic{display:inline-flex;vertical-align:-6px;width:44px;height:44px;margin-right:12px;border-radius:13px;
  background:rgba(255,255,255,.18);color:#fff;align-items:center;justify-content:center}
 .show.deck>section.cur>h3>.baic svg{width:26px;height:26px}
@@ -2195,7 +2202,7 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
 .show.deck>section.cur>.say::before,.show.deck>section.cur>.say::after{color:#C9A86A}
 /* 오늘 순서 · 마무리 — 표지와 같은 남색 바탕 + 금색 테 한 줄 (판 X315 · 「+」 격자는 걷음) */
 .show.deck>#sToc.cur,.show.deck>#sEnd.cur{background-color:#0F1A2C;
- background-image:radial-gradient(1100px 620px at 82% 18%,var(--e-sub) 0%,var(--e-ink) 58%,var(--e-ink) 100%)}
+ background-image:radial-gradient(1100px 620px at 82% 18%,#24365A 0%,#0F1A2C 58%,#0A1220 100%)}
 .show.deck>#sToc.cur::before,.show.deck>#sEnd.cur::before{background-image:none;left:16px;right:16px;top:16px;bottom:16px;
  width:auto;height:auto;border:1px solid rgba(201,168,106,.32);pointer-events:none}
 .show.deck>#sToc.cur .tgh{color:#E2C27D;border-bottom-color:rgba(201,168,106,.4)}
@@ -2203,7 +2210,7 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
 .show.deck>#sToc.cur .tocs a b{color:#C9A86A}
 #sHd .say,#sEnd .say,#sToc .say{display:none}
 .show.deck>#sHd.cur .say,.show.deck>#sEnd.cur .say,.show.deck>#sToc.cur .say{display:block;border-top:0;
- background:#fff;color:var(--nv);border-radius:0;border-left:7px solid var(--dkm);
+ background:#fff;color:var(--nv);border-radius:16px;border-left:7px solid var(--dkm);
  padding:18px 24px;margin-top:26px;font-size:22px;line-height:1.5;
  box-shadow:0 6px 22px rgba(5,30,70,.16)}
 .show.deck>#sEnd.cur .say{margin-top:20px;max-width:1000px}
@@ -2279,7 +2286,7 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
 .show.deck>section.cur .nd,.show.deck>section.cur .ev,
 .show.deck>section.cur .pin,.show.deck>section.cur .tjs,
 .show.deck>section.cur .wh1,.show.deck>#s3.cur .talk p{
- border-radius:0;box-shadow:0 3px 14px rgba(12,40,88,.055)}
+ border-radius:14px;box-shadow:0 3px 14px rgba(12,40,88,.055)}
 .show.deck>#s3.cur .talk p:first-child{background:var(--dkb)}
 .show.deck>section.cur .ev .bar{background:#EBEEF2}
 /* 한 장 안에서 커지는 것들 — 무대가 넓으니 시원하게 */
@@ -2429,7 +2436,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
  body:not(.printland) .show.deck>#sEnd.cur::before{display:none!important}
  body:not(.printland) .show.deck>#sHd.cur .hdft{position:static!important;height:auto!important;
   background:none!important;padding:0!important;font-size:11.5px!important;
-  margin-top:7px!important;color:var(--e-mute)!important}
+  margin-top:7px!important;color:#8B95A1!important}
  body:not(.printland) .show.deck>#sHd.cur .hdft b{color:#8B95A1!important}
  body:not(.printland) .show.deck>#sHd.cur .hdft{border-top:0!important}
  body:not(.printland) .show.deck>#sHd.cur h1 span{display:inline!important;color:#191F28!important}
@@ -2440,18 +2447,18 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
  body:not(.printland) .show.deck>#sToc.cur .tocs a{color:#191F28!important;font-size:12px!important;font-weight:700!important}
  body:not(.printland) .show.deck>#sToc.cur .tocs a b{color:#8B95A1!important}
  body:not(.printland) .show.deck>#sToc.cur .tgh{color:#191F28!important;font-size:11px!important;
-  border-bottom-color:var(--e-tint2)!important}
+  border-bottom-color:#E5E8EB!important}
  body:not(.printland) .show.deck>#sToc.cur .tgh em{background:#F1F3F5!important;color:#6B7684!important}
  body:not(.printland) .show.deck>section.cur .fh{font-size:13px!important;color:#6B7684!important;margin-bottom:6px!important}
  body:not(.printland) .show.deck>#sEnd.cur{background:none!important;color:#8B95A1!important}
  body:not(.printland) .show.deck>#sEnd.cur b{color:#6B7684!important}
  body:not(.printland) .show.deck>section.cur>*{margin-left:0!important;margin-right:0!important}
  body:not(.printland) .show.deck>section.cur>h3{font-size:16px!important;background:none!important;
-  color:var(--e-ink)!important;padding:0!important;margin:0 0 6px!important}
+  color:#191F28!important;padding:0!important;margin:0 0 6px!important}
  body:not(.printland) .show.deck>section.cur>h3 small{color:#8B95A1!important}
  body:not(.printland) .show.deck>section.cur>.say, body:not(.printland) .show.deck>#sHd.cur .say, body:not(.printland) .show.deck>#sEnd.cur .say{
   background:none!important;border-left:0!important;box-shadow:none!important;
-  border-top:1px solid var(--e-tint2)!important;border-radius:0!important;padding:9px 0 0!important}
+  border-top:1px solid #E5E8EB!important;border-radius:0!important;padding:9px 0 0!important}
  body:not(.printland) .show.deck>section.cur>h3 small{display:inline!important;font-size:12px!important;margin:0 0 0 8px!important}
  body:not(.printland) .say{font-size:13px!important;padding-top:9px!important;margin-top:10px!important}
  body:not(.printland) .anat{grid-template-columns:1fr 300px 1fr!important}
@@ -4254,7 +4261,7 @@ function scenHtml(){
   h+='<p style="margin-top:12px">여기 값이 <b>시뮬레이션 · 방어력 · 경제활동기</b>에 그대로 쓰입니다.</p><div class="f c2">';
   EVENTS.forEach(function(ev){
     var s=S.scen[ev.k];
-    h+='<div style="border:1px solid var(--ln);border-radius:12px;padding:13px 14px">'+
+    h+='<div style="border:1px solid var(--ln);border-radius:0;padding:13px 14px">'+
       '<div style="font-size:var(--t5,14px);font-weight:800;margin-bottom:9px">'+ev.ic+' '+esc(ev.t)+'</div><div class="f c3">'+
       '<div class="u"><label>기준 치료비</label><input value="'+esc(s.cost)+'" placeholder="미입력" inputmode="decimal" onfocus="this.select()" oninput="setScen(\''+ev.k+'\',\'cost\',this.value)"><i>만원</i></div>'+
       '<div class="u"><label>입원일수</label><input value="'+esc(s.days)+'" placeholder="미입력" inputmode="numeric" onfocus="this.select()" oninput="setScen(\''+ev.k+'\',\'days\',this.value)"><i>일</i></div>'+
@@ -8918,7 +8925,7 @@ var BA_LAND_CSS=
   'body{background:#fff!important}'+
   '#deckWrap{display:block!important;height:auto!important;overflow:visible!important;padding:0!important}'+
   '#deckShow{height:auto!important;width:1280px!important;transform:none!important;'+
-    'margin:0!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important}'+
+    'margin:0!important;overflow:visible!important;box-shadow:none!important;border-radius:0}'+
   '#deckShow::after{display:none!important}'+
   '#deckShow>section{display:flex!important;position:relative!important;'+
     'top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;'+
@@ -9259,7 +9266,7 @@ function baPrintTop(){
   b=document.createElement('base');b.href=location.href;hd.insertBefore(b,hd.firstChild);
   var cs=document.createElement('style');
   cs.textContent='.baPT{position:fixed;right:12px;top:12px;z-index:99999;font:700 16px/1 sans-serif;'+
-    'padding:12px 18px;border-radius:12px;border:0;background:#000000;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}'+
+    'padding:12px 18px;border-radius:0;border:0;background:#000000;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}'+
     '.baPT+.baPT{right:auto;left:12px;background:#fff;color:#000000;border:1px solid #ccd}'+
     '@media print{.baPT{display:none!important}}';
   hd.appendChild(cs);
@@ -10728,7 +10735,7 @@ function toast(msg,ms){
   if(!t){
     t=document.createElement("div"); t.id="baToast";
     t.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);"+
-      "max-width:min(90vw,520px);padding:12px 18px;border-radius:12px;background:#292929;"+
+      "max-width:min(90vw,520px);padding:12px 18px;border-radius:0;background:#292929;"+
       "color:#fff;font-size:var(--t5,14px);line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25);"+
       "z-index:9999;opacity:0;transition:opacity .18s;pointer-events:none;text-align:center";
     document.body.appendChild(t);
@@ -10923,7 +10930,7 @@ function nxCss(){
   var st=document.createElement('style'); st.id='nxCssTag';
   st.textContent=
    '.nx-ok{font-size:var(--t6,13px);font-weight:700;color:#505050;background:#FFF4EC;border:1px solid #E6E6E6;'+
-     'border-radius:12px;padding:10px 12px;line-height:1.6}'+
+     'border-radius:0;padding:10px 12px;line-height:1.6}'+
    '.nx-next{margin-top:12px}';
   document.head.appendChild(st);
 }
