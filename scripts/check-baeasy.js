@@ -143,7 +143,7 @@ const head = (t) => console.log('\n' + t);
     localStorage.clear(); doSample(); go('edit');
     var box = document.getElementById('stBox');
     var rows = box.querySelectorAll('table tr').length, more = box.querySelectorAll('tr.stmore').length, h = document.body.scrollHeight;
-    /* ★ 판 X693 — <b>덮개</b>(위 띠 · 단추 묶음 · 📚 보는 자료 띠 · 말풍선)와
+    /* ★ 판 X695 — <b>덮개</b>(위 띠 · 단추 묶음 · 📚 보는 자료 띠 · 말풍선)와
        <b>적는 칸</b>(#app)을 <b>따로</b> 잽니다. 사장님 말씀 「메뉴 숨기지말고 다
        보여주고」 로 뚜껑을 없애자 늘 서 있는 단추가 여섯 늘어 덮개가 두꺼워졌는데,
        그걸 한 수로 묶어 재면 <b>적는 칸이 길어진 것과 구별이 안 됩니다</b>.
@@ -162,7 +162,7 @@ const head = (t) => console.log('\n' + t);
   is(T.rows < T.all, '처음에는 적힌 담보만 — 표 줄 ' + T.rows + '줄 (담보 ' + T.all + '가지 전부가 아님)');
   is(T.more >= 5, '묶음마다 「빈 담보 N개도 보기」 단추 ' + T.more + '개');
   is(T.rows2 > T.rows && /빈 담보 접기/.test(T.txt), '누르면 그 묶음만 다 펴고 「빈 담보 접기」 로 바뀐다');
-  /* ⚠⚠ <b>선을 9,000 → 9,400px 로 옮겼습니다</b> (판 X693 · 2026-12-03).
+  /* ⚠⚠ <b>선을 9,000 → 9,400px 로 옮겼습니다</b> (판 X695 · 2026-12-03).
      까닭: 사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」 로
      「⋯ 더보기」 뚜껑을 없애자 <b>늘 서 있는 단추가 여섯 늘었고</b>, 묶음마다 이름표를
      달아 갈랐습니다. 그 덮개가 1440px 에서 <b>223px</b> 를 씁니다(재어 보았습니다).
