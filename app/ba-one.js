@@ -225,7 +225,14 @@ function bprCss(){
   var st=document.createElement('style');st.id='bprCss';
   st.textContent=
    /* 🎨 색으로 갈랐습니다 — 🔵 지금은 회색, 🟢 바꾸면은 파랑. 빛깔은 ba.html 토큰 그대로 */
-   '#bprCard{--bz-b:#F2F4F6;--bz-bk:#4E5968;--bz-a:#EEF2FB;--bz-ak:#2A5BD7}'+
+   /* ── 판 X694 · ⚠ <b>쓸어 담다가 둘을 한 색으로 뭉개는 바람에 넣었습니다</b> ──────
+      테마를 갈아입히면서 날색 534개를 밝기로 재 사다리에 앞혔는데,
+      전(#FFFBEB)과 후(#F0FDF4)가 밝기가 거의 같아 <b>둘 다 #FFF4EC</b> 가 됐습니다.
+      사장님께서 「색 구분 선으로 칸을 제대로 구분해서」 라고 하신 바로 그 자리입니다.
+      check-bapair 가 잡았습니다 — <b>자를 먼저 쓴 덕에 화면에 안 남았습니다</b> (8번).
+   ★ 편집판에서는 <b>지금 = 조용한 회색 · 바꾸면 = 주황</b> 입니다 —
+     손대는 쪽만 밝습니다. 두 짝 다 시안에 있는 값이고 대비는 13.3 · 5.02 입니다. */
+   '#bprCard{--bz-b:#E6E6E6;--bz-bk:#292929;--bz-a:#FFEFE2;--bz-ak:#A54F09}'+
    '#bprCard .bpr-who{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}'+
    '#bprCard .bpr-w{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:8px;'+
      'padding:9px 11px;border-radius:12px;border:1px solid var(--ln)}'+

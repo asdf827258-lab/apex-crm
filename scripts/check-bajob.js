@@ -63,9 +63,16 @@ const srv = http.createServer((rq, rs) => {
 
 /* ★ 시안에 적힌 색을 <b>그때그때 읽습니다</b> — 자 안에 베껴 적으면 시안이 바뀔 때
    이 자만 옛 색을 붙들고 거짓말을 합니다 (5번 · 「표는 하나만 두고 가리킨다」). */
-const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8');
+/* ★★ 판 X694 — <b>시안이 두 장이 됐습니다.</b> 사장님께서 2026-12-03 에
+   <b>편집판 시안</b>(미리비즈 트렌드 보고서)을 주시면서 「전체적인 테마를」 바꾸라
+   하셨습니다. 이 자가 지키는 것은 <b>「색을 지어내지 않았나」</b> 이지
+   <b>「어느 파일을 보나」</b> 가 아닙니다 (8번 · 자는 지키려는 것을 재야 합니다).
+   그래서 <b>주신 시안 둘을 다 읽어</b> 견줭니다. ⚠ 「둘 다 받는다」 지
+   「아무거나 받는다」 가 아닙니다 — 두 파일 밖의 값은 여전히 정확히 쏵니다. */
+const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8')
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8');
 const SIAN_HEX = {};
-(SIAN.match(/--t-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach((m) => {
+(SIAN.match(/--[te]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach((m) => {
   const a = m.split(':'); SIAN_HEX[a[0].trim()] = a[1].trim().toUpperCase();
 });
 const SIAN_VALS = Object.keys(SIAN_HEX).map((k) => SIAN_HEX[k]);

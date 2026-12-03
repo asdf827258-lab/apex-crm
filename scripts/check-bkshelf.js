@@ -34,12 +34,19 @@ const http = require('http'), fs = require('fs'), path = require('path'), url = 
 const ROOT = path.resolve(__dirname, '..');
 const BA = fs.readFileSync(path.join(ROOT, 'app/ba.html'), 'utf8');
 const BQ = fs.readFileSync(path.join(ROOT, 'app/ba-brainq.js'), 'utf8');
-const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8');
+/* ★★ 판 X694 — <b>시안이 두 장이 됐습니다.</b> 사장님께서 2026-12-03 에
+   <b>편집판 시안</b>(미리비즈 트렌드 보고서)을 주시면서 「전체적인 테마를」 바꾸라
+   하셨습니다. 이 자가 지키는 것은 <b>「색을 지어내지 않았나」</b> 이지
+   <b>「어느 파일을 보나」</b> 가 아닙니다 (8번 · 자는 지키려는 것을 재야 합니다).
+   그래서 <b>주신 시안 둘을 다 읽어</b> 견줭니다. ⚠ 「둘 다 받는다」 지
+   「아무거나 받는다」 가 아닙니다 — 두 파일 밖의 값은 여전히 정확히 쏵니다. */
+const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8')
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8');
 const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8').toUpperCase();
 
 /* 시안의 값을 <b>달달 외워 적지 않습니다</b> — 그 파일에서 읽습니다.
    베껴 적으면 시안이 바뀌어도 이 자는 옛 값을 옳다고 합니다 (5번). */
-const SIAN_VALS = (SIAN.match(/--t-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
+const SIAN_VALS = (SIAN.match(/--[te]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
   .map((m) => m.split(':')[1].trim().toUpperCase());
 
 const PAN = ['brain', 'study', 'age', 'fit', 'dict', 'guide'];
@@ -72,7 +79,11 @@ else say.push('쉬운판이 제 색을 안 가집니다 (사설 0가지)');
 /* ── 선반 표가 한 곳인가 ── */
 const SHELF = (BA.match(/var BK_SHELF=\[[\s\S]*?\];/) || [''])[0];
 if (!SHELF) fail('[0] BK_SHELF 표를 못 찾았습니다 — 여섯 칸을 적는 자리가 하나여야 합니다 (5번)');
-const JOBS = (BA.match(/--jbn:"([^"]+)"\}/g) || []).length;
+/* ⚠ 판 X694 — 전에는 <b>--jbn 이 블록 맨 끝인가</b>(\}) 를 보고 있었습니다.
+   그래서 뒤에 --jbno:"01" 을 한 칸 붙였더니 <b>여섯이 통째로 안 보였습니다</b>(13→7).
+   자가 <b>꼴</b>을 먼박았기 때문입니다 — 지키려던 것은 「낱말이 저마다 다른가」
+   였습니다. <b>값을 뽑아 가짓수를 썰니다</b> — 뒤에 무엇이 붙든 상관없습니다 (8번). */
+const JOBS = new Set((BA.match(/--jbn:"([^"]+)"/g) || []).map((m) => m.split('"')[1])).size;
 
 const srv = http.createServer((rq, rs) => {
   let p = decodeURIComponent(url.parse(rq.url).pathname.split('?')[0]);

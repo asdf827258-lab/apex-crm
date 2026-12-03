@@ -654,7 +654,7 @@
     var 끝 = r - 1;
     return { xml: X._sheet(out.join(''), { freeze: [1, 머리줄], fit: true, fitH: true, cols: 너비, draw: !!도해,
       /* 탭에 그 묶음 색 · 머리줄에서 거르기 · 「후 − 권장」 칸에 셀 안 막대 */
-      tabColor: String(gp.c || '#3E6FD9').replace('#', '').toUpperCase(),
+      tabColor: String(gp.c || '#505050').replace('#', '').toUpperCase(),
       filter: 'A' + 머리줄 + ':H' + 끝,
       bar: (끝 >= 첫줄 && 모자람) ? ('F' + 첫줄 + ':F' + 끝) : '',
       merge: ['A1:H1', 'A2:H2'], zoom: 90 }),
