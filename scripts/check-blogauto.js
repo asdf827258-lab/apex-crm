@@ -63,6 +63,13 @@ const srv = http.createServer((rq, rs) => {
 });
 
 let bad = 0;
+/* 준법 꼬리글을 <b>알아보는 말은 한 곳</b>에서 정한다 — 여러 자가 저마다 글자를
+   박아 두면 문구를 고칠 때마다 엉뚱한 자들이 깨진다. 실제로 판 X711 에서 표준
+   문구를 넣자 옛 글자를 찾던 자 넷이 한꺼번에 울었다 (5번). */
+const CJ0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/compliance.json'), 'utf8'));
+const TAILMARK = '상품설명서와 약관을 확인';
+const hasTailText = t => String(t).indexOf(TAILMARK) >= 0
+  || /준법 문구를 못 읽었/.test(String(t));
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 
 /* 점검용 가짜 키 — <b>통째로 적어 두지 않는다.</b>
@@ -400,7 +407,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(own.backToDefault, '  되돌리면 다시 기본값이라고 말한다');
   is(SRC.indexOf('26-') < 0 || !/광고심의필\s*['"]?\s*:\s*['"]2[0-9]-\d/.test(SRC),
      '  심의필 번호를 코드에 적어 두지 않았다');
-  is(packed.got.indexOf('세제·한도는') >= 0, '  세금 이야기에는 세제 문구가 더 붙는다');
+  is(packed.got.indexOf('요건 충족 시') >= 0, '  세금 이야기에는 세제 문구가 더 붙는다');
   const blocked = await page.evaluate(async () => {
     let got = 'NONE';
     navigator.clipboard.writeText = t => { got = t; return Promise.resolve(); };
@@ -1953,7 +1960,8 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     const INS  = '## 본문\n실손보험 청구는 서류 한 장에서 막힙니다.\n';
     const put = (k, md) => { S.rows[i].kind = k;
       S.rows[i].seed = { kind:k, title:'ㅇ', src:'ㅇ' }; S.rows[i].out = md; return packText(i); };
-    const hasTail = t => /상담 참고용|광고 심의|준법 문구를 못 읽었/.test(t);
+    const hasTail = t => t.indexOf('상품설명서와 약관을 확인') >= 0
+      || /준법 문구를 못 읽었/.test(t);
     out.foodNo  = !hasTail(put('place', FOOD));          /* 맛집 글 — 안 붙는다 */
     out.freeNo  = !hasTail(put('free',  FOOD));
     out.mixYes  = hasTail(put('place',  FOOD + INS));    /* 돈 말이 섞이면 붙는다 */
@@ -1964,9 +1972,9 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     /* ③ 「아직 기본 문구입니다」 도 <b>같은 자에게</b> 묻는다 (5번) */
     S.rows[i].kind = 'place'; S.rows[i].out = FOOD;
     S.rows[i].guard = guard(FOOD, 'place', S.rows[i]); await show(i);
-    out.warnNo = !/준법 문구가 아직 기본값/.test(document.getElementById('view').innerText);
+    out.warnNo = !/광고심의필 번호가 비어/.test(document.getElementById('view').innerText);
     S.rows[i].out = FOOD + INS; S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]); await show(i);
-    out.warnYes = /준법 문구가 아직 기본값/.test(document.getElementById('view').innerText);
+    out.warnYes = /광고심의필 번호가 비어/.test(document.getElementById('view').innerText);
 
     /* ④ 게이트는 <b>그대로 돈다</b> — 체험단 막는 자는 맛집 글에 더 필요하다 */
     out.ban = guard('## 본문\n체험단으로 제공 받아 작성했습니다.\n', 'place', S.rows[i]).hits.length > 0;
@@ -1995,7 +2003,7 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(gen.both, '  「둘 다」 는 <b>섞어서</b> 세운다');
   is(gen.kept, '  고르개를 바꿔도 <b>써 둔 글은 안 사라진다</b>');
   is(gen.foodNo && gen.freeNo,
-     '  ★★ 돈 이야기가 없는 일반 글에는 <b>준법 꼬리글을 안 붙인다</b> — 맛집 글 끝에 「상담 참고용」 은 말이 안 된다');
+     '  ★★ 돈 이야기가 없는 일반 글에는 <b>준법 꼬리글을 안 붙인다</b> — 맛집 글 끝에 보험 약관 이야기는 말이 안 된다');
   is(gen.mixYes && gen.oneWord,
      '  ★★ 보험·돈 말이 <b>한 마디라도</b> 섞이면 붙인다 — 빼는 쪽이 훨씬 위험하다 (1번·2번)');
   is(gen.insYes && gen.insYes2, '  ★★ <b>보험 갈래는 글 내용과 무관하게 언제나</b> 붙인다');
@@ -2164,6 +2172,71 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  핵심어가 <b>' + kw.kinds + '가지를 넘으면</b> 그렇다고 적는다 — 무엇을 노린 글인지 흐려진다 (세미나 20)');
   is(kw.order && kw.noPin,
      '  주문서는 <b>하나로 좁히라</b>고만 시키고 <b>횟수를 못 박지 않는다</b>');
+
+  console.log('\n[32] 준법 문구 표준 — 숫자를 안 적나 · <b>심의필 번호를 안 지어내나</b> (판 X711 · 사장님 2026-12-03)');
+  const CJ = CJ0;
+  const tail0 = CJ['카드_하단_고정'] || '';
+  /* ★★ 법령에 있는 숫자는 <b>한 개도</b> 없어야 한다 — 시행령이 바뀌면 그 줄이
+     그대로 거짓이 되고, 고객은 종이에 적힌 숫자를 사실로 믿는다 (1번·2번). */
+  const nums = Object.keys(CJ).filter(k => k[0] !== '_' && k !== '발송전_체크리스트')
+    .map(k => String(CJ[k]).match(/\d[\d,]*\s*(?:만원|억|원|세|개월|년|%)/g) || [])
+    .reduce((a, x) => a.concat(x), []);
+  is(nums.length === 0, '  ★★ 준법 문구에 <b>외운 숫자가 한 개도 없다</b> (한도·나이·개월 수 · 2번)'
+     + (nums.length ? ' ← ' + nums.join(' · ') : ''));
+  is(!CJ['광고심의필'],
+     '  ★★ <b>광고심의필 번호를 파일에 안 적었다</b> — 지어 넣으면 받지 않은 심의를 받았다고 말하는 것이다 (1번)');
+  is(!/광고\s*심의\s*전\s*초안/.test(tail0),
+     '  ★ 「광고 심의 전 초안입니다」 가 <b>글에 안 붙는다</b> — 우리끼리 할 말이지 고객이 읽을 말이 아니다');
+  [['상품설명서', '상품설명서와 약관을 확인'], ['심사', '심사 결과에 따릅니다'],
+   ['해약환급금', '해약환급금은 납입하신 보험료보다 적거나 없을 수 있습니다'],
+   ['기존계약 해지', '기존 보험계약을 해지하고 새 계약'], ['청약철회', '청약을 철회할 수 있으며']]
+    .forEach(([t, w]) => is(tail0.indexOf(w) >= 0, '  표준 문구에 <b>' + t + '</b> 가 들어 있다'));
+  is(/요건 충족 시/.test(CJ['세제_문구'] || ''), '  세제 문구가 <b>「요건 충족 시」</b> 로 조건을 건다 (2번)');
+  is(/원금 손실/.test(CJ['투자상품_문구'] || '') && /원금 손실/.test(CJ['달러보험_문구'] || ''),
+     '  투자성·외화 상품은 <b>원금 손실</b>을 말한다');
+
+  const cmp = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    S.perweek = 7; plan();
+    const i = todayAt(); S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'실손 청구', src:'상담에서 받은 질문' };
+    S.rows[i].out = '## 본문\n실손 청구는 서류에서 막힙니다. 보장 내용은 심사 결과에 따릅니다.\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    /* ① 표준 문구가 <b>실제로 글 끝에</b> 붙는다 */
+    const t = packText(i);
+    out.rode = t.indexOf('상품설명서와 약관을 확인') >= 0;
+    /* ② 걸린 말 표에 안 걸린다 — 제 문구가 제 게이트에 걸리면 안 된다 */
+    out.clean = guard(t, 'ask', S.rows[i]).hits.length === 0;
+    /* ③ 심의필 번호 — 없으면 <b>안 찍고</b>, 넣으면 찍는다 */
+    out.noStamp = !/광고심의필/.test(t);
+    out.gam0 = cmpGam();
+    await show(i);
+    out.warn = /광고심의필 번호가 비어/.test(document.getElementById('view').innerText);
+    out.old  = /아직 기본값|견본입니다/.test(document.getElementById('view').innerText);
+    out.ok   = S.rows[i].guard.ok === true && !!document.getElementById('cpBtn');
+    localStorage.setItem('apex_blog_comply', JSON.stringify(
+      Object.assign({}, S.comply, { '광고심의필':'26-1234-5678' })));
+    S.comply = null; await comply();
+    out.gam1 = cmpGam();
+    out.stamp = /광고심의필 26-1234-5678/.test(packText(i));
+    await show(i);
+    out.warnGone = !/광고심의필 번호가 비어/.test(document.getElementById('view').innerText);
+    /* ④ 맛집 글에는 여전히 안 붙는다 (판 X652) */
+    S.rows[i].kind = 'place'; S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    S.rows[i].out = '## 본문\n점심에 줄이 길었습니다.\n';
+    out.foodNo = !/상품설명서와 약관을 확인/.test(packText(i));
+    return out;
+  });
+  is(cmp.rode, '  표준 문구가 <b>실제로 글 끝에</b> 붙는다');
+  is(cmp.clean, '  ★ 우리 문구가 <b>우리 게이트에 안 걸린다</b> — 제가 만든 말에 제가 막히면 안 된다');
+  is(cmp.noStamp && !cmp.gam0, '  ★★ 번호가 없으면 <b>아무것도 안 찍는다</b> — 없는 심의를 적지 않는다 (1번)');
+  is(cmp.warn && !cmp.old,
+     '  화면이 <b>「번호가 비어 있습니다」</b> 하나만 말한다 — 「문구가 견본입니다」 는 이제 거짓이라 치웠다');
+  is(cmp.ok, '  <b>막지는 않는다</b> — 복사 단추는 그대로 선다');
+  is(cmp.gam1 === '26-1234-5678' && cmp.stamp && cmp.warnGone,
+     '  번호를 넣으면 <b>글 끝에 찍히고</b> 경고가 사라진다');
+  is(cmp.foodNo, '  맛집 글에는 여전히 <b>안 붙는다</b> (판 X652)');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
