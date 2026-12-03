@@ -18,6 +18,15 @@
      [4] 보여주기 맨 밑 단추 이름이 <b>무엇이 · 어떤 종이로</b> 나오는지 말한다 · 가로가 맨 앞 · 한 장씩 보기가 아니어도 선다
    ⚠ 되돌림 둘 — 위 띠를 window.print() 로 되돌리거나 쪽 맞추기(frFit)를 빼면 운다.           */
 const { chromium } = require('playwright');
+
+/* ⚠ 전에는 <b>'.bar .btn'</b> — 붙박이 위 띠 안에서만 찾았습니다. 판 X712 에서
+   사장님 말씀 「메뉴 숨기지말고 다 보여주고 <b>칸 재배치해</b>」 에 따라 인쇄 단추가
+   「📤 내보내기」 묶음으로 내려가자 「위 띠 <b>없음</b>」 이라며 여섯이 울었습니다 —
+   단추는 더 잘 보이는 자리에 그대로 있는데 말입니다.
+   ★ 지킬 것은 「<b>위 띠 인쇄 단추가 window.print() 가 아니라 가로 인쇄인가</b>」
+     이지 「어느 상자 안에 있나」 가 아닙니다. 그래서 <b>화면에 서 있는 단추 전부</b>에서
+     찾습니다 — 뚜껑에 넣거나 지우면 그대로 웁니다 (8번). */
+
 const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = process.cwd();
@@ -54,7 +63,7 @@ const pdfBox = (buf) => { const m = buf.toString('latin1').match(/\/MediaBox\s*\
   /* 가로 인쇄 한 번 — 만들기 화면에서 위 띠 단추를 누른다 */
   const landOnce = async (pg) => {
     await pg.evaluate(() => { go('edit'); });
-    const btn = await pg.evaluate(() => { var b = [].slice.call(document.querySelectorAll('.bar .btn')).filter(function (x) { return /인쇄/.test(x.textContent) && !/보고서/.test(x.textContent); })[0]; if (b) b.click(); return b ? { t: b.textContent.trim(), on: b.getAttribute('onclick') } : null; });
+    const btn = await pg.evaluate(() => { var b = [].slice.call(document.querySelectorAll('.bar .btn,.bgs .btn')).filter(function (x) { return /인쇄/.test(x.textContent) && !/보고서/.test(x.textContent); })[0]; if (b) b.click(); return b ? { t: b.textContent.trim(), on: b.getAttribute('onclick') } : null; });
     await pg.waitForTimeout(300);
     /* 브라우저가 인쇄 직전에 하는 일(접힌 것 펴기)을 먼저 해 두고 센다 — check-baland 와 같은 순서 */
     await pg.evaluate(() => { try { removeEventListener('afterprint', baAfterPrint); } catch (e) { } printAllOn(); });
@@ -65,7 +74,7 @@ const pdfBox = (buf) => { const m = buf.toString('latin1').match(/\/MediaBox\s*\
 
   head('[1] 위 띠 인쇄 단추는 <가로 인쇄> 다 — window.print() 가 아니다');
   let pg = await open();
-  const top = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.bar .btn')).map(function (b) { return { t: b.textContent.trim(), on: b.getAttribute('onclick') || '' }; }));
+  const top = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.bar .btn,.bgs .btn')).map(function (b) { return { t: b.textContent.trim(), on: b.getAttribute('onclick') || '' }; }));
   const pr = top.filter(b => /인쇄/.test(b.t) && !/보고서/.test(b.t))[0] || {};
   is(/baPrintLand\(\)/.test(pr.on || ''), '위 띠 「' + (pr.t || '없음') + '」 → ' + (pr.on || '—') + ' (만들기 화면을 그대로 찍던 window.print() 가 아니다)');
   is(/가로/.test(pr.t || ''), '이름에 <가로> 라고 적혀 있다');
@@ -134,7 +143,7 @@ const pdfBox = (buf) => { const m = buf.toString('latin1').match(/\/MediaBox\s*\
   head('[되돌림] 위 띠를 window.print() 로 · 쪽 맞추기를 빼면 운다');
   OVR = BA.replace('onclick="baPrintLand()" title="전·후 비교 발표를', 'onclick="window.print()" title="전·후 비교 발표를');
   pg = await open();
-  const r1 = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.bar .btn')).some(function (b) { return /window\.print\(\)/.test(b.getAttribute('onclick') || ''); }));
+  const r1 = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.bar .btn,.bgs .btn')).some(function (b) { return /window\.print\(\)/.test(b.getAttribute('onclick') || ''); }));
   is(OVR !== BA && r1, '① 위 띠가 window.print() 면 [1] 이 운다');
   await pg.close();
   OVR = BA.replace('  frFit(box);     /* 판 X578', '  /* frFit 뺌 */     /* 판 X578');
