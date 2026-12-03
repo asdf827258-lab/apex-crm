@@ -68,6 +68,16 @@ const srv = http.createServer((rq, rs) => {
   const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 110)));
+  /* ★ <b>바깥을 막습니다</b> (check-netblock 이 세는 그 자리) — 점검이 사장님 서버를
+     읽으면 안 됩니다. 막은 것은 <b>끊습니다</b>(abort) — 기다리게 두면 돌 때마다
+     다른 순간을 재게 됩니다.
+     ★ 명조가 <b>실제로 받아지지 않아도</b> 이 자는 제 구실을 합니다 — 재는 것은
+     getComputedStyle 의 <b>적힌 글꼴 목록</b>이지 받았나가 아닙니다. */
+  await pg.route('**://**', (r) => {
+    const u = r.request().url();
+    if (u.indexOf('127.0.0.1:' + port) >= 0 || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+    return r.abort();
+  });
   await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'load' });
   await pg.waitForTimeout(2500);
   /* ⚠ <b>견본을 채우고 재야 합니다.</b> 처음에 빈 화면에서 쟀더니 칸 <b>1곳</b> ·
