@@ -460,6 +460,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .bg .bgx{margin-left:auto;border-style:dashed;color:var(--gy2)}
 .bg .bgx:hover{color:var(--rd);border-color:var(--rd)}
 @media print{.bgs{display:none}}
+.bgs.off{display:none}
 /* ⚠ 폰에서 묶음 넷이 <b>641px</b>(한 줄 195px — 단추가 서너 줄로 접힘)를 먹어
    만들기 화면이 9,406px 가 되었습니다(선 9,000px · check-baeasy). 재어 보고 알았습니다.
    ★ <b>가로 스크롤로 감추지 않습니다</b> — 그것도 숨기는 것입니다(사장님 말씀).
@@ -3393,6 +3394,15 @@ function baTabsPaint(){
   try{
     var _db=document.getElementById('baDocBar');
     if(_db)_db.className='bar2 noprint'+(S.mode==='show'?' off':'');
+    /* ★ 판 X693 — 단추 묶음도 <b>보여주기 때는 접습니다</b>. 안 접었더니 발표
+       무대를 밀어내 폰 가로에서 <b>아래로 380px</b> 가 넘쳤습니다(check-bapres 가
+       잡았습니다). 📚 보는 자료 띠가 접히는 그 까닭과 같습니다 — 고객 앞에서는
+       설계사 도구가 아니라 <b>고객이 볼 것</b>만 서야 합니다 (판 X541).
+       ⚠ 이것은 사장님 말씀 「메뉴 숨기지말고 다 보여주고」 에 어긋나지 않습니다 —
+         <b>숨기는 것이 아니라 발표 무대</b>이고, 돌아오면 그대로 다 섭니다 (6번).
+       ★ 접는 자리를 여기 하나에 모읍니다 — 두 곳에서 각자 모드를 세지 않습니다 (5번). */
+    var _gb=document.getElementById('baGrp');
+    if(_gb)_gb.className='bgs noprint'+(S.mode==='show'?' off':'');
   }catch(eD){}
 }
 function render(){

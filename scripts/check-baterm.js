@@ -102,7 +102,13 @@ const head = (t) => console.log('\n' + t);
 
   head('[6] 💬 요약 한 장 그림');
   is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑에 「요약 한 장 이미지」 단추');
-  is(await pg.evaluate(() => !!document.querySelector('#barMoreBox [onclick*="frImage"]')), '위 띠 「더보기」 에도 단추');
+  /* ⚠ 전에는 <b>「⋯ 더보기」 뚜껑 안</b>에 있나를 봤습니다. 판 X693 에서 사장님 말씀
+     「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을 없앴으므로</b> 이제 그 상자가
+     없습니다. 지킬 것은 「위에서도 그 단추에 닿을 수 있나」 이므로, 이제 <b>뚜껑 없이
+     바로</b> 서 있는지를 봅니다 — 더 센 조건입니다 (8번). */
+  is(await pg.evaluate(() => { const b = document.querySelector('[onclick*="frImage"]');
+    return !!(b && b.offsetParent && !b.closest('.moreBox') && !b.closest('.showctl')); }),
+    '위쪽 「📤 내보내기」 묶음에도 <b>뚜껑 없이</b> 단추가 선다');
   await pg.evaluate(() => frImage());
   let got = false;
   try { await pg.waitForSelector('#frImgBox img', { timeout: 30000 }); got = true; } catch (e) {}

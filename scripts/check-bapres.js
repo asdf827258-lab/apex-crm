@@ -84,7 +84,9 @@ const VPS = [{ n: 'PC 1440×900', w: 1440, h: 900 }, { n: '갤탭 가로 1280×8
     await fr.evaluate(() => { localStorage.clear(); doSample(); S.deck = true; go('show'); window.__raw = 0; BA_PRINT_RAW = function () { window.__raw++; }; });
     await pg.waitForTimeout(300);
     const names = await fr.evaluate(() => [...document.querySelectorAll('.showctl button')].map(b => b.textContent.trim()).filter(t => /^🖨|^📄/.test(t)));
-    const jobs = names.map(n => ({ n, sel: '.showctl button' })).concat([{ n: '🖨 인쇄 (가로)', sel: '.bar button', edit: 1 }]);
+    const jobs = names.map(n => ({ n, sel: '.showctl button' })).concat([/* ⚠ 판 X693 — '.bar button' 만 보다가 인쇄 단추가 「📤 내보내기」 묶음으로
+     내려가자 못 찾았습니다. 화면에 서 있는 단추 전부에서 찾습니다 (8번). */
+      { n: '🖨 인쇄 (가로)', sel: '.bar button,.bgs button', edit: 1 }]);
     const out = [];
     for (const j of jobs) {
       await fr.evaluate((e) => { if (e) go('edit'); else if (S.mode !== 'show') { S.deck = true; go('show'); } }, !!j.edit);
