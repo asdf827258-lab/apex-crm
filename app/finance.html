@@ -2292,6 +2292,18 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico img{ width:22px; height:22px; }
   body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-act.fst-trk .fst-at{ font-size:14px; font-weight:500; color:var(--pb-sub); }
   body .top-tab-grid.fst-on .fst-act.fst-trk{ grid-template-columns:30px minmax(0,1fr); }
+  /* 📽 내 발표 자료 — 목차 맨 위 · 옅은 파랑 판 (판 X708) */
+  body .top-tab-grid.fst-on .fst-my{ display:block; margin:4px 0 6px; padding:12px 4px 6px; background:var(--pb-navyL); border-radius:18px; }
+  body .top-tab-grid.fst-on .fst-my .fst-hd{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:0 10px 6px; }
+  body .top-tab-grid.fst-on .fst-my .fst-hd span{ font-size:15px; font-weight:800; color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-my .fst-hd em{ display:block; font-style:normal; font-size:12.5px; font-weight:600; color:var(--pb-sub); }
+  body .top-tab-grid.fst-on .fst-my .fst-row{ display:flex; flex-direction:column; gap:2px; }
+  body .top-tab-grid.fst-on .fst-act.fst-deck .rt-ico{ background:#fff; font-size:17px; font-weight:800; color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .fst-act.fst-deck .fst-at{ font-weight:700; color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-act.fst-deck:hover{ background:#fff !important; }
+  /* 덜 복잡하게 — 칸 밑 작은 설명은 빼고(이름만) · 머리의 쉬운 상담은 목차 1단계에 같은 칸이 있어 컴퓨터에서는 뺍니다 */
+  body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none; }
+  body .top-tab-grid.fst-on .report-tab .rt-title{ grid-row:1 / span 2; }
   /* ⚠ 위 목차 규칙(display:block)이 폰 접기(tbm-shut)와 빈 계산기 가림(fin-empty)을 이기지 않게 — 그 둘이 먼저입니다 */
   body.tbm-shut .report-topbar .top-tab-grid.fst-on, body.fin-empty:not(.fe-tools) .report-topbar .top-tab-grid.fst-on{ display:none; }
 
@@ -2350,6 +2362,9 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .report-top-head{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px; height:auto !important; padding:22px 6px 14px !important; border-bottom:0 !important; align-items:stretch; }
   .report-top-head > div:first-child{ grid-column:1 / -1; padding:0 6px 6px; }
   .report-top-head > .dkm-btn{ width:100%; padding:0 8px; white-space:nowrap; }
+  .report-top-head > .dkm-btn.ez-btn{ display:none; }
+  #ultimate-print-buttons button[onclick*="switchTab"]{ display:none !important; }   /* 「상담가이드 보기」 = 목차의 상담 가이드 칸과 같은 곳 */
+  .report-top-head > .dkm-btn.nc-btn{ grid-column:1 / -1; }
   .tab-pane{ padding:0 40px 64px; max-width:1180px; }
   #finSampleBar{ margin:16px 40px 0; }
   /* 인쇄 · 상담가이드 단추 — 목차 맨 위 작은 글자 줄(한 줄 하나 · 찌그러지지 않게) */
@@ -3403,7 +3418,29 @@ function finStepsBuild(){
     frag.appendChild(o);
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
+  finMyDecks(frag);
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
+}
+/* 📽 내 발표 자료 (판 X708) — 사장님 말씀 2026-12-03 「그 안에 내가 만든 발표덱은!?」.
+   판 X690 에서 메뉴의 보여 줄 자료를 10장 바로 가기로 바꾸며, 사장님이 만드신 <b>원본 트랙 덱(통합상담)</b>으로 가는 문이
+   메뉴에서 빠졌습니다(길은 10장 끝 「원본 자료에서 더 깊게」 하나뿐). 그 다섯을 목차 <b>맨 위</b>에 칸으로 세웁니다.
+   ★ 이름 · 차례는 APEX_TRACK 한 곳(apex-track.js) · 여는 자는 apexPresent 하나(오늘 숫자 · 발표 모드) — 여기 또 적지 않습니다(5번).
+   ★ 네 단계 묶음(.fst-grp)이 아니라 따로(.fst-my) — 단계는 그대로 넷입니다. */
+function finMyDecks(frag){
+  var T=window.APEX_TRACK; if(!T||!T.keys) return;
+  var ks=T.keys(); if(!ks.length) return;
+  var box=document.createElement('div'); box.className='fst-my';
+  box.innerHTML='<div class="fst-hd"><span>📽 내 발표 자료</span><em>오늘 숫자로 바로 엽니다</em></div><div class="fst-row"></div>';
+  var row=box.querySelector('.fst-row');
+  ks.forEach(function(k){
+    var nm=String(T.name[k]||k), sp=nm.indexOf(' '), ico=sp>0?nm.slice(0,sp):'▶', t=sp>0?nm.slice(sp+1):nm;
+    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-deck'; b.setAttribute('data-tk',k);
+    b.title=t+' — '+String((T.when&&T.when[k])||'');
+    b.innerHTML='<span class="rt-ico">'+ico+'</span><span class="fst-at">'+t+'</span>';
+    b.onclick=function(){ apexPresent(k); };
+    row.appendChild(b);
+  });
+  frag.insertBefore(box, frag.firstChild);
 }
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
 var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',

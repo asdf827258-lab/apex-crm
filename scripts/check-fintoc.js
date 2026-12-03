@@ -11,6 +11,8 @@
      [3] 폰 (390) — 메뉴 접기(tbm-shut)가 목차 모양 규칙에 지지 않는다(★ 처음 만들 때 실제로 졌습니다 — 접어도 열네 줄이 다 펴져 있었음) ·
          펴면 목록이 선다 · 옆으로 넘치지 않는다
      [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
+     [5] 📽 내 발표 자료 (판 X708 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
+         누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
@@ -88,6 +90,27 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   p = await open({ width: 1440, height: 900 }, false);
   const em = await p.evaluate(() => ({ e: document.body.classList.contains('fin-empty'), g: getComputedStyle(document.querySelector('.top-tab-grid')).display }));
   is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
+  await p.close();
+
+  console.log('[5] 📽 내 발표 자료 (판 X708 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
+  p = await open({ width: 1440, height: 900 }, true);
+  const md = await p.evaluate(() => {
+    const T = window.APEX_TRACK, want = T ? T.keys() : [];
+    const bs = [].slice.call(document.querySelectorAll('.report-topbar .fst-my .fst-deck'));
+    const s1 = document.querySelector('.report-topbar .fst-grp'), my = document.querySelector('.report-topbar .fst-my');
+    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).join(','),
+      vis: bs.filter(b => b.offsetParent && b.getBoundingClientRect().height >= 44).length,
+      names: bs.every(b => { const k = b.getAttribute('data-tk'), n = String(T.name[k]); return n.indexOf(b.querySelector('.fst-at').textContent) >= 0; }),
+      top: !!(my && s1 && (my.compareDocumentPosition(s1) & Node.DOCUMENT_POSITION_FOLLOWING)), grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
+  });
+  is(md.want.length > 0 && md.got === md.want && md.vis === md.want.split(',').length, `원본 트랙 덱이 목차에 칸으로 다 선다 — ${md.got} (표 ${md.want})`);
+  is(md.names, '칸 이름이 APEX_TRACK 한 곳의 이름 그대로(5번)');
+  is(md.top, '네 단계보다 위(맨 위)에 선다');
+  is(md.grps === 4, `네 단계 묶음은 그대로 넷 — ${md.grps}`);
+  await p.click('.fst-deck[data-tk="w"]'); await p.waitForTimeout(1200);
+  const src = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
+  is(/상담자료\/통합상담_APEX\.html\?/.test(src) && /[?&]track=w(&|$)/.test(src) && /[?&]present=1/.test(src) && /[?&]name=홍길동/.test(src),
+    '누르면 그 덱이 오늘 숫자 · 발표 모드로 앱 안 창에 열린다 — ' + src.slice(0, 70));
   await p.close();
 
   is(errs.length === 0, '페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
