@@ -209,6 +209,15 @@
       '.hv2 .stm-r s.gp{text-decoration:none;font-size:11px;font-weight:800;color:#F04452;line-height:1.3;margin-top:1px}',
       '.hv2 .stm-r button.gap:not(.on){box-shadow:inset 0 0 0 1.5px rgba(240,68,82,.45)}',
       '.hv2 .mis-now{margin:10px -14px -8px;padding:2px 14px 14px;background:#EAF0F9;border-radius:0 0 var(--r) var(--r)}',
+      '.hv2 .qneed .nchip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 6px}',
+      '.hv2 .qneed .nchip button{min-height:48px;border-radius:12px;background:#F2F4F6;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+      '.hv2 .qneed .nchip button b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .qneed .nchip button small{font-size:12px;color:var(--sub2);font-weight:600}',
+      '.hv2 .qneed .nchip button.on{background:var(--blue)}.hv2 .qneed .nchip button.on b,.hv2 .qneed .nchip button.on small{color:#fff}',
+      '.hv2 .qneed .naim{font-size:14px;color:var(--sub);font-weight:600;margin:2px 2px 8px;line-height:1.4}',
+      '.hv2 .qpsay{margin-top:10px;background:#FFF8E6;border-radius:14px;padding:12px 14px}',
+      '.hv2 .qpsay .lb{font-size:13px;font-weight:700;color:#8A6A2F}.hv2 .qpsay .pp{font-size:15px;font-weight:700;margin-top:4px}',
+      '.hv2 .qpsay .tx{font-size:15px;line-height:1.5;margin-top:6px;color:var(--ink)}',
+      '.hv2 .qpsay .cp{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;background:#fff;color:#8A6A2F;font-size:15px;font-weight:700;border:1px solid #F0DDB0}',
       '.hv2 .cms{margin:6px -6px;border-radius:16px;background:#EAF2FF}.hv2 .cms .mis-r.cms-b{padding:10px 10px;min-height:64px}',
       '.hv2 .cms .cms-b .mis-c{background:var(--blue);color:#fff;font-weight:800}.hv2 .cms.done .cms-b .mis-c{background:var(--green)}',
       '.hv2 .cms .cms-b .mis-t b{font-size:17px;color:var(--blue)}.hv2 .cms.done .cms-b .mis-t b{color:var(--sub2);text-decoration:line-through}',
@@ -1938,11 +1947,12 @@
         h += callBtn + '<button type="button" class="btn g sm" style="margin-top:8px" onclick="hmQfin(\'' + key + '\')">✅ 이분 끝</button>';
       }
     }
-    h += newsHtml(x) + askHtml(x) + sitHtml(x) + toolsHtml(x);
+    h += newsHtml(x) + askHtml(x) + sitHtml(x) + needHtml(x, i);   /* 판 X709 — 「이분께 맞는 도구」 대신 */
     if (x.k === 'db' && String(x.tk || '') === 'CS' && x.id) h += '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>';
     if (metRow(x)) h += '<button type="button" class="btn ok" onclick="HOME_V2.met(\'' + key + '\')">🤝 만났어요</button>';
     h += '<div class="qbtns"><button type="button" onclick="HOME_V2.next(' + i + ')">다음 →</button><button type="button" onclick="hmSkip(\'' + key + '\')">오늘은 뒤로</button></div>';
     var D = doorOf(x);
+    h += prodSayHtml(x, D);   /* 판 X709 — 추천 상품 + 짧은 멘트 · 안부 카톡에 같이 */
     h += '<div class="qins"><button type="button" class="ins" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + D.band + '\')"><span class="k">🧭 ' + E(D.lab) + '</span><span class="a">상품전략기 ›</span><span class="p">' + E(D.prod) + '</span></button>' +
       (cliOf(x) ? '<button type="button" class="rc" onclick="HOME_V2.rec(\'' + key + '\')">🧭 권할 것</button>' : '<button type="button" class="rc" onclick="hmOpen(\'' + key + '\')">이분 자세히</button>') + '</div>';
     return h + '</div>';
@@ -2092,6 +2102,77 @@
           (a.w ? '<div class="t2">' + E(strip(a.w)) + '</div>' : '') + '</div><span class="ar">›</span></button>';
       }).join('') + '</div>' +
       (isBoss() ? '<button type="button" class="btn g" style="margin-top:12px" onclick="HOME_V2.careEdit(\'' + Q(R.care || '') + '\')">⚙ 추천 차례 · 메뉴 고치기</button>' : ''));
+  }
+  /* 🙋 판 X709 — <b>고객에게 뭐가 필요할까요?</b> (사장님 말씀 2026-12-03 「이분께 맞는 도구는 지우고, 고객에게 뭐가 필요할까요??
+     해서 TA- AP- PC -CS- 항상 나누어서 내가 맞게 메뉴 핵심적으로 분류할수 있도록 해주고」).
+     ★ 네 칸(TA · AP · PC · CS)이 <b>늘</b> 섭니다 — 이분 단계 칸이 먼저 켜지고, 다른 칸을 누르면 그 카드 안에서만 바뀝니다(저장 없음).
+     ★ 칸마다 메뉴는 <b>도구 화면 「지금 할 일」 의 그 칸 배치</b>(TOOLS_GUIDE.items · 판 X641 ✏️ 고치기 · user_prefs tg_my)를 그대로 —
+       「내가 맞게 분류」 는 그곳 한 자리에서 하고, 여기 · 도구 화면이 같은 것을 봅니다(새 저장 코드 없음).
+       도구 화면이 없는 판이면 단계 표(APEX_STAGE.box) 그대로.
+     ★ 칸 위 한 줄 = 그 단계 목표(APEX_STAGE.aimText) — 지어내지 않음. */
+  var NEED = [['TA', '날짜 잡기'], ['AP', '만남'], ['PC', '제안'], ['CS', '청약']];
+  function needStOf(x) {
+    var st = x && x.k === 'db' ? String(x.tk || '') : (T(function () { return g.crmDbsOf(x.id)[0].stage; }, '') || '');
+    if (/^(미접촉|부재|거절)?$/.test(st)) return 'TA';
+    if (/계약완료|증권전달|소개완료/.test(st)) return 'CS';
+    return NEED.some(function (n) { return n[0] === st; }) ? st : 'TA';
+  }
+  function needBox(st) {
+    var P = T(function () { return g.TOOLS_GUIDE.path(); }, null);
+    if (P) { var f = P.filter(function (p) { return p.b && p.b.st && p.b.st.indexOf(st) >= 0; })[0]; if (f) return { i: f.i, L: T(function () { return g.TOOLS_GUIDE.items(f.b); }, []) || [] }; }
+    var B = T(function () { return g.APEX_STAGE.box; }, []) || [], k;
+    for (k = 0; k < B.length; k++) if (B[k] && B[k].st && B[k].st.indexOf(st) >= 0) {
+      return { i: k, L: (B[k].items || []).map(function (id) { var it = T(function () { return g.navItemOf(id); }, null); return it && T(function () { return g.osTabAllowed(id) !== false; }, true) ? { id: id, icon: it.icon || '🧰', title: it.title || id } : null; }).filter(Boolean) };
+    }
+    return { i: -1, L: [] };
+  }
+  function needInner(x, i, st) {
+    var N = needBox(st), aim = strip(T(function () { return g.APEX_STAGE.aimText(st); }, '') || '');
+    return '<div class="lb">🙋 고객에게 뭐가 필요할까요?</div><div class="nchip">' + NEED.map(function (n) {
+      return '<button type="button" class="' + (n[0] === st ? 'on' : '') + '" onclick="HOME_V2.need(' + i + ',\'' + n[0] + '\')"><b>' + n[0] + '</b><small>' + n[1] + '</small></button>';
+    }).join('') + '</div>' + (aim ? '<div class="naim">' + E(st) + ' — ' + E(aim) + '</div>' : '') +
+      (N.L.length ? '<div class="tc">' + N.L.slice(0, 3).map(function (a) { return '<button type="button" onclick="go(\'' + Q(a.id) + '\')"><i>' + E(a.icon) + '</i><span>' + E(strip(a.title)) + '</span></button>'; }).join('') + '</div>' : '<div class="naim">이 칸에 넣은 메뉴가 없어요</div>') +
+      '<button type="button" class="tmore" onclick="HOME_V2.needAll(\'' + st + '\')">📋 ' + st + ' 메뉴 ' + N.L.length + '개 · ✏️ 내 맞게 고치기 ›</button>';
+  }
+  function needHtml(x, i) {
+    if (!x || x.k === 'my') return '';
+    return '<div class="qtools qneed" id="hv2Need' + i + '" data-key="' + E(x.key) + '">' + needInner(x, i, needStOf(x)) + '</div>';
+  }
+  function needAll(st) {
+    var N = needBox(st), aim = strip(T(function () { return g.APEX_STAGE.aimText(st); }, '') || '');
+    sheet('<h1>🙋 ' + E(st) + ' — 고객에게 필요한 것</h1><div class="sub">' + E(aim ? aim + ' · ' : '') + N.L.length + '개 · 위 셋이 카드에 바로 떠요</div>' +
+      '<div class="list" style="margin-top:12px">' + N.L.map(function (a, k) {
+        return '<button type="button" class="li" onclick="HOME_V2.close();go(\'' + Q(a.id) + '\')"><span class="e">' + (k < 3 ? '⭐' : E(a.icon)) + '</span><div class="tx"><div class="t1">' + E(strip(a.title)) + '</div></div><span class="ar">›</span></button>';
+      }).join('') + '</div>' +
+      (N.i >= 0 ? '<button type="button" class="btn p" style="margin-top:12px" onclick="HOME_V2.needEdit(' + N.i + ')">✏️ ' + E(st) + ' 칸 메뉴 내 맞게 고치기 — 도구 화면에서</button>' +
+        '<div class="sub" style="margin-top:8px">도구 화면 「지금 할 일」 의 ' + E(st) + ' 칸과 같은 배치예요 — 거기서 ↑↓ · 빼기 · 더하기 하면 여기도 바뀌어요</div>' : ''));
+  }
+  /* 💬 판 X709 — <b>추천 상품 + 짧은 멘트</b>, 그리고 <b>안부 카톡에 같이</b> (사장님 말씀 「지금 이분에서 추천 상품과 간략 멘트도 띄어줘
+     이 분에게 — 그리고 그걸 안부 카톡 또는 권유 상품 넣어서 같이 할수 있도록해」).
+     ★ 상품 = 아래 🧭 칸과 같은 자(doorOf → HM_DOOR.prods) · 멘트 = 그 상황의 던지는 한마디(MK_TALK.CATS[cat].hook) — 새 글 없음.
+     ★ 카톡에는 <b>멘트만</b> 붙입니다 — 보험사 · 상품 이름은 고객 글에 안 넣습니다(상품명 노출 · 광고 오인 피함).
+     ★ 상황을 모르면(이번 달 1위만) 멘트가 없어 이 칸을 안 세웁니다(지어내지 않음). */
+  function prodSay(x, D) {
+    var C = D && D.cat ? T(function () { return g.MK_TALK.CATS[D.cat]; }, null) : null;
+    return C && C.hook ? strip(C.hook) : '';
+  }
+  function prodSayHtml(x, D) {
+    var t = prodSay(x, D); if (!t) return '';
+    return '<div class="qpsay"><div class="lb">🎁 이분께 권할 것 · ' + E(D.lab) + '</div><div class="pp">' + E(D.prod) + '</div><div class="tx">「' + E(t) + '」</div>' +
+      '<button type="button" class="cp" onclick="HOME_V2.prodSend(\'' + Q(x.key) + '\')">💬 ' + (isCall(x) ? '이 멘트로 카톡 보내기' : '안부 카톡에 이 멘트 넣어 보내기') + '</button></div>';
+  }
+  function prodSend(key) {
+    var x = rowOf(key); if (!x) return;
+    var D = doorOf(x), t = prodSay(x, D); if (!t) return;
+    var k = isCall(x) ? '' : msgKey(x);
+    var join = function (ch) { var a = k ? msgText(k, x, ch) : ''; return (a ? a + '\n\n' : '') + t; };
+    if (g.MSG_V2) {
+      g.MSG_V2.open({ who: nameOf(x), tel: T(function () { return g.hmTelOf(x); }, ''), title: '💬 안부 + 🎁 권할 것', ch: CH,
+        items: [{ k: 'prod', lb: '🎁 ' + D.lab + (k ? ' · 안부 카톡에 넣음' : ''), note: '상품 이름은 안 넣었어요 — 만나서 설명', text: join }],
+        onSent: function () { try { g.hmQfin(key); } catch (e) {} paint(); } });
+      return;
+    }
+    copyT(join(CH)); try { g.toast('안부 + 권할 멘트를 복사했어요 — 카톡에 붙여 넣으세요'); } catch (e2) {}
   }
   function askHtml(x) {
     var id = cliOf(x); if (!id) return '';
@@ -3362,7 +3443,20 @@
       cmOpen();
       try { var r = el('hv2Rail') || el('hv2'); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.scrollTo({ left: 0, behavior: 'smooth' }); } } catch (e) {}
     },
-    misNext: misNext, misNextGo: misNextGo, c6: function () { return c6Data(); },
+    misNext: misNext, misNextGo: misNextGo,
+    /* 🙋 판 X709 — 카드 안 네 칸 바꾸기(그 카드만) · 모두 보기 · 도구 화면에서 고치기 · 🎁 멘트 카톡 */
+    need: function (i, st) {
+      var b = el('hv2Need' + i); if (!b) return;
+      var x = rowOf(b.getAttribute('data-key') || ''); if (!x) return;
+      b.innerHTML = needInner(x, i, st); dots();
+    },
+    needAll: needAll,
+    needEdit: function (bi) {
+      close();
+      try { g.tbGo('tools'); } catch (e) { try { g.go('tools'); } catch (e2) {} }
+      setTimeout(function () { try { g.tgPick(bi); g.tgEdit(); } catch (e3) {} }, 300);
+    },
+    prodSend: prodSend, c6: function () { return c6Data(); },
     misAll: function (i, undo) {
       var m = MIS[i]; if (!m || !m.ck) return;
       m.ck.forEach(function (id) { try { if (undo) g.hmMsUndo(id); else g.hmMsDid(id); } catch (e) {} });

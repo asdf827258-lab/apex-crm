@@ -788,7 +788,9 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
   const NAV = { wallets: ['💰', '8가지 통장 진단'], finance: ['📊', '재무설계 계산기'], fact_find: ['📝', '팩트파인딩'], fp_deck: ['📑', '상담 덱'], bojang: ['🔍', '보장분석'], med_disclosure: ['📋', '알릴의무 필터'] };
   Object.assign(X.g, {
     cmOf: id => ({ c1: { care: '결혼 준비' }, c3: {} }[id] || null), crmDbsOf: id => (id === 'c1' ? [{ stage: 'AP' }] : []),
-    APEX_STAGE: { of: st => ({ know: st === 'AP' ? [{ tab: 'fact_find', g: '▶️ 처음 만나서', w: '물어볼 것' }, { tab: 'fp_deck' }, { tab: 'bojang' }] : [] }) },
+    APEX_STAGE: { of: st => ({ know: st === 'AP' ? [{ tab: 'fact_find', g: '▶️ 처음 만나서', w: '물어볼 것' }, { tab: 'fp_deck' }, { tab: 'bojang' }] : [] }),
+      box: [{ st: ['미접촉', '부재'], items: [] }, { st: ['TA'], items: ['fact_find'] }, { st: ['AP'], items: ['finance', 'fact_find', 'fp_deck', 'bojang', 'med_disclosure'] }, { st: ['PC'], items: ['bojang'] }, { st: ['CS'], items: ['med_disclosure'] }],
+      aimText: st => ({ TA: '만날 날짜를 잡는다', AP: '약속을 지키고 다음 자리를 잡는다' }[st] || '') },   /* 판 X709 — 🙋 네 칸이 읽는 표 */
     navItemOf: id => (NAV[id] ? { id, icon: NAV[id][0], title: NAV[id][1] } : null), osTabAllowed: id => id !== 'fp_deck',
     CUS: {}, OSC: {}, CM_BASE: {}
   });
@@ -798,11 +800,24 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
   const h = X.els.hv2.innerHTML;
   const card = i => { const a = h.indexOf('data-i="' + i + '"'), b = h.indexOf('data-i="' + (i + 1) + '"'); return h.slice(a, b > 0 ? b : h.length); };
   const c0 = card(0), c1 = card(1), c2 = card(2), c3 = card(3);
-  is(/class="qtools"><div class="lb">🧰 이분께 맞는 도구<small>「결혼 준비」 · 첫 만남 단계<\/small>/.test(c0) && c0.indexOf('8가지 통장 진단') < c0.indexOf('재무설계 계산기') && c0.indexOf('재무설계 계산기') < c0.indexOf('팩트파인딩') && /onclick="go\('wallets'\)"/.test(c0),
-    '고객 카드 — 상황(결혼 준비) 도구 먼저 → 그분 배정 줄 단계(첫 만남) 도구 · 까닭 꼬리표 · 누르면 그 화면');
-  is((c0.match(/<button type="button" onclick="go\('/g) || []).length === 3 && /📋 추천 메뉴 4개 모두 보기/.test(c0) && !/상담 덱/.test(c0), '카드엔 맨 앞 셋만 바로 · 넷째부터는 「📋 추천 메뉴 n개 모두 보기」(판 X558) · 열 수 없는 화면(상담 덱)은 안 섬');
-  is(/🧰 이분께 맞는 도구<small>첫 만남 단계<\/small>/.test(c1) && /팩트파인딩/.test(c1) && /보장분석/.test(c1), '배정 DB 카드 — 그 줄 단계(AP) 도구(상황은 모름)');
-  is(!/qtools/.test(c2), '상황도 단계도 모르면 줄째 안 섬(지어내지 않음)');
+  /* 🙋 판 X709 — 「이분께 맞는 도구」 는 지웠습니다(사장님 말씀 2026-12-03 「이분께 맞는 도구는 지우고, 고객에게 뭐가 필요할까요??
+     해서 TA- AP- PC -CS- 항상 나누어서」). 네 칸이 늘 서고, 이분 단계 칸이 먼저 켜집니다. */
+  is(!/🧰 이분께 맞는 도구/.test(h) && /class="qtools qneed" id="hv2Need0" data-key="touch:c1:"><div class="lb">🙋 고객에게 뭐가 필요할까요\?<\/div>/.test(c0),
+    '고객 카드 — 「🧰 이분께 맞는 도구」 대신 「🙋 고객에게 뭐가 필요할까요?」');
+  is(['TA', 'AP', 'PC', 'CS'].every(k => new RegExp("HOME_V2\\.need\\(0,'" + k + "'\\)\"><b>" + k + '</b>').test(c0)) && /class="on" onclick="HOME_V2\.need\(0,'AP'\)"/.test(c0) && /AP — 약속을 지키고 다음 자리를 잡는다/.test(c0),
+    '네 칸 TA · AP · PC · CS 늘 섬 · 그분 배정 줄 단계(AP) 칸이 켜짐 · 칸 목표 한 줄(APEX_STAGE.aimText)');
+  is((c0.match(/<button type="button" onclick="go\('/g) || []).length === 3 && /go\('finance'\)/.test(c0) && !/go\('fp_deck'\)/.test(c0) && /needAll\('AP'\)">📋 AP 메뉴 4개 · ✏️ 내 맞게 고치기/.test(c0),
+    '그 칸 메뉴 앞 셋만 바로(열 수 없는 상담 덱은 빠짐) · 나머지는 「모두 · 내 맞게 고치기」');
+  is(/class="on" onclick="HOME_V2\.need\(1,'AP'\)"/.test(c1) && /class="on" onclick="HOME_V2\.need\(2,'TA'\)"/.test(c2), '배정 DB 카드는 그 줄 단계 · 단계를 모르면 TA 칸부터');
+  is(!/qneed/.test(c3), '내 일정 카드엔 안 섬');
+  X.els.hv2Need0 = { getAttribute: () => 'touch:c1:', innerHTML: '' }; X.g.HOME_V2.need(0, 'CS');
+  is(/class="on" onclick="HOME_V2\.need\(0,'CS'\)"/.test(X.els.hv2Need0.innerHTML) && /go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML), '칸을 누르면 그 카드 안만 그 단계 메뉴로(저장 없음)');
+  X.g.HOME_V2.needAll('AP'); const ns = X.els.hv2Sheet.innerHTML;
+  is((ns.match(/class="li" onclick="HOME_V2\.close\(\);go\('/g) || []).length === 4 && /HOME_V2\.needEdit\(2\)">✏️ AP 칸 메뉴 내 맞게 고치기/.test(ns), '모두 보기 — 그 칸 메뉴 전부 · 「내 맞게 고치기」 는 도구 화면 그 칸(✏️ 판 X641 배치 그대로)');
+  X.g.TOOLS_GUIDE = { path: () => [{ i: 7, b: { st: ['AP'] } }], items: () => [{ id: 'bojang', icon: '🔍', title: '보장분석' }] };
+  X.g.HOME_V2.paint(); const h9 = X.els.hv2.innerHTML; const c9 = h9.slice(h9.indexOf('data-i="0"'), h9.indexOf('data-i="1"'));
+  is(/go\('bojang'\)/.test(c9) && !/go\('finance'\)/.test(c9) && /AP 메뉴 1개/.test(c9), '도구 화면 배치(TOOLS_GUIDE.items)가 있으면 그것을 그대로 — 「내가 맞게 분류」 는 한 자리');
+  delete X.g.TOOLS_GUIDE;
   is(!/qtools/.test(c3), '내 일정 카드엔 안 섬');
   const ts = sc.slice(sc.indexOf('  function toolsOf('), sc.indexOf('  function askHtml('));
   is(!/setItem|cmSave|\.rpc\(|\.from\(/.test(ts), '읽기만 — 저장 없음');
@@ -972,7 +987,7 @@ console.log('\n[27] 📍 지금 상황 · ⚙ 상황별 추천 메뉴 (판 X558 
   A.X.g.HOME_V2.careEdit('결혼 준비'); A.X.g.HOME_V2.carePut('bojang');
   is(!A.said.some(x => x[0] === 'cfg'), '대표 · 관리자가 아니면 불러도 저장 안 함(서버 app_config 도 is_owner · is_admin 만 받음)');
   A = mk(true); h = A.X.els.hv2.innerHTML;
-  is(/onclick="HOME_V2\.careEdit\('결혼 준비'\)">⚙ 추천 고치기/.test(card(h, 0)), '대표 · 관리자에겐 도구 줄에 「⚙ 추천 고치기」 (그 카드 상황으로 열림)');
+  is(!/추천 고치기/.test(card(h, 0)) && /qneed/.test(card(h, 0)), '판 X709 — 카드의 도구 줄(⚙ 추천 고치기 포함)은 「고객에게 뭐가 필요할까요?」 로 바뀜 · 상황별 추천은 고객 화면 「권할 것」 에서 그대로');
   A.X.g.HOME_V2.careEdit('결혼 준비'); t = A.X.els.hv2Sheet.innerHTML;
   is(/⭐<\/span><div class="tx"><div class="t1">💰 8가지 통장 진단<\/div><div class="t2">기본 · 오늘 카드에 바로/.test(t) && /⭐<\/span><div class="tx"><div class="t1">📊 재무설계 계산기/.test(t) && /carePut\('bojang'\)/.test(t) && !/carePut\('wallets'\)/.test(t) && !/careDel\(0\)/.test(t),
     '편집 시트 — 기본(CARE_APP)도 차례 안에(⭐ 위 셋 · 기본은 ✕ 없음) · 더할 메뉴는 「다른 메뉴」 묶음에서(기본은 안 섬)');
@@ -981,8 +996,7 @@ console.log('\n[27] 📍 지금 상황 · ⚙ 상황별 추천 메뉴 (판 X558 
   let ap = A.X.g.CUS_V2.appsBy('결혼 준비', '', true).map(a => a.tab).join(',');
   is(ap === 'wallets,finance,bojang,insight', '한 곳(CUS_V2.appsBy) → 오늘 카드 · 고객 화면 「권할 것」 같이 — ' + ap);
   A.X.g.HOME_V2.paint(); h = A.X.els.hv2.innerHTML;
-  is((card(h, 0).match(/<button type="button" onclick="go\('/g) || []).length === 3 && /go\('bojang'\)/.test(card(h, 0)) && !/go\('insight'\)/.test(card(h, 0)) && /onclick="HOME_V2\.tools\('touch:c1:'\)">📋 추천 메뉴 4개 모두 보기/.test(card(h, 0)),
-    '「맨위에 세개 … 클릭 안하고」 — 카드엔 앞 셋만 바로 · 넷째(상품전략기)는 「모두 보기」 안');
+  is(A.X.g.CUS_V2.appsBy('결혼 준비', '', true).slice(0, 3).map(a => a.tab).join(',') === 'wallets,finance,bojang', '상황별 추천 차례(앞 셋)는 그대로 — 고객 화면 「권할 것」 이 씀(판 X709 부터 오늘 카드엔 안 섬)');
   A.X.g.HOME_V2.tools('touch:c1:'); t = A.X.els.hv2Sheet.innerHTML;
   is((t.match(/class="li" onclick="HOME_V2\.close\(\);go\('/g) || []).length === 4 && /go\('insight'\)/.test(t) && /⚙ 추천 차례 · 메뉴 고치기/.test(t), '「모두 보기」 시트 — 넷 다 · 대표에겐 고치기 단추');
   A.X.g.HOME_V2.careUp(3);
@@ -1523,6 +1537,27 @@ console.log('\n[X708] ▶ 고객관리 시작 · 했어요 → 다음은? · �
   is(qf.indexOf('db:w1:미접촉') >= 0 && /id="hv2Sch"/.test(t) && /class="on" onclick="HOME_V2\.schedSet\(\\?'what\\?',\\?'업무 전화\\?'\)"/.test(t), '📅 다음 일정 → 이분 오늘 끝(hmQfin) + 일정 넣기 시트(업무 전화 골라 둠)');
   is(!/localStorage|\.from\(|\.upsert\(/.test(SRC.slice(SRC.indexOf('var C6_PT'), SRC.indexOf('function misSay'))) && !/localStorage|\.from\(/.test(SRC.slice(SRC.indexOf('function misNext('), SRC.indexOf('function misSheet('))),
     '새 저장 코드 없음 — 600클럽은 세기만 · 다음은? 은 있던 길만');
+}
+
+
+console.log('\n[X709] 🎁 지금 이분 — 추천 상품 + 짧은 멘트 · 안부 카톡에 같이 (사장님 말씀 2026-12-03)');
+{
+  const rows = [{ k: 'touch', id: 'c1', t: '홍길동', s: '30일째', key: 'touch:c1:' }, { k: 'db', tk: '미접촉', id: 'd1', t: '홍길순', s: '첫 전화', key: 'db:d1:미접촉' }, { k: 'touch', id: 'c2', t: '홍갑돌', s: '안부', key: 'touch:c2:' }];
+  const X = box({ apex_home_v2: '1' }, '', { rows, msg: 1 });
+  Object.assign(X.g, {
+    HM_DOOR: { pick: x => (x.id === 'c2' ? { cat: '', by: 'none' } : { cat: 'hospital', by: 'db' }), prods: c => [{ co: '보험사', nm: c ? '병원비 상품' : '1위 상품' }] },
+    MK_TALK: { CATS: { hospital: { label: '병원비·비급여', hook: '요즘 병원비는 비급여가 커요. 한 번 같이 보실래요?' } } }
+  });
+  X.g.HOME_V2.apply(dyn(X));
+  const h = X.els.hv2.innerHTML;
+  const card = i => { const a = h.indexOf('data-i="' + i + '"'), b = h.indexOf('data-i="' + (i + 1) + '"'); return h.slice(a, b > 0 ? b : h.length); };
+  is(/class="qpsay"><div class="lb">🎁 이분께 권할 것 · 병원비·비급여<\/div><div class="pp">보험사 · 병원비 상품<\/div><div class="tx">「요즘 병원비는 비급여가 커요\. 한 번 같이 보실래요\?」<\/div>/.test(card(0)) && /prodSend\('touch:c1:'\)">💬 안부 카톡에 이 멘트 넣어 보내기/.test(card(0)),
+    '카드에 🎁 권할 것 — 상품(아래 🧭 와 같은 자) + 그 상황 한마디(MK_TALK hook) + 「안부 카톡에 넣어 보내기」');
+  is(h.indexOf("prodSend('touch:c2:')") < 0 && h.indexOf("prodSend('db:d1:미접촉')\">💬 이 멘트로 카톡 보내기") > 0, '상황을 모르면(이번 달 1위만) 멘트가 없어 칸을 안 세움(지어내지 않음) · 첫 전화 카드는 「이 멘트로 카톡」');
+  X.g.HOME_V2.prodSend('touch:c1:');
+  const o = (X.g.__msgLog || [])[0], txt = o && o.items[0].text('kakao');
+  is(o && /고객님, 안녕하세요/.test(txt) && /비급여가 커요/.test(txt) && !/보험사|병원비 상품/.test(txt), '보내기 = 안부 카톡 + 빈 줄 + 멘트 — 보험사 · 상품 이름은 고객 글에 안 넣음 ← ' + JSON.stringify(txt));
+  is(/onSent/.test(SRC.slice(SRC.indexOf('function prodSend'), SRC.indexOf('function askHtml'))) && !/localStorage|\.from\(/.test(SRC.slice(SRC.indexOf('function prodSay'), SRC.indexOf('function askHtml'))), '보냈어요 = 이분 끝(hmQfin, 있던 보내기 화면 그대로) · 새 저장 없음');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
