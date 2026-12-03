@@ -287,7 +287,7 @@ function beShutGo(){ S.beShut=!beShut(); save(); render(); }
 '#beCard .seg button.on.keep{background:var(--gr);color:#fff;border-color:var(--gr)}#beCard .seg button.on.endo{background:var(--or);color:#fff;border-color:var(--or)}',
 '#beCard .seg button.on.cancel{background:var(--rd);color:#fff;border-color:var(--rd)}',
 '#beCard .eadd{width:100%;min-height:44px;border-radius:0;border:1.5px dashed var(--ln);background:#fff;font:inherit;font-weight:800;color:var(--gy);cursor:pointer;margin-top:2px}',
-/* 판 X709 — 안내글도 읽는 글입니다. 13px(바닥)에 붙여 두면 이름표처럼 보입니다 */
+/* 판 X714 — 안내글도 읽는 글입니다. 13px(바닥)에 붙여 두면 이름표처럼 보입니다 */
 '#beCard .none{font-size:var(--t5,14px);line-height:1.7;color:var(--gy);margin:6px 2px}',
 '#beCard .emain{border:1px solid var(--ln);border-radius:0;padding:12px 14px;min-width:0}',
 '#beCard .hd2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}',

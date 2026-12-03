@@ -316,7 +316,7 @@ function baqCss(){
   if(document.getElementById('baqCss'))return;
   var st=document.createElement('style');st.id='baqCss';
   st.textContent=
-/* 판 X697 — ⚠ 쓸어 담다가 아홉 가지가 여섯으로 <b>뭉개졌습니다</b>(바탕·강조옅음·빨강옅음이 다 #FFF4EC).
+/* 판 X713 — ⚠ 쓸어 담다가 아홉 가지가 여섯으로 <b>뭉개졌습니다</b>(바탕·강조옅음·빨강옅음이 다 #FFF4EC).
    밝기로만 앉히면 뜻이 다른 셋이 같은 값이 됩니다. 손으로 갈라 놓습니다 — 전부 시안 값입니다. */
 '#baqBox{--bq-ink:#000000;--bq-sub:#292929;--bq-mute:#505050;--bq-line:#C9C9C9;--bq-bg:#E6E6E6;--bq-blue:#FF7B0F;--bq-blueS:#FFEFE2;--bq-red:#A54F09;--bq-redS:#FFF4EC;'+
 'position:fixed;inset:0;z-index:2147483000;background:#DBDBDB;overflow:auto;color:var(--bq-ink);word-break:keep-all;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif}'+
