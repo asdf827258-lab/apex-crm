@@ -80,7 +80,7 @@ function allocate(c, I){
   const o = {}; Object.keys(W).forEach(k => o[k] = Math.round(left * W[k] / tot)); return o;
 }
 
-/* ── 처방 셈 한 곳(판 X693) — 10장 처방 ① · ② · 자세히 · 새 계산기 카드가 같은 숫자를 부릅니다(5번) ── */
+/* ── 처방 셈 한 곳(판 X702) — 10장 처방 ① · ② · 자세히 · 새 계산기 카드가 같은 숫자를 부릅니다(5번) ── */
 function rxPen(c, k){ if (c.workYrs == null || c.goal == null || c.have == null) return null;
   const al = allocate(c, indicators(c)), pm = k.pm > 0 ? k.pm : (al.pen || 0), own = k.pm > 0;
   const rows = RATES.map(r => { const f = A.fv(pm, c.workYrs, r), po = A.pay(f, c.payYrs, r); return { r, f, po, fill: c.goal ? Math.min(100, Math.round((c.have + po) / c.goal * 100)) : null }; });
@@ -247,7 +247,7 @@ const GOALS = [
 /* 만원 칸 지키기 — 원으로 적으면 만 배(4번). 매달 칸 1억 · 쌓인 돈 칸 1,000억 이상이면 원으로 본 것. 고친 값을 돌려주고, 아니면 null */
 const MAN_LIM = { m:10000, a:10000000 };
 const manFix = (v, kind) => (isFinite(v) && v >= MAN_LIM[kind]) ? Math.round(v / 10000) : null;
-/* 실행 계획 한 곳(판 X693) — 10장의 실행 장과 새 계산기의 실행 카드가 같은 것을 부릅니다(5번) */
+/* 실행 계획 한 곳(판 X702) — 10장의 실행 장과 새 계산기의 실행 카드가 같은 것을 부릅니다(5번) */
 function plan(x){
   x = x || {}; const c = calc(x), I = indicators(c), P = priorities(I, String(x.goals || '').split(',').filter(Boolean));   /* 고르신 목표가 오면 그 순서를 먼저 */
   const D30 = []; if (c.nps == null) D30.push('국민연금공단에서 예상 연금액 조회'); if (c.have == null) D30.push('연금 · IRP · 퇴직금 쌓인 돈 확인');

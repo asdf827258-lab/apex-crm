@@ -1481,7 +1481,7 @@
     if (A.err) return (GPC = { st: 'err', err: String(A.err), G: [], n: 0 });
     if (A.db == null) return (GPC = { st: 'wait', G: [], n: 0 });          /* arLoad 가 읽기 전에 AR.db = null */
     var w = who(), seen = {}, n = 0;
-    var mine = (A.db || []).filter(function (r) { return r && r.id && (!w || r.who === w) && !String(r.closed || '').trim() && r.stage !== '거절'; });
+    var mine = (A.db || []).filter(function (r) { return gapLive(r) && (!w || r.who === w); });
     var G = GAP.map(function (q) {
       var L = mine.filter(function (r) { return T(function () { return q[4](r); }, false); });
       L.forEach(function (r) { if (!seen['d' + r.id]) { seen['d' + r.id] = 1; n++; } });
@@ -1502,6 +1502,24 @@
     var cerr = T(function () { return g.OSC.err; }, '') || '';
     G = G.filter(function (x) { return x.L.length; });
     return (GPC = { st: 'ok', G: G, n: n, all: mine.length, cerr: cerr ? String(cerr) : '' });
+  }
+  /* 👥 <b>팀원 한 분의 고객 정보 빈칸</b> — 판 X691 · 사장님 고름 (2026-12-03) 「지점장 팀 명단 줄」.
+     지점장 화면(📊 우리 팀 한눈에 · ☀️ 팀 아침 점검)에서 팀원마다 「⚠ 고객 정보 빈칸 N분」 한 줄 — 누가 정리가 안 됐는지 한눈에.
+     ★ 자는 위 GAP 표 하나 — 내 오늘 화면 빈칸과 같은 칸 · 같은 거름(gapLive: 닫힘 · 거절 뺌) (5번).
+     ★ 배정 DB(AR.db) 만 셉니다 — 고객 365일 명단(OSC.list)은 내 것만 읽어 와서(osMineOnly) 팀원 기고객 빈칸은 <b>모릅니다</b> → 안 셈 (1번).
+     ★ 못 읽었으면(AR 없음 · 오류 · 읽기 전) null — 「0분」 이라고 안 적습니다. 한 분이 두 칸 비어도 1분. 저장 없음 · 서버 안 부름. */
+  function gapLive(r) { return !!(r && r.id && !String(r.closed || '').trim() && r.stage !== '거절'); }
+  function infoGapOf(id) {
+    var A = T(function () { return g.AR; }, null);
+    if (!id || !A || A.err || A.db == null) return null;
+    var c = {}, n = 0;
+    (A.db || []).forEach(function (r) {
+      if (!gapLive(r) || r.who !== id) return;
+      var hit = 0;
+      GAP.forEach(function (q) { if (T(function () { return q[4](r); }, false)) { c[q[0]] = (c[q[0]] || 0) + 1; hit = 1; } });
+      n += hit;
+    });
+    return { n: n, c: GAP.filter(function (q) { return c[q[0]]; }).map(function (q) { return { k: q[0], e: q[1], t: q[2], n: c[q[0]] }; }) };
   }
   function jvGapTxt(Gp) {
     if (Gp.st === 'err') return '⚠ 고객 정보를 못 읽었어요 — 자비스가 못 모았어요';
@@ -3169,6 +3187,7 @@
     stage: stageSheet,
     /* 📋 판 X665 — 단계 이름을 누르면 「지금 이분」 이 그 단계로 좁혀지고 그 자리로 갑니다.
        같은 칸을 다시 누르면 풀립니다(✕ 전체와 같은 길 · 6번). */
+    infoGapOf: infoGapOf,   /* 판 X691 — 지점장 팀 명단 줄(team-v2 · am-v2 가 부름) */
     /* 판 X683 — 자비스 시트 단계별 칩: 시트를 닫고 그 단계로 좁힌 뒤 빈칸 묶음으로 */
     stmGo: function (k) {
       close(); STM_F = k || ''; paint();
