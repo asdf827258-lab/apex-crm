@@ -716,7 +716,7 @@ window.IMG={};
 var KEY='apexOne:v1';
 var DEF={name:'',age:40,sex:'남',prem:15,dx:5000,txYear:1000,txYears:5,txEnd:90,income:500,
   a_spend:30,a_ins:15,a_pen:20,a_grow:20,a_usd:15,
-  pm:50,py:10,pStart:65,pN:20,pr:2,gPrem:50,gYears:10,gmdbPct:100,gmabPct:100,gFee:0,
+  pm:50,py:10,pStart:65,pN:20,pr:2,gPrem:50,gYears:10,gmdbPct:100,gmabPct:100,gFee:0,tSav:30000,tR:4,tRate:15,cSav:30000,dM:150,wEnd:60,
   q1:null,q2:null,q3:null,q4:null,q5:null,q7:null,q8:null,q9:null,q10:null,q11:null,ck_i:'',ck_p:'',demo:1};
 var S={};
 function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}S=JSON.parse(JSON.stringify(DEF));for(var k in o)if(k in DEF)S[k]=o[k];}
@@ -1215,9 +1215,9 @@ function early(h){var b=PB(),C=b.pm*12,bal=0;for(var t=0;t<h;t++)bal=(bal+(t<b.p
   var paid=C*Math.min(h,b.py),gain=bal-paid,dp=Math.min(C,900)*Math.min(h,b.py);
   return {bal:bal,paid:paid,gain:gain,ref:dp*b.cr/100,taxA:(dp+Math.max(0,gain))*0.165,taxG:Math.max(0,gain)*0.154};}
 function sg(v){return (v>=0?'+':'−')+fm(Math.abs(v));}
-var PSTEP=['노후 빈칸','지금 · 평생 할인','한도와 순서','1억이면'];
+var PSTEP=['노후 빈칸','두 할인','한도 · 순서','1억이면','세금 네 겹','아끼는 돈','연금저축','나눠 담기','요건'];
 function pills(L,k){return '<div style="display:flex;gap:6px;margin:-2px 0 16px">'+L.map(function(t,i){var on=i===k,done=i<k;
-  return '<div style="flex:1;text-align:center;font-size:13.5px;font-weight:800;padding:6px 0;border-radius:99px;'+(on?'background:#2f3e46;color:#fff':done?'background:#bfe3e7;color:#11646d':'background:#f3f1ed;color:#8a8680')+'">'+(i+1)+' '+t+'</div>';}).join('')+'</div>';}
+  return '<div style="flex:1;text-align:center;font-size:13.5px;font-weight:800;padding:6px 0;border-radius:99px;white-space:nowrap;overflow:hidden;'+(on?'background:#2f3e46;color:#fff':done?'background:#bfe3e7;color:#11646d':'background:#f3f1ed;color:#8a8680')+'">'+(i+1)+' '+t+'</div>';}).join('')+'</div>';}
 function pstep(k){return pills(PSTEP,k);}
 function sbtn(k,d,t){return '<button onclick="CV.step(\''+k+'\','+d+')" style="width:34px;height:34px;border-radius:9px;border:1px solid #cfcac1;background:#fff;font-size:20px;font-weight:800;line-height:1;font-family:inherit">'+t+'</button>';}
 function knob(lbl,k,d,val){return '<div style="display:flex;align-items:center;gap:6px;background:#ece9e4;border:1px solid #dcd8d0;border-radius:12px;padding:5px 10px"><span style="font-size:14px;color:#2c3033;font-weight:700">'+lbl+'</span>'+sbtn(k,-d,'−')+'<b style="min-width:66px;text-align:center;font-size:18px">'+val+'</b>'+sbtn(k,d,'+')+'</div>';}
@@ -1229,109 +1229,95 @@ function pcard(col,tag,rows,net,sub){return '<div class="cd" style="padding:0;ov
   '<div style="text-align:center;margin-top:6px"><div style="font-size:13.5px;color:#6d6964;font-weight:800">세금 계산 끝 — 내 손에</div><div style="font-size:30px;font-weight:800;color:'+(net>0?'#2e7d64':net<0?'#c8463d':'#161616')+'">'+(net===0?'0원':sg(net))+'</div><div style="font-size:14px;color:#2c3033;min-height:20px">'+sub+'</div></div></div></div>';}
 
 add({group:GP,type:'html',kicker:'모으기 · 노후의 빈칸',title:'노후에 매달 얼마면 될까요?',brush:'얼마',
- html:function(){return pstep(0)+'<div style="display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:stretch"><div class="chbox"><div class="ct">부부 기준 · 한 달</div>'+
-   CH.hbar([['적정 생활비',298,'navy'],['최소 생활비',216,'#7c8a8e'],['국민연금 20년+',108,'gold'],['국민연금 평균',69.8,'#c8463d']],{w:720,h:250,unit:'만원'})+'</div>'+
-   '<div class="cd dark" style="padding:26px 26px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:15px;color:#8fdbe2;font-weight:800;letter-spacing:.06em">매달 빈칸</div><div style="font-size:48px;font-weight:800;margin:6px 0">약 228만원</div><p style="font-size:17px;line-height:1.55">적정 생활비 298만원 − 국민연금 평균 69만 8천원.<br>이 빈칸을 <b style="color:#8fdbe2">연금</b>이 채웁니다.</p></div></div>'+
-   bi('노후 준비는 <b>집 짓기</b>와 같아요. 국민연금이 기초라면, 그 위에 벽과 지붕을 올려야 비로소 집이 됩니다.')+'<div class="say">같은 연금도 <b>어느 주머니</b>에 넣느냐에 따라 세금이 달라집니다. 빈칸은 세금까지 계산해서 채워야 해요.</div>'+
+ html:function(){var w=69.8/298*100;
+  return '<div class="cd" style="padding:26px 32px 20px">'+
+   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><span style="font-size:20px;font-weight:800">부부 적정 생활비 · 한 달</span><span style="font-family:var(--serif);font-size:36px">298만원</span></div>'+
+   '<div style="display:flex;height:170px;border-radius:20px;overflow:hidden;border:3px solid #2f3e46">'+
+    '<div style="width:'+w+'%;background:linear-gradient(180deg,#4a5c66,#2f3e46);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 18px;white-space:nowrap"><span style="font-size:15px;font-weight:800;color:#8fdbe2">국민연금 평균</span><b style="font-size:32px">69.8만원</b></div>'+
+    '<div style="flex:1;background:repeating-linear-gradient(135deg,#f6f4f0 0 14px,#e9e6e0 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:18px;font-weight:800;color:#11646d">매달 빈칸</span><b style="font-size:64px;color:#11646d;line-height:1.1">약 228만원</b></div></div>'+
+   '<div style="display:flex;justify-content:space-between;font-size:16px;color:#6d6964;margin-top:10px"><span>← 나라에서 받는 몫</span><span>내가 채울 몫 — 이 빈칸을 <b style="color:#11646d">연금</b>이 채웁니다 →</span></div></div>'+
+   '<div class="say">빈칸은 <b>세금까지 계산해서</b> 채워야 해요. 같은 연금도 어느 주머니에 넣느냐에 따라 세금이 달라지거든요.</div>'+
    '<div class="src">국민연금연구원(2024) 부부 적정 월 298만원 · 최소 216만원 · 국민연금 평균 월 69만 8천원(20년 이상 가입자 108만원) — 화법서 3장. 내 국민연금은 공단 앱에서 같이 조회하는 게 가장 정확합니다.</div>';},
  notes:[
-  {w:'지문',t:'보는 순서: ① 맨 위 검정 막대(298만원)부터 아래 빨간 막대(69만 8천원)까지 손가락으로 내려간다 ② 오른쪽 「약 228만원」을 소리 내어 읽는다 ③ 검정 문장을 읽고 다음 장으로.'},
+  {w:'지문',t:'보는 순서: ① 큰 막대 왼쪽 「국민연금 평균 69.8만원」을 짚는다 ② 빗금 「약 228만원」을 소리 내어 읽는다 ③ 검정 문장을 읽고 다음 장으로.'},
   {t:'이제 모으는 이야기. 은퇴하고 두 분이 매달 얼마면 생활하실 수 있을까요?'},
   {w:'고객',t:'한 300?'},
   {t:'거의 맞히셨어요. 국민연금연구원 기준 부부 적정 생활비, 월 **298만원.** 그런데 국민연금은 평균 **69만 8천원**입니다.'},
   {t:'노후는 집 짓기예요. 국민연금은 기초. 기초만으론 집이 아니죠. 벽과 지붕을 올려야 합니다.'},
-  {t:'계산해 보면 매달 **약 228만원**이 빕니다. 이 빈칸을 연금으로 채우는데, 같은 돈도 어느 주머니에 넣느냐에 따라 세금이 달라져요. 지금부터 차례로 보여 드릴게요.'},
+  {t:'계산해 보면 매달 **약 228만원**이 빕니다. 이 빈칸을 연금으로 채우는데, 같은 돈도 어느 주머니에 넣느냐에 따라 세금이 달라져요. 다음 장 한 장으로 보여 드릴게요.'},
   {w:'⚠ 조심',t:'평균 국민연금으로 고객 노후를 단정하지 않는다. 「이대로면 노후 파산」 같은 겁주는 말 금지.'},
-  {w:'📌 알기',t:'고객이 예상액을 알면 그 숫자로 바꿔 말한다. 모르면 공단 앱으로 같이 조회 — 함께 조회하는 것만으로도 좋은 상담이 된다(화법서 2장). 298만원 · 69만 8천원은 화면 출처 줄 그대로.'}]});
+  {w:'📌 알기',t:'고객이 예상액을 알면 그 숫자로 바꿔 말한다. 모르면 공단 앱으로 같이 조회 — 함께 조회하는 것만으로도 좋은 상담이 된다(화법서 2장). 최소 생활비 216만원 · 20년 이상 가입자 108만원은 출처 줄에만 두고, 물으면 말한다.'}]});
 
-add({group:GP,type:'html',kicker:'모으기 · 질문 하나',title:'세금 할인, 지금 받으시겠어요? 평생 받으시겠어요?',
- html:function(){var b=PB(),now=Math.min(b.pm*12,900)*b.cr/100,q=S.q11;
-  var h=pstep(1)+choice(11,[['now','지금 할인'],['life','평생 할인'],['both','둘 다 되나요?']]);
-  if(!tq(11))return h+hint('편하게 골라 보세요. 연금을 넣을 때 할인받느냐, 받을 때 할인받느냐의 차이예요.');
-  function card(k,col,tag,name,big,sub,L){var on=q===k||q==='both';
-   return '<div class="cd" style="padding:0;overflow:hidden;border:3px solid '+(on?col:'transparent')+';opacity:'+(on?1:.62)+'"><div style="background:'+col+';color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:23px">'+tag+'</b><span style="font-size:15px;font-weight:700">'+name+'</span></div>'+
-    '<div style="padding:10px 20px 12px"><div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px"><div style="font-size:34px;font-weight:800;color:'+col+'">'+big+'</div><div style="font-size:15px;color:#2c3033">'+sub+'</div></div>'+
-    L.map(function(t){return '<div style="font-size:16px;padding:4px 0;border-bottom:1px dashed #dcd8d0">'+t+'</div>';}).join('')+'</div></div>';}
-  var say={now:'많이들 지금 할인을 고르세요. 실제로 <b>연 900만원까지는</b> 지금 할인이 세금상 유리해요. 다만 이 할인에는 <b>한도</b>가 있어요.',
-   life:'오래 받으실수록 커지는 할인이에요. 다만 넣을 때 할인이 없고 <b>10년은 두셔야</b> 해서, 지금 할인부터 채우고 그 위에 더하시는 게 좋아요.',
-   both:'네, 둘 다 됩니다. <b>지금 할인은 연 900만원까지</b> 먼저 받고, 그 위로 모으는 돈은 <b>평생 할인</b>으로 두시면 돼요.'}[q];
-  return h+'<div class="grid g2" style="gap:16px">'+
-   card('now','#2f3e46','⏱️ 지금 할인','연금저축 · 연금펀드 · IRP',b.pm?fm(now):'최대 '+fm(900*b.cr/100),b.pm?'해마다 돌려받음<br>(월 '+b.pm+'만원 기준)':'해마다 돌려받음',
-    ['✓ 넣는 해마다 연말정산에서 '+b.cr+'% 돌려받음','⚠ 연 900만원(월 75만원)까지만','⚠ 받을 때 3.3~5.5%를 냄 · 연 1,500만원 넘으면 16.5%','⚠ 중간에 깨면 16.5%'])+
-   card('life','#2fa3af','♾️ 평생 할인','비과세 연금보험','0원','받을 때 세금<br>(종신형이면 평생)',
-    ['✓ 받는 동안 해마다 세금 0원','✓ 1,500만원 선과 따로 계산','⚠ 넣을 때 할인은 없음','⚠ 10년 유지 · 월 150만원 이하 · 5년 이상 납입 · 초기 해지 손실'])+'</div>'+
-   '<div class="say">'+say+'</div>'+
-   '<div class="src">「할인」은 보험료가 아니라 세금 이야기 · 공제율 16.5/13.2%(소득 기준 단순화) · 연금소득세 3.3~5.5%(소득세법 제129조) · 비과세 요건(시행령 제25조) · 화법서 3 · 21장</div>';},
- notes:function(){var b=PB();return [
-  {w:'지문',t:'보는 순서: ① 제목 질문을 읽고 고객이 직접 고르게 한다 ② 고른 쪽 카드부터 읽고, 다른 쪽도 같은 무게로 ③ 검정 문장을 읽고 다음 장(한도)으로.'},
-  {t:'연금 얘기 전에 하나만 여쭐게요. 세금 할인, **지금** 받으시겠어요? 아니면 연금 받을 때 **평생** 받으시겠어요?'},
-  {w:'고객',t:'음… 지금 받는 게 좋지 않아요?'},
-  {t:'대부분 그걸 고르세요. 연금저축 같은 연금계좌가 지금 할인입니다. 넣는 해마다 연말정산에서 **'+b.cr+'%**를 돌려받아요.'},
-  {t:'대신 받을 때 3.3~5.5%를 냅니다. 세금을 없애 주는 게 아니라 **뒤로 미뤄 주는** 할인이에요.'},
-  {t:'비과세 연금은 반대입니다. 넣을 때 할인은 없지만, 요건을 지키면 받을 때 세금 0원. 종신형이면 평생. 그래서 **평생 할인**이라고 부릅니다.'},
-  {w:'고객',t:'그럼 뭐가 나아요?'},
-  {t:'연 900만원까지는 지금 할인이 유리합니다. 그런데 지금 할인엔 **한도**가 있어요. 한도를 채우면 무슨 일이 생기는지, 다음 장에서 보여 드릴게요.'},
-  {w:'⚠ 조심',t:'「할인」은 세금 이야기다 — 보험료를 깎아 주는 것처럼 들리면 안 된다. 평생 할인의 조건(넣을 때 할인 없음 · 10년 유지 · 초기 해지 손실)을 반드시 같이 말한다. 「무조건 비과세」 금지(화법서 21장).'},
-  {w:'📌 알기',t:'공제율은 소득에 따라 13.2% 또는 16.5%(총급여 5,500만원 이하면 16.5%). 받을 때 3.3~5.5%는 나이에 따른 연금소득세. 비과세 요건은 소득세법 시행령 제25조.'}];}});
+add({group:GP,type:'html',kicker:'모으기 · 연금 한 장',title:'900만원까지는 연금저축, 그 위는 비과세 — 이 순서 하나면 됩니다',brush:'이 순서 하나',
+ html:function(){var d=DV(),A=d.A,B1=d.B1,B2=d.B2;
+  function row(k,ok,t){var c=ok===1?['#e3f3ec','#2e7d64','✓']:ok===0?['#f3f1ed','#6d6964','–']:['#fbe3e0','#c8463d','!'];
+   return '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:62px;flex:none;font-size:14px;font-weight:800;color:#2c3033">'+k+'</span><span style="flex:1;background:'+c[0]+';color:'+c[1]+';border-radius:10px;padding:7px 12px;font-size:16.5px;font-weight:800;line-height:1.3">'+c[2]+' '+t+'</span></div>';}
+  function pocket(bg,bd,head,amt,rows){return '<div style="background:'+bg+';border:3px solid '+bd+';border-radius:18px;padding:12px 18px 14px"><div style="font-size:19px;font-weight:800">'+head+'</div><div style="font-size:15px;color:#2c3033;font-weight:700;margin-top:2px">'+amt+'</div>'+rows+'</div>';}
+  var four=['15.4%','건보료','피부양자','종합과세'].map(function(t){return '<span style="text-decoration:line-through;text-decoration-thickness:2px;color:#6d6964;background:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:800">'+t+'</span>';}).join(' ');
+  var P1=pocket('#fdf6e6','#f2c26b','① ⏱️ 지금 할인 · 연금저축 · IRP','매달 '+fm(d.p1)+' — 연 900만원까지 먼저',
+    row('넣을 때',1,'해마다 약 '+fm(900*d.cr/100)+' 돌려받음')+row('받을 때',B1.over?-1:1,'3.3~5.5% · 해마다 '+fm(B1.tx)+(B1.over?' → 1,500만원 선 넘음':' → 1,500만원 선 아래')));
+  var P2=pocket('#e8f5f6','#8fd0d6','② ♾️ 평생 할인 · 비과세 연금','매달 '+fm(d.p2)+' — 그 위 돈',
+    row('넣을 때',0,'혜택 없음')+row('받을 때',1,'세금 0원 · 1,500만원 합산 밖')+
+    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px"><span style="width:62px;flex:none;font-size:14px;font-weight:800;color:#2c3033">예금이면</span>'+four+'<b style="font-size:15px;color:#2e7d64">→ 0</b></div>');
+  var R=d.save>=1?'<div style="font-size:14.5px;color:#cfd8dc;font-weight:800">받는 동안 낼 세금</div>'+
+    '<div style="font-size:15px;margin-top:8px">다 연금저축에 넣으면</div><div style="font-size:24px;font-weight:800;color:#f0a39a;white-space:nowrap">약 '+fm(A.tax)+'</div>'+
+    '<div style="font-size:15px;margin-top:6px">①② 나눠 담으면</div><div style="font-size:24px;font-weight:800;color:#8fdbe2;white-space:nowrap">약 '+fm(B1.tax)+'</div>'+
+    '<div style="border-top:1px solid rgba(255,255,255,.25);margin:10px 0 4px"></div><div style="font-size:28px;font-weight:800;white-space:nowrap">'+fm(d.save)+' 덜</div>':
+    '<div style="font-size:15px;color:#8fdbe2;font-weight:800">지금 숫자로는</div><div style="font-size:26px;font-weight:800;margin-top:4px">세금 차이가 크지 않아요</div>';
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-6px 0 10px">'+knob('매달 모을 돈','dM',10,fm(d.dM))+knob('일 그만두는 나이','wEnd',5,d.we+'세')+
+    '<span style="font-size:14.5px;color:#2c3033;font-weight:700;margin-left:6px">버는 동안 '+d.age+' → '+d.we+'세 · 받는 동안 '+d.st+' → '+(d.st+d.N-1)+'세 · 연 '+d.rp+'% 가정</span></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr 250px;gap:14px;align-items:stretch">'+
+    '<div style="grid-column:1/3;text-align:center;margin-bottom:-4px"><span style="display:inline-block;background:#2f3e46;color:#fff;border-radius:99px;padding:7px 26px;font-size:18px;font-weight:800">💼 버는 동안 매달 '+fm(d.dM)+' &nbsp;↙ 나눠서 ↘</span></div><div></div>'+
+    P1+P2+'<div class="cd dark" style="padding:14px 20px;display:flex;flex-direction:column;justify-content:center">'+R+'</div></div>'+
+   '<div class="cd amber" style="margin-top:12px;padding:9px 18px;font-size:16.5px;font-weight:700">♾️ 평생 할인은 이 선 안에서만 — <b>월 150만원 이하</b> · <b>5년 이상</b> 납입 · <b>10년 이상 유지</b>. 10년 전에 깨면 그해 이자로 잡히고 초기 해지는 손해예요.</div>'+
+   '<div class="say">연금저축이 나쁜 게 아니에요. <b>연 900만원까지</b>는 먼저 채우고, 그 위 돈만 <b>비과세</b>에 나눠 담습니다.</div>'+
+   '<div class="src">세액공제 연 900만원까지 13.2/16.5%(소득세법 제59조의3) · 연금계좌 납입 한도 연 1,800만원 · 공제받지 않은 납입금은 받을 때 세금 계산에서 빠짐 · 연금소득세 5.5 · 4.4 · 3.3%(제129조) · 사적연금 연 1,500만원 넘으면 종합과세 또는 16.5% 분리과세 중 선택(제14조 · 제64조의4) · 예금 네 겹: 이자소득세 15.4%(제129조) · 건보료 7.19% + 장기요양 0.9448%(2026, 지역가입자 금융소득 1,000만원 넘으면 전체) · 피부양자 금융소득 2,000만원 · 종합과세 2,000만원(제14조) · 비과세 요건(시행령 제25조) · 두 통장 같은 연 '+d.rp+'% 가정 단순 계산(사업비 · 보수 · 연금 수령 한도 제외) · 세법은 바뀔 수 있음</div>';},
+ notes:function(){var d=DV(),A=d.A,B1=d.B1;return [
+  {w:'지문',t:'보는 순서: ① 가운데 「버는 동안 매달 ○○만원」 — 고객 숫자로 맞춘다(매달 모을 돈 · 일 그만두는 나이) ② 노란 주머니 ① → 파란 주머니 ② 를 위에서 아래로 ③ 오른쪽 검정 칸의 세금 두 줄과 차이 ④ 아래 노란 띠(요건) ⑤ 검정 문장.'},
+  {t:'세금 할인, 두 가지가 있어요. **지금 받는 할인**과 **평생 받는 할인.** 어느 쪽이 좋으세요?'},
+  {w:'고객',t:'지금 받는 게 좋죠.'},
+  {t:'대부분 그러세요. 그게 ① 연금저축 · IRP예요. 넣을 때 해마다 13.2~16.5%를 돌려받아요. 그래서 **연 900만원, 한 달 75만원까지는 여기부터** 채우시는 게 맞아요. 공제가 거기까지거든요.'},
+  {t:'다만 세금이 없어지는 게 아니라 뒤로 미뤄져요. 받을 때 3.3~5.5%를 내고, 한 해 받는 돈이 **1,500만원을 넘으면 받는 돈 전체**가 16.5% 또는 종합과세예요.'},
+  {t:'그래서 그 위 돈은 ② 비과세 연금에 나눠 담아요. 넣을 때 할인은 없지만, 받을 때 **세금 0원**이고 1,500만원 합산에도 안 들어가요. 예금으로 두면 붙는 네 겹 — 이자소득세 15.4%, 은퇴 뒤 이자가 1,000만원을 넘으면 건보료, 피부양자 탈락, 2,000만원 넘으면 종합과세 — 이것도 다 0이에요.'},
+  {t:'고객님처럼 '+d.age+'세부터 '+d.we+'세까지 매달 '+fm(d.dM)+'을 모으면, 다 연금저축에 넣을 때 받는 동안 세금이 약 **'+fm(A.tax)+'**, 나눠 담으면 약 **'+fm(B1.tax)+'**'+(d.save>=1?' — 약 '+fm(d.save)+' 차이예요. 돌려받는 돈과 받는 돈은 똑같고 세금만 달라요.':'. 지금 숫자로는 차이가 크지 않아요.')},
+  {w:'고객',t:'비과세는 조건 없이 0원이에요?'},
+  {t:'조건이 있어요. 한 달 150만원 이하, 5년 이상 내고, 10년 이상 두셔야 해요. 10년 전에 깨면 쌓인 수익이 그해 이자로 한꺼번에 잡히고, 보험이라 초기에 깨면 손해도 커요. 그래서 비상금부터, 10년 넘게 안 쓸 돈만 넣으시라고 말씀드려요.'},
+  {w:'고객',t:'연금저축에 더 넣으면 더 돌려받는 거 아니에요?'},
+  {t:'아니요, 돌려받는 건 900만원까지예요. 그 위를 더 넣으면 돌려받는 돈은 그대로인데, 그 돈이 불린 수익이 받을 때 세금 계산에 더해져요.'},
+  {w:'(물으시면)',t:'예금 네 겹 예시: 은퇴 때 예금에 3억, 연 4%면 이자 1,200만원 → 15.4% 약 185만원 + 1,000만원을 넘었으니 건보료 약 98만원 = 해마다 약 282만원. 연금 1억을 20년에 나눠 받으면(연 2%) 세후 월 약 48.7만원(연금저축) 대 약 51만원(비과세) — 매달 차이는 몇만원, 진짜 차이는 금액 밖(1,500만원 합산 밖 · 네 겹 0 · 종신형이면 평생).'},
+  {w:'⚠ 조심',t:'연금저축 · IRP 를 깎아내리지 않는다 — 900만원까지는 먼저. 「할인」은 세금 이야기(보험료 할인처럼 들리면 안 됨). 비과세엔 「요건을 지키면」을 붙인다. 두 통장 수익률을 같게 둔 단순 계산 — 비과세 보험은 사업비 · 초기 해지 손실이 있다. 1,500만원을 넘으면 16.5%와 종합과세 중 고를 수 있고, 받는 기간을 늘리면 선 아래로 올 수 있다. 퇴직금으로 만든 연금은 1,500만원에 들어가지 않는다. 국내 주식 매매차익은 원래 세금이 없다.'},
+  {w:'📌 알기',t:'① 세금 계산 = 공제받은 납입금(연 900만원 × '+d.wy+'년) + 모든 운용수익 — 900만원 넘게 넣은 원금은 공제를 안 받아 받을 때 세금에서 빠진다. 「매달 모을 돈」은 연금계좌 납입 한도(연 1,800만원) 때문에 80~150만원만 움직인다. 연금은 55세 이후, 가입 5년 뒤부터. 세액공제 '+d.cr+'%는 고객 정보의 월 소득으로 고른 값(총급여 5,500만원 이하 16.5%). 받는 기간 · 수익률은 고객 정보(받는 기간 · 가정 수익률)에서 바꾼다.'}];}});
 
-add({group:GP,type:'html',kicker:'모으기 · 지금 할인의 한도',title:'지금 할인을 꽉 채워도, 노후 빈칸은 남습니다',brush:'빈칸',
- html:function(){var b=PB(),GAP=228,mF=grow(75).A/12,mM=grow(b.pm).A/12,left=Math.max(0,GAP-mF),pct=Math.min(100,Math.round(mF/GAP*100));
-  function lane(lbl,m,col,tail,inn){var w=Math.min(100,m/GAP*100);
-   return '<div style="margin:6px 0 14px"><div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-bottom:6px"><span>'+lbl+'</span><span style="color:'+col+'">월 약 '+Math.round(m)+'만원</span></div>'+
-    '<div style="display:flex;height:46px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(135deg,#f3f1ed 0 10px,#e8e5df 10px 20px);border:2px dashed #c7c2b9">'+
-    '<div style="width:'+w+'%;background:'+col+';color:#fff;display:flex;align-items:center;padding-left:14px;font-weight:800;font-size:16px;white-space:nowrap">'+(w>18?inn:'')+'</div>'+
-    '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:800;color:'+(tail?'#11646d':'#6d6964')+'">'+(m<GAP?(tail||'남는 빈칸'):'')+'</div></div></div>';}
-  return pstep(2)+ctl(1)+'<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:stretch"><div class="cd" style="padding:16px 24px 4px"><div style="font-size:15px;color:#6d6964;font-weight:800;margin-bottom:4px">노후 빈칸 월 228만원 중 연금계좌로 채워지는 몫 ('+b.st+'세부터 '+b.N+'년 · 세전)</div>'+
-   lane('지금 월 '+b.pm+'만원'+(b.pm>75?'을 전부 연금계좌에 넣으면':'이면'),mM,'#4a5c66','',b.pm>75?'연금계좌 (75만원 넘는 몫은 할인 없음)':'지금 할인')+lane('한도까지 월 75만원 꽉 채우면',mF,'#2f3e46','남는 빈칸 → 평생 할인 주머니로','지금 할인')+'</div>'+
-   '<div class="cd dark" style="padding:22px 24px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:15px;color:#8fdbe2;font-weight:800">한도까지 꽉 채워도</div><div style="font-size:40px;font-weight:800;margin:4px 0">월 약 '+Math.round(mF)+'만원</div><p style="font-size:16.5px;line-height:1.55">빈칸 228만원의 약 '+pct+'%예요.<br>남는 빈칸 월 약 <b style="color:#8fdbe2">'+Math.round(left)+'만원</b></p></div></div>'+
-   '<div class="cd" style="margin-top:12px;padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px;color:#11646d;margin-right:4px">채우는 순서</b>'+[['①','지금 할인 · 연 900만원까지','#2f3e46'],['③','3년 안에 쓸 돈 · 예금','#6d6964'],['②','그 위로 모으는 돈 · 평생 할인','#2fa3af']].map(function(x,i){return (i?'<span style="color:#2fa3af;font-size:20px">→</span>':'')+'<span style="border:2px solid '+x[2]+';border-radius:99px;padding:4px 14px;font-size:15.5px;font-weight:800"><span style="color:'+x[2]+'">'+x[0]+'</span> '+x[1]+'</span>';}).join('')+'</div>'+'<div class="say">지금 할인은 연 900만원에서 멈춰요. 그 위로 연금계좌에 더 넣는 돈은 <b>할인 없이 묶이기만</b> 해서, 그 돈은 <b>평생 할인</b> 주머니로 보냅니다.</div>'+
-   '<div class="src">빈칸 228만원 = 부부 적정 298만원 − 국민연금 평균 69만 8천원(국민연금연구원 2024, 화법서 3장). 월 연금은 연 '+b.rp+'% 가정 · 세전 · 사업비 · 보수 뺀 단순 계산이고, '+b.py+'년 납입 → '+b.st+'세부터 '+b.N+'년 받는다고 봄. 내 국민연금 · 퇴직연금이 더 있으면 빈칸은 작아집니다.</div>';},
- notes:function(){var b=PB(),mF=Math.round(grow(75).A/12),pct=Math.min(100,Math.round(grow(75).A/12/228*100));return [
-  {w:'지문',t:'보는 순서: ① 위 버튼에서 월 납입 · 수익률을 고객과 맞춘다 ② 두 줄 막대에서 칠해진 부분과 빗금(남는 빈칸)을 번갈아 ③ 오른쪽 「월 약 '+mF+'만원」을 읽고 검정 문장으로 맺는다.'},
-  {t:'지금 할인, 좋습니다. 그런데 한도가 있어요. 연 900만원, 한 달 75만원까지.'},
-  {t:'그 한도를 꽉 채워 '+b.py+'년 넣으면, '+b.st+'세부터 매달 약 **'+mF+'만원.** 연 '+b.rp+'% 가정, 세전입니다.'},
-  {t:'빈칸이 228만원이었죠. 지금 할인만으로는 약 **'+pct+'%**. 나머지는 빕니다.'},
-  {w:'고객',t:'나머지는요?'},
-  {t:'한도 위로 연금계좌에 더 넣으면 할인 없이 묶이기만 해요. 그래서 나머지 중 일부는 **평생 할인** 주머니로 갑니다.'},
-  {t:'순서는 **1번 → 3번 → 2번.** 지금 할인 900만원까지 먼저, 3년 안에 쓸 돈은 예금, 그 위로 모으는 돈은 평생 할인.'},
-  {w:'고객',t:'왜 3번이 2번보다 먼저예요?'},
-  {t:'비상금 없이 2번부터 하면, 급할 때 결국 연금을 깹니다. 연금 그릇은 중간에 깨면 손해예요.'},
-  {w:'⚠ 조심',t:'수익률은 가정, 금액은 세전이라고 말한다. 빈칸 전부를 보험 하나로 채우자고 하지 않는다. 국민연금 예상액 · 퇴직연금이 있으면 빈칸이 줄어든다고 먼저 말한다.'},
-  {w:'📌 알기',t:'월 약 '+mF+'만원은 월 75만원을 '+b.py+'년, 연 '+b.rp+'%로 쌓아 나눈 단순 계산(화면 출처 줄). 위 버튼으로 기간 · 수익률을 고객과 같이 바꿀 수 있다.'}];}});
+/* ─────────── 금액 밖의 차이 — 세금 네 겹 · 얼마나 아끼나 · 요건 지키기 (v25, 2026-12-03) ───────────
+   숫자 근거: 이자소득세 14% + 지방소득세 1.4% = 15.4%(소득세법 제129조) · 금융소득종합과세 = 이자·배당 연 2,000만원 넘는 부분(소득세법 제14조)
+   건강보험료율 7.19% · 장기요양보험료율 0.9448%(2026, 보건복지부 · 국민건강보험공단) · 지역가입자 금융소득은 연 1,000만원 넘으면 전액 반영(2022.9 개편)
+   피부양자 소득 요건 연 2,000만원 이하(금융소득은 1,000만원 넘으면 전액 합산) · 비과세 요건 = 소득세법 시행령 제25조(2017.4.1 이후 계약)
+   계산은 「모아 둔 돈 × 가정 수익률 = 해마다 이자 · 분배금」으로 본 단순 계산 — 사업비 · 보수 · 재산분 건보료 · 공제는 뺐다. */
+var HBALL=0.0719+0.009448;   /* 이자 1원당 건보료 + 장기요양 (2026) */
+function TX(){var sav=Math.max(0,num(S.tSav)),r=num(S.tR),F=sav*r/100,mr=num(S.tRate)||24;
+  var inc=F*0.154,hb=F>1000?F*HBALL:0,cp=F>2000?(F-2000)*Math.max(0,mr-14)/100*1.1:0;
+  return {sav:sav,r:r,F:F,mr:mr,inc:inc,hb:hb,cp:cp,dep:F>1000,tot:inc+hb+cp,l1:r>0?1000/(r/100):0,l2:r>0?2000/(r/100):0};}
+function chips(lbl,k,vals,suf){return '<div style="display:flex;align-items:center;gap:4px;background:#ece9e4;border:1px solid #dcd8d0;border-radius:12px;padding:5px 10px"><span style="font-size:14px;color:#2c3033;font-weight:700;margin-right:4px">'+lbl+'</span>'+vals.map(function(v){var on=num(S[k])===v;
+  return '<button onclick="CV.set(\''+k+'\','+v+')" style="border:1px solid '+(on?'#2f3e46':'#cfcac1')+';background:'+(on?'#2f3e46':'#fff')+';color:'+(on?'#fff':'#161616')+';border-radius:8px;padding:5px 10px;font-size:15px;font-weight:800;font-family:inherit">'+suf(v)+'</button>';}).join('')+'</div>';}
+function rchips(){return chips('가정 수익률','tR',[2,3,4,5],function(v){return '연 '+v+'%';});}
+function eok(v){return fm(v).replace(/원$/,'');}
 
-add({group:GP,type:'html',kicker:'모으기 · 1억이면',title:'연금 1억이면 매달 얼마, 그리고 금액 밖의 차이',
- html:function(){var b=PB();
-  function ann(N){return (b.r>0?10000*b.r/(1-Math.pow(1+b.r,-N)):10000/N)/12;}
-  var m=ann(b.N),yr=m*12,over=yr>1500,tr=0;for(var i=0;i<b.N;i++)tr+=over?16.5:rateAge(b.st+i);tr=tr/b.N;
-  var tx=m*tr/100,net=m-tx;function r1(v){return Math.round(v*10)/10;}
-  function cd(col,tag,sub,mid,big,foot){return '<div class="cd" style="padding:0;overflow:hidden"><div style="background:'+col+';color:#fff;padding:8px 18px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">'+tag+'</b><span style="font-size:14.5px;font-weight:700">'+sub+'</span></div>'+
-    '<div style="padding:8px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-size:15.5px;color:#2c3033;line-height:1.5">세전 월 약 '+r1(m)+'만원<br>'+mid+'</div><div style="text-align:right"><div style="font-size:13.5px;color:#6d6964;font-weight:800">세금 낸 뒤 매달</div><div style="font-size:30px;font-weight:800;color:'+col+'">월 약 '+r1(big)+'만원</div></div></div>'+
-    '<div style="padding:0 18px 8px;font-size:13.5px;color:#2c3033">'+foot+'</div></div>';}
-  var A=cd('#2f3e46','⏱️ 연금계좌 1억','지금 할인 · '+b.N+'년 나눠 받기','<span class="rd">연금소득세 평균 '+r1(tr)+'% · − 월 약 '+r1(tx)+'만원</span>',net,over?'<b class="rd">해마다 '+fm(yr)+' · 1,500만원 넘어 16.5%</b>':'다른 연금계좌와 합쳐 연 1,500만원 넘으면 16.5%');
-  var B=cd('#2fa3af','♾️ 비과세 연금 1억','평생 할인 · '+b.N+'년 확정연금','<span class="gn">세금 0원</span>',m,'요건을 지킨다고 볼 때');
-  var X=[['선 밖','1,500만원 합산에 안 들어가요'],['평생','종신형으로 받으면 평생 (월 금액은 줄어요)'],['16.5% 없음','10년이 지나면 중도에도'],['바닥','변액이면 보증(GMDB · GMAB)']];
-  return pstep(3)+'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">'+knob('나눠 받는 기간','pN',5,b.N+'년')+rbtn()+'<span style="margin-left:auto;font-size:15px;color:#2c3033;font-weight:700">1억당 세전 매달 · 10년 약 '+Math.round(ann(10))+' · 20년 약 '+Math.round(ann(20))+' · 30년 약 '+Math.round(ann(30))+'만원</span></div>'+
-   '<div class="grid g2" style="gap:14px">'+A+B+'</div>'+
-   '<div style="margin-top:10px;font-size:16px;font-weight:800;color:#11646d">금액 말고, 평생 할인에 붙는 것</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px">'+X.map(function(x){return '<div class="cd" style="padding:10px 14px;border-top:4px solid #2fa3af"><div style="font-size:21px;font-weight:800;color:#11646d">'+x[0]+'</div><div style="font-size:14.5px;color:#2c3033;margin-top:2px;line-height:1.45">'+x[1]+'</div></div>';}).join('')+'</div>'+
-   '<div class="say">1억 기준 매달 차이는 세금만큼, <b>월 약 '+Math.round(m-net)+'만원</b>. 진짜 차이는 <b>금액 밖</b>에 있어요 — 그래서 지금 할인과 순서대로 둘 다 씁니다.</div>'+
-   '<div class="src">적립금 1억을 정한 기간 동안 나눠 받는다고 본 단순 계산(같은 가정 수익률 · 사업비 · 보수 · 공시이율 차이 제외). 연금계좌 1억은 모두 공제받은 돈으로 봄, 연금소득세 나이별 5.5/4.4/3.3%. 비과세 연금은 넣을 때 공제가 없고, 사업비를 먼저 떼서 초기에 깨면 손해 · 10년 이상 유지 · 월 150만원 이하 · 5년 이상 납입 · 세법은 바뀔 수 있음(화법서 16 · 21장).</div>';},
- notes:function(){var b=PB();function ann(N){return (b.r>0?10000*b.r/(1-Math.pow(1+b.r,-N)):10000/N)/12;}var m=Math.round(ann(b.N));return [
-  {w:'지문',t:'보는 순서: ① 「나눠 받는 기간」을 고객과 같이 정한다 ② 두 카드 오른쪽 큰 숫자(세금 낸 뒤 매달)를 번갈아 ③ 아래 네 칸(선 밖 · 평생 · 16.5% 없음 · 바닥)을 읽고 검정 문장으로 맺는다.'},
-  {t:'제일 많이 받는 질문이에요. 연금 1억 모으면 매달 얼마냐.'},
-  {t:'연 '+b.rp+'% 가정, '+b.N+'년에 나눠 받으면 세전 매달 약 **'+m+'만원.** 10년이면 더 많고, 30년이면 더 적어요.'},
-  {w:'고객',t:'비과세로 받으면 더 많아요?'},
-  {t:'같은 1억이면 세금이 없으니 그만큼 더 받습니다. 차이는 매달 몇만원. 그래서 금액만 보고 고르시면 안 됩니다. **진짜 차이는 금액 밖에** 있어요.'},
-  {t:'1,500만원 합산에 안 들어가고, 종신형이면 평생 나오고, 10년 지나면 중간에 꺼내도 16.5%가 없어요. 변액이면 보증으로 바닥도 깔 수 있고요. 얼마냐만큼 **언제까지, 어떻게** 받느냐가 중요합니다.'},
-  {w:'⚠ 조심',t:'「비과세가 무조건 낫다」 금지. 넣을 때 공제 없음 · 사업비로 초기 해지 손실이 있다는 점을 같이 말한다. 실제 확정연금 월액은 상품 · 공시이율마다 다르니 설계서 연금 예시표로 본다.'},
-  {w:'📌 알기',t:'1,500만원 선 = 연금계좌 연간 수령액이 넘으면 16.5% 분리과세와 종합과세 중 고른다. 비과세 연금은 이 합산에 들어가지 않는다.'}];}});
-
+/* 나눠 담기 — 버는 동안(경제활동기) 매달 모을 돈을 연금저축(연 900만원까지) + 비과세로 나눴을 때 받는 동안 세금. 두 통장 같은 가정 수익률 · 사업비 제외 단순 계산 */
+function DV(){var age=num(S.age),dM=Math.min(150,Math.max(80,num(S.dM)||150)),we=Math.min(75,Math.max(age+10,Math.round(num(S.wEnd))||60)),wy=we-age,st=Math.max(55,we),T=st-age,
+  N=Math.max(5,Math.round(num(S.pN))||20),r=num(S.pr)/100,cr=num(S.income)*12<=5500?16.5:13.2;
+ function grow(pm){var C=pm*12,FV=0;for(var k=0;k<wy;k++)FV+=C*Math.pow(1+r,T-k);var Y=r>0?FV*r/(1-Math.pow(1+r,-N)):FV/N;return {pm:pm,C:C,FV:FV,Y:Y,gain:Y*N-C*wy};}
+ function acc(pm){var g=grow(pm),D=Math.min(g.C,900);g.D=D;g.ref=D*wy*cr/100;g.tx=(D*wy+Math.max(0,g.gain))/N;g.over=g.tx>1500;g.tax=0;
+  for(var i=0;i<N;i++)g.tax+=g.tx*(g.over?16.5:rateAge(st+i))/100;return g;}
+ var p1=Math.min(dM,75),A=acc(dM),B1=acc(p1),B2=grow(dM-p1);
+ return {age:age,dM:dM,we:we,wy:wy,st:st,N:N,rp:num(S.pr),cr:cr,p1:p1,p2:dM-p1,A:A,B1:B1,B2:B2,save:A.tax-B1.tax,
+  ok:(dM-p1)<=150&&wy>=5&&T>=10};}
 /* ─────────── ⑤ 굴리기 — 연금을 시장과 사망으로부터 (GMDB · GMAB) — 화법서 16 · 18장 ─────────── */
 function GDv(){var a=num(S.age),p=num(S.gPrem),y=Math.max(1,num(S.gYears)||10),st=Math.max(num(S.pStart)||65,a+y),life=st+PB().N;
   var P=p*12*y,dA=Math.min(a+y,st),acc=Math.max(0,st-a),fee=num(S.gFee),feeAll=0;
   for(var t=1;t<=acc;t++)feeAll+=p*12*Math.min(t,y)*fee/100;
   return {a:a,p:p,y:y,st:st,life:life,P:P,dA:dA,acc:acc,mdbPct:num(S.gmdbPct),mabPct:num(S.gmabPct),mdb:P*num(S.gmdbPct)/100,mab:P*num(S.gmabPct)/100,
     fee:fee,feeYr:P*fee/100,feeAll:feeAll,payYrs:Math.max(1,life-st)};}
-var GSTEP=['구조 한 장','GMDB · 안전벨트','GMAB · 바닥','비용 · 조건'];
+var GSTEP=['왜 변액','구조 한 장','GMDB · 안전벨트','GMAB · 바닥','비용 · 조건'];
 function gstep(k){return pills(GSTEP,k);}
 function mk(m){return m>0?'+'+m+'%':m===0?'0%':'−'+Math.abs(m)+'%';}
 var MKT=[[30,'올랐다 +30%'],[0,'그대로 0%'],[-30,'떨어졌다 −30%'],[-50,'반토막 −50%']];
@@ -1360,15 +1346,38 @@ function svgGuard(g){
   return s+'</svg>';
 }
 
+add({group:GG,type:'html',kicker:'굴리기 · 왜 변액인가',title:'오래 둘 돈은 굴려야 하고, 세금 없는 그릇에서 굴려야 합니다',brush:'세금 없는 그릇',
+ html:function(){var r=num(S.tR)/100,Y=20,P=10000,A=Math.round(P*Math.pow(1+r*(1-0.154),Y)),B=Math.round(P*Math.pow(1+r,Y));
+  var K=[['📈','오래 둘 돈은 굴려야 합니다','10년 넘게 묵힐 돈은 물가를 이겨야 해요. 예금만으로는 자리를 지키기 어렵습니다.'],
+   ['🧾','안에서 굴려도, 갈아타도 세금 0원','일반 펀드는 분배금마다 15.4%에 네 겹. 변액은 펀드를 바꿔도 세금이 없고, 요건을 지키면 받을 때도 0원이에요.'],
+   ['🛡️','바닥을 깔고 연금으로','떨어질 때를 막는 보증(GMDB · GMAB)을 붙이고, 나중에 연금으로 바꿔 받을 수 있어요.']];
+  return gstep(0)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch"><div class="chbox" style="padding:14px 18px 6px"><div class="ct">1억을 연 '+Math.round(r*100)+'%로 '+Y+'년 굴리면 (사업비 · 보수 빼기 전)</div>'+
+   CH.hbar([['넣은 돈',P,'#6d6964'],['해마다 15.4% 떼는 계좌',A,'#4a5c66'],['안에서 세금 없이',B,'#2fa3af']],{w:620,h:200,unit:'원',fmt:'won'})+
+   '<div style="font-size:17px;font-weight:800;color:#11646d;margin:2px 0 6px">차이 약 '+fm(B-A)+' — 떼인 세금이 다시 굴러가지 못해서 생겨요</div></div>'+
+   '<div style="display:grid;gap:10px">'+K.map(function(k){return '<div class="cd" style="display:flex;gap:14px;align-items:center;padding:12px 18px"><div style="font-size:28px">'+k[0]+'</div><div><b style="font-size:19px">'+k[1]+'</b><div style="font-size:15.5px;color:#2c3033;margin-top:2px;line-height:1.45">'+k[2]+'</div></div></div>';}).join('')+'</div></div>'+
+   '<div class="cd" style="margin-top:12px;padding:10px 18px;border-left:6px solid #c8463d;font-size:16px;line-height:1.55"><b style="color:#c8463d">먼저 알아 두실 점</b> · 원금 보장이 아니에요 · 사업비를 먼저 떼서 초기에 깨면 손해예요 · 국내 주식을 직접 사고파는 차익은 원래 세금이 없고, 비용이 더 낮을 수 있어요</div>'+
+   '<div class="say">변액은 <b>10년 넘게 안 쓸 돈</b>을 <b>세금 없는 그릇 안에서</b> 굴리는 방법이에요. 그래서 떨어질 때를 막는 법도 같이 봐야 합니다.</div>'+
+   '<div class="src">그림은 같은 가정 수익률로 「해마다 수익에 15.4%를 떼는 경우(예금 · 채권형 · 분배금)」와 「세금 없이 굴리는 경우」만 비교한 단순 계산입니다. 실제 변액은 사업비 · 펀드 보수 · 보증비용을 뗀 뒤 투자되고, 수익률은 오르내리며 원금이 보장되지 않습니다. 비과세는 소득세법 시행령 제25조 요건을 지킬 때(화법서 16장 「변액은 계좌」).</div>';},
+ notes:function(){var r=num(S.tR)/100,A=10000*Math.pow(1+r*(1-0.154),20),B=10000*Math.pow(1+r,20);return [
+  {w:'지문',t:'보는 순서: ① 왼쪽 세 막대를 위에서부터 — 넣은 돈, 떼는 계좌, 세금 없이 ② 오른쪽 세 칸을 이유 ①②③으로 ③ 빨간 줄(먼저 알아 두실 점)을 꼭 읽고 검정 문장.'},
+  {t:'그럼 이 세금 없는 그릇 안에 둔 돈, 그냥 두실 건가요? 10년, 20년 묵힐 돈은 **굴려야** 물가를 이깁니다.'},
+  {t:'같은 1억을 연 '+Math.round(r*100)+'%로 20년 굴려 볼게요. 해마다 수익에서 15.4%를 떼는 계좌는 약 **'+fm(A)+'**, 세금 없이 굴리면 약 **'+fm(B)+'**. 떼인 세금이 다시 굴러가지 못해서 **약 '+fm(B-A)+'** 차이가 나요.'},
+  {w:'고객',t:'그냥 펀드로 하면 안 돼요?'},
+  {t:'일반 펀드는 분배금이 나올 때마다 15.4%, 그리고 아까 보신 네 겹에 들어가요. 변액은 안에서 펀드를 갈아타도 세금이 없고, 요건을 지키면 받을 때도 0원입니다. 거기에 떨어질 때를 막는 **보증**을 붙일 수 있고, 나중에 **연금**으로 바꿀 수 있어요.'},
+  {t:'대신 솔직하게 말씀드릴게요. **원금 보장이 아니고**, 사업비를 먼저 떼서 **초기에 깨면 손해**입니다. 국내 주식을 직접 사고파시는 분은 그 차익엔 원래 세금이 없어서 그쪽이 비용이 낮을 수도 있어요.'},
+  {t:'그래서 변액은 10년 넘게 안 쓸 돈에만 권합니다. 그럼 굴리는 동안 떨어지면 어떡하냐, 그걸 막는 구조를 다음 장에서 보여 드릴게요.'},
+  {w:'⚠ 조심',t:'막대 차이를 「변액으로 더 버는 돈」으로 말하지 않는다 — 사업비 · 보수 · 보증비용 빼기 전, 세금만 비교한 가정이다. 「원금 보장」 금지. 수익률을 약속하지 않는다. 직접투자가 나을 수 있는 경우를 숨기지 않는다.'},
+  {w:'📌 알기',t:'변액보험도 저축성보험이라 비과세 요건(월 150만원 · 5년 납 · 10년 유지)이 같다. 펀드 변경은 보험 안에서 일어나 과세되지 않는다. 가정 수익률은 앞 장 칩(연 2~5%)과 같은 값을 쓴다.'}];}});
+
 add({group:GG,type:'html',kicker:'굴리기 · 키우면서 지키기',title:'변액연금 — 위는 열어 두고, 아래만 막습니다',brush:'아래만 막습니다',
- html:function(){var g=GDv();return gstep(0)+'<div class="chbox" style="padding:12px 18px 4px">'+svgGuard(g)+'</div>'+
+ html:function(){var g=GDv();return gstep(1)+'<div class="chbox" style="padding:12px 18px 4px">'+svgGuard(g)+'</div>'+
    '<div class="grid g3" style="margin-top:12px"><div class="cd" style="padding:14px 18px;border-left:5px solid #c8463d"><b style="font-size:18px">먼저 알아 두실 점</b><div style="font-size:15.5px;color:#2c3033;margin-top:4px">변액은 계좌라서 사업비를 뗀 뒤 펀드에 투자합니다. <b>원금 보장 아님</b>, 초기 해지 시 손실</div></div>'+
    '<div class="cd" style="padding:14px 18px;border-left:5px solid #2f3e46"><b style="font-size:18px">GMDB · 안전벨트</b><div style="font-size:15.5px;color:#2c3033;margin-top:4px">연금 개시 <b>전에</b> 떠나시면, 적립금이 적어도 가족은 <b>보증선까지</b> 받습니다</div></div>'+
    '<div class="cd" style="padding:14px 18px;border-left:5px solid #2fa3af"><b style="font-size:18px">GMAB · 바닥</b><div style="font-size:15.5px;color:#2c3033;margin-top:4px">연금 <b>개시하는 날</b> 적립금이 적어도 <b>보증선부터</b> 연금이 시작됩니다</div></div></div>'+
    '<div class="src">그림은 설명용 흐름이고, 실제 수익률이 아닙니다. 보증선 높이 · 보증 시점 · 조건은 상품 약관에 따릅니다. (화법서 16장 「변액은 계좌」 · 18장 최저사망적립금 보증)</div>';},
  notes:[
   {w:'지문',t:'보는 순서: ① 왼쪽 빨간 칸(먼저 알아 두실 점)을 가장 먼저 ② 그림의 파란 선을 따라가다 빨간 점에서 멈추고 청록 화살표를 짚는다 ③ 아래 두 칸(GMDB · GMAB).'},
-  {t:'비과세 주머니를 굴리는 방법, 변액연금입니다. **단점부터** 말씀드릴게요. 사업비를 먼저 떼고 남은 돈이 펀드로 갑니다. **원금이 보장되지 않습니다.**'},
+  {t:'굴리는 동안 떨어지면 어떡하냐, 그걸 막는 구조입니다. 그래도 **단점부터** 다시 말씀드릴게요. 사업비를 먼저 떼고 남은 돈이 펀드로 갑니다. **원금이 보장되지 않습니다.**'},
   {t:'그래서 다들 두 가지를 걱정하세요. 굴리는 동안 내가 잘못되면? 연금 받기 직전에 시장이 무너지면? 이런 걱정, 해 보셨어요?'},
   {t:'파란 선이 적립금, 점선이 **보증선**입니다. 떨어졌을 때 잘못되시면 보증선까지 채워 가족에게 — 이게 안전벨트(GMDB). 연금 직전에 떨어져 있어도 보증선부터 연금 시작 — 이게 바닥(GMAB).'},
   {t:'오를 땐 오른 만큼 가져가고, 떨어질 땐 아래만 막습니다. 대신 **막는 데 비용**이 들어요. 얼마인지는 보증비용 장에서 숫자로 보여 드립니다.'},
@@ -1376,8 +1385,8 @@ add({group:GG,type:'html',kicker:'굴리기 · 키우면서 지키기',title:'�
   {w:'📌 알기',t:'보증 비율 · 비용 · 작동 시점은 상품마다 다르다. 그림은 구조 설명용이며 실제 수익을 뜻하지 않는다(화면 출처 줄).'}]});
 
 add({group:GG,type:'html',kicker:'굴리기 · GMDB 최저사망보증',title:'내가 없을 때, 가족이 손실을 떠안지 않게',brush:'떠안지 않게',
- html:function(){var g=GDv();if(!g.P)return gstep(1)+gNeed();
-  var h=gstep(1)+'<div style="font-size:19px;font-weight:700;color:#2c3033;margin-bottom:4px">가정: 월 '+g.p+'만원 × '+g.y+'년, <b style="color:#161616">'+g.dA+'세에 납입을 다 마친 해</b>에 떠나신다면, 그때 시장은 어떨까요?</div>'+choice(8,MKT);
+ html:function(){var g=GDv();if(!g.P)return gstep(2)+gNeed();
+  var h=gstep(2)+'<div style="font-size:19px;font-weight:700;color:#2c3033;margin-bottom:4px">가정: 월 '+g.p+'만원 × '+g.y+'년, <b style="color:#161616">'+g.dA+'세에 납입을 다 마친 해</b>에 떠나신다면, 그때 시장은 어떨까요?</div>'+choice(8,MKT);
   if(!tq(8))return h+hint('하나 눌러 보세요. 시장이 떨어졌을 때 보증이 어떻게 되는지 보실 수 있어요.');
   var m=num(S.q8),fund=g.P*(1+m/100),get=Math.max(fund,g.mdb),diff=get-fund;
   return h+'<div style="display:grid;grid-template-columns:1fr 330px;gap:22px;align-items:stretch"><div class="chbox">'+CH.hbar([['낸 돈',g.P,'#6d6964'],['그때 적립금 ('+mk(m)+')',fund,m<0?'#c8463d':'navy'],['보증선 ('+g.mdbPct+'%)',g.mdb,'gold']],{w:720,h:190,unit:'원',fmt:'won'})+'</div>'+
@@ -1394,8 +1403,8 @@ add({group:GG,type:'html',kicker:'굴리기 · GMDB 최저사망보증',title:'�
   {w:'📌 알기',t:'보증 금액은 납입 원금 × 보증 비율(E 키) 단순 계산이다. 실제 보증 기준(기납입보험료 등)은 약관으로 확인한다.'}];}});
 
 add({group:GG,type:'html',kicker:'굴리기 · GMAB 최저연금적립금 보증',title:'연금 받기 직전에 시장이 떨어져도 바닥부터 시작합니다',
- html:function(){var g=GDv();if(!g.P)return gstep(2)+gNeed();
-  var h=gstep(2)+'<div style="font-size:19px;font-weight:700;color:#2c3033;margin-bottom:4px">가정: 낸 돈 '+fm(g.P)+', <b style="color:#161616">'+g.st+'세 연금 개시 직전</b>이라면, 그때 시장은 어떨까요?</div>'+choice(9,MKT);
+ html:function(){var g=GDv();if(!g.P)return gstep(3)+gNeed();
+  var h=gstep(3)+'<div style="font-size:19px;font-weight:700;color:#2c3033;margin-bottom:4px">가정: 낸 돈 '+fm(g.P)+', <b style="color:#161616">'+g.st+'세 연금 개시 직전</b>이라면, 그때 시장은 어떨까요?</div>'+choice(9,MKT);
   if(!tq(9))return h+hint('하나 눌러 보세요. 같은 돈이 평생 연금으로 얼마나 달라지는지 보실 수 있어요.');
   var m=num(S.q9),fund=g.P*(1+m/100),base=Math.max(fund,g.mab),n=g.payYrs*12,mo0=fund/n,mo1=base/n,floorMo=g.mab/n;
   return h+'<div class="grid g3"><div class="cd"><div class="nl">보증 없을 때 연금 재원</div><div class="num sm" style="color:'+(m<0?'#c8463d':'#2f3e46')+'">'+fm(fund)+'</div><div class="ns">'+g.payYrs+'년 나눠 받으면 월 약 <b>'+Math.round(mo0)+'만원</b></div></div>'+
@@ -1416,7 +1425,7 @@ add({group:GG,type:'html',kicker:'굴리기 · 보증에는 비용이 듭니다'
  html:function(){var g=GDv();var left=!g.P?gNeed():!g.fee?'<div class="cd amber" style="height:100%;padding:28px;display:flex;flex-direction:column;justify-content:center"><div class="nl">보증비용</div><div class="num sm">약관 확인</div><div class="ns">✎ 숫자 바꾸기(E)에 상품 약관의 보증비용률(연 %)을 넣으면 금액으로 바뀝니다.</div></div>':
    '<div class="cd red" style="height:100%;padding:28px 24px"><div class="nl">보증비용 (약관 기준 연 '+g.fee+'%)</div><div class="num sm" style="color:#c8463d">연 약 '+fm(g.feeYr)+'</div><div class="ns" style="font-size:15px">적립금이 낸 돈('+fm(g.P)+') 수준일 때</div><div style="border-top:1px solid #f0cfc9;margin:14px 0 10px"></div><div class="nl" style="font-size:16px">연금 개시까지 '+g.acc+'년 동안</div><div class="num sm" style="font-size:32px">약 '+fm(g.feeAll)+'</div><div class="ns">해마다 쌓인 낸 돈 × '+g.fee+'% 를 더한 단순 계산</div></div>';
   var K=[['🚪','중간에 해지하면 보증은 사라집니다','보증은 계약을 끝까지 유지하실 때만 적용돼요.'],['⏱️','정해진 시점에만 보장합니다','사망(GMDB) · 연금 개시(GMAB). 해지환급금에는 보증이 없습니다.'],['🙅','원금 보장이 아닙니다','「원금 보장」이라는 설명을 들으셨다면 다시 확인해 보세요.'],['📄','비율 · 비용 · 요건은 상품마다 다릅니다','보증선이 낸 돈의 몇 %인지, 언제까지인지 약관으로 같이 봅니다.']];
-  return gstep(3)+'<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:stretch">'+left+'<div style="display:grid;gap:10px">'+K.map(function(k){return '<div class="cd" style="display:flex;gap:16px;align-items:center;padding:14px 20px"><div style="font-size:30px">'+k[0]+'</div><div><b style="font-size:19.5px">'+k[1]+'</b><div style="font-size:16px;color:#2c3033;margin-top:2px">'+k[2]+'</div></div></div>';}).join('')+'</div></div>'+
+  return gstep(4)+'<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:stretch">'+left+'<div style="display:grid;gap:10px">'+K.map(function(k){return '<div class="cd" style="display:flex;gap:16px;align-items:center;padding:14px 20px"><div style="font-size:30px">'+k[0]+'</div><div><b style="font-size:19.5px">'+k[1]+'</b><div style="font-size:16px;color:#2c3033;margin-top:2px">'+k[2]+'</div></div></div>';}).join('')+'</div></div>'+
    '<div class="say">보증비용은 <b>바닥을 깔아 두는 값</b>이에요. 그 값부터 확인하고 고르셔야 합니다.</div>'+
    '<div class="src">화법서 18장. 예금자보호는 상품에 따라 보증분(최저사망적립액 등)만 보호되기도 하니, 약관 「예금보험」 조항을 확인합니다.</div>';},
  notes:[
@@ -1429,83 +1438,36 @@ add({group:GG,type:'html',kicker:'굴리기 · 보증에는 비용이 듭니다'
   {w:'📌 알기',t:'(설계사만) 같은 회사 안에서도 사망보증 비용이 연 0.05% · 0.5% · 2.0%(개시 전)로 크게 달랐다(2026.11 소식지). 소식지 · 상품명 숫자는 고객에게 말하지 않는다 — 보증비용률은 반드시 그 상품 약관 값을 넣는다.'}]});
 
 /* ─────────── ⑥ 지키기 — 달러의 가치 ─────────── */
-add({group:GD,type:'html',kicker:'달러의 가치 · 1달러 팁',title:'옛날에도 지금도 1달러 팁, 우리가 내는 원화는요?',
- lead:'해외에서 호텔 침대 위에 1달러 팁을 두고 나오신 적 있으세요?',
+add({group:GD,type:'html',kicker:'달러 · 한 장',title:'달러는 벌려고가 아니라, 나눠 담으려고 갖습니다',brush:'나눠 담으려고',
  html:function(){
-  function bill(){return '<div style="display:inline-flex;align-items:center;justify-content:center;width:92px;height:42px;border-radius:7px;background:linear-gradient(135deg,#e6efe1,#cfe0c8);border:2px solid #8db086;color:#2e5d2a;font-weight:800;font-size:23px;letter-spacing:0">$1</div>';}
-  function coins(n,d0){var h='';for(var i=0;i<n;i++)h+='<span class="coin" style="animation-delay:'+(d0+i*0.06).toFixed(2)+'s">100</span>';return '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:64px;align-content:flex-start">'+h+'</div>';}
-  function card(when,won,n,cap,hl,d0){return '<div class="cd'+(hl?' gold':'')+'" style="padding:14px 20px 12px;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:14px"><span style="font-size:17px;font-weight:800;color:#2c3033">'+when+'</span>'+bill()+'</div>'+
-    '<div style="font-size:15px;color:#6d6964;font-weight:800;margin-top:8px">우리가 내는 원화</div><div style="font-family:var(--serif);font-size:40px;line-height:1.15;margin-bottom:6px;color:'+(hl?'#11646d':'#161616')+'">'+won+'</div>'+coins(n,d0)+'<div style="font-size:16px;color:#2c3033;margin-top:4px">'+cap+'</div></div>';}
-  return '<div style="display:grid;grid-template-columns:1fr 130px 1fr;gap:14px;align-items:stretch">'+
-    card('1997년 초','800원대',8,'백 원짜리로 <b>8개 남짓</b>',0,0.5)+
-    '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px"><div style="font-size:34px;color:#2fa3af">⇢</div><div style="font-size:17px;font-weight:800;line-height:1.4">1달러는<br>그대로</div><div style="font-size:15px;color:#6d6964">원화만<br>달라졌어요</div></div>'+
-    card('2026년 (최근 고점)','1,523원',15,'백 원짜리로 <b>15개가 넘어요</b>',1,0.9)+'</div>'+
-   '<div class="cd" style="margin-top:12px;padding:12px 20px;display:flex;align-items:center;gap:10px"><div style="flex:none;font-weight:800;font-size:17px;color:#11646d;margin-right:4px">달러가 필요한 순간</div>'+
-    ['✈️ 해외여행','🎓 자녀 유학','🏠 해외 거주','⛽ 사 오는 물건'].map(function(x){return '<span style="flex:none;background:#f3f1ed;border-radius:99px;padding:5px 12px;font-size:15.5px;font-weight:800">'+x+'</span>';}).join('')+
-    '<div style="font-size:15.5px;color:#2c3033;margin-left:6px">그날 한꺼번에 바꾸면 그날 환율을 그대로 받아요.</div></div>'+
-   '<div class="say">월급은 원화, 물건 값은 <b>달러를 따라</b> 움직입니다. 그래서 자산의 일부는 달러로 둡니다.</div>'+
-   '<div class="src">환율은 위기 환율 장표와 같은 출처(2026년은 17년 만 최고, 언론 보도). 내려갈 때도 있어요(2009년 1,574원 → 2020년 고점 1,286원). 과거 환율이 앞날을 보장하지 않습니다.</div>';},
+  function coins(n){var h='';for(var i=0;i<n;i++)h+='<span class="coin" style="animation-delay:'+(0.3+i*0.05).toFixed(2)+'s;width:26px;height:26px;font-size:9.5px">100</span>';return '<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px">'+h+'</div>';}
+  function head(n,t){return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:28px;height:28px;border-radius:50%;background:#2f3e46;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">'+n+'</span><b style="font-size:19px">'+t+'</b></div>';}
+  var C1='<div class="cd" style="padding:14px 18px">'+head(1,'1달러 팁, 내는 원화는')+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center"><div><div style="font-size:14px;color:#6d6964;font-weight:800">1997년 초</div><div style="font-size:30px;font-weight:800">800원대</div>'+coins(8)+'</div>'+
+   '<div><div style="font-size:14px;color:#11646d;font-weight:800">2026년 최근 고점</div><div style="font-size:30px;font-weight:800;color:#11646d">1,523원</div>'+coins(15)+'</div></div>'+
+   '<div style="margin-top:10px;background:#f3f1ed;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;line-height:1.5">🛒 기름 · 밀 · 커피 · 약 · 여행<br>모두 <b>달러로 사 와요</b></div></div>';
+  var D=[['1997',1965,'#c8463d'],['2009',1574,'#4a5c66'],['2020',1286,'#4a5c66'],['2022',1440,'#4a5c66'],['2026',1523,'#2fa3af']];
+  var C2='<div class="cd" style="padding:14px 18px">'+head(2,'위기가 오면 달러로 몰려요')+
+   '<div style="display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 4px;border-bottom:2px solid #dcd8d0">'+D.map(function(x){return '<div style="flex:1;text-align:center"><div style="font-size:13.5px;font-weight:800;color:'+x[2]+'">'+x[1].toLocaleString()+'</div><div style="height:'+Math.round(x[1]/2000*122)+'px;background:'+x[2]+';border-radius:6px 6px 0 0"></div></div>';}).join('')+'</div>'+
+   '<div style="display:flex;gap:10px;padding:4px 4px 0">'+D.map(function(x){return '<div style="flex:1;text-align:center;font-size:13px;color:#2c3033;font-weight:700">'+x[0]+'</div>';}).join('')+'</div>'+
+   '<div style="margin-top:8px;background:#fbe3e0;color:#c8463d;border-radius:10px;padding:7px 12px;font-size:15px;font-weight:800">📉 떨어질 때도 있어요<br>2009년 1,574원 → 2020년 1,286원</div></div>';
+  function bar(lbl,usd){return '<div style="font-size:14.5px;font-weight:800;color:#2c3033;margin:6px 0 4px">'+lbl+'</div><div style="display:flex;height:40px;border-radius:10px;overflow:hidden;font-weight:800;font-size:15.5px">'+
+   '<div style="flex:'+(100-usd)+';background:#4a5c66;color:#fff;display:flex;align-items:center;padding-left:12px">원화 '+(100-usd)+'%</div>'+(usd?'<div style="flex:'+usd+';background:#8fd0d6;color:#0f5d66;display:flex;align-items:center;justify-content:center">달러 '+usd+'%</div>':'')+'</div>';}
+  var C3='<div class="cd" style="padding:14px 18px">'+head(3,'그래서 이만큼만')+bar('지금 (집 · 예금 · 국민연금 · 퇴직연금)',0)+bar('나눠 담으면 — 원화 70~80% + 달러 20~30%',25)+
+   '<div style="margin-top:10px;font-size:15.5px;font-weight:800;line-height:1.7">🗓️ 매달 조금씩 나눠서<br>🚫 3년 안에 쓸 돈은 원화로<br>⏳ 오래 둘 돈의 일부만</div></div>';
+  return '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:stretch">'+C1+C2+C3+'</div>'+
+   '<div class="say">월급은 원화, 장바구니는 달러를 따라갑니다. 그래서 오래 둘 돈의 <b>20~30%만</b>, 매달 나눠서 달러로 둡니다.</div>'+
+   '<div class="src">원/달러 위기 국면 고점(종가) — 1997.12.24 1,965원 · 2009.3.3 1,574원 · 2020년 3월 1,286원 · 2022년 1,440원 · 2026년 1,523원(17년 만 최고, 언론 보도) · 1997년 초 800원대 · 비중 20~30%와 세 가지 규칙은 화법서 19장 「달러보험 화법」 · ⚠ 과거 환율은 미래를 보장하지 않으며, 원화로 바꿀 때 손실이 날 수 있습니다 · 달러 보험의 비과세는 유지 기간 · 납입 방식 등 요건을 충족할 때만.</div>';},
  notes:[
-  {w:'지문',t:'보는 순서: ① 질문을 먼저 하고 답을 기다린다 ② 왼쪽 동전과 오른쪽 동전을 손가락으로 세어 보인다 ③ 「필요한 순간」 줄을 읽고 검정 문장으로 맺는다.'},
-  {t:'해외여행 가서 호텔 침대 위에 1달러 팁, 두고 나오신 적 있으세요?'},
-  {w:'고객',t:'네, 있죠.'},
-  {t:'그 1달러는 예전에도 1달러, 지금도 1달러입니다. 그런데 우리 지갑에서 나가는 **원화**는요?'},
-  {t:'1997년 초 **800원대.** 백 원짜리 8개 남짓. 2026년엔 1,523원까지 갔어요. **15개가 넘습니다.**'},
-  {w:'고객',t:'같은 팁인데 돈이 더 드네요.'},
-  {t:'팁만이 아닙니다. 기름, 밀가루처럼 달러로 사 오는 건 다 이렇게 움직여요. 월급은 원화인데, 물건 값은 달러를 따라갑니다.'},
-  {t:'유학이나 해외 생활 계획이 있으시면 — 필요한 날 한꺼번에 바꾸면 그날 환율을 그대로 받아야 해요. 그래서 **조금씩, 미리** 나눠 둡니다.'},
-  {w:'⚠ 조심',t:'환율은 내려갈 때도 있다. 2009년 1,574원 → 2020년 1,286원처럼 내려간 적도 있다고 같이 말한다. 과거 환율로 수익을 암시하지 않는다(화법서 19장).'},
-  {w:'📌 알기',t:'1,523원은 화면 출처 줄의 2026년 최근 고점 기준. 상담하는 날 환율은 그날 고시 환율로 바꿔 말한다.'}]});
-
-add({group:GD,type:'html',kicker:'달러가 필요한 이유 ①',title:'월급은 원화인데, 장바구니는 달러를 따라갑니다',brush:'달러',
- html:function(){var I=[['⛽','기름'],['🌾','밀 · 라면 · 빵'],['☕','커피'],['💊','약 · 의료기기'],['✈️','여행 · 유학']];
-  return '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px">'+I.map(function(x){return '<div class="cd" style="text-align:center;padding:20px 8px"><div style="font-size:44px">'+x[0]+'</div><div style="font-size:19px;font-weight:800;margin-top:6px">'+x[1]+'</div><div style="font-size:14px;color:#2fa3af;font-weight:800;margin-top:4px">가격은 달러로</div></div>';}).join('')+'</div>'+
-   '<div class="grid g2"><div class="cd red" style="padding:20px 24px"><div class="nl">원화만 있으면</div><p style="font-size:18px;margin-top:6px">환율이 오르면 장바구니 값만 오릅니다. <b>내 돈은 그대로인데요.</b></p></div><div class="cd blue" style="padding:20px 24px"><div class="nl">달러도 조금 있으면</div><p style="font-size:18px;margin-top:6px">장바구니 값이 오를 때 <b>내 달러 값도 같이 올라</b>, 오른 생활비를 일부 메워 줍니다.</p></div></div>'+
-   '<div class="cd" style="margin-top:12px;padding:12px 20px;display:flex;align-items:center;gap:14px"><span style="font-size:30px">🌐</span><div style="font-size:17px;line-height:1.55"><b>왜 하필 달러일까요?</b> 나라들 비상금의 <b>57.8%</b>가 달러예요. 원화는 나라끼리 결제하는 돈의 <b>0.1%</b>뿐이고요. 그래서 달러를 세계 공용 돈(기축통화)이라고 해요.</div></div>'+'<div class="say">환율이 오르면 <b>생활비도 따라 오릅니다.</b> 그래서 달러를 조금 가져 두면 도움이 돼요.</div>'+'<div class="src">IMF COFER 세계 외환보유액 통화 비중(2024년 57.8%) · 원화 결제 비중은 언론 보도 인용. 시점에 따라 변하며, 다른 통화 비중이 커지는 추세도 있습니다.</div>';},
- notes:[
-  {w:'지문',t:'보는 순서: ① 다섯 그림을 왼쪽부터 짚으며 「이건 뭘로 사 올까요?」 묻는다 ② 아래 빨간 칸, 파란 칸.'},
-  {t:'장바구니도 똑같습니다. 기름, 밀가루, 커피, 약, 해외여행. 이건 무슨 돈으로 사 올까요?'},
-  {w:'고객',t:'달러요.'},
-  {t:'맞아요. 그래서 원화가 약해지면 이 값들이 오릅니다. 환율이 오르면 **생활비도 같이 오릅니다.**'},
-  {t:'원화만 있으면 장바구니 값만 오르고 끝. 달러가 조금 있으면 그때 내 달러 값도 같이 올라, 오른 생활비를 **일부 메워 줍니다.** 나눠 두는 이유가 이거예요.'},
-  {t:'왜 하필 달러냐. 세계 중앙은행 비상금의 **57.8%가 달러**입니다. 원화는 나라끼리 결제하는 돈의 0.1%고요. 그래서 달러를 세계 공용 돈, 기축통화라고 부릅니다.'},
-  {w:'⚠ 조심',t:'「달러가 최고」라고 말하지 않는다. 다른 통화 비중이 커지는 추세도 있다고 같이 말한다. 「일부 메워 준다」를 「다 막아 준다」로 키우지 않는다.'},
-  {w:'📌 알기',t:'57.8% · 0.1%는 화면 출처 줄 그대로 — 반올림해서 키우지 않는다.'}]});
-
-add({group:GD,type:'chart',kicker:'달러가 필요한 이유 ②',title:'위기가 오면 모두 달러를 찾습니다 — 그래서 비싸졌습니다',brush:'비싸졌습니다',kind:'col',unit:'원',max:2200,h:360,
- data:[['1997 외환위기',1965,'#c8463d'],['2009 금융위기',1574,'navy'],['2020 코로나',1286,'navy'],['2022 레고랜드',1440,'navy'],['2026 최근 고점',1523,'gold']],
- bigv:'1,965원',bigl:'1997.12.24 종가. 그해 초 800원대에서 1년도 안 돼 두 배가 넘었습니다',
- side:[{h:'한국 경제 탓만은 아닙니다',t:'위기가 오면 다들 달러부터 찾아요. 그만큼 원화 값은 내려갑니다.'},{h:'달러가 방어막이 됩니다',t:'원화 자산이 흔들릴 때, 내 달러를 원화로 바꾼 값은 올라가요.'}],
- src:'원/달러 위기 국면 고점(종가) — 1997.12.24 1,965원 · 2009.3.3 1,574원 · 2020년 3월 1,286원 · 2022년 1,440원 · 2026년 1,523원(17년 만 최고, 언론 보도). ⚠ 과거 환율은 미래를 보장하지 않습니다.',
- notes:[
-  {w:'지문',t:'보는 순서: ① 막대를 왼쪽부터 연도와 함께 ② 빨간 1997년 막대에서 멈추고 「그때 무슨 일이 있었는지 기억나세요?」 ③ 마지막 경고 문장을 반드시 말한다.'},
-  {t:'1997년 외환위기, 기억나세요? 그해 초 800원대였던 달러가 연말 **1,965원.** 1년도 안 돼 두 배가 넘었습니다.'},
-  {w:'고객',t:'그때 진짜 난리였죠.'},
-  {t:'2009년 금융위기 1,574원, 2020년 코로나 1,286원, 올해도 1,500원을 넘었죠.'},
-  {t:'한국 경제가 나빠서만이 아닙니다. 위기가 오면 세계 돈이 **안전하다고 여기는 달러로 몰려요.** 원화 같은 돈은 덜 찾고요.'},
-  {t:'분명히 말씀드릴게요. 이 그래프는 오를 테니 사시라는 뜻이 아닙니다. 위기 때 이런 일이 있었다는 것뿐이고, **환율은 떨어질 수도 있습니다.**'},
-  {t:'그래서 나라도 한 바구니에 담지 않아요. 국민연금도 우리 돈을 해외 자산에 상당 부분 나눠 담습니다. 한 나라, 한 통화에 다 걸지 않으려고요.'},
-  {w:'⚠ 조심',t:'과거 환율 그래프로 수익을 암시하면 부당권유다(화법서 19장 「절대 하지 말 것」). 이 장은 위기 때 방어하는 용도로만 쓴다. 마지막 경고 문장은 빼먹지 않는다.'},
-  {w:'📌 알기',t:'연도별 환율은 화면 출처 줄 기준. 「올해도 1,500원을 넘었다」는 상담하는 날 환율로 바꿔 말한다.'}]});
-
-add({group:GD,type:'html',kicker:'달러 · 나눠 담는 법',title:'달러는 이렇게 나눠 담습니다',brush:'나눠 담습니다',
- html:function(){function bar(lbl,won,usd,note){return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-bottom:5px"><span>'+lbl+'</span><span style="color:#6d6964;font-size:14.5px">'+note+'</span></div><div style="display:flex;height:42px;border-radius:12px;overflow:hidden"><div style="flex:'+won+';background:linear-gradient(90deg,#1f2427,#4a5c66);color:#fff;display:flex;align-items:center;padding-left:16px;font-weight:800;font-size:17px">원화 '+won+'%</div>'+(usd?'<div style="flex:'+usd+';background:linear-gradient(90deg,#2fa3af,#8fdbe2);color:#1f2427;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px">달러 '+usd+'%</div>':'')+'</div></div>';}
-  var K=[['red','📉','환율은 떨어질 수도 있어요','원화로 바꿀 때 환율이 낮으면 손실이 나요'],['amber','🚫','3년 안에 쓸 돈은 원화로','10년 이상 안 쓸 돈의 일부만 달러로'],['amber','🗓️','매달 나눠서','비쌀 때 조금, 쌀 때 조금 사게 돼요']];
-  var G=[['🏦','달러 예금','곧 쓸 달러 (여행 · 송금)'],['📈','달러 투자','키우는 돈의 일부 · 원금 손실 가능'],['🛡️','달러 보험','10년 이상 지키는 돈 · 요건 충족 시 비과세 · 초기 해지 손실']];
-  return '<div class="cd" style="padding:16px 24px 6px">'+bar('지금 (대부분 이렇습니다)',100,0,'집 · 예금 · 퇴직연금 · 국민연금')+bar('나눠 담으면',75,25,'원화 70~80% + 달러 20~30%')+'</div>'+
-   '<div class="grid g3" style="gap:12px;margin-top:12px">'+K.map(function(k){return '<div class="cd '+k[0]+'" style="padding:12px 18px;display:flex;gap:12px;align-items:center"><span style="font-size:32px">'+k[1]+'</span><div><div style="font-size:18px;font-weight:800">'+k[2]+'</div><div style="font-size:15px;margin-top:2px">'+k[3]+'</div></div></div>';}).join('')+'</div>'+
-   '<div class="cd" style="margin-top:12px;padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:16px;color:#11646d;margin-right:4px">담는 그릇</b>'+G.map(function(g){return '<span style="background:#f3f1ed;border-radius:99px;padding:5px 14px;font-size:15px"><b>'+g[0]+' '+g[1]+'</b> · '+g[2]+'</span>';}).join('')+'</div>'+
-   '<div class="say">달러는 벌려고가 아니라 <b>나눠 담으려고</b> 갖습니다. 오래 둘 돈의 일부만, 매달 나눠서.</div>'+
-   '<div class="src">화법서 19장 「달러보험 화법」 · 비중 20~30%와 세 가지 규칙. 비과세는 유지 기간 · 납입 방식 등 요건을 충족할 때만입니다.</div>';},
- notes:[
-  {w:'지문',t:'보는 순서: ① 위 막대 두 개(지금 · 나눠 담으면)를 번갈아 ② 빨간 칸을 가장 먼저, 천천히 ③ 아래 「담는 그릇」 줄을 읽고 검정 문장으로 맺는다.'},
-  {t:'지금 가지신 자산 중에 원화가 아닌 건 몇 %쯤 되세요?'},
-  {w:'고객',t:'…없는데요.'},
-  {t:'집, 예금, 퇴직연금, 국민연금. 다 원화죠. 잘못된 게 아닙니다. 다만 전체의 **20~30% 정도만** 달러로 나눠 두시길 권합니다.'},
-  {t:'먼저 알아 두실 것. 환율은 **떨어질 수도** 있어서 원화로 바꿀 때 손실이 날 수 있어요. 그래서 3년 안에 쓸 돈은 달러로 두지 않고, 매달 나눠서 넣습니다.'},
-  {t:'그릇은 쓰임대로. 곧 쓸 달러는 예금, 키울 돈은 투자, 10년 넘게 지킬 돈은 보험. 보험은 요건을 맞추면 비과세지만, 초기에 깨면 손해가 있어요.'},
-  {w:'⚠ 조심',t:'「달러는 안전하니 손해 안 난다」는 부당권유다(화법서 19장). 환차손 가능성을 반드시 먼저 말한다. 비과세엔 「요건을 맞추면」을 붙인다.'},
-  {w:'📌 알기',t:'20~30%는 화법서 19장 기준. 달러보험은 보험료 · 보험금이 달러라, 원화로 내고 받을 때 그날 환율을 따른다 — 설계서의 환율 가정과 해지환급금 표를 같이 펴서 보여 준다.'}]});
+  {w:'지문',t:'보는 순서: ① 왼쪽 동전 8개 → 15개를 손가락으로 ② 가운데 막대 — 빨간 1997년에서 멈추고, 아래 빨간 줄 「떨어질 때도 있어요」를 반드시 짚는다 ③ 오른쪽 두 막대(지금 · 나눠 담으면)와 세 규칙 ④ 검정 문장.'},
+  {t:'해외여행 가서 호텔 침대 위에 1달러 팁, 두고 나오신 적 있으세요? 그 1달러는 예전에도 지금도 1달러예요. 그런데 우리가 내는 원화는요? 1997년 초 **800원대**, 2026년엔 **1,523원.** 백 원짜리가 8개에서 15개가 넘게 됐어요.'},
+  {t:'팁만이 아니에요. 기름, 밀가루, 커피, 약, 여행 — 다 달러로 사 와요. **월급은 원화인데 장바구니는 달러를 따라가요.** 원화만 있으면 장바구니 값만 오르고, 달러가 조금 있으면 그 값도 같이 올라 오른 생활비를 **일부 메워 줘요.**'},
+  {t:'1997년 외환위기 기억나세요? 그해 초 800원대였던 달러가 연말 **1,965원.** 위기가 오면 세계 돈이 안전하다고 여기는 달러로 몰려요.'},
+  {t:'분명히 말씀드릴게요. 오를 테니 사시라는 뜻이 아니에요. **떨어질 때도 있어요.** 2009년 1,574원이 2020년엔 1,286원이었어요. 원화로 바꿀 때 손실이 날 수도 있고요.'},
+  {t:'그래서 벌려고가 아니라 나눠 담으려고 갖습니다. 지금 자산 중 원화가 아닌 건 몇 %쯤 되세요? (대부분 0%) 잘못된 게 아니에요. 전체의 **20~30% 정도만**, 매달 조금씩, 3년 안에 쓸 돈은 빼고요.'},
+  {w:'(물으시면)',t:'왜 하필 달러? 세계 중앙은행 외환보유액의 57.8%가 달러(IMF COFER 2024) — 다른 통화 비중이 커지는 추세도 있다. 그릇은 쓰임대로: 곧 쓸 달러는 예금, 키울 돈은 투자(원금 손실 가능), 10년 넘게 지킬 돈은 보험(요건을 맞추면 비과세, 초기 해지 손해).'},
+  {w:'⚠ 조심',t:'과거 환율로 수익을 암시하면 부당권유(화법서 19장). 「달러는 안전하니 손해 안 난다」 금지 — 환차손 가능성을 먼저 말한다. 「일부 메워 준다」를 「다 막아 준다」로 키우지 않는다. 비과세엔 「요건을 맞추면」.'},
+  {w:'📌 알기',t:'환율 숫자는 출처 줄 그대로. 「올해 1,500원을 넘었다」는 상담하는 날 고시 환율로 바꿔 말한다. 달러보험은 보험료 · 보험금이 달러라 원화로 낼 때 · 받을 때 그날 환율을 따른다 — 설계서의 환율 가정과 해지환급금 표를 같이 펴서 보여 준다.'}]});
 
 /* ─────────── ⑦ 전문가 — 모으고 굴리고 지키는 일 ─────────── */
 add({group:GE,type:'steps',cls:'cal',kicker:'전문가 · 계약 뒤에 하는 일',title:'계약한 날, 제 일은 시작입니다',brush:'시작',lead:'지키는 일은 가입한 **그다음 날부터** 시작됩니다.',
@@ -1627,7 +1589,7 @@ add({group:GF,type:'dont',kicker:'설계사용 · 하지 말 것',title:'이 자
   {w:'📌 알기',t:'이 표의 각 줄은 본문 장 노트의 「⚠ 조심」과 짝이다. 교육 때는 이 장 → 본문 순서로 읽힌다.'}]});
 
 add({group:GF,type:'dont',kicker:'설계사용 · 하지 말 것',title:'이 자료로 말할 때 지킬 선 ② 연금 · 세금 · 보증',
- items:['「무조건 비과세」 · 「연금저축보다 무조건 낫다」 — 900만원까지는 연금계좌가 먼저, 요건(10년 · 월 150만원 · 5년 납)을 같이','세액을 단정하기 — 1,500만원 초과 시 종합과세가 유리할 수도, 세법은 바뀜(세무 판단은 전문가 연결)','보증(GMDB · GMAB)을 「원금 보장」으로 말하기 · 보증비용을 빼고 설명하기','3년 안에 쓸 돈 · 비상금을 연금계좌나 변액에 넣게 하기 — 깨는 값(16.5% · 해지 손실)을 먼저 보여 준다'],
+ items:['「무조건 비과세」 · 「연금저축보다 무조건 낫다」 — 900만원까지는 연금계좌가 먼저, 요건(10년 · 월 150만원 · 5년 납)을 같이','세액을 단정하기 — 1,500만원 초과 시 종합과세가 유리할 수도, 세법은 바뀜(세무 판단은 전문가 연결)','보증(GMDB · GMAB)을 「원금 보장」으로 말하기 · 보증비용을 빼고 설명하기','3년 안에 쓸 돈 · 비상금을 연금계좌나 변액에 넣게 하기 — 깨는 값(16.5% · 해지 손실)을 먼저 보여 준다','건보료 · 피부양자 · 종합과세를 「무조건」으로 말하기 — 1,000만원 · 2,000만원 선, 재산 요건, 국내 주식 매매차익은 원래 세금 없음을 같이','「얼마나 아끼나」 숫자를 「아끼실 돈」으로 단정하기 — 같은 금액 · 같은 수익률 가정, 사업비 · 보수 빼기 전'],
  notes:[
   {w:'지문',t:'연금 시뮬레이션 장표는 「세금만 따로 본 가정 계산」이다. 숫자를 「받으실 돈」으로 말하지 않는다.'},
   {t:'연금에서 신뢰를 얻는 순간은 비과세 장점을 말할 때가 아니라, **「900만원까지는 연금계좌가 먼저」**라고 솔직하게 말할 때입니다.'},
@@ -1652,8 +1614,10 @@ add({group:GF,type:'table',kicker:'설계사용 · 숫자의 출처',title:'이 
  rows:[
   ['노후생활비 · 국민연금','부부 적정 298만 · 최소 216만 · 평균 69만 8천 / 20년+ 108만','국민연금연구원(2024) · 화법서 3장'],
   ['연금계좌 세금','공제 900만 · 수령 3.3~5.5% · 1,500만 초과 16.5%/종합 · 중도 16.5%','화법서 3 · 21장 · 나이별 세율은 소득세법 제129조'],
-  ['비과세 요건','월 150만원 이하 · 5년 이상 납입 · 10년 유지 / 종신형','소득세법 시행령 제25조 (2017.4 이후 계약)'],
-  ['연금 시뮬레이션','가정 수익률 0 · 2 · 4%','**가정** — 세금만 비교, 사업비 · 보수 제외'],
+  ['비과세 요건','월 150만원 이하(추가납입 포함 · 전 금융기관 합산) · 5년 이상 납입 · 10년 유지 / 일시납 1억 / 종신형','소득세법 시행령 제25조 (2017.4 이후 계약)'],
+  ['이자 세금 · 종합과세','15.4%(14% + 지방 1.4%) · 이자 · 배당 연 2,000만원 넘는 부분은 종합과세 6~45%','소득세법 제129조 · 제14조'],
+  ['건강보험료','건강 7.19% + 장기요양 0.9448%(2026) · 지역가입자 금융소득 1,000만원 넘으면 전액 · 피부양자 소득 2,000만원','보건복지부 · 국민건강보험공단 2026 · 2022.9 부과체계 개편'],
+  ['연금 · 세금 시뮬레이션','가정 수익률 0~5%','**가정** — 세금만 비교, 사업비 · 보수 제외'],
   ['GMDB · GMAB','보증 비율 · 보증비용률','**약관 값** — E 키로 입력 (화법서 16 · 18장)']],
  notes:[
   {t:'세금 숫자는 해마다 바뀝니다. 상담하는 날 국세청 · 회사 공지로 확인하고, 구체적 세액은 단언하지 말고 세무 전문가에게 연결하세요.'},
@@ -1663,6 +1627,7 @@ add({group:GF,type:'table',kicker:'설계사용 · 숫자의 출처',title:'이 
 var FORM=[['고객',[['name','이름(호칭)','text'],['age','나이','n'],['sex','성별','sel',['남','여']],['income','월 소득(만원)','n']]],
  ['예시 보장 (설계서 값으로)',[['prem','월 보험료(만원)','n'],['dx','암 진단비(만원)','n'],['txYear','치료비 해마다(만원)','n'],['txYears','1억 계산에 세는 치료 햇수(년)','n'],['txEnd','치료비 만기(세)','n']]],
  ['연금 시뮬레이션',[['pm','연금으로 매달(만원)','n'],['py','납입 기간(년)','n'],['pStart','연금 개시 나이','n'],['pN','받는 기간(년)','n'],['pr','가정 수익률(연 %)','n']]],
+ ['연금 한 장 (나눠 담기)',[['dM','버는 동안 매달 모을 돈(만원, 80~150)','n'],['wEnd','일 그만두는 나이','n']]],
  ['연금 지키기 (변액 · 약관 값)',[['gPrem','변액연금 월 납입(만원)','n'],['gYears','납입 기간(년)','n'],['gmdbPct','사망보증 · 낸 돈의 %','n'],['gmabPct','연금 바닥 · 낸 돈의 %','n'],['gFee','보증비용(연 %)','n']]]];
 function formHtml(){
   var h='<div style="position:fixed;inset:0 0 56px 0;background:rgba(10,16,28,.88);z-index:19;overflow:auto;padding:26px" id="form"><div style="max-width:900px;margin:0 auto;background:#fff;border-radius:18px;padding:26px 30px">'+
@@ -1678,7 +1643,7 @@ function formHtml(){
 }
 window.CV={
   pick:function(q,v){S['q'+q]=v;if(q===2)S.txYear=v;save();deckRedraw();},
-  step:function(k,d){var mn={py:1,pN:5}[k]||0;S[k]=Math.max(mn,num(S[k])+d);S.demo=0;save();deckRedraw();},
+  step:function(k,d){var mn={py:1,pN:5,tSav:5000,cSav:5000,dM:80,wEnd:num(S.age)+10}[k]||0,mx={dM:150,wEnd:75}[k];S[k]=Math.max(mn,num(S[k])+d);if(mx)S[k]=Math.min(mx,S[k]);S.demo=0;save();deckRedraw();},
   set:function(k,v){S[k]=v;save();deckRedraw();},
   ck:function(k,i,v){var a=(S[k]||'').split('');while(a.length<8)a.push('.');a[i]=a[i]===v?'.':v;S[k]=a.join('');save();deckRedraw();},
   form:function(){var f=document.getElementById('form');if(f){f.remove();deckRedraw();return;}
@@ -2032,7 +1997,7 @@ out.push(mk("mj6","Ⓑ 민수와 준호 — 같은 월급, 다른 자리",null))
 take("시작 · 돈의 배치","Ⓑ 민수와 준호 — 같은 월급, 다른 자리");
 take("시작 · 평생을 한 장으로","Ⓒ 평생을 한 장으로");
 take("시작 · 경제활동기 위험설계","Ⓒ 평생을 한 장으로");
-(function(){var a=-1,b=-1;all.forEach(function(s,i){if(a<0&&kk(s)==="오늘의 지도")a=i;if(kk(s)==="달러 · 나눠 담는 법")b=i;});for(var i=a;i<=b&&a>=0;i++)if(used.indexOf(i)<0){used.push(i);out.push(all[i]);}})();
+(function(){var a=-1,b=-1;all.forEach(function(s,i){if(a<0&&kk(s)==="오늘의 지도")a=i;if(kk(s)==="달러 · 한 장")b=i;});for(var i=a;i<=b&&a>=0;i++)if(used.indexOf(i)<0){used.push(i);out.push(all[i]);}})();
 out.push(mk("cl0","Ⓔ 계약 다음 날부터 — 청구 · 평생 관리",nn(NOTE_CL[0])));
 out.push(mk("cl2","Ⓔ 계약 다음 날부터 — 청구 · 평생 관리",nn(NOTE_CL[2])));
 out.push(mk("cl4","Ⓔ 계약 다음 날부터 — 청구 · 평생 관리",nn(NOTE_CL[4])));
