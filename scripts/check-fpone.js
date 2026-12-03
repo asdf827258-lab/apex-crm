@@ -69,5 +69,12 @@ is(/data-k="deck"[\s\S]{0,80}data-k="talk"[\s\S]{0,80}data-k="edu"/.test(JS), '�
   is(!/\bfetch\(|XMLHttpRequest|supabase/i.test(T), x[1] + ' — 서버로 보내는 요청이 없다');
 });
 
+sec('[5] 맨 위 설명글 — osPage 가 이스케이프해 찍으므로 태그를 넣으면 글자로 보입니다 (판 X687)');
+{
+  const a = SRC.indexOf("return osPage('재무','재무&보장 상담자료',");
+  const desc = a < 0 ? '' : SRC.slice(a, SRC.indexOf(',h);', a));
+  is(desc.length > 40, '설명글 자리를 찾았다');
+  is(!/<\/?[a-z]/i.test(desc), '설명글에 <b> 같은 태그가 없다');
+}
 console.log('\n' + (bad ? '✗ ' + bad + '곳 어긋남' : '✓ 모두 맞음'));
 process.exit(bad ? 1 : 0);
