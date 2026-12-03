@@ -1994,6 +1994,52 @@ body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
 .fu-warn button{display:block;margin-top:5px;min-height:44px;width:100%;border:0;border-radius:10px;background:#B4232A;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 @media print{ .tz-char{ display:none !important; } .sidebar{ display:none !important; } }
 </style>
+<!-- 🏛 프라이빗 테마(C) 덮개 (판 X697) — 색은 재무설계/pb-theme.css 한 곳. 지우면 토스 옷(finTossTheme)으로 돌아갑니다 -->
+<link rel="stylesheet" href="재무설계/pb-theme.css">
+<style id="finPbTheme">
+/* 사장님 말씀 2026-12-03 「C로 가주고 … 재무설계 계산기에 모든 창들을」 — 옛 계산기의 모든 창(메뉴 · 입력 기둥 · 카드 · 선배 도구)이
+   새 계산기와 같은 옷을 입습니다. ★ 칸 모양 · 셈은 그대로 — <b>색 토큰만</b> 바꿉니다(파랑 → 짙은 남색 · 회색 바탕 → 아이보리 · 강조선은 금색).
+   ★ 입력 기둥은 흰 판 그대로(check-tzfin) · 글자 색은 흰 바탕 4.5 이상인 토큰만(pb-theme.css 머리글) */
+:root{ --primary:var(--pb-navy); --primary-hover:var(--pb-navy2); --primary-light:var(--pb-navyL); --primary-pale:#F4F6F9;
+  --tz-blue:var(--pb-navyF); --tz-bg:var(--pb-ivory); --tz-ink:var(--pb-ink); --tz-line:var(--pb-line); --shadow-blue:none;
+  --t-bg:var(--pb-ivory); --t-point:var(--pb-navy); --t-point-l:var(--pb-navyL); --t-point-d:var(--pb-navy);
+  --t-hero:linear-gradient(135deg,var(--pb-navy) 0%,var(--pb-navy2) 100%); --down:var(--pb-navyF); --down-l:var(--pb-navyL); }
+body{ background:var(--pb-ivory); }
+.sidebar .sb-top{ border-bottom:3px solid var(--pb-gold); }
+.sb-logo span{ color:var(--pb-goldT); }
+.sb-pin{ background:var(--pb-goldL); border-bottom:1px solid var(--pb-line); }
+.sb-pin .pin-k, .sb-pin .pin-in span{ color:var(--pb-goldT); }
+.sb-grp b{ background:var(--pb-gold); }
+.tab-btn.on::before{ background:var(--pb-gold); }
+.sb-note{ border-left-color:var(--pb-gold); }
+.report-topbar{ background:rgba(247,245,240,.95); border-bottom:1px solid var(--pb-line); }
+.report-tab.on{ background:var(--pb-navyL); border-color:var(--pb-navy); }
+.report-tab:hover{ border-color:var(--pb-gold); }
+.dkm-btn.ez-btn, .dkm-btn.dkm-ph{ background:var(--pb-navy); box-shadow:none; }
+.card{ border:1px solid var(--pb-line); box-shadow:none; } .card:hover{ box-shadow:0 4px 14px rgba(14,35,64,.06); }
+.fst-say .tz-bub{ border-color:var(--pb-line); border-left:3px solid var(--pb-gold); }
+#finEmptyCard .fe-road{ background:var(--pb-goldL); }
+#finEmptyCard .fe-road > b{ color:var(--pb-goldT); }
+body.fe-tools #finEmptyCard .fe-tools{ background:var(--pb-navy); }
+.sf input:focus, .sf select:focus, .sidebar textarea:focus{ border-color:var(--pb-navyF) !important; box-shadow:0 0 0 3px rgba(60,90,133,.15) !important; }
+/* 네 묶음 — 파랑 · 보라 · 초록 세 빛깔 대신 <b>남색 두 결 + 금</b> 한 집안. 바탕은 아이보리 하나 · 글자 색은 그 바탕에서 4.5 이상 */
+.fst-s1{ --fst-c:var(--pb-navy);  --fst-bg:#FBFAF7; --fst-ln:var(--pb-line); }
+.fst-s2{ --fst-c:var(--pb-navy2); --fst-bg:#FBFAF7; --fst-ln:var(--pb-line); }
+.fst-s3{ --fst-c:var(--pb-goldT); --fst-bg:#FBFAF7; --fst-ln:var(--pb-line); }
+.fst-s4{ --fst-c:var(--pb-navy);  --fst-bg:#FBFAF7; --fst-ln:var(--pb-line); }
+.fst-etc{ --fst-c:var(--pb-sub);  --fst-bg:#FBFAF7; --fst-ln:var(--pb-line); }
+.fst-act:hover{ border-color:var(--pb-gold); background:var(--pb-goldL); }
+.fst-act.fst-trk{ border-left-color:var(--pb-gold); }
+.fst-act, .fst-act .rt-ico, .fst-at{ color:var(--pb-navy); }
+.dkm-btn.nc-btn{ color:var(--pb-navy); border-color:var(--pb-navy); }
+.print-guide-card{ border-color:var(--pb-line); background:var(--pb-card); border-left:3px solid var(--pb-gold); }
+/* 가이드맵 · 인쇄 단추는 본문 안쪽 &lt;style&gt; 이 뒤에 서므로 body 를 붙여 이깁니다 */
+body .report-safe-btn, body .ultimate-print-btn, body .fm-btn{ background:var(--pb-navy); box-shadow:none; }
+body .fm-hero{ background:linear-gradient(135deg,var(--pb-navy) 0%,var(--pb-navy2) 100%); border-bottom:3px solid var(--pb-gold); }
+body .fm-summary{ background:var(--pb-goldL); border-color:var(--pb-line); border-left-color:var(--pb-gold); }
+body .fm-step{ color:var(--pb-goldT); }
+body .flw-mini-t{ color:var(--pb-navy); }
+</style>
 </head>
 <body>
 <div class="app">

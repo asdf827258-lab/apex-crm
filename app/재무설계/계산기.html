@@ -34,17 +34,18 @@
   지키는 자: check-newcalc
   ════════════════════════════════════════════════════════════════════
 -->
+<link rel="stylesheet" href="pb-theme.css">
 <style>
-/* ══ 디자인 체계 (판 X693) — 색 · 간격 · 글자 크기를 한 벌로. 화면 안의 모든 칸이 이 값만 씁니다 ══
+/* ══ 디자인 체계 (판 X693 · 판 X697 프라이빗 테마 C — 색은 pb-theme.css 한 곳) — 색 · 간격 · 글자 크기를 한 벌로. 화면 안의 모든 칸이 이 값만 씁니다 ══
    색  : 글 ink · ink2 · sub · mute / 선 line · line2 / 바탕 bg · card / 브랜드 brand(글) · brandF(채움) · navy
          판정 pos(양호) · warn(보완) · neg(우선) · unk(확인 필요) — 글 · 채움 · 옅은 바탕 세 벌
    간격: 4 · 8 · 12 · 16 · 24  /  둥글기: 8 · 12 · 16
    글자: 12 · 13 · 14 · 15 · 17 · 22 · 24 · 30 (머리글 22 · 핵심 숫자 24)
    ★ 숫자 폭 맞춤(tabular-nums)은 화면에서만 — 인쇄에 켜면 우리가 뽑은 PDF 를 우리가 못 읽습니다(4-1번) */
-:root{--bg:#F4F6F8;--card:#fff;--ink:#191F28;--ink2:#333D4B;--sub:#4E5968;--mute:#6B7684;--line:#E5E8EB;--line2:#F2F4F6;
-  --brand:#1B64DA;--brandF:#3182F6;--brandL:#EEF4FE;--navy:#0F2440;
-  --pos:#0A7A4B;--posF:#03B26C;--posL:#E7F6EF;--warn:#9A4D00;--warnF:#FE9800;--warnL:#FFF3E0;
-  --neg:#C21F2A;--negF:#F04452;--negL:#FDECEE;--unk:#5B6573;--unkF:#C9CED4;--unkL:#F2F4F6}
+:root{--bg:var(--pb-ivory);--card:var(--pb-card);--ink:var(--pb-ink);--ink2:var(--pb-ink2);--sub:var(--pb-sub);--mute:var(--pb-mute);--line:var(--pb-line);--line2:var(--pb-line2);
+  --brand:var(--pb-navy);--brandF:var(--pb-navyF);--brandL:var(--pb-navyL);--navy:var(--pb-navy);--gold:var(--pb-gold);--goldT:var(--pb-goldT);--goldL:var(--pb-goldL);
+  --pos:var(--pb-pos);--posF:var(--pb-posF);--posL:var(--pb-posL);--warn:var(--pb-warn);--warnF:var(--pb-warnF);--warnL:var(--pb-warnL);
+  --neg:var(--pb-neg);--negF:var(--pb-negF);--negL:var(--pb-negL);--unk:var(--pb-unk);--unkF:var(--pb-unkF);--unkL:var(--pb-unkL)}
 *{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
@@ -54,17 +55,18 @@ button{cursor:pointer;border:0;background:none}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
 
 /* 위 띠 */
-.top{background:#fff;border-bottom:1px solid var(--line)}
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+.top .steps{background:#fff;max-width:none;padding-left:max(24px,calc((100% - 1192px)/2));padding-right:max(24px,calc((100% - 1192px)/2))}
 .top-in{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
-.logo{width:36px;height:36px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:0}
-.brand b{display:block;font-size:17px;font-weight:700;line-height:1.3}.brand small{display:block;font-size:12px;color:var(--mute)}
+.logo{width:36px;height:36px;border-radius:8px;background:transparent;border:1.5px solid var(--gold);color:#E3C892;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:0}
+.brand b{display:block;font-size:17px;font-weight:700;line-height:1.3;color:#fff}.brand b em{font-style:normal;color:#E3C892;font-weight:600}.brand small{display:block;font-size:12px;color:#C9D1DC}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.tb{min-height:40px;padding:0 14px;white-space:nowrap;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--ink2)}
-.tb:hover{background:var(--line2)}
-.tb[aria-pressed="true"]{background:var(--line2);border-color:#D1D6DB}
-.tb.pri{background:var(--navy);border-color:var(--navy);color:#fff}
-.tb.pri:hover{background:#1A3558}
+.tb{min-height:40px;padding:0 14px;white-space:nowrap;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;font-size:14px;font-weight:600;color:#fff}
+.tb:hover{background:rgba(255,255,255,.08)}
+.tb[aria-pressed="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
+.tb.pri{background:#E3C892;border-color:#E3C892;color:var(--navy)}
+.tb.pri:hover{background:#EBD5A8}
 .sample{display:none;font-size:13px;color:var(--warn);background:var(--warnL);border-top:1px solid #FBE3BF;padding:8px 24px}
 body.is-sample .sample{display:block}
 
@@ -74,7 +76,7 @@ body.is-sample .sample{display:block}
 .step img{width:28px;height:28px;flex:none;opacity:.55}
 .step span{display:flex;flex-direction:column;line-height:1.3}
 .step small{font-size:12px;font-weight:600}.step b{font-size:15px;font-weight:700}
-.step.on{border-bottom-color:var(--brand);color:var(--ink)}.step.on img{opacity:1}.step.on small{color:var(--brand)}
+.step.on{border-bottom-color:var(--gold);color:var(--ink)}.step.on img{opacity:1}.step.on small{color:var(--goldT)}
 .step.done{color:var(--sub)}.step.done img{opacity:.85}.step.done small::after{content:' · 완료';color:var(--pos)}
 
 main{padding-top:24px;padding-bottom:96px}
@@ -114,15 +116,15 @@ main{padding-top:24px;padding-bottom:96px}
 
 /* 오른쪽 — 걸음 요약 · 카드 */
 .res{display:grid;gap:16px;min-width:0}
-.say{display:flex;align-items:center;gap:16px;background:var(--navy);color:#fff;border-radius:16px;padding:20px 24px}
+.say{display:flex;align-items:center;gap:16px;background:var(--navy);color:#fff;border-radius:16px;padding:20px 24px;border-left:4px solid var(--gold)}
 .say img{width:40px;height:40px;flex:none;padding:6px;border-radius:12px;background:rgba(255,255,255,.1)}
 .say span{font-size:17px;font-weight:500;line-height:1.55}
-.say span b{color:#9CC8FF;font-weight:700}.say span b.r{color:#FFB3B8}
+.say span b{color:#E3C892;font-weight:700}.say span b.r{color:#FFB8B8}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
 .cd-h{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:20px}
-.cd-ic{width:48px;height:48px;border-radius:12px;background:var(--line2);display:grid;place-items:center}
+.cd-ic{width:48px;height:48px;border-radius:12px;background:var(--goldL);border:1px solid var(--line);display:grid;place-items:center}
 .cd-im{width:32px;height:32px}
-.cd-eb{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--brand)}
+.cd-eb{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--goldT)}
 .cd-t h3{margin:0;font-size:22px;line-height:1.4;font-weight:700}
 .cd-t h3 b{color:var(--brand);font-weight:700}.cd-t h3 b.r{color:var(--neg)}
 .cd-sub{margin:6px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
@@ -167,13 +169,13 @@ body.memo-off .cd-note{display:none}
 /* 부품 — 쌓은 막대 + 범례 */
 .stk-bar{position:relative;display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;background:var(--line2);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .stk-bar i{display:block;height:100%}
-.stk-bar i.gap{background:repeating-linear-gradient(45deg,#F7B9BE 0 5px,var(--negL) 5px 10px)}
+.stk-bar i.gap{background:repeating-linear-gradient(45deg,var(--negF) 0 2px,var(--negL) 2px 8px)}
 .stk-mk{position:relative;height:20px;margin-top:6px;font-size:12px;color:var(--sub)}
 .stk-mk span{position:absolute;transform:translateX(-100%);white-space:nowrap;padding-right:4px;border-right:2px solid var(--ink)}
 .lg{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lg li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 44px;gap:12px;align-items:center;font-size:14px;color:var(--ink2)}
 .lg li i{width:10px;height:10px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.lg li i.gap{background:repeating-linear-gradient(45deg,#F7B9BE 0 3px,var(--negL) 3px 6px)}
+.lg li i.gap{background:repeating-linear-gradient(45deg,var(--negF) 0 1.5px,var(--negL) 1.5px 4px)}
 .lg b{font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}.lg b.r{color:var(--neg)}
 .lg u{text-decoration:none;text-align:right;font-size:13px;color:var(--mute)}
 /* 부품 — 나이 시간표 (이름 | 줄 | 끝) */
@@ -196,6 +198,11 @@ body.memo-off .cd-note{display:none}
 .call{display:grid;grid-template-columns:4px minmax(0,1fr);gap:12px;padding:14px 16px;border-radius:12px;background:var(--line2);font-size:14px;line-height:1.6;color:var(--ink2)}
 .call::before{content:'';border-radius:2px;background:var(--brandF)}.call.neg::before{background:var(--negF)}
 .call b{color:var(--ink)}.call b.r{color:var(--neg)}
+/* 왜 지금 — 카드마다 고객 숫자로 한 줄(판 X697). 겁주지 않고, 셈 그대로 */
+.why{display:grid;gap:6px;padding:16px 20px;border-radius:12px;background:var(--goldL);border-left:4px solid var(--gold);font-size:15px;line-height:1.65;color:var(--ink)}
+.why b.k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--goldT)}
+.why b{color:var(--navy)}.why b.r{color:var(--neg)}
+.why small{font-size:12px;color:var(--mute)}
 .pts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .pts li{position:relative;padding-left:16px;font-size:14px;line-height:1.6;color:var(--ink2)}
 .pts li::before{content:'';position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--mute)}
@@ -212,23 +219,24 @@ body.memo-off .cd-note{display:none}
 /* 부품 — 순서 · 로드맵 */
 .road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:rd}
 .road li{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.road li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+.road li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#E3C892;font-size:12px;font-weight:700}
 .road li b{display:block;margin-top:10px;font-size:15px;font-weight:700}.road li small{display:block;margin-top:2px;font-size:13px;color:var(--mute);line-height:1.45}
 .pri{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .pri li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--line2)}
 .pri li:first-child{border-top:0;padding-top:0}
-.pri-n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;font-weight:700}
+.pri-n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#E3C892;font-size:14px;font-weight:700}
 .pri li b{display:block;font-size:16px;font-weight:700;line-height:1.4}.pri li p{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--sub)}
 .plan3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .plan3>div{border:1px solid var(--line);border-radius:12px;padding:16px}
-.plan3 h5{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--brand)}
+.plan3 h5{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--goldT)}
 .plan3 ul{margin:0;padding-left:18px;font-size:14px;line-height:1.65;color:var(--ink2)}
-.cta{padding:14px 16px;border-radius:12px;background:var(--brandL);font-size:14px;font-weight:600;color:var(--brand)}
+.kh{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--goldT)}
+.cta{padding:14px 16px;border-radius:12px;background:var(--navy);font-size:15px;font-weight:600;color:#fff;border-left:4px solid var(--gold)}
 /* 「자세히」 — 카드 안에서 같은 선에 */
-.cd .fp-deep{margin-top:16px;border-radius:12px;background:#FAFBFC}
+.cd .fp-deep{margin-top:16px;border-radius:12px;background:var(--bg);border-color:var(--line)}
 .cd .fp-deep>summary{font-size:14px;font-weight:700;color:var(--ink2);padding:0 16px}
 .cd .fp-db{border:1px solid var(--line2);border-radius:8px}
-.cd .fp-db h5{font-size:13px;color:var(--brand)}
+.cd .fp-db h5{font-size:12px;letter-spacing:.04em;color:var(--goldT)}
 
 .next{display:flex;justify-content:flex-end;gap:8px}
 .next button{min-height:48px;padding:0 20px;border-radius:10px;font-size:15px;font-weight:700;background:var(--navy);color:#fff}
@@ -242,14 +250,16 @@ body.memo-off .cd-note{display:none}
 
 /* 고객 화면 — 같은 카드를 한 장씩 크게(따로 덱을 두지 않음) */
 .show{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.show .ws{display:none!important}
 body.showing{overflow:hidden}
 .sh-top{display:flex;align-items:center;gap:12px;width:100%;max-width:1160px;margin:0 auto;padding:16px 24px 8px}
-.sh-top .logo{width:32px;height:32px;font-size:15px}
+.sh-top .logo{width:32px;height:32px;font-size:15px;color:var(--goldT);border-color:var(--gold)}.sh-brand{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--goldT)}
 .sh-step{font-size:15px;font-weight:700}.sh-n{font-size:14px;color:var(--mute)}.sh-top .sp{flex:1}
 .sh-top button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600}
-.sh-bar{height:3px;background:var(--line);max-width:1112px;width:calc(100% - 48px);margin:0 auto 16px;border-radius:2px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--brandF)}
+.sh-bar{height:3px;background:var(--line);max-width:1112px;width:calc(100% - 48px);margin:0 auto 16px;border-radius:2px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--gold)}
 .sh-body{flex:1;overflow:auto;padding:0 24px}
-.sh-body .cd{max-width:1112px;margin:0 auto;padding:40px 48px}
+.sh-body .cd{max-width:1112px;margin:0 auto;padding:40px 48px;border-top:4px solid var(--gold)}
+.sh-body .why{padding:20px 24px;font-size:18px}.sh-body .why b.k{font-size:13px}
 .sh-body .cd-h{grid-template-columns:64px minmax(0,1fr) auto;gap:20px;margin-bottom:28px}
 .sh-body .cd-ic{width:64px;height:64px;border-radius:16px}.sh-body .cd-im{width:44px;height:44px}
 .sh-body .cd-eb{font-size:15px}.sh-body .cd-t h3{font-size:clamp(24px,2.6vw,32px)}.sh-body .cd-sub{font-size:17px}
@@ -294,14 +304,14 @@ body.showing{overflow:hidden}
 }
 </style>
 </head>
-<body>
+<body class="memo-off">
 <header class="top">
   <div class="wrap top-in">
-    <div class="brand"><span class="logo">A</span><div><b>APEX 재무설계</b><small>상담용 재무 진단 · 계산 근거를 함께 보여 드립니다</small></div></div>
+    <div class="brand"><span class="logo">A</span><div><b>APEX <em>Private</em> 재무설계</b><small>상담용 재무 진단 · 계산 근거를 함께 보여 드립니다</small></div></div>
     <div class="acts">
       <button class="tb" onclick="sample()">견본(홍길동)</button>
       <button class="tb" onclick="clearAll()">비우기</button>
-      <button class="tb" id="memoBtn" aria-pressed="true" onclick="memoToggle()">상담 메모</button>
+      <button class="tb" id="memoBtn" aria-pressed="false" onclick="memoToggle()">상담 메모</button>
       <button class="tb" onclick="window.print()">진단서 인쇄</button>
       <button class="tb pri" onclick="showOpen()">고객 화면으로 보기</button>
     </div>
@@ -348,7 +358,7 @@ const CARD = {
 };
 const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
-const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:true };
+const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false };   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X697). 「상담 메모」 로 켭니다 */
 const $ = id => document.getElementById(id);
 const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
@@ -386,7 +396,7 @@ const knobs = (i, L) => `<div class="knobs"><small>가정 바꿔 보기 — 바�
 function statsOf(html){ const d = document.createElement('div'); d.innerHTML = html;
   return { st: [...d.querySelectorAll('.at-stat')].map(e => ({ v: e.querySelector('b').textContent, l: e.querySelector('span').innerHTML.replace(/<br\s*\/?>/g, ' '), red: e.classList.contains('red') })),
            say: (d.querySelector('.at-say') || {}).innerHTML || '' }; }
-const COLR = { inc:'#3182F6', sp:'#B0B8C1', lp:'#6B7684', pos:'#03B26C', neg:'#F04452', nps:'#4E5968', oth:'#8B95A1', work:'#3182F6', pre:'#8B95A1', em:'#FE9800', goal:'#6B7684', pen:'#3182F6', inv:'#0F2440' };
+const COLR = { inc:'var(--pb-navy)', sp:'var(--pb-slate)', lp:'var(--pb-navyF)', pos:'var(--pb-posF)', neg:'var(--pb-negF)', nps:'var(--pb-navy)', oth:'var(--pb-navyF)', work:'var(--pb-navyF)', pre:'var(--pb-slate)', em:'var(--pb-gold)', goal:'var(--pb-slate)', pen:'var(--pb-navyF)', inv:'var(--pb-navy)' };   /* 색은 pb-theme.css 한 곳 */
 
 /* ══ 카드 열 장 — 제목은 결론 한 문장, 셈은 APEX_FP 한 곳(10장 · 자세히와 같은 숫자 · 5번) ══ */
 const VIEW = {
@@ -434,7 +444,6 @@ const VIEW = {
     return { h: R.pm > 0 ? `매달 ${B(man(R.pm))}씩 ${c.workYrs}년 모으면, 은퇴 후 매달 ${B(man(r2.po))}을 더 받습니다` : '연금에 넣을 여유가 아직 없습니다',
       sub: R.pm > 0 ? `연 2% 가정입니다. 지금 준비분과 합치면 목표의 ${r2.fill}%를 채웁니다. 매달 넣는 돈은 ${R.own ? '직접 정한 금액' : '남는 돈 중 연금 몫(출발값)'}입니다.` : '남는 돈부터 만든 뒤, 아래 칸에 금액을 직접 넣어 볼 수 있습니다.',
       body: table(['연 수익률 가정', '은퇴 시 적립액', '월 추가 수령액', '목표 충족률'], R.rows.map(o => [`연 ${o.r}%`, man(o.f), man(o.po), o.fill != null ? o.fill + '%' : '—']), [1, 2, 3], j2) +
-        (R.late != null && R.pm > 0 ? `<div class="call neg"><span>5년 늦게 시작하면 같은 돈으로 매달 받는 돈이 ${B(man(R.now2))} → ${B(man(R.late), 1)}로 줄어듭니다(연 2% 예시). 연금에서 가장 비싼 것은 <b>시간</b>입니다.</span></div>` : '') +
         knobs(6, [['pm', '매달 넣을 돈 (0이면 남는 돈에서 계산)', k.pm, '만원', 5]]) }; },
   7: (c, I, k) => { const L = FP.rxLoan(c, k); if (!L) return { h:'주택 · 대출 처방', sub:'생활이 버티는 만큼의 대출 규모를 셉니다.', body: empty('월 소득 · 월 생활비', 1) };
     const pts = [c.debt > 0 && L.room < 0 ? `<li class="neg">현재 대출(${man(c.debt)})이 감당 가능액보다 많습니다 — 추가 대출보다 <b>상환이 먼저</b>입니다.</li>` : '',
@@ -451,14 +460,48 @@ const VIEW = {
     return { h: L > 0 ? `남는 ${B(man(L))}, 이렇게 나눠 두기를 제안합니다` : '배분할 여유 자금이 아직 없습니다',
       sub: L > 0 ? '기준에 못 미친 지표(비상금 · 노후 등)에 더 배분한 출발값입니다. 상담에서 함께 조정합니다.' : '매달 남는 돈을 먼저 만든 뒤 담을 곳을 고릅니다.',
       body: (L > 0 ? `<div>${stack(parts)}</div>` + legend(parts.map(o => ({t:o.t, l:man(o.v), c:o.c, p:pct(o.v, L)}))) : '') +
-        (f.st.length ? kpis(f.st.slice(0, 3).map(s => ({l:s.l, v:s.v, c: s.red ? 'r' : ''})), 'sm') : '') +
-        table(['상품', '어떤 돈에', '장점', '유의할 점'], FP.VESSELS.map(r => [`<b>${esc(r[0].replace(/^\S+\s/, ''))}</b>`, esc(r[1]), esc(r[2]), esc(r[3])]), []) }; },
-  9: (c, I, k, x) => { const { P, D30, D90, D365 } = FP.plan(x);
+        `<div class="ws cd-b">` + (f.st.length ? kpis(f.st.slice(0, 3).map(s => ({l:s.l, v:s.v, c: s.red ? 'r' : ''})), 'sm') : '') +
+        table(['상품', '어떤 돈에', '장점', '유의할 점'], FP.VESSELS.map(r => [`<b>${esc(r[0].replace(/^\S+\s/, ''))}</b>`, esc(r[1]), esc(r[2]), esc(r[3])]), []) + '</div>' }; },
+  9: (c, I, k, x) => { const { P, D30, D90, D365 } = FP.plan(x), W = waitCost(x);
     return { h: P.length ? `가장 먼저, ${B(esc(FP.HOW[P[0].k][0]))}` : '지표 6개가 모두 양호합니다 — 지금 구조를 지킵니다',
       sub: P.length ? `고칠 곳 ${P.length}가지를 이 순서로 진행합니다. 오늘은 첫 번째 과제와 다음 상담 날짜만 정합니다.` : '한 해에 한 번, 그리고 큰일이 생길 때 다시 점검합니다.',
-      body: (P.length ? `<ol class="pri">${P.map((p, j) => `<li><span class="pri-n">${j + 1}</span><div><b>${esc(FP.HOW[p.k][0])}</b><p>${esc(FP.HOW[p.k][1])}</p></div>${chip(p.s)}</li>`).join('')}</ol>` : '') +
+      body: (W.some(o => o.on) ? `<div><p class="kh">기다리면 커지는 숫자 — 고객님 숫자로 계산</p>${kpis(W.map(o => ({l:o.l, v:o.v, c: o.on ? 'r' : '', e:o.e})))}</div>` : '') + (P.length ? `<ol class="pri">${P.map((p, j) => `<li><span class="pri-n">${j + 1}</span><div><b>${esc(FP.HOW[p.k][0])}</b><p>${esc(FP.HOW[p.k][1])}</p></div>${chip(p.s)}</li>`).join('')}</ol>` : '') +
         `<div class="plan3">${[['30일 이내 · 확인', D30], ['90일 이내 · 실행', D90], ['1년 뒤 · 점검', D365]].map(([t, L]) => `<div><h5>${t}</h5><ul>${L.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</div>` +
         '<div class="cta">오늘 정할 것 — 첫 번째 과제 한 가지와 다음 상담 날짜</div>' }; }
+};
+
+/* ══ 왜 지금 준비해야 할까요 — 카드마다 한 줄(판 X697 · 사장님 말씀 「왜 가입해야되는지 명확하고 직관적이게」).
+   ★ 겁주는 말 · 지어낸 숫자 없이 <b>고객님 숫자를 곱한 셈</b>만 씁니다(1번). 단순 합계는 단순 합계라고 밝힙니다.
+   ★ 상품을 권하지 않습니다 — 「왜 지금 순서를 정해야 하나」 를 숫자로 보여 줄 뿐, 상품은 제안서의 표로만(1 · 2번). ══ */
+const why = (t, note) => t ? `<div class="why"><b class="k">왜 지금 준비해야 할까요</b><span>${t}</span>${note ? `<small>${note}</small>` : ''}</div>` : '';
+const afterSum = c => (c.loanOver || 0) * 12 * c.lp + (c.eduOver || 0) * 12 * (c.edu || 0);
+/* 기다리면 커지는 숫자 셋 — 실행 카드가 모아 보여 줍니다(각 카드의 셈을 다시 부름 · 손잡이까지 같은 값) */
+function waitCost(x){ const c = FP.calc(x), c5 = FP.calc(x, FP.knobsOf(5, S.knobs[5])), R = FP.rxPen(c, FP.knobsOf(6, S.knobs[6])), s5 = afterSum(c5);
+  return [{l:'은퇴 후 비는 돈 · 합계', on: c.gap > 0, v: c.gap == null ? '확인 필요' : c.gap > 0 ? man(c.gap * 12 * c.payYrs) : '없음', e: c.gap > 0 ? `월 ${man(c.gap)} × ${c.payYrs}년` : ''},
+    {l:'5년 늦추면 · 매달 덜 받는 돈', on: !!(R && R.pm > 0 && R.late != null), v: R && R.pm > 0 && R.late != null ? man(R.now2 - R.late) : '—', e: R && R.pm > 0 && R.late != null ? '연 2% 예시' : ''},
+    {l:'은퇴 후 대출 · 교육비', on: s5 > 0, v: c5.age == null ? '확인 필요' : s5 > 0 ? man(s5) : '없음', e: s5 > 0 ? '연금에서 먼저 나감' : ''}]; }
+const WHY = {
+  0: () => why('숫자를 먼저 보면, 무엇을 왜 해야 하는지 고객님이 직접 판단하실 수 있습니다. 오늘은 상품이 아니라 <b>순서</b>를 정합니다.'),
+  1: c => c.workYrs > 0 ? why(`일하는 <b>${c.workYrs}년</b> 동안 은퇴 후 <b>${c.payYrs}년</b> 치 생활비를 마련해야 합니다 — <b>1년 일해서 ${(c.payYrs / c.workYrs).toFixed(1)}년</b>을 사는 셈입니다.`, `${FP.LIVE_TO}세까지 가정`)
+    : why('국민연금은 바닥입니다 — 그 위의 생활비는 퇴직연금 · 개인연금으로 스스로 채워야 합니다.'),
+  2: c => c.left == null ? '' : c.left > 0 ? why(`정해 두지 않은 <b>${man(c.left)}</b>은 1년이면 <b>${man(c.left * 12)}</b>${c.workYrs ? `, 은퇴까지 ${c.workYrs}년이면 <b>${man(c.left * 12 * c.workYrs)}</b>` : ''}입니다 — 이 돈의 자리를 정하는 것이 재무설계의 시작입니다.`, '단순 합계 · 이자 · 물가 미반영')
+    : why('매달 모자라는 만큼 저축이 줄고 있습니다 — 지출 구조를 먼저 바로잡아야 다음 단계가 가능합니다.'),
+  3: (c, I) => { if (I.every(i => i.s === 'unk')) return ''; const bad = I.filter(i => i.s === 'bad').length, warn = I.filter(i => i.s === 'warn').length;
+    return why(bad ? `「우선」 지표 <b class="r">${bad}개</b>는 은퇴가 가까워질수록 고칠 방법이 줄어듭니다 — 지금이 선택지가 가장 많은 때입니다.` : warn ? `「보완」 지표 <b>${warn}개</b>는 지금 손보면 작은 돈으로 바로잡을 수 있습니다.` : '지금 구조를 지키는 것이 가장 큰 수익입니다.'); },
+  4: c => c.gap == null ? '' : c.gap > 0 ? why(`매달 ${man(c.gap)} × 12달 × ${c.payYrs}년 = 약 <b class="r">${man(c.gap * 12 * c.payYrs)}</b> — 은퇴 후 ${c.payYrs}년 동안 비는 돈입니다.`, '오늘 돈 기준 단순 합계 · 물가 · 수익률 미반영')
+    : why('준비된 돈이 목표를 채웁니다 — 이제는 이 구조를 지키는 설계가 필요합니다.'),
+  5: c => { if (c.age == null || c.rage == null) return ''; const sm = afterSum(c);
+    return why(sm > 0 ? `은퇴 후 연금에서 <b class="r">${man(sm)}</b>이 대출 · 교육비로 먼저 빠지면, 그만큼 생활비가 줄어듭니다 — 은퇴 전에 끝내는 길은 지금 정해야 합니다.`
+      : (!c.noLoan && c.loanEnd == null) ? '만기를 모르면 은퇴 후 계획을 세울 수 없습니다 — 대출 서류 확인이 첫걸음입니다.' : '은퇴 후 연금이 온전히 생활비가 됩니다 — 이 구조를 지키세요.'); },
+  6: (c, I, k) => { const R = FP.rxPen(c, k); if (!R || !(R.pm > 0)) return '';
+    return R.late != null ? why(`같은 ${man(R.pm)}이라도 <b>5년 늦게</b> 시작하면 매달 받는 돈이 <b>${man(R.now2)}</b> → <b class="r">${man(R.late)}</b>로 줄어듭니다 — 연금은 금액보다 <b>시작 시점</b>이 더 큰 차이를 만듭니다.`, '연 2% 예시 · 수익률은 약속이 아닙니다')
+      : why(`은퇴까지 <b>${c.workYrs}년</b> — 남은 시간이 짧을수록 매달 넣어야 할 돈이 커집니다.`); },
+  7: (c, I, k) => { const L = FP.rxLoan(c, k); if (!L) return '';
+    return why(L.room != null && L.room < 0 ? `감당 가능액보다 지금 대출이 <b class="r">${man(-L.room)}</b> 많습니다 — 더 빌리기보다 줄이는 것이 먼저입니다.`
+      : c.loanOver > 0 ? `지금 대출은 은퇴 후 <b class="r">${c.loanOver}년</b>까지 이어집니다 — 원금을 먼저 줄이면 그 기간의 상환액이 연금에서 빠지지 않습니다.`
+      : `월 <b>${man(L.canPay)}</b> 안에서 정하면 금리가 올라도 생활이 버팁니다 — 은행 한도가 아니라 생활 기준으로 정해야 합니다.`); },
+  8: c => c.left == null ? '' : why(c.left > 0 ? '한 통장에 섞어 두면 비상금은 투자로, 노후 자금은 생활비로 새어 나갑니다 — <b>쓰는 때</b>에 맞춰 나눠 둬야 각자 제 역할을 합니다.' : '남는 돈이 생기는 순간 자리를 정해 두면, 새어 나가기 전에 쌓입니다.'),
+  9: () => why('세 숫자 모두 <b>시간이 지날수록 커집니다</b> — 오늘은 첫 번째 한 가지와 다음 상담 날짜만 정하면 됩니다.')
 };
 
 /* 걸음마다 맨 위 한 줄 — 숫자는 APEX_FP 한 곳의 셈 */
@@ -479,7 +522,7 @@ function sumHTML(){ const c = FP.calc(ctx()), I = FP.indicators(c), row = (t, v,
 function cardHTML(i){ const C = CARD[i], x = ctx(), k = FP.knobsOf(i, S.knobs[i]), c = FP.calc(x, k), I = FP.indicators(c), v = VIEW[i](c, I, k, x);
   const src = A.srcOf('fp', i), nt = A.note('fp', i);
   return `<section class="cd" data-slide="${i}"><header class="cd-h"><div class="cd-ic">${I3(C.im, 'cd-im')}</div><div class="cd-t"><p class="cd-eb">${C.eb}</p><h3>${v.h}</h3>${v.sub ? `<p class="cd-sub">${v.sub}</p>` : ''}</div>${chip(v.chip)}</header>
-    <div class="cd-b">${v.body}</div>${src ? `<p class="at-src">${src}</p>` : ''}${FP.deepHTML(i, x, S.knobs[i]).replace('<details ', S.open[i] ? '<details open ' : '<details ')}
+    <div class="cd-b">${v.body}${WHY[i](c, I, k, x)}</div>${src ? `<p class="at-src">${src}</p>` : ''}${FP.deepHTML(i, x, S.knobs[i]).replace('<details ', S.open[i] ? '<details open ' : '<details ')}
     ${nt ? `<div class="cd-note"><span class="cn-h">상담 메모 — 고객 화면 · 인쇄에는 나오지 않습니다</span><span class="cn-k">질문</span><span>${esc(nt.ask)}</span><span class="cn-k">설명</span><span>${esc(nt.say)}</span>${nt.warn ? `<span class="cn-k">유의</span><span>${esc(nt.warn)}</span>` : ''}</div>` : ''}</section>`; }
 const TOOLS = [['pension', '연금 상품 시뮬레이션', '상품 · 경험생명표 · 건보료'], ['invest', '투자 포트폴리오', 'ETF · 변액 · 절세 계좌'], ['realestate', '부동산 · 대출', '은행원 관점 · LTV · DSR'],
   ['edufund', '교육자금', '나라 지원금 · 겹치는 해'], ['inherit', '상속 · 증여', '공제 · 납부재원 — 세무 전문가와'], ['total', '종합 재무설계', '한 장 정리 · 고객 365일 저장']];
@@ -518,7 +561,7 @@ function showOpen(slide){ const L = showList(); if (!L.length) return;
   SH = { k }; let o = $('show'); if (!o) { o = document.createElement('div'); o.id = 'show'; o.className = 'show'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '고객 화면'); document.body.appendChild(o); }
   document.body.classList.add('showing'); showPaint(); }
 function showPaint(){ const o = $('show'); if (!o || !SH) return; const L = showList(); SH.k = Math.max(0, Math.min(L.length - 1, SH.k)); const it = L[SH.k], st = STEPS[it.si];
-  o.innerHTML = `<div class="sh-top"><span class="logo">A</span><span class="sh-step">${it.si + 1}단계 · ${st.n}</span><span class="sh-n">${SH.k + 1} / ${L.length}</span><span class="sp"></span><button type="button" data-sh="x">닫기</button></div>
+  o.innerHTML = `<div class="sh-top"><span class="logo">A</span><span class="sh-brand">APEX PRIVATE</span><span class="sh-step">${it.si + 1}단계 · ${st.n}</span><span class="sh-n">${SH.k + 1} / ${L.length}</span><span class="sp"></span><button type="button" data-sh="x">닫기</button></div>
     <div class="sh-bar"><i style="width:${(SH.k + 1) / L.length * 100}%"></i></div><div class="sh-body">${cardHTML(it.i)}</div>
     <div class="sh-nav"><button type="button" class="ghost" data-sh="-1" ${SH.k ? '' : 'disabled'}>← 이전</button><button type="button" data-sh="1" ${SH.k < L.length - 1 ? '' : 'disabled'}>다음 →</button></div>`; }
 function showClose(){ const o = $('show'); if (o) o.remove(); SH = null; document.body.classList.remove('showing'); }

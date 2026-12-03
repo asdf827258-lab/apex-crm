@@ -21,6 +21,8 @@
      [10] 판 X693 「말도 … 와닿지 않고, 줄맞춤도 … 엉망 … 신뢰할수 있는 시스템과 테마를 만들어야지」 — 카드 제목이 물음이 아니라 결론(그 카드의 숫자가 든 한 문장) ·
          판정 말은 양호 · 보완 · 우선 · 확인 필요 한 벌 · 카드 열 장의 머리글 크기 · 안쪽 여백 · 둥글기가 같다 · 칸 · 막대 · 시간표 · 표의 줄이 같은 선에 선다
          (입력 칸 왼쪽 끝 · 금액 오른쪽 끝 · 시간표 줄 시작) · 단추 · 제목에 이모지가 없다 · 숫자 폭 맞춤은 화면에서만(인쇄 X · 4-1번)
+     [11] 판 X697 「C로 가주고 … 왜 가입해야되는지 명확하고 직관적이게 … 모든 창들을」 — 두 계산기가 pb-theme.css 한 벌 · 카드마다 「왜 지금」 한 줄이 고객 숫자로 ·
+         보험 · 세금 결론 말 없음 · 합계는 「단순 합계」 · 금색 글자 대비 4.5 이상 · 보여 주기는 설계사용 칸을 숨김 · 메모는 처음에 접힘
      [7] 폰(390) — 네 걸음 모두 옆으로 안 샌다 · 누를 것 44px 이상 · 인쇄는 칸을 숨기고 결과만
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -154,6 +156,35 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   is(ds.kpi.every(n => n === 1), '한 줄의 한눈 숫자는 같은 크기');
   is(!ds.emo.length, '카드 제목 · 단추 · 걸음에 이모지가 없다' + (ds.emo.length ? ' — ' + ds.emo.slice(0, 3).join(' / ') : ''));
   is(!ds.tnumPrint, '숫자 폭 맞춤(tabular-nums)은 @media screen 안에만 — 인쇄 PDF 를 다시 읽을 수 있게(4-1번)');
+
+  console.log('[11] 판 X697 「C로 가주고 … 왜 가입해야되는지 명확하고 직관적이게 … 모든 창들을」');
+  const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8'), PB = fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8');
+  is(/href="pb-theme\.css"/.test(NC) && /href="재무설계\/pb-theme\.css"/.test(FIN) && /<style id="finPbTheme">/.test(FIN),
+    '두 계산기가 같은 옷 한 벌(pb-theme.css)을 입는다 — 새 창 · 옛 창(finPbTheme)');
+  is(/--pb-navy:/.test(PB) && !/--pb-[a-z0-9]+\s*:/.test(NC.replace(/var\(--pb-[a-z0-9]+\)/g, '')) && !/--pb-[a-z0-9]+\s*:/.test(FIN.replace(/var\(--pb-[a-z0-9]+\)/g, '')),
+    '색 이름(--pb-*)은 pb-theme.css 한 곳에서만 정한다(5번)');
+  const wy = await p.evaluate(() => { const o = []; for (let i = 0; i < 4; i++) { go(i); document.querySelectorAll('.pane.on section.cd').forEach(c => { const w = c.querySelector('.why');
+      o.push({ i: +c.dataset.slide, t: w ? w.textContent.replace(/\s+/g, ' ') : '' }); }); }
+    const w = document.querySelector('.why'), k = w && w.querySelector('b.k');
+    const rgb = s => (s.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number), lum = c => { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+    const cr = (f, g) => { const A = lum(rgb(f)), B = lum(rgb(g)); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
+    return { o, cr: k ? cr(getComputedStyle(k).color, getComputedStyle(w).backgroundColor) : 0 }; });
+  const noWhy = wy.o.filter(x => !x.t).map(x => x.i), noNum = wy.o.filter(x => x.i > 0 && x.i < 8 && !/\d/.test(x.t)).map(x => x.i);
+  is(wy.o.length === 10 && !noWhy.length, '카드 열 장마다 「왜 지금 준비해야 할까요」 한 줄' + (noWhy.length ? ' — 빠짐 ' + noWhy.join(',') : ''));
+  is(!noNum.length, '그 줄은 고객 숫자로 말한다(지어낸 말 아님 · 8 통장 · 9 는 바로 위 세 숫자를 가리킴)' + (noNum.length ? ' — 숫자 없음 ' + noNum.join(',') : ''));
+  const WT = wy.o.map(x => x.t).join(' ');
+  is(!/보험금|사망|진단비|실손|보장|비과세 상품/.test(WT), '「왜」 줄에 보험 · 세금 결론 말이 없다(판 X664 · 2번)');
+  is(/단순 합계/.test(WT) && /5억 1,\d{3}만원/.test(WT), '합계는 「단순 합계」 라 밝힌다 — 은퇴 후 비는 돈 월 × 12 × 해');
+  is(wy.cr >= 4.5, `금색 글자가 그 바탕에서 읽힌다 (대비 ${wy.cr.toFixed(2)})`);
+  const c9 = await p.evaluate(() => { go(3); return document.querySelector('.pane.on section[data-slide="9"]').textContent; });
+  is(/기다리면 커지는 숫자[\s\S]*\d[\s\S]*만원/.test(c9), '실행 카드 맨 위에 「기다리면 커지는 숫자」 — 고객 숫자 셋');
+  await p.evaluate(() => showOpen(8)); await p.waitForTimeout(80);
+  is(await p.evaluate(() => [...document.querySelectorAll('#show .ws')].every(e => getComputedStyle(e).display === 'none') && !!document.querySelector('#show .why')),
+    '보여 주기는 설계사용 칸(.ws)을 숨기고 「왜」 줄은 보인다');
+  await p.evaluate(() => showClose());
+  const fresh = await open('app/재무설계/계산기.html', { width: 1440, height: 900 });
+  is(await fresh.evaluate(() => document.body.classList.contains('memo-off')), '설계사 메모는 처음에 접혀 있다(고객 화면이 깨끗하게)');
+  await fresh.close();
 
   console.log('[4] 지어내지 않는다');
   await p.evaluate(() => go(1));
