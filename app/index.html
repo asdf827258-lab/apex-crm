@@ -83352,8 +83352,12 @@ function osOpenClient(id){
 /* ★ 새 판 (2026-10-23 「틀을 다 깨고 다시」 · 「탭 다섯으로」) — 요약 · 연락 · 보장 · 서류 · 정보.
      계약과 청구는 둘 다 보험 이야기라 <b>보장</b> 한 탭입니다. 옛 이름(glance · pol · clm)으로
      부르는 자리는 CUS_TAB_OLD 가 새 이름으로 바꿔 받습니다 — 부르는 쪽을 다 고치지 않아도 됩니다. */
-var CUS_TABS=[['sum','요약'],['talk','연락'],['cov','보장'],['doc','서류'],['info','정보']];
-var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov'};
+/* 🔗 판 X710 — 「요약」 과 「연락」 을 한 탭으로 (사장님 말씀 2026-12-03 「요약/연락/보장/서류/정보 가 있는데 연락과 요약을 합치고」).
+   ★ 칸은 그대로 — 연락 칸(cusSec('talk' …))이 요약 탭에 <b>같이 섭니다</b>(CUS_TAB_WITH). 칸 표시(data-cus-tab="talk")도 안 바꿈.
+   ★ cusTab('talk') · cusGo({tab:'talk'}) 로 부르던 자리는 요약 탭을 열고 <b>연락 칸까지 내려 줍니다</b>(cusTab). */
+var CUS_TABS=[['sum','요약 · 연락'],['cov','보장'],['doc','서류'],['info','정보']];
+var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov',talk:'sum'};
+var CUS_TAB_WITH={sum:['talk']};
 var CUS_WIN={tab:'sum',from:''};
 function cusTabKey(k){ k=CUS_TAB_OLD[k]||k; for(var i=0;i<CUS_TABS.length;i++)if(CUS_TABS[i][0]===k)return k; return ''; }
 function cusTabOk(k){ return !!cusTabKey(k); }
@@ -83409,7 +83413,7 @@ function cusSec(k,h){ return h?('<div data-cus-tab="'+k+'">'+h+'</div>'):''; }
 function cusTabN(k){
   var c=OSC.current; if(!c)return null;
   try{
-    if(k==='talk'){ var m=cmOf(c.id); return (CUS.crmTried?(CUS.calls||[]).length:0)+((m.touch||[]).length); }
+    if(k==='talk'||k==='sum'){ var m=cmOf(c.id); return (CUS.crmTried?(CUS.calls||[]).length:0)+((m.touch||[]).length); }
     if(k==='cov'){ return (typeof OSCP!=='undefined'&&OSCP.rows&&!OSCP.busy)?OSCP.rows.length:null; }
     if(k==='doc'){ return (CUS.docN==null||CUS.repN==null)?null:(CUS.docN+CUS.repN); }
   }catch(e){}
@@ -83455,6 +83459,7 @@ function cusHeadFit(){
   if(!CUS_FIT_ON){ CUS_FIT_ON=true; try{ window.addEventListener('resize',cusHeadFit); }catch(e2){} }
 }
 function cusTab(k){
+  var k0=k;
   k=cusTabKey(k);
   if(!k)return;
   CUS_WIN.tab=k;
@@ -83464,6 +83469,8 @@ function cusTab(k){
   cusTabsPaint();
   /* 내려가 있던 채로 탭을 바꾸면 새 탭의 <b>중간</b>이 보입니다 — 창 맨 위로 올립니다 */
   try{ if(w&&w.getBoundingClientRect().top<0)w.scrollIntoView({block:'start'}); }catch(e){}
+  /* 판 X710 — 「연락」 으로 부르면 한 탭 안의 연락 칸까지 내려 줌 */
+  if(k0==='talk'){ try{ var tk=w&&w.querySelector('[data-cus-tab~="talk"]'); if(tk)tk.scrollIntoView({block:'start'}); }catch(e2){} }
 }
 /* 안 고른 탭을 감추는 옷 — <b>#cusWin 안에서만</b> 듭니다. 다른 화면이 같은
    칸을 그려도(점검 · 홈) 안 감춰집니다. 인쇄에는 다 나옵니다. */
@@ -83472,7 +83479,7 @@ function cusWinCss(){
   var st=document.createElement('style'),r='',i,k;st.id='cusWinCss';
   for(i=0;i<CUS_TABS.length;i++){
     k=CUS_TABS[i][0];
-    r+='#cusWin[data-tab="'+k+'"] [data-cus-tab]:not([data-cus-tab~="'+k+'"]):not([data-cus-tab~="all"]){display:none}';
+    r+='#cusWin[data-tab="'+k+'"] [data-cus-tab]:not([data-cus-tab~="'+k+'"])'+(CUS_TAB_WITH[k]||[]).map(function(x){ return ':not([data-cus-tab~="'+x+'"])'; }).join('')+':not([data-cus-tab~="all"]){display:none}';
   }
   /* 고치기 화면 — 그 시트의 칸만 서고 나머지(탭 · 다른 칸)는 물러섭니다 */
   for(i=0;i<CUW_SHEETS.length;i++){
@@ -83692,13 +83699,13 @@ function oscBaHtml(){
   var R=oscBaRows(),i,h;
   /* 목각 옷 — 「아직 없습니다」 와 「찾는 중」 은 여전히 갈라 적습니다 (1번) */
   h='<div class="t-card" style="margin-bottom:16px">'+
-    '<div class="t-lab">🔄 보장분석 전·후</div>';
+    '<div class="t-lab">🔄 보장분석 자료 (전·후)</div>';
   if(!(typeof OSC!=='undefined'&&OSC.repsLoaded))
     return h+'<div class="t-empty">전·후 자료를 찾는 중…</div></div>';
   if(!R.length)
     return h+'<div class="t-empty">이 고객의 <b>전·후 자료가 아직 없습니다.</b><br>'+
       '만들어 저장하시면 여기 올라옵니다 — 지어내지 않습니다.</div>'+
-      '<button type="button" class="t-btn sm" style="margin-top:12px" onclick="oscBaGo()">보장분석 전&후 만들기</button>'+
+      '<button type="button" class="t-btn sm" style="margin-top:12px" onclick="oscBaGo()">📝 보장분석 자료만들기</button>'+
       '</div>';
   h+='<div class="t-big">눌러서 바로 보십니다<small>저장해 두신 전·후 자료입니다.</small></div>';
   for(i=0;i<R.length;i++)
@@ -83711,9 +83718,12 @@ function oscBaHtml(){
        '<div class="m"><b>'+osEsc(R[i].x.title||'비포&애프터')+'</b>'+
        '<span>'+osEsc(osFmtDate(R[i].x.created_at))+'</span></div>'+
        '<div class="r"><span class="t-tag b">열기</span></div></button>';
-  h+='<button type="button" class="t-btn g sm" style="margin-top:14px" onclick="oscBaGo()">보장분석 전&후 만들기</button>';
+  try{ h+=(window.CUS_V2&&CUS_V2.baTouch)?CUS_V2.baTouch():''; }catch(eT){}
+  h+='<button type="button" class="t-btn g sm" style="margin-top:14px" onclick="oscBaGo()">📝 보장분석 자료만들기</button>';
   return h+'</div>';
 }
+/* 💬 판 X710 — 만든 자료로 <b>이어서 연락</b>(📑 분석표 전달 · ⏳ 1주 뒤 · 📅 다음 연락) 줄은 cus-v2.js(CUS_V2.baTouch) 한 곳 —
+   보내기 화면 · 글 · 일정이 고객 화면과 같은 것이라 거기 둡니다. 파일이 없으면 빈 칸. */
 function oscBaPaint(){
   var e=document.getElementById('oscBaHost');
   if(e)e.innerHTML=oscBaHtml();

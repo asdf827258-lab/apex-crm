@@ -136,7 +136,9 @@ is(/cusLog/.test(IX + OTHER), 'cusLog(통화 + 접촉 한 줄기)가 앱에 있�
 const sheets = (IX.match(/var CUW_SHEETS=\[[^\n]*/) || [''])[0];
 is(/\['base'/.test(sheets) && /\['stage'/.test(sheets), '부르는 고치기 화면 base · stage 가 CUW_SHEETS 에 있다');
 const tabs = (IX.match(/var CUS_TABS=\[[^\n]*/) || [''])[0];
-is(['talk', 'cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0), '더 보기의 탭 넷(talk · cov · doc · info)이 CUS_TABS 에 있다');
+is(['cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0) && /var CUS_TAB_OLD={[^
+]*talk:'sum'/.test(IX),
+  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X710 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
 
 console.log('\n[6] 「＋ 적기」 가 데려가는 칸이 있다');
 const F = (sc.match(/cusV2Jump\(\\'([A-Za-z]+)\\'\)/g) || []).map(s => s.match(/\\'([A-Za-z]+)\\'/)[1]);

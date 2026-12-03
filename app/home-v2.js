@@ -397,6 +397,11 @@
       '.hv2 .wkd button i.y{background:var(--blue)}',
       '.hv2 .wkd button.on{background:var(--ink);color:#C9CED6}',
       '.hv2 .wkd button.on b{color:#fff}',
+      '.hv2 .wkd button small{font-size:12px;font-weight:800;color:var(--blue);line-height:1}',
+      '.hv2 .wkd button.on small{color:#9EC5FF}',
+      '.hv2 .wkp{font-size:14px;line-height:1.55;color:var(--sub);margin:0 0 10px}',
+      '.hv2 .wkp b{color:var(--ink)}',
+      '.hv2 .wkp span{display:block;font-size:13px;color:var(--sub2)}',
       '.hv2 .tl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}',
       '.hv2 .tl .t{font-weight:800;color:var(--blue);width:66px;flex:none}',
       '.hv2 .tl .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -2236,21 +2241,46 @@
   /* 이번 주 — 날을 누르면 그날 일정 · 오늘이면 동선 */
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var WK_IT = null;   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
+  /* 🗓 판 X710 — <b>이번 주 · 이번 달 연락 계획을 미리 깔아 둡니다</b> (사장님 말씀 2026-12-03 「이번주에서, 왜 자꾸 월간 스케줄
+     주간스케줄 정리가 미리 안되어있냐고 / 미리 먼저 해주고, 앞에서 정리하면 새로운 스케줄을 매일 아침마다 정리하는 방식으로」).
+     ★ 계획은 <b>달력과 같은 한 곳</b>(cal-plan.js CAL_PLAN.merge · 판 X645 — 단계 규칙대로 다음 연락 날 · 하루 n분 · 안 닿으면 다시).
+       달력 원본(mcalItems · WK_IT)은 안 건드리고 <b>그릴 때만</b> 더합니다 — 섞으면 오늘 목록이 두 겹이 됩니다(cal-plan 머리말).
+     ★ 「매일 아침 정리」 = 저장해 둔 계획이 아니라 <b>열 때마다 어제 연락 결과(단계 · 연락일)로 다시 셈</b> — 누를 것 없음.
+     ★ 날마다 몇 분인지 날짜 밑에 · 고른 날엔 계획 한 줄(첫 연락 · 다시). 오늘 계획은 위 「지금 이분」 과 같은 차례. 저장 없음. */
+  function wkPlan(it) {
+    if (!T(function () { return g.AR.loaded; }, false)) return it;   /* 배정 DB 를 아직 못 읽었으면 그대로(계획 쪽이 읽으러 가며 달력을 다시 그리지 않게) */
+    var P = T(function () { return g.CAL_PLAN && typeof g.CAL_PLAN.merge === 'function' ? g.CAL_PLAN.merge(it) : null; }, null);
+    return P || it;
+  }
+  function wkPlanN(it, keyOk) {
+    var n = 0, a = 0;
+    Object.keys(it || {}).forEach(function (k) { if (keyOk(k)) (it[k] || []).forEach(function (z) { if (z && z.k === 'plan') { if (z.again) a++; else n++; } }); });
+    return { n: n, a: a };
+  }
   function weekHtml() {
     var it = T(function () { return g.mcalItems(); }, null);
     WK_IT = it;
     if (!it) return '';
+    var itP = wkPlan(it);
     var d = new Date(), dow = (d.getDay() + 6) % 7, mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow), W = '월화수목금토일', sel = (SEL == null) ? dow : SEL, i;
-    var day = function (k) { return (T(function () { return g.mcalDay(it, k); }, []) || []).filter(function (z) { return z && z.k !== 'rt'; }); };
-    var h = '<div class="wkc" id="hv2Week"><div class="wkd">', selKey = '';
+    var day = function (k) { return (T(function () { return g.mcalDay(itP, k); }, []) || []).filter(function (z) { return z && z.k !== 'rt'; }); };
+    var wk0 = ymd(mon), wk6 = ymd(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6)), td = ymd(d), ym = td.slice(0, 7);
+    var PW = wkPlanN(itP, function (k) { return k >= td && k >= wk0 && k <= wk6; }), PM = wkPlanN(itP, function (k) { return k >= td && k.slice(0, 7) === ym; });
+    var h = '<div class="wkc" id="hv2Week">' +
+      (PM.n + PM.a ? '<div class="wkp">🗓 <b>연락 계획 미리 깔아 뒀어요</b> — 이번 주 ' + (PW.n + PW.a) + '분 · 이번 달 남은 ' + (PM.n + PM.a) + '분' +
+        '<span>☀️ 매일 아침 어제 연락 결과(단계 · 연락일)대로 다시 짜요 — 누를 것 없음</span></div>' : '') +
+      '<div class="wkd">', selKey = '';
     for (i = 0; i < 7; i++) {
       var dd = new Date(mon); dd.setDate(mon.getDate() + i);
       var k = ymd(dd), L = day(k), ap = L.some(function (z) { return z.k === 'appt'; });
+      var pn = k >= td ? L.filter(function (z) { return z.k === 'plan'; }).length : 0;
       if (i === sel) selKey = k;
-      h += '<button type="button" class="' + (i === sel ? 'on' : '') + '" onclick="HOME_V2.day(' + i + ')">' + W.charAt(i) + '<b>' + dd.getDate() + '</b><i class="' + (ap ? 'y' : '') + '"></i></button>';
+      h += '<button type="button" class="' + (i === sel ? 'on' : '') + '" onclick="HOME_V2.day(' + i + ')">' + W.charAt(i) + '<b>' + dd.getDate() + '</b><i class="' + (ap ? 'y' : '') + '"></i>' +
+        (pn ? '<small>' + pn + '분</small>' : '') + '</button>';
     }
     h += '</div>';
-    var SL = day(selKey), KO = { appt: '약속', next: '할 일', bd: '생일', touch: '연락', sig: '구실', madi: '마디' };
+    var SL0 = day(selKey), PL = selKey >= td ? SL0.filter(function (z) { return z.k === 'plan'; }) : [];
+    var SL = SL0.filter(function (z) { return z.k !== 'plan'; }), KO = { appt: '약속', next: '할 일', bd: '생일', touch: '연락', sig: '구실', madi: '마디' };
     /* 시안처럼 몇 줄만 — 약속이 먼저, 그 밖은 셋까지(나머지는 「외 N건」 · 달력 크게에서 다 봄) */
     SL = SL.slice().sort(function (a, b) { return (a.k === 'appt' ? 0 : 1) - (b.k === 'appt' ? 0 : 1); });
     var SHOW = 3;
@@ -2259,7 +2289,12 @@
       var nm = z.t ? nameOf({ t: z.t }) + '님' : '';
       return '<div class="tl"><span class="t">' + E(tm || KO[z.k] || '일정') + '</span><span class="x">' + E([nm, s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '')].filter(Boolean).join(' · ')) + '</span></div>';
     }).join('') + (SL.length > SHOW ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">외 ' + (SL.length - SHOW) + '건 — 달력 크게에서</span></div>' : '')
-      : '<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>';
+      : (PL.length ? '' : '<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>');
+    if (PL.length) {
+      var p1 = PL.filter(function (z) { return !z.again; }).length, p2 = PL.length - p1;
+      h += '<div class="tl wkpl"><span class="t">계획</span><span class="x">🗓 ' + PL.length + '분 — ' + ['첫 연락 ' + p1, p2 ? '다시 ' + p2 : ''].filter(Boolean).join(' · ') +
+        (selKey === td ? ' · 위 「지금 이분」 차례 그대로' : ' · ' + PL.slice(0, 2).map(function (z) { return nameOf({ t: z.t }) + '님'; }).join(' · ') + (PL.length > 2 ? ' 외 ' + (PL.length - 2) : '')) + '</span></div>';
+    }
     /* 📍 동선은 이번 주 칸 밑 「오늘 동선」 카드(routeHtml) 한 곳에서 말합니다 — 판 X512 전에는 이 칸 맨 아래 한 줄이었고,
          카드를 세우면서 같은 수가 두 번 서게 되어 이 줄을 걷었습니다. 약속이 없는 날의 「추천 1~3」 줄은 그대로(오늘 어디 가는지) */
     if (sel === dow && !route().n) {

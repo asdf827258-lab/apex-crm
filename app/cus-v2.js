@@ -551,7 +551,8 @@
     var out = [], id = c.id;
     var mine = T(function () { return g.ccMsgText(id); }, '') || '';
     if (mine) out.push({ lb: '🙋 이분께 맞춘 글', note: '생일 · 해 두기로 한 일 · 오래 연락 없음 같은 이분 사정으로 만든 글이에요', text: function () { return mine; } });
-    var k = jNow(c), M = k ? msgOf(k) : null;
+    /* 판 X710 — 부른 쪽이 글 열쇠를 주면(보장분석 자료 → 📑 분석표 전달 · ⏳ 1주 뒤) 그 글을 맨 위에. 안 주면 예전처럼 여정의 오늘 칸 */
+    var k = (first && msgOf(first)) ? first : jNow(c), M = k ? msgOf(k) : null;
     if (M) out.push({ lb: '📜 ' + M.t, k: k, note: 'TA 스크립트 · 이분 여정의 오늘 칸', text: function (ch) { return T(function () { return g.TA_MSG.textFor(k, msgCtx(c), ch); }, '') || ''; } });
     (T(function () { return g.HM_TAMSG.list({ k: 'touch' }); }, []) || []).forEach(function (mk) {
       var m = T(function () { return g.MST_TOUCH[+String(mk).slice(1)]; }, null); if (!m) return;
@@ -567,6 +568,20 @@
       onSent: function (it, chn) {
         try { g.cmTouchAdd(c.id, (it && it.k ? 'TA 카톡 · ' : '안부 · ') + strip(it ? it.lb : '').replace(/^\S+\s/, ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
       } });
+  }
+  /* 💬 판 X710 — <b>보장분석 자료로 이어서 연락</b> (사장님 말씀 2026-12-03 「고객 보장분석 전&후 만들기 -> 보장분석 자료만들기
+     로 바꾸어서, 거기서 내용을 가지고 이어서 터치할수 있도록」). 고객 창 ▸ 보장 ▸ 🔄 보장분석 자료 칸(index.html oscBaHtml)이 부릅니다.
+     ★ 글은 TA 스크립트 원본(ta-msg.js) 그대로 — 📑 분석표 전달(결과 세 줄은 보내기 전 증권에서 확인한 사실로) · ⏳ 결정 보류 1주 후.
+       보내기 화면 = say(열쇠)(MSG_V2 · 「보냈어요」 는 있던 접촉 기록 cmTouchAdd 한 줄). 다음 연락 = 있던 일정 넣기(schedGo).
+     ★ 새 저장 코드 없음 · 서버 안 부름. */
+  function baTouch() {
+    var c = cur(); if (!c) return '';
+    var b = [];
+    if (g.MSG_V2 && msgOf('report')) b.push('<button type="button" class="t-btn sm" onclick="cusV2Msg(\'report\')">📑 분석표 전달 카톡</button>');
+    if (g.MSG_V2 && msgOf('later')) b.push('<button type="button" class="t-btn g sm" onclick="cusV2Msg(\'later\')">⏳ 1주 뒤 여쭤보기</button>');
+    b.push('<button type="button" class="t-btn g sm" onclick="' + schedGo(c) + '">📅 다음 연락 잡기</button>');
+    return '<div class="t-lab" style="margin-top:16px">💬 이 자료로 이어서 연락</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + b.join('') + '</div>';
   }
   /* 고객 화면 칸 — 오늘 보낼 만한 글 한 통을 카톡 말풍선으로 미리 · 누르면 보내기 화면 */
   function sayHtml(c) {
@@ -663,7 +678,7 @@
     L.push({ l: '가장 빠른 만기', v: m.due, go: 'cusV2Jump(\'cmDue\')' });
     L.push({ l: '월 소득', v: (b.inc != null && b.inc !== '') ? b.inc + '만원' : '', go: 'cusV2Jump(\'cliIncome\')' });
     L.push({ l: '소개해 준 분', v: m.ref, go: 'cusV2Jump(\'cmRef\')' });
-    L.push({ l: '8통장 진단', v: (m.wal && typeof m.wal === 'object' && Object.keys(m.wal).length) ? '붙였어요' : '', go: 'cqaWal(\'' + Q(id) + '\')' });
+    /* 🗂 판 X710 — 「8통장 진단」 칸은 뺐습니다(사장님 말씀 2026-12-03 「카드 열기에서 8통장진단 지우고」). 붙여 둔 값(m.wal)은 그대로 — 지우지 않음 */
     var fn = T(function () { return g.cmFfCount(id); }, 0), ft = T(function () { return g.cmFfTotal(); }, 0);
     L.push({ l: '팩트파인딩', v: fn ? fn + ' / ' + ft + '칸' : '', go: 'cusV2Jump(\'cmFfN\')' });
     return L;
@@ -680,7 +695,7 @@
     var sub = [n != null ? '증권 ' + n + '건' : '', prem ? '우리 계약 월 ' + prem : ''].filter(Boolean).join(' · ');
     return '<div class="sec"><b>보험</b><small>' + (sub ? E(sub) : '증권 아직') + '</small></div><div class="list">' +
       '<button type="button" class="li" onclick="cusTab(\'cov\')"><div class="tile">📂</div><div class="tx"><div class="t1">받아 둔 증권 · 보장분석</div>' +
-      '<div class="t2">' + (n ? '계약 · 청구 · 보장분석 전·후' : '증권을 넣으면 빈 곳을 찾아 줘요') + '</div></div><span class="ar">›</span></button></div>';
+      '<div class="t2">' + (n ? '계약 · 청구 · 보장분석 자료' : '증권을 넣으면 빈 곳을 찾아 줘요') + '</div></div><span class="ar">›</span></button></div>';
   }
   function logHtml(c) {
     var m = meta(c.id), L = T(function () { return g.cusLog(g.CUS.calls || [], m.touch || []); }, null);
@@ -1005,7 +1020,7 @@
   /* 예전 고객 365일 맨 위 — 다시 새 목록으로 */
   function listBack() { return (ALLOWED && !on() && !robot()) ? '<div class="cv2 cl2b"><button type="button" class="vchip" onclick="cusV2ListUse(true)">✨ 새 고객 목록</button></div>' : ''; }
 
-  g.CUS_V2 = { on: on, set: set, html: html, paint: paint, use: use, jump: jump, KEY: KEY, allowed: function () { return ALLOWED; },
+  g.CUS_V2 = { on: on, set: set, html: html, paint: paint, use: use, jump: jump, KEY: KEY, baTouch: baTouch, allowed: function () { return ALLOWED; },
     STG: STG, stgI: stgI, catPick: catPick, appsBy: appsBy, CARE_APP: CARE_APP, CARE_KEY: CARE_KEY, careMine: careMine, knowCells: knowCells, jNow: jNow, JSTEP: JSTEP, sayItems: sayItems,
     CL: CL, clF: clF, clStage: clStage, clKey: clKey, listPage: listPage, listPaint: listPaint, realMiss: realMiss };
   /* index.html · onclick 이 부르는 이름 — 점(.) 없는 함수여야 check-hmclick 이 「부르는 함수가 있다」 고 읽습니다 */

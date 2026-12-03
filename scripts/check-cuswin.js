@@ -193,8 +193,10 @@ const SEED = () => {
       cusTab(t[0]);
       const vis = [].slice.call(document.querySelectorAll('#cusWin [data-cus-tab]')).filter(e => e.offsetParent !== null);
       o.per[t[0]] = vis.length;
-      o.wrong[t[0]] = vis.filter(e => (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' ' + t[0] + ' ') < 0 &&
-                                     (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' all ') < 0).length;
+      /* 판 X710 — 요약 탭엔 연락 칸이 같이 섭니다(CUS_TAB_WITH · 「연락과 요약을 합치고」) */
+      const ok = [t[0], 'all'].concat((typeof CUS_TAB_WITH !== 'undefined' && CUS_TAB_WITH[t[0]]) || []);
+      o.wrong[t[0]] = vis.filter(e => !ok.some(k => (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' ' + k + ' ') >= 0)).length;
+      if (t[0] === 'sum') o.talkInSum = vis.filter(e => e.getAttribute('data-cus-tab') === 'talk').length;
     });
     o.ids = ['oscTopBar', 'cusCard', 'cmPanels', 'cliPhone', 'cliIncome', 'oscBaHost', 'oscPolHost', 'oscOld', 'oscReps', 'oscDocs', 'cmRrnIn']
       .filter(k => !document.getElementById(k));
@@ -209,15 +211,16 @@ const SEED = () => {
     [].slice.call(cp ? cp.children : []).forEach(e => { if (!e.hasAttribute('data-cus-tab')) o.loose.push('cmPanels>' + (((e.querySelector('.t-lab') || e).textContent || '').trim().slice(0, 12))); });
     cusTab('sum');
     /* 옛 이름으로 불러도 새 탭으로 받는다 — 부르는 쪽을 다 안 고쳐도 됩니다 */
-    o.old = ['glance', 'pol', 'clm'].map(k => { cusTab(k); return CUS_WIN.tab; }).join(',');
+    o.old = ['glance', 'pol', 'clm', 'talk'].map(k => { cusTab(k); return CUS_WIN.tab; }).join(',');
     /* 시트 칸은 탭 어디에서도 안 보인다 */
     o.shVis = 0;
     CUS_TABS.forEach(t => { cusTab(t[0]); o.shVis += [].slice.call(document.querySelectorAll('#cusWin [data-cus-tab^="sh-"]')).filter(e => e.offsetParent !== null).length; });
     cusTab('sum');
     return o;
   });
-  is(R6.tabs.join(',') === 'sum,talk,cov,doc,info', '  탭 다섯 — ' + R6.tabs.join(' · '));
-  is(R6.old === 'sum,cov,cov', '  옛 이름(glance · pol · clm)으로 불러도 새 탭이 열린다 — ' + R6.old);
+  is(R6.tabs.join(',') === 'sum,cov,doc,info', '  탭 넷 — ' + R6.tabs.join(' · ') + ' (판 X710 「연락과 요약을 합치고」)');
+  is(R6.old === 'sum,cov,cov,sum', '  옛 이름(glance · pol · clm · talk)으로 불러도 새 탭이 열린다 — ' + R6.old);
+  is(R6.talkInSum >= 3, '  요약 탭에 연락 칸(기록 쓰기 · 다음 할 일 · 연락 기록)이 같이 선다 — ' + R6.talkInSum + '칸');
   is(R6.shVis === 0, '  고치는 칸(시트)은 탭 어디에도 안 선다 — 보인 것 ' + R6.shVis);
   Object.keys(R6.per).forEach(k => is(R6.per[k] > 0 && R6.wrong[k] === 0,
      '  ' + k + ' — 칸 ' + R6.per[k] + '개 · 다른 탭 칸 ' + R6.wrong[k]));
