@@ -551,7 +551,7 @@
     var out = [], id = c.id;
     var mine = T(function () { return g.ccMsgText(id); }, '') || '';
     if (mine) out.push({ lb: '🙋 이분께 맞춘 글', note: '생일 · 해 두기로 한 일 · 오래 연락 없음 같은 이분 사정으로 만든 글이에요', text: function () { return mine; } });
-    /* 판 X711 — 부른 쪽이 글 열쇠를 주면(보장분석 자료 → 📑 분석표 전달 · ⏳ 1주 뒤) 그 글을 맨 위에. 안 주면 예전처럼 여정의 오늘 칸 */
+    /* 판 X712 — 부른 쪽이 글 열쇠를 주면(보장분석 자료 → 📑 분석표 전달 · ⏳ 1주 뒤) 그 글을 맨 위에. 안 주면 예전처럼 여정의 오늘 칸 */
     var k = (first && msgOf(first)) ? first : jNow(c), M = k ? msgOf(k) : null;
     if (M) out.push({ lb: '📜 ' + M.t, k: k, note: 'TA 스크립트 · 이분 여정의 오늘 칸', text: function (ch) { return T(function () { return g.TA_MSG.textFor(k, msgCtx(c), ch); }, '') || ''; } });
     (T(function () { return g.HM_TAMSG.list({ k: 'touch' }); }, []) || []).forEach(function (mk) {
@@ -569,7 +569,7 @@
         try { g.cmTouchAdd(c.id, (it && it.k ? 'TA 카톡 · ' : '안부 · ') + strip(it ? it.lb : '').replace(/^\S+\s/, ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
       } });
   }
-  /* 💬 판 X711 — <b>보장분석 자료로 이어서 연락</b> (사장님 말씀 2026-12-03 「고객 보장분석 전&후 만들기 -> 보장분석 자료만들기
+  /* 💬 판 X712 — <b>보장분석 자료로 이어서 연락</b> (사장님 말씀 2026-12-03 「고객 보장분석 전&후 만들기 -> 보장분석 자료만들기
      로 바꾸어서, 거기서 내용을 가지고 이어서 터치할수 있도록」). 고객 창 ▸ 보장 ▸ 🔄 보장분석 자료 칸(index.html oscBaHtml)이 부릅니다.
      ★ 글은 TA 스크립트 원본(ta-msg.js) 그대로 — 📑 분석표 전달(결과 세 줄은 보내기 전 증권에서 확인한 사실로) · ⏳ 결정 보류 1주 후.
        보내기 화면 = say(열쇠)(MSG_V2 · 「보냈어요」 는 있던 접촉 기록 cmTouchAdd 한 줄). 다음 연락 = 있던 일정 넣기(schedGo).
@@ -678,7 +678,7 @@
     L.push({ l: '가장 빠른 만기', v: m.due, go: 'cusV2Jump(\'cmDue\')' });
     L.push({ l: '월 소득', v: (b.inc != null && b.inc !== '') ? b.inc + '만원' : '', go: 'cusV2Jump(\'cliIncome\')' });
     L.push({ l: '소개해 준 분', v: m.ref, go: 'cusV2Jump(\'cmRef\')' });
-    /* 🗂 판 X711 — 「8통장 진단」 칸은 뺐습니다(사장님 말씀 2026-12-03 「카드 열기에서 8통장진단 지우고」). 붙여 둔 값(m.wal)은 그대로 — 지우지 않음 */
+    /* 🗂 판 X712 — 「8통장 진단」 칸은 뺐습니다(사장님 말씀 2026-12-03 「카드 열기에서 8통장진단 지우고」). 붙여 둔 값(m.wal)은 그대로 — 지우지 않음 */
     var fn = T(function () { return g.cmFfCount(id); }, 0), ft = T(function () { return g.cmFfTotal(); }, 0);
     L.push({ l: '팩트파인딩', v: fn ? fn + ' / ' + ft + '칸' : '', go: 'cusV2Jump(\'cmFfN\')' });
     return L;

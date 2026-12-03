@@ -1560,7 +1560,7 @@ console.log('\n[X709] 🎁 지금 이분 — 추천 상품 + 짧은 멘트 · �
   is(/onSent/.test(SRC.slice(SRC.indexOf('function prodSend'), SRC.indexOf('function askHtml'))) && !/localStorage|\.from\(/.test(SRC.slice(SRC.indexOf('function prodSay'), SRC.indexOf('function askHtml'))), '보냈어요 = 이분 끝(hmQfin, 있던 보내기 화면 그대로) · 새 저장 없음');
 }
 
-console.log('\n[X711] 🗓 이번 주 — 한 달 연락 계획을 미리 깔아 둠 · 매일 아침 다시 정리 (사장님 말씀 2026-12-03)');
+console.log('\n[X712] 🗓 이번 주 — 한 달 연락 계획을 미리 깔아 둠 · 매일 아침 다시 정리 (사장님 말씀 2026-12-03)');
 {
   const pad = n => ('0' + n).slice(-2), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const now = new Date(), td = ymd(now), dow = (now.getDay() + 6) % 7;

@@ -137,7 +137,7 @@ const sheets = (IX.match(/var CUW_SHEETS=\[[^\n]*/) || [''])[0];
 is(/\['base'/.test(sheets) && /\['stage'/.test(sheets), '부르는 고치기 화면 base · stage 가 CUW_SHEETS 에 있다');
 const tabs = (IX.match(/var CUS_TABS=\[[^\n]*/) || [''])[0];
 is(['cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0) && IX.indexOf("var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov',talk:'sum'}") >= 0,
-  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X711 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
+  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X712 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
 
 console.log('\n[6] 「＋ 적기」 가 데려가는 칸이 있다');
 const F = (sc.match(/cusV2Jump\(\\'([A-Za-z]+)\\'\)/g) || []).map(s => s.match(/\\'([A-Za-z]+)\\'/)[1]);
@@ -513,7 +513,7 @@ console.log('\n[16] 👤 배정 DB 의 실명을 자동으로 (판 X585)');
   is(/가린 이름만 있는 분 1명/.test(B.els.oscList.innerHTML), '실명 한 번에 적기 띠는 DB 에서도 못 찾은 분만 셈');
 }
 
-console.log('\n[X711] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장분석 자료만들기 → 💬 이어서 연락 (사장님 말씀 2026-12-03)');
+console.log('\n[X712] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장분석 자료만들기 → 💬 이어서 연락 (사장님 말씀 2026-12-03)');
 {
   const B = box({}, { stage: 'AP' }); const h = paint(B);
   is(!/8통장/.test(h) && /<b>아는 것<\/b><small>\d+ \/ 9칸/.test(h), '「아는 것」 에서 「8통장 진단」 칸이 빠짐(아홉 칸) — 붙여 둔 값은 안 지움');
