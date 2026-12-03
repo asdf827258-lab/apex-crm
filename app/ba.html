@@ -92,6 +92,20 @@
      <b>13px 이 바닥</b>입니다 — 폰에서 그 아래는 안경을 벗으면 안 읽힙니다.
      apex-hold.js · apex-next.js 가 여기 값을 그대로 씁니다. ── */
   --t1:24px; --t2:20px; --t3:17px; --t4:15px; --t5:14px; --t6:13px;
+  /* ── <b>자간</b> — 글자 크기를 따라갑니다 (판 X693) ──────────────────────
+     사장님 말씀 (2026-12-03) 「<b>자간 모두 맞추고</b>」.
+     ⚠ 세어 보니 이 화면에 자간이 <b>열여덟 가지</b>였습니다 — ba.html 아홉 ·
+       ba-*.js 열, 게다가 <b>em 과 px 를 섞어</b> 썼습니다(-1px · -.4px · -.3px).
+       px 로 적으면 글자가 커질 때 자간이 <b>안 따라 커져</b> 큰 제목만 성기게
+       보입니다. 실제로 칠해진 값도 normal 90곳 · -0.13px · -0.6px · -0.3px 로
+       규칙이 없었습니다 — 눈에는 「어떤 줄은 조이고 어떤 줄은 푼」 것으로 보입니다.
+     ★ 한글 조판의 규칙은 하나입니다 — <b>크면 좁히고 작으면 푼다.</b>
+       글자가 커질수록 낱자 사이가 넓어 보이기 때문입니다. 그래서 자간을
+       <b>글자 계단에 묶어</b> 둡니다. 크기를 고치면 자간이 따라옵니다.
+     ★ 전부 <b>em</b> 입니다 — px 는 쓰지 않습니다.                        */
+  --ls1:-.035em; --ls2:-.03em; --ls3:-.024em; --ls4:-.018em; --ls5:-.012em; --ls6:-.006em;
+  /* 아주 작은 이름표만 <b>풉니다</b> — 13px 아래로 못 내리니 자간으로 숨을 틔웁니다 */
+  --lsw:.02em;
 }
 /* ★★ <b>고객에게 보여주기는 손대지 않습니다</b> (사장님 말씀 2026-10-21
    「고객에게 보여주는 건 지금 좋으니까 냅두고」).
@@ -102,12 +116,23 @@
 .show{ --t6:12px; --t5:12.5px; --t4:13px; --t3:16px; --t2:20px; --t1:24px; }
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
- background:var(--bg);color:var(--nv);font-size:var(--t5);line-height:1.6;-webkit-font-smoothing:antialiased}
+ background:var(--bg);color:var(--nv);font-size:var(--t5);line-height:1.6;-webkit-font-smoothing:antialiased;
+ /* 자간도 여기서 한 번 — 세어 보니 글자 <b>90곳</b>이 normal(자간 없음)이었고,
+    그 옆줄만 자간이 들어가 있어 <b>들쭉날쭉</b>해 보였습니다 (판 X693) */
+ letter-spacing:var(--ls5)}
+/* ⛔ <b>고객에게 보여주기는 한 줄도 안 건드립니다</b> (사장님 말씀 2026-10-21
+   「고객에게 보여주는 건 지금 좋으니까 냅두고」). 위 한 줄이 물려 내려가므로
+   여기서 <b>되돌려</b> 둡니다 — 발표 장은 전과 똑같이 섭니다. */
+.show{letter-spacing:normal}
+/* ⚠ <b>단추·입력칸은 자간을 안 물려받습니다</b> — 브라우저가 폼 요소에 제 글꼴을
+   따로 주기 때문입니다. 그래서 글은 조였는데 <b>단추 글씨만 성기게</b> 섰습니다
+   (찍어 보니 27곳이 그랬습니다 · 판 X693). 한 줄로 묶습니다. */
+button,input,select,textarea,summary{letter-spacing:inherit}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{cursor:pointer}
 .wrap{max-width:1460px;margin:0 auto;padding:16px 14px 90px}
 .bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
  border-bottom:1px solid var(--ln);margin:-16px -14px 16px;padding:10px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.bar .lg{font-size:16px;font-weight:800;letter-spacing:-.02em}.bar .lg em{font-style:normal;color:var(--blt)}
+.bar .lg{font-size:16px;font-weight:800;letter-spacing:var(--ls3)}.bar .lg em{font-style:normal;color:var(--blt)}
 .bar .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 /* 📚 보는 자료 띠 (판 X556) — 위 띠 아래 제 줄. 보여주기 때는 접힌다 */
 .bar2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
@@ -205,7 +230,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .card[class*="jb-"]>h2 .n,.card[class*="bk-"]>h2 .n{background:var(--jbk,var(--jb))}
 .card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{content:var(--jbn,"");display:inline-flex;align-items:center;
   height:24px;padding:0 9px;border-radius:8px;background:var(--jbl);color:var(--jb);
-  font-size:13px;font-weight:800;letter-spacing:-.01em;order:-1;flex:0 0 auto}
+  font-size:13px;font-weight:800;letter-spacing:var(--ls6);order:-1;flex:0 0 auto}
 .card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{color:var(--jbk,var(--jb))}
 /* ⚠ 두 번 틀렸습니다 — ⑴ order:99 로 제목 <b>뒤</b>에 두었더니 오른쪽 단추 묶음
    (.r 은 margin-left:auto)에 밀려 <b>아래로 떨어졌습니다</b>. ⑵ 그래서 flex:0 0 100% 로
@@ -325,7 +350,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .bk-sec,.gd2-sec,.kjg{margin:0 0 18px;scroll-margin-top:70px}
 @media print{.card[class*="jb-"]>h2::after,.card[class*="bk-"]>h2::after{display:none}
   .card[class*="jb-"],.card[class*="bk-"]{padding-left:19px}.card::before{width:3px}}
-.card>h2{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h2{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:var(--ls3);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card>h2 .n{width:22px;height:22px;border-radius:7px;background:var(--nv);color:#fff;font-size:var(--t6);font-weight:800;
  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .card>h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -349,7 +374,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .uw .uwr{position:relative}
 .uw .uwr input{width:100%;padding-right:32px;text-align:right}
 .uw .uwr i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy2);pointer-events:none}
-.uw .wec{flex:none;font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt);white-space:nowrap;letter-spacing:-.01em}  /* ★ --bl(#3182F6) 은 흰 바탕에서 대비가 모자라 check-read 가 울었습니다. 새 색을 만들지 않고 앱에 이미 있는 진한 파랑 --blt 를 씁니다 */
+.uw .wec{flex:none;font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt);white-space:nowrap;letter-spacing:var(--ls6)}  /* ★ --bl(#3182F6) 은 흰 바탕에서 대비가 모자라 check-read 가 울었습니다. 새 색을 만들지 않고 앱에 이미 있는 진한 파랑 --blt 를 씁니다 */
 /* ── 계약 한 줄 ── 왼쪽 색 띠로 유지·배서·해지를 <b>글자 없이</b> 센다 */
 .pol{border:1px solid var(--ln);border-left:4px solid var(--ln);border-radius:13px;
  /* ⚠ 안쪽 여백을 11 → 6px 로 줄였습니다. 누르는 것을 44px 로 키우느라 계약
@@ -377,6 +402,52 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .paym span.q{color:var(--gy2)}.paym span.q b{color:var(--gy2)}
 /* 위 띠 — 자주 쓰는 것만 세우고 나머지는 <b>⋯ 더보기</b> 안에 */
 .moreWrap{position:relative}
+/* ══ 🙋 <b>캐릭터 말풍선</b> — 지금 무엇을 하고 그다음 무엇을 (판 X693) ═══════════
+   사장님 말씀 (2026-12-03) 「<b>AI가 만든티가 너무나</b>, <b>사람이 알려주고 캐릭터
+   알람 말풍선</b>을 만들어서 각 메뉴 테마에서 각각 <b>지금 무엇을 하면 그 다음
+   뭐하면 좋을지</b> 알람을 띄워 <b>그 메뉴옆에</b>」.
+
+   ★ 얼굴은 <b>직접 그린 SVG</b> 입니다 — 남의 그림을 가져오지 않았습니다 (9번).
+     사진이 아니라 선이라 인쇄·확대에서 안 뭉개지고 어디서나 같게 섭니다.
+   ★ 말은 <b>지어내지 않습니다</b> — 나이가 비었나 · 계약이 몇 건인가 · 바꿀 것을
+     골랐나를 <b>S 에서 읽어</b> 말합니다. 모르면 모른다고 합니다 (1번).
+   ★ <b>묻는 곳은 하나</b>입니다(bmSay) — 네 걸음 옆 말풍선과 📚 보는 자료 옆
+     말풍선이 같은 답을 씁니다. 두 곳에서 각자 세면 어긋납니다 (5번).
+   ⚠ <b>서버를 한 번도 안 부릅니다</b> (7번). 그릴 때 S 만 읽습니다.              */
+.bm{display:flex;align-items:flex-start;gap:9px;flex:1 1 100%;margin:3px 0 0;min-width:0;order:4}
+.bm-f{flex:0 0 auto;width:36px;height:36px}
+/* ⚠ 폭을 안 재우면 컴퓨터에서 <b>가로로 꽉 찬 띠</b>가 되어 말이 아니라
+   <b>광고판</b>처럼 보입니다 — 사장님이 말씀하신 「AI가 만든 티」 가 나는 자리입니다.
+   말은 말처럼 <b>한 뼘</b>으로 둡니다 (판 X693). */
+.bm-b{position:relative;flex:0 1 auto;max-width:720px;min-width:0;background:var(--bl2);
+ border:1px solid #CFE0FE;border-radius:4px 14px 14px 14px;padding:9px 13px;line-height:1.55}
+.bm-b::before{content:"";position:absolute;left:-7px;top:9px;width:0;height:0;
+ border:6px solid transparent;border-right-color:#CFE0FE;border-left:0}
+.bm-b::after{content:"";position:absolute;left:-5px;top:10px;width:0;height:0;
+ border:5px solid transparent;border-right-color:var(--bl2);border-left:0}
+.bm-n{display:block;font-size:var(--t4);font-weight:800;color:#0B3F8F}
+.bm-n b{color:var(--blt)}
+.bm-x{display:block;font-size:var(--t6);font-weight:700;color:var(--gyd);margin-top:3px}
+.bm-x i{font-style:normal;font-weight:800;color:var(--gy)}
+.bm-w{display:block;font-size:var(--t6);font-weight:700;color:var(--gy);margin-top:4px;
+ padding-top:4px;border-top:1px dashed #CFE0FE}
+/* 📚 보는 자료 옆에 설 때는 그 띠 빛깔로 — 같은 문법, 자리만 다릅니다 */
+.bar2 .bm-b{background:#fff;border-color:var(--ln);border-radius:4px 14px 14px 14px}
+.bar2 .bm-b::before{border-right-color:var(--ln)}
+.bar2 .bm-b::after{border-right-color:#fff}
+@media print{.bm{display:none}}
+
+/* ══ 📦 묶음 — 이름표를 달아 무엇을 하는 칸인지 글로 적습니다 (판 X693) ══════ */
+.bgs{display:grid;gap:8px;margin:0 0 14px}
+.bg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;
+ border:1px solid var(--ln);border-radius:14px;padding:9px 12px}
+.bgl{flex:0 0 auto;font-size:var(--t6);font-weight:800;color:var(--gyd);
+ background:var(--bg);border-radius:9px;padding:6px 11px;white-space:nowrap}
+.bg .sp{margin-left:0;flex:1 1 auto}
+/* 지우는 단추만 <b>조용한 얼굴</b>로 맨 끝에 — 숨기지는 않습니다 (6번) */
+.bg .bgx{margin-left:auto;border-style:dashed;color:var(--gy2)}
+.bg .bgx:hover{color:var(--rd);border-color:var(--rd)}
+@media print{.bgs{display:none}}
 .moreBox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:210px;
  background:#fff;border:1px solid var(--ln);border-radius:12px;padding:6px;
  box-shadow:0 12px 30px rgba(0,0,0,.13);flex-direction:column;gap:4px}
@@ -536,7 +607,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .prem{display:flex;align-items:center;gap:9px}.prem>div{flex:1}
 .prem .ar{flex:0 0 auto;color:var(--gy2);font-weight:800;font-size:16px}
 .prem span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2)}
-.prem b{display:block;font-size:var(--t2);font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.prem b{display:block;font-size:var(--t2);font-weight:800;letter-spacing:var(--ls2);margin-top:2px}
 .prem b.up{color:var(--rd)}.prem b.dn{color:var(--gr)}
 .li{border-top:1px solid #F1F3F5;padding:8px 0}.li:first-of-type{border-top:0;padding-top:0}
 .li .n{font-size:var(--t6);font-weight:800}
@@ -556,7 +627,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .pin .pv{display:flex;align-items:center;gap:8px}
 .pin .pv .c{flex:1}
 .pin .pv .c span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2)}
-.pin .pv .c b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.pin .pv .c b{display:block;font-size:16px;font-weight:800;letter-spacing:var(--ls3)}
 .pin .pv .ar{color:var(--gy2);font-weight:800}
 .pin .pv .c.a b{color:var(--blt)}.pin .pv .c.a b.dn{color:var(--rd)}
 .pin .bars{margin-top:7px}
@@ -678,7 +749,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 /* ── 🗺 상담 흐름 ── */
 .flowbox{border:2px solid #1D4ED8;border-radius:16px;overflow:hidden;margin-bottom:16px;background:#fff}
 .fwhd{background:#1D4ED8;color:#fff;padding:14px 18px}
-.fwt{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.fwt{font-size:16px;font-weight:800;letter-spacing:var(--ls3)}
 .fwk{display:inline-block;font-size:var(--t6);font-weight:800;background:#fff;color:#1D4ED8;border-radius:8px;padding:3px 12px;margin-top:7px}
 .fww{font-size:var(--t6);opacity:.94;line-height:1.75;margin-top:7px}
 .fww b{color:#BFDBFE}
@@ -724,7 +795,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 /* ── 🎯 이 고객, 이렇게 여십시오 ── */
 .ptwrap{border:2px solid var(--nv);border-radius:16px;padding:0;margin-bottom:16px;overflow:hidden;background:#fff}
 .pthd{background:#0F172A;color:#fff;padding:14px 18px}
-.pthd .ptt{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.pthd .ptt{font-size:16px;font-weight:800;letter-spacing:var(--ls3)}
 .pthd .ptl{font-size:var(--t6);opacity:.86;margin-top:3px;font-weight:700}
 .pthd .ptl b{color:#93C5FD}
 .ptsec{padding:14px 18px;border-bottom:1px solid #F1F3F5}
@@ -867,7 +938,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}button{c
 .prem b{white-space:nowrap}
 .pbox .pv2 .c b{font-size:16px}
 .big2 .c b{font-size:var(--t2)}
-.sum .hh,.card>h2{letter-spacing:-.01em}
+.sum .hh,.card>h2{letter-spacing:var(--ls5)}
 /* ── 「더 넣을 것」 줄 맞추기 ── */
 .nd .nh{min-height:20px}
 .nd .nb{min-height:19px}
@@ -950,7 +1021,7 @@ tr.stmore td{text-align:center;background:#FAFBFC;padding:6px}
 .ag .a1{font-size:var(--t6);color:var(--gy);line-height:1.7;padding-bottom:9px;border-bottom:1px solid #F1F3F5}
 .ag .a1 b{color:var(--nv)}
 .ag .ab{margin-top:9px}
-.ag .al{font-size:var(--t6);font-weight:800;color:var(--gy2);letter-spacing:.02em;margin-bottom:3px}
+.ag .al{font-size:var(--t6);font-weight:800;color:var(--gy2);letter-spacing:var(--lsw);margin-bottom:3px}
 .ag .ab ol,.ag .ab ul{margin:0;padding-left:16px}
 .ag .ab li{font-size:var(--t6);color:var(--nv);line-height:1.65;font-weight:700}
 .ag .ab.miss li{color:var(--rd);font-weight:700}
@@ -976,7 +1047,7 @@ tr.stmore td{text-align:center;background:#FAFBFC;padding:6px}
 .pbox .pv2{display:flex;align-items:center;gap:8px}
 .pbox .pv2 .c{flex:1;min-width:0}
 .pbox .pv2 .c span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2)}
-.pbox .pv2 .c b{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;margin-top:1px;white-space:nowrap}
+.pbox .pv2 .c b{display:block;font-size:16px;font-weight:800;letter-spacing:var(--ls3);margin-top:1px;white-space:nowrap}
 .pbox .pv2 .c b.up{color:var(--rd)}.pbox .pv2 .c b.dn{color:var(--gr)}
 .pbox .pv2 .ar{color:var(--gy2);font-weight:800;flex:0 0 auto}
 /* 못 센 값은 <b>점선 + 노랑</b>으로 — 「0 원」처럼 안 보이게 (1번) */
@@ -1072,8 +1143,8 @@ tr.stmore td{text-align:center;background:#FAFBFC;padding:6px}
 /* ── 고객 화면 ── */
 .show{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:30px 32px;max-width:980px;margin:0 auto}
 .show .hd{border-bottom:2px solid var(--nv);padding-bottom:13px;margin-bottom:22px}
-.show .hd .ey{font-size:10.5px;font-weight:800;color:var(--gd);letter-spacing:.08em}
-.show .hd h1{margin:4px 0 3px;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.show .hd .ey{font-size:10.5px;font-weight:800;color:var(--gd);letter-spacing:var(--lsw)}
+.show .hd h1{margin:4px 0 3px;font-size:24px;font-weight:800;letter-spacing:var(--ls1)}
 .show .hd p{margin:0;font-size:12px;color:var(--gy)}
 .show section{margin-bottom:26px}
 .show section>h3{margin:0 0 4px;font-size:16px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1083,7 +1154,7 @@ tr.stmore td{text-align:center;background:#FAFBFC;padding:6px}
 .big2{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#F8FAFC;border-radius:14px;padding:15px 17px}
 .big2 .c{flex:1;min-width:124px}
 .big2 .c span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2)}
-.big2 .c b{display:block;font-size:var(--t1);font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.big2 .c b{display:block;font-size:var(--t1);font-weight:800;letter-spacing:var(--ls1);margin-top:2px}
 .big2 .c b.up{color:var(--rd)}.big2 .c b.dn{color:var(--gr)}
 .big2 .ar{font-size:var(--t2);color:var(--gy2);font-weight:800}
 .talk{background:#F8FAFC;border-left:4px solid var(--nv);border-radius:0 12px 12px 0;padding:14px 17px}
@@ -1126,7 +1197,7 @@ tr.stmore td{text-align:center;background:#FAFBFC;padding:6px}
 /* 오른쪽 위 <b>흰 알약</b> — 무대에 <b>한 번만</b> 단다. 장마다 달면
    장을 늘릴 때 빠뜨린다. 글은 무대가 들고 있다(data-badge). */
 .show.deck::after{content:attr(data-badge);position:absolute;right:0;top:40px;z-index:4;
- background:var(--dkb);color:#E2C27D;font-size:15px;font-weight:700;letter-spacing:-.02em;
+ background:var(--dkb);color:#E2C27D;font-size:15px;font-weight:700;letter-spacing:var(--ls4);
  padding:8px 26px 8px 22px;border-radius:99px 0 0 99px;
  box-shadow:0 3px 12px rgba(9,20,40,.18);white-space:nowrap}
 .deck-fit{display:flex;align-items:flex-start;justify-content:center;overflow:hidden;
@@ -1145,10 +1216,10 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  background-color:#fff;background-repeat:no-repeat;background-position:0 0;background-size:100% 5px;
  background-image:linear-gradient(90deg,#0F1A2C 0 78%,#B08D57 78% 100%);
  border-bottom:1px solid #E7E0D2;
- color:var(--dkb);font-size:35px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+ color:var(--dkb);font-size:35px;font-weight:700;letter-spacing:var(--ls1);line-height:1.24}
 .show.deck>section.cur>h3::before{content:var(--no,'');font-weight:800;margin-right:13px;color:#B08D57}
 .show.deck>section.cur>h3 small{display:block;font-size:16px;font-weight:500;
- color:#6B7684;margin-top:7px;letter-spacing:-.02em}
+ color:#6B7684;margin-top:7px;letter-spacing:var(--ls3)}
 /* 본문 — 가운데를 다 쓴다 */
 .show.deck>section.cur{font-size:17px;line-height:1.7}
 /* 설계사용 설명(.sd)은 <b>안 세운다</b> — 아래 「읽는 말」이 같은 것을
@@ -1170,12 +1241,12 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 /* 금색 테 한 줄 — 보고서 표지와 같은 자리 */
 .show.deck>#sHd.cur::before{content:'';position:absolute;inset:16px;border:1px solid rgba(201,168,106,.32);z-index:0;pointer-events:none}
 .show.deck>#sHd.cur>*{position:relative;z-index:1}
-.show.deck>#sHd.cur .ey{font-size:14px;color:#C9A86A;letter-spacing:.14em;font-weight:700}
+.show.deck>#sHd.cur .ey{font-size:14px;color:#C9A86A;letter-spacing:var(--lsw);font-weight:700}
 .show.deck>#sHd.cur h1{font-size:58px;line-height:1.14;margin:14px 0 20px;color:#fff;
- letter-spacing:-.04em;font-weight:800;max-width:760px}
+ letter-spacing:var(--ls1);font-weight:800;max-width:760px}
 .show.deck>#sHd.cur h1 span{display:block;color:#E2C27D}
 .show.deck>#sHd.cur p{display:inline-block;font-size:17px;font-weight:600;color:#D9E0EA;
- background:none;border:1px solid rgba(201,168,106,.45);border-radius:99px;padding:10px 22px;letter-spacing:-.02em}
+ background:none;border:1px solid rgba(201,168,106,.45);border-radius:99px;padding:10px 22px;letter-spacing:var(--ls3)}
 .show.deck>#sHd.cur p b{color:#E2C27D}
 /* 칸 셋 — 이 종이가 무엇을 담고 있는지. <b>무대에서만</b> 세운다. */
 .hdks,.hdrep{display:none}
@@ -1183,11 +1254,11 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  gap:13px;margin-top:26px}
 .hdk{background:#fff;border-radius:18px;padding:15px 18px;
  box-shadow:0 7px 24px rgba(5,30,70,.16)}
-.hdk span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2);letter-spacing:-.02em}
+.hdk span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2);letter-spacing:var(--ls6)}
 .hdk b{display:block;font-size:31px;font-weight:800;color:var(--dkb);
- letter-spacing:-.04em;line-height:1.2;margin-top:2px}
+ letter-spacing:var(--ls1);line-height:1.2;margin-top:2px}
 .hdk b i{font-style:normal;font-size:var(--t3);font-weight:700;margin-left:2px}
-.hdk b.no{font-size:var(--t3);color:var(--gy2);font-weight:700;letter-spacing:-.02em;margin-top:7px}
+.hdk b.no{font-size:var(--t3);color:var(--gy2);font-weight:700;letter-spacing:var(--ls3);margin-top:7px}
 .show.deck>#sHd.cur .hdk{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,106,.35);box-shadow:none;border-radius:12px}
 .show.deck>#sHd.cur .hdk span{color:#C9A86A}
 .show.deck>#sHd.cur .hdk b{color:#fff}
@@ -1204,7 +1275,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  font-weight:700;color:var(--gy2)}
 .hd .hdft b{color:var(--gd)}
 .show.deck>#sHd.cur .hdft{position:absolute;left:84px;right:84px;bottom:40px;margin:0;
- height:52px;background:none;border-top:1px solid rgba(201,168,106,.35);font-size:15px;letter-spacing:-.02em;
+ height:52px;background:none;border-top:1px solid rgba(201,168,106,.35);font-size:15px;letter-spacing:var(--ls4);
  align-items:center;gap:14px;padding:0;z-index:4}
 .show.deck>#sHd.cur .hdft b{color:#C9A86A}
 .show.deck>#sHd.cur .hdft span{color:#AEB9CA}
@@ -1216,7 +1287,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
    종이·죽 이어서는 <b>작은 회색</b>. 안 보이게 숨기지는 않는다.
    숨기면 종이에서 그 장이 <b>제목 없는 잔글</b>이 된다. */
 .fh{font-size:var(--t6);font-weight:800;color:var(--gy);margin-bottom:6px}
-.show.deck>section.cur .fh{font-size:46px;font-weight:700;color:#fff;letter-spacing:-.04em;
+.show.deck>section.cur .fh{font-size:46px;font-weight:700;color:#fff;letter-spacing:var(--ls1);
  line-height:1.2;margin-bottom:18px}
 /* ── 오늘 순서 — 주신 자료의 목차 장 자리 ───────────────────────
    장 스물몇 개를 한 줄로 늘어놓으면 고객이 <b>어디를 보는지 모른다.</b>
@@ -1224,7 +1295,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
    세운다. 묶음은 장이 스스로 들고 있다. */
 .tocs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 20px;align-content:start;align-items:start}
 .tgc{min-width:0}
-.tgh{font-size:var(--t6);font-weight:800;color:var(--gy2);letter-spacing:-.02em;
+.tgh{font-size:var(--t6);font-weight:800;color:var(--gy2);letter-spacing:var(--ls6);
  border-bottom:1px solid var(--ln);padding-bottom:4px;margin-bottom:6px;
  display:flex;align-items:center;gap:5px}
 .tgh em{font-style:normal;font-size:var(--t6);font-weight:700;background:#F1F3F5;color:var(--gy);
@@ -1244,7 +1315,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  background:var(--gy);color:#fff;border-radius:50%;width:17px;height:17px;
  display:flex;align-items:center;justify-content:center}
 .fl.on .fi em{background:var(--bl)}
-.fn{font-size:var(--t6);font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn{font-size:var(--t6);font-weight:800;letter-spacing:var(--ls6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd{font-size:var(--t6);font-weight:700;color:var(--gy2);margin-top:1px}
 .fd b{color:var(--gy)}
 .fa{flex:0 0 auto;width:14px;height:38px;display:flex;align-items:center;justify-content:center}
@@ -1295,12 +1366,12 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .cyh .cyi{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bl2);display:flex;align-items:center;justify-content:center;font-size:17px}
 .cyn{min-width:0}
-.cyn b{display:block;font-size:var(--t4);font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.cyn b{display:block;font-size:var(--t4);font-weight:800;letter-spacing:var(--ls4);line-height:1.25}
 .cyn i{display:block;font-style:normal;font-size:11.5px;color:var(--gy2);font-weight:700}
 .cyneed{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;
  border-bottom:1px dashed var(--ln);padding-bottom:6px;margin-bottom:7px}
 .cyneed span{font-size:11.5px;color:var(--gy);font-weight:700}
-.cyneed b{font-size:var(--t3);font-weight:800;color:var(--nv);letter-spacing:-.03em}
+.cyneed b{font-size:var(--t3);font-weight:800;color:var(--nv);letter-spacing:var(--ls3)}
 .cyb{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .cyb span{flex:0 0 40px;font-size:11.5px;font-weight:800;color:var(--gy2)}
 .cyb .t{flex:1;min-width:16px;height:10px;background:#F1F3F5;border-radius:4px;overflow:hidden}
@@ -1377,7 +1448,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .aptb.pr{margin-left:auto;border-color:#CFE0FE;background:var(--bl2);color:var(--blt)}
 .aphd{border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-bottom:11px;background:#fff}
 .aph1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.aph1 b{font-size:var(--t3);font-weight:800;letter-spacing:-.02em}
+.aph1 b{font-size:var(--t3);font-weight:800;letter-spacing:var(--ls3)}
 .aph1 span{font-size:var(--t6);font-weight:700;color:var(--gy2)}
 .aph2{font-size:var(--t6);color:var(--gy);line-height:1.7;margin-top:5px}
 .aph3{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:var(--t6);color:var(--gy);line-height:1.7}
@@ -1387,7 +1458,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .apb{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;
  padding:11px 14px;cursor:pointer;text-align:left;font:inherit;flex-wrap:wrap}
 .app{font-size:var(--t6);font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
-.apb b{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:-.02em}
+.apb b{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:var(--ls5)}
 .apb em{flex:1;font-style:normal;font-size:var(--t6);color:var(--gy2);font-weight:700}
 .apb em u{text-decoration:none;color:var(--blt)}
 .apb i{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt)}
@@ -1426,7 +1497,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .fage{border:1px solid var(--ln);border-radius:16px;background:#fff;padding:15px 17px;margin-bottom:14px}
 .fah{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:11px}
 .fai{font-size:var(--t2)}
-.fah b{font-size:var(--t3);font-weight:800;letter-spacing:-.02em}
+.fah b{font-size:var(--t3);font-weight:800;letter-spacing:var(--ls3)}
 .fah em{flex:1 1 100%;font-style:normal;font-size:var(--t6);color:var(--gy);line-height:1.7}
 .fag2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
 .fac{border:1px solid var(--ln);border-radius:11px;padding:10px 13px;background:var(--bg)}
@@ -1444,7 +1515,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .fasay>b{display:block;font-size:var(--t6);font-weight:800;color:var(--blt);margin-bottom:4px}
 .fapush{background:var(--gr2);border:1px solid #A7F3D0}
 .fapush>b{display:block;font-size:var(--t6);font-weight:800;color:var(--gr);margin-bottom:4px}
-.faone{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:-.02em;
+.faone{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:var(--ls5);
  border-left:4px solid var(--bl);padding:4px 0 4px 12px;margin:10px 0}
 @media(max-width:720px){.fag2,.fag3{grid-template-columns:1fr}}
 /* 흐름 — 실제로 뭐라고 말하는가 */
@@ -1461,7 +1532,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .nhf.on{border-color:#CFE0FE;box-shadow:0 4px 16px rgba(49,130,246,.10)}
 .nhb{display:flex;align-items:baseline;gap:9px;width:100%;border:0;background:none;
  padding:13px 16px;cursor:pointer;text-align:left;font:inherit}
-.nhb b{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:-.02em}
+.nhb b{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:var(--ls5)}
 .nhb em{flex:1;font-style:normal;font-size:var(--t6);color:var(--gy2);font-weight:700}
 .nhb i{font-style:normal;font-size:var(--t6);font-weight:800;color:var(--blt)}
 .nhf.on .nhb{border-bottom:1px solid var(--ln)}
@@ -1477,7 +1548,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .nht{border:1px solid var(--ln);border-radius:12px;padding:11px 14px;margin-bottom:8px;background:#fff}
 .ntk{font-size:var(--t5);font-weight:800;color:var(--nv);margin-bottom:3px}
 /* 「한마디로」 한 줄 — 바쁘실 때 <b>이 줄만</b> 읽으시면 됩니다 */
-.nt1{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:-.02em;
+.nt1{font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:var(--ls5);
  line-height:1.6;margin:2px 0 6px}
 .ntt{font-size:var(--t6);font-weight:700;color:var(--gy);margin-bottom:4px}
 .nte{font-size:var(--t6);color:var(--gy);line-height:1.7}
@@ -1511,7 +1582,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .nhpic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:11px}
 .np1{border-radius:14px;padding:13px 15px;border:1px solid var(--ln);background:#fff}
 .np1 span{display:block;font-size:var(--t6);font-weight:800;margin-bottom:4px}
-.np1 b{display:block;font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:-.02em;line-height:1.4}
+.np1 b{display:block;font-size:var(--t5);font-weight:800;color:var(--nv);letter-spacing:var(--ls5);line-height:1.4}
 .np1 em{display:block;font-style:normal;font-size:var(--t6);color:var(--gy);line-height:1.7;margin-top:6px}
 .np1 u{text-decoration:none;font-weight:800}
 .np1.g{border-color:#A7F3D0;background:var(--gr2)}.np1.g span,.np1.g u{color:var(--gr)}
@@ -1522,8 +1593,8 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .famg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .fam{border:1px solid var(--ln);border-radius:14px;background:#fff;padding:15px 18px}
 .fam span{display:block;font-size:var(--t6);font-weight:800;color:var(--gy2)}
-.fam b{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em;margin-top:4px;color:var(--gy)}
-.fam em{display:block;font-style:normal;font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:2px;color:var(--nv)}
+.fam b{display:block;font-size:21px;font-weight:800;letter-spacing:var(--ls2);margin-top:4px;color:var(--gy)}
+.fam em{display:block;font-style:normal;font-size:26px;font-weight:800;letter-spacing:var(--ls1);margin-top:2px;color:var(--nv)}
 .fam.on{border-color:#A7F3D0;background:var(--gr2)}
 .fam.on em{color:var(--gr)}
 /* 「그냥 나눈 값」이라는 말은 <b>무대에서도</b> 보여야 한다 — 접으면
@@ -1559,7 +1630,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .rqc td.w{color:var(--gyd);font-weight:600}
 .rqdash{color:var(--gy2)}
 .rqh{display:flex;align-items:flex-start;gap:12px;border-bottom:2px solid var(--nv);padding-bottom:12px;margin-bottom:14px}
-.rqh b{font-size:21px;font-weight:800;letter-spacing:-.03em;display:block}
+.rqh b{font-size:21px;font-weight:800;letter-spacing:var(--ls2);display:block}
 .rqh em{display:block;font-style:normal;font-size:var(--t6);color:var(--gy);margin-top:4px;line-height:1.6}
 .rqh em b{display:inline;font-size:var(--t6)}
 .rqd{margin-left:auto;font-size:var(--t6);font-weight:700;color:var(--gy);white-space:nowrap}
@@ -1727,20 +1798,20 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 #finalRep .frpw.long{height:auto;min-height:277mm;overflow:visible}
 #finalRep .frpw>.frpg{break-after:auto;page-break-after:auto;min-height:0}
 .showctl .prgh{flex-basis:100%;font-size:14px;font-weight:800;color:var(--nv,#191F28);margin:6px 0 -2px}
-#finalRep,#frImg{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:#191F28;letter-spacing:-.02em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#finalRep,#frImg{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:#191F28;letter-spacing:var(--ls4);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .frpg{position:relative;break-after:page;page-break-after:always;min-height:272mm;padding:0 0 12mm}
 .frpg:last-child{break-after:auto;page-break-after:auto}
 .frh{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#8A6D3B;border-bottom:2px solid #0F1A2C;padding-bottom:4px;margin-bottom:10px}
-.frpg>h2{font-size:21px;font-weight:800;color:#0F1A2C;margin:4px 0 10px;letter-spacing:-.03em}
+.frpg>h2{font-size:21px;font-weight:800;color:#0F1A2C;margin:4px 0 10px;letter-spacing:var(--ls2)}
 .frpg>h2 em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:#0F1A2C;color:#E2C27D;font-size:15px;margin-right:9px;vertical-align:2px}
-.frpg>h2 small{display:block;font-size:12px;font-weight:600;color:#68737F;margin-top:3px;letter-spacing:-.01em}
+.frpg>h2 small{display:block;font-size:12px;font-weight:600;color:#68737F;margin-top:3px;letter-spacing:var(--ls6)}
 .frf{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:10px;color:#8B95A1;border-top:1px solid #E7E0D2;padding-top:4px}
 .frf b{color:#0F1A2C}
 .frpg h4{font-size:14px;font-weight:800;color:#0F1A2C;margin:14px 0 6px}
 .frn{font-size:11.5px;color:#68737F;line-height:1.5;margin:8px 0 0}
 .frcv{background:#0F1A2C;background-image:radial-gradient(700px 300px at 85% 10%,#24365A 0%,#0F1A2C 60%,#0A1220 100%);border-radius:10px;padding:18px 22px;margin-bottom:12px;color:#fff}
-.frcv p{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;color:#C9A86A}
-.frcv h1{margin:6px 0 12px;font-size:34px;font-weight:800;letter-spacing:-.04em}.frcv h1 span{color:#E2C27D}
+.frcv p{margin:0;font-size:11px;font-weight:700;letter-spacing:var(--lsw);color:#C9A86A}
+.frcv h1{margin:6px 0 12px;font-size:34px;font-weight:800;letter-spacing:var(--ls1)}.frcv h1 span{color:#E2C27D}
 .frcv table{border-collapse:collapse;font-size:12.5px}.frcv th{color:#C9A86A;text-align:left;font-weight:700;padding:3px 14px 3px 0}.frcv td{padding:3px 26px 3px 0;color:#fff}
 #finalRep .czs4,#frImg .czs4{grid-template-columns:repeat(2,minmax(0,1fr))}
 #finalRep .czs4>div,#frImg .czs4>div{padding:8px 14px;background:#0F1A2C}
@@ -1795,7 +1866,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .trc{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 13px;border-top:3px solid #B08D57}
 .trh{display:flex;align-items:center;gap:7px;margin-bottom:4px}
 .trh em{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--dkb,#0F1A2C);color:#E2C27D;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.trh span{font-size:18px}.trh b{font-size:14.5px;font-weight:800;color:var(--nv);letter-spacing:-.02em}
+.trh span{font-size:18px}.trh b{font-size:14.5px;font-weight:800;color:var(--nv);letter-spacing:var(--ls4)}
 .trc p{margin:0;font-size:13px;line-height:1.5;color:#4E5968}
 .trb{background:var(--dkb,#0F1A2C);color:#D9E0EA;border-radius:12px;padding:12px 18px;font-size:15px;line-height:1.5}
 .trb b{color:#E2C27D}
@@ -1863,7 +1934,7 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
 .tmg+.say{margin-top:6px;padding-top:12px}
 .frpg .tmg{margin:8px 0 0;font-size:11px;padding:5px 10px}
 .show:not(.deck) .tmg{margin-top:12px}
-.show.deck>section.cur>h3 em.gist{display:block;font-style:normal;font-size:17px;font-weight:800;color:#8A6D3B;margin-top:6px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.show.deck>section.cur>h3 em.gist{display:block;font-style:normal;font-size:17px;font-weight:800;color:#8A6D3B;margin-top:6px;letter-spacing:var(--ls3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 숨은 · 미청구 보험금 */
 .clg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .clc{position:relative;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px 14px 12px 50px;border-top:3px solid #B08D57}
@@ -1880,8 +1951,8 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
 .svg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .sv{border:1px solid var(--ln);border-radius:14px;background:#fff;padding:15px 18px}
 .sv span{display:block;font-size:var(--t6);font-weight:800;color:var(--gy2)}
-.sv b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:4px;color:var(--gy)}
-.sv em{display:block;font-style:normal;font-size:26px;font-weight:800;letter-spacing:-.03em;
+.sv b{display:block;font-size:23px;font-weight:800;letter-spacing:var(--ls1);margin-top:4px;color:var(--gy)}
+.sv em{display:block;font-style:normal;font-size:26px;font-weight:800;letter-spacing:var(--ls1);
  margin-top:2px;color:var(--nv)}
 .sv i{display:block;font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy);margin-top:7px}
 .sv i .o{color:var(--gr)}.sv i .r{color:var(--rd)}
@@ -1898,7 +1969,7 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
  border-bottom-color:rgba(255,255,255,.35);padding-bottom:7px;margin-bottom:10px}
 .show.deck>#sToc.cur .tgh em{background:rgba(255,255,255,.2);color:#fff}
 .show.deck>#sToc.cur .tocs a{font-size:15.5px;font-weight:400;color:rgba(255,255,255,.95);
- letter-spacing:-.02em;margin-bottom:6px}
+ letter-spacing:var(--ls4);margin-bottom:6px}
 .show.deck>#sToc.cur .tocs a b{color:rgba(255,255,255,.58);font-weight:700}
 /* 아낀 돈 장은 무대에서 시원하게 */
 .show.deck>section.cur .sv{padding:22px 26px;border-radius:18px}
@@ -1914,7 +1985,7 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
    아래에 한 문장을 세운다 — 화면의 숫자에서 만든 말이라 지어낸 것이
    아니고, 설계사는 그대로 읽으면 된다.                              */
 .say{margin-top:auto;padding-top:22px;border-top:1px solid var(--ln);
- font-size:26px;font-weight:700;line-height:1.55;letter-spacing:-.03em;color:var(--nv)}
+ font-size:26px;font-weight:700;line-height:1.55;letter-spacing:var(--ls1);color:var(--nv)}
 .say b{font-weight:700;color:var(--blt)}
 .say .r{color:var(--rd)}.say .o{color:var(--gr)}
 .say::before{content:'“';color:var(--ln);font-weight:700;margin-right:2px}
@@ -2074,7 +2145,7 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
  border-radius:18px;padding:22px 24px;margin-bottom:10px}
 .hero .hn{flex:1;min-width:150px}
 .hero .hn span{display:block;font-size:var(--t6);font-weight:700;color:var(--gy2)}
-.hero .hn b{display:block;font-size:32px;font-weight:800;letter-spacing:-.04em;margin-top:3px}
+.hero .hn b{display:block;font-size:32px;font-weight:800;letter-spacing:var(--ls1);margin-top:3px}
 .hero .hn.on b{color:var(--blt)}
 .hero .hn b.up{color:var(--rd)}.hero .hn b.dn{color:var(--gr)}
 .hero .ha{font-size:var(--t1);font-weight:800;color:var(--gy2);flex:none}
@@ -2092,7 +2163,7 @@ u.tmw{text-decoration:underline dotted #B08D57;text-decoration-thickness:2px;tex
 .pr2k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:9px}
 .pr2k>div{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:6px 14px}
 .pr2k span{display:block;font-size:13px;font-weight:700;color:var(--gy2)}
-.pr2k b{display:inline;font-size:17px;font-weight:800;color:var(--gy2);letter-spacing:-.02em}
+.pr2k b{display:inline;font-size:17px;font-weight:800;color:var(--gy2);letter-spacing:var(--ls3)}
 .pr2k b i{font-style:normal;margin:0 6px;color:var(--gy2)}.pr2k b em{font-style:normal;color:var(--nv)}
 .pr2k u{display:inline;text-decoration:none;font-size:13px;font-weight:800;color:var(--blt,#1B64DA);margin-left:8px}
 .pr2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;align-items:start}
@@ -2290,7 +2361,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .kja>i,.kjl>i,.kjy>i,.ssay>i,.bshow>span,.bno>span,.bnext>span,.bpw>span,
 .a3m>.al,.acore>.al,.atalk5>.al,.ab.nq>.al{
  display:inline-block;font-style:normal;font-size:var(--t6);font-weight:800;
- letter-spacing:0;margin:0 7px 0 0;padding:1px 7px;border-radius:6px;
+ letter-spacing:var(--ls6);margin:0 7px 0 0;padding:1px 7px;border-radius:6px;
  background:var(--bg);color:var(--gy);vertical-align:.08em;white-space:nowrap}
 /* 알약 빛깔 — 이름표가 <b>무슨 이름표인가</b>를 말합니다 */
 .ssay>i,.atalk5>.al{background:var(--gr2);color:var(--gr)}
@@ -2320,7 +2391,7 @@ body.presenting .show:not(.deck){border:0;box-shadow:none}
 .bps>div:last-child{flex:1;min-width:0}
 .bpn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--nv);color:#fff;
  font-size:var(--t6);font-weight:800;text-align:center;line-height:24px}
-.bpt{font-size:var(--t6);font-weight:800;color:var(--gy);margin-bottom:5px;letter-spacing:.02em}
+.bpt{font-size:var(--t6);font-weight:800;color:var(--gy);margin-bottom:5px;letter-spacing:var(--lsw)}
 .bpl{font-size:var(--t4);font-weight:700;color:var(--nv);line-height:1.72}
 .bpl.i,.bpl .i{font-size:var(--t6);font-weight:700;color:var(--gy2)}
 .bpu{margin:0;padding-left:19px}
@@ -2451,36 +2522,73 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
     <button class="tab" id="tabReq" onclick="go('req')" hidden>📋 가입설계 요청서</button>
     <!-- 판 X556 · 사장님 말씀 2026-11-25 「보장분석 전후 만들기 클릭하면 그 안에 배치해줘」.
          두 칸은 <b>이 띠 바로 아래</b>에 열립니다 — 바깥 본체가 같은 껍데기(#baScreen) 안에 그립니다
-         (app/ba-pd.js 의 baSubOpen). 이 파일을 혼자 열었을 때는 본체 주소로 갑니다. -->
-    <button class="tab" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
-    <button class="tab" id="tabPd" onclick="baParentSub('bapd')">🧠 제안서 설명자료</button>
-    <!-- 위 띠에 열한 개가 늘어서 있어 <b>어느 것이 오늘 쓰는 것인지</b>
-         안 보였다. 자주 쓰는 것만 세우고 나머지는 「⋯ 더보기」 안으로. -->
+         (app/ba-pd.js 의 baSubOpen). 이 파일을 혼자 열었을 때는 본체 주소로 갑니다.
+         ★ 판 X693 — 이 둘은 <b>「🧠 더 깊이」 묶음</b>으로 내려갔습니다(아래). 길은 그대로입니다. -->
     <!-- 📤 <b>내보내는 것</b>만 이 줄에 둡니다 — 사장님 말씀 2026-11-24
          「엑셀로 다운로드 칸도 딱 보이게 만들어줘」. 엑셀은 ⑤ 표준 담보표
          머리에만 있어 <b>거기까지 내려가야</b> 보였습니다. 그 자리도
          <b>그대로 둡니다</b> — 길을 지우지 않습니다 (6번).
          ★ 여섯을 넘기지 않습니다 — check-baedit 이 지키는 선입니다. -->
-    <div class="sp">
-      <button class="btn xlb" onclick="baXlGo(0)" title="전·후 모든 보험 · 모든 보장을 엑셀 17장으로">📊 엑셀로 내려받기</button>
-      <button class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
-      <button class="btn g" id="baSaveBtn" onclick="baSaveToClient()">💾 고객 365일</button>
-      <button class="btn g" onclick="doSave()">💾 파일로 저장</button>
-      <!-- 판 X578 · 사장님 말씀 2026-11-26 「인쇄 하면 자꾸 안되고 오류가 생겨 … 인쇄 버튼 누르면 보장분석 전후
-           가로버전으로 인쇄될수 있도록」. 전에는 window.print() 라 <b>지금 화면</b>(만들기의 입력칸·단추)이
-           Letter 종이에 그대로 찍혔습니다. 이제 어느 화면에서 눌러도 전·후 비교 발표를 가로 16:9 로 뽑습니다. -->
-      <button class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
-      <button class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
-      <div class="moreWrap">
-        <button class="btn n" id="barMoreBtn" onclick="barMore()" aria-expanded="false">⋯ 더보기</button>
-        <div class="moreBox" id="barMoreBox">
-          <button class="btn g" onclick="barMore(false);frImage()">💬 요약 한 장 이미지 (카톡)</button>
-          <button class="btn n" onclick="barMore(false);baXlGo(1)">📊 엑셀 — 이름 그대로</button>
-          <button class="btn n" onclick="barMore(false);document.getElementById('loadFile').click()">📂 불러오기</button>
-          <button class="btn n" id="bsAllBtn" onclick="barMore(false);bsAllToggle()">📜 한 장으로 다 보기</button>
-          <button class="btn n" onclick="barMore(false);doSample()">예시 채우기</button>
-          <button class="btn n" onclick="barMore(false);doReset()">전부 지우기</button>
-        </div>
+    <!-- 🙋 <b>캐릭터 말풍선</b> — 지금 무엇을 하고 그다음 무엇을 (판 X693 · bmTalk 가 채웁니다) -->
+    <div class="bm" id="bmTalk"></div>
+  </div>
+
+  <!-- ══ 📦 <b>칸 재배치</b> — 묶음마다 이름표 · 숨기는 것 없음 (판 X693) ═══════════
+       사장님 말씀 (2026-12-03) 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」.
+
+       ── 전에 어땠나 ────────────────────────────────────────────────
+       단추 열둘이 위 띠 한 줄에 몰려 있고 그중 <b>여섯</b>은 「⋯ 더보기」
+       <b>뚜껑 안</b>이라 눌러 열지 않으면 있는 줄도 몰랐습니다 —
+       💬 요약 한 장 이미지 · 📊 엑셀(이름 그대로) · 📂 불러오기 ·
+       📜 한 장으로 다 보기 · 예시 채우기 · 전부 지우기.
+       게다가 그 띠가 <b>붙박이</b>라 폰에서 <b>271px</b>(화면의 29%)를
+       늘 먹고 있었습니다.
+
+       ── 다시 짠 꼴 ─────────────────────────────────────────────────
+       ★ <b>붙박이 띠에는 늘 필요한 것만</b> — 제목 · 네 걸음 · 말풍선.
+         스크롤하는 내내 「지금 어느 걸음인가」 만 따라오면 됩니다.
+       ★ 나머지는 <b>묶음마다 이름표를 달아</b> 그 아래로 내렸습니다.
+         무엇을 하려는지(내보내기 · 저장 · 더 깊이 · 손보기)로 갈랐습니다 —
+         열둘을 한 줄에 늘어놓으면 <b>이름을 하나하나 읽어야</b> 압니다.
+       ★ <b>뚜껑은 없앴습니다.</b> 여섯이 전부 제 묶음에 나와 섭니다 (6번).
+       ⚠ 「전부 지우기」 만 <b>맨 끝에 조용한 꼴</b>로 둡니다 — 지우는 단추가
+         저장 단추 옆에 같은 얼굴로 서면 손이 잘못 갑니다. 숨기지는 않습니다.
+       ⚠ check-badocs 가 「📊 엑셀이 <b>위 띠</b>에 서나」 를 보고 있었습니다.
+         자리를 옮겼으니 그 자도 같이 고쳤습니다 — 지킬 것은 「엑셀이 <b>파고들지
+         않아도 바로 보이나</b>」 이지 「어느 상자 안에 있나」 가 아닙니다 (8번).  -->
+  <div class="bgs noprint" id="baGrp">
+    <div class="bg">
+      <span class="bgl">📤 내보내기</span>
+      <div class="sp">
+        <button class="btn xlb" onclick="baXlGo(0)" title="전·후 모든 보험 · 모든 보장을 엑셀 17장으로">📊 엑셀로 내려받기</button>
+        <button class="btn n" onclick="baXlGo(1)" title="가린 이름 대신 실제 이름으로">📊 엑셀 — 이름 그대로</button>
+        <button class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
+        <button class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
+        <button class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
+        <button class="btn g" onclick="frImage()" title="요약 한 장을 그림으로 — 카톡에 바로">💬 요약 한 장 이미지 (카톡)</button>
+      </div>
+    </div>
+    <div class="bg">
+      <span class="bgl">💾 저장 · 불러오기</span>
+      <div class="sp">
+        <button class="btn g" id="baSaveBtn" onclick="baSaveToClient()">💾 고객 365일</button>
+        <button class="btn g" onclick="doSave()">💾 파일로 저장</button>
+        <button class="btn n" onclick="document.getElementById('loadFile').click()">📂 불러오기</button>
+      </div>
+    </div>
+    <div class="bg">
+      <span class="bgl">🧠 더 깊이</span>
+      <div class="sp">
+        <button class="btn n" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
+        <button class="btn n" id="tabPd" onclick="baParentSub('bapd')">🧠 제안서 설명자료</button>
+      </div>
+    </div>
+    <div class="bg">
+      <span class="bgl">🛠 손보기</span>
+      <div class="sp">
+        <button class="btn n" id="bsAllBtn" onclick="bsAllToggle()">📜 한 장으로 다 보기</button>
+        <button class="btn n" onclick="doSample()">예시 채우기</button>
+        <button class="btn n bgx" onclick="doReset()" title="적어 둔 것을 전부 지웁니다">🧹 전부 지우기</button>
       </div>
     </div>
   </div>
@@ -2501,6 +2609,8 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
     <!-- 🧠 두뇌 · 기준 선반 여섯 — <b>BK_SHELF 표에서</b> 세웁니다 (판 X691 · 5번).
          여기 손으로 적어 두면 표와 어긋납니다 — 실제로 어긋나 있었습니다. -->
     <span id="bkShelfBtns"></span>
+    <!-- 🙋 이 메뉴 옆 말풍선 — 지금 어느 자료를 펴면 좋은지 (판 X693) -->
+    <div class="bm" id="bmDoc"></div>
   </div>
   <div id="app"></div>
 </div>
@@ -3275,6 +3385,12 @@ function render(){
       '<button class="btn d" onclick="wipeAll()">전부 지우고 새로 시작</button>'+
       '</div></div>';
   }
+  /* 🙋 말풍선은 <b>그릴 때마다</b> 다시 섭니다 (판 X693) — 걸음을 옮기거나 계약을
+     넣으면 하는 말이 바뀌어야 합니다. 위 띠 높이도 같이 다시 잽니다(붙박이 제목이
+     그 밑에 붙어야 하므로).
+     ⚠ <b>finally</b> 입니다 — 그리다 터져도 말풍선은 섭니다. 그때야말로 사장님이
+       「지금 뭘 하면 되나」 를 알아야 하는 때입니다 (6번). */
+  finally{ try{ bmTalk(); bkBarH(); }catch(e2){} }
 }
 function wipeAll(){
   if(!confirm('적어 두신 것을 전부 지웁니다. 되돌릴 수 없습니다.'))return;
@@ -4146,6 +4262,58 @@ var BK_SHELF=[
   {k:'guide',ic:'📘',t:'사용방법',     job:'길',  cls:'bk-guide',sub:'이 도구를 쓰는 법'}
 ];
 function bkOf(k){for(var i=0;i<BK_SHELF.length;i++)if(BK_SHELF[i].k===k)return BK_SHELF[i];return null;}
+
+/* ══ 🙋 <b>말풍선</b> — 지금 무엇을 하고 그다음 무엇을 (판 X693) ═══════════════
+   얼굴은 <b>직접 그렸습니다</b> — 동그란 머리 · 눈 둘 · 웃는 입 · 어깨, 선 다섯입니다.
+   그림을 가져다 쓰지 않습니다 (9번). 크기는 36px 하나뿐이라 어디서나 같게 섭니다. */
+function bmFace(){
+  return '<svg class="bm-f" viewBox="0 0 36 36" aria-hidden="true">'+
+    '<circle cx="18" cy="18" r="17" fill="#EBF3FF"/>'+
+    '<path d="M8.5 30c1.2-5.2 5-8 9.5-8s8.3 2.8 9.5 8" fill="#1A56DB" opacity=".9"/>'+
+    '<circle cx="18" cy="14" r="7.4" fill="#fff" stroke="#1A56DB" stroke-width="1.6"/>'+
+    '<path d="M11.2 11.6c1.3-3.4 4-5 6.8-5s5.5 1.6 6.8 5c-2 .5-4.3-.8-6.8-.8s-4.8 1.3-6.8.8z" fill="#123A96"/>'+
+    '<circle cx="15.4" cy="14.4" r="1.15" fill="#123A96"/><circle cx="20.6" cy="14.4" r="1.15" fill="#123A96"/>'+
+    '<path d="M15.6 17.4c1.4 1.3 3.4 1.3 4.8 0" stroke="#123A96" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+
+  '</svg>';
+}
+/* ★ <b>묻는 곳은 여기 하나</b>입니다 (5번) — 네 걸음 옆과 📚 보는 자료 옆이
+   같은 답을 씁니다. 두 곳에서 각자 세면 한쪽만 고쳐지고 어긋납니다.
+   ★ <b>지어내지 않습니다</b> (1번) — 나이 · 계약 수 · 바꾼 수를 읽어서만 말합니다. */
+function bmSay(){
+  var age=null,b=0,a=0;
+  try{ age=num(S.who.age); b=(S.before||[]).length; a=(S.after||[]).length; }catch(e){}
+  if(age===null)
+    return {s:1,now:'<b>① 고객</b> 칸에 <b>나이</b>부터 적어 주십시오',
+      next:'<b>② 지금 보험</b> 에 지금 든 계약을 넣습니다',
+      why:'나이를 알아야 연령대 기준과 보험료 셈이 섭니다',doc:'guide'};
+  if(!b)
+    return {s:2,now:'<b>② 지금 보험</b> 에 <b>지금 든 계약</b>을 넣어 주십시오',
+      next:'<b>③ 바꿀 것</b> 에서 유지 · 배서 · 해지를 고릅니다',
+      why:'제안서 PDF 를 올리시면 담보를 자동으로 읽습니다 — 손으로 적으셔도 됩니다',doc:'age'};
+  if(!a)
+    return {s:3,now:'<b>③ 바꿀 것</b> 에서 <b>유지 · 배서 · 해지</b>를 골라 주십시오',
+      next:'<b>④ 보여주기</b> 로 고객과 한 장씩 넘깁니다',
+      why:'지금 계약 '+b+'건을 읽어 두었습니다',doc:'fit'};
+  return {s:4,now:'<b>④ 보여주기</b> 로 고객과 <b>한 장씩</b> 넘기십시오',
+    next:'<b>📄 최종 보고서</b> · <b>📊 엑셀</b> 로 종이를 남깁니다',
+    why:'전 '+b+'건 → 후 '+a+'건이 섰습니다',doc:'brain'};
+}
+/* 그릴 때 S 만 읽습니다 — 서버를 안 부릅니다 (7번) */
+function bmTalk(){
+  var q,e,x;
+  try{ q=bmSay(); }catch(err){ return; }
+  e=document.getElementById('bmTalk');
+  if(e) e.innerHTML=bmFace()+'<div class="bm-b"><span class="bm-n">'+q.now+'</span>'+
+    '<span class="bm-x"><i>그다음 →</i> '+q.next+'</span>'+
+    (q.why?'<span class="bm-w">'+q.why+'</span>':'')+'</div>';
+  /* 📚 보는 자료 옆 — <b>지금 펴 보면 좋을 자료 한 가지</b>를 그 까닭과 함께 */
+  e=document.getElementById('bmDoc');
+  x=bkOf(q.doc);
+  if(e&&x) e.innerHTML=bmFace()+'<div class="bm-b"><span class="bm-n">'+
+    '지금은 <b>'+x.ic+' '+esc(x.t)+'</b> 를 펴 보시면 좋습니다</span>'+
+    '<span class="bm-x"><i>왜 →</i> '+esc(x.sub)+'</span>'+
+    '<span class="bm-w">'+BK_SHELF.length+'가지가 모두 저 줄에 나와 있습니다 — 숨긴 것이 없습니다</span></div>';
+}
 /* 도구 띠 높이를 재어 --barh 에 적는다 — 붙박이 제목이 그 밑에 붙도록 */
 function bkBarH(){try{var b=document.querySelector('.bar');
   document.documentElement.style.setProperty('--barh',(b?Math.round(b.getBoundingClientRect().height):0)+'px');}catch(e){}}
@@ -10584,7 +10752,7 @@ function nxCss(){
 if(INFRAME)baPost({type:'apexBaReady'});
 
 
-S=load();render();bkShelfFill();bkBarH();   /* 🧠 두뇌·기준 선반 단추를 BK_SHELF 에서 세우고, 도구 띠 높이를 잰다 (판 X691) */
+S=load();render();bkShelfFill();bkBarH();bmTalk();   /* 🧠 두뇌·기준 선반 단추를 BK_SHELF 에서 세우고, 도구 띠 높이를 잰다 (판 X691) */
 </script>
 </body>
 </html>

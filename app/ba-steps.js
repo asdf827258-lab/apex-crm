@@ -83,7 +83,12 @@ function bsNext(s){
 '.bsteps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}',
 '.bsteps .tab{min-height:44px;font-size:var(--t5,14px);font-weight:800}.bsteps .tab em{font-style:normal;font-weight:700;opacity:.85}',
 '.bsteps .arw{color:var(--gy);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
-'@media (max-width:640px){.bsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:4px}.bsteps .arw,.bsteps em{display:none}.bsteps .tab{padding:4px 2px;font-size:13px;white-space:nowrap}.bar .lg{font-size:15px}.bar .sp{order:2;margin-left:auto}.bsteps{order:3}.bar .sp .btn{min-height:44px;padding:6px 10px}}',
+/* ⚠ 판 X693 — 여기에 <b>.bar .sp{order:2}</b> 와 <b>.bar .sp .btn</b> 이 있었는데,
+   내보내기 단추 묶음이 <b>위 띠를 떠나</b> 「📦 묶음」 으로 내려가면서 <b>죽은 규칙</b>이
+   되었습니다. 지웠습니다 — 안 쓰는 규칙을 두면 다음 사람이 그것을 보고 찾습니다.
+   대신 <b>.bar .bm{order:4}</b> 를 넣었습니다: 말풍선은 <b>네 걸음 뒤</b>에 서야
+   「메뉴를 보고 → 무엇을 할지 읽는」 차례가 됩니다(앞에 두니 거꾸로였습니다). */
+'@media (max-width:640px){.bsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:4px}.bsteps .arw,.bsteps em{display:none}.bsteps .tab{padding:4px 2px;font-size:13px;white-space:nowrap}.bar .lg{font-size:15px}.bsteps{order:3}.bar .bm{order:4}}',
 '#bsMain[data-step="1"] .bs-sec:not([data-s="1"]),#bsMain[data-step="2"] .bs-sec:not([data-s="2"]),',
 '#bsMain[data-step="3"] .bs-sec:not([data-s="3"]),#bsMain[data-step="4"] .bs-sec:not([data-s="4"]){display:none}',
 '#bsMain[data-step="0"] .bs-sec[data-s="4"],#bsMain[data-step="0"] .bs-fit{display:none}',

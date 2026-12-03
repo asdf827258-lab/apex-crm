@@ -48,7 +48,17 @@ const head = (t) => console.log('\n' + t);
   is(/① 고객/.test(bar.t[0]) && /② 지금 보험/.test(bar.t[1]) && /③ 바꿀 것/.test(bar.t[2]) && /④ 보여주기/.test(bar.t[3]), '탭 셋(만들기 · 보여주기 · 요청서) 자리에 네 걸음 — ' + bar.t.slice(0, 4).join(' / '));
   /* ★ 11-29 main 을 합치며 — 사장님이 다른 판에서 「딱 보이게」 하신 단추는 네 걸음이 숨기지 않는다(X534 · X541 · X556 · X578) */
   const KEEP = ['AI 리포트', '제안서 설명자료', '엑셀로 내려받기', '담보별 분리자료', '고객 365일', '파일로 저장', '최종 보고서', '인쇄 (가로)'];
-  const lost = KEEP.filter(k => !bar.t.some(t => t.indexOf(k) >= 0));
+  /* ⚠ 전에는 <b>붙박이 띠(.bar) 안</b>에서만 찾았습니다. 판 X693 에서 사장님 말씀
+     「메뉴 숨기지말고 다 보여주고 <b>칸 재배치해</b>」 에 따라 이 단추들이
+     「📤 내보내기」·「💾 저장·불러오기」·「🧠 더 깊이」 묶음으로 내려가자 「안 보임」
+     이라고 울었습니다 — <b>더 잘 보이는 자리</b>로 옮겼는데 말입니다.
+     ★ 지킬 것은 「<b>그 단추가 숨지 않고 보이나</b>」 이지 「어느 상자 안에 있나」 가
+       아닙니다. 그래서 <b>화면에 실제로 서 있는 단추 전부</b>에서 찾습니다 (8번).
+       지우거나 뚜껑에 넣으면 <b>그대로 웁니다</b> — 느슨해지지 않았습니다. */
+  const shownAll = await pg.evaluate(() => [].slice.call(document.querySelectorAll('button'))
+    .filter(b => b.offsetParent !== null && !b.closest('.moreBox'))
+    .map(b => (b.textContent || '').replace(/\s+/g, ' ').trim()));
+  const lost = KEEP.filter(k => !shownAll.some(t => t.indexOf(k) >= 0));
   is(lost.length === 0, '★ main 이 세운 단추는 그대로 보인다' + (lost.length ? ' — 안 보임: ' + lost.join(' · ') : ' (' + KEEP.length + '개)'));
   is(!bar.t.some(t => /✍ 만들기|👤 고객에게 보여주기/.test(t)), '옛 탭 셋은 숨김(id 는 남음)');
   /* 예전 띠의 17가지 — 무엇을 부르는지(onclick)로 찾는다. 위 띠 상자 안이든 걸음 칸 안이든 */
@@ -56,7 +66,14 @@ const head = (t) => console.log('\n' + t);
     ['📋 자동 보장분석', "showPanel('fit')"], ['🧠 윤시현의 두뇌', "showPanel('brain')"], ['💾 고객 365일에 저장', 'baSaveToClient()'],
     ['💾 파일로 저장', 'doSave()'], ['📄 최종 보고서', 'frPrint()'], ['🖨 인쇄 · PDF', 'window.print()'], ['💬 요약 한 장 이미지', 'frImage()'],
     ['📘 사용방법', "showPanel('guide')"], ['🎓 보장분석 기준', "showPanel('study')"], ['👥 연령대별 기준', "showPanel('age')"],
-    ['📂 불러오기', "getElementById('loadFile').click()"], ['예시 채우기', 'doSample()'], ['전부 지우기', 'doReset()'], ['⋯ 더보기 (→ 도구 ▾)', 'barMore()']];
+    ['📂 불러오기', "getElementById('loadFile').click()"], ['예시 채우기', 'doSample()'], ['전부 지우기', 'doReset()'],
+    /* ⚠ 여기 <b>['⋯ 더보기 (→ 도구 ▾)', 'barMore()']</b> 이 있었습니다. 판 X693 에서
+       사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을 없앴으므로</b>
+       그 길은 이제 없습니다 — 없어진 것이 아니라 <b>덮을 것이 없어진</b> 것입니다.
+       ★ 뚜껑이 지키던 것은 「그 안의 여섯에 닿을 수 있나」 였습니다. 그래서 그 자리에
+         <b>뚜껑 안에 있던 나머지 둘</b>을 넣습니다 — 이 목록이 여섯을 전부 덮어
+         <b>전보다 세집니다</b>(넷은 이미 위에 있습니다). */
+    ['📊 엑셀 — 이름 그대로', 'baXlGo(1)'], ['📜 한 장으로 다 보기', 'bsAllToggle()']];
   /* ⚠ 이 자는 <b>부르는 함수 이름</b>으로 길을 찾습니다. 판 X691 에서 🧠 두뇌 · 기준
      선반 여섯을 BK_SHELF 표 한 곳에서 세우며 단추가 showPanel('brain') 대신
      <b>bkGo('brain')</b> 을 부르게 되자, 네 자리가 <b>「빠짐」</b> 이라고 울었습니다 —
@@ -132,9 +149,14 @@ const head = (t) => console.log('\n' + t);
   head('[6] 📚 보는 자료 줄 그대로');
   const doc = await pg.evaluate(() => { const d = document.getElementById('baDocBar'); return d ? [].map.call(d.querySelectorAll('button'), b => b.textContent.trim()).join(' / ') : ''; });
   is(/두뇌/.test(doc) && /자동 보장분석/.test(doc) && /연령대별/.test(doc), '두 번째 줄(두뇌 · 자동 보장분석 · 기준) 그대로 — ' + doc.slice(0, 60));
-  await pg.click('#barMoreBtn');
-  is(await pg.evaluate(() => document.getElementById('barMoreBox').classList.contains('on') && !!document.getElementById('bsAllBtn')), '⋯ 더보기 안에 「📜 한 장으로 다 보기」');
-  await pg.evaluate(() => barMore(false));
+  /* ⚠ 전에는 <b>⋯ 더보기를 눌러 열고</b> 그 안에 📜 한 장으로 다 보기가 있나를 봤습니다.
+     판 X693 에서 사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을
+     없앴으므로</b> 이제 눌러 열 것이 없습니다.
+     ★ 지킬 것은 「그 단추에 <b>닿을 수 있나</b>」 입니다 — 이제 <b>열지 않고 바로</b>
+       서 있는지를 봅니다. 뚜껑에 도로 넣으면 그대로 웁니다 — 더 센 조건입니다 (8번). */
+  const one = await pg.evaluate(() => { const b = document.getElementById('bsAllBtn');
+    return !!(b && b.offsetParent && !b.closest('.moreBox')); });
+  is(one, '📜 한 장으로 다 보기가 <b>뚜껑 없이 바로</b> 서 있다');
 
   head('[7] 폰 · 44px · 조용함');
   await pg.setViewportSize({ width: 390, height: 844 }); await pg.evaluate(() => bsGo(2)); await pg.waitForTimeout(200);

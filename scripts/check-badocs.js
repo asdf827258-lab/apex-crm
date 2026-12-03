@@ -102,17 +102,34 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   is(!(bar.더보기안 || []).some(x => /보장분석 기준|연령대별 기준/.test(x)),
     '  ★★ 기준·연령대가 <b>「⋯ 더보기」 안에 없다</b> — 숨지 않습니다');
 
-  head('[2] 📊 엑셀로 내려받기가 위 띠에 서나');
+  head('[2] 📊 엑셀로 내려받기가 파고들지 않아도 바로 보이나');
+  /* ⚠ 전에는 <b>'.bar .sp' 상자 안에 있나</b> 로 보고 있었습니다. 판 X693 에서
+     사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」 에 따라 내보내기
+     단추가 <b>「📤 내보내기」 묶음</b>으로 내려가자, 그 자가 <b>터졌습니다</b>
+     (querySelector 가 null).
+     ★ 사장님이 2026-11-24 에 하신 말씀은 「엑셀로 다운로드 칸도 <b>딱 보이게</b>」
+       입니다 — 지킬 것은 <b>어느 상자 안에 있나</b>가 아니라 <b>파고들지 않아도
+       바로 보이나</b> 입니다. 그래서 이제 <b>눈에 보이는가</b>로 잽니다:
+       ① 화면에 서 있고 ② 44px 이상이고 ③ <b>첫 화면 안</b>(스크롤 없이)에 있나.
+       뚜껑에 넣거나 저 아래로 내리면 <b>그대로 웁니다</b> (8번). */
   const xl = await pg.evaluate(() => {
-    const sp = document.querySelector('.bar .sp');
-    const top = [].slice.call(sp.querySelectorAll(':scope > button')).filter(b => b.offsetParent !== null);
-    return { 위띠: top.map(b => (b.textContent || '').trim()), 수: top.length,
+    const H = window.innerHeight;
+    const pick = (re) => [].slice.call(document.querySelectorAll('button'))
+      .filter(b => b.offsetParent !== null && re.test((b.textContent || '').trim()))[0] || null;
+    const info = (b) => { if (!b) return null; const r = b.getBoundingClientRect();
+      return { h: Math.round(r.height), top: Math.round(r.top), 첫화면: r.top >= 0 && r.top < H,
+               뚜껑: !!b.closest('.moreBox'), 이름표: ((b.closest('.bg') || {}).querySelector
+                 ? ((b.closest('.bg').querySelector('.bgl') || {}).textContent || '').trim() : '') }; };
+    return { 엑셀: info(pick(/엑셀로 내려받기/)), 분리: info(pick(/담보별 분리자료/)),
+      붙박이: [].slice.call(document.querySelectorAll('.bar button')).filter(b => b.offsetParent !== null).length,
       표에도: /엑셀로 내려받기/.test(document.getElementById('app').textContent) ||
         !!document.querySelector('button.mini.xl') };
   });
-  is(xl.위띠.some(x => /엑셀로 내려받기/.test(x)), '  ★★ <b>엑셀로 내려받기</b>가 위 띠에 있다');
-  is(xl.위띠.some(x => /담보별 분리자료/.test(x)), '  🖨 담보별 분리자료도 위 띠에 있다');
-  is(xl.수 <= 6, '  위 띠 단추가 <b>여섯 이하</b>다 (' + xl.수 + ') — 열한 개로 돌아가지 않았습니다');
+  is(!!xl.엑셀 && xl.엑셀.첫화면 && xl.엑셀.h >= 44 && !xl.엑셀.뚜껑,
+     '  ★★ <b>엑셀로 내려받기</b>가 첫 화면에 서 있다 (' +
+     (xl.엑셀 ? ('위에서 ' + xl.엑셀.top + 'px · ' + xl.엑셀.h + 'px 높이 · 묶음 「' + xl.엑셀.이름표 + '」') : '없음') + ')');
+  is(!!xl.분리 && xl.분리.첫화면 && !xl.분리.뚜껑, '  🖨 담보별 분리자료도 첫 화면에 서 있다');
+  is(xl.붙박이 <= 6, '  붙박이 띠에 남은 단추가 <b>여섯 이하</b>다 (' + xl.붙박이 + ') — 열한 개로 돌아가지 않았습니다');
   is(xl.표에도 === true, '  ⑤ 표준 담보표의 <b>그 자리도 그대로</b>다 — 길을 지우지 않습니다 (6번)');
 
   head('[3] 📗 담보 사전이 진짜 사전인가');
