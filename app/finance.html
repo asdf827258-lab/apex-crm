@@ -9788,6 +9788,7 @@ window.addEventListener('message',function(e){
     try{ document.body.removeAttribute('data-sample'); }catch(x){}   /* 판 X209 — 고객이 들어오면 견본이 아닙니다 */
     try{if(typeof render==="function")render();}catch(x){}
     try{if(typeof renderAll==="function")renderAll();}catch(x){}
+    try{ setTimeout(ncRefresh,0); }catch(x){}   /* 판 X700 — 새 계산기가 열려 있으면 들어온 값으로 다시 세웁니다 */
     try{ if(typeof finEmptyPaint==="function") finEmptyPaint(); }catch(x){}
     try{if(typeof icSyncFromDom==="function")icSyncFromDom();}catch(x){}
   }
@@ -10306,7 +10307,18 @@ function ezDeckUrl(){
 /* 🆕 새 계산기 (판 X699) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
 var NC_URL='재무설계/계산기.html';
 function ncUrl(){ var u=ezDeckUrl(), i=u.indexOf('?'); var q=(i<0?'':u.slice(i+1)).split('&').filter(function(x){ return x&&!/^grp=/.test(x); }); return NC_URL+(q.length?'?'+q.join('&'):''); }
-function ncOpen(){ apexOpenModal(ncUrl()); }
+function ncOpen(){ apexOpenModal(ncUrl());
+  /* 판 X700 — 닫으면 옛 계산기(전체 도구)가 그 아래 그대로 있습니다. 닫기 단추가 그것을 말합니다 */
+  var x=document.getElementById('apexDeckX'); if(x){ x.textContent='전체 도구 보기 ✕'; x.title='새 계산기를 닫고 옛 계산기(모든 탭 · 인쇄 · 저장)로'; } }
+/* ★ 판 X700 — 사장님 말씀 (2026-12-03) 「새 계산기는 기본으로해줘」.
+   앱 메뉴에서 들어오면(주소에 start=nc) 새 계산기가 첫 화면입니다. 옛 계산기는 지우지 않고 그 아래에 둡니다 —
+   고객 365일 · 오늘 화면이 넘기는 값(apexFinLoad)은 여전히 옛 칸에 들어가고, 새 계산기는 그 칸을 읽어 섭니다(ncUrl 한 곳 · 5번).
+   ★ 값이 나중에 들어오면 열려 있는 새 계산기를 그 값으로 다시 세웁니다(ncRefresh) — 빈 손으로 서 있지 않게.
+   ★ 주소에 start=nc 가 없으면(이 파일을 바로 열 때) 예전처럼 옛 계산기가 먼저입니다. */
+var NC_START=/[?&]start=nc(&|$)/.test(location.search);
+function ncIsOpen(){ var f=document.getElementById('apexDeckFrame'); return !!(f && String(f.getAttribute('src')||'').indexOf(NC_URL)===0); }
+function ncRefresh(){ if(!ncIsOpen()) return; var f=document.getElementById('apexDeckFrame'), u=ncUrl(); if(f.getAttribute('src')!==u) f.setAttribute('src',u); }
+if(NC_START) window.addEventListener('load', function(){ setTimeout(function(){ if(!document.getElementById('apexDeckModal')) ncOpen(); }, 200); });
 /* 새 창의 「🧰 선배 도구」 — 그 창이 보내는 쪽지(apex-nc-tool)를 받아 이 계산기의 그 칸을 엽니다.
    ★ 아는 칸 여섯만 · 이 창이 띄운 모달의 iframe 에서 온 쪽지만 받습니다(다른 곳이 칸을 바꾸지 못하게) */
 var NC_TOOLS={pension:1,invest:1,realestate:1,edufund:1,inherit:1,total:1};

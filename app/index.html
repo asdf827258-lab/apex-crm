@@ -22516,11 +22516,13 @@ function mountFinance(){
   var f=$('finFrame');if(!f||f._mounted)return;
   /* 파일로 물린다. iframe 문서 위치가 app/finance.html 이라 상대경로(상담자료/…)는 그대로 맞는다. */
   f.removeAttribute('srcdoc');
-  f.setAttribute('src',FIN_URL);f._mounted=true;
+  /* 판 X700 — 사장님 말씀 (2026-12-03) 「새 계산기는 기본으로해줘」. 앱에서 열면 새 계산기가 첫 화면입니다(start=nc).
+     옛 계산기는 그 아래에 그대로 있고, 넘기는 값(apexFinLoad)도 그대로 받습니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
+  f.setAttribute('src',FIN_URL+'?start=nc');f._mounted=true;
 }
 function reloadFinance(){var f=$('finFrame');if(f){f._mounted=false;f.removeAttribute('src');f.removeAttribute('srcdoc');mountFinance();toast('재무설계 계산기 새로고침');}}
 function openFinanceNewTab(){
-  var w=window.open(FIN_URL,'_blank');
+  var w=window.open(FIN_URL+'?start=nc','_blank');   /* 판 X700 — 새 창도 새 계산기가 먼저 */
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
 }
 
