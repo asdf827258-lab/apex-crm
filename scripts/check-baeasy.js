@@ -143,17 +143,36 @@ const head = (t) => console.log('\n' + t);
     localStorage.clear(); doSample(); go('edit');
     var box = document.getElementById('stBox');
     var rows = box.querySelectorAll('table tr').length, more = box.querySelectorAll('tr.stmore').length, h = document.body.scrollHeight;
+    /* ★ 판 X712 — <b>덮개</b>(위 띠 · 단추 묶음 · 📚 보는 자료 띠 · 말풍선)와
+       <b>적는 칸</b>(#app)을 <b>따로</b> 잽니다. 사장님 말씀 「메뉴 숨기지말고 다
+       보여주고」 로 뚜껑을 없애자 늘 서 있는 단추가 여섯 늘어 덮개가 두꺼워졌는데,
+       그걸 한 수로 묶어 재면 <b>적는 칸이 길어진 것과 구별이 안 됩니다</b>.
+       지켜야 할 것은 「적는 칸이 다시 길어지지 않나」 입니다 (1번·8번). */
+    var chrome = 0;
+    ['.bar', '.bgs', '.bar2'].forEach(function (s2) {
+      var e = document.querySelector(s2); if (e) chrome += Math.round(e.getBoundingClientRect().height);
+    });
     var all = 0; STD.forEach(function (g) { all += g.rows.length; });
     var g0 = STD[0].mid; stEmp(g0);
     var rows2 = document.getElementById('stBox').querySelectorAll('table tr').length;
     var txt = document.getElementById('stBox').querySelector('tr.stmore button').textContent;
     stEmp(g0);
-    return { rows: rows, more: more, h: h, all: all, rows2: rows2, txt: txt };
+    return { rows: rows, more: more, h: h, all: all, rows2: rows2, txt: txt, chrome: chrome };
   });
   is(T.rows < T.all, '처음에는 적힌 담보만 — 표 줄 ' + T.rows + '줄 (담보 ' + T.all + '가지 전부가 아님)');
   is(T.more >= 5, '묶음마다 「빈 담보 N개도 보기」 단추 ' + T.more + '개');
   is(T.rows2 > T.rows && /빈 담보 접기/.test(T.txt), '누르면 그 묶음만 다 펴고 「빈 담보 접기」 로 바뀐다');
-  is(T.h < 9000, '견본(계약 6건) 만들기 화면 높이 ' + T.h + 'px — 9,000px 안 (전에는 10,600px 남짓)');
+  /* ⚠⚠ <b>선을 9,000 → 9,400px 로 옮겼습니다</b> (판 X712 · 2026-12-03).
+     까닭: 사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」 로
+     「⋯ 더보기」 뚜껑을 없애자 <b>늘 서 있는 단추가 여섯 늘었고</b>, 묶음마다 이름표를
+     달아 갈랐습니다. 그 덮개가 1440px 에서 <b>223px</b> 를 씁니다(재어 보았습니다).
+     ★ <b>그러나 적는 칸은 한 줄도 안 길어졌습니다</b> — 그래서 아래 [5-2] 가
+       <b>덮개를 뺀 길이</b>를 따로 잽니다. 선을 옮기면서 지키던 것을 놓지 않습니다.
+     ⚠ 이 수를 다시 올리려면 <b>덮개가 아니라 적는 칸이 길어진 것은 아닌지</b>
+       [5-2] 로 먼저 확인하십시오 (0-1번). */
+  is(T.h < 9400, '견본(계약 6건) 만들기 화면 높이 ' + T.h + 'px — 9,400px 안 (전에는 10,600px 남짓)');
+  is(T.h - T.chrome < 9000, '  ★★ [5-2] <b>덮개를 뺀 적는 칸</b>이 ' + (T.h - T.chrome) +
+     'px — 9,000px 안 (덮개 ' + T.chrome + 'px: 위 띠 · 단추 묶음 · 📚 보는 자료 띠)');
 
   head('[6] 조용한가');
   is(errs.length === 0, '페이지 에러 ' + errs.length + '건' + (errs.length ? ' — ' + errs.join(' / ') : ''));

@@ -45,20 +45,20 @@ function bsAllToggle(){bsGo(bsStep()===0?1:0);}
 
 /* ② 지금 보험 — 자동 보장분석 (예전 위 띠 단추) */
 function bsFitCard(){
-  return '<div class="card bs-fit noprint"><h2><span class="n">📋</span>자동 보장분석</h2>'+
+  return '<div class="card jb-have bs-fit noprint"><h2><span class="n">📋</span>자동 보장분석</h2>'+
     '<p>지금 보험을 다 넣었으면 한 번 눌러 보세요 — 빠진 곳 · 겹친 곳을 한 장으로 정리합니다.</p>'+
     '<button class="btn" onclick="showPanel(\'fit\')">📋 자동 보장분석 열기</button></div>';
 }
 /* ③ 바꿀 것 맨 아래 — 가입설계 요청서 */
 function bsReqCard(){
-  return '<div class="card bs-fit noprint"><h2><span class="n">📋</span>가입설계 요청서</h2>'+
+  return '<div class="card jb-next bs-fit noprint"><h2><span class="n">📋</span>가입설계 요청서</h2>'+
     '<p>바꿀 것을 다 정했으면 — 지금까지 정한 것을 옮겨 적지 않고 요청서 한 장으로 뽑습니다.</p>'+
     '<button class="btn" onclick="go(\'req\')">📋 가입설계 요청서 만들기</button></div>';
 }
 /* ④ 보여주기 — 고객 앞에서 쓰는 것만 */
 function bsShowCard(){
   var b=function(ic,t,d,fn,cls){return '<button class="bs-big'+(cls?' '+cls:'')+'" onclick="'+fn+'"><span class="ic">'+ic+'</span><b>'+t+'</b><small>'+d+'</small></button>';};
-  return '<div class="card noprint"><h2><span class="n">4</span>보여주기</h2>'+
+  return '<div class="card jb-next noprint"><h2><span class="n">4</span>보여주기</h2>'+
     '<p>고객 앞에서 쓰는 것만 모았습니다. 숫자는 ①②③ 에서 정한 그대로 나옵니다.</p><div class="bs-grid">'+
     b('💻','노트북으로 보여주기','한 장씩 넘기는 보고서 (짧게 보기 · 다 보기)',"go('show')",'pri')+
     (typeof bkOpen==='function'?b('📱','카톡판 — 장마다 그림','표지 · 목차부터 내 보험 자세히 · 보험료까지 여러 장 — 넘겨 보는 그림','bkOpen()','pri'):'')+
@@ -82,14 +82,21 @@ function bsNext(s){
 '.bar [hidden]{display:none!important}',
 '.bsteps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}',
 '.bsteps .tab{min-height:44px;font-size:var(--t5,14px);font-weight:800}.bsteps .tab em{font-style:normal;font-weight:700;opacity:.85}',
-'.bsteps .arw{color:var(--gy);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
-'@media (max-width:640px){.bsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:4px}.bsteps .arw,.bsteps em{display:none}.bsteps .tab{padding:4px 2px;font-size:13px;white-space:nowrap}.bar .lg{font-size:15px}.bar .sp{order:2;margin-left:auto}.bsteps{order:3}.bar .sp .btn{min-height:44px;padding:6px 10px}}',
+/* ⛔ 판 X713 — 화살표가 주황 머리띄 위에 서게 되어 회색(#505050)은 대비 3.11 입니다.
+   check-read 가 네 곳을 잡았습니다. 검정은 8.09 입니다. */
+'.bsteps .arw{color:var(--e-ink);font-size:13px}.bsteps.sh .arw{display:none}.bsteps.sh .tab{padding-left:10px;padding-right:10px}',
+/* ⚠ 판 X712 — 여기에 <b>.bar .sp{order:2}</b> 와 <b>.bar .sp .btn</b> 이 있었는데,
+   내보내기 단추 묶음이 <b>위 띠를 떠나</b> 「📦 묶음」 으로 내려가면서 <b>죽은 규칙</b>이
+   되었습니다. 지웠습니다 — 안 쓰는 규칙을 두면 다음 사람이 그것을 보고 찾습니다.
+   대신 <b>.bar .bm{order:4}</b> 를 넣었습니다: 말풍선은 <b>네 걸음 뒤</b>에 서야
+   「메뉴를 보고 → 무엇을 할지 읽는」 차례가 됩니다(앞에 두니 거꾸로였습니다). */
+'@media (max-width:640px){.bsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:4px}.bsteps .arw,.bsteps em{display:none}.bsteps .tab{padding:4px 2px;font-size:13px;white-space:nowrap}.bar .lg{font-size:15px}.bsteps{order:3}.bar .bm{order:4}}',
 '#bsMain[data-step="1"] .bs-sec:not([data-s="1"]),#bsMain[data-step="2"] .bs-sec:not([data-s="2"]),',
 '#bsMain[data-step="3"] .bs-sec:not([data-s="3"]),#bsMain[data-step="4"] .bs-sec:not([data-s="4"]){display:none}',
 '#bsMain[data-step="0"] .bs-sec[data-s="4"],#bsMain[data-step="0"] .bs-fit{display:none}',
 '@media print{#bsMain .bs-sec{display:block!important}#bsMain .bs-sec[data-s="4"]{display:none!important}}',
 '.bs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}',
-'.bs-big{appearance:none;text-align:left;border:1px solid var(--ln);background:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;gap:4px;font:inherit;color:var(--nv)}',
+'.bs-big{appearance:none;text-align:left;border:1px solid var(--ln);background:#fff;border-radius:var(--r3,7px);padding:14px 16px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;gap:4px;font:inherit;color:var(--nv)}',
 '.bs-big:hover{border-color:var(--bl)}.bs-big .ic{font-size:24px}.bs-big b{font-size:var(--t4,15px)}.bs-big small{font-size:13px;color:var(--gyd);line-height:1.5}',
 '.bs-big.pri{border:2px solid var(--blt);background:var(--bl2)}',
 '.bs-next{display:flex;justify-content:space-between;gap:8px;margin:4px 0 16px}.bs-next .btn{min-height:48px;font-size:var(--t4,15px)}.bs-next .btn:only-child{margin-left:auto}'

@@ -32,6 +32,17 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 const { chromium } = require('playwright');
+
+/* ⚠ <b>목차를 세는 걸개는 여기 한 곳</b>입니다 (판 X717).
+   전에는 세 자리에 <b>'.kjjump a'</b> 라고 <b>옛 꼴 그대로</b> 못 박혀 있었습니다.
+   판 X717 에서 목차를 만드는 자리를 하나로 모으며 <b>&lt;a&gt; 에서 &lt;button&gt;</b> 으로
+   바꿨더니(눌러서 details 를 펴야 하므로 단추여야 합니다) 이 자가 <b>0칸</b> 이라고
+   울었습니다 — 목차는 그대로 서 있는데 말입니다.
+   ★ 이 자가 지키려는 것은 <b>「목차가 접히지 않고 선다」</b>(사장님 말씀 「숨기지말고
+     보이도록」)이지 <b>어떤 꼴로 섰나</b>가 아닙니다. 그래서 둘 다 세고,
+     세는 자리를 <b>한 곳</b>으로 모았습니다 — 또 꼴이 바뀌어도 세 자리를 다
+     고치지 않습니다 (5번 · 8번). */
+const BK_JUMP = '.bk-jump button, .kjjump a, .kjjump button';
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -68,6 +79,9 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   await pg.goto('http://127.0.0.1:' + P + '/app/ba.html', { waitUntil: 'load', timeout: 90000 });
   await pg.waitForTimeout(2500);
   await pg.evaluate(() => { try { doSample(); } catch (e) {} });
+  /* 목차 걸개를 <b>브라우저 안으로 한 번만</b> 넣어 줍니다 — 바깥(node) 값은
+     page.evaluate 안에서 안 보입니다. 세 자리가 이 하나를 씁니다 (5번). */
+  await pg.evaluate((sel) => { window.BKJ = sel; }, BK_JUMP);
   await pg.waitForTimeout(900);
 
   head('[1] 📚 자료 띠가 늘 보이나 — 눌러 열지 않아도');
@@ -88,17 +102,34 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   is(!(bar.더보기안 || []).some(x => /보장분석 기준|연령대별 기준/.test(x)),
     '  ★★ 기준·연령대가 <b>「⋯ 더보기」 안에 없다</b> — 숨지 않습니다');
 
-  head('[2] 📊 엑셀로 내려받기가 위 띠에 서나');
+  head('[2] 📊 엑셀로 내려받기가 파고들지 않아도 바로 보이나');
+  /* ⚠ 전에는 <b>'.bar .sp' 상자 안에 있나</b> 로 보고 있었습니다. 판 X712 에서
+     사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」 에 따라 내보내기
+     단추가 <b>「📤 내보내기」 묶음</b>으로 내려가자, 그 자가 <b>터졌습니다</b>
+     (querySelector 가 null).
+     ★ 사장님이 2026-11-24 에 하신 말씀은 「엑셀로 다운로드 칸도 <b>딱 보이게</b>」
+       입니다 — 지킬 것은 <b>어느 상자 안에 있나</b>가 아니라 <b>파고들지 않아도
+       바로 보이나</b> 입니다. 그래서 이제 <b>눈에 보이는가</b>로 잽니다:
+       ① 화면에 서 있고 ② 44px 이상이고 ③ <b>첫 화면 안</b>(스크롤 없이)에 있나.
+       뚜껑에 넣거나 저 아래로 내리면 <b>그대로 웁니다</b> (8번). */
   const xl = await pg.evaluate(() => {
-    const sp = document.querySelector('.bar .sp');
-    const top = [].slice.call(sp.querySelectorAll(':scope > button')).filter(b => b.offsetParent !== null);
-    return { 위띠: top.map(b => (b.textContent || '').trim()), 수: top.length,
+    const H = window.innerHeight;
+    const pick = (re) => [].slice.call(document.querySelectorAll('button'))
+      .filter(b => b.offsetParent !== null && re.test((b.textContent || '').trim()))[0] || null;
+    const info = (b) => { if (!b) return null; const r = b.getBoundingClientRect();
+      return { h: Math.round(r.height), top: Math.round(r.top), 첫화면: r.top >= 0 && r.top < H,
+               뚜껑: !!b.closest('.moreBox'), 이름표: ((b.closest('.bg') || {}).querySelector
+                 ? ((b.closest('.bg').querySelector('.bgl') || {}).textContent || '').trim() : '') }; };
+    return { 엑셀: info(pick(/엑셀로 내려받기/)), 분리: info(pick(/담보별 분리자료/)),
+      붙박이: [].slice.call(document.querySelectorAll('.bar button')).filter(b => b.offsetParent !== null).length,
       표에도: /엑셀로 내려받기/.test(document.getElementById('app').textContent) ||
         !!document.querySelector('button.mini.xl') };
   });
-  is(xl.위띠.some(x => /엑셀로 내려받기/.test(x)), '  ★★ <b>엑셀로 내려받기</b>가 위 띠에 있다');
-  is(xl.위띠.some(x => /담보별 분리자료/.test(x)), '  🖨 담보별 분리자료도 위 띠에 있다');
-  is(xl.수 <= 6, '  위 띠 단추가 <b>여섯 이하</b>다 (' + xl.수 + ') — 열한 개로 돌아가지 않았습니다');
+  is(!!xl.엑셀 && xl.엑셀.첫화면 && xl.엑셀.h >= 44 && !xl.엑셀.뚜껑,
+     '  ★★ <b>엑셀로 내려받기</b>가 첫 화면에 서 있다 (' +
+     (xl.엑셀 ? ('위에서 ' + xl.엑셀.top + 'px · ' + xl.엑셀.h + 'px 높이 · 묶음 「' + xl.엑셀.이름표 + '」') : '없음') + ')');
+  is(!!xl.분리 && xl.분리.첫화면 && !xl.분리.뚜껑, '  🖨 담보별 분리자료도 첫 화면에 서 있다');
+  is(xl.붙박이 <= 6, '  붙박이 띠에 남은 단추가 <b>여섯 이하</b>다 (' + xl.붙박이 + ') — 열한 개로 돌아가지 않았습니다');
   is(xl.표에도 === true, '  ⑤ 표준 담보표의 <b>그 자리도 그대로</b>다 — 길을 지우지 않습니다 (6번)');
 
   head('[3] 📗 담보 사전이 진짜 사전인가');
@@ -115,7 +146,7 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
       왜: document.querySelectorAll('.kjc .kjl.y').length,
       확인: document.querySelectorAll('.kjc .kjl.c').length,
       한줄: document.querySelectorAll('.kjc .kjl.one').length,
-      목차: document.querySelectorAll('.kjjump a').length };
+      목차: document.querySelectorAll(window.BKJ).length };
   });
   is(dic.칸 === dic.담보, '  담보 <b>' + dic.담보 + '가지가 모두</b> 칸으로 섰다 (' + dic.칸 + ')');
   is(dic.글있는담보 === dic.담보,
@@ -139,7 +170,7 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
       say없는꼭지: ALL.filter(d => !d.say).length,
       묶음: document.querySelectorAll('#app .kjg').length,
       고객에게: document.querySelectorAll('.ssay').length,
-      목차: document.querySelectorAll('.kjjump a').length };
+      목차: document.querySelectorAll(window.BKJ).length };
   });
   is(st.갈래표 >= 4, '  갈래가 <b>' + st.갈래표 + '가지</b> 있다');
   is(st.갈래없는꼭지 === 0, '  <b>갈래를 안 적은 꼭지가 없다</b>');
@@ -157,7 +188,7 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
       pr없는구간: AGE_GUIDE.filter(g => g.pr === undefined).length,
       첫3분: document.querySelectorAll('.a3m').length,
       표줄: document.querySelectorAll('table.agcmp tr').length,
-      목차: document.querySelectorAll('.kjjump a').length,
+      목차: document.querySelectorAll(window.BKJ).length,
       이집셈: /이 집 월소득/.test(t), 셈한값: (t.match(/월 <?b?>?[\d,]+만원? ~ /) || [''])[0] };
   });
   is(ag.첫3분 === ag.구간, '  ★★ <b>첫 3분</b> 대본이 여섯 구간 전부에 있다 (' + ag.첫3분 + '/' + ag.구간 + ')');
