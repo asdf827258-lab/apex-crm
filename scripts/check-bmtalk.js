@@ -20,7 +20,8 @@
      [3] 화면에 칠해진 자간에 <b>normal 이 없나</b> (단추·입력칸 포함)
      [4] 🙋 말풍선이 <b>네 걸음 옆</b>과 <b>📚 보는 자료 옆</b> 둘 다 서나
      [5] 말풍선이 <b>지어내지 않나</b> — 나이·계약 수를 바꾸면 말이 따라 바뀌나
-     [6] 얼굴이 <b>직접 그린 SVG</b> 인가 (사진·바깥 그림 0)
+     [6] 얼굴이 <b>직접 그린 SVG</b> 인가 (사진·바깥 그림 0) ·
+         자비스 HUD 의 <b>눈금 테</b>가 있나 · <b>44px 아래로 안 줄었나</b> (판 X735)
      [7] <b>숨긴 단추 0개</b> · 뚜껑 상자 0개
      [8] 묶음마다 <b>이름표</b>가 있고 한 묶음에 몰리지 않았나
      [9] 붙박이 띠가 <b>가벼워졌나</b> (폰)
@@ -81,6 +82,9 @@ else {
   const n = (FACE.match(/<(circle|path|rect|line|ellipse)/g) || []).length;
   if (n < 4) fail('[6] 얼굴이 도형 ' + n + '개뿐입니다 — 사람으로 안 보입니다');
   else say.push('얼굴은 직접 그린 SVG 도형 ' + n + '개');
+  /* 판 X735 — 자비스(app/apex-map.html 의 HUD)에서 <b>꼴</b>을 가져왔다는 증거.
+     눈금 테(stroke-dasharray)와 쓸고 가는 호가 그것입니다. 이 둘이 빠지면 그냥 로봇입니다. */
+  if (!/stroke-dasharray/.test(FACE)) fail('[6] 얼굴에 자비스 HUD 의 <b>눈금 테</b>가 없습니다 (판 X735)');
 }
 
 const srv = http.createServer((rq, rs) => {
@@ -176,6 +180,9 @@ const srv = http.createServer((rq, rs) => {
                .filter((b) => !vis(b) && !b.hidden).length,
         more: document.querySelectorAll('.moreBox').length,
         barH: Math.round(document.querySelector('.bar').getBoundingClientRect().height),
+        /* 판 X735 — 얼굴이 실제로 몇 px 로 서나. <b>CSS 값이 아니라 선 뒤의 크기</b>를 잽니다 */
+        faceW: (function(){ var f = document.querySelector('.bm-f');
+                            return f ? Math.round(f.getBoundingClientRect().width) : 0; })(),
         normal: ls.normal || 0, kinds: Object.keys(ls).length,
         small: small.length, tap: tap.length
       };
@@ -185,6 +192,14 @@ const srv = http.createServer((rq, rs) => {
     if (!o.talkVis) fail('[4] ' + P + ' — 네 걸음 옆 말풍선이 안 섭니다');
     if (!o.docVis) fail('[4] ' + P + ' — 📚 보는 자료 옆 말풍선이 안 섭니다');
     if (!o.talkSvg || !o.docSvg) fail('[6] ' + P + ' — 말풍선에 얼굴이 없습니다');
+    /* 판 X735 · 사장님 말씀 2026-12-04 「자비스 처럼 로봇 얼굴 <b>조금 키워서</b>」 —
+       36px 이던 얼굴을 44px 로 키웠습니다. 다음 세션이 모르고 줄이지 못하게 바닥을 둡니다.
+       ⚠ 꼭 44 여야 한다고는 안 합니다(더 키우는 것은 막지 않습니다) — <b>줄이는 것</b>만 막습니다.
+       ⚠ 위도 둡니다 — 폰에서 60px 을 넘으면 말풍선 글이 한 줄에 안 들어갑니다. */
+    if (o.faceW && o.faceW < 44)
+      fail('[6] ' + P + ' — 얼굴이 <b>' + o.faceW + 'px</b> 입니다. 「조금 키워서」 하신 44px 아래로 줄었습니다 (판 X735)');
+    if (o.faceW > 60)
+      fail('[6] ' + P + ' — 얼굴이 <b>' + o.faceW + 'px</b> 입니다 — 폰에서 말풍선 글이 밀립니다');
     if (o.after === false) fail('[4] ' + P + ' — 말풍선이 네 걸음 <b>앞</b>에 섰습니다 (메뉴를 보고 읽는 차례여야 합니다)');
     if (!/④|③|②|①/.test(o.talk)) fail('[5] ' + P + ' — 말풍선이 어느 걸음인지 안 말합니다');
     if (!/건/.test(o.talk)) fail('[5] ' + P + ' — 말풍선이 <b>센 수</b>를 안 말합니다 (지어내지 않았다는 증거)');

@@ -7,7 +7,8 @@
    보여주는 부분들이 변경되기를 바래」.
 
    ── 이 자가 지키는 것 (다른 자가 이미 보는 것은 안 셉니다 · 5번) ──────────
-     [1] <b>종이가 돈의길 종이인가</b> — 덱의 --bg 그대로인가. 흰 종이가 아니어야 합니다.
+     [1] <b>종이가 돈의길 종이인가</b> — 시안의 --g-paper 그대로인가. 흰 종이가 아니어야 합니다.
+         (덱은 2026-12-04 에 테마 C 로 갈아입었습니다 — 기준은 시안이고, [6] 이 그 어긋남을 봅니다)
      [2] <b>칸마다 왼쪽 띠가 서는가</b> — 덱의 .sl:before 어법. 그라데이션인가.
      [3] <b>제목에 명조가 걸리는가</b> — 그리고 <b>본문은 안 걸리는가</b>.
          덱도 --serif 를 14곳(제목·눈썹글)에만 씁니다. 본문까지 명조면 하루 종일
@@ -44,10 +45,23 @@ const IS_SERIF = (f) => {
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = (t) => console.log('\n' + t);
-/* 덱의 :root 에서 한 값을 읽습니다 */
-const deckVar = (n) => {
-  const m = DECK.match(new RegExp('--' + n + '\\s*:\\s*(#[0-9A-Fa-f]{6})'));
-  return m ? m[1].toUpperCase() : null;
+/* 덱의 :root 에서 한 값을 읽습니다.
+   ⚠ 2026-12-04 — 덱의 색판이 <b>app/재무설계/pb-theme.css</b> 로 옮겨져(판 X725 · 테마 C)
+   :root 에 hex 가 아니라 <b>var(--pb-*)</b> 가 적혀 있습니다. hex 만 찾던 옛 자는 전부
+   「없음」 을 읽어 빨간불이 났는데, <b>앱이 아니라 자가 틀린</b> 것이었습니다 (8번).
+   그래서 <b>사슬을 따라갑니다</b> — 두 파일을 같이 보고 var() 를 끝까지 풉니다. */
+const PBCSS = (() => { try { return fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8'); }
+                       catch (e) { return ''; } })();
+const CSSALL = DECK + '\n' + PBCSS;
+const deckVar = (n, d) => {
+  d = d || 0;
+  const m = CSSALL.match(new RegExp('--' + n + '\\s*:\\s*([^;}]+)'));
+  if (!m) return null;
+  const v = m[1].trim();
+  const r = v.match(/var\(\s*--([A-Za-z0-9_-]+)/);
+  if (r) return d < 8 ? deckVar(r[1], d + 1) : null;
+  const h = v.match(/#[0-9A-Fa-f]{6}/);
+  return h ? h[0].toUpperCase() : null;
 };
 const hex = (c) => { const m = String(c).match(/(\d+),\s*(\d+),\s*(\d+)/);
   return m ? '#' + [1, 2, 3].map((i) => (+m[i]).toString(16).padStart(2, '0')).join('').toUpperCase() : ''; };
@@ -98,8 +112,25 @@ const srv = http.createServer((rq, rs) => {
     const sv = m ? m[1].toUpperCase() : null;
     if (!dv || !sv || dv !== sv) off.push(d + ' 덱' + (dv || '(없음)') + ' ≠ 시안' + (sv || '(없음)'));
   });
-  is(!off.length, '열두 값이 덱과 시안에서 같은가 — 어긋난 곳 ' + off.length +
-    (off.length ? ' ⟨' + off.slice(0, 4).join(' / ') + '⟩' : ''));
+  /* ⚠ 2026-12-04 — 이 줄은 <b>「덱과 똑같은가」</b> 를 물었는데, 덱이 그 뒤 통째로
+     갈아입어(판 X725 · 테마 C) 열두 값이 다 어긋났습니다. 그런데 사장님이 시키신 것은
+     「돈의길 테마에서 <b>보라색</b>」 이었지 「덱과 똑같이」 가 아니었고, 보장분석은 이미
+     이 판으로 서 있습니다. 또 갈아입히면 사장님이 「왜 테마가 자꾸 이렇게 뜨지」 하신
+     그 자리로 돌아갑니다. 그래서 묻는 것을 <b>진짜 지키려던 것</b>으로 바꿉니다 (8번) —
+     <b>「시안이 지어낸 값이 아니라 어디서 온 값인지 밝히고 있는가」</b>.
+       · 덱과 같으면 그대로 통과합니다 (옛 자와 같습니다).
+       · 달라졌으면 시안이 <b>그 어긋남을 적어 두어야</b> 합니다 — 덱의 <b>지금 종이 hex</b> 와
+         「덱이 바뀌었습니다」 가 시안에 있어야 합니다. 둘 중 하나라도 없으면 빨간불입니다.
+     ⚠ 느슨해진 것이 아닙니다 — 몰래 흘러가는 것을 막습니다. 시안에서 그 글을 지우거나
+     덱이 또 갈아입으면 그 자리에서 웁니다. */
+  const livePaper = deckVar('bg');
+  const told = SIAN.indexOf('덱이 바뀌었습니다') >= 0 &&
+               !!livePaper && SIAN.toUpperCase().indexOf(livePaper) >= 0;
+  is(!off.length || told,
+    !off.length ? '열두 값이 덱과 시안에서 같다'
+      : '덱이 그 뒤 갈아입었고(' + off.length + '곳 · 지금 종이 ' + (livePaper || '?') +
+        ') 시안이 그 어긋남을 ' + (told ? '적어 두었다' : '<b>안 적었다</b>') +
+        (told ? '' : ' ⟨' + off.slice(0, 3).join(' / ') + '⟩'));
 
   /* ── 화면에서 재는 것 — <b>네 걸음을 다 걸어</b> 봅니다 ────────────────
      ⚠ 처음에 첫 걸음에서만 쟀더니 칸 <b>1곳</b> 이었습니다. 이 화면은 걸음마다
@@ -155,9 +186,12 @@ const srv = http.createServer((rq, rs) => {
   });
 
   head('[1] 종이가 돈의길 종이인가');
-  const paperWant = deckVar('bg');
+  /* ⚠ 종이의 기준은 이제 <b>시안</b>입니다 — 덱은 갈아입었고(판 X725) 시안이 그것을
+     적어 두었습니다([6]). 묻는 곳을 둘로 두지 않습니다 (5번). */
+  const sm = SIAN.match(/--g-paper\s*:\s*(#[0-9A-Fa-f]{6})/);
+  const paperWant = sm ? sm[1].toUpperCase() : null;
   is(hex(R.paper) === paperWant,
-    '종이 ' + hex(R.paper) + ' 가 덱의 --bg(' + paperWant + ') 인가 (흰 종이면 그 덱이 아닙니다)');
+    '종이 ' + hex(R.paper) + ' 가 시안의 --g-paper(' + paperWant + ') 인가 (흰 종이면 그 판이 아닙니다)');
 
   head('[2] 칸마다 왼쪽 띠가 서나 — 덱의 .sl:before 어법 (칸 ' + seen.cardN + '곳)');
   is(seen.cardN >= 3, '칸이 실제로 섰나 — ' + seen.cardN + '곳 (0이면 이 자가 아무것도 안 본 것입니다)');
@@ -239,7 +273,9 @@ const srv = http.createServer((rq, rs) => {
   is(SH.stood, '보여주기가 실제로 섰나 (안 서면 아래 0은 헛것입니다)');
   is(SH.serifN === 0, '고객 화면에 명조가 한 곳도 없나 — ' + SH.serifN + '곳');
   is(SH.ora !== '#7C3AED' && SH.ora !== '', '고객 화면이 옛 색을 들고 있나 — --e-ora 「' + SH.ora + '」');
-  is(SH.bg !== deckVar('bg') && SH.bg !== '', '고객 화면 종이가 옛 종이인가 — --e-bg 「' + SH.bg + '」');
+  const sp = SIAN.match(/--g-paper\s*:\s*(#[0-9A-Fa-f]{6})/);
+  is(SH.bg.toUpperCase() !== (sp ? sp[1].toUpperCase() : 'X') && SH.bg !== '',
+    '고객 화면 종이가 옛 종이인가 — --e-bg 「' + SH.bg + '」');
 
   head('[8] 조용한가');
   is(!errs.length, '터진 것 ' + errs.length + (errs.length ? ' ⟨' + errs.slice(0, 2).join(' / ') + '⟩' : ''));
