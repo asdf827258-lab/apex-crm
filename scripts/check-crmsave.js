@@ -16,7 +16,8 @@
      [4] CRM 알림(토스트)은 사라진 뒤에도 투명하게 남아 있으니 <b>누름을 가로채지 않는다</b>
      [5] 콘솔 에러 0건
      [6] 칸 — 「동네·상세위치」 적는 칸이 「📍 주소로 찾기」 에 밀려 찌그러지지 않는다
-     [7] 창이 열린 동안 뜬 알림이 저장 · 취소 단추를 눈으로도 안 가린다                                                                       */
+     [7] 창이 열린 동안 뜬 알림이 저장 · 취소 단추를 눈으로도 안 가린다
+     [8] ✏️ 오늘에서 바로 고치기(판 X734) — 오늘 이름 → 오늘 위에 CRM 그분 창 · 고쳐 저장 · 통화 저장 · 닫으면 오늘로 · 없는 분은 예전 빠른 창                                                                       */
 const { chromium } = require('playwright');
 const CLK = require('./lib-clock.js');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -48,6 +49,32 @@ ${winRule}</style></head>
 <body class="crm-mode"><div id="crmScreen"><iframe id="crmFrame" class="fin-frame" src="/db-crm.html?v=t"></iframe>
 <div class="fin-float"><button class="ff-back">← 워크스페이스</button><button class="ff-ico">🧠</button><button class="ff-ico">📖</button><button class="ff-ico">↺</button><button class="ff-ico">↗</button></div></div>
 <button id="osGuideFab">?</button><button id="osVaFab">🎙</button></body></html>`;
+
+/* ── ✏️ 오늘 위 홀로 창(판 X734) — 부모는 <b>app/index.html 의 crmSoloOpen · crmSoloDone · crmSoloEnd 를 그대로</b> 떼어 씁니다 ──
+   오늘 화면 자리에는 견본 판(#homeApp)을 둡니다. 그 밖의 부모 함수는 세는 견본입니다. */
+const SOLO_JS = (() => { const i = APP.indexOf('var CSOLO='), j = APP.indexOf('/* 이미 떠 있는 CRM 에게', i); return i > 0 && j > i ? APP.slice(i, j) : ''; })();
+is(SOLO_JS.length > 500, '오늘 위 홀로 창 함수(crmSoloOpen · crmSoloDone · crmSoloEnd)를 app/index.html 에서 읽었다');
+const SOLO_CSS = APP.split(/\r?\n/).filter(l => /^body\.crm-solo /.test(l)).join('\n');
+const WRAP2 = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{--r-pill:999px;--primary:#1A56DB;--t-hero2:#1A56DB;--t2:20px;--shadow-md:none;--shadow-lg:none}
+body{margin:0;font-family:sans-serif}${STATIC.join('\n')}
+#osGuideFab{${fabInline}}${guideBottom}${vaCss}
+@media(max-width:1100px){${narrowM ? narrowM[1] + narrowM[2] : ''}}
+${winRule}
+${SOLO_CSS}
+#homeApp{padding:24px;background:#F2F4F6;min-height:100vh;box-sizing:border-box}#homeApp h1{margin:0 0 14px}
+#homeApp .row{display:block;margin:10px 0;padding:14px;border-radius:12px;background:#fff;border:0;font-size:17px;font-weight:700;width:300px;text-align:left}</style></head>
+<body><div class="app" id="homeApp"><h1>☀️ 오늘</h1><p>견본 오늘 화면 — 이 위에 CRM 창이 떠야 합니다</p>
+<button class="row" id="nmBtn" onclick="crmSoloOpen('d2')">🎯 홍길순님 · 미접촉</button><button class="row" id="nmBad" onclick="crmSoloOpen('zz')">❓ CRM 에 없는 분</button></div>
+<div id="crmScreen"><iframe id="crmFrame" class="fin-frame" src="/db-crm.html?v=t"></iframe>
+<div class="fin-float"><button class="ff-back">← 워크스페이스</button></div></div>
+<button id="osGuideFab">?</button><button id="osVaFab">🎙</button>
+<script>var $=function(i){return document.getElementById(i)};function mountCrm(){}
+window.TOASTS=[];function toast(m){TOASTS.push(m)}
+window.CSH=[];function cshOpen(a,b){CSH.push(b)}
+var AR={loaded:true,busy:''};window.LOADS=0;function arLoad(){LOADS++;AR.loaded=false;AR.busy='load';setTimeout(function(){AR.loaded=true;AR.busy=''},300)}
+window.PAINTS=0;function hdbPaint(){PAINTS++}
+${SOLO_JS.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 
 /* ── 견본 서버(supabase-js 대신) — 쓴 것은 window.__W__ 에 남깁니다 ── */
 const STUB = `(function(){
@@ -93,6 +120,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
   const server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
     if (u === '/__wrap.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(WRAP); }
+    if (u === '/__solo.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(WRAP2); }
     const f = path.join(ROOT, u === '/' ? 'index.html' : u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': (MIME[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' });
@@ -205,6 +233,95 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(!(await page.evaluate(() => document.body.classList.contains('crm-win'))), '[3] 저장해 창이 닫히니 표가 떨어졌다(떠 있는 단추가 돌아온다)');
 
     is(hardErr(errs).length === 0, '[5] 콘솔 에러 0건' + (hardErr(errs).length ? ' — ' + hardErr(errs).slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+
+  /* ══ [8] ✏️ 오늘에서 바로 고치기 — 이름을 누르면 오늘 위에 DB 통합 CRM 그분 창 · 저장하면 서버에 · 닫히면 오늘로 ══ */
+  for (const [w, h, label] of [[1280, 800, '넓은 화면(옆창)'], [390, 844, '폰']]) {
+    head(`[8] [${w}×${h}] 오늘에서 바로 고치기 — ${label}`);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
+    await CLK.pin(ctx);
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(String(e && e.message || e)));
+    page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await page.route('**://**', r => {   /* 바깥은 끊습니다(check-netblock) */
+      const u = r.request().url();
+      if (/supabase-js/.test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB });
+      if (u.startsWith(BASE)) return r.continue();
+      return r.abort();
+    });
+    await page.goto(BASE + '/__solo.html');
+    const fh = await page.waitForSelector('#crmFrame', { state: 'attached' }); const fr = await fh.contentFrame();
+    await fr.waitForFunction(() => document.querySelector('#dbBody .cus-open') && typeof window.apexCrmSolo === 'function', null, { timeout: 20000 });
+    const shown = sel => page.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }, sel);
+    is(!(await shown('#crmScreen')) && (await shown('#osGuideFab')), '처음엔 오늘 화면만 — CRM 틀은 숨어 있고 ? 는 떠 있다');
+
+    await page.click('#nmBtn');
+    await page.waitForFunction(() => document.body.classList.contains('crm-solo'), null, { timeout: 8000 }).catch(() => {});
+    const st = await fr.evaluate(() => ({ solo: document.documentElement.classList.contains('cs-solo'), app: getComputedStyle(document.querySelector('.app')).visibility,
+      open: [...document.querySelectorAll('.modal.open')].map(m => m.id), nm: (document.getElementById('customerName') || {}).value }));
+    is(await page.evaluate(() => document.body.classList.contains('crm-solo')) && (await shown('#crmScreen')) && (await shown('#homeApp')),
+      '[8] 이름을 누르니 오늘 화면은 그대로 두고 그 위에 CRM 틀이 덮였다(화면을 안 옮김)');
+    is(st.solo && st.app === 'hidden' && st.open.join() === 'dbModal' && st.nm === '홍길순', '[8] 틀 안은 CRM 명단 · 메뉴를 감추고 홍길순님 ✏️ 고치기 창 하나만 — ' + JSON.stringify(st));
+    is(!(await shown('#osGuideFab')) && !(await shown('#osVaFab')), '[8] 창이 떠 있는 동안 ? · 🎙 는 감춰졌다');
+    const see = await page.evaluate(() => getComputedStyle(document.querySelector('#crmScreen')).backgroundColor);
+    is(/rgba\(0, 0, 0, 0\)|transparent/.test(see), '[8] 덮개 바탕이 투명 — 뒤의 오늘 화면이 비쳐 보인다(' + see + ')');
+    if (shotDir) await page.screenshot({ path: path.join(shotDir, `solo_${w}.png`) });
+
+    /* 고쳐서 저장 — 손으로 고치는 칸 셋(연락처 · 지역 · 비고) */
+    await fr.fill('#phone', '010-1234-0002'); await fr.fill('#region', '여수'); await fr.fill('#dbMemo', '오늘에서 고침 — 저녁에 통화');
+    const fb = await fh.boundingBox();
+    const sv = await fr.evaluate(() => { const b = document.querySelector('#dbModal button[onclick*="saveDb"]'); b.scrollIntoView({ block: 'nearest' }); const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
+    const topIs = await page.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y); return t && t.id; }, [fb.x + sv.x, fb.y + sv.y]);
+    is(topIs === 'crmFrame', '[8] 「저장」 자리 맨 위가 CRM 틀(가리는 것 없음)');
+    const n0 = await fr.evaluate(() => window.__W__.length);
+    await page.mouse.click(fb.x + sv.x, fb.y + sv.y);
+    await fr.waitForFunction(n => window.__W__.length > n, n0, { timeout: 5000 }).catch(() => {});
+    const wd = await fr.evaluate(n => window.__W__.slice(n).filter(x => x.t === 'dbs' && x.op === 'update' && x.p && 'customer_name' in x.p), n0);
+    is(wd.length === 1 && wd[0].p.phone === '010-1234-0002' && wd[0].p.region === '여수' && wd[0].p.memo === '오늘에서 고침 — 저녁에 통화' && wd[0].p.customer_name === '홍길순',
+      '[8] 마우스로 저장 → dbs 에 연락처 · 지역 · 비고가 그대로 들어갔다(이름은 그대로)');
+    await page.waitForFunction(() => !document.body.classList.contains('crm-solo'), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => window.PAINTS > 0, null, { timeout: 5000 }).catch(() => {});
+    is(!(await shown('#crmScreen')) && (await shown('#osGuideFab')), '[8] 저장하니 덮개가 걷히고 오늘 화면 · ? 가 돌아왔다');
+    is(await page.evaluate(() => window.LOADS >= 1 && window.PAINTS >= 1), '[8] 오늘 숫자를 서버에서 다시 읽고(arLoad) 오늘을 다시 그렸다(hdbPaint)');
+
+    /* ✕ 로 닫기 — 저장 없이 */
+    await page.click('#nmBtn');
+    await page.waitForFunction(() => document.body.classList.contains('crm-solo'), null, { timeout: 8000 }).catch(() => {});
+    const n1 = await fr.evaluate(() => window.__W__.length);
+    await fr.click('#dbModal .cs-x');
+    await page.waitForFunction(() => !document.body.classList.contains('crm-solo'), null, { timeout: 5000 }).catch(() => {});
+    is(!(await page.evaluate(() => document.body.classList.contains('crm-solo'))) && (await fr.evaluate(n => window.__W__.length === n, n1)), '[8] ✕ 로 닫으면 저장 없이 오늘로 돌아온다');
+
+    /* 📞 통화 칸 → 통화 저장 → (다음 한 분이 뜨면) 바깥을 눌러 닫기 */
+    await page.click('#nmBtn');
+    await page.waitForFunction(() => document.body.classList.contains('crm-solo'), null, { timeout: 8000 }).catch(() => {});
+    await fr.evaluate(() => apexCsTab('call'));
+    await fr.waitForFunction(() => document.getElementById('callModal').classList.contains('open'));
+    is(await page.evaluate(() => document.body.classList.contains('crm-solo')), '[8] 📞 통화 칸으로 바꿔도 오늘 위 창은 그대로');
+    await fr.fill('#callMemo', '오늘에서 통화 남김');
+    const n2 = await fr.evaluate(() => window.__W__.length);
+    const cb = await fr.evaluate(() => { const b = document.querySelector('#callModal button[onclick*="saveCall"]'); b.scrollIntoView({ block: 'nearest' }); const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
+    await page.mouse.click(fb.x + cb.x, fb.y + cb.y);
+    await fr.waitForFunction(n => window.__W__.some((x, i) => i >= n && x.t === 'calls' && x.op === 'insert'), n2, { timeout: 5000 }).catch(() => {});
+    const wc = await fr.evaluate(n => window.__W__.slice(n).filter(x => x.t === 'calls' && x.op === 'insert'), n2);
+    is(wc.length === 1 && wc[0].p.db_id === 'd2' && wc[0].p.memo === '오늘에서 통화 남김', '[8] 오늘 위 창에서 통화 저장 → calls 에 홍길순님 한 줄');
+    await page.waitForFunction(() => !document.body.classList.contains('crm-solo'), null, { timeout: 5000 }).catch(() => {});
+    await new Promise(r => setTimeout(r, 900));   /* 저장 뒤 서버를 다시 읽고 나서 「다음 한 분」 이 뜨던 자리 — 그 뒤까지 기다려 봅니다 */
+    is(!(await page.evaluate(() => document.body.classList.contains('crm-solo'))) && (await fr.evaluate(() => !document.querySelector('.modal.open'))),
+      '[8] 통화를 저장하면 오늘로 돌아오고, 감춰진 틀 안에 「다음 한 분」 창이 남지 않는다');
+    /* 바깥(흐린 자리)을 누르면 닫힌다 */
+    await page.click('#nmBtn');
+    await page.waitForFunction(() => document.body.classList.contains('crm-solo'), null, { timeout: 8000 }).catch(() => {});
+    await page.mouse.click(8, 8);
+    await page.waitForFunction(() => !document.body.classList.contains('crm-solo'), null, { timeout: 5000 }).catch(() => {});
+    is(!(await page.evaluate(() => document.body.classList.contains('crm-solo'))) && (await fr.evaluate(() => !document.querySelector('.modal.open'))), '[8] 바깥(흐린 자리)을 누르면 닫히고 오늘로');
+
+    /* CRM 에 없는 분 → 예전 빠른 창으로 */
+    await page.click('#nmBad');
+    await page.waitForFunction(() => window.CSH.indexOf('zz') >= 0, null, { timeout: 5000 }).catch(() => {});
+    is((await page.evaluate(() => window.CSH.indexOf('zz') >= 0)) && !(await page.evaluate(() => document.body.classList.contains('crm-solo'))), '[8] CRM 에 없는 줄이면 막히지 않고 예전 빠른 창(cshOpen)으로');
+    is(hardErr(errs).length === 0, '[8] 콘솔 에러 0건' + (hardErr(errs).length ? ' — ' + hardErr(errs).slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
   await browser.close(); server.close();

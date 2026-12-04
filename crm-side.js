@@ -57,8 +57,15 @@
       '.cs-tabs button{flex:none;height:44px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#6B7684;border-bottom:2.5px solid transparent;cursor:pointer}',
       '.cs-tabs button.on{color:#191F28;border-color:#191F28}',
       '.modal.cs .modal-head{display:none}',
+      /* 판 X734 — 폰(가운데 창)에서는 칸이 길어 「저장」 이 창 맨 아래로 밀려 내려가야 보였습니다 → 단추 줄을 창 바닥에 붙박음 */
+      '.modal.cs .modal-foot{position:sticky;bottom:0;background:#fff;z-index:2}',
       /* 🙈 판 X734 — 창이 열린 동안 알림은 <b>저장 · 취소 단추에서 먼 위쪽</b>으로 비킵니다(가운데 창은 단추 줄이 화면 어디든 올 수 있어 아래는 다 위험 — 재어 보니 96px 띄워도 겹침). 누름은 원래 안 가로챕니다(db-crm .toast) */
       'body.cs-win .toast{top:16px;bottom:auto}',
+      /* ✏️ 판 X734 — 홀로 창(오늘 화면 위): CRM 화면은 감추고 바탕은 비쳐 보이게 · 흐림은 한 겹만(몸에) */
+      'html.cs-solo{background:transparent!important}',
+      'html.cs-solo body{background:rgba(10,16,24,.38)!important}',
+      'html.cs-solo .app{visibility:hidden}',
+      'html.cs-solo .modal.open{background:transparent}',
       '@media(min-width:' + MIN + 'px){',
       'body.cside .main{margin-right:460px}',
       'body.cside .modal.cs{inset:0 0 0 auto;width:460px;background:transparent;padding:0;align-items:stretch;justify-content:flex-end;pointer-events:none;z-index:90}',
@@ -146,11 +153,16 @@
   D.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('#dbBody .cus-open') : null; if (!b) return;
     var mm = /cusOpen\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!mm) return;
-    /* 👥 판 X609 — 고객 한 경로 ③: 앱 안이면 <b>앱의 고객 창 하나</b>로(부모 cshOpen — 이어진 분은 고객 창 · 아직이면 빠른 창).
-       부모가 그 배정 줄을 아직 못 읽었거나 앱 밖(단독 CRM)이면 아래 옆창 그대로. */
-    var P = app(mm[1]);
-    if (P) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); try { P.cshOpen('', mm[1]); } catch (e0) {} return; }
-    var d = find(mm[1]); if (!can(d)) return;
+    /* ✏️ 판 X734 — 사장님 말씀 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고」: <b>내 고객이면 앱 안에서도</b>
+       이 CRM 의 ✏️ 고치기 옆창으로 엽니다(예전 판 X609 는 앱 안이면 부모 빠른 창으로 보냈는데, 거기서는 단계밖에 못 고쳤습니다).
+       이어진 분의 고객 365일은 옆창 위 「📇 고객 365일 ↗」 칸 그대로입니다.
+       👥 판 X609 — <b>내 고객이 아니면</b>(고칠 수 없으면) 앱 안에서는 예전처럼 앱의 고객 창(부모 cshOpen). */
+    var d = find(mm[1]);
+    if (!can(d)) {
+      var P = app(mm[1]);
+      if (P) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); try { P.cshOpen('', mm[1]); } catch (e0) {} }
+      return;
+    }
     ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
     W.openDb(mm[1]);
   }, true);
@@ -182,8 +194,50 @@
     D.body.classList.toggle('cs-win', !!on); css();   /* 이 틀 안의 표 — 알림 자리만 바꿉니다 */
     T(function () { var P = W.parent; if (P && P !== W && P.document && P.document.body) P.document.body.classList.toggle('crm-win', !!on); });
   }
+  /* ✏️ 판 X734 — <b>오늘에서 바로 고치기</b> (홀로 창 · cs-solo)
+     사장님 말씀 (2026-11-27) 「고객 이름 … 클릭하면 고객 메뉴로 들어가지는거 같은데, 이분 CRM으로 들어가서 수정할수 있도록」
+       → (2026-12-04) 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」
+     ⚠ 재어 보니 오늘 화면 이름 → 빠른 창(단계만 · 통화 결과 다섯)이라 연락처 · 지역 · 비고 · 목표 계약금액 · 더한 칸은
+       오늘에서 못 고쳤습니다.
+     ★ 그래서 앱(부모)이 이 틀을 <b>오늘 화면 위에 투명하게</b> 띄우고 apexCrmSolo(id) 를 부르면, CRM 화면(명단 · 메뉴)은
+       감추고 <b>그분 창 하나만</b> 섭니다 — 위의 옆창 그대로(✏️ 고치기 · 📞 통화 · 📇 고객 한 장). 저장은 있던 saveDb · saveCall.
+     ★ 창이 다 닫히면(저장 · ✕ · 바깥 누름 · Esc) 홀로 창을 끝내고 부모에게 apexCrmSoloDone 으로 알립니다 —
+       부모는 덮개를 걷고 오늘 숫자를 다시 읽습니다. 화면을 옮기지 않습니다. */
+  var SOLO = false;
+  function soloEnd() {
+    if (!SOLO) return; SOLO = false;
+    D.documentElement.classList.remove('cs-solo');
+    T(function () { var P = W.parent; if (P && P !== W && typeof P.crmSoloDone === 'function') P.crmSoloDone(); });
+  }
+  W.apexCrmSolo = function (id, tab) {
+    var d = find(id); if (!d) return false;
+    css(); SOLO = true; D.documentElement.classList.add('cs-solo');
+    tab = MD[tab] ? tab : (can(d) ? 'edit' : 'call');
+    W[{ edit: 'openDb', call: 'openCall', card: 'cusOpen' }[tab]](id);
+    if (!winOpen()) { SOLO = false; D.documentElement.classList.remove('cs-solo'); return false; }
+    return true;
+  };
+  /* 오늘 위 창에서 통화를 저장하면 「다음 한 분」(nxShow · CRM 명단에서 이어 거는 흐름)은 <b>안 띄웁니다</b> —
+     저장하면 창이 닫히고(오늘로 돌아감) 서버를 다시 읽은 <b>뒤에</b> 그 창이 떠서, 감춰진 틀 안에 남아 있었습니다
+     (점검 [8] 이 잡음). 오늘에는 오늘의 다음 분이 있습니다. CRM 화면에서 저장할 때는 예전 그대로 뜹니다. */
+  var NX_SKIP = false;
+  if (typeof W.saveCall === 'function') { var oSC = W.saveCall; W.saveCall = function () { NX_SKIP = SOLO; return oSC.apply(this, arguments); }; }
+  if (typeof W.nxShow === 'function') { var oNx = W.nxShow; W.nxShow = function () { if (NX_SKIP) { NX_SKIP = false; return; } return oNx.apply(this, arguments); }; }
+  /* 부모가 다른 화면으로 가면(go) 열린 창을 닫습니다 — 덮개만 걷히고 창이 남으면 다음에 CRM 을 열 때 엉뚱한 창이 섭니다 */
+  W.apexCrmSoloEnd = function () {
+    if (!SOLO) return;
+    [].forEach.call(D.querySelectorAll('.modal.open'), function (m) { T(function () { W.closeModal(m.id); }); m.classList.remove('open'); });
+    soloEnd();
+  };
+  /* 홀로 창에서는 바깥(흐린 자리)을 누르면 닫습니다 — 시트와 같은 손버릇 */
+  D.addEventListener('click', function (ev) {
+    if (!SOLO) return; var t = ev.target;
+    if (t === D.body || t === D.documentElement || (t && t.classList && t.classList.contains('modal') && t.classList.contains('open'))) {
+      [].forEach.call(D.querySelectorAll('.modal.open'), function (m) { T(function () { W.closeModal(m.id); }); });
+    }
+  });
   T(function () {
-    var last = null, tick = function () { var on = winOpen(); if (on !== last) { last = on; winTell(on); } };
+    var last = null, tick = function () { var on = winOpen(); if (on !== last) { last = on; winTell(on); } if (!on && SOLO) soloEnd(); };
     new W.MutationObserver(tick).observe(D.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     tick();
     /* 틀을 새로 읽거나 닫을 때 표가 남지 않게 — 남으면 「?」 가 CRM 에서 영영 안 보입니다 */
