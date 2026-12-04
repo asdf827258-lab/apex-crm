@@ -70,7 +70,7 @@ var APEX_ICON = {
   heart:  '<path d="M12 19.6S4.4 15.2 4.4 9.9a4 4 0 0 1 7.6-1.8 4 4 0 0 1 7.6 1.8c0 5.3-7.6 9.7-7.6 9.7z"/>',
   stetho: '<path d="M6.4 4v4.4a3.6 3.6 0 0 0 7.2 0V4"/><path d="M6.4 4H4.8M13.6 4h1.6"/><path d="M10 12v2.6a4.4 4.4 0 0 0 8.8 0v-1.2"/><circle cx="18.8" cy="11.6" r="2"/>',
   cap:    '<path d="M2.8 9 12 5l9.2 4-9.2 4z"/><path d="M6.6 11.2v4.2c0 1.6 2.4 2.8 5.4 2.8s5.4-1.2 5.4-2.8v-4.2"/>',
-  brain:  '<path d="M9.6 4.6A3 3 0 0 0 6.8 8a3 3 0 0 0-1.6 5.2A3.2 3.2 0 0 0 7 19a2.8 2.8 0 0 0 2.6 0V4.6z"/><path d="M14.4 4.6A3 3 0 0 1 17.2 8a3 3 0 0 1 1.6 5.2A3.2 3.2 0 0 1 17 19a2.8 2.8 0 0 1-2.6 0V4.6z"/><path d="M12 4.4v15.4"/>',
+  brain:  '<path d="M11.4 4.3a3 3 0 0 0-4.9 1.9 2.9 2.9 0 0 0-1.9 4.4 3 3 0 0 0 .5 4.6 2.9 2.9 0 0 0 4.3 3 2.4 2.4 0 0 0 2-1.3"/><path d="M12.6 4.3a3 3 0 0 1 4.9 1.9 2.9 2.9 0 0 1 1.9 4.4 3 3 0 0 1-.5 4.6 2.9 2.9 0 0 1-4.3 3 2.4 2.4 0 0 1-2-1.3"/><path d="M12 4.6v12.3"/><path d="M8.4 9.4c1 .5 2 .4 2.8-.3M15.6 9.4c-1 .5-2 .4-2.8-.3"/>',
   robot:  '<rect x="4.4" y="7.6" width="15.2" height="11" rx="2.6"/><path d="M12 4v3.6"/><circle cx="12" cy="3.2" r="1"/><path d="M9.2 12.2h.01M14.8 12.2h.01"/><path d="M9.8 15.6h4.4"/>',
   /* 설정·열쇠 */
   gear:   '<circle cx="12" cy="12" r="3"/><path d="M19.2 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-2.7-1.2l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0-1.1-2.7h-.2a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.2-2.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 2.7 1.2l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
@@ -98,7 +98,51 @@ var APEX_ICON = {
   ruler:  '<rect x="2.6" y="8.6" width="18.8" height="6.8" rx="1.8" transform="rotate(-45 12 12)"/><path d="M9.2 7.4 10.8 9M12 10.2l1.6 1.6M14.8 13l1.6 1.6"/>',
   thread: '<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8c-2.6 2.6-2.6 13.8 0 16.4"/><path d="M9.4 5.6c3.6 2.2 3.6 10.6 0 12.8"/>',
   building:'<rect x="4.6" y="3.6" width="14.8" height="17" rx="2"/><path d="M8.4 7.4h2M13.6 7.4h2M8.4 11.2h2M13.6 11.2h2M10.4 20.6v-4.2h3.2v4.2"/>',
-  temple: '<path d="M3.4 9.6 12 4.4l8.6 5.2"/><path d="M4.6 20.4h14.8"/><path d="M7 9.6v10.8M12 9.6v10.8M17 9.6v10.8"/>'
+  temple: '<path d="M3.4 9.6 12 4.4l8.6 5.2"/><path d="M4.6 20.4h14.8"/><path d="M7 9.6v10.8M12 9.6v10.8M17 9.6v10.8"/>',
+  /* ══ 🖊 판 X719 에서 보탠 그림 스물일곱 ══════════════════════════════
+     사장님 말씀 (2026-12-04) 「<b>이 테마 자체를 벗어날수가 없니 색깔만 그러고</b>,
+     <b>토스 아이콘과 글씨처럼</b> 숫자부터 하나도 빠지지 않고 체크해줘」.
+     ⚠ 보장분석 화면에 색 이모지 <b>654개</b>(74가지)가 떠 있었습니다. 그 가운데
+       464개는 이 표에 <b>이미</b> 있었고, <b>190개(36가지)</b>가 없었습니다.
+       그 36 중 아홉은 <b>이미 있는 그림</b>을 가리키면 되고(아래 표), 나머지
+       스물일곱을 여기 그렸습니다.
+     ★ 나머지와 <b>같은 결</b>입니다 — 24×24 · fill 없음 · stroke 1.8 · 둥근 끝.
+       그래야 한 벌로 보이고, 색은 currentColor 라 테마를 따라옵니다.
+     ★ 밖에서 받은 그림은 <b>한 장도 없습니다</b> (9번).                      */
+  printer:'<path d="M7 9.4V4.2h10v5.2"/><rect x="3.4" y="9.4" width="17.2" height="7.4" rx="1.8"/><path d="M7 14.2h10v5.6H7z"/><circle cx="17.4" cy="12.4" r=".7" fill="currentColor" stroke="none"/>',
+  dove:   '<path d="M3.6 12.6c3.4-.6 5.6-2.4 7-5 .9 2.5 2.6 4 5 4.6 1.9.5 3.4-.2 4.8-1.6-.2 4.6-3 8.2-7.4 9-3.4.6-6.4-1-8-3.8"/><path d="M10.6 7.6 9 4.8"/><circle cx="16.2" cy="9" r=".7" fill="currentColor" stroke="none"/>',
+  ribbon: '<path d="M8.2 20.8 14.4 7.6"/><path d="M15.8 20.8 9.6 7.6"/><path d="M12 3.4a3.4 3.4 0 0 0-3.1 4.8l1.5 3.2a1.8 1.8 0 0 0 3.2 0l1.5-3.2A3.4 3.4 0 0 0 12 3.4Z"/>',
+  drop:   '<path d="M12 3.4c3.2 4.1 5 6.9 5 8.9a5 5 0 0 1-10 0c0-2 1.8-4.8 5-8.9Z"/><path d="M9.4 12.6a2.6 2.6 0 0 0 2.6 2.6"/>',
+  bone:   '<path d="M7.8 16.2 16 8"/><path d="M5.2 14.6a2.4 2.4 0 1 1 3-3 2.4 2.4 0 1 1 .5 3.5 2.4 2.4 0 1 1-3.5-.5Z"/><path d="M18.8 9.4a2.4 2.4 0 1 0-3 3 2.4 2.4 0 1 0-.5-3.5 2.4 2.4 0 1 0 3.5.5Z"/>',
+  broom:  '<path d="M14.6 4.2 9 9.8"/><path d="m7.2 8 4.4 4.4-5 5a3 3 0 0 1-4.3-4.3Z" /><path d="m13.4 11.2 6.4-6.4"/><path d="M16.6 20.2c2.6-1 4.2-3 4.6-5.8"/>',
+  dot:    '<circle cx="12" cy="12" r="6.6" fill="currentColor" stroke="none"/>',
+  muscle: '<path d="M3.6 18.8c-.4-3.2.8-5.6 3.4-7.2 1.1-.7 1.7-1.7 1.8-3l.2-3.2"/><path d="M9 5.4c2.4.4 3.8 1.7 4 3.9 2.6-.6 4.6.3 5.8 2.6 1.2 2.4.7 4.7-1.5 7"/><path d="M17.3 18.9c-1.6 1.2-3.5 1.8-5.7 1.8-3 0-5.6-.6-8-1.9"/><path d="M9.6 11.6c1.4 1.3 3 1.9 4.9 1.8"/>',
+  ear:    '<path d="M7.4 9.6a4.6 4.6 0 1 1 9.2 0c0 2.4-1.2 3.4-2.4 4.4-1 .8-1.6 1.4-1.6 2.6a2 2 0 1 1-4 0"/><path d="M10.4 9.6a1.6 1.6 0 1 1 3.2 0"/><path d="M7.4 14.4v3.2a3.4 3.4 0 0 0 3.4 3.4"/>',
+  quest:  '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.8"/><circle cx="12" cy="16.6" r=".8" fill="currentColor" stroke="none"/>',
+  medal:  '<circle cx="12" cy="14.6" r="5.4"/><path d="m8.2 9.4-3-6h5l2.2 4M15.8 9.4l3-6h-5l-2.2 4"/><path d="m12 12.2.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2L9.1 14.3l2-.3Z"/>',
+  point:  '<path d="M9.6 11V5.6a1.8 1.8 0 1 1 3.6 0V11"/><path d="M13.2 11.6V9.8a1.6 1.6 0 1 1 3.2 0v1.8"/><path d="M16.4 12.2v-1a1.6 1.6 0 1 1 3.2 0v4.4c0 3.2-2.2 5.6-5.4 5.6h-1.6c-2.2 0-3.4-.8-4.6-2.6l-2.6-4a1.7 1.7 0 0 1 2.6-2.2l1.6 1.8"/>',
+  laptop: '<rect x="4" y="5" width="16" height="10.4" rx="1.8"/><path d="M2.4 18.6h19.2"/>',
+  smile:  '<circle cx="12" cy="12" r="8.6"/><path d="M8.8 14.2c1.8 1.8 4.6 1.8 6.4 0"/><circle cx="9.4" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.8" r=".9" fill="currentColor" stroke="none"/>',
+  masks:  '<path d="M3.4 6.8c3.4-.8 5.8-.8 7.6 0 .2 5-1 8-3.8 9-2.8-1-4-4-3.8-9Z"/><path d="M13 6.8c3.4-.8 5.8-.8 7.6 0 .2 5-1 8-3.8 9-2.8-1-4-4-3.8-9Z"/><path d="M5.6 9.8c.8.6 1.6.6 2.4 0M15.2 9.8c.8.6 1.6.6 2.4 0"/>',
+  star:   '<path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z"/>',
+  nope:   '<circle cx="12" cy="12" r="8.6"/><path d="m6.6 6.6 10.8 10.8"/>',
+  box:    '<path d="m12 3.6 8.4 4.2v8.4L12 20.4 3.6 16.2V7.8Z"/><path d="M3.6 7.8 12 12l8.4-4.2M12 12v8.4"/>',
+  stop:   '<path d="M8.6 3.4h6.8l5.2 5.2v6.8l-5.2 5.2H8.6l-5.2-5.2V8.6Z"/><path d="M8 12h8"/>',
+  purse:  '<path d="M4.4 8.6h15.2a1.8 1.8 0 0 1 1.8 1.8v7.4a1.8 1.8 0 0 1-1.8 1.8H4.4a1.8 1.8 0 0 1-1.8-1.8v-7.4a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M7.4 8.6V6.2a2 2 0 0 1 2-2h5.2a2 2 0 0 1 2 2v2.4"/><circle cx="16.6" cy="14.1" r="1.1"/>',
+  trendD: '<path d="m3.6 7.4 6 6.2 3.4-3.4 7.4 7.4"/><path d="M20.4 12.6v5h-5"/>',
+  dna:    '<path d="M7 3.4c0 4.6 10 5.4 10 8.6s-10 4-10 8.6"/><path d="M17 3.4c0 4.6-10 5.4-10 8.6s10 4 10 8.6"/><path d="M8.6 6.2h6.8M8.6 17.8h6.8M9.8 9.2h4.4M9.8 14.8h4.4"/>',
+  band:   '<rect x="2.6" y="8.6" width="18.8" height="6.8" rx="3.4" transform="rotate(-35 12 12)"/><path d="m8.6 8.6 6.8 6.8"/><path d="M10.6 11.4h.01M13.4 12.6h.01M11.4 13.6h.01M12.6 10.4h.01"/>',
+  ban:    '<circle cx="12" cy="12" r="8.6"/><path d="m5.9 5.9 12.2 12.2"/>',
+  scope:  '<path d="m3.2 13.4 4-6.4 4.6 2.8-4 6.4Z"/><path d="m11 9.2 2.8-4.6 4.6 2.8-2.8 4.6"/><path d="M15.6 13.4 20.6 9"/><path d="M8.4 16.6 10 21M5.6 21h8.8"/>',
+  speak:  '<path d="M3.6 7.6h6l5-3.2v15.2l-5-3.2h-6Z"/><path d="M17.6 9c1.4 1.8 1.4 4.2 0 6M20 6.6c2.4 3.1 2.4 7.7 0 10.8"/>',
+  mirror: '<ellipse cx="12" cy="9" rx="5.6" ry="6.4"/><path d="M12 15.4v5.2M9.4 20.6h5.2"/><path d="M9.6 6.4c-.8.7-1.2 1.6-1.2 2.6"/>',
+  /* 화살표 다섯 — 이것만은 <b>활자로 두면</b> 글꿃마다 길이와 굵기가
+     달라 줄 끝이 들칙날롱합니다. 나머지와 같은 선으로 그려 둡니다 (판 X719). */
+  arrR:   '<path d="M4.2 12h15.6"/><path d="m13.8 6 6 6-6 6"/>',
+  arrL:   '<path d="M19.8 12H4.2"/><path d="m10.2 6-6 6 6 6"/>',
+  caretD: '<path d="m6.4 9.4 5.6 5.6 5.6-5.6"/>',
+  caretU: '<path d="m6.4 14.6 5.6-5.6 5.6 5.6"/>',
+  caretR: '<path d="m9.4 6.4 5.6 5.6-5.6 5.6"/>'
 };
 
 /* ── 이모지 → 그림 ──────────────────────────────────────────────
@@ -120,7 +164,44 @@ var APEX_ICON_OF = {
   '🩺':'stethoscope','💉':'syringe','🌡️':'thermo','🎓':'cap','🧠':'brain','🤖':'robot',
   '⚙️':'gear','🔑':'key','🔗':'link','📤':'upload','📮':'mail','📸':'camera','🎬':'film',
   '🎯':'target','🌱':'sprout','🎣':'fish','☂️':'umbrella','⚡':'lightning',
-  '📰':'list','🔀':'swap','🧵':'thread','🥊':'target','🔪':'ruler'
+  '📰':'list','🔀':'swap','🧵':'thread','🥊':'target','🔪':'ruler',
+  /* ══ 🖊 판 X719 — 보장분석에 남아 있던 이모지 서른여섯 ═══════
+     ★ 아홉은 <b>이미 있는 그림</b>을 가리킵니다 — 뜻이 같으면 새로 안 그립니다 (5번).
+       📗→book · 🏥→building · 🛠→tools · 👤→user · 🛡→shield
+       📏→ruler · 🗂→folder · 🗺→map · 🗓→calendar
+     ★ 나머지 스물일곱은 위 표에 새로 그렸습니다.
+     ⚠ 🔵·🟢 는 <b>전·후를 가르는 점</b>입니다 — 같은 dot 그림을 쓰고 <b>색은
+       글자색(currentColor)이 정합니다.</b> 그래야 테마를 따라옵니다. 지금까지는
+       운영체제가 정한 파랑·초록이라 우리 색판 밖이었습니다.                  */
+  '🖨':'printer','🖨️':'printer','📗':'book','🏥':'building',
+  '🕊':'dove','🕊️':'dove','🎗':'ribbon','🎗️':'ribbon',
+  '🩸':'drop','🦴':'bone','🛠':'tools','🛠️':'tools',
+  '🧹':'broom','🔵':'dot','🟢':'dot','🟠':'dot','🔴':'dot',
+  '👤':'user','💪':'muscle','🛡':'shield','🛡️':'shield',
+  '📏':'ruler','👂':'ear','❓':'quest','❔':'quest',
+  '🥇':'medal','👉':'point','👈':'point','💻':'laptop',
+  '🙂':'smile','😊':'smile','🎭':'masks','⭐':'star',
+  '🙅':'nope','🚫':'ban','📦':'box','🗂':'folder','🗂️':'folder',
+  '⛔':'stop','🗺':'map','🗺️':'map','👛':'purse',
+  '🗓':'calendar','🗓️':'calendar','📉':'trendD',
+  '🧬':'dna','🩹':'band','🔭':'scope','🗣':'speak','🗣️':'speak',
+  '🪞':'mirror',
+  /* ══ 판 X719 · <b>색으로 뜨기도 하는 활자</b> ═══════════════════
+     ❤ ✏ ⚠ ⏳ ⚙ ⚕ ☝ ✔ ✖ ★ ↺ ↶ 는 활자처럼 보이지만, 운영체제에 따라
+     <b>색 이모지로 바뀜 뜨는</b> 글자들입니다(막히는 크롬북과 아이폰이 다릅니다).
+     그 자리에서만 테마가 깨집니다 — <b>그림으로 못 박아 둡니다.</b>
+     ★ 전부 <b>이미 그려진 그림</b>을 가리킵니다 — 새로 그린 것은 화살표 다섯뿐입니다.
+     ⚠ ①②③ 는 <b>그대로 둡니다</b> — 숫자이고 본문 글꿃로 려 단색으로 뜨며,
+       글자색을 따라갑니다. 그림으로 바꾸면 오히려 읽는 순서가 흐려집니다 (1번). */
+  '❤':'heart','❤️':'heart','♥':'heart',
+  '✏':'pen','✏️':'pen','✍':'pen','✍️':'pen',
+  '⚠':'warn','⚠️':'warn','⏳':'clock','⏱':'clock','⏱️':'clock',
+  '⚙':'gear','⚙️':'gear','⚕':'stetho','⚕️':'stetho',
+  '☝':'point','☝️':'point','✔':'check','✔️':'check',
+  '✖':'x','✖️':'x','✗':'x','✘':'x',
+  '★':'star','☆':'star','↺':'refresh','↶':'turn','↻':'refresh',
+  '→':'arrR','➡':'arrR','➡️':'arrR','←':'arrL','⬅':'arrL','⬅️':'arrL',
+  '▾':'caretD','▼':'caretD','▸':'caretR','▶':'caretR','▴':'caretU','▲':'caretU'
 };
 /* 긴 이름도 받습니다 — 표에 적은 이름이 길면 그림 이름이 안 맞을 수 있어서 */
 APEX_ICON.stethoscope = APEX_ICON.stetho;
@@ -255,6 +336,9 @@ function icoSlots(root){
   try { L = R.querySelectorAll(ICO_SLOT); } catch (x) { return 0; }
   for (i = 0; i < L.length; i++){
     e = L[i];
+    /* 판 X719 — <b>icoLead 가 이미 보던 그 문</b>을 여기서도 봅니다. 문이 한쪽에만
+       있으면 「고객 화면은 건드리지 않는다」 가 반만 지켜집니다 (5번). */
+    if (e.closest && e.closest('[data-noico]')) continue;
     if (e.firstElementChild) continue;                 /* 안에 칸이 있으면 그대로 */
     t = (e.textContent || '').replace(/\s/g, '');
     if (!t || t.length > 6) continue;                  /* 글이 섞인 자리는 그대로 */
@@ -297,10 +381,12 @@ function icoSlots(root){
      (약속은 그대로이고 보는 자리만 바꿨습니다 · 8번).                   */
 var ICO_LEAD_NO = { INPUT:1, TEXTAREA:1, OPTION:1, SELECT:1, SCRIPT:1, STYLE:1,
                     CODE:1, PRE:1, SVG:1, TITLE:1, IFRAME:1 };
-function icoLead(root){
+/* 본체가 보는 자리 — <b>여기 한 곳</b>에 적습니다 (5번) */
+var ICO_LEAD_SEL = '.tab-pane.on *, #sidebar *, #tabbar *, .t-top *, .os-ovl *';
+function icoLead(root, sel){
   var R = root || document, L, i, e, tn, m, k, sp, n = 0;
   if (!R || !R.querySelectorAll) return 0;
-  try { L = R.querySelectorAll('.tab-pane.on *, #sidebar *, #tabbar *, .t-top *, .os-ovl *'); }
+  try { L = R.querySelectorAll(sel || ICO_LEAD_SEL); }
   catch (x) { return 0; }
   for (i = 0; i < L.length; i++){
     e = L[i];
@@ -363,3 +449,113 @@ function icoWatch(){
 if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', function(){ icoWatch(); });
 else icoWatch();
+
+/* ══ 🖊 <b>따로 선 화면이 제 손으로 여는 문</b> (판 X719) ══════════════════
+   사장님 말씀 (2026-12-04) 「<b>이 테마 자체를 벗어날수가 없니 색깔만 그러고</b>,
+   <b>토스 아이콘과 글씨처럼</b> 숫자부터 하나도 빠지지 않고 체크해줘」.
+
+   ⚠ 재어 보니 보장분석 화면에 <b>색 이모지가 654개</b>(74가지) 떠 있었습니다.
+     이모지는 <b>운영체제 글꼴</b>로 뜹니다 — 색도 굵기도 우리가 못 바꿉니다.
+     그래서 색판을 아무리 갈아도 <b>같은 그림</b>이 뜨고, 테마를 못 벗어납니다.
+     그 654개 가운데 <b>464개는 이 파일에 이미 그려져</b> 있었는데, 보장분석이
+     이 문을 안 열어 쓰지 않고 있었습니다.
+
+   ⛔ <b>ICO_SWAP 은 안 건드립니다</b> — 판 X157 에 사장님이 「본체는 이모지
+     그대로」 라고 하셨습니다. 그 말씀은 <b>본체</b>에 대한 것입니다.
+   ⛔ <b>dynPane 문도 안 건드립니다</b> — 그 문은 본체인지 아닌지를 가릅니다.
+   ★ 그래서 세 번째 문을 <b>따로</b> 냅니다. 부르는 쪽이 <b>제 화면만</b> 가리킵니다.
+   ★ 고객에게 보여주는 자리는 <b>data-noico</b> 를 달아 두면 건너뜁니다 —
+     이미 있던 그 문을 씁니다. 새 장치를 안 만듭니다 (5번·6번).            */
+/* ══ 🖊 <b>글 가운데 박힌 이모지</b> (판 X719) ════════════════
+   icoLead 는 <b>앞머리 한 글자</b>만 봅니다(판 X155). 그래서 「②칸에서 『📄 KB
+   보장분석 PDF』를 올리거나」 처럼 <b>문장 안에 박힌</b> 것은 그대로 남습니다.
+   재어 보니 보장분석에 그런 것이 <b>67개</b> 있었습니다.
+   사장님 말씀 「<b>하나도 빠지지 않고</b> 체크해줘」 — 그것까지 바꿉니다.
+   ★ 바꾸는 것은 <b>표에 그림이 있는 것만</b>입니다 — 없으면 그대로 둡니다 (1번).
+   ★ <b>앞뒤 빈칸은 그대로</b> 둡니다 — 없애면 줄을 끕을 자리가 사라집니다.
+   ★ 글자 크기에 매어(1.05em) 그 줄과 같이 커집니다 — icoLead 와 같은 .ico-l 입니다.
+   ⚠ <b>입력칸·svg · data-noico 는 안 건드립니다.</b>
+   ⚠ 한 글토막에 여럿이면 <b>다</b> 바꿉니다 — 하나만 바꾸고 멈추면 그것이
+     사장님께서 말씀하신 「빠지는 것」이 됩니다.                                 */
+/* ⚠ 처음에 화살표 칸(U+2190~21FF)을 <b>빼먹어</b> → 85개가 그대로 남았습니다.
+   재어 보고 알았습니다 — 「다 바꿨다」 고 적을 뻔했습니다 (1번). */
+/* ⚠⚠ <b>보이지 않는 꼬리 글자(U+FE0F)</b> — ❤️ 처럼 두 글자로 된
+   이모지는 앞 글자만 그림으로 바뀜고 <b>꼬리가 글에 남아</b> 네모로 뗴습니다.
+   재어 보니 <b>17개</b>가 그렇게 남아 있었습니다 — 「다 바꿨다」 고 말했는데
+   아니었습니다 (1번). 꼬리를 <b>앞 글자와 한 번에</b> 집고, 홀로 남은 꼬리는
+   <b>지우게</b> 했습니다 — 홀로 있는 꼬리는 바꿀 글자가 없어 뜻이 없습니다. */
+var ICO_TXT_RE = /(?:[\u2190-\u21FF\u231A-\u23FA\u25AA-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?|\uFE0F/g;
+function icoText(root, sel){
+  var R = root || document, L, i, n = 0;
+  if (!R || !R.querySelectorAll) return 0;
+  try { L = R.querySelectorAll(sel || ICO_LEAD_SEL); } catch (x) { return 0; }
+  for (i = 0; i < L.length; i++) n += icoTextOne(L[i]);
+  return n;
+}
+function icoTextOne(e){
+  if (!e || ICO_LEAD_NO[e.tagName]) return 0;
+  if (e.namespaceURI && e.namespaceURI.indexOf('svg') >= 0) return 0;
+  if (e.closest && e.closest('[data-noico]')) return 0;
+  var kids = e.childNodes, i, tn, t, out, last, m, k, got = 0, frag, re;
+  for (i = 0; i < kids.length; i++){
+    tn = kids[i];
+    if (!tn || tn.nodeType !== 3) continue;
+    t = tn.nodeValue || '';
+    if (!t) continue;
+    re = new RegExp(ICO_TXT_RE.source, 'g');
+    out = []; last = 0; got = 0;
+    while ((m = re.exec(t))){
+      k = APEX_ICON_OF[m[0].replace(/\uFE0F/g, '')] || APEX_ICON_OF[m[0]];
+      if (!k || !APEX_ICON[k]){
+        /* 홀로 남은 꼬리 글자는 <b>지웁니다</b> — 바꿀 글자가 없으면 뜻이 없고,
+           글꼴에 따라 <b>빈 네모</b>로 뚝니다. 그 밖의 글자는 그대로 둡니다 (1번). */
+        if (m[0] === '\uFE0F'){ out.push(t.slice(last, m.index)); last = m.index + 1; got++; }
+        continue;
+      }
+      out.push(t.slice(last, m.index));
+      out.push(null);                             /* 여기에 그림이 들어갑니다 */
+      out.push(k);
+      last = m.index + m[0].length;
+      got++;
+    }
+    if (!got) continue;
+    out.push(t.slice(last));
+    frag = document.createDocumentFragment();
+    var j, sp;
+    for (j = 0; j < out.length; j++){
+      if (out[j] === null){ j++;
+        sp = document.createElement('span');
+        sp.className = 'ico-l';
+        sp.setAttribute('data-emo', '1');
+        sp.innerHTML = icoSvg(out[j], 17);
+        frag.appendChild(sp);
+      } else if (out[j]) frag.appendChild(document.createTextNode(out[j]));
+    }
+    e.replaceChild(frag, tn);
+    n_add(1);
+    i = -1;                                       /* 칸이 바뀜으니 다시 봅니다 */
+  }
+  return ICO_TXT_N;
+}
+var ICO_TXT_N = 0;
+function n_add(x){ ICO_TXT_N += x; }
+
+function icoOpen(slotRoot, leadSel){
+  if (ICO_ON) return 0;              /* 본체가 이미 열었으면 두 번 안 엽니다 */
+  if (typeof document === 'undefined' || !document.body) return 0;
+  icoLeadCss();
+  var run = function(){
+    icoSlots(slotRoot || document);
+    icoLead(document, leadSel || ICO_LEAD_SEL);
+    icoText(document, leadSel || ICO_LEAD_SEL);   /* 판 X719 — 글 가운데 박힌 것까지 */
+  };
+  run();
+  if (typeof MutationObserver !== 'function') return 1;
+  var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+  var busy = 0;
+  new MutationObserver(function(){
+    if (busy) return;
+    busy = raf(function(){ busy = 0; run(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  return 1;
+}
