@@ -57,11 +57,17 @@
       '.cs-tabs button{flex:none;height:44px;padding:0 12px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#6B7684;border-bottom:2.5px solid transparent;cursor:pointer}',
       '.cs-tabs button.on{color:#191F28;border-color:#191F28}',
       '.modal.cs .modal-head{display:none}',
+      /* 🙈 판 X734 — 창이 열린 동안 알림은 <b>저장 · 취소 단추에서 먼 위쪽</b>으로 비킵니다(가운데 창은 단추 줄이 화면 어디든 올 수 있어 아래는 다 위험 — 재어 보니 96px 띄워도 겹침). 누름은 원래 안 가로챕니다(db-crm .toast) */
+      'body.cs-win .toast{top:16px;bottom:auto}',
       '@media(min-width:' + MIN + 'px){',
       'body.cside .main{margin-right:460px}',
       'body.cside .modal.cs{inset:0 0 0 auto;width:460px;background:transparent;padding:0;align-items:stretch;justify-content:flex-end;pointer-events:none;z-index:90}',
       'body.cside .modal.cs .modal-box{pointer-events:auto;width:460px;max-width:none;max-height:none;height:100vh;border-radius:0;box-shadow:-8px 0 30px rgba(15,23,42,.12);display:flex;flex-direction:column;overflow:hidden}',
       'body.cside .modal.cs .modal-body{flex:1;overflow:auto}',
+      /* 판 X734 — 옆창(460px)은 두 줄 칸이라 「동네·상세위치」 가 「📍 주소로 찾기」 에 밀려 손가락 하나 폭으로 찌그러졌습니다 → 그 칸만 한 줄을 통째로 */
+      'body.cside .modal.cs .field:has(#dbAddr){grid-column:1/-1}',
+      /* 옆창이 서 있으면 알림은 옆창을 덮지 않고 명단 쪽(옆창 왼쪽)에 뜹니다 */
+      'body.cside.cs-win .toast{right:484px;top:auto;bottom:24px}',
       'body.cside #dbBody td[data-th="배정일"],body.cside #dbBody td[data-th="담당자"],body.cside #dbBody td[data-th="종류"],body.cside #dbBody td[data-th="지역"],' +
         'body.cside #dbBody td[data-th="결과"],body.cside #dbBody td[data-th="접촉"],body.cside #dbBody td[data-th="녹음"],body.cside #dbBody td[data-th="단톡 문구"],body.cside th.cs-hide{display:none}',
       'body.cside #dbBody tr.cs-on td{background:#F5F8FF}body.cside #dbBody tr.cs-on td.name{box-shadow:inset 3px 0 0 #1A56DB}',
@@ -162,6 +168,27 @@
     bar.insertBefore(b, bar.firstChild);
   }
   try { door(); } catch (eD) {}
+  /* 🙈 판 X734 — <b>앱의 떠 있는 단추가 저장 단추를 덮지 않게</b>
+     사장님 말씀 (2026-12-04) 「접촉 작성란 오른쪽에서 수정하는걸루 바꼈던데 통화저장하는 버튼이
+       ? 이버튼때문에 안눌려요 … 고객 저장도 그렇고」
+     ⚠ 재어 보니 옆창(460px · 화면 높이 그대로)의 맨 아래 「통화 저장」 · 「저장」 자리에
+       앱(부모)의 「?」(오른쪽 18px · 아래 18px · 46px)가 그대로 앉아 있었습니다. 🎙 · 아래 단추 띠 ·
+       자비스 띠도 같은 바닥에 뜹니다 — 앱은 틀 안의 창이 열렸는지 모릅니다.
+     ★ 그래서 <b>창(.modal.open · 지역 동선 #rtWrap.on)이 열려 있는 동안</b> 부모 몸에 표 하나(crm-win)를 붙이고,
+       부모 CSS(app/index.html 한 줄)가 그 표가 있을 때만 떠 있는 것들을 감춥니다. 창을 닫으면 그대로 돌아옵니다.
+     ★ 저장 · 서버는 안 건드립니다 — 자리만. 부모가 없거나(단독 CRM) 못 닿으면 그냥 지나갑니다. */
+  function winOpen() { return !!D.querySelector('.modal.open, #rtWrap.on'); }
+  function winTell(on) {
+    D.body.classList.toggle('cs-win', !!on); css();   /* 이 틀 안의 표 — 알림 자리만 바꿉니다 */
+    T(function () { var P = W.parent; if (P && P !== W && P.document && P.document.body) P.document.body.classList.toggle('crm-win', !!on); });
+  }
+  T(function () {
+    var last = null, tick = function () { var on = winOpen(); if (on !== last) { last = on; winTell(on); } };
+    new W.MutationObserver(tick).observe(D.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    tick();
+    /* 틀을 새로 읽거나 닫을 때 표가 남지 않게 — 남으면 「?」 가 CRM 에서 영영 안 보입니다 */
+    W.addEventListener('pagehide', function () { winTell(false); });
+  });
   W.apexCsTab = function (tab) { var id = SIDE.id; if (!id || !MD[tab]) return; W[{ edit: 'openDb', call: 'openCall', card: 'cusOpen' }[tab]](id); };
   W.apexCsClose = function () { var t = SIDE.tab; if (t) W.closeModal(MD[t]); else off(); };
   W.apexCsCopy = function () { var d = find(SIDE.id); if (!d) return; try { W.copyText(W.report(d)); } catch (e) {} };
