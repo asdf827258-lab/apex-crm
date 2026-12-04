@@ -870,6 +870,24 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bg .bgx{margin-left:auto;border-style:dashed;color:var(--gy2)}
 .bg .bgx:hover{color:var(--rd);border-color:var(--rd)}
 @media print{.bgs{display:none}}
+/* ── 🌱 판 X732 · <b>아직 할 일이 없는 단추는 접는다</b> ──────────────
+   묻는 곳은 baEmpty() 하나이고, 칠하는 규칙도 <b>여기 한 줄</b>입니다 (5번).
+   ⚠ 인쇄에서는 이 규칙이 아예 안 됩니다 — 위에서 .bgs 를 통째로 접습니다. */
+body.ba-idle #baGrp [data-idle]{display:none}
+/* 단추 하나만 남은 묶음 — 이름표를 빼고 틀도 없애 한 줄로 흐릅니다 */
+body.ba-idle #baGrp{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+body.ba-idle #baGrp .bg.bg-solo{background:none;border:0;padding:0;flex:0 0 auto}
+body.ba-idle #baGrp .bg.bg-solo .bgl{display:none}
+body.ba-idle #baGrp .bg.bg-solo .sp{gap:6px}
+/* 감춘 자리에 <b>언제 나오는지</b>를 적습니다 — 「없어졌다」 고 알면 찾아 헤매게
+   됩니다 (1번). 한 줄뿐이라 창을 안 먹습니다. */
+body.ba-idle #baGrp:after{content:'① 고객·② 지금 보험을 적으시면 — 내보내기 · 인쇄 · 저장이 여기 섭니다';
+  display:block;flex:1 1 100%;font-size:var(--t6);color:var(--e-mute);
+  letter-spacing:var(--ls5);padding:2px 4px 0}
+/* 처음 여는 사람에게는 <b>캐릭터가 말하는 줄이 주인공</b>입니다 —
+   그 줄은 이미 있는 것이고(bmTalk), 여기서는 크기만 한 계단 올립니다. */
+body.ba-idle .bar .bm{flex:1 1 100%}
+body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .bgs.off{display:none}
 /* ⚠ 폰에서 묶음 넷이 <b>641px</b>(한 줄 195px — 단추가 서너 줄로 접힘)를 먹어
    만들기 화면이 9,406px 가 되었습니다(선 9,000px · check-baeasy). 재어 보고 알았습니다.
@@ -3019,35 +3037,35 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
     <div class="bg">
       <span class="bgl">📤 내보내기</span>
       <div class="sp">
-        <button class="btn xlb" onclick="baXlGo(0)" title="전·후 모든 보험 · 모든 보장을 엑셀 17장으로">📊 엑셀로 내려받기</button>
-        <button class="btn n" onclick="baXlGo(1)" title="가린 이름 대신 실제 이름으로">📊 엑셀 — 이름 그대로</button>
-        <button class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
-        <button class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
-        <button class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
-        <button class="btn g" onclick="frImage()" title="요약 한 장을 그림으로 — 카톡에 바로">💬 요약 한 장 이미지 (카톡)</button>
+        <button data-idle="1" class="btn xlb" onclick="baXlGo(0)" title="전·후 모든 보험 · 모든 보장을 엑셀 17장으로">📊 엑셀로 내려받기</button>
+        <button data-idle="1" class="btn n" onclick="baXlGo(1)" title="가린 이름 대신 실제 이름으로">📊 엑셀 — 이름 그대로</button>
+        <button data-idle="1" class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
+        <button data-idle="1" class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
+        <button data-idle="1" class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
+        <button data-idle="1" class="btn g" onclick="frImage()" title="요약 한 장을 그림으로 — 카톡에 바로">💬 요약 한 장 이미지 (카톡)</button>
       </div>
     </div>
     <div class="bg">
       <span class="bgl">💾 저장 · 불러오기</span>
       <div class="sp">
-        <button class="btn g" id="baSaveBtn" onclick="baSaveToClient()">💾 고객 365일</button>
-        <button class="btn g" onclick="doSave()">💾 파일로 저장</button>
+        <button class="btn g" data-idle="1" id="baSaveBtn" onclick="baSaveToClient()">💾 고객 365일</button>
+        <button data-idle="1" class="btn g" onclick="doSave()">💾 파일로 저장</button>
         <button class="btn n" onclick="document.getElementById('loadFile').click()">📂 불러오기</button>
       </div>
     </div>
     <div class="bg">
       <span class="bgl">🧠 더 깊이</span>
       <div class="sp">
-        <button class="btn n" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
+        <button class="btn n" data-idle="1" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
         <button class="btn n" id="tabPd" onclick="baParentSub('bapd')">🧠 제안서 설명자료</button>
       </div>
     </div>
     <div class="bg">
       <span class="bgl">🛠 손보기</span>
       <div class="sp">
-        <button class="btn n" id="bsAllBtn" onclick="bsAllToggle()">📜 한 장으로 다 보기</button>
+        <button class="btn n" data-idle="1" id="bsAllBtn" onclick="bsAllToggle()">📜 한 장으로 다 보기</button>
         <button class="btn n" onclick="doSample()">예시 채우기</button>
-        <button class="btn n bgx" onclick="doReset()" title="적어 둔 것을 전부 지웁니다">🧹 전부 지우기</button>
+        <button data-idle="1" class="btn n bgx" onclick="doReset()" title="적어 둔 것을 전부 지웁니다">🧹 전부 지우기</button>
       </div>
     </div>
   </div>
@@ -3837,7 +3855,45 @@ function baTabsPaint(){
        ★ 접는 자리를 여기 하나에 모읍니다 — 두 곳에서 각자 모드를 세지 않습니다 (5번). */
     var _gb=document.getElementById('baGrp');
     if(_gb)_gb.className='bgs noprint'+(S.mode==='show'?' off':'');
+    baIdlePaint();          /* 판 X732 — 아직 할 일이 없는 단추를 접습니다 */
   }catch(eD){}
+}
+
+/* ══ 🌱 <b>처음 여는 사람에게는 할 일만</b> (판 X732) ════════════════
+   사장님 말씀 (2026-12-04) 「<b>설계사가 이 테마를 쓰면 신입입장에서
+   어려울거 같은데</b>, 왜 테마가 자꾸 이렇게 뜨지」.
+
+   ⚠ 재어 보니 폰으로 첫 화면에 <b>단추가 24개</b> 보였습니다(전체 35개).
+     그중 <b>「지금 할 일」 은 넷</b>(①②③④)이고, 나머지 20개는 <b>다 만든 뒤에
+     쓰는 것</b>입니다 — 엑셀 내려받기 · 최종 보고서 · 인쇄 · 카톡 그림 · 파일로 저장.
+     <b>계약이 0건인데 내보낼 단추가 다섯</b> 이었습니다.
+   ★ 그래서 <b>지우는 것이 아니라</b> — 계약이 한 건이라도 생기면 <b>그 자리에
+     그대로</b> 돌아옵니다. 이 파일 머리글이 적어 둔 규칙 「단추는 <b>정말로 할 일이
+     없을 때만</b> 감춘다」 그대로입니다 (6번) — 내보낼 것이 없으면 내보내기는
+     정말로 할 일이 없습니다.
+   ★ 감춘 자리에 <b>언제 나오는지를 적습니다</b> — 「없어졌다」 고 알면 찾아
+     헤매게 됩니다 (1번).
+   ⛔ 고객에게 보여주기(show)에서는 이 셔지 안 돕니다 — 거기는 위에서
+     통째로 접는 자리입니다.
+   ★ <b>묻는 곳은 baEmpty() 하나</b>입니다 — 화면도 자도 그것을 부릅니다 (5번). */
+function baEmpty(){
+  try{ return !((S.before||[]).length) && !((S.after||[]).length); }catch(e){ return false; }
+}
+function baIdlePaint(){
+  var on=baEmpty(), i, b, g, L;
+  try{ document.body.classList.toggle('ba-idle', !!on); }catch(e){}
+  /* 빈 틀이 남지 않게 — 안에 섬 단추가 하나도 없는 묶음은 묶음까지 접습니다 */
+  L=document.querySelectorAll('#baGrp .bg');
+  for(i=0;i<L.length;i++){
+    g=L[i];
+    b=g.querySelectorAll('button:not([data-idle])').length;
+    g.style.display=(on&&!b)?'none':'';
+    /* ⚠ 단추가 <b>하나만</b> 남은 묶음은 「빈 쌓반」 처럼 보였습니다 —
+       이름표가 단추보다 커 보였습니다. 눈으로 보고 알았습니다.
+       그럴 때는 <b>이름표를 빼고 한 줄로</b> 모읍니다 — 단추 하나면
+       그 글이 제가 제 이름입니다(「불러오기」 · 「예시 채우기」). */
+    if(on&&b===1)g.classList.add('bg-solo'); else g.classList.remove('bg-solo');
+  }
 }
 function render(){
   try{ renderIn(); }
