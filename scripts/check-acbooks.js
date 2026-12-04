@@ -1,4 +1,4 @@
-/* <b>교재 맨 위 탭 — 보험 마스터 · TA · AP · PC · CS</b> (판 X712)
+/* <b>교재 맨 위 탭 — 보험 마스터 · TA · AP · PC · CS</b> (판 X722)
 
    사장님 말씀 2026-12-04 — 「네 권 CRM 교재에 TA/AP/PC/CS 탭으로 합쳐줘 ·
    보험마스터 아카데미도 여기에 넣으려고해」.
@@ -30,7 +30,7 @@ const DIR = 'app/보험아카데미';
 const JS = fs.readFileSync(path.join(DIR, 'books.js'), 'utf8');
 const HTML = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 
-console.log('교재 네 권 탭 (판 X712)');
+console.log('교재 네 권 탭 (판 X722)');
 
 let B = null;
 try { B = JSON.parse(JS.match(/var BOOKS = (\{[\s\S]*?\});\nvar BOOK_ORDER/)[1]); } catch (e) { B = null; }
