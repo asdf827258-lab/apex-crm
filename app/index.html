@@ -22168,8 +22168,7 @@ function csBarPaint(tab){
   })();
 }
 function go(tab){
-  /* ✏️ 판 X734 — 오늘 위에 띄운 CRM 창(crmSoloOpen)은 다른 화면으로 가면 같이 걷습니다 */
-  try{ if(typeof crmSoloEnd==='function')crmSoloEnd(); }catch(eS){}
+  crmSoloEnd();
   /* 홈으로 돌아오면 <b>돌아가는 띠</b>는 제 할 일을 다 했다. 메뉴로 돌아오셔도
      사라져야 한다 — 「← 홈」 을 누르셨을 때만 지우면, 메뉴로 오신 뒤에도
      띠가 남아 <b>안 끝난 일이 있는 것처럼</b> 보인다. */
@@ -23188,13 +23187,14 @@ function crmSoloDone(){
     }
   }catch(e2){}
 }
-/* 다른 화면으로 가면(go) 덮개도 창도 같이 걷습니다 */
-function crmSoloEnd(){
+/* ✏️ 판 X734 — 다른 화면으로 가면(go 맨 앞에서 부름) 오늘 위에 띄운 CRM 창도 덮개도 같이 걷습니다.
+   go 가 부팅 때 CSOLO 보다 먼저 불릴 수 있어 통째로 try — 여기서 터져도 화면 옮기기는 그대로. */
+function crmSoloEnd(){ try{
   CSOLO.seq++;   /* 아직 여는 중이던 것도 멈춥니다 — 다른 화면 위에 뒤늦게 뜨지 않게 */
   if(!CSOLO.on&&!document.body.classList.contains('crm-solo'))return;
   try{ var f=$('crmFrame'); if(f&&f.contentWindow&&typeof f.contentWindow.apexCrmSoloEnd==='function')f.contentWindow.apexCrmSoloEnd(); }catch(e){}
   crmSoloDone();
-}
+ }catch(eS){} }
 /* 이미 떠 있는 CRM 에게 「이 사람을 찾아 달라」고 말한다 — 다시 싣지 않는다 */
 function cusCrmTell(q){
   var f=$('crmFrame');
