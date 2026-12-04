@@ -44,18 +44,24 @@ is(/body\.cside #dbBody td\[data-th="배정일"\]/.test(code) && /th\.cs-hide\{d
 is(['배정일', '담당자', '종류', '지역', '결과', '접촉', '녹음', '단톡 문구'].every(t => new RegExp('<th>' + t + '</th>').test(HTML) && HTML.indexOf('data-th="' + t + '"') > 0), '숨기는 칸 이름이 CRM 표(머리 · data-th)에 그대로 있다');
 
 head('[5] 이름 단추 — 손으로 누를 때 · 내 고객만');
-is(/closest\('#dbBody \.cus-open'\)/.test(code) && /if \(!can\(d\)\) return;/.test(code) && /W\.openDb\(mm\[1\]\)/.test(code) && /, true\);/.test(code), '명단 이름 단추 → 내 고객이면 ✏️ 고치기(옆창) · 아니면 예전처럼 고객 한 장');
+is(code.indexOf("closest('#dbBody .cus-open')") >= 0 && code.indexOf("if (!can(d)) {") >= 0 && code.indexOf("W.openDb(mm[1])") >= 0 && code.indexOf(", true);") >= 0, '명단 이름 단추 → 내 고객이면 ✏️ 고치기(옆창) · 아니면 예전처럼');
 is(/class="cus-open" onclick="cusOpen\('\$\{d\.id\}'\)"/.test(HTML), 'CRM 이름 단추 꼴(.cus-open · cusOpen(id))이 그대로');
 
-head('[6] 홈 · CRM 이름 → 앱 고객 창 하나(판 X609) · 주소 ?open= 은 그대로');
+head('[6] 홈 · CRM 이름 → DB 통합 CRM 그분 창(판 X734) · 주소 ?open= 은 그대로');
 is(/W\.apexCrmSide = function \(id, tab\)/.test(code) && /get\('open'\)/.test(code) && /W\.apexCrmReady\(\)/.test(code), 'window.apexCrmSide · 주소 ?open= (CRM 이 다 읽은 뒤 — apexCrmReady)');
 is(/window\.apexCrmReady=function/.test(HTML), 'CRM 이 「다 읽었나」 를 답한다(apexCrmReady)');
-/* 👥 판 X609 — 고객 한 경로 ③: 홈 이름 · CRM 명단 이름 모두 <b>앱의 고객 창 하나</b>(cshOpen). 옆창은 앱 밖(단독 CRM)에서만 */
+/* ✏️ 판 X734 — 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」 */
 const CS = HV.slice(HV.indexOf('  function crmGo(id, key) {'), HV.indexOf('  function nmGo('));
-is(CS.length > 100 && /g\.cshOpen\('', id\)/.test(CS) && !/apexCrmSide|go\('crm'\)/.test(CS),
-  '홈 이름 → 앱의 고객 창(cshOpen · 판 X609) — DB 통합 CRM 옆창으로 안 보냄');
-is(/var P = app\(mm\[1\]\);\s*if \(P\) \{[^}]*P\.cshOpen\('', mm\[1\]\);/.test(code) && /typeof P\.cshOpen === 'function' && typeof P\.hdbRow === 'function' && P\.hdbRow\(id\)/.test(code),
-  'CRM 명단 이름 → 앱 안이면 부모 cshOpen(같은 고객 창) · 부모가 그 줄을 못 읽었거나 단독 CRM 이면 옆창 그대로');
+is(CS.length > 100 && CS.indexOf("g.crmSoloOpen(id)") >= 0 && CS.indexOf('g.crmSoloOpen(id)') < CS.indexOf("g.cshOpen('', id)") && CS.indexOf('apexCrmSide') < 0 && CS.indexOf("go('crm')") < 0,
+  '홈 이름 → 오늘 위에 DB 통합 CRM 그분 창(crmSoloOpen · 판 X734) 먼저 · 없는 판이면 예전 cshOpen · 화면은 안 옮김(go crm 아님)');
+const CLK5 = code.slice(code.indexOf('var d = find(mm[1]);'), code.indexOf('W.openDb(mm[1]);'));
+is(CLK5.length > 20 && CLK5.indexOf('if (!can(d)) {') >= 0 && CLK5.indexOf('var P = app(mm[1]);') > CLK5.indexOf('if (!can(d)) {') && CLK5.indexOf("P.cshOpen('', mm[1]);") > 0 && code.indexOf("typeof P.cshOpen === 'function' && typeof P.hdbRow === 'function' && P.hdbRow(id)") >= 0,
+  'CRM 명단 이름 → 내 고객이면 앱 안에서도 ✏️ 고치기 옆창(판 X734) · 고칠 수 없으면 앱 안에선 예전처럼 부모 cshOpen');
+const APPH = R('app/index.html'), SOLO = APPH.slice(APPH.indexOf('function crmSoloOpen(dbid,tab)'), APPH.indexOf('function crmSoloEnd()'));
+is(SOLO.length > 100 && SOLO.indexOf("w.apexCrmSolo(dbid,tab||'')") >= 0 && SOLO.indexOf("cshOpen('',dbid)") >= 0 && SOLO.indexOf("function crmSoloDone()") >= 0 && SOLO.indexOf("arLoad(true)") >= 0 && SOLO.indexOf("go('crm')") < 0,
+  '앱 crmSoloOpen — 틀이 뜨면 apexCrmSolo · 못 열면 예전 빠른 창(cshOpen) · 닫히면 crmSoloDone 이 오늘 숫자를 다시 읽음 · 화면 안 옮김');
+is(code.indexOf("W.apexCrmSolo = function (id, tab)") >= 0 && code.indexOf("P.crmSoloDone()") >= 0 && code.indexOf("'html.cs-solo .app{visibility:hidden}'") >= 0,
+  'CRM apexCrmSolo — 명단 · 메뉴는 감추고 그분 창 하나만 · 다 닫히면 부모 crmSoloDone');
 
 head('[7] 옆창이 읽는 CRM 함수 이름');
 const READ = ['stageOf', 'nextAppt', 'fmt', 'sgNextOf', 'sgUp', 'getCalls', 'srcOf', 'report', 'copyText', 'canEditDb', 'goPage'];
