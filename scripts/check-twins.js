@@ -217,6 +217,9 @@ var EXTERNAL = ['supabase', 'PENSION', 'APEX_REPORT', 'html2canvas', 'PptxGenJS'
        빨간 채로 있어 모두의 PR 이 같이 빨개지므로 한 줄만 보탭니다 — 홈
        세션의 코드는 한 글자도 안 건드렸습니다 (11번). */
   'HOME_V2',
+  /* 👥 cus-v2.js — 판 X720 「이어서 연락」 줄(CUS_V2.baTouch). 그 파일 끝에서 g.CUS_V2 로 답니다.
+     쓰는 자리가 window.CUS_V2 && 로 막혀 있어 진짜 버그가 아닙니다 — main 이 이것으로 빨간불이었습니다. */
+  'CUS_V2',
   /* alm-slots.js — 알람 네 번(시각·문구) 한 벌. 앱은 <script> 로, <b>서버는
      netlify.toml 의 included_files</b> 로 같은 파일을 읽습니다. 시각이나
      문구를 index.html 에 또 적으면 화면과 알람이 다른 말을 합니다 (5번). */
