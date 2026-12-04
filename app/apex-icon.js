@@ -176,7 +176,14 @@ var APEX_ICON_OF = {
   '🖨':'printer','🖨️':'printer','📗':'book','🏥':'building',
   '🕊':'dove','🕊️':'dove','🎗':'ribbon','🎗️':'ribbon',
   '🩸':'drop','🦴':'bone','🛠':'tools','🛠️':'tools',
-  '🧹':'broom','🔵':'dot','🟢':'dot','🟠':'dot','🔴':'dot',
+  '🧹':'broom',
+  /* ⛔⛔ 🔵 🟢 🟠 🔴 는 그림으로 바꾸지 않습니다 (판 X719) ═════════
+     한 번 바꿨다가 <b>check-bapair 가 울어 되돌렸습니다 — 자가 맞고 제가 틀렸습니다.</b>
+     이 네은 <b>꾸민이 아니라 뜻</b>입니다 — 전·후를 <b>색을 못 보시는 분께</b> 알려
+     주는 표입니다(CLAUDE.md · 「뜻을 색만으로 나르지 않습니다」).
+     둘을 <b>같은 dot 그림</b>으로 바꾸면 currentColor 를 따라가 구별이 <b>사라집니다</b> —
+     그러면 남는 것은 색뿐이고, 그것이 바로 금하는 일입니다.
+     ★ dot 그림 자체는 <b>남겨 둡니다</b> — 지우면 길을 없애는 것입니다 (6번).  */
   '👤':'user','💪':'muscle','🛡':'shield','🛡️':'shield',
   '📏':'ruler','👂':'ear','❓':'quest','❔':'quest',
   '🥇':'medal','👉':'point','👈':'point','💻':'laptop',

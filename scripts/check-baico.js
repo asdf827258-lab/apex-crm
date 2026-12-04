@@ -52,17 +52,30 @@ const srv = http.createServer((rq, rs) => {
 const SCAN = function () {
   const COL = /[\u{1F000}-\u{1FAFF}]|\u{FE0F}|[\u{2600}-\u{27BF}]\u{FE0F}/gu;
   const vis = (e) => { const b = e.getBoundingClientRect(); return e.offsetParent && b.width > 0 && b.height > 0; };
-  const o = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [] };
+  /* ══ ⛔ <b>일부러 남긴 네</b> — 예외는 여기 한 줄에 (CLAUDE.md 8번) ════
+     🔵 🟢 🟠 🔴 는 <b>꾸민이 아니라 뜻</b>입니다 — 전·후를 <b>색을 못 보시는
+     분께</b> 알려 주는 표입니다(「뜻을 색만으로 나르지 않습니다」).
+     ⚠ 제가 한 번 그림으로 바꿨다가 <b>check-bapair 가 울어 되돌렸습니다</b> — 둘을
+       같은 dot 그림으로 바꾸면 currentColor 를 따라가 <b>구별이 사라집니다.</b>
+       그러면 남는 것은 색뿐이고, 그것이 바로 금하는 일입니다. <b>자가 맞고 제가 틀렸습니다.</b>
+     ★ 그래서 여기서 <b>빼고 세고</b>, 아래 [1-2] 에서 <b>그 표가 서 있는지를 따로
+       묻습니다</b> — 다음 세션이 이것까지 그림으로 바꾸면 그때 웁니다.      */
+  const KEEP = '\u{1F535}\u{1F7E2}\u{1F7E0}\u{1F534}';
+  const o = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0 };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let t;
   while ((t = w.nextNode())) {
     const el = t.parentElement; if (!el || !vis(el)) continue;
-    const ms = (t.nodeValue || '').match(COL);
+    let ms = (t.nodeValue || '').match(COL);
     if (ms) {
       if (el.closest('.show')) { o.show += ms.length; continue; }
+      const keepRe = new RegExp('[' + KEEP + ']', 'u');
+      const kept = ms.filter((m) => keepRe.test(m));
+      o.keep += kept.length;
+      ms = ms.filter((m) => !keepRe.test(m));
       o.n += ms.length;
       ms.forEach((m) => { o.kinds[m] = (o.kinds[m] || 0) + 1; });
-      if (o.where.length < 6) o.where.push(ms[0] + ' ⟨' + (t.nodeValue || '').trim().slice(0, 18) + '⟩');
+      if (ms.length && o.where.length < 6) o.where.push(ms[0] + ' ⟨' + (t.nodeValue || '').trim().slice(0, 18) + '⟩');
     }
     /* [7] 숫자 — 보이는 글토막마다 */
     if (/\d/.test(t.nodeValue || '') && (t.nodeValue || '').trim() && !el.closest('.show')) {
@@ -101,9 +114,9 @@ const SCAN = function () {
 
   /* ⚠ <b>걸음 넷과 자료 칸 여섯을 다 걸어</b> 봅니다 — 한 걸음만 보고 「0개」 라
      하면 그것이 사장님께서 말씀하신 「빠지는 것」 입니다 (1번). */
-  const T = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [] };
+  const T = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0 };
   const sum = (o) => {
-    T.n += o.n; T.ico += o.ico; T.img = Math.max(T.img, o.img); T.show += o.show;
+    T.n += o.n; T.ico += o.ico; T.img = Math.max(T.img, o.img); T.show += o.show; T.keep += o.keep;
     T.num += o.num;
     Object.keys(o.kinds).forEach((k) => { T.kinds[k] = (T.kinds[k] || 0) + o.kinds[k]; });
     o.where.forEach((x) => { if (T.where.length < 6) T.where.push(x); });
@@ -124,10 +137,13 @@ const SCAN = function () {
 
   head('[1] ⛔ 색 이모지가 0인가 — 만들기 넷 · 자료 여섯을 다 걸어 봄');
   const kn = Object.keys(T.kinds);
-  is(T.n === 0, '색 이모지 ' + T.n + '개 · ' + kn.length + '가지 (전에는 654개 · 74가지)' +
+  is(T.n === 0, '색 이모지 ' + T.n + '개 · ' + kn.length + '가지 (전에는 654개 · 74가지 · 일부러 남긴 표 ' + T.keep + '개는 미포함)' +
     (T.n ? '  ⟨' + T.where.join(' / ') + '⟩' : ''));
 
-  head('[2] 그림이 실제로 섰나');
+  head('[1-2] ⛔ 색을 못 보시는 분께 알려 주는 표(🔵🟢)는 <b>남아 있나</b>');
+  is(T.keep > 0, '그 표가 ' + T.keep + '개 서 있나 (0이면 누가 그림으로 바꿔 뜻을 <b>색만으로</b> 나르게 된 것입니다)');
+
+  head('[2] 그림이 실제로 선 것인가');
   is(T.ico > 50, '선 그림이 ' + T.ico + '곳 (0이면 이 자가 아무것도 안 본 것입니다 · 1번)');
   is(ICOJS.indexOf('icoOpen') > 0 && BA.indexOf('icoOpen(') > 0,
     '보장분석이 그림 문을 제 손으로 여나 (icoOpen)');
@@ -166,7 +182,7 @@ const SCAN = function () {
   await pg.evaluate(() => { try { S.mode = 'edit'; save(); render(); } catch (e) {} });
   await pg.waitForTimeout(800);
   head('[5] ⛔ 고객에게 보여주는 장은 안 건드렸나 — 열어서 재었습니다');
-  is(SH.stood, '보여주기가 실제로 섬나 (안 서면 아래 수는 헛것입니다 · 1번)');
+  is(SH.stood, '보여주기가 실제로 선나 (안 서면 아래 수는 헛것입니다 · 1번)');
   is(SH.stood && SH.emo > 0,
     '고객 장의 이모지가 <b>그대로 있나</b> — ' + SH.emo + '개 (0이면 제가 고객 화면까지 갈아입힌 것입니다)');
   is(SH.stood && SH.ico === 0,
