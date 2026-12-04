@@ -140,14 +140,15 @@ const look = (page) => page.evaluate(() => {
   console.log('\n[6] 접은 채로도 <b>탭을 옮겨 다닐 수 있다</b>');
   await page.evaluate(() => { const b = document.querySelector('.sbm-close'); if (b) b.click(); }); await page.waitForTimeout(350);
   const tab = await page.evaluate(async () => {
-    const b = [...document.querySelectorAll('.report-tab')].find(x => /보험 대시보드/.test(x.textContent || ''));
+    const b = [...document.querySelectorAll('.report-tab')].find(x => /부동산·대출/.test(x.textContent || ''));
     if (!b) return null;
     b.click(); await new Promise(r => setTimeout(r, 700));
     const on = document.querySelector('.tab-pane.on');
     return { id: on ? on.id : '', h: on ? Math.round(on.getBoundingClientRect().height) : 0,
              shut: document.body.classList.contains('sbm-shut') };
   });
-  is(!!tab && tab.id === 'tab-insurance', '  접은 채로 다른 탭이 <b>열린다</b> — ' + (tab ? tab.id : 'null'));
+  /* 판 X664 — 보험 대시보드를 뺐으므로 옮겨 갈 칸을 「부동산·대출」 로 */
+  is(!!tab && tab.id === 'tab-realestate', '  접은 채로 다른 탭이 <b>열린다</b> — ' + (tab ? tab.id : 'null'));
   is(!!tab && tab.h > 200, '  그 탭에 <b>내용이 그려진다</b> — ' + (tab ? tab.h : 0) + 'px');
   is(!!tab && tab.shut === true, '  탭을 옮겨도 <b>접힌 채로</b> 있다');
 
@@ -176,8 +177,8 @@ const look = (page) => page.evaluate(() => {
   await page.evaluate(() => { const b = document.getElementById('tbmBtn'); if (b) b.click(); });
   await page.waitForTimeout(420);
   const g2 = await look(page);
-  is(g2.tshut === false && !!g2.grid && g2.grid.disp !== 'none' && g2.tabs >= 12,
-     '  단추를 누르면 <b>열두 칸이 다 뜬다</b> — ' + g2.tabs + '칸');
+  is(g2.tshut === false && !!g2.grid && g2.grid.disp !== 'none' && g2.tabs >= 11,
+     '  단추를 누르면 <b>열한 칸이 다 뜬다</b>(판 X664 · X723 에서 두 칸을 시켜서 뺌) — ' + g2.tabs + '칸');
   /* 접었을 때 머리띠가 <b>실제로</b> 줄어들어야 한다. 클래스만 붙고 높이가
      그대로면 아무것도 안 접힌 것이다 (8번) */
   is(!!g1.top && !!g2.top && g2.top.h - g1.top.h >= 150,
@@ -201,13 +202,13 @@ const look = (page) => page.evaluate(() => {
      한다. 안 따라오면 교육자금을 보면서 「종합 대시보드」 라고 적힌다 (1번). */
   const jump = await page.evaluate(async () => {
     const b = [...document.querySelectorAll('.top-tab-grid .report-tab')]
-      .find(x => /보험 대시보드/.test(x.textContent || ''));
+      .find(x => /부동산·대출/.test(x.textContent || ''));
     document.querySelectorAll('.report-tab').forEach(x => x.classList.remove('on'));
     if (b) b.classList.add('on');                    /* 누르지 않고 켠 칸만 옮긴다 */
     await new Promise(r => setTimeout(r, 500));
     return ((document.getElementById('tbmBtn') || {}).textContent || '').trim();
   });
-  is(/보험 대시보드/.test(jump || ''),
+  is(/부동산·대출/.test(jump || ''),
      '  안 누르고 칸이 옮겨져도 <b>단추가 따라온다</b> — ' + jump);
 
   console.log('\n[5] <b>PC 는 하나도 안 바뀐다</b>');
@@ -218,7 +219,7 @@ const look = (page) => page.evaluate(() => {
      '  PC 에서 입력칸이 <b>그대로 선다</b> — ' + pc.sidebar.w + 'px (접어 둔 채로 넓혀도)');
   is(pc.btn.disp === 'none', '  PC 에서는 접기 단추가 <b>아예 안 뜬다</b>');
   is(pc.close.disp === 'none', '  PC 에서는 닫기 단추도 <b>안 뜬다</b>');
-  is(!!pc.grid && pc.grid.disp !== 'none' && pc.tabs >= 12,
+  is(!!pc.grid && pc.grid.disp !== 'none' && pc.tabs >= 11,
      '  PC 에서 카테고리가 <b>그대로 선다</b> — ' + pc.tabs + '칸 (접어 둔 채로 넓혀도)');
   is(!!pc.tbn && pc.tbn.disp === 'none', '  PC 에서는 카테고리 접기 단추가 <b>아예 안 뜬다</b>');
 

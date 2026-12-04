@@ -80,6 +80,9 @@ const 재기 = () => {
     await p.goto('http://127.0.0.1:' + PORT + '/app/finance.html',
                  { waitUntil: 'domcontentloaded', timeout: 90000 });
     await p.waitForTimeout(3500);
+    /* 판 X671 — 숫자가 비면 신입 길만 서고 메뉴는 「메뉴 전부 보기」 뒤에 접힙니다. 이 자는 메뉴 칸 손가락을 재므로 펴고 잽니다
+       (신입 길 단추의 44px 은 check-rookie · 이 자의 [폰 390] 이 함께 봅니다) */
+    await p.evaluate(() => document.body.classList.add('fe-tools')); await p.waitForTimeout(200);
     본[W] = await p.evaluate(재기);
     await ctx.close();
   }
@@ -97,7 +100,7 @@ const 재기 = () => {
   /* ── 메뉴 칸 열셋 ──────────────────────────────────────────────── */
   console.log('\n[메뉴] 📋 <b>종합보고서 메뉴 칸</b> (사장님이 짚으신 그 자리)');
   const 메뉴 = 본[1280].메뉴 || [];
-  is(메뉴.length >= 13, '  칸이 <b>' + 메뉴.length + '개</b> 선다');
+  is(메뉴.length >= 11, '  칸이 <b>' + 메뉴.length + '개</b> 선다 (판 X664 보험 대시보드 · X723 발표 덱 한 칸을 시켜서 뺀 열하나)');
   is(메뉴.length > 0 && 메뉴.every(h => h >= 바닥),
      '  ★★ <b>열셋이 다 ' + 바닥 + 'px 이상</b>이다 — 지금 '
      + (메뉴.length ? Math.min.apply(null, 메뉴) + '~' + Math.max.apply(null, 메뉴) + 'px' : '(없음)')
