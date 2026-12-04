@@ -66,6 +66,9 @@ body.wall .panel{inset:auto;top:28px;bottom:40px;right:32px;width:560px;border-r
 .it.dn .tx div{text-decoration:line-through;color:var(--mute)}
 .tx small{display:block;font-size:14px;color:var(--mute);margin-top:3px;font-weight:600}
 .tm{flex:none;font-size:15px;font-weight:800;color:#1B64DA;background:var(--soft);border-radius:8px;padding:3px 8px}
+.it.cal{padding:11px 0}
+.it.cal .tx div{font-size:17px}
+.when{flex:none;min-width:58px;font-size:14px;font-weight:800;color:#1B64DA;background:var(--soft);border-radius:8px;padding:3px 8px;text-align:center}
 .empty{color:var(--sub);text-align:center;padding:22px 0;font-size:17px}
 .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
 .ft a,.ft button{color:var(--mute);background:none;border:0;font:inherit;cursor:pointer;text-decoration:none}
@@ -97,6 +100,17 @@ const today = () => ymd(kst());
 const nowIso = () => { const d = kst(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const rid = () => Math.random().toString(16).slice(2,10);
 let USER = null, DOC = {todos:[], inbox:[]}, QCAT = '업무지원';
+/* 📅 내 일정(판 X725) — 네이버 「개인 스케줄」 사본 칸(naver-sync 서버 · 또는 PC 카톡 비서가 같은 꼴로 채움). 보여 주기만.
+   칸이 없거나 깨졌으면 CAL = null → 아무것도 안 그림(지어내지 않음). 우리가 네이버에 넣은 줄(apexcrm- · biseo-)은 빼서 두 번 안 섬. */
+const CAL_KEY = 'apex_naver_cal_v1';
+let CAL = null;
+function calItems(td){
+  if (!CAL || !Array.isArray(CAL.items)) return [];
+  const tm = ymd(new Date(kst().getTime() + 864e5));
+  return CAL.items.filter(x => x && (x.d === td || x.d === tm) && x.t && !/^(apexcrm-|biseo-)/.test(String(x.u||'')))
+    .sort((a,b) => (a.d + (a.hm||'00:00')) < (b.d + (b.hm||'00:00')) ? -1 : 1).slice(0, 12)
+    .map(x => Object.assign({}, x, { tmr: x.d === tm }));
+}
 try { QCAT = localStorage.getItem('apex_widget_qcat') || '업무지원'; } catch(e) {}
 
 function layout(){ document.body.classList.toggle('wall', innerWidth >= 1400); }
@@ -135,6 +149,10 @@ async function load(){
   if (error) return;
   try { DOC = data && data.v ? JSON.parse(data.v) : {todos:[], inbox:[]}; } catch(e) { DOC = {todos:[], inbox:[]}; }
   DOC.todos = DOC.todos || []; DOC.inbox = DOC.inbox || [];
+  try {
+    const c = await SB.from('apex_user_kv').select('v').eq('user_id', USER.id).eq('k', CAL_KEY).maybeSingle();
+    if (!c.error) { let v = null; try { v = c.data && c.data.v ? JSON.parse(c.data.v) : null; } catch(e) { v = null; } CAL = v && Array.isArray(v.items) ? v : null; }
+  } catch(e) {}
 }
 /* 앱과 같은 저장 방식 — 누르면 화면 먼저, 저장은 서버 최신을 다시 읽어 그 위에 얹어서(다른 기기 변경을 덮지 않게) */
 let QUEUE = [], SAVING = false;
@@ -176,6 +194,12 @@ function item(t, td){
   return `<div class="it ${late?'late':''} ${t.done?'dn':''}" data-id="${esc(t.id)}"><button class="chk" title="${t.done?'되돌리기':'끝냄'}">${t.done?'✓':''}</button>
     <div class="tx"><div>${esc(t.text)}</div><small>${esc(sub)}</small></div>${t.time && !t.done ? `<span class="tm">${esc(t.time)}</span>` : ''}</div>`;
 }
+function calSec(td){
+  const L = calItems(td); if (!L.length) return '';
+  const at = CAL && CAL.at ? String(CAL.at).slice(5,16).replace('T',' ') + ' 기준' : '';
+  return `<div class="grp"><span>📅 내 일정 · 오늘·내일</span><span title="네이버 캘린더 ${esc(at)}">${L.length}</span></div><div class="card">${L.map(x =>
+    `<div class="it cal ${x.dn?'dn':''}"><span class="when">${x.tmr?'내일 ':''}${esc(x.ad||!x.hm?'종일':x.hm)}</span><div class="tx"><div>${esc(x.t)}</div></div></div>`).join('')}</div>`;
+}
 function render(){
   if (!USER) return;
   const td = today(), k = kst();
@@ -198,6 +222,7 @@ function render(){
       ${sec('🔴 밀린 일', late, 'late')}
       ${sec('📌 오늘', now)}
       ${!late.length && !now.length ? '<div class="empty">오늘 할 일을 다 끝냈어요 🎉</div>' : ''}
+      ${calSec(td)}
       ${sec('🗂 날짜 없는 일', nod)}
       ${sec('✅ 오늘 끝낸 일', doneT)}
     </div>

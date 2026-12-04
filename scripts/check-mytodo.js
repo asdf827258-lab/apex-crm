@@ -123,7 +123,7 @@ async function serverRun(coreSrc, ruleSrc, call, kv) {
 
   /* ── [5] 이음 ─────────────────────────────────────────────── */
   console.log('[5] 이음');
-  is(/P\.todoPush\(h,\s*\{\s*min:\s*min\s*\}\)/.test(PCRON) && /P\.promisePush\(h,\s*\{\s*min:\s*min\s*\}\)/.test(PCRON), 'promise-cron 이 약속 · 할 일을 따로 부름(하나가 실패해도 다른 하나는 돎)');
+  is(/P\.todoPush\(h,\s*\{\s*min:\s*min\s*\}\)/.test(PCRON) && /P\.promisePush\(h,\s*\{\s*min:\s*min(,\s*act:[^}\n]*)?\s*\}\)/.test(PCRON), 'promise-cron 이 약속 · 할 일을 따로 부름(하나가 실패해도 다른 하나는 돎)');
   is(!/todoPush|todo-rule/.test(CRON), 'push-cron(정각)은 할 일을 모름 — 두 번 안 울림');
   is(/included_files[^\]]*"app\/todo-rule\.js"/.test(TOML), 'netlify.toml included_files 에 todo-rule.js');
   is(/require\('\.\.\/app\/todo-rule\.js'\)/.test(CORE) && !/MEM_H\s*=\s*\[|SOON_MIN\s*=/.test(CORE), '서버는 todo-rule.js 를 불러 씀 — 규칙을 다시 안 적음(5번)');

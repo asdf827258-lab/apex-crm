@@ -376,8 +376,10 @@ async function promisePush(h, opt) {
   let R = null;
   try { R = require('../app/promise-rule.js'); } catch (e) { R = null; }
   if (!R) return { ok: false, reason: 'promise-rule.js 를 못 읽었습니다' };
+  let A = null;
+  if (opt.act) { try { A = require('../app/activity-rule.js'); } catch (e) { A = null; } }
   const min = opt.min === 30 ? 30 : 0;
-  const team = (h === R.PUSH_H && min === 0) || !!opt.force;          /* 지점장 · 대표 아침 보고 */
+  const team =(h === R.PUSH_H && min === 0) || !!opt.force;          /* 지점장 · 대표 아침 보고 */
   const mine = (R.MEM_H.indexOf(h) >= 0 && min === 0) || !!opt.force; /* 팀원 본인 8 · 12 · 17 */
   const today = opt.today || R.kstYmd();
   const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;     /* ⏰ 30분 전 — 매 판 */
@@ -414,7 +416,11 @@ async function promisePush(h, opt) {
         L = rows.filter(r => ids.has(r.member_id));
       }
       if (!L) return;
-      const m = R.pushFor(L, nm, today, all ? { all: true, teams: teams } : {});
+      let m = R.pushFor(L, nm, today, all ? { all: true, teams: teams } : {});
+      /* 👥 활동 없는 팀원(판 X725) — activityRun 이 센 그대로 한 줄 더함 · 약속이 없어도 이 줄만으로 보냄 */
+      const al = opt.act && opt.act[p.id] && A ? A.pushLine(opt.act[p.id]) : '';
+      if (al && m) m = Object.assign({}, m, { body: m.body + '\n' + al });
+      else if (al) m = { title: '☀️ 아침 조회 · 활동 없는 팀원', body: al, go: '/app/index.html', tag: R.TAG };
       if (m) { msgs.set(p.id, m); add(p.id, m); }
     });
   }
@@ -489,6 +495,68 @@ async function todoPush(h, opt) {
   const dl = await deliver(out);
   if (!dl.ok) return dl;
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
+}
+
+/* ══ 👥 <b>활동 없는 팀원</b> → EM 본인 할 일 칸 (판 X725 · 사업단장 2026-12-04 「EM 한테도 이거 뜨게하고,
+   애들 활동량도 체크해서 알릴수 있도록 해」) ═══════════════════════════════════════════════════
+   promise-cron 8:00 판이 부릅니다(약속 알림보다 먼저). 세는 규칙은 app/activity-rule.js(ACT) 한 곳.
+   ★ 칸에 쓰는 법 — <b>다시 읽고 · 얹고 · 「그 사이 안 바뀌었을 때만」 씁니다</b>(updated_at 이 읽은 그대로인 줄만 PATCH ·
+     트리거 apex_kv_touch 가 저장마다 updated_at 을 바꿈). 그 사이 EM 이 체크했으면 0줄 → 다시 읽어 한 번 더.
+     칸이 없던 EM 은 새로 만듭니다(이미 생겼으면 409 → 다시 읽어 얹음). EM 이 고친 것은 안 날아갑니다.
+   ★ 넣을 줄이 없고 칸도 없으면 칸을 만들지 않습니다 · 칸 글이 깨졌으면 건너뜀(bad) — 지어내지 않음 (1번).
+   ★ 돌려주는 act — {EM id: [묶음…]} — promisePush 가 아침 조회에 한 줄을 더할 때 씁니다(다시 안 셈 · 5번). */
+async function activityRun(opt) {
+  opt = opt || {};
+  let A = null;
+  try { A = require('../app/activity-rule.js'); } catch (e) { A = null; }
+  if (!A) return { ok: false, reason: 'activity-rule.js 를 못 읽었습니다' };
+  if (!SB_KEY && !opt.sb) return { ok: false, reason: '서버가 장부를 못 읽습니다 — SUPABASE_SERVICE_ROLE_KEY 가 없습니다.' };
+  const q = opt.sb || sb;
+  const today = opt.today || A.kstYmd();
+  const nowMs = opt.nowMs != null ? opt.nowMs : Date.now();
+  const since = new Date(nowMs - A.DAYS * 864e5).toISOString();
+  const apFrom = new Date(Date.parse(today + 'T00:00:00+09:00')).toISOString();
+  const got = await Promise.all([
+    q('profiles?select=id,name,role,active&limit=2000'),
+    q('teams?select=id,name&limit=500'),
+    q('team_members?select=team_id,member_id&limit=5000'),
+    q('calls?select=created_by,call_at,appointment_at&or=(call_at.gte.' + encodeURIComponent(since) + ',appointment_at.gte.' + encodeURIComponent(apFrom) + ')&limit=20000')
+  ]);
+  for (const x of got) {
+    if (!x.ok || !Array.isArray(x.json)) return { ok: false, reason: '장부를 못 읽었습니다 — ' + String(x.text || '').slice(0, 120) };
+  }
+  const P = A.plan({ profiles: got[0].json, teams: got[1].json, members: got[2].json, calls: got[3].json, today: today, nowMs: nowMs });
+  const act = {};
+  P.rows.forEach(r => { (act[r.emId] = act[r.emId] || []).push(r); });
+  let wrote = 0, same = 0, bad = 0, lost = 0;
+  const lines = {};
+  for (const id of Object.keys(act)) {
+    const items = act[id].map(r => A.itemFor(r, today)).filter(Boolean);
+    lines[id] = items.length;
+    if (opt.dry) continue;
+    let done = false;
+    for (let tryN = 0; tryN < 3 && !done; tryN++) {
+      const cur = await q('apex_user_kv?user_id=eq.' + id + '&k=eq.' + encodeURIComponent(A.KEY) + '&select=v,updated_at&limit=1');
+      if (!cur.ok || !Array.isArray(cur.json)) { lost++; break; }
+      const row = cur.json[0] || null;
+      if (!row && !items.length) { same++; done = true; break; }
+      const f = A.merge(row ? row.v : null, items);
+      if (!f) { bad++; done = true; break; }
+      const body = JSON.stringify(f);
+      let w;
+      if (row) {
+        w = await q('apex_user_kv?user_id=eq.' + id + '&k=eq.' + encodeURIComponent(A.KEY) + '&updated_at=eq.' + encodeURIComponent(row.updated_at),
+          { method: 'PATCH', body: JSON.stringify({ v: body }) });
+        if (w.ok && Array.isArray(w.json) && w.json.length) { wrote++; done = true; }
+      } else {
+        w = await q('apex_user_kv', { method: 'POST', body: JSON.stringify({ user_id: id, k: A.KEY, v: body }) });
+        if (w.ok) { wrote++; done = true; }
+      }
+    }
+    if (!done) lost++;
+  }
+  return { ok: true, today: today, ems: Object.keys(act).length, lines: lines, wrote: wrote, same: same, bad: bad, lost: lost,
+    skipped: P.skipped, act: act, dry: !!opt.dry };
 }
 
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
@@ -692,7 +760,7 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, activityRun,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
   claudePush, claudeNote, claudeIsDesk
 };

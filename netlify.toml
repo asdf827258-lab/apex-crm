@@ -18,7 +18,7 @@
   # 앱(my-promise.js)도 <b>같은 파일</b>을 읽습니다 — 지점장 알람이 팀원 화면과 같은 수를 말합니다.
   included_files = ["config/**", "app/day-rank.js", "app/alm-slots.js",
                     "apex-pex.js", "apex-won.js", "app/promise-rule.js",
-                    "app/todo-rule.js"]
+                    "app/todo-rule.js", "app/activity-rule.js"]
 
 # 야간 자동 근무 — 매일 새벽 5시(KST, UTC 20:00) 서버에서 스스로 실행
 # 앱을 켜두지 않아도 AI 부서들이 데이터를 읽고 회의록·보고서를 만들어 둔다.
