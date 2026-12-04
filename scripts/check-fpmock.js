@@ -63,7 +63,7 @@ if (/font-feature-settings[^;}]*tnum/.test(s)) bad.push('[6] tnum 이 있습니�
 if (!/class="mock-tag">목업</.test(s)) bad.push('[7] 화면에 「목업」 이라고 밝히지 않습니다');
 if (!/세까지 수익 없이 나눠 받는다고 단순 가정/.test(s)) bad.push('[7] 노후 칸의 단순 가정(90세 · 수익 없음)을 밝히지 않습니다');
 
-/* 판 X688 — 트랙 내용은 apex-tracks.js 한 곳으로 옮겼습니다(상담 덱과 같은 것). 그 파일을 같이 읽습니다 */
+/* 판 X722 — 트랙 내용은 apex-tracks.js 한 곳으로 옮겼습니다(상담 덱과 같은 것). 그 파일을 같이 읽습니다 */
 const TF = path.join(process.cwd(), 'app', '재무설계', 'apex-tracks.js');
 const tf = fs.existsSync(TF) ? fs.readFileSync(TF, 'utf8') : '';
 is_(tf.length > 0, '[8] 트랙 파일(apex-tracks.js)이 없습니다');

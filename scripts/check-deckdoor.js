@@ -68,7 +68,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   /* 판 X671 — 숫자가 비면 신입 길만 서고 메뉴는 「메뉴 전부 보기」 뒤에 접힙니다. 메뉴 칸을 재므로 펴고 잽니다 */
   await p.evaluate(() => document.body.classList.add('fe-tools')); await p.waitForTimeout(200);
 
-  /* ══ 판 X690 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」 ══
+  /* ══ 판 X723 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」 ══
      「▶️ 발표 덱」 한 칸(고르기 판 apexPickTrack)을 거쳐야 보이던 트랙을 <b>메뉴에 그대로 풀었습니다</b> —
      STEP 4 실행 「보여 줄 자료」 에 재무 트랙 일곱. 그래서 이 자가 묻는 것도 바뀝니다.
        [1] 메뉴에 덱 안의 내용(재무 트랙)이 <b>칸으로</b> 서고, 「발표 덱」 이라는 말 · 한 칸은 없다
@@ -77,7 +77,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
        [4] 판 X333 의 <b>옛 덱(통합상담 · 발표 모드)으로 가는 길은 그대로</b> — 트랙 끝 장 「원본 자료에서 더 깊게」 (6번) */
   /* 판 X673 — 사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고 10장 이내로 만들어」. 메뉴의 보여 줄 자료는
      트랙 일곱이 아니라 <b>재무설계 10장의 바로 가기</b>입니다. 이름 · 장 번호는 그 장들이 들고 있습니다(APEX_FP.chapters · 5번) */
-  console.log('\n[1] 📚 <b>보여 줄 자료가 메뉴에 풀려</b> 선다 (판 X690 · X673)');
+  console.log('\n[1] 📚 <b>보여 줄 자료가 메뉴에 풀려</b> 선다 (판 X723 · X673)');
   const m = await p.evaluate(() => {
     const 보이나 = (e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; };
     const want = window.APEX_FP ? APEX_FP.chapters() : [];
@@ -96,7 +96,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   is(!m.말 && !m.한칸, '  ★★ 메뉴 · 위 띠에 <b>「발표 덱」 이라는 말과 그 한 칸</b>이 없다');
   is(m.높이.length && m.높이.every(h => h >= 44) && m.옆.length && m.높이.every(h => Math.abs(h - m.옆[0]) <= 2),
      '  ★ 새 칸이 <b>옆 칸과 같은 결</b> · 44px 이상 — ' + (m.높이[0] || 0) + 'px · 옆 ' + (m.옆[0] || 0) + 'px');
-  /* 판 X664 에서 보험 대시보드, 판 X690 에서 발표 덱 한 칸을 <b>시켜서</b> 뺐습니다 — 열셋 → 열하나. 그보다 줄면 시키지 않은 칸이 사라진 것입니다 (6번) */
+  /* 판 X664 에서 보험 대시보드, 판 X723 에서 발표 덱 한 칸을 <b>시켜서</b> 뺐습니다 — 열셋 → 열하나. 그보다 줄면 시키지 않은 칸이 사라진 것입니다 (6번) */
   is(m.칸수 >= 11, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 보험 대시보드 · 발표 덱 한 칸을 뺀 열하나가 그대로 있다 (6번)');
 
   console.log('\n[2] 🧷 <b>이름을 두 곳에 두지 않는다</b> (5번)');
@@ -111,7 +111,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await p.click('.fst-s4 .fst-trk[data-i="' + last + '"]'); await p.waitForTimeout(1500);
   const deck = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return { 창: !!document.getElementById('apexDeckModal'), 주소: f ? decodeURIComponent(f.getAttribute('src') || '') : '' }; });
   is(deck.창, '  덱이 <b>앱 안 창</b>으로 열린다 (새 탭으로 안 튄다)');
-  /* 판 X687 — 10장을 새 계산기 창 안에 풀었습니다. 보여 줄 자료는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
+  /* 판 X721 — 10장을 새 계산기 창 안에 풀었습니다. 보여 줄 자료는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
   is(/재무설계\/계산기\.html\?/.test(deck.주소) && new RegExp('[?&]show=' + last + '(&|$)').test(deck.주소), '  ★★ 고른 장 그대로 · 새 계산기의 보여 주기로(오늘 숫자는 ncUrl 이 함께 실음) — ' + (deck.주소 || '(없음)'));
 
   console.log('\n[4] 🚪 <b>옛 덱(통합상담 · 발표 모드)으로 가는 길도 그대로</b> (6번 · 판 X333)');

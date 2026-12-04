@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <!--
   ═══════════════════════════════════════════════════════════════
-  APEX 상담 덱 — 일곱 트랙 × 다섯 장 (판 X688)
+  APEX 상담 덱 — 일곱 트랙 × 다섯 장 (판 X722)
   사장님 말씀 2026-12-01 「주택자금 / 투자 / 배당주 / 해주고 발표덱 전부 재구성해줘
   상담자료로 어필이 안되 이정도로는」
 
@@ -22,10 +22,10 @@
 -->
 <!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
 <link rel="stylesheet" href="../ui.css">
-<!-- 판 X714 — 프라이빗 테마(C): 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다 -->
+<!-- 판 X726 — 프라이빗 테마(C): 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다 -->
 <link rel="stylesheet" href="pb-theme.css">
 <style>
-/* ══ 판 X714 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
+/* ══ 판 X726 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
    사장님 말씀 2026-12-03 「애니메이션 효과등을 고정시키고 … 테마를 다시 정리해 … 고객이 단번에 이해와 필요성, 안정감」.
    - 트랙 색(--tc)은 이제 장식으로 쓰지 않습니다 — 남색 한 결. 트랙은 이름 · 아이콘으로 가립니다.
    - 내용(글 · 숫자 · 그림)은 apex-tracks.js · apex-fp10.js 가 만듭니다. 그 두 JS 가 넣는 CSS(apexTrackCss2 · apexFpCss)는
@@ -232,7 +232,7 @@ const NUM = ['age','rage','income','spend','loanPay','insPay','debt','goal','nps
 const SAMPLE = {age:45, rage:60, income:500, spend:300, loanPay:80, insPay:40, debt:15000, goal:250, nps:90, pacc:6000, kid:10, ready:null, emerg:500, edu:80, loanYrs:null, life:10000, pen:29, inv:15, dxC:3000, dxB:1000, dxH:1000, caTreat:null, silson:'2세대'};
 let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
-/* 고르신 목표(새 계산기 · 판 X699) — 아는 이름만, 누른 순서 그대로 */
+/* 고르신 목표(새 계산기 · 판 X724) — 아는 이름만, 누른 순서 그대로 */
 ctx.goals = isSample ? '' : (Q.get('goals') || '').split(',').filter(k => (window.APEX_FP ? APEX_FP.GOALS : []).some(g => g.k === k)).join(',');
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
 ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);
@@ -249,7 +249,7 @@ const GRPS = GRP === '재무' && FP.length ? ['재무설계'] : GRP ? [GRP] : (F
 const S0 = ORD.includes(Q.get('track')) ? Q.get('track') : (ORD.length === 1 ? ORD[0] : null);
 const S = { trk: S0, i: S0 ? Math.max(0, Math.min(A.T[S0].s.length - 1, +(Q.get('i') || 0))) : 0, knobs: {} };
 const $ = id => document.getElementById(id);
-/* 판 X714 — 탭 · 단추 · 제목에는 트랙 이름만(앞의 그림 글자는 뺍니다). 이름 자체는 apex-tracks.js 한 곳(5번) · 그림은 표지 · 카드의 아이콘 자리에 그대로 */
+/* 판 X726 — 탭 · 단추 · 제목에는 트랙 이름만(앞의 그림 글자는 뺍니다). 이름 자체는 apex-tracks.js 한 곳(5번) · 그림은 표지 · 카드의 아이콘 자리에 그대로 */
 const nm = k => String(A.T[k].n).replace(/^[^\p{L}\p{N}]+\s*/u, '') || A.T[k].n;
 
 function tabs(){

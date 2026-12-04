@@ -25,7 +25,7 @@ function calc(x, k){
   const age = has(x.age) ? x.age : null, rage = has(x.rage) ? x.rage : null, goal = has(x.goal) ? x.goal : null, nps = has(x.nps) ? x.nps : null;
   const payYrs = rage != null ? Math.max(1, LIVE_TO - rage) : null, workYrs = (age != null && rage != null) ? Math.max(0, rage - age) : null;
   /* 준비된 연금 — 계산기가 셈한 값(ready)이 있으면 그것 하나(5번). 없으면 국민연금 + 쌓인 돈을 은퇴~90세 나눠 받기 */
-  /* 판 X699 — 퇴직연금 예상(월 · retp)을 적으면 함께 셉니다. 비우면 빼고 세고 그렇다고 밝힙니다(1번) */
+  /* 판 X724 — 퇴직연금 예상(월 · retp)을 적으면 함께 셉니다. 비우면 빼고 세고 그렇다고 밝힙니다(1번) */
   const have = has(x.ready) ? x.ready : (nps != null && has(x.pacc) && payYrs ? nps + (has(x.retp) ? x.retp : 0) + x.pacc / (payYrs * 12) : null);
   const gap = (have != null && goal != null) ? Math.max(0, goal - have) : null;
   const debt = x.debt || 0, kid = has(x.kid) ? x.kid : null, noLoan = !lp && !debt;

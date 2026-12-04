@@ -99,7 +99,7 @@ async function walk(page) {
   console.log('\n[1] 폰 390px — <b>열세 칸을 하나씩</b> 눌러 본다');
   const a = await open(390, 844);
   const r390 = await walk(a.page);
-  is(r390.names.length >= 11, '  카테고리가 ' + r390.names.length + '칸 있다 (11칸 이상 · 판 X664 · X690 에서 두 칸을 시켜서 뺌)');
+  is(r390.names.length >= 11, '  카테고리가 ' + r390.names.length + '칸 있다 (11칸 이상 · 판 X664 · X723 에서 두 칸을 시켜서 뺌)');
   is(r390.leak.length === 0,
      '  <b>어느 칸을 열어도 옆으로 안 샌다</b>' +
      (r390.leak.length ? (' — 새는 칸 ' + r390.leak.length + '개') : ' (' + r390.names.length + '칸)'));
