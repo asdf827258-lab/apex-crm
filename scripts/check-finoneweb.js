@@ -10,14 +10,13 @@
      라. 고객 결과지 — 「남는 돈」 · 「목표의 N%」 가 같나 · 「320 비어요」 와 「230 더 필요해요」 가 나란히
          설 때 뒤엣것이 제안(가정)을 더한 뒤라고 밝히나 (0-1번 · 한 물음에 두 답 금지)
      마. 연금 시뮬레이션 — 「지금 준비된 것」 = finCore().totalPension (준비된 연금은 finReady 한 곳)
-     바. ★★ 보험 대시보드 — 암 진단비 · 간병·재가 가 적은 칸 그대로인가. 손대기 전에는 없는 칸
-         (ins_cancer_diag · ins_care)을 읽어 늘 0 이었고, 그래서 늘 「부족」 이었습니다.
+     바. ★★ (판 X664) 보험 대시보드가 돌아오지 않았나 · 상속세 낼 현금(inh_cash)이 부족 재원에 그대로 드나
      사. 상속·증여 탭의 「예상 상속세」 = finCore().inheritTax (상속세 셈은 finInherit 한 곳)
      아. ★★ 움직여 보기 — 임대·배당·이자 소득 50 · 기타 지출 30 을 넣으면 <b>모든 화면</b>의 남는 돈이
          똑같이 +20 움직이나. 손대기 전에는 두 덱이 이 두 칸을 빠뜨려 따로 놀았습니다.
      자. 페이지 오류 0 · NaN · undefined 0
 
-   되돌려 보기 — finCore 의 care 를 ins_care 로 되돌리면 바 가 · trCalc 의 rest 를 inc-out-20 으로 바꾸면 다·아 가 ·
+   되돌려 보기 — finInherit 의 cashShort 를 inheritTax 로 되돌리면 바 가 · trCalc 의 rest 를 inc-out-20 으로 바꾸면 다·아 가 ·
                renderFinalMap 의 잉여금을 +1 하거나
                지운 renderFinal 을 show() 에 되살리면 나 가 웁니다.                                  */
 const path = require('path');
@@ -52,9 +51,9 @@ const man = (s) => {
   const read = (extra) => pg.evaluate((extra) => {
     const set = (id, v) => { const e = document.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
     set('s_name', '홍길동'); set('s_age', '42'); set('s_rage', '65'); set('s_target', '400');
-    set('ins_cancer_dx', '3000'); set('ins_caregiver', '100'); set('ins_homecare', '50'); set('inh_total', '300000');
+    set('inh_total', '300000'); set('inh_cash', '2000');
     Object.keys(extra).forEach((k) => set(k, extra[k]));
-    const C = finCore(); const o = { C: { income: C.income, surplus: C.surplus, tp: C.totalPension, target: C.target, cancer: C.cancer, care: C.care, inheritTax: C.inheritTax, score: finScore(C).total } };
+    const C = finCore(); const o = { C: { income: C.income, surplus: C.surplus, tp: C.totalPension, target: C.target, inheritTax: C.inheritTax, inheritGap: C.inheritGap, score: finScore(C).total } };
     const tab = (t) => { switchTab(t, document.querySelector('.report-tab')); return (document.getElementById('tab-' + t) || {}).innerText || ''; };
     const after = (txt, label) => { const m = txt.match(new RegExp(label + '\\s*\\n?\\s*([-−]?[\\d,]+(?:억\\s*[\\d,]*)?\\s*만?)')); return m ? m[1] : null; };
     const dash = tab('dashboard'); o.dash = { income: after(dash, '월 총 소득'), surplus: after(dash, '월 잉여금'), red: /월 잉여금[\s\S]{0,40}적자/.test(dash), score: ((document.getElementById('health-svg') || {}).textContent || '').replace(/\D/g, '') };
@@ -69,7 +68,8 @@ const man = (s) => {
     tab('pension');
     const box = [...document.querySelectorAll('#pension-sim div')].find((x) => x.children.length >= 2 && /^지금 준비된 것$/.test((x.children[0].textContent || '').trim()));
     o.pen = box ? box.children[1].textContent : null;
-    const ins = tab('insurance'); o.ins = { cancer: after(ins, '암 진단비'), care: after(ins, '간병·재가') };
+    o.insPane = !!document.getElementById('tab-insurance'); o.insBtn = !!document.querySelector('.report-tab[onclick*="insurance"]');
+    const ins = '';
     const inh = tab('inherit'); o.inh = after(inh, '예상 상속세');
     o.all = dash + map + ins + inh;
     return o;
@@ -102,9 +102,11 @@ const man = (s) => {
   head('마. 연금 시뮬레이션');
   is(man(A.pen) === C.tp, '「지금 준비된 것」 ' + A.pen + ' = finCore().totalPension ' + C.tp);
 
-  head('바. ★★ 보험 대시보드 — 적은 칸 그대로');
-  is(man(A.ins.cancer) === 3000 && C.cancer === 3000, '암 진단비 ' + A.ins.cancer + ' (적은 값 3,000)');
-  is(man(A.ins.care) === 150 && C.care === 150, '간병·재가 ' + A.ins.care + ' (간병 100 + 재가 50)');
+  /* 판 X664 — 사장님 말씀 「재무설계 계산기에서 보험은 전부 빼버려」. 보험 대시보드를 뺐으므로 그 자리는 「돌아오지 않았나」 와,
+     대신 들어온 「상속세 낼 현금 준비」(inh_cash) 가 상속 탭 · finCore 의 부족 재원에 같은 수로 들어가나를 잽니다 */
+  head('바. ★★ 보험은 빠졌고 · 상속세 낼 현금은 한 칸에서');
+  is(!A.insPane && !A.insBtn, '보험 대시보드 판 · 메뉴 칸이 없다(판 X664)');
+  is(C.inheritGap === Math.max(0, C.inheritTax - 2000), '부족 재원 ' + C.inheritGap + ' = 상속세 ' + C.inheritTax + ' − 준비한 현금 2,000');
 
   head('사. 상속·증여');
   is(man(A.inh) === C.inheritTax && C.inheritTax > 0, '예상 상속세 ' + A.inh + ' = finCore().inheritTax ' + C.inheritTax);
@@ -122,6 +124,6 @@ const man = (s) => {
   is(!errs.length, '페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 
   await b.close();
-  console.log('\n' + (bad ? '✗ ' + bad + '개 어긋남 — 화면마다 다른 숫자를 말합니다' : '✓ 여덟 화면이 한 숫자 — 대시보드 · 최종보고서 · 종합 재무설계 · 결과지 · 연금 · 보험 · 상속'));
+  console.log('\n' + (bad ? '✗ ' + bad + '개 어긋남 — 화면마다 다른 숫자를 말합니다' : '✓ 화면들이 한 숫자 — 대시보드 · 최종보고서 · 종합 재무설계 · 결과지 · 연금 · 상속'));
   process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
