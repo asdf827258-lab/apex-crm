@@ -222,7 +222,7 @@
       '.hv2 .cms .cms-b .mis-c{background:var(--blue);color:#fff;font-weight:800}.hv2 .cms.done .cms-b .mis-c{background:var(--green)}',
       '.hv2 .cms .cms-b .mis-t b{font-size:17px;color:var(--blue)}.hv2 .cms.done .cms-b .mis-t b{color:var(--sub2);text-decoration:line-through}',
       '.hv2 .cms .mis-now{margin:0;border-radius:0 0 16px 16px;padding:2px 10px 12px}.hv2 .cms+.mis-r{border-top:0}',
-      /* 🏆 판 X731 — 600클럽 맞춤 오늘 걸 분(.c6p) · 이번 달 600클럽(.c6m) */
+      /* 🏆 판 X733 — 600클럽 맞춤 오늘 걸 분(.c6p) · 이번 달 600클럽(.c6m) */
       '.hv2 .c6p{margin-top:10px;background:#fff;border-radius:14px;padding:12px 14px}',
       '.hv2 .c6p-h{font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hv2 .c6p-h b{color:var(--blue);font-size:17px}.hv2 .c6p-h span{margin-left:auto;font-size:13px;color:var(--sub2);font-weight:600}',
       '.hv2 .c6p-sub{font-size:13px;color:var(--sub2);margin-top:2px}',
@@ -816,7 +816,7 @@
         : '<div class="c6s-ok">오늘 목표 달성 🎉 — 더 하면 이번 달 600P가 빨라져요</div>') +
       '<div class="c6s-f">점수는 오늘 남은 기록(통화 · 만남 · 계약 · 증권 · SNS)으로 저절로 세요 · 초회 · 동행 · 소개는 단톡방 인증으로</div></div>';
   }
-  /* 🏆 판 X731 — <b>이번 달 600클럽</b> + <b>오늘 걸 분을 600클럽만큼 · 포지션으로 나눠</b>
+  /* 🏆 판 X733 — <b>이번 달 600클럽</b> + <b>오늘 걸 분을 600클럽만큼 · 포지션으로 나눠</b>
      (사장님 말씀 2026-12-04 「오늘의 미션에서 할일 4건은 너무 적은데? 오늘 걸 ㅇㅇ명 600클럽 활동에 맞게 분배해서,
       오늘 할일들을 여유있게 띄어줘 각자 해야 할 포지션을 분배해줘」 · 「이걸 없애도 되고(오늘 약속 · 기록 · 내일 자료 · SNS 네 줄)
       지금 매월 600 클럽 어떻게 관리되고 있는지를 만드는거지」).
@@ -1391,7 +1391,7 @@
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
   var MIS_JV = false;  /* 판 X668 — 🛰 챙기는 중을 미션 카드 안에 세웠나(세웠으면 오른쪽에 또 안 세움) */
-  var MIS_PL = null;    /* 판 X731 — 이번 그리기의 600클럽 맞춤 오늘 걸 분(c6Pool) — cmsHtml 이 같은 것을 씀 */
+  var MIS_PL = null;    /* 판 X733 — 이번 그리기의 600클럽 맞춤 오늘 걸 분(c6Pool) — cmsHtml 이 같은 것을 씀 */
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
     MIS_ALL = null; MIS_JV = false;
@@ -1400,7 +1400,7 @@
     /* 🎯 판 X599 — 미션 수(0/5)만으로는 <b>하루가 얼마나 남았는지</b> 모릅니다.
        오늘 실제로 할 줄이 몇 건인지 같이 적습니다 — 세는 자는 misItems 한 곳입니다 (5번). */
     var todo = 0; MIS.forEach(function (m, k) { if (!S[k].done) todo += (T(function () { return misItems(m); }, []) || []).length; });
-    /* 🏆 판 X731 — 머리는 <b>600클럽 오늘 점수 · 오늘 걸 분</b>(사장님 말씀 「할일 4건은 너무 적은데」). 못 읽으면 예전 「n / 5」 */
+    /* 🏆 판 X733 — 머리는 <b>600클럽 오늘 점수 · 오늘 걸 분</b>(사장님 말씀 「할일 4건은 너무 적은데」). 못 읽으면 예전 「n / 5」 */
     var C6 = T(function () { return c6Data(); }, null), PL = C6 ? T(function () { return c6Pool(); }, null) : null;
     MIS_PL = PL;
     var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' +
@@ -1426,7 +1426,7 @@
     h += MIS.map(function (m, i) {
       var st = S[i];
       if (m.j === 'call') return T(function () { return cmsHtml(m, st, L, cmsOn); }, '');
-      /* ✂️ 판 X731 — 사장님 말씀 「이걸 없애도 되고」: 🤝 오늘 약속 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS 네 줄은 카드에 안 세웁니다.
+      /* ✂️ 판 X733 — 사장님 말씀 「이걸 없애도 되고」: 🤝 오늘 약속 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS 네 줄은 카드에 안 세웁니다.
          표(MIS) · 시트(HOME_V2.mis(i)) · 체크판 d6 · d8 · d9 · d10 은 그대로 — 오늘 약속은 「지금 이분」 카드 · 달력에 서고,
          SNS 는 아래 「이번 달 600클럽」 점수로 셉니다. 600클럽을 못 읽는 판에서만 예전 네 줄을 세웁니다(길 안 지움). */
       if (C6) return '';
@@ -1440,7 +1440,7 @@
         (i !== cur || m.j === 'call' ? '' : R.length ? T(function () { return misItemsHtml(R, 3, i); }, '')
           : (m.j !== 'appt' ? T(function () { return misPlHtml(misPlan(m), 3, i); }, '') : ''));
     }).join('');
-    if (C6) h += part(c6MonHtml);   /* 🏆 판 X731 — 이번 달 600클럽 */
+    if (C6) h += part(c6MonHtml);   /* 🏆 판 X733 — 이번 달 600클럽 */
     /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
     h += part(actHtml);
     MIS_ALL = all;
@@ -3599,7 +3599,7 @@
     misSay: function (i) { return MIS[i] ? misSay(MIS[i]) : null; }, misPlan: function (i) { return MIS[i] ? misPlan(MIS[i]) : []; },
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
-    c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },   /* 판 X731 — 재는 자(check-homev2)가 읽음 */
+    c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */
