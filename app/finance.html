@@ -2354,6 +2354,42 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .fold-n{ background:var(--ft-g100); color:var(--pb-sub); border:0; border-radius:999px; }
 }
 
+/* ── 종합 대시보드를 한 번에 읽히게 (판 X716 · 사장님 말씀 2026-12-04 「재무설계 대쉬보드도 조금더 보기쉽게」) ──
+   읽는 차례 = 결론 한 줄 → 숫자 넷 → <b>3대 점검(판정)</b> → 돈의 흐름 · 건전성 → 지출 · 저축 도넛.
+   같은 말을 두 번 하던 화면 제목(위 띠가 이미 「종합 대시보드」)은 숨기고 날짜 · 단추만 한 줄로, 비어 있는 「종합 피드백」 칸은 안 세웁니다.
+   칸 id · 그리는 코드는 그대로 — 차례와 크기만 바꿉니다(인쇄는 @media screen 밖이라 그대로) */
+@media screen{
+  #tab-dashboard.on{ display:flex; flex-direction:column; }
+  #tab-dashboard > #fstBar{ order:0; }
+  #tab-dashboard > .sec-hd{ order:1; margin:0 0 10px; }
+  #tab-dashboard > #dash-metrics{ order:2; margin-bottom:14px !important; }
+  #tab-dashboard > .card:has(#dash-factcheck){ order:3; }
+  #tab-dashboard > .g2:has(#cf-stack){ order:4; margin-bottom:14px !important; }
+  #tab-dashboard > .g2:has(#expense-donut-wrap){ order:5; margin-bottom:14px !important; }
+  #tab-dashboard > .card:has(#total-feedback){ order:6; }
+  #tab-dashboard > .card:has(#total-feedback:empty){ display:none; }
+  #tab-dashboard > .sec-hd > div:first-child{ display:none; }
+  #tab-dashboard > .sec-hd{ justify-content:flex-end; }
+  #tab-dashboard .dash-act{ flex-wrap:wrap; justify-content:flex-end; }
+  /* 숫자 넷 — 이름은 조금 크게, 숫자는 더 크게 */
+  #dash-metrics .mb .ml{ font-size:15px; color:var(--pb-ink2); }
+  #dash-metrics .mb .mv{ font-size:34px; line-height:1.15; margin-top:6px; }
+  #dash-metrics .mb .mu, #dash-metrics .mb .ms{ font-size:13.5px; margin-top:4px; }
+  /* 3대 점검 — 판정 글자를 크게 · 칸 사이 넉넉히 */
+  #dash-factcheck .g3{ gap:12px; }
+  #dash-factcheck .g3 > div{ padding:20px 20px 18px !important; }
+  #dash-factcheck .g3 > div > div:nth-child(2){ font-size:24px !important; line-height:1.3; margin:6px 0 8px; }
+  /* 건전성 — 점수 원을 크게 */
+  #health-svg svg{ width:170px; height:auto; }
+  #health-score-wrap{ gap:24px !important; }
+  /* 원 · 도넛 가운데 숫자가 명조로 서던 자리 — 화면 글꼴 그대로 */
+  #tab-dashboard svg text{ font-family:var(--font) !important; font-weight:800; letter-spacing:-.02em; }
+}
+@media screen and (max-width:640px){
+  /* 폰 — 3대 점검 셋을 한 줄에 하나씩(좁은 세 칸에 글자가 세로로 쌓이던 자리) */
+  #dash-factcheck .g3{ grid-template-columns:1fr !important; }
+  #dash-metrics .mb .mv{ font-size:28px; }
+}
 /* ── 컴퓨터: 목차를 왼쪽 숫자 옆 한 기둥으로 세웁니다 (늘 펴져 있음 · 따로 굴러감) ── */
 @media screen and (min-width:981px){
   .report-topbar{ position:fixed !important; top:0; left:var(--sidebar-w); width:256px; height:100vh; overflow-y:auto; z-index:40;

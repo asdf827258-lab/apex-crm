@@ -13,6 +13,8 @@
      [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
      [5] 📽 내 발표 자료 (판 X715 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
          누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
+     [6] 📊 종합 대시보드 (판 X716 · 「대쉬보드도 조금더 보기쉽게」) — 읽는 차례 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 ·
+         빈 피드백 칸 · 겹치는 제목 안 세움 · 폰에서 3대 점검 한 줄에 하나
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
@@ -112,6 +114,26 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(/상담자료\/통합상담_APEX\.html\?/.test(src) && /[?&]track=w(&|$)/.test(src) && /[?&]present=1/.test(src) && /[?&]name=홍길동/.test(src),
     '누르면 그 덱이 오늘 숫자 · 발표 모드로 앱 안 창에 열린다 — ' + src.slice(0, 70));
   await p.close();
+
+  console.log('[6] 📊 종합 대시보드 한 번에 읽히게 (판 X716 · 사장님 말씀 「재무설계 대쉬보드도 조금더 보기쉽게」)');
+  for (const w of [1440, 390]) {
+    p = await open({ width: w, height: 900 }, true);
+    const db = await p.evaluate(() => {
+      const y = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : -1; };
+      const fb = document.getElementById('total-feedback'), fbc = fb && fb.closest('.card');
+      const ttl = document.querySelector('#tab-dashboard > .sec-hd .sec-title');
+      const g = [...document.querySelectorAll('#dash-factcheck .g3 > div')].map(d => d.getBoundingClientRect());
+      return { kpi: y('#dash-metrics'), fc: y('#dash-factcheck'), cf: y('#cf-stack'), dn: y('#expense-donut-wrap'),
+        fbHidden: !fb || fb.innerHTML.trim() !== '' || !fbc.offsetParent, ttl: !!(ttl && ttl.offsetParent),
+        cols: g.length ? new Set(g.map(r => Math.round(r.left))).size : 0, sw: document.documentElement.scrollWidth };
+    });
+    is(db.kpi < db.fc && db.fc < db.cf && db.cf < db.dn, `${w} — 읽는 차례: 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 (${[db.kpi, db.fc, db.cf, db.dn].map(Math.round).join(' < ')})`);
+    is(db.fbHidden, `${w} — 비어 있는 「종합 피드백」 칸을 안 세운다`);
+    is(!db.ttl, `${w} — 위 띠와 같은 말을 하던 화면 제목을 또 안 적는다`);
+    if (w < 500) { is(db.cols === 1, `폰 — 3대 점검이 한 줄에 하나씩(세로로 쌓인 좁은 세 칸 아님) — 열 ${db.cols}`); is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
+    else is(db.cols === 3, `컴퓨터 — 3대 점검 셋이 나란히 — 열 ${db.cols}`);
+    await p.close();
+  }
 
   is(errs.length === 0, '페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
   await b.close(); done();
