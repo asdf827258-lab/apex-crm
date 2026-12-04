@@ -156,7 +156,7 @@ const SEED = PF.slice(q0 + 1, e0);
     const seg = jt.slice(jt.indexOf('⏳ 밀린 것') >= 0 ? jt.indexOf('⏳ 밀린 것') : 0);
     const seg2 = seg.slice(0, seg.indexOf('💌') >= 0 ? seg.indexOf('💌') : seg.length);
     O.dupAppt = (seg2.match(/· 약속 \d/g) || []).length;
-    O.planN = (jt.match(/미리 세워 둔 연락 (\d+)개/) || ['', '?'])[1];
+    O.planN = (jt.match(/직접 적어 둔 일정 (\d+)개/) || ['', '?'])[1];
     return O;
   }, { seed: SEED });
 
@@ -196,7 +196,7 @@ const SEED = PF.slice(q0 + 1, e0);
   is(R.jvLate, '  시트에 <b>⏳ 밀린 것</b> 묶음이 선다');
   is(/⏳ 밀린 것 \d+개/.test(R.jvCard), '  카드도 그 수를 적는다 — ' + R.jvCard.slice(0, 64));
   is(R.lateHas === 2, '  날짜가 <b>원래 날</b>이다(' + R.want.join(' · ') + ') — ' + R.lateHas + '/2 찾음');
-  is(R.jvCard.indexOf('미리 세운 연락 0개') < 0, '  「미리 세운 연락 0개」 라고 <b>거짓으로 적지 않는다</b>');
+  is(R.jvCard.indexOf('직접 적어 둔 일정 0개') < 0, '  「직접 적어 둔 일정 0개」 라고 <b>거짓으로 적지 않는다</b>');
 
   head('[6] ★★ <b>같은 분을 두 번 안 세나</b> (5번)');
   is(R.dupAppt === 0, '  오늘·내일 <b>약속</b>이 밀린·미리 목록에 또 안 선다 — ' + R.dupAppt + '줄');

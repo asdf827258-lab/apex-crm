@@ -1682,7 +1682,10 @@
     if (n) S.push('오늘 끊기기 쉬운 자리 ' + n + '곳'); else if (Gp.st !== 'wait' && Gp.st !== 'err' && !Gp.n) S.push('오늘은 다 챙겼어요');   /* 빈칸이 있으면 「다 챙겼다」 가 아님 (1번) */
     if (jvFin(J).length) S.push('✓ ' + jvFin(J).length);
     if (J.D && J.D.length) S.push('⏳ 밀린 것 ' + J.D.length + '개');
-    S.push('미리 세운 연락 ' + J.P.length + '개');
+    /* ✏️ 판 X730 — 「미리 세운 연락」 → 「직접 적어 둔 일정」 (사장님 말씀 2026-12-04 · 실제 계정 점검).
+       같은 화면 「📆 이번 주」 가 「연락 계획 미리 깔아 뒀어요 — 3분」 이라 적는데 여기는 「미리 세운 연락 0개」 —
+       J.P 는 <b>직접 적어 둔</b> 할 일 · 약속(mcalItems next/appt)만 셉니다. 셈은 그대로, 이름만 바꿔 두 말이 안 부딪칩니다. */
+    S.push('직접 적어 둔 일정 ' + J.P.length + '개');
     if (J.madi) S.push('마디 ' + J.madi);
     return '<button type="button" class="jv" onclick="HOME_V2.jv()"><span class="jv-i">🛰</span><span class="jv-t"><b>자비스가 챙기는 중</b>' +
       (gt ? '<em class="jv-gap' + (Gp.st === 'wait' ? ' w' : '') + '">' + E(gt) + '</em>' : '') + '<small>' + S.join(' · ') + '</small></span><span class="ar">›</span></button>';
@@ -1827,7 +1830,7 @@
     if (J.D && J.D.length) h += '<h2>⏳ 밀린 것 <small>' + J.D.length + '개 · 날이 지났어요 · 날짜는 원래 날</small></h2><div class="list">' +
       J.D.slice(0, 20).map(function (x) { return row(x, 1); }).join('') +
       (J.D.length > 20 ? '<button type="button" class="li" onclick="HOME_V2.close();go(\'mycal\')"><div class="tx"><div class="t1" style="color:var(--blue)">나머지 ' + (J.D.length - 20) + '개 — 달력에서 ›</div></div></button>' : '') + '</div>';
-    h += '<h2>미리 세워 둔 연락 <small>' + J.P.length + '개 · 2주 안 · 달력에도 있어요</small></h2><div class="list">' + (J.P.length ? J.P.slice(0, 20).map(function (x) { return row(x, false); }).join('') : '<div class="li"><div class="tx"><div class="t2">2주 안에 잡아 둔 연락이 없어요</div></div></div>') +
+    h += '<h2>직접 적어 둔 일정 <small>' + J.P.length + '개 · 2주 안 · 달력에도 있어요</small></h2><div class="list">' + (J.P.length ? J.P.slice(0, 20).map(function (x) { return row(x, false); }).join('') : '<div class="li"><div class="tx"><div class="t2">2주 안에 잡아 둔 연락이 없어요</div></div></div>') +
         (J.P.length > 20 ? '<button type="button" class="li" onclick="HOME_V2.close();go(\'mycal\')"><div class="tx"><div class="t1" style="color:var(--blue)">나머지 ' + (J.P.length - 20) + '개는 달력에서 ›</div></div></button>' : '') + '</div>' +
       (J.madi ? '<button type="button" class="btn g" style="margin-top:12px" onclick="HOME_V2.close();go(\'clients\')">💌 이번 달 보낼 마디 ' + J.madi + ' — 고객 365일에서</button>' : '') +
       '<div class="jvnote">끊기기 쉬운 자리 — 약속 전날 확인을 안 함(노쇼) · 약속이 지난 뒤 연락이 끊김 · 계약 뒤 증권 전달이 빠짐 · 소개 여쭐 때를 놓침. 앞날 연락은 고객 칸의 「다음 할 일」 과 약속에서 와요.</div>';
