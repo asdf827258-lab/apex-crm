@@ -104,7 +104,7 @@ const 폰 = { width: 390, height: 844 };
     if (r.있나 && r.보이나) {
       await pg.click('#finEmptyCard .fe-show'); await pg.waitForTimeout(1500);
       const t = await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
-      is(/재무설계\/계산기\.html\?/.test(t) && /[?&]show=\d/.test(t), '  ' + 이름 + ' — 누르면 <b>보여 줄 자료</b>(새 계산기의 보여 주기 · 판 X721)가 앱 안 창으로 열린다');
+      is(/재무설계\/계산기\.html\?/.test(t) && /[?&]show=\d/.test(t), '  ' + 이름 + ' — 누르면 <b>보여 줄 자료</b>(새 계산기의 보여 주기 · 판 X732)가 앱 안 창으로 열린다');
     }
     is(errs.length === 0, '  ' + 이름 + ' — 조용하다' + (errs.length ? (' — ' + errs[0]) : ''));
     await ctx.close();
