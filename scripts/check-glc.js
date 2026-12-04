@@ -62,7 +62,7 @@ const head = (t) => console.log('\n' + t);
     const r = { cards, want, cnt, tiles, bars: bars ? bars.outerHTML : '', want_bars: tmp.firstChild.outerHTML, wk: wkSl ? wkSl.html.indexOf(tmp.firstChild.outerHTML) >= 0 : false,
       days, dTxt: dEl ? dEl.textContent : '', head: (o.querySelector('.glc-hero .wk-h') || {}).textContent || '', first: F.first && F.first.t };
     glcClose(); return r; });
-  is(g1.cards.length === g1.want.length && g1.cards.length >= 6, '카드 수 = fsPlan 고칠 순서 수 (' + g1.cards.length + ' / ' + g1.want.length + ')');
+  is(g1.cards.length === g1.want.length && g1.cards.length >= 4 && !g1.cards.some((c) => /^(fam|me)$/.test(c.k)), '카드 수 = fsPlan 고칠 순서 수 · 보장 두 칸(fam · me)은 판 X664 에서 뺌 (' + g1.cards.length + ' / ' + g1.want.length + ')');
   const miss = g1.want.filter((w, i) => !g1.cards[i] || g1.cards[i].k !== w.k || g1.cards[i].pill !== w.pill || g1.cards[i].why !== w.why || g1.cards[i].one !== w.one);
   is(!miss.length, '카드마다 순서 · 딱지 · 이유 글 · 「먼저」 가 fsPlan 과 글자 그대로' + (miss.length ? ' — 어긋남: ' + miss.map((x) => x.k).join(', ') : ''));
   is(g1.tiles.join() === [g1.cnt.good, g1.cnt.warn, g1.cnt.bad].join(), '위의 세 칸(괜찮아요 · 주의 · 점검 필요) = fsPlan 판정 수 — ' + g1.tiles.join(' · '));
@@ -82,7 +82,7 @@ const head = (t) => console.log('\n' + t);
   is(g2.why === g2.want && /쌓인 비상금 3,000만/.test(g2.why), '쌓인 비상금 3,000만을 적으면 비상금 카드가 같이 바뀐다 — ' + g2.why);
 
   head('라. 「자세히 보기」 는 그 칸을 셈한 탭으로');
-  const TAB = { cash: 'cashflow', emerg: 'factcheck', fam: 'insurance', me: 'insurance', debt: 'realestate', retire: 'pension' };
+  const TAB = { cash: 'cashflow', emerg: 'factcheck', debt: 'realestate', retire: 'pension' };   /* 판 X664 — fam · me(보험 대시보드)는 뺌 */
   const wrong = [];
   for (const k of Object.keys(TAB)) {
     await pg.evaluate(() => glcOpen());
@@ -90,7 +90,7 @@ const head = (t) => console.log('\n' + t);
     const r = await pg.evaluate((t) => ({ pane: (document.querySelector('.tab-pane.on') || {}).id, btn: !!document.querySelector('.report-tab.on[onclick*="\'' + t + '\'"]'), ov: !!document.getElementById('glcOv') }), TAB[k]);
     if (r.pane !== 'tab-' + TAB[k] || !r.btn || r.ov) wrong.push(k + '→' + r.pane);
   }
-  is(!wrong.length, '여섯 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
+  is(!wrong.length, '네 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
 
   head('마. 여는 문 셋');
   const doors = await pg.evaluate(() => {

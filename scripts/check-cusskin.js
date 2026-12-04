@@ -65,7 +65,9 @@ const 계약_ID = ['cliPhone','cliBirth','cliGender','cliIncome','cliExp','cliMe
    아무도 안 봅니다 — 그래서 <b>더 센 자</b>로 바꿉니다: 한 단추를 눌러
    셋(상황·걱정·할 일·들은 말)이 <b>실제로</b> 담기는지 [7] 에서 봅니다. */
 const 계약_FN = ['osCliInfoSave','cusFamAdd','cusFamSave','cmNoteSave',
-                 'cmFamSave','cmBdSave','cmCdSave','cmRealSaveNow','cmRefSave','waOpenFor'];
+                 'cmFamSave','cmBdSave','cmCdSave','cmRealSaveNow','cmRefSave'];
+  /* ✂️ 판 X730 — 'waOpenFor'(8통장 지도 열기)는 뺐습니다: 보장 탭의 「8통장 진단」 칸을 일부러 안 부릅니다
+     (사장님 말씀 「카드 열기에서 8통장 진단 빼」). 함수는 살아 있고 8통장 지도 메뉴에서 그대로 열립니다. */
 
 const SEED = () => {
   try { localStorage.setItem('apex_login_ok','1'); } catch(e){}
