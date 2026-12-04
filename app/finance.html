@@ -3230,8 +3230,12 @@ var FIN_RAMP=['var(--pb-navy)','var(--pb-navyF)','var(--pb-gold)','var(--pb-slat
 /* 판 X726 — 인쇄용으로 새 창을 열 때 <style> 만 옮겨 가서 pb-theme.css(<link>)의 색 이름이 비었습니다(남색 머리가 흰 바탕에 흰 글씨).
    지금 이 창이 읽은 --pb-* 값을 그대로 :root 한 줄로 만들어 같이 싣습니다 — 값은 여전히 pb-theme.css 한 곳에서 옵니다(5번) */
 function finPbRoot(){
-  try{ var cs=getComputedStyle(document.documentElement), t='';
-    for(var i=0;i<cs.length;i++){ var k=cs[i]; if(k.indexOf('--pb-')===0) t+=k+':'+cs.getPropertyValue(k).trim()+';'; }
+  try{ var cs=getComputedStyle(document.documentElement), t='', seen={};
+    for(var i=0;i<cs.length;i++){ var k=cs[i]; if(k.indexOf('--pb-')===0){ seen[k]=1; t+=k+':'+cs.getPropertyValue(k).trim()+';'; } }
+    /* ⚠ 조금 옛 크롬(CI 의 Playwright 1.49 · 오래된 폰 브라우저)은 위 돌기에 사용자 변수를 안 내줍니다 — 그러면 인쇄 창 색이 빈 값.
+       이름으로 직접 묻습니다. 이름 목록을 베껴 두지 않고 뿌리 × 꼬리로 짜서 묻고, 없는 이름은 빈 값이라 건너뜁니다(5번) */
+    ['ivory','card','ink','ink2','sub','mute','line','line2','slate','navy','gold','pos','warn','neg','unk'].forEach(function(r){
+      ['','2','F','L','T'].forEach(function(x){ var k='--pb-'+r+x, v; if(seen[k]) return; v=cs.getPropertyValue(k).trim(); if(v){ seen[k]=1; t+=k+':'+v+';'; } }); });
     return t?'\n:root{'+t+'}\n':'';
   }catch(e){ return ''; }
 }
