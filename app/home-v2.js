@@ -222,6 +222,23 @@
       '.hv2 .cms .cms-b .mis-c{background:var(--blue);color:#fff;font-weight:800}.hv2 .cms.done .cms-b .mis-c{background:var(--green)}',
       '.hv2 .cms .cms-b .mis-t b{font-size:17px;color:var(--blue)}.hv2 .cms.done .cms-b .mis-t b{color:var(--sub2);text-decoration:line-through}',
       '.hv2 .cms .mis-now{margin:0;border-radius:0 0 16px 16px;padding:2px 10px 12px}.hv2 .cms+.mis-r{border-top:0}',
+      /* 🏆 판 X731 — 600클럽 맞춤 오늘 걸 분(.c6p) · 이번 달 600클럽(.c6m) */
+      '.hv2 .c6p{margin-top:10px;background:#fff;border-radius:14px;padding:12px 14px}',
+      '.hv2 .c6p-h{font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hv2 .c6p-h b{color:var(--blue);font-size:17px}.hv2 .c6p-h span{margin-left:auto;font-size:13px;color:var(--sub2);font-weight:600}',
+      '.hv2 .c6p-sub{font-size:13px;color:var(--sub2);margin-top:2px}',
+      '.hv2 .c6p-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hv2 .c6p-c span{font-size:13px;font-weight:700;background:#F2F4F6;border-radius:999px;padding:5px 10px}.hv2 .c6p-c b{color:var(--blue)}',
+      '.hv2 .c6p-l{margin-top:10px;border-top:1px solid var(--line2);padding-top:8px}.hv2 .c6p-l>small{display:block;font-size:13px;color:var(--sub2);margin-bottom:4px}',
+      '.hv2 .c6p-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}.hv2 .c6p-g em{font-style:normal;font-size:13px;font-weight:800;min-width:64px}',
+      '.hv2 .c6p-g button{min-height:36px;font-size:14px;font-weight:700;background:#EAF2FF;color:var(--ink);border-radius:10px;padding:4px 10px}.hv2 .c6p-g button i{font-style:normal;font-size:12px;color:var(--sub2);margin-left:4px}.hv2 .c6p-g span{font-size:13px;color:var(--sub2)}',
+      '.hv2 .c6p-s{margin:8px 0 0;font-size:13px;font-weight:700;color:#F04452}',
+      '.hv2 .c6m{margin:10px 0 6px;border-top:1px solid var(--line2);padding:12px 4px 6px;cursor:pointer}',
+      '.hv2 .c6m-h{display:flex;justify-content:space-between;align-items:baseline}.hv2 .c6m-h b{font-size:16px;font-weight:800}.hv2 .c6m-h span{font-size:16px;font-weight:800;color:var(--blue)}.hv2 .c6m-h span.ok{color:var(--green)}',
+      '.hv2 .c6m-bar{position:relative;height:8px;border-radius:4px;background:var(--line2);margin:8px 0}.hv2 .c6m-bar i{display:block;height:100%;border-radius:4px;background:var(--blue)}.hv2 .c6m-bar s{position:absolute;top:-3px;width:2px;height:14px;background:#191F28;border-radius:1px}',
+      '.hv2 .c6m-s{font-size:13px;color:var(--sub)}.hv2 .c6m-s em{font-style:normal;font-weight:800;color:#F04452}.hv2 .c6m-s em.ok{color:var(--green)}',
+      '.hv2 .c6m-g{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.hv2 .c6m-g div{background:#F7F9FC;border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}',
+      '.hv2 .c6m-g span{font-size:12px;color:var(--sub2);font-weight:700}.hv2 .c6m-g b{font-size:15px;font-weight:800}.hv2 .c6m-g small{font-size:12px;color:var(--blue);font-weight:700}',
+      '.hv2 .c6m-f{margin-top:8px;font-size:14px;color:var(--ink)}.hv2 .c6m-f b{color:var(--blue)}',
+      '.hv2 .c6m-n{display:block;margin-top:6px;font-size:12px;color:var(--sub2);line-height:1.45}',
       '.hv2 .cms-more{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;background:#fff;color:var(--blue);font-size:14px;font-weight:700}',
       '#hv2Sheet .c6s{background:#fff;border-radius:16px;padding:14px 16px}',
       '#hv2Sheet .c6s-h{display:flex;justify-content:space-between;align-items:baseline}#hv2Sheet .c6s-h b{font-size:16px}#hv2Sheet .c6s-h span{font-size:16px;font-weight:800;color:var(--blue)}#hv2Sheet .c6s-h span.ok{color:var(--green)}',
@@ -799,6 +816,99 @@
         : '<div class="c6s-ok">오늘 목표 달성 🎉 — 더 하면 이번 달 600P가 빨라져요</div>') +
       '<div class="c6s-f">점수는 오늘 남은 기록(통화 · 만남 · 계약 · 증권 · SNS)으로 저절로 세요 · 초회 · 동행 · 소개는 단톡방 인증으로</div></div>';
   }
+  /* 🏆 판 X731 — <b>이번 달 600클럽</b> + <b>오늘 걸 분을 600클럽만큼 · 포지션으로 나눠</b>
+     (사장님 말씀 2026-12-04 「오늘의 미션에서 할일 4건은 너무 적은데? 오늘 걸 ㅇㅇ명 600클럽 활동에 맞게 분배해서,
+      오늘 할일들을 여유있게 띄어줘 각자 해야 할 포지션을 분배해줘」 · 「이걸 없애도 되고(오늘 약속 · 기록 · 내일 자료 · SNS 네 줄)
+      지금 매월 600 클럽 어떻게 관리되고 있는지를 만드는거지」).
+     ★ <b>새로 적는 칸이 없습니다</b> — 600클럽 점수는 남은 기록으로만(판 X708 c6Data 와 같은 점수표 C6_PT 한 곳):
+       📞 통화 = DB 통화 장부(AR.calls · 오늘 줄과 같은 자) · 🤝 만남 = 고객 창 「기록 · 만남」(mlogRows · 「이번 달 어떻게 하셨나」 와 같은 자 ·
+       DB 「상담」 은 통화로 이미 셌으니 또 안 셈) · ✍️ 계약 · 📄 증권 = 배정 줄 계약일 · 전달일 · 📣 SNS = 이 기기 체크판 하루치(d10 · 이번 달은 기기에 남음).
+       초회 · 동행 · 소개 · 면담 · 채용은 앱이 날짜를 안 가져 <b>안 셉니다</b>(지어내지 않음 · 단톡방 인증).
+     ★ 이번 달 목표 600P(지점장 800P) · 영업일 = 그달 월~금 · 「지금쯤 와야 할 자리」 = 목표 × 지난 영업일 ÷ 영업일.
+     ★ 오늘 걸 분 = 600클럽 권유의 「통화 N통」 만큼. 오늘 차례(hmLeft · 지금 이분과 같은 줄)가 모자라면
+       <b>이미 짜 둔 한 달 계획</b>(CAL_PLAN.plan · 이번 주 · 달력과 같은 자)에서 다음 날짜 첫 연락을 <b>앞당겨</b> 채웁니다 — 사람을 새로 고르는 자가 없습니다.
+       포지션 = 단계별 다섯(STM · stmKeyOf) 그대로. 배정 고객이 모자라면 모자란다고 적습니다(채운 척 안 함). 저장 없음 · 서버 안 부름. */
+  var C6_POS = [['ta', '☎️', 'TA'], ['ap', '🤝', 'AP'], ['pdel', '📜', '증권'], ['pc', '📝', 'PC'], ['cs', '✍️', 'CS']];
+  var C6_MON_GOAL = { def: 600, branch_manager: 800 };
+  function c6Md(ds) { return (+String(ds).slice(5, 7)) + '/' + (+String(ds).slice(8, 10)); }
+  function c6Pool() {
+    var D = T(function () { return c6Data(); }, null); if (!D) return null;
+    var need = 0; D.R.forEach(function (r) { if (r.e === '📞') need = Math.round(r.p / C6_PT.ta); });
+    var L = (T(function () { return misItems(MIS[0]); }, []) || []).map(function (it) { return it.x; }).filter(Boolean);
+    var have = {}, td = ymdPlus(0);
+    var rows = L.map(function (x) { if (x.id) have[x.id] = 1; return { nm: nameOf(x), pos: stmKeyOf(x.k === 'db' ? x.tk : x.k), go: nmGo(x), ds: '' }; });
+    var P = need > rows.length ? T(function () { return g.CAL_PLAN.plan(); }, null) : null;
+    if (P && P.ok) Object.keys(P.days || {}).sort().forEach(function (ds) {
+      if (ds <= td) return;
+      (P.days[ds] || []).forEach(function (z) {
+        if (rows.length >= need || !z || z.again || !z.dbid || have[z.dbid]) return;
+        have[z.dbid] = 1;
+        rows.push({ nm: nameOf({ t: z.t }), pos: stmKeyOf(z.st), go: 'HOME_V2.crm(\'' + Q(z.dbid) + '\',\'\')', ds: ds });
+      });
+    });
+    var by = {}; rows.forEach(function (r) { by[r.pos] = (by[r.pos] || 0) + 1; });
+    var ext = rows.filter(function (r) { return r.ds; }).length;
+    return { need: need, rows: rows, n0: rows.length - ext, ext: ext, short: Math.max(0, need - rows.length), by: by };
+  }
+  function c6PoolHtml(Pl) {
+    if (!Pl || !Pl.rows.length && !Pl.need) return '';
+    var SHOW = 6, X = Pl.rows.filter(function (r) { return r.ds; });
+    var chips = C6_POS.filter(function (p) { return Pl.by[p[0]]; }).map(function (p) { return '<span>' + p[1] + ' ' + p[2] + ' <b>' + Pl.by[p[0]] + '</b></span>'; }).join('') +
+      (Pl.by[''] ? '<span>🎂 그 밖 <b>' + Pl.by[''] + '</b></span>' : '');
+    var sub = Pl.ext ? '오늘 차례 ' + Pl.n0 + '명 + 다음 계획에서 앞당긴 ' + Pl.ext + '명' :
+      Pl.need ? (Pl.n0 >= Pl.need ? '오늘 차례만으로 통화 ' + Pl.need + '통이 채워져요' : '오늘 차례 ' + Pl.n0 + '명') : '오늘 600클럽은 채웠어요 — 남은 분은 여유 있게';
+    return '<div class="c6p"><div class="c6p-h">🎯 600클럽 맞춤 오늘 걸 분 <b>' + Pl.rows.length + '명</b>' + (Pl.need ? '<span>통화 ' + Pl.need + '통이면 오늘 달성</span>' : '') + '</div>' +
+      '<div class="c6p-sub">' + E(sub) + '</div>' +
+      (chips ? '<div class="c6p-c">' + chips + '</div>' : '') +
+      (X.length ? '<div class="c6p-l"><small>⏩ 앞당겨 걸 분 — 계획보다 먼저 · 이름을 누르면 그분 줄</small>' + C6_POS.map(function (p) {
+        var G = X.filter(function (r) { return r.pos === p[0]; });
+        return G.length ? '<div class="c6p-g"><em>' + p[1] + ' ' + p[2] + ' ' + G.length + '</em>' + G.slice(0, SHOW).map(function (r) {
+          return '<button type="button" onclick="' + r.go + '">' + E(r.nm) + '님<i>' + c6Md(r.ds) + '</i></button>'; }).join('') +
+          (G.length > SHOW ? '<span>외 ' + (G.length - SHOW) + '명</span>' : '') + '</div>' : '';
+      }).join('') + '</div>' : '') +
+      (Pl.short ? '<p class="c6p-s">⚠ 배정 고객이 모자라 통화 ' + Pl.short + '통 자리가 비어요 — DB를 더 받거나 기고객 안부 · 소개로 채워요</p>' : '') + '</div>';
+  }
+  function c6Mon() {
+    if (!T(function () { return g.AR.loaded; }, false)) return null;
+    var td = ymdPlus(0), ym = td.slice(0, 7), me = T(function () { return g.arMyId(); }, ''), w = who() || me, n = 0, met = 0, con = 0, pol = 0, sns = 0;
+    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { var d = String((c && c.d) || ''); if (d.slice(0, 7) === ym && d <= td && (!w || c.w === w)) n++; });
+    (T(function () { return g.AR.db; }, []) || []).forEach(function (r) {
+      if (!r || (w && r.who !== w)) return;
+      if (String(r.cAt || '').slice(0, 7) === ym) con++;
+      if (String(r.pAt || '').slice(0, 7) === ym) pol++;
+    });
+    (T(function () { return g.mlogRows(ym); }, []) || []).forEach(function (x) { if (x && x.src === 'cli' && T(function () { return g.mlogKg(x.how); }, '') === '만남') met++; });
+    /* 📣 SNS — 체크판 하루치를 <b>달력이 읽는 자</b>(mrtLoad · 체크판과 같은 열쇠)로 그날그날 읽기만. 이 기기 것이라 팀원 화면을 볼 땐 모름 */
+    var snsOk = (!who() || who() === me) && typeof g.mrtLoad === 'function';
+    var y = +ym.slice(0, 4), mo = +ym.slice(5, 7), last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), wd = 0, wdN = 0;
+    for (var d = 1; d <= last; d++) {
+      var ds = ym + '-' + (d < 10 ? '0' : '') + d, k2 = new Date(ds + 'T00:00:00Z').getUTCDay();
+      if (k2 >= 1 && k2 <= 5) { wd++; if (ds <= td) wdN++; }
+      if (snsOk && ds <= td && (T(function () { return g.mrtLoad(ds); }, {}) || {}).d10) sns++;
+    }
+    var goal = C6_MON_GOAL[T(function () { return g.OS.profile.role; }, '')] || C6_MON_GOAL.def;
+    var p = n * C6_PT.ta + met * C6_PT.meet + con * C6_PT.con + pol * C6_PT.pol + sns * C6_PT.sns;
+    var left = wd - wdN;
+    return { ym: ym, goal: goal, p: p, wd: wd, wdN: wdN, left: left, snsOk: snsOk,
+      pace: wd ? Math.round(goal * wdN / wd) : 0, proj: wdN ? Math.round(p / wdN * wd) : p,
+      per: left > 0 ? Math.ceil(Math.max(0, goal - p) / left) : 0,
+      bits: [['📞', '통화', n, '통', C6_PT.ta], ['🤝', '만남', met, '건', C6_PT.meet], ['✍️', '계약', con, '건', C6_PT.con], ['📄', '증권', pol, '건', C6_PT.pol], ['📣', 'SNS', sns, '일', C6_PT.sns]] };
+  }
+  function c6MonHtml() {
+    var M = T(function () { return c6Mon(); }, null);
+    if (!M) return '<div class="c6m"><div class="c6m-h"><b>🏆 이번 달 600클럽</b><span>기록을 읽는 중…</span></div></div>';
+    var gap = M.p - M.pace;
+    return '<div class="c6m" onclick="HOME_V2.mis(0)"><div class="c6m-h"><b>🏆 이번 달 600클럽</b><span' + (M.p >= M.goal ? ' class="ok"' : '') + '>' + M.p + ' / ' + M.goal + 'P</span></div>' +
+      '<div class="c6m-bar"><i style="width:' + Math.min(100, Math.round(M.p / M.goal * 100)) + '%"></i><s style="left:' + Math.min(99, Math.round(M.pace / M.goal * 100)) + '%"></s></div>' +
+      '<div class="c6m-s">' + (+M.ym.slice(5, 7)) + '월 영업일 <b>' + M.wdN + ' / ' + M.wd + '일</b>째 · 지금쯤 ' + M.pace + 'P 자리 — ' +
+        (M.p >= M.goal ? '<em class="ok">이번 달 달성 🎉</em>' : gap >= 0 ? '<em class="ok">' + gap + 'P 앞서요</em>' : '<em>' + (-gap) + 'P 뒤져요</em>') + '</div>' +
+      '<div class="c6m-g">' + M.bits.map(function (b) {
+        var na = b[1] === 'SNS' && !M.snsOk;
+        return '<div><span>' + b[0] + ' ' + b[1] + '</span><b>' + (na ? '—' : b[2] + b[3]) + '</b><small>' + (na ? '본인 기기' : (b[2] * b[4]) + 'P') + '</small></div>';
+      }).join('') + '</div>' +
+      '<div class="c6m-f">' + (M.p >= M.goal ? '더 하면 다음 단계가 빨라져요' : '이대로면 월말 약 <b>' + M.proj + 'P</b>' + (M.left > 0 ? ' · 남은 ' + M.left + '일 하루 <b>' + M.per + 'P</b>씩이면 ' + M.goal + 'P' : '')) + '</div>' +
+      '<small class="c6m-n">남은 기록으로 저절로 셉니다 — 통화 = DB 통화 · 만남 = 고객 창 「기록 · 만남」 · 계약 · 증권 = 배정 DB 날짜 · SNS = 이 기기 체크판 · 초회 · 동행 · 소개는 단톡방 인증</small></div>';
+  }
   function misSay(m) {
     var P = [], t = '';
     var pp = function (x) { return { nm: nameOf(x) + '님', s: strip(x.s || ''), go: nmGo(x) }; };
@@ -1281,6 +1391,7 @@
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
   var MIS_JV = false;  /* 판 X668 — 🛰 챙기는 중을 미션 카드 안에 세웠나(세웠으면 오른쪽에 또 안 세움) */
+  var MIS_PL = null;    /* 판 X731 — 이번 그리기의 600클럽 맞춤 오늘 걸 분(c6Pool) — cmsHtml 이 같은 것을 씀 */
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
   function misHtml(L) {
     MIS_ALL = null; MIS_JV = false;
@@ -1289,8 +1400,12 @@
     /* 🎯 판 X599 — 미션 수(0/5)만으로는 <b>하루가 얼마나 남았는지</b> 모릅니다.
        오늘 실제로 할 줄이 몇 건인지 같이 적습니다 — 세는 자는 misItems 한 곳입니다 (5번). */
     var todo = 0; MIS.forEach(function (m, k) { if (!S[k].done) todo += (T(function () { return misItems(m); }, []) || []).length; });
-    var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' + n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '') + '</span></div>' +
-      '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>';
+    /* 🏆 판 X731 — 머리는 <b>600클럽 오늘 점수 · 오늘 걸 분</b>(사장님 말씀 「할일 4건은 너무 적은데」). 못 읽으면 예전 「n / 5」 */
+    var C6 = T(function () { return c6Data(); }, null), PL = C6 ? T(function () { return c6Pool(); }, null) : null;
+    MIS_PL = PL;
+    var h = '<div class="mis' + (all ? ' all' : '') + '"><div class="mis-h"><b>🎯 오늘의 미션</b><span>' +
+      (C6 ? '🏆 ' + C6.p + ' / ' + C6.goal + 'P' + (PL && PL.rows.length ? ' · ' + PL.rows.length + '명' : '') : n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '')) + '</span></div>' +
+      '<div class="mis-bar"><i style="width:' + (C6 ? Math.min(100, Math.round(C6.p / C6.goal * 100)) : Math.round(n / MIS.length * 100)) + '%"></i></div>';
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
@@ -1311,6 +1426,10 @@
     h += MIS.map(function (m, i) {
       var st = S[i];
       if (m.j === 'call') return T(function () { return cmsHtml(m, st, L, cmsOn); }, '');
+      /* ✂️ 판 X731 — 사장님 말씀 「이걸 없애도 되고」: 🤝 오늘 약속 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS 네 줄은 카드에 안 세웁니다.
+         표(MIS) · 시트(HOME_V2.mis(i)) · 체크판 d6 · d8 · d9 · d10 은 그대로 — 오늘 약속은 「지금 이분」 카드 · 달력에 서고,
+         SNS 는 아래 「이번 달 600클럽」 점수로 셉니다. 600클럽을 못 읽는 판에서만 예전 네 줄을 세웁니다(길 안 지움). */
+      if (C6) return '';
       var say = st.done ? null : T(function () { return misSay(m); }, null);
       var R = st.done ? [] : (T(function () { return misItems(m); }, []) || []);
       var cnt = R.length ? '<span class="mis-n">' + R.length + '건</span>' : '';
@@ -1321,6 +1440,7 @@
         (i !== cur || m.j === 'call' ? '' : R.length ? T(function () { return misItemsHtml(R, 3, i); }, '')
           : (m.j !== 'appt' ? T(function () { return misPlHtml(misPlan(m), 3, i); }, '') : ''));
     }).join('');
+    if (C6) h += part(c6MonHtml);   /* 🏆 판 X731 — 이번 달 600클럽 */
     /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
     h += part(actHtml);
     MIS_ALL = all;
@@ -1344,7 +1464,7 @@
       '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.done ? '오늘 고객관리 끝 👏' : '전화 → 안 받으시면 카톡') + '</small>') +
       (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' +
       (n ? '<span class="mis-n">' + n + '분</span>' : '') + '<span class="ar">›</span></button>' +
-      (on ? '<div class="mis-now">' + railHtml(L) + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 오늘 걸 분 ' + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
+      (on ? '<div class="mis-now">' + railHtml(L) + T(function () { return c6PoolHtml(MIS_PL); }, '') + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 ' + (MIS_PL && MIS_PL.ext ? '오늘 차례 ' : '오늘 걸 분 ') + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
       '</div>';
   }
   function cmOpen() { if (!CMS_ON) { CMS_ON = true; paint(); } }
@@ -3479,6 +3599,7 @@
     misSay: function (i) { return MIS[i] ? misSay(MIS[i]) : null; }, misPlan: function (i) { return MIS[i] ? misPlan(MIS[i]) : []; },
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
+    c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },   /* 판 X731 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */

@@ -169,7 +169,8 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   ['TA', 'AP', '증권전달', 'PC', 'CS'].forEach((k, i) => {
     is(!!R.chips[i] && R.chips[i].indexOf(k) >= 0, '칸 ' + (i + 1) + ' 이 ' + k + '인가 — ' + (R.chips[i] || '(없음)'));
   });
-  is(R.misRows >= 5, '미션 다섯 칸(행동)은 그대로 있나 (6번) — ' + R.misRows + '줄');
+  /* 🏆 판 X731 — 카드엔 ▶ 고객관리 시작 한 줄(나머지 넷은 시트 · 사장님 말씀 「이걸 없애도 되고」) */
+  is(R.misRows >= 1, '미션 ▶ 고객관리 시작 줄은 그대로 있나 (6번 · 판 X731 네 줄은 시트로) — ' + R.misRows + '줄');
   is(R.act >= 4, '📊 영업활동 네 칸도 그대로 있나 (6번) — ' + R.act + '칸');
 
   head('👆 [2] 이름을 누르면 「지금 이분」 이 그 단계 분들만');
@@ -256,7 +257,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   const o2 = await 열기();
   const R2 = await 재기(o2.pg, { notLoaded: true });
   is(R2.chips.length === 0, '배정 줄을 못 읽었으면 칸이 0개인가 — ' + R2.chips.length + '개 (0 은 「없다」 가 아니라 「모른다」 입니다)');
-  is(R2.misRows >= 5, '그래도 미션 다섯 칸은 그대로 서나 (6번) — ' + R2.misRows + '줄');
+  is(R2.misRows >= 1, '그래도 ▶ 고객관리 시작 줄은 그대로 서나 (6번 · 판 X731) — ' + R2.misRows + '줄');
   await o2.ctx.close();
 
   await br.close(); srv.close();
