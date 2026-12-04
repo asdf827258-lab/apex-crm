@@ -83,15 +83,31 @@ const VPS = [{ n: 'PC 1440×900', w: 1440, h: 900 }, { n: '갤탭 가로 1280×8
     const pg = await ctx.newPage(); const fr = await frameOf(pg);
     await fr.evaluate(() => { localStorage.clear(); doSample(); S.deck = true; go('show'); window.__raw = 0; BA_PRINT_RAW = function () { window.__raw++; }; });
     await pg.waitForTimeout(300);
-    const names = await fr.evaluate(() => [...document.querySelectorAll('.showctl button')].map(b => b.textContent.trim()).filter(t => /^🖨|^📄/.test(t)));
+    /* ⚠⚠ 판 X719 — 이 줄은 단추를 <b>「🖨 또는 📄 로 시작하는 글」</b> 으로 찾았습니다.
+       그 이모지가 <b>선 그림</b>으로 바뀜어 <b>다섯을 하나도 못 찾았습니다.</b>
+       ★ 갈아끼운 자리에는 <b>data-emo</b> 표가 남습니다 — 원래 무슨 이모지였는지가
+         거기 적혀 있습니다. 그것과 글자 둘 다 봅니다 — 그림이든 글자든 같은 단추입니다.
+       ★ 이름은 <b>낱말만</b> 들고 다닙니다 — 뒤에서 다시 찾을 때도 낱말로 견줭니다 (8번). */
+    const names = await fr.evaluate(() => {
+      const nz = (x) => String(x || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+      return [...document.querySelectorAll('.showctl button')]
+        .filter((b) => /^\u{1F5A8}|^\u{1F4C4}/u.test(b.textContent.trim())
+                    || /[\u{1F5A8}\u{1F4C4}]/u.test(b.getAttribute('data-emo') || ''))
+        .map((b) => nz(b.textContent));
+    });
     const jobs = names.map(n => ({ n, sel: '.showctl button' })).concat([/* ⚠ 판 X693 — '.bar button' 만 보다가 인쇄 단추가 「📤 내보내기」 묶음으로
      내려가자 못 찾았습니다. 화면에 서 있는 단추 전부에서 찾습니다 (8번). */
-      { n: '🖨 인쇄 (가로)', sel: '.bar button,.bgs button', edit: 1 }]);
+      { n: '인쇄 (가로)', sel: '.bar button,.bgs button', edit: 1 }]);
     const out = [];
     for (const j of jobs) {
       await fr.evaluate((e) => { if (e) go('edit'); else if (S.mode !== 'show') { S.deck = true; go('show'); } }, !!j.edit);
       await pg.waitForTimeout(250);
-      const h = await fr.evaluateHandle((a) => [...document.querySelectorAll(a.sel)].find(b => b.textContent.trim() === a.n && b.offsetParent), j);
+      const h = await fr.evaluateHandle((a) => {
+        /* ⚠ 판 X719 — 이모지가 <b>선 그림</b>으로 바뀜어 글자로 똑같이 찾으면
+           안 찾힙니다(실제로 「🖨 인쇄 (가로)」 를 못 찾았습니다). 낱말로 견줭니다 (8번). */
+        const nz = (x) => String(x || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+        return [...document.querySelectorAll(a.sel)].find(b => nz(b.textContent) === nz(a.n) && b.offsetParent);
+      }, j);
       const el = h.asElement(); if (!el) { out.push({ n: j.n, miss: 1 }); continue; }
       const popP = ctx.waitForEvent('page', { timeout: 4000 }).catch(() => null);
       const raw0 = await fr.evaluate(() => window.__raw);
