@@ -15,6 +15,10 @@
          누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
      [6] 📊 종합 대시보드 (판 X728 · 「대쉬보드도 조금더 보기쉽게」) — 읽는 차례 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 ·
          빈 피드백 칸 · 겹치는 제목 안 세움 · 폰에서 3대 점검 한 줄에 하나
+     [7] 🖥 한 화면 대시보드 (판 X731 · 「폰은 우선 어렵더라도 한 화면 대쉬보드로 만들자」) — 1440×900 · 1536×864 에서
+         <b>안 내리고</b> 다 보인다(마지막 칸 아래 끝이 창 안) · 칸이 서로 안 겹친다 · 단추 줄이 결론 글자를 안 덮는다 ·
+         3대 점검의 판정과 까닭(숫자)이 <b>안 잘린다</b> · 숫자 넷 → [3대 점검 · 돈의 흐름 · 건전성] → [도넛 둘] 차례
+         ⚠ 견본(홍길동) 띠가 붙은 채로 잽니다 — 실제 고객은 그 띠가 없어 더 넉넉합니다.
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
@@ -116,22 +120,46 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   await p.close();
 
   console.log('[6] 📊 종합 대시보드 한 번에 읽히게 (판 X728 · 사장님 말씀 「재무설계 대쉬보드도 조금더 보기쉽게」)');
+  const dbRead = () => {
+    const R = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+    const fb = document.getElementById('total-feedback'), fbc = fb && fb.closest('.card');
+    const ttl = document.querySelector('#tab-dashboard > .sec-hd .sec-title');
+    const g = [...document.querySelectorAll('#dash-factcheck .g3 > div')];
+    const cut = g.map(d => [...d.children].slice(0, 3).filter(c => c.offsetParent && c.scrollHeight > c.clientHeight + 2).length).reduce((a, b) => a + b, 0);
+    const say = document.querySelector('#tab-dashboard #fstBar .fst-say'); let sayR = null;
+    if (say) { const rg = document.createRange(); rg.selectNodeContents(say); const rs = [...rg.getClientRects()]; if (rs.length) sayR = { r: Math.max(...rs.map(x => x.right)), t: Math.min(...rs.map(x => x.top)), b: Math.max(...rs.map(x => x.bottom)) }; }
+    const act = R('#tab-dashboard > .sec-hd .dash-act');
+    const cards = ['#dash-metrics', '#tab-dashboard > .card:has(#dash-factcheck)', '#tab-dashboard .card:has(#cf-stack)', '#tab-dashboard .card:has(#health-score-wrap)',
+      '#tab-dashboard .card:has(#expense-donut-wrap)', '#tab-dashboard .card:has(#saving-donut-wrap)'].map(R);
+    let over = 0; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i], c = cards[j]; if (a && c && a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) over++; }
+    return { cards, over, cut, sayR, act, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
+      fbHidden: !fb || fb.innerHTML.trim() !== '' || !fbc.offsetParent, ttl: !!(ttl && ttl.offsetParent),
+      cols: g.length ? new Set(g.map(d => Math.round(d.getBoundingClientRect().left))).size : 0, sw: document.documentElement.scrollWidth };
+  };
   for (const w of [1440, 390]) {
     p = await open({ width: w, height: 900 }, true);
-    const db = await p.evaluate(() => {
-      const y = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : -1; };
-      const fb = document.getElementById('total-feedback'), fbc = fb && fb.closest('.card');
-      const ttl = document.querySelector('#tab-dashboard > .sec-hd .sec-title');
-      const g = [...document.querySelectorAll('#dash-factcheck .g3 > div')].map(d => d.getBoundingClientRect());
-      return { kpi: y('#dash-metrics'), fc: y('#dash-factcheck'), cf: y('#cf-stack'), dn: y('#expense-donut-wrap'),
-        fbHidden: !fb || fb.innerHTML.trim() !== '' || !fbc.offsetParent, ttl: !!(ttl && ttl.offsetParent),
-        cols: g.length ? new Set(g.map(r => Math.round(r.left))).size : 0, sw: document.documentElement.scrollWidth };
-    });
-    is(db.kpi < db.fc && db.fc < db.cf && db.cf < db.dn, `${w} — 읽는 차례: 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 (${[db.kpi, db.fc, db.cf, db.dn].map(Math.round).join(' < ')})`);
+    const db = await p.evaluate(dbRead);
+    const [kpi, fc, cf, , dn] = db.cards.map(c => c ? c.t : -1);
+    is(kpi >= 0 && kpi < fc && fc <= cf && cf < dn, `${w} — 읽는 차례: 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 (${[kpi, fc, cf, dn].map(Math.round).join(' · ')})`);
     is(db.fbHidden, `${w} — 비어 있는 「종합 피드백」 칸을 안 세운다`);
     is(!db.ttl, `${w} — 위 띠와 같은 말을 하던 화면 제목을 또 안 적는다`);
     if (w < 500) { is(db.cols === 1, `폰 — 3대 점검이 한 줄에 하나씩(세로로 쌓인 좁은 세 칸 아님) — 열 ${db.cols}`); is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
-    else is(db.cols === 3, `컴퓨터 — 3대 점검 셋이 나란히 — 열 ${db.cols}`);
+    await p.close();
+  }
+
+  console.log('[7] 🖥 한 화면 대시보드 (판 X731 · 사장님 말씀 「폰은 우선 어렵더라도 한 화면 대쉬보드로 만들자」)');
+  for (const [w, h] of [[1440, 900], [1536, 864]]) {
+    p = await open({ width: w, height: h }, true);
+    const db = await p.evaluate(dbRead);
+    const bottom = Math.max(...db.cards.filter(Boolean).map(c => c.b));
+    is(db.cards.every(Boolean), `${w}×${h} — 여섯 칸(숫자 넷 · 3대 점검 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다`);
+    is(bottom <= h, `${w}×${h} — <b>안 내리고</b> 다 보인다 — 마지막 칸 아래 끝 ${Math.round(bottom)}px ≤ ${h}`);
+    is(db.over === 0, `${w}×${h} — 칸끼리 안 겹친다 (${db.over})`);
+    const [, fc, cf, hl, ex, sv] = db.cards;
+    is(fc && cf && hl && Math.abs(fc.t - cf.t) < 2 && Math.abs(cf.t - hl.t) < 2 && fc.r <= cf.l && cf.r <= hl.l, `${w}×${h} — 3대 점검 · 돈의 흐름 · 건전성이 한 줄(왼쪽부터)`);
+    is(ex && sv && Math.abs(ex.t - sv.t) < 2 && ex.t >= fc.b, `${w}×${h} — 도넛 둘이 그 아래 한 줄`);
+    is(db.cut === 0, `${w}×${h} — 3대 점검의 이름 · 판정 · 까닭(숫자)이 안 잘린다 — 잘린 줄 ${db.cut}`);
+    is(db.sayR && db.act && (db.sayR.r <= db.act.l || db.sayR.b <= db.act.t), `${w}×${h} — 단추 줄이 결론 글자를 안 덮는다` + (db.sayR && db.act ? ` (글자 끝 ${Math.round(db.sayR.r)} · 단추 시작 ${Math.round(db.act.l)})` : ''));
     await p.close();
   }
 

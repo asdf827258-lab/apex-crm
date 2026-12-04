@@ -2385,6 +2385,69 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   /* 원 · 도넛 가운데 숫자가 명조로 서던 자리 — 화면 글꼴 그대로 */
   #tab-dashboard svg text{ font-family:var(--font) !important; font-weight:800; letter-spacing:-.02em; }
 }
+/* ── 한 화면 대시보드 (판 X731 · 사장님 말씀 2026-12-04 「폰은 우선 어렵더라도 <b>한 화면 대쉬보드</b>로 만들자」) ──
+   컴퓨터(1440×900)에서 내리지 않고 한 번에 —
+     결론 한 줄 → 숫자 넷 → [3대 점검 · 돈의 흐름 · 건전성] → [지출 도넛 · 저축 도넛]
+   두 칸씩 묶던 .g2 를 풀어(display:contents) 열두 칸 판에 다시 앉힙니다. 이 화면의 칸이 다 보이므로
+   칸으로 뛰는 알약 줄(.fst-toc)은 여기서만 접습니다. 3대 점검은 판정 글자를 이름 옆에 붙이고 설명은 두 줄까지.
+   칸 id · 그리는 코드 · 인쇄는 그대로 — 자리와 크기만. 폰은 위 X728 차례 그대로입니다. */
+@media screen and (min-width:981px){
+  #tab-dashboard.on{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:10px 12px; align-content:start; padding-bottom:20px; }
+  #tab-dashboard > *{ grid-column:1 / -1; margin:0 !important; }
+  #tab-dashboard > .g2{ display:contents; }
+  #tab-dashboard > #fstBar{ grid-row:1; }
+  #tab-dashboard > .sec-hd{ grid-row:1; align-self:end; justify-self:end; margin:0 0 2px !important; position:relative; z-index:1; }   /* 결론 줄 오른쪽에 — 줄 하나를 아낍니다 */
+  #tab-dashboard > #dash-metrics{ grid-row:3; }
+  #tab-dashboard > .card:has(#dash-factcheck){ grid-row:4; grid-column:1 / 6; }   /* 까닭 두 줄이 안 잘리게 조금 넓게 */
+  #tab-dashboard > .g2 > .card{ margin:0 !important; min-width:0; }
+  #tab-dashboard > .g2 > .card:has(#cf-stack){ grid-row:4; grid-column:6 / 9; }
+  #tab-dashboard > .g2 > .card:has(#health-score-wrap){ grid-row:4; grid-column:9 / 13; }
+  #tab-dashboard > .g2 > .card:has(#expense-donut-wrap){ grid-row:5; grid-column:1 / 7; }
+  #tab-dashboard > .g2 > .card:has(#saving-donut-wrap){ grid-row:5; grid-column:7 / 13; }
+  #tab-dashboard > .card:has(#total-feedback){ grid-row:6; }
+  #tab-dashboard #fstBar .fst-bar{ padding-top:8px; margin-bottom:0; }
+  #tab-dashboard #fstBar .fst-say{ margin-top:2px; }
+  #tab-dashboard #fstBar .fst-toc{ display:none; }
+  #tab-dashboard #fstBar .fst-say .tz-bub{ font-size:24px; }
+  #tab-dashboard #fstBar .fst-say{ padding-right:350px; }
+  #tab-dashboard > .sec-hd #dash-date{ display:none; }   /* 날짜는 인쇄 머리에 그대로 */
+  #tab-dashboard > .sec-hd .dash-act{ gap:6px !important; flex-wrap:nowrap; }
+  #tab-dashboard > .sec-hd .print-btn{ height:36px; padding:6px 10px; line-height:24px; font-size:13.5px; }
+  /* 숫자 넷 — 낮게 */
+  #tab-dashboard #dash-metrics{ gap:12px; }
+  #tab-dashboard #dash-metrics .mb{ padding:10px 18px; }
+  #tab-dashboard #dash-metrics .mb .mv{ font-size:30px; margin-top:0; }
+  #tab-dashboard #dash-metrics .mb .mu, #tab-dashboard #dash-metrics .mb .ms{ margin-top:0; }
+  /* 칸 머리 · 몸 — 좁게 */
+  #tab-dashboard .card .card-hd{ padding:14px 18px 0; }
+  #tab-dashboard .card .card-title{ font-size:16px; }
+  #tab-dashboard .card .card-body{ padding:10px 18px 14px; }
+  /* 3대 점검 — 한 줄에 하나 · 이름 옆에 판정 · 설명 두 줄 */
+  #dash-factcheck .g3{ grid-template-columns:1fr !important; gap:8px; }
+  #dash-factcheck .g3 > div{ display:grid; grid-template-columns:auto 1fr; align-items:baseline; column-gap:8px;
+    padding:8px 12px !important; border-top-width:0 !important; border-left:3px solid; border-left-color:inherit; }
+  #dash-factcheck .g3 > div > div:nth-child(1){ margin:0 !important; white-space:nowrap; }
+  #dash-factcheck .g3 > div > div:nth-child(2){ font-size:18px !important; margin:0 !important; text-align:right; white-space:nowrap; }
+  #dash-factcheck .g3 > div > div:nth-child(3){ grid-column:1 / -1; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.45; margin:2px 0 0 !important; }
+  #dash-factcheck .g3 > div > div:nth-child(n+4){ display:none; }   /* 할 일 줄은 「3대 현금흐름 점검」 칸 · 인쇄에 그대로 — 한 화면에서는 판정과 그 까닭(숫자)만 */
+  /* 돈의 흐름 */
+  #tab-dashboard #cf-bars{ margin-top:10px !important; }
+  #tab-dashboard #cf-stack > div:first-child{ margin-bottom:8px; }
+  #tab-dashboard .pb-wrap{ gap:8px; }
+  #tab-dashboard .pb-item{ margin:0; gap:3px; }
+  /* 건전성 — 원 왼쪽 · 다섯 줄 오른쪽 · 모델 설명 두 줄 */
+  #tab-dashboard #health-score-wrap{ gap:12px !important; margin-bottom:8px !important; }
+  #tab-dashboard #health-svg svg{ width:108px; }
+  #tab-dashboard #health-items .pb-wrap{ gap:6px; }
+  #tab-dashboard #health-items .pb-track{ height:6px; }
+  #tab-dashboard #health-model .hb{ font-size:13px; line-height:1.45; padding:0 10px; margin:6px 0 !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  /* 도넛 — 원 옆에 범례 */
+  #tab-dashboard .donut-wrap{ gap:22px; }
+  #tab-dashboard .donut-wrap > svg{ width:116px; height:auto; flex:none; }
+  #tab-dashboard .donut-legend{ flex:1; min-width:0; gap:2px; }
+  #tab-dashboard .donut-legend .leg-item{ padding:0; min-height:0; line-height:20px; margin:0 0 2px; }
+  #tab-dashboard .donut-wrap > svg{ width:112px; }
+}
 @media screen and (max-width:640px){
   /* 폰 — 3대 점검 셋을 한 줄에 하나씩(좁은 세 칸에 글자가 세로로 쌓이던 자리) */
   #dash-factcheck .g3{ grid-template-columns:1fr !important; }
