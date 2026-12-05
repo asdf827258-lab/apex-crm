@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>부자들의 고민, 숫자로 푼다 — 재무 마스터 아카데미 발표 덱</title>
+<!-- 🎓 판 X745 · 사장님 말씀 2026-12-05 「이거 보험 재무아카뎀 구축 버전으로 피피티지만, 계산 해서 넣을수 있어서 만들게, 그리고 부자들의 고민들을 풀어줘」
+     옷은 보험 마스터 아카데미 · 계산은 finacad-core.js 한 곳 · 지키는 자 scripts/check-richdeck.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<style>
+/* ══ 부자들의 고민, 숫자로 푼다 — 재무 마스터 아카데미 발표 덱 (16:9 · 계산하며 넘기는 덱)
+   옷은 「보험 마스터 아카데미」 그대로 — 장마다 왼쪽 목차 띠 · LEVEL · 이 장의 한 줄 · CHECK POINT.
+   ⌨ ← → / 스페이스 · N 대본 · P 발표자 보기(지금 장 + 다음 장 + 대본 + 시계) · G 목차 · 계산 칸에 숫자를 넣으면 그 자리에서 다시 셉니다.
+   ★ 그림은 전부 직접 그립니다(9번) · 세율 · 보험료율은 finacad-core.js 의 BASE 한 곳(5번) · 기준 금액 · 공제 금액은 적지 않습니다(2번) · tnum 0(4-1번). */
+:root{ color-scheme:light;
+  --blue:#3182f6; --blue-d:#1b64da; --blue-dd:#1957b8; --blue-l:#e8f3ff; --blue-ll:#f4f9ff;
+  --navy:#191f28; --paper:#f2f4f6; --ink:#191f28; --ink2:#4e5968; --ink3:#8b95a1; --ink4:#b0b8c1;
+  --line:#e5e8eb; --line2:#f2f4f6; --ok:#02a678; --ok-l:#e7f9f2; --warn:#ff8a00; --warn-l:#fff4e6; --red:#f04452; --red-l:#ffeff0;
+  --sh:0 1px 3px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.045);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#dfe3e8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all;letter-spacing:-.02em}
+b,strong{font-weight:800}
+svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif}
+#stage{position:fixed;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#deck{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.s{position:absolute;inset:0;background:var(--paper);border-radius:24px;display:none;overflow:hidden;box-shadow:0 10px 40px rgba(0,23,51,.12)}
+.s.on{display:flex}
+.s .note{display:none}
+/* 왼쪽 띠 — 아카데미 사이드 목차 */
+.rail{width:206px;flex:none;background:#fff;border-right:1px solid var(--line);padding:26px 0 18px;display:flex;flex-direction:column}
+.rail .br{padding:0 20px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.rail .br b{display:block;font-size:15px;color:var(--ink);letter-spacing:-.03em}
+.rail .br span{font-size:11.5px;color:var(--ink3)}
+.rail a{display:flex;gap:8px;padding:9px 20px;font-size:13.5px;color:var(--ink2);border-left:3px solid transparent;line-height:1.35}
+.rail a i{font-style:normal;width:18px;flex:none;font-size:11px;color:var(--ink4);font-weight:800;padding-top:1px}
+.rail a.on{background:var(--blue-l);border-left-color:var(--blue);color:var(--blue-d);font-weight:800}
+.rail .pgx{margin-top:auto;padding:0 20px;font-size:11.5px;color:var(--ink3)}
+.rail .pgx .bar{height:6px;border-radius:6px;background:var(--line2);margin-top:6px;overflow:hidden}
+.rail .pgx .bar i{display:block;height:100%;background:linear-gradient(90deg,#3182f6,#8bbdfa)}
+.m{flex:1;min-width:0;padding:34px 44px 24px;display:flex;flex-direction:column}
+.kick{font-size:13px;color:var(--blue);font-weight:800;letter-spacing:.02em}
+h1{font-size:50px;font-weight:800;letter-spacing:-.05em;line-height:1.22}
+h2{font-size:32px;font-weight:800;letter-spacing:-.045em;line-height:1.28;margin:4px 0 2px}
+.sub{color:var(--ink3);font-size:16px;font-weight:600}
+.core{background:var(--blue-l);color:var(--blue-dd);border-radius:18px;padding:13px 20px;margin-top:12px;font-size:18px;font-weight:700;line-height:1.5;flex:none}
+.core span{display:block;font-size:11.5px;color:var(--blue);font-weight:800;margin-bottom:3px}
+.cal{border-radius:16px;padding:12px 18px;font-size:16.5px;line-height:1.55;font-weight:600;flex:none;margin-top:12px}
+.cal.key{background:var(--blue-l);color:var(--blue-dd)}
+.cal.warn{background:var(--warn-l);color:#a35a00}
+.cal.tip{background:var(--ok-l);color:#00806a}
+.cal:before{display:block;font-size:11.5px;font-weight:800;margin-bottom:3px;opacity:.72}
+.cal.key:before{content:'CHECK POINT'}.cal.warn:before{content:'주의'}.cal.tip:before{content:'TIP'}
+.vis{flex:1;min-height:0;background:#fff;border-radius:20px;box-shadow:var(--sh);margin-top:14px;padding:14px 18px;display:flex;align-items:center;justify-content:center}
+.vis svg{width:100%;height:100%;max-height:100%;display:block}
+.src{font-size:12.5px;color:var(--ink3);line-height:1.5;margin-top:8px;flex:none}
+.body{flex:1;display:flex;gap:16px;margin-top:14px;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:18px 20px;min-width:0}
+.card h3{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.card p,.card li{font-size:16px;line-height:1.55;color:var(--ink2)}
+.card ul{list-style:none}.card li{padding-left:16px;position:relative;margin:3px 0}
+.card li:before{content:'';position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.ic{width:40px;height:40px;flex:none;object-fit:contain}
+.ic.lg{width:58px;height:58px}.ic.xl{width:110px;height:110px}
+.blue{color:var(--blue-d)}.ok{color:var(--ok)}.red{color:var(--red)}.warn{color:#c26a00}.mute{color:var(--ink3)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px;background:var(--blue-l);color:var(--blue-d)}
+.chip.g{background:#fff;color:var(--ink2)}
+table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;font-size:15.5px;box-shadow:var(--sh)}
+table.t th,table.t td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);line-height:1.45;vertical-align:top}
+table.t thead th{background:#f9fafb;color:var(--ink2);font-size:14px}
+table.t tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:800;color:var(--ink)}
+.cover{background:linear-gradient(160deg,#fff 0%,#e8f3ff 100%)}
+/* 고민 일곱 */
+.seven{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px;flex:1;margin-top:14px;min-height:0}
+.seven .g{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.seven .g i{font-style:normal;font-size:12px;font-weight:800;color:var(--blue)}
+.seven .g h4{font-size:18px;letter-spacing:-.03em;line-height:1.3}
+.seven .g p{font-size:13.5px;color:var(--ink2);line-height:1.45}
+.seven .g.last{background:var(--blue);color:#fff;justify-content:center}
+.seven .g.last h4,.seven .g.last p{color:#fff}
+/* 공식 상자 */
+.fx{display:flex;gap:10px;align-items:stretch;margin-top:14px;flex:none}
+.fx>div{flex:1;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 16px}
+.fx>div span{display:block;font-size:12px;color:var(--blue-d);font-weight:800}
+.fx>div b{font-size:16px}
+.fx>.plus{flex:none;background:none;box-shadow:none;padding:0;display:flex;align-items:center;font-size:24px;font-weight:800;color:var(--ink3)}
+/* 계산 장 */
+.calc{flex:1;display:grid;grid-template-columns:330px 1fr;gap:16px;margin-top:14px;min-height:0}
+.cin{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:14px 18px;overflow:auto}
+.cin h4{font-size:13px;color:var(--blue-d);margin:6px 0 6px}
+.cin h4 small{font-weight:600;color:var(--ink3);margin-left:6px}
+.ci{display:grid;grid-template-columns:1fr 110px 28px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line2)}
+.ci span{font-size:14px;color:var(--ink2);font-weight:700;line-height:1.3}
+.ci input,.ci select{width:100%;font:inherit;font-size:17px;font-weight:800;text-align:right;border:2px solid var(--line);border-radius:10px;padding:5px 8px;color:var(--blue-d);background:#fff;min-height:38px}
+.ci select{grid-column:span 2;text-align:left}
+.ci input:focus,.ci select:focus{outline:none;border-color:var(--blue)}
+.ci input::placeholder{color:var(--ink4);font-weight:600;font-size:13px}
+.ci em{font-style:normal;font-size:12px;color:var(--ink3)}
+.cout{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:14px 18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cout svg{width:100%;height:auto;display:block}
+.kn{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.kn>div{flex:1;min-width:150px;background:var(--paper);border-radius:14px;padding:9px 12px}
+.kn>div.ok{background:var(--ok-l)}.kn>div.red{background:var(--red-l)}
+.kn span{display:block;font-size:12px;color:var(--ink2);font-weight:700}
+.kn b{font-size:22px;letter-spacing:-.03em}
+.fl{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:8px}
+.fl b{color:var(--ink2)}
+/* 질문 */
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;margin-top:14px;min-height:0}
+.asks .q{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:14px 18px;display:flex;gap:12px;align-items:flex-start}
+.asks .q b{flex:none;width:30px;height:30px;border-radius:10px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.asks .q p{font-size:17px;line-height:1.5;color:var(--ink)}
+.asks .q small{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
+.ban li{font-size:17px!important}
+.ban li:before{background:var(--red)!important}
+/* 아래 막대 · 대본 · 목차 · 발표자 보기 (정석 덱과 같은 엔진) */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px;z-index:5}
+#bar button{border:0;background:var(--paper);color:var(--ink);font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+#bar button.pri{background:var(--blue);color:#fff}
+#bar .pg{font-weight:800;font-size:15px;color:var(--ink2);min-width:70px;text-align:center}
+#bar .ttl{flex:1;font-size:15px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{position:fixed;left:0;bottom:64px;height:3px;background:var(--blue);z-index:6;transition:width .2s}
+#noteBox{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(920px,94vw);max-height:42vh;overflow:auto;background:#191F28;color:#fff;border-radius:18px;padding:18px 22px;font-size:17px;line-height:1.65;display:none;z-index:7}
+#noteBox.on{display:block}#noteBox b{color:#9CC6FF}
+#toc{position:fixed;inset:0 0 64px 0;background:rgba(242,244,246,.97);z-index:8;display:none;overflow:auto;padding:24px}
+#toc.on{display:block}
+#toc .grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+#toc a{display:block;background:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink);font-size:16px;font-weight:700;line-height:1.4}
+#toc a span{display:block;font-size:13px;color:var(--blue-d);font-weight:800;margin-bottom:3px}
+body.pv #stage,body.pv #noteBox{display:none!important}
+#pv{display:none;position:fixed;inset:0 0 64px 0;padding:16px;gap:16px;background:#191F28}
+body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr}
+#pv .lab{color:#B0B8C1;font-size:14px;font-weight:800;margin-bottom:6px}
+#pv .box{position:relative;overflow:hidden;border-radius:14px;background:#000}
+#pv .box .s{display:flex;transform-origin:0 0;position:absolute;left:0;top:0;width:1280px;height:720px;border-radius:0}
+#pvCurW{grid-row:1/3}
+#pvNotes{color:#fff;font-size:19px;line-height:1.7;overflow:auto;background:#333D4B;border-radius:14px;padding:16px 18px}
+#pvNotes b{color:#9CC6FF}
+#pvClock{color:#fff;font-size:28px;font-weight:800;margin-bottom:6px}
+#pvClock small{font-size:14px;color:#B0B8C1;font-weight:700;margin-left:8px}
+[data-r]{transition:opacity .35s ease}
+.s [data-r]:not(.shown){opacity:0}
+@media (max-width:700px){#bar .ttl{display:none}#bar button{padding:10px 10px}}
+@page{size:1280px 720px;margin:0}
+@media print{
+  *{font-variant-numeric:normal!important;font-feature-settings:normal!important}
+  html,body{background:#fff}
+  #bar,#prog,#noteBox,#toc,#pv{display:none!important}
+  #stage{position:static;display:block}
+  #deck{transform:none!important;width:auto;height:auto}
+  .s{display:flex!important;position:relative;inset:auto;width:1280px;height:720px;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}
+  [data-r]{transition:none!important}.s [data-r]{opacity:1!important}
+}
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<section class="s cover" data-part="열기"><div class="m">
+  <span class="chip" style="align-self:flex-start">재무 마스터 아카데미 · 발표 덱 · 60분 · 계산하며 넘깁니다</span>
+  <div style="flex:1;display:flex;align-items:center;gap:20px">
+    <div style="flex:1">
+      <div class="kick">LEVEL 1 – 5 · 연금 · 세금 · 건강보험료 · 비과세</div>
+      <h1 style="margin-top:8px">부자들의 고민,<br><span class="blue">숫자로 푼다</span></h1>
+      <p class="sub" style="font-size:20px;margin-top:14px;line-height:1.5">돈은 많은데 왜 불안할까 — 세금이 쌓이고, 건보료가 붙고,<br>집은 있는데 현금이 없다. 고객 숫자를 넣어 그 자리에서 셉니다.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:330px">
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="money" alt=""><p><b>세금</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="shield" alt=""><p><b>건보료</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="house" alt=""><p><b>재산</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="sparkles" alt=""><p><b>비과세</b></p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px"><span class="chip g">⌨ ← → · 스페이스</span><span class="chip g">N 대본 · P 발표자 보기 · G 목차</span><span class="chip g">🧮 계산 장은 숫자를 바꾸면 바로 다시 셉니다</span></div>
+  <aside class="note"><b>[0:00 · 1분]</b> 오늘은 부자 고객을 만날 때 <b>그분들이 실제로 무엇을 걱정하는지</b>, 그 걱정을 <b>숫자로</b> 같이 풀어 보는 시간입니다. 화면에 계산 칸이 네 번 나옵니다 — 고객 숫자를 넣으면 그 자리에서 다시 셉니다. 견본 숫자는 전부 홍길동 님(설명용)입니다.</aside>
+</div></section>
+
+<section class="s" data-part="열기"><div class="m">
+  <div class="kick">오늘의 길 · 60분</div>
+  <h2>다섯 칸 — 누구 · 세금 · 건보료 · 풀이 · 말</h2>
+  <div class="body">
+    <div class="card col" style="border-top:6px solid #3182f6"><img class="ic lg" data-ic="target" alt=""><h3>Ⅰ 부자는 누구</h3><p>47.6만 명 · 자산 절반이 부동산 · 무엇을 묻나</p><p class="mute">11분</p></div>
+    <div class="card col" style="border-top:6px solid #f04452"><img class="ic lg" data-ic="money" alt=""><h3>Ⅱ 세금의 무서움</h3><p>한 바구니 · 계단 · 한 칸 위로 🧮</p><p class="mute">10분</p></div>
+    <div class="card col" style="border-top:6px solid #ff8a00"><img class="ic lg" data-ic="shield" alt=""><h3>Ⅲ 건강보험료</h3><p>또 올랐나 · 소득 + 재산 · 건보료 계산 🧮</p><p class="mute">12분</p></div>
+    <div class="card col" style="border-top:6px solid #02a678"><img class="ic lg" data-ic="sparkles" alt=""><h3>Ⅳ 고민 풀이</h3><p>그릇 셋 🧮 · 상속세 낼 돈 🧮 · 월급 · 자녀</p><p class="mute">21분</p></div>
+    <div class="card col" style="border-top:6px solid #191f28"><img class="ic lg" data-ic="speech" alt=""><h3>Ⅴ 정석</h3><p>여는 질문 · 순서 · 하지 않는 말</p><p class="mute">5분</p></div>
+  </div>
+  <div class="cal key">부자는 상품을 사지 않습니다 — <b>자기 고민이 숫자로 풀리는 것</b>을 보고 삽니다.</div>
+  <aside class="note"><b>[0:01 · 2분]</b> 순서가 중요합니다. 부자 고객에게 상품부터 꺼내면 「그런 건 많이 들어 봤어요」로 끝납니다. <b>그분의 고민을 먼저 숫자로 보여 드리면</b>, 상품은 그 숫자를 줄이는 도구로 자연스럽게 나옵니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+  <div class="kick">LEVEL 1 · 부자는 누구인가</div>
+  <h2>금융자산 10억 이상 — 47만 6천 명</h2>
+  <div class="vis" data-fig="richGrowth"></div>
+  <p class="src">출처 · KB금융 경영연구소 「2025 한국 부자 보고서」(2025.12.14) — 2011년 13만 명 · 2024년 46.1만 명 · 2025년 47.6만 명(총인구의 0.92%) · 총 금융자산 3,066조원 · 수도권 69.2%(서울 43.7% · 경기 22.5%)</p>
+  <div class="cal key">14년 만에 <b>3.7배</b>. 부자 고객은 더 이상 드문 고객이 아닙니다 — 우리 동네에도 계십니다.</div>
+  <aside class="note"><b>[0:03 · 3분]</b> 「금융자산만 10억 넘는 분이 몇 명일까요?」 하고 먼저 묻습니다. 47만 6천 명, 인구 100명 중 1명이 조금 안 됩니다. 그리고 열 명 중 일곱이 수도권. ★ 3.7배는 47.6 ÷ 13 으로 센 값입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+  <div class="kick">LEVEL 1 · 부자의 재산</div>
+  <h2>자산 절반 넘게 부동산 — 바로 쓸 돈은 12%</h2>
+  <div class="vis" data-fig="assetMix"></div>
+  <p class="src">출처 · KB금융 「2025 한국 부자 보고서」 총자산 구성 — 부동산 54.8% · 금융 37.1% · 거주용 주택 31.0% · 유동성금융자산(금 포함) 12.0% · 거주용 외 주택 10.4% · 예적금 9.7% · 빌딩 · 상가 8.7% · 주식 7.9% · 「계산」 칸은 보고서 값끼리 뺀 나머지</p>
+  <div class="cal key">부자의 고민은 여기서 시작합니다 — <b>재산은 많은데 현금이 적다.</b> 집은 세금 · 건보료를 부르고, 월급을 주지 않습니다.</div>
+  <aside class="note"><b>[0:06 · 3분]</b> 파란 쪽이 부동산입니다. 「집이 재산의 절반이면 좋은 거 아니에요?」 — 좋습니다. 다만 <b>집은 팔기 전까지 현금이 아니고</b>, 갖고 있는 동안 재산 점수(건보료)와 세금을 부릅니다. 바로 쓸 수 있는 돈(유동성)은 12%. 이 그림 하나가 오늘 고민 일곱의 뿌리입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+  <div class="kick">LEVEL 1 · 부자가 묻는 것</div>
+  <h2>투자 다음은 — 세무 상담 · 은퇴 상담</h2>
+  <div class="vis" data-fig="richAsk"></div>
+  <p class="src">출처 · KB금융 「2025 한국 부자 보고서」 자산관리 관심사(복수 응답) — 국내 부동산 37.3% · 국내 금융 37.0% · 실물 33.3% · 경제 동향 27.8% · 세무 상담 20.0% · 은퇴 · 노후 상담 16.3%(2024년 8위 → 2025년 6위)</p>
+  <div class="cal key">부자 다섯 중 한 명이 <b>세무 상담</b>을 찾습니다. 우리가 여는 문은 「상품」이 아니라 <b>「세금 · 건보료 점검」</b>입니다.</div>
+  <aside class="note"><b>[0:09 · 2분]</b> 부자분들도 투자 이야기는 이미 많이 들으십니다. 비어 있는 자리는 <b>세무 · 노후</b>입니다. 「세무사님께는 신고만 맡기시죠? 은퇴 뒤에 세금 · 건보료가 어떻게 바뀌는지 같이 그려 본 적 있으세요?」 — 이 질문이 오늘 덱 전체의 문입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+  <div class="kick">LEVEL 1 · 고민 일곱</div>
+  <h2>부자들이 밤에 계산하는 것</h2>
+  <div class="seven">
+    <div class="g" data-r="1"><img class="ic" data-ic="bars" alt=""><i>고민 ①</i><h4>세금이 쌓인다</h4><p>임대 · 연금 · 이자가 한 바구니에서 합쳐져 높은 칸으로</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="shield" alt=""><i>고민 ②</i><h4>건보료가 붙는다</h4><p>은퇴하면 회사가 내주던 반이 사라지고 소득 · 재산에 매김</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="cross" alt=""><i>고민 ③</i><h4>피부양자에서 빠진다</h4><p>소득 · 재산 기준을 넘으면 자녀 밑에 못 남음</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="house" alt=""><i>고민 ④</i><h4>집은 있는데 현금이 없다</h4><p>재산 절반이 부동산 · 바로 쓸 돈 12%</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="memo" alt=""><i>고민 ⑤</i><h4>상속세 낼 돈</h4><p>세금은 현금으로 · 집을 급히 팔아야 할까</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="calendar" alt=""><i>고민 ⑥</i><h4>은퇴 뒤 월급</h4><p>월세 · 이자 · 연금 — 어느 돈이 덜 새나</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="gift" alt=""><i>고민 ⑦</i><h4>자녀에게 어떻게</h4><p>누구에게 · 언제 · 다툼 없이</p></div>
+    <div class="g last" data-r="3"><h4>오늘은 이 일곱을<br>숫자로 풉니다</h4><p>계산 장 🧮 넷</p></div>
+  </div>
+  <aside class="note"><b>[0:11 · 3분]</b> 스페이스로 넷씩 드러냅니다. 고객 앞에서는 이 장을 그대로 보여 드리고 <b>「이 중에 요즘 제일 마음에 걸리는 게 뭐세요?」</b> 하고 고르시게 합니다. 고객이 고른 번호부터 가면 됩니다 — 순서는 고객이 정합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세금"><div class="m">
+  <div class="kick">LEVEL 2 · 세금의 무서움 · 고민 ①</div>
+  <h2>소득은 한 바구니에 담긴다</h2>
+  <div class="vis" data-fig="incomeKinds"></div>
+  <div class="cal key"><b>상가 임대소득은 사업소득</b> — 다른 종합소득과 합쳐 누진세율로 매깁니다. 공적연금도 같은 바구니에 들어갑니다.</div>
+  <aside class="note"><b>[0:14 · 3분]</b> 「월세 받으시는 건 따로 세금 내시는 줄 아셨죠?」 — 상가 월세는 사업소득이라 <b>다른 소득과 합쳐서</b> 계산합니다. 국민연금 같은 공적연금도 같은 바구니입니다. 그래서 은퇴 뒤에도 <b>바구니가 이미 꽤 찬</b> 분이 많습니다. 주택 임대는 경우에 따라 분리과세를 고를 수 있는데, 그 기준 금액은 그해 국세청 값으로 확인합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세금"><div class="m">
+  <div class="kick">LEVEL 2 · 세금의 무서움</div>
+  <h2>계단 — 맨 위 칸만 높은 세율을 맞는다</h2>
+  <div class="vis" data-fig="taxStairs"></div>
+  <p class="src">소득세법 종합소득세 세율 6 ~ 45%(누진) · 지방소득세 10% 별도 → 실제 율 = 세율 × 1.1 · 칸의 경계 금액은 그해 국세청 값으로 확인</p>
+  <div class="cal key">바구니가 찬 분일수록 <b>새로 얹는 돈 한 푼</b>이 맨 위 칸 세율을 맞습니다 — 그래서 「어디에 담아 받느냐」가 세금을 정합니다.</div>
+  <aside class="note"><b>[0:17 · 3분]</b> 「작년 종합소득세 신고서 보시면 몇 % 칸이셨어요?」 — 고객이 그 칸을 알면 다음 장 계산이 정확해집니다. ★ 칸의 경계 금액은 외워서 말하지 않습니다(개정되면 바뀝니다). 고객 신고서의 세율 칸을 그대로 씁니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세금"><div class="m">
+  <div class="kick">LEVEL 2 · 🧮 계산 ① · 한 칸 위로</div>
+  <h2>같은 돈 — 어디에 담아 받느냐에 따라</h2>
+  <div class="calc">
+    <div class="cin">
+      <h4>고객 숫자 (한 해)</h4>
+      <label class="ci"><span>새로 생기는 소득</span><input id="tX" type="number" min="0" step="any" value="1800"><em>만원</em></label>
+      <label class="ci"><span>지금 맨 위 칸 세율(신고서)</span><select id="tM"><option value="6">6%</option><option value="15">15%</option><option value="24">24%</option><option value="35" selected>35%</option><option value="38">38%</option><option value="40">40%</option><option value="42">42%</option><option value="45">45%</option></select></label>
+      <label class="ci"><span>몇 해 받나</span><input id="tY" type="number" min="1" step="1" value="20"><em>년</em></label>
+      <p class="fl">견본: 홍길동 님(설명용). 숫자는 이 화면 안에서만 셉니다.</p>
+    </div>
+    <div class="cout" id="tOut"></div>
+  </div>
+  <aside class="note"><b>[0:20 · 4분]</b> 고객 신고서의 세율 칸을 고르고, 은퇴 뒤에 새로 생길 소득(연금 등)을 넣습니다. <b>「같은 1,800만원인데, 합쳐서 받으면 이만큼, 따로 떼어 받으면 이만큼, 비과세 그릇이면 — 요건을 지키시면 — 0이에요.」</b> ⚠ 맨 위 칸 방식은 소득이 한 칸 안에 들어갈 때 정확합니다. 칸을 넘기면 국세청 「종합소득세 모의계산」으로 확인한다고 말씀드립니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+  <div class="kick">LEVEL 3 · 건강보험료 · 고민 ②</div>
+  <h2>또 올랐나? — 2027년은 이것이 올랐다</h2>
+  <div class="vis" data-fig="hiTrend"></div>
+  <p class="src">출처 · 보건복지부 건강보험정책심의위원회 — 2026년 7.19%(2025.8.28 의결, 2025년 7.09%) · 2027년 7.19% 동결(2026.9.8) · 장기요양위원회 2027년 0.9994%(건보료 대비 13.90%, 2026.10.30 의결) · 2026년 0.9448%</p>
+  <div class="cal key">2027년 <b>건강보험료율은 동결</b>, 오른 것은 <b>장기요양보험료(+5.78%)</b>입니다. 고지서에 함께 나와 「또 올랐다」고 느낍니다.</div>
+  <aside class="note"><b>[0:24 · 2분]</b> 고객이 「건보료 또 올랐대요」 하시면 바로잡아 드립니다 — <b>「건강보험료율은 내년에 그대로예요. 같이 나오는 장기요양보험료가 올랐어요.」</b> 정확하게 짚어 드리는 것만으로 신뢰가 생깁니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+  <div class="kick">LEVEL 3 · 건강보험료 · 고민 ③</div>
+  <h2>은퇴하면 — 피부양자 아니면 지역가입자</h2>
+  <div class="vis" data-fig="hiFlow"></div>
+  <div class="cal warn">피부양자는 <b>소득 · 재산 두 기준</b>을 다 봅니다. 기준 금액은 공단 고시로 확인하고, 외워서 「괜찮으세요」라고 말하지 않습니다.</div>
+  <aside class="note"><b>[0:26 · 2분]</b> 「퇴직하시면 자녀분 밑으로 들어가실 계획이세요?」 — 부자 고객은 국민연금 · 월세 · 금융소득 때문에 <b>피부양자 기준을 넘는 경우</b>가 많습니다. 그러면 지역가입자가 되어 본인이 다 냅니다. 어떤 돈이 판정에 들어가고 안 들어가는지가 다음 장입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+  <div class="kick">LEVEL 3 · 지역가입자 보험료</div>
+  <h2>소득 + 재산 — 부동산은 세 번 잡힌다</h2>
+  <div class="fx">
+    <div><span>소득분</span><b>소득금액 × 평가율 × 7.19%</b></div><div class="plus">+</div>
+    <div><span>재산분</span><b>재산 점수 × 211.5원</b></div><div class="plus">+</div>
+    <div><span>장기요양</span><b>건보료 × 13.90%</b></div>
+  </div>
+  <div class="vis" data-fig="assetGates"></div>
+  <p class="src">국민건강보험공단 지역가입자 부과체계 — 평가율 연금 · 근로 50% · 사업(임대) · 이자 · 배당 · 기타 100% · 재산 점수당 211.5원(2027년 유지) · 사적연금(연금저축 · IRP)은 지금 실무상 부과 안 함(부과 검토 보도 있음)</p>
+  <aside class="note"><b>[0:28 · 3분]</b> 공식은 세 칸뿐입니다. ★ 짚을 것: <b>국민연금은 50%만, 월세는 100%</b> 잡힙니다. 그리고 집은 재산 점수로 또 잡힙니다. 연금 적립금 · 예금은 재산 점수에 안 들어가고, 그중 <b>비과세 연금</b>은 받을 때도 소득으로 안 잡힙니다(요건 충족 시). 연금저축 · IRP는 「지금 제도에서는」 안 잡힌다고 말합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+  <div class="kick">LEVEL 3 · 🧮 계산 ② · 은퇴 뒤 건보료</div>
+  <h2>어느 돈이 고지서를 키우나</h2>
+  <div class="calc">
+    <div class="cin">
+      <h4>고객 숫자 (한 해)</h4>
+      <label class="ci"><span>공적연금(국민연금 등)</span><input id="hP" type="number" min="0" step="any" value="1200"><em>만원</em></label>
+      <label class="ci"><span>임대 소득금액(경비 뺀 것)</span><input id="hR" type="number" min="0" step="any" value="2400"><em>만원</em></label>
+      <label class="ci"><span>이자 · 배당</span><input id="hF" type="number" min="0" step="any" value="1500"><em>만원</em></label>
+      <label class="ci"><span>연금저축 · IRP 수령</span><input id="hV" type="number" min="0" step="any" value="1200"><em>만원</em></label>
+      <label class="ci"><span>비과세 연금 수령</span><input id="hN" type="number" min="0" step="any" value="1200"><em>만원</em></label>
+      <h4>고지서 · 기준값 <small>모르면 비워 두세요</small></h4>
+      <label class="ci"><span>재산분(고지서 한 달)</span><input id="hS" type="number" min="0" step="any" value="" placeholder="고지서"><em>만원</em></label>
+      <label class="ci"><span>금융소득 기준(한 해)</span><input id="hL" type="number" min="0" step="any" value="" placeholder="공단 값"><em>만원</em></label>
+    </div>
+    <div class="cout" id="hOut"></div>
+  </div>
+  <aside class="note"><b>[0:31 · 5분]</b> 고객 고지서를 같이 펴 놓고 합니다. 국민연금 · 월세 · 이자를 넣으면 막대가 <b>어느 돈이 건보료를 키우는지</b> 보여 줍니다. 연금저축 · IRP와 비과세 연금 칸에 숫자를 넣어도 막대가 안 늘어나는 것을 직접 보시게 합니다 — 「이 돈은 지금 제도에서 건보료에 안 잡혀요. 비과세 쪽은 요건을 지키시면요.」 금융소득 기준을 비워 두면 기준 이하 · 초과 두 경우를 다 보여 줍니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 고민 ① ② ③ 풀이</div>
+  <h2>비과세 — 네 문 어디에도 안 걸린다</h2>
+  <div class="vis" data-fig="fourGates"></div>
+  <p class="src">국세청 연금계좌 안내 · 소득세법(보험차익 비과세 요건) · 공단 지역가입자 부과체계 · 사적연금 건보료는 지금 실무 기준(검토 보도 있음)</p>
+  <div class="cal warn">모두 <b>요건 충족 시</b>입니다 — 유지 기간 · 납입 방식과 한도 · 받는 방식 · 계약 관계. 숫자는 계약하는 그때의 시행령으로 세무 전문가와 확인합니다.</div>
+  <aside class="note"><b>[0:36 · 3분]</b> 「비과세가 세금이 적어서 좋은 줄 아시죠? 진짜 좋은 건 <b>어느 바구니에도 안 담긴다</b>는 거예요.」 세금 · 종합과세 · 건보료 · 피부양자 — 네 문. 바구니가 이미 찬 부자 고객일수록 이 「안 담김」의 값이 큽니다. ⚠ 「비과세 상품이에요」라고 결론으로 말하지 않습니다. 요건을 먼저 말합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 🧮 계산 ③ · 그릇 셋</div>
+  <h2>같은 연금 — 연금저축 · 비과세 · 예금 이자</h2>
+  <div class="calc">
+    <div class="cin">
+      <h4>고객 숫자 (한 해)</h4>
+      <label class="ci"><span>받을 연금 · 같은 돈의 이자</span><input id="bA" type="number" min="0" step="any" value="1800"><em>만원</em></label>
+      <label class="ci"><span>맨 위 칸 세율</span><select id="bM"><option>6</option><option>15</option><option selected>24</option><option>35</option><option>38</option><option>40</option><option>42</option><option>45</option></select></label>
+      <label class="ci"><span>연금소득세율(나이)</span><select id="bT"><option selected>5.5</option><option>4.4</option><option>3.3</option></select></label>
+      <label class="ci"><span>받는 해</span><input id="bY" type="number" min="1" step="1" value="20"><em>년</em></label>
+      <h4>그해 기준값 <small>비우면 두 경우</small></h4>
+      <label class="ci"><span>사적연금 분리과세 기준</span><input id="bL" type="number" min="0" step="any" value="" placeholder="국세청 값"><em>만원</em></label>
+      <label class="ci"><span>금융소득 종합과세 기준</span><input id="bF" type="number" min="0" step="any" value="" placeholder="국세청 값"><em>만원</em></label>
+      <p class="fl">공적연금 · 임대는 계산 ② 칸의 숫자를 씁니다.</p>
+    </div>
+    <div class="cout" id="bOut"></div>
+  </div>
+  <aside class="note"><b>[0:39 · 5분]</b> 계산 ②에서 넣은 국민연금 · 월세는 그대로 이어집니다. 받을 연금을 넣으면 그릇 셋의 <b>한 해 세금 + 건보료</b>와 <b>평생 합</b>이 나옵니다. 「연금저축은 넣을 때 세액공제로 돌려받으셨으니, 그것도 같이 놓고 보셔야 공정해요.」 ⚠ 지금 제도 · 지금 요율로 센 설명용 계산입니다. 신고 세액 확정은 세무 전문가의 일입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 고민 ④ ⑤ · 상속세</div>
+  <h2>상속세 — 「부자만 내는 세금」이 아니게 됐다</h2>
+  <div class="vis" data-fig="inhRate"></div>
+  <p class="src">출처 · 국세청 국세통계포털(머니투데이 2025.7.7 · 뉴데일리 2025.7.8 보도) — 사망자 대비 상속세 과세 비율 2020년 3.34% → 2024년 5.91% · 2024년 과세 대상 2만1,193명 · 서울 14.67%(사망자 기준)</p>
+  <div class="cal key">서울에서는 일곱 집에 한 집꼴. 그리고 상속세는 <b>현금으로</b> 냅니다 — 재산 절반이 부동산인 부자일수록 <b>「낼 돈」</b>이 고민입니다.</div>
+  <aside class="note"><b>[0:44 · 3분]</b> 「상속세는 재벌만 내는 줄 아셨죠?」 — 서울은 돌아가신 분 일곱 명 중 한 명꼴로 상속세 대상입니다. 집값이 올라서입니다. ★ 공제 금액 · 세율 구간은 말하지 않습니다 — <b>얼마가 나올지는 세무 전문가 · 국세청 모의계산</b>으로 뽑고, 우리는 다음 장에서 「그 돈을 무엇으로 낼지」를 같이 봅니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 🧮 계산 ④ · 상속세 낼 돈</div>
+  <h2>세금은 현금으로 — 빈칸은 얼마인가</h2>
+  <div class="calc">
+    <div class="cin">
+      <h4>숫자 셋</h4>
+      <label class="ci"><span>예상 상속세(세무사 · 국세청 모의계산)</span><input id="iT" type="number" min="0" step="any" value="50000"><em>만원</em></label>
+      <label class="ci"><span>바로 쓸 수 있는 현금 · 예금</span><input id="iC" type="number" min="0" step="any" value="10000"><em>만원</em></label>
+      <label class="ci"><span>받을 사망보험금</span><input id="iI" type="number" min="0" step="any" value="0"><em>만원</em></label>
+      <p class="fl">견본은 홍길동 님(설명용)입니다. 이 화면은 상속세를 <b>계산하지 않습니다</b> — 공제 · 세율 적용은 세무 전문가의 일이라, 그 결과를 첫 칸에 넣습니다.</p>
+    </div>
+    <div class="cout" id="iOut"></div>
+  </div>
+  <aside class="note"><b>[0:47 · 4분]</b> 세무사님이 뽑아 준 예상 상속세를 첫 칸에 넣습니다. 바로 쓸 수 있는 현금을 넣으면 <b>빈칸</b>이 나옵니다. 「이 빈칸을 못 채우면 남은 가족이 집을 급히 파셔야 할 수도 있어요.」 그다음 사망보험금 칸을 올려 빈칸이 줄어드는 것을 보여 드립니다. ⚠ 보험금이 상속세 계산에 들어가는지는 <b>계약자 · 피보험자 · 수익자 관계에 따라 다릅니다</b> — 세무 전문가와 확인합니다. 보험료 · 가입은 <b>심사 결과에 따릅니다</b>.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 고민 ⑥ · 은퇴 뒤 월급</div>
+  <h2>재산을 월급으로 — 세 길, 새는 정도가 다르다</h2>
+  <div class="body">
+    <div class="card col"><h3><img class="ic" data-ic="house" alt="">월세</h3><ul><li>사업소득 — <b>종합과세</b></li><li>건보료 소득 <b>100%</b></li><li>집은 재산 점수로 또</li><li>빈 달 · 수리 · 세입자</li></ul></div>
+    <div class="card col"><h3><img class="ic" data-ic="bank" alt="">예금 이자</h3><ul><li>해마다 <b>15.4%</b></li><li>금융소득 기준 넘으면 <b>합산</b></li><li>기준 넘으면 건보료 <b>100%</b></li><li>원금은 지킴(예금자보호 범위)</li></ul></div>
+    <div class="card col" style="outline:3px solid var(--ok)"><h3><img class="ic" data-ic="sparkles" alt="">비과세 연금</h3><ul><li>세금 <b>0</b> · 합산 안 됨</li><li>건보료 소득 <b>0</b> · 피부양자 판정 밖</li><li>살아 있는 동안 받는 방식 가능(상품마다)</li><li>모두 <b>요건 충족 시</b></li></ul></div>
+  </div>
+  <div class="cal key">어느 하나가 정답이 아니라 <b>섞는 비율</b>이 답입니다 — 월세가 많은 분일수록 「안 새는 월급」 한 줄을 깔아 둡니다.</div>
+  <aside class="note"><b>[0:51 · 2분]</b> 「은퇴하시면 매달 들어오는 돈이 어디서 나오세요?」 — 대부분 월세 · 이자 · 국민연금입니다. 셋 다 바구니에 담깁니다. <b>비과세 연금 한 줄</b>은 바구니 밖에서 들어오는 월급입니다. ⚠ 중간에 깨면 사업비로 초기 손실이 날 수 있다는 것도 같이 말합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+  <div class="kick">LEVEL 4 · 고민 ⑦ · 자녀에게</div>
+  <h2>누구에게 · 언제 · 다툼 없이</h2>
+  <div class="body">
+    <div class="card col"><h3><img class="ic" data-ic="gift" alt="">미리 나누기</h3><p>증여는 시기와 방식에 따라 세금이 크게 달라집니다 — <b>세무 전문가</b>와 계획을 먼저 세웁니다.</p></div>
+    <div class="card col"><h3><img class="ic" data-ic="target" alt="">받을 사람 정하기</h3><p>보험은 계약할 때 <b>받을 사람(수익자)</b>을 정해 둘 수 있습니다. 세금 처리는 계약 관계에 따라 다릅니다.</p></div>
+    <div class="card col"><h3><img class="ic" data-ic="puzzle" alt="">다툼 줄이기</h3><p>나누기 어려운 집보다 <b>나누기 쉬운 현금</b>이 남으면 가족이 덜 다툽니다. 법률 문제는 전문가와.</p></div>
+  </div>
+  <div class="cal warn">이 장은 <b>방향</b>만 말합니다. 증여 · 상속의 세액과 법률 판단은 세무사 · 변호사의 일입니다 — 우리는 연결하고, 현금 빈칸을 같이 봅니다.</div>
+  <aside class="note"><b>[0:53 · 2분]</b> 「자녀분들께 어떻게 나눠 주실지 생각해 보셨어요?」 — 부자 고객의 마지막 고민입니다. 우리가 할 일은 세무 상담을 대신하는 것이 아니라 <b>현금 빈칸을 보여 드리고, 전문가와 이어 드리는 것</b>입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 정석"><div class="m">
+  <div class="kick">LEVEL 5 · 여는 질문</div>
+  <h2>부자 고객에게 — 묻고, 기다린다</h2>
+  <div class="asks">
+    <div class="q"><b>1</b><p>은퇴하시면 매달 들어오는 돈이 어디어디서 나오세요?<small>→ 월세 · 이자 · 연금 — 바구니가 보입니다</small></p></div>
+    <div class="q"><b>2</b><p>작년 종합소득세, 몇 % 칸이셨는지 기억나세요?<small>→ 계산 ①</small></p></div>
+    <div class="q"><b>3</b><p>건강보험 고지서, 한 달에 얼마쯤 나오세요?<small>→ 계산 ②</small></p></div>
+    <div class="q"><b>4</b><p>자녀분 피부양자로 계속 계시고 싶으세요?<small>→ 판정에 안 들어가는 돈</small></p></div>
+    <div class="q"><b>5</b><p>혹시 세무사님께 예상 상속세 뽑아 보신 적 있으세요?<small>→ 계산 ④</small></p></div>
+    <div class="q"><b>6</b><p>그 세금, 어떤 돈으로 내실 생각이세요?<small>→ 현금 빈칸</small></p></div>
+  </div>
+  <aside class="note"><b>[0:55 · 2분]</b> 여섯 질문 모두 <b>고객이 숫자로 답하게</b> 만듭니다. 답을 기다리고, 받아 적고, 그 숫자를 계산 칸에 넣습니다. 고객이 자기 숫자로 그린 그림은 고객이 믿습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 정석"><div class="m">
+  <div class="kick">LEVEL 5 · 순서</div>
+  <h2>여섯 걸음 — 상품은 다섯째에</h2>
+  <div class="vis" data-fig="scStairs"></div>
+  <div class="cal key">맺는 말은 「하시겠어요?」가 아니라 <b>「어느 쪽이 더 마음에 드세요?」</b></div>
+  <aside class="note"><b>[0:57 · 1분]</b> 묻기 · 보이기 · 빈칸 · 그릇 · 금액 · 확인. 부자 고객도 같습니다 — 다만 「빈칸」이 노후 생활비가 아니라 <b>세금 · 건보료 · 상속세 낼 돈</b>입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 정석"><div class="m">
+  <div class="kick">LEVEL 5 · 하지 않는 말</div>
+  <h2>이렇게 말하지 않습니다</h2>
+  <div class="body">
+    <div class="card col ban"><ul>
+      <li>「비과세 상품이에요」 — 결론이 아니라 <b>요건</b>입니다. 「요건 충족 시」를 뺍니다.</li>
+      <li>「이걸로 상속세 해결돼요」 — 세액 · 과세 여부는 계약 관계와 세무 판단에 따릅니다.</li>
+      <li>「연금저축은 평생 건보료 안 붙어요」 — <b>지금 제도</b>일 뿐, 부과 검토 보도가 있습니다.</li>
+      <li>기준 금액 · 공제 금액을 외워 말하는 것 — 개정되면 바뀝니다. 그해 국세청 · 공단 값으로.</li>
+      <li>「한도가 곧 줄어드니 서두르세요」 — 검토 단계 기사로 서두르게 하지 않습니다.</li>
+      <li>계산 결과를 「확정 절세액」으로 적어 드리는 것 — 지금 제도로 센 설명용입니다.</li>
+    </ul></div>
+  </div>
+  <div class="cal warn">보험료 · 보장은 <b>심사 결과에 따릅니다</b>. 변액은 원금 손실이 날 수 있고, 중간에 깨면 받는 돈이 낸 돈보다 적을 수 있습니다.</div>
+  <aside class="note"><b>[0:58 · 1분]</b> 부자 고객은 이미 세무사 · PB를 만나 보신 분이 많습니다. <b>단정하는 순간 신뢰를 잃습니다.</b> 「제가 아는 범위는 여기까지고, 이 부분은 세무사님과 같이 확인해 드릴게요」가 가장 강한 말입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 정석"><div class="m">
+  <div class="kick">출처</div>
+  <h2>오늘 숫자는 모두 여기서</h2>
+  <div class="body"><div class="card col" style="font-size:15px;line-height:1.75">
+    <p>· KB금융 경영연구소 「2025 한국 부자 보고서」(2025.12.14) — 부자 수 · 총 금융자산 · 수도권 비중 · 총자산 구성 · 자산관리 관심사</p>
+    <p>· 국세청 국세통계포털 — 상속세 과세 비율 · 과세 대상 인원(머니투데이 2025.7.7 · 뉴데일리 2025.7.8 보도)</p>
+    <p>· 보건복지부 건강보험정책심의위원회 — 2026년 7.19%(2025.8.28) · 2027년 동결(2026.9.8) · 재산 점수당 211.5원</p>
+    <p>· 장기요양위원회 — 2027년 장기요양보험료율 0.9994% · 건보료 대비 13.90%(2026.10.30)</p>
+    <p>· 국민건강보험공단 지역가입자 부과체계 — 소득 평가율</p>
+    <p>· 국세청 연금계좌 안내 · 소득세법 — 연금소득세 · 분리과세 · 종합소득세 세율 · 보험차익 비과세 요건</p>
+    <p>· 사적연금 건보료 — SBS Biz · KB 보도(지금 실무 기준 · 부과 검토)</p>
+    <p class="mute">· 계산 장의 견본 숫자는 홍길동 님(설명용) · 그림은 모두 직접 그렸습니다 · 기준 금액 · 공제 금액은 그해 국세청 · 공단 값으로</p>
+  </div></div>
+  <aside class="note"><b>[0:59 · 1분]</b> 질문을 받습니다. 고객 앞에서 쓰실 때는 계산 장 넷(①세율 ②건보료 ③그릇 ④상속세 낼 돈)만 골라 쓰셔도 됩니다 — G 키로 목차를 열면 바로 갑니다.</aside>
+</div></section>
+
+</div></div>
+<div id="noteBox"></div>
+<div id="toc"><div class="grid" id="tocGrid"></div></div>
+<div id="pv">
+  <div id="pvCurW"><div class="lab">지금 장</div><div class="box" id="pvCur"></div></div>
+  <div><div class="lab">다음 장</div><div class="box" id="pvNext"></div></div>
+  <div style="display:flex;flex-direction:column;min-height:0"><div id="pvClock">0:00<small id="pvPlan"></small></div><div id="pvNotes"></div></div>
+</div>
+<div id="prog"></div>
+<div id="bar">
+  <button id="bPrev" aria-label="이전">◀</button>
+  <span class="pg" id="pg">1 / 1</span>
+  <button id="bNext" class="pri" aria-label="다음">다음 ▶</button>
+  <span class="ttl" id="ttl"></span>
+  <button id="bToc">목차</button>
+  <button id="bNote">대본</button>
+  <button id="bPv">발표자 보기</button>
+  <button id="bPrint">인쇄</button>
+</div>
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('#deck > .s'));
+  var deck=document.getElementById('deck'), cur=0;
+
+  /* ── 장마다 왼쪽 띠 (아카데미 사이드 목차) — 「지금 어느 부분인가」는 data-part 한 곳만 압니다 ── */
+  var PARTS=['열기','Ⅰ 부자는 누구','Ⅱ 세금','Ⅲ 건강보험료','Ⅳ 고민 풀이','Ⅴ 정석'];
+  S.forEach(function(s,i){var p=s.getAttribute('data-part'),r=document.createElement('div');r.className='rail';
+    r.innerHTML='<div class="br"><b>재무 마스터 아카데미</b><span>부자들의 고민 · 계산 덱</span></div>'+
+      PARTS.map(function(x,j){return '<a class="'+(x===p?'on':'')+'"><i>'+(j?'L'+j:'·')+'</i>'+x+'</a>';}).join('')+
+      '<div class="pgx">'+(i+1)+' / '+S.length+'<div class="bar"><i style="width:'+((i+1)/S.length*100).toFixed(1)+'%"></i></div></div>';
+    s.insertBefore(r,s.firstChild);});
+
+  /* ── 그림 · 아이콘 ── */
+  [].forEach.call(document.querySelectorAll('[data-fig]'),function(el){el.innerHTML=FIGS[el.getAttribute('data-fig')]||'';});
+  [].forEach.call(document.querySelectorAll('img[data-ic]'),function(im){var k=im.getAttribute('data-ic');if(I[k])im.src=I[k];else im.style.display='none';});
+
+  /* ── 계산 장 — 숫자는 이 화면 안에서만 (서버 0 · 저장 0) · 요율은 finacad-core.js 의 BASE ── */
+  function num(id,blank){var e=document.getElementById(id);if(!e)return blank?null:0;var s=e.value;if(blank&&s==='')return null;var v=parseFloat(s);return isFinite(v)&&v>=0?v:(blank?null:0);}
+  function bars(rows,W){var mx=Math.max.apply(null,rows.map(function(r){return (r.v||0)+(r.v2||0);}).concat([1])),rh=58,x0=240,s='';
+    rows.forEach(function(r,i){var y=6+i*rh,bw1=(W-x0-150)*(r.v||0)/mx,bw2=(W-x0-150)*(r.v2||0)/mx,t=(r.v||0)+(r.v2||0);
+      s+=T(x0-12,y+27,r.k,{s:16,w:800,c:C.ink2,a:'end'})+(r.s?T(x0-12,y+46,r.s,{s:12,w:600,c:C.mute,a:'end'}):'')+
+        R(x0,y+10,Math.max(bw1,t?0:4),32,t?r.c:C.gray2,{rx:8})+(r.v2?R(x0+bw1,y+10,bw2,32,r.c,{rx:8,op:.4,st:r.c,sw:2,da:'5 4'}):'')+
+        T(x0+bw1+bw2+10,y+33,r.lab!=null?r.lab:(t?w1(t):'0원'),{s:18,w:800,c:t?C.ink:C.posT});});
+    return svgW(W,12+rows.length*rh,s);}
+  function setOut(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h;}
+
+  function calcTax(){
+    var X=num('tX'),m=+document.getElementById('tM').value,Y=Math.max(1,num('tY')),mt=m*1.1/100;
+    var rows=[{k:'합쳐서 받으면',s:'맨 위 칸 '+m+'% × 1.1',v:X*mt,c:C.neg},{k:'따로 떼어 받으면',s:'사적연금 분리과세 '+BASE.sep.v+'%',v:X*BASE.sep.v/100,c:C.warn},
+      {k:'이자로 받으면',s:'원천징수 '+BASE.intTax.v+'% (기준 넘으면 합산)',v:X*BASE.intTax.v/100,c:C.blue},{k:'비과세 그릇',s:'요건 충족 시',v:0,c:C.pos}];
+    setOut('tOut',bars(rows,640)+'<div class="kn"><div class="red"><span>합쳐서 · '+Y+'년</span><b>'+eok(X*mt*Y)+'</b></div><div class="ok"><span>비과세 · '+Y+'년 (요건 충족 시)</span><b>0원</b></div></div>'+
+      '<p class="fl"><b>공식</b> 합쳐서 = '+X+' × '+m+'% × 1.1 = '+w1(X*mt)+' · 따로 = '+X+' × '+BASE.sep.v+'% = '+w1(X*BASE.sep.v/100)+' · 이자 = '+X+' × '+BASE.intTax.v+'% = '+w1(X*BASE.intTax.v/100)+
+      ' — 맨 위 칸 방식은 소득이 한 칸 안에 들어갈 때 정확합니다. 지금 제도로 센 설명용입니다.</p>');}
+
+  function calcHi(){
+    var P=num('hP'),Rr=num('hR'),F=num('hF'),V=num('hV'),N=num('hN'),Sm=num('hS',1),L=num('hL',1),h=hiF();
+    var fin=F*BASE.evBiz.v/100*h,finOn=L==null?null:(F>L);
+    var rows=[{k:'공적연금',s:BASE.evPub.v+'% 반영',v:P*BASE.evPub.v/100*h,c:C.blue},{k:'임대 · 사업',s:BASE.evBiz.v+'% 반영',v:Rr*BASE.evBiz.v/100*h,c:C.neg},
+      L==null?{k:'이자 · 배당',s:'기준 넘으면 100% (점선)',v:0,v2:fin,c:C.warn,lab:F?'0 ~ '+w1(fin):'0원'}:{k:'이자 · 배당',s:finOn?'기준 초과 → 100%':'기준 이하 → 0',v:finOn?fin:0,c:C.warn},
+      {k:'연금저축 · IRP',s:'지금 제도에서 부과 안 함',v:0,c:C.gray,lab:'0원 (지금 제도)'},{k:'비과세 연금',s:'소득 아님 · 요건 충족 시',v:0,c:C.pos,lab:'0원'}];
+    var base=(P*BASE.evPub.v/100+Rr*BASE.evBiz.v/100)*h,lo=base+(finOn?fin:0),hi=base+(L==null?fin:(finOn?fin:0)),sy=Sm==null?null:Sm*12;
+    setOut('hOut',bars(rows,640)+'<div class="kn"><div><span>소득분 한 해</span><b>'+(L==null&&F?w1(lo)+' ~ '+w1(hi):w1(lo))+'</b></div><div><span>한 달</span><b>'+(L==null&&F?w1(lo/12)+' ~ '+w1(hi/12):w1(lo/12))+'</b></div>'+
+      '<div><span>재산분 한 해</span><b>'+(sy==null?'고지서 값':w1(sy))+'</b></div></div>'+
+      '<p class="fl"><b>공식</b> (소득 × 평가율) × '+BASE.hi.v+'% × (1 + '+BASE.ltc.v+'%) — 소득 1만원당 '+(h*100).toFixed(3)+'%. 연금저축 · IRP '+V+'만 · 비과세 '+N+'만을 받아도 막대는 늘지 않습니다(지금 제도 · 요건 충족 시). 피부양자 판정은 소득 · 재산 기준과 사업소득 여부까지 보므로 공단에서 확인합니다.</p>');}
+
+  function calcBowl(){
+    var o={P:num('hP'),Rt:num('hR'),A:num('bA'),m:+document.getElementById('bM').value,pr:+document.getElementById('bT').value,Yr:Math.max(1,num('bY')),penLim:num('bL',1),finLim:num('bF',1)};
+    var r=crunch(o),Y=o.Yr,rows=[];
+    if(r.pen.tax==null){rows.push({k:'연금저축 · IRP',s:'기준 이하 해',v:r.pen.lo,c:C.blue});rows.push({k:'연금저축 · IRP',s:'기준 초과 해 · '+r.pen.pick,v:r.pen.hi,c:C.blueT});}
+    else rows.push({k:'연금저축 · IRP',s:o.A<=o.penLim?'기준 이하':'기준 초과 · '+r.pen.pick,v:r.pen.tax,c:C.blue});
+    rows.push({k:'비과세 연금보험',s:'요건 충족 시',v:0,c:C.pos});
+    if(r.dep.tax==null){rows.push({k:'예금 이자',s:'금융소득 기준 이하',v:r.dep.lo,c:C.warn});rows.push({k:'예금 이자',s:'기준 초과 · 세금 + 건보료(점선)',v:r.dep.lo,v2:r.dep.hpHi,c:C.neg});}
+    else rows.push({k:'예금 이자',s:o.A<=o.finLim?'기준 이하':'기준 초과 · 종합과세 + 건보료',v:r.dep.tax,v2:r.dep.hp,c:o.A<=o.finLim?C.warn:C.neg});
+    var worst=Math.max.apply(null,rows.map(function(x){return (x.v||0)+(x.v2||0);}));
+    setOut('bOut',bars(rows,640)+'<div class="kn"><div><span>지금 건보료 소득분(계산 ②의 연금 · 임대)</span><b>'+w1(r.cur)+'</b></div><div class="red"><span>가장 큰 그릇 · '+Y+'년</span><b>'+eok(worst*Y)+'</b></div><div class="ok"><span>비과세 · '+Y+'년 (요건 충족 시)</span><b>0원</b></div></div>'+
+      '<p class="fl"><b>공식</b> 연금저축 = 기준 이하 '+o.A+' × '+o.pr+'% · 기준 초과 min('+o.A+' × '+o.m+'% × 1.1 , '+o.A+' × '+BASE.sep.v+'%) · 예금 = '+o.A+' × '+BASE.intTax.v+'% (+ 기준 넘으면 합산분 · 건보료 100%). 연금저축은 넣을 때 세액공제로 돌려받은 몫이 따로 있습니다. 기준값을 비우면 두 경우를 다 보여 줍니다.</p>');}
+
+  function calcInh(){
+    var Tx=num('iT'),Cs=num('iC'),Ins=num('iI'),gap=Math.max(0,Tx-Cs-Ins),mx=Math.max(Tx,Cs+Ins,1),k=250/mx,s='',base=290,bw=120;
+    var cols=[{k:'예상 상속세',v:Tx,y0:0,c:C.neg},{k:'현금 · 예금',v:Math.min(Cs,Tx),y0:0,c:C.blue},{k:'사망보험금',v:Math.min(Ins,Math.max(0,Tx-Cs)),y0:Math.min(Cs,Tx),c:C.pos},{k:'빈칸',v:gap,y0:Math.min(Tx,Cs+Ins),c:'url(#hz)',st:C.neg}];
+    cols.forEach(function(c,i){var x=40+i*150,y=base-(c.y0+c.v)*k;s+=R(x,y,bw,c.v*k,c.c,{rx:10,st:c.st,sw:2,da:c.st?'6 5':null})+
+      T(x+bw/2,y-12,eok(c.v),{s:19,w:800,c:i===3?C.negT:C.ink2,a:'middle'})+T(x+bw/2,base+28,c.k,{s:16,w:800,c:C.sub,a:'middle'});});
+    setOut('iOut',svgW(640,320,HATCH+s)+'<div class="kn">'+(gap>0?'<div class="red"><span>현금 빈칸</span><b>'+eok(gap)+'</b></div><div><span>빈칸을 못 채우면</span><b style="font-size:16px">집 · 상가를 급히 팔거나 나눠 낼 길을 찾아야</b></div>':
+      '<div class="ok"><span>현금 빈칸</span><b>없음</b></div><div><span>다음은</span><b style="font-size:16px">누가 받을지 · 다툼 없이</b></div>')+'</div>'+
+      '<p class="fl">이 화면은 상속세를 계산하지 않습니다 — 첫 칸은 세무 전문가 · 국세청 모의계산 값입니다. 사망보험금이 상속세 계산에 들어가는지는 <b>계약자 · 피보험자 · 수익자 관계</b>에 따라 다릅니다. 보험료 · 가입은 <b>심사 결과에 따릅니다</b>.</p>');}
+
+  var CALC_IDS=['tX','tM','tY','hP','hR','hF','hV','hN','hS','hL','bA','bM','bT','bY','bL','bF','iT','iC','iI'];
+  function runAll(){calcTax();calcHi();calcBowl();calcInh();}
+
+  /* ── 넘기기 · 발표자 보기 (정석 덱과 같은 엔진) · 계산 칸 값도 두 창이 같이 봅니다 ── */
+  var rv=0;
+  function steps(i){var m=0;[].forEach.call(S[i].querySelectorAll('[data-r]'),function(e){m=Math.max(m,+e.getAttribute('data-r')||0);});return m;}
+  function paintR(i,n){[].forEach.call(S[i].querySelectorAll('[data-r]'),function(e){e.classList.toggle('shown',(+e.getAttribute('data-r'))<=n);});}
+  var tocG=document.getElementById('tocGrid');
+  S.forEach(function(s,i){var a=document.createElement('a');a.href='#'+(i+1);
+    var h=s.querySelector('h1,h2');a.innerHTML='<span>'+(i+1)+' · '+(s.getAttribute('data-part')||'')+'</span>'+(h?h.textContent:'');
+    a.onclick=function(e){e.preventDefault();show(i);toc(false);};tocG.appendChild(a);});
+  var bc=('BroadcastChannel' in window)?new BroadcastChannel('apex-rich-deck'):null, isPv=/[?&]presenter/.test(location.search);
+  function vals(){var o={};CALC_IDS.forEach(function(id){var e=document.getElementById(id);if(e)o[id]=e.value;});return o;}
+  function show(i,silent,r){
+    cur=Math.max(0,Math.min(S.length-1,i));rv=r==null?0:r;
+    S.forEach(function(s,j){s.classList.toggle('on',j===cur);});paintR(cur,rv);
+    document.getElementById('pg').textContent=(cur+1)+' / '+S.length;
+    var h=S[cur].querySelector('h1,h2');document.getElementById('ttl').textContent=(S[cur].getAttribute('data-part')||'')+' · '+(h?h.textContent:'');
+    document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%';
+    var n=S[cur].querySelector('.note');document.getElementById('noteBox').innerHTML=n?n.innerHTML:'';
+    if(history.replaceState)history.replaceState(null,'','#'+(cur+1));
+    if(isPv)pv();
+    if(bc&&!silent)bc.postMessage({i:cur,r:rv});
+  }
+  function next(){if(rv<steps(cur)){rv++;paintR(cur,rv);if(isPv)pv();if(bc)bc.postMessage({i:cur,r:rv});}else show(cur+1);}
+  if(bc)bc.onmessage=function(e){var d=e.data;if(!d)return;
+    if(d.v){Object.keys(d.v).forEach(function(id){var el=document.getElementById(id);if(el&&el.value!==d.v[id])el.value=d.v[id];});runAll();if(isPv)pv();return;}
+    if(typeof d.i==='number'&&(d.i!==cur||d.r!==rv))show(d.i,true,d.r||0);};
+  function fit(){var st=document.getElementById('stage'),k=Math.min(st.clientWidth/1300,st.clientHeight/740);deck.style.transform='scale('+k+')';}
+  function clone(box,i,all){box.innerHTML='';if(i>=S.length){box.innerHTML='<div style="color:#B0B8C1;padding:20px;font-weight:800">끝</div>';return;}
+    var c=S[i].cloneNode(true);c.classList.add('on');
+    [].forEach.call(S[i].querySelectorAll('input,select'),function(e,j){var t=c.querySelectorAll('input,select')[j];if(t)t.value=e.value;});
+    [].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id');});
+    [].forEach.call(c.querySelectorAll('input,select'),function(e){e.disabled=true;});
+    [].forEach.call(c.querySelectorAll('[data-r]'),function(e){e.classList.toggle('shown',all||(+e.getAttribute('data-r'))<=rv);});
+    box.appendChild(c);var k=box.clientWidth/1280;c.style.transform='scale('+k+')';box.style.height=(720*k)+'px';}
+  var t0=Date.now();
+  function pv(){clone(document.getElementById('pvCur'),cur,false);clone(document.getElementById('pvNext'),cur+1,true);
+    var n=S[cur].querySelector('.note');document.getElementById('pvNotes').innerHTML=n?n.innerHTML:'(대본 없음)';
+    var left=steps(cur)-rv,m=n&&n.textContent.match(/\[(\d+:\d+)/);document.getElementById('pvPlan').textContent=(m?'계획 '+m[1]:'')+(left>0?' · 드러낼 칸 '+left:'');}
+  if(isPv){document.body.classList.add('pv');setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);document.getElementById('pvClock').firstChild.nodeValue=Math.floor(s/60)+':'+('0'+s%60).slice(-2);},1000);}
+  function toc(on){document.getElementById('toc').classList.toggle('on',on);}
+  CALC_IDS.forEach(function(id){var e=document.getElementById(id);if(!e)return;
+    function on(){runAll();if(bc)bc.postMessage({v:vals()});}
+    e.addEventListener('input',on);e.addEventListener('change',on);});
+  document.getElementById('bPrev').onclick=function(){show(cur-1);};
+  document.getElementById('bNext').onclick=next;
+  document.getElementById('bToc').onclick=function(){toc(!document.getElementById('toc').classList.contains('on'));};
+  document.getElementById('bNote').onclick=function(){document.getElementById('noteBox').classList.toggle('on');};
+  document.getElementById('bPv').onclick=function(){window.open(location.pathname+'?presenter#'+(cur+1),'apexRichPv','width=1400,height=860');};
+  document.getElementById('bPrint').onclick=function(){window.print();};
+  document.addEventListener('keydown',function(e){var k=e.key,tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();show(cur-1);}
+    else if(k==='Home')show(0);else if(k==='End')show(S.length-1);
+    else if(k==='n'||k==='N')document.getElementById('noteBox').classList.toggle('on');
+    else if(k==='g'||k==='G')document.getElementById('bToc').click();
+    else if(k==='p'||k==='P')document.getElementById('bPv').click();
+    else if(k==='Escape')toc(false);});
+  var tx=null;document.getElementById('stage').addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('.calc'))return;tx=e.touches[0].clientX;},{passive:true});
+  document.getElementById('stage').addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){if(d<0)next();else show(cur-1);}tx=null;});
+  window.addEventListener('resize',function(){fit();if(isPv)pv();});
+  window.addEventListener('beforeprint',function(){S.forEach(function(s,i){paintR(i,99);});});
+  window.addEventListener('afterprint',function(){S.forEach(function(s,i){paintR(i,i===cur?rv:0);});});
+  window.addEventListener('hashchange',function(){var n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==cur)show(n);});
+  runAll();fit();show((parseInt(location.hash.slice(1),10)||1)-1,true);
+})();
+</script>
+</body>
+</html>

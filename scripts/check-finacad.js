@@ -16,17 +16,20 @@ const F = 'app/재무설계/연금세금_아카데미.html';
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const src = fs.readFileSync(F, 'utf8');
-const js = (src.match(/<script>\s*\(function\(\)\{([\s\S]*?)\}\)\(\);\s*<\/script>/) || [])[1] || '';
+const CORE = 'app/재무설계/finacad-core.js';                      /* 판 X745 — 요율 · 계산 · 그림은 덱과 같이 쓰는 이 파일 한 곳 */
+const core = fs.existsSync(CORE) ? fs.readFileSync(CORE, 'utf8') : '';
+const js = core + '\n' + ((src.match(/<script>\s*\(function\(\)\{([\s\S]*?)\}\)\(\);\s*<\/script>/) || [])[1] || '');
 const fnBody = name => { const i = js.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = js.indexOf('{', i);
   for (let k = j; k < js.length; k++) { if (js[k] === '{') d++; else if (js[k] === '}' && --d === 0) return js.slice(i, k + 1); } return ''; };
 
 console.log('[1] 아카데미 틀');
+is(/<script src="finacad-core\.js"><\/script>/.test(src) && (src.match(/var BASE=/g) || []).length === 0, '요율 · 계산은 finacad-core.js 를 부른다 (교재 안에 BASE 두 벌 0)');
 is(/--blue:#3182f6/.test(src) && /pretendard/i.test(src), '토스 파랑 · Pretendard — 보험 마스터 아카데미와 같은 옷');
 is(/id="side"/.test(src) && /id="nav"/.test(src) && /class="brand"/.test(src) && /id="pgb"/.test(src), '사이드 목차 · 학습 진도');
 is(['학습', '화법', '질문지', '셀프 체크', '금지 표현'].every(t => js.includes(t)), '탭 다섯 (학습 · 화법 · 질문지 · 셀프 체크 · 금지 표현)');
 const ids = (js.match(/\{id:'F\d',lv:\d/g) || []).length;
 is(ids === 9, '레벨 ' + ids + '개');
-const lvSrc = js.slice(js.indexOf('var LV='), js.indexOf('var BASE='));
+const lvAt = js.indexOf('var LV='), lvSrc = js.slice(lvAt, js.indexOf('\n  ];', lvAt) + 5);
 ['scripts:', 'ask:', 'quiz:', 'ban:'].forEach(k => is((lvSrc.match(new RegExp(k, 'g')) || []).length >= 9, '레벨마다 ' + k.replace(':', '')));
 ['건강보험료', '연금저축 · IRP', '세금의 무서움', '비과세의 매력', '정확히 계산', '계산기', '임대'].forEach(k => is(lvSrc.includes(k), '「' + k + '」 다룸'));
 
@@ -40,7 +43,7 @@ is(!hard, '계산 함수에 손으로 박은 요율 0 ' + (hard ? hard.join(' ')
 
 console.log('[3] 기준 금액은 비워 두고 지어 적지 않는다 (2번)');
 is(/id="'\+id\+'"[^>]*value="'\+v\+'"/.test(js) && /inp\('kL','[^']*',''/.test(js) && /inp\('kF','[^']*',''/.test(js), '사적연금 · 금융소득 기준 칸은 빈칸으로 시작');
-const visible = src.replace(/<style>[\s\S]*?<\/style>/, '');
+const visible = src.replace(/<style>[\s\S]*?<\/style>/, '') + core;
 const lim = visible.match(/(1,?500|1,?200|2,?000|1,?000|2천|1천)\s*만\s*원?\s*(이하|초과|넘|까지|한도|기준)|(기준|한도)[^'」<]{0,8}?(1,?500|1,?200|2,?000|1,?000|2천|1천)\s*만/g);
 is(!lim, '기준 금액 숫자 0 ' + (lim ? lim.join(' / ') : ''));
 const age = visible.match(/(연금소득세|세액공제|분리과세|피부양자|연금\s*수령)[^.。'」<]{0,30}?\d+\s*세\s*(이상|미만|부터|까지)|\d+\s*세\s*(이상|미만|부터)[^.。'」<]{0,15}?(5\.5|4\.4|3\.3)\s*%/g);
