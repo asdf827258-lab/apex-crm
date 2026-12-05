@@ -45,6 +45,8 @@
   .msg{min-height:22px;font-size:14px;color:var(--gold2);text-align:center;font-weight:600}
   .msg.err{color:#c0392b}
   .hint{font-size:13px;color:var(--sub);background:var(--field);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .inapp{max-width:1100px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:#fff4e0;border:1px solid #e9c98a;color:#5a3e12;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .inapp a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;background:#8a6424;color:#fff;text-decoration:none;font-weight:700}
   .col{display:flex;flex-direction:column;gap:12px;min-width:0}
   .tabs button{flex:1;justify-content:center}
   [hidden]{display:none!important}
@@ -68,6 +70,11 @@
   <h1>🏆 <b>3W 축하 배너</b> 만들기</h1>
   <p>사진 · 주수 · 성함 · 소속을 넣으면 금박 배너로 뽑아 드립니다. 사진은 <b>이 기기 안에서만</b> 처리되고 서버로 가지 않습니다.</p>
 </header>
+<div class="inapp" id="inapp" hidden>
+  <b>⚠ 카카오톡 · 앱 안 브라우저에서는 저장이 막힐 수 있어요.</b>
+  <span>크롬 · 사파리 · 삼성 인터넷으로 열면 저장과 ZIP 받기가 됩니다.</span>
+  <a id="inappGo" href="#">🌐 다른 브라우저로 열기</a>
+</div>
 <main>
   <div class="col">
   <div class="tabs chips" id="tabs" role="tablist">
@@ -182,6 +189,9 @@ function bnSmooth(t){ t = bnClamp(t, 0, 1); return t*t*(3-2*t); }
 function bnImg(url){
   return new Promise(function(ok, no){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ no(new Error('불러오지 못함: '+url)); }; im.src = url; });
 }
+/* 다 쓴 그림판을 바로 비웁니다 — 아이폰 사파리는 버린 그림판도 한도(수백 MB)에 세어,
+   여러 장을 만들다 한도를 넘으면 에러 없이 빈 그림이 나옵니다 */
+function bnFree(cv){ if (cv){ cv.width = 0; cv.height = 0; } }
 function bnMsg(t, err){ var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
 
 /* 가우스 흐림: 상자 흐림 세 번 (가장자리는 끝값을 늘려 씀) */
@@ -217,6 +227,22 @@ function bnGauss(src, w, h, sigma){
   }
   return out;
 }
+/* 크게 흐리는 것(그림자 · 테두리 빛 · 이음새 판단)은 절반 해상도로 — 결과는 같고 메모리는 4분의 1.
+   얼굴 픽셀이 지나는 길에는 쓰지 않습니다 (판 X741 · 「몇명이든 어디서든 작동」). */
+function bnHalf(src, w, h){
+  var w2 = Math.ceil(w/2), h2 = Math.ceil(h/2), o = new Float32Array(w2*h2), x, y;
+  for (y = 0; y < h2; y++) for (x = 0; x < w2; x++){
+    var x0 = 2*x, y0 = 2*y, x1 = Math.min(x0+1, w-1), y1 = Math.min(y0+1, h-1);
+    o[y*w2+x] = (src[y0*w+x0] + src[y0*w+x1] + src[y1*w+x0] + src[y1*w+x1]) * 0.25;
+  }
+  return {a:o, w:w2, h:h2};
+}
+function bnUp(L, x, y){   /* 절반판에서 (x, y) 자리 값 — 두 줄 사이를 곧게 잇습니다 */
+  var fx = bnClamp(x/2 - 0.25, 0, L.w - 1), fy = bnClamp(y/2 - 0.25, 0, L.h - 1);
+  var x0 = fx | 0, y0 = fy | 0, x1 = Math.min(x0+1, L.w-1), y1 = Math.min(y0+1, L.h-1), tx = fx - x0, ty = fy - y0, a = L.a, W = L.w;
+  return (a[y0*W+x0]*(1-tx) + a[y0*W+x1]*tx)*(1-ty) + (a[y1*W+x0]*(1-tx) + a[y1*W+x1]*tx)*ty;
+}
+function bnGaussL(L, sigma){ return {a:bnGauss(L.a, L.w, L.h, sigma), w:L.w, h:L.h}; }
 function bnGauss1(arr, sigma){ return bnGauss(arr, arr.length, 1, sigma); }
 /* 최소·최대 거르개 (가로·세로 따로) */
 function bnMinMax(src, w, h, r, isMax){
@@ -399,10 +425,13 @@ function bnPerson(o, k, cut){
   var wx = wc.getContext('2d'); wx.imageSmoothingEnabled = true; wx.imageSmoothingQuality = 'high';
   wx.setTransform(S*k, 0, 0, S*k, TX*k, TY*k - R0); wx.drawImage(sc, 0, 0);
   var pd = wx.getImageData(0, 0, w, h).data;
-  var PR = new Float32Array(n), PG = new Float32Array(n), PB = new Float32Array(n), PA = new Float32Array(n);
+  bnFree(sc); bnFree(wc); sc = wc = null;
+  var PR = new Uint8ClampedArray(n), PG = new Uint8ClampedArray(n), PB = new Uint8ClampedArray(n), PA = new Float32Array(n);
   for (i = 0; i < n; i++){ PR[i] = pd[i*4]; PG[i] = pd[i*4+1]; PB[i] = pd[i*4+2]; PA[i] = pd[i*4+3]/255; }
+  pd = null;
   var er = bnMinMax(PA, w, h, Math.max(1, Math.round(2*k)), false);
   for (i = 0; i < n; i++) PA[i] = Math.min(PA[i], er[i]*0.75 + PA[i]*0.25);
+  er = null;
 
   var x0 = TX*k, x1 = (TX + c.w*S)*k, yb = (TY + c.h*S)*k - R0;   /* 사진 틀: 왼·오른·아래 */
   var out = {k:k, R0:R0, w:w, h:h, R:PR, G:PG, B:PB, A:PA};
@@ -419,8 +448,10 @@ function bnPerson(o, k, cut){
   if (flip){ bx.setTransform(-1, 0, 0, 1, w, 0); }
   bx.drawImage(A.bodyImg, 0, by0, w, bh);
   var td = bx.getImageData(0, 0, w, h).data;
-  var TR = new Float32Array(n), TG = new Float32Array(n), TB = new Float32Array(n), TA = new Float32Array(n);
+  bnFree(bc); bc = null;
+  var TR = new Uint8ClampedArray(n), TG = new Uint8ClampedArray(n), TB = new Uint8ClampedArray(n), TA = new Float32Array(n);
   for (i = 0; i < n; i++){ TR[i] = td[i*4]; TG[i] = td[i*4+1]; TB[i] = td[i*4+2]; TA[i] = td[i*4+3]/255; }
+  td = null;
 
   /* 흰 셔츠 V 맞춤: 사진 아래 끝의 V 와 같은 폭인 줄을 받침에서 찾는다 */
   var ybB = (yb + R0)/k, DY = 0, DX = 0;
@@ -528,19 +559,21 @@ function bnPerson(o, k, cut){
   });
 
   /* 섞는 무게: 틀 안은 사진, 틀 가장자리(왼·오른·아래)에서 받침으로 */
-  var lumP = new Float32Array(n), lumT = new Float32Array(n);
+  var lumP = new Uint8ClampedArray(n), lumT = new Uint8ClampedArray(n);
   for (i = 0; i < n; i++){ lumP[i] = (PR[i]+PG[i]+PB[i])/3; lumT[i] = (TR[i]+TG[i]+TB[i])/3; }
-  var gP = bnGauss(lumP, w, h, 4*k), gT = bnGauss(lumT, w, h, 4*k), bd = new Float32Array(n);
-  for (i = 0; i < n; i++) bd[i] = (gP[i] < 85 && gT[i] < 85) ? 1 : 0;
-  bd = bnGauss(bd, w, h, 6*k);
+  var gP = bnGaussL(bnHalf(lumP, w, h), 2*k), gT = bnGaussL(bnHalf(lumT, w, h), 2*k), bdL = {a:new Float32Array(gP.a.length), w:gP.w, h:gP.h};
+  for (i = 0; i < bdL.a.length; i++) bdL.a[i] = (gP.a[i] < 85 && gT.a[i] < 85) ? 1 : 0;
+  gP = gT = null;
+  bdL = bnGaussL(bdL, 3*k);
   var fadeL = (flip ? 70 : 120)*k, fadeR = (flip ? 120 : 70)*k;
-  var fa = new Float32Array(n), RR = new Float32Array(n), GG = new Float32Array(n), BB = new Float32Array(n), WB = new Float32Array(n), WW = new Float32Array(n);
+  var fa = new Float32Array(n), RR = new Uint8ClampedArray(n), GG = new Uint8ClampedArray(n), BB = new Uint8ClampedArray(n), WB = new Float32Array(n);
   for (y = 0; y < h; y++) for (x = 0; x < w; x++){
     i = y*w+x;
     var inside = (x >= x0 && x <= x1 && y >= TY*k - R0 && y <= yb) ? 1 : 0;
     var wl = bnSmooth((x - x0 - 4*k)/fadeL), wr = bnSmooth((x1 - 4*k - x)/fadeR);
-    var wb = bnSmooth(bnClamp((yb - 6*k - y)/(45*k), 0, 1)*(1-bd[i]) + bnClamp((yb - 6*k - y)/(160*k), 0, 1)*bd[i]);
-    var wv = inside*wl*wr*wb; WB[i] = inside ? wb : 1; WW[i] = wv;
+    var bdv = bnUp(bdL, x, y);
+    var wb = bnSmooth(bnClamp((yb - 6*k - y)/(45*k), 0, 1)*(1-bdv) + bnClamp((yb - 6*k - y)/(160*k), 0, 1)*bdv);
+    var wv = inside*wl*wr*wb; WB[i] = inside ? wb : 1;
     var pa = PA[i]*wv, tav = TA[i]*(1-wv), sum = pa + tav;
     var f = bnClamp(sum, 0, 1);
     if (wv > 0 && wv < 1) f = Math.max(f, Math.min(PA[i], TA[i]));
@@ -579,20 +612,20 @@ function bnPaint(ctx, P, theme){
     t = bnGauss(t, w, h, 4*k);
     for (i = 0; i < n; i++){ if (band[i] < 0.01) continue; var inner = t[i]/(cb[i] + 1e-4); Ch[i] = Ch[i]*(1-band[i]*0.7) + Math.min(Ch[i], inner)*band[i]*0.7; }
   });
-  var ab = bnGauss(P.A, w, h, 14*k);
-  var sh = new Float32Array(n), dx = Math.round(14*k);
-  for (y = 0; y < h; y++) for (x = 0; x < w; x++) sh[y*w+x] = P.A[y*w + Math.max(x - dx, 0)];
-  sh = bnGauss(sh, w, h, 26*k);
+  var AL = bnHalf(P.A, w, h), abL = bnGaussL(AL, 7*k);
+  var shL = {a:new Float32Array(AL.a.length), w:AL.w, h:AL.h}, dx2 = Math.round(7*k);
+  for (y = 0; y < AL.h; y++) for (x = 0; x < AL.w; x++) shL.a[y*AL.w+x] = AL.a[y*AL.w + Math.max(x - dx2, 0)];
+  AL = null; shL = bnGaussL(shL, 13*k);
   var img = ctx.getImageData(0, P.R0, w, h), d = img.data;
   for (y = 0; y < h; y++){
     var Yb = (y + P.R0)/k;
     var ff = Math.pow(bnClamp((Yb - 3380)/369, 0, 1), 1.6)*0.75;
     for (x = 0; x < w; x++){
       i = y*w+x; var Xb = x/k, a = P.A[i];
-      var inner2 = bnClamp(a - ab[i], 0, 1);
+      var inner2 = bnClamp(a - bnUp(abL, x, y), 0, 1);
       var side = bnClamp((900 - Xb)/700, 0, 1)*bnClamp((Yb - 1500)/400, 0, 1);
       var rim = bnClamp(inner2*1.4*(0.6*side + 0.1)*(T.dark ? 0.38 : 0.15), 0, 0.7);
-      var sa = sh[i]*(T.dark ? 0.45 : 0.18);
+      var sa = bnUp(shL, x, y)*(T.dark ? 0.45 : 0.18);
       for (var c = 0; c < 3; c++){
         var cv = d[i*4+c]*(1 - sa);
         var p = C3[c][i] + (T.rim[c] - C3[c][i])*rim;
@@ -724,6 +757,7 @@ function bnPreview(){
       return bnRender(o, 0.4).then(function(cv){
         var pv = document.getElementById('pv'); pv.width = cv.width; pv.height = cv.height;
         pv.getContext('2d').drawImage(cv, 0, 0);
+        bnFree(cv);
         bnMsg(bnReady() ? '미리보기입니다 — 「배너 만들기」 를 누르면 고화질로 뽑습니다' : '주수와 성함을 넣으면 뽑을 수 있습니다');
       });
     }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
@@ -735,6 +769,7 @@ function bnMake(){
   var b = document.getElementById('make'); b.disabled = true; bnMsg('고화질로 만드는 중… (몇 초 걸립니다)');
   setTimeout(function(){
     bnRender(bnOpts(), 1).then(function(cv){
+      if (bnState.lastFull && bnState.lastFull !== cv) bnFree(bnState.lastFull);
       bnState.lastFull = cv;
       var pv = document.getElementById('pv'); pv.width = 500; pv.height = 1500;
       pv.getContext('2d').drawImage(cv, 0, 0, 500, 1500);
@@ -770,7 +805,20 @@ function bnChips(id, key){
     bnState[key] = b.getAttribute('data-v'); bnState.lastFull = null; bnPreview();
   });
 }
+/* 앱 안 브라우저(카카오톡 등)는 내려받기를 막는 일이 흔합니다 — 바깥 브라우저로 여는 길을 줍니다.
+   본체(iframe) 안에서 열렸으면 바깥 창 주소로 엽니다. */
+function bnInApp(){
+  var ua = navigator.userAgent || '', m = ua.match(/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i);
+  if (!m) return;
+  var url = location.href; try { url = window.top.location.href; } catch (e) {}
+  var a = document.getElementById('inappGo');
+  if (/KAKAOTALK/i.test(m[0])) a.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  else if (/Android/i.test(ua)) a.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  else { a.href = url; a.target = '_blank'; a.textContent = '🌐 사파리로 열기 (⋯ 메뉴 → 사파리로 열기)'; }
+  document.getElementById('inapp').hidden = false;
+}
 function bnInit(){
+  bnInApp();
   var fileIn = document.getElementById('file'), drop = document.getElementById('drop');
   drop.addEventListener('click', function(){ fileIn.click(); });
   drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') fileIn.click(); });
