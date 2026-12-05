@@ -52,8 +52,10 @@ is(/W\.apexCrmSide = function \(id, tab\)/.test(code) && /get\('open'\)/.test(co
 is(/window\.apexCrmReady=function/.test(HTML), 'CRM 이 「다 읽었나」 를 답한다(apexCrmReady)');
 /* ✏️ 판 X734 — 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」 */
 const CS = HV.slice(HV.indexOf('  function crmGo(id, key) {'), HV.indexOf('  function nmGo('));
-is(CS.length > 100 && CS.indexOf("g.crmSoloOpen(id)") >= 0 && CS.indexOf('g.crmSoloOpen(id)') < CS.indexOf("g.cshOpen('', id)") && CS.indexOf('apexCrmSide') < 0 && CS.indexOf("go('crm')") < 0,
-  '홈 이름 → 오늘 위에 DB 통합 CRM 그분 창(crmSoloOpen · 판 X734) 먼저 · 없는 판이면 예전 cshOpen · 화면은 안 옮김(go crm 아님)');
+/* 🪪 판 X743 — 홈 이름은 이제 <b>고객 창 하나</b>(cusGo · db)를 엽니다(사장님 말씀 2026-12-05 「고객 창을 "하나로"」 → 계획 1판).
+   판 X734 의 ✏️ 고치기(crmSoloOpen)는 그 창 맨 위 단추로 갔습니다 — 고치기 길이 남아 있는지는 check-onewin [4] · [11] 이 실제로 봅니다. */
+is(CS.length > 100 && CS.indexOf("g.cusGo({ db: id })") >= 0 && CS.indexOf('g.cusGo({ db: id })') < CS.indexOf("g.cshOpen('', id)") && CS.indexOf('apexCrmSide') < 0 && CS.indexOf("go('crm')") < 0,
+  '홈 이름 → 고객 창 하나(cusGo · db · 판 X743) 먼저 · 없는 판이면 예전 cshOpen · CRM 화면으로 안 옮김(go crm 아님)');
 const CLK5 = code.slice(code.indexOf('var d = find(mm[1]);'), code.indexOf('W.openDb(mm[1]);'));
 is(CLK5.length > 20 && CLK5.indexOf('if (!can(d)) {') >= 0 && CLK5.indexOf('var P = app(mm[1]);') > CLK5.indexOf('if (!can(d)) {') && CLK5.indexOf("P.cshOpen('', mm[1]);") > 0 && code.indexOf("typeof P.cshOpen === 'function' && typeof P.hdbRow === 'function' && P.hdbRow(id)") >= 0,
   'CRM 명단 이름 → 내 고객이면 앱 안에서도 ✏️ 고치기 옆창(판 X734) · 고칠 수 없으면 앱 안에선 예전처럼 부모 cshOpen');

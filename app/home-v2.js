@@ -972,7 +972,9 @@
     /* ✏️ 판 X734 — 사장님 말씀 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」:
        배정 줄이면 <b>DB 통합 CRM 의 그분 창</b>(고치기 · 통화 · 고객 한 장)을 오늘 위에 띄웁니다(crmSoloOpen).
        못 열면 그쪽이 예전 빠른 창(cshOpen)으로 엽니다. crmSoloOpen 이 없는 판이면 예전 그대로. */
-    if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.crmSoloOpen === 'function') { try { g.crmSoloOpen(id); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
+    /* 🪪 판 X743 — 사장님 말씀 (2026-12-05) 「고객 창을 "하나로"」 → 계획 1판 「여는 창 하나」: 이름을 누르면 <b>고객 창 하나</b>(cusGo · db).
+       이어진 분은 고객 창, CRM 에만 있는 분도 같은 껍데기 — 판 X734 의 ✏️ 고치기(crmSoloOpen)는 그 창 맨 위 단추입니다(한 번 더 누름). */
+    if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cusGo === 'function') { try { g.cusGo({ db: id }); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
     if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cshOpen === 'function') { try { g.cshOpen('', id); } catch (e) {} return; }
     if (key) { try { g.hmOpen(key); } catch (e2) {} return; }
     if (id) { try { g.hmRtPerson(id); } catch (e3) {} }

@@ -886,10 +886,12 @@
     var chip = k === 'rej' ? '<span class="chip w">거절</span>' :
       (si >= 0 ? '<span class="chip ' + (si === STG.length - 1 ? 'g' : 'b') + '">' + STG[si].t + '</span>' : (st ? '<span class="chip">' + E(st) + '</span>' : ''));
     /* 판 X607 — 배정 줄만 있는 분도 앱의 같은 창으로(cshOpen — 고객이면 고객 창 · 아직이면 빠른 창). 예전엔 hmRtPerson(다른 메뉴) */
-    var go = db ? 'cshOpen(\'\',\'' + Q(x._dbid) + '\')' : 'osOpenClient(\'' + Q(id) + '\')';
+    /* 🪪 판 X743 — 배정 줄만 있는 분도 <b>같은 고객 창</b>(cusGo · db) — 예전(판 X607)엔 빠른 창이었습니다 */
+    var go = db ? 'cusGo({db:\'' + Q(x._dbid) + '\'})' : 'osOpenClient(\'' + Q(id) + '\')';
     var N = T(function () { return clNext(x); }, null);
     var ini = String(nm || '').replace(/^\s*\[[^\]]*\]\s*/, '').charAt(0) || '?';
-    var sel = !db && T(function () { return g.OSC.view === 'detail' && g.OSC.current && g.OSC.current.id === id; }, false);
+    var sel = db ? T(function () { return g.OSC.view === 'dbwin' && g.CUS_WIN.db === String(x._dbid); }, false)
+                 : T(function () { return g.OSC.view === 'detail' && g.OSC.current && g.OSC.current.id === id; }, false);
     return '<button type="button" class="li' + (sel ? ' on' : '') + '" onclick="' + go + '"><div class="av s">' + E(ini) + '</div><div class="tx">' +
       '<div class="t1">' + (nm ? E(nm) + '님' : '(이름 없음)') + (age != null ? ' <small>' + age + '세</small>' : '') + chip + '</div>' +
       (N && N.t ? '<div class="t2 nx">' + E(N.e + ' ' + N.t) + '</div>' : '') +
