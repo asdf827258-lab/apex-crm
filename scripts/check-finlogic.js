@@ -16,7 +16,9 @@ const CORE = 'app/재무설계/finacad-core.js';
 const TB = 'app/재무설계/연금세금_아카데미.html', DK = 'app/재무설계/부자고민_계산덱.html';
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
-const core = fs.readFileSync(CORE, 'utf8'), tb = fs.readFileSync(TB, 'utf8'), dk = fs.readFileSync(DK, 'utf8');
+const core = fs.readFileSync(CORE, 'utf8'), tb = fs.readFileSync(TB, 'utf8');
+/* 판 X749 — 덱의 L 키 · 🧠 단추 · 띠는 같이 쓰는 엔진 finacad-deck.js 한 곳에 있습니다 */
+const dk = fs.readFileSync(DK, 'utf8') + '\n' + fs.readFileSync('app/재무설계/finacad-deck.js', 'utf8');
 
 /* 국가법령정보센터 · 해설 자료로 조문 이름을 대조한 명단 (판 X748). 새 조문을 적으려면 먼저 대조하고 여기에 보탭니다. */
 const OK_LAW = ['소득세법 제4조', '소득세법 제14조', '소득세법 제55조', '소득세법 제19조', '소득세법 제59조의3', '소득세법 제64조의4',
@@ -86,7 +88,7 @@ const ids = (L || []).map(c => c.id);
 is(dl.length >= 10 && dl.every(x => ids.indexOf(x) >= 0), '덱 data-logic ' + dl.length + '곳 — 모두 LOGIC 에 있다');
 const logics = (L || []).filter(c => c.kind === 'logic');
 is(logics.length === 8 && logics.every(c => dl.indexOf(c.id) >= 0 && c.lv.length > 0), '논리 여덟이 모두 덱 장 · 교재 레벨에 걸렸다');
-is(/k==='l'\|\|k==='L'\)lgOpen\(\)/.test(dk) && /id="bLogic"/.test(dk) && /data-lgo/.test(dk), '덱 — L 키 · 🧠 논리 단추 · 띠의 「왜 그런가」');
+is(/k==='l'\|\|k==='L'\)lgOpen\(\)/.test(dk) && /id=\\?"bLogic\\?"/.test(dk) && /data-lgo/.test(dk), '덱 — L 키 · 🧠 논리 단추 · 띠의 「왜 그런가」');
 is(/href:'#LOGIC'/.test(tb) && /id==='LOGIC'/.test(tb) && /data-p=\\?"logic\\?"/.test(tb), '교재 — 논리 지도(#LOGIC) · 레벨마다 논리 · 근거 탭');
 is(/put\('logicMap'/.test(core), '논리 지도는 직접 그린 그림 (9번)');
 

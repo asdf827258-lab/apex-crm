@@ -4,7 +4,7 @@
    몸: app/재무설계/연금세금_아카데미.html
 
    ── 보는 것 (브라우저 없음 · 몇 초) ───────────────────────────
-     [1] 틀 — 아카데미와 같은 틀(사이드 목차 · LEVEL · 탭 다섯) · 옷은 셋(판 X747 · check-finskin) · 레벨 9개가 화법 · 질문지 · 셀프 체크 · 금지 표현을 다 갖췄나
+     [1] 틀 — 아카데미와 같은 틀(사이드 목차 · LEVEL · 탭 다섯) · 옷은 셋(판 X747 · check-finskin) · 레벨 11개(판 X749 에 10 · 11)가 화법 · 질문지 · 셀프 체크 · 금지 표현을 다 갖췄나
      [2] 한 곳 — 세율 · 보험료율은 BASE 에만, 계산 함수(crunch · calcRun · workedHTML)는 숫자를 손으로 박지 않고 BASE 를 부르나 (5번)
      [3] 기준 금액 — 사적연금 · 금융소득 기준 칸은 비어 있고, 기준 금액(1,200만 · 2,000만 · 1,000만 따위)을 어디에도 적지 않았나 (2번)
      [4] 계산 — 홍길동 견본을 실제로 돌려 245.7 · 297 · 277.2 · 147.4 가 나오나 · 기준을 모르면 두 경우를 다 내놓나(지어내지 않나)
@@ -27,8 +27,8 @@ is(/<script src="finacad-core\.js"><\/script>/.test(src) && (src.match(/var BASE
 is(/<html[^>]*data-skin="gold"/.test(src) && /skinPicker\(\)/.test(src) && /pretendard/i.test(src), '옷 — 네이비 · 골드로 열리고 점 셋으로 바꾼다 · Pretendard (판 X747 · 옷의 색은 check-finskin 이 봅니다)');
 is(/id="side"/.test(src) && /id="nav"/.test(src) && /class="brand"/.test(src) && /id="pgb"/.test(src), '사이드 목차 · 학습 진도');
 is(['학습', '화법', '질문지', '셀프 체크', '금지 표현'].every(t => js.includes(t)), '탭 다섯 (학습 · 화법 · 질문지 · 셀프 체크 · 금지 표현)');
-const ids = (js.match(/\{id:'F\d',lv:\d/g) || []).length;
-is(ids === 9, '레벨 ' + ids + '개');
+const ids = (js.match(/\{id:'F\d+',lv:\d+/g) || []).length;   /* 판 X749 — LEVEL 10 계산 따라 하기 · LEVEL 11 국민연금 → 변액 클로징 */
+is(ids === 11, '레벨 ' + ids + '개');
 const lvAt = js.indexOf('var LV='), lvSrc = js.slice(lvAt, js.indexOf('\n  ];', lvAt) + 5);
 ['scripts:', 'ask:', 'quiz:', 'ban:'].forEach(k => is((lvSrc.match(new RegExp(k, 'g')) || []).length >= 9, '레벨마다 ' + k.replace(':', '')));
 ['건강보험료', '연금저축 · IRP', '세금의 무서움', '비과세의 매력', '정확히 계산', '계산기', '임대'].forEach(k => is(lvSrc.includes(k), '「' + k + '」 다룸'));

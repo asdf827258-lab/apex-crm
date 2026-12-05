@@ -15,8 +15,10 @@ const F = 'app/재무설계/부자고민_계산덱.html', CORE = 'app/재무설�
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const src = fs.readFileSync(F, 'utf8'), core = fs.readFileSync(CORE, 'utf8');
+/* 판 X749 — 넘기기 · 띠 · 발표자 보기는 클로징 덱과 같이 쓰는 엔진 한 곳(finacad-deck.js · .css)으로 옮겼습니다. 이 덱은 그것을 부르고 계산 장만 둡니다 */
+const ENG = fs.readFileSync('app/재무설계/finacad-deck.js', 'utf8'), DCSS = fs.readFileSync('app/재무설계/finacad-deck.css', 'utf8');
 const slides = src.split('<section class="s').slice(1).map(s => s.split('</section>')[0]);
-const js = (src.match(/<script>\s*(\(function\(\)\{[\s\S]*?\}\)\(\);)\s*<\/script>/) || [])[1] || '';
+const js = ((src.match(/<script>\s*(\(function\(\)\{[\s\S]*?\}\)\(\);)\s*<\/script>/) || [])[1] || '') + '\n' + (/<script src="finacad-deck\.js"><\/script>/.test(src) ? ENG : '');
 const noNote = h => h.replace(/<aside class="note">[\s\S]*?<\/aside>/g, '');
 const txt = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const h2 = s => ((s.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/) || [])[1] || '').replace(/<[^>]+>/g, '');
@@ -32,8 +34,8 @@ is(miss.length === 0, '대본 · 계획 없는 장 0 ' + miss.join(','));
 const mins = slides.reduce((a, s) => a + +((s.match(/\[\d+:\d+ · (\d+)분\]/) || [0, 0])[1]), 0);
 is(mins >= 55 && mins <= 65, '계획 분 합 ' + mins + '분 (60분)');
 is(/<html[^>]*data-skin="gold"/.test(src) && /pretendard/i.test(src) && /className='rail'/.test(js) && /재무 마스터 아카데미/.test(js), '아카데미 틀 — 옷(네이비 · 골드 기본 · 판 X747) · Pretendard · 장마다 왼쪽 목차 띠');
-is(slides.filter(s => /class="kick">LEVEL/.test(s)).length >= 15 && /CHECK POINT/.test(src), 'LEVEL 표시 · CHECK POINT 칸');
-is(/id="pvNext"/.test(src) && /clone\(document\.getElementById\('pvNext'\),cur\+1,true\)/.test(js), '발표자 보기에 다음 장이 다 드러난 채로 보임');
+is(slides.filter(s => /class="kick">LEVEL/.test(s)).length >= 15 && /CHECK POINT/.test(src + DCSS), 'LEVEL 표시 · CHECK POINT 칸');
+is(/id=\\?"pvNext\\?"/.test(src + ENG) && /clone\(document\.getElementById\('pvNext'\),cur\+1,true\)/.test(js), '발표자 보기에 다음 장이 다 드러난 채로 보임');
 is(C4ok(), '계산 장 넷마다 「이렇게 물어보세요」 질문 칸 (판 X746 다듬기)');
 is(!!find('고민 일곱 — 무엇을') && !!find('이렇게 받는다') && /이렇게 말합니다/.test(src), '한 장 정리 · 거절 셋 · 「이렇게 말하지 않고 → 이렇게」 짝');
 is(/\{v:vals\(\)\}/.test(js) && /if\(d\.v\)/.test(js), '계산 칸 값 — 발표자 창과 화면 창이 같이 봄');

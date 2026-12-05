@@ -15,11 +15,15 @@
 const fs = require('fs');
 const vm = require('vm');
 const CORE = 'app/재무설계/finacad-core.js';
-const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html'];
+const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html', 'app/재무설계/연금변액_클로징덱.html'];   /* 판 X749 — 클로징 덱도 같은 옷 */
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const core = fs.readFileSync(CORE, 'utf8');
-const pages = PAGES.map(f => ({ f, s: fs.readFileSync(f, 'utf8') }));
+/* 판 X749 — 덱의 틀 · 옷 · 키는 같이 쓰는 finacad-deck.css · .js 한 곳. 덱이 그것을 부르면 그 몸까지 한 화면으로 읽습니다 */
+const DCSS = fs.readFileSync('app/재무설계/finacad-deck.css', 'utf8'), ENG = fs.readFileSync('app/재무설계/finacad-deck.js', 'utf8');
+const pages = PAGES.map(f => { const raw = fs.readFileSync(f, 'utf8');
+  const css = (raw.match(/<style>([\s\S]*?)<\/style>/g) || []).map(x => x.replace(/<\/?style>/g, '')).join('\n') + (/href="finacad-deck\.css"/.test(raw) ? '\n' + DCSS : '');
+  return { f, raw, css, s: raw + (/<script src="finacad-deck\.js"><\/script>/.test(raw) ? '\n' + ENG : '') + (/href="finacad-deck\.css"/.test(raw) ? '\n' + DCSS : '') }; });
 const nm = f => f.split('/').pop();
 
 /* SKINS 를 실제로 꺼내 본다 — 글자 모양이 아니라 값으로 잰다 (8번) */
@@ -33,7 +37,7 @@ console.log('[1] 옷의 색 값은 한 곳');
 is(!!SK && (core.match(/var SKINS=/g) || []).length === 1, 'finacad-core.js 에 SKINS 한 벌');
 pages.forEach(p => {
   is(!/var SKINS=|SKIN_ORDER=/.test(p.s), nm(p.f) + ' — 옷 표를 따로 두지 않는다');
-  const css = (p.s.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+  const css = p.css;
   const rules = css.match(/html[^{]*data-skin[^{]*\{[^}]*\}/g) || [];
   const hexIn = rules.filter(r => /#[0-9a-fA-F]{3,6}\b/.test(r.replace(/^[^{]*/, '')));
   is(rules.length > 0 && hexIn.length === 0, nm(p.f) + ' — 옷 자리 ' + rules.length + '곳 · 색은 var(--…) 로만 ' + (hexIn.length ? hexIn[0].slice(0, 80) : ''));
@@ -49,7 +53,7 @@ if (SK) {
   is(gk === ck && gk.length > 0, '골드 · 차콜이 같은 원본 색을 다 바꾼다 (' + Object.keys(SK.gold.f).length + '색)');
   is(ORD.every(k => Object.keys(SK[k].f).every(h => /^#[0-9A-F]{6}$/.test(h) && /^#[0-9A-Fa-f]{6}$/.test(SK[k].f[h]))), '그림 짝은 대문자 원본 → 색');
 }
-pages.forEach(p => is(/<html[^>]*data-skin="gold"/.test(p.s), nm(p.f) + ' — 네이비 · 골드로 열린다'));
+pages.forEach(p => is(/<html[^>]*data-skin="gold"/.test(p.raw), nm(p.f) + ' — 네이비 · 골드로 열린다'));
 
 console.log('[3] 색 이름이 거짓말하지 않는다');
 pages.forEach(p => {
@@ -58,7 +62,7 @@ pages.forEach(p => {
 });
 
 console.log('[4] 고르기');
-pages.forEach(p => is(/skinPicker\(\)/.test(p.s) && /id="skBox"/.test(p.s), nm(p.f) + ' — 점 셋을 세운다'));
+pages.forEach(p => is(/skinPicker\(\)/.test(p.s) && /id=\\?"skBox\\?"/.test(p.s), nm(p.f) + ' — 점 셋을 세운다'));
 const deck = pages[1].s;
 is(/k==='t'\|\|k==='T'\)skinNext\(\)/.test(deck), '덱 — T 키로 옷 바꾸기');
 is(/bc\.postMessage\(\{skin:k\}\)/.test(deck) && /if\(d\.skin\)\{/.test(deck), '덱 — 발표자 창과 같이 바뀐다');
@@ -67,7 +71,7 @@ console.log('[5] 흰색 고정 — 다크로 가는 옷 0');
 const lum = h => { const c = h.replace('#', ''); const v = [0, 2, 4].map(i => { let x = parseInt(c.substr(i, 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 if (SK) ORD.forEach(k => { const v = SK[k].v; is(lum(v.paper) > 0.8 && lum(v.card) > 0.9 && lum(v['ac-l']) > 0.75, k + ' — 바탕 ' + v.paper + ' · 칸 ' + v.card + ' 밝다'); });
-pages.forEach(p => is(/<html[^>]*data-theme="light"/.test(p.s) && /name="color-scheme" content="light"/.test(p.s), nm(p.f) + ' — data-theme="light" · color-scheme'));
+pages.forEach(p => is(/<html[^>]*data-theme="light"/.test(p.raw) && /name="color-scheme" content="light"/.test(p.raw), nm(p.f) + ' — data-theme="light" · color-scheme'));
 
 console.log('[6] 글이 읽히나 — 대비를 잰다');
 if (SK) ORD.forEach(k => {
