@@ -11555,12 +11555,20 @@ function renderPensionSim(){
 
   /* STEP 3 */
   var pay=Math.round(PSIM.pay)||10, prem=PSIM.prem||0;
-  var list=PENSION.eligible(age,rage,pay); if(!list.length) list=PENSION.products;
+  var list=PENSION.eligible(age,rage,pay,sex), noPen=!list.length; if(noPen) list=PENSION.products;
   var p=null; for(var i=0;i<list.length;i++) if(list[i].id===PSIM.pid) p=list[i];
   if(!p){ p=list[0]; PSIM.pid=p.id; }
 
   var inp={age:age,sex:sex,start:rage,pay:pay,monthly:prem*10000};
   var r=null; try{ r=PENSION.calc(p,inp); }catch(e){ r=null; }
+  /* 숫자를 못 내는 조합이면 r 을 비운다 — 전에는 가입 가능한 상품이 없으면 상품 전체로 되돌아가
+     「받는 연금 0원 / 월」 · 「달라지는 것 +0원」 을 찍었다(1번: 모름 ≠ 0). 왜 안 되는지는 상품마다 적는다. */
+  var noWhy='';
+  if(noPen || (r && !(r.yearly>0))){
+    noWhy=PENSION.products.map(function(x){ var q=null; try{ q=PENSION.calc(x,inp); }catch(e){}
+      return '<li><b>'+x.co+' '+x.name+'</b> — '+((q&&q.reason)||'계산되지 않습니다')+'</li>'; }).join('');
+    r=null;
+  }
   var addM=r? r.yearly/12/10000 : 0;
   var omega=p.omega||100, years=Math.max(0,omega-rage), paidTot=prem*12*pay;
 
@@ -11638,7 +11646,7 @@ function renderPensionSim(){
 
   var s3='<div class="sub-card"><div style="'+GRID+'">'+
       '<div style="grid-column:1/-1;min-width:0"><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+
-        '상품 &mdash; '+age+'세 · '+sex+' · '+rage+'세 개시 · '+pay+'년납으로 <b>가입 가능한 것만</b> ('+list.length+'개)</label>'+
+        '상품 &mdash; '+age+'세 · '+sex+' · '+rage+'세 개시 · '+pay+'년납으로 '+(noPen?'<b>가입 가능한 상품이 없습니다</b>':'<b>가입 가능한 것만</b> ('+list.length+'개)')+'</label>'+
         '<select onchange="psSet(\'pid\',this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--pb-line);border-radius:8px;padding:9px 10px;font-size:var(--t3,17px);font-family:inherit">'+opt+'</select></div>'+
       num('prem','월 납입액(만원)',prem,1)+
       num('pay','납입기간(년)',pay,1)+
@@ -11648,7 +11656,10 @@ function renderPensionSim(){
         row('내는 돈', psWon(paidTot), '월 '+prem+'만원 × '+pay+'년')+
         row('받는 연금 — 최저보증', psWon(addM)+' / 월', psWon(r.yearly/10000)+' / 년 · '+rage+'세부터 평생')+
         row('평생 받는 돈', psWon(addM*12*years), rage+'세 ~ '+omega+'세 · '+years+'년', true)+
-      '</div>' : '<div style="margin-top:12px;font-size:var(--t6,13px);color:var(--pb-neg)">이 조건으로는 계산되지 않습니다 — 나이·납입기간을 조정해 보십시오.</div>');
+      '</div>' : '<div class="ps-nopen" style="margin-top:12px;font-size:var(--t6,13px);color:var(--pb-neg);line-height:1.7">'+
+        (noPen?'이 조건(<b>'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납</b>)으로 가입할 수 있는 상품이 없습니다':'고른 상품은 이 조건으로 계산되지 않습니다')+
+        ' &mdash; <b>아무 숫자도 만들지 않습니다.</b> 나이·개시 나이·납입기간을 바꿔 보십시오.'+
+        (noWhy?'<ul style="margin:8px 0 0;padding-left:18px;color:var(--ink-4)">'+noWhy+'</ul>':'')+'</div>');
 
   if(r && isVar){
     s3+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">'+
@@ -11682,7 +11693,8 @@ function renderPensionSim(){
 
   var cover=gap>0? Math.min(100,payM/gap*100):100;
   var lifeNow=now*12*years, lifeAfter=(now+payM)*12*years;
-  var s4='<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+  var s4=!r ? '<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">STEP 3 에서 가입할 수 있는 상품이 정해지지 않아 '+
+      '<b>「함께라면」 을 셈하지 않습니다.</b> 조건을 바꾸면 여기에 그대로 섭니다.</div>' : '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
       big(psWon(now)+' / 월','var(--pb-line2)','지금 이대로')+
       big(psWon(now+payM)+' / 월','var(--pb-posL)','우리와 함께라면')+
       big('+'+psWon(payM)+' / 월','var(--pb-navyL)','달라지는 것', (isVar&&varM>addM)?'변액 가정 기준':'최저보증 기준')+'</div>'+
@@ -11702,7 +11714,9 @@ function renderPensionSim(){
       '국민연금·퇴직연금은 사이드바 입력값을 그대로 씁니다. 실제 계약은 상품설명서·약관으로 확인하십시오.</div>';
 
   var s0='';
-  try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; }
+  if(r){ try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; } }
+  else s0='<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납으로는 '+
+    '<b>가입할 수 있는 연금 상품이 없어</b> 「함께라면」 막대를 세우지 않습니다. 아래 STEP 3 을 펴면 상품마다 안 되는 까닭이 있습니다.</div>';
   host.innerHTML =
     (SX.known?'':'<div class="fin-sexnote">⚠ 성별을 고르지 않아 연금은 <b>남성 기준</b>으로 셈했어요 — 왼쪽 「성별」 을 고르면 다시 셈해요.</div>')+
     (s0?card('ONE PAGE','한 장으로 — 목표 · 지금 · 함께라면', s0, '아래 네 단계를 한 그림으로 줄인 것입니다'):'')+
@@ -11835,7 +11849,7 @@ function rptUniq(a){ var o=[]; a.forEach(function(x){ x=Math.round(x*10000)/1000
 function rptPension(age,sex,rage){
   if(!window.PENSION) return null;
   var pay=Math.round(PSIM.pay)||10, prem=+PSIM.prem||0;
-  var list=PENSION.eligible(age,rage,pay), p=null, i;
+  var list=PENSION.eligible(age,rage,pay,sex), p=null, i;
   for(i=0;i<list.length;i++) if(list[i].id===PSIM.pid) p=list[i];
   if(!p) p=list[0];
   if(!p||!prem) return null;
@@ -12604,7 +12618,7 @@ function czPension(monWon,years){
   var sex=finSex().sex;
   var pay=Math.max(1,Math.round(years));
   var list=[];
-  try{ list=PENSION.eligible(age,rage,pay)||[]; }catch(e){}
+  try{ list=PENSION.eligible(age,rage,pay,sex)||[]; }catch(e){}
   if(!list.length)
     return czNope('🏦 연금','지금 나이('+age+'세) · 개시('+rage+'세) · '+pay+'년납으로 '+
       '<b>가입 가능한 상품이 없습니다.</b> 나이나 납입기간을 바꿔 보십시오.');
