@@ -2418,6 +2418,11 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   /* 원 · 도넛 가운데 숫자가 명조로 서던 자리 — 화면 글꼴 그대로 */
   #tab-dashboard svg text{ font-family:var(--font) !important; font-weight:800; letter-spacing:-.02em; }
 }
+/* 판 X747 — 사장님 말씀 2026-12-05 「응 그렇게해」(「종합 진단 안에 3대 현금흐름 점검이 두 번 서는데, 대시보드 쪽 카드를 빼고 팩트체크 쪽만 남길까요?」).
+   판 X745 에서 「종합 진단」 한 칸에 팩트체크 · 대시보드가 이어 서면서, 같은 세 점검(생존 개월수 · 대출 부담 · 동시성)이 한 화면에
+   두 번 섰습니다. 팩트체크 쪽(할 일까지 다 적힌 판)만 남기고, 함께 설 때(.fin-head) 대시보드 쪽 요약 카드는 화면에서 접습니다.
+   카드 · 그리는 코드는 지우지 않습니다 — 인쇄(@media screen 밖)와 함께 점검 상담이 그대로 씁니다. 숫자는 한 곳(finEmerg)에서 옵니다. */
+@media screen{ #tab-dashboard.fin-head > .card:has(#dash-factcheck){ display:none !important; } }
 /* ── 한 화면 대시보드 (판 X731 · 사장님 말씀 2026-12-04 「폰은 우선 어렵더라도 <b>한 화면 대쉬보드</b>로 만들자」) ──
    컴퓨터(1440×900)에서 내리지 않고 한 번에 —
      결론 한 줄 → 숫자 넷 → [3대 점검 · 돈의 흐름 · 건전성] → [지출 도넛 · 저축 도넛]
@@ -2438,6 +2443,8 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   #tab-dashboard > .g2 > .card:has(#expense-donut-wrap){ grid-row:5; grid-column:1 / 7; }
   #tab-dashboard > .g2 > .card:has(#saving-donut-wrap){ grid-row:5; grid-column:7 / 13; }
   #tab-dashboard > .card:has(#total-feedback){ grid-row:6; }
+  #tab-dashboard.fin-head > .g2 > .card:has(#cf-stack){ grid-column:1 / 7; }   /* 판 X747 — 3대 점검이 팩트체크 쪽에만 서니 돈의 흐름 · 건전성이 한 줄을 나눕니다 */
+  #tab-dashboard.fin-head > .g2 > .card:has(#health-score-wrap){ grid-column:7 / 13; }
   #tab-dashboard #fstBar .fst-bar{ padding-top:8px; margin-bottom:0; }
   #tab-dashboard #fstBar .fst-say{ margin-top:2px; }
   #tab-dashboard #fstBar .fst-toc{ display:none; }
@@ -3930,6 +3937,9 @@ function finTermsInit(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finTermsInit);
 else finTermsInit();
 function finStepsInit(){ finStepsBuild(); finStepPaint();
+  /* 판 X747 — 처음 열 때 켜져 있는 칸(종합 진단)에도 함께 서는 칸을 세웁니다. 전에는 칸을 눌러야(switchTab) 이어 섰습니다.
+     뒤에 실리는 판(인쇄 안정판의 init → show('dashboard'))이 칸을 한 번 다시 켜므로, 그 뒤에 세웁니다(setTimeout 0) */
+  setTimeout(function(){ try{ var op=document.querySelector('.tab-pane.on'), ok=op?op.id.replace('tab-',''):'', og=ok?finMergeOf(ok):null; if(og) finMergeShow(og, ok); }catch(e){} }, 0);
   var ig=document.querySelector('.input-guide'); if(ig&&!ig.querySelector('.tz-char')){ var w=document.createElement('div'); w.innerHTML=finChar(); if(w.firstChild){ var t=document.createElement('div'); while(ig.firstChild) t.appendChild(ig.firstChild); ig.appendChild(w.firstChild); ig.appendChild(t); } } }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
 else finStepsInit();
@@ -4715,10 +4725,11 @@ function render() {
   if ($('income-expense-chart')) {
     const items = [
       {l:'필수지출',v:essential,c:'var(--pb-navy)'},
-      {l:'선택지출',v:choice,c:'var(--pb-navyF)'},
-      {l:'저축·투자',v:saving,c:'var(--pb-posF)'},
+      /* 판 X747 — 옅은 칸(선택지출 · 저축 · 잉여) 위 흰 글씨가 대비 2.5 로 흐렸습니다(check-read) — 그 칸만 진한 글씨(t) */
+      {l:'선택지출',v:choice,c:'var(--pb-navyF)',t:'var(--pb-ink)'},
+      {l:'저축·투자',v:saving,c:'var(--pb-posF)',t:'var(--pb-ink)'},
       /* 판 X202 — 모자라면 0 으로 자르지 않고 「모자라는 돈 −99만」 이라고 적습니다. 막대에는 안 쌓습니다(쌓으면 지출+저축이 부풀어 보임) */
-      surplus>=0 ? {l:'잉여금',v:surplus,c:'var(--pb-slate)'} : {l:'모자라는 돈',v:-surplus,c:'var(--pb-negF)',neg:true},
+      surplus>=0 ? {l:'잉여금',v:surplus,c:'var(--pb-slate)',t:'var(--pb-ink)'} : {l:'모자라는 돈',v:-surplus,c:'var(--pb-negF)',neg:true},
     ];
     const maxV = Math.max(totalIncome, totalExpense+saving, 1);
     $('income-expense-chart').innerHTML = `
@@ -4731,7 +4742,7 @@ function render() {
         <div style="flex:1;display:flex;flex-direction:column;align-items:stretch;gap:2px;justify-content:flex-end;height:120px">
           ${items.filter(i=>i.v>0&&!i.neg).map(i=>`
             <div style="height:${Math.round(i.v/maxV*120)}px;background:${i.c};border-radius:4px 4px 0 0;
-              display:flex;align-items:center;justify-content:center;font-size:var(--t6,13px);font-weight:700;color:white;min-height:10px">
+              display:flex;align-items:center;justify-content:center;font-size:var(--t6,13px);font-weight:700;color:${i.t||'white'};min-height:10px">
               ${i.v/maxV>0.08?fmt(i.v)+'만':''}
             </div>`).join('')}
         </div>

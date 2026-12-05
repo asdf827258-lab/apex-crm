@@ -137,7 +137,10 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     const cards = ['#dash-metrics', '#tab-dashboard > .card:has(#dash-factcheck)', '#tab-dashboard .card:has(#cf-stack)', '#tab-dashboard .card:has(#health-score-wrap)',
       '#tab-dashboard .card:has(#expense-donut-wrap)', '#tab-dashboard .card:has(#saving-donut-wrap)'].map(R);
     let over = 0; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i], c = cards[j]; if (a && c && a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) over++; }
-    return { cards, over, cut, sayR, act, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
+    /* 판 X747 — 「종합 진단」 에서 3대 점검(생존 개월수 · 대출 부담 · 동시성)이 <b>한 번만</b> 서나 — 눈에 보이는 머리글을 셉니다 */
+    const once = [...document.querySelectorAll('.tab-pane.on *')].filter(e => e.offsetParent && e.children.length === 0 && /생존 개월수/.test(e.textContent || '')).length;
+    const full = !!(document.getElementById('factcheck-full') || {}).offsetParent;
+    return { cards, over, cut, sayR, act, once, full, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
       fbHidden: !fb || fb.innerHTML.trim() !== '' || !fbc.offsetParent, ttl: !!(ttl && ttl.offsetParent),
       cols: g.length ? new Set(g.map(d => Math.round(d.getBoundingClientRect().left))).size : 0, sw: document.documentElement.scrollWidth };
   };
@@ -145,10 +148,12 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: 900 }, true);
     const db = await p.evaluate(dbRead);
     const [kpi, fc, cf, , dn] = db.cards.map(c => c ? c.t : -1);
-    is(kpi >= 0 && kpi < fc && fc <= cf && cf < dn, `${w} — 읽는 차례: 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 (${[kpi, fc, cf, dn].map(Math.round).join(' · ')})`);
+    /* 판 X747 — 「응 그렇게해」. 3대 점검은 함께 서는 팩트체크 쪽(할 일까지 적힌 판)에만 — 대시보드 쪽 요약 카드는 화면에서 접힙니다 */
+    is(kpi >= 0 && kpi < cf && cf < dn && fc < 0, `${w} — 읽는 차례: 숫자 넷 → 돈의 흐름 → 도넛 · 대시보드 쪽 3대 점검 카드는 안 선다 (${[kpi, cf, dn].map(Math.round).join(' · ')} · 3대 ${fc < 0 ? '접힘' : Math.round(fc)})`);
+    is(db.once === 1 && db.full, `${w} — ★ 「종합 진단」 한 화면에 3대 점검이 <b>한 번만</b> 선다(팩트체크 쪽) — 「생존 개월수」 ${db.once}번`);
     is(db.fbHidden, `${w} — 비어 있는 「종합 피드백」 칸을 안 세운다`);
     is(!db.ttl, `${w} — 위 띠와 같은 말을 하던 화면 제목을 또 안 적는다`);
-    if (w < 500) { is(db.cols === 1, `폰 — 3대 점검이 한 줄에 하나씩(세로로 쌓인 좁은 세 칸 아님) — 열 ${db.cols}`); is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
+    if (w < 500) { is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
     await p.close();
   }
 
@@ -157,13 +162,12 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: h }, true);
     const db = await p.evaluate(dbRead);
     const bottom = Math.max(...db.cards.filter(Boolean).map(c => c.b));
-    is(db.cards.every(Boolean), `${w}×${h} — 여섯 칸(숫자 넷 · 3대 점검 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다`);
+    is(db.cards.filter((c, i) => i !== 1).every(Boolean), `${w}×${h} — 다섯 칸(숫자 넷 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다 (3대 점검은 팩트체크 쪽 · 판 X747)`);
     is(bottom <= h, `${w}×${h} — <b>안 내리고</b> 다 보인다 — 마지막 칸 아래 끝 ${Math.round(bottom)}px ≤ ${h}`);
     is(db.over === 0, `${w}×${h} — 칸끼리 안 겹친다 (${db.over})`);
     const [, fc, cf, hl, ex, sv] = db.cards;
-    is(fc && cf && hl && Math.abs(fc.t - cf.t) < 2 && Math.abs(cf.t - hl.t) < 2 && fc.r <= cf.l && cf.r <= hl.l, `${w}×${h} — 3대 점검 · 돈의 흐름 · 건전성이 한 줄(왼쪽부터)`);
-    is(ex && sv && Math.abs(ex.t - sv.t) < 2 && ex.t >= fc.b, `${w}×${h} — 도넛 둘이 그 아래 한 줄`);
-    is(db.cut === 0, `${w}×${h} — 3대 점검의 이름 · 판정 · 까닭(숫자)이 안 잘린다 — 잘린 줄 ${db.cut}`);
+    is(!fc && cf && hl && Math.abs(cf.t - hl.t) < 2 && cf.r <= hl.l && (hl.r - cf.l) > (hl.r - hl.l) * 1.8, `${w}×${h} — 돈의 흐름 · 건전성이 한 줄을 나눈다(왼쪽부터)`);
+    is(ex && sv && Math.abs(ex.t - sv.t) < 2 && ex.t >= cf.b, `${w}×${h} — 도넛 둘이 그 아래 한 줄`);
     is(db.sayR && db.act && (db.sayR.r <= db.act.l || db.sayR.b <= db.act.t), `${w}×${h} — 단추 줄이 결론 글자를 안 덮는다` + (db.sayR && db.act ? ` (글자 끝 ${Math.round(db.sayR.r)} · 단추 시작 ${Math.round(db.act.l)})` : ''));
     await p.close();
   }
