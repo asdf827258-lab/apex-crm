@@ -2478,6 +2478,106 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .sec-hd > div:first-child{ flex:1 1 340px; min-width:0; }
   .print-btn, .dash-act > *{ white-space:nowrap; }
 }
+/* ── 연금 시뮬레이션 — 한 화면 대시보드 (판 X744 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ──
+   [받는 돈] [상품 비교] / [목표·지금·함께라면] [나이로 보면] / [지금 · 빈 곳] [변액 가정] [사망보장].
+   색은 pb-theme 토큰만 씁니다(색표 밖 색 0). 13px 바닥 · 누르는 칸 44px. 폰은 한 줄로 같은 차례. */
+.psd{ display:grid; grid-template-columns:1fr; gap:12px; }
+.psd > .card{ margin:0 !important; min-width:0; }
+.psd .card-hd{ padding:16px 18px 0; } .psd .card-body{ padding:10px 18px 16px; }
+.psd .card-title{ font-size:16px; } .psd .card-desc{ font-size:13px; }
+.psd-k{ font-size:14px; font-weight:700; color:var(--pb-sub); }
+.psd-big{ font-size:44px; font-weight:800; letter-spacing:-.04em; color:var(--pb-navy); line-height:1.15; margin-top:2px; }
+.psd-big small{ font-size:17px; font-weight:700; color:var(--pb-sub); letter-spacing:0; }
+.psd-sub{ font-size:13px; color:var(--pb-sub); margin-top:4px; line-height:1.55; }
+.psd-kpi{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.psd-kpi > div{ background:var(--pb-line2); border-radius:12px; padding:10px 12px; min-width:0; }
+.psd-kpi span{ display:block; font-size:13px; font-weight:700; color:var(--pb-sub); }
+.psd-kpi b{ display:block; font-size:18px; font-weight:800; color:var(--pb-ink); margin-top:2px; letter-spacing:-.02em; word-break:keep-all; }
+.psd-kpi i{ display:block; font-style:normal; font-size:13px; color:var(--pb-mute); margin-top:1px; }
+.psd-none{ font-size:14px; line-height:1.7; color:var(--pb-neg); background:var(--pb-negL); border-radius:12px; padding:12px 14px; }
+.psd-in.one{ display:grid; grid-template-columns:1fr; gap:8px; margin:10px 0 0; }
+.psd-f{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.psd-f span{ font-size:13px; font-weight:700; color:var(--pb-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psd-f input, .psd-f select{ height:44px; box-sizing:border-box; width:100%; border:1px solid var(--pb-line); border-radius:10px; padding:0 10px;
+  font-size:16px; font-family:inherit; background:var(--pb-card); color:var(--pb-ink); min-width:0; }
+.psd-guar{ font-size:13px; color:var(--pb-mute); margin-top:8px; line-height:1.5; }
+.psd-th{ display:grid; grid-template-columns:minmax(0,1fr) 92px 86px; gap:8px; font-size:13px; font-weight:700; color:var(--pb-mute); padding:0 10px 4px; }
+.psd-th span:nth-child(n+2){ text-align:right; }
+.psd-row{ display:grid; grid-template-columns:minmax(0,1fr) 92px 86px; gap:8px; align-items:center; width:100%; min-height:48px; box-sizing:border-box;
+  padding:6px 10px; margin:0 0 4px; border:1px solid transparent; border-radius:12px; background:none; font:inherit; text-align:left; cursor:pointer; color:var(--pb-ink); }
+.psd-row:hover{ background:var(--pb-line2); }
+.psd-row.on{ background:var(--pb-navyL); border-color:var(--pb-navy); }
+.psd-nm{ font-size:13.5px; line-height:1.35; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.psd-nm i{ font-style:normal; display:inline-block; min-width:18px; font-weight:800; color:var(--pb-navy); }
+.psd-nm em{ font-style:normal; font-size:13px; color:var(--pb-mute); }
+.psd-bar{ display:block; height:6px; border-radius:3px; background:var(--pb-line2); margin-top:5px; overflow:hidden; }
+.psd-bar s{ display:block; height:100%; background:var(--pb-navy); border-radius:3px; text-decoration:none; }
+.psd-row.on .psd-bar s{ background:var(--pb-navy2); }
+.psd-m{ text-align:right; font-size:16px; font-weight:800; white-space:nowrap; }
+.psd-be{ text-align:right; font-size:13px; color:var(--pb-sub); white-space:nowrap; }
+.psd-no{ margin-top:6px; font-size:13px; color:var(--pb-sub); }
+.psd-no summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; padding:0 10px; }
+.psd-no ul{ margin:4px 0 0; padding-left:28px; line-height:1.65; }
+.psd-tl{ position:relative; height:12px; margin:34px 6px 60px; background:var(--pb-line2); border-radius:6px; }
+.psd-seg{ position:absolute; top:0; bottom:0; border-radius:6px; }
+.psd-seg.pay, .psd-leg .pay::before{ background:var(--pb-navy); }
+.psd-seg.wait, .psd-leg .wait::before{ background:var(--pb-slate); }
+.psd-seg.get, .psd-leg .get::before{ background:var(--pb-posF); }
+.psd-pin{ position:absolute; top:-4px; width:2px; height:20px; background:var(--pb-ink); transform:translateX(-1px); }
+.psd-pin b{ position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:700; color:var(--pb-ink); }
+.psd-pin.up b{ bottom:24px; } .psd-pin.dn b{ top:24px; }
+.psd-pin.be{ background:var(--pb-pos); } .psd-pin.be b{ color:var(--pb-pos); }
+.psd-pin.start b{ transform:none; left:0; }
+.psd-pin.end b{ transform:none; left:auto; right:0; }
+.psd-leg{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--pb-sub); }
+.psd-leg span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+.psd-yr{ margin-top:10px; max-height:236px; overflow:auto; border:1px solid var(--pb-line); border-radius:12px; }
+.psd-yr table{ width:100%; border-collapse:collapse; font-size:13px; }
+.psd-yr th{ position:sticky; top:0; background:var(--pb-line2); font-weight:700; color:var(--pb-sub); text-align:right; padding:7px 10px; }
+.psd-yr td{ text-align:right; padding:6px 10px; border-top:1px solid var(--pb-line2); white-space:nowrap; }
+.psd-yr th:first-child, .psd-yr td:first-child{ text-align:left; }
+.psd-yr tr.wait td:first-child{ color:var(--pb-sub); }
+.psd-yr tr.get td{ font-weight:800; color:var(--pb-pos); background:var(--pb-posL); }
+.pso-r{ display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:2px 10px; margin-bottom:8px; }
+.pso-t{ font-size:13px; font-weight:800; color:var(--pb-sub); }
+.pso-b{ position:relative; height:22px; border-radius:6px; background:var(--pb-line2); overflow:visible; }
+.pso-f{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; }
+.pso-f.goal{ background:var(--pb-slate); } .pso-f.now{ background:var(--pb-negF); }
+.pso-f.plus{ background:var(--pb-posL); } .pso-b .pso-f.plus + .pso-f.now{ background:var(--pb-posF); }
+.pso-goal{ position:absolute; top:-3px; bottom:-3px; width:0; border-left:2px dashed var(--pb-mute); }
+.pso-v{ font-size:15px; font-weight:800; color:var(--pb-ink); white-space:nowrap; } .pso-v small{ font-size:13px; font-weight:600; color:var(--pb-mute); }
+.pso-s{ grid-column:2 / -1; font-size:13px; font-weight:800; color:var(--pb-neg); }
+.pso-k{ font-size:13px; color:var(--pb-mute); margin-top:2px; }
+.psd-hero .card-hd{ display:none; }
+.psd-hb{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; margin-top:6px; }
+.psd-hb .psd-guar{ margin:0; flex:1 1 220px; }
+.psd-in.inl{ display:flex; gap:8px; margin:0; flex:0 0 auto; }
+.psd-in.inl .psd-f{ flex-direction:row; align-items:center; gap:6px; }
+.psd-in.inl .psd-f input{ width:84px; text-align:right; font-weight:700; }
+.psd-in.inl .u-man::after{ content:"만원"; font-size:13px; color:var(--pb-sub); }
+.psd-in.inl .u-yr::after{ content:"년"; font-size:13px; color:var(--pb-sub); }
+.psd-in.inl .u-yr input{ width:64px; }
+.psd-pin.dn.be b{ top:44px; }
+.psd-src{ margin-top:10px; } .psd-note{ font-size:13px; color:var(--pb-sub); line-height:1.7; margin-top:8px; }
+.psd-foot{ font-size:13px; color:var(--pb-mute); line-height:1.7; margin:12px 2px 0; }
+@media screen and (min-width:981px){
+  .psd{ grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; }
+  .psd-hero{ grid-column:1 / -1; }
+  .psd-hero .card-body{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:4px 16px; align-items:center; padding:14px 18px 12px; }
+  .psd-hero .psd-kpi{ margin-top:0; } .psd-hero .psd-none{ grid-column:1 / -1; }
+  .psd-cmp{ grid-column:1 / 8; grid-row:span 2; } .psd-one{ grid-column:8 / 13; } .psd-age{ grid-column:8 / 13; }
+  .psd-yr2{ grid-column:1 / 7; } .psd-now{ grid-column:7 / 13; }
+  .psd-var{ grid-column:1 / 7; } .psd-dth{ grid-column:7 / 13; }
+  .psd-row{ min-height:44px; margin-bottom:2px; padding:4px 10px; }
+  #tab-pension #fstBar .fst-toc{ display:none; }   /* 칸이 다 보이므로 뛰는 알약 줄은 접습니다 — 폰은 그대로 */
+  .psd-big{ font-size:40px; }
+}
+@media screen and (max-width:520px){
+  .psd-kpi{ grid-template-columns:1fr 1fr; } .psd-kpi > div:last-child{ grid-column:1 / -1; }
+  
+  .psd-th, .psd-row{ grid-template-columns:minmax(0,1fr) 80px; } .psd-th span:nth-child(3), .psd-be{ display:none; }
+  .psd-yr th, .psd-yr td{ padding:6px 7px; } .psd-yr th:first-child, .psd-yr td:first-child{ display:none; } .psd-yr tr.get td{ white-space:normal; }
+}
 @media screen and (max-width:980px){
   .report-topbar{ background:rgba(242,244,246,.96) !important; }
   .tab-pane{ padding:0 16px 40px; }
@@ -11452,50 +11552,29 @@ function psOneHtml(name,target,now,plus,gap,rage,years){
       '왼쪽 <b>은퇴 후 목표 생활비</b>를 넣으시면 여기에 '+
       '<b>목표 · 지금 · 함께라면</b> 세 막대가 한 장으로 섭니다. '+
       '지금은 목표가 비어 있어 <b>아무 숫자도 만들지 않습니다.</b></div>';
+  /* 판 X744 — 그림(SVG 720×232)을 칸 폭에 맞춰 줄이면 글씨가 5px 로 찍혔습니다(대시보드 오른쪽 칸 330px).
+     막대를 글과 같은 줄의 칸으로 그려 어느 폭에서도 글씨가 13px 아래로 안 내려갑니다. 목표선은 점선으로 그대로 */
   var after=now+plus, top=Math.max(target,after)*1.02||1;
-  var W=720,H=232,L=92,R=118,T=22,BH=34,GAP=22;
-  var iw=W-L-R;
-  var w=function(v){ return Math.max(0,Math.min(iw,iw*(v/top))); };
-  var rows=[
-    {t:'목표',      v:target, c:'var(--pb-slate)', fill:target, sub:'이만큼 있어야 지금처럼 사십니다'},
-    {t:'지금 이대로', v:now,    c:'var(--pb-negF)', fill:now,    sub:'국민연금 · 퇴직연금 · 기존 연금'},
-    {t:'함께라면',   v:after,  c:'var(--pb-posF)', fill:now,    sub:'위에 이 설계를 더하면'}
-  ];
-  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
-    '은퇴 후 매달 필요한 돈과 지금 준비된 돈, 이 설계를 더했을 때를 나란히 놓은 막대 그림">';
-  for(var i=0;i<rows.length;i++){
-    var y=T+i*(BH+GAP), r=rows[i];
-    g+='<text x="'+(L-10)+'" y="'+(y+BH/2+1)+'" font-size="12" font-weight="800" fill="#4E5968" text-anchor="end">'+r.t+'</text>';
-    g+='<rect x="'+L+'" y="'+y+'" width="'+iw+'" height="'+BH+'" rx="7" fill="#F2F4F6"/>';
-    if(i===2&&plus>0){
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(after).toFixed(1)+'" height="'+BH+'" rx="7" fill="#0F9D58" opacity=".28"/>';
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(now).toFixed(1)+'" height="'+BH+'" rx="7" fill="#0F9D58"/>';
-    }else{
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(r.fill).toFixed(1)+'" height="'+BH+'" rx="7" fill="'+r.c+'"/>';
-    }
-    /* 목표선 — 어디까지 가야 하는지 */
-    if(i>0)g+='<line x1="'+(L+w(target)).toFixed(1)+'" y1="'+(y-4)+'" x2="'+(L+w(target)).toFixed(1)+'" y2="'+(y+BH+4)+
-      '" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>';
-    g+='<text x="'+(W-R+10)+'" y="'+(y+BH/2-2)+'" font-size="13" font-weight="800" fill="#191F28">'+psWon(r.v)+'</text>'+
-       '<text x="'+(W-R+10)+'" y="'+(y+BH/2+13)+'" font-size="9.5" fill="#8B95A1">/ 월</text>';
-  }
-  /* 비는 자리 표시 */
-  if(gap>0){
-    var yb=T+(BH+GAP)+BH+5;
-    g+='<text x="'+(L+w(now)+6).toFixed(1)+'" y="'+(yb+11)+'" font-size="10.5" font-weight="800" fill="#F04452">'+
-      '← 여기가 빕니다 '+psWon(gap)+'</text>';
-  }
-  g+='<text x="'+L+'" y="'+(H-6)+'" font-size="10" fill="#8B95A1">'+
-    rage+'세부터 '+years+'년 기준 · 물가상승률은 넣지 않았습니다</text>';
-  g+='</svg>';
+  var pc=function(v){ return Math.max(0,Math.min(100,v/top*100)).toFixed(1); };
+  var bar=function(t,v,cls,inner,sub){
+    return '<div class="pso-r"><span class="pso-t">'+t+'</span><span class="pso-b">'+
+      '<i class="pso-f '+cls+'" style="width:'+pc(v)+'%"></i>'+(inner||'')+
+      '<i class="pso-goal" style="left:'+pc(target)+'%"></i></span><b class="pso-v">'+psWon(v)+'<small> / 월</small></b>'+
+      (sub?'<span class="pso-s">'+sub+'</span>':'')+'</div>';
+  };
+  var g='<div class="pso" role="img" aria-label="은퇴 후 매달 필요한 돈과 지금 준비된 돈, 이 설계를 더했을 때를 나란히 놓은 막대 그림">'+
+    bar('목표',target,'goal')+
+    bar('지금 이대로',now,'now','',gap>0?'← 여기가 빕니다 '+psWon(gap):'')+
+    bar('함께라면',after,'plus','<i class="pso-f now" style="width:'+pc(now)+'%"></i>')+
+    '<div class="pso-k">'+rage+'세부터 '+years+'년 기준 · 물가상승률은 넣지 않았습니다</div></div>';
   var line;
   if(gap<=0) line='<b>이미 목표를 넘기셨습니다.</b> 남는 힘은 자녀·상속 쪽으로 돌려 보셔도 됩니다.';
-  else if(plus<=0) line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 빕니다. 아래에서 <b>월 납입액</b>을 넣어 보시면 '+
+  else if(plus<=0) line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 빕니다. 「상품 비교」 칸에 <b>월 납입액</b>을 넣어 보시면 '+
     '얼마가 메워지는지 이 그림이 바로 바뀝니다.';
   else if(plus>=gap) line='매달 비던 <b>'+psWon(gap)+'</b>이 이 설계로 <b style="color:var(--pb-pos)">전부 메워집니다.</b>';
   else line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 비는데, 이 설계로 <b style="color:var(--pb-pos)">'+psWon(plus)+
     '</b>이 메워집니다. 남는 <b>'+psWon(gap-plus)+'</b>은 납입액을 올리거나 다른 재원과 함께 봅니다.';
-  return g+'<div style="margin-top:12px;background:var(--pb-line2);border-radius:12px;padding:13px 15px;'+
+  return g+'<div style="margin-top:10px;background:var(--pb-line2);border-radius:12px;padding:11px 14px;'+
     'font-size:var(--t6,13px);line-height:1.85;color:var(--ink-2)">'+name+'님, '+line+'</div>';
 }
 /* ══ 🤖 <b>자비스가 셈한 연금을 그대로 받는다</b> (판 X278) ══════════════════════
@@ -11563,12 +11642,7 @@ function renderPensionSim(){
   var r=null; try{ r=PENSION.calc(p,inp); }catch(e){ r=null; }
   /* 숫자를 못 내는 조합이면 r 을 비운다 — 전에는 가입 가능한 상품이 없으면 상품 전체로 되돌아가
      「받는 연금 0원 / 월」 · 「달라지는 것 +0원」 을 찍었다(1번: 모름 ≠ 0). 왜 안 되는지는 상품마다 적는다. */
-  var noWhy='';
-  if(noPen || (r && !(r.yearly>0))){
-    noWhy=PENSION.products.map(function(x){ var q=null; try{ q=PENSION.calc(x,inp); }catch(e){}
-      return '<li><b>'+x.co+' '+x.name+'</b> — '+((q&&q.reason)||'계산되지 않습니다')+'</li>'; }).join('');
-    r=null;
-  }
+  if(noPen || (r && !(r.yearly>0))) r=null;   /* 까닭은 「상품 비교」 칸이 상품마다 적습니다 */
   var addM=r? r.yearly/12/10000 : 0;
   var omega=p.omega||100, years=Math.max(0,omega-rage), paidTot=prem*12*pay;
 
@@ -11590,14 +11664,7 @@ function renderPensionSim(){
     gPost=PENSION.deathAfter(r)/10000;
   }catch(e){} }
 
-  var opt=list.map(function(x){ return '<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+
-      x.co+' · '+x.name+' ('+x.type+')</option>'; }).join('');
 
-  function card(tag,title,body,desc,fold){
-    return '<div class="card'+finFold(fold)+'" style="margin-bottom:12px"><div class="card-hd"><div class="card-tag">'+tag+'</div>'+
-      '<div class="card-title">'+title+finHint(fold)+'</div>'+(desc?'<div class="card-desc">'+desc+'</div>':'')+
-      '</div><div class="card-body">'+body+'</div></div>';
-  }
   function row(l,v,note,strong){
     return '<div class="cmp-row"><div><span class="cmp-lbl"'+(strong?' style="font-weight:800"':'')+'>'+l+'</span>'+
       (note?'<span style="display:block;font-size:var(--t6,13px);color:var(--ink-5);margin-top:2px">'+note+'</span>':'')+
@@ -11611,7 +11678,7 @@ function renderPensionSim(){
   }
   function num(id,label,val,step,hint){
     return '<div style="min-width:0"><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+label+'</label>'+
-      '<input type="number" inputmode="decimal" value="'+val+'" step="'+(step||1)+'" oninput="psSet(\''+id+'\',this.value)" '+
+      '<input type="number" inputmode="decimal" value="'+val+'" step="'+(step||1)+'" onchange="psSet(\''+id+'\',this.value)" '+
       'style="width:100%;box-sizing:border-box;border:1px solid var(--pb-line);border-radius:8px;padding:9px 10px;font-size:var(--t3,17px);font-family:inherit">'+
       (hint?'<div style="font-size:var(--t6,13px);color:var(--ink-5);margin-top:3px">'+hint+'</div>':'')+'</div>';
   }
@@ -11644,26 +11711,9 @@ function renderPensionSim(){
       '※ 물가상승률 '+inf.toFixed(1)+'%를 반영하면 '+yrsTo+'년 뒤 같은 생활 수준은 <b>'+psWon(futureTarget)+' / 월</b>입니다 '+
       '&mdash; <b>참고용이며 위 계산에는 넣지 않았습니다.</b></div>';
 
-  var s3='<div class="sub-card"><div style="'+GRID+'">'+
-      '<div style="grid-column:1/-1;min-width:0"><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+
-        '상품 &mdash; '+age+'세 · '+sex+' · '+rage+'세 개시 · '+pay+'년납으로 '+(noPen?'<b>가입 가능한 상품이 없습니다</b>':'<b>가입 가능한 것만</b> ('+list.length+'개)')+'</label>'+
-        '<select onchange="psSet(\'pid\',this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--pb-line);border-radius:8px;padding:9px 10px;font-size:var(--t3,17px);font-family:inherit">'+opt+'</select></div>'+
-      num('prem','월 납입액(만원)',prem,1)+
-      num('pay','납입기간(년)',pay,1)+
-      num('premX','사망보장 배수',PSIM.premX,10,'메트라이프 동행 사망보장형 = 200')+
-    '</div><div style="font-size:var(--t6,13px);color:var(--ink-5);line-height:1.65;margin-top:8px"><b>'+(p.guar||'')+'</b></div></div>'+
-    (r ? '<div style="margin-top:12px">'+
-        row('내는 돈', psWon(paidTot), '월 '+prem+'만원 × '+pay+'년')+
-        row('받는 연금 — 최저보증', psWon(addM)+' / 월', psWon(r.yearly/10000)+' / 년 · '+rage+'세부터 평생')+
-        row('평생 받는 돈', psWon(addM*12*years), rage+'세 ~ '+omega+'세 · '+years+'년', true)+
-      '</div>' : '<div class="ps-nopen" style="margin-top:12px;font-size:var(--t6,13px);color:var(--pb-neg);line-height:1.7">'+
-        (noPen?'이 조건(<b>'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납</b>)으로 가입할 수 있는 상품이 없습니다':'고른 상품은 이 조건으로 계산되지 않습니다')+
-        ' &mdash; <b>아무 숫자도 만들지 않습니다.</b> 나이·개시 나이·납입기간을 바꿔 보십시오.'+
-        (noWhy?'<ul style="margin:8px 0 0;padding-left:18px;color:var(--ink-4)">'+noWhy+'</ul>':'')+'</div>');
-
+  var sVar='';
   if(r && isVar){
-    s3+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">'+
-      '<div style="font-size:var(--t6,13px);font-weight:800;margin-bottom:8px">변액 &mdash; 펀드가 이만큼 났다면</div>'+
+    sVar='<div>'+
       '<div style="'+GRID+'">'+num('ret','가정 수익률(%)',PSIM.ret,0.5)+
         num('cPrem','선취 사업비(%)',PSIM.cPrem,0.5)+num('cFund','펀드 보수(%)',PSIM.cFund,0.1)+'</div>'+
       '<div style="margin-top:10px">'+
@@ -11680,52 +11730,115 @@ function renderPensionSim(){
         '원금 손실이 날 수 있고 사업비·보수는 상품마다 다릅니다. 상품설명서로 확인하십시오.</div></div>';
   }
 
-  if(r){
-    s3+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">'+
-      '<div style="font-size:var(--t6,13px);font-weight:800;margin-bottom:8px">사망보장금 &mdash; 일찍 떠나도 남습니다</div>'+
-      row('연금개시 전 사망', psWon(gPre), (p.dth&&p.dth.preLabel?p.dth.preLabel:'')+
-          (PSIM.premX>0?' · 월납 ×'+PSIM.premX+'배와 비교해 큰 쪽':''))+
-      row('연금개시 후 사망', psWon(gPost), (p.dth&&p.dth.postLabel?p.dth.postLabel:''))+
-      '<div style="margin-top:10px;font-size:var(--t6,13px);color:var(--ink-3);line-height:1.75">'+
-        '오래 사시면 <b>연금</b>으로, 일찍 떠나시면 <b>유가족의 목돈</b>으로 나갑니다. '+
-        '이 금액은 <b>상속세 납부재원</b>이 되므로 🏛️ 상속·증여 탭에 그대로 넣어 쓰십시오.</div></div>';
-  }
 
-  var cover=gap>0? Math.min(100,payM/gap*100):100;
   var lifeNow=now*12*years, lifeAfter=(now+payM)*12*years;
-  var s4=!r ? '<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">STEP 3 에서 가입할 수 있는 상품이 정해지지 않아 '+
-      '<b>「함께라면」 을 셈하지 않습니다.</b> 조건을 바꾸면 여기에 그대로 섭니다.</div>' : '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
-      big(psWon(now)+' / 월','var(--pb-line2)','지금 이대로')+
-      big(psWon(now+payM)+' / 월','var(--pb-posL)','우리와 함께라면')+
-      big('+'+psWon(payM)+' / 월','var(--pb-navyL)','달라지는 것', (isVar&&varM>addM)?'변액 가정 기준':'최저보증 기준')+'</div>'+
-    '<div style="margin-top:12px">'+
-      row('평생 받는 돈 — 지금 이대로', psWon(lifeNow))+
-      row('평생 받는 돈 — 우리와 함께', psWon(lifeAfter))+
-      row('차이', '+'+psWon(lifeAfter-lifeNow), rage+'세부터 '+years+'년 · 내는 돈 '+psWon(paidTot), true)+
-      (gPre>0? row('여기에 더해 · 사망보장금', psWon(Math.max(gPre,gPost)), '연금과 별개로 유가족에게'):'')+'</div>'+
-    (gap>0
-      ? '<div style="margin-top:12px;background:'+(cover>=100?'var(--pb-posL)':'var(--pb-warnL)')+';border:1px solid '+(cover>=100?'var(--pb-posL)':'var(--pb-warnL)')+
-        ';border-radius:11px;padding:13px 15px;font-size:var(--t6,13px);color:'+(cover>=100?'var(--pb-pos)':'var(--pb-warn)')+';line-height:1.8">'+
-        (cover>=100? '✅ 매달 비던 <b>'+psWon(gap)+'</b>이 <b>전부 메워집니다.</b>'
-          : '이 설계로 부족액의 <b>'+cover.toFixed(0)+'%</b>가 메워집니다. 남는 <b>'+psWon(Math.max(0,gap-payM))+
-            '</b>은 납입액을 올리거나 다른 재원과 함께 봐야 합니다.')+'</div>' : '')+
-    '<div style="margin-top:10px;font-size:var(--t6,13px);color:var(--ink-5);line-height:1.7">'+
-      '※ 최저보증 금액 기준입니다. 물가상승률은 반영하지 않았습니다. '+
-      '국민연금·퇴직연금은 사이드바 입력값을 그대로 씁니다. 실제 계약은 상품설명서·약관으로 확인하십시오.</div>';
-
   var s0='';
   if(r){ try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; } }
   else s0='<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납으로는 '+
-    '<b>가입할 수 있는 연금 상품이 없어</b> 「함께라면」 막대를 세우지 않습니다. 아래 STEP 3 을 펴면 상품마다 안 되는 까닭이 있습니다.</div>';
+    '<b>가입할 수 있는 연금 상품이 없어</b> 「함께라면」 막대를 세우지 않습니다. 옆 「상품 비교」 에 상품마다 안 되는 까닭이 있습니다.</div>';
+  /* ═══ 한 화면 대시보드 (판 X744 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ═══
+     컴퓨터에서 내리지 않고 —  [받는 돈 · 고르기] [상품 비교]  /  [목표 · 지금 · 함께라면] [나이로 보면]
+     그 아래  [지금 준비된 것 · 비는 돈]  [변액 가정]  [사망보장].  폰은 이 차례 그대로 한 줄입니다.
+     ★ 숫자는 전부 위에서 센 그대로입니다(엔진 한 곳 · 5번). 그리는 자리만 바꿨습니다.
+     ★ 접이(STEP 1~4 「눌러서 펴기」)를 없앴습니다 — 고객 앞에서 펴 가며 찾던 자리입니다. */
+  function tile(cls,tag,title,body,desc){
+    return '<div class="card psd-c '+cls+'"><div class="card-hd"><div class="card-tag">'+tag+'</div>'+
+      '<div class="card-title">'+title+'</div>'+(desc?'<div class="card-desc">'+desc+'</div>':'')+
+      '</div><div class="card-body">'+body+'</div></div>';
+  }
+  /* 원금 회수 — 엑셀 「원금 회복시점」 그대로 개월(엔진 breakEvenM). 나이는 개시 나이에 다 채운 해만 더합니다 */
+  function ym(m){ return m>0 ? Math.floor(m/12)+'년'+(m%12?' '+(m%12)+'개월':'') : '—'; }
+  function ymAge(m){ return m>0 ? (rage+Math.floor(m/12))+'세'+(m%12?' '+(m%12)+'개월':'') : '—'; }
+  function field(k,label,val,cls){
+    return '<label class="psd-f'+(cls?' '+cls:'')+'"><span>'+label+'</span>'+
+      '<input type="number" inputmode="decimal" value="'+val+'" onchange="psSet(\''+k+'\',this.value)"></label>';
+  }
+
+  /* ① 받는 돈 — 맨 큰 숫자 하나 · 그 밑에 셋 · 고르는 칸 */
+  var hero = (r
+    ? '<div class="psd-h1"><div class="psd-k">'+name+'님 · '+p.co+' '+p.name+'<br>'+rage+'세부터 평생 매달</div>'+
+      '<div class="psd-big">'+psWon(addM)+'<small> / 월</small></div>'+
+      '<div class="psd-sub">받는 연금 — 최저보증 · '+psWon(r.yearly/10000)+' / 년'+
+        (isVar&&varM>addM?' · 펀드가 연 '+PSIM.ret.toFixed(1)+'% 라면 <b>'+psWon(varM)+'</b> (가정)':'')+'</div></div>'+
+      '<div class="psd-kpi">'+
+        '<div><span>원금 회수</span><b>'+ym(r.breakEvenM)+'</b><i>'+ymAge(r.breakEvenM)+'</i></div>'+
+        '<div><span>내는 돈</span><b>'+psWon(paidTot)+'</b><i>월 '+prem+'만원 × '+pay+'년</i></div>'+
+        '<div><span>'+omega+'세까지</span><b>'+psWon(addM*12*years)+'</b><i>'+years+'년 · 낸 돈의 '+(paidTot>0?(addM*12*years/paidTot).toFixed(1)+'배':'—')+'</i></div>'+
+      '</div>'
+    : '<div class="ps-nopen psd-none">'+(noPen?'이 조건(<b>'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납</b>)으로 가입할 수 있는 상품이 없습니다':'고른 상품은 이 조건으로 계산되지 않습니다')+
+      ' &mdash; <b>아무 숫자도 만들지 않습니다.</b> 개시 나이(왼쪽 「은퇴 목표 나이」)·납입기간을 바꿔 보십시오.</div>')+
+    '<div class="psd-hb"><div class="psd-guar">'+(r?(p.guar||'')+' · ':'')+'보험료·보장은 심사 결과에 따릅니다</div>'+
+      '<div class="psd-in inl">'+field('prem','월 납입액',prem,'u-man')+field('pay','납입',pay,'u-yr')+'</div></div>';
+
+  /* ② 상품 비교 — 같은 사람 · 같은 돈으로 열 상품을 한 줄씩. 누르면 그 상품으로 바뀝니다 */
+  var all=PENSION.products.map(function(x){ var q=null; try{ q=PENSION.calc(x,inp); }catch(e){} return {p:x,r:q}; });
+  var okR=all.filter(function(o){ return o.r&&o.r.monthlyPay>0; }).sort(function(a,b){ return b.r.monthlyPay-a.r.monthlyPay; });
+  var noR=all.filter(function(o){ return !(o.r&&o.r.monthlyPay>0); });
+  var mx=okR.length? okR[0].r.monthlyPay : 1;
+  var cmp=(okR.length
+      ? '<div class="psd-th"><span>순위 · 상품</span><span>매달</span><span>원금 회수</span></div>'+
+        okR.map(function(o,i){
+          var on=!!(r&&o.p.id===p.id);
+          return '<button type="button" class="psd-row'+(on?' on':'')+'" data-pid="'+o.p.id+'" aria-pressed="'+on+'" title="'+o.p.co+' '+o.p.name+'" onclick="psSet(\'pid\',\''+o.p.id+'\')">'+
+            '<span class="psd-nm"><i>'+(i+1)+'</i><b>'+o.p.co+'</b> '+o.p.name+' <em>'+o.p.type+'</em>'+
+              '<span class="psd-bar"><s style="width:'+(o.r.monthlyPay/mx*100).toFixed(1)+'%"></s></span></span>'+
+            '<span class="psd-m">'+psWon(o.r.monthlyPay/10000)+'</span>'+
+            '<span class="psd-be">'+ym(o.r.breakEvenM)+'</span></button>';
+        }).join('')
+      : '')+
+    (noR.length
+      ? '<details class="psd-no"'+(okR.length?'':' open')+'><summary>이 조건으로 가입 안 되는 '+noR.length+'개 — 까닭</summary><ul>'+
+        noR.map(function(o){ return '<li><b>'+o.p.co+' '+o.p.name+'</b> — '+((o.r&&o.r.reason)||'계산되지 않습니다')+'</li>'; }).join('')+'</ul></details>'
+      : '');
+
+  /* ③ 나이로 보면 — 가입 → 납입완료 → 개시 → 원금 회수 → 끝. 그 아래 해마다 나이 · 낸 돈 · 쌓인 연금기준액 */
+  var ageH='', yrH='';
+  if(r){
+    var sch=[]; try{ sch=PENSION.schedule(r); }catch(e){ sch=[]; }
+    var beA=rage+r.breakEvenM/12, span=Math.max(1,omega-age);
+    var X=function(a){ return Math.max(0,Math.min(100,(a-age)/span*100)).toFixed(2); };
+    var pin=function(a,t,cls){ return '<span class="psd-pin '+cls+'" style="left:'+X(a)+'%"><b>'+t+'</b></span>'; };
+    ageH='<div class="psd-tl">'+
+        '<span class="psd-seg pay" style="left:0;width:'+X(age+pay)+'%"></span>'+
+        '<span class="psd-seg wait" style="left:'+X(age+pay)+'%;width:'+(X(rage)-X(age+pay)).toFixed(2)+'%"></span>'+
+        '<span class="psd-seg get" style="left:'+X(rage)+'%;width:'+(100-X(rage)).toFixed(2)+'%"></span>'+
+        pin(age,age+'세 가입','up start')+pin(rage,rage+'세 개시','up')+pin(omega,omega+'세','up end')+
+        pin(age+pay,'납입완료 '+(age+pay)+'세','dn')+(beA<omega?pin(beA,ymAge(r.breakEvenM)+' 원금 회수','dn be'):'')+
+      '</div>'+
+      '<div class="psd-leg"><span class="pay">납입 '+pay+'년 ('+age+'~'+(age+pay-1)+'세)</span>'+
+        (r.D>0?'<span class="wait">거치 '+r.D+'년 ('+(age+pay)+'~'+(rage-1)+'세)</span>':'')+
+        '<span class="get">수령 '+years+'년 ('+rage+'~'+(omega-1)+'세)</span></div>';
+    yrH='<div class="psd-yr"><table><thead><tr><th>해</th><th>그해 나이</th><th>낸 돈 (누계)</th><th>연금기준액 (최저보증)</th></tr></thead><tbody>'+
+        sch.filter(function(d){ return d.t>=1; }).map(function(d){
+          return '<tr class="'+(d.t<=pay?'pay':'wait')+'"><td>'+(d.t<=pay?'납입 '+d.t+'년차':'거치 '+(d.t-pay)+'년차')+'</td><td>'+(age+d.t-1)+'세</td>'+
+            '<td>'+psWon(d.paid/10000)+'</td><td>'+psWon(d.guar/10000)+'</td></tr>'; }).join('')+
+        '<tr class="get"><td>연금 개시</td><td>'+rage+'세</td><td>'+psWon(paidTot)+'</td><td>'+psWon(r.base/10000)+' → 매달 '+psWon(addM)+'</td></tr>'+
+      '</tbody></table></div>';
+  }
+
+  /* ④ 평생으로 보면 — 지금 이대로 · 함께 · 차이 (STEP 4 를 세 줄로) */
+  var life = r ? row('평생 받는 돈 — 지금 이대로', psWon(lifeNow))+row('평생 받는 돈 — 우리와 함께', psWon(lifeAfter))+
+      row('차이', '+'+psWon(lifeAfter-lifeNow), rage+'세부터 '+years+'년 · '+((isVar&&varM>addM)?'변액 가정 기준':'최저보증 기준'), true) : '';
+
+  var sDth = r ? row('연금개시 전 사망', psWon(gPre), (p.dth&&p.dth.preLabel?p.dth.preLabel:'')+(PSIM.premX>0?' · 월납 ×'+PSIM.premX+'배와 비교해 큰 쪽':''))+
+      row('연금개시 후 사망', psWon(gPost), (p.dth&&p.dth.postLabel?p.dth.postLabel:''))+
+      '<div class="psd-in one">'+field('premX','사망보장 배수 (메트라이프 동행 사망보장형 = 200)',PSIM.premX)+'</div>'+
+      '<div class="psd-note">오래 사시면 <b>연금</b>으로, 일찍 떠나시면 <b>유가족의 목돈</b>으로 나갑니다. 🏛️ 상속·증여 탭의 납부재원으로 그대로 쓰십시오.</div>' : '';
+
   host.innerHTML =
     (SX.known?'':'<div class="fin-sexnote">⚠ 성별을 고르지 않아 연금은 <b>남성 기준</b>으로 셈했어요 — 왼쪽 「성별」 을 고르면 다시 셈해요.</div>')+
-    (s0?card('ONE PAGE','한 장으로 — 목표 · 지금 · 함께라면', s0, '아래 네 단계를 한 그림으로 줄인 것입니다'):'')+
-    /* 「한 장으로」 만 펴 둔다. 네 단계는 그 한 장을 풀어 쓴 것이라
-       필요할 때 펴면 된다 — 다 펴 두면 3,588px 가 그대로 돌아온다. */
-    card('STEP 1 · NOW','지금 이대로라면 은퇴 후 매달 얼마입니까', s1, '왼쪽 고객 정보에서 그대로 가져옵니다', 1)+
-    card('STEP 2 · GAP','목표까지 얼마가 빕니까', s2, '', 1)+
-    card('STEP 3 · PLAN','우리와 함께라면 — 이렇게 채웁니다', s3, '엑셀 연금비교표를 그대로 옮긴 엔진으로 계산합니다', 1)+
-    card('STEP 4 · RESULT', name+'님, 이렇게 달라집니다', s4, '', 1);
+    '<div class="psd'+(r&&isVar?' var':'')+'">'+
+      tile('psd-hero','우리와 함께라면', name+'님이 받는 연금', hero)+
+      tile('psd-cmp','상품 비교', '상품 비교 — '+age+'세 · '+sex+' · '+rage+'세 개시', cmp, '같은 분 · 같은 돈으로 · 줄을 누르면 그 상품으로 바뀝니다')+
+      tile('psd-one','ONE PAGE','목표 · 지금 · 함께라면', s0)+
+      (ageH?tile('psd-age','나이로 보면', age+'세 가입부터 '+omega+'세까지', ageH):'')+
+      (yrH?tile('psd-yr2','해마다', '해마다 나이 · 낸 돈 · 쌓이는 연금기준액', yrH, '「그해 나이」 는 그 해를 시작할 때의 나이 · 연금기준액은 최저보증 부리이율로 쌓인 값(변액 실제 적립금 아님)'):'')+
+      tile('psd-now','지금 · 빈 곳','지금 이대로라면 매달 얼마', s2+'<div class="psd-src">'+s1+'</div>'+life)+
+      (sVar?tile('psd-var','변액 · 가정','펀드가 이만큼 났다면', sVar):'')+
+      (sDth?tile('psd-dth','사망보장','일찍 떠나도 남습니다', sDth):'')+
+    '</div>'+
+    '<div class="psd-foot">※ 최저보증 금액 기준입니다. 물가상승률은 반영하지 않았습니다. 국민연금·퇴직연금은 사이드바 입력값을 그대로 씁니다. '+
+      '실제 계약은 상품설명서·약관과 <b>심사 결과</b>에 따릅니다.</div>';
 }
 
 (function(){
