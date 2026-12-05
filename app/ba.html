@@ -3175,6 +3175,8 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
       <div class="sp">
         <button class="btn n" data-idle="1" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
         <button class="btn n" id="tabPd" onclick="baParentSub('bapd')">🧠 제안서 설명자료</button>
+        <!-- 🧰 판 X746 — 예전 화면(자세히)에서 작업대로 돌아가는 길 · 작업대에서는 접힙니다(bwkPaint) -->
+        <button class="btn n" data-idle="1" id="bwkUiBtn" onclick="bwkSet('easy')" title="한 판에서 넣고 · 고르고 · 보여 드리는 화면 — 예전 화면은 ⋯ 더보기 → 🔧 자세히">🧰 작업대로</button>
       </div>
     </div>
     <div class="bg">
@@ -3232,6 +3234,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-one.js?v=1"></script>
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=1"></script>
+<script src="ba-work.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    보장 전 · 후 만들기
@@ -4074,6 +4077,7 @@ function renderIn(){
     }
   }catch(e){}
   baTabsPaint();
+  if(typeof bwkPaint==="function")bwkPaint();   /* 판 X746 — 작업대면 단추 띠 셋을 접습니다(같은 단추가 작업대 안에 다 있습니다) */
   if(typeof bsPaint==="function")bsPaint();   /* 판 X506 — 네 걸음 띠 */
   /* ── 🧑 <b>누구 상담인지</b>를 적는다 (2026-10-09 · 판 X76) ────────────
      낮을 걸어 보니 이 화면이 7,212자를 세우는데 <b>그 분 이름이 한 군데도
@@ -5391,6 +5395,9 @@ function reqHtml(){
 }
 function editHtml(){
   if(S.panel)return panelPage();
+  /* 🧰 판 X746 — 사장님 말씀 「기존 틀 벗어나도 되니 … 모든 기능을 재배치해도 좋아」. 한 판 작업대(ba-work.js) ·
+     「⋯ 더보기 → 🔧 자세히」 = 아래 네 걸음 화면 그대로 (이 기기에 기억 · ba_ui_v1) */
+  if(typeof bwkOn==='function'&&bwkOn())return bwkHtml();
   /* 판 X629 — ✏️ 담보 고치기 한 곳(ba-edit.js). 담보 금액은 여기서만 고치고 ⑤ 표준표는 읽기만 한다 */
   /* 판 X506 — 네 걸음(ba-steps.js). 칸은 다 그리고 고른 걸음만 보인다 · 인쇄는 전부 · 0 = 한 장으로 다 보기 */
   if(typeof bsSec!=='function')

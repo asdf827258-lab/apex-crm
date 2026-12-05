@@ -68,11 +68,11 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
 
   const 터짐 = [];
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 } });
+  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 } }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* 바깥은 끊습니다 — 점검이 사장님 진짜 서버를 두드리면 안 됩니다 */
   await ctx.route('**://**', rt => rt.request().url().indexOf('127.0.0.1:' + P) >= 0
     ? rt.continue() : rt.abort());
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await pg.addInitScript(() => { window.BA_BRAIN_DEFAULT = 'full'; });   /* 판 X630 이후 두뇌는 쉬운판이 먼저 — 이 자는 예전 다섯 구역을 잰다 */
   pg.on('pageerror', e => 터짐.push(String(e.message).slice(0, 100)));
   pg.on('dialog', d => d.accept());

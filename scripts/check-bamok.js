@@ -45,7 +45,7 @@ function unzipOne(buf, name) {
 
 srv.listen(PORT, async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   let out = 0; const errs = [];
   await ctx.route('**://**', (r) => {
     const u = r.request().url();
@@ -53,7 +53,7 @@ srv.listen(PORT, async () => {
     if (/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(u)) return r.abort();  /* 글꼴만 — 세지 않습니다 */
     out++; return r.abort();
   });
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
   pg.on('dialog', (d) => d.accept());
   await pg.goto('http://127.0.0.1:' + PORT + '/app/ba.html', { waitUntil: 'domcontentloaded' });

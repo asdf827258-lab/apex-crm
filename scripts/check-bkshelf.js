@@ -105,7 +105,7 @@ const srv = http.createServer((rq, rs) => {
   const seenJob = {};
 
   for (const W of [430, 1280]) {
-    const pg = await br.newPage({ viewport: { width: W, height: 932 } });
+    const pg = await br.newPage({ viewport: { width: W, height: 932 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     pg.on('pageerror', (e) => errs.push(W + 'px ' + String(e).slice(0, 110)));
     /* ⚠ 바깥(글꼴 · CDN)은 <b>이 자가 일부러 막습니다</b>. 그 막힘이 콘솔에
        ERR_FAILED 로 찍히는데, 그것을 앱의 잘못으로 세면 <b>헛것을 잡는 자</b>가

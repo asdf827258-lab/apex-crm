@@ -51,7 +51,7 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + .
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* 바깥은 한 번도 안 부릅니다 */
   let out = 0;
   /* ⚠ 글꼴은 셉니다만 <b>막지 않습니다</b> — 판 X718 이 Noto Serif KR 을 씁니다.
@@ -67,7 +67,7 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + .
   await ctx.route('**://**', (r) => { const u = r.request().url();
     if (/127\.0\.0\.1|localhost/.test(u) || FONT.test(u)) return r.continue();
     out++; if (outUrl.length < 3) outUrl.push(u.slice(0, 70)); return r.abort(); });
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ 판 X745 — 보장분석에 테마가 둘(🪵 목각 · 🟣 돈의길)이 되었고 처음 여는 분은 목각입니다.
      이 자는 <b>돈의길 옷</b>을 재는 자라 그 옷을 입혀 잽니다(ba-mok.js 의 BA_THEME). 목각 옷은 check-bamok 이 잽니다. */
   await pg.addInitScript(() => { window.BA_THEME = 'gil'; });

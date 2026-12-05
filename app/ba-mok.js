@@ -48,7 +48,7 @@
     var on = bmkTheme() === 'mok';
     document.documentElement.classList.toggle('bmk', on);
     var b = document.getElementById('bmkThemeBtn');
-    if (b) b.innerHTML = on ? '🎨 테마 · <b>목각</b> → 돈의길' : '🎨 테마 · <b>돈의길</b> → 목각';
+    if (b) b.innerHTML = on ? '🎨 목각 → 돈의길' : '🎨 돈의길 → 목각';
   }
   function bmkThemeToggle() {
     var nx = bmkTheme() === 'mok' ? 'gil' : 'mok';
@@ -252,7 +252,7 @@
     if (f === 'dn') return o.s === 'dn' || o.s === 'go';
     return o.s !== 'sm';                 /* chg — 바뀐 것만 */
   }
-  function bmkCmpHtml(big) {
+  function bmkCmpHtml(big, noKpi) {
     var X = bmkData(), S = X.S, C = X.C, cnt = X.cnt;
     var nm = mask(S.who && S.who.name);
     if (!S.before.length && !S.after.length) {
@@ -265,13 +265,14 @@
     var pmMiss = (P.noPremB || P.noPremA) ? ('보험료 모름 ' + (P.noPremB + P.noPremA) + '건 빼고 셈') : '';
     var k = function (val, lb, cls, sm) {
       return '<div class="k"><b class="' + (cls || '') + '">' + val + '</b><span class="lb">' + lb + '</span>' + (sm ? '<span class="sm">' + sm + '</span>' : '') + '</div>'; };
-    var h = '<div class="bmk-cmp" id="bmkCmp"' + (big ? ' data-big="1"' : '') + '>' +
+    var h = '<div class="bmk-cmp" id="bmkCmp"' + (big ? ' data-big="1"' : '') + (noKpi ? ' data-nokpi="1"' : '') + '>' +
       '<div class="hd"><h3>📋 전 · 후 한눈에</h3>' + (nm ? '<span class="who">' + E(nm) + ' 님</span>' : '') +
       '<span class="r">' +
       (big ? '' : '<button class="bmk-b" onclick="bmkCmpOpen()">⤢ 크게 보기</button>') +
       '<button class="bmk-b pri" onclick="baXlGo(0)">📊 엑셀 미리보기</button></span></div>' +
       '<p class="sub">지금 든 보험(🔵)과 바꾸면(🟢)을 담보 한 줄씩 나란히 · 금액은 <b>만원</b> · 빈 칸(—)은 <b>안 적힘</b>이지 0 이 아닙니다.</p>' +
-      '<div class="bmk-kpi" data-ask="전후요약">' +
+      /* 🧰 판 X746 — 작업대에서는 오른쪽 결과 칸이 같은 수를 이미 세웁니다 → 숫자 칸을 접습니다(같은 것을 한 화면에 두 번 · 5번) */
+      (noKpi ? '' : '<div class="bmk-kpi" data-ask="전후요약">' +
       k(g.fee(P.monB), '🔵 월 보험료 · 지금', 'ink') +
       k(g.fee(P.monA), '🟢 월 보험료 · 바꾸면', '', pmMiss) +
       k(dP === null ? '모름' : ((dP > 0 ? '+' : '') + g.fee(dP)), dP > 0 ? '매달 더 내는 돈' : (dP < 0 ? '매달 덜 내는 돈' : '보험료 차이'), dP > 0 ? 'neg' : (dP < 0 ? 'pos' : 'ink')) +
@@ -279,7 +280,7 @@
       k(X.D.loss.length + '<span class="u">건</span>', '줄어드는 담보', X.D.loss.length ? 'neg' : 'ink') +
       k(X.nB + '<span class="u">건</span> · ' + X.nA + '<span class="u">건</span>', '계약 수 · 전과 후', 'ink',
         '유지 ' + X.T.keep + ' · 배서 ' + X.T.endo + ' · 해지 ' + X.T.cancel + ' · 새로 ' + X.nNew) +
-      '</div>';
+      '</div>');
     var chip = function (f, lb, n) { return '<button class="' + (V.f === f ? 'on' : '') + '" onclick="bmkCmpF(\'' + f + '\')">' + lb + '<em>' + n + '</em></button>'; };
     h += '<div class="bmk-chips" role="group" aria-label="거르기">' +
       chip('chg', '바뀐 것만', cnt.chg) + chip('up', '▲ 늘어남', cnt.up) + chip('dn', '▼ 줄어듦', cnt.dn) +
@@ -324,7 +325,7 @@
     V.f = f;
     [].forEach.call(document.querySelectorAll('.bmk-cmp'), function (el) {
       var big = el.getAttribute('data-big') === '1', box = document.createElement('div');
-      box.innerHTML = bmkCmpHtml(big); el.parentNode.replaceChild(box.firstChild, el);
+      box.innerHTML = bmkCmpHtml(big, el.getAttribute('data-nokpi') === '1'); el.parentNode.replaceChild(box.firstChild, el);
     });
   }
   function ov(id, cls, inner) {
