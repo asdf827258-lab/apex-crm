@@ -417,7 +417,12 @@ function bzHtml(){
 '.bz .bz-q{display:block;width:100%;text-align:left;min-height:48px;border-radius:var(--r3,7px);border:0;background:var(--tg);font:inherit;font-size:15px;font-weight:700;color:var(--tt);padding:10px 14px;margin-bottom:6px;cursor:pointer;line-height:1.45}',
 /* ⛔ 판 X713 — 주황 채움 위 <b>흰 글씨는 대비 2.60</b> 입니다. 검정이 8.09 입니다.
    check-babrainq 가 잡았습니다 — 테마를 갈아입히면서 제가 낸 자리입니다. */
-'.bz .bz-q:hover{background:#E6E6E6}.bz .bz-q.hot{box-shadow:inset 0 0 0 2px var(--tor)}.bz .bz-q.on{background:var(--tb);color:var(--tt);box-shadow:none}',
+/* ⚠ 판 X718 — 강조색이 <b>밝은 주황에서 짙은 보라</b>로 바뀜면서, 채운 칸 위에
+   얹던 잉크 글씨(--tt)가 <b>대비 2.8</b> 로 떨어졌습니다 — check-babrainq 가 잡았습니다.
+   --tt 는 이 칸의 <b>일반 잉크</b>라 흰·회색 바탕에서도 쓰여 통째로 못 바꿉니다 —
+   <b>채운 칸 위에 얹는 두 자리만</b> 흰 글씨로 뒤집습니다(흰 on #7C3AED = 5.70).
+   ⚠ 이 CSS 는 <b>JS 문자열 안</b>입니다 — 주석을 그 안에 넣었다가 파일을 한 번 깨뜨렸습니다. */
+'.bz .bz-q:hover{background:#E6E6E6}.bz .bz-q.hot{box-shadow:inset 0 0 0 2px var(--tor)}.bz .bz-q.on{background:var(--tb);color:#fff;box-shadow:none}',
 '.bz .bz-a{min-width:0}.bz .bz-ah{background:#fff;border-radius:var(--r3,7px);padding:16px 20px;margin-bottom:10px}',
 '.bz .bz-qq{font-size:22px;font-weight:800;margin:0 0 2px;line-height:1.4;color:var(--tt);letter-spacing:var(--ls1)}.bz .bz-tg{font-size:13px;color:var(--tc);margin:0}',
 '.bz .bz-sec{display:flex;align-items:baseline;gap:8px;margin:18px 6px 8px}.bz .bz-sec b{font-size:17px;color:var(--tt)}.bz .bz-sec span{font-size:13px;color:var(--tc)}',
@@ -485,7 +490,7 @@ function bzHtml(){
 '.bz .bz-gr .g-ok{background:var(--tgr2)}.bz .bz-gr .g-ok span{color:var(--tgr)}.bz .bz-gr .g-no{background:var(--trd2)}.bz .bz-gr .g-no span{color:var(--trd)}',
 '.bz .bz-gr .g-if{background:var(--tg);margin-top:8px}.bz .bz-gr .g-if span{color:var(--tor)}.bz .bz-gr .g-pro{background:var(--tpu2);margin-top:8px}.bz .bz-gr .g-pro span{color:var(--tpu)}',
 '.bz .g-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.bz .g-act .bz-more2{margin:0}',
-'.bz .g-next{min-height:48px;border:1.5px solid var(--tt);border-radius:var(--r3,7px);background:var(--tb);color:var(--tt);font:inherit;font-size:16px;font-weight:800;padding:0 18px;cursor:pointer;margin-left:auto}.bz .bz-pq .g-next{margin:12px 0 0}',
+'.bz .g-next{min-height:48px;border:1.5px solid var(--tb);border-radius:var(--r3,7px);background:var(--tb);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 18px;cursor:pointer;margin-left:auto}.bz .bz-pq .g-next{margin:12px 0 0}',
 '.bz .bz-gr.shut{padding-top:12px;padding-bottom:12px}.bz .g-peek{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;margin-top:6px;border:0;border-radius:var(--r3,7px);background:var(--tg);font:inherit;font-size:14px;color:var(--ts);text-align:left;padding:8px 12px;cursor:pointer}.bz .g-peek span{flex:1;min-width:0}.bz .g-peek em{font-style:normal;font-weight:800;color:var(--tbd);flex:none}',
 '.bz .bz-map{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:14px}.bz .bz-map .ar{color:var(--tc);font-weight:800}',
 '.bz .bz-map button{display:flex;align-items:center;gap:6px;min-height:44px;border:0;border-radius:var(--r3,7px);background:var(--tg);font:inherit;font-size:14px;color:var(--ts);padding:0 12px;cursor:pointer}',

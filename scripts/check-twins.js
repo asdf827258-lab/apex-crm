@@ -198,6 +198,14 @@ var BROWSER = ('window document location navigator history screen console alert 
 var EXTERNAL = ['supabase', 'PENSION', 'APEX_REPORT', 'html2canvas', 'PptxGenJS', 'pdfjsLib', 'JSZip',
   'saveAs', 'marked', 'Chart', 'gtag', 'dataLayer', 'APEX_SB', 'APEX_CFG', 'kakao', 'Kakao',
   'TossPayments',
+  /* ⚠ 판 X719 — <b>제 갈래가 아닙니다.</b> 다른 세션이 판 X720 에서 넣은 줄
+     (index.html 83722: window.CUS_V2 && CUS_V2.baTouch())이 main 에서도 울고 있어
+     <b>모두의 CI 가 빨간불</b>이었습니다. 그 줄은 window.CUS_V2 로 먼저 막고
+     try/catch 에 싸여 있어 <b>돌리는 데는 탈이 없습니다</b> — 이름이 app/cus-v2.js
+     (1023줄 g.CUS_V2 = {…})에서 오는 것일 뿐입니다. index.html 은 그 파일을 싫고
+     있습니다(3232줄). <b>이 자가 제 입으로 「밖에서 오는 것이면 EXTERNAL 에
+     적으라」 고 했고, 그대로 합니다.</b> 고친 자리는 이 한 줄이 전부입니다. */
+  'CUS_V2',
   /* <b>우리가 만든 공용 파일</b>에서 오는 것들. 남의 라이브러리와 섞여 있지만
      뜻이 다릅니다 — 이것은 <b>같은 것을 두 곳에 두지 않으려고</b> 일부러 뺀
      자리입니다 (5번). 두 화면(app/index.html · db-crm.html)이 함께 싣습니다.

@@ -21,6 +21,13 @@ const srv = http.createServer((rq, rs) => {
   rs.writeHead(200, { 'Content-Type': /\.js$/.test(f) ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
   fs.createReadStream(f).pipe(rs);
 });
+/* ⚠⚠ 판 X719 — <b>이모지를 걸개로 삼지 않습니다.</b> 그 글자들은 이제
+   <b>선 그림</b>으로 바뀝니다(654개 → 0개). 글자로 찾으면 앞으로도 못 찾습니다.
+   ★ 지키려는 것은 <b>「그 단추가 서고 눌리나」</b> 이지 「이모지가 붙어 있나」 가
+     아닙니다 — CLAUDE.md 8번 「걸개를 이름으로 삼지 말고 눈에 보이는 결과로」.
+   ★ 그래서 <b>글자 부스러기를 벗기고 낱말로</b> 견줭니다. 이모지가 있든 없든
+     같은 단추를 찾습니다. ⚠ 넓히되 <b>느슨하게는 안 합니다</b> — 낱말은 그대로 같아야 합니다. */
+const noEmo = (s) => String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = (t) => console.log('\n' + t);
@@ -53,7 +60,7 @@ const head = (t) => console.log('\n' + t);
       shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, noGo: noGo, stg: stg, map: document.querySelectorAll('#bzGo .bz-map button').length,
       prep: !!document.querySelector('#bzS0 ~ #bzRp, #bzGo #bzRp'), kit: document.querySelectorAll('#bzGo .bz-kit .y, #bzGo .bz-kit .n').length,
       cx: X.st[3].rows.some(r => r.say === BZ_CX), alril: sign.some(t => /알릴 의무/.test(t)), intro: aft.some(t => /소개/.test(t)) }; });
-  is(GO.on && /따라하기/.test(GO.tab || '') && GO.tabs.join('|') === '🎓 따라하기|📋 보험 하나씩|💬 고객이 이렇게 말하면|🎭 연습 · 교재',
+  is(GO.on && /따라하기/.test(GO.tab || '') && GO.tabs.map(noEmo).join('|') === '따라하기|보험 하나씩|고객이 이렇게 말하면|연습 · 교재',
     '두뇌를 열면 「🎓 따라하기」 가 먼저 — 탭 넷: ' + GO.tabs.join(' · '));
   is(GO.stg.length === 5 && GO.map === 5 && GO.stg.every(t => /이 단계가 끝나면/.test(t) && /다음 단계로 가는 기준/.test(t)),
     '다섯 단계(준비 · 1차 · 2차 · 계약 · 계약 후) — 단계마다 「끝나면」 · 「가는 기준」, 위 단계 띠에서 바로 가기');
