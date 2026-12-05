@@ -138,8 +138,8 @@
  /* 잉크 넷 — 덱의 --ink · --navy · --sub · --mute <b>그대로</b>입니다 */
  --e-ink:#1F2427;--e-ink2:#161616;--e-sub:#2C3033;--e-mute:#6D6964;
  /* 종이·칸·선 — 덱의 --bg · --line · --card · --soft · --navy2 <b>그대로</b> */
- --e-bg:#ECE9E4;--e-panel:#DCD8D0;--e-line:#DCD8D0;--e-line2:#DCD8D0;--e-card:#FFFFFF;
- --e-soft:#F3F1ED;--e-navy2:#2F3E46;
+ --e-bg:#E8EAEA;--e-panel:#D6D9DA;--e-line:#D6D9DA;--e-line2:#D6D9DA;--e-card:#FFFFFF;
+ --e-soft:#F3F3F4;--e-navy2:#2F3E46;
  /* ── <b>부드럽고 예쁜 글씨체</b> — 덱이 하는 그대로 ────────────────────
     덱은 --serif 를 <b>온 화면에 쓰지 않습니다</b> — 14곳에만 씁니다(제목·눈썹글).
     본문은 고딕입니다. ★ 그대로 따릅니다. 14px 본문을 명조로 깔면 하루 종일 보는
@@ -263,6 +263,13 @@
      「폴더이름」(갈래 · 하는 일)이 이 자간으로 섭니다. 13px 아래로 못 내리니
      자간으로 숨을 틔우는 자리이기도 합니다. */
   --lsw:.08em;
+
+ /* 🪙 메탈 한 벌 (판 X742) — 값은 <b>docs/돈의길판_시안.html</b> 에 있습니다.
+    흰 #FFFFFF 에 덱의 슬레이트 #2F3E46 을 p% 섞은 사다리입니다(지어낸 색 0 · 1번). */
+ --e-m0:#FFFFFF; --e-m1:#F9F9F9; --e-m2:#F3F3F4; --e-m3:#EAECEC;
+ --e-m4:#DEE0E1; --e-m5:#CDD1D3; --e-m6:#ACB2B5; --e-m8:#828B90; --e-m7:#6D787E;
+ --e-spec:rgba(255,255,255,.92);
+ --e-shade:rgba(47,62,70,.10); --e-shade2:rgba(47,62,70,.22);
 }
 /* ★★ <b>고객에게 보여주기는 손대지 않습니다</b> (사장님 말씀 2026-10-21
    「고객에게 보여주는 건 지금 좋으니까 냅두고」).
@@ -868,6 +875,109 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bg .sp{margin-left:0;flex:1 1 auto}
 /* 지우는 단추만 <b>조용한 얼굴</b>로 맨 끝에 — 숨기지는 않습니다 (6번) */
 .bg .bgx{margin-left:auto;border-style:dashed;color:var(--gy2)}
+
+/* ══ 🪙 <b>메탈 한 벌 — 선이 아니라 빛으로 칸을 가릅니다</b> (판 X742) ═════
+   사장님 말씀 2026-12-05 — 「보장분석 내용만 <b>고급스럽게 메탈, 앤 실버 그라데이션</b>
+   느낌으로 만들고, 보면 다른 테마에서 이렇게 <b>딱딱하게</b> 나오는 테마는 없는데
+   <b>왜 그 테마를 벗어나지 못하는거야</b>」.
+
+   ★ <b>짐작하지 않고 재었더니 까닭이 나왔습니다.</b> 폰에서 보이는 354곳을 세어 보니 —
+       <b>테두리 80 · 그림자 1 · 그라데이션 0 · 순백 바탕 43</b>.
+     이 화면은 「빛」이 아니라 <b>「선」으로</b> 그려져 있었습니다. 납작한 흰 네모를 회색 선으로
+     두른 것이라, 색을 몇 번을 갈아도 <b>설계도처럼</b> 보입니다. 판 X713 · X716 · X718 에서
+     제가 간 것은 <b>전부 색</b>이었고 <b>면은 한 번도</b> 안 건드렸습니다 — 그래서 못 벗어난 것입니다.
+
+   ★ 그래서 색이 아니라 <b>면</b>을 고칩니다. 금속으로 보이게 하는 것은 색이 아니라 셋입니다 —
+       ① 위가 밝고 아래가 어두운 <b>그라데이션</b>  ② 맨 윗줄 <b>반사</b>  ③ 아래 <b>그늘</b>.
+     누르면 이 셋이 뒤집힙니다(빛이 아래서 들어와 들어간 것처럼). 그것이 「깎은 금속」입니다.
+
+   ⚠ 모든 면은 <b>단색 바탕과 그라데이션을 같이</b> 듭니다 — background:#XXX linear-… .
+     그라데이션만 주면 backgroundColor 가 <b>투명</b>이라 대비를 재는 자들이 부모 색을 읽습니다.
+     판 X713 에서 「투명한 바탕을 검정으로 셌다」 고 적어 둔 그 자리입니다 (8번).
+   ⛔ 보라는 <b>#7C3AED 보다 밝아지지 않습니다</b> — 흰 글씨 대비가 #7C3AED 5.70 · #6D28D9 7.10
+     인데 #8B5CF6 은 <b>4.23</b> 으로 바닥 아래입니다. 빛은 흰 <b>안쪽 선</b>으로만 냅니다.
+   ⛔ <b>#DEE0E1 보다 어두운 면에는 흐린 글씨를 안 올립니다</b>(4.11). 글 있는 면은 m3 까지입니다.
+   ⚠ <b>인쇄에서는 전부 끕니다</b> — 잉크를 먹고 회색 면 위 글씨가 뭉갭니다 (4-1).
+   ⛔ <b>고객에게 보여주기(.show)는 안 입힙니다</b> — 맨 아래에서 되돌립니다.          */
+@media screen{
+  /* 칸 — 금속 틀에 놓인 종이 */
+  /* ⚠ 처음에 <b>비율(%)</b>로 기울였더니 아무것도 안 보였습니다 — 재어 보니 칸 하나가
+     <b>905px</b> 이라 끝 색이 화면 밖에 있었습니다. 금속은 <b>px</b> 로 놓아야 길이에
+     상관없이 같은 자리에서 빛납니다. 위 28px 에 <b>윤</b>, 아래 14px 에 <b>그늘</b>. */
+  .card{background-color:var(--e-card);
+    background-image:linear-gradient(180deg,#FFFFFF 0,var(--e-m1) 13px,#FFFFFF 30px),
+      linear-gradient(0deg,var(--e-m2) 0,#FFFFFF 14px);
+    border-color:var(--e-line);
+    box-shadow:inset 0 1px 0 var(--e-spec),0 1px 1px var(--e-shade),0 14px 26px -18px var(--e-shade2)}
+  /* 쟁반 · 적는 칸 — <b>눌러 들어간</b> 면 (빛이 아래에서) */
+  .bg{background:var(--e-m2) linear-gradient(180deg,var(--e-m3) 0%,var(--e-m1) 100%);
+    border-color:var(--e-line);
+    box-shadow:inset 0 1px 2px var(--e-shade),inset 0 -1px 0 var(--e-spec)}
+  /* 적는 칸 — <b>깎아 넣은 홈</b>. 판 X718 은 테두리를 #6D6964(흰 바탕 <b>5.45</b>)로
+     올려 두었는데, 글씨만큼 진해서 금속 위에서 <b>딱딱하게</b> 보였습니다(눈으로 봤습니다).
+     자의 바닥은 <b>대비 3</b> 이므로 #828B90(<b>3.47</b>)으로 내립니다 — 바닥은 넘고 훨씬 부드럽습니다.
+     대신 <b>위에서 들어온 그늘</b>을 키워 칸이 파여 보이게 합니다 — 선이 하던 일을 빛이 합니다. */
+  input,select,textarea{background:var(--e-card) linear-gradient(180deg,var(--e-m2) 0%,#FFFFFF 38%);
+    border-color:var(--e-m8);
+    box-shadow:inset 0 2px 3px var(--e-shade),inset 0 -1px 0 var(--e-spec)}
+  /* ⚠⚠ <b>딱딱함의 진짜 몸통이 여기였습니다.</b> 재어 보니 보이는 적는 칸 <b>14개가 전부</b>
+     순먹 #161616 — <b>대비 18:1</b> — 로 둘려 있었습니다(.f input · .st input). 글씨와 똑같이
+     진한 선으로 네모를 그린 것이라, 색을 어떻게 갈아도 <b>모눈종이 위 서식</b>으로 보입니다.
+     세 자리에 흩어져 있던 것을 <b>여기 한 곳</b>에서 금속으로 돌립니다 (5번).
+     ⛔ .st input.auto · .hand 는 더 센 선택자라 <b>제 뜻색을 그대로</b> 지킵니다. */
+  .f input,.f select,.st input{
+    border-color:var(--e-m8);
+    background-color:var(--e-card);
+    background-image:linear-gradient(180deg,var(--e-m3) 0,var(--e-m1) 7px,#FFFFFF 20px);
+    box-shadow:inset 0 2px 3px var(--e-shade),inset 0 -1px 0 var(--e-spec)}
+  .f input:focus,.f select:focus{border-color:var(--e-ora)}
+  /* 탭 · 조용한 단추 — <b>깎은 은</b> */
+  .tab,.mini,.btn.g,.btn.xlb,.btn.d{
+    background:var(--e-card) linear-gradient(180deg,#FFFFFF 0%,var(--e-m1) 50%,var(--e-m3) 100%);
+    border-color:var(--e-line);
+    box-shadow:inset 0 1px 0 var(--e-spec),0 1px 1px var(--e-shade)}
+  .tab:active,.mini:active,.btn.g:active,.btn.xlb:active{
+    background:var(--e-m2) linear-gradient(180deg,var(--e-m3) 0%,var(--e-m1) 100%);
+    box-shadow:inset 0 2px 3px var(--e-shade2)}
+  /* 켜진 것 · 주된 단추 — <b>닦은 보라</b> */
+  .btn,.tab.on,.mini.on,.mini.go,.card>h2 .n{
+    background:var(--e-ora) linear-gradient(180deg,var(--e-ora) 0%,var(--e-ora-d) 100%);
+    border-color:var(--e-ora-d);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.18),
+               0 1px 2px var(--e-shade2)}
+  .btn:active,.tab.on:active,.mini.on:active{
+    background:var(--e-ora-d) linear-gradient(180deg,var(--e-ora-d) 0%,var(--e-ora-p) 100%);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.28)}
+  /* 머리띠 — <b>닦은 건메탈</b> · 세로 결 · 위쪽 윤 (한 자리에 겹쳐 쌓습니다) */
+  /* ⚠⚠ 여기서 <b>제가 틀렸습니다</b> — 겹쌓는 background 에서 <b>색은 맨 마지막 층</b>에만
+     올 수 있는데 첫 층에 넣었습니다. 게다가 값에 var() 가 있어 브라우저는 <b>셈할 때까지</b>
+     틀린 줄 모르고 있다가 그때 통째로 버립니다 — 그러면 <b>앞 규칙으로 안 돌아가고</b>
+     처음값(투명)이 됩니다. 재어 보니 띠가 rgba(0,0,0,0) · 그림 none 이었고, 흰 글씨가
+     종이 위에 떠서 <b>안 읽혔습니다.</b> 그래서 겹쌓을 때는 <b>색과 그림을 따로</b> 적습니다. */
+  .bar{background-color:var(--e-ora-p);
+    background-image:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(255,255,255,0) 1px 3px),
+      linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 44%),
+      linear-gradient(135deg,var(--e-ora-p) 0%,var(--e-navy2) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 3px 12px -6px var(--e-shade2)}
+  .bar .tab{background:rgba(255,255,255,.16)
+      linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+  .bar .tab.on,.bar .mini.on{background:#fff linear-gradient(180deg,#FFFFFF 0%,var(--e-m2) 100%);
+    border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 1px 4px rgba(0,0,0,.28)}
+  .bar2{background:var(--e-soft) linear-gradient(180deg,#FFFFFF 0%,var(--e-m2) 100%);
+    box-shadow:inset 0 -1px 0 var(--e-line)}
+  /* 칸 왼쪽 띠 — <b>닦은 레일</b> (안쪽 흰 선 하나가 금속으로 만듭니다) */
+  .card::before{box-shadow:inset 1.5px 0 0 rgba(255,255,255,.38)}
+}
+/* ⚠ 여기 <b>@media print 되돌림</b>을 두었다가 <b>지웠습니다</b> — 일부러 꺼 보니
+   자가 안 울었고, 재어 보니 <b>하는 일이 없는 줄</b>이었습니다: 금속은 위 @media screen
+   안에 있어 <b>인쇄에서는 애초에 안 붙습니다</b>. 같은 일을 두 곳에 두지 않습니다 (5번).
+   인쇄가 정말 깨끗한지는 check-bametal [7] 이 <b>print 모드로 바꿔 직접</b> 잽니다 —
+   금속을 media 밖으로 꺼내 보면 그 줄이 웁니다(되돌림 ⑤ 에서 확인했습니다). */
+/* ⛔ <b>고객에게 보여주기는 금속을 안 입습니다</b> — 위 규칙들 뒤에 두어 되돌립니다 (차례로 이김) */
+.show .card,.show .bg,.show .tab,.show .mini,.show .btn,
+.show input,.show select,.show textarea{background-image:none;box-shadow:none}
 .bg .bgx:hover{color:var(--rd);border-color:var(--rd)}
 @media print{.bgs{display:none}}
 /* ── 🌱 판 X736 · <b>아직 할 일이 없는 단추는 접는다</b> ──────────────
