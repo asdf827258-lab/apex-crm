@@ -147,7 +147,7 @@ function bkView(id){
     pages = '<div class="bm-prog"><div class="bm-tb"><i id="bmPb" style="width:'+p+'%"></i></div><span id="bmPt">'+bmFar(k)+' / '+bmN(k)+'장'+(bmDone(k)?' · ✓ 다 봄':'')+'</span>'+
         '<button type="button" class="bk-chip" data-bkgo="1"><em>↺</em>처음부터</button>'+
         '<a class="bk-chip" href="books/bm/'+k+'.html" target="_blank" rel="noopener"><em>⤢</em>전체 화면</a></div>'+
-      '<div class="bm-fw"><iframe id="bmFrame" class="bm-frame" title="'+bkEsc(b.title)+'" src="books/bm/'+k+'.html?v=202612052123#p'+start+'" loading="eager"></iframe></div>'+
+      '<div class="bm-fw"><iframe id="bmFrame" class="bm-frame" title="'+bkEsc(b.title)+'" src="books/bm/'+k+'.html?v=202612052230#p'+start+'" loading="eager"></iframe></div>'+
       '<div class="bk-tip">덱 안을 한 번 누른 뒤 <b>→ ←</b> · 스페이스로 한 장씩 넘깁니다 · 본 장만큼 진도가 올라갑니다</div>';
   } else {
     pages = '<div class="bk-tip">쪽을 누르면 크게 보입니다 · 아침 미팅에서는 이 순서대로 한 장씩 넘기시면 됩니다</div>'+
