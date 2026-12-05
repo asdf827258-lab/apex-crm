@@ -31,7 +31,7 @@ const miss = slides.map((s, i) => /class="note"/.test(s) && /\[\d+:\d+ · \d+분
 is(miss.length === 0, '대본 · 계획 없는 장 0 ' + miss.join(','));
 const mins = slides.reduce((a, s) => a + +((s.match(/\[\d+:\d+ · (\d+)분\]/) || [0, 0])[1]), 0);
 is(mins >= 55 && mins <= 65, '계획 분 합 ' + mins + '분 (60분)');
-is(/--blue:#3182f6/.test(src) && /pretendard/i.test(src) && /className='rail'/.test(js) && /재무 마스터 아카데미/.test(js), '아카데미 옷 — 토스 파랑 · Pretendard · 장마다 왼쪽 목차 띠');
+is(/<html[^>]*data-skin="gold"/.test(src) && /pretendard/i.test(src) && /className='rail'/.test(js) && /재무 마스터 아카데미/.test(js), '아카데미 틀 — 옷(네이비 · 골드 기본 · 판 X747) · Pretendard · 장마다 왼쪽 목차 띠');
 is(slides.filter(s => /class="kick">LEVEL/.test(s)).length >= 15 && /CHECK POINT/.test(src), 'LEVEL 표시 · CHECK POINT 칸');
 is(/id="pvNext"/.test(src) && /clone\(document\.getElementById\('pvNext'\),cur\+1,true\)/.test(js), '발표자 보기에 다음 장이 다 드러난 채로 보임');
 is(C4ok(), '계산 장 넷마다 「이렇게 물어보세요」 질문 칸 (판 X746 다듬기)');

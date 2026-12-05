@@ -4,7 +4,7 @@
    몸: app/재무설계/연금세금_아카데미.html
 
    ── 보는 것 (브라우저 없음 · 몇 초) ───────────────────────────
-     [1] 틀 — 아카데미와 같은 옷(사이드 목차 · LEVEL · 탭 다섯 · 토스 파랑) · 레벨 9개가 화법 · 질문지 · 셀프 체크 · 금지 표현을 다 갖췄나
+     [1] 틀 — 아카데미와 같은 틀(사이드 목차 · LEVEL · 탭 다섯) · 옷은 셋(판 X747 · check-finskin) · 레벨 9개가 화법 · 질문지 · 셀프 체크 · 금지 표현을 다 갖췄나
      [2] 한 곳 — 세율 · 보험료율은 BASE 에만, 계산 함수(crunch · calcRun · workedHTML)는 숫자를 손으로 박지 않고 BASE 를 부르나 (5번)
      [3] 기준 금액 — 사적연금 · 금융소득 기준 칸은 비어 있고, 기준 금액(1,200만 · 2,000만 · 1,000만 따위)을 어디에도 적지 않았나 (2번)
      [4] 계산 — 홍길동 견본을 실제로 돌려 245.7 · 297 · 277.2 · 147.4 가 나오나 · 기준을 모르면 두 경우를 다 내놓나(지어내지 않나)
@@ -24,7 +24,7 @@ const fnBody = name => { const i = js.indexOf('function ' + name + '('); if (i <
 
 console.log('[1] 아카데미 틀');
 is(/<script src="finacad-core\.js"><\/script>/.test(src) && (src.match(/var BASE=/g) || []).length === 0, '요율 · 계산은 finacad-core.js 를 부른다 (교재 안에 BASE 두 벌 0)');
-is(/--blue:#3182f6/.test(src) && /pretendard/i.test(src), '토스 파랑 · Pretendard — 보험 마스터 아카데미와 같은 옷');
+is(/<html[^>]*data-skin="gold"/.test(src) && /skinPicker\(\)/.test(src) && /pretendard/i.test(src), '옷 — 네이비 · 골드로 열리고 점 셋으로 바꾼다 · Pretendard (판 X747 · 옷의 색은 check-finskin 이 봅니다)');
 is(/id="side"/.test(src) && /id="nav"/.test(src) && /class="brand"/.test(src) && /id="pgb"/.test(src), '사이드 목차 · 학습 진도');
 is(['학습', '화법', '질문지', '셀프 체크', '금지 표현'].every(t => js.includes(t)), '탭 다섯 (학습 · 화법 · 질문지 · 셀프 체크 · 금지 표현)');
 const ids = (js.match(/\{id:'F\d',lv:\d/g) || []).length;

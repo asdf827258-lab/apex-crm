@@ -224,6 +224,72 @@
       s+=T(x+w/2,y-14,l.k,{s:19,w:800,c:C.sub,a:'middle'})+T(x+w/2,base+34,l.t,{s:23,w:800,c:C.ink,a:'middle'})+T(x+w/2,base+62,l.d,{s:15,w:700,c:C.mute,a:'middle'});});
     put('scLadder',sv(1136,390,s));})();
 
+  /* ══ 옷(skin) — 판 X747 · 사장님 말씀 2026-12-05 「테마 왜 안바꿔」 ══
+     원본 「보험 마스터 아카데미」 가 토스 파랑이라, 틀을 그대로 따 온 교재 · 덱이 예전 덱과 똑같아 보였습니다.
+     그래서 옷을 셋 둡니다 — 네이비 · 골드(기본) · 차콜 · 샴페인 · 아카데미 블루(원본). 틀(사이드 목차 · LEVEL · 탭)은 그대로입니다.
+     ★ 옷의 화면 색 · 그림 색 · 이름은 <b>이 한 곳</b>에만 둡니다 (5번) — 교재와 덱이 같이 부릅니다.
+     ★ 색 이름은 뜻으로 부릅니다: --ac 강조 · --hi 두 번째 강조(금빛) · --rail 왼쪽 띠. 「--blue 에 금색」 처럼 이름이 거짓말하지 않게 (4번 정신).
+     ★ 그림(SVG)은 원본 색으로 그리고, 옷이 정한 짝(f)으로 칠만 바꿉니다 — 그림을 옷마다 두 벌 두지 않습니다.
+     ★ 기억은 주소(?skin=)에만 — 이 기기 저장 0 · 서버 0. 화면은 언제나 밝은 바탕(흰색 고정 · check-lightmode)입니다. */
+  var SKIN_ORDER=['gold','char','blue'];
+  var SKINS={
+    gold:{nm:'네이비 · 골드',dot:'#B8892B',
+      v:{ac:'#1F3A5F','ac-d':'#172E4D','ac-dd':'#0F2240','ac-l':'#EAEFF6','ac-ll':'#F5F7FB','ac-m':'#C3CEDD',hi:'#B8892B','hi-d':'#8A6519','hi-l':'#F6EEDC',
+         kick:'#8A6519',paper:'#F6F3EC',card:'#FFFFFF',ink:'#14213D',ink2:'#4A5568',ink3:'#8A8F98',ink4:'#B5B0A5',line:'#E6E0D4',line2:'#EFEAE0',
+         ok:'#1E7F66','ok-l':'#E6F2EE',warn:'#B7791F','warn-l':'#FBF1DF',red:'#A33A3A','red-l':'#F8EAEA',bg:'#D9D4C8',
+         rail:'#14213D','rail-ink':'#FFFFFF','rail-ink2':'#C9D1DE','rail-ink3':'#7F8BA0','rail-line':'rgba(255,255,255,.10)','rail-on':'rgba(184,137,43,.20)','rail-onink':'#E9C46A',
+         'note-b':'#E9C46A',fh:"'Noto Serif KR','Nanum Myeongjo',serif",fhw:'900'},
+      f:{'#3182F6':'#1F3A5F','#1B64DA':'#142A47','#1957B8':'#0F2240','#E8F3FF':'#EAEFF6','#F4F9FF':'#F5F7FB','#64A8FF':'#B8892B','#8BBDFA':'#D8BE7A',
+         '#A9CCFF':'#B9C6D8','#9CC6FF':'#B9C6D8','#B8D6FF':'#C3CEDD',
+         '#03B26C':'#1E7F66','#037A50':'#13624E','#6FD1A6':'#7FBFA9','#3DC48C':'#3FA585','#B4E8CF':'#CFE6DD','#F0FAF6':'#EEF6F2','#02A678':'#1E7F66',
+         '#F04452':'#A33A3A','#D22030':'#8A2230','#F8A3AB':'#D9A0A6','#FFEEEE':'#F7ECEC',
+         '#FE9800':'#C08A2E','#A35400':'#8A5A12','#FFF3E0':'#F8F0E0',
+         '#F2F4F6':'#F4F1EA','#E5E8EB':'#E4DED2','#B0B8C1':'#B7B2A6','#D1D6DB':'#D8D2C5','#191F28':'#14213D','#333D4B':'#2E3A4F','#4E5968':'#535C6B','#5F6B7A':'#646C78','#8B95A1':'#8E95A0'}},
+    char:{nm:'차콜 · 샴페인',dot:'#B08D57',
+      v:{ac:'#2C2C2E','ac-d':'#1C1C1E','ac-dd':'#111113','ac-l':'#EDEBE6','ac-ll':'#F6F5F2','ac-m':'#D6D2C9',hi:'#B08D57','hi-d':'#7E6136','hi-l':'#F3ECE0',
+         kick:'#7E6136',paper:'#F4F3EF',card:'#FFFFFF',ink:'#1C1C1E',ink2:'#55534E',ink3:'#8E8B84',ink4:'#B9B5AD',line:'#E3E0D9',line2:'#EEECE7',
+         ok:'#2F7D5B','ok-l':'#E7F1EC',warn:'#B7791F','warn-l':'#FBF1DF',red:'#B23B3B','red-l':'#F8EBEB',bg:'#D6D4CF',
+         rail:'#1C1C1E','rail-ink':'#FFFFFF','rail-ink2':'#CFCBC2','rail-ink3':'#85817A','rail-line':'rgba(255,255,255,.10)','rail-on':'rgba(176,141,87,.22)','rail-onink':'#D9B77E',
+         'note-b':'#D9B77E',fh:"'Pretendard Variable',Pretendard,sans-serif",fhw:'900'},
+      f:{'#3182F6':'#3A3A3C','#1B64DA':'#1C1C1E','#1957B8':'#111113','#E8F3FF':'#EDEBE6','#F4F9FF':'#F6F5F2','#64A8FF':'#B08D57','#8BBDFA':'#D4BC92',
+         '#A9CCFF':'#CFCBC2','#9CC6FF':'#CFCBC2','#B8D6FF':'#D6D2C9',
+         '#03B26C':'#2F7D5B','#037A50':'#1F5A40','#6FD1A6':'#8DBFA6','#3DC48C':'#4C9A76','#B4E8CF':'#D3E6DB','#F0FAF6':'#EFF5F1','#02A678':'#2F7D5B',
+         '#F04452':'#B23B3B','#D22030':'#8E2A2A','#F8A3AB':'#DDA5A5','#FFEEEE':'#F7ECEC',
+         '#FE9800':'#B7862F','#A35400':'#7E5A1A','#FFF3E0':'#F6EFE2',
+         '#F2F4F6':'#F4F3EF','#E5E8EB':'#E3E0D9','#B0B8C1':'#B9B5AD','#D1D6DB':'#D9D6CF','#191F28':'#1C1C1E','#333D4B':'#3A3A3C','#4E5968':'#55534E','#5F6B7A':'#66635D','#8B95A1':'#8E8B84'}},
+    blue:{nm:'아카데미 블루 (원본)',dot:'#3182F6',
+      v:{ac:'#3182F6','ac-d':'#1B64DA','ac-dd':'#1957B8','ac-l':'#E8F3FF','ac-ll':'#F4F9FF','ac-m':'#B8D6FF',hi:'#FFC043','hi-d':'#A35A00','hi-l':'#FFF8E6',
+         kick:'#1B64DA',paper:'#F2F4F6',card:'#FFFFFF',ink:'#191F28',ink2:'#4E5968',ink3:'#8B95A1',ink4:'#B0B8C1',line:'#E5E8EB',line2:'#F2F4F6',
+         ok:'#02A678','ok-l':'#E7F9F2',warn:'#FF8A00','warn-l':'#FFF4E6',red:'#F04452','red-l':'#FFEFF0',bg:'#DFE3E8',
+         rail:'#FFFFFF','rail-ink':'#191F28','rail-ink2':'#4E5968','rail-ink3':'#B0B8C1','rail-line':'#E5E8EB','rail-on':'#E8F3FF','rail-onink':'#1B64DA',
+         'note-b':'#9CC6FF',fh:"'Pretendard Variable',Pretendard,sans-serif",fhw:'800'},
+      f:{}}
+  };
+  function skinCss(){return SKIN_ORDER.map(function(k){var v=SKINS[k].v;
+    return 'html[data-skin="'+k+'"]{'+Object.keys(v).map(function(n){return '--'+n+':'+v[n];}).join(';')+'}';}).join('\n');}
+  function skinNow(){var k=document.documentElement.getAttribute('data-skin');return SKINS[k]?k:SKIN_ORDER[0];}
+  function skinHex(s,f){return String(s).replace(/#[0-9a-fA-F]{6}\b/g,function(h){return f[h.toUpperCase()]||h;});}
+  /* 그림 칠 — 원본 색은 그 칸에 한 번 적어 두고(_sk0), 옷이 바뀌면 원본에서 다시 칠합니다. 계산 장이 다시 그린 칸은 새 칸이라 새로 칠합니다. */
+  var SKIN_ATTR=['fill','stroke','stop-color','style'];
+  function skinPaint(root){if(!root||root.nodeType!==1)return;var f=SKINS[skinNow()].f,list=[root].concat([].slice.call(root.querySelectorAll('[fill],[stroke],[stop-color],[style]')));
+    list.forEach(function(el){var o=el._sk0;if(!o){o=el._sk0={};SKIN_ATTR.forEach(function(a){var v=el.getAttribute(a);if(v&&v.indexOf('#')>=0)o[a]=v;});}
+      Object.keys(o).forEach(function(a){var nv=skinHex(o[a],f);if(el.getAttribute(a)!==nv)el.setAttribute(a,nv);});});}
+  function skinSet(k,quiet){if(!SKINS[k])k=SKIN_ORDER[0];document.documentElement.setAttribute('data-skin',k);if(document.body)skinPaint(document.body);
+    var q=location.search.replace(/[?&]skin=[^&]*/g,'').replace(/^&/,'?');q=(q&&q!=='?'?q+'&':'?')+'skin='+k;
+    if(!quiet&&history.replaceState)history.replaceState(null,'',location.pathname+q+location.hash);
+    [].forEach.call(document.querySelectorAll('[data-skin-k]'),function(b){b.classList.toggle('on',b.getAttribute('data-skin-k')===k);});
+    if(typeof window.onSkin==='function')window.onSkin(k);}
+  function skinNext(){var i=SKIN_ORDER.indexOf(skinNow());skinSet(SKIN_ORDER[(i+1)%SKIN_ORDER.length]);}
+  /* 옷 고르기 단추 — 점 셋 (교재 사이드 · 덱 아래 띠가 같이 씁니다) */
+  function skinPicker(){return '<span class="skp" title="옷 바꾸기">'+SKIN_ORDER.map(function(k){var s=SKINS[k];
+    return '<button type="button" data-skin-k="'+k+'" aria-label="옷 — '+s.nm+'" title="'+s.nm+'"><i style="background:'+s.dot+'"></i></button>';}).join('')+'</span>';}
+  (function skinBoot(){if(typeof document==='undefined'||!document.documentElement)return;
+    var st=document.createElement('style');st.id='skinCss';st.textContent=skinCss();(document.head||document.documentElement).appendChild(st);
+    var m=location.search.match(/[?&]skin=(\w+)/);document.documentElement.setAttribute('data-skin',m&&SKINS[m[1]]?m[1]:(SKINS[document.documentElement.getAttribute('data-skin')]?document.documentElement.getAttribute('data-skin'):SKIN_ORDER[0]));
+    if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(function(x){[].forEach.call(x.addedNodes,skinPaint);});})
+      .observe(document.documentElement,{childList:true,subtree:true});
+    document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-skin-k]');if(b){e.preventDefault();skinSet(b.getAttribute('data-skin-k'));}});
+    document.addEventListener('DOMContentLoaded',function(){skinSet(skinNow(),true);});})();
   /* ══ 세금 · 건강보험료 · 비과세 그림 — 숫자는 전부 아래 BASE(기준값 한 곳)에서 셉니다 ══ */
   function cap(fn){var o={innerHTML:''};fn(o);return o.innerHTML;}
   function pc(v){return (Math.round(v*100)/100).toString();}
