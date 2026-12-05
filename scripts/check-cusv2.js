@@ -386,7 +386,7 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
       '다음 할 일 — 오늘 약속 · D-2 약속 · 기한 지난 할 일(지남) · 배정 줄 첫 전화 전 · 없으면 안 지어냄 ' + JSON.stringify([a, b, c, d, e].map(x => x && x.w)));
     const R2 = [{ id: 'db:x', _db: true, _dbid: 'x', name_masked: '홍*동', appt: '2026-11-29T14:00:00', stage: 'AP', src: '배정' }, { id: 'n2', name_masked: '홍*순' }, { id: 'n3', name_masked: '홍*서' }];
     L.g.cusV2ListF('today'); L.g.cusV2ListPaint(R2, ''); const lt = L.els.oscList.innerHTML;
-    is(/class="fchip on"[^>]*>오늘<small>2/.test(lt) && /cshOpen\('','x'\)/.test(lt) && /🤝 오늘 14:00 약속/.test(lt) && /class="when now">오늘/.test(lt) && /📌 증권 전달/.test(lt) && /2일 지남/.test(lt) && !/홍\*서/.test(lt),
+    is(/class="fchip on"[^>]*>오늘<small>2/.test(lt) && /cusGo\(\{db:'x'\}\)/.test(lt) && /🤝 오늘 14:00 약속/.test(lt) && /class="when now">오늘/.test(lt) && /📌 증권 전달/.test(lt) && /2일 지남/.test(lt) && !/홍\*서/.test(lt),
       '「오늘」 칩 — 오늘 약속 · 기한 지난 할 일이 있는 분만 · 오른쪽에 언제(주황)');
     Object.assign(L.g, { cuwToday: g0.t, cuwApptDay: g0.d, cuwApptTxt: g0.x, cmNextAll: g0.n });
   }
@@ -395,8 +395,8 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
     '한 줄 — 이름 · 나이 · 단계 칩(판 X607 이름 옆) / 지금 상황 칩 · 마지막 연락 / 아는 것 n/m · 동네 (라이브 값 그대로)');
   is(/<span class="chip g">관리<\/span>/.test(lh) && /<span class="chip w">거절<\/span>/.test(lh) && /연락 기록 없음/.test(lh) && !/아는 것 null/.test(lh),
     '관리는 초록 · 거절은 주황 딱지 · 기록 없으면 「연락 기록 없음」 · 모르는 아는 것은 안 적음(0/11 로 지어내지 않음)');
-  is(/cshOpen\('','d9'\)">/.test(lh) && !/hmRtPerson\('d9'\)/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
-    '배정 DB 줄(아직 내 고객 아님) — 앱의 같은 창(cshOpen · 판 X607, 예전 hmRtPerson) · 가린 이름 · 어디서 왔나 · 동네');
+  is(/cusGo\(\{db:'d9'\}\)">/.test(lh) && !/hmRtPerson\('d9'\)/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
+    '배정 DB 줄(아직 내 고객 아님) — 앱의 같은 고객 창(cusGo · db · 판 X743 — 판 X607 은 빠른 창 cshOpen, 그 전엔 hmRtPerson) · 가린 이름 · 어디서 왔나 · 동네');
   is(L.g.said.some(x => x[0] === 'sort' && x[1] === 4) && L.g.said.some(x => x[0] === 'who'), '차례는 예전 cmSortRows · 담당자 줄도 같이 다시 그림');
   L.g.cusV2ListF('rej');
   is(L.g.CUS_V2.CL.f === 'rej' && L.g.said.some(x => x[0] === 're'), '칩 → 고른 칸만 · 다시 그리기는 osRenderList 한 곳');

@@ -2377,6 +2377,9 @@ function cusOpen(id){
   try{
     const P=window.parent;
     if(d.client_id&&P&&P!==window&&typeof P.cusGo==="function"){P.cusGo({cli:d.client_id,tab:"talk"});return}
+    /* 🪪 판 X743 — 안 이어진 분도 앱 안이면 <b>같은 고객 창</b>(앱이 그 줄을 알 때만 · 「CRM 에만 있는 분」 으로 섭니다).
+       단독 CRM 이거나 앱이 그 줄을 못 읽었으면 이 카드 그대로입니다. 홀로 창(cs-solo)에서는 카드 그대로 — 위에 뜬 창입니다. */
+    if(P&&P!==window&&typeof P.cusDbGo==="function"&&typeof P.hdbRow==="function"&&P.hdbRow(d.id)&&!document.documentElement.classList.contains("cs-solo")){P.cusGo({db:d.id});return}
   }catch(e){}
   if(typeof cusCardHtml!=="function"){toast("고객 한 장을 불러오지 못했습니다. 새로고침해 보세요.");return}
   if(typeof cusCss==="function")cusCss();
