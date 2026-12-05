@@ -60,7 +60,11 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + .
   /* ⚠ 처음에 pretendard 뒤에 / 를 요구했는데 실제 주소는 <b>@1.3.9</b> 가 옵니다 */
   const FONT = /^https:\/\/(fonts\.(googleapis|gstatic)\.com\/|cdn\.jsdelivr\.net\/npm\/pretendard)/;
   const outUrl = [];
-  await ctx.route('**/*', (r) => { const u = r.request().url();
+  /* ⚠ 처음에 별둘-빗금-별 꼴로 적었더니 check-netblock 이 <b>안 막는 자</b>로 셌습니다(120 → 121).
+     이 저장소의 어법은 <b>별둘-콜론빗금빗금-별둘</b> 입니다 — 더 넓게 잡기도 합니다. 집 어법에 맞춥니다 (5번).
+     ⚠⚠ 그 글꼴을 주석에 <b>그대로 적었다가</b> 안의 별-빗금이 <b>주석을 거기서 닫아</b>
+        자가 통째로 터졌습니다. 주석 안에서는 말로 적습니다. */
+  await ctx.route('**://**', (r) => { const u = r.request().url();
     if (/127\.0\.0\.1|localhost/.test(u) || FONT.test(u)) return r.continue();
     out++; if (outUrl.length < 3) outUrl.push(u.slice(0, 70)); return r.abort(); });
   const pg = await ctx.newPage();
