@@ -202,6 +202,20 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
 .skp button i{width:18px;height:18px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .skp button.on{border-color:var(--ink)!important}
 @media print{.skp{display:none}}
+
+/* ══ 논리 · 근거 겹창 — 판 X748 (카드 모양은 finacad-core.js 한 벌 · 여기는 겹창 틀만) ══ */
+#lgBox{position:fixed;inset:0 0 64px 0;background:rgba(20,20,20,.38);z-index:9;display:none;overflow:auto;padding:22px}
+#lgBox.on{display:block}
+#lgBox .lgin{max-width:1120px;margin:0 auto;background:var(--paper);border-radius:22px;padding:18px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.lghd{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:sticky;top:-18px;background:var(--paper);padding:6px 0;z-index:1}
+.lghd b{font-size:18px;font-family:var(--fh);font-weight:var(--fhw);color:var(--ink)}
+.lgtabs{display:flex;gap:6px;margin-left:auto}
+.lgtabs button,.lgx{font:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 14px;cursor:pointer}
+.lgtabs button.on{background:var(--ac);color:#fff;border-color:transparent}
+.lgx{padding:6px 11px}
+.lgmap{margin:6px 0 12px}.lgmap svg{width:100%;height:auto}
+.rail a.lgo{margin:12px 14px 0;border:1px dashed var(--rail-ink3);border-radius:10px;justify-content:center;font-size:12.5px;font-weight:800;color:var(--rail-onink);cursor:pointer;padding:8px 6px}
+@media print{#lgBox,.rail a.lgo{display:none!important}}
 </style>
 </head>
 <body>
@@ -240,7 +254,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:01 · 2분]</b> 순서가 중요합니다. 부자 고객에게 상품부터 꺼내면 「그런 건 많이 들어 봤어요」로 끝납니다. <b>그분의 고민을 먼저 숫자로 보여 드리면</b>, 상품은 그 숫자를 줄이는 도구로 자연스럽게 나옵니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+<section class="s" data-part="Ⅰ 부자는 누구" data-logic="D1"><div class="m">
   <div class="kick">LEVEL 1 · 부자는 누구인가</div>
   <h2>금융자산 10억 이상 — 47만 6천 명</h2>
   <div class="vis" data-fig="richGrowth"></div>
@@ -249,7 +263,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:03 · 2분]</b> 「금융자산만 10억 넘는 분이 몇 명일까요?」 하고 먼저 묻습니다. 47만 6천 명, 인구 100명 중 1명이 조금 안 됩니다. 그리고 열 명 중 일곱이 수도권. ★ 3.7배는 47.6 ÷ 13 으로 센 값입니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+<section class="s" data-part="Ⅰ 부자는 누구" data-logic="D1"><div class="m">
   <div class="kick">LEVEL 1 · 부자의 재산</div>
   <h2>자산 절반 넘게 부동산 — 바로 쓸 돈은 12%</h2>
   <div class="vis" data-fig="assetMix"></div>
@@ -258,7 +272,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:05 · 3분]</b> 파란 쪽이 부동산입니다. 「집이 재산의 절반이면 좋은 거 아니에요?」 — 좋습니다. 다만 <b>집은 팔기 전까지 현금이 아니고</b>, 갖고 있는 동안 재산 점수(건보료)와 세금을 부릅니다. 바로 쓸 수 있는 돈(유동성)은 12%. 이 그림 하나가 오늘 고민 일곱의 뿌리입니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅰ 부자는 누구"><div class="m">
+<section class="s" data-part="Ⅰ 부자는 누구" data-logic="D1"><div class="m">
   <div class="kick">LEVEL 1 · 부자가 묻는 것</div>
   <h2>투자 다음은 — 세무 상담 · 은퇴 상담</h2>
   <div class="vis" data-fig="richAsk"></div>
@@ -283,7 +297,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:10 · 3분]</b> 스페이스로 넷씩 드러냅니다. 고객 앞에서는 이 장을 그대로 보여 드리고 <b>「이 중에 요즘 제일 마음에 걸리는 게 뭐세요?」</b> 하고 고르시게 합니다. 고객이 고른 번호부터 가면 됩니다 — 순서는 고객이 정합니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅱ 세금"><div class="m">
+<section class="s" data-part="Ⅱ 세금" data-logic="L1"><div class="m">
   <div class="kick">LEVEL 2 · 세금의 무서움 · 고민 ①</div>
   <h2>소득은 한 바구니에 담긴다</h2>
   <div class="vis" data-fig="incomeKinds"></div>
@@ -291,7 +305,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:13 · 2분]</b> 「월세 받으시는 건 따로 세금 내시는 줄 아셨죠?」 — 상가 월세는 사업소득이라 <b>다른 소득과 합쳐서</b> 계산합니다. 국민연금 같은 공적연금도 같은 바구니입니다. 그래서 은퇴 뒤에도 <b>바구니가 이미 꽤 찬</b> 분이 많습니다. 주택 임대는 경우에 따라 분리과세를 고를 수 있는데, 그 기준 금액은 그해 국세청 값으로 확인합니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅱ 세금"><div class="m">
+<section class="s" data-part="Ⅱ 세금" data-logic="L1"><div class="m">
   <div class="kick">LEVEL 2 · 세금의 무서움</div>
   <h2>계단 — 맨 위 칸만 높은 세율을 맞는다</h2>
   <div class="vis" data-fig="taxStairs"></div>
@@ -300,7 +314,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:15 · 3분]</b> 「작년 종합소득세 신고서 보시면 몇 % 칸이셨어요?」 — 고객이 그 칸을 알면 다음 장 계산이 정확해집니다. ★ 칸의 경계 금액은 외워서 말하지 않습니다(개정되면 바뀝니다). 고객 신고서의 세율 칸을 그대로 씁니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅱ 세금"><div class="m">
+<section class="s" data-part="Ⅱ 세금" data-logic="L1 L5 L7"><div class="m">
   <div class="kick">LEVEL 2 · 🧮 계산 ① · 한 칸 위로</div>
   <h2>같은 돈 — 어디에 담아 받느냐에 따라</h2>
   <div class="calc">
@@ -317,7 +331,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:18 · 4분]</b> 고객 신고서의 세율 칸을 고르고, 은퇴 뒤에 새로 생길 소득(연금 등)을 넣습니다. <b>「같은 1,800만원인데, 합쳐서 받으면 이만큼, 따로 떼어 받으면 이만큼, 비과세 그릇이면 — 요건을 지키시면 — 0이에요.」</b> ⚠ 맨 위 칸 방식은 소득이 한 칸 안에 들어갈 때 정확합니다. 칸을 넘기면 국세청 「종합소득세 모의계산」으로 확인한다고 말씀드립니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+<section class="s" data-part="Ⅲ 건강보험료" data-logic="D3 L3"><div class="m">
   <div class="kick">LEVEL 3 · 건강보험료 · 고민 ②</div>
   <h2>또 올랐나? — 2027년은 이것이 올랐다</h2>
   <div class="vis" data-fig="hiTrend"></div>
@@ -326,7 +340,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:22 · 2분]</b> 고객이 「건보료 또 올랐대요」 하시면 바로잡아 드립니다 — <b>「건강보험료율은 내년에 그대로예요. 같이 나오는 장기요양보험료가 올랐어요.」</b> 정확하게 짚어 드리는 것만으로 신뢰가 생깁니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+<section class="s" data-part="Ⅲ 건강보험료" data-logic="L3"><div class="m">
   <div class="kick">LEVEL 3 · 건강보험료 · 고민 ③</div>
   <h2>은퇴하면 — 피부양자 아니면 지역가입자</h2>
   <div class="vis" data-fig="hiFlow"></div>
@@ -334,7 +348,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:24 · 2분]</b> 「퇴직하시면 자녀분 밑으로 들어가실 계획이세요?」 — 부자 고객은 국민연금 · 월세 · 금융소득 때문에 <b>피부양자 기준을 넘는 경우</b>가 많습니다. 그러면 지역가입자가 되어 본인이 다 냅니다. 어떤 돈이 판정에 들어가고 안 들어가는지가 다음 장입니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+<section class="s" data-part="Ⅲ 건강보험료" data-logic="L3 L2"><div class="m">
   <div class="kick">LEVEL 3 · 지역가입자 보험료</div>
   <h2>소득 + 재산 — 부동산은 세 번 잡힌다</h2>
   <div class="fx">
@@ -347,7 +361,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:26 · 2분]</b> 공식은 세 칸뿐입니다. ★ 짚을 것: <b>국민연금은 50%만, 월세는 100%</b> 잡힙니다. 그리고 집은 재산 점수로 또 잡힙니다. 연금 적립금 · 예금은 재산 점수에 안 들어가고, 그중 <b>비과세 연금</b>은 받을 때도 소득으로 안 잡힙니다(요건 충족 시). 연금저축 · IRP는 「지금 제도에서는」 안 잡힌다고 말합니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅲ 건강보험료"><div class="m">
+<section class="s" data-part="Ⅲ 건강보험료" data-logic="L3 L4 L2"><div class="m">
   <div class="kick">LEVEL 3 · 🧮 계산 ② · 은퇴 뒤 건보료</div>
   <h2>어느 돈이 고지서를 키우나</h2>
   <div class="calc">
@@ -368,7 +382,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:28 · 4분]</b> 고객 고지서를 같이 펴 놓고 합니다. 국민연금 · 월세 · 이자를 넣으면 막대가 <b>어느 돈이 건보료를 키우는지</b> 보여 줍니다. 연금저축 · IRP와 비과세 연금 칸에 숫자를 넣어도 막대가 안 늘어나는 것을 직접 보시게 합니다 — 「이 돈은 지금 제도에서 건보료에 안 잡혀요. 비과세 쪽은 요건을 지키시면요.」 금융소득 기준을 비워 두면 기준 이하 · 초과 두 경우를 다 보여 줍니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+<section class="s" data-part="Ⅳ 고민 풀이" data-logic="L6"><div class="m">
   <div class="kick">LEVEL 4 · 고민 ① ② ③ 풀이</div>
   <h2>비과세 — 네 문 어디에도 안 걸린다</h2>
   <div class="vis" data-fig="fourGates"></div>
@@ -377,7 +391,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:32 · 3분]</b> 「비과세가 세금이 적어서 좋은 줄 아시죠? 진짜 좋은 건 <b>어느 바구니에도 안 담긴다</b>는 거예요.」 세금 · 종합과세 · 건보료 · 피부양자 — 네 문. 바구니가 이미 찬 부자 고객일수록 이 「안 담김」의 값이 큽니다. ⚠ 「비과세 상품이에요」라고 결론으로 말하지 않습니다. 요건을 먼저 말합니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+<section class="s" data-part="Ⅳ 고민 풀이" data-logic="L5 L6 L7"><div class="m">
   <div class="kick">LEVEL 4 · 🧮 계산 ③ · 그릇 셋</div>
   <h2>같은 연금 — 연금저축 · 비과세 · 예금 이자</h2>
   <div class="calc">
@@ -398,7 +412,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:35 · 4분]</b> 계산 ②에서 넣은 국민연금 · 월세는 그대로 이어집니다. 받을 연금을 넣으면 그릇 셋의 <b>한 해 세금 + 건보료</b>와 <b>평생 합</b>이 나옵니다. 「연금저축은 넣을 때 세액공제로 돌려받으셨으니, 그것도 같이 놓고 보셔야 공정해요.」 ⚠ 지금 제도 · 지금 요율로 센 설명용 계산입니다. 신고 세액 확정은 세무 전문가의 일입니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+<section class="s" data-part="Ⅳ 고민 풀이" data-logic="D2 L8"><div class="m">
   <div class="kick">LEVEL 4 · 고민 ④ ⑤ · 상속세</div>
   <h2>상속세 — 「부자만 내는 세금」이 아니게 됐다</h2>
   <div class="vis" data-fig="inhRate"></div>
@@ -407,7 +421,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:39 · 3분]</b> 「상속세는 재벌만 내는 줄 아셨죠?」 — 서울은 돌아가신 분 일곱 명 중 한 명꼴로 상속세 대상입니다. 집값이 올라서입니다. ★ 공제 금액 · 세율 구간은 말하지 않습니다 — <b>얼마가 나올지는 세무 전문가 · 국세청 모의계산</b>으로 뽑고, 우리는 다음 장에서 「그 돈을 무엇으로 낼지」를 같이 봅니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+<section class="s" data-part="Ⅳ 고민 풀이" data-logic="L8"><div class="m">
   <div class="kick">LEVEL 4 · 🧮 계산 ④ · 상속세 낼 돈</div>
   <h2>세금은 현금으로 — 빈칸은 얼마인가</h2>
   <div class="calc">
@@ -436,7 +450,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <aside class="note"><b>[0:46 · 2분]</b> 「은퇴하시면 매달 들어오는 돈이 어디서 나오세요?」 — 대부분 월세 · 이자 · 국민연금입니다. 셋 다 바구니에 담깁니다. <b>비과세 연금 한 줄</b>은 바구니 밖에서 들어오는 월급입니다. ⚠ 중간에 깨면 사업비로 초기 손실이 날 수 있다는 것도 같이 말합니다.</aside>
 </div></section>
 
-<section class="s" data-part="Ⅳ 고민 풀이"><div class="m">
+<section class="s" data-part="Ⅳ 고민 풀이" data-logic="L8"><div class="m">
   <div class="kick">LEVEL 4 · 고민 ⑦ · 자녀에게</div>
   <h2>누구에게 · 언제 · 다툼 없이</h2>
   <div class="body roomy">
@@ -520,6 +534,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <div style="display:flex;flex-direction:column;min-height:0"><div id="pvClock">0:00<small id="pvPlan"></small></div><div id="pvNotes"></div></div>
 </div>
 <div id="prog"></div>
+<div id="lgBox"><div class="lgin"><div class="lghd"><b id="lgTtl">왜 이렇게 되나</b><span class="lgtabs"><button data-lg="here" class="on">이 장</button><button data-lg="map">논리 지도</button><button data-lg="all">전부</button></span><button class="lgx" id="lgClose" aria-label="닫기">✕</button></div><div id="lgBody"></div></div></div>
 <div id="bar">
   <button id="bPrev" aria-label="이전">◀</button>
   <span class="pg" id="pg">1 / 1</span>
@@ -528,6 +543,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   <button id="bToc">목차</button>
   <button id="bNote">대본</button>
   <button id="bPv">발표자 보기</button>
+  <button id="bLogic">🧠 논리</button>
   <button id="bPrint">인쇄</button>
   <span id="skBox"></span>
 </div>
@@ -541,6 +557,7 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
   S.forEach(function(s,i){var p=s.getAttribute('data-part'),r=document.createElement('div');r.className='rail';
     r.innerHTML='<div class="br"><b>재무 마스터 아카데미</b><span>부자들의 고민 · 계산 덱</span></div>'+
       PARTS.map(function(x,j){return '<a class="'+(x===p?'on':'')+'"><i>'+(j?'L'+j:'·')+'</i>'+x+'</a>';}).join('')+
+      (s.getAttribute('data-logic')?'<a class="lgo" data-lgo="1">🧠 왜 그런가 · L</a>':'')+
       '<div class="pgx">'+(i+1)+' / '+S.length+'<div class="bar"><i style="width:'+((i+1)/S.length*100).toFixed(1)+'%"></i></div></div>';
     s.insertBefore(r,s.firstChild);});
 
@@ -623,6 +640,20 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
     if(bc&&!silent)bc.postMessage({i:cur,r:rv});
   }
   function next(){if(rv<steps(cur)){rv++;paintR(cur,rv);if(isPv)pv();if(bc)bc.postMessage({i:cur,r:rv});}else show(cur+1);}
+  /* ── 논리 · 근거 — 판 X748 · 「🧠 논리」 · L 키 · 띠의 「왜 그런가」. 카드는 finacad-core.js 의 LOGIC 한 표 (5번) ── */
+  var lgTab='here';
+  function lgPaint(){var ids=(S[cur].getAttribute('data-logic')||'').split(' ').filter(Boolean),b=document.getElementById('lgBody'),h='';
+    if(lgTab==='here'&&!ids.length)lgTab='map';
+    [].forEach.call(document.querySelectorAll('[data-lg]'),function(x){x.classList.toggle('on',x.getAttribute('data-lg')===lgTab);});
+    if(lgTab==='here')h=ids.map(function(id){var L=lgById(id);return L?logicCard(L):'';}).join('');
+    else if(lgTab==='map')h='<div class="lgc"><div class="lgk">🧠 논리 지도</div><h4 class="lgq">돈 한 줄기가 고지서가 되기까지</h4><div class="lgmap">'+(FIGS.logicMap||'')+'</div><div class="lgone">먼저 <b>「소득인가?」</b> 를 묻습니다. 비과세는 첫 물음에서 「아니오」 라 뒤의 문이 모두 닫힙니다(요건 충족 시).</div></div>';
+    else h=LOGIC.map(logicCard).join('');
+    b.innerHTML=h+logicFoot();document.getElementById('lgTtl').textContent=(cur+1)+'장 · 왜 이렇게 되나';b.parentNode.scrollTop=0;}
+  function lgOpen(on){var x=document.getElementById('lgBox');if(on==null)on=!x.classList.contains('on');if(on){lgTab='here';lgPaint();}x.classList.toggle('on',on);}
+  document.getElementById('bLogic').onclick=function(){lgOpen();};
+  document.getElementById('lgClose').onclick=function(){lgOpen(false);};
+  [].forEach.call(document.querySelectorAll('[data-lg]'),function(x){x.onclick=function(){lgTab=x.getAttribute('data-lg');lgPaint();};});
+  deck.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-lgo]'))lgOpen(true);});
   /* ── 옷 — 점 셋 · T 키 · 발표자 창과 같이 바뀝니다 (판 X747) ── */
   var skRx=false;document.getElementById('skBox').innerHTML=skinPicker();skinSet(skinNow(),true);
   window.onSkin=function(k){if(bc&&!skRx)bc.postMessage({skin:k});if(isPv)pv();};
@@ -662,7 +693,8 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
     else if(k==='g'||k==='G')document.getElementById('bToc').click();
     else if(k==='p'||k==='P')document.getElementById('bPv').click();
     else if(k==='t'||k==='T')skinNext();
-    else if(k==='Escape')toc(false);});
+    else if(k==='l'||k==='L')lgOpen();
+    else if(k==='Escape'){toc(false);lgOpen(false);}});
   var tx=null;document.getElementById('stage').addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('.calc'))return;tx=e.touches[0].clientX;},{passive:true});
   document.getElementById('stage').addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){if(d<0)next();else show(cur-1);}tx=null;});
   window.addEventListener('resize',function(){fit();if(isPv)pv();});

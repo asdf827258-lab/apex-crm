@@ -465,3 +465,133 @@
     return {cur:cur,h:h,mt:mt,pen:pen,dep:dep,nt:nt};
   }
   function w1(v){return v==null?'—':(Math.round(v*10)/10).toLocaleString()+'만원';}
+
+  /* ══ 논리 · 근거 — 판 X748 · 사장님 말씀 2026-12-05 「실제 논리와, 관련된 자료 이해를 높일수 있도록 도와줘」 ══
+     계산 장의 숫자가 <b>왜</b> 그렇게 나오는지 — 한 줄 답 → 논리 사슬 → 홍길동 숫자 → 근거 법령 → 흔한 오해 → 고객에게 묻는 말.
+     ★ 교재(논리 · 근거 탭 · 논리 지도)와 덱(🧠 논리 · L 키)이 <b>이 한 표</b>를 같이 씁니다 (5번).
+     ★ 숫자는 손으로 적지 않고 BASE · crunch 로 셉니다 — 계산 장과 같은 값이 나옵니다.
+     ★ 법령은 조문 이름까지만 — 기준 금액 · 나이 · 기간은 적지 않습니다 (2번). 조문 번호는 국가법령정보센터에서 대조한 것만.
+     ★ 비과세는 언제나 「요건 충족 시」 · 개별 세액은 세무 전문가에게. */
+  function lgHong(){return crunch({P:1200,Rt:2400,A:1800,m:24,pr:5.5,Yr:20,penLim:null,finLim:null});}  /* 홍길동 견본 — 계산 장 · 교재 계산기와 같은 숫자 */
+  function lgN(v){return (Math.round(v*10)/10).toLocaleString();}
+  var LOGIC=[
+    {id:'L1',kind:'logic',lv:[3,7],q:'연금을 「합쳐서」 받으면 왜 세금이 커지나',
+     one:'세금은 소득 하나하나가 아니라 <b>한 바구니에 합친 금액</b>에 매기고, 새로 더한 돈은 <b>맨 위 칸 세율</b>을 맞기 때문입니다.',
+     chain:[['소득을 나눈다','종합 · 퇴직 · 양도 — 셋으로 나눕니다'],['종합은 합친다','이자 · 배당 · 사업 · 근로 · 연금 · 기타를 한 바구니에'],['누진 세율','합친 금액이 클수록 위 칸은 높은 세율'],['맨 위 칸','새로 더한 돈은 이미 쌓인 소득 <b>위에</b> 얹힙니다'],['지방소득세','국세의 10%를 더 냅니다']],
+     ex:function(){var r=lgHong();return '임대 소득이 이미 바구니에 있는 홍길동 님이 연금 1,800만원을 <b>합쳐서</b> 받으면 — 맨 위 칸이 24%라고 할 때 1,800 × 24% × 1.1 = <b>'+lgN(1800*r.mt)+'만원</b>. 같은 돈을 이자로 받으면 원천징수 '+BASE.intTax.v+'%(= '+lgN(1800*BASE.intTax.v/100)+'만원)로 끝날 수도 있습니다(금융소득 기준 안쪽일 때).';},
+     law:[['소득세법 제4조 (소득의 구분)','소득을 종합 · 퇴직 · 양도로 나눔'],['소득세법 제14조 (과세표준의 계산)','종합소득은 합산 · 분리과세하는 것은 빼고'],['소득세법 제55조 (세율)','종합소득 과세표준에 누진 세율']],
+     trap:'「연금은 세율이 낮다」 — 낮은 세율은 <b>따로 낼 때</b> 이야기입니다. 합쳐지면 맨 위 칸 세율을 맞습니다.',
+     ask:'지금 다른 소득(임대 · 사업)이 있으시면, 연금이 그 위에 얹힐지 따로 갈지 먼저 같이 볼까요?'},
+    {id:'L2',kind:'logic',lv:[3,4],q:'임대 소득은 왜 「종합과세」 인가',
+     one:'부동산 임대는 세법에서 <b>사업소득</b>입니다. 사업소득은 바구니에 합쳐지고, 건보료에서도 <b>전액</b> 잡힙니다.',
+     chain:[['임대 = 사업','부동산업 · 임대업 소득은 사업소득'],['바구니로','다른 종합소득과 합산 → 누진 세율'],['경비를 뺀 금액','월세 합계가 아니라 필요경비를 뺀 소득금액'],['건보료 100%','지역가입자 평가에서 사업소득은 전액 반영']],
+     ex:function(){return '홍길동 님 임대 소득금액 2,400만원 → 건보료(장기요양 포함) 2,400 × '+BASE.evBiz.v+'% × '+BASE.hi.v+'% × (1 + '+BASE.ltc.v+'%) = <b>'+lgN(2400*BASE.evBiz.v/100*hiF())+'만원</b>. 세금은 이 2,400만원이 바구니 바닥을 먼저 채워, 뒤에 오는 연금이 더 높은 칸에 얹힙니다.';},
+     law:[['소득세법 제19조 (사업소득)','부동산업 · 임대업에서 생기는 소득을 사업소득으로'],['국민건강보험법 시행규칙 제44조','소득 종류별 평가 — 사업소득은 전액']],
+     trap:'「임대는 따로 신고하면 된다」 — 주택 임대에 따로 고를 수 있는 특례가 있지만 <b>요건이 있습니다</b>. 해당 여부는 세무 전문가에게.',
+     ask:'임대 소득은 경비를 빼고 한 해 얼마쯤으로 신고하고 계세요?'},
+    {id:'L3',kind:'logic',lv:[4,7],q:'은퇴 후 건강보험료는 어떻게 매겨지나',
+     one:'지역가입자 건보료는 <b>소득분 + 재산분</b>입니다. 소득은 종류마다 평가율을 곱해 모으고, <b>비과세소득은 처음부터 빠집니다</b>.',
+     chain:[['소득을 모은다','이자 · 배당 · 사업 · 근로 · 연금 · 기타'],['비과세는 뺀다','소득세법의 비과세소득은 소득월액에서 제외'],['평가율','사업 · 이자 · 배당 '+BASE.evBiz.v+'% · 연금 · 근로 '+BASE.evPub.v+'%'],['× 보험료율','건보 '+BASE.hi.v+'% + 장기요양(건보료의 '+BASE.ltc.v+'%)'],['+ 재산분','재산 점수 × 점수당 '+BASE.pt.v+'원 — 고지서 값으로']],
+     ex:function(){var r=lgHong(),a=1200*BASE.evPub.v/100,b=2400*BASE.evBiz.v/100;return '홍길동 님: 공적연금 1,200 × '+BASE.evPub.v+'% = '+lgN(a)+' · 임대 2,400 × '+BASE.evBiz.v+'% = '+lgN(b)+' → 합 '+lgN(a+b)+'만원 × '+BASE.hi.v+'% × (1 + '+BASE.ltc.v+'%) = <b>한 해 '+lgN(r.cur)+'만원</b>(소득분만 · 재산분 별도).';},
+     law:[['국민건강보험법 시행령 제41조 (소득월액)','어떤 소득을 넣는지 · 비과세소득은 제외'],['국민건강보험법 시행규칙 제44조','근로 · 연금은 절반, 나머지는 전액으로 평가']],
+     trap:'「연금이 있으면 건보료가 다 붙는다」 — 연금도 <b>종류에 따라</b> 다릅니다. 공적연금은 절반 반영, 비과세 연금은 소득이 아닙니다.',
+     ask:'고지서 한번 같이 보실까요? 소득분과 재산분 중 어느 쪽이 더 큰지부터 보면 길이 보입니다.'},
+    {id:'L4',kind:'logic',lv:[4,5],q:'연금저축 · IRP 연금은 왜 지금 건보료가 없나',
+     one:'시행령에는 연금소득이 들어 있지만, 공단은 지금 <b>공적연금에만</b> 부과합니다. <b>지금 제도</b>일 뿐이라 바뀔 수 있습니다.',
+     chain:[['시행령','소득월액에 연금소득이 들어감'],['지금 실무','공단은 사적연금에는 부과하지 않음(보도)'],['그래서 지금','연금저축 · IRP 연금 건보료 0'],['바뀐다면','공적연금처럼 '+BASE.evPub.v+'% 평가가 붙을 수 있음']],
+     ex:function(){var r=lgHong();return '홍길동 님 연금저축 1,800만원 — 지금 건보료 <b>0원</b>. 공적연금과 같이 매긴다면 1,800 × '+BASE.evPub.v+'% × '+BASE.hi.v+'% × (1 + '+BASE.ltc.v+'%) = <b>'+lgN(r.pen.hpIf)+'만원</b>. 비과세 연금은 처음부터 소득이 아니라 이 갈림에 서지 않습니다.';},
+     law:[['국민건강보험법 시행령 제41조 (소득월액)','연금소득을 소득월액에 넣음'],['뉴시스 2025.8.14 「건보공단, 사적연금에 건보료 미부과」','지금 실무는 공적연금만']],
+     trap:'「연금저축은 건보료가 영원히 없다」 — <b>지금 제도</b>입니다. 단정하지 않습니다.',
+     ask:'노후 연금이 어느 그릇에서 나오는지 섞어 두면, 제도가 바뀌어도 한쪽은 지킬 수 있지 않을까요?'},
+    {id:'L5',kind:'logic',lv:[5],q:'연금저축 · IRP 세금은 「없어지나」, 「미뤄지나」',
+     one:'<b>미뤄집니다.</b> 넣을 때 세금을 돌려받고(세액공제), 굴릴 때 안 내고, <b>받을 때 냅니다</b>.',
+     chain:[['넣을 때','세액공제 — 그해 세금에서 뺌'],['굴릴 때','수익에 세금을 안 냄(과세이연)'],['받을 때','연금소득세 '+BASE.penTax.v+'%(나이에 따라)'],['기준을 넘으면','종합과세 또는 '+BASE.sep.v+'% 분리과세 중 고름'],['연금 외로 빼면','기타소득세 '+BASE.early.v+'%']],
+     ex:function(){var r=lgHong();return '홍길동 님 연금저축 1,800만원 — 기준 안쪽이면 '+r.pen.lo.toFixed(1)+'만원('+BASE.penTax.v.split(' · ')[0]+'% 예), 기준을 넘으면 합산 '+lgN(1800*r.mt)+'과 분리과세 '+lgN(1800*BASE.sep.v/100)+' 중 작은 <b>'+lgN(r.pen.hi)+'만원</b>. 기준 금액은 그해 국세청 값으로 넣습니다.';},
+     law:[['소득세법 제59조의3 (연금계좌세액공제)','넣을 때 산출세액에서 공제'],['소득세법 제14조 · 제64조의4','사적연금 분리과세 선택 · 연금소득 세액 계산 특례']],
+     trap:'「연금저축은 세금이 없다」 — 돌려받은 세금은 <b>받을 때 다시 냅니다</b>. 공제받은 만큼이 나중 과세 대상입니다.',
+     ask:'지금 돌려받는 세금과 나중에 낼 세금 — 어느 해 세율이 더 높을 것 같으세요?'},
+    {id:'L6',kind:'logic',lv:[6],q:'비과세는 왜 「네 문」 어디에도 안 걸리나',
+     one:'요건을 갖춘 저축성보험의 차익은 이자소득에서 <b>빠집니다</b>. 소득이 아니니 세금 · 종합과세 · 건보료 · 피부양자 판정에 <b>들어갈 자리가 없습니다</b>(요건 충족 시).',
+     chain:[['뿌리는 하나','요건을 갖추면 보험차익이 이자소득에서 제외'],['① 세금','과세할 소득이 아님 → 0'],['② 종합과세','금융소득에 안 더해짐 → 바구니 밖'],['③ 건보료','소득월액에서 비과세소득 제외 → 0'],['④ 피부양자','소득 판정에 안 들어감']],
+     ex:function(){var r=lgHong();return '같은 1,800만원 — 예금 이자면 세금 '+lgN(r.dep.lo)+'만원부터, 금융소득 기준을 넘으면 건보료 '+lgN(r.dep.hpHi)+'만원까지 · 비과세 연금보험이면 세금 <b>0</b> · 건보료 <b>0</b>(요건 충족 시).';},
+     law:[['소득세법 제16조 제1항 제9호 (이자소득)','요건을 갖춘 저축성보험 · 종신형 연금보험 차익은 이자소득에서 제외'],['소득세법 시행령 제25조','저축성보험 차익의 계산 · 요건 — 계약자를 바꾸면 바꾼 날이 최초 납입일'],['국민건강보험법 시행령 제41조','소득월액에서 비과세소득 제외']],
+     trap:'「비과세 상품입니다」 — 결론이 아니라 <b>요건</b>입니다. 계약자를 바꾸거나 요건 하나가 어긋나면 그 차익은 다시 이자소득이 됩니다.',
+     ask:'이 돈, 중간에 계약자를 바꾸거나 깰 일은 없으실까요? 그게 비과세의 첫 요건이라서요.'},
+    {id:'L7',kind:'logic',lv:[3,6],q:'금융소득 「종합과세」 는 정확히 어떻게 계산되나',
+     one:'이자 · 배당이 기준을 넘으면 <b>두 방식으로 계산해 큰 쪽</b>을 냅니다. 넘는 몫이 다른 소득과 합쳐져 맨 위 칸 세율을 맞습니다.',
+     chain:[['기준 안쪽','원천징수 '+BASE.intTax.v+'%로 끝'],['기준을 넘으면','넘는 몫을 종합소득에 합산'],['비교과세','합산해 누진 세율로 계산 vs 전부 원천징수 세율로 계산'],['큰 쪽','둘 중 큰 세액을 냄'],['건보료','이자 · 배당은 '+BASE.evBiz.v+'% 평가로 따라옴']],
+     ex:function(){var r=lgHong(),x=Math.max(0,r.mt-BASE.intTax.v/100)*100;return '맨 위 칸이 24%인 홍길동 님 — 기준을 넘는 이자 <b>100만원마다 '+lgN(x)+'만원</b>이 더 나갑니다((24% × 1.1) − '+BASE.intTax.v+'%). 기준 금액은 빈칸 — 그해 국세청 값으로 넣습니다.';},
+     law:[['소득세법 제62조','이자소득 등 종합과세 시 세액 계산 특례 — 두 계산 중 큰 금액']],
+     trap:'「기준을 넘으면 이자 전체에 높은 세율」 — <b>넘는 몫</b>이 합쳐집니다. 그래도 비교과세라 원천징수보다 적게 내지는 않습니다.',
+     ask:'예금 이자 · 배당이 한 해 얼마쯤 나오세요? 해마다 들쭉날쭉하신가요?'},
+    {id:'L8',kind:'logic',lv:[9],q:'사망보험금에 상속세가 붙는 자리 — 계약 관계',
+     one:'<b>보험료를 낸 사람</b>이 돌아가신 분이면 그 보험금은 상속재산으로 봅니다. 증권의 이름이 아니라 <b>실제로 누가 냈는가</b>가 기준입니다.',
+     chain:[['계약자 = 돌아가신 분','보험금을 상속재산으로 봄'],['이름은 자녀, 돈은 부모','실제 낸 사람을 계약자로 보고 같게'],['일부만 냈으면','낸 보험료 비율만큼만 상속재산'],['합산 뒤 계산','다른 재산과 합치고 공제 뒤 세율 — 세액은 세무 전문가']],
+     ex:function(){return '<div class="lgtw"><table class="lgt"><tr><th>계약자 (실제 납입)</th><th>피보험자</th><th>수익자</th><th>상속재산으로 보나</th></tr><tr><td>아버지</td><td>아버지</td><td>자녀</td><td><b>본다</b></td></tr><tr><td>자녀 이름 · 아버지 돈</td><td>아버지</td><td>자녀</td><td><b>본다</b>(실제 납입 기준)</td></tr><tr><td>자녀 (자기 소득으로)</td><td>아버지</td><td>자녀</td><td>보지 않는다 · 다른 세금 여부는 세무 전문가</td></tr></table></div>';},
+     law:[['상속세 및 증여세법 제8조 (상속재산으로 보는 보험금)','계약자가 피상속인이거나 실제로 보험료를 냈으면 상속재산'],['상속세 및 증여세법 시행령 제4조','낸 보험료 비율만큼 계산']],
+     trap:'「보험금은 상속세가 없다」 — 계약 관계에 따라 <b>상속재산</b>입니다. 상속세 납부용 보험은 계약 관계를 먼저 봅니다.',
+     ask:'보험료는 지금 누구 통장에서 나가고 있을까요?'},
+    {id:'D1',kind:'data',lv:[1,9],q:'자료 읽기 — KB 「2025 한국 부자 보고서」',
+     one:'「부자」 는 <b>금융자산 10억원 이상</b>을 가진 개인으로 정한 보고서의 말입니다. 부자 수는 추정치, 자산 구성 · 관심사는 부자 설문의 응답입니다.',
+     chain:[['정의','금융자산 10억원 이상 개인 — 부동산은 정의에 안 들어감'],['얼마나','47만 6천 명 · 인구의 0.92%'],['자산 구성','부동산 54.8% · 금융 37.1% — 합 100에서 나머지가 그 밖'],['관심사','부동산 37.3 · 금융 37.0 … — 여러 개 골라 합이 100을 넘음']],
+     ex:function(){return '읽는 법 — 「세무상담 20.0%」 는 부자 다섯 명 중 한 명이 <b>그것을 골랐다</b>는 뜻입니다(여러 개 고름). 「부동산 54.8%」 는 자산을 100으로 놓은 <b>나눔</b>이라 합이 100입니다. 두 숫자는 재는 방식이 다릅니다.';},
+     law:[['KB금융지주 경영연구소 「2025 한국 부자 보고서」 (2025.12.14)','부자 수 · 자산 · 관심사']],
+     trap:'「부자 37%가 부동산을 산다」 — 관심 있다고 <b>고른</b> 비율이지 산 비율이 아닙니다.',
+     ask:'요즘 가장 많이 신경 쓰시는 게 이 중 어느 쪽이세요?'},
+    {id:'D2',kind:'data',lv:[9],q:'자료 읽기 — 상속세 과세 비율 (국세청)',
+     one:'2024년 돌아가신 분 <b>35만 8,979명 중 2만 1,193명(5.91%)</b>이 상속세 과세 대상이었습니다. 서울은 14.67%.',
+     chain:[['분모','그해 피상속인(돌아가신 분) 전체'],['분자','상속세 과세 대상 인원'],['흐름','2020년 3.34% → 2024년 5.91% — 다섯 해 사이 약 1.8배'],['지역','서울 14.67% — 집값이 분자를 키움']],
+     ex:function(){return '읽는 법 — 전국은 돌아가신 분 <b>약 17명 중 1명</b>, 서울은 <b>약 7명 중 1명</b>꼴입니다('+lgN(358979/21193)+' · '+lgN(100/14.67)+'). 같은 숫자를 「5.91%」 로만 말하면 멀게 들리고, 「몇 명 중 한 명」 으로 말하면 가깝게 들립니다.';},
+     law:[['국세청 국세통계포털 (머니투데이 2025.7.7 · 뉴데일리 2025.7.8 보도)','연도별 과세 비율 · 서울 비율']],
+     trap:'「5.91% 니까 나와는 상관없다」 — 서울 아파트 한 채가 있으면 분자에 들어갈 수 있습니다. 해당 여부는 세무 전문가와 재산 목록으로.',
+     ask:'지금 재산 목록을 한 장에 적어 보신 적 있으세요?'},
+    {id:'D3',kind:'data',lv:[4],q:'자료 읽기 — 「건보료가 또 올랐다」 는 정확히 무엇인가',
+     one:'2027년 <b>건강보험료율은 '+BASE.hi.v+'%로 동결</b>, 오른 것은 <b>장기요양보험료</b>(소득의 '+(BASE.hi.v*BASE.ltc.v/100).toFixed(4)+'% · 건보료 대비 '+BASE.ltc.v+'%)입니다. 고지서는 둘을 합쳐 오니 오른 것처럼 보입니다.',
+     chain:[['건보료율','2026년 '+BASE.hi.v+'% → 2027년 동결'],['장기요양','2027년 '+(BASE.hi.v*BASE.ltc.v/100).toFixed(4)+'% — 5.78% 인상'],['고지서','건보료 + 장기요양을 합쳐 청구'],['재산','점수당 '+BASE.pt.v+'원 — 2027년 유지']],
+     ex:function(){return '소득 1만원당(지역 · 전액 반영 소득) — 건보 '+lgN(BASE.hi.v*100)+'원 + 장기요양 '+lgN(BASE.hi.v*BASE.ltc.v)+'원 = <b>'+lgN(hiF()*10000)+'원</b>.';},
+     law:[['보건복지부 건강보험정책심의위원회 (2026.9.8)','2027년 건보료율 동결'],['장기요양위원회 (2026.10.30)','2027년 장기요양보험료율']],
+     trap:'「건보료율이 또 올랐다」 — 2027년은 <b>동결</b>입니다. 오른 것은 장기요양입니다. 고객 앞에서 바로잡으면 신뢰가 생깁니다.',
+     ask:'고지서에 장기요양이 따로 찍혀 있는 것 보셨어요?'}
+  ];
+  function lgById(id){for(var i=0;i<LOGIC.length;i++)if(LOGIC[i].id===id)return LOGIC[i];return null;}
+  /* 카드 하나 — 교재 · 덱이 같은 모양으로 씁니다 */
+  function logicCard(L){
+    return '<div class="lgc" id="lg-'+L.id+'"><div class="lgk">'+(L.kind==='data'?'📊 자료 읽기':'🧠 논리')+' · '+L.id+'</div><h4 class="lgq">'+L.q+'</h4>'+
+      '<div class="lgone">'+L.one+'</div>'+
+      '<div class="lgch">'+L.chain.map(function(s,i){return (i?'<i class="lgar">→</i>':'')+'<div class="lgst"><b>'+(i+1)+'</b><span>'+s[0]+'</span><small>'+s[1]+'</small></div>';}).join('')+'</div>'+
+      '<div class="lgex"><span>'+(L.kind==='data'?'숫자 읽기':'홍길동 님 숫자로')+'</span>'+L.ex()+'</div>'+
+      '<div class="lgrow"><div class="lglaw"><span>근거</span>'+L.law.map(function(x){return '<p><b>'+x[0]+'</b> — '+x[1]+'</p>';}).join('')+'</div>'+
+      '<div class="lgside"><div class="lgtrap"><span>흔한 오해</span>'+L.trap+'</div><div class="lgask"><span>💬 이렇게 물어보세요</span>「'+L.ask+'」</div></div></div></div>';}
+  function logicFoot(){return '<p class="lgfoot">조문은 국가법령정보센터의 조문 이름까지만 적었습니다 — 기준 금액 · 나이 · 기간은 그해 값으로 확인합니다. 세금 · 건보료는 <b>지금 제도 기준</b>, 비과세는 <b>요건 충족 시</b>, 개별 세액은 세무 전문가에게.</p>';}
+  /* 논리 지도 — 돈 한 줄기가 세금 · 건보료로 가는 길 (직접 그림 · 9번) */
+  put('logicMap',(function(){var W=1100,H=430,s='',bx=function(x,y,w,h,t,sub,c,tc){return R(x,y,w,h,c,{rx:14})+T(x+w/2,y+(sub?h/2-4:h/2+7),t,{s:19,w:800,c:tc||'#fff',a:'middle'})+(sub?T(x+w/2,y+h/2+20,sub,{s:13,w:600,c:tc||'#fff',a:'middle'}):'');},
+    ar=function(x1,y1,x2,y2,l){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+C.gray+'" stroke-width="3" marker-end="url(#lgA)"/>'+(l?T((x1+x2)/2+(x1===x2?10:0),(y1+y2)/2-8,l,{s:14,w:800,c:C.sub,a:x1===x2?'start':'middle'}):'');};
+    s+='<defs><marker id="lgA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+C.gray+'"/></marker></defs>';
+    s+=bx(20,170,170,80,'돈이 들어온다','연금 · 이자 · 임대',C.ink2);
+    s+=bx(250,170,170,80,'소득인가?','소득세법이 정함',C.blue);
+    s+=ar(190,210,250,210);
+    s+=bx(250,330,170,74,'비과세 — 아니오','요건 충족 시',C.pos);s+=ar(335,250,335,330,'아니오');
+    s+=bx(480,40,190,74,'따로 낸다','분리과세 · 원천징수',C.blue2);
+    s+=bx(480,170,190,80,'바구니에 합친다','종합소득',C.blue);
+    s+=ar(420,195,480,90,'고를 수 있는 것');s+=ar(420,210,480,210,'예');
+    s+=bx(730,170,170,80,'누진 세율','맨 위 칸 세율',C.neg);s+=ar(670,210,730,210);
+    s+=bx(730,40,170,74,'건보료','평가율 × 보험료율',C.warn);s+=ar(575,170,780,114);
+    s+=bx(930,105,150,90,'고지서','세금 + 건보료',C.ink);s+=ar(900,77,930,140);s+=ar(900,210,930,165);
+    s+=bx(480,330,420,74,'세금 0 · 종합과세 밖 · 건보료 0 · 피부양자 판정 밖','소득이 아니라 네 문에 들어갈 자리가 없음',C.posL,C.posT);s+=ar(420,367,480,367);
+    return sv(W,H,s);})());
+  /* 논리 카드 모양 — 교재 · 덱 둘 다 이 한 벌 (색은 옷 변수) */
+  (function lgCss(){if(typeof document==='undefined'||!document.head&&!document.documentElement)return;var st=document.createElement('style');st.id='logicCss';st.textContent=
+    '.lgc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 16px;box-shadow:var(--sh)}'+
+    '.lgk{font-size:12px;font-weight:800;color:var(--kick);letter-spacing:.02em}.lgq{font-size:21px;font-weight:var(--fhw);font-family:var(--fh);margin:4px 0 8px;line-height:1.35;color:var(--ink)}'+
+    '.lgone{background:var(--ac-l);color:var(--ac-dd);border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6;font-weight:600}'+
+    '.lgch{display:flex;align-items:stretch;gap:6px;margin:12px 0;flex-wrap:wrap}.lgst{flex:1 1 120px;background:var(--ac-ll);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}'+
+    '.lgst b{width:22px;height:22px;border-radius:7px;background:var(--ac);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.lgst span{font-weight:800;font-size:14.5px;color:var(--ink)}.lgst small{font-size:12.5px;color:var(--ink2);line-height:1.45}'+
+    '.lgar{font-style:normal;align-self:center;color:var(--ink4);font-weight:800}'+
+    '.lgex{border-left:4px solid var(--hi);background:var(--hi-l);border-radius:4px 12px 12px 4px;padding:10px 14px;font-size:15px;line-height:1.65;color:var(--ink)}.lgex span,.lglaw span,.lgtrap span,.lgask span{display:block;font-size:11.5px;font-weight:800;color:var(--hi-d);margin-bottom:3px}'+
+    '.lgrow{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}.lglaw p{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:0 0 5px}.lglaw p b{color:var(--ink)}'+
+    '.lgtrap{background:var(--red-l);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.55;color:var(--ink);margin-bottom:8px}.lgtrap span{color:var(--red)}'+
+    '.lgask{background:var(--ac-ll);border:1px dashed var(--ac-m);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.55;font-weight:600;color:var(--ink)}.lgask span{color:var(--ac-d)}'+
+    '.lgtw{overflow-x:auto;max-width:100%}.lgc,.lgex,.lgrow>div{min-width:0}table.lgt{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}table.lgt th,table.lgt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}table.lgt th{font-size:12.5px;color:var(--ink2)}'+
+    '.lgfoot{font-size:12.5px;color:var(--ink3);line-height:1.6;margin:6px 0 0}'+
+    '@media(max-width:760px){.lgrow{grid-template-columns:1fr}.lgar{display:none}.lgst{flex-basis:100%}table.lgt{font-size:12.5px}.lgq{font-size:19px}}';
+    (document.head||document.documentElement).appendChild(st);})();
