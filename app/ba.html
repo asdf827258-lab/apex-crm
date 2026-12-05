@@ -870,7 +870,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
 .bg .bgx{margin-left:auto;border-style:dashed;color:var(--gy2)}
 .bg .bgx:hover{color:var(--rd);border-color:var(--rd)}
 @media print{.bgs{display:none}}
-/* ── 🌱 판 X734 · <b>아직 할 일이 없는 단추는 접는다</b> ──────────────
+/* ── 🌱 판 X736 · <b>아직 할 일이 없는 단추는 접는다</b> ──────────────
    묻는 곳은 baEmpty() 하나이고, 칠하는 규칙도 <b>여기 한 줄</b>입니다 (5번).
    ⚠ 인쇄에서는 이 규칙이 아예 안 됩니다 — 위에서 .bgs 를 통째로 접습니다. */
 body.ba-idle #baGrp [data-idle]{display:none}
@@ -3855,11 +3855,11 @@ function baTabsPaint(){
        ★ 접는 자리를 여기 하나에 모읍니다 — 두 곳에서 각자 모드를 세지 않습니다 (5번). */
     var _gb=document.getElementById('baGrp');
     if(_gb)_gb.className='bgs noprint'+(S.mode==='show'?' off':'');
-    baIdlePaint();          /* 판 X734 — 아직 할 일이 없는 단추를 접습니다 */
+    baIdlePaint();          /* 판 X736 — 아직 할 일이 없는 단추를 접습니다 */
   }catch(eD){}
 }
 
-/* ══ 🌱 <b>처음 여는 사람에게는 할 일만</b> (판 X734) ════════════════
+/* ══ 🌱 <b>처음 여는 사람에게는 할 일만</b> (판 X736) ════════════════
    사장님 말씀 (2026-12-04) 「<b>설계사가 이 테마를 쓰면 신입입장에서
    어려울거 같은데</b>, 왜 테마가 자꾸 이렇게 뜨지」.
 

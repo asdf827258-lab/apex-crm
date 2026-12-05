@@ -1610,6 +1610,18 @@ body.finance-mode #financeScreen{display:block;}
 body.crm-mode .app{display:none;}
 body.crm-mode #crmScreen{display:block;}
 #crmScreen .fin-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff;}
+/* 🙈 판 X734 — CRM 안에서 창(통화 기록 · DB 수정 · 고객 한 장 · 지역 동선)이 열려 있는 동안에는
+   떠 있는 것들을 감춥니다. 「?」 가 옆창 「통화 저장」 · 「저장」 단추를 덮어 안 눌렸습니다.
+   표(crm-win)는 틀 안 crm-side.js 가 붙이고 뗍니다 — 창을 닫으면 그대로 돌아옵니다. */
+body.crm-mode.crm-win #osGuideFab,body.crm-mode.crm-win #osVaFab,body.crm-mode.crm-win #osVaPanel,
+body.crm-mode.crm-win #crmScreen .fin-float,body.crm-mode.crm-win #crmFeedWrap,
+body.crm-mode.crm-win #apexMapScreen{display:none!important;}
+/* ✏️ 판 X734 — 오늘에서 바로 고치기(crmSoloOpen): CRM 틀을 <b>오늘 화면 위에 투명하게</b>. 화면은 안 옮깁니다(crm-mode 아님).
+   틀 안은 그분 창 하나만 서고(crm-side.js cs-solo) 나머지는 비쳐 보입니다. 떠 있는 것들은 감춥니다. */
+body.crm-solo #crmScreen{display:block;background:transparent;}
+body.crm-solo #crmScreen .fin-frame{background:transparent;}
+body.crm-solo #crmScreen .fin-float,body.crm-solo #crmFeedWrap,body.crm-solo #osGuideFab,body.crm-solo #osVaFab,
+body.crm-solo #osVaPanel,body.crm-solo #apexMapScreen,body.crm-solo #hmBack{display:none!important;}
 /* 상담자료 전용 화면 (CRM과 동일한 화면전환 패턴) */
 #sangdamScreen{display:none;position:fixed;inset:0;z-index:300;background:#fff;}
 body.sangdam-mode .app{display:none;}
@@ -22156,6 +22168,7 @@ function csBarPaint(tab){
   })();
 }
 function go(tab){
+  crmSoloEnd();
   /* 홈으로 돌아오면 <b>돌아가는 띠</b>는 제 할 일을 다 했다. 메뉴로 돌아오셔도
      사라져야 한다 — 「← 홈」 을 누르셨을 때만 지우면, 메뉴로 오신 뒤에도
      띠가 남아 <b>안 끝난 일이 있는 것처럼</b> 보인다. */
@@ -22883,8 +22896,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-04 13:05';
-var APP_BUILD_NOTE='🤖 <b>캐릭터를 자비스처럼 로봇 얼굴로 · 조금 키워서</b>(판 X735 · 사장님 말씀 2026-12-04 「캐릭터는 정말 읻따구 밖에 안되는거니.. <b>자비스 처럼 로봇 얼굴 조금 키워서</b> 하는건 어때」). ◾ <b>지어내지 않았습니다</b> — 이 앱에는 자비스가 <b>이미 있습니다</b>(지도 화면의 J.A.R.V.I.S HUD · 판 X336 · X347). 열어 보니 얼굴이 아니라 <b>원자로</b>였습니다 — 점선 <b>눈금 테</b> · 쓸고 가는 <b>호</b>. 그 <b>꼴을 그대로</b> 가져와 로봇 얼굴을 올렸습니다. ◾ 색은 안 가져왔습니다 — HUD 청록은 이 화면 종이 위 대비가 <b>2.49</b> 라 안 읽힙니다. 보라로 갈아입혔고, 쓴 색 여덟은 전부 시안에 있는 값입니다. ◾ <b>36px → 44px</b>. 도형 열셋을 직접 그렸습니다 — 눈금 테 · 호 · 더듬이 · 귀 둘 · 머리 · 바이저 · 눈 둘 · 반짝 둘 · 입 · 바깥 테. ◾ <b>세 벌을 그려 네 크기로 늘어놓고 눈으로 골랐습니다</b> — 가는 눈금은 36px 에서 뿌연 띠가 되고 입을 살 셋으로 나누면 뭉갰습니다. 굵히고 한 줄로 폈습니다. ◾ ⚠ 지도 화면은 <b>한 줄도 안 건드렸습니다.</b> · 🌱 <b>처음 여는 사람에게는 「지금 할 일」만</b>(판 X734) — 폰 첫 화면 단추 <b>24 → 15</b>. 아직 할 일이 없는 단추 열을 계약 0건일 때만 접습니다. <b>지우는 것이 아니고</b> 한 건이라도 생기면 그 자리에 그대로 돌아옵니다. · 🖊 <b>이모지 654개를 전부 선 그림으로</b> · 숫자 279곳 자릿수 맞춤(판 X719) — 인쇄에서는 자릿수 맞춤을 끕니다(켜면 뽑은 PDF 의 숫자를 우리가 못 읽습니다). · 🟣 <b>돈의길 보라 테마</b>(판 X718). · ⚠ 보장분석만입니다 — <b>홈 · 메뉴는 아직 예전 옷</b>입니다. · 다른 갈래에서 같이 올라온 것 — 🏆 이번 달 600클럽(판 X733) · 🧪 실제 계정 점검 셋(판 X730) · 🖥 재무설계 종합 대시보드(판 X731).';
+var APP_BUILD='2026-12-05 09:40';
+var APP_BUILD_NOTE='🤖 <b>캐릭터를 자비스처럼 로봇 얼굴로 · 조금 키워서</b>(판 X735 · 사장님 말씀 2026-12-04 「캐릭터는 정말 읻따구 밖에 안되는거니.. <b>자비스 처럼 로봇 얼굴 조금 키워서</b> 하는건 어때」). ◾ <b>지어내지 않았습니다</b> — 이 앱에는 자비스가 <b>이미 있습니다</b>(지도 화면의 J.A.R.V.I.S HUD · 판 X336 · X347). 열어 보니 얼굴이 아니라 <b>원자로</b>였습니다 — 점선 <b>눈금 테</b> · 쓸고 가는 <b>호</b>. 그 <b>꼴을 그대로</b> 가져와 로봇 얼굴을 올렸습니다. ◾ 색은 안 가져왔습니다 — HUD 청록은 이 화면 종이 위 대비가 <b>2.49</b> 라 안 읽힙니다. 보라로 갈아입혔고, 쓴 색 여덟은 전부 시안에 있는 값입니다. ◾ <b>36px → 44px</b>. 도형 열셋을 직접 그렸습니다 — 눈금 테 · 호 · 더듬이 · 귀 둘 · 머리 · 바이저 · 눈 둘 · 반짝 둘 · 입 · 바깥 테. ◾ <b>세 벌을 그려 네 크기로 늘어놓고 눈으로 골랐습니다</b> — 가는 눈금은 36px 에서 뿌연 띠가 되고 입을 살 셋으로 나누면 뭉갰습니다. 굵히고 한 줄로 폈습니다. ◾ ⚠ 지도 화면은 <b>한 줄도 안 건드렸습니다.</b> · 🌱 <b>처음 여는 사람에게는 「지금 할 일」만</b>(판 X736) — 폰 첫 화면 단추 <b>24 → 15</b>. 아직 할 일이 없는 단추 열을 계약 0건일 때만 접습니다. <b>지우는 것이 아니고</b> 한 건이라도 생기면 그 자리에 그대로 돌아옵니다. · 🖊 <b>이모지 654개를 전부 선 그림으로</b> · 숫자 279곳 자릿수 맞춤(판 X719) — 인쇄에서는 자릿수 맞춤을 끕니다(켜면 뽑은 PDF 의 숫자를 우리가 못 읽습니다). · 🟣 <b>돈의길 보라 테마</b>(판 X718). · ⚠ 보장분석만입니다 — <b>홈 · 메뉴는 아직 예전 옷</b>입니다. · 다른 갈래에서 같이 올라온 것 — ✏️ <b>오늘에서 이름을 누르면 DB 통합 CRM 그분 창</b> · 💾 통화 저장·저장이 다시 눌림(판 X734) · 🏆 이번 달 600클럽(판 X733) · 🧪 실제 계정 점검 셋(판 X730) · 🖥 재무설계 종합 대시보드(판 X731).';
 
 
 
@@ -23127,6 +23140,61 @@ function mountCrm(){
         (CUSF.want?('&find='+encodeURIComponent(CUSF.want)):'');
   f._mounted=true;
 }
+/* ✏️ <b>오늘에서 바로 고치기</b> (판 X734) ═══════════════════════════════
+   사장님 말씀 (2026-11-27) 「고객 이름 … 클릭하면 고객 메뉴로 들어가지는거 같은데, 이분 CRM으로
+   들어가서 수정할수 있도록」 → (2026-12-04) 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고,
+   오늘에서 바로 변경 가능하도록」.
+   ⚠ 재어 보니 오늘 이름 → 빠른 창(cshSheetOpen · 단계만 · 통화 결과 다섯)이라 연락처 · 지역 · 비고 ·
+     목표 계약금액 · 더한 칸을 오늘에서 못 고쳤습니다.
+   ★ 그래서 <b>DB 통합 CRM 의 그분 창</b>(✏️ 고치기 · 📞 통화 · 📇 고객 한 장)을 <b>오늘 화면 위에</b> 띄웁니다.
+     CRM 틀(crmFrame)을 그대로 쓰되 화면을 옮기지 않고(go 안 부름 · crm-mode 안 붙임) 투명하게 덮습니다.
+     닫히면 틀이 crmSoloDone 을 부르고, 여기서 덮개를 걷고 오늘 숫자를 다시 읽습니다.
+   ★ 저장 코드는 새로 안 짰습니다 — CRM 의 saveDb · saveCall 그대로라 CRM · 오늘 · 업적이 같이 움직입니다.
+   ★ 못 열면(틀이 15초 안에 못 뜸 · 그 줄이 CRM 에 없음) <b>예전 빠른 창</b>(cshOpen)으로 엽니다 — 막히지 않게. */
+var CSOLO={on:false,id:'',seq:0};
+function crmSoloOpen(dbid,tab){
+  if(!dbid)return false;
+  var my=++CSOLO.seq,n=0,said=false;
+  var back=function(){ if(my!==CSOLO.seq)return; try{ cshOpen('',dbid); }catch(e){} };
+  mountCrm();
+  var tick=function(){
+    if(my!==CSOLO.seq)return;
+    var f=$('crmFrame'),w=null,ready=false;
+    try{ w=f&&f.contentWindow; if(w&&typeof w.apexCrmSolo!=='function')w=null; }catch(e){ w=null; }
+    try{ ready=!!(w&&(typeof w.apexCrmReady!=='function'||w.apexCrmReady())); }catch(e2){ ready=false; }
+    if(ready){
+      var ok=false; try{ ok=!!w.apexCrmSolo(dbid,tab||''); }catch(e3){ ok=false; }
+      if(ok){ CSOLO.on=true; CSOLO.id=dbid; document.body.classList.add('crm-solo'); return; }
+      back(); return;
+    }
+    if(n===4&&!said){ said=true; try{ toast('DB 통합 CRM 고치기 창을 여는 중입니다…',2500); }catch(e4){} }
+    if(++n>60){ back(); return; }
+    setTimeout(tick,250);
+  };
+  tick();
+  return true;
+}
+/* 틀이 「창을 다 닫았다」 고 알려 옵니다 — 덮개를 걷고 오늘을 새 기록으로 */
+function crmSoloDone(){
+  document.body.classList.remove('crm-solo');
+  if(!CSOLO.on)return;
+  CSOLO.on=false;CSOLO.id='';
+  try{
+    if(typeof AR!=='undefined'&&typeof arLoad==='function'){
+      arLoad(true);
+      var n=0,t=function(){ if(AR.loaded&&!AR.busy){ try{ hdbPaint(); }catch(e){} return; } if(++n<60)setTimeout(t,250); };
+      setTimeout(t,200);
+    }
+  }catch(e2){}
+}
+/* ✏️ 판 X734 — 다른 화면으로 가면(go 맨 앞에서 부름) 오늘 위에 띄운 CRM 창도 덮개도 같이 걷습니다.
+   go 가 부팅 때 CSOLO 보다 먼저 불릴 수 있어 통째로 try — 여기서 터져도 화면 옮기기는 그대로. */
+function crmSoloEnd(){ try{
+  CSOLO.seq++;   /* 아직 여는 중이던 것도 멈춥니다 — 다른 화면 위에 뒤늦게 뜨지 않게 */
+  if(!CSOLO.on&&!document.body.classList.contains('crm-solo'))return;
+  try{ var f=$('crmFrame'); if(f&&f.contentWindow&&typeof f.contentWindow.apexCrmSoloEnd==='function')f.contentWindow.apexCrmSoloEnd(); }catch(e){}
+  crmSoloDone();
+ }catch(eS){} }
 /* 이미 떠 있는 CRM 에게 「이 사람을 찾아 달라」고 말한다 — 다시 싣지 않는다 */
 function cusCrmTell(q){
   var f=$('crmFrame');
