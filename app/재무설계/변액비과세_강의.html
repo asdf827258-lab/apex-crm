@@ -70,6 +70,11 @@ table.t tr:last-child td,table.t tr:last-child th{border-bottom:0}
 .step .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
 .x{color:var(--negT);font-weight:800;text-decoration:line-through;text-decoration-thickness:2px}
 .hint{font-size:16px;color:var(--mute);line-height:1.5}
+.easy{background:#fff;border-left:6px solid var(--blue);border-radius:14px;padding:14px 18px;font-size:18px;line-height:1.5;color:var(--ink2)}
+.easy b{color:var(--blueT);margin-right:8px}
+.persona .card{padding:18px 20px;gap:6px}.persona .card p{font-size:17px;line-height:1.5}.persona .card h3{margin-bottom:0}.persona .bubble{font-size:16px!important;padding:12px 14px}
+.tight .card{padding:12px 22px}.tight .card h3{margin-bottom:2px;font-size:20px}.tight .step .n{width:38px;height:38px;font-size:19px}
+table.t.sm{font-size:15px}table.t.sm th,table.t.sm td{padding:9px 11px}table.t.sm tbody th{width:auto;white-space:normal;min-width:96px}
 /* 표지 */
 .cover{background:linear-gradient(160deg,#FFFFFF 0%,#E8F3FF 100%)}
 .cover h1{font-size:62px;letter-spacing:-2px}
@@ -134,7 +139,7 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
 <!-- ═════════ 0. 열기 ═════════ -->
 <section class="s cover" data-part="열기">
   <div style="display:flex;justify-content:space-between;align-items:flex-start">
-    <span class="chip">APEX 재무설계 교육 · 90분</span>
+    <span class="chip">APEX 재무설계 교육 · 1부 이해 90분 + 2부 실전 90분</span>
     <img class="ic xl" data-ic="chart" alt="">
   </div>
   <div style="margin-top:auto">
@@ -144,12 +149,13 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
   <div style="display:flex;gap:10px;margin-top:30px">
     <span class="chip g">「변액은 상품이 아니라 계좌」</span>
     <span class="chip g">「비과세는 결론이 아니라 요건」</span>
+    <span class="chip g">2부 — 수익의 비밀 · 시중 상품 9종 · 상황별 · 금액별 · 쉬운 화법</span>
   </div>
   <aside class="note"><b>[0:00 · 1분]</b> 오늘은 상품을 파는 법이 아니라 <b>상품을 재는 법</b>을 배웁니다. 끝나면 「변액이 왜 생겼는지」, 「왜 어떤 변액은 저축이 될 수 없는지」를 계산기 없이 머리로 셀 수 있게 됩니다. 마지막 10분은 그걸 고객에게 어떻게 말하는지입니다.</aside>
 </section>
 
 <section class="s" data-part="열기">
-  <div class="kick">오늘의 지도 <span class="min">90분</span></div>
+  <div class="kick">1부 지도 <span class="min">90분</span> <span class="chip g">2부 실전 90분은 26장부터</span></div>
   <h2>배경 → 기초 → 재는 눈 → 판단 → 관리 → 말하기</h2>
   <p class="lead">한 칸씩 앞 칸 위에 섭니다. 앞을 건너뛰면 뒤의 화법이 「외운 말」이 됩니다.</p>
   <div class="map">
@@ -681,20 +687,475 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
   <aside class="note"><b>[1:27 · 2분]</b> 왼쪽 말은 계약을 빨리 만들지만 <b>민원도 빨리 만듭니다.</b> 오른쪽 말은 느리지만, 3년 뒤 고객이 환급금을 조회하는 날에도 관계가 남습니다.</aside>
 </section>
 
-<section class="s cover" data-part="⑥ 고객에게">
-  <div class="kick">마무리</div>
+<!-- ═════════════════════ 2부 · 실전 (90분) ═════════════════════
+     상품 숫자는 전부 「APEX 월간 상품 인사이트」 2026-11 · 12 (각 사 GA 소식지)에 적힌 값 그대로입니다.
+     소식지가 바뀌면 이 장들도 그 달 값으로 바꿉니다 — 여기서 지어 채우지 않습니다(1번). -->
+<section class="s cover" data-part="2부 실전">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <span class="chip">2부 · 실전 90분</span>
+    <img class="ic xl" data-ic="money" alt="">
+  </div>
+  <div style="margin-top:auto">
+    <h1>숫자의 비밀을 알면,<br><span class="blue">큰 계약도 정직하게</span> 받습니다</h1>
+    <p class="lead" style="font-size:22px;margin-top:14px">1부가 「왜」였다면, 2부는 「어떻게」입니다.</p>
+  </div>
+  <div class="map" style="margin-top:26px">
+    <div class="p" style="--w:20;--c:#3182F6"><span class="t">Ⓐ 20분</span><span class="h">금리와 수익의 비밀 여섯</span><span class="d">단리 7% · 연금 통장과 해지 통장 · 적립식 착시 · ±50% · 누적 871% · 숫자 셋</span></div>
+    <div class="p" style="--w:25;--c:#03B26C"><span class="t">Ⓑ 25분</span><span class="h">지금 시중 변액연금 지도</span><span class="d">보증형 · 미보증형 9종 · 상품별 판매 포인트 · 읽는 법</span></div>
+    <div class="p" style="--w:25;--c:#FE9800"><span class="t">Ⓒ 25분</span><span class="h">상황별 · 금액별 설계</span><span class="d">금액 정하기 · 사다리 · 여섯 고객 · 금액을 키우는 화법</span></div>
+    <div class="p" style="--w:17;--c:#F04452"><span class="t">Ⓓ 17분</span><span class="h">쉬운 화법</span><span class="d">비유 사전 · 7단계 대본 · 거절 8 · 클로징</span></div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:00 · 2분]</b> 2부의 약속 — <b>「큰 계약을 받는 기술」은 말재주가 아니라 숫자를 정확히 아는 것</b>입니다. 숫자를 정확히 아는 설계사는 불리한 것을 먼저 말할 수 있고, 그래서 고객이 금액을 스스로 키웁니다. ⚠ 2부의 상품 숫자는 전부 사장님 「월간 상품 인사이트」(2026년 11 · 12월 각 사 소식지) 값입니다 — 다음 달 소식지가 오면 그 값으로 바꿉니다.</aside>
+</section>
+
+<!-- Ⓐ 비밀 여섯 -->
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀 <span class="min">20분</span></div>
+  <h2>비밀① 「연 7% 보증」은 <span class="neg">연 7% 수익이 아닙니다</span></h2>
+  <p class="lead">단리는 처음 원금에만 이자가 붙고, 복리는 이자에도 이자가 붙습니다. 같은 7%라도 30년이면 두 배 넘게 벌어집니다.</p>
+  <div class="body">
+    <div class="card col" id="barsSimple" style="flex:1.25;justify-content:center"></div>
+    <div class="col">
+      <div class="card">
+        <h3><img class="ic" data-ic="memo" alt="">소식지가 직접 밝힌 「복리로 바꾸면」</h3>
+        <table class="t sm" style="margin-top:4px">
+          <tbody>
+            <tr><th>iM 스타트PRO</th><td>3.31~3.82%</td></tr>
+            <tr><th>iM 마스터PRO</th><td>4.10~4.43%</td></tr>
+            <tr><th>iM 트래블PRO</th><td>4.74~5.13%</td></tr>
+            <tr><th>KDB 더!행복드림</th><td>4.32% (대표계약)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="easy"><b>쉬운 말</b> 「7%는 받을 연금을 계산하는 자예요. 통장에 7%씩 붙는 이자도, 깨시면 받는 돈도 아니에요.」</div>
+    </div>
+  </div>
+  <p class="src">출처 · iM라이프 · KDB생명 2026년 11월 소식지(APEX 월간 상품 인사이트). 막대는 1만원을 30년 둔 설명용 계산입니다.</p>
+  <aside class="note"><b>[Ⅱ 0:02 · 4분]</b> 두 배 시계로 셉니다 — <b>단리는 100 ÷ 7 ≈ 14.3년, 복리는 72 ÷ 7 ≈ 10.3년</b>에 두 배. 그래서 「단리 7%」를 복리로 바꾸면 3~5%대가 됩니다. 소식지가 직접 그 값을 밝혀 두었습니다. <b>7%가 나쁜 조건이라는 뜻이 아닙니다</b> — 연금액의 바닥으로 보면 좋은 조건입니다. 다만 「수익률 7%예요」라고 말하는 순간 그 계약은 민원이 됩니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀</div>
+  <h2>비밀② 보증형엔 통장이 둘 — <span class="blue">연금 통장</span>과 <span class="neg">해지 통장</span></h2>
+  <p class="lead">예 · iM 마스터PRO — 40세 남 · 월 30만원 · 10년납(총 3,600만원) · 65세부터 연금</p>
+  <div class="body">
+    <div class="card col" style="border-top:8px solid var(--blue)">
+      <h3><img class="ic lg" data-ic="calendar" alt="">연금으로 받으면 — 큰 통장</h3>
+      <div class="big blue">평생 연 559만원</div>
+      <p style="margin-top:8px">평생연금기준금액 <b>8,650만원</b>으로 계산 · 투자수익률이 <b>−1%여도 같은 금액</b></p>
+      <p class="hint" style="margin-top:auto">「바닥」을 산 값 — 최저사망적립액 보증비용 연 0.5% 차감</p>
+    </div>
+    <div class="card col" style="border-top:8px solid var(--neg)">
+      <h3><img class="ic lg" data-ic="warn" alt="">중간에 깨면 — 작은 통장</h3>
+      <div class="big neg">10년 62.6%</div>
+      <p style="margin-top:8px">투자수익률 2.5% 가정 해약환급률 · 25년엔 <b>51.5%</b></p>
+      <p class="hint" style="margin-top:auto">연금기준금액은 해지할 때 받는 돈이 아닙니다 — 해약환급금은 최저보증 없음</p>
+    </div>
+  </div>
+  <div class="easy" style="margin-top:16px"><b>쉬운 말</b> 「이건 연금으로 받으실 때 진가가 나오는 통장이에요. 중간에 꺼내 쓰실 돈이면 다른 그릇이 맞아요.」</div>
+  <p class="src">출처 · iM라이프 2026년 11 · 12월 소식지(APEX 월간 상품 인사이트) · 가정 수익률 · 세전 예시</p>
+  <aside class="note"><b>[Ⅱ 0:06 · 4분]</b> 1부 ④장의 「지키는 금고」가 실제 상품에서는 이렇게 보입니다. <b>연금 통장은 크고, 해지 통장은 작습니다.</b> 그래서 보증형은 「연금으로 받을 돈」만 담습니다. 이걸 먼저 말하면 고객은 오히려 안심합니다 — 「아, 이 사람은 깨면 손해라는 것까지 말해 주는구나.」</aside>
+</section>
+
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀</div>
+  <h2>비밀③ 매달 넣으면 「연 4%」가 <span class="neg">10년 48%</span>가 되지 않습니다</h2>
+  <p class="lead">마지막 달에 넣은 돈은 한 달만 굴렀습니다. 매달 넣은 돈은 평균하면 <b>절반 기간</b>만 굴러갑니다.</p>
+  <div class="body">
+    <div class="card col" id="barsDca" style="flex:1.3;justify-content:center"></div>
+    <div class="col">
+      <div class="card"><h3>계산의 가정 <span class="chip w">설명용</span></h3><ul style="font-size:17px"><li>연 4% 복리 · 사업비 · 세금 없음</li><li>매달 30만원 × 10년 = 3,600만원</li><li>한 번에 3,600만원 × 10년과 비교</li></ul></div>
+      <div class="easy"><b>쉬운 말</b> 「적금 만기 이자가 생각보다 적은 이유랑 같아요. 늦게 넣은 돈은 덜 굴렀거든요.」</div>
+      <div class="card" style="background:var(--warnL)"><p class="warn" style="font-weight:700">⚠ 그래서 「수익률」과 「내 돈이 늘어난 비율」을 섞어 말하지 않습니다.</p></div>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:10 · 3분]</b> 고객이 3년 뒤 「펀드는 연 4%였다는데 왜 내 돈은 이것밖에 안 늘었어요?」라고 묻는 이유가 이것입니다. 여기에 사업비까지 먼저 빠지니 초기엔 더 낮습니다. <b>처음 상담에서 이 장을 보여 주면 3년 뒤 그 질문이 오지 않습니다.</b></aside>
+</section>
+
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀</div>
+  <h2>비밀④ +50% 다음 −50%는 본전이 아니라 <span class="neg">−25%</span></h2>
+  <p class="lead">흔들림 자체가 비용입니다. 「평균 수익률 0%」 뒤에 손실이 숨어 있을 수 있습니다.</p>
+  <div class="body">
+    <div class="card col" style="flex:1.3;justify-content:center">
+      <svg viewBox="0 0 640 300" width="100%">
+        <g font-weight="800" text-anchor="middle">
+          <rect x="40" y="110" width="100" height="150" rx="14" fill="#B0B8C1"/><text x="90" y="98" font-size="22" fill="#333D4B">100</text><text x="90" y="288" font-size="16" fill="#4E5968">처음</text>
+          <rect x="200" y="35" width="100" height="225" rx="14" fill="#03B26C"/><text x="250" y="25" font-size="22" fill="#037A50">150</text><text x="250" y="288" font-size="16" fill="#4E5968">+50%</text>
+          <rect x="360" y="148" width="100" height="112" rx="14" fill="#F04452"/><text x="410" y="136" font-size="22" fill="#D22030">75</text><text x="410" y="288" font-size="16" fill="#4E5968">−50%</text>
+          <text x="560" y="150" font-size="44" fill="#D22030">−25%</text><text x="560" y="182" font-size="16" fill="#4E5968">평균은 0%인데</text>
+        </g>
+        <path d="M150 180 L190 120" stroke="#B0B8C1" stroke-width="3" marker-end="url(#ah2)"/><path d="M310 120 L350 190" stroke="#B0B8C1" stroke-width="3" marker-end="url(#ah2)"/>
+        <defs><marker id="ah2" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#B0B8C1"/></marker></defs>
+      </svg>
+    </div>
+    <div class="col">
+      <div class="card"><p class="mute" style="font-size:16px">덜 흔들려도 마찬가지 <span class="chip w">설명용</span></p><p style="font-size:20px;margin-top:4px">+20% → −20% = <b class="neg">96</b> (−4%)</p></div>
+      <div class="card"><h3><img class="ic" data-ic="shield" alt="">그래서 변액에서는</h3><ul style="font-size:17px"><li>나눠 사기(코스트 에버리지)</li><li>한 바구니에 몰지 않기(분산)</li><li>비율 되돌리기(리밸런싱)</li></ul></div>
+      <div class="easy"><b>쉬운 말</b> 「반 토막 나면 두 배가 돼야 본전이에요.」</div>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:13 · 3분]</b> 질문으로 엽니다 — <b>「100만원이 50% 올랐다가 50% 내리면 얼마일까요?」</b> 대부분 100이라고 답합니다. 75입니다. 이 한 장이 1부 ⑤장의 리밸런싱 · 분산이 왜 필요한지를 고객 머리에 남깁니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀</div>
+  <h2>비밀⑤ 「누적 871%」 옆에는 늘 <span class="neg">「3개월 −19%」</span>가 있습니다</h2>
+  <p class="lead">같은 달 소식지에 함께 실린 숫자들입니다. 긴 기간은 크고, 짧은 기간은 아픕니다.</p>
+  <div class="body">
+    <div class="card col" style="border-top:8px solid var(--pos)">
+      <h3><img class="ic lg" data-ic="chart" alt="">긴 기간</h3>
+      <p>신한라이프 인덱스주식형Ⅱ<br><b class="pos" style="font-size:30px">설정 이후 누적 871%</b><br><span class="hint">2026.10.12 기준</span></p>
+      <p style="margin-top:10px">메트라이프 미국주식형<br><b class="pos" style="font-size:30px">10년 354.0%</b><br><span class="hint">2026.09.15 생보협회 기준</span></p>
+    </div>
+    <div class="card col" style="border-top:8px solid var(--neg)">
+      <h3><img class="ic lg" data-ic="warn" alt="">짧은 기간</h3>
+      <p>IBK연금보험 국내주식형 펀드<br><b class="neg" style="font-size:30px">3개월 −18.95% ~ −20.15%</b><br><span class="hint">2026.09.01 기준</span></p>
+      <p style="margin-top:10px">각 소식지가 스스로 적어 둔 문장 —<br><b>「과거 수익률은 미래 수익을 보장하지 않습니다」</b></p>
+    </div>
+    <div class="col" style="flex:.8">
+      <div class="quote" style="font-size:22px">그래서 변액은<br>오래 · 나눠서 · 안 깨고.</div>
+      <div class="easy"><b>쉬운 말</b> 「멀리서 보면 오르막인데, 가까이서 보면 계단이 있어요. 계단에서 내리시면 안 돼요.」</div>
+    </div>
+  </div>
+  <p class="src">출처 · 신한라이프 · 메트라이프생명 · IBK연금보험 2026년 11월 소식지(APEX 월간 상품 인사이트)</p>
+  <aside class="note"><b>[Ⅱ 0:16 · 3분]</b> 871%를 「이만큼 벌어요」로 쓰면 과장 광고이고, 「오래 둔 사람이 이만큼 가졌고, 그 사이에 −19% 같은 계단이 있었다」로 쓰면 교육입니다. <b>두 숫자를 언제나 같이</b> 보여 주십시오.</aside>
+</section>
+
+<section class="s" data-part="Ⓐ 수익의 비밀">
+  <div class="kick">Ⓐ 금리와 수익의 비밀</div>
+  <h2>비밀⑥ 헷갈리면 안 되는 숫자 셋 — <span class="blue">공시이율 · 투자수익률 · 보증이율</span></h2>
+  <div class="body" style="flex-direction:column;gap:14px;margin-top:20px">
+    <table class="t">
+      <thead><tr><th></th><th>누가 정하나</th><th>바뀌나</th><th>바닥</th><th>어디에 쓰나</th></tr></thead>
+      <tbody>
+        <tr><th>공시이율</th><td>보험사가 시장 금리를 보고</td><td>달마다</td><td>최저보증이율</td><td>금리형 저축 · 연금, 변액의 연금 개시 뒤 계산</td></tr>
+        <tr><th>투자수익률</th><td>펀드 실적</td><td>날마다</td><td><b class="neg">없음</b></td><td>변액의 적립금 · 해약환급금</td></tr>
+        <tr><th>보증이율<br><span class="hint">(단리 7% · 8%)</span></th><td>약관</td><td>안 바뀜</td><td>—</td><td><b>연금기준금액 계산</b>에만 · 해지금 아님</td></tr>
+      </tbody>
+    </table>
+    <div class="card" style="display:flex;gap:16px;align-items:center">
+      <img class="ic lg" data-ic="bulb" alt="">
+      <p>제안서의 「2.5% · 3.75% · −1%」는 회사가 보여 주는 <b>가정</b>입니다. <b>세 줄을 다</b> 보여 주고, 제일 나쁜 줄부터 읽어 드립니다.</p>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:19 · 3분]</b> Ⓐ를 닫는 표입니다. 고객 앞에서 숫자 하나를 말할 때마다 「이건 셋 중 무엇인가」를 스스로 묻습니다. <b>제일 나쁜 가정부터 읽어 드리는 습관</b> — 그 한 가지가 3년 뒤의 민원을 없앱니다.</aside>
+</section>
+
+<!-- Ⓑ 시중 상품 지도 -->
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도 <span class="min">25분</span></div>
+  <h2>크게 두 갈래 — <span class="blue">바닥을 사는 그릇</span>과 <span class="pos">크게 키우는 그릇</span></h2>
+  <p class="lead">2026년 11 · 12월 소식지에 실린 변액연금 9종</p>
+  <div class="body">
+    <div class="card col" style="border-top:8px solid var(--blue)">
+      <h3><img class="ic lg" data-ic="shield" alt="">연금액 보증형 — 「받을 연금의 바닥」</h3>
+      <ul>
+        <li><b>iM 스타트 · 마스터 · 트래블PRO</b> — 나이대별 셋, 단리 7%</li>
+        <li><b>IBK 연금액 평생보증</b> — 단리 8% 20년, 이후 5%</li>
+        <li><b>KDB 더!행복드림</b> — 단리 7% 20년, 이후 6%</li>
+      </ul>
+      <p class="hint" style="margin-top:auto">펀드가 나빠도 연금액은 정해짐 · 해지하면 적립금만</p>
+    </div>
+    <div class="card col" style="border-top:8px solid var(--pos)">
+      <h3><img class="ic lg" data-ic="seedling" alt="">미보증 · 적립형 — 「오래 크게」</h3>
+      <ul>
+        <li><b>미래에셋 연금액강화형</b> — 유지하면 28.2% 가산</li>
+        <li><b>IBK 평생든든</b> — 펀드 최소 편입 비율 없음</li>
+        <li><b>신한 ONE더드림</b> — 주식 100% · 퇴직 직후 집중 수령</li>
+        <li><b>iM 마이솔루션AI</b> — AI가 고른 핵심 펀드 10</li>
+        <li><b>메트라이프 동행Plus</b> — 주식형 100% 가능</li>
+      </ul>
+      <p class="hint" style="margin-top:auto">바닥 없음 · 대신 오래 두면 키울 힘이 큼</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;padding:16px 22px;display:flex;gap:14px;align-items:center"><span class="chip w">곧 나옴</span><p style="font-size:17px">AIA생명 변액연금 — 2027.01.02 출시 예정 안내(이번 달 판매 상품 아님). 나오면 뒤의 「읽는 법 일곱」으로 읽습니다.</p></div>
+  <p class="src">출처 · iM라이프 · IBK연금보험 · KDB생명 · 미래에셋생명 · 신한라이프 · 메트라이프생명 · AIA생명 2026년 11 · 12월 소식지(APEX 월간 상품 인사이트)</p>
+  <aside class="note"><b>[Ⅱ 0:22 · 3분]</b> 상품 이름보다 <b>갈래</b>를 먼저 외우게 합니다. 고객이 「○○ 변액 어때요?」라고 물으면 첫 대답은 언제나 같습니다 — <b>「그건 바닥을 사는 쪽이에요, 아니면 키우는 쪽이에요?」</b> ⚠ 이 목록은 소식지에 실린 것만입니다. 시중 전체가 아닙니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도</div>
+  <h2>보증형 다섯 — <span class="blue">「단리 몇 %」보다 먼저 볼 칸</span>은 해지와 비용</h2>
+  <div class="body" style="margin-top:18px">
+    <table class="t sm">
+      <thead><tr><th>상품</th><th>가입</th><th>연금기준금액 보증</th><th>복리로 바꾸면</th><th>깨면 (2.5% 가정)</th><th>보증비용</th><th>소식지 예시 (세전)</th></tr></thead>
+      <tbody>
+        <tr><th>iM 스타트PRO</th><td>0~30세</td><td>단리 7% 최대 40년 → 5%</td><td>3.31~3.82%</td><td>10년 77.2%</td><td>연 0.05% 등</td><td>20세 · 월 30만 · 10년납 → 60세부터 평생 연 816만원</td></tr>
+        <tr><th>iM 마스터PRO</th><td>31~50세</td><td>단리 7% 최대 30년 → 5%</td><td>4.10~4.43%</td><td>10년 62.6% · 25년 51.5%</td><td>연 0.5%</td><td>40세 · 월 30만 · 10년납 → 65세부터 평생 연 559만원</td></tr>
+        <tr><th>iM 트래블PRO</th><td>51~70세</td><td>단리 7% 최대 20년 → 5%</td><td>4.74~5.13%</td><td><b class="neg">10년 48.7% · 20년 0%</b></td><td><b class="neg">개시 전 연 2.00%</b></td><td>51세 · 월 50만 · 5년납 → 66세부터 평생 연 298만원</td></tr>
+        <tr><th>IBK 연금액 평생보증</th><td class="mute">소식지에 없음</td><td>단리 8% 20년 → 5%</td><td class="mute">소식지에 없음</td><td>최저보증 없음</td><td class="mute">약관 확인</td><td>40세 · 월 100만 · 10년납 → 65세부터 연 1,605만원</td></tr>
+        <tr><th>KDB 더!행복드림</th><td class="mute">소식지에 없음</td><td>단리 7% 20년 → 6%</td><td>4.32% (대표계약)</td><td>최저보증 없음</td><td class="mute">소식지에 없음</td><td>15세 · 월 150만 · 20년납 → 65세부터 연 8,590만원</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="easy" style="margin-top:14px"><b>읽는 법</b> 늦게 가입할수록 「복리로 바꾸면」은 높아 보이지만, <b>보증비용과 해지 손실도 커집니다</b>(트래블PRO 연 2.00% · 20년 0%). 숫자 하나만 보고 고르지 않습니다.</div>
+  <p class="src">출처 · iM라이프 · IBK연금보험 · KDB생명 2026년 11월 소식지(APEX 월간 상품 인사이트). 「소식지에 없음」 칸은 상품설명서 · 약관으로 채웁니다 — 여기서 짐작해 적지 않았습니다.</p>
+  <aside class="note"><b>[Ⅱ 0:25 · 5분]</b> 표를 왼쪽에서 오른쪽으로 읽지 말고 <b>「깨면」 · 「보증비용」 칸부터</b> 읽게 합니다. 특히 트래블PRO — 51세 이후에도 평생 연금액을 확정할 수 있는 귀한 그릇이지만, 연금 개시 전 보증비용이 연 2.00%이고 2.5% 가정 20년 해약환급률이 0%입니다. <b>「반드시 연금으로 받으실 돈만」</b>이 판매 조건입니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도</div>
+  <h2>미보증형 다섯 — <span class="pos">무엇이 다른가</span>와 <span class="neg">나쁜 가정의 줄</span></h2>
+  <div class="body" style="margin-top:18px">
+    <table class="t sm">
+      <thead><tr><th>상품</th><th>무엇이 다른가</th><th>깨면 (소식지 가정별 해약환급률)</th><th>꼭 같이 볼 것</th></tr></thead>
+      <tbody>
+        <tr><th>미래에셋 연금액강화형</th><td>유지하면 총 기본보험료의 28.2% 가산(월납 · 납입완료 시점 + 그 뒤 5년) · 펀드 72종 · 주식 최대 100% · 조기집중 연금</td><td>3.75%: 5년 85.0% · 10년 102.2% · 20년 174.3%<br><span class="hint">40세 · 월 100만 · 10년납</span></td><td>조기집중형은 84세부터 월 38만원으로 줄어듦</td></tr>
+        <tr><th>IBK 평생든든</th><td>펀드 최소 편입 비율 없음 · 18종(자산배분 + AI · 반도체 · 로봇 등 테마)</td><td>2.5%: 10년 103.3% · 25년 145.2%<br><b class="neg">−2.5%: 10년 80.5% · 25년 52.8%</b><br><span class="hint">월 30만 · 10년납</span></td><td>1년에 깨면 65~68%</td></tr>
+        <tr><th>iM 마이솔루션AI</th><td>AI 기반 핵심 펀드 10 · 유지보너스(적립형: 납입 종료 뒤 10.0%, 5년 뒤 3.0%)</td><td>2.5%: 10년 103.0% · 20년 132.3%<br><b class="neg">−2.5%: 20년 64.4%</b><br><span class="hint">40세 · 월 30만 · 10년납</span></td><td>연금 개시 때 적립액 바닥(GMAB) 없음</td></tr>
+        <tr><th>신한 ONE더드림</th><td>주식 최대 100% · 퇴직 직후 200~500% 집중 수령 · 목표수익 닿으면 MMF로 자동 이전 · Stop&amp;Go</td><td class="mute">소식지에 환급률 없음</td><td>월납 30만원 이상 · 일시납 1,500만~5억원</td></tr>
+        <tr><th>메트라이프 동행Plus</th><td>주식형 펀드 100% 가능 · 미국주식형 장기 성과 표기</td><td class="mute">소식지에 없음</td><td>가입 나이 · 사업비는 상품설명서로</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">출처 · 미래에셋생명 · IBK연금보험 · iM라이프 · 신한라이프 · 메트라이프생명 2026년 11 · 12월 소식지(APEX 월간 상품 인사이트). 가정 수익률 · 세전 예시입니다.</p>
+  <aside class="note"><b>[Ⅱ 0:30 · 5분]</b> 미보증형을 설명할 때는 <b>빨간 줄(−2.5% 가정)을 먼저</b> 읽어 드립니다 — 「시장이 계속 나쁘면 20년 뒤 낸 돈의 64% 정도일 수도 있어요.」 그 다음에 3.75% 줄을 읽습니다. 순서를 바꾸면 같은 숫자도 과장이 됩니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도</div>
+  <h2>같은 「월 30만원 · 10년납」, <span class="blue">해지 통장</span>은 이렇게 다릅니다</h2>
+  <p class="lead">투자수익률 2.5% 가정 해약환급률 — 보증형은 낮고, 미보증형은 시간이 갈수록 큽니다.</p>
+  <div class="body">
+    <div class="card col" id="barsSurr" style="flex:1.5;justify-content:center"></div>
+    <div class="col">
+      <div class="card"><h3><img class="ic" data-ic="shield" alt="">보증형이 낮은 이유</h3><p>그 돈이 <b>연금액 바닥(연 559만원, −1%여도 같음)</b>을 사는 데 쓰였기 때문. 나쁜 게 아니라 <b>역할이 다른</b> 것.</p></div>
+      <div class="easy"><b>쉬운 말</b> 「연금으로만 받으실 돈은 왼쪽, 키우다가 필요하면 꺼낼 수도 있는 돈은 오른쪽이에요.」</div>
+    </div>
+  </div>
+  <p class="src">출처 · iM라이프 · IBK연금보험 2026년 11월 소식지. 회사 · 나이 조건이 조금씩 다른 예시라 <b>구조 차이만</b> 봅니다(마스터PRO · 마이솔루션AI 40세 남 · 평생든든 남 · 나이 표기 없음).</p>
+  <aside class="note"><b>[Ⅱ 0:35 · 3분]</b> 이 그림 한 장으로 「보증형이 좋아요, 미보증형이 좋아요?」라는 질문이 사라집니다. <b>답은 「그 돈의 역할이 뭐예요?」</b>입니다. 그리고 바로 Ⓒ장의 「둘로 나눠 담기」로 이어집니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도</div>
+  <h2>상품별로 이렇게 팝니다 — <span class="blue">이런 분께 · 이 한 문장 · 꼭 같이</span></h2>
+  <div class="body" style="margin-top:16px">
+    <table class="t sm">
+      <thead><tr><th>상품</th><th>이런 분께</th><th>이 한 문장</th><th>꼭 같이 말할 것</th></tr></thead>
+      <tbody>
+        <tr><th>iM PRO 3종</th><td>시장과 상관없이 받을 연금을 정해 두고 싶은 분 — 나이대로 골라 드림</td><td>「펀드가 나빠도 받으실 연금 금액은 미리 정해져요.」</td><td>7%는 단리 · 연금 계산용 · 깨면 적립금</td></tr>
+        <tr><th>IBK 연금액 평생보증</th><td>30~40대 · 연금액 바닥을 원하는 분</td><td>「20년 동안 연금 계산 기준이 단리 8%로 쌓여요.」</td><td>8% · 5%는 수익률 보장 아님 · 산식은 약관</td></tr>
+        <tr><th>KDB 더!행복드림</th><td>처음 연금 · 자녀 연금</td><td>「연금 시작할 때 일부를 먼저 목돈으로 받을 수도 있어요(선지급행복자금).」</td><td>중도인출 · 감액 · 선지급하면 최저연금액이 줄어듦</td></tr>
+        <tr><th>미래에셋 연금액강화형</th><td>10년 꾸준히 넣을 수 있고 주식 거부감이 적은 분</td><td>「끝까지 가시면 낸 기본보험료의 28.2%를 얹어 줘요.」</td><td>5년에 깨면 85% · 84세부터 연금이 줄어드는 형태</td></tr>
+        <tr><th>IBK 평생든든</th><td>스스로 비율을 정하고 싶은 적극 투자형</td><td>「주식 비율을 제한 없이 고르실 수 있어요.」</td><td>3개월 −19%대도 있었음 · −2.5% 가정 줄</td></tr>
+        <tr><th>신한 ONE더드림</th><td>퇴직부터 국민연금까지 공백이 있는 분</td><td>「공백 기간에 연금을 2~5배로 몰아 받게 정할 수 있어요.」</td><td>871%는 과거 · 최소 월 30만원</td></tr>
+        <tr><th>iM 마이솔루션AI</th><td>펀드 고르기가 어려운 분</td><td>「핵심 펀드 열 개를 AI가 골라 둔 연금이에요.」</td><td>바닥(GMAB) 없음 · −2.5% 가정 20년 64.4%</td></tr>
+        <tr><th>메트라이프 동행Plus</th><td>오래 두고 주식 비중을 높이고 싶은 분</td><td>「주식형으로 100% 담을 수 있어요.」</td><td>조건은 상품설명서 확인 · 기존 계약 인출 · 대출로 내게 하지 않음</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:38 · 5분]</b> 「한 문장」은 장점, 「꼭 같이」는 그 장점의 그림자입니다. <b>둘은 언제나 한 호흡에</b> 말합니다. 맨 끝 줄의 「기존 계약 인출 · 대출로 보험료 내게 하지 않음」은 메트라이프 소식지에 적힌 금지 사항입니다 — 어느 상품에나 같습니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓑ 시중 상품">
+  <div class="kick">Ⓑ 지금 시중 변액연금 지도</div>
+  <h2>어떤 신상품이 와도 — <span class="blue">읽는 법 일곱</span></h2>
+  <div class="body" style="flex-wrap:wrap;gap:12px;margin-top:20px">
+    <div class="card step" style="flex:1 1 46%"><span class="n">1</span><div><h3>보증 대상이 무엇인가</h3><p>적립금인가, 연금액(기준금액)인가, 사망금인가.</p></div></div>
+    <div class="card step" style="flex:1 1 46%"><span class="n">2</span><div><h3>단리인가 복리인가</h3><p>단리면 「복리로 바꾸면」을 찾는다. 없으면 묻는다.</p></div></div>
+    <div class="card step" style="flex:1 1 46%"><span class="n">3</span><div><h3>보증비용이 연 몇 %인가</h3><p>연금 개시 전 · 후가 다를 수 있다.</p></div></div>
+    <div class="card step" style="flex:1 1 46%"><span class="n">4</span><div><h3>해약환급률 세 줄</h3><p>나쁜 가정 · 기본 · 좋은 가정 — 10년 · 20년.</p></div></div>
+    <div class="card step" style="flex:1 1 46%"><span class="n">5</span><div><h3>보너스의 조건</h3><p>얼마를, 언제, 무엇을 지켜야 주나.</p></div></div>
+    <div class="card step" style="flex:1 1 46%"><span class="n">6</span><div><h3>최소 금액 · 추가납입 · 납입 중지</h3><p>소득이 흔들려도 끝까지 갈 수 있나.</p></div></div>
+    <div class="card step" style="flex:1 1 100%"><span class="n">7</span><div><h3>연금 받는 모양</h3><p>평생 같은 금액인가, 앞에 많이 받고 뒤에 줄어드는가(조기집중 · 집중 수령).</p></div></div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:43 · 4분]</b> 다음 달 AIA 변액연금(2027.01.02 출시 예정)이 오면 이 일곱 칸을 채워 보는 것이 숙제입니다. <b>일곱 칸을 못 채우면 그 상품은 아직 팔지 않습니다.</b> 빈칸은 상품설명서 · 약관 · 회사 교육으로 채웁니다.</aside>
+</section>
+
+<!-- Ⓒ 상황별 · 금액별 -->
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계 <span class="min">25분</span></div>
+  <h2>큰 계약은 「많이」가 아니라 <span class="blue">「끝까지 갈 수 있는 만큼」</span></h2>
+  <p class="lead">변액에서 계약이 깨지는 가장 큰 이유는 시장이 아니라 「처음부터 무리한 금액」입니다.</p>
+  <div class="body">
+    <div class="col">
+      <div class="card step"><span class="n">1</span><div><h3>부족한 만큼을 고객이 스스로 센다</h3><p>은퇴 뒤 필요 − 국민연금 · 퇴직연금 = 빈칸</p></div></div>
+      <div class="card step"><span class="n">2</span><div><h3>비상금 · 보장 · 연금계좌가 먼저</h3><p>연금계좌 세액공제 한도를 먼저 채우는지부터 묻는다</p></div></div>
+      <div class="card step"><span class="n">3</span><div><h3>기본은 편한 만큼, 여유는 나중에</h3><p>추가납입 · 납입 일시중지 기능을 상품에서 확인</p></div></div>
+    </div>
+    <div class="col">
+      <div class="card" style="background:var(--blueL)"><h3><img class="ic" data-ic="check" alt="">서명 전 반드시</h3><ul style="font-size:17px"><li>변액보험 <b>적합성 · 적정성 진단</b> (소식지마다 「필수」로 적힘)</li><li>해약환급 표 세 줄을 <b>같이</b> 보기</li><li>비과세는 <b>요건 충족 시</b> — 요건은 세무 전문가와</li></ul></div>
+      <div class="card" style="background:var(--negL)"><h3><img class="ic" data-ic="cross" alt="">하지 않는 것</h3><p class="neg" style="font-weight:700">기존 계약에서 중도인출 · 약관대출을 해 새 보험료를 내게 하기</p></div>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 0:47 · 3분]</b> 「높은 계약」의 진짜 정의는 <b>10년 뒤에도 살아 있는 높은 계약</b>입니다. 금액을 정하는 사람은 우리가 아니라 고객이고, 우리는 고객이 스스로 빈칸을 세도록 돕습니다. 다음 장이 그 빈칸 계산입니다. ⚠ 연금계좌 세액공제 한도 숫자는 적지 않았습니다(2번).</aside>
+</section>
+
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계</div>
+  <h2>금액은 이렇게 정합니다 — <span class="blue">고객과 같이 채우는 네 칸</span></h2>
+  <div class="body">
+    <div class="col" style="flex:1.1">
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><p class="hint">① 은퇴 뒤 한 달 필요</p><div class="big" style="font-size:40px">300만원</div></div>
+        <div><p class="hint">② 국민연금 예상 (조회)</p><div class="big" style="font-size:40px">90만원</div></div>
+        <div><p class="hint">③ 퇴직연금 · 개인연금</p><div class="big" style="font-size:40px">60만원</div></div>
+        <div><p class="hint">④ 빈칸 = ① − ② − ③</p><div class="big neg" style="font-size:40px">150만원</div></div>
+      </div>
+      <p class="hint">숫자는 설명용 가정 — 상담에서는 고객이 조회하고 말한 값으로 채웁니다.</p>
+      <div class="easy"><b>쉬운 말</b> 「한 달에 150만원이 비네요. 이걸 지금부터 몇 개로 나눠서 채워 볼까요?」</div>
+    </div>
+    <div class="card col" style="flex:1">
+      <h3><img class="ic" data-ic="bars" alt="">소식지 예시로 보는 「월 얼마면 연금 얼마」</h3>
+      <table class="t sm" style="margin-top:4px">
+        <thead><tr><th>넣는 돈</th><th>받는 연금 (세전)</th></tr></thead>
+        <tbody>
+          <tr><td>월 30만 · 10년납<br><span class="hint">40세 · 마스터PRO</span></td><td>65세부터 평생 연 559만원<br><b>≈ 월 47만원</b></td></tr>
+          <tr><td>월 100만 · 10년납<br><span class="hint">40세 · IBK 평생보증</span></td><td>65세부터 연 1,605만원<br><b>≈ 월 134만원</b></td></tr>
+          <tr><td>월 100만 · 10년납<br><span class="hint">40세 · 미래에셋 · 3.75% 가정</span></td><td>65~83세 월 116만원<br><span class="neg">84세부터 월 38만원</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="src">출처 · iM라이프 · IBK연금보험 · 미래에셋생명 2026년 11 · 12월 소식지. 회사마다 가정 · 연금 형태가 달라 단순 비교는 하지 않습니다.</p>
+  <aside class="note"><b>[Ⅱ 0:50 · 4분]</b> 빈칸 150만원을 한 계약으로 다 메우려 하면 무리가 됩니다. <b>「월 30만원이면 연금이 월 47만원쯤 — 빈칸의 3분의 1이네요. 나머지는 어떻게 할까요?」</b> 이 질문이 금액을 키웁니다. 우리가 「100만원 하세요」라고 하지 않아도, 고객이 빈칸을 보고 스스로 올립니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계</div>
+  <h2>금액별 사다리 — <span class="blue">금액이 커질수록 「나눠 담기」</span></h2>
+  <div class="body" style="gap:14px">
+    <div class="card col" style="border-top:8px solid #B0B8C1"><span class="chip g">월 10~30만원</span><h3 style="margin-top:6px">첫 연금 · 습관</h3><p>그릇 하나. 오래 갈 금액으로.</p><p class="hint">최소 금액: 미래에셋 월 10만원 · 신한 월 30만원 이상</p><div class="easy" style="margin-top:auto">「처음엔 부담 없이, 습관부터 만들어요.」</div></div>
+    <div class="card col" style="border-top:8px solid var(--blue)"><span class="chip">월 50만원 안팎</span><h3 style="margin-top:6px">국민연금 + 한 줄</h3><p>연금액 바닥 하나(보증형) 또는 키우는 그릇 하나.</p><p class="hint">빈칸의 몇 분의 1을 채우는지 같이 셈</p><div class="easy" style="margin-top:auto">「국민연금 옆에 월급 한 줄 더 놓는 거예요.」</div></div>
+    <div class="card col" style="border-top:8px solid var(--pos)"><span class="chip p">월 100만원 안팎</span><h3 style="margin-top:6px">둘로 나눠 담기</h3><p><b>바닥(보증형) + 성장(미보증형)</b> — 반반 또는 성향대로.</p><p class="hint">한쪽이 흔들려도 다른 쪽이 받쳐 줌</p><div class="easy" style="margin-top:auto">「한 바구니에 다 안 담아요. 지키는 것 반, 키우는 것 반.」</div></div>
+    <div class="card col" style="border-top:8px solid var(--warn)"><span class="chip w">월 150만원~ · 일시납</span><h3 style="margin-top:6px">세무 확인 · 분산 먼저</h3><p>비과세 요건을 세무 전문가와 먼저 보고, 그릇 · 회사를 나눔.</p><p class="hint">일시납: 신한 1,500만~5억원 · 거치형 유지보너스(마이솔루션AI 3.2%씩 3년)</p><div class="easy" style="margin-top:auto">「큰돈일수록 한 곳에 안 두는 게 제일 안전해요.」</div></div>
+  </div>
+  <div class="card" style="margin-top:14px;padding:14px 20px;background:var(--warnL)"><p class="warn" style="font-weight:700;font-size:17px">⚠ 저축성보험 보험차익 비과세 한도를 줄이는 시행령 개정이 「검토 중」이라는 기사가 12월 소식지에 실렸습니다 — 확정이 아닙니다. 「곧 바뀌니 서두르세요」로 쓰지 않습니다. 요건은 계약하는 그때의 시행령으로 세무 전문가와 확인합니다.</p></div>
+  <p class="src">출처 · 미래에셋생명 · 신한라이프 · iM라이프 2026년 11 · 12월 소식지 · AIA생명 2026년 12월 소식지(이슈 브리핑)</p>
+  <aside class="note"><b>[Ⅱ 0:54 · 5분]</b> 금액이 커질수록 계약을 <b>하나로 키우지 않고 둘로 나눕니다</b> — 이것이 큰 계약을 받는 가장 정직한 방법입니다. 고객의 불안(한 곳에 다 넣었다가 잘못되면?)을 구조가 먼저 풀어 주기 때문입니다. ⚠ 비과세 한도 개정 기사 — 검토 단계입니다. 절판 마케팅에 쓰면 그 자체가 불완전판매 소지가 됩니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계</div>
+  <h2>여섯 고객 ① — <span class="blue">자녀 · 30대 첫 연금 · 40대 정점</span></h2>
+  <div class="body persona" style="gap:14px;margin-top:18px">
+    <div class="card col"><img class="ic" data-ic="seedling" alt=""><h3>자녀 연금 (0~30세)</h3><p class="hint">부모 · 사회초년생</p><p><b>그릇</b> iM 스타트PRO · KDB 더!행복드림</p><p><b>예시</b> 20세 · 월 30만 · 10년납 → 60세부터 평생 연 816만원 (스타트PRO)</p><p><b>그림자</b> 2.5% 가정 10년 해약환급률 77.2%</p><div class="bubble me" style="margin-top:auto;font-size:16px">「자녀분 이름으로 따로 모아 주시는 돈 있으세요? 평생 월급 하나를 미리 만들어 주는 방법도 있어요.」</div></div>
+    <div class="card col"><img class="ic" data-ic="house" alt=""><h3>30대 · 첫 연금</h3><p class="hint">맞벌이 · 지출 많은 시기</p><p><b>순서</b> 비상금 → 연금계좌 → 그 다음 변액</p><p><b>그릇</b> 미보증형 하나, 작게 · 오래 (월 10~30만원)</p><p><b>그림자</b> 1년에 깨면 65~68%(평생든든)</p><div class="bubble me" style="margin-top:auto;font-size:16px">「지금 제일 큰 무기는 시간이에요. 금액보다 오래 가는 게 중요해서요, 한 달에 얼마면 편하실까요?」</div></div>
+    <div class="card col"><img class="ic" data-ic="office" alt=""><h3>40대 · 소득 정점</h3><p class="hint">수입이 지출보다 많은 시기</p><p><b>그릇</b> 둘로 나눠 담기 — 보증형(마스터PRO · IBK 평생보증) + 미보증형</p><p><b>예시</b> 40세 · 월 30만 · 10년납 → 65세부터 평생 연 559만원(마스터PRO)</p><p><b>그림자</b> 보증형은 깨면 10년 62.6%</p><div class="bubble me" style="margin-top:auto;font-size:16px">「국민연금 예상액 조회해 보셨어요? 빈칸을 같이 세 보고, 지키는 쪽과 키우는 쪽으로 나눠 볼까요?」</div></div>
+  </div>
+  <p class="src">출처 · iM라이프 · IBK연금보험 2026년 11 · 12월 소식지 · 세전 예시</p>
+  <aside class="note"><b>[Ⅱ 0:59 · 5분]</b> 같은 변액이라도 <b>순서</b>가 다릅니다. 30대에게 변액부터 권하면 3년 안에 깨집니다 — 비상금 · 연금계좌가 먼저입니다. 40대는 소득이 가장 큰 시기라 금액을 키울 수 있는 유일한 때이고, 그래서 「둘로 나눠 담기」가 가장 잘 맞습니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계</div>
+  <h2>여섯 고객 ② — <span class="blue">50대 퇴직 앞 · 자영업 · 목돈</span></h2>
+  <div class="body persona" style="gap:14px;margin-top:18px">
+    <div class="card col"><img class="ic" data-ic="hourglass" alt=""><h3>50대 · 퇴직 앞둔 분</h3><p class="hint">국민연금까지 공백</p><p><b>그릇</b> iM 트래블PRO(51~70세) · 신한 ONE더드림(집중 수령)</p><p><b>예시</b> 51세 · 월 50만 · 5년납 → 66세부터 평생 연 298만원</p><p><b>그림자</b> 개시 전 보증비용 연 2.00% · 2.5% 가정 20년 0%</p><div class="bubble me" style="margin-top:auto;font-size:16px">「회사 그만두시고 국민연금 나오기 전까지 몇 년이 비는지 같이 세 보셨어요?」</div></div>
+    <div class="card col"><img class="ic" data-ic="puzzle" alt=""><h3>자영업 · 사업자</h3><p class="hint">퇴직금 없음 · 소득이 들쭉날쭉</p><p><b>그릇</b> 기본은 낮게 + 납입 일시중지 · 연장 · 추가납입이 되는 상품(미래에셋 등)</p><p><b>핵심</b> 좋은 달엔 추가납입, 힘든 달엔 쉬어 가기</p><p><b>그림자</b> 쉬는 동안에도 비용은 빠짐 — 약관 확인</p><div class="bubble me" style="margin-top:auto;font-size:16px">「매출 좋은 달이랑 힘든 달 차이가 크시죠? 기본은 작게 두고 좋은 달에 더 넣는 방식은 어떠세요?」</div></div>
+    <div class="card col"><img class="ic" data-ic="money" alt=""><h3>목돈 · 일시납</h3><p class="hint">퇴직금 일부 · 예금 만기</p><p><b>그릇</b> 일시납 · 거치형 (신한 1,500만~5억 · 미래에셋 · 마이솔루션AI 거치형)</p><p><b>순서</b> 비과세 요건 세무 확인 → 쓸 돈 · 남길 돈 나누기 → 그릇 나누기</p><p><b>그림자</b> 한 번에 넣어 나눠 사기 효과 없음 — 리밸런싱이 더 중요</p><div class="bubble me" style="margin-top:auto;font-size:16px">「이 돈 중에 10년 넘게 안 쓰셔도 되는 몫이 얼마쯤일까요? 그 몫만 따로 떼어 볼게요.」</div></div>
+  </div>
+  <p class="src">출처 · iM라이프 · 신한라이프 · 미래에셋생명 2026년 11 · 12월 소식지 · 세전 예시</p>
+  <aside class="note"><b>[Ⅱ 1:04 · 4분]</b> 목돈 고객이 가장 큰 계약입니다. 그래서 가장 조심합니다 — <b>「전부」가 아니라 「안 쓸 몫」만</b>. 그 질문 하나가 고객에게 「이 사람은 내 돈을 다 가져가려는 사람이 아니구나」를 알려 주고, 역설적으로 금액이 커집니다. 일시납은 한 번에 들어가니 코스트 에버리지가 없다는 것도 꼭 말합니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓒ 상황·금액별">
+  <div class="kick">Ⓒ 상황별 · 금액별 설계</div>
+  <h2>금액을 키우는 정직한 화법 다섯 — <span class="blue">올리는 질문보다 낮추는 질문</span></h2>
+  <div class="body tight" style="flex-direction:column;gap:10px">
+    <div class="card step"><span class="n">1</span><div><h3>「얼마 넣으실래요?」 대신</h3><p>「은퇴하시면 한 달에 얼마 있어야 마음이 편하실 것 같으세요?」</p></div></div>
+    <div class="card step"><span class="n">2</span><div><h3>빈칸을 고객이 센다</h3><p>「국민연금이랑 퇴직연금 빼면 한 달에 얼마가 비네요. 이 중에 얼마를 지금부터 채워 볼까요?」</p></div></div>
+    <div class="card step"><span class="n">3</span><div><h3>나눠서 불안을 줄인다</h3><p>「한 번에 다 하지 마시고, 지키는 것과 키우는 것 둘로 나눠 볼까요?」</p></div></div>
+    <div class="card step"><span class="n">4</span><div><h3>부담을 나눈다</h3><p>「기본은 편한 만큼만 하시고, 여유 있는 달엔 더 넣는 방법도 있어요(추가납입 — 상품마다 달라요).」</p></div></div>
+    <div class="card step" style="border:2px solid var(--blue)"><span class="n">5</span><div><h3>마지막엔 낮추는 질문</h3><p>「10년 동안 매달 이 금액, 정말 괜찮으실까요? 조금이라도 빠듯하시면 줄여서 시작하셔도 돼요.」</p></div></div>
+  </div>
+  <aside class="note"><b>[Ⅱ 1:08 · 4분]</b> 5번이 핵심입니다. <b>마지막에 금액을 낮춰 주는 설계사를 고객은 믿습니다.</b> 그리고 믿는 설계사에게 고객은 나중에 추가납입 · 두 번째 계약으로 돌아옵니다. 「높은 계약」은 첫 계약 하나가 아니라 그 고객과의 10년 전체의 합입니다.</aside>
+</section>
+
+<!-- Ⓓ 쉬운 화법 -->
+<section class="s" data-part="Ⓓ 쉬운 화법">
+  <div class="kick">Ⓓ 쉬운 화법 <span class="min">17분</span></div>
+  <h2>어려운 말 → <span class="blue">한 문장 비유 사전</span></h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">
+    <div class="card" style="padding:14px 18px"><p><b>변액</b> = 펀드를 담는 <b>계좌</b> — 「바구니가 든 장바구니예요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>채권</b> = <b>차용증</b> — 「빌려주고 이자 받는 종이예요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>72법칙</b> = <b>두 배 시계</b> — 「72를 이자로 나누면 두 배 되는 해예요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>단리 7% 보증</b> = <b>연금 계산 자</b> — 「통장 이자가 아니라 받을 연금을 재는 자예요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>사업비</b> = <b>가게 월세</b> — 「처음에 먼저 나가서 초반엔 남는 게 적어요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>보증비용</b> = <b>안전벨트 값</b> — 「바닥을 받쳐 주는 값이 매달 조금씩 나가요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>코스트 에버리지</b> = <b>세일 날 장보기</b> — 「쌀 때 같은 돈으로 더 많이 담겨요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>리밸런싱</b> = <b>시소 맞추기</b> — 「한쪽이 무거워지면 덜어서 맞춰요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>해약환급금</b> = <b>해지 통장</b> — 「연금 통장이랑 따로예요. 깨면 이쪽만 받아요.」</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>비과세</b> = <b>요건을 지키면 열리는 문</b> — 「조건을 지키시면 세금이 없는 구조예요.」</p></div>
+  </div>
+  <aside class="note"><b>[Ⅱ 1:12 · 3분]</b> 둘씩 짝을 지어 한 사람은 왼쪽 낱말만, 한 사람은 비유로 답하게 1분 연습합니다. <b>비유가 입에서 바로 나오면, 고객 앞에서 전문 용어를 쓸 일이 없습니다.</b></aside>
+</section>
+
+<section class="s" data-part="Ⓓ 쉬운 화법">
+  <div class="kick">Ⓓ 쉬운 화법</div>
+  <h2>상담 일곱 걸음 — <span class="blue">이 순서 그대로</span></h2>
+  <div class="body" style="gap:16px">
+    <div class="col">
+      <div class="bubble me"><span class="who">① 열기</span>오늘은 상품 말씀 안 드릴게요. 노후에 한 달 얼마 있으면 마음 편하실지, 그것부터 여쭤봐도 될까요?</div>
+      <div class="bubble me"><span class="who">② 조회</span>국민연금 예상액, 같이 한번 열어 볼까요? 생각보다 적어서 놀라시는 분이 많더라고요.</div>
+      <div class="bubble me"><span class="who">③ 빈칸</span>그럼 한 달에 얼마가 비는 거네요. 이 빈칸, 지금부터 채우면 훨씬 수월해요.</div>
+      <div class="bubble me"><span class="who">④ 두 배 시계</span>요즘 이자로 돈이 두 배 되려면 몇 년 걸릴까요? 72를 이자로 나눠 보시면 금방 나와요.</div>
+    </div>
+    <div class="col">
+      <div class="bubble me" style="border:2px solid var(--neg)"><span class="who">⑤ 그림자 먼저</span>안 좋은 얘기 먼저 드려도 될까요? 처음 몇 해 안에 깨시면 낸 돈보다 적어요. 원금 보장도 아니고요.</div>
+      <div class="bubble me"><span class="who">⑥ 그릇 고르기</span>이 돈은 꼭 연금으로 받으실 돈이에요, 아니면 키우다가 필요하면 꺼내실 수도 있는 돈이에요?</div>
+      <div class="bubble me"><span class="who">⑦ 금액 · 맺기</span>10년 동안 이 금액, 정말 괜찮으실까요? 빠듯하시면 조금 줄여서 시작하셔도 돼요.</div>
+      <div class="card" style="padding:14px 18px"><p class="hint">⑤번을 빼면 나머지 여섯이 전부 「파는 말」이 됩니다.</p></div>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 1:15 · 5분]</b> 일곱 걸음 모두 <b>질문으로 끝납니다.</b> 우리가 말하는 시간보다 고객이 말하는 시간이 길어야 합니다. ④ 두 배 시계 → 1부 ③장, ⑤ 그림자 → Ⓐ 비밀②, ⑥ 그릇 → Ⓑ 지도, ⑦ 금액 → Ⓒ 다섯 화법. 강의 전체가 이 일곱 걸음 안에 들어 있습니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓓ 쉬운 화법">
+  <div class="kick">Ⓓ 쉬운 화법</div>
+  <h2>거절 여덟 — <span class="blue">받아 주고, 묻고, 숫자로</span></h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+    <div class="card" style="padding:14px 18px"><p><b>「원금 손실 나잖아요」</b><br>맞아요, 날 수 있어요. 그래서 연금으로만 받으실 돈은 바닥이 정해진 쪽을 먼저 보여 드리고 싶어요. 어느 쪽이 마음 편하세요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「변액 수익률 별로라던데요」</b><br>혹시 넣으신 돈 대비 몇 %였는지 보셨어요? 매달 넣으면 수익률보다 적게 늘어 보이는 이유가 있어서요, 같이 볼까요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「ETF 사면 되잖아요」</b><br>맞아요, 꾸준히 사 모으실 수 있으면 비용은 ETF가 싸요. 작년에 크게 떨어졌을 때는 어떠셨어요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「사업비 비싸다던데요」</b><br>네, 있어요. 그래서 짧게 두실 돈이면 권하지 않아요. 이 돈은 몇 년쯤 두실 수 있을까요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「연 7% 준다면서요?」</b><br>그건 받을 연금을 계산하는 자예요. 복리로 바꾸면 3~5%대고, 깨시면 적립금만 받으세요. 제가 해지표도 같이 보여 드릴게요.</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「나중에 할게요」</b><br>그럼요. 다만 72를 넣어 보면 시작이 늦어지는 만큼 두 배 될 시간이 줄어요. 언제쯤이면 편하실까요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「금액이 부담돼요」</b><br>그럼 줄여서 시작하세요. 오래 가는 게 금액보다 중요해요. 한 달에 얼마면 편하실까요?</p></div>
+    <div class="card" style="padding:14px 18px"><p><b>「예전에 변액 했다가 손해 봤어요」</b><br>많이 속상하셨겠어요. 혹시 그 계약, 지금 펀드 비율이 어떻게 돼 있는지 같이 봐 드려도 될까요? 살릴 수 있는 계약일 수도 있어요.</p></div>
+  </div>
+  <aside class="note"><b>[Ⅱ 1:20 · 6분]</b> 모든 답이 <b>「맞아요」로 받고 → 질문으로 끝납니다.</b> 반박하지 않습니다. 마지막 거절은 기회입니다 — 실전화법서 16장 「기존 계약을 살리는 화법」으로 이어집니다. 깨라고 하지 말고, 펀드 비율 · 리밸런싱부터 봅니다.</aside>
+</section>
+
+<section class="s" data-part="Ⓓ 쉬운 화법">
+  <div class="kick">Ⓓ 쉬운 화법</div>
+  <h2>맺기 — <span class="blue">고르게 하고, 첫발은 낮게</span></h2>
+  <div class="body">
+    <div class="col">
+      <div class="card"><h3><img class="ic" data-ic="target" alt="">둘 중 하나로 묻는다</h3><p>「연금으로만 받으실 돈이면 바닥이 있는 쪽, 키우고 싶으시면 미보증 쪽 — 어느 쪽이 더 마음에 드세요? 반반도 돼요.」</p></div>
+      <div class="card"><h3><img class="ic" data-ic="seedling" alt="">첫발은 낮게</h3><p>「처음엔 편한 금액으로 시작하시고, 1년 뒤에 같이 다시 봐요. 그때 여유 있으시면 더 넣으시면 돼요.」</p></div>
+      <div class="card"><h3><img class="ic" data-ic="calendar" alt="">관리를 약속한다</h3><p>「해마다 한 번, 펀드 비율이 나이에 맞는지 제가 같이 봐 드릴게요.」</p></div>
+    </div>
+    <div class="card col" style="background:var(--blueL)">
+      <h3><img class="ic lg" data-ic="check" alt="">서명 전 네 가지</h3>
+      <ul>
+        <li>적합성 · 적정성 진단을 했다</li>
+        <li>해약환급 표 세 줄(나쁜 · 기본 · 좋은 가정)을 같이 읽었다</li>
+        <li>보증이 무엇을 지키는지(적립금 · 연금액 · 사망금) 말했다</li>
+        <li>비과세는 <b>요건 충족 시</b> · 요건은 세무 전문가와 확인한다고 말했다</li>
+      </ul>
+      <p class="hint" style="margin-top:auto">보험료 · 보장은 심사 결과에 따릅니다.</p>
+    </div>
+  </div>
+  <aside class="note"><b>[Ⅱ 1:26 · 3분]</b> 클로징은 「하시겠어요?」가 아니라 <b>「어느 쪽이 더 마음에 드세요?」</b>입니다. 그리고 서명 전 네 가지 — 이것을 빠뜨리지 않은 계약은 3년 뒤 환급금을 조회하는 날에도 관계가 남습니다.</aside>
+</section>
+
+<section class="s cover" data-part="마무리">
+  <div class="kick">마무리 — 1부 · 2부</div>
   <div style="display:flex;gap:30px;align-items:center;margin-top:10px">
     <img class="ic xl" data-ic="star" alt="">
     <div>
       <h1 style="font-size:46px">변액은 상품이 아니라 <span class="blue">계좌</span>,<br>비과세는 결론이 아니라 <span class="blue">요건</span>.</h1>
-      <p class="lead" style="font-size:22px">보험은 아플 때의 월급, 연금은 오래 살 때의 월급.</p>
+      <p class="lead" style="font-size:22px">보험은 아플 때의 월급, 연금은 오래 살 때의 월급.<br>큰 계약은 「많이」가 아니라 「끝까지 갈 수 있는 만큼」.</p>
     </div>
   </div>
   <div class="card" style="margin-top:auto;padding:18px 22px">
-    <p style="font-size:14px;line-height:1.6;color:var(--mute)"><b style="color:var(--ink2)">출처</b> · KDI 경제정보센터 「변액보험 도입을 위한 보험업감독규정 개정」(2001) · 기획재정부 시사경제용어사전 「변액보험」 · 경향 위클리 「인플레이션 극복을 위한 보험의 진화」 · 보험개발원 제10회 경험생명표(2024년 1월 발표, 뉴스1 「여성 평균 수명 처음으로 90세 넘어서…남성은 86.3세」 · SBS Biz 보도) · 한국은행 물가안정목표 · Gompertz–Makeham law of mortality · Richmond &amp; Roehner, 「Predictive implications of Gompertz's law」(arXiv:1509.07271) · APEX 자료: 실전화법서 16 · 17장, 돈의 전문가 이해 교육 8장(덱 36–37장)<br>
+    <p style="font-size:14px;line-height:1.6;color:var(--mute)"><b style="color:var(--ink2)">출처</b> · KDI 경제정보센터 「변액보험 도입을 위한 보험업감독규정 개정」(2001) · 기획재정부 시사경제용어사전 「변액보험」 · 경향 위클리 「인플레이션 극복을 위한 보험의 진화」 · 보험개발원 제10회 경험생명표(2024년 1월 발표, 뉴스1 「여성 평균 수명 처음으로 90세 넘어서…남성은 86.3세」 · SBS Biz 보도) · 한국은행 물가안정목표 · Gompertz–Makeham law of mortality · Richmond &amp; Roehner, 「Predictive implications of Gompertz's law」(arXiv:1509.07271) · APEX 자료: 실전화법서 16 · 17장, 돈의 전문가 이해 교육 8장(덱 36–37장) · <b style="color:var(--ink2)">2부 상품 숫자</b> — APEX 월간 상품 인사이트 2026-11 · 12(iM라이프 · IBK연금보험 · KDB생명 · 미래에셋생명 · 신한라이프 · 메트라이프생명 · AIA생명 GA 소식지, 가정 수익률 · 세전 예시)<br>
     「가정 · 설명용」이 붙은 숫자는 미래 수익이 아닙니다. 세금은 요건 충족 시이며, 판단은 세무 전문가와 합니다. 보험료 · 보장은 심사 결과에 따릅니다.</p>
   </div>
-  <aside class="note"><b>[1:29 · 1분]</b> 첫 장의 두 문장으로 닫습니다. 마지막 질문 — <b>「오늘 집에 가서, 내 계약 중 하나를 72법칙으로 재 볼 분?」</b></aside>
+  <aside class="note"><b>[Ⅱ 1:29 · 1분]</b> 첫 장의 두 문장과 2부의 한 문장으로 닫습니다. 마지막 질문 — <b>「오늘 집에 가서, 내 계약 중 하나를 72법칙으로 재 볼 분?」</b></aside>
 </section>
 
 </div></div>
@@ -728,7 +1189,7 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
 
   /* ── 그림 (숫자는 여기서 계산 — 손으로 옮겨 적다 틀리지 않게) ── */
   function hbars(el,title,rows,max,unit){
-    var h=40+rows.length*54, w=640, x0=150, W=w-x0-90;
+    var h=40+rows.length*54, w=640, x0=Math.max(150,Math.max.apply(null,rows.map(function(r){return r.k.length;}))*15+24), W=w-x0-150;
     var s='<svg viewBox="0 0 '+w+' '+h+'" width="100%"><text x="0" y="22" font-size="17" font-weight="800" fill="#333D4B">'+title+'</text>';
     rows.forEach(function(r,i){var y=40+i*54, bw=Math.max(6,Math.min(1,r.v/max)*W);
       s+='<text x="'+(x0-14)+'" y="'+(y+27)+'" text-anchor="end" font-size="17" font-weight="700" fill="#333D4B">'+r.k+'</text>'+
@@ -753,6 +1214,24 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
     {k:'채권70 · 통장 숫자',v:r72(B),lab:f1(r72(B))+'년 ('+f1(B)+'%)',c:'#FE9800',t:'#A35400'},
     {k:'채권70 · 사는 힘',v:r72(B-2),lab:'약 '+Math.round(r72(B-2))+'년 ('+f1(B-2)+'%)',c:'#F04452',t:'#D22030'}],140,'「사는 힘」= 물가 2%를 뺀 실질 수익률');
 
+  hbars(document.getElementById('barsSimple'),'1만원을 30년 두면',[
+    {k:'처음',v:1,lab:'1만원',c:'#B0B8C1'},
+    {k:'단리 7%',v:1+0.07*30,lab:f1(1+0.07*30)+'만원 · 두 배까지 '+f1(100/7)+'년',c:'#FE9800',t:'#A35400'},
+    {k:'복리 7%',v:Math.pow(1.07,30),lab:f1(Math.pow(1.07,30))+'만원 · 두 배까지 약 '+f1(72/7)+'년',c:'#3182F6'},
+    {k:'단리를 복리로',v:1+0.07*30,lab:'연 '+(Math.round((Math.pow(1+0.07*30,1/30)-1)*1000)/10)+'% 복리와 같음',c:'#64A8FF'}],12,'설명용 계산 · 실제 상품은 납입 시점마다 따로 쌓여 소식지의 「복리로 바꾸면」 값이 다릅니다.');
+  (function(){var rm=Math.pow(1.04,1/12)-1,fv=0;for(var m=0;m<120;m++)fv=(fv+30)*(1+rm);var lump=3600*Math.pow(1.04,10);
+    function won(v){return Math.round(v).toLocaleString()+'만원';}
+    hbars(document.getElementById('barsDca'),'3,600만원을 연 4%로 10년 (가정)',[
+      {k:'넣은 돈',v:3600,lab:won(3600),c:'#B0B8C1'},
+      {k:'매달 30만원',v:fv,lab:'약 '+won(fv)+' (+'+f1((fv/3600-1)*100)+'%)',c:'#FE9800',t:'#A35400'},
+      {k:'한 번에',v:lump,lab:'약 '+won(lump)+' (+'+f1((lump/3600-1)*100)+'%)',c:'#3182F6'}],6200,'사업비 · 세금을 넣지 않은 설명용 계산입니다.');})();
+  hbars(document.getElementById('barsSurr'),'해약환급률 (투자수익률 2.5% 가정 · 소식지)',[
+    {k:'마스터PRO 10년',v:62.6,lab:'62.6% · 보증형',c:'#64A8FF',t:'#1B64DA'},
+    {k:'마스터PRO 25년',v:51.5,lab:'51.5%',c:'#64A8FF',t:'#1B64DA'},
+    {k:'마이솔루션AI 10년',v:103.0,lab:'103.0% · 미보증',c:'#03B26C',t:'#037A50'},
+    {k:'마이솔루션AI 20년',v:132.3,lab:'132.3%',c:'#03B26C',t:'#037A50'},
+    {k:'평생든든 10년',v:103.3,lab:'103.3% · 미보증',c:'#03B26C',t:'#037A50'},
+    {k:'평생든든 25년',v:145.2,lab:'145.2%',c:'#03B26C',t:'#037A50'}],175,'100% = 낸 돈 그대로 · 가정 수익률 · 세전');
   function lineChart(el,o){
     var w=720,h=330,L=56,R=20,T=24,B=40,X=function(v){return L+(v-o.x0)/(o.x1-o.x0)*(w-L-R);},Y=function(v){return h-B-(v-o.y0)/(o.y1-o.y0)*(h-T-B);};
     var s='<svg viewBox="0 0 '+w+' '+h+'" width="100%">';
