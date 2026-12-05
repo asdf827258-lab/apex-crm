@@ -310,6 +310,36 @@ APEX_ICON_OF['🏅']='trophy';   APEX_ICON_OF['🆘']='warn';     APEX_ICON_OF['
 APEX_ICON_OF['🔥']='fire';     APEX_ICON_OF['🔁']='turn';     APEX_ICON_OF['♻']='turn';
 APEX_ICON_OF['♻️']='turn';
 
+/* ══ 🙂 <b>자주 쓰는 그림은 이모지로 둡니다</b> (판 X744) ═══════════════
+   사장님 말씀 2026-12-05 — 「<b>자주 쓰는 그림은 이모지로 돌려</b>」.
+   판 X719 에서 색 이모지 654개를 전부 선 그림으로 바꿨는데, 값은 <b>알아보는 속도</b>였습니다.
+   🧠 는 한눈에 읽히는데 선으로 그린 뇌는 한 박자 늦습니다.
+
+   ★ <b>짐작으로 안 골랐습니다.</b> 만들기 걸음 넷 + 자료 칸 여섯을 다 걸어 화면에 실제로
+     선 그림을 세었습니다 — <b>91가지 · 379개</b>. 거기서 <b>7번 이상</b> 서는 것을 끊었습니다
+     (7 과 6 사이에 단층이 있습니다). 열여섯 가지 · <b>188개</b>입니다.
+   ★ <b>화살표·꺾쇠는 뺐습니다</b> — → 27회 · ▾ 20회로 제일 많이 서지만 <b>뜻이 없는 틀</b>이고,
+     이모지 화살표는 줄에 안 맞습니다. 남는 선 그림은 191개입니다.
+   ★ 남은 열여섯은 공교롭게도 거의 <b>담보 뜻 그림</b>입니다(💊 🏥 🩺 ❤️ 🩸 🎗️ 💉 🚗 🕊️ 🦴) —
+     한눈에 읽혀야 값이 가장 큰 자리입니다.
+   ⚠ <b>본체는 손대지 않습니다</b>(사장님 말씀 「본체는 손데지마」). 본체는 ICO_SWAP=false 라
+     이 문 셋이 아예 안 돌고, 바꾸는 길은 icoOpen 을 부르는 보장분석뿐입니다.
+   ⛔ 🔵🟢🟠🔴 는 예전처럼 표에 아예 없습니다 — 뜻을 색으로 나르는 자리입니다.  */
+var ICO_KEEP = {};
+'🎯 ⏱ 💡 💊 🧠 🏥 🩺 ❤ 🩸 📋 🎗 💉 ✏ 🚗 🕊 🦴'
+  .split(' ').forEach(function (e) { ICO_KEEP[e] = 1; ICO_KEEP[e + '\uFE0F'] = 1; });
+
+/* ★★ <b>묻는 곳은 여기 하나</b>입니다 — 문 셋(icoSlots · icoLead · icoText)이 다 이것을
+   부릅니다. 명단을 세 자리에 흩어 놓으면 세 번 고칩니다 (5번).
+   ⚠ icoFromEmoji 는 <b>일부러 안 거칩니다</b> — 거기는 「이 이모지의 그림을 달라」 고
+     대놓고 묻는 자리라, 물었으면 줘야 합니다.                                   */
+function icoNameOf(raw) {
+  var t = String(raw || ''); if (!t) return '';
+  var bare = t.replace(/\uFE0F/g, '');
+  if (ICO_KEEP[t] || ICO_KEEP[bare]) return '';     /* 자주 쓰는 것은 그대로 둡니다 */
+  return APEX_ICON_OF[bare] || APEX_ICON_OF[t] || '';
+}
+
 /* ══ 🖼 <b>그림 자리를 제자리에서 바꿔 끼운다</b> (판 X151) ═══════════
    사장님 말씀 — 「남은 이모지도 바꿔」.
 
@@ -349,7 +379,7 @@ function icoSlots(root){
     if (e.firstElementChild) continue;                 /* 안에 칸이 있으면 그대로 */
     t = (e.textContent || '').replace(/\s/g, '');
     if (!t || t.length > 6) continue;                  /* 글이 섞인 자리는 그대로 */
-    k = APEX_ICON_OF[t.replace(/️/g, '')] || APEX_ICON_OF[t];
+    k = icoNameOf(t);
     if (!k || !APEX_ICON[k]) continue;                 /* 표에 없으면 그대로 (1번) */
     e.setAttribute('data-emo', t);
     e.innerHTML = icoSvg(k, +(e.getAttribute('data-ico') || 0) || 20);
@@ -404,7 +434,7 @@ function icoLead(root, sel){
     if (!tn || tn.nodeType !== 3) continue;             /* 첫 자식이 글이 아니면 그대로 */
     m = /^\s*(\S{1,3}?)\s+(?=\S)/.exec(tn.nodeValue || '');
     if (!m) continue;
-    k = APEX_ICON_OF[m[1].replace(/️/g, '')] || APEX_ICON_OF[m[1]];
+    k = icoNameOf(m[1]);
     if (!k || !APEX_ICON[k]) continue;                  /* 표에 없으면 그대로 (1번) */
     e.setAttribute('data-emo', m[1]);
     /* ★★ <b>뒤 빈칸은 남깁니다</b> — 그림과 글이 붙으면 줄을 끊을 자리가
@@ -512,7 +542,7 @@ function icoTextOne(e){
     re = new RegExp(ICO_TXT_RE.source, 'g');
     out = []; last = 0; got = 0;
     while ((m = re.exec(t))){
-      k = APEX_ICON_OF[m[0].replace(/\uFE0F/g, '')] || APEX_ICON_OF[m[0]];
+      k = icoNameOf(m[0]);
       if (!k || !APEX_ICON[k]){
         /* 홀로 남은 꼬리 글자는 <b>지웁니다</b> — 바꿀 글자가 없으면 뜻이 없고,
            글꼴에 따라 <b>빈 네모</b>로 뚝니다. 그 밖의 글자는 그대로 둡니다 (1번). */
@@ -522,6 +552,7 @@ function icoTextOne(e){
       out.push(t.slice(last, m.index));
       out.push(null);                             /* 여기에 그림이 들어갑니다 */
       out.push(k);
+      out.push(m[0]);                             /* 판 X744 — <b>원래 이모지</b>도 같이 */
       last = m.index + m[0].length;
       got++;
     }
@@ -533,9 +564,15 @@ function icoTextOne(e){
       if (out[j] === null){ j++;
         sp = document.createElement('span');
         sp.className = 'ico-l';
-        sp.setAttribute('data-emo', '1');
+        /* ⚠⚠ 판 X744 — 여기에 <b>'1' 이라는 표시만</b> 남기고 있었습니다. 판 X719 가
+           제 머리글에 「무엇이었는지 data-emo 에 남깁니다 — <b>되돌릴 때 손에 쥘 것이
+           있게</b>」 라고 적어 놓고 <b>세 문 중 이 문에서만 안 지켰습니다.</b> 그래서
+           「자주 쓰는 그림이 무엇인가」 를 세려 하니 83곳이 전부 「1」 로만 보였습니다.
+           이제 <b>원래 이모지</b>를 적습니다 — 세는 것도, 되돌리는 것도 여기서 나옵니다. */
+        sp.setAttribute('data-emo', out[j + 1] || '1');
         sp.innerHTML = icoSvg(out[j], 17);
         frag.appendChild(sp);
+        j++;                                      /* 이모지 칸을 건너뜁니다 */
       } else if (out[j]) frag.appendChild(document.createTextNode(out[j]));
     }
     e.replaceChild(frag, tn);
