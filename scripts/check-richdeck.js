@@ -24,6 +24,7 @@ const find = k => slides.find(x => h2(x).includes(k));
 const fnBody = (code, name) => { const i = code.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0;
   for (let k = code.indexOf('{', i); k < code.length; k++) { if (code[k] === '{') d++; else if (code[k] === '}' && --d === 0) return code.slice(i, k + 1); } return ''; };
 
+function C4ok() { return ['어디에 담아', '고지서를 키우나', '연금저축 · 비과세 · 예금', '빈칸은 얼마'].every(k => { const x = find(k); return !!x && /class="say"/.test(x); }); }
 console.log('[1] 덱 · 대본 · 아카데미 옷');
 is(slides.length >= 20, '장 ' + slides.length + '개');
 const miss = slides.map((s, i) => /class="note"/.test(s) && /\[\d+:\d+ · \d+분\]/.test(s) ? 0 : i + 1).filter(Boolean);
@@ -33,6 +34,8 @@ is(mins >= 55 && mins <= 65, '계획 분 합 ' + mins + '분 (60분)');
 is(/--blue:#3182f6/.test(src) && /pretendard/i.test(src) && /className='rail'/.test(js) && /재무 마스터 아카데미/.test(js), '아카데미 옷 — 토스 파랑 · Pretendard · 장마다 왼쪽 목차 띠');
 is(slides.filter(s => /class="kick">LEVEL/.test(s)).length >= 15 && /CHECK POINT/.test(src), 'LEVEL 표시 · CHECK POINT 칸');
 is(/id="pvNext"/.test(src) && /clone\(document\.getElementById\('pvNext'\),cur\+1,true\)/.test(js), '발표자 보기에 다음 장이 다 드러난 채로 보임');
+is(C4ok(), '계산 장 넷마다 「이렇게 물어보세요」 질문 칸 (판 X746 다듬기)');
+is(!!find('고민 일곱 — 무엇을') && !!find('이렇게 받는다') && /이렇게 말합니다/.test(src), '한 장 정리 · 거절 셋 · 「이렇게 말하지 않고 → 이렇게」 짝');
 is(/\{v:vals\(\)\}/.test(js) && /if\(d\.v\)/.test(js), '계산 칸 값 — 발표자 창과 화면 창이 같이 봄');
 
 console.log('[2] 계산 장 넷');
