@@ -13,8 +13,12 @@
    엉뚱한 쪽이 열립니다(1번 — 없는 것을 있다고 말하지 않기). 그래서 쪽 수와
    그림 수를 견줍니다.
 
+   12-05 — 「보험 마스터」 탭 안에 여섯 권(#BM1~#BM6)이 들어왔습니다(사장님 말씀 12-04
+   「보험마스터 아카데미를 녹여내서 여기 교재에 다시 재구성 … 같은 테마로 더 자세하게, 실용성 있게」).
+   LEVEL 원문은 지우지 않고 탭 아래 줄 「LEVEL 원문」 으로 그대로 엽니다.
+
    지키는 것
-     1. 네 권(TA · AP · PC · CS)이 다 있고 차례가 그대로다
+     1. 네 권(TA · AP · PC · CS)이 다 있고 차례가 그대로다 · 보험 마스터 여섯 권(BM1~BM6)도 차례대로 있다
      2. 권마다 목차 쪽 수 = 그림 수, 001 부터 빈 번호가 없다
      3. 장 단추마다 그 장으로 시작하는 쪽이 정말 있다
      4. 교재가 books.js 를 부르고, router 가 네 권을 연다 · 「보험 마스터」 탭이 있다
@@ -40,7 +44,10 @@ if (!B) { console.log('\n✗ 교재 네 권 — BOOKS 를 못 읽었습니다');
 const ORDER = (JS.match(/var BOOK_ORDER = (\[[^\]]*\])/) || [])[1];
 is(ORDER && JSON.stringify(JSON.parse(ORDER.replace(/'/g, '"'))) === '["TA","AP","PC","CS"]', '차례가 TA → AP → PC → CS 다');
 
-['TA', 'AP', 'PC', 'CS'].forEach(k => {
+const BMO = (JS.match(/var BM_ORDER = (\[[^\]]*\])/) || [])[1];
+is(BMO && JSON.stringify(JSON.parse(BMO.replace(/'/g, '"'))) === '["BM1","BM2","BM3","BM4","BM5","BM6"]', '보험 마스터 여섯 권 차례가 BM1 → BM6 다');
+
+['TA', 'AP', 'PC', 'CS', 'BM1', 'BM2', 'BM3', 'BM4', 'BM5', 'BM6'].forEach(k => {
   const b = B[k];
   if (!b) { is(false, k + ' 권이 있다'); return; }
   const dir = path.join(DIR, 'books', b.dir);
@@ -58,6 +65,7 @@ is(ORDER && JSON.stringify(JSON.parse(ORDER.replace(/'/g, '"'))) === '["TA","AP"
 is(/<script src="books\.js\?v=\d+[a-z]?"><\/script>/.test(HTML), '교재가 books.js 를 부른다(?v= 붙음)');
 is(/else if\(window\.BOOKS && BOOKS\[id\]\)\{ v\.innerHTML = bkView\(id\); \}/.test(HTML), 'router 가 #TA · #AP · #PC · #CS 를 연다');
 is(/data-bktab="HOME"/.test(JS) && /보험 <\/span>마스터/.test(JS), '맨 앞 탭이 「보험 마스터」(지금까지의 LEVEL 교재)다');
+is(/id = 'bkSub'/.test(JS) && /data-bmk="LV"/.test(JS), '「보험 마스터」 탭 아래 줄에 여섯 권 + 「LEVEL 원문」 이 있다(원문을 지우지 않음)');
 
 is(!/fetch\(|XMLHttpRequest|supabase/i.test(JS), '서버를 부르지 않는다(7번)');
 const px = [...JS.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].map(m => +m[1]).filter(v => v < 13);
