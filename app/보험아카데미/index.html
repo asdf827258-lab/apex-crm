@@ -632,7 +632,7 @@ function won(n){ return n==null ? '—' : n.toLocaleString('ko-KR')+'원'; }
    옛 주소는 route() 가 그 내용이 들어간 권(BM_OLD) 이나 🧗 내 진도로 보냅니다 (판 X737) */
 var EXTRA=[{id:'DZ',title:'질병 백과',sub:'원인 · 치료 · 고객 Q&A'},{id:'SURG',title:'1~5종 수술분류표',sub:'1~72번 원문 전량'},{id:'TERMS',title:'용어 사전',sub:'검색해서 찾아보기'},{id:'DB',title:'실제 치료비 DB',sub:'영수증 30건'},{id:'HEALTH',title:'헬스케어 서비스',sub:'보험금이 못 하는 일'},{id:'SRC',title:'원본 자료 검색',sub:'첨부 PPTX 187장'},{id:'GAL',title:'원본 자료실',sub:'이미지 전체'},{id:'GUIDE',title:'운영 · 활용 가이드',sub:'교육 담당자용 · 서버 연결'}];
 /* 성장 로드맵(apex-grow.js GR_ACAD)이 부르는 이름 — 메뉴 글자도 이것을 씀 */
-var BM_GROW=[{id:'BMHOME',title:'내 진도 — 어디까지 올라왔나'},{id:'BM7',title:'7권 실제 재무설계 — 보험으로 해 보기'},{id:'BM8',title:'특급 심화 — 리스크 매니저'},{id:'GUIDE',title:'운영 · 활용 가이드'}];
+var BM_GROW=[{id:'BMHOME',title:'내 진도 — 어디까지 올라왔나'},{id:'BM7',title:'7권 실제 재무설계 — 보험으로 해 보기'},{id:'BM8',title:'특급 심화 — 리스크 매니저'},{id:'BM9',title:'심화 2 케이스 스터디 — 가상 고객 아홉 명'},{id:'GUIDE',title:'운영 · 활용 가이드'}];
 var BM_GONE=/^(LESSON|ANALYSIS|DESIGN|DS-.*|GROW|PRAC|TEST|TEAM|TQ-.*|BOOK|CARD|CASE)$/;   /* GUIDE(운영 · 활용 가이드 · 서버 연결)는 찾아보기에 남김 */
 function buildNav(){
   var bmo = window.BM_ORDER || [], B = window.BOOKS || {};
