@@ -112,6 +112,7 @@ const 까닭 = {
   'sajumbti'            : '이 기기 — 사주 상담카드(app/saju-mbti.html)는 손님 휴대폰에서 로그인 없이 여는 화면입니다. 생년월일·검사 답안이 서버로 넘어가지 않는 것이 이 화면의 약속이라 올리지 않습니다',
   'bohum_device'        : '이 기기 — 기기 번호라 기기마다 달라야 합니다',
   'bohum_tester'        : '이 기기 — 시험용 표시',
+  'bohum_bm_v1'         : '이 기기 — 일곱 권 진도 메모. 서버에는 bohum_progress(SYNC.pushProgress)로 따로 올라갑니다 (판 X737)',
   'ba_state'            : '열쇠가 아닙니다 — 서버 표(saved_reports)의 갈래 이름입니다',
   'ta_fsz'              : '보기 취향 — TA 대본 글자 크기',
   'apexOcPick'          : '보기 취향 — 상품전략기 💰 금액 보기에서 고른 성별·나이(고객 정보 아님 · 판 X588)',
