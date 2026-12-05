@@ -273,7 +273,12 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
      점검을 안 믿게 됩니다(8번). 보는 것은 <b>고객 자료가 나가는 곳</b>입니다 —
      사장님 서버(supabase · netlify 함수 · /api)로 한 번도 안 가야 합니다 (7번·9번). */
   const 밖 = [...new Set(바깥)];
-  const 자료 = 밖.filter(h => /supabase|netlify|api/i.test(h));
+  /* ⚠⚠ 판 X718 — 이 걸러가 <b>헛것을 잡았습니다.</b> 제목에 얹는 명조를 받는
+     주소 <b>fonts.google<u>api</u>s.com</b> 안의 「api」 를 사장님 서버로 읽어 「고객 자료가
+     나가려 한다」 고 울었습니다. 글꿃 주소에는 고객 자료가 없습니다.
+     「헛것을 잡는 점검은 안 잡는 점검보다 나쁜다」(8번) — 낫살을 <b>주소 끝·길</b>로
+     좀힙니다. 진짜 서버(supabase.co · netlify 함수 · /api/ 길)는 여전히 걸립니다. */
+  const 자료 = 밖.filter(h => /supabase\.co|\.netlify\.app|\.netlify\/functions|\/api\//i.test(h));
   is(자료.length === 0, '  고객 자료가 나가려 한 곳 <b>' + 자료.length + '군데</b>' +
     (자료.length ? (' ← ' + 자료.join(' ')) : ''));
   is(true, '  (막은 바깥 ' + 밖.length + '군데 — ' + (밖.join(' · ') || '없음') + ' · 글꼴입니다)');
