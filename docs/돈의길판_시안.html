@@ -1,0 +1,188 @@
+<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>돈의길판 시안 — 재어서 남긴 것 (판 X718)</title>
+<!--
+  ══════════════════════════════════════════════════════════════════════════
+  🟣 돈의길판 시안 — <b>재어서 남긴 것</b> (판 X718 · 2026-12-04)
+  사장님 말씀 2026-12-03 「나는 보이는 테마를 정말 제대로 만들고 싶어,
+    <b>돈의길 테마에서 보라색</b>에 <b>부드럽고 예쁜 글씨체</b>와
+    <b>캐릭터가 소개해주는</b> 테마로 만들건데 지금 기존에 <b>자간, 테마,
+    폴더이름 등, 구분 하는 모든 테마가 기존의 기준을 벗어나고</b>,
+    보여주는 부분들이 변경되기를 바래」
+  ══════════════════════════════════════════════════════════════════════════
+
+  ★ 어디서 왔나 — <b>지어낸 값이 한 개도 없습니다</b> (1번)
+
+  ① 종이 · 선 · 잉크 · 상태색은 전부
+     app/재무설계/돈의전문가_한세트합본.html 의 :root 에서 <b>그대로</b> 옮겼습니다.
+     그 파일이 「돈의 길」 강의 자료입니다 (그 말이 나오는 유일한 파일 · 8곳).
+     <b>잰 날 2026-12-03</b> · 그때 그 덱의 :root 에는 hex 가 글자 그대로 적혀 있었습니다.
+
+  ⚠ <b>덱이 바뀌었습니다</b> — 2026-12-04 에 받아 붙여 보니, 다른 세션이 사장님 말씀
+     2026-12-03 「C로 가주고 … 재무설계 계산기에 모든 창들을」 으로 그 덱의 색판을
+     <b>app/재무설계/pb-theme.css</b> 한 곳으로 옮기고 <b>테마 C</b> 로 갈아입혔습니다(판 X725).
+     덱의 :root 는 이제 hex 가 아니라 <b>var(--pb-*)</b> 를 가리킵니다. 지금 그 덱의 값 —
+     종이 <b>#F7F5F0</b>(아이보리) · 카드 #FFFFFF · 선 #E6E1D6 · 잉크 #14181F ·
+     주색 <b>#0E2340</b>(짙은 남색) · 강조 <b>#B08A4E</b>(금) — 청록은 없어졌습니다.
+     ★ 그래도 <b>여기 적힌 값은 안 바꿉니다.</b> 사장님이 시키신 것은 「돈의길 테마에서
+     <b>보라색</b>」 이었지 「덱과 똑같이」 가 아니었고, 보장분석은 이미 이 판으로 서 있습니다.
+     바꾸면 판 X718 · X719 · X734 가 세 번째로 옷을 갈아입습니다 — 사장님이 「왜 테마가
+     자꾸 이렇게 뜨지」 하신 그 자리입니다. <b>여기 적힌 것이 이제 기준</b>이고, 덱은
+     <b>출처</b>로만 남습니다. 자(check-bagil [6])는 이 어긋남이 <b>적혀 있는지</b>를 봅니다.
+
+  ② 보라 넷은 <b>사장님 파일에 이미 있는 보라</b>에서만 골랐습니다 —
+     #5B21B6 · #6D28D9 · #7C3AED · #C4B5FD · #F5F3FF
+     (docs/토스판_사본.html 의 --t-pur/--t-pur-l · app/상담자료/메인 상담자료.html)
+
+  ③ 글씨체 · 자간 · 모서리 · 왼쪽 띠도 그 덱에서 <b>세어서</b> 가져왔습니다.
+
+  ── ⛔ 그 덱에서 <b>안 가져온 것</b> 하나 ─────────────────────────────────
+  그 덱의 청록 강조 --gold:#2fa3af 는 <b>종이 위 대비가 2.49</b> 입니다.
+  덱에서는 15px/800 눈썹글과 6px 띠에만 써서 괜찮습니다 — 1280×720 무대를
+  멀리서 보는 자리입니다. 그런데 보장분석은 <b>하루 종일 14px 로 읽는 도구</b>라
+  그 숫자를 그대로 옮기면 <b>글이 안 읽힙니다</b>.
+  그래서 <b>역할만</b> 가져오고 밝기는 읽히는 쪽으로 바꿔 끼웠습니다 —
+
+    덱의 역할          덱 값(청록)        이 판(보라)        종이 위 대비
+    --gold  강조 글    #2fa3af  2.49 ✗   #6D28D9  5.87 ✓
+    --gold  강조 칸    #2fa3af  2.49 ✗   #7C3AED  4.71 ✓
+    --gold2 연한 끝    #8fdbe2  1.29     #C4B5FD  1.52   (칸 바탕·띠 끝 — 글 안 얹음)
+    --gold-s 아주연한  #e2f3f4  1.06     #F5F3FF  1.10   (칸 바탕 — 글 안 얹음)
+
+  ── 재어 둔 대비 (쓰기 전에 여기서 봅니다) ───────────────────────────────
+    흰 위           #5B21B6  8.98 ✓   #6D28D9  7.10 ✓   #7C3AED  5.70 ✓
+    종이(#ECE9E4) 위 #5B21B6  7.42 ✓   #6D28D9  5.87 ✓   #7C3AED  4.71 ✓
+    #8B5CF6 종이 위 3.50 ✗ · #A855F7 종이 위 3.27 ✗  ← <b>글 색으로 안 씁니다</b>
+    흰 글 on #6D28D9  7.10 ✓ · 흰 글 on #7C3AED  5.70 ✓
+    #C4B5FD 위 잉크(#1F2427)  8.49 ✓ · #F5F3FF 위 잉크 14.29 ✓
+    종이 위 — 잉크 12.94 ✓ · sub 10.99 ✓ · mute 4.50 ✓(딱 바닥)
+
+  ── 글씨체 — 덱이 하는 그대로 ────────────────────────────────────────────
+    --serif:'ApexSym','Noto Serif KR','Nanum Myeongjo',serif
+    덱은 이 글씨체를 <b>온 화면에 쓰지 않습니다</b> — 14곳에만 씁니다.
+    제목·눈썹글에만 얹고 본문은 고딕(Pretendard)입니다.
+    ★ 그대로 따릅니다. 14px 본문을 명조로 깔면 하루 종일 보는 도구에서
+      오히려 읽기가 어려워집니다 (바닥 13px · 대비 4.5 와 같은 결의 판단).
+
+  ── 자간 — 덱에서 센 것 (많이 쓴 순) ─────────────────────────────────────
+    -.02em ×12 · -.03em ×10 · -.04em ×6 · .06em ×2 · -.045em ×2 · -.01em ×2
+    → 사다리: 큰 제목 -.04em / 제목 -.03em / 본문 -.02em / 작은 글 -.01em
+      / 눈썹글 +.08em  (.kk 가 쓰는 값)
+
+  ── 모서리 — 덱에서 센 것 (많이 쓴 순) ───────────────────────────────────
+    12px ×20 · 14px ×9 · 10px ×9 · 8px ×8 · 99px ×12(알약) · 50% ×24(동그라미)
+    → 사다리 셋 + 알약: 14 / 12 / 8 / 99px
+
+  ── 칸을 가르는 법 — 덱의 <b>왼쪽 띠</b> ──────────────────────────────────
+    .sl:before{left:0;top:0;bottom:0;width:6px;
+               background:linear-gradient(180deg,var(--gold),var(--navy2))}
+    굵은 테두리로 가르지 않습니다. <b>왼쪽에 6px 그라데이션 띠</b> 하나입니다.
+    → 이 판도 칸마다 그 띠를 세웁니다 (보라 → navy2).
+
+  ── 눈썹글(.kk) — 「폴더이름」 의 말투 ────────────────────────────────────
+    .kk{font-size:15px;font-weight:800;color:var(--gold);letter-spacing:.08em}
+    덱의 눈썹글 40개를 읽어 보면 한 가지 꼴입니다 — <b>「갈래 · 하는 일」</b>
+      시작 · 저희가 하는 일 / 모으기 · 연금 한 장 / 굴리기 · 왜 변액인가
+      함께 점검 · 보험 점검표 / 전문가 · 계약 뒤에 하는 일 / 설계사용 · 숫자의 출처
+    → 보장분석 여섯 칸의 이름도 번호 01~06 이 아니라 이 말투로 바꿉니다.
+      BK_SHELF 표 <b>한 곳</b>에만 적습니다 (5번).
+
+  ── 제목 ────────────────────────────────────────────────────────────────
+    .sl h2{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1.25}
+    (1280×720 무대의 38px → 폰 화면에서는 사다리의 --t1 로 내려 앉힙니다)
+  ══════════════════════════════════════════════════════════════════════════
+-->
+<style>
+:root{
+  /* ── ① 돈의길 덱에서 그대로 (app/재무설계/돈의전문가_한세트합본.html) ── */
+  --g-paper:#ECE9E4;   /* --bg   종이 */
+  --g-card:#FFFFFF;    /* --card */
+  --g-soft:#F3F1ED;    /* --soft 한 칸 더 연한 바탕 */
+  --g-line:#DCD8D0;    /* --line 선 */
+  --g-navy:#1F2427;    /* --navy 제일 짙은 잉크 */
+  --g-navy2:#2F3E46;   /* --navy2 왼쪽 띠의 아래끝 */
+  --g-ink:#161616;     /* --ink */
+  --g-sub:#2C3033;     /* --sub */
+  --g-mute:#6D6964;    /* --mute  종이 위 4.50 — 딱 바닥 */
+  /* 상태색도 덱 그대로 — 따뜻하고 눅은 색입니다 */
+  --g-red:#C8463D;   --g-red-s:#FBEFED;
+  --g-green:#2E7D64; --g-green-s:#EAF4EF;
+  --g-amber:#C98A2B; --g-amber-s:#FBF3E4;
+  --g-blue:#2F3E46;  --g-blue-s:#E8F1F2;
+
+  /* ── ② 보라 넷 — 사장님 파일에 이미 있는 값에서만 ── */
+  --g-pur-d:#5B21B6;   /* 눌렸을 때 · 제일 짙은 보라 (흰 위 8.98) */
+  --g-pur-k:#6D28D9;   /* 강조 <b>글</b> (종이 위 5.87) */
+  --g-pur:#7C3AED;     /* 강조 <b>칸</b> · 띠 윗끝 (종이 위 4.71 · 흰 글 5.70) */
+  --g-pur-l:#C4B5FD;   /* 연한 끝 — 글 안 얹음 (저장소 34곳) */
+  --g-pur-ll:#DDD6FE;  /* 더 연한 테두리 · 캐릭터 볼 (14곳 · 잉크 얹으면 11.29) */
+  --g-pur-s:#F5F3FF;   /* 아주 연한 바탕 — 덱 --gold-s 자리 (51곳) */
+  --g-pur-ss:#FBFAFF;  /* 한 칸 더 연한 바탕 (9곳 · finance.html) */
+
+  /* ── ③ 덱에서 센 사다리 ── */
+  --g-r1:14px; --g-r2:12px; --g-r3:8px; --g-rp:99px;
+  --g-ls1:-.04em; --g-ls2:-.03em; --g-ls3:-.02em; --g-ls4:-.01em; --g-lsw:.08em;
+  --g-serif:'ApexSym','Noto Serif KR','Nanum Myeongjo',serif;
+  --g-bar:6px;   /* 왼쪽 띠 굵기 */
+}
+body{margin:0;background:var(--g-paper);color:var(--g-ink);
+ font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
+ padding:24px 16px;line-height:1.66}
+.w{max-width:760px;margin:0 auto}
+.kk{font-size:15px;font-weight:800;color:var(--g-pur-k);letter-spacing:var(--g-lsw);
+ margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.kk:after{content:'';flex:1;height:1px;background:var(--g-line)}
+h1{font-family:var(--g-serif);font-size:30px;font-weight:700;letter-spacing:var(--g-ls1);
+ line-height:1.3;margin:0 0 16px;color:var(--g-navy)}
+.c{position:relative;background:var(--g-card);border:1px solid var(--g-line);
+ border-radius:var(--g-r1);padding:14px 16px 14px 20px;margin-bottom:10px;overflow:hidden}
+.c:before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--g-bar);
+ background:linear-gradient(180deg,var(--g-pur),var(--g-navy2))}
+.c h2{font-family:var(--g-serif);font-size:20px;font-weight:700;
+ letter-spacing:var(--g-ls2);margin:0 0 6px;color:var(--g-navy)}
+p{margin:0 0 8px;font-size:14px;letter-spacing:var(--g-ls3);max-width:46em}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.sw i{display:block;width:72px;height:44px;border-radius:var(--g-r3);
+ border:1px solid var(--g-line);font-size:9px;font-style:normal;
+ display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;
+ font-weight:700;letter-spacing:0}
+small{color:var(--g-mute);font-size:13px}
+</style></head><body><div class="w">
+<div class="kk">시안 · 재어서 남긴 것</div>
+<h1>돈의길판 — 종이는 그 덱에서, 보라는 사장님 파일에서</h1>
+
+<div class="c"><h2>종이 · 선 · 잉크</h2>
+<p>돈의길 덱의 <b>:root 그대로</b>입니다. 한 값도 바꾸지 않았습니다.</p>
+<div class="sw">
+ <i style="background:#ECE9E4">종이</i><i style="background:#FFFFFF">카드</i>
+ <i style="background:#F3F1ED">soft</i><i style="background:#DCD8D0">선</i>
+ <i style="background:#1F2427;color:#fff">navy</i><i style="background:#2F3E46;color:#fff">navy2</i>
+ <i style="background:#2C3033;color:#fff">sub</i><i style="background:#6D6964;color:#fff">mute</i></div></div>
+
+<div class="c"><h2>보라 넷 — 청록의 <b>역할</b>만 가져왔습니다</h2>
+<p>덱의 청록 <b>#2fa3af</b> 은 종이 위 대비 <b>2.49</b> 라 14px 글에 못 씁니다.
+밝기를 읽히는 쪽으로 바꿔 끼웠습니다.</p>
+<div class="sw">
+ <i style="background:#5B21B6;color:#fff">눌림</i><i style="background:#6D28D9;color:#fff">강조글</i>
+ <i style="background:#7C3AED;color:#fff">강조칸</i><i style="background:#C4B5FD">연한끝</i>
+ <i style="background:#F5F3FF">아주연</i></div>
+<p><small>#8B5CF6 (3.50) · #A855F7 (3.27) 은 종이 위에서 바닥을 못 넘어 <b>글 색으로 안 씁니다</b>.</small></p></div>
+
+<div class="c"><h2>상태색 — 덱 그대로</h2>
+<div class="sw">
+ <i style="background:#C8463D;color:#fff">red</i><i style="background:#FBEFED">red-s</i>
+ <i style="background:#2E7D64;color:#fff">green</i><i style="background:#EAF4EF">green-s</i>
+ <i style="background:#C98A2B;color:#fff">amber</i><i style="background:#FBF3E4">amber-s</i>
+ <i style="background:#2F3E46;color:#fff">blue</i><i style="background:#E8F1F2">blue-s</i></div></div>
+
+<div class="c"><h2>칸을 가르는 법 — 왼쪽 6px 띠</h2>
+<p>이 칸들 왼쪽에 선 것이 그 띠입니다. 굵은 테두리로 가르지 않습니다 —
+덱이 <b>.sl:before</b> 로 하는 그대로입니다.</p></div>
+
+<div class="c"><h2>「폴더이름」 — 갈래 · 하는 일</h2>
+<p>덱의 눈썹글 40개가 한 꼴입니다. 맨 위 「시안 · 재어서 남긴 것」 도 그 꼴입니다.</p>
+<p><small>시작 · 저희가 하는 일 / 모으기 · 연금 한 장 / 굴리기 · 왜 변액인가 /
+함께 점검 · 보험 점검표 / 설계사용 · 숫자의 출처</small></p></div>
+
+</div></body></html>

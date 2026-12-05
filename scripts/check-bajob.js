@@ -70,14 +70,20 @@ const srv = http.createServer((rq, rs) => {
    그래서 <b>주신 시안 둘을 다 읽어</b> 견줭니다. ⚠ 「둘 다 받는다」 지
    「아무거나 받는다」 가 아닙니다 — 두 파일 밖의 값은 여전히 정확히 쏵니다. */
 const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8')
-  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8')
+  /* ★ 판 X718 — 시안이 <b>셋</b>입니다. 돈의길판은 돈의길 덱의 종이·선·잉크·상태색을
+     그대로 옮기고 청록이 하던 역할만 저장소에 있는 보라로 바꾼 것입니다. */
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8');
 const SIAN_HEX = {};
-(SIAN.match(/--[te]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach((m) => {
+(SIAN.match(/--[teg]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach((m) => {
   const a = m.split(':'); SIAN_HEX[a[0].trim()] = a[1].trim().toUpperCase();
 });
 const SIAN_VALS = Object.keys(SIAN_HEX).map((k) => SIAN_HEX[k]);
-/* 진한 글자색은 시안에 없습니다(시안은 --t-point-d 하나뿐). 그래서 <b>본체에 이미
-   쓰고 있는 색인가</b>로 묻습니다 — 이 화면에서 새로 지어낸 색이면 걸립니다. */
+/* 진한 글자색은 편집판·토스판 시안에 없습니다(거기는 --t-point-d 하나뿐). 그래서
+   <b>본체에 이미 쓰고 있는 색인가</b>로 묻습니다 — 새로 지어낸 색이면 걸립니다.
+   ★ 판 X718 — <b>돈의길판 시안에는 잉크가 넷</b>(--g-navy · --g-ink · --g-sub ·
+     --g-mute) 들어 있습니다. 시안에 적힌 값이면 당연히 받습니다 — 위 SIAN_VALS 가
+     셋을 다 읽으므로 따로 적을 것이 없습니다. */
 const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8').toUpperCase();
 const BA = fs.readFileSync(path.join(ROOT, 'app/ba.html'), 'utf8');
 
@@ -122,15 +128,31 @@ const con = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 
       if (!c.offsetParent && c.getBoundingClientRect().height <= 0) return;
       const h2 = c.querySelector(':scope > h2'); if (!h2) return;
       const bf = getComputedStyle(c, '::before'), af = getComputedStyle(h2, '::after'), hs = getComputedStyle(h2);
+      /* ⚠⚠ 판 X718 — 띠가 <b>그라데이션</b>이 되면서 backgroundColor 가 투명이 되어
+         이 자가 열두 칸을 「띠가 없다」 고 읽었습니다. <b>앱이 아니라 자가 틀린</b>
+         것입니다 (CLAUDE.md 8번). 띠의 <b>첫 색</b>을 background-image 에서 꺼냅니다 —
+         지키려는 것은 「띠가 서고 갈래마다 다른가」 이지 「무엇으로 칠했나」 가 아닙니다.
+         ★ 걸개를 여기 <b>한 곳</b>에 둡니다 — 아래 [5] 도 이 값을 씁니다 (5번).   */
+      const railOf = (st) => {
+        const bc = String(st.backgroundColor);
+        if (!/transparent/.test(bc) && !/rgba\([^)]*,\s*0\s*\)/.test(bc)) return bc;
+        const m = String(st.backgroundImage || '').match(/rgba?\([^)]+\)/);
+        return m ? m[0] : bc;
+      };
       const h2t = (h2.textContent || '').trim().slice(0, 22);
       if (mark[job + '|' + h2t]) return; mark[job + '|' + h2t] = 1;
       const row = seen[job] || (seen[job] = []);
       row.push({
         t: (h2.textContent || '').trim().slice(0, 22),
-        rail: bf.backgroundColor, railW: Math.round(parseFloat(bf.width) || 0),
+        rail: railOf(bf), railW: Math.round(parseFloat(bf.width) || 0),
         lab: String(af.content || '').replace(/^"|"$/g, ''),
         labW: Math.round(parseFloat(af.width) || 0), labH: Math.round(parseFloat(af.height) || 0),
-        labBg: af.backgroundColor, labK: af.color, labDisp: af.display,
+        /* 판 X718 — 이름표가 알약에서 <b>바탕 없는 눈썹글</b>이 되었습니다(덱의 .kk
+           말투). 바탕이 없으니 <b>뒤에 깔린 칸 바탕</b>을 임자로 삼습니다 — 재려는 것은
+           「이름표 글자가 읽히는가」 이고, 그러려면 바탕이 칸 색이어야 맞습니다. */
+        labBg: (function () { const b = String(af.backgroundColor);
+          return (/transparent/.test(b) || /rgba\([^)]*,\s*0\s*\)/.test(b))
+            ? getComputedStyle(c).backgroundColor : b; })(), labK: af.color, labDisp: af.display,
         line: Math.round(parseFloat(hs.borderBottomWidth) || 0),
         lineC: hs.borderBottomColor, card: getComputedStyle(c).backgroundColor
       });
@@ -173,7 +195,10 @@ const con = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 
       if (!/\bjb-[a-z]+/.test(String(c.className))) return;
       const h2 = c.querySelector(':scope > h2'); if (!h2) return;
       const bf = getComputedStyle(c, '::before'), af = getComputedStyle(h2, '::after');
-      out.push({ disp: af.display, railW: Math.round(parseFloat(bf.width) || 0), rail: bf.backgroundColor });
+      const rl = (st) => { const bc = String(st.backgroundColor);
+        if (!/transparent/.test(bc) && !/rgba\([^)]*,\s*0\s*\)/.test(bc)) return bc;
+        const m = String(st.backgroundImage || '').match(/rgba?\([^)]+\)/); return m ? m[0] : bc; };
+      out.push({ disp: af.display, railW: Math.round(parseFloat(bf.width) || 0), rail: rl(bf) });
     });
     return out;
   });
@@ -197,7 +222,9 @@ const con = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 
        ::after 의 width 는 <b>글자칸만</b>(좌우 9px 덧살 제외) 재므로 짧은 이름표는 당연히
        좁습니다. 글자 수를 벌 주고 있었습니다. 재야 할 것은 <b>보이는가</b> 입니다 (8번). */
     if (!x.lab || x.lab === 'none' || x.labW < 10 || x.labH < 20) noLab.push(j + ' ' + x.t + ' 「' + x.lab + '」 ' + x.labW + '×' + x.labH);
-    if (x.line < 2) noLine.push(j + ' ' + x.t + ' ' + x.line + 'px');
+    /* 판 X718 — 밑선을 2px → <b>1px</b> 로 얇혔습니다(덱에는 굵은 선이 없습니다).
+       재려는 것은 「선이 <b>있는가</b>」 이지 「몇 px 인가」 가 아닙니다 (8번). */
+    if (x.line < 1) noLine.push(j + ' ' + x.t + ' ' + x.line + 'px');
   }));
   is(!noRail.length, '왼쪽 6px 띠가 모든 칸에 — 빠진 곳 ' + noRail.length + (noRail.length ? ' ⟨' + noRail.slice(0, 3).join(' / ') + '⟩' : ''));
   is(!noLab.length, '제목 옆 이름표가 모든 칸에 — 빠진 곳 ' + noLab.length + (noLab.length ? ' ⟨' + noLab.slice(0, 3).join(' / ') + '⟩' : ''));
@@ -270,7 +297,11 @@ const con = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 
 
   head('[9] 터진 것 · 바깥');
   is(!errs.length, '터진 것 ' + errs.length + (errs.length ? ' ⟨' + errs.slice(0, 2).join(' / ') + '⟩' : ''));
-  const newOut = outs.filter((u) => !/cdn\.jsdelivr\.net|fastly|pretendard/i.test(u));
+  /* 판 X718 — <b>fonts.googleapis.com</b> 을 명단에 넣습니다. 제목에 얹는 명조
+     (Noto Serif KR)를 받는 주소이고, <b>돈의길 덱이 쓰는 바로 그 주소</b>입니다.
+     ⚠ 넓히되 <b>느슨하게는 안 합니다</b> — 글꼴 주소 넷만 빠지고, 그 밖의 바깥
+       부름은 여전히 그대로 걸립니다 (CLAUDE.md 8번).                        */
+  const newOut = outs.filter((u) => !/cdn\.jsdelivr\.net|fastly|pretendard|fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(u));
   is(!newOut.length, '새 바깥 부름 ' + newOut.length + (newOut.length ? ' ⟨' + newOut.slice(0, 2).join(' / ') + '⟩' : '') +
     '  ⟨글꼴 CDN 은 전부터 있던 것이라 셈에서 뺍니다⟩');
 
