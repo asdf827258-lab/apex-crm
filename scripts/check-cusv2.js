@@ -72,6 +72,8 @@ function box(store, opt) {
     cmOf: opt.cmThrow ? () => { throw new Error('boom'); } : () => meta,
     CM_BASE: { c1: opt.base || { by: 1981, gd: 'F', inc: 300 } },
     CUS: { db: opt.noDb ? null : { id: 'd1', stage, region: '순천', dong: '연향동', expect_premium: 150000, source: '보장분석', contract_premium: null }, calls: [] },
+    /* 판 X745 — 첫 화면 「기록 한 칸」 이 읽는 결과 표(진짜는 app/index.html 의 CSH_RES 한 곳) */
+    CSH_RES: [['call', '통화됐어요', 3, '상담', '', ''], ['miss', '부재', 1, '부재', '부재', '']],
     oscAge: by => (by ? 2026 - by : null), cmName: c => c.name_masked, cmWhoName: () => '홍판서',
     cuwToday: () => '2026-11-20', cuwAppt: () => opt.appt || '', cuwApptDay: a => String(a).slice(0, 10), cuwApptTxt: a => a, cmNextAll: () => opt.next || [],
     ccTelOf: () => '010-0000-0000', cmFfCount: () => 4, cmFfTotal: () => 25, cusTabN: k => (k === 'doc' ? 2 : null),
@@ -122,9 +124,11 @@ is(/if\(OSC\.view==='detail'&&OSC\.current\)\{ var cwh=osClientDetailHtml\(OSC\.
 
 console.log('\n[4] 칸 차례 = 시안 openCust');
 B = box({}); h = paint(B);
-const ORD = ['class="who"', 'class="qa4"', 'class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>', '<b>기록</b>', '<b>더 보기</b>'];
+/* 🪪 판 X745 — 첫 화면 한 장(계획 X744 의 A 판 · 사장님 「추천으로 해」): 이름 → 단추 → 다음 할 일 → 기록 한 칸 → 최근 기록 → 🔎 이분 자세히(단계 · 지금 상황 ·
+   권할 것 · 아는 것 · 보험) → 📂 더 보기. 시안 openCust 의 칸은 <b>하나도 안 빠지고</b> 접힌 칸 안에 같은 차례로 섭니다. 첫 화면 길이 · 누를 것은 check-onepage 가 실제로 잽니다 */
+const ORD = ['class="who"', 'class="qa4', 'class="nxb', 'class="rec1"', '<b>기록</b>', 'data-fd="deep"', 'class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>', 'data-fd="more"', '<b>더 보기</b>'];
 const at = ORD.map(k => h.indexOf(k));
-is(at.every(x => x >= 0) && at.every((x, i) => !i || x > at[i - 1]), '이름 → 단추 넷 → 단계 → 지금 상황 → 권할 것 → 아는 것 → 보험 → 기록 → 더 보기');
+is(at.every(x => x >= 0) && at.every((x, i) => !i || x > at[i - 1]), '이름 → 단추 → 다음 할 일 → 기록 한 칸 → 기록 → 🔎 자세히(단계 → 지금 상황 → 권할 것 → 아는 것 → 보험) → 📂 더 보기' + (at.some(x => x < 0) ? ' — 없음: ' + ORD.filter((k, i) => at[i] < 0).join(', ') : ''));
 
 console.log('\n[5] 칸을 채우고 누르는 라이브 함수가 있다');
 const has = n => new RegExp('function ' + n + '\\(|var ' + n + '\\s*=|g\\.' + n + '\\s*=|window\\.' + n + '\\s*=').test(IX + '\n' + OTHER);
@@ -163,7 +167,7 @@ const cssBody = (SRC.match(/var C = \[([\s\S]*?)\];/) || ['', ''])[1];
 const rules = [];
 (cssBody.match(/'([^']*)'/g) || []).map(s => s.slice(1, -1)).join('').replace(/@media[^{]*\{((?:[^{}]*\{[^}]*\})*)\}/g, (m0, inner) => { inner.replace(/([^{}]+)\{/g, (m, sel) => { rules.push(sel.trim()); }); return ''; })
   .replace(/([^{}]+)\{[^}]*\}/g, (m, sel) => { rules.push(sel.trim()); return ''; });
-const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|\.cv2split\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\]>|#cusWin>\.cv2-box)/.test(s)));   /* .cv2split = PC 나란히 틀(판 X608 · 1100px 이상에서만) */
+const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|\.cv2split\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\](>|:not\(\.cv2-talk\) )|#cusWin>\.cv2-box)/.test(s)));   /* .cv2split = PC 나란히 틀(판 X608 · 1100px 이상에서만) */
 /* ★ 판 X512 CI — 새 화면 상자에 예전 칸 표시(data-cus-tab)를 붙였더니 check-cuswin 이 「요약 맨 위」 와 「인쇄 칸 수」 에 그 상자를 세어 빨간불 */
 is(!/data-cus-tab/.test(IX.slice(IX.indexOf('id="cv2Box"') - 40, IX.indexOf('id="cv2Box"') + 40)) && /#cusWin>\.cv2-box\{display:none\}/.test(SRC) && /#cusWin\[data-tab="sum"\]\[data-sheet=""\]>\.cv2-box\{display:block\}/.test(SRC),
   '새 화면 상자는 예전 칸 표시(data-cus-tab)를 안 씀 — 요약 · 고치기 아님일 때만 자기 옷으로 보임(예전 창 점검의 맨 위 · 인쇄 칸 수에 안 섞임)');
@@ -186,7 +190,7 @@ is(/가족과 함께 보는 자리/.test(h) && /「가족과 상의할게요」 
 is(/<b>목표 15만원<\/b>|목표 15만원/.test(h) && /순천 연향동/.test(h) && /href="tel:010-0000-0000"/.test(h), '배정 줄의 목표 계약금액(판 X591) · 동네, 번호가 있으면 📞 전화');
 is(/엄마 간병이 걱정이에요/.test(h) && /다음 주에 다시/.test(h) && /증권 2건/.test(h) && /4 \/ 25칸/.test(h), '걱정 · 기록 · 보험 건수 · 팩트파인딩 칸 수가 라이브 값 그대로');
 B = box({}, { noDb: true, meta: {}, base: {} }); h = paint(B);
-is(/<span>사는 곳<\/span><b>＋ 적기<\/b>/.test(h) && !/class="steps"[\s\S]*?class="cur"/.test(h.slice(h.indexOf('class="steps"'), h.indexOf('class="sit"'))) && /아직 아는 게 적어요/.test(h) && !/담당/.test(h.slice(0, h.indexOf('class="qa4"'))) && /＋ 적기/.test(h),
+is(/<span>사는 곳<\/span><b>＋ 적기<\/b>/.test(h) && !/class="steps"[\s\S]*?class="cur"/.test(h.slice(h.indexOf('class="steps"'), h.indexOf('class="sit"'))) && /아직 아는 게 적어요/.test(h) && !/담당/.test(h.slice(0, h.indexOf('class="qa4'))) && /＋ 적기/.test(h),
   '배정 줄 없는 분 — 사는 곳은 빈칸 · 단계 칸 안 켬 · 여정 안 세움 · 빈 칸은 「＋ 적기」(지어내지 않음)');
 is(/지금 상황이나 나이를 적으면 나와요/.test(h) && !/이분 여정/.test(h), '아무것도 모르면 권할 것은 지어내지 않고 「적으면 나와요」 · 단계 모르면 여정 칸 없음');
 B = box({}, { stage: '거절' }); h = paint(B);
@@ -199,11 +203,15 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   is(/<div class="nxb"><span class="e">🤝<\/span><span class="t"><small>다음 할 일<\/small><b>오늘 [^<]*약속<\/b><\/span><button type="button" onclick="[^"]+">💬 확인 카톡<\/button><\/div>/.test(h8),
     '② 다음 할 일 띠 — 오늘 약속이면 「💬 확인 카톡」 (요약 「지금 할 일」 과 같은 자)');
   let h9 = paint(box({}, { next: [{ what: '증권 전달', due: '2026-11-19' }] }));
-  is(/<b>기한 지남 · 증권 전달<\/b><\/span><button type="button" onclick="cusV2Log\(\)">✍️ 기록<\/button>/.test(h9), '② 할 일이면 「✍️ 기록」');
+  /* 판 X745 — 첫 화면 한 장에서는 띠의 「✍️ 기록」 · 「📅 일정 잡기」 를 안 세웁니다(바로 밑 기록 한 칸 · 바로 위 📅 와 같은 일). 그 둘은 「고치기」 화면 띠에 그대로 */
+  is(/<b>기한 지남 · 증권 전달<\/b><\/span><\/div>/.test(h9) && /class="rec1"[\s\S]*?data-res=/.test(h9), '② 할 일이면 띠는 글만 · 적는 것은 바로 밑 「기록 한 칸」');
   let h10 = paint(box({}, {}));
-  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요[\s\S]*?📅 일정 잡기/.test(h10), '② 할 일 · 약속이 없으면 「📅 일정 잡기」(지어내지 않음)');
-  is(/<div class="tb2"><button type="button" class="on" onclick="cusV2Tab\('look'\)">한눈에<\/button><button type="button" class="" onclick="cusV2Tab\('edit'\)">고치기<\/button><\/div>/.test(h8) && /class="steps"/.test(h8),
-    '② 탭 둘 — 처음은 「한눈에」(지금 요약 그대로)');
+  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요/.test(h10) && !/📅 일정 잡기/.test(h10.slice(0, h10.indexOf('class="rec1"'))) && /📅<span>일정<\/span>/.test(h10), '② 할 일 · 약속이 없으면 「아직 잡힌 게 없어요」(지어내지 않음) · 잡기는 바로 위 📅');
+  is(!/class="tb2"/.test(h8) && /data-fd="deep"/.test(h8) && /data-fd="more"/.test(h8) && /class="steps"/.test(h8),
+    '② 첫 화면은 탭 대신 접힌 줄 둘(🔎 이분 자세히 · 📂 더 보기) — 단계 칸은 그 안에 그대로');
+  B8.g.cusV2Tab('edit'); B8.flush();
+  is(/<div class="tb2">/.test(B8.els.cv2Box.innerHTML) && /📅 일정 잡기|✍️ 기록|💬 확인 카톡/.test(B8.els.cv2Box.innerHTML), '② 「고치기」 화면(cusV2Tab edit)은 예전 띠 · 탭 그대로');
+  B8.g.cusV2Tab('look'); B8.flush();
   B8.g.cusV2Tab('edit'); B8.flush(); let he = B8.els.cv2Box.innerHTML;
   is(/class="on" onclick="cusV2Tab\('edit'\)">고치기/.test(he) && /cuwSheet\('base'\)/.test(he) && /cuwSheet\('fam'\)/.test(he) && /cuwSheet\('stage'\)/.test(he) && /cuwSheet\('cns'\)/.test(he) && !/class="steps"/.test(he) && /cusTab\('info'\)/.test(he),
     '② 「고치기」 — 있던 고치기 칸으로 가는 길만(사람 · 가족 · 이야기 · 팩트 · 단계 · 동의) · 요약 칸은 숨김 · 「더 보기」 는 그대로');
@@ -219,7 +227,7 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   is(DR.test(sp) && DR.test(B8.g.cusV2ListPage()), '④ 문 둘 — 👥 고객 · 🗂 팀·DB 관리(DB 통합 CRM) · 명단 화면과 PC 나란히 둘 다');
 }
 B = box({}, { cmThrow: true }); h = paint(B);
-is(/class="who"/.test(h) && /class="qa4"/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');
+is(/class="who"/.test(h) && /class="qa4/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');
 B = box({}, { next: [{ what: '보장분석 결과 전화', due: '2026-11-19' }] }); h = paint(B);
 is(/기한 지남 · 보장분석 결과 전화/.test(h), '다음 할 일 — 요약 「지금 할 일」 과 같은 차례(기한 지난 할 일)');
 
@@ -289,8 +297,11 @@ console.log('\n[11] 💬 보내기 화면(msg-v2.js) — 「보내는 화면을 
 console.log('\n[12] ✍️ 지금 상황 · 걱정 · 기록 시트 (판 X513 · 시안 editCare · editField · openLog)');
 {
   let B2 = box({}); let h2 = paint(B2);
-  is(/onclick="cusV2Care\(\)">바꾸기/.test(h2) && /onclick="cusV2Log\(\)">✍️/.test(h2) && /class="more" onclick="cusV2Log\(\)">＋ 기록 남기기/.test(h2) && !/cuwWrite\(\)/.test(h2) && !/cusV2Jump\(\\?'cmCare/.test(h2),
-    '상황 「바꾸기」 · ✍️ 기록 · ＋ 기록 남기기 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감)');
+  const fdm = h2.slice(h2.indexOf('data-fd="more"'));
+  is(/onclick="cusV2Care\(\)">바꾸기/.test(h2) && /class="li" onclick="cusV2Log\(\)"><div class="tile">✍️/.test(fdm) && /class="rec1"[\s\S]*data-res=/.test(h2) && !/cuwWrite\(\)/.test(h2) && !/cusV2Jump\(\\?'cmCare/.test(h2),
+    '상황 「바꾸기」 · ✍️ 기록 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감) — 판 X745 부터 첫 화면은 「기록 한 칸」, 결과 없는 기록 시트는 📂 더 보기 맨 위');
+  B2.g.cusV2Tab('edit'); B2.flush(); const h2e = B2.els.cv2Box.innerHTML; B2.g.cusV2Tab('look'); B2.flush();
+  is(/onclick="cusV2Log\(\)">✍️/.test(h2e), '「고치기」 화면에는 ✍️ 기록 단추가 예전처럼');
   B2.g.cusV2Care(); B2.flush(); let ss = B2.els.cv2Sheet.innerHTML;
   is(/홍\*동님 지금 상황/.test(ss) && /class="on" onclick="cusV2CarePut\(1\)">부모님 일/.test(ss) && /cusV2CarePut\(0\)">결혼 준비/.test(ss) && /cusV2CarePut\(-1\)">없음 · 모름/.test(ss) && B2.els.cv2Sheet.classList.contains('on'),
     '상황 시트 — CM_CARE 칩(지금 것은 진하게) · 「없음 · 모름」');
