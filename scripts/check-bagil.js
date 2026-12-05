@@ -80,6 +80,9 @@ const srv = http.createServer((rq, rs) => {
   const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] });
   const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+  /* ★ 판 X745 — 보장분석에 테마가 둘(🪵 목각 · 🟣 돈의길)이 되었고 처음 여는 분은 목각입니다.
+     이 자는 <b>돈의길 옷</b>을 재는 자라 그 옷을 입혀 잽니다(ba-mok.js 의 BA_THEME). 목각 옷은 check-bamok 이 잽니다. */
+  await pg.addInitScript(() => { window.BA_THEME = 'gil'; });
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 110)));
   /* ★ <b>바깥을 막습니다</b> (check-netblock 이 세는 그 자리) — 점검이 사장님 서버를

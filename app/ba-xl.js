@@ -770,7 +770,22 @@
   }
 
   /* ══ 내려받기 ══════════════════════════════════════════════════ */
+  /* ★ 판 X745 — <b>만들기(build)와 내려받기(make)를 갈랐습니다.</b>
+     사장님 말씀 (2026-12-05) 「엑셀 다운로드 전 한번에 <b>엑셀처럼 싹 볼수 있도록</b> 띄어주는것도」.
+     미리보기(ba-mok.js · bmkXlOpen)는 <b>이 build 가 낸 시트 XML 그대로</b>를 펴서 보여 줍니다 —
+     화면용 표를 따로 짜면 미리보기와 파일이 두 벌이 되어 언젠가 어긋납니다 (5번). */
   X.make = function (opt) {
+    var o = X.build(opt);
+    var blob = X._zip(o.files), fn = o.name;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fn;
+    /* ⚠ 누르자마자 지우면 브라우저가 <b>이름을 못 받아</b> 「download」 로
+       떨어집니다. 내려받기가 시작할 틈을 주고 치웁니다. */
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+    return { name: fn, size: blob.size, cols: o.cols, sheets: o.sheets };
+  };
+  X.build = function (opt) {
     opt = opt || {};
     var S = g.S, STD = g.STD, C = g.calc();
     var 실명 = (S.who && S.who.name) ? String(S.who.name) : '';
@@ -893,14 +908,10 @@
       }
     });
 
-    var blob = X._zip(files);
     var fn = '보장분석_전후_한눈에_' + nm + '_' + (new Date()).toISOString().slice(0, 10) + '.xlsx';
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fn;
-    /* ⚠ 누르자마자 지우면 브라우저가 <b>이름을 못 받아</b> 「download」 로
-       떨어집니다. 내려받기가 시작할 틈을 주고 치웁니다. */
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
-    return { name: fn, size: blob.size, cols: cols(S), sheets: SH.map(function (q) { return q.n; }) };
+    return { name: fn, files: files, cols: cols(S), sheets: SH.map(function (q) { return q.n; }),
+      /* 미리보기가 쓰는 것 — 시트마다 XML · 붙는 그림(도해 SVG · 그래프 여부) */
+      sh: SH.map(function (q, i2) { return { n: q.n, x: q.x, 도해: q.도해 || '', 그래프: !!q.그림 }; }),
+      styles: files.filter(function (f) { return f.name === 'xl/styles.xml'; })[0].data };
   };
 })(window);

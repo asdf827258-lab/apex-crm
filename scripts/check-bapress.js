@@ -120,10 +120,17 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   is(!!엑셀단추, '  단추가 화면에 <b>있다</b>');
   let 받은 = null;
   if (엑셀단추) {
-    const dl = pg.waitForEvent('download', { timeout: 45000 });
+    /* ★ 판 X745 — 사장님 말씀 「엑셀 다운로드 전 한번에 <b>엑셀처럼 싹 볼수 있도록</b>」.
+       누르면 먼저 <b>미리보기</b>가 서고, 그 창의 「📥 이대로 엑셀 받기」 로 파일이 떨어집니다.
+       지키는 것은 「눌러서 <b>진짜 파일</b>까지 가나」 그대로입니다 — 한 걸음이 늘었을 뿐입니다 (8번). */
     await 엑셀단추.click();
+    const 미리 = await pg.waitForSelector('#bmkXl #bmkGrid', { timeout: 20000 }).catch(() => null);
+    is(!!미리, '  먼저 <b>엑셀 미리보기</b>가 선다 (시트를 칸째 폈다)');
+    const dl = pg.waitForEvent('download', { timeout: 45000 });
+    await pg.click('#bmkXlDl').catch(() => {});
     const d = await dl.catch(() => null);
     if (d) { 받은 = path.join(TMP, 'ba.xlsx'); await d.saveAs(받은); }
+    await pg.evaluate(() => { if (typeof bmkClose === 'function') bmkClose(); });
   }
   is(!!받은, '  ★★ 눌렀더니 <b>파일이 떨어진다</b>');
   const 크기 = 받은 ? fs.statSync(받은).size : 0;
