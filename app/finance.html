@@ -2295,15 +2295,6 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico img{ width:22px; height:22px; }
   body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-act.fst-trk .fst-at{ font-size:14px; font-weight:500; color:var(--pb-sub); }
   body .top-tab-grid.fst-on .fst-act.fst-trk{ grid-template-columns:30px minmax(0,1fr); }
-  /* 📽 내 발표 자료 — 목차 맨 위 · 옅은 파랑 판 (판 X727) */
-  body .top-tab-grid.fst-on .fst-my{ display:block; margin:4px 0 6px; padding:12px 4px 6px; background:var(--pb-navyL); border-radius:18px; }
-  body .top-tab-grid.fst-on .fst-my .fst-hd{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:0 10px 6px; }
-  body .top-tab-grid.fst-on .fst-my .fst-hd span{ font-size:15px; font-weight:800; color:var(--pb-ink); }
-  body .top-tab-grid.fst-on .fst-my .fst-hd em{ display:block; font-style:normal; font-size:12.5px; font-weight:600; color:var(--pb-sub); }
-  body .top-tab-grid.fst-on .fst-my .fst-row{ display:flex; flex-direction:column; gap:2px; }
-  body .top-tab-grid.fst-on .fst-act.fst-deck .rt-ico{ background:#fff; font-size:17px; font-weight:800; color:var(--pb-navy); }
-  body .top-tab-grid.fst-on .fst-act.fst-deck .fst-at{ font-weight:700; color:var(--pb-ink); }
-  body .top-tab-grid.fst-on .fst-act.fst-deck:hover{ background:#fff !important; }
   /* 판 X745 — 「페이지가 너무 많아서 함축시켜」(A+B). 함께 서는 칸은 메뉴에서 접고(머리 칸 하나) · 1단계 두 문은 한 줄에 둘 ·
      내 발표 자료 · 10장 · 인쇄는 「📽 발표 · 인쇄」 한 단추 밑으로 (목차 27줄 → 11줄) */
   body .top-tab-grid.fst-on .report-tab.fst-sub{ display:none; }
@@ -2312,25 +2303,37 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico{ width:30px; height:30px; border-radius:9px; }
   body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico img{ width:22px; height:22px; }
   body .top-tab-grid.fst-on .fst-s1 .fst-act .fst-at{ font-size:14px; white-space:normal; line-height:1.25; }
-  body .top-tab-grid.fst-on .fst-pres{ display:block; margin:2px 0 8px; background:var(--pb-navyL); border-radius:16px; }
-  body .top-tab-grid.fst-on .fst-pres > summary{ list-style:none; display:grid; grid-template-columns:36px minmax(0,1fr) 16px; grid-template-rows:auto auto;
-    column-gap:12px; align-items:center; padding:9px 12px; cursor:pointer; border-radius:16px; min-height:52px; box-sizing:border-box; }
-  body .top-tab-grid.fst-on .fst-pres > summary::-webkit-details-marker{ display:none; }
-  body .top-tab-grid.fst-on .fst-pres > summary::after{ content:'▾'; grid-column:3; grid-row:1 / span 2; color:var(--pb-navy); font-size:14px; }
-  body .top-tab-grid.fst-on .fst-pres[open] > summary::after{ content:'▴'; }
-  body .top-tab-grid.fst-on .fst-pres-i{ grid-row:1 / span 2; width:36px; height:36px; border-radius:11px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
-  body .top-tab-grid.fst-on .fst-pres > summary b{ font-size:15px; font-weight:800; color:var(--pb-ink); line-height:1.3; }
-  body .top-tab-grid.fst-on .fst-pres > summary em{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-style:normal; font-size:12.5px; font-weight:600; color:var(--pb-sub); line-height:1.3; }
-  body .top-tab-grid.fst-on .fst-pres-in{ padding:0 4px 8px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-my{ margin:0; padding:4px 0 2px; background:none; border-radius:0; }
-  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd{ padding:6px 10px 4px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd span{ font-size:13px; color:var(--pb-sub); }
-  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd em{ display:none; }
-  body .top-tab-grid.fst-on .fst-pres .fst-showbox{ border-top:1px solid #fff; margin-top:4px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-show-k{ padding:10px 10px 4px; font-size:13px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-prn{ border-top:1px solid #fff; margin-top:4px; padding-top:8px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-prn #ultimate-print-buttons{ display:flex; flex-direction:column; gap:4px; margin:0; padding:0 4px; }
-  body .top-tab-grid.fst-on .fst-pres .fst-prn #ultimate-print-buttons button{ width:100%; min-height:44px; justify-content:flex-start; background:#fff !important; color:var(--pb-ink2) !important; box-shadow:none !important; border-radius:12px; font-size:14px; font-weight:700; }
+  /* 판 X746 — 「발표덱을 없애고 메뉴에 녹여내줘」. 보여 주기 단추는 그 이야기를 하는 칸 바로 밑에 작은 알약으로 — 접는 것 없이 다 보입니다 */
+  body .top-tab-grid.fst-on .fst-pills{ display:flex; flex-wrap:wrap; gap:4px; padding:0 2px 4px 6px; margin:0; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill{ display:inline-flex; width:auto; max-width:100%; min-height:44px; height:44px; padding:0 10px 0 8px; gap:4px; column-gap:4px;
+    border-radius:12px; background:var(--ft-g50,#F7F8FA) !important; border:1px solid var(--pb-line,#E5E8EB) !important; box-sizing:border-box; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill:hover{ background:#fff !important; border-color:var(--pb-navy) !important; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill .rt-ico{ width:auto; height:auto; border-radius:0; background:none; font-size:13px; font-weight:800; color:var(--pb-navy); flex:0 0 auto; grid-row:auto; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill .rt-ico img{ width:18px; height:18px; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill .fst-at{ font-size:13px; font-weight:700; color:var(--pb-ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; grid-row:auto; }
+  /* 10장의 장(▶ 보여 주기)은 옅은 금빛 · 내 발표 자료(트랙)는 옅은 남빛 — 둘이 섞여도 갈립니다 */
+  body .top-tab-grid.fst-on .fst-act.fst-pill.fst-trk{ background:var(--pb-goldL,#FBF6EC) !important; border-color:transparent !important; }
+  body .top-tab-grid.fst-on .fst-act.fst-pill.fst-deck{ background:var(--pb-navyL,#EEF2F8) !important; border-color:transparent !important; }
+  /* ▶ N장 — 칸 오른쪽 끝에 얹습니다(칸 안에 단추를 넣을 수 없어 바로 뒤 형제로 두고 위로 올립니다) */
+  body .top-tab-grid.fst-on .fst-row > .fst-act.fst-play{ align-self:flex-end; margin:-44px 2px 0 0; position:relative; z-index:1; }
+  body .top-tab-grid.fst-on .fst-act.fst-play{ height:44px; min-height:44px; padding:0 8px; gap:3px; column-gap:3px; background:#fff !important; border:1px solid var(--pb-line,#E5E8EB) !important; border-radius:999px; }
+  body .top-tab-grid.fst-on .fst-act.fst-play .rt-ico{ font-size:10px; color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .fst-act.fst-play .fst-at{ font-size:12px; font-weight:800; color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .report-tab.fst-hasplay{ padding-right:58px; }
+  body .top-tab-grid.fst-on .report-tab.fst-hasplay .fst-badge{ right:58px; }
+  body .top-tab-grid.fst-on .fst-hd{ align-items:center; }
+  body .top-tab-grid.fst-on .fst-hd > .fst-act.fst-play{ margin:-11px 2px -11px auto; }   /* 누르는 자리는 44px 그대로 · 머리 줄은 안 키웁니다 */
+  body .top-tab-grid.fst-on .fst-pills:empty{ display:none; }
+  /* 인쇄 둘 — 4단계 줄의 알약으로(finMeltPrint) */
+  body .top-tab-grid.fst-on .fst-pills > #ultimate-print-buttons{ display:contents !important; }
+  body .top-tab-grid.fst-on .fst-pills[data-for="4"]{ display:grid; grid-template-columns:1fr 1fr; }
+  body .top-tab-grid.fst-on .fst-pills > #ultimate-print-buttons button{ width:auto !important; white-space:normal !important; line-height:1.2; text-align:left; min-height:44px; height:44px; padding:0 8px !important; margin:0 !important; border-radius:12px !important;
+    background:var(--ft-g50,#F7F8FA) !important; border:1px solid var(--pb-line,#E5E8EB) !important; color:var(--pb-ink2) !important; font-size:12.5px !important; font-weight:700 !important; box-shadow:none !important; }
+  body .top-tab-grid.fst-on .fst-pills > #ultimate-print-buttons button:hover{ background:#fff !important; border-color:var(--pb-navy) !important; }
+  /* 한 화면에 다 들게 — 칸 52 → 44px · 묶음 사이를 좁게 · 목차 머리의 작은 길잡이 글(4단계 이름)은 아래 STEP 머리와 같아 컴퓨터에서는 뺍니다 */
+  body .top-tab-grid.fst-on .report-tab, body .top-tab-grid.fst-on .fst-act:not(.fst-pill){ min-height:44px; padding-top:3px; padding-bottom:3px; }
+  body .top-tab-grid.fst-on .fst-grp{ padding:8px 0 2px; }
+  body .top-tab-grid.fst-on .fst-hd{ padding-bottom:4px; }
   /* 덜 복잡하게 — 칸 밑 작은 설명은 빼고(이름만) · 머리의 쉬운 상담은 목차 1단계에 같은 칸이 있어 컴퓨터에서는 뺍니다 */
   body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none; }
   body .top-tab-grid.fst-on .report-tab .rt-title{ grid-row:1 / span 2; }
@@ -2486,10 +2489,11 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
 /* ── 컴퓨터: 목차를 왼쪽 숫자 옆 한 기둥으로 세웁니다 (늘 펴져 있음 · 따로 굴러감) ── */
 @media screen and (min-width:981px){
   .report-topbar{ position:fixed !important; top:0; left:var(--sidebar-w); width:256px; height:100vh; overflow-y:auto; z-index:40;
-    background:#fff !important; border-right:1px solid var(--ft-g100) !important; border-bottom:0 !important; box-shadow:none !important; padding:0 10px 40px !important; scrollbar-width:thin; }
+    background:#fff !important; border-right:1px solid var(--ft-g100) !important; border-bottom:0 !important; box-shadow:none !important; padding:0 10px 8px !important; scrollbar-width:thin; }
   .main{ padding-left:256px; }
   .report-top-head{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px; height:auto !important; padding:22px 6px 14px !important; border-bottom:0 !important; align-items:stretch; }
   .report-top-head > div:first-child{ grid-column:1 / -1; padding:0 6px 6px; }
+  .report-top-head .report-kicker{ display:none; }   /* 판 X746 — 4단계 이름은 바로 아래 STEP 머리가 말합니다(한 화면에 다 들게) */
   .report-top-head > .dkm-btn{ width:100%; padding:0 8px; white-space:nowrap; }
   .report-top-head > .dkm-btn.ez-btn{ display:none; }
   #ultimate-print-buttons button[onclick*="switchTab"]{ display:none !important; }   /* 「상담가이드 보기」 = 목차의 상담 가이드 칸과 같은 곳 */
@@ -3598,10 +3602,8 @@ var FIN_STEPS=[
   {n:4,k:'실행',t:'정리하고 전달',tabs:[
     {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장',
       say:function(d){ return d.income>0 ? '재무 점수 <b>'+Math.round(d.score)+'</b> / 100 — 「오늘 정하실 것」 부터 위에서 아래로 읽어 드리면 됩니다' : ''; }},
-    {key:'guide',s:'상담 순서와 계약 전환 화법'}],
-    /* 판 X723 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 「▶️ 발표 덱」 한 칸 대신
-       그 안의 재무 트랙 일곱을 메뉴에 그대로 세웁니다. 목록은 APEX_TRACKS 한 곳(재무 묶음) — 여기 다시 적지 않습니다 */
-    show:{t:'보여 줄 자료 · 10장'}}
+    {key:'guide',s:'상담 순서와 계약 전환 화법'}]}
+    /* 보여 줄 자료(10장 · 내 발표 자료)는 따로 묶음을 두지 않고 그 이야기를 하는 칸 밑에 섭니다 — finMeltDecks (판 X746) */
 ];
 /* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
 function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
@@ -3686,49 +3688,70 @@ function finStepsBuild(){
     frag.appendChild(o);
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
-  finPresBuild(frag);
+  finMeltDecks(frag);
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
-/* 📽 내 발표 자료 (판 X727) — 사장님 말씀 2026-12-03 「그 안에 내가 만든 발표덱은!?」.
-   판 X723 에서 메뉴의 보여 줄 자료를 10장 바로 가기로 바꾸며, 사장님이 만드신 <b>원본 트랙 덱(통합상담)</b>으로 가는 문이
-   메뉴에서 빠졌습니다(길은 10장 끝 「원본 자료에서 더 깊게」 하나뿐). 그 다섯을 목차 <b>맨 위</b>에 칸으로 세웁니다.
-   ★ 이름 · 차례는 APEX_TRACK 한 곳(apex-track.js) · 여는 자는 apexPresent 하나(오늘 숫자 · 발표 모드) — 여기 또 적지 않습니다(5번).
-   ★ 네 단계 묶음(.fst-grp)이 아니라 따로(.fst-my) — 단계는 그대로 넷입니다. */
-function finMyDecks(frag){
-  var T=window.APEX_TRACK; if(!T||!T.keys) return;
-  var ks=T.keys(); if(!ks.length) return;
-  var box=document.createElement('div'); box.className='fst-my';
-  box.innerHTML='<div class="fst-hd"><span>📽 내 발표 자료</span><em>오늘 숫자로 바로 엽니다</em></div><div class="fst-row"></div>';
-  var row=box.querySelector('.fst-row');
-  ks.forEach(function(k){
-    var nm=String(T.name[k]||k), sp=nm.indexOf(' '), ico=sp>0?nm.slice(0,sp):'▶', t=sp>0?nm.slice(sp+1):nm;
-    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-deck'; b.setAttribute('data-tk',k);
-    b.title=t+' — '+String((T.when&&T.when[k])||'');
-    b.innerHTML='<span class="rt-ico">'+ico+'</span><span class="fst-at">'+t+'</span>';
-    b.onclick=function(){ apexPresent(k); };
-    row.appendChild(b);
+/* 📽 보여 주기를 메뉴에 녹입니다 (판 X746) — 사장님 말씀 2026-12-05 「한번에 전체적으로 보이게 해 발표덱을 없애고 메뉴에 녹여내줘」.
+   판 X745 에서 내 발표 자료 다섯 · 10장 여섯 · 인쇄 둘을 「📽 발표 · 인쇄」 한 단추 밑으로 접었더니, 컴퓨터에서는
+   누르기 전엔 아무것도 안 보였습니다. 따로 판을 두지 않고 <b>그 이야기를 하는 메뉴 칸 바로 밑</b>에 작은 단추로 세웁니다 —
+   연금 칸 오른쪽에 「▶ 7장」 · 밑에 트랙 둘, 투자 칸 오른쪽에 「▶ 9장」 · 밑에 트랙 하나 처럼. 접는 것은 없습니다.
+   ★ 어느 칸 밑인가는 새로 적지 않고 이미 있는 표를 읽습니다 (5번) —
+       · 10장의 장 : 장이 들고 있는 단계(k: open → 1단계 · go → 4단계) · 그림(i3 = 그 칸의 3D 그림 FIN_ICON3D.tab) · 깊이(deep = 트랙)
+       · 트랙       : APEX_TRACK_OF(칸 → 트랙) · 거기 없는 트랙은 그 표의 약속대로 ₩연금 칸 밑
+       · 머리 칸    : finHeadOf (합친 칸이면 머리 밑)
+   이름 · 차례는 APEX_TRACK · APEX_FP.chapters() 한 곳 · 여는 자는 apexPresent · finShow 그대로입니다.
+   인쇄 둘도 따로 두지 않고 4단계(정리하고 전달) 줄에 섭니다 — finMeltPrint. */
+function finMeltHome(frag){
+  var home={};   /* 칸 key → 그 밑에 세울 단추 줄 */
+  var line=function(key){
+    if(home[key]) return home[key];
+    var hb=null, B=frag.querySelectorAll('.report-tab:not(.fst-sub)');
+    for(var i=0;i<B.length;i++) if(finTabKey(B[i])===key) hb=B[i];
+    var row=hb?hb.parentNode:null;
+    if(!row){ var G=frag.querySelector('.fst-grp[data-step="'+key+'"] .fst-row'); row=G; }
+    if(!row) return null;
+    var d=document.createElement('div'); d.className='fst-pills'; d.setAttribute('data-for',key);
+    var after=hb; while(after&&after.nextSibling&&after.nextSibling.classList&&after.nextSibling.classList.contains('fst-play')) after=after.nextSibling;   /* ▶ N장 은 칸에 붙어 있어야 합니다 */
+    if(after) row.insertBefore(d, after.nextSibling); else row.appendChild(d);
+    return (home[key]=d);
+  };
+  return line;
+}
+function finMeltDecks(frag){
+  var line=finMeltHome(frag), I=FIN_ICON3D.tab, chip=function(cls,ico,t,tip,fn){
+    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-pill '+cls; b.title=tip;
+    b.innerHTML='<span class="rt-ico">'+ico+'</span><span class="fst-at">'+t+'</span>'; b.onclick=fn; return b; };
+  var has=function(k){ var B=frag.querySelectorAll('.report-tab:not(.fst-sub)'); for(var i=0;i<B.length;i++) if(finTabKey(B[i])===k) return true; return false; };
+  var OF=window.APEX_TRACK_OF||{}, trkHome=function(tk){ for(var k in OF) if(OF[k]===tk) return finHeadOf(k); return null; };
+  /* ① 재무설계 10장 — 그 장이 이야기하는 칸의 오른쪽 끝 「▶ N장」(칸 이름과 장 이름이 같아 줄을 또 세우지 않습니다).
+     1단계 · 4단계 장은 그 묶음 머리의 오른쪽 끝 */
+  finShowList().forEach(function(c){
+    var at=c.k==='open'?'1':c.k==='go'?'4':null;
+    if(!at) for(var k in I) if(I[k]===c.i3 && finHeadOf(k)===k && has(k)) at=k;
+    if(!at && c.deep) at=trkHome(c.deep);
+    at=at||'4';
+    var b=chip('fst-trk fst-play', '▶', (c.i+1)+'장', '재무설계 10장 — '+(c.i+1)+'장 「'+c.m+'」부터 보여 주기 (이 계산기 숫자 그대로)', function(){ finShow(c.i); });
+    b.setAttribute('data-i',c.i); b.setAttribute('aria-label','보여 주기 — '+(c.i+1)+'장 '+c.m);
+    var hb=null, B=frag.querySelectorAll('.report-tab:not(.fst-sub)');
+    for(var i=0;i<B.length;i++) if(finTabKey(B[i])===at) hb=B[i];
+    if(hb){ hb.classList.add('fst-hasplay'); hb.parentNode.insertBefore(b, hb.nextSibling); return; }
+    var hd=frag.querySelector('.fst-grp[data-step="'+at+'"] .fst-hd'); if(hd) hd.appendChild(b);
   });
-  frag.insertBefore(box, frag.firstChild);
+  line('4');   /* 인쇄 둘이 설 줄(finMeltPrint) — 비어 있으면 안 보입니다 */
+  /* ② 내 발표 자료(트랙) — 그 트랙을 쓰는 칸 밑 · 표에 없는 트랙은 ₩연금 칸 밑 */
+  var T=window.APEX_TRACK; if(!T||!T.keys) return;
+  var dflt=trkHome('w')||'pension';
+  T.keys().forEach(function(k){
+    var nm=String(T.name[k]||k), sp=nm.indexOf(' '), ico=sp>0?nm.slice(0,sp):'▶', t=sp>0?nm.slice(sp+1):nm;
+    var L=line(trkHome(k)||dflt); if(!L) return;
+    var b=chip('fst-deck', ico, t, t+' — '+String((T.when&&T.when[k])||'')+' · 오늘 숫자로 엽니다', function(){ apexPresent(k); });
+    b.setAttribute('data-tk',k); L.appendChild(b);
+  });
 }
-/* 📽 발표 · 인쇄 (판 X745) — 사장님 말씀 2026-12-05 「페이지가 너무 많아서 함축시켜」 → 「A+B」.
-   메뉴 맨 위의 내 발표 자료 다섯 · 아래의 보여 줄 자료 10장 여섯 · 인쇄 둘이 목차를 열세 줄 차지했습니다.
-   한 단추 밑으로 접습니다 — 누르면 펴집니다. 안의 칸 · 여는 자는 그대로(finMyDecks · finShowRow · printFinalReport) */
-function finPresBuild(frag){
-  var d=document.createElement('details'); d.className='fst-pres';
-  d.innerHTML='<summary><span class="fst-pres-i">📽</span><b>발표 · 인쇄</b><em>발표 자료 · 10장 · 인쇄</em></summary><div class="fst-pres-in"></div>';
-  var inner=d.querySelector('.fst-pres-in'), tmp=document.createDocumentFragment();
-  finMyDecks(tmp); inner.appendChild(tmp);
-  var st=null; FIN_STEPS.forEach(function(s){ if(s.show) st=s.show; });
-  if(st){ var sb=document.createElement('div'); sb.className='fst-showbox'; var r=document.createElement('div'); r.className='fst-row';
-    sb.appendChild(r); finShowRow(r,st); inner.appendChild(sb); }
-  var pr=document.createElement('div'); pr.className='fst-prn'; inner.appendChild(pr);
-  frag.insertBefore(d, frag.firstChild);
-  finPresPrint();
-}
-/* 인쇄 단추 둘(전체 가이드맵 · 상담가이드)은 다른 판이 늦게 끼워 넣습니다 — 와 있으면 접은 판 안으로 옮깁니다(새로 만들지 않습니다) */
-function finPresPrint(){
-  var box=document.querySelector('.top-tab-grid .fst-prn'), w=document.getElementById('ultimate-print-buttons');
-  if(box&&w&&w.parentNode!==box) box.appendChild(w);
+/* 인쇄 둘(전체 가이드맵 · 상담가이드)도 「정리하고 전달」 4단계 줄에 섭니다 — 다른 판이 늦게 끼워 넣으므로, 와 있으면 그 줄로 옮깁니다(새로 만들지 않습니다 · 여는 자 그대로) */
+function finMeltPrint(){
+  var box=document.querySelector('.top-tab-grid .fst-pills[data-for="4"]'), w=document.getElementById('ultimate-print-buttons');
+  if(box&&w&&w.parentNode!==box) box.insertBefore(w, box.firstChild);
 }
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
 var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
@@ -3741,23 +3764,12 @@ function finChar(k){ return finIco3d(k||'guide','tz-char'); }
 /* 보여 줄 자료 — 판 X723 에서 트랙 일곱을 메뉴 칸으로 풀었고, 판 X673(사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고
    10장 이내로 만들어」)부터는 <b>재무설계 10장 한 편</b>의 바로 가기입니다. 이름 · 장 번호 · 그림은 APEX_FP.chapters() 한 곳 */
 function finShowList(){ return window.APEX_FP ? window.APEX_FP.chapters() : []; }   /* 밖(apex-fp10.js)에서 오는 이름 — window 로 부릅니다(check-twins) */
-function finShowRow(row,sh){
-  var L=finShowList(); if(!L.length) return;
-  var h=document.createElement('span'); h.className='fst-show-k'; h.textContent=sh.t; row.appendChild(h);
-  L.forEach(function(x){
-    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-trk'; b.setAttribute('data-i',x.i);
-    b.title='재무설계 10장 — '+(x.i+1)+'장 '+x.m+'부터';
-    b.innerHTML='<span class="rt-ico">'+(finIco3d(x.i3)||'▶')+'</span><span class="fst-at">'+x.m+'</span>';
-    b.onclick=function(){ finShow(x.i); };
-    row.appendChild(b);
-  });
-}
 /* 판 X732 — 사장님 말씀 「발표 덱도 다 풀어서 다시 만들어줘」. 보여 줄 자료는 이제 따로 덱(상담덱)이 아니라
    새 계산기 창 안의 같은 카드를 「보여 주기」 로 엽니다(그 장에서 · 이 계산기 숫자 그대로 · ncUrl 한 곳) */
 function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'show='+(i>0?i:0)); }
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
-  try{ finPresPrint(); }catch(e){}
+  try{ finMeltPrint(); }catch(e){}
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
   if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }

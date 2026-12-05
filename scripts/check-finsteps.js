@@ -104,7 +104,7 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   await p.goto(`http://127.0.0.1:${srv.address().port}/app/finance.html`); await p.waitForTimeout(1500);
   const m = await p.evaluate(() => ({ grp: document.querySelectorAll('.top-tab-grid .fst-grp').length, etc: document.querySelectorAll('.fst-etc').length,
     loose: [...document.querySelectorAll('.top-tab-grid .report-tab')].filter(x => !x.closest('.fst-grp')).length,
-    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act').length }));
+    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act:not(.fst-pill)').length }));   /* 판 X746 — 「▶ 1장」 은 묶음 머리에 얹힌 작은 단추라 문으로 안 셉니다 */
   is(m.grp === 4 && m.etc === 0 && m.loose === 0, `메뉴 네 묶음 · 「그 밖」 ${m.etc} · 묶음 밖 칸 ${m.loose}`);
   is(m.acts === 2, `STEP 1 에 「쉬운 상담」 · 「함께 점검 상담」 — ${m.acts}개`);
   is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /ezOpen/.test(f.getAttribute('onclick') || ''); }),
@@ -132,17 +132,16 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   /* 판 X723 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
      「▶️ 발표 덱」 한 칸 대신 그 안의 재무 트랙이 STEP 4 「보여 줄 자료」 로 메뉴에 풀려 서나 · 누르면 그 트랙이 열리나 */
   console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X723)');
-  /* 판 X745 — 「페이지가 너무 많아서 함축시켜」. 10장 바로 가기는 메뉴 맨 위 「📽 발표 · 인쇄」 한 단추 밑으로 접혔습니다 — 펴고 잽니다 */
-  await p.click('.top-tab-grid .fst-pres > summary'); await p.waitForTimeout(300);
+  /* 판 X746 — 「발표덱을 없애고 메뉴에 녹여내줘」. 접는 판은 없고, 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」 — 펴지 않고 잽니다 */
   const sh = await p.evaluate(() => {
     const want = window.APEX_FP ? APEX_FP.chapters().map(c => String(c.i)) : [];   /* 판 X673 — 재무설계 10장의 바로 가기 */
-    const got = [...document.querySelectorAll('.fst-pres .fst-trk')].map(b => b.getAttribute('data-i'));
+    const got = [...document.querySelectorAll('.top-tab-grid .fst-trk')].filter(b => b.offsetParent).map(b => b.getAttribute('data-i')).sort((a, b) => a - b);   /* 판 X746 — 칸 옆에 서므로 메뉴 차례(투자 → 부동산)를 따릅니다 · 장마다 하나씩이면 됩니다 */
     const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
-    return { want: want.join(','), got: got.join(','), label: !!document.querySelector('.fst-pres .fst-show-k'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
+    return { want: want.join(','), got: got.join(','), label: !document.querySelector('.top-tab-grid details, .top-tab-grid .fst-pres'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
   });
-  is(sh.want.split(',').length >= 4 && sh.got === sh.want && sh.label, `「📽 발표 · 인쇄」 를 펴면 재무설계 10장의 바로 가기가 장 차례대로 — ${sh.got}`);
+  is(sh.want.split(',').length >= 4 && sh.got === sh.want && sh.label, `펴지 않아도(접는 판 없음) 재무설계 10장의 바로 가기가 장마다 하나씩 다 보인다 — ${sh.got}`);
   is(!sh.deckWord && !sh.pick, '메뉴 · 위 띠에 「발표 덱」 이라는 말과 그 한 칸(apexPickTrack)이 없다');
-  await p.click('.fst-pres .fst-trk >> nth=2'); await p.waitForTimeout(900);
+  await p.click('.top-tab-grid .fst-trk >> nth=2'); await p.waitForTimeout(900);
   const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
   const want3 = await p.evaluate(() => APEX_FP.chapters()[2].i);
   is(/재무설계\/계산기\.html\?/.test(fr) && new RegExp('[?&]show=' + want3 + '(&|$)').test(fr), '셋째 바로 가기를 누르면 그 장이 바로 열린다(새 계산기의 보여 주기 · 판 X732)');

@@ -60,8 +60,9 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    /* 판 X745 — 함께 서는 칸(.fst-sub)과 「📽 발표 · 인쇄」 판 안의 칸은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」) — 눈에 보여야 할 칸만 잽니다 */
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-sub), .fst-act:not(.fst-pres .fst-act), .fst-pres > summary'));
+    /* 판 X745 — 함께 서는 칸(.fst-sub)은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」). 판 X746 부터 보여 주기 단추(▶ N장 · 내 발표 자료)는
+       접는 판 없이 메뉴 안에 섭니다(「발표덱을 없애고 메뉴에 녹여내줘」) — 그것까지 다 보여야 합니다 */
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-sub), .fst-act'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
@@ -99,21 +100,23 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
-  console.log('[5] 📽 내 발표 자료 (판 X727 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
+  console.log('[5] 📽 내 발표 자료 (판 X727 「그 안에 내가 만든 발표덱은!?」 → 판 X746 「발표덱을 없애고 메뉴에 녹여내줘」)');
   p = await open({ width: 1440, height: 900 }, true);
-  await p.click('.top-tab-grid .fst-pres > summary'); await p.waitForTimeout(300);   /* 판 X745 — 한 단추 밑으로 접힘 · 펴고 잽니다 */
   const md = await p.evaluate(() => {
-    const T = window.APEX_TRACK, want = T ? T.keys() : [];
-    const bs = [].slice.call(document.querySelectorAll('.report-topbar .fst-my .fst-deck'));
-    const s1 = document.querySelector('.report-topbar .fst-grp'), my = document.querySelector('.report-topbar .fst-my');
-    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).join(','),
+    const T = window.APEX_TRACK, want = T ? T.keys() : [], OF = window.APEX_TRACK_OF || {};
+    const bs = [].slice.call(document.querySelectorAll('.report-topbar .top-tab-grid .fst-deck'));
+    /* 그 트랙을 쓰는 칸(APEX_TRACK_OF → 머리 칸) 바로 밑에 섰나 — 위에 있는 가장 가까운 칸이 그 칸인가 · 표에 없는 트랙은 ₩연금 칸 밑 */
+    const home = k => { for (const t in OF) if (OF[t] === k) return finHeadOf(t); for (const t in OF) if (OF[t] === 'w') return finHeadOf(t); return 'pension'; };
+    const above = b => { let e = b.closest('.fst-pills'); e = e && e.previousElementSibling; while (e && !e.classList.contains('report-tab')) e = e.previousElementSibling; return e ? finTabKey(e) : ''; };
+    const miss = bs.filter(b => above(b) !== home(b.getAttribute('data-tk'))).map(b => b.getAttribute('data-tk') + '→' + above(b));
+    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).sort().join(','), wantS: want.slice().sort().join(','),
       vis: bs.filter(b => b.offsetParent && b.getBoundingClientRect().height >= 44).length,
       names: bs.every(b => { const k = b.getAttribute('data-tk'), n = String(T.name[k]); return n.indexOf(b.querySelector('.fst-at').textContent) >= 0; }),
-      top: !!(my && s1 && (my.compareDocumentPosition(s1) & Node.DOCUMENT_POSITION_FOLLOWING)), grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
+      miss, fold: document.querySelectorAll('.top-tab-grid details, .top-tab-grid .fst-pres, .top-tab-grid .fst-my').length, grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
   });
-  is(md.want.length > 0 && md.got === md.want && md.vis === md.want.split(',').length, `원본 트랙 덱이 목차에 칸으로 다 선다 — ${md.got} (표 ${md.want})`);
+  is(md.want.length > 0 && md.got === md.wantS && md.vis === md.want.split(',').length && !md.fold, `원본 트랙 덱이 접는 판 없이 목차 안에 다 보인다 — ${md.got} (표 ${md.want})`);
   is(md.names, '칸 이름이 APEX_TRACK 한 곳의 이름 그대로(5번)');
-  is(md.top, '네 단계보다 위(맨 위)에 선다');
+  is(!md.miss.length, '★ 저마다 <b>그 트랙을 쓰는 칸 바로 밑</b>에 선다(APEX_TRACK_OF 한 곳 · 없는 트랙은 ₩연금 칸 밑)' + (md.miss.length ? ' — 어긋남: ' + md.miss.join(', ') : ''));
   is(md.grps === 4, `네 단계 묶음은 그대로 넷 — ${md.grps}`);
   await p.click('.fst-deck[data-tk="w"]'); await p.waitForTimeout(1200);
   const src = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });

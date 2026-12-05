@@ -234,7 +234,7 @@ const CSS = `
 function css(){ A.css(); if (document.getElementById('apexFpCss')) return; const st = document.createElement('style'); st.id = 'apexFpCss'; st.textContent = CSS + DEEP_CSS; document.head.appendChild(st); }
 
 /* 계산기 메뉴의 「바로 가기」 — 이름(m)이 붙은 장만 · 이름 · 그림 · 장 번호는 위 열 장 한 곳에서 */
-const chapters = () => S.map((sl, i) => sl.m ? {i, m:sl.m, i3:sl.i3} : null).filter(Boolean);
+const chapters = () => S.map((sl, i) => sl.m ? {i, m:sl.m, i3:sl.i3, k:sl.k, deep:sl.deep} : null).filter(Boolean);   /* k · deep — 계산기 메뉴가 그 장을 어느 칸 밑에 둘지 읽습니다(판 X746) */
 /* 재무 목표 여섯 — 쉬운 상담 · 새 계산기가 같이 씁니다(5번). g 는 지표의 g 와 짝(고칠 순서에서 고르신 목표 먼저) */
 const GOALS = [
   {k:'retire', ic:'🏖', t:'노후 생활비', d:'은퇴 뒤 매달 받을 돈'},
