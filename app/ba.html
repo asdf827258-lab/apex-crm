@@ -960,9 +960,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
       linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 44%),
       linear-gradient(135deg,var(--e-ora-p) 0%,var(--e-navy2) 100%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 3px 12px -6px var(--e-shade2)}
-  .bar .tab{background:rgba(255,255,255,.16)
-      linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+  /* ⚠⚠ 여기서 <b>글씨가 안 읽히게 만들었습니다.</b> 칩을 흰색으로 덧씌워 <b>밝게</b> 했더니
+     띠의 밝은 끝(#5B21B6) 위에서 흰 글씨 대비가 <b>3.60</b> 까지 떨어졌습니다(check-read 가
+     걸음 탭 <b>넷</b>을 잡았습니다 — ① 고객 · ② 지금 보험 · ③ 바꿀 것 · ④ 보여주기).
+     금속 띠에 올라가는 칩은 <b>밝게 띄우는 것이 아니라 어둡게 파는 것</b>입니다 —
+     검정 18% 로 파면 밝은 끝 <b>11.12</b> · 어두운 끝 <b>13.00</b> 입니다. 맨 띠(8.98 · 11.06)
+     보다도 또렷해집니다. 테두리의 흰 선 하나가 「파인 자리」 를 말해 줍니다. */
+  .bar .tab{background-color:rgba(0,0,0,.18);
+    background-image:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(255,255,255,.06) 100%);
+    border-color:rgba(255,255,255,.34);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.16)}
   .bar .tab.on,.bar .mini.on{background:#fff linear-gradient(180deg,#FFFFFF 0%,var(--e-m2) 100%);
     border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 1px 4px rgba(0,0,0,.28)}
   .bar2{background:var(--e-soft) linear-gradient(180deg,#FFFFFF 0%,var(--e-m2) 100%);
