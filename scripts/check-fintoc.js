@@ -60,7 +60,8 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
+    /* 판 X745 — 함께 서는 칸(.fst-sub)과 「📽 발표 · 인쇄」 판 안의 칸은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」) — 눈에 보여야 할 칸만 잽니다 */
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-sub), .fst-act:not(.fst-pres .fst-act), .fst-pres > summary'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
@@ -72,7 +73,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
       tagShown: !!(tag && tag.offsetParent) };
   });
   is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
-  is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
+  is(d.n >= 10 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
   is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
   is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
   is(d.bodyBg === 'rgb(242, 244, 246)', `바탕 토스 회색 — ${d.bodyBg}`);
@@ -87,9 +88,9 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(ph.shut && ph.g === 'none', `접힌 메뉴는 정말 접힌다 — tbm-shut ${ph.shut} · display ${ph.g}`);
   is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
   await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
-  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
+  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub)'));
     return { g: getComputedStyle(document.querySelector('.top-tab-grid')).display, vis: t.filter(x => x.offsetParent && x.getBoundingClientRect().height >= 44).length, n: t.length }; });
-  is(op.g !== 'none' && op.vis === op.n && op.n >= 11, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
+  is(op.g !== 'none' && op.vis === op.n && op.n >= 7, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
   await p.close();
 
   console.log('[4] 빈 계산기');
@@ -100,6 +101,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
 
   console.log('[5] 📽 내 발표 자료 (판 X727 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
   p = await open({ width: 1440, height: 900 }, true);
+  await p.click('.top-tab-grid .fst-pres > summary'); await p.waitForTimeout(300);   /* 판 X745 — 한 단추 밑으로 접힘 · 펴고 잽니다 */
   const md = await p.evaluate(() => {
     const T = window.APEX_TRACK, want = T ? T.keys() : [];
     const bs = [].slice.call(document.querySelectorAll('.report-topbar .fst-my .fst-deck'));

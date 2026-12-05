@@ -398,6 +398,9 @@ a { color: inherit; text-decoration: none; }
 /* 탭 패널 */
 .tab-pane { display: none; padding: 22px 24px 64px; }
 .tab-pane.on { display: block; }
+/* 판 X745 — 함께 서는 화면(FIN_STEPS 의 with): 머리 화면 밑에 이어 섭니다 · 사이를 줄 하나로 */
+.tab-pane.on.fin-head{ padding-bottom:12px; }
+.tab-pane.on.fin-mem{ padding-top:12px; padding-bottom:12px; border-top:1px dashed var(--pb-line); }
 
 /* 섹션 헤더 */
 .sec-hd {
@@ -2301,6 +2304,33 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-act.fst-deck .rt-ico{ background:#fff; font-size:17px; font-weight:800; color:var(--pb-navy); }
   body .top-tab-grid.fst-on .fst-act.fst-deck .fst-at{ font-weight:700; color:var(--pb-ink); }
   body .top-tab-grid.fst-on .fst-act.fst-deck:hover{ background:#fff !important; }
+  /* 판 X745 — 「페이지가 너무 많아서 함축시켜」(A+B). 함께 서는 칸은 메뉴에서 접고(머리 칸 하나) · 1단계 두 문은 한 줄에 둘 ·
+     내 발표 자료 · 10장 · 인쇄는 「📽 발표 · 인쇄」 한 단추 밑으로 (목차 27줄 → 11줄) */
+  body .top-tab-grid.fst-on .report-tab.fst-sub{ display:none; }
+  body .top-tab-grid.fst-on .fst-s1 .fst-row{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  body .top-tab-grid.fst-on .fst-s1 .fst-act{ grid-template-columns:30px minmax(0,1fr); column-gap:8px; padding:7px 8px; }
+  body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico{ width:30px; height:30px; border-radius:9px; }
+  body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico img{ width:22px; height:22px; }
+  body .top-tab-grid.fst-on .fst-s1 .fst-act .fst-at{ font-size:14px; white-space:normal; line-height:1.25; }
+  body .top-tab-grid.fst-on .fst-pres{ display:block; margin:2px 0 8px; background:var(--pb-navyL); border-radius:16px; }
+  body .top-tab-grid.fst-on .fst-pres > summary{ list-style:none; display:grid; grid-template-columns:36px minmax(0,1fr) 16px; grid-template-rows:auto auto;
+    column-gap:12px; align-items:center; padding:9px 12px; cursor:pointer; border-radius:16px; min-height:52px; box-sizing:border-box; }
+  body .top-tab-grid.fst-on .fst-pres > summary::-webkit-details-marker{ display:none; }
+  body .top-tab-grid.fst-on .fst-pres > summary::after{ content:'▾'; grid-column:3; grid-row:1 / span 2; color:var(--pb-navy); font-size:14px; }
+  body .top-tab-grid.fst-on .fst-pres[open] > summary::after{ content:'▴'; }
+  body .top-tab-grid.fst-on .fst-pres-i{ grid-row:1 / span 2; width:36px; height:36px; border-radius:11px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  body .top-tab-grid.fst-on .fst-pres > summary b{ font-size:15px; font-weight:800; color:var(--pb-ink); line-height:1.3; }
+  body .top-tab-grid.fst-on .fst-pres > summary em{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-style:normal; font-size:12.5px; font-weight:600; color:var(--pb-sub); line-height:1.3; }
+  body .top-tab-grid.fst-on .fst-pres-in{ padding:0 4px 8px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-my{ margin:0; padding:4px 0 2px; background:none; border-radius:0; }
+  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd{ padding:6px 10px 4px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd span{ font-size:13px; color:var(--pb-sub); }
+  body .top-tab-grid.fst-on .fst-pres .fst-my .fst-hd em{ display:none; }
+  body .top-tab-grid.fst-on .fst-pres .fst-showbox{ border-top:1px solid #fff; margin-top:4px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-show-k{ padding:10px 10px 4px; font-size:13px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-prn{ border-top:1px solid #fff; margin-top:4px; padding-top:8px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-prn #ultimate-print-buttons{ display:flex; flex-direction:column; gap:4px; margin:0; padding:0 4px; }
+  body .top-tab-grid.fst-on .fst-pres .fst-prn #ultimate-print-buttons button{ width:100%; min-height:44px; justify-content:flex-start; background:#fff !important; color:var(--pb-ink2) !important; box-shadow:none !important; border-radius:12px; font-size:14px; font-weight:700; }
   /* 덜 복잡하게 — 칸 밑 작은 설명은 빼고(이름만) · 머리의 쉬운 상담은 목차 1단계에 같은 칸이 있어 컴퓨터에서는 뺍니다 */
   body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none; }
   body .top-tab-grid.fst-on .report-tab .rt-title{ grid-row:1 / span 2; }
@@ -3539,25 +3569,29 @@ var FIN_STEPS=[
     {ico:'🧩',t:'쉬운 상담',s:'목표 고르기 · 퀴즈 넷 · 진단서 14장',fn:'ezOpen'},
     {ico:'🧭',t:'함께 점검 상담',s:'물음을 같이 답하며 칸을 채웁니다',fn:'wkOpen'}]},
   {n:2,k:'진단',t:'지금 어떤가',tabs:[
-    {key:'factcheck',s:'빈 곳을 고객이 먼저 말하게 합니다',
-      say:function(d){ return d.income>0 ? '들어오는 '+psWon(d.income)+' 중 <b>'+Math.round(d.fixedRatio)+'%</b>가 꼭 나가는 돈이에요 — 아래 세 가지에서 새는 곳을 고객이 먼저 짚게 하세요' : ''; }},
     {key:'dashboard',s:'수입 · 지출 · 재무 점수를 한 화면에',
-      say:function(d){ return d.income>0 ? (d.surplus>=0 ? '매달 <b>'+psWon(d.surplus)+'</b>이 남아요' : '매달 <b class="fst-neg">'+psWon(-d.surplus)+'</b>이 모자라요')+' · 재무 점수 <b>'+Math.round(d.score)+'</b> / 100' : ''; }},
-    {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기',
-      say:function(d){ return d.income>0 ? '꼭 나가는 돈 <b>'+psWon(d.fixed)+'</b> · 고르는 돈 <b>'+psWon(d.choice)+'</b> · 모으는 돈 <b>'+psWon(d.saving)+'</b> — 옮길 수 있는 것은 「고르는 돈」 부터예요' : ''; }}]},
+      say:function(d){ return d.income>0 ? (d.surplus>=0 ? '매달 <b>'+psWon(d.surplus)+'</b>이 남아요' : '매달 <b class="fst-neg">'+psWon(-d.surplus)+'</b>이 모자라요')+' · 재무 점수 <b>'+Math.round(d.score)+'</b> / 100' : ''; },
+      /* 판 X745 — 사장님 말씀 2026-12-05 「페이지가 너무 많아서 함축시켜」 → 「A+B」. 진단 셋을 한 장으로 — 누르면 셋이 위에서 아래로 이어 섭니다 */
+      name:'종합 진단',sub:'대시보드 · 현금흐름 · 팩트체크',with:[
+  {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기',
+      say:function(d){ return d.income>0 ? '꼭 나가는 돈 <b>'+psWon(d.fixed)+'</b> · 고르는 돈 <b>'+psWon(d.choice)+'</b> · 모으는 돈 <b>'+psWon(d.saving)+'</b> — 옮길 수 있는 것은 「고르는 돈」 부터예요' : ''; }},
+  {key:'factcheck',before:true,s:'빈 곳을 고객이 먼저 말하게 합니다',
+      say:function(d){ return d.income>0 ? '들어오는 '+psWon(d.income)+' 중 <b>'+Math.round(d.fixedRatio)+'%</b>가 꼭 나가는 돈이에요 — 아래 세 가지에서 새는 곳을 고객이 먼저 짚게 하세요' : ''; }}]}]},
   {n:3,k:'처방',t:'무엇을 하나',tabs:[
     {key:'pension',why:'노후가 막막하다',s:'은퇴 뒤 매달 받을 돈 — 국민연금 · 퇴직 · 개인연금 · 건보료',
       say:function(d){ if(!finKn('s_target')) return '목표 생활비 칸이 비어 있어요 — 채우면 비는 돈을 셉니다';
         return '은퇴 뒤 매달 <b>'+psWon(d.totalPension)+'</b> 준비 · 목표 '+psWon(d.target)+(d.pensionGap>0?' → <b class="fst-neg">'+psWon(d.pensionGap)+'</b>이 비어요':' → <b>다 채워요</b>'); }},
-    {key:'consult',s:'월급에 맞춘 투자 배분',
-      say:function(d){ return d.income>0 ? (d.surplus>0 ? '매달 남는 <b>'+psWon(d.surplus)+'</b> 안에서 나눌 자리를 정해요' : '먼저 매달 남는 돈을 만들어야 나눌 수 있어요 — 지금은 <b class="fst-neg">'+psWon(-d.surplus)+'</b> 모자라요') : ''; }},
     {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌',
-      say:function(d){ return '투자 성향 「<b>'+d.riskType+'</b>」 기준이에요 — 변액은 원금 손실이 날 수 있어요'; }},
+      say:function(d){ return '투자 성향 「<b>'+d.riskType+'</b>」 기준이에요 — 변액은 원금 손실이 날 수 있어요'; },
+      name:'투자',sub:'급여별 배분 · ETF · 변액',with:[
+  {key:'consult',s:'월급에 맞춘 투자 배분',
+      say:function(d){ return d.income>0 ? (d.surplus>0 ? '매달 남는 <b>'+psWon(d.surplus)+'</b> 안에서 나눌 자리를 정해요' : '먼저 매달 남는 돈을 만들어야 나눌 수 있어요 — 지금은 <b class="fst-neg">'+psWon(-d.surplus)+'</b> 모자라요') : ''; }}]},
     {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나',
       say:function(d){ if(d.mort>0) return '주택대출 <b>'+psWon(d.mort)+'</b> · 매달 상환 약 <b>'+psWon(d.mortPay)+'</b>'+(d.income>0?' (소득의 '+Math.round(d.dsr)+'%)':'');
-        return finKn('r_mortgage') ? '주택대출이 없어요' : '주택대출 칸이 비어 있어요'; }},
-    {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해',
-      say:function(d){ var y=document.getElementById('inh_youngest'); return finKn('inh_youngest') ? '막내 <b>'+y.value+'세</b> — 교육비가 끝나는 해와 은퇴하는 해를 같이 봐요' : '막내 자녀 나이를 적으면 교육비와 노후가 겹치는 해를 봐요'; }},
+        return finKn('r_mortgage') ? '주택대출이 없어요' : '주택대출 칸이 비어 있어요'; },
+      name:'부동산·대출·교육',sub:'집 · 대출 · 교육비 — 은퇴 전에 끝나나',with:[
+  {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해',
+      say:function(d){ var y=document.getElementById('inh_youngest'); return finKn('inh_youngest') ? '막내 <b>'+y.value+'세</b> — 교육비가 끝나는 해와 은퇴하는 해를 같이 봐요' : '막내 자녀 나이를 적으면 교육비와 노후가 겹치는 해를 봐요'; }}]},
     {key:'inherit',why:'물려줄 게 걱정',s:'물려줄 때의 세금과 현금 — 요건 충족 시의 경우를 세무 전문가와 함께',
       say:function(d){ if(!d.estateKnown) return '상속 재산 칸이 비어 있어요';
         return '지금 적은 값으로 셈한 상속세 <b>'+psWon(d.inheritTax)+'</b>'+(d.inheritGap>0?' · 낼 현금 <b class="fst-neg">'+psWon(d.inheritGap)+'</b> 모자라요':'')+' — 공제 요건은 세무 전문가와 확인해요'; }}]},
@@ -3579,7 +3613,30 @@ function finTabKey(b){
   if(/apexPickTrack/.test(o)) return 'deck';
   return '';
 }
-function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s}); }); }); return L; }
+function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s,with:t.with}); }); }); return L; }
+/* 판 X745 — 한 칸에 함께 서는 칸(with). 메뉴에는 머리 칸 하나만 서고, 누르면 함께 섭니다.
+   「어느 칸이 어느 칸과 함께인가」 는 FIN_STEPS 의 with 하나만 압니다 (5번) — 여기서 다시 적지 않습니다 */
+function finStepAll(){ var L=[]; finStepTabs().forEach(function(t){ L.push(t); (t.with||[]).forEach(function(w){ L.push({key:w.key,s:w.s,why:w.why,say:w.say,step:t.step,head:t.key}); }); }); return L; }
+function finHeadOf(key){ var L=finStepAll(); for(var i=0;i<L.length;i++) if(L[i].key===key) return L[i].head||key; return key; }
+/* 말하는 차례 — 함께 서는 칸까지 펴서. before 가 붙은 칸은 머리보다 먼저 말합니다(팩트체크 → 대시보드 → 현금흐름 · 실전화법서 차례).
+   화면에 서는 차례(위 → 아래)와는 따로입니다 — 상담 순서 바는 이 차례로 그 칸까지 내려 갑니다 */
+function finStepSeq(n){ var L=[]; FIN_STEPS.forEach(function(s){ if(s.n!==n) return; (s.tabs||[]).forEach(function(t){ var w=t.with||[];
+  w.forEach(function(x){ if(x.before) L.push(x); }); L.push(t); w.forEach(function(x){ if(!x.before) L.push(x); }); }); }); return L; }
+/* 함께 서는 화면 묶음 — [머리, 화면이 있는 나머지…]. 화면 없는 칸(투자 컨설팅 = 투자 화면의 안쪽 탭)은 메뉴에서만 합칩니다 */
+function finMergeOf(key){
+  var h=finHeadOf(key), L=finStepTabs(), t=null;
+  for(var i=0;i<L.length;i++) if(L[i].key===h) t=L[i];
+  if(!t||!t.with) return null;
+  var g=[h]; t.with.forEach(function(w){ if(document.getElementById('tab-'+w.key)) g.push(w.key); });
+  return g.length>1 ? g : null;
+}
+/* switchTab 이 머리 화면을 켠 뒤 — 나머지를 그 밑에 이어 켜고, 누른 칸이 머리가 아니면 그 자리로 내려 갑니다 */
+function finMergeShow(g, tab){
+  g.forEach(function(k,i){ var p=document.getElementById('tab-'+k); if(!p) return;
+    p.classList.add('on'); p.classList.toggle('fin-mem', i>0); p.classList.toggle('fin-head', i===0); });
+  if(g.indexOf('edufund')>0){ try{ renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); } }
+  if(tab!==g[0]){ var t=document.getElementById('tab-'+tab); if(t) setTimeout(function(){ try{ t.scrollIntoView({block:'start'}); }catch(e){} }, 60); }
+}
 function finStepBtn(key){
   var B=document.querySelectorAll('.top-tab-grid .report-tab');
   for(var i=0;i<B.length;i++) if(finTabKey(B[i])===key) return B[i];
@@ -3606,11 +3663,19 @@ function finStepsBuild(){
       row.appendChild(x);
     });
     (s.tabs||[]).forEach(function(t){
-      for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; B[i].setAttribute('data-step',s.n);
-        var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[t.key]); if(ic&&im) ic.innerHTML=im;   /* 판 X670 — 이모지 → 3D */
-        row.appendChild(B[i]); break; } }
+      var put=function(key, sub){
+        for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===key){ used[i]=1; B[i].setAttribute('data-step',s.n);
+          var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[key]); if(ic&&im) ic.innerHTML=im;   /* 판 X670 — 이모지 → 3D */
+          /* 판 X745 — 함께 서는 칸은 메뉴에서 접습니다(지우지 않습니다 — 누르는 길 · 다른 자가 그대로 씁니다) */
+          if(sub){ B[i].classList.add('fst-sub'); B[i].setAttribute('data-head',t.key); }
+          row.appendChild(B[i]); return B[i]; } }
+        return null;
+      };
+      var hb=put(t.key,false);
+      if(hb&&t.name){ var tt=hb.querySelector('.rt-title'), ss=hb.querySelector('.rt-sub');
+        if(tt){ hb.setAttribute('data-t0', tt.textContent); tt.textContent=t.name; }   /* 옛 이름은 상담 순서 바가 씁니다 */ if(ss) ss.textContent=t.sub||''; hb.title=t.name+(t.sub?' — '+t.sub:''); }
+      (t.with||[]).forEach(function(w){ put(w.key,true); });
     });
-    if(s.show) finShowRow(row,s.show);
     frag.appendChild(grp);
   });
   var rest=B.filter(function(b,i){ return !used[i]; });
@@ -3621,7 +3686,7 @@ function finStepsBuild(){
     frag.appendChild(o);
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
-  finMyDecks(frag);
+  finPresBuild(frag);
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
 /* 📽 내 발표 자료 (판 X727) — 사장님 말씀 2026-12-03 「그 안에 내가 만든 발표덱은!?」.
@@ -3644,6 +3709,26 @@ function finMyDecks(frag){
     row.appendChild(b);
   });
   frag.insertBefore(box, frag.firstChild);
+}
+/* 📽 발표 · 인쇄 (판 X745) — 사장님 말씀 2026-12-05 「페이지가 너무 많아서 함축시켜」 → 「A+B」.
+   메뉴 맨 위의 내 발표 자료 다섯 · 아래의 보여 줄 자료 10장 여섯 · 인쇄 둘이 목차를 열세 줄 차지했습니다.
+   한 단추 밑으로 접습니다 — 누르면 펴집니다. 안의 칸 · 여는 자는 그대로(finMyDecks · finShowRow · printFinalReport) */
+function finPresBuild(frag){
+  var d=document.createElement('details'); d.className='fst-pres';
+  d.innerHTML='<summary><span class="fst-pres-i">📽</span><b>발표 · 인쇄</b><em>발표 자료 · 10장 · 인쇄</em></summary><div class="fst-pres-in"></div>';
+  var inner=d.querySelector('.fst-pres-in'), tmp=document.createDocumentFragment();
+  finMyDecks(tmp); inner.appendChild(tmp);
+  var st=null; FIN_STEPS.forEach(function(s){ if(s.show) st=s.show; });
+  if(st){ var sb=document.createElement('div'); sb.className='fst-showbox'; var r=document.createElement('div'); r.className='fst-row';
+    sb.appendChild(r); finShowRow(r,st); inner.appendChild(sb); }
+  var pr=document.createElement('div'); pr.className='fst-prn'; inner.appendChild(pr);
+  frag.insertBefore(d, frag.firstChild);
+  finPresPrint();
+}
+/* 인쇄 단추 둘(전체 가이드맵 · 상담가이드)은 다른 판이 늦게 끼워 넣습니다 — 와 있으면 접은 판 안으로 옮깁니다(새로 만들지 않습니다) */
+function finPresPrint(){
+  var box=document.querySelector('.top-tab-grid .fst-prn'), w=document.getElementById('ultimate-print-buttons');
+  if(box&&w&&w.parentNode!==box) box.appendChild(w);
 }
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
 var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
@@ -3672,6 +3757,7 @@ function finShowRow(row,sh){
 function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'show='+(i>0?i:0)); }
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
+  try{ finPresPrint(); }catch(e){}
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
   if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
@@ -3693,7 +3779,7 @@ function finStepPaint(){
     (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
     (say?'<div class="fst-say">'+(finChar()||'💡 ')+'<span class="tz-bub">'+say+'</span></div>':'')+'<div class="fst-toc"></div>';
   /* 같은 글이면 다시 안 그립니다 — 그려도 아래 관찰자가 또 부르므로, 안 그러면 끝없이 돕니다 */
-  var tocN=pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title').length;
+  var tocN=document.querySelectorAll('.tab-pane.on .card > .card-hd .card-title, .tab-pane.on .sec-hd .sec-title, .tab-pane.on .pr-section-title').length;   /* 판 X745 — 함께 선 화면까지 */
   if(bar._html===html && bar._tocN===tocN && bar.parentNode===pane && pane.firstChild===bar) return;
   bar._html=html; bar._tocN=tocN; bar.innerHTML=html;
   if(bar.parentNode!==pane||pane.firstChild!==bar) pane.insertBefore(bar,pane.firstChild);
@@ -3704,7 +3790,7 @@ function finStepPaint(){
    (보험 3,700px · 종합 재무설계 5,900px — 내리다 길을 잃던 자리) */
 function finTocPaint(bar, pane){
   var box=bar.querySelector('.fst-toc'); if(!box) return;
-  var hs=[].slice.call(pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title'))
+  var hs=[].slice.call(document.querySelectorAll('.tab-pane.on .card > .card-hd .card-title, .tab-pane.on .sec-hd .sec-title, .tab-pane.on .pr-section-title'))
     .filter(function(h){ return h.offsetParent!==null && !h.closest('#fstBar'); });
   if(hs.length && hs[0].classList.contains('sec-title') && hs[0].closest('.sec-hd')===pane.querySelector('.sec-hd')) hs.shift();   /* 화면 제목은 빼고 */
   if(hs.length<4){ box.style.display='none'; box.innerHTML=''; return; }
@@ -3724,12 +3810,13 @@ function finTocPaint(bar, pane){
 function finStepRecommend(keys){
   FIN_REC=[]; (keys||[]).forEach(function(k){ if(FIN_REC.indexOf(k)<0&&finStepBtn(k)) FIN_REC.push(k); });
   [].forEach.call(document.querySelectorAll('.top-tab-grid .report-tab'),function(b){
-    var r=FIN_REC.indexOf(finTabKey(b)), t=b.querySelector('.fst-badge');
+    var r=-1, k=finTabKey(b), t=b.querySelector('.fst-badge');
+    for(var i=0;i<FIN_REC.length;i++) if(finHeadOf(FIN_REC[i])===k){ r=i; break; }   /* 판 X745 — 함께 선 칸의 추천은 머리 칸에 */
     if(r<0){ if(t) t.parentNode.removeChild(t); return; }
     if(!t){ t=document.createElement('span'); t.className='fst-badge'; b.appendChild(t); }
     t.textContent='추천 '+(r+1);
   });
-  try{ var p=FIN_REC.filter(function(k){ return finStepTabs().some(function(x){ return x.key===k&&x.why; }); })[0];
+  try{ var p=FIN_REC.filter(function(k){ return finStepAll().some(function(x){ return x.key===k&&x.why; }); })[0];
        if(p&&window.apexFlow&&window.apexFlow.pain) window.apexFlow.pain(p); }catch(e){}
   finStepPaint();
 }
@@ -11021,8 +11108,11 @@ function apexWrapSwitchTab(){
   var cur = window.switchTab;
   if(typeof cur !== 'function' || cur.__apex) return;
   var wrapped = function(tab, btn){
-    var r = cur.apply(this, arguments);
-    try{ if(tab === 'edufund') renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); }
+    /* 판 X745 — 함께 서는 칸(FIN_STEPS 의 with)은 머리 화면을 켜고 나머지를 이어 켭니다. 「지금 어느 칸」 은 머리 칸 하나(5번) */
+    var g=null; try{ g=(typeof finMergeOf==='function') ? finMergeOf(tab) : null; }catch(e){ g=null; }
+    var r = g ? cur.call(this, g[0], (tab===g[0] ? btn : (finStepBtn(g[0])||btn))) : cur.apply(this, arguments);
+    try{ if(g) finMergeShow(g, tab); }catch(e){ console.error('함께 서는 칸:', e); }
+    try{ if(tab === 'edufund' && !g) renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); }
     try{ apexPaintBtn(); }catch(e){}
     return r;
   };
@@ -11097,8 +11187,10 @@ var FLOW = { on:false, i:0, pain:'pension' };
    ①~③ = STEP 2 진단의 칸들 · ④ = STEP 3 처방 중 「why」 가 있는 칸 · ⑤ = STEP 4 의 첫 칸 */
 function stepOf(n){ for(var i=0;i<FIN_STEPS.length;i++) if(FIN_STEPS[i].n===n) return FIN_STEPS[i]; return {tabs:[]}; }
 function label(key){ return (typeof finStepLabel==='function') ? finStepLabel(key) : key; }
-var PAIN = stepOf(3).tabs.filter(function(x){ return !!x.why; })
-  .map(function(x){ return { id:x.key, tab:x.key, why:x.why, get t(){ return label(x.key); } }; });
+/* 판 X745 — 함께 서는 칸(with)까지 펴서 읽습니다(finStepSeq) — 교육자금이 「부동산·대출·교육」 한 칸으로 들어가도 아픈 곳으로 고를 수 있게 */
+function label0(key){ var b=(typeof finStepBtn==='function')?finStepBtn(key):null, t=b&&b.getAttribute('data-t0'); return t ? t : label(key); }
+var PAIN = finStepSeq(3).filter(function(x){ return !!x.why; })
+  .map(function(x){ return { id:x.key, tab:x.key, why:x.why, get t(){ return label0(x.key); } }; });
 
 function painOf(){
   for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===FLOW.pain) return PAIN[i];
@@ -11106,7 +11198,7 @@ function painOf(){
 }
 function steps(){
   var p = painOf();
-  var dx = stepOf(2).tabs.map(function(x){ return { tab:x.key, t:label(x.key).replace(/^\S+\s/,''), s:x.s }; });
+  var dx = finStepSeq(2).map(function(x){ return { tab:x.key, t:label0(x.key).replace(/^\S+\s/,''), s:x.s }; });
   var end = stepOf(4).tabs[0];
   return dx.concat([
     { tab:p.tab, t:p.t, s:p.why + ' — 여기 하나만 깊게' },

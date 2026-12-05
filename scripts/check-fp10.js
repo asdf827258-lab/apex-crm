@@ -62,9 +62,10 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(FP), '세율 숫
   console.log('[5] 계산기 메뉴 · 한 화면');
   const f = await open('file://' + path.join(ROOT, 'app/finance.html'), { width: 1440, height: 900 });
   await f.evaluate(() => finSample()); await f.waitForTimeout(500);
-  const mm = await f.evaluate(() => ({ items: [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.innerText.replace(/\s+/g, '')), want: APEX_FP.chapters().map(c => c.m.replace(/\s+/g, '')) }));
+  await f.click('.top-tab-grid .fst-pres > summary'); await f.waitForTimeout(300);   /* 판 X745 — 10장 바로 가기는 「📽 발표 · 인쇄」 한 단추 밑 · 펴고 잽니다 */
+  const mm = await f.evaluate(() => ({ items: [...document.querySelectorAll('.fst-pres .fst-trk')].map(b => b.innerText.replace(/\s+/g, '')), want: APEX_FP.chapters().map(c => c.m.replace(/\s+/g, '')) }));
   is(mm.items.length >= 4 && mm.items.join() === mm.want.join(), '메뉴 「보여 줄 자료」 = 10장의 바로 가기(이름은 장이 들고 있는 한 곳) — ' + mm.items.join(' · '));
-  await f.click('.fst-s4 .fst-trk[data-i="6"]'); await f.waitForTimeout(1200);
+  await f.click('.fst-pres .fst-trk[data-i="6"]'); await f.waitForTimeout(1200);
   const fr = await f.evaluate(() => decodeURIComponent((document.querySelector('#apexDeckModal iframe') || {}).src || ''));
   /* 판 X732 — 10장을 새 계산기 창 안에 풀었습니다. 바로 가기는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
   const ff = f.frames().find(x => /%EA%B3%84%EC%82%B0%EA%B8%B0|계산기\.html/.test(x.url()));
