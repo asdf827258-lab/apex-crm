@@ -218,7 +218,7 @@ body.memo-off .cd-note{display:none}
 .cd .at-knob input{width:80px;height:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;text-align:right;font-size:15px;font-weight:600;color:var(--ink);background:#fff}
 .cd .at-knob em{font-style:normal;color:var(--mute);font-size:13px}
 /* 부품 — 순서 · 로드맵 */
-.road1{margin:10px 0 0;font-size:13px;color:var(--sub);line-height:1.6}.road1 b{color:var(--ink)}   /* 판 X751 — 1장 차례는 한 줄로(물음이 주인공) */
+.road1{margin:10px 0 0;font-size:13px;color:var(--sub);line-height:1.6}.road1 b{color:var(--ink)}   /* 판 X756 — 1장 차례는 한 줄로(물음이 주인공) */
 .road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:rd}
 .road li{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .road li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#E3C892;font-size:12px;font-weight:700}
@@ -360,7 +360,7 @@ const CARD = {
 };
 const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
-const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false, ask:{score:null, pick:null} };   /* ask — 1장 준비 점수 · 10장 고른 안(판 X751) */   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X725). 「상담 메모」 로 켭니다 */
+const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false, ask:{score:null, pick:null} };   /* ask — 1장 준비 점수 · 10장 고른 안(판 X756) */   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X725). 「상담 메모」 로 켭니다 */
 const $ = id => document.getElementById(id);
 const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
@@ -402,7 +402,7 @@ const COLR = { inc:'var(--pb-navy)', sp:'var(--pb-slate)', lp:'var(--pb-navyF)',
 
 /* ══ 카드 열 장 — 제목은 결론 한 문장, 셈은 APEX_FP 한 곳(10장 · 자세히와 같은 숫자 · 5번) ══ */
 const VIEW = {
-  /* 판 X751 — 니즈환기. 차례 소개 대신 고객이 자기 입으로 답하는 세 물음(그리기는 APEX_FP.askHTML 한 곳 · 5번). 차례는 한 줄로 */
+  /* 판 X756 — 니즈환기. 차례 소개 대신 고객이 자기 입으로 답하는 세 물음(그리기는 APEX_FP.askHTML 한 곳 · 5번). 차례는 한 줄로 */
   0: (c, I, k, x) => ({ h:'은퇴하고 나면, 어떤 한 달을 보내고 싶으세요?', sub:'세 가지만 여쭤볼게요. 고르신 답으로 뒤의 숫자가 셈해지고, 마지막 장에서 다시 정리해 드려요.',
     body: FP.askHTML(x) + `<p class="road1">오늘 순서 — ${['목표', '진단', '처방', '실행'].map((t, j) => `<b>${j + 1} ${t}</b>`).join(' → ')} · 숫자는 고객님이 말씀하신 것만, 모르는 칸은 「확인 필요」</p>` }),
   1: (c) => { const f = statsOf(A.body('w', 1, {})), ok = c.age != null && c.rage != null;
@@ -463,7 +463,7 @@ const VIEW = {
       body: (L > 0 ? `<div>${stack(parts)}</div>` + legend(parts.map(o => ({t:o.t, l:man(o.v), c:o.c, p:pct(o.v, L)}))) : '') +
         `<div class="ws cd-b">` + (f.st.length ? kpis(f.st.slice(0, 3).map(s => ({l:s.l, v:s.v, c: s.red ? 'r' : ''})), 'sm') : '') +
         table(['상품', '어떤 돈에', '장점', '유의할 점'], FP.VESSELS.map(r => [`<b>${esc(r[0].replace(/^\S+\s/, ''))}</b>`, esc(r[1]), esc(r[2]), esc(r[3])]), []) + '</div>' }; },
-  /* 판 X751 — 클로징. 통보(「가장 먼저, …」) 대신 고객님이 하신 말 → 「지금 이대로」 와 세 안을 같은 자로 → 다음 걸음 셋(그리기는 APEX_FP.closeHTML 한 곳).
+  /* 판 X756 — 클로징. 통보(「가장 먼저, …」) 대신 고객님이 하신 말 → 「지금 이대로」 와 세 안을 같은 자로 → 다음 걸음 셋(그리기는 APEX_FP.closeHTML 한 곳).
      기다리면 커지는 숫자 셋 · 고칠 순서는 그 아래 그대로 둡니다 */
   9: (c, I, k, x) => { const { P } = FP.plan(x), W = waitCost(x), O = FP.closeOpts(c);
     return { h: O ? '세 가지 중, 마음 편한 쪽을 골라 주세요' : P.length ? `가장 먼저, ${B(esc(FP.HOW[P[0].k][0]))}` : '지표 6개가 모두 양호합니다 — 지금 구조를 지킵니다',
@@ -578,7 +578,7 @@ document.addEventListener('click', e => {
   const st = e.target.closest('[data-step]'); if (st) return go(+st.dataset.step);
   const g = e.target.closest('[data-go]'); if (g) return go(+g.dataset.go);
   const u = e.target.closest('[data-unk]'); if (u) { const k = u.dataset.unk; S.unk[k] = !S.unk[k]; document.body.classList.remove('is-sample'); paint(); return; }
-  /* 판 X751 — 1장 세 물음 · 10장 네 칸(data-ask · 그리기는 APEX_FP). 생활비 → 목표 칸, 걱정 → 목표 순서, 점수 · 고른 안 → S.ask */
+  /* 판 X756 — 1장 세 물음 · 10장 네 칸(data-ask · 그리기는 APEX_FP). 생활비 → 목표 칸, 걱정 → 목표 순서, 점수 · 고른 안 → S.ask */
   const ak = e.target.closest('[data-ask]'); if (ak) { const k = ak.dataset.ask, v = ak.dataset.v;
     if (k === 'goal') { S.v.goal = +v; delete S.unk.goal; } else if (k === 'goals') { const i = S.goals.indexOf(v); if (i >= 0) S.goals.splice(i, 1); else S.goals.push(v); }
     else if (k === 'score' || k === 'pick') S.ask[k] = S.ask[k] === +v ? null : +v;

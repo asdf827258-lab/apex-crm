@@ -1,4 +1,4 @@
-/* 재무설계 계산기 — 메뉴를 줄였나 · 줄이면서 잃은 화면은 없나 (판 X748 · X749)
+/* 재무설계 계산기 — 메뉴를 줄였나 · 줄이면서 잃은 화면은 없나 (판 X753 · X754)
 
    사장님 말씀 2026-12-05 「재무설계 계산기 테마만이야 … 연금이나 이런건 기존에 그대로 하되, 페이지가 너무 많아서 함축시켜」
    → 고르심 「A+B로 잘 짜보자」 (A. 4단계 칸 · B. 화면을 합쳐 줄이기).
@@ -10,7 +10,7 @@
      · 내 발표 자료 · 10장 · 인쇄 둘 → 「📽 발표 · 인쇄」 한 단추 밑
    어느 칸이 어느 칸과 함께인가는 FIN_STEPS 의 with 하나만 압니다 (5번).
 
-   판 X749 — 사장님 말씀 2026-12-05 「한번에 전체적으로 보이게 해 발표덱을 없애고 메뉴에 녹여내줘」.
+   판 X754 — 사장님 말씀 2026-12-05 「한번에 전체적으로 보이게 해 발표덱을 없애고 메뉴에 녹여내줘」.
      「📽 발표 · 인쇄」 접는 판을 없앴습니다. 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」, 내 발표 자료(트랙)는
      그 트랙을 쓰는 칸 바로 밑 작은 단추, 인쇄 둘은 4단계(정리하고 전달) 밑 — 그리고 그 전부가 1440×900 한 화면에 듭니다.
 
@@ -18,7 +18,7 @@
      [1] 1440×900 — 눈에 보이는 메뉴가 12줄 아래이고, 목차 기둥이 한 화면에 든다(굴리지 않아도 끝까지 보인다)
      [2] ★★ 잃은 화면 0 — 옛 메뉴의 칸 열하나를 하나씩 불러도 그 화면이 켜지고 내용이 그려진다 (6번)
      [3] 「종합 진단」 을 누르면 진단 셋이 다 서고, 「부동산·대출·교육」 을 누르면 둘이 다 선다 · 메뉴에서는 머리 칸이 켜진다
-     [4] 접는 판이 없다 · 10장의 장마다 「▶ N장」 이 <b>그 장을 이야기하는 칸</b> 옆에 보이고, 내 발표 자료 · 인쇄 둘도 다 보인다 (판 X749)
+     [4] 접는 판이 없다 · 10장의 장마다 「▶ N장」 이 <b>그 장을 이야기하는 칸</b> 옆에 보이고, 내 발표 자료 · 인쇄 둘도 다 보인다 (판 X754)
      [5] 함께 서는 칸 목록을 FIN_STEPS 밖에 또 적지 않았다 (5번)
    되돌림 — .fst-sub 를 감추는 줄을 지우면 [1] · finMergeShow 의 classList.add('on') 을 지우면 [2][3] ·
             finStepsBuild 의 finMeltDecks(frag) 를 지우면 [4] · 장을 다 4단계 머리로 보내면 [4] ·
@@ -96,7 +96,7 @@ const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
     return (document.querySelector('.top-tab-grid .report-tab.on .rt-title') || {}).textContent || ''; });
   is(C === '종합 진단', '숨은 칸(현금흐름)으로 가도 메뉴에서는 머리 칸이 켜진다 — ' + C);
 
-  console.log('\n[4] 📽 보여 주기가 메뉴에 녹았나 — 접는 판 없이 · 그 칸 옆에 (판 X749)');
+  console.log('\n[4] 📽 보여 주기가 메뉴에 녹았나 — 접는 판 없이 · 그 칸 옆에 (판 X754)');
   const P = await p.evaluate(() => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height >= 44 && r.bottom <= innerHeight && !!e.offsetParent; };
     const g = document.querySelector('.top-tab-grid'), I = window.APEX_REPORT_ICONS || {}, OF = window.APEX_TRACK_OF || {};
@@ -132,6 +132,6 @@ const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
   is(!errs.length, '페이지 오류 0 — ' + (errs[0] || ''));
 
   await b.close(); srv.close();
-  console.log('\n' + (fail ? '✗ ' : '✓ ') + pass + ' 통과 · ' + fail + ' 실패 — 계산기 메뉴 줄이기 · 보여 주기 녹이기 (판 X748 · X749)');
+  console.log('\n' + (fail ? '✗ ' : '✓ ') + pass + ' 통과 · ' + fail + ' 실패 — 계산기 메뉴 줄이기 · 보여 주기 녹이기 (판 X753 · X754)');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

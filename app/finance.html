@@ -398,7 +398,7 @@ a { color: inherit; text-decoration: none; }
 /* 탭 패널 */
 .tab-pane { display: none; padding: 22px 24px 64px; }
 .tab-pane.on { display: block; }
-/* 판 X748 — 함께 서는 화면(FIN_STEPS 의 with): 머리 화면 밑에 이어 섭니다 · 사이를 줄 하나로 */
+/* 판 X753 — 함께 서는 화면(FIN_STEPS 의 with): 머리 화면 밑에 이어 섭니다 · 사이를 줄 하나로 */
 .tab-pane.on.fin-head{ padding-bottom:12px; }
 .tab-pane.on.fin-mem{ padding-top:12px; padding-bottom:12px; border-top:1px dashed var(--pb-line); }
 
@@ -2295,7 +2295,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico img{ width:22px; height:22px; }
   body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-act.fst-trk .fst-at{ font-size:14px; font-weight:500; color:var(--pb-sub); }
   body .top-tab-grid.fst-on .fst-act.fst-trk{ grid-template-columns:30px minmax(0,1fr); }
-  /* 판 X748 — 「페이지가 너무 많아서 함축시켜」(A+B). 함께 서는 칸은 메뉴에서 접고(머리 칸 하나) · 1단계 두 문은 한 줄에 둘 ·
+  /* 판 X753 — 「페이지가 너무 많아서 함축시켜」(A+B). 함께 서는 칸은 메뉴에서 접고(머리 칸 하나) · 1단계 두 문은 한 줄에 둘 ·
      내 발표 자료 · 10장 · 인쇄는 「📽 발표 · 인쇄」 한 단추 밑으로 (목차 27줄 → 11줄) */
   body .top-tab-grid.fst-on .report-tab.fst-sub{ display:none; }
   body .top-tab-grid.fst-on .fst-s1 .fst-row{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
@@ -2303,7 +2303,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico{ width:30px; height:30px; border-radius:9px; }
   body .top-tab-grid.fst-on .fst-s1 .fst-act .rt-ico img{ width:22px; height:22px; }
   body .top-tab-grid.fst-on .fst-s1 .fst-act .fst-at{ font-size:14px; white-space:normal; line-height:1.25; }
-  /* 판 X749 — 「발표덱을 없애고 메뉴에 녹여내줘」. 보여 주기 단추는 그 이야기를 하는 칸 바로 밑에 작은 알약으로 — 접는 것 없이 다 보입니다 */
+  /* 판 X754 — 「발표덱을 없애고 메뉴에 녹여내줘」. 보여 주기 단추는 그 이야기를 하는 칸 바로 밑에 작은 알약으로 — 접는 것 없이 다 보입니다 */
   body .top-tab-grid.fst-on .fst-pills{ display:flex; flex-wrap:wrap; gap:4px; padding:0 2px 4px 6px; margin:0; }
   body .top-tab-grid.fst-on .fst-act.fst-pill{ display:inline-flex; width:auto; max-width:100%; min-height:44px; height:44px; padding:0 10px 0 8px; gap:4px; column-gap:4px;
     border-radius:12px; background:var(--ft-g50,#F7F8FA) !important; border:1px solid var(--pb-line,#E5E8EB) !important; box-sizing:border-box; }
@@ -2418,8 +2418,8 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   /* 원 · 도넛 가운데 숫자가 명조로 서던 자리 — 화면 글꼴 그대로 */
   #tab-dashboard svg text{ font-family:var(--font) !important; font-weight:800; letter-spacing:-.02em; }
 }
-/* 판 X750 — 사장님 말씀 2026-12-05 「응 그렇게해」(「종합 진단 안에 3대 현금흐름 점검이 두 번 서는데, 대시보드 쪽 카드를 빼고 팩트체크 쪽만 남길까요?」).
-   판 X748 에서 「종합 진단」 한 칸에 팩트체크 · 대시보드가 이어 서면서, 같은 세 점검(생존 개월수 · 대출 부담 · 동시성)이 한 화면에
+/* 판 X755 — 사장님 말씀 2026-12-05 「응 그렇게해」(「종합 진단 안에 3대 현금흐름 점검이 두 번 서는데, 대시보드 쪽 카드를 빼고 팩트체크 쪽만 남길까요?」).
+   판 X753 에서 「종합 진단」 한 칸에 팩트체크 · 대시보드가 이어 서면서, 같은 세 점검(생존 개월수 · 대출 부담 · 동시성)이 한 화면에
    두 번 섰습니다. 팩트체크 쪽(할 일까지 다 적힌 판)만 남기고, 함께 설 때(.fin-head) 대시보드 쪽 요약 카드는 화면에서 접습니다.
    카드 · 그리는 코드는 지우지 않습니다 — 인쇄(@media screen 밖)와 함께 점검 상담이 그대로 씁니다. 숫자는 한 곳(finEmerg)에서 옵니다. */
 @media screen{ #tab-dashboard.fin-head > .card:has(#dash-factcheck){ display:none !important; } }
@@ -2443,7 +2443,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   #tab-dashboard > .g2 > .card:has(#expense-donut-wrap){ grid-row:5; grid-column:1 / 7; }
   #tab-dashboard > .g2 > .card:has(#saving-donut-wrap){ grid-row:5; grid-column:7 / 13; }
   #tab-dashboard > .card:has(#total-feedback){ grid-row:6; }
-  #tab-dashboard.fin-head > .g2 > .card:has(#cf-stack){ grid-column:1 / 7; }   /* 판 X750 — 3대 점검이 팩트체크 쪽에만 서니 돈의 흐름 · 건전성이 한 줄을 나눕니다 */
+  #tab-dashboard.fin-head > .g2 > .card:has(#cf-stack){ grid-column:1 / 7; }   /* 판 X755 — 3대 점검이 팩트체크 쪽에만 서니 돈의 흐름 · 건전성이 한 줄을 나눕니다 */
   #tab-dashboard.fin-head > .g2 > .card:has(#health-score-wrap){ grid-column:7 / 13; }
   #tab-dashboard #fstBar .fst-bar{ padding-top:8px; margin-bottom:0; }
   #tab-dashboard #fstBar .fst-say{ margin-top:2px; }
@@ -2500,7 +2500,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .main{ padding-left:256px; }
   .report-top-head{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px; height:auto !important; padding:22px 6px 14px !important; border-bottom:0 !important; align-items:stretch; }
   .report-top-head > div:first-child{ grid-column:1 / -1; padding:0 6px 6px; }
-  .report-top-head .report-kicker{ display:none; }   /* 판 X749 — 4단계 이름은 바로 아래 STEP 머리가 말합니다(한 화면에 다 들게) */
+  .report-top-head .report-kicker{ display:none; }   /* 판 X754 — 4단계 이름은 바로 아래 STEP 머리가 말합니다(한 화면에 다 들게) */
   .report-top-head > .dkm-btn{ width:100%; padding:0 8px; white-space:nowrap; }
   .report-top-head > .dkm-btn.ez-btn{ display:none; }
   #ultimate-print-buttons button[onclick*="switchTab"]{ display:none !important; }   /* 「상담가이드 보기」 = 목차의 상담 가이드 칸과 같은 곳 */
@@ -2519,7 +2519,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .sec-hd > div:first-child{ flex:1 1 340px; min-width:0; }
   .print-btn, .dash-act > *{ white-space:nowrap; }
 }
-/* ── 연금 시뮬레이션 — 한 화면 대시보드 (판 X744 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ──
+/* ── 연금 시뮬레이션 — 한 화면 대시보드 (판 X752 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ──
    [받는 돈] [상품 비교] / [목표·지금·함께라면] [나이로 보면] / [지금 · 빈 곳] [변액 가정] [사망보장].
    색은 pb-theme 토큰만 씁니다(색표 밖 색 0). 13px 바닥 · 누르는 칸 44px. 폰은 한 줄로 같은 차례. */
 .psd{ display:grid; grid-template-columns:1fr; gap:12px; }
@@ -3582,7 +3582,7 @@ var FIN_STEPS=[
   {n:2,k:'진단',t:'지금 어떤가',tabs:[
     {key:'dashboard',s:'수입 · 지출 · 재무 점수를 한 화면에',
       say:function(d){ return d.income>0 ? (d.surplus>=0 ? '매달 <b>'+psWon(d.surplus)+'</b>이 남아요' : '매달 <b class="fst-neg">'+psWon(-d.surplus)+'</b>이 모자라요')+' · 재무 점수 <b>'+Math.round(d.score)+'</b> / 100' : ''; },
-      /* 판 X748 — 사장님 말씀 2026-12-05 「페이지가 너무 많아서 함축시켜」 → 「A+B」. 진단 셋을 한 장으로 — 누르면 셋이 위에서 아래로 이어 섭니다 */
+      /* 판 X753 — 사장님 말씀 2026-12-05 「페이지가 너무 많아서 함축시켜」 → 「A+B」. 진단 셋을 한 장으로 — 누르면 셋이 위에서 아래로 이어 섭니다 */
       name:'종합 진단',sub:'대시보드 · 현금흐름 · 팩트체크',with:[
   {key:'cashflow',s:'월급이 어디로 가는지 — 옮길 수 있는 돈 찾기',
       say:function(d){ return d.income>0 ? '꼭 나가는 돈 <b>'+psWon(d.fixed)+'</b> · 고르는 돈 <b>'+psWon(d.choice)+'</b> · 모으는 돈 <b>'+psWon(d.saving)+'</b> — 옮길 수 있는 것은 「고르는 돈」 부터예요' : ''; }},
@@ -3610,7 +3610,7 @@ var FIN_STEPS=[
     {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장',
       say:function(d){ return d.income>0 ? '재무 점수 <b>'+Math.round(d.score)+'</b> / 100 — 「오늘 정하실 것」 부터 위에서 아래로 읽어 드리면 됩니다' : ''; }},
     {key:'guide',s:'상담 순서와 계약 전환 화법'}]}
-    /* 보여 줄 자료(10장 · 내 발표 자료)는 따로 묶음을 두지 않고 그 이야기를 하는 칸 밑에 섭니다 — finMeltDecks (판 X749) */
+    /* 보여 줄 자료(10장 · 내 발표 자료)는 따로 묶음을 두지 않고 그 이야기를 하는 칸 밑에 섭니다 — finMeltDecks (판 X754) */
 ];
 /* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
 function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
@@ -3623,7 +3623,7 @@ function finTabKey(b){
   return '';
 }
 function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s,with:t.with}); }); }); return L; }
-/* 판 X748 — 한 칸에 함께 서는 칸(with). 메뉴에는 머리 칸 하나만 서고, 누르면 함께 섭니다.
+/* 판 X753 — 한 칸에 함께 서는 칸(with). 메뉴에는 머리 칸 하나만 서고, 누르면 함께 섭니다.
    「어느 칸이 어느 칸과 함께인가」 는 FIN_STEPS 의 with 하나만 압니다 (5번) — 여기서 다시 적지 않습니다 */
 function finStepAll(){ var L=[]; finStepTabs().forEach(function(t){ L.push(t); (t.with||[]).forEach(function(w){ L.push({key:w.key,s:w.s,why:w.why,say:w.say,step:t.step,head:t.key}); }); }); return L; }
 function finHeadOf(key){ var L=finStepAll(); for(var i=0;i<L.length;i++) if(L[i].key===key) return L[i].head||key; return key; }
@@ -3675,7 +3675,7 @@ function finStepsBuild(){
       var put=function(key, sub){
         for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===key){ used[i]=1; B[i].setAttribute('data-step',s.n);
           var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[key]); if(ic&&im) ic.innerHTML=im;   /* 판 X670 — 이모지 → 3D */
-          /* 판 X748 — 함께 서는 칸은 메뉴에서 접습니다(지우지 않습니다 — 누르는 길 · 다른 자가 그대로 씁니다) */
+          /* 판 X753 — 함께 서는 칸은 메뉴에서 접습니다(지우지 않습니다 — 누르는 길 · 다른 자가 그대로 씁니다) */
           if(sub){ B[i].classList.add('fst-sub'); B[i].setAttribute('data-head',t.key); }
           row.appendChild(B[i]); return B[i]; } }
         return null;
@@ -3698,8 +3698,8 @@ function finStepsBuild(){
   finMeltDecks(frag);
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
-/* 📽 보여 주기를 메뉴에 녹입니다 (판 X749) — 사장님 말씀 2026-12-05 「한번에 전체적으로 보이게 해 발표덱을 없애고 메뉴에 녹여내줘」.
-   판 X748 에서 내 발표 자료 다섯 · 10장 여섯 · 인쇄 둘을 「📽 발표 · 인쇄」 한 단추 밑으로 접었더니, 컴퓨터에서는
+/* 📽 보여 주기를 메뉴에 녹입니다 (판 X754) — 사장님 말씀 2026-12-05 「한번에 전체적으로 보이게 해 발표덱을 없애고 메뉴에 녹여내줘」.
+   판 X753 에서 내 발표 자료 다섯 · 10장 여섯 · 인쇄 둘을 「📽 발표 · 인쇄」 한 단추 밑으로 접었더니, 컴퓨터에서는
    누르기 전엔 아무것도 안 보였습니다. 따로 판을 두지 않고 <b>그 이야기를 하는 메뉴 칸 바로 밑</b>에 작은 단추로 세웁니다 —
    연금 칸 오른쪽에 「▶ 7장」 · 밑에 트랙 둘, 투자 칸 오른쪽에 「▶ 9장」 · 밑에 트랙 하나 처럼. 접는 것은 없습니다.
    ★ 어느 칸 밑인가는 새로 적지 않고 이미 있는 표를 읽습니다 (5번) —
@@ -3798,7 +3798,7 @@ function finStepPaint(){
     (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
     (say?'<div class="fst-say">'+(finChar()||'💡 ')+'<span class="tz-bub">'+say+'</span></div>':'')+'<div class="fst-toc"></div>';
   /* 같은 글이면 다시 안 그립니다 — 그려도 아래 관찰자가 또 부르므로, 안 그러면 끝없이 돕니다 */
-  var tocN=document.querySelectorAll('.tab-pane.on .card > .card-hd .card-title, .tab-pane.on .sec-hd .sec-title, .tab-pane.on .pr-section-title').length;   /* 판 X748 — 함께 선 화면까지 */
+  var tocN=document.querySelectorAll('.tab-pane.on .card > .card-hd .card-title, .tab-pane.on .sec-hd .sec-title, .tab-pane.on .pr-section-title').length;   /* 판 X753 — 함께 선 화면까지 */
   if(bar._html===html && bar._tocN===tocN && bar.parentNode===pane && pane.firstChild===bar) return;
   bar._html=html; bar._tocN=tocN; bar.innerHTML=html;
   if(bar.parentNode!==pane||pane.firstChild!==bar) pane.insertBefore(bar,pane.firstChild);
@@ -3830,7 +3830,7 @@ function finStepRecommend(keys){
   FIN_REC=[]; (keys||[]).forEach(function(k){ if(FIN_REC.indexOf(k)<0&&finStepBtn(k)) FIN_REC.push(k); });
   [].forEach.call(document.querySelectorAll('.top-tab-grid .report-tab'),function(b){
     var r=-1, k=finTabKey(b), t=b.querySelector('.fst-badge');
-    for(var i=0;i<FIN_REC.length;i++) if(finHeadOf(FIN_REC[i])===k){ r=i; break; }   /* 판 X748 — 함께 선 칸의 추천은 머리 칸에 */
+    for(var i=0;i<FIN_REC.length;i++) if(finHeadOf(FIN_REC[i])===k){ r=i; break; }   /* 판 X753 — 함께 선 칸의 추천은 머리 칸에 */
     if(r<0){ if(t) t.parentNode.removeChild(t); return; }
     if(!t){ t=document.createElement('span'); t.className='fst-badge'; b.appendChild(t); }
     t.textContent='추천 '+(r+1);
@@ -3937,7 +3937,7 @@ function finTermsInit(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finTermsInit);
 else finTermsInit();
 function finStepsInit(){ finStepsBuild(); finStepPaint();
-  /* 판 X750 — 처음 열 때 켜져 있는 칸(종합 진단)에도 함께 서는 칸을 세웁니다. 전에는 칸을 눌러야(switchTab) 이어 섰습니다.
+  /* 판 X755 — 처음 열 때 켜져 있는 칸(종합 진단)에도 함께 서는 칸을 세웁니다. 전에는 칸을 눌러야(switchTab) 이어 섰습니다.
      뒤에 실리는 판(인쇄 안정판의 init → show('dashboard'))이 칸을 한 번 다시 켜므로, 그 뒤에 세웁니다(setTimeout 0) */
   setTimeout(function(){ try{ var op=document.querySelector('.tab-pane.on'), ok=op?op.id.replace('tab-',''):'', og=ok?finMergeOf(ok):null; if(og) finMergeShow(og, ok); }catch(e){} }, 0);
   var ig=document.querySelector('.input-guide'); if(ig&&!ig.querySelector('.tz-char')){ var w=document.createElement('div'); w.innerHTML=finChar(); if(w.firstChild){ var t=document.createElement('div'); while(ig.firstChild) t.appendChild(ig.firstChild); ig.appendChild(w.firstChild); ig.appendChild(t); } } }
@@ -4725,7 +4725,7 @@ function render() {
   if ($('income-expense-chart')) {
     const items = [
       {l:'필수지출',v:essential,c:'var(--pb-navy)'},
-      /* 판 X750 — 옅은 칸(선택지출 · 저축 · 잉여) 위 흰 글씨가 대비 2.5 로 흐렸습니다(check-read) — 그 칸만 진한 글씨(t) */
+      /* 판 X755 — 옅은 칸(선택지출 · 저축 · 잉여) 위 흰 글씨가 대비 2.5 로 흐렸습니다(check-read) — 그 칸만 진한 글씨(t) */
       {l:'선택지출',v:choice,c:'var(--pb-navyF)',t:'var(--pb-ink)'},
       {l:'저축·투자',v:saving,c:'var(--pb-posF)',t:'var(--pb-ink)'},
       /* 판 X202 — 모자라면 0 으로 자르지 않고 「모자라는 돈 −99만」 이라고 적습니다. 막대에는 안 쌓습니다(쌓으면 지출+저축이 부풀어 보임) */
@@ -11131,7 +11131,7 @@ function apexWrapSwitchTab(){
   var cur = window.switchTab;
   if(typeof cur !== 'function' || cur.__apex) return;
   var wrapped = function(tab, btn){
-    /* 판 X748 — 함께 서는 칸(FIN_STEPS 의 with)은 머리 화면을 켜고 나머지를 이어 켭니다. 「지금 어느 칸」 은 머리 칸 하나(5번) */
+    /* 판 X753 — 함께 서는 칸(FIN_STEPS 의 with)은 머리 화면을 켜고 나머지를 이어 켭니다. 「지금 어느 칸」 은 머리 칸 하나(5번) */
     var g=null; try{ g=(typeof finMergeOf==='function') ? finMergeOf(tab) : null; }catch(e){ g=null; }
     var r = g ? cur.call(this, g[0], (tab===g[0] ? btn : (finStepBtn(g[0])||btn))) : cur.apply(this, arguments);
     try{ if(g) finMergeShow(g, tab); }catch(e){ console.error('함께 서는 칸:', e); }
@@ -11210,7 +11210,7 @@ var FLOW = { on:false, i:0, pain:'pension' };
    ①~③ = STEP 2 진단의 칸들 · ④ = STEP 3 처방 중 「why」 가 있는 칸 · ⑤ = STEP 4 의 첫 칸 */
 function stepOf(n){ for(var i=0;i<FIN_STEPS.length;i++) if(FIN_STEPS[i].n===n) return FIN_STEPS[i]; return {tabs:[]}; }
 function label(key){ return (typeof finStepLabel==='function') ? finStepLabel(key) : key; }
-/* 판 X748 — 함께 서는 칸(with)까지 펴서 읽습니다(finStepSeq) — 교육자금이 「부동산·대출·교육」 한 칸으로 들어가도 아픈 곳으로 고를 수 있게 */
+/* 판 X753 — 함께 서는 칸(with)까지 펴서 읽습니다(finStepSeq) — 교육자금이 「부동산·대출·교육」 한 칸으로 들어가도 아픈 곳으로 고를 수 있게 */
 function label0(key){ var b=(typeof finStepBtn==='function')?finStepBtn(key):null, t=b&&b.getAttribute('data-t0'); return t ? t : label(key); }
 var PAIN = finStepSeq(3).filter(function(x){ return !!x.why; })
   .map(function(x){ return { id:x.key, tab:x.key, why:x.why, get t(){ return label0(x.key); } }; });
@@ -11667,7 +11667,7 @@ function psOneHtml(name,target,now,plus,gap,rage,years){
       '왼쪽 <b>은퇴 후 목표 생활비</b>를 넣으시면 여기에 '+
       '<b>목표 · 지금 · 함께라면</b> 세 막대가 한 장으로 섭니다. '+
       '지금은 목표가 비어 있어 <b>아무 숫자도 만들지 않습니다.</b></div>';
-  /* 판 X744 — 그림(SVG 720×232)을 칸 폭에 맞춰 줄이면 글씨가 5px 로 찍혔습니다(대시보드 오른쪽 칸 330px).
+  /* 판 X752 — 그림(SVG 720×232)을 칸 폭에 맞춰 줄이면 글씨가 5px 로 찍혔습니다(대시보드 오른쪽 칸 330px).
      막대를 글과 같은 줄의 칸으로 그려 어느 폭에서도 글씨가 13px 아래로 안 내려갑니다. 목표선은 점선으로 그대로 */
   var after=now+plus, top=Math.max(target,after)*1.02||1;
   var pc=function(v){ return Math.max(0,Math.min(100,v/top*100)).toFixed(1); };
@@ -11851,7 +11851,7 @@ function renderPensionSim(){
   if(r){ try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; } }
   else s0='<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납으로는 '+
     '<b>가입할 수 있는 연금 상품이 없어</b> 「함께라면」 막대를 세우지 않습니다. 옆 「상품 비교」 에 상품마다 안 되는 까닭이 있습니다.</div>';
-  /* ═══ 한 화면 대시보드 (판 X744 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ═══
+  /* ═══ 한 화면 대시보드 (판 X752 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ═══
      컴퓨터에서 내리지 않고 —  [받는 돈 · 고르기] [상품 비교]  /  [목표 · 지금 · 함께라면] [나이로 보면]
      그 아래  [지금 준비된 것 · 비는 돈]  [변액 가정]  [사망보장].  폰은 이 차례 그대로 한 줄입니다.
      ★ 숫자는 전부 위에서 센 그대로입니다(엔진 한 곳 · 5번). 그리는 자리만 바꿨습니다.

@@ -60,7 +60,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    /* 판 X748 — 함께 서는 칸(.fst-sub)은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」). 판 X749 부터 보여 주기 단추(▶ N장 · 내 발표 자료)는
+    /* 판 X753 — 함께 서는 칸(.fst-sub)은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」). 판 X754 부터 보여 주기 단추(▶ N장 · 내 발표 자료)는
        접는 판 없이 메뉴 안에 섭니다(「발표덱을 없애고 메뉴에 녹여내줘」) — 그것까지 다 보여야 합니다 */
     const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-sub), .fst-act'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
@@ -100,7 +100,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
-  console.log('[5] 📽 내 발표 자료 (판 X727 「그 안에 내가 만든 발표덱은!?」 → 판 X749 「발표덱을 없애고 메뉴에 녹여내줘」)');
+  console.log('[5] 📽 내 발표 자료 (판 X727 「그 안에 내가 만든 발표덱은!?」 → 판 X754 「발표덱을 없애고 메뉴에 녹여내줘」)');
   p = await open({ width: 1440, height: 900 }, true);
   const md = await p.evaluate(() => {
     const T = window.APEX_TRACK, want = T ? T.keys() : [], OF = window.APEX_TRACK_OF || {};
@@ -137,7 +137,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     const cards = ['#dash-metrics', '#tab-dashboard > .card:has(#dash-factcheck)', '#tab-dashboard .card:has(#cf-stack)', '#tab-dashboard .card:has(#health-score-wrap)',
       '#tab-dashboard .card:has(#expense-donut-wrap)', '#tab-dashboard .card:has(#saving-donut-wrap)'].map(R);
     let over = 0; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i], c = cards[j]; if (a && c && a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) over++; }
-    /* 판 X750 — 「종합 진단」 에서 3대 점검(생존 개월수 · 대출 부담 · 동시성)이 <b>한 번만</b> 서나 — 눈에 보이는 머리글을 셉니다 */
+    /* 판 X755 — 「종합 진단」 에서 3대 점검(생존 개월수 · 대출 부담 · 동시성)이 <b>한 번만</b> 서나 — 눈에 보이는 머리글을 셉니다 */
     const once = [...document.querySelectorAll('.tab-pane.on *')].filter(e => e.offsetParent && e.children.length === 0 && /생존 개월수/.test(e.textContent || '')).length;
     const full = !!(document.getElementById('factcheck-full') || {}).offsetParent;
     return { cards, over, cut, sayR, act, once, full, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
@@ -148,7 +148,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: 900 }, true);
     const db = await p.evaluate(dbRead);
     const [kpi, fc, cf, , dn] = db.cards.map(c => c ? c.t : -1);
-    /* 판 X750 — 「응 그렇게해」. 3대 점검은 함께 서는 팩트체크 쪽(할 일까지 적힌 판)에만 — 대시보드 쪽 요약 카드는 화면에서 접힙니다 */
+    /* 판 X755 — 「응 그렇게해」. 3대 점검은 함께 서는 팩트체크 쪽(할 일까지 적힌 판)에만 — 대시보드 쪽 요약 카드는 화면에서 접힙니다 */
     is(kpi >= 0 && kpi < cf && cf < dn && fc < 0, `${w} — 읽는 차례: 숫자 넷 → 돈의 흐름 → 도넛 · 대시보드 쪽 3대 점검 카드는 안 선다 (${[kpi, cf, dn].map(Math.round).join(' · ')} · 3대 ${fc < 0 ? '접힘' : Math.round(fc)})`);
     is(db.once === 1 && db.full, `${w} — ★ 「종합 진단」 한 화면에 3대 점검이 <b>한 번만</b> 선다(팩트체크 쪽) — 「생존 개월수」 ${db.once}번`);
     is(db.fbHidden, `${w} — 비어 있는 「종합 피드백」 칸을 안 세운다`);
@@ -162,7 +162,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: h }, true);
     const db = await p.evaluate(dbRead);
     const bottom = Math.max(...db.cards.filter(Boolean).map(c => c.b));
-    is(db.cards.filter((c, i) => i !== 1).every(Boolean), `${w}×${h} — 다섯 칸(숫자 넷 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다 (3대 점검은 팩트체크 쪽 · 판 X750)`);
+    is(db.cards.filter((c, i) => i !== 1).every(Boolean), `${w}×${h} — 다섯 칸(숫자 넷 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다 (3대 점검은 팩트체크 쪽 · 판 X755)`);
     is(bottom <= h, `${w}×${h} — <b>안 내리고</b> 다 보인다 — 마지막 칸 아래 끝 ${Math.round(bottom)}px ≤ ${h}`);
     is(db.over === 0, `${w}×${h} — 칸끼리 안 겹친다 (${db.over})`);
     const [, fc, cf, hl, ex, sv] = db.cards;

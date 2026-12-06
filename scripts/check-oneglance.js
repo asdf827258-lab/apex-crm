@@ -102,7 +102,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   const ps = await page.evaluate(() => {
     document.getElementById('s_target').value = '300';
     switchTab('pension'); renderPensionSim();
-    /* 판 X744 — 연금 탭이 한 화면 대시보드가 되어 맨 앞은 「받는 돈」 큰 숫자, 세 막대는 그 옆 칸(ONE PAGE)입니다.
+    /* 판 X752 — 연금 탭이 한 화면 대시보드가 되어 맨 앞은 「받는 돈」 큰 숫자, 세 막대는 그 옆 칸(ONE PAGE)입니다.
        막대도 SVG 를 줄이면 글씨가 5px 로 찍혀 글과 같은 줄의 칸(.pso-r)으로 그립니다 — 자리 대신 「섰나 · 칠해졌나」 를 잽니다 */
     const c = [...document.querySelectorAll('#pension-sim .card')].find(x => /ONE PAGE/.test((x.querySelector('.card-tag') || {}).textContent || ''));
     const rows = c ? [...c.querySelectorAll('.pso-r')] : [];

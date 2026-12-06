@@ -62,7 +62,7 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(FP), '세율 숫
   console.log('[5] 계산기 메뉴 · 한 화면');
   const f = await open('file://' + path.join(ROOT, 'app/finance.html'), { width: 1440, height: 900 });
   await f.evaluate(() => finSample()); await f.waitForTimeout(500);
-  /* 판 X749 — 「발표덱을 없애고 메뉴에 녹여내줘」. 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」(접는 판 없음) — 읽어 주는 이름에 장 이름이 듭니다 */
+  /* 판 X754 — 「발표덱을 없애고 메뉴에 녹여내줘」. 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」(접는 판 없음) — 읽어 주는 이름에 장 이름이 듭니다 */
   const mm = await f.evaluate(() => ({ items: [...document.querySelectorAll('.top-tab-grid .fst-trk')].filter(b => b.offsetParent).sort((a, b) => a.getAttribute('data-i') - b.getAttribute('data-i')).map(b => (b.getAttribute('aria-label') || '').replace(/^.*장\s*/, '').replace(/\s+/g, '')), want: APEX_FP.chapters().map(c => c.m.replace(/\s+/g, '')) }));   /* 칸 옆에 서므로 메뉴 차례를 따릅니다 — 장 번호로 줄 세워 견줍니다 */
   is(mm.items.length >= 4 && mm.items.join() === mm.want.join(), '메뉴 안 10장의 바로 가기(이름은 장이 들고 있는 한 곳) — ' + mm.items.join(' · '));
   await f.click('.top-tab-grid .fst-trk[data-i="6"]'); await f.waitForTimeout(1200);
