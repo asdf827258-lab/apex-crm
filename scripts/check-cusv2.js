@@ -8,7 +8,7 @@
    ⚠ 이 자는 <b>안전망</b>입니다 — 「시안과 같은가」 는 시안 사진과 새 화면 사진을 나란히 놓고 봅니다(PR 쪽지).
 
    ── 보는 것 (브라우저 없이) ──────────────────────────────────────
-     [1] ★★ 기본은 새 화면 — 「↩ 예전 화면」 고른 기기(old)·자동 점검(webdriver)만 예전 화면
+     [1] ★★ 고객 창은 하나(판 X761) — 예전에 「↩ 예전 화면」 고른 기기(old)도 새 화면 · 단추 없음 · 자동 점검(webdriver)만 예전 화면
      [2] ★★ 모두에게 끄는 한 줄(ALLOWED=false)
      [3] ★★ index.html 은 세 자리만 — 싣기 · 요약 자리(cv2Box) · cuwPaint 안 다시 그리기, 모두 typeof/try 안
      [4] ★★ 칸 차례가 시안 openCust 그대로 (이름 → 단추 넷 → 단계 → 지금 상황 → 권할 것 → 아는 것 → 보험 → 기록 → 더 보기)
@@ -95,17 +95,15 @@ function box(store, opt) {
 /* 창에 넣은 뒤에 한 박자(setTimeout) — 브라우저와 같은 차례 */
 const paint = B => { B.els.cv2Box.innerHTML = B.g.cusV2Html(B.g.OSC.current); B.flush(); return B.els.cv2Box.innerHTML; };
 
-console.log('\n[1] 기본은 새 화면 · 예전 화면은 고른 기기만');
+console.log('\n[1] 고객 창은 하나 — 「↩ 예전 화면」 없음 (판 X761 · 사장님 말씀 2026-12-06 「하나로 … 분산되서 안하기로 했잖아」)');
 let B = box({});
 is(B.g.CUS_V2.on() === true, '고른 적 없는 기기 = 새 화면');
-is(box({ apex_cus_v2: 'old' }).g.CUS_V2.on() === false, '「↩ 예전 화면」 고른 기기 = 예전 화면');
+is(box({ apex_cus_v2: 'old' }).g.CUS_V2.on() === true, '★ 예전에 「↩ 예전 화면」 을 눌렀던 기기(old)도 이제 새 화면 하나');
 is(box({}, { robot: true }).g.CUS_V2.on() === false, '자동 점검 브라우저(webdriver) = 예전 화면 — 옛 고객 창 점검이 그대로 돈다');
 B = box({ apex_cus_v2: 'old' }); let h = paint(B);
-is(/class="cv2 off"/.test(h) && /cusV2Use\(true\)/.test(h) && !/class="who"/.test(h), '예전 화면이면 「✨ 새 고객 화면」 단추 하나만 선다');
+is(/class="who"/.test(h) && !/예전 화면/.test(h) && !/cusV2Use\(false\)/.test(h), '★ 창 어디에도 「↩ 예전 화면」 단추가 없다');
 B.g.cusV2Use(true);
-is(B.store.apex_cus_v2 === '1' && /class="who"/.test(B.els.cv2Box.innerHTML), '「✨ 새 고객 화면」 → 이 기기에 1 · 바로 다시 그림');
-B.g.cusV2Use(false);
-is(B.store.apex_cus_v2 === 'old' && !B.win.classList.contains('cv2-on'), '「↩ 예전 화면」 → old · 창에서 새 화면 표(cv2-on)가 떨어진다(예전 요약이 다시 보임)');
+is(B.store.apex_cus_v2 === '1' && /class="who"/.test(B.els.cv2Box.innerHTML), 'cusV2Use(true) → 이 기기에 1 · 바로 다시 그림');
 
 console.log('\n[2] 모두에게 끄기');
 B = box({ apex_cus_v2: '1' }, { allowed: false }); h = paint(B);
@@ -369,11 +367,11 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
     { id: 'db:d9', _db: true, _dbid: 'd9', name_masked: '이*룡', stage: 'TA', region: '광양', src: '보장분석' }];
   let L = mkL({});
   const pg = L.g.cusV2ListPage();
-  is(/<h1>고객<\/h1>/.test(pg) && /onclick="cusV2ListUse\(false\)">↩ 예전 화면/.test(pg) && /<div id="cliWho"><b>who<\/b><\/div>/.test(pg) && /id="oscSearch" placeholder="이름 · 전화번호"[^>]*oninput="osClientsFilter\(this\.value\)"/.test(pg) &&
+  is(/<h1>고객<\/h1>/.test(pg) && !/예전 화면/.test(pg) && /<div id="cliWho"><b>who<\/b><\/div>/.test(pg) && /id="oscSearch" placeholder="이름 · 전화번호"[^>]*oninput="osClientsFilter\(this\.value\)"/.test(pg) &&
      /<div id="oscList"><i>wait<\/i><\/div>/.test(pg) && /onclick="cregOpen\(\)">＋ 고객 넣기/.test(pg) && pg.indexOf('id="oscSearch"') < pg.indexOf('id="oscList"') && pg.indexOf('id="oscList"') < pg.indexOf('＋ 고객 넣기') &&
      pg.indexOf('id="cliWho"') < pg.indexOf('class="cv2 cl2" id="cl2"'),
     '틀 — 시안 차례(고객 → 찾기 → 목록 → ＋ 고객 넣기) · 찾기 · 목록 칸 id 는 예전 그대로(oscSearch · oscList — 기다림 · 못 받음 그림이 그대로 섬) · 담당자 줄은 .cv2 밖');
-  is(/고객 365일 · 예전 목록/.test(pg) && /오늘의 미션 · 4년 유지관리/.test(pg), '예전 고객 365일(미션 · 4년 유지관리 · 달력 · 거르개)로 가는 줄 — 지운 것 없음');
+  is(!/예전 목록/.test(pg) && !/cusV2ListUse\(false\)/.test(pg), '★ 명단에 「↩ 예전 화면」 · 「고객 365일 · 예전 목록」 줄이 없다 — 고객 명단은 하나 (판 X761)');
   is(L.g.cusV2ListPaint(ROWS, '') === true, '새 틀이 서 있으면 목록을 그리고 true(osRenderList 는 거기서 멈춤)');
   let lh = L.els.oscList.innerHTML;
   /* 📅 판 X750 — 칩 넷(판 X607 오늘 · 영업 · 관리 · 전체)과 단계 칩을 걷고 <b>다음 연락일 차례 한 줄</b>. 묶음은 머리글이라 누를 것 없음 */
@@ -423,9 +421,7 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
   const many = Array.from({ length: 75 }, (_, i) => ({ id: 'x' + i, name_masked: '홍갑돌' + i }));
   L.g.cusV2ListPaint(many, ''); lh = L.els.oscList.innerHTML;
   is((lh.match(/class="li"/g) || []).length === 60 && /cusV2ListMore\(\)">15명 더 보기/.test(lh), '한 번에 60명 · 나머지는 「n명 더 보기」');
-  L.g.cusV2ListUse(false);
-  is(L.store.apex_cus_v2 === 'old' && L.g.said.some(x => x[0] === 'go' && x[1] === 'clients') && L.g.cusV2ListPage() === '', '「↩ 예전 화면」 → old · 고객 탭 다시 그림 · 틀이 빈 글(→ 예전 고객 365일)');
-  is(/cusV2ListUse\(true\)">✨ 새 고객 목록/.test(L.g.cusV2ListBack()), '예전 고객 365일 맨 위 「✨ 새 고객 목록」');
+  is(mkL({ apex_cus_v2: 'old' }).g.cusV2ListPage() !== '' && mkL({ apex_cus_v2: 'old' }).g.cusV2ListBack() === '', '★ 예전에 old 를 고른 기기도 새 명단 하나 · 「✨ 새 고객 목록」 되돌이 단추도 없음 (판 X761)');
   delete L.els.cl2;
   is(L.g.cusV2ListPaint(ROWS, '') === false, '새 틀이 안 서 있으면 false — 예전 목록이 그림');
   is(mkL({}, { robot: true }).g.cusV2ListPage() === '' && mkL({}, { robot: true }).g.cusV2ListBack() === '' && mkL({ apex_cus_v2: '1' }, { allowed: false }).g.cusV2ListPage() === '',

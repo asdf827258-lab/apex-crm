@@ -15,8 +15,9 @@
      [4] 그리기만으로는 서버에 <b>한 줄도 안 쓴다</b> · 지우는 말(delete)은 어디서도 안 나간다
      [5] 번호가 같은 분 「🔗 잇기」 — 누르면 dbs.client_id 한 줄만 바뀌고 한 줄로 합쳐진다 · 둘이 같으면 안 세운다
      [6] 옛 서버(clients 에 연락처·약속 칸이 없음) — 예전 세 칸으로 다시 받아 <b>잇기 견주기가 안 비고</b> 명단도 선다
-     [7] 앱 안 — 고객 365일 분을 누르면 <b>앱의 고객 창 하나</b>(cusGo) · 이름은 앱의 cmName
-     [8] page=mine 이면 내 고객부터 · 없으면 예전 대시보드 · 앱이 처음 띄울 때 page=mine 을 붙인다
+     [7] ★ 앱 안 — 「🙋 내 고객」 표는 <b>안 선다</b>. page=mine 으로 와도 · 그 단추를 눌러도 앱 「👥 고객」 으로 간다
+         (판 X761 · 사장님 말씀 2026-12-06 「DB통합CRM하고, 고객하고 하나로 … 분산되서 안하기로 했잖아」)
+     [8] (혼자 연 CRM) page=mine 이면 내 고객부터 · 없으면 예전 대시보드 · ★ 앱은 page=mine 을 <b>안</b> 붙인다(판 X761)
      [9] 🙈 이름 가리기 — 실명이 안 보인다
      [10] 콘솔 에러 0건                                                                                   */
 const { chromium } = require('playwright');
@@ -31,8 +32,8 @@ const head = t => console.log('\n' + t);
 /* ── [8] 앱이 처음 띄울 때 page=mine — 글로 봅니다 (mountCrm 한 곳) ── */
 const APP = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const mount = (APP.match(/function mountCrm\(\)\{[\s\S]*?f\._mounted=true;/) || [''])[0];
-head('[8] 앱 — 처음 띄울 때 내 고객부터');
-is(/f\.src=CRM_URL[^;]*'&page=mine'/.test(mount), 'mountCrm 이 CRM 주소에 page=mine 을 붙인다');
+head('[8] 앱 — CRM 은 팀 대시보드부터 (고객 명단은 앱 「👥 고객」 하나 · 판 X761)');
+is(/f\.src=CRM_URL/.test(mount) && !/page=mine/.test(mount.replace(/\/\*[\s\S]*?\*\//g, '')), 'mountCrm 이 CRM 주소에 page=mine 을 안 붙인다');
 
 /* ── 견본 서버 — 쓴 것은 window.__W__, 고른 칸은 window.__SEL__ 에 남깁니다 ──
    OLD=1 이면 clients 에 phone 칸이 없는 옛 서버처럼 굽니다(그 칸을 고르면 에러). */
@@ -193,16 +194,18 @@ const mineTxt = fr => fr.evaluate(() => [...document.querySelectorAll('#mineBody
   await ctx.close();
 
   /* ── 앱 안 ── */
-  head('[7] 앱 안 — 고객 창 하나 · 앱의 이름');
+  head('[7] 앱 안 — 「🙋 내 고객」 표는 안 서고 앱 「👥 고객」 으로 (판 X761)');
   let page; ({ ctx, page, fr } = await open('/__wrap.html', false));
-  rows = await mineTxt(fr);
-  is(rows.some(t => t.includes('박민호')), '[7] 이름은 앱의 cmName 그대로 (고객 365일 명단과 같은 글자)');
-  await fr.click('#mineBody tr:has-text("박민호") button.cus-open');
   let G = await page.evaluate(() => window.GOES);
-  is(G.length === 1 && G[0].cli === 'k3', '[7] 고객 365일 분을 누르면 앱의 고객 창(cusGo · 그 분 번호)이 열린다');
-  await fr.click('#mineOldBtn');
+  is(G.some(x => x.go === 'clients') && !(await fr.evaluate(() => document.getElementById('page-mine').classList.contains('active'))),
+     '[7] page=mine 으로 열려도 내 고객 표가 안 서고 앱 「👥 고객」(go clients)으로 간다');
+  const btn = await fr.evaluate(() => { const b = document.querySelector('[data-page="mine"]'); return b ? b.textContent : ''; });
+  is(/👥 고객/.test(btn) && !/🙋 내 고객/.test(btn), '[7] 메뉴 단추 이름도 「👥 고객 (앱 한 곳)」 — 두 번째 명단처럼 안 보인다 — ' + btn);
+  await page.evaluate(() => { window.GOES.length = 0; });
+  await fr.click('[data-page="mine"]');
   G = await page.evaluate(() => window.GOES);
-  is(G.some(x => x.go === 'clients'), '[7] 「🗂 고객 365일 명단」 — 예전 명단으로 가는 길이 남아 있다');
+  is(G.length === 1 && G[0].go === 'clients' && !(await fr.evaluate(() => document.getElementById('page-mine').classList.contains('active'))),
+     '[7] 그 단추를 눌러도 표 대신 앱 「👥 고객」 으로');
   await ctx.close();
 
   head('[10] 콘솔 에러');
