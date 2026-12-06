@@ -306,8 +306,16 @@ function paint(){
    두 창은 BroadcastChannel 한 줄로 맞춥니다(서버를 안 부릅니다 · 7번). 어느 창에서 넘겨도 다른 창이 따라옵니다. */
 const PRESENTER = Q.get('presenter') === '1';
 let CH = null, quiet = false, T0 = Date.now();
-try { CH = new BroadcastChannel('apex-deck'); CH.onmessage = e => { const d = e.data || {}; if (d.type !== 'go') return; quiet = true; S.trk = d.trk; S.i = d.i; S.knobs = d.knobs || {}; paint(); quiet = false; }; } catch(e){}
-function send(){ if (quiet || !CH) return; try { CH.postMessage({type:'go', trk:S.trk, i:S.i, knobs:S.knobs}); } catch(e){} }
+try { CH = new BroadcastChannel('apex-deck'); CH.onmessage = e => { const d = e.data || {}; if (d.type !== 'go') return; quiet = true; S.trk = d.trk; S.i = d.i; S.knobs = d.knobs || {}; if (d.ask) Object.assign(ctx, d.ask); paint(); quiet = false; }; } catch(e){}
+function send(){ if (quiet || !CH) return; try { CH.postMessage({type:'go', trk:S.trk, i:S.i, knobs:S.knobs, ask:{goal:ctx.goal, goals:ctx.goals, score:ctx.score, pick:ctx.pick}}); } catch(e){} }
+/* 판 X756 — 1장 「먼저 여쭤볼게요」 · 10장 「오늘 정리」 의 누름(data-ask). 무엇을 그릴지는 APEX_FP 한 곳, 답을 담는 곳은 이 창의 ctx 하나.
+   생활비(Q1)를 고르면 뒤 장 셈이 그 금액으로 다시 섭니다 · 발표자 창과 같은 줄(send)로 맞춥니다 */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ask]'); if (!b) return;
+  const k = b.dataset.ask, v = b.dataset.v;
+  if (k === 'goal') ctx.goal = +v;
+  else if (k === 'goals') { const L = String(ctx.goals || '').split(',').filter(Boolean), j = L.indexOf(v); if (j >= 0) L.splice(j, 1); else L.push(v); ctx.goals = L.join(','); }
+  else if (k === 'score' || k === 'pick') ctx[k] = ctx[k] === +v ? null : +v;   /* 같은 것을 다시 누르면 비웁니다 */
+  paint(); send(); });
 function openPresenter(){ const q = new URLSearchParams(location.search); q.set('presenter', '1'); if (S.trk) { q.set('track', S.trk); q.set('i', S.i); } window.open(location.pathname + '?' + q, 'apexPresenter', 'width=1280,height=800'); }
 function paintPresenter(){
   const m = $('main'); document.body.classList.add('pres');

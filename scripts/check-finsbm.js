@@ -186,17 +186,18 @@ const look = (page) => page.evaluate(() => {
      'px · 폄 ' + (g2.top ? g2.top.h : '?') + 'px');
   /* 하나 고르면 그 보고서로 가고 <b>저절로 다시 접힌다</b> */
   const pick = await page.evaluate(async () => {
-    const b = [...document.querySelectorAll('.top-tab-grid .report-tab')]
-      .find(x => /교육자금/.test(x.textContent || ''));
+    /* 판 X753 — 「부동산·대출」 과 「교육자금」 이 한 칸(부동산·대출·교육)으로 합쳐졌습니다. 눈에 보이는 칸을 눌러 교육자금 화면이 서는지 잽니다 */
+    const b = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub)')]
+      .find(x => /교육/.test(x.textContent || ''));
     if (!b) return null;
     b.click(); await new Promise(r => setTimeout(r, 800));
-    const on = document.querySelector('.tab-pane.on');
+    const on = [...document.querySelectorAll('.tab-pane.on')].find(x => x.id === 'tab-edufund');
     return { id: on ? on.id : '', shut: document.body.classList.contains('tbm-shut'),
              t: ((document.getElementById('tbmBtn') || {}).textContent || '').trim() };
   });
   is(!!pick && pick.id === 'tab-edufund', '  칸을 고르면 <b>그 보고서가 열린다</b> — ' + (pick ? pick.id : 'null'));
   is(!!pick && pick.shut === true, '  고르고 나면 카테고리가 <b>저절로 다시 접힌다</b>');
-  is(!!pick && /교육자금/.test(pick.t), '  단추 이름도 <b>고른 칸으로</b> 바뀐다 — ' + (pick ? pick.t : ''));
+  is(!!pick && /교육/.test(pick.t), '  단추 이름도 <b>고른 칸으로</b> 바뀐다 — ' + (pick ? pick.t : ''));
   /* 칸을 바꾸는 길은 <b>누르는 것 하나가 아니다</b> — 상담 순서가 건너뛰고,
      인쇄 모듈이 제 손으로 켠 칸을 옮긴다. 그 길로 가도 단추가 따라와야
      한다. 안 따라오면 교육자금을 보면서 「종합 대시보드」 라고 적힌다 (1번). */
