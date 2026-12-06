@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko" data-theme="light" class="pb-toss">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>노후 월급 짓기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<!--
+  ═══════════════════════════════════════════════════════════════
+  노후 월급 짓기 — 마음 지도 게임 → 재무설계 보고서 (판 X757)
+  사장님 말씀 2026-12-06 「상담자료라서, 이 부분을 전에 질문으로 파고 들어가면서, 결과를 딱 어떻게
+  핸들링 할지 찾는 게임처럼」 → 「둘 다 이어서」 → 「디자인을 일치하게 해서 통일감을 줘 노후게임 이게
+  주로 되도록, 질문이나 방향성을 하나로 녹여내서 재무설계보고서로 상담자료로 … 구체적인 답변을
+  유도하기 보단 큰 틀에서」.
+
+  - 질문은 여섯(걱정 · 장면 · 한 달 · 지금 있는 것 · 막는 것 · 정하는 법) + 퀴즈 둘. <b>숫자를 적게 하지 않습니다</b> —
+    큰 구간에서 고르거나 「있어요 · 없어요 · 모르겠어요」 로 답합니다. 「모르겠어요」 는 「없어요」 가 아닙니다(1번).
+  - 고객 화면 → 「맞는 길」 · 설계사 화면 → 「핸들링 카드」 (고객 화면 · 인쇄 · 카톡에는 안 나옵니다).
+  - 결과 → 재무설계 보고서(인쇄 · PDF). 숫자(금액 · 비율)는 이 게임이 만들지 않습니다 — 고객이 고른 「한 달 얼마」 만
+    그대로 적고, 셈은 계산기(재무설계/계산기.html)에서 고객 실제 값으로 합니다.
+  - 이어 가기: 고른 답이 주소(goal · rage · goals · score)로 계산기 · 10장(상담덱)에 그대로 갑니다. 서버를 안 거칩니다.
+    고객이 혼자 했으면 「결과 보내기」 의 #APEX6: 코드를 설계사 화면에 붙여 넣으면 같은 결과가 섭니다.
+  - 올려 주신 카톡판(노후월급_게임_카톡용.html)에서 옷(토스) · 흐름(한 화면 한 질문) · 3층 집을 가져왔고,
+    세율 표 · 이자소득세율 · 비과세 요건 숫자 · 최저보증 이율 같은 <b>외운 숫자는 옮기지 않았습니다</b>(2번).
+  - 길 · 핸들링은 표 하나(TYPES · SCENE · BLOCK · DECIDE)에서 나옵니다 — 같은 답이면 언제나 같은 길입니다(5번).
+  지키는 자: check-nohugame
+  ═══════════════════════════════════════════════════════════════
+-->
+<link rel="stylesheet" href="pb-theme.css">
+<style>
+:root{ --bg:var(--pb-ivory); --card:var(--pb-card); --ink:var(--pb-ink); --ink2:var(--pb-ink2); --sub:var(--pb-sub); --mute:var(--pb-mute);
+  --line:var(--pb-line); --soft:var(--pb-line2); --blue:var(--ft-blue); --blueT:var(--pb-navy); --blueL:var(--pb-navyL);
+  --pos:var(--pb-pos); --posL:var(--pb-posL); --neg:var(--pb-neg); --negL:var(--pb-negL); --warnL:var(--pb-warnL); --warn:var(--pb-warn);
+  --shadow:0 2px 12px rgba(0,27,55,.06); color-scheme:light; }
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.6;letter-spacing:-.015em;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{max-width:540px;margin:0 auto;padding:0 16px 124px}
+img.ic{display:block;object-fit:contain;flex:none}
+/* 위 띠 */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;display:flex;flex-direction:column;gap:10px}
+.top-row{display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--sub);font-size:22px;font-weight:700}
+.back[disabled]{opacity:.25;cursor:default}
+.brand{flex:1;font-size:13.5px;font-weight:800;color:var(--blueT)}
+.badge-s{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:20px;padding:4px 12px 4px 6px;font-weight:800;font-size:14px;box-shadow:var(--shadow)}
+.badge-s img{width:22px;height:22px}
+.pl-btn{border-radius:12px;padding:7px 11px;font-size:13px;font-weight:800;color:var(--sub);background:var(--card);box-shadow:var(--shadow)}
+.map{display:flex;gap:6px}
+.map i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.map i.on{background:var(--blue)}
+.map-t{font-size:13px;font-weight:800;color:var(--blueT)}
+/* 한 화면 */
+.screen{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.eyebrow{font-size:14px;font-weight:800;color:var(--blueT)}
+h1{font-size:clamp(26px,7vw,32px);line-height:1.32;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(22px,6vw,26px);line-height:1.38;font-weight:800;letter-spacing:-.03em}
+h3{font-size:17px;font-weight:800;line-height:1.4}
+.lead{color:var(--sub);font-size:15.5px}
+.q-head{display:flex;flex-direction:column;gap:10px;padding:8px 4px 4px}
+.q-head .ic{width:72px;height:72px}
+.said{display:flex;flex-wrap:wrap;gap:6px}
+.said span{font-size:12.5px;font-weight:700;color:var(--blueT);background:var(--blueL);border-radius:8px;padding:3px 9px}
+.card{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.small{font-size:13px;color:var(--mute);line-height:1.55}
+.hl{background:linear-gradient(transparent 58%,var(--blueL) 58%)}
+/* 고르기 */
+.opts{display:grid;gap:10px}
+.opt{background:var(--card);border-radius:18px;padding:16px 18px;text-align:left;font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);border:2px solid transparent}
+.opt .ic{width:36px;height:36px}
+.opt small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.opt[aria-pressed="true"]{border-color:var(--blue);background:var(--blueL)}
+.opt.ok{border-color:var(--pb-posF);background:var(--posL)}
+.opt.no{border-color:var(--pb-negF);background:var(--negL)}
+.opt[disabled]{cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700;background:var(--card);box-shadow:var(--shadow);border:2px solid transparent}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blueL);color:var(--blueT)}
+.chip.sc{min-width:44px;padding:10px 0;text-align:center}
+/* 지붕 칸 */
+.rf{display:flex;flex-direction:column;gap:10px}
+.rf-row{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+.rf-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rf-h .ic{width:40px;height:40px}
+.rf-h b{display:block;font-size:16px}
+.rf-h span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.yn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.yn button{border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:700;background:var(--soft);border:2px solid transparent}
+.yn button[aria-pressed="true"][data-v="y"]{border-color:var(--blue);background:var(--blueL);color:var(--blueT)}
+.yn button[aria-pressed="true"][data-v="n"]{border-color:var(--pb-negF);background:var(--negL);color:var(--neg)}
+.yn button[aria-pressed="true"][data-v="u"]{border-color:var(--pb-unkF);background:#fff;color:var(--ink2)}
+/* 퀴즈 풀이 */
+.verdict{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}
+.verdict .ic{width:40px;height:40px}
+.verdict.ok{color:var(--pos)} .verdict.no{color:var(--neg)}
+.box{border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.6}
+.box.blue{background:var(--blueL);color:var(--ink2)}
+.box.gray{background:var(--soft);color:var(--ink2)}
+/* 결과 */
+.way{background:linear-gradient(160deg,#1B64DA,#3182F6);color:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:var(--shadow)}
+.way small{display:block;font-size:13.5px;font-weight:700;opacity:.92}
+.way h2{font-size:clamp(23px,6.4vw,28px);margin:8px 0 10px;color:#fff}
+.way p{font-size:14px;line-height:1.55;opacity:.95}
+.house{display:flex;flex-direction:column;align-items:center;gap:8px}
+.house svg{width:100%;max-width:320px;height:auto}
+.tag{display:inline-block;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:800;background:var(--blueL);color:var(--blueT)}
+.steps3{display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.steps3 li{list-style:none;display:flex;gap:10px;font-size:15px;line-height:1.55}
+.steps3 li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.acts{display:grid;gap:8px}
+.btn{display:block;width:100%;border-radius:16px;padding:16px;font-size:16.5px;font-weight:800;background:var(--blue);color:#fff;text-align:center;text-decoration:none}
+.btn.sec{background:var(--card);color:var(--blueT);box-shadow:var(--shadow)}
+.btn[disabled]{opacity:.45;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--sub);font-weight:600;justify-content:center}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid}
+/* 아래 단추 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(transparent,var(--bg) 28%);padding:22px 16px max(16px,env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:508px;margin:0 auto}
+/* 보고서 */
+.rp{display:flex;flex-direction:column;gap:12px}
+.rp-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.rp-h small{color:var(--mute);font-size:13px}
+.rp table{width:100%;border-collapse:collapse;font-size:14.5px}
+.rp th{width:34%;text-align:left;color:var(--sub);font-weight:700;padding:8px 0;vertical-align:top}
+.rp td{padding:8px 0;font-weight:700;border-bottom:1px solid var(--soft)}
+.rp tr:last-child td{border-bottom:0}
+.rp .src{font-size:12px;color:var(--mute);line-height:1.6}
+/* 설계사 화면 */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(25,31,40,.45);display:flex;justify-content:center;align-items:flex-end;overflow:auto}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px max(20px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:94vh;overflow:auto}
+.sheet textarea{width:100%;border:0;border-radius:14px;background:var(--card);padding:12px 14px;font:inherit;font-size:14px;min-height:76px;box-shadow:var(--shadow)}
+.hd-card{background:#191F28;color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.hd-card h4{font-size:13.5px;font-weight:800;color:#9CC6FF;margin-bottom:3px}
+.hd-card p,.hd-card li{font-size:14.5px;line-height:1.6;color:#F2F4F6}
+.hd-card ul{padding-left:18px}
+.hd-card b{color:#fff}
+.share-ta{width:100%;border:0;border-radius:14px;padding:12px;font:inherit;font-size:13px;box-shadow:var(--shadow)}
+.msg{font-size:13.5px;font-weight:700;border-radius:12px;padding:10px 12px}
+.msg.ok{background:var(--posL);color:var(--pos)} .msg.no{background:var(--negL);color:var(--neg)}
+@media screen{ .num{font-variant-numeric:tabular-nums} }
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  .top,.dock,.sheet,.noprint{display:none!important}
+  .app{max-width:none;padding:0}
+  .card,.way{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
+  .way{background:#fff;color:var(--ink)} .way h2{color:var(--blueT)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <button type="button" class="back" id="back" aria-label="이전">‹</button>
+      <div class="brand">APEX 노후 월급 짓기</div>
+      <div class="badge-s" id="quizBadge" title="퀴즈 맞힌 수"></div>
+      <button type="button" class="pl-btn" id="plBtn" title="설계사 화면 — 핸들링 카드 · 고객 결과 불러오기">설계사</button>
+    </div>
+    <div class="map" id="map" aria-hidden="true"></div>
+  </header>
+  <main class="screen" id="screen"></main>
+</div>
+<div class="dock"><div class="in"><button type="button" class="btn" id="primary"></button></div></div>
+
+<script src="../apex_report_icons.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ICON = window.APEX_REPORT_ICONS || {};
+const ic = (n, st) => ICON[n] ? `<img class="ic" src="${ICON[n]}" alt=""${st ? ` style="${st}"` : ''}>` : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0 = v => Math.round(v).toLocaleString('ko-KR');
+
+/* ══ 고르는 것 — 모두 표 하나씩(5번). 값은 큰 틀 · 「모르겠어요」 는 null 로 둡니다(1번) ══════════════ */
+/* ① 걱정 → 10장 · 계산기의 목표 열쇠(apex-fp10.js GOALS)로 그대로 갑니다 */
+const WORRY = [
+  {k:'living', ic:'umbrella', t:'은퇴 뒤 생활비', d:'월급이 멈추면 뭘로 사나', goal:'retire'},
+  {k:'kids',   ic:'cap',      t:'자녀 교육과 노후 사이', d:'둘 다 해낼 수 있을까', goal:'kids'},
+  {k:'house',  ic:'house',    t:'집 · 대출', d:'은퇴 전에 끝낼 수 있을까', goal:'house'},
+  {k:'urgent', ic:'warn',     t:'급할 때 꺼낼 돈', d:'일이 생기면 뭘 깨야 하나', goal:'emerg'},
+  {k:'loss',   ic:'chart',    t:'모아 둔 돈 굴리기', d:'잃을까 봐 그냥 두고 있어요', goal:'invest'},
+  {k:'unk',    ic:'think',    t:'솔직히 잘 모르겠어요', d:'막연하게 걱정돼요', goal:''}
+];
+/* ② 그대로 가면 떠오르는 장면 → 설계사 화면의 「진짜 이유」 */
+const SCENE = [
+  {k:'cut',  ic:'money',    t:'생활비부터 줄일 것 같아요', phrase:'지금 생활을 지키는',
+   why:'지금 생활 수준을 지키고 싶다 — 「줄이기 싫다」 는 <b>안정</b>이 동기', ask:['「지금 생활에서 제일 줄이기 싫은 게 뭐예요?」', '「부모님 세대 노후를 보시면서 어떤 생각이 드셨어요?」']},
+  {k:'kids', ic:'guide',    t:'자녀에게 기대게 될까 봐요', phrase:'자녀에게 짐 되지 않는',
+   why:'「자녀에게 기대기 싫다」 — 금액보다 <b>자존감</b>이 동기', ask:['「부모님 모습에서 제일 마음 아팠던 건 어떤 거였어요?」', '「배우자분과 노후 이야기를 해 보신 적 있으세요?」']},
+  {k:'work', ic:'calendar', t:'계속 일해야 할 것 같아요', phrase:'일을 골라서 하는',
+   why:'일을 「골라서」 하고 싶다 — <b>선택권(자유)</b>이 동기', ask:['「몇 살까지는 일하고, 그 뒤엔 뭘 하고 싶으세요?」', '「일을 그만두는 날, 제일 먼저 하고 싶은 게 뭐예요?」']},
+  {k:'unk',  ic:'think',    t:'솔직히 잘 모르겠어요', phrase:'걱정 없이 사는',
+   why:'<b>막연함</b> — 숫자를 한 번 같이 보면 풀리는 걱정', ask:['「막연하다는 게, 금액을 모르겠다는 건가요, 방법을 모르겠다는 건가요?」']}
+];
+/* ③ 한 달 얼마 — 고객이 고른 구간 그대로(지금 돈). 모르면 null · 은퇴 시기도 같음 */
+const GOAL = [[200, '아껴서', '꼭 필요한 것만'], [250, '보통', '지금과 비슷하게'], [300, '여유 있게', '가끔 여행도'], [400, '넉넉하게', '하고 싶은 것 하며'], [null, '아직 모르겠어요', '같이 정해요']];
+const RAGE = [[55, '55세 즈음'], [60, '60세 즈음'], [65, '65세 즈음'], [null, '아직 몰라요']];
+/* ④ 지금 있는 것 — 3층 집(1 국민연금 · 2 퇴직연금 · 3 개인연금) + 받침 둘(비상금 · 큰 병 보장) */
+const ROOF = [
+  {k:'nps',   ic:'bank',     t:'1층 · 국민연금', d:'나라가 주는 기본 연금'},
+  {k:'ret',   ic:'office',   t:'2층 · 퇴직금 · 퇴직연금', d:'회사가 쌓아 주는 돈 · 자영업은 「없어요」'},
+  {k:'pen',   ic:'seedling', t:'3층 · 개인연금', d:'연금저축 · IRP · 연금보험 — 내가 따로 넣는 것'},
+  {k:'emerg', ic:'coin',     t:'받침 · 비상금', d:'급할 때 바로 꺼낼 수 있는 돈'},
+  {k:'ill',   ic:'shield',   t:'받침 · 큰 병 보장', d:'아플 때 치료비 · 생활비를 받쳐 줄 보험'}
+];
+const YN = {y:'있어요', n:'없어요', u:'모르겠어요'};
+/* ⑤ 지금 막고 있는 것 — ★ 핸들링을 정합니다 */
+const BLOCK = [
+  {k:'tight', ic:'money',  t:'여유가 빠듯해요', say:'「지금은 여유가 없어요」',
+   ans:'「그래서 가볍게부터예요. 지금 이대로와 어떤 차이가 나는지만 같이 보실래요?」', aim:'「가볍게」 안에서 · 돈의 흐름(지출) 장 먼저', show:'3장 월급이 어디로 → 10장 「가볍게」'},
+  {k:'lost',  ic:'think',  t:'뭘 골라야 할지 몰라서요', say:'「뭐가 좋은지 모르겠어요」',
+   ans:'「고르는 기준부터 같이 정해요 — 언제 쓸 돈인지, 중간에 꺼내면 손해인지」', aim:'「지금 이대로」 와 「가볍게」 를 나란히 · 기관 통계 먼저', show:'5장 빈칸 → 10장 세 카드 나란히'},
+  {k:'early', ic:'hourglass', t:'아직 이르다고 생각해요', say:'「아직 이르지 않나요?」',
+   ans:'「이를수록 가볍게 돼요. 미루면 같은 노후 월급에 매달 더 넣어야 해요」', aim:'「미루면」 을 숫자로 한 번', show:'7장 처방 ① 노후 — 「5년 미루면」'},
+  {k:'mixed', ic:'puzzle', t:'이미 여기저기 넣고 있어요', say:'「이미 여러 개 들었어요」',
+   ans:'「그래서 새로 드리기 전에 겹치는 것부터 보려고요」', aim:'있는 것 한 장 정리 · 겹치는 것 먼저', show:'4장 재무 건강 → 9장 목돈 그릇'},
+  {k:'family', ic:'speech', t:'가족과 먼저 상의해야 해요', say:'「배우자랑 상의해 볼게요」',
+   ans:'「당연하죠. 같이 보실 수 있게 한 장으로 정리해 드릴게요. 언제가 편하세요?」', aim:'오늘은 보고서 한 장 · 동석 약속', show:'10장 오늘 정리 → 재무설계 보고서'}
+];
+/* ⑥ 큰돈은 보통 어떻게 정하세요 → 오늘 어디까지 갈지 */
+const DECIDE = [
+  {k:'now',     ic:'check',    t:'바로 정하는 편이에요', tone:'결정이 빠른 분 — 선택지를 셋으로 줄여 드리기', next:'오늘 세 가지(가볍게 · 권장 · 든든하게) 중 고르기 — 금액 합의까지'},
+  {k:'couple',  ic:'speech',   t:'배우자(가족)와 같이 정해요', tone:'혼자 정하면 불안한 분 — 오늘 계약을 권하지 않기', next:'오늘 계약 X · 보고서 한 장(카톡) → 1주 안 배우자 동석 30분'},
+  {k:'compare', ic:'bars',     t:'비교해 보고 정해요', tone:'근거를 보고 싶은 분 — 출처 · 두 안 비교표 먼저', next:'두 안 비교 · 다음 만남에 제안서(심사 결과에 따릅니다)'},
+  {k:'slow',    ic:'hourglass', t:'시간을 두고 천천히요', tone:'서두르면 닫히는 분 — 오늘은 방향만', next:'1주 뒤 다시 보기 날짜를 오늘 잡기'}
+];
+/* 퀴즈 둘 — 외운 숫자 없이 개념만(2번) */
+const QUIZ = {
+  q1:{ic:'house', eb:'퀴즈 ① · 노후 월급 3층 집', q:'노후 월급 3층 집,<br><span class="hl">1층</span>에는 무엇이 놓일까요?',
+      opts:['국민연금', '개인연금', '퇴직연금'], ok:0,
+      exp:'1층은 <b>국민연금</b>이에요. 2층이 퇴직금 · 퇴직연금, 3층이 내가 따로 넣는 개인연금이에요. 다음 화면에서 우리 집에 몇 층까지 있는지 볼게요.'},
+  q2:{ic:'warn', eb:'퀴즈 ② · 노후 집 지키기', q:'갑자기 큰돈이 필요해요.<br><span class="hl">어디부터</span> 꺼내야 노후 집이 안 무너질까요?',
+      opts:['연금을 해지해요', '비상금부터 써요', '카드론을 받아요'], ok:1,
+      exp:'<b>비상금</b>부터예요. 연금을 중간에 깨면 낸 돈보다 적게 돌려받거나 받은 혜택을 돌려줘야 할 수 있어요(상품 · 조건에 따라 달라요). 그래서 비상금 · 보장이 연금의 <b>받침</b>이에요.'}
+};
+/* ══ 길 — 고객 화면에 서는 「맞는 길」. 위에서부터 처음 맞는 것 하나(표 하나 · 5번) ══════════════ */
+const TYPES = {
+  base:  {ic:'compass', t:'기초부터 확인하는 집', m:'1층이 비었거나 모르는 층이 많아요. 새로 들기 전에, 지금 있는 것부터 확인하는 게 먼저예요.',
+          steps:['국민연금 예상액을 <b>공단 조회 금액</b>으로 같이 확인해요', '퇴직금 · 퇴직연금이 어떤 제도인지 확인해요', '그다음 비어 있는 층을 고객님 숫자로 재 봐요'],
+          show:'4장 재무 건강(모름은 「확인 필요」) → 5장 빈칸', test: a => a.roof.nps !== 'y' || ROOF.filter(r => a.roof[r.k] === 'u').length >= 3},
+  leak:  {ic:'umbrella', t:'받침부터 세우는 집', m:'층은 올라가 있는데 받침이 약해요. 급한 일이 생기면 연금부터 깨게 돼요 — 받침을 먼저 세워요.',
+          steps:['급할 때 꺼낼 돈(비상금)이 얼마면 되는지 같이 정해요', '큰 병일 때 생활비를 받칠 것이 있는지 봐요', '받침이 서면 3층을 봐요'],
+          show:'3장 월급이 어디로 → 9장 목돈 그릇(비상금)', test: a => a.roof.emerg !== 'y' || a.roof.ill !== 'y'},
+  third: {ic:'house', t:'3층을 올리는 집', m:'1층 · 2층과 받침이 있어요. 비어 있는 3층을 가볍게부터 올리면 돼요.',
+          steps:['한 달 목표에서 1층 · 2층이 채우는 만큼을 빼 봐요', '남는 칸을 「지금 이대로 · 가볍게 · 권장」 셋으로 나란히 봐요', '마음 편한 쪽을 골라요 — 오늘 안 정하셔도 괜찮아요'],
+          show:'5장 빈칸 → 7장 처방 ① 노후 → 10장 오늘 정리', test: a => a.roof.pen !== 'y'},
+  tidy:  {ic:'puzzle', t:'있는 것을 정리하는 집', m:'세 층이 다 있어요. 새로 넣기보다, 여기저기 있는 것을 한 장에 모아 겹치는 걸 먼저 봐요.',
+          steps:['지금 넣고 있는 연금 · 저축을 한 장에 모아요', '겹치는 것 · 목적이 다른 것을 가려요', '그다음 더 넣을지, 바꿀지 정해요'],
+          show:'4장 재무 건강 → 9장 목돈 그릇', test: a => a.block === 'mixed'},
+  firm:  {ic:'target', t:'금액을 재 보는 집', m:'세 층과 받침이 다 있어요. 이제 목표 금액에 얼마나 닿는지 숫자로 재 보면 돼요.',
+          steps:['지금 준비가 한 달 목표에 얼마나 닿는지 숫자로 봐요', '은퇴 시기를 바꾸면 어떻게 달라지는지 봐요', '물가 · 급할 때를 대비해 지키는 법을 봐요'],
+          show:'5장 빈칸 → 6장 겹치는 나이 → 10장 오늘 정리', test: () => true}
+};
+const typeOf = a => Object.keys(TYPES).find(k => TYPES[k].test(a));
+const by = (L, k) => L.find(o => o.k === k) || null;
+
+/* ══ 상태 ══════════════════════════════════════════════════════════════════════ */
+const fresh = () => ({worry:null, scene:null, goal:undefined, rage:undefined, roof:{}, score:null, block:null, decide:null, quiz:{}});
+let A = fresh(), I = 0, VIEW = 'game';
+const SCREENS = ['intro', 'worry', 'scene', 'month', 'q1', 'roof', 'q2', 'block', 'decide', 'result'];
+const MAPQ = ['worry', 'scene', 'month', 'roof', 'block', 'decide'];   /* 마음 지도 여섯 칸 */
+const quizOk = () => Object.keys(QUIZ).filter(k => A.quiz[k] === QUIZ[k].ok).length;
+const goalTxt = g => g == null ? '' : `월 ${n0(g)}만원`;
+const titleOf = a => { const s = by(SCENE, a.scene); return `「${s ? s.phrase : '걱정 없이 사는'} ${a.goal != null ? goalTxt(a.goal) : '노후'}」`; };
+const ready = {
+  intro: () => true, worry: () => !!A.worry, scene: () => !!A.scene, month: () => A.goal !== undefined && A.rage !== undefined,
+  q1: () => A.quiz.q1 != null, q2: () => A.quiz.q2 != null, roof: () => ROOF.every(r => A.roof[r.k]),
+  block: () => !!A.block, decide: () => !!A.decide, result: () => true
+};
+
+/* ══ 그림 — 3층 집(직접 그린 SVG · 9번). 있어요 = 채움 · 없어요 = 빨간 점선 · 모르겠어요 = 회색 점선 「?」 ══ */
+function houseSVG(a){
+  const st = v => v === 'y' ? {f:'#3182F6', s:'#1B64DA', t:'#FFFFFF', w:'있어요', d:''}
+    : v === 'n' ? {f:'#FFFFFF', s:'#F04452', t:'#D22030', w:'없어요', d:' stroke-dasharray="6 4"'}
+    : v === 'u' ? {f:'#F2F4F6', s:'#8B95A1', t:'#4E5968', w:'모르겠어요', d:' stroke-dasharray="3 3"'}
+    : {f:'#FFFFFF', s:'#E5E8EB', t:'#4E5968', w:'아직', d:''};
+  const fl = (y, h, x, w, v, label) => { const c = st(v);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c.f}" stroke="${c.s}" stroke-width="2"${c.d}/>`
+      + `<text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${c.t}">${label} · ${c.w}</text>`; };
+  const g = a.goal != null ? `월 ${n0(a.goal)}만원` : '한 달 목표 ?';
+  return `<svg viewBox="0 0 320 250" role="img" aria-label="노후 월급 3층 집">`
+    + `<path d="M160 8 L300 66 L20 66 Z" fill="#E8F3FF" stroke="#1B64DA" stroke-width="2" stroke-linejoin="round"/>`
+    + `<text x="160" y="52" text-anchor="middle" font-size="15" font-weight="900" fill="#1B64DA">${g}</text>`
+    + fl(72, 38, 36, 248, a.roof.pen, '3층 개인연금')
+    + fl(116, 38, 36, 248, a.roof.ret, '2층 퇴직연금')
+    + fl(160, 38, 36, 248, a.roof.nps, '1층 국민연금')
+    + fl(204, 38, 20, 136, a.roof.emerg, '비상금')
+    + fl(204, 38, 164, 136, a.roof.ill, '큰 병 보장')
+    + `</svg>`;
+}
+const legend = () => `<div class="legend"><span><i style="background:#3182F6;border-color:#1B64DA"></i>있어요</span><span><i style="background:#fff;border-color:#F04452;border-style:dashed"></i>없어요</span><span><i style="background:#F2F4F6;border-color:#8B95A1;border-style:dashed"></i>모르겠어요</span></div>`;
+
+/* ══ 화면 ═════════════════════════════════════════════════════════════════════ */
+const opt = (key, o, on, sub) => `<button type="button" class="opt" data-set="${key}" data-v="${o.k}" aria-pressed="${on}">${ic(o.ic)}<span>${o.t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const head = (icn, eb, q, lead) => `<div class="q-head">${ic(icn)}<div class="eyebrow">${eb}</div><h2>${q}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}</div>`;
+function saidChips(){ const L = [];
+  const w = by(WORRY, A.worry); if (w) L.push('걱정 · ' + w.t);
+  const s = by(SCENE, A.scene); if (s && I > 2) L.push('장면 · ' + s.t.replace(/ (것 같아요|될까 봐요)$/, ''));
+  if (A.goal !== undefined && I > 3) L.push(A.goal != null ? '한 달 · ' + goalTxt(A.goal) : '한 달 · 같이 정해요');
+  return L.length ? `<div class="said">${L.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''; }
+function quizHTML(k){ const Q = QUIZ[k], p = A.quiz[k], done = p != null;
+  return head(Q.ic, Q.eb, Q.q) + `<div class="opts">${Q.opts.map((t, i) => {
+      const cls = done ? (i === Q.ok ? ' ok' : i === p ? ' no' : '') : '';
+      return `<button type="button" class="opt${cls}" data-quiz="${k}" data-v="${i}"${done ? ' disabled' : ''}><span>${t}</span></button>`; }).join('')}</div>`
+    + (done ? `<div class="card"><div class="verdict ${p === Q.ok ? 'ok' : 'no'}">${ic(p === Q.ok ? 'sparkles' : 'bulb')}${p === Q.ok ? '맞았어요!' : '아쉬워요, 괜찮아요'}</div><div class="box blue" style="margin-top:10px">${Q.exp}</div></div>` : ''); }
+
+const VIEWS = {
+  intro: () => `<div class="q-head">${ic('house', 'width:96px;height:96px')}<div class="eyebrow">3분 · 정답 없는 게임</div><h1>내 노후 월급,<br>몇 층까지 지어져 있을까요?</h1>
+      <p class="lead">질문 여섯 개에 큰 틀로만 답해 주세요. 숫자를 적지 않아도 돼요 — 「모르겠어요」 도 좋은 답이에요.</p></div>
+    <div class="card"><h3>이렇게 진행돼요</h3><ul class="steps3" style="margin-top:10px">
+      <li>마음 지도 — 걱정 · 장면 · 한 달 · 지금 있는 것 · 막는 것 · 정하는 법</li><li>중간에 퀴즈 두 개</li><li>마지막에 고객님께 <b>맞는 길</b>과 <b>재무설계 보고서</b> 한 장</li></ul></div>
+    <p class="small">고르신 답은 이 화면 안에만 있어요. 「결과 보내기」 를 누르기 전에는 아무 데도 가지 않아요.</p>`,
+  worry: () => head('think', '마음 지도 1 / 6', '노후 준비,<br>제일 마음에 걸리는 게 뭐예요?', '하나만 골라 주세요. 다음 질문이 여기서 갈라져요.')
+    + `<div class="opts">${WORRY.map(o => opt('worry', o, A.worry === o.k, o.d)).join('')}</div>`,
+  scene: () => { const w = by(WORRY, A.worry);
+    return head('compass', '마음 지도 2 / 6', '지금 그대로 은퇴하면,<br>첫해에 어떤 장면이<br>먼저 떠오르세요?', w && w.k !== 'unk' ? `앞에서 「${esc(w.t)}」 를 고르셔서 이어지는 질문이에요.` : '떠오르는 쪽으로 편하게 골라 주세요.')
+      + saidChips() + `<div class="opts">${SCENE.map(o => opt('scene', o, A.scene === o.k)).join('')}</div><p class="small">정답은 없어요 — 고르신 장면은 마지막 「맞는 길」 에 그대로 쓰여요.</p>`; },
+  month: () => head('calendar', '마음 지도 3 / 6', '은퇴하고 한 달,<br>얼마면 마음이 편할까요?', '지금 돈 기준 · 대략이면 충분해요. 정확한 금액은 나중에 같이 정해요.')
+    + saidChips()
+    + `<div class="opts">${GOAL.map(([v, t, d]) => `<button type="button" class="opt" data-set="goal" data-v="${v == null ? '' : v}" aria-pressed="${A.goal === v}"><span>${t}${v != null ? ` · 약 ${n0(v)}만원` : ''}<small>${d}</small></span></button>`).join('')}</div>`
+    + `<div class="card"><h3>그 한 달은 언제쯤 시작될까요?</h3><div class="chips" style="margin-top:10px">${RAGE.map(([v, t]) => `<button type="button" class="chip" data-set="rage" data-v="${v == null ? '' : v}" aria-pressed="${A.rage === v}">${t}</button>`).join('')}</div></div>`,
+  q1: () => quizHTML('q1'),
+  roof: () => head('house', '마음 지도 4 / 6', '우리 집 노후 월급,<br>지금 몇 층까지 있나요?', '금액은 몰라도 돼요. 있는지만 골라 주세요. <b>모르겠어요</b>도 괜찮아요.')
+    + `<div class="card house">${houseSVG(A)}${legend()}</div>`
+    + `<div class="rf">${ROOF.map(r => `<div class="rf-row"><div class="rf-h">${ic(r.ic)}<div><b>${r.t}</b><span>${r.d}</span></div></div><div class="yn">${Object.keys(YN).map(v => `<button type="button" data-roof="${r.k}" data-v="${v}" aria-pressed="${A.roof[r.k] === v}">${YN[v]}</button>`).join('')}</div></div>`).join('')}</div>`
+    + `<div class="card"><h3>그래서, 지금 노후 준비는 10점 만점에 몇 점쯤?</h3><p class="small" style="margin-top:4px">느낌으로 골라 주세요 (안 골라도 다음으로 갈 수 있어요)</p><div class="chips" style="margin-top:10px">${[1,2,3,4,5,6,7,8,9,10].map(v => `<button type="button" class="chip sc" data-set="score" data-v="${v}" aria-pressed="${A.score === v}">${v}</button>`).join('')}</div></div>`,
+  q2: () => quizHTML('q2'),
+  block: () => head('puzzle', '마음 지도 5 / 6', '알고는 있는데,<br>지금 막고 있는 게 있다면요?', '가장 가까운 하나를 골라 주세요.')
+    + `<div class="opts">${BLOCK.map(o => opt('block', o, A.block === o.k)).join('')}</div>`,
+  decide: () => head('speech', '마음 지도 6 / 6', '큰돈이 드는 일은<br>보통 어떻게 정하세요?', '마지막 질문이에요. 고르신 대로 오늘 어디까지 볼지 맞춰 드려요.')
+    + `<div class="opts">${DECIDE.map(o => opt('decide', o, A.decide === o.k)).join('')}</div>`,
+  result: () => { const k = typeOf(A), T = TYPES[k], w = by(WORRY, A.worry), b = by(BLOCK, A.block), d = by(DECIDE, A.decide);
+    return `<div class="map-t">마음 지도 6 / 6 · 다 열렸어요</div>`
+      + `<div class="way"><small>고객님이 하신 말로 찾은 길</small><h2 id="wayT">${titleOf(A)}</h2><p>${w ? esc(w.t) + ' 걱정에서 시작' : ''}${b ? ' · 지금 막는 건 ' + esc(b.t.replace(/(요|해요)$/, '').replace(/서$/, '')) : ''}${d ? ' · 정할 땐 ' + esc(d.t.replace(/ (정하는 편이에요|정해요|천천히요)$/, '')) : ''}</p></div>`
+      + `<div class="card house"><span class="tag" id="typeT">${ic(T.ic, 'width:22px;height:22px;display:inline-block;vertical-align:-5px;margin-right:4px')}${T.t}</span>${houseSVG(A)}${legend()}<p class="lead" style="text-align:center">${T.m}</p></div>`
+      + `<div class="card"><h3>그래서 오늘은 이 순서로 볼게요</h3><ol class="steps3" id="todaySteps" style="margin-top:12px">${T.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`
+      + `<div class="acts noprint"><a class="btn sec" id="toCalc" href="${calcUrl()}">숫자로 이어 보기 — 계산기</a><button type="button" class="btn sec" id="share">결과 보내기 (카톡)</button></div>`
+      + `<div class="small" id="shareMsg"></div><textarea id="shareTa" class="share-ta" hidden rows="7"></textarea>`
+      + `<p class="small">같은 답이면 언제나 같은 길이 나와요. 이 게임은 금액을 셈하지 않아요 — 숫자는 계산기에서 고객님 실제 값으로 봐요.</p>`
+      + `<button type="button" class="pl-btn noprint" id="restart" style="align-self:center">처음부터 다시</button>`; }
+};
+
+/* ══ 재무설계 보고서 — 고객이 하신 말 · 지금 노후 집 · 맞는 길 · 다음에 가져올 것 (핸들링은 안 나옵니다) ══ */
+function today(){ const d = new Date(); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; }
+function reportHTML(){ const k = typeOf(A), T = TYPES[k], w = by(WORRY, A.worry), s = by(SCENE, A.scene), b = by(BLOCK, A.block), d = by(DECIDE, A.decide);
+  const r = RAGE.find(x => x[0] === A.rage);
+  const row = (h, v) => `<tr><th>${h}</th><td>${v}</td></tr>`;
+  const bring = [];
+  bring.push('국민연금 예상 연금액 — 국민연금공단 「내 연금 알아보기」 조회 화면');
+  if (A.roof.ret !== 'n') bring.push('퇴직연금 제도(DB · DC 등)와 적립금 — 회사 · 퇴직연금 사업자에서 확인');
+  if (A.roof.pen !== 'n' || A.block === 'mixed') bring.push('지금 넣고 있는 연금 · 저축 증권(가입 서류)');
+  if (A.roof.ill !== 'y') bring.push('지금 가진 보험 증권 — 큰 병 보장이 있는지 같이 봐요');
+  return `<div class="rp" id="report">
+    <div class="rp-h noprint"><button type="button" class="pl-btn" id="rpBack">‹ 결과로</button><button type="button" class="pl-btn" id="rpPrint">인쇄 · PDF</button></div>
+    <div class="card"><div class="eyebrow">재무설계 보고서 · 노후 편</div><h2 style="margin-top:4px">${titleOf(A)}</h2><p class="small">고객님 · ${today()} · APEX 노후 월급 짓기</p></div>
+    <div class="card"><h3>① 고객님이 하신 말</h3><table style="margin-top:6px">
+      ${row('제일 마음에 걸리는 것', w ? esc(w.t) : '—')}${row('그대로 가면 떠오르는 장면', s ? esc(s.t) : '—')}
+      ${row('은퇴 뒤 한 달', A.goal != null ? `${goalTxt(A.goal)} 즈음 (지금 돈 · 고르신 구간)` : '아직 정하지 않음 — 같이 정해요')}
+      ${row('은퇴 시기', r && r[0] != null ? r[1] : '아직 정하지 않음')}${row('준비 점수(느낌)', A.score != null ? `10점 중 ${A.score}점` : '안 고르심')}
+      ${row('지금 막고 있는 것', b ? esc(b.t) : '—')}${row('큰돈을 정하는 법', d ? esc(d.t) : '—')}</table></div>
+    <div class="card house"><h3 style="align-self:flex-start">② 지금 노후 집</h3>${houseSVG(A)}${legend()}
+      <p class="small" style="align-self:flex-start">「모르겠어요」 는 없다는 뜻이 아니에요 — 확인할 칸이에요. 금액은 아직 적지 않았어요.</p></div>
+    <div class="card"><h3>③ 고객님께 맞는 길 — ${T.t}</h3><p class="lead" style="margin-top:6px">${T.m}</p><ol class="steps3" style="margin-top:12px">${T.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
+    <div class="card"><h3>④ 다음 만남에 가져오시면 좋은 것</h3><ul class="steps3" style="margin-top:12px">${bring.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="card"><p class="src">이 보고서는 상담 전에 고객님이 고르신 답을 정리한 메모예요. 금액 · 수익률을 셈하지 않았고, 상품 권유나 확정 금액이 아닙니다.
+      숫자는 다음 단계(재무설계 계산기)에서 고객님 실제 값으로 봅니다. 세제 혜택은 <b>요건 충족 시</b>에 한하며, 보험료 · 보장은 <b>심사 결과에 따릅니다.</b></p></div>
+  </div>`; }
+
+/* ══ 이어 가기 — 계산기 · 10장이 이미 받는 열쇠(goal · rage · goals · score)만, 고객이 고른 것만 ══ */
+function linkQ(){ const q = new URLSearchParams(); if (A.goal != null) q.set('goal', A.goal); if (A.rage != null) q.set('rage', A.rage);
+  const w = by(WORRY, A.worry); if (w && w.goal) q.set('goals', w.goal); if (A.score != null) q.set('score', A.score); return q; }
+const calcUrl = () => { const q = linkQ().toString(); return '계산기.html' + (q ? '?' + q : ''); };
+const deckUrl = () => { const q = linkQ(); q.set('track', 'fp'); return '상담덱.html?' + q; };
+
+/* ══ 카톡 — 고객이 혼자 했을 때. 글 + 코드(#APEX6:) · 핸들링은 안 실립니다 ══ */
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const b64d = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+function code(){ return {v:6, w:A.worry, s:A.scene, g:A.goal === undefined ? 'x' : A.goal, r:A.rage === undefined ? 'x' : A.rage, f:ROOF.map(r => A.roof[r.k] || '-').join(''), sc:A.score, b:A.block, d:A.decide, q:[A.quiz.q1, A.quiz.q2]}; }
+function shareText(){ const w = by(WORRY, A.worry), T = TYPES[typeOf(A)];
+  return `[APEX 노후 월급 짓기 결과]\n${titleOf(A).replace(/[「」]/g, '')}\n맞는 길: ${T.t}\n`
+    + (w ? `걱정: ${w.t}\n` : '') + `지금 있는 것: ${ROOF.map(r => r.t.replace(/^.*· /, '') + ' ' + (YN[A.roof[r.k]] || '-')).join(' · ')}\n`
+    + `\n상담 때 이 결과 그대로 이어서 볼게요.\n#APEX6:${b64e(code())}`; }
+/* 받은 코드는 아는 값만 받습니다 — 모르는 값은 버립니다 */
+function fromCode(t){ const m = String(t || '').match(/#APEX6:([A-Za-z0-9+/=\s]+)/); if (!m) return null; let o; try { o = b64d(m[1].replace(/\s+/g, '')); } catch(e){ return null; } if (!o || o.v !== 6) return null;
+  const a = fresh(), one = (L, v) => L.some(x => x.k === v) ? v : null;
+  a.worry = one(WORRY, o.w); a.scene = one(SCENE, o.s); a.block = one(BLOCK, o.b); a.decide = one(DECIDE, o.d);
+  a.goal = o.g === 'x' ? undefined : (GOAL.some(x => x[0] === o.g) ? o.g : undefined); a.rage = o.r === 'x' ? undefined : (RAGE.some(x => x[0] === o.r) ? o.r : undefined);
+  String(o.f || '').split('').forEach((c, i) => { if (ROOF[i] && YN[c]) a.roof[ROOF[i].k] = c; });
+  a.score = Number.isInteger(o.sc) && o.sc >= 1 && o.sc <= 10 ? o.sc : null;
+  (o.q || []).forEach((v, i) => { const k = 'q' + (i + 1); if (QUIZ[k] && Number.isInteger(v) && v >= 0 && v < QUIZ[k].opts.length) a.quiz[k] = v; });
+  return a; }
+function share(){ const t = shareText(), ta = $('shareTa'), msg = $('shareMsg');
+  const shown = () => { ta.hidden = false; ta.value = t; ta.focus(); try { ta.select(); } catch(e){} msg.textContent = '아래 글을 길게 눌러 전체 복사한 뒤 카톡으로 보내 주세요.'; };
+  const copy = () => navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(() => { msg.textContent = '복사했어요. 카톡 대화창에 붙여넣어 보내 주세요.'; }, shown) : shown();
+  if (navigator.share) navigator.share({title:'노후 월급 짓기 결과', text:t}).then(() => { msg.textContent = '보냈어요. 상담 때 이 결과 그대로 이어서 볼게요.'; }, e => { if (e && e.name === 'AbortError') return; copy(); });
+  else copy(); }
+
+/* ══ 설계사 화면 — 핸들링 카드(고객 화면 · 인쇄 · 카톡에는 안 나옵니다) ══ */
+function handleHTML(){
+  if (!A.decide){ return `<p class="small">고객이 여섯 질문을 다 마치면 핸들링 카드가 섭니다. 카톡으로 받은 결과가 있으면 위에 붙여 넣어 주세요.</p>`; }
+  const k = typeOf(A), T = TYPES[k], s = by(SCENE, A.scene), b = by(BLOCK, A.block), d = by(DECIDE, A.decide);
+  const sc = A.score != null ? `<p>「${A.score}점이라고 하셨는데, <b>왜 0점이 아니에요?</b>」 — 이미 하고 계신 것을 고객 입으로 듣고, 「1점 올리려면 뭐가 있으면 될까요?」 로 다음 칸을 여세요.</p>` : '';
+  return `<div class="hd-card" id="handle">
+    <div><h4>진짜 이유</h4><p>${s ? s.why : '—'}</p></div>
+    <div><h4>막는 것 · 정하는 법 → 오늘 목표</h4><p>${b ? esc(b.t) : '—'} · ${d ? esc(d.t) : '—'} → <b>${b ? b.aim : ''}</b></p><p style="margin-top:4px">${d ? d.tone : ''}</p></div>
+    <div><h4>보여 줄 장 (10장)</h4><p>${[...new Set((T.show + (b ? ' → ' + b.show : '')).split(' → '))].join(' → ')}</p></div>
+    <div><h4>이렇게 물어보세요</h4><ul>${(s ? s.ask : []).map(x => `<li>${x}</li>`).join('')}</ul>${sc}</div>
+    <div><h4>나올 말 · 답</h4><p>${b ? b.say + ' → ' + b.ans : '—'}</p></div>
+    <div><h4>다음 걸음</h4><p>${d ? d.next : '—'}</p></div>
+    <p style="font-size:12.5px;color:#B0B8C1">같은 답이면 언제나 같은 핸들링입니다(표 하나). 고객이 고른 「한 달」 말고는 금액을 만들지 않았습니다.</p>
+  </div>
+  <div class="acts"><a class="btn" href="${deckUrl()}">10장으로 설명하기 →</a><a class="btn sec" href="${calcUrl()}">계산기로 숫자 넣기 →</a></div>`; }
+function planner(msg){ let sh = $('sheet'); if (!sh){ sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'sheet'; document.body.appendChild(sh); sh.onclick = e => { if (e.target === sh) sh.remove(); }; }
+  sh.innerHTML = `<div class="in" role="dialog" aria-label="설계사 화면"><div class="top-row"><div class="brand" style="font-size:15px">설계사 화면 · 핸들링 카드</div><button type="button" class="pl-btn" id="shX">닫기</button></div>
+    <p class="small">고객 화면 · 보고서 인쇄 · 카톡에는 이 카드가 안 나옵니다. 고객에게 화면을 돌리기 전에 닫아 주세요.</p>
+    <textarea id="shIn" placeholder="고객이 카톡으로 보낸 결과 글을 그대로 붙여 넣으세요 (#APEX6: 코드가 들어 있어요)"></textarea>
+    <button type="button" class="btn sec" id="shLoad">고객 결과 불러오기</button>${msg ? `<div class="msg ${msg[1]}">${msg[0]}</div>` : ''}
+    ${handleHTML()}</div>`;
+  $('shX').onclick = () => sh.remove();
+  $('shLoad').onclick = () => { const a = fromCode($('shIn').value); if (!a){ planner(['결과 코드(#APEX6:…)를 찾지 못했어요. 고객이 보낸 글 전체를 붙여 넣어 주세요.', 'no']); return; }
+    A = a; I = SCREENS.indexOf(ready.decide() && ROOF.every(r => A.roof[r.k]) ? 'result' : 'intro'); VIEW = 'game'; render(); planner(['고객 결과를 불러왔어요. 고객 화면도 그 결과로 바꿨어요.', 'ok']); }; }
+
+/* ══ 그리기 ════════════════════════════════════════════════════════════════════ */
+function render(){
+  const name = SCREENS[I], scr = $('screen');
+  if (VIEW === 'report'){ scr.innerHTML = reportHTML(); $('rpBack').onclick = () => { VIEW = 'game'; render(); }; $('rpPrint').onclick = () => window.print(); }
+  else scr.innerHTML = VIEWS[name]();
+  const step = MAPQ.indexOf(name), done = name === 'result' ? 6 : step >= 0 ? step : MAPQ.filter(q => SCREENS.indexOf(q) < I).length;
+  $('map').innerHTML = MAPQ.map((q, i) => `<i class="${i < done || (i === step) ? 'on' : ''}"></i>`).join('');
+  $('quizBadge').innerHTML = `${ic('sparkles')}<span class="num">${quizOk()}</span><span style="color:var(--mute);font-weight:700">/2</span>`;
+  $('back').disabled = I === 0 && VIEW === 'game';
+  const pb = $('primary'), dock = pb.parentNode.parentNode;
+  dock.hidden = VIEW === 'report';
+  const LBL = {intro:'시작하기', q1:'다음', q2:'다음', decide:'맞는 길 보기', result:'재무설계 보고서 보기'};
+  pb.textContent = name === 'roof' && !ready.roof() ? `다섯 칸 모두 골라 주세요 (${ROOF.filter(r => A.roof[r.k]).length}/5)` : (LBL[name] || '다음 질문 열기');
+  pb.disabled = !ready[name]();
+  if (name === 'result' && VIEW === 'game'){ $('share').onclick = share;
+    $('restart').onclick = () => { if (!confirm('처음부터 다시 할까요? 고른 답이 지워져요.')) return; A = fresh(); I = 0; render(); scrollTo(0, 0); }; }
+}
+$('primary').onclick = () => { const name = SCREENS[I]; if (!ready[name]()) return;
+  if (name === 'result'){ VIEW = 'report'; render(); scrollTo(0, 0); return; }
+  I = Math.min(SCREENS.length - 1, I + 1);
+  render(); scrollTo(0, 0); };
+$('back').onclick = () => { if (VIEW === 'report'){ VIEW = 'game'; } else if (I > 0) I--; render(); };
+$('plBtn').onclick = () => planner();
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-set],[data-roof],[data-quiz]'); if (!t) return;
+  const v = t.dataset.v;
+  if (t.dataset.set){ const k = t.dataset.set;
+    if (k === 'goal' || k === 'rage') A[k] = v === '' ? null : +v;
+    else if (k === 'score') A.score = A.score === +v ? null : +v;   /* 다시 누르면 비웁니다 */
+    else A[k] = v; }
+  else if (t.dataset.roof) A.roof[t.dataset.roof] = v;
+  else if (t.dataset.quiz){ if (A.quiz[t.dataset.quiz] != null) return; A.quiz[t.dataset.quiz] = +v; }
+  const y = scrollY; render(); scrollTo(0, y); });
+/* 주소로 바로: ?planner=1 이면 설계사 화면을 엽니다 · #APEX6: 코드를 주소 뒤에 붙여도 그 결과로 섭니다 */
+(function(){ const Q = new URLSearchParams(location.search); const a = fromCode(decodeURIComponent(location.hash || ''));
+  if (a){ A = a; I = SCREENS.indexOf('result'); if (!ready.decide()) I = 0; }
+  render(); if (Q.get('planner') === '1') planner(); })();
+window.NOHU = {A: () => A, typeOf, TYPES, WORRY, SCENE, BLOCK, DECIDE, ROOF, GOAL, RAGE, QUIZ, fromCode, code, shareText, calcUrl, deckUrl, reportHTML};
+</script>
+</body>
+</html>
