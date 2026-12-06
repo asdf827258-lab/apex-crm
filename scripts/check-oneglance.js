@@ -102,14 +102,17 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   const ps = await page.evaluate(() => {
     document.getElementById('s_target').value = '300';
     switchTab('pension'); renderPensionSim();
-    const c = document.querySelector('#pension-sim .card');
-    return { tag: c ? (c.querySelector('.card-tag') || {}).textContent : '',
-             svg: c ? c.querySelectorAll('svg').length : 0,
-             bars: c ? c.querySelectorAll('svg rect').length : 0,
+    /* 판 X752 — 연금 탭이 한 화면 대시보드가 되어 맨 앞은 「받는 돈」 큰 숫자, 세 막대는 그 옆 칸(ONE PAGE)입니다.
+       막대도 SVG 를 줄이면 글씨가 5px 로 찍혀 글과 같은 줄의 칸(.pso-r)으로 그립니다 — 자리 대신 「섰나 · 칠해졌나」 를 잽니다 */
+    const c = [...document.querySelectorAll('#pension-sim .card')].find(x => /ONE PAGE/.test((x.querySelector('.card-tag') || {}).textContent || ''));
+    const rows = c ? [...c.querySelectorAll('.pso-r')] : [];
+    return { tag: c ? 'ONE PAGE' : '(없음)',
+             rows: rows.length,
+             filled: rows.filter(r => { const f = r.querySelector('.pso-f'); return f && f.getBoundingClientRect().width > 4; }).length,
              txt: c ? c.textContent.replace(/\s+/g, ' ') : '' };
   });
-  is(ps.tag === 'ONE PAGE', '  맨 앞 카드가 한 장이다 — ' + ps.tag);
-  is(ps.svg === 1 && ps.bars >= 6, '  막대 그림이 선다 — 사각형 ' + ps.bars + '개');
+  is(ps.tag === 'ONE PAGE', '  한 장 칸이 선다 — ' + ps.tag);
+  is(ps.rows === 3 && ps.filled >= 2, '  막대 셋이 서고 칠해졌다 — ' + ps.rows + '줄 · 칠한 것 ' + ps.filled);
   ['목표', '지금 이대로', '함께라면'].forEach(k =>
     is(ps.txt.indexOf(k) >= 0, '  ' + k + ' 막대가 있다'));
   is(/물가상승률은 넣지 않았습니다/.test(ps.txt), '  물가를 넣지 않았다고 밝힌다');
@@ -118,8 +121,8 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   const ps0 = await page.evaluate(() => {
     const e = document.getElementById('s_target'), old = e.value;
     e.value = '0'; renderPensionSim();
-    const c = document.querySelector('#pension-sim .card');
-    const r = { svg: c ? c.querySelectorAll('svg').length : 0,
+    const c = [...document.querySelectorAll('#pension-sim .card')].find(x => /ONE PAGE/.test((x.querySelector('.card-tag') || {}).textContent || ''));
+    const r = { svg: c ? c.querySelectorAll('svg, .pso-r').length : -1,
                 txt: c ? c.textContent.replace(/\s+/g, ' ') : '' };
     e.value = old; renderPensionSim();
     return r;
