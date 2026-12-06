@@ -560,6 +560,108 @@ h2{font-size:50px}
 .cover::before{background:radial-gradient(circle at 35% 35%,#2f6bff,rgba(47,107,255,.55))}
 .cover::after{background:rgba(47,107,255,.4)!important}
 
+/* ══ 12-06 「그림 먼저 → 뒤에 설명」 부품 (vx-) — 글만 쌓이는 장을 바꾸는 일곱 가지 ══
+   지침: 작업\보험마스터_원문\그림먼저_지침.md · 한 장 = 위 60% 그림·숫자 하나 + 아래 풀이 2~3줄 */
+/* ① 큰 숫자 하나 (vx-hero): 왼쪽 거대한 숫자/한 단어, 오른쪽 「그래서?」 풀이 */
+.vx-hero{display:grid;grid-template-columns:minmax(520px,46%) 1fr;gap:40px;align-items:center;margin-top:26px}
+.vx-big{background:#0a1f5c;color:#fff;border-radius:28px;padding:34px 40px;min-height:400px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.22)}
+.vx-big::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(47,107,255,.35)}
+.vx-big b{font-size:180px;line-height:.95;font-weight:900;letter-spacing:-.05em;color:#ffdd33;position:relative;z-index:1}
+.vx-big b small{font-size:60px;margin-left:6px;color:#fff}
+.vx-big span{font-size:28px;font-weight:800;margin-top:14px;position:relative;z-index:1;line-height:1.35}
+.vx-big em{font-style:normal;font-size:19px;color:rgba(255,255,255,.65);font-weight:700;margin-top:10px;position:relative;z-index:1}
+.vx-big.light{background:#fff;color:#0a1f5c;border:4px solid #2f6bff}.vx-big.light b{color:#0a1f5c}.vx-big.light b small{color:#2f6bff}.vx-big.light em{color:#6b6b6b}
+.vx-big.red b{color:#ff8a80}
+.vx-why h4{font-size:24px;font-weight:900;color:#2f6bff;margin-bottom:10px}
+.vx-why p{font-size:28px;line-height:1.55;font-weight:700;margin-bottom:12px}
+.vx-why p small{display:block;font-size:18px;color:#6b6b6b;font-weight:600;margin-top:4px}
+/* ② 아이콘 타일 (vx-pics): 큰 그림 + 두세 낱말 */
+.vx-pics{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:20px;margin-top:28px}
+.vx-pics>div{background:#fff;border-radius:24px;padding:36px 18px 30px;text-align:center;box-shadow:0 14px 34px rgba(30,40,80,.10);border-bottom:8px solid #2f6bff;position:relative}
+.vx-pics>div:nth-child(even){border-bottom-color:#0a1f5c}
+.vx-pics i{font-style:normal;display:block;font-size:104px;line-height:1;margin-bottom:12px}
+.vx-pics b{display:block;font-size:33px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.vx-pics span{display:block;font-size:21px;font-weight:700;color:#6b6b6b;margin-top:8px;line-height:1.4}
+.vx-pics>div.hot{background:#0a1f5c;color:#fff}.vx-pics>div.hot span{color:rgba(255,255,255,.7)}.vx-pics>div.hot b{color:#ffdd33}
+.vx-pics>div sup{position:absolute;top:14px;left:16px;font-size:18px;font-weight:900;color:#2f6bff}
+/* ③ 층 쌓기 (vx-floor): 아래부터 쌓는 구조(노후 4층 · 분배 순서) — 위 칸이 먼저 오게 적는다 */
+.vx-floor{display:flex;flex-direction:column;gap:10px;margin-top:22px;max-width:var(--w,760px)}
+.vx-floor>div{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:18px;background:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 10px 26px rgba(30,40,80,.09);border-left:12px solid #2f6bff;width:var(--fw,100%)}
+.vx-floor>div:nth-child(1){--fw:76%;margin-left:12%}.vx-floor>div:nth-child(2){--fw:86%;margin-left:7%}.vx-floor>div:nth-child(3){--fw:94%;margin-left:3%}
+.vx-floor>div.top{background:#fff8d6;border-left-color:#d4a514}
+.vx-floor>div.base{background:#0a1f5c;color:#fff;border-left-color:#ffdd33}
+.vx-floor em{font-style:normal;font-size:20px;font-weight:900;color:#2f6bff}
+.vx-floor>div.base em{color:#ffdd33}
+.vx-floor b{font-size:30px;font-weight:900}
+.vx-floor b small{font-size:17px;font-weight:700;color:#6b6b6b;margin-left:8px}
+.vx-floor>div.base b small{color:rgba(255,255,255,.65)}
+.vx-floor span{font-size:22px;font-weight:900;color:#0a1f5c}
+.vx-floor>div.base span{color:#ffdd33}
+.vx-wrap{display:grid;grid-template-columns:var(--l,1.1fr) var(--r,1fr);gap:40px;align-items:center}
+/* ④ 인생 선 (vx-line): 가로 시간 선 + 나이 점 + 위 사건 / 아래 돈 */
+.vx-line{position:relative;margin:80px 40px 30px;height:230px}
+.vx-line::before{content:"";position:absolute;left:0;right:0;top:96px;height:14px;border-radius:10px;background:linear-gradient(90deg,#2f6bff var(--work,62%),#d4a514 var(--work,62%))}
+.vx-line>div{position:absolute;left:var(--x);top:0;width:200px;margin-left:-100px;text-align:center}
+.vx-line>div b{display:block;font-size:27px;font-weight:900;line-height:1.25;height:72px;display:flex;align-items:flex-end;justify-content:center}
+.vx-line>div i{display:block;width:38px;height:38px;border-radius:50%;background:#fff;border:7px solid #0a1f5c;margin:6px auto 0}
+.vx-line>div.hot i{border-color:#e0453b;background:#e0453b;box-shadow:0 0 0 8px rgba(224,69,59,.18)}
+.vx-line>div span{display:block;font-size:22px;font-weight:700;color:#555;margin-top:10px;line-height:1.35}
+.vx-line>div em{font-style:normal;display:inline-block;font-size:17px;font-weight:900;background:#0a1f5c;color:#fff;border-radius:8px;padding:2px 10px;margin-top:6px}
+.vx-line .lg2{position:absolute;top:110px;font-size:17px;font-weight:900;color:#2f6bff}
+/* ⑤ 그릇 (vx-jars): 쓸 날·목적별 통장 — 차오른 높이 = 비율 */
+.vx-jars{display:flex;gap:26px;align-items:flex-end;justify-content:center;margin-top:24px}
+.vx-jars>div{width:var(--jw,240px);text-align:center}
+.vx-jars .jar{height:var(--jh,320px);border:6px solid #0a1f5c;border-top-width:0;border-radius:0 0 34px 34px;position:relative;background:#fff;overflow:hidden}
+.vx-jars .jar::before{content:"";position:absolute;left:-6px;right:-6px;top:0;height:16px;background:#0a1f5c;border-radius:6px}
+.vx-jars .jar i{position:absolute;left:0;right:0;bottom:0;height:var(--f,50%);background:linear-gradient(180deg,#ffdd33,#2f6bff);transition:height 1.2s cubic-bezier(.2,.7,.2,1)}
+.vx-jars .jar i.g{background:linear-gradient(180deg,#ffe58a,#d4a514)}.vx-jars .jar i.r{background:linear-gradient(180deg,#ffb3ab,#e0453b)}.vx-jars .jar i.d{background:linear-gradient(180deg,#6b7a99,#0a1f5c)}
+.vx-jars .jar strong{position:absolute;left:0;right:0;top:34px;font-size:32px;font-weight:900;z-index:1}
+.vx-jars b{display:block;font-size:28px;font-weight:900;margin-top:12px}
+.vx-jars span{display:block;font-size:20px;font-weight:700;color:#6b6b6b;line-height:1.35;margin-top:4px}
+/* ⑥ 큰 질문 (vx-q): 질문 하나만 크게 — 답은 아래 작은 띠나 다음 장 */
+.vx-q{margin:40px auto 0;max-width:1180px;text-align:center}
+.vx-q b{display:block;font-size:72px;font-weight:900;letter-spacing:-.04em;line-height:1.22}
+.vx-q b u{text-decoration:none;background:linear-gradient(transparent 58%,#ffdd33 58%,#ffdd33 92%,transparent 92%)}
+.vx-q span{display:block;font-size:24px;font-weight:700;color:#6b6b6b;margin-top:22px}
+.vx-q .opt{display:flex;gap:18px;justify-content:center;margin-top:34px}
+.vx-q .opt i{font-style:normal;font-size:26px;font-weight:900;background:#fff;border:3px solid #0a1f5c;border-radius:99px;padding:12px 30px}
+.vx-q .opt i.ok{background:#0a1f5c;color:#ffdd33}
+/* ⑦ 숫자 대결 (vx-vs): 왼쪽 숫자 → 오른쪽 숫자, 가운데 차이 */
+.vx-vs{display:grid;grid-template-columns:1fr 150px 1fr;align-items:center;gap:10px;margin-top:30px}
+.vx-vs>div{background:#fff;border-radius:26px;padding:44px 30px;text-align:center;box-shadow:0 14px 34px rgba(30,40,80,.10)}
+.vx-vs>div:last-child{background:#0a1f5c;color:#fff}
+.vx-vs>div small{display:block;font-size:21px;font-weight:800;color:#6b6b6b}
+.vx-vs>div:last-child small{color:rgba(255,255,255,.7)}
+.vx-vs>div b{display:block;font-size:120px;font-weight:900;letter-spacing:-.05em;line-height:1.05;margin:8px 0}
+.vx-vs>div:last-child b{color:#ffdd33}
+.vx-vs>div b sub{font-size:36px;vertical-align:baseline;margin-left:4px}
+.vx-vs>div span{display:block;font-size:21px;font-weight:700;line-height:1.4}
+.vx-vs>p{text-align:center;font-size:72px;font-weight:900;color:#2f6bff;line-height:1}
+.vx-vs>p em{display:block;font-style:normal;font-size:19px;font-weight:900;background:#e0453b;color:#fff;border-radius:10px;padding:5px 6px;margin-top:8px}
+/* 풀이 띠 (vx-note): 그림 아래 두 줄 설명 */
+.vx-note{margin-top:26px;background:#fff;border-left:8px solid #2f6bff;border-radius:12px;padding:16px 24px;font-size:23px;line-height:1.5;font-weight:600;box-shadow:0 8px 20px rgba(30,40,80,.07)}
+.vx-note b{color:#0a1f5c;background:#ffdd33;padding:0 4px;border-radius:4px}
+/* 움직임 — 그림이 먼저, 풀이가 뒤에 */
+@keyframes vxIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes vxGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+html.anim .s .vx-big,html.anim .s .vx-pics>div,html.anim .s .vx-floor>div,html.anim .s .vx-line>div,html.anim .s .vx-jars>div,html.anim .s .vx-q,html.anim .s .vx-vs>*{opacity:0}
+html.anim .s.in .vx-big,html.anim .s.in .vx-q{animation:vxIn .7s cubic-bezier(.2,.7,.2,1) both}
+html.anim .s.in .vx-pics>div,html.anim .s.in .vx-jars>div,html.anim .s.in .vx-vs>*{animation:vxIn .6s cubic-bezier(.2,.7,.2,1) both}
+html.anim .s.in .vx-pics>div:nth-child(2),html.anim .s.in .vx-jars>div:nth-child(2),html.anim .s.in .vx-vs>*:nth-child(2){animation-delay:.18s}
+html.anim .s.in .vx-pics>div:nth-child(3),html.anim .s.in .vx-jars>div:nth-child(3),html.anim .s.in .vx-vs>*:nth-child(3){animation-delay:.36s}
+html.anim .s.in .vx-pics>div:nth-child(4),html.anim .s.in .vx-jars>div:nth-child(4){animation-delay:.54s}
+html.anim .s.in .vx-pics>div:nth-child(5),html.anim .s.in .vx-jars>div:nth-child(5){animation-delay:.72s}
+html.anim .s.in .vx-floor>div{animation:vxIn .55s cubic-bezier(.2,.7,.2,1) both}
+html.anim .s.in .vx-floor>div:nth-last-child(1){animation-delay:.1s}html.anim .s.in .vx-floor>div:nth-last-child(2){animation-delay:.3s}html.anim .s.in .vx-floor>div:nth-last-child(3){animation-delay:.5s}html.anim .s.in .vx-floor>div:nth-last-child(4){animation-delay:.7s}html.anim .s.in .vx-floor>div:nth-last-child(5){animation-delay:.9s}
+html.anim .s.in .vx-line::before{animation:vxGrow 1.1s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+html.anim .s.in .vx-line>div{animation:vxIn .5s both;animation-delay:calc(var(--d,0)*160ms + 500ms)}
+html.anim .s:not(.in) .vx-jars .jar i{height:0}
+html.anim .s .vx-why,html.anim .s .vx-note{opacity:0}
+html.anim .s.in .vx-why,html.anim .s.in .vx-note{animation:vxIn .6s .9s both}
+@media print{html.anim .s .vx-big,html.anim .s .vx-pics>div,html.anim .s .vx-floor>div,html.anim .s .vx-line>div,html.anim .s .vx-jars>div,html.anim .s .vx-q,html.anim .s .vx-vs>*,html.anim .s .vx-why,html.anim .s .vx-note{opacity:1!important;animation:none!important}}
+.vx-floor b,.vx-floor span,.vx-floor em{white-space:nowrap}
+.vx-jars .jar strong{left:50%;right:auto;transform:translateX(-50%);top:30px;font-size:26px;background:#fff;color:#0a1f5c;border-radius:99px;padding:4px 16px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+
 </style></head><body>
 
 
@@ -1456,6 +1558,7 @@ if(!navigator.webdriver&&'IntersectionObserver' in window){
    ③ 넘기기 — → ← · PageDown/PageUp · 스페이스 = 한 장씩. 위 진행 막대 + 오른쪽 아래 쪽 번호.
    ④ 진도 — 지금 장 · 가장 멀리 본 장을 부모 창(CRM)에 알린다 {type:'apexBmProg'}.
       부모가 {type:'apexBmGo', page:N} 를 보내면 그 장으로 간다. 주소 끝 #p12 도 같다.
+   ⑤ 발표 모드(12-06) — ⛶ 단추 · F 키 · 전체 화면 · {type:'apexBmPresent', on} 이면 한 장씩 화면에 꽉 차게.
    PDF·인쇄(헤드리스 = navigator.webdriver)·「동작 줄이기」 에서는 ②를 끄고 멈춘 마지막 모습 그대로. */
 (function(){
 'use strict';
@@ -1511,7 +1614,9 @@ function fit(){
   if(BOT) return;
   var w = window.innerWidth || 1600;
   B.style.zoom = w < 1640 ? Math.max(.18, (w - 12) / 1600) : '';
+  if(typeof BACK === 'number' && BACK >= 0 && S[BACK]) S[BACK].scrollIntoView({block:'center'});   /* 발표 모드에서 나온 직후 — 보던 장으로 */
 }
+var BACK = -1;
 fit(); window.addEventListener('resize', fit);
 
 /* ── 표 줄 번호(차례 등장용) ── */
@@ -1564,7 +1669,73 @@ nav.innerHTML = '<button type="button" data-d="-1" aria-label="앞 장">‹</but
 if(!BOT){ B.appendChild(bar); B.appendChild(nav); }
 function go(i, smooth){
   i = Math.max(0, Math.min(S.length - 1, i));
+  if(PR){ show(i); return; }
   S[i].scrollIntoView({behavior: smooth === false ? 'auto' : 'smooth', block: 'center'});
+}
+/* ── ⑤ 발표 모드 (12-06 「전부다 발표버전으로 · 전체화면」) ──
+   전체 화면이 되면(⛶ 단추 · F 키 · 창이 화면 크기 · CRM 이 {type:'apexBmPresent'} 를 보냄) 한 장씩 화면에 꽉 차게.
+   넘기기는 그대로(→ ← 스페이스 · 아래 ‹ ›), Esc 로 나오면 보던 장에서 다시 스크롤 보기. */
+var PR = false, PRforce = false;
+function show(i){
+  S[cur] && S[cur].classList.remove('bm-on');
+  cur = i; S[i].style.setProperty('--bmn', i + 1); S[i].classList.add('bm-on'); S[i].classList.add('in');
+  if(cur > far) far = cur;
+  prFit(); count(S[i]); tell();
+}
+function prFit(){
+  if(!PR) return;
+  var k = Math.min((window.innerWidth || 1600) / 1600, (window.innerHeight || 900) / 900);
+  H.style.setProperty('--bmk', k);
+}
+function isFull(){
+  if(document.fullscreenElement || document.webkitFullscreenElement) return true;
+  var sw = screen.width, sh = screen.height, w = window.innerWidth, h = window.innerHeight;
+  return w >= 900 && Math.abs(w - sw) < 3 && Math.abs(h - sh) < 3;
+}
+function setPR(on){
+  on = !!on && !BOT;
+  if(on === PR){ prFit(); return; }
+  var at = cur;
+  PR = on; H.classList.toggle('bm-present', on);
+  if(on){ B.style.zoom = ''; S.forEach(function(s){ s.classList.remove('bm-on'); }); show(at); }
+  else { S.forEach(function(s){ s.classList.remove('bm-on'); }); BACK = at; fit(); setTimeout(function(){ fit(); cur = at; tell(); }, 60); setTimeout(function(){ fit(); cur = at; tell(); BACK = -1; }, 900); }
+  var fb = document.getElementById('bmFull'); if(fb) fb.textContent = on ? '✕' : '⛶';
+}
+function prCheck(){ setPR(PRforce || isFull()); }
+function wantFull(){
+  if(PR){
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    else if(window.parent !== window) try{ window.parent.postMessage({type:'apexBmExitFull'}, '*'); }catch(e){}
+    PRforce = false; setTimeout(prCheck, 60); return;
+  }
+  if(window.parent !== window){ try{ window.parent.postMessage({type:'apexBmWantFull'}, '*'); return; }catch(e){} }   /* CRM 틀 안 — 바깥이 틀을 키움 */
+  var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  PRforce = true; setPR(true);
+  if(rq) try{ var p = rq.call(el); if(p && p.catch) p.catch(function(){}); }catch(e){}
+}
+if(!BOT){
+  st.textContent +=
+   'html.bm-present,html.bm-present body{margin:0;height:100%;overflow:hidden;background:#05070d}'+
+   'html.bm-present body{zoom:1!important}'+
+   'html.bm-present section.s{display:none!important}'+
+   'html.bm-present section.s.bm-on{display:block!important;position:fixed;left:50%;top:50%;margin:0;'+
+     'transform:translate(-50%,-50%) scale(var(--bmk,1));transform-origin:50% 50%;counter-set:pg var(--bmn,1);box-shadow:0 0 0 1px rgba(255,255,255,.04)}'+
+   'html.bm-present #bmBar{height:4px}'+
+   'html.bm-present #bmNav{opacity:.18;transition:opacity .3s}html.bm-present #bmNav:hover{opacity:1}';
+  var fbtn = document.createElement('button'); fbtn.type = 'button'; fbtn.id = 'bmFull'; fbtn.title = '발표 모드 — 전체 화면 (F)'; fbtn.setAttribute('aria-label', '발표 모드'); fbtn.textContent = '⛶';
+  nav.appendChild(fbtn);
+  fbtn.addEventListener('click', function(e){ e.stopPropagation(); wantFull(); });
+  document.addEventListener('fullscreenchange', function(){ if(!document.fullscreenElement) PRforce = false; setTimeout(prCheck, 60); });
+  window.addEventListener('resize', function(){ setTimeout(prCheck, 80); });
+  document.addEventListener('keydown', function(e){
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); wantFull(); }
+    else if(e.key === 'Escape' && PR && PRforce && !document.fullscreenElement){ PRforce = false; prCheck(); if(window.parent !== window) try{ window.parent.postMessage({type:'apexBmExitFull'}, '*'); }catch(er){} }
+  });
+  window.addEventListener('message', function(e){
+    var d = e && e.data; if(!d || d.type !== 'apexBmPresent') return;
+    PRforce = !!d.on; prCheck();
+  });
 }
 nav.addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) go(cur + (+b.dataset.d)); });
 document.addEventListener('keydown', function(e){

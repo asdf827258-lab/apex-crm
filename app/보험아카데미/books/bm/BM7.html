@@ -1866,6 +1866,7 @@ if(!navigator.webdriver&&'IntersectionObserver' in window){
    ③ 넘기기 — → ← · PageDown/PageUp · 스페이스 = 한 장씩. 위 진행 막대 + 오른쪽 아래 쪽 번호.
    ④ 진도 — 지금 장 · 가장 멀리 본 장을 부모 창(CRM)에 알린다 {type:'apexBmProg'}.
       부모가 {type:'apexBmGo', page:N} 를 보내면 그 장으로 간다. 주소 끝 #p12 도 같다.
+   ⑤ 발표 모드(12-06) — ⛶ 단추 · F 키 · 전체 화면 · {type:'apexBmPresent', on} 이면 한 장씩 화면에 꽉 차게.
    PDF·인쇄(헤드리스 = navigator.webdriver)·「동작 줄이기」 에서는 ②를 끄고 멈춘 마지막 모습 그대로. */
 (function(){
 'use strict';
@@ -1921,7 +1922,9 @@ function fit(){
   if(BOT) return;
   var w = window.innerWidth || 1600;
   B.style.zoom = w < 1640 ? Math.max(.18, (w - 12) / 1600) : '';
+  if(typeof BACK === 'number' && BACK >= 0 && S[BACK]) S[BACK].scrollIntoView({block:'center'});   /* 발표 모드에서 나온 직후 — 보던 장으로 */
 }
+var BACK = -1;
 fit(); window.addEventListener('resize', fit);
 
 /* ── 표 줄 번호(차례 등장용) ── */
@@ -1974,7 +1977,73 @@ nav.innerHTML = '<button type="button" data-d="-1" aria-label="앞 장">‹</but
 if(!BOT){ B.appendChild(bar); B.appendChild(nav); }
 function go(i, smooth){
   i = Math.max(0, Math.min(S.length - 1, i));
+  if(PR){ show(i); return; }
   S[i].scrollIntoView({behavior: smooth === false ? 'auto' : 'smooth', block: 'center'});
+}
+/* ── ⑤ 발표 모드 (12-06 「전부다 발표버전으로 · 전체화면」) ──
+   전체 화면이 되면(⛶ 단추 · F 키 · 창이 화면 크기 · CRM 이 {type:'apexBmPresent'} 를 보냄) 한 장씩 화면에 꽉 차게.
+   넘기기는 그대로(→ ← 스페이스 · 아래 ‹ ›), Esc 로 나오면 보던 장에서 다시 스크롤 보기. */
+var PR = false, PRforce = false;
+function show(i){
+  S[cur] && S[cur].classList.remove('bm-on');
+  cur = i; S[i].style.setProperty('--bmn', i + 1); S[i].classList.add('bm-on'); S[i].classList.add('in');
+  if(cur > far) far = cur;
+  prFit(); count(S[i]); tell();
+}
+function prFit(){
+  if(!PR) return;
+  var k = Math.min((window.innerWidth || 1600) / 1600, (window.innerHeight || 900) / 900);
+  H.style.setProperty('--bmk', k);
+}
+function isFull(){
+  if(document.fullscreenElement || document.webkitFullscreenElement) return true;
+  var sw = screen.width, sh = screen.height, w = window.innerWidth, h = window.innerHeight;
+  return w >= 900 && Math.abs(w - sw) < 3 && Math.abs(h - sh) < 3;
+}
+function setPR(on){
+  on = !!on && !BOT;
+  if(on === PR){ prFit(); return; }
+  var at = cur;
+  PR = on; H.classList.toggle('bm-present', on);
+  if(on){ B.style.zoom = ''; S.forEach(function(s){ s.classList.remove('bm-on'); }); show(at); }
+  else { S.forEach(function(s){ s.classList.remove('bm-on'); }); BACK = at; fit(); setTimeout(function(){ fit(); cur = at; tell(); }, 60); setTimeout(function(){ fit(); cur = at; tell(); BACK = -1; }, 900); }
+  var fb = document.getElementById('bmFull'); if(fb) fb.textContent = on ? '✕' : '⛶';
+}
+function prCheck(){ setPR(PRforce || isFull()); }
+function wantFull(){
+  if(PR){
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    else if(window.parent !== window) try{ window.parent.postMessage({type:'apexBmExitFull'}, '*'); }catch(e){}
+    PRforce = false; setTimeout(prCheck, 60); return;
+  }
+  if(window.parent !== window){ try{ window.parent.postMessage({type:'apexBmWantFull'}, '*'); return; }catch(e){} }   /* CRM 틀 안 — 바깥이 틀을 키움 */
+  var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  PRforce = true; setPR(true);
+  if(rq) try{ var p = rq.call(el); if(p && p.catch) p.catch(function(){}); }catch(e){}
+}
+if(!BOT){
+  st.textContent +=
+   'html.bm-present,html.bm-present body{margin:0;height:100%;overflow:hidden;background:#05070d}'+
+   'html.bm-present body{zoom:1!important}'+
+   'html.bm-present section.s{display:none!important}'+
+   'html.bm-present section.s.bm-on{display:block!important;position:fixed;left:50%;top:50%;margin:0;'+
+     'transform:translate(-50%,-50%) scale(var(--bmk,1));transform-origin:50% 50%;counter-set:pg var(--bmn,1);box-shadow:0 0 0 1px rgba(255,255,255,.04)}'+
+   'html.bm-present #bmBar{height:4px}'+
+   'html.bm-present #bmNav{opacity:.18;transition:opacity .3s}html.bm-present #bmNav:hover{opacity:1}';
+  var fbtn = document.createElement('button'); fbtn.type = 'button'; fbtn.id = 'bmFull'; fbtn.title = '발표 모드 — 전체 화면 (F)'; fbtn.setAttribute('aria-label', '발표 모드'); fbtn.textContent = '⛶';
+  nav.appendChild(fbtn);
+  fbtn.addEventListener('click', function(e){ e.stopPropagation(); wantFull(); });
+  document.addEventListener('fullscreenchange', function(){ if(!document.fullscreenElement) PRforce = false; setTimeout(prCheck, 60); });
+  window.addEventListener('resize', function(){ setTimeout(prCheck, 80); });
+  document.addEventListener('keydown', function(e){
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); wantFull(); }
+    else if(e.key === 'Escape' && PR && PRforce && !document.fullscreenElement){ PRforce = false; prCheck(); if(window.parent !== window) try{ window.parent.postMessage({type:'apexBmExitFull'}, '*'); }catch(er){} }
+  });
+  window.addEventListener('message', function(e){
+    var d = e && e.data; if(!d || d.type !== 'apexBmPresent') return;
+    PRforce = !!d.on; prCheck();
+  });
 }
 nav.addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) go(cur + (+b.dataset.d)); });
 document.addEventListener('keydown', function(e){
