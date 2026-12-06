@@ -460,16 +460,25 @@
       if (r - 1 > 첫) merges.push('A' + 첫 + ':A' + (r - 1));
     });
 
-    /* 맨 아래 — 월 보험료.  ⚠ 합계는 calc() 가 낸 값 그대로입니다 (5번) */
+    /* 맨 아래 — 월 보험료.
+       ★ 판 X747 — 합계는 <b>premCalc 한 곳</b>이 답합니다 (사장님 말씀 2026-12-06 「응 같게 맞춰주고」).
+         calc().premB 는 <b>납입이 끝난 계약까지</b> 더해, 화면은 117,500원인데 엑셀은 12.99(129,900원)
+         이었습니다 — 한 고객에게 두 답(0-1 · 5번). 납입완료 계약 칸에는 그 계약의 보험료가 그대로
+         적히되, 합계에서 뺐다고 결과 칸에 밝힙니다. 견줄 수 없으면(한쪽 모름) 비웁니다 (1번). */
     var P = function (k) { return X._PST(STD.length, k); };
+    var PC = g.premCalc(), r2 = function (v) { return v === null ? null : Math.round(v * 100) / 100; };
+    var 완납 = PC.rows.filter(function (q) { return q.side === 'before' && q.b && q.b.done && q.b.prem !== null; }).length;
     var pr = [cel(0, r, '', 8), cel(1, r, '월 보험료', 3), cel(2, r, '만원', 8), cel(3, r, '', 10)];
-    pr.push(cel(cSumB, r, C.premB, P(2)));
+    pr.push(cel(cSumB, r, r2(PC.monB), P(2)));
     B.forEach(function (x, i2) { pr.push(cel(cB0 + i2, r, N(x.prem), x.act === 'cancel' ? P(4) : P(0))); });
-    pr.push(cel(cSumA, r, C.premA, P(3)));
+    pr.push(cel(cSumA, r, r2(PC.monA), P(3)));
     A.forEach(function (x, i2) { pr.push(cel(cA0 + i2, r, N(x.prem), P(1))); });
-    var dp = Math.round((C.premA - C.premB) * 100) / 100;
+    var dp = r2(PC.monD);
     pr.push(cel(cDif, r, dp, dp > 0 ? P(6) : (dp < 0 ? P(5) : P(0))));
-    pr.push(cel(cRes, r, (C.premBn || C.premAn) ? ('보험료 모름 ' + (C.premBn + C.premAn) + '건') : '', 18));
+    var 쪽 = [];
+    if (완납) 쪽.push('납입완료 ' + 완납 + '건은 합계에서 뺌');
+    if (PC.noPremB || PC.noPremA) 쪽.push('보험료 모름 ' + (PC.noPremB + PC.noPremA) + '건');
+    pr.push(cel(cRes, r, 쪽.join(' · '), 18));
     out.push(row(r, pr));
 
     /* 비워 둔 띠 자리를 이제 채웁니다 — 칸 수를 알게 됐습니다 */

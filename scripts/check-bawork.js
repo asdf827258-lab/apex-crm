@@ -8,7 +8,7 @@
      [1] 처음 여는 분은 <b>작업대</b> — 내용보다 먼저 서던 단추 띠 셋(내보내기 · 저장 · 손보기 · 자료)이
          <b>안 보이고</b>, 계약이 없으면 할 일 셋(KB PDF · 손으로 · 예시)만 선다. PDF 를 끌어다 놓는 칸 ·
          읽는 중을 보여 줄 칸(#kbBox)이 그대로 있다.
-     [2] 오른쪽 결과의 월 보험료 · 늘고 준 담보 수가 <b>예전 화면 · 엑셀과 같은 자</b>
+     [2] 오른쪽 결과의 월 보험료 · 늘고 준 담보 수가 <b>예전 화면 · 엑셀과 같은 자</b> (엑셀 맨 아래 합계까지 · 판 X747)
          (premCalc · diff(calc())) — 아래 한눈에 표가 같은 수를 <b>또</b> 세우지 않는다 (0-1 · 5번).
      [3] 계약 한 줄에서 <b>해지</b>를 누르면 그 자리에서 결과가 바뀌고, 줄이 「해지」 로 보인다(글자로도).
      [4] ✏️ 고치기 → <b>예전 편집판 그대로</b> 펴진다(담보 칸을 두 벌로 만들지 않음).
@@ -86,6 +86,17 @@ srv.listen(PORT, async () => {
   is(r2.gain === r2.wg && r2.loss === r2.wl, '늘어나는 · 줄어드는 담보 = diff(calc()) 그대로 — ' + r2.gain + ' · ' + r2.loss);
   is(r2.tbl && r2.kpi === 0, '아래에 📋 한눈에 표가 서고, 같은 숫자 칸을 또 세우지 않는다 (숫자 칸 ' + r2.kpi + ')');
   is(r2.have && r2.pp, 'KB · 제안서를 읽는 중을 보일 칸(#kbBox · #ppBox)이 계약이 있어도 있다');
+  /* ★ 판 X747 — 엑셀 맨 아래 「월 보험료」 합계도 같은 자(premCalc). calc().premB 는 납입이 끝난 계약까지 더해
+     화면 117,500원 · 엑셀 12.99(129,900원) 로 두 답이었습니다 (사장님 말씀 2026-12-06 「응 같게 맞춰주고」) */
+  const x2 = await pg.evaluate(() => {
+    const f = BA_XL.build({}).files, s1 = Array.isArray(f) ? (f.find((z) => (z.n || z.name) === 'xl/worksheets/sheet1.xml') || {}) : null;
+    const xml = s1 ? (s1.d || s1.data || s1.s) : f['xl/worksheets/sheet1.xml'];
+    const last = String(xml).split('<row ').pop(), m = last.match(/<c r="E\d+"[^>]*><v>([^<]*)<\/v>/);
+    const P = premCalc(), done = S.before.filter((p) => payCalc(p, 'before').done).length;
+    return { e: m ? +m[1] : null, want: Math.round(P.monB * 100) / 100, done, say: /납입완료/.test(last) };
+  });
+  is(x2.e === x2.want, '엑셀 월 보험료 합계 = 화면과 같은 자 — 엑셀 ' + x2.e + '만원 · 화면 ' + x2.want + '만원');
+  is(x2.done === 0 || x2.say, '납입완료 계약을 합계에서 뺐다고 엑셀에 밝힌다 (납입완료 ' + x2.done + '건)');
 
   head('[3] 해지 한 번 → 그 자리에서 결과가 바뀐다');
   const r3 = await pg.evaluate(() => {
