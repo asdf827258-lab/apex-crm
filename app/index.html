@@ -15943,6 +15943,14 @@ var TABS=[
    {id:'brain',icon:'🧠',title:'윤시현의 두뇌',cnt:'',hide:true,ak:'윤시현의 두뇌'}   /* 판 X372 — 자비스로 흡수 · 묻기는 자비스에서 · 이 화면은 찾기 칸 · 자비스 「두뇌 지식」 창에서 엽니다 */
  ]},
  {group:'내 고객',items:[
+   /* 🙋 판 X741 — DB 통합 CRM 을 이 묶음 <b>맨 위</b>로 (사장님 말씀 2026-12-04 「DB통합CRM 에서 바로 자기 고객을
+      볼수 있도록」). 열면 「🙋 내 고객」 — 고객 365일 분과 CRM 분이 한 명단입니다(db-crm.html mine*).
+      ★ 고객 365일은 <b>지우지 않았습니다</b> — clients 를 가리키는 표가 지우면 같이 지워집니다(저장 리포트 등). */
+   /* 「지역 동선」 은 이 화면 안의 단추입니다(홈 「🗺️ 지역 동선 →」 도 여기로 옵니다). 찾기 낱말에
+      없어서 서랍 찾기도 자비스도 「지역 동선」 을 못 찾았습니다 (판 X293) */
+   /* ⚠ ak 의 앞머리는 <b>등급 열쇠</b>이기도 합니다 — 낱말을 붙였더니 pro 가 free 로 떨어졌습니다
+      (check-toolmap [3] 이 잡음). 그래서 열쇠는 tk 에 못 박습니다 (다른 칸들과 같은 꼴) */
+   {id:'crm',tk:'DB CRM',icon:'🗄️',title:'DB 통합 CRM',cnt:'',ak:'DB CRM 지역 동선 지역동선 방문 길찾기'},
    {id:'clients',icon:'🗂️',title:'고객 365일',cnt:'',ak:'고객'},
    /* 📆 <b>4년 유지관리</b> — 2026-10-17 사장님 말씀 「4년 분급제 관리 새로 만들고
       매월 터치하고 몇개월에 한번은 전화로 무엇을 확인하고 전달할지까지」.
@@ -15950,12 +15958,7 @@ var TABS=[
    {id:'keep4',tk:'고객',icon:'📆',title:'4년 유지관리',cnt:'48',ak:'고객 4년 분급 유지관리 계약 후 사후관리 매달 터치 석 달 전화 확인 전달 환수'},
    /* 📰 거절 고객 소식 — 사장님 말씀 「거절 고객들에게도 보험 점검, 경제뉴스, 연금뉴스등 … 매일」 (판 X129) */
    {id:'rjnews',tk:'고객',icon:'📰',title:'거절 고객 소식',cnt:'',ak:'고객 거절 소식 뉴스 경제 연금 보험 점검 매일 카톡 문자 그만 받기'},
-   {id:'fact_find',icon:'📝',title:'상담카드·팩트파인딩',cnt:'',ak:'고객'},
-   /* 「지역 동선」 은 이 화면 안의 단추입니다(홈 「🗺️ 지역 동선 →」 도 여기로 옵니다). 찾기 낱말에
-      없어서 서랍 찾기도 자비스도 「지역 동선」 을 못 찾았습니다 (판 X293) */
-   /* ⚠ ak 의 앞머리는 <b>등급 열쇠</b>이기도 합니다 — 낱말을 붙였더니 pro 가 free 로 떨어졌습니다
-      (check-toolmap [3] 이 잡음). 그래서 열쇠는 tk 에 못 박습니다 (다른 칸들과 같은 꼴) */
-   {id:'crm',tk:'DB CRM',icon:'🗄️',title:'DB 통합 CRM',cnt:'',ak:'DB CRM 지역 동선 지역동선 방문 길찾기'}
+   {id:'fact_find',icon:'📝',title:'상담카드·팩트파인딩',cnt:'',ak:'고객'}
  ]},
  {group:'증권 분석',items:[
    /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
@@ -22896,8 +22899,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-06 11:00';
-var APP_BUILD_NOTE="📚 <b>보험 마스터 6권이 「저축 · 연금 · 세금」 만으로 다시 섰고, 케이스 스터디가 심화과정 2 로 돌아왔습니다</b>(판 X748 · 사장님 말씀 12-06 「건강보험 이야기는 빼고 다시 … 그림과 임팩트 → 뒤 설명 … 케이스스터디를 심화과정2로」). 6권 44장 · 7권 60장 · 심화 2 케이스 스터디 49장(여섯 가족 — 고정지출에서 새는 돈 찾기 → 재배치 → 보험은 맨 뒤에 밸런스: 자녀 55세 만기 · 가장 갱신형 진단비) — 장마다 그림 하나가 먼저, 풀이는 두세 줄.";
+var APP_BUILD='2026-12-06 11:40';
+var APP_BUILD_NOTE="📚 <b>보험 마스터 6권이 「저축 · 연금 · 세금」 만으로 다시 섰고, 케이스 스터디가 심화과정 2 로 돌아왔습니다</b>(판 X751 · 사장님 말씀 12-06 「건강보험 이야기는 빼고 다시 … 그림과 임팩트 → 뒤 설명 … 케이스스터디를 심화과정2로」). 6권 44장 · 7권 60장 · 심화 2 케이스 스터디 49장(여섯 가족 — 고정지출에서 새는 돈 찾기 → 재배치 → 보험은 맨 뒤에 밸런스: 자녀 55세 만기 · 가장 갱신형 진단비) — 장마다 그림 하나가 먼저, 풀이는 두세 줄.";
 
 
 
@@ -23136,7 +23139,9 @@ function mountCrm(){
   try{ f.onload=function(){ try{ hmHotTell(); }catch(e){} }; }catch(e0){}
   /* 주소에 판 번호를 붙인다. 안 붙이면 브라우저가 지난번에 받아 둔 CRM 을
      그대로 다시 쓴다 — 새 기능을 넣어도 「안 보인다」가 된다. */
-  f.src=CRM_URL+'?v='+encodeURIComponent(APP_BUILD)+
+  /* 🙋 판 X741 — 처음 뜰 때는 <b>내 고객</b>부터 (사장님 말씀 2026-12-04 「DB통합CRM 에서 바로 자기 고객을
+     볼수 있도록」). 찾기(find=)로 열면 CRM 이 그 자리를 둡니다. 표는 안 합칩니다 — db-crm.html 의 mine* 쪽지. */
+  f.src=CRM_URL+'?v='+encodeURIComponent(APP_BUILD)+'&page=mine'+
         (CUSF.want?('&find='+encodeURIComponent(CUSF.want)):'');
   f._mounted=true;
 }
@@ -30608,6 +30613,7 @@ function hdbLocal(id,patch){
 }
 function hdbPaint(){
   try{ if(typeof hmPaint==='function')hmPaint(); }catch(e){}
+  try{ if(typeof cusDbPaint==='function')cusDbPaint(); }catch(e3){}   /* 판 X743 — 고객 창(CRM 에만 있는 분)도 새 기록으로 */
   try{ if(typeof arPaint==='function'&&document.getElementById('arPane'))arPaint(); }catch(e2){}
 }
 /* ══ <b>서버가 정말로 받았나</b> — 여기 한 곳에서만 답한다 (5번) ══════
@@ -80796,7 +80802,7 @@ function cmStageHtml(id){
        통화 결과    hdbCall(id,result)   calls 표. 「다른 데 적으면 CRM 의
                                          숫자가 안 움직입니다」(24413행)
        단계         hdbTo(id,to)         단계를 바꾸는 한 곳. 권한까지 봅니다
-       다음에 뜰 날  cmNextSave(id,what,due)
+       다음에 뜰 날  cusNxRule(id,due) → cusNxPut (판 X749 · 쌓지 않고 옮김)
        접촉 기록    ccMark(id,'전화')
    ★ 첫 층·둘째 층은 <b>판 ⑩ 에서 만든 카드를 그대로 부릅니다</b> —
      베끼면 한쪽만 고친 날 두 곳이 갈립니다 (5번).
@@ -80804,7 +80810,8 @@ function cmStageHtml(id){
 /* 결과 다섯 — <b>목각 1058행 글자 그대로</b>. 여기가 유일한 자리입니다 (5번).
    칸은 [열쇠, 적는 말, 며칠 뒤, calls 에 남길 결과, 단계, 말끝].
    단계 '' 는 그대로 · '@next' 는 apex-stage 가 아는 다음 단계입니다.
-   ★ <b>사장님께 날짜를 고르게 하지 않습니다</b> — 규칙이 정합니다.     */
+   ★ 날짜는 <b>규칙이 먼저 정합니다</b>. 판 X749 부터 그 날을 골라 둔 채 「다음엔 언제?」 를
+     한 번 묻습니다(사장님 2026-12-05 「다음 연락일은 꼭 정하게」) — 그냥 닫아도 규칙 날이 남습니다. */
 var CSH_RES=[
  ['call', '통화됐어요', 3,  '상담', '',      '통화가 됐다고'],
  ['miss', '부재',       1,  '부재', '부재',  '부재라고'],
@@ -80906,7 +80913,7 @@ function cshHtml(id){
   }else h+='<div class="t-note" style="margin:0 0 12px">아직 <b>내 고객으로 안 올린</b> 배정 줄이라 이야기·가족은 여기 안 담깁니다 — '+
       '계약까지 가시면 「🪪 내 고객으로」 를 누르십시오. 그때부터 고객 창에서 다 적습니다.</div>';
   h+='<div class="t-card"><div class="t-lab">📞 '+osEsc(nm)+'님, 어떻게 됐나요?</div>'+
-     '<div class="t-big">누르면 다음에 뜰 날까지 정해집니다<small>날짜는 <b>규칙이 정합니다</b> — 고르지 않으셔도 됩니다.</small></div>'+
+     '<div class="t-big">누르면 다음 연락일까지 정해집니다<small>날짜는 <b>규칙대로 먼저 골라 두고</b> 「다음엔 언제?」 를 한 번 묻습니다.</small></div>'+
      '<div class="t-chips">';
   for(i=0;i<CSH_RES.length;i++)
     h+='<button type="button" class="t-chip" data-res="'+CSH_RES[i][0]+'" '+
@@ -80914,7 +80921,9 @@ function cshHtml(id){
        osEsc(CSH_RES[i][1])+' <b>'+CSH_RES[i][2]+'일 뒤</b></button>';
   h+='</div>'+
      /* 🪪 판 X161 — 빠른 창에서 <b>고객 창 전체</b>로. 여는 자리는 cusGo 하나 (5번) */
-     (id?('<button type="button" class="t-btn sm" style="margin-top:14px" onclick="cusGo({cli:\''+osEsc(id)+'\',tab:\'talk\'})">🪪 고객 창 전체 보기</button>'):'')+
+     (id?('<button type="button" class="t-btn sm" style="margin-top:14px" onclick="cusGo({cli:\''+osEsc(id)+'\',tab:\'talk\'})">🪪 고객 창 전체 보기</button>'):
+      /* 🪪 판 X743 — 배정 줄만 있는 분도 같은 고객 창으로 */
+      (dbid?('<button type="button" class="t-btn sm" style="margin-top:14px" onclick="cusGo({db:\''+osEsc(dbid)+'\'})">🪪 이분 창 열기</button>'):''))+
      '<button type="button" class="t-btn g sm" style="margin-top:14px" onclick="cshClose()">닫기</button>'+
   '</div></div>';
   return h;
@@ -80956,8 +80965,7 @@ function cshMark(id,key,tc){
   if(!r){toast('모르는 결과입니다');return;}
   /* ★ cmOf(id) 를 안 부릅니다 — 빈 번호로 부르면 CM.meta[''] 라는
      쓰이지도 않는 빈 쪽지가 생깁니다 (판 X123). m 은 이미 안 씁니다. */
-  var dbid=CSH.dbid,due=cshDayPlus(r[2]),
-      what=((id&&(typeof cmNextTop==='function')&&cmNextTop(id))||{}).what||'',to='',from='',row=null;
+  var dbid=CSH.dbid,due=cshDayPlus(r[2]),keep='',to='',from='',row=null;
   if(dbid){
     try{ row=(typeof hdbRow==='function')?hdbRow(dbid):null; from=(row&&row.stage)||''; }catch(e){}
     if(r[4]==='@next'){ try{ to=APEX_STAGE.next(from)||''; }catch(e2){ to=''; } }
@@ -80971,17 +80979,129 @@ function cshMark(id,key,tc){
      CM.meta[''] 라는 빈 쪽지가 생기며, 「다음에 무엇을 할지 한 줄만
      적어 주세요」 라는 엉뚱한 말이 뜹니다 — 재 보고 알았습니다.
      ⚠ 조용히 넘기지 않고 <b>무엇이 안 남았는지</b> 말합니다 (1번).      */
+  /* 📅 판 X749 — <b>다음 연락일은 cusNxRule 한 곳이 정합니다</b> (5번). 여태 여기서 cmNextSave(id,what,due) 를
+     불렀는데, ① 다음 할 일이 <b>없는</b> 분은 what 이 비어 아무것도 안 남았고(그런데 아래 말은 「다음에 뜰 날은
+     …」 이라고 적었습니다 · 1번), ② 밀린 할 일이 있는 분은 같은 일이 새 날짜로 <b>하나 더 쌓여</b> 밀린 줄이
+     맨 위에 그대로 남았습니다 — 연락을 해도 「밀림」 이었습니다 (2026-12-06 재어 찾음 · check-nextday). */
   if(id){
-    if(typeof cmNextSave==='function')cmNextSave(id,what,due);
+    keep=cusNxRule(id,due);
+    if(keep)due=keep;
     if(tc&&typeof cmTouchAdd==='function')cmTouchAdd(id,tc.note||r[1],tc.how||'전화',cmToday());
     else if(typeof ccMark==='function')ccMark(id,'전화');
   }
   toast((id?(cshNm(id)+'님 — '):'')+r[5]+' 적었습니다. '+
     (to&&to!==from?('단계가 '+from+' → '+to+' 로 갔고, '):'')+
-    (id?('다음에 뜰 날은 '+due+' 입니다'):'')+
+    (id?(keep?('다음 연락은 잡혀 있던 '+due+' 그대로입니다'):('다음 연락은 '+due+' 입니다')):'')+
     (!dbid?' (배정 DB 줄과 안 이어져 있어 단계·통화 기록은 안 남았습니다)':'')+
     (!id?' 이 줄은 아직 <b>내 고객</b>이 아니라 고객 쪽 기록·다음 할 일은 안 남았습니다 — 명단에서 「🪪 내 고객으로」 를 누르시면 그때부터 같이 남습니다.'.replace(/<[^>]*>/g,''):''),6000);
   cshClose();
+  /* 📅 판 X749 — 적고 나면 「다음엔 언제?」 를 꼭 묻습니다. 규칙 날짜를 먼저 골라 둡니다 */
+  if(id)cusNxAsk(id,due,keep?'잡혀 있던 날':'규칙대로 · '+r[1]+' '+r[2]+'일 뒤');
+}
+/* ══ 📅 <b>다음엔 언제?</b> — 고객 창 하나 3판 (판 X744 계획 · X749) ══════════════════
+   사장님 말씀 (2026-12-05) — 「고객 창을 "하나로" … <b>꾸준히 관리</b>할수 있도록」 → 계획에서
+   「다음 연락일은 꼭 정하게(안 고르면 한 번 더 묻기)」 를 고르셨습니다(「추천으로 해」).
+
+   ★ <b>날짜를 담는 곳은 있던 다음 할 일(cmNextAll · CM.meta.nx) 하나</b>입니다. 새 칸을 안 만듭니다 —
+     오늘 화면 · 명단 · 알람이 다 그것을 읽습니다. 「이분 다음 연락이 언제냐」 는 cusNxOf 가 답합니다 (5번).
+   ★ 쌓지 않고 <b>옮깁니다.</b> 맨 위(가장 이른) 할 일이 오늘이거나 밀렸으면 그 줄의 날짜를 새 날로
+     옮깁니다. 앞날로 잡혀 있으면 손대지 않습니다(이미 잡힌 약속을 규칙이 덮지 않게). 아무것도 없으면
+     「다시 연락」 한 줄을 잡습니다 — 무엇을 할지 모르는 것을 지어 적지 않고 연락만 적습니다 (1번).
+   ★ 결과를 누르면 규칙 날짜가 <b>먼저 저장</b>되고 묻습니다 — 시트를 그냥 닫아도 날짜는 남습니다.
+     결과 없이 적은 기록(카톡 · 만남)은 정해진 날이 없어 닫으면 <b>한 번 더</b> 묻고, 그래도 안 고르시면
+     「날짜 없음」 으로 남는다고 말합니다.
+   ★ 옷은 ui.css 의 .t-dim · .t-sheet · .t-chip — <b>새 CSS 0줄</b>. 서버는 cmSave 한 번뿐입니다 (7번). */
+var CUS_NX={id:'',sel:'',def:'',n:0};
+var CUS_NX_D=[['내일',1],['3일',3],['1주',7],['2주',14],['1달',30]];
+function cusNxOf(id){ var t=(id&&typeof cmNextTop==='function')?cmNextTop(id):null; return (t&&t.due)||''; }
+function cusNxDay(d){ return (typeof mlogDayKo==='function')?mlogDayKo(d):d; }
+/* 결과 규칙으로 정할 때 — 앞날로 잡혀 있으면 그 날을 돌려주고 손대지 않습니다(빈 글이면 옮겼다는 뜻) */
+function cusNxRule(id,due){
+  var cur=cusNxOf(id);
+  if(cur&&cur>cmToday())return cur;
+  cusNxPut(id,due);
+  return '';
+}
+/* 다음 연락일을 그 날로 — 맨 위 줄을 옮기거나, 없으면 한 줄 잡습니다. 저장은 cmSave 한 곳 */
+function cusNxPut(id,due,ok){
+  if(!id||!due||typeof cmNextAll!=='function'||typeof cmSave!=='function')return false;
+  var L=cmNextAll(id).slice();
+  if(L.length){ L[0].due=due; if(!L[0].k||L[0].k==='old')L[0].k=cmNextKey(); }
+  else L.push({k:cmNextKey(),what:'다시 연락',due:due,at:cmToday()});
+  cmSave(id,cmNextPatch(id,L),function(){
+    try{ if(typeof cmDetailPaint==='function')cmDetailPaint(id); }catch(e){}
+    if(ok)ok(due);
+  });
+  return true;
+}
+/* 묻는 시트 — def 는 먼저 골라 둘 날(빈 글이면 아무것도 안 골라 둠), why 는 그 까닭 한 줄 */
+function cusNxAsk(id,def,why){
+  if(!id)return;
+  CUS_NX.id=''+id; CUS_NX.def=def||''; CUS_NX.sel=def||''; CUS_NX.why=why||''; CUS_NX.n=0;
+  cusNxPaint();
+}
+/* 결과 없이 적은 기록(카톡 · 만남) 뒤 — 잡혀 있는 날이 있으면 그 날, 없으면 <b>단계 기다림 일수</b>(tdoWait ·
+   설정에서 고치신 값이 이김)가 0 보다 클 때만 그 날을 골라 둡니다. 둘 다 없으면 아무것도 안 골라 둡니다 (1번) */
+function cusNxAskFree(id){
+  if(!id)return;
+  var cur=cusNxOf(id),c=null,st='',w=0;
+  if(cur&&cur>=cmToday()){ cusNxAsk(id,cur,'잡혀 있던 날'); return; }
+  try{ c=(typeof cmCliOf==='function')?cmCliOf(id):null; st=(c&&(c.stage||c.tk))||''; }catch(e){}
+  try{ w=(st&&typeof tdoWait==='function')?tdoWait(tdoKey(st)):0; }catch(e2){ w=0; }
+  cusNxAsk(id,w>0?cshDayPlus(w):'',w>0?(st+' 단계 기다림 '+w+'일'):'');
+}
+function cusNxHtml(){
+  var X=CUS_NX,nm=(typeof cshNm==='function')?cshNm(X.id):'고객',i,d,on,h='',second=X.n>0;
+  h+='<div class="t-dim on" id="cusNxDim" onclick="cusNxClose()"></div>'+
+     '<div class="t-sheet on" id="cusNxSheet" role="dialog" aria-label="다음엔 언제">'+
+     '<div class="t-lab">📅 '+osEsc(nm)+'님 — 다음엔 언제?</div>'+
+     '<div class="t-big">'+(second?'날짜가 없으면 명단 맨 아래 「날짜 없음」 으로 갑니다':'다음 연락일을 정해 두면 그날 오늘 화면 위로 올라옵니다')+
+     '<small>'+(X.def?(osEsc(X.why)+' — <b>'+osEsc(cusNxDay(X.def))+'</b> 을 먼저 골라 두었습니다'):(second?'한 번만 더 여쭙니다 — 고르시면 바로 잡힙니다':'아직 정해진 날이 없습니다 — 하나 골라 주세요'))+'</small></div>'+
+     '<div class="t-chips" id="cusNxChips">';
+  for(i=0;i<CUS_NX_D.length;i++){
+    d=cshDayPlus(CUS_NX_D[i][1]); on=(d===X.sel);
+    h+='<button type="button" class="t-chip'+(on?' on':'')+'" data-nx="'+d+'" aria-pressed="'+(on?'true':'false')+'" onclick="cusNxPick(\''+d+'\')">'+
+       CUS_NX_D[i][0]+' <b>'+osEsc(cusNxDay(d))+'</b></button>';
+  }
+  h+='</div><div class="t-fld" style="margin-top:10px"><span class="l">날짜 고르기</span>'+
+     '<input type="date" id="cusNxDate" min="'+cmToday()+'" value="'+osEsc(X.sel)+'" onchange="cusNxPick(this.value)"></div>'+
+     '<button type="button" class="t-btn" id="cusNxOk" style="margin-top:14px"'+(X.sel?'':' disabled')+' onclick="cusNxOk()">'+
+       (X.sel?('✓ '+osEsc(cusNxDay(X.sel))+' 로 정하기'):'날짜를 골라 주세요')+'</button>'+
+     (second?'<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxSkip()">날짜 없이 두기</button>':
+             '<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxClose()">'+(X.def?'이대로 두기':'닫기')+'</button>')+
+     '</div>';
+  return h;
+}
+function cusNxPaint(){
+  var host=document.getElementById('cusNxHost');
+  if(!host){ host=document.createElement('div'); host.id='cusNxHost'; document.body.appendChild(host); }
+  host.innerHTML=cusNxHtml();
+}
+function cusNxPick(d){
+  if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+  if(d<cmToday()){ toast('지난 날은 고를 수 없습니다'); return; }
+  CUS_NX.sel=d; cusNxPaint();
+}
+function cusNxShut(){ var h=document.getElementById('cusNxHost'); if(h)h.innerHTML=''; }
+function cusNxOk(){
+  var X=CUS_NX,id=X.id,d=X.sel,nm=(typeof cshNm==='function')?cshNm(id):'고객';
+  if(!id||!d)return;
+  cusNxShut();
+  /* 먼저 골라 둔 날 그대로면 이미 저장돼 있습니다 — 또 저장하지 않습니다 (7번) */
+  if(d===X.def&&cusNxOf(id)===d){ toast(nm+'님 다음 연락 — '+cusNxDay(d)); return; }
+  cusNxPut(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); });
+}
+/* 닫기 — 날짜가 이미 있으면 그대로 닫고, <b>없으면 한 번 더</b> 묻습니다 */
+function cusNxClose(){
+  var X=CUS_NX;
+  if(!X.id){ cusNxShut(); return; }
+  if(cusNxOf(X.id)||X.n>0){ if(X.n>0&&!cusNxOf(X.id)){ cusNxSkip(); return; } cusNxShut(); return; }
+  X.n=1; cusNxPaint();
+}
+function cusNxSkip(){
+  var nm=(typeof cshNm==='function')?cshNm(CUS_NX.id):'고객';
+  cusNxShut();
+  toast(nm+'님은 다음 연락일 없이 남았습니다 — 명단 맨 아래 「날짜 없음」 에 섭니다',5000);
 }
 function cmSayHtml(id,inFold){
   var c=(typeof cmCliOf==='function')?cmCliOf(id):null,st='',src='',S,h='',by=null,band='';
@@ -82963,6 +83083,7 @@ function renderClientsPage(){
   }
   cmCss();
   /* 🖥 판 X608 — PC 는 왼쪽 명단 · 오른쪽 고객 창(cus-v2.js 의 나란히 · 빈 글이면 예전 그대로) */
+  if(OSC.view==='dbwin'&&CUS_WIN.db)return cusDbHtml(CUS_WIN.db);   /* 🪪 판 X743 — CRM 에만 있는 분 */
   if(OSC.view==='detail'&&OSC.current){ var cwh=osClientDetailHtml(OSC.current); try{ if(typeof cusV2Split==='function'){ var cws=cusV2Split(cwh); if(cws)return cws; } }catch(eSp){} return cwh; }
   /* 👥 새 고객 목록(시안 9차 · 판 X515 · cus-v2.js) — 빈 글이면 아래 예전 고객 365일 */
   try{ if(typeof cusV2ListPage==='function'){ var v2l=cusV2ListPage(); if(v2l)return v2l; } }catch(eV2l){}
@@ -83030,6 +83151,7 @@ function renderClientsPage(){
 function osClientsAfterRender(){
   if(!OS.profile)return;
   if(OSC.view==='list'){osLoadClients();return;}
+  if(OSC.view==='dbwin'){ try{ cusCss(); cusHeadFit(); }catch(eDb){} return; }   /* 판 X743 — 받을 것 없음 (7번) */
   if(OSC.view==='detail'&&OSC.current){
     if(typeof cusCss==='function')cusCss();
     if(typeof cusHeadFit==='function')cusHeadFit();   /* 머리를 topnav 밑에 (판 X161) */
@@ -83436,7 +83558,7 @@ function osOpenClient(id){
 var CUS_TABS=[['sum','요약 · 연락'],['cov','보장'],['doc','서류'],['info','정보']];
 var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov',talk:'sum'};
 var CUS_TAB_WITH={sum:['talk']};
-var CUS_WIN={tab:'sum',from:''};
+var CUS_WIN={tab:'sum',from:'',db:'',show:false};
 function cusTabKey(k){ k=CUS_TAB_OLD[k]||k; for(var i=0;i<CUS_TABS.length;i++)if(CUS_TABS[i][0]===k)return k; return ''; }
 function cusTabOk(k){ return !!cusTabKey(k); }
 function cusGo(o){
@@ -83446,12 +83568,13 @@ function cusGo(o){
   if(!cid&&o.db){
     var L=(typeof AR!=='undefined'&&AR.db)||[];
     for(i=0;i<L.length;i++)if((''+L[i].id)===(''+o.db)){ cid=crmLinkOf(L[i]); break; }
-    if(!cid){ if(typeof cshOpen==='function')cshOpen('',o.db); return; }
+    /* 🪪 판 X743 — <b>배정 줄만 있는 분도 같은 고객 창</b>(cusDbGo · 아래). 줄을 못 찾으면 예전 빠른 창 */
+    if(!cid){ if(hdbRow(o.db)&&typeof cusDbGo==='function'){ cusDbGo(o.db); return; } if(typeof cshOpen==='function')cshOpen('',o.db); return; }
   }
   if(!cid)return;
   try{ from=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ from=''; }
   /* 이미 고객 창 안에서 다른 분을 열면 <b>처음 누르던 자리</b>를 그대로 들고 갑니다 */
-  if(from==='clients'&&OSC.view==='detail'&&CUS_WIN.from)from=CUS_WIN.from;
+  if(from==='clients'&&(OSC.view==='detail'||OSC.view==='dbwin')&&CUS_WIN.from)from=CUS_WIN.from;
   var L2=(typeof OSC!=='undefined'&&OSC.list)||[];
   for(i=0;i<L2.length;i++)if((''+L2[i].id)===cid){ c=L2[i]; break; }
   var open=function(cc){
@@ -83481,9 +83604,93 @@ function cusGo(o){
 /* 「← 돌아가기」 — 누르던 자리로. 고객 365일에서 열었으면 명단으로 */
 function osBackToList(){
   var to=CUS_WIN.from||'';
-  CUS_WIN.from='';
+  CUS_WIN.from='';CUS_WIN.db='';CUS_WIN.show=false;
   OSC.view='list';OSC.current=null;cusReset();
   go(to||'clients');
+}
+/* ══ 🪪 <b>CRM 에만 있는 분도 같은 고객 창</b> (판 X743 · cusDb*) ═══════════════════
+   사장님 말씀 (2026-12-05) 「고객 창을 "하나로" 만들어서 "간소화" 하고 꾸준히 관리할수 있도록」 →
+   계획(docs/고객창_하나_목업.html) 1판 「여는 창 하나」 → 「추천으로 해」.
+   ⚠ 재어 보니 한 분을 여는 창이 <b>넷</b>이었습니다 — ① 고객 창(cusGo) ② 홈 빠른 창(cshSheetOpen)
+     ③ CRM 카드(db-crm.html cusOpen) ④ CRM 그분 창(crmSoloOpen · 판 X734). 아직 고객 365일에 안 올린
+     <b>배정 줄만 있는 분</b>은 ②③④ 중 어디서 눌렀느냐에 따라 다른 창이 떴습니다.
+   ★ 이제 그 분도 <b>고객 창 껍데기 그대로</b>(#cusWin · ← 돌아가기 · 머리) 에서 엽니다. 여는 자리는 cusGo 하나 (5번).
+   ★ 칸을 새로 안 만들었습니다 — 단계는 cshStageHtml, 기록 한 칸은 CSH_RES · cshMark, 고치기·통화는 crmSoloOpen,
+     올리기는 olToMine 을 <b>부르기만</b> 합니다. 저장 코드 0줄 · 서버 부름 0번(열 때).
+   ★ 보장 · 서류 · 가족 · 정보는 담을 자리(고객 번호)가 없어 「CRM 에만 있는 분」 이라고 <b>말합니다</b> —
+     빈 칸을 세우지 않습니다 (1번).
+   ★ 이름은 <b>가려서</b> 섭니다 — 배정 DB 의 실명을 새 자리에 세우는 것이라(3번). 👁 를 한 번 더 누르면 보입니다.
+   ★ 「기록 한 칸」 을 바로 그 자리에서 쓰는 빠른 창(☎️ 터치 줄 · 📞 단추)은 그대로 둡니다 — 사장님 말씀
+     (2026-10-18) 「눌러서 바로 기록」 이 화면을 안 옮기는 것이었습니다. 그 창은 <b>사람을 보는 창이 아니라 적는 칸</b>이고,
+     「🪪 이분 창 열기」 로 여기 옵니다. */
+function cusDbGo(dbid){
+  var r=hdbRow(dbid),from='';
+  if(!r)return false;
+  try{ from=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ from=''; }
+  if(from==='clients'&&(OSC.view==='detail'||OSC.view==='dbwin')&&CUS_WIN.from)from=CUS_WIN.from;
+  try{ if(typeof cshClose==='function'&&document.getElementById('cshSheet'))cshClose(); }catch(e0){}
+  CUS_WIN.from=(from&&from!=='clients')?from:'';
+  CUS_WIN.db=''+dbid; CUS_WIN.show=false; CUS_WIN.tab='sum';
+  OSC.current=null; OSC.view='dbwin'; cusReset();
+  go('clients');
+  try{ window.scrollTo(0,0); }catch(e1){}
+  return true;
+}
+function cusDbShow(){ CUS_WIN.show=!CUS_WIN.show; cusDbPaint(); }
+function cusDbPaint(){
+  var w=document.getElementById('cusWin');
+  if(!w||OSC.view!=='dbwin'||!w.getAttribute('data-db'))return;
+  w.outerHTML=cusDbHtml(CUS_WIN.db);
+}
+/* 결과 칩 — 적는 규칙(단계 · 며칠 뒤)은 cshMark 하나가 정합니다 (5번) */
+function cusDbMark(dbid,key){
+  CSH.id=''; CSH.dbid=''+dbid;
+  cshMark('',key);
+}
+function cusDbHtml(dbid){
+  var r=hdbRow(dbid),i,h,nm,can=false,ph,ln=[],dd;
+  try{ oscBaCss(); cusWinCss(); }catch(eC){}
+  var back='<div class="osc-detail-back" onclick="osBackToList()">'+(CUS_WIN.from?'← 돌아가기':'← 고객 목록')+'</div>';
+  if(!r)return '<div class="osc-wrap" id="cusWin" data-db="'+osEsc(dbid||'')+'">'+back+
+    '<div class="t-note">그 배정 줄을 이 기기에서 못 찾았습니다 — 담당이 바뀌었거나 아직 명단을 못 읽었습니다. 아무 숫자도 만들지 않습니다.</div></div>';
+  try{ can=!!hdbCan(r); }catch(e){ can=false; }
+  nm=CUS_WIN.show?(r.name||''):osMaskName(r.name||'');
+  ph=(r.phone||'').replace(/[^0-9+]/g,'');
+  if(r.region||r.dong)ln.push('📍 '+[r.region,r.dong].filter(Boolean).join(' '));
+  if(r.src)ln.push('어디서 · '+r.src);
+  if(r.got)ln.push('배정 '+r.got);
+  /* 마지막 연락 — 모르면 안 적습니다(9999 는 「기록 없음」 · 1번) */
+  ln.push(r.n?('통화 '+r.n+'번 · 마지막 '+(r.last||'')+(r.res?(' '+r.res):'')):'아직 통화 기록이 없습니다');
+  dd=(''+(r.appt||'')).slice(0,10);
+  h='<div class="osc-wrap" id="cusWin" data-tab="sum" data-db="'+osEsc(r.id)+'">'+back+
+    '<div class="cus-head"><div class="osc-top">'+
+      '<div class="t-lab">🪪 고객 창 · <span class="t-tag b">📥 CRM 에만 있는 분</span>'+(r.stage?(' <span class="t-tag">'+osEsc(r.stage)+'</span>'):'')+'</div>'+
+      '<div class="t-big">'+osEsc(nm||'(이름 없음)')+'님 '+
+        '<button type="button" class="t-chip" onclick="cusDbShow()">'+(CUS_WIN.show?'🙈 가리기':'👁 이름 보기')+'</button>'+
+        '<small>'+osEsc(ln.join(' · '))+'</small></div>'+
+      '<div class="t-sub">📞 '+(ph?osEsc(r.phone):'번호가 안 적혀 있습니다')+' · 다음 약속 '+(dd?osEsc(dd):'<b>안 정함</b>')+'</div>'+
+    '</div></div>';
+  /* 할 일 — 크게 넷. 못 고치는 분(남의 고객)에게는 고치기 · 올리기를 안 세웁니다 (8번) */
+  h+='<div class="t-card"><div class="t-chips">'+
+    (ph?('<a class="t-chip" href="tel:'+osEsc(ph)+'">📞 전화 걸기</a>'):'')+
+    (can?('<button type="button" class="t-chip" onclick="crmSoloOpen(\''+osEsc(r.id)+'\',\'edit\')">✏️ 고치기 <small>연락처·지역·비고</small></button>'):'')+
+    '<button type="button" class="t-chip" onclick="crmSoloOpen(\''+osEsc(r.id)+'\',\'call\')">📝 통화 자세히</button>'+
+    (can?('<button type="button" class="t-chip" onclick="olToMine(\''+osEsc(r.id)+'\')">🪪 내 고객으로 올리기</button>'):'')+
+  '</div></div>';
+  /* 기록 한 칸 — 결과를 누르면 단계와 다음 날이 정해집니다(CSH_RES 표 · cshMark) */
+  if(can){
+    h+='<div class="t-card"><div class="t-lab">📞 어떻게 됐나요?</div>'+
+       '<div class="t-big">누르면 다음에 뜰 날까지 정해집니다<small>날짜는 <b>규칙이 정합니다</b> — 단계 · 통화 기록이 CRM 에 그대로 남습니다.</small></div><div class="t-chips">';
+    for(i=0;i<CSH_RES.length;i++)
+      h+='<button type="button" class="t-chip" data-res="'+CSH_RES[i][0]+'" onclick="cusDbMark(\''+osEsc(r.id)+'\',\''+CSH_RES[i][0]+'\')">'+
+         osEsc(CSH_RES[i][1])+' <b>'+CSH_RES[i][2]+'일 뒤</b></button>';
+    h+='</div></div>';
+    h+=cshStageHtml('',r.id);
+  }else h+='<div class="t-note">담당자가 따로 있는 분이라 여기서는 <b>보기만</b> 합니다 — 기록 · 단계는 담당자가 남깁니다.</div>';
+  /* 없는 칸 — 지어 세우지 않고 말합니다 (1번) */
+  h+='<div class="t-note" data-db-lock="1">🔒 <b>보장 · 서류 · 가족 · 정보</b>는 아직 <b>CRM 에만 있는 분</b>이라 담을 자리가 없습니다 — '+
+     (can?'「🪪 내 고객으로 올리기」 를 누르시면 이 창에서 같이 열립니다.':'담당자가 내 고객으로 올리면 그 창에서 열립니다.')+'</div>';
+  return h+'</div>';
 }
 /* 칸 하나를 어느 탭에 담을지 — 담기만 합니다. 빈 칸이면 빈 글 (감쌀 것이 없습니다) */
 function cusSec(k,h){ return h?('<div data-cus-tab="'+k+'">'+h+'</div>'):''; }
@@ -84684,7 +84891,10 @@ function osClientDetailHtml(c){
     cusSec('sh-fam',cusFamPanelHtml(id))+
     cusSec('sh-stage','<div id="cuwStage">'+cuwStageHtml(c)+'</div>')+
     cusSec('sh-cns','<div id="cnsSheet">'+cnsSheetHtml(c)+'</div>')+
-    cusSec('talk','<button type="button" class="t-btn g sm" onclick="go(\'crm\')">🗄️ DB 통합 CRM 에서 보기</button>')+
+    /* ✏️ 판 X743 — 홈 이름이 이제 이 창을 열므로(여는 창 하나), 판 X734 의 「CRM 에서 고치기」 를 여기 둡니다.
+       이어진 배정 줄이 있으면 그분 CRM 고치기 창(crmSoloOpen) · 없으면 예전처럼 CRM 화면 */
+    cusSec('talk',(cshDbOf(id)?('<button type="button" class="t-btn g sm" onclick="crmSoloOpen(\''+osEsc(cshDbOf(id))+'\',\'edit\')">✏️ CRM 칸 고치기 (연락처·지역·비고)</button>'):
+      '<button type="button" class="t-btn g sm" onclick="go(\'crm\')">🗄️ DB 통합 CRM 에서 보기</button>'))+
   '</div>';
 }
 

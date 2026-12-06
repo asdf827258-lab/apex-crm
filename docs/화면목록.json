@@ -1,6 +1,6 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-03 23:59",
+  "뽑은판": "2026-12-05 10:20",
   "갈래수": 16,
   "화면수": 120,
   "메뉴에서는수": 106,
@@ -74,6 +74,12 @@
       "group": "내 고객",
       "items": [
         {
+          "id": "crm",
+          "icon": "🗄️",
+          "title": "DB 통합 CRM",
+          "hide": false
+        },
+        {
           "id": "clients",
           "icon": "🗂️",
           "title": "고객 365일",
@@ -95,12 +101,6 @@
           "id": "fact_find",
           "icon": "📝",
           "title": "상담카드·팩트파인딩",
-          "hide": false
-        },
-        {
-          "id": "crm",
-          "icon": "🗄️",
-          "title": "DB 통합 CRM",
           "hide": false
         }
       ]

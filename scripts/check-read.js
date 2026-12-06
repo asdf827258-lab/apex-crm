@@ -128,7 +128,10 @@ const BASE_SOLO = {
           자리입니다. .ar-cat.on · .nl-chip.on b · .tp-ask .ai>b · .pa-ic 처럼
           어두운/파란 바탕에 어두운 글씨가 올라앉은 곳을 밝은 글씨로.
    ⚠ <b>0 이 되었으니 바닥도 0 입니다.</b> 이제 한 곳이라도 생기면 빨간불입니다. */
-const BASE_MAIN = { small:0, low:0, tap:2, long:80 };
+/* ★ long 80 → 76 (판 X741) — 제 덮개로 뜨는 화면(DB 통합 CRM 등)이 <b>밑에 남은 앞 화면 글</b>을
+     세던 것을 자에서 뺐습니다(아래 숨은칸). 재어 보니 그렇게 센 곳이 넷이었습니다.
+     앱이 나아진 것이 아니라 자를 고친 것입니다. 바닥은 같이 내립니다 (0-1번 · 줄이면 기준선도). */
+const BASE_MAIN = { small:0, low:0, tap:2, long:76 };
 /* ★ 「제일 긴 문단」 을 <b>화면 전부에서</b> 재면 설정(settings)이 23,221자로
    맨 위에 섭니다 — 거기는 약관·개인정보를 그대로 싣는 자리라 긴 것이 맞습니다.
    그래서 <b>두뇌 하나</b>를 지목해 잽니다. 사장님이 「안 읽힌다」 하신 자리이고,
@@ -250,7 +253,13 @@ function 잣대(){
        ⚠ 이 줄로 수가 내려가는 것은 <b>고쳐서가 아니라 자를 고쳐서</b>입니다.
          둘을 섞어 적지 않습니다 (1번).                                 */
     var 담는칸=/^(textarea|input|select|option|script|style|template|noscript)$/;
-    all.forEach(function(e){
+    /* ★ 판 X741 · <b>재는 칸이 화면에 없으면 문단도 안 셉니다.</b> DB 통합 CRM 처럼 제 덮개로
+       뜨는 화면은 .app 을 감추고(body.crm-mode .app{display:none}) dynPane 에는 <b>바로 앞 화면의
+       글이 그대로</b> 남습니다. 위 글씨·대비 셈은 안 보이는 것을 이미 건너뛰는데 여기만 안 건너뛰어,
+       메뉴 차례를 바꾸자(앞 화면이 달라지자) CRM 의 수가 1 → 2 가 됐습니다 — 앱은 그대로였습니다.
+       ⚠ 이 줄로 수가 내려가는 것은 <b>고쳐서가 아니라 자를 고쳐서</b>입니다 (1번 · 8번). */
+    var 숨은칸=(host!==document&&host.tagName!=='BODY'&&!host.offsetParent);
+    if(!숨은칸)all.forEach(function(e){
       if(e.children.length)return;
       if(담는칸.test(e.tagName.toLowerCase()))return;
       var t=(e.textContent||'').replace(/\s+/g,' ').trim();
