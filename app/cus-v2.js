@@ -146,7 +146,7 @@
       '.cv2 .li .t2{font-size:13px;color:var(--sub2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.cv2 .li .ar{color:#B0B8C1;font-size:18px}',
       '.cv2 .tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--line2);flex:none}',
-      /* 🪪 판 X745 — 첫 화면 한 장: 기록 한 칸 · 접힌 줄 · 요약 밑 연락 칸은 「연락 기록 전체」 를 누를 때만 */
+      /* 🪪 판 X748 — 첫 화면 한 장: 기록 한 칸 · 접힌 줄 · 요약 밑 연락 칸은 「연락 기록 전체」 를 누를 때만 */
       '#cusWin.cv2-on[data-tab="sum"][data-sheet=""]:not(.cv2-talk) [data-cus-tab~="talk"]:not([data-cus-tab~="sum"]){display:none!important}',
       '.cv2 .rec1{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px}',
       '.cv2 .sec1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
@@ -229,7 +229,7 @@
       '#cv2Sheet .carepick button{height:46px;padding:0 14px;border-radius:22px;background:#fff;font-size:15px;font-weight:600;color:var(--sub);text-align:center}',
       '#cv2Sheet .carepick button.on{background:var(--ink);color:#fff}',
       '#cv2Sheet .fin{display:block;width:100%;height:56px;border:0;border-radius:14px;background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);margin-top:12px;box-sizing:border-box;outline:none}',
-      /* 판 X515 — 👥 고객 탭 목록 (시안 h1 · .search · .chip.b/.g · .btn.p · .av.s 그대로 · 칩 줄은 판 X748 에서 걷음) */
+      /* 판 X515 — 👥 고객 탭 목록 (시안 h1 · .search · .chip.b/.g · .btn.p · .av.s 그대로 · 칩 줄은 판 X750 에서 걷음) */
       '.cv2.cl2{padding:0;margin:0 auto}',
       '.cv2.cl2 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}',
       '.cv2.cl2 h1{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.3;margin:0}',
@@ -245,7 +245,7 @@
       '.cv2.cl2 .li>.chip{flex:none;margin-top:2px}',
       '.cv2.cl2 .none{padding:18px 20px;font-size:14px;color:var(--sub2);line-height:1.5}',
       /* 판 X607 — 고객 한 경로 ① (시안 CRM_고객통합_시안 · 밝은 판): 이름 옆 단계 · 다음 할 일 한 줄 · 오른쪽 언제 · 오늘 · 영업 · 관리 · 전체 */
-      /* 판 X748 — 칩 줄(seg2 · sub2)을 걷고 묶음 머리글 · 누를 것 없음 */
+      /* 판 X750 — 칩 줄(seg2 · sub2)을 걷고 묶음 머리글 · 누를 것 없음 */
       '.cv2 .gh{display:flex;align-items:baseline;gap:8px;padding:16px 20px 6px;border-top:1px solid var(--line2)}.cv2 .gh:first-child{border-top:0}',
       '.cv2 .gh b{font-size:15px;font-weight:800;color:var(--ink)}.cv2 .gh small{font-size:13px;font-weight:700;color:var(--sub2)}',
       '.cv2 .gh.late b{color:var(--warn)}.cv2 .gh.none b{color:var(--sub2)}',
@@ -355,7 +355,7 @@
       '<button type="button" onclick="' + (g.MSG_V2 ? 'cusV2Say()' : 'ccSms(\'' + Q(c.id) + '\')') + '">💬<span>카톡·문자</span></button>' +
       /* 📅 — 오늘 화면과 같은 「일정 넣기」 시트(이분이 골라진 채 · 날짜 단추 · 폰 달력). 없으면 예전 「다음 할 일 잡기」 */
       '<button type="button" onclick="' + (g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()') + '">📅<span>일정</span></button>' +
-      /* 판 X745 — 첫 화면 한 장(one)에서는 ✍️ 를 안 세웁니다: 바로 밑 「기록 한 칸」 이 같은 일을 합니다 */
+      /* 판 X748 — 첫 화면 한 장(one)에서는 ✍️ 를 안 세웁니다: 바로 밑 「기록 한 칸」 이 같은 일을 합니다 */
       (one ? '' : '<button type="button" onclick="cusV2Log()">✍️<span>기록</span></button>') + '</div>';
   }
   function stepsHtml() {
@@ -681,7 +681,7 @@
     var c = cur(), i = el('cv2LogIn'); if (!c || !i) return;
     var t = String(i.value || '').replace(/^\s+|\s+$/g, ''), id = c.id;
     if (!t) { try { g.toast('한 줄 적어 주세요'); } catch (e) {} return; }
-    g.cmTouchAdd(id, t, (LOG_HOW[LOGK] || LOG_HOW[0])[1], T(function () { return g.cuwToday(); }, undefined), { ok: function () { after(id, ''); try { if (typeof g.cusNxAskFree === 'function') g.cusNxAskFree(id); } catch (e2) {} } });   /* 판 X747 — 적고 나면 「다음엔 언제?」 */
+    g.cmTouchAdd(id, t, (LOG_HOW[LOGK] || LOG_HOW[0])[1], T(function () { return g.cuwToday(); }, undefined), { ok: function () { after(id, ''); try { if (typeof g.cusNxAskFree === 'function') g.cusNxAskFree(id); } catch (e2) {} } });   /* 판 X749 — 적고 나면 「다음엔 언제?」 */
   }
 
   /* 아는 것 — 라이브 고객 칸이 <b>있는 것만</b>. 누르면 그 칸이 있는 고치기 화면으로(cusReveal) */
@@ -750,7 +750,7 @@
   function schedGo(c) { return g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()'; }
   function nextBand(c, one) {
     var t = T(function () { return nextTxt(c); }, '') || '';
-    /* 판 X745 — 첫 화면 한 장(one)에서는 「📅 일정 잡기」 · 「✍️ 기록」 을 안 세웁니다(바로 위 📅 · 바로 밑 기록 한 칸과 같은 일). 오늘 약속의 💬 확인 카톡만 */
+    /* 판 X748 — 첫 화면 한 장(one)에서는 「📅 일정 잡기」 · 「✍️ 기록」 을 안 세웁니다(바로 위 📅 · 바로 밑 기록 한 칸과 같은 일). 오늘 약속의 💬 확인 카톡만 */
     if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
       (one ? '' : '<button type="button" onclick="' + schedGo(c) + '">📅 일정 잡기</button>') + '</div>';
     var td = /^오늘 .* 약속/.test(t);
@@ -777,7 +777,7 @@
       return '<button type="button" class="li" onclick="' + r[3] + '"><div class="tile">' + r[0] + '</div><div class="tx"><div class="t1">' + r[1] + '</div><div class="t2">' + r[2] + '</div></div><span class="ar">›</span></button>';
     }).join('') + '</div>';
   }
-  /* ══ 🪪 판 X745 — <b>첫 화면 한 장</b> (고객 창 하나 2판 · 계획 X744 의 A 판) ══════════════════════
+  /* ══ 🪪 판 X748 — <b>첫 화면 한 장</b> (고객 창 하나 2판 · 계획 X744 의 A 판) ══════════════════════
      사장님 말씀 (2026-12-05) 「고객 창을 "하나로" 만들어서 "간소화" 하고 꾸준히 관리할수 있도록」 → 「추천으로 해」(A 한 장 + 접기).
      ⚠ 재어 보니 첫 탭이 폰 화면 3.5장(2,984px) · 보이는 누를 것 88(견본에 따라 57~88) 이었습니다 — 단계 여섯 칸 · 아는 것 아홉 칸의
        「＋ 적기」 · 권할 것 · 여정 · 보낼 말 · 기록 · 더 보기 넷에, 그 밑으로 연락 탭(기록 한 칸 · 할 일 · 기록 전체)이 또 섰습니다.
@@ -785,7 +785,7 @@
        (🔎 이분 자세히 · 📂 더 보기) 입니다. 접힌 칸은 누르면 <b>그 자리에서</b> 펴집니다(화면을 안 옮김).
      ★ 칸은 <b>하나도 안 지웠습니다</b> — 단계 · 지금 상황 · 권할 것 · 여정 · 보낼 말 · 아는 것 · 보험은 「이분 자세히」 안에,
        고치기 줄 · 탭 넷 · 「↩ 예전 화면」 은 「더 보기」 안에 그대로 그려집니다(같은 함수 · 같은 단추).
-     ★ 기록 한 칸은 <b>있던 길</b>(cuwLog → cshMark 의 CSH_RES 표)로 적습니다 — 저장 코드 0줄. 날짜는 규칙이 먼저 정하고 cshMark 가 「다음엔 언제?」 를 묻습니다(판 X747). */
+     ★ 기록 한 칸은 <b>있던 길</b>(cuwLog → cshMark 의 CSH_RES 표)로 적습니다 — 저장 코드 0줄. 날짜는 규칙이 먼저 정하고 cshMark 가 「다음엔 언제?」 를 묻습니다(판 X749). */
   function rec1Html(c) {
     var R = T(function () { return g.CSH_RES; }, []) || [];
     if (!R.length) return '';
@@ -814,7 +814,7 @@
     var w = el('cusWin'); if (w) w.classList.add('cv2-talk');
     T(function () { var tk = w.querySelector('[data-cus-tab~="talk"]'); if (tk) tk.scrollIntoView({ block: 'start' }); return 1; }, 0);
   }
-  /* 판 X745 — 첫 화면의 ✍️ 단추 · 「＋ 기록 남기기」 는 기록 한 칸이 맡지만, 결과 없이 적는 기록(카톡 · 만남)
+  /* 판 X748 — 첫 화면의 ✍️ 단추 · 「＋ 기록 남기기」 는 기록 한 칸이 맡지만, 결과 없이 적는 기록(카톡 · 만남)
      시트는 「더 보기」 맨 위에 그대로 둡니다 — 칸이 하나도 안 사라지게 */
   var LOGLI = '<button type="button" class="li" onclick="cusV2Log()"><div class="tile">✍️</div><div class="tx"><div class="t1">기록 남기기</div><div class="t2">카톡 · 만남 · 결과 없이 한 줄</div></div><span class="ar">›</span></button>';
   function inner(c) {
@@ -887,11 +887,11 @@
 
   /* ── 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList) ─────────────────── */
   var CL = { n: 60 };
-  /* 📅 판 X748 — <b>명단 하나 · 다음 연락일 차례</b> (고객 창 하나 4판 · 사장님 말씀 2026-12-06 「메인 홈에서 고객 들어가면,
+  /* 📅 판 X750 — <b>명단 하나 · 다음 연락일 차례</b> (고객 창 하나 4판 · 사장님 말씀 2026-12-06 「메인 홈에서 고객 들어가면,
      복잡하게 분류 안되고, 딱 … 고객 일괄로 합쳐져서」 → 「응 진행해」).
      여태 위에 칩 넷(오늘 · 영업 · 관리 · 전체)이 있고 「영업」 을 누르면 단계 칩이 또 섰습니다(판 X607). 칩을 걷고
      <b>한 줄로</b> 세웁니다 — 위에서부터 연락하시면 됩니다. 묶음은 거르개가 아니라 <b>머리글</b>이라 누를 것이 없습니다.
-     ★ 날짜는 <b>nxOf 한 곳</b>이 정합니다 — 고객은 다음 할 일(cusNxOf · 판 X747)과 약속(next_appt) 중 이른 것,
+     ★ 날짜는 <b>nxOf 한 곳</b>이 정합니다 — 고객은 다음 할 일(cusNxOf · 판 X749)과 약속(next_appt) 중 이른 것,
        배정 줄은 약속(appt). 줄 오른쪽 「D-n · n일 지남」(clNext)도 같은 날을 읽습니다 (5번).
      ★ 「오늘」 에는 <b>홈 오늘 목록(cliFToday = hmSteps)에 든 분</b>도 섭니다 — 홈에 뜬 분이 명단에선 다른 데 있으면
        두 화면이 다른 말을 합니다 (0-1번). 밀린 분은 밀림이 먼저입니다.
@@ -1118,12 +1118,12 @@
   g.cusV2LogPut = logPut;
   g.cusV2ListPage = listPage;
   g.cusV2ListPaint = listPaint;
-  g.cusV2ListGrp = grpOf;   /* 판 X748 — 묶음을 정하는 한 곳(점검용) */
+  g.cusV2ListGrp = grpOf;   /* 판 X750 — 묶음을 정하는 한 곳(점검용) */
   g.cusV2ListNx = nxOf;
   g.cusV2ListNext = clNext;
   g.cusV2Tab = tabGo;
-  g.cusV2Res = rec;       /* 판 X745 — 첫 화면 기록 한 칸 */
-  g.cusV2Talk = talk;    /* 판 X745 — 연락 기록 전체 펴기 */
+  g.cusV2Res = rec;       /* 판 X748 — 첫 화면 기록 한 칸 */
+  g.cusV2Talk = talk;    /* 판 X748 — 연락 기록 전체 펴기 */
   g.cusV2Split = split;
   g.cusV2ListMore = listMore;
   g.cusV2ListUse = listUse;

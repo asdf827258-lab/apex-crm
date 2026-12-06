@@ -50,7 +50,7 @@ const VPS = [{ n: 'PC 1440×900', w: 1440, h: 900 }, { n: '갤탭 가로 1280×8
 
   /* [1] 발표 무대 자리 */
   const stage = async (vp) => {
-    const ctx = await ctxOf(vp); await route(ctx); const pg = await ctx.newPage(); const fr = await frameOf(pg);
+    const ctx = await ctxOf(vp); await route(ctx); const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */ const fr = await frameOf(pg);
     /* 견본 자료 — 앱이 스스로 넣는 예시 고객이다. 실제 고객이 아니다 */
     await fr.evaluate(() => { localStorage.clear(); doSample(); S.deck = true; go('show'); });
     await pg.waitForTimeout(300);
@@ -80,7 +80,7 @@ const VPS = [{ n: 'PC 1440×900', w: 1440, h: 900 }, { n: '갤탭 가로 1280×8
   const mob = async (expectPop) => {
     const ctx = await ctxOf(VPS[1], UA); await route(ctx);
     await ctx.addInitScript(() => { if (window.top === window && !document.getElementById('baFrame')) { window.__printed = 0; window.print = function () { window.__printed++; }; } });
-    const pg = await ctx.newPage(); const fr = await frameOf(pg);
+    const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */ const fr = await frameOf(pg);
     await fr.evaluate(() => { localStorage.clear(); doSample(); S.deck = true; go('show'); window.__raw = 0; BA_PRINT_RAW = function () { window.__raw++; }; });
     await pg.waitForTimeout(300);
     /* ⚠⚠ 판 X719 — 이 줄은 단추를 <b>「🖨 또는 📄 로 시작하는 글」</b> 으로 찾았습니다.
@@ -138,7 +138,7 @@ const VPS = [{ n: 'PC 1440×900', w: 1440, h: 900 }, { n: '갤탭 가로 1280×8
   /* [3] PC 는 그대로 */
   head('[3] PC 는 그대로 — 그 자리에서 인쇄');
   {
-    const ctx = await ctxOf(VPS[0]); await route(ctx); const pg = await ctx.newPage(); const fr = await frameOf(pg);
+    const ctx = await ctxOf(VPS[0]); await route(ctx); const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */ const fr = await frameOf(pg);
     await fr.evaluate(() => { localStorage.clear(); doSample(); window.__raw = 0; BA_PRINT_RAW = function () { window.__raw++; }; });
     let popped = 0; ctx.on('page', () => popped++);
     await fr.evaluate(() => baPrintLand()); await pg.waitForTimeout(500);

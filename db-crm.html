@@ -139,7 +139,7 @@
     /* 🙋 내 고객 — 거르개 칩 (mine*) */
     .mine-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     #mineNote{line-height:1.7;margin-top:2px}
-    /* 📅 판 X748 — 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠 */
+    /* 📅 판 X750 — 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠 */
     .mine-app{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--t-bg-2,var(--bg));color:var(--navy);font-weight:700}
     /* 단계 길 — 폰에서는 옆으로 밀어 봅니다. 칸은 손가락으로 누를 만한 크기(44px) */
     .sg-rail{margin:0 0 13px}
@@ -2511,7 +2511,7 @@ function renderMine(){
       :pool.some(v=>v&&String(v).replace(/\s/g,"").includes(q.replace(/\s/g,"")));
   });
   const pairs=all.filter(r=>r.pair).length;
-  /* 📅 판 X748 — 앱 안이면 <b>매일 보는 명단은 앱 「👥 고객」 하나</b>라고 먼저 말합니다(다음 연락일 차례 · 고객 365일 분과
+  /* 📅 판 X750 — 앱 안이면 <b>매일 보는 명단은 앱 「👥 고객」 하나</b>라고 먼저 말합니다(다음 연락일 차례 · 고객 365일 분과
      CRM 분이 한 줄 · 사장님 말씀 2026-12-06 「복잡하게 분류 안되고 딱 … 일괄로 합쳐져서」). 이 표는 지우지 않습니다 —
      「🔗 잇기」 · 「365 로 넘기기」 는 여기에만 있는 정리 도구입니다 (6번 · 길을 지우지 않음). */
   const appBand=mineApp()?`<div class="mine-app">📅 <b>매일 보는 명단은 앱 「👥 고객」 하나</b>입니다 — 다음 연락일 차례(밀림 · 오늘 · 이번 주)로 섭니다. 여기는 🔗 잇기 · 365 로 넘기기 같은 <b>정리용</b>입니다. <button type="button" class="btn btn-primary btn-sm" onclick="mineOld()">👥 고객 명단으로</button></div>`:"";

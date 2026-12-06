@@ -15,7 +15,7 @@
      3. ★ <b>사장님께 날짜를 고르게 하지 않는가</b> — 결과 층에 날짜 칸이 없다
      4. ★★ <b>새 저장 코드를 안 짰는가</b> (S04) — cshMark 가 서버를 직접
         부르지 않고 hdbCall·hdbTo·cusNxRule·ccMark 를 부르는가
-        (판 X747 — 다음 날짜는 cmNextSave 대신 cusNxRule → cusNxPut 이 맡습니다. cmNextSave 는
+        (판 X749 — 다음 날짜는 cmNextSave 대신 cusNxRule → cusNxPut 이 맡습니다. cmNextSave 는
          할 일이 없는 분이면 아무것도 안 남기고, 밀린 줄 위에 새 줄을 쌓았습니다 · check-nextday)
      5. 말을 <b>새로 쓰지 않고</b> apex-stage 에서 읽는가 (5번)
      6. 「다음에」 는 calls 표에 <b>안 담는가</b> — 그 표에 없는 칸을
@@ -137,7 +137,7 @@ const WANT = [
       const log = { key: w[0], call: null, to: null, due: '', mark: 0, direct0: direct };
       window.hdbCall = function (id, res) { log.call = res; };
       window.hdbTo = function (id, to) { log.to = to; };
-      window.cusNxPut = function (id, due) { log.due = due; return true; };   /* 판 X747 — 다음 날을 담는 한 곳 */
+      window.cusNxPut = function (id, due) { log.due = due; return true; };   /* 판 X749 — 다음 날을 담는 한 곳 */
       window.cusNxAsk = function () {};
       window.ccMark = function () { log.mark++; };
       CSH.id = 'c1'; CSH.dbid = 'd1';
@@ -193,7 +193,7 @@ const WANT = [
     is(g.mark === 1, '  ' + w[0] + ' — 접촉 기록을 <b>한 번</b> 남긴다 (ccMark ' + g.mark + '번)');
   });
 
-  console.log('\n[3] ★ 날짜는 규칙이 먼저 정한다 — 결과 층에 날짜 칸이 없다 (판 X747 부터 「다음엔 언제?」 는 저장 뒤 따로 묻습니다 · check-nextday)');
+  console.log('\n[3] ★ 날짜는 규칙이 먼저 정한다 — 결과 층에 날짜 칸이 없다 (판 X749 부터 「다음엔 언제?」 는 저장 뒤 따로 묻습니다 · check-nextday)');
   is(R.resBtns === 5, '  결과 단추가 <b>다섯</b>이다 — ' + R.resBtns + '개');
   is(R.dateInThird === 0, '  결과 층에 <b>날짜 칸이 없다</b> — ' + R.dateInThird + '개');
 

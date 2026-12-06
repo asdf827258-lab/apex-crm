@@ -287,7 +287,7 @@ function 잣대(){
 (async()=>{
   await new Promise(r=>srv.listen(PORT,r));
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport:{width:390,height:844}, timezoneId:CLK.TZ });
+  const ctx = await b.newContext({ viewport:{width:390,height:844}, timezoneId:CLK.TZ }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ <b>시계를 박습니다</b> (판 X148 에서 보탬) — 팀 허브·데일리·체크판은
      「오늘」 에 따라 글자 자리가 바뀝니다. 안 박았더니 같은 코드가 한국
      23:13 에는 1462 로 초록, 자정을 넘긴 00:15 에는 1463 으로 빨간불이었습니다
@@ -299,7 +299,7 @@ function 잣대(){
     if(u.indexOf('127.0.0.1:'+PORT)>=0)return rt.continue();
     return rt.fulfill({status:200,contentType:'application/javascript',body:''}); });
   const errs=[];
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   pg.on('pageerror',e=>errs.push(String(e).slice(0,110)));
   await pg.addInitScript(STUB); await pg.addInitScript(잣대);
   await pg.goto('http://127.0.0.1:'+PORT+'/app/index.html#home',{waitUntil:'domcontentloaded',timeout:90000});
@@ -363,7 +363,7 @@ function 잣대(){
   for(const f of Object.keys(BASE_SOLO)){
     const B = BASE_SOLO[f];
     if(!fs.existsSync(path.join(ROOT,f))){ is(false,B.nm+' — 파일이 없습니다 ('+f+')'); continue; }
-    const p2 = await ctx.newPage();
+    const p2 = await ctx.newPage(); await p2.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     p2.on('pageerror',e=>errs.push(B.nm+': '+String(e).slice(0,90)));
     await p2.addInitScript(STUB); await p2.addInitScript(잣대);
     /* 판 X506 — 보장 전·후는 네 걸음으로 나뉘어 한 걸음만 보인다. 자가 ① 칸만 재고 「다 나아졌다」 하지 않게 「한 장으로 다 보기」 로 잰다 */

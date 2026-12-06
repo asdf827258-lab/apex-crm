@@ -72,7 +72,7 @@ function box(store, opt) {
     cmOf: opt.cmThrow ? () => { throw new Error('boom'); } : () => meta,
     CM_BASE: { c1: opt.base || { by: 1981, gd: 'F', inc: 300 } },
     CUS: { db: opt.noDb ? null : { id: 'd1', stage, region: '순천', dong: '연향동', expect_premium: 150000, source: '보장분석', contract_premium: null }, calls: [] },
-    /* 판 X745 — 첫 화면 「기록 한 칸」 이 읽는 결과 표(진짜는 app/index.html 의 CSH_RES 한 곳) */
+    /* 판 X748 — 첫 화면 「기록 한 칸」 이 읽는 결과 표(진짜는 app/index.html 의 CSH_RES 한 곳) */
     CSH_RES: [['call', '통화됐어요', 3, '상담', '', ''], ['miss', '부재', 1, '부재', '부재', '']],
     oscAge: by => (by ? 2026 - by : null), cmName: c => c.name_masked, cmWhoName: () => '홍판서',
     cuwToday: () => '2026-11-20', cuwAppt: () => opt.appt || '', cuwApptDay: a => String(a).slice(0, 10), cuwApptTxt: a => a, cmNextAll: () => opt.next || [],
@@ -124,7 +124,7 @@ is(/if\(OSC\.view==='detail'&&OSC\.current\)\{ var cwh=osClientDetailHtml\(OSC\.
 
 console.log('\n[4] 칸 차례 = 시안 openCust');
 B = box({}); h = paint(B);
-/* 🪪 판 X745 — 첫 화면 한 장(계획 X744 의 A 판 · 사장님 「추천으로 해」): 이름 → 단추 → 다음 할 일 → 기록 한 칸 → 최근 기록 → 🔎 이분 자세히(단계 · 지금 상황 ·
+/* 🪪 판 X748 — 첫 화면 한 장(계획 X744 의 A 판 · 사장님 「추천으로 해」): 이름 → 단추 → 다음 할 일 → 기록 한 칸 → 최근 기록 → 🔎 이분 자세히(단계 · 지금 상황 ·
    권할 것 · 아는 것 · 보험) → 📂 더 보기. 시안 openCust 의 칸은 <b>하나도 안 빠지고</b> 접힌 칸 안에 같은 차례로 섭니다. 첫 화면 길이 · 누를 것은 check-onepage 가 실제로 잽니다 */
 const ORD = ['class="who"', 'class="qa4', 'class="nxb', 'class="rec1"', '<b>기록</b>', 'data-fd="deep"', 'class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>', 'data-fd="more"', '<b>더 보기</b>'];
 const at = ORD.map(k => h.indexOf(k));
@@ -203,7 +203,7 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   is(/<div class="nxb"><span class="e">🤝<\/span><span class="t"><small>다음 할 일<\/small><b>오늘 [^<]*약속<\/b><\/span><button type="button" onclick="[^"]+">💬 확인 카톡<\/button><\/div>/.test(h8),
     '② 다음 할 일 띠 — 오늘 약속이면 「💬 확인 카톡」 (요약 「지금 할 일」 과 같은 자)');
   let h9 = paint(box({}, { next: [{ what: '증권 전달', due: '2026-11-19' }] }));
-  /* 판 X745 — 첫 화면 한 장에서는 띠의 「✍️ 기록」 · 「📅 일정 잡기」 를 안 세웁니다(바로 밑 기록 한 칸 · 바로 위 📅 와 같은 일). 그 둘은 「고치기」 화면 띠에 그대로 */
+  /* 판 X748 — 첫 화면 한 장에서는 띠의 「✍️ 기록」 · 「📅 일정 잡기」 를 안 세웁니다(바로 밑 기록 한 칸 · 바로 위 📅 와 같은 일). 그 둘은 「고치기」 화면 띠에 그대로 */
   is(/<b>기한 지남 · 증권 전달<\/b><\/span><\/div>/.test(h9) && /class="rec1"[\s\S]*?data-res=/.test(h9), '② 할 일이면 띠는 글만 · 적는 것은 바로 밑 「기록 한 칸」');
   let h10 = paint(box({}, {}));
   is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요/.test(h10) && !/📅 일정 잡기/.test(h10.slice(0, h10.indexOf('class="rec1"'))) && /📅<span>일정<\/span>/.test(h10), '② 할 일 · 약속이 없으면 「아직 잡힌 게 없어요」(지어내지 않음) · 잡기는 바로 위 📅');
@@ -299,7 +299,7 @@ console.log('\n[12] ✍️ 지금 상황 · 걱정 · 기록 시트 (판 X513 ·
   let B2 = box({}); let h2 = paint(B2);
   const fdm = h2.slice(h2.indexOf('data-fd="more"'));
   is(/onclick="cusV2Care\(\)">바꾸기/.test(h2) && /class="li" onclick="cusV2Log\(\)"><div class="tile">✍️/.test(fdm) && /class="rec1"[\s\S]*data-res=/.test(h2) && !/cuwWrite\(\)/.test(h2) && !/cusV2Jump\(\\?'cmCare/.test(h2),
-    '상황 「바꾸기」 · ✍️ 기록 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감) — 판 X745 부터 첫 화면은 「기록 한 칸」, 결과 없는 기록 시트는 📂 더 보기 맨 위');
+    '상황 「바꾸기」 · ✍️ 기록 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감) — 판 X748 부터 첫 화면은 「기록 한 칸」, 결과 없는 기록 시트는 📂 더 보기 맨 위');
   B2.g.cusV2Tab('edit'); B2.flush(); const h2e = B2.els.cv2Box.innerHTML; B2.g.cusV2Tab('look'); B2.flush();
   is(/onclick="cusV2Log\(\)">✍️/.test(h2e), '「고치기」 화면에는 ✍️ 기록 단추가 예전처럼');
   B2.g.cusV2Care(); B2.flush(); let ss = B2.els.cv2Sheet.innerHTML;
@@ -376,10 +376,10 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
   is(/고객 365일 · 예전 목록/.test(pg) && /오늘의 미션 · 4년 유지관리/.test(pg), '예전 고객 365일(미션 · 4년 유지관리 · 달력 · 거르개)로 가는 줄 — 지운 것 없음');
   is(L.g.cusV2ListPaint(ROWS, '') === true, '새 틀이 서 있으면 목록을 그리고 true(osRenderList 는 거기서 멈춤)');
   let lh = L.els.oscList.innerHTML;
-  /* 📅 판 X748 — 칩 넷(판 X607 오늘 · 영업 · 관리 · 전체)과 단계 칩을 걷고 <b>다음 연락일 차례 한 줄</b>. 묶음은 머리글이라 누를 것 없음 */
+  /* 📅 판 X750 — 칩 넷(판 X607 오늘 · 영업 · 관리 · 전체)과 단계 칩을 걷고 <b>다음 연락일 차례 한 줄</b>. 묶음은 머리글이라 누를 것 없음 */
   is(!/fchip|cusV2ListF|class="chips/.test(lh) && typeof L.g.cusV2ListF === 'undefined' && /<div class="gh none" data-grp="none"><b>날짜 없음<\/b><small>4명<\/small><\/div>/.test(lh) &&
      /「📅 다음엔 언제\?」 로 날짜를 잡으면 위로 올라가요/.test(lh) && !/data-grp="late"/.test(lh),
-    '칩이 없다(판 X748) — 날짜를 모르는 분은 지어 넣지 않고 「날짜 없음 4명」 + 잡는 길 한 줄 · 빈 묶음은 안 세움');
+    '칩이 없다(판 X750) — 날짜를 모르는 분은 지어 넣지 않고 「날짜 없음 4명」 + 잡는 길 한 줄 · 빈 묶음은 안 세움');
   /* 판 X607 — 다음 할 일 한 줄 · 언제 · 「오늘」 칩 (있던 칸만 읽음) */
   {
     const g0 = { t: L.g.cuwToday, d: L.g.cuwApptDay, x: L.g.cuwApptTxt, n: L.g.cmNextAll };
