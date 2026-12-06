@@ -20314,7 +20314,9 @@ function mcalItems(){
   for(i=0;i<D.length;i++){
     var r=D[i];if(!r||!r.appt)continue;
     var ds=(''+r.appt).slice(0,10);if(ds<TD)continue;
-    (out[ds]=out[ds]||[]).push({k:'appt',t:(r.name||'고객'),who:r.who||'',
+    /* ✏️ 판 X740 — db: 그분 배정 줄 번호. 오늘 약속 카드 이름 → DB 통합 CRM 그분 창(crmSoloOpen)에 씁니다.
+       id 가 아니라 따로 둡니다 — id 를 채우면 홈의 「한 사람 한 번」 거름(hmSteps)이 달라집니다. */
+    (out[ds]=out[ds]||[]).push({k:'appt',t:(r.name||'고객'),who:r.who||'',db:r.id||'',
       s:(''+r.appt).slice(11,16)+(r.region?(' · '+r.region):'')});
   }
   /* <b>내가 직접 넣은 일정</b>도 같은 달력에 찍습니다. 이미 잡아 둔 시간이라
@@ -22899,8 +22901,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-06 16:30';
-var APP_BUILD_NOTE="📚 <b>교재 열세 권 모두 「⛶ 발표 모드」 — 전체 화면에 한 장씩, TA 교과서는 실제 통화를 틀며 좋았던 순간마다 멈춥니다</b>(판 X760 · 사장님 말씀 12-06 「TA 녹음본을 토대로 틀어줘서, 어떤 부분이 왜 좋았는지 … 전부다 발표버전으로 만들어줘 전체화면」). TA · AP · PC · CS 도 덱으로 · TA 4장 실제 통화: 전체 듣기 + 「👍 이 부분은 이렇게 좋았어요!」 9 · 좋았던 순간 9장 · 받아쓰기 부록.";
+var APP_BUILD='2026-12-06 17:45';
+var APP_BUILD_NOTE="🪪 <b>오늘 → 고객 창 → ✏️ 고치기가 폰에서 눌립니다</b>(판 X759 · X740 · 사장님 말씀 2026-12-05 「응 절대 이 부분 문제 없게하고」). 오늘에서 이름으로 고객 창을 열면 머리가 띠 높이(89px)만큼 밀려 내려와 ✏️ 고치기를 덮었습니다 — 창이 다 뜬 뒤 한 번 더 잽니다. 오늘 약속 카드 이름도 그분 고객 창으로 엽니다(예전엔 CRM 화면 전체로 넘어감). ＋ 📚 <b>교재 열세 권 모두 「⛶ 발표 모드」 — 전체 화면에 한 장씩, TA 교과서는 실제 통화를 틀며 좋았던 순간마다 멈춥니다</b>(판 X760 · 사장님 말씀 12-06 「TA 녹음본을 토대로 틀어줘서, 어떤 부분이 왜 좋았는지 … 전부다 발표버전으로 만들어줘 전체화면」). TA · AP · PC · CS 도 덱으로 · TA 4장 실제 통화: 전체 듣기 + 「👍 이 부분은 이렇게 좋았어요!」 9 · 좋았던 순간 9장 · 받아쓰기 부록.";
 
 
 
@@ -29275,7 +29277,7 @@ function hmStepsBuild(){
        여기 또 세우면 같은 것이 두 곳에 있어 한쪽을 체크해도 다른 쪽이
        안 줄어듭니다 (5번). 홈에서는 달력 칸을 누르시면 펴집니다. */
     if(x.k==='rt')continue;
-    out.push({k:x.k,id:x.id||'',my:x.my||'',t:x.t||'',s:x.s||''});
+    out.push({k:x.k,id:x.id||'',my:x.my||'',t:x.t||'',s:x.s||'',db:x.db||''});   /* db — 판 X740 · 약속 줄의 배정 번호(이름 누를 때만) */
   }
   /* ── <b>고객 상태에 맞는 오늘 할 일</b> ────────────────────────────
      미접촉·TA·AP·PC·CS·거절·부재마다 무엇을 할지는 <b>TDO 표</b>가 압니다.
@@ -83726,7 +83728,7 @@ function cusTabsPaint(){
    ⚠ 처음에 띠 높이를 <b>그냥 더해</b> 폰에서 머리가 86px 더 내려가 빈 틈이 생겼습니다 —
      점검이 창(window)을 굴려서 못 봤습니다. 이제 「띠 아래 − 굴리는 칸 위」 를 잽니다. */
 var CUS_FIT_ON=false;
-function cusHeadFit(){
+function cusHeadFit(again){
   var h=document.querySelector('#cusWin .cus-head'),n=document.getElementById('topnav'),t=0,x,cs,top0=0;
   if(!h)return;
   try{
@@ -83741,6 +83743,9 @@ function cusHeadFit(){
     }
   }catch(e){ t=0; }
   h.style.top=t+'px';
+  /* ✏️ 판 X759 — 오늘에서 이름을 눌러 열면 이 줄이 <b>오늘 화면 배치가 남은 순간</b>에 불려 굴리는 칸 위를 0 으로 잽니다 →
+     폰에서 머리가 띠 높이(89px)만큼 더 내려가 첫 칸(✏️ 고치기)을 덮었습니다(check-todaycrm 이 잡음). 배치가 끝난 뒤 한 번 더 잽니다. */
+  if(again!==1){ setTimeout(function(){ cusHeadFit(1); },0); setTimeout(function(){ cusHeadFit(1); },200); }
   if(!CUS_FIT_ON){ CUS_FIT_ON=true; try{ window.addEventListener('resize',cusHeadFit); }catch(e2){} }
 }
 function cusTab(k){
