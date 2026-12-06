@@ -29,7 +29,12 @@
      3. 장 단추마다 그 장으로 시작하는 쪽이 정말 있다
      4. 교재가 books.js 를 부르고, router 가 네 권을 연다 · 「보험 마스터」 탭이 있다
      5. 그림이 너무 크지 않다(한 장 250KB 밑) — 폰에서 받는다
-     6. 서버를 안 부른다(7번) · 글씨 13px 밑이 없다 · tnum 을 안 켠다(4-1번) */
+     6. 서버를 안 부른다(7번) · 글씨 13px 밑이 없다 · tnum 을 안 켠다(4-1번)
+
+   12-06 (판 X757) — 사장님 말씀 「6번 저축 연금 … 건강보험 이야기는 빼고 다시 · 7번도 퀄리티 ·
+   그림과 임팩트 → 뒤 설명 · 케이스 스터디를 심화과정2로」. 6권을 저축 · 연금 · 세금만으로 다시 쓰고,
+   6권에 있던 종합 설계(케이스)를 심화과정 2(BM9 케이스 스터디, 가상 고객 아홉 명)로 옮겼습니다.
+   옛 주소 #L10 · #CASE 는 BM9 로 갑니다. */
 
 const fs = require('fs'), path = require('path');
 
@@ -51,10 +56,10 @@ const ORDER = (JS.match(/var BOOK_ORDER = (\[[^\]]*\])/) || [])[1];
 is(ORDER && JSON.stringify(JSON.parse(ORDER.replace(/'/g, '"'))) === '["TA","AP","PC","CS"]', '차례가 TA → AP → PC → CS 다');
 
 const BMO = (JS.match(/var BM_ORDER = (\[[^\]]*\])/) || [])[1];
-is(BMO && JSON.stringify(JSON.parse(BMO.replace(/'/g, '"'))) === '["BM1","BM2","BM3","BM4","BM5","BM6","BM7","BM8"]', '보험 마스터 일곱 권 + 특급 심화 차례가 BM1 → BM7 → BM8 다');
+is(BMO && JSON.stringify(JSON.parse(BMO.replace(/'/g, '"'))) === '["BM1","BM2","BM3","BM4","BM5","BM6","BM7","BM8","BM9"]', '보험 마스터 일곱 권 + 심화 두 과정 차례가 BM1 → BM7 → BM8 → BM9 다');
 
 /* 일곱 권 — 덱 HTML. 목차 쪽 수 = 덱의 장 수, 진도를 알려 오는 장치가 들어 있다 */
-['BM1', 'BM2', 'BM3', 'BM4', 'BM5', 'BM6', 'BM7', 'BM8'].forEach(k => {
+['BM1', 'BM2', 'BM3', 'BM4', 'BM5', 'BM6', 'BM7', 'BM8', 'BM9'].forEach(k => {
   const b = B[k];
   if (!b) { is(false, k + ' 권이 있다'); return; }
   const f = path.join(DIR, 'books', 'bm', k + '.html');
@@ -93,8 +98,8 @@ is(/id = 'bkSub'/.test(JS) && /data-bmk="BMHOME"/.test(JS) && !/data-bmk="LV"/.t
 is(/if\(id==='BMHOME'\)\{ v\.innerHTML = bmHome\(\);/.test(HTML) && /\|\| 'BMHOME'/.test(HTML), '교재 첫 화면이 🧗 내 진도(일곱 권 계단)다');
 const OLD = (JS.match(/var BM_OLD = (\{[^}]*\})/) || [])[1];
 let om = null; try { om = JSON.parse(OLD.replace(/(\w+):/g, '"$1":').replace(/'/g, '"')); } catch (e) {}
-is(om && ['L0','L1','L2','L3','L4','L5','L6','L7','L8','L9','L10'].every(l => /^BM[1-7]$/.test(om[l])) && /BM_OLD\[id\]/.test(HTML),
-  '옛 주소 #L0~#L10 이 그 내용이 든 권으로 간다(성장판 · 로드맵 「교재 열기」)');
+is(om && ['L0','L1','L2','L3','L4','L5','L6','L7','L8','L9','L10'].every(l => /^BM[1-9]$/.test(om[l])) && om.CASE === 'BM9' && /BM_OLD\[id\]/.test(HTML),
+  '옛 주소 #L0~#L10 · #CASE 가 그 내용이 든 권으로 간다(성장판 · 로드맵 「교재 열기」 · 케이스 스터디 = 심화과정 2)');
 is(!/C\.map\(function\(c\)\{\s*return '<a href="#'\+c\.id/.test(HTML) && !/'GROW',title/.test(HTML) && !/학습 완료로 표시/.test(HTML.slice(HTML.indexOf('function buildNav'), HTML.indexOf('function buildNav') + 3000)),
   '왼쪽 메뉴에 LEVEL 목록 · 성장 경로가 없다(레벨업 지움)');
 is(/window\.bmPush = pPush/.test(HTML) && /bmOut\(\)/.test(HTML), '일곱 권 진도가 진도표(bohum_progress)로 같이 올라간다');

@@ -23,7 +23,7 @@
 <!-- 인쇄 색(print-color-adjust:exact)은 ui.css 의 @media print 한 곳에서 받습니다 (check-printall · 5번). 이 화면의 :root 값이 뒤에서 이깁니다 -->
 <link rel="stylesheet" href="../ui.css">
 <!-- 판 X726 — 색은 pb-theme.css 한 곳의 --pb-* 만 씁니다(5번). 이 덱의 옛 토큰은 아래 :root 에서 그것을 가리킵니다.
-     ★ 판 X757 — 사장님 말씀 2026-12-06 「디자인을 일치하게 해서 통일감을」: 노후게임 · 두 계산기와 같은 토스 옷(html class="pb-toss")을 입습니다. 값은 pb-theme.css :root.pb-toss 한 곳 -->
+     ★ 판 X758 — 사장님 말씀 2026-12-06 「디자인을 일치하게 해서 통일감을」: 노후게임 · 두 계산기와 같은 토스 옷(html class="pb-toss")을 입습니다. 값은 pb-theme.css :root.pb-toss 한 곳 -->
 <link rel="stylesheet" href="pb-theme.css">
 <style>
 /* ══ 판 X726 — 테마 C(아이보리 · 짙은 남색 · 금) · 움직임 없음 · 한눈에 ══════════════════════════════
@@ -235,7 +235,7 @@ let ctx = {}, isSample = !NUM.some(k => Q.has(k)) && !Q.has('silson');
 NUM.forEach(k => { const v = Q.get(k); ctx[k] = isSample ? SAMPLE[k] : (v === null || v === '' ? null : +v); });
 /* 고르신 목표(새 계산기 · 판 X724) — 아는 이름만, 누른 순서 그대로 */
 ctx.goals = isSample ? '' : (Q.get('goals') || '').split(',').filter(k => (window.APEX_FP ? APEX_FP.GOALS : []).some(g => g.k === k)).join(',');
-/* 판 X757 — 노후게임에서 고른 준비 점수(1~10)도 주소로 받습니다. 그 밖의 값은 버립니다 */
+/* 판 X758 — 노후게임에서 고른 준비 점수(1~10)도 주소로 받습니다. 그 밖의 값은 버립니다 */
 { const sc = +Q.get('score'); ctx.score = !isSample && Number.isInteger(sc) && sc >= 1 && sc <= 10 ? sc : null; }
 /* 실손 세대는 글자로 받습니다 — 아는 다섯 말만(그 밖은 「모름」 · 1번) */
 ctx.silson = isSample ? SAMPLE.silson : (['1세대','2세대','3세대','4세대','없음'].includes(Q.get('silson')) ? Q.get('silson') : null);

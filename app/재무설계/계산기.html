@@ -370,7 +370,7 @@ const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` clas
 (function(){ const Q = new URLSearchParams(location.search); Object.keys(FIELDS).forEach(k => { const v = Q.get(k); if (v !== null && v !== '' && isFinite(+v)) S.v[k] = +v; });
   if (Q.get('insPay') && S.v.spend != null) S.v.spend += +Q.get('insPay');   /* 옛 계산기는 보험료를 따로 넘깁니다 — 이 창은 생활비에 넣어 셉니다 */
   const g = (Q.get('goals') || '').split(',').filter(x => FP.GOALS.some(o => o.k === x)); S.goals = g;
-  /* 판 X757 — 노후게임에서 고른 준비 점수(1~10) · 그 밖의 값은 버립니다 */
+  /* 판 X758 — 노후게임에서 고른 준비 점수(1~10) · 그 밖의 값은 버립니다 */
   const sc = +Q.get('score'); if (Number.isInteger(sc) && sc >= 1 && sc <= 10) S.ask.score = sc; })();
 /* 10장 · 쉬운 상담과 같은 꼴의 고객 숫자 — 모름은 null */
 function ctx(){ const x = {}; Object.keys(FIELDS).forEach(k => x[k] = S.unk[k] || S.v[k] == null ? null : S.v[k]); x.goals = S.goals.join(','); x.score = S.ask.score; x.pick = S.ask.pick; return x; }
@@ -379,7 +379,7 @@ function fieldHTML(k){ const f = FIELDS[k], v = S.v[k], off = !!S.unk[k];
   return `<div class="f" data-k="${k}"><label for="i_${k}">${f.l}${f.s ? `<small>${f.s}</small>` : ''}</label>
     <div class="fi${off ? ' off' : ''}"><input id="i_${k}" type="number" inputmode="decimal" value="${v == null || off ? '' : v}" ${off ? 'disabled' : ''}><em>${f.u}</em></div>
     <button type="button" class="unk${off ? ' on' : ''}" data-unk="${k}" aria-pressed="${off}">모름</button></div>`; }
-/* 판 X757 — 노후게임이 상담의 첫 문(사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」). 게임 답이 주소로 이 창에 돌아옵니다 */
+/* 판 X758 — 노후게임이 상담의 첫 문(사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」). 게임 답이 주소로 이 창에 돌아옵니다 */
 const NG_URL = '노후게임.html';
 function goalsHTML(){ return `<a class="ng-go" href="${NG_URL}">${I3('house')}<span><b>노후 월급 짓기 — 고객과 3분 게임으로 시작</b><small>마음 지도 여섯 물음 → 맞는 길 · 재무설계 보고서 → 고른 답 그대로 이 창으로</small></span><em>→</em></a><h4>${I3('target')}마음 쓰이는 것 · 누른 순서가 처방 순서</h4><div class="goals">${FP.GOALS.map(g => { const r = S.goals.indexOf(g.k);
   return `<button type="button" class="goal${r >= 0 ? ' on' : ''}" data-goal="${g.k}"><i>${r + 1}</i>${I3(GOAL_IM[g.k]) || g.ic}<b>${g.t}</b><span>${g.d}</span></button>`; }).join('')}</div>`; }
