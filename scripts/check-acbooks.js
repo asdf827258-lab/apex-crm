@@ -34,7 +34,11 @@
    12-06 (판 X757) — 사장님 말씀 「6번 저축 연금 … 건강보험 이야기는 빼고 다시 · 7번도 퀄리티 ·
    그림과 임팩트 → 뒤 설명 · 케이스 스터디를 심화과정2로」. 6권을 저축 · 연금 · 세금만으로 다시 쓰고,
    6권에 있던 종합 설계(케이스)를 심화과정 2(BM9 케이스 스터디, 가상 고객 아홉 명)로 옮겼습니다.
-   옛 주소 #L10 · #CASE 는 BM9 로 갑니다. */
+   옛 주소 #L10 · #CASE 는 BM9 로 갑니다.
+
+   12-06 (판 X760) — 사장님 말씀 「TA 녹음본을 토대로 틀어줘서, 어떤 부분이 왜 좋았는지 … 전부다 발표버전으로 만들어줘
+   전체화면 다 정리해서」. TA · AP · PC · CS 네 권도 그림(webp)이 아니라 덱 HTML(books/bm/TA.html …)이고, 모든 권에
+   「⛶ 발표 모드」(덱 틀 전체 화면 + 한 장씩)가 있습니다. TA 덱은 실제 통화 삐 처리본(ta_call.m4a)을 틉니다. */
 
 const fs = require('fs'), path = require('path');
 
@@ -45,7 +49,7 @@ const DIR = 'app/보험아카데미';
 const JS = fs.readFileSync(path.join(DIR, 'books.js'), 'utf8');
 const HTML = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 
-console.log('교재 탭 — 보험 마스터 일곱 권 · TA · AP · PC · CS (판 X737)');
+console.log('교재 탭 — 보험 마스터 아홉 권 · TA · AP · PC · CS 모두 덱 · 발표 모드 (판 X737 · X760)');
 
 let B = null;
 try { B = JSON.parse(JS.match(/var BOOKS = (\{[\s\S]*?\});\nvar BOOK_ORDER/)[1]); } catch (e) { B = null; }
@@ -76,20 +80,29 @@ is(BMO && JSON.stringify(JSON.parse(BMO.replace(/'/g, '"'))) === '["BM1","BM2","
 is(fs.existsSync(path.join(DIR, 'books', 'bm', 'APEX_lockup_navy.png')), '덱 바닥 로고 그림이 같이 있다(books/bm/APEX_lockup_navy.png)');
 is(!fs.existsSync(path.join(DIR, 'books', 'bm1')), '옛 여섯 권 그림 폴더(books/bm1 …)는 지웠다 — 두 곳에 두지 않기(5번)');
 
+/* 실전 교과서 네 권 — 12-06 부터 덱 HTML (그림 폴더는 지움 · 두 곳에 두지 않기 5번) */
 ['TA', 'AP', 'PC', 'CS'].forEach(k => {
   const b = B[k];
   if (!b) { is(false, k + ' 권이 있다'); return; }
-  const dir = path.join(DIR, 'books', b.dir);
-  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.webp$/.test(f)).sort() : [];
-  is(files.length === b.s.length, k + ' — 목차 ' + b.s.length + '쪽 = 그림 ' + files.length + '장');
-  const gap = files.findIndex((f, i) => f !== String(i + 1).padStart(3, '0') + '.webp');
-  is(gap === -1, k + ' — 001 부터 빈 번호 없이 이어진다' + (gap === -1 ? '' : ' (' + files[gap] + ' 자리)'));
-  const big = files.filter(f => fs.statSync(path.join(dir, f)).size > 250 * 1024);
-  is(big.length === 0, k + ' — 한 장 250KB 밑' + (big.length ? ' (' + big.join(', ') + ')' : ''));
+  const f = path.join(DIR, 'books', 'bm', k + '.html');
+  const h = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  const n = (h.match(/<section class="s[ "]/g) || []).length;
+  is(!!h && n === b.s.length, k + ' — 목차 ' + b.s.length + '쪽 = 덱 ' + n + '장');
+  is(/apexBmProg/.test(h) && /apexBmPresent/.test(h), k + ' — 덱이 진도를 알려 오고 발표 모드를 받는다');
+  is(/name="robots" content="noindex"/.test(h), k + ' — 검색에 안 잡힌다(noindex)');
+  is(h.length < 1.6 * 1024 * 1024, k + ' — 덱 1.6MB 밑 (' + Math.round(h.length / 1024) + 'KB)');
   const miss = b.ch.filter((c, j) => !b.s.some(r => r[0] === j + 1));
   is(miss.length === 0, k + ' — 장 단추 ' + b.ch.length + '개가 다 제 쪽이 있다' + (miss.length ? ' (없음: ' + miss.join(', ') + ')' : ''));
-  is(b.s.every(r => typeof r[1] === 'string' && r[1].trim()), k + ' — 쪽마다 제목이 있다(그림 설명으로 씀)');
+  is(b.s.every(r => typeof r[1] === 'string' && r[1].trim()), k + ' — 쪽마다 제목이 있다');
+  is(!fs.existsSync(path.join(DIR, 'books', k.toLowerCase())), k + ' — 옛 그림 폴더(books/' + k.toLowerCase() + ')는 지웠다');
 });
+{
+  const ta = fs.readFileSync(path.join(DIR, 'books', 'bm', 'TA.html'), 'utf8');
+  const au = path.join(DIR, 'books', 'bm', 'ta_call.m4a');
+  is(/ta_call\.m4a/.test(ta) && fs.existsSync(au) && fs.statSync(au).size < 4 * 1024 * 1024, 'TA — 실제 통화(삐 처리본 ta_call.m4a)를 틀고 좋았던 순간에 멈춘다');
+  is(!/김미라|정찬|전주|메가커피/.test(ta), 'TA — 화면에 고객 실명 · 지점장 이름 · 지역 · 장소명이 없다');
+}
+is(/data-bkshow/.test(JS) && /requestFullscreen/.test(JS) && /allowfullscreen/.test(JS) && /apexBmPresent/.test(JS), '모든 권에 ⛶ 발표 모드(덱 틀 전체 화면 + 한 장씩)가 있다');
 
 is(/<script src="books\.js\?v=\d+[a-z]?"><\/script>/.test(HTML), '교재가 books.js 를 부른다(?v= 붙음)');
 is(/else if\(window\.BOOKS && BOOKS\[bkSplit\(id\)\.k\]\)\{ v\.innerHTML = bkView\(id\); \}/.test(HTML), 'router 가 #TA · #BM3 · #BM3-12(그 장) 를 연다');
