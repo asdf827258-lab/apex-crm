@@ -2970,9 +2970,6 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
       <!-- 🆕 새 재무설계 계산기 (판 X724) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
            목표 → 진단 → 처방 → 실행 네 걸음 한 창(재무설계/계산기.html). 이 계산기의 숫자를 그대로 들고 갑니다(ncUrl · 주소 · 서버 안 거침).
            옛 창은 지우지 않습니다 — 보시고 정하시면 바꿔 끼웁니다. 여는 자는 apexOpenModal 하나(5번) -->
-      <!-- 🏠 노후 월급 짓기 (판 X757) — 사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」. 마음 지도 여섯 물음 → 맞는 길 · 재무설계 보고서.
-           고른 답은 게임 안에서 새 계산기 · 10장으로 주소로 이어집니다. 여는 자는 apexOpenModal 하나(5번) -->
-      <button type="button" class="dkm-btn nc-btn ng-btn" id="ngBtn" onclick="ngOpen()" title="노후 월급 짓기 — 고객과 3분 게임(마음 지도 · 맞는 길 · 재무설계 보고서)">🏠 노후 월급 짓기</button>
       <button type="button" class="dkm-btn nc-btn" id="ncBtn" onclick="ncOpen()" title="새 재무설계 계산기 — 목표 · 진단 · 처방 · 실행 네 걸음 (이 계산기의 숫자를 그대로 들고 갑니다)">🆕 새 계산기</button>
       <button type="button" class="dkm-btn ez-btn" id="ezBtn" onclick="ezOpen()" title="쉬운 상담 — 목표 · 퀴즈 · 처방 · 진단서 14장 (이 계산기의 칸을 읽고 답을 같은 칸에 적습니다)">🧩 쉬운 상담</button>
       <!-- 판 X723 — 「발표 덱」 이라 부르지 않고 안의 내용을 메뉴(STEP 4 「보여 줄 자료」)에 풀었습니다. 폰은 메뉴가 접혀 있어(판 X254)
@@ -10964,9 +10961,6 @@ function ezDeckUrl(){
 }
 /* 🆕 새 계산기 (판 X724) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
 var NC_URL='재무설계/계산기.html';
-/* 🏠 노후 월급 짓기 (판 X757) — 게임은 계산기 숫자를 받지 않습니다(고객이 큰 틀로 고름). 끝에서 고른 답을 새 계산기로 넘깁니다 */
-var NG_URL='재무설계/노후게임.html';
-function ngOpen(){ apexOpenModal(NG_URL); }
 function ncUrl(){ var u=ezDeckUrl(), i=u.indexOf('?'); var q=(i<0?'':u.slice(i+1)).split('&').filter(function(x){ return x&&!/^grp=/.test(x); }); return NC_URL+(q.length?'?'+q.join('&'):''); }
 function ncOpen(){ apexOpenModal(ncUrl());
   /* 판 X700 — 닫으면 옛 계산기(전체 도구)가 그 아래 그대로 있습니다. 닫기 단추가 그것을 말합니다 */

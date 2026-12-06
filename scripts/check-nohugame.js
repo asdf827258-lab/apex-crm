@@ -13,7 +13,7 @@
      [5] 핸들링 카드는 설계사 화면에만 — 고객 결과 · 보고서 · 카톡 글 · 인쇄에 안 나온다
      [6] 카톡 코드 왕복 — 보낸 글을 붙여 넣으면 같은 길 · 모르는 값은 버린다
      [7] 이어 가기 — 「숫자로 이어 보기」 를 누르면 새 계산기에 목표 · 은퇴 나이 · 걱정 · 점수가 그대로 서고, 10장(상담덱)도 그 값으로 선다
-     [8] 문 — 새 계산기 1단계 맨 위 · 옛 계산기 위 띠에서 게임이 열린다
+     [8] 문 — 새 계산기 1단계 맨 위에서 게임이 열린다(앱 메뉴의 첫 화면이 새 계산기 · 옛 계산기 위 띠는 신입 단추 열둘 때문에 안 늘림)
    ⚠ 바깥을 한 번도 안 부릅니다(file:// 만). */
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
@@ -135,7 +135,7 @@ is(!/<input\b/.test(NG), '[3] 숫자를 적는 칸이 없다 — 고르기만(�
   const p6 = await open('file://' + path.join(ROOT, 'app/재무설계/계산기.html'), { width: 1366, height: 900 });
   const door = await p6.evaluate(() => { const a = document.querySelector('.pane.on a.ng-go'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), top: r.top, vis: r.width > 0 && r.height > 0 }; });
   is(door && door.href === '노후게임.html' && door.vis && door.top < 900, '새 계산기 1단계 첫 화면에 게임 문이 보인다');
-  is(/id="ngBtn"[^>]*onclick="ngOpen\(\)"/.test(FIN) && /var NG_URL='재무설계\/노후게임\.html'/.test(FIN) && /function ngOpen\(\)\{ apexOpenModal\(NG_URL\); \}/.test(FIN), '옛 계산기 위 띠에도 문(여는 자는 apexOpenModal 하나)');
+  /* 옛 계산기 위 띠에는 문을 안 답니다 — 빈 첫 화면 단추 열둘(check-rookie)을 넘기 때문. 앱 메뉴로 들어오면 첫 화면이 새 계산기(start=nc · check-ncdefault)라 이 문이 곧 첫 문입니다 */
 
   is(errs.length === 0, '화면 오류 0 ' + (errs.length ? JSON.stringify(errs.slice(0, 3)) : ''));
   await b.close();
