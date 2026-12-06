@@ -176,57 +176,58 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:23px;marg
 .sec5.big>div>b{font-size:24px}.sec5.big>div>p{font-size:18px}.sec5.big>div>em{font-size:18px}
 
 
-/* 보험 마스터 심화과정 2 — 케이스 스터디 (12-06) · 이 덱에만 · 클래스는 b9- 접두어 */
-/* 누구 · 증권: 사람 카드 + 증권 + 사실 */
-.b9-who{display:grid;grid-template-columns:230px 1fr 410px;gap:22px;align-items:start;margin-top:18px}
+/* 보험 마스터 심화과정 2 — 케이스 스터디 (12-06 새 흐름: 돈 먼저 → 보험은 맨 뒤) · 이 덱에만 · 클래스는 b9- 접두어 */
+/* 사람 카드 */
 .b9-p{background:#fff;border-radius:20px;padding:14px 12px 16px;text-align:center;box-shadow:0 10px 26px rgba(30,40,80,.09)}
-.b9-p img{width:100%;height:220px;object-fit:contain;display:block}
-.b9-p .two{display:flex;gap:4px}.b9-p .two img{width:50%;height:200px}
-.b9-p i.emo{font-style:normal;display:block;font-size:150px;line-height:220px}
-.b9-p b{display:block;font-size:22px;font-weight:900;margin-top:8px;line-height:1.25}
-.b9-p small{display:block;font-size:16px;color:#6b6b6b;font-weight:700;line-height:1.4;margin-top:4px}
-.b9-pol .pr{padding:8px 18px;font-size:18px}
-.b9-pol .pr b{font-size:17px;white-space:nowrap}
+.b9-p img{width:100%;height:210px;object-fit:contain;display:block}
+.b9-p .two{display:flex;gap:4px}.b9-p .two img{width:50%;height:190px}
+.b9-p b{display:block;font-size:21px;font-weight:900;margin-top:8px;line-height:1.25}
+.b9-p small{display:block;font-size:15.5px;color:#6b6b6b;font-weight:700;line-height:1.4;margin-top:4px}
+/* 사실 칸 */
 .b9-fx{display:flex;flex-direction:column;gap:10px}
-.b9-fx>div{background:#fff;border-radius:14px;padding:10px 14px 10px 54px;position:relative;font-size:18px;line-height:1.4;font-weight:700;box-shadow:0 6px 18px rgba(30,40,80,.07)}
-.b9-fx>div>i{font-style:normal;position:absolute;left:14px;top:9px;font-size:26px}
-.b9-who .vx-big{min-height:0;padding:30px 34px}
-.b9-who .vx-big b{font-size:150px}
-.b9-who.w3{grid-template-columns:220px 430px 1fr}
-/* 담보 지도 ○ △ ✕ */
-.b9-map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
-.b9-map>div{background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.3;color:#555;box-shadow:0 6px 16px rgba(30,40,80,.07);border-left:8px solid #e0453b}
-.b9-map>div.t{border-left-color:#d4a514;background:#fffaf0}
-.b9-map>div.o{border-left-color:#2f6bff}
-.b9-map b{display:block;font-size:19px;color:#0a1f5c;margin-bottom:2px}
-.b9-map b i{font-style:normal;margin-right:6px;color:#e0453b}
-.b9-map .t b i{color:#b07a12}.b9-map .o b i{color:#2f6bff}
-/* 방법 — 담보 지도 칸 */
-.b9-key{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:22px}
-.b9-key>div{background:#fff;border-radius:18px;padding:0 0 12px;box-shadow:0 8px 22px rgba(30,40,80,.08);overflow:hidden}
-.b9-key h4{background:#0a1f5c;color:#fff;font-size:22px;font-weight:900;padding:10px 12px;text-align:center}
-.b9-key h4 small{display:block;font-size:14px;color:#ffdd33;font-weight:800}
-.b9-key p{margin:8px 12px 0;font-size:17px;font-weight:700;line-height:1.3;background:#edf2fb;border-radius:10px;padding:7px 10px}
-.b9-sym{display:flex;gap:18px;justify-content:center;margin-top:20px}
-.b9-sym span{font-size:22px;font-weight:900;background:#fff;border-radius:99px;padding:8px 26px;box-shadow:0 6px 16px rgba(30,40,80,.08)}
-.b9-sym span i{font-style:normal;font-size:30px;margin-right:8px}
-.b9-sym .o i{color:#2f6bff}.b9-sym .t i{color:#d4a514}.b9-sym .x i{color:#e0453b}
+.b9-fx>div{background:#fff;border-radius:14px;padding:10px 14px 10px 52px;position:relative;font-size:17px;line-height:1.4;font-weight:700;box-shadow:0 6px 18px rgba(30,40,80,.07)}
+.b9-fx>div>i{font-style:normal;position:absolute;left:13px;top:9px;font-size:25px}
+/* 누구 · 한 달 돈 흐름 */
+.b9-who2{display:grid;grid-template-columns:.8fr 2.5fr 1.35fr;gap:24px;align-items:center;margin-top:16px}
+.b9-who2 .bars{margin-top:0;gap:10px}
+.b9-who2 .br{--lw:190px;--vw:70px;gap:12px}
+.b9-who2 .br>b{font-size:20px}
+.b9-who2 .br>b small{font-size:14.5px}
+.b9-who2 .br .tr{height:40px}
+.b9-who2 .br>span{font-size:26px}
+/* 여섯 칸 타일 */
+.b9-t6 .vx-pics{gap:14px}
+.b9-t6 .vx-pics>div{padding:30px 10px 24px}
+.b9-t6 .vx-pics i{font-size:74px}
+.b9-t6 .vx-pics b{font-size:25px}
+.b9-t6 .vx-pics span{font-size:17px}
+/* 네 칸 흐름 */
+.b9-steps{display:flex;align-items:stretch;margin-top:26px}
+.b9-steps>div{flex:1;background:#fff;border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 12px 30px rgba(30,40,80,.10);border-bottom:8px solid #2f6bff}
+.b9-steps>div.hot{background:#0a1f5c;color:#fff;border-bottom-color:#ffdd33}
+.b9-steps>p{align-self:center;font-size:50px;font-weight:900;color:#2f6bff;margin:0 10px}
+.b9-steps i{font-style:normal;display:block;font-size:68px;line-height:1}
+.b9-steps b{display:block;font-size:29px;font-weight:900;margin-top:10px}
+.b9-steps .hot b{color:#ffdd33}
+.b9-steps span{display:block;font-size:17.5px;font-weight:700;color:#6b6b6b;margin-top:6px;line-height:1.4}
+.b9-steps .hot span{color:rgba(255,255,255,.72)}
 /* 칩 줄 */
 .b9-chips{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:14px;margin-top:22px}
-.b9-chips>div{background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 8px 20px rgba(30,40,80,.08);font-size:17px;line-height:1.4;font-weight:600;color:#444;border-top:6px solid #e0453b}
-.b9-chips>div.ok{border-top-color:#2f6bff}
+.b9-chips>div{background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 8px 20px rgba(30,40,80,.08);font-size:17px;line-height:1.4;font-weight:600;color:#444;border-top:6px solid #2f6bff}
 .b9-chips i{font-style:normal;font-size:28px;display:block;line-height:1.1}
 .b9-chips b{display:block;font-size:20px;font-weight:900;color:#0a1f5c;margin:4px 0 2px}
-/* 상황별 여섯 × 둘 */
-.b9-rowh{font-size:19px;font-weight:900;color:#2f6bff;margin-top:16px}
-.b9-six{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:8px}
-.b9-six>div{background:#fff;border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 8px 20px rgba(30,40,80,.08);position:relative}
-.b9-six>div.hot{background:#fff8d6}
-.b9-six i{font-style:normal;display:block;font-size:42px;line-height:1.15}
-.b9-six b{display:block;font-size:19px;font-weight:900;margin-top:4px}
-.b9-six span{display:block;font-size:15px;color:#555;font-weight:700;line-height:1.35;margin-top:4px}
-.b9-six sup{position:absolute;top:8px;right:10px;font-size:13px;font-weight:900;background:#ffdd33;color:#0a1f5c;border-radius:6px;padding:1px 6px}
-/* 3안 카드 */
+/* 확인 순서 사다리 */
+.b9-lad{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.b9-lad>div{display:grid;grid-template-columns:44px 280px 1fr 236px;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:9px 16px;box-shadow:0 8px 20px rgba(30,40,80,.08);margin-left:calc(var(--k,0) * 24px);margin-right:calc((5 - var(--k,0)) * 24px)}
+.b9-lad em{font-style:normal;width:42px;height:42px;border-radius:50%;background:#0a1f5c;color:#ffdd33;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.b9-lad b{font-size:21px;font-weight:900;white-space:nowrap}
+.b9-lad b small{font-size:16px;color:#6b6b6b;font-weight:800;margin-left:6px}
+.b9-lad p{font-size:17px;font-weight:700;color:#555;line-height:1.35}
+.b9-lad span{font-size:16.5px;font-weight:900;border-radius:10px;padding:6px 10px;text-align:center;background:#edf2fb;color:#6b6b6b;line-height:1.3}
+.b9-lad span.cut{background:#ffdd33;color:#0a1f5c}
+.b9-lad span.keep{background:#0a1f5c;color:#fff}
+.b9-lad span.ask{background:#fff;border:2px dashed #b9b2a6;color:#555}
+/* 보험 밸런스 카드 */
 .b9-plan{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
 .b9-plan>div{background:#fff;border-radius:22px;padding:18px 24px 16px;box-shadow:0 12px 30px rgba(30,40,80,.10);border-top:10px solid #2f6bff;display:flex;flex-direction:column}
 .b9-plan>div.hot{background:#0a1f5c;color:#fff;border-top-color:#ffdd33}
@@ -241,19 +242,13 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:23px;marg
 .b9-plan .hot p::before{color:#ffdd33}
 .b9-plan .ft2{margin-top:auto;font-size:17px;font-weight:900;color:#0a1f5c;background:#ffdd33;border-radius:10px;padding:6px 12px;align-self:flex-start}
 .b9-plan>div:not(.hot) .ft2{background:#edf2fb}
-/* 층 여섯 */
-.b9-f6 .vx-floor{gap:8px;margin-top:10px}
-.b9-f6 .vx-floor>div{padding:12px 24px}
-.b9-f6 .vx-floor b{font-size:25px}
-/* 도넛 + 막대 */
-.b9-dc{display:grid;grid-template-columns:330px 1fr;gap:56px;align-items:center;margin-top:24px}
-/* 아홉 케이스 한 장 */
-.b9-nine{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.b9-nine>div{background:#fff;border-radius:16px;padding:10px 16px 12px;box-shadow:0 8px 20px rgba(30,40,80,.08);border-left:8px solid #2f6bff}
-.b9-nine h4{font-size:20px;font-weight:900;white-space:nowrap}
+/* 여섯 가족 한 장 */
+.b9-nine{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.b9-nine>div{background:#fff;border-radius:16px;padding:12px 18px 14px;box-shadow:0 8px 20px rgba(30,40,80,.08);border-left:8px solid #2f6bff}
+.b9-nine h4{font-size:21px;font-weight:900;white-space:nowrap}
 .b9-nine h4 em{font-style:normal;background:#0a1f5c;color:#ffdd33;border-radius:6px;padding:1px 8px;font-size:15px;margin-right:8px}
 .b9-nine h4 small{font-size:15px;color:#6b6b6b;font-weight:700;margin-left:6px}
-.b9-nine p{font-size:16px;line-height:1.35;font-weight:600;color:#444;margin-top:5px}
+.b9-nine p{font-size:16.5px;line-height:1.38;font-weight:600;color:#444;margin-top:6px}
 .b9-nine p.k{color:#0a1f5c;font-weight:900;background:#fff8d6;border-radius:8px;padding:3px 8px}
 .b9-nine p s{text-decoration:none;font-size:13px;font-weight:900;color:#8a857d;margin-right:6px}
 
@@ -678,580 +673,651 @@ html.anim .s.in .vx-why,html.anim .s.in .vx-note{animation:vxIn .6s .9s both}
 </style></head><body>
 
 
-<!-- 1 표지 -->
 <section class="s cover">
  <img class="mk" src="APEX_mark_white.png" alt="">
  <img class="lg" src="APEX_lockup_navy.png" alt="APEX">
  <h1 style="font-size:78px">보험 마스터 심화과정 2<br>케이스 스터디</h1>
- <p>가상 고객 9명 · 수집 → 진단 → 우선순위 → 제안 3안 → 사후, 5단계로 끝까지 풀기</p>
- <div class="who">보험 마스터 아카데미 <b>심화 2</b>(특급 심화 다음) · 원래 교재 부록 D 케이스 C1~C9 · <b>가상의 고객 · 보험료는 예시값</b>(회사 · 연령 · 성별 · 심사로 달라짐) · APEX 사업단</div>
+ <p>가상 6가족 · 돈 흐름 → 확인 순서 → 절감 → 재배치 → 보험 밸런스 → 사후, 보험은 맨 뒤에</p>
+ <div class="who">보험 마스터 아카데미 <b>심화 2</b>(특급 심화 다음) · 원래 교재 부록 D 케이스를 새 흐름으로 다시 · <b>가상의 고객 · 절감 금액과 보험료는 예시값</b>(회사 · 연령 · 성별 · 심사로 달라짐) · APEX 사업단</div>
 </section>
 
-<!-- 2 이 한 권의 순서 -->
 <section class="s c0" data-ico="🗺️">
  <div class="spot">🗺️</div>
  <span class="chap">이 한 권의 순서</span>
- <h2>방법 한 장 → <b>아홉 명</b>을 같은 순서로<small>목표 — 증권을 받으면 5단계로 끝까지 풀고, 2~3안으로 「어느 것」을 묻게</small></h2>
+ <h2>방법 두 장 → <b>여섯 가족</b>을 같은 순서로<small>목표 — 고객 돈에서 먼저 찾고, 보험은 남은 자리에 밸런스 있게</small></h2>
  <div class="stack s8" style="width:980px;margin-top:20px">
-  <div><i>5</i>정리 · 지킬 선 <span>11 아홉 케이스 한 장 · 하지 않는 말 · 한 장 요약 · 확인 10문제</span></div>
-  <div><i>4</i>케이스 7~9 <span>8 맞벌이 중복 정리 · 9 법인 대표 · 10 70대 어머니(딸 동석)</span></div>
-  <div><i>3</i>케이스 4~6 <span>5 신혼 · 태아 골든타임 · 6 50대 갱신 폭탄 · 7 20대 어린이보험 만기</span></div>
-  <div><i>2</i>케이스 1~3 <span>2 30대 가장 리모델링 · 3 40대 자영업 구실손 · 4 유병자 무보험</span></div>
-  <div><i>1</i>방법 — 5단계 <span>1 수집 · 담보 지도 · 채우고 자르기 · 표준 포트폴리오 · 상황별 · 3안 · 사후</span></div>
+  <div><i>5</i>정리 · 지킬 선 <span>9 여섯 가족 한 장 · 하지 않는 말 · 한 장 요약 · 확인 10문제</span></div>
+  <div><i>4</i>케이스 5~6 <span>7 정년 3년 전 57세 · 8 혼자 사는 26세(가장 = 본인)</span></div>
+  <div><i>3</i>케이스 3~4 <span>5 40대 맞벌이 · 자녀 둘 · 6 50대 유병 가장 · 고3</span></div>
+  <div><i>2</i>케이스 1~2 <span>3 30대 외벌이 · 자녀 3세 · 4 신혼 · 임신 21주</span></div>
+  <div><i>1</i>방법 <span>1 돈 먼저(흐름 · 순서 · 절감) · 2 재배치 · 보험 밸런스</span></div>
  </div>
- <div class="next"><b>케이스마다 같은 네 장</b><p>① 누구 · 증권<br>② 진단 — 숫자 하나<br>③ 제안 3안<br>④ 대화 · 거절 · 마무리<br><br>1~8권 개념은 「○권 복습」 한 줄로만 불러요.</p></div>
+ <div class="next"><b>케이스마다 같은 순서</b><p>① 누구 · 한 달 돈 흐름<br>② 확인 순서 사다리<br>③ 절감 포인트<br>④ 쓸 날 그릇<br>⑤ 보험 밸런스(맨 뒤)<br>⑥ 대화 · 거절 · 사후</p></div>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 3 5단계 -->
-<section class="s c1" data-ico="🧭">
+<section class="s b9-t6 c1" data-ico="🧭">
  <div class="spot">🧭</div>
- <span class="chap">1 · 방법 — 5단계 한 장<i class="lane">이해</i></span>
- <h2>설계는 담보 고르기가 아니라 <b>돈이 끊기는 순간을 순서대로</b> 막기</h2>
- <div class="vx-pics" style="--n:5">
-  <div><sup>1</sup><i>📥</i><b>수집</b><span>증권 전부 +<br>고객이 말한 숫자</span></div>
-  <div><sup>2</sup><i>🗺️</i><b>진단</b><span>담보 지도<br>○ △ ✕</span></div>
-  <div><sup>3</sup><i>✂️</i><b>우선순위</b><span>바닥부터 채우고<br>위부터 자름</span></div>
-  <div class="hot"><sup>4</sup><i>📑</i><b>제안</b><span>반드시 2~3안<br>「어느 것」</span></div>
-  <div><sup>5</sup><i>📆</i><b>사후</b><span>6 · 12개월 점검<br>청구를 도와드림</span></div>
+ <span class="chap">1 · 돈 먼저 — 여섯 단계<i class="lane">이해</i></span>
+ <h2>보험은 <b>맨 뒤</b> — 돈부터 여섯 단계</h2>
+ <div class="vx-pics" style="--n:6">
+  <div><sup>1</sup><i>💰</i><b>돈 흐름</b><span>수입 → 고정<br>→ 생활 → 남는 돈</span></div>
+  <div><sup>2</sup><i>🪜</i><b>확인 순서</b><span>대출부터<br>생활비까지</span></div>
+  <div><sup>3</sup><i>✂️</i><b>절감</b><span>고객과<br>같이 찾기</span></div>
+  <div><sup>4</sup><i>🫙</i><b>재배치</b><span>쓸 날로<br>그릇 나누기</span></div>
+  <div class="hot"><sup>5</sup><i>⚖️</i><b>보험 밸런스</b><span>자녀 55세 만기<br>가장 갱신형 사이드</span></div>
+  <div><sup>6</sup><i>🔁</i><b>사후</b><span>12개월마다<br>다시 보기</span></div>
  </div>
- <div class="vx-note">수집의 첫 질문 — 「지금 보험에서 <b>가장 불안한 곳</b>이 어디예요?」 답이 곧 첫 제안 칸이에요. 아홉 케이스 모두 이 순서로 풀어요.</div>
- <p class="mini">※ 6권 4장 「종합 설계」를 이 권으로 옮겼어요. 수집 질문 여섯 = 증권 전부(회사 절차 · 동의서로만) · 보험료 비중 · 가장 약한 사람 · 3년 큰 지출 · 불안한 곳 · 고정지출(대출 원리금까지). 케이스 고객은 모두 <b>가상의 인물</b>, 보험료는 <b>이해용 예시값</b>이에요.</p>
+ <div class="vx-note">보험을 먼저 꺼내면 「팔러 왔구나」 — 새는 돈을 먼저 찾아 드리면 보험은 <b>남은 돈의 자리</b> 이야기가 돼요.</div>
+ <p class="mini">※ 7권 「상품은 맨 마지막」과 같은 순서 · 그릇은 6권 9장 · 7권 26장과 같은 말을 써요. 견본 인물은 모두 가상 고객이에요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 4 담보 지도 -->
-<section class="s c1" data-ico="🗺️">
- <div class="spot">🗺️</div>
- <span class="chap">1 · 방법 — ② 진단, 담보 지도<i class="lane">공부</i></span>
- <h2>빈칸이 곧 제안 — 증권을 <b>담보 지도</b>에 옮겨요</h2>
- <div class="b9-key">
-  <div><h4>기초<small>1권</small></h4><p>실손 — 세대 · 자기부담</p><p>한 사람에 하나</p></div>
-  <div><h4>진단<small>2권</small></h4><p>암 · 유사암 · 소액암</p><p>뇌혈관 I60~I69</p><p>허혈성 I20~I25</p><p>재발암</p></div>
-  <div><h4>치료 · 수술<small>3권</small></h4><p>암주요치료 · 항암</p><p>혈전용해 · 제거</p><p>1-5종 + 1-8종</p><p>N대 · 암 · 뇌 · 심</p></div>
-  <div><h4>입원 · 간병<small>4권</small></h4><p>입원일당 365일</p><p>상급종합 1인실</p><p>간병인 일당</p><p>치매 · 요양</p></div>
-  <div><h4>장해 · 생활<small>4권</small></h4><p>후유장해 3%형</p><p>일상생활배상</p><p>운전자 · 치아</p></div>
-  <div><h4>구조<small>2 · 6권</small></h4><p>납입면제</p><p>만기 · 갱신</p><p>저축 · 연금 · 사망</p></div>
+<section class="s c1" data-ico="💰">
+ <div class="spot">💰</div>
+ <span class="chap">1 · 돈 먼저 — 한 달 돈 흐름<i class="lane">공부</i></span>
+ <h2>한 달은 <b>네 칸</b> — 남는 돈이 있나부터</h2>
+ <div class="b9-steps">
+  <div><i>💵</i><b>수입</b><span>세후 실수령<br>부부 합산</span></div><p>→</p>
+  <div><i>🧾</i><b>고정지출</b><span>대출 · 관리비 · 통신<br>보험 · 교육 · 차 · 구독</span></div><p>→</p>
+  <div><i>🛒</i><b>생활비</b><span>식비 · 쇼핑 · 외식<br>3개월 평균</span></div><p>→</p>
+  <div class="hot"><i>🎯</i><b>남는 돈</b><span>자리가 있나?<br>통장에 있나?</span></div>
  </div>
- <div class="b9-sym"><span class="o"><i>○</i>충분</span><span class="t"><i>△</i>있지만 부족</span><span class="x"><i>✕</i>없음</span></div>
- <div class="vx-note">말로 하지 말고 <b>표 한 장</b> — 고객이 ✕ 개수를 먼저 세게 해요.</div>
+ <div class="b9-chips" style="--n:3">
+  <div><i>🛟</i><b>비상금 3~6개월</b>비상금 ÷ 월 고정지출 · 3개월 미만이면 빨강</div>
+  <div><i>🧾</i><b>보험료 10% 안팎</b>보험료 ÷ 수입 · 15% 넘으면 빨강</div>
+  <div><i>🏦</i><b>원리금 40%</b>원리금 ÷ 수입 · 30%부터 노랑</div>
+ </div>
+ <p class="mini">※ 7권 「한 달 일곱 줄」을 네 칸으로 줄여 부름 · 신호등 = 7권 12장(CRM 재무 진단 기준) · 기억 말고 통장 내역 3개월로. 신호등은 대화를 여는 신호예요 — 「빨강이니 가입하세요」로 쓰지 않아요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 5 채우고 자르기 -->
+<section class="s b9-t6 c1" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">1 · 돈 먼저 — 확인 순서 사다리<i class="lane">공부</i></span>
+ <h2>고정지출은 <b>이 순서</b>로 한 칸씩</h2>
+ <div class="vx-pics" style="--n:6">
+  <div class="hot"><sup>1</sup><i>🏦</i><b>대출</b><span>금리 · 상환 방식<br>끝나는 해</span></div>
+  <div><sup>2</sup><i>📱</i><b>통신 · 구독</b><span>요금제<br>안 쓰는 구독</span></div>
+  <div><sup>3</sup><i>🚗</i><b>차</b><span>할부 · 보험 갱신<br>정말 몇 대?</span></div>
+  <div><sup>4</sup><i>🛡️</i><b>보험료</b><span>겹침 · 만기<br>갱신 여부</span></div>
+  <div><sup>5</sup><i>🎒</i><b>교육</b><span>학원 목록<br>끝나는 해</span></div>
+  <div><sup>6</sup><i>🛒</i><b>생활비</b><span>3개월 평균<br>맨 마지막</span></div>
+ </div>
+ <div class="vx-note">큰 돈 · <b>한 번 바꾸면 매달 줄어드는 것</b>부터. 보험료는 넷째 칸 — 줄이기보다 겹침과 빈칸을 봐요. 참아야 줄어드는 생활비는 맨 끝.</div>
+ <p class="mini">※ 대출 — 「금리 인하 요구권이나 갈아타기 시점을 놓치는 분이 많다」(돈의 길 화법서) · 중도상환수수료는 약정서로 확인. 순서는 이 교재가 정한 상담 순서예요 — 고객 사정에 따라 바꿔도 돼요.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
 <section class="s c1" data-ico="✂️">
  <div class="spot">✂️</div>
- <span class="chap">1 · 방법 — ③ 우선순위, 채우고 자르기<i class="lane">공부</i></span>
- <h2>채울 땐 <b>바닥부터</b>, 예산이 모자라면 <b>위에서부터</b></h2>
- <div class="vx-wrap b9-f6" style="--l:1.15fr;--r:1fr">
+ <span class="chap">1 · 돈 먼저 — 절감 세 종류<i class="lane">분석</i></span>
+ <h2>줄이는 돈도 <b>세 가지</b> — 앞에서부터</h2>
+ <div class="vx-pics" style="--n:3">
+  <div class="hot"><sup>1</sup><i>✂️</i><b>한 번 바꾸면 끝</b><span>요금제 · 구독 해지<br>대출 금리 확인</span></div>
+  <div><sup>2</sup><i>🔍</i><b>조건 확인</b><span>차 보험 · 보험 겹침<br>학원 — 표를 같이</span></div>
+  <div><sup>3</sup><i>🧘</i><b>매일 참기</b><span>외식 · 배달 · 쇼핑<br>오래 못 가요</span></div>
+ </div>
+ <div class="vx-note">「아끼세요」는 잔소리, 「여기 새고 있네요」는 발견 — <b>고객이 고른 줄만</b> 줄여요.</div>
+ <p class="mini">※ 이 권의 절감 금액은 케이스마다 「예를 들어 / 가정」으로만 적어요 — 실제 숫자는 고객 통장 3개월로 넣어요. 지어낸 통계는 쓰지 않아요.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c1" data-ico="❓">
+ <div class="spot">❓</div>
+ <span class="chap">1 · 돈 먼저 — 같이 찾는 질문<i class="lane">화법</i></span>
+ <h2>설명하기 전에 <b>질문 하나</b></h2>
+ <div class="vx-q">
+  <b>「이 돈이 없어지면,<br><u>생활이 불편해질까요?</u>」</b>
+  <span>표의 줄마다 한 번씩 — 「아니요」가 나온 줄이 절감 포인트예요</span>
+  <div class="opt"><i class="ok">전혀요</i><i>조금요</i><i>많이요</i></div>
+ </div>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c2" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">2 · 재배치 · 보험 — 쓸 날 그릇<i class="lane">공부</i></span>
+ <h2>찾은 돈은 <b>쓸 날</b> 그릇으로 — 비상금부터</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:30%"></i><strong>3~6개월</strong></div><b>비상금</b><span>월급이 멈춰도<br>버티는 돈</span></div>
+  <div><div class="jar"><i style="--f:50%"></i><strong>1~3년</strong></div><b>단기</b><span>차 · 이사<br>적금 · 예금</span></div>
+  <div><div class="jar"><i class="g" style="--f:68%"></i><strong>3~10년</strong></div><b>중기</b><span>집 · 대학<br>목적자금</span></div>
+  <div><div class="jar"><i class="d" style="--f:86%"></i><strong>10년+</strong></div><b>장기</b><span>노후<br>연금 · 비과세</span></div>
+ </div>
+ <div class="vx-note">앞 그릇이 차야 다음 그릇 — <b>10년 넘게 안 쓸 돈만</b> 맨 오른쪽(연금 · 비과세)으로.</div>
+ <p class="mini">※ 6권 9장 · 7권 26장과 같은 그릇 · 「비율보다 순서」(7권 21장). 비과세는 요건과 함께(6권 32장).</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c2" data-ico="⚖️">
+ <div class="spot">⚖️</div>
+ <span class="chap">2 · 재배치 · 보험 — 밸런스 네 칸<i class="lane">공부</i></span>
+ <h2>보험은 <b>아래부터 지키고</b>, 위는 가볍게</h2>
+ <div class="vx-wrap">
   <div class="vx-floor">
-   <div class="top"><em>6</em><b>저축 · 연금<small>6권</small></b><span>먼저 자름</span></div>
-   <div><em>5</em><b>생활 위험<small>운전자 · 배상 · 치아</small></b><span></span></div>
-   <div><em>4</em><b>소득 · 간병 · 장해<small>4권</small></b><span></span></div>
-   <div><em>3</em><b>치료비 · 수술비<small>3권 복층</small></b><span></span></div>
-   <div><em>2</em><b>3대 진단비<small>2권</small></b><span></span></div>
-   <div class="base"><em>1</em><b>실손<small>1권</small></b><span>끝까지</span></div>
+   <div class="top"><em>4층</em><b>자녀<small>55세 만기</small></b><span>일하는 동안</span></div>
+   <div><em>3층</em><b>가장 진단비<small>갱신형 사이드</small></b><span>싸게 덧대기</span></div>
+   <div><em>2층</em><b>있는 계약<small>지키는 것부터</small></b><span>해지 없음</span></div>
+   <div class="base"><em>1층</em><b>실손<small>손대지 않는 바닥</small></b><span>구실손은 특히</span></div>
   </div>
   <div class="vx-why">
-   <h4>모자라면 이 순서로</h4>
-   <p>저축 → 사망(종신 → 정기) → 선택 담보 → <b>금액 낮추기</b> → 만기 · 납입</p>
-   <p>담보는 남기고 금액만<small>범위(I60~I69 · I20~I25)는 절대 줄이지 않기</small></p>
+   <h4>왜 이 순서일까?</h4>
+   <p>바닥이 무너지면 위가 소용없어요.<small>구실손 · 완납 계약은 다시 못 사요</small></p>
+   <p>「해지하고 갈아타세요」는 하지 않아요 — 비교는 서면, 고르는 건 고객.</p>
   </div>
  </div>
- <p class="mini">※ 6권 「자르는 순서」 원문 ①~⑦ — ⑥ 무 · 저해지형(환급금 적음 설명) · ⑦ 갱신형 일부(나중에 오름 설명)까지. 담보가 없으면 0원이지만 금액이 작아도 지급 사유는 살아 있고, 나중에 늘리기가 새로 드는 것보다 쉬워요.</p>
+ <p class="mini">※ 예산이 모자랄 때 「⑤ 만기 · 납입기간 조정」 · 「⑦ 갱신형 일부 활용(고령 때 인상 위험을 꼭 설명)」 = 원래 교재 L10 「자르는 순서」. 이 권은 그 둘을 자녀 · 가장에 나눠 써요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 6 있는 계약 -->
-<section class="s c1" data-ico="🔒">
- <div class="spot">🔒</div>
- <span class="chap">1 · 방법 — 있는 계약, 둘까 정리할까<i class="lane">분석</i></span>
- <h2>새로 넣기 전에 <b>지킬 계약</b>부터 — 해지가 아니라 감액</h2>
- <div class="vx-pics" style="--n:4">
-  <div><sup>1</sup><i>🔒</i><b>1 · 2세대 실손</b><span>유지<br>다시 못 사는 조건</span></div>
-  <div><sup>2</sup><i>✅</i><b>완납 비갱신</b><span>유지<br>낼 돈 0원, 보장은 계속</span></div>
-  <div><sup>3</sup><i>✂️</i><b>과다 중복</b><span>불리한 쪽 감액<br>다른 담보는 그대로</span></div>
-  <div class="hot"><sup>4</sup><i>🔍</i><b>저축성 보험</b><span>조회 먼저<br>결정은 고객</span></div>
+<section class="s c2" data-ico="👧">
+ <div class="spot">👧</div>
+ <span class="chap">2 · 재배치 · 보험 — 자녀는 55세 만기<i class="lane">이해</i></span>
+ <h2>자녀 보장은 <b>일하는 동안</b>을 촘촘하게</h2>
+ <div class="vx-line" style="--work:55%">
+  <div style="--x:4%;--d:0"><b>가입</b><i></i><span>태아 · 어린이<br>부모가 냄</span></div>
+  <div style="--x:25%;--d:1"><b>25세</b><i></i><span>첫 월급<br>본인이 이어 냄</span></div>
+  <div class="hot" style="--x:55%;--d:2"><b>55세</b><i></i><span>만기</span><em>보장 끝</em></div>
+  <div style="--x:72%;--d:3"><b>65세</b><i></i><span>국민연금</span></div>
+  <div style="--x:94%;--d:4"><b>그 뒤</b><i></i><span>연금 · 모은 돈<br>· 실손으로</span></div>
  </div>
- <div class="vx-note">일배책 2개는 <b>유리한 중복</b>(자기부담 각각 공제) · 해지 · 감액은 새 담보 <b>인수가 확정된 뒤</b>, 비교는 서면으로.</div>
- <p class="mini">※ 갱신형이 예산의 절반을 넘으면 구조조정 검토 — 금액 감액 또는 일부 정리 후 비갱신으로, 비교표로 고객이 고름(케이스 5). 저축성은 감액완납 · 납입유예 · 중도인출처럼 비과세 요건을 지키며 부담만 줄이는 길부터(케이스 7).</p>
+ <div class="vx-note">100세 만기보다 보험료가 가벼워요 — 그 차이를 대학 · 노후 그릇으로. 대신 <b>55세 뒤엔 그 보장이 끝나요</b> → 연금 · 모은 돈 · 실손으로 잇는 설계라고 같이 말해요.</div>
+ <p class="mini">※ 만기를 줄여 보험료를 낮추는 것 = 원래 교재 L10 「만기 · 납입기간 조정」 · 차이 금액은 회사 산출로 나란히(이 권은 단정하지 않음) · 어린이보험은 15세까지 가입 — 그 위는 성인보험(생명보험 트렌드 원문). 간격은 설명용.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 7 연령대별 -->
-<section class="s c1" data-ico="👨‍👩‍👧">
- <div class="spot">👨‍👩‍👧</div>
- <span class="chap">1 · 방법 — 연령대별 표준 포트폴리오<i class="lane">공부</i></span>
- <h2>나이마다 <b>먼저 막을 구멍</b>이 달라요</h2>
- <div class="vx-line" style="--work:70%">
-  <div style="--x:7%;--d:0"><b>20대</b><i></i><span>실손 → 진단비<br>월소득 6~8%</span></div>
-  <div style="--x:27%;--d:1"><b>30대 가장</b><i></i><span>진단 · 치료 + 정기<br>8~10%</span></div>
-  <div class="hot" style="--x:48%;--d:2"><b>40대</b><i></i><span>수술 복층 · 장해<br>10~12%</span><em>다빈도 수술</em></div>
-  <div style="--x:70%;--d:3"><b>50대</b><i></i><span>간병 · 치매 · 10년납<br>12~15%</span></div>
-  <div style="--x:92%;--d:4"><b>60대 이상</b><i></i><span>실손 유지 · 간병<br>연금소득 대비</span></div>
+<section class="s c2" data-ico="👨">
+ <div class="spot">👨</div>
+ <span class="chap">2 · 재배치 · 보험 — 가장은 갱신형 사이드<i class="lane">이해</i></span>
+ <h2>가장 진단비는 <b>경제활동기 갱신형</b>으로 옆에 덧대기</h2>
+ <div class="vx-line" style="--work:62%">
+  <div style="--x:5%;--d:0"><b>지금</b><i></i><span>있는 계약 그대로<br>+ 진단비 사이드</span></div>
+  <div style="--x:25%;--d:1"><b>갱신</b><i></i><span>보험료가<br>오를 수 있음</span></div>
+  <div style="--x:44%;--d:2"><b>갱신</b><i></i><span>나이 · 위험률<br>반영</span></div>
+  <div class="hot" style="--x:62%;--d:3"><b>은퇴</b><i></i><span>60세(가정)</span><em>정리 · 전환</em></div>
+  <div style="--x:78%;--d:4"><b>65세</b><i></i><span>국민연금</span></div>
+  <div style="--x:95%;--d:5"><b>90세</b><i></i><span>있는 계약 ·<br>완납 보장</span></div>
  </div>
- <div class="vx-note">비중보다 <b>납입이 끝나는 나이</b> — 소득이 끊기기 전에 다 내게. 기준선이지 규정이 아니에요.</div>
- <p class="mini">※ 원래 교재 LEVEL 10 표 + 설계편 D02(30대 · 저축성은 대출 상환 뒤) · D04(50대 · 10년납). 예산별(D25~D29) — 50만이면 본인(소득원) 6 : 가족 4, 80만이면 보장 6 : 저축 · 연금 4. 보험료와 가입 금액은 회사 산출 · 심사로.</p>
+ <div class="vx-note">지금은 같은 진단비를 <b>더 가볍게</b> — 대신 갱신 때 오를 수 있어요. 그래서 처음부터 <b>은퇴 무렵 정리 · 전환 계획</b>까지 한 장에 그려요.</div>
+ <p class="mini">※ 갱신형을 무조건 좋다 / 나쁘다 하지 않기 — 지금 싸고, 나중에 오를 수 있다는 양쪽을 다 말해요(7권 17장). 끝무렵에 갱신형이 무거워진 모습은 케이스 5에서 다시 봐요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- 8 상황별 -->
-<section class="s c1" data-ico="🏠">
- <div class="spot">🏠</div>
- <span class="chap">1 · 방법 — 상황별, 가구 형태 · 건강 상태<i class="lane">분석</i></span>
- <h2>나이 다음엔 <b>누구와 사는지 · 어디가 아픈지</b></h2>
- <div class="b9-rowh">가구 형태 — 먼저 넣는 칸</div>
- <div class="b9-six">
-  <div class="hot"><sup>C2</sup><i>🧍</i><b>1인 가구</b><span>간병인 일당 365일<br>혼자라서 더</span></div>
-  <div><sup>C4</sup><i>🤰</i><b>신혼 · 임신</b><span>태아 특약<br>출산 전에만</span></div>
-  <div><sup>C1</sup><i>👨‍👩‍👧</i><b>자녀 가정</b><span>부모 : 자녀<br>= 7 : 3</span></div>
-  <div><sup>C7</sup><i>👫</i><b>맞벌이</b><span>중복 정리 →<br>빈칸 채우기</span></div>
-  <div class="hot"><i>🧑‍🍼</i><b>한부모</b><span>정기는 지키고<br>다른 칸을 줄임</span></div>
-  <div><sup>C9</sup><i>🧓</i><b>부모 부양</b><span>본인 : 부모 = 6 : 4<br>부모는 별도 계약</span></div>
- </div>
- <div class="b9-rowh">건강 상태 — 들어가는 문의 순서</div>
- <div class="b9-six">
-  <div><sup>C6</sup><i>💪</i><b>표준체</b><span>지금이<br>가장 좋은 조건</span></div>
-  <div class="hot"><sup>C3</sup><i>💊</i><b>경증 유병</b><span>일반심사 먼저<br>넓은 코드</span></div>
-  <div><sup>C9</sup><i>🏥</i><b>중증 유병</b><span>유병자 실손<br>간편심사 단계별</span></div>
-  <div><sup>C1</sup><i>🧬</i><b>가족력</b><span>그 병의 칸을<br>두껍게</span></div>
-  <div><sup>C7</sup><i>🚫</i><b>부담보</b><span>나머지 확보<br>해제일 캘린더</span></div>
-  <div class="hot"><sup>C9</sup><i>👵</i><b>70세 이상</b><span>간병 365일<br>본인 서면 동의</span></div>
- </div>
- <div class="vx-note">문의 순서 — <b>일반심사 → 간편심사 → 부담보</b>. 바로 유병자 상품부터 꺼내면 필요 없이 비싸게 내요.</div>
- <p class="mini">※ 원래 교재 설계편 D07~D12 · D19~D24 원문 · 비율은 기준선(고객 사정에 맞춰 조정) · C 번호 = 이 권에서 만나는 케이스.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- 9 3안 -->
-<section class="s c1" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">1 · 방법 — ④ 제안, 3안<i class="lane">공부</i></span>
- <h2>제안은 <b>2~3안</b> — 「할까 말까」가 아니라 「어느 것」</h2>
- <div class="vx-pics" style="--n:3">
-  <div><sup>A</sup><i>🩹</i><b>최소</b><span>구멍만 막음</span></div>
-  <div class="hot"><sup>B</sup><i>⭐</i><b>권장</b><span>제가 권하는 수준</span></div>
-  <div><sup>C</sup><i>🎯</i><b>충실</b><span>3년 뒤 목표 그림</span></div>
- </div>
- <div class="chat sm">
-  <p class="you" data-hd="man_think"><span><em>고객</em>얼마짜리로 해야 해요?</span></p>
-  <p><span><em>설계사</em>세 가지로 만들어 왔어요. A안은 꼭 필요한 것만, B안은 제가 권하는 수준, C안은 여유 되실 때의 그림이에요. <b>어느 쪽이 지금 상황에 맞으실까요?</b></span></p>
- </div>
- <p class="mini">※ 제안서 한 장 — 위 지금 보장(담보 · 금액 · 만기 · 갱신) · 가운데 ○ △ ✕ + 실제 치료비 사례 2건 · 아래 3안의 월 보험료와 채워지는 칸 · 주석에 출처 · 「개인 · 병원 · 시기에 따라 다름」 · 「약관 우선」. C안은 팔지 못한 안이 아니라 인쇄해서 남기는 목표예요.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- 10 사후 -->
-<section class="s c1" data-ico="📆">
- <div class="spot">📆</div>
- <span class="chap">1 · 방법 — ⑤ 사후, 기록과 캘린더<i class="lane">공부</i></span>
- <h2>계약은 끝이 아니라 <b>시작</b> — 캘린더가 나를 지켜요</h2>
- <div class="vx-line" style="--work:100%">
-  <div style="--x:6%;--d:0"><b>청약 직후</b><i></i><span>보상 안내 카드<br>서명 금지 서류 3종</span></div>
-  <div style="--x:28%;--d:1"><b>3개월</b><i></i><span>증권 도착 확인<br>담보 다시 설명</span></div>
-  <div style="--x:50%;--d:2"><b>6개월</b><i></i><span>직업 · 운전 · 건강<br>통지의무 리마인드</span></div>
-  <div class="hot" style="--x:72%;--d:3"><b>12개월</b><i></i><span>갱신 · 소득 변화<br>C안 · 연금 조회</span></div>
-  <div style="--x:94%;--d:4"><b>수시</b><i></i><span>병원 가실 일 →<br>청구 전에 먼저 연락</span></div>
- </div>
- <div class="vx-note">기록 다섯 — <b>왜 이 담보 · 왜 이 금액 · 고객이 뺀 것 · 유지 권고 · 고지 안내와 서명</b>.</div>
- <p class="mini">※ 청구는 3년 안 · 해지한 보험도 청구 가능(5권). 소개는 계약 직후보다 보상을 한 번 도와드린 뒤가 자연스러워요 — 가족 연락처는 받지 않고 고객이 먼저 전하게.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 케이스 1 홍길동 ===== -->
-<section class="s c2" data-ico="👨‍💼">
+<section class="s c3" data-ico="👨‍💼">
  <div class="spot">👨‍💼</div>
- <span class="chap">2 · 케이스 1 홍길동 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“처형이 해준 그대로예요 — <b>뭐가 들었는지 몰라요</b>”</h2>
- <div class="b9-who">
-  <div class="b9-p"><img data-pp="man_laptop" alt=""><b>홍길동님</b><small>만 34세 · 남<br>제조업 사무직(내근)<br>배우자(32) · 자녀(3세)</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>2014.3 가입 · 월 32만</small></div>
-   <div class="pr ok"><span>실손(종합) 입원 5천 · 통원 30만</span><b>100세 · 1년 갱신</b><i>✓</i></div>
-   <div class="pr hot"><span>암진단비(일반암)</span><b>3,000만 · 80세</b><i>!</i></div>
-   <div class="pr hot"><span>뇌출혈진단비</span><b>2,000만 · 80세</b><i>!</i></div>
-   <div class="pr hot"><span>급성심근경색진단비</span><b>2,000만 · 80세</b><i>!</i></div>
-   <div class="pr"><span>질병입원일당 180일 한도</span><b>2만 · 80세</b><i></i></div>
-   <div class="pr hot"><span>1-8종 수술비 1종 10만~8종 500만</span><b>80세</b><i>!</i></div>
-   <div class="pr"><span>일반사망</span><b>5,000만 · 80세</b><i></i></div>
-   <div class="pr"><span>운전자 벌금 2,000만 · 변호사 500만</span><b>70세 · 3년 갱신</b><i></i></div>
+ <span class="chap">3 · 케이스 1 홍길동 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“처형이 해준 그대로예요” — 380만 중 <b>85만</b>이 갈 곳 없음</h2>
+ <div class="b9-who2">
+  <div class="b9-p"><img data-pp="man_laptop" alt=""><b>홍길동님</b><small>만 34세 · 사무직<br>배우자(32) 육아<br>자녀 3세 · 외벌이</small></div>
+  <div class="bars">
+   <div class="br"><b>생활비<small>3개월 평균</small></b><div class="tr"><i class="d" style="--w:39.5%"></i></div><span class="d">150</span></div>
+   <div class="br"><b>주담대 원리금<small>약 1.8억(가정)</small></b><div class="tr"><i class="d" style="--w:25%"></i></div><span class="d">95</span></div>
+   <div class="br"><b>보험료<small>2014년 가입</small></b><div class="tr"><i class="a" style="--w:8.4%"></i></div><span class="a">32</span></div>
+   <div class="br"><b>기타<small>통신 · 구독 등</small></b><div class="tr"><i class="d" style="--w:4.7%"></i></div><span class="d">18</span></div>
+   <div class="br"><b>남는 돈<small>저축 · 투자 0원</small></b><div class="tr"><i class="o" style="--w:22.4%"></i></div><span class="o">85</span></div>
   </div>
   <div class="b9-fx">
-   <div><i>💰</i>실수령 380만 · 고정지출 295만<br><small>주담대 95 · 생활 150 · 보험 32 · 기타 18</small></div>
-   <div><i>🩺</i>3년 전 검진 지방간 소견 · 치료 이력 없음</div>
-   <div><i>🧬</i>부친 위암(62세 진단 · 생존) · 모친 고혈압</div>
-   <div><i>🎯</i>보험료 여력 32만 → 최대 45만</div>
+   <div><i>🛟</i>비상금 300만 ≈ 1개월 🔴</div>
+   <div><i>🧾</i>보험료 8.4% 🟢 · 원리금 25% 🟢</div>
+   <div><i>📅</i>아이 대학 16년 뒤 · 대출 끝 2052년</div>
+   <div><i>🌅</i>은퇴 60세(가정) · 국민연금은 숙제</div>
   </div>
  </div>
- <p class="mini">※ 가장 흔하고, 신입이 가장 먼저 만나는 유형. 실손은 2세대 표준화 Ⅱ(자기부담 20%) — 구실손이라 함부로 손대지 않아요.</p>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체(세후 한 달) · 소득 380 · 고정 295(생활 150 + 주담대 95 + 보험 32 + 기타 18) = CRM 케이스 1 원문 · 비상금 300만 · 대출 · 배우자 소득 없음 = 7권 41장의 가정.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c2" data-ico="🗺️">
- <div class="spot">🗺️</div>
- <span class="chap">2 · 케이스 1 홍길동 — 담보 지도<i class="lane">분석</i></span>
- <h2>표로 보니 <b>✕ 15칸</b> · △ 5칸 · ○ 0칸</h2>
- <div class="b9-map">
-  <div class="t"><b><i>△</i>실손</b>2세대 표준화 Ⅱ · 손대지 않음</div>
-  <div class="t"><b><i>△</i>일반암 3,000만</b>295만 × 12 = 3,540만에도 미달</div>
-  <div><b><i>✕</i>유사암 · 소액암</b>갑상선 · 유방 · 전립선 갭</div>
-  <div><b><i>✕</i>뇌혈관 I60~I69</b>뇌출혈만 — 8.7%</div>
-  <div><b><i>✕</i>허혈성 I20~I25</b>급성심근경색만 — 12.1%</div>
-  <div><b><i>✕</i>재발암</b>부친 위암 가족력</div>
-  <div><b><i>✕</i>암 치료비</b>항암 · 방사선 전무</div>
-  <div><b><i>✕</i>혈전용해 · 제거</b>뇌 · 심 급성기 없음</div>
-  <div class="t"><b><i>△</i>종수술비</b>1-8종 단독 · 급여만 · 연 1회</div>
-  <div><b><i>✕</i>N대 수술비</b>없음</div>
-  <div><b><i>✕</i>암 · 뇌 · 심 수술비</b>없음</div>
-  <div class="t"><b><i>△</i>질병입원일당</b>2만 · 180일 한도</div>
-  <div><b><i>✕</i>상급종합 1인실</b>없음</div>
-  <div><b><i>✕</i>간병인 일당</b>없음</div>
-  <div><b><i>✕</i>질병후유장해</b>가장 큰 구멍</div>
-  <div><b><i>✕</i>상해후유장해</b>없음</div>
-  <div><b><i>✕</i>일상생활배상</b>3세 자녀 · 아파트인데 없음</div>
-  <div class="t"><b><i>△</i>운전자</b>변호사 경찰단계 미확인</div>
-  <div><b><i>✕</i>납입면제</b>없음</div>
-  <div><b><i>✕</i>보장기간</b>전 담보 80세 만기</div>
+<section class="s c3" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">3 · 케이스 1 홍길동 — 확인 순서<i class="lane">분석</i></span>
+ <h2>사다리를 한 칸씩 — <b>찾은 곳 셋 · 지킬 곳 하나</b></h2>
+ <div class="b9-lad">
+  <div style="--k:0"><em>1</em><b>🏦 주담대<small>95만</small></b><p>금리 · 상환 방식 · 이자 공제 요건</p><span class="cut">연 126만 환급(요건)</span></div>
+  <div style="--k:1"><em>2</em><b>📱 통신 · 구독<small>기타 18 안</small></b><p>요금제 · 안 쓰는 구독</p><span class="cut">월 5만(가정)</span></div>
+  <div style="--k:2"><em>3</em><b>🚗 차<small>?</small></b><p>있는지 · 할부 · 보험 갱신</p><span class="ask">숙제</span></div>
+  <div style="--k:3"><em>4</em><b>🛡️ 보험료<small>32만</small></b><p>구실손 2세대 · 80세 만기 · 8.4%</p><span class="keep">지킴</span></div>
+  <div style="--k:4"><em>5</em><b>🎒 교육<small>0원</small></b><p>3세 — 아직 없음</p><span>16년 뒤 대학 메모</span></div>
+  <div style="--k:5"><em>6</em><b>🛒 생활비<small>150만</small></b><p>3개월 통장 평균</p><span class="cut">월 10만(가정)</span></div>
  </div>
- <p class="mini">※ 갭 한 줄 = 제안서 뼈대 — 「암 3,000만 / 필요 3,540~5,310만(295만 × 12~18) / 부족」 · 「후유장해 없음 / 3%형 5,000만」 · 「80세 만기 / 100세」. 기대수명 88.5세(남 86.3세 · 원래 교재 · 통계청 2024 생명표) — 원문의 「8년 공백」은 전체 기준이라, 남성인 홍길동님은 <b>약 6년</b>으로 고침.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="🧠">
- <div class="spot">🧠</div>
- <span class="chap">2 · 케이스 1 홍길동 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>이름은 있는데 — 뇌 · 심 담보가 <b>10% 안팎</b>만 잡아요</h2>
- <div class="bars" style="--lw:360px;--vw:130px">
-  <div class="br"><b>뇌출혈<small>지금 있음 · 뇌 질환 중</small></b><div class="tr"><i style="--w:8.7%"></i></div><span>8.7%</span></div>
-  <div class="br"><b>뇌경색<small>지금 증권으로 0원</small></b><div class="tr"><i class="o" style="--w:44.4%"></i></div><span class="o">44.4%</span></div>
-  <div class="br"><b>급성심근경색<small>지금 있음 · 허혈성 중</small></b><div class="tr"><i style="--w:12.1%"></i></div><span>12.1%</span></div>
-  <div class="br"><b>협심증<small>지금 증권으로 0원 · 스텐트 258만</small></b><div class="tr"><i class="o" style="--w:64.8%"></i></div><span class="o">64.8%</span></div>
- </div>
- <div class="b9-chips">
-  <div><i>🔪</i><b>1-8종 단독</b>급여만 · 연 1회 — 비급여 재료는 1-5종이 잡아요</div>
-  <div><i>🦴</i><b>후유장해 없음</b>3%형 하나가 평생 1억원대까지</div>
-  <div><i>⏳</i><b>80세 만기</b>가장 아플 때가 빔</div>
-  <div><i>💸</i><b>암 3,000만</b>1년도 못 버팀 · 진단 후 실직률 46.4%</div>
- </div>
- <p class="mini">※ 뇌 · 심 비율 · 실직률 = 원래 교재(심평원 등) 원문. 스텐트 본인부담 258만 · 척추유합술 비급여 재료 768만 = 실제 영수증(사례이며 개인 · 병원 · 시기에 따라 다름). 우선순위 = 뇌 · 심 범위 → 후유장해 → 1-5종 → 치료비 → 100세.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">2 · 케이스 1 홍길동 — 제안 3안<i class="lane">사례</i></span>
- <h2>“얼마나 더 내야 해요?” — <b>기존 계약은 전부 유지</b>하고 3안</h2>
- <div class="b9-plan">
-  <div><em>A안 · 최소 보완</em><div class="fee">+11만<small>총 43만</small></div>
-   <p>뇌혈관 · 허혈성심장 각 2,000만</p><p>질병후유장해 3% 5,000만</p><p>1-5종(5종 500만) · 일배책 1억</p><span class="ft2">구멍만 막음</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">+18만<small>총 50만</small></div>
-   <p>A안 + 암주요치료비 연 2,000만</p><p>암 3,000 → 5,000만 · 유사암 1,000만</p><p>수술비 300만 · 상해후유장해 1억 · 납입면제</p><span class="ft2">신규는 100세 만기 · 20년납</span></div>
-  <div><em>C안 · 충실</em><div class="fee">+29만<small>총 61만</small></div>
-   <p>B안 + 암재발 2,000만 · 표적항암</p><p>N대 수술비 · 간병인 10만/365일</p><p>1인실 20만 · 자녀 어린이보험(월 4만)</p><span class="ft2">3년 뒤 목표 그림</span></div>
- </div>
- <div class="vx-note">실수령 380만 대비 — 지금 <b>8.4%</b> → A 11.3% · B 13.2% · C 16.1% (30대 기준선 8~10% · 여력 최대 45만)</div>
- <p class="mini">※ 보험료는 원문의 이해용 예시값 · 비중은 이 장에서 계산. 원문 B안 설명의 「재발암 대비 포함」은 B안 품목에 없어 <b>C안(암재발진단비)</b>으로 바로잡음. 예산이 모자라면 담보 대신 금액부터 — 뇌 · 심 각 2,000 → 1,000만 · 1-5종 500 → 300만 · 후유장해 5,000 → 3,000만.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="💬">
- <div class="spot">💬</div>
- <span class="chap">2 · 케이스 1 홍길동 — 대화 · 마무리<i class="lane">화법</i></span>
- <h2>설명 말고 <b>표를 보여 주고</b> — 「✕가 몇 개 보이세요?」</h2>
- <div class="chat sm">
-  <p class="you" data-hd="man_laptop"><span><em>고객</em>뇌졸중, 심근경색 다 있는데요?</span></p>
-  <p><span><em>설계사</em>이름은 있는데 <b>범위</b>가 문제예요. 뇌출혈은 뇌 질환의 8.7%, 제일 많은 뇌경색이 44.4%예요. 심장은 협심증이 64.8%인데, 지금 증권으론 0원이에요.</span></p>
-  <p class="you" data-hd="man_laptop"><span><em>고객</em>수술비도 있는데요.</span></p>
-  <p><span><em>설계사</em>1-8종, 좋은 담보예요. 다만 <b>급여만 · 연 1회</b>예요. 빼는 게 아니라 1-5종을 <b>하나 더 얹는</b> 거예요 — 둘은 짝꿍이에요.</span></p>
- </div>
- <div class="vx-note">마무리 — 「지금은 A · B 중에 고르시고, C안은 <b>3년 뒤 목표</b>로 갖고 계세요.」 12개월 점검 때 국민연금 조회를 같이.</div>
- <p class="mini">※ 「아버지가 위암이셨어요」 → 부모가 암이면 자녀 발병률 1.8~2.9배 · 위암 재발률 55%(원래 교재) — 지금 암진단비는 한 번 받으면 끝. 구실손 4세대 전환은 권하지 않음 — 2년 비급여 이용 · 보험료 인상 폭을 묻고 서면으로, 고객이 결정.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 케이스 2 홍길순 ===== -->
-<section class="s c3" data-ico="☕">
- <div class="spot">☕</div>
- <span class="chap">3 · 케이스 2 홍길순 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“실비 보험료가 계속 올라서 <b>해지할까</b> 고민 중이에요”</h2>
- <div class="b9-who">
-  <div class="b9-p"><img data-pp="woman_suit" alt=""><b>홍길순님</b><small>만 43세 · 여<br>카페 운영(직원 1명)<br>미혼 1인 가구 · 노모(71) 부양</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>실손 2008.11 · 월 24만</small></div>
-   <div class="pr ok"><span>실손 <b>1세대</b> 입원 1억 · 통원 30만</span><b>100세 · 3년 갱신</b><i>✓</i></div>
-   <div class="pr"><span>암진단비(일반암)</span><b>5,000만 · 80세</b><i></i></div>
-   <div class="pr hot"><span>암수술비 — 수술비는 사실상 이것뿐</span><b>500만 · 80세</b><i>!</i></div>
-   <div class="pr"><span>암입원일당</span><b>5만 · 80세</b><i></i></div>
-   <div class="pr"><span>여성질환수술비</span><b>100만 · 80세</b><i></i></div>
-   <div class="pr hot"><span>상해후유장해 <b>80% 이상</b>형</span><b>5,000만 · 80세</b><i>!</i></div>
-  </div>
-  <div class="b9-fx">
-   <div><i>💰</i>월 순이익 약 320만(변동 큼) · 고정 240만<br><small>모친 생활비 60 포함</small></div>
-   <div><i>🩺</i>갑상선 결절 6개월마다 추적 · 도수치료 월 2회</div>
-   <div><i>🧬</i>모친 관절염 · 이모 유방암</div>
-   <div><i>📈</i>실손 보험료 3년간 11 → 17만 · 여력 24 → 최대 34만</div>
-  </div>
- </div>
- <p class="mini">※ 구실손을 지키는 것이 이 상담의 전부인 케이스.</p>
+ <p class="mini">※ 126만 = 주담대 이자 공제 요건이 맞을 때 해마다 돌려받는 돈(약 · 7권 46장 · AP교과서 복습, 요건은 연말정산으로 확인) · 5만 · 10만은 예를 들어 — 실제는 통장 3개월로 · 중도상환수수료는 약정서 확인.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
 <section class="s c3" data-ico="⚖️">
  <div class="spot">⚖️</div>
- <span class="chap">3 · 케이스 2 홍길순 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>1순위는 <b>1세대 실손을 지키기</b></h2>
+ <span class="chap">3 · 케이스 1 홍길동 — 절감 포인트<i class="lane">분석</i></span>
+ <h2>새 돈 없이 — 남는 돈 <b>85 → 100만</b></h2>
  <div class="vx-vs">
-  <div><small>지금 파는 4세대</small><b>20<sub>/30%</sub></b><span>급여 20% · 비급여 30% 자기부담<br>비급여 많이 쓰면 최대 +300% 할증</span></div>
-  <p>vs<em>다시 못 삼</em></p>
-  <div><small>홍길순님 1세대(2008.11)</small><b>0<sub>%</sub></b><span>자기부담 0%(약제 5천원)<br>돈 주고도 못 사는 조건</span></div>
+  <div><small>지금 남는 돈</small><b>85<sub>만</sub></b><span>저축 · 투자 줄은 0원</span></div>
+  <p>→<em>+15만(가정)</em></p>
+  <div><small>찾은 뒤 남는 돈</small><b>100<sub>만</sub></b><span>통신 · 구독 5 + 생활비 10<br>+ 해마다 이자 공제 약 126만</span></div>
  </div>
- <div class="b9-chips">
-  <div><i>🏪</i><b>자영업</b>상병수당 · 유급휴가 0 — 문 닫으면 매출 0</div>
-  <div><i>🛏️</i><b>1인 가구</b>간병인 월 400~500만 · 맡길 가족 없음</div>
-  <div><i>🦋</i><b>갑상선 결절</b>유사암 10~20% · 로봇수술 본인부담 1,586만</div>
-  <div><i>☕</i><b>영업배상 없음</b>손님 화상 · 일배책은 영업 중 사고 X</div>
- </div>
- <p class="mini">※ 도수치료 월 2회 = 연 24회 → 전환하면 할증 구간 · 전환은 되돌릴 수 없어 서면으로, 결정은 고객. 1세대도 치매 · 치질 · 치과 · 정신과는 면책 — 「1세대라 다 된다」는 사실이 아님. 그 밖의 빈칸 — 뇌 · 심 전무 · 수술비(40대 여성 1위 치핵 · 3위 자궁절제술 202만) · 질병후유장해.</p>
+ <div class="vx-note">고객이 고른 두 줄만 줄였어요. <b>보험료 32만은 건드리지 않았어요</b> — 보험은 맨 뒤.</div>
+ <p class="mini">※ 15만은 예를 들어 · 126만 환급은 해마다 한 번 들어오는 돈이라 매달 숫자에 넣지 않고 비상금 그릇에 한 번에(가정).</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c3" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">3 · 케이스 2 홍길순 — 제안 3안<i class="lane">사례</i></span>
- <h2>실손은 그대로 — <b>1인 가구 · 자영업</b>에 맞춘 3안</h2>
- <div class="b9-plan">
-  <div><em>A안 · 실손 지키기 + 최소</em><div class="fee">+9만<small>총 33만</small></div>
-   <p>실손 1세대 유지 — 전환 안 함</p><p>뇌혈관 · 허혈성심장 각 2,000만</p><p>질병후유장해 3% 5,000만 · 영업배상 1억</p><span class="ft2">다른 데서 아끼지 않기</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">+16만<small>총 40만</small></div>
-   <p>A안 + 1-5종(5종 500만) · 유사암 1,000만</p><p>간병인 10만/365일 · 질병입원 3만/365일</p><p>일배책 1억 · 납입면제</p><span class="ft2">간병 · 입원일당 = 소득보전</span></div>
-  <div><em>C안 · 충실</em><div class="fee">+27만<small>총 51만</small></div>
-   <p>B안 + 암주요치료비 연 2,000만</p><p>암 5,000 → 8,000만 · 여성암 2,000만 · 치아</p><p>모친 간편심사 간병보험 별도(월 6만)</p><span class="ft2">이모 유방암 → 여성암</span></div>
+<section class="s c3" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">3 · 케이스 1 홍길동 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>100만을 <b>쓸 날</b>로 — 비상금 885만이 먼저</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:34%"></i><strong>885만까지</strong></div><b>비상금</b><span>적금 35 + 19<br>+ 공제 환급</span></div>
+  <div><div class="jar"><i style="--f:12%"></i><strong>1~3년</strong></div><b>단기</b><span>차 · 이사는 숙제<br>비상금 찬 뒤 19</span></div>
+  <div><div class="jar"><i class="g" style="--f:40%"></i><strong>16년 뒤</strong></div><b>장기 · 대학</b><span>찾은 15<br>(가정)</span></div>
+  <div><div class="jar"><i class="d" style="--f:55%"></i><strong>26년 뒤</strong></div><b>장기 · 노후</b><span>연금저축 20<br>세액공제</span></div>
  </div>
- <div class="vx-note">자영업은 진단비 기준이 <b>18~24개월치</b> — 240만 × 18 = 4,320만 + 사업 고정비. 그래서 증액보다 <b>매달 나오는</b> 간병 · 입원일당으로.</div>
- <p class="mini">※ B안 40만은 고객 여력(최대 34만)을 넘어요 — 원문 숫자 그대로 두고, 상담에선 담보 대신 금액을 낮춰 맞추기. 모친(71) 담보는 <b>별도 계약</b>(고지 · 심사 · 보험료가 따로). 원문 지도의 「무직 · 1인 가구 기준」은 「자영업 · 1인 가구」로 고침.</p>
+ <div class="vx-note">85만 나누기는 <b>7권 A안 그대로</b>(비상금 35 · 보장 보완 11 · 연금저축 20 · 적금 · 상환 19) — 찾은 15만은 아이 대학 그릇으로.</div>
+ <p class="mini">※ 885만 = 295 × 3 · 그릇 높이는 설명용 · 연금저축 세액공제 13.2% — 연 240만 → 약 32만(결정세액 안에서 · 7권 47장) · 보장 보완 11만은 다음 장.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
 <section class="s c3" data-ico="🛡️">
  <div class="spot">🛡️</div>
- <span class="chap">3 · 케이스 2 홍길순 — 거절 · 마무리<i class="lane">거절</i></span>
- <h2>「해지할래요」에 <b>멈추고 · 이유 · 넓히기</b></h2>
- <div class="objq" data-hd="woman_suit"><div><small>고객이 하는 말</small><b>“실비 보험료가 너무 올라서 해지하려고요.”</b></div></div>
- <div class="obj">
-  <div><em>① 멈추기</em><p>“많이 오르셨죠. 그런데 잠깐만요 — <b>2008년 가입</b>이시죠? 1세대예요.”</p><p class="why">오른 건 사실 — 먼저 인정.</p></div>
-  <div><em>② 이유</em><p>“자기부담금이 <b>0%</b>예요. 이 조건은 아무리 내도 다시 못 사요.”</p><p class="why">해지와 전환을 갈라 주기.</p></div>
-  <div><em>③ 넓히기</em><p>“혼자시라서 더 필요한 게 있어요. 자영업은 <b>문 닫으면 그날부터 0원</b>이거든요.”</p><p class="why">실손이 못 막는 셋 — 소득 · 간병 · 후유장해.</p></div>
+ <span class="chap">3 · 케이스 1 홍길동 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>보험은 마지막에 — <b>지키고 · 덧대고 · 줄여 짜기</b></h2>
+ <div class="b9-plan">
+  <div><em>지키기 · 있는 계약</em><div class="fee">32만<small>그대로</small></div>
+   <p>실손 2세대(구실손) — 손대지 않음</p><p>진단비 · 수술비 80세 만기도 해지 안 함</p><p>빈칸만 그 위에 덧댐</p><span class="ft2">갈아타기 없음</span></div>
+  <div class="hot"><em>가장 · 진단비 사이드</em><div class="fee">갱신형<small>~60세</small></div>
+   <p>뇌출혈 · 급성심근경색만 있는 좁은 범위</p><p>보장 보완 +11만 안에서(가정)</p><p>60세 전에 정리 · 전환 계획 메모</p><span class="ft2">갱신 때 오를 수 있음</span></div>
+  <div><em>자녀(3세) · 경제활동기</em><div class="fee">55세<small>만기</small></div>
+   <p>어린이 보장을 55세 만기로</p><p>100세보다 가벼운 차이 → 대학 그릇</p><p>55세 뒤는 연금 · 모은 돈 · 실손으로</p><span class="ft2">보험료는 회사 산출로</span></div>
  </div>
- <div class="vx-note">「가게 화재보험 들었어요」 → 「화재는 <b>내 재산</b>, 손님이 다치는 건 <b>배상책임</b> — 다른 담보예요.」</div>
+ <div class="vx-note">새 납입은 <b>60세 전에 끝나게</b> — 은퇴 뒤에도 내야 하는 보험료를 만들지 않아요.</div>
+ <p class="mini">※ 보장 보완 +11 = 7권 47장 A안 금액 · 담보별 보험료는 회사 · 나이 · 심사로 달라져 이 권에선 적지 않아요 · 비교 안내는 서면으로, 고르는 건 고객 부부.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- ===== 케이스 3 홍갑돌 ===== -->
-<section class="s c4" data-ico="🦺">
- <div class="spot">🦺</div>
- <span class="chap">4 · 케이스 3 홍갑돌 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“보험 알아봤는데 <b>다 거절당했어요</b>”</h2>
- <div class="b9-who w3">
-  <div class="b9-p"><img data-pp="man_casual" alt=""><b>홍갑돌님</b><small>만 51세 · 남<br>건설 현장 관리(소장급)<br>배우자(49) · 자녀 2(대학생 · 고3)</small></div>
-  <div class="vx-big red"><b>0<small>건</small></b><span>지금 가입된 보험<br>실손도 없음</span><em>5년 전 일반심사 암보험 → 인수 거절 → 그 뒤 포기</em></div>
+<section class="s c3" data-ico="💬">
+ <div class="spot">💬</div>
+ <span class="chap">3 · 케이스 1 홍길동 — 대화 · 사후<i class="lane">화법</i></span>
+ <h2>「보험 더 들라는 거죠?」 — <b>새는 돈부터 찾았어요</b></h2>
+ <div class="chat sm">
+  <p class="you" data-hd="man_laptop"><span><em>고객</em>결국 보험 더 들라는 거죠?</span></p>
+  <p><span><em>설계사</em>아니요, 먼저 새는 돈부터 찾았어요. 통신이랑 생활비에서 15만원, 대출 이자 공제로 해마다 126만원이요. 보험료 32만원은 그대로예요.</span></p>
+  <p class="you" data-hd="man_laptop"><span><em>고객</em>그럼 보험은 안 건드려요?</span></p>
+  <p><span><em>설계사</em>있는 건 지켜요. 뇌 · 심장은 범위가 좁아서, 일하시는 동안만 가볍게 옆에 덧대는 걸 보여 드릴게요. 배우자분이랑 같이 고르실래요?</span></p>
+ </div>
+ <div class="vx-note">사후 — 12개월 점검: 국민연금 예상액(숙제) · 대출 금리 다시 · 비상금 몇 달 찼나.</div>
+ <p class="mini">※ 「아버지가 위암이셨어요」 같은 가족력은 보장 장에서 — 이 장은 돈 이야기가 먼저예요.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c4" data-ico="🤰">
+ <div class="spot">🤰</div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“애 낳고 알아보려고 했어요” — 21주, <b>돈 흐름이 바뀌기 직전</b></h2>
+ <div class="b9-who2">
+  <div class="b9-p"><div class="two"><img data-pp="woman_book" alt=""><img data-pp="man_casual" alt=""></div><b>홍말순 · 홍판서님</b><small>만 31세 간호사(3교대)<br>만 33세 IT 개발자<br>결혼 2년차 · 임신 21주</small></div>
+  <div class="bars">
+   <div class="br"><b>그 밖 고정 · 생활<small>원문은 안 나눔</small></b><div class="tr"><i class="d" style="--w:55.5%"></i></div><span class="d">344</span></div>
+   <div class="br"><b>전세대출 이자<small>금리 · 만기 확인</small></b><div class="tr"><i class="d" style="--w:10.5%"></i></div><span class="d">65</span></div>
+   <div class="br"><b>보험료<small>부부 합산</small></b><div class="tr"><i class="a" style="--w:3.4%"></i></div><span class="a">21</span></div>
+   <div class="br"><b>남는 돈<small>620 − 430</small></b><div class="tr"><i class="o" style="--w:30.6%"></i></div><span class="o">190</span></div>
+  </div>
   <div class="b9-fx">
-   <div><i>🩺</i>고혈압 8년 · 당뇨 4년(약 복용)<br>3년 전 담낭절제술 · 지방간 · 고지혈</div>
-   <div><i>🧬</i>부친 뇌경색(70세) · 형 심근경색(54세)</div>
-   <div><i>💰</i>실수령 450만 · 고정 400만(교육비 120 포함)</div>
-   <div><i>🎯</i>보험료 여력 0 → 최대 35만</div>
+   <div><i>💰</i>합산 실수령 620 · 고정 430</div>
+   <div><i>🍼</i>출산 뒤 휴직 — 그동안 수입이 줄어요(금액은 숙제)</div>
+   <div><i>🎯</i>보험료 여력 38만(지금 21만)</div>
+   <div><i>🧾</i>태아보험 · 자녀 보험 없음</div>
   </div>
  </div>
- <p class="mini">※ 거절이 아니라 <b>접근 순서가 틀린</b> 케이스 — 유병자 설계의 정석을 배우는 자리.</p>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체 · 소득 · 고정지출 · 증권 = CRM 케이스 4 원문 · 344는 430 − 65 − 21(나눠 보기는 통장 3개월 숙제) · 케이스 5 홍말순님과 이름만 같은 다른 가상 인물.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c4" data-ico="🚪">
- <div class="spot">🚪</div>
- <span class="chap">4 · 케이스 3 홍갑돌 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>간편고지 <b>질문 셋</b>에 대입하면 — 걸리는 건 하나</h2>
- <div class="vx-pics" style="--n:3">
-  <div><sup>1</sup><i>✅</i><b>3개월 이내</b><span>입원 · 수술 · 추가검사 소견<br>→ 없음</span></div>
-  <div class="hot"><sup>2</sup><i>⚠️</i><b>N년 이내 입원 · 수술</b><span>3년 전 담낭절제술<br>→ 여기만 걸림</span></div>
-  <div><sup>3</sup><i>✅</i><b>5 · 10년 이내 6대 질병</b><span>암 · 협심증 · 심근경색 · 뇌졸중<br>간경화 · 심장판막증 → 없음</span></div>
+<section class="s c4" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 확인 순서<i class="lane">분석</i></span>
+ <h2>출산 전에 <b>날짜 셋</b>부터 — 전세 · 휴직 · 태아</h2>
+ <div class="b9-lad">
+  <div style="--k:0"><em>1</em><b>🏦 전세대출<small>이자 65만</small></b><p>금리 · 만기 · 전세 갱신 날짜</p><span class="ask">갱신 전 금리 비교</span></div>
+  <div style="--k:1"><em>2</em><b>📱 통신 · 구독<small>부부</small></b><p>요금제 · 겹친 구독</p><span class="cut">월 8만(가정)</span></div>
+  <div style="--k:2"><em>3</em><b>🚗 차<small>1대</small></b><p>할부 · 자동차보험 갱신 비교</p><span class="cut">월 4만(가정)</span></div>
+  <div style="--k:3"><em>4</em><b>🛡️ 보험료<small>21만</small></b><p>부부 실손 4세대 · 암 · 종신</p><span class="keep">지킴 + 태아 빈칸</span></div>
+  <div style="--k:4"><em>5</em><b>🎒 교육<small>0원</small></b><p>아직 — 출산 · 육아 준비비</p><span>날짜만 메모</span></div>
+  <div style="--k:5"><em>6</em><b>🛒 생활비<small>외식 · 배달</small></b><p>3개월 통장 평균</p><span class="cut">월 15만(가정)</span></div>
  </div>
- <div class="vx-note"><b>수술일부터 정확히</b> — 일반심사 → 3.5.5(걸림 · 부담보 협의) → 3.3.5(3년 경계) → 3.1.5 → 3.0.5. 며칠 차이로 보험료가 20~30% 갈려요.</div>
- <p class="mini">※ 원문 진단의 「3.3.5 또는 3.5.5에서 인수 가능성이 높다」는 5년 기준(3.5.5)이면 담낭절제술이 걸리므로, 원문 드릴대로 「3.3.5는 경계 · 안 되면 3.1.5」로 정리. 우선순위 = 실손 → 뇌 · 심(전조질환 셋 다 · 형제 가족력 2.0~3.1배 · 넓은 코드) → 상해(건설 현장 · 고관절 426만).</p>
+ <p class="mini">※ 차 1대 · 절감 금액은 모두 예를 들어 · 전세대출 금리는 은행 비교로(단정하지 않기) · 3교대 간호사 — 휴직 기간 · 급여는 회사 제도로 확인(숙제).</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c4" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">4 · 케이스 3 홍갑돌 — 제안 3안<i class="lane">사례</i></span>
- <h2>되는 것부터 — <b>실손 먼저</b>, 범위는 넓게</h2>
- <div class="b9-plan">
-  <div><em>A안 · 일단 실손부터</em><div class="fee">약 13만<small>월</small></div>
-   <p>유병자 실손(간편심사) — 최우선</p><p>상해후유장해 3% 1억 · 골절 · 깁스 · 화상</p><p>운전자보험</p><span class="ft2">「보험 못 든다」를 깨기</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">약 27만<small>월</small></div>
-   <p>A안 + 간편심사 단계별로</p><p>암 3,000만 · 뇌혈관 · 허혈성 각 2,000만</p><p>1-5종 · 질병입원 3만/365일 · 질병후유장해 3%</p><span class="ft2">가족력이 뇌 · 심 → 넓은 코드</span></div>
-  <div><em>C안 · 충실</em><div class="fee">약 36만<small>월</small></div>
-   <p>B안 + 혈전용해 · 혈전제거</p><p>암주요치료비 연 1,000만 · 간병인 일당</p><p>배우자(49) 계약 별도 검토</p><span class="ft2">예산 초과 — 2~3년 뒤 증액</span></div>
+<section class="s c4" data-ico="📊">
+ <div class="spot">📊</div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 절감 포인트<i class="lane">분석</i></span>
+ <h2>세 줄에서 <b>27만</b>(가정) — 휴직 전에 찾아 두기</h2>
+ <div class="bars" style="--lw:280px;--vw:130px">
+  <div class="br"><b>통신 · 구독<small>지금</small></b><div class="tr"><i class="d" style="--w:31%"></i></div><span class="d">25</span></div>
+  <div class="br"><b><small>바꾼 뒤</small></b><div class="tr"><i style="--w:21%"></i></div><span>17</span></div>
+  <div class="br"><b>차 할부 · 보험<small>지금</small></b><div class="tr"><i class="d" style="--w:56%"></i></div><span class="d">45</span></div>
+  <div class="br"><b><small>갱신 비교 뒤</small></b><div class="tr"><i style="--w:51%"></i></div><span>41</span></div>
+  <div class="br"><b>외식 · 배달<small>지금</small></b><div class="tr"><i class="d" style="--w:75%"></i></div><span class="d">60</span></div>
+  <div class="br"><b><small>둘이 정한 뒤</small></b><div class="tr"><i style="--w:56%"></i></div><span>45</span></div>
  </div>
- <div class="vx-note">B를 권하되 <b>A를 먼저 청약</b> → 승인되면 같은 달 B(여력 35만 안 · 8만 남음). 교육비 120만이 나가는 때라 <b>20년납 이상</b>으로 길게.</div>
+ <div class="vx-note">남는 돈 190 → <b>217만</b>(가정) — 휴직 동안 줄어드는 수입을 이 돈과 비상금이 받쳐요.</div>
+ <p class="mini">※ 단위 만원 · 25 · 45 · 60과 줄인 숫자는 모두 예를 들어(원문은 고정지출을 나누지 않음) · 줄일 줄은 부부가 골라요.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c4" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>217만을 <b>쓸 날</b>로 — 휴직기 비상금이 첫 그릇</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:30%"></i><strong>6개월</strong></div><b>비상금</b><span>휴직 동안<br>더 두껍게</span></div>
+  <div><div class="jar"><i style="--f:45%"></i><strong>1~3년</strong></div><b>단기</b><span>출산 · 육아<br>준비</span></div>
+  <div><div class="jar"><i class="g" style="--f:60%"></i><strong>3~10년</strong></div><b>중기</b><span>전세 →<br>내 집</span></div>
+  <div><div class="jar"><i class="d" style="--f:72%"></i><strong>10년+</strong></div><b>장기</b><span>아이 대학<br>노후 연금저축</span></div>
+ </div>
+ <div class="vx-note">수입이 줄 <b>날짜를 알면</b> 비상금을 3개월보다 두껍게 — 그 뒤에 긴 그릇.</div>
+ <p class="mini">※ 6개월은 이 교재의 예시 기준(7권 신호등 3~6개월 안) · 금액 배분은 고객 부부가 정해요 · 그릇 높이는 설명용.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
 <section class="s c4" data-ico="🛡️">
  <div class="spot">🛡️</div>
- <span class="chap">4 · 케이스 3 홍갑돌 — 거절 · 마무리<i class="lane">거절</i></span>
- <h2>거절당하신 게 아니라 <b>맞는 문을 안 두드리신</b> 거예요</h2>
- <div class="objq" data-hd="man_casual"><div><small>고객이 하는 말</small><b>“저는 보험 안 돼요. 예전에 거절당했어요.”</b></div></div>
- <div class="obj">
-  <div><em>① 받기</em><p>“어떤 걸로 넣으셨어요? … 일반심사셨네요. 그건 거절될 수밖에 없어요.”</p><p class="why">고객 탓이 아니라 경로 탓.</p></div>
-  <div><em>② 순서</em><p>“일반이 안 되면 간편심사, 간편도 <b>일곱 단계</b>예요. 위에서부터 내려가요.”</p><p class="why">되는 지점을 찾는 일.</p></div>
-  <div><em>③ 묻기</em><p>“딱 세 가지만 여쭤볼게요 — <b>3개월 · 5년 · 큰 병 여섯</b>.”</p><p class="why">그 자리에서 단계를 좁히기.</p></div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>이번 주 하나 — <b>태아</b>, 나머지는 순서대로</h2>
+ <div class="b9-plan">
+  <div><em>지키기 · 있는 계약</em><div class="fee">21만<small>그대로</small></div>
+   <p>부부 실손 4세대 유지</p><p>아내 암 3,000만 · 남편 종신 5,000만 유지</p><p>해지 · 갈아타기 없음</p><span class="ft2">지킴</span></div>
+  <div class="hot"><em>자녀(태아) · 지금만</em><div class="fee">55세<small>만기</small></div>
+   <p>태아 · 산모 특약 — 출산 전에만</p><p>21주 — 회사에 따라 22 · 30주 마감</p><p>만기는 55세로 가볍게, 차이는 아이 그릇</p><span class="ft2">이번 주 안에</span></div>
+  <div><em>가장(남편 33) · 사이드</em><div class="fee">갱신형<small>+ 정기</small></div>
+   <p>뇌혈관 · 허혈성 진단비 — 일하는 동안 갱신형</p><p>사망은 자녀 독립(약 22년)까지 정기로</p><p>여력 38만 안에서</p><span class="ft2">출산 3개월 뒤</span></div>
  </div>
- <div class="vx-note">「싸게요」 → 금액은 줄여도 <b>범위는 안 줄여요</b>. 「생각해 볼게요」 → 유병자는 시간이 갈수록 조건이 나빠져요 — <b>A안 13만부터</b>.</div>
- <p class="mini">※ 「암보험부터요」 → 지금 새는 병원비(고혈압 · 당뇨 진료)는 실손이 매달 돌려줘요 — 같은 달에 둘 다, 순서만 실손 먼저. 직업급수는 상해 담보에만 영향 — 회사별 표로 미리 조회, 직무가 바뀌면 1개월 안에 통지.</p>
+ <p class="mini">※ 태아 16~22주 · 22 · 30주 마감 · 자녀 독립까지 정기 = 케이스 4 원문 · 가입 가능 주수는 회사마다 달라요 · 보험료는 회사 산출로 · 갱신형은 오를 수 있어 은퇴 무렵 정리 계획을 함께 · 55세 뒤는 다른 칸으로 잇는 설계.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- ===== 케이스 4 신혼 ===== -->
-<section class="s c5" data-ico="🤰">
- <div class="spot">🤰</div>
- <span class="chap">5 · 케이스 4 홍말순 · 홍판서 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“애 낳고 나서 <b>알아보려고</b> 했어요”</h2>
- <div class="b9-who">
-  <div class="b9-p"><div class="two"><img data-pp="woman_point" alt=""><img data-pp="man_think" alt=""></div><b>홍말순 · 홍판서님</b><small>아내 31세 간호사(3교대)<br>남편 33세 IT 개발자<br>결혼 2년차 · <b>임신 21주</b></small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>부부 합산 월 21만</small></div>
-   <div class="pr ok"><span>[아내] 실손 4세대(2022)</span><b>100세 · 1년 갱신</b><i>✓</i></div>
-   <div class="pr"><span>[아내] 암진단비</span><b>3,000만 · 90세</b><i></i></div>
-   <div class="pr ok"><span>[남편] 실손 4세대(2021.9)</span><b>100세 · 1년 갱신</b><i>✓</i></div>
-   <div class="pr hot"><span>[남편] 종신보험</span><b>5,000만 · 종신</b><i>!</i></div>
-   <div class="pr"><span>[남편] 암진단비</span><b>2,000만 · 80세</b><i></i></div>
-   <div class="pr hot"><span>태아보험 · 자녀 보험</span><b>미가입</b><i>!</i></div>
+<section class="s c4" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">4 · 케이스 2 신혼 부부 — 거절 · 사후<i class="lane">거절</i></span>
+ <h2>「애 낳고 할게요」에 <b>멈추고 · 이유 · 넓히기</b></h2>
+ <div class="objq" data-hd="woman_book"><div><small>고객이 하는 말</small><b>“애 낳고 나서 알아보려고 했어요.”</b></div></div>
+ <div class="obj">
+  <div><em>① 멈추기</em><p>“그러셨군요, 지금 제일 바쁘실 때죠.”</p><p class="why">미룬 이유부터 인정.</p></div>
+  <div><em>② 이유</em><p>“태아 · 산모 특약은 <b>출산 전에만</b> 넣을 수 있어요. 지금 21주예요.”</p><p class="why">날짜가 정해진 단 하나.</p></div>
+  <div><em>③ 넓히기</em><p>“나머지는 출산 뒤에 천천히 — 3개월 뒤에 돈 흐름부터 다시 볼까요?”</p><p class="why">한 번에 다 하지 않기.</p></div>
+ </div>
+ <div class="vx-note">사후 — 출산 3개월 뒤: 휴직기 통장 · 비상금 확인 → 남편 진단비 · 정기 → 12개월 점검.</div>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c5" data-ico="👩‍💼">
+ <div class="spot">👩‍💼</div>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“보험만 8개예요” — 780만에서 남는 돈 <b>93만</b></h2>
+ <div class="b9-who2">
+  <div class="b9-p"><div class="two"><img data-pp="woman_suit" alt=""><img data-pp="man_present_brown" alt=""></div><b>한지우 · 배성훈님</b><small>만 44세 공공기관<br>만 46세 중견기업 팀장<br>자녀 중2 · 초5 · 차 2대</small></div>
+  <div class="bars">
+   <div class="br"><b>생활비</b><div class="tr"><i class="d" style="--w:32%"></i></div><span class="d">250</span></div>
+   <div class="br"><b>주담대 원리금</b><div class="tr"><i class="d" style="--w:23%"></i></div><span class="d">180</span></div>
+   <div class="br"><b>교육비<small>중2 · 초5</small></b><div class="tr"><i class="d" style="--w:19.2%"></i></div><span class="d">150</span></div>
+   <div class="br"><b>보험료<small>증권 8개</small></b><div class="tr"><i class="a" style="--w:11.2%"></i></div><span class="a">87</span></div>
+   <div class="br"><b>기타</b><div class="tr"><i class="d" style="--w:2.6%"></i></div><span class="d">20</span></div>
+   <div class="br"><b>남는 돈</b><div class="tr"><i class="o" style="--w:11.9%"></i></div><span class="o">93</span></div>
   </div>
   <div class="b9-fx">
-   <div><i>💰</i>합산 실수령 620만 · 고정 430만<br><small>전세대출 이자 65 포함</small></div>
-   <div><i>🩺</i>아내 임신성 당뇨 검사 예정 · 남편 특이사항 없음</div>
-   <div><i>🧬</i>아내 모친 유방암(58세) · 남편 부친 당뇨</div>
-   <div><i>🎯</i>보험료 여력 월 38만(지금 21만)</div>
+   <div><i>🧾</i>보험료 11.2% 🟡(기준 10% 안팎)</div>
+   <div><i>🏦</i>원리금 23% 🟢</div>
+   <div><i>🛟</i>비상금 — 숙제</div>
+   <div><i>🎓</i>첫째 대학 약 5년 뒤 · 둘째 8년 뒤</div>
   </div>
  </div>
- <p class="mini">※ 「지금이 아니면 못 하는 것」이 분명히 있는 유일한 케이스. 케이스 5 홍말순님(57세) · 케이스 8 홍판서님(49세)과 이름이 같은 <b>다른 가상 인물</b>이에요.</p>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체 · 소득 · 고정 · 증권 = CRM 케이스 7 원문 · 원문 「고정 690」은 항목 합 687로 고침(180 + 150 + 250 + 87 + 20) · 남는 돈 = 780 − 687.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c5" data-ico="⏰">
- <div class="spot">⏰</div>
- <span class="chap">5 · 케이스 4 홍말순 · 홍판서 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>태아 · 산모 특약은 <b>출산 전에만</b> — 지금 21주</h2>
- <div class="vx-line" style="--work:46%;margin-top:60px">
-  <div style="--x:6%;--d:0"><b>16주</b><i></i><span>가입 시작<br>기형아 검사 뒤</span></div>
-  <div style="--x:26%;--d:1"><b>20주</b><i></i><span>정밀 초음파 뒤<br>가입 가능</span></div>
-  <div class="hot" style="--x:46%;--d:2"><b>21주 · 지금</b><i></i><span>남은 날은<br>며칠 단위</span><em>골든타임</em></div>
-  <div style="--x:65%;--d:3"><b>22주</b><i></i><span>마감 ①<br>회사에 따라</span></div>
-  <div style="--x:82%;--d:4"><b>30주</b><i></i><span>마감 ②<br>회사에 따라</span></div>
-  <div style="--x:96%;--d:5"><b>출산</b><i></i><span>이후<br>가입 불가</span></div>
+<section class="s c5" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 확인 순서<i class="lane">분석</i></span>
+ <h2>찾은 곳 넷 — 보험은 「줄이기」보다 <b>「겹침」</b></h2>
+ <div class="b9-lad">
+  <div style="--k:0"><em>1</em><b>🏦 주담대<small>180만</small></b><p>금리 · 상환 방식 · 갈아타기</p><span class="ask">약정서 · 수수료 확인</span></div>
+  <div style="--k:1"><em>2</em><b>📱 통신 · 구독<small>4인</small></b><p>가족 결합 · 겹친 구독</p><span class="cut">월 10만(가정)</span></div>
+  <div style="--k:2"><em>3</em><b>🚗 차<small>2대</small></b><p>자동차보험 갱신 비교 · 정말 2대?</p><span class="cut">월 5만(가정)</span></div>
+  <div style="--k:3"><em>4</em><b>🛡️ 보험료<small>87만</small></b><p>아내 암 8,000만 중복 · 저축보험 30</p><span class="cut">87 → 76(원문 A안)</span></div>
+  <div style="--k:4"><em>5</em><b>🎒 교육<small>150만</small></b><p>학원 목록을 아이와 같이</p><span class="cut">월 15만(가정)</span></div>
+  <div style="--k:5"><em>6</em><b>🛒 생활비<small>250만</small></b><p>3개월 평균</p><span>이번엔 그대로</span></div>
  </div>
- <div class="b9-chips" style="--n:3;margin-top:4px">
-  <div><i>🎗️</i><b>아내 유방암 가족력</b>발병률 1.8~2.9배 · 회사에 따라 소액암(10~20%) · 유방절제 904만</div>
-  <div><i>🏠</i><b>남편 종신 5,000만</b>자녀 출생 · 전세대출을 반영 못 함</div>
-  <div><i>🔪</i><b>부부 수술비 0</b>20~30대 수술 1위 제왕절개 176만(1인실 96만 포함)</div>
- </div>
- <p class="mini">※ 간격은 설명용 · 마감 주차는 회사마다 달라 <b>당일 확인</b>. 부부 모두 뇌 · 심 · 후유장해 전무 — 30대가 보험료가 가장 싼 시점. 3교대 간호사는 감염 · 근골격 위험 직군.</p>
+ <p class="mini">※ A안 −11만 = 조건이 불리한 B증권(80세 만기)의 암 3,000만 감액(원문) · 저축보험은 목적 · 만기 · 10년 비과세 요건부터 확인 — 「줄이세요」를 먼저 하지 않기 · 일배책 2개는 유리한 중복이라 지킴.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c5" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">5 · 케이스 4 홍말순 · 홍판서 — 제안 3안<i class="lane">사례</i></span>
- <h2>시간이 정해진 것 <b>하나만 먼저</b>, 나머지는 순서대로</h2>
+<section class="s c5" data-ico="⚖️">
+ <div class="spot">⚖️</div>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 절감 포인트<i class="lane">분석</i></span>
+ <h2>같은 월급에서 <b>41만</b>을 찾았어요</h2>
+ <div class="vx-vs">
+  <div><small>지금 남는 돈</small><b>93<sub>만</sub></b><span>보험료 11.2% · 저축 자리 없음</span></div>
+  <p>→<em>+41만</em></p>
+  <div><small>찾은 뒤</small><b>134<sub>만</sub></b><span>보험 겹침 11(원문 A안)<br>+ 통신 · 차 · 학원 30(가정)</span></div>
+ </div>
+ <div class="vx-note">보험에서 찾은 11만은 <b>보험 빈칸으로 다시</b>(보험료 87만 그대로) — 나머지 30만이 새 그릇의 돈이에요.</div>
+ <p class="mini">※ 30만 = 통신 · 구독 10 + 차 5 + 교육 15(모두 예를 들어) · 학원은 아이와 같이 고르기 — 부모가 혼자 끊지 않기.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c5" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>첫째 대학 <b>5년</b>, 정년 <b>14년</b> — 날짜로 그릇</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:25%"></i><strong>2,061만</strong></div><b>비상금</b><span>있는 돈 확인(숙제)<br>모자라면 여기부터</span></div>
+  <div><div class="jar"><i style="--f:30%"></i><strong>1~3년</strong></div><b>단기</b><span>차 교체 · 이사</span></div>
+  <div><div class="jar"><i class="g" style="--f:60%"></i><strong>5 · 8년 뒤</strong></div><b>중기 · 대학</b><span>찾은 돈 15<br>(가정)</span></div>
+  <div><div class="jar"><i class="d" style="--f:70%"></i><strong>14년+</strong></div><b>장기 · 노후</b><span>연금저축 15<br>(가정)</span></div>
+ </div>
+ <div class="vx-note">비상금이 3개월 차 있다면 찾은 30만은 <b>대학 15 · 노후 15</b>로. 저축보험 30만은 목적이 맞으면 그대로 둬요.</div>
+ <p class="mini">※ 2,061만 = 687 × 3 · 대학 5 · 8년 뒤 = 중2 · 초5 기준 · 정년 60세(남편 46세 → 14년)는 가정 · 그릇 높이는 설명용.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c5" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>87만 그대로 — <b>겹친 곳에서 빈 곳으로</b></h2>
  <div class="b9-plan">
-  <div><em>A안 · 태아 먼저(긴급)</em><div class="fee">+9만<small>총 30만</small></div>
-   <p>태아보험 — 태아 + 산모 특약</p><p>어린이 주요질환 · 수술 · 입원</p><p>일상생활배상 1억(가족형)</p><span class="ft2">이번 주 안에</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">+17만<small>총 38만</small></div>
-   <p>[아내] 여성암 · 유사암 · 뇌 · 심 · 1-5종 · 입원</p><p>[남편] 정기 3억(60세 만기) · 뇌 · 심</p><p>[부부] 질병후유장해 3% 5,000만</p><span class="ft2">100세 · 20년납 — 지금이 가장 쌈</span></div>
-  <div><em>C안 · 충실</em><div class="fee">+29만<small>총 50만</small></div>
-   <p>B안 + [부부] 암주요치료비 각 연 2,000만</p><p>[아내] 간병인 일당 · [부부] 운전자</p><p>자녀 교육자금 · 연금(출산 후)</p><span class="ft2">육아휴직 복귀 뒤 — 약속만</span></div>
+  <div><em>지키기 · 있는 계약</em><div class="fee">87만<small>그대로</small></div>
+   <p>부부 실손 · 남편 종신 1억(2011) 유지</p><p>일배책 2개 — 유리한 중복</p><p>아내 암은 A증권 5,000만 유지</p><span class="ft2">감액은 B증권만</span></div>
+  <div class="hot"><em>가장 둘 · 진단비 사이드</em><div class="fee">갱신형<small>사이드</small></div>
+   <p>아내 뇌혈관 · 부부 허혈성 — 지금 0 · 좁음</p><p>감액한 11만 안에서 일하는 동안 갱신형(가정)</p><p>남편 대장 선종 — 늦출수록 불리</p><span class="ft2">정년 무렵 정리 계획</span></div>
+  <div><em>자녀 둘 · 경제활동기</em><div class="fee">30→55세<small>만기</small></div>
+   <p>어린이보험 30세 만기 — 지킴</p><p>그 뒤는 55세 만기로 잇는 계획 메모</p><p>대학 · 독립 때 아이와 같이 다시</p><span class="ft2">지금은 메모만</span></div>
  </div>
- <div class="vx-note">가장 사망보장은 종신 증액 대신 <b>정기 3억</b> — 기간이 정해진 위험은 기간이 정해진 상품으로. 예산 30만이면 A로 마무리하고 B는 <b>3개월 뒤 약속</b>을 적어 두기.</div>
- <p class="mini">※ B안 세부 — [아내] 여성암 · 유사암 2,000만 · 뇌혈관 · 허혈성 각 2,000만 · 1-5종 + 질병입원일당 / [남편] 뇌혈관 · 허혈성 각 2,000만. B 일부만 넣는다면 ① 아내 여성암 · 유사암(임신성 당뇨 검사 전) ② 남편 정기 ③ 뇌 · 심 순.</p>
+ <div class="vx-note">원문 B안의 뜻 그대로 — <b>보험료는 그대로, 배치만 바꿔</b> 빈칸을 채워요.</div>
+ <p class="mini">※ 원문 C안 「어린이보험 100세 만기 전환 검토」는 이 권 방향(경제활동기 집중)에 맞춰 「30세 만기 뒤 55세 만기로 잇기」로 적음 — 어느 쪽이든 고르는 건 가족 · 선종 이력은 대장 부담보가 붙을 수 있음(원문) · 갱신형은 오를 수 있음.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
 <section class="s c5" data-ico="💬">
  <div class="spot">💬</div>
- <span class="chap">5 · 케이스 4 홍말순 · 홍판서 — 대화 · 마무리<i class="lane">화법</i></span>
- <h2>다 나중에 해도 되는데 — <b>딱 하나만 지금</b></h2>
+ <span class="chap">5 · 케이스 3 맞벌이 부부 — 대화 · 사후<i class="lane">화법</i></span>
+ <h2>「또 넣자는 거죠?」 — <b>아니요, 87만 그대로예요</b></h2>
  <div class="chat sm">
-  <p class="you" data-hd="woman_point"><span><em>고객</em>애 낳고 나서 알아보려고요.</span></p>
-  <p><span><em>설계사</em>다른 건 다 나중에 하셔도 돼요. 그런데 태아 · 산모 특약은 <b>출산 전에만</b> 넣을 수 있어요. 지금 21주시죠? 22주에 마감하는 회사도 있어요.</span></p>
-  <p class="you" data-hd="woman_point"><span><em>고객</em>지금 돈 나갈 데가 너무 많아요.</span></p>
-  <p><span><em>설계사</em>그래서 순서를 나눠 드릴게요. 이번 주엔 <b>태아보험 하나, 월 9만원</b>. 두 분 보험은 출산하고 정리되면 그때 해요.</span></p>
+  <p class="you" data-hd="woman_suit"><span><em>고객</em>보험 정리해 달랬더니 또 넣자는 거죠?</span></p>
+  <p><span><em>설계사</em>아니요, 보험료는 87만원 그대로예요. 암이 두 번 들어 있고 뇌 · 심장은 비어 있어서, 겹친 데서 빼서 빈 데로 옮기는 거예요.</span></p>
+  <p class="you" data-hd="woman_suit"><span><em>고객</em>그럼 찾았다는 돈은요?</span></p>
+  <p><span><em>설계사</em>통신 · 차 · 학원에서 같이 찾은 30만원은 보험이 아니라 첫째 대학이랑 노후 그릇으로 가요. 어느 그릇부터 채우실래요?</span></p>
  </div>
- <div class="vx-note">「우린 젊은데 뇌 · 심장까지?」 → 필요해서가 아니라 <b>지금이 가장 싸서</b>. 직업이 바뀌면 1개월 안에 회사에 알리기.</div>
- <p class="mini">※ 30초 설명 — 태아 특약은 주산기 질환 · 선천이상 수술을 봐요. 태어나면 이미 정해진 일이라, 보험은 아직 안 일어난 일에만 걸 수 있어요. 4세대 실손은 비급여를 적게 쓰면 할인 구간 — 그래도 정액 담보(수술비 · 입원일당)를 함께.</p>
+ <div class="vx-note">사후 — 6개월 뒤 대출 금리 · 저축보험 만기 확인, 12개월 점검에 아이 학원 목록 다시.</div>
+ <p class="mini">※ 이 케이스의 원래 결론(같은 87만으로 재배치)은 그대로 — 새 흐름은 그 앞에 「돈 찾기」를 붙인 것이에요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- ===== 케이스 5 홍말순 57 ===== -->
-<section class="s c6" data-ico="🧾">
- <div class="spot">🧾</div>
- <span class="chap">6 · 케이스 5 홍말순 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“보험료가 자꾸 올라서 <b>뭘 정리해야</b> 할지 모르겠어요”</h2>
- <div class="b9-who">
-  <div class="b9-p"><img data-pp="woman_book" alt=""><b>홍말순님</b><small>만 57세 · 여 · 주부<br>배우자(60, 뇌경색 후유증)<br>자녀 2(독립)</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>월 47만 · 갱신형 31만</small></div>
-   <div class="pr ok"><span>실손 2세대 표준화 Ⅲ(2016)</span><b>100세 · 1년 갱신</b><i>✓</i></div>
-   <div class="pr hot"><span>암진단비 — 전기납</span><b>5,000만 · 3년 갱신</b><i>!</i></div>
-   <div class="pr hot"><span>뇌졸중진단비 — 전기납</span><b>2,000만 · 3년 갱신</b><i>!</i></div>
-   <div class="pr hot"><span>급성심근경색진단비 — 전기납</span><b>2,000만 · 3년 갱신</b><i>!</i></div>
-   <div class="pr hot"><span>질병입원일당 180일</span><b>3만 · 3년 갱신</b><i>!</i></div>
-   <div class="pr ok"><span>1-5종 수술비 5종 300만 · 90세</span><b>20년납 완납</b><i>✓</i></div>
-   <div class="pr ok"><span>종신보험 3,000만</span><b>20년납 완납</b><i>✓</i></div>
-   <div class="pr"><span>치아 임플란트 100만/개 · 80세</span><b>3년 갱신</b><i></i></div>
+<section class="s c6" data-ico="👷">
+ <div class="spot">👷</div>
+ <span class="chap">6 · 케이스 4 홍갑돌 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“다 거절당했어요” — 남는 돈 <b>50만</b>, 보험 <b>0원</b></h2>
+ <div class="b9-who2">
+  <div class="b9-p"><img data-pp="man_think" alt=""><b>홍갑돌님</b><small>만 51세 · 남<br>건설 현장 관리(소장급)<br>배우자(49) · 대학생 · 고3</small></div>
+  <div class="bars">
+   <div class="br"><b>그 밖 고정 · 생활<small>원문은 안 나눔</small></b><div class="tr"><i class="d" style="--w:62.2%"></i></div><span class="d">280</span></div>
+   <div class="br"><b>교육비<small>대학생 · 고3</small></b><div class="tr"><i class="d" style="--w:26.7%"></i></div><span class="d">120</span></div>
+   <div class="br"><b>보험료<small>실손도 없음</small></b><div class="tr"><i class="a" style="--w:0%"></i></div><span class="a">0</span></div>
+   <div class="br"><b>남는 돈<small>450 − 400</small></b><div class="tr"><i class="o" style="--w:11.1%"></i></div><span class="o">50</span></div>
   </div>
   <div class="b9-fx">
-   <div><i>💰</i>배우자 월 340만 → 3년 뒤 국민연금 예상 140만</div>
-   <div><i>🧾</i>고정 280만(배우자 재활 · 약제비 35 포함)</div>
-   <div><i>🩺</i>고지혈증(약) · 무릎 관절염(주사) · 5년 전 자궁근종 수술</div>
-   <div><i>🧬</i>모친 치매(83세 · 요양원) · 부친 위암 사망</div>
+   <div><i>🩺</i>고혈압 8년 · 당뇨 4년(약 복용) · 3년 전 담낭절제술</div>
+   <div><i>🧬</i>부친 뇌경색(70세) · 형 심근경색(54세)</div>
+   <div><i>🎯</i>보험료 여력 0 → 최대 35만</div>
+   <div><i>📅</i>정년 60세(가정)까지 9년</div>
   </div>
  </div>
- <p class="mini">※ 더하는 상담이 아니라 <b>빼는 상담</b> — 신입이 가장 어려워하는 유형.</p>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체 · 소득 450 · 고정 400(교육비 120 포함) · 병력 · 가족력 = CRM 케이스 3 원문 · 280 = 400 − 120.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c6" data-ico="🍩">
- <div class="spot">🍩</div>
- <span class="chap">6 · 케이스 5 홍말순 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>보험료의 <b>66%</b>가 갱신형 — 소득이 줄 때 더 무거워요</h2>
- <div class="b9-dc">
-  <div class="donut" style="--p:66;--sz:320px;--dc:#e0453b"><b>66%</b><span>갱신형<br>31만 ÷ 47만</span></div>
-  <div class="cols" style="--h:330px;gap:46px">
-   <div class="cl"><b>13.8%</b><i style="--h:38%"></i><span>지금<br>47 ÷ 340만</span></div>
-   <div class="cl"><b>33.6%</b><i class="a" style="--h:92%"></i><span>정년 뒤<br>47 ÷ 140만</span></div>
-   <div class="cl"><b class="cnt">36.4%</b><i class="o" style="--h:100%"></i><span>갱신 1회 반영(가정)<br>51 ÷ 140만</span></div>
-  </div>
+<section class="s c6" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">6 · 케이스 4 홍갑돌 — 확인 순서 · 절감<i class="lane">분석</i></span>
+ <h2>교육비 120 — <b>날짜</b>가 바꿀 돈까지 사다리에</h2>
+ <div class="b9-lad">
+  <div style="--k:0"><em>1</em><b>🏦 대출<small>?</small></b><p>있는지 · 금리 · 끝나는 해</p><span class="ask">숙제(원문 없음)</span></div>
+  <div style="--k:1"><em>2</em><b>📱 통신 · 구독<small>4인</small></b><p>가족 결합 · 겹친 구독</p><span class="cut">월 5만(가정)</span></div>
+  <div style="--k:2"><em>3</em><b>🚗 차<small>현장 출퇴근</small></b><p>자동차보험 갱신 비교</p><span class="cut">월 5만(가정)</span></div>
+  <div style="--k:3"><em>4</em><b>🛡️ 보험료<small>0원</small></b><p>실손도 없음 — 진료비가 매달 자비</p><span class="ask">빈칸 — 맨 뒤에</span></div>
+  <div style="--k:4"><em>5</em><b>🎒 교육<small>120만</small></b><p>고3 — 내년엔 학원비가 등록금으로</p><span>날짜 메모</span></div>
+  <div style="--k:5"><em>6</em><b>🛒 생활비<small>3개월 평균</small></b><p>외식 · 배달부터</p><span class="cut">월 10만(가정)</span></div>
  </div>
- <div class="vx-note" style="margin-top:70px">이대로면 70대에 <b>해지로 끝나기</b> 쉬워요 — 그때가 가장 필요한 때. 완납된 1-5종은 <b>최대 자산</b>, 손대지 않기.</div>
- <p class="mini">※ 빈칸 — 간병 · 치매(모친 치매 · 57세가 사실상 마지막 적기) · 허혈성(협심증 64.8%) · 후유장해(무릎 · 인공관절 367만) · 납입면제. 뇌졸중형은 I67(38.9%) · I69 후유증(6.7%) 미포함 — 배우자가 바로 이 구간.</p>
+ <p class="mini">※ 남는 돈 50 → 70만(가정) · 교육비가 내년에 늘지 줄지는 대학 · 학과마다 달라 단정하지 않아요 — 등록금 날짜만 그릇에 적어 둬요.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c6" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">6 · 케이스 5 홍말순 — 제안 3안<i class="lane">사례</i></span>
- <h2>먼저 <b>줄이고</b>, 그다음 <b>옮기기</b></h2>
+<section class="s c6" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">6 · 케이스 4 홍갑돌 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>정년까지 9년 — <b>비상금 · 대학 · 노후</b> 세 그릇</h2>
+ <div class="vx-jars" style="--jw:300px">
+  <div><div class="jar"><i class="r" style="--f:20%"></i><strong>1,200만</strong></div><b>비상금</b><span>고정 400 × 3<br>현장 일이 멈출 때</span></div>
+  <div><div class="jar"><i class="g" style="--f:45%"></i><strong>1~4년</strong></div><b>중기 · 대학</b><span>둘째 등록금<br>첫째 졸업까지</span></div>
+  <div><div class="jar"><i class="d" style="--f:50%"></i><strong>9년+</strong></div><b>장기 · 노후</b><span>연금저축 · IRP<br>세액공제</span></div>
+ </div>
+ <div class="vx-note">70만(가정) 중 보험 몫은 <b>마지막에</b> — 여력 최대 35만(원문)을 넘기지 않게, 남는 돈은 비상금 → 노후 순서.</div>
+ <p class="mini">※ 1,200만 = 400 × 3 · 정년 60세는 가정 · 연금저축 · IRP 세액공제 한도 합산 900만(7권 21장 · 6권 19장) · 그릇 높이는 설명용.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c6" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">6 · 케이스 4 홍갑돌 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>실손이 <b>바닥</b> — 가장은 간편고지로 가볍게</h2>
  <div class="b9-plan">
-  <div><em>A안 · 구조조정만</em><div class="fee">47 → 41만<small>신규 0</small></div>
-   <p>실손 · 1-5종 · 종신 유지(완납)</p><p>갱신형 입원일당 3만 → 2만 감액</p><p>좁은 심장 담보는 새 담보 인수 뒤 정리</p><span class="ft2">「팔러 온 게 아니구나」</span></div>
-  <div class="hot"><em>B안 · 권장(정리 + 재배치)</em><div class="fee">47 → 52만<small>+5만</small></div>
-   <p>A안 정리로 확보한 6만 + 추가 5만</p><p>간병인 10만/365일 · 치매(경증~중증)</p><p>허혈성 2,000만 · 질병후유장해 3% 5,000만</p><span class="ft2">비갱신 10년납 — 정년 전에 끝</span></div>
-  <div><em>C안 · 충실</em><div class="fee">47 → 61만<small>+14만</small></div>
-   <p>B안 + 중증치매 간병자금(월 100만 · 종신)</p><p>간호간병 · 장기요양등급 · 1인실 · 일배책</p><p>자녀가 분담할 때 — 자녀와 함께</p><span class="ft2">이미 실현된 위험 대비</span></div>
+  <div class="hot"><em>바닥 · 실손 먼저</em><div class="fee">실손<small>먼저</small></div>
+   <p>고혈압 · 당뇨 진료비가 지금 매달 자비</p><p>유병자 실손부터 순서대로 심사</p><p>거절이 아니라 순서 문제</p><span class="ft2">같은 달에</span></div>
+  <div><em>가장 · 진단비 사이드</em><div class="fee">갱신형<small>간편고지</small></div>
+   <p>일반 → 3.5.5 → 3.3.5 → 3.1.5 순서로</p><p>뇌 · 심 진단비를 일하는 동안 가볍게(가정)</p><p>60세 무렵 정리 · 전환 계획</p><span class="ft2">오를 수 있음</span></div>
+  <div><em>자녀 둘(대학생 · 고3)</em><div class="fee">55세<small>만기</small></div>
+   <p>어린이보험은 15세까지 — 성인보험으로</p><p>만기 55세 · 고지가 깨끗할 때</p><p>첫 월급 받으면 아이가 이어 내기</p><span class="ft2">부모 몫은 짧게</span></div>
  </div>
- <div class="vx-note">A를 먼저 <b>실제로 실행</b> — 신뢰가 여기서 생겨요. 47 → 41 다음의 52라 체감은 <b>+5만</b>.</div>
- <p class="mini">※ 원문 A안 「급성심근경색 2,000만 먼저 해지 → 뒤에서 대체」는 그 사이 공백이 생길 수 있어 <b>「허혈성 인수 확정 뒤 정리」</b>로 고침(6권과 같은 원칙). 치아보험은 갱신 조건 확인 후 유지 여부 결정.</p>
+ <p class="mini">※ 간편고지 순서 = 원래 교재 L7 원문(일반 → 3.5.5 → 3.3.5 → 3.1.5 → 3.0.5) · 어린이보험 15세 제한 = 생명보험 트렌드 원문 · 인수 · 보험료는 심사로만 — 「무조건 돼요」 금지 · 55세 뒤는 다른 칸으로 잇는 설계.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c6" data-ico="📏">
+<section class="s c6" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">6 · 케이스 4 홍갑돌 — 거절 · 사후<i class="lane">거절</i></span>
+ <h2>「다 거절당했어요」에 <b>멈추고 · 이유 · 넓히기</b></h2>
+ <div class="objq" data-hd="man_think"><div><small>고객이 하는 말</small><b>“보험 알아봤는데 다 거절당했어요.”</b></div></div>
+ <div class="obj">
+  <div><em>① 멈추기</em><p>“속상하셨겠어요. 5년 전 암보험이었죠?”</p><p class="why">언제 · 무엇이었는지부터.</p></div>
+  <div><em>② 이유</em><p>“일반심사로 시작해서 그래요. <b>순서를 바꾸면</b> 길이 있을 수 있어요.”</p><p class="why">심사 결과 전엔 단언하지 않기.</p></div>
+  <div><em>③ 넓히기</em><p>“그 전에 — 남는 돈 50만원부터 같이 볼까요? 보험 몫은 그다음이에요.”</p><p class="why">돈 먼저 · 보험은 맨 뒤.</p></div>
+ </div>
+ <div class="vx-note">사후 — 심사 결과가 나오면 서면으로 비교 · 12개월 점검에 둘째 등록금 · 노후 그릇 확인.</div>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="👩">
+ <div class="spot">👩</div>
+ <span class="chap">7 · 케이스 5 홍말순 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“보험료가 자꾸 올라요” — 3년 뒤 <b>월급이 연금으로</b></h2>
+ <div class="b9-who2">
+  <div class="b9-p"><img data-pp="woman_search" alt=""><b>홍말순님</b><small>만 57세 · 주부<br>배우자(60) 뇌경색 후유증<br>정년 3년 · 자녀 2 독립</small></div>
+  <div class="bars">
+   <div class="br"><b>그 밖 고정 · 생활</b><div class="tr"><i class="d" style="--w:58.2%"></i></div><span class="d">198</span></div>
+   <div class="br"><b>보험료<small>그중 31만 갱신형</small></b><div class="tr"><i class="a" style="--w:13.8%"></i></div><span class="a">47</span></div>
+   <div class="br"><b>재활 · 약제<small>줄이지 않는 돈</small></b><div class="tr"><i class="d" style="--w:10.3%"></i></div><span class="d">35</span></div>
+   <div class="br"><b>남는 돈<small>340 − 280</small></b><div class="tr"><i class="o" style="--w:17.6%"></i></div><span class="o">60</span></div>
+  </div>
+  <div class="b9-fx">
+   <div><i>🧾</i>보험료 13.8% 🟡 · 그중 66%가 갱신형</div>
+   <div><i>📅</i>3년 뒤 340 → 국민연금 140(예상)</div>
+   <div><i>🧬</i>모친 치매(요양원) · 부친 위암</div>
+   <div><i>🛡️</i>실손 2세대 · 1-5종 · 종신은 완납</div>
+  </div>
+ </div>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체 · 소득 · 고정 280(재활 · 약제 35 포함) · 보험 47 · 갱신형 31 = CRM 케이스 5 원문 · 원문은 보험료가 280 안인지 밝히지 않아 이 권은 안에 든 것으로 셈(가정) · 66% = 31 ÷ 47 · 케이스 2 홍말순님과 다른 가상 인물.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="📅">
+ <div class="spot">📅</div>
+ <span class="chap">7 · 케이스 5 홍말순 — 날짜가 보여 준 것<i class="lane">분석</i></span>
+ <h2>지출이 그대로면 — <b>+60만이 −140만</b>으로</h2>
+ <div class="vx-vs">
+  <div><small>지금 · 배우자 월급</small><b>+60<sub>만</sub></b><span>340 − 280</span></div>
+  <p>→<em>3년 뒤</em></p>
+  <div><small>정년 뒤 · 국민연금</small><b>−140<sub>만</sub></b><span>140 − 280<br>(지출이 그대로라는 가정)</span></div>
+ </div>
+ <div class="vx-note">확인 순서를 도는 이유가 여기 있어요 — <b>정년 전 3년</b> 동안 고정지출을 낮춰 두면 다리가 짧아져요.</div>
+ <p class="mini">※ 140만은 원문의 국민연금 예상액 · 지출이 그대로라는 가정의 단순 계산 · 물가 · 다른 소득은 넣지 않음.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="📊">
+ <div class="spot">📊</div>
+ <span class="chap">7 · 케이스 5 홍말순 — 확인 순서 · 절감<i class="lane">분석</i></span>
+ <h2>생활에서 20만 — 보험은 <b>줄이기보다 바꾸기</b></h2>
+ <div class="bars" style="--lw:330px;--vw:140px">
+  <div class="br"><b>고정 · 생활<small>지금</small></b><div class="tr"><i class="d" style="--w:90%"></i></div><span class="d">280</span></div>
+  <div class="br"><b>통신 · 생활 줄인 뒤<small>−20만(가정)</small></b><div class="tr"><i style="--w:83.6%"></i></div><span>260</span></div>
+  <div class="br"><b>보험 B안 반영<small>47 → 52만(원문)</small></b><div class="tr"><i class="a" style="--w:85.2%"></i></div><span class="a">265</span></div>
+  <div class="br"><b>정년 뒤 빈칸<small>국민연금 140 기준</small></b><div class="tr"><i class="o" style="--w:40.2%"></i></div><span class="o">−125</span></div>
+ </div>
+ <div class="vx-note">순서대로 — 대출(없음 확인 · 숙제) → 통신 · 구독 → 차 → <b>보험(갱신형 31)</b> → 교육(0) → 생활비. 재활 · 약제 35만은 줄이는 돈이 아니에요.</div>
+ <p class="mini">※ 20만 = 통신 · 구독 5 + 생활 15(예를 들어) · B안 52만 = 원문(정리로 확보한 6만 + 추가 5만, 비갱신 10년납) · 빈칸 −140 → −125(가정) · 막대 길이는 설명용.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">7 · 케이스 5 홍말순 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>3년 동안 <b>다리</b>를 쌓고, 그다음은 간병</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:45%"></i><strong>6개월</strong></div><b>비상금</b><span>재활 · 간병이<br>현실인 집</span></div>
+  <div><div class="jar"><i style="--f:60%"></i><strong>3년</strong></div><b>단기 · 다리</b><span>정년 전 3년<br>매달 75만(가정)</span></div>
+  <div><div class="jar"><i class="g" style="--f:35%"></i><strong>정년 뒤</strong></div><b>중기 · 모자란 달</b><span>빈칸 125만을<br>메우는 돈</span></div>
+  <div><div class="jar"><i class="d" style="--f:25%"></i><strong>10년+</strong></div><b>장기 · 간병</b><span>모친 치매 가족력<br>보장은 다음 장</span></div>
+ </div>
+ <div class="vx-note">이 나이엔 긴 그릇보다 <b>짧은 그릇이 먼저</b> — 75만 × 36개월 ≈ 2,700만, 빈칸 125만의 약 22개월치(가정).</div>
+ <p class="mini">※ 75만 = 남는 60 + 찾은 20 − 보험 B안 추가 5(가정) · 이자 · 물가는 넣지 않은 단순 계산 · 그릇 높이는 설명용.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">7 · 케이스 5 홍말순 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>갱신형의 <b>끝무렵</b> — 정년 전에 정리 · 전환</h2>
+ <div class="b9-plan">
+  <div><em>지키기 · 다시 못 사는 것</em><div class="fee">완납<small>자산</small></div>
+   <p>실손 2세대 유지</p><p>1-5종 · 종신 — 완납, 손대지 않기</p><p>치아 — 갱신 조건 확인 뒤</p><span class="ft2">해지 없음</span></div>
+  <div class="hot"><em>갱신형 31만 · 정리 계획</em><div class="fee">10년납<small>67세 끝</small></div>
+   <p>새 담보 인수가 확정된 뒤에 정리</p><p>간병 · 치매 · 허혈성 — 비갱신 10년납(원문 B안)</p><p>그 사이 공백이 없게 — 순서가 전부</p><span class="ft2">47 → 52만(원문)</span></div>
+  <div><em>자녀 둘(독립)</em><div class="fee">자녀 칸<small>따로</small></div>
+   <p>독립한 자녀 보장은 자녀 돈으로</p><p>부모 그릇에서 대신 내지 않기</p><p>간병 이야기는 가족과 함께</p><span class="ft2">부모 노후 먼저</span></div>
+ </div>
+ <div class="vx-note">방법 2장에서 본 <b>가장 갱신형 사이드의 끝 그림</b>이에요 — 처음부터 은퇴 무렵 정리 계획을 그려야 하는 이유.</div>
+ <p class="mini">※ 원문 A안 「급성심근경색 먼저 해지」는 공백이 생길 수 있어 「새 담보 인수 확정 뒤 정리」로 고침(부당승환 · 공백 방지) · 52만 = 원문 B안 · 10년납이면 67세부터 보험료 0원.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c0" data-ico="📏">
  <div class="spot">📏</div>
- <span class="chap">6 · 케이스 5 홍말순 — 10년납, 끝나는 나이로<i class="lane">분석</i></span>
+ <span class="chap">7 · 케이스 5 홍말순 — 화법 · 사후<i class="lane">화법</i></span>
  <h2>총 납입액 말고 <b>납입이 끝나는 나이</b>로 보여 주기</h2>
  <div class="vx-line" style="--work:42%">
   <div style="--x:5%;--d:0"><b>57세 · 지금</b><i></i><span>B안 시작<br>비갱신 10년납</span></div>
@@ -1260,401 +1326,170 @@ html.anim .s.in .vx-why,html.anim .s.in .vx-note{animation:vxIn .6s .9s both}
   <div style="--x:70%;--d:3"><b>80세</b><i></i><span>0원인데<br>보장은 계속</span></div>
   <div style="--x:95%;--d:4"><b>100세</b><i></i><span>보장 끝<br>100세 만기</span></div>
  </div>
- <div class="vx-note">갱신형은 100세까지 3년마다 오르며 계속 — 10년납은 <b>67세부터 0원</b>. 연금 140만으로 사실 때 보험료 0원과 50만원, 이 차이가 설계의 전부예요.</div>
- <p class="mini">※ 간격은 설명용 · 종이에 가로선 하나로 그리기(원문 드릴). 납입면제를 붙이면 진단 시 남은 납입도 사라져요. 「총 납입액도 장기적으로 갱신형이 더 클 가능성」은 단정하지 말고 마지막에만.</p>
+ <div class="vx-note">「이 보험료, 연금만 받으실 때도 지금처럼 내실 수 있을까요?」 — 사후는 <b>정년 6개월 전</b>에 통장 · 갱신 안내문을 같이.</div>
+ <p class="mini">※ 간격은 설명용 · 종이에 가로선 하나로 그리기(원문 드릴) · 납입면제를 붙이면 진단 때 남은 납입도 사라져요 · 「총 납입액도 갱신형이 더 클 것」은 단정하지 않기.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c6" data-ico="🛡️">
- <div class="spot">🛡️</div>
- <span class="chap">6 · 케이스 5 홍말순 — 거절 · 마무리<i class="lane">거절</i></span>
- <h2>「또 팔러 왔죠?」에는 <b>줄이는 얘기부터</b></h2>
- <div class="objq" data-hd="woman_book"><div><small>고객이 하는 말</small><b>“또 뭐 팔러 오셨죠?”</b></div></div>
- <div class="obj">
-  <div><em>① 줄이기</em><p>“오늘은 <b>줄이는 얘기</b>부터예요. 47만원 중 31만원이 3년마다 오르는 갱신형이에요.”</p><p class="why">수수료 0원인 제안이 먼저.</p></div>
-  <div><em>② 숫자</em><p>“3년 뒤 연금 140만이 되면 47만원이 <b>소득의 3분의 1</b>이에요.”</p><p class="why">「비싸다」 → 구조(66%)로.</p></div>
-  <div><em>③ 바꾸기</em><p>“새로 넣는 건 <b>10년납 비갱신</b> — 67세부터는 안 내세요.”</p><p class="why">그다음에 B안.</p></div>
- </div>
- <div class="vx-note">「오래된 건 다 정리할까요?」 → 1-5종은 <b>절대 손대지 마세요</b> — 돈 안 내고 33년을 보장받아요.</div>
- <p class="mini">※ 원문 화법의 「30년을 더」는 90세 만기 − 57세 = 33년(원문 드릴 숫자)으로 맞춤. 「뇌졸중은 있잖아요」 → 남편분의 「후유증」이 I69인데 지금 담보엔 없어요. C안은 독립한 자녀가 함께 있을 때 — 부모 앞에서 「자녀분이 힘들어져요」는 하지 않기.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 케이스 6 임꺽정 ===== -->
-<section class="s c0" data-ico="🎒">
- <div class="spot">🎒</div>
- <span class="chap">7 · 케이스 6 임꺽정 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“엄마가 들어준 거 하나 있는데, <b>곧 끝난대요</b>”</h2>
- <div class="b9-who">
-  <div class="b9-p"><img data-pp="man_leap" alt=""><b>임꺽정님</b><small>만 26세 · 남<br>중소기업 2년차(사무)<br>미혼 · 자취</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>2004년 어린이보험 · 월 8만</small></div>
-   <div class="pr hot"><span>실손 입원 5천 · 통원 20만</span><b>30세 만기</b><i>!</i></div>
-   <div class="pr hot"><span>암진단비</span><b>2,000만 · 30세 만기</b><i>!</i></div>
-   <div class="pr"><span>질병입원일당</span><b>2만 · 30세 만기</b><i></i></div>
-   <div class="pr"><span>골절진단비</span><b>30만 · 30세 만기</b><i></i></div>
-   <div class="pr"><span>상해수술비</span><b>30만 · 30세 만기</b><i></i></div>
+<section class="s c1" data-ico="🧑">
+ <div class="spot">🧑</div>
+ <span class="chap">8 · 케이스 6 임꺽정 — 누구 · 한 달 돈 흐름<i class="lane">사례</i></span>
+ <h2>“엄마가 들어준 거, 곧 끝난대요” — <b>가장 = 본인</b></h2>
+ <div class="b9-who2">
+  <div class="b9-p"><img data-pp="man_leap" alt=""><b>임꺽정님</b><small>만 26세 · 남<br>입사 2년차(사무)<br>미혼 · 자취</small></div>
+  <div class="bars">
+   <div class="br"><b>생활비</b><div class="tr"><i class="d" style="--w:37.7%"></i></div><span class="d">100</span></div>
+   <div class="br"><b>월세</b><div class="tr"><i class="d" style="--w:22.6%"></i></div><span class="d">60</span></div>
+   <div class="br"><b>학자금 상환</b><div class="tr"><i class="d" style="--w:9.4%"></i></div><span class="d">25</span></div>
+   <div class="br"><b>기타<small>통신 · 구독 등</small></b><div class="tr"><i class="d" style="--w:7.5%"></i></div><span class="d">20</span></div>
+   <div class="br"><b>보험료<small>어린이보험</small></b><div class="tr"><i class="a" style="--w:3%"></i></div><span class="a">8</span></div>
+   <div class="br"><b>남는 돈</b><div class="tr"><i class="o" style="--w:19.6%"></i></div><span class="o">52</span></div>
   </div>
   <div class="b9-fx">
-   <div><i>💰</i>실수령 265만 · 고정 213만<br><small>월세 60 · 학자금 25 · 생활 100 · 보험 8 · 기타 20</small></div>
-   <div><i>🩺</i>20대 초반 축구 중 발목 인대 파열(수술 없이 치료)</div>
+   <div><i>⏳</i>어린이보험 — 4년 뒤 30세 만기, 실손까지 소멸</div>
+   <div><i>🛟</i>비상금 — 숙제</div>
    <div><i>🧬</i>부친 고혈압 · 조부 대장암</div>
-   <div><i>🎯</i>여력 8 → 최대 18만 · 부모 납입 → 최근 본인 전환</div>
+   <div><i>🎯</i>보험료 여력 8 → 최대 18만</div>
   </div>
  </div>
- <p class="mini">※ 원문 고정지출 「205만」은 항목 합(60 + 25 + 100 + 8 + 20)이 <b>213만</b>이라 고침.</p>
+ <p class="mini">※ 단위 만원 · 막대 끝 = 수입 전체 · 소득 265 · 항목 = CRM 케이스 6 원문 · 원문 「고정 205」는 항목 합 213으로 고침(60 + 25 + 100 + 8 + 20) · 남는 돈 = 265 − 213 · 1인 가구는 「가장 = 본인」으로 같은 원리.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c0" data-ico="⏳">
- <div class="spot">⏳</div>
- <span class="chap">7 · 케이스 6 임꺽정 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>26세는 보험료가 <b>평생 가장 싼</b> 때</h2>
- <div class="vx-hero">
-  <div class="vx-big"><b>4<small>년</small></b><span>뒤 전 담보가 사라져요<br>실손까지</span><em>어린이보험 30세 만기 · 지금 26세</em></div>
-  <div class="vx-why">
-   <h4>왜 지금 잡나요?</h4>
-   <p>비갱신은 <b>가입 나이로 평생 고정</b> — 26세로 잠그기<small>그사이 검진에서 하나라도 나오면 조건이 달라져요</small></p>
-   <p>「보험 있어요」의 실제 — 담보 5개, 만기 4년</p>
-  </div>
+<section class="s c1" data-ico="🪜">
+ <div class="spot">🪜</div>
+ <span class="chap">8 · 케이스 6 임꺽정 — 확인 순서 · 절감<i class="lane">분석</i></span>
+ <h2>사다리 여섯 칸 — 남는 돈 <b>52 → 67만</b>(가정)</h2>
+ <div class="b9-lad">
+  <div style="--k:0"><em>1</em><b>🏦 학자금<small>25만</small></b><p>금리 · 상환 방식 · 끝나는 해</p><span class="ask">상환 조건 확인</span></div>
+  <div style="--k:1"><em>2</em><b>📱 통신 · 구독<small>기타 20 안</small></b><p>요금제 · 안 보는 구독</p><span class="cut">월 5만(가정)</span></div>
+  <div style="--k:2"><em>3</em><b>🚗 차<small>없음</small></b><p>당분간 계획 없음</p><span>—</span></div>
+  <div style="--k:3"><em>4</em><b>🛡️ 보험료<small>8만</small></b><p>어린이보험 — 30세 만기까지</p><span class="keep">지킴</span></div>
+  <div style="--k:4"><em>5</em><b>🎒 자기계발<small>?</small></b><p>강의 · 자격증 결제</p><span>쓸 날 정하기</span></div>
+  <div style="--k:5"><em>6</em><b>🛒 생활비<small>100만</small></b><p>배달 · 편의점 3개월 평균</p><span class="cut">월 10만(가정)</span></div>
  </div>
- <p class="mini">※ 빈칸 — 수술비(상해 30만뿐 · 충수절제 150만 · 탈장 61만), 질병후유장해(3%형 = 26세 가성비 1등), 뇌 · 심(부친 고혈압), 일배책. 진단비는 미뤄도 되는 쪽 — 어린이보험 암 2,000만이 4년 남아 있고 암 발생은 35세 이후에 몰림(35~64세 48.1% · 65세 이상 47.8%). 단, 조부 대장암이라 학자금이 끝나면 최우선.</p>
+ <p class="mini">※ 월세 60만은 이 권에서 줄이라 하지 않아요 — 보증금 그릇이 차면 그때 본인이 정해요 · 절감 금액은 예를 들어.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c0" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">7 · 케이스 6 임꺽정 — 제안 3안<i class="lane">사례</i></span>
- <h2>가짓수보다 <b>만기와 납입</b>을 먼저 확정</h2>
+<section class="s c1" data-ico="🫙">
+ <div class="spot">🫙</div>
+ <span class="chap">8 · 케이스 6 임꺽정 — 돈 재배치<i class="lane">사례</i></span>
+ <h2>67만을 <b>네 그릇</b>으로 — 26세의 순서</h2>
+ <div class="vx-jars">
+  <div><div class="jar"><i class="r" style="--f:15%"></i><strong>639만</strong></div><b>비상금</b><span>고정 213 × 3<br>제일 먼저</span></div>
+  <div><div class="jar"><i style="--f:30%"></i><strong>1~3년</strong></div><b>단기</b><span>보증금 · 이사</span></div>
+  <div><div class="jar"><i class="g" style="--f:20%"></i><strong>3~10년</strong></div><b>중기</b><span>결혼 · 차<br>(계획이 생기면)</span></div>
+  <div><div class="jar"><i class="d" style="--f:35%"></i><strong>10년+</strong></div><b>장기</b><span>연금저축<br>작게라도 일찍</span></div>
+ </div>
+ <div class="vx-note">비상금이 먼저 — 그다음 보증금, 연금저축은 <b>작게라도 일찍</b>(세액공제).</div>
+ <p class="mini">※ 639만 = 213 × 3 · 연금저축 세액공제 = 6권 19장 · 7권 47장 · 비율은 본인이 정해요 · 그릇 높이는 설명용.</p>
+ <img class="ft" src="APEX_lockup_navy.png" alt="">
+</section>
+
+<section class="s c1" data-ico="🛡️">
+ <div class="spot">🛡️</div>
+ <span class="chap">8 · 케이스 6 임꺽정 — 보험 밸런스<i class="lane">사례</i></span>
+ <h2>혼자여도 같은 원리 — <b>지키고, 진단비는 나란히</b></h2>
  <div class="b9-plan">
-  <div><em>A안 · 최소 확정</em><div class="fee">8 → 15만<small>+7만</small></div>
-   <p>실손 신규(4세대) — 필수</p><p>질병후유장해 3% 5,000만 · 1-5종(5종 300만)</p><p>일배책 1억 — 100세 만기 · 20년납</p><span class="ft2">소득의 5.7%</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">8 → 22만<small>+14만</small></div>
-   <p>A안 + 암 3,000만</p><p>뇌혈관 · 허혈성 각 2,000만 · 질병입원 3만/365일</p><p>상해후유장해 3% 1억 · 납입면제</p><span class="ft2">8.3% — 권장 6~8% 살짝 위</span></div>
-  <div><em>C안 · 충실</em><div class="fee">8 → 31만<small>+23만</small></div>
-   <p>B안 + 암주요치료비 연 1,000만</p><p>유사암 1,000만 · 치아</p><p>연금저축 월 10만(세액공제)</p><span class="ft2">제시만 — 실행은 미룸</span></div>
+  <div><em>지키기 · 있는 계약</em><div class="fee">8만<small>30세까지</small></div>
+   <p>어린이보험 해지하지 않기</p><p>실손은 끊기지 않게 — 30세 전 잇는 시점 확인</p><p>겹치면 비례보상 — 겹치지 않게</p><span class="ft2">갈아타기 없음</span></div>
+  <div class="hot"><em>진단비 A · 비갱신</em><div class="fee">26세<small>요율 고정</small></div>
+   <p>지금 나이로 평생 보험료 고정(원문)</p><p>100세 만기 · 20년납 — 46세에 납입 끝</p><p>대신 지금 보험료가 더 무거움</p><span class="ft2">원문 권장</span></div>
+  <div><em>진단비 B · 갱신형 사이드</em><div class="fee">갱신형<small>경제활동기</small></div>
+   <p>지금 가볍게, 남는 돈은 그릇으로</p><p>갱신 때 오를 수 있음</p><p>결혼해 가장이 되면 다시 설계</p><span class="ft2">오를 수 있음</span></div>
  </div>
- <div class="vx-note">학자금 25만을 갚는 중이라 <b>A로 시작</b> → 학자금 끝나는 날 B로 증액(캘린더에). 어린이보험은 만기까지 유지 — 실손만 겹치지 않게.</div>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c0" data-ico="💬">
- <div class="spot">💬</div>
- <span class="chap">7 · 케이스 6 임꺽정 — 대화 · 마무리<i class="lane">화법</i></span>
- <h2>크게 말고 — <b>지금 나이를 잠가 두기</b></h2>
- <div class="chat sm">
-  <p class="you" data-hd="man_casual"><span><em>고객</em>엄마가 들어준 거 있어요.</span></p>
-  <p><span><em>설계사</em>좋은 부모님이시네요. 그런데 어린이보험은 보통 <b>30세에 끝나요</b>. 4년 남으셨고, 실비까지 같이 없어져요.</span></p>
-  <p class="you" data-hd="man_casual"><span><em>고객</em>나중에 돈 벌면 하면 안 돼요?</span></p>
-  <p><span><em>설계사</em>돼요. 다만 비갱신은 <b>가입할 때 나이로 평생</b> 보험료가 정해져요. 작게라도 지금 나이를 잠가 두는 거예요.</span></p>
- </div>
- <div class="vx-note">「부모님이랑 상의할게요」 → 지도 한 장 · 3안 표 · <b>「부모님 증권도 봐 드려요」</b>를 남기고, 다음 연락 날짜를 잡고 나오기.</div>
- <p class="mini">※ 「수술할 일 없어요」 → 10대 1위 맹장, 20~30대는 치핵 · 탈장 — 수술비는 살면서 그냥 쓰는 담보. 「후유장해가 뭐예요?」 → 몸에 영구히 남는 손상에 나오는 돈(디스크 10% · 인공관절 한쪽 20%). 20년납이면 46세에 납입 끝 · 월 15만 = 하루 5천원.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 케이스 7 맞벌이 ===== -->
-<section class="s c1" data-ico="🗂️">
- <div class="spot">🗂️</div>
- <span class="chap">8 · 케이스 7 한지우 · 배성훈 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“보험만 8개예요 — <b>뭐가 겹치는지</b> 모르겠어요”</h2>
- <div class="b9-who">
-  <div class="b9-p"><div class="two"><img data-pp="woman_suit" alt=""><img data-pp="man_present_beige" alt=""></div><b>한지우 · 배성훈님</b><small>아내 44세 공공기관<br>남편 46세 중견기업 팀장<br>자녀 2(중2 · 초5)</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>월 87만 · 소득의 11.2%</small></div>
-   <div class="pr ok"><span>[아내] 실손(2013) · 2세대</span><b>100세</b><i>✓</i></div>
-   <div class="pr"><span>[아내] 종합 A — 암</span><b>5,000만 · 90세</b><i></i></div>
-   <div class="pr hot"><span>[아내] 종합 B — 암(중복)</span><b>3,000만 · 80세</b><i>!</i></div>
-   <div class="pr ok"><span>[아내] A · B 일배책(유리한 중복)</span><b>각 1억</b><i>✓</i></div>
-   <div class="pr hot"><span>[아내] 저축보험(2015) · 10년</span><b>월 30만</b><i>!</i></div>
-   <div class="pr ok"><span>[남편] 실손(2018) · 3세대</span><b>100세</b><i>✓</i></div>
-   <div class="pr hot"><span>[남편] 암 5,000 · 뇌졸중 · 급성심근 각 2,000</span><b>100세</b><i>!</i></div>
-   <div class="pr ok"><span>[남편] 종신(2011)</span><b>1억</b><i>✓</i></div>
-   <div class="pr"><span>[자녀 2] 어린이보험(일부 갱신)</span><b>30세</b><i></i></div>
-  </div>
-  <div class="b9-fx">
-   <div><i>💰</i>합산 780만 · 고정 687만<br><small>주담대 180 · 교육 150 · 생활 250 · 보험 87 · 기타 20</small></div>
-   <div><i>🩺</i>아내 갑상선 기능저하(약) · 남편 고지혈 · 작년 대장 용종(선종) 제거</div>
-   <div><i>🧬</i>아내 부친 뇌출혈 사망 · 남편 모친 유방암</div>
-   <div><i>🎯</i>목표 — 줄이거나, 최소한 늘리지 않기</div>
-  </div>
- </div>
- <p class="mini">※ 원문 고정지출 「690만」은 항목 합이 <b>687만</b>이라 고침. 「8개」는 고객 말 — 증권 줄로 세면 자녀 2건 포함 9건.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c1" data-ico="📊">
- <div class="spot">📊</div>
- <span class="chap">8 · 케이스 7 한지우 · 배성훈 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>암에는 <b>8,000만</b>, 아내 뇌 · 심장은 <b>0원</b></h2>
- <div class="bars" style="--lw:330px;--vw:150px">
-  <div class="br"><b>아내 · 암<small>두 증권에 나눠서</small></b><div class="tr"><i class="a" style="--w:100%"></i></div><span class="a">8,000만</span></div>
-  <div class="br"><b>아내 · 뇌혈관<small>부친 뇌출혈 사망</small></b><div class="tr"><i class="o" style="--w:0%"></i></div><span class="o">0원</span></div>
-  <div class="br"><b>아내 · 허혈성 심장</b><div class="tr"><i class="o" style="--w:0%"></i></div><span class="o">0원</span></div>
-  <div class="br"><b>남편 · 암</b><div class="tr"><i style="--w:62.5%"></i></div><span>5,000만</span></div>
-  <div class="br"><b>남편 · 뇌<small>뇌졸중형 — I67 · I69 없음</small></b><div class="tr"><i style="--w:25%"></i></div><span>2,000만</span></div>
-  <div class="br"><b>남편 · 심<small>급성심근경색만</small></b><div class="tr"><i style="--w:25%"></i></div><span>2,000만</span></div>
- </div>
- <div class="vx-note">많은 게 아니라 <b>겹친 게</b> 문제 — 정리할 중복(암)과 지킬 중복(일배책 2개)을 가르기.</div>
- <p class="mini">※ 그 밖의 빈칸 — 부부 수술비 · 질병후유장해 · 운전자(자차 2대) · 아내 여성암 · 유사암. 40대 다빈도 수술 실제 영수증 — 척추유합술 1,102만 · 담낭절제술 286만 · 자궁절제술 202만. 자녀 어린이보험 30세 만기 = 중2는 16년 · 초5는 19년 뒤.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c1" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">8 · 케이스 7 한지우 · 배성훈 — 제안 3안<i class="lane">사례</i></span>
- <h2>같은 <b>87만</b>으로 — 겹친 데서 빼서 빈 데로</h2>
- <div class="b9-plan">
-  <div><em>A안 · 정리만</em><div class="fee">87 → 76만<small>−11만</small></div>
-   <p>아내 B증권 암 3,000만 감액(A 5,000만 유지)</p><p>저축보험 만기 · 목적 확인 뒤 중단 · 감액 검토</p><p>실손 · 일배책 2개 · 남편 종신 유지 — 신규 0</p><span class="ft2">보험료를 줄여 주는 사람</span></div>
-  <div class="hot"><em>B안 · 권장(정리 + 재배치)</em><div class="fee">87 → 87만<small>증감 0</small></div>
-   <p>A안 정리 → 11만을 재배치</p><p>아내 뇌혈관 · 여성암 · 유사암 · 부부 허혈성</p><p>부부 1-5종 · 후유장해 3% · 운전자 · 남편 뇌 범위</p><span class="ft2">같은 돈으로 ✕ 9칸이 채워짐</span></div>
-  <div><em>C안 · 충실</em><div class="fee">87 → 99만<small>+12만</small></div>
-   <p>B안 + 부부 암주요치료비 각 연 2,000만</p><p>부부 입원일당 · 아내 간병인 · 남편 정기 2억</p><p>자녀 어린이보험 100세 전환 검토</p><span class="ft2">12.7% — 대출 · 교육비 줄 때</span></div>
- </div>
- <div class="vx-note">저축보험 30만은 <b>목적 · 만기 · 해지환급금 · 비과세 요건(10년)</b>을 조회한 뒤 서면으로 — 고르는 건 고객.</div>
- <p class="mini">※ 원문 「담보가 8개 늘어난다」는 원문 드릴 표의 ✕(아내 뇌 · 심 · 여성암, 부부 수술비 · 후유장해 · 운전자)를 세면 <b>9칸</b>이라 고침. 해지 · 감액은 새 담보 인수가 확정된 뒤에. C안을 다시 꺼낼 때 — 주담대가 크게 줄 때 · 큰아이 대학 입학 뒤 · 승진 · 이직으로 소득이 오를 때.</p>
+ <div class="vx-note">두 안을 <b>서면으로 나란히</b> — 고르는 건 본인. 여력 최대 18만(원문)을 넘지 않게.</div>
+ <p class="mini">※ 원문 A안 「실손 신규」는 기존 실손과 기간이 겹치면 비례보상 — 「이어지는 시점을 회사에 확인」으로 다듬음 · 26세 요율 고정 · 20년납 46세 = 원문 · 보험료는 회사 산출로.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
 <section class="s c1" data-ico="💬">
  <div class="spot">💬</div>
- <span class="chap">8 · 케이스 7 한지우 · 배성훈 — 대화 · 마무리<i class="lane">화법</i></span>
- <h2>정리할 중복, <b>지킬 중복</b></h2>
+ <span class="chap">8 · 케이스 6 임꺽정 — 대화 · 사후<i class="lane">화법</i></span>
+ <h2>「여유가 없어요」 — <b>그래서 돈부터 봤어요</b></h2>
  <div class="chat sm">
-  <p class="you" data-hd="woman_suit"><span><em>고객</em>그럼 일배책 두 개도 정리해요?</span></p>
-  <p><span><em>설계사</em>아니요, <b>그건 그대로</b> 두세요. 자기부담 20만원이 각각 빠져서, 40만원 사고면 1개일 땐 20만원, 2개면 <b>다 받으세요</b>.</span></p>
-  <p class="you" data-hd="woman_suit"><span><em>고객</em>결국 돈 더 내라는 거죠?</span></p>
-  <p><span><em>설계사</em>아니요. <b>B안은 87만원 그대로</b>예요. 겹친 데서 11만원 빼서 빈 데로 옮기는 거예요.</span></p>
+  <p class="you" data-hd="man_casual"><span><em>고객</em>월세에 학자금까지 나가서 여유가 없어요.</span></p>
+  <p><span><em>설계사</em>그래서 보험보다 먼저 돈을 봤어요. 구독이랑 배달에서 15만원 찾으셨잖아요. 그 돈은 비상금 그릇부터 채워요.</span></p>
+  <p class="you" data-hd="man_casual"><span><em>고객</em>보험은요?</span></p>
+  <p><span><em>설계사</em>어머니가 들어 주신 건 30세까지 그대로 지켜요. 그 뒤가 비지 않게, 진단비는 두 가지를 나란히 보여 드릴게요. 어느 쪽이 마음 편하세요?</span></p>
  </div>
- <div class="vx-note">남편 대장 용종(선종)은 <b>반드시 고지</b> — 대장만 부담보가 붙고 나머지는 되는 경우가 많아요. 결과지 먼저 챙기기.</div>
- <p class="mini">※ 숨기면 대장 아닌 걸로 청구해도 계약 전체가 흔들려요 · 다음에 또 나오면 더 어려워짐 — 「지금이 제일 좋은 조건」. 실손은 비례보상이라 2개면 손해지만 부부 각 1개는 정상. 사이사이 보상 지원(자녀 골절 · 갑상선 추적검사)으로 신뢰를 쌓기.</p>
+ <div class="vx-note">사후 — 학자금이 끝나는 해에 다시: 그 25만이 <b>어느 그릇으로</b> 갈지. 결혼하면 가장 설계를 새로.</div>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<!-- ===== 케이스 8 법인 대표 ===== -->
-<section class="s c2" data-ico="🏭">
- <div class="spot">🏭</div>
- <span class="chap">9 · 케이스 8 홍판서 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“법인 대표인데 <b>개인 보험만</b> 있어요”</h2>
- <div class="b9-who">
-  <div class="b9-p"><img data-pp="man_present_brown" alt=""><b>홍판서님</b><small>만 49세 · 남 · 제조업 법인 대표<br>직원 14명 · 설립 9년차<br>배우자(47, 이사) · 자녀 2</small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>개인 7건 · 월 42만 · 법인 0건</small></div>
-   <div class="pr ok"><span>실손 3세대(2017)</span><b>100세 · 1년 갱신</b><i>✓</i></div>
-   <div class="pr ok"><span>암진단비</span><b>5,000만 · 100세</b><i>✓</i></div>
-   <div class="pr hot"><span>뇌졸중진단비</span><b>3,000만 · 100세</b><i>!</i></div>
-   <div class="pr hot"><span>급성심근경색진단비</span><b>3,000만 · 100세</b><i>!</i></div>
-   <div class="pr ok"><span>종신보험</span><b>2억 · 종신</b><i>✓</i></div>
-   <div class="pr ok"><span>1-5종 수술비</span><b>5종 500만 · 100세</b><i>✓</i></div>
-   <div class="pr"><span>운전자 벌금 3,000만</span><b>80세 · 3년 갱신</b><i></i></div>
-  </div>
-  <div class="b9-fx">
-   <div><i>💰</i>대표 급여 월 700만 · 법인 연매출 약 42억</div>
-   <div><i>🧾</i>개인 고정 520만<br><small>주담대 220 · 교육 130 · 생활 150 · 기타 20</small></div>
-   <div><i>🩺</i>고혈압(약) · 수면무호흡 · 간수치 상승</div>
-   <div><i>🧬</i>부친 심근경색 사망(68세)</div>
-  </div>
- </div>
- <p class="mini">※ 개인 설계로 끝내면 절반만 한 것 — 사업주 컨설팅으로 넘어가는 관문 케이스. 자녀 고2 · 중1.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="🏢">
- <div class="spot">🏢</div>
- <span class="chap">9 · 케이스 8 홍판서 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>개인은 양호 — <b>법인 칸이 전부 비어</b> 있어요</h2>
- <div class="vx-pics" style="--n:5">
-  <div class="hot"><sup>1</sup><i>🧑‍💼</i><b>CEO 유고</b><span>경영인정기 ✕<br>법인 존속 자금 0</span></div>
-  <div><sup>2</sup><i>🏭</i><b>제조물 책임</b><span>영업배상 ✕<br>PL 무방비</span></div>
-  <div><sup>3</sup><i>👥</i><b>단체 보장성</b><span>직원 14명 ✕<br>복리후생 미활용</span></div>
-  <div><sup>4</sup><i>🔥</i><b>화재 · 재산</b><span>공장 화재보험<br>△ 확인 필요</span></div>
-  <div><sup>5</sup><i>📜</i><b>임원 퇴직금</b><span>지급 규정<br>? 세무사 확인</span></div>
- </div>
- <div class="vx-note">개인 종신 2억은 <b>가족이 살아남는 돈</b>, 법인 보험은 <b>회사가 살아남는 돈</b>. 개인 쪽 구멍은 협심증(64.8%) 미보장 하나.</div>
- <p class="mini">※ 대표가 6개월 이상 빠지면 매출 · 거래처 · 금융권 신용이 함께 흔들려요. 저빈도 · 고강도 위험은 보험으로 넘기는 것이 정석. 임원 퇴직금은 정관 · 주총 결의 규정이 있어야 손금 인정 — 세무 영역이라 반드시 세무 전문가와. 우회수술 584만 · 스텐트 258만(실제 영수증).</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">9 · 케이스 8 홍판서 — 제안 3안<i class="lane">사례</i></span>
- <h2>개인과 법인을 <b>나눠서</b> 3안</h2>
- <div class="b9-plan">
-  <div><em>A안 · 개인 보완</em><div class="fee">42 → 51만<small>+9만</small></div>
-   <p>허혈성심장 3,000만(I20~I25)</p><p>뇌혈관질환으로 범위 보완 · 질병후유장해 3% 1억</p><p>암주요치료비 연 2,000만 · 납입면제</p><span class="ft2">협심증이 최우선</span></div>
-  <div class="hot"><em>B안 · 권장(개인 + 법인)</em><div class="fee">51만<small>+ 법인 별도</small></div>
-   <p>A안 + [법인] 경영인정기보험</p><p>[법인] 영업배상(제조물 책임) · 화재 · 재산 점검</p><p>임원 퇴직금 규정 · 계약 구조 — 세무사 연계</p><span class="ft2">세무 효과는 단언하지 않기</span></div>
-  <div><em>C안 · 충실</em><div class="fee">B안<small>+ 단체 · 승계</small></div>
-   <p>B안 + [법인] 단체 보장성(직원 14명)</p><p>[개인] 가업 승계 · 상속 재원 — 종신 증액 검토</p><p>배우자(이사) 별도 설계 · 자녀 증여 검토</p><span class="ft2">세무 · 법무 전문가 팀이 전제</span></div>
- </div>
- <div class="vx-note">법인 계약은 손금 인정 요건 · 계약 구조에 따라 달라요 — 설계사는 <b>보험 구조</b>, 세무 판단은 <b>세무사</b>.</div>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c2" data-ico="🛡️">
- <div class="spot">🛡️</div>
- <span class="chap">9 · 케이스 8 홍판서 — 거절 · 마무리<i class="lane">거절</i></span>
- <h2>「세금 얼마나 아껴요?」 — <b>선을 긋는 게</b> 신뢰</h2>
- <div class="objq" data-hd="man_present_beige"><div><small>고객이 하는 말</small><b>“세금 얼마나 아껴요?”</b></div></div>
- <div class="obj">
-  <div><em>① 선 긋기</em><p>“그건 제가 <b>단언하면 안 되는</b> 영역이에요.”</p><p class="why">「전액 손금」 · 「○○만원」 금지.</p></div>
-  <div><em>② 이유</em><p>“법인 계약은 손금 요건이 있고, <b>계약 구조</b>에 따라 결과가 달라져요.”</p><p class="why">위험 관리가 주, 세무는 부.</p></div>
-  <div><em>③ 함께</em><p>“그래서 <b>세무사님과 같이</b> 진행해요. 다음엔 함께 뵐까요?”</p><p class="why">혼자 가지 않기.</p></div>
- </div>
- <div class="vx-note">첫 만남 마무리 = <b>숙제 셋</b>(화재보험 증권 사본 · 정관의 임원 퇴직금 규정 · 직원 연령대) + 날짜는 선택지로.</div>
- <p class="mini">※ 첫 질문은 「대표님이 6개월 병원에 계시면 회사는 어떻게 되나요?」. 「직원 보험까지요?」 → 복리후생 · 이직률 · 비용 처리(세무사 확인)가 함께. 산재는 업무상 재해만 — 단체보험은 업무 외 상해 · 질병까지. 첫 만남에 법인 청약서는 꺼내지 않기.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 케이스 9 성춘향 ===== -->
-<section class="s c3" data-ico="👵">
- <div class="spot">👵</div>
- <span class="chap">10 · 케이스 9 성춘향 — 누구 · 증권<i class="lane">사례</i></span>
- <h2>“엄마 보험 하나도 없어요 — <b>지금이라도</b> 될까요?”</h2>
- <div class="b9-who">
-  <div class="b9-p"><i class="emo">👵</i><b>성춘향님</b><small>만 71세 · 여 · 사별 4년<br>자녀 3(모두 독립)<br><b style="display:inline;font-size:16px">장녀가 상담 동석</b></small></div>
-  <div class="pol b9-pol"><div class="ph">지금 증권 <small>월 10만 · 실손 하나가 사실상 전부</small></div>
-   <div class="pr hot"><span>실손(2011) 입원 3천 · 통원 10만</span><b>80세 만기</b><i>!</i></div>
-   <div class="pr hot"><span>단체 상해 — 상해사망 1,000만 · 골절 20만</span><b>1년 · 매년 갱신</b><i>!</i></div>
-   <div class="pr"><span>남편 사망 뒤 정리하며 다른 계약은 해지</span><b>—</b><i></i></div>
-  </div>
-  <div class="b9-fx">
-   <div><i>💰</i>유족연금 68만 + 자녀 용돈 60만 = 약 128만</div>
-   <div><i>🧾</i>고정 115만(관리비 · 생활 80 · 병원 · 약 25 · 보험 10)</div>
-   <div><i>🩺</i>고혈압 12년 · 골다공증 · 2년 전 백내장(양안) · 무릎 관절염(주사) · 3년 전 담낭염 입원</div>
-   <div><i>🧬</i>모친 치매 · 언니 뇌경색</div>
-   <div><i>🎯</i>본인 여력 10만 · 3남매 분담 시 15~20만</div>
-  </div>
- </div>
- <p class="mini">※ 딸이 데려온 상담 — 계약자와 피보험자가 다르고, 결정권자가 제3자인 케이스. 실손은 9년 뒤 만기.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c3" data-ico="❓">
- <div class="spot">❓</div>
- <span class="chap">10 · 케이스 9 성춘향 — 진단 · 우선순위<i class="lane">분석</i></span>
- <h2>이 상담의 전부는 <b>간병</b> — 질문 하나로 열기</h2>
- <div class="vx-q" style="margin-top:20px">
-  <b>「어머님이 3개월 입원하시면,<br><u>세 분 중 누가</u> 곁에 계실 수 있어요?」</b>
-  <span>자녀 3인 모두 직장인 — 간병인은 일 12~17만 · 월 400~500만</span>
-  <div class="opt"><i>장녀</i><i>둘째</i><i>셋째</i><i class="ok">간병인</i></div>
- </div>
- <div class="b9-chips">
-  <div><i>🧠</i><b>치매</b>모친 치매 · 71세가 마지막 문턱, 75세 넘으면 확 줄어요</div>
-  <div><i>🦴</i><b>낙상</b>골다공증 + 관절염 · 고관절 인공관절 426만</div>
-  <div><i>⏳</i><b>실손 80세 만기</b>9년 뒤 소멸 · 정액 담보로 완충</div>
-  <div><i>📝</i><b>계약 구조</b>누가 내고 누가 받나 — 3남매 합의</div>
- </div>
- <p class="mini">※ 가족 간병인 중등도 이상 우울 59.9% · 장기요양 인정률 87.8% · 치매 입퇴원 617일(실제 기록) — 원래 교재 원문. 이 담보는 어머니보다 <b>3남매를 위한</b> 담보.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c3" data-ico="📑">
- <div class="spot">📑</div>
- <span class="chap">10 · 케이스 9 성춘향 — 제안 3안<i class="lane">사례</i></span>
- <h2>어머니 담보가 아니라 <b>3남매의 리스크 관리</b></h2>
- <div class="b9-plan">
-  <div><em>A안 · 간병 최소</em><div class="fee">10 → 19만<small>+9만</small></div>
-   <p>간병인 10만/365일 — 최우선</p><p>골절진단비 · 깁스치료비</p><p>실손은 만기까지 유지</p><span class="ft2">3남매 월 3만씩</span></div>
-  <div class="hot"><em>B안 · 권장</em><div class="fee">10 → 27만<small>+17만</small></div>
-   <p>A안 + 치매진단비(경증 · 중등도 · 중증)</p><p>장기요양등급 지원 · 질병입원 3만/365일</p><p>질병 · 상해후유장해 + 3남매 합의서(필수)</p><span class="ft2">3남매 월 약 6만씩</span></div>
-  <div><em>C안 · 충실</em><div class="fee">10 → 38만<small>+28만</small></div>
-   <p>B안 + 중증치매 간병생활자금(월 지급)</p><p>간호간병 일당 · 암진단비(간편 범위)</p><p>아파트 상속 구조 — 세무사 연계(별도)</p><span class="ft2">3남매 월 약 10만씩</span></div>
- </div>
- <div class="vx-note">간편심사는 <b>3.1.5부터</b> — 백내장 2년 전 · 담낭염 3년 전이라 5년 기준(3.x.5)은 걸려요. 통과되는 것 중 <b>가장 싼 것</b>을.</div>
- <p class="mini">※ 원문 A안 「3.5.5 또는 3.10.10부터 시도」는 원문 드릴(5년 기준이면 둘 다 걸림)과 어긋나 「3.1.5 → 3.3.5 → 3.5.5 → 3.0.5」로 고침. 무릎 주사가 처치인지 시술인지 · 담낭염 때 수술 여부 · 백내장 날짜를 서류로 확인한 뒤 청약.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<section class="s c3" data-ico="🛡️">
- <div class="spot">🛡️</div>
- <span class="chap">10 · 케이스 9 성춘향 — 거절 · 마무리<i class="lane">거절</i></span>
- <h2>「나는 됐어」는 거절이 아니라 <b>자식 걱정</b></h2>
- <div class="objq" data-hd="woman_book"><div><small>어머니가 하는 말</small><b>“나는 됐어, 애들 돈 쓰게 하기 싫어.”</b></div></div>
- <div class="obj">
-  <div><em>① 받기</em><p>“어머님, 그 마음이 <b>제일 중요한</b> 마음이에요.”</p><p class="why">판단을 부정하지 않기 · 겁주지 않기.</p></div>
-  <div><em>② 뒤집기</em><p>“지금 조금씩 준비해 두시면 나중에 <b>애들이 안 힘들어요</b>. 어머님이 애들을 도와주시는 거예요.”</p><p class="why">부담 → 도움으로.</p></div>
-  <div><em>③ 작게</em><p>“세 분이 <b>한 사람당 3만원</b>씩이에요. 오늘은 되는지만 먼저 볼게요.”</p><p class="why">딸이 직접 말하게.</p></div>
- </div>
- <div class="vx-note">진행은 세 번 — 어머니 + 장녀 → <b>3남매 전원</b>(계약자 · 수익자 · 정산을 메모하고 각자 서명) → 청약.</div>
- <p class="mini">※ 피보험자 어머니의 <b>서면 동의</b>는 필수 · 세금(계약자 · 수익자 구조)은 단정하지 말고 세무사 확인. 상속 이야기는 첫 상담에서 꺼내지 않기 — 자녀가 먼저 묻거나 6개월~1년 점검 때, 어머니가 없는 자리에서 질문으로.</p>
- <img class="ft" src="APEX_lockup_navy.png" alt="">
-</section>
-
-<!-- ===== 정리 ===== -->
-<section class="s c4" data-ico="🧩">
+<section class="s c2" data-ico="🧩">
  <div class="spot">🧩</div>
- <span class="chap">11 · 정리 — 아홉 케이스 한 장<i class="lane">분석</i></span>
- <h2>아홉 명, <b>문제 하나 · 권하는 안 하나</b></h2>
+ <span class="chap">9 · 정리 — 여섯 가족 한 장<i class="lane">분석</i></span>
+ <h2>여섯 가족, <b>찾은 곳 · 찾은 돈 · 보험 밸런스</b></h2>
  <div class="b9-nine">
-  <div><h4><em>C1</em>홍길동<small>34 · 30대 가장</small></h4><p><s>문제</s>뇌 · 심 범위 · 후유장해 없음 · 80세 만기</p><p class="k">B +18만(총 50) · C는 3년 뒤</p></div>
-  <div><h4><em>C2</em>홍길순<small>43 · 자영업 1인</small></h4><p><s>문제</s>1세대 실손 해지 직전 · 소득 · 간병 0</p><p class="k">B +16만 — 실손은 그대로</p></div>
-  <div><h4><em>C3</em>홍갑돌<small>51 · 유병자</small></h4><p><s>문제</s>무보험 · 일반심사 거절 뒤 포기</p><p class="k">A 실손 먼저 → 같은 달 B 약 27만</p></div>
-  <div><h4><em>C4</em>신혼 부부<small>31 · 33 · 21주</small></h4><p><s>문제</s>태아 · 산모 특약 마감 직전</p><p class="k">A 이번 주 → B 3개월 뒤 약속</p></div>
-  <div><h4><em>C5</em>홍말순<small>57 · 갱신 폭탄</small></h4><p><s>문제</s>갱신형 66% · 간병 · 치매 0</p><p class="k">A 정리 → B 52만(비갱신 10년납)</p></div>
-  <div><h4><em>C6</em>임꺽정<small>26 · 사회초년생</small></h4><p><s>문제</s>어린이보험 4년 뒤 소멸</p><p class="k">A 15만 → 학자금 끝나면 B</p></div>
-  <div><h4><em>C7</em>맞벌이 부부<small>44 · 46</small></h4><p><s>문제</s>아내 암 8,000만 중복 · 뇌 · 심 0</p><p class="k">B 87만 그대로 재배치</p></div>
-  <div><h4><em>C8</em>홍판서<small>49 · 법인 대표</small></h4><p><s>문제</s>법인 칸 전부 ✕ · 협심증 미보장</p><p class="k">B 개인 + 법인(세무사와)</p></div>
-  <div><h4><em>C9</em>성춘향<small>71 · 딸 동석</small></h4><p><s>문제</s>간병 · 치매 · 낙상 · 실손 만기</p><p class="k">B 27만 + 3남매 합의서</p></div>
+  <div><h4><em>C1</em>홍길동<small>34 · 외벌이</small></h4><p><s>찾은 곳</s>대출 이자 공제 · 통신 · 생활</p><p><s>찾은 돈</s>+15만(가정) + 연 126만(요건)</p><p class="k">32만 지킴 · 가장 갱신형 · 자녀 55세</p></div>
+  <div><h4><em>C2</em>신혼 부부<small>31 · 33 · 21주</small></h4><p><s>찾은 곳</s>통신 · 차 · 외식 · 전세 금리</p><p><s>찾은 돈</s>+27만(가정) · 휴직기 비상금</p><p class="k">태아 이번 주(55세) · 남편 갱신형 + 정기</p></div>
+  <div><h4><em>C3</em>맞벌이 부부<small>44 · 46</small></h4><p><s>찾은 곳</s>보험 겹침 · 통신 · 차 · 학원</p><p><s>찾은 돈</s>+41만(11 원문 + 30 가정)</p><p class="k">87만 그대로 재배치 · 자녀 30 → 55세</p></div>
+  <div><h4><em>C4</em>홍갑돌<small>51 · 유병 가장</small></h4><p><s>찾은 곳</s>통신 · 차 · 생활 · 교육 날짜</p><p><s>찾은 돈</s>+20만(가정) · 보험 0원</p><p class="k">실손 먼저 · 간편고지 갱신형 · 자녀 55세</p></div>
+  <div><h4><em>C5</em>홍말순<small>57 · 정년 3년 전</small></h4><p><s>찾은 곳</s>통신 · 생활 · 갱신형 31만</p><p><s>찾은 돈</s>+20만(가정) · 빈칸 140 → 125</p><p class="k">완납 지킴 · 갱신형 → 10년납</p></div>
+  <div><h4><em>C6</em>임꺽정<small>26 · 가장 = 본인</small></h4><p><s>찾은 곳</s>통신 · 구독 · 생활</p><p><s>찾은 돈</s>+15만(가정)</p><p class="k">어린이보험 30세까지 · 진단비 두 안</p></div>
  </div>
- <p class="mini">※ 권하는 안 = 원문의 권장안과 실행 순서 · 가상 케이스라 고객의 실제 선택은 없어요. 아홉 명 모두 결정은 고객이 서면으로.</p>
+ <p class="mini">※ 가상 케이스라 고객의 실제 선택은 없어요 · 「가정」 숫자는 교육용 예시 · 여섯 가족 모두 비교는 서면으로, 결정은 고객이.</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c4" data-ico="⛔">
+<section class="s c2" data-ico="⛔">
  <div class="spot">⛔</div>
- <span class="chap">11 · 지킬 선 — 케이스에서 하지 않는 말<i class="lane">공부</i></span>
- <h2>정리할 때도, 권할 때도 <b>절대 안 하는 말</b></h2>
+ <span class="chap">9 · 지킬 선 — 케이스에서 하지 않는 말<i class="lane">공부</i></span>
+ <h2>돈을 찾을 때도, 보험을 짤 때도 <b>안 하는 말</b></h2>
  <div class="vs2">
-  <div class="bad"><h4>부당승환 — 정리를 핑계로</h4><div class="ctl">
-   <div class="no"><b class="t">다 해지</b>「이거 다 깨고 새로 하세요」 — 인수 확정 전 해지</div>
-   <div class="no"><b class="t">구실손</b>「옛날 실비는 갈아타세요」 — 단점은 빼고</div>
-   <div class="no"><b class="t">저축성</b>조회 없이 「줄이세요」 — 환급금 · 비과세 요건 먼저</div>
-   <div class="no"><b class="t">깎기</b>다른 회사 · 다른 설계사 깎아내리기</div></div></div>
-  <div class="bad"><h4>과장 · 단언 — 숫자와 세금</h4><div class="ctl">
-   <div class="no"><b class="t">정답</b>「이 설계가 정답이에요」 — 고르는 건 고객</div>
-   <div class="no"><b class="t">세금</b>「전액 손금이에요」 · 「세금 ○○만원 아껴요」</div>
-   <div class="no"><b class="t">인수</b>「무조건 돼요」 — 심사 결과 전에</div>
-   <div class="no"><b class="t">공포</b>「치매 걸리면 끝이에요」 — 겁주기</div></div></div>
+  <div class="bad"><h4>돈 이야기에서</h4><div class="ctl">
+   <div class="no"><b class="t">간섭</b>「이건 쓰지 마세요」 — 줄일 줄은 고객이 골라요</div>
+   <div class="no"><b class="t">지어내기</b>절감 · 보험료를 확정처럼 — 예시는 예시로</div>
+   <div class="no"><b class="t">대출</b>「갈아타면 무조건 이득」 — 수수료 · 조건 확인</div>
+   <div class="no"><b class="t">정보</b>통장 사진 · 주민번호를 내 폰으로 받기</div></div></div>
+  <div class="bad"><h4>보험 이야기에서</h4><div class="ctl">
+   <div class="no"><b class="t">부당승환</b>「해지하고 갈아타세요」 — 인수 확정 전 해지</div>
+   <div class="no"><b class="t">구실손</b>「옛날 실비는 바꾸세요」 — 단점은 빼고</div>
+   <div class="no"><b class="t">갱신형</b>「안 올라요」 — 오를 수 있다고 함께</div>
+   <div class="no"><b class="t">55세</b>「이거면 충분해요」 — 그 뒤 칸을 같이 그리기</div></div></div>
  </div>
- <p class="mini">※ 케이스 숫자는 교육용 가상값 — 고객에게 영수증 사례를 보여 줄 땐 「사례이며 개인 · 병원 · 시기에 따라 다름」을 함께. 비교 안내는 서면으로, 결정은 고객 서명으로. 이 교재 문장을 광고물로 쓰지 않기(사전 심의).</p>
+ <p class="mini">※ 개인정보는 회사 절차 · 동의서로만(7권 10장) · 비교 안내는 서면으로, 결정은 고객 서명으로 · 이 교재 문장을 광고물로 쓰지 않기(사전 심의).</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c5" data-ico="📌">
+<section class="s c3" data-ico="📌">
  <div class="spot">📌</div>
  <span class="chap">한 장 요약<i class="lane">이해</i></span>
- <h2>심화과정 2 <b>한 장</b> — 5단계와 아홉 명</h2>
+ <h2>심화과정 2 <b>한 장</b> — 돈 먼저, 보험은 맨 뒤</h2>
  <div class="sum">
-  <div><b>5단계</b>수집 → 진단(○ △ ✕) → 우선순위 → 제안 2~3안 → 사후</div>
-  <div><b>채우고 자르기</b>바닥(실손)부터 채우고 위(저축)부터 자름 · 범위는 안 줄임</div>
-  <div><b>있는 계약</b>구실손 · 완납 비갱신은 지킴 · 중복은 감액 · 저축성은 조회 먼저</div>
-  <div><b>C1 홍길동</b>뇌출혈 8.7% · 급성심근 12.1%만 — 범위 · 1-5종은 짝꿍</div>
-  <div><b>C2 홍길순</b>1세대 실손 지키기가 전부 · 자영업 1인은 간병 · 입원일당</div>
-  <div><b>C3 홍갑돌</b>거절이 아니라 순서 — 실손 먼저 · 간편고지 질문 셋</div>
-  <div><b>C4 신혼</b>태아 · 산모 특약은 출산 전에만 · 가장 사망은 정기로</div>
-  <div><b>C5 홍말순</b>갱신형 66% → 비갱신 10년납 · 완납 1-5종은 자산</div>
-  <div><b>C6 · C7</b>26세 나이를 잠그기 · 같은 87만으로 빈칸 채우기</div>
-  <div><b>C8 · C9</b>법인은 세무사와 팀으로 · 70대 부모는 3남매 간병 + 합의 메모</div>
+  <div><b>여섯 단계</b>돈 흐름 → 확인 순서 → 절감 → 재배치 → 보험 밸런스 → 사후</div>
+  <div><b>확인 순서</b>대출 → 통신 · 구독 → 차 → 보험료 → 교육 → 생활비</div>
+  <div><b>절감 세 종류</b>한 번 바꾸면 끝 → 조건 확인 → 매일 참기(맨 끝)</div>
+  <div><b>그릇</b>비상금 → 단기 → 중기 → 장기 · 앞 칸이 차야 다음 칸</div>
+  <div><b>보험 네 칸</b>실손 바닥 → 있는 계약 지킴 → 가장 갱신형 사이드 → 자녀 55세</div>
+  <div><b>정직 단서</b>갱신형은 오를 수 있음 · 55세 뒤는 다른 칸 · 금액은 예시</div>
+  <div><b>C1 · C2</b>외벌이 85 → 100만 · 신혼은 태아 이번 주</div>
+  <div><b>C3 · C4</b>87만 그대로 재배치 · 유병 가장은 실손 먼저</div>
+  <div><b>C5</b>정년 뒤 +60 → −140 — 3년 다리 · 갱신형은 10년납으로</div>
+  <div><b>C6</b>혼자면 가장 = 본인 · 진단비는 두 안을 나란히</div>
  </div>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
-<section class="s c6" data-ico="📝">
+<section class="s c4" data-ico="📝">
  <div class="spot">📝</div>
  <span class="chap">확인 10문제<i class="lane">공부</i></span>
  <h2>케이스 퀴즈 — 풀어 보고 <b>짝과 맞춰 보기</b></h2>
  <div class="q" style="margin-top:30px">
-  <div><b>1</b>C1 홍길동님(고정지출 295만)의 암진단비 기준을 12~24개월치로 계산하면?</div>
-  <div><b>2</b>C1 — 1-8종이 있는데 1-5종을 「바꾸지 않고 더하는」 이유는?</div>
-  <div><b>3</b>C2 홍길순님이 4세대 전환에 불리한 이유 두 가지는?</div>
-  <div><b>4</b>C3 홍갑돌님이 간편고지 질문 셋 중 걸리는 것과, 먼저 확인할 것은?</div>
-  <div><b>5</b>C4 — 이번 주 안에 해야 하는 단 하나와 그 이유는?</div>
-  <div><b>6</b>C5 홍말순님 보험료의 갱신형 비중과, 정년 뒤 소득 대비 비중은?</div>
-  <div><b>7</b>C6 — 30세 만기를 기다리지 않고 지금 가입하는 이유 셋은?</div>
-  <div><b>8</b>C7 — 정리할 중복과 지킬 중복은 각각 무엇?</div>
-  <div><b>9</b>C8 — 「세금 얼마나 아껴요?」를 받으면?</div>
-  <div><b>10</b>C9 — 실제 결정권자와 상담 진행 순서는?</div>
+  <div><b>1</b>케이스 상담 여섯 단계를 순서대로 말하면?</div>
+  <div><b>2</b>고정지출 확인 순서 여섯 칸은?</div>
+  <div><b>3</b>생활비를 맨 끝에 보는 이유는?</div>
+  <div><b>4</b>신호등 숫자 셋(비상금 · 보험료 · 원리금)의 기준은?</div>
+  <div><b>5</b>자녀 55세 만기의 장점과, 꼭 함께 말할 단서는?</div>
+  <div><b>6</b>가장 진단비를 갱신형 사이드로 덧댈 때 처음부터 그려 둘 것은?</div>
+  <div><b>7</b>C1 홍길동님(고정 295만)의 비상금 3개월 목표는?</div>
+  <div><b>8</b>C2에서 이번 주 안에 해야 하는 단 하나와 그 이유는?</div>
+  <div><b>9</b>C3에서 보험료 87만을 그대로 두고 바꾼 것과 지킨 중복은?</div>
+  <div><b>10</b>C5 — 정년 뒤 지출이 그대로면 한 달 얼마가 모자랄까?</div>
  </div>
- <p class="ans">답 — 1 3,540만~7,080만(현실 목표 5,000만 ≈ 17개월치) · 2 1-8종은 급여만 · 연 1회, 1-5종은 급여 · 비급여 · 매회 — 짝꿍 · 3 1세대 자기부담 0% · 도수치료 연 24회 → 최대 +300% 할증(되돌릴 수 없음) · 4 ② N년 이내 입원 · 수술(3년 전 담낭절제술) · 정확한 수술일 · 5 태아 · 산모 특약 — 출산 전에만, 회사에 따라 22 · 30주 마감 · 6 66% · 33.6%(47 ÷ 140만) · 7 요율 평생 고정 · 깨끗한 고지 · 무보험 공백 · 8 암 8,000만(불리한 B 감액) / 일배책 2개(자기부담 각각 공제) · 9 단언하지 않고 세무사와 함께 · 10 3남매(동석한 장녀) · 어머니 + 장녀 → 3남매 전원 → 청약</p>
+ <p class="ans">답 — 1 돈 흐름 → 확인 순서 → 절감 → 재배치 → 보험 밸런스 → 사후 · 2 대출 → 통신 · 구독 → 차 → 보험료 → 교육 → 생활비 · 3 매일 참아야 줄어 오래 못 감 — 한 번 바꾸면 끝나는 것부터 · 4 비상금 3~6개월 · 보험료 10% 안팎(15% 넘으면 빨강) · 원리금 40%(30%부터 노랑) · 5 보험료가 가볍고 차이를 그릇으로 / 55세 뒤 보장이 끝나 연금 · 모은 돈 · 실손으로 잇기 · 6 갱신 때 오를 수 있음 → 은퇴 무렵 정리 · 전환 계획 · 7 885만(295 × 3) · 8 태아 · 산모 특약 — 출산 전에만(회사에 따라 22 · 30주 마감) · 9 아내 암 중복(B증권 감액 11만)을 뇌 · 심 빈칸으로 / 일배책 2개는 유리한 중복이라 지킴 · 10 140만(국민연금 140 − 고정 280, 가정)</p>
  <img class="ft" src="APEX_lockup_navy.png" alt="">
 </section>
 
@@ -1729,7 +1564,7 @@ function apexTalk(){document.querySelectorAll('.spot').forEach(e=>e.style.displa
 
 </script>
 <script>
-window.APEX_BAKE=[{"z":0,"hc":[],"sp":[],"im":[[-1,"cov-ch","ei-hi"],[-1,"cov-ch2","hana-hi"]]},{"z":["","","","1.07344","",""],"hc":[],"sp":[],"im":[[-1,"wch big","hana-hi"]]},{"z":["","","","1.22422","1.22422","1.22422",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.35234","1.35234","1.35234",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.28281","1.28281","1.28281",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.21406","1.21406","1.21406","1.21406","1.21406","1.21406",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.06563","1.06563","1.06563",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.11641","1.11641",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.35234","1.35234",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.23359","1.23359","1.23359",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.24922","1.24922","1.24922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.09922","1.09922","1.09922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.29531","1.29531",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.08125","1.08125","1.08125",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.17969","1.17969","1.17969",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.33281","1.33281","1.33281",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.19922","1.19922","1.19922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.29219","1.29219",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.15156","1.15156","1.15156","1.15156",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.27891","1.27891",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.17344","1.17344","1.17344",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.17969","1.17969","1.17969",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.09922","1.09922","1.09922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.11641","1.11641",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.07578","1.07578","1.07578",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.26094","1.26094","1.26094",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.22188","1.22188","1.22188",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.15469","1.15469","1.15469","1.15469",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.1875","1.1875",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.3625","1.3625",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.16016","1.16016","1.16016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.01172","1.01172",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.10234","1.10234","1.10234",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.18828","1.18828","1.18828",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.16016","1.16016","1.16016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.24375","1.24375",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.28281","1.28281","1.28281",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.34766","1.34766",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.22969","1.22969","1.22969","1.22969",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.14844","1.14844","1.14844",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.24453","1.24453","1.24453",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.15156","1.15156","1.15156","1.15156",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.36094","1.36094",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.15469",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.01328","",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-think"]]}];
+window.APEX_BAKE=[{"z":0,"hc":[],"sp":[],"im":[[-1,"cov-ch","ei-hi"],[-1,"cov-ch2","hana-hi"]]},{"z":["","","","1.07344","",""],"hc":[],"sp":[],"im":[[-1,"wch big","hana-hi"]]},{"z":["","","","1.39922","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.35781","1.35781","1.35781",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.36328","1.36328","1.36328",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.34922","1.34922","1.34922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.36406","1.36406",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.22188","1.22188","1.22188",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.22188","1.22188","1.22188",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.27734","1.27734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.30312","1.30312","1.30312",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.1375","1.1375","1.1375",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.27734","1.27734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.16406","1.16406","1.16406",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.33281","1.33281","1.33281",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.27734","1.27734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.23594","1.23594","1.23594",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.20078","1.20078","1.20078",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.38359","1.38359",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.36016","1.36016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.33281","1.33281","1.33281",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.38359","1.38359",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.33125","1.33125","1.33125",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.26094","1.26094","1.26094",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.31016","1.31016","1.31016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.36016","1.36016",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.07734","1.07734","1.07734",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.26094","1.26094","1.26094",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.25781","1.25781",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.39922","1.39922",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.25078","1.25078",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-good"]]},{"z":["","","","1.12109",""],"hc":[],"sp":[0],"im":[[-1,"wch top","ei-good"]]},{"z":["","","","1.09766","",""],"hc":[],"sp":[0],"im":[[-1,"wch top","hana-think"]]}];
 function apexBaked(){var B=window.APEX_BAKE,M='.wch,.cov-ch,.cov-ch2';
  document.querySelectorAll(M).forEach(function(e){e.remove()});
  document.querySelectorAll('.has-ch').forEach(function(e){e.classList.remove('has-ch')});
