@@ -1,0 +1,207 @@
+/* check-todaycrm.js — ✏️ 「오늘」 의 고객 이름을 누르면 <b>그분 DB 통합 CRM 창</b>이 오늘 위에 뜨는가 (판 X740)
+
+   사장님 말씀 (2026-12-04 · 12-05)
+     「처음 홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」
+     「응 절대 이 부분 문제 없게하고」
+
+   ⚠ check-crmsave [8] 은 견본 오늘 화면(단추 둘)으로 잽니다. 여기서는 <b>진짜 앱(app/index.html) · 진짜 새 오늘(home-v2.js) ·
+     진짜 DB 통합 CRM(db-crm.html 틀)</b>을 견본 서버(가짜 이름 다섯 분)로 로그인시켜 띄우고, 오늘 화면에 뜬
+     <b>이름 단추를 하나도 빼지 않고</b> 실제 마우스로 눌러 봅니다. 견본 서버는 check-crmsave 의 것을 그대로 씁니다(5번).
+
+   재는 것 (폰 390 · 넓은 화면 1280)
+     [1] 진짜 앱이 견본 계정으로 서고 새 오늘 화면(.hv2)에 이름 단추가 있다 — 오늘 약속 카드 포함
+     [2] ★★ 이름 단추마다 → 그분 고객 창 하나(판 X743 · 고객 창 하나) → ✏️ 고치기 → 그 위에 그분 ✏️ DB 수정 창 → 닫으면 고객 창 → ← 돌아가기 → 오늘
+     [3] ★★ 오늘 약속 카드 이름(달력 줄)도 그분 창 — 예전엔 번호가 비어 「이분 자세히」 로 갔습니다(판 X740)
+     [4] ★  그 창의 「저장」 자리 맨 위가 CRM 틀(가리는 것 없음) · 마우스로 눌러 dbs 에 그대로 들어감 · 고객 창 → 오늘로 돌아옴
+     [5] ★  창이 떠 있을 때 다른 화면으로 가면(go) 창도 덮개도 같이 걷힌다
+     [6] 콘솔 에러 0건                                                                                                   */
+const { chromium } = require('playwright');
+const CLK = require('./lib-clock.js');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const head = t => console.log('\n' + t);
+
+/* ── 견본 서버 — check-crmsave.js 의 STUB 을 그대로 떼어 옵니다(두 벌로 두면 한쪽만 늙습니다) ── */
+const CS = fs.readFileSync(path.join(__dirname, 'check-crmsave.js'), 'utf8');
+const i0 = CS.indexOf('const STUB = `'), i1 = CS.indexOf('})();`;', i0);
+let STUB = i0 > 0 && i1 > i0 ? CS.slice(i0 + 14, i1 + 5) : '';
+is(STUB.length > 500, 'check-crmsave.js 의 견본 서버(STUB)를 읽었다');
+/* 가짜 이름 다섯 분 — 한 분(김견본)은 오늘 약속이 잡혀 있어 「오늘 약속」 카드로 섭니다.
+   시계는 lib-clock 아침(8시 30분 UTC)에 못 박고, 약속은 같은 날 10시(UTC). */
+const DAYISO = new Date(CLK.msOf(8)).toISOString().slice(0, 10);
+const FIVE = "dbs:[D('d1','홍길동','TA'),D('d2','홍길순','미접촉'),Object.assign(D('d3','김견본','AP'),{next_appt:'" + DAYISO + "T10:00:00.000Z'}),D('d4','이견본','PC'),D('d5','박견본','미접촉')]";
+const OLD5 = "dbs:[D('d1','홍길동','TA'),D('d2','홍길순','미접촉'),D('d3','김견본','AP')]";
+is(STUB.indexOf(OLD5) > 0, '견본 서버의 배정 DB 줄 자리를 찾았다');
+STUB = STUB.replace(OLD5, FIVE);
+const NAME = { d1: '홍길동', d2: '홍길순', d3: '김견본', d4: '이견본', d5: '박견본' };
+
+const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ERR_BLOCKED|ERR_FAILED/i.test(x));
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const u = decodeURIComponent(req.url.split('?')[0]);
+    let f = path.join(ROOT, u === '/' ? 'index.html' : u);
+    if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': (MIME[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' });
+    fs.createReadStream(f).pipe(res);
+  }).listen(0);
+  const BASE = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const shotDir = process.env.TODAYCRM_SHOTS || '';
+
+  for (const [w, h, label] of [[390, 844, '폰'], [1280, 800, '넓은 화면']]) {
+    head(`[${w}×${h}] ${label}`);
+    const ctx = await browser.newContext(CLK.ctxOpt({ viewport: { width: w, height: h }, hasTouch: w < 500 }));
+    await CLK.pin(ctx, 8);
+    /* 자동 점검 브라우저는 예전 화면을 봅니다(home-v2 robot) — 이 기기는 새 화면을 고른 것으로 */
+    await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); } catch (e) {} });
+    await ctx.route('**://**', r => {   /* 바깥은 끊습니다(check-netblock) — 견본 서버와 이 통의 파일만 */
+      const u = r.request().url();
+      if (/supabase-js/.test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB });
+      if (u.indexOf(BASE) === 0) return r.continue();
+      return r.abort();
+    });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(String(e && e.message || e)));
+    page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await page.goto(BASE + '/app/?go=home');
+    await page.waitForFunction(() => window.AR && AR.loaded && (AR.db || []).length >= 5 && document.querySelector('.hv2'), null, { timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    /* 처음 들어온 날에만 뜨는 안내 · 아침 브리핑 · 대표 알림(…Ovl)은 사람이 한 번 닫는 것 — 여기서는 걷고 잽니다 */
+    const clearOvl = () => page.evaluate(() => [...document.querySelectorAll('[id$=Ovl]')].forEach(o => o.remove()));
+    await clearOvl();
+
+    const NB = await page.evaluate(() => [...document.querySelectorAll('[onclick]')]
+      .filter(e => e.getAttribute('onclick').indexOf('HOME_V2.crm(') >= 0 && e.closest('.hv2') && e.getClientRects().length)
+      .map(e => ({ t: e.textContent.trim().slice(0, 20), on: e.getAttribute('onclick'), id: (e.getAttribute('onclick').match(/HOME_V2\.crm\('([^']*)'/) || [])[1] || '' })));
+    const ids = [...new Set(NB.map(b => b.id))];
+    is(NB.length >= 5 && ['d1', 'd2', 'd3', 'd4', 'd5'].every(d => ids.indexOf(d) >= 0),
+      '[1] 진짜 앱이 견본 계정으로 서고, 새 오늘 화면에 다섯 분 이름 단추가 모두 있다 — ' + NB.map(b => b.t + '(' + (b.id || '번호 없음') + ')').join(' · '));
+    const ap = NB.find(b => b.on.indexOf("'appt:") >= 0);
+    is(!!ap && ap.id === 'd3', '[3] 오늘 약속 카드 이름(달력 줄)도 그분 배정 번호를 싣는다 — ' + (ap ? ap.on : '약속 카드 없음'));
+    is(NB.every(b => b.id), '[2] 오늘 화면의 이름 단추 가운데 번호 없이 예전 「이분 자세히」 로 빠지는 것이 없다');
+
+    const box = (sel, on) => page.evaluate(([s, o]) => {
+      const e = [...document.querySelectorAll(s)].find(x => (o == null || x.getAttribute('onclick') === o) && x.getClientRects().length);
+      if (!e) return null;
+      /* 고객 창은 머리가 위에 붙어 있어(sticky) 가운데로 끌면 머리 밑에 깔립니다 — 사람처럼 맨 위(폰은 main 이 굴림)에서 보고, 안 보일 때만 아래 끝으로 */
+      if (e.closest('#cusWin')) { const m = document.getElementById('main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); const q = e.getBoundingClientRect(); if (q.bottom > innerHeight - 70) e.scrollIntoView({ block: 'end' }); }
+      else e.scrollIntoView({ block: 'center', inline: 'center' });
+      const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
+      return { x, y, hit: !!t && (t === e || e.contains(t)), top: t ? (t.id || t.className || t.tagName) + '' : '' };
+    }, [sel, on == null ? null : on]);
+    const nameBox = on => box('.hv2 [onclick]', on);
+    const st = () => page.evaluate(() => {
+      const f = document.getElementById('crmFrame'), w = document.getElementById('cusWin'); let open = [], nm = '';
+      try { const d = f && f.contentDocument; open = d ? [...d.querySelectorAll('.modal.open')].map(m => m.id) : []; nm = d ? ((d.getElementById('customerName') || {}).value || '') : ''; } catch (e) {}
+      return { solo: document.body.classList.contains('crm-solo'), tab: window.lastTab, win: w && w.getClientRects().length ? (w.getAttribute('data-db') || ('cli:' + (w.getAttribute('data-cli') || ''))) : '', open, nm };
+    });
+    const fr = () => page.frame({ url: /db-crm\.html/ });
+    /* 이름 → 그분 고객 창(#cusWin data-db) */
+    const openName = async b => {
+      await clearOvl();
+      const p = await nameBox(b.on);
+      if (!p) return '단추를 다시 못 찾음';
+      if (!p.hit) return '단추 위를 다른 것(' + p.top + ')이 덮고 있다';
+      await page.mouse.click(p.x, p.y);
+      await page.waitForFunction(id => { const w = document.getElementById('cusWin'); return !!w && w.getAttribute('data-db') === id && w.getClientRects().length; }, b.id, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(400);   /* 창이 뜨고 손이 닿기까지 */
+      return '';
+    };
+    /* 고객 창의 ✏️ 고치기 → 그분 CRM 창 */
+    const openEdit = async id => {
+      await clearOvl();
+      /* 머리가 자리를 잡을 때까지 기다림(느린 기계 · 최대 3초) — 덮인 채로 굳으면 아래에서 그대로 빨간불 */
+      await page.waitForFunction(o => {
+        const e = [...document.querySelectorAll('#cusWin [onclick]')].find(x => x.getAttribute('onclick') === o);
+        if (!e) return false;
+        const m = document.getElementById('main'); if (m) m.scrollTop = 0;
+        const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
+        return !!t && (t === e || e.contains(t));
+      }, "crmSoloOpen('" + id + "','edit')", { timeout: 3000 }).catch(() => {});
+      const p = await box('#cusWin [onclick]', "crmSoloOpen('" + id + "','edit')");
+      if (!p) return '✏️ 고치기 단추가 없다';
+      if (!p.hit) return '✏️ 고치기 위를 다른 것(' + p.top + ')이 덮고 있다';
+      await page.mouse.click(p.x, p.y);
+      await page.waitForFunction(() => { try { return document.body.classList.contains('crm-solo') && !!document.getElementById('crmFrame').contentDocument.querySelector('#dbModal.open'); } catch (e) { return false; } }, null, { timeout: 30000 }).catch(() => {});
+      return '';
+    };
+    const backHome = async () => {
+      await clearOvl();
+      const p = await box('#cusWin .osc-detail-back');
+      if (!p || !p.hit) { is(false, '← 돌아가기 ' + (p ? '위를 다른 것(' + p.top + ')이 덮고 있다' : '단추가 없다')); return; }
+      await page.mouse.click(p.x, p.y);
+      await page.waitForFunction(() => window.lastTab === 'home' && document.querySelector('.hv2'), null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(300);
+    };
+
+    /* [2] 이름 단추를 하나씩 — 고객 창 → ✏️ 고치기 → 그분 CRM 창 → 닫고 → ← 돌아가기 */
+    const seen = {};
+    for (const b of NB) {
+      if (seen[b.on]) continue; seen[b.on] = 1;
+      const e1 = await openName(b);
+      if (e1) { is(false, '[2] ' + b.t + ' — ' + e1); continue; }
+      let s = await st();
+      is(s.tab === 'clients' && s.win === b.id && !s.solo, '[2] ' + b.t + ' → 그분 고객 창 하나(' + b.id + ') — ' + JSON.stringify(s));
+      if (shotDir && b.id === 'd3') await page.screenshot({ path: path.join(shotDir, `today_appt_win_${w}.png`) });
+      const e2 = await openEdit(b.id);
+      s = await st();
+      is(!e2 && s.solo && s.open.join() === 'dbModal' && s.nm === NAME[b.id],
+        '[2] ' + b.t + ' — ✏️ 고치기 → 그 위에 ' + NAME[b.id] + ' ✏️ DB 수정 창 하나 ' + (e2 || JSON.stringify(s)));
+      if (shotDir && b.id === 'd3') await page.screenshot({ path: path.join(shotDir, `today_appt_${w}.png`) });
+      await page.evaluate(() => crmSoloEnd());
+      await page.waitForTimeout(400);
+      s = await st();
+      is(!s.solo && !s.open.length && s.win === b.id, '[2] ' + b.t + ' — 닫으면 그분 고객 창 그대로(덮개 · 창 없음)');
+      await backHome();
+      s = await st();
+      is(s.tab === 'home' && !s.win, '[2] ' + b.t + ' — ← 돌아가기 → 오늘로');
+    }
+
+    /* [4] 저장 — 홍길순님 비고를 고쳐 마우스로 「저장」 */
+    {
+      const b = NB.find(x => x.id === 'd2');
+      const e1 = (await openName(b)) || (await openEdit('d2'));
+      is(!e1, '[4] 홍길순님 고객 창 → ✏️ 고치기 ' + (e1 || ''));
+      const F = fr();
+      await F.fill('#dbMemo', '오늘에서 고침 — 저녁에 통화');
+      const fh = await page.$('#crmFrame'), fb = await fh.boundingBox();
+      const sv = await F.evaluate(() => { const q = document.querySelector('#dbModal button[onclick*="saveDb"]'); q.scrollIntoView({ block: 'nearest' }); const r = q.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const topIs = await page.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y); return t && (t.id || t.className); }, [fb.x + sv.x, fb.y + sv.y]);
+      is(topIs === 'crmFrame', '[4] 「저장」 자리 맨 위가 CRM 틀 — 「?」 · 🎙 · 아래 띠가 안 가린다(' + topIs + ')');
+      const n0 = await F.evaluate(() => window.__W__.length);
+      await page.mouse.click(fb.x + sv.x, fb.y + sv.y);
+      await F.waitForFunction(n => window.__W__.length > n, n0, { timeout: 8000 }).catch(() => {});
+      const wd = await F.evaluate(n => window.__W__.slice(n).filter(x => x.t === 'dbs' && x.op === 'update' && x.p && 'customer_name' in x.p), n0);
+      is(wd.length === 1 && wd[0].p.memo === '오늘에서 고침 — 저녁에 통화' && wd[0].p.customer_name === '홍길순',
+        '[4] 마우스로 저장 → dbs 에 홍길순님 비고가 그대로 들어갔다(이름은 그대로)');
+      await page.waitForFunction(() => !document.body.classList.contains('crm-solo'), null, { timeout: 8000 }).catch(() => {});
+      let s = await st();
+      is(!s.solo && s.win === 'd2', '[4] 저장하니 덮개가 걷히고 홍길순님 고객 창으로 돌아왔다 — ' + JSON.stringify(s));
+      await backHome();
+      s = await st();
+      is(s.tab === 'home', '[4] ← 돌아가기 → 오늘로');
+    }
+
+    /* [5] CRM 창이 떠 있을 때 다른 화면으로 가면 같이 걷힌다 */
+    {
+      const b = NB.find(x => x.id === 'd1');
+      await openName(b); await openEdit('d1');
+      await page.evaluate(() => go('home'));
+      await page.waitForTimeout(600);
+      const s = await st();
+      is(!s.solo && s.tab === 'home' && !s.open.length, '[5] CRM 창이 떠 있을 때 다른 화면(오늘)으로 가면 창도 덮개도 같이 걷힌다 — ' + JSON.stringify(s));
+    }
+
+    is(hardErr(errs).length === 0, '[6] 콘솔 에러 0건' + (hardErr(errs).length ? ' — ' + hardErr(errs).slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+  await browser.close(); server.close();
+  console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 「오늘」 의 고객 이름은 어디를 눌러도 그분 고객 창 하나로 열리고, ✏️ 고치기로 DB 통합 CRM 창에서 고쳐 저장하면 다시 오늘로 돌아옵니다');
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
