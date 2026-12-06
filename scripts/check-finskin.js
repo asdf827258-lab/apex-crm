@@ -15,7 +15,7 @@
 const fs = require('fs');
 const vm = require('vm');
 const CORE = 'app/재무설계/finacad-core.js';
-const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html', 'app/재무설계/연금변액_클로징덱.html'];   /* 판 X749 — 클로징 덱도 같은 옷 */
+const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html', 'app/재무설계/연금변액_클로징덱.html', 'app/재무설계/변액확신_40장.html'];   /* 판 X749 — 클로징 덱도 같은 옷 · 판 X750 변액 확신 40장도 */
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const core = fs.readFileSync(CORE, 'utf8');

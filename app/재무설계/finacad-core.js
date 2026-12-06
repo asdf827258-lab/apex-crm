@@ -133,7 +133,7 @@
     put('scHouse',sv(1136,400,s));})();
 
   /* 같은 돈 — 18년으로 나누나 35년으로 나누나 (사장님 자료 17장 · 이자 없이) */
-  (function(){var mA=684006,mB=351773,yA=83-65,yB=100-65,pot=mA*yA*12,s='',bw=19,gap=4,x0=300,k=130/mA;
+  (function(){var mA=684006,mB=351773,yA=83-65,yB=100-65,pot=mA*yA*12,s='',bw=15,gap=3,x0=300,k=130/mA;
     s+='<g transform="translate(40 60)"><path d="M20,30 Q20,0 50,0 L150,0 Q180,0 180,30 L180,240 Q180,270 150,270 L50,270 Q20,270 20,240Z" fill="#E8F3FF" stroke="'+C.blue+'" stroke-width="4"/>'+
       '<path d="M24,110 Q100,96 176,110 L176,240 Q176,266 150,266 L50,266 Q24,266 24,240Z" fill="'+C.blue+'" opacity=".85"/>'+
       T(100,60,'같은 돈',{s:20,w:800,c:C.blueT,a:'middle'})+T(100,180,eok(pot/10000),{s:21,w:800,c:'#fff',a:'middle'})+'</g>';
@@ -851,3 +851,42 @@
     two:'월 '+n.two.ok+'만원(최소 '+n.two.lo+'만원)',one:'월 '+n.one.ok+'만원(최소 '+n.one.lo+'만원)',r10:NP.dh.r10+'%',asOf:NP.dh.asOf,dhSrc:NP.dh.src+' · '+NP.dh.asOf+' · 유지보너스 조건은 상품설명서'})[k];}
   function npFill(x){return String(x).replace(/@NP:(\w+)/g,function(m,k){var v=npTok(k);return v==null?m:v;});}
   function npClause(){return '<blockquote class="npq"><span>약관 · 상품설명서에 적힌 그대로</span>「'+NP.clause+'」<em>그래서 「깰 일 없는 돈 · 오래 둘 돈」 만 담습니다</em></blockquote>';}
+
+  /* ══ 변액 확신 40장 — 판 X750 · 사장님 말씀 2026-12-06 「계산기는 빼고 오직 지식과 분석 변액에 대한 확신이 생기도록 교재를 40장으로 맞춰서 짜」
+     분석 그림 넷 — 숫자를 지어내지 않습니다. 모양만 보이는 그림은 그림 안에 「모양은 설명용」 이라고 적습니다 (1번 · 9번). ══ */
+
+  /* 기간이 길수록 「한 해 평균」 의 흔들림이 좁아진다 — 모양은 설명용 */
+  (function(){var s='',x0=120,base=350,mid=200,H=[128,88,60,40],K=['1년','5년','10년','20년'];
+    s+='<line x1="'+(x0-20)+'" x2="1000" y1="'+mid+'" y2="'+mid+'" stroke="'+C.blueT+'" stroke-width="3" stroke-dasharray="10 8"/>'+T(1010,mid-4,'평균',{s:16,w:800,c:C.blueT})+T(1010,mid+18,'근처',{s:16,w:800,c:C.blueT});
+    K.forEach(function(k,i){var x=x0+80+i*220,h=H[i];s+='<g data-r="'+(i+1)+'">'+R(x,mid-h,110,h*2,i===0?C.negL:C.blueL,{rx:16})+
+      R(x+35,mid-h,40,h*2,i===0?C.neg:C.blue,{rx:12,op:.85})+T(x+55,base+40,k+' 둔 사람',{s:19,w:800,c:C.ink2,a:'middle'})+
+      T(x+55,mid-h-14,'좋은 해',{s:14,w:700,c:C.posT,a:'middle'})+T(x+55,mid+h+26,'나쁜 해',{s:14,w:700,c:C.negT,a:'middle'})+'</g>';});
+    s+=T(40,30,'「한 해 평균 수익률」 이 흩어지는 폭',{s:20,w:800,c:C.ink2})+T(1100,30,'모양은 설명용 · 실제 폭은 시장 · 펀드마다 다르고 오래 둬도 손실은 날 수 있습니다',{s:14,w:700,c:C.mute,a:'end'});
+    put('cvTime',sv(1136,410,s));})();
+
+  /* 사업비는 앞에 몰린다 — 오래 둘수록 한 해에 나누는 몫이 작아진다 (모양은 설명용) */
+  (function(){var s='',x0=90,base=300,n=12;
+    for(var i=0;i<n;i++){var h=i<3?150-i*25:(i<7?40:22),x=x0+i*44;s+=R(x,base-h,34,h,i<3?C.neg:C.warn,{rx:6,op:i<3?.9:.55});}
+    s+=T(x0,base+30,'납입 초기',{s:15,w:800,c:C.negT})+T(x0+n*44-10,base+30,'뒤로 갈수록',{s:15,w:800,c:C.warnT,a:'end'})+T(x0,50,'해마다 빠지는 사업비',{s:20,w:800,c:C.ink2});
+    s+='<g data-r="1">';var X=660,W=420;s+=T(X,50,'둔 해로 나누면 — 한 해 몫',{s:20,w:800,c:C.ink2});
+    [['일찍 깨면',W,C.neg],['오래 두면',W*.45,C.warn],['아주 오래 두면',W*.25,C.pos]].forEach(function(r,i){var y=90+i*70;s+=T(X,y+30,r[0],{s:17,w:800,c:C.ink2})+R(X+140,y+8,r[1]-140>20?r[1]-140:30,34,r[2],{rx:10});});
+    s+='</g>'+T(568,360,'모양은 설명용 · 실제 사업비 · 해지환급금은 상품마다 다르니 제안서의 표로 봅니다',{s:14,w:700,c:C.mute,a:'middle'});
+    put('cvCost',sv(1136,380,s));})();
+
+  /* 「변액은 손해」 — 왜 손해를 봤나 네 갈래 */
+  (function(){var B=[['hourglass','일찍 깼다','사업비가 몰린 초기에 해지','→ 깰 일 없는 돈만'],['bars','안전한 칸에 방치','30년을 채권 · 안정형에만','→ 기간에 맞게 담는다'],
+      ['warn','가장 쌀 때 팔았다','시장이 떨어진 날 겁나서 해지','→ 흔들릴 때 적립식이 일한다'],['cross','넣다 말다','납입 중지 · 감액을 되풀이','→ 끝까지 갈 수 있는 금액']],s='';
+    B.forEach(function(b,i){var x=40+i*270;s+='<g data-r="'+(i+1)+'">'+R(x,40,250,300,'#fff',{rx:20,st:C.line,sw:2})+ICO(b[0],x+125,108,76)+T(x+125,186,b[1],{s:23,w:900,c:C.ink,a:'middle'})+
+      T(x+125,222,b[2],{s:15,w:700,c:C.sub,a:'middle'})+R(x+18,252,214,62,C.posL,{rx:14})+T(x+125,290,b[3],{s:15,w:800,c:C.posT,a:'middle'})+'</g>';});
+    s+=T(568,380,'상품이 나빴던 것이 아니라 「돈의 성격」 과 「쓰는 법」 이 안 맞았던 자리 — 손실이 날 수 있다는 사실은 그대로입니다',{s:16,w:800,c:C.sub,a:'middle'});
+    put('cvWhyLoss',sv(1136,400,s));})();
+
+  /* 맞는 돈 · 안 맞는 돈 */
+  (function(){var s='',L=[['10년 넘게 안 쓸 돈','물가를 이겨야 하는 돈'],['평생 나눠 받을 돈','오래 살수록 필요한 돈'],['흔들림을 견딜 수 있는 몫','떨어져도 기다릴 수 있는 돈']],
+      Rr=[['곧 쓸 돈','집 · 학비 · 몇 해 안 계획'],['비상금','언제 빼야 할지 모르는 돈'],['원금이 꼭 있어야 하는 돈','손실을 견디기 어려운 성향']];
+    s+=R(40,30,510,330,C.posL,{rx:22})+T(295,78,'변액에 맞는 돈',{s:26,w:900,c:C.posT,a:'middle'});
+    s+=R(586,30,510,330,C.negL,{rx:22})+T(841,78,'변액에 안 맞는 돈',{s:26,w:900,c:C.negT,a:'middle'});
+    L.forEach(function(r,i){var y=116+i*80;s+='<g data-r="1"><circle cx="86" cy="'+(y+18)+'" r="16" fill="'+C.pos+'"/>'+T(86,y+25,'✓',{s:18,w:900,c:'#fff',a:'middle'})+T(118,y+18,r[0],{s:21,w:900,c:C.ink})+T(118,y+44,r[1],{s:15,w:700,c:C.sub})+'</g>';});
+    Rr.forEach(function(r,i){var y=116+i*80;s+='<g data-r="2"><circle cx="632" cy="'+(y+18)+'" r="16" fill="'+C.neg+'"/>'+T(632,y+25,'✕',{s:18,w:900,c:'#fff',a:'middle'})+T(664,y+18,r[0],{s:21,w:900,c:C.ink})+T(664,y+44,r[1],{s:15,w:700,c:C.sub})+'</g>';});
+    s+=T(568,394,'안 맞는 돈을 빼고 남은 몫만 — 그래야 끝까지 갑니다 (금융소비자보호법 적합성 원칙)',{s:16,w:800,c:C.sub,a:'middle'});
+    put('cvFit',sv(1136,410,s));})();

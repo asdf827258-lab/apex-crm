@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>변액, 왜 확신하는가 — 지식과 분석 40장 · 재무 마스터 아카데미 교재</title>
+<!-- 🎓 판 X750 · 사장님 말씀 2026-12-06 「계산기는 빼고 오직 지식과 분석 변액에 대한 확신이 생기도록 교재를 40장으로 맞춰서 짜」
+     그림 · NP 표는 finacad-core.js (계산기 없음) · 넘기기는 finacad-deck.js 한 곳 · 지키는 자 scripts/check-varbook.js -->
+<!-- 판 X747 · 네이비 · 골드 옷의 제목 글꼴(명조) — 못 받으면 기기의 명조로 섭니다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<link rel="stylesheet" href="finacad-deck.css">
+<style>
+/* 판 X750 — 교재의 옷 · 틀은 같이 쓰는 finacad-deck.css 한 곳. 이 교재만의 것만 여기에 둡니다 */
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<section class="s cover" data-part="열기"><div class="m">
+  <span class="chip" style="align-self:flex-start">재무 마스터 아카데미 · 교재 40장 · 지식과 분석만 · 계산기 없음</span>
+  <div style="flex:1;display:flex;align-items:center;gap:20px">
+    <div style="flex:1">
+      <div class="kick">왜 오래 사는가 → 왜 모자라는가 → 무엇이 돈을 깎는가 → 왜 변액인가 → 사업비 → 오해 → 확신</div>
+      <h1 style="margin-top:8px">변액,<br><span class="ac">왜 확신하는가</span></h1>
+      <p class="sub" style="font-size:20px;margin-top:14px;line-height:1.5">좋다고 믿어서가 아니라, 알고 나서 고르는 것.<br>단점까지 다 펼쳐 놓고도 남는 이유를 40장에 담았습니다.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:330px">
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="hourglass" alt=""><p><b>오래 산다</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="bank" alt=""><p><b>모자란다</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="chart" alt=""><p><b>물가를 이긴다</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="shield" alt=""><p><b>정직하게</b></p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px"><span class="chip g">⌨ ← → · 스페이스</span><span class="chip g">N 해설 · P 발표자 보기(다음 장 미리보기) · G 목차 · L 왜 그런가 · T 옷</span><span class="chip g">🖨 인쇄하면 40쪽 교재</span></div>
+  <aside class="note"><b>[0:00 · 1분]</b> 이 교재는 계산기가 없습니다. 숫자는 모두 기관 통계와 소식지에서 왔고, 장마다 출처를 붙였습니다. 목표는 하나 — 설계사 스스로 <b>「왜 변액인가」 를 단점까지 알고 확신하는 것</b>입니다. 확신은 장점만 외워서가 아니라 <b>약점을 다 알고도 남는 이유</b>에서 생깁니다.</aside>
+</div></section>
+
+<section class="s" data-part="열기"><div class="m">
+  <div class="kick">이 교재가 답하는 질문</div>
+  <h2>고객이 실제로 묻는 일곱 가지</h2>
+  <div class="seven">
+    <div class="g"><img class="ic" data-ic="hourglass" alt=""><i>Ⅰ</i><h4>노후가 정말 길어요?</h4><p>기대수명 · 경험생명표 · 노인빈곤 · 병원비</p></div>
+    <div class="g"><img class="ic" data-ic="bank" alt=""><i>Ⅱ</i><h4>국민연금 있잖아요</h4><p>태어난 배경 · 줄어든 약속 · 왜 어려운가</p></div>
+    <div class="g"><img class="ic" data-ic="money" alt=""><i>Ⅲ</i><h4>예금이 안전하잖아요</h4><p>물가 · 세금 · 건보료 — 돈을 깎는 셋</p></div>
+    <div class="g"><img class="ic" data-ic="chart" alt=""><i>Ⅳ</i><h4>왜 하필 변액이에요?</h4><p>우산 + 펀드 · 적립식 · 시간 · 평생</p></div>
+    <div class="g"><img class="ic" data-ic="coin" alt=""><i>Ⅴ</i><h4>사업비가 아깝잖아요</h4><p>약관 그대로 · 사는 것 · 유지보너스</p></div>
+    <div class="g"><img class="ic" data-ic="warn" alt=""><i>Ⅵ</i><h4>변액 손해 봤다던데요</h4><p>왜 손해였나 · 맞는 돈과 안 맞는 돈</p></div>
+    <div class="g last"><img class="ic" data-ic="speech" alt=""><i>Ⅶ</i><h4>그래서 어떻게 말하나</h4><p>거절 셋 · 하지 않는 말 · 한 장</p></div>
+  </div>
+  <aside class="note"><b>[0:01 · 1분]</b> 순서가 곧 논리입니다. 「왜 오래 사는지」 → 「왜 국민연금만으로 모자란지」 → 「무엇이 돈을 깎는지」 를 먼저 알면, 변액은 <b>답</b>으로 나옵니다. 사업비와 손해 사례는 <b>숨기지 않고 뒤에서 정면으로</b> 다룹니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 오래 산다"><div class="m">
+  <div class="kick">Ⅰ-1 · 오래 산다</div>
+  <h2>한 세대 만에 21년을 더 살게 됐다</h2>
+  <div class="vis" data-fig="scLife"></div>
+  <div class="cal key">1970년에 태어난 아이는 평균 62.3년, 2024년에 태어난 아이는 83.7년. <b>노후는 「잠깐」 이 아니라 「한 시대」</b> 가 됐습니다.</div>
+  <p class="src">출처 · 국가데이터처(옛 통계청) 「2024년 생명표」(2025년 12월 발표) — 출생아 기대수명 1970년 62.3년 · 2024년 83.7년(남 80.8 · 여 86.6)</p>
+  <aside class="note"><b>[0:02 · 2분]</b> 「부모님 세대는 은퇴하고 몇 년이면 됐는데, 우리는 얼마나 될까요?」 — 질문으로 엽니다. 숫자는 출생아 기대수명입니다. 지금 50대가 실제로 사는 해는 이보다 더 깁니다(다음 장).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 오래 산다"><div class="m">
+  <div class="kick">Ⅰ-2 · 보험사가 보는 수명</div>
+  <h2>65세부터 21년 · 26년 — 보험사는 더 길게 본다</h2>
+  <div class="vis" data-fig="scLife2"></div>
+  <div class="cal key">보험사가 연금액을 정할 때 쓰는 <b>경험생명표</b>의 평균수명은 남 86.3세 · 여 90.7세. 연금은 「평균」 이 아니라 <b>평균보다 오래 사는 경우</b>를 대비하는 돈입니다.</div>
+  <p class="src">출처 · 보험개발원 제10회 경험생명표(2024년 1월 발표) 평균수명 남 86.3세 · 여 90.7세 · 「21년 · 26년」은 평균수명에서 65를 뺀 어림입니다</p>
+  <aside class="note"><b>[0:04 · 2분]</b> 「보험사는 고객님이 이만큼 사신다고 보고 연금을 계산해요. 그런데 이건 <b>평균</b>이라, 절반은 이보다 더 오래 사세요.」 오래 살 위험은 내가 미리 알 수 없고, <b>종신으로 받는 연금</b>만 그 위험을 보험사에 넘길 수 있습니다(Ⅳ에서 다시).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 오래 산다"><div class="m">
+  <div class="kick">Ⅰ-3 · 가난하다</div>
+  <h2>노인 열 명 중 네 명이 빈곤 — OECD 가장 높다</h2>
+  <div class="vis" data-fig="scPoor"></div>
+  <p class="src">출처 · OECD 「Pensions at a Glance(한눈에 보는 연금) 2025」, 국민연금연구원 분석(2026년 7월 보도 · 한경비즈니스 · YTN) — 66세 이상 · 중위소득 50% 미만 · OECD 37개국 중 가장 높음</p>
+  <aside class="note"><b>[0:06 · 2분]</b> 「오래 사는 것 자체는 축복인데, 준비 없이 오래 살면 이렇게 돼요.」 75세 이상은 절반이 넘습니다(스페이스). 공포를 주는 장이 아니라 <b>「그래서 지금 준비하는 사람과 안 하는 사람이 갈린다」</b> 는 장입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 오래 산다"><div class="m">
+  <div class="kick">Ⅰ-4 · 아프다</div>
+  <h2>65세가 넘으면 병원비가 두 배를 넘는다</h2>
+  <div class="vis" data-fig="scMed"></div>
+  <div class="cal key">1인당 연평균 진료비 — 전체 226만원, 65세 이상 551만원. 소득은 줄 때 <b>나가는 돈은 는다</b>는 것이 노후의 구조입니다.</div>
+  <p class="src">출처 · 국민건강보험공단 · 건강보험심사평가원 「2024년 건강보험통계」(질병관리청 자료 인용) — 1인당 연평균 진료비 전체 226만원 · 65세 이상 551만원</p>
+  <aside class="note"><b>[0:08 · 2분]</b> 「은퇴하시면 월급은 멈추는데, 병원은 더 자주 가시게 돼요. 그 돈은 어디서 나올까요?」 — 고객이 스스로 「따로 있어야겠네요」 라고 말하게 기다립니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 오래 산다"><div class="m">
+  <div class="kick">Ⅰ-5 · 얼마가 필요한가</div>
+  <h2>건강한 노년의 한 달 — 부부 298.1만원 · 혼자 197.6만원</h2>
+  <div class="vis" data-fig="scNeed"></div>
+  <div class="cal warn">이 값은 <b>조사 평균</b>입니다. 고객마다 다르니, 실제 상담에서는 「한 달에 얼마 있으면 편하실까요?」 로 고객의 숫자를 듣습니다.</div>
+  <p class="src">출처 · 국민연금연구원 제10차 국민노후보장패널조사 부가조사(2025년 12월 31일 발표 · 한국경제 보도) — 50세 이상 8,394명이 답한 「건강한 노년」 기준 월 생활비</p>
+  <aside class="note"><b>[0:10 · 2분]</b> 50세 이상 8,394명이 답한 「건강한 노년」 의 한 달입니다. 「최소」 와 「적정」 의 차이가 곧 <b>삶의 질의 차이</b>입니다. 「고객님은 최소 쪽이세요, 적정 쪽이세요?」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-1 · 태어난 배경</div>
+  <h2>세 번 태어났다 — 만들고, 미루고, 다시 만들었다</h2>
+  <div class="vis" data-fig="npHist"></div>
+  <p class="src">출처 · <span data-npt="histSrc"></span></p>
+  <aside class="note"><b>[0:12 · 2분]</b> (스페이스로 한 점씩) 1973년 국민복지연금법을 만들었지만 오일쇼크로 시행을 미뤘고, 1986년 다시 통과시켜 <b>1988년 1월 10인 이상 사업장부터</b> 시작했습니다. 처음에는 가입자를 모으려고 <b>적게 내고 많이 받게</b> 설계했습니다 — 지금 어려움의 씨앗이 여기 있습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-2 · 줄어든 약속</div>
+  <h2>받는 쪽 70% → 43%, 내는 쪽 9% → 13%</h2>
+  <div class="vis" data-fig="npRate"></div>
+  <p class="src">출처 · <span data-npt="rrSrc"></span> · 보험료율 2026년부터 해마다 0.5%p (뉴시스 2025.3.20)</p>
+  <aside class="note"><b>[0:14 · 2분]</b> 「처음엔 40년 넣으면 월급의 70%라고 했어요. 지금은 43%예요.」 2025년 개혁은 <b>더 내고 조금 더 받는</b> 개혁입니다. ⚠ 43%는 40년 가입 기준 — 실제 가입 기간이 짧으면 더 낮습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-3 · 지금 받는 분들은</div>
+  <h2>국민연금 평균 약 68만원 — 필요한 돈의 절반이 안 된다</h2>
+  <div class="vis" data-fig="scGap"></div>
+  <p class="src">출처 · 국민연금공단 공표통계 2025년 7월(2025년 11월 보도) — 노령연금 월평균 67만9,924원 · 가입 20년 이상 112만539원 · 필요는 앞 장(혼자 · 적정 197.6만원 · 조사 평균)</p>
+  <aside class="note"><b>[0:16 · 2분]</b> 「20년 넘게 꼬박 넣으신 분도 평균 112만원이에요. 필요한 돈과 견주면 빈칸이 보이시죠?」(스페이스) 이 빈칸이 3층 — 내가 채울 몫입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-4 · 왜 어려운가 ①</div>
+  <h2>아이가 한 명이 안 된다</h2>
+  <div class="vis" data-fig="npTfr"></div>
+  <p class="src">출처 · <span data-npt="tfrSrc"></span> — 합계출산율(여성 한 명이 평생 낳을 것으로 기대되는 아이 수)</p>
+  <aside class="note"><b>[0:18 · 2분]</b> 「국민연금은 결국 <b>그때 일하는 사람이 내는 돈</b>으로 돌아가요. 낼 사람이 줄면 받는 몫을 늘리기 어렵겠죠.」 공포가 아니라 구조를 말합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-5 · 왜 어려운가 ②</div>
+  <h2>기금 — 2040년 최고, 2041년 적자, 2055년 소진</h2>
+  <div class="vis" data-fig="npFund"></div>
+  <p class="src">출처 · <span data-npt="fundSrc"></span></p>
+  <aside class="note"><b>[0:20 · 2분]</b> 5차 재정계산은 <b>보험료율 9%가 그대로라면</b>이라는 전제의 숫자입니다. 2025년 개혁 뒤에는 공단의 단순 추정으로 5~7년 늦춰진다는 보도가 있었고, 정확한 해는 다음 재정계산을 기다립니다. 곡선 모양은 설명용, 찍힌 점만 발표 값입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 국민연금"><div class="m">
+  <div class="kick">Ⅱ-6 · 망하나?</div>
+  <h2>망하지 않는다 — 다만 「그해 걷은 만큼」</h2>
+  <div class="vis" data-fig="npPayGo"></div>
+  <div class="cal warn">「국민연금 곧 망해요」 는 하지 않는 말입니다. 기금이 비면 <b>그해 걷어 그해 주는 방식(부과식)</b>으로 바뀔 뿐, 지급 의무는 법에 있습니다. 그래서 결론은 <b>「1층으로 두고, 모자란 만큼을 채운다」</b>.</div>
+  <aside class="note"><b>[0:22 · 2분]</b> 국민연금을 깎아내리는 설계사는 신뢰를 잃습니다. 「국민연금은 제일 좋은 1층이에요. 물가도 따라 오르고 평생 나와요. 다만 <b>그것만으로는 모자라서</b>, 나머지를 같이 보자는 거예요.」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 돈의 적"><div class="m">
+  <div class="kick">Ⅲ-1 · 물가</div>
+  <h2>가만히 둔 1만원은 줄어든다</h2>
+  <div class="vis" data-fig="scBill"></div>
+  <div class="cal key">한국은행 물가안정목표는 연 2%. 이것만 이어져도 36년 뒤 1만원은 지금 돈으로 반이 안 됩니다. <b>예금의 「안전」 은 액면의 안전이지, 쓰는 힘의 안전이 아닙니다.</b></div>
+  <p class="src">설명용 계산 · 한국은행 물가안정목표 연 2%가 그대로 이어진다고 가정 · 1만원 ÷ 1.02<sup>n</sup></p>
+  <aside class="note"><b>[0:24 · 2분]</b> 「통장에 찍힌 숫자는 그대로인데, 그 돈으로 살 수 있는 게 줄어요. 30년 뒤에 쓰실 돈이라면 어느 쪽이 더 위험할까요 — 흔들리는 것, 아니면 조용히 줄어드는 것?」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 돈의 적"><div class="m">
+  <div class="kick">Ⅲ-2 · 72법칙</div>
+  <h2>1%의 차이가 두 배 되는 시간을 바꾼다</h2>
+  <div class="vis" data-fig="bars72"></div>
+  <div class="cal key">72 ÷ 수익률 = 두 배가 되는 햇수. 2%면 36년, 6%면 12년. <b>30년 둘 돈에서는 수익률 몇 %가 평생의 크기를 가릅니다.</b> 반대로 물가에 72법칙을 쓰면 돈 가치가 반이 되는 해입니다.</div>
+  <p class="src">설명용 · 72법칙은 복리로 두 배가 되는 햇수를 어림하는 셈법입니다 · 세금 · 비용 넣지 않음</p>
+  <aside class="note"><b>[0:26 · 2분]</b> 「은행 금리로 두 배 되려면 몇 년 걸릴까요?」 — 손가락으로 세게 합니다. 수익률이 높은 그릇은 <b>흔들림</b>이라는 값을 치르는데, 그 흔들림을 견디는 법이 Ⅳ입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 돈의 적"><div class="m">
+  <div class="kick">Ⅲ-3 · 세금이 복리를 깎는다</div>
+  <h2>해마다 떼는 세금 · 비용이 두 배를 늦춘다</h2>
+  <div class="vis" data-fig="barsTax"></div>
+  <div class="cal key">이자에 해마다 15.4%를 떼면 굴러가는 몫이 줄어 두 배가 늦어집니다. 비용도 같습니다. 그래서 <b>세금이 없는 그릇(요건 충족 시)</b>과 <b>비용이 오래 나뉘는 그릇</b>은 길게 둘수록 차이가 커집니다.</div>
+  <p class="src">설명용 · 이자소득세 15.4%로 계산 · 비용 1%p 는 가정</p>
+  <aside class="note"><b>[0:28 · 2분]</b> 여기서 정직해야 합니다 — <b>비용 1%p도 두 배를 늦춥니다.</b> 변액의 펀드 보수 · 사업비도 같은 원리로 수익을 깎습니다. 그래서 Ⅴ에서 사업비를 정면으로 봅니다. 「세금도 비용도, 오래 두면 커져요. 둘 다 같이 보죠.」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 돈의 적" data-logic="L1"><div class="m">
+  <div class="kick">Ⅲ-4 · 한 바구니</div>
+  <h2>은퇴 뒤 소득은 한 바구니에 쌓여 높은 칸을 맞는다</h2>
+  <div class="vis" data-fig="taxStairs"></div>
+  <div class="cal key">임대 · 이자 · 공적연금이 이미 바구니를 채우고 있으면, 새로 얹는 돈은 <b>맨 위 칸</b> 세율을 맞습니다. 구간 금액은 해마다 바뀔 수 있어 그해 국세청 표로 봅니다.</div>
+  <p class="src">출처 · 소득세법 종합소득세 세율(국세청) — 6% ~ 45% · 지방소득세 10% 별도 · 구간 금액은 적지 않음</p>
+  <aside class="note"><b>[0:30 · 2분]</b> 「작년 신고서, 몇 % 칸이셨어요?」 — 은퇴 뒤에도 소득이 있는 분일수록 <b>어느 바구니에도 안 들어가는 돈</b>의 값이 큽니다. 개별 세액은 세무 전문가와 확인한다고 꼭 덧붙입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 돈의 적" data-logic="L6"><div class="m">
+  <div class="kick">Ⅲ-5 · 네 문</div>
+  <h2>은퇴한 돈이 지나는 문 넷 — 세금 · 종합과세 · 건보료 · 피부양자</h2>
+  <div class="vis" data-fig="fourGates"></div>
+  <div class="cal warn">요건을 갖춘 비과세 연금보험의 차익은 <b>소득이 아니라</b> 네 문을 그냥 지나갑니다 — 언제나 <b>요건 충족 시</b>, 건보료는 <b>지금 제도</b> 기준입니다.</div>
+  <p class="src">출처 · 국세청 연금계좌 안내 · 소득세법(보험차익 비과세 요건) · 국민건강보험공단 지역가입자 부과체계 · 사적연금 건보료는 지금 실무 기준</p>
+  <aside class="note"><b>[0:32 · 2분]</b> 「은퇴하시면 돈이 지나가는 문이 넷이에요. 고객님은 어느 문이 제일 걱정되세요?」 「비과세 상품이에요」 라고 결론으로 말하지 않고, <b>요건</b>을 같이 확인한다고 말합니다(37장).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-1 · 세 층 집</div>
+  <h2>1층 나라 · 2층 회사 · 3층은 내 손으로</h2>
+  <div class="vis" data-fig="scHouse"></div>
+  <div class="cal key">여기까지의 결론 — 오래 살고(Ⅰ), 1층은 모자라고(Ⅱ), 돈은 물가 · 세금에 깎인다(Ⅲ). 3층은 <b>오래 · 물가를 이기며 · 세금에 덜 잡히고 · 평생</b> 나오는 그릇이어야 합니다.</div>
+  <aside class="note"><b>[0:34 · 1분]</b> 이 장이 전환점입니다. 네 조건을 칠판에 적듯 말합니다 — <b>오래, 물가, 세금, 평생.</b> 「이 네 가지를 한꺼번에 갖춘 그릇이 뭘까요?」 다음 장에서 그릇 넷을 나란히 놓습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조" data-logic="L6"><div class="m">
+  <div class="kick">Ⅳ-2 · 그릇 넷</div>
+  <h2>30년 둘 돈 — 그릇 넷을 나란히</h2>
+  <table class="t sm7" style="margin-top:10px"><thead><tr><th></th><th>예금 · 적금</th><th>공시이율형 연금보험</th><th>연금저축펀드 · IRP</th><th>변액연금</th></tr></thead><tbody>
+    <tr><td>자라는 힘</td><td>금리</td><td>공시이율(최저보증)</td><td>펀드 수익</td><td>펀드 수익 (주식형까지)</td></tr>
+    <tr><td>물가를 이기나</td><td>어려움</td><td>어려움</td><td>가능 · 손실도 가능</td><td>가능 · 손실도 가능</td></tr>
+    <tr><td>세금</td><td>이자마다 15.4%</td><td>요건 충족 시 비과세</td><td>넣을 때 공제 · 받을 때 과세</td><td>요건 충족 시 비과세</td></tr>
+    <tr><td>건보료(지역)</td><td>금융소득 기준 넘으면</td><td>요건 충족 시 0</td><td>지금 제도 0</td><td>요건 충족 시 0</td></tr>
+    <tr><td>평생 받나</td><td>아니오</td><td>종신형 선택 시</td><td>정한 기간</td><td>종신형 선택 시</td></tr>
+    <tr><td>비용</td><td>거의 없음</td><td>사업비</td><td>펀드 보수 · 수수료</td><td>사업비 + 펀드 보수</td></tr>
+    <tr><td>원금</td><td>예금자보호</td><td>공시이율형은 보증</td><td>손실 가능</td><td>손실 가능 (상품마다 보증 다름)</td></tr></tbody></table>
+  <div class="cal key" data-r="1">네 조건(오래 · 물가 · 세금 · 평생)을 <b>한꺼번에</b> 가진 그릇은 변액연금. 대신 <b>손실 가능 · 사업비</b> — 이 둘을 숨기지 않는 것이 확신의 시작입니다.</div>
+  <aside class="note"><b>[0:35 · 2분]</b> 그릇마다 자리가 있습니다 — 짧은 돈은 예금, 세액공제가 필요하면 연금저축 · IRP. 30년 · 평생 · 세금 · 건보료를 함께 놓으면 변액연금이 남습니다(스페이스). <b>「대신 두 가지는 꼭 말씀드릴게요.」</b></aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-3 · 변액의 생김새</div>
+  <h2>우산(보험) 아래 바구니(펀드) — 속을 바꿔 담는다</h2>
+  <div class="vis" data-fig="scUmb"></div>
+  <div class="cal key">변액보험은 <b>보험의 약속</b>(사망 · 연금 지급 · 상품에 따라 보증) 아래에서 <b>펀드</b>로 굴립니다. 시장이 바뀌면 바구니 속을 바꿔 담을 수 있습니다(펀드 변경 · 조건은 상품마다).</div>
+  <p class="src">설명용 그림 · 보증 여부 · 펀드 변경 횟수 · 수수료는 상품마다 달라 상품설명서로 확인합니다</p>
+  <aside class="note"><b>[0:37 · 2분]</b> 「변액은 펀드를 보험이라는 우산 아래 넣은 거예요. 펀드만 따로 사면 우산이 없고, 보험만 사면 바구니가 작아요.」 우산의 크기(보증)는 상품마다 다르다는 것을 꼭 말합니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-4 · 적립식</div>
+  <h2>매달 같은 돈 — 쌀 때 더 많이 담긴다</h2>
+  <div class="vis" data-fig="scDca"></div>
+  <div class="cal key">값이 반으로 떨어진 달에는 같은 10만원으로 <b>두 배를 담습니다</b>. 매달 넣는 사람에게 흔들림은 적이 아니라 <b>싸게 담을 기회</b>가 됩니다 — 값이 돌아올 때만 그렇습니다.</div>
+  <p class="src">설명용 계산 · 1좌 값이 1만원 → 5천원 → 1만원으로 움직였다고 가정 · 사업비 · 세금 없음 · 값이 안 돌아오면 이 효과도 없습니다</p>
+  <aside class="note"><b>[0:39 · 2분]</b> 「시장이 떨어졌다는 뉴스가 나오면, 매달 넣으시는 분은 그달에 더 많이 사시는 거예요.」 그래서 <b>떨어졌을 때 멈추거나 깨는 것</b>이 가장 아까운 선택입니다(34장).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-5 · 시간</div>
+  <h2>오래 둘수록 「한 해 평균」 의 흔들림이 좁아진다</h2>
+  <div class="vis" data-fig="cvTime"></div>
+  <div class="cal warn">이것은 <b>약속이 아니라 성질</b>입니다. 좋은 해와 나쁜 해가 섞여 평균에 가까워질 뿐, 오래 둬도 손실은 날 수 있습니다. 그래서 변액은 <b>오래 둘 돈</b>에만 담습니다.</div>
+  <aside class="note"><b>[0:41 · 2분]</b> (스페이스로 하나씩) 「1년만 보면 크게 오르기도, 크게 떨어지기도 해요. 10년, 20년을 두면 한 해 평균은 가운데로 모여요.」 ⚠ 숫자를 덧붙이지 않습니다 — 모양은 설명용입니다. 핵심은 <b>「짧은 돈을 변액에 넣으면 이 성질을 못 쓴다」</b>.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-6 · 바구니에 무엇을 담나</div>
+  <h2>주식형까지 담을 수 있는 그릇 — 동행 Plus 의 예</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="chart" alt=""><h3>주식형까지</h3><p>펀드를 주식형 100%까지 담을 수 있는 설계 — 30년 돈이 물가를 이길 힘을 고를 수 있습니다.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="star" alt=""><h3>지난 성적 하나</h3><p>동행 Plus 미국주식형 10년 <b><span data-npt="r10"></span></b> (<span data-npt="asOf"></span>).<br><b>지난 성적이며 앞으로를 보장하지 않습니다.</b></p></div>
+    <div class="card col"><img class="ic lg" data-ic="gift" alt=""><h3>오래 두면</h3><p>오래 유지하면 계약자적립액에 <b>유지보너스</b>를 더해 줍니다(32장 · 조건은 상품설명서).</p></div>
+  </div>
+  <p class="src">출처 · <span data-npt="dhSrc"></span></p>
+  <aside class="note"><b>[0:43 · 2분]</b> 354%는 <b>지난 성적</b>입니다 — 「이만큼 번다」 가 아니라 <b>「이런 바구니를 담을 수 있다」</b> 는 뜻으로만 씁니다. 「지난 10년은 이랬어요. 앞으로도 그렇다는 약속은 아니에요. 다만 30년 돈을 <b>어떤 바구니에 담을지 고르실 수 있다</b>는 게 중요해요.」 고객 성향보다 위험한 펀드를 권하지 않습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-7 · 보증형과 미보증형</div>
+  <h2>보증에는 값이 있다 — 같은 가정에서 해약환급률이 다르다</h2>
+  <div class="vis" data-fig="barsSurr"></div>
+  <div class="cal key">최저보증이 있는 설계는 보증비용이 빠져 환급률이 낮게, 보증이 없는 설계는 높게 나옵니다. <b>무엇이 좋은가가 아니라 무엇을 사는가</b> — 마음 편함을 살지, 굴리는 힘을 살지 고객이 고릅니다.</div>
+  <p class="src">출처 · APEX 월간 상품 인사이트 2026-11 · 12(iM라이프 · IBK연금보험 GA 소식지) — 투자수익률 2.5% 가정 · 세전 예시 · 회사마다 가정이 달라 순위를 매기지 않습니다</p>
+  <aside class="note"><b>[0:45 · 2분]</b> 「지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요?」 — 이 질문이 클로징의 씨앗입니다. 금액이 크면 <b>둘로 나눠 담는</b> 것도 방법입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-8 · 평생 받는다</div>
+  <h2>같은 돈 — 18년으로 나누나, 35년으로 나누나</h2>
+  <div class="vis" data-fig="scSplit"></div>
+  <div class="cal key">내가 모은 돈을 내가 나눠 쓰면 <b>오래 살수록 한 달 몫이 줄어듭니다</b>. 종신형 연금은 오래 사는 위험을 보험사가 짊어져 <b>살아 있는 동안</b> 나옵니다.</div>
+  <p class="src">설명용 계산 · APEX 자료 「개인 연금의 필요성」 17장 예시(월 684,006원 · 351,773원)를 이자 없이 거꾸로 나눈 값 — 실제 연금액은 상품 · 금리 · 경험생명표로 정해집니다</p>
+  <aside class="note"><b>[0:47 · 2분]</b> 「몇 살까지 사실지 아무도 몰라요. 그래서 내 돈을 내가 나눠 쓰면 아껴 쓰게 되고, 종신으로 받으면 마음 놓고 쓰시게 돼요.」 이것이 사업비로 사는 것 중 하나입니다(29장).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 구조"><div class="m">
+  <div class="kick">Ⅳ-9 · 공무원이 부러운 이유</div>
+  <h2>평생 · 매달 · 물가 — 개인연금은 셋째를 변액으로</h2>
+  <div class="vis" data-fig="scGov"></div>
+  <div class="cal key">공무원연금이 부러운 이유는 금액보다 <b>평생 · 매달 · 물가를 따라 오른다</b>는 구조입니다. 종신형 개인연금은 앞의 둘을 갖추고, <b>물가를 이기는 힘</b>은 펀드로 굴리는 변액이 맡습니다.</div>
+  <aside class="note"><b>[0:49 · 1분]</b> 「공무원연금 받는 분들 부러우시죠? 그 구조를 내 손으로 만드는 게 종신형 변액연금이에요. 다만 공무원연금처럼 <b>보장된 인상</b>은 아니고, 펀드 결과에 따라요.」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-1 · 약관에 적힌 그대로</div>
+  <h2>사업비 — 숨기지 않고 먼저 읽는다</h2>
+  <div data-clause="1"></div>
+  <div class="body">
+    <div class="card col"><h3>왜 「적거나 없을 수」 있나</h3><p>사업비는 계약 <b>초기에 몰려</b> 빠집니다. 일찍 깨면 빠진 몫을 메울 시간이 없습니다.</p></div>
+    <div class="card col"><h3>그래서 무엇을 묻나</h3><p>「이 돈, 몇 년 동안 안 쓰셔도 되세요?」 — 깰 일 있는 돈은 처음부터 담지 않습니다.</p></div>
+    <div class="card col"><h3>어디서 보나</h3><p>제안서의 <b>사업비 · 해지환급금 표</b> — 고객과 같이 펴서 해마다 얼마인지 읽습니다.</p></div>
+  </div>
+  <aside class="note"><b>[0:50 · 2분]</b> 고객이 변액을 싫어하는 가장 큰 이유가 사업비입니다. 그래서 <b>우리가 먼저</b> 꺼냅니다. 「중도 해지하면 위험보험료 · 사업비가 빠져서 낸 돈보다 적거나 없을 수 있어요. 제안서 표를 같이 보실래요?」 — 먼저 말하는 순간 고객은 「이 사람은 감추지 않는구나」 를 봅니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-2 · 사업비가 사는 것</div>
+  <h2>사라지는 돈이 아니라 서비스 값</h2>
+  <div class="vis" data-fig="npCost"></div>
+  <aside class="note"><b>[0:52 · 2분]</b> (스페이스로 하나씩) 설계 · 설명, 오래 사는 위험(종신형), 펀드 관리, 30년 관리, 안 깨는 틀. 「펀드를 혼자 사시면 이 다섯은 고객님이 직접 하셔야 해요. 특히 <b>30년 동안 안 깨고 가는 것</b>이 제일 어려워요.」 무엇을 사는지 알면, 비싼지 싼지 고객이 판단할 수 있습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-3 · 사업비의 시간</div>
+  <h2>앞에 몰리고, 오래 둘수록 한 해 몫이 작아진다</h2>
+  <div class="vis" data-fig="cvCost"></div>
+  <div class="cal key">사업비 분석의 결론 — <b>「사업비가 있다」 가 문제가 아니라 「일찍 깬다」 가 문제</b>입니다. 같은 사업비도 오래 둔 사람에게는 한 해에 나누는 몫이 작아집니다.</div>
+  <aside class="note"><b>[0:54 · 2분]</b> 「사업비는 처음 몇 해에 많이 빠지고 뒤로 갈수록 작아져요. 그래서 일찍 깨시면 손해가 크고, 오래 두실수록 부담이 나뉘어요.」 ⚠ 모양은 설명용 — 실제 해마다의 값은 제안서의 표로 봅니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-4 · 비용 셋을 견준다</div>
+  <h2>예금도 공짜가 아니다 — 비용의 모양이 다를 뿐</h2>
+  <table class="t" style="margin-top:12px"><thead><tr><th style="width:18%"></th><th>예금 · 적금</th><th>펀드를 직접</th><th>변액연금</th></tr></thead><tbody>
+    <tr><td>눈에 보이는 비용</td><td>거의 없음</td><td>펀드 보수 · 수수료</td><td>사업비 + 펀드 보수</td></tr>
+    <tr><td>눈에 안 보이는 비용</td><td><b>이자마다 세금 15.4%</b> · 물가에 깎이는 쓰는 힘</td><td>차익 과세 · 혼자 30년 관리 · 흔들릴 때 깨는 습관</td><td>일찍 깨면 큰 손실</td></tr>
+    <tr><td>평생 받기</td><td>없음</td><td>없음</td><td>종신형 선택 시</td></tr>
+    <tr><td>세금 · 건보료</td><td>과세 · 기준 넘으면 건보료</td><td>과세</td><td>요건 충족 시 비과세 · 건보료 0</td></tr></tbody></table>
+  <div class="cal key" data-r="1">비교의 기준은 「비용이 있나 없나」 가 아니라 <b>「30년 뒤 내 손에 무엇이 남나」</b>. 오래 둘수록 보이지 않는 비용(세금 · 물가)이 커지고, 사업비는 나뉩니다.</div>
+  <aside class="note"><b>[0:56 · 2분]</b> 「예금은 비용이 없어 보이죠. 그런데 이자마다 세금이 나가고, 물가가 쓰는 힘을 깎아요. 펀드를 직접 하시면 보수가 있고, 무엇보다 30년을 혼자 버티셔야 해요.」 공정하게 — 짧은 돈은 예금이 맞다는 것도 같이 말합니다(33장).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-5 · 오래 두는 사람에게</div>
+  <h2>유지보너스 — 오래 두면 적립액에 더해 준다</h2>
+  <div class="vis" data-fig="npBonus"></div>
+  <div class="cal warn">「사업비를 다 돌려받아요」 라고 <b>단정하지 않습니다</b>. 상품이 정한 이름은 <b>유지보너스</b>이고, 율 · 계산 기준 · 지급 시점은 <b>상품설명서 · 제안서</b>로 확인합니다. 생기기 전에 해지하면 지급되지 않습니다.</div>
+  <aside class="note"><b>[0:58 · 2분]</b> 동행 Plus는 소식지 기준으로 1종은 납입완료 1년 뒤부터 5년 동안 나눠, 2종은 연금개시 때 유지보너스를 더해 줍니다. 「이 상품은 <b>오래 두실수록 사업비 부담이 줄어드는 구조</b>예요. 얼마인지는 제안서 값으로 같이 볼게요.」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 사업비"><div class="m">
+  <div class="kick">Ⅴ-6 · 정직한 분석</div>
+  <h2>예금이 이기는 때 — 셋</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="calendar" alt=""><h3>짧게 둘 돈</h3><p>몇 해 안에 쓸 돈은 사업비가 나뉠 시간이 없습니다. <b>예금이 맞습니다.</b></p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>일찍 깨면</h3><p>초기 해지는 낸 돈보다 적거나 없을 수 있습니다. 깰 일 있는 돈은 담지 않습니다.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bars" alt=""><h3>예금만큼만 벌면</h3><p>펀드 수익이 예금 금리와 같다면 사업비 · 보수만큼 <b>변액이 집니다</b>.</p></div>
+  </div>
+  <div class="cal key">그래서 변액의 자리는 정확합니다 — <b>오래 둘 돈 · 물가를 이겨야 할 돈 · 평생 받을 돈</b>. 이 경계를 먼저 말하는 설계사의 「변액」 을 고객은 믿습니다.</div>
+  <aside class="note"><b>[1:00 · 2분]</b> 확신은 <b>약점을 아는 데서</b> 옵니다. 「변액이 무조건 낫다」 고 말하는 순간, 고객은 반대 사례 하나로 전부를 의심합니다. 「이럴 땐 예금이 나아요」 를 먼저 말하면, 「그럼 이 돈은요?」 를 고객이 묻습니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 오해와 분석"><div class="m">
+  <div class="kick">Ⅵ-1 · 「변액은 손해」 분석</div>
+  <h2>손해를 본 사람들은 왜 손해였나 — 네 갈래</h2>
+  <div class="vis" data-fig="cvWhyLoss"></div>
+  <aside class="note"><b>[1:02 · 2분]</b> (스페이스로 하나씩) 일찍 깼다 · 안전한 칸에 30년 방치 · 가장 쌀 때 팔았다 · 넣다 말다. 「주변에 변액 손해 보신 분, 혹시 몇 년 만에 깨셨어요?」 — 대부분 이 네 갈래 안에 있습니다. ⚠ 「그러니 손실은 없다」 가 아닙니다. 손실은 날 수 있고, <b>피할 수 있었던 손실</b>을 구별하는 장입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 오해와 분석"><div class="m">
+  <div class="kick">Ⅵ-2 · 두 손실은 다르다</div>
+  <h2>「원금 손실」 과 「해지 손실」 — 다른 이야기</h2>
+  <div class="body">
+    <div class="card col" style="border-top:6px solid var(--red)"><img class="ic lg" data-ic="cross" alt=""><h3>해지 손실</h3><p>초기에 깨서 <b>사업비 · 위험보험료가 빠진 채로</b> 받는 것. 시장과 상관없이 일찍 깨면 생깁니다.</p><p class="mute">→ 막는 법: 깰 일 없는 돈 · 끝까지 갈 금액</p></div>
+    <div class="card col" style="border-top:6px solid var(--warn)"><img class="ic lg" data-ic="bars" alt=""><h3>투자 손실</h3><p>펀드 값이 떨어져 적립금이 줄어드는 것. <b>변액은 이것이 날 수 있습니다</b> — 상품마다 보증이 다릅니다.</p><p class="mute">→ 다루는 법: 기간 · 적립식 · 펀드 변경 · 보증형 선택</p></div>
+  </div>
+  <div class="cal key">고객이 기억하는 「변액 손해」 는 대개 <b>해지 손실</b>입니다. 둘을 나눠 말하면, 고객은 <b>막을 수 있는 것</b>과 <b>받아들일 것</b>을 구별하게 됩니다.</div>
+  <aside class="note"><b>[1:04 · 2분]</b> 「손해가 두 종류예요. 하나는 일찍 깨서 생기는 손해, 하나는 시장이 떨어져서 생기는 손해. 앞의 것은 우리가 금액과 기간으로 막을 수 있고, 뒤의 것은 시간과 바구니로 다뤄요. 다만 없앨 수는 없어요.」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 오해와 분석"><div class="m">
+  <div class="kick">Ⅵ-3 · 맞는 돈 · 안 맞는 돈</div>
+  <h2>변액의 확신은 「어떤 돈을 담나」 에서 나온다</h2>
+  <div class="vis" data-fig="cvFit"></div>
+  <aside class="note"><b>[1:06 · 2분]</b> (스페이스 둘) 「고객님 돈 중에 10년 넘게 안 쓰셔도 되는 몫이 얼마쯤일까요?」 — 그 몫만 변액입니다. 가입 전 <b>적합성 진단</b>을 거치고, 고객 성향보다 위험한 펀드를 권하지 않습니다. 안 맞는 돈을 빼 주는 설계사가 끝까지 갑니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 오해와 분석"><div class="m">
+  <div class="kick">Ⅵ-4 · 비과세는 요건이다</div>
+  <h2>「비과세 상품」 이 아니라 「요건을 지키면 비과세」</h2>
+  <div class="vis" data-fig="scClip"></div>
+  <div class="cal warn">요건은 네 종류 — <b>유지 기간 · 납입 방식과 한도 · 받는 방식 · 계약 관계</b>. 숫자는 계약하는 그때의 시행령으로 세무 전문가와 확인합니다. 보험료 · 보장은 <b>심사 결과에 따릅니다</b>.</div>
+  <p class="src">출처 · 소득세법(보험차익 비과세 요건) — 한도 · 기간 숫자는 개정될 수 있어 적지 않습니다</p>
+  <aside class="note"><b>[1:08 · 2분]</b> 「요건을 지키시면 세금이 붙지 않는 구조예요. 요건은 네 가지라, 가입하실 때 세무 전문가와 같이 확인해 드릴게요.」 결론을 말하면 요건 하나가 어긋났을 때 무너집니다 — <b>요건만</b> 보여 줍니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 확신"><div class="m">
+  <div class="kick">Ⅶ-1 · 거절 셋</div>
+  <h2>고객이 하는 말 — 이렇게 받는다</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>사업비가 아까워요.</div><div class="bub me"><span>나</span>맞아요, 있어요. 제안서에서 얼마인지 같이 볼게요. 그 돈으로 무엇을 사는지도 보시고, 오래 두시면 <b>유지보너스</b>가 어떻게 붙는지도 같이 보실래요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>변액 손해 봤다던데요.</div><div class="bub me"><span>나</span>혹시 몇 년 만에 깨셨는지 아세요? 일찍 깨면 손해가 커요. 그래서 <b>깰 일 없는 돈</b>만 여쭤보는 거예요. 시장 손실도 날 수 있다는 건 꼭 같이 말씀드릴게요.</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>국민연금 있잖아요.</div><div class="bub me"><span>나</span>제일 좋은 1층이죠. 예상액이 필요하신 돈의 <b>몇 %쯤</b>인지 같이 조회해 볼까요?</div></div>
+  </div>
+  <div class="cal tip">거절을 이기려 하지 않습니다 — <b>맞다고 먼저 말하고, 질문 하나로</b> 고객의 숫자에 돌아옵니다.</div>
+  <aside class="note"><b>[1:10 · 2분]</b> 세 거절 모두 「맞아요」 로 받습니다. 사업비 거절에 가장 강한 답은 <b>숨기지 않는 것</b>입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 확신"><div class="m">
+  <div class="kick">Ⅶ-2 · 하지 않는 말</div>
+  <h2>확신은 단정이 아니다</h2>
+  <table class="t ng" style="margin-top:14px"><thead><tr><th style="width:38%">이렇게 말하지 않고</th><th>이렇게 말합니다</th></tr></thead><tbody>
+    <tr><td><span class="xbad">✕</span> 「국민연금 곧 망해요」</td><td><span class="xok">✓</span> 「망하진 않아요. 다만 받는 몫을 늘리기 어려워서, 모자란 만큼만 채우자는 거예요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「변액은 무조건 예금을 이겨요」</td><td><span class="xok">✓</span> 「짧은 돈이나 예금만큼 버는 해에는 져요. 오래 둘 돈에서 힘을 써요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「사업비 나중에 다 돌려받아요」</td><td><span class="xok">✓</span> 「오래 두시면 유지보너스가 더해져요. 율은 상품설명서 값으로 같이 볼게요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「비과세 상품이에요 · 원금 보장돼요」</td><td><span class="xok">✓</span> 「요건을 지키시면 세금이 붙지 않는 구조예요. 변액은 손실이 날 수 있어요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「10년에 354% 났어요, 이만큼 벌어요」</td><td><span class="xok">✓</span> 「지난 성적이에요. 주식형까지 담을 수 있다는 뜻이고, 앞으로는 보장되지 않아요.」</td></tr></tbody></table>
+  <aside class="note"><b>[1:12 · 2분]</b> 단정하는 순간 신뢰를 잃습니다. 「제가 아는 범위는 여기까지고, 세금은 세무 전문가와 같이 확인해 드릴게요」 가 가장 강한 말입니다.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 확신"><div class="m">
+  <div class="kick">Ⅶ-3 · 한 장 정리</div>
+  <h2>변액을 확신하는 일곱 근거 — 약점까지 알고</h2>
+  <div class="seven">
+    <div class="g" data-r="1"><img class="ic" data-ic="hourglass" alt=""><i>①</i><h4>노후는 한 시대다</h4><p>기대수명 83.7 · 65세 뒤 21~26년</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="bank" alt=""><i>②</i><h4>1층은 모자란다</h4><p>평균 약 68만원 · 43% · 출산율 0.75</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="money" alt=""><i>③</i><h4>조용히 깎인다</h4><p>물가 · 해마다 세금 · 건보료</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="chart" alt=""><i>④</i><h4>물가를 이길 바구니</h4><p>주식형까지 · 적립식 · 시간 · 펀드 변경</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="shield" alt=""><i>⑤</i><h4>평생 · 비과세</h4><p>종신형 · 요건 충족 시 비과세 · 건보료 0</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="coin" alt=""><i>⑥</i><h4>사업비는 사는 값</h4><p>앞에 몰리고 오래 두면 나뉜다 · 유지보너스</p></div>
+    <div class="g last" data-r="2"><img class="ic" data-ic="target" alt=""><i>⑦</i><h4>맞는 돈에만</h4><p>오래 둘 돈 · 손실 가능을 알고 · 적합성</p></div>
+  </div>
+  <p class="src">이 교재의 숫자 — 국가데이터처 생명표 · 보험개발원 경험생명표 · OECD Pensions at a Glance 2025 · 국민연금연구원 노후보장패널 · 국민연금공단 공표통계 · 건강보험통계 · 국가기록원 · 보건사회연구원 · 통계청 출생 통계 · 제5차 국민연금 재정계산 · 한국은행 물가안정목표 · 메트라이프 · iM라이프 · IBK연금보험 GA 소식지 — 장마다 출처 줄에 시점을 적었습니다</p>
+  <aside class="note"><b>[1:14 · 1분]</b> 일곱 근거 중 여섯은 「왜 필요한가」 이고 하나(⑦)는 「어디까지인가」 입니다. <b>⑦을 말할 수 있을 때</b> 나머지 여섯이 고객에게 믿어집니다. 마지막 질문은 언제나 — 「이 중에 10년 넘게 안 쓰셔도 되는 몫이 얼마쯤일까요? 지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요?」</aside>
+</div></section>
+
+</div></div>
+<script>
+(function(){
+  /* 판 X750 — 이 교재만의 것은 목차 이름뿐입니다. 계산기는 없습니다. 그림 · 넘기기 · 발표자 보기 · 논리 · 옷은 finacad-core.js · finacad-deck.js 한 곳 (5번) */
+  window.DECK={parts:['열기','Ⅰ 오래 산다','Ⅱ 국민연금','Ⅲ 돈의 적','Ⅳ 변액의 구조','Ⅴ 사업비','Ⅵ 오해와 분석','Ⅶ 확신'],brand:'변액, 왜 확신하는가 · 40장',chan:'apex-var-book',win:'apexVarPv'};
+})();
+</script>
+<script src="finacad-deck.js"></script>
+</body>
+</html>
