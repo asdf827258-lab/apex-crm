@@ -105,7 +105,7 @@ const con = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 
   const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] });
   const outs = [];
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await pg.route('**://**', (r) => {
     const u = r.request().url();
     if (u.indexOf('127.0.0.1:' + port) >= 0) return r.continue();

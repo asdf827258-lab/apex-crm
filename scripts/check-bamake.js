@@ -42,7 +42,7 @@ const srv = http.createServer((rq, rs) => {
 
   await new Promise(r => srv.listen(0, r));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1400, height: 950 } });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 950 } }); await page.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.goto('http://127.0.0.1:' + srv.address().port + '/app/index.html', { waitUntil: 'domcontentloaded' });
@@ -327,7 +327,7 @@ const srv = http.createServer((rq, rs) => {
   }
 
   sec('[4] 혼자서도 열리는가 — 파일을 그냥 열었을 때');
-  const solo = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  const solo = await browser.newPage({ viewport: { width: 1400, height: 900 } }); await solo.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const se = []; solo.on('pageerror', e => se.push(e.message));
   await solo.goto('http://127.0.0.1:' + srv.address().port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await solo.waitForTimeout(1200);

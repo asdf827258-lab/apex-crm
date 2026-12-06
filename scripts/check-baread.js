@@ -48,7 +48,7 @@ const srv = http.createServer((rq, rs) => {
   await new Promise((r) => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await pg.route('**://**', (r) => (r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort()));
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 140)));
@@ -113,7 +113,10 @@ const srv = http.createServer((rq, rs) => {
        그 자리입니다. 지키려는 것은 「그 줄이 <b>강조색</b>인가」 이지 「주황인가」 가
        아닙니다. 강조색은 ba.html 의 --e-ora 에서 <b>읽어</b> 옵니다 — 못 박지 않습니다.
        ⚠ 넓히되 느슨하게는 안 합니다 — 회색 줄이나 선 색이면 여전히 웁니다. */
-    const acc = (BA.match(/--e-ora\s*:\s*(#[0-9A-Fa-f]{6})/) || [])[1] || '';
+    /* ★ 판 X745 — 테마가 <b>둘</b>(목각 · 돈의길)이 되었습니다. 소스의 첫 --e-ora 는 돈의길 값이라
+       목각에서는 또 <b>자가</b> 웁니다. 지금 화면이 실제로 입은 --e-ora 를 <b>읽어</b> 옵니다 (8번). */
+    const live = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--e-ora').trim().toUpperCase());
+    const acc = /^#[0-9A-F]{6}$/.test(live) ? live : ((BA.match(/--e-ora\s*:\s*(#[0-9A-Fa-f]{6})/) || [])[1] || '');
     const accRgb = acc ? [1, 3, 5].map((i) => parseInt(acc.substr(i, 2), 16)).join(', ') : 'xx';
     is(R.lab.bc.indexOf(accRgb) >= 0,
       '그 줄이 강조색인가 (--e-ora = ' + acc + ' → rgb(' + accRgb + ')) — ' + R.lab.bc);
