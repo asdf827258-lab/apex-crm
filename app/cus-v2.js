@@ -684,7 +684,7 @@
     var c = cur(), i = el('cv2LogIn'); if (!c || !i) return;
     var t = String(i.value || '').replace(/^\s+|\s+$/g, ''), id = c.id;
     if (!t) { try { g.toast('한 줄 적어 주세요'); } catch (e) {} return; }
-    g.cmTouchAdd(id, t, (LOG_HOW[LOGK] || LOG_HOW[0])[1], T(function () { return g.cuwToday(); }, undefined), { ok: function () { after(id, ''); } });
+    g.cmTouchAdd(id, t, (LOG_HOW[LOGK] || LOG_HOW[0])[1], T(function () { return g.cuwToday(); }, undefined), { ok: function () { after(id, ''); try { if (typeof g.cusNxAskFree === 'function') g.cusNxAskFree(id); } catch (e2) {} } });   /* 판 X747 — 적고 나면 「다음엔 언제?」 */
   }
 
   /* 아는 것 — 라이브 고객 칸이 <b>있는 것만</b>. 누르면 그 칸이 있는 고치기 화면으로(cusReveal) */
@@ -788,11 +788,11 @@
        (🔎 이분 자세히 · 📂 더 보기) 입니다. 접힌 칸은 누르면 <b>그 자리에서</b> 펴집니다(화면을 안 옮김).
      ★ 칸은 <b>하나도 안 지웠습니다</b> — 단계 · 지금 상황 · 권할 것 · 여정 · 보낼 말 · 아는 것 · 보험은 「이분 자세히」 안에,
        고치기 줄 · 탭 넷 · 「↩ 예전 화면」 은 「더 보기」 안에 그대로 그려집니다(같은 함수 · 같은 단추).
-     ★ 기록 한 칸은 <b>있던 길</b>(cuwLog → cshMark 의 CSH_RES 표)로 적습니다 — 저장 코드 0줄. 날짜는 규칙이 정합니다(「다음엔 언제?」 는 3판). */
+     ★ 기록 한 칸은 <b>있던 길</b>(cuwLog → cshMark 의 CSH_RES 표)로 적습니다 — 저장 코드 0줄. 날짜는 규칙이 먼저 정하고 cshMark 가 「다음엔 언제?」 를 묻습니다(판 X747). */
   function rec1Html(c) {
     var R = T(function () { return g.CSH_RES; }, []) || [];
     if (!R.length) return '';
-    return '<div class="rec1"><div class="sec1"><b>✍️ 기록 한 칸</b><small>날짜는 규칙이 정합니다</small></div>' +
+    return '<div class="rec1"><div class="sec1"><b>✍️ 기록 한 칸</b><small>누르면 「다음엔 언제?」</small></div>' +
       '<input class="r1in" id="cv2Note" maxlength="140" placeholder="들은 말 한 줄 — 통화하면서 바로">' +
       '<div class="r1c">' + R.map(function (r) {
         return '<button type="button" data-res="' + E(r[0]) + '" onclick="cusV2Res(\'' + Q(r[0]) + '\')">' + E(r[1]) + '<small>' + r[2] + '일 뒤</small></button>';
