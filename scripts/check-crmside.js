@@ -59,9 +59,9 @@ is(CS.length > 100 && CS.indexOf("g.cusGo({ db: id })") >= 0 && CS.indexOf('g.cu
 const CLK5 = code.slice(code.indexOf('var d = find(mm[1]);'), code.indexOf('W.openDb(mm[1]);'));
 is(CLK5.length > 20 && CLK5.indexOf('if (!can(d)) {') >= 0 && CLK5.indexOf('var P = app(mm[1]);') > CLK5.indexOf('if (!can(d)) {') && CLK5.indexOf("P.cshOpen('', mm[1]);") > 0 && code.indexOf("typeof P.cshOpen === 'function' && typeof P.hdbRow === 'function' && P.hdbRow(id)") >= 0,
   'CRM 명단 이름 → 내 고객이면 앱 안에서도 ✏️ 고치기 옆창(판 X734) · 고칠 수 없으면 앱 안에선 예전처럼 부모 cshOpen');
-const APPH = R('app/index.html'), SOLO = APPH.slice(APPH.indexOf('function crmSoloOpen(dbid,tab)'), APPH.indexOf('function crmSoloEnd()'));
-is(SOLO.length > 100 && SOLO.indexOf("w.apexCrmSolo(dbid,tab||'')") >= 0 && SOLO.indexOf("cshOpen('',dbid)") >= 0 && SOLO.indexOf("function crmSoloDone()") >= 0 && SOLO.indexOf("arLoad(true)") >= 0 && SOLO.indexOf("go('crm')") < 0,
-  '앱 crmSoloOpen — 틀이 뜨면 apexCrmSolo · 못 열면 예전 빠른 창(cshOpen) · 닫히면 crmSoloDone 이 오늘 숫자를 다시 읽음 · 화면 안 옮김');
+const APPH = R('app/index.html'), SOLO = APPH.slice(APPH.indexOf('function crmSoloOpen(dbid,tab'), APPH.indexOf('function crmSoloEnd()'));
+is(SOLO.length > 100 && SOLO.indexOf("w.apexCrmSolo(dbid,tab||'')") >= 0 && SOLO.indexOf("cshOpen('',dbid)") >= 0 && SOLO.indexOf("alt==='hdb'&&typeof hdbOpen==='function')hdbOpen(dbid,'')") >= 0 && SOLO.indexOf("function crmSoloDone()") >= 0 && SOLO.indexOf("arLoad(true)") >= 0 && SOLO.indexOf("go('crm')") < 0,
+  '앱 crmSoloOpen — 틀이 뜨면 apexCrmSolo · 못 열면 예전 빠른 창(cshOpen · 고치러 온 길이면 alt=hdb 로 홈 고치기 창 · 판 X762) · 닫히면 crmSoloDone 이 오늘 숫자를 다시 읽음 · 화면 안 옮김');
 is(code.indexOf("W.apexCrmSolo = function (id, tab)") >= 0 && code.indexOf("P.crmSoloDone()") >= 0 && code.indexOf("'html.cs-solo .app{visibility:hidden}'") >= 0,
   'CRM apexCrmSolo — 명단 · 메뉴는 감추고 그분 창 하나만 · 다 닫히면 부모 crmSoloDone');
 
