@@ -15272,7 +15272,7 @@ var OS_HELP={
    ['②','가장 낮은 축 하나만 고릅니다','여섯 개를 한꺼번에 올리려 하면 아무것도 안 올라갑니다.'],
    ['③','「배워서 터치할 것」 열두 개를 하나씩','끝내고 스스로 합격을 줍니다.']
  ],['축이 전부 0 이면 → 아직 기록이 없는 것입니다. 체크판부터 며칠 써 보세요.']],
- clients:['🗂️','고객 365일','다음에 뭘 할지 적어 두는 곳입니다',[
+ clients:['👥','고객','내 고객 한 명단 — 다음 연락일 차례로 섭니다',[
    ['①','고객을 누르면 그 사람의 전부가 나옵니다','관계 · 가족 · 팩트파인딩 24칸.'],
    ['②','「다음에 할 일」 한 줄과 날짜를 적습니다','날짜가 지나면 목록에서 붉게 뜹니다.'],
    ['③','만나고 나서 한 줄 적습니다','전화 · 카톡 · 만남 중에 고르고 한 줄. 다음 전화의 첫 마디가 됩니다.'],
@@ -15950,8 +15950,11 @@ var TABS=[
       없어서 서랍 찾기도 자비스도 「지역 동선」 을 못 찾았습니다 (판 X293) */
    /* ⚠ ak 의 앞머리는 <b>등급 열쇠</b>이기도 합니다 — 낱말을 붙였더니 pro 가 free 로 떨어졌습니다
       (check-toolmap [3] 이 잡음). 그래서 열쇠는 tk 에 못 박습니다 (다른 칸들과 같은 꼴) */
-   {id:'crm',tk:'DB CRM',icon:'🗄️',title:'DB 통합 CRM',cnt:'',ak:'DB CRM 지역 동선 지역동선 방문 길찾기'},
-   {id:'clients',icon:'🗂️',title:'고객 365일',cnt:'',ak:'고객'},
+   /* 👥 판 X761 — <b>고객은 여기 한 곳</b> (사장님 말씀 2026-12-06 「DB통합CRM하고, 고객하고 하나로 만들기로 했고,
+      이렇게 분산되서 안하기로 했잖아」 → 「👥 고객 하나」). 고객 365일 분 · CRM 배정 분이 한 명단(다음 연락일 차례)입니다.
+      DB 통합 CRM 은 고객 명단이 아니라 <b>팀 배정 · 지역 동선 · 통계</b>를 보는 자리라 「조직 관리」 의 「🗂 팀·DB 관리」 로 옮겼습니다.
+      그 안의 「🙋 내 고객」 표는 앱 안에서 열면 이 「👥 고객」 으로 옵니다(db-crm.html goPage). */
+   {id:'clients',tk:'고객',icon:'👥',title:'고객',cnt:'',ak:'고객 365일 내 고객 명단'},
    /* 📆 <b>4년 유지관리</b> — 2026-10-17 사장님 말씀 「4년 분급제 관리 새로 만들고
       매월 터치하고 몇개월에 한번은 전화로 무엇을 확인하고 전달할지까지」.
       달마다 할 일은 <b>MST_STEPS 한 곳</b>이 압니다 — 고객 365일의 계약 마디와 같은 판입니다 (5번 · 판 X123). */
@@ -16212,6 +16215,8 @@ var TABS=[
    {id:'ext_naver',icon:'📈',title:'네이버 광고 대량등록기',cnt:'',ak:'콘텐츠·마케팅'}
  ]},
  {group:'조직 관리',items:[
+   /* 🗂 판 X761 — DB 통합 CRM. 고객 한 분을 보는 곳은 「👥 고객」 하나이고, 여기는 팀 배정 · 동선 · 통계입니다 */
+   {id:'crm',tk:'DB CRM',icon:'🗂️',title:'팀·DB 관리',cnt:'',ak:'DB CRM 통합 CRM 지역 동선 지역동선 방문 길찾기 배정'},
    {id:'recruit',icon:'📩',title:'채용 대기열',cnt:'',ak:'조직'},
    {id:'org',icon:'🏢',title:'조직도',cnt:'',ak:'조직'},
    {id:'attend',icon:'🗓️',title:'출근 현황',cnt:'',ak:'DB CRM'},
@@ -17531,7 +17536,7 @@ function navPplGrpHtml(ic,name,list,tag,fn,go2,goT){
 }
 function navPeopleHtml(q,loose){
   var p=navPeopleFind(q,loose),h='';
-  if(p.cli.length)h+=navPplGrpHtml('🧑','고객',p.cli,'고객 365일','navGoCli',"go('clients')",'고객 365일');
+  if(p.cli.length)h+=navPplGrpHtml('🧑','고객',p.cli,'고객','navGoCli',"go('clients')",'고객');
   if(p.team.length)h+=navPplGrpHtml('👥','팀원',p.team,'팀원 관리','navGoTeam',"navGoIn('team')",'팀원 관리');
   return {h:h,n:p.cli.length+p.team.length,cliRead:p.cliRead,teamRead:p.teamRead};
 }
@@ -18202,9 +18207,9 @@ function pwaOpen(id){ var w=window.open(pwaUrlOf(id),'_blank'); if(!w)toast('팝
      본 앱에서 한 번만 켜시면 됩니다 — 카드가 그 자리에서 말해 줍니다. */
 var PWA_APPS=[
   {id:'mycal', ic:'📅', t:'내 캘린더',    d:'오늘·이번 달 일정 한 장 · 폰 기본 달력으로 내보내기'},
-  {id:'crm',   ic:'🗄️', t:'DB 통합 CRM',  d:'배정 DB · 통화 기록 · 오늘 걸 사람'},
+  {id:'crm',   ic:'🗂️', t:'팀·DB 관리',   d:'팀 배정 · 지역 동선 · 통계 (고객 한 분은 「👥 고객」)'},
   {id:'airep', ic:'🧭', t:'TFA 업무관리', d:'오늘 할 일 · 스케줄 · 30일 고객관리'},
-  {id:'clients',ic:'🗂️',t:'고객 365일',   d:'30일 안에 모든 고객에게'}
+  {id:'clients',ic:'👥',t:'고객',         d:'내 고객 한 명단 · 다음 연락일 차례'}
 ];
 function pwaCardHtml(x){
   return '<div class="pwa-app">'+
@@ -22901,8 +22906,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-06 17:45';
-var APP_BUILD_NOTE="🪪 <b>오늘 → 고객 창 → ✏️ 고치기가 폰에서 눌립니다</b>(판 X759 · X740 · 사장님 말씀 2026-12-05 「응 절대 이 부분 문제 없게하고」). 오늘에서 이름으로 고객 창을 열면 머리가 띠 높이(89px)만큼 밀려 내려와 ✏️ 고치기를 덮었습니다 — 창이 다 뜬 뒤 한 번 더 잽니다. 오늘 약속 카드 이름도 그분 고객 창으로 엽니다(예전엔 CRM 화면 전체로 넘어감). ＋ 📚 <b>교재 열세 권 모두 「⛶ 발표 모드」 — 전체 화면에 한 장씩, TA 교과서는 실제 통화를 틀며 좋았던 순간마다 멈춥니다</b>(판 X760 · 사장님 말씀 12-06 「TA 녹음본을 토대로 틀어줘서, 어떤 부분이 왜 좋았는지 … 전부다 발표버전으로 만들어줘 전체화면」). TA · AP · PC · CS 도 덱으로 · TA 4장 실제 통화: 전체 듣기 + 「👍 이 부분은 이렇게 좋았어요!」 9 · 좋았던 순간 9장 · 받아쓰기 부록.";
+var APP_BUILD='2026-12-06 18:30';
+var APP_BUILD_NOTE="👥 <b>고객은 한 곳</b>(판 X761 · 사장님 말씀 2026-12-06 「DB통합CRM하고, 고객하고 하나로 만들기로 했고, 이렇게 분산되서 안하기로 했잖아」). 메뉴 「내 고객」 에는 「👥 고객」 하나 — DB 통합 CRM 은 「조직 관리 · 🗂 팀·DB 관리」(팀 배정 · 지역 동선 · 통계)로 옮겼고, 앱 안에서 CRM 의 「내 고객」 을 누르면 이 「👥 고객」 이 열립니다. 「↩ 예전 화면」 을 걷어 예전에 눌렀던 기기도 새 명단입니다. CRM 에만 있는 분 창에 「🔗 같은 분 같습니다」(번호가 같은 내 고객이 딱 한 분일 때) — 누르면 이어 한 줄이 됩니다. 고객 데이터는 한 줄도 안 옮기고 안 지웠습니다. (판 X759 · X740 「오늘 → 고객 창 → ✏️ 고치기」 · X760 「교재 열세 권 발표 모드」 · X757 · X750 「명단 하나」 도 그대로 들어 있습니다)";
 
 
 
@@ -23141,9 +23146,9 @@ function mountCrm(){
   try{ f.onload=function(){ try{ hmHotTell(); }catch(e){} }; }catch(e0){}
   /* 주소에 판 번호를 붙인다. 안 붙이면 브라우저가 지난번에 받아 둔 CRM 을
      그대로 다시 쓴다 — 새 기능을 넣어도 「안 보인다」가 된다. */
-  /* 🙋 판 X741 — 처음 뜰 때는 <b>내 고객</b>부터 (사장님 말씀 2026-12-04 「DB통합CRM 에서 바로 자기 고객을
-     볼수 있도록」). 찾기(find=)로 열면 CRM 이 그 자리를 둡니다. 표는 안 합칩니다 — db-crm.html 의 mine* 쪽지. */
-  f.src=CRM_URL+'?v='+encodeURIComponent(APP_BUILD)+'&page=mine'+
+  /* 👥 판 X761 — page=mine 을 <b>뗐습니다</b>. 고객 명단은 앱 「👥 고객」 하나라(사장님 말씀 2026-12-06 「하나로 …
+     분산되서 안하기로」), CRM 은 예전처럼 팀 대시보드부터 섭니다. (판 X741 에서는 「🙋 내 고객」 부터 띄웠습니다.) */
+  f.src=CRM_URL+'?v='+encodeURIComponent(APP_BUILD)+
         (CUSF.want?('&find='+encodeURIComponent(CUSF.want)):'');
   f._mounted=true;
 }
@@ -26306,9 +26311,9 @@ var GB_AX=[
   fix:'아침 9시 전에 자리에 앉습니다. 출근 체크는 앉자마자 — 나중에 찍으면 계속 잊습니다.'},
  {k:'run', n:'실행', t:9,   u:'개', w:'체크판 하루 평균 개수', tab:'ckboard', tn:'실행 체크판',
   fix:'열한 개를 다 하려 하지 마세요. 위에서 세 개만 매일 합니다. 세 개가 붙으면 나머지는 따라옵니다.'},
- {k:'call',n:'활동', t:100, u:'통', w:'최근 30일 통화',        tab:'crm',     tn:'DB 통합 CRM',
+ {k:'call',n:'활동', t:100, u:'통', w:'최근 30일 통화',        tab:'crm',     tn:'팀·DB 관리',
   fix:'시간을 정하세요. 오전 10시~11시는 전화만 합니다. 마음이 생길 때 하려면 안 하게 됩니다.'},
- {k:'cli', n:'고객', t:8,   u:'명', w:'최근 30일 새 고객 카드', tab:'clients', tn:'고객 365일',
+ {k:'cli', n:'고객', t:8,   u:'명', w:'최근 30일 새 고객 카드', tab:'clients', tn:'고객',
   fix:'약속이 잡히면 끊자마자 카드를 만듭니다. 이따가는 없습니다.'},
  {k:'rep', n:'자료', t:8,   u:'건', w:'최근 30일 만든 자료',    tab:'bojang',  tn:'전&후 만들기 · AI 리포트',
   fix:'만나기 전날 준비합니다. 당일 아침은 늦습니다. 준비 없이 나가면 그 상담은 이미 진 것입니다.'},
@@ -27839,7 +27844,7 @@ var FP_ROLE=[
  ['말을 어떻게 꺼낼지','재무설계 실전화법서','fp_talk'],
  ['보장에 뚫린 곳 찾기','전&후 만들기 · AI 리포트','bojang'],
  ['들은 것을 남기기','상담카드·팩트파인딩','fact_find'],
- ['고객 파일로 쌓기','고객 365일','clients']
+ ['고객 파일로 쌓기','고객','clients']
 ];
 var FP_CLOSE=[
  ['고객이 직접 말한 걱정 한 줄을 그 자리에서 적습니다','나중에 이 문장이 계약 사유가 됩니다. 우리가 만든 말은 힘이 없습니다'],
@@ -30919,11 +30924,11 @@ function hdbNew(){ hdbOpen('',''); }
      바꿉니다. 홈은 지금 4.18화면이라 늘릴 자리가 없습니다 (8번).
    check-creg 가 이 전부를 지킵니다.                                    */
 var CREG_K=[
-  {k:'cli',e:'👤',t:'내 고객',sub:'고객 365일',
+  {k:'cli',e:'👤',t:'내 고객',sub:'👥 고객 명단',
    what:'이미 제 고객인 분입니다.',
    has:'30일 주기로 챙기고, 보장분석·전후·생일·다음 할 일이 붙습니다.',
    cap:'배정 한도에 <b>안 셉니다</b>.',fn:'cregGoCli'},
-  {k:'db', e:'📇',t:'배정 DB',sub:'DB 통합 CRM',
+  {k:'db', e:'📇',t:'배정 DB',sub:'👥 고객 명단 · 팀 배정',
    what:'회사가 나눠 준 <b>가망고객</b>입니다.',
    has:'미접촉 → TA → AP → PC → CS 로 올라갑니다.',
    cap:'배정 한도에 <b>셉니다</b> (일반 20 · 변액 +30).',fn:'cregGoDb'},
@@ -49141,8 +49146,8 @@ var AC_WEEKS=[
 
 /* ── 학습 모듈 (CRM 도구와 1:1 연결) ── */
 var AC_STUDY=[
- ['영업 기본','TD–TA–AP–PC 프로세스와 나의 병목',1,'crm','DB 통합 CRM'],
- ['고객 분석','프로필·가족·직업·관심·위험',2,'clients','고객 365일'],
+ ['영업 기본','TD–TA–AP–PC 프로세스와 나의 병목',1,'crm','팀·DB 관리'],
+ ['고객 분석','프로필·가족·직업·관심·위험',2,'clients','고객'],
  ['접촉 TA','첫 멘트·거절 대응·재접촉',3,'cs_assist','AI 상담 어시스턴트'],
  ['팩트파인딩','소득·가족·보장·걱정·우선순위',4,'fact_find','상담카드·팩트파인딩'],
  ['치료비 통장','암·뇌·심 진단/수술/치료/소득공백',5,'treatpay','치료비 지급지도'],
@@ -83644,6 +83649,31 @@ function cusDbPaint(){
   if(!w||OSC.view!=='dbwin'||!w.getAttribute('data-db'))return;
   w.outerHTML=cusDbHtml(CUS_WIN.db);
 }
+/* 🔗 <b>같은 분이면 잇기</b> (판 X761) — 예전에는 DB 통합 CRM 「🙋 내 고객」 표에만 있던 단추입니다.
+   고객은 「👥 고객」 한 곳이라 그 표를 앱에서 걷었고, 단추는 그분 창으로 옮겼습니다.
+   ★ 짝은 crmGuess 한 곳이 찾습니다(같은 담당자 · 번호 같으면 확실 · 가린 이름만 같으면 약한 짝) — 여기서 다시 안 찾습니다 (5번).
+   ★ 짝이 둘 이상이거나 없으면 아무것도 안 세웁니다 — 짐작으로 잇지 않습니다 (1번).
+   ★ 누른 그때만 dbs.client_id 한 칸(crmLinkSet) — 서버를 미리 안 부릅니다 (7번). */
+function cusDbLinkHtml(r){
+  var g=null; try{ g=(typeof crmGuess==='function')?crmGuess(r):null; }catch(e){ g=null; }
+  if(!g||!g.cli)return '';
+  var nm=''; try{ nm=(typeof cmName==='function')?cmName(g.cli):''; }catch(e2){ nm=''; }
+  nm=nm||g.cli.name_masked||'그분';
+  return '<div class="t-card" data-db-link="'+osEsc(r.id)+'"><div class="t-lab">🔗 같은 분 같습니다</div>'+
+    '<div class="t-big">'+osEsc(nm)+'님 — '+osEsc(g.why)+'<small>'+(g.sure?'이으면 명단에 <b>한 줄</b>로 서고, 기록 · 보장 · 서류가 그분 창에 같이 섭니다.':
+      '⚠ <b>약한 짝</b>입니다 — 가린 이름만 같은 다른 분일 수 있습니다. 번호를 보고 누르십시오.')+'</small></div>'+
+    '<div class="t-chips"><button type="button" class="t-chip" onclick="cusDbLink(\''+osEsc(r.id)+'\')">🔗 이 분과 잇기</button></div></div>';
+}
+function cusDbLink(dbid){
+  var r=hdbRow(dbid),g=null;
+  try{ g=r?crmGuess(r):null; }catch(e){ g=null; }
+  if(!g||!g.cli){ toast('이을 분을 못 찾았습니다 — 아무것도 바꾸지 않았습니다'); return; }
+  if(!g.sure&&!confirm('가린 이름만 같은 약한 짝입니다. 정말 같은 분이 맞습니까?'))return;
+  crmLinkSet(dbid,g.cli.id,function(){
+    toast('🔗 이었습니다 — 이제 명단에 한 줄로 섭니다');
+    try{ cusGo({db:dbid}); }catch(e3){}
+  });
+}
 /* 결과 칩 — 적는 규칙(단계 · 며칠 뒤)은 cshMark 하나가 정합니다 (5번) */
 function cusDbMark(dbid,key){
   CSH.id=''; CSH.dbid=''+dbid;
@@ -83679,6 +83709,7 @@ function cusDbHtml(dbid){
     '<button type="button" class="t-chip" onclick="crmSoloOpen(\''+osEsc(r.id)+'\',\'call\')">📝 통화 자세히</button>'+
     (can?('<button type="button" class="t-chip" onclick="olToMine(\''+osEsc(r.id)+'\')">🪪 내 고객으로 올리기</button>'):'')+
   '</div></div>';
+  if(can)h+=cusDbLinkHtml(r);
   /* 기록 한 칸 — 결과를 누르면 단계와 다음 날이 정해집니다(CSH_RES 표 · cshMark) */
   if(can){
     h+='<div class="t-card"><div class="t-lab">📞 어떻게 됐나요?</div>'+

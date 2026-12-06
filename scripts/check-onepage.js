@@ -15,12 +15,12 @@
    [2] ★★ 길이 — 폰 화면 한 장 안팎(950px 아래)
    [3] ★★ 보이는 누를 것 12 아래 (배정 줄이 있는 분은 목표 금액 단추 하나 더 — 13)
    [4] ★★ 칸이 하나도 안 사라졌다 — 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험 · 탭 넷 ·
-       고치기 줄 · 「↩ 예전 화면」 이 접힌 칸 안에 그려져 있다
+       고치기 줄이 접힌 칸 안에 그려져 있다 (「↩ 예전 화면」 은 판 X761 에서 걷었습니다)
    [5] 접힌 칸은 누르면 <b>그 자리에서</b> 펴진다 — 화면 · 탭이 안 옮겨진다
    [6] 「연락 기록 전체」 를 누를 때만 요약 밑 연락 칸이 선다
    [7] 기록 한 칸 — 들은 말 + 결과를 있던 길(cuwLog → cshMark · CSH_RES)로 적는다
    [8] 오늘 약속이면 다음 할 일 띠에 💬 확인 카톡이 남는다
-   [9] 「↩ 예전 화면」 을 고른 기기는 예전 그대로(연락 칸이 요약에 선다)
+   [9] ★ 예전에 「↩ 예전 화면」 을 고른 기기(old)도 이제 한 장 (판 X761 · 고객 창은 하나)
    [10] 조용히 터진 곳이 없다
    [11] 이름이 겹쳐 남의 단추를 빼앗지 않는다 — 🧭 자세히는 권할 것 시트 · g.cusV2* 는 한 번씩
       (2판을 만들다 기록 한 칸이 cusV2Rec 를 덮어 홈 「권할 것」 이 기록을 적을 뻔했습니다)
@@ -91,9 +91,11 @@ const TAPS = () => {
   await new Promise(r => srv.listen(0, r));
   const port = srv.address().port;
   const b = await chromium.launch();
-  const open = async (v2) => {
+  const open = async (v2, human) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(v => { try { localStorage.setItem('apex_cus_v2', v); } catch (e) {} }, v2);
+    /* 사람 기기처럼(navigator.webdriver 끔) — 자동 점검 브라우저는 일부러 예전 화면이라, 기기 고르기를 재려면 끕니다 */
+    if (human) await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch (e) {} });
     await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
     const p = await ctx.newPage();
     p.errs = []; p.on('pageerror', e => p.errs.push(String(e).slice(0, 160)));
@@ -124,11 +126,13 @@ const TAPS = () => {
     const d = document.querySelector('#cusWin .fd[data-fd="deep"]'), m = document.querySelector('#cusWin .fd[data-fd="more"]');
     const dh = d ? d.innerHTML : '', mh = m ? m.innerHTML : '';
     return { deep: ['class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>'].filter(k => dh.indexOf(k) < 0),
-             more: ["cusTab('cov')", "cusTab('doc')", "cusTab('info')", 'cusV2Talk()', 'cusV2Log()', "cuwSheet('base')", "cuwSheet('fam')", "cuwSheet('stage')", "cuwSheet('cns')", 'cusV2Use(false)'].filter(k => mh.indexOf(k) < 0),
+             more: ["cusTab('cov')", "cusTab('doc')", "cusTab('info')", 'cusV2Talk()', 'cusV2Log()', "cuwSheet('base')", "cuwSheet('fam')", "cuwSheet('stage')", "cuwSheet('cns')"].filter(k => mh.indexOf(k) < 0),
+             old: mh.indexOf('cusV2Use(false)') >= 0,   /* 판 X761 — 「↩ 예전 화면」 은 걷었습니다(고객 창은 하나) */
              closed: !!d && !d.open && !!m && !m.open };
   });
   is(!R4.deep.length, '  🔎 이분 자세히 안에 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험 — 빠진 것 ' + (R4.deep.join(', ') || '없음'));
-  is(!R4.more.length, '  📂 더 보기 안에 탭 넷 · 연락 기록 전체 · ✍️ 기록 시트 · 고치기 줄 · ↩ 예전 화면 — 빠진 것 ' + (R4.more.join(', ') || '없음'));
+  is(!R4.old, '  📂 더 보기에 「↩ 예전 화면」 이 없다 — 고객 창은 하나 (판 X761)');
+  is(!R4.more.length, '  📂 더 보기 안에 탭 넷 · 연락 기록 전체 · ✍️ 기록 시트 · 고치기 줄 — 빠진 것 ' + (R4.more.join(', ') || '없음'));
   is(R4.closed, '  처음엔 둘 다 접혀 있다');
 
   console.log('\n[5] 접힌 칸은 <b>그 자리에서</b> 펴진다');
@@ -198,14 +202,14 @@ const TAPS = () => {
   is(!p.errs.length, '  콘솔 터짐 ' + p.errs.length + '건' + (p.errs.length ? ' — ' + p.errs.join(' | ') : ''));
   await ctx.close();
 
-  console.log('\n[9] 「↩ 예전 화면」 을 고른 기기는 예전 그대로');
-  const O = await open('old');
+  console.log('\n[9] ★ 예전에 「↩ 예전 화면」 을 골랐던 기기도 이제 한 장 (판 X761 · 고객 창은 하나)');
+  const O = await open('old', true);
   const R9 = await O.p.evaluate(() => {
     const w = document.getElementById('cusWin'), c = document.getElementById('cuwCompose');
     return { on: w.classList.contains('cv2-on'), one: !!w.querySelector('.cv2 .one'), compose: !!(c && c.checkVisibility()) };
   });
-  is(!R9.on && !R9.one && R9.compose, '  예전 화면 — 한 장 꼴 없음 · 요약에 연락 칸(기록 한 칸) 그대로 — ' + JSON.stringify(R9));
-  is(!O.p.errs.length, '  예전 화면 콘솔 터짐 ' + O.p.errs.length + '건');
+  is(R9.on && R9.one, '  old 기기 — 새 한 장 꼴이 선다(예전 요약으로 안 돌아감) — ' + JSON.stringify(R9));
+  is(!O.p.errs.length, '  old 기기 콘솔 터짐 ' + O.p.errs.length + '건');
   await O.ctx.close();
 
   await b.close(); srv.close();
