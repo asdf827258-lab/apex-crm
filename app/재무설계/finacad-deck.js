@@ -12,7 +12,12 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
 
   /* ── 장마다 왼쪽 띠 (아카데미 사이드 목차) — 「지금 어느 부분인가」는 data-part 한 곳만 압니다 ── */
   var PARTS=CFG.parts||[];
-  S.forEach(function(s,i){var p=s.getAttribute('data-part'),r=document.createElement('div');r.className='rail';
+  /* 판 X751 — CFG.rail===false 면 PPT 처럼 왼쪽 띠 없이 장 전체를 씁니다. 지금 어느 갈래인가는 아래 가는 띠에 */
+  var NORAIL=CFG.rail===false;if(NORAIL)document.documentElement.classList.add('norail');
+  S.forEach(function(s,i){var p=s.getAttribute('data-part'),r=document.createElement('div');
+    if(NORAIL){r.className='ppf';r.innerHTML='<b>'+(p||'')+'</b><span>'+(CFG.brand||'')+'</span>'+(s.getAttribute('data-logic')?'<a class="lgo" data-lgo="1">🧠 왜 그런가 · L</a>':'')+
+      '<em>'+(i+1)+' / '+S.length+'</em><i style="width:'+((i+1)/S.length*100).toFixed(1)+'%"></i>';s.appendChild(r);return;}
+    r.className='rail';
     r.innerHTML='<div class="br"><b>재무 마스터 아카데미</b><span>'+(CFG.brand||'')+'</span></div>'+
       PARTS.map(function(x,j){return '<a class="'+(x===p?'on':'')+'"><i>'+(j?'L'+j:'·')+'</i>'+x+'</a>';}).join('')+
       (s.getAttribute('data-logic')?'<a class="lgo" data-lgo="1">🧠 왜 그런가 · L</a>':'')+
@@ -22,6 +27,7 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
   /* ── 그림 · 아이콘 ── */
   /* 판 X749 — 한 걸음씩 계산기 · NP 표의 글 · 약관 문구도 finacad-core.js 한 곳에서 (덱에 숫자를 옮겨 적지 않음) */
   [].forEach.call(document.querySelectorAll('[data-step]'),function(el){var k=el.getAttribute('data-step');if(typeof STEP!=='undefined'&&STEP[k])el.innerHTML=scHTML(k,'d'+k);});
+  [].forEach.call(document.querySelectorAll('[data-px]'),function(el){var v=typeof pxTok==='function'?pxTok(el.getAttribute('data-px')):null;if(v!=null)el.innerHTML=v;});
   [].forEach.call(document.querySelectorAll('[data-npt]'),function(el){var v=typeof npTok==='function'?npTok(el.getAttribute('data-npt')):null;if(v!=null)el.innerHTML=v;});
   [].forEach.call(document.querySelectorAll('[data-clause]'),function(el){if(typeof npClause==='function')el.innerHTML=npClause();});
   [].forEach.call(document.querySelectorAll('[data-fig]'),function(el){el.innerHTML=FIGS[el.getAttribute('data-fig')]||'';});
