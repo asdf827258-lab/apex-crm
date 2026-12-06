@@ -87,7 +87,7 @@ const head = (t) => console.log('\n' + t);
   for (const k of Object.keys(TAB)) {
     await pg.evaluate(() => glcOpen());
     await pg.click('#glcOv .glc-i[data-k="' + k + '"] .glc-go'); await pg.waitForTimeout(150);
-    /* 판 X745 — 진단 셋 · 부동산과 교육은 한 칸에 함께 섭니다(「페이지가 너무 많아서 함축시켜」). 그 탭이 켜진 화면들 안에 있고,
+    /* 판 X748 — 진단 셋 · 부동산과 교육은 한 칸에 함께 섭니다(「페이지가 너무 많아서 함축시켜」). 그 탭이 켜진 화면들 안에 있고,
        메뉴에서는 그 칸을 품은 머리 칸(finHeadOf)이 켜지면 됩니다 */
     const r = await pg.evaluate((t) => { const on = [...document.querySelectorAll('.tab-pane.on')].map(x => x.id), h = (typeof finHeadOf === 'function') ? finHeadOf(t) : t;
       return { pane: on.indexOf('tab-' + t) >= 0 ? 'tab-' + t : on.join('+'), btn: !!document.querySelector('.report-tab.on[onclick*="\'' + h + '\'"]'), ov: !!document.getElementById('glcOv') }; }, TAB[k]);

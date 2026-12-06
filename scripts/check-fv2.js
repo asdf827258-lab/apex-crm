@@ -43,7 +43,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     const row = id => { const i = document.getElementById(id), l = i.parentElement.querySelector('label'); const a = i.getBoundingClientRect(), c = l.getBoundingClientRect();
       return Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2) < 14 && a.left > c.left; };
     const grps = [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getBoundingClientRect());
-    /* 판 X745 — 함께 서는 칸(.fst-sub)은 일부러 접혀 있습니다. 판 X746 부터 보여 주기 단추는 접는 판 없이 메뉴 안에 섭니다 — 그것까지 셉니다 */
+    /* 판 X748 — 함께 서는 칸(.fst-sub)은 일부러 접혀 있습니다. 판 X749 부터 보여 주기 단추는 접는 판 없이 메뉴 안에 섭니다 — 그것까지 셉니다 */
     const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub), .top-tab-grid .fst-act')];
     const on = document.querySelector('.top-tab-grid .report-tab.on').closest('.fst-grp');
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');

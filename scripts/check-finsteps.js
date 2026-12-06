@@ -74,7 +74,7 @@ for (const fn of ['ezOpen', 'wkOpen']) is(new RegExp(`function ${fn}\\(`).test(s
 console.log('[3] 왼쪽 「상담 순서」 가 같은 표를 읽나');
 is(!/\{ id:'pension',\s+tab:'pension'/.test(s), '상담 순서에 통증 목록(PAIN)을 따로 적지 않았다');
 is(!/\{ tab:'factcheck', t:'팩트체크'/.test(s), '상담 순서에 진단 칸을 따로 적지 않았다');
-/* 판 X745 — 함께 서는 칸(with)까지 펴서 읽는 finStepSeq 도 FIN_STEPS 하나를 읽습니다 */
+/* 판 X748 — 함께 서는 칸(with)까지 펴서 읽는 finStepSeq 도 FIN_STEPS 하나를 읽습니다 */
 is(/var PAIN = (stepOf\(3\)\.tabs|finStepSeq\(3\))/.test(s) && /(stepOf\(2\)\.tabs|finStepSeq\(2\))/.test(s) && /stepOf\(4\)\.tabs\[0\]/.test(s) && /function finStepSeq\(n\)\{ var L=\[\]; FIN_STEPS\.forEach/.test(s), 'PAIN · 진단 · 마무리가 FIN_STEPS 에서 온다');
 
 console.log('[4] 왼쪽 입력 칸 세 묶음');
@@ -104,7 +104,7 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   await p.goto(`http://127.0.0.1:${srv.address().port}/app/finance.html`); await p.waitForTimeout(1500);
   const m = await p.evaluate(() => ({ grp: document.querySelectorAll('.top-tab-grid .fst-grp').length, etc: document.querySelectorAll('.fst-etc').length,
     loose: [...document.querySelectorAll('.top-tab-grid .report-tab')].filter(x => !x.closest('.fst-grp')).length,
-    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act:not(.fst-pill)').length }));   /* 판 X746 — 「▶ 1장」 은 묶음 머리에 얹힌 작은 단추라 문으로 안 셉니다 */
+    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act:not(.fst-pill)').length }));   /* 판 X749 — 「▶ 1장」 은 묶음 머리에 얹힌 작은 단추라 문으로 안 셉니다 */
   is(m.grp === 4 && m.etc === 0 && m.loose === 0, `메뉴 네 묶음 · 「그 밖」 ${m.etc} · 묶음 밖 칸 ${m.loose}`);
   is(m.acts === 2, `STEP 1 에 「쉬운 상담」 · 「함께 점검 상담」 — ${m.acts}개`);
   is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /ezOpen/.test(f.getAttribute('onclick') || ''); }),
@@ -126,16 +126,16 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   is(seen.join(' ') === want.join(' '), '「다음」 만 눌러 진단 → 처방 → 실행을 다 건넌다 — ' + seen.join(' → '));
   await p.evaluate(() => finStepRecommend(['edufund', 'pension', 'nope']));
   const r = await p.evaluate(() => [...document.querySelectorAll('.fst-badge')].map(x => finTabKey(x.parentNode) + '=' + x.textContent).sort().join(' '));
-  /* 판 X745 — 교육자금은 「부동산·대출·교육」 한 칸(머리 realestate)으로 합쳐졌습니다 — 추천은 눈에 보이는 머리 칸에 붙습니다 */
+  /* 판 X748 — 교육자금은 「부동산·대출·교육」 한 칸(머리 realestate)으로 합쳐졌습니다 — 추천은 눈에 보이는 머리 칸에 붙습니다 */
   is(r === 'pension=추천 2 realestate=추천 1', '추천이 메뉴에 붙고 없는 칸은 버린다 — ' + r);
   is(await p.evaluate(() => apexFlow.state().pain) === 'edufund', '추천 1 이 왼쪽 상담 순서의 「아픈 곳」 으로 간다');
   /* 판 X723 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
      「▶️ 발표 덱」 한 칸 대신 그 안의 재무 트랙이 STEP 4 「보여 줄 자료」 로 메뉴에 풀려 서나 · 누르면 그 트랙이 열리나 */
   console.log('[5-2] 보여 줄 자료 — 덱 안의 내용이 메뉴에 풀려 섰나 (판 X723)');
-  /* 판 X746 — 「발표덱을 없애고 메뉴에 녹여내줘」. 접는 판은 없고, 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」 — 펴지 않고 잽니다 */
+  /* 판 X749 — 「발표덱을 없애고 메뉴에 녹여내줘」. 접는 판은 없고, 10장의 장은 그 이야기를 하는 칸 오른쪽 끝 「▶ N장」 — 펴지 않고 잽니다 */
   const sh = await p.evaluate(() => {
     const want = window.APEX_FP ? APEX_FP.chapters().map(c => String(c.i)) : [];   /* 판 X673 — 재무설계 10장의 바로 가기 */
-    const got = [...document.querySelectorAll('.top-tab-grid .fst-trk')].filter(b => b.offsetParent).map(b => b.getAttribute('data-i')).sort((a, b) => a - b);   /* 판 X746 — 칸 옆에 서므로 메뉴 차례(투자 → 부동산)를 따릅니다 · 장마다 하나씩이면 됩니다 */
+    const got = [...document.querySelectorAll('.top-tab-grid .fst-trk')].filter(b => b.offsetParent).map(b => b.getAttribute('data-i')).sort((a, b) => a - b);   /* 판 X749 — 칸 옆에 서므로 메뉴 차례(투자 → 부동산)를 따릅니다 · 장마다 하나씩이면 됩니다 */
     const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
     return { want: want.join(','), got: got.join(','), label: !document.querySelector('.top-tab-grid details, .top-tab-grid .fst-pres'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
   });

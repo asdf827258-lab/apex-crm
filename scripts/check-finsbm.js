@@ -186,7 +186,7 @@ const look = (page) => page.evaluate(() => {
      'px · 폄 ' + (g2.top ? g2.top.h : '?') + 'px');
   /* 하나 고르면 그 보고서로 가고 <b>저절로 다시 접힌다</b> */
   const pick = await page.evaluate(async () => {
-    /* 판 X745 — 「부동산·대출」 과 「교육자금」 이 한 칸(부동산·대출·교육)으로 합쳐졌습니다. 눈에 보이는 칸을 눌러 교육자금 화면이 서는지 잽니다 */
+    /* 판 X748 — 「부동산·대출」 과 「교육자금」 이 한 칸(부동산·대출·교육)으로 합쳐졌습니다. 눈에 보이는 칸을 눌러 교육자금 화면이 서는지 잽니다 */
     const b = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub)')]
       .find(x => /교육/.test(x.textContent || ''));
     if (!b) return null;

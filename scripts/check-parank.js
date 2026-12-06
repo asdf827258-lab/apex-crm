@@ -30,7 +30,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1400, height: 1000 } });
+  const pg = await br.newPage({ viewport: { width: 1400, height: 1000 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.route('**://**', r => /^http:\/\/127\.0\.0\.1/.test(r.request().url()) ? r.continue() : r.abort());
   /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다 */

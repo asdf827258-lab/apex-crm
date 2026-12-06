@@ -103,7 +103,7 @@ const srv = http.createServer((rq, rs) => {
   const errs = [], out = [];
 
   for (const W of [430, 1280]) {
-    const pg = await br.newPage({ viewport: { width: W, height: 932 } });
+    const pg = await br.newPage({ viewport: { width: W, height: 932 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     pg.on('pageerror', (e) => errs.push(W + 'px ' + String(e).slice(0, 110)));
     pg.on('console', (m) => { if (m.type() !== 'error') return; const t = m.text();
       if (/ERR_FAILED|ERR_BLOCKED|Failed to load resource/.test(t)) return; errs.push(W + 'px 콘솔 ' + t.slice(0, 110)); });

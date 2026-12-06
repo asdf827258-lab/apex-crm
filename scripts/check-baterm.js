@@ -30,7 +30,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ 바깥은 끊습니다(check-netblock) — 사장님 Supabase 를 부르지 않게. 그림 굽는 html2canvas 만 cdnjs 에서 받습니다:
      이 자가 재는 것이 바로 그 굽기라 막으면 아무것도 못 잽니다. 웹 글꼴도 막습니다 — CI 처럼 다른 글꼴로 넘침을 잽니다. */
   await pg.route('**://**', r => {

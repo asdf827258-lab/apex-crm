@@ -98,7 +98,7 @@ const SCAN = function () {
   await new Promise((r) => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 110)));
   /* ★ 바깥을 막습니다 — 점검이 사장님 서버를 읽으면 안 됩니다 (check-netblock) */

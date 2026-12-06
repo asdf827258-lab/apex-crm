@@ -113,11 +113,8 @@ const needAge = U.need('지금 나이 · 은퇴 나이를 채우면 그립니다
 
 /* ══ 열 장 ══════════════════════════════════════════════════════ */
 const S = [
-  { k:'open', m:'처음부터', i3:'compass', h:'고객님 재무설계,<br>열 장으로 정리했어요', body: x => {
-      const c = calc(x);
-      return U.flow([['진단 4장', '돈의 흐름 · 건강 지표 여섯 · 노후 빈칸 · <b>겹치는 해</b>'], ['처방 3장', '노후 · 집과 대출 · <b>목돈 그릇</b>'], ['실행 1장', '고칠 순서 셋과 <b>30일 · 90일 · 1년</b>']]) +
-        U.stats([{v: c.age != null ? c.age + '세' : '—', l:'지금 나이'}, {v: c.rage != null ? c.rage + '세' : '—', l:'은퇴하고 싶은 나이'}, {v: c.goal != null ? man(c.goal) : '—', l:'은퇴 뒤 한 달 생활비<br>(오늘 돈)'}]) +
-        U.say('오늘은 상품보다 먼저 <b>돈의 구조</b>를 봐요. 숫자는 고객님이 적어 주신 것만 쓰고, 모르는 칸은 0 이 아니라 「확인」 으로 남겨요.'); } },
+  /* 판 X751 — 첫 장은 차례 소개가 아니라 <b>고객이 자기 입으로</b> 필요를 말하는 장(니즈환기). 답은 뒤 장 셈과 끝 장 「오늘 정리」 로 이어집니다 */
+  { k:'open', m:'먼저 여쭤보기', i3:'compass', h:'은퇴하고 나면,<br>어떤 한 달을<br>보내고 싶으세요?', body: x => askHTML(x) },
   { k:'real', h:'열에 여덟은 준비한다지만,<br>스스로 만드는 사람은 드물어요', body: x => {
       const c = calc(x), real = A.body('w', 1, {});
       const tl = (c.age != null && c.rage != null) ? U.timeline([{a:c.age, b:c.rage, c:C.blue, t:`버는 시간 ${c.rage - c.age}년`}, {a:c.rage, b:LIVE_TO, c:C.red, t:`쓰기만 ${LIVE_TO - c.rage}년`}], c.age, LIVE_TO, [{a:c.rage, t:`은퇴 ${c.rage}세`}]) : '';
@@ -176,22 +173,19 @@ const S = [
         U.table(['그릇', '어떤 돈에', '좋은 점', '조심할 점'], VESSELS) +
         U.say(c.left > 0 ? `남는 돈에서 목돈 · 투자 몫은 매달 약 <b>${man(al.inv)}</b>(출발값) — 그릇은 <b>쓸 때</b>를 먼저 정하고 고르세요.` : '매달 남는 돈이 생기면 그릇을 고를 수 있어요 — 남는 돈부터 만들어요.') + '</div>'; },
     src: () => A.FACTS.t.src + ' · 세제는 요건 충족 시의 경우이며 판단은 세무 전문가와 함께합니다 · 원금 손실이 날 수 있는 상품이 있습니다' },
-  { k:'go', m:'실행', i3:'check', h:'이 세 가지를,<br>이 순서로 하시면 됩니다', body: x => {
-      const { P, D30, D90, D365 } = plan(x);
-      return (P.length ? U.pts(P.map(p => [HOW[p.k][0], HOW[p.k][1]])) : U.say('여섯 지표가 모두 튼튼해요 — 오늘은 지키는 법만 정리해요.')) +
-        cols3([['30일 안에 · 확인', D30], ['90일 안에 · 실행', D90], ['1년 뒤 · 점검', D365]]) +
-        '<div class="at-cta">✅ 오늘 정할 것 — 첫 번째 한 가지와 다음 만날 날</div>'; },
-    src: () => '이 자료는 상담에서 나눈 숫자로 만든 점검용 요약이며 확정 금액을 보장하지 않습니다. 세금은 요건 충족 시의 경우이고, 대출 조건은 금융기관 심사에 따릅니다.' }
+  /* 판 X751 — 끝 장은 통보(「이 순서로 하시면 됩니다」)가 아니라 <b>고르게 해서</b> 마무리하는 장(클로징). 「지금 이대로」 를 같은 자로 나란히 둡니다 */
+  { k:'go', m:'오늘 정리', i3:'check', h:'세 가지 중,<br>마음 편한 쪽을<br>골라 주세요', body: x => closeHTML(x),
+    src: () => '세 안은 매달 남는 돈에서 셈한 출발값 · 받는 돈은 연 2% 단순 복리 예시(은퇴~90세 나눠 받기 · 물가 · 사업비 · 세금 미반영)로 확정 금액이 아닙니다. 보험료 · 수령액은 상품 제안서와 심사 결과에 따릅니다.' }
 ];
 
 /* ── 트랙 한 벌로 끼워 넣기 — 덱의 발표자 보기 · 화법 노트 · 카톡 · 수업이 그대로 돕니다 ── */
 A.T.fp = { n:'재무설계 10장', ico:'🧭', c:'#1B64DA', g:'재무설계', hook:'「지금 이대로 괜찮을까요?」', why:'재무설계 한 편 — 진단에서 실행까지',
   s: S.map(sl => Object.assign({}, sl, { src: typeof sl.src === 'function' ? '' : (sl.src || '') })) };
-Object.assign(A.KIND, { open:'시작', real:'현실', dx:'진단', rx:'처방', go:'실행' });
+Object.assign(A.KIND, { open:'먼저 여쭤볼게요', real:'현실', dx:'진단', rx:'처방', go:'오늘 정리' });
 const srcOf0 = A.srcOf;
 A.srcOf = (trk, i) => (trk === 'fp' && S[i] && typeof S[i].src === 'function') ? S[i].src() : srcOf0(trk, i);
 A.NOTES.fp = { book:'없음 — 장마다 노트가 대본입니다', s:[
-  ['상품 얘기는 잠깐 미뤄 두고, 20분쯤 괜찮으세요?', '진단 넷, 처방 셋, 실행 하나 — 열 장이면 끝나요.', '첫 장부터 상품 이름을 꺼내지 않아요.'],
+  ['은퇴하고 나면, 어떤 하루를 보내고 싶으세요?', '세 가지만 여쭤볼게요. 정답은 없고, 고르신 답이 마지막 장에 그대로 다시 나와요. 점수는 왜 그 점수인지 한 번 더 여쭤봐요.', '답을 대신 골라 드리지 않아요 — 고객님이 직접 누르시게 해요 · 상품 이름은 꺼내지 않아요.'],
   ['노후 준비, 주변 분들은 어떻게 하고 계세요?', '준비한다는 분은 많지만, 연금으로 스스로 만드는 분은 드물어요.', '통계는 화면의 출처대로만 말해요.'],
   ['한 달 뒤에 얼마 남는지, 감으로는 어떠셨어요?', '남는 돈이 어디에도 정해져 있지 않으면 그냥 쓰여요.', '지출을 탓하지 않아요 — 숫자만 같이 봐요.'],
   ['여섯 개 중에 어디가 제일 눈에 들어오세요?', '빨간 곳부터 같이 볼게요. 기준은 저희 상담 기준이에요.', '「공식 기준」 이라고 말하지 않아요.'],
@@ -200,11 +194,14 @@ A.NOTES.fp = { book:'없음 — 장마다 노트가 대본입니다', s:[
   ['수익률, 어느 쪽이 마음 편하세요?', '수익률은 약속할 수 없어서 세 가지로 보여 드려요. 가장 비싼 건 시간이에요.', '예시 수익률을 「받으실 금액」 으로 말하지 않아요.'],
   ['집은 매달 얼마까지 갚으면 마음이 편하세요?', '은행 한도가 아니라 생활이 버티는 만큼으로, 은퇴 전에 끝나게요.', '대출 한도 · 금리를 단정하지 않아요.'],
   ['이 돈, 언제 쓰실 돈이에요?', '쓸 때를 먼저 정하면 그릇이 정해져요.', '세금은 「요건 충족 시」 를 빼지 않아요 · 원금 손실 가능성을 말해요.'],
-  ['이 중에 오늘 바로 시작할 수 있는 건 어떤 거예요?', '오늘은 첫 번째 한 가지와 다음 만날 날만 정해요.', '그 자리에서 계약을 재촉하지 않아요.']] };
+  ['처음에 「한 달 얼마면 편하다」 하셨죠 — 네 칸 중에 어느 쪽이 마음 편하세요?', '「지금 이대로」 도 같은 자로 나란히 뒀어요. 고르시면 그 금액으로 제안서 표를 받아 다음에 숫자를 다시 확인해요. 오늘 안 고르셔도 괜찮아요.', '재촉하지 않아요 · 예시 수익률을 「받으실 금액」 으로 말하지 않아요 · 보험료 · 수령액은 제안서와 심사 결과에 따른다고 말해요.']] };
 A.CARDS.fp = ['은퇴 뒤 한 달, 지금 준비로 며칠이 채워질까요?', '대출과 아이 학비, 은퇴 전에 다 끝날까요?'];
 A.LESSONS.fp = { obj:[['「재무설계는 돈 많은 사람이 하는 거 아니에요?」', '오히려 반대예요. 남는 돈이 적을수록 어디에 먼저 둘지가 중요해요. 열 장이면 돼요.'],
     ['「연금은 나중에 생각할게요.」', '그럴 수 있어요. 다만 같은 돈이라도 5년 미루면 매달 받는 돈이 이만큼 줄어요 — 숫자만 보고 정하세요.'],
-    ['「대출부터 다 갚고 할래요.」', '좋은 순서예요. 그래서 대출이 은퇴 전에 끝나는지부터 같이 봤어요. 비상금은 그 전에 조금이라도요.']],
+    ['「대출부터 다 갚고 할래요.」', '좋은 순서예요. 그래서 대출이 은퇴 전에 끝나는지부터 같이 봤어요. 비상금은 그 전에 조금이라도요.'],
+    ['「생각해 볼게요.」', '그럼요, 천천히 보셔도 돼요. 어떤 게 제일 마음에 걸리세요? 금액이세요, 아니면 아직 잘 모르겠는 부분이세요?'],
+    ['「지금은 좀 부담돼요.」', '그래서 가볍게 안도 같이 뒀어요. 「지금 이대로」 와 며칠 차이인지만 한 번 보실래요?'],
+    ['「다른 데도 알아볼게요.」', '좋아요, 꼭 비교해 보세요. 오늘 화면을 그대로 드릴게요 — 같은 자(30일 중 며칠)로 견줘 보시면 쉬워요.']],
   quiz:[['노후 빈칸을 말할 때 「준비된 돈」 은?', ['고객이 적은 숫자로 셈한 것', '평균값으로 채운 것', '모르면 0'], 0, '모르는 칸을 0 으로 세지 않고, 적어 준 숫자만 씁니다.'],
         ['처방 ① 표의 수익률은?', ['상품 수익률', '가정(예시)', '약속된 수익률'], 1, '예시 가정이에요. 실제 수령액은 상품 제안서의 표로만 말해요.']] };
 A.ORDER_FP = ['fp'];
@@ -231,10 +228,10 @@ const CSS = `
 .fp-road ul{margin:6px 0 0 18px;padding:0;font-size:clamp(13px,1.7vh,17px);line-height:1.6}
 @media (max-width:640px){.fp-g{grid-template-columns:1fr 1fr}.fp-road{grid-template-columns:1fr}}
 `;
-function css(){ A.css(); if (document.getElementById('apexFpCss')) return; const st = document.createElement('style'); st.id = 'apexFpCss'; st.textContent = CSS + DEEP_CSS; document.head.appendChild(st); }
+function css(){ A.css(); if (document.getElementById('apexFpCss')) return; const st = document.createElement('style'); st.id = 'apexFpCss'; st.textContent = CSS + DEEP_CSS + CLOSE_CSS; document.head.appendChild(st); }
 
 /* 계산기 메뉴의 「바로 가기」 — 이름(m)이 붙은 장만 · 이름 · 그림 · 장 번호는 위 열 장 한 곳에서 */
-const chapters = () => S.map((sl, i) => sl.m ? {i, m:sl.m, i3:sl.i3, k:sl.k, deep:sl.deep} : null).filter(Boolean);   /* k · deep — 계산기 메뉴가 그 장을 어느 칸 밑에 둘지 읽습니다(판 X746) */
+const chapters = () => S.map((sl, i) => sl.m ? {i, m:sl.m, i3:sl.i3, k:sl.k, deep:sl.deep} : null).filter(Boolean);   /* k · deep — 계산기 메뉴가 그 장을 어느 칸 밑에 둘지 읽습니다(판 X749) */
 /* 재무 목표 여섯 — 쉬운 상담 · 새 계산기가 같이 씁니다(5번). g 는 지표의 g 와 짝(고칠 순서에서 고르신 목표 먼저) */
 const GOALS = [
   {k:'retire', ic:'🏖', t:'노후 생활비', d:'은퇴 뒤 매달 받을 돈'},
@@ -255,6 +252,95 @@ function plan(x){
   const D90 = P.slice(0, 2).map(p => HOW[p.k][0]); if (!D90.length) D90.push('지금 구조 유지');
   return { P, D30, D90, D365: ['지표 여섯 다시 재기', '소득 · 가족 변화 반영'] };
 }
+/* ══ 니즈환기 → 클로징 한 곳(판 X751) ═══════════════════════════════════════════════
+   사장님 말씀 2026-12-06 「발표덱에 있는 상담자료 고객에게 <b>니즈환기 그리고 클로징까지</b> 제대로 만들고 싶어」.
+   손대기 전: 10장이 진단 · 처방 · 실행만 말했습니다 — 고객이 <b>자기 입으로</b> 필요를 말하는 장도, <b>고르게 해서</b>
+   마무리하는 장도 없었습니다. 첫 장은 「열 장으로 정리했어요」(차례 소개), 끝 장은 「이 순서로 하시면 됩니다」(통보).
+   이제 —
+     1장 「먼저 여쭤볼게요」 : Q1 한 달 생활비 · Q2 마음 쓰이는 것(GOALS · 누른 순서 = 고칠 순서) · Q3 지금 준비 점수
+     10장 「오늘 정리」     : 고객님이 하신 말 그대로 → <b>지금 이대로</b> 와 세 안(가볍게 · 권장 · 든든하게)을 나란히 → 다음 걸음 셋
+   ★ 세 안은 <b>남는 돈 기준</b> — 권장 = 남는 돈에서 연금 몫(allocate · rxPen 그대로), 가볍게 0.6배 · 든든하게 1.5배(남는 돈을 넘지 않게).
+     받는 돈은 처방 ① 과 같은 연 2% 예시(now2)이고 「예시」 라고 적습니다. 남는 돈이 없으면 안을 세우지 않습니다(1번).
+   ★ 그리기도 여기 한 곳 — 상담덱(10장)과 새 계산기(보여 주기 카드)가 같은 askHTML · closeHTML 을 부릅니다(5번).
+     누름은 data-ask 로만 알리고, 답을 어디에 담을지는 그 창이 정합니다(상담덱 = ctx · 계산기 = S).
+   ★ 재촉하지 않습니다 — 「오늘 안 고르셔도 괜찮아요」 · 보험료 · 수령액은 상품 제안서와 심사 결과에 따른다는 말을 빼지 않습니다(2번).
+   지키는 자: check-fpclose ═══════════════════════════════════════════════════════════════ */
+const ASK_GOAL = [150, 200, 250, 300, 400];   /* Q1 고르기 칸(만원 · 오늘 돈) — 고객이 적은 금액이 여기 없으면 그 금액도 한 칸으로 섭니다 */
+const askOf = x => { x = x || {}; return { goal: has(x.goal) ? x.goal : null, goals: String(x.goals || '').split(',').filter(k => GOALS.some(g => g.k === k)),
+  score: has(x.score) && x.score >= 1 && x.score <= 10 ? Math.round(x.score) : null, pick: has(x.pick) ? Math.round(x.pick) : null }; };
+const askBtn = (k, v, on, t) => `<button type="button" class="fp-ch${on ? ' on' : ''}" data-ask="${k}" data-v="${esc(v)}" aria-pressed="${on}">${t}</button>`;
+function askHTML(x){
+  const a = askOf(x), G = ASK_GOAL.concat(a.goal != null && !ASK_GOAL.includes(a.goal) ? [a.goal] : []).sort((p, q) => p - q);
+  return `<div class="fp-ask">
+    <div class="fp-q"><p><em>Q1</em>은퇴하고 나서, 한 달에 얼마면 마음이 편하실까요?</p><div class="fp-chs">${G.map(v => askBtn('goal', v, v === a.goal, man(v))).join('')}</div></div>
+    <div class="fp-q"><p><em>Q2</em>돈 걱정 중에, 제일 마음 쓰이는 건 뭐예요? <small>여러 개 · 누른 순서대로</small></p><div class="fp-chs">${GOALS.map(g => { const r = a.goals.indexOf(g.k);
+      return askBtn('goals', g.k, r >= 0, (r >= 0 ? `<i>${r + 1}</i>` : '') + esc(g.t)); }).join('')}</div></div>
+    <div class="fp-q"><p><em>Q3</em>지금 준비에 점수를 주신다면, 10점 중 몇 점쯤이세요?</p><div class="fp-chs fp-sc">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => askBtn('score', v, v === a.score, v)).join('')}</div></div>
+    <p class="fp-tip">정답은 없어요 — 고르신 답은 마지막 장 「오늘 정리」 에 고객님 말 그대로 다시 나와요</p></div>`;
+}
+/* 고객님이 하신 말 — 고르지 않은 것은 「아직」 이라고 적습니다(지어 채우지 않음 · 1번) */
+function saidHTML(x){
+  const a = askOf(x), nm = k => (GOALS.find(g => g.k === k) || {}).t || k;
+  const L = [a.goal != null ? `한 달 <b>${man(a.goal)}</b>이면 편하다` : '한 달 생활비 — <u>아직</u>',
+    a.goals.length ? `마음 쓰이는 것 ${a.goals.slice(0, 3).map((k, i) => `<b>${i + 1} ${esc(nm(k))}</b>`).join(' · ')}` : '마음 쓰이는 것 — <u>아직</u>',
+    a.score != null ? `지금 준비 <b>${a.score}점</b>` : '준비 점수 — <u>아직</u>'];
+  return `<div class="fp-said"><span class="fp-said-h">오늘 고객님이 하신 말</span>${L.map(t => `<span>${t}</span>`).join('')}</div>`;
+}
+/* 세 안 — 「지금 이대로」 를 맨 앞에 두고 같은 자로 잽니다. 셈은 처방 ① 의 rxPen 그대로(5번) */
+function closeOpts(c){
+  const r = rxPen(c, {}); if (!r || !(c.left > 0) || !(r.pm > 0) || !c.goal) return null;
+  const r5 = v => Math.max(5, Math.round(v / 5) * 5), cap = Math.max(5, Math.floor(c.left / 5) * 5), base = Math.min(cap, r5(r.pm));
+  const L = [['지금 이대로', 0], ['가볍게', Math.min(cap, r5(base * 0.6))], ['권장', base], ['든든하게', Math.min(cap, r5(base * 1.5))]];
+  const out = [], seen = {};
+  L.forEach(([t, pm]) => { if (seen[pm]) return; seen[pm] = 1; const po = pm ? rxPen(c, {pm}).now2 : 0;
+    out.push({ t, pm, po, rec: t === '권장', days: daysOf(c.have + po, c.goal), base: daysOf(c.have, c.goal) }); });
+  return out;
+}
+const dots30 = (base, days) => `<span class="fp-d" aria-hidden="true">${Array.from({length:30}, (_, i) => `<i class="${i < base ? 'h' : i < days ? 'n' : ''}"></i>`).join('')}</span>`;
+function closeHTML(x){
+  x = x || {}; const c = calc(x), a = askOf(x), O = closeOpts(c), pl = plan(x), pk = O && a.pick != null && O[a.pick] ? O[a.pick] : null;
+  const opts = O ? `<div class="fp-opts">${O.map((o, i) => `<button type="button" class="fp-op${o.pm ? '' : ' now'}${o.rec ? ' rec' : ''}${a.pick === i ? ' on' : ''}" data-ask="pick" data-v="${i}" aria-pressed="${a.pick === i}">
+      ${o.rec ? `<span class="fp-tag">남는 돈 ${man(c.left)} 기준</span>` : ''}<span class="fp-op-t">${o.t}</span><b class="fp-op-v">${o.pm ? '월 ' + man(o.pm) : '0원'}</b>${dots30(o.base, o.days)}
+      <span class="fp-op-s">은퇴 뒤 30일 중 <b>${o.days}일</b></span><span class="fp-op-s">${o.pm ? `매달 더 받는 돈 약 ${man(o.po)}` : `빈 <b class="r">${30 - o.days}일</b>은 저축 · 가족에게서`}</span></button>`).join('')}</div>`
+    : `<div class="at-need">📝 ${c.left != null && c.left <= 0 ? '매달 남는 돈이 생기면 세 안을 셉니다 — 오늘은 남는 돈부터 만드는 길을 정해요' : '나이 · 은퇴 나이 · 생활비 · 들어오는 돈 · 국민연금을 채우면 세 안을 셉니다'}</div>`;
+  const step1 = pk ? (pk.pm ? `고르신 <b>「${pk.t} · 월 ${man(pk.pm)}」</b> 으로 상품 제안서 표 받아 보기` : '<b>지금 이대로</b> — 오늘은 숫자만 가져가세요. 다음에 다시 봐요')
+    : '네 칸 중 마음 가는 쪽을 눌러 주세요 — <b>오늘 안 고르셔도 괜찮아요</b>';
+  return saidHTML(x) + opts + `<div class="fp-next">
+    <div><b>① 오늘</b><span>${step1}</span><small>보험료 · 수령액은 상품 제안서와 심사 결과에 따릅니다</small></div>
+    <div><b>② 30일 안 · 확인</b><span>${pl.D30.slice(0, 2).map(esc).join(' · ')}</span></div>
+    <div><b>③ 90일 · 1년</b><span>${pl.D90.slice(0, 2).map(esc).join(' · ')} → 1년 뒤 다시 재기</span></div></div>`;
+}
+const CLOSE_CSS = `
+.fp-ask{display:grid;gap:10px}
+.fp-q{background:#fff;border:1px solid var(--pb-line,#E5E8EB);border-radius:16px;padding:12px 16px}
+.fp-q p{font-size:clamp(15px,2.2vh,21px);font-weight:800;color:var(--pb-navy,#0F2A4A);margin:0 0 8px;line-height:1.35}
+.fp-q p em{font-style:normal;color:var(--pb-goldT,#8A6A2B);margin-right:6px}.fp-q p small{font-size:13px;font-weight:600;color:var(--pb-sub,#4E5968)}
+.fp-chs{display:flex;flex-wrap:wrap;gap:6px}
+.fp-ch{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--pb-line,#E5E8EB);background:var(--pb-ivory,#F7F9FB);font:inherit;font-size:clamp(14px,1.9vh,17px);font-weight:700;color:var(--pb-sub,#4E5968);cursor:pointer}
+.fp-ch:hover{border-color:var(--pb-gold,#B08D57)}
+.fp-ch.on{background:var(--pb-navy,#0F2A4A);border-color:var(--pb-navy,#0F2A4A);color:#fff}
+.fp-ch i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:99px;background:var(--pb-gold,#B08D57);color:#fff;font-size:12px;margin-right:6px}
+.fp-sc .fp-ch{min-width:40px;padding:6px 0}
+.fp-tip{font-size:13px;color:var(--pb-goldT,#8A6A2B);background:var(--pb-goldL,#FBF6EC);border-radius:10px;padding:7px 12px;margin:0}
+.fp-said{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:var(--pb-goldL,#FBF6EC);border-radius:12px;padding:8px 14px;font-size:clamp(13px,1.8vh,16px);color:var(--pb-ink,#191F28);margin-bottom:10px}
+.fp-said-h{font-weight:800;color:var(--pb-goldT,#8A6A2B)}.fp-said b{color:var(--pb-navy,#0F2A4A)}.fp-said u{text-decoration:none;color:var(--pb-mute,#8B95A1)}
+.fp-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.fp-op{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--pb-line,#E5E8EB);border-radius:16px;padding:14px 8px 10px;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.fp-op:hover{border-color:var(--pb-gold,#B08D57)}
+.fp-op.now{background:#F7F7F8}.fp-op.rec{border:2px solid var(--pb-gold,#B08D57)}
+.fp-op.on{border:2.5px solid var(--pb-navy,#0F2A4A);box-shadow:0 6px 16px rgba(15,42,74,.12)}
+.fp-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--pb-gold,#B08D57);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}
+.fp-op-t{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:var(--pb-sub,#4E5968)}
+.fp-op-v{font-size:clamp(18px,3vh,30px);font-weight:800;color:var(--pb-navy,#0F2A4A)}
+.fp-op-s{font-size:clamp(12px,1.6vh,14px);color:var(--pb-sub,#4E5968);line-height:1.35}.fp-op-s b{color:var(--pb-navy,#0F2A4A)}.fp-op-s b.r{color:#C8343B}
+.fp-d{display:grid;grid-template-columns:repeat(30,1fr);gap:1.5px;width:100%;margin:4px 0}
+.fp-d i{height:16px;border-radius:2px;background:#fff;border:1px dashed rgba(200,52,59,.45)}.fp-d i.h{background:var(--pb-navy,#0F2A4A);border:0}.fp-d i.n{background:#03B26C;border:0}
+.fp-next{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fp-next>div{background:#F7F9FB;border-radius:12px;padding:9px 12px;font-size:clamp(13px,1.7vh,15px);line-height:1.45}
+.fp-next b{display:block;color:var(--pb-navy,#0F2A4A)}.fp-next span b{display:inline}.fp-next small{display:block;font-size:11.5px;color:var(--pb-sub,#4E5968);margin-top:3px}
+@media (max-width:640px){.fp-opts{grid-template-columns:1fr 1fr}.fp-next{grid-template-columns:1fr}}
+@media print{.fp-ch,.fp-op{cursor:default}}
+`;
 /* ══ 🔍 자세히 — 장마다 「쉬운 겉 · 전문가 속」 (판 X689) ═══════════════════════════════════
    사장님 말씀 2026-12-02 「많이 쉬워졌는데 하나 전문성은 유지하되, 세부적인 도움을 줄수있는것들을 쉽게 풀어줘야한다고」.
    겉(쉬운 물음 · 한눈 숫자 · 그림)은 그대로 두고, 펼치면 넷이 섭니다 —
@@ -323,8 +409,9 @@ function deep(i, x, kn){
          words:[['ISA', '예금 · 펀드 · ETF 를 한 계좌에 담아 굴리고, 세금 혜택을 받는 계좌(요건 충족 시)'], ['ETF', '여러 종목을 한 바구니로 묶어 주식처럼 사고파는 상품 — 지수를 따라가는 것이 많아요'], ['분산', '한곳에 몰지 않고 나눠 담는 것 — 한쪽이 흔들려도 전체가 덜 흔들려요']],
          todo:['돈마다 「언제 쓸 돈인지」 먼저 적어요 — 곧 쓸 돈 · 몇 해 뒤 쓸 돈 · 은퇴 뒤 쓸 돈', '곧 쓸 돈은 원금이 흔들리지 않는 곳에, 오래 둘 돈만 오르내림을 견디는 곳에', '달러는 목돈의 일부만 — 환율이 반대로 가도 버틸 만큼'],
          care:['과거 수익률은 미래를 약속하지 않아요 · 원금 손실이 날 수 있는 상품이 있습니다.', '계좌별 세제는 요건 충족 시의 경우이고, 판단은 세무 전문가와 함께합니다.'] },
-    9: { how:['순서는 이렇게 정했어요 — <b>빨간(먼저) → 회색(확인) → 주황(보강)</b>. 숫자가 빈 회색은 확인이 먼저라 보강보다 앞에 섭니다. 같은 색이면 고객님이 고르신 목표 순서가 앞섭니다.',
-              '30일은 「확인」, 90일은 「실행」, 1년 뒤는 「다시 재기」 — 한 번에 하나씩입니다.'],
+    9: { how:(() => { const O = closeOpts(c); return O ? ['세 안은 <b>매달 남는 돈 ' + w(c.left) + '</b>에서 셈했어요 — 권장 = 연금 몫 출발값 <b>' + w((O.find(o => o.rec) || O[0]).pm) + '</b>(남는 돈을 비상금 · 목적자금 · 연금 · 투자로 나눈 몫), 가볍게 0.6배 · 든든하게 1.5배(남는 돈을 넘지 않게 · 5만원 단위).',
+              '30일 중 며칠 = (지금 준비 ' + w(c.have) + ' + 그 안으로 매달 더 받는 돈) ÷ 목표 ' + w(c.goal) + ' × 30 — 더 받는 돈은 은퇴까지 ' + c.workYrs + '년 넣고 연 2% 로 불려 ' + LIVE_TO + '세까지 나눠 받는다는 예시예요.'] : [WANT('들어오는 돈 · 생활비 · 나이 · 은퇴 나이 · 목표 생활비 · 국민연금')]; })().concat(['고칠 순서는 이렇게 정했어요 — <b>빨간(먼저) → 회색(확인) → 주황(보강)</b>. 숫자가 빈 회색은 확인이 먼저라 보강보다 앞에 섭니다. 같은 색이면 고객님이 고르신 목표 순서가 앞섭니다.',
+              '30일은 「확인」, 90일은 「실행」, 1년 뒤는 「다시 재기」 — 한 번에 하나씩입니다.']),
          words:[['점검 주기', '한 해에 한 번, 그리고 이직 · 출산 · 이사처럼 큰일이 생길 때 다시 재요']],
          todo:['다음 만날 날을 오늘 달력에 적어요 — 30일 할 일을 확인하는 날', '30일 할 일 중 고객님이 하실 것 · 제가 할 것을 나눠 적어요'],
          care:['이 정리는 상담에서 나눈 숫자로 만든 점검용 요약이에요 — 확정 금액을 보장하지 않습니다.'] }
@@ -354,5 +441,5 @@ const DEEP_CSS = `.fp-deep{margin-top:12px;border:1px solid #E5E8EB;border-radiu
 @media print{.fp-deep{break-inside:avoid}.fp-deep>summary::after{content:''}}`;
 /* 장마다 손잡이 출발값 — 새 계산기가 셈에 같은 출발값을 씁니다 */
 const knobsOf = (i, kn) => Object.assign({}, (S[i] || {}).knobs || {}, kn || {});
-window.APEX_FP = { plan, rxPen, rxLoan, knobsOf, GRADE, VESSELS, daysOf, deep, deepHTML, DEEP_CSS, MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
+window.APEX_FP = { plan, askHTML, closeHTML, closeOpts, askOf, rxPen, rxLoan, knobsOf, GRADE, VESSELS, daysOf, deep, deepHTML, DEEP_CSS, MAN_LIM, manFix, GOALS, chapters, calc, indicators, priorities, allocate, HOW, COL, WORD, fmtV, LIVE_TO, KID_INDEP, RATES, css, n: S.length };
 })();

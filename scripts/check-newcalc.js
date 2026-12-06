@@ -77,7 +77,7 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   const im = await p.evaluate(() => { const ic = APEX_REPORT_ICONS, isI = e => !!e && Object.values(ic).includes(e.src);
     const slides = [].concat(...STEPS.map(s => s.slides)).sort((a, b) => a - b).join(','), out = [];
     for (let i = 0; i < 4; i++) { go(i); const m = document.querySelector('.pane.on');
-      out.push({ cards: [...m.querySelectorAll('section.cd')].map(c => ({ im: isI(c.querySelector('.cd-h img.cd-im')), q: !/[?？]$/.test(c.querySelector('.cd-t h3').textContent.trim()) && /^(진단|처방|현실|개요|실행)/.test(c.querySelector('.cd-eb').textContent), note: !!c.querySelector('.cd-note') })),
+      out.push({ cards: [...m.querySelectorAll('section.cd')].map(c => ({ im: isI(c.querySelector('.cd-h img.cd-im')), q: /^(먼저 여쭤보기|오늘 정리)/.test(c.querySelector('.cd-eb').textContent) ? true : !/[?？]$/.test(c.querySelector('.cd-t h3').textContent.trim()) && /^(진단|처방|현실|개요|실행)/.test(c.querySelector('.cd-eb').textContent),   /* 판 X751 — 1장 「먼저 여쭤보기」 · 10장 「오늘 정리」 는 일부러 묻는 장(니즈환기 · 클로징 · check-fpclose 가 잽니다). 나머지 여덟 장은 그대로 결론 */ note: !!c.querySelector('.cd-note') })),
         heads: [...m.querySelectorAll('.inp h4')].filter(h => !/마음 쓰이는/.test(h.textContent) && !/지표 여섯/.test(h.textContent)).map(h => isI(h.querySelector('img'))), say: isI(m.querySelector('.say img')) }); }
     return { slides, n: APEX_FP.n, steps: [...document.querySelectorAll('#steps .step')].map(b => isI(b.querySelector('img'))), goals: (go(0), [...document.querySelectorAll('.goal')].map(b => isI(b.querySelector('img')))), out,
       deck: /상담덱\.html|show10|<iframe/.test(document.documentElement.outerHTML) }; });
@@ -146,8 +146,8 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
     return { head: out.head, grade: [...new Set(out.grade)], box: out.box.size, h3: out.h3.size, fin: out.fin, money: out.money, tl: out.tl, kpi: out.kpi, emo: out.emo,
       tnumPrint: /tabular-nums|tnum/.test(pr) || /^[^@]*\{[^}]*(tabular-nums|"tnum")/m.test(css.replace(/@media screen\{[^\n]*\}\}?/g, '')), GRADE: Object.values(APEX_FP.GRADE) }; });
   const H = i => (ds.head.find(x => x.i === i) || {}).t || '';
-  is(/80만원/.test(H(2)) && /143만원/.test(H(4)) && /10년/.test(H(5)) && /2억 \d/.test(H(7)) && /\d+개/.test(H(3)) && /^가장 먼저/.test(H(9)),
-    '카드 제목이 결론 — 진단 「매달 80만원이 남습니다」 · 노후 「143만원이 부족」 · 일정 「10년」 · 대출 「2억 …」 · 지표 「N개가 양호」 · 실행 「가장 먼저」');
+  is(/80만원/.test(H(2)) && /143만원/.test(H(4)) && /10년/.test(H(5)) && /2억 \d/.test(H(7)) && /\d+개/.test(H(3)) && /^세 가지 중/.test(H(9)),   /* 판 X751 — 실행 카드는 클로징(「세 가지 중, 마음 편한 쪽을 골라 주세요」 · 남는 돈이 없을 때만 「가장 먼저」) */
+    '카드 제목이 결론 — 진단 「매달 80만원이 남습니다」 · 노후 「143만원이 부족」 · 일정 「10년」 · 대출 「2억 …」 · 지표 「N개가 양호」 · 오늘 정리 「세 가지 중」');
   is(ds.grade.length > 0 && ds.grade.every(g => ds.GRADE.includes(g)), '판정 말은 한 벌 — ' + ds.grade.join(' · '));
   is(ds.box === 1 && ds.h3 === 1, `카드 열 장의 안쪽 여백 · 둥글기 · 제목 크기가 같다 (여백 ${ds.box}벌 · 제목 ${ds.h3}벌)`);
   is(ds.fin.length === 2 && ds.fin.every(n => n === 1), '입력 칸이 걸음마다 한 줄 선에 선다(왼쪽 끝 · 너비 같음) — ' + ds.fin.join(','));
