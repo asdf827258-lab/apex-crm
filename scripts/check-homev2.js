@@ -201,7 +201,7 @@ is(부름.length === 1 && 부름[0] === ".from('dbs').select('id,lat,lng,next_ap
 is(scP.split(PEX_RPC).length === 2 && !/\.(insert|update|upsert|delete|rpc)\(/.test(scW) && !/supabase\./.test(sc), '서버에 쓰는 것은 「DB · 업적관리」 의 그 문(pipeline_save) 한 곳뿐 (판 X526 · 사장님이 고르신 「같은 서버 문 한 줄」)');
 is((sc.match(/fetch\('([^']+)'/g) || []).join() === "fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) 하나뿐');
 const 담기 = (scP.match(/setItem\(([^,]+),/g) || []).map(x => x.replace(/setItem\(|,/g, ''));
-is(담기.length === 6 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문)뿐 — ' + 담기.join(', '));
+is(담기.length === 7 && 담기.indexOf('c6Key(ds)') >= 0 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 600클럽 오늘 권유 · [했어요] · ＋ −(판 X768 · 이 기기에만) · 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문)뿐 — ' + 담기.join(', '));
 
 console.log('\n[7] 옛 홈은 숨기기만 · 터지면 예전 화면');
 is(/hm-v2:not\(\.hm-v2-old\)>\*:not\(#hv2\)\{display:none!important\}/.test(sc), '옛 칸은 CSS 로 숨기기만(지우지 않음)');
@@ -1114,8 +1114,9 @@ console.log('\n[33] 🤖 자비스가 적은 오늘의 미션 (판 X589 · 사�
      증권 · 소개(챙기는 중)가 이미 안고 있는 분을 📞 에서 또 세우면 한 분이 두 줄이 됩니다 (5번).
      그래서 「외 3명」 → 「외 1명」 입니다. 세는 곳은 misItems 하나입니다. */
   /* 🏆 판 X708 — 📞 줄은 600클럽 활동 권유(사장님 말씀 「오늘 꼭 해야할 미션 600클럽에 맞추어서 활동 권유」).
-     통화 2통 = 2P · 약속 두 곳 남음 · 금요일(SNS 올리는 날) → SNS 1건 + 약속 2곳(6P) + 통화 17통 = 30P */
-  is(S(0) === '🏆 오늘 30P 중 2P — SNS 1건 · 약속 2곳 만나기 · 통화 17통이면 달성', '📞 = 600클럽 30P 권유 — 남은 점수를 SNS → 남은 약속 → 통화로 나눔 — ' + S(0));
+     통화 2통 = 2P · 약속 두 곳 남음 · 금요일(SNS 올리는 날) → SNS 1건 + 약속 2곳(6P) + 통화 17통 = 30P
+     🎯 판 X768 — 권유가 서면 약속 두 곳은 🧾 초회 4P × 2 · 기고객(안부)은 🤝 얼찍 3P → 「권유 3분(11P) · SNS 1건 · 통화 12통」 */
+  is(S(0) === '🏆 오늘 30P 중 2P — 권유 3분 · SNS 1건 · 통화 12통이면 달성', '📞 = 600클럽 30P 권유 — 남은 점수를 권유(한 분씩) → SNS → 통화로 나눔 — ' + S(0));
   is(X.g.HOME_V2.misSay(0).P.length >= 2 && X.g.HOME_V2.misSay(0).P[0].nm === '홍길동님', '📞 걸 분 명단(임자 없는 분)은 그대로 들고 있음 — 시트 · 말풍선이 씀');
   is(S(1) === '14:00 임꺽정님 · 16:30 성춘향님', '🤝 오늘 약속 = 오늘 약속 카드 시각 · 이름 — ' + S(1));
   is(S(2) === '오늘 건 2통 — 결과 한 줄씩 · 만나고 나서 임꺽정님 · 성춘향님 팩트파인딩', '✍️ 오늘 건 통수 = 배정 줄 통화(AR.calls · 나 · 오늘만) · 만날 분 — ' + S(2));
@@ -1520,9 +1521,9 @@ console.log('\n[X708] ▶ 고객관리 시작 · 했어요 → 다음은? · �
   const D = X.g.HOME_V2.c6();
   is(D && D.n === 2 && D.con === 1 && D.pol === 1 && D.p === 2 + 5 + 3 && D.goal === 30,
     '600클럽 = 오늘 내 통화 2통(1P) + 계약 1(5P) + 증권전달 1(3P) = 10P — 어제 · 남의 것 안 셈 ← ' + JSON.stringify(D && [D.n, D.con, D.pol, D.p]));
-  is(D.R.map(r => r.t + ':' + r.p).join(',') === 'SNS 1건:5,통화 15통:15', '권유 = 금요일이라 SNS 1건(5P) → 약속 없으니 나머지 통화 15통 ← ' + D.R.map(r => r.t).join(','));
+  is(D.R.map(r => r.t + ':' + r.p).join(',') === '권유 1분:3,SNS 1건:5,통화 12통:12', '권유 = 기고객 홍순자님 얼찍 3P(판 X768) → 금요일이라 SNS 1건(5P) → 나머지 통화 12통 ← ' + D.R.map(r => r.t).join(','));
   X.g.OS.profile.role = 'branch_manager'; is(X.g.HOME_V2.c6().goal === 40, '지점장 하루 목표 40P(800P ÷ 20일)'); X.g.OS.profile.role = '';
-  is(/<div class="cms on"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.cmStart\(\)"><span class="mis-c">▶<\/span><span class="mis-t"><b>고객관리 시작<\/b><small class="mis-j">🤖 🏆 오늘 30P 중 10P — SNS 1건 · 통화 15통이면 달성<\/small>/.test(h),
+  is(/<div class="cms on"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.cmStart\(\)"><span class="mis-c">▶<\/span><span class="mis-t"><b>고객관리 시작<\/b><small class="mis-j">🤖 🏆 오늘 30P 중 10P — 권유 1분 · SNS 1건 · 통화 12통이면 달성<\/small>/.test(h),
     '▶ 고객관리 시작 — 📞 줄 자리 큰 단추 · 🤖 줄 = 600클럽 권유');
   const cm = h.slice(h.indexOf('class="cms'), h.indexOf('class="mis-r"', h.indexOf('class="cms') + 40));
   is(/class="mis-now"><div class="qhd"><b>지금 이분<\/b>/.test(cm) && /id="hv2Rail"/.test(cm) && /HOME_V2\.mis\(0\)">📋 오늘 걸 분/.test(cm), '지금 이분 카드가 단추 바로 밑(한 덩이 · 늘 펴 둠) · 맨 아래 「오늘 걸 분 · 600클럽」 시트 길');
@@ -1636,6 +1637,87 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
   is(/<b>통화 결과 · 만난 분 기록<\/b>/.test(X.els.hv2.innerHTML) && !/class="c6p"/.test(X.els.hv2.innerHTML), '배정 DB 를 못 읽었으면(600클럽을 못 셈) 예전 네 줄 그대로 — 길 안 지움');
   const csrc = SRC.slice(SRC.indexOf('var C6_POS'), SRC.indexOf('function misSay'));
   is(csrc.length > 2000 && !/localStorage|\.from\(|\.rpc\(|\.upsert\(/.test(csrc), '저장 없음 · 서버 안 부름(SNS 는 달력의 mrtLoad 로 읽기만)');
+}
+
+console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 고정 · 「지금 이분」 에서 [했어요] (사장님 말씀 2026-12-07)');
+{
+  const CK = { day: [['d4', '전화', '', '', ''], ['d5', '카톡', '', '', ''], ['d6', '통화 결과', '', '', ''], ['d8', '팩트파인딩', '', '', ''], ['d9', '내일 자료', '', '', ''], ['d10', 'SNS', '', '', '']] };
+  const store = { apex_home_v2: '1' }, ck = {}, qd = {};
+  const DB = [
+    { id: 'a1', who: 'me', name: '김견본', stage: '미접촉' }, { id: 'a2', who: 'me', name: '이견본', stage: 'AP' },
+    { id: 'a3', who: 'me', name: '박견본', stage: 'PC' }, { id: 'a4', who: 'me', name: '최견본', stage: 'CS', cAt: '' },
+    { id: 'a5', who: 'me', name: '정견본', stage: '증권전달', pAt: '' }, { id: 'a6', who: 'me', name: '강견본', stage: '부재' }];
+  const rows = [
+    { k: 'db', tk: '미접촉', id: 'a1', t: '김견본', s: '처음', key: 'db:a1:미접촉' }, { k: 'db', tk: 'AP', id: 'a2', t: '이견본', s: '약속', key: 'db:a2:AP' },
+    { k: 'db', tk: 'PC', id: 'a3', t: '박견본', s: '제안', key: 'db:a3:PC' }, { k: 'db', tk: 'CS', id: 'a4', t: '최견본', s: '청약', key: 'db:a4:CS' },
+    { k: 'db', tk: '증권전달', id: 'a5', t: '정견본', s: '증권', key: 'db:a5:증권전달' }, { k: 'db', tk: '부재', id: 'a6', t: '강견본', s: '부재', key: 'db:a6:부재' },
+    { k: 'touch', id: 'c1', t: '한견본', s: '안부', key: 'touch:c1:' }, { k: 'touch', id: 'c2', t: '오견본', s: '안부', key: 'touch:c2:' },
+    { k: 'madi', id: 'c3', t: '신견본', s: '계약 한 달', key: 'madi:c3:' }];
+  const mk = (day, R) => {
+    const X = box(store, '', { db: DB, rows: R || rows });
+    X.g.AR.loaded = true; X.g.AR.calls = [];
+    Object.assign(X.g, { CK_ITEMS: CK, hmMsCk: () => ck, hmIsDone: () => false, hmQdone: k => !!qd[k], mcalToday: () => day,
+      hdbRow: id => DB.filter(r => r.id === id)[0] || null, hdbCan: () => true, mlogRows: () => [], mlogKg: h => h });
+    X.g.HOME_V2.apply(dyn(X));
+    return X;
+  };
+  let X = mk('2026-12-04'); const A = X.g.HOME_V2.c6Act;
+  is(rows.map(A).join(',') === 'ta,cho,dong,con,pol,ta,eol,eol,ref',
+    '분류표 — 미접촉 · 부재 → 📞 TA · AP → 🧾 초회 · PC → 👥 동행 · CS → ✍️ 계약 · 증권전달 → 📄 증권 · 기고객 → 🤝 얼찍 · 계약 마디 → 🎁 소개 ← ' + rows.map(A).join(','));
+  X.g.hmRtAppts = () => [{ id: 'a3', nm: '박견본', hm: '15:00' }];
+  is(A({ k: 'appt', t: '누구', s: '14:00' }) === 'cho' && A({ k: 'appt', t: '박견본', s: '15:00 상담' }) === 'eol', '오늘 약속 — 첫 만남(단계 모름 · AP 앞) → 🧾 초회 · 제안(PC) 뒤 다시 만남 → 🤝 얼찍');
+  X.g.hmRtAppts = () => [];
+  let P = X.g.HOME_V2.c6Plan();
+  const non = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.t + ':' + i.a).sort().join(',');
+  is(non === '신견본:ref,이견본:cho,정견본:pol,최견본:con,한견본:eol', '권유 = 한 분에 하나씩 — 계약 · 초회 · 증권 · 얼찍(한 분만) · 소개 ← ' + non);
+  const op = P.items.filter(i => i.opt)[0];
+  is(op && op.t === '박견본' && op.a === 'dong', '👥 동행(PC)은 「더 하면」 — 30P 셈에는 안 넣음');
+  is(P.tc === 8 && P.items.filter(i => i.a === 'ta').length === 2 && P.sns, '30P = 권유 17P + SNS 5P(금요일) + TA 8통 · TA 사람은 있는 만큼(2분) ← tc ' + P.tc);
+  is(!!store['apex_c6_day_me_2026-12-04'], '아침 권유를 이 기기에 적어 둠(apex_c6_day_<누구>_<날짜>)');
+  rows.splice(3, 1); X.g.HOME_V2.paint(); P = X.g.HOME_V2.c6Plan();
+  is(P.items.some(i => i.t === '최견본') && P.items.length === 8, '낮에 목록이 바뀌어도 아침 권유는 그대로(고정) — 최견본님이 목록에서 빠져도 권유엔 남음');
+  rows.splice(3, 0, { k: 'db', tk: 'CS', id: 'a4', t: '최견본', s: '청약', key: 'db:a4:CS' });
+  X.g.HOME_V2.paint(); let h = X.els.hv2.innerHTML;
+  is(/class="c6x" data-k="db:a2:AP"><span class="c6x-e">🧾<\/span><div class="c6x-t"><b>600클럽 · 초회상담 <em>4P<\/em><\/b><small>🎯 오늘 권유 · 만나서 펴 놓고 다음 자리 잡기<\/small>/.test(h) &&
+     /HOME_V2\.c6Did\('db:a2:AP'\)">했어요 \+4P</.test(h), '「지금 이분」 카드 맨 위 — 600클럽 활동 · 점수 · 어떻게 · [했어요 +4P]');
+  is(h.indexOf('class="c6r"') > h.indexOf('id="hv2Rail"') && /🎯 오늘 권유 — 한 분에 하나씩/.test(h) && /HOME_V2\.c6Go\('db:a5:증권전달','a5'\)/.test(h) && /👥 더 하면 — 박견본님 동행상담/.test(h),
+    '「지금 이분」 밑에 오늘 권유 목록 — 이름을 누르면 그분 카드(c6Go) · 동행은 더 하면');
+  is(!/class="c6m-g"/.test(h) && !/class="c6s-g"/.test(h) && /<span>🏆 0 \/ 30P/.test(h), '총점만 — 이번 달 · 오늘 칸에 통화 몇 P · 만남 몇 P 내역 없음');
+  const p0 = X.g.HOME_V2.c6().p, m0 = X.g.HOME_V2.c6Mon().p;
+  X.g.HOME_V2.c6Did('db:a2:AP');
+  is(X.g.HOME_V2.c6().p === p0 + 4 && X.g.HOME_V2.c6Mon().p === m0 + 4 && /HOME_V2\.c6Did\('db:a2:AP'\)">✓ 했어요</.test(X.els.hv2.innerHTML),
+    '[했어요] 한 번 → 오늘 · 이번 달 총점 +4P · 단추는 「✓ 했어요」');
+  X.g.HOME_V2.c6Did('db:a2:AP');
+  is(X.g.HOME_V2.c6().p === p0, '다시 누르면 취소(−4P)');
+  X.g.HOME_V2.c6Did('db:a1:미접촉'); X.g.AR.calls = [{ d: '2026-12-04', w: 'me', b: 'a1' }]; X.g.HOME_V2.paint();
+  let it = X.g.HOME_V2.c6Plan().items.filter(i => i.id === 'a1')[0];
+  is(it.st === 'rec' && X.g.HOME_V2.c6().p === p0 + 1 && /✓ 기록<\/span>/.test(X.els.hv2.innerHTML), '통화 기록이 생기면 저절로 ✓ — [했어요] 를 눌렀어도 1P 만(두 번 안 셈)');
+  DB[3].cAt = '2026-12-04T11:00'; qd['db:a6:부재'] = 1; X.g.HOME_V2.paint();
+  P = X.g.HOME_V2.c6Plan();
+  is(P.items.filter(i => i.id === 'a4')[0].st === 'rec' && P.items.filter(i => i.id === 'a6')[0].st === 'fin' && X.g.HOME_V2.c6().p === p0 + 1 + 5 + 1,
+    '계약일이 오늘 → ✓(계약 5P) · 「지금 이분」 통화 결과로 끝낸 TA → ✓ 끝냄(1P)');
+  is(X.g.HOME_V2.c6().R.map(r => r.t).join(',') === '권유 4분,SNS 1건,통화 6통', '남은 권유 = 아직 안 한 분만(12P) → SNS → 통화 30 − 7 − 12 − 5 = 6통 ← ' + X.g.HOME_V2.c6().R.map(r => r.t).join(','));
+  const p1 = X.g.HOME_V2.c6().p;
+  X.g.HOME_V2.c6X('cho', 1); X.g.HOME_V2.c6X('dong', 1);
+  is(X.g.HOME_V2.c6().p === p1 + 14 && /권유 밖 합계 <b>\+14P<\/b>/.test(X.els.hv2Sheet.innerHTML), '＋ 권유 밖에서 한 것 — 초회 +4 · 동행 +10 → 총점에 바로');
+  X.g.HOME_V2.c6X('cho', -1); X.g.HOME_V2.c6X('cho', -1);
+  is(X.g.HOME_V2.c6().p === p1 + 10, '− 로 빼면 끝 · 0 밑으로 안 내려감');
+  X.g.HOME_V2.c6X('dong', -1);
+  /* 다음 날 — 어제 ✓ 없는 분은 맨 앞 한 번 */
+  X = mk('2026-12-05'); P = X.g.HOME_V2.c6Plan();
+  const cr = P.items.filter(i => i.c).map(i => i.t).sort().join(',');
+  is(cr === '신견본,이견본,정견본,한견본', '다음 날 — 어제 ✓ 없는 분(이 · 정 · 한 · 신)은 「↩ 어제 못 한 분」 으로 맨 앞 · ✓ 된 분은 안 밀림 ← ' + cr);
+  is(P.items[0].c === 1 && /↩ 어제 못 한 분/.test(X.els.hv2.innerHTML), '밀린 분이 먼저 · 빨간 「↩ 어제 못 한 분」');
+  X = mk('2026-12-06'); P = X.g.HOME_V2.c6Plan();
+  const twice = P.items.filter(i => ['이견본', '정견본', '한견본', '신견본'].indexOf(i.t) >= 0);
+  is(twice.length > 0 && twice.every(i => !i.c), '두 번 밀리진 않음 — 이틀 연속 못 한 분은 원래 계획대로(명단이 안 쌓임) ← ' + twice.map(i => i.t + ':' + i.c).join(','));
+  /* 팀원 화면 — 보기만 */
+  X = mk('2026-12-04'); X.g.arMyId = () => 'boss'; X.g.HOME_V2.paint();
+  const sv = store['apex_c6_day_me_2026-12-04'];
+  X.g.HOME_V2.c6Did('db:a5:증권전달');
+  is(!/HOME_V2\.c6Did\(/.test(X.els.hv2.innerHTML) && store['apex_c6_day_me_2026-12-04'] === sv && /🎯 오늘 권유/.test(X.els.hv2.innerHTML), '팀원 화면 — 권유는 보이고 [했어요] · ＋ − 단추는 없음 · 눌러도 안 담음');
+  const blk = SRC.slice(SRC.indexOf('var C6_ACT'), SRC.indexOf('function paint()'));
+  is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 1, '서버 · DB 안 건드림 — 이 기기 한 칸(c6Sv)만');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
