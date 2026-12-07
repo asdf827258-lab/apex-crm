@@ -26,7 +26,7 @@ const QS = [
   ['이번 달 신상품 뭐 있어', 'insnew', /신상품/],
   ['너 금방 그만두는 거 아니야', 'jiin', /그만/],
   ['600클럽이 뭐야', 'c600', /600클럽/],
-  ['보험 마스터 3권', 'deck', /보험 마스터 3권/]
+  ['보험 마스터 3권', 'bm', /보험 마스터 3권/]
 ];
 
 const MT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };

@@ -7100,18 +7100,30 @@ JV_FIND.push(jvKnowSrc('mktalk', 'mikki_talk', '걱정 물꼬', function(){
 var JV_INS_CAT = {life:'종신 사망 생명', dollar:'달러 외화', simple:'간편 유병자 간편심사', health:'건강 종합', driver:'운전자 자동차',
   cancer:'암', brainheart:'뇌 심장 뇌혈관 심혈관', care:'간병 치매 요양', annuity:'연금 노후', kids:'어린이 자녀 태아', etc:''};
 function jvIns(){ var X = jvA('JV_X'); return (X && X.insight) || null; }
+/* 상품을 묻는 물음에만 이달 상품을 꺼냅니다 — 상품 이름에 「질병코드 · 보험료 비교 · 암치료」 같은 흔한 말이 들어 있어
+   「보험료 비교해달래」 · 「암 치료 3가지 방법 슬라이드」 에 상품이 굳은 답으로 서던 자리 (판 X776 · check-jvfind 가 잡음).
+   상품을 묻는 말 · 회사 이름 · 상품 이름(머리 다섯 글자)이 물음에 있어야 찾습니다 */
+var JV_INS_ASK = /상품|신상|플랜|이달|이번\s*달|출시|추천/;
+function jvInsAsk(q){
+  var I = jvIns(), n = String(q || '').replace(/\s+/g, '');
+  if (!I) return false;
+  if (JV_INS_ASK.test(q)) return true;
+  return I.companies.some(function(c){ return c.co && n.indexOf(c.co.replace(/\s+/g, '')) >= 0; }) ||
+    I.products.some(function(p){ var s = String(p.n || '').replace(/\(.*?\)|\s+/g, ''); return s.length >= 5 && n.indexOf(s.slice(0, 5)) >= 0; });
+}
+function jvInsGate(S){ var f0 = S.find; S.find = function(q, P){ return jvInsAsk(q) ? f0(q, P) : null; }; return S; }
 function jvInsNote(){ var I = jvIns(); return I ? I.month + ' 회사 소식지 기준(상품전략기) — 보험료 · 환급률 · 가입은 설계서와 보험사 심사 결과로 확인하십시오.' : ''; }
-JV_FIND.push(jvNoteAt(jvInsNote, jvKnowSrc('insp', 'insight', '상품전략기 · 이달 상품', function(){ var I = jvIns(); return I ? I.products : []; },
+JV_FIND.push(jvInsGate(jvNoteAt(jvInsNote, jvKnowSrc('insp', 'insight', '상품전략기 · 이달 상품', function(){ var I = jvIns(); return I ? I.products : []; },
   {t:function(p){ return p.n; }, k:function(p){ return p.full + ' ' + p.co + ' ' + (JV_INS_CAT[p.cat] || '') + ' ' + String(p.sub || '').split(' ').map(function(s){ return JV_INS_CAT[s] || ''; }).join(' ') + (p.nw ? ' 신상품 새상품' : ''); },
    b:function(p){ return p.target + ' ' + p.why + ' ' + (p.feat || []).join(' '); }},
   function(p){
     return {t:(p.nw ? '🆕 ' : '🧭 ') + p.co + ' · ' + p.n, s:['누구에게 — ' + p.target, '왜 좋은가 — ' + p.why].concat((p.feat || []).map(function(f){ return '핵심 — ' + f; }))
       .concat((p.flow || []).length ? ['여는 말 — 「' + p.flow[0] + '」'] : []).concat((p.warn || []).map(function(w){ return '조심 — ' + w; })),
       say:(p.flow || []).join(' '), open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}};
-  }, '', 2, 1)));
+  }, '', 2, 1))));
 /* 이달 신상품 · 회사 소식 — 「이번 달 신상품 뭐 있어」 · 「삼성생명 이번 달」 */
 var JV_INS_NEW = /신\s*상품|새\s*(?:로\s*나온\s*)?상품|이번\s*달\s*(?:상품|소식|뭐\s*나왔)|이달\s*(?:상품|소식)|소식지/;
-JV_FIND.push({k:'insnew', id:'insight', n:'상품전략기 · 이달 소식', ext:1, find:function(q){
+JV_FIND.push({k:'insnew', id:'insight', n:'상품전략기 · 이달 소식', know:1, ext:1, find:function(q){
   var I = jvIns(); if (!I || !JV_INS_NEW.test(q)) return null;
   var co = I.companies.filter(function(c){ return c.co && q.replace(/\s+/g, '').indexOf(c.co.replace(/\s+/g, '')) >= 0; })[0];
   if (co) return {rows:[{t:'📰 ' + co.co + ' — ' + I.month + ' 소식', s:co.issues.map(function(t){ return '· ' + t; }).concat([jvInsNote()]),
@@ -7228,11 +7240,26 @@ function jvLessonRows(){
        file    시네마틱 스토리 — 한 파일이 한 장, 그 파일을 새 창으로
      덱이 다 뜰 때까지 <b>잠깐씩 기다려</b> 봅니다(최대 10초 · 서버는 안 부릅니다). */
 function jvDecks(){ return (JV_EXT.st === 'ok' && JV_EXT.A.APEX_DECKS) || []; }
-function jvDeckRows(){
+/* 덱의 장 · 교재의 장 — 교재(권 이름 bk 가 있는 장)는 갈래를 따로 둡니다 (판 X776 · 아래 jvBmWeigh) */
+function jvDeckSlides(book){
   var out = [];
-  jvDecks().forEach(function(d){ (d.slides || []).forEach(function(sl){ out.push({t:sl.t, x:sl.x, id:sl.id, n:sl.n, d:d}); }); });
+  jvDecks().forEach(function(d){ (d.slides || []).forEach(function(sl){ if (!!sl.bk === book) out.push({t:sl.t, bk:sl.bk || '', x:sl.x, id:sl.id, n:sl.n, d:d}); }); });
   return out;
 }
+function jvDeckRows(){ return jvDeckSlides(false); }
+function jvBmRows(){ return jvDeckSlides(true); }
+/* 찾는 셈 · 그리는 법은 덱과 교재가 <b>한 벌</b>을 씁니다 (5번) */
+var JV_DECK_F = {t:function(x){ return x.t; }, k:function(x){ return x.d.n + ' ' + x.bk; }, b:function(x){ return x.x; }};
+function jvDeckRow(x){
+  /* 교재의 권 이름(bk)은 찾기 말로만 칩니다 — 제목에 넣으면 576장이 모두 「보험」 이름을 달고 앞에 섭니다 (판 X776) */
+  return {t:'🎞 ' + (x.bk ? x.bk + ' · ' : '') + x.t, s:[(x.bk ? '교재 — ' : '덱 — ') + x.d.n + ' · ' + x.n + '번째 장', '내용 — ' + (x.x.length > 260 ? x.x.slice(0, 260) + '…' : x.x)]
+    .concat(JV_TAXW.test(x.t + x.x) ? ['⚠ 세금은 요건 충족 시의 이야기입니다 — 판단은 세무 전문가에게 맡기십시오.'] : []),
+    open:{local:1, fn:'jvDeckOpen', to:[x.d.k, x.id], label:'🎞 이 장 바로 열기'}};
+}
+/* 📗 보험 마스터 교재는 <b>칠 할</b>로 칩니다 — 576장 · 장마다 긴 풀이라 무슨 물음에든 걸려, 상담자료 덱 · 원본 슬라이드 ·
+   팀이 넣은 자료를 밀어냈습니다(「간병보험 그림」 · 「영수증 보는 법」 · 「홍길동 연락처」 — 판 X776 에서 자가 잡음).
+   「마스터 · 교재」 라고 콕 집어 물으면 깎지 않습니다. 찾기 말이 쉰 개 넘는 장을 가볍게 치는 것(kcap)과 같은 뜻입니다 */
+function jvBmWeigh(S){ var f0 = S.find; S.find = function(q, P){ var r = f0(q, P); if (r && r.score != null && !/마스터|교재/.test(q)) r.score = Math.round(r.score * 7) / 10; return r; }; return S; }
 function jvDeckJump(w, d, id){
   if (!w || !w.document || w.document.readyState === 'loading') return false;
   if (d.jump === 'goToId'){ if (typeof w.goToId !== 'function' || !w.document.getElementById(id)) return false; w.goToId(id); }
@@ -7360,13 +7387,9 @@ JV_FIND.push(
     function(x){ return {t:'🖼 ' + jvPlain(x.title), s:['자료 — ' + x.dn + (x.s ? ' · ' + x.s + '번째 장' : '')],
       img:(x.im || [])[0] ? '보험아카데미/img/' + x.im[0] : ''}; }, '', 2, 1),
   /* 🎞 상담자료 덱의 장 (판 X273) */
-  jvKnowSrc('deck', '', '상담자료 덱', jvDeckRows,
-    {t:function(x){ return x.t; }, k:function(x){ return x.d.n; }, b:function(x){ return x.x; }},
-    function(x){
-      return {t:'🎞 ' + x.t, s:['덱 — ' + x.d.n + ' · ' + x.n + '번째 장', '내용 — ' + (x.x.length > 260 ? x.x.slice(0, 260) + '…' : x.x)]
-        .concat(JV_TAXW.test(x.t + x.x) ? ['⚠ 세금은 요건 충족 시의 이야기입니다 — 판단은 세무 전문가에게 맡기십시오.'] : []),
-        open:{local:1, fn:'jvDeckOpen', to:[x.d.k, x.id], label:'🎞 이 장 바로 열기'}};
-    }, '', 2, 1),
+  jvKnowSrc('deck', '', '상담자료 덱', jvDeckRows, JV_DECK_F, jvDeckRow, '', 2, 1),
+  /* 📗 보험 마스터 교재 13권 (판 X776) — 덱 색인에 같이 들어 있고, 칠 할로 칩니다(jvBmWeigh) */
+  jvBmWeigh(jvKnowSrc('bm', '', '보험 마스터 교재', jvBmRows, JV_DECK_F, jvDeckRow, '', 2, 1)),
   /* 📥 팀이 넣은 자료 — 마스터 아카데미 「자료 넣기」 칸 (판 X438). 본체가 세션에 한 번 받아 둔 것(P.ALIB)을 찾습니다 —
      자비스가 따로 서버를 부르지 않습니다 (7번 · 5번). 그림은 서명한 주소로, PDF 는 누르면 그때 엽니다 */
   jvKnowSrc('ulib', '', '팀이 넣은 자료', function(P){ return (P.ALIB && P.ALIB.loaded && P.ALIB.list) || []; },
@@ -7777,9 +7800,18 @@ function jvFind(q){
   try { kb().docs.forEach(function(d){ if (d.kind === 'scr') sc.scr++; }); } catch(e){}
   JV_SCAN = sc;
   if (!P) return out;
+  /* 🙅 <b>고객 이름은 자료를 찾는 말이 아닙니다</b> (판 X776) — 고객 명단(맨 앞 갈래)이 이름으로 집은 말은
+     보험 자료(know)에 넘기지 않습니다. 보험 마스터 교재는 견본 이름 「홍길동」 을 쓰므로, 안 빼면
+     「홍길동 연락처」 에 교재 장이 「더 찾은 것」 으로 끼어듭니다. 자료 쪽에는 이름을 뺀 물음(qk)이 갑니다 */
+  var qk = q;
   JV_FIND.forEach(function(f){
     var r = null;
-    try { r = f.find(q, P); } catch(e){ r = null; }
+    try { r = f.find(f.know ? qk : q, P); } catch(e){ r = null; }
+    if (r && f.k === 'cli' && r.used && r.used.length)
+      r.used.forEach(function(w){ if (!/^[0-9]+$/.test(w)) qk = qk.split(w).join(' '); });
+    /* 같은 뜻 — 질병코드 갈래가 맡은 「질병코드」 라는 말로 자료를 찾지 않습니다. 「김치찌개 질병코드」 에 코드가 적힌
+       교재 장이 「혹시 이것도」 로 서면 「코드를 지어내지 않는다」 가 무너집니다 (판 X776 · check-jvfind 가 잡음) */
+    if (r && f.k === 'kcd') qk = qk.replace(/질병\s*코드|질병분류|분류기호|코드|kcd/ig, ' ');
     if (!r) return;
     /* 갈래가 <b>제 화면</b>을 말하면 그것을 씁니다 — 팀 코칭은 「내 코칭」 이 아니라 「팀 코칭」 화면 (판 X337) */
     r.k = f.k; r.id = r.id || f.id; r.n = f.n; r.know = !!f.know; r.ext = !!f.ext;
@@ -7847,7 +7879,8 @@ document.addEventListener('toggle', function(e){
      이름이나 자료 이름에 있어야 합니다(본문에만 스친 것은 안 세웁니다). 그림 없는 장은 그림 띠에 안 세웁니다.
    ★ 찾을 것이 없으면 <b>띠를 안 세웁니다</b> — 그림을 지어 붙이지 않습니다 (1번).                      */
 var JV_VISW = /그림|이미지|슬라이드|사진|장표|도해|자료|보여|발표|덱|ppt/i;
-var JV_VIS_SAY = ['atalk', 'fpch', 'fpobj', 'fpsec', 'obj', 'rej', 'stage', 'stagesay'];
+/* 판 X776 — 새로 이은 「할 말」 갈래(반론 사례 · 화제 대본 · 걱정 물꼬 · 지인 영업 · 이달 소식)도 여기 — 그것만 찾은 물음에 질병 장을 붙이지 않습니다 */
+var JV_VIS_SAY = ['atalk', 'fpch', 'fpobj', 'fpsec', 'obj', 'rej', 'stage', 'stagesay', 'tabest', 'tatrend', 'mktalk', 'jiin', 'insnew'];
 var JV_VISCUT = /그림|이미지|슬라이드|사진|장표|도해|자료|보여\s*줘?|발표|덱|ppt|화면|설명/gi;
 function jvVisPick(q, s, P, max, needImg){
   var W = jvKnowWords(String(q || '').replace(JV_VISCUT, ' '));

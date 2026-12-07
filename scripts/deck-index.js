@@ -82,7 +82,8 @@ function build() {
           const e = p.indexOf('</section>'); if (e > 0) p = p.slice(0, e);
           const x = text(p); if (!x) return;
           const t = firstHead(p) || x.slice(0, 40);
-          slides.push({ id: fn + '#p' + (i + 1), n: slides.length + 1, t: (bt + ' · ' + t).slice(0, 80), x: x.slice(0, d.maxt || MAXT), f: d.dir + fn + '#p' + (i + 1) });
+          /* 권 이름은 제목이 아니라 bk 칸에 — 제목에 넣으면 「보험」 이 576장 모두의 이름 말이 되어 무슨 물음에든 앞에 섭니다(판 X776) */
+          slides.push({ id: fn + '#p' + (i + 1), n: slides.length + 1, t: t.slice(0, 80), bk: bt, x: x.slice(0, d.maxt || MAXT), f: d.dir + fn + '#p' + (i + 1) });
         });
       });
       return { k: d.k, n: d.n, file: d.dir, screen: d.screen, frame: '', win: 1, jump: d.jump, slides: slides };
