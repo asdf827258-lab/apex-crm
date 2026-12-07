@@ -3,5 +3,10 @@
  "brand": "APEX YUN PRO",
  "series": "설계사의 하루",
  "handle": "",
- "dm": "DM 「APEX」"
+ "dm": "DM 「APEX」",
+ "piece": {
+  "설명": "설계사가 날마다 돌아오는 한 링크 — 「오늘의 한 조각」. 예약 세션이 이 아티팩트를 다시 펴냅니다(같은 링크).",
+  "slug": "c6296ca2-5d84-48cf-9c10-eafb90c1cec0",
+  "url": "https://claude.ai/artifact/RUFdR2sYai28s438fprr8o"
+ }
 }

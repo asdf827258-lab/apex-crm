@@ -24,8 +24,9 @@
 | `lint.js` | 밖에 나갈 글 검사 — CRM 노출(주소·흐리지 않은 화면) · 출처 없는 숫자 · 세금 결론 · 단정 · 실명 · 길이 |
 | `reel.html` · `reel.js` | 영상 — 장면 목록(hook · card · stat · shot · list · say · compare · cta)을 토스 옷으로 1080×1920 |
 | `page.js` | 노션 본문 — 영상 → 인스타 → 유튜브 → 장면 → 근거 → 왜 이 주제 → 올리기 전 확인 |
-| `brand.json` | 이름 · 시리즈 · DM 말 — 한 곳만 |
-| `examples/` | 견본 둘 — `teaser.json`(맛보기 · 미끼 레이더) · `info.json`(정보 · 설계사 정착률) |
+| `piece.html` · `piece.js` | 🧩 **오늘의 한 조각** — 설계사가 직접 써 보는 카드 세 장 연습 페이지. 한 링크에 날마다 쌓임 (`--from`) |
+| `brand.json` | 이름 · 시리즈 · DM 말 · 한 조각 링크 — 한 곳만 |
+| `examples/` | 견본 셋 — `teaser.json`(맛보기 · 미끼 레이더) · `info.json`(정보 · 설계사 정착률) · `piece.json`(한 조각 · 입에 붙은 말) |
 
 ## 손으로 한 번 돌리기
 
@@ -34,6 +35,7 @@ export NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-b
 node daily-one/pick.js                                          # 오늘 무엇?
 node daily-one/lint.js daily-one/examples/info.json             # 글 검사
 node daily-one/reel.js daily-one/examples/teaser.json /tmp/x    # 영상
+node daily-one/piece.js daily-one/examples/piece.json /tmp/p.html   # 한 조각
 ```
 
 ## 사람이 하는 것
@@ -41,5 +43,6 @@ node daily-one/reel.js daily-one/examples/teaser.json /tmp/x    # 영상
 - 노션 「초안」 을 보고 「올리기 전 확인」 네 칸을 채운 뒤 → **확인함**
 - 영상을 내려받아 인스타 릴스 · 유튜브 쇼츠로 올리고(음악은 각 앱에서) → **올림** · 「올린 곳」 체크
 - 보험 상품·회사가 나오는 편은 회사 광고 심의 대상인지 확인
+- 🧩 한 조각 링크는 처음 한 번 claude.ai 에서 **공유(링크 있는 사람)** 로 열어 두고, 인스타 프로필 링크 · DM 답에 그 링크를 씁니다
 
 ⚠ 이 폴더는 **점검이 아닙니다** — `checks.tsv` 에 넣지 않습니다. `lint.js` 는 그날 글만 봅니다.

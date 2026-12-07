@@ -1,9 +1,10 @@
 /* 오늘의 한 개 — 오늘 무엇을 다룰지 고른다.
 
-   node daily-one/pick.js [--date 2026-12-07] [--done done.txt] [--key screen:mikki]
+   node daily-one/pick.js [--date 2026-12-07] [--done done.txt] [--key screen:mikki] [--only 화법,정보]
 
    --done : 이미 다룬 키를 한 줄에 하나씩 적은 파일 (노션 「오늘의 한 개」 표의 「키」 칸에서 받는다)
    --key  : 사람이 정해 준 것이 있으면 그것 (고르지 않는다)
+   --only : 이 갈래에서만 — 「오늘의 한 조각」(piece.js)은 화법·정보에서만 고른다
 
    고르는 법 (같은 날짜면 언제 돌려도 같은 답 — 다시 돌려도 엉뚱한 것이 나오지 않게)
      · 갈래는 날마다 돌아간다: 맛보기 → 정보 → 화법 → 트렌드 → 맛보기 …
@@ -37,8 +38,9 @@ function pick(opts) {
     return Object.assign({}, hit, { date });
   }
   const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
-  for (let k = 0; k < KINDS.length; k++) {
-    const kind = KINDS[(day + k) % KINDS.length];
+  const kinds = opts.only ? KINDS.filter(k => opts.only.indexOf(k) >= 0) : KINDS;   /* --only 면 그 갈래끼리 돈다 */
+  for (let k = 0; k < kinds.length; k++) {
+    const kind = kinds[(day + k) % kinds.length];
     if (kind === '트렌드') return { date, kind, key: null, title: '이번 주 업계 소식', icon: '📰', source: '그날 검색 (RUN.md 2단계)' };
     let left = list.filter(x => x.kind === kind && !done.has(x.key));
     if (!left.length) continue;
@@ -65,5 +67,6 @@ if (require.main === module) {
     ? fs.readFileSync(doneFile, 'utf8').split(/\r?\n/)
         .map(s => s.trim().replace(/\\(.)/g, '$1'))   /* 노션이 「demo\_curve」 처럼 _ 앞에 \ 를 붙여 돌려준다 */
         .filter(Boolean) : [];
-  console.log(JSON.stringify(pick({ date: arg('date'), key: arg('key'), done }), null, 1));
+  const only = arg('only') ? arg('only').split(',').map(s => s.trim()) : null;
+  console.log(JSON.stringify(pick({ date: arg('date'), key: arg('key'), done, only }), null, 1));
 }

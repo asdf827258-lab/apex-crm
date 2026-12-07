@@ -47,6 +47,30 @@ function publicTexts(d) {
   return out.filter(x => x[1]);
 }
 
+/* 밖에 나가는 글 한 칸을 잰다 — 릴스(lint) 와 한 조각(piece.js) 이 함께 쓴다 (5번: 한 곳에만) */
+function checkText(k, v, lim, nums, err, warn) {
+  const r = { premium: false, num: false };
+  const s = plain(v);
+  if (MAX[lim] && s.length > MAX[lim]) err.push(k + ' 가 ' + s.length + '자 — ' + MAX[lim] + '자 안쪽으로');
+  if (OPEN.test(s)) err.push(k + ': 「' + s.match(OPEN)[0] + '」 — 주소·파일 이름은 밖에 내지 않습니다 (CRM 비공개)');
+  if (/비과세/.test(s) && !/요건\s*충족\s*시/.test(s)) err.push(k + ': 「비과세」 는 같은 칸에 「요건 충족 시」 와 함께 (CLAUDE.md 2번)');
+  if (/비과세\s*(?:상품|보험)\s*(?:입니다|이에요|예요)/.test(s)) err.push(k + ': 「비과세 상품입니다」 는 결론입니다 (2번)');
+  if (SURE.test(s)) err.push(k + ': 「' + s.match(SURE)[0] + '」 — 보장·지급을 단정하지 않습니다');
+  if (INSURER.test(s)) warn.push(k + ': 「' + s.match(INSURER)[0] + '」 — 회사 이름이 밖에 나갑니다. 광고 심의를 확인하십시오');
+  (s.match(STAT) || []).forEach(m => {
+    if (/^\d\s*(?:명|건)$/.test(m)) return;   /* 「고객 3명」·「3건만」 은 셈이지 통계가 아니다 */
+    r.num = true;
+    const mm = m.replace(/\s/g, '');
+    if (!nums.some(n => plain(n.v).replace(/\s/g, '').indexOf(mm) >= 0))
+      err.push(k + ': 「' + m + '」 이 어디서 왔는지 numbers[] 에 없습니다 (1번: 지어내지 않는다)');
+  });
+  if (/보험료|보장\s*금액|가입\s*금액|보장받/.test(s)) r.premium = true;
+  (s.match(NAME) || []).map(m => m.replace(/^[^가-힣]/, '')).forEach(m => {
+    if (!NAME_OK.test(m)) warn.push(k + ': 「' + m + '」 — 실제 고객 이름이면 안 됩니다. 견본은 홍길동 (3번)');
+  });
+  return r;
+}
+
 function lint(d) {
   const err = [], warn = [];
   ['date', 'key', 'kind', 'title', 'caption', 'source', 'why'].forEach(k => { if (!d[k]) err.push(k + ' 칸이 비었습니다'); });
@@ -90,24 +114,9 @@ function lint(d) {
   });
   let saysPremium = false, usedNum = false;
   publicTexts(d).forEach(([k, v, lim]) => {
-    const s = plain(v);
-    if (MAX[lim] && s.length > MAX[lim]) err.push(k + ' 가 ' + s.length + '자 — ' + MAX[lim] + '자 안쪽으로');
-    if (OPEN.test(s)) err.push(k + ': 「' + s.match(OPEN)[0] + '」 — 주소·파일 이름은 밖에 내지 않습니다 (CRM 비공개)');
-    if (/비과세/.test(s) && !/요건\s*충족\s*시/.test(s)) err.push(k + ': 「비과세」 는 같은 칸에 「요건 충족 시」 와 함께 (CLAUDE.md 2번)');
-    if (/비과세\s*(?:상품|보험)\s*(?:입니다|이에요|예요)/.test(s)) err.push(k + ': 「비과세 상품입니다」 는 결론입니다 (2번)');
-    if (SURE.test(s)) err.push(k + ': 「' + s.match(SURE)[0] + '」 — 보장·지급을 단정하지 않습니다');
-    if (INSURER.test(s)) warn.push(k + ': 「' + s.match(INSURER)[0] + '」 — 회사 이름이 밖에 나갑니다. 광고 심의를 확인하십시오');
-    (s.match(STAT) || []).forEach(m => {
-      if (/^\d\s*(?:명|건)$/.test(m)) return;   /* 「고객 3명」·「3건만」 은 셈이지 통계가 아니다 */
-      usedNum = true;
-      const mm = m.replace(/\s/g, '');
-      if (!nums.some(n => plain(n.v).replace(/\s/g, '').indexOf(mm) >= 0))
-        err.push(k + ': 「' + m + '」 이 어디서 왔는지 numbers[] 에 없습니다 (1번: 지어내지 않는다)');
-    });
-    if (/보험료|보장\s*금액|가입\s*금액|보장받/.test(s)) saysPremium = true;
-    (s.match(NAME) || []).map(m => m.replace(/^[^가-힣]/, '')).forEach(m => {
-      if (!NAME_OK.test(m)) warn.push(k + ': 「' + m + '」 — 실제 고객 이름이면 안 됩니다. 견본은 홍길동 (3번)');
-    });
+    const r = checkText(k, v, lim, nums, err, warn);
+    if (r.premium) saysPremium = true;
+    if (r.num) usedNum = true;
   });
   if (usedNum && !/출처/.test(plain(d.caption))) err.push('숫자가 나왔으니 caption 에 「출처: …」 를 적으십시오');
   const cta = sc.length ? sc[sc.length - 1] : {};
@@ -120,7 +129,7 @@ function lint(d) {
   return { err, warn, secs };
 }
 
-module.exports = { lint };
+module.exports = { lint, checkText, plain, SURE, OPEN, NAME, NAME_OK };
 
 if (require.main === module) {
   const f = process.argv[2];

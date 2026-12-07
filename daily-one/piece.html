@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 한 조각</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE  다정한 연습장 — 설계사가 출근길 3분 동안 소리 내어 따라 해 보는 카드
+   IDEA   대화 말풍선. 회색 풍선(입에 붙은 말)에 줄이 그어지고, 파란 풍선(바꾼 말)이 올라온다
+   PICTURE 맨 위 오늘의 카드 묶음 그 자체 — 누르면 뒤집히고, 「익혔어요」 하면 점이 찬다
+   COLOUR  토스 결 — 밝은 바탕 · 흰 카드 · 블루 #3182f6 하나 · 빨강은 줄 긋는 자리만
+   TYPE    Pretendard 넷 크기 · LAYOUT 한 줄(560px) — 폰이 주인, 넓으면 가운데 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#101114);--card:light-dark(#fff,#1c1e23);--ink:light-dark(#191f28,#f2f4f6);
+--sub:light-dark(#4e5968,#b0b8c1);--mute:light-dark(#8b95a1,#7d8590);--line:light-dark(#e5e8eb,#2c2f36);--blue:#3182f6;
+--blue2:light-dark(#e8f3ff,#17304f);--gray2:light-dark(#f2f4f6,#262931);--red:#f04452}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-size:13px;font-weight:600}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.18;margin:14px 0 8px;text-wrap:balance;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 18px}
+.dots{display:flex;gap:6px;align-items:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--blue)}
+.card{background:var(--card);border-radius:22px;padding:20px 18px 18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card.done{opacity:.72}
+.no{font-size:13px;font-weight:700;color:var(--mute)}
+.ask{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.bub{border-radius:18px;padding:13px 15px;font-size:17px;line-height:1.55;max-width:92%}
+.bad{background:var(--gray2);color:var(--sub);border-top-left-radius:6px;position:relative}
+.card.open .bad{color:var(--mute)}
+.bad s{text-decoration-color:transparent;text-decoration-thickness:2px;transition:text-decoration-color .4s}
+.card.open .bad s{text-decoration-color:var(--red)}
+.good{background:var(--blue2);color:var(--ink);margin:10px 0 0 auto;border-top-right-radius:6px;display:none}
+.card.open .good{display:block;animation:up .35s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card.open .good{animation:none}.bad s{transition:none}}
+.why{display:none;font-size:14px;color:var(--sub);margin:10px 2px 0;padding-left:10px;border-left:2px solid var(--line)}
+.card.open .why{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:14px;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--blue);color:#fff;flex:1}
+.sec{background:var(--gray2);color:var(--sub)}
+.sec.on{background:var(--blue2);color:var(--blue)}
+.mine{display:none;margin-top:12px}.card.open .mine{display:block}
+.mine label{font-size:13px;color:var(--mute);font-weight:600}
+textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical;min-height:72px}
+.more{width:100%;background:var(--card);color:var(--blue);margin:4px 0 22px}
+.box{background:var(--card);border-radius:22px;padding:18px;margin:0 0 14px}
+.box h2{font-size:18px;margin:0 0 8px}
+.box ul{margin:0;padding-left:18px;color:var(--sub)}.box li{margin:4px 0}
+.chk{list-style:none;padding:0!important}.chk li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.src{font-size:13px;color:var(--mute);margin:18px 4px}
+.cta{background:var(--blue);color:#fff;border-radius:22px;padding:20px 18px;text-align:center}
+.cta b{display:block;font-size:19px;margin-bottom:4px}
+.past summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.past a{display:block;padding:10px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.past a span{color:var(--mute);font-size:13px;margin-right:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span id="brand">설계사의 하루</span><span class="dots" id="dots" aria-label="익힌 카드"></span></div>
+  <h1 id="title">오늘의 한 조각</h1>
+  <p class="lead" id="lead">불러오는 중…</p>
+  <main id="cards"></main>
+  <div id="rest"></div>
+  <div id="extra"></div>
+  <p class="src" id="src"></p>
+  <div class="cta" id="cta"></div>
+  <div class="box past" id="past" hidden></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+  const ALL = JSON.parse(document.getElementById('data').textContent);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('apexPiece:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('apexPiece:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1600); };
+  const copy = async t => { try { await navigator.clipboard.writeText(t); toast('복사했어요'); } catch (e) { toast('복사가 막혀 있어요 — 길게 눌러 복사해 주세요'); } };
+
+  const pieces = ALL.pieces.slice().sort((a, b) => b.date < a.date ? -1 : 1);
+  let P = pieces.find(p => '#' + p.id === location.hash) || pieces[0];
+  const opened = new Set();
+
+  function draw() {
+    const per = P.perDay || 3;
+    const learned = store.get(P.id + ':ok', {});
+    const shown = store.get(P.id + ':n', per);
+    document.title = P.title;
+    $('brand').textContent = ALL.brand.series + ' · ' + P.date.slice(5).replace('-', '/');
+    $('title').textContent = P.title;
+    $('lead').innerHTML = rich(P.lead);
+    const cards = (P.swaps || []).slice(0, Math.min(shown, P.swaps.length));
+    $('dots').innerHTML = cards.map((c, i) => '<i class="' + (learned[i] ? 'on' : '') + '"></i>').join('');
+    $('cards').innerHTML = cards.map((c, i) =>
+      '<section class="card' + (learned[i] ? ' done' : '') + (opened.has(i) ? ' open' : '') + '" data-i="' + i + '">' +
+        '<div class="no">' + (i + 1) + ' / ' + cards.length + '</div>' +
+        '<p class="ask">' + esc(P.askBad || '이 말, 입에 붙어 있나요?') + '</p>' +
+        '<div class="bub bad"><s>' + esc(c.bad) + '</s></div>' +
+        '<div class="bub good">' + rich(c.good) + '</div>' +
+        (c.why ? '<p class="why">' + rich(c.why) + '</p>' : '') +
+        '<div class="mine"><label for="m' + i + '">내 말투로 한 번 적어 보기</label>' +
+          '<textarea id="m' + i + '" data-i="' + i + '" placeholder="소리 내어 읽어 본 뒤, 내 입에 맞게">' + esc(store.get(P.id + ':m' + i, '')) + '</textarea></div>' +
+        '<div class="row">' +
+          (opened.has(i) ? '<button class="sec" data-act="open">다시 가리기</button>' : '<button class="pri" data-act="open">' + esc(P.askGood || '바꿔 말하기 보기') + '</button>') +
+          '<button class="sec" data-act="copy"' + (opened.has(i) ? '' : ' hidden') + '>복사</button>' +
+          '<button class="sec' + (learned[i] ? ' on' : '') + '" data-act="ok"' + (opened.has(i) ? '' : ' hidden') + '>' + (learned[i] ? '익혔어요 ✓' : '익혔어요') + '</button>' +
+        '</div></section>').join('');
+    const left = P.swaps.length - cards.length;
+    $('rest').innerHTML = left > 0
+      ? '<button class="more" id="more">' + (Object.keys(learned).length >= cards.length ? '잘하셨어요 — ' : '') + '하나 더 (' + left + '장 남음)</button>'
+      : '<p class="src" style="text-align:center">이 조각은 여기까지예요. 내일 또 한 조각이 올라와요.</p>';
+    $('extra').innerHTML = (P.checks && P.checks.length
+      ? '<div class="box"><h2>' + esc(P.checkTitle || '상담 전에 한 번') + '</h2><ul class="chk">' +
+        P.checks.map((t, j) => '<li><input type="checkbox" id="c' + j + '" data-j="' + j + '"' + (store.get(P.id + ':c' + j, false) ? ' checked' : '') + '><label for="c' + j + '">' + rich(t) + '</label></li>').join('') + '</ul></div>' : '') +
+      (P.lines && P.lines.length ? '<div class="box"><h2>' + esc(P.linesTitle || '지킬 선') + '</h2><ul>' + P.lines.map(t => '<li>' + rich(t) + '</li>').join('') + '</ul></div>' : '');
+    $('src').innerHTML = rich('출처 · ' + P.source + (P.note ? '\n' + P.note : ''));
+    $('cta').innerHTML = '<b>' + esc(P.ctaTitle || '내일도 한 조각') + '</b>' + esc((P.ctaSub || '매일 아침 3분짜리 연습을 올려요 · ') + ALL.brand.dm);
+    const others = pieces.filter(p => p !== P);
+    $('past').hidden = !others.length;
+    $('past').innerHTML = others.length ? '<details><summary>지난 조각 ' + others.length + '개</summary>' +
+      others.map(p => '<a href="#' + esc(p.id) + '"><span>' + esc(p.date.slice(5).replace('-', '/')) + '</span>' + esc(p.title) + '</a>').join('') + '</details>' : '';
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'more') { store.set(P.id + ':n', store.get(P.id + ':n', P.perDay || 3) + 1); draw(); const all = document.querySelectorAll('.card'); all[all.length - 1].scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+    const card = b.closest('.card'); if (!card) return;
+    const i = +card.dataset.i, c = P.swaps[i];
+    if (b.dataset.act === 'open') {
+      if (opened.has(i)) opened.delete(i); else opened.add(i);
+      draw();
+    } else if (b.dataset.act === 'copy') {
+      const mine = card.querySelector('textarea').value.trim();
+      copy(mine || c.good.replace(/\*\*/g, ''));
+    } else if (b.dataset.act === 'ok') {
+      const l = store.get(P.id + ':ok', {}); if (l[i]) delete l[i]; else l[i] = 1; store.set(P.id + ':ok', l);
+      draw();
+    }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.matches('textarea')) store.set(P.id + ':m' + e.target.dataset.i, e.target.value);
+    if (e.target.matches('.chk input')) store.set(P.id + ':c' + e.target.dataset.j, e.target.checked);
+  });
+  window.addEventListener('hashchange', () => { P = pieces.find(p => '#' + p.id === location.hash) || pieces[0]; opened.clear(); draw(); scrollTo(0, 0); });
+  draw();
+}
+</script>
+</body>
+</html>
