@@ -230,4 +230,5 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
 .norail .asks .q p{font-size:23px}.norail .asks .q small{font-size:16px}
 .norail table.t{font-size:18px}.norail table.t thead th{font-size:15px}.norail table.t th,.norail table.t td{padding:14px 18px}
 .norail table.t.sm7 td{font-size:17px;padding:11px 16px}
+.norail table.t.sm7.tight td{padding:8px 16px}
 .norail .seven .g{padding:18px 20px;justify-content:center}.norail .seven .g h4{font-size:21px}.norail .seven .g p{font-size:15.5px}

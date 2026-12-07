@@ -1,5 +1,6 @@
 /* 🎤 <b>변액과 비과세, 그리고 큰 계약 — 하나로 묶은 90분 강의 45장</b>
    판 X766 · 사장님 말씀 2026-12-07 「이걸 하나로 강의하고 싶어」 → (세 꼴 중) 「90분 · 45장」
+   판 X773 · 같은 날 「자 완전 쉬운버전과 말투로 바꿔줘 디테일은 놓치지 않되」 → [7] 쉬운 말
    ★ 장 본문은 변액확신_40장.html · 비과세_고액계약_20장.html 의 장을 <b>그대로</b> 엮었습니다. 바꾼 것은
      목차 이름(data-part) · 장 번호(kick 머리) · 대본 시각 · 장을 가리키는 번호뿐 — 새로 쓴 장은 표지 · 풀이표 · 한 장 정리 셋.
      그래서 원본을 고치고 강의를 다시 엮지 않으면 이 자가 웁니다 — 같은 장이 두 벌로 갈라지지 않게 (5번).
@@ -12,6 +13,7 @@
      [4] 새 장 셋 — 풀이표(환급률 · 유지율 · 사업비 · 좌수 · 보험차익 · 최초납입일 · 계약자 1명당) · 한 장 정리의 출처 줄 · 「요건 충족 시」 · 「심사 결과에 따릅니다」 · 세금 숫자 0 · 「~니다」 말끝 0
      [5] 한 곳 — 그림 · data-logic 이 core 에 · 엔진을 다시 만들지 않는다 · 발표자 창 이름이 안 겹친다 · PPT 꼴
      [6] 바깥 0 — 서버 · 저장 0 · tnum 0 · noindex · 골드 옷 · 실명 0
+     [7] 쉬운 말 — 풀이표 밖에서 어려운 말은 괄호 안에서만(쉬운 말 옆 「(정식 이름)」) · tf* 그림 글에도 · 풀이표 아홉 줄
    되돌려 볼 때: LC_FILE · LC_VB · LC_TF 로 다른 파일을 물립니다 */
 const fs = require('fs');
 const D = 'app/재무설계/';
@@ -87,6 +89,18 @@ is(!/fetch\(|XMLHttpRequest|supabase|localStorage|sessionStorage|indexedDB/.test
 is(!/tnum/.test(lc), 'tnum 0 (4-1번)');
 is(/<meta name="robots" content="noindex/.test(lc) && /data-skin="gold"/.test(lc) && /data-theme="light"/.test(lc), 'noindex · 골드 옷 · 밝은 바탕');
 is(!/[김이박최정강조윤장임][가-힣]{2}\s*(고객|님)/.test(txt(lc).replace(/홍길동/g, '')), '고객 실명 0');
+
+console.log('[7] 쉬운 말');
+/* 정식 이름은 지우지 않는다 — 세무사 앞에서 쓸 말이라 괄호 안에 남긴다(디테일). 괄호 밖 · 출처 줄 밖 · 풀이표 밖에 맨몸으로 서면 운다 */
+const HARD = ['원천징수', '누진', '판매의 질', '분자', '일반형', '금융소득', '소득월액', '지역가입자', '이자소득', '공시이율', '운용과', '적합성', 'PB', '증액', '선납'];
+const bare = []; secs.forEach((s, i) => { if (from(s) === 'N:intro') return;
+  const t = txt(s.replace(/<p class="src">[\s\S]*?<\/p>/g, '')).replace(/\([^()]*\)/g, ' ');
+  HARD.forEach(w => { if (t.indexOf(w) >= 0) bare.push((i + 1) + '장 ' + w); }); });
+is(!bare.length, '어려운 말 ' + HARD.length + '개가 괄호 밖에 맨몸으로 0' + (bare.length ? ' — ' + bare.slice(0, 6).join(' / ') : ''));
+const tfStr = ['tfRoot', 'tfDoors', 'tfClock', 'tfTop', 'tfSteps', 'tfSplit'].map(k => { const i = core.indexOf("put('" + k + "'"), j = core.lastIndexOf('(function(){', i); return i > 0 && j >= 0 ? (core.slice(j, i).replace(/\/\*[\s\S]*?\*\//g, '').match(/'[^']*'/g) || []).join(' ') : '∅'; }).join(' ');
+const figBare = HARD.filter(w => tfStr.replace(/\([^()]*\)/g, ' ').indexOf(w) >= 0);
+is(tfStr.indexOf('∅') < 0 && !figBare.length, 'tf* 그림 글에도 맨몸 어려운 말 0' + (figBare.length ? ' — ' + figBare.join(' / ') : ''));
+is((N('intro').match(/<tr><td>/g) || []).length >= 9 && /<td>비과세 · 요건 충족 시/.test(N('intro')) && /<td>종합과세 · 피부양자/.test(N('intro')), '풀이표 아홉 줄 — 비과세 · 요건 충족 시 · 종합과세 · 피부양자까지');
 
 console.log(bad ? '\n✗ ' + bad + '곳' : '\n✓ 90분 강의 45장 — 모두 통과');
 process.exit(bad ? 1 : 0);
