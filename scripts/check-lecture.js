@@ -1,6 +1,7 @@
 /* 🎤 <b>변액과 비과세, 그리고 큰 계약 — 하나로 묶은 90분 강의 45장</b>
    판 X766 · 사장님 말씀 2026-12-07 「이걸 하나로 강의하고 싶어」 → (세 꼴 중) 「90분 · 45장」
    판 X773 · 같은 날 「자 완전 쉬운버전과 말투로 바꿔줘 디테일은 놓치지 않되」 → [7] 쉬운 말
+          · 이어서 「토스테마로 정말 이해하기 쉽게 만들어 이제」 → 토스 블루로 열림 · [8] 장마다 「💡 한 줄로」
    ★ 장 본문은 변액확신_40장.html · 비과세_고액계약_20장.html 의 장을 <b>그대로</b> 엮었습니다. 바꾼 것은
      목차 이름(data-part) · 장 번호(kick 머리) · 대본 시각 · 장을 가리키는 번호뿐 — 새로 쓴 장은 표지 · 풀이표 · 한 장 정리 셋.
      그래서 원본을 고치고 강의를 다시 엮지 않으면 이 자가 웁니다 — 같은 장이 두 벌로 갈라지지 않게 (5번).
@@ -14,6 +15,7 @@
      [5] 한 곳 — 그림 · data-logic 이 core 에 · 엔진을 다시 만들지 않는다 · 발표자 창 이름이 안 겹친다 · PPT 꼴
      [6] 바깥 0 — 서버 · 저장 0 · tnum 0 · noindex · 골드 옷 · 실명 0
      [7] 쉬운 말 — 풀이표 밖에서 어려운 말은 괄호 안에서만(쉬운 말 옆 「(정식 이름)」) · tf* 그림 글에도 · 풀이표 아홉 줄
+     [8] 토스 · 한 줄로 — 토스 블루(SKINS.blue)로 열린다 · 옷은 finacad-deck.css 한 곳 · 원본에서 온 장마다 「💡 한 줄로」 꼭 하나 · 짧게 · 해요체 · 세금 숫자 0 · 단정 말 0
    되돌려 볼 때: LC_FILE · LC_VB · LC_TF 로 다른 파일을 물립니다 */
 const fs = require('fs');
 const D = 'app/재무설계/';
@@ -43,7 +45,7 @@ is(parts.length === 8 && used.every(u => parts.indexOf(u) >= 0) && parts.every(p
 
 console.log('[2] 원본과 한 벌');
 /* 견줄 때 지우는 것 — 목차 이름 · 장 번호 · 대본 시각 · 장을 가리키는 번호(「Ⅴ-5의」 · 「Ⅴ에서」 같은 것) */
-const norm = s => txt(s.replace(/ data-from="[^"]*"/, '').replace(/data-part="[^"]*"/, '').replace(/<div class="kick">(?:[ⅠⅡⅢⅣⅤⅥⅦ]-\d+ · )?/, '<div class="kick">')
+const norm = s => txt(s.replace(/<p class="tk">[\s\S]*?<\/p>/, '').replace(/ data-from="[^"]*"/, '').replace(/data-part="[^"]*"/, '').replace(/<div class="kick">(?:[ⅠⅡⅢⅣⅤⅥⅦ]-\d+ · )?/, '<div class="kick">')
   .replace(/\[\d+:\d\d · \d+분\]/, '')).replace(new RegExp(RN + '-\\d+', 'g'), '§').replace(new RegExp(RN + '(?=의|에서|로|에)', 'g'), '§').replace(/§ 다섯 걸음의 첫 걸음|§의 첫 걸음/, '§첫걸음');
 const diff = [], fromBad = [];
 secs.forEach((s, i) => { const f = from(s); const m = f.match(/^(vb|tf):(\d+)$/);
@@ -87,7 +89,7 @@ is(/chan:'apex-lecture-90'/.test(lc) && /win:'apexLecPv'/.test(lc) && /rail:fals
 console.log('[6] 바깥 0');
 is(!/fetch\(|XMLHttpRequest|supabase|localStorage|sessionStorage|indexedDB/.test(lc), '서버 · 저장 0');
 is(!/tnum/.test(lc), 'tnum 0 (4-1번)');
-is(/<meta name="robots" content="noindex/.test(lc) && /data-skin="gold"/.test(lc) && /data-theme="light"/.test(lc), 'noindex · 골드 옷 · 밝은 바탕');
+is(/<meta name="robots" content="noindex/.test(lc) && /<html[^>]*data-skin="blue"/.test(lc) && /data-theme="light"/.test(lc), 'noindex · 토스 블루로 열림 · 밝은 바탕');
 is(!/[김이박최정강조윤장임][가-힣]{2}\s*(고객|님)/.test(txt(lc).replace(/홍길동/g, '')), '고객 실명 0');
 
 console.log('[7] 쉬운 말');
@@ -101,6 +103,19 @@ const tfStr = ['tfRoot', 'tfDoors', 'tfClock', 'tfTop', 'tfSteps', 'tfSplit'].ma
 const figBare = HARD.filter(w => tfStr.replace(/\([^()]*\)/g, ' ').indexOf(w) >= 0);
 is(tfStr.indexOf('∅') < 0 && !figBare.length, 'tf* 그림 글에도 맨몸 어려운 말 0' + (figBare.length ? ' — ' + figBare.join(' / ') : ''));
 is((N('intro').match(/<tr><td>/g) || []).length >= 9 && /<td>비과세 · 요건 충족 시/.test(N('intro')) && /<td>종합과세 · 피부양자/.test(N('intro')), '풀이표 아홉 줄 — 비과세 · 요건 충족 시 · 종합과세 · 피부양자까지');
+
+console.log('[8] 토스 · 한 줄로');
+const dcss = rd(D + 'finacad-deck.css');
+is(/html\.norail\[data-skin="blue"\] \.kick\{/.test(dcss) && /html\.norail\[data-skin="blue"\] \.cal\.key:before\{content:'핵심'\}/.test(dcss) && /^\.tk\{/m.test(dcss) && !/<style>[^<]*\.tk\{/.test(lc), '토스 옷 · 한 줄로 모양은 finacad-deck.css 한 곳 (덱 안에 다시 두지 않는다)');
+const tkBad = [], tkAll = [];
+secs.forEach((s, i) => { const n = (s.match(/<p class="tk">/g) || []).length, isNew = /^N:/.test(from(s));
+  if (isNew ? n !== 0 : n !== 1) { tkBad.push((i + 1) + '장 ' + n + '개'); return; }
+  if (!n) return; const t = txt((s.match(/<p class="tk">([\s\S]*?)<\/p>/) || [])[1] || '').replace(/^💡 한 줄로\s*/, ''); tkAll.push(t);
+  if (t.length < 8 || t.length > 48) tkBad.push((i + 1) + '장 길이 ' + t.length);
+  if (/[가-힣]+니다|무조건|원금 보장|비과세 상품이에요|세금 없어요/.test(t)) tkBad.push((i + 1) + '장 말');
+  if (TX.test(t)) tkBad.push((i + 1) + '장 세금 숫자'); });
+is(!tkBad.length && tkAll.length === 45 - newN, '원본에서 온 ' + tkAll.length + '장마다 「💡 한 줄로」 꼭 하나 — 48자 안 · 해요체 · 단정 말 0 · 세금 숫자 0 · 새 장 셋엔 없음' + (tkBad.length ? ' — ' + tkBad.slice(0, 5).join(' / ') : ''));
+is(new Set(tkAll).size === tkAll.length, '한 줄로가 서로 겹치지 않는다(장마다 제 말)');
 
 console.log(bad ? '\n✗ ' + bad + '곳' : '\n✓ 90분 강의 45장 — 모두 통과');
 process.exit(bad ? 1 : 0);

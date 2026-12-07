@@ -232,3 +232,22 @@ html:not([data-skin="blue"]) .chip.g{background:var(--card);color:var(--ink2)}
 .norail table.t.sm7 td{font-size:17px;padding:11px 16px}
 .norail table.t.sm7.tight td{padding:8px 16px}
 .norail .seven .g{padding:18px 20px;justify-content:center}.norail .seven .g h4{font-size:21px}.norail .seven .g p{font-size:15.5px}
+/* ══ 판 X773 · 토스 옷 — 사장님 말씀 2026-12-07 「토스테마로 정말 이해하기 쉽게 만들어」
+   PPT 꼴(.norail)에서 블루 옷(data-skin="blue")을 고르면 토스처럼 섭니다 — 색은 SKINS.blue 한 곳의 값(var)만 씁니다 (5번).
+   파란 알약 머리 · 큰 굵은 제목 · 그림자 없는 흰 칸 · 둥근 표 · 한국말 꼬리표 · 아래 띠도 파랑 ══ */
+html.norail[data-skin="blue"] .kick{display:inline-block;align-self:flex-start;background:var(--ac-l);color:var(--ac-d);padding:5px 12px;border-radius:999px;font-size:14px;letter-spacing:0}
+html.norail[data-skin="blue"] h2{font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:10px}
+html.norail[data-skin="blue"] .card,html.norail[data-skin="blue"] .vis,html.norail[data-skin="blue"] table.t{border-radius:24px;box-shadow:0 2px 14px rgba(0,27,55,.05);border:0}
+html.norail[data-skin="blue"] table.t{overflow:hidden}
+html.norail[data-skin="blue"] table.t thead th{background:var(--paper);color:var(--ink2)}
+html.norail[data-skin="blue"] .body>.card.col{justify-content:flex-start}
+html.norail[data-skin="blue"] .cal{border-radius:20px;padding:14px 22px;font-size:18.5px}
+html.norail[data-skin="blue"] .cal.key:before{content:'핵심'}html.norail[data-skin="blue"] .cal.warn:before{content:'꼭 확인'}html.norail[data-skin="blue"] .cal.tip:before{content:'이렇게 해요'}
+html.norail[data-skin="blue"] .cal:before{font-size:13px;opacity:.85}
+html[data-skin="blue"] .ppf b{color:var(--ac-d)}
+html[data-skin="blue"] .ppf i{background:var(--ac)}
+/* 「💡 한 줄로」 — 장마다 핵심 한 줄 (90분 강의가 엮을 때 넣습니다 · 어느 옷에서도 섭니다) */
+.tk{flex:none;align-self:flex-start;margin:8px 0 2px;padding:9px 18px;border-radius:14px;background:var(--ac-l);color:var(--ac-dd);font-size:19px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
+.tk b{color:var(--ac-d);margin-right:8px;font-weight:900}
+html.norail[data-skin="blue"] table.t th,html.norail[data-skin="blue"] table.t td{padding:11px 18px}
+html.norail[data-skin="blue"] .body>.card.col[style*="text-align:center"]{justify-content:center}

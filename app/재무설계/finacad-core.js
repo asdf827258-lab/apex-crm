@@ -257,7 +257,7 @@
          '#F04452':'#B23B3B','#D22030':'#8E2A2A','#F8A3AB':'#DDA5A5','#FFEEEE':'#F7ECEC',
          '#FE9800':'#B7862F','#A35400':'#7E5A1A','#FFF3E0':'#F6EFE2',
          '#F2F4F6':'#F4F3EF','#E5E8EB':'#E3E0D9','#B0B8C1':'#B9B5AD','#D1D6DB':'#D9D6CF','#191F28':'#1C1C1E','#333D4B':'#3A3A3C','#4E5968':'#55534E','#5F6B7A':'#66635D','#8B95A1':'#8E8B84'}},
-    blue:{nm:'아카데미 블루 (원본)',dot:'#3182F6',
+    blue:{nm:'토스 블루 (원본)',dot:'#3182F6',
       v:{ac:'#3182F6','ac-d':'#1B64DA','ac-dd':'#1957B8','ac-l':'#E8F3FF','ac-ll':'#F4F9FF','ac-m':'#B8D6FF',hi:'#FFC043','hi-d':'#A35A00','hi-l':'#FFF8E6',
          kick:'#1B64DA',paper:'#F2F4F6',card:'#FFFFFF',ink:'#191F28',ink2:'#4E5968',ink3:'#8B95A1',ink4:'#B0B8C1',line:'#E5E8EB',line2:'#F2F4F6',
          ok:'#02A678','ok-l':'#E7F9F2',warn:'#FF8A00','warn-l':'#FFF4E6',red:'#F04452','red-l':'#FFEFF0',bg:'#DFE3E8',
