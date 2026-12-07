@@ -240,25 +240,29 @@
       '.hv2 .c6m-f{margin-top:8px;font-size:14px;color:var(--ink)}.hv2 .c6m-f b{color:var(--blue)}',
       '.hv2 .c6m-n{display:block;margin-top:6px;font-size:12px;color:var(--sub2);line-height:1.45}',
       /* 🎯 판 X768 — 오늘 권유(.c6r) · 지금 이분 600클럽 줄(.c6x) · 권유 밖 ＋ −(.c6e) */
-      '.hv2 .c6r{margin:10px 0 0;background:#fff;border-radius:14px;padding:12px 14px}',
-      '.hv2 .c6r-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hv2 .c6r-h b{font-size:16px;font-weight:800}.hv2 .c6r-h span{margin-left:auto;font-size:13px;color:var(--sub2);font-weight:700}.hv2 .c6r-h em{font-style:normal;color:var(--blue)}',
-      '.hv2 .c6r-q{font-size:13px;color:var(--sub);margin:2px 0 4px}.hv2 .c6r-q b{color:var(--ink)}',
-      '.hv2 .c6r-i{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line2);padding:6px 0}',
-      '.hv2 .c6r-n{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:2px 0;min-height:44px}',
+      /* 🏆 판 X772 — 「고객관리 [600클럽]」 머리 줄 + 펴면 오늘 권유(한 틀: 그림 36 · 글 15/12.5 · 단추 폭 76 · 줄 높이 60) */
+      '.hv2 .cms.c6f .cms-b .mis-c{background:#fff;font-size:19px}.hv2 .cms.c6f.done .cms-b .mis-c{background:var(--green);color:#fff}',
+      '.hv2 .cms.c6f .mis-t b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .cms .c6f-s{color:var(--blue);font-weight:700;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.4;margin-top:2px}',
+      '.hv2 .c6f-ar{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--blue);background:#fff;border-radius:50%}.hv2 .cms.open .c6f-ar{background:var(--blue);color:#fff}',
+      '.hv2 .c6r{margin:0 10px 10px;background:#fff;border-radius:14px;padding:0 12px 12px}',
+      '.hv2 .c6r-q{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13px;font-weight:600;color:var(--sub);border-bottom:1px solid var(--line2)}.hv2 .c6r-q b{color:var(--ink);font-weight:800}.hv2 .c6r-q i{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--sub3);white-space:nowrap}',
+      '.hv2 .c6r-i{display:flex;align-items:center;gap:10px;min-height:60px;border-top:1px solid var(--line2)}.hv2 .c6r-q+.c6r-i{border-top:0}',
+      '.hv2 .c6r-n{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:0;min-height:44px;color:inherit}',
       '.hv2 .c6r-n .ic{flex:none;width:36px;height:36px;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;font-size:18px}',
-      '.hv2 .c6r-n .tx{min-width:0;display:flex;flex-direction:column}.hv2 .c6r-n b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .c6r-n b em{font-style:normal;color:var(--blue);margin-left:2px}',
-      '.hv2 .c6r-n small{font-size:12.5px;color:var(--sub2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.hv2 .c6r-n .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+      '.hv2 .c6r-n b{display:flex;gap:5px;min-width:0;font-size:15px;font-weight:800;color:var(--ink);line-height:1.3}.hv2 .c6r-n b span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .c6r-n b em{flex:none;font-style:normal;color:var(--blue)}',
+      '.hv2 .c6r-n small{font-size:12.5px;line-height:1.3;color:var(--sub2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.hv2 .c6r-i.done .ic{background:var(--blue);color:#fff}.hv2 .c6r-i.done .c6r-n b{color:var(--sub3)}.hv2 .c6r-i.carry .ic{background:#FFF0F0}.hv2 .c6r-i.carry small{color:#E42939}',
-      '.hv2 .c6r-b{flex:none;min-height:40px;border-radius:10px;padding:0 12px;font-size:14px;font-weight:800;background:var(--blue-l);color:var(--blue)}.hv2 .c6r-b.on{background:var(--blue);color:#fff}',
-      '.hv2 .c6r-ok{flex:none;font-size:13px;font-weight:800;color:#fff;background:#191F28;border-radius:10px;padding:8px 10px}',
-      '.hv2 .c6r-ta{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px 46px}.hv2 .c6r-ta button{min-height:36px;font-size:14px;font-weight:700;border-radius:999px;padding:0 11px;background:#F2F4F6;color:var(--ink)}',
+      '.hv2 .c6r-i.opt .ic{background:#F3EEFF}.hv2 .c6r-i.opt .c6r-n b em{color:#6B3FD4}',
+      '.hv2 .c6r-b{flex:none;width:76px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;padding:0;font-size:14px;font-weight:800;background:var(--blue-l);color:var(--blue);white-space:nowrap}.hv2 .c6r-b.on{background:var(--blue);color:#fff}',
+      '.hv2 .c6r-ok{flex:none;width:76px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;background:#191F28;border-radius:10px;white-space:nowrap}',
+      '.hv2 .c6r-ta{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 46px;margin-top:-6px}.hv2 .c6r-ta button{min-height:34px;font-size:13.5px;font-weight:700;border-radius:999px;padding:0 12px;background:#F2F4F6;color:var(--ink)}',
       '.hv2 .c6r-ta button.ok{background:var(--blue);color:#fff}.hv2 .c6r-ta button.cr{background:#FFF0F0;color:#E42939}',
-      '.hv2 .c6r-o{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:4px;background:#F7F9FC;border-radius:12px;padding:0 12px;font-size:14px;font-weight:700;color:var(--sub)}.hv2 .c6r-o b{color:#6B3FD4}',
-      '.hv2 .c6r-x{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:6px;background:#F5F1FF;border-radius:12px;padding:0 12px;font-size:14px;font-weight:800;color:#6B3FD4}',
+      '.hv2 .c6r-x{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:4px;background:#F5F1FF;border-radius:12px;padding:0 12px;font-size:14px;font-weight:800;color:#6B3FD4}',
       '.hv2 .c6x{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;background:#F4F8FF;border-radius:14px;padding:8px 10px}.hv2 .c6x.done{background:#F2F4F6}',
       '.hv2 .c6x-e{flex:none;width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}.hv2 .c6x-t{flex:1;min-width:0;display:flex;flex-direction:column}',
       '.hv2 .c6x-t b{font-size:16px;font-weight:800}.hv2 .c6x-t b em{font-style:normal;color:var(--blue)}.hv2 .c6x-t small{font-size:13px;color:var(--sub2);font-weight:600;line-height:1.35}.hv2 .c6x-l{flex-basis:100%;font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:-2px}',
-      '.hv2 .c6x-b{flex:none;min-height:44px;border-radius:12px;padding:0 14px;font-size:14px;white-space:nowrap;font-weight:800;background:var(--blue);color:#fff}.hv2 .c6x-b.on{background:#191F28}',
+      '.hv2 .c6x-b{flex:none;min-height:44px;border-radius:12px;min-width:76px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:14px;white-space:nowrap;font-weight:800;background:var(--blue);color:#fff}.hv2 .c6x-b.on{background:#191F28}',
       '.hv2 .c6x-ok{flex:none;font-size:13px;font-weight:800;color:#fff;background:#191F28;border-radius:10px;padding:8px 10px}',
       '#hv2Sheet .c6e{margin-top:10px}#hv2Sheet .c6e-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #F2F4F6}#hv2Sheet .c6e-r>span{flex:1;font-size:16px;font-weight:800}#hv2Sheet .c6e-r small{font-size:13px;color:#8B95A1;margin-left:4px}',
       '#hv2Sheet .c6e-r button{width:44px;height:44px;border-radius:12px;font-size:22px;font-weight:800;background:#F2F4F6;color:#6B7684}#hv2Sheet .c6e-r button.p{background:#EAF1FF;color:#1A56DB}#hv2Sheet .c6e-r b{width:28px;text-align:center;font-size:18px}',
@@ -1492,16 +1496,34 @@
      ★ 📞 미션 줄 자리에 <b>큰 단추 하나</b> + 바로 밑에 「지금 이분」 카드(늘 펴 둠) — 단추를 누르면 첫 카드로 갑니다.
      ★ 카드 · 단추 · 저장은 <b>있던 그대로</b>(railHtml · cardHtml) — 자리만 합쳤습니다. 끝났나 = 체크판 d4 · d5 그대로. */
   var CMS_ON = true;   /* 늘 펴 둠 — 사장님 말씀 (2026-12-02) 「우선은 다 펼쳐놔줘」 · 단추는 첫 카드로 데려감 */
+  /* 🏆 판 X772 — 사장님 말씀 (2026-12-07) 「고객관리 시작에서 고객관리[600클럽] 해서 접어두고 오늘 권유 이게 600클럽 상황에 맞게 띄어줘
+     밑에 오늘권유 칸은 없애고, 그리고 각 자간들 맞춰서 정리해줘」.
+     ★ 머리 줄 = 「🏆 고객관리 [600클럽]」 + 오늘 점수 한 줄 · 누르면 그 밑에 오늘 권유가 펴짐(처음엔 접힘 · 이 화면 동안만 기억 · 저장 없음).
+     ★ 「지금 이분」 밑에 따로 서던 🎯 오늘 권유 칸은 걷음 — 같은 목록이 머리 줄 안으로 들어감(c6RecHtml 하나).
+     ★ 600클럽을 못 읽는 판에선 예전 「▶ 고객관리 시작」 그대로(길 안 지움). */
+  var C6_OPEN = false;
   function cmsHtml(m, st, L, on) {
     var n = (T(function () { return misItems(m); }, []) || []).length;
     var say = st.done ? null : T(function () { return misSay(m); }, null);
     var gq = st.done ? [] : (T(function () { return misGap(m); }, []) || []);
+    var D = T(function () { return c6Data(); }, null), P = D ? T(function () { return c6Plan(); }, null) : null;
+    if (D && P) {
+      var sub = D.p >= D.goal ? '오늘 ' + D.goal + 'P 달성 🎉 · 지금 ' + D.p + 'P' : '오늘 ' + D.p + ' / ' + D.goal + 'P · ' + D.R.map(function (r) { return r.t; }).join(' · ');
+      return '<div class="cms c6f' + (on ? ' on' : '') + (st.done ? ' done' : '') + (C6_OPEN ? ' open' : '') + '">' +
+        '<button type="button" class="mis-r cms-b" onclick="HOME_V2.c6Fold()" aria-expanded="' + (C6_OPEN ? 'true' : 'false') + '"><span class="mis-c">' + (st.done ? '✓' : '🏆') + '</span>' +
+        '<span class="mis-t"><b>고객관리 [600클럽]</b><small class="c6f-s">' + E(st.done ? '오늘 고객관리 끝 👏 · ' + D.p + ' / ' + D.goal + 'P' : sub) + '</small>' +
+        (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' +
+        (n ? '<span class="mis-n">' + n + '분</span>' : '') + '<span class="c6f-ar">' + (C6_OPEN ? '⌃' : '⌄') + '</span></button>' +
+        (C6_OPEN ? T(function () { return c6RecHtml(); }, '') : '') +
+        (on ? '<div class="mis-now">' + railHtml(L) + T(function () { return c6PoolHtml(MIS_PL); }, '') + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 ' + (MIS_PL && MIS_PL.ext ? '오늘 차례 ' : '오늘 걸 분 ') + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
+        '</div>';
+    }
     return '<div class="cms' + (on ? ' on' : '') + (st.done ? ' done' : '') + '">' +
       '<button type="button" class="mis-r cms-b" onclick="HOME_V2.cmStart()"><span class="mis-c">' + (st.done ? '✓' : '▶') + '</span>' +
       '<span class="mis-t"><b>' + E(m.t) + '</b>' + (say && say.t ? '<small class="mis-j">🤖 ' + E(say.t) + '</small>' : '<small>' + E(st.done ? '오늘 고객관리 끝 👏' : '전화 → 안 받으시면 카톡') + '</small>') +
       (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' +
       (n ? '<span class="mis-n">' + n + '분</span>' : '') + '<span class="ar">›</span></button>' +
-      (on ? '<div class="mis-now">' + railHtml(L) + T(function () { return c6RecHtml(); }, '') + T(function () { return c6PoolHtml(MIS_PL); }, '') + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 ' + (MIS_PL && MIS_PL.ext ? '오늘 차례 ' : '오늘 걸 분 ') + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
+      (on ? '<div class="mis-now">' + railHtml(L) + T(function () { return c6PoolHtml(MIS_PL); }, '') + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 ' + (MIS_PL && MIS_PL.ext ? '오늘 차례 ' : '오늘 걸 분 ') + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
       '</div>';
   }
   function cmOpen() { if (!CMS_ON) { CMS_ON = true; paint(); } }
@@ -3658,13 +3680,13 @@
     return '<div class="c6x' + (st ? ' done' : '') + '" data-k="' + E(x.key) + '"><i class="c6x-l">🏆 600클럽' + E(tag) + '</i><span class="c6x-e">' + A.e + '</span><div class="c6x-t"><b>' + E(A.t) + ' <em>' + A.p + 'P</em></b>' +
       (A.how ? '<small>' + E(A.how) + '</small>' : '') + '</div>' + btn + '</div>';
   }
-  /* 🎯 오늘 권유 — 한 분에 하나씩 (▶ 고객관리 시작 밑 · 「지금 이분」 위). 이름을 누르면 그분 「지금 이분」 카드로 */
+  /* 🎯 오늘 권유 — 한 분에 하나씩. 판 X772 부터 「🏆 고객관리 [600클럽]」 머리 줄을 펴면 그 밑에 섬. 이름을 누르면 그분 「지금 이분」 카드로.
+     줄마다 같은 틀 — 그림 36 · 이름 · 활동 · 점수 한 줄 · 어떻게 한 줄 · 오른쪽 단추 폭 76 (사장님 말씀 「각 자간들 맞춰서」) */
   function c6RecHtml() {
     var P = T(function () { return c6Plan(); }, null); if (!P) return '';
     var non = P.items.filter(function (it) { return it.a !== 'ta' && !it.opt; }), ta = P.items.filter(function (it) { return it.a === 'ta'; }), op = P.items.filter(function (it) { return it.opt; })[0];
-    var ok = P.items.filter(function (it) { return it.st && !it.opt; }).length, tot = non.length + ta.length;
-    if (!tot && !P.sns && !op) return '';
-    var sns = !!(T(function () { return g.hmMsCk(); }, {}) || {}).d10, sum = 0;
+    if (!non.length && !ta.length && !P.sns && !op) return '';
+    var sns = !!(T(function () { return g.hmMsCk(); }, {}) || {}).d10, sum = 0, tot = non.length + ta.length, ok = P.items.filter(function (it) { return it.st && !it.opt; }).length;
     non.forEach(function (it) { sum += C6_ACT[it.a].p; });
     var go = function (it) { return 'HOME_V2.c6Go(\'' + Q(it.key) + '\',\'' + Q(it.id) + '\')'; };
     var btn = function (it) {
@@ -3672,20 +3694,23 @@
       if (it.st === 'rec' || it.st === 'fin') return '<span class="c6r-ok">✓ ' + (it.st === 'rec' ? '기록' : '끝냄') + '</span>';
       return '<button type="button" class="c6r-b' + (it.st === 'man' ? ' on' : '') + '" onclick="HOME_V2.c6Did(\'' + Q(it.key) + '\')">' + (it.st === 'man' ? '✓ 했어요' : '했어요') + '</button>';
     };
-    var row = function (it) {
+    var line = function (cls, on, ic, b, p, sm, right) {
+      return '<div class="c6r-i' + cls + '"><' + (on ? 'button type="button" class="c6r-n" onclick="' + on + '"' : 'div class="c6r-n"') + '><span class="ic">' + ic + '</span>' +
+        '<span class="tx"><b><span>' + b + '</span><em>' + p + '</em></b><small>' + sm + '</small></span></' + (on ? 'button' : 'div') + '>' + (right || '') + '</div>';
+    };
+    var row = function (it, tag) {
       var A = C6_ACT[it.a];
-      return '<div class="c6r-i' + (it.st ? ' done' : '') + (it.c ? ' carry' : '') + '"><button type="button" class="c6r-n" onclick="' + go(it) + '"><span class="ic">' + A.e + '</span>' +
-        '<span class="tx"><b>' + E(nameOf({ t: it.t })) + '님 · ' + E(A.t) + ' <em>' + (it.st ? '+' : '') + A.p + 'P</em></b><small>' + E((it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + A.how) + '</small></span></button>' + btn(it) + '</div>';
+      return line((it.st ? ' done' : '') + (it.c ? ' carry' : '') + (it.opt ? ' opt' : ''), go(it), A.e, E(nameOf({ t: it.t })) + '님 · ' + E(A.t), (it.st ? '+' : '') + A.p + 'P',
+        E(tag || (it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + A.how), btn(it));
     };
     var taOk = ta.filter(function (it) { return it.st; }).length, calls = misCalls() || 0;
-    var h = '<div class="c6r"><div class="c6r-h"><b>🎯 오늘 권유 — 한 분에 하나씩</b><span>' + E(P.at) + ' 고정' + (ok ? ' · <em>' + ok + ' / ' + tot + ' ✓</em>' : '') + '</span></div>' +
-      '<div class="c6r-q">' + (non.length ? non.length + '분 ' + sum + 'P + ' : '') + (P.sns ? 'SNS 5P + ' : '') + 'TA ' + P.tc + '통 = <b>' + (sum + (P.sns ? 5 : 0) + P.tc) + 'P</b>' + (P.me ? ' · 이름을 누르면 「지금 이분」 그 카드' : '') + '</div>' +
-      non.map(row).join('');
-    if (P.sns) h += '<div class="c6r-i' + (sns ? ' done' : '') + '"><button type="button" class="c6r-n" onclick="HOME_V2.mis(4)"><span class="ic">📣</span><span class="tx"><b>SNS 1건 <em>' + (sns ? '+' : '') + '5P</em></b><small>오늘 올리는 날 · 체크판 SNS ✓ 하면 저절로</small></span></button>' + (sns ? '<span class="c6r-ok">✓ 체크판</span>' : '') + '</div>';
-    if (P.tc) h += '<div class="c6r-i' + (taOk >= ta.length && ta.length ? ' done' : '') + '"><div class="c6r-n"><span class="ic">📞</span><span class="tx"><b>TA 전화 ' + P.tc + '통 <em>' + P.tc + 'P</em></b><small>오늘 건 통화 ' + calls + '통 · 통화 기록 · 결과 단추로 저절로 셈</small></span></div></div>' +
+    var h = '<div class="c6r"><div class="c6r-q"><span><b>' + (sum + (P.sns ? 5 : 0) + P.tc) + 'P</b> = ' + [non.length ? '권유 ' + sum : '', P.sns ? 'SNS 5' : '', 'TA ' + P.tc].filter(Boolean).join(' · ') + '</span><i>' + E(P.at) + ' 고정' + (ok ? ' · ' + ok + ' / ' + tot + ' ✓' : '') + '</i></div>' +
+      non.map(function (it) { return row(it); }).join('');
+    if (P.sns) h += line(sns ? ' done' : '', 'HOME_V2.mis(4)', '📣', 'SNS 1건', (sns ? '+' : '') + '5P', '오늘 올리는 날 · 체크판 SNS ✓ 하면 저절로', sns ? '<span class="c6r-ok">✓ 체크판</span>' : '');
+    if (P.tc) h += line(taOk >= ta.length && ta.length ? ' done' : '', '', '📞', 'TA 전화 ' + P.tc + '통', P.tc + 'P', '오늘 건 통화 ' + calls + '통 · 통화 기록으로 저절로 셈', '') +
       (ta.length ? '<div class="c6r-ta">' + ta.map(function (it) { return '<button type="button" class="' + (it.st ? 'ok' : it.c ? 'cr' : '') + '" onclick="' + go(it) + '">' + (it.st ? '✓ ' : '') + E(nameOf({ t: it.t })) + '</button>'; }).join('') + '</div>' : '');
-    if (op) h += '<button type="button" class="c6r-o" onclick="' + go(op) + '"><span>👥 더 하면 — ' + E(nameOf({ t: op.t })) + '님 동행상담(' + E(op.s || 'PC') + ')</span><b>' + (op.st ? '✓ +' : '+') + '10P</b></button>';
-    if (P.me) h += '<button type="button" class="c6r-x" onclick="HOME_V2.c6Ex()">＋ 권유 밖에서 한 것' + (P.ep && C6_XK.some(function (k) { return +P.x[k] > 0; }) ? ' · 더함' : '') + ' <span>›</span></button>';
+    if (op) h += row(op, '👥 더 하면 · ' + (op.s ? op.s + ' · ' : '') + C6_ACT.dong.how);
+    if (P.me) h += '<button type="button" class="c6r-x" onclick="HOME_V2.c6Ex()"><span>＋ 권유 밖에서 한 것' + (P.ep && C6_XK.some(function (k) { return +P.x[k] > 0; }) ? ' · 더함' : '') + '</span><span>›</span></button>';
     return h + '</div>';
   }
   function c6Did(key) {
@@ -3945,7 +3970,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */
