@@ -1,75 +1,103 @@
 /* 오늘의 한 개 — 글(JSON)을 노션 페이지 본문(Notion 마크다운)으로 바꾼다.
+   이 페이지는 <b>올리는 사람용 작업대</b>다 — 영상 · 인스타 캡션 · 유튜브 제목·설명 · 근거를 한 곳에.
 
-   node daily-one/page.js <오늘.json> [릴스 마크다운] [표지 마크다운]
+   node daily-one/page.js <오늘.json> [영상 마크다운] [표지 마크다운]
 
-   릴스·표지 마크다운은 노션에 파일을 올린 뒤 받은 suggested_markdown 을 그대로 넘긴다.
-   비우면 그 자리에 「(릴스 첨부 전)」 이라고 적는다 — 빈 칸을 숨기지 않는다.
+   영상·표지 마크다운은 노션에 파일을 올린 뒤 받은 suggested_markdown 을 그대로 넘긴다.
+   비우면 그 자리에 「(영상 첨부 전)」 이라고 적는다 — 빈 칸을 숨기지 않는다.
 
-   페이지 모양은 매일 같다 (읽는 사람이 어디에 무엇이 있는지 외우게):
-     한 줄 → 릴스 → 언제 → 이렇게(단계) → 고객 앞 한마디 → 꼭 지킬 것 → 어디에 있나 → 릴스 올릴 때      */
+   모양은 매일 같다: 한 줄 → 영상 → 인스타 → 유튜브 → 장면 → 근거(숫자 출처) → 왜 이 주제 → 올리기 전 확인   */
 const fs = require('fs');
 
 const esc = s => String(s == null ? '' : s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, ' ');
+const flat = s => esc(String(s == null ? '' : s).replace(/\*\*/g, '')).replace(/\n/g, ' ');
+const fence = s => String(s == null ? '' : s).replace(/```/g, "'''");
+const tags = a => (a || []).map(h => (h[0] === '#' ? h : '#' + h.replace(/\s+/g, ''))).join(' ');
 
-function build(d, reelMd, coverMd) {
-  const u = d.usage || {};
+function sceneLine(s) {
+  switch (s.type) {
+    case 'hook': return '첫 3초 — ' + flat(s.text);
+    case 'card': return (s.label ? flat(s.label) + ' — ' : '') + flat(s.text);
+    case 'stat': return flat(s.label) + ' — <b>' + flat(s.big) + flat(s.unit) + '</b> · ' + flat(s.text) + ' (출처: ' + flat(s.from) + ')';
+    case 'shot': return '🔒 화면 맛보기 (흐리게 · 한 칸만) — ' + flat(s.title);
+    case 'list': return (s.label ? flat(s.label) + ' — ' : '') + (s.items || []).map(i => flat(i.t)).join(' · ');
+    case 'say': return '고객 앞 한마디 — 「' + flat(s.text) + '」';
+    case 'compare': return '✗ 「' + flat(s.bad) + '」 → ✓ 「' + flat(s.good) + '」';
+    case 'cta': return '마지막 — ' + flat(s.text) + (s.sub ? ' · ' + flat(s.sub) : '');
+    default: return flat(s.text);
+  }
+}
+
+function build(d, videoMd, coverMd) {
+  const y = d.youtube || {};
   const L = [];
+  const hook = (d.scenes || []).find(s => s.type === 'hook') || {};
   L.push('<callout icon="' + (d.icon || '✨') + '" color="blue_bg">');
-  L.push('<b>' + esc(String(d.hook).replace(/\*\*/g, '')).replace(/\n/g, ' ') + '</b>');
+  L.push('<b>' + flat(hook.text || d.title) + '</b>');
   L.push('</callout>');
   L.push('');
-  L.push('## 🎬 오늘의 릴스');
+  L.push('## 🎬 영상 (인스타 릴스 · 유튜브 쇼츠 같은 파일)');
   L.push('');
-  L.push(reelMd || '<span color="gray">(릴스 첨부 전)</span>');
+  L.push(videoMd || '<span color="gray">(영상 첨부 전)</span>');
   L.push('');
   if (coverMd) { L.push(coverMd); L.push(''); }
-  L.push('## 🕐 언제 쓰나요');
+  L.push('소리 없이 만들었습니다 — 음악은 각 앱에서 고르십시오.');
   L.push('');
-  L.push(md(u.when));
-  L.push('');
-  L.push('## ✅ 이렇게 쓰세요');
-  L.push('');
-  (u.how || []).forEach((s, i) => L.push((i + 1) + '. ' + md(s)));
-  L.push('');
-  L.push('## 💬 고객 앞에서는 이렇게');
-  L.push('');
-  (u.talk || []).forEach(s => { L.push('<quote>'); L.push(md(s)); L.push('</quote>'); L.push(''); });
-  L.push('## ⚠️ 꼭 지킬 것');
-  L.push('');
-  L.push('<callout icon="⚠️" color="yellow_bg">');
-  L.push(md(u.caution || d.caution));
-  L.push('</callout>');
-  L.push('');
-  L.push('## 📍 어디에 있나요');
-  L.push('');
-  L.push('- 앱에서: ' + md(u.where || d.title));
-  L.push('- 근거: `' + String(d.source).replace(/`/g, "'") + '`');
-  if ((d.numbers || []).length) {
-    L.push('- 이 글의 숫자는 모두 아래에서 왔습니다');
-    d.numbers.forEach(n => L.push('    - ' + md(n.v) + ' ← ' + md(n.from)));
-  }
-  L.push('');
-  L.push('## 📲 릴스 올릴 때');
-  L.push('');
-  L.push('<toggle>');
-  L.push('캡션 · 해시태그 (눌러서 복사)');
+  L.push('## 📸 인스타그램');
   L.push('');
   L.push('```plain text');
-  L.push(String(d.caption).replace(/`/g, "'"));
+  L.push(fence(d.caption));
   L.push('');
-  L.push((d.hashtags || []).map(h => (h[0] === '#' ? h : '#' + h)).join(' '));
+  L.push(tags(d.hashtags));
   L.push('```');
   L.push('');
-  L.push('음악은 인스타그램에서 고르십시오 — 영상은 소리 없이 만들었습니다.');
-  L.push('</toggle>');
+  L.push('## ▶️ 유튜브 쇼츠');
+  L.push('');
+  L.push('제목');
+  L.push('');
+  L.push('```plain text');
+  L.push(fence(y.title));
+  L.push('```');
+  L.push('');
+  L.push('설명');
+  L.push('');
+  L.push('```plain text');
+  L.push(fence(y.description));
+  L.push('```');
+  L.push('');
+  if ((y.tags || []).length) { L.push('태그: ' + (y.tags || []).map(flat).join(', ')); L.push(''); }
+  L.push('## 🎞️ 장면');
+  L.push('');
+  (d.scenes || []).forEach((s, i) => L.push((i + 1) + '. ' + sceneLine(s)));
+  L.push('');
+  L.push('## 📚 근거');
+  L.push('');
+  L.push('- 재료: ' + flat(d.source));
+  if ((d.numbers || []).length) {
+    L.push('- 숫자마다 원문 —');
+    d.numbers.forEach(n => L.push('    - <b>' + flat(n.v) + '</b> ← ' + flat(n.from) + (n.url && /^https?:/.test(n.url) ? ' [원문](' + n.url + ')' : '')));
+  } else {
+    L.push('- 영상에 통계·금액이 없습니다.');
+  }
+  L.push('');
+  L.push('## 🧭 왜 이 주제');
+  L.push('');
+  L.push(md(d.why));
+  L.push('');
+  L.push('## ✅ 올리기 전 확인');
+  L.push('');
+  L.push('- [ ] 영상 처음부터 끝까지 봤다 — 글자 깨짐·겹침 없음');
+  L.push('- [ ] CRM 화면이 흐리게만 나온다 · 주소·고객 이름 없음');
+  if ((d.numbers || []).length) L.push('- [ ] 숫자 하나하나 원문 링크를 열어 맞는지 봤다');
+  L.push('- [ ] 보험 상품·회사 이야기가 있으면 광고 심의 대상인지 확인했다');
   return L.join('\n');
 }
 
 module.exports = { build };
 
 if (require.main === module) {
-  const [, , f, reel, cover] = process.argv;
-  if (!f) { console.error('쓰기: node daily-one/page.js <오늘.json> [릴스md] [표지md]'); process.exit(2); }
-  process.stdout.write(build(JSON.parse(fs.readFileSync(f, 'utf8')), reel, cover));
+  const [, , f, video, cover] = process.argv;
+  if (!f) { console.error('쓰기: node daily-one/page.js <오늘.json> [영상md] [표지md]'); process.exit(2); }
+  process.stdout.write(build(JSON.parse(fs.readFileSync(f, 'utf8')), video, cover));
 }

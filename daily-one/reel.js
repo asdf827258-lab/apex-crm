@@ -1,7 +1,8 @@
 /* 오늘의 한 개 — 글(JSON) 하나를 릴스 영상(mp4)과 표지(png)로 만든다.
 
    node daily-one/reel.js <오늘.json> <나갈폴더>
-     → <나갈폴더>/<날짜>_reel.mp4   1080×1920 · 30fps · 약 30초 · 소리 없음(음악은 인스타에서 고르십시오)
+     → <나갈폴더>/<날짜>_reel.mp4   1080×1920 · 30fps · 25~40초 · 소리 없음 — 인스타 릴스 · 유튜브 쇼츠 같은 한 벌
+                                   (음악은 각 앱에서 고르십시오)
      → <나갈폴더>/<날짜>_cover.png  릴스 표지 · 노션 첫 그림
 
    그리는 법: reel.html 의 render(t) 에 시각을 한 칸씩 넣고 한 장씩 찍어 ffmpeg 로 잇는다.
@@ -25,11 +26,18 @@ async function makeReel(jsonPath, outDir) {
     throw new Error('글 규칙에 걸렸습니다 — 고친 뒤 다시 돌리십시오');
   }
   fs.mkdirSync(outDir, { recursive: true });
-  const data = Object.assign({}, d);
-  if (d.shot) {
-    const p = path.isAbsolute(d.shot) ? d.shot : path.resolve(path.dirname(jsonPath), d.shot);
-    data.shot = 'data:image/' + (/\.jpe?g$/i.test(p) ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(p).toString('base64');
-  }
+  const data = JSON.parse(JSON.stringify(d));
+  /* 이름·시리즈는 brand.json 한 곳에서 — 날마다 글에 따로 적지 않는다 */
+  const brandFile = path.join(__dirname, 'brand.json');
+  const b = fs.existsSync(brandFile) ? JSON.parse(fs.readFileSync(brandFile, 'utf8')) : {};
+  data.brand = data.brand || b.brand;
+  data.series = data.series || b.series;
+  /* 화면 그림은 글 파일 옆 경로로 적는다 — 브라우저에는 그림을 통째로 넘긴다 */
+  data.scenes.forEach(sc => {
+    if (sc.type !== 'shot' || !sc.img) return;
+    const p = path.isAbsolute(sc.img) ? sc.img : path.resolve(path.dirname(jsonPath), sc.img);
+    sc.img = 'data:image/' + (/\.jpe?g$/i.test(p) ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(p).toString('base64');
+  });
   const mp4 = path.join(outDir, d.date + '_reel.mp4');
   const cover = path.join(outDir, d.date + '_cover.png');
 
@@ -40,9 +48,8 @@ async function makeReel(jsonPath, outDir) {
     await page.evaluate(() => document.fonts.ready);
     const fontOk = await page.evaluate(() => document.fonts.check('900 40px Pretendard'));
     if (!fontOk) console.log('  ⚠ Pretendard 를 못 받았습니다 — 기본 글꼴로 그립니다 (글꼴 서버 막힘?)');
-    await page.evaluate(x => setup(x), data);
-    await page.waitForTimeout(300);
-    const dur = await page.evaluate(() => DUR);
+    const dur = await page.evaluate(x => setup(x), data);
+    await page.waitForTimeout(400);
 
     /* 넘친 장면이 있으면 말한다 — 잘린 글은 없는 글이다 */
     const over = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.sc'), s => {

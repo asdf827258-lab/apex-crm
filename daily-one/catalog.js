@@ -1,14 +1,16 @@
-/* 오늘의 한 개 — 후보 목록을 뽑는다.
+/* 오늘의 한 개 — 후보 목록을 뽑는다. (밖으로 내는 홍보 콘텐츠의 「재료」)
 
    후보를 <b>여기 손으로 적지 않는다</b> (CLAUDE.md 5번). 앱이 이미 가진 것에서 읽는다.
      ① 화면   — docs/화면목록.json (app/index.html 의 TABS 를 뽑은 것)
-     ② 자료   — app/상담자료 · app/재무설계 · app/insight 의 html (제목은 <title>)
-     ③ 새 판  — git log 의 「판 Xnnn」 커밋 (최근 45일)
+     ② 새 판  — git log 의 「판 Xnnn」 커밋 (최근 45일)
+     ③ 자료   — app/상담자료 · app/재무설계 · app/insight 의 html (제목은 <title>)
+     ④ 화법   — 화법 책 두 권의 장 제목
 
-   갈래 셋
-     도움     — 화면 하나를 「언제 · 어떻게」 쓰는지      (①)
-     아이디어 — 상담자료 하나로 고객 앞에서 무엇을 하나  (②)
-     공유     — 이번에 새로 나온 것                       (③)
+   갈래 넷 (밖에서 보이는 이름)
+     맛보기 — CRM 의 좋은 기능을 「결과만」 감칠맛 나게. 화면은 흐리게, 한 칸만   (① ②)
+     정보   — 설계사가 궁금해할 사실 · 공신력 있는 기관 통계 (자료의 주제를 실마리로) (③)
+     화법   — 고객 앞 한마디를 ✗ → ✓ 로                                          (④)
+     트렌드 — 이번 주 업계 소식 (목록 없음 — 그날 검색해서 찾는다. RUN.md 2단계)
 
    쓰기:  node daily-one/catalog.js            → JSON 전체
           node daily-one/catalog.js --count    → 갈래별 수만                         */
@@ -26,7 +28,7 @@ function screens() {
   (j['갈래'] || []).forEach(g => (g.items || []).forEach(i => {
     if (!i || !i.id || i.hide) return;
     out.push({
-      key: 'screen:' + i.id, kind: '도움', title: i.title, icon: i.icon || '',
+      key: 'screen:' + i.id, kind: '맛보기', title: i.title, icon: i.icon || '',
       group: g.group, screen: i.id,
       source: "app/index.html — go('" + i.id + "') / renderTab 의 '" + i.id + "' 갈래",
     });
@@ -46,7 +48,7 @@ function decks() {
       const m = head.match(/<title>([^<]*)/i);
       const title = (m ? m[1] : n.replace(/\.html$/, '')).replace(/&amp;/g, '&').trim();
       if (!title || /목업|데모 [A-Z0-9]|^데모/.test(title)) return;   /* 견본·시안은 고객 앞 자료가 아니다 */
-      out.push({ key: 'deck:' + rel, kind: '아이디어', title, icon: '📑', file: rel, source: rel });
+      out.push({ key: 'deck:' + rel, kind: '정보', title, icon: '📑', file: rel, source: rel });
     });
   });
   return out;
@@ -68,16 +70,38 @@ function releases() {
     if (/^(Merge|Revert)/i.test(subj)) return;
     if (/^\S*\s*(점검|자 |CI|ci)/.test(subj.replace(/^판 X\d+\s*—\s*/, ''))) return;   /* 자·CI 고침은 설계사 소식이 아니다 */
     out.push({
-      key: 'release:' + m[1], kind: '공유', title: subj.replace(/\s*\(#\d+\)\s*$/, ''), icon: '🆕',
-      date, sha, source: 'git show ' + sha.slice(0, 10) + '  (커밋 쪽지 + 바뀐 줄) · docs/말씀대장.tsv 의 ' + m[1] + ' 줄',
+      key: 'release:' + m[1], kind: '맛보기', title: subj.replace(/\s*\(#\d+\)\s*$/, ''), icon: '🆕',
+      made: date, sha, source: 'git show ' + sha.slice(0, 10) + '  (커밋 쪽지 + 바뀐 줄) · docs/말씀대장.tsv 의 ' + m[1] + ' 줄',
     });
   });
   return out;
 }
 
-function all() { return [].concat(screens(), decks(), releases()); }
+/* 화법 — 책의 장 제목 하나가 한 편. 책 자체의 안내 장(목차·읽는 법·사용설명서…)은 뺀다 */
+const TALK_FILES = ['app/재무설계/돈의전문가_상담화법_한장.html', 'app/재무설계/실전화법서.html'];
+const TALK_SKIP = /목차|읽는 법|사용설명서|입력 순서|화면 조작|첨부|시간 배분|이 책|이 순서로|외워야|단계$|스크랩|검색 키워드|체크리스트/;
+function talks() {
+  const out = [], seen = {};
+  TALK_FILES.forEach(rel => {
+    const f = path.join(ROOT, rel);
+    if (!fs.existsSync(f)) return;
+    const src = fs.readFileSync(f, 'utf8');
+    const re = /<h[23][^>]*>([^<]{6,80})</g;
+    let m;
+    while ((m = re.exec(src))) {
+      const t = m[1].replace(/&amp;/g, '&').trim();
+      if (TALK_SKIP.test(t) || /[{}+']/.test(t) || seen[t]) continue;
+      seen[t] = 1;
+      out.push({ key: 'talk:' + rel + '#' + t.slice(0, 24), kind: '화법', title: t, icon: '💬', file: rel, source: rel + ' 의 「' + t + '」 장' });
+    }
+  });
+  return out;
+}
 
-module.exports = { all, screens, decks, releases };
+/* 맛보기는 새 판을 먼저 (새 소식은 늦으면 소식이 아니다) — 그래서 releases 를 screens 앞에 둔다 */
+function all() { return [].concat(releases(), screens(), decks(), talks()); }
+
+module.exports = { all, screens, decks, releases, talks };
 
 if (require.main === module) {
   const list = all();

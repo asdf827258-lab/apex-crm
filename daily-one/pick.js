@@ -6,9 +6,10 @@
    --key  : 사람이 정해 준 것이 있으면 그것 (고르지 않는다)
 
    고르는 법 (같은 날짜면 언제 돌려도 같은 답 — 다시 돌려도 엉뚱한 것이 나오지 않게)
-     · 갈래는 날마다 돌아간다: 도움 → 아이디어 → 공유 → 도움 …
-     · 공유는 <b>가장 최근 판</b>부터 (새 소식은 늦으면 소식이 아니다)
-     · 도움·아이디어는 안 다룬 것 중에서 날짜로 섞어 하나
+     · 갈래는 날마다 돌아간다: 맛보기 → 정보 → 화법 → 트렌드 → 맛보기 …
+     · 맛보기는 짝수 차례엔 <b>가장 최근 판</b>, 홀수 차례엔 화면 (새 기능과 오래된 좋은 기능을 번갈아)
+     · 정보·화법은 안 다룬 것 중에서 날짜로 섞어 하나
+     · 트렌드는 목록이 없다 — {kind:'트렌드', key:null} 을 내고, 그날 검색으로 정한다 (RUN.md)
      · 그 갈래가 바닥나면 다음 갈래로 넘어간다                                   */
 const fs = require('fs');
 const crypto = require('crypto');
@@ -24,7 +25,7 @@ function kstToday() {
   return d.toISOString().slice(0, 10);
 }
 
-const KINDS = ['도움', '아이디어', '공유'];
+const KINDS = ['맛보기', '정보', '화법', '트렌드'];
 
 function pick(opts) {
   const date = opts.date || kstToday();
@@ -33,21 +34,25 @@ function pick(opts) {
   if (opts.key) {
     const hit = list.find(x => x.key === opts.key);
     if (!hit) throw new Error('그런 키가 없습니다: ' + opts.key);
-    return Object.assign({ date }, hit);
+    return Object.assign({}, hit, { date });
   }
   const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
   for (let k = 0; k < KINDS.length; k++) {
     const kind = KINDS[(day + k) % KINDS.length];
-    const left = list.filter(x => x.kind === kind && !done.has(x.key));
+    if (kind === '트렌드') return { date, kind, key: null, title: '이번 주 업계 소식', icon: '📰', source: '그날 검색 (RUN.md 2단계)' };
+    let left = list.filter(x => x.kind === kind && !done.has(x.key));
     if (!left.length) continue;
+    const h = s => crypto.createHash('sha1').update(date + '|' + s).digest('hex');
     let chosen;
-    if (kind === '공유') {
-      chosen = left[0];                       /* git log 는 최근 것이 먼저 */
+    if (kind === '맛보기') {
+      const rel = left.filter(x => /^release:/.test(x.key)), scr = left.filter(x => /^screen:/.test(x.key));
+      const turn = Math.floor(day / KINDS.length) % 2;
+      chosen = (turn === 0 && rel.length) ? rel[0]
+        : scr.length ? scr.slice().sort((a, b) => (h(a.key) < h(b.key) ? -1 : 1))[0] : rel[0];
     } else {
-      const h = s => crypto.createHash('sha1').update(date + '|' + s).digest('hex');
       chosen = left.slice().sort((a, b) => (h(a.key) < h(b.key) ? -1 : 1))[0];
     }
-    return Object.assign({ date, left: left.length }, chosen);
+    return Object.assign({}, chosen, { date, left: left.length });   /* 판의 커밋 날짜(made)가 오늘 날짜를 덮지 않게 */
   }
   throw new Error('다룰 것이 더 없습니다 — 모두 다뤘습니다.');
 }
