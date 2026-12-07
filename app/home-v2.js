@@ -255,10 +255,10 @@
       '.hv2 .c6r-ta button.ok{background:var(--blue);color:#fff}.hv2 .c6r-ta button.cr{background:#FFF0F0;color:#E42939}',
       '.hv2 .c6r-o{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:4px;background:#F7F9FC;border-radius:12px;padding:0 12px;font-size:14px;font-weight:700;color:var(--sub)}.hv2 .c6r-o b{color:#6B3FD4}',
       '.hv2 .c6r-x{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:6px;background:#F5F1FF;border-radius:12px;padding:0 12px;font-size:14px;font-weight:800;color:#6B3FD4}',
-      '.hv2 .c6x{display:flex;align-items:center;gap:10px;margin:10px 0 0;background:#F4F8FF;border-radius:14px;padding:10px 12px}.hv2 .c6x.done{background:#F2F4F6}',
-      '.hv2 .c6x-e{flex:none;width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center;font-size:18px}.hv2 .c6x-t{flex:1;min-width:0;display:flex;flex-direction:column}',
-      '.hv2 .c6x-t b{font-size:15px;font-weight:800}.hv2 .c6x-t b em{font-style:normal;color:var(--blue)}.hv2 .c6x-t small{font-size:13px;color:var(--sub2);font-weight:600}',
-      '.hv2 .c6x-b{flex:none;min-height:44px;border-radius:12px;padding:0 12px;font-size:14px;font-weight:800;background:var(--blue);color:#fff}.hv2 .c6x-b.on{background:#191F28}',
+      '.hv2 .c6x{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;background:#F4F8FF;border-radius:14px;padding:8px 10px}.hv2 .c6x.done{background:#F2F4F6}',
+      '.hv2 .c6x-e{flex:none;width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}.hv2 .c6x-t{flex:1;min-width:0;display:flex;flex-direction:column}',
+      '.hv2 .c6x-t b{font-size:16px;font-weight:800}.hv2 .c6x-t b em{font-style:normal;color:var(--blue)}.hv2 .c6x-t small{font-size:13px;color:var(--sub2);font-weight:600;line-height:1.35}.hv2 .c6x-l{flex-basis:100%;font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:-2px}',
+      '.hv2 .c6x-b{flex:none;min-height:44px;border-radius:12px;padding:0 14px;font-size:14px;white-space:nowrap;font-weight:800;background:var(--blue);color:#fff}.hv2 .c6x-b.on{background:#191F28}',
       '.hv2 .c6x-ok{flex:none;font-size:13px;font-weight:800;color:#fff;background:#191F28;border-radius:10px;padding:8px 10px}',
       '#hv2Sheet .c6e{margin-top:10px}#hv2Sheet .c6e-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #F2F4F6}#hv2Sheet .c6e-r>span{flex:1;font-size:16px;font-weight:800}#hv2Sheet .c6e-r small{font-size:13px;color:#8B95A1;margin-left:4px}',
       '#hv2Sheet .c6e-r button{width:44px;height:44px;border-radius:12px;font-size:22px;font-weight:800;background:#F2F4F6;color:#6B7684}#hv2Sheet .c6e-r button.p{background:#EAF1FF;color:#1A56DB}#hv2Sheet .c6e-r b{width:28px;text-align:center;font-size:18px}',
@@ -3580,10 +3580,10 @@
     var a = c6ActOf(x); if (!a) return '';
     var A = C6_ACT[a], P = T(function () { return c6Plan(); }, null), it = c6Find(P, x.key), st = it ? it.st : '';
     var btn = !P || !P.me ? '' : st === 'rec' || st === 'fin' ? '<span class="c6x-ok">✓ ' + (st === 'rec' ? '기록' : '끝냄') + '</span>'
-      : '<button type="button" class="c6x-b' + (st === 'man' ? ' on' : '') + '" onclick="HOME_V2.c6Did(\'' + Q(x.key) + '\')">' + (st === 'man' ? '✓ 했어요' : '했어요 +' + A.p + 'P') + '</button>';
-    var tag = it && !it.opt && P.items.indexOf(it) >= 0 ? (it.c ? '↩ 어제 못 한 분 · ' : '🎯 오늘 권유 · ') : it && it.opt ? '👥 더 하면 · ' : '';
-    return '<div class="c6x' + (st ? ' done' : '') + '" data-k="' + E(x.key) + '"><span class="c6x-e">' + A.e + '</span><div class="c6x-t"><b>600클럽 · ' + E(A.t) + ' <em>' + A.p + 'P</em></b>' +
-      '<small>' + E(tag + A.how) + '</small></div>' + btn + '</div>';
+      : '<button type="button" class="c6x-b' + (st === 'man' ? ' on' : '') + '" onclick="HOME_V2.c6Did(\'' + Q(x.key) + '\')">' + (st === 'man' ? '✓ 했어요' : '했어요') + '</button>';
+    var tag = it && !it.opt && P.items.indexOf(it) >= 0 ? (it.c ? ' · ↩ 어제 못 한 분' : ' · 🎯 오늘 권유') : it && it.opt ? ' · 👥 더 하면' : '';
+    return '<div class="c6x' + (st ? ' done' : '') + '" data-k="' + E(x.key) + '"><i class="c6x-l">🏆 600클럽' + E(tag) + '</i><span class="c6x-e">' + A.e + '</span><div class="c6x-t"><b>' + E(A.t) + ' <em>' + A.p + 'P</em></b>' +
+      (A.how ? '<small>' + E(A.how) + '</small>' : '') + '</div>' + btn + '</div>';
   }
   /* 🎯 오늘 권유 — 한 분에 하나씩 (▶ 고객관리 시작 밑 · 「지금 이분」 위). 이름을 누르면 그분 「지금 이분」 카드로 */
   function c6RecHtml() {

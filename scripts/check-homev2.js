@@ -1678,8 +1678,8 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   is(P.items.some(i => i.t === '최견본') && P.items.length === 8, '낮에 목록이 바뀌어도 아침 권유는 그대로(고정) — 최견본님이 목록에서 빠져도 권유엔 남음');
   rows.splice(3, 0, { k: 'db', tk: 'CS', id: 'a4', t: '최견본', s: '청약', key: 'db:a4:CS' });
   X.g.HOME_V2.paint(); let h = X.els.hv2.innerHTML;
-  is(/class="c6x" data-k="db:a2:AP"><span class="c6x-e">🧾<\/span><div class="c6x-t"><b>600클럽 · 초회상담 <em>4P<\/em><\/b><small>🎯 오늘 권유 · 만나서 펴 놓고 다음 자리 잡기<\/small>/.test(h) &&
-     /HOME_V2\.c6Did\('db:a2:AP'\)">했어요 \+4P</.test(h), '「지금 이분」 카드 맨 위 — 600클럽 활동 · 점수 · 어떻게 · [했어요 +4P]');
+  is(/class="c6x" data-k="db:a2:AP"><i class="c6x-l">🏆 600클럽 · 🎯 오늘 권유<\/i><span class="c6x-e">🧾<\/span><div class="c6x-t"><b>초회상담 <em>4P<\/em><\/b><small>만나서 펴 놓고 다음 자리 잡기<\/small>/.test(h) &&
+     /HOME_V2\.c6Did\('db:a2:AP'\)">했어요</.test(h), '「지금 이분」 카드 — 600클럽 활동 · 점수 · 어떻게 · [했어요]');
   is(h.indexOf('class="c6r"') > h.indexOf('id="hv2Rail"') && /🎯 오늘 권유 — 한 분에 하나씩/.test(h) && /HOME_V2\.c6Go\('db:a5:증권전달','a5'\)/.test(h) && /👥 더 하면 — 박견본님 동행상담/.test(h),
     '「지금 이분」 밑에 오늘 권유 목록 — 이름을 누르면 그분 카드(c6Go) · 동행은 더 하면');
   is(!/class="c6m-g"/.test(h) && !/class="c6s-g"/.test(h) && /<span>🏆 0 \/ 30P/.test(h), '총점만 — 이번 달 · 오늘 칸에 통화 몇 P · 만남 몇 P 내역 없음');
