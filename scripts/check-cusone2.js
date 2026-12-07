@@ -96,12 +96,18 @@ const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   is(ba.화면 && ba.cid === 'c1', '만들기 화면이 서고 <b>그분을 들고</b> 갔나 — ' + JSON.stringify(ba));
   is(!/홍길동/.test(String(ba.name || '')), '들고 간 이름이 <b>가린 것</b>인가 (3번) — ⟨' + ba.name + '⟩');
 
-  head('[1] ★★ <b>만들고 나오면 그분 자리로</b> — 「한 번에」 가 깨지던 자리');
+  head('[1] ★★ <b>그분께로 돌아가는 단추</b> — 「한 번에」 가 깨지던 자리');
+  /* ⚠⚠ <b>「← 워크스페이스」 는 안 건드립니다.</b> 그 단추는 사장님이 2026-11-14 에
+     「우리 홈 화면으로 돌아오도록」 이라고 하신 자리이고, check-stayput 이 그것을
+     지킵니다(예전에 「그 전 화면」 으로 보냈다가 자비스↔CRM 을 오가며 홈에 못 닿은
+     일이 라이브에서 있었습니다). 오늘 말씀으로 지난 말씀을 덮지 않습니다 (1번).
+     그래서 <b>단추를 하나 더</b> 세웠고, 이 자는 그 새 단추를 잽니다. */
   const outB = await pg.evaluate(() => {
-    const E = [].slice.call(document.querySelectorAll('#baScreen button,#baScreen a'))
-      .filter((x) => x.offsetParent && /워크스페이스/.test(x.textContent || ''));
-    if (!E.length) return { no: '나가는 단추가 없음' };
-    E[0].click(); return { t: E[0].textContent.trim().slice(0, 18) };
+    const E = [].slice.call(document.querySelectorAll('#baScreen button'))
+      .filter((x) => x.offsetParent && /님께로/.test(x.textContent || ''));
+    if (!E.length) return { no: '그분께로 가는 단추가 없음' };
+    const t = E[0].textContent.trim().slice(0, 20);
+    E[0].click(); return { t: t };
   });
   await pg.waitForTimeout(2600);
   const land = await pg.evaluate(() => {
@@ -110,7 +116,10 @@ const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
       탭: w ? (w.getAttribute('data-tab') || '') : '',
       오늘: !!(document.getElementById('hv2') && document.getElementById('hv2').offsetParent !== null) };
   });
-  is(!outB.no, '나가는 단추가 서나 — ' + (outB.no || '⟨' + outB.t + '⟩'));
+  is(!outB.no, '<b>그분께로</b> 가는 단추가 서고 <b>그분 이름</b>이 적히나 — ' +
+    (outB.no || '⟨' + outB.t + '⟩'));
+  is(!outB.no && /홍/.test(String(outB.t)) && !/홍길동/.test(String(outB.t)),
+    '그 단추의 이름이 <b>가린 것</b>인가 (3번) — ⟨' + (outB.t || '') + '⟩');
   is(!outB.no && land.고객창 && land.그분 === 'c1',
     '★★ 나오면 <b>그분 한 장</b>으로 돌아오나 (오늘로 안 떨어지나) — ' + JSON.stringify(land));
   is(!outB.no && land.탭 === 'cov', '돌아온 자리가 <b>보장 탭</b>인가 (만들던 그 칸) — ⟨' + land.탭 + '⟩');
@@ -122,13 +131,21 @@ const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   await pg.waitForTimeout(1600);
   await pg.evaluate(() => { try { go('frmake'); } catch (e) {} });
   await pg.waitForTimeout(2600);
-  const noBack = await pg.evaluate(() => ({ back: (typeof BA !== 'undefined') ? BA.back : '?' }));
+  const noBack = await pg.evaluate(() => {
+    const e = document.getElementById('baBackCus');
+    return { back: (typeof BA !== 'undefined') ? BA.back : '?',
+      btn: (e && e.offsetParent !== null) ? e.textContent.trim().slice(0, 20) : '' };
+  });
   await pg.evaluate(() => { try { exitBa(); } catch (e) {} });
   await pg.waitForTimeout(2200);
   const home = await pg.evaluate(() => ({ 고객창: !!document.getElementById('cusWin'),
     오늘: !!(document.getElementById('hv2') && document.getElementById('hv2').offsetParent !== null) }));
   is(noBack.back === '', '돌아갈 자리를 <b>안 적어 두었나</b> — ⟨' + noBack.back + '⟩');
+  is(!noBack.btn, '그때는 <b>단추도 안 서나</b> (없는 길을 세우지 않습니다 · 1번) — ⟨' +
+    (noBack.btn || '안 섬') + '⟩');
   is(home.오늘 && !home.고객창, '예전 그대로 <b>오늘</b>로 나오나 — ' + JSON.stringify(home));
+  is(/function exitBa\(\)\{[\s\S]*?go\('home'\);\n\}/.test(IDX),
+    '⛔ <b>「← 워크스페이스」 는 여전히 홈</b>인가 (사장님 2026-11-14 말씀 · check-stayput 의 몫 · 1번)');
 
   head('[4] ★★ <b>올리면 그분 한 장이 열리나</b> — 「하나로 된 고객창」');
   const fn = (IDX.match(/function olToMine\(dbId\)\{[\s\S]*?\n\}/) || [''])[0];
