@@ -6711,7 +6711,7 @@ var JV_FIND = [
 /* 찾을 말에서 빼는 말 — 「무엇을 보여 달라」 는 말이지 찾을 거리가 아닙니다 */
 var JV_FIELD = ['화법','멘트','대본','설명','설명해','뜻','정의','의미','차이','알려','말','말해',
   '방법','뭔지','뭐지','뭐예요','뭐에요','뭡니까','정리','내용','자료','보여','보여줘','찾아','찾아줘','관련',
-  '나와','나와요','나오나','나오나요','나옵니까','받아','받나','받을','되나','될까','라고','뭐라고','하면','어떡해','거절',
+  '나와','나와요','나오나','나오나요','나옵니까','받아','받나','받을','받는','받은','되나','될까','라고','뭐라고','하면','어떡해','거절',
   '이상','이하','미만','초과','정도','경우','찾기','찾는',
   /* 판 X280 — 「다른 설계사도 만나본대」 의 「다른」 이 「크기가 다른 그물」 강의를 끌고 오던 자리 */
   '다른','같은','이런','그런','저런','모든','어떤','많이','조금','정말','진짜','그냥','다시','먼저',
@@ -7025,6 +7025,125 @@ function jvFptParse(html){
   });
   return out;
 }
+/* ══ 🔎 <b>한 달 새로 들어온 자료까지 찾는다</b> (판 X776) ══════════════════════════════════════
+   사장님 말씀 2026-12-07 — 「자비스가 이제 모든것까지 안에 있는 내용들을 활용해서 도와줄수 있는거지?」 → 「응 잘 풀어줘~!」.
+   라이브 자비스에 분야마다 물어보니 지난 한 달 새로 들어온 자료를 못 꺼냈습니다(「통합암 진단비가 뭐야」 → 덱 한 장만 ·
+   「600클럽이 뭐야」 → 빈손 · 「이번 달 신상품」 → 길만 · 「아는 설계사 있대」 → 엉뚱한 마디). 그 자료를 <b>원본 그대로</b> 읽습니다 —
+     📚 보험의 기준 · 담보 사전(app/kijun-dict.js) · 🛡 TA 실제 반론 사례(ta-best.js) · ☎️ 화제별 전화 대본(ta-trend.js) ·
+     🎣 걱정 열 가지 물꼬(상담자료/mikki-talk-data.js) · 🧭 상품전략기 이달 상품 · 🌱 지인 영업 거절 응대(apex-jv-extra.js 색인) ·
+     📕 보험 마스터 교재 열세 권(덱 색인) · 🏆 600클럽(홈의 셈 그대로).
+   ★ 옮겨 적지 않습니다 — 표 한 곳을 읽습니다(5번). 큰 원본(상품전략기 3MB)은 scripts/jv-extra-index.js 가 뽑은 색인으로.
+   ★ 상품 글은 회사 소식지에서 온 것 — 「소식지 기준 · 보험료 · 환급률 · 가입은 설계서와 심사로」 를 붙입니다(1번 · 2번).
+   ★ 화제별 전화 대본은 <b>날짜가 있는 화제</b>라, 표가 정한 날 수(stale)를 넘겼으면 「지금도 맞는지 확인」 을 붙입니다(1번). */
+var JV_XFILES = [['kijun-dict.js', '담보 사전'], ['../ta-best.js', 'TA 반론 사례'], ['../ta-trend.js', '화제별 전화 대본'],
+  ['상담자료/mikki-talk-data.js', '걱정 물꼬'], ['apex-jv-extra.js', '상품전략기 · 지인 영업 색인']];
+/* 쪽지를 <b>물을 때</b> 셉니다 — 날짜가 지나면 달라지는 말(화제 기준일 · 이달 소식지) */
+function jvNoteAt(fn, S){ var f0 = S.find; S.find = function(q, P){ var r = f0(q, P); if (r) r.note = fn() || r.note; return r; }; return S; }
+function jvOpenUrl(u){ try { window.open(u, '_blank', 'noopener'); } catch(e){} }
+var JV_STRIP = function(t){ return String(t == null ? '' : t).replace(/\*\*/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); };
+/* 📚 담보 사전 — 담보마다 「이런 거예요 · 왜 필요하냐면 · 이렇게 나와요 · 꼭 볼 것」 (금액을 적지 않는 사전 · 1번) */
+/* 찾기 말 — 담보의 다른 이름(a)에서 <b>그 담보다운 낱말</b>만. 「연금처럼 나눠 받는 형태」 의 「받는」 처럼 여러 담보에 두루 나오는
+   말(세 담보 넘게)은 뺍니다 — 「소개 받는 화법」 에 「치매 간병 생활자금」 이 서던 자리 (판 X776 · 8번) */
+var JV_KJ = {D:null, L:[]};
+function jvKjList(){
+  var D = jvA('KJ_DICT');
+  if (!D) return [];
+  if (JV_KJ.D === D) return JV_KJ.L;
+  /* 낱말은 자비스가 물음을 쪼개는 법(jvWords — 끝말 · 군말을 걷음) 그대로 — 「받는」 은 「받」 이 되어 빠집니다 */
+  var df = {}, words = function(a){ return jvWords(String(a || '').replace(/[()·,\/]/g, ' ')).map(kbN).filter(function(w){ return w.length >= 2; }); };
+  D.forEach(function(g){ (g.d || []).forEach(function(x){ words(x.a).filter(function(w, i, A){ return A.indexOf(w) === i; }).forEach(function(w){ df[w] = (df[w] || 0) + 1; }); }); });
+  var L = [];
+  D.forEach(function(g){ (g.d || []).forEach(function(x){ L.push({x:x, g:JV_STRIP(g.t), kw:words(x.a).filter(function(w){ return df[w] < 3; }).join(' ')}); }); });
+  JV_KJ.D = D; JV_KJ.L = L;
+  return L;
+}
+JV_FIND.push(jvKnowSrc('kjdict', 'kijun', '담보 사전', function(){ return jvKjList(); },
+  {t:function(o){ return o.x.n; }, k:function(o){ return o.kw + ' ' + o.g; }, b:function(o){ return o.x.w + ' ' + o.x.y + ' ' + o.x.h + ' ' + o.x.c; }},
+  function(o){ var x = o.x;
+    return {t:'📚 ' + JV_STRIP(x.n), s:['갈래 — ' + o.g + (x.a ? ' · ' + JV_STRIP(x.a) : ''), '이런 거예요 — ' + JV_STRIP(x.w), '왜 필요하냐면 — ' + JV_STRIP(x.y),
+      '이렇게 나와요 — ' + JV_STRIP(x.h), '꼭 볼 것 — ' + JV_STRIP(x.c)], say:JV_STRIP(x.w) + ' ' + JV_STRIP(x.y),
+      open:{local:1, fn:'jvOpenUrl', to:['kijun-dict.html#' + x.id], label:'📚 담보 사전에서 이 담보 열기'}};
+  }, JV_PAYNOTE, 2, 1));
+/* 🛡 TA 실제 반론 사례 — 고객이 한 말과 받는 말 그대로(출처는 표가 적어 둔 것) */
+JV_FIND.push(jvKnowSrc('tabest', 'ta_script', 'TA 반론 사례', function(){ var T = jvA('TA_BEST'); return (T && T.list) || []; },
+  {t:function(x){ return x.ask; }, k:function(x){ return x.key; }, b:function(x){ return (x.lines || []).join(' ') + ' ' + (x.point || ''); }, strict:1},
+  function(x){ var L = (x.lines || []).map(JV_STRIP);
+    return {t:'🛡 「' + JV_STRIP(x.ask) + '」', s:L.map(function(l, i){ return (i + 1) + '. 「' + l + '」'; }).concat(x.point ? ['핵심 — ' + JV_STRIP(x.point)] : []),
+      say:L.join(' '), open:{local:1, fn:'jvHere', to:['ta_script'], label:'☎️ TA 스크립트 열기'}};
+  }, '', 2, 1));
+/* ☎️ 화제별 전화 대본 — 요즘 화제로 여는 말 · 이어 가는 말 · 피할 말 */
+function jvTrendNote(){
+  var T = jvA('TA_TREND'); if (!T || !T.asOf) return '';
+  var d = Math.floor((Date.now() - Date.parse(T.asOf + 'T00:00:00+09:00')) / 864e5);
+  return (T.stale && d > T.stale) ? '⚠ 이 화제들은 ' + T.asOf + ' 기준입니다(' + d + '일 전) — 지금도 맞는 화제인지 확인하고 쓰십시오.' : '화제 기준일 ' + T.asOf + '.';
+}
+JV_FIND.push(jvNoteAt(jvTrendNote, jvKnowSrc('tatrend', 'ta_script', '화제별 전화 대본', function(){ var T = jvA('TA_TREND'); return (T && T.list) || []; },
+  /* 찾기 말 — 표의 열쇠(flu 같은 영문)만으로는 「독감 화제로 전화」 가 안 걸려, 제목의 낱말 · 「화제 · 요즘」 도 씁니다 */
+  {t:function(x){ return x.t; }, k:function(x){ return x.key + ' ' + (x.st || '') + ' 화제 요즘 ' + jvWords(x.t).join(' '); }, b:function(x){ return x.open + ' ' + x.bridge; }},
+  function(x){ var sy = x.say || {};
+    return {t:'☎️ ' + (x.ic ? x.ic + ' ' : '') + JV_STRIP(x.t), s:['여는 말 — 「' + JV_STRIP(x.open) + '」', '이어 가는 말 — 「' + JV_STRIP(x.bridge) + '」',
+      sy.open ? '전화 대본 — 「' + JV_STRIP(sy.open) + '」' : '', '피할 말 — ' + JV_STRIP(x.avoid)].filter(Boolean),
+      say:JV_STRIP(x.open) + ' ' + JV_STRIP(x.bridge), open:{local:1, fn:'jvHere', to:['ta_script'], label:'☎️ TA 스크립트 열기'}};
+  }, '', 2, 1)));
+/* 🎣 걱정 열 가지 물꼬 — 그 걱정으로 여는 말 · 사례 · 빈자리 · 같이 볼 담보 */
+JV_FIND.push(jvKnowSrc('mktalk', 'mikki_talk', '걱정 물꼬', function(){
+    var M = jvA('MK_TALK'), C = (M && M.CATS) || {};
+    return Object.keys(C).map(function(k){ return Object.assign({key:k}, C[k]); });
+  },
+  {t:function(x){ return x.label; }, k:function(x){ return (x.kw || []).join(' ') + ' ' + (x.dambo || []).join(' '); }, b:function(x){ return x.hook + ' ' + x.gap; }},
+  function(x){
+    return {t:'🎣 ' + JV_STRIP(x.label) + ' — 걱정으로 여는 말', s:['여는 말 — 「' + JV_STRIP(x.hook) + '」', x.cs ? '사례로 — 「' + JV_STRIP(x.cs) + '」' : '',
+      x.gap ? '빈자리 — 「' + JV_STRIP(x.gap) + '」' : '', (x.dambo || []).length ? '같이 볼 담보 — ' + x.dambo.join(' · ') : ''].filter(Boolean),
+      say:JV_STRIP(x.hook) + ' ' + JV_STRIP(x.gap), open:{local:1, fn:'jvHere', to:['mikki_talk'], label:'🎣 미끼상품 & 접촉전략 열기'}};
+  }, '', 2, 1));
+/* 🧭 상품전략기 — 이달 상품(회사 소식지에서) · 갈래 말은 찾기 말로만 씁니다(화면에 안 찍음) */
+var JV_INS_CAT = {life:'종신 사망 생명', dollar:'달러 외화', simple:'간편 유병자 간편심사', health:'건강 종합', driver:'운전자 자동차',
+  cancer:'암', brainheart:'뇌 심장 뇌혈관 심혈관', care:'간병 치매 요양', annuity:'연금 노후', kids:'어린이 자녀 태아', etc:''};
+function jvIns(){ var X = jvA('JV_X'); return (X && X.insight) || null; }
+function jvInsNote(){ var I = jvIns(); return I ? I.month + ' 회사 소식지 기준(상품전략기) — 보험료 · 환급률 · 가입은 설계서와 보험사 심사 결과로 확인하십시오.' : ''; }
+JV_FIND.push(jvNoteAt(jvInsNote, jvKnowSrc('insp', 'insight', '상품전략기 · 이달 상품', function(){ var I = jvIns(); return I ? I.products : []; },
+  {t:function(p){ return p.n; }, k:function(p){ return p.full + ' ' + p.co + ' ' + (JV_INS_CAT[p.cat] || '') + ' ' + String(p.sub || '').split(' ').map(function(s){ return JV_INS_CAT[s] || ''; }).join(' ') + (p.nw ? ' 신상품 새상품' : ''); },
+   b:function(p){ return p.target + ' ' + p.why + ' ' + (p.feat || []).join(' '); }},
+  function(p){
+    return {t:(p.nw ? '🆕 ' : '🧭 ') + p.co + ' · ' + p.n, s:['누구에게 — ' + p.target, '왜 좋은가 — ' + p.why].concat((p.feat || []).map(function(f){ return '핵심 — ' + f; }))
+      .concat((p.flow || []).length ? ['여는 말 — 「' + p.flow[0] + '」'] : []).concat((p.warn || []).map(function(w){ return '조심 — ' + w; })),
+      say:(p.flow || []).join(' '), open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}};
+  }, '', 2, 1)));
+/* 이달 신상품 · 회사 소식 — 「이번 달 신상품 뭐 있어」 · 「삼성생명 이번 달」 */
+var JV_INS_NEW = /신\s*상품|새\s*(?:로\s*나온\s*)?상품|이번\s*달\s*(?:상품|소식|뭐\s*나왔)|이달\s*(?:상품|소식)|소식지/;
+JV_FIND.push({k:'insnew', id:'insight', n:'상품전략기 · 이달 소식', ext:1, find:function(q){
+  var I = jvIns(); if (!I || !JV_INS_NEW.test(q)) return null;
+  var co = I.companies.filter(function(c){ return c.co && q.replace(/\s+/g, '').indexOf(c.co.replace(/\s+/g, '')) >= 0; })[0];
+  if (co) return {rows:[{t:'📰 ' + co.co + ' — ' + I.month + ' 소식', s:co.issues.map(function(t){ return '· ' + t; }).concat([jvInsNote()]),
+    open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}}], more:0, unit:'건'};
+  var N = I.products.filter(function(p){ return p.nw; }), byCo = {};
+  N.forEach(function(p){ (byCo[p.co] = byCo[p.co] || []).push(p.n); });
+  var cos = Object.keys(byCo);
+  return {rows:[{t:'🆕 ' + I.month + ' 신상품 ' + N.length + '가지 — ' + cos.length + '개 회사', s:cos.slice(0, 8).map(function(c){ return c + ' — ' + byCo[c].slice(0, 3).join(' · ') + (byCo[c].length > 3 ? ' 외 ' + (byCo[c].length - 3) : ''); })
+    .concat(cos.length > 8 ? ['외 ' + (cos.length - 8) + '개 회사 — 상품전략기에서 다 보실 수 있습니다'] : []).concat([jvInsNote()]),
+    asks:N.slice(0, 12).map(function(p){ return p.n; }), open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}}], more:0, unit:'건'};
+}});
+/* 🌱 지인 영업 거절 응대 — {PREVS} 는 그 설계사의 이전 회사 자리라 [이전 회사] 로 보이게 둡니다(지어 넣지 않음 · 1번) */
+var JV_PREV = function(t){ return JV_STRIP(t).replace(/\{PREVS(?::[^}]*)?\}/g, '[이전 회사]').replace(/^"|"$/g, ''); };
+JV_FIND.push(jvKnowSrc('jiin', 'jiin_grow', '지인 영업 거절 응대', function(){ var X = jvA('JV_X'); return (X && X.jiin && X.jiin.list) || []; },
+  {t:function(o){ return JV_PREV(o.q); }, k:function(o){ return o.cat; }, b:function(o){ return o.why + ' ' + o.a + ' ' + o.b; }, strict:1},
+  function(o){
+    return {t:'🌱 「' + JV_PREV(o.q) + '」', s:['속마음 — ' + JV_PREV(o.why), o.ask ? '되물을 말 — 「' + JV_PREV(o.ask) + '」' : '', '첫 마디 — 「' + JV_PREV(o.a) + '」',
+      '이어서 — 「' + JV_PREV(o.b) + '」', o.c ? '다음 걸음 — 「' + JV_PREV(o.c) + '」' : '', o.back ? '물러설 때 — 「' + JV_PREV(o.back) + '」' : '', '하지 말 말 — ' + JV_PREV(o.no)].filter(Boolean),
+      say:[o.a, o.b, o.c].filter(Boolean).map(JV_PREV).join(' '), open:{local:1, fn:'jvHere', to:['jiin_grow'], label:'🌱 지인 8주 성장 열기'}};
+  }, '', 2, 1));
+/* 🏆 600클럽 — 홈이 세는 그 점수(home-v2 의 c6Info) 그대로. 자비스가 다시 세지 않습니다(5번). 못 읽으면 0 이라 하지 않습니다(1번) */
+var JV_C6Q = /600\s*클럽|600\s*[Pp]\b|활동\s*(?:량|점수)/;
+var JV_C6N = {ta:'통화', meet:'만남', con:'계약', pol:'증권 전달', sns:'SNS'};
+JV_FIND.push({k:'c600', id:'home', n:'600클럽', find:function(q, P){
+  if (!JV_C6Q.test(q)) return null;
+  var I = null; try { I = P && typeof P.c6Info === 'function' ? P.c6Info() : null; } catch(e){ I = null; }
+  if (!I) return {rows:[{t:'🏆 600클럽', s:['홈의 600클럽 셈을 못 읽었습니다 — 홈을 한 번 열면 셉니다. (없다고 하지 않습니다)'], open:{local:1, fn:'jvHere', to:['home'], label:'🏠 홈 열기'}}], more:0, unit:'건'};
+  var pt = Object.keys(I.pt || {}).map(function(k){ return (JV_C6N[k] || k) + ' ' + I.pt[k]; }).join(' · ');
+  var s = ['이번 달 목표 — ' + I.mon.def + 'P' + (I.mon.branch_manager ? ' (지점장 ' + I.mon.branch_manager + 'P)' : ''), '점수표 — ' + pt + ' (그날 남은 기록으로 저절로 셉니다)'];
+  if (I.now) s.unshift('오늘 — ' + I.now.say); else s.push('오늘 점수 — 오늘 기록(통화 장부)을 아직 못 읽었습니다. 홈을 열면 셉니다.');
+  return {rows:[{t:'🏆 600클럽 — 활동을 점수로 · 이번 달 ' + I.mon.def + 'P', s:s, say:I.now ? I.now.say : '', open:{local:1, fn:'jvHere', to:['home'], label:'🏠 홈에서 600클럽 보기'}}], more:0, unit:'건'};
+}});
 function jvExtLoad(){
   if (JV_EXT.st || !jvFetch0) return;
   JV_EXT.st = 'busy';
@@ -7041,7 +7160,13 @@ function jvExtLoad(){
   var fpt = jvGet(JV_FPT_URL).then(function(t){
     try { JV_EXT.fp = jvFptParse(t); } catch(e){ bad.push('실전화법서'); }
   }, function(e){ bad.push('실전화법서(' + e.message + ')'); });
-  Promise.all([acad, fpt, deck]).then(function(){
+  /* 🔎 한 달 새로 들어온 자료(판 X776) — 담보 사전 · 반론 사례 · 화제 대본 · 걱정 물꼬 · 상품전략기 · 지인 영업 색인 */
+  var xtra = Promise.all(JV_XFILES.map(function(f){
+    return jvGet(f[0]).then(function(t){
+      try { (new Function('window', t))(JV_EXT.A); } catch(e){ bad.push(f[1]); }
+    }, function(e){ bad.push(f[1] + '(' + e.message + ')'); });
+  }));
+  Promise.all([acad, fpt, deck, xtra]).then(function(){
     JV_EXT.why = bad.join(' · ');
     JV_EXT.st = (JV_EXT.fp || JV_EXT.A.TERMS) ? 'ok' : 'fail';
     /* 기다리시던 물음이 있으면 <b>더 찾은 것만</b> 이어서 띄운다 */

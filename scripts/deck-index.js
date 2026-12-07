@@ -41,7 +41,12 @@ const DECKS = [
      한 파일이 한 장입니다(files). 그 파일을 그대로 엽니다 */
   { k: 'story', n: '시네마틱 스토리', dir: '상담자료/', screen: 'sangdam', win: 1, jump: 'file',
     files: ['demo_curve.html', 'demo_premium.html', 'demo_cancer.html', 'demo_brain.html', 'demo_heart.html',
-            'demo_silbi.html', 'demo_care.html', 'demo_case4000.html', 'demo_casegallery.html', 'demo_closing.html'] }
+            'demo_silbi.html', 'demo_care.html', 'demo_case4000.html', 'demo_casegallery.html', 'demo_closing.html'] },
+  /* 📕 보험 마스터 교재 — 일곱 권 + 특급 심화 + 실전 교과서 넷(TA · AP · PC · CS) (판 X776 · 사장님 말씀 2026-12-07 「안에 있는 내용들을 활용해서」).
+     권마다 장이 <section class="s"> 로 이어집니다. 그 장은 주소 끝 #pN 으로 바로 열립니다(덱이 아는 길) — 새 창으로 엽니다 */
+  { k: 'bm', n: '보험 마스터 교재', dir: '보험아카데미/books/bm/', screen: 'bohum', win: 1, jump: 'file', maxt: 500,
+    books: ['BM1.html', 'BM2.html', 'BM3.html', 'BM4.html', 'BM5.html', 'BM6.html', 'BM7.html', 'BM8.html', 'BM9.html',
+            'TA.html', 'AP.html', 'PC.html', 'CS.html'] }
 ];
 const MAXT = 1000;                      /* 장 하나의 글 — 찾기와 앞부분 보이기에 넉넉한 만큼 */
 
@@ -67,6 +72,21 @@ function firstHead(h) {
 }
 function build() {
   return DECKS.map(d => {
+    if (d.books) {
+      const slides = [];
+      d.books.forEach(fn => {
+        const src = fs.readFileSync(path.join(ROOT, 'app', d.dir, fn), 'utf8');
+        const tm = /<title>([\s\S]*?)<\/title>/i.exec(src), bt = tm ? text(tm[1]).split(' — ')[0] : fn;
+        const body = src.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
+        body.split(/(?=<section class="s[ "])/).slice(1).forEach((p, i) => {
+          const e = p.indexOf('</section>'); if (e > 0) p = p.slice(0, e);
+          const x = text(p); if (!x) return;
+          const t = firstHead(p) || x.slice(0, 40);
+          slides.push({ id: fn + '#p' + (i + 1), n: slides.length + 1, t: (bt + ' · ' + t).slice(0, 80), x: x.slice(0, d.maxt || MAXT), f: d.dir + fn + '#p' + (i + 1) });
+        });
+      });
+      return { k: d.k, n: d.n, file: d.dir, screen: d.screen, frame: '', win: 1, jump: d.jump, slides: slides };
+    }
     if (d.files) {
       const slides = d.files.map((fn, i) => {
         const src = fs.readFileSync(path.join(ROOT, 'app', d.dir, fn), 'utf8');
