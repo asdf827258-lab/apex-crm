@@ -139,6 +139,8 @@
     /* 🙋 내 고객 — 거르개 칩 (mine*) */
     .mine-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     #mineNote{line-height:1.7;margin-top:2px}
+    /* 판 X765 — 「내 고객」 이 어디로 가는지 단추 안에서 말합니다(앱 안에서는 👥 고객으로 갑니다) */
+    .nav button .mine-go{font-size:13px;font-weight:700;opacity:.72;margin-left:3px;white-space:nowrap}
     /* 📅 판 X750 — 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠 */
     /* 단계 길 — 폰에서는 옆으로 밀어 봅니다. 칸은 손가락으로 누를 만한 크기(44px) */
     .sg-rail{margin:0 0 13px}
@@ -374,7 +376,12 @@
     <div class="brand"><div class="mark">A</div><div><strong>APEX <span style="color:#54a3ff">YUN PRO</span></strong><small>재무설계 · DB 통합 워크스페이스</small><small style="color:#54a3ff;font-weight:700" title="이 숫자가 안 바뀌면 옛 판을 보고 계신 겁니다">판 CRM-2026-08-15 13:10</small></div></div>
     <nav class="nav">
       <div class="grp">시작</div>
-      <button data-page="mine" onclick="goPage('mine',this)">🙋 내 고객</button>
+      <!-- 👥 판 X765 — 사장님 말씀 2026-12-07 「👥 고객 과 🗂️ 팀·DB 관리 … 지금 2가지로
+           분류되어있는데 … 하나로 만들어서 찾게」. 앱 안에서는 goPage('mine') 이 이미
+           👥 고객으로 보냅니다(mineApp → mineOld). 그런데 단추 글이 「🙋 내 고객」 이라
+           <b>또 하나의 명단처럼</b> 보였습니다. 이제 <b>어디로 가는지 글로</b> 말합니다.
+           ⛔ 단추를 지우지 않습니다 (6번) — 앱 밖(브라우저)에서는 여기가 그 명단입니다. -->
+      <button data-page="mine" onclick="goPage('mine',this)">🙋 내 고객<small class="mine-go"> → 👥 고객</small></button>
       <button class="active" data-page="dashboard" onclick="goPage('dashboard',this)">📊 통합 대시보드</button>
       <button data-page="touch" onclick="goPage('touch',this)">🔔 오늘의 알림<span class="tbadge hidden" id="touchBadge"></span></button>
       <div class="grp">DB 관리</div>
