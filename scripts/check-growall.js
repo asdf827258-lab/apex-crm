@@ -1,0 +1,61 @@
+/* 📚 성장 로드맵 「전체 과목」 — 판 X644 (app/apex-grow.js GR_SUBJ · grAllHtml)
+   사장님 말씀 2026-12-01 「공부도 마찬가지로 공부할 수 있는 부분들을 모두 깔끔하게 정리해줘」
+
+   ── 보는 것 (브라우저 안 띄움 — apex-grow.js 를 가짜 창에서 돌림) ──
+     [1] 넷째 장 「📚 전체 과목」 — 한 길 · 매번 · 고객 앞은 그대로
+     [2] 과목 일곱 — 같은 화면이 두 과목에 안 섬 · 표의 화면은 모두 메뉴 표(TABS)에 있음 · 교재 장은 GR_ACAD 에 있음
+     [3] 성장 묶음 메뉴(TABS 성장)가 전체 과목에 다 섬(빠짐 없이 한눈에 — 리더용 운영 화면 몇은 예외 없이 다른 과목에)
+     [4] 체크는 한 길과 같은 자리(go:id · acad:L) — 여기서 ✓ 하면 한 길에도 ✓ · 새 저장 열쇠 없음
+     [5] 한 길 Lv.1 에 📖 화법 한 권                                                                       */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = process.cwd();
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const rd = p => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch (e) { return ''; } };
+const G = rd('app/apex-grow.js'), IX = rd('app/index.html');
+
+/* 메뉴 표 id · 묶음 */
+const ids = {}, grow = [];
+const tm = IX.match(/\{group:'성장',items:\[([\s\S]*?)\n \]\}/);
+(IX.match(/\{id:'([a-z0-9_]+)'/g) || []).forEach(m => { ids[m.slice(5, -1)] = 1; });
+if (tm) (tm[1].match(/\{id:'([a-z0-9_]+)'[^\n]*/g) || []).forEach(m => { if (!/hide:true/.test(m)) grow.push(m.match(/id:'([a-z0-9_]+)'/)[1]); });   // 숨긴 칸(hide:true)은 메뉴에 안 서므로 빼고
+
+const store = {};
+const ctx = { console, JSON, Math, Object, Array, String,
+  localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+  document: { getElementById: () => null }, osEsc: s => String(s), toast() {}, go() {},
+  navItemOf: id => ids[id] ? { id, icon: '•', title: 'T_' + id } : null };
+ctx.window = ctx; vm.createContext(ctx);
+try { vm.runInContext(G, ctx); } catch (e) { console.log('    ' + e.message); }
+
+console.log('📚 성장 로드맵 「전체 과목」 (판 X644)');
+console.log('\n[1] 넷째 장');
+is(/\['path','🪜 한 길','순서대로 · 교육'\],\['know','🧰 매번','찾아 쓰기'\],\['cust','🤝 고객 앞','같이 보기'\],\['all','📚 전체 과목'/.test(G) && /if\(GR\.tab==='all'\)return h\+grAllHtml\(\);/.test(G), '장 넷 — 한 길 · 매번 · 고객 앞 · 📚 전체 과목');
+
+console.log('\n[2] 과목 일곱');
+const S = ctx.GR_SUBJ || [];
+const all = [].concat(...S.map(x => (x.it || []).map(i => i[0])));
+const dup = all.filter((x, i) => all.indexOf(x) !== i), ghost = all.filter(x => !ids[x]);
+const acad = [].concat(...S.map(x => x.acad || [])), noAcad = acad.filter(a => !(ctx.GR_ACAD || {})[a]);
+is(S.length === 7 && S.every(x => x.e && x.t && x.s), '과목 ' + S.length + ' — ' + S.map(x => x.e + ' ' + x.t).join(' · '));
+is(!dup.length, '같은 화면이 두 과목에 안 섬' + (dup.length ? ' ← ' + dup.join(', ') : ''));
+is(!ghost.length, '표의 화면 ' + all.length + '개가 모두 메뉴 표에 있음' + (ghost.length ? ' ← 없는 것: ' + ghost.join(', ') : ''));
+is(acad.length >= 11 && !noAcad.length, '교재 장 ' + acad.length + '개가 GR_ACAD 에 있음');
+is(S.every(x => (x.it || []).every(i => i[1] && !/\d\s*(%|원|만|억|배)/.test(i[1]))), '줄마다 한 줄 설명 · 금액 · 비율 숫자 없음');
+
+console.log('\n[3] 빠짐 없이');
+const cover = grow.filter(x => x !== 'edu' && all.indexOf(x) < 0);
+is(grow.length > 5 && !cover.length, '성장 묶음 메뉴 ' + (grow.length - 1) + '칸이 전체 과목에 다 섬' + (cover.length ? ' ← 빠짐: ' + cover.join(', ') : ''));
+
+console.log('\n[4] 체크는 한 길과 같은 자리');
+let h = '';
+try { ctx.GR.subj = { 0: 1, 1: 1, 2: 1 }; h = ctx.grAllHtml(); } catch (e) { console.log('    ' + e.message); }
+is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단추 = grTick(go:id · acad:L) — 한 길과 같은 열쇠');
+is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
+is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
+
+console.log('\n[5] 한 길 Lv.1');
+is((ctx.GR_LV || [])[1] && ctx.GR_LV[1].st.some(s => s.go === 'talkbook'), 'Lv.1 첫 전화 · 첫 상담에 📖 화법 한 권');
+
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 공부할 수 있는 것 전부를 과목 일곱으로 한눈에 · 체크는 한 길과 한 자리');
+process.exit(bad ? 1 : 0);

@@ -1,8 +1,8 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-11-05 21:30",
+  "뽑은판": "2026-12-06 17:45",
   "갈래수": 16,
-  "화면수": 114,
+  "화면수": 120,
   "메뉴에서는수": 106,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
@@ -27,6 +27,12 @@
           "hide": false
         },
         {
+          "id": "med_disclosure",
+          "icon": "🩺",
+          "title": "알릴의무/보험금찾아줌",
+          "hide": false
+        },
+        {
           "id": "airep",
           "icon": "🧭",
           "title": "TFA 업무관리",
@@ -36,6 +42,12 @@
           "id": "myperf",
           "icon": "✍️",
           "title": "내 업적 입력",
+          "hide": false
+        },
+        {
+          "id": "mytodo",
+          "icon": "📋",
+          "title": "내 할 일",
           "hide": false
         },
         {
@@ -54,7 +66,7 @@
           "id": "brain",
           "icon": "🧠",
           "title": "윤시현의 두뇌",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -63,8 +75,8 @@
       "items": [
         {
           "id": "clients",
-          "icon": "🗂️",
-          "title": "고객 365일",
+          "icon": "👥",
+          "title": "고객",
           "hide": false
         },
         {
@@ -84,12 +96,6 @@
           "icon": "📝",
           "title": "상담카드·팩트파인딩",
           "hide": false
-        },
-        {
-          "id": "crm",
-          "icon": "🗄️",
-          "title": "DB 통합 CRM",
-          "hide": false
         }
       ]
     },
@@ -99,8 +105,14 @@
         {
           "id": "bojang",
           "icon": "📑",
-          "title": "AI 보장분석",
-          "hide": false
+          "title": "전&후 만들기 · AI 리포트",
+          "hide": true
+        },
+        {
+          "id": "bapd",
+          "icon": "🧠",
+          "title": "전&후 만들기 · 제안서 설명자료",
+          "hide": true
         },
         {
           "id": "frmake",
@@ -204,21 +216,9 @@
           "hide": false
         },
         {
-          "id": "bohum",
-          "icon": "📕",
-          "title": "보험 마스터 아카데미",
-          "hide": false
-        },
-        {
           "id": "fp_deck",
           "icon": "📊",
           "title": "재무&보장 상담자료",
-          "hide": false
-        },
-        {
-          "id": "fp_talk",
-          "icon": "🗣️",
-          "title": "재무설계 실전화법서",
           "hide": false
         },
         {
@@ -240,36 +240,6 @@
           "hide": false
         },
         {
-          "id": "ta_say",
-          "icon": "🎙",
-          "title": "TA 전체 대본",
-          "hide": false
-        },
-        {
-          "id": "rej_gym",
-          "icon": "🥊",
-          "title": "거절 근육 훈련",
-          "hide": false
-        },
-        {
-          "id": "ta_train",
-          "icon": "🎓",
-          "title": "신입 TA 교육",
-          "hide": false
-        },
-        {
-          "id": "jiin_grow",
-          "icon": "🌱",
-          "title": "지인 8주 성장 프로그램",
-          "hide": false
-        },
-        {
-          "id": "bcd_lec",
-          "icon": "🎤",
-          "title": "B·C·D 영업 강의",
-          "hide": false
-        },
-        {
           "id": "silson5",
           "icon": "📞",
           "title": "30초 TA · 무사고 할인",
@@ -279,7 +249,7 @@
           "id": "mikki_talk",
           "icon": "🎣",
           "title": "미끼상품&접촉전략",
-          "hide": false
+          "hide": true
         },
         {
           "id": "finance",
@@ -292,6 +262,125 @@
           "icon": "🧮",
           "title": "실무 계산기",
           "hide": false
+        }
+      ]
+    },
+    {
+      "group": "성장",
+      "items": [
+        {
+          "id": "edu",
+          "icon": "🌱",
+          "title": "성장 로드맵",
+          "hide": false
+        },
+        {
+          "id": "manual",
+          "icon": "📘",
+          "title": "APEX 사용가이드",
+          "hide": false
+        },
+        {
+          "id": "apexmaster",
+          "icon": "🎓",
+          "title": "APEX 마스터 과정",
+          "hide": false
+        },
+        {
+          "id": "rej_gym",
+          "icon": "🥊",
+          "title": "거절 근육 훈련",
+          "hide": false
+        },
+        {
+          "id": "bohum",
+          "icon": "📕",
+          "title": "보험 마스터 아카데미",
+          "hide": false
+        },
+        {
+          "id": "academy",
+          "icon": "📈",
+          "title": "90일 아카데미",
+          "hide": false
+        },
+        {
+          "id": "ta_train",
+          "icon": "🎓",
+          "title": "신입 TA 교육",
+          "hide": false
+        },
+        {
+          "id": "ta_say",
+          "icon": "🎙",
+          "title": "TA 전체 대본",
+          "hide": false
+        },
+        {
+          "id": "jiin_grow",
+          "icon": "🌱",
+          "title": "지인 8주 성장 프로그램",
+          "hide": false
+        },
+        {
+          "id": "talkbook",
+          "icon": "📖",
+          "title": "화법 한 권",
+          "hide": false
+        },
+        {
+          "id": "fp_talk",
+          "icon": "🗣️",
+          "title": "재무설계 실전화법서",
+          "hide": false
+        },
+        {
+          "id": "mycoach",
+          "icon": "🌱",
+          "title": "내 코칭",
+          "hide": false
+        },
+        {
+          "id": "bcd_lec",
+          "icon": "🎤",
+          "title": "B·C·D 영업 강의",
+          "hide": false
+        },
+        {
+          "id": "emcenter",
+          "icon": "🎓",
+          "title": "EM 전용 운영센터",
+          "hide": false
+        },
+        {
+          "id": "educal",
+          "icon": "📅",
+          "title": "APEX 교육 캘린더",
+          "hide": false
+        },
+        {
+          "id": "academy_notion",
+          "icon": "📓",
+          "title": "APEX ACADEMY | 노션",
+          "hide": false
+        },
+        {
+          "id": "apexmap",
+          "icon": "🤖",
+          "title": "APEX 자비스 모드",
+          "hide": true
+        },
+        {
+          "id": "helpme",
+          "icon": "🧭",
+          "title": "무엇을 할지 모르겠다면",
+          "hide": true
+        },
+        {
+          "id": "ckboard",
+          "icon": "📋",
+          "title": "실행 체크판",
+          "hide": true
         }
       ]
     },
@@ -364,10 +453,10 @@
           "hide": false
         },
         {
-          "id": "med_disclosure",
-          "icon": "📋",
-          "title": "알릴의무 필터",
-          "hide": false
+          "id": "ref_hidden",
+          "icon": "💰",
+          "title": "보험금 찾아줌",
+          "hide": true
         },
         {
           "id": "car_fault",
@@ -390,7 +479,7 @@
           "id": "ref_underwrite",
           "icon": "⚠️",
           "title": "예외질환 인수확인",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_kcd",
@@ -408,12 +497,6 @@
           "id": "ref_hira",
           "icon": "🔗",
           "title": "건강보험심사평가원",
-          "hide": false
-        },
-        {
-          "id": "ref_hidden",
-          "icon": "💰",
-          "title": "숨은보험금찾기",
           "hide": false
         }
       ]
@@ -575,6 +658,18 @@
       "group": "조직 관리",
       "items": [
         {
+          "id": "crm",
+          "icon": "🗂️",
+          "title": "팀·DB 관리",
+          "hide": false
+        },
+        {
+          "id": "recruit",
+          "icon": "📩",
+          "title": "채용 대기열",
+          "hide": false
+        },
+        {
           "id": "org",
           "icon": "🏢",
           "title": "조직도",
@@ -590,6 +685,12 @@
           "id": "audit",
           "icon": "🛡️",
           "title": "감사로그",
+          "hide": false
+        },
+        {
+          "id": "banner3w",
+          "icon": "🏆",
+          "title": "3W 축하 배너",
           "hide": false
         },
         {
@@ -621,71 +722,6 @@
           "icon": "🏛️",
           "title": "승인·규칙",
           "hide": true
-        }
-      ]
-    },
-    {
-      "group": "교육 자료",
-      "items": [
-        {
-          "id": "emcenter",
-          "icon": "🎓",
-          "title": "EM 전용 운영센터",
-          "hide": false
-        },
-        {
-          "id": "educal",
-          "icon": "📅",
-          "title": "APEX 교육 캘린더",
-          "hide": false
-        },
-        {
-          "id": "manual",
-          "icon": "📘",
-          "title": "APEX 사용가이드",
-          "hide": false
-        },
-        {
-          "id": "apexmap",
-          "icon": "🤖",
-          "title": "APEX 자비스 모드",
-          "hide": true
-        },
-        {
-          "id": "helpme",
-          "icon": "🧭",
-          "title": "무엇을 할지 모르겠다면",
-          "hide": true
-        },
-        {
-          "id": "apexmaster",
-          "icon": "🎓",
-          "title": "APEX 마스터 과정",
-          "hide": false
-        },
-        {
-          "id": "academy_notion",
-          "icon": "📓",
-          "title": "APEX ACADEMY | 노션",
-          "hide": false
-        },
-        {
-          "id": "ckboard",
-          "icon": "📋",
-          "title": "실행 체크판",
-          "hide": true
-        },
-        {
-          "id": "mycoach",
-          "icon": "🌱",
-          "title": "내 코칭",
-          "hide": false
-        },
-        {
-          "id": "academy",
-          "icon": "✅",
-          "title": "APEX 본인 점검란",
-          "hide": false
         }
       ]
     },

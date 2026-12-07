@@ -39,12 +39,12 @@ const PLAN = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="
   const br = await chromium.launch();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baprop-'));
   const pdf = path.join(tmp, 'plan.pdf'), blankPdf = path.join(tmp, 'scan.pdf');
-  const mk = await br.newPage();
+  const mk = await br.newPage(); await mk.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await mk.setContent(PLAN); await mk.pdf({ path: pdf, format: 'A4' });
   await mk.setContent('<html><body><svg width="400" height="300"><rect width="400" height="300" fill="#ccc"/></svg></body></html>');
   await mk.pdf({ path: blankPdf, format: 'A4' }); await mk.close();
 
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ 바깥은 끊습니다(check-netblock) — 사장님 Supabase 를 부르지 않게. PDF 글자를 뽑는 pdf.js 만
      cdnjs 에서 받습니다: 이 자가 재는 것이 바로 그 글자 뽑기라 막으면 아무것도 못 잽니다. */
   await pg.route('**://**', r => {
@@ -53,6 +53,8 @@ const PLAN = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="
   });
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+  /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다 */
+  await pg.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
   await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(800);
   /* 견본 자료 — 앱이 스스로 넣는 홍철호다. 실제 고객 이름이 아니다. */
@@ -118,7 +120,7 @@ const PLAN = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="
     '<p>400</p><p>간병인사용 질병입원일당(1일이상 180일한도)(요양병원제외)(건</p><p>강가입)</p><p>15만원 6,390 20년/90세</p>' +
     '<p>- MRI촬영(급여) : 5만원</p><p>보장보험료 합계 250,740 원</p><p>※ 상품제안서_가입담보는 요약 안내입니다</p></body></html>';
   const kbPdf = path.join(tmp, 'kblike.pdf');
-  { const m2 = await br.newPage(); await m2.setContent(KBLIKE); await m2.pdf({ path: kbPdf, format: 'A4' }); await m2.close(); }
+  { const m2 = await br.newPage(); await m2.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */ await m2.setContent(KBLIKE); await m2.pdf({ path: kbPdf, format: 'A4' }); await m2.close(); }
   await pg.evaluate(() => { window.__PP = null; go('edit'); });
   try { const [fc3] = await Promise.all([pg.waitForEvent('filechooser', { timeout: 5000 }), pg.evaluate(() => ppPick())]); await fc3.setFiles(kbPdf); } catch (e) {}
   let got2 = false; try { await pg.waitForSelector('.ppv', { timeout: 30000 }); got2 = true; } catch (e) {}

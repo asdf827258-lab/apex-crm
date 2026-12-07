@@ -27,6 +27,8 @@ function show(d) {
     body: body,
     tag: d.tag || TAG,
     renotify: true,
+    /* 🤖 판 X692 — 클로드 세션 끝 알람은 <b>누르기 전까지 화면에 남습니다</b>(sticky). 다른 알람은 그대로 */
+    requireInteraction: !!d.sticky,
     icon: d.icon || '/app/icons/icon-192.png',
     badge: d.badge || '/app/icons/icon-192.png',
     data: { go: d.go || HOME }
@@ -57,10 +59,21 @@ self.addEventListener('message', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var go = (e.notification.data && e.notification.data.go) || HOME;
+  /* 📋 내 할 일(판 X614) 알람은 다른 주소(apex-hb-todo)를 엽니다 — CRM 창을 앞으로 가져오면 할 일이 안 보입니다 */
+  if (/^https?:/i.test(go) && go.indexOf(self.location.origin) !== 0) {
+    e.waitUntil(self.clients.openWindow ? self.clients.openWindow(go) : Promise.resolve());
+    return;
+  }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
       for (var i = 0; i < cs.length; i++) {
-        if (cs[i].url.indexOf('/app/') >= 0 && 'focus' in cs[i]) return cs[i].focus();
+        if (cs[i].url.indexOf('/app/') >= 0 && 'focus' in cs[i]) {
+          /* 💳 판 X692 — 이미 열린 앱을 앞으로 가져올 때, 알람이 가리킨 화면(#pricing 등)으로 <b>옮겨 달라고</b> 말합니다.
+             예전에는 앞으로만 가져와서 결제 알림을 눌러도 보던 화면 그대로였습니다. 받는 쪽은 index.html 의 almGoListen */
+          var hm = /#([a-z_]{2,32})$/i.exec(go);
+          if (hm && cs[i].postMessage) cs[i].postMessage({ t: 'go', tab: hm[1] });
+          return cs[i].focus();
+        }
       }
       return self.clients.openWindow ? self.clients.openWindow(go) : null;
     })

@@ -347,6 +347,150 @@ async function slotMsgFor(h, row, cache) {
   return { title: line.title, body: line.body, go: base.go };
 }
 
+/* ══ 💬 <b>팀원 약속</b> — 지점장 · 대표에게 숫자와 내용 (판 X577) ═══════════
+   사장님 말씀 (2026-11-26) 「숫자와 내용까지, 각 담당 지점장이 알람으로 보고 받게」.
+   ★ 위의 「여기서도 아무것도 안 셉니다」 의 까닭은 「서버에도 또 적어야 한다」 였습니다.
+     약속도 17시 예상업적과 <b>같은 예외</b>입니다 — 늦음 · 놓칠 뻔 · 이름 가리기 · 알람 글이
+     <b>app/promise-rule.js 한 파일</b>(MPR)에 있고 앱도 같은 파일을 부릅니다. 여기서는
+     사람을 모으고 보내기만 합니다. 베껴 적는 자리가 한 곳도 없습니다 (5번).
+   ★ 받는 사람 —
+       지점장 · 팀장 (role leader · branch_manager)  자기 팀(team_members) 사람 것만
+       대표          (role admin · owner · master)    전부 + 팀마다 숫자
+     표의 규칙(migration_85 의 tp_can_read)과 <b>같은 갈림</b>입니다 — 알람으로 못 보는 것을
+     더 보내지 않습니다.
+   ★ 시각은 MPR.PUSH_H(한국 시각) 한 판 — push_subs.hours 와 따로 갑니다. 지점장이
+     다른 알람을 꺼 두었어도 이 보고는 갑니다(사장님이 시키신 보고라서).
+   ★ 열린 약속이 0건인 사람에게는 <b>안 보냅니다</b> — 「0건」 알람은 방해입니다.
+   ★ 고객 이름은 MPR 이 가린 꼴로만 나갑니다(잠긴 화면에 뜹니다 · 3번).
+   ★ 못 읽으면 <b>한 통도 안 보냅니다</b> — 반만 센 수를 보내지 않습니다 (1번).
+   ★ 서버 장부는 그 한 판에 <b>다섯 번</b>만 읽습니다(사람 · 팀 · 소속 · 약속 · 폰) (7번).
+   ★★ 팀원 본인 알람도 여기서 같이 보냅니다(사업단장 「각자 팀원들에게도 … 수시적으로 안내」) —
+     8시 ☀️ 오늘 챙길 약속 · 12 · 17시 📋 아직 남은 약속(남았을 때만) · ⏰ 시각 있는 약속 30분 전.
+     부르는 곳은 netlify/functions/promise-cron.js 하나(30분마다). 글은 MPR.memberPush · soonPush.
+   ★ 자비스 「챙기는 중」 의 다른 칸(노쇼 전날 · 증권 전달 · 소개 차례)은 <b>세지 않습니다</b> — 그 규칙은
+     앱(home-v2 jvData)에만 있어 서버에 또 적으면 화면과 알람이 다른 말을 합니다(위 slotMsg 와 같은 까닭).  */
+const TP_BOSS = ['admin', 'owner', 'master'];
+const TP_LEAD = ['leader', 'branch_manager'];
+async function promisePush(h, opt) {
+  opt = opt || {};
+  let R = null;
+  try { R = require('../app/promise-rule.js'); } catch (e) { R = null; }
+  if (!R) return { ok: false, reason: 'promise-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const team = (h === R.PUSH_H && min === 0) || !!opt.force;          /* 지점장 · 대표 아침 보고 */
+  const mine = (R.MEM_H.indexOf(h) >= 0 && min === 0) || !!opt.force; /* 팀원 본인 8 · 12 · 17 */
+  const today = opt.today || R.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;     /* ⏰ 30분 전 — 매 판 */
+  const COLS = 'member_id,team_id,text,who,due,time,created_at,status';
+  /* 정각 보고가 없는 판은 <b>오늘 시각 있는 약속만</b> 읽습니다 — 30분마다 깨어나도 가볍게 (7번) */
+  const pq = (team || mine)
+    ? 'team_promises?status=eq.open&select=' + COLS + '&limit=5000'
+    : 'team_promises?status=eq.open&due=eq.' + today + '&time=not.is.null&select=' + COLS + '&limit=2000';
+  const need = [sb(pq)];
+  if (team || mine) need.push(sb('profiles?select=id,name,role,active&limit=2000'));
+  if (team) need.push(sb('teams?select=id,name&limit=500'), sb('team_members?select=team_id,member_id&limit=5000'));
+  const got = await Promise.all(need);
+  for (const x of got) {
+    if (!x.ok || !Array.isArray(x.json)) return { ok: false, reason: '장부를 못 읽었습니다 — ' + String(x.text || '').slice(0, 120) };
+  }
+  const rows = got[0].json, pp = got[1] ? got[1].json : null;
+  const off = new Set(), nm = {};
+  (pp || []).forEach(p => { nm[p.id] = p.name || '팀원'; if (p.active === false) off.add(p.id); });
+  const out = new Map();                       /* 받는 사람 → [글…] */
+  const add = (id, m) => { if (!m || off.has(id)) return; (out.get(id) || out.set(id, []).get(id)).push(m); };
+  /* ① 지점장 · 대표 — 팀 보고 (갈림은 migration_85 의 tp_can_read 와 같음) */
+  const msgs = new Map();
+  if (team) {
+    const teams = {}, teamOf = {}, inTeam = {};
+    got[2].json.forEach(t => { teams[t.id] = t.name || ''; });
+    got[3].json.forEach(m => { (teamOf[m.member_id] = teamOf[m.member_id] || []).push(m.team_id); (inTeam[m.team_id] = inTeam[m.team_id] || []).push(m.member_id); });
+    pp.forEach(p => {
+      if (p.active === false) return;
+      let L = null, all = false;
+      if (TP_BOSS.indexOf(p.role) >= 0) { L = rows; all = true; }
+      else if (TP_LEAD.indexOf(p.role) >= 0) {
+        const ids = new Set();
+        (teamOf[p.id] || []).forEach(t => (inTeam[t] || []).forEach(m => ids.add(m)));
+        L = rows.filter(r => ids.has(r.member_id));
+      }
+      if (!L) return;
+      const m = R.pushFor(L, nm, today, all ? { all: true, teams: teams } : {});
+      if (m) { msgs.set(p.id, m); add(p.id, m); }
+    });
+  }
+  /* ② 팀원 본인 — 자기 약속만 · 고객에게는 아무것도 안 감 */
+  const by = {};
+  rows.forEach(r => { (by[r.member_id] = by[r.member_id] || []).push(r); });
+  let meN = 0, soonN = 0;
+  Object.keys(by).forEach(id => {
+    if (mine) { const m = R.memberPush(by[id], h, today); if (m && !off.has(id)) { meN++; add(id, m); } }
+    const s = R.soonPush(by[id], today, nowMin); if (s && !off.has(id)) { soonN++; add(id, s); }
+  });
+  if (!out.size) return { ok: true, people: 0, sent: 0, rows: rows.length, team: team, mine: mine, min: min };
+  if (opt.dry) return { ok: true, dry: true, people: out.size, rows: rows.length, msgs: msgs, out: out, meN: meN, soonN: soonN };
+  const d = await deliver(out);
+  if (!d.ok) return d;
+  return { ok: true, people: out.size, rows: rows.length, team: msgs.size, me: meN, soon: soonN, sent: d.sent, gone: d.gone, failed: d.failed };
+}
+
+/* ── 받는 사람 → [글…] 을 <b>그 사람 폰에만</b> 보냅니다 (약속 · 할 일 두 알람이 같이 씀 · 5번) ── */
+async function deliver(out) {
+  const ids = Array.from(out.keys());
+  if (!ids.length) return { ok: true, sent: 0, gone: 0, failed: 0 };
+  const s = await sb(TABLE + '?owner_id=in.(' + ids.join(',') + ')&select=*&limit=' + MAX_PER_RUN);
+  if (!s.ok || !Array.isArray(s.json)) return { ok: false, reason: '폰 장부를 못 읽었습니다' };
+  let sent = 0, gone = 0, failed = 0;
+  for (const row of onePerDevice(s.json)) {
+    const L = out.get(row.owner_id); if (!L) continue;
+    for (const m of L) {
+      let r;
+      try { r = await sendOne(row, { title: m.title, body: m.body, go: m.go, tag: m.tag }); }
+      catch (e) { failed++; continue; }
+      if (r.ok) { sent++; await touch(row.endpoint, 0); }
+      else if (r.status === 404 || r.status === 410) { gone++; await drop(row.endpoint); break; }
+      else { failed++; await touch(row.endpoint, (row.fail || 0) + 1); }
+    }
+  }
+  return { ok: true, devices: s.json.length, sent: sent, gone: gone, failed: failed };
+}
+
+/* ══ 📋 <b>내 할 일</b> 알람 (판 X614 · 사업단장 2026-11-29 「어떻게 내게 스케줄을 관리하고 공유하고
+   알림을 띄울지 해결해봐」) ═══════════════════════════════════════════════════
+   「📋 APEX 할 일」 앱이 apex_user_kv 의 「apex_biseo_todos_v1」 칸에 적은 개인 할 일을 <b>CRM 서버가</b>
+   울립니다 — 이제까지는 PC 카톡 비서가 보내서 PC 가 자면 안 왔습니다.
+   ★ 그 칸이 있는 사람 <b>본인 폰에만</b>(push_subs.owner_id = 칸 주인). 지점장 · 대표 보고에는 안 넣습니다.
+   ★ 칸은 service role 로만 읽습니다(이 파일의 sb · 서버 안). 앱으로는 아무것도 안 나갑니다.
+   ★ 무엇을 언제 보낼지는 app/todo-rule.js(TDR) 한 곳 — 여기서는 세지 않습니다 (5번).
+   ★ 칸 글이 깨졌으면 그 사람은 <b>건너뜁니다</b> — 숫자를 지어내지 않습니다 (1번). 몇 명 건너뛰었는지는 bad 로 남김.
+   ★ 부르는 곳은 netlify/functions/promise-cron.js(30분마다) — 8 · 12 · 17시 정각 + 매 판 30분 전.   */
+async function todoPush(h, opt) {
+  opt = opt || {};
+  let T = null;
+  try { T = require('../app/todo-rule.js'); } catch (e) { T = null; }
+  if (!T) return { ok: false, reason: 'todo-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const slot = (T.MEM_H.indexOf(h) >= 0 && min === 0) || !!opt.force;
+  const today = opt.today || T.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;
+  const q = await sb('apex_user_kv?k=eq.' + encodeURIComponent(T.KEY) + '&select=user_id,v&limit=500');
+  if (!q.ok || !Array.isArray(q.json)) return { ok: false, reason: '할 일 칸을 못 읽었습니다 — ' + String(q.text || '').slice(0, 120) };
+  const out = new Map();
+  let bad = 0, slotN = 0, soonN = 0;
+  for (const r of q.json) {
+    const d = T.parse(r.v);
+    if (!d || !r.user_id) { bad++; continue; }
+    const L = [];
+    if (slot) { const m = T.slotPush(d.todos, opt.force ? T.MEM_H[0] : h, today); if (m) { slotN++; L.push(m); } }
+    const s = T.soonPush(d.todos, today, nowMin); if (s) { soonN++; L.push(s); }
+    if (L.length) out.set(r.user_id, L);
+  }
+  if (opt.dry) return { ok: true, dry: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, out: out };
+  if (!out.size) return { ok: true, people: 0, sent: 0, kv: q.json.length, bad: bad, slot: slot };
+  const dl = await deliver(out);
+  if (!dl.ok) return dl;
+  return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
+}
+
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
    hours(새 칸)에 그 시각이 들어 있거나, 아직 준비 SQL 을 안 돌리셔서
    hours 가 비어 있으면 <b>옛 hour 한 칸</b>으로 고릅니다 — 칸이 생기기
@@ -355,10 +499,200 @@ function pickAt(h) {
   return 'or=(hours.cs.{' + h + '},and(hours.is.null,hour.eq.' + h + '))';
 }
 
+/* ══ 💳 구독 알림 — 결제 실패 · 자동 종료 · 만료 임박 (판 X633) ══════
+   사장님 말씀 2026-11-29 「둘 다 만들어줘 구독 장부부터」 — 둘째가 이것입니다.
+
+   ⚠ 왜 — 결제가 실패해도 <b>아무도 몰랐습니다.</b> 설정 화면을 열어 봐야 알고,
+     고객은 자기 카드가 안 긁힌 것을 모른 채 쓰다가 기간이 끝나 닫혔습니다.
+     구독 장사에서 가장 아픈 것이 <b>모르고 지나가는 실패</b>입니다.
+
+   ★ <b>새 예약(크론)을 안 만들었습니다</b> (5번 · 7번). 자동결제 크론이 이미
+     매일 새벽 도니, <b>그 자리에서</b> 알립니다 — 실패를 아는 곳이 그곳입니다.
+   ★ 알림 틀(열쇠 · 봉하기 · 죽은 주소 지우기)은 <b>이 파일 것을 그대로</b>
+     씁니다 — 베끼지 않습니다.
+   ★ <b>D-7 과 D-1 에만</b> 보냅니다. 「7일 이내」 로 하면 이레 내리 같은 말을
+     보냅니다. 두 날만 집으면 <b>기억해 둘 것이 없고</b> 안 쌓입니다 (1번).
+   ★ 못 읽으면 <b>한 통도 안 보냅니다</b> — 지어낸 수를 폰에 띄우지 않습니다 (1번).
+   ★ 대표에게는 <b>모아서 한 통</b>, 본인에게는 <b>자기 것만</b>.
+   ⚠ 고객 자료는 한 줄도 안 나갑니다 — 구독하신 설계사(팀원) 이름뿐입니다 (3번). */
+const BILL_BOSS = ['owner', 'admin', 'master'];
+const BILL_DAYS = [7, 1];        /* 만료 며칠 전에 알리나 — 여기 하나 (5번) */
+
+function billKstYmd(ms) {
+  return new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+/* 며칠 남았나 — 한국 날짜로 가릅니다 (앱의 osPlanLeftDays 와 같은 뜻) */
+function billLeft(until, now) {
+  try {
+    const a = billKstYmd(Date.parse(until)), b = billKstYmd(now);
+    if (!a || !b) return null;
+    return Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+  } catch (e) { return null; }
+}
+/* ev : charge-due 가 준 것 — [{kind:'fail'|'ended', member_id, fail_count, error}] */
+async function billPush(ev, opt) {
+  opt = opt || {};
+  const bad = await ready();
+  if (bad) return { ok: false, sent: 0, reason: bad };
+  const now = opt.now || Date.now();
+
+  const got = await Promise.all([
+    sb('profiles?select=id,name,role,active,plan,plan_until&limit=2000'),
+    sb(TABLE + '?select=*&limit=' + MAX_PER_RUN)
+  ]);
+  for (const x of got) {
+    if (!x.ok || !Array.isArray(x.json)) return { ok: false, sent: 0, reason: '장부를 못 읽었습니다 — ' + String(x.text || '').slice(0, 120) };
+  }
+  const pp = got[0].json, subs = onePerDevice(got[1].json);
+  const nm = {}, off = new Set(), boss = [];
+  pp.forEach(x => {
+    nm[x.id] = x.name || '팀원';
+    if (x.active === false) off.add(x.id);
+    else if (BILL_BOSS.indexOf(x.role) >= 0) boss.push(x.id);
+  });
+
+  /* ① 만기 임박 — D-7 · D-1 인 분만 */
+  const soon = [];
+  pp.forEach(x => {
+    if (off.has(x.id) || BILL_BOSS.indexOf(x.role) >= 0) return;   /* 대표는 늘 열려 있습니다 */
+    if (!x.plan_until) return;                                      /* 기간 없음 = 무기한 (1번) */
+    const d = billLeft(x.plan_until, now);
+    if (d != null && BILL_DAYS.indexOf(d) >= 0) soon.push({ id: x.id, days: d });
+  });
+
+  /* ② 사람마다 보낼 글
+     ⚠ 판 X692 — 누르면 열 곳은 <b>go</b> 입니다(알람 일꾼 sw.js 가 읽는 이름). 예전에 url 로 적어 늘 홈이 열렸습니다 */
+  const mine = new Map();
+  const put = (id, m) => { if (!id || off.has(id)) return; (mine.get(id) || mine.set(id, []).get(id)).push(m); };
+  (ev || []).forEach(e => {
+    if (e.kind === 'fail')
+      put(e.member_id, {
+        title: '💳 카드 결제가 안 됐습니다',
+        body: '남은 이용기간까지는 그대로 쓰실 수 있어요. 카드를 다시 걸어 주세요.'
+            + (e.fail_count ? (' (' + e.fail_count + '번째)') : ''),
+        tag: 'apex-bill-me', go: '/app/index.html#pricing'
+      });
+    else if (e.kind === 'ended')
+      put(e.member_id, {
+        title: '💳 자동결제가 끝났습니다',
+        body: '카드 결제가 잇달아 안 돼 자동으로 종료했어요. 다시 등록하시면 이어집니다.',
+        tag: 'apex-bill-me', go: '/app/index.html#pricing'
+      });
+  });
+  soon.forEach(x => put(x.id, {
+    title: '⏳ 구독이 ' + x.days + '일 뒤 끝납니다',
+    body: x.days === 1 ? '내일까지입니다. 이어서 쓰시려면 결제해 주세요.' : '이어서 쓰시려면 미리 결제해 주세요.',
+    tag: 'apex-bill-soon', go: '/app/index.html#pricing'
+  }));
+
+  /* ③ 대표 — 모아서 한 통. <b>아무 일도 없으면 안 보냅니다</b> (7번) */
+  const nf = (ev || []).filter(e => e.kind === 'fail').length;
+  const ne = (ev || []).filter(e => e.kind === 'ended').length;
+  if (nf || ne || soon.length) {
+    const bits = [];
+    if (nf) bits.push('결제 실패 ' + nf + '명');
+    if (ne) bits.push('자동 종료 ' + ne + '명');
+    if (soon.length) bits.push('곧 끝남 ' + soon.length + '명');
+    const who = (ev || []).filter(e => e.kind === 'fail' || e.kind === 'ended')
+      .map(e => nm[e.member_id] || '팀원').slice(0, 4).join(' · ');
+    boss.forEach(id => put(id, {
+      title: '💳 구독에 챌 것이 있습니다',
+      body: bits.join(' · ') + (who ? (' — ' + who) : ''),
+      tag: 'apex-bill-boss', go: '/app/index.html#settings'
+    }));
+  }
+  if (!mine.size) return { ok: true, sent: 0, reason: '알릴 것이 없습니다' };
+
+  /* ④ 보냅니다 — 죽은 주소는 그 자리에서 지웁니다 (7번) */
+  let sent = 0, failed = 0;
+  for (const row of subs) {
+    const L = mine.get(row.owner_id);
+    if (!L || !L.length) continue;
+    for (const m of L) {
+      /* ⚠ 판 X692 — 한 기기에서 터져도(열쇠 모양·네트워크) <b>다음 기기로</b> 갑니다. 예전에는 하나가 터지면
+         그 판의 남은 알림이 전부 안 나갔습니다. 몇 통 못 갔는지는 failed 로 남깁니다 (1번) */
+      let r;
+      try { r = await sendOne(row, m); } catch (e) { failed++; continue; }
+      if (r.ok) { sent++; continue; }
+      /* ⚠ drop 은 <b>주소(endpoint)</b>를 받습니다. 여기서 줄(row)을 통째로 넘겨 「endpoint=eq.[object Object]」 를
+         지우려 했고, 죽은 주소가 장부에 남아 결제 알림마다 또 실패했습니다 (판 X692 · check-ledger2 [7]) */
+      if (r.status === 404 || r.status === 410) { await drop(row.endpoint); break; }
+    }
+  }
+  return { ok: true, sent: sent, failed: failed, fails: nf, ended: ne, soon: soon.length };
+}
+
+/* ══ 🤖 <b>클로드 세션이 끝났습니다</b> — 컴퓨터에만 (판 X692 · 사장님 말씀 2026-12-02
+   「클로드 … 세션이 완료되면 나에게 알람이 고정되도록」 → 「컴퓨터에 알람 시스템을 만들어줘」) ══
+   scripts/claude-done.js(클로드의 Stop 갈고리)가 push.js ?a=claude 로 부르면 여기서 보냅니다.
+   ★ <b>컴퓨터에만</b> — 기기 이름(ua)에 폰·태블릿 표시가 있으면 안 보냅니다. ua 가 비어 무슨
+     기기인지 모르면 <b>안 보내고 몇 대인지 셉니다</b>(unknown) — 폰일 수도 있습니다 (1번).
+   ★ <b>대표 본인에게만</b>(profiles.role owner·master) — CLAUDE_NOTIFY_UID 가 있으면 그 한 사람.
+   ★ 세션마다 딱지가 따로(claude-<세션>) — 세션 셋이 끝나면 석 장, 같은 세션이 또 끝나면 그 한 장이 바뀝니다.
+   ★ <b>누르기 전까지 남습니다</b>(sticky → sw.js 의 requireInteraction).
+   ★ 여는 주소는 claude.ai/code 뿐입니다 — 남이 보낸 주소를 알람에 실어 여는 일은 없습니다.
+   ★ 고객 이름이 들어올 자리가 없습니다 — 받는 것은 저장소·갈래 이름과 세션 번호뿐 (3번).      */
+const CLAUDE_DESK_NO = /Mobi|Android|iPhone|iPad|iPod/i;
+function claudeIsDesk(ua) {
+  ua = String(ua || '');
+  if (!ua) return null;                       /* 모른다 — 지어 정하지 않는다 */
+  return !CLAUDE_DESK_NO.test(ua);
+}
+function claudeNote(m) {
+  m = m || {};
+  const clean = (x, n) => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
+  const sid = clean(m.sid, 64).replace(/[^A-Za-z0-9_-]/g, '');
+  const where = clean(m.where, 80);
+  const go = /^https:\/\/claude\.ai\/code(\/[A-Za-z0-9_\/-]*)?$/.test(String(m.go || '')) ? String(m.go) : 'https://claude.ai/code';
+  return {
+    title: '🤖 클로드 세션이 끝났습니다',
+    body: (where ? where + ' — ' : '') + '다음 말씀을 기다립니다. 눌러서 여세요.',
+    tag: 'claude-' + (sid || 'x'),
+    go: go,
+    sticky: true
+  };
+}
+async function claudePush(m) {
+  const bad = await ready();
+  if (bad) return { ok: false, reason: bad };
+  let ids = [];
+  const one = String(process.env.CLAUDE_NOTIFY_UID || '').trim();
+  if (one) ids = [one];
+  else {
+    const p = await sb('profiles?role=in.(owner,master)&select=id&limit=5');
+    ids = (p.json || []).map(r => r.id).filter(Boolean);
+  }
+  if (!ids.length) return { ok: false, reason: '알람 받을 대표를 못 찾았습니다 — CLAUDE_NOTIFY_UID 를 넣어 주세요.' };
+  const s = await sb(TABLE + '?owner_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&select=*&limit=' + MAX_PER_RUN);
+  if (!s.ok || !Array.isArray(s.json)) return { ok: false, reason: '기기 장부를 못 읽었습니다' };
+  let unknown = 0, phones = 0;
+  const desks = onePerDevice(s.json).filter(r => {
+    const d = claudeIsDesk(r.ua);
+    if (d === null) { unknown++; return false; }
+    if (!d) { phones++; return false; }
+    return true;
+  });
+  if (!desks.length) return { ok: false, sent: 0, phones: phones, unknown: unknown,
+    reason: '알람을 켠 컴퓨터가 없습니다 — 컴퓨터 크롬에서 APEX 를 열어 「🔔 알람 켜기」 를 눌러 주세요.' };
+  const note = claudeNote(m);
+  let sent = 0, gone = 0, failed = 0;
+  for (const row of desks) {
+    let r;
+    try { r = await sendOne(row, note); } catch (e) { failed++; continue; }
+    if (r.ok) sent++;
+    else if (r.status === 404 || r.status === 410) { gone++; await drop(row.endpoint); }
+    else failed++;
+  }
+  return { ok: sent > 0, sent: sent, gone: gone, failed: failed, phones: phones, unknown: unknown };
+}
+
 module.exports = {
   JSON_HEAD, TABLE, TTL, TEST_GAP_MS, MAX_PER_RUN, SB_KEY, SB_ANON,
   whoIs, isKeyFault, keyDiag, keyShape,
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
-  slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS
+  slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
+  billPush, billLeft, BILL_DAYS, BILL_BOSS,
+  claudePush, claudeNote, claudeIsDesk
 };

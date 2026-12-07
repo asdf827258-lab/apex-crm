@@ -88,6 +88,9 @@ const CARD = () => {
   await new Promise(r => srv.listen(PORT, r));
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  /* 🙈 판 X399 — 홈은 이제 <b>실명이 기본</b>이고, 고객 앞에서 「🙈 이름 가리기」 를 누르면 가립니다.
+     이 자는 <b>누른 뒤</b>를 봅니다 — 가리는 길이 무너지면 여기서 웁니다. 기본(실명)은 check-hmfullnm. */
+  await ctx.addInitScript(() => { try { localStorage.setItem('apex_hm_hidenm', '1'); } catch (e) {} });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push('' + (e && e.message)));
   await p.goto('http://127.0.0.1:' + PORT + '/app/index.html', { waitUntil: 'domcontentloaded' });
@@ -107,8 +110,15 @@ const CARD = () => {
   const 빠진 = 표.filter(k => !A.칩.some(c => c.indexOf(k) >= 0));
   is(빠진.length === 0, '  칩이 <b>표를 그대로</b> 세운다' + (빠진.length ? (' ← 빠짐 ' + 빠진.join(' ')) : ''));
   /* 목각과 같은 수인가 — 견본은 TA1 · AP2 · PC1 · CS2 · 증권전달1 */
-  const 수 = A.칩.map(c => (c.match(/^\d+/) || [''])[0]).join(',');
+  /* ⚠ 판 X420 — 📒 <b>이번 달</b> 칸이 칩 줄에 보태졌습니다(사장님 말씀의
+     셋째 칸 · 줄을 새로 안 세우려고 거기 넣었습니다). 🕗 지남처럼 <b>단계
+     칩이 아니므로</b> 수 견줌에서 뺍니다 — 빼기만 하면 그 칸이 사라져도
+     아무도 모르므로, 바로 아래에서 <b>정말 서는지</b>를 따로 묻습니다 (8번). */
+  const 단계칩 = A.칩.filter(c => !/📒|지남/.test(c));
+  const 수 = 단계칩.map(c => (c.match(/^\d+/) || [''])[0]).join(',');
   is(수 === '1,2,1,2,1', '  <b>단계마다 제 수</b>를 적는다 — ' + 수 + ' (견본 1,2,1,2,1)');
+  is(A.칩.some(c => /📒/.test(c)),
+     '  📒 <b>이번 달</b> 칸도 칩 줄에 선다 (판 X420 · 수는 check-monthlog [12] 가 봅니다)');
   is(/모두 <?b?>?7분|모두 7분/.test(A.t.replace(/<[^>]*>/g,'')),
      '  <b>길 위에 모두 몇 분</b>인지 적는다 — ' + (A.t.match(/모두 \d+분/) || ['(없음)'])[0]);
   /* ⚠ 2026-10-02 · <b>「이번 달 계약 N건」 자리가 옮겨졌습니다.</b> 그 수는

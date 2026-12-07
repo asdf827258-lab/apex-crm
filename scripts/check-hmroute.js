@@ -86,6 +86,9 @@ const SEED=(opt)=>`
   await new Promise(r=>srv.listen(PORT,r));
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:390,height:900}});
+  /* 🙈 판 X399 — 홈은 이제 <b>실명이 기본</b>이고, 고객 앞에서 「🙈 이름 가리기」 를 누르면 가립니다.
+     이 자는 <b>누른 뒤</b>를 봅니다 — 가리는 길이 무너지면 여기서 웁니다. 기본(실명)은 check-hmfullnm. */
+  await ctx.addInitScript(() => { try { localStorage.setItem('apex_hm_hidenm', '1'); } catch (e) {} });
   const page=await ctx.newPage();
   const errs=[]; page.on('pageerror',e=>errs.push(String(e).slice(0,140)));
   await page.addInitScript(()=>{
@@ -119,7 +122,11 @@ const SEED=(opt)=>`
   is(A.shown, '홈에 <b>「오늘 어디로 가시나」</b> 칸이 선다 — '+A.title);
   is(A.times.join(' · ')==='09:30 · 14:00',
      '<b>이른 약속부터</b> 선다 — '+A.times.join(' · ')+' (뒤죽박죽이면 하루를 못 짠다)');
-  is(A.names.join(' · ')==='홍말순 · 홍길순', '이름이 그 시간에 붙는다 — '+A.names.join(' · '));
+  /* 🙈 판 X359 — 이름은 <b>가려서</b> 섭니다. 가린 꼴은 자리마다 같아(홍*순) 「어느 분인가」 를
+     못 가르므로, 홈이 쓰는 그 줄(hmRtAppts)의 이름을 시간 차례로 앱에게 가려 받아 견줍니다. */
+  const 가린=await page.evaluate(()=>['홍말순','홍길순'].map(n=>osMaskName(n)));
+  is(A.names.join(' · ')===가린.join(' · ')&&!/홍말순|홍길순/.test(A.names.join('')),
+     '이름이 그 시간에 붙는다 · <b>가려서</b> — '+A.names.join(' · '));
   is(A.regs.every(x=>/순천/.test(x)), '<b>어디인지</b>도 그 줄에 적는다 — '+A.regs.join(' · '));
 
   console.log('\n[2] 그 지역에서 <b>오늘 걸 분</b>이 같이 뜬다');
@@ -261,7 +268,9 @@ const SEED=(opt)=>`
       ask:[].slice.call(c.querySelectorAll('[data-ask="권한동네몇분"]'))
              .map(e=>(e.textContent.match(/\d+/)||[''])[0]),
       topn:(hmRtWhere().top[0]||{}).n, meetn:hmRtMeet().length,
-      real:AR.db.map(x=>x.name) };
+      /* 🙈 판 X359 — 홈은 배정 DB 이름을 <b>가려서</b> 세웁니다(3번). 「실제로 있는 분인가」 는
+         <b>앱이 가린 꼴</b>(osMaskName)로 견줍니다 — 가리는 법을 여기서 흉내 내지 않습니다 (5번). */
+      real:AR.db.map(x=>x.name).concat(AR.db.map(x=>osMaskName(x.name))) };
   },SEED({}));
   is(Y.shown&&Y.apr===0&&!Y.hhmm,
      '약속이 없으니 <b>시간 줄도 시각도 안 짓는다</b> (1번) — 줄 '+Y.apr+' · 시각 '+(Y.hhmm?'있음':'없음'));
@@ -377,6 +386,57 @@ const SEED=(opt)=>`
   },SEED({}));
   is(P.mine.indexOf('남의고객')<0&&!/남의고객/.test(P.txt),
      '남에게 배정된 약속은 <b>안 뜬다</b> — '+P.mine.join(' · '));
+
+  console.log('\n[8] 📮 <b>지역이 안 적혀 못 센 분</b>을 말하고, 적는 자리로 보낸다 (판 X421)');
+  /* 사장님 말씀 (2026-11-12) — 「오늘에서 <b>지역동선 추천하고 이름도 뜨니</b>」
+     재어 보니 추천은 섭니다. 다만 <b>이번 주에 상담이 잡혀 있어도 그 줄에
+     지역이 비어 있으면</b> hmHotOf 가 조용히 건너뛰고, 화면은 「약속이 없어
+     평소 차례로 뽑았습니다」 라고만 했습니다 — 사장님은 약속을 잡아 두셨는데
+     앱이 「없다」 고 말한 셈입니다 (1번). */
+  const NR=await page.evaluate(async(seed)=>{
+    (0,eval)(seed);
+    /* 이번 주 AP 약속 셋 — 둘은 <b>지역이 비어</b> 있습니다 */
+    const T=arToday();
+    const fwd=n=>new Date(Date.parse(T+'T00:00:00')+n*864e5).toISOString().slice(0,10);
+    AR.db=[
+      {id:'r1',who:'me',name:'홍길동',region:'서울',sub:'서울',src:'일반',stage:'AP',appt:fwd(1)+'T14:00',days:1,n:1,cAt:'',pAt:'',phone:'010-1000-2000'},
+      {id:'r2',who:'me',name:'홍길순',region:'',   sub:'',   src:'일반',stage:'PC',appt:fwd(2)+'T15:00',days:1,n:1,cAt:'',pAt:'',phone:'010-1001-2001'},
+      {id:'r3',who:'me',name:'홍말순',region:'',   sub:'',   src:'일반',stage:'AP',appt:fwd(3)+'T11:00',days:1,n:1,cAt:'',pAt:'',phone:'010-1002-2002'}
+    ];
+    AR.loaded=true; try{ HM_HOT.d=''; HM_HOT.v=null; }catch(e){}
+    await window.__home();
+    const e=document.querySelector('.hm-rt-norg');
+    return { 있나:!!e, 글:e?e.innerText.replace(/\s+/g,' ').trim():'',
+             단추:e?[...e.querySelectorAll('button')].map(b=>b.getAttribute('onclick')||''):[],
+             키:(hmHotOf().noRg||[]).map(x=>x.id),
+             말:hmHotSay().replace(/<[^>]+>/g,''),
+             px:e?Math.round(e.getBoundingClientRect().height):0 };
+  },SEED({}));
+  is(NR.있나, '  📮 줄이 <b>선다</b> — 조용히 건너뛰지 않는다 (1번)');
+  is(NR.키.length===2, '  ★ 못 센 줄을 <b>정확히</b> 센다 — ' + NR.키.join(' · ') + ' (2분)');
+  is(/2분/.test(NR.글) && /지역이 안 적혀/.test(NR.글),
+     '  ★ <b>몇 분인지</b>와 <b>왜</b> 를 적는다 — 「' + NR.글.slice(0, 48) + '…」');
+  is(NR.단추.length >= 2 && NR.단추.every(x => /crmSoloOpen\(.*edit.*hdb/.test(x)),
+     '  ★★ 누르면 <b>이미 있는 고치는 창</b>(DB 통합 CRM 수정 창 · 못 열면 hdbOpen · 판 X762)으로 간다 — 적는 자리를 새로 안 만든다 (5번)');
+  is(/지역이 안 적혀/.test(NR.말),
+     '  ★ 동네를 골랐더라도 <b>못 센 줄을 밝힌다</b> — 「서울 1건」 만 적으면 그것이 전부인 줄 아신다 (1번)');
+  is(NR.px > 0 && NR.px <= 120, '  줄이 홈을 많이 안 먹는다 — ' + NR.px + 'px ≤ 120');
+  /* ★ 지역이 <b>다 적혀 있으면</b> 안 서야 합니다 — 헛것을 세우면 멀쩡한 날에도 조릅니다 (8번) */
+  const OK=await page.evaluate(async(seed)=>{
+    (0,eval)(seed);
+    const T=arToday();
+    const fwd=n=>new Date(Date.parse(T+'T00:00:00')+n*864e5).toISOString().slice(0,10);
+    AR.db=[
+      {id:'r1',who:'me',name:'홍길동',region:'서울',sub:'서울',src:'일반',stage:'AP',appt:fwd(1)+'T14:00',days:1,n:1,cAt:'',pAt:'',phone:'010-1000-2000'},
+      {id:'r2',who:'me',name:'홍길순',region:'성남',sub:'성남',src:'일반',stage:'PC',appt:fwd(2)+'T15:00',days:1,n:1,cAt:'',pAt:'',phone:'010-1001-2001'}
+    ];
+    AR.loaded=true; try{ HM_HOT.d=''; HM_HOT.v=null; }catch(e){}
+    await window.__home();
+    return { 있나:!!document.querySelector('.hm-rt-norg'),
+             말:hmHotSay().replace(/<[^>]+>/g,'') };
+  },SEED({}));
+  is(!OK.있나, '  ★ 지역이 <b>다 적혀 있으면 안 선다</b> — 멀쩡한 날에 조르지 않는다 (8번)');
+  is(!/지역이 안 적혀/.test(OK.말), '  ★ 그때는 <b>그 말도 안 한다</b>');
 
   console.log('\n[7] 콘솔');
   is(errs.length===0, '터진 곳이 없다'+(errs.length?(' ← '+errs[0]):''));

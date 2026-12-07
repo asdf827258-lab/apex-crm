@@ -41,7 +41,25 @@
 html,body{height:100%}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
   background:var(--paper);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%;
-  font-feature-settings:'tnum';letter-spacing:-.02em;font-weight:400}
+  letter-spacing:-.02em;font-weight:400}
+/* ⚠⚠ 판 X565 — <b>숫자를 가지런히 세우는 tnum 은 화면에서만</b> (CLAUDE.md 4-1).
+   켠 채로 브라우저에서 PDF 로 저장하면 <b>숫자 글자가 유니코드를 잃습니다</b> —
+   사람 눈에는 「3억 5,719만원」 인데 프로그램이 읽으면 「억 만원」 만 남습니다.
+   이 교재는 사장님이 뽑아 교육에 쓰시는 종이라, 뽑은 PDF 에서 금액·날짜를
+   <b>복사할 수 없게</b> 됩니다. 재어 보니 인쇄 꼴에서 <b>152곳</b>이 켜져
+   있었습니다 — 저장소에서 유일하게 @media screen 밖에 있던 자리입니다.
+   철자는 둘입니다(font-feature-settings · font-variant-numeric) — 둘 다 막습니다.
+   지키는 자는 check-coverprint 이고, 되돌리면 그 자리에서 웁니다 (8번). */
+@media screen{ body{font-feature-settings:'tnum'} }
+@media print{
+  *{font-variant-numeric:normal!important;font-feature-settings:normal!important}
+  /* ★ 판 X565 — <b>법정 꼬리글이 종이에서 안 읽혔습니다.</b> 「보장 내용 ·
+     지급 기준은 약관이 우선하며 …」 는 <b>꼭 읽혀야 하는 글</b>인데(2번)
+     흰 종이 위 밝기 183 이라 재어 보니 대비가 2 가 안 됐습니다.
+     ⚠ 화면에서도 같은 색입니다 — 화면 색은 사장님 눈으로 보고 정하실 일이라
+       손대지 않고 대장에 적어 둡니다 (X08 에서 색을 함부로 밀지 않기로 한 그 결). */
+  .foot{color:#333D4B!important}
+}
 b,strong{font-weight:700;color:var(--ink)}
 em.hl{font-style:normal;background:linear-gradient(transparent 58%,#f6e6a8 58%);font-weight:600}
 
@@ -524,15 +542,15 @@ td:first-child{font-weight:600;color:var(--ink)}
   <aside id="side">
     <div class="brand">
       <h1>보험 마스터 아카데미</h1>
-      <p>신입 자가학습 과정 · 10 LEVEL</p>
+      <p>보험 마스터 일곱 권 + 심화 두 과정 · 어디까지 올라왔나</p>
     </div>
     <div class="sbox"><input id="q" type="search" placeholder="검색 — 뇌경색, 1-7종, 협심증…" autocomplete="off"></div>
     <div class="prog">
-      <div class="lab"><span>학습 진도</span><span id="pgt">0 / 11</span></div>
+      <div class="lab"><span>아홉 권 진도</span><span id="pgt">0%</span></div>
       <div class="bar"><i id="pgb"></i></div>
     </div>
     <nav id="nav"></nav>
-    <div class="navsep">부록</div>
+    <div class="navsep">찾아보기</div>
     <nav id="nav2"></nav>
   </aside>
   <main id="main"><div id="view"></div></main>
@@ -561,6 +579,7 @@ td:first-child{font-weight:600;color:var(--ink)}
 <script src="data1.js?v=20260827i"></script>
 <script src="data2.js?v=20260827i"></script>
 <script src="practice.js?v=20260828a"></script>
+<script src="books.js?v=20261205a"></script>
 <script src="host-link.js?v=20260827j"></script>
 <script>
 (function(){
@@ -598,36 +617,46 @@ function pPush(){
     var n = pRows(t.id).length;
     if(n) out['p_' + t.id] = n;
   });
+  /* 보험 마스터 일곱 권 — 본 장 수(bm_BM1 …) · books.js 가 셉니다 (판 X737) */
+  if(typeof bmOut === 'function'){ var bo = bmOut(); for(k in bo) out[k] = bo[k]; }
   SYNC.pushProgress(tname(), out);
 }
+window.bmPush = pPush;
+window.bmWho = function(){ return tname(); };
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function won(n){ return n==null ? '—' : n.toLocaleString('ko-KR')+'원'; }
 
 /* ---------- nav ---------- */
-var EXTRA=[{id:'GROW',title:'성장 경로',sub:'다음에 뭘 하면 되나'},{id:'PRAC',title:'현장 과제',sub:'읽은 것을 그 주에 써 본다'},{id:'TEST',title:'테스트 · 사람별',sub:'9세트 106문항'},{id:'FF',title:'팩트파인딩 → 내 기준',sub:'설계 · 설명 · 관리 한 장'},{id:'SRC',title:'원본 자료 검색',sub:'첨부 PPTX 187장'},{id:'HEALTH',title:'헬스케어 서비스',sub:'보험금이 못 하는 일'},{id:'SURG',title:'1~5종 수술분류표',sub:'1~72번 원문 전량'},{id:'TERMS',title:'용어 사전',sub:'검색해서 찾아보기'},{id:'CASE',title:'케이스 스터디',sub:'실전 9건'},{id:'GAL',title:'원본 자료실',sub:'이미지 전체'},{id:'BOOK',title:'전체 통독 · 인쇄',sub:'책 한 권으로'},{id:'DB',title:'실제 치료비 DB',sub:'영수증 30건'},{id:'CARD',title:'화법 전체 카드',sub:'전 레벨 모음'},{id:'GUIDE',title:'운영 · 활용 가이드',sub:'교육 담당자용'}];
+/* 사장님 말씀 12-05 「레벨업이든 뭐든 다 지워버리고 … 어디까지 올라왔는지」 — 왼쪽은 일곱 권 + 찾아보기만.
+   LEVEL 본문 · 1교시 · 분석편 · 설계편 · 성장 경로 · 현장 과제 · 테스트 · 케이스 · 통독 · 화법 카드 · 가이드는 메뉴에서 뺐고,
+   옛 주소는 route() 가 그 내용이 들어간 권(BM_OLD) 이나 🧗 내 진도로 보냅니다 (판 X737) */
+var EXTRA=[{id:'DZ',title:'질병 백과',sub:'원인 · 치료 · 고객 Q&A'},{id:'SURG',title:'1~5종 수술분류표',sub:'1~72번 원문 전량'},{id:'TERMS',title:'용어 사전',sub:'검색해서 찾아보기'},{id:'DB',title:'실제 치료비 DB',sub:'영수증 30건'},{id:'HEALTH',title:'헬스케어 서비스',sub:'보험금이 못 하는 일'},{id:'SRC',title:'원본 자료 검색',sub:'첨부 PPTX 187장'},{id:'GAL',title:'원본 자료실',sub:'이미지 전체'},{id:'GUIDE',title:'운영 · 활용 가이드',sub:'교육 담당자용 · 서버 연결'}];
+/* 성장 로드맵(apex-grow.js GR_ACAD)이 부르는 이름 — 메뉴 글자도 이것을 씀 */
+var BM_GROW=[{id:'BMHOME',title:'내 진도 — 어디까지 올라왔나'},{id:'BM7',title:'7권 실제 재무설계 — 보험으로 해 보기'},{id:'BM8',title:'특급 심화 — 리스크 매니저'},{id:'BM9',title:'심화 2 케이스 스터디 — 돈 먼저, 보험은 맨 뒤'},{id:'GUIDE',title:'운영 · 활용 가이드'}];
+var BM_GONE=/^(LESSON|ANALYSIS|DESIGN|DS-.*|GROW|PRAC|TEST|TEAM|TQ-.*|BOOK|CARD|CASE)$/;   /* GUIDE(운영 · 활용 가이드 · 서버 연결)는 찾아보기에 남김 */
 function buildNav(){
+  var bmo = window.BM_ORDER || [], B = window.BOOKS || {};
   document.getElementById('nav').innerHTML =
-    '<a href="#LESSON" data-id="LESSON" style="background:rgba(201,162,39,.16);border-left-color:var(--gold)">'+
-    '<span class="lv">🎬</span><span class="tx"><b style="color:#fff">1교시 · 비유 수업</b><br>'+
-    '<span style="font-size:11.5px;color:#8b95a1">선생님과 3D로 시작하기</span></span></a>'+
-    '<a href="#DZ" data-id="DZ"><span class="lv">📕</span><span class="tx"><b style="color:var(--ink)">질병 백과</b><br>'+
-    '<span style="font-size:11.5px;color:var(--ink3)">3D · 원인 · 치료 · 고객 Q&amp;A</span></span></a>'+
-    '<a href="#ANALYSIS" data-id="ANALYSIS"><span class="lv">🔍</span><span class="tx"><b style="color:var(--ink)">분석편</b><br>'+
-    '<span style="font-size:11.5px;color:var(--ink3)">어떤 기준으로 볼 것인가</span></span></a>'+
-    '<a href="#DESIGN" data-id="DESIGN"><span class="lv">🧩</span><span class="tx"><b style="color:var(--ink)">설계편</b><br>'+
-    '<span style="font-size:11.5px;color:var(--ink3)">상황별 30가지</span></span></a>'+
-    '<div class="navsep">본문</div>'+
-    C.map(function(c){
-    return '<a href="#'+c.id+'" data-id="'+c.id+'" class="'+(state.done[c.id]?'done':'')+'">'+
-      '<span class="lv">L'+c.lvl+'</span><span class="tx">'+esc(c.title)+'</span><span class="dn">●</span></a>';
-  }).join('');
+    '<a href="#BMHOME" data-id="BMHOME" title="'+esc(BM_GROW[0].title)+'"><span class="lv">⛰️</span><span class="tx"><b>내 진도</b><br>'+
+    '<span style="font-size:11.5px;color:var(--ink3)">아홉 권 · 어디까지 올라왔나</span></span></a>'+
+    '<div class="navsep">보험 마스터</div>'+
+    bmo.map(function(k){ var b = B[k], p = bmPct(k);
+      var gt = BM_GROW.filter(function(g){ return g.id===k; })[0];
+      return '<a href="#'+k+'" data-id="'+k+'" class="'+(bmDone(k)?'done':'')+'"'+(gt?' title="'+esc(gt.title)+'"':'')+'>'+
+        '<span class="lv">'+esc(b.no)+'</span><span class="tx">'+esc(b.role)+
+        '<i style="display:block;height:4px;border-radius:4px;background:var(--line2);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></i></i>'+
+        '</span><span class="dn">✓</span></a>';
+    }).join('');
   document.getElementById('nav2').innerHTML = EXTRA.map(function(e){
     return '<a href="#'+e.id+'" data-id="'+e.id+'"><span class="lv">·</span><span class="tx">'+esc(e.title)+'</span></a>';
   }).join('');
-  var d=0; C.forEach(function(c){ if(state.done[c.id]) d++; });
-  document.getElementById('pgt').textContent = d+' / '+C.length;
-  document.getElementById('pgb').style.width = (C.length? d/C.length*100:0)+'%';
+  var T = (typeof bmTotal==='function') ? bmTotal() : {f:0,n:0,p:0};
+  document.getElementById('pgt').textContent = T.p+'% · '+T.f+' / '+T.n+'장';
+  document.getElementById('pgb').style.width = T.p+'%';
+  var cur = location.hash.replace('#',''); if(window.BM_OLD && BM_OLD[cur]) cur = BM_OLD[cur]; cur = cur.replace(/-\d+$/,'');
+  Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){ a.classList.toggle('on', a.dataset.id===cur); });
 }
+window.bmNavPaint = buildNav;
 
 /* ---------- block renderer ---------- */
 function costCard(n){
@@ -1975,8 +2004,11 @@ function strip(h){ return String(h).replace(/<[^>]+>/g,''); }
 function buildIndex(){
   if(IDX) return IDX;
   IDX=[];
-  LESSONS.forEach(function(l,i){
-    IDX.push({k:'수업',t:l.title+' — '+l.sub,b:strip(l.hook+' '+l.steps.map(function(x){return x.t+' '+x.d;}).join(' ')+' '+l.talk.a+' '+l.one),h:'#LESSON'});
+  (window.BM_ORDER || []).concat(window.BOOK_ORDER || []).forEach(function(k){
+    var b = BOOKS[k];
+    b.s.forEach(function(r, n){
+      IDX.push({k:'교재',t:(b.no || k)+' '+(n+1)+'장 · '+r[1],b:((b.x && b.x[n]) || '')+' '+b.title,h:'#'+k+'-'+(n+1)});
+    });
   });
   DISEASE.forEach(function(d,i){
     IDX.push({k:'질병',t:d.name+' ('+d.code+')',b:strip(d.one+' '+d.cat+' '+d.cause.join(' ')+' '+d.sign.join(' ')+' '+
@@ -1984,19 +2016,6 @@ function buildIndex(){
       d.tx.steps.map(function(x){return x.t+' '+x.d;}).join(' ')+' '+d.prog.join(' ')+' '+
       d.cov.O.join(' ')+' '+d.cov.X.join(' ')+' '+d.cov.tip+' '+
       d.qna.map(function(x){return x.q+' '+x.a;}).join(' ')+' '+d.talk.a),h:'#DZ-'+i});
-  });
-  ANALYSIS.forEach(function(a,i){
-    IDX.push({k:'분석',t:'분석 '+a.n+' · '+a.title,b:strip(a.core+' '+a.sub+' '+a.blocks.map(function(b){
-      if(b.t==='table') return b.head.join(' ')+' '+b.rows.map(function(r){return r.join(' ');}).join(' ');
-      if(b.t==='list') return b.x.join(' ');
-      if(b.t==='svg'||b.t==='costs') return '';
-      return b.x||'';
-    }).join(' ')),h:'#ANALYSIS'});
-  });
-  DESIGN.forEach(function(d,i){
-    IDX.push({k:'설계',t:'['+d.g+'] '+d.title+' — '+d.sub,b:strip(d.sit+' '+d.risk.join(' ')+' '+
-      d.must.map(function(m){return m.n+' '+m.amt+' '+m.why;}).join(' ')+' '+(d.opt||[]).join(' ')+' '+
-      d.trap.join(' ')+' '+d.talk.a+' '+d.budget),h:'#DS-'+i});
   });
   Object.keys(GAL).forEach(function(dk){
     GAL[dk].forEach(function(x){
@@ -2007,9 +2026,6 @@ function buildIndex(){
   SOURCE.forEach(function(x,i){
     IDX.push({k:'원본',t:x.title+' — '+(SRCDECK[x.d]||x.d),
       b:strip((x.sec||'')+' '+(x.kw||'')+' '+(x.tx||[]).join(' ')+' '+(x.cap||[]).join(' ')+' 슬라이드 '+x.s),h:'#SRC-'+i});
-  });
-  QUIZ.forEach(function(q){
-    IDX.push({k:'테스트',t:q.n+' — '+q.sub,b:strip(q.cat+' '+q.q.map(function(x){return String(x.q).replace(/<[^>]+>/g,'');}).join(' ')),h:'#TQ-'+q.id});
   });
   if(HEALTH){
     IDX.push({k:'서비스',t:'헬스케어 서비스 — 보험금이 못 하는 일',b:strip(HEALTH.core+' '+HEALTH.why.join(' ')+' '+
@@ -2028,22 +2044,6 @@ function buildIndex(){
   });
   TERMS.forEach(function(x,i){
     IDX.push({k:'용어',t:x.t,b:strip(x.one+' '+x.body)+' '+x.k+' '+(x.cov||[]).join(' '),h:'#T-'+i});
-  });
-  C.forEach(function(c){
-    IDX.push({k:'본문',t:'LEVEL '+c.lvl+' · '+c.title,b:strip(c.core+' '+c.sub+' '+c.blocks.map(function(b){
-      if(b.t==='table') return b.head.join(' ')+' '+b.rows.map(function(r){return r.join(' ');}).join(' ');
-      if(b.t==='list') return b.x.join(' ');
-      if(b.t==='img') return b.cap||'';
-      if(b.t==='costs'||b.t==='svg'||b.t==='fig') return '';
-      return b.x;
-    }).join(' ')+' '+c.design.join(' ')),h:'#'+c.id});
-    c.scripts.forEach(function(sc){
-      IDX.push({k:'화법',t:'['+c.title+'] '+sc.k,b:strip(sc.q+' '+sc.a),h:'#'+c.id});
-    });
-  });
-  CASES.forEach(function(c,i){
-    IDX.push({k:'케이스',t:'CASE '+(i+1)+'. '+c.name+' — '+c.tag,b:strip(c.brief+' '+c.job+' '+c.hx+' '+c.famhx+' '+
-      c.holes.map(function(x){return x.t+' '+x.x;}).join(' ')+' '+c.script.map(function(x){return x.a;}).join(' ')),h:'#CASE'});
   });
   COSTS.forEach(function(x){
     IDX.push({k:'치료비',t:'CASE '+x.n+'. '+x.name+' ('+x.dx+')',b:x.key+' '+x.note+' '+x.cat+' 본인부담 '+(x.mine?x.mine.toLocaleString():''),h:'#DB'});
@@ -2565,10 +2565,16 @@ function footer(){
 
 /* ---------- router ---------- */
 function route(){
-  var id = location.hash.replace('#','') || (C[0] && C[0].id) || 'DB';
+  var id = location.hash.replace('#','') || 'BMHOME';
   var v = document.getElementById('view');
-  var c = C.filter(function(x){return x.id===id;})[0];
-  if(c) v.innerHTML = renderChapter(c);
+  /* 옛 LEVEL 주소 → 그 내용이 들어간 권, 지운 화면 → 🧗 내 진도 (판 X737) */
+  var c = null;   /* LEVEL 본문은 메뉴에서 뺐습니다 — renderChapter 는 남아 있지만 부르지 않습니다 */
+  /* 옛 주소(#L3 등)는 주소를 그대로 두고 그 권을 엽니다 — CRM 의 역량 단추가 #L3 으로 부르고 주소로 확인하기 때문 */
+  var old = (window.BM_OLD && BM_OLD[id]) || '';
+  if(!old && (BM_GONE.test(id) || /^L\d+$/.test(id))){ location.replace('#BMHOME'); return; }
+  if(old){ v.innerHTML = bkView(old); }
+  else if(id==='BMHOME'){ v.innerHTML = bmHome(); bmTeamLoad(); }
+  else if(c) v.innerHTML = renderChapter(c);
   else if(id==='DB'){ v.innerHTML = renderDB(); paintDB('전체'); }
   else if(id==='CASE'){ v.innerHTML = renderCaseShell(); paintCase(0); }
   else if(id==='LESSON'){ v.innerHTML = renderLessonShell(); paintLesson(0); }
@@ -2606,9 +2612,10 @@ function route(){
       if(ok){ stepDone(1); stepDone(2); setMsg('ok','이미 연결돼 있습니다. 팀원 점수가 자동으로 모입니다.'); }
       else setMsg('no','아직 서버가 설정되지 않았습니다 — '+esc(SYNC.state.msg));
     }); }
-  else { location.hash = C[0].id; return; }
+  else if(window.BOOKS && BOOKS[bkSplit(id).k]){ v.innerHTML = bkView(id); }   /* 실전 교과서 네 권 TA · AP · PC · CS + 보험 마스터 여섯 권 BM1~BM6 — books.js (판 X737) */
+  else { location.replace('#BMHOME'); return; }
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){
-    a.classList.toggle('on', a.dataset.id===id);
+    a.classList.toggle('on', a.dataset.id===(old || id).replace(/-\d+$/,''));
   });
   drawer(false);
   window.scrollTo(0,0);

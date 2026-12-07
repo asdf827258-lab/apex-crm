@@ -241,6 +241,48 @@ function pickQuote(row){
   const q = m ? m[1].trim() : '';
   return (q.length >= 10 && q.length <= 90) ? { q, src: m[0] } : { q:'', src:'' };
 }
+/* 「자주 묻는 것」 토막에서 <b>묻고 답한 짝</b>만 가져온다.
+   ★ 묻기만 하고 답이 없는 줄은 <b>안 센다</b> — 반쪽은 사람도 AI 도 못 읽는다.
+   ★★ 떠 와도 <b>글에서 빼지 않는다</b>(artSource 가 빈 글을 돌려준다). 표는 폰에서
+     잘려 그림으로 한 번 더 주고 글자도 남기는데, Q&A 는 <b>글자가 전부</b>다 —
+     네이버도 AI 도 그림 속 글자는 못 읽는다. 그림은 캡처해 가시라고 덧붙이는 것뿐이다. */
+/* ⚠ 머리글은 <b>줄 끝까지</b> 집는다. 낱말까지만 집으면 m[0] 이 「## 자주 묻」 에서
+   끊겨, 남은 「는 것」 이 토막 안에 섞이고 머리글을 제목으로 쓸 때 잘려 나온다 —
+   체크 카드에서 실제로 「혼자서도」 만 찍혔다. */
+const QNAHEAD = /^#{2,3}[^\n]*(?:자주\s*묻|자주\s*하시는\s*질문|Q\s*&\s*A|묻고\s*답)[^\n]*$/m;
+function pickQna(row){
+  const t = (row && row.out) || '';
+  const m = t.match(QNAHEAD);
+  if (!m) return [];
+  const rest = t.slice(m.index + m[0].length);
+  const end = rest.search(/^#{1,3}\s/m);
+  const clean = x => x.replace(/\*\*/g, '').replace(/^[-*>\s]+/, '').trim();
+  const out = []; let q = '';
+  (end < 0 ? rest : rest.slice(0, end)).split('\n').forEach(l => {
+    const c = clean(l);
+    const mq = c.match(/^Q[.):\s]\s*(.+)$/i), ma = c.match(/^A[.):\s]\s*(.+)$/i);
+    if (mq){ q = mq[1].trim(); return; }
+    if (ma && q){ out.push({ q, a: ma[1].trim() }); q = ''; }
+  });
+  return out.slice(0, 4);
+}
+/* 「혼자서도 지금 해 보실 수 있는 것」 토막의 <b>「- 」 줄</b>만 가져온다.
+   주문서가 이 소제목을 <b>반드시</b> 넣게 시키므로 거의 언제나 선다.
+   ★ 이것도 글에서 <b>안 뺀다</b> — 리스트는 AI 가 집어 가는 자리다 (GEO · 판 X603).
+   ⚠ 토막 밖 「- 」 줄은 안 센다. 해시태그도 「- 」 로 적히는 일이 있어, 글 전체에서
+     긁으면 해시태그가 체크 항목으로 둔갑한다. */
+const CHKHEAD = /^#{2,3}[^\n]*(?:혼자서도|직접\s*해\s*보|오늘\s*해\s*보실|스스로\s*해\s*보)[^\n]*$/m;
+function pickChecks(row){
+  const t = (row && row.out) || '';
+  const m = t.match(CHKHEAD);
+  if (!m) return { t:'', items:[] };
+  const rest = t.slice(m.index + m[0].length);
+  const end = rest.search(/^#{1,3}\s/m);
+  const items = ((end < 0 ? rest : rest.slice(0, end)).match(/^[-*]\s+(.+)$/gm) || [])
+    .map(l => l.replace(/^[-*]\s+/, '').replace(/\*\*/g, '').trim())
+    .filter(Boolean).slice(0, 6);
+  return { t: m[0].replace(/^#{2,3}\s*/, '').trim(), items };
+}
 /* 카드가 <b>초안에서 떠 온</b> 토막을 돌려준다. 떠 오는 자가 여기 하나뿐이니
    (pickTable·pickQuote), 무엇을 떠 왔는지도 여기서만 답한다 (CLAUDE.md 5).
    실제로 붙여넣어 보니 같은 표가 <b>글로 한 번, 그림으로 또 한 번</b> 나왔다. */
@@ -248,6 +290,9 @@ function artSource(id, text){
   const row = { out: text };
   if (id === 'table'){ const d = pickTable(row); return d ? d.src : ''; }
   if (id === 'quote') return pickQuote(row).src;
+  /* ★ Q&A 와 체크리스트는 <b>떠 와도 안 뺀다</b> — 빼면 네이버·AI 가 읽을 글자가
+     사라진다. 둘 다 GEO 가 집어 가는 자리다 (판 X603). */
+  if (id === 'qna' || id === 'check') return '';
   return '';
 }
 /* 초안에는 사장님이 보시는 «작업란»이 섞여 있다 — 제목 후보·메타 설명 같은 것.
@@ -299,8 +344,14 @@ const ART = {
   make(row){
     const W = SV.w, H = 630, ttl = pickTitle(row);
     if (!ttl) return { err:'제목을 아직 못 뽑았습니다 — 초안을 먼저 만들어 주세요.' };
-    let size = 66, ls = wrap(ttl, fits(SV.w - 144, size, 0));
-    if (ls.length > 3){ size = 56; ls = wrap(ttl, fits(SV.w - 144, size, 0)); }
+    /* ★ 여태 제목을 <b>카드 폭 전체</b>로 접었습니다. 오른쪽 아래에는 사람
+       그림이 서 있어서, 제목이 석 줄이 되면 <b>셋째 줄이 그 위로 올라탔습니다.</b>
+       짧은 제목으로만 눈으로 봐서 여태 안 들켰습니다. 그림이 서는 기둥만큼
+       비우고 접습니다 — 글자를 줄이지 않고 폭을 줄입니다 (이 파일 머리말). */
+    const PILLAR = 200;
+    let size = 66, ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0));
+    if (ls.length > 3){ size = 56; ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0)); }
+    if (ls.length > 4){ size = 48; ls = wrap(ttl, fits(SV.w - 144 - PILLAR, size, 0)).slice(0, 5); }
     const lh = size + 22;
     const top = Math.max(96, (H - ls.length * lh - 70) / 2);
     const n = seedn(row), c = kcolor(row);
@@ -337,14 +388,27 @@ const ART = {
  ask:{ t:'질문 카드', need:'seed',
   why:'상담에서 실제로 나온 질문을 그대로 크게 실은 카드입니다.',
   make(row){
-    const s = row.seed, W = SV.w, H = 630, ls = wrap(s.title, 17);
+    /* ★ 여태 글자 자리를 <b>y=300 에 못 박아</b> 두었습니다. 질문이 짧으면
+       위아래가 휑하고 길면 꼬리글로 내려앉았습니다. <b>가운데로 모으고</b>
+       길이에 따라 크기를 고릅니다 — 짧은 질문일수록 크게 섭니다.
+       썸네일 결을 지키려고 1200×630 은 그대로 둡니다 (세미나 15 「톤 일정」). */
+    const s = row.seed, W = SV.w, H = 630, c = kcolor(row);
+    let size = 58, ls = wrap(s.title, fits(W - 224, size, 0));
+    if (ls.length > 3){ size = 46; ls = wrap(s.title, fits(W - 224, size, 0)); }
+    if (ls.length > 4){ size = 40; ls = wrap(s.title, fits(W - 224, size, 0)).slice(0, 5); }
+    if (ls.length <= 2) size = 66, ls = wrap(s.title, fits(W - 224, size, 0));
+    const lh = size + 22, ico = 96, foo = 116;
+    /* 그림 · 글 · 꼬리글 세 덩어리를 한 묶음으로 보고 가운데에 놓는다 */
+    const blk = ico + 44 + ls.length * lh + 34 + TS.cap;
+    const top = Math.max(116, (H - blk) / 2);
     return { w:W, h:H, text:s.title, alt: s.title + ' — 상담에서 자주 나오는 질문 카드',
       svg: svg(W, H,
       '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+SV.soft+'"/>'+
       '<rect x="64" y="56" width="'+(W-128)+'" height="'+(H-112)+'" rx="'+RAD+'" fill="#FFFFFF"/>'+
-      PIC.ask(112, 116, 96, kcolor(row))+
-      tx(ls, 112, 300, ls.length>3?46:56, ls.length>3?66:78, SV.ink, 800)+
-      tx(['상담에서 실제로 나온 질문입니다'], 112, H-116, TS.cap, 0, kcolor(row), 800)+ foot(W,H,kcolor(row))) };
+      PIC.ask(112, top, ico, c)+
+      tx(ls, 112, top + ico + 44 + size * 0.82, size, lh, SV.ink, 800)+
+      tx(['상담에서 실제로 나온 질문입니다'], 112, top + blk, TS.cap, 0, c, 800)+
+      foot(W, H, c)) };
   }},
 
  steps:{ t:'순서 카드', need:'seed',
@@ -432,12 +496,26 @@ const ART = {
     const d = pickTable(row);
     if (!d) return { err:'초안에 표가 없습니다 — 「비교표 1개 이상」 을 넣게 다시 만들어 보세요.' };
     const W = SV.w, cols = d.head.length, pad = 64, rw = W - pad * 2;
-    const cw = rw / cols, per = fits(cw, TS.body), lh = 42, c = kcolor(row);
+    const lh = 42, c = kcolor(row);
+    /* ★ 칸을 <b>똑같이 나누지 않는다.</b> 긴 글이 든 칸과 짧은 칸을 반반으로 자르면
+       왼쪽만 두 줄로 접히고 오른쪽은 휑합니다 — 실제로 그렇게 나왔습니다.
+       칸마다 <b>가장 긴 글</b>을 재서 그 비율로 나눕니다. 한 칸이 너무 좁아지지
+       않게 바닥(전체의 0.22)을 둡니다. */
+    const longest = i => Math.max.apply(null,
+      [d.head].concat(d.body).map(r => String(r[i] == null ? '' : r[i]).length)) || 1;
+    let wts = []; for (let i = 0; i < cols; i++) wts.push(Math.max(longest(i), rw * 0.22 / cols / 18));
+    const sum = wts.reduce((a, x) => a + x, 0);
+    const ws = wts.map(x => Math.max(rw * 0.22, rw * x / sum));
+    const fix = rw / ws.reduce((a, x) => a + x, 0);
+    const colw = ws.map(x => x * fix);
+    const xs = []; colw.reduce((a, x, i) => { xs[i] = a; return a + x; }, pad);
     /* 줄마다 <b>가장 긴 칸에 맞춰</b> 키를 정한다 — 고정 높이로 두면 두 줄짜리가 잘린다 */
-    const cut = t => wrap(String(t == null ? '' : t), per);
     const rows = [d.head].concat(d.body).map(r => {
       const cells = []; let mx = 1;
-      for (let i = 0; i < cols; i++){ const ls = cut(r[i]); cells.push(ls); if (ls.length > mx) mx = ls.length; }
+      for (let i = 0; i < cols; i++){
+        const ls = wrap(String(r[i] == null ? '' : r[i]), fits(colw[i], TS.body));
+        cells.push(ls); if (ls.length > mx) mx = ls.length;
+      }
       return { cells, h: 40 + mx * lh };
     });
     const H = 190 + rows.reduce((a, r) => a + r.h, 0) + 62;
@@ -450,12 +528,12 @@ const ART = {
           '<line x1="'+pad+'" y1="'+(y+r.h)+'" x2="'+(pad+rw)+'" y2="'+(y+r.h)+'" stroke="'+SV.line+'" stroke-width="2"/>';
       r.cells.forEach((ls, i) => {
         const top = y + (r.h - ls.length * lh) / 2 + TS.body;
-        b += tx(ls, pad + i * cw + 22, top, TS.body, lh,
+        b += tx(ls, xs[i] + 22, top, TS.body, lh,
                 j === 0 ? '#FFFFFF' : (i === 0 ? SV.ink : SV.sub), (j === 0 || i === 0) ? 800 : 600);
       });
       y += r.h;
     });
-    return { w:W, h:H, per, text: d.head.concat(...d.body).join(' '),
+    return { w:W, h:H, per: fits(colw[0], TS.body), text: d.head.concat(...d.body).join(' '),
       alt: d.head.join(', ') + ' 를 나란히 놓고 견준 비교표',
       svg: svg(W, H, b + foot(W, H, c)) };
   }},
@@ -478,21 +556,80 @@ const ART = {
         foot(W, H, c)) };
   }},
 
+ check:{ t:'체크 카드', need:'draft', scan:true,
+  why:'초안의 <b>「혼자서도 지금 해 보실 수 있는 것」</b> 을 네모 칸으로 옮긴 카드입니다. 독자가 캡처해 가는 자리입니다. ★ 글에서는 <b>빼지 않습니다</b> — 리스트도 AI 가 집어 갑니다.',
+  make(row){
+    const d = pickChecks(row);
+    if (!d.items.length) return { err:'초안에 「혼자서도 지금 해 보실 수 있는 것」 의 「- 」 줄이 없습니다 — 문단으로 풀어 쓰면 카드로 못 뽑습니다.' };
+    const W = SV.w, pad = 64, iw = W - pad * 2, c = kcolor(row);
+    const bx = 46, gap = 28, per = fits(iw - bx - gap - 56, TS.body, 0), lh = 44;
+    const rows = d.items.map(x => { const ls = wrap(x, per).slice(0, 2);
+      return { ls, h: Math.max(84, 34 + ls.length * lh) }; });
+    const H = 190 + rows.reduce((a, r) => a + r.h + 16, 0) + 36;
+    let b = tx([clip(d.t, 24)], pad, 112, TS.h, 0, SV.ink, 800), y = 172;
+    rows.forEach(r => {
+      const my = y + r.h / 2;
+      b += '<rect x="'+pad+'" y="'+y+'" width="'+iw+'" height="'+r.h+'" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
+           '<rect x="'+(pad+28)+'" y="'+(my-bx/2)+'" width="'+bx+'" height="'+bx+'" rx="12" fill="#FFFFFF" stroke="'+c+'" stroke-width="4"/>'+
+           '<path d="M '+(pad+40)+' '+my+' l '+(bx*0.26)+' '+(bx*0.26)+' l '+(bx*0.48)+' '+(-bx*0.52)+'" fill="none" stroke="'+c+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+           tx(r.ls, pad + 28 + bx + gap, y + (r.h - r.ls.length * lh) / 2 + TS.body, TS.body, lh, SV.ink, 700);
+      y += r.h + 16;
+    });
+    return { w:W, h:H, per, text: d.items.join(' '),
+      alt: d.t + ' — ' + d.items.join(', '),
+      svg: svg(W, H, b + foot(W, H, c)) };
+  }},
+
+ qna:{ t:'자주 묻는 것 카드', need:'draft', scan:true,
+  why:'초안의 <b>자주 묻는 것</b> 짝을 그대로 그린 카드입니다. ★ 글에서는 <b>빼지 않습니다</b> — 네이버와 AI 가 읽어 가는 것은 그림이 아니라 글자입니다.',
+  make(row){
+    const qs = pickQna(row);
+    if (!qs.length) return { err:'초안에 「자주 묻는 것」 짝이 없습니다 — Q 와 A 가 짝으로 서 있어야 그립니다. 묻기만 하고 답이 없으면 안 그립니다.' };
+    const W = SV.w, pad = 64, iw = W - pad * 2, c = kcolor(row);
+    const per = fits(iw - 90, TS.body, 0);
+    const items = qs.map(x => {
+      const ql = wrap('Q. ' + x.q, per), al = wrap('A. ' + x.a, per);
+      return { ql, al, h: 32 + ql.length * 46 + 14 + al.length * 44 + 32 };
+    });
+    const H = 190 + items.reduce((a, x) => a + x.h + 22, 0) + 48;
+    let b = tx(['자주 묻는 것'], pad, 112, TS.h, 0, SV.ink, 800), y = 172;
+    items.forEach(x => {
+      b += '<rect x="'+pad+'" y="'+y+'" width="'+iw+'" height="'+x.h+'" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
+           '<rect x="'+pad+'" y="'+y+'" width="8" height="'+x.h+'" rx="4" fill="'+c+'"/>';
+      let ty = y + 32 + TS.body;
+      b += tx(x.ql, pad + 34, ty, TS.body, 46, SV.ink, 800);
+      ty += x.ql.length * 46 + 14;
+      b += tx(x.al, pad + 34, ty, TS.body, 44, SV.sub, 600);
+      y += x.h + 22;
+    });
+    return { w:W, h:H, per, text: qs.map(x => x.q + ' ' + x.a).join(' '),
+      alt: qs.map(x => x.q).join(' / ') + ' 에 답한 자주 묻는 것 카드',
+      svg: svg(W, H, b + foot(W, H, c)) };
+  }},
+
  toc:{ t:'이 글에서 다루는 것', need:'draft', scan:true,
   why:'초안의 소제목을 그대로 옮긴 카드입니다. 독자가 캡처해 갑니다.',
   make(row){
     const hs = pickHeads(row);
     if (!hs.length) return { err:'초안에서 소제목을 못 찾았습니다.' };
+    /* ★ 여태 <b>한 줄로 잘랐습니다</b>(clip) — 「…보험이 아닙…」 처럼 끊겨
+       <b>무슨 소제목인지 못 읽었습니다.</b> 목차는 읽으라고 있는 카드인데
+       읽을 수가 없었습니다. 두 줄까지 접고, 줄 수만큼 칸을 키웁니다.
+       세 줄은 안 갑니다 — 그만큼 긴 소제목이면 목차가 아니라 문단입니다. */
+    const W = SV.w, per = fits(W - 198, TS.body, 0), lh = 44;
+    const rows = hs.map(h => { const ls = wrap(h, per).slice(0, 2);
+      return { ls, h: Math.max(76, 34 + ls.length * lh) }; });
     /* 꼬리말이 앉을 자리를 아래에 비워 둔다 — 안 비우면 마지막 소제목과 겹친다 */
-    const W = SV.w, H = 190 + hs.length * 96 + 56;
+    const H = 190 + rows.reduce((a, r) => a + r.h + 20, 0) + 36;
     let b = tx(['이 글에서 다루는 것'], 64, 112, TS.h, 0, SV.ink, 800);
-    hs.forEach((h, i) => {
-      const y = 172 + i * 96;
-      b += '<rect x="64" y="'+y+'" width="'+(W-128)+'" height="76" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
-           '<circle cx="104" cy="'+(y+38)+'" r="7" fill="'+kcolor(row)+'"/>'+
-           tx([clip(h, fits(W - 198, TS.body, 0))], 134, y+50, TS.body, 0, SV.ink, 800);
+    let y = 172;
+    rows.forEach(r => {
+      b += '<rect x="64" y="'+y+'" width="'+(W-128)+'" height="'+r.h+'" rx="'+RAD+'" fill="'+SV.soft+'"/>'+
+           '<circle cx="104" cy="'+(y + r.h / 2)+'" r="7" fill="'+kcolor(row)+'"/>'+
+           tx(r.ls, 134, y + (r.h - r.ls.length * lh) / 2 + TS.body, TS.body, lh, SV.ink, 800);
+      y += r.h + 20;
     });
-    return { w:W, h:H, text:hs.join(' '), alt:'이 글에서 다루는 내용 요약 카드', svg: svg(W, H, b + foot(W,H)) };
+    return { w:W, h:H, per, text:hs.join(' '), alt:'이 글에서 다루는 내용 요약 카드', svg: svg(W, H, b + foot(W,H)) };
   }}
 };
 

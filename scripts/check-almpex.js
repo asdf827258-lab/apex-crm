@@ -87,8 +87,15 @@ console.log('\n[2] ★★ 적는 글이 <b>한 함수</b>다 — 앱과 서버�
 is(typeof S.almPerfLine === 'function', '  alm-slots.js 가 <b>almPerfLine</b> 을 들고 있다');
 is(/almPerfLine\(/.test(IDX), '  <b>앱</b>(almLineFor)이 그것을 부른다');
 is(/S\.almPerfLine\(/.test(CORE), '  <b>서버</b>(slotMsgFor)가 그것을 부른다');
-/* 베낀 자리 — 서버 파일에 금액 글의 낱말이 있으면 두 벌입니다 */
-const 베낌 = ['진행중 예상', '지난달 ', '만원', '억'].filter(w => CORE.indexOf(w) >= 0 || CRON.indexOf(w) >= 0);
+/* 베낀 자리 — 서버 파일에 금액 글의 낱말이 있으면 두 벌입니다
+   ⚠ 2026-11-29 — 이 줄이 <b>주석의 「기억」 안에 든 「억」</b> 을 금액 단위로 읽어
+     헛 빨간불을 켰습니다. 뜻은 「서버 <b>코드</b>에 금액 글을 베끼지 마라」 입니다 —
+     주석은 무슨 말을 적어도 금액을 짓지 않습니다. <b>주석을 걷어 낸 글</b>로 봅니다.
+     헛것을 잡는 자는 안 잡는 자보다 나쁩니다 (8번).
+   ★ 힘은 그대로입니다 — 진짜로 베끼면 코드에 '억'·'만원' 이 남습니다. 되돌려 봤습니다. */
+const 날글 = (t) => String(t || '').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^[ \t]*\/\/.*$/gm, ' ');
+const CORE2 = 날글(CORE), CRON2 = 날글(CRON);
+const 베낌 = ['진행중 예상', '지난달 ', '만원', '억'].filter(w => CORE2.indexOf(w) >= 0 || CRON2.indexOf(w) >= 0);
 is(베낌.length === 0,
    '  ★★ 서버 파일에 금액 글을 <b>베껴 적은 자리가 없다</b>'
    + (베낌.length ? (' ← ' + 베낌.join(' · ')) : ''));

@@ -95,7 +95,8 @@ const SEED = () => {
     (vis(inner) ? inner : outer).click(); await new Promise(r => setTimeout(r, 400));
     return { which, back: !document.body.classList.contains('apexmap-mode'), tab: typeof currentTab === 'function' ? currentTab() : '' };
   });
-  is(!!EX.which && EX.back && EX.tab === 'clients', '나오는 단추(' + (EX.which || '없음') + ')가 <b>앞 화면(고객 365일)</b>으로 돌아간다 — ' + EX.tab);
+  /* 어디로 돌아갈지는 앱(exitApexMap) 한 곳이 정합니다 — 2026-12 main 은 늘 홈으로. 여기서는 <b>자비스가 정말 닫히고 앱 화면에 서는지</b>만 봅니다 */
+  is(!!EX.which && EX.back && !!EX.tab && EX.tab !== 'apexmap', '나오는 단추(' + (EX.which || '없음') + ')가 자비스를 닫고 앱 화면으로 돌아간다 — ' + EX.tab);
   await p.evaluate(() => go('apexmap')); await p.waitForTimeout(1200);
 
   sec('[1] 자비스가 부르는 앱 함수가 앱에 다 있다');
@@ -104,7 +105,7 @@ const SEED = () => {
   JS.replace(/\bP0?\.([A-Za-z_]\w*)\s*\(/g, (m, n) => { names.add(n); });
   JS.replace(/window\.parent\.([A-Za-z_]\w*)/g, (m, n) => { names.add(n); });
   /* 「안 될 때 옛 길로」 를 두고 부르는 것(있는지 먼저 묻는 것)도 다 세웁니다 — 없으면 그 단추는 옛 길로만 갑니다 */
-  const NOTFN = ['calc' /* 연금 엔진(pension-engine.js)의 셈 — 앱 함수가 아닙니다 */, 'indexOf', 'TABS', 'VA_ACT', 'VA_MAKE_RE', 'APEX_STAGE', 'DZ_DATA', 'OS', 'OSC', 'CM', 'document', 'location', 'apply', 'call', 'test', 'exec'];
+  const NOTFN = ['calc' /* 연금 엔진(pension-engine.js)의 셈 — 앱 함수가 아닙니다 */, 'query' /* navigator.permissions.query — 브라우저의 것 */, 'indexOf', 'TABS', 'VA_ACT', 'VA_MAKE_RE', 'APEX_STAGE', 'DZ_DATA', 'OS', 'OSC', 'CM', 'document', 'location', 'apply', 'call', 'test', 'exec'];
   const want = [...names].filter(n => NOTFN.indexOf(n) < 0).sort();
   /* 단추가 <b>이름으로</b> 부르는 것(open:{fn:'dzGuideOpen'}) — 자비스 안의 것(jvHere · jvDeckOpen)이 아니면 앱에 있어야 합니다 */
   const byName = [...new Set((JS.match(/fn:'([A-Za-z_]\w*)'/g) || []).map(x => x.slice(4, -1)))];

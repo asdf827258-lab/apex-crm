@@ -198,6 +198,14 @@ var BROWSER = ('window document location navigator history screen console alert 
 var EXTERNAL = ['supabase', 'PENSION', 'APEX_REPORT', 'html2canvas', 'PptxGenJS', 'pdfjsLib', 'JSZip',
   'saveAs', 'marked', 'Chart', 'gtag', 'dataLayer', 'APEX_SB', 'APEX_CFG', 'kakao', 'Kakao',
   'TossPayments',
+  /* ⚠ 판 X719 — <b>제 갈래가 아닙니다.</b> 다른 세션이 판 X720 에서 넣은 줄
+     (index.html 83722: window.CUS_V2 && CUS_V2.baTouch())이 main 에서도 울고 있어
+     <b>모두의 CI 가 빨간불</b>이었습니다. 그 줄은 window.CUS_V2 로 먼저 막고
+     try/catch 에 싸여 있어 <b>돌리는 데는 탈이 없습니다</b> — 이름이 app/cus-v2.js
+     (1023줄 g.CUS_V2 = {…})에서 오는 것일 뿐입니다. index.html 은 그 파일을 싫고
+     있습니다(3232줄). <b>이 자가 제 입으로 「밖에서 오는 것이면 EXTERNAL 에
+     적으라」 고 했고, 그대로 합니다.</b> 고친 자리는 이 한 줄이 전부입니다. */
+  'CUS_V2',
   /* <b>우리가 만든 공용 파일</b>에서 오는 것들. 남의 라이브러리와 섞여 있지만
      뜻이 다릅니다 — 이것은 <b>같은 것을 두 곳에 두지 않으려고</b> 일부러 뺀
      자리입니다 (5번). 두 화면(app/index.html · db-crm.html)이 함께 싣습니다.
@@ -207,10 +215,30 @@ var EXTERNAL = ['supabase', 'PENSION', 'APEX_REPORT', 'html2canvas', 'PptxGenJS'
   'holdReady', 'holdOf', 'holdAll', 'holdSkel', 'holdSay', 'holdCss',
   'holdJong', 'holdEul', 'holdIga', 'holdRo', 'HOLD_VIEW', 'HOLD_RANK',
   'nextCss', 'nextSheet', 'nextSheetHide',
+  /* ✨ home-v2.js — 새 「오늘」 화면(판 X502·X505 · 「홈」 갈래). app/index.html 이
+     <script src="home-v2.js"> 로 싣고 그 파일 끝에서 g.HOME_V2 = API 로 답니다.
+     ⚠ 이 자가 그 파일을 몰라 「선언 없이 쓰는 전역」 으로 울고 있었습니다 —
+       <b>진짜 버그가 아닙니다.</b> 쓰는 자리 셋이 전부 window.HOME_V2 && 로
+       막혀 있어 파일이 없어도 조용히 지나갑니다. 자가 제 쪽지에 「밖에서
+       오는 것이면 EXTERNAL 에 적으라」 고 적어 두었고, 그대로 했습니다.
+     ⚠ 제 갈래가 아닙니다(저는 site-saju 를 세우는 중이었습니다). main 이
+       빨간 채로 있어 모두의 PR 이 같이 빨개지므로 한 줄만 보탭니다 — 홈
+       세션의 코드는 한 글자도 안 건드렸습니다 (11번). */
+  'HOME_V2',
+  /* 👥 cus-v2.js — 판 X720 「이어서 연락」 줄(CUS_V2.baTouch). 그 파일 끝에서 g.CUS_V2 로 답니다.
+     쓰는 자리가 window.CUS_V2 && 로 막혀 있어 진짜 버그가 아닙니다 — main 이 이것으로 빨간불이었습니다. */
+  'CUS_V2',
   /* alm-slots.js — 알람 네 번(시각·문구) 한 벌. 앱은 <script> 로, <b>서버는
      netlify.toml 의 included_files</b> 로 같은 파일을 읽습니다. 시각이나
      문구를 index.html 에 또 적으면 화면과 알람이 다른 말을 합니다 (5번). */
-  'ALM_SLOTS', 'almSlotOf', 'almSlotAt'];
+  'ALM_SLOTS', 'almSlotOf', 'almSlotAt',
+  /* apex-grow.js — 🌱 성장 로드맵(판 X409). index.html 은 <script src> 로 싣고
+     go('edu') 에서 renderGrow()·grAfter() 를 부릅니다. 이 자는 src 스크립트를
+     일부러 안 읽으므로(아래 scriptsOf) 여기 적어야 합니다.
+     ⚠ 2026-11-13 에 제가 origin/main 을 받아 붙인 뒤 이 둘이 울었습니다 —
+       main 의 CI 는 초록이었는데 제 손에서는 빨간불이었습니다. 코드는 멀쩡합니다
+       (apex-grow.js 428·437줄에 선언이 있습니다). <b>자에게 알려 주지 않은 것</b>뿐입니다. */
+  'renderGrow', 'grAfter'];
 
 function scriptsOf(src) {
   var out = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi, m;
@@ -332,6 +360,63 @@ FILES.forEach(f => {
   is(M.length === 0, '  ' + f +
     (M.length ? ' — ✗ ' + M.map(x => x.fn + ' 가 .' + x.pre + '-* 를 쓰는데 ' + x.css + '() 를 아무도 안 부름').join(' · ')
       : ' — 없음'));
+});
+
+/* ── ⑦ <b>칸 표에 같은 열쇠가 두 줄</b> (판 X394) ─────────────────────
+   ⚠⚠ 이 자리에서 실제로 데였습니다. CM_FIELDS 에 「엑셀 갈래」 칸을
+   <b>'src' 라는 이름으로</b> 새로 더했는데, 그 표에는 <b>이미 'src' 가
+   있었습니다</b> — 「어디서 오셨나(소개·지인·개척)」 입니다. 같은 이름,
+   <b>다른 뜻</b>이었습니다. 담는 것도 다릅니다: 있던 쪽은 CREG_SRC 의
+   <b>열쇠</b>이고 새 쪽은 사장님 엑셀 칸 이름 <b>날글</b>입니다. 그래서
+   고객 카드의 「어디서 오셨나」 가 <b>빈칸</b>이 될 참이었습니다.
+   ★ 아무도 안 울렸습니다 — check-html 은 <b>함수</b> 이름만 보고,
+     자바스크립트는 배열에 같은 글자가 두 번 있어도 아무 말을 안 합니다.
+     <b>여기가 그것을 볼 자리</b>입니다 (5번 · 8번).
+   ★ 보는 표는 <b>열쇠가 첫 칸인 표</b>들입니다 — 늘면 여기 이름만 보탭니다. */
+const 열쇠표 = ['CM_FIELDS', 'CLI_EX', 'CREG_SRC', 'CLI_FD', 'CLI_FD2', 'CC_RULES'];
+function dupKeys(src, name) {
+  /* 표 한 덩어리를 떼어 냅니다 — var NAME=[ … ]; 까지 */
+  const i = src.search(new RegExp('(var|const)\\s+' + name + '\\s*=\\s*\\['));
+  if (i < 0) return null;
+  let d = 0, j = src.indexOf('[', i), k = j;
+  for (; k < src.length; k++) {
+    if (src[k] === '[') d++;
+    else if (src[k] === ']') { d--; if (!d) break; }
+  }
+  /* ⚠ 주석을 먼저 걷습니다 — 쪽지 안의 「['src'」 를 세면 헛것입니다 (8번) */
+  const body = src.slice(j, k + 1).replace(/\/\*[\s\S]*?\*\//g, ' ');
+  /* ⚠⚠ 처음에 줄머리 regex 로 쟀다가 <b>CM_FIELDS 를 0개로 읽고</b> 「겹침
+     없음」 이라 했습니다 — 0개는 겹칠 수가 없으니 <b>영영 안 우는 알람</b>
+     이었습니다 (8번). 이제 괄호 깊이를 세어 <b>맨 바깥 칸만</b> 집습니다. */
+  const keys = [];
+  let d2 = 0;
+  for (let q = 1; q < body.length - 1; q++) {
+    const ch = body[q];
+    if (ch === "'" || ch === '"') {                 /* 글 안은 건너뜁니다 */
+      const quote = ch;
+      while (++q < body.length && body[q] !== quote) if (body[q] === '\\') q++;
+      continue;
+    }
+    if (ch === '[' || ch === '{') {
+      if (d2 === 0) {                               /* 칸 하나가 시작됩니다 */
+        const rest = body.slice(q, q + 200);
+        const m1 = /^\[\s*'([^']+)'/.exec(rest) || /^\{\s*k\s*:\s*'([^']+)'/.exec(rest);
+        if (m1) keys.push(m1[1]);
+      }
+      d2++;
+    } else if (ch === ']' || ch === '}') d2--;
+  }
+  const seen = {}, dup = [];
+  keys.forEach(x => { if (seen[x]) { if (dup.indexOf(x) < 0) dup.push(x); } else seen[x] = 1; });
+  return { n: keys.length, dup };
+}
+console.log('\n[6] 칸 표에 <b>같은 열쇠가 두 줄</b> 있지 않은가 (판 X394 에서 데인 자리)');
+열쇠표.forEach(name => {
+  const src = read('app/index.html');
+  const r = src ? dupKeys(src, name) : null;
+  if (!r) { is(false, '  ' + name + ' — ✗ 표를 못 찾았습니다 (이름이 바뀌었으면 이 자도 고치십시오)'); return; }
+  is(r.dup.length === 0, '  ' + name + ' 열쇠 ' + r.n + '개' +
+    (r.dup.length ? ' — ✗ 두 번 적힌 것: ' + r.dup.join(' · ') : ' — 겹침 없음'));
 });
 
 console.log(bad ? '\n✗ ' + bad + '개 어긋남 — 같은 것이 두 곳에 있습니다\n'

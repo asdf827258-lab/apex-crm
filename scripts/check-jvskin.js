@@ -94,7 +94,7 @@ const ASK = (f, q) => f.evaluate(async (q) => { jLog.innerHTML = ''; ask(q); awa
              todayTxt: today ? today.textContent : '', due: t.due.map(x => P.cmName(x)), n: t.n,
              cs: c ? [].slice.call(c.querySelectorAll('.jv-sq [data-tq]')).map(x => x.getAttribute('data-tq')) : [],
              csWant: JV_STAGE_Q.CS, know: !!(c && c.querySelector('details.jv-know')), menuIn: c ? c.textContent.indexOf(String(Object.keys(MENU).length)) >= 0 : false }; });
-  /* 섞기(판 X359) — 인사 머리 · 할 수 있는 것 셋은 HUD(원자로 · SYSTEM 판)가 말합니다. 같은 수를 두 번 말하지 않게 카드 머리는 감춥니다 */
+  /* 섞기(판 X775) — 인사 머리 · 할 수 있는 것 셋은 HUD(원자로 · SYSTEM 판)가 말합니다. 같은 수를 두 번 말하지 않게 카드 머리는 감춥니다 */
   const HUD = await f.evaluate(() => { const hi = document.querySelector('#jLog .jv-hello .jv-hi'), core = document.querySelector('.deck .hud .hud-core');
     return { hud: !!(core && core.offsetParent !== null), cmd: document.querySelectorAll('.pane-r #chips .chip').length, hiHidden: !hi || getComputedStyle(hi).display === 'none' }; });
   is(HUD.hud && HUD.cmd >= 4 && HUD.hiHidden, '첫 화면은 <b>HUD 그대로</b> — 원자로 · COMMAND 상황 단추 ' + HUD.cmd + '개 · 인사 카드 머리는 HUD 와 겹치지 않게 감춤');

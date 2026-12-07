@@ -9,7 +9,7 @@
 
      · 연금 — 목표 · 지금 · 함께라면 세 막대. 빈 자리가 눈에 보인다.
      · 투자 — 나눈 자리 다섯 · 기간이 만드는 곡선 · 수익률이 만드는 표.
-     · 상속 — 같은 돈을 사망보험금 · 은행 · 현금에 두면 그날 얼마인가.
+     · 상속 — (판 X664) 맨 앞은 상속세 계산서 · 사망보험금 세 길은 뺐다.
 
    그리고 이 세 장은 <b>지어내지 않는다.</b> 넣으신 값이 없으면 그림을
    세우지 않고 무엇을 채워야 하는지 말한다. 세금은 「요건 충족 시」로만
@@ -102,14 +102,17 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   const ps = await page.evaluate(() => {
     document.getElementById('s_target').value = '300';
     switchTab('pension'); renderPensionSim();
-    const c = document.querySelector('#pension-sim .card');
-    return { tag: c ? (c.querySelector('.card-tag') || {}).textContent : '',
-             svg: c ? c.querySelectorAll('svg').length : 0,
-             bars: c ? c.querySelectorAll('svg rect').length : 0,
+    /* 판 X752 — 연금 탭이 한 화면 대시보드가 되어 맨 앞은 「받는 돈」 큰 숫자, 세 막대는 그 옆 칸(ONE PAGE)입니다.
+       막대도 SVG 를 줄이면 글씨가 5px 로 찍혀 글과 같은 줄의 칸(.pso-r)으로 그립니다 — 자리 대신 「섰나 · 칠해졌나」 를 잽니다 */
+    const c = [...document.querySelectorAll('#pension-sim .card')].find(x => /ONE PAGE/.test((x.querySelector('.card-tag') || {}).textContent || ''));
+    const rows = c ? [...c.querySelectorAll('.pso-r')] : [];
+    return { tag: c ? 'ONE PAGE' : '(없음)',
+             rows: rows.length,
+             filled: rows.filter(r => { const f = r.querySelector('.pso-f'); return f && f.getBoundingClientRect().width > 4; }).length,
              txt: c ? c.textContent.replace(/\s+/g, ' ') : '' };
   });
-  is(ps.tag === 'ONE PAGE', '  맨 앞 카드가 한 장이다 — ' + ps.tag);
-  is(ps.svg === 1 && ps.bars >= 6, '  막대 그림이 선다 — 사각형 ' + ps.bars + '개');
+  is(ps.tag === 'ONE PAGE', '  한 장 칸이 선다 — ' + ps.tag);
+  is(ps.rows === 3 && ps.filled >= 2, '  막대 셋이 서고 칠해졌다 — ' + ps.rows + '줄 · 칠한 것 ' + ps.filled);
   ['목표', '지금 이대로', '함께라면'].forEach(k =>
     is(ps.txt.indexOf(k) >= 0, '  ' + k + ' 막대가 있다'));
   is(/물가상승률은 넣지 않았습니다/.test(ps.txt), '  물가를 넣지 않았다고 밝힌다');
@@ -118,8 +121,8 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   const ps0 = await page.evaluate(() => {
     const e = document.getElementById('s_target'), old = e.value;
     e.value = '0'; renderPensionSim();
-    const c = document.querySelector('#pension-sim .card');
-    const r = { svg: c ? c.querySelectorAll('svg').length : 0,
+    const c = [...document.querySelectorAll('#pension-sim .card')].find(x => /ONE PAGE/.test((x.querySelector('.card-tag') || {}).textContent || ''));
+    const r = { svg: c ? c.querySelectorAll('svg, .pso-r').length : -1,
                 txt: c ? c.textContent.replace(/\s+/g, ' ') : '' };
     e.value = old; renderPensionSim();
     return r;
@@ -127,40 +130,31 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   is(ps0.svg === 0, '  목표가 비면 그림을 안 그린다');
   is(/아무 숫자도 만들지 않습니다/.test(ps0.txt), '  무엇을 채워야 하는지 말한다');
 
-  console.log('\n[6] 상속 — 사망보험금 · 은행 · 현금 세 길');
+  /* 판 X664 — 사장님 말씀 2026-12-01 「재무설계 계산기에서 보험은 전부 빼버려」. 상속 맨 앞의 「사망보험금 · 은행 · 현금」 한 장과
+     「사망보장금으로 상속세」 를 뺐습니다. 이제 맨 앞은 상속세 계산서이고, 낼 현금은 「상속세 낼 현금 준비」 한 칸입니다 */
+  console.log('\n[6] 상속 — 맨 앞은 계산서 · 보험 세 길은 빠졌다 (판 X664)');
   const lg = await page.evaluate(() => {
-    document.getElementById('ins_life').value = '10000';
     switchTab('inherit'); renderInherit();
-    const c = document.querySelector('#inherit-content .card');
-    return { tag: c ? (c.querySelector('.card-tag') || {}).textContent : '',
-             svg: c ? c.querySelectorAll('svg').length : 0,
-             rows: c ? c.querySelectorAll('table tbody tr').length : 0,
-             txt: c ? c.textContent.replace(/\s+/g, ' ') : '' };
+    const all = document.getElementById('inherit-content'), c = all.querySelector('.card');
+    return { tag: c ? (c.querySelector('.card-tag') || {}).textContent : '', txt: all.textContent.replace(/\s+/g, ' '),
+             lgv: typeof window.lgvSet === 'function' || typeof window.lgvHtml === 'function' };
   });
-  is(lg.tag === 'ONE QUESTION', '  맨 앞 카드가 한 장이다 — ' + lg.tag);
-  is(lg.svg === 1, '  그래프가 선다');
-  is(lg.rows >= 3, '  「그날이 언제냐」 표가 ' + lg.rows + '줄');
-  ['사망보험금', '은행', '현금'].forEach(k =>
-    is(lg.txt.indexOf(k) >= 0, '  ' + k + ' 이야기가 있다'));
-  is(/낸 돈의 .*배/.test(lg.txt), '  낸 돈 대비 몇 배인지 말해 준다');
-  is(/6개월 안에 현금/.test(lg.txt), '  상속세는 6개월 안에 현금이라는 것을 말한다');
-  is(/이미 가진 것을 지키려고/.test(lg.txt), '  왜 자산을 지키려면 사망보험금인지 말한다');
+  is(/INHERITANCE TAX/.test(lg.tag), '  맨 앞 카드가 상속세 계산서다 — ' + lg.tag);
+  is(!/ONE QUESTION|DEATH BENEFIT/.test(lg.txt) && !/사망보험금|사망보장금|종신보험/.test(lg.txt) && !lg.lgv, '  사망보험금 · 사망보장금 · 종신보험 이야기가 돌아오지 않았다');
 
   console.log('\n[7] 상속 — 세금을 단정하지 않는다');
-  is(/단정하지 않습니다/.test(lg.txt), '  「세금은 단정하지 않습니다」 라고 밝힌다');
-  is(/계약자 · 피보험자 · 수익자/.test(lg.txt), '  구성에 따라 갈린다고 짚는다');
-  is(/보험료를 실제로 누가 냈는지/.test(lg.txt), '  누가 냈는지가 갈림길이라고 짚는다');
-  is(/세무 전문가와 확인/.test(lg.txt), '  세무 전문가와 확인하라고 적는다');
-  is(/심사 결과에 따릅니다/.test(lg.txt), '  실제 보험료는 심사에 따른다고 밝힌다');
+  is(/세무사 확인/.test(lg.txt), '  실제 신고는 세무사 확인이라고 적는다');
+  is(/6개월/.test(lg.txt), '  상속세는 6개월 안에 낸다는 것을 말한다');
 
-  console.log('\n[8] 상속 — 값을 바꾸면 따라 바뀐다');
+  console.log('\n[8] 상속 — 낼 현금을 바꾸면 따라 바뀐다');
   const lgFollow = await page.evaluate(() => {
-    lgvSet('face', 30000);
-    const t = document.querySelector('#inherit-content .card').textContent;
-    lgvSet('face', 0);
-    return /3억/.test(t);
+    const e = document.getElementById('inh_cash'); const old = e.value;
+    e.value = '30000'; renderInherit();
+    const t = document.getElementById('inherit-content').textContent.replace(/\s+/g, ' ');
+    e.value = old; renderInherit();
+    return /준비한 현금\s*30,000만원/.test(t);
   });
-  is(lgFollow, '  남기려는 금액을 3억으로 바꾸면 3억으로 선다');
+  is(lgFollow, '  「상속세 낼 현금 준비」 를 3억으로 바꾸면 계산서의 준비한 현금이 30,000만원으로 선다');
 
   console.log('\n[9] 종합 재무설계 — 그 자리에서 연금 · 달러 · 일시납');
   const cz = await page.evaluate(() => {

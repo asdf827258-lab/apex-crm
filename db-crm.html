@@ -16,6 +16,7 @@
   <!-- 단계마다 무엇을 할까 — <b>여기 하나</b>에만 적는다(apex-stage.js).
        본체(app/index.html)도 <b>같은 파일</b>을 싣는다. 여태 이 지식이 본체에만
        있어서, 이 화면에서는 단계를 눌러도 아무 말이 없었다 (5번). -->
+  <script src="ta-open.js"></script>
   <script src="apex-stage.js"></script>
   <!-- 손에 자료가 있나 — 「아직」·「없음」·「못 받음」을 가르는 곳도 <b>하나</b>다(apex-hold.js).
        여태 이 화면은 못 받아도 토스트 한 줄만 띄우고 표는 <b>「조회할 DB가 없습니다」</b>로
@@ -135,6 +136,12 @@
     .section-head h3{margin:0;color:var(--navy);font-size:var(--t3,17px)}.section-head p{margin:4px 0 0;color:var(--muted);font-size:var(--t6,13px)}
     .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{width:auto;min-width:145px}
     .findn{font-size:var(--t6,13px);font-weight:800;color:#4e5968;margin:-6px 0 12px 2px}
+    /* 🙋 내 고객 — 거르개 칩 (mine*) */
+    .mine-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    #mineNote{line-height:1.7;margin-top:2px}
+    /* 판 X765 — 「내 고객」 이 어디로 가는지 단추 안에서 말합니다(앱 안에서는 👥 고객으로 갑니다) */
+    .nav button .mine-go{font-size:13px;font-weight:700;opacity:.72;margin-left:3px;white-space:nowrap}
+    /* 📅 판 X750 — 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠 */
     /* 단계 길 — 폰에서는 옆으로 밀어 봅니다. 칸은 손가락으로 누를 만한 크기(44px) */
     .sg-rail{margin:0 0 13px}
     .sg-line{display:flex;align-items:stretch;gap:3px;overflow-x:auto;padding:3px 1px 7px;-webkit-overflow-scrolling:touch}
@@ -204,7 +211,7 @@
     .modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}.modal-head h3{margin:0}.close{border:0;background:#eef1f4;width:34px;height:34px;border-radius:9px;font-size:var(--t3,17px)}
     .modal-body{padding:22px}.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
     .timeline{display:grid;gap:9px}.timeline>div{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfd}.timeline p{margin:6px 0 0;color:var(--muted);font-size:var(--t6,13px)}
-    .toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;padding:13px 17px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.22s;z-index:200}.toast.show{opacity:1;transform:none}
+    .toast{pointer-events:none;position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;padding:13px 17px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.22s;z-index:200}.toast.show{opacity:1;transform:none}
     .mobile-menu{display:none}
     @media(max-width:1050px){.kpis{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
     .tdots{display:inline-flex;gap:2px;vertical-align:middle}
@@ -369,6 +376,12 @@
     <div class="brand"><div class="mark">A</div><div><strong>APEX <span style="color:#54a3ff">YUN PRO</span></strong><small>재무설계 · DB 통합 워크스페이스</small><small style="color:#54a3ff;font-weight:700" title="이 숫자가 안 바뀌면 옛 판을 보고 계신 겁니다">판 CRM-2026-08-15 13:10</small></div></div>
     <nav class="nav">
       <div class="grp">시작</div>
+      <!-- 👥 판 X765 — 사장님 말씀 2026-12-07 「👥 고객 과 🗂️ 팀·DB 관리 … 지금 2가지로
+           분류되어있는데 … 하나로 만들어서 찾게」. 앱 안에서는 goPage('mine') 이 이미
+           👥 고객으로 보냅니다(mineApp → mineOld). 그런데 단추 글이 「🙋 내 고객」 이라
+           <b>또 하나의 명단처럼</b> 보였습니다. 이제 <b>어디로 가는지 글로</b> 말합니다.
+           ⛔ 단추를 지우지 않습니다 (6번) — 앱 밖(브라우저)에서는 여기가 그 명단입니다. -->
+      <button data-page="mine" onclick="goPage('mine',this)">🙋 내 고객<small class="mine-go"> → 👥 고객</small></button>
       <button class="active" data-page="dashboard" onclick="goPage('dashboard',this)">📊 통합 대시보드</button>
       <button data-page="touch" onclick="goPage('touch',this)">🔔 오늘의 알림<span class="tbadge hidden" id="touchBadge"></span></button>
       <div class="grp">DB 관리</div>
@@ -390,9 +403,19 @@
   <main class="main">
     <header class="topbar">
       <div style="display:flex;gap:10px;align-items:center"><button class="btn btn-light mobile-menu" onclick="toggleSidebar()">☰</button><h1 id="pageTitle">대시보드</h1></div>
-      <div class="top-actions"><button class="btn btn-light wide-btn" id="wideBtn" onclick="dbWide()" title="서랍을 접어 표를 넓게 봅니다">⇔ 넓게</button><button class="btn btn-light" onclick="loadAll()">새로고침</button><button class="btn btn-primary" id="newDbBtn" onclick="openDb()">+ DB 등록</button></div>
+      <div class="top-actions"><button class="btn btn-light wide-btn" id="wideBtn" onclick="dbWide()" title="서랍을 접어 표를 넓게 봅니다">⇔ 넓게</button><button class="btn btn-light" onclick="loadAll()">새로고침</button><button class="btn btn-light" id="dbXlsBtn" onclick="dbXlsGo()" title="DB 고객명단 엑셀을 넣으면 종류·지역·나이·담당자를 읽어 자동으로 분류합니다">📥 엑셀로 명단</button><button class="btn btn-primary" id="newDbBtn" onclick="openDb()">+ DB 등록</button></div>
     </header>
     <div class="content">
+      <!-- 🙋 내 고객 — 고객 365일(clients)과 이 화면(dbs)을 <b>한 명단</b>으로 (mine*).
+           표는 안 합칩니다 · 지우지도 옮기지도 않습니다. 그리는 일은 renderMine 하나. -->
+      <section class="page" id="page-mine">
+        <div class="hero"><div><h2>🙋 내 고객</h2><p id="mineSub">고객 365일과 DB 통합 CRM 에 있는 <b>내 고객</b>을 한 명단으로 봅니다.</p></div></div>
+        <div class="card section">
+          <div class="toolbar"><input id="mineQ" type="search" autocomplete="off" placeholder="찾기 — 이름 · 초성(ㄱㅊㅅ) · 번호 뒷자리" oninput="renderMine()" style="min-width:240px;flex:1"><span id="mineChips" class="mine-chips"></span><button type="button" class="btn btn-light btn-sm" id="mineMaskBtn" onclick="mineMaskToggle()">🙈 이름 가리기</button><button type="button" class="btn btn-light btn-sm" id="mineOldBtn" onclick="mineOld()" title="고객 365일 명단(가족 묶음 · 새 고객 등록)은 그대로 있습니다">🗂 고객 365일 명단</button></div>
+          <div id="mineNote" class="findn"></div>
+          <div class="table-wrap"><table><thead><tr><th>고객</th><th>어디에 있나</th><th>단계</th><th>다음 약속</th><th>최근 접촉</th><th>관리</th></tr></thead><tbody id="mineBody"></tbody></table></div>
+        </div>
+      </section>
       <section class="page active" id="page-dashboard">
         <div class="hero"><div><h2 id="dashboardTitle">배정 DB 현황</h2><p>로그인한 계정 권한에 맞는 데이터만 표시됩니다.</p></div></div>
         <div class="card section" style="margin-bottom:18px">
@@ -620,6 +643,10 @@ let dbSources=[];
 /* 고객 365일로 이미 넘긴 사람 — "담당자|마스킹이름" 으로 기억한다.
    두 번 넘기지 않게 하고, 줄에서 바로 「365 ✓」 로 보여 준다. */
 let cliKeys={};
+let cliRows=[];  /* 🙋 내 고객 — 받아 온 clients 줄 그대로 (renderMine 이 씁니다) */
+const CLI_COLS0="id,advisor_id,name_masked";
+const CLI_COLS ="id,advisor_id,name_masked,phone,next_appt,created_at";
+const MINE={f:"all",mask:false,cliErr:false};
 let cliIds={};   /* 고객 번호 → 담당 · 판 X161 (inClients 위 쪽지) */
 let attMonth=null;
 
@@ -898,6 +925,23 @@ function cusFindTake(q){
   try{el.scrollIntoView({block:"center"})}catch(e){}
   toast(`「${q}」 로 찾았습니다.`);
 }
+/* 📥 <b>DB 고객명단 엑셀 넣기</b> (판 X570 · 사장님 말씀 2026-11-26
+   「DB고객명단 → DB통합CRM에 자동으로 입력 분류 기능 넣기 [엑셀]」).
+   ★★ <b>엑셀 읽는 기계를 여기 두 벌 만들지 않습니다</b> (5번) — 본체(app/index.html)에
+     xlsx·CSV·인코딩·칸 맞추기·중복 걸러내기를 다 갖춘 창이 이미 있습니다. 이 화면은
+     덮개(iframe)라 본체가 바로 위에 있으니 <b>그 창을 띄워 달라고 말만</b> 보냅니다.
+   ★ 혼자(새 탭으로) 여셨으면 위에 본체가 없습니다 — 그때는 <b>숨기지 않고
+     어디로 가야 하는지 말해 드립니다</b> (1번·6번). */
+function dbXlsGo(){
+  var up=null;
+  try{ up=(window.parent&&window.parent!==window)?window.parent:null; }catch(e){ up=null; }
+  if(!up){
+    toast('APEX YUN PRO 에서 열어 주십시오 — 오늘 화면의 「➕ 고객 넣기 → 엑셀·CSV → DB 통합 CRM」 입니다.');
+    return;
+  }
+  try{ up.postMessage({type:'apexDbImp'},'*'); }
+  catch(e2){ toast('본체 창을 못 불렀습니다 — 새로고침하고 다시 눌러 주십시오.'); }
+}
 window.addEventListener("message",e=>{
   const d=e&&e.data;
   if(d&&d.type==="apexCrmFind")cusFindTake(d.q);
@@ -982,9 +1026,11 @@ async function startApp(){
   $("teamNav").classList.toggle("hidden",!canViewAll());$("newDbBtn").classList.remove("hidden");$("ownerFilter").classList.toggle("hidden",!canViewAll());
   $("dashboardTitle").textContent=canViewAll()?"전체 배정 DB 현황":`${profile.name} 담당 DB 현황`;
   $("dbScopeText").textContent=canViewAll()?"전체 담당자의 배정·TA 현황입니다.":"본인에게 배정된 DB만 조회됩니다.";
-  try{await sb.from("attendance").upsert({member_id:profile.id,att_date:crmToday()},{onConflict:"member_id,att_date"});}catch(e){}
-  /* 최근 접속시각 갱신(베스트에포트) — last_seen 컬럼이 있으면 기록, 없으면 조용히 무시(출근 기록엔 영향 없음) */
-  try{await sb.from("attendance").update({last_seen:new Date().toISOString()}).eq("member_id",profile.id).eq("att_date",crmToday());}catch(e){}
+  /* ⚠ 판 X397 — 오늘 줄이 이미 있으면 <b>건너뜁니다</b>(ignoreDuplicates). 출근 줄을 고치는 권한 규칙이
+     서버에 없어(넣기·읽기만) 예전 upsert 는 하루 두 번째 접속부터 매번 막혔습니다(2026-11-10 하루 206번).
+     ★ 「최근 접속시각(last_seen)」 고치기는 <b>뺐습니다</b> — 서버에 그 칸도, 고치는 권한도 없어 접속마다
+       헛걸음 한 번이었습니다(7번). 칸을 만들 때 다시 넣으십시오. */
+  try{await sb.from("attendance").upsert({member_id:profile.id,att_date:crmToday()},{onConflict:"member_id,att_date",ignoreDuplicates:true});}catch(e){}
   await loadAll();
 }
 let crmTeams=[],crmTeamOf={};
@@ -1025,9 +1071,16 @@ async function loadAll(){
        한 번 여는 데 서버를 또 쓴다 (CLAUDE.md 7번). 줄 차례는 서버가
        정하므로 <b>key 로 찾아</b> 푼다 — [0] 으로 집으면 둘이 될 때 뒤집힌다 */
     sb.from("app_config").select("key,value").in("key",["db_sources","db_quota"]),
-    pageAll((x,y)=>sb.from("clients").select("id,advisor_id,name_masked")
+    pageAll((x,y)=>sb.from("clients").select(CLI_COLS)
       .order("advisor_id",{ascending:true}).range(x,y))
   ]);
+  /* 🙋 내 고객 — 연락처·약속 칸이 없는 옛 서버면 <b>예전 세 칸으로 한 번 더</b> 받습니다.
+     안 그러면 잇기 견주기(cliKeys · cliIds)까지 통째로 비어 「이어진 분이 없다」 가 됩니다 (1번). */
+  let cl2=cl;
+  if(cl&&cl.error&&CLI_COLS!==CLI_COLS0){
+    cl2=await pageAll((x,y)=>sb.from("clients").select(CLI_COLS0)
+      .order("advisor_id",{ascending:true}).range(x,y));
+  }
   if(p.error||d.error||c.error){
     /* <b>토스트만 띄우고 끝내지 않습니다.</b> 토스트는 몇 초 뒤 사라지고, 남은 표는
        「조회할 DB가 없습니다」 라고 <b>단정</b>합니다 — 배정이 안 온 것과 못 받은 것이
@@ -1045,13 +1098,19 @@ async function loadAll(){
   const sv=cfVal("db_sources");
   dbSources=sv.split(",").map(x=>x.trim()).filter(Boolean);
   crm한도풀기(cfVal("db_quota"));
-  cliKeys={};cliIds={};((cl&&!cl.error&&cl.data)||[]).forEach(x=>{cliKeys[(x.advisor_id||"")+"|"+(x.name_masked||"")]=1;if(x.id)cliIds[x.id]=x.advisor_id||""});
+  cliRows=(cl2&&!cl2.error&&cl2.data)||[];MINE.cliErr=!!(cl2&&cl2.error);
+  cliKeys={};cliIds={};cliRows.forEach(x=>{cliKeys[(x.advisor_id||"")+"|"+(x.name_masked||"")]=1;if(x.id)cliIds[x.id]=x.advisor_id||""});
   fillProfiles();fillSources();fillStages();renderAll();
   /* 홈 「고객 찾기」에서 이름을 들고 왔으면 <b>한 번만</b> 그 사람을 찾아 세운다.
      자료가 다 온 뒤라야 찾을 수 있어 여기서 한다. */
   if(!cusFindDone){
     cusFindDone=true;
     try{ cusFindTake(new URLSearchParams(location.search).get("find")||"") }catch(e){}
+    /* 🙋 앱 메뉴에서 열면 <b>내 고객</b>부터 (page=mine). 찾기(find=)로 왔으면 그 자리를 둡니다 */
+    try{ const u=new URLSearchParams(location.search);
+         if(!u.get("find")&&u.get("page")==="mine")goPage("mine"); }catch(e){}
+    /* 👥 판 X761 — 앱 안이면 「🙋 내 고객」 단추는 앱 「👥 고객」 으로 가는 문입니다(goPage 가 돌려보냄) */
+    try{ if(mineApp()){const b=document.querySelector('[data-page="mine"]');if(b)b.textContent="👥 고객 (앱 한 곳)"} }catch(e){}
   }
 }
 /* 살아 있는 팀원 — <b>한 곳</b>에서 뽑는다. fillProfiles 안에만 있어서
@@ -1075,14 +1134,17 @@ function fillProfiles(){
     tsel.classList.toggle("hidden",crmTeams.length<2||!canViewAll());
   }
 }
-function goPage(pg,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+pg).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));(btn||document.querySelector(`[data-page="${pg}"]`))?.classList.add("active");$("pageTitle").textContent={dashboard:"통합 대시보드",touch:"오늘의 알림",db:"DB 관리",absence:"부재 이력",recordings:"녹음 전달",kpi:"KPI·타율 분석",stats:"담당자·팀 통계",ai:"AI 피드백",team:"담당자·팀 관리",attendance:"출근 현황",guide:"사용 안내",tascript:"TA 맞춤 스크립트"}[pg]||"APEX CRM";$("sidebar").classList.remove("open");mountTaScript(pg);renderAll()}
+/* 👥 판 X761 — 앱 안에서는 「🙋 내 고객」 표를 안 세웁니다. 고객 명단은 앱 「👥 고객」 하나입니다
+   (사장님 말씀 2026-12-06 「DB통합CRM하고, 고객하고 하나로 … 분산되서 안하기로 했잖아」). 잇기 단추는 그분 창(cusDbLink)으로 옮겼습니다.
+   혼자 열린 CRM(앱 밖)은 앱의 고객 명단이 없어 예전 표 그대로입니다. */
+function goPage(pg,btn){if(pg==="mine"&&mineApp()){mineOld();return}document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+pg).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));(btn||document.querySelector(`[data-page="${pg}"]`))?.classList.add("active");$("pageTitle").textContent={mine:"내 고객",dashboard:"통합 대시보드",touch:"오늘의 알림",db:"DB 관리",absence:"부재 이력",recordings:"녹음 전달",kpi:"KPI·타율 분석",stats:"담당자·팀 통계",ai:"AI 피드백",team:"담당자·팀 관리",attendance:"출근 현황",guide:"사용 안내",tascript:"TA 맞춤 스크립트"}[pg]||"APEX CRM";$("sidebar").classList.remove("open");mountTaScript(pg);renderAll()}
 /* TA 맞춤 스크립트 — 받은 파일을 그대로 틀에 띄운다. 열 때 한 번만 불러오고,
    주소에 판 번호를 붙여 브라우저가 옛 파일을 다시 쓰지 않게 한다. */
 function mountTaScript(pg){
   if(pg!=="tascript")return;
   const f=$("taScriptFrame");
   if(!f||f.dataset.mounted)return;
-  f.src="ta-script.html?v=2026-10-29_X236";f.dataset.mounted="1";
+  f.src="ta-script.html?v=2026-11-18_X482";f.dataset.mounted="1";
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
 /* ── 넓게 보기 ─────────────────────────────────────────────────────
@@ -1382,7 +1444,7 @@ async function saveSources(){
   if(await putSources(list,"",""))
     toast("종류 "+dbSources.length+"개를 저장했습니다. 모든 팀원 화면에 같이 반영됩니다.");
 }
-function renderAll(){renderDashboard();renderDb();renderAbsence();renderRecordings();renderTeam();renderAttendance();renderTouch();renderKpi();renderStats();renderAiFb();renderGuideOnce()}
+function renderAll(){renderMine();renderDashboard();renderDb();renderAbsence();renderRecordings();renderTeam();renderAttendance();renderTouch();renderKpi();renderStats();renderAiFb();renderGuideOnce()}
 function renderDashboard(){
   const done=dbs.filter(d=>result(d)!=="미진행"),consult=dbs.filter(d=>result(d)==="상담"),pending=dbs.filter(d=>recStatus(d)==="미완료").length+calls.filter(c=>c.result==="부재"&&!c.group_reported).length;
   $("kTotal").textContent=dbs.length;$("kDone").textContent=done.length;$("kConsult").textContent=consult.length;$("kPending").textContent=pending;
@@ -1994,9 +2056,15 @@ function stagePick(){
 }
 async function saveDb(){
   const id=$("dbId").value,payload={assigned_date:$("assignedDate").value,assigned_to:$("assignedTo").value,customer_name:$("customerName").value.trim(),phone:$("phone").value.trim(),source:srcSafe($("dbSource").value),region:$("region").value.trim(),report_name:$("reportName").value.trim()||"보장분석 3DB",memo:$("dbMemo").value.trim(),created_by:profile.id,updated_at:new Date().toISOString()};
-  /* 단계는 고른 것만 보낸다. 「자동」이면 null 로 지워서 예전처럼 짐작하게 둔다 */
+  /* 단계는 고른 것만 보낸다.
+     ⚠ 판 X397 — 「자동」 이면 예전에는 null 을 보냈는데, 서버의 단계 칸은 처음부터
+       <b>빈칸을 못 받는 칸</b>(migration_03 · not null default '미접촉')이라 통째로 거절됐습니다.
+       2026-11-10 아침 「DB 등록」 이 세 번 연달아 그렇게 실패했습니다(postgres 로그).
+       서버 규칙은 그대로 둡니다 — 트리거·함수 여섯이 이 칸에 값이 있다고 믿습니다.
+     ★ 그래서 「자동」 이면 <b>단계를 아예 안 보냅니다</b>: 새 줄은 서버 기본값(미접촉)으로,
+       고칠 때는 <b>지금 단계 그대로</b> 둡니다. 없는 값을 지어 보내지 않습니다 (1번). */
   const stg=$("dbStage")?.value||"";
-  payload.stage=STAGES.indexOf(stg)>=0?stg:null;
+  if(STAGES.indexOf(stg)>=0)payload.stage=stg;
   /* 터치 횟수 — <b>빈칸은 null</b>(통화 건수로 셈), 0 은 0 이다 (1번) */
   {
     const tv=($("dbTouch")?.value||"").trim();
@@ -2007,7 +2075,9 @@ async function saveDb(){
     /* 계약일·증권일·증권번호를 <b>어느 단계에서 들고 있나</b> — 한 곳에서 정한다 (5번).
        소개완료는 증권전달 다음 자리라 둘 다 그대로 들고 있어야 한다.
        여기서 빠뜨리면 단계를 올리는 순간 계약일이 <b>null 로 지워진다</b>. */
-    const st=payload.stage,k=stageNeeds(st),won=k.won,pol=k.pol;
+    /* 「자동」 으로 단계를 안 보낼 때는 <b>지금 단계</b>로 셉니다 — 안 그러면 계약일·증권일이
+       null 로 지워집니다(새 줄이면 서버 기본값 미접촉) */
+    const st=payload.stage||(id?((dbs.find(x=>x.id===id)||{}).stage||""):"")||"미접촉",k=stageNeeds(st),won=k.won,pol=k.pol;
     payload.contracted_at=won?($("contractedAt")?.value||null):null;
     payload.policy_sent_at=pol?($("policySentAt")?.value||null):null;
     payload.policy_no=won?(($("policyNo")?.value||"").trim()||null):null;
@@ -2320,6 +2390,9 @@ function cusOpen(id){
   try{
     const P=window.parent;
     if(d.client_id&&P&&P!==window&&typeof P.cusGo==="function"){P.cusGo({cli:d.client_id,tab:"talk"});return}
+    /* 🪪 판 X743 — 안 이어진 분도 앱 안이면 <b>같은 고객 창</b>(앱이 그 줄을 알 때만 · 「CRM 에만 있는 분」 으로 섭니다).
+       단독 CRM 이거나 앱이 그 줄을 못 읽었으면 이 카드 그대로입니다. 홀로 창(cs-solo)에서는 카드 그대로 — 위에 뜬 창입니다. */
+    if(P&&P!==window&&typeof P.cusDbGo==="function"&&typeof P.hdbRow==="function"&&P.hdbRow(d.id)&&!document.documentElement.classList.contains("cs-solo")){P.cusGo({db:d.id});return}
   }catch(e){}
   if(typeof cusCardHtml!=="function"){toast("고객 한 장을 불러오지 못했습니다. 새로고침해 보세요.");return}
   if(typeof cusCss==="function")cusCss();
@@ -2340,6 +2413,164 @@ function cusOpen(id){
 }
 /* 이름은 누를 때만 뜬다. 모달을 닫으면 잊는다 — 켜 둔 채 다음 사람을 열지 않는다 */
 function cusShow(id){CUS_SHOW[id]=!CUS_SHOW[id];cusOpen(id)}
+
+/* ══ 🙋 <b>내 고객</b> — 고객 365일과 이 화면을 <b>한 명단</b>으로 (mine*) ═════════
+   사장님 말씀 (2026-12-04) 「DB통합CRM과 고객 이게 자꾸 깨지는데 … DB통합CRM 에서
+   바로 자기 고객을 볼수 있도록」 → 점검해 보니 고객을 밀면 저장 리포트가 같이 지워지고
+   (clients 를 가리키는 표가 ON DELETE CASCADE) 실명이 팀에 열려서 → 「A로 가자」.
+
+   ★★ <b>표를 합치지 않습니다 · 지우지도 옮기지도 않습니다.</b> clients 는 제자리,
+      dbs 도 제자리. 이 화면은 <b>이미 받아 온 두 표를 한 줄씩 짝지어 보여 줄 뿐</b>입니다
+      — 서버를 새로 부르지 않습니다 (7번 · loadAll 이 받던 clients 에 칸만 둘 더).
+   ★ 같은 사람인가는 <b>dbs.client_id 하나</b>만 봅니다 (inClients 위 쪽지 · 5번).
+     번호가 같아 보이는 분은 <b>짐작으로 잇지 않고</b> 「🔗 잇기」 단추만 세웁니다 —
+     사람이 누른 그때만 서버에 한 줄 (본체 crmGuess 와 같은 규칙 · 1번).
+   ★ <b>내 것만</b> — 담당이 나인 줄만 셉니다. 팀장 권한으로 팀원 고객이 받아져
+     와도 여기 안 섭니다 (3번 · 「자기 고객」).
+   ★ 이름 — 고객 365일 명단과 <b>같은 이름</b>을 씁니다. 앱 안이면 앱의 cmName,
+     혼자 열렸으면 이 기기에 담긴 실명, 그것도 없으면 가린 이름(김*수) 그대로.
+     실명은 이 브라우저 · 본인만 보는 칸에만 있고 서버(clients)에는 안 올라갑니다 (3번).
+     「🙈 이름 가리기」 는 이 화면에서만, 기억하지 않습니다.                     */
+/* CLI_COLS · MINE 은 맨 위 전역 자리에 둡니다 — loadAll 이 이 줄보다 먼저 읽힐 수 있습니다 */
+/* 계약까지 간 분은 <b>개인 출처가 아니어도</b> 내 고객입니다 */
+const MINE_DONE=["계약완료","증권전달"];
+function mineApp(){
+  try{const P=window.parent;return (P&&P!==window&&P.OSC&&typeof P.cusGo==="function")?P:null}catch(e){return null}
+}
+function mineRealMap(){
+  try{const o=JSON.parse(localStorage.getItem("apex_cli_real_"+((profile&&profile.id)||""))||"{}");
+      return (o&&typeof o==="object")?o:{}}catch(e){return {}}
+}
+/* 고객 365일 줄의 이름 — 앱의 cmName 이 먼저(고객 365일 명단과 같은 글자) */
+function mineCliName(c,real){
+  const P=mineApp();
+  try{ if(P&&typeof P.cmName==="function"){const n=P.cmName(c);if(n)return n} }catch(e){}
+  return real[c.id]||c.name_masked||"";
+}
+function mineDigits(v){return (""+(v||"")).replace(/[^0-9]/g,"")}
+/* 줄을 만듭니다 — 고객 365일 한 분 = 한 줄(이어진 배정 줄은 그 안에), 안 이어진 내 개인·계약 줄 = 한 줄 */
+function mineRows(){
+  const me=(profile&&profile.id)||"";
+  if(!me)return [];
+  const real=mineRealMap(),out=[],byCli={};
+  const myCli=cliRows.filter(c=>(c.advisor_id||"")===me);
+  myCli.forEach(c=>byCli[c.id]=c);
+  const link=crmHasLink();
+  const myDb=(dbs||[]).filter(d=>(d.assigned_to||"")===me);
+  const dbOf={};
+  if(link)myDb.forEach(d=>{if(d.client_id&&byCli[d.client_id])(dbOf[d.client_id]=dbOf[d.client_id]||[]).push(d)});
+  const late=(a,b)=>(""+(b.assigned_date||b.created_at||""))<(""+(a.assigned_date||a.created_at||""))?-1:1;
+  /* 번호로 짝 찾기 — 같은 담당 안에서 <b>딱 한 분</b>일 때만 (둘이면 안 고릅니다 · 1번) */
+  const byTel={};
+  myCli.forEach(c=>{const t=mineDigits(c.phone);if(t.length>=9)(byTel[t]=byTel[t]||[]).push(c)});
+  myCli.forEach(c=>{
+    const L=(dbOf[c.id]||[]).sort(late);
+    out.push({key:"c"+c.id,cli:c,db:L[0]||null,more:Math.max(0,L.length-1),
+              name:mineCliName(c,real),phone:c.phone||(L[0]&&L[0].phone)||""});
+  });
+  myDb.forEach(d=>{
+    if(link&&d.client_id&&byCli[d.client_id])return;               /* 위 줄 안에 섰습니다 */
+    if(!link&&inClients(d))return;
+    if(!crm개인(d)&&MINE_DONE.indexOf(stageOf(d))<0)return;        /* 회사 배정 중인 줄은 DB 관리에 */
+    const t=mineDigits(d.phone),hit=(t.length>=9&&byTel[t]&&byTel[t].length===1)?byTel[t][0]:null;
+    out.push({key:"d"+d.id,cli:null,db:d,more:0,name:(d.customer_name||"").trim(),phone:d.phone||"",pair:hit});
+  });
+  return out;
+}
+function mineWhere(r){
+  if(r.cli&&r.db)return `<span class="badge green">🔗 둘 다 · 이어짐</span>`;
+  if(r.cli)return `<span class="badge gray">고객 365일</span>`;
+  return `<span class="badge yellow">CRM · ${esc(srcOf(r.db))}</span>`;
+}
+function mineAppt(r){
+  let a=r.db?nextAppt(r.db):"";
+  const b=r.cli&&r.cli.next_appt||"";
+  if(b&&(!a||b>a))a=b;
+  return a?fmt(a,true):"-";
+}
+function mineLast(r){
+  if(!r.db)return "-";
+  const c=lastCall(r.db);
+  return c?`${fmt(c.call_at,true)}<br><small>${esc(c.result||"")}</small>`:"-";
+}
+function mineShowName(r){
+  const n=r.name||"이름 없음";
+  return MINE.mask?((typeof cusMask==="function")?cusMask(n.replace(/[*○]/g,"")):crmMask(n)):n;
+}
+function mineChips(rows){
+  const n={all:rows.length,link:0,cli:0,crm:0};
+  rows.forEach(r=>{if(r.cli&&r.db)n.link++;else if(r.cli)n.cli++;else n.crm++});
+  const one=(k,t)=>`<button type="button" class="btn btn-sm ${MINE.f===k?"btn-primary":"btn-light"}" onclick="mineF('${k}')">${t} ${n[k]}</button>`;
+  return one("all","전체")+one("link","🔗 이어진 분")+one("cli","고객 365일만")+one("crm","CRM 만");
+}
+function mineF(k){MINE.f=k;renderMine()}
+function mineMaskToggle(){MINE.mask=!MINE.mask;renderMine()}
+function renderMine(){
+  const body=$("mineBody");if(!body)return;
+  const mb=$("mineMaskBtn");if(mb)mb.textContent=MINE.mask?"👁 이름 보이기":"🙈 이름 가리기";
+  if(!DBL.loaded){body.innerHTML=`<tr><td colspan="6" class="empty">명단을 받아 오는 중입니다…</td></tr>`;return}
+  if(DBL.err){body.innerHTML=`<tr><td colspan="6" class="empty">명단을 받지 못했습니다 — 위 「새로고침」 을 눌러 주십시오. 고객이 없는 것이 아닙니다.</td></tr>`;return}
+  const all=mineRows(),q=($("mineQ")?.value||"").trim();
+  $("mineChips").innerHTML=mineChips(all);
+  const rows=all.filter(r=>{
+    if(MINE.f==="link"&&!(r.cli&&r.db))return false;
+    if(MINE.f==="cli"&&!(r.cli&&!r.db))return false;
+    if(MINE.f==="crm"&&r.cli)return false;
+    if(!q)return true;
+    const pool=[r.name,r.db&&r.db.region,r.db&&r.db.memo];
+    return (typeof cusHit==="function")?cusHit(pool,q,r.phone)
+      :pool.some(v=>v&&String(v).replace(/\s/g,"").includes(q.replace(/\s/g,"")));
+  });
+  const pairs=all.filter(r=>r.pair).length;
+  /* 판 X761 — 이 표는 <b>앱 밖에서 혼자 연 CRM</b> 에서만 섭니다. 앱 안이면 goPage 가 「👥 고객」 으로 돌려보냅니다
+     (판 X750 의 「매일 보는 명단은 👥 고객 하나」 띠는 앱 안에서만 뜨던 것이라 걷었습니다). */
+  $("mineNote").innerHTML=
+    (MINE.cliErr?`⚠ 고객 365일 명단을 받지 못해 <b>CRM 줄만</b> 보입니다 — 고객이 없는 것이 아닙니다. 「새로고침」 을 눌러 주십시오.<br>`:"")+
+    `내 고객 <b>${all.length}명</b>`+(q||MINE.f!=="all"?` 중 <b>${rows.length}명</b>`:"")+
+    ` · 표는 그대로 두고 두 곳을 한 명단으로 보여 드립니다 (지우거나 옮기지 않습니다).`+
+    (pairs?` · 🔗 번호가 같은 분 <b>${pairs}명</b> — 「잇기」 를 누르면 한 줄이 됩니다.`:"");
+  body.innerHTML=rows.map(r=>{
+    const d=r.db,k=r.key;
+    const btns=[];
+    btns.push(`<button class="btn btn-light btn-sm" onclick="mineOpen('${k}')">📇 열기</button>`);
+    if(d)btns.push(`<button class="btn btn-light btn-sm" onclick="openCall('${d.id}')">📞 접촉</button>`);
+    if(r.pair&&d&&canEditDb(d))btns.push(`<button class="btn btn-primary btn-sm" onclick="mineLink('${d.id}','${r.pair.id}')" title="고객 365일의 같은 번호 분과 잇습니다">🔗 잇기</button>`);
+    else if(!r.cli&&d&&canEditDb(d))btns.push(`<button class="btn btn-light btn-sm" onclick="toClient('${d.id}')">365 로 넘기기</button>`);
+    return `<tr>`+
+      `<td class="name" data-th="고객"><button type="button" class="cus-open" onclick="mineOpen('${k}')">${esc(mineShowName(r))}</button>`+
+        `${r.more?` <small>· 배정 ${r.more+1}줄</small>`:""}<br><small>${esc(r.phone||"-")}</small></td>`+
+      `<td data-th="어디에 있나">${mineWhere(r)}</td>`+
+      `<td data-th="단계">${d?esc(stageOf(d)):"-"}</td>`+
+      `<td data-th="다음 약속">${mineAppt(r)}</td>`+
+      `<td data-th="최근 접촉">${mineLast(r)}</td>`+
+      `<td data-th="관리"><div class="actions" style="gap:6px;flex-wrap:wrap">${btns.join("")}</div></td>`+
+    `</tr>`;
+  }).join("")||`<tr><td colspan="6" class="empty">${q||MINE.f!=="all"?"이 조건에 맞는 분이 없습니다. 「전체」 를 누르면 다 돌아옵니다.":"아직 내 고객이 없습니다. 위 「+ DB 등록」 에서 종류를 소개·지인으로 고르시거나, 고객 365일에서 등록하시면 여기 섭니다."}</td></tr>`;
+}
+/* 여는 자리 — 고객 365일 분이면 <b>앱의 고객 창 하나</b>(cusGo), 아니면 이 화면의 카드 */
+function mineOpen(k){
+  const r=mineRows().find(x=>x.key===k);
+  if(!r){toast("그 분을 찾지 못했습니다. 새로고침해 보세요.");return}
+  const P=mineApp();
+  if(r.cli&&P){try{P.cusGo({cli:r.cli.id});return}catch(e){}}
+  if(r.db){cusOpen(r.db.id);return}
+  toast("고객 365일 분은 APEX YUN PRO 앱 안에서 여시면 고객 창이 열립니다.",4000);
+}
+/* 🔗 잇기 — 사람이 누른 그때만 서버에 한 줄. 몇 줄 바뀌었는지 세어 봅니다 (wRows) */
+async function mineLink(dbId,cliId){
+  if(!crmHasLink()){toast("서버에 잇는 칸이 아직 없습니다 — 앱 홈 맨 위 🚀 서버 준비 SQL 을 먼저 돌려 주십시오.",7000);return}
+  const r=await sb.from("dbs").update({client_id:cliId}).eq("id",dbId).select("id");
+  if(!wRows(r,"고객 365일과 잇기"))return;
+  const d=dbs.find(x=>x.id===dbId);if(d)d.client_id=cliId;
+  toast("이었습니다 — 이제 한 줄로 섭니다.");
+  renderMine();
+}
+/* 예전 고객 365일 명단 — 앱 안이면 그 화면으로, 아니면 어디로 가는지 말합니다 */
+function mineOld(){
+  const P=mineApp();   /* 판 X761 — 앱 안이면 「👥 고객」 (앱 메뉴 id 는 그대로 clients) */
+  if(P&&typeof P.go==="function"){try{P.go("clients");return}catch(e){}}
+  toast("APEX YUN PRO 앱 → 메뉴 → 고객 365일 입니다.",4000);
+}
 
 async function removeDb(id){
   const d=(dbs||[]).find(x=>x.id===id);
@@ -3042,5 +3273,9 @@ function taPaint(){
 <script src="apex-route.js?v=2"></script>
 <!-- 계약 다음 1·3·6·12개월 — 기존 「오늘의 알림」에 얹습니다 -->
 <script src="apex-care.js?v=1"></script>
+<!-- 🗂 고객 옆창 — 이름을 누르면 오른쪽에 그분 고치기 · 통화 · 고객 한 장, 명단은 그대로 (판 X594 · 이 한 줄만) -->
+<script src="crm-side.js?v=2"></script>
+<!-- ➕ 고객 칸 더하기 — DB 등록 · 수정 창 맨 아래 「더한 칸」 (판 X595 · 이 한 줄만) -->
+<script src="crm-fields.js?v=1"></script>
 </body>
 </html>
