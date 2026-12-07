@@ -4,7 +4,7 @@
 
    --done : 이미 다룬 키를 한 줄에 하나씩 적은 파일 (노션 「오늘의 한 개」 표의 「키」 칸에서 받는다)
    --key  : 사람이 정해 준 것이 있으면 그것 (고르지 않는다)
-   --only : 이 갈래에서만 — 「오늘의 한 조각」(piece.js)은 화법·정보에서만 고른다
+   --only : 이 갈래에서만 — 「오늘의 한 조각」(piece.js)은 --only 설명 (실전화법서의 주제별 장)
 
    고르는 법 (같은 날짜면 언제 돌려도 같은 답 — 다시 돌려도 엉뚱한 것이 나오지 않게)
      · 갈래는 날마다 돌아간다: 맛보기 → 정보 → 화법 → 트렌드 → 맛보기 …
@@ -38,7 +38,7 @@ function pick(opts) {
     return Object.assign({}, hit, { date });
   }
   const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
-  const kinds = opts.only ? KINDS.filter(k => opts.only.indexOf(k) >= 0) : KINDS;   /* --only 면 그 갈래끼리 돈다 */
+  const kinds = opts.only || KINDS;   /* --only 면 그 갈래끼리 돈다 (「설명」 은 한 조각 전용 — 영상 차례에는 안 낀다) */
   for (let k = 0; k < kinds.length; k++) {
     const kind = kinds[(day + k) % kinds.length];
     if (kind === '트렌드') return { date, kind, key: null, title: '이번 주 업계 소식', icon: '📰', source: '그날 검색 (RUN.md 2단계)' };

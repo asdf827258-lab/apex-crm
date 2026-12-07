@@ -98,10 +98,31 @@ function talks() {
   return out;
 }
 
-/* 맛보기는 새 판을 먼저 (새 소식은 늦으면 소식이 아니다) — 그래서 releases 를 screens 앞에 둔다 */
-function all() { return [].concat(releases(), screens(), decks(), talks()); }
+/* 설명 — 「OO 쉽게 설명하는 법」 한 조각(piece.js)의 주제. 실전화법서 목차의 「주제별 화법 · 풀 스크립트」 묶음이
+   그대로 주제 목록이다 (암 · 뇌·심 · 재가급여 · 간병인 · 연금 …). 손으로 적은 목록 없음 — 책에 장이 늘면 주제도 는다 */
+const TOPIC_FILE = 'app/재무설계/실전화법서.html';
+function topics() {
+  const f = path.join(ROOT, TOPIC_FILE);
+  if (!fs.existsSync(f)) return [];
+  const src = fs.readFileSync(f, 'utf8');
+  const i = src.indexOf('주제별 화법 · 풀 스크립트</h4>');
+  if (i < 0) return [];
+  const seg = src.slice(i, src.indexOf('<h4', i + 10) > 0 ? src.indexOf('<h4', i + 10) : i + 6000);
+  const out = [];
+  const re = /<a href="#(c\d+)"[^>]*><i>\d+<\/i><span>([^<]+)<small>([^<]*)<\/small>/g;
+  let m;
+  while ((m = re.exec(seg))) {
+    const t = m[2].replace(/&amp;/g, '&').trim();
+    out.push({ key: 'topic:' + TOPIC_FILE + '#' + m[1], kind: '설명', title: t.replace(/\s*화법$/, '') + ' — 쉽게 설명하는 법', sub: m[3].trim(),
+      icon: '🧩', file: TOPIC_FILE, anchor: m[1], source: TOPIC_FILE + ' #' + m[1] + ' 「' + t + '」 장 · 같은 주제의 상담자료(app/상담자료/demo_*.html)' });
+  }
+  return out;
+}
 
-module.exports = { all, screens, decks, releases, talks };
+/* 맛보기는 새 판을 먼저 (새 소식은 늦으면 소식이 아니다) — 그래서 releases 를 screens 앞에 둔다 */
+function all() { return [].concat(releases(), screens(), decks(), talks(), topics()); }
+
+module.exports = { all, screens, decks, releases, talks, topics };
 
 if (require.main === module) {
   const list = all();

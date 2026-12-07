@@ -33,8 +33,30 @@ function lintPiece(d) {
     (b.match(NAME) || []).map(m => m.replace(/^[^가-힣]/, '')).forEach(m => {
       if (!NAME_OK.test(m)) warn.push('swaps[' + i + '].bad: 「' + m + '」 — 실제 고객 이름이면 안 됩니다 (3번)');
     });
+    texts.push(['swaps[' + i + '].bad', d.askBad ? s.bad : null]);   /* 「고객 질문」 카드면 bad 도 우리가 쓴 말 — 같이 잰다 */
     if (s.good && !/[?？]/.test(s.good) && !s.statement) warn.push('swaps[' + i + '].good 에 질문이 없습니다 — 고객에게 묻듯이 (괜찮으면 statement:true)');
   });
+  texts.push(['core', d.core], ['send', d.send]);
+  (d.steps || []).forEach((st, i) => {
+    if (!st.tag || !(st.say || []).length) err.push('steps[' + i + '] 는 tag 와 say[] 가 있어야 합니다');
+    (st.say || []).forEach((t, j) => texts.push(['steps[' + i + '].say[' + j + ']', t]));
+    texts.push(['steps[' + i + '].pause', st.pause]);
+  });
+  (d.stats || []).forEach((st, i) => {
+    if (!st.big || !st.from) err.push('stats[' + i + '] 는 big 과 from(기관·자료) 이 있어야 합니다');
+    if (!/^https:\/\//.test(st.url || '')) err.push('stats[' + i + '] 에 url(원문을 연 주소)이 없습니다 — 원문을 직접 열어 확인한 숫자만 (1번)');
+    texts.push(['stats[' + i + '].big', st.big], ['stats[' + i + '].text', st.text]);
+  });
+  const f = d.figure;
+  if (f) {
+    const v = f.svg || '';
+    if (!/^\s*<svg[\s>]/.test(v)) err.push('figure.svg 는 <svg 로 시작하는 직접 그린 그림이어야 합니다 (9번)');
+    if (/<script|\son\w+\s*=|href\s*=\s*["']?(?!#)|<image|<foreignObject/i.test(v)) err.push('figure.svg 에 script · on… · 바깥 주소 · <image> 는 넣지 않습니다 — 선과 글자로만 그립니다');
+    (v.match(/>([^<]+)</g) || []).forEach((m, i) => texts.push(['figure.svg 글자', m.slice(1, -1)]));
+    texts.push(['figure.caption', f.caption]);
+  }
+  ((d.show || {}).points || []).forEach((t, i) => texts.push(['show.points[' + i + ']', t]));
+  texts.push(['show.title', (d.show || {}).title]);
   (d.checks || []).forEach((t, i) => texts.push(['checks[' + i + ']', t]));
   (d.lines || []).forEach((t, i) => texts.push(['lines[' + i + ']', t]));
   let premium = false;
