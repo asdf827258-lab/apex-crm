@@ -220,7 +220,7 @@ function bzSign(){
     if1:'「그럼 언제부터 되는 거예요?」 하시면',if2:'"담보마다 달라서 <b>증권에 적힌 날짜</b>로 정확히 짚어 드릴게요. 제가 어림으로 말씀드리면 안 되는 부분이라서요."',
     ok:'「결과 나오면 연락 주세요」',no:'「무조건 가입돼요」 · 「바로 다 나와요」 — 장담하기.',pro:'모르는 건 「확인해서 알려 드리겠다」 고 말하는 것이 전문가입니다.'});
   R.push({t:'맡겨 주시면 — 약속 읽기',m:'3분',
-    d:'계약 뒤에 해 드릴 일을 <b>표 그대로</b> 읽습니다 — '+BA_TRUST.map(function(x){return x.ic+' '+x.t;}).join(' · ')+'.',
+    d:'계약 뒤에 해 드릴 일을 <b>표 그대로</b> 읽습니다 — '+BA_TRUST.map(function(x){return '「'+x.t+'」';}).join(' · ')+'.',
     show:'🤝 맡겨 주시면 (고객에게 보여주기 장)',goal:'계약이 「끝」 이 아니라 「시작」 이 되게 합니다',
     say:'"계약하고 끝이 아니에요. 앞으로 이렇게 챙겨 드릴게요. … 이 중에 <b>제일 마음 놓이는 게</b> 뭐예요?"',
     ok:'고객이 하나를 <b>골라 말하면</b>',no:'표에 없는 약속을 덧붙이기 — 지킬 수 있는 것만.',pro:'관리 약속을 구체적으로 말하는 사람에게 고객은 가족을 맡깁니다.'});
@@ -286,17 +286,16 @@ function bzRowHtml(st,r,cur){
   var h='<div class="bz-c bz-gr'+(done?' done':'')+(cur?' cur':'')+'"><div class="gh">'+
     '<button class="ck" aria-label="했어요" onclick="bzDoneT(\''+ka+'\')">'+(done?'✓':'')+'</button><b>'+esc(r.t)+'</b>'+
     '<span class="m">⏱ '+esc(r.m||'')+'</span>'+(cur?'<span class="now">지금 여기</span>':'')+'</div>';
-  if(done)return h+'</div>';
-  if(!cur&&S.bzOpenK!==k)return h.replace('<div class="bz-c bz-gr','<div class="bz-c bz-gr shut')+
-    '<button class="g-peek" onclick="bzPeek(\''+ka+'\')"><span>🎯 '+r.goal+'</span><em>펼치기 ▾</em></button></div>';
+  /* 판 X773 — 사장님 말씀 2026-12-07 「접는 칸 없이 전부다 메끄럽게」: 지난 단계 · 다음 단계도 <b>한 줄로 접지 않고</b> 다 섭니다.
+     「지금 여기」 는 테두리 · 딱지로, 한 단계는 ✓ 로 가립니다 — 내용을 숨기지 않습니다. */
   var cuM=/「([^」]+)」/.exec(r.if1||''),show=(r.show&&r.show!=='—');
   h+='<div class="g-top"><div><span>🎯 이 단계 목표</span>'+r.goal+'</div><div><span>📌 할 일</span>'+r.d+'</div></div>'+
     '<div class="bz-kt">'+bzMe(r.say,'나 · 그대로 읽으세요','bz-say')+
-      (show?bzSys('👀 이때 보여 줄 화면 · '+esc(r.show))+(/보험 하나씩/.test(r.show)||/계약별/.test(r.show)?'<div class="bz-ks"><button class="bz-more2" onclick="bzTabSet(\'pol\')">📋 지금 열기</button></div>':''):'')+
+      (show?bzSys('이때 보여 줄 화면 · '+esc(r.show))+(/보험 하나씩/.test(r.show)||/계약별/.test(r.show)?'<div class="bz-ks"><button class="bz-more2" onclick="bzTabSet(\'pol\')">📋 지금 열기</button></div>':''):'')+
       (r.if1?(cuM?bzCu(esc(cuM[1]),'고객이 이렇게 말하면'):bzSys('🔀 '+esc(r.if1)))+bzMe(r.if2,'나',''):'')+'</div>'+
     bzMemo([['g-ok','✅ 다음으로 넘어가도 되는 때',r.ok],['g-no','⛔ 이건 하지 마세요',r.no],['g-pro','🏅 이게 전문가로 보이는 이유',r.pro]])+
     '<div class="g-act">'+(li>=0?'<button class="bz-more2" onclick="bzOpenQ('+li+')">💬 두뇌 카드 · '+esc(r.lk)+'</button>':'')+
-    '<button class="g-next" onclick="bzDoneT(\''+ka+'\',1)">✓ 했어요 — 다음 단계로</button></div>';
+    (done?'<button class="g-next g-undo" onclick="bzDoneT(\''+ka+'\')">↩ 아직 안 했어요</button>':'<button class="g-next" onclick="bzDoneT(\''+ka+'\',1)">✓ 했어요 — 다음 단계로</button>')+'</div>';
   return h+'</div>';
 }
 function bzRunHtml(){
@@ -481,7 +480,7 @@ function bzHtml(){
 '.bz .bz-rule>div{background:var(--tg);border-radius:var(--r3,7px);padding:12px 14px;font-size:14px;color:var(--ts);line-height:1.55}.bz .bz-rule i{font-style:normal;font-size:20px;display:block}.bz .bz-rule>div>b{display:block;font-size:16px;color:var(--tt);margin:2px 0}',
 '.bz .bz-gr .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bz .bz-gr .gh b{font-size:18px;letter-spacing:var(--ls3)}.bz .bz-gr .gh .m{font-size:13px;color:var(--tc);font-weight:700}',
 '.bz .bz-gr .ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #DBDBDB;background:#fff;font:inherit;font-size:20px;font-weight:800;color:#fff;cursor:pointer}',
-'.bz .bz-gr.done{padding-top:10px;padding-bottom:10px;opacity:.75}.bz .bz-gr.done .ck{background:var(--tgr);border-color:var(--tgr)}.bz .bz-gr.done .gh b{text-decoration:line-through;color:var(--tc)}',
+'.bz .bz-gr.done{background:#F6FBF8}.bz .bz-gr.done .ck{background:var(--tgr);border-color:var(--tgr)}.bz .bz-gr.done .gh b{text-decoration:line-through;color:var(--tc)}',
 '.bz .bz-gr.cur{box-shadow:0 0 0 2px var(--tb)}.bz .bz-gr .now{background:var(--tbd);color:#fff;border-radius:var(--r3,7px);padding:3px 10px;font-size:13px;font-weight:800}',
 '.bz .bz-gr .g-goal,.bz .bz-gr .g-do{font-size:16px;line-height:1.65;margin:10px 0 0}.bz .bz-gr .g-goal span,.bz .bz-gr .g-do span,.bz .bz-gr .g-ok span,.bz .bz-gr .g-no span,.bz .bz-gr .g-if span,.bz .bz-gr .g-pro span{display:block;font-size:13px;font-weight:800;color:var(--tc);margin-bottom:2px}',
 '.bz .bz-gr .bz-box{margin:12px 0 0}.bz .bz-gr .g-show{font-size:14px;color:var(--ts);margin:8px 2px 0}.bz .bz-gr .g-show .bz-more2{margin:0 0 0 6px}',
@@ -491,6 +490,7 @@ function bzHtml(){
 '.bz .bz-gr .g-if{background:var(--tg);margin-top:8px}.bz .bz-gr .g-if span{color:var(--tor)}.bz .bz-gr .g-pro{background:var(--tpu2);margin-top:8px}.bz .bz-gr .g-pro span{color:var(--tpu)}',
 '.bz .g-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.bz .g-act .bz-more2{margin:0}',
 '.bz .g-next{min-height:48px;border:1.5px solid var(--tb);border-radius:var(--r3,7px);background:var(--tb);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 18px;cursor:pointer;margin-left:auto}.bz .bz-pq .g-next{margin:12px 0 0}',
+'.bz .g-next.g-undo{background:#fff;color:var(--tc);border-color:#D0D5DD;box-shadow:none}',
 '.bz .bz-gr.shut{padding-top:12px;padding-bottom:12px}.bz .g-peek{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;margin-top:6px;border:0;border-radius:var(--r3,7px);background:var(--tg);font:inherit;font-size:14px;color:var(--ts);text-align:left;padding:8px 12px;cursor:pointer}.bz .g-peek span{flex:1;min-width:0}.bz .g-peek em{font-style:normal;font-weight:800;color:var(--tbd);flex:none}',
 '.bz .bz-map{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:14px}.bz .bz-map .ar{color:var(--tc);font-weight:800}',
 '.bz .bz-map button{display:flex;align-items:center;gap:6px;min-height:44px;border:0;border-radius:var(--r3,7px);background:var(--tg);font:inherit;font-size:14px;color:var(--ts);padding:0 12px;cursor:pointer}',
