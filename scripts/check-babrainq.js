@@ -57,7 +57,7 @@ const head = (t) => console.log('\n' + t);
     const stg = [].map.call(document.querySelectorAll('#bzGo .bz-stg'), e => e.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' '));
     return { on: !!g, tab: (document.querySelector('.bz-tabs button.on') || {}).textContent, tabs: [].map.call(document.querySelectorAll('.bz-tabs button'), b => b.textContent),
       n: rows.length, nF: nF, nS: sign.length, nA: aft.length, sign: sign, aft: aft, cur: cur ? cur.innerText.replace(/["“”]/g, '').replace(/\s+/g, ' ') : '', close: strip(f.close),
-      shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, noGo: noGo, stg: stg, map: document.querySelectorAll('#bzGo .bz-map button').length,
+      shut: document.querySelectorAll('#bzGo .bz-gr.shut').length, kt: document.querySelectorAll('#bzGo .bz-gr .bz-kt').length, peek: document.querySelectorAll('#bzGo .g-peek').length, noGo: noGo, stg: stg, map: document.querySelectorAll('#bzGo .bz-map button').length,
       prep: !!document.querySelector('#bzS0 ~ #bzRp, #bzGo #bzRp'), kit: document.querySelectorAll('#bzGo .bz-kit .y, #bzGo .bz-kit .n').length,
       cx: X.st[3].rows.some(r => r.say === BZ_CX), alril: sign.some(t => /알릴 의무/.test(t)), intro: aft.some(t => /소개/.test(t)) }; });
   is(GO.on && /따라하기/.test(GO.tab || '') && GO.tabs.map(noEmo).join('|') === '따라하기|보험 하나씩|고객이 이렇게 말하면|연습 · 교재',
@@ -66,7 +66,8 @@ const head = (t) => console.log('\n' + t);
     '다섯 단계(준비 · 1차 · 2차 · 계약 · 계약 후) — 단계마다 「끝나면」 · 「가는 기준」, 위 단계 띠에서 바로 가기');
   is(GO.prep && GO.kit === 4, '상담 전 준비 — 화면에 넣어 둘 것 4칸 · 이 고객 한눈에 · 연령대 먼저 챙길 것 · 보험 정리 순서(예전 「오늘 순서」)');
   is(GO.n === 1 + GO.nF + GO.nS + GO.nA, '단계 ' + GO.n + '개 = 준비 1 + 1·2차 ' + GO.nF + '(flowCalc) + 계약 ' + GO.nS + ' + 계약 후 ' + GO.nA);
-  is(GO.cur.indexOf(GO.close) >= 0 && GO.shut === GO.n - 1, '처음 「지금 여기」 = 준비(오늘 마지막에 할 말 = flowCalc 그대로) · 나머지 ' + GO.shut + '개는 한 줄로 접힘');
+  is(GO.cur.indexOf(GO.close) >= 0 && GO.shut === 0, '처음 「지금 여기」 = 준비(오늘 마지막에 할 말 = flowCalc 그대로) · 접힌 단계 ' + GO.shut + '개 — 판 X773 「접는 칸 없이」 · 나머지 단계도 다 펴져 있음');
+  is(GO.kt === GO.n && GO.peek === 0, '단계 ' + GO.n + '개 모두 대본(카톡 대화)까지 펴져 있다 — 펴진 ' + GO.kt + ' · 「펼치기」 단추 ' + GO.peek + ' (판 X773)');
   is(GO.noGo.length === 0, '1·2차 모든 단계에 넘어가는 때 · 하지 말 것이 있다' + (GO.noGo.length ? ' — 없음: ' + GO.noGo.join(' / ') : ''));
   is(GO.cx && GO.alril && GO.intro, '계약 — 알릴 의무 · 해지 불이익(심의 문구 BZ_CX 그대로) / 계약 후 — 소개는 보험금 나온 날: ' + GO.aft.join(' / '));
   await pg.click('#bzGo .bz-gr.cur .g-next'); await pg.waitForTimeout(150);

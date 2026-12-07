@@ -179,6 +179,31 @@ srv.listen(PORT, async () => {
   is(r8.small.length === 0, '누르는 것 44px 아래 0 ' + (r8.small.length ? '⟨' + r8.small.slice(0, 6).join(' / ') + '⟩' : ''));
   is(r8.dock, '손 닿는 아래에 월 보험료 한 줄과 「👤 보여주기」');
 
+  head('[8-5] 📂 접는 칸 없이 (판 X773 · 2026-12-07 「접는 칸 없이 전부다 메끄럽게」 · 앞서 X563 「더보기에 숨기지 말고」)');
+  /* 되돌림 — WHO_OPEN 을 false 로 · list.slice(0, 8) · bwkSheet 를 서랍으로 · max-height:none 줄 · ba-flat.js 를 빼면 아래 줄이 웁니다 */
+  const r85 = await pp.evaluate(() => {
+    const app = document.getElementById('app');
+    bwkSheet('more');
+    const drawer = !!document.getElementById('bwkSh');
+    const C = calc(); let gapAll = 0;
+    (STD || []).forEach((gp) => gp.rows.forEach((r) => { if (!(SSTD[r.k] > 0)) return;
+      const v = rankHave(r.k, C.a) > 0 ? rankHave(r.k, C.a) : C.a[r.k]; if (gapState(r.k, v) !== 'o') gapAll++; }));
+    const tw = document.querySelector('.bwk-cmpw .bmk-tw'), twMax = tw ? getComputedStyle(tw).maxHeight : '?';
+    const fold = [].filter.call(app.querySelectorAll('button,[onclick]'), (x) => /접기|펼치기|그 밖에 \d+/.test(x.textContent || ''));
+    bkGo('guide');
+    const shut = app.querySelectorAll('details:not([open])').length, dn = app.querySelectorAll('details').length;
+    if (typeof bkBack === 'function') bkBack(); else { S.panel = ''; render(); }
+    return { drawer, doc: !!document.getElementById('bwkDoc'), more: !!document.getElementById('bwkMore'),
+      who: !!document.querySelector('.bwk-whofull input'), gaps: document.querySelectorAll('#bwkGap .bwk-gapl [data-k]').length, gapAll,
+      twMax, fold: fold.map((x) => (x.textContent || '').trim().slice(0, 14)), shut, dn };
+  });
+  is(!r85.drawer && r85.doc && r85.more, '📚 자료 · 📦 내보내기는 <b>옆 서랍이 아니라</b> 아래로 이어지는 칸 ④ ⑤ (서랍 ' + r85.drawer + ')');
+  is(r85.who, '고객 정보(소득 · 연금 · 가족) 칸이 <b>처음부터 펴져</b> 있다');
+  is(r85.gaps === r85.gapAll && r85.gapAll > 8, '빈 곳을 8개에서 끊지 않고 <b>전부</b> 세운다 — ' + r85.gaps + ' / ' + r85.gapAll);
+  is(r85.twMax === 'none', '한눈에 표가 제 안에서 따로 구르지 않는다 — max-height ' + r85.twMax);
+  is(r85.fold.length === 0, '「접기 · 펼치기 · 그 밖에 N」 단추 0 ' + (r85.fold.length ? '⟨' + r85.fold.join(' / ') + '⟩' : ''));
+  is(r85.dn >= 5 && r85.shut === 0, '📘 사용방법의 묻고 답하기 · 요령이 <b>다 펴져</b> 있다 — 닫힌 것 ' + r85.shut + ' / ' + r85.dn);
+
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));
   is(errs.length === 0, '터진 것 0');

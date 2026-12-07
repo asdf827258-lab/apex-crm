@@ -23,6 +23,10 @@
      유지/배서/해지를 누르면 오른쪽이 <b>그 자리에서</b> 바뀝니다.
      아래 = 📋 전·후 한눈에 표(ba-mok.js 의 것 그대로).
      자료(두뇌 · 기준 · 사전 …)는 「📚 자료」, 드물게 쓰는 것은 「⋯ 더보기」 한 곳에.
+     ★ 판 X773 (2026-12-07 「접는 칸 없이 전부다 메끄럽게」 · 앞서 판 X563 「더보기에 숨기지 말고 보이도록」) —
+       📚 자료 · ⋯ 더보기는 옆에서 나오는 서랍이 아니라 <b>아래로 이어지는 두 칸(④ ⑤)</b>입니다.
+       위 단추는 그 칸으로 가는 길입니다. 고객 정보(소득 · 연금 · 가족)도 늘 펴져 있고,
+       빈 곳은 8개에서 끊지 않고 <b>전부</b>, 한눈에 표는 제 안에서 따로 구르지 않고 <b>통째로</b> 섭니다.
      ★ <b>지운 기능은 없습니다</b> — 예전 단추 21개가 모두 이 판 어딘가에 있습니다.
        「🔧 자세히(예전 화면)」 로 예전 네 걸음 화면에 언제든 갑니다(이 기기에 기억).
 
@@ -42,7 +46,7 @@
 (function (g) {
   'use strict';
   var LSK = 'ba_ui_v1';
-  var WHO_OPEN = false;               /* 고객 정보 더 적기 칸 */
+  var WHO_OPEN = true;                /* 고객 정보 더 적기 칸 — 판 X773 부터 늘 펴짐(접는 단추 없음) */
 
   /* ── 어느 화면인가 — 묻는 곳은 여기 하나 (5번) ── */
   function bwkUi() {
@@ -135,11 +139,12 @@
     var k = function (cls, lb, b, a) { return '<div class="' + cls + '"><span>' + lb + '</span><b>' + b + '<i class="to">' + a + '</i></b></div>'; };
     var h = '<div class="bwk-gapk">' + k('o', '갖춤', ob.o, o.o) + k('h', '기준보다 적음', ob.h, o.h) + k('x', '없음', ob.x, o.x) + '</div>';
     if (list.length) {
-      h += '<div class="bwk-gapl">' + list.slice(0, 8).map(function (x) {
+      /* 판 X773 — 8개에서 끊고 「그 밖에 N가지」 로 넘기지 않습니다 — 전부 섭니다 */
+      h += '<div class="bwk-gapl">' + list.map(function (x) {
         var sd = g.SSTD[x.r.k];
         return '<span class="' + x.sa + '" data-k="' + E(x.r.k) + '"><b>' + (x.sa === 'x' ? '없음' : '적음') + '</b>' + E(g.SNAME[x.r.k] || x.r.n) +
           '<small>' + (x.sa === 'h' ? (g.man(x.v) + ' / ') : '') + '기준 ' + g.man(sd) + '</small></span>';
-      }).join('') + (list.length > 8 ? '<button class="more" onclick="bkGo(\'fit\')">그 밖에 ' + (list.length - 8) + '가지 보기</button>' : '') + '</div>';
+      }).join('') + '</div>';
     } else {
       h += '<div class="bwk-ok">기준 금액이 있는 담보는 <b>바꾼 뒤 모두 갖춥니다</b>.</div>';
     }
@@ -183,18 +188,17 @@
       return '<label class="bwk-f" style="--w:' + wd + '"><span>' + lb + '</span><input value="' + E(w[k]) + '" placeholder="' + ph + '"' + (im ? ' inputmode="numeric"' : '') +
         ' oninput="setWho(\'' + k + '\',this.value)"></label>'; };
     var h = '<div class="bwk-who">' +
-      '<span class="lg">🧑 고객</span>' + f('name', '이름', '홍길동', '120px') + f('age', '나이', '45', '64px', 1) +
-      '<label class="bwk-f" style="--w:84px"><span>성별</span><select onchange="setWho(\'sex\',this.value)">' +
-      ['', '남', '여'].map(function (o) { return '<option value="' + o + '"' + (w.sex === o ? ' selected' : '') + '>' + (o || '—') + '</option>'; }).join('') + '</select></label>' +
-      '<button class="bwk-lnk" onclick="bwkWho()" aria-expanded="' + WHO_OPEN + '">' + (WHO_OPEN ? '▴ 접기' : '▾ 소득 · 연금 · 가족도 적기') + '</button>' +
+      /* 판 X773 — 고객 정보 칸(whoHtml)이 늘 펴져 있으니 이름 · 나이 · 성별을 여기 <b>또</b> 세우지 않습니다(한 화면에 같은 칸 두 벌) */
+      '<span class="lg">🧑 ' + (w.name ? E(w.name) + ' 님' : '고객') + (w.age ? ' <small>' + E(w.age) + '세</small>' : '') + '</span>' +
       '<span class="sp"></span>' +
-      '<button class="bwk-tb" onclick="bwkSheet(\'doc\')">📚 자료</button>' +
-      '<button class="bwk-tb" onclick="bwkSheet(\'more\')">⋯ 더보기</button>' +
+      '<button class="bwk-tb" onclick="bwkSheet(\'doc\')">📚 자료 ↓</button>' +
+      '<button class="bwk-tb" onclick="bwkSheet(\'more\')">📦 내보내기 · 저장 ↓</button>' +
       '</div>';
-    if (WHO_OPEN) h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';
+    h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 */
+    void f; void WHO_OPEN;
     return h;
   }
-  function bwkWho() { WHO_OPEN = !WHO_OPEN; g.render(); }
+  function bwkWho() { WHO_OPEN = true; g.render(); }   /* 판 X773 — 접지 않습니다(예전 부름이 남아 있어도 펴기만) */
 
   /* ── 처음 — 할 일 셋만 ── */
   function emptyHtml() {
@@ -215,7 +219,7 @@
   /* ── 작업대 ── */
   function bwkHtml() {
     var S = g.S;
-    if (!S.before.length && !S.after.length) return '<div class="bwk">' + whoLine() + emptyHtml() + '</div>';
+    if (!S.before.length && !S.after.length) return '<div class="bwk">' + whoLine() + emptyHtml() + docHtml() + moreHtml() + '</div>';
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
     var sumA = 0, nA = 0; S.after.forEach(function (p) { var c = g.payCalc(p, 'after'); if (c.prem !== null) { sumA += c.prem; nA++; } });
@@ -242,6 +246,8 @@
     h += '</div><aside class="bwk-side">' + resultCard(C) + '</aside></div>';
     /* 아래 — 전·후 한눈에 표 (ba-mok.js · 숫자 칸은 오른쪽과 겹치므로 접습니다) */
     if (typeof g.bmkCmpHtml === 'function') h += '<div class="bwk-cmpw">' + g.bmkCmpHtml(false, true) + '</div>';
+    /* ④ 📚 자료 · ⑤ 📦 내보내기 · 저장 · 화면 — 서랍이 아니라 아래로 이어지는 칸 (판 X773) */
+    h += docHtml() + moreHtml();
     /* 폰 — 손가락 닿는 곳에 결과 한 줄 + 보여주기 */
     var d = P.monD;
     h += '<div class="bwk-dock"><div class="v"><span>월 보험료</span><b>' + g.fee(P.monB) + '<i class="to">' + g.fee(P.monA) + '</i></b>' +
@@ -252,16 +258,16 @@
 
   /* ── 📚 자료 · ⋯ 더보기 — 예전 단추 띠 셋이 여기 모입니다 (지운 것 없음) ── */
   function it(ic, t, d, fn) { return '<button onclick="bwkClose();' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</button>'; }
-  function bwkSheet(kind) {
-    bwkClose();
-    var h = '', S = g.S;
-    if (kind === 'doc') {
-      h = '<h3>📚 보는 자료</h3><p>상담 중에 펴 보는 것 — 펴면 이 화면 자리에 서고, 「← 만들기로 돌아가기」 로 옵니다.</p><div class="bwk-sg">' +
+  function docHtml() {
+    return '<section class="bwk-card bwk-tail" id="bwkDoc"><div class="hd"><h3><span class="no">4</span>📚 상담 자료</h3></div>' +
+      '<p class="hint">상담 중에 펴 보는 것 — 누르면 이 화면 자리에 서고, 「← 만들기로 돌아가기」 로 옵니다.</p><div class="bwk-sg">' +
         (g.BK_SHELF || []).map(function (x) { return it(x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')'); }).join('') +
         it('📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')') +
-        it('💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')') + '</div>';
-    } else {
-      h = '<h3>⋯ 더보기</h3><div class="bwk-sgh">내보내기</div><div class="bwk-sg">' +
+        it('💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')') + '</div></section>';
+  }
+  function moreHtml() {
+    return '<section class="bwk-card bwk-tail" id="bwkMore"><div class="hd"><h3><span class="no">5</span>📦 내보내기 · 저장 · 화면</h3></div>' +
+      '<div class="bwk-sgh">내보내기</div><div class="bwk-sg">' +
         it('📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)') +
         it('🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)') +
         it('📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')') +
@@ -278,14 +284,13 @@
         it('🧹', '전부 지우기', '되돌릴 수 없습니다', 'doReset()') + '</div>' +
         '<div class="bwk-sgh">화면</div><div class="bwk-sg">' +
         (typeof g.bmkThemeToggle === 'function' ? it('🎨', '테마 바꾸기', '지금 ' + (g.bmkTheme() === 'mok' ? '목각 → 돈의길' : '돈의길 → 목각'), 'bmkThemeToggle()') : '') +
-        it('🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')') + '</div>';
-    }
-    var d = document.createElement('div'); d.id = 'bwkSh'; d.className = 'bwk-shw';
-    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bwk-shb" onclick="bwkClose()"></div><div class="bwk-sh">' +
-      '<button class="bwk-x" onclick="bwkClose()" aria-label="닫기">✕</button>' + h + '</div>';
-    document.body.appendChild(d);
-    void S;
+        it('🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')') + '</div></section>';
+  }
+  /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
+  function bwkSheet(kind) {
+    bwkClose();
+    var e = document.getElementById(kind === 'doc' ? 'bwkDoc' : 'bwkMore');
+    if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function bwkClose() { var x = document.getElementById('bwkSh'); if (x) x.remove(); }
   /* 예전 화면의 그 걸음으로 — 「자세히」 로 바꾸고 그 걸음을 엽니다 */
@@ -301,7 +306,7 @@
     '.bwk{--bk-ok:#0E7C4A;--bk-endo:#9A5B13;--bk-no:#C2410C;--bk-bad:#D92D20;max-width:1320px;margin:0 auto;padding-bottom:24px}',
     '.bwk button{font:inherit;cursor:pointer}',
     '.bwk-who{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:12px 16px;margin:0 0 14px}',
-    '.bwk-who .lg{font-weight:800;font-size:15px;color:var(--e-ink,#191F28);align-self:center}',
+    '.bwk-who .lg{font-weight:800;font-size:17px;color:var(--e-ink,#191F28);align-self:center}.bwk-who .lg small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:700;margin-left:4px}',
     '.bwk-who .sp{flex:1}',
     '.bwk-f{display:flex;flex-direction:column;gap:3px;width:var(--w)}.bwk-f span{font-size:12px;color:var(--e-sub,#4E5968);font-weight:700}',
     '.bwk-f input,.bwk-f select{min-height:44px;padding:8px 10px;border:1px solid var(--e-line,#E5E8EB);border-radius:10px;font:inherit;font-size:15px;background:#fff;width:100%;box-sizing:border-box}',
@@ -367,6 +372,8 @@
     '.bwk-save{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-top:8px}.bwk-save button{justify-content:center}.bwk-save button.out{opacity:.6}',
     '.bwk-cmpw{margin-top:4px}',
     '.bwk-cmpw .bmk-p{white-space:nowrap}',
+    '.bwk-cmpw .bmk-tw{max-height:none!important}',   /* 판 X773 — 표가 제 안에서 따로 구르지 않게 */
+    '.bwk-tail{margin-top:14px;scroll-margin-top:12px}.bwk-tail .bwk-sg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.bwk-tail .bwk-sgh:first-of-type{margin-top:10px}',
     '.bwk-dock{display:none}',
     '.bwk-hero{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:26px 24px}',
     '.bwk-hero h2{margin:0 0 12px;font-size:22px;color:var(--e-ink,#191F28)}.bwk-hero h2 small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:600;margin-left:8px}',
@@ -391,7 +398,7 @@
     '.bwk-sg .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px}.bwk-sg b{display:block;font-size:15px}.bwk-sg small{display:block;font-size:12px;color:var(--e-sub,#4E5968);margin-top:1px}',
     '@media (max-width:1080px){.bwk-grid{grid-template-columns:minmax(0,1fr)}.bwk-side{position:static}.bwk-res{margin-bottom:14px}}',
     '@media (max-width:640px){',
-    ' .bwk-who{padding:10px 12px;gap:8px}.bwk-who .lg{display:none}.bwk-who .sp{display:none}',
+    ' .bwk-who{padding:10px 12px;gap:8px}.bwk-who .lg{flex:1 1 100%}.bwk-who .sp{display:none}',
     ' .bwk-f[style*="120px"]{flex:1 1 120px}',
     ' .bwk-tb{flex:1 1 40%;white-space:nowrap}.bwk-lnk{flex:1 1 100%;text-align:left}',
     ' .bwk-card{padding:14px 12px}.bwk-card .hd .r{margin-left:0;width:100%}.bwk-card .hd .r .bwk-b{flex:1}',
@@ -410,7 +417,7 @@
     ' .bwk-dock button{appearance:none;min-height:48px;min-width:48px;border-radius:12px;border:1px solid var(--e-line,#E5E8EB);background:#fff;font-size:18px}',
     ' .bwk-dock button.pri{background:var(--e-ora,#1A56DB);color:#fff;border:0;font-size:15px;font-weight:800;padding:0 14px}',
     '}',
-    '@media print{.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
+    '@media print{.bwk-tail,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
   ].join('\n');
   function bwkCssOn() {
     if (document.getElementById('bwkCss')) return;
