@@ -1036,10 +1036,10 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .ftb.on{border-color:var(--nv);background:var(--nv)}
 .ftb.on i{background:rgba(255,255,255,.22);color:#fff}
 .ftb.on b{color:#fff}.ftb.on em{color:rgba(255,255,255,.72)}
-.fitsec{display:none}
-.fitsec.on{display:block}
-/* 전부 펴면 칸 사이에 금을 그어 어디서 끊기는지 보이게 한다 (판 X556) */
-.fitsec.on+.fitsec.on{border-top:2px solid var(--ln);margin-top:20px;padding-top:18px}
+/* 판 X773 — 사장님 말씀 2026-12-07 「접는 칸 없이 전부다 매끄럽게」: 칸 여섯이 늘 이어서 섭니다(위 칸 이름은 그 칸으로 가는 길) */
+.fitsec{display:block;scroll-margin-top:12px}
+/* 칸 사이에 금을 그어 어디서 끊기는지 보이게 한다 (판 X556) */
+.fitsec+.fitsec{border-top:2px solid var(--ln);margin-top:20px;padding-top:18px}
 /* ── 롤플레잉 대본 ── */
 .brp{margin-top:9px;border-top:1px dashed var(--ln);padding-top:9px}
 .brp>summary{font-size:var(--t6);font-weight:800;color:var(--blt);cursor:pointer;list-style:none;
@@ -1249,7 +1249,9 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
   font-size:var(--t5);font-weight:800;text-align:right;background:#fff;min-height:38px}
 .as1.ch .asin input{border-color:var(--e-tint);color:var(--pu)}
 .asin input:focus{outline:2px solid var(--e-tint);border-color:var(--blt)}
-.asin i{position:absolute;right:11px;top:11px;font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy2)}
+/* 판 X773 — 접혀 있던 「보험료 여력」 칸이 늘 서면서 드러남: 누르는 칸 38px → 44px(손가락 바닥) */
+.asin input{min-height:44px}
+.asin i{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy2)}
 .asd{font-size:var(--t6);color:var(--gy);line-height:1.7}.asd b{color:var(--nv)}
 .asr{margin-top:auto;padding-top:6px;font-size:var(--t6);font-weight:700;color:var(--pu)}
 .asr button{appearance:none;border:1px solid var(--e-tint2);background:#fff;color:var(--pu);border-radius:var(--r3,7px);
@@ -2017,7 +2019,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 /* ── 칸마다 공부하기 ─────────────────────────────────────────────
    화면에서는 <b>눌러서 켜고</b>, 종이에는 <b>늘 나옵니다</b> — 진단서를
    들고 공부하실 수 있게. */
-.fst{display:none;border:1px solid var(--e-tint);background:var(--bl2);border-radius:var(--r3,7px);
+.fst{display:block;border:1px solid var(--e-tint);background:var(--bl2);border-radius:var(--r3,7px);
  padding:13px 15px;margin-bottom:13px}
 .fst.on{display:block}
 .fst>div{font-size:var(--t6);line-height:1.75;color:var(--nv);padding:7px 0;
@@ -3235,6 +3237,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=1"></script>
 <script src="ba-work.js?v=1"></script>
+<script src="ba-flat.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    보장 전 · 후 만들기
@@ -6835,7 +6838,7 @@ function guideHtml(){
           (g.tip?('<div class="gtp">💡 '+esc(g.tip)+'</div>'):'')+'</details>'):'')+'</div></div>';
     }).join('')+'</div></section>';
   /* ③ 칸 하나씩 — 처음 한 번 읽으면 되는 것이라 접어 둔다 */
-  h+='<details id="gq3" class="gd2-sec gd2-fold"><summary>'+gdHead(3,'칸 하나씩 — 만들기 화면',GUIDE_STEPS.length+'칸 · 눌러서 펴기')+'</summary><div class="gsteps">'+
+  h+='<details id="gq3" class="gd2-sec gd2-fold"><summary>'+gdHead(3,'칸 하나씩 — 만들기 화면',GUIDE_STEPS.length+'칸')+'</summary><div class="gsteps">'+
     GUIDE_STEPS.map(function(g){
       return '<div class="gs"><div class="gt">'+g.ic+' <b>'+esc(g.t)+'</b></div>'+
         '<div class="gd">'+g.d+'</div><div class="gtip">💡 '+g.tip+'</div></div>';
@@ -7443,7 +7446,11 @@ var FIT_TABS=[
     글은 apex-nhis.js 한 벌에서 옵니다 — 두뇌와 같은 것입니다 (5번). */
  {k:'easy',n:'6',ic:'\u{1F4AC}',t:'쉬운 말로',  s:'급여·비급여부터'}
 ];
-function fitTab(k){S.fitTab=k;save();render();window.scrollTo(0,0);}
+function fitTab(k){S.fitTab=k;save();
+  /* 판 X773 — 칸이 늘 다 서 있으니 누르면 그 칸으로 부드럽게 갑니다(접고 펴지 않음) */
+  var e=document.querySelector('.fitsec[data-k="'+k+'"]');
+  if(e){[].forEach.call(document.querySelectorAll('.ftb'),function(b){b.classList.toggle('on',b.getAttribute('onclick')==="fitTab('"+k+"')");});e.scrollIntoView({behavior:'smooth',block:'start'});}
+  else{render();window.scrollTo(0,0);}}
 function fitStudyOpen(){S.fitStudy=!S.fitStudy;save();render();}
 /* ── 칸마다 「공부하기」 ────────────────────────────────────────────
    진단서는 <b>답</b>을 보여 줍니다. 그런데 답만 보면 고객이 되물을 때
@@ -7514,7 +7521,7 @@ function fitStudyHtml(k){
   if(!x)return '';
   /* 꺼 두어도 <b>DOM 에는 늘 있습니다.</b> 안 그리면 종이에도 안 나옵니다 —
      「인쇄하면 늘 나옵니다」가 거짓말이 됩니다. */
-  return '<div class="fst'+(S.fitStudy?' on':'')+'">'+
+  return '<div class="fst on">'+   /* 판 X773 — 공부 칸도 늘 섭니다 */
     '<div class="fsw"><span>이 칸은</span>'+x.w+'</div>'+
     '<div class="fsh"><span>어떻게 셈했나</span>'+x.h+'</div>'+
     '<div class="fsn"><span>신입이 자주 틀리는 것</span>'+x.n+'</div>'+
@@ -7525,14 +7532,11 @@ function fitStudyHtml(k){
 function fitTabsHtml(){
   var cur=S.fitTab||FIT_TABS[0].k;
   return '<div class="ftabs noprint">'+FIT_TABS.map(function(x){
-    return '<button class="ftb'+((!S.fitAll&&cur===x.k)?' on':'')+'" onclick="fitTab(\''+x.k+'\')">'+
+    return '<button class="ftb'+(cur===x.k?' on':'')+'" onclick="fitTab(\''+x.k+'\')">'+
       '<i>'+x.n+'</i><b>'+x.ic+' '+esc(x.t)+'</b><em>'+esc(x.s)+'</em></button>';
   }).join('')+'</div>'+
-  '<div class="noprint" style="margin:-7px 0 13px">'+
-    '<button class="mini'+(S.fitAll?' on':'')+'" onclick="fitAllOpen()">'+
-      (S.fitAll?'📂 '+FIT_TABS.length+'칸 전부 펴짐 — 한 칸씩 보기':'📂 '+FIT_TABS.length+'칸 전부 펴기')+'</button>'+
-    '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--gy2);margin-left:8px">'+
-      '고객 앞에서는 <b>한 칸씩</b>, 혼자 훑으실 때는 <b>전부</b></span></div>';
+  '<div class="noprint" style="margin:-7px 0 13px;font-size:var(--t6,13px);font-weight:700;color:var(--gy2)">'+
+    '📂 '+FIT_TABS.length+'칸이 <b>아래로 모두 이어집니다</b> — 위 칸 이름을 누르면 그 칸으로 갑니다</div>';
 }
 /* 칸 하나를 감싸는 자리 - 여는 자리는 여기 하나다 */
 function fitSec(k,inner){
@@ -7542,7 +7546,7 @@ function fitSec(k,inner){
      ★ 판 X556 — <b>전부 펴기</b>(S.fitAll)면 다섯 칸이 한꺼번에 섭니다.
        한 칸씩 보는 길은 <b>그대로</b> 둡니다 (6번) — 고객 앞에서는 한 칸씩,
        혼자 공부하거나 훑을 때는 전부. 여는 자리는 여기 하나입니다 (5번). */
-  return '<div class="fitsec'+((S.fitAll||cur===k)?' on':'')+'" data-k="'+k+'">'+fitStudyHtml(k)+inner+'</div>';
+  return '<div class="fitsec on" data-k="'+k+'">'+fitStudyHtml(k)+inner+'</div>';   /* 판 X773 — 늘 섭니다 */
 }
 /* 다섯 칸을 한꺼번에 — 사장님 말씀 「숨기지말고 보이도록」 */
 function fitAllOpen(){ S.fitAll=!S.fitAll; save(); render(); }
@@ -7584,13 +7588,10 @@ function fitHtml(){
   var h='<div class="card bk-fit">'+bkTop('fit',null,' 진단서')+
     '<p>넣으신 계약과 <b>이 집의 숫자</b>(소득 · 생활비 · 가족)로 <b>적정 금액을 다시 셈했습니다.</b> '+
     '「표준 5,000만원」은 모두에게 같은 값이지만, <b>월 생활비 200만원인 집과 500만원인 집</b>의 필요액은 다릅니다. '+
-    '아래 <b>'+FIT_TABS.length+'칸</b>을 눌러 하나씩 보십시오 — <b>인쇄하면 '+FIT_TABS.length+'칸이 전부 나옵니다.</b> '+
+    '아래 <b>'+FIT_TABS.length+'칸</b>이 위에서 아래로 <b>모두 이어집니다</b> — 인쇄해도 그대로 나옵니다. '+
     '숫자가 어려우시면 <b>맨 끝 「쉬운 말로」</b> 부터 보십시오.</p>'+
-    '<div class="noprint" style="margin:0 0 11px">'+
-      '<button class="mini'+(S.fitStudy?' on':'')+'" onclick="fitStudyOpen()">'+
-        (S.fitStudy?'📖 공부하기 켜짐 — 끄기':'📖 공부하기 — 이 칸이 무엇인지 · 어떻게 셈했는지')+'</button>'+
-      '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--gy2);margin-left:8px">'+
-        '신입부터 경력자까지 <b>혼자 보면서</b> 익히는 자리입니다 — <b>인쇄하면 늘 나옵니다</b></span></div>'+
+    '<div class="noprint" style="margin:0 0 11px;font-size:var(--t6,13px);font-weight:700;color:var(--gy2)">'+
+      '📖 칸마다 <b>공부 칸</b>(무엇인지 · 어떻게 셈했나 · 자주 틀리는 것 · 이렇게 말합니다)이 <b>늘 같이</b> 섭니다</div>'+
     fitTabsHtml();
   if(o.need.length)
     h+='<div class="note w">아직 <b>'+esc(o.need.join(' · '))+'</b>을 안 적으셨습니다 — 넣으시면 <b>이 집에 맞는 금액</b>이 나옵니다. 지금은 셈할 수 있는 것만 셌습니다.</div>';
