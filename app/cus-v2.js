@@ -62,7 +62,8 @@
     var v = null;
     try { v = g.localStorage.getItem(KEY); } catch (e) { v = null; }
     if (v === '1') return true;
-    if (v === 'old') return false;
+    /* 👥 판 X761 — 「↩ 예전 화면」 을 걷었습니다(사장님 말씀 2026-12-06 「하나로 … 분산되서 안하기로 했잖아」).
+       예전에 그 단추를 누른 기기(old)도 이제 새 화면 하나입니다. 모두 끄기(ALLOWED)와 자동 점검 브라우저만 예전. */
     return DEFAULT_NEW && !robot();
   }
   function set(v) { try { g.localStorage.setItem(KEY, v ? '1' : 'old'); } catch (e) {} }
@@ -320,7 +321,7 @@
 
   /* ── 칸마다 ─────────────────────────────────────────────────────── */
   function topHtml() {
-    return '<div class="vtop"><button type="button" class="vchip" onclick="cusV2Use(false)">↩ 예전 화면</button></div>';
+    return '';   /* 판 X761 — 「↩ 예전 화면」 단추를 걷었습니다(고객 창은 하나) */
   }
   function whoHtml(c) {
     var id = c.id, b = base(id), d = dbRow(), a = ageNum(id), gd = b.gd === 'M' ? '남' : (b.gd === 'F' ? '여' : ''), bits = [];
@@ -983,15 +984,13 @@
       var who = T(function () { return g.cmWhoChipsHtml(g.OSC.list || []); }, '') || '';
       var wait = T(function () { return g.holdSayOr('wait', { what: '고객 목록', n: 5 }); }, '') || '';
       return '<div class="tab-pane on"><div class="osc-wrap">' +
-        '<div class="cv2 cl2"><div class="hd"><h1>고객</h1><button type="button" class="vchip" onclick="cusV2ListUse(false)">↩ 예전 화면</button></div></div>' +
+        '<div class="cv2 cl2"><div class="hd"><h1>고객</h1></div></div>' +   /* 판 X761 — 「↩ 예전 화면」 걷음 · 고객은 여기 하나 */
         /* 담당자 줄은 .cv2 밖 — 그 칩 옷(.t-chip)이 .cv2 button 초기화에 지지 않게 */
         '<div id="cliWho">' + who + '</div>' +
         '<div class="cv2 cl2" id="cl2">' + door2() +
           '<label class="search"><span>🔎</span><input id="oscSearch" placeholder="이름 · 전화번호" value="' + E(q) + '" oninput="osClientsFilter(this.value)"></label>' +
           '<div id="oscList">' + wait + '</div>' +
           '<button type="button" class="btn p" onclick="cregOpen()">＋ 고객 넣기</button>' +
-          '<div class="list" style="margin-top:12px"><button type="button" class="li" onclick="cusV2ListUse(false)"><div class="tile">📇</div><div class="tx">' +
-            '<div class="t1">고객 365일 · 예전 목록</div><div class="t2">오늘의 미션 · 4년 유지관리 · 이번 달 달력 · 거르개 열한 개</div></div><span class="ar">›</span></button></div>' +
         '</div></div></div>';
     } catch (e) { return ''; }
   }

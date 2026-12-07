@@ -140,7 +140,6 @@
     .mine-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     #mineNote{line-height:1.7;margin-top:2px}
     /* 📅 판 X750 — 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠 */
-    .mine-app{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--t-bg-2,var(--bg));color:var(--navy);font-weight:700}
     /* 단계 길 — 폰에서는 옆으로 밀어 봅니다. 칸은 손가락으로 누를 만한 크기(44px) */
     .sg-rail{margin:0 0 13px}
     .sg-line{display:flex;align-items:stretch;gap:3px;overflow-x:auto;padding:3px 1px 7px;-webkit-overflow-scrolling:touch}
@@ -1103,6 +1102,8 @@ async function loadAll(){
     /* 🙋 앱 메뉴에서 열면 <b>내 고객</b>부터 (page=mine). 찾기(find=)로 왔으면 그 자리를 둡니다 */
     try{ const u=new URLSearchParams(location.search);
          if(!u.get("find")&&u.get("page")==="mine")goPage("mine"); }catch(e){}
+    /* 👥 판 X761 — 앱 안이면 「🙋 내 고객」 단추는 앱 「👥 고객」 으로 가는 문입니다(goPage 가 돌려보냄) */
+    try{ if(mineApp()){const b=document.querySelector('[data-page="mine"]');if(b)b.textContent="👥 고객 (앱 한 곳)"} }catch(e){}
   }
 }
 /* 살아 있는 팀원 — <b>한 곳</b>에서 뽑는다. fillProfiles 안에만 있어서
@@ -1126,7 +1127,10 @@ function fillProfiles(){
     tsel.classList.toggle("hidden",crmTeams.length<2||!canViewAll());
   }
 }
-function goPage(pg,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+pg).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));(btn||document.querySelector(`[data-page="${pg}"]`))?.classList.add("active");$("pageTitle").textContent={mine:"내 고객",dashboard:"통합 대시보드",touch:"오늘의 알림",db:"DB 관리",absence:"부재 이력",recordings:"녹음 전달",kpi:"KPI·타율 분석",stats:"담당자·팀 통계",ai:"AI 피드백",team:"담당자·팀 관리",attendance:"출근 현황",guide:"사용 안내",tascript:"TA 맞춤 스크립트"}[pg]||"APEX CRM";$("sidebar").classList.remove("open");mountTaScript(pg);renderAll()}
+/* 👥 판 X761 — 앱 안에서는 「🙋 내 고객」 표를 안 세웁니다. 고객 명단은 앱 「👥 고객」 하나입니다
+   (사장님 말씀 2026-12-06 「DB통합CRM하고, 고객하고 하나로 … 분산되서 안하기로 했잖아」). 잇기 단추는 그분 창(cusDbLink)으로 옮겼습니다.
+   혼자 열린 CRM(앱 밖)은 앱의 고객 명단이 없어 예전 표 그대로입니다. */
+function goPage(pg,btn){if(pg==="mine"&&mineApp()){mineOld();return}document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+pg).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));(btn||document.querySelector(`[data-page="${pg}"]`))?.classList.add("active");$("pageTitle").textContent={mine:"내 고객",dashboard:"통합 대시보드",touch:"오늘의 알림",db:"DB 관리",absence:"부재 이력",recordings:"녹음 전달",kpi:"KPI·타율 분석",stats:"담당자·팀 통계",ai:"AI 피드백",team:"담당자·팀 관리",attendance:"출근 현황",guide:"사용 안내",tascript:"TA 맞춤 스크립트"}[pg]||"APEX CRM";$("sidebar").classList.remove("open");mountTaScript(pg);renderAll()}
 /* TA 맞춤 스크립트 — 받은 파일을 그대로 틀에 띄운다. 열 때 한 번만 불러오고,
    주소에 판 번호를 붙여 브라우저가 옛 파일을 다시 쓰지 않게 한다. */
 function mountTaScript(pg){
@@ -2511,11 +2515,9 @@ function renderMine(){
       :pool.some(v=>v&&String(v).replace(/\s/g,"").includes(q.replace(/\s/g,"")));
   });
   const pairs=all.filter(r=>r.pair).length;
-  /* 📅 판 X750 — 앱 안이면 <b>매일 보는 명단은 앱 「👥 고객」 하나</b>라고 먼저 말합니다(다음 연락일 차례 · 고객 365일 분과
-     CRM 분이 한 줄 · 사장님 말씀 2026-12-06 「복잡하게 분류 안되고 딱 … 일괄로 합쳐져서」). 이 표는 지우지 않습니다 —
-     「🔗 잇기」 · 「365 로 넘기기」 는 여기에만 있는 정리 도구입니다 (6번 · 길을 지우지 않음). */
-  const appBand=mineApp()?`<div class="mine-app">📅 <b>매일 보는 명단은 앱 「👥 고객」 하나</b>입니다 — 다음 연락일 차례(밀림 · 오늘 · 이번 주)로 섭니다. 여기는 🔗 잇기 · 365 로 넘기기 같은 <b>정리용</b>입니다. <button type="button" class="btn btn-primary btn-sm" onclick="mineOld()">👥 고객 명단으로</button></div>`:"";
-  $("mineNote").innerHTML=appBand+
+  /* 판 X761 — 이 표는 <b>앱 밖에서 혼자 연 CRM</b> 에서만 섭니다. 앱 안이면 goPage 가 「👥 고객」 으로 돌려보냅니다
+     (판 X750 의 「매일 보는 명단은 👥 고객 하나」 띠는 앱 안에서만 뜨던 것이라 걷었습니다). */
+  $("mineNote").innerHTML=
     (MINE.cliErr?`⚠ 고객 365일 명단을 받지 못해 <b>CRM 줄만</b> 보입니다 — 고객이 없는 것이 아닙니다. 「새로고침」 을 눌러 주십시오.<br>`:"")+
     `내 고객 <b>${all.length}명</b>`+(q||MINE.f!=="all"?` 중 <b>${rows.length}명</b>`:"")+
     ` · 표는 그대로 두고 두 곳을 한 명단으로 보여 드립니다 (지우거나 옮기지 않습니다).`+
@@ -2558,7 +2560,7 @@ async function mineLink(dbId,cliId){
 }
 /* 예전 고객 365일 명단 — 앱 안이면 그 화면으로, 아니면 어디로 가는지 말합니다 */
 function mineOld(){
-  const P=mineApp();
+  const P=mineApp();   /* 판 X761 — 앱 안이면 「👥 고객」 (앱 메뉴 id 는 그대로 clients) */
   if(P&&typeof P.go==="function"){try{P.go("clients");return}catch(e){}}
   toast("APEX YUN PRO 앱 → 메뉴 → 고객 365일 입니다.",4000);
 }

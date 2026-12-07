@@ -176,7 +176,7 @@ window.supabase={createClient:function(){
   ok(r.tab === 'fp_talk', '"화법서 보여줘" → 재무설계 실전화법서');
 
   r = await say('디비 씨알엠');
-  ok(/crm-mode/.test(r.cls) && /DB 통합 CRM.*엽니다/.test(r.spoke),
+  ok(/crm-mode/.test(r.cls) && /팀·DB 관리.*엽니다/.test(r.spoke),   /* 판 X761 — 메뉴 이름이 「팀·DB 관리」 */
     '"디비 씨알엠" 처럼 말한 대로 들려도 찾아간다 (전체화면으로 열리는 화면)');
   await page.evaluate(() => go('home'));
   await page.waitForTimeout(300);

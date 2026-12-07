@@ -11,7 +11,7 @@
    [4] 고객 365일 분과 CRM 에만 있는 분이 한 명단 (배정 줄도 섬)
    [5] 머리글 수 = 그 묶음 줄 수 · 이름표는 check-onesay 대장에 있는 것
    [6] 「다음엔 언제?」(판 X749)로 날을 잡으면 「날짜 없음」 에서 그 묶음으로 올라간다
-   [7] CRM 「🙋 내 고객」 표는 지우지 않고(🔗 잇기 · 365 로 넘기기), 앱 안이면 「매일 보는 명단은 👥 고객 하나」 띠
+   [7] (판 X761 에서 check-onecus 로 — CRM 「내 고객」 표는 앱에서 걷고 🔗 잇기는 그분 창으로)
    [8] 조용히 터진 곳이 없다
 
    ★ 견본 이름은 홍길동 식구만 (3번). 바깥은 다 막고 잽니다 (7번).
@@ -155,15 +155,8 @@ const SEED2 = () => {
   const w1 = ORD.find(g => (R.who[g] || []).indexOf('홍*동') >= 0);
   is(w1 === 'week' && w0 !== 'week', '  홍*동 ' + w0 + ' → 3일 뒤로 잡으니 ' + w1);
 
-  console.log('\n[7] CRM 「🙋 내 고객」 표 — 안 지우고, 앱 안이면 「매일 보는 명단은 👥 고객 하나」');
-  {
-    const CR = fs.readFileSync(path.join(ROOT, 'db-crm.html'), 'utf8');
-    const rm = CR.slice(CR.indexOf('function renderMine(){'), CR.indexOf('function mineOpen('));
-    is(/const appBand=mineApp\(\)\?/.test(rm) && /매일 보는 명단은 앱 「👥 고객」 하나/.test(rm) && /onclick="mineOld\(\)">👥 고객 명단으로/.test(rm) && /\$\("mineNote"\)\.innerHTML=appBand\+/.test(rm),
-       '  앱 안(mineApp)일 때만 띠 · 단추는 있던 mineOld(앱 고객 명단으로)');
-    is(/mineLink\('/.test(rm) && /toClient\('/.test(rm) && /function goPage\(pg,btn\)\{document\.querySelectorAll/.test(CR),
-       '  🔗 잇기 · 365 로 넘기기는 그대로 · 「내 고객」 탭은 예전처럼 선다(가로채지 않음)');
-  }
+  /* [7] 은 판 X761 에서 check-onecus 로 옮겼습니다 — CRM 「🙋 내 고객」 표를 앱에서 걷고(고객은 「👥 고객」 하나),
+     🔗 잇기는 그분 창으로 옮겼습니다. 띠를 재던 자리는 그 띠가 없어져 뜻이 없습니다. */
 
   console.log('\n[8] 조용히 터진 곳이 없다');
   is(!errs.length, '  콘솔 터짐 ' + errs.length + '건' + (errs.length ? ' — ' + errs.join(' | ') : ''));
