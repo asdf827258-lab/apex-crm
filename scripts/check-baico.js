@@ -11,7 +11,12 @@
    <b>그림은 그대로</b>이고, 그것이 「테마를 못 벗어나는」 자리였습니다.
 
    ── 이 자가 지키는 것 (다른 자가 이미 보는 것은 안 셉니다 · 5번) ────────
-     [1] <b>색 이모지가 0인가</b> — 만들기 쪽 화면 넷과 자료 칸 여섯을 다 걸어
+     [1] <b>명단(ICO_KEEP) 밖의 색 이모지가 0인가</b> — 만들기 쪽 화면 넷과 자료 칸 여섯을 다 걸어
+         ★ 판 X763 · 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」 — 이제 0 이 아니라
+           <b>명단에 적힌 열여섯만</b> 이모지로 남습니다. 명단은 app/apex-icon.js 한 곳에 있고
+           자는 그것을 <b>페이지에서 읽습니다</b>(베껴 적지 않습니다 · 5번).
+           ★ 수만 0 으로 지키면 「다 그림으로 돌려놓기」 로도 통과하므로, <b>명단의 열 가지
+             이상이 실제로 이모지로 서는지</b>를 같이 묻습니다 (8번).
          글토막을 읽습니다. 하나라도 남으면 어느 것인지 적습니다.
      [2] <b>그림이 실제로 섰나</b> — 0이면 이 자가 아무것도 안 본 것입니다 (1번).
      [3] <b>그림이 글자색을 따라오나</b> — stroke="currentColor". 색을 박아 두면
@@ -50,7 +55,13 @@ const srv = http.createServer((rq, rs) => {
 /* 화면에서 <b>색 이모지</b>만 셉니다 — → ▾ ① 같은 단색 활자는 글자이지 그림이
    아닙니다. 그것까지 세면 헛것을 잡는 자가 됩니다 (8번). */
 const SCAN = function () {
-  const COL = /[\u{1F000}-\u{1FAFF}]|\u{FE0F}|[\u{2600}-\u{27BF}]\u{FE0F}/gu;
+  /* ⚠⚠ 판 X763 — 이 줄이 <b>헛것을 잡았습니다</b>(8번). 🎗️ 처럼 꼬리(U+FE0F)가 붙은
+     이모지에서 <b>앞 글자와 꼬리를 따로</b> 세어, 명단에 든 🎗️ 의 꼬리 27개가
+     「명단 밖 이모지」 로 잡혔습니다. 꼬리는 <b>그 이모지의 일부</b>이지 다른 이모지가
+     아닙니다. 그래서 앞 글자가 <b>꼬리까지 먹게</b> 합니다.
+     ★ <b>홀로 남은 꼬리</b>는 그대로 잡습니다 — 맨 끝 갈래입니다. 판 X719 에서 밑글자만
+       지우고 꼬리를 남겨 <b>빈 네모 17개</b>가 떴던 그 자리라, 그 알람은 살려 둡니다. */
+  const COL = /[\u{1F000}-\u{1FAFF}]\u{FE0F}?|[\u{2600}-\u{27BF}]\u{FE0F}|\u{FE0F}/gu;
   const vis = (e) => { const b = e.getBoundingClientRect(); return e.offsetParent && b.width > 0 && b.height > 0; };
   /* ══ ⛔ <b>일부러 남긴 네</b> — 예외는 여기 한 줄에 (CLAUDE.md 8번) ════
      🔵 🟢 🟠 🔴 는 <b>꾸민이 아니라 뜻</b>입니다 — 전·후를 <b>색을 못 보시는
@@ -60,8 +71,13 @@ const SCAN = function () {
        그러면 남는 것은 색뿐이고, 그것이 바로 금하는 일입니다. <b>자가 맞고 제가 틀렸습니다.</b>
      ★ 그래서 여기서 <b>빼고 세고</b>, 아래 [1-2] 에서 <b>그 표가 서 있는지를 따로
        묻습니다</b> — 다음 세션이 이것까지 그림으로 바꾸면 그때 웁니다.      */
+  /* ★ 판 X763 — 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」.
+     이제 이모지가 0 이 아니라 <b>명단에 적힌 것만</b> 남습니다. 명단은
+     app/apex-icon.js 의 <b>ICO_KEEP 한 곳</b>에 있고, 자는 그것을 <b>페이지에서 읽어</b>
+     씁니다 — 여기 베껴 적으면 두 곳이 되어 어긋납니다 (5번). */
+  const KEEPMAP = (typeof ICO_KEEP === 'object' && ICO_KEEP) ? ICO_KEEP : {};
   const KEEP = '\u{1F535}\u{1F7E2}\u{1F7E0}\u{1F534}';
-  const o = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0 };
+  const o = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0, keepKind: {}, keepList: Object.keys((typeof ICO_KEEP === 'object' && ICO_KEEP) || {}) };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let t;
   while ((t = w.nextNode())) {
@@ -70,9 +86,13 @@ const SCAN = function () {
     if (ms) {
       if (el.closest('.show')) { o.show += ms.length; continue; }
       const keepRe = new RegExp('[' + KEEP + ']', 'u');
-      const kept = ms.filter((m) => keepRe.test(m));
+      const inKeep = (m) => keepRe.test(m) ||
+        !!(KEEPMAP[m] || KEEPMAP[m.replace(/\uFE0F/g, '')]);
+      const kept = ms.filter(inKeep);
       o.keep += kept.length;
-      ms = ms.filter((m) => !keepRe.test(m));
+      kept.forEach((m) => { const b = m.replace(/\uFE0F/g, '');
+        o.keepKind[b] = (o.keepKind[b] || 0) + 1; });
+      ms = ms.filter((m) => !inKeep(m));
       o.n += ms.length;
       ms.forEach((m) => { o.kinds[m] = (o.kinds[m] || 0) + 1; });
       if (ms.length && o.where.length < 6) o.where.push(ms[0] + ' ⟨' + (t.nodeValue || '').trim().slice(0, 18) + '⟩');
@@ -114,9 +134,12 @@ const SCAN = function () {
 
   /* ⚠ <b>걸음 넷과 자료 칸 여섯을 다 걸어</b> 봅니다 — 한 걸음만 보고 「0개」 라
      하면 그것이 사장님께서 말씀하신 「빠지는 것」 입니다 (1번). */
-  const T = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0 };
+  const T = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0, keepKind: {}, keepList: [] };
   const sum = (o) => {
     T.n += o.n; T.ico += o.ico; T.img = Math.max(T.img, o.img); T.show += o.show; T.keep += o.keep;
+    /* 판 X763 — 명단은 걸음마다 같고, 선 가짓수는 <b>합쳐서</b> 봅니다 */
+    if ((o.keepList || []).length > T.keepList.length) T.keepList = o.keepList;
+    Object.keys(o.keepKind || {}).forEach((k) => { T.keepKind[k] = (T.keepKind[k] || 0) + o.keepKind[k]; });
     T.num += o.num;
     Object.keys(o.kinds).forEach((k) => { T.kinds[k] = (T.kinds[k] || 0) + o.kinds[k]; });
     o.where.forEach((x) => { if (T.where.length < 6) T.where.push(x); });
@@ -135,10 +158,19 @@ const SCAN = function () {
   }
   await pg.evaluate(() => { try { closePanel(); } catch (e) {} });
 
-  head('[1] ⛔ 색 이모지가 0인가 — 만들기 넷 · 자료 여섯을 다 걸어 봄');
+  head('[1] ⛔ <b>명단에 없는</b> 색 이모지가 0인가 — 만들기 넷 · 자료 여섯을 다 걸어 봄');
   const kn = Object.keys(T.kinds);
-  is(T.n === 0, '색 이모지 ' + T.n + '개 · ' + kn.length + '가지 (전에는 654개 · 74가지 · 일부러 남긴 표 ' + T.keep + '개는 미포함)' +
+  is(T.n === 0, '명단 밖 색 이모지 ' + T.n + '개 · ' + kn.length + '가지 (전에는 654개 · 74가지 · 명단과 🔵🟢🟠🔴 ' + T.keep + '개는 미포함)' +
     (T.n ? '  ⟨' + T.where.join(' / ') + '⟩' : ''));
+  /* ★ 판 X763 — <b>되돌린 것이 정말 이모지로 서는지</b>도 묻습니다.
+     수만 0 으로 지키면 「다 그림으로 돌려놓기」 로도 통과합니다 — 그것은
+     사장님 말씀의 <b>반대</b>입니다. 명단에 적힌 열여섯 중 <b>열 가지 이상</b>이
+     화면에 이모지로 서야 합니다(걸음·칸마다 쓰이는 것이 달라 전부는 아닙니다). */
+  const kk = Object.keys(T.keepKind || {});
+  is(T.keepList.length >= 16,
+    '명단(ICO_KEEP)이 <b>앱에 서 있나</b> — ' + T.keepList.length + '가지 (\uFE0F 붙은 짝 포함)');
+  is(kk.length >= 10,
+    '그중 <b>이모지로 실제로 선 것</b> ' + kk.length + '가지 · ' + T.keep + '개 ⟨' + kk.slice(0, 8).join(' ') + '⟩');
 
   head('[1-2] ⛔ 색을 못 보시는 분께 알려 주는 표(🔵🟢)는 <b>남아 있나</b>');
   is(T.keep > 0, '그 표가 ' + T.keep + '개 서 있나 (0이면 누가 그림으로 바꿔 뜻을 <b>색만으로</b> 나르게 된 것입니다)');
@@ -165,7 +197,7 @@ const SCAN = function () {
   await pg.evaluate(() => { try { S.mode = 'show'; save(); render(); } catch (e) {} });
   await pg.waitForTimeout(1300);
   const SH = await pg.evaluate(() => {
-    const COL = /[\u{1F000}-\u{1FAFF}]|[\u{2600}-\u{27BF}]\u{FE0F}/gu;
+    const COL = /[\u{1F000}-\u{1FAFF}]\u{FE0F}?|[\u{2600}-\u{27BF}]\u{FE0F}/gu;
     const sh = document.querySelector('.show');
     if (!sh || !sh.offsetParent) return { stood: false };
     let emo = 0, ico = 0;
@@ -213,6 +245,6 @@ const SCAN = function () {
   await br.close(); srv.close();
   console.log('\n' + (bad
     ? '✗ ' + bad + '가지가 어긋났습니다'
-    : '✓ 🖊 이모지가 아니라 우리가 그린 그림이 서고, 숫자는 자릿수가 맞고, 고객 화면과 본체는 그대로입니다.'));
+    : '✓ 🖊 <b>자주 쓰는 것은 이모지</b>, 나머지는 우리가 그린 그림이 서고, 숫자는 자릿수가 맞고, 고객 화면과 본체는 그대로입니다.'));
   process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
