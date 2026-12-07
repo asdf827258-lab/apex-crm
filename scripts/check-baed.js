@@ -94,11 +94,13 @@ const srv = http.createServer((rq, rs) => {
   await new Promise((r) => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await pg.route('**://**', (r) => (r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort()));
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 140)));
-  await pg.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
+  /* ★ 판 X745 — 보장분석에 테마가 둘(🪵 목각 · 🟣 돈의길)이 되었고 처음 여는 분은 목각입니다.
+     이 자는 <b>돈의길 옷</b>을 재는 자라 그 옷을 입혀 잽니다(ba-mok.js 의 BA_THEME). 목각 옷은 check-bamok 이 잽니다. */
+  await pg.addInitScript(() => { window.BA_STEP_DEFAULT = 0; window.BA_THEME = 'gil'; });
   await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(800);
   await pg.evaluate(() => { localStorage.clear(); doSample(); go('edit'); });

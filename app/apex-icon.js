@@ -310,7 +310,7 @@ APEX_ICON_OF['🏅']='trophy';   APEX_ICON_OF['🆘']='warn';     APEX_ICON_OF['
 APEX_ICON_OF['🔥']='fire';     APEX_ICON_OF['🔁']='turn';     APEX_ICON_OF['♻']='turn';
 APEX_ICON_OF['♻️']='turn';
 
-/* ══ 🙂 <b>자주 쓰는 그림은 이모지로 둡니다</b> (판 X744) ═══════════════
+/* ══ 🙂 <b>자주 쓰는 그림은 이모지로 둡니다</b> (판 X763) ═══════════════
    사장님 말씀 2026-12-05 — 「<b>자주 쓰는 그림은 이모지로 돌려</b>」.
    판 X719 에서 색 이모지 654개를 전부 선 그림으로 바꿨는데, 값은 <b>알아보는 속도</b>였습니다.
    🧠 는 한눈에 읽히는데 선으로 그린 뇌는 한 박자 늦습니다.
@@ -552,7 +552,7 @@ function icoTextOne(e){
       out.push(t.slice(last, m.index));
       out.push(null);                             /* 여기에 그림이 들어갑니다 */
       out.push(k);
-      out.push(m[0]);                             /* 판 X744 — <b>원래 이모지</b>도 같이 */
+      out.push(m[0]);                             /* 판 X763 — <b>원래 이모지</b>도 같이 */
       last = m.index + m[0].length;
       got++;
     }
@@ -564,7 +564,7 @@ function icoTextOne(e){
       if (out[j] === null){ j++;
         sp = document.createElement('span');
         sp.className = 'ico-l';
-        /* ⚠⚠ 판 X744 — 여기에 <b>'1' 이라는 표시만</b> 남기고 있었습니다. 판 X719 가
+        /* ⚠⚠ 판 X763 — 여기에 <b>'1' 이라는 표시만</b> 남기고 있었습니다. 판 X719 가
            제 머리글에 「무엇이었는지 data-emo 에 남깁니다 — <b>되돌릴 때 손에 쥘 것이
            있게</b>」 라고 적어 놓고 <b>세 문 중 이 문에서만 안 지켰습니다.</b> 그래서
            「자주 쓰는 그림이 무엇인가」 를 세려 하니 83곳이 전부 「1」 로만 보였습니다.

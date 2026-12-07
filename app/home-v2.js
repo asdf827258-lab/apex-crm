@@ -972,12 +972,15 @@
     /* ✏️ 판 X734 — 사장님 말씀 「홈에서 고객 제대로 안될거면 DB통합CRM에서 수정하고, 오늘에서 바로 변경 가능하도록」:
        배정 줄이면 <b>DB 통합 CRM 의 그분 창</b>(고치기 · 통화 · 고객 한 장)을 오늘 위에 띄웁니다(crmSoloOpen).
        못 열면 그쪽이 예전 빠른 창(cshOpen)으로 엽니다. crmSoloOpen 이 없는 판이면 예전 그대로. */
-    if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.crmSoloOpen === 'function') { try { g.crmSoloOpen(id); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
+    /* 🪪 판 X743 — 사장님 말씀 (2026-12-05) 「고객 창을 "하나로"」 → 계획 1판 「여는 창 하나」: 이름을 누르면 <b>고객 창 하나</b>(cusGo · db).
+       이어진 분은 고객 창, CRM 에만 있는 분도 같은 껍데기 — 판 X734 의 ✏️ 고치기(crmSoloOpen)는 그 창 맨 위 단추입니다(한 번 더 누름). */
+    if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cusGo === 'function') { try { g.cusGo({ db: id }); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
     if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cshOpen === 'function') { try { g.cshOpen('', id); } catch (e) {} return; }
     if (key) { try { g.hmOpen(key); } catch (e2) {} return; }
     if (id) { try { g.hmRtPerson(id); } catch (e3) {} }
   }
-  function nmGo(x) { var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || '') : ''; return 'HOME_V2.crm(\'' + Q(id) + '\',\'' + Q((x && x.key) || '') + '\')'; }
+  /* ✏️ 판 X740 — 오늘 약속 카드(달력 줄)는 id 가 비어 있어 예전 「이분 자세히」 로 갔습니다 → 약속 줄이 실어 온 배정 번호(db)로 CRM 그분 창 */
+  function nmGo(x) { var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : ''; return 'HOME_V2.crm(\'' + Q(id) + '\',\'' + Q((x && x.key) || '') + '\')'; }
   /* ══ 📋 <b>단계별 미션 다섯</b> — 누르면 「지금 이분」 이 그분들만 (판 X665) ══
      사장님 말씀 (2026-12-01) —
        「오늘의 미션 / TA - 10통 / AP- 1건 + [주변 사람 추천] /
@@ -2051,7 +2054,10 @@
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
     var tel = T(function () { return g.hmTelOf(x); }, '');
     var callBtn = tel ? '<a class="btn p" style="margin-top:10px" href="tel:' + E(String(tel).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
-                      : '<button type="button" class="btn p" style="margin-top:10px" onclick="hmOpen(\'' + key + '\')">📞 번호 보고 걸기</button>';
+                      : '<button type="button" class="btn p" style="margin-top:10px" onclick="' + nmGo(x) + '">📞 번호 보고 걸기</button>';
+    /* 🪪 판 X762 — 사장님 말씀 (2026-12-07) 「1·2번 같이 해」(남은 예전 창을 고객 창 하나로): 「📞 번호 보고 걸기」 · 「이분 자세히」 도
+       이름과 <b>같은 길</b>(nmGo → HOME_V2.crm) — 배정 줄이면 그분 고객 창(번호 · 📞 걸기 · ✏️ 고치기가 맨 위),
+       고객 365일 분 · 배정 줄을 못 읽었으면 crm() 이 예전 그분 카드(hmOpen)로. 새 저장 코드 없음. */
     if (isCall(x)) {
       var P = taDb(x), gain = (P.th && P.th.gain) || [];
       h += '<div class="qmsg help"><div class="lb">🙋 이분 상황 · 도와드릴 것</div><div class="hp-s">' +
@@ -2086,7 +2092,7 @@
     var D = doorOf(x);
     h += prodSayHtml(x, D);   /* 판 X709 — 추천 상품 + 짧은 멘트 · 안부 카톡에 같이 */
     h += '<div class="qins"><button type="button" class="ins" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + D.band + '\')"><span class="k">🧭 ' + E(D.lab) + '</span><span class="a">상품전략기 ›</span><span class="p">' + E(D.prod) + '</span></button>' +
-      (cliOf(x) ? '<button type="button" class="rc" onclick="HOME_V2.rec(\'' + key + '\')">🧭 권할 것</button>' : '<button type="button" class="rc" onclick="hmOpen(\'' + key + '\')">이분 자세히</button>') + '</div>';
+      (cliOf(x) ? '<button type="button" class="rc" onclick="HOME_V2.rec(\'' + key + '\')">🧭 권할 것</button>' : '<button type="button" class="rc" onclick="' + nmGo(x) + '">이분 자세히</button>') + '</div>';
     return h + '</div>';
   }
   /* 🧭 권할 것 (판 X568 · 3차 점검표 ⑪ · 시안 9차 qCard 맨 아래 「권할 것」 · 사장님 말씀 「그 다음거 진행해」 2026-11-26).

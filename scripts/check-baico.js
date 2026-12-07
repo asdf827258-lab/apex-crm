@@ -12,7 +12,7 @@
 
    ── 이 자가 지키는 것 (다른 자가 이미 보는 것은 안 셉니다 · 5번) ────────
      [1] <b>명단(ICO_KEEP) 밖의 색 이모지가 0인가</b> — 만들기 쪽 화면 넷과 자료 칸 여섯을 다 걸어
-         ★ 판 X744 · 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」 — 이제 0 이 아니라
+         ★ 판 X763 · 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」 — 이제 0 이 아니라
            <b>명단에 적힌 열여섯만</b> 이모지로 남습니다. 명단은 app/apex-icon.js 한 곳에 있고
            자는 그것을 <b>페이지에서 읽습니다</b>(베껴 적지 않습니다 · 5번).
            ★ 수만 0 으로 지키면 「다 그림으로 돌려놓기」 로도 통과하므로, <b>명단의 열 가지
@@ -55,7 +55,7 @@ const srv = http.createServer((rq, rs) => {
 /* 화면에서 <b>색 이모지</b>만 셉니다 — → ▾ ① 같은 단색 활자는 글자이지 그림이
    아닙니다. 그것까지 세면 헛것을 잡는 자가 됩니다 (8번). */
 const SCAN = function () {
-  /* ⚠⚠ 판 X744 — 이 줄이 <b>헛것을 잡았습니다</b>(8번). 🎗️ 처럼 꼬리(U+FE0F)가 붙은
+  /* ⚠⚠ 판 X763 — 이 줄이 <b>헛것을 잡았습니다</b>(8번). 🎗️ 처럼 꼬리(U+FE0F)가 붙은
      이모지에서 <b>앞 글자와 꼬리를 따로</b> 세어, 명단에 든 🎗️ 의 꼬리 27개가
      「명단 밖 이모지」 로 잡혔습니다. 꼬리는 <b>그 이모지의 일부</b>이지 다른 이모지가
      아닙니다. 그래서 앞 글자가 <b>꼬리까지 먹게</b> 합니다.
@@ -71,7 +71,7 @@ const SCAN = function () {
        그러면 남는 것은 색뿐이고, 그것이 바로 금하는 일입니다. <b>자가 맞고 제가 틀렸습니다.</b>
      ★ 그래서 여기서 <b>빼고 세고</b>, 아래 [1-2] 에서 <b>그 표가 서 있는지를 따로
        묻습니다</b> — 다음 세션이 이것까지 그림으로 바꾸면 그때 웁니다.      */
-  /* ★ 판 X744 — 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」.
+  /* ★ 판 X763 — 사장님 말씀 「<b>자주 쓰는 그림은 이모지로 돌려</b>」.
      이제 이모지가 0 이 아니라 <b>명단에 적힌 것만</b> 남습니다. 명단은
      app/apex-icon.js 의 <b>ICO_KEEP 한 곳</b>에 있고, 자는 그것을 <b>페이지에서 읽어</b>
      씁니다 — 여기 베껴 적으면 두 곳이 되어 어긋납니다 (5번). */
@@ -118,7 +118,7 @@ const SCAN = function () {
   await new Promise((r) => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 110)));
   /* ★ 바깥을 막습니다 — 점검이 사장님 서버를 읽으면 안 됩니다 (check-netblock) */
@@ -137,7 +137,7 @@ const SCAN = function () {
   const T = { n: 0, kinds: {}, where: [], ico: 0, hard: [], img: 0, show: 0, num: 0, numBad: [], keep: 0, keepKind: {}, keepList: [] };
   const sum = (o) => {
     T.n += o.n; T.ico += o.ico; T.img = Math.max(T.img, o.img); T.show += o.show; T.keep += o.keep;
-    /* 판 X744 — 명단은 걸음마다 같고, 선 가짓수는 <b>합쳐서</b> 봅니다 */
+    /* 판 X763 — 명단은 걸음마다 같고, 선 가짓수는 <b>합쳐서</b> 봅니다 */
     if ((o.keepList || []).length > T.keepList.length) T.keepList = o.keepList;
     Object.keys(o.keepKind || {}).forEach((k) => { T.keepKind[k] = (T.keepKind[k] || 0) + o.keepKind[k]; });
     T.num += o.num;
@@ -162,7 +162,7 @@ const SCAN = function () {
   const kn = Object.keys(T.kinds);
   is(T.n === 0, '명단 밖 색 이모지 ' + T.n + '개 · ' + kn.length + '가지 (전에는 654개 · 74가지 · 명단과 🔵🟢🟠🔴 ' + T.keep + '개는 미포함)' +
     (T.n ? '  ⟨' + T.where.join(' / ') + '⟩' : ''));
-  /* ★ 판 X744 — <b>되돌린 것이 정말 이모지로 서는지</b>도 묻습니다.
+  /* ★ 판 X763 — <b>되돌린 것이 정말 이모지로 서는지</b>도 묻습니다.
      수만 0 으로 지키면 「다 그림으로 돌려놓기」 로도 통과합니다 — 그것은
      사장님 말씀의 <b>반대</b>입니다. 명단에 적힌 열여섯 중 <b>열 가지 이상</b>이
      화면에 이모지로 서야 합니다(걸음·칸마다 쓰이는 것이 달라 전부는 아닙니다). */

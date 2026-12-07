@@ -134,7 +134,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     };
   });
   ok(r.saved.length === 2, '별표한 둘이 저장된다');
-  ok(r.top.join(',') === 'TFA 업무관리,DB 통합 CRM',
+  ok(r.top.join(',') === 'TFA 업무관리,팀·DB 관리',
     '나중에 누른 것이 맨 위로 — ' + r.top.join(' · '));
   ok(/즐겨찾기 맨 위/.test(r.msg), '올렸다고 말해 준다');
 
@@ -188,9 +188,10 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const back = document.querySelectorAll('#navHost .tab-btn').length;
     return { a, b, none, pinGone, back };
   });
-  ok(r.a.some(x => /고객 365일/.test(x)), '이름으로 찾힌다 — ' + r.a.slice(0, 3).join(' · '));
+  ok(r.a.some(x => x.trim() === '고객'),   /* 판 X761 — 메뉴 이름이 「고객 365일」 → 「👥 고객」 */
+  '이름으로 찾힌다 — ' + r.a.slice(0, 3).join(' · '));
   ok(r.a.length < 88, '찾으면 걸린 것만 남는다 (' + r.a.length + '칸)');
-  ok(r.b.some(x => /고객 365일/.test(x)), '초성(ㄱㄱ)으로도 찾힌다');
+  ok(r.b.some(x => x.trim() === '고객'), '초성(ㄱㄱ)으로도 찾힌다');
   ok(r.none, '못 찾으면 못 찾았다고 말한다');
   ok(r.pinGone, '찾는 중에는 즐겨찾기를 접어 둔다 — 찾는 것만 보이게');
   ok(r.back >= 80, '지우면 다시 다 보인다 (' + r.back + '칸)');
@@ -230,12 +231,12 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     };
   });
   ok(typo.n >= 80, '메뉴가 ' + typo.n + '칸이다');
-  ok(/고객 365일/.test(typo.바르게.names.join()), '바르게 치면 찾힌다');
-  ok(/고객 365일/.test(typo.붙여서.names.join()), '띄어쓰기 없이 쳐도 찾힌다 — 「고객365」');
+  ok(typo.바르게.names.indexOf('고객') >= 0, '바르게 치면 찾힌다');
+  ok(typo.붙여서.names.indexOf('고객') >= 0, '띄어쓰기 없이 옛 이름으로 쳐도 찾힌다 — 「고객365」 (옛 이름은 찾기 낱말에 남김 · 판 X761)');
   ok(/보장분석/.test(typo.치는중.names.join()) && !typo.치는중.loose,
      '치는 중에도 찾힌다 — 「보자」 로 보장분석이 (넓게 안 가고)');
-  ok(/고객 365일/.test(typo.영타고객.names.join()) && !typo.영타고객.loose,
-     '한/영 안 바꾸고 쳐도 찾힌다 — 「rhro」 → 고객 365일');
+  ok(typo.영타고객.names.indexOf('고객') >= 0 && !typo.영타고객.loose,
+     '한/영 안 바꾸고 쳐도 찾힌다 — 「rhro」 → 고객');
   ok(/보장분석/.test(typo.영타보장.names.join()), '「qhwkd」 → 보장분석');
   /* 한 글자 오타는 <b>아무것도 못 찾았을 때만</b> 봐 준다 */
   ok(typo.오타보장.loose && /보장분석/.test(typo.오타보장.names.join()),

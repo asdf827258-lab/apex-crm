@@ -38,6 +38,7 @@
      · 사장님 <b>진짜 서버는 한 번도 안 부릅니다</b> — 바깥은 전부 끊습니다.          */
 'use strict';
 const { chromium } = require('playwright');
+const CLK = require('./lib-clock.js');   /* 판 X740 — 시계를 평일 낮에 못 박음: 토요일(2026-12-05)에 「600클럽 앞당긴 분」 이 머리 수에만 더해져 헛 빨간불 */
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd(), PORT = 9383;
 let bad = 0;
@@ -65,7 +66,8 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
 (async () => {
   await new Promise((r) => srv.listen(PORT, r));
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const ctx = await br.newContext({ viewport: { width: 390, height: 900 } });
+  const ctx = await br.newContext(CLK.ctxOpt({ viewport: { width: 390, height: 900 } }));
+  await CLK.pin(ctx, 14);
   await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); } catch (e) {} });
   const 바깥 = [];
   await ctx.route('**://**', (r) => {
