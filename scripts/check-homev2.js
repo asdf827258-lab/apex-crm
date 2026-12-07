@@ -61,7 +61,10 @@ const PEX_RPC = ".rpc('pipeline_save', { p_id: id, p: patch })";
    나머지 자는 그 덩어리를 뺀 글(scP)로 잰다 — 다른 자리에서 서버에 새로 쓰면 예전처럼 운다 */
 const PREF_A = sc.indexOf('  var PREF = {'), PREF_B = sc.indexOf('  function apply(dyn) {');
 const PREF_BLK = PREF_A >= 0 && PREF_B > PREF_A ? sc.slice(PREF_A, PREF_B) : '';
-const scP = PREF_BLK ? sc.split(PREF_BLK).join('') : sc;
+/* 판 X770 — 「전체 다 공유 되도록!」: 600클럽 하루 한 줄(daily_checks · scope 'c600' · 내 줄만)을 읽고 쓰는 덩어리 <b>하나</b>도 [X770] 이 따로 잰다 */
+const C6S_A = sc.indexOf('  var C6S = {'), C6S_B = sc.indexOf('  function c6Gc() {');
+const C6S_BLK = C6S_A >= 0 && C6S_B > C6S_A ? sc.slice(C6S_A, C6S_B) : '';
+const scP = [PREF_BLK, C6S_BLK].reduce((a, b) => (b ? a.split(b).join('') : a), sc);
 const scW = scP.split(PEX_RPC).join('');
 
 /* ── 가짜 창 — 라이브 함수 자리에 손으로 셀 수 있는 값 ── */
@@ -1716,8 +1719,83 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   const sv = store['apex_c6_day_me_2026-12-04'];
   X.g.HOME_V2.c6Did('db:a5:증권전달');
   is(!/HOME_V2\.c6Did\(/.test(X.els.hv2.innerHTML) && store['apex_c6_day_me_2026-12-04'] === sv && /🎯 오늘 권유/.test(X.els.hv2.innerHTML), '팀원 화면 — 권유는 보이고 [했어요] · ＋ − 단추는 없음 · 눌러도 안 담음');
-  const blk = SRC.slice(SRC.indexOf('var C6_ACT'), SRC.indexOf('function paint()'));
-  is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 1, '서버 · DB 안 건드림 — 이 기기 한 칸(c6Sv)만');
+  const blk = sc.slice(sc.indexOf('var C6_ACT'), sc.indexOf('function paint()')).split(C6S_BLK).join('');
+  is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 1, '담는 자리는 c6Sv 한 칸 — 서버는 ☁️ 덩어리(판 X770) 하나로만');
+
+  console.log('\n[X770] ☁️ 600클럽 폰 · PC 같이 (사장님 말씀 2026-12-07 「전체 다 공유 되도록! 해야지」)');
+  const calls = (C6S_BLK.match(/\.from\('[^']+'\)\.[a-z]+\(/g) || []);
+  is(calls.length === 3 && calls.filter(c => /select\($/.test(c)).length === 2 && calls.filter(c => /upsert\($/.test(c)).length === 1 && calls.every(c => /^\.from\('daily_checks'\)/.test(c)) &&
+     (C6S_BLK.match(/\.eq\('member_id', me\)/g) || []).length === 2 && /member_id: me, check_date: ds, scope: C6_SC/.test(C6S_BLK) && /C6_SC = 'c600'/.test(C6S_BLK) &&
+     !/\.(insert|update|delete|rpc)\(|fetch\(|setItem\(/.test(C6S_BLK),
+    '서버 부름은 새 표 없이 daily_checks(체크판 표) 내 줄 읽기 둘 · 담기 하나뿐 · 종류 c600 — ' + calls.join(' | '));
+  const MS = fs.readFileSync(path.join(ROOT, 'migration_24_checks.sql'), 'utf8');
+  is(/primary key \(member_id, check_date, scope\)/.test(MS) && /with check \(member_id = auth\.uid\(\)\)/.test(MS) && /scope text not null/.test(MS),
+    'daily_checks — 열쇠(사람 · 날짜 · 종류) · 쓰기는 내 줄만(RLS) · 종류는 아무 글 → 새 표 · DB 바꿈 없음');
+  /* 합치기 */
+  const pl = (at, keys, dn) => ({ at, goal: 30, sns: true, tc: 5, plan: keys.map(k => ({ key: k, id: k, k: 'db', a: 'cho', t: k, dn: (dn || []).indexOf(k) >= 0 ? 1 : 0 })), opt: null, man: {}, x: {}, ep: 0 });
+  const X0 = box({ apex_home_v2: '1' }, '');
+  X0.g.HOME_V2.apply(dyn(X0));
+  const Mg = X0.g.HOME_V2.c6Mg;
+  let L = pl('09:00', ['p', 'q']), S = pl('08:30', ['a', 'b'], ['b']);
+  let M = Mg(L, S);
+  is(M.at === '08:30' && M.plan.map(i => i.key).join() === 'a,b' && M.plan[1].dn, '아침 권유는 먼저 짠 쪽(폰 08:30) — PC 가 늦게 열어 따로 짠 것(09:00)은 버림 · 고정이 안 흔들림');
+  L = pl('08:30', ['a', 'b']); S = pl('08:30', ['a', 'b']);
+  L.man = { a: { a: 'cho' } }; L.mu = { a: 100 }; S.man = { b: { a: 'cho' } }; S.mu = { b: 200 };
+  M = Mg(L, S);
+  is(!!M.man.a && !!M.man.b, '폰에서 누른 분 + PC 에서 누른 분 — 둘 다 남음(고객마다 따로 합침)');
+  S.mu.a = 300;   /* 다른 기기에서 a 를 나중에 취소 */
+  M = Mg(L, S);
+  is(!M.man.a && !!M.man.b && M.mu.a === 300, '한쪽이 나중에 취소하면 취소가 이김(누른 시각 mu)');
+  L.x = { cho: 2 }; L.xu = { cho: 50 }; S.x = { dong: 1 }; S.xu = { dong: 60, cho: 70 };
+  M = Mg(L, S);
+  is(!M.x.cho && M.x.dong === 1, '＋ − 도 항목마다 나중에 고친 쪽 — 다른 기기에서 초회를 0 으로 내린 게 이김');
+  is(Mg(null, S).at === '08:30' && Mg(L, null) === L, '한쪽만 있으면 그대로');
+  /* 두 기기 — 가짜 서버 한 줄 */
+  const srv = {}, said = [];
+  const sbFor = () => ({ from: t => {
+    if (t !== 'daily_checks') return { select: () => ({ in: () => ({ then: ok => ok({ data: [] }) }) }) };
+    const q = { f: {}, eq(k, v) { this.f[k] = v; return this; }, gte(k, v) { this.f.gte = v; return this; },
+      maybeSingle() { const f = this.f; return { then: ok => ok({ data: srv[f.member_id + '|' + f.check_date + '|' + f.scope] ? { items: JSON.parse(srv[f.member_id + '|' + f.check_date + '|' + f.scope]) } : null }) }; },
+      then(ok) { const f = this.f; said.push(['pull', f.member_id, f.scope]); ok({ data: Object.keys(srv).filter(k => k.indexOf(f.member_id + '|') === 0 && k.slice(-5) === '|' + f.scope && k.split('|')[1] >= f.gte).map(k => ({ check_date: k.split('|')[1], items: JSON.parse(srv[k]) })) }); } };
+    return { select: () => q, upsert: (row, o) => { said.push(['up', row.member_id, row.scope, o && o.onConflict]); srv[row.member_id + '|' + row.check_date + '|' + row.scope] = JSON.stringify(row.items); return { then: () => {} }; } };
+  } });
+  const dev = () => {
+    const st = { apex_home_v2: '1' };
+    const X = box(st, '', { db: DB, rows });
+    X.g.AR.loaded = true; X.g.AR.calls = [];
+    Object.assign(X.g, { CK_ITEMS: CK, hmMsCk: () => ({}), hmIsDone: () => false, hmQdone: () => false, mcalToday: () => '2026-12-04',
+      hdbRow: id => DB.filter(r => r.id === id)[0] || null, hdbCan: () => true, mlogRows: () => [], mlogKg: h => h, osClient: sbFor });
+    X.g.setTimeout = fn => { fn(); return 1; }; X.g.clearTimeout = () => {};
+    X.g.HOME_V2.apply(dyn(X));
+    return { X, st };
+  };
+  DB[3].cAt = ''; DB.forEach(r => { r.who = 'me'; });
+  const ph = dev();          /* 📱 폰 — 아침에 먼저 엶 */
+  ph.X.g.HOME_V2.paint();
+  const k1 = 'me|2026-12-04|c600';
+  is(!!srv[k1] && said.some(s => s[0] === 'up' && s[1] === 'me' && s[2] === 'c600' && s[3] === 'member_id,check_date,scope'), '폰에서 아침 권유를 짜면 계정에도 담음(내 줄 · c600)');
+  ph.X.g.HOME_V2.c6Did('db:a2:AP');
+  is(JSON.parse(srv[k1]).man['db:a2:AP'], '폰 [했어요] → 계정에 바로');
+  const pc = dev();          /* 💻 PC — 나중에 엶 */
+  pc.X.g.HOME_V2.paint();
+  const pp = pc.X.g.HOME_V2.c6Plan(), fp = ph.X.g.HOME_V2.c6Plan();
+  is(pp.items.map(i => i.key).join() === fp.items.map(i => i.key).join() && pp.items.filter(i => i.key === 'db:a2:AP')[0].st === 'man' && pc.X.g.HOME_V2.c6().p === ph.X.g.HOME_V2.c6().p,
+    'PC 를 열면 폰과 같은 권유 · 폰에서 누른 ✓ · 같은 총점 (' + pc.X.g.HOME_V2.c6().p + 'P)');
+  pc.X.g.HOME_V2.c6X('cho', 1); pc.X.g.HOME_V2.c6Did('db:a5:증권전달');
+  ph.X.g.HOME_V2.c6Pull();
+  is(ph.X.g.HOME_V2.c6().p === pc.X.g.HOME_V2.c6().p && ph.X.g.HOME_V2.c6Plan().items.filter(i => i.key === 'db:a5:증권전달')[0].st === 'man' && /✓ 했어요/.test(ph.X.els.hv2.innerHTML),
+    'PC 에서 누른 것(＋ 초회 · 증권 ✓)이 폰에도 — 총점 같음 (' + ph.X.g.HOME_V2.c6().p + 'P)');
+  ph.X.g.HOME_V2.c6Did('db:a2:AP');   /* 폰에서 취소 */
+  pc.X.g.HOME_V2.c6Pull();
+  is(pc.X.g.HOME_V2.c6Plan().items.filter(i => i.key === 'db:a2:AP')[0].st === '' && pc.X.g.HOME_V2.c6().p === ph.X.g.HOME_V2.c6().p, '폰에서 취소하면 PC 에서도 풀림');
+  const n0 = said.length; ph.X.g.HOME_V2.paint(); ph.X.g.HOME_V2.paint();
+  is(said.slice(n0).filter(s => s[0] === 'up').length === 0, '그냥 다시 그릴 때는 안 올림(서로 밀고 당기지 않음)');
+  /* 팀 화면 — 남의 줄을 안 읽고 안 씀 */
+  const tm = dev(); tm.X.g.arMyId = () => 'boss'; const n1 = said.length; tm.X.g.HOME_V2.paint(); tm.X.g.HOME_V2.c6Pull();
+  is(said.slice(n1).length === 0, '팀원 화면을 볼 땐 서버를 안 부름(내 줄만)');
+  /* 서버가 없을 때(로그인 전 · 끊김) — 이 기기에서만 */
+  const off = dev(); off.X.g.osClient = () => null; off.X.g.HOME_V2.paint(); off.X.g.HOME_V2.c6Did('db:a2:AP');
+  is(off.X.g.HOME_V2.c6Plan().items.filter(i => i.key === 'db:a2:AP')[0].st === 'man', '서버가 안 되면 이 기기에서라도 그대로 됨');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');

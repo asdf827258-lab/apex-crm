@@ -3493,8 +3493,81 @@
   function c6Me() { var me = T(function () { return g.arMyId(); }, '') || ''; return me ? who() === me : true; }
   function c6Key(ds) { return 'apex_c6_day_' + (who() || T(function () { return g.arMyId(); }, '') || 'me') + '_' + ds; }
   function c6Ld(ds) { var o = T(function () { return JSON.parse(g.localStorage.getItem(c6Key(ds)) || 'null'); }, null); return o && typeof o === 'object' ? o : null; }
-  function c6Sv(ds, o) {
+  function c6Sv(ds, o, noUp) {
     try { g.localStorage.setItem(c6Key(ds), JSON.stringify(o)); } catch (e) {}
+    if (!noUp) c6Up(ds);
+  }
+  /* ☁️ 판 X770 — 사장님 말씀 「전체 다 공유 되도록! 해야지」: 폰 · PC 가 같은 오늘 권유 · [했어요] · ＋ − 를 봄.
+     새 표 없이 체크판이 쓰는 daily_checks(내 줄만 읽고 쓰기 · RLS member_id = auth.uid())에 scope 'c600' 하루 한 줄.
+     합치기 — 아침 권유는 <b>먼저 짠 쪽</b>(고정이 안 흔들림) · [했어요] · ＋ − 는 <b>고객 · 항목마다 나중에 누른 쪽</b>(mu · xu 시각) */
+  var C6S = { at: 0, busy: false, t: {}, tm: 0 }, C6_SC = 'c600';
+  function c6SyncMe() { var me = T(function () { return g.arMyId(); }, '') || ''; return me && who() === me ? me : ''; }
+  function c6Mg(l, s) {
+    if (!s || typeof s !== 'object' || !s.plan) return l;
+    if (!l || typeof l !== 'object' || !l.plan) return JSON.parse(JSON.stringify(s));
+    var sp = String(s.at || '99') <= String(l.at || '99'), r = JSON.parse(JSON.stringify(sp ? s : l)), o = sp ? l : s;
+    var dn = {}; (o.plan || []).concat(o.opt ? [o.opt] : []).forEach(function (it) { if (it && it.dn) dn[it.key] = 1; });
+    (r.plan || []).concat(r.opt ? [r.opt] : []).forEach(function (it) { if (it && dn[it.key]) it.dn = 1; });
+    var lm = l.man || {}, sm = s.man || {}, lu = l.mu || {}, su = s.mu || {}, man = {}, mu = {}, k;
+    var ks = {}; [lm, sm, lu, su].forEach(function (m) { for (k in m) if (Object.prototype.hasOwnProperty.call(m, k)) ks[k] = 1; });
+    Object.keys(ks).forEach(function (k2) {
+      var a = +lu[k2] || 0, b = +su[k2] || 0, v = a === b ? (sm[k2] || lm[k2]) : b > a ? sm[k2] : lm[k2];
+      if (v) man[k2] = v; if (a || b) mu[k2] = Math.max(a, b);
+    });
+    var lx = l.x || {}, sx = s.x || {}, lxu = l.xu || {}, sxu = s.xu || {}, x = {}, xu = {};
+    C6_XK.forEach(function (k3) {
+      var a = +lxu[k3] || 0, b = +sxu[k3] || 0, v = a === b ? Math.max(+lx[k3] || 0, +sx[k3] || 0) : b > a ? +sx[k3] || 0 : +lx[k3] || 0;
+      if (v > 0) x[k3] = v; if (a || b) xu[k3] = Math.max(a, b);
+    });
+    r.man = man; r.mu = mu; r.x = x; r.xu = xu; r.ep = +l.ep || 0;   /* 점수는 이 기기가 다시 셈(오늘) — 받은 날만 서버 것 */
+    return r;
+  }
+  /* 같은가 — 사람이 정한 것만 견줌(점수 ep 는 기기마다 다시 세므로 빼야 서로 밀고 당기지 않음) */
+  function c6Sig(o) {
+    if (!o || !o.plan) return '';
+    return JSON.stringify([o.at, (o.plan || []).map(function (it) { return it.key + (it.dn ? '+' : ''); }), o.opt ? o.opt.key + (o.opt.dn ? '+' : '') : '', o.man || {}, o.mu || {}, o.x || {}, o.xu || {}]);
+  }
+  function c6Up(ds) {   /* 0.8초 모아 한 번 */
+    if (!c6SyncMe()) return;
+    C6S.t[ds] = 1;
+    try { g.clearTimeout(C6S.tm); } catch (e) {}
+    try { C6S.tm = g.setTimeout(c6Flush, 800); } catch (e2) { c6Flush(); }
+  }
+  function c6Flush() {
+    var me = c6SyncMe(), sb = prefSb(), L = Object.keys(C6S.t); C6S.t = {};
+    if (!me || !sb) return;
+    L.forEach(function (ds) {
+      try {
+        /* 올리기 전에 서버 것을 한 번 읽어 합침 — 다른 기기가 먼저 누른 것을 덮지 않게. 못 읽으면 안 올림 */
+        sb.from('daily_checks').select('items').eq('member_id', me).eq('scope', C6_SC).eq('check_date', ds).maybeSingle().then(function (r) {
+          if (!r || r.error) return;
+          var l = c6Ld(ds), m = c6Mg(l, r.data && r.data.items); if (!m || !m.plan) return;
+          if (c6Sig(m) !== c6Sig(l)) { c6Sv(ds, m, 1); paint(); }
+          sb.from('daily_checks').upsert({ member_id: me, check_date: ds, scope: C6_SC, items: m, updated_at: new Date().toISOString() },
+            { onConflict: 'member_id,check_date,scope' }).then(function () {}, function () {});
+        }, function () {});
+      } catch (e) {}
+    });
+  }
+  function c6Pull(force) {   /* 그릴 때 — 1분에 한 번만 다른 기기 것을 받아 합침(이번 달 · 어제 못 한 분까지 40일) */
+    var me = c6SyncMe(), sb = prefSb(), now = Date.now();
+    if (!me || !sb || C6S.busy || (!force && now - C6S.at < 60000)) return;
+    C6S.busy = true; C6S.at = now;
+    try {
+      sb.from('daily_checks').select('check_date,items').eq('member_id', me).eq('scope', C6_SC).gte('check_date', ymdPlus(-40)).then(function (r) {
+        C6S.busy = false;
+        if (!r || r.error || c6SyncMe() !== me) return;
+        var ch = false, seen = {}, td = ymdPlus(0);
+        (r.data || []).forEach(function (row) {
+          var ds = String((row && row.check_date) || '').slice(0, 10); if (!ds) return; seen[ds] = 1;
+          var l = c6Ld(ds), m = c6Mg(l, row.items); if (!m || !m.plan) return;
+          if (c6Sig(m) !== c6Sig(l)) { c6Sv(ds, m, 1); ch = true; }
+          if (c6Sig(m) !== c6Sig(row.items)) c6Up(ds);
+        });
+        if (!seen[td] && c6Ld(td)) c6Up(td);   /* 이 기기에만 있는 오늘 → 올림 */
+        if (ch) paint();
+      }, function () { C6S.busy = false; });
+    } catch (e) { C6S.busy = false; }
   }
   function c6Gc() {   /* 두 달 넘은 날 지움 */
     var old = ymdPlus(-70), pre = 'apex_c6_day_', dead = [];
@@ -3619,6 +3692,7 @@
     if (!c6Me()) return;
     var td = ymdPlus(0), o = c6Ld(td); if (!o) { c6Plan(); o = c6Ld(td); } if (!o) return;
     o.man = o.man || {};
+    o.mu = o.mu || {}; o.mu[key] = Date.now();
     if (o.man[key]) delete o.man[key];
     else {
       var x = rowOf(key), it = null, L = (o.plan || []).concat(o.opt ? [o.opt] : []), i;
@@ -3656,7 +3730,7 @@
   function c6X(k, d) {
     if (!c6Me() || !C6_ACT[k]) return;
     var td = ymdPlus(0), o = c6Ld(td); if (!o) { c6Plan(); o = c6Ld(td); } if (!o) return;
-    o.x = o.x || {}; o.x[k] = Math.max(0, (+o.x[k] || 0) + d);
+    o.x = o.x || {}; o.x[k] = Math.max(0, (+o.x[k] || 0) + d); o.xu = o.xu || {}; o.xu[k] = Date.now();
     c6Sv(td, o); paint(); sheet(c6ExHtml());
   }
   function paint() {
@@ -3665,6 +3739,7 @@
        화면을 떠났다 오거나 다시 그릴 때 조용히 풀립니다 (6번). */
     bigApply();
     var r = el('hv2Rail'), l = r ? r.scrollLeft : 0;
+    T(function () { c6Pull(); return 0; }, 0);   /* ☁️ 판 X770 — 1분에 한 번 다른 기기 것 */
     C6_MEMO = null; C6_PAINT = true;   /* 🎯 판 X768 — 그리는 동안만 오늘 권유를 한 번 읽음 */
     try { box.innerHTML = html(); }
     catch (e) { C6_PAINT = false; C6_MEMO = null; fallback(e); return; }
@@ -3870,7 +3945,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X,   /* 🎯 판 X768 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */
