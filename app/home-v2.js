@@ -353,6 +353,12 @@
       '.hv2 .btn.sm{height:44px;font-size:15px;border-radius:12px}',
       '.hv2 .fl{font-size:13px;font-weight:700;color:var(--sub2);margin:10px 2px 4px}',
       '.hv2 .qres{display:grid;grid-template-columns:1fr 1fr;gap:6px}',
+      /* 🩺 읽은 증권 칸 — 담보 한 줄 + 단추 셋 (44px 밑으로 안 내립니다) */
+      '.hv2 .qmsg.chkone .cv{margin-top:6px;font-size:14px;font-weight:700;color:var(--sub2)}',
+      '.hv2 .qchk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}',
+      '.hv2 .qchk button{min-height:44px;padding:0 10px;border-radius:12px;font-size:14px;font-weight:700;' +
+        'border:1px solid var(--line);background:#fff;color:var(--ink)}',
+      '.hv2 .qchk button:first-child{grid-column:1/-1}',
       '.hv2 .qres button{min-height:48px;border-radius:12px;background:var(--line2);font-size:14px;font-weight:700;text-align:center}',
       '.hv2 .qres button.ok{background:var(--green-l);color:var(--green)}',
       '.hv2 .chtg{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}',
@@ -2052,6 +2058,26 @@
     var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
     var h = '<div class="qc" data-i="' + i + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt">' + amtChip(x.id) + '</div>' : '');
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
+    /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
+       쓰던 단추 셋도 여기서 바로 눌리게 합니다
+       (사장님 말씀 2026-12-07 「오늘 연락할 사람이 두 곳 … 하나로 만들어서 … 오늘에서 뜨도록」).
+       ★ 말을 짓는 곧은 아침 미션 ⑥ 이 쓰는 <b>chkSay 한 곳</b>입니다 — 여기서는 부르기만 합니다 (5번).
+       ★ 단추도 그 칸이 쓰던 chkCopy · hmChkMk · hmFinGo 그대로입니다 — 새로 지은 것이 없습니다.
+       ★ 아직 🩺 를 안 여셌으면 <b>아무 말도 안 서기고</b> 서버도 새로 안 부릅니다 (1번 · 7번). */
+    var CKS = T(function () { return g.hmChkSay(x); }, null);
+    if (CKS) {
+      h += '<div class="qmsg chkone"><div class="lb">\uD83E\uDE7A 읽은 증권으로' +
+        (CKS.at ? ' · ' + E(CKS.at) + ' 기준' : '') + '</div><div class="tx">' + CKS.line + '</div>' +
+        (CKS.cov ? '<div class="cv">' + (CKS.from === 'loss'
+          ? '\uD83D\uDCC9 줄어드는 곳' : '\uD83D\uDCC8 채워지는 곳') +
+          ' — <b>' + E(CKS.cov) + '</b></div>' : '') + '</div>';
+      h += '<div class="qchk">' +
+        '<button type="button" onclick="chkCopy(\'' + Q(CKS.id) + '\')">\uD83D\uDCCB 할 말 복사</button>' +
+        (CKS.covSafe ? '<button type="button" onclick="hmChkMk(\'' + CKS.covSafe + '\',\'' + CKS.nmSafe +
+          '\')">\uD83C\uDFA3 이 담보로 미끼 레이더</button>' : '') +
+        '<button type="button" onclick="hmFinGo(\'' + CKS.nmSafe + '\')">\uD83E\uDDEE 이 분으로 계산기</button>' +
+      '</div>';
+    }
     var tel = T(function () { return g.hmTelOf(x); }, '');
     var callBtn = tel ? '<a class="btn p" style="margin-top:10px" href="tel:' + E(String(tel).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
                       : '<button type="button" class="btn p" style="margin-top:10px" onclick="' + nmGo(x) + '">📞 번호 보고 걸기</button>';
