@@ -326,8 +326,8 @@ B = box({ apex_home_v2: '1' }, '', { lead: true });
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
 is((h.match(/class="ring"/g) || []).length === 4 && /who-strip/.test(h) && /hwhoSet\('p2'\)/.test(h) && /hwhoSet\('\*'\)/.test(h), '팀장 — 팀원 동그라미 한 줄(나 · 팀원 둘 · 팀 전체), 누르면 hwhoSet');
-is(!/class="whotop"/.test(h) && !/who-tl/.test(h), '팀원 둘뿐 · 팀 모름이면 칩 · 찾기 안 세움(판 X774 — 적을 땐 그대로)');
-/* 🏷 판 X774 — 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」 */
+is(!/class="whotop"/.test(h) && !/who-tl/.test(h), '팀원 둘뿐 · 팀 모름이면 칩 · 찾기 안 세움(판 X778 — 적을 땐 그대로)');
+/* 🏷 판 X778 — 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」 */
 {
   const TM = { me: 't1', p2: 't1', p3: 't1', q1: 't2', q2: 't2', q3: 't2', r1: '' };
   const NM = { me: '홍판서', p2: '홍철호', p3: '홍기동', q1: '임꺽정', q2: '이몽룡', q3: '성춘향', r1: '변학도' };
@@ -1709,9 +1709,9 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   X.g.hmRtAppts = () => [];
   let P = X.g.HOME_V2.c6Plan();
   const non = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.t + ':' + i.a).sort().join(',');
-  is(non === '신견본:ref,오견본:eol,이견본:cho,정견본:pol,최견본:con,한견본:eol', '권유 = 한 분에 하나씩 — 계약 · 초회 · 증권 · 얼찍(두 분까지 · 판 X774) · 소개 ← ' + non);
+  is(non === '신견본:ref,오견본:eol,이견본:cho,정견본:pol,최견본:con,한견본:eol', '권유 = 한 분에 하나씩 — 계약 · 초회 · 증권 · 얼찍(두 분까지 · 판 X778) · 소개 ← ' + non);
   const ord6 = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.a).join(',');
-  is(ord6 === 'con,cho,pol,eol,ref,eol', '🌈 판 X774 — 종류를 돌아가며(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 얼찍) · 한 가지로 안 몰림 ← ' + ord6);
+  is(ord6 === 'con,cho,pol,eol,ref,eol', '🌈 판 X778 — 종류를 돌아가며(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 얼찍) · 한 가지로 안 몰림 ← ' + ord6);
   const op = P.items.filter(i => i.opt)[0];
   is(op && op.t === '박견본' && op.a === 'dong', '👥 동행(PC)은 「더 하면」 — 30P 셈에는 안 넣음');
   is(P.tc === 5 && P.items.filter(i => i.a === 'ta').length === 2 && P.sns, '30P = 권유 20P + SNS 5P(금요일) + TA 5통(적어도 5통 남김) · TA 사람은 있는 만큼(2분) ← tc ' + P.tc);
@@ -1759,7 +1759,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   const sv = store['apex_c6_day_me_2026-12-04'];
   X.g.HOME_V2.c6Did('db:a5:증권전달');
   is(!/HOME_V2\.c6Did\(/.test(X.els.hv2.innerHTML) && store['apex_c6_day_me_2026-12-04'] === sv && /🎯 오늘 권유/.test(X.els.hv2.innerHTML), '팀원 화면 — 권유는 보이고 [했어요] · ＋ − 단추는 없음 · 눌러도 안 담음');
-  /* 🌈 판 X774 — 다양하게 */
+  /* 🌈 판 X778 — 다양하게 */
   {
     const R2 = []; for (let i = 0; i < 7; i++) R2.push({ k: 'db', tk: 'AP', id: 'b' + i, t: '초견본' + i, s: '약속', key: 'db:b' + i + ':AP' });
     R2.push({ k: 'madi', id: 'm1', t: '마견본', s: '계약 한 달', key: 'madi:m1:' });

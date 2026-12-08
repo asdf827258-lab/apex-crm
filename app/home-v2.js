@@ -115,7 +115,7 @@
       '.hv2 .who-strip .ring span{position:relative}',
       '.hv2 .who-strip button.on{color:var(--ink);font-weight:800}',
       '.hv2 .who-strip button.on .ring{background:var(--ink);color:#fff}',
-      /* 🏷 판 X774 — 팀 칩 · 이름 찾기 */
+      /* 🏷 판 X778 — 팀 칩 · 이름 찾기 */
       '.hv2 .whotop{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:0 2px}',
       '.hv2 .whotop::-webkit-scrollbar{display:none}',
       '.hv2 .whotop button{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:18px;background:#fff;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}',
@@ -733,7 +733,7 @@
   /* 👥 팀원 화면 그대로 보기 — 시안 who-strip(동그라미 한 줄 · 목표 고리).
      누가 내 팀인지·오늘 몇 건인지는 hwhoList 한 곳, 고르는 것은 hwhoSet 한 곳(옛 고르개와 같은 자 · 5번).
      고리 = 그 분 이번 달 실적/목표(PF.rows · monthly_perf). 목표가 없으면 주황 고리(시안 그대로) — 지어내지 않습니다.
-     🏷 판 X774 · 사장님 말씀 (2026-12-07) 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」
+     🏷 판 X778 · 사장님 말씀 (2026-12-07) 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」
      ★ 맨 앞 「나」 와 끝 「🏢 팀 전체」 는 그대로 — 그 사이를 <b>팀 칩</b>(우리 팀이 처음 · 전체 · 팀 모름)으로 고르고 <b>🔍 이름 찾기</b>로 좁힙니다.
      ★ 팀은 arTeamOf(GB) 한 곳. 못 읽었으면 「팀 모름」 — 지어내지 않습니다. 홈은 gbLoad 를 스스로 안 부르므로(7번) 「↻ 팀 읽기」 를 눌렀을 때만 hwhoReload.
      ★ 고른 팀·찾는 글은 이 화면 동안만(메모리) — 저장 없음. 찾는 글은 다시 그리지 않고 줄만 가립니다(쓰는 중 글자판이 안 닫히게). */
@@ -784,7 +784,7 @@
         ((q && q.g) ? '<circle cx="22" cy="22" r="20" fill="none" stroke="#1A56DB" stroke-width="3" stroke-dasharray="' + (C * p) + ' ' + C + '" transform="rotate(-90 22 22)" stroke-linecap="round"/>' : '') + '</svg><span>' + E(mid) + '</span></div>' +
         E(lab) + (n != null ? '<small>' + n + '</small>' : '') + '</button>';
     };
-    /* 🏷 팀으로 묶기 — 나는 언제나 맨 앞 한 칸(묶음 밖), 나머지를 팀마다 (판 X774) */
+    /* 🏷 팀으로 묶기 — 나는 언제나 맨 앞 한 칸(묶음 밖), 나머지를 팀마다 (판 X778) */
     var meX = null, O = [], G = {}, keys = [], myK = whoTeam(me) || '-';
     L.forEach(function (x) { if (x.id === me) meX = x; else O.push(x); });
     O.forEach(function (x) { var k = whoTeam(x.id) || '-'; if (!G[k]) { G[k] = []; keys.push(k); } G[k].push(x); });
@@ -945,6 +945,12 @@
        포지션 = 단계별 다섯(STM · stmKeyOf) 그대로. 배정 고객이 모자라면 모자란다고 적습니다(채운 척 안 함). 저장 없음 · 서버 안 부름. */
   var C6_POS = [['ta', '☎️', 'TA'], ['ap', '🤝', 'AP'], ['pdel', '📜', '증권'], ['pc', '📝', 'PC'], ['cs', '✍️', 'CS']];
   var C6_MON_GOAL = { def: 600, branch_manager: 800 };
+  /* 🤖 판 X776 — 자비스가 「600클럽」 을 물으면 <b>이 셈 그대로</b> 읽어 갑니다(점수표 · 목표 · 오늘). 자비스가 다시 세지 않게 — 읽기만(5번) */
+  g.c6Info = function () {
+    var now = null;
+    try { var D = c6Data(); if (D) now = { p: D.p, goal: D.goal, say: c6Say(D) }; } catch (e) { now = null; }
+    return { pt: C6_PT, mon: C6_MON_GOAL, now: now };
+  };
   function c6Md(ds) { return (+String(ds).slice(5, 7)) + '/' + (+String(ds).slice(8, 10)); }
   function c6Pool() {
     var D = T(function () { return c6Data(); }, null); if (!D) return null;
@@ -3578,7 +3584,7 @@
     rec: { e: '🧑‍💼', t: '채용미팅', p: 20, how: '' }
   };
   var C6_XK = ['ta', 'cho', 'eol', 'dong', 'ref', 'con', 'pol', 'myn', 'rec'];   /* ＋ − 칸 차례 */
-  /* 🌈 판 X774 · 사장님 말씀 (2026-12-07) 「600클럽을 다양하게 권유해주고」
+  /* 🌈 판 X778 · 사장님 말씀 (2026-12-07) 「600클럽을 다양하게 권유해주고」
      ★ 예전엔 목록 차례대로 다 넣어 한 가지(초회만 · 증권만)로 몰리거나 TA 로만 찼습니다.
        이제 <b>종류를 돌아가며</b> 하나씩(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 계약 …) — 종류마다 상한 · 권유 몫은 목표 − SNS − TA 5통까지.
      ★ 같은 활동이라도 <b>권하는 말이 분마다 · 날마다 다름</b>(C6_HOW · 고객 키 + 날짜로 고정 — 다시 그려도 안 바뀜).
@@ -4094,7 +4100,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6How: c6How, C6_HOW: C6_HOW, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X774 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6How: c6How, C6_HOW: C6_HOW, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */

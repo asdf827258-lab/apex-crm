@@ -107,7 +107,7 @@
 
   /* ── 사진 ── */
   function phUrl(idx) { var im = CN.imgs && CN.imgs[idx]; return (im && im.url) ? im.url : ''; }
-  function anyIdx(idx) { if (phUrl(idx)) return idx; for (var k in CN.imgs) if (CN.imgs.hasOwnProperty(k) && CN.imgs[k] && CN.imgs[k].url) return +k; return -1; }
+  function anyIdx(idx) { if (phUrl(idx)) return idx; for (var k in CN.imgs) if (CN.imgs.hasOwnProperty(k) && CN.imgs[k] && CN.imgs[k].url && !CN.imgs[k].me) return +k; return -1; } /* me = 마지막 장 내 사진(apex-insight-news.js) — 남의 장 흐린 배경으로 빌려 가지 않는다(판 X774) */
   function bgStyle(url, fb) { return url ? 'background-image:url(' + url + ');background-size:cover;background-position:center' : 'background:' + fb; }
   /* 흐린 사진 — html2canvas 가 filter 를 못 그려서 미리 흐려 둔다 */
   var BLUR = {};
