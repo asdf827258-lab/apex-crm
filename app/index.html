@@ -1605,6 +1605,8 @@ body.finance-mode #financeScreen{display:block;}
 .fin-float .ff-add{display:inline-flex;align-items:center;gap:4px;background:var(--t-card);color:var(--t-point);border:none;border-radius:var(--r-pill);font-size:var(--t6);font-weight:800;padding:8px 13px;cursor:pointer;min-height:32px;white-space:nowrap}
 .fin-float .ff-ico:hover{background:rgba(255,255,255,.2);}
 @media(max-width:880px){.fin-float{left:10px;bottom:10px;}}
+/* 판 X783 — 폰에선 🧠 📄 💬 세 단추가 화면 밖으로 밀려 「카톡 요약」 이 잘렸습니다(390px 에서 재어 봄). 좁으면 그림만 · 이름은 title 로 */
+@media(max-width:600px){.fin-float .ff-t{display:none}.fin-float .ff-add{padding:8px 11px;font-size:var(--t5)}}
 /* DB CRM 전용 화면 (재무설계와 동일한 화면전환 패턴) */
 #crmScreen{display:none;position:fixed;inset:0;z-index:300;background:#fff;}
 body.crm-mode .app{display:none;}
@@ -3024,9 +3026,9 @@ body.insight-mode #insightScreen{display:block;}
   <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 전&amp;후 만들기 안의 화면"></div>
   <div class="fin-float">
     <button class="ff-back" onclick="exitBa()">← 워크스페이스</button>
-    <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X783)">🧠 윤시현의 두뇌</button>
-    <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄 제안서 요약</button>
-    <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬 카톡 요약</button>
+    <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X783)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
+    <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄<span class="ff-t"> 제안서 요약</span></button>
+    <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬<span class="ff-t"> 카톡 요약</span></button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
     <button class="ff-ico" onclick="baReload()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="baNewTab()" title="새 탭에서 열기">↗</button>
