@@ -1037,7 +1037,7 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .ftb.on i{background:rgba(255,255,255,.22);color:#fff}
 .ftb.on b{color:#fff}.ftb.on em{color:rgba(255,255,255,.72)}
 /* 판 X773 — 사장님 말씀 2026-12-07 「접는 칸 없이 전부다 매끄럽게」: 칸 여섯이 늘 이어서 섭니다(위 칸 이름은 그 칸으로 가는 길) */
-.fitsec{display:block;scroll-margin-top:12px}
+.fitsec{display:block;scroll-margin-top:calc(var(--barh,64px) + 12px)}  /* 판 X781 — 위 도구 띠(붙박이) 밑으로 서게 */
 /* 칸 사이에 금을 그어 어디서 끊기는지 보이게 한다 (판 X556) */
 .fitsec+.fitsec{border-top:2px solid var(--ln);margin-top:20px;padding-top:18px}
 /* ── 롤플레잉 대본 ── */
