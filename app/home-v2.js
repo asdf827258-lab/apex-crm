@@ -2793,7 +2793,7 @@
   var PLACE_G = {
     st_ta: ['ref_hidden'],
     st_ap: ['fact_find', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
-    st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X783 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
+    st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X784 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
     st_pc: ['finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'ref_jeonsan', 'cs_gso'],
     st_cm: ['pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
@@ -2814,7 +2814,7 @@
   function menuGroups() {
     var by = {}, seen = {}, G = [];
     (T(function () { return g.TABS; }, []) || []).forEach(function (gr) { (gr.items || []).forEach(function (it) { if (it && it.id && !by[it.id]) by[it.id] = { it: it, gt: gr.group || '' }; }); });
-    /* 판 X783 — 걷은 칸(TAB_MOVED · app/ba-pd.js)은 「다른 메뉴」 어디에도 안 세운다(사장님 말씀 「다른 보장분석도구는 필요없어」) */
+    /* 판 X784 — 걷은 칸(TAB_MOVED · app/ba-pd.js)은 「다른 메뉴」 어디에도 안 세운다(사장님 말씀 「다른 보장분석도구는 필요없어」) */
     var gone = function (id) { return !!T(function () { return g.TAB_MOVED && g.TAB_MOVED[id]; }, false); };
     var take = function (id) { var x = by[id]; if (!x || seen[id] || !can(id) || gone(id) || AI_IDS.indexOf(id) >= 0) return null; seen[id] = 1; return x.it; };
     PLACE_T.forEach(function (p) {
@@ -3850,7 +3850,7 @@
     var row = function (it, tag) {
       var A = C6_ACT[it.a];
       return line((it.st ? ' done' : '') + (it.c ? ' carry' : '') + (it.opt ? ' opt' : ''), go(it), A.e, E(nameOf({ t: it.t })) + '님 · ' + E(A.t), (it.st ? '+' : '') + A.p + 'P',
-        E(tag || (it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + c6How(it.a, it.key)), btn(it), P.me ? c6StgHtml(it) : '');
+        E(tag || (it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + c6How(it.a, it.key)), btn(it), c6StgHtml(it));
     };
     var taOk = ta.filter(function (it) { return it.st; }).length, calls = misCalls() || 0;
     var h = '<div class="c6r"><div class="c6r-q"><span><b>' + (sum + (P.sns ? 5 : 0) + P.tc) + 'P</b> = ' + [non.length ? '권유 ' + sum : '', P.sns ? 'SNS 5' : '', 'TA ' + P.tc].filter(Boolean).join(' · ') + '</span><i>' + E(P.at) + ' 고정' + (ok ? ' · ' + ok + ' / ' + tot + ' ✓' : '') + '</i></div>' +
@@ -3873,20 +3873,23 @@
   /* 🔀 판 X780 · 사장님 말씀 (2026-12-08) 「600클럽 추천해주는거에서 여기서 한번에 TA-CS 도 선택해서 넘길수 있도록」
      ★ 권유 줄 밑에 TA · AP · PC · CS 네 칸 — 지금 단계가 켜져 있고, 다른 칸을 누르면 그 자리에서 단계가 넘어감.
      ★ 저장은 있던 hdbTo 한 곳(DB 통합 CRM 단계 올리기와 같은 자 · 내 고객만 · 서버가 막음) — 새 저장 코드 없음.
-     ★ 배정 DB 고객(k db)이고 지금 단계가 미접촉 ~ CS 일 때만(계약완료 · 증권전달 뒤로는 날짜가 필요해 여기서 안 넘김). 팀원 화면을 볼 땐 안 섬. */
+     ★ 배정 DB 고객(k db)이고 지금 단계가 미접촉 ~ CS 일 때만(계약완료 · 증권전달 뒤로는 날짜가 필요해 여기서 안 넘김).
+     👥 판 X782 · 사장님 말씀 (2026-12-08) 「팀원 화면에서도 넘기게」 — 팀원 화면을 볼 때도 섬. 단, 있던 hdbCan 이 <b>참</b>이라고 할 때만
+        (대표 · 관리자 = 모두 · 지점장 = 같은 팀 · 서버도 같은 자 migration_87). hdbCan 을 못 읽으면 팀원 화면엔 안 섬(1번). */
   var C6_STG = ['TA', 'AP', 'PC', 'CS'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS'];
   var C6_TAN = 4, C6_TAALL = false;
   function c6StgHtml(it) {
     if (!it || it.k !== 'db' || !it.id) return '';
     var r = c6DbRow(it.id), cur = r ? String(r.stage || '').trim() || '미접촉' : '';
-    if (!r || C6_STG_OK.indexOf(cur) < 0 || !T(function () { return g.hdbCan(r) !== false; }, true)) return '';
+    if (!r || C6_STG_OK.indexOf(cur) < 0 || !c6StgCan(r)) return '';
     return '<div class="c6r-st"><i>단계</i>' + C6_STG.map(function (st) {
       return '<button type="button" class="' + (st === cur ? 'on' : '') + '" onclick="HOME_V2.c6Stg(\'' + Q(it.id) + '\',\'' + st + '\')"' + (st === cur ? ' aria-pressed="true"' : '') + '>' + st + '</button>';
     }).join('') + '</div>';
   }
+  function c6StgCan(r) { return c6Me() ? T(function () { return g.hdbCan(r) !== false; }, true) : T(function () { return g.hdbCan(r) === true; }, false); }
   function c6Stg(id, st) {
-    if (!c6Me() || C6_STG.indexOf(st) < 0) return;
-    var r = c6DbRow(id); if (!r || String(r.stage || '') === st) return;
+    if (C6_STG.indexOf(st) < 0) return;
+    var r = c6DbRow(id); if (!r || String(r.stage || '') === st || !c6StgCan(r)) return;
     try { g.hdbTo(id, st); } catch (e) { return; }
     paint();
     try { g.setTimeout(paint, 1200); } catch (e2) {}

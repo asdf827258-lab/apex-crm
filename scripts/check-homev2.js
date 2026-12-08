@@ -784,7 +784,7 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   const IXs = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const ta = IXs.slice(IXs.indexOf('var TABS=['), IXs.indexOf('var TABS=[') + 60000);
   const live = []; ta.replace(/\{\s*id\s*:\s*'([a-z0-9_]+)'[^}]*?title\s*:/g, (m0, id) => { if (live.indexOf(id) < 0) live.push(id); return m0; });
-  /* 판 X783 — 걷은 칸(TAB_MOVED)은 「다른 메뉴」 에 안 서니 셈에서 뺀다 */
+  /* 판 X784 — 걷은 칸(TAB_MOVED)은 「다른 메뉴」 에 안 서니 셈에서 뺀다 */
   const MOVED = (((fs.readFileSync(path.join(ROOT, 'app/ba-pd.js'), 'utf8').match(/window\.TAB_MOVED = \{([\s\S]*?)\}/) || ['', ''])[1]).match(/([a-z_]+):/g) || []).map(x => x.slice(0, -1));
   const out = live.filter(id => flat.indexOf(id) < 0 && MOVED.indexOf(id) < 0);
   is(live.length > 100 && out.length <= 5, '라이브 메뉴 ' + live.length + '칸 중 표에 없는 것 ' + out.length + '칸(' + out.join(', ') + ') — 그것은 예전 묶음 이름 그대로 맨 아래');
@@ -1772,8 +1772,14 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
     is(!/class="c6r-ta"/.test(hy) && /<b><span>김견본님 · TA 전화<\/span><em>1P<\/em><\/b>/.test(hy), '📞 TA 이름 작은 칩 대신 줄(이름 · 권하는 말 · [했어요] · 단계)');
     Y.g.HOME_V2.c6Stg('a2', 'PC'); Y.g.HOME_V2.c6Stg('a2', 'AP'); Y.g.HOME_V2.c6Stg('a2', 'X');
     is(to.join() === 'a2:PC', '누르면 있던 hdbTo(id, 단계) 한 번 — 같은 단계 · 모르는 칸은 안 부름 ← ' + to.join());
+    /* 👥 판 X782 「팀원 화면에서도 넘기게」 — hdbCan 이 참이면(대표 · 같은 팀 지점장) 팀원 화면에도 · 거짓이거나 못 읽으면 없음 */
     Y.g.arMyId = () => 'boss'; Y.g.HOME_V2.paint(); hy = Y.els.hv2.innerHTML; Y.g.HOME_V2.c6Stg('a1', 'AP');
-    is(!/c6r-st/.test(hy) && to.length === 1, '팀원 화면을 볼 땐 단계 칸 없음 · 눌러도 안 바뀜');
+    is(/c6r-st/.test(hy) && /HOME_V2\.c6Stg\('a1','AP'\)/.test(hy) && to.join() === 'a2:PC,a1:AP', '👥 판 X782 — 팀원 화면을 볼 때도 단계 칸 · 누르면 그분 고객 단계가 넘어감(hdbCan 참) ← ' + to.join());
+    Y.g.hdbCan = () => false; Y.g.HOME_V2.paint(); hy = Y.els.hv2.innerHTML; Y.g.HOME_V2.c6Stg('a4', 'PC');
+    is(!/c6r-st/.test(hy) && to.length === 2, '권한이 없으면(hdbCan 거짓) 팀원 화면엔 단계 칸 없음 · 눌러도 안 바뀜');
+    delete Y.g.hdbCan; Y.g.HOME_V2.paint(); hy = Y.els.hv2.innerHTML;
+    is(!/c6r-st/.test(hy), 'hdbCan 을 못 읽으면 팀원 화면엔 안 섬(내 화면만 예전처럼)');
+    Y.g.hdbCan = r => r.who === 'me';
     Y.g.HOME_V2.c6Fold();
     const R3 = []; for (let i = 0; i < 6; i++) R3.push({ k: 'db', tk: '미접촉', id: 'z' + i, t: '티' + i + '견본', s: '처음', key: 'db:z' + i + ':미접촉' });
     const Z = mk('2026-12-10', R3); Z.g.HOME_V2.c6Fold(); let hz = Z.els.hv2.innerHTML;

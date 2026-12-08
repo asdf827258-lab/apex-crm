@@ -1,7 +1,7 @@
 /*
  * APEX YUN PRO — 보장분석 전&후 만들기 › 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약
  * ═════════════════════════════════════════════════════════════════
- * ★ 판 X783 (2026-12-08) 사장님 말씀 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
+ * ★ 판 X784 (2026-12-08) 사장님 말씀 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
  *   … 고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만」
  *   → 이 파일 한 칸(bapd)이 세 화면(S.view = brain · sum · kakao)을 맡는다. 파일 · 방향 · 고객이 한 말은 셋이 함께 쓴다.
  *     🧠 두뇌   = 팩트파인딩(전·후 만들기에서 읽기 + 걱정·건강·상황) → 상담 방향 카드 (규칙 먼저 · AI 다듬기)
@@ -93,7 +93,7 @@
   if (window.addEventListener) window.addEventListener('resize', function () { var b = document.getElementById('baSub'); if (b && b.classList.contains('on')) fitTop(); });
   window.bapdSw = function (id) {
     if (baOn()) { if (id === 'frmake') window.baSubClose(); else window.baSubOpen(id); return; }
-    if (typeof go === 'function') go(id);   /* 껍데기가 없을 때 — go 가 'bapd:*' 를 전·후 만들기 안으로 보낸다 (판 X783) */
+    if (typeof go === 'function') go(id);   /* 껍데기가 없을 때 — go 가 'bapd:*' 를 전·후 만들기 안으로 보낸다 (판 X784) */
   };
   window.bapdSwHtml = swHtml;
 
@@ -181,7 +181,7 @@
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').replace(/^\s+|\s+$/g, '') : ''; }
   function toastx(m) { if (typeof toast === 'function') toast(m); }
 
-  /* ══ 🧠 윤시현의 두뇌 — 팩트파인딩 → 상담 방향 (판 X783 · 사장님 말씀 2026-12-08
+  /* ══ 🧠 윤시현의 두뇌 — 팩트파인딩 → 상담 방향 (판 X784 · 사장님 말씀 2026-12-08
      「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 잘 되도록 해서 전체 재구성하자,
        윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」) ══
      ★ 팩트파인딩을 두 번 받지 않는다 — 나이 · 성별 · 은퇴 · 월 소득 · 월 생활비 · 연금 · 가족은 전·후 만들기
@@ -553,7 +553,7 @@
       '.bapd-ex pre{margin:0;padding:10px 12px;border-top:1px solid var(--t-line-2);white-space:pre-wrap;word-break:keep-all;font-family:inherit;font-size:var(--t6);line-height:1.6;color:var(--t-ink);max-height:420px;overflow:auto}' +
       '</style>';
   }
-  /* 💬 카카오톡용 요약 — 설명자료 없이도 따로 만든다 (판 X783) */
+  /* 💬 카카오톡용 요약 — 설명자료 없이도 따로 만든다 (판 X784) */
   function kakaoPage() {
     return dirBox() + '<div class="card"><div class="card-body">' + slotsHtml() +
       '<div class="bapd-row"><label>고객 호칭<input id="bapdName" placeholder="김○○" value="' + esc(S.nameShow) + '"></label></div>' +
@@ -760,7 +760,7 @@
   }
   function tagOf(slot) { return slot === 'bj' ? '보장분석·증권(지금)' : '제안서(새로)'; }
 
-  /* 파일 읽기 → AI 주문(S.userBase) 한 벌 — 📄 요약과 💬 카톡이 같이 쓴다 (판 X783) */
+  /* 파일 읽기 → AI 주문(S.userBase) 한 벌 — 📄 요약과 💬 카톡이 같이 쓴다 (판 X784) */
   function prep(say) {
     var dir = [S.goal.join(' · '), String(S.dir || '').replace(/^\s+|\s+$/g, '')].filter(Boolean).join(' / ');
     var said = saidAll(); S.saidUsed = said.slice();
@@ -1212,7 +1212,7 @@
       TAB_META.bapd = { tag: '보장분석 전&후 만들기',
         get title() { return (MT[S.view] || MT.brain)[0]; }, get desc() { return (MT[S.view] || MT.brain)[1]; } };
     }
-    /* 🧹 걷은 칸 → 새 자리 (판 X783) — go() 맨 앞이 이 한 표만 봅니다. 메뉴 · 홈 · 고객 · 지도 · 성장 단추가 옛 이름을 불러도 여기로 */
+    /* 🧹 걷은 칸 → 새 자리 (판 X784) — go() 맨 앞이 이 한 표만 봅니다. 메뉴 · 홈 · 고객 · 지도 · 성장 단추가 옛 이름을 불러도 여기로 */
     window.TAB_MOVED = { ai_prop: 'bapd:sum', katalk: 'bapd:kakao', bojang: 'bapd:brain',
       onecmp: 'frmake', treatpay: 'frmake', wallets: 'frmake' };
     return true;

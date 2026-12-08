@@ -69,7 +69,7 @@ const SEED = (o) => `
 
 /* 그 화면을 세우고 <b>정말 그 화면인지 확인한 뒤에</b> 띠를 읽습니다 */
 const 보기 = async (p, tab) => await p.evaluate(async (t) => {
-  /* 판 X783 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+  /* 판 X784 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
   try { go._mv = 1; go(t); } catch (e) { go._mv = 0; return { X: String(e.message).slice(0, 50) }; } go._mv = 0;
   for (let i = 0; i < 28; i++) {
     await new Promise(r => setTimeout(r, 250));

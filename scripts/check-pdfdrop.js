@@ -111,7 +111,7 @@ const dropOn = (pg, sel, name) => pg.evaluate(([sel, name]) => {
 
   /* ─────────────────────────────────────────────────────────── */
   head('[2] AI 제안서 첨부 — <b>끌어다 놓기</b>가 생겼다');
-  /* 판 X783 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+  /* 판 X784 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
   await pg.evaluate(() => { go._mv = 1; try { go('ai_prop'); } finally { go._mv = 0; } });
   await pg.waitForTimeout(600);
   await clearOvl(pg);

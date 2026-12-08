@@ -1605,7 +1605,7 @@ body.finance-mode #financeScreen{display:block;}
 .fin-float .ff-add{display:inline-flex;align-items:center;gap:4px;background:var(--t-card);color:var(--t-point);border:none;border-radius:var(--r-pill);font-size:var(--t6);font-weight:800;padding:8px 13px;cursor:pointer;min-height:32px;white-space:nowrap}
 .fin-float .ff-ico:hover{background:rgba(255,255,255,.2);}
 @media(max-width:880px){.fin-float{left:10px;bottom:10px;}}
-/* 판 X783 — 폰에선 🧠 📄 💬 세 단추가 화면 밖으로 밀려 「카톡 요약」 이 잘렸습니다(390px 에서 재어 봄). 좁으면 그림만 · 이름은 title 로 */
+/* 판 X784 — 폰에선 🧠 📄 💬 세 단추가 화면 밖으로 밀려 「카톡 요약」 이 잘렸습니다(390px 에서 재어 봄). 좁으면 그림만 · 이름은 title 로 */
 @media(max-width:600px){.fin-float .ff-t{display:none}.fin-float .ff-add{padding:8px 11px;font-size:var(--t5)}}
 /* DB CRM 전용 화면 (재무설계와 동일한 화면전환 패턴) */
 #crmScreen{display:none;position:fixed;inset:0;z-index:300;background:#fff;}
@@ -3022,11 +3022,11 @@ body.insight-mode #insightScreen{display:block;}
   <!-- allow="fullscreen" 이 있어야 안쪽 「발표 — 화면 가득」 이 진짜 전체화면으로 간다.
        없어도 설계사 도구는 치워지지만, 브라우저 주소창까지는 안 사라진다. -->
   <iframe id="baFrame" class="fin-frame" title="보장분석 전·후 만들기" allow="fullscreen"></iframe>
-  <!-- 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약이 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · X783 · app/ba-pd.js) -->
+  <!-- 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약이 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · X784 · app/ba-pd.js) -->
   <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 전&amp;후 만들기 안의 화면"></div>
   <div class="fin-float">
     <button class="ff-back" onclick="exitBa()">← 워크스페이스</button>
-    <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X783)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
+    <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X784)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄<span class="ff-t"> 제안서 요약</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬<span class="ff-t"> 카톡 요약</span></button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
@@ -6155,7 +6155,7 @@ function renderFactFind(){
     cmFfAvgBar('ffx_','cmAvgN2')+
     cmFfHtml('','ffx_',(cur&&cur.fp)||null)+
     '<div class="btn-row" style="margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary" onclick="factSaveCard()">💾 저장</button>'+
-    /* 판 X783 — 「🎯 AI 니즈분석」 은 🧠 윤시현의 두뇌(상담 방향) 와 같은 일이라 한 곳으로 — 이 카드를 들고 두뇌로 갑니다 */
+    /* 판 X784 — 「🎯 AI 니즈분석」 은 🧠 윤시현의 두뇌(상담 방향) 와 같은 일이라 한 곳으로 — 이 카드를 들고 두뇌로 갑니다 */
     '<button class="btn" style="background:var(--t-point);color:#fff" onclick="factToBrain()">🧠 두뇌로 상담 방향</button>'+
     '<button class="btn" style="background:#0F172A;color:#fff" onclick="factToCalc()">📊 계산기로 보내기</button>'+
     '<button class="btn btn-ghost" onclick="factPrint()">🖨 상담지 인쇄</button>'+
@@ -6213,7 +6213,7 @@ function factReadForm(){
   o.fp=(typeof cmFfClean==='function')?cmFfClean(raw):{};
   return o;
 }
-/* 🧠 판 X783 — 상담카드 한 장을 들고 「전·후 만들기 › 윤시현의 두뇌」 로 (이름 · 연락처는 두뇌가 AI 로 안 보냄) */
+/* 🧠 판 X784 — 상담카드 한 장을 들고 「전·후 만들기 › 윤시현의 두뇌」 로 (이름 · 연락처는 두뇌가 AI 로 안 보냄) */
 function factToBrain(){
   if(typeof bapdFromFact!=='function'){toast('윤시현의 두뇌를 찾지 못했습니다');return;}
   bapdFromFact(factReadForm());
@@ -6340,7 +6340,7 @@ var CONSULT_GUIDE={
 var CONSULT_FIELDS=[{id:'name',l:'고객명',ph:'예: 홍길동'},{id:'age',l:'나이·성별',ph:'예: 45세 남'},{id:'family',l:'가족구성',ph:'예: 배우자, 자녀 2명(8·5세)',span:1},{id:'job',l:'직업·소득',ph:'예: 제조업 대표 / 월 900만원',span:1},{id:'asset',l:'보유자산',ph:'예: 아파트, 금융자산 2억, 사업체 지분',span:1},{id:'exist',l:'기존 보험·연금',ph:'예: 종신 1억, 실손, 연금저축 월 30만',span:1},{id:'budget',l:'월 납입 가능 예산',ph:'예: 40~60만원'},{id:'chealth',l:'건강상태·가족력',ph:'예: 고혈압약 복용, 부친 위암력'},{id:'goal',l:'상담 목표·관심사',ph:'예: 은퇴자금 + 상속 절세 + 자녀 보장',span:1,ta:1}];
 function consultCatChips(){return CONSULT_CATS.map(function(c){return '<button type="button" class="chip-opt" data-ccat="'+c.id+'" onclick="this.classList.toggle(\'on\')">'+c.e+' '+c.t+'</button>';}).join('');}
 function consultFields(){return CONSULT_FIELDS.map(function(f){var w=f.span?' span2':'';var inp=f.ta?'<textarea id="cf_'+f.id+'" style="width:100%;min-height:58px" placeholder="'+esc(f.ph)+'"></textarea>':'<input id="cf_'+f.id+'" type="text" style="width:100%" placeholder="'+esc(f.ph)+'"/>';return '<div class="fld'+w+'" style="display:flex;flex-direction:column;gap:5px"><label style="font-size:var(--t6);font-weight:700">'+esc(f.l)+'</label>'+inp+'</div>';}).join('');}
-/* 🧭 판 X783 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳. 예전 엔진(renderConsultOld · consultRun)은 되돌림용으로 둡니다 */
+/* 🧭 판 X784 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳. 예전 엔진(renderConsultOld · consultRun)은 되돌림용으로 둡니다 */
 function renderConsult(){
  return '<div class="card" style="margin-top:14px"><div class="card-body"><div class="notice" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">'
   +'<span style="font-size:var(--t5);line-height:1.6">🧭 <b>팩트파인딩 → 상담 방향은 이제 한 곳</b> — 「보장분석 전&amp;후 만들기 › 🧠 윤시현의 두뇌」 에서 잡습니다.</span>'
@@ -16036,7 +16036,7 @@ var TABS=[
    /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
       목록에서는 숨기고(hide) 이름을 「전&후 만들기 · AI 리포트」 로 바꿉니다. go('bojang')·주소·찾기·단계 칩은
       그대로 열립니다 — 세 화면 머리에 같은 전환 띠(🔀 전·후 · 📑 AI 리포트 · 🧠 설명자료)가 섭니다(app/ba-pd.js). */
-   /* 🧹 판 X783 — 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
+   /* 🧹 판 X784 — 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
       … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」.
       보장분석은 「🔀 전&후 만들기」 한 줄 — 그 안 위 띠에 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 (app/ba-pd.js).
       AI 리포트 · AI 제안서 생성 · 제안서 카톡설명 · 한장 보험료 비교 · 치료비 지급지도 · 8통장 진단지도는 목록에서 걷었고(hide),
@@ -22252,7 +22252,7 @@ function csBarPaint(tab){
     if(tries<16)setTimeout(put,500);              /* 8초까지 지켜봅니다 */
   })();
 }
-/* 🧹 판 X783 — 걷은 보장분석 칸은 새 자리로. 표는 TAB_MOVED 한 곳(app/ba-pd.js) · 🧠 · 📄 · 💬(bapd)는 늘 전·후 만들기 <b>안에서</b> 엽니다.
+/* 🧹 판 X784 — 걷은 보장분석 칸은 새 자리로. 표는 TAB_MOVED 한 곳(app/ba-pd.js) · 🧠 · 📄 · 💬(bapd)는 늘 전·후 만들기 <b>안에서</b> 엽니다.
    go._mv — 안에서 다시 go 를 부를 때 또 돌려보내지 않게(돌고 돌지 않게) · 점검이 옛 화면을 그대로 열 때도 씁니다.
    ⚠ go() 머리에 풀어 쓰지 말 것 — check-stay 는 주소 적는 줄이 go() 앞 3,000글자 안에 있어야 합니다(여유가 몇십 자뿐).
    돌려주는 값: 그 칸 그대로 · 0 = 여기서 다 열었음(go 는 return) · 그 밖 = 옮겨 갈 칸 */
@@ -22997,8 +22997,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-08 18:36';
-var APP_BUILD_NOTE='🧠 <b>보장분석 도구는 세 칸만 — 윤시현의 두뇌 · AI 제안서 요약 · 카카오톡용 요약</b>(판 X783 · 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어 … 고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 이렇게만 만들자」). 전·후 만들기 위 띠의 🧠 두뇌는 「고객 · 가족」 · 지금 보험 · 자동 보장분석을 그대로 읽고 걱정 · 건강 · 상황 · 고객이 한 말만 더 물어 <b>상담 방향</b>(유형 · 출발 금액 · 니즈 고리 · 상담 순서 · 처음 물을 말 · 조심할 것)을 규칙으로 바로 잡고 AI 가 다듬음. 📄 요약 · 💬 카톡은 그 방향을 같이 보내고 카톡은 따로도 만듦. 메뉴의 AI 리포트 · AI 제안서 생성 · 제안서 카톡설명 · 한장 보험료 비교 · 치료비 지급지도 · 8통장 진단지도는 걷고 옛 단추는 새 자리로(제안서 비교 · 보험 해석은 그대로). 상담카드의 AI 니즈분석은 「🧠 두뇌로 상담 방향」 으로.';
+var APP_BUILD='2026-12-08 19:30';
+var APP_BUILD_NOTE='🧠 <b>보장분석 도구는 세 칸만 — 윤시현의 두뇌 · AI 제안서 요약 · 카카오톡용 요약</b>(판 X784 · 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어 … 고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 이렇게만 만들자」). 전·후 만들기 위 띠의 🧠 두뇌는 「고객 · 가족」 · 지금 보험 · 자동 보장분석을 그대로 읽고 걱정 · 건강 · 상황 · 고객이 한 말만 더 물어 <b>상담 방향</b>(유형 · 출발 금액 · 니즈 고리 · 상담 순서 · 처음 물을 말 · 조심할 것)을 규칙으로 바로 잡고 AI 가 다듬음. 📄 요약 · 💬 카톡은 그 방향을 같이 보내고 카톡은 따로도 만듦. 메뉴의 AI 리포트 · AI 제안서 생성 · 제안서 카톡설명 · 한장 보험료 비교 · 치료비 지급지도 · 8통장 진단지도는 걷고 옛 단추는 새 자리로(제안서 비교 · 보험 해석은 그대로). 상담카드의 AI 니즈분석은 「🧠 두뇌로 상담 방향」 으로.';
 
 
 
