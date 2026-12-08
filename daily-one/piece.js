@@ -55,6 +55,19 @@ function lintPiece(d) {
     (v.match(/>([^<]+)</g) || []).forEach((m, i) => texts.push(['figure.svg 글자', m.slice(1, -1)]));
     texts.push(['figure.caption', f.caption]);
   }
+  const c = d.calc;
+  if (c) {
+    ['a', 'b', 'have'].forEach(k => { if (!c[k] || !c[k].label) err.push('calc.' + k + '.label 이 없습니다 — 고객이 넣을 칸 셋(a × b − have)'); });
+    if (c.a && c.a.def != null || c.b && c.b.def != null) err.push('calc 에 미리 채운 값(def)을 두지 않습니다 — 숫자는 고객이 넣습니다 (1번)');
+    ['title', 'hint', 'note', 'say', 'empty', 'gapLabel', 'needLabel', 'haveShort'].forEach(k => texts.push(['calc.' + k, c[k]]));
+    ['a', 'b', 'have'].forEach(k => c[k] && texts.push(['calc.' + k + '.label', c[k].label]));
+  }
+  const st = d.story;
+  if (st) {
+    if (!st.a || !st.b || !(st.a.lines || []).length || !(st.b.lines || []).length) err.push('story 는 a · b 두 편에 lines 가 있어야 합니다');
+    [['a', st.a], ['b', st.b]].forEach(([k, x]) => x && (x.lines || []).forEach((t, i) => texts.push(['story.' + k + '.lines[' + i + ']', t])));
+    texts.push(['story.title', st.title], ['story.hint', st.hint], ['story.close', st.close]);
+  }
   ((d.show || {}).points || []).forEach((t, i) => texts.push(['show.points[' + i + ']', t]));
   texts.push(['show.title', (d.show || {}).title]);
   (d.checks || []).forEach((t, i) => texts.push(['checks[' + i + ']', t]));

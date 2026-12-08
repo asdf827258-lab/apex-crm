@@ -4,10 +4,10 @@
 
    --done : 이미 다룬 키를 한 줄에 하나씩 적은 파일 (노션 「오늘의 한 개」 표의 「키」 칸에서 받는다)
    --key  : 사람이 정해 준 것이 있으면 그것 (고르지 않는다)
-   --only : 이 갈래에서만 — 「오늘의 한 조각」(piece.js)은 --only 설명 (실전화법서의 주제별 장)
+   --only : 이 갈래에서만 — 「오늘의 한 조각」(piece.js)은 --only 확신 (실전화법서의 주제별 장)
 
    고르는 법 (같은 날짜면 언제 돌려도 같은 답 — 다시 돌려도 엉뚱한 것이 나오지 않게)
-     · 갈래는 날마다 돌아간다: 맛보기 → 정보 → 화법 → 트렌드 → 맛보기 …
+     · 갈래는 날마다 돌아간다: 맛보기 → 확신 → 화법 → 확신 → 맛보기 … (정보·트렌드는 --only 로만)
      · 맛보기는 짝수 차례엔 <b>가장 최근 판</b>, 홀수 차례엔 화면 (새 기능과 오래된 좋은 기능을 번갈아)
      · 정보·화법은 안 다룬 것 중에서 날짜로 섞어 하나
      · 트렌드는 목록이 없다 — {kind:'트렌드', key:null} 을 내고, 그날 검색으로 정한다 (RUN.md)
@@ -26,7 +26,8 @@ function kstToday() {
   return d.toISOString().slice(0, 10);
 }
 
-const KINDS = ['맛보기', '정보', '화법', '트렌드'];
+/* 사장님 말씀 (2026-12-08) 「정보가 아니라 확신을 줄 수 있는 컨텐츠를 계속 만들자」 — 정보·트렌드를 빼고 확신을 두 번 */
+const KINDS = ['맛보기', '확신', '화법', '확신'];
 
 function pick(opts) {
   const date = opts.date || kstToday();
@@ -38,7 +39,7 @@ function pick(opts) {
     return Object.assign({}, hit, { date });
   }
   const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
-  const kinds = opts.only || KINDS;   /* --only 면 그 갈래끼리 돈다 (「설명」 은 한 조각 전용 — 영상 차례에는 안 낀다) */
+  const kinds = opts.only || KINDS;   /* --only 면 그 갈래끼리 돈다 (한 조각은 --only 확신) */
   for (let k = 0; k < kinds.length; k++) {
     const kind = kinds[(day + k) % kinds.length];
     if (kind === '트렌드') return { date, kind, key: null, title: '이번 주 업계 소식', icon: '📰', source: '그날 검색 (RUN.md 2단계)' };

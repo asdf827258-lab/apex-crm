@@ -13,7 +13,7 @@
    node daily-one/lint.js <오늘.json>                                                       */
 const fs = require('fs');
 
-const KINDS = ['맛보기', '정보', '화법', '트렌드'];
+const KINDS = ['맛보기', '확신', '정보', '화법', '트렌드'];
 const TYPES = ['hook', 'card', 'stat', 'shot', 'list', 'say', 'compare', 'cta'];
 /* reel.html 의 BASE 와 같은 값 — 길이 상한을 미리 셈하려고만 쓴다 (영상 길이는 reel.html 이 정한다) */
 const BASE = { hook: 3.6, card: 4.2, stat: 4.8, shot: 5.6, say: 4.4, compare: 6, cta: 4 };
@@ -118,6 +118,9 @@ function lint(d) {
     if (r.premium) saysPremium = true;
     if (r.num) usedNum = true;
   });
+  const ctaAll = sc.length ? plain(sc[sc.length - 1].sub) + plain(sc[sc.length - 1].text) : '';
+  if (/DM|디엠|카톡|카카오|연락|문의|상담\s*신청/.test(ctaAll + plain(d.caption)))
+    warn.push('DM·카톡·연락처로 상담을 받는 글은 업무광고 — 소속 대리점 준법감시인 사전심의를 받고 올립니다 (금융위 2026-11 제재 · 노션 「올리기 전 확인」)');
   if (usedNum && !/출처/.test(plain(d.caption))) err.push('숫자가 나왔으니 caption 에 「출처: …」 를 적으십시오');
   const cta = sc.length ? sc[sc.length - 1] : {};
   if (saysPremium && !/심사\s*결과에\s*따릅니다/.test(plain(cta.note) + plain(d.caption)))

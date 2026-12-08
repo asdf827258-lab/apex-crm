@@ -91,6 +91,30 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px
 .show h3 b{color:#3182f6}
 .show ol{font-size:18px;margin:16px auto 0;max-width:460px;padding-left:24px}.show li{margin:6px 0}
 .show .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;background:#f2f4f6;color:#4e5968}
+.calc .fld{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.calc .fld:first-of-type{border-top:0}
+.calc label{font-size:15px;color:var(--ink)}
+.calc .in{display:flex;align-items:center;gap:6px}
+.calc input{width:100%;font:inherit;font-size:17px;font-weight:700;text-align:right;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--gray2);color:var(--ink);font-variant-numeric:tabular-nums}
+.calc input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.calc .u{font-size:13px;color:var(--mute);white-space:nowrap;width:2.6em}
+.res{margin-top:14px;background:var(--gray2);border-radius:16px;padding:14px}
+.res .gap{font-size:clamp(26px,7vw,34px);font-weight:800;color:var(--blue);letter-spacing:-.02em;white-space:nowrap}
+.res .gap.zero{color:var(--ink)}
+.res .lbl{font-size:13px;color:var(--mute);font-weight:600}
+.bar{position:relative;height:14px;border-radius:7px;background:light-dark(#dbe9ff,#20385a);margin:12px 0 6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:7px;transition:width .4s}
+.bar-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);gap:8px}
+.res .line{margin:10px 0 0;font-size:15px}
+.res .empty{color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.side{border-radius:16px;padding:14px;background:var(--gray2)}
+.side.ok{background:var(--blue2)}
+.side h3{font-size:16px;margin:0 0 6px}
+.side.ok h3{color:var(--blue)}
+.side ol{margin:0;padding-left:18px;font-size:15px}.side li{margin:4px 0}
+.close{margin:12px 2px 0;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 .toast.on{opacity:1}
 </style>
@@ -132,6 +156,29 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px
   let P = pieces.find(p => '#' + p.id === location.hash) || pieces[0];
   const opened = new Set();
 
+
+  /* 고객 숫자로 — 확신은 남의 통계가 아니라 「내 숫자」 에서 온다. 값은 고객이 넣고, 우리는 곱하고 뺄 뿐 (1번: 지어내지 않는다) */
+  const man = v => { v = Math.round(v); if (!isFinite(v)) return ''; const e = Math.floor(v / 10000), m = v % 10000;
+    return (e ? e + '억' + (m ? ' ' : '') : '') + (m || !e ? m.toLocaleString('ko-KR') + '만' : '') + '원'; };
+  const cv = () => store.get(P.id + ':calc', {});
+  function calcBox() {
+    const c = P.calc, v = cv();
+    const f = (k, unit) => '<div class="fld"><label for="k_' + k + '">' + esc(c[k].label) + '</label><span class="in"><input id="k_' + k + '" data-k="' + k + '" inputmode="numeric" autocomplete="off" value="' + esc(v[k] == null ? '' : v[k]) + '"><span class="u">' + esc(c[k].unit || unit) + '</span></span></div>';
+    return '<section class="box calc"><h2>' + esc(c.title || '고객님 숫자로 보기') + '</h2><p class="hint">' + esc(c.hint || '고객에게 직접 넣어 보시라고 폰을 건네요') + '</p>' +
+      f('a', '만원') + f('b', '개월') + f('have', '만원') + '<div class="res" id="res">' + calcRes() + '</div>' +
+      '<div class="row"><button class="sec" id="calcCopy">이 숫자로 한 줄 복사</button><button class="sec" id="calcClear">지우기</button></div>' +
+      (c.note ? '<p class="hint" style="margin:10px 0 0">' + rich(c.note) + '</p>' : '') + '</section>';
+  }
+  function calcRes() {
+    const c = P.calc, v = cv(), a = +v.a, b = +v.b, have = +v.have || 0;
+    if (!(a > 0 && b > 0)) return '<p class="empty">' + esc(c.empty || '위 두 칸에 고객님 숫자를 넣으면, 비어 있는 만큼이 바로 나와요.') + '</p>';
+    const need = a * b, gap = Math.max(need - have, 0), pct = need ? Math.min(100, have / need * 100) : 0;
+    return '<div class="lbl">' + esc(c.gapLabel || '비어 있는 만큼') + '</div><div class="gap' + (gap ? '' : ' zero') + '">' + (gap ? man(gap) : '비어 있지 않아요') + '</div>' +
+      '<div class="bar" role="img" aria-label="준비 ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<div class="bar-l"><span>' + esc(c.haveShort || '지금 준비') + ' ' + man(have) + '</span><span>' + esc(c.needLabel || '필요') + ' ' + man(need) + '</span></div>' +
+      (c.say ? '<p class="line">' + rich(c.say.replace('{gap}', man(gap)).replace('{need}', man(need)).replace('{have}', man(have))) + '</p>' : '');
+  }
+
   function head() {
     let h = '';
     if (P.core) h += '<div class="core"><small>한 줄로 말하면</small>' + rich(P.core) + '</div>';
@@ -139,6 +186,11 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px
       '<p class="hint">' + esc(P.figure.hint || '이 그림을 고객 앞에 내밀고 말해요') + '</p>' + P.figure.svg +
       (P.figure.caption ? '<p class="cap">' + rich(P.figure.caption) + '</p>' : '') +
       (P.show ? '<button class="pri wide" id="showBtn">고객에게 보여 주기 — 화면 가득</button>' : '') + '</section>';
+    if (P.calc) h += calcBox();
+    if (P.story) h += '<section class="box"><h2>' + esc(P.story.title || '같은 일, 다른 결과') + '</h2>' + (P.story.hint ? '<p class="hint">' + esc(P.story.hint) + '</p>' : '') +
+      '<div class="two">' + [['a', ''], ['b', ' ok']].map(([k, c]) => { const x = P.story[k] || {}; return '<div class="side' + c + '"><h3>' + esc(x.name) + '</h3><ol>' +
+        (x.lines || []).map(t => '<li>' + rich(t) + '</li>').join('') + '</ol></div>'; }).join('') + '</div>' +
+      (P.story.close ? '<p class="close">' + rich(P.story.close) + '</p>' : '') + '</section>';
     if (P.steps && P.steps.length) h += '<section class="box"><h2>' + esc(P.stepsTitle || '이 순서로 말해요') + '</h2>' +
       '<p class="hint">파란 말풍선은 소리 내어 한 번씩 읽어 보세요</p><ol class="steps">' +
       P.steps.map(s => '<li><div class="tag">' + esc(s.tag) + '</div>' + (s.say || []).map(t => '<div class="say">' + rich(t) + '</div>').join('') +
@@ -213,6 +265,8 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px
     if (b.id === 'showBtn') return openShow();
     if (b.id === 'showX') return closeShow();
     if (b.id === 'sendCopy') return copy(flat(P.send));
+    if (b.id === 'calcClear') { store.set(P.id + ':calc', {}); draw(); return; }
+    if (b.id === 'calcCopy') { const r = document.querySelector('#res .line') || $('res'); return copy(r ? r.innerText.replace(/\n+/g, ' ').trim() : ''); }
     if (b.id === 'more') { store.set(P.id + ':n', store.get(P.id + ':n', P.perDay || 3) + 1); draw(); const all = document.querySelectorAll('.card'); all[all.length - 1].scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
     const card = b.closest('.card'); if (!card) return;
     const i = +card.dataset.i, c = P.swaps[i];
@@ -222,6 +276,11 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:12px 14px
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('show').classList.contains('on')) closeShow(); });
   document.addEventListener('input', e => {
+    if (e.target.matches('.calc input')) {
+      const v = cv(), t = e.target.value.replace(/[^\d.]/g, ''); v[e.target.dataset.k] = t; store.set(P.id + ':calc', v);
+      if (t !== e.target.value) e.target.value = t;
+      $('res').innerHTML = calcRes(); return;
+    }
     if (e.target.matches('textarea')) store.set(P.id + ':m' + e.target.dataset.i, e.target.value);
     if (e.target.matches('.chk input')) store.set(P.id + ':c' + e.target.dataset.j, e.target.checked);
   });
