@@ -115,6 +115,19 @@
       '.hv2 .who-strip .ring span{position:relative}',
       '.hv2 .who-strip button.on{color:var(--ink);font-weight:800}',
       '.hv2 .who-strip button.on .ring{background:var(--ink);color:#fff}',
+      /* 🏷 판 X778 — 팀 칩 · 이름 찾기 */
+      '.hv2 .whotop{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:0 2px}',
+      '.hv2 .whotop::-webkit-scrollbar{display:none}',
+      '.hv2 .whotop button{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:18px;background:#fff;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}',
+      '.hv2 .whotop button small{font-size:12.5px;color:var(--sub3);font-weight:700}',
+      '.hv2 .whotop button.on{background:var(--ink);color:#fff}',
+      '.hv2 .whotop button.on small{color:#C9CED6}',
+      '.hv2 .whotop button.rd{color:var(--blue)}',
+      '.hv2 .whoq{flex:none;width:142px;height:36px;border:0;border-radius:18px;background:#fff;padding:0 12px;font-size:16px;color:var(--ink);box-sizing:border-box;-webkit-appearance:none;appearance:none}',
+      '.hv2 .who-strip [hidden]{display:none!important}',
+      '.hv2 .who-strip .who-tl{flex:none;align-self:center;padding:3px 8px;margin:0 0 14px 4px;border-radius:8px;background:#EEF1F4;font-size:12px;font-weight:800;color:var(--sub2);white-space:nowrap}',
+      '.hv2 .who-strip .who-0{flex:none;align-self:center;padding:0 8px 14px;font-size:13.5px;color:var(--sub3);white-space:nowrap}',
+      '.hv2 .c6r-i.more{background:#F5F8FF}',
       '.hv2 .whonote{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--warn-l);color:var(--warn);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px;font-weight:700;margin:-4px 0 12px}',
       '.hv2 .whonote button{height:40px;padding:0 12px;border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;flex:none}',
       /* 이번 달 한 줄 */
@@ -256,8 +269,10 @@
       '.hv2 .c6r-i.opt .ic{background:#F3EEFF}.hv2 .c6r-i.opt .c6r-n b em{color:#6B3FD4}',
       '.hv2 .c6r-b{flex:none;width:76px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;padding:0;font-size:14px;font-weight:800;background:var(--blue-l);color:var(--blue);white-space:nowrap}.hv2 .c6r-b.on{background:var(--blue);color:#fff}',
       '.hv2 .c6r-ok{flex:none;width:76px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;background:#191F28;border-radius:10px;white-space:nowrap}',
-      '.hv2 .c6r-ta{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 46px;margin-top:-6px}.hv2 .c6r-ta button{min-height:34px;font-size:13.5px;font-weight:700;border-radius:999px;padding:0 12px;background:#F2F4F6;color:var(--ink)}',
-      '.hv2 .c6r-ta button.ok{background:var(--blue);color:#fff}.hv2 .c6r-ta button.cr{background:#FFF0F0;color:#E42939}',
+      '.hv2 .c6r-i{flex-wrap:wrap}',   /* 🔀 판 X780 — 단계 칩은 줄 밑 한 줄 */
+      '.hv2 .c6r-st{flex-basis:100%;display:flex;align-items:center;gap:6px;padding:0 0 10px 46px;margin-top:-4px}.hv2 .c6r-st i{font-style:normal;font-size:12px;font-weight:700;color:var(--sub3);margin-right:2px}',
+      '.hv2 .c6r-st button{flex:1;max-width:64px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9px;background:#F2F4F6;font-size:13.5px;font-weight:800;color:var(--sub);padding:0}.hv2 .c6r-st button.on{background:#191F28;color:#fff}',
+      '.hv2 .c6r-more{display:block;width:100%;min-height:42px;border-top:1px solid var(--line2);background:none;font-size:14px;font-weight:800;color:var(--blue)}',
       '.hv2 .c6r-x{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:4px;background:#F5F1FF;border-radius:12px;padding:0 12px;font-size:14px;font-weight:800;color:#6B3FD4}',
       '.hv2 .c6x{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;background:#F4F8FF;border-radius:14px;padding:8px 10px}.hv2 .c6x.done{background:#F2F4F6}',
       '.hv2 .c6x-e{flex:none;width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}.hv2 .c6x-t{flex:1;min-width:0;display:flex;flex-direction:column}',
@@ -719,7 +734,44 @@
   }
   /* 👥 팀원 화면 그대로 보기 — 시안 who-strip(동그라미 한 줄 · 목표 고리).
      누가 내 팀인지·오늘 몇 건인지는 hwhoList 한 곳, 고르는 것은 hwhoSet 한 곳(옛 고르개와 같은 자 · 5번).
-     고리 = 그 분 이번 달 실적/목표(PF.rows · monthly_perf). 목표가 없으면 주황 고리(시안 그대로) — 지어내지 않습니다. */
+     고리 = 그 분 이번 달 실적/목표(PF.rows · monthly_perf). 목표가 없으면 주황 고리(시안 그대로) — 지어내지 않습니다.
+     🏷 판 X778 · 사장님 말씀 (2026-12-07) 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」
+     ★ 맨 앞 「나」 와 끝 「🏢 팀 전체」 는 그대로 — 그 사이를 <b>팀 칩</b>(우리 팀이 처음 · 전체 · 팀 모름)으로 고르고 <b>🔍 이름 찾기</b>로 좁힙니다.
+     ★ 팀은 arTeamOf(GB) 한 곳. 못 읽었으면 「팀 모름」 — 지어내지 않습니다. 홈은 gbLoad 를 스스로 안 부르므로(7번) 「↻ 팀 읽기」 를 눌렀을 때만 hwhoReload.
+     ★ 고른 팀·찾는 글은 이 화면 동안만(메모리) — 저장 없음. 찾는 글은 다시 그리지 않고 줄만 가립니다(쓰는 중 글자판이 안 닫히게). */
+  var WHO = { q: '', t: null };
+  function whoTeam(id) { return T(function () { return g.arTeamOf(id); }, '') || ''; }
+  function whoTName(t) { return t ? (T(function () { return g.arTeamName(t); }, '') || '팀') : '팀 모름'; }
+  function whoNorm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  /* 이 줄을 보일까 — 그릴 때와 글자 칠 때 <b>같은 자</b> (5번) */
+  function whoShow(k, nm, sel) {
+    var q = whoNorm(WHO.q);
+    if (q) return whoNorm(nm).indexOf(q) >= 0;
+    return sel === '*' || sel === k;
+  }
+  function whoSel(keys, myK) {
+    if (WHO.t != null && (WHO.t === '*' || keys.indexOf(WHO.t) >= 0)) return WHO.t;
+    return (keys.length > 1 && myK !== '-' && keys.indexOf(myK) >= 0) ? myK : '*';
+  }
+  function whoF() {
+    var d = g.document, s = d && d.querySelector && d.querySelector('#hv2 .who-strip');
+    if (!s || !s.querySelectorAll) return false;
+    var sel = s.getAttribute('data-sel') || '*', hit = {}, n = 0;
+    Array.prototype.forEach.call(s.querySelectorAll('[data-nm]'), function (e) {
+      var k = e.getAttribute('data-k'), v = whoShow(k, e.getAttribute('data-nm'), sel);
+      if (v) { hit[k] = 1; n++; e.removeAttribute('hidden'); } else e.setAttribute('hidden', '');
+    });
+    Array.prototype.forEach.call(s.querySelectorAll('.who-tl'), function (e) {
+      if ((WHO.q || sel === '*') && hit[e.getAttribute('data-k')]) e.removeAttribute('hidden'); else e.setAttribute('hidden', '');
+    });
+    var z = s.querySelector('.who-0'); if (z) { if (WHO.q && !n) z.removeAttribute('hidden'); else z.setAttribute('hidden', ''); }
+    /* 찾는 동안엔 팀 칩 불을 끔 — 팀을 넘어 찾고 있다는 표시 (그릴 때와 같은 자) */
+    var tp = d.querySelector('#hv2 .whotop');
+    if (tp && tp.querySelectorAll) Array.prototype.forEach.call(tp.querySelectorAll('button[data-t]'), function (b) {
+      if (!WHO.q && b.getAttribute('data-t') === sel) b.classList.add('on'); else b.classList.remove('on');
+    });
+    return true;
+  }
   function whoHtml() {
     if (!T(function () { return g.hwhoCan(); }, false)) return '';
     var L = T(function () { return g.hwhoList(); }, []) || [];
@@ -728,17 +780,46 @@
     var rows = T(function () { return g.PF.rows; }, []) || [], gp = {};
     rows.forEach(function (r) { if (r && r.owner_id) gp[r.owner_id] = { g: +r.goal_prem || 0, a: +r.act_prem || 0 }; });
     var C = 2 * Math.PI * 20;
-    var ring = function (id, mid, on, lab, n) {
+    var ring = function (id, mid, on, lab, n, attr) {
       var q = gp[id], p = (q && q.g) ? Math.min(1, q.a / q.g) : 0;
-      return '<button type="button" class="' + (on ? 'on' : '') + '" onclick="hwhoSet(\'' + Q(id === me ? '' : id) + '\')"><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="' + ((q && q.g) ? '#E5E8EB' : '#FFD8BF') + '" stroke-width="3"/>' +
+      return '<button type="button" class="' + (on ? 'on' : '') + '"' + (attr || '') + ' onclick="hwhoSet(\'' + Q(id === me ? '' : id) + '\')"><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="' + ((q && q.g) ? '#E5E8EB' : '#FFD8BF') + '" stroke-width="3"/>' +
         ((q && q.g) ? '<circle cx="22" cy="22" r="20" fill="none" stroke="#1A56DB" stroke-width="3" stroke-dasharray="' + (C * p) + ' ' + C + '" transform="rotate(-90 22 22)" stroke-linecap="round"/>' : '') + '</svg><span>' + E(mid) + '</span></div>' +
         E(lab) + (n != null ? '<small>' + n + '</small>' : '') + '</button>';
     };
-    var h = '<div class="who-strip">';
-    L.forEach(function (x) {
-      var mine = x.id === me;
-      h += ring(x.id, mine ? '나' : String(x.nm || '').charAt(0), mine ? ((!cur || cur === me) && !all) : cur === x.id, mine ? '내 화면' : (x.nm || '팀원'), x.n);
+    /* 🏷 팀으로 묶기 — 나는 언제나 맨 앞 한 칸(묶음 밖), 나머지를 팀마다 (판 X778) */
+    var meX = null, O = [], G = {}, keys = [], myK = whoTeam(me) || '-';
+    L.forEach(function (x) { if (x.id === me) meX = x; else O.push(x); });
+    O.forEach(function (x) { var k = whoTeam(x.id) || '-'; if (!G[k]) { G[k] = []; keys.push(k); } G[k].push(x); });
+    keys.sort(function (a, b) {
+      return ((b === myK) - (a === myK)) || ((a === '-') - (b === '-')) || whoTName(a === '-' ? '' : a).localeCompare(whoTName(b === '-' ? '' : b), 'ko');
     });
+    var sel = whoSel(keys, myK);
+    var noTeam = keys.length === 1 && keys[0] === '-' && O.length > 0;
+    var canRead = noTeam && !T(function () { return g.GB && g.GB.loaded; }, false) && T(function () { return g.hwhoAllTeams(); }, false);
+    var h = '';
+    if (O.length >= 4 || keys.length > 1 || canRead) {
+      h += '<div class="whotop">';
+      if (O.length >= 4) h += '<input type="search" class="whoq" placeholder="🔍 이름 찾기" value="' + E(WHO.q) + '" oninput="HOME_V2.whoQ(this.value)" aria-label="팀원 이름 찾기">';
+      if (keys.length > 1) {
+        keys.forEach(function (k) {
+          h += '<button type="button" class="' + (sel === k && !WHO.q ? 'on' : '') + '" data-t="' + E(k) + '" onclick="HOME_V2.whoT(\'' + Q(k) + '\')">' + (k === myK ? '⭐ ' : '') + E(whoTName(k === '-' ? '' : k)) + '<small>' + G[k].length + '</small></button>';
+        });
+        h += '<button type="button" class="' + (sel === '*' && !WHO.q ? 'on' : '') + '" data-t="*" onclick="HOME_V2.whoT(\'*\')">전체<small>' + O.length + '</small></button>';
+      }
+      if (canRead) h += '<button type="button" class="rd" onclick="hwhoReload()">↻ 팀 읽기</button>';
+      h += '</div>';
+    }
+    h += '<div class="who-strip" data-sel="' + E(sel) + '">';
+    if (meX) h += ring(meX.id, '나', (!cur || cur === me) && !all, '내 화면', meX.n);
+    keys.forEach(function (k) {
+      var vis = G[k].filter(function (x) { return whoShow(k, x.nm, sel); }).length;
+      if (keys.length > 1) h += '<span class="who-tl" data-k="' + E(k) + '"' + (vis && (WHO.q || sel === '*') ? '' : ' hidden') + '>' + E(whoTName(k === '-' ? '' : k)) + '</span>';
+      G[k].forEach(function (x) {
+        h += ring(x.id, String(x.nm || '').charAt(0), cur === x.id, x.nm || '팀원', x.n,
+          ' data-k="' + E(k) + '" data-nm="' + E(x.nm || '') + '"' + (whoShow(k, x.nm, sel) ? '' : ' hidden'));
+      });
+    });
+    if (O.length >= 4) h += '<span class="who-0"' + (WHO.q && !O.some(function (x) { return whoShow(whoTeam(x.id) || '-', x.nm, sel); }) ? '' : ' hidden') + '>찾는 분이 없어요</span>';
     var A = T(function () { return g.HWHO_ALL; }, '');
     if (A) h += '<button type="button" class="' + (all ? 'on' : '') + '" onclick="hwhoSet(\'' + Q(A) + '\')"><div class="ring">🏢</div>팀 전체</button>';
     h += '</div>';
@@ -830,6 +911,7 @@
     var PL = T(function () { return c6Plan(); }, null), ep = PL ? PL.ep : 0;
     var p = n * C6_PT.ta + met * C6_PT.meet + con * C6_PT.con + pol * C6_PT.pol + sns * C6_PT.sns + ep;
     var goal = T(function () { return g.OS.profile.role; }, '') === 'branch_manager' ? 40 : 30;
+    if (PL) T(function () { c6Tp(p); return 1; }, 0);   /* 🏆 판 X780 — 팀장 아침 카톡이 읽는 오늘 총점(내 화면 · 권유가 선 뒤에만) */
     var wd = new Date(td + 'T00:00:00Z').getUTCDay(), snsDay = [1, 2, 4, 5].indexOf(wd) >= 0;
     var R = [], rest = goal - p;
     if (PL && rest > 0 && PL.pend.length) { var pp = 0; PL.pend.forEach(function (it) { pp += C6_ACT[it.a].p; }); R.push({ e: '🎯', t: '권유 ' + PL.pend.length + '분', p: pp }); rest -= pp; }
@@ -866,6 +948,12 @@
        포지션 = 단계별 다섯(STM · stmKeyOf) 그대로. 배정 고객이 모자라면 모자란다고 적습니다(채운 척 안 함). 저장 없음 · 서버 안 부름. */
   var C6_POS = [['ta', '☎️', 'TA'], ['ap', '🤝', 'AP'], ['pdel', '📜', '증권'], ['pc', '📝', 'PC'], ['cs', '✍️', 'CS']];
   var C6_MON_GOAL = { def: 600, branch_manager: 800 };
+  /* 🤖 판 X776 — 자비스가 「600클럽」 을 물으면 <b>이 셈 그대로</b> 읽어 갑니다(점수표 · 목표 · 오늘). 자비스가 다시 세지 않게 — 읽기만(5번) */
+  g.c6Info = function () {
+    var now = null;
+    try { var D = c6Data(); if (D) now = { p: D.p, goal: D.goal, say: c6Say(D) }; } catch (e) { now = null; }
+    return { pt: C6_PT, mon: C6_MON_GOAL, now: now };
+  };
   function c6Md(ds) { return (+String(ds).slice(5, 7)) + '/' + (+String(ds).slice(8, 10)); }
   function c6Pool() {
     var D = T(function () { return c6Data(); }, null); if (!D) return null;
@@ -3499,7 +3587,41 @@
     rec: { e: '🧑‍💼', t: '채용미팅', p: 20, how: '' }
   };
   var C6_XK = ['ta', 'cho', 'eol', 'dong', 'ref', 'con', 'pol', 'myn', 'rec'];   /* ＋ − 칸 차례 */
-  var C6_CAP = { eol: 1, ref: 2 };                                                 /* 권유에 넣는 수 — 얼찍 한 분 · 소개 두 분 */
+  /* 🌈 판 X778 · 사장님 말씀 (2026-12-07) 「600클럽을 다양하게 권유해주고」
+     ★ 예전엔 목록 차례대로 다 넣어 한 가지(초회만 · 증권만)로 몰리거나 TA 로만 찼습니다.
+       이제 <b>종류를 돌아가며</b> 하나씩(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 계약 …) — 종류마다 상한 · 권유 몫은 목표 − SNS − TA 5통까지.
+     ★ 같은 활동이라도 <b>권하는 말이 분마다 · 날마다 다름</b>(C6_HOW · 고객 키 + 날짜로 고정 — 다시 그려도 안 바뀜).
+     ★ 맨 끝 「💡 오늘 한 가지 더」 — 고객 목록에 없는 활동(소개 · 채용 · 얼찍 · 면담)을 날마다 하나씩 돌려 권함. 30P 셈엔 안 넣고 누르면 ＋ − 시트. */
+  var C6_CAP = { con: 3, cho: 3, pol: 2, eol: 2, ref: 2 };                        /* 권유에 넣는 수 — 종류마다 */
+  var C6_RR = ['con', 'cho', 'pol', 'eol', 'ref'];                                 /* 돌려 고르는 차례 — 돈에 가까운 것부터 */
+  var C6_TAMIN = 5;                                                                 /* TA 는 적어도 5통 남김 */
+  var C6_HOW = {
+    ta: ['만날 날짜만 잡고 끊기', '길게 말고 — 만날 날 두 개 드리고 고르시게', '「잠깐 통화 괜찮으세요?」 로 시작해 날짜만'],
+    cho: ['만나서 펴 놓고 다음 자리 잡기', '지금 가진 증권부터 같이 펴 보기', '질문 세 개 먼저 — 설명은 다음 자리에서'],
+    eol: ['얼굴 보고 안부 · 보장 점검', '지나는 길에 커피 한 잔 — 요즘 병원 일 여쭙기', '받을 보험금 있는지 같이 보기'],
+    con: ['청약 서류 받고 마무리', '서명 전에 보장 세 줄 다시 읽어 드리기', '첫 회 이체일 같이 정하고 마무리'],
+    pol: ['잘 받으셨는지 확인', '증권 펴 놓고 보장 세 줄 짚어 드리기', '청구하는 법 한 번 알려 드리기'],
+    ref: ['소개 한 분 여쭙기', '「주변에 보험 고민하시는 분 한 분만」', '가족 보장도 같이 봐 드릴지 여쭙기']
+  };
+  function c6How(a, key) {
+    var L = C6_HOW[a]; if (!L || !L.length) return (C6_ACT[a] && C6_ACT[a].how) || '';
+    var z = String(key || '') + ymdPlus(0), h = 0, i; for (i = 0; i < z.length; i++) h = (h * 31 + z.charCodeAt(i)) % 9973;
+    return L[h % L.length];
+  }
+  /* 💡 오늘 한 가지 더 — 날마다 하나 · 권유에 이미 있는 종류는 건너뜀 · 면담은 지점장만 */
+  var C6_MORE = [
+    { a: 'ref', how: '최근 만난 고객 한 분께 「주변에 한 분만」 여쭙기' },
+    { a: 'rec', how: '아는 분 한 명께 이 일 이야기 꺼내 보기' },
+    { a: 'eol', how: '오래 연락 못 한 기고객 한 분 얼굴 보기' },
+    { a: 'myn', how: '팀원 한 명과 10분 — 막힌 것 하나 듣기', lead: 1 }
+  ];
+  function c6More(P) {
+    var lead = c6Goal() === 40, has = {}, L, d = +String(P.td || '').slice(8, 10) || 0;
+    (P.items || []).forEach(function (it) { if (!it.opt) has[it.a] = 1; });
+    L = C6_MORE.filter(function (m) { return (!m.lead || lead) && !has[m.a]; });
+    if (!L.length) L = C6_MORE.filter(function (m) { return !m.lead || lead; });
+    return L[d % L.length];
+  }
   function c6ActOf(x) {
     if (!x) return '';
     if (x.k === 'db') {
@@ -3541,13 +3663,15 @@
       var a = +lxu[k3] || 0, b = +sxu[k3] || 0, v = a === b ? Math.max(+lx[k3] || 0, +sx[k3] || 0) : b > a ? +sx[k3] || 0 : +lx[k3] || 0;
       if (v > 0) x[k3] = v; if (a || b) xu[k3] = Math.max(a, b);
     });
+    var tp = {}; [l.tp || {}, s.tp || {}].forEach(function (m) { for (var d in m) if (Object.prototype.hasOwnProperty.call(m, d) && m[d] && (!tp[d] || +m[d][1] > +tp[d][1])) tp[d] = m[d]; });
+    r.tp = tp;   /* 🏆 판 X780 — 기기마다 나중 것 */
     r.man = man; r.mu = mu; r.x = x; r.xu = xu; r.ep = +l.ep || 0;   /* 점수는 이 기기가 다시 셈(오늘) — 받은 날만 서버 것 */
     return r;
   }
   /* 같은가 — 사람이 정한 것만 견줌(점수 ep 는 기기마다 다시 세므로 빼야 서로 밀고 당기지 않음) */
   function c6Sig(o) {
     if (!o || !o.plan) return '';
-    return JSON.stringify([o.at, (o.plan || []).map(function (it) { return it.key + (it.dn ? '+' : ''); }), o.opt ? o.opt.key + (o.opt.dn ? '+' : '') : '', o.man || {}, o.mu || {}, o.x || {}, o.xu || {}]);
+    return JSON.stringify([o.at, (o.plan || []).map(function (it) { return it.key + (it.dn ? '+' : ''); }), o.opt ? o.opt.key + (o.opt.dn ? '+' : '') : '', o.man || {}, o.mu || {}, o.x || {}, o.xu || {}, o.tp || {}]);
   }
   function c6Up(ds) {   /* 0.8초 모아 한 번 */
     if (!c6SyncMe()) return;
@@ -3596,6 +3720,20 @@
     try { for (var i = 0; i < g.localStorage.length; i++) { var k = g.localStorage.key(i); if (k && k.indexOf(pre) === 0 && k.slice(-10) < old) dead.push(k); } } catch (e) {}
     dead.forEach(function (k) { try { g.localStorage.removeItem(k); } catch (e) {} });
   }
+  /* 🏆 판 X780 — 오늘 총점(tp)을 내 c600 줄에 <b>기기마다</b> [점수, 시각]으로 — 팀장 아침 점검 카톡이 읽음(am-v2).
+     창(앱을 연 한 번)마다 제 칸만 쓰므로 폰 · PC 가 서로 덮지 않고, 읽을 땐 가장 나중에 적힌 것. 바뀔 때만 담고 칸은 최근 6개만 남김. */
+  var C6_DEV = 'd' + Math.random().toString(36).slice(2, 9);
+  function c6Dev() { return C6_DEV; }
+  function c6Tp(p) {
+    if (!c6SyncMe()) return;
+    var td = ymdPlus(0), o = c6Ld(td); if (!o || !o.plan) return;
+    var d = c6Dev(); o.tp = o.tp || {};
+    if (o.tp[d] && +o.tp[d][0] === +p) return;
+    o.tp[d] = [+p || 0, Date.now()];
+    var ks = Object.keys(o.tp).sort(function (x, y) { return (+o.tp[y][1] || 0) - (+o.tp[x][1] || 0); });
+    ks.slice(6).forEach(function (k) { delete o.tp[k]; });
+    c6Sv(td, o);
+  }
   function c6DbRow(id) { var L = T(function () { return g.AR.db; }, []) || [], i; for (i = 0; i < L.length; i++) if (L[i] && L[i].id === id) return L[i]; return null; }
   function c6Goal() { return T(function () { return g.OS.profile.role; }, '') === 'branch_manager' ? 40 : 30; }
   function c6SnsDay(td) { var wd = new Date(td + 'T00:00:00Z').getUTCDay(); return [1, 2, 4, 5].indexOf(wd) >= 0; }
@@ -3627,17 +3765,26 @@
         var x = byKey[it.key] || byId[it.k + ':' + it.id], a = x ? c6ActOf(x) : '';
         if (x && a && !have[x.key]) { have[x.key] = 1; plan.push(c6Item(x, a, 1)); }
       });
-      var cnt = {}, opt = null, ta = [];
+      var cnt = {}, opt = null, ta = [], Q6 = {};
       lightOrd(S).forEach(function (x) {
         if (!x || !x.key || have[x.key]) return;
         var a = c6ActOf(x); if (!a) return;
         if (a === 'ta') { ta.push(x); return; }
         if (a === 'dong') { if (!opt) opt = c6Item(x, a); return; }
-        if (C6_CAP[a] && (cnt[a] || 0) >= C6_CAP[a]) return;
-        cnt[a] = (cnt[a] || 0) + 1; have[x.key] = 1; plan.push(c6Item(x, a));
+        (Q6[a] = Q6[a] || []).push(x);
       });
       var goal = c6Goal(), sns = c6SnsDay(td), sum = 0;
-      plan.forEach(function (it) { if (it.a !== 'ta') sum += C6_ACT[it.a].p; });
+      plan.forEach(function (it) { if (it.a !== 'ta') { sum += C6_ACT[it.a].p; cnt[it.a] = (cnt[it.a] || 0) + 1; } });
+      /* 🌈 돌려 고르기 — 한 바퀴에 종류마다 한 분 · 권유 몫(목표 − SNS − TA 5통)을 넘기 전까지 (2P 까지는 넘어도 됨) */
+      var bud = goal - (sns ? 5 : 0) - C6_TAMIN, took = true;
+      while (took) {
+        took = false;
+        C6_RR.forEach(function (a) {
+          var q = Q6[a]; if (!q || !q.length || (cnt[a] || 0) >= (C6_CAP[a] || 9)) return;
+          if (sum && sum + C6_ACT[a].p > bud + 2) return;
+          var x = q.shift(); cnt[a] = (cnt[a] || 0) + 1; have[x.key] = 1; plan.push(c6Item(x, a)); sum += C6_ACT[a].p; took = true;
+        });
+      }
       var tc = Math.max(0, goal - sum - (sns ? 5 : 0)), had = plan.filter(function (it) { return it.a === 'ta'; }).length;
       ta.slice(0, Math.max(0, tc - had)).forEach(function (x) { have[x.key] = 1; plan.push(c6Item(x, 'ta')); });
       var nw = new Date();
@@ -3678,7 +3825,7 @@
       : '<button type="button" class="c6x-b' + (st === 'man' ? ' on' : '') + '" onclick="HOME_V2.c6Did(\'' + Q(x.key) + '\')">' + (st === 'man' ? '✓ 했어요' : '했어요') + '</button>';
     var tag = it && !it.opt && P.items.indexOf(it) >= 0 ? (it.c ? ' · ↩ 어제 못 한 분' : ' · 🎯 오늘 권유') : it && it.opt ? ' · 👥 더 하면' : '';
     return '<div class="c6x' + (st ? ' done' : '') + '" data-k="' + E(x.key) + '"><i class="c6x-l">🏆 600클럽' + E(tag) + '</i><span class="c6x-e">' + A.e + '</span><div class="c6x-t"><b>' + E(A.t) + ' <em>' + A.p + 'P</em></b>' +
-      (A.how ? '<small>' + E(A.how) + '</small>' : '') + '</div>' + btn + '</div>';
+      (A.how ? '<small>' + E(it && it.opt ? A.how : c6How(a, x.key)) + '</small>' : '') + '</div>' + btn + '</div>';
   }
   /* 🎯 오늘 권유 — 한 분에 하나씩. 판 X772 부터 「🏆 고객관리 [600클럽]」 머리 줄을 펴면 그 밑에 섬. 이름을 누르면 그분 「지금 이분」 카드로.
      줄마다 같은 틀 — 그림 36 · 이름 · 활동 · 점수 한 줄 · 어떻게 한 줄 · 오른쪽 단추 폭 76 (사장님 말씀 「각 자간들 맞춰서」) */
@@ -3694,24 +3841,53 @@
       if (it.st === 'rec' || it.st === 'fin') return '<span class="c6r-ok">✓ ' + (it.st === 'rec' ? '기록' : '끝냄') + '</span>';
       return '<button type="button" class="c6r-b' + (it.st === 'man' ? ' on' : '') + '" onclick="HOME_V2.c6Did(\'' + Q(it.key) + '\')">' + (it.st === 'man' ? '✓ 했어요' : '했어요') + '</button>';
     };
-    var line = function (cls, on, ic, b, p, sm, right) {
+    var line = function (cls, on, ic, b, p, sm, right, below) {
       return '<div class="c6r-i' + cls + '"><' + (on ? 'button type="button" class="c6r-n" onclick="' + on + '"' : 'div class="c6r-n"') + '><span class="ic">' + ic + '</span>' +
-        '<span class="tx"><b><span>' + b + '</span><em>' + p + '</em></b><small>' + sm + '</small></span></' + (on ? 'button' : 'div') + '>' + (right || '') + '</div>';
+        '<span class="tx"><b><span>' + b + '</span><em>' + p + '</em></b><small>' + sm + '</small></span></' + (on ? 'button' : 'div') + '>' + (right || '') + (below || '') + '</div>';
     };
     var row = function (it, tag) {
       var A = C6_ACT[it.a];
       return line((it.st ? ' done' : '') + (it.c ? ' carry' : '') + (it.opt ? ' opt' : ''), go(it), A.e, E(nameOf({ t: it.t })) + '님 · ' + E(A.t), (it.st ? '+' : '') + A.p + 'P',
-        E(tag || (it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + A.how), btn(it));
+        E(tag || (it.c ? '↩ 어제 못 한 분 · ' : '') + (it.s ? it.s + ' · ' : '') + c6How(it.a, it.key)), btn(it), P.me ? c6StgHtml(it) : '');
     };
     var taOk = ta.filter(function (it) { return it.st; }).length, calls = misCalls() || 0;
     var h = '<div class="c6r"><div class="c6r-q"><span><b>' + (sum + (P.sns ? 5 : 0) + P.tc) + 'P</b> = ' + [non.length ? '권유 ' + sum : '', P.sns ? 'SNS 5' : '', 'TA ' + P.tc].filter(Boolean).join(' · ') + '</span><i>' + E(P.at) + ' 고정' + (ok ? ' · ' + ok + ' / ' + tot + ' ✓' : '') + '</i></div>' +
       non.map(function (it) { return row(it); }).join('');
     if (P.sns) h += line(sns ? ' done' : '', 'HOME_V2.mis(4)', '📣', 'SNS 1건', (sns ? '+' : '') + '5P', '오늘 올리는 날 · 체크판 SNS ✓ 하면 저절로', sns ? '<span class="c6r-ok">✓ 체크판</span>' : '');
-    if (P.tc) h += line(taOk >= ta.length && ta.length ? ' done' : '', '', '📞', 'TA 전화 ' + P.tc + '통', P.tc + 'P', '오늘 건 통화 ' + calls + '통 · 통화 기록으로 저절로 셈', '') +
-      (ta.length ? '<div class="c6r-ta">' + ta.map(function (it) { return '<button type="button" class="' + (it.st ? 'ok' : it.c ? 'cr' : '') + '" onclick="' + go(it) + '">' + (it.st ? '✓ ' : '') + E(nameOf({ t: it.t })) + '</button>'; }).join('') + '</div>' : '');
+    /* 📞 판 X780 — 「TA 이름 조그맣게 띄워줬는데 그 부분도 다시 확인」: 작은 이름 칩 대신 위와 같은 줄 틀(이름 · 권하는 말 · [했어요] · 단계 칩) ·
+       네 분까지 보이고 나머지는 「더 보기」(이 화면 동안만) */
+    if (P.tc) {
+      h += line(taOk >= ta.length && ta.length ? ' done' : '', '', '📞', 'TA 전화 ' + P.tc + '통', P.tc + 'P', '오늘 건 통화 ' + calls + '통' + (ta.length ? ' · 아래 ' + ta.length + '분부터' : '') + ' · 통화 기록으로 저절로 셈', '');
+      var tv = C6_TAALL ? ta : ta.slice(0, C6_TAN);
+      h += tv.map(function (it) { return row(it); }).join('');
+      if (ta.length > C6_TAN) h += '<button type="button" class="c6r-more" onclick="HOME_V2.c6TaAll()" aria-expanded="' + (C6_TAALL ? 'true' : 'false') + '">' + (C6_TAALL ? '접기 ⌃' : '📞 TA ' + (ta.length - C6_TAN) + '분 더 보기 ⌄') + '</button>';
+    }
     if (op) h += row(op, '👥 더 하면 · ' + (op.s ? op.s + ' · ' : '') + C6_ACT.dong.how);
+    var mo = c6More(P), MA = mo && C6_ACT[mo.a], mx = mo && P.x ? Math.max(0, +P.x[mo.a] || 0) : 0;
+    if (MA && P.me) h += line(' more' + (mx ? ' done' : ''), 'HOME_V2.c6Ex()', MA.e, '💡 오늘 한 가지 더 · ' + E(MA.t), '+' + MA.p + 'P', E(mo.how) + ' · 했으면 ＋', mx ? '<span class="c6r-ok">✓ ' + mx + '번</span>' : '');
     if (P.me) h += '<button type="button" class="c6r-x" onclick="HOME_V2.c6Ex()"><span>＋ 권유 밖에서 한 것' + (P.ep && C6_XK.some(function (k) { return +P.x[k] > 0; }) ? ' · 더함' : '') + '</span><span>›</span></button>';
     return h + '</div>';
+  }
+  /* 🔀 판 X780 · 사장님 말씀 (2026-12-08) 「600클럽 추천해주는거에서 여기서 한번에 TA-CS 도 선택해서 넘길수 있도록」
+     ★ 권유 줄 밑에 TA · AP · PC · CS 네 칸 — 지금 단계가 켜져 있고, 다른 칸을 누르면 그 자리에서 단계가 넘어감.
+     ★ 저장은 있던 hdbTo 한 곳(DB 통합 CRM 단계 올리기와 같은 자 · 내 고객만 · 서버가 막음) — 새 저장 코드 없음.
+     ★ 배정 DB 고객(k db)이고 지금 단계가 미접촉 ~ CS 일 때만(계약완료 · 증권전달 뒤로는 날짜가 필요해 여기서 안 넘김). 팀원 화면을 볼 땐 안 섬. */
+  var C6_STG = ['TA', 'AP', 'PC', 'CS'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS'];
+  var C6_TAN = 4, C6_TAALL = false;
+  function c6StgHtml(it) {
+    if (!it || it.k !== 'db' || !it.id) return '';
+    var r = c6DbRow(it.id), cur = r ? String(r.stage || '').trim() || '미접촉' : '';
+    if (!r || C6_STG_OK.indexOf(cur) < 0 || !T(function () { return g.hdbCan(r) !== false; }, true)) return '';
+    return '<div class="c6r-st"><i>단계</i>' + C6_STG.map(function (st) {
+      return '<button type="button" class="' + (st === cur ? 'on' : '') + '" onclick="HOME_V2.c6Stg(\'' + Q(it.id) + '\',\'' + st + '\')"' + (st === cur ? ' aria-pressed="true"' : '') + '>' + st + '</button>';
+    }).join('') + '</div>';
+  }
+  function c6Stg(id, st) {
+    if (!c6Me() || C6_STG.indexOf(st) < 0) return;
+    var r = c6DbRow(id); if (!r || String(r.stage || '') === st) return;
+    try { g.hdbTo(id, st); } catch (e) { return; }
+    paint();
+    try { g.setTimeout(paint, 1200); } catch (e2) {}
   }
   function c6Did(key) {
     if (!c6Me()) return;
@@ -3970,7 +4146,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */

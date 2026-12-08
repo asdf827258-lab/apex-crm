@@ -326,6 +326,38 @@ B = box({ apex_home_v2: '1' }, '', { lead: true });
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
 is((h.match(/class="ring"/g) || []).length === 4 && /who-strip/.test(h) && /hwhoSet\('p2'\)/.test(h) && /hwhoSet\('\*'\)/.test(h), '팀장 — 팀원 동그라미 한 줄(나 · 팀원 둘 · 팀 전체), 누르면 hwhoSet');
+is(!/class="whotop"/.test(h) && !/who-tl/.test(h), '팀원 둘뿐 · 팀 모름이면 칩 · 찾기 안 세움(판 X778 — 적을 땐 그대로)');
+/* 🏷 판 X778 — 「맨 위에 이름별로가 아니라, 팀별로 분류하고 볼수 있도록 보여줘 검색기능도 넣어주고」 */
+{
+  const TM = { me: 't1', p2: 't1', p3: 't1', q1: 't2', q2: 't2', q3: 't2', r1: '' };
+  const NM = { me: '홍판서', p2: '홍철호', p3: '홍기동', q1: '임꺽정', q2: '이몽룡', q3: '성춘향', r1: '변학도' };
+  const W = box({ apex_home_v2: '1' }, '', { lead: true });
+  Object.assign(W.g, { hwhoList: () => Object.keys(NM).map(id => ({ id, nm: NM[id], n: 1 })), arTeamOf: id => TM[id] || '', arTeamName: t => ({ t1: '1팀', t2: '2팀' })[t] || '', GB: { loaded: true }, hwhoAllTeams: () => true });
+  W.g.HOME_V2.apply(dyn(W));
+  let w = W.els.hv2.innerHTML;
+  const vis = x => (x.match(/<button type="button" class="[^"]*" data-k="[^"]*" data-nm="([^"]*)" onclick/g) || []).map(m => /data-nm="([^"]*)"/.exec(m)[1]);
+  const tops = (w.match(/HOME_V2\.whoT\('([^']*)'\)">([^<]*)<small>(\d+)/g) || []).map(m => m.replace(/HOME_V2\.whoT\('[^']*'\)">/, '').replace('<small>', ' '));
+  is(tops.join(',') === '⭐ 1팀 2,2팀 3,팀 모름 1,전체 6', '팀 칩 — 우리 팀(⭐)이 처음 · 다른 팀 · 팀 모름은 끝 · 전체 ← ' + tops.join(','));
+  is(/<input type="search" class="whoq" placeholder="🔍 이름 찾기"/.test(w), '🔍 이름 찾기 칸(팀원 넷 이상)');
+  is(vis(w).join(',') === '홍철호,홍기동' && /class="[^"]*"\s*onclick="hwhoSet\(''\)"/.test(w) && /hwhoSet\('\*'\)/.test(w),
+    '처음엔 우리 팀만 — 「나」 는 맨 앞 그대로 · 🏢 팀 전체도 그대로 ← ' + vis(w).join(','));
+  W.g.HOME_V2.whoT('t2'); w = W.els.hv2.innerHTML;
+  is(vis(w).join(',') === '임꺽정,이몽룡,성춘향' && /class="on" data-t="t2" onclick="HOME_V2\.whoT\('t2'\)"/.test(w), '2팀을 누르면 2팀만 ← ' + vis(w).join(','));
+  W.g.HOME_V2.whoT('*'); w = W.els.hv2.innerHTML;
+  const tl = (w.match(/<span class="who-tl" data-k="[^"]*">([^<]*)</g) || []).map(m => m.replace(/.*>/, '').replace('<', ''));
+  is(vis(w).length === 6 && tl.join(',') === '1팀,2팀,팀 모름', '전체 — 여섯 분 · 팀 이름 표가 사이사이 ← ' + tl.join(','));
+  W.g.HOME_V2.whoT('t1'); W.g.HOME_V2.whoQ('몽'); w = W.els.hv2.innerHTML;
+  is(vis(w).join(',') === '이몽룡' && /value="몽"/.test(w), '찾기 — 팀을 넘어 이름으로(1팀을 골랐어도 2팀 이몽룡) ← ' + vis(w).join(','));
+  W.g.HOME_V2.whoQ('없는이름'); w = W.els.hv2.innerHTML;
+  is(vis(w).length === 0 && /<span class="who-0">찾는 분이 없어요/.test(w), '없으면 「찾는 분이 없어요」');
+  W.g.HOME_V2.whoT('t1'); w = W.els.hv2.innerHTML;
+  is(vis(w).join(',') === '홍철호,홍기동' && /value=""/.test(w), '칩을 누르면 찾는 글은 비움');
+  /* 팀을 못 읽었으면 지어내지 않음 — 「↻ 팀 읽기」 */
+  Object.assign(W.g, { arTeamOf: () => '', GB: { loaded: false } }); W.g.HOME_V2.paint(); w = W.els.hv2.innerHTML;
+  is(/onclick="hwhoReload\(\)">↻ 팀 읽기/.test(w) && !/HOME_V2\.whoT\(/.test(w) && vis(w).length === 6, '팀을 못 읽었으면 칩 대신 「↻ 팀 읽기」(누를 때만 서버) · 사람은 다 보임');
+  const WB = SRC.slice(SRC.indexOf('  var WHO = {'), SRC.indexOf('  function helloHtml('));
+  is(!/\.from\(|\.rpc\(|fetch\(|setItem\(|gbLoad\(/.test(WB), '팀 묶음 · 찾기는 서버 · 저장 없음(gbLoad 도 직접 안 부름 — 누를 때 hwhoReload)');
+}
 
 console.log('\n[13] 시안과 나란히 보고 고친 것 (판 X511)');
 {
@@ -1677,16 +1709,18 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   X.g.hmRtAppts = () => [];
   let P = X.g.HOME_V2.c6Plan();
   const non = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.t + ':' + i.a).sort().join(',');
-  is(non === '신견본:ref,이견본:cho,정견본:pol,최견본:con,한견본:eol', '권유 = 한 분에 하나씩 — 계약 · 초회 · 증권 · 얼찍(한 분만) · 소개 ← ' + non);
+  is(non === '신견본:ref,오견본:eol,이견본:cho,정견본:pol,최견본:con,한견본:eol', '권유 = 한 분에 하나씩 — 계약 · 초회 · 증권 · 얼찍(두 분까지 · 판 X778) · 소개 ← ' + non);
+  const ord6 = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.a).join(',');
+  is(ord6 === 'con,cho,pol,eol,ref,eol', '🌈 판 X778 — 종류를 돌아가며(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 얼찍) · 한 가지로 안 몰림 ← ' + ord6);
   const op = P.items.filter(i => i.opt)[0];
   is(op && op.t === '박견본' && op.a === 'dong', '👥 동행(PC)은 「더 하면」 — 30P 셈에는 안 넣음');
-  is(P.tc === 8 && P.items.filter(i => i.a === 'ta').length === 2 && P.sns, '30P = 권유 17P + SNS 5P(금요일) + TA 8통 · TA 사람은 있는 만큼(2분) ← tc ' + P.tc);
+  is(P.tc === 5 && P.items.filter(i => i.a === 'ta').length === 2 && P.sns, '30P = 권유 20P + SNS 5P(금요일) + TA 5통(적어도 5통 남김) · TA 사람은 있는 만큼(2분) ← tc ' + P.tc);
   is(!!store['apex_c6_day_me_2026-12-04'], '아침 권유를 이 기기에 적어 둠(apex_c6_day_<누구>_<날짜>)');
   rows.splice(3, 1); X.g.HOME_V2.paint(); P = X.g.HOME_V2.c6Plan();
-  is(P.items.some(i => i.t === '최견본') && P.items.length === 8, '낮에 목록이 바뀌어도 아침 권유는 그대로(고정) — 최견본님이 목록에서 빠져도 권유엔 남음');
+  is(P.items.some(i => i.t === '최견본') && P.items.length === 9, '낮에 목록이 바뀌어도 아침 권유는 그대로(고정) — 최견본님이 목록에서 빠져도 권유엔 남음');
   rows.splice(3, 0, { k: 'db', tk: 'CS', id: 'a4', t: '최견본', s: '청약', key: 'db:a4:CS' });
   X.g.HOME_V2.paint(); let h = X.els.hv2.innerHTML;
-  is(/class="c6x" data-k="db:a2:AP"><i class="c6x-l">🏆 600클럽 · 🎯 오늘 권유<\/i><span class="c6x-e">🧾<\/span><div class="c6x-t"><b>초회상담 <em>4P<\/em><\/b><small>만나서 펴 놓고 다음 자리 잡기<\/small>/.test(h) &&
+  is(/class="c6x" data-k="db:a2:AP"><i class="c6x-l">🏆 600클럽 · 🎯 오늘 권유<\/i><span class="c6x-e">🧾<\/span><div class="c6x-t"><b>초회상담 <em>4P<\/em><\/b><small>/.test(h) && X.g.HOME_V2.C6_HOW.cho.some(w => h.indexOf('<small>' + w + '</small>') > 0) &&
      /HOME_V2\.c6Did\('db:a2:AP'\)">했어요</.test(h), '「지금 이분」 카드 — 600클럽 활동 · 점수 · 어떻게 · [했어요]');
   X.g.HOME_V2.c6Fold(); const hr = X.els.hv2.innerHTML; X.g.HOME_V2.c6Fold();
   is(hr.indexOf('class="c6r"') > 0 && hr.indexOf('class="c6r"') < hr.indexOf('id="hv2Rail"') && /HOME_V2\.c6Go\('db:a5:증권전달','a5'\)/.test(hr) && /<b><span>박견본님 · 동행상담<\/span><em>10P<\/em><\/b><small>👥 더 하면 · /.test(hr) && (hr.match(/class="c6r-b"/g) || []).length >= 4,
@@ -1705,7 +1739,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   P = X.g.HOME_V2.c6Plan();
   is(P.items.filter(i => i.id === 'a4')[0].st === 'rec' && P.items.filter(i => i.id === 'a6')[0].st === 'fin' && X.g.HOME_V2.c6().p === p0 + 1 + 5 + 1,
     '계약일이 오늘 → ✓(계약 5P) · 「지금 이분」 통화 결과로 끝낸 TA → ✓ 끝냄(1P)');
-  is(X.g.HOME_V2.c6().R.map(r => r.t).join(',') === '권유 4분,SNS 1건,통화 6통', '남은 권유 = 아직 안 한 분만(12P) → SNS → 통화 30 − 7 − 12 − 5 = 6통 ← ' + X.g.HOME_V2.c6().R.map(r => r.t).join(','));
+  is(X.g.HOME_V2.c6().R.map(r => r.t).join(',') === '권유 5분,SNS 1건,통화 3통', '남은 권유 = 아직 안 한 분만(15P) → SNS → 통화 30 − 7 − 15 − 5 = 3통 ← ' + X.g.HOME_V2.c6().R.map(r => r.t).join(','));
   const p1 = X.g.HOME_V2.c6().p;
   X.g.HOME_V2.c6X('cho', 1); X.g.HOME_V2.c6X('dong', 1);
   is(X.g.HOME_V2.c6().p === p1 + 14 && /권유 밖 합계 <b>\+14P<\/b>/.test(X.els.hv2Sheet.innerHTML), '＋ 권유 밖에서 한 것 — 초회 +4 · 동행 +10 → 총점에 바로');
@@ -1715,16 +1749,65 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   /* 다음 날 — 어제 ✓ 없는 분은 맨 앞 한 번 */
   X = mk('2026-12-05'); P = X.g.HOME_V2.c6Plan();
   const cr = P.items.filter(i => i.c).map(i => i.t).sort().join(',');
-  is(cr === '신견본,이견본,정견본,한견본', '다음 날 — 어제 ✓ 없는 분(이 · 정 · 한 · 신)은 「↩ 어제 못 한 분」 으로 맨 앞 · ✓ 된 분은 안 밀림 ← ' + cr);
+  is(cr === '신견본,오견본,이견본,정견본,한견본', '다음 날 — 어제 ✓ 없는 분(이 · 정 · 한 · 신 · 오)은 「↩ 어제 못 한 분」 으로 맨 앞 · ✓ 된 분은 안 밀림 ← ' + cr);
   is(P.items[0].c === 1 && /↩ 어제 못 한 분/.test(X.els.hv2.innerHTML), '밀린 분이 먼저 · 빨간 「↩ 어제 못 한 분」');
   X = mk('2026-12-06'); P = X.g.HOME_V2.c6Plan();
-  const twice = P.items.filter(i => ['이견본', '정견본', '한견본', '신견본'].indexOf(i.t) >= 0);
+  const twice = P.items.filter(i => ['이견본', '정견본', '한견본', '신견본', '오견본'].indexOf(i.t) >= 0);
   is(twice.length > 0 && twice.every(i => !i.c), '두 번 밀리진 않음 — 이틀 연속 못 한 분은 원래 계획대로(명단이 안 쌓임) ← ' + twice.map(i => i.t + ':' + i.c).join(','));
   /* 팀원 화면 — 보기만 */
   X = mk('2026-12-04'); X.g.arMyId = () => 'boss'; X.g.HOME_V2.paint();
   const sv = store['apex_c6_day_me_2026-12-04'];
   X.g.HOME_V2.c6Did('db:a5:증권전달');
   is(!/HOME_V2\.c6Did\(/.test(X.els.hv2.innerHTML) && store['apex_c6_day_me_2026-12-04'] === sv && /🎯 오늘 권유/.test(X.els.hv2.innerHTML), '팀원 화면 — 권유는 보이고 [했어요] · ＋ − 단추는 없음 · 눌러도 안 담음');
+  /* 🔀 판 X780 — 권유 줄에서 바로 TA · AP · PC · CS (사장님 말씀 2026-12-08 「여기서 한번에 TA-CS 도 선택해서 넘길수 있도록」) */
+  {
+    const Y = mk('2026-12-09'); const to = []; Y.g.hdbTo = (id, st) => to.push(id + ':' + st); Y.g.hdbCan = r => r.who === 'me';
+    Y.g.HOME_V2.c6Fold(); let hy = Y.els.hv2.innerHTML;
+    const stOf = id => { const i = hy.indexOf("c6Go('db:" + id); if (i < 0) return null; const j = hy.indexOf('class="c6r-i', i + 1); const seg = hy.slice(i, j < 0 ? hy.length : j); const m = seg.match(/<div class="c6r-st">([\s\S]*?)<\/div>/); return m ? (m[1].match(/class="on"[^>]*>([A-Z]+)</) || [0, '-'])[1] : ''; };
+    is(stOf('a2') === 'AP' && stOf('a4') === 'CS' && /HOME_V2\.c6Stg\('a2','PC'\)/.test(hy), '권유 줄 밑 단계 네 칸 — 지금 단계가 켜짐(이견본 AP · 최견본 CS) ← ' + stOf('a2') + ',' + stOf('a4'));
+    is(stOf('a5') === '', '증권전달처럼 CS 뒤 단계는 칸 없음(날짜가 필요해 여기서 안 넘김)');
+    is(stOf('a1') === '-' && stOf('a6') === '-', 'TA 줄도 같은 틀 — 미접촉 · 부재는 켜진 칸 없이 TA · AP · PC · CS');
+    is(!/class="c6r-ta"/.test(hy) && /<b><span>김견본님 · TA 전화<\/span><em>1P<\/em><\/b>/.test(hy), '📞 TA 이름 작은 칩 대신 줄(이름 · 권하는 말 · [했어요] · 단계)');
+    Y.g.HOME_V2.c6Stg('a2', 'PC'); Y.g.HOME_V2.c6Stg('a2', 'AP'); Y.g.HOME_V2.c6Stg('a2', 'X');
+    is(to.join() === 'a2:PC', '누르면 있던 hdbTo(id, 단계) 한 번 — 같은 단계 · 모르는 칸은 안 부름 ← ' + to.join());
+    Y.g.arMyId = () => 'boss'; Y.g.HOME_V2.paint(); hy = Y.els.hv2.innerHTML; Y.g.HOME_V2.c6Stg('a1', 'AP');
+    is(!/c6r-st/.test(hy) && to.length === 1, '팀원 화면을 볼 땐 단계 칸 없음 · 눌러도 안 바뀜');
+    Y.g.HOME_V2.c6Fold();
+    const R3 = []; for (let i = 0; i < 6; i++) R3.push({ k: 'db', tk: '미접촉', id: 'z' + i, t: '티' + i + '견본', s: '처음', key: 'db:z' + i + ':미접촉' });
+    const Z = mk('2026-12-10', R3); Z.g.HOME_V2.c6Fold(); let hz = Z.els.hv2.innerHTML;
+    const nTa = h => (h.match(/· TA 전화<\/span>/g) || []).length;
+    is(nTa(hz) === 4 && /onclick="HOME_V2\.c6TaAll\(\)" aria-expanded="false">📞 TA 2분 더 보기 ⌄/.test(hz), 'TA 는 네 분까지 · 나머지는 「TA 2분 더 보기」 ← ' + nTa(hz));
+    Z.g.HOME_V2.c6TaAll(); hz = Z.els.hv2.innerHTML;
+    is(nTa(hz) === 6 && /aria-expanded="true">접기 ⌃/.test(hz), '더 보기 → 여섯 분 다 · 「접기」');
+    Z.g.HOME_V2.c6TaAll(); Z.g.HOME_V2.c6Fold();
+  }
+  /* 🏆 판 X780 — 오늘 총점을 내 c600 줄에 창마다 (팀장 아침 카톡이 읽음) */
+  {
+    const o = JSON.parse(store['apex_c6_day_me_2026-12-09'] || 'null');
+    const ks = o && o.tp ? Object.keys(o.tp) : [];
+    is(ks.length === 1 && Array.isArray(o.tp[ks[0]]) && typeof o.tp[ks[0]][0] === 'number' && o.tp[ks[0]][1] > 0, '그릴 때 오늘 총점을 [점수, 시각]으로 담음(창 한 칸) ← ' + JSON.stringify(o && o.tp));
+    const M = X.g.HOME_V2.c6Mg({ at: '08:00', plan: [{ key: 'k' }], tp: { a: [5, 100], b: [9, 300] } }, { at: '08:00', plan: [{ key: 'k' }], tp: { a: [7, 200], c: [3, 50] } });
+    is(JSON.stringify(M.tp) === JSON.stringify({ a: [7, 200], b: [9, 300], c: [3, 50] }), '폰 · PC 합칠 때 창마다 나중 것 — 서로 덮지 않음 ← ' + JSON.stringify(M.tp));
+  }
+  /* 🌈 판 X778 — 다양하게 */
+  {
+    const R2 = []; for (let i = 0; i < 7; i++) R2.push({ k: 'db', tk: 'AP', id: 'b' + i, t: '초견본' + i, s: '약속', key: 'db:b' + i + ':AP' });
+    R2.push({ k: 'madi', id: 'm1', t: '마견본', s: '계약 한 달', key: 'madi:m1:' });
+    for (let i = 0; i < 3; i++) R2.push({ k: 'db', tk: '미접촉', id: 't' + i, t: '티견본' + i, s: '처음', key: 'db:t' + i + ':미접촉' });
+    const Y = mk('2026-12-08', R2), P2 = Y.g.HOME_V2.c6Plan();
+    const n2 = P2.items.filter(i => i.a !== 'ta').map(i => i.a).join(',');
+    is(n2 === 'cho,ref,cho,cho', 'AP 일곱 분이어도 초회는 세 분까지 · 사이에 소개 — 한 가지로 안 몰림 ← ' + n2);
+    is(P2.tc === 30 - 14 - 5 && P2.items.filter(i => i.a === 'ta').length === 3, '남은 몫은 TA(30 − 권유 14 − SNS 5 = 11통) ← ' + P2.tc);
+    const H = Y.g.HOME_V2.c6How, w1 = H('cho', 'db:b0:AP'), w2 = H('cho', 'db:b0:AP');
+    const ws = {}; R2.slice(0, 7).forEach(x => { ws[H('cho', x.key)] = 1; });
+    is(w1 === w2 && Y.g.HOME_V2.C6_HOW.cho.indexOf(w1) >= 0 && Object.keys(ws).length >= 2, '권하는 말 — 같은 분 · 같은 날은 그대로 · 분마다 다름(' + Object.keys(ws).length + '가지)');
+    Y.g.HOME_V2.c6Fold(); const hy = Y.els.hv2.innerHTML; Y.g.HOME_V2.c6Fold();
+    const mo = Y.g.HOME_V2.c6More();
+    is(mo && mo.a !== 'myn' && mo.a !== 'ref' && /c6r-i more/.test(hy) && /💡 오늘 한 가지 더 · /.test(hy) && /class="c6r-n" onclick="HOME_V2\.c6Ex\(\)"/.test(hy),
+      '💡 오늘 한 가지 더 — 권유에 없는 종류 하나(소개는 이미 있어 건너뜀 · 면담은 지점장만) · 누르면 ＋ − 시트 ← ' + (mo && mo.a));
+    const ss = {}; for (let d = 1; d <= 8; d++) { const Z = mk('2026-12-0' + Math.min(9, d + 1), R2.slice(7)); const m = Z.g.HOME_V2.c6More(); if (m) ss[m.a] = 1; }
+    is(Object.keys(ss).length >= 2 && !ss.myn, '날마다 돌아감 — ' + Object.keys(ss).join(','));
+  }
   const blk = sc.slice(sc.indexOf('var C6_ACT'), sc.indexOf('function paint()')).split(C6S_BLK).join('');
   is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 1, '담는 자리는 c6Sv 한 칸 — 서버는 ☁️ 덩어리(판 X770) 하나로만');
 
