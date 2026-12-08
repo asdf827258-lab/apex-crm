@@ -2773,7 +2773,7 @@ window.DZ_DATA = {
   ]
  },
  src:[
-  ['신규 암환자 28만 2,047명·5년 상대생존율 72.9% — 2022 국가암등록통계(국립암센터)','https://www.ncc.re.kr/webzine/202505/sub_04.jsp'],
+  ['신규 암환자 28만 8,613명·5년 상대생존율 73.7%(2019~2023 진단) — 2023 국가암등록통계, 보건복지부 보도자료(2026.01.20)','https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1488742&tag=&nPage=1'],
   ['3세대 표적약값 한 달 500만원 — 뉴시스(2023.08)','https://www.newsis.com/view/NISX20230801_0002398807'],
   ['키트루다 비급여 연 약 1억 → 급여 적용 후 350만 수준 — 한국일보(2022.03)','https://m.hankookilbo.com/News/Read/A2022030323170000251'],
   ['중입자치료 5,000만~8,000만(연세암병원·전액 비급여) — 코메디닷컴(2023.05)','https://kormedi.com/1593303/'],
@@ -2874,7 +2874,7 @@ window.DZ_DATA = {
   ]
  },
  src:[
-  ['암종별 5년 생존율(갑상선 100.2%) — 국가암등록통계, 국립암센터','https://www.ncc.re.kr/webzine/202505/sub_04.jsp']
+  ['암종별 5년 생존율(갑상선 100.2%) — 2023 국가암등록통계, 보건복지부 보도자료(2026.01.20)','https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1488742&tag=&nPage=1']
  ],
  sim:{inpat:5,off:1,bill:500,chemo:0}
 },
@@ -2980,7 +2980,7 @@ window.DZ_DATA = {
   ]
  },
  src:[
-  ['암종별 5년 생존율(유방 94.7%) — 국가암등록통계, 국립암센터','https://www.ncc.re.kr/webzine/202505/sub_04.jsp']
+  ['암종별 5년 생존율(유방 94.7%) — 2023 국가암등록통계, 보건복지부 보도자료(2026.01.20)','https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1488742&tag=&nPage=1']
  ]
 },
 
@@ -3775,7 +3775,7 @@ window.DZ_DATA = {
   ]
  },
  src:[
-  ['암종별 5년 생존율(간 40.4%) — 국가암등록통계, 국립암센터','https://www.ncc.re.kr/webzine/202505/sub_04.jsp']
+  ['암종별 5년 생존율(간 40.4%) — 2023 국가암등록통계, 보건복지부 보도자료(2026.01.20)','https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1488742&tag=&nPage=1']
  ]
 },
 
