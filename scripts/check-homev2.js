@@ -1759,6 +1759,36 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   const sv = store['apex_c6_day_me_2026-12-04'];
   X.g.HOME_V2.c6Did('db:a5:증권전달');
   is(!/HOME_V2\.c6Did\(/.test(X.els.hv2.innerHTML) && store['apex_c6_day_me_2026-12-04'] === sv && /🎯 오늘 권유/.test(X.els.hv2.innerHTML), '팀원 화면 — 권유는 보이고 [했어요] · ＋ − 단추는 없음 · 눌러도 안 담음');
+  /* 🔀 판 X780 — 권유 줄에서 바로 TA · AP · PC · CS (사장님 말씀 2026-12-08 「여기서 한번에 TA-CS 도 선택해서 넘길수 있도록」) */
+  {
+    const Y = mk('2026-12-09'); const to = []; Y.g.hdbTo = (id, st) => to.push(id + ':' + st); Y.g.hdbCan = r => r.who === 'me';
+    Y.g.HOME_V2.c6Fold(); let hy = Y.els.hv2.innerHTML;
+    const stOf = id => { const i = hy.indexOf("c6Go('db:" + id); if (i < 0) return null; const j = hy.indexOf('class="c6r-i', i + 1); const seg = hy.slice(i, j < 0 ? hy.length : j); const m = seg.match(/<div class="c6r-st">([\s\S]*?)<\/div>/); return m ? (m[1].match(/class="on"[^>]*>([A-Z]+)</) || [0, '-'])[1] : ''; };
+    is(stOf('a2') === 'AP' && stOf('a4') === 'CS' && /HOME_V2\.c6Stg\('a2','PC'\)/.test(hy), '권유 줄 밑 단계 네 칸 — 지금 단계가 켜짐(이견본 AP · 최견본 CS) ← ' + stOf('a2') + ',' + stOf('a4'));
+    is(stOf('a5') === '', '증권전달처럼 CS 뒤 단계는 칸 없음(날짜가 필요해 여기서 안 넘김)');
+    is(stOf('a1') === '-' && stOf('a6') === '-', 'TA 줄도 같은 틀 — 미접촉 · 부재는 켜진 칸 없이 TA · AP · PC · CS');
+    is(!/class="c6r-ta"/.test(hy) && /<b><span>김견본님 · TA 전화<\/span><em>1P<\/em><\/b>/.test(hy), '📞 TA 이름 작은 칩 대신 줄(이름 · 권하는 말 · [했어요] · 단계)');
+    Y.g.HOME_V2.c6Stg('a2', 'PC'); Y.g.HOME_V2.c6Stg('a2', 'AP'); Y.g.HOME_V2.c6Stg('a2', 'X');
+    is(to.join() === 'a2:PC', '누르면 있던 hdbTo(id, 단계) 한 번 — 같은 단계 · 모르는 칸은 안 부름 ← ' + to.join());
+    Y.g.arMyId = () => 'boss'; Y.g.HOME_V2.paint(); hy = Y.els.hv2.innerHTML; Y.g.HOME_V2.c6Stg('a1', 'AP');
+    is(!/c6r-st/.test(hy) && to.length === 1, '팀원 화면을 볼 땐 단계 칸 없음 · 눌러도 안 바뀜');
+    Y.g.HOME_V2.c6Fold();
+    const R3 = []; for (let i = 0; i < 6; i++) R3.push({ k: 'db', tk: '미접촉', id: 'z' + i, t: '티' + i + '견본', s: '처음', key: 'db:z' + i + ':미접촉' });
+    const Z = mk('2026-12-10', R3); Z.g.HOME_V2.c6Fold(); let hz = Z.els.hv2.innerHTML;
+    const nTa = h => (h.match(/· TA 전화<\/span>/g) || []).length;
+    is(nTa(hz) === 4 && /onclick="HOME_V2\.c6TaAll\(\)" aria-expanded="false">📞 TA 2분 더 보기 ⌄/.test(hz), 'TA 는 네 분까지 · 나머지는 「TA 2분 더 보기」 ← ' + nTa(hz));
+    Z.g.HOME_V2.c6TaAll(); hz = Z.els.hv2.innerHTML;
+    is(nTa(hz) === 6 && /aria-expanded="true">접기 ⌃/.test(hz), '더 보기 → 여섯 분 다 · 「접기」');
+    Z.g.HOME_V2.c6TaAll(); Z.g.HOME_V2.c6Fold();
+  }
+  /* 🏆 판 X780 — 오늘 총점을 내 c600 줄에 창마다 (팀장 아침 카톡이 읽음) */
+  {
+    const o = JSON.parse(store['apex_c6_day_me_2026-12-09'] || 'null');
+    const ks = o && o.tp ? Object.keys(o.tp) : [];
+    is(ks.length === 1 && Array.isArray(o.tp[ks[0]]) && typeof o.tp[ks[0]][0] === 'number' && o.tp[ks[0]][1] > 0, '그릴 때 오늘 총점을 [점수, 시각]으로 담음(창 한 칸) ← ' + JSON.stringify(o && o.tp));
+    const M = X.g.HOME_V2.c6Mg({ at: '08:00', plan: [{ key: 'k' }], tp: { a: [5, 100], b: [9, 300] } }, { at: '08:00', plan: [{ key: 'k' }], tp: { a: [7, 200], c: [3, 50] } });
+    is(JSON.stringify(M.tp) === JSON.stringify({ a: [7, 200], b: [9, 300], c: [3, 50] }), '폰 · PC 합칠 때 창마다 나중 것 — 서로 덮지 않음 ← ' + JSON.stringify(M.tp));
+  }
   /* 🌈 판 X778 — 다양하게 */
   {
     const R2 = []; for (let i = 0; i < 7; i++) R2.push({ k: 'db', tk: 'AP', id: 'b' + i, t: '초견본' + i, s: '약속', key: 'db:b' + i + ':AP' });
