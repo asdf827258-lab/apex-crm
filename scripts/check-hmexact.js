@@ -401,7 +401,9 @@ const 뒤집은이름 = ['--t-sub'];
      <b>조용합니다</b> (8번).
      ★ <b>화면 목록을 여기 손으로 안 적습니다</b> — 앱의 T_SKIN 표를 그대로
        읽습니다. 여기 또 적으면 두 벌이 되어, 화면이 늘 때 한쪽만 늘어납니다 (5번). */
-  const SKIN = await p.evaluate(() => Object.keys(typeof T_SKIN !== 'undefined' ? T_SKIN : {}));
+  /* 판 X783 — 걷은 화면(TAB_MOVED)과 bapd 는 go() 가 「전·후 만들기」 안으로 보냅니다 — #dynPane 에 제 화면이 없으니 여기서 재지 않습니다 */
+  const SKIN = await p.evaluate(() => { const mv = (typeof TAB_MOVED === 'object' && TAB_MOVED) || {};
+    return Object.keys(typeof T_SKIN !== 'undefined' ? T_SKIN : {}).filter(t => !mv[t] && !/^bapd(:|$)/.test(t)); });
   is(SKIN.length >= 2, '  앱에서 <b>옷 입는 화면 목록</b>을 읽었다 — ' + SKIN.join(' · '));
   /* ⚠ <b>목록을 앱에서 읽기만 하면, 목록이 줄 때 점검도 같이 줍니다.</b>
      일부러 달력을 빼 봤더니 <b>조용했습니다</b> — 그 화면을 안 돌 뿐이니까요.

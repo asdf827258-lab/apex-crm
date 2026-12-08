@@ -395,14 +395,14 @@
   var CARE_CAT = { '결혼 준비': 'women', '출산 · 육아': 'child', '이직 · 퇴사': 'hospital', '이사 · 내 집': 'life', '개업 · 사업': 'accident',
     '자녀 진학': 'child', '건강 문제': 'hospital', '부모님 일': 'care', '은퇴 준비': 'care' };
   var CARE_APP = {
-    '결혼 준비': [{ tab: 'wallets' }, { tab: 'finance', track: 'w' }],
-    '출산 · 육아': [{ tab: 'finance', track: 'e' }, { tab: 'treatpay' }],
-    '이직 · 퇴사': [{ tab: 'med_silbi' }, { tab: 'onecmp' }],
+    '결혼 준비': [{ tab: 'frmake' }, { tab: 'finance', track: 'w' }],   /* 판 X783 — 8통장 · 치료비 지도 · 한장 비교는 걷음 → 전·후 만들기 */
+    '출산 · 육아': [{ tab: 'finance', track: 'e' }, { tab: 'frmake' }],
+    '이직 · 퇴사': [{ tab: 'med_silbi' }],
     '이사 · 내 집': [{ tab: 'mikki_talk' }],
     '개업 · 사업': [{ tab: 'biz_diag' }, { tab: 'finance', track: 't' }],
     '자녀 진학': [{ tab: 'finance', track: 'e' }],
     '건강 문제': [{ tab: 'ref_underwrite' }, { tab: 'med_disclosure' }],
-    '부모님 일': [{ tab: 'treatpay' }, { tab: 'wallets' }],
+    '부모님 일': [{ tab: 'frmake' }],
     '은퇴 준비': [{ tab: 'finance', track: 'w' }, { tab: 'finance', track: 'c' }]
   };
   /* ➕ 판 X558 — 사장님 말씀 (2026-11-25) 「상황에 추천하는 메뉴 두개 정도 있는데 내가 추가할수 있도록 해줘 다른 사람은 손 못대게」.

@@ -243,8 +243,10 @@ const is = (c, m) => c ? ok(m) : no(m);
 
   /* ④ <b>진짜로</b> 새로고침해서 본다. 코드를 읽어 짐작하지 않는다.
      빠른 return 갈래를 골라 넣는다 — 여기가 주소를 못 적던 자리다. */
+  /* 판 X783 — 걷은 화면(TAB_MOVED · 예: onecmp)은 새로고침하면 옮겨 간 자리에 서는 것이 맞으니 뺍니다 */
+  const MOVED = await page.evaluate(() => Object.keys((typeof TAB_MOVED === 'object' && TAB_MOVED) || {}));
   const KEEP = ['crm', 'finance', 'apexmap', 'onecmp', 'mikki', 'car_fault',
-                'mikki_talk', 'sangdam', 'pdel', 'bohum', 'clients', 'airep', 'mycal'];
+                'mikki_talk', 'sangdam', 'pdel', 'bohum', 'clients', 'airep', 'mycal'].filter(t => MOVED.indexOf(t) < 0);
   const lost = [];
   for (const t of KEEP) {
     await page.evaluate(x => { try { go(x); } catch (e) {} }, t);

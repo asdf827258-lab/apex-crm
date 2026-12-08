@@ -106,7 +106,8 @@ const SEED = (o) => `
      <b>한 걸음 전 화면</b>을 읽습니다 — 이 판에서 실제로 그랬습니다.   */
 const 읽기 = async (p, tab, id) => await p.evaluate(async a => {
   const [tab, id] = a;
-  try { go(tab); } catch (e) { return { X: String(e.message).slice(0, 50) }; }
+  /* 판 X783 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+  try { go._mv = 1; go(tab); } catch (e) { go._mv = 0; return { X: String(e.message).slice(0, 50) }; } go._mv = 0;
   let 쟀나 = false;
   for (let i = 0; i < 28; i++) {
     await new Promise(r => setTimeout(r, 250));
