@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+/* 블로그 올리기 세트 공장 (app/blog-kit.html) — 판 X811 · 사장님 말씀 2026-12-09
+   「이렇게 블로그를 쓸수 있도록 자동화할수 있는 프로그램을 개발하자」
+
+   지키는 것 (눈에 보이는 결과로 잽니다 · CLAUDE.md 8번):
+   ① 원고의 사진 자리가 사진 순서대로 이름을 받나 — 붙여넣기판의 파란 줄 수 = 사진 자리 수, 이름이 하나씩 맞나
+   ② 검사가 지어내지 않고 세나 — 실제 술벗상회 원고에서 키워드 10번 · 사진 15장 · 태그 15개 · 금지어 0
+   ③ ★ 금지어를 넣으면 ⛔ 가 서나 · 키워드를 9번으로 줄이면 ⛔ 가 서나 (안 우는 알람은 알람이 아니다)
+   ④ zip 이 진짜 zip 인가 — 파일 수 · 한글 이름 UTF-8 깃발 · CRC 가 내용과 맞나 · 파이썬 zipfile 로 다시 읽히나
+   ⑤ ★ 사진을 어디에도 저장하지 않나 — localStorage 에 싣는 것은 글과 설정뿐 (3번)
+   ⑥ 보고치기판이 복사를 막나 · 마지막 칸에 장소·예약이 서나
+*/
+const fs=require('fs'), path=require('path'), vm=require('vm'), cp=require('child_process'), os=require('os');
+const ROOT=path.join(__dirname,'..'), F=path.join(ROOT,'app/blog-kit.html');
+const html=fs.readFileSync(F,'utf8');
+let bad=0; const ok=(c,m)=>{ console.log((c?'  ✅ ':'  ❌ ')+m); if(!c) bad++; };
+const core=(html.match(/<script id="kit-core">([\s\S]*?)<\/script>/)||[])[1];
+ok(!!core,'kit-core 블록이 있다');
+const box={module:{exports:{}},TextEncoder,Buffer}; vm.runInNewContext(core,box); const KIT=box.module.exports;
+const SAMPLE=path.join(ROOT,'docs/블로그글/원고_순천술벗상회.txt');
+const text=fs.readFileSync(SAMPLE,'utf8');
+const opt={place:'술벗상회',area:'순천 조례동',kw:'순천 숙성회',when:'2026-12-11T07:30',name:'순천술벗상회'};
+const doc=KIT.parse(text);
+// ①
+ok(doc.photos.length===15,'사진 자리 15곳을 읽는다 ('+doc.photos.length+')');
+const names=doc.photos.map((p,i)=>KIT.photoName(i,i===0?'대표사진':'사진'));
+const paste=KIT.pasteHtml(doc,names,Object.assign({whenText:KIT.whenText(opt.when)},opt));
+const slots=(paste.match(/class="slot"/g)||[]).length;
+ok(slots===15,'붙여넣기판 파란 줄 = 15 ('+slots+')');
+ok(names.every(n=>paste.indexOf(n)>=0),'파란 줄마다 그 차례의 파일 이름');
+const re=KIT.withFiles(text.replace(/ 파일: \S+/g,''),names);
+ok((re.match(/파일: /g)||[]).length===15 && re.indexOf('[사진 15] 파일: 15_사진.jpg')>=0,'「파일:」 없는 원고에도 차례대로 이름을 단다');
+ok(KIT.whenText('2026-12-11T07:30')==='12월 11일(금) 오전 7:30','예약 시각을 사람 말로 ('+KIT.whenText('2026-12-11T07:30')+')');
+// ②
+const C=KIT.check(doc,opt), get=n=>C.find(c=>c.name===n)||{};
+ok(get('키워드 횟수').lv==='ok' && /10번/.test(get('키워드 횟수').say),'키워드 「순천 숙성회」 10번을 센다 — '+get('키워드 횟수').say);
+ok(get('금지어').lv==='ok','금지어 0');
+ok(get('태그').lv==='ok' && get('첫 태그').lv==='ok','태그 15개 · 맨 앞 #순천숙성회');
+ok(get('상호 자리').lv==='ok','상호는 서브제목에');
+// ③ 되돌림
+const C2=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','내돈내산으로 벗들이랑')),opt);
+ok(C2.find(c=>c.name==='금지어').lv==='bad','★ 「내돈내산」 을 넣으면 ⛔');
+let t9=text, k=0; t9=t9.replace(/순천 숙성회/g,m=>(++k===4?'순천 회':m));
+const c9=KIT.check(KIT.parse(t9),opt).find(c=>c.name==='키워드 횟수');
+ok(c9.lv==='bad','★ 키워드를 9번으로 줄이면 ⛔ — '+c9.say);
+const c3=KIT.check(KIT.parse(text.replace('[제목] 순천 숙성회 맛집','[제목] 술벗상회 순천 숙성회 맛집')),opt).find(c=>c.name==='상호 자리');
+ok(c3.lv==='warn','★ 상호를 메인제목에 넣으면 ⚠️ (12-09 규칙)');
+// ④ zip
+const fake=names.map(n=>({name:n,data:Uint8Array.from([0xff,0xd8,0xff,0xd9])}));
+const set=KIT.build(text,opt,fake);
+ok(set.files.length===5+15,'세트 파일 20개 (글 5 + 사진 15)');
+const z=Buffer.from(set.zip);
+ok(z.readUInt32LE(0)===0x04034b50 && z.readUInt16LE(6)===0x0800,'zip 머리 · UTF-8 깃발');
+ok(z.readUInt32LE(14)===KIT.crc32(Buffer.from(set.files[0].data,'utf8')),'첫 파일 CRC 가 내용과 맞다');
+const tmp=path.join(os.tmpdir(),'blogkit_'+process.pid+'.zip'); fs.writeFileSync(tmp,z);
+let py=''; try{ py=cp.execFileSync('python3',['-c','import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip(),len(z.namelist()),z.namelist()[1])',tmp]).toString().trim(); }catch(e){ py='ERR '+e.message; }
+fs.unlinkSync(tmp);
+ok(/^None 20 순천술벗상회_올리기세트\/1_붙여넣기_순천술벗상회\.html$/.test(py),'파이썬 zipfile 이 다시 읽는다 — '+py);
+// ⑤
+const ui=html.split('<script id="kit-core">')[1].split('</script>')[1];
+const saveFn=(ui.match(/function save\(\)\{([\s\S]*?)\}\s*function load/)||[])[1]||'';
+ok(/localStorage\.setItem\(SAVE/.test(saveFn) && !/PH|img|photo|data:/i.test(saveFn),'★ 저장은 글·설정뿐 — 사진(PH)은 안 싣는다');
+ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(html),'바깥으로 보내는 자리가 없다');
+// ⑥
+const pr=KIT.prompterHtml(doc,names,Object.assign({whenText:'12월 11일(금) 오전 7:30'},opt));
+ok(/addEventListener\("copy"/.test(pr),'보고치기판이 복사를 막는다');
+ok(/«장소» → 술벗상회/.test(pr) && /12월 11일\(금\) 오전 7:30/.test(pr),'마지막 칸에 장소·예약');
+console.log(bad?`\n❌ blog-kit ${bad}곳`:'\n✅ blog-kit 다 지킴'); process.exit(bad?1:0);
