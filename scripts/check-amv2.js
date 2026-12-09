@@ -198,6 +198,30 @@ console.log('\n[X788] 👥 팀별로 · 지점장은 내 팀 (사장님 말씀 2
     /if\(ids\[i\]===me\|\|\(myTeam&&t===myTeam\)\)out\.push\(ids\[i\]\);/.test(IX), '지점장이 자기 팀만 보는 건 있던 명단(hwhoRoster — 대표 · 본부장 말고는 내 팀만) 그대로');
 }
 
+console.log('\n[X812] 🏠 처음엔 내 팀부터 (사장님 말씀 2026-12-10 「응 내 팀부터」 — 상승지점장처럼 전 팀이 보이는 분)');
+{
+  const tm = [{ id: 'me', me: true, nm: '나', tm: '건우TEAM' }, { id: 'u3', nm: '홍판서', tm: '소속 없음' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM' }, { id: 'u2', nm: '홍길순', tm: '미은TEAM' }];
+  const who = (B, role, owner, myTeam) => { B.g.osRole = () => role; B.g.osIsOwner = () => !!owner; B.g.arMyId = () => 'me'; B.g.arTeamOf = id => (id === 'me' ? 't1' : ''); B.g.arTeamName = tid => (tid === 't1' ? myTeam : ''); };
+  const on = h => { const m = h.match(/class="tch on" onclick="amV2T\('([^']*)'\)"/); return m ? (m[1] || '전체') : '(없음)'; };
+  let B = box({ team: tm }); who(B, 'branch_manager', false, '건우TEAM'); B.g.amV2Open(); let h = html(B);
+  B.g.amV2Copy(); const cp = (B.said.filter(x => x[0] === 'copy')[0] || [])[1] || '';
+  is(on(h) === '건우TEAM' && /<h1>☀️ 건우TEAM 아침 점검<\/h1>/.test(h) && (h.match(/class="tch/g) || []).length === 4 && /^\[11\/27\(금\) 건우TEAM 아침 점검\]/.test(cp) && !/홍길순|홍판서/.test(cp),
+    '전 팀이 보이는 지점장(branch_manager) — 열면 내 팀 칩이 켜짐 · 칩은 그대로 다 있음 · 복사도 내 팀 문구 ← ' + on(h));
+  B.g.amV2T(''); B.g.amV2Q('noatt'); B.g.amV2Q('noatt'); h = html(B);
+  is(on(h) === '전체' && /<h1>☀️ 팀 아침 점검<\/h1>/.test(h), '「전체」 를 누르면 전체 — 다시 그려도 내 팀으로 안 돌아감');
+  B.g.amV2Open(); h = html(B);
+  is(on(h) === '건우TEAM', '닫았다 다시 열면 또 내 팀부터');
+  for (const [role, owner, lab] of [['owner', true, '대표(osIsOwner)'], ['admin', false, '관리자'], ['master', false, '마스터']]) {
+    const O = box({ team: tm }); who(O, role, owner, '건우TEAM'); O.g.amV2Open();
+    is(on(html(O)) === '전체', lab + ' — 전체 그대로');
+  }
+  const X = box({ team: tm }); who(X, 'hq', false, '상승지점'); X.g.amV2Open();
+  is(on(html(X)) === '전체', '내 팀이 칩에 없으면(팀원 0명 등) 전체 — 없는 팀을 지어 켜지 않음');
+  const W = box({ team: tm, gb: false }); who(W, 'branch_manager', false, '건우TEAM'); W.g.amV2Open(); const w0 = html(W);
+  W.g.GB.loaded = true; W.g.amV2Q('noatt'); W.g.amV2Q('noatt'); const w1 = html(W);
+  is(on(w0) === '전체' && on(w1) === '건우TEAM', '명단을 다 읽은 뒤(ready) 한 번 정함 — 읽는 중엔 전체 · 읽고 나면 내 팀 ← ' + on(w0) + ' → ' + on(w1));
+}
+
 console.log('\n[6] 지점장 체크리스트 — 실행 체크판 지점장 표 그대로');
 {
   const B = box({ ck: { a3: 1 } }); B.g.amV2Open(); let h = html(B);
