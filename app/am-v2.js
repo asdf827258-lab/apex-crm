@@ -205,7 +205,7 @@
     var c = counts(L), na = L.filter(function (t) { return t.att === false; }), nm = L.filter(function (t) { return t.misN === 0; }), ap = L.filter(function (t) { return t.ap && t.ap.length; });
     var nmOf = function (t) { return String(t.nm || '').replace(/님$/, ''); };
     var out = ['[' + dayLabel() + ' 아침 점검]'];
-    if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? '\n⏰ 출근 전: ' + na.map(nmOf).join(' · ') : ''));
+    if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? '\n⏰ 출근 전 ' + na.length + '명' : ''));   /* 판 X786 · 사장님 말씀 (2026-12-09) 「응 줄여줘」 — ⏰ · 🎯 도 이름 대신 인원수(누군지는 시트 줄에서) */
     /* 🏆 판 X780 — 어제 600클럽 · 30P 넘김(박수) · 못 채움 · 기록 없음 — 읽은 뒤에만 */
     if (C6R.ok) {
       var hit = L.filter(function (t) { return t.c6 && t.c6.y != null && t.c6.y >= t.c6.yg; }).sort(function (a, b) { return b.c6.y - a.c6.y; });
@@ -219,7 +219,7 @@
     if (ap.length) out.push('🤝 오늘 약속: ' + ap.map(function (t) { return nmOf(t) + ' ' + t.ap.length + '곳'; }).join(' · '));
     var pc = L.filter(function (t) { return t.pc; }).sort(function (a, b) { return b.pc - a.pc; });
     if (pc.length) out.push('👥 동행 후보(PC): ' + pc.map(function (t) { return nmOf(t) + ' ' + t.pc + '분'; }).join(' · '));
-    if (nm.length) out.push('🎯 미션 아직 안 연 분: ' + nm.map(nmOf).join(' · '));
+    if (nm.length) out.push('🎯 미션 아직 안 연 분 ' + nm.length + '명');
     var gq = L.filter(function (t) { return t.gp && t.gp.n; }).sort(function (a, b) { return b.gp.n - a.gp.n; });   /* 판 X691 — 팀원 이름 · 분 수만 */
     if (gq.length) out.push('📋 고객 정보 빈칸: ' + gq.map(function (t) { return nmOf(t) + ' ' + t.gp.n + '분'; }).join(' · ') + ' — 고객 창 「고치기」 에서 채워 주세요');
     out.push('');
