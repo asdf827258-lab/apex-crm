@@ -13,7 +13,7 @@
    node daily-one/lint.js <오늘.json>                                                       */
 const fs = require('fs');
 
-const KINDS = ['맛보기', '확신', '정보', '화법', '트렌드'];
+const KINDS = ['공감', '맛보기', '확신', '정보', '화법', '트렌드'];
 const TYPES = ['hook', 'card', 'stat', 'shot', 'list', 'say', 'compare', 'cta'];
 /* reel.html 의 BASE 와 같은 값 — 길이 상한을 미리 셈하려고만 쓴다 (영상 길이는 reel.html 이 정한다) */
 const BASE = { hook: 3.6, card: 4.2, stat: 4.8, shot: 5.6, say: 4.4, compare: 6, cta: 4 };

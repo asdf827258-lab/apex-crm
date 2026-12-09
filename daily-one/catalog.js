@@ -119,10 +119,19 @@ function topics() {
   return out;
 }
 
-/* 맛보기는 새 판을 먼저 (새 소식은 늦으면 소식이 아니다) — 그래서 releases 를 screens 앞에 둔다 */
-function all() { return [].concat(releases(), screens(), decks(), talks(), topics()); }
+/* 공감 — 설계사의 힘든 하루 (사장님 말씀 2026-12-09 「지식전달이 아니라, 정말 설계사의 힘든 부분들을 공유하고 공감할수 있도록해」).
+   목록은 daily-one/hard.json 한 곳 — 하루에 하나: 릴스(그 장면에 공감) + 작은 도구(그 순간에 손에 쥐는 것) */
+function hardships() {
+  const f = path.join(__dirname, 'hard.json');
+  if (!fs.existsSync(f)) return [];
+  return (JSON.parse(fs.readFileSync(f, 'utf8')).list || []).map(h => ({ key: h.key, kind: '공감', title: h.title, sub: h.scene,
+    tool: h.tool, icon: '🫂', source: 'daily-one/hard.json 「' + h.title + '」 — 장면: ' + h.scene }));
+}
 
-module.exports = { all, screens, decks, releases, talks, topics };
+/* 맛보기는 새 판을 먼저 (새 소식은 늦으면 소식이 아니다) — 그래서 releases 를 screens 앞에 둔다 */
+function all() { return [].concat(hardships(), releases(), screens(), decks(), talks(), topics()); }
+
+module.exports = { all, screens, decks, releases, talks, topics, hardships };
 
 if (require.main === module) {
   const list = all();
