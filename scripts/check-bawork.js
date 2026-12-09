@@ -193,11 +193,12 @@ srv.listen(PORT, async () => {
     bkGo('guide');
     const shut = app.querySelectorAll('details:not([open])').length, dn = app.querySelectorAll('details').length;
     if (typeof bkBack === 'function') bkBack(); else { S.panel = ''; render(); }
-    return { drawer, doc: !!document.getElementById('bwkDoc'), more: !!document.getElementById('bwkMore'),
+    return { drawer, rail: !!document.getElementById('bwkRail'), tail: !!(document.getElementById('bwkDoc') || document.getElementById('bwkMore')),
       who: !!document.querySelector('.bwk-whofull input'), gaps: document.querySelectorAll('#bwkGap .bwk-gapl [data-k]').length, gapAll,
       twMax, fold: fold.map((x) => (x.textContent || '').trim().slice(0, 14)), shut, dn };
   });
-  is(!r85.drawer && r85.doc && r85.more, '📚 자료 · 📦 내보내기는 <b>옆 서랍이 아니라</b> 아래로 이어지는 칸 ④ ⑤ (서랍 ' + r85.drawer + ')');
+  /* 판 X788 — 맨 밑 ④ ⑤ 칸도 걷고 「🧰 메뉴」 한 곳으로 */
+  is(!r85.drawer && r85.rail && !r85.tail, '📚 자료 · 📦 내보내기는 <b>옆 서랍도 · 맨 밑 칸도 아니라</b> 「🧰 메뉴」 한 곳 (서랍 ' + r85.drawer + ' · 맨 밑 칸 ' + r85.tail + ')');
   is(r85.who, '고객 정보(소득 · 연금 · 가족) 칸이 <b>처음부터 펴져</b> 있다');
   is(r85.gaps === r85.gapAll && r85.gapAll > 8, '빈 곳을 8개에서 끊지 않고 <b>전부</b> 세운다 — ' + r85.gaps + ' / ' + r85.gapAll);
   is(r85.twMax === 'none', '한눈에 표가 제 안에서 따로 구르지 않는다 — max-height ' + r85.twMax);
@@ -210,15 +211,14 @@ srv.listen(PORT, async () => {
   const g0 = await pk.evaluate(() => { localStorage.clear(); window.confirm = () => true; S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
     const gd = document.getElementById('bwkGuide'), rl = document.getElementById('bwkRail'), mn = document.querySelector('.bwk-main');
     const box = (e) => e ? e.getBoundingClientRect() : { x: 0, y: 9999, height: 0 };
-    const tailN = document.querySelectorAll('#bwkDoc .bwk-sg button, #bwkMore .bwk-sg button').length;
     return { gx: box(gd).x, mx: box(mn).x, gy: box(gd).y, ry: box(rl).y, steps: document.querySelectorAll('#bwkGuide li').length,
-      now: ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), railN: document.querySelectorAll('#bwkRail button').length, tailN,
-      tail: getComputedStyle(document.getElementById('bwkDoc')).display, start: document.querySelectorAll('.bwk-start button').length };
+      now: ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), railN: document.querySelectorAll('#bwkRail button').length,
+      tail: !!(document.getElementById('bwkDoc') || document.getElementById('bwkMore')), start: document.querySelectorAll('.bwk-start button').length };
   });
   is(g0.gx > g0.mx && g0.gy < 160, '계약 0건 · 컴퓨터 — 「🧭 이렇게 쓰세요」 가 <b>처음 화면 오른쪽 맨 위</b>에 선다 (x ' + Math.round(g0.gx) + ' · y ' + Math.round(g0.gy) + ')');
   is(g0.steps === 5 && /지금 보험/.test(g0.now), '다섯 걸음 · 「지금 할 일」 = ① 지금 보험 넣기 — ' + g0.now);
-  is(g0.railN === g0.tailN && g0.railN >= 18 && g0.ry < 900, '「🧰 여기서 쓸 수 있는 것」 이 첫 화면 안에서 시작하고 ④ ⑤ 칸 단추를 <b>전부</b> 담는다 — ' + g0.railN + ' / ' + g0.tailN + ' · y ' + Math.round(g0.ry));
-  is(g0.tail === 'none' && g0.start === 3, '컴퓨터에서는 같은 단추를 아래 ④ ⑤ 에 또 세우지 않는다 · 처음 할 일 셋은 그대로');
+  is(g0.railN >= 20 && g0.ry < 900, '「🧰 메뉴」 가 첫 화면 안에서 시작하고 단추를 <b>전부</b> 담는다 — ' + g0.railN + '가지 · y ' + Math.round(g0.ry));
+  is(!g0.tail && g0.start === 3, '같은 단추를 맨 밑 ④ ⑤ 에 또 세우지 않는다(판 X788 걷음) · 처음 할 일 셋은 그대로');
   const g1 = await pk.evaluate(async () => { doSample(); window.scrollTo(0, 0);
     const now = ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), done = document.querySelectorAll('#bwkGuide li.done').length;
     const res = !!document.querySelector('.bwk-side #bwkRes');
@@ -227,7 +227,7 @@ srv.listen(PORT, async () => {
     const dk = getComputedStyle(document.querySelector('.bwk-dock')).display;
     const b = document.querySelector('.bar'), m = document.getElementById('bwkRail_doc');
     return { now, done, res, dk, bar: b ? Math.round(b.getBoundingClientRect().height) : 0, sm: m ? parseFloat(getComputedStyle(m).scrollMarginTop) : 0,
-      smT: parseFloat(getComputedStyle(document.getElementById('bwkMore')).scrollMarginTop) };
+      smT: parseFloat(getComputedStyle(document.getElementById('bwkRail')).scrollMarginTop) };
   });
   is(/보여/.test(g1.now) && g1.done >= 2 && g1.res, '견본 고객 — 넣고 고른 걸음은 ✓, 「지금 할 일」 = ⑤ 고객에게 보여 드리기 · 결과 칸도 오른쪽 줄에 — ' + g1.now + ' · ✓' + g1.done);
   is(g1.dk === 'flex', '내려서 결과 칸이 위로 지나가면 <b>아래에 결과 한 줄</b>이 붙는다 (' + g1.dk + ')');
@@ -235,10 +235,37 @@ srv.listen(PORT, async () => {
   await pk.close();
   const g2 = await pp.evaluate(() => { localStorage.clear(); S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
     return { gy: Math.round(document.getElementById('bwkGuide').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
-      rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: getComputedStyle(document.getElementById('bwkDoc')).display,
+      ry: Math.round(document.getElementById('bwkRail').getBoundingClientRect().y),
+      rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: !!document.getElementById('bwkDoc'),
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(g2.gy < g2.wy && g2.rail === 'none' && g2.tail !== 'none' && g2.sw <= g2.cw + 1, '폰 — 🧭 는 맨 위 · 단추 전부는 아래 ④ ⑤ 칸이 맡는다 · 옆으로 안 밀린다');
+  is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
+
+  head('[8-7] 🧰 메뉴 한 판 — 한눈에 · 맨 위 (판 X788 · 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 … 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」)');
+  /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 칸을 두 줄(예전 큰 칸)로 돌리거나 · 맨 밑 ④ ⑤ 를 되살리면 아래 줄이 웁니다 */
+  const pl = await mk({ width: 1280, height: 800 });
+  const m1 = await pl.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
+    const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), gd = document.getElementById('bwkGuide').getBoundingClientRect();
+    const res = document.getElementById('bwkRes').getBoundingClientRect(), mn = document.querySelector('.bwk-main').getBoundingClientRect();
+    const btn = [].slice.call(rl.querySelectorAll('button')), out = btn.filter((b) => { const q = b.getBoundingClientRect(); return q.bottom > innerHeight || q.top < 0; });
+    const heads = [].map.call(rl.querySelectorAll('.bwk-rth'), (x) => x.textContent.trim());
+    const calls = btn.map((b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, ''));
+    const cols = getComputedStyle(rl.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
+    return { x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), bot: Math.round(r.bottom), vh: innerHeight, n: btn.length, out: out.length,
+      above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
+      brain: /bapd:brain/.test(calls[0] || '') && /bapd:sum/.test(calls[1] || '') && /bapd:kakao/.test(calls[2] || '') };
+  });
+  is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
+  is(m1.n >= 20 && m1.out === 0 && m1.bot <= m1.vh, '단추 ' + m1.n + '가지가 <b>첫 화면 안에 전부</b> 보인다 — 밖으로 나간 것 ' + m1.out + ' · 메뉴 끝 ' + m1.bot + ' / ' + m1.vh);
+  is(m1.cols === 3 && m1.heads.length === 5, '작은 칸 세 개씩 · 묶음 다섯(' + m1.heads.join(' / ') + ')');
+  is(m1.brain && m1.dup.length === 0, '맨 앞은 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 · 같은 부름 두 번 0 ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
+  await pl.close();
+  const m2 = await pp.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
+    const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), wy = document.querySelector('.bwk-who').getBoundingClientRect().top;
+    return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+  });
+  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 3 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 세 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
 
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));

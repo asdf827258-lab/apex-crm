@@ -195,8 +195,6 @@
       /* 판 X773 — 고객 정보 칸(whoHtml)이 늘 펴져 있으니 이름 · 나이 · 성별을 여기 <b>또</b> 세우지 않습니다(한 화면에 같은 칸 두 벌) */
       '<span class="lg">🧑 ' + (w.name ? E(w.name) + ' 님' : '고객') + (w.age ? ' <small>' + E(w.age) + '세</small>' : '') + '</span>' +
       '<span class="sp"></span>' +
-      '<button class="bwk-tb" onclick="bwkSheet(\'doc\')">📚 자료 ↓</button>' +
-      '<button class="bwk-tb" onclick="bwkSheet(\'more\')">📦 내보내기 · 저장 ↓</button>' +
       '</div>';
     h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 */
     void f; void WHO_OPEN;
@@ -227,7 +225,7 @@
     if (!S.before.length && !S.after.length) {
       setTimeout(bwkDockWatch, 0);
       return '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine() + emptyHtml() + '</div>' +
-        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div>' + docHtml() + moreHtml() + '</div>';
+        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div></div>';   /* 판 X788 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
     }
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
@@ -252,12 +250,12 @@
     /* ③ 빈 곳 */
     h += '<section class="bwk-card" id="bwkGap"><div class="hd"><h3><span class="no">3</span>빈 곳 — 바꾼 뒤에도 모자란 담보</h3>' +
       '<span class="r"><button class="bwk-b" onclick="bkGo(\'fit\')">📋 자동 보장분석 자세히</button></span></div>' + gapBox(C) + '</section>';
-    h += '</div><aside class="bwk-side">' + guideHtml() + resultCard(C) + railTools() + '</aside></div>';
+    /* 판 X788 — 계약을 넣고 나면 🧰 메뉴가 오른쪽 <b>맨 위</b>(첫 화면 안에 다 보이게) → 🧭 → 결과.
+       처음(계약 0건)에는 🧭 이 맨 위 — 무엇부터 할지가 먼저입니다. 결과는 내려가면 아래 띠(bwk-dock)가 따라옵니다 */
+    h += '</div><aside class="bwk-side">' + railTools() + guideHtml() + resultCard(C) + '</aside></div>';
     /* 아래 — 전·후 한눈에 표 (ba-mok.js · 숫자 칸은 오른쪽과 겹치므로 접습니다) */
     if (typeof g.bmkCmpHtml === 'function') h += '<div class="bwk-cmpw">' + g.bmkCmpHtml(false, true) + '</div>';
-    /* ④ 📚 자료 · ⑤ 📦 내보내기 · 저장 · 화면 — 서랍이 아니라 아래로 이어지는 칸 (판 X773)
-       판 X781 — 컴퓨터에서는 같은 단추가 오른쪽 「🧰 여기서 쓸 수 있는 것」 에 서므로 이 두 칸은 좁은 화면(폰 · 태블릿)에서만 보입니다 */
-    h += docHtml() + moreHtml();
+    /* 판 X773 의 ④ 📚 자료 · ⑤ 📦 내보내기 칸은 판 X788 에서 걷었습니다 — 같은 단추가 「🧰 메뉴」 한 곳에 있습니다 */
     /* 폰 — 손가락 닿는 곳에 결과 한 줄 + 보여주기 */
     var d = P.monD;
     h += '<div class="bwk-dock"><div class="v"><span>월 보험료</span><b>' + g.fee(P.monB) + '<i class="to">' + g.fee(P.monA) + '</i></b>' +
@@ -267,47 +265,39 @@
     return h + '</div>';
   }
 
-  /* ── 📚 자료 · ⋯ 더보기 — 예전 단추 띠 셋이 여기 모입니다 (지운 것 없음) ── */
-  function it(ic, t, d, fn) { return '<button onclick="bwkClose();' + fn + '"><span class="ic">' + ic + '</span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</button>'; }
-  /* 판 X781 — 단추 목록은 <b>여기 한 곳</b>. ④ ⑤ 칸(좁은 화면)과 오른쪽 「🧰 여기서 쓸 수 있는 것」(컴퓨터)이 같은 목록을 그립니다 (5번) */
+  /* 판 X781 — 단추 목록은 <b>여기 한 곳</b>. 오른쪽 「🧰 메뉴」 가 이 목록을 그립니다 (5번)
+     🧹 판 X788 — 사장님 말씀 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 도와줘
+        어디있는지 찾기가 어려워, 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」
+     → 맨 밑 ④ 📚 상담 자료 · ⑤ 📦 내보내기 · 저장 · 화면 두 칸을 걷고(같은 단추가 오른쪽과 두 곳에 있었음),
+       오른쪽 위(좁은 화면에서는 맨 위) 「🧰 메뉴」 한 판에 다섯 묶음 · 작은 칸으로 <b>한눈에</b> 모읍니다.
+       묶음 = 하는 일 — 🧠 두뇌 · 요약 / 📚 상담 자료 / 📤 내보내기 / 💾 저장 / 🔧 손보기 · 화면. 지운 기능 없음.
+     줄 = [그림, 이름, 하는 일, 부름, 칸에 쓰는 짧은 이름] — 긴 이름 · 하는 일은 칸 위에 손을 올리면 뜹니다(title) */
   function tools() {
-    var doc = (g.BK_SHELF || []).map(function (x) { return [x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')']; }).concat([
-      ['📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')'],
+    var doc = (g.BK_SHELF || []).map(function (x) { return [x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')', E(String(x.t).replace(/^윤시현의 /, ''))]; }).concat([
+      ['📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')', '읽은 값 표'],
       ['💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')']]);
     return [
-      { k: 'doc', h: '📚 상담 자료', items: doc },
-      { k: 'out', h: '내보내기', items: [
-        ['📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)'],
-        ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)'],
-        ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')'],
-        ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()']] },
-      /* 판 X787 — 보장분석 도구는 세 칸만: 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 (app/ba-pd.js) */
+      /* 보장분석 도구는 세 칸만: 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 (판 X787 · app/ba-pd.js) */
       { k: 'deep', h: '🧠 두뇌 · 요약', items: [
-        ['🧠', '윤시현의 두뇌 · 상담 방향', '팩트파인딩을 넣으면 방향 한 줄', 'baParentSub(\'bapd:brain\')'],
-        ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')'],
-        ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')'],
-        ['✏️', '담보 한 칸씩 고치기 · 보험료 · 표준표', '예전 「③ 바꿀 것」 걸음', 'bwkPro(3)'],
-        ['💊', '숨은 보험금 · 자동 보장분석 칸', '예전 「② 지금 보험」 걸음', 'bwkPro(2)']] },
-      { k: 'save', h: '저장 · 불러오기', items: [
+        ['🧠', '윤시현의 두뇌 · 상담 방향', '팩트파인딩을 넣으면 방향 한 줄', 'baParentSub(\'bapd:brain\')', '두뇌 · 상담 방향'],
+        ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')', '제안서 요약'],
+        ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')', '카톡 요약']] },
+      { k: 'doc', h: '📚 상담 자료', items: doc },
+      { k: 'out', h: '📤 내보내기', items: [
+        ['📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)', '엑셀'],
+        ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
+        ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
+        ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
+      { k: 'save', h: '💾 저장 · 불러오기', items: [
         ['💾', '파일로 저장', '이 기기에 .json', 'doSave()'],
         ['📂', '불러오기', '저장해 둔 .json', 'document.getElementById(\'loadFile\').click()'],
         ['👀', '예시 채우기', '견본 고객으로 덮어씁니다', 'doSample()'],
         ['🧹', '전부 지우기', '되돌릴 수 없습니다', 'doReset()']] },
-      { k: 'view', h: '화면', items: [
-        typeof g.bmkThemeToggle === 'function' ? ['🎨', '테마 바꾸기', '지금 ' + (g.bmkTheme() === 'mok' ? '목각 → 돈의길' : '돈의길 → 목각'), 'bmkThemeToggle()'] : null,
-        ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')']].filter(Boolean) }];
-  }
-  function itA(x) { return it(x[0], x[1], x[2], x[3]); }
-  function docHtml() {
-    return '<section class="bwk-card bwk-tail" id="bwkDoc"><div class="hd"><h3><span class="no">4</span>📚 상담 자료</h3></div>' +
-      '<p class="hint">상담 중에 펴 보는 것 — 누르면 이 화면 자리에 서고, 「← 만들기로 돌아가기」 로 옵니다.</p><div class="bwk-sg">' +
-        tools()[0].items.map(itA).join('') + '</div></section>';
-  }
-  function moreHtml() {
-    var G = tools();
-    return '<section class="bwk-card bwk-tail" id="bwkMore"><div class="hd"><h3><span class="no">5</span>📦 내보내기 · 저장 · 화면</h3></div>' +
-      G.slice(1).map(function (gp) { return '<div class="bwk-sgh">' + gp.h + '</div><div class="bwk-sg">' + gp.items.map(itA).join('') + '</div>'; }).join('') +
-      '</section>';
+      { k: 'view', h: '🔧 손보기 · 화면', items: [
+        ['✏️', '담보 한 칸씩 고치기 · 보험료 · 표준표', '예전 「③ 바꿀 것」 걸음', 'bwkPro(3)', '담보 고치기'],
+        ['💊', '숨은 보험금 · 자동 보장분석 칸', '예전 「② 지금 보험」 걸음', 'bwkPro(2)', '숨은 보험금'],
+        typeof g.bmkThemeToggle === 'function' ? ['🎨', '테마 바꾸기', '지금 ' + (g.bmkTheme() === 'mok' ? '목각 → 돈의길' : '돈의길 → 목각'), 'bmkThemeToggle()', '테마'] : null,
+        ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
   }
 
   /* ── 오른쪽 줄 ① 🧭 이렇게 쓰세요 — 지금 어디까지 했는지 보고 「지금 할 일」 을 하나 짚습니다 ──
@@ -329,13 +319,12 @@
       st(5, '고객에게 보여 드리기', '한 장씩 넘기는 보고서 → 엑셀 · 종이 · 카톡으로 남기기', false, 'go(\'show\')') +
       '</ol><p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 적으면 경제활동 그래프가 섭니다.</p></section>';
   }
-  /* ── 오른쪽 줄 ② 🧰 여기서 쓸 수 있는 것 — 전부(접지 않음) ── */
+  /* ── 오른쪽 줄 ② 🧰 메뉴 — 전부 한 판(접지 않음) · 판 X788 작은 칸 세 줄씩 ── */
   function railTools() {
-    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 여기서 쓸 수 있는 것 <small>전부 — 누르면 바로 열립니다</small></div>' +
+    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>전부 여기 한 곳 — 누르면 바로 열립니다</small></div>' +
       tools().map(function (gp) {
         return '<div class="bwk-rth" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg">' + gp.items.map(function (x) {
-          return '<button onclick="bwkClose();' + x[3] + '"' + (x[2] ? ' title="' + x[2] + '"' : '') + '><span class="ic">' + x[0] + '</span><b>' + x[1] + '</b>' +
-            (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'; }).join('') + '</section>';
+          return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b></button>'; }).join('') + '</div>'; }).join('') + '</section>';
   }
   /* 그 자리로 부드럽게 — 위 도구 띠(붙박이) 밑으로 섭니다(scroll-margin-top) */
   function bwkTo(id) { var e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -355,8 +344,7 @@
   /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
   function bwkSheet(kind) {
     bwkClose();
-    var r = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');
-    var e = (r && r.offsetParent !== null) ? r : document.getElementById(kind === 'doc' ? 'bwkDoc' : 'bwkMore');   /* 판 X781 — 컴퓨터는 오른쪽 줄 */
+    var e = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');   /* 판 X788 — 어느 화면이든 🧰 메뉴의 그 묶음 */
     if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function bwkClose() { var x = document.getElementById('bwkSh'); if (x) x.remove(); }
@@ -440,7 +428,6 @@
     '.bwk-cmpw{margin-top:4px}',
     '.bwk-cmpw .bmk-p{white-space:nowrap}',
     '.bwk-cmpw .bmk-tw{max-height:none!important}',   /* 판 X773 — 표가 제 안에서 따로 구르지 않게 */
-    '.bwk-tail{margin-top:14px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-tail .bwk-sg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.bwk-tail .bwk-sgh:first-of-type{margin-top:10px}',
     '.bwk-dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:800;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--e-line,#E5E8EB);box-shadow:0 -4px 16px rgba(0,0,0,.06)}',
     '.bwk-dock .v{flex:1;min-width:0}.bwk-dock .v span{display:block;font-size:11px;color:var(--e-sub,#4E5968);font-weight:700}.bwk-dock .v b{font-size:14px;color:var(--e-ink,#191F28);white-space:nowrap}',
     '.bwk-dock .v i.to{font-style:normal}.bwk-dock .v i.to::before{content:"→";margin:0 4px;color:var(--e-mute,#6B7684)}',
@@ -460,17 +447,17 @@
     '.bwk-gd em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--e-ora,#1A56DB);color:#fff}.bwk-gd em.o{background:#F2F4F6;color:var(--e-sub,#4E5968)}',
     '.bwk-gd li.now button{border:2px solid var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}.bwk-gd li.now .n{background:var(--e-ora,#1A56DB);color:#fff}',
     '.bwk-gd li.done .n{background:var(--bk-ok);color:#fff}.bwk-gd li.done .n::before{content:"✓"}.bwk-gd li.done .tx b{color:var(--e-sub,#4E5968)}',
+    '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X788 — 끝낸 걸음은 한 줄 */
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
     '.bwk-gdn{margin:10px 2px 0;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.5}',
-    /* 판 X781 — 오른쪽 줄 🧰 여기서 쓸 수 있는 것 */
-    '.bwk-rth{font-size:12.5px;font-weight:800;color:var(--e-sub,#4E5968);margin:12px 0 6px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
-    '.bwk-rtg{display:grid;grid-template-columns:1fr 1fr;gap:6px}',
-    '.bwk-rtg button{appearance:none;text-align:left;min-height:48px;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;padding:7px 8px 7px 34px;position:relative;color:var(--e-ink,#191F28);min-width:0}',
-    '.bwk-rtg button:hover{border-color:var(--e-ora,#1A56DB)}',
-    '.bwk-rtg .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:17px}',
-    '.bwk-rtg b{display:block;font-size:13px;line-height:1.3;word-break:keep-all}.bwk-rtg small{display:block;font-size:11px;color:var(--e-sub,#4E5968);line-height:1.35;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    /* 컴퓨터 — 같은 단추가 오른쪽에 서므로 아래 ④ ⑤ 칸 · 위 「↓」 단추는 걷습니다 */
-    '@media (min-width:1081px){.bwk-tail,.bwk-who .bwk-tb{display:none!important}}',
+    /* 판 X781 → X788 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
+    '.bwk-rth{font-size:12px;font-weight:800;color:var(--e-sub,#4E5968);margin:10px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
+    '.bwk-rtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}',
+    '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
+    '.bwk-rtg button:hover{border-color:var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}',
+    '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
+    '.bwk-rtg b{display:block;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all}',
+    '#bwkRail_deep+.bwk-rtg button{border-color:#C9DAF8;background:var(--e-tint,#EBF3FF)}',   /* 제일 자주 쓰는 세 칸 */
     '.bwk-hero{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:26px 24px}',
     '.bwk-hero h2{margin:0 0 12px;font-size:22px;color:var(--e-ink,#191F28)}.bwk-hero h2 small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:600;margin-left:8px}',
     '.bwk-flow{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0 0 16px}',
@@ -493,11 +480,14 @@
     '.bwk-sg button:hover{border-color:var(--e-ora,#1A56DB)}',
     '.bwk-sg .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px}.bwk-sg b{display:block;font-size:15px}.bwk-sg small{display:block;font-size:12px;color:var(--e-sub,#4E5968);margin-top:1px}',
     /* 좁은 화면 — 🧭 는 맨 위, 결과는 할 일 아래, 🧰 는 아래 ④ ⑤ 칸이 맡습니다 */
-    '@media (max-width:1080px){.bwk-grid{grid-template-columns:minmax(0,1fr);gap:0}.bwk-side{display:contents}.bwk-gd{order:-1;margin-bottom:14px}.bwk-rt{display:none}.bwk-res{margin-bottom:14px}}',
+    /* 판 X788 — 좁은 화면(노트북에서 본 앱 안 · 태블릿 · 폰)도 🧰 메뉴가 🧭 바로 아래 <b>맨 위</b>에 섭니다(맨 밑 ④ ⑤ 대신) */
+    '@media (max-width:1080px){.bwk-grid{grid-template-columns:minmax(0,1fr);gap:0}.bwk-side{display:contents}.bwk-gd,.bwk-rt{order:-1;margin-bottom:14px}.bwk-res{margin-bottom:14px}}',
+    '@media (min-width:641px) and (max-width:1080px){.bwk-rtg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}',
     '@media (max-width:640px){',
     ' .bwk-who{padding:10px 12px;gap:8px}.bwk-who .lg{flex:1 1 100%}.bwk-who .sp{display:none}',
     ' .bwk-f[style*="120px"]{flex:1 1 120px}',
     ' .bwk-tb{flex:1 1 40%;white-space:nowrap}.bwk-lnk{flex:1 1 100%;text-align:left}',
+    ' .bwk-rtg button{min-height:44px;padding:4px 5px;gap:4px}.bwk-rtg b{font-size:12px}',   /* 폰도 세 칸씩 — 메뉴가 첫 화면을 다 덮지 않게 */
     ' .bwk-card{padding:14px 12px}.bwk-card .hd .r{margin-left:0;width:100%}.bwk-card .hd .r .bwk-b{flex:1}',
     ' .bwk-row{grid-template-columns:minmax(0,1fr) auto;padding:10px}',
     ' .bwk-row .bwk-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}',
@@ -508,7 +498,7 @@
     ' .bwk{padding-bottom:84px}',
     ' .bwk-dock{display:flex}',
     '}',
-    '@media print{.bwk-tail,.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
+    '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
   ].join('\n');
   function bwkCssOn() {
     if (document.getElementById('bwkCss')) return;
