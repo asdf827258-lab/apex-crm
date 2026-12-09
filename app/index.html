@@ -22669,6 +22669,14 @@ function exitBa(){
   $('baScreen').classList.remove('on');
   go('home');
 }
+/* 판 X796 — 전·후 만들기 안 🧰 메뉴에서 본 앱의 다른 화면(📸 비대면 상담자료 …)으로 갈 때.
+   틀(baFrame)은 그대로 두므로 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 */
+function baGoOut(tab){
+  if(typeof baSubClose==='function')baSubClose();
+  var sc=$('baScreen'); if(sc)sc.classList.remove('on');
+  go(tab);
+  toast('「보장분석 전·후 만들기」 로 돌아오시면 적어 두신 그대로 있습니다',3500);
+}
 function openBa(){
   /* 고객을 보던 중이면 <b>그 고객 자료</b>를 들고 연다 */
   try{ if(typeof OSC!=='undefined'&&OSC.current){BA.cid=OSC.current.id;BA.name=(OSC.current.name_masked||'');} }catch(e){}

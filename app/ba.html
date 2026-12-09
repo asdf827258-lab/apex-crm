@@ -3161,7 +3161,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
         <button data-idle="1" class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
         <button data-idle="1" class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
         <button data-idle="1" class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
-        <button data-idle="1" class="btn g" onclick="frImage()" title="요약 한 장을 그림으로 — 카톡에 바로">💬 요약 한 장 이미지 (카톡)</button>
+        <button data-idle="1" class="btn g" onclick="btkOpen()" title="보낼 글 + 한 장 그림 — 보험이 어떻게 바뀌나 (판 X796)">💬 카톡 정리 (글 + 그림)</button>
       </div>
     </div>
     <div class="bg">
@@ -3239,7 +3239,10 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-one.js?v=1"></script>
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=1"></script>
-<script src="ba-work.js?v=2"></script>
+<script src="ba-cut.js?v=1"></script>
+<script src="ba-talk.js?v=1"></script>
+<script src="ba-lite.js?v=1"></script>
+<script src="ba-work.js?v=3"></script>
 <script src="ba-flat.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
@@ -3555,7 +3558,9 @@ function load(){
   }catch(e){}
   return blank();
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+/* 판 X796 — 고친 때(S._at)를 같이 담습니다. 바깥(고객 365일)이 더 옛 자료를 내려 보내도
+   이 기기에서 그 뒤에 고친 것이 <b>덮이지 않게</b> 견주는 자입니다 (baLoadFromHost) */
+function save(){try{if(S)S._at=Date.now();localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function nid(){return 'p'+(++uid)+'_'+Math.floor(Math.random()*10000);}
 function esc(s){return (''+(s===null||s===undefined?'':s)).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -3958,6 +3963,13 @@ function go(m){
   S.mode=m;save();render();window.scrollTo(0,0);
 }
 /* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X787) */
+/* 판 X796 — 본 앱의 다른 화면(📸 비대면 상담자료 등)으로. 전·후 틀은 그대로 두고 나가므로
+   메뉴의 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
+function baParentGo(t){
+  save();
+  try{ if(parent&&parent!==window&&typeof parent.baGoOut==='function'){parent.baGoOut(t);return;} }catch(e){}
+  window.open('index.html#'+t,'_blank');   /* 혼자 열었을 때 — 이 화면은 그대로 두고 새 탭 */
+}
 function baParentSub(t){
   try{ if(parent&&parent!==window&&typeof parent.baSubOpen==='function'){parent.baSubOpen(t);return;} }catch(e){}
   location.href='index.html#'+t;   /* 혼자 열었을 때 */
@@ -4922,13 +4934,16 @@ function kbApply(K,fname){
    ★ fold = <b>갈래</b>(큰 묶음) · job = <b>하는 일</b>. 눈썹글은 그 둘을 이어 붙입니다.
      여기 한 곳에만 적습니다 — 화면·말풍선·점검이 전부 이 표를 봅니다 (5번).       */
 var BK_SHELF=[
-  {k:'brain',ic:'🧠',t:'윤시현의 두뇌 · 말하기',fold:'말하기',   /* 판 X787 — 「· 상담 방향」(팩트파인딩 → 방향, ba-pd.js)과 이름이 겹쳐 하는 일을 붙임 */job:'고객을 이해시키는 말',
+  /* 판 X796 — 사장님 말씀 「윤시현의 두뇌 상담방향 이거 하나로 … 나머지는 모두 지우고」 → 말하기 · 연령대별 기준은
+     <b>off</b> — 메뉴 · 선반 단추에서 걷습니다(그 내용은 🧠 상담 방향 도우미가 나이 · 직업 · 니즈로 맡음 · ba-pd.js).
+     패널 코드는 되돌림용으로 남깁니다 — bkGo('brain') · bkGo('age') 는 그대로 열립니다. */
+  {k:'brain',off:1,ic:'🧠',t:'윤시현의 두뇌 · 말하기',fold:'말하기',   /* 판 X787 — 「· 상담 방향」(팩트파인딩 → 방향, ba-pd.js)과 이름이 겹쳐 하는 일을 붙임 */job:'고객을 이해시키는 말',
    cls:'bk-brain',sub:'고객을 이해시키는 말',me:'어려운 말을 고객 말로 바꿔 드려요'},
   {k:'fit',  ic:'📋',t:'자동 보장분석',fold:'진단',  job:'무엇이 비어 있나',
    cls:'bk-fit',  sub:'이 고객에게 무엇이 비나',me:'적어 주신 것만 보고 빈 곳을 짚어 드려요'},
   {k:'study',ic:'🎓',t:'보장분석 기준',fold:'근거',  job:'숫자의 출처',
    cls:'bk-std', sub:'이 도구가 무엇을 근거로 셈하나',me:'이 도구가 어디서 온 숫자로 셈하는지 보여 드려요'},
-  {k:'age',  ic:'👥',t:'연령대별 기준',fold:'순서',  job:'나이마다 급한 것',
+  {k:'age',off:1,ic:'👥',t:'연령대별 기준',fold:'순서',  job:'나이마다 급한 것',
    cls:'bk-age', sub:'나이마다 급한 것이 다릅니다',me:'연령대마다 먼저 채울 것을 알려 드려요'},
   {k:'dict', ic:'📗',t:'담보 사전',    fold:'범위',  job:'약관이 보는 곳',
    cls:'bk-dict',sub:'약관에서 보는 범위',me:'담보 하나가 어디까지 보는지 찾아 드려요'},
@@ -5040,17 +5055,18 @@ function bmTalk(){
   if(e&&x) e.innerHTML=bmFace()+'<div class="bm-b"><span class="bm-n">'+
     '지금은 <b>'+x.ic+' '+esc(x.t)+'</b> 를 펴 보시면 좋습니다</span>'+
     '<span class="bm-x"><i>왜 →</i> '+esc(x.sub)+
-      '<span class="bm-w">'+BK_SHELF.length+'가지가 모두 저 줄에 나와 있습니다 — 숨긴 것이 없습니다</span></span></div>';
+      '<span class="bm-w">'+bkShelfOn().length+'가지가 모두 저 줄에 나와 있습니다 — 숨긴 것이 없습니다</span></span></div>';
 }
 /* 도구 띠 높이를 재어 --barh 에 적는다 — 붙박이 제목이 그 밑에 붙도록 */
 function bkBarH(){try{var b=document.querySelector('.bar');
   document.documentElement.style.setProperty('--barh',(b?Math.round(b.getBoundingClientRect().height):0)+'px');}catch(e){}}
 try{window.addEventListener('resize',bkBarH);}catch(e){}
 /* 위 큰 단추 · 아래 띠 단추 — 둘 다 이 표에서 나옵니다 */
-function bkShelfBtns(){return BK_SHELF.map(function(x){
+function bkShelfOn(){return BK_SHELF.filter(function(x){return !x.off;});}   /* 판 X796 — 걷은 칸(off)은 단추를 안 세움 */
+function bkShelfBtns(){return bkShelfOn().map(function(x){
   return '<button class="btn n" onclick="bkGo(\''+x.k+'\');go(\'edit\')" title="'+esc(x.sub)+'">'+
     x.ic+' '+esc(x.t)+'</button>';}).join('');}
-function bkMiniBtns(){return BK_SHELF.map(function(x){
+function bkMiniBtns(){return bkShelfOn().map(function(x){
   return '<button class="mini'+(S.panel===x.k?' on':'')+'" onclick="bkGo(\''+x.k+'\')">'+
     x.ic+' '+esc(x.t)+'</button>';}).join('');}
 function bkShelfFill(){var e=document.getElementById('bkShelfBtns');if(e)e.innerHTML=bkShelfBtns();}
@@ -9265,7 +9281,8 @@ function showHtml(){
     '<button class="mini'+(S.view==='full'?' on':'')+'" onclick="setView(\'full\')">🔍 전체 담보 비교</button>'+
     '<button class="mini'+(S.view==='senior'?' on':'')+'" onclick="setView(\'senior\')">👵 시니어 간소화</button>'+
     /* 판 X429 — 새로 생기는 담보만 질문 → 쉽게 말하면 → 그래서 필요합니다 로 (app/ba-ask.js) */
-    (typeof baqOpen==='function'?'<button class="mini go" onclick="baqOpen()">🙂 심플 — 질문으로 보기</button>':'')+
+    /* 판 X796 — 「질문으로 보기는 PPT 간소화 버전」 → 🎞 간단 PPT (app/ba-lite.js · 예전 baqOpen 은 되돌림용으로 남김) */
+    (typeof bltOpen==='function'?'<button class="mini go" onclick="bltOpen()">🎞 간단 PPT — 핵심만</button>':'')+
     '<span class="ch">'+(S.view==='senior'?'적힌 담보만 큰 글씨로 — 어르신·자녀 설명용':'표준 담보 전부 — 설계사·꼼꼼한 고객용')+'</span></div>';
   h+='<div class="noprint showctl">'+
     '<span class="cl">보는 방식</span>'+
@@ -9416,7 +9433,7 @@ function showHtml(){
     '<span class="prgh">🖨 인쇄 · 보내기</span>'+
     '<button class="btn g" onclick="baPrintLand()" title="발표 화면을 가로 16:9 로 한 쪽에 한 장">🖨 전·후 비교 — 가로로 인쇄 (화면 그대로 한 장씩)</button>'+
     '<button class="btn g" onclick="frPrint()" title="A4 세로 여러 쪽 · 테두리 · 고객께 드리는 것">📄 최종 보고서 인쇄 — A4 책자 (고객께 드리는 것)</button>'+
-    '<button class="btn g" onclick="frImage()">💬 카톡으로 보낼 요약 그림 1장</button>'+   /* 판 X348 */
+    '<button class="btn g" onclick="btkOpen()">💬 카톡 정리 — 보낼 글 + 한 장 그림</button>'+   /* 판 X348 → 판 X796 */
     '<button class="btn" onclick="baAllPrint(1)">🖨 모든 담보 표 — A4 한 장에</button>'+
     '<button class="btn" onclick="baAllPrint(2)">🖨 모든 담보 표 — 크게 두 장 (이어 붙이기)</button>'+
     '<button class="btn" onclick="baPrint(\'doc\')">🖨 설명글까지 전부 — 세로 문서</button>'+
@@ -11415,16 +11432,24 @@ function baSaveToClient(){
          end:baEndOf(),
          cov:(function(){var n=0,k;for(k in C.a)n++;return n;})()}});
 }
-function baLoadFromHost(st){
+function baLoadFromHost(st,cid){
   if(!st)return;
-  try{ S=migrate(st); save(); render(); toast('고객 365일에서 불러왔습니다'); }
+  /* 판 X796 — 사장님 말씀 「계속 연결이 끊기는데 안 끊기도록 페이지 불러오면 우선 저장해 새로 업데이트할때까지」.
+     화면을 다시 열 때마다 서버에 담아 둔 <b>예전 판</b>이 이 기기에서 고치던 것을 덮었습니다.
+     같은 고객이고 이 기기 쪽이 <b>더 나중에</b> 고친 것이면 그대로 둡니다 — 「💾 고객 365일에 담기」 로 새로 담을 때까지. */
+  try{
+    if(cid&&S&&S._cid===String(cid)&&(S.before.length||S.after.length)&&(+S._at||0)>(+st._at||0)){
+      render(); toast('이 기기에서 더 나중에 고친 자료를 그대로 띄웠습니다 — 「💾 고객 365일에 담기」 로 새로 담으세요',5000); return;
+    }
+  }catch(eK){}
+  try{ S=migrate(st); if(cid)S._cid=String(cid); save(); render(); toast('고객 365일에서 불러왔습니다'); }
   catch(e){ toast('불러오지 못했습니다 — '+((e&&e.message)||'')); }
 }
 window.addEventListener('message',function(e){
   var d=e&&e.data; if(!d||!d.type)return;
   if(d.type==='apexBaHello'){
     HOST.ready=true;HOST.client=d.client||'';HOST.name=d.name||'';
-    if(d.state)baLoadFromHost(d.state);
+    if(d.state)baLoadFromHost(d.state,d.client||'');
     render();
     return;
   }
