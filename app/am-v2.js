@@ -228,7 +228,7 @@
     var nmOf = function (t) { return String(t.nm || '').replace(/님$/, ''); };
     var out = [];
     if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? ' · ⏰ 출근 전 ' + na.length + '명' : ''));   /* 판 X786 · 사장님 말씀 (2026-12-09) 「응 줄여줘」 — ⏰ · 🎯 도 이름 대신 인원수(누군지는 시트 줄에서) */
-    /* 🏆 판 X780 — 어제 600클럽 · 30P 넘김(박수) · 못 채움 · 기록 없음 — 읽은 뒤에만 */
+    /* 🏆 판 X780 — 어제 600클럽 · 30P 넘김(박수) · 아쉬운 분(판 X810 — 「못 채움」 대신 같이 채우자는 말) · 기록 없음 — 읽은 뒤에만 */
     if (C6R.ok) {
       var hit = L.filter(hitOf).sort(function (a, b) { return b.c6.y - a.c6.y; });
       var low = L.filter(function (t) { return t.c6 && t.c6.y != null && t.c6.y < t.c6.yg; }).sort(function (a, b) { return b.c6.y - a.c6.y; });
@@ -236,7 +236,7 @@
       var anyY = Object.keys(C6R.by).some(function (k) { return C6R.by[k] && tpOf(C6R.by[k].y) != null; });   /* 누가 하나라도 어제 적었나 — 읽은 명단 전원 기준(고른 팀 하나만 보고 판단 안 함) */
       var yl = md(C6R.yd);
       if (hit.length) out.push('🏆 어제(' + yl + ') 목표 달성 👏 ' + hit.map(function (t) { return nmOf(t) + ' ' + t.c6.y; }).join(' · '));
-      if (low.length) out.push('🟡 어제 못 채움: ' + low.map(function (t) { return nmOf(t) + ' ' + t.c6.y; }).join(' · '));
+      if (low.length) out.push('🟡 아쉬운 분 · 오늘 같이 채워요 💪 ' + low.map(function (t) { return nmOf(t) + ' ' + t.c6.y; }).join(' · '));
       if (none.length && anyY) out.push('📵 어제 기록 없음 ' + none.length + '명');   /* 판 X784 — 이름 대신 인원수만(40명씩 늘어서 단톡방에서 안 읽힘) */
     }
     if (ap.length) out.push('🤝 오늘 약속: ' + ap.map(function (t) { return nmOf(t) + ' ' + t.ap.length + '곳'; }).join(' · '));
