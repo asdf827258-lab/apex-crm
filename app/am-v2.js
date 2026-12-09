@@ -86,7 +86,7 @@
       '.am2 .wait{padding:28px 4px;text-align:center;color:var(--sub2);font-size:15px}',
       '.am2 .foot{font-size:13px;color:var(--sub3);margin-top:12px}',
       /* 👥 판 X788 — 팀 칩 · 팀 머리 */
-      '.am2 .tc{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}',
+      '.am2 .tc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}',
       '.am2 .tch{flex:none;height:44px;padding:0 14px;border:0;border-radius:99px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer}',
       '.am2 .tch small{font-size:13px;color:var(--sub3);margin-left:2px}.am2 .tch.on{background:var(--ink);color:#fff}.am2 .tch.on small{color:#D1D6DB}',
       '.am2 .tgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--sub);padding:14px 0 4px;border-top:6px solid var(--line2)}',
