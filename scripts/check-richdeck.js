@@ -36,7 +36,7 @@ is(mins >= 55 && mins <= 65, '계획 분 합 ' + mins + '분 (60분)');
 is(/<html[^>]*data-skin="gold"/.test(src) && /pretendard/i.test(src) && /className='rail'/.test(js) && /재무 마스터 아카데미/.test(js), '아카데미 틀 — 옷(네이비 · 골드 기본 · 판 X796) · Pretendard · 장마다 왼쪽 목차 띠');
 is(slides.filter(s => /class="kick">LEVEL/.test(s)).length >= 15 && /CHECK POINT/.test(src + DCSS), 'LEVEL 표시 · CHECK POINT 칸');
 is(/id=\\?"pvNext\\?"/.test(src + ENG) && /clone\(document\.getElementById\('pvNext'\),cur\+1,true\)/.test(js), '발표자 보기에 다음 장이 다 드러난 채로 보임');
-is(C4ok(), '계산 장 넷마다 「이렇게 물어보세요」 질문 칸 (판 X795 다듬기)');
+is(C4ok(), '계산 장 넷마다 「이렇게 물어보세요」 질문 칸 (판 X806 다듬기)');
 is(!!find('고민 일곱 — 무엇을') && !!find('이렇게 받는다') && /이렇게 말합니다/.test(src), '한 장 정리 · 거절 셋 · 「이렇게 말하지 않고 → 이렇게」 짝');
 is(/\{v:vals\(\)\}/.test(js) && /if\(d\.v\)/.test(js), '계산 칸 값 — 발표자 창과 화면 창이 같이 봄');
 
