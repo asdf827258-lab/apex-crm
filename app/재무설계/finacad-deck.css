@@ -135,6 +135,7 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
 @media (max-width:700px){#bar .ttl{display:none}#bar button{padding:10px 10px}}
 @page{size:1280px 720px;margin:0}
 @media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 판 X805 · check-printall — 크롬 「배경 그래픽」 기본값이 꺼짐이라 이 줄이 없으면 색 칸이 종이에서 하얗게 빠집니다 */
   *{font-variant-numeric:normal!important;font-feature-settings:normal!important}
   html,body{background:var(--card)}
   #bar,#prog,#noteBox,#toc,#pv{display:none!important}

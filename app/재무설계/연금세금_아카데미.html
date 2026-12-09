@@ -40,6 +40,7 @@ body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',
   letter-spacing:-.02em;font-weight:400}
 /* tnum 은 이 교재에서 쓰지 않습니다 (CLAUDE.md 4-1) */
 @media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 판 X805 · check-printall — 크롬 「배경 그래픽」 기본값이 꺼짐이라 이 줄이 없으면 색 칸이 종이에서 하얗게 빠집니다 */
   *{font-variant-numeric:normal!important;font-feature-settings:normal!important}
   /* ★ 판 X565 — <b>법정 꼬리글이 종이에서 안 읽혔습니다.</b> 「보장 내용 ·
      지급 기준은 약관이 우선하며 …」 는 <b>꼭 읽혀야 하는 글</b>인데(2번)

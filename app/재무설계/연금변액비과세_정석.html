@@ -124,6 +124,7 @@ body.pv #pv{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:aut
 /* 인쇄 — 한 장에 한 쪽 */
 @page{size:1280px 720px;margin:0}
 @media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 판 X805 · check-printall — 크롬 「배경 그래픽」 기본값이 꺼짐이라 이 줄이 없으면 색 칸이 종이에서 하얗게 빠집니다 */
   html,body{background:#fff}
   #bar,#prog,#noteBox,#toc,#pv{display:none!important}
   #stage{position:static;display:block}
