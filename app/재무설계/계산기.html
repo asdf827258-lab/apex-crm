@@ -381,6 +381,10 @@ function fieldHTML(k){ const f = FIELDS[k], v = S.v[k], off = !!S.unk[k];
     <button type="button" class="unk${off ? ' on' : ''}" data-unk="${k}" aria-pressed="${off}">모름</button></div>`; }
 /* 판 X758 — 노후게임이 상담의 첫 문(사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」). 게임 답이 주소로 이 창에 돌아옵니다 */
 const NG_URL = '노후게임.html';
+/* 판 X811 — 실행 걸음 끝 「한 장 금융로드맵」: 교육 강의 덱 마지막 장이 같은 주소 이름(age · rage · goal · kid · income · spend · nps · retp)으로 받습니다.
+   모르는 칸은 안 보냅니다(1번 — 그쪽도 「모름」 으로 섭니다) · 서버를 안 거칩니다 */
+const EDU_URL = '재무설계기초_강의.html';
+function roadUrl(){ const q = new URLSearchParams({go:'road'}); ['age', 'rage', 'goal', 'kid', 'income', 'spend', 'nps', 'retp'].forEach(k => { if (S.v[k] != null && !S.unk[k]) q.set(k, S.v[k]); }); return EDU_URL + '?' + q; }
 function goalsHTML(){ return `<a class="ng-go" href="${NG_URL}">${I3('house')}<span><b>노후 월급 짓기 — 고객과 3분 게임으로 시작</b><small>마음 지도 여섯 물음 → 맞는 길 · 재무설계 보고서 → 고른 답 그대로 이 창으로</small></span><em>→</em></a><h4>${I3('target')}마음 쓰이는 것 · 누른 순서가 처방 순서</h4><div class="goals">${FP.GOALS.map(g => { const r = S.goals.indexOf(g.k);
   return `<button type="button" class="goal${r >= 0 ? ' on' : ''}" data-goal="${g.k}"><i>${r + 1}</i>${I3(GOAL_IM[g.k]) || g.ic}<b>${g.t}</b><span>${g.d}</span></button>`; }).join('')}</div>`; }
 
@@ -536,7 +540,7 @@ const TOOLS = [['pension', '연금 상품 시뮬레이션', '상품 · 경험생
   ['edufund', '교육자금', '나라 지원금 · 겹치는 해'], ['inherit', '상속 · 증여', '공제 · 납부재원 — 세무 전문가와'], ['total', '종합 재무설계', '한 장 정리 · 고객 365일 저장']];
 function toolsHTML(){ return `<section class="tools-sec"><h3>선배 도구<small>더 깊은 계산은 기존 계산기에서 이어집니다 — 누르면 그 칸이 열립니다</small></h3><div class="tools">${TOOLS.map(t => `<button type="button" data-tool="${t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div></section>`; }
 
-function resHTML(s, i){ return `<div class="say">${I3(s.im)}<span>${sayLine(s.k)}</span></div>` + s.slides.map(cardHTML).join('') + (s.tools ? toolsHTML() : '') +
+function resHTML(s, i){ return `<div class="say">${I3(s.im)}<span>${sayLine(s.k)}</span></div>` + s.slides.map(cardHTML).join('') + (s.tools ? toolsHTML() + `<a class="ng-go" href="${roadUrl()}">${I3('target')}<span><b>한 장 금융로드맵 — 지금 숫자로 고객님 지도 한 장</b><small>일곱 가지 필수자금 · 올해 할 일 셋 · 노후 한 달의 빈칸 → 인쇄 · PDF</small></span><em>→</em></a>` : '') +
   `<div class="next">${i > 0 ? `<button type="button" class="ghost" data-go="${i - 1}">← ${STEPS[i - 1].n}</button>` : ''}${i < STEPS.length - 1 ? `<button type="button" data-go="${i + 1}">다음 · ${STEPS[i + 1].n} →</button>` : `<button type="button" onclick="showOpen()">고객 화면으로 보기</button>`}</div>`; }
 function paint(){
   $('steps').innerHTML = STEPS.map((s, i) => `<button type="button" class="step${i === S.step ? ' on' : ''}${i < S.step ? ' done' : ''}" data-step="${i}">${I3(s.im)}<span><small>${i + 1}단계</small><b>${s.n}</b></span></button>`).join('');
