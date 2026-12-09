@@ -139,7 +139,7 @@ console.log('\n[X780] 🏆 600클럽 — 아침 카톡 🏆 · 🟡 · 👥 줄 
   is(q.t === 'daily_checks' && JSON.stringify(q.f) === JSON.stringify([['eq', 'scope', 'c600'], ['in', 'member_id', 'u1|u2|u3'], ['gte', 'check_date', '2026-11-26'], ['lte', 'check_date', '2026-11-27']]),
     '팀원(나 빼고)의 c600 줄 — 어제(지난 영업일) ~ 오늘만 읽음 ← ' + JSON.stringify(q.f));
   is(/\n🏆 어제\(11\/26\) 목표 달성 👏 홍길동 34\n/.test(c), '🏆 어제 목표 넘긴 분 — 점수는 가장 나중에 적힌 창 것(34 · 12 아님)');
-  is(/\n🟡 어제 못 채움: 홍길순 22\n/.test(c) && /\n📵 어제 기록 없음: 홍판서\n/.test(c), '🟡 못 채움 · 📵 줄이 없으면 「기록 없음」(0 으로 안 지어냄)');
+  is(/\n🟡 어제 못 채움: 홍길순 22\n/.test(c) && /\n📵 어제 기록 없음 1명\n/.test(c) && !/📵[^\n]*홍판서/.test(c), '🟡 못 채움 · 📵 줄이 없으면 「기록 없음」(0 으로 안 지어냄)');
   is(/\n👥 동행 후보\(PC\): 홍판서 2분\n/.test(c) && !/고객갑|고객을|고객병/.test(c), '👥 동행 후보 = 배정 DB PC 단계 분 수 · 고객 이름은 안 씀');
   const ord = ['✅ 출근', '🏆 어제', '🟡', '📵', '🤝 오늘 약속', '👥 동행', '🏆 오늘 30P', '부정 ✕'].map(k => c.indexOf(k));
   is(ord.every(x => x >= 0) && ord.every((x, i) => !i || x > ord[i - 1]), '9:10 미팅 차례 — 출근 → 🏆 → 🟡 → 📵 → 약속 → 👥 → 600클럽 → 구호');
@@ -147,6 +147,19 @@ console.log('\n[X780] 🏆 600클럽 — 아침 카톡 🏆 · 🟡 · 👥 줄 
   is(/🏆 어제 <b>34P<\/b> 👏 · 오늘 <b>6P<\/b>/.test(h) && /🏆 어제 기록 없음 · 오늘 아직/.test(h), '팀원 한 줄에도 🏆 어제 · 오늘 점수');
   B.g.amV2Q('ap'); B.g.amV2Q('ap');
   is(B.said.filter(x => x[0] === 'from').length === 1, '다시 그려도 1분 안엔 또 안 읽음');
+}
+
+console.log('\n[X784] 🧹 테스트 계정 빼기 · 📵 인원수만 (사장님 말씀 2026-12-09 「인원수만 + 테스트 계정 빼기」)');
+{
+  const tm = [{ id: 'me', me: true, nm: '나', tm: '본부' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM' }, { id: 'u2', nm: '홍길순', tm: '건우TEAM' }, { id: 'u3', nm: '홍판서', tm: '미은TEAM' },
+    { id: 'bot', nm: 'AI 상담원', tm: '소속 없음' }, { id: 'adm', nm: '본부장(관리자)', tm: '소속 없음' }];
+  const B = box({ team: tm, c6: [] }); B.g.amV2Open(); B.g.amV2Copy();
+  const c = (B.said.filter(x => x[0] === 'copy')[0] || [])[1] || '';
+  const q = JSON.parse((B.said.filter(x => x[0] === 'q')[0] || [0, '{}'])[1]);
+  is(!/AI 상담원|본부장\(관리자\)/.test(c + html(B)) && /✅ 출근 2 \/ 3명/.test(c), '성장판 명단(GB.rows)에 없는 계정은 아침 점검 · 카톡에서 빠짐 — 출근도 3명 중 ← ' + (c.match(/✅[^\n]*/) || [''])[0]);
+  is(JSON.stringify(q.f || []).indexOf('bot') < 0, '600클럽 읽기에도 안 넣음');
+  const N = box({ team: tm, gb: false }); N.g.amV2Open();
+  is(/AI 상담원/.test(html(N)), '명단을 못 읽었으면 예전처럼 다 보임(지어서 빼지 않음)');
 }
 
 console.log('\n[6] 지점장 체크리스트 — 실행 체크판 지점장 표 그대로');
