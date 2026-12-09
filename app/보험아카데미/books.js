@@ -47,6 +47,9 @@ function bkTabsHtml(){
   var h = '<button type="button" class="bk-tab" data-bktab="HOME"><b><i class="bk-ico">📕 </i><span class="bk-long">보험 </span>마스터</b><span>1~7권 · 심화 · 내 진도</span></button>';
   BOOK_ORDER.forEach(function(k){ var b = BOOKS[k];
     h += '<button type="button" class="bk-tab" data-bktab="'+k+'"><b><i class="bk-ico">'+b.ico+' </i>'+k+'</b><span>'+bkEsc(b.role)+'</span></button>'; });
+  /* 🎓 재무 마스터 — 판 X807 · 사장님 말씀 「앱 메뉴에 붙여줘 - 보험마스터아카데미 안에다가」 · 덱 목록은 finbooks.js 의 FM_DECKS 한 곳 */
+  if(typeof window.fmView === 'function')
+    h += '<button type="button" class="bk-tab" data-bktab="FIN"><b><i class="bk-ico">🎓 </i>재무 마스터</b><span>금리 · 연금 · 변액 · 비과세</span></button>';
   return h;
 }
 function bkSubHtml(){
@@ -69,6 +72,7 @@ function bkSplit(id){ var m = /^([A-Z]+\d?)-(\d+)$/.exec(id || ''); return m && 
 function bkCur(){ var h = location.hash.replace('#',''); if(window.BM_OLD && BM_OLD[h]) h = BM_OLD[h]; var id = bkSplit(h).k; return BOOKS[id] ? id : 'HOME'; }
 function bkMark(){
   var cur = bkCur(), tab = BOOK_ORDER.indexOf(cur) >= 0 ? cur : 'HOME';
+  if(typeof window.fmIsRoute === 'function' && fmIsRoute(location.hash.replace('#',''))) tab = 'FIN';   /* 판 X807 */
   var sub = document.getElementById('bkSub');
   if(sub){ sub.style.display = tab==='HOME' ? '' : 'none';
     var h = location.hash.replace('#',''), on = BOOKS[cur] ? cur : (h==='BMHOME' || !h ? 'BMHOME' : '');
