@@ -22,7 +22,7 @@
          (진한 넷은 시안에 없어 본체에서 빌려 온 값 — 본체에 있는지 봅니다)
      [4] 여섯 낱말이 <b>저마다 다른가</b> (말 · 진단 · 근거 · 순서 · 범위 · 길)
      [5] <b>13px 아래 글씨 0곳</b> · <b>44px 아래 누를 곳 0곳</b> — 폰 · 컴퓨터 둘 다
-     [6] 알약 글자 <b>대비 4.5</b> 를 넘나
+     [6] 이름 글자 <b>대비 4.5</b> 를 넘나
      [7] <b>목차</b>가 서고, 눌러서 그 자리로 가나
      [8] <b>붙박이 제목이 도구 띠에 안 가리나</b> — 실제로 가렸던 자리입니다
      [9] <b>글이 줄지 않았나</b> — 옷을 갈아입히다 내용을 잃으면 여기서 웁니다
@@ -41,12 +41,15 @@ const BQ = fs.readFileSync(path.join(ROOT, 'app/ba-brainq.js'), 'utf8');
    그래서 <b>주신 시안 둘을 다 읽어</b> 견줭니다. ⚠ 「둘 다 받는다」 지
    「아무거나 받는다」 가 아닙니다 — 두 파일 밖의 값은 여전히 정확히 쏵니다. */
 const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf8')
-  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8')
+  /* ★ 판 X718 — 시안이 <b>셋</b>입니다. 돈의길판은 돈의길 덱의 종이·선·잉크·상태색을
+     그대로 옮기고 청록이 하던 역할만 저장소에 있는 보라로 바꾼 것입니다. */
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8');
 const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8').toUpperCase();
 
 /* 시안의 값을 <b>달달 외워 적지 않습니다</b> — 그 파일에서 읽습니다.
    베껴 적으면 시안이 바뀌어도 이 자는 옛 값을 옳다고 합니다 (5번). */
-const SIAN_VALS = (SIAN.match(/--[te]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
+const SIAN_VALS = (SIAN.match(/--[teg]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || [])
   .map((m) => m.split(':')[1].trim().toUpperCase());
 
 const PAN = ['brain', 'study', 'age', 'fit', 'dict', 'guide'];
@@ -58,7 +61,7 @@ const bad = [];
 const say = [];
 const fail = (s) => bad.push(s);
 
-/* 대비 — 흰 바탕이 아니라 <b>알약 바탕</b> 위에서 잽니다 */
+/* 대비 — 흰 바탕이 아니라 <b>이름 바탕</b> 위에서 잽니다 */
 function lum(c) {
   const m = String(c).match(/(\d+),\s*(\d+),\s*(\d+)/); if (!m) return null;
   const a = [1, 2, 3].map((i) => { let v = +m[i] / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -102,7 +105,7 @@ const srv = http.createServer((rq, rs) => {
   const seenJob = {};
 
   for (const W of [430, 1280]) {
-    const pg = await br.newPage({ viewport: { width: W, height: 932 } });
+    const pg = await br.newPage({ viewport: { width: W, height: 932 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     pg.on('pageerror', (e) => errs.push(W + 'px ' + String(e).slice(0, 110)));
     /* ⚠ 바깥(글꼴 · CDN)은 <b>이 자가 일부러 막습니다</b>. 그 막힘이 콘솔에
        ERR_FAILED 로 찍히는데, 그것을 앱의 잘못으로 세면 <b>헛것을 잡는 자</b>가
@@ -123,6 +126,28 @@ const srv = http.createServer((rq, rs) => {
         if (!card) return { none: 1 };
         const h2 = card.querySelector('h2');
         const bf = getComputedStyle(card, '::before'), af = getComputedStyle(h2, '::after'), hs = getComputedStyle(h2);
+        /* ── ⚠⚠ 판 X718 · <b>이 자가 두 번 헛디뎠습니다</b> ─────────────────────
+           ⑴ 하는 일 이름이 <b>알약(h2::after)에서 눈썹글(.kk)</b>로 옮겨졌는데 자는
+              여전히 알약을 보고 있어서 여섯 칸 모두 「none」 을 읽었습니다.
+           ⑵ 띠가 <b>그라데이션</b>이 되어 backgroundColor 가 투명이 되었습니다.
+           둘 다 <b>앱이 아니라 자가 틀린</b> 것입니다 (CLAUDE.md 8번).
+           ★ 지키려는 것은 그대로입니다 — 「이름이 서고 · 여섯이 다르고 · 읽히는가」.
+             이름이 알약이든 눈썹글이든 상관없이 <b>둘 중 선 쪽</b>을 읽습니다.   */
+        const kkEl = card.querySelector(':scope>.kk');
+        const kk = kkEl ? getComputedStyle(kkEl) : null;
+        const labTxt = kkEl ? (kkEl.textContent || '').trim()
+                            : String(af.content || '').replace(/^"|"$/g, '');
+        const labK2 = kk ? kk.color : af.color;
+        const labDisp2 = kk ? kk.display : af.display;
+        /* 눈썹글은 바탕이 없습니다 — 뒤에 깔린 칸 바탕이 임자입니다 */
+        const labBg2 = (function () {
+          const b = String(kk ? kk.backgroundColor : af.backgroundColor);
+          return (/transparent/.test(b) || /rgba\([^)]*,\s*0\s*\)/.test(b))
+            ? getComputedStyle(card).backgroundColor : b; })();
+        const railC = (function () {
+          const b = String(bf.backgroundColor);
+          if (!/transparent/.test(b) && !/rgba\([^)]*,\s*0\s*\)/.test(b)) return b;
+          const m = String(bf.backgroundImage || '').match(/rgba?\([^)]+\)/); return m ? m[0] : b; })();
         const small = [].filter.call(document.querySelectorAll('*'), (e) => {
           if (!e.offsetParent || !e.textContent.trim() || e.children.length) return false;
           return parseFloat(getComputedStyle(e).fontSize) < 13; });
@@ -144,9 +169,8 @@ const srv = http.createServer((rq, rs) => {
         const covered = bb ? (hb.top < bb.bottom - 2) : false;
         window.scrollTo(0, 0); await w(200);
         return {
-          rail: bf.backgroundColor, railW: Math.round(parseFloat(bf.width) || 0),
-          lab: String(af.content || '').replace(/^"|"$/g, ''),
-          labBg: af.backgroundColor, labK: af.color, labDisp: af.display,
+          rail: railC, railW: Math.round(parseFloat(bf.width) || 0),
+          lab: labTxt, labBg: labBg2, labK: labK2, labDisp: labDisp2,
           line: Math.round(parseFloat(hs.borderBottomWidth) || 0),
           stick: hs.position, h2h: Math.round(hb.height), covered: covered,
           barH: bb ? Math.round(bb.height) : 0,
@@ -163,16 +187,18 @@ const srv = http.createServer((rq, rs) => {
       if (o.none) { fail('[1] ' + W0 + ' — 선반 옷을 입은 칸이 안 섭니다'); continue; }
       /* [2] 셋이 같이 */
       if (o.railW !== 6) fail('[2] ' + W0 + ' — 왼쪽 띠가 ' + o.railW + 'px 입니다(6px 이어야)');
-      if (!o.lab) fail('[2] ' + W0 + ' — 하는 일 알약이 비었습니다');
-      if (o.labDisp === 'none') fail('[2] ' + W0 + ' — 알약이 안 섭니다');
-      if (o.line < 2) fail('[2] ' + W0 + ' — 제목 밑 선이 ' + o.line + 'px 입니다(2px 이어야)');
+      if (!o.lab) fail('[2] ' + W0 + ' — 하는 일 이름이 비었습니다');
+      if (o.labDisp === 'none') fail('[2] ' + W0 + ' — 하는 일 이름이 안 섭니다');
+      /* 판 X718 — 밑선을 2px → 1px 로 얇혔습니다(덱에는 굵은 선이 없습니다).
+         재려는 것은 「선이 <b>있는가</b>」 이지 「몇 px 인가」 가 아닙니다 (8번). */
+      if (o.line < 1) fail('[2] ' + W0 + ' — 제목 밑 선이 ' + o.line + 'px 입니다(선이 있어야)');
       /* [3] 빛깔이 시안 값인가 */
       const rh = hex(o.rail), kh = hex(o.labK), bh = hex(o.labBg);
-      [[rh, '띠'], [bh, '알약 바탕']].forEach(([h, nm]) => {
+      [[rh, '띠'], [bh, '이름 바탕']].forEach(([h, nm]) => {
         if (h && SIAN_VALS.indexOf(h) < 0) fail('[3] ' + W0 + ' — ' + nm + ' ' + h + ' 는 <b>시안에 없는 색</b>입니다');
       });
       if (kh && SIAN_VALS.indexOf(kh) < 0 && IDX.indexOf(kh) < 0)
-        fail('[3] ' + W0 + ' — 알약 글자 ' + kh + ' 는 시안에도 본체에도 없습니다 (지어낸 값 · 1번)');
+        fail('[3] ' + W0 + ' — 이름 글자 ' + kh + ' 는 시안에도 본체에도 없습니다 (지어낸 값 · 1번)');
       /* [4] 낱말이 저마다 다른가 */
       if (W === 430) { if (seenJob[o.lab]) fail('[4] 「' + o.lab + '」 가 ' + seenJob[o.lab] + ' 와 ' + k + ' 두 칸에 있습니다'); seenJob[o.lab] = k; }
       /* [5] 바닥 */
@@ -180,7 +206,7 @@ const srv = http.createServer((rq, rs) => {
       if (o.tap) fail('[5] ' + W0 + ' — 44px 아래 누를 곳 ' + o.tap + '곳 (예: ' + o.tapEg.join(' · ') + ')');
       /* [6] 대비 */
       const cr = ratio(o.labK, o.labBg);
-      if (cr !== null && cr < 4.5) fail('[6] ' + W0 + ' — 알약 글자 대비 ' + cr + ' (4.5 바닥)');
+      if (cr !== null && cr < 4.5) fail('[6] ' + W0 + ' — 이름 글자 대비 ' + cr + ' (4.5 바닥)');
       /* [7] 목차 */
       if (o.jumpN > 1 && o.jumped === false) fail('[7] ' + W0 + ' — 목차를 눌러도 그 자리로 안 갑니다');
       /* [8] 붙박이 제목 */

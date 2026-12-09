@@ -70,7 +70,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
   const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] });
   const outs = [];
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ 바깥은 끊습니다 (check-netblock) */
   await pg.route('**://**', (r) => {
     const u = r.request().url();
@@ -246,7 +246,10 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-one.js'), 'utf8');
   /* ⚠ 처음에 「바깥 부름 0」 으로 쟀다가 틀렸습니다 — 이 화면은 <b>main 에서도</b>
      Pretendard 글꼴 CDN 을 한 번 부릅니다(제 것이 아닙니다). 재는 것은
      <b>제가 새로 부른 것이 있나</b> 입니다 (8번 · 남의 몫을 제 탓으로 세지 않습니다). */
-  const mine = outs.filter((u) => !/cdn\.jsdelivr\.net\/npm\/pretendard/.test(u));
+  /* 판 X718 — 명조(Noto Serif KR)를 받는 주소 둘을 명단에 넣습니다.
+     돈의길 덱이 쓰는 바로 그 주소입니다. ⚠ 넓히되 <b>느슨하게는 안 합니다</b> —
+     글꿃 주소 둘만 빠지고 그 밖의 바깥 부름은 여전히 그대로 걸립니다 (8번). */
+  const mine = outs.filter((u) => !/cdn\.jsdelivr\.net\/npm\/pretendard|fonts\.googleapis\.com|fonts\.gstatic\.com/.test(u));
   is(mine.length === 0, '이 판이 <b>새로</b> 부른 바깥이 0인가 — ' +
     (mine.slice(0, 2).join(' | ') || '0번') + ' (글꼴 CDN ' + (outs.length - mine.length) + '번은 main 에도 있던 것)');
   is(errs.length === 0, '터진 것이 없나 — ' + (errs.slice(0, 2).join(' / ') || '0건'));

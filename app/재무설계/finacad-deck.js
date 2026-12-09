@@ -1,4 +1,4 @@
-/* 🎓 재무 마스터 아카데미 — 발표 덱 엔진 (판 X749 · 같이 쓰는 몸)
+/* 🎓 재무 마스터 아카데미 — 발표 덱 엔진 (판 X798 · 같이 쓰는 몸)
    부자 고민 계산 덱 · 연금 → 변액 클로징 덱이 이 한 벌을 씁니다 — 넘기기 · 왼쪽 띠 · 발표자 보기(다음 장) · 대본 · 목차 · 🧠 논리 · 옷 · 인쇄 (CLAUDE.md 5번).
    덱마다 다른 것은 window.DECK 하나 — {parts:[띠 이름], brand:'덱 이름', chan:'창 사이 통로', win:'발표자 창 이름', calcIds:[계산 칸 id], run:계산 함수}
    한 걸음씩 계산기([data-sc] · finacad-core.js 의 STEP)는 엔진이 스스로 찾아 같이 돌리고 두 창이 같이 봅니다. 서버 0 · 저장 0. */
@@ -12,7 +12,7 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
 
   /* ── 장마다 왼쪽 띠 (아카데미 사이드 목차) — 「지금 어느 부분인가」는 data-part 한 곳만 압니다 ── */
   var PARTS=CFG.parts||[];
-  /* 판 X751 — CFG.rail===false 면 PPT 처럼 왼쪽 띠 없이 장 전체를 씁니다. 지금 어느 갈래인가는 아래 가는 띠에 */
+  /* 판 X800 — CFG.rail===false 면 PPT 처럼 왼쪽 띠 없이 장 전체를 씁니다. 지금 어느 갈래인가는 아래 가는 띠에 */
   var NORAIL=CFG.rail===false;if(NORAIL)document.documentElement.classList.add('norail');
   S.forEach(function(s,i){var p=s.getAttribute('data-part'),r=document.createElement('div');
     if(NORAIL){r.className='ppf';r.innerHTML='<b>'+(p||'')+'</b><span>'+(CFG.brand||'')+'</span>'+(s.getAttribute('data-logic')?'<a class="lgo" data-lgo="1">🧠 왜 그런가 · L</a>':'')+
@@ -25,7 +25,7 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
     s.insertBefore(r,s.firstChild);});
 
   /* ── 그림 · 아이콘 ── */
-  /* 판 X749 — 한 걸음씩 계산기 · NP 표의 글 · 약관 문구도 finacad-core.js 한 곳에서 (덱에 숫자를 옮겨 적지 않음) */
+  /* 판 X798 — 한 걸음씩 계산기 · NP 표의 글 · 약관 문구도 finacad-core.js 한 곳에서 (덱에 숫자를 옮겨 적지 않음) */
   [].forEach.call(document.querySelectorAll('[data-step]'),function(el){var k=el.getAttribute('data-step');if(typeof STEP!=='undefined'&&STEP[k])el.innerHTML=scHTML(k,'d'+k);});
   [].forEach.call(document.querySelectorAll('[data-px]'),function(el){var v=typeof pxTok==='function'?pxTok(el.getAttribute('data-px')):null;if(v!=null)el.innerHTML=v;});
   [].forEach.call(document.querySelectorAll('[data-npt]'),function(el){var v=typeof npTok==='function'?npTok(el.getAttribute('data-npt')):null;if(v!=null)el.innerHTML=v;});
@@ -60,7 +60,7 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
     if(bc&&!silent)bc.postMessage({i:cur,r:rv});
   }
   function next(){if(rv<steps(cur)){rv++;paintR(cur,rv);if(isPv)pv();if(bc)bc.postMessage({i:cur,r:rv});}else show(cur+1);}
-  /* ── 논리 · 근거 — 판 X748 · 「🧠 논리」 · L 키 · 띠의 「왜 그런가」. 카드는 finacad-core.js 의 LOGIC 한 표 (5번) ── */
+  /* ── 논리 · 근거 — 판 X797 · 「🧠 논리」 · L 키 · 띠의 「왜 그런가」. 카드는 finacad-core.js 의 LOGIC 한 표 (5번) ── */
   var lgTab='here';
   function lgPaint(){var ids=(S[cur].getAttribute('data-logic')||'').split(' ').filter(Boolean),b=document.getElementById('lgBody'),h='';
     if(lgTab==='here'&&!ids.length)lgTab='map';
@@ -74,7 +74,7 @@ var DECK_CHROME="<div id=\"noteBox\"><\/div>\n<div id=\"toc\"><div class=\"grid\
   document.getElementById('lgClose').onclick=function(){lgOpen(false);};
   [].forEach.call(document.querySelectorAll('[data-lg]'),function(x){x.onclick=function(){lgTab=x.getAttribute('data-lg');lgPaint();};});
   deck.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-lgo]'))lgOpen(true);});
-  /* ── 옷 — 점 셋 · T 키 · 발표자 창과 같이 바뀝니다 (판 X747) ── */
+  /* ── 옷 — 점 셋 · T 키 · 발표자 창과 같이 바뀝니다 (판 X796) ── */
   var skRx=false;document.getElementById('skBox').innerHTML=skinPicker();skinSet(skinNow(),true);
   window.onSkin=function(k){if(bc&&!skRx)bc.postMessage({skin:k});if(isPv)pv();};
   if(bc)bc.onmessage=function(e){var d=e.data;if(!d)return;

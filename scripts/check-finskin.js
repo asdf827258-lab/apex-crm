@@ -1,5 +1,5 @@
 /* 🎨 <b>재무 마스터 아카데미 — 옷(skin) 셋</b> — 옷이 한 곳에만 있나 · 바탕이 밝은가 · 글이 읽히나
-   판 X747 · 사장님 말씀 2026-12-05 「테마 왜 안바꿔」
+   판 X796 · 사장님 말씀 2026-12-05 「테마 왜 안바꿔」
    원본 「보험 마스터 아카데미」 가 토스 파랑이라 틀을 따 온 교재 · 덱이 예전 덱과 똑같아 보였습니다.
    그래서 옷을 셋 두었습니다 — 네이비 · 골드(기본) · 차콜 · 샴페인 · 아카데미 블루(원본).
    몸: app/재무설계/finacad-core.js (SKINS) · 연금세금_아카데미.html · 부자고민_계산덱.html
@@ -15,11 +15,11 @@
 const fs = require('fs');
 const vm = require('vm');
 const CORE = 'app/재무설계/finacad-core.js';
-const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html', 'app/재무설계/연금변액_클로징덱.html', 'app/재무설계/변액확신_40장.html'];   /* 판 X749 — 클로징 덱도 같은 옷 · 판 X750 변액 확신 40장도 */
+const PAGES = ['app/재무설계/연금세금_아카데미.html', 'app/재무설계/부자고민_계산덱.html', 'app/재무설계/연금변액_클로징덱.html', 'app/재무설계/변액확신_40장.html'];   /* 판 X798 — 클로징 덱도 같은 옷 · 판 X799 변액 확신 40장도 */
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const core = fs.readFileSync(CORE, 'utf8');
-/* 판 X749 — 덱의 틀 · 옷 · 키는 같이 쓰는 finacad-deck.css · .js 한 곳. 덱이 그것을 부르면 그 몸까지 한 화면으로 읽습니다 */
+/* 판 X798 — 덱의 틀 · 옷 · 키는 같이 쓰는 finacad-deck.css · .js 한 곳. 덱이 그것을 부르면 그 몸까지 한 화면으로 읽습니다 */
 const DCSS = fs.readFileSync('app/재무설계/finacad-deck.css', 'utf8'), ENG = fs.readFileSync('app/재무설계/finacad-deck.js', 'utf8');
 const pages = PAGES.map(f => { const raw = fs.readFileSync(f, 'utf8');
   const css = (raw.match(/<style>([\s\S]*?)<\/style>/g) || []).map(x => x.replace(/<\/?style>/g, '')).join('\n') + (/href="finacad-deck\.css"/.test(raw) ? '\n' + DCSS : '');

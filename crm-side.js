@@ -160,7 +160,8 @@
     var d = find(mm[1]);
     if (!can(d)) {
       var P = app(mm[1]);
-      if (P) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); try { P.cshOpen('', mm[1]); } catch (e0) {} }
+      /* 🪪 판 X743 — 앱의 <b>고객 창 하나</b>(cusGo · db). 없는 판이면 예전 빠른 창 */
+      if (P) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); try { if (typeof P.cusGo === 'function') P.cusGo({ db: mm[1] }); else P.cshOpen('', mm[1]); } catch (e0) {} }
       return;
     }
     ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();

@@ -233,11 +233,16 @@ const SEED = () => {
     const real = window.cshOpen; window.cshOpen = function (a, b) { csh = (a || '') + '|' + (b || ''); };
     go('home'); cusGo({ db: 'd1' }); const a = OSC.current ? OSC.current.id : null;
     go('home'); OSC.current = null; cusGo({ db: 'd2' }); const b2 = OSC.current ? OSC.current.id : null;
+    const v2 = OSC.view + ':' + (CUS_WIN.db || '');
+    go('home'); OSC.current = null; cusGo({ db: 'zz' });
     window.cshOpen = real;
-    return { a: a, b: b2, csh: csh };
+    return { a: a, b: b2, csh: csh, v2: v2 };
   });
   is(R7.a === 'c1', '  d1 → c1 (잇는 칸) — ' + R7.a);
-  is(R7.b === null && R7.csh === '|d2', '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 빠른 창 — ' + R7.csh);
+  /* 🪪 판 X743 — 안 이어진 분은 빠른 창 대신 <b>같은 고객 창</b>(「CRM 에만 있는 분」)이 섭니다. 지키는 것은 그대로 —
+     이름이 같다고 남(c2)을 열지 않는다. 앱이 모르는 줄(zz)만 예전 빠른 창(cshOpen)입니다. 자세히는 check-onewin. */
+  is(R7.b === null && R7.v2 === 'dbwin:d2' && R7.csh === '|zz',
+     '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 「CRM 에만 있는 분」 고객 창 · 모르는 줄만 빠른 창 — ' + R7.v2 + ' / ' + R7.csh);
   const R7b = await p.evaluate(() => new Promise(res => { go('home'); cusGo({ cli: 'c7' });
     setTimeout(() => res(OSC.current ? OSC.current.id : null), 600); }));
   is(R7b === 'c7', '  명단에 아직 없는 분은 <b>그 한 줄만</b> 받아 연다 — ' + R7b);

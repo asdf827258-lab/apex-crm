@@ -28,7 +28,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [], out = []; pg.on('pageerror', e => errs.push(e.message));
   pg.on('request', q => { if (q.method() !== 'GET') out.push(q.method() + ' ' + q.url()); });
   /* ★ 바깥은 끊는다 — 그림 굽는 html2canvas 만 cdnjs 에서 받는다(check-baterm 과 같음) */

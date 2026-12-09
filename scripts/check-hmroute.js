@@ -416,8 +416,8 @@ const SEED=(opt)=>`
   is(NR.키.length===2, '  ★ 못 센 줄을 <b>정확히</b> 센다 — ' + NR.키.join(' · ') + ' (2분)');
   is(/2분/.test(NR.글) && /지역이 안 적혀/.test(NR.글),
      '  ★ <b>몇 분인지</b>와 <b>왜</b> 를 적는다 — 「' + NR.글.slice(0, 48) + '…」');
-  is(NR.단추.length >= 2 && NR.단추.every(x => /hdbOpen\(/.test(x)),
-     '  ★★ 누르면 <b>이미 있는 고치는 창</b>(hdbOpen)으로 간다 — 적는 자리를 새로 안 만든다 (5번)');
+  is(NR.단추.length >= 2 && NR.단추.every(x => /crmSoloOpen\(.*edit.*hdb/.test(x)),
+     '  ★★ 누르면 <b>이미 있는 고치는 창</b>(DB 통합 CRM 수정 창 · 못 열면 hdbOpen · 판 X762)으로 간다 — 적는 자리를 새로 안 만든다 (5번)');
   is(/지역이 안 적혀/.test(NR.말),
      '  ★ 동네를 골랐더라도 <b>못 센 줄을 밝힌다</b> — 「서울 1건」 만 적으면 그것이 전부인 줄 아신다 (1번)');
   is(NR.px > 0 && NR.px <= 120, '  줄이 홈을 많이 안 먹는다 — ' + NR.px + 'px ≤ 120');
