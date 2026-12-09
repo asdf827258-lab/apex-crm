@@ -1215,6 +1215,8 @@
     /* 🧹 걷은 칸 → 새 자리 (판 X784) — go() 맨 앞이 이 한 표만 봅니다. 메뉴 · 홈 · 고객 · 지도 · 성장 단추가 옛 이름을 불러도 여기로 */
     window.TAB_MOVED = { ai_prop: 'bapd:sum', katalk: 'bapd:kakao', bojang: 'bapd:brain',
       onecmp: 'frmake', treatpay: 'frmake', wallets: 'frmake' };
+    /* 옮겨 간 화면 id 만 알려 줍니다(여는 일은 안 함) — 자비스가 걷은 이름 대신 새 화면을 보여 줄 때 씁니다 · 🧠📄💬 는 frmake 안 */
+    window.tabMovedTo = function (id) { var mv = window.TAB_MOVED[id]; return mv ? (/^bapd/.test(mv) ? 'frmake' : mv) : id; };
     return true;
   }
   /* 점검(check-bapd)이 안을 들여다보는 문 — 화면은 이걸 쓰지 않는다 */

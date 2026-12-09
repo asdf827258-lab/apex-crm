@@ -240,7 +240,8 @@ const MD = '## 결론\n첫 마디는 **질문**으로 엽니다.\n\n| 단계 | �
     o.called = P.__sent.length - n0; o.callQ = /전화 순서/.test((P.__sent[P.__sent.length - 1] || {}).user || '');
     jvBrainBox(); document.querySelector('#brainBox [data-btool="consult"]').click();
     await new Promise(r => setTimeout(r, 700));
-    o.tab = P.currentTab(); o.consult = !!P.document.getElementById('dynPane') && /고객 컨설팅/.test(P.document.getElementById('dynPane').textContent);
+    /* 판 X784 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳 — 그 칸(#baSub)이 열려야 합니다 */
+    o.tab = P.currentTab(); { const sb = P.document.getElementById('baSub'); o.consult = !!(sb && sb.classList.contains('on') && /윤시현의 두뇌/.test(sb.textContent)); }
     o.closed2 = !document.getElementById('brainBox').classList.contains('on');
     return o;
   });
@@ -251,7 +252,7 @@ const MD = '## 결론\n첫 마디는 **질문**으로 엽니다.\n\n| 단계 | �
   is(BX.tools === 'call,consult,deck,thread,logo,gpt', '두뇌 도구 여섯 — ' + BX.tools);
   is(BX.gpt, '「다른 AI 로 가져가기」 는 본체의 그 지침 글을 복사한다(열쇠 0)');
   is(BX.closed && BX.called === 1 && BX.callQ, '「우리 DB로 오늘 전화 순서」 는 창을 닫고 자비스가 그 물음을 두뇌에게 묻는다');
-  is(BX.closed2 && BX.tab === 'brain' && BX.consult, '「고객 컨설팅」 은 그 칸이 있는 두뇌 화면을 연다 — 메뉴에서 숨었어도 길이 있다');
+  is(BX.closed2 && BX.tab === 'frmake' && BX.consult, '「🧠 팩트파인딩 → 상담 방향」 은 전·후 만들기 안 🧠 윤시현의 두뇌를 연다 (판 X784 · 그곳 한 곳) — 앱 ' + BX.tab);
   await p.evaluate(() => go('apexmap')); await p.waitForTimeout(1500);
 
   sec('[14] 🔎 라이브에 다양한 질문으로 물어 보고 고친 것 (판 X404)');
@@ -312,7 +313,9 @@ const MD = '## 결론\n첫 마디는 **질문**으로 엽니다.\n\n| 단계 | �
 
   sec('[11] 콘솔 오류 · 바깥 주소');
   is(errs.length === 0, '콘솔 오류 0' + (errs.length ? ' ← ' + errs.slice(0, 2).join(' | ') : ''));
-  is(outside.size === 0, '바깥 주소 0' + (outside.size ? ' ← ' + [...outside].join(' ') : ''));
+  /* 판 X784 — 「🧠 팩트파인딩 → 상담 방향」 이 전·후 만들기(ba.html)를 엽니다. 그 화면을 여는 동안 받는 글꼴은 세지 않습니다(위 판 X353 과 같은 자 · check-baart 와 같은 명단) */
+  const OUTN = [...outside].filter(u => !/jsdelivr|googleapis|gstatic/.test(u));
+  is(OUTN.length === 0, '바깥 주소 0' + (OUTN.length ? ' ← ' + OUTN.join(' ') : ''));
 
   await b.close(); srv.close();
   console.log('\n──────────────────────────────');
