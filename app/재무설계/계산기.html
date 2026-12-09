@@ -381,7 +381,7 @@ function fieldHTML(k){ const f = FIELDS[k], v = S.v[k], off = !!S.unk[k];
     <button type="button" class="unk${off ? ' on' : ''}" data-unk="${k}" aria-pressed="${off}">모름</button></div>`; }
 /* 판 X758 — 노후게임이 상담의 첫 문(사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」). 게임 답이 주소로 이 창에 돌아옵니다 */
 const NG_URL = '노후게임.html';
-/* 판 X811 — 실행 걸음 끝 「한 장 금융로드맵」: 교육 강의 덱 마지막 장이 같은 주소 이름(age · rage · goal · kid · income · spend · nps · retp)으로 받습니다.
+/* 판 X812 — 실행 걸음 끝 「한 장 금융로드맵」: 교육 강의 덱 마지막 장이 같은 주소 이름(age · rage · goal · kid · income · spend · nps · retp)으로 받습니다.
    모르는 칸은 안 보냅니다(1번 — 그쪽도 「모름」 으로 섭니다) · 서버를 안 거칩니다 */
 const EDU_URL = '재무설계기초_강의.html';
 function roadUrl(){ const q = new URLSearchParams({go:'road'}); ['age', 'rage', 'goal', 'kid', 'income', 'spend', 'nps', 'retp'].forEach(k => { if (S.v[k] != null && !S.unk[k]) q.set(k, S.v[k]); }); return EDU_URL + '?' + q; }
