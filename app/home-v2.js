@@ -2793,7 +2793,7 @@
   var PLACE_G = {
     st_ta: ['ref_hidden'],
     st_ap: ['fact_find', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
-    st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X784 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
+    st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
     st_pc: ['finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'ref_jeonsan', 'cs_gso'],
     st_cm: ['pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
@@ -2814,7 +2814,7 @@
   function menuGroups() {
     var by = {}, seen = {}, G = [];
     (T(function () { return g.TABS; }, []) || []).forEach(function (gr) { (gr.items || []).forEach(function (it) { if (it && it.id && !by[it.id]) by[it.id] = { it: it, gt: gr.group || '' }; }); });
-    /* 판 X784 — 걷은 칸(TAB_MOVED · app/ba-pd.js)은 「다른 메뉴」 어디에도 안 세운다(사장님 말씀 「다른 보장분석도구는 필요없어」) */
+    /* 판 X787 — 걷은 칸(TAB_MOVED · app/ba-pd.js)은 「다른 메뉴」 어디에도 안 세운다(사장님 말씀 「다른 보장분석도구는 필요없어」) */
     var gone = function (id) { return !!T(function () { return g.TAB_MOVED && g.TAB_MOVED[id]; }, false); };
     var take = function (id) { var x = by[id]; if (!x || seen[id] || !can(id) || gone(id) || AI_IDS.indexOf(id) >= 0) return null; seen[id] = 1; return x.it; };
     PLACE_T.forEach(function (p) {

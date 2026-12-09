@@ -784,7 +784,7 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   const IXs = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const ta = IXs.slice(IXs.indexOf('var TABS=['), IXs.indexOf('var TABS=[') + 60000);
   const live = []; ta.replace(/\{\s*id\s*:\s*'([a-z0-9_]+)'[^}]*?title\s*:/g, (m0, id) => { if (live.indexOf(id) < 0) live.push(id); return m0; });
-  /* 판 X784 — 걷은 칸(TAB_MOVED)은 「다른 메뉴」 에 안 서니 셈에서 뺀다 */
+  /* 판 X787 — 걷은 칸(TAB_MOVED)은 「다른 메뉴」 에 안 서니 셈에서 뺀다 */
   const MOVED = (((fs.readFileSync(path.join(ROOT, 'app/ba-pd.js'), 'utf8').match(/window\.TAB_MOVED = \{([\s\S]*?)\}/) || ['', ''])[1]).match(/([a-z_]+):/g) || []).map(x => x.slice(0, -1));
   const out = live.filter(id => flat.indexOf(id) < 0 && MOVED.indexOf(id) < 0);
   is(live.length > 100 && out.length <= 5, '라이브 메뉴 ' + live.length + '칸 중 표에 없는 것 ' + out.length + '칸(' + out.join(', ') + ') — 그것은 예전 묶음 이름 그대로 맨 아래');

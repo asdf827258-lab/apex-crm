@@ -158,9 +158,15 @@
       ap: apptsOf(t.id), c6: c6Of(t.id), pc: pcOf(t.id)
     };
   }
-  function team() {
-    return (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me; }).map(one);
+  /* 🧹 판 X784 · 사장님 말씀 (2026-12-09) 「인원수만 + 테스트 계정 빼기」 — 성장판 명단(GB.rows · 출근 현황과 같은 표)에 없는 분은 뺌.
+     「AI 상담원 · 본부장(관리자) · 셀프검증계정」 처럼 고객 담당(CM.who)에만 걸려 있는 계정이 여기 들던 자리. 명단을 못 읽었으면 예전처럼 다(1번). */
+  function roster() {
+    var B = GBo(), on = {}, has = !!(B && B.loaded && B.rows && B.rows.length);
+    if (has) B.rows.forEach(function (r) { if (r && r.id) on[r.id] = 1; });
+    return (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me && (!has || on[t.id]); });
   }
+  function rosterIds() { return roster().map(function (t) { return t.id; }); }
+  function team() { return roster().map(one); }
   function sortL(L) {
     if (S.q === 'gap') return L.slice().sort(function (a, b) { return (b.gp ? b.gp.n : 0) - (a.gp ? a.gp.n : 0); });   /* 판 X691 — 빈칸 많은 분부터 */
     return L.slice().sort(function (a, b) {
@@ -199,7 +205,7 @@
     var c = counts(L), na = L.filter(function (t) { return t.att === false; }), nm = L.filter(function (t) { return t.misN === 0; }), ap = L.filter(function (t) { return t.ap && t.ap.length; });
     var nmOf = function (t) { return String(t.nm || '').replace(/님$/, ''); };
     var out = ['[' + dayLabel() + ' 아침 점검]'];
-    if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? '\n⏰ 출근 전: ' + na.map(nmOf).join(' · ') : ''));
+    if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? '\n⏰ 출근 전 ' + na.length + '명' : ''));   /* 판 X786 · 사장님 말씀 (2026-12-09) 「응 줄여줘」 — ⏰ · 🎯 도 이름 대신 인원수(누군지는 시트 줄에서) */
     /* 🏆 판 X780 — 어제 600클럽 · 30P 넘김(박수) · 못 채움 · 기록 없음 — 읽은 뒤에만 */
     if (C6R.ok) {
       var hit = L.filter(function (t) { return t.c6 && t.c6.y != null && t.c6.y >= t.c6.yg; }).sort(function (a, b) { return b.c6.y - a.c6.y; });
@@ -208,12 +214,12 @@
       var yl = md(C6R.yd);
       if (hit.length) out.push('🏆 어제(' + yl + ') 목표 달성 👏 ' + hit.map(function (t) { return nmOf(t) + ' ' + t.c6.y; }).join(' · '));
       if (low.length) out.push('🟡 어제 못 채움: ' + low.map(function (t) { return nmOf(t) + ' ' + t.c6.y; }).join(' · '));
-      if (none.length && (hit.length || low.length)) out.push('📵 어제 기록 없음: ' + none.map(nmOf).join(' · '));
+      if (none.length && (hit.length || low.length)) out.push('📵 어제 기록 없음 ' + none.length + '명');   /* 판 X784 — 이름 대신 인원수만(40명씩 늘어서 단톡방에서 안 읽힘) */
     }
     if (ap.length) out.push('🤝 오늘 약속: ' + ap.map(function (t) { return nmOf(t) + ' ' + t.ap.length + '곳'; }).join(' · '));
     var pc = L.filter(function (t) { return t.pc; }).sort(function (a, b) { return b.pc - a.pc; });
     if (pc.length) out.push('👥 동행 후보(PC): ' + pc.map(function (t) { return nmOf(t) + ' ' + t.pc + '분'; }).join(' · '));
-    if (nm.length) out.push('🎯 미션 아직 안 연 분: ' + nm.map(nmOf).join(' · '));
+    if (nm.length) out.push('🎯 미션 아직 안 연 분 ' + nm.length + '명');
     var gq = L.filter(function (t) { return t.gp && t.gp.n; }).sort(function (a, b) { return b.gp.n - a.gp.n; });   /* 판 X691 — 팀원 이름 · 분 수만 */
     if (gq.length) out.push('📋 고객 정보 빈칸: ' + gq.map(function (t) { return nmOf(t) + ' ' + t.gp.n + '분'; }).join(' · ') + ' — 고객 창 「고치기」 에서 채워 주세요');
     out.push('');
@@ -249,7 +255,7 @@
   }
 
   function html() {
-    c6Load((T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me; }).map(function (t) { return t.id; }));   /* 🏆 판 X780 — 명단 먼저 읽고 */
+    c6Load(rosterIds());   /* 🏆 판 X780 — 명단 먼저 읽고 · 판 X784 — 테스트 계정 뺀 같은 명단 */
     var L0 = team();
     if (!L0.length) return '<h1>☀️ 팀 아침 점검</h1><div class="wait">팀 명단을 읽는 중이에요…</div>' + ckHtml(counts([]));
     var c = counts(L0);

@@ -148,7 +148,7 @@ const srv = http.createServer((rq, rs) => {
   const X = await page.evaluate(async () => {
     OS.profile = { id: 'me', role: 'owner', name: '윤시현', plan: 'team', active: true };
     go('clients'); await new Promise(r => setTimeout(r, 150));
-    /* 판 X784 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+    /* 판 X787 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
     go._mv = 1; go('onecmp'); go._mv = 0; await new Promise(r => setTimeout(r, 250));
     const inn = document.body.className.indexOf('onecmp-mode') >= 0;
     exitOneCmp(); await new Promise(r => setTimeout(r, 250));

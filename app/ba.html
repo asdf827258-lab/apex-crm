@@ -3175,7 +3175,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
     <div class="bg">
       <span class="bgl">🧠 더 깊이</span>
       <div class="sp">
-        <!-- 판 X784 — 보장분석 도구는 이 세 칸만 (app/ba-pd.js 한 칸이 세 화면) -->
+        <!-- 판 X787 — 보장분석 도구는 이 세 칸만 (app/ba-pd.js 한 칸이 세 화면) -->
         <!-- 계약 0건이면 팩트파인딩(두뇌)부터 — 요약 둘은 제안서가 있어야 하니 처음 화면에선 접음(check-bafirst 「16개 아래」) -->
         <button class="btn n" id="tabDir" onclick="baParentSub('bapd:brain')">🧠 윤시현의 두뇌 · 상담 방향</button>
         <button class="btn n" data-idle="1" id="tabPd" onclick="baParentSub('bapd:sum')">📄 제안서 요약</button>
@@ -3957,7 +3957,7 @@ function go(m){
   if(window.BA_SUB){window.BA_SUB='';try{if(parent&&parent!==window&&parent.baSubClose)parent.baSubClose(1);}catch(e){}}
   S.mode=m;save();render();window.scrollTo(0,0);
 }
-/* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X784) */
+/* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X787) */
 function baParentSub(t){
   try{ if(parent&&parent!==window&&typeof parent.baSubOpen==='function'){parent.baSubOpen(t);return;} }catch(e){}
   location.href='index.html#'+t;   /* 혼자 열었을 때 */
@@ -4922,7 +4922,7 @@ function kbApply(K,fname){
    ★ fold = <b>갈래</b>(큰 묶음) · job = <b>하는 일</b>. 눈썹글은 그 둘을 이어 붙입니다.
      여기 한 곳에만 적습니다 — 화면·말풍선·점검이 전부 이 표를 봅니다 (5번).       */
 var BK_SHELF=[
-  {k:'brain',ic:'🧠',t:'윤시현의 두뇌 · 말하기',fold:'말하기',   /* 판 X784 — 「· 상담 방향」(팩트파인딩 → 방향, ba-pd.js)과 이름이 겹쳐 하는 일을 붙임 */job:'고객을 이해시키는 말',
+  {k:'brain',ic:'🧠',t:'윤시현의 두뇌 · 말하기',fold:'말하기',   /* 판 X787 — 「· 상담 방향」(팩트파인딩 → 방향, ba-pd.js)과 이름이 겹쳐 하는 일을 붙임 */job:'고객을 이해시키는 말',
    cls:'bk-brain',sub:'고객을 이해시키는 말',me:'어려운 말을 고객 말로 바꿔 드려요'},
   {k:'fit',  ic:'📋',t:'자동 보장분석',fold:'진단',  job:'무엇이 비어 있나',
    cls:'bk-fit',  sub:'이 고객에게 무엇이 비나',me:'적어 주신 것만 보고 빈 곳을 짚어 드려요'},

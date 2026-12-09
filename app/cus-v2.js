@@ -395,7 +395,7 @@
   var CARE_CAT = { '결혼 준비': 'women', '출산 · 육아': 'child', '이직 · 퇴사': 'hospital', '이사 · 내 집': 'life', '개업 · 사업': 'accident',
     '자녀 진학': 'child', '건강 문제': 'hospital', '부모님 일': 'care', '은퇴 준비': 'care' };
   var CARE_APP = {
-    '결혼 준비': [{ tab: 'frmake' }, { tab: 'finance', track: 'w' }],   /* 판 X784 — 8통장 · 치료비 지도 · 한장 비교는 걷음 → 전·후 만들기 */
+    '결혼 준비': [{ tab: 'frmake' }, { tab: 'finance', track: 'w' }],   /* 판 X787 — 8통장 · 치료비 지도 · 한장 비교는 걷음 → 전·후 만들기 */
     '출산 · 육아': [{ tab: 'finance', track: 'e' }, { tab: 'frmake' }],
     '이직 · 퇴사': [{ tab: 'med_silbi' }],
     '이사 · 내 집': [{ tab: 'mikki_talk' }],

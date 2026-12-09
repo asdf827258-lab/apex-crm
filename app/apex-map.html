@@ -4489,7 +4489,7 @@ if (inCrm){
      입니다 (5번). 이 쪽은 「내려앉혀 달라」 고 말할 뿐입니다.
    ★ 본체가 옛 판이라 jvDock 이 없으면 <b>지금까지 하던 대로</b> 그 화면으로
      갑니다 — 새 길이 막히면 옛 길로 (6번).                              */
-/* 🧹 판 X784 — 본체가 걷은 화면(TAB_MOVED)이면 옮겨 간 화면 id · 🧠📄💬(bapd:*)는 「전·후 만들기」(frmake) 안에 있습니다 */
+/* 🧹 판 X787 — 본체가 걷은 화면(TAB_MOVED)이면 옮겨 간 화면 id · 🧠📄💬(bapd:*)는 「전·후 만들기」(frmake) 안에 있습니다 */
 function jvMv(id){
   try { if (inCrm && typeof window.parent.tabMovedTo === 'function') return window.parent.tabMovedTo(id) || id; } catch(e){}
   return id;
@@ -5398,7 +5398,7 @@ function addJ(res, isErr){
 
   /* 화면이 없는 걸음(「이름 · 연락처 · 메모 한 줄이면 충분」)도 순서의 일부다 —
      없는 화면 id 만 거른다 (1번 · 없는 곳으로 안 보낸다) */
-  /* 🧹 판 X784 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
+  /* 🧹 판 X787 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
   var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv}) : s; })
     .filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
   var shown = {}, nFold = 0;      /* 첫 걸음의 「자세히」 만 펴 둡니다 (판 X245) */
@@ -5674,7 +5674,7 @@ function jvBrainTool(k){
   if (k === 'gpt'){ try { P.bgptCopy(); } catch(e){} return; }
   box.classList.remove('on');
   if (k === 'call'){ ask('오늘 전화 순서 짜줘'); return; }
-  /* 🧭 판 X784 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳(두뇌 화면의 옛 컨설팅 칸은 안내 한 줄만 남음) */
+  /* 🧭 판 X787 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳(두뇌 화면의 옛 컨설팅 칸은 안내 한 줄만 남음) */
   if (k === 'consult'){ try { P.go('bapd:brain'); if (typeof P.jvDock === 'function') P.jvDock(); } catch(e){} return; }
   jvBrainGoCard(P, k);
 }

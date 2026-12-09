@@ -222,7 +222,7 @@ const SEED = `
     out.picked = !!document.getElementById('osCliPick');
     if (out.picked) { try { document.getElementById('osCliPick').remove(); } catch (e) {} }
     /* 고객 카드에서 열면 <b>그분 진단</b>이 뜬다 */
-    /* 판 X784 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+    /* 판 X787 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
     go._mv = 1; try { waOpenFor('c1'); } finally { go._mv = 0; } await new Promise(r => setTimeout(r, 700));
     out.cid = WA.cid; out.lv = JSON.stringify(WA.diag);
     out.who = ((document.querySelector('.wa-who') || {}).innerText || '').replace(/\s+/g, ' ');

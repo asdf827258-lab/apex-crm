@@ -9,7 +9,7 @@
  *  ★  고객 이름은 AI 주문에 안 들어가고 {고객} 자리표로 가나 (3번)
  *  ★  AI 가 쓴 <script> 같은 태그는 글자로만 서나
  *  ★  index.html — AI 보장분석이 목록에서 숨고 이름이 바뀌었나 · 세 칸 띠가 붙나 · 스크립트 한 줄
- *  ★★ [10] 판 X784 — 🧠 두뇌(팩트파인딩 → 상담 방향) · 📄 요약 · 💬 카톡 세 칸만 · 걷은 칸은 TAB_MOVED 로
+ *  ★★ [10] 판 X787 — 🧠 두뇌(팩트파인딩 → 상담 방향) · 📄 요약 · 💬 카톡 세 칸만 · 걷은 칸은 TAB_MOVED 로
  *  ⚠ 되돌림: 앱 합계를 AI 합계로 바꾸거나, 감사(audit)를 비우면 운다 — 아래 [되돌림] 이 직접 해 봅니다.
  */
 const fs = require('fs'), vm = require('vm'), path = require('path');
@@ -76,12 +76,12 @@ console.log('\n[5] 본체 — AI 보장분석이 전&후 만들기 안으로');
 is(/\{id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「전&후 만들기 · AI 리포트」 다 (지운 게 아니다 · 6번)');
 is(/\{id:'bapd',[^}]*hide:true/.test(IDX), '제안서 설명자료 칸이 있다 (찾기·주소로 열린다)');
 is(IDX.indexOf("title:'AI 보장분석'") < 0 && IDX.indexOf("'bojang','📑','AI 보장분석'") < 0, '메뉴·칩에 「AI 보장분석」 이름표가 안 남았다');
-is(/onclick="bapdSw\('bapd:brain'\)"/.test(IDX) && /onclick="bapdSw\('bapd:sum'\)"/.test(IDX) && /onclick="bapdSw\('bapd:kakao'\)"/.test(IDX) && !/bapdSw\('bojang'\)/.test(IDX), '전·후 만들기 떠 있는 띠에 🧠 · 📄 · 💬 세 칸이 있다 (판 X784 — 📑 AI 리포트는 걷음)');
+is(/onclick="bapdSw\('bapd:brain'\)"/.test(IDX) && /onclick="bapdSw\('bapd:sum'\)"/.test(IDX) && /onclick="bapdSw\('bapd:kakao'\)"/.test(IDX) && !/bapdSw\('bojang'\)/.test(IDX), '전·후 만들기 떠 있는 띠에 🧠 · 📄 · 💬 세 칸이 있다 (판 X787 — 📑 AI 리포트는 걷음)');
 is(/if\(typeof e\.html==='function'\)return e\.html\(\);/.test(IDX), '머리띠 표(TAB_ELSEWHERE)가 세 칸 띠를 그릴 수 있다');
 is((IDX.match(/<script src="ba-pd\.js"><\/script>/g) || []).length === 1, 'ba-pd.js 는 한 줄로 한 번만 싣는다');
-is(C.CUSTOM.length === 1 && C.CUSTOM[0].tab === 'bapd' && typeof C.TAB_ELSEWHERE.bapd.html === 'function' && !C.TAB_ELSEWHERE.bojang, '화면 등록은 CUSTOM 한 줄 · 머리띠는 bapd 하나 (판 X784 — bojang 은 TAB_MOVED 로)');
+is(C.CUSTOM.length === 1 && C.CUSTOM[0].tab === 'bapd' && typeof C.TAB_ELSEWHERE.bapd.html === 'function' && !C.TAB_ELSEWHERE.bojang, '화면 등록은 CUSTOM 한 줄 · 머리띠는 bapd 하나 (판 X787 — bojang 은 TAB_MOVED 로)');
 const sw = C.TAB_ELSEWHERE.bapd.html();
-is(/🔀 전·후 만들기/.test(sw) && /🧠 윤시현의 두뇌/.test(sw) && /📄 AI 제안서 요약/.test(sw) && /💬 카카오톡용 요약/.test(sw) && !/📑 AI 리포트|제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>🧠/.test(sw), '머리 띠 = 🔀 · 🧠 · 📄 · 💬 네 칸 · 처음은 🧠 두뇌에 불 (판 X784)');
+is(/🔀 전·후 만들기/.test(sw) && /🧠 윤시현의 두뇌/.test(sw) && /📄 AI 제안서 요약/.test(sw) && /💬 카카오톡용 요약/.test(sw) && !/📑 AI 리포트|제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>🧠/.test(sw), '머리 띠 = 🔀 · 🧠 · 📄 · 💬 네 칸 · 처음은 🧠 두뇌에 불 (판 X787)');
 
 console.log('\n[되돌림] 일부러 망가뜨리면 우나');
 {
@@ -103,7 +103,7 @@ console.log('\n[6] 전·후 만들기 <b>안에</b> 연다 (판 X556 · 사장�
 {
   const BA = fs.readFileSync(path.join(ROOT, 'app/ba.html'), 'utf8');
   is(/id="tabDir" onclick="baParentSub\('bapd:brain'\)"/.test(BA) && /id="tabPd" onclick="baParentSub\('bapd:sum'\)"/.test(BA) && /id="tabKk" onclick="baParentSub\('bapd:kakao'\)"/.test(BA) && !/tabAiRep/.test(BA),
-     '전·후 만들기 위 띠에 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 세 칸이 선다 (판 X784)');
+     '전·후 만들기 위 띠에 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 세 칸이 선다 (판 X787)');
   is(/function baTabsPaint\(\)/.test(BA) && /baTabsPaint\(\);/.test(BA) && !/getElementById\('tabEdit'\)\.className=/.test(BA),
      '위 띠 불 켜기는 baTabsPaint 한 곳 — 두 칸이 열리면 만들기·보여주기·요청서는 꺼진다 (5번)');
   is(/if\(window\.BA_SUB\)\{window\.BA_SUB='';[\s\S]{0,120}parent\.baSubClose\(1\)/.test(BA),
@@ -211,7 +211,7 @@ console.log('\n[9] 📋 제안서 담보를 원문 그대로 떠서 대 본다 (
   is(bad7 !== SRC && !R7.audit({ slides: [] }).some(f => /^ex/.test(f.k)), '⑦ 원문 대조를 감사에서 빼면 [9] 이 운다');
 }
 
-console.log('\n[10] 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 — 세 칸만 (판 X784 · 사장님 말씀 2026-12-08 「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」)');
+console.log('\n[10] 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 — 세 칸만 (판 X787 · 사장님 말씀 2026-12-08 「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」)');
 {
   /* 되돌림 — 두뇌가 전·후 만들기 칸을 안 읽거나 · 규칙 방향을 빼거나 · 걷은 칸이 메뉴에 다시 서거나 · 옛 이름이 새 자리로 안 가면 웁니다 */
   const K = boot(SRC), Q = K.bapdT;
