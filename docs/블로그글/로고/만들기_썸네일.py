@@ -1,58 +1,86 @@
-from PIL import Image, ImageOps, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageOps, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageEnhance
+import numpy as np
 S='/tmp/claude-0/-home-user-apex-crm/3a6fc0f1-5f0c-5561-8eb9-6ac5db4e8b26/'
 FD=S+'scratchpad/sb/fonts/package/dist/public/static/'
 F=lambda w,s: ImageFont.truetype(FD+f'Pretendard-{w}.otf',s)
-GOLD=(240,205,130); GOLD2=(196,150,70); INK=(14,11,8)
-def cover(im,w,h):
-    r=max(w/im.width,h/im.height); im=im.resize((int(im.width*r)+1,int(im.height*r)+1),Image.LANCZOS)
-    x=(im.width-w)//2; y=(im.height-h)//2; return im.crop((x,y,x+w,y+h))
-im=Image.new('RGBA',(1080,1080),INK+(255,))
-# 은은한 배경: 대방어 사진을 흐리고 어둡게
+GOLD=(246,208,128); GOLD2=(190,140,60); INK=(12,9,7)
+# 1) 사장님 오린 것 + 컵 글자 지우기
+cut=Image.open(S+'scratchpad/sb/me20_cut.png')
+a=np.array(cut).astype(float)
+x0,x1,y0,y1=414,526,600,658
+for y in range(y0,y1):
+    L=a[y,x0-4:x0,:3].mean(0); R=a[y,x1:x1+4,:3].mean(0)
+    for x in range(x0,x1):
+        t=(x-x0)/(x1-x0); a[y,x,:3]=L*(1-t)+R*t
+cut=Image.fromarray(a.astype('uint8'),'RGBA')
+reg=cut.crop((x0-6,y0-6,x1+6,y1+6)).filter(ImageFilter.GaussianBlur(1.5)); cut.paste(reg,(x0-6,y0-6))
+# 아래 풀잎 빼기: y 850 위까지만, 아래로 흐리게
+cut=cut.crop((0,60,760,880))
+al=cut.split()[3]; fade=Image.new('L',cut.size,255); fd=ImageDraw.Draw(fade)
+for i in range(90): fd.line((0,cut.height-90+i,cut.width,cut.height-90+i),fill=int(255*(1-i/89)))
+cut.putalpha(ImageChops.multiply(al,fade))
+ME=cut
 ph=ImageOps.exif_transpose(Image.open(S+'images/24.jpg')).convert('RGB')
-bg=cover(ph,1080,1080).filter(ImageFilter.GaussianBlur(18)).convert('RGBA')
-bg.alpha_composite(Image.new('RGBA',(1080,1080),INK+(205,))); im=bg
-# 오른쪽 아래 대방어 원
-D=570; X,Y=490,505
-pl=cover(ph.crop((0,200,1500,1700)),D,D).convert('RGBA'); circ=Image.new('L',(D,D)); ImageDraw.Draw(circ).ellipse((0,0,D-1,D-1),fill=255)
-glow=Image.new('RGBA',(1080,1080),(0,0,0,0)); ImageDraw.Draw(glow).ellipse((X-14,Y-14,X+D+14,Y+D+14),fill=GOLD+(150,))
-im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(16)))
-d=ImageDraw.Draw(im); d.ellipse((X-7,Y-7,X+D+7,Y+D+7),fill=GOLD); im.paste(pl,(X,Y),circ)
-# 사장님 (컵 위에서 자름)
-cut=Image.open(S+'scratchpad/sb/me20_cut.png').crop((0,70,760,560))
-s=1.18; cut=cut.resize((int(cut.width*s),int(cut.height*s)),Image.LANCZOS)
-a=cut.split()[3]; fade=Image.new('L',cut.size,255); fd=ImageDraw.Draw(fade)
-for i in range(80): fd.line((0,cut.height-80+i,cut.width,cut.height-80+i),fill=int(255*(1-i/79)))
-from PIL import ImageChops
-cut.putalpha(ImageChops.multiply(a,fade))
-im.alpha_composite(cut,(-150,1080-cut.height))
-d=ImageDraw.Draw(im)
-def ctext(t,y,f,fill,cx=540,**k):
-    w=d.textlength(t,font=f); d.text((cx-w/2,y),t,font=f,fill=fill,**k)
-# 위: 위치 알약
-f=F('Bold',40); t='순천 조례동 숙성회 맛집'; w=d.textlength(t,font=f); x0=(1080-w)/2
-d.rounded_rectangle((x0-60,44,x0+w+30,108),radius=32,fill=INK,outline=GOLD,width=2)
-px=x0-30; d.ellipse((px-13,56,px+13,82),fill=GOLD); d.polygon([(px-11,74),(px+11,74),(px,96)],fill=GOLD); d.ellipse((px-5,63,px+5,73),fill=INK)
-d.text((x0,52),t,font=f,fill=(255,255,255))
-# 제목 금색
-f=F('Black',176); t='술벗상회'; tw=d.textlength(t,font=f)
-mask=Image.new('L',(1080,240)); ImageDraw.Draw(mask).text(((1080-tw)/2,0),t,font=f,fill=255)
-grad=Image.new('RGB',(1,240))
-for i in range(240):
-    a_=i/239; grad.putpixel((0,i),tuple(int(255*(1-a_/0.45)+GOLD[k]*(a_/0.45)) if a_<0.45 else int(GOLD[k]*(1-(a_-0.45)/0.55)+GOLD2[k]*((a_-0.45)/0.55)) for k in range(3)))
-sh=mask.filter(ImageFilter.GaussianBlur(9)); im.paste(Image.new('RGB',(1080,240),(0,0,0)),(0,128),sh)
-im.paste(grad.resize((1080,240)),(0,128),mask)
-d=ImageDraw.Draw(im)
-t='대방어  ·  숙성회  ·  술벗카세'; f=F('SemiBold',34); w=d.textlength(t,font=f)
-d.line((150,358,(1080-w)/2-22,358),fill=GOLD2,width=2); d.line(((1080+w)/2+22,358,930,358),fill=GOLD2,width=2)
-ctext(t,338,f,GOLD)
-# 한 줄 인용 (사장님 말씀)
-f=F('Bold',38); t1='“ 이것저것 곁들여 먹는'; t2='대방어 한 판, 진짜 대박 ”'
-d.text((540,396),t1,font=f,fill=(255,255,255)); d.text((540,442),t2,font=f,fill=GOLD)
-# 알약
-f=F('Bold',32); items=['대방어 한 판','숙성회','콜키지 가능']
-ws=[d.textlength(p,font=f)+52 for p in items]; x=1040-sum(ws)-14*2
-for p,w in zip(items,ws):
-    d.rounded_rectangle((x,990,x+w,1050),radius=30,fill=INK,outline=GOLD,width=2); d.text((x+26,1000),p,font=f,fill=(255,255,255)); x+=w+14
-# 로고 C
-lg=Image.open(S+'scratchpad/sb/logo/logo_C.png').resize((118,118),Image.LANCZOS); im.alpha_composite(lg,(30,950))
-im.convert('RGB').save(S+'scratchpad/sb/out/썸네일_내사진.jpg',quality=93)
+def cover(im,w,h,cy=0.5):
+    r=max(w/im.width,h/im.height); im=im.resize((int(im.width*r)+1,int(im.height*r)+1),Image.LANCZOS)
+    x=(im.width-w)//2; y=int((im.height-h)*cy); return im.crop((x,y,x+w,y+h))
+def gold_text(im,t,f,x,y,glow=True):
+    W,H=im.size; m=Image.new('L',(W,H)); ImageDraw.Draw(m).text((x,y),t,font=f,fill=255)
+    bb=m.getbbox(); h=bb[3]-bb[1]
+    g=Image.new('RGB',(1,h))
+    for i in range(h):
+        s=i/max(1,h-1)
+        c=[int(255*(1-s/0.4)+GOLD[k]*(s/0.4)) if s<0.4 else int(GOLD[k]*(1-(s-0.4)/0.6)+GOLD2[k]*((s-0.4)/0.6)) for k in range(3)]
+        g.putpixel((0,i),tuple(c))
+    full=Image.new('RGB',(W,H)); full.paste(g.resize((W,h)),(0,bb[1]))
+    if glow:
+        gl=Image.new('RGBA',(W,H),GOLD+(0,)); gl.putalpha(m.filter(ImageFilter.GaussianBlur(22)).point(lambda v:int(v*0.55)))
+        im.alpha_composite(gl)
+    sh=Image.new('RGBA',(W,H),(0,0,0,0)); sh.putalpha(m.filter(ImageFilter.GaussianBlur(6)).point(lambda v:int(v*0.8)))
+    im.alpha_composite(sh,(4,6))
+    im.paste(full,(0,0),m)
+def pill(d,x,y,t,f,h=62):
+    w=d.textlength(t,font=f)+56
+    d.rounded_rectangle((x,y,x+w,y+h),radius=h//2,fill=INK+(220,),outline=GOLD,width=3)
+    d.text((x+28,y+h/2),t,font=f,fill=(255,255,255),anchor='lm'); return w
+def pin(d,px,cy,c=GOLD):
+    d.ellipse((px-15,cy-20,px+15,cy+10),fill=c); d.polygon([(px-13,cy+2),(px+13,cy+2),(px,cy+26)],fill=c); d.ellipse((px-6,cy-11,px+6,cy+1),fill=INK)
+LOGO=Image.open(S+'scratchpad/sb/logo/logo_C.png')
+def build(W,H,out):
+    im=Image.new('RGBA',(W,H),INK+(255,))
+    # 은은한 바탕: 대방어 사진 흐리게
+    bg=cover(ph,W,H,0.5).filter(ImageFilter.GaussianBlur(24)).convert('RGBA'); bg.alpha_composite(Image.new('RGBA',(W,H),INK+(215,))); im=bg
+    # 대방어 한 판 — 오른쪽 아래, 가장자리 부드럽게
+    P=int(H*0.80) if W>H else int(H*0.70)
+    sq=ph.crop((0,330,1500,1830)).resize((P,P),Image.LANCZOS)
+    m=Image.new('L',(P,P)); ImageDraw.Draw(m).ellipse((P*0.04,P*0.04,P*0.96,P*0.96),fill=255); m=m.filter(ImageFilter.GaussianBlur(P*0.035))
+    px=W-P+int(P*0.06); py=H-P+int(P*0.10)
+    gl=Image.new('RGBA',(W,H),GOLD+(0,)); g2=Image.new('L',(W,H)); g2.paste(m,(px,py)); gl.putalpha(g2.filter(ImageFilter.GaussianBlur(30)).point(lambda v:int(v*0.35)))
+    im.alpha_composite(gl); im.paste(sq,(px,py),m)
+    # 사장님
+    s=(H*(0.80 if W>H else 0.70))/ME.height; me=ME.resize((int(ME.width*s),int(ME.height*s)),Image.LANCZOS)
+    mx=-int(me.width*0.04) if W>H else -int(me.width*0.16)
+    rim=Image.new('RGBA',me.size,GOLD+(0,)); rim.putalpha(me.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.35)))
+    im.alpha_composite(rim,(mx,H-me.height)); im.alpha_composite(me,(mx,H-me.height))
+    d=ImageDraw.Draw(im)
+    # 오른쪽 글자 덩어리
+    cx=int(W*0.68) if W>H else int(W*0.645)
+    f=F('Bold',44 if W>H else 38); t='순천 조례동 숙성회 맛집'; tw=d.textlength(t,font=f)
+    pin(d,int(cx-tw/2-30),int(H*0.085)); d.text((cx-tw/2+4,H*0.085),t,font=f,fill=(255,255,255),anchor='lm')
+    d.line((cx-tw/2-60,H*0.085+44,cx+tw/2+40,H*0.085+44),fill=GOLD2,width=2)
+    f=F('Black',180 if W>H else 132); t='술벗상회'; tw=d.textlength(t,font=f)
+    gold_text(im,t,f,int(cx-tw/2),int(H*0.13)); d=ImageDraw.Draw(im)
+    f=F('Medium',34 if W>H else 30); t='대방어  ·  숙성회  ·  술벗카세'; tw=d.textlength(t,font=f); y=H*0.13+(236 if W>H else 180)
+    d.line((cx-tw/2-150,y+18,cx-tw/2-20,y+18),fill=GOLD2,width=2); d.line((cx+tw/2+20,y+18,cx+tw/2+150,y+18),fill=GOLD2,width=2)
+    d.text((cx-tw/2,y),t,font=f,fill=(255,255,255))
+    f=F('Bold',32 if W>H else 28); items=['대방어 한 판','숙성회','콜키지 가능']
+    ws=[d.textlength(p,font=f)+56 for p in items]; tot=sum(ws)+16*2; x=cx-tot/2; y+=70
+    for p in items: x+=pill(d,x,y,p,f,60 if W>H else 54)+16
+    f=F('ExtraBold',44 if W>H else 36); y+=100 if W>H else 88
+    t1='“ 이것저것 곁들여 먹는'; t2='대방어 한 판, 진짜 대박 ”'
+    for t,yy,c in ((t1,y,(255,255,255)),(t2,y+(58 if W>H else 48),GOLD)):
+        tw=d.textlength(t,font=f); d.text((cx-tw/2,yy),t,font=f,fill=c,stroke_width=3,stroke_fill=INK)
+    lg=LOGO.resize((120,120),Image.LANCZOS); im.alpha_composite(lg,(W-150,H-150))
+    im.convert('RGB').save(out,quality=93)
+build(1440,1080,S+'scratchpad/sb/out/썸네일_A_가로.jpg')
+build(1080,1080,S+'scratchpad/sb/out/썸네일_B_정사각.jpg')
