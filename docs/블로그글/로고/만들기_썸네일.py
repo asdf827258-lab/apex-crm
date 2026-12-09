@@ -5,15 +5,7 @@ FD=S+'scratchpad/sb/fonts/package/dist/public/static/'
 F=lambda w,s: ImageFont.truetype(FD+f'Pretendard-{w}.otf',s)
 GOLD=(246,208,128); GOLD2=(190,140,60); INK=(12,9,7)
 # 1) 사장님 오린 것 + 컵 글자 지우기
-cut=Image.open(S+'scratchpad/sb/me20_cut.png')
-a=np.array(cut).astype(float)
-x0,x1,y0,y1=414,526,600,658
-for y in range(y0,y1):
-    L=a[y,x0-4:x0,:3].mean(0); R=a[y,x1:x1+4,:3].mean(0)
-    for x in range(x0,x1):
-        t=(x-x0)/(x1-x0); a[y,x,:3]=L*(1-t)+R*t
-cut=Image.fromarray(a.astype('uint8'),'RGBA')
-reg=cut.crop((x0-6,y0-6,x1+6,y1+6)).filter(ImageFilter.GaussianBlur(1.5)); cut.paste(reg,(x0-6,y0-6))
+cut=Image.open(S+'scratchpad/sb/me20_soju.png')
 # 아래 풀잎 빼기: y 850 위까지만, 아래로 흐리게
 cut=cut.crop((0,60,760,880))
 al=cut.split()[3]; fade=Image.new('L',cut.size,255); fd=ImageDraw.Draw(fade)
