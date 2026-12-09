@@ -542,7 +542,7 @@ td:first-child{font-weight:600;color:var(--ink)}
   <aside id="side">
     <div class="brand">
       <h1>보험 마스터 아카데미</h1>
-      <p>보험 마스터 일곱 권 + 심화 두 과정 · 어디까지 올라왔나</p>
+      <p>보험 마스터 일곱 권 + 심화 두 과정 · 심화3 재무 마스터 · 어디까지 올라왔나</p>
     </div>
     <div class="sbox"><input id="q" type="search" placeholder="검색 — 뇌경색, 1-7종, 협심증…" autocomplete="off"></div>
     <div class="prog">
@@ -580,6 +580,7 @@ td:first-child{font-weight:600;color:var(--ink)}
 <script src="data2.js?v=20260827i"></script>
 <script src="practice.js?v=20260828a"></script>
 <script src="books.js?v=20261205a"></script>
+<script src="finbooks.js?v=20261209a"></script>
 <script src="host-link.js?v=20260827j"></script>
 <script>
 (function(){
@@ -646,14 +647,14 @@ function buildNav(){
         '<span class="lv">'+esc(b.no)+'</span><span class="tx">'+esc(b.role)+
         '<i style="display:block;height:4px;border-radius:4px;background:var(--line2);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></i></i>'+
         '</span><span class="dn">✓</span></a>';
-    }).join('');
+    }).join('') + (typeof window.fmNavHtml === 'function' ? fmNavHtml() : '');   /* 심화3 재무 마스터 — finbooks.js (판 X809) */
   document.getElementById('nav2').innerHTML = EXTRA.map(function(e){
     return '<a href="#'+e.id+'" data-id="'+e.id+'"><span class="lv">·</span><span class="tx">'+esc(e.title)+'</span></a>';
   }).join('');
   var T = (typeof bmTotal==='function') ? bmTotal() : {f:0,n:0,p:0};
   document.getElementById('pgt').textContent = T.p+'% · '+T.f+' / '+T.n+'장';
   document.getElementById('pgb').style.width = T.p+'%';
-  var cur = location.hash.replace('#',''); if(window.BM_OLD && BM_OLD[cur]) cur = BM_OLD[cur]; cur = cur.replace(/-\d+$/,'');
+  var cur = location.hash.replace('#',''); if(window.BM_OLD && BM_OLD[cur]) cur = BM_OLD[cur]; cur = cur.replace(/-\d+$/,''); if(window.fmNavId) cur = fmNavId(cur);
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){ a.classList.toggle('on', a.dataset.id===cur); });
 }
 window.bmNavPaint = buildNav;
@@ -2612,10 +2613,12 @@ function route(){
       if(ok){ stepDone(1); stepDone(2); setMsg('ok','이미 연결돼 있습니다. 팀원 점수가 자동으로 모입니다.'); }
       else setMsg('no','아직 서버가 설정되지 않았습니다 — '+esc(SYNC.state.msg));
     }); }
+  else if(window.fmIsRoute && fmIsRoute(id)){ v.innerHTML = fmView(id); }   /* 🎓 재무 마스터 덱 선반 · 덱 — finbooks.js (판 X809) */
   else if(window.BOOKS && BOOKS[bkSplit(id).k]){ v.innerHTML = bkView(id); }   /* 실전 교과서 네 권 TA · AP · PC · CS + 보험 마스터 여섯 권 BM1~BM6 — books.js (판 X737) */
   else { location.replace('#BMHOME'); return; }
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){
-    a.classList.toggle('on', a.dataset.id===(old || id).replace(/-\d+$/,''));
+    var nid = (old || id).replace(/-\d+$/,''); if(window.fmNavId) nid = fmNavId(nid);   /* 재무 마스터 덱이면 심화3 줄 (판 X809) */
+    a.classList.toggle('on', a.dataset.id===nid);
   });
   drawer(false);
   window.scrollTo(0,0);

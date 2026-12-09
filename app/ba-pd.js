@@ -1,6 +1,14 @@
 /*
- * APEX YUN PRO — 보장분석 전&후 만들기 › 🧠 제안서 설명자료
+ * APEX YUN PRO — 보장분석 전&후 만들기 › 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약
  * ═════════════════════════════════════════════════════════════════
+ * ★ 판 X787 (2026-12-08) 사장님 말씀 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
+ *   … 고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만」
+ *   → 이 파일 한 칸(bapd)이 세 화면(S.view = brain · sum · kakao)을 맡는다. 파일 · 방향 · 고객이 한 말은 셋이 함께 쓴다.
+ *     🧠 두뇌   = 팩트파인딩(전·후 만들기에서 읽기 + 걱정·건강·상황) → 상담 방향 카드 (규칙 먼저 · AI 다듬기)
+ *     📄 요약   = 예전 「제안서 설명자료」 (컨셉 → 16:9 설명자료 → 확인 → 고객용 PDF) — 두뇌 방향을 같이 보낸다
+ *     💬 카톡   = 예전 「제안서마다 카톡」 — 설명자료 없이도 따로 만든다
+ *   메뉴의 AI 제안서 생성 · 제안서 카톡설명 · AI 리포트 · 한장 보험료 비교 · 8통장 · 치료비 지급지도는 걷고,
+ *   옛 주소 · 옛 단추는 TAB_MOVED(아래 mount) 한 표가 새 자리로 보낸다 (index.html go() 맨 앞).
  * 사장님 말씀(2026-11-24) 「이렇게 컨셉잡아주고, 하는 윤시현의 두뇌와 자료 잡는 컨셉 프로그램」
  *   → 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」
  *
@@ -32,11 +40,21 @@
 
   /* ── 세 칸 전환 띠 — 「보장분석 전&후 만들기」 한 화면처럼 ── */
   var BAPD_SW = [
-    { id: 'frmake', ic: '🔀', t: '전·후 만들기' },
-    { id: 'bojang', ic: '📑', t: 'AI 리포트' },
-    { id: 'bapd',   ic: '🧠', t: '제안서 설명자료' }
+    { id: 'frmake',     ic: '🔀', t: '전·후 만들기' },
+    { id: 'bapd:brain', ic: '🧠', t: '윤시현의 두뇌' },
+    { id: 'bapd:sum',   ic: '📄', t: 'AI 제안서 요약' },
+    { id: 'bapd:kakao', ic: '💬', t: '카카오톡용 요약' }
   ];
+  /* 'bapd:brain' 처럼 오면 S.view 를 맞추고 'bapd' 를 돌려준다 · 예전 'bojang'(AI 리포트) 은 두뇌로 */
+  function viewOf(t) {
+    t = String(t || '');
+    var m = /^bapd:(brain|sum|kakao)$/.exec(t);
+    if (m) { S.view = m[1]; return 'bapd'; }
+    if (t === 'bojang') { S.view = 'brain'; return 'bapd'; }
+    return t;
+  }
   function swHtml(cur) {
+    if (cur === 'bapd' || cur === 'bojang') cur = 'bapd:' + (cur === 'bojang' ? 'brain' : S.view);
     var h = '<div class="bapd-sw" role="tablist" aria-label="보장분석 전&amp;후 만들기">' +
       '<span class="bapd-sw-t">보장분석 전&amp;후 만들기 ›</span>';
     BAPD_SW.forEach(function (s) {
@@ -56,14 +74,16 @@
     if (box) box.style.top = Math.max(40, top) + 'px';
   }
   window.baSubOpen = function (tab) {
-    if (tab !== 'bojang' && tab !== 'bapd') return;
+    try { keepInputs(); } catch (e) {}
+    tab = viewOf(tab);
+    if (tab !== 'bapd') return;
     if (!baOn() && typeof openBa === 'function') openBa();
     var box = document.getElementById('baSub'); if (!box) { if (typeof go === 'function') go(tab); return; }
     /* 같은 화면이 바깥(#dynPane)에도 그려져 있으면 id 가 두 벌이 된다 — 바깥 것을 비운다 */
     try { var d = document.getElementById('dynPane'); if (d && d.querySelector('.bapd-sw')) d.innerHTML = ''; } catch (e) {}
     box.innerHTML = (typeof renderToolPage === 'function') ? renderToolPage(tab) : '';
     box.classList.add('on'); box.scrollTop = 0; box.setAttribute('data-tab', tab);
-    var w = frameWin(); try { if (w) { w.BA_SUB = tab; if (w.baTabsPaint) w.baTabsPaint(); } } catch (e) {}
+    var w = frameWin(); try { if (w) { w.BA_SUB = 'bapd:' + S.view; if (w.baTabsPaint) w.baTabsPaint(); } } catch (e) {}
     fitTop(); setTimeout(fitTop, 300);
   };
   window.baSubClose = function (fromInside) {
@@ -73,7 +93,7 @@
   if (window.addEventListener) window.addEventListener('resize', function () { var b = document.getElementById('baSub'); if (b && b.classList.contains('on')) fitTop(); });
   window.bapdSw = function (id) {
     if (baOn()) { if (id === 'frmake') window.baSubClose(); else window.baSubOpen(id); return; }
-    if (typeof go === 'function') go(id);
+    if (typeof go === 'function') go(id);   /* 껍데기가 없을 때 — go 가 'bapd:*' 를 전·후 만들기 안으로 보낸다 (판 X787) */
   };
   window.bapdSwHtml = swHtml;
 
@@ -113,7 +133,8 @@
 
   /* ── 상태 ── */
   var S = { files: { bj: [], pr: [] }, plan: null, busy: false, src: '', flags: [], ok: {}, nameShow: '', deck: '', mode: 'auto',
-            said: [], goal: [], saidFree: '', dir: '', kakao: null, kakaoErr: '', parts: [], exText: '' };
+            said: [], goal: [], saidFree: '', dir: '', kakao: null, kakaoErr: '', parts: [], exText: '',
+            view: 'brain', ff: { worry: [], health: [], sit: [], job: [], budget: '', note: '', card: '', cardTxt: '' }, bstep: 0, dirR: null, dirA: null, dirFlags: [] };
   /* 판 X566 · 사장님 말씀 2026-11-25 「질문을 선택할수 있도록 … 고객이 한말들을 인식하는지가 중요」
      고객이 한 말을 <b>골라</b> 넣는다. 고른 말마다 「몇 장에서 어떻게 답했나」 를 AI 가 적게 하고,
      빠진 말은 앱이 확인 칸으로 올린다 (audit). 문구는 이 표 한 곳에만 둔다 (5번). */
@@ -129,12 +150,13 @@
     var free = String(S.saidFree || '').split(/\n+/).map(function (x) { return x.replace(/^\s+|\s+$/g, ''); }).filter(Boolean);
     return S.said.concat(free);
   }
+  function listOf(kind) { return kind === 'said' ? S.said : (kind === 'goal' ? S.goal : S.ff[kind]); }
   function chip(kind, t) {
-    var on = (kind === 'said' ? S.said : S.goal).indexOf(t) >= 0;
+    var on = listOf(kind).indexOf(t) >= 0;
     return '<button type="button" class="bapd-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="bapdChip(\'' + kind + '\',this)" data-t="' + esc(t) + '">' + esc(t) + '</button>';
   }
   window.bapdChip = function (kind, el) {
-    var t = el.getAttribute('data-t'), L = kind === 'said' ? S.said : S.goal, i = L.indexOf(t);
+    var t = el.getAttribute('data-t'), L = listOf(kind), i = L.indexOf(t);
     keepInputs();
     if (i >= 0) L.splice(i, 1); else L.push(t);
     el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', String(i < 0));
@@ -145,6 +167,7 @@
     if (document.getElementById('bapdName')) S.nameShow = n;
     if (document.getElementById('bapdWho')) S.who = w;
     if (d) S.dir = String(d.value || ''); if (f) S.saidFree = String(f.value || '');
+    ffKeep();
   }
   window.BAPD = S;
 
@@ -157,6 +180,679 @@
   }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').replace(/^\s+|\s+$/g, '') : ''; }
   function toastx(m) { if (typeof toast === 'function') toast(m); }
+
+  /* ══ 🧠 윤시현의 두뇌 — 팩트파인딩 → 상담 방향 (판 X787 · 사장님 말씀 2026-12-08
+     「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 잘 되도록 해서 전체 재구성하자,
+       윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」) ══
+     ★ 팩트파인딩을 두 번 받지 않는다 — 나이 · 성별 · 은퇴 · 월 소득 · 월 생활비 · 연금 · 가족은 전·후 만들기
+       「고객 · 가족」 칸(S.who · S.fam), 지금 보험 · 보험료는 premCalc, 빈 곳은 자동 보장분석(fitCalc) 에서 <b>읽기만</b> 한다.
+       여기서 묻는 것은 거기 없는 것뿐 — 걱정 · 돈 계획 · 건강 · 지금 상황 · 더 낼 수 있는 돈 · 고객이 한 말.
+     ★ 방향은 규칙(dirRules)이 <b>먼저 바로</b> 세운다 — AI 가 없어도 · 실패해도 방향이 선다. AI 는 그 위에서 다듬는다.
+     ★ 숫자는 넣은 것 · 앱이 셈한 것만 쓴다. AI 카드에 팩트에 없는 숫자가 서면 확인 칸으로 올린다(numTax 한 곳).
+     ★ 고객 이름 · 연락처는 AI 로 보내지 않는다(3번). 결과는 서버에 남기지 않는다. */
+  var DIR_WORRY = ['노후 · 연금', '간병 · 요양', '큰 병 치료비', '가족 생활비(사망)', '자녀 교육', '집 · 대출', '목돈 모으기', '상속 · 남겨 주기', '사업 · 소득 끊김'];
+  var DIR_HEALTH = ['건강해요', '치료 중 · 약 먹는 중', '5년 안 수술 · 입원', '가족력 있음'];
+  var DIR_SIT = ['지금 보험 점검만', '새 제안이 있어요', '여러 제안 중 고르기', '해지 · 전환 검토', '보험료가 부담돼요'];
+  /* 상담카드(fact_find) 관심 분야 → 걱정 칩 */
+  var DIR_CAT = { pension: '노후 · 연금', health: '큰 병 치료비', death: '가족 생활비(사망)', child: '자녀 교육', biz: '사업 · 소득 끊김', tax: '상속 · 남겨 주기' };
+  /* 유형 → 제안서 요약의 상담 방향 칩(BAPD_GOAL) */
+  var DIR_GOAL = { '고르기형': '여러 제안 중 고르기', '재배치형': '해지하고 이렇게 가입', '현금흐름형': '노후·연금 준비',
+    '공백발견형': '지금 보험에 더하기', '문턱비교형': '약관 근거로 꼼꼼히', '새저축형': '노후·연금 준비' };
+
+  function ffNum(v) { var m = String(v == null ? '' : v).replace(/,/g, '').match(/\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : null; }   /* 「40~60만원」 → 40 (첫 숫자) */
+  function wW(v) { var w = frameWin(); try { if (w && w.won) return w.won(v); } catch (e) {} return v == null ? '—' : Math.round(v).toLocaleString() + '만원'; }
+  function wF(v) { var w = frameWin(); try { if (w && w.fee) return w.fee(v); } catch (e) {} return v == null ? '—' : Math.round(v * 10000).toLocaleString() + '원'; }
+  /* 전·후 만들기에서 읽어 오기 — 적는 칸은 거기 하나 (5번) */
+  function ffRead(w) {
+    w = w || frameWin();
+    var o = { ok: false, fam: [], rows: [], nB: 0, nA: 0 };
+    try {
+      if (!w || !w.S || !w.S.who) return o;
+      var who = w.S.who || {};
+      o.ok = true; o.age = ffNum(who.age); o.sex = who.sex || ''; o.ret = ffNum(who.retire);
+      o.inc = ffNum(who.incMan); o.exp = ffNum(who.expMan); o.pnNat = ffNum(who.pnNat); o.pnPriv = ffNum(who.pnPriv);
+      o.fam = (w.S.fam || []).map(function (f) { return { rel: String(f.rel || ''), age: ffNum(f.age) }; });
+      o.nB = (w.S.before || []).length; o.nA = (w.S.after || []).length;
+      var P = (typeof w.premCalc === 'function') ? w.premCalc() : null;
+      if (P) { o.monB = o.nB ? P.monB : null; o.monA = P.monA; o.noPremB = P.noPremB || 0; }
+      var T = (typeof w.tally === 'function') ? w.tally() : null;
+      if (T) o.cancel = T.cancel || 0;
+      var F = (typeof w.fitCalc === 'function') ? w.fitCalc() : null;
+      if (F) {
+        o.capLo = F.capLo; o.capHi = F.capHi; o.free = F.free; o.sil = !!(F.have && F.have.sil);
+        o.rows = (F.rows || []).filter(function (r) { return r.rate !== null && r.rate !== undefined; }).map(function (r) {
+          return { t: String(r.t || ''), g: (r.grade || {}).g || '', gt: (r.grade || {}).t || '', rate: Math.round(r.rate), gap: r.gap };
+        });
+      }
+    } catch (e) { o.err = String(e && e.message || e); }
+    return o;
+  }
+  /* AI · 제안서 요약 · 카톡 주문에 붙는 팩트 — 이름 · 연락처는 없다 */
+  function ffText(o) {
+    o = o || ffRead(); var ff = S.ff, L = [];
+    if (o.ok) {
+      if (o.age !== null || o.sex) L.push('- 나이·성별: ' + (o.age !== null ? o.age + '세' : '나이 모름') + (o.sex ? ' ' + o.sex : '') + (o.ret !== null ? ' · 은퇴 예정 ' + o.ret + '세' : ''));
+      if (o.inc !== null || o.exp !== null) L.push('- 월 소득 ' + wW(o.inc) + ' · 월 생활비 ' + wW(o.exp) + (o.free !== null && o.free !== undefined ? ' · 매달 남는 돈 ' + wW(o.free) : ''));
+      if (o.pnNat !== null || o.pnPriv !== null) L.push('- 연금 예상(월): 국민 ' + wW(o.pnNat) + ' · 퇴직·개인 ' + wW(o.pnPriv));
+      if (o.fam.length) L.push('- 가족: ' + o.fam.map(function (f) { return (f.rel || '가족') + (f.age !== null ? ' ' + f.age + '세' : ''); }).join(', '));
+      L.push('- 지금 보험: ' + (o.nB ? o.nB + '건 · 월 ' + wF(o.monB) + (o.noPremB ? ' (보험료 안 적은 계약 ' + o.noPremB + '건 — 합계에서 빠짐)' : '') : '아직 안 넣음'));
+      if (o.capLo !== null && o.capLo !== undefined) L.push('- 이 도구 기준 적정 보험료(소득의 8~12%): 월 ' + wW(o.capLo) + ' ~ ' + wW(o.capHi));
+      if (o.nB && o.rows.length) L.push('- 자동 보장분석(지금): ' + o.rows.map(function (r) { return r.t + ' ' + r.g + '(' + r.gt + (r.gap ? ' · 모자람 ' + wW(r.gap) : '') + ')'; }).join(' · ') + (o.sil ? '' : ' · 실손 안 보임'));
+    }
+    if ((ff.job || []).length) L.push('- 직업: ' + ff.job.join(', '));
+    if (ff.worry.length) L.push('- 걱정 · 돈 계획: ' + ff.worry.join(', '));
+    if (ff.health.length) L.push('- 건강: ' + ff.health.join(', '));
+    if (ff.sit.length) L.push('- 지금 상황: ' + ff.sit.join(', '));
+    if (ffNum(ff.budget) !== null) L.push('- 월 더 낼 수 있는 돈: ' + wW(ffNum(ff.budget)));
+    if (String(ff.note || '').replace(/\s/g, '')) L.push('- 더 들은 것: ' + String(ff.note).replace(/\s+/g, ' ').slice(0, 600));
+    if (ff.cardTxt) L.push('[상담카드에서 가져온 것]\n' + ff.cardTxt);
+    return L.join('\n');
+  }
+  function has(L, t) { return (L || []).indexOf(t) >= 0; }
+  function saidHas(said, re) { return (said || []).some(function (x) { return re.test(String(x)); }); }
+  /* ── 규칙으로 바로 — brain.md 의 컨셉 6유형 · 앵커 4순위 · 니즈 고리(사실→대비→시간→열쇠→방향) ── */
+  function dirRules(o, ff, said, nPr) {
+    o = o || { rows: [], fam: [] }; ff = ff || { worry: [], health: [], sit: [] }; said = said || [];
+    var gaps = o.nB ? (o.rows || []).filter(function (r) { return r.g === 'D' || r.g === 'F'; }).sort(function (a, b) { return a.rate - b.rate; }) : [];
+    var full = o.nB ? (o.rows || []).filter(function (r) { return r.g === 'A'; }) : [];
+    var over = o.monB !== null && o.monB !== undefined && o.capHi !== null && o.capHi !== undefined && o.nB && o.monB > o.capHi;
+    var burden = has(ff.sit, '보험료가 부담돼요') || saidHas(said, /보험료가 부담|내는 것도 많/);
+    var sick = has(ff.health, '치료 중 · 약 먹는 중') || has(ff.health, '5년 안 수술 · 입원') || saidHas(said, /병력/);
+    var choose = nPr >= 2 || has(ff.sit, '여러 제안 중 고르기');
+    var sw = has(ff.sit, '해지 · 전환 검토') || (o.cancel > 0);
+    var pension = has(ff.worry, '노후 · 연금') || saidHas(said, /노후/);
+    var save = has(ff.worry, '목돈 모으기') || has(ff.worry, '자녀 교육');
+    var kids = (o.fam || []).filter(function (f) { return /자녀|아들|딸/.test(f.rel) && f.age !== null; }).map(function (f) { return f.age; }).sort(function (a, b) { return a - b; });
+    var type, why;
+    if (choose) { type = '고르기형'; why = nPr >= 2 ? '제안서가 ' + nPr + '개라 같은 잣대로 나란히 놓습니다' : '여러 제안 중 고르는 자리입니다'; }
+    else if (sick) { type = '문턱비교형'; why = '건강 이야기가 있어 「가입이 되는 길」 부터 봐야 합니다'; }
+    else if (o.nB && (sw || over || burden)) { type = '재배치형'; why = sw ? ((o.cancel > 0 ? '전·후 만들기에서 해지로 고른 계약이 ' + o.cancel + '건 있어' : '해지 · 전환을 보고 있어') + ' 같은 돈 안에서 다시 놓습니다') : (over ? '지금 보험료가 이 도구 기준 적정 범위 위입니다' : '보험료가 부담이라고 하셨습니다'); }
+    else if (pension && (o.age === null || o.age === undefined || o.age >= 40)) { type = '현금흐름형'; why = '노후 걱정이 먼저라 지금 내는 돈을 은퇴 뒤 받는 돈으로 이어 봅니다'; }
+    else if (save && !gaps.length) { type = '새저축형'; why = '보장 빈 곳보다 모을 목표가 먼저입니다'; }
+    else { type = '공백발견형'; why = gaps.length ? '빈 곳(' + gaps[0].t + ')이 보입니다 — 넘치는 곳과 나란히 보여 드립니다' : (o.nB ? '자동 보장분석에서 크게 빈 곳은 안 보입니다 — 넘치는 곳 · 겹치는 곳을 봅니다' : '지금 보험을 아직 안 넣었습니다 — 넣으면 빈 곳이 보입니다'); }
+
+    /* 앵커 — ①지금 내는 보험료 ②고객 예산 ③(고르기) 가장 싼 대안 */
+    var bud = ffNum(ff.budget), anchor;
+    if (o.nB && o.monB) anchor = '지금 내시는 보험료 월 ' + wF(o.monB);
+    else if (bud !== null) anchor = '고객이 정한 예산 월 ' + wW(bud);
+    else if (choose) anchor = '제안서 가운데 가장 싼 보험료(제안서 요약에서 셉니다)';
+    else anchor = '아직 없음 — 「지금 매달 보험에 얼마 내세요?」 부터 물어 금액을 잡습니다';
+
+    var g0 = gaps[0], f0 = full[0], line;
+    if (type === '고르기형') line = '제안서 ' + (nPr || '여러') + '개를 같은 잣대(받는 돈 · 조건 · 보험료)로 나란히 — 고객이 스스로 고르게';
+    else if (type === '문턱비교형') line = '가입이 되는 길부터 — 건강 상태에 맞는 심사 길을 먼저 확인하고, 그 안에서 ' + (g0 ? g0.t + ' 빈 곳을' : '필요한 보장을') + ' 채우기';
+    else if (type === '재배치형') line = (o.monB ? '지금 내시는 월 ' + wF(o.monB) + ' 안에서 ' : '같은 돈 안에서 ') + (f0 ? f0.t + '처럼 넉넉한 곳은 두고 ' : '') + (g0 ? g0.t + ' 빈 곳을 채우는 재배치' : '겹치는 곳을 정리하는 재배치');
+    else if (type === '현금흐름형') line = '지금 내는 돈을 ' + (o.ret ? o.ret + '세 은퇴 뒤' : '은퇴 뒤') + ' 매달 받는 돈으로 — 노후 월급 길 그리기';
+    else if (type === '새저축형') line = (bud !== null ? '월 ' + wW(bud) + '으로 ' : '') + (has(ff.worry, '자녀 교육') ? '아이 교육비를' : '목돈을') + ' 언제 얼마나 — 목표부터 정하기';
+    else line = (f0 ? f0.t + '은 넉넉한데 ' : '') + (g0 ? g0.t + '은 ' + g0.gt + ' — 빈 곳부터 보여 드리기' : '지금 보험 한 장으로 넘치는 곳 · 빈 곳 보여 드리기');
+
+    var chain = [o.nB ? '사실 — 지금 보험 ' + o.nB + '건 · 월 ' + wF(o.monB) : '사실 — 지금 보험부터 넣기(증권 · KB 보장분석)'];
+    if (f0 || g0) chain.push('대비 — ' + (f0 ? f0.t + ' 넉넉' : '') + (f0 && g0 ? ' ↔ ' : '') + (g0 ? g0.t + ' ' + g0.g + '(' + g0.gt + ')' : ''));
+    if (o.age && o.ret && o.ret > o.age) chain.push('시간 — 은퇴(' + o.ret + '세)까지 ' + (o.ret - o.age) + '년');
+    if (kids.length) chain.push('시간 — 막내 ' + kids[0] + '세 · 스물두 살까지 ' + Math.max(0, 22 - kids[0]) + '년');
+    if (over) chain.push('열쇠 — 보험료가 이 도구 기준 적정 범위(월 ' + wW(o.capLo) + ' ~ ' + wW(o.capHi) + ')보다 큼');
+    else if (o.free !== null && o.free !== undefined && o.free > 0) chain.push('열쇠 — 매달 남는 돈 ' + wW(o.free));
+    else if (bud !== null) chain.push('열쇠 — 더 낼 수 있는 돈 월 ' + wW(bud));
+    chain.push('방향 — ' + line);
+
+    var mid = {
+      '고르기형': '제안서마다 받는 돈 · 조건 · 보험료를 한 표로 — 고객이 고르게 (📄 제안서 요약)',
+      '문턱비교형': '심사 길 확인 — 지금 몸 상태로 되는 길(일반 · 간편)과 조건 차이 보여 드리기',
+      '재배치형': '유지 · 배서 · 해지를 계약마다 같이 정하기 — 지켜야 할 계약은 「해지하지 마세요」 먼저',
+      '현금흐름형': '은퇴 뒤 매달 들어올 돈(나라 연금 · 개인 연금)과 모자란 몫을 숫자로',
+      '새저축형': '목표 금액 · 시점을 정하고 매달 넣을 돈 맞추기',
+      '공백발견형': '넘치는 곳 ↔ 0원인 곳을 나란히 — 자동 보장분석 표로'
+    }[type];
+    var steps = ['여는 질문 — 고객 이야기부터(아래 「처음 물을 말」)',
+      o.nB ? '사실 한 장 — 지금 보험 ' + o.nB + '건 · 월 ' + wF(o.monB) + '을 보여 드리고 맞는지 확인받기' : '사실 한 장 — 지금 보험을 넣어 한 장으로(🔀 전·후 만들기 ① 지금 보험 넣기)',
+      mid, '방향 한 문장 — ' + line, '다음 걸음 — 📄 AI 제안서 요약 → 💬 카카오톡용 요약'];
+
+    var Q = [];
+    function q(c, t) { if (c && Q.indexOf(t) < 0) Q.push(t); }
+    q(!o.nB, '{고객}님, 지금 매달 보험에 얼마 정도 내고 계세요?');
+    q(burden || over, '{고객}님, 지금 보험료 중에 제일 아깝다고 느껴지는 게 어떤 거예요?');
+    q(has(ff.worry, '간병 · 요양') || (g0 && /간병/.test(g0.t)) || saidHas(said, /간병/), '혹시 가족 중에 간병으로 고생하신 분이 계셨어요?');
+    q(pension, '은퇴하시면 한 달에 얼마 정도 있으면 마음이 놓이실 것 같으세요?');
+    q(sick, '요즘 다니시는 병원이나 드시는 약이 있으세요? (있는 그대로 알려 주셔야 나중에 안 막혀요)');
+    q(kids.length || has(ff.worry, '자녀 교육'), '아이들한테 돈이 제일 많이 들어갈 때가 언제쯤일 것 같으세요?');
+    q(has(ff.worry, '큰 병 치료비') || (g0 && /암|뇌|심장/.test(g0.t)), '큰 병으로 일을 쉬게 되면, 그동안 생활비는 어떻게 하실 생각이세요?');
+    q(choose, '받아 보신 제안서 중에 마음이 가는 게 있으세요? 어떤 점이 좋으셨어요?');
+    q(has(ff.worry, '상속 · 남겨 주기') || has(ff.worry, '가족 생활비(사망)'), '혹시 {고객}님께 무슨 일이 생기면, 가족이 제일 먼저 걱정되는 건 뭐예요?');
+    q(true, '{고객}님이 보험에서 제일 바라시는 게 하나 있다면 뭐예요?');
+    Q = Q.slice(0, 3);
+
+    var C = [];
+    if (sw || type === '재배치형') C.push('해지는 새 계약 승인(심사 통과)을 확인한 뒤에 — 면책 · 감액 기간이 다시 시작됩니다');
+    if (sick) C.push('병력은 있는 그대로 알리도록 — 고지를 피하게 돕는 말은 하지 않습니다');
+    if (pension || save || saidHas(said, /세금/)) C.push('세금은 「요건 충족 시」 만 — 한도 · 세율 숫자는 말하지 않고 세무 확인');
+    if (burden || over) C.push('「보험료가 줄어든다」 고 단정하지 않기 — 보장이 어떻게 바뀌는지와 같이 보여 드립니다');
+    if (o.nB && !o.sil) C.push('실손이 안 보입니다 — 있는지 먼저 확인');
+    if (o.noPremB) C.push('보험료를 안 적은 계약이 ' + o.noPremB + '건 — 지금 보험료 합계가 실제보다 작습니다');
+    var miss = [];
+    if (!o.ok) miss.push('전·후 만들기 정보(아직 안 열림)');
+    else {
+      if (o.age === null || o.age === undefined) miss.push('나이');
+      if (o.inc === null || o.inc === undefined) miss.push('월 소득');
+      if (o.exp === null || o.exp === undefined) miss.push('월 생활비');
+      if (!o.nB) miss.push('지금 보험');
+    }
+    var goal = []; if (DIR_GOAL[type]) goal.push(DIR_GOAL[type]);
+    if (o.nB && type !== '재배치형' && sw) goal.push('해지하고 이렇게 가입');
+    return { type: type, why: why, line: line, anchor: anchor, chain: chain, steps: steps, qs: Q, cautions: C, miss: miss, goal: goal, by: 'rule' };
+  }
+  function dirCard() { return S.dirA || S.dirR || null; }
+  function ffKeep() {
+    var b = document.getElementById('bapdBudget'), n = document.getElementById('bapdNote');
+    if (b) S.ff.budget = String(b.value || ''); if (n) S.ff.note = String(n.value || '');
+  }
+  window.bapdDirRun = function () {
+    keepInputs();
+    var o = ffRead(), said = saidAll();
+    S.dirR = dirRules(o, S.ff, said, S.files.pr.length); S.dirA = null; S.dirErr = ''; S.dirFlags = [];
+    S.dirR.goal.forEach(function (t) { if (S.goal.indexOf(t) < 0) S.goal.push(t); });
+    S.saidUsed = said.slice(); S.userBase = '';   /* 방향이 바뀌면 요약 · 카톡 주문도 새로 */
+    var ai = !(typeof aiReady === 'function' && !aiReady()) && typeof callAI === 'function';
+    S.dirBusy = ai; paintDir();
+    if (!ai) { toastx('규칙으로 방향을 잡았습니다 — AI 를 연결하면 말까지 다듬습니다'); return; }
+    var fact = ffText(o);
+    var sys = BAPD_BRAIN + '\n\n[이번에 할 일] 아직 제안서는 없다. [팩트파인딩] 과 [고객이 한 말] 로 <b>상담 방향 카드</b>만 만든다. JSON 하나만 출력한다:\n' +
+      '{"type":"재배치형|공백발견형|현금흐름형|문턱비교형|고르기형|새저축형","why":"이 유형을 고른 까닭 한두 줄","line":"한 줄 컨셉","anchor":"출발 금액","chain":["사실 — …","대비 — …","시간 — …","열쇠 — …","방향 — …"],"steps":["상담 순서 4~6걸음"],"qs":["처음 물을 말 3개 — {고객}님 부르며 다정하게, 질문으로 끝"],"cautions":["조심할 것"]}\n' +
+      '■ [규칙이 먼저 잡은 방향] 에서 출발한다 — 더 맞는 유형이 있으면 바꾸고 why 에 까닭을 적는다.\n' +
+      '■ 숫자는 [팩트파인딩] 에 있는 것만 쓴다. 없으면 숫자 없이 쓴다. 상품 이름 · 보험사 이름은 쓰지 않는다.';
+    var user = '[팩트파인딩]\n' + (fact || '(거의 없음 — 비어 있는 칸을 채우라고 cautions 에 적는다)') +
+      '\n\n[고객이 한 말]' + (said.length ? said.map(function (x, i) { return '\n' + (i + 1) + ') ' + x; }).join('') : '\n(없음)') +
+      '\n\n[고객 이름] 쓰지 않는다. {고객} 이라고만 쓴다.\n\n[규칙이 먼저 잡은 방향]\n' + JSON.stringify(S.dirR);
+    callAI(sys, user, 2400, 'proposal').then(function (t) {
+      var c = (typeof prJson === 'function') ? prJson(t) : JSON.parse(t);
+      if (!c || !c.line) throw new Error('방향 카드를 정리하지 못했습니다');
+      var A = {}; Object.keys(S.dirR).forEach(function (k) { A[k] = S.dirR[k]; });
+      ['type', 'why', 'line', 'anchor'].forEach(function (k) { if (c[k]) A[k] = String(c[k]); });
+      ['chain', 'steps', 'qs', 'cautions'].forEach(function (k) { if (c[k] && c[k].length) A[k] = c[k].map(String); });
+      S.dirR.cautions.forEach(function (x) { if (A.cautions.indexOf(x) < 0) A.cautions.push(x); });   /* 규칙의 안전장치는 AI 가 빼도 남긴다 */
+      A.by = 'ai'; S.dirA = A;
+      if (DIR_GOAL[A.type] && S.goal.indexOf(DIR_GOAL[A.type]) < 0) S.goal.push(DIR_GOAL[A.type]);
+      var F = [], src = (fact + ' ' + JSON.stringify(S.dirR)).replace(/,/g, '');
+      numTax(plain(JSON.stringify(c)), '두뇌 카드', F, {}, src, 'dir');
+      S.dirFlags = F; S.dirBusy = false; paintDir();
+    })['catch'](function (e) { S.dirBusy = false; S.dirErr = (e && e.message) || String(e || ''); paintDir(); });
+  };
+  function paintDir() { var b = document.getElementById('bapdDirOut'); if (b) b.innerHTML = dirOutHtml(); }
+  function ul(a, ol) { return (a || []).length ? (a || []).map(function (x, i) { return '<div class="bapd-li">' + (ol ? '<i>' + (i + 1) + '</i>' : '· ') + rich(fill(x)) + '</div>'; }).join('') : '—'; }
+  function dirOutHtml() {
+    var c = dirCard(); if (!c) return '';
+    var st = S.dirBusy ? '✨ AI 가 말을 다듬는 중… (10~20초) — 아래는 규칙으로 먼저 잡은 방향' : (c.by === 'ai' ? '✨ AI 가 다듬음 · 규칙 유형 「' + esc(S.dirR.type) + '」 에서 출발' : (S.dirErr ? '⚠️ AI 다듬기 실패(' + esc(S.dirErr) + ') — 규칙으로 잡은 방향' : '⚙ 규칙으로 바로 잡음'));
+    return '<div class="card bapd-dir" id="bapdDirCard" style="margin-top:12px"><div class="card-body">' +
+      '<div class="bapd-dir-k">🧭 상담 방향 <span>' + st + '</span></div>' +
+      '<div class="bapd-line">' + rich(fill(c.line)) + '</div><div class="bapd-cl">' +
+      '<b>유형</b><span><b>' + esc(c.type) + '</b> — ' + esc(fill(c.why)) + '</span>' +
+      '<b>출발 금액</b><span>' + esc(fill(c.anchor)) + '</span>' +
+      '<b>니즈 고리</b><span>' + ul(c.chain) + '</span>' +
+      '<b>상담 순서</b><span>' + ul(c.steps, 1) + '</span>' +
+      '<b>처음 물을 말</b><span class="bapd-qs">' + ul(c.qs) + '</span>' +
+      '<b>조심할 것</b><span>' + ul(c.cautions) + '</span>' +
+      (c.miss && c.miss.length ? '<b>비어 있는 칸</b><span class="bapd-miss">' + esc(c.miss.join(' · ')) + ' — 채우면 방향이 더 맞아집니다 <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 전·후 만들기에서 채우기</button></span>' : '') +
+      '</div>' +
+      ((S.dirFlags || []).length ? '<div class="bapd-warn">' + S.dirFlags.map(function (f) { return '⚠️ ' + esc(f.t); }).join('<br>') + '</div>' : '') +
+      '<div class="btn-row" style="margin-top:12px">' +
+        '<button type="button" class="btn btn-primary" onclick="bapdSw(\'bapd:sum\')">📄 이 방향으로 AI 제안서 요약 →</button>' +
+        '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'bapd:kakao\')">💬 카카오톡용 요약 →</button>' +
+        '<button type="button" class="btn btn-ghost" onclick="bapdTalk()">🗣 나이 · 직업 · 니즈 맞춤 화법</button>' +
+      '</div><div class="bapd-fine">이 방향은 📄 제안서 요약 · 💬 카톡 요약을 만들 때 그대로 같이 보냅니다. 고객 이름 · 연락처는 보내지 않습니다.</div></div></div>';
+  }
+  /* 🗣 맞춤 화법 — 예전에는 전·후 만들기 📚 「두뇌 · 말하기」 칸으로 갔다. 두뇌는 이제 이 한 곳이라(판 X807) 같은 화면 ④ 의 맞춤 길잡이로 간다 */
+  window.bapdTalk = function () {
+    keepInputs(); S.bstep = 3; repaint();
+    var g = document.getElementById('bapdGuide'); try { if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  };
+  function factRows(o) {
+    var R = [];
+    function r(k, v, need) { R.push('<b>' + k + '</b><span' + (need ? ' class="bapd-miss"' : '') + '>' + v + '</span>'); }
+    if (!o.ok) { r('전·후 만들기', '아직 안 열렸습니다 — 열면 고객 · 가족 · 지금 보험을 저절로 읽습니다', 1); return R.join(''); }
+    r('고객', (o.age !== null ? o.age + '세' : '나이 —') + (o.sex ? ' · ' + esc(o.sex) : '') + (o.ret !== null ? ' · 은퇴 ' + o.ret + '세' : ''), o.age === null);
+    r('돈', '월 소득 ' + wW(o.inc) + ' · 월 생활비 ' + wW(o.exp) + (o.free !== null && o.free !== undefined ? ' · 남는 돈 ' + wW(o.free) : ''), o.inc === null || o.exp === null);
+    if (o.pnNat !== null || o.pnPriv !== null) r('연금(월)', '국민 ' + wW(o.pnNat) + ' · 퇴직·개인 ' + wW(o.pnPriv));
+    r('가족', o.fam.length ? esc(o.fam.map(function (f) { return (f.rel || '가족') + (f.age !== null ? ' ' + f.age + '세' : ''); }).join(' · ')) : '—');
+    r('지금 보험', o.nB ? o.nB + '건 · 월 ' + wF(o.monB) + (o.capLo !== null && o.capLo !== undefined ? ' <small>(이 도구 기준 적정 ' + wW(o.capLo) + ' ~ ' + wW(o.capHi) + ')</small>' : '') : '아직 안 넣음', !o.nB);
+    if (o.nB && o.rows.length) r('빈 곳 · 넉넉한 곳', o.rows.map(function (x) { return '<em class="g' + x.g + '">' + esc(x.t) + ' ' + x.g + '</em>'; }).join(' ') + (o.sil ? '' : ' <em class="gF">실손 안 보임</em>'));
+    return R.join('');
+  }
+  /* ══ 🧭 두뇌 도우미 — 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 · 공부할 것 (판 X807 · 사장님 말씀 2026-12-09
+     「윤시현의 두뇌 상담방향 이거 하나로 연령대별로, 직업에 따라, 니즈에 따라 상담 방향성과 흐름과 안내 화법까지 더 디테일하게
+       하나로 … 신입 입장에서 보면서 스스로 분석하고 어느 부분을 채워야할지, 공부도 하고 … 자세히 천천히 하나씩 따라갈수 있도록 도우미」) ══
+     ★ 표는 한 곳씩 — 나이는 전·후 만들기 AGE_GUIDE(ageOf), 직업 · 니즈는 여기(BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).
+     ★ 통계 · 확률 · 금액은 적지 않는다 — 「무엇을 먼저 보고 · 어떻게 묻나」 만 (1번).
+     ★ 세금은 「요건 충족 시」 · 한도 · 나이 · 세율 숫자는 적지 않는다 (2번). 보험료 · 보장은 「심사 결과에 따릅니다」.
+     ★ 화법은 다정하게 · 질문으로 — 단정하지 않는다. {고객} 은 부를 때 호칭으로 바뀐다(이름은 AI 로 안 간다 · 3번). */
+  /* 나이는 전·후 만들기의 「연령대별 기준」(AGE_GUIDE · 고친 값은 ageOf) 을 <b>그대로 읽는다</b> — 사장님이 다듬어 오신
+     핵심 담보 · 설계 화법 다섯 걸음 · 깨닫게 하는 질문이 거기 한 곳에 있다. 여기서 다시 적지 않는다 (5번).
+     여기 두는 것은 거기 없는 「신입이 공부할 것」 하나뿐 — 열쇠는 AGE_GUIDE 의 k */
+  var BAPD_AGE_STUDY = {
+    '20': ['실손 세대(가입 시기)마다 무엇이 다른지', '갱신형 · 비갱신형이 무엇이 다른지'],
+    '30': ['정기보험 · 종신보험이 무엇이 다른지', '사망보험금 지정 수익자 · 법정상속인 뜻'],
+    '40': ['진단비 · 치료비 · 실손이 각각 무엇을 주는지', '뇌혈관 · 뇌졸중 · 뇌출혈, 허혈성 · 급성심근경색 범위 차이'],
+    '50': ['장기요양 등급 제도 — 등급 이름과 흐름(숫자는 공단 안내로)', '간병인 사용 일당 · 지원 일당이 무엇이 다른지'],
+    '60': ['간편 심사(유병자) 상품이 일반 심사와 무엇이 다른지', '해지 말고 보험료를 줄이는 길(감액 · 감액완납 등 — 이름과 뜻만, 조건은 회사 확인)'],
+    '70': ['보험금 수익자 지정이 상속에서 어떻게 쓰이는지(세무 확인 전제)', '간편 심사(유병자) 상품이 일반 심사와 무엇이 다른지']
+  };
+  var BAPD_JOB = [
+    { k: '회사원 · 사무직', life: '회사 단체보험이 있는 경우가 많고, 퇴사하면 그 보장이 끊깁니다',
+      look: ['회사 단체보험 — 무엇이 있고 퇴사하면 어떻게 되나', '개인 실손과 겹치는지', '진단비(일을 쉬는 동안 생활비)'],
+      talk: ['{고객}님, 회사에서 들어 주는 보험이 있으세요? 퇴사하면 어떻게 되는지 알고 계세요?', '아파서 몇 달 쉬게 되면 회사에서 월급은 어떻게 나와요?'],
+      care: ['단체보험을 개인 보험처럼 세지 않기 — 회사를 옮기면 사라집니다'],
+      study: ['단체 실손 · 개인 실손이 겹칠 때 어떻게 되는지(제도 이름 · 흐름만)'] },
+    { k: '현장 · 생산 · 기술직', life: '다칠 일이 많고, 직업에 따라 가입 조건이 달라집니다',
+      look: ['상해 수술 · 골절 · 후유장해', '입원 일당 — 다쳐 쉬는 동안', '진단비'],
+      talk: ['{고객}님, 일하시다 다치시면 그동안 월급은 어떻게 돼요?', '지금 하시는 일을 그대로 적어 드려야 나중에 보험금이 안 막혀요 — 어떤 일을 하세요?'],
+      care: ['직업을 있는 그대로 알리도록 — 직업이 바뀌면 보험사에 알릴 의무가 있습니다', '직업에 따라 가입 금액 · 조건이 달라질 수 있습니다 — 심사 결과에 따릅니다'],
+      study: ['직업 급수(위험 등급)와 계약 후 알릴 의무', '상해 · 질병 담보가 무엇이 다른지'] },
+    { k: '운전직 · 배달', life: '차가 일터입니다 — 사고가 곧 소득 끊김이고, 법적 비용이 따로 생깁니다',
+      look: ['운전자 보험(벌금 · 형사합의 · 변호사 비용)', '상해 수술 · 입원', '이륜차 운전 여부'],
+      talk: ['{고객}님, 운전하시다 사고가 나면 제일 걱정되는 게 뭐세요?', '혹시 오토바이도 타세요? 그건 따로 알려 드려야 해서요.'],
+      care: ['이륜차 운전은 반드시 알리도록 — 숨기면 보험금이 안 나올 수 있습니다', '자동차 보험과 운전자 보험은 다른 것 — 겹친다고 단정하지 않기'],
+      study: ['자동차 보험 · 운전자 보험이 각각 무엇을 막는지'] },
+    { k: '자영업 · 사장님', life: '사장님이 쉬면 가게가 멈춥니다 — 소득 보장과 가게 위험을 같이 봅니다',
+      look: ['진단비 · 입원 일당 — 쉬는 동안 고정비', '화재 · 영업배상 책임', '노후 — 퇴직금이 없습니다'],
+      talk: ['사장님, 한 달 쉬시면 가게는 어떻게 돌아가요?', '가게 고정비가 한 달에 어느 정도 나가세요?', '퇴직금이 따로 없으시니, 노후는 어떻게 준비하고 계세요?'],
+      care: ['개인 · 법인 보험은 세금 처리가 다릅니다 — 「요건 충족 시」 만, 판단은 세무 전문가에게', '매출이 들쭉날쭉하면 보험료를 무리하게 잡지 않기'],
+      study: ['개인사업자 · 법인 계약이 무엇이 다른지(세무 확인 전제)', '화재 · 영업배상 책임보험이 무엇을 막는지'] },
+    { k: '의료 · 전문직', life: '소득이 크고 은퇴가 늦지만, 바빠서 한 번에 짧게 보셔야 합니다',
+      look: ['소득에 맞는 진단비 크기', '쉬는 동안 소득 보장', '노후 · 남겨 주기'],
+      talk: ['{고객}님, 바쁘시니까 한 장으로 짧게 정리해 드려도 될까요?', '진료(일)를 몇 달 못 하시면 병원(사무실)은 어떻게 돌아가요?'],
+      care: ['전문 지식이 있는 분께 의학 설명을 하지 않기 — 보장 범위 · 조건만', '세금 이야기는 「요건 충족 시」 만'],
+      study: ['소득 대비 진단비를 어떻게 잡는지(이 앱의 적정 범위 계산)'] },
+    { k: '공무원 · 교사', life: '직역 연금이 있어 노후 그림이 다르고, 단체보험이 있는 경우가 많습니다',
+      look: ['진단비 · 간병', '단체보험이 무엇을 덮는지', '연금은 직역 연금 예상부터'],
+      talk: ['{고객}님, 연금 예상 금액 한번 확인해 보셨어요?', '학교(기관)에서 들어 주는 단체보험은 어떤 게 있으세요?'],
+      care: ['직역 연금 금액을 외워 말하지 않기 — 공단 조회로 확인'],
+      study: ['직역 연금 · 국민연금이 노후 설계에서 무엇이 다른지(숫자는 공단 조회)'] },
+    { k: '주부 · 가사', life: '소득이 없어도 아프시면 집안이 멈춥니다 — 가족 보험과 같이 봅니다',
+      look: ['진단비 · 수술', '간병 · 요양', '배우자 보험과 같이 — 한 분만 넉넉하지 않나'],
+      talk: ['{고객}님이 아프시면 집안일과 아이는 누가 봐 주실 수 있어요?', '남편(배우자)분 보험도 같이 한번 봐 드릴까요?'],
+      care: ['「소득이 없으니 보험이 덜 필요하다」 고 말하지 않기'],
+      study: ['가족 단위로 보장을 나란히 보는 법(전·후 만들기 가족 칸)'] },
+    { k: '학생 · 사회초년생', life: '부모님 보험 아래 있는 경우가 많고, 처음 내 이름으로 드는 때입니다',
+      look: ['부모님이 든 계약 확인', '실손', '작은 보험료로 진단비 기본'],
+      talk: ['{고객}님, 부모님이 들어 주신 보험이 있는지 아세요?', '처음 내 이름으로 드는 거라면, 어떤 게 제일 걱정되세요?'],
+      care: ['처음부터 크게 권하지 않기 — 오래 유지할 수 있는 금액으로'],
+      study: ['계약자 · 피보험자 · 수익자가 각각 누구인지'] },
+    { k: '은퇴 · 쉬는 중', life: '고정 소득이 줄어 보험료가 무겁게 느껴지는 때 — 지킬 것과 정리할 것을 나눕니다',
+      look: ['납입이 끝났는지 · 언제 끝나는지', '간병 · 요양', '지킬 계약'],
+      talk: ['{고객}님, 지금 보험료는 어디서 내고 계세요?', '지금 보험 중에 제일 아깝다고 느껴지는 게 어떤 거예요?'],
+      care: ['해지는 가장 마지막에 — 다시 가입이 어려울 수 있습니다', '감액 · 납입 유예 같은 다른 길이 있는지 먼저 회사에 확인'],
+      study: ['해지 말고 보험료를 줄이는 길(감액 · 감액완납 등 — 이름과 뜻만, 조건은 회사 확인)'] }
+  ];
+  /* 니즈 — 이름은 DIR_WORRY 칩과 같다 (같은 낱말을 두 벌 두지 않는다) */
+  var BAPD_NEED = {
+    '노후 · 연금': { look: ['나라 연금 · 퇴직 연금 · 개인 연금 예상', '은퇴 뒤 필요한 한 달 생활비', '모자란 몫'],
+      flow: ['은퇴 뒤 한 달 생활비부터 묻기', '들어올 연금 확인(공단 조회)', '모자란 몫을 숫자로', '그다음에 방법(상품은 마지막)'],
+      talk: ['은퇴하시면 한 달에 얼마 정도 있으면 마음이 놓이실 것 같으세요?', '국민연금 예상액 한번 같이 조회해 볼까요?'],
+      care: ['연금은 상품부터 시작하지 않기', '세제 혜택은 「요건 충족 시」 만 — 한도 · 나이 숫자는 말하지 않기'],
+      study: ['세 층 연금(나라 · 퇴직 · 개인) 구조', '연금 받는 방식(종신 · 확정 기간)의 차이'] },
+    '간병 · 요양': { look: ['장기요양 등급 진단비', '간병인 사용 · 지원 일당', '치매 진단'],
+      flow: ['겪어 보신 간병 이야기부터', '지금 보험에 간병 · 요양이 있는지', '어느 쪽(돈으로 받기 · 간병인 쓰기)이 맞는지'],
+      talk: ['혹시 가족 중에 간병으로 고생하신 분이 계셨어요?', '간병이 필요해지면, 집에서 · 시설에서 중 어떤 쪽을 생각하세요?'],
+      care: ['등급 · 판정 기준 숫자를 외워 말하지 않기 — 공단 안내로'],
+      study: ['장기요양 등급 제도 흐름', '치매 진단 담보의 정도(경도 · 중등도 · 중증) 이름 차이'] },
+    '큰 병 치료비': { look: ['암 · 뇌 · 심장 진단비', '치료비(표적 · 면역 · 수술 · 방사선)', '실손이 막는 것과 못 막는 것'],
+      flow: ['큰 병 걸렸을 때 걱정되는 것(치료비 · 생활비) 나누기', '진단비 · 치료비 · 실손이 각각 무엇을 주는지', '빈 곳 채우기'],
+      talk: ['큰 병으로 일을 쉬게 되면, 그동안 생활비는 어떻게 하실 생각이세요?', '실손이 있으면 다 된다고 들으셨어요? 실손이 못 막는 게 있어서요.'],
+      care: ['특정 치료가 「다 된다」 고 단정하지 않기 — 약관 조건 · 심사 결과에 따릅니다'],
+      study: ['진단비 · 치료비 · 실손이 각각 무엇을 주는지', '뇌혈관 · 뇌졸중 · 뇌출혈, 허혈성 · 급성심근경색 범위 차이'] },
+    '가족 생활비(사망)': { look: ['사망보장 크기 · 기간', '대출 · 막내 독립까지 남은 해'],
+      flow: ['무슨 일 생기면 가족에게 무엇이 남나', '책임 기간 정하기', '그 기간만큼의 사망보장'],
+      talk: ['혹시 {고객}님께 무슨 일이 생기면, 가족이 제일 먼저 걱정되는 건 뭐예요?', '막내가 독립할 때까지 몇 년쯤 남았을까요?'],
+      care: ['두려움을 키우는 말 하지 않기 — 기간 · 금액을 같이 정하는 대화로'],
+      study: ['정기 · 종신 차이', '책임 기간 잡는 법'] },
+    '자녀 교육': { look: ['교육비가 크게 드는 시점', '자녀 보험(실손 · 진단비)'],
+      flow: ['아이 나이 · 계획 듣기', '돈이 크게 드는 시점 그리기', '모으는 돈 · 지키는 돈 나누기'],
+      talk: ['아이들한테 돈이 제일 많이 들어갈 때가 언제쯤일 것 같으세요?', '아이 보험은 지금 어떤 게 있어요?'],
+      care: ['저축성 상품은 일찍 해지하면 낸 돈보다 적을 수 있다는 것을 먼저 알리기'],
+      study: ['저축성 보험 · 적금이 무엇이 다른지(사업비 · 해지환급금)'] },
+    '집 · 대출': { look: ['대출이 남는 기간', '그 기간의 사망 · 진단비'],
+      flow: ['대출 남은 금액 · 기간 듣기', '그 사이 일이 생기면 누가 갚나', '기간에 맞춘 보장'],
+      talk: ['집 대출은 언제쯤 끝나세요?', '혹시 {고객}님이 아프셔서 일을 쉬면, 대출 이자는 어떻게 하실 생각이세요?'],
+      care: ['대출 금액을 보장 금액으로 그대로 옮기지 않기 — 가족 생활비와 같이 보기'],
+      study: ['대출 기간과 정기보험 기간 맞추는 법'] },
+    '목돈 모으기': { look: ['언제 · 얼마 쓸 돈인가', '중간에 꺼내야 할 일이 있나'],
+      flow: ['목표 시점 · 금액 정하기', '중간에 꺼낼 일이 있는지', '맞는 그릇(예금 · 적금 · 보험) 고르기'],
+      talk: ['이 돈은 언제쯤 쓰실 돈이에요?', '혹시 중간에 꺼내 쓰셔야 할 일이 생길 수도 있을까요?'],
+      care: ['보험으로 모으면 일찍 해지할 때 원금보다 적을 수 있습니다 — 먼저 알리기', '이율 · 수익을 약속하지 않기'],
+      study: ['해지환급금이 낸 돈보다 적어지는 까닭(사업비)'] },
+    '상속 · 남겨 주기': { look: ['누구에게 무엇을 남기나', '사망보험금 수익자'],
+      flow: ['남기고 싶은 사람 · 마음 듣기', '지금 계약의 수익자 확인', '세무 확인이 필요한 부분 나누기'],
+      talk: ['{고객}님이 꼭 남겨 주고 싶은 분이 계세요?', '지금 보험의 수익자가 누구로 되어 있는지 같이 볼까요?'],
+      care: ['상속 · 증여 세금은 「요건 충족 시」 만 — 판단은 세무 전문가에게, 숫자 말하지 않기'],
+      study: ['수익자 지정 · 법정상속 뜻(세무 확인 전제)'] },
+    '사업 · 소득 끊김': { look: ['쉬는 동안 고정비', '진단비 · 입원 일당', '배상 책임'],
+      flow: ['한 달 고정비 듣기', '쉬는 기간을 버틸 돈이 있나', '진단비 · 일당으로 메우기'],
+      talk: ['한 달 쉬시면 고정비는 얼마 정도 나가세요?', '아프셔서 쉬는 동안 대신 일해 줄 분이 계세요?'],
+      care: ['소득 보장 금액을 단정하지 않기 — 심사 결과에 따릅니다'],
+      study: ['입원 일당 · 진단비 · 소득보상 담보 차이'] }
+  };
+  function bapdAgeOf(age) {
+    if (age === null || age === undefined || isNaN(age)) return null;
+    var w = frameWin(), L, r = null;
+    try { L = w && w.AGE_GUIDE; } catch (e) { L = null; }
+    (L || []).forEach(function (g) { if (g.range && age >= g.range[0] && age <= g.range[1]) r = g; });
+    try { if (r && typeof w.ageOf === 'function') r = w.ageOf(r); } catch (e) {}   /* 사장님이 고친 값이 이긴다 */
+    return r;
+  }
+  function bapdJobOf(k) { var r = null; BAPD_JOB.forEach(function (j) { if (j.k === k) r = j; }); return r; }
+  /* 고른 나이 · 직업 · 니즈를 한 장으로 — 겹치는 말은 한 번만 */
+  function bapdGuide(o, ff) {
+    o = o || {}; ff = ff || {};
+    var A = bapdAgeOf(o.age), J = (ff.job || []).map(bapdJobOf).filter(Boolean), N = (ff.worry || []).map(function (k) { return BAPD_NEED[k] ? { k: k, v: BAPD_NEED[k] } : null; }).filter(Boolean);
+    var G = { age: A, jobs: J, needs: N, look: [], later: [], flow: [], talk: [], care: [], study: [] };
+    /* h — 전·후 만들기 「연령대별 기준」 의 글(<b> 가 든 앱 안 글)이라 그대로 그린다. 여기서 쓴 글은 esc */
+    function add(key, L, tag, h) { (L || []).forEach(function (x) { if (!G[key].some(function (y) { return y.t === x; })) G[key].push({ t: x, from: tag, h: !!h }); }); }
+    if (A) { var at = A.t || A.k; add('look', A.first, at, 1); add('later', A.later, at, 1); add('flow', A.talk5, at, 1); add('talk', A.nq, at, 1); add('talk', A.ask, at, 1); add('care', A.miss, at, 1); add('study', BAPD_AGE_STUDY[A.k], at); }
+    J.forEach(function (j) { add('look', j.look, j.k); add('talk', j.talk, j.k); add('care', j.care, j.k); add('study', j.study, j.k); });
+    N.forEach(function (n) { add('look', n.v.look, n.k); add('flow', n.v.flow, n.k); add('talk', n.v.talk, n.k); add('care', n.v.care, n.k); add('study', n.v.study, n.k); });
+    return G;
+  }
+  /* 신입이 채울 것 — 비어 있으면 무엇을 · 어디서 채우나 */
+  function bapdFill(o, ff) {
+    var F = [];
+    function f(c, t, where, act) { if (c) F.push({ t: t, where: where, act: act }); }
+    f(!o.ok, '전·후 만들기가 아직 안 열렸습니다', '🔀 전·후 만들기를 한 번 열어 주세요', "bapdSw('frmake')");
+    if (o.ok) {
+      f(o.age === null || o.age === undefined, '나이 — 연령대별 길잡이가 서지 않습니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
+      f(!o.sex, '성별 — 💯 한장 보험료 비교에 꼭 필요합니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
+      f(o.inc === null || o.inc === undefined, '월 소득 — 적정 보험료 범위를 못 셉니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
+      f(o.exp === null || o.exp === undefined, '월 생활비 — 남는 돈을 못 셉니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
+      f(!o.nB, '지금 보험 — 빈 곳 · 넉넉한 곳이 안 보입니다', '🔀 전·후 만들기 › ① 지금 보험 넣기', "bapdSw('frmake')");
+      f(o.nB && o.noPremB, '보험료를 안 적은 계약 ' + (o.noPremB || 0) + '건 — 합계가 실제보다 작습니다', '🔀 전·후 만들기 › 계약마다 보험료', "bapdSw('frmake')");
+    }
+    f(!(ff.job || []).length, '직업 — 직업별 길잡이가 서지 않습니다', '이 도우미 ① 고객 알기', 'bapdStep(0)');
+    f(!(ff.worry || []).length, '걱정 · 돈 계획 — 니즈별 흐름이 서지 않습니다', '이 도우미 ② 니즈 듣기', 'bapdStep(1)');
+    f(!(ff.health || []).length, '건강 — 가입이 되는 길을 먼저 볼지 모릅니다', '이 도우미 ② 니즈 듣기', 'bapdStep(1)');
+    return F;
+  }
+  var BAPD_STEPS = [
+    { k: '고객 알기', ic: '👤', why: '같은 보험도 나이와 직업에 따라 먼저 볼 곳이 다릅니다. 숫자는 「전·후 만들기」 에 한 번만 적고 여기서는 읽기만 합니다.' },
+    { k: '니즈 듣기', ic: '💭', why: '방향은 고객이 한 말에서 나옵니다. 설계사가 먼저 상품을 말하면 고객은 듣지 않습니다 — 걱정부터 들어 주세요.' },
+    { k: '빈 곳 보기', ic: '🔍', why: '지금 보험을 한 장으로 보면 넉넉한 곳과 빈 곳이 나란히 보입니다. 이 대비가 상담의 출발점입니다.' },
+    { k: '방향 · 흐름 · 화법', ic: '🧭', why: '고객 정보와 니즈로 상담 방향을 잡고, 나이 · 직업 · 니즈에 맞는 흐름과 물을 말을 한 장으로 모읍니다.' },
+    { k: '채울 것 · 공부할 것', ic: '📚', why: '비어 있는 칸을 채우면 방향이 더 맞아집니다. 이 고객 앞에서 막히지 않으려면 무엇을 공부해야 하는지 적어 둡니다.' }
+  ];
+  /* ✏️ 연령대 기준은 사장님이 고치는 표(전·후 만들기 S.agEdit) — 고치는 화면도 거기 하나 */
+  window.bapdAgeEdit = function () {
+    var w = frameWin(); window.baSubClose();
+    try { if (w && typeof w.bkGo === 'function') w.bkGo('age'); } catch (e) {}
+  };
+  window.bapdStep = function (n) {
+    keepInputs();
+    S.bstep = Math.max(0, Math.min(BAPD_STEPS.length - 1, +n || 0));
+    repaint();
+    var p = document.getElementById('bapdPage'); try { if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' }); } catch (e) {}
+  };
+  function bapdItems(L, cls) {
+    return (L || []).length ? '<div class="bapd-gl' + (cls ? ' ' + cls : '') + '">' + L.map(function (x) { return '<div>' + (x.h ? fill(x.t) : esc(fill(x.t))) + ' <small>' + esc(x.from) + '</small></div>'; }).join('') + '</div>' : '<div class="bapd-none">— 위 칸을 고르면 여기 섭니다</div>';
+  }
+  function bapdGuideHtml(o) {
+    var G = bapdGuide(o, S.ff), tags = [];
+    if (G.age) tags.push(G.age.t); G.jobs.forEach(function (j) { tags.push(j.k); }); G.needs.forEach(function (n) { tags.push(n.k); });
+    if (!tags.length) return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이</div><div class="bapd-none">나이(전·후 만들기) · 직업(①) · 걱정(②)을 채우면 맞춤 흐름 · 화법이 섭니다.</div></div>';
+    return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이 <span>' + esc(tags.join(' · ')) + '</span></div>' +
+      (G.age ? '<div class="bapd-life">👤 <b>' + esc(G.age.t) + '</b> — ' + (G.age.one || '') + ' <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdAgeEdit()">✏️ 이 연령대 기준 고치기</button></div>' : '') +
+      G.jobs.map(function (j) { return '<div class="bapd-life">💼 <b>' + esc(j.k) + '</b> — ' + esc(j.life) + '</div>'; }).join('') +
+      '<div class="bapd-gg"><div><div class="bapd-gh">👀 먼저 볼 담보</div>' + bapdItems(G.look) + '</div>' +
+      '<div><div class="bapd-gh">🪜 상담 흐름</div>' + bapdItems(G.flow, 'ol') + '</div></div>' +
+      (G.later.length ? '<div class="bapd-gh">⏳ 지금 말고 나중에</div>' + bapdItems(G.later) : '') +
+      (G.age && (G.age.amt || G.age.term) ? '<div class="bapd-gh">📏 금액 · 납입 <span>— 「연령대별 기준」 · 보험료 · 보장은 심사 결과에 따릅니다</span></div><div class="bapd-gl">' +
+        (G.age.amt ? '<div>' + G.age.amt + '</div>' : '') + (G.age.term ? '<div>' + G.age.term + '</div>' : '') + '</div>' : '') +
+      '<div class="bapd-gh">🗣 이렇게 물어보세요 <span>— 다정하게, 질문으로. 답을 듣고 다음으로</span></div>' + bapdItems(G.talk, 'talk') +
+      '<div class="bapd-gh">⚠️ 조심할 것</div>' + bapdItems(G.care) +
+      (function () { var M = fpFor(S.ff); return M.length ? '<div class="bapd-gh">📊 이 고객에게 보여 줄 상담자료 <span>— 💼 돈의 전문가 상담 · 누르면 ⑤ 에서 장마다 대본으로 배웁니다</span></div><div class="bapd-chips">' +
+        M.map(function (i) { return '<button type="button" class="bapd-chip fp-mine" onclick="bapdFpGo(' + i + ')">' + BAPD_FP[i].ic + ' ' + esc(BAPD_FP[i].k) + '</button>'; }).join('') + '</div>' : ''; })() +
+      '<div class="bapd-fine">보험료 · 보장은 심사 결과에 따릅니다. 세금은 「요건 충족 시」 만 말하고 판단은 세무 전문가에게 넘깁니다. 이 길잡이는 통계가 아니라 상담 순서입니다.</div></div>';
+  }
+  function bapdStudyHtml(o) {
+    var G = bapdGuide(o, S.ff), F = bapdFill(o, S.ff);
+    return '<div class="bapd-q-t">✍️ 채울 것 <span>' + (F.length ? F.length + '칸 — 채우면 방향이 더 맞아집니다' : '다 채웠습니다') + '</span></div>' +
+      (F.length ? '<div class="bapd-fill">' + F.map(function (x) { return '<div><span>' + esc(x.t) + '</span><button type="button" class="btn btn-ghost bapd-mini" onclick="' + x.act + '">' + esc(x.where) + '</button></div>'; }).join('') + '</div>' : '<div class="bapd-fine">✅ 고객 · 니즈 · 지금 보험이 다 들어 있습니다.</div>') +
+      '<div class="bapd-q-t" style="margin-top:14px">📖 이 고객 앞에서 막히지 않으려면 — 공부할 것</div>' + bapdItems(G.study, 'study') +
+      fpBoxHtml() +
+      '<div class="bapd-q-t" style="margin-top:14px">➡️ 다음 걸음</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" onclick="bapdSw(\'bapd:sum\')">📄 AI 제안서 요약 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'bapd:kakao\')">💬 카카오톡용 요약 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 전·후 만들기로</button></div>';
+  }
+  function bapdGapHtml(o) {
+    if (!o.ok || !o.nB) return '<div class="bapd-none">지금 보험이 아직 없습니다 — 「🔀 전·후 만들기 › ① 지금 보험 넣기」 에서 증권 · KB 보장분석을 넣으면 여기 빈 곳이 섭니다.</div>' +
+      '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 지금 보험 넣으러 가기</button></div>';
+    var rows = o.rows || [], gap = rows.filter(function (r) { return r.g === 'D' || r.g === 'F'; }), full = rows.filter(function (r) { return r.g === 'A'; }), mid = rows.filter(function (r) { return r.g !== 'A' && r.g !== 'D' && r.g !== 'F'; });
+    function em(L) { return L.length ? L.map(function (x) { return '<em class="g' + x.g + '">' + esc(x.t) + ' ' + x.g + (x.gt ? ' · ' + esc(x.gt) : '') + '</em>'; }).join(' ') : '—'; }
+    return '<div class="bapd-cl bapd-facts"><b>지금 보험</b><span>' + o.nB + '건 · 월 ' + wF(o.monB) + (o.capLo !== null && o.capLo !== undefined ? ' <small>(이 도구 기준 적정 ' + wW(o.capLo) + ' ~ ' + wW(o.capHi) + ')</small>' : '') + '</span>' +
+      '<b>빈 곳</b><span>' + em(gap) + (o.sil ? '' : ' <em class="gF">실손 안 보임</em>') + '</span>' +
+      '<b>넉넉한 곳</b><span>' + em(full) + '</span>' + (mid.length ? '<b>보통</b><span>' + em(mid) + '</span>' : '') + '</div>' +
+      '<div class="bapd-fine">🙋 <b>이렇게 읽으세요</b> — A 넉넉 · B 괜찮음 · C 조금 모자람 · D 많이 빔 · F 없음. 「넉넉한 곳 ↔ 빈 곳」 을 <b>나란히</b> 보여 드리는 것이 첫 대화입니다. 기준은 이 앱의 자동 보장분석 기준이고, 고객마다 맞는 크기는 다를 수 있습니다.</div>' +
+      (o.cancel ? '<div class="bapd-fine">✂️ 전·후 만들기에서 해지로 고른 계약이 ' + o.cancel + '건 — 빠지는 담보는 전·후 만들기 결과 칸의 「✂️ 해지 · 배서로 빠지는 담보」 에서 봅니다.</div>' : '');
+  }
+  /* ══ 📊 재무&보장 상담자료로 배우기 (판 X808) ═══════════════════════════════════
+     사장님 말씀 2026-12-09 「재무&보장 상담자료를 통해서, 그걸 너가 공부하고, 알려줄수 있도록 해」.
+     💼 돈의 전문가 상담 51장(app/재무설계/돈의전문가_한세트합본.html)을 두뇌가 <b>주제 열다섯 묶음</b>으로 나눠 가르칩니다.
+     ■ 대본은 <b>덱에서 그대로 읽습니다</b>(window.DECK.slides 의 notes) — 여기 옮겨 적지 않습니다.
+       원본(재무상담PPT)을 고쳐 다시 뽑으면 여기도 바뀝니다 (5번). 글자 다듬기도 덱의 md() 를 그대로 씁니다.
+     ■ 장은 <b>번호가 아니라 머리글(kicker)</b>로 찾습니다 — 장이 늘거나 순서가 바뀌어도 그 장을 찾습니다.
+       못 찾으면 「못 찾았습니다」 라고 적습니다 (1번 · 지어 채우지 않는다).
+     ■ 여기 적은 것은 <b>주제마다 한 줄(one) · 익힐 것(learn)</b>뿐 — 숫자 · 세율을 적지 않습니다 (2번).
+     ■ 덱은 <b>누를 때 한 번</b> 이 기기의 정적 파일로 읽습니다(서버 부름 아님 · 7번).
+     ■ 「부록 · 설계사용」(mine) 은 설계사 공부용 — 고객에게 보여 줄 장 목록에는 넣지 않습니다. */
+  var BAPD_FP = [
+    { k: '왜 다른 설계사인가', ic: '🤝', kk: ['왜 다른 설계사인가', '저는 세 가지가 다릅니다', '남들의 방식 · 저의 방식', '시작 · 저희가 하는 일'], all: 1,
+      one: '상품보다 미래부터 — 처음 몇 분 안에 「왜 이 사람 말을 들어야 하나」 에 답합니다.', learn: '상품 이름 없이 내 소개를 한 번 말해 보기' },
+    { k: '한 번 끊기면 — 위험이 돈을 흩는다', ic: '⚡', kk: ['보험이 지키는 것', '진짜 위험', '돈의 지도', '아프면, 얼마가 남을까'], need: ['큰 병 치료비', '가족 생활비(사망)', '사업 · 소득 끊김'],
+      one: '보험이 지키는 것은 상품이 아니라 그 사람의 버는 힘입니다. 한 사람이 멈추면 돈이 사방으로 샙니다.', learn: '「아프면 통장에 얼마가 남나」 를 고객 숫자로 같이 그려 보기' },
+    { k: '민수와 준호 — 같은 월급, 다른 자리', ic: '👥', kk: ['두 사람의 이야기', '같은 월급, 다른 순서', '첫 번째 위험 · 險', '두 번째 위험 · 險', '세 번째 위험 · 險', '삶의 그래프', '시작 · 돈의 배치'], need: ['노후 · 연금', '간병 · 요양', '큰 병 치료비'],
+      one: '이야기 하나로 세 위험(부모 간병 · 내 큰 병 · 은퇴 뒤 빈 기간)을 보여 줍니다. 다른 건 보험료가 아니라 돈의 자리였습니다.', learn: '세 위험을 고객 집 이야기로 바꿔 말해 보기' },
+    { k: '평생을 한 장으로', ic: '🗺', kk: ['시작 · 평생을 한 장으로', '시작 · 경제활동기 위험설계'], need: ['가족 생활비(사망)', '자녀 교육', '상속 · 남겨 주기'],
+      one: '일할 때는 보험이, 멈춘 뒤에는 연금이 월급입니다. 책임이 클 때 가장 크게 지킵니다.', learn: '고객의 책임이 가장 큰 기간을 같이 짚어 보기' },
+    { k: '1억이 확정된다면', ic: '❓', kk: ['오늘의 지도', '질문 하나', '확정을 숫자로 보면', '확정의 조건'], need: ['큰 병 치료비', '집 · 대출'],
+      one: '질문 하나로 보험의 뜻을 고객이 스스로 말하게 합니다 — 정해진 돈을, 일이 생긴 그때 받는다.', learn: '질문을 던지고 고객이 답할 때까지 기다리는 연습' },
+    { k: '진단비 = 멈춘 월급', ic: '💳', kk: ['1억을 풀어 보면', '통장 ① · 진단비', '실손과 무엇이 다른가'], need: ['큰 병 치료비', '사업 · 소득 끊김'],
+      one: '진단비는 치료비가 아니라 일을 쉬는 동안의 월급입니다. 실손은 쓴 만큼, 진단비는 정해진 만큼.', learn: '「실손 있는데 또 들어요?」 에 한 문장으로 답하기' },
+    { k: '매년 충전되는 치료비', ic: '🔄', kk: ['통장 ② · 매년 충전되는 치료비', '만기까지 매년'], need: ['큰 병 치료비', '간병 · 요양'],
+      one: '올해 다 써도 내년에 다시 채워지는 치료비 — 오래 가는 병에서 차이가 납니다.', learn: '한 번 받고 끝나는 돈 · 해마다 다시 채워지는 돈을 나눠 말하기' },
+    { k: '돈마다 자리가 있다', ic: '🧩', kk: ['돈마다 자리가 있다', '같은 돈, 다른 가치', '확정된 돈이 없으면', '채우는 순서', '내 돈 배치표'], need: ['목돈 모으기', '자녀 교육', '집 · 대출'],
+      one: '돈은 금액보다 자리가 일을 합니다. 확정된 돈이 없으면 모아 둔 돈이 차례로 깨집니다.', learn: '고객의 매달 여유 돈이 지금 어느 자리에 있는지 같이 적어 보기' },
+    { k: '노후 · 연금', ic: '🏦', kk: ['모으기 · 노후의 빈칸', '모으기 · 연금 한 장'], need: ['노후 · 연금'],
+      one: '노후에 매달 얼마면 되는지부터 묻고, 빈칸을 같이 봅니다. 세금 이야기는 「요건 충족 시」 만.', learn: '부록 「지킬 선 ②」 를 먼저 읽고, 세금은 판단을 세무 전문가에게 넘기는 말 익히기' },
+    { k: '굴리기 · 변액', ic: '📈', kk: ['굴리기 · 변액 한 장', '굴리기 · 바닥 보증과 비용'], need: ['노후 · 연금', '목돈 모으기'],
+      one: '매달 나눠 사고 오래 클 곳에 둡니다. 비용과 보증을 같이 말해야 믿음이 섭니다.', learn: '수익을 약속하지 않고 비용 · 보증 조건을 먼저 말하는 연습' },
+    { k: '달러', ic: '💵', kk: ['달러 · 한 장'], need: ['목돈 모으기', '상속 · 남겨 주기'],
+      one: '달러는 벌려고가 아니라 나눠 담으려고 갖습니다.', learn: '환율을 맞히려 하지 않고 「나눠 담기」 로만 말하기' },
+    { k: '청구 · 평생 관리', ic: '🧾', kk: ['진짜 차이는 여기서', '우리의 방식', '약속이 아니라 시스템', '전문가 · 계약 뒤에 하는 일'], all: 1,
+      one: '가입할 때보다 청구할 때 차이가 납니다. 계약한 날 제 일이 시작된다는 것을 보여 줍니다.', learn: '청구 동행을 내 말로 약속하되, 지급은 심사로 정해진다고 함께 말하기' },
+    { k: '함께 점검표', ic: '✅', kk: ['함께 점검 · 보험 점검표', '함께 점검 · 연금 점검표'], all: 1,
+      one: '여덟 칸이면 빈 곳이 보입니다 — 고객이 직접 체크하게 합니다.', learn: '점검표를 고객 손에 쥐여 주고 기다리기' },
+    { k: '마무리 · 마지막 질문', ic: '🎯', kk: ['한 장 정리', '마지막 질문'], all: 1,
+      one: '오늘 가져가실 세 문장, 그리고 「지금 비어 있는 자리는 어디인가요?」.', learn: '마지막 질문 뒤에 먼저 말하지 않고 기다리기' },
+    { k: '지킬 선 · 숫자 출처 (설계사용)', ic: '🛑', kk: ['설계사용 · 하지 말 것', '설계사용 · 숫자의 출처', '설계사용 · 한 세트 설득 논리'], mine: 1,
+      one: '고객에게 보여 주지 않는 장입니다. 이 자료로 말할 때 넘지 말 선과, 화면 숫자가 어디서 왔는지.', learn: '덱의 숫자를 말하기 전에 출처를 한 번씩 읽어 두기' }
+  ];
+  var FP = { win: null, busy: false, err: '' };
+  function fpFrame() { return document.getElementById('bapdFpFrame'); }
+  function fpWin() { var f = fpFrame(); try { var w = f && f.contentWindow; return (w && w.DECK && w.DECK.slides && typeof w.deckGoTo === 'function') ? w : null; } catch (e) { return null; } }
+  function fpVal(x) { try { return typeof x === 'function' ? x() : x; } catch (e) { return ''; } }
+  function fpMd(s) { var w = fpWin(); try { if (w && typeof w.md === 'function') return w.md(s); } catch (e) {} return esc(s); }
+  /* 머리글로 장 찾기 — 같은 머리글이 둘이면(지킬 선 ①②) 둘 다 */
+  function fpSlides(t) {
+    var w = fpWin(), out = [], miss = [];
+    if (!w) return { out: out, miss: t.kk.slice() };
+    var L = w.DECK.slides;
+    t.kk.forEach(function (k) {
+      var hit = 0;
+      for (var i = 0; i < L.length; i++) if (String(fpVal(L[i].kicker) || '') === k) { out.push({ n: i + 1, s: L[i], k: k }); hit++; }
+      if (!hit) miss.push(k);
+    });
+    return { out: out, miss: miss };
+  }
+  /* 이 고객에게 먼저 — 고른 걱정에 걸린 주제 + 늘 쓰는 주제(all) */
+  function fpFor(ff) {
+    var W = (ff && ff.worry) || [], R = [];
+    BAPD_FP.forEach(function (t, i) { if (t.mine) return; if ((t.need || []).some(function (n) { return W.indexOf(n) >= 0; })) R.push(i); });
+    return R;
+  }
+  window.bapdFpLoad = function (cb) {
+    if (fpWin()) { if (cb) cb(); return; }
+    var url = window.FP_ONE_URL;
+    if (!url) { FP.err = '재무&보장 상담자료(💼 돈의 전문가 상담)를 이 화면에서 찾지 못했습니다'; paintFp(); return; }
+    var f = fpFrame();
+    if (!f) {
+      f = document.createElement('iframe'); f.id = 'bapdFpFrame'; f.className = 'bapd-fpf'; f.title = '돈의 전문가 상담 — 두뇌가 읽는 덱'; f.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(f); f.src = url;
+    }
+    FP.busy = true; FP.err = ''; paintFp();
+    var t0 = Date.now();
+    (function wait() {
+      if (fpWin()) { FP.busy = false; paintFp(); if (cb) cb(); return; }
+      if (Date.now() - t0 > 20000) { FP.busy = false; FP.err = '상담자료를 20초 안에 못 읽었습니다 — 다시 눌러 주세요'; paintFp(); return; }
+      setTimeout(wait, 200);
+    })();
+  };
+  /* 장 하나 — 대본을 「왜 통하나 · 보는 순서 · 설계사 말 · 연습 · 조심 · 알기」 로 나눈다 */
+  function fpSlideHtml(x) {
+    var N = fpVal(x.s.notes) || [], why = [], look = [], say = [], drill = [], warn = [], know = [], etc = [];
+    N.forEach(function (o, i) {
+      var w = o.w || '설계사', t = String(o.t == null ? '' : o.t);
+      if (w === '지문') { if (/^【/.test(t)) why.push(t); else if (/^보는 순서/.test(t)) look.push(t.replace(/^보는 순서\s*[:：]\s*/, '')); else etc.push(t); }
+      else if (w === '고객') { var nx = N[i + 1]; drill.push({ q: t, a: nx && (nx.w || '설계사') === '설계사' ? String(nx.t || '') : '' }); }
+      else if (/조심/.test(w)) warn.push(t);
+      else if (/알기/.test(w)) know.push(t);
+      else say.push(t);
+    });
+    function li(L) { return L.map(function (t) { return '<div>' + fpMd(t) + '</div>'; }).join(''); }
+    var title = String(fpVal(x.s.title) || '').replace(/<br\s*\/?>/g, ' ');
+    return '<div class="bapd-fps"><div class="bapd-fps-h"><b>' + x.n + '장</b> ' + esc(x.k) + '<span>' + fpMd(title) + '</span>' +
+      '<button type="button" class="btn btn-ghost bapd-mini" onclick="bapdFpShow(' + x.n + ')">▶ 이 장 열어 보기</button></div>' +
+      (why.length ? '<div class="bapd-gh">💡 왜 통하나</div><div class="bapd-gl">' + li(why) + '</div>' : '') +
+      (look.length ? '<div class="bapd-gh">👀 보는 순서</div><div class="bapd-gl">' + li(look) + '</div>' : '') +
+      (say.length ? '<div class="bapd-gh">🗣 설계사 말 <span>— 덱 대본 그대로</span></div><div class="bapd-gl talk">' + li(say.slice(0, 4)) + '</div>' +
+        (say.length > 4 ? '<details class="bapd-fpd"><summary>나머지 ' + (say.length - 4) + '줄 더 보기</summary><div class="bapd-gl talk">' + li(say.slice(4)) + '</div></details>' : '') : '') +
+      (drill.length ? '<div class="bapd-gh">🙋 연습 — 고객이 이렇게 말하면? <span>먼저 소리 내어 답해 보고 펼치세요</span></div>' +
+        drill.map(function (d) { return '<details class="bapd-fpd drill"><summary>고객: “' + fpMd(d.q) + '”</summary><div>' + (d.a ? fpMd(d.a) : '<i>덱 대본에 바로 이은 답이 없습니다 — 앞뒤 말을 보세요</i>') + '</div></details>'; }).join('') : '') +
+      (warn.length ? '<div class="bapd-gh">⚠️ 조심</div><div class="bapd-gl">' + li(warn) + '</div>' : '') +
+      (know.length ? '<div class="bapd-gh">📌 알아 둘 것</div><div class="bapd-gl">' + li(know) + '</div>' : '') +
+      (etc.length ? '<div class="bapd-gh">▸ 지문</div><div class="bapd-gl">' + li(etc) + '</div>' : '') +
+      '</div>';
+  }
+  function fpLessonHtml() {
+    var i = S.fpT;
+    if (i === undefined || i === null || i < 0 || !BAPD_FP[i]) return '';
+    var t = BAPD_FP[i];
+    if (FP.err) return '<div class="bapd-fine bapd-miss">' + esc(FP.err) + '</div>';
+    if (!fpWin()) return '<div class="bapd-none">📖 상담자료를 읽는 중입니다…</div>';
+    var R = fpSlides(t);
+    return '<div class="bapd-gbox bapd-fpl" id="bapdFpLesson"><div class="bapd-q-t">' + t.ic + ' ' + (i + 1) + ' / ' + BAPD_FP.length + ' · ' + esc(t.k) +
+        (t.mine ? ' <span>설계사용 — 고객에게 보여 주지 않는 장</span>' : '') + '</div>' +
+      '<div class="bapd-life">🎓 <b>이 묶음이 가르치는 것</b> — ' + esc(t.one) + '<br>✍️ <b>익힐 것</b> — ' + esc(t.learn) + '</div>' +
+      (R.miss.length ? '<div class="bapd-fine bapd-miss">덱에서 못 찾은 장: ' + esc(R.miss.join(' · ')) + ' — 덱이 바뀌었을 수 있습니다. 지어 채우지 않습니다.</div>' : '') +
+      R.out.map(fpSlideHtml).join('') +
+      '<div class="bapd-nav">' + (i ? '<button type="button" class="btn btn-ghost" onclick="bapdFpGo(' + (i - 1) + ')">← ' + esc(BAPD_FP[i - 1].k) + '</button>' : '<span></span>') +
+      (i < BAPD_FP.length - 1 ? '<button type="button" class="btn btn-primary" onclick="bapdFpGo(' + (i + 1) + ')">' + esc(BAPD_FP[i + 1].k) + ' →</button>' : '') + '</div>' +
+      '<div class="bapd-fine">대본은 「💼 돈의 전문가 상담」 덱에 적힌 그대로입니다 — 여기서 고치지 않습니다. 덱의 숫자를 고객 앞에서 말하기 전에 「지킬 선 · 숫자 출처」 묶음을 먼저 읽으세요. 보험료 · 보장은 심사 결과에 따르고, 세금은 「요건 충족 시」 만 말합니다.</div></div>';
+  }
+  function fpPickHtml() {
+    var mine = fpFor(S.ff);
+    return '<div class="bapd-chips bapd-fpc">' + BAPD_FP.map(function (t, i) {
+      return '<button type="button" class="bapd-chip' + (S.fpT === i ? ' on' : '') + (mine.indexOf(i) >= 0 ? ' fp-mine' : '') + '" onclick="bapdFpGo(' + i + ')">' +
+        (mine.indexOf(i) >= 0 ? '★ ' : '') + t.ic + ' ' + esc(t.k) + '</button>';
+    }).join('') + '</div>';
+  }
+  function fpBoxHtml() {
+    var mine = fpFor(S.ff);
+    return '<div class="bapd-gbox" id="bapdFp"><div class="bapd-q-t">📊 재무&보장 상담자료로 배우기 <span>💼 돈의 전문가 상담 51장을 ' + BAPD_FP.length + '묶음으로 — 대본을 덱에서 그대로 읽어 가르칩니다</span></div>' +
+      '<div class="bapd-fine">' + (mine.length ? '★ 표시는 ② 에서 고른 걱정에 맞는 묶음입니다 — 이 고객 앞에서 먼저 쓰게 될 장입니다.' : '② 에서 걱정을 고르면 이 고객에게 맞는 묶음에 ★ 가 붙습니다.') +
+        ' 처음이면 <b>1번부터 차례로</b> 넘기세요.</div>' + fpPickHtml() +
+      '<div id="bapdFpOut">' + fpLessonHtml() + '</div></div>';
+  }
+  function paintFp() { var b = document.getElementById('bapdFpOut'); if (b) b.innerHTML = fpLessonHtml(); }
+  window.bapdFpGo = function (i) {
+    keepInputs(); S.fpT = +i; S.bstep = BAPD_STEPS.length - 1; FP.err = '';   /* 배우기 칸은 ⑤ 에 산다 — ④ 에서 눌러도 거기로 */
+    repaint();
+    window.bapdFpLoad(function () { paintFp(); var l = document.getElementById('bapdFpLesson'); try { if (l && l.scrollIntoView) l.scrollIntoView({ block: 'start' }); } catch (e) {} });
+  };
+  /* ▶ 이 장 열어 보기 — 두뇌 위에 덱을 띄운다(✕ 로 두뇌로 돌아옴). 「← 워크스페이스」 로 튕겨 나가지 않게 따로 띄운다 */
+  window.bapdFpShow = function (n) {
+    window.bapdFpLoad(function () {
+      var w = fpWin(), f = fpFrame(), i = 0; if (!w || !f) return;
+      try { w.deckGoTo(function (s) { return w.DECK.slides.indexOf(s) === (+n - 1); }); } catch (e) {}
+      document.body.classList.add('bapd-fp-on');
+      var x = document.getElementById('bapdFpX');
+      if (!x) { x = document.createElement('button'); x.id = 'bapdFpX'; x.type = 'button'; x.className = 'bapd-fpx'; x.onclick = window.bapdFpHide; document.body.appendChild(x); }
+      x.textContent = '✕ 두뇌로 돌아가기';
+      try { f.focus(); w.dispatchEvent(new w.Event('resize')); } catch (e) {}
+    });
+  };
+  window.bapdFpHide = function () { document.body.classList.remove('bapd-fp-on'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('bapd-fp-on')) window.bapdFpHide(); });
+  window.BAPD_FP = BAPD_FP;
+  function brainHtml() {
+    var o = ffRead(), cards = (typeof factLoad === 'function') ? (function () { try { return factLoad() || []; } catch (e) { return []; } })() : [];
+    var cur = S.bstep || 0, A = bapdAgeOf(o.age);
+    function step(i, body) {
+      var s = BAPD_STEPS[i];
+      return '<div class="card bapd-st' + (i === cur ? ' on' : '') + '" data-st="' + i + '"><div class="card-body">' +
+        '<div class="bapd-st-h"><i>' + (i + 1) + '</i>' + s.ic + ' ' + esc(s.k) + '</div>' +
+        '<div class="bapd-why">🙋 <b>왜 하나요?</b> ' + esc(s.why) + '</div>' + body +
+        '<div class="bapd-nav">' + (i ? '<button type="button" class="btn btn-ghost" onclick="bapdStep(' + (i - 1) + ')">← 이전</button>' : '<span></span>') +
+        (i < BAPD_STEPS.length - 1 ? '<button type="button" class="btn btn-primary" onclick="bapdStep(' + (i + 1) + ')">다음 — ' + esc(BAPD_STEPS[i + 1].k) + ' →</button>' : '') + '</div></div></div>';
+    }
+    var bar = '<div class="bapd-steps">' + BAPD_STEPS.map(function (s, i) {
+      return '<button type="button" class="bapd-sb' + (i === cur ? ' on' : (i < cur ? ' done' : '')) + '" onclick="bapdStep(' + i + ')"><i>' + (i + 1) + '</i>' + s.ic + ' ' + esc(s.k) + '</button>';
+    }).join('') + '</div>';
+    var s0 = '<div class="bapd-q-t">📋 전·후 만들기에서 읽은 것 <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 거기서 고치기</button></div>' +
+      '<div class="bapd-cl bapd-facts">' + factRows(o) + '</div>' +
+      (A ? '<div class="bapd-life">👤 <b>' + esc(A.t) + '</b> — ' + (A.one || '') + '</div>' : '<div class="bapd-fine bapd-miss">나이가 비어 있어 연령대 길잡이가 서지 않습니다 — 전·후 만들기 「고객 · 가족」 에 나이를 적어 주세요.</div>') +
+      '<div class="bapd-q"><div class="bapd-q-t">💼 직업 <span>여럿 가능 · 맞벌이면 두 분 것 다</span></div><div class="bapd-chips">' + BAPD_JOB.map(function (j) { return chip('job', j.k); }).join('') + '</div></div>' +
+      (cards.length ? '<label class="bapd-wide">📝 상담카드에서 가져오기 <select id="bapdCard" onchange="bapdCardPick(this.value)"><option value="">— 고르기 (' + cards.length + '장) —</option>' +
+        cards.map(function (c, i) { return '<option value="' + i + '"' + (String(S.ff.card) === String(i) ? ' selected' : '') + '>' + esc(c.name || ('상담카드 ' + (i + 1))) + '</option>'; }).join('') + '</select></label>' : '') +
+      (S.ff.cardTxt ? '<div class="bapd-fine">📝 상담카드에서 가져온 것 ' + S.ff.cardTxt.split('\n').length + '줄을 같이 봅니다(이름 · 연락처는 빼고).</div>' : '');
+    var s1 = '<div class="bapd-q"><div class="bapd-q-t">걱정 · 돈 계획 <span>여럿 가능 — 고객이 먼저 꺼낸 것부터</span></div><div class="bapd-chips">' + DIR_WORRY.map(function (t) { return chip('worry', t); }).join('') + '</div></div>' +
+      '<div class="bapd-q"><div class="bapd-q-t">건강</div><div class="bapd-chips">' + DIR_HEALTH.map(function (t) { return chip('health', t); }).join('') + '</div></div>' +
+      '<div class="bapd-q"><div class="bapd-q-t">지금 상황</div><div class="bapd-chips">' + DIR_SIT.map(function (t) { return chip('sit', t); }).join('') + '</div></div>' +
+      '<div class="bapd-row"><label>월 더 낼 수 있는 돈 (만원)<input id="bapdBudget" inputmode="numeric" placeholder="예: 20" value="' + esc(S.ff.budget) + '"></label></div>' +
+      '<div class="bapd-q"><div class="bapd-q-t">👂 고객이 한 말 · 질문 <span>📄 제안서 요약 · 💬 카톡에서 말마다 답했는지 확인합니다</span></div>' +
+        BAPD_SAID.map(function (g) { return '<div class="bapd-chips"><b>' + esc(g[0]) + '</b>' + g[1].map(function (t) { return chip('said', t); }).join('') + '</div>'; }).join('') + '</div>' +
+      '<label class="bapd-wide">고객이 직접 한 말 (한 줄에 하나 · 그대로 적어 주세요)<textarea id="bapdSaidFree" rows="2" placeholder="예: 우리 엄마가 간병비로 고생하셨어요&#10;예: 의사라 은퇴가 늦어요">' + esc(S.saidFree) + '</textarea></label>' +
+      '<label class="bapd-wide">더 들은 것 (자산 · 부채 · 기존 연금 등 — 이름 · 연락처는 적지 마세요)<textarea id="bapdNote" rows="2" placeholder="예: 맞벌이, 주택담보 1억 남음, 연금저축 월 30만">' + esc(S.ff.note) + '</textarea></label>';
+    var s3 = '<div class="btn-row"><button type="button" class="btn btn-primary" id="bapdDirGo" onclick="bapdDirRun()">🧭 상담 방향 잡기</button></div>' +
+      '<div class="bapd-fine">규칙으로 바로 방향을 세우고, AI 가 연결돼 있으면 말까지 다듬습니다. 숫자는 넣은 것과 앱이 셈한 것만 씁니다.</div>' +
+      '<div id="bapdDirOut">' + dirOutHtml() + '</div>' + bapdGuideHtml(o);
+    return '<div class="bapd-lead">🧠 <b>윤시현의 두뇌 — 한 걸음씩 따라오세요.</b> ① 고객 알기 → ② 니즈 듣기 → ③ 빈 곳 보기 → ④ 방향 · 흐름 · 화법 → ⑤ 채울 것 · 공부할 것. ' +
+      '나이 · 소득 · 가족 · 지금 보험은 「🔀 전·후 만들기」 에 넣은 것을 <b>그대로 읽습니다</b> — 두 번 적지 않습니다.</div>' + bar +
+      step(0, s0) + step(1, s1) + step(2, bapdGapHtml(o)) + step(3, s3) + step(4, bapdStudyHtml(o));
+  }
+  /* 📝 상담카드(fact_find) 한 장 → 두뇌 — 같은 칸을 다시 적지 않는다 */
+  function cardLines(c) {
+    var L = [];
+    try { (typeof FACT_FIELDS !== 'undefined' ? FACT_FIELDS : []).forEach(function (f) { if (f.id === 'name' || f.id === 'contact') return; var v = String(c[f.id] || '').replace(/\s+/g, ' ').trim(); if (v) L.push('- ' + f.l + ': ' + v.slice(0, 300)); }); } catch (e) {}
+    try { if (typeof factFpLines === 'function') L = L.concat(factFpLines(c)); } catch (e) {}
+    return L.join('\n');
+  }
+  function fromCard(c) {
+    c = c || {};
+    S.ff.cardTxt = cardLines(c);
+    (c.cats || []).forEach(function (k) { var t = DIR_CAT[k]; if (t && S.ff.worry.indexOf(t) < 0) S.ff.worry.push(t); });
+    if (!ffNum(S.ff.budget) && ffNum(c.budget) !== null) S.ff.budget = String(ffNum(c.budget));
+  }
+  window.bapdCardPick = function (i) {
+    keepInputs(); S.ff.card = i;
+    var L = (typeof factLoad === 'function') ? factLoad() : [];
+    if (i === '' || !L[+i]) { S.ff.cardTxt = ''; } else fromCard(L[+i]);
+    repaint();
+  };
+  /* 상담카드 화면의 「🧠 두뇌로 상담 방향」 — 지금 적힌 카드를 들고 두뇌로 간다 */
+  window.bapdFromFact = function (c) { fromCard(c); S.ff.card = ''; S.view = 'brain'; if (typeof go === 'function') go('bapd:brain'); else window.baSubOpen('bapd'); };
+  /* 📄 · 💬 머리 — 두뇌가 잡은 방향 한 줄 */
+  function dirBox() {
+    var c = dirCard(), n = saidAll().length;
+    if (!c) return '<div class="bapd-dirbox off">🧠 <b>윤시현의 두뇌</b>에서 상담 방향을 먼저 잡으면 그 방향대로 만듭니다. ' +
+      '<button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'bapd:brain\')">🧠 방향 잡으러 가기</button></div>';
+    return '<div class="bapd-dirbox">🧭 <b>' + esc(c.type) + '</b> · ' + rich(fill(c.line)) + (n ? ' <small>· 👂 고객이 한 말 ' + n + '개</small>' : '') +
+      ' <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'bapd:brain\')">🧠 고치기</button></div>';
+  }
 
   /* ── 화면 ── */
   function fileList(slot) {
@@ -174,12 +870,14 @@
       'ondragover="event.preventDefault()" ondrop="bapdDrop(event,\'' + slot + '\')">📎 눌러서 고르기 · 끌어다 놓기</button>' +
       '<div id="bapdList_' + slot + '">' + fileList(slot) + '</div></div>';
   }
-  function formHtml() {
-    return '<div class="card"><div class="card-body">' +
-      '<div class="g2 bapd-g2">' +
+  function slotsHtml() {
+    return '<div class="g2 bapd-g2">' +
         slotBox('bj', '① 보장분석 · 증권 (있으면)', '지금 가입된 보험이 보여야 컨셉이 맞습니다. 없으면 비워 두세요.') +
-        slotBox('pr', '② 제안서 · 가입설계서 (1~' + BAPD_MAXPR + '개)', '여러 개면 「고르기」, 연금·달러면 「연금 순서」 로 풉니다. 제안서마다 카톡 설명도 만듭니다.') +
-      '</div>' +
+        slotBox('pr', '② 제안서 · 가입설계서 (1~' + BAPD_MAXPR + '개)', '여러 개면 「고르기」, 연금·달러면 「연금 순서」 로 풉니다. 제안서마다 카톡 요약도 만듭니다.') +
+      '</div>';
+  }
+  function formHtml() {
+    return dirBox() + '<div class="card"><div class="card-body">' + slotsHtml() +
       '<div class="bapd-row">' +
         '<label>고객 호칭<input id="bapdName" placeholder="김○○" value="' + esc(S.nameShow) + '"></label>' +
         '<label>담당 설계사<input id="bapdWho" placeholder="예: 홍길동 컨설턴트" value="' + esc(S.who || '') + '"></label>' +
@@ -187,11 +885,8 @@
       '</div>' +
       '<div class="bapd-q"><div class="bapd-q-t">상담 방향 <span>골라 주세요 · 여럿 가능</span></div><div class="bapd-chips">' +
         BAPD_GOAL.map(function (t) { return chip('goal', t); }).join('') + '</div></div>' +
-      '<div class="bapd-q"><div class="bapd-q-t">👂 고객이 한 말 · 질문 <span>고른 말마다 「몇 장에서 어떻게 답했는지」 를 확인합니다</span></div>' +
-        BAPD_SAID.map(function (g) { return '<div class="bapd-chips"><b>' + esc(g[0]) + '</b>' + g[1].map(function (t) { return chip('said', t); }).join('') + '</div>'; }).join('') + '</div>' +
-      '<label class="bapd-wide">고객이 직접 한 말 (한 줄에 하나 · 그대로 적어 주세요)<textarea id="bapdSaidFree" rows="2" placeholder="예: 우리 엄마가 간병비로 고생하셨어요&#10;예: 의사라 은퇴가 늦어요">' + esc(S.saidFree) + '</textarea></label>' +
       '<label class="bapd-wide">덧붙일 방향 (선택)<textarea id="bapdDir" rows="2" placeholder="예: 운전자보험 4만 9천 원 해지하고 이렇게 가입 / 노후는 달러로 나눠 두고 싶다">' + esc(S.dir) + '</textarea></label>' +
-      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary" id="bapdGo" onclick="bapdGen()">🧠 컨셉 잡고 설명자료 만들기</button>' +
+      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary" id="bapdGo" onclick="bapdGen()">📄 AI 제안서 요약 만들기</button>' +
       (S.plan ? '<button type="button" class="btn btn-ghost" onclick="bapdReset()">새로 만들기</button>' : '') + '</div>' +
       '<div class="bapd-fine">고객 이름은 AI 로 보내지 않습니다(자리표로 보내고 이 화면에서 바꿉니다). 파일과 결과는 서버에 남기지 않습니다 — 새로고침하면 사라집니다.</div>' +
       '</div></div><div id="bapdOut">' + (S.plan ? outHtml() : '') + '</div>';
@@ -231,10 +926,54 @@
       '.bapd-ex table{width:100%;border-collapse:collapse;font-size:var(--t6);color:var(--t-ink)}.bapd-ex td,.bapd-ex th{border-top:1px solid var(--t-line-2);padding:7px 10px;text-align:left;vertical-align:top;line-height:1.55}' +
       '.bapd-ex th{color:var(--t-sub);font-weight:800}.bapd-ex tr.other td,.bapd-ex tr.none td{background:#FFF4E5}.bapd-ex tr.other b,.bapd-ex tr.none b{color:var(--t-warn-d,#C2410C)}' +
       '.bapd-ex td div+div{margin-top:4px;padding-top:4px;border-top:1px dashed var(--t-line-2)}' +
+      '.bapd-lead{font-size:var(--t6);color:var(--t-ink);line-height:1.7;margin:0 0 12px;padding:11px 13px;border-radius:12px;background:var(--t-bg)}' +
+      '.bapd-facts{margin:0 0 6px;padding:10px 12px;border:1px solid var(--t-line-2);border-radius:12px}.bapd-facts small{color:var(--t-sub)}' +
+      '.bapd-facts em{font-style:normal;font-weight:800;border-radius:7px;padding:1px 7px;margin:0 4px 3px 0;display:inline-block;background:var(--t-bg)}' +
+      '.bapd-facts em.gA{color:#0F766E}.bapd-facts em.gB{color:#3182F6}.bapd-facts em.gC{color:#B45309}.bapd-facts em.gD,.bapd-facts em.gF{color:#DC2626;background:#FEF2F2}' +
+      '.bapd-miss{color:var(--t-warn-d,#C2410C);font-weight:700}' +
+      '.bapd-mini{min-height:34px;padding:5px 11px;font-size:var(--t6);margin-left:6px}' +
+      '.bapd-dir{border-left:5px solid var(--t-point)}.bapd-dir-k{font-size:var(--t6);font-weight:900;color:var(--t-point);margin-bottom:6px}.bapd-dir-k span{font-weight:600;color:var(--t-sub);margin-left:6px}' +
+      '.bapd-li{margin:2px 0}.bapd-li i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--t-point);color:#fff;font-size:12px;font-weight:800;margin-right:6px}' +
+      '.bapd-qs .bapd-li{font-weight:700}.bapd-warn{margin-top:10px;padding:9px 12px;border-radius:10px;background:#FFF4E5;color:var(--t-warn-d,#C2410C);font-size:var(--t6);line-height:1.6}' +
+      '.bapd-dirbox{margin:0 0 12px;padding:11px 14px;border-radius:12px;background:var(--t-card);border:1px solid var(--t-line-2);border-left:5px solid var(--t-point);font-size:var(--t6);color:var(--t-ink);line-height:1.7}' +
+      '.bapd-dirbox.off{border-left-color:var(--t-line-3)}.bapd-dirbox small{color:var(--t-sub)}' +
+      '.bapd-wide select{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid var(--t-line);border-radius:9px;padding:9px 11px;font-size:var(--t6);font-family:inherit;color:var(--t-ink);background:var(--t-card)}' +
+      '.bapd-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}' +
+      '.bapd-sb{flex:1 1 150px;display:flex;align-items:center;gap:6px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);border-radius:12px;padding:9px 11px;font-size:var(--t6);font-weight:800;font-family:inherit;cursor:pointer;min-height:44px;text-align:left}' +
+      '.bapd-sb i,.bapd-st-h i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--t-bg);color:var(--t-sub);font-size:12px;font-weight:900;flex:none}' +
+      '.bapd-sb.on{background:var(--t-point);border-color:var(--t-point);color:#fff}.bapd-sb.on i{background:#fff;color:var(--t-point)}.bapd-sb.done{color:var(--t-ink)}.bapd-sb.done i{background:#0F766E;color:#fff}' +
+      '.bapd-st{display:none}.bapd-st.on{display:block}' +
+      '.bapd-st-h{display:flex;align-items:center;gap:8px;font-size:var(--t4);font-weight:900;color:var(--t-ink);margin-bottom:8px}.bapd-st-h i{background:var(--t-point);color:#fff}' +
+      '.bapd-why{font-size:var(--t6);color:var(--t-ink);line-height:1.7;padding:10px 12px;border-radius:11px;background:#EEF6FF;margin-bottom:12px}' +
+      '.bapd-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--t-line-2)}' +
+      '.bapd-life{font-size:var(--t6);color:var(--t-ink);line-height:1.7;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--t-bg)}' +
+      '.bapd-gbox{margin-top:14px;padding:12px 14px;border:1px solid var(--t-line-2);border-radius:13px;background:var(--t-card)}' +
+      '.bapd-gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}' +
+      '.bapd-gh{font-size:var(--t6);font-weight:900;color:var(--t-ink);margin:12px 0 4px}.bapd-gh span{font-weight:600;color:var(--t-sub)}' +
+      '.bapd-gl{font-size:var(--t6);color:var(--t-ink);line-height:1.65;counter-reset:g}.bapd-gl>div{padding:4px 0;border-bottom:1px dashed var(--t-line-2)}.bapd-gl small{color:var(--t-sub);font-size:12px;margin-left:4px}' +
+      '.bapd-gl.ol>div:before{counter-increment:g;content:counter(g) ". ";font-weight:900;color:var(--t-point)}' +
+      '.bapd-gl.talk>div{font-weight:700}.bapd-gl.talk>div:before{content:"💬 "}.bapd-gl.study>div:before{content:"☐ "}' +
+      '.bapd-fill>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--t-line-2);font-size:var(--t6);color:var(--t-warn-d,#C2410C);font-weight:700}' +
+      '.bapd-fpf{position:fixed;left:0;top:0;width:1280px;height:720px;border:0;visibility:hidden;pointer-events:none;z-index:-1}' +
+      'body.bapd-fp-on .bapd-fpf{inset:0;width:100%;height:100%;visibility:visible;pointer-events:auto;z-index:400;background:#fff}' +
+      '.bapd-fpx{display:none}body.bapd-fp-on .bapd-fpx{display:block;position:fixed;top:12px;right:12px;z-index:401;border:0;border-radius:999px;padding:9px 16px;font-weight:900;background:#1c2434;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}' +
+      '.bapd-fpc .bapd-chip.fp-mine{border-color:var(--t-point);font-weight:900}' +
+      '.bapd-fps{margin-top:12px;padding:10px 12px;border:1px solid var(--t-line-2);border-radius:11px;background:var(--t-bg)}' +
+      '.bapd-fps-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:var(--t6);color:var(--t-ink)}.bapd-fps-h span{flex:1 1 220px;font-weight:700;color:var(--t-sub)}' +
+      '.bapd-fpd{margin:4px 0;font-size:var(--t6);color:var(--t-ink)}.bapd-fpd summary{cursor:pointer;font-weight:700;color:var(--t-point)}.bapd-fpd>div{padding:6px 10px;border-left:3px solid var(--t-point);margin:4px 0 0}' +
       '.bapd-ex pre{margin:0;padding:10px 12px;border-top:1px solid var(--t-line-2);white-space:pre-wrap;word-break:keep-all;font-family:inherit;font-size:var(--t6);line-height:1.6;color:var(--t-ink);max-height:420px;overflow:auto}' +
       '</style>';
   }
-  function page() { return css() + formHtml(); }
+  /* 💬 카카오톡용 요약 — 설명자료 없이도 따로 만든다 (판 X787) */
+  function kakaoPage() {
+    return dirBox() + '<div class="card"><div class="card-body">' + slotsHtml() +
+      '<div class="bapd-row"><label>고객 호칭<input id="bapdName" placeholder="김○○" value="' + esc(S.nameShow) + '"></label></div>' +
+      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary" id="bapdKkGo" onclick="bapdKakao()">💬 카카오톡용 요약 만들기</button></div>' +
+      '<div class="bapd-fine">제안서마다 한 통씩 — 두뇌가 잡은 방향과 고객이 한 말을 같이 보냅니다. 📄 제안서 요약을 먼저 만들었으면 그 컨셉도 씁니다. 고객 이름은 AI 로 보내지 않습니다.</div>' +
+      '</div></div><div id="bapdOut">' + kakaoOut() + '</div>';
+  }
+  function kakaoOut() { return (S.kakao || S.kakaoErr || S.kbusy) ? kakaoHtml() + chkHtml() : ''; }
+  function page() { return css() + (S.view === 'brain' ? brainHtml() : (S.view === 'kakao' ? kakaoPage() : formHtml())); }
 
   /* ── 파일 ── */
   function add(slot, list) {
@@ -246,12 +985,13 @@
       S.files[slot].push(f);
     });
     if (over) toastx('제안서는 ' + BAPD_MAXPR + '개까지입니다 — ' + over + '개는 넣지 않았습니다');
+    S.userBase = '';
     var box = document.getElementById('bapdList_' + slot); if (box) box.innerHTML = fileList(slot);
   }
   window.bapdAdd = function (slot, inp) { add(slot, inp.files); inp.value = ''; };
   window.bapdDrop = function (ev, slot) { ev.preventDefault(); add(slot, ev.dataTransfer && ev.dataTransfer.files); };
-  window.bapdDel = function (slot, i) { S.files[slot].splice(i, 1); var b = document.getElementById('bapdList_' + slot); if (b) b.innerHTML = fileList(slot); };
-  window.bapdReset = function () { S.plan = null; S.flags = []; S.ok = {}; S.deck = ''; repaint(); };
+  window.bapdDel = function (slot, i) { S.files[slot].splice(i, 1); S.userBase = ''; var b = document.getElementById('bapdList_' + slot); if (b) b.innerHTML = fileList(slot); };
+  window.bapdReset = function () { S.plan = null; S.flags = []; S.ok = {}; S.deck = ''; S.kakao = null; S.kakaoErr = ''; repaint(); };
   function repaint() { var p = document.getElementById('bapdPage'); if (p) p.innerHTML = page(); }
 
   /* ══ 📋 제안서 담보 발췌 — 원문 그대로 (판 X578 · 사장님 말씀 2026-11-26
@@ -431,18 +1171,13 @@
   }
   function tagOf(slot) { return slot === 'bj' ? '보장분석·증권(지금)' : '제안서(새로)'; }
 
-  window.bapdGen = function () {
-    if (S.busy) return;
-    if (typeof aiReady === 'function' && !aiReady()) { toastx('설정에서 AI 연결을 먼저 하세요'); return; }
-    if (!S.files.pr.length && !S.files.bj.length) { toastx('제안서나 보장분석을 하나 이상 넣으세요'); return; }
-    keepInputs(); S.mode = val('bapdMode') || 'auto';
+  /* 파일 읽기 → AI 주문(S.userBase) 한 벌 — 📄 요약과 💬 카톡이 같이 쓴다 (판 X787) */
+  function prep(say) {
     var dir = [S.goal.join(' · '), String(S.dir || '').replace(/^\s+|\s+$/g, '')].filter(Boolean).join(' / ');
-    var said = saidAll(); S.saidUsed = said.slice(); S.kakao = null; S.kakaoErr = '';
-    var btn = document.getElementById('bapdGo');
-    var say = function (t) { if (btn) btn.textContent = t; };
-    S.busy = true; if (btn) btn.disabled = true; say('문서 읽는 중…');
-
-    readParts().then(function (parts) {
+    var said = saidAll(); S.saidUsed = said.slice();
+    var fact = ffText(), dc = dirCard();
+    say('문서 읽는 중…');
+    return readParts().then(function (parts) {
       /* 자르기(pdfTrimParts) <b>전에</b> 뜬다 — 담보 표는 앞쪽이지만 잘린 글에서 뜨면 표 끝이 날아간다 */
       S.parts = parts.map(function (p) { return { slot: p.slot, name: p.name, img: !(p.text && p.text.replace(/\s+/g, '').length > 10), ex: p.slot === 'pr' && p.text ? prExcerpt(p.text) : null }; });
       S.exText = exBlock(S.parts);
@@ -462,16 +1197,31 @@
         });
       });
     }).then(function (got) {
-      S.src = got.text; S.readNote = got.note || ''; S.userBase = '';
+      S.src = got.text + (fact ? '\n' + fact : ''); S.readNote = got.note || ''; S.userBase = '';
       var want = { auto: '장 수는 규칙대로 알아서', short: '한눈에 7~8장', long: '자세히 12~18장' }[S.mode];
       var user = '[오늘] ' + (typeof osTodayStr === 'function' ? osTodayStr() : '') + '\n[장 수] ' + want +
         '\n[상담 방향] ' + (dir || '(없음 — 자료만 보고 해석하고 세운 가정을 적는다)') +
+        (fact ? '\n[팩트파인딩 — 윤시현의 두뇌]\n' + fact : '') +
+        (dc ? '\n[상담 방향 카드 — 윤시현의 두뇌 · 이 방향을 따른다]\n' + JSON.stringify({ type: dc.type, why: dc.why, line: dc.line, anchor: dc.anchor, chain: dc.chain, cautions: dc.cautions }) : '') +
         '\n[고객이 한 말 — 하나도 빼지 말고 각각 답한다. 그 장의 say 에서 고객 말을 그대로 되받아 공감부터 하고 답한다]' +
         (said.length ? said.map(function (x, i) { return '\n' + (i + 1) + ') ' + x; }).join('') : '\n(없음)') +
         '\n[제안서 파일] ' + (S.files.pr.map(function (f) { return f.name; }).join(' · ') || '(없음)') +
         '\n[고객 이름] 쓰지 않는다. 화면과 대본에는 {고객} 이라고만 쓴다.' +
         '\n\n[첨부 자료]' + (S.exText || '') + got.text;
       S.userBase = user;   /* 카톡만 다시 만들 때 PDF 를 다시 안 읽는다 */
+      return user;
+    });
+  }
+  window.bapdGen = function () {
+    if (S.busy) return;
+    if (typeof aiReady === 'function' && !aiReady()) { toastx('설정에서 AI 연결을 먼저 하세요'); return; }
+    if (!S.files.pr.length && !S.files.bj.length) { toastx('제안서나 보장분석을 하나 이상 넣으세요'); return; }
+    keepInputs(); S.mode = val('bapdMode') || 'auto';
+    S.kakao = null; S.kakaoErr = '';
+    var btn = document.getElementById('bapdGo');
+    var say = function (t) { if (btn) btn.textContent = t; };
+    S.busy = true; if (btn) btn.disabled = true;
+    prep(say).then(function (user) {
       say('컨셉 잡는 중…');
       var sys1 = BAPD_BRAIN + '\n\n[이번에 할 일] 컨셉 카드만 만든다. JSON 하나만 출력한다:\n' +
         '{"type":"유형","line":"한 줄 컨셉(앵커 금액 포함)","anchor":"앵커","chain":["니즈 고리 3~5단계"],"loses":["빠지는 것·불리한 것"],"alt":"대안","plan":["장 제목 순서"],"assume":["세운 가정"],"added":["제가 덧붙인 안전장치"],"checks":["고객·세무·회사에 확인할 것"],"mismatch":["설계서끼리 다른 곳"],"heard":[{"said":"고객이 한 말 그대로","where":"답하는 장 번호(예: 3장)","how":"어떻게 답하나 한 줄"}]}\n' +
@@ -493,11 +1243,11 @@
       S.flags = audit(plan);
       S.deck = deckHtml(plan, false);
       S.busy = false; repaint();
-      toastx('설명자료 ' + plan.slides.length + '장 · 확인할 것 ' + S.flags.length + '개' + (S.files.pr.length ? ' · 카톡 설명 만드는 중…' : ''));
+      toastx('제안서 요약 ' + plan.slides.length + '장 · 확인할 것 ' + S.flags.length + '개' + (S.files.pr.length ? ' · 💬 카톡 요약도 만드는 중…' : ''));
       if (S.files.pr.length) window.bapdKakao();
       var o = document.getElementById('bapdOut'); if (o && o.scrollIntoView) o.scrollIntoView({ behavior: 'smooth', block: 'start' });
     })['catch'](function (e) {
-      S.busy = false; if (btn) { btn.disabled = false; btn.textContent = '🧠 컨셉 잡고 설명자료 만들기'; }
+      S.busy = false; if (btn) { btn.disabled = false; btn.textContent = '📄 AI 제안서 요약 만들기'; }
       var m = (e && e.message) || String(e || '');
       var o = document.getElementById('bapdOut');
       if (o) o.innerHTML = '<div class="err-box" style="margin-top:12px">⚠️ 만들지 못했습니다: ' + esc(m) +
@@ -523,25 +1273,35 @@
     '■ 세금 한도·세율 숫자, "무조건·최고·확정" 같은 말, 다른 회사 비방, 링크·전화번호는 쓰지 않는다. 고객 이름은 {고객} 그대로.'
   ].join('\n');
   window.bapdKakao = function () {
-    if (!S.plan || !S.userBase) return;
-    S.kakao = null; S.kakaoErr = ''; paintKakao('만드는 중…');
-    var sys3 = BAPD_BRAIN + '\n\n' + BAPD_KAKAO + '\n[컨셉 카드]\n' + JSON.stringify(S.concept || {});
-    return callAI(sys3, S.userBase, 6500, 'proposal').then(function (t) {   /* 담보를 자세히 쓰면 길어진다 — 6개 × 950자 */
+    if (S.kbusy) return;
+    if (!S.files.pr.length) { toastx('제안서를 하나 이상 넣으세요 — 제안서마다 한 통씩 만듭니다'); return; }
+    if (typeof aiReady === 'function' && !aiReady()) { toastx('설정에서 AI 연결을 먼저 하세요'); return; }
+    keepInputs();
+    S.kakao = null; S.kakaoErr = ''; S.kbusy = true; paintKakao();
+    var btn = document.getElementById('bapdKkGo'), say = function (t) { if (btn) { btn.disabled = true; btn.textContent = t; } };
+    var ready = S.userBase ? Promise.resolve(S.userBase) : prep(say);
+    return ready.then(function () {
+      say('카톡 요약 쓰는 중… (20~40초)');
+      var sys3 = BAPD_BRAIN + '\n\n' + BAPD_KAKAO + '\n[컨셉 카드]\n' + JSON.stringify(S.concept || dirCard() || {});
+      return callAI(sys3, S.userBase, 6500, 'proposal');
+    }).then(function (t) {   /* 담보를 자세히 쓰면 길어진다 — 6개 × 950자 */
       var o = (typeof prJson === 'function') ? prJson(t) : JSON.parse(t);
       var L = (o && o.kakao) || [];
       if (!L.length) throw new Error('카톡 메시지를 정리하지 못했습니다');
-      S.kakao = L; S.flags = audit(S.plan); S.ok = {};
-      var box = document.getElementById('bapdOut'); if (box) box.innerHTML = outHtml();
-      toastx('카톡 설명 ' + L.length + '개 · 확인할 것 ' + S.flags.length + '개');
-    })['catch'](function (e) { S.kakaoErr = (e && e.message) || String(e || ''); paintKakao(); });
+      S.kakao = L; S.kbusy = false; S.flags = audit(S.plan || { slides: [] }); S.ok = {};
+      var box = document.getElementById('bapdOut'); if (box) box.innerHTML = outFor();
+      if (btn) { btn.disabled = false; btn.textContent = '💬 카카오톡용 요약 만들기'; }
+      toastx('카톡 요약 ' + L.length + '개 · 확인할 것 ' + S.flags.length + '개');
+    })['catch'](function (e) { S.kbusy = false; S.kakaoErr = (e && e.message) || String(e || ''); if (btn) { btn.disabled = false; btn.textContent = '💬 카카오톡용 요약 만들기'; } paintKakao(); });
   };
+  function outFor() { return S.view === 'kakao' ? kakaoOut() : (S.plan ? outHtml() : ''); }
   function kakaoHtml() {
     var allOk = S.flags.every(function (f) { return S.ok[f.k]; });
-    var h = '<div class="card" style="margin-top:12px" id="bapdKk"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">💬 제안서마다 카톡 설명' +
+    var h = '<div class="card" style="margin-top:12px" id="bapdKk"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">💬 카카오톡용 요약 — 제안서마다' +
       (S.kakao ? ' ' + S.kakao.length + '개' : '') + '</div>';
     if (!S.kakao) {
-      h += '<div class="bapd-fine">' + (S.kakaoErr ? '⚠️ 만들지 못했습니다: ' + esc(S.kakaoErr) : (S.files.pr.length ? '만드는 중… (20~40초)' : '제안서를 넣으면 제안서마다 만듭니다.')) + '</div>' +
-        (S.kakaoErr ? '<div class="btn-row"><button type="button" class="btn btn-ghost" onclick="bapdKakao()">🔄 카톡 설명만 다시 만들기</button></div>' : '');
+      h += '<div class="bapd-fine">' + (S.kakaoErr ? '⚠️ 만들지 못했습니다: ' + esc(S.kakaoErr) : (S.kbusy ? '만드는 중… (20~40초)' : (S.files.pr.length ? '「💬 카카오톡용 요약 만들기」 를 누르면 제안서마다 만듭니다.' : '제안서를 넣으면 제안서마다 만듭니다.'))) + '</div>' +
+        (S.kakaoErr ? '<div class="btn-row"><button type="button" class="btn btn-ghost" onclick="bapdKakao()">🔄 카톡 요약만 다시 만들기</button></div>' : '');
       return h + '</div></div>';
     }
     S.kakao.forEach(function (k, i) {
@@ -552,7 +1312,7 @@
         (allOk && typeof navigator !== 'undefined' && navigator.share ? '<button type="button" class="btn btn-ghost" onclick="bapdKkShare(' + i + ')">📤 카톡으로 보내기</button>' : '') + '</div></div>';
     });
     return h + '<div class="bapd-fine">칸 안에서 고치셔도 됩니다 — 복사는 고친 글 그대로 나갑니다. 숫자·세금 점검은 아래 확인 칸에 함께 올라가 있습니다.</div>' +
-      '<div class="btn-row"><button type="button" class="btn btn-ghost" onclick="bapdKakao()">🔄 카톡 설명만 다시 만들기</button></div></div></div>';
+      '<div class="btn-row"><button type="button" class="btn btn-ghost" onclick="bapdKakao()">🔄 카톡 요약만 다시 만들기</button></div></div></div>';
   }
   /* 🔎 카톡 담보 줄 ↔ 제안서 원문 줄 (판 X578) — 사람이 눈으로 한 번에 대 본다 */
   function exMatchHtml(k, msg) {
@@ -566,7 +1326,7 @@
           '<b>' + (r.st === 'other' ? '⚠ 다른 제안서(' + esc(r.other) + ')의 금액' : '⚠ 이 제안서 담보 표에 없는 금액') + '</b> — ' + esc(r.miss.join(', '))) + '</td></tr>';
       }).join('') + '</table></details>';
   }
-  function paintKakao() { var b = document.getElementById('bapdKk'); if (b) b.outerHTML = kakaoHtml(); }
+  function paintKakao() { var b = document.getElementById('bapdKk'); if (b) { b.outerHTML = kakaoHtml(); return; } if (S.view === 'kakao') { var o = document.getElementById('bapdOut'); if (o) o.innerHTML = kakaoOut(); } }
   function kkText(i) { var t = document.getElementById('bapdKkT' + i); return t ? t.value : fill((S.kakao[i] || {}).msg); }
   window.bapdKkCopy = function (i) {
     if (!S.flags.every(function (f) { return S.ok[f.k]; })) { toastx('확인 칸을 먼저 모두 눌러 주세요'); return; }
@@ -635,7 +1395,7 @@
     var F = [], seen = sums(plan), src = String(S.src || '').replace(/,/g, '');
     /* 👂 고객이 한 말 — 고른 말마다 답한 장이 있나 */
     var heard = (S.concept && S.concept.heard) || [];
-    (S.saidUsed || []).forEach(function (x, j) {
+    if (plan.slides.length) (S.saidUsed || []).forEach(function (x, j) {
       var h = heard.filter(function (r) { var a = norm(r.said), b = norm(x); return a && b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); })[0];
       var no = h && parseInt(String(h.where || '').replace(/[^\d]/g, ''), 10);
       if (!h || !no) F.push({ k: 'hd' + j, t: '고객이 한 말 「' + x + '」 — 답한 장이 없습니다. 대본에 넣거나 다시 만든다' });
@@ -656,7 +1416,8 @@
     var c = S.concept || {};
     (c.mismatch || []).forEach(function (x, j) { F.push({ k: 'mm' + j, t: '설계서끼리 다른 곳 — ' + x }); });
     (c.checks || []).forEach(function (x, j) { F.push({ k: 'ck' + j, t: '확인할 것 — ' + x }); });
-    F.push({ k: 'last', t: '장끼리 숫자가 같은지 봤습니다(표지 금액 = 돈 그림 = 마지막 질문 · 「0원」 칸 = 앞 장 보장분석)' });
+    if (plan.slides.length) F.push({ k: 'last', t: '장끼리 숫자가 같은지 봤습니다(표지 금액 = 돈 그림 = 마지막 질문 · 「0원」 칸 = 앞 장 보장분석)' });
+    else F.push({ k: 'lastk', t: '카톡 글의 담보 · 금액을 제안서와 한 번 더 눈으로 대 봤습니다' });
     return F;
   }
 
@@ -699,16 +1460,22 @@
           return '<tr><td>「' + esc(x) + '」</td>' + (r ? '<td>' + esc(r.where) + '</td><td>' + esc(fill(r.how)) + '</td>' : '<td class="no">없음</td><td class="no">답한 장이 없습니다 — 확인 칸에 올렸습니다</td>') + '</tr>';
         }).join('') + '</table></div></div>';
     }
-    h += kakaoHtml();
-    h += '<div class="card" style="margin-top:12px"><div class="card-body bapd-chk"><div class="bapd-line" style="font-size:var(--t5)">고객 앞에 내기 전에 — 확인 ' + S.flags.length + '개</div>' +
-      S.flags.map(function (f) {
-        return '<label><input type="checkbox" ' + (S.ok[f.k] ? 'checked ' : '') + 'onchange="bapdTick(\'' + f.k + '\',this.checked)"><span>' + esc(f.t) + '</span></label>';
-      }).join('') + '<div class="bapd-fine">AI 가 장끼리 숫자를 어긋나게 쓴 적이 있습니다(시험 2026-11-24). 그래서 사람이 한 번 보고 눌러야 고객용이 열립니다.</div></div></div>';
+    if (S.files.pr.length) h += '<div class="bapd-dirbox">💬 <b>카카오톡용 요약</b> ' + (S.kakao ? S.kakao.length + '통 준비됨' : (S.kbusy ? '만드는 중…' : '아직')) +
+      ' <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'bapd:kakao\')">💬 카톡 요약 보기 →</button></div>';
+    h += chkHtml();
     setTimeout(paintFrame, 30);
     return h;
   }
+  /* 고객 앞에 내기 전 확인 칸 — 📄 · 💬 가 같은 한 벌을 쓴다 (5번) */
+  function chkHtml() {
+    if (!S.flags.length) return '';
+    return '<div class="card" style="margin-top:12px"><div class="card-body bapd-chk"><div class="bapd-line" style="font-size:var(--t5)">고객 앞에 내기 전에 — 확인 ' + S.flags.length + '개</div>' +
+      S.flags.map(function (f) {
+        return '<label><input type="checkbox" ' + (S.ok[f.k] ? 'checked ' : '') + 'onchange="bapdTick(\'' + f.k + '\',this.checked)"><span>' + esc(f.t) + '</span></label>';
+      }).join('') + '<div class="bapd-fine">AI 가 장끼리 숫자를 어긋나게 쓴 적이 있습니다(시험 2026-11-24). 그래서 사람이 한 번 보고 눌러야 고객용이 열립니다.</div></div></div>';
+  }
   function paintFrame() { var f = document.getElementById('bapdFrame'); if (f && S.deck) f.srcdoc = S.deck; }
-  window.bapdTick = function (k, on) { S.ok[k] = !!on; var o = document.getElementById('bapdOut'); if (o) { o.innerHTML = outHtml(); } };
+  window.bapdTick = function (k, on) { S.ok[k] = !!on; var o = document.getElementById('bapdOut'); if (o) { o.innerHTML = outFor(); } };
   window.bapdOpen = function () {
     var w = window.open('', '_blank'); if (!w) { toastx('팝업이 막혔습니다 — 허용 후 다시'); return; }
     w.document.open(); w.document.write(S.deck); w.document.close();
@@ -848,14 +1615,23 @@
     CUSTOM.unshift({ tab: TAB, render: function () { return '<div id="bapdPage">' + page() + '</div>'; } });
     if (typeof TAB_ELSEWHERE !== 'undefined') {
       TAB_ELSEWHERE.bapd = { html: function () { return css() + swHtml('bapd'); } };
-      TAB_ELSEWHERE.bojang = { html: function () { return css() + swHtml('bojang'); } };
     }
-    if (typeof TAB_META !== 'undefined' && !TAB_META.bapd) {
-      TAB_META.bapd = { tag: '보장분석 전&후 만들기', title: '제안서 설명자료', desc: '보장분석·제안서를 넣으면 컨셉을 잡고 16:9 설명자료(대본 포함)를 만듭니다.' };
+    if (typeof TAB_META !== 'undefined') {
+      var MT = { brain: ['🧠 윤시현의 두뇌', '팩트파인딩을 넣으면 상담 방향(유형 · 출발 금액 · 상담 순서 · 처음 물을 말)을 잡아 드립니다.'],
+                 sum: ['📄 AI 제안서 요약', '보장분석 · 제안서를 넣으면 두뇌가 잡은 방향대로 16:9 설명자료(대본 포함)를 만듭니다.'],
+                 kakao: ['💬 카카오톡용 요약', '제안서마다 고객에게 보낼 카톡 한 통 — 담보 · 받는 돈 · 조건을 원문과 대 봅니다.'] };
+      TAB_META.bapd = { tag: '보장분석 전&후 만들기',
+        get title() { return (MT[S.view] || MT.brain)[0]; }, get desc() { return (MT[S.view] || MT.brain)[1]; } };
     }
+    /* 🧹 걷은 칸 → 새 자리 (판 X787) — go() 맨 앞이 이 한 표만 봅니다. 메뉴 · 홈 · 고객 · 지도 · 성장 단추가 옛 이름을 불러도 여기로 */
+    window.TAB_MOVED = { ai_prop: 'bapd:sum', katalk: 'bapd:kakao', bojang: 'bapd:brain',
+      onecmp: 'frmake', treatpay: 'frmake', wallets: 'frmake' };
+    /* 옮겨 간 화면 id 만 알려 줍니다(여는 일은 안 함) — 자비스가 걷은 이름 대신 새 화면을 보여 줄 때 씁니다 · 🧠📄💬 는 frmake 안 */
+    window.tabMovedTo = function (id) { var mv = window.TAB_MOVED[id]; return mv ? (/^bapd/.test(mv) ? 'frmake' : mv) : id; };
     return true;
   }
   /* 점검(check-bapd)이 안을 들여다보는 문 — 화면은 이걸 쓰지 않는다 */
-  window.bapdT = { audit: audit, deck: deckHtml, S: S, brain: BAPD_BRAIN, sw: swHtml, kakao: kakaoHtml, out: outHtml, said: BAPD_SAID, maxpr: BAPD_MAXPR, kk: BAPD_KAKAO, ex: prExcerpt, amts: exAmts, exCheck: exCheck, exAudit: exAudit, exBlock: exBlock, exMatch: exMatchHtml };
+  window.bapdT = { dirRules: dirRules, ffRead: ffRead, ffText: ffText, dirOut: dirOutHtml, brainHtml: brainHtml, kakaoPage: kakaoPage, page: page, view: viewOf, fromCard: fromCard,
+    audit: audit, deck: deckHtml, S: S, brain: BAPD_BRAIN, sw: swHtml, kakao: kakaoHtml, out: outHtml, said: BAPD_SAID, maxpr: BAPD_MAXPR, kk: BAPD_KAKAO, ex: prExcerpt, amts: exAmts, exCheck: exCheck, exAudit: exAudit, exBlock: exBlock, exMatch: exMatchHtml };
   if (!mount()) document.addEventListener('DOMContentLoaded', mount);
 })();

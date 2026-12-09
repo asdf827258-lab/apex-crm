@@ -1298,7 +1298,7 @@ body:not(.dock) .bar h1{flex:1 1 auto; white-space:nowrap; overflow:hidden; text
     <div class="bsec"><b>🧰 두뇌 도구</b></div>
     <div class="btools">
       <button type="button" class="btn" data-btool="call">🗄 우리 DB로 오늘 전화 순서</button>
-      <button type="button" class="btn" data-btool="consult">🎯 고객 컨설팅 · 팩트파인딩</button>
+      <button type="button" class="btn" data-btool="consult">🧠 팩트파인딩 → 상담 방향</button>
       <button type="button" class="btn" data-btool="deck">📊 주제로 발표자료(PPT)</button>
       <button type="button" class="btn" data-btool="thread">🗂 지난 대화 · Word · PPT</button>
       <button type="button" class="btn" data-btool="logo">🖼 Word · PPT 로고 넣기</button>
@@ -1627,7 +1627,7 @@ var DATA = {
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 제안서 설명자료",
+       "t": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
       },
       {
@@ -2136,8 +2136,28 @@ var DATA = {
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 제안서 설명자료",
+       "t": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
+      },
+      {
+       "t": "한장 보험료 비교",
+       "id": "onecmp"
+      },
+      {
+       "t": "AI 제안서 생성",
+       "id": "ai_prop"
+      },
+      {
+       "t": "제안서 카톡설명",
+       "id": "katalk"
+      },
+      {
+       "t": "치료비 지급지도",
+       "id": "treatpay"
+      },
+      {
+       "t": "8통장 진단지도",
+       "id": "wallets"
       },
       {
        "t": "TEAM 총괄 관리",
@@ -2776,9 +2796,9 @@ var DATA = {
     "hide": true
    },
    "bapd": {
-    "n": "전&후 만들기 · 제안서 설명자료",
+    "n": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
     "g": "증권 분석",
-    "d": "보장분석·제안서 PDF 로 컨셉을 잡고 대본이 붙은 16:9 설명자료를 만든다",
+    "d": "🧠 팩트파인딩으로 상담 방향 · 📄 제안서를 설명자료로 요약 · 💬 제안서마다 카톡 한 통",
     "k": [],
     "hide": true
    },
@@ -2798,19 +2818,22 @@ var DATA = {
     "n": "한장 보험료 비교",
     "g": "증권 분석",
     "d": "같은 담보를 어느 회사가 제일 싸게 주는지 한 장으로 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ai_prop": {
     "n": "AI 제안서 생성",
     "g": "증권 분석",
     "d": "조건을 넣으면 제안서를 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "katalk": {
     "n": "제안서 카톡설명",
     "g": "증권 분석",
     "d": "제안서를 카톡으로 보낼 말로 바꿔 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "interpret": {
     "n": "보험 해석",
@@ -2822,7 +2845,8 @@ var DATA = {
     "n": "치료비 지급지도",
     "g": "증권 분석",
     "d": "병에 걸리면 돈이 얼마나 드는지 보여 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "wallets": {
     "n": "8통장 진단지도",
@@ -2837,7 +2861,8 @@ var DATA = {
      "은퇴·연금 통장",
      "간병·장기요양 통장",
      "자산이전·상속 통장"
-    ]
+    ],
+    "hide": true
    },
    "cs_assist": {
     "n": "AI 상담 어시스턴트",
@@ -4464,6 +4489,11 @@ if (inCrm){
      입니다 (5번). 이 쪽은 「내려앉혀 달라」 고 말할 뿐입니다.
    ★ 본체가 옛 판이라 jvDock 이 없으면 <b>지금까지 하던 대로</b> 그 화면으로
      갑니다 — 새 길이 막히면 옛 길로 (6번).                              */
+/* 🧹 판 X787 — 본체가 걷은 화면(TAB_MOVED)이면 옮겨 간 화면 id · 🧠📄💬(bapd:*)는 「전·후 만들기」(frmake) 안에 있습니다 */
+function jvMv(id){
+  try { if (inCrm && typeof window.parent.tabMovedTo === 'function') return window.parent.tabMovedTo(id) || id; } catch(e){}
+  return id;
+}
 function jvHere(id){
   if (!id) return;
   if (!inCrm){ window.open(BASE + id, '_blank', 'noopener'); return; }
@@ -5368,7 +5398,9 @@ function addJ(res, isErr){
 
   /* 화면이 없는 걸음(「이름 · 연락처 · 메모 한 줄이면 충분」)도 순서의 일부다 —
      없는 화면 id 만 거른다 (1번 · 없는 곳으로 안 보낸다) */
-  var steps = (res.steps || []).filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
+  /* 🧹 판 X787 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
+  var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv}) : s; })
+    .filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
   var shown = {}, nFold = 0;      /* 첫 걸음의 「자세히」 만 펴 둡니다 (판 X245) */
   /* ★ 값을 찾았으면 길은 <b>접어 둡니다</b> — 지우지는 않습니다 (판 X270 · 6번).
      그 화면에서 더 하실 일이 있으면 한 번 눌러 펴십니다. */
@@ -5642,6 +5674,8 @@ function jvBrainTool(k){
   if (k === 'gpt'){ try { P.bgptCopy(); } catch(e){} return; }
   box.classList.remove('on');
   if (k === 'call'){ ask('오늘 전화 순서 짜줘'); return; }
+  /* 🧭 판 X787 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳(두뇌 화면의 옛 컨설팅 칸은 안내 한 줄만 남음) */
+  if (k === 'consult'){ try { P.go('bapd:brain'); if (typeof P.jvDock === 'function') P.jvDock(); } catch(e){} return; }
   jvBrainGoCard(P, k);
 }
 function jvBrainKbSay(P, t){
