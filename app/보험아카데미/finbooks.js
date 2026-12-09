@@ -84,6 +84,15 @@ function fmDeck(k){
   '</div>';
 }
 
+/* 왼쪽 메뉴 「보험 마스터」 묶음 맨 끝, 심화 · 심화2 다음에 「심화3 재무 마스터」 한 줄 (판 X807 · 사장님 말씀
+   「왼쪽 심화 메뉴에 넣어야 하는거 아니야?」). 덱마다 줄을 세우면 메뉴가 길어져 선반(#FIN) 하나로 들어갑니다 */
+function fmNavHtml(){
+  return '<a href="#FIN" data-id="FIN" title="심화 3 · 재무 마스터 — 금리 · 연금 · 변액 · 비과세 덱 ' + FM_DECKS.length + '개">' +
+    '<span class="lv">심화3</span><span class="tx">재무 마스터<br><span style="font-size:11.5px;color:var(--ink3)">금리 · 연금 · 변액 · 비과세 · 덱 ' + FM_DECKS.length + '</span></span></a>';
+}
+/* 메뉴에서 켤 이름 — 선반이든 덱이든 「FIN」 하나 (지금 어느 화면인가는 한 곳만 · 5번) */
+function fmNavId(id){ return fmIsRoute(id) ? 'FIN' : id; }
+
 function fmView(id){ return id === 'FIN' ? fmShelf() : fmDeck(String(id).slice(3)); }
 
 /* ⛶ 발표 모드 — 틀을 전체 화면으로. 전체 화면을 못 쓰는 곳(아이폰 · 앱 안 틀)은 새 창으로 엽니다 */

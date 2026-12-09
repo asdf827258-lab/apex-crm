@@ -9,11 +9,11 @@
    여기서 재는 것 — 이름이 아니라 <b>눈에 보이는 결과</b>로 잽니다(8번)
      [1] FM_DECKS 의 덱 파일이 다 있다 · 적은 장 수가 실제 장 수와 같다 · 적은 분이 그 덱에 적혀 있다(1번)
      [2] 재무 마스터 몸(finacad-core · finacad-deck)을 쓰는 덱이 하나도 안 빠졌다 — 새 덱을 만들고 선반에 안 올리면 웁니다
-     [3] 브라우저 — 교재를 #FIN 으로 열면 「재무 마스터」 탭이 켜지고 카드가 덱 수만큼 선다 ·
+     [3] 브라우저 — 교재를 #FIN 으로 열면 「재무 마스터」 탭과 왼쪽 「심화3 재무 마스터」 가 켜지고 카드가 덱 수만큼 선다 ·
          카드를 누르면 그 덱이 교재 안 틀에 실제로 열린다(덱의 장 수까지) · 다른 탭으로 가면 꺼진다 · 터짐 0 · 바깥 요청 0
      [4] 덱 목록이 한 곳(finbooks.js)에만 있다 · 탭은 bkTabsHtml 한 곳 · 바닥글에 요건 충족 시 · 심사 결과 · 원금 비보장(2번)
 
-   ⚠ 되돌림: 탭 한 줄 지우기 · 라우터 한 줄 지우기 · 덱 하나 빼기 · 장 수 틀리게 · 파일 이름 틀리게 — 다 웁니다. */
+   ⚠ 되돌림: 탭 한 줄 지우기 · 라우터 한 줄 지우기 · 왼쪽 메뉴 줄 지우기 · 덱 하나 빼기 · 장 수 틀리게 · 파일 이름 틀리게 — 다 웁니다. */
 const fs = require('fs'), path = require('path'), http = require('http');
 
 let bad = 0;
@@ -100,6 +100,12 @@ try { ({ chromium } = require('playwright')); } catch (e) { chromium = null; }
     await pg.waitForTimeout(1200);
     const tab = await pg.$$eval('.bk-tab', a => a.filter(x => x.dataset.bktab === 'FIN').map(x => ({ on: x.classList.contains('on'), t: x.innerText })));
     is(tab.length === 1 && tab[0].on && /재무 마스터/.test(tab[0].t), '#FIN — 맨 위 탭 줄에 「🎓 재무 마스터」 가 서고 켜진다');
+    /* 왼쪽 메뉴 — 사장님 말씀 「왼쪽 심화 메뉴에 넣어야 하는거 아니야?」: 보험 마스터 묶음의 심화 · 심화2 바로 다음 */
+    const nav = await pg.$$eval('#nav a', a => a.map(x => ({ id: x.dataset.id, lv: (x.querySelector('.lv') || {}).textContent, on: x.classList.contains('on') })));
+    const fi = nav.findIndex(x => x.id === 'FIN');
+    is(fi > 0 && nav[fi - 1].id === 'BM9' && /심화/.test(nav[fi].lv || '') && fi === nav.length - 1,
+       '왼쪽 메뉴 — 「심화3 재무 마스터」 가 심화2(BM9) 바로 다음 · 보험 마스터 묶음 맨 끝에 선다');
+    is(fi >= 0 && nav[fi].on && nav.filter(x => x.on).length === 1, '#FIN 에서 왼쪽 메뉴도 그 줄 하나만 켜진다');
     const cards = await pg.$$eval('.fm-card a.fm-open', a => a.map(x => x.getAttribute('href')));
     is(cards.length === D.length, '카드가 덱 수만큼 선다 — ' + cards.length + ' / ' + D.length);
     for (const x of D) {
@@ -117,10 +123,14 @@ try { ({ chromium } = require('playwright')); } catch (e) { chromium = null; }
     }
     const on = await pg.$eval('.bk-tab.on', x => x.dataset.bktab).catch(() => '');
     is(on === 'FIN', '덱을 연 채로도 「재무 마스터」 탭이 켜져 있다');
+    const navOn = await pg.$$eval('#nav a.on', a => a.map(x => x.dataset.id));
+    is(navOn.length === 1 && navOn[0] === 'FIN', '덱을 연 채로도 왼쪽 메뉴의 「심화3 재무 마스터」 가 켜져 있다 — ' + navOn.join(','));
     await pg.evaluate(() => { location.hash = 'TA'; });
     await pg.waitForTimeout(500);
     const on2 = await pg.$eval('.bk-tab.on', x => x.dataset.bktab).catch(() => '');
     is(on2 === 'TA', '다른 탭(TA)으로 가면 「재무 마스터」 가 꺼진다 — 지금 ' + on2);
+    const navOn2 = await pg.$$eval('#nav a.on', a => a.map(x => x.dataset.id));
+    is(navOn2.indexOf('FIN') < 0, '다른 권으로 가면 왼쪽 「심화3」 도 꺼진다');
   } catch (e) { is(false, '브라우저에서 못 돌렸습니다 — ' + String(e).slice(0, 100)); }
   is(errs.length === 0, '터짐 0' + (errs.length ? ' ← ' + errs.slice(0, 2).join(' / ') : ''));
   is(notFound.length === 0, '덱 파일 404 0' + (notFound.length ? ' ← ' + notFound[0] : ''));
