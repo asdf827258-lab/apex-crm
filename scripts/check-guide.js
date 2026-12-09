@@ -152,11 +152,15 @@ const is = (c, m) => c ? ok(m) : no(m);
     }
     if (!hit) return { found: false };
     hit.click();
-    return { found: true, tab: (typeof lastTab !== 'undefined') ? lastTab : '' };
+    return { found: true, tab: (typeof lastTab !== 'undefined') ? lastTab : '',
+      /* 판 X787 — AI 리포트(bojang)는 걷어 「전·후 만들기 › 🧠 윤시현의 두뇌」 로 옮겼습니다.
+         옛 단추는 TAB_MOVED 를 따라 그 자리로 갑니다 — 옮겨 간 곳에 닿았는지를 봅니다 */
+      sub: String(window.BA_SUB || (document.getElementById('baFrame') && document.getElementById('baFrame').contentWindow.BA_SUB) || ''),
+      moved: (typeof TAB_MOVED === 'object' && TAB_MOVED) ? (TAB_MOVED.bojang || '') : '' };
   });
   await page.waitForTimeout(400);
-  is(jumped.found && jumped.tab === 'bojang',
-    '파란 버튼을 누르면 그 화면으로 간다 (' + (jumped.tab || '-') + ')');
+  is(jumped.found && (jumped.moved ? jumped.tab === 'frmake' : jumped.tab === 'bojang'),
+    '파란 버튼을 누르면 그 화면으로 간다 (' + (jumped.tab || '-') + (jumped.moved ? ' · 옮겨 간 곳 ' + jumped.moved : '') + ')');
 
   /* ── 4 ── */
   console.log('\n[4] 왼쪽 맨 위 고정 버튼');

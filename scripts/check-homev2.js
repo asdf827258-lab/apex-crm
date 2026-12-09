@@ -784,7 +784,9 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   const IXs = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const ta = IXs.slice(IXs.indexOf('var TABS=['), IXs.indexOf('var TABS=[') + 60000);
   const live = []; ta.replace(/\{\s*id\s*:\s*'([a-z0-9_]+)'[^}]*?title\s*:/g, (m0, id) => { if (live.indexOf(id) < 0) live.push(id); return m0; });
-  const out = live.filter(id => flat.indexOf(id) < 0);
+  /* 판 X787 — 걷은 칸(TAB_MOVED)은 「다른 메뉴」 에 안 서니 셈에서 뺀다 */
+  const MOVED = (((fs.readFileSync(path.join(ROOT, 'app/ba-pd.js'), 'utf8').match(/window\.TAB_MOVED = \{([\s\S]*?)\}/) || ['', ''])[1]).match(/([a-z_]+):/g) || []).map(x => x.slice(0, -1));
+  const out = live.filter(id => flat.indexOf(id) < 0 && MOVED.indexOf(id) < 0);
   is(live.length > 100 && out.length <= 5, '라이브 메뉴 ' + live.length + '칸 중 표에 없는 것 ' + out.length + '칸(' + out.join(', ') + ') — 그것은 예전 묶음 이름 그대로 맨 아래');
 
   /* 가짜 메뉴로 그려 본다 */
@@ -820,7 +822,7 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
     { k: 'my', my: 'm1', t: '지점 회의', s: '09:30', key: 'my:m1' }
   ];
   const X = box({ apex_home_v2: '1' }, '', { rows });
-  const NAV = { wallets: ['💰', '8가지 통장 진단'], finance: ['📊', '재무설계 계산기'], fact_find: ['📝', '팩트파인딩'], fp_deck: ['📑', '상담 덱'], bojang: ['🔍', '보장분석'], med_disclosure: ['📋', '알릴의무 필터'] };
+  const NAV = { frmake: ['🔀', '보장 전후 만들기'], finance: ['📊', '재무설계 계산기'], fact_find: ['📝', '팩트파인딩'], fp_deck: ['📑', '상담 덱'], bojang: ['🔍', '보장분석'], med_disclosure: ['📋', '알릴의무 필터'] };
   Object.assign(X.g, {
     cmOf: id => ({ c1: { care: '결혼 준비' }, c3: {} }[id] || null), crmDbsOf: id => (id === 'c1' ? [{ stage: 'AP' }] : []),
     APEX_STAGE: { of: st => ({ know: st === 'AP' ? [{ tab: 'fact_find', g: '▶️ 처음 만나서', w: '물어볼 것' }, { tab: 'fp_deck' }, { tab: 'bojang' }] : [] }),
@@ -994,7 +996,7 @@ console.log('\n[26] 🎯 오늘의 미션 (판 X557 · 사장님 말씀 「오�
 console.log('\n[27] 📍 지금 상황 · ⚙ 상황별 추천 메뉴 (판 X558 · 사장님 말씀 「고객의 현재 상황이 안보이고 상황에 추천하는 메뉴 두개 정도 있는데 내가 추가할수 있도록 해줘 다른 사람은 손 못대게」)');
 {
   const CV = fs.readFileSync(path.join(ROOT, 'app/cus-v2.js'), 'utf8');
-  const NAV = { wallets: ['💰', '8가지 통장 진단'], finance: ['📊', '재무설계 계산기'], fact_find: ['📝', '팩트파인딩'], bojang: ['🔍', '보장분석'], insight: ['🧭', '상품전략기'] };
+  const NAV = { frmake: ['🔀', '보장 전후 만들기'], finance: ['📊', '재무설계 계산기'], fact_find: ['📝', '팩트파인딩'], bojang: ['🔍', '보장분석'], insight: ['🧭', '상품전략기'] };
   const rows = [{ k: 'touch', id: 'c1', t: '홍길동', s: '30일째', key: 'touch:c1:' }, { k: 'touch', id: 'c2', t: '홍갑돌', s: '안부', key: 'touch:c2:' }, { k: 'db', tk: 'TA', id: 'd9', t: '홍길순', s: '', key: 'db:d9:TA' }];
   const mk = boss => {
     const X = box({ apex_home_v2: '1' }, '', { rows });
@@ -1024,21 +1026,21 @@ console.log('\n[27] 📍 지금 상황 · ⚙ 상황별 추천 메뉴 (판 X558 
   A = mk(true); h = A.X.els.hv2.innerHTML;
   is(!/추천 고치기/.test(card(h, 0)) && /qneed/.test(card(h, 0)), '판 X709 — 카드의 도구 줄(⚙ 추천 고치기 포함)은 「고객에게 뭐가 필요할까요?」 로 바뀜 · 상황별 추천은 고객 화면 「권할 것」 에서 그대로');
   A.X.g.HOME_V2.careEdit('결혼 준비'); t = A.X.els.hv2Sheet.innerHTML;
-  is(/⭐<\/span><div class="tx"><div class="t1">💰 8가지 통장 진단<\/div><div class="t2">기본 · 오늘 카드에 바로/.test(t) && /⭐<\/span><div class="tx"><div class="t1">📊 재무설계 계산기/.test(t) && /carePut\('bojang'\)/.test(t) && !/carePut\('wallets'\)/.test(t) && !/careDel\(0\)/.test(t),
+  is(/⭐<\/span><div class="tx"><div class="t1">🔀 보장 전후 만들기<\/div><div class="t2">기본 · 오늘 카드에 바로/.test(t) && /⭐<\/span><div class="tx"><div class="t1">📊 재무설계 계산기/.test(t) && /carePut\('bojang'\)/.test(t) && !/carePut\('frmake'\)/.test(t) && !/careDel\(0\)/.test(t),
     '편집 시트 — 기본(CARE_APP)도 차례 안에(⭐ 위 셋 · 기본은 ✕ 없음) · 더할 메뉴는 「다른 메뉴」 묶음에서(기본은 안 섬)');
   A.X.g.HOME_V2.carePut('bojang'); A.X.g.HOME_V2.carePut('insight');
-  is(A.cfg.care_apps === '{"결혼 준비":["wallets","finance","bojang","insight"]}', '더하기 = 있던 osCfgSet(\'care_apps\', 차례 전체) — ' + A.cfg.care_apps);
+  is(A.cfg.care_apps === '{"결혼 준비":["frmake","finance","bojang","insight"]}', '더하기 = 있던 osCfgSet(\'care_apps\', 차례 전체) — ' + A.cfg.care_apps);
   let ap = A.X.g.CUS_V2.appsBy('결혼 준비', '', true).map(a => a.tab).join(',');
-  is(ap === 'wallets,finance,bojang,insight', '한 곳(CUS_V2.appsBy) → 오늘 카드 · 고객 화면 「권할 것」 같이 — ' + ap);
+  is(ap === 'frmake,finance,bojang,insight', '한 곳(CUS_V2.appsBy) → 오늘 카드 · 고객 화면 「권할 것」 같이 — ' + ap);
   A.X.g.HOME_V2.paint(); h = A.X.els.hv2.innerHTML;
-  is(A.X.g.CUS_V2.appsBy('결혼 준비', '', true).slice(0, 3).map(a => a.tab).join(',') === 'wallets,finance,bojang', '상황별 추천 차례(앞 셋)는 그대로 — 고객 화면 「권할 것」 이 씀(판 X709 부터 오늘 카드엔 안 섬)');
+  is(A.X.g.CUS_V2.appsBy('결혼 준비', '', true).slice(0, 3).map(a => a.tab).join(',') === 'frmake,finance,bojang', '상황별 추천 차례(앞 셋)는 그대로 — 고객 화면 「권할 것」 이 씀(판 X709 부터 오늘 카드엔 안 섬)');
   A.X.g.HOME_V2.tools('touch:c1:'); t = A.X.els.hv2Sheet.innerHTML;
   is((t.match(/class="li" onclick="HOME_V2\.close\(\);go\('/g) || []).length === 4 && /go\('insight'\)/.test(t) && /⚙ 추천 차례 · 메뉴 고치기/.test(t), '「모두 보기」 시트 — 넷 다 · 대표에겐 고치기 단추');
   A.X.g.HOME_V2.careUp(3);
   ap = A.X.g.CUS_V2.appsBy('결혼 준비', '', true).map(a => a.tab).join(',');
-  is(A.cfg.care_apps === '{"결혼 준비":["wallets","finance","insight","bojang"]}' && ap === 'wallets,finance,insight,bojang', '▲ 로 차례를 바꾸면 카드 앞 셋도 바뀜 — ' + ap);
+  is(A.cfg.care_apps === '{"결혼 준비":["frmake","finance","insight","bojang"]}' && ap === 'frmake,finance,insight,bojang', '▲ 로 차례를 바꾸면 카드 앞 셋도 바뀜 — ' + ap);
   A.X.g.HOME_V2.careDel(0); A.X.g.HOME_V2.careDel(3);
-  is(A.cfg.care_apps === '{"결혼 준비":["wallets","finance","insight"]}', '✕ 빼기 — 더한 것만 빠지고 기본(🔒)은 안 빠짐 — ' + A.cfg.care_apps);
+  is(A.cfg.care_apps === '{"결혼 준비":["frmake","finance","insight"]}', '✕ 빼기 — 더한 것만 빠지고 기본(🔒)은 안 빠짐 — ' + A.cfg.care_apps);
   const cs = sc.slice(sc.indexOf('  function isBoss('), sc.indexOf('  function toolsOf('));
   is(cs.length > 200 && !/setItem|\.rpc\(|\.from\(|fetch\(/.test(cs) && /g\.osCfgSet\(/.test(cs) && /g\.cmSave\(/.test(cs) && /CARE_KEY = 'care_apps'/.test(CV) && /careMine\(care\)\.forEach\(add\)/.test(CV),
     '저장은 있던 두 문(cmSave · osCfgSet)뿐 · 새 서버 · 이 기기 저장 없음');
@@ -1047,7 +1049,7 @@ console.log('\n[27] 📍 지금 상황 · ⚙ 상황별 추천 메뉴 (판 X558 
 console.log('\n[28] 💬 자비스 말풍선 (판 X564 · 사장님 말씀 「추천 메뉴와 자비스는 어디있어 자비스가 알아서 말풍선을 띄워서 추천할수 있게 해줘」)');
 {
   const CV = fs.readFileSync(path.join(ROOT, 'app/cus-v2.js'), 'utf8');
-  const NAV = { wallets: ['💰', '8가지 통장 진단'], finance: ['📊', '재무설계 계산기'] };
+  const NAV = { frmake: ['🔀', '보장 전후 만들기'], finance: ['📊', '재무설계 계산기'] };
   const CKI = [['d4', '전화 10통', '', '', ''], ['d5', '카톡 10건', '', '', ''], ['d6', '통화 결과 입력', '', '', ''], ['d8', '팩트파인딩', '', '', ''], ['d9', '내일 준비', '', '', ''], ['d10', 'SNS 1건', '', '', '']];
   const mk = (rows, ck) => {
     const X = box({ apex_home_v2: '1' }, '', { rows });
@@ -1061,7 +1063,7 @@ console.log('\n[28] 💬 자비스 말풍선 (판 X564 · 사장님 말씀 「�
   let X = mk([{ k: 'touch', id: 'c1', t: '홍길동', s: '30일째', key: 'touch:c1:' }]), h = X.els.hv2.innerHTML;
   const jb = h.slice(h.indexOf('id="hv2Jvb"'));
   is(h.indexOf('class="dock"') < h.indexOf('id="hv2Jvb"') && /onclick="HOME_V2\.ai\(\)" aria-label="자비스">🤖/.test(jb), '아래 세 칸 다음에 말풍선 · 🤖 누르면 자비스 시트');
-  is(/홍길동님 · 「결혼 준비」 — 「💰 8가지 통장 진단」 부터 열어 볼까요\?/.test(jb) && /class="jvb-go" onclick="go\('wallets'\)">열기 ›/.test(jb), '지금 카드의 맨 앞 추천 도구(카드 🧰 와 같은 toolsOf) — 「열기」 = 그 화면');
+  is(/홍길동님 · 「결혼 준비」 — 「🔀 보장 전후 만들기」 부터 열어 볼까요\?/.test(jb) && /class="jvb-go" onclick="go\('frmake'\)">열기 ›/.test(jb), '지금 카드의 맨 앞 추천 도구(카드 🧰 와 같은 toolsOf) — 「열기」 = 그 화면');
   X = mk([{ k: 'touch', id: 'c9', t: '홍갑돌', s: '안부', key: 'touch:c9:' }], { d4: 1, d5: 1 }); h = X.els.hv2.innerHTML;
   is(/오늘 미션 2 \/ 5 — 다음은 「통화 결과 · 만난 분 기록」: 걸 때마다 그 자리에서 결과 한 줄/.test(h) && /onclick="HOME_V2\.mis\(2\)">보기 ›/.test(h), '추천 도구가 없으면 안 끝낸 첫 미션(약속 없는 날은 약속 미션이 끝난 셈) — 「보기」 = 그 미션 시트');
   X = mk([], { d4: 1, d5: 1, d6: 1, d8: 1, d9: 1, d10: 1 }); h = X.els.hv2.innerHTML;
