@@ -419,42 +419,21 @@
   /* ══ 🧭 두뇌 도우미 — 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 · 공부할 것 (판 X796 · 사장님 말씀 2026-12-09
      「윤시현의 두뇌 상담방향 이거 하나로 연령대별로, 직업에 따라, 니즈에 따라 상담 방향성과 흐름과 안내 화법까지 더 디테일하게
        하나로 … 신입 입장에서 보면서 스스로 분석하고 어느 부분을 채워야할지, 공부도 하고 … 자세히 천천히 하나씩 따라갈수 있도록 도우미」) ══
-     ★ 표는 여기 한 곳(BAPD_AGE · BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).
+     ★ 표는 한 곳씩 — 나이는 전·후 만들기 AGE_GUIDE(ageOf), 직업 · 니즈는 여기(BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).
      ★ 통계 · 확률 · 금액은 적지 않는다 — 「무엇을 먼저 보고 · 어떻게 묻나」 만 (1번).
      ★ 세금은 「요건 충족 시」 · 한도 · 나이 · 세율 숫자는 적지 않는다 (2번). 보험료 · 보장은 「심사 결과에 따릅니다」.
      ★ 화법은 다정하게 · 질문으로 — 단정하지 않는다. {고객} 은 부를 때 호칭으로 바뀐다(이름은 AI 로 안 간다 · 3번). */
-  var BAPD_AGE = [
-    { k: '20대', lo: 0, hi: 29, life: '첫 월급 · 독립 · 부모님 보험에서 나오는 때 — 보험료는 작게, 기본은 넓게',
-      look: ['실손 — 부모님 계약에 같이 있는지 먼저', '암 · 뇌 · 심장 진단비 기본', '상해(다침) 수술 · 골절'],
-      flow: ['부모님이 들어 준 보험이 있는지부터 함께 찾기', '한 달 고정비 · 저축 습관 이야기', '작은 보험료로 기본 세 가지(실손 · 진단비 · 상해)', '모으는 돈과 지키는 돈 나누기'],
-      talk: ['{고객}님, 혹시 부모님이 어릴 때 들어 주신 보험이 아직 있으세요?', '첫 월급 받으시고 제일 먼저 해 보고 싶으신 게 뭐예요?', '한 달에 보험으로는 어느 정도면 부담 없이 내실 수 있을 것 같으세요?'],
-      care: ['보험료를 크게 잡지 않기 — 오래 낼 수 있는 금액부터', '부모님 명의 계약은 계약자 · 수익자를 같이 확인'],
-      study: ['실손 세대(가입 시기)마다 무엇이 다른지', '갱신형 · 비갱신형이 무엇이 다른지'] },
-    { k: '30대', lo: 30, hi: 39, life: '결혼 · 아이 · 내 집 — 내가 멈추면 가족이 멈추는 때',
-      look: ['사망 — 가족 생활비 · 대출이 남는 기간만큼', '암 · 뇌 · 심장 진단비 · 치료비', '아이 보험 · 실손'],
-      flow: ['가족 계획(결혼 · 아이 · 집)부터 듣기', '내가 책임질 기간 그려 보기 — 막내 · 대출 끝나는 해', '그 기간의 사망 · 진단비가 넉넉한지', '아이 보험 · 모으는 돈은 그다음'],
-      talk: ['{고객}님, 아이가 혼자 설 때까지 몇 년쯤 남았을까요?', '혹시 {고객}님이 아파서 일을 쉬게 되면, 집안 살림은 어떻게 돌아갈까요?', '집 대출은 언제쯤 끝나세요?'],
-      care: ['종신 · 정기 중 하나를 정답처럼 말하지 않기 — 책임 기간과 보험료를 같이 보여 드리기', '부부 두 분 보험을 같이 보기 — 한 분만 넉넉한 경우가 흔합니다'],
-      study: ['정기보험 · 종신보험이 무엇이 다른지', '사망보험금 지정 수익자 · 법정상속인 뜻'] },
-    { k: '40대', lo: 40, hi: 49, life: '소득이 가장 큰 때 · 교육비 · 건강 신호가 오기 시작하는 때',
-      look: ['암 · 뇌 · 심장 치료비(진단비만으로 끝나지 않음)', '수술 · 입원', '갱신 보험료가 앞으로 어떻게 오르는지', '노후 준비 시작'],
-      flow: ['지금 보험 한 장으로 — 넘치는 곳 · 빈 곳', '갱신형 계약이 언제 어떻게 바뀌는지 같이 확인', '빈 곳 채우기 — 같은 돈 안에서 먼저', '은퇴까지 남은 해로 노후 이야기 잇기'],
-      talk: ['{고객}님, 요즘 건강검진에서 신경 쓰이는 말을 들으신 게 있으세요?', '지금 보험 가운데 갱신되는 게 있는지 알고 계세요? 같이 한번 볼까요?', '은퇴는 몇 살쯤으로 생각하고 계세요?'],
-      care: ['병력이 생기기 시작하는 나이 — 해지는 새 계약 심사 통과를 확인한 뒤에', '교육비와 보험료가 겹치는 때 — 무리한 증액보다 재배치'],
-      study: ['진단비 · 치료비 · 실손이 각각 무엇을 주는지', '뇌혈관 · 뇌졸중 · 뇌출혈, 허혈성 · 급성심근경색 범위 차이'] },
-    { k: '50대', lo: 50, hi: 59, life: '은퇴 앞 · 갱신 부담 · 부모님 간병을 겪는 때',
-      look: ['간병 · 요양 · 치매', '갱신 보험료 — 은퇴 뒤에도 낼 수 있나', '노후 매달 들어올 돈', '유지할 계약 지키기'],
-      flow: ['은퇴 시점과 그 뒤 소득부터', '보험료를 은퇴 뒤에도 낼 수 있는지 — 납입 끝나는 해 확인', '간병 · 요양 빈 곳', '노후 현금흐름으로 마무리'],
-      talk: ['{고객}님, 은퇴하시면 보험료는 어디서 내실 생각이세요?', '혹시 부모님 간병을 겪어 보셨어요? 그때 제일 힘드셨던 게 뭐였어요?', '은퇴하시면 한 달에 얼마 정도 있으면 마음이 놓이실 것 같으세요?'],
-      care: ['오래된 계약일수록 다시 못 드는 조건이 있을 수 있음 — 해지는 가장 마지막에', '연금 · 저축은 상품부터 말하지 않기 — 필요한 생활비부터'],
-      study: ['장기요양 등급 제도 — 등급 이름과 흐름(숫자는 공단 안내로)', '간병인 사용 일당 · 지원 일당이 무엇이 다른지'] },
-    { k: '60대 이상', lo: 60, hi: 200, life: '지키기 · 간병 · 물려주기 — 새로 드는 것보다 지키는 것이 먼저인 때',
-      look: ['간병 · 요양 · 치매', '가입이 되는 길(간편 심사 등)', '보험료 납입이 끝났는지', '남겨 주기 · 상속 준비'],
-      flow: ['건강 상태부터 편하게 듣기', '지금 계약 중 꼭 지킬 것 먼저 짚기', '가입이 되는 길 안에서 간병 · 요양', '자녀에게 남길 것 · 부담 안 줄 것 이야기'],
-      talk: ['{고객}님, 요즘 드시는 약이나 다니시는 병원이 있으세요? 있는 그대로 알려 주셔야 나중에 안 막혀요.', '자녀분들께 부담 안 주시려면 어떤 게 제일 마음에 걸리세요?', '지금 보험 중에 이미 다 내신 게 어떤 건지 같이 찾아볼까요?'],
-      care: ['해지 권하지 않기 — 다시 가입이 어렵거나 조건이 나빠질 수 있습니다', '상속 · 증여는 「요건 충족 시」 만 — 판단은 세무 전문가에게'],
-      study: ['간편 심사(유병자) 상품이 일반 심사와 무엇이 다른지', '보험금 수익자 지정이 상속에서 어떻게 쓰이는지(세무 확인 전제)'] }
-  ];
+  /* 나이는 전·후 만들기의 「연령대별 기준」(AGE_GUIDE · 고친 값은 ageOf) 을 <b>그대로 읽는다</b> — 사장님이 다듬어 오신
+     핵심 담보 · 설계 화법 다섯 걸음 · 깨닫게 하는 질문이 거기 한 곳에 있다. 여기서 다시 적지 않는다 (5번).
+     여기 두는 것은 거기 없는 「신입이 공부할 것」 하나뿐 — 열쇠는 AGE_GUIDE 의 k */
+  var BAPD_AGE_STUDY = {
+    '20': ['실손 세대(가입 시기)마다 무엇이 다른지', '갱신형 · 비갱신형이 무엇이 다른지'],
+    '30': ['정기보험 · 종신보험이 무엇이 다른지', '사망보험금 지정 수익자 · 법정상속인 뜻'],
+    '40': ['진단비 · 치료비 · 실손이 각각 무엇을 주는지', '뇌혈관 · 뇌졸중 · 뇌출혈, 허혈성 · 급성심근경색 범위 차이'],
+    '50': ['장기요양 등급 제도 — 등급 이름과 흐름(숫자는 공단 안내로)', '간병인 사용 일당 · 지원 일당이 무엇이 다른지'],
+    '60': ['간편 심사(유병자) 상품이 일반 심사와 무엇이 다른지', '해지 말고 보험료를 줄이는 길(감액 · 감액완납 등 — 이름과 뜻만, 조건은 회사 확인)'],
+    '70': ['보험금 수익자 지정이 상속에서 어떻게 쓰이는지(세무 확인 전제)', '간편 심사(유병자) 상품이 일반 심사와 무엇이 다른지']
+  };
   var BAPD_JOB = [
     { k: '회사원 · 사무직', life: '회사 단체보험이 있는 경우가 많고, 퇴사하면 그 보장이 끊깁니다',
       look: ['회사 단체보험 — 무엇이 있고 퇴사하면 어떻게 되나', '개인 실손과 겹치는지', '진단비(일을 쉬는 동안 생활비)'],
@@ -508,7 +487,7 @@
       flow: ['은퇴 뒤 한 달 생활비부터 묻기', '들어올 연금 확인(공단 조회)', '모자란 몫을 숫자로', '그다음에 방법(상품은 마지막)'],
       talk: ['은퇴하시면 한 달에 얼마 정도 있으면 마음이 놓이실 것 같으세요?', '국민연금 예상액 한번 같이 조회해 볼까요?'],
       care: ['연금은 상품부터 시작하지 않기', '세제 혜택은 「요건 충족 시」 만 — 한도 · 나이 숫자는 말하지 않기'],
-      study: ['3층 연금(나라 · 퇴직 · 개인) 구조', '연금 받는 방식(종신 · 확정 기간)의 차이'] },
+      study: ['세 층 연금(나라 · 퇴직 · 개인) 구조', '연금 받는 방식(종신 · 확정 기간)의 차이'] },
     '간병 · 요양': { look: ['장기요양 등급 진단비', '간병인 사용 · 지원 일당', '치매 진단'],
       flow: ['겪어 보신 간병 이야기부터', '지금 보험에 간병 · 요양이 있는지', '어느 쪽(돈으로 받기 · 간병인 쓰기)이 맞는지'],
       talk: ['혹시 가족 중에 간병으로 고생하신 분이 계셨어요?', '간병이 필요해지면, 집에서 · 시설에서 중 어떤 쪽을 생각하세요?'],
@@ -550,15 +529,23 @@
       care: ['소득 보장 금액을 단정하지 않기 — 심사 결과에 따릅니다'],
       study: ['입원 일당 · 진단비 · 소득보상 담보 차이'] }
   };
-  function bapdAgeOf(age) { if (age === null || age === undefined || isNaN(age)) return null; var r = null; BAPD_AGE.forEach(function (a) { if (age >= a.lo && age <= a.hi) r = a; }); return r; }
+  function bapdAgeOf(age) {
+    if (age === null || age === undefined || isNaN(age)) return null;
+    var w = frameWin(), L, r = null;
+    try { L = w && w.AGE_GUIDE; } catch (e) { L = null; }
+    (L || []).forEach(function (g) { if (g.range && age >= g.range[0] && age <= g.range[1]) r = g; });
+    try { if (r && typeof w.ageOf === 'function') r = w.ageOf(r); } catch (e) {}   /* 사장님이 고친 값이 이긴다 */
+    return r;
+  }
   function bapdJobOf(k) { var r = null; BAPD_JOB.forEach(function (j) { if (j.k === k) r = j; }); return r; }
   /* 고른 나이 · 직업 · 니즈를 한 장으로 — 겹치는 말은 한 번만 */
   function bapdGuide(o, ff) {
     o = o || {}; ff = ff || {};
     var A = bapdAgeOf(o.age), J = (ff.job || []).map(bapdJobOf).filter(Boolean), N = (ff.worry || []).map(function (k) { return BAPD_NEED[k] ? { k: k, v: BAPD_NEED[k] } : null; }).filter(Boolean);
-    var G = { age: A, jobs: J, needs: N, look: [], flow: [], talk: [], care: [], study: [] };
-    function add(key, L, tag) { (L || []).forEach(function (x) { if (!G[key].some(function (y) { return y.t === x; })) G[key].push({ t: x, from: tag }); }); }
-    if (A) { add('look', A.look, A.k); add('flow', A.flow, A.k); add('talk', A.talk, A.k); add('care', A.care, A.k); add('study', A.study, A.k); }
+    var G = { age: A, jobs: J, needs: N, look: [], later: [], flow: [], talk: [], care: [], study: [] };
+    /* h — 전·후 만들기 「연령대별 기준」 의 글(<b> 가 든 앱 안 글)이라 그대로 그린다. 여기서 쓴 글은 esc */
+    function add(key, L, tag, h) { (L || []).forEach(function (x) { if (!G[key].some(function (y) { return y.t === x; })) G[key].push({ t: x, from: tag, h: !!h }); }); }
+    if (A) { var at = A.t || A.k; add('look', A.first, at, 1); add('later', A.later, at, 1); add('flow', A.talk5, at, 1); add('talk', A.nq, at, 1); add('talk', A.ask, at, 1); add('care', A.miss, at, 1); add('study', BAPD_AGE_STUDY[A.k], at); }
     J.forEach(function (j) { add('look', j.look, j.k); add('talk', j.talk, j.k); add('care', j.care, j.k); add('study', j.study, j.k); });
     N.forEach(function (n) { add('look', n.v.look, n.k); add('flow', n.v.flow, n.k); add('talk', n.v.talk, n.k); add('care', n.v.care, n.k); add('study', n.v.study, n.k); });
     return G;
@@ -588,6 +575,11 @@
     { k: '방향 · 흐름 · 화법', ic: '🧭', why: '고객 정보와 니즈로 상담 방향을 잡고, 나이 · 직업 · 니즈에 맞는 흐름과 물을 말을 한 장으로 모읍니다.' },
     { k: '채울 것 · 공부할 것', ic: '📚', why: '비어 있는 칸을 채우면 방향이 더 맞아집니다. 이 고객 앞에서 막히지 않으려면 무엇을 공부해야 하는지 적어 둡니다.' }
   ];
+  /* ✏️ 연령대 기준은 사장님이 고치는 표(전·후 만들기 S.agEdit) — 고치는 화면도 거기 하나 */
+  window.bapdAgeEdit = function () {
+    var w = frameWin(); window.baSubClose();
+    try { if (w && typeof w.bkGo === 'function') w.bkGo('age'); } catch (e) {}
+  };
   window.bapdStep = function (n) {
     keepInputs();
     S.bstep = Math.max(0, Math.min(BAPD_STEPS.length - 1, +n || 0));
@@ -595,17 +587,20 @@
     var p = document.getElementById('bapdPage'); try { if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' }); } catch (e) {}
   };
   function bapdItems(L, cls) {
-    return (L || []).length ? '<div class="bapd-gl' + (cls ? ' ' + cls : '') + '">' + L.map(function (x) { return '<div>' + esc(fill(x.t)) + ' <small>' + esc(x.from) + '</small></div>'; }).join('') + '</div>' : '<div class="bapd-none">— 위 칸을 고르면 여기 섭니다</div>';
+    return (L || []).length ? '<div class="bapd-gl' + (cls ? ' ' + cls : '') + '">' + L.map(function (x) { return '<div>' + (x.h ? fill(x.t) : esc(fill(x.t))) + ' <small>' + esc(x.from) + '</small></div>'; }).join('') + '</div>' : '<div class="bapd-none">— 위 칸을 고르면 여기 섭니다</div>';
   }
   function bapdGuideHtml(o) {
     var G = bapdGuide(o, S.ff), tags = [];
-    if (G.age) tags.push(G.age.k); G.jobs.forEach(function (j) { tags.push(j.k); }); G.needs.forEach(function (n) { tags.push(n.k); });
+    if (G.age) tags.push(G.age.t); G.jobs.forEach(function (j) { tags.push(j.k); }); G.needs.forEach(function (n) { tags.push(n.k); });
     if (!tags.length) return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이</div><div class="bapd-none">나이(전·후 만들기) · 직업(①) · 걱정(②)을 채우면 맞춤 흐름 · 화법이 섭니다.</div></div>';
     return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이 <span>' + esc(tags.join(' · ')) + '</span></div>' +
-      (G.age ? '<div class="bapd-life">👤 <b>' + esc(G.age.k) + '</b> — ' + esc(G.age.life) + '</div>' : '') +
+      (G.age ? '<div class="bapd-life">👤 <b>' + esc(G.age.t) + '</b> — ' + (G.age.one || '') + ' <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdAgeEdit()">✏️ 이 연령대 기준 고치기</button></div>' : '') +
       G.jobs.map(function (j) { return '<div class="bapd-life">💼 <b>' + esc(j.k) + '</b> — ' + esc(j.life) + '</div>'; }).join('') +
       '<div class="bapd-gg"><div><div class="bapd-gh">👀 먼저 볼 담보</div>' + bapdItems(G.look) + '</div>' +
       '<div><div class="bapd-gh">🪜 상담 흐름</div>' + bapdItems(G.flow, 'ol') + '</div></div>' +
+      (G.later.length ? '<div class="bapd-gh">⏳ 지금 말고 나중에</div>' + bapdItems(G.later) : '') +
+      (G.age && (G.age.amt || G.age.term) ? '<div class="bapd-gh">📏 금액 · 납입 <span>— 「연령대별 기준」 · 보험료 · 보장은 심사 결과에 따릅니다</span></div><div class="bapd-gl">' +
+        (G.age.amt ? '<div>' + G.age.amt + '</div>' : '') + (G.age.term ? '<div>' + G.age.term + '</div>' : '') + '</div>' : '') +
       '<div class="bapd-gh">🗣 이렇게 물어보세요 <span>— 다정하게, 질문으로. 답을 듣고 다음으로</span></div>' + bapdItems(G.talk, 'talk') +
       '<div class="bapd-gh">⚠️ 조심할 것</div>' + bapdItems(G.care) +
       '<div class="bapd-fine">보험료 · 보장은 심사 결과에 따릅니다. 세금은 「요건 충족 시」 만 말하고 판단은 세무 전문가에게 넘깁니다. 이 길잡이는 통계가 아니라 상담 순서입니다.</div></div>';
@@ -647,7 +642,7 @@
     }).join('') + '</div>';
     var s0 = '<div class="bapd-q-t">📋 전·후 만들기에서 읽은 것 <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 거기서 고치기</button></div>' +
       '<div class="bapd-cl bapd-facts">' + factRows(o) + '</div>' +
-      (A ? '<div class="bapd-life">👤 <b>' + esc(A.k) + '</b> — ' + esc(A.life) + '</div>' : '<div class="bapd-fine bapd-miss">나이가 비어 있어 연령대 길잡이가 서지 않습니다 — 전·후 만들기 「고객 · 가족」 에 나이를 적어 주세요.</div>') +
+      (A ? '<div class="bapd-life">👤 <b>' + esc(A.t) + '</b> — ' + (A.one || '') + '</div>' : '<div class="bapd-fine bapd-miss">나이가 비어 있어 연령대 길잡이가 서지 않습니다 — 전·후 만들기 「고객 · 가족」 에 나이를 적어 주세요.</div>') +
       '<div class="bapd-q"><div class="bapd-q-t">💼 직업 <span>여럿 가능 · 맞벌이면 두 분 것 다</span></div><div class="bapd-chips">' + BAPD_JOB.map(function (j) { return chip('job', j.k); }).join('') + '</div></div>' +
       (cards.length ? '<label class="bapd-wide">📝 상담카드에서 가져오기 <select id="bapdCard" onchange="bapdCardPick(this.value)"><option value="">— 고르기 (' + cards.length + '장) —</option>' +
         cards.map(function (c, i) { return '<option value="' + i + '"' + (String(S.ff.card) === String(i) ? ' selected' : '') + '>' + esc(c.name || ('상담카드 ' + (i + 1))) + '</option>'; }).join('') + '</select></label>' : '') +

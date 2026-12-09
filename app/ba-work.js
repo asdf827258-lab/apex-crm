@@ -175,10 +175,11 @@
       '<button class="bwk-go" onclick="go(\'show\')"><span class="t">👤 고객에게 보여주기</span><small>한 장씩 넘기는 보고서</small></button>' +
       '<div class="bwk-acts">' +
       /* 판 X796 — 사장님 말씀 「카톡판 그림은 너무 허접해 … 카톡 한장 → 카톡 정리」 · 「질문으로 보기는 PPT 간소화 버전」.
-         카톡판 그림 · 카톡 한 장 두 단추 → 💬 카톡 정리(글 + 한 장 그림 · ba-talk.js) 하나, 질문으로 보기 → 🎞 간단 PPT(ba-lite.js).
+         카톡판 그림 · 카톡 한 장 두 단추 → 💬 카톡 정리(글 + 한 장 그림 · ba-talk.js) 하나, 질문으로 보기 → 🎬 간단 PPT(ba-lite.js).
          예전 부름(bkOpen · frImage · baqOpen)은 되돌림용으로 남아 있습니다. */
       (typeof g.btkOpen === 'function' ? act('💬', '카톡 정리 · 글+그림', 'btkOpen()') : act('💬', '카톡 한 장', 'frImage()')) +
-      (typeof g.bltOpen === 'function' ? act('🎞', '간단 PPT · 핵심만', 'bltOpen()') : '') +
+      (typeof g.bltOpen === 'function' ? act('🎬', '간단 PPT · 핵심만', 'bltOpen()') : '') +
+      act('🖨', '가로 인쇄', 'baPrintLand()') +
       act('📊', '엑셀 미리보기', 'baXlGo(0)') +
       act('📄', '최종 보고서', 'frPrint()') +
       '</div><div class="bwk-save">' +
@@ -292,8 +293,7 @@
       { k: 'doc', h: '📚 상담 자료', items: doc },
       { k: 'out', h: '📤 내보내기', items: [
         ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
-        ['🎞', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
-        ['🖨', '전·후 비교 — 가로 인쇄', '발표 화면 그대로 한 쪽에 한 장', 'baPrintLand()', '가로 인쇄'],
+        ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
         ['📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)', '엑셀'],
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],

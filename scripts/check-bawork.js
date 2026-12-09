@@ -136,7 +136,9 @@ srv.listen(PORT, async () => {
     const uniq = old.filter((v, i, a) => a.indexOf(v) === i && SKIP.indexOf(v) < 0);
     return { n: uniq.length, miss: uniq.filter((v) => !seen[v]) };
   });
-  is(r5.n >= 20, '예전 단추를 셌다 — ' + r5.n + '가지 (0 이면 이 자가 아무것도 안 본 것)');
+  /* 판 X796 — 🧠 두뇌 · 말하기 · 👥 연령대별 기준을 🧠 윤시현의 두뇌 하나로 걷어(BK_SHELF off) 예전 단추가 둘 줄었다.
+     이 줄이 지키는 것은 「자가 정말 무엇을 셌나」 이므로 문턱만 내린다 — 0 이나 몇 개면 여전히 운다 */
+  is(r5.n >= 15, '예전 단추를 셌다 — ' + r5.n + '가지 (0 이면 이 자가 아무것도 안 본 것)');
   is(r5.miss.length === 0, '작업대에 없는 부름 0 ' + (r5.miss.length ? '⟨' + r5.miss.join(' · ') + '⟩' : ''));
 
   head('[6] 빈 곳 — 넓은 담보가 좁은 담보를 덮는다');

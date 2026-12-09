@@ -61,9 +61,13 @@ const SCAN = () => [].slice.call(document.querySelectorAll('#baqBox .bq-sl')).ma
   await pg.waitForTimeout(400);
 
   head('[1] 단추와 겹화면');
-  const btn = pg.locator('.showctl button:has-text("심플 — 질문으로 보기")');
-  is(await btn.count() === 1, '「분석 모드」 줄에 「🙂 심플 — 질문으로 보기」 단추');
-  await btn.click(); await pg.waitForTimeout(300);
+  /* 판 X796 — 사장님 말씀 2026-12-09 「질문으로 보기는, PPT 간소화 버전 만들어서, 핵심만 나눠줘」.
+     단추 자리는 🎬 간단 PPT(app/ba-lite.js) 가 받았다. 질문으로 보기(ba-ask.js) 는 되돌림용으로 남아 있어
+     아래는 그 겹화면을 직접 열어 그대로 잰다 — 간단 PPT 자체는 check-bacut 이 잰다. */
+  const btn = pg.locator('.showctl button:has-text("간단 PPT")');
+  is(await btn.count() === 1 && await pg.locator('.showctl button:has-text("질문으로 보기")').count() === 0,
+    '「분석 모드」 줄 — 「질문으로 보기」 자리에 「🎬 간단 PPT — 핵심만」 단추 (판 X796)');
+  await pg.evaluate(() => baqOpen()); await pg.waitForTimeout(300);
   const box = await pg.evaluate(() => { const b = document.getElementById('baqBox'), r = b && b.getBoundingClientRect();
     return b ? { w: r.width, h: r.height, z: getComputedStyle(b).zIndex, pos: getComputedStyle(b).position } : null; });
   is(box && box.pos === 'fixed' && box.w >= 1390 && box.h >= 890, '누르면 화면 가득 겹화면 — ' + JSON.stringify(box));

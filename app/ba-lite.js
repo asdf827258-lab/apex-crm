@@ -1,4 +1,4 @@
-/* ══ 🎞 간단 PPT — 핵심만 여섯 장 (판 X796) ═══════════════════════════════════════
+/* ══ 🎬 간단 PPT — 핵심만 여섯 장 (판 X796) ═══════════════════════════════════════
    사장님 말씀 (2026-12-09) 「질문으로 보기는, PPT 간소화 버전 만들어서, 핵심만 나눠줘」
    (앞서 2026-11 「PPT 는 발표자 보기에서 다음 장이 미리 보여야 상담 · 강의가 매끄럽다 — 클릭 애니메이션으로 막히지 않게」)
 
@@ -81,7 +81,7 @@ function bltPaint() {
   var box = document.getElementById('bltBox'); if (!box) return;
   var n = BLT.sl.length, i = BLT.cur, s = BLT.sl[i], nx = BLT.sl[i + 1];
   box.className = BLT.pres ? 'bl-pres' : '';
-  box.innerHTML = '<div class="bl-bar"><b>🎞 간단 PPT</b><span>' + (i + 1) + ' / ' + n + ' · ' + esc(s.t) + '</span>' +
+  box.innerHTML = '<div class="bl-bar"><b>🎬 간단 PPT</b><span>' + (i + 1) + ' / ' + n + ' · ' + esc(s.t) + '</span>' +
     '<button onclick="bltPres()">' + (BLT.pres ? '🖥 화면만' : '🎤 발표자 보기') + '</button><button onclick="bltPrint()">🖨 PDF</button><button onclick="bltClose()">✕ 닫기</button></div>' +
     '<div class="bl-stage"><div class="bl-main"><div class="bl-fit">' + bltSlide(s, i, n) + '</div></div>' +
     (BLT.pres ? '<aside><div class="bl-nx"><p>다음 장</p>' + (nx ? '<div class="bl-mini"><div class="bl-fit">' + bltSlide(nx, i + 1, n) + '</div></div>' : '<div class="bl-end">마지막 장입니다</div>') + '</div>' +
