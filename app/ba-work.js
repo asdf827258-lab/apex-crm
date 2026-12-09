@@ -108,7 +108,7 @@
     }
     h += '<div class="ed"><button class="bwk-ic" title="펼쳐서 고치기 — 상품명 · 보험료 · 담보" onclick="polFold(\'' + E(key) + '\')">✏️<span class="lb">고치기</span></button>' +
       '<button class="bwk-ic del" title="목록에서 빼기" onclick="delPol(\'' + sd + '\',' + i + ')">🗑<span class="lb">빼기</span></button></div>';
-    /* 판 X796 — 해지 · 배서를 누르면 <b>빠지는 담보</b>를 그 줄 바로 밑에 (app/ba-cut.js) */
+    /* 판 X807 — 해지 · 배서를 누르면 <b>빠지는 담보</b>를 그 줄 바로 밑에 (app/ba-cut.js) */
     if (isB && typeof g.bctRow === 'function') h += g.bctRow(p, i);
     return h + '</div>';
   }
@@ -171,10 +171,10 @@
       '<div class="' + (D.loss.length ? 'dn' : '') + '"><b>' + D.loss.length + '</b><span>줄어드는 담보</span></div>' +
       '<div><b>' + T.keep + '·' + T.endo + '·' + T.cancel + '</b><span>유지·배서·해지</span></div></div>' +
       (D.loss.length ? '<div class="bwk-warn">줄어드는 담보가 있습니다 — 고객께 <b>먼저</b> 말씀드리십시오. 아래 표 「▼ 줄어듦」</div>' : '') +
-      (typeof g.bctBox === 'function' ? g.bctBox() : '') +   /* 판 X796 — ✂️ 빠지는 담보 · 💯 한장 보험료 비교 */
+      (typeof g.bctBox === 'function' ? g.bctBox() : '') +   /* 판 X807 — ✂️ 빠지는 담보 · 💯 한장 보험료 비교 */
       '<button class="bwk-go" onclick="go(\'show\')"><span class="t">👤 고객에게 보여주기</span><small>한 장씩 넘기는 보고서</small></button>' +
       '<div class="bwk-acts">' +
-      /* 판 X796 — 사장님 말씀 「카톡판 그림은 너무 허접해 … 카톡 한장 → 카톡 정리」 · 「질문으로 보기는 PPT 간소화 버전」.
+      /* 판 X807 — 사장님 말씀 「카톡판 그림은 너무 허접해 … 카톡 한장 → 카톡 정리」 · 「질문으로 보기는 PPT 간소화 버전」.
          카톡판 그림 · 카톡 한 장 두 단추 → 💬 카톡 정리(글 + 한 장 그림 · ba-talk.js) 하나, 질문으로 보기 → 🎬 간단 PPT(ba-lite.js).
          예전 부름(bkOpen · frImage · baqOpen)은 되돌림용으로 남아 있습니다. */
       (typeof g.btkOpen === 'function' ? act('💬', '카톡 정리 · 글+그림', 'btkOpen()') : act('💬', '카톡 한 장', 'frImage()')) +
@@ -278,7 +278,7 @@
        묶음 = 하는 일 — 🧠 두뇌 · 요약 / 📚 상담 자료 / 📤 내보내기 / 💾 저장 / 🔧 손보기 · 화면. 지운 기능 없음.
      줄 = [그림, 이름, 하는 일, 부름, 칸에 쓰는 짧은 이름] — 긴 이름 · 하는 일은 칸 위에 손을 올리면 뜹니다(title) */
   function tools() {
-    /* 판 X796 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고, 📸 비대면 상담자료를 더합니다 */
+    /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고, 📸 비대면 상담자료를 더합니다 */
     var doc = (g.BK_SHELF || []).filter(function (x) { return !x.off; }).map(function (x) { return [x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')', E(String(x.t).replace(/^윤시현의 /, ''))]; }).concat([
       ['📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')', '읽은 값 표'],
       ['💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')'],
@@ -286,7 +286,7 @@
     return [
       /* 보장분석 도구는 세 칸만: 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 (판 X787 · app/ba-pd.js) */
       { k: 'deep', h: '🧠 두뇌 · 요약', items: [
-        /* 판 X796 — 두뇌는 이것 <b>하나</b>: 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 (신입 도우미) */
+        /* 판 X807 — 두뇌는 이것 <b>하나</b>: 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 (신입 도우미) */
         ['🧠', '윤시현의 두뇌 · 상담 방향', '나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 (한 걸음씩 도우미)', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
         ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')', '제안서 요약'],
         ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')', '카톡 요약']] },

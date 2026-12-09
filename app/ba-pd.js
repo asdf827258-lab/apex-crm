@@ -399,7 +399,7 @@
         '<button type="button" class="btn btn-ghost" onclick="bapdTalk()">🗣 나이 · 직업 · 니즈 맞춤 화법</button>' +
       '</div><div class="bapd-fine">이 방향은 📄 제안서 요약 · 💬 카톡 요약을 만들 때 그대로 같이 보냅니다. 고객 이름 · 연락처는 보내지 않습니다.</div></div></div>';
   }
-  /* 🗣 맞춤 화법 — 예전에는 전·후 만들기 📚 「두뇌 · 말하기」 칸으로 갔다. 두뇌는 이제 이 한 곳이라(판 X796) 같은 화면 ④ 의 맞춤 길잡이로 간다 */
+  /* 🗣 맞춤 화법 — 예전에는 전·후 만들기 📚 「두뇌 · 말하기」 칸으로 갔다. 두뇌는 이제 이 한 곳이라(판 X807) 같은 화면 ④ 의 맞춤 길잡이로 간다 */
   window.bapdTalk = function () {
     keepInputs(); S.bstep = 3; repaint();
     var g = document.getElementById('bapdGuide'); try { if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
@@ -416,7 +416,7 @@
     if (o.nB && o.rows.length) r('빈 곳 · 넉넉한 곳', o.rows.map(function (x) { return '<em class="g' + x.g + '">' + esc(x.t) + ' ' + x.g + '</em>'; }).join(' ') + (o.sil ? '' : ' <em class="gF">실손 안 보임</em>'));
     return R.join('');
   }
-  /* ══ 🧭 두뇌 도우미 — 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 · 공부할 것 (판 X796 · 사장님 말씀 2026-12-09
+  /* ══ 🧭 두뇌 도우미 — 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 · 공부할 것 (판 X807 · 사장님 말씀 2026-12-09
      「윤시현의 두뇌 상담방향 이거 하나로 연령대별로, 직업에 따라, 니즈에 따라 상담 방향성과 흐름과 안내 화법까지 더 디테일하게
        하나로 … 신입 입장에서 보면서 스스로 분석하고 어느 부분을 채워야할지, 공부도 하고 … 자세히 천천히 하나씩 따라갈수 있도록 도우미」) ══
      ★ 표는 한 곳씩 — 나이는 전·후 만들기 AGE_GUIDE(ageOf), 직업 · 니즈는 여기(BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).

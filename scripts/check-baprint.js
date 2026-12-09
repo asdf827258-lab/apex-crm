@@ -132,7 +132,7 @@ const pdfBox = (buf) => { const m = buf.toString('latin1').match(/\/MediaBox\s*\
     return out;
   });
   const P = SC.deck.filter(b => /print|Print|frImage|btkOpen/i.test(b.on));
-  const want = [['baPrintLand', /전·후 비교 — 가로로 인쇄/], ['frPrint', /최종 보고서 인쇄 — A4 책자/], ['btkOpen', /카톡 정리 — 보낼 글 \+ 한 장 그림/],   /* 판 X796 — 요약 그림(frImage) 자리를 💬 카톡 정리가 받았다 */
+  const want = [['baPrintLand', /전·후 비교 — 가로로 인쇄/], ['frPrint', /최종 보고서 인쇄 — A4 책자/], ['btkOpen', /카톡 정리 — 보낼 글 \+ 한 장 그림/],   /* 판 X807 — 요약 그림(frImage) 자리를 💬 카톡 정리가 받았다 */
     ['baAllPrint(1)', /모든 담보 표 — A4 한 장/], ['baAllPrint(2)', /모든 담보 표 — 크게 두 장/], ["baPrint('doc')", /설명글까지 전부 — 세로/]];
   want.forEach(([fn, re]) => { const b = P.filter(x => x.on.indexOf(fn) >= 0)[0]; is(!!b && re.test(b.t), fn + ' → 「' + (b ? b.t : '없음') + '」'); });
   is(P.length && /baPrintLand/.test(P[0].on), '가로 인쇄가 맨 앞이다');

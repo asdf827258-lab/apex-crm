@@ -101,9 +101,9 @@ const head = (t) => console.log('\n' + t);
   is(F.before === 'frf', '풀이는 쪽 맨 아래(쪽 번호 줄 바로 위)');
 
   head('[6] 💬 요약 한 장 그림');
-  /* 판 X796 — 사장님 말씀 2026-12-09 「카톡판 그림은, 너무 허접해 … 카톡 한장 → 카톡 정리」. 단추 자리는
+  /* 판 X807 — 사장님 말씀 2026-12-09 「카톡판 그림은, 너무 허접해 … 카톡 한장 → 카톡 정리」. 단추 자리는
      💬 카톡 정리(btkOpen · app/ba-talk.js)가 받았다. 요약 한 장 그림(frImage)은 되돌림용으로 남아 아래에서 그대로 굽는다. */
-  is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="btkOpen()"]') && !document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑 — 「요약 한 장 이미지」 자리에 「💬 카톡 정리」 단추 (판 X796)');
+  is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="btkOpen()"]') && !document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑 — 「요약 한 장 이미지」 자리에 「💬 카톡 정리」 단추 (판 X807)');
   /* ⚠ 전에는 <b>「⋯ 더보기」 뚜껑 안</b>에 있나를 봤습니다. 판 X712 에서 사장님 말씀
      「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을 없앴으므로</b> 이제 그 상자가
      없습니다. 지킬 것은 「위에서도 그 단추에 닿을 수 있나」 이므로, 이제 <b>뚜껑 없이

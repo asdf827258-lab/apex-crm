@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>변액, 파는 사람의 확신 — 실제 데이터 · 해부 · 현장 대본 40장 · 재무 마스터 아카데미</title>
+<!-- 🎓 판 X799 → X800 · 사장님 말씀 2026-12-06 「계산기는 빼고 … 교재를 40장으로」 → 「지식만 겉도는 느낌 … 변액을 전문적으로 판매해야 하는 사람의 입장에서는 아쉬워」 → 「추천안으로 가고, 왼쪽에 목록을 없애고 PPT 버전으로」
+     그림 · NP 표는 finacad-core.js (계산기 없음) · 넘기기는 finacad-deck.js 한 곳 · 지키는 자 scripts/check-varbook.js -->
+<!-- 판 X796 · 네이비 · 골드 옷의 제목 글꼴(명조) — 못 받으면 기기의 명조로 섭니다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<link rel="stylesheet" href="finacad-deck.css">
+<style>
+/* 판 X799 — 교재의 옷 · 틀은 같이 쓰는 finacad-deck.css 한 곳. 이 교재만의 것만 여기에 둡니다 */
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<section class="s cover" data-part="열기"><div class="m">
+  <span class="chip" style="align-self:flex-start">재무 마스터 아카데미 · 설계사 교재 40장 · 계산기 없음 · 실제 숫자 · 바로 쓰는 말</span>
+  <div style="flex:1;display:flex;align-items:center;gap:36px">
+    <div style="flex:1">
+      <div class="kick">성적표 → 내 일 → 속을 열어 보기 → 왜 변액 → 현장 → 거절과 마무리</div>
+      <h1 style="margin-top:10px">변액,<br><span class="ac">파는 사람의 확신</span></h1>
+      <p class="sub" style="font-size:22px;margin-top:16px;line-height:1.55">변액의 진짜 성적표부터 봐요.<br>그 성적을 바꾸는 자리에 <b>설계사</b>가 있다는 걸 숫자로 확인해요.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:380px">
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="bars" alt=""><p><b>진짜 성적표</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="puzzle" alt=""><p><b>속을 열어 보기</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="calendar" alt=""><p><b>10년 함께 가기</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="speech" alt=""><p><b>바로 쓰는 말</b></p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px"><span class="chip g">⌨ ← → · 스페이스</span><span class="chip g">P 발표자 보기(다음 장 미리보기) · N 대본 · G 목차 · T 옷</span><span class="chip g">🖨 인쇄하면 40쪽</span></div>
+  <aside class="note"><b>[0:00 · 1분]</b> 이 교재는 고객에게 보여 주는 자료가 아니라 <b>설계사 자신을 위한 자료</b>예요. 「노후가 길다」 는 이야기는 다 아시잖아요. 오늘은 변액의 <b>진짜 성적표</b>를 먼저 보고, 왜 그런 성적이 나왔는지, 그 자리에서 우리가 무엇을 하면 되는지를 봐요. 숫자마다 어디서 왔는지 아래에 적어 두었어요.</aside>
+</div></section>
+
+<section class="s" data-part="열기"><div class="m">
+  <div class="kick">시작하기 전에</div>
+  <h2>오늘 답할 질문 셋, 그리고 미리 풀어 두는 말</h2>
+  <div class="body" style="flex:none">
+    <div class="card col" style="border-top:6px solid var(--red)"><h3>① 변액은 왜 욕을 먹을까?</h3><p>진짜 숫자로 봐요.</p></div>
+    <div class="card col" style="border-top:6px solid var(--warn)"><h3>② 그런데 나는 왜 팔까?</h3><p>결과를 바꾸는 자리에 내가 있어서.</p></div>
+    <div class="card col" style="border-top:6px solid var(--ok)"><h3>③ 어떻게 끝까지 가게 할까?</h3><p>전화하는 날과 그날 할 말.</p></div>
+  </div>
+  <table class="t" style="margin-top:14px"><thead><tr><th style="width:24%">어려운 말</th><th>쉽게 말하면</th></tr></thead><tbody>
+    <tr><td>환급률</td><td>중간에 깼을 때 <b>낸 돈 100 중 얼마를 돌려받나</b></td></tr>
+    <tr><td>유지율</td><td>가입한 계약 중 <b>몇 %가 아직 남아 있나</b></td></tr>
+    <tr><td>사업비</td><td>설계 · 관리 · 운영에 쓰이는 비용 — <b>처음 몇 해에 많이</b> 빠짐</td></tr>
+    <tr><td>좌수 · 기준가</td><td>펀드를 <b>몇 개 샀나</b> · 그 <b>한 개의 오늘 값</b></td></tr>
+    <tr><td>해지공제</td><td>일찍 깰 때 <b>떼고 주는 돈</b></td></tr></tbody></table>
+  <aside class="note"><b>[0:01 · 1분]</b> 나쁜 숫자부터 보는 이유가 있어요. 고객은 그 숫자를 인터넷에서 <b>먼저</b> 봐요. 우리가 먼저 알고 있어야 흔들리지 않아요. 아래 다섯 단어는 오늘 계속 나오니, 고객에게도 이 말 그대로 풀어 주세요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-1 · 진짜 성적표</div>
+  <h2>10년을 넣어도, 평균은 겨우 원금이었어요</h2>
+  <div class="vis" data-fig="px102"></div>
+  <p class="src">출처 · <span data-px="r102Src"></span></p>
+  <aside class="note"><b>[0:02 · 2분]</b> 오늘의 출발점이에요. 기사는 이유를 셋 꼽았어요 — <b>비싸고 성적 나쁜 펀드에 그냥 넣어 두었고, 돈을 굴리고 상품을 짜는 솜씨가 모자랐고, 고객에게 설명이 부족했다.</b> 셋 다 상품보다 <b>고르고 챙기는 사람</b>의 이야기예요. 「이 숫자를 보고도 변액을 권하려면 무엇이 달라야 할까요?」 — 이 질문을 끝까지 들고 가 주세요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-2 · 몇 년이나 남을까</div>
+  <h2>보험은 절반 넘게 5년 안에 깨져요</h2>
+  <div class="vis" data-fig="pxKeep"></div>
+  <div class="cal key">비용이 몰려 빠지는 처음 몇 해에 깨면 누구라도 손해예요. 「변액 하다 손해 봤다」 는 말의 상당수는 <b>상품 탓이 아니라 일찍 깬 탓</b>이에요.</div>
+  <p class="src">출처 · <span data-px="keepSrc"></span> — 1년 <span data-px="y1"></span> · 2년 <span data-px="y2"></span> · 3년 <span data-px="y3"></span> · 5년 <span data-px="y5"></span></p>
+  <aside class="note"><b>[0:04 · 2분]</b> (스페이스로 한 해씩) 「100명이 가입하면 5년 뒤엔 마흔다섯 명쯤 남아요.」 ⚠ 보험 전체 숫자예요 — 변액만 따로 센 건 아니에요. 그래도 말하는 건 분명해요: <b>파는 것보다 남게 하는 게</b> 결과를 바꿔요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-3 · 다른 나라는</div>
+  <h2>2년 뒤에도 남아 있는 계약 — 우리만 유독 적어요</h2>
+  <div class="vis" data-fig="pxNation"></div>
+  <div class="cal key">같은 보험인데 다른 나라는 열 명 중 아홉이 2년을 가요. 상품이 달라서가 아니라 <b>팔고 챙기는 방식</b>이 달라서예요. 그러니 바꿀 수 있어요.</div>
+  <p class="src">출처 · 금융감독원 (2026.4.29) — 2년(25회차) 유지율 <span data-px="nation"></span></p>
+  <aside class="note"><b>[0:06 · 2분]</b> 「우리가 못나서가 아니라, 가입하고 나면 연락이 끊기는 구조라서 그래요.」 금감원도 같은 자료에서 이걸 「파는 방식」 의 문제로 봤어요. Ⅴ에서 이 구조를 바꾸는 여섯 날을 봐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-4 · 끝까지 간 계약은</div>
+  <h2>10년에 멈추면 원금 근처, 20년을 가면 달라져요</h2>
+  <div class="vis" data-fig="pxLong"></div>
+  <p class="src">출처 · <span data-px="longSrc"></span></p>
+  <aside class="note"><b>[0:08 · 2분]</b> ⚠ 앞 장의 102.1%는 <b>실제로 깬 계약들의 평균</b>이고, 이 장은 <b>보험사가 공개한 비율</b>이에요. 성격이 달라서 같은 줄에 놓고 견주지 않아요. 이 장이 말하는 건 하나예요 — <b>같은 종류의 상품도 얼마나 오래 두느냐가 결과를 가른다.</b> 고객 상품의 실제 값은 보험사가 공개한 그 상품의 숫자(공시)와 제안서로 봐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-5 · 사고파는 손</div>
+  <h2>펀드는 9.9% 벌었는데, 사람은 8.7%만 가져갔어요</h2>
+  <div class="vis" data-fig="pxGap"></div>
+  <div class="cal key">돈을 잃게 만드는 건 상품보다 <b>사고파는 타이밍</b>이에요. 오를 때 들어가고 떨어질 때 나오니까요. 많이 흔들리는 펀드일수록 더 잃었어요.</div>
+  <p class="src">출처 · <span data-px="gapSrc"></span> · 덜 흔들리는 펀드 −0.4%p · 많이 흔들리는 펀드 −2.1%p</p>
+  <aside class="note"><b>[0:10 · 2분]</b> 「펀드가 나빴던 게 아니라, 사람이 흔들려서 해마다 1.2%p를 흘렸어요.」 (%p — 수익률 숫자 자체가 그만큼 깎였다는 뜻) ⚠ <b>미국 자료</b>예요. 「변액이면 이런 손해가 없다」 는 숫자는 없어요 — 그렇게 말하지 않아요. 말하는 건 이거예요: <b>매달 자동으로 넣고, 흔들리는 날 옆에서 잡아 주는 사람이 있으면 이 손해를 줄여 볼 수 있다.</b></aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 성적표"><div class="m">
+  <div class="kick">Ⅰ-6 · 성적표 정리</div>
+  <h2>손해 본 사람들은 왜 손해였을까 — 네 가지</h2>
+  <div class="vis" data-fig="cvWhyLoss"></div>
+  <aside class="note"><b>[0:12 · 2분]</b> 앞의 숫자가 여기로 모여요 — 일찍 깼다(유지율) · 안전한 칸에 그냥 뒀다(102.1%의 이유) · 제일 쌀 때 팔았다(사고파는 손) · 넣다 말다 했다. 넷 다 <b>가입한 뒤에</b> 생기는 일이고, 넷 다 <b>옆에 누가 있으면 달라질 수 있는</b> 일이에요. 그래도 손실은 날 수 있어요 — 그건 그대로 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 내 일"><div class="m">
+  <div class="kick">Ⅱ-1 · 결과를 만드는 넷</div>
+  <h2>변액은 팔고 끝나는 상품이 아니라, 같이 가는 상품이에요</h2>
+  <div class="vis" data-fig="pxFormula"></div>
+  <aside class="note"><b>[0:14 · 2분]</b> (스페이스로 하나씩) 상품은 보험사가 만들어요. 나머지 셋 — 끝까지 가기, 펀드 챙기기, 흔들리는 날 버티기 — 에는 우리가 들어가요. <b>이게 「나는 왜 변액을 파나」 의 답이에요.</b> 같은 상품도 누가 옆에 있느냐에 따라 결과가 달라져요. 확신은 상품이 아니라 <b>내가 할 일</b>에서 나와요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 내 일"><div class="m">
+  <div class="kick">Ⅱ-2 · 사업비 다시 보기</div>
+  <h2>사업비는 그냥 사라지는 돈이 아니라, 챙겨 주는 값이에요</h2>
+  <div class="vis" data-fig="npCost"></div>
+  <div class="cal warn">그러니 사업비를 받은 만큼 <b>챙겨야</b> 해요. 팔고 연락이 끊기면 사업비는 정말로 「사라지는 돈」 이 돼요 — 102.1%가 그 결과예요.</div>
+  <aside class="note"><b>[0:16 · 2분]</b> 이 장은 우리에게 하는 말이에요. 「사업비가 아까워요」 라는 말은 <b>사업비만큼 챙김을 받아 본 적이 없다</b>는 뜻이기도 해요. Ⅴ의 여섯 날이 그 챙김의 목록이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 내 일"><div class="m">
+  <div class="kick">Ⅱ-3 · 먼저 꺼내기</div>
+  <h2>약관의 그 문장, 우리가 먼저 읽어 드려요</h2>
+  <div data-clause="1"></div>
+  <div class="body">
+    <div class="card col"><h3>왜 먼저?</h3><p>3년 뒤 고객이 혼자 발견하면 「속았다」, 오늘 우리가 읽어 주면 「솔직하다」. <b>같은 문장인데 결과가 달라요.</b></p></div>
+    <div class="card col"><h3>무엇을 물을까?</h3><p>「이 돈, 몇 년 동안 안 쓰셔도 돼요?」 — 깰 일이 있는 돈은 처음부터 넣지 않아요.</p></div>
+    <div class="card col"><h3>무엇을 펼칠까?</h3><p>제안서의 <b>사업비 표 · 깰 때 받는 돈 표</b> — 해마다 얼마인지 손가락으로 같이 짚어요.</p></div>
+  </div>
+  <aside class="note"><b>[0:18 · 2분]</b> 이렇게 말해 보세요: 「중간에 깨시면 낸 돈보다 적거나 없을 수도 있어요. 그래서 오늘 이 표를 같이 보자는 거예요.」 — 이 말을 먼저 하는 설계사가 변액을 오래 팔아요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-1 · 보험료가 가는 길</div>
+  <h2>「왜 원금이 안 돼요?」 — 그림 한 장이면 돼요</h2>
+  <div class="vis" data-fig="pxFlow"></div>
+  <div class="cal key">고객이 화내는 건 대개 <b>2번 칸(먼저 빠지는 돈)과 깰 때 떼는 돈</b>을 몰랐을 때예요. 가입할 때 이 그림을 같이 그리면, 3년 뒤 그 질문이 안 와요.</div>
+  <aside class="note"><b>[0:20 · 2분]</b> 이렇게 말해 보세요: 「고객님이 내신 돈이 어디로 가는지 같이 따라가 볼까요?」 — 칸을 손으로 짚어 가며. 빠지는 돈이 얼마인지는 외워서 말하지 말고 <b>제안서 표</b>로 같이 봐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-2 · 개수와 값</div>
+  <h2>매달 같은 돈을 넣으면, 쌀 때 더 많이 사져요</h2>
+  <div class="vis" data-fig="scDca"></div>
+  <div class="cal key">모인 돈 = <b>산 개수 × 오늘 값</b>. 값이 떨어진 달에는 같은 돈으로 <b>더 많이</b> 사요. 그래서 매달 넣는 사람에게 떨어지는 달은 「손해 보는 달」 이면서 「싸게 사는 달」 이기도 해요 — 값이 다시 올라올 때만요.</div>
+  <p class="src">설명용 계산 · 한 개 값이 1만원 → 5천원 → 1만원으로 움직였다고 가정 · 사업비 · 세금 없음 · 값이 안 돌아오면 이 효과도 없습니다</p>
+  <aside class="note"><b>[0:22 · 2분]</b> 이 장이 Ⅴ의 「시장이 떨어진 날」 대본의 근거예요. 떨어진 날 깨면 <b>싸게 모은 걸 제일 싼 값에 파는 것</b>이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-3 · 사업비가 빠지는 때</div>
+  <h2>사업비는 처음에 많이, 오래 둘수록 한 해 몫은 작아져요</h2>
+  <div class="vis" data-fig="cvCost"></div>
+  <div class="cal key">문제는 「사업비가 있다」 가 아니라 <b>「일찍 깬다」</b> 예요. 앞의 「몇 년이나 남을까」 그림과 이 그림을 겹쳐 보면, 변액 손해가 어디서 나오는지 보여요.</div>
+  <aside class="note"><b>[0:24 · 2분]</b> 이렇게 말해 보세요: 「사업비는 처음 몇 해에 많이 빠지고 뒤로 갈수록 줄어요. 그래서 일찍 깨시면 손해가 크고, 오래 두실수록 부담이 나뉘어요.」 해마다 실제 값은 제안서 표로.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-4 · 제안서 읽는 순서</div>
+  <h2>제안서는 제일 안 좋은 경우부터 읽어요</h2>
+  <table class="t" style="margin-top:12px"><thead><tr><th style="width:22%">어디를</th><th style="width:34%">무엇이 적혀 있나</th><th>고객에게 이렇게</th></tr></thead><tbody>
+    <tr><td><b>① 수익률 가정 칸</b></td><td>「이만큼 번다면」 을 몇 가지로 나눠 보여 줘요 — <b>제일 낮은 칸</b>부터</td><td>「제일 안 좋은 경우부터 같이 볼게요.」</td></tr>
+    <tr><td><b>② 낸 돈 합계</b></td><td>그해까지 낸 돈</td><td>「여기까지 넣으신 돈이에요.」</td></tr>
+    <tr><td><b>③ 깰 때 받는 돈</b></td><td>그해에 깨면 받는 돈 · 낸 돈의 몇 %</td><td>「이때 깨시면 이만큼이에요. 원금이 되는 해는 여기쯤이에요.」</td></tr>
+    <tr><td><b>④ 사업비 · 보증 비용</b></td><td>해마다 빠지는 돈 · 지켜 주는 값</td><td>「이건 챙겨 드리는 값이고, 이건 지켜 드리는 값이에요.」</td></tr>
+    <tr><td><b>⑤ 연금 · 오래 둔 보너스</b></td><td>받기 시작할 때 · 오래 두면 더해 주는 돈</td><td>「끝까지 가시면 이렇게 받으세요.」</td></tr></tbody></table>
+  <div class="cal warn" data-r="1">수익률 가정은 <b>약속이 아니에요</b>. 실제로는 더 낮을 수도, 손실이 날 수도 있어요 — 그래서 낮은 칸부터 읽어요.</div>
+  <aside class="note"><b>[0:26 · 2분]</b> 높은 칸부터 읽으면 계약은 쉽고 3년 뒤가 어려워요. <b>낮은 칸부터 읽으면 계약은 조금 어렵고 10년이 쉬워요.</b> 숫자는 제안서에 적힌 것만 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-5 · 지켜 주는 데도 값이 있어요</div>
+  <h2>같은 조건인데 — 지켜 주는 상품과 안 지켜 주는 상품, 깰 때 받는 돈</h2>
+  <div class="vis" data-fig="barsSurr"></div>
+  <div class="cal key">지켜 주는(보증) 상품은 그 값이 빠져서 깰 때 받는 돈이 적고, 안 지켜 주는 상품은 많아요. <b>어느 게 좋다가 아니라 무엇을 사느냐</b> — 마음 편함이냐, 불리는 힘이냐.</div>
+  <p class="src">출처 · APEX 월간 상품 인사이트 2026-11 · 12(iM라이프 · IBK연금보험 GA 소식지) — 투자수익률 2.5% 가정 · 세전 예시 · 회사마다 가정이 달라 순위를 매기지 않습니다</p>
+  <aside class="note"><b>[0:28 · 2분]</b> 이렇게 물어보세요: 「지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요?」 — 이 질문이 마무리의 씨앗이에요. 금액이 크면 둘로 나눠 넣는 것도 방법이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-6 · 무엇을 지켜 주나</div>
+  <h2>「보장돼요」 는 반쪽 말 — 무엇을 지켜 주는지까지 말해요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="shield" alt=""><h3>사망보험금 바닥</h3><p>돌아가셨을 때 받는 돈이 이 아래로는 안 내려가요</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bank" alt=""><h3>연금 시작할 때 바닥</h3><p>연금을 시작할 때 모인 돈이 이 아래로는 안 내려가요</p></div>
+    <div class="card col"><img class="ic lg" data-ic="money" alt=""><h3>꺼내 쓰는 돈 바닥</h3><p>정한 기간 동안 꺼내 쓰는 돈이 지켜져요</p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>평생 꺼내 쓰는 돈 바닥</h3><p>살아 있는 동안 꺼내 쓰는 돈이 지켜져요</p></div>
+  </div>
+  <div class="cal warn">상품마다 <b>무엇을, 어떤 조건에서</b> 지켜 주는지 다르고, 지켜 주는 데는 <b>값(보증 비용)</b>이 빠져요. 지켜 주는 때가 아닐 때 깨면 손실이 날 수 있어요 — 상품설명서의 보증 칸을 고객과 같이 읽어요.</div>
+  <aside class="note"><b>[0:30 · 2분]</b> 「원금 보장돼요?」 라는 질문에 「네」 도 「아니오」 도 아닌 답 — 「<b>언제, 무엇을</b> 지켜 주는지가 상품마다 달라요. 이 상품은 여기를 지켜요.」 이렇게 답할 수 있으면 전문가예요. (정식 이름: 최저사망보험금 · 최저연금적립금 · 최저중도인출금 · 최저종신중도인출금 보증)</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-7 · 바구니에 무엇을 담나</div>
+  <h2>주식형까지 담을 수 있는 그릇 — 동행 Plus 를 예로</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="chart" alt=""><h3>주식형까지</h3><p>펀드를 주식형으로 다 채울 수도 있어요 — 30년 둘 돈이 물가를 이길 힘을 고를 수 있어요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="star" alt=""><h3>지난 성적 하나</h3><p>동행 Plus 미국주식형 10년 <b><span data-npt="r10"></span></b> (<span data-npt="asOf"></span>).<br><b>지난 성적이에요. 앞으로도 그렇다는 약속은 아니에요.</b></p></div>
+    <div class="card col"><img class="ic lg" data-ic="compass" alt=""><h3>102.1% 와 다른 점</h3><p>기사가 짚은 이유는 <b>비싸고 성적 나쁜 펀드에 그냥 둔 것</b>. 바구니를 고르고 때맞춰 바꾸는 게 결과를 갈라요.</p></div>
+  </div>
+  <p class="src">출처 · <span data-npt="dhSrc"></span></p>
+  <aside class="note"><b>[0:32 · 2분]</b> 354%는 「이만큼 번다」 가 아니라 <b>지난 성적</b>이에요. 「이런 바구니도 담을 수 있다」 는 뜻으로만 써요. 고객 성향보다 위험한 펀드는 권하지 않아요(적합성).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-8 · 깨기 전에</div>
+  <h2>깨기 전에 꺼내는 다섯 가지 — 「깰래요」 가 「계속 갈게요」 로</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="coin" alt=""><h3>더 넣기</h3><p>여윳돈이 생겼을 때 — 붙는 비용이 기본 보험료와 다를 수 있어요. <span class="mute">(추가납입)</span></p></div>
+    <div class="card col"><img class="ic lg" data-ic="money" alt=""><h3>조금 꺼내기</h3><p>급한 돈이 필요할 때 — 깨지 않고 일부만. <span class="mute">(중도인출)</span></p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>잠깐 쉬기</h3><p>수입이 잠깐 끊겼을 때 — 계약은 살려 둬요. <span class="mute">(납입 일시 중지)</span></p></div>
+    <div class="card col"><img class="ic lg" data-ic="chart" alt=""><h3>바구니 바꾸기</h3><p>시장이 무서울 때 — 깨는 대신 덜 흔들리는 쪽으로. <span class="mute">(펀드 변경)</span></p></div>
+    <div class="card col"><img class="ic lg" data-ic="shield" alt=""><h3>줄이기</h3><p>보험료가 버거울 때 — 줄여서라도 끝까지. <span class="mute">(감액)</span></p></div>
+  </div>
+  <div class="cal warn">조건 · 횟수 · 수수료 · 한도는 <b>상품마다 달라요</b> — 상품설명서로 확인하고, 쓸 때마다 고객에게 그대로 보여 줘요. 꺼내기 · 줄이기는 비과세 요건에 걸릴 수 있어 <b>세무 전문가와 확인</b>해요.</div>
+  <aside class="note"><b>[0:34 · 2분]</b> 「깨고 싶어요」 라는 전화에 할 수 있는 말이 「안 돼요」 뿐이면 져요. 이 다섯 가지를 쥐고 있어야 Ⅴ-5의 표가 쓸모가 있어요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 속을 열어 보기"><div class="m">
+  <div class="kick">Ⅲ-9 · 비과세는 조건이 있어요</div>
+  <h2>「비과세 상품」 이 아니라 「조건을 지키면 비과세」</h2>
+  <div class="vis" data-fig="scClip"></div>
+  <div class="cal warn">조건은 네 가지예요 — <b>얼마나 오래 · 어떻게 얼마나 넣나 · 어떻게 받나 · 누가 계약자인가</b>. 정확한 숫자는 계약할 때의 법으로 세무 전문가와 확인해요. 보험료 · 보장은 <b>심사 결과에 따릅니다</b>.</div>
+  <p class="src">출처 · 소득세법(보험차익 비과세 요건) — 한도 · 기간 숫자는 바뀔 수 있어 적지 않습니다</p>
+  <aside class="note"><b>[0:36 · 2분]</b> 꺼내기 · 줄이기 · 계약자 바꾸기 같은 걸 쓸 때 이 점검표를 다시 꺼내요. 조건 하나가 어긋나면 고객이 기대한 혜택이 사라져요 — 「<b>요건 충족 시</b>」 를 빼고 말하지 않아요. 세 문의 요건과 큰 계약을 푸는 순서는 심화 편 「비과세, 그리고 큰 계약」(비과세_고액계약_20장.html)에서 자세히 봐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액" data-logic="L6"><div class="m">
+  <div class="kick">Ⅳ-1 · 그릇 넷</div>
+  <h2>30년 둘 돈 — 그릇 넷을 나란히 놓고 보면</h2>
+  <table class="t sm7" style="margin-top:10px"><thead><tr><th></th><th>예금 · 적금</th><th>금리형 연금보험 <small>(공시이율형)</small></th><th>연금저축펀드 · IRP</th><th>변액연금</th></tr></thead><tbody>
+    <tr><td>돈이 불어나는 힘</td><td>금리</td><td>보험사 금리(바닥 있음)</td><td>펀드 수익</td><td>펀드 수익 (주식형까지)</td></tr>
+    <tr><td>물가를 이기나</td><td>어려움</td><td>어려움</td><td>가능 · 손실도 가능</td><td>가능 · 손실도 가능</td></tr>
+    <tr><td>세금</td><td>이자마다 15.4%</td><td>요건 충족 시 비과세</td><td>넣을 때 세금 돌려받고 · 받을 때 냄</td><td>요건 충족 시 비과세</td></tr>
+    <tr><td>평생 받나</td><td>아니요</td><td>종신형 고르면</td><td>정한 기간만</td><td>종신형 고르면</td></tr>
+    <tr><td>챙겨 주는 사람</td><td>없음</td><td>보험사</td><td>나 혼자</td><td><b>설계사 + 나</b></td></tr>
+    <tr><td>비용</td><td>거의 없음</td><td>사업비</td><td>펀드 보수 · 수수료</td><td>사업비 + 펀드 보수</td></tr>
+    <tr><td>원금</td><td>예금자보호 (한도 안에서 나라가 지켜 줌)</td><td>지켜 줌</td><td>손실 가능</td><td>손실 가능 (지켜 주는 건 상품마다)</td></tr></tbody></table>
+  <div class="cal key" data-r="1">오래 · 물가 · 세금 · 평생 — 넷을 한 번에 가진 그릇은 변액연금이에요. 대신 <b>손실 가능 · 사업비</b>가 있고, <b>챙겨 주는 사람이 있어야 제값</b>을 해요.</div>
+  <aside class="note"><b>[0:38 · 2분]</b> 「챙겨 주는 사람」 줄을 새로 넣었어요 — Ⅰ의 성적표가 말한 바로 그 자리예요. 연금저축펀드도 좋은 그릇이지만 30년을 <b>혼자</b> 버텨야 해요. 그릇마다 맞는 자리가 있다는 것도 같이 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액"><div class="m">
+  <div class="kick">Ⅳ-2 · 물가</div>
+  <h2>가만히 둔 1만원은 조금씩 작아져요</h2>
+  <div class="vis" data-fig="scBill"></div>
+  <p class="src">설명용 계산 · 한국은행 물가안정목표 연 2%가 그대로 이어진다고 가정 · 1만원 ÷ 1.02<sup>n</sup></p>
+  <aside class="note"><b>[0:40 · 1분]</b> 102.1% 장의 빨간 선이 이거예요. 원금만 지키면 <b>살 수 있는 양</b>은 못 지켜요 — 30년 둘 돈이 물가를 이길 힘이 있어야 하는 이유예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액"><div class="m">
+  <div class="kick">Ⅳ-3 · 세금과 비용</div>
+  <h2>해마다 떼는 세금과 비용은 돈이 두 배 되는 날을 늦춰요</h2>
+  <div class="vis" data-fig="barsTax"></div>
+  <div class="cal key">이자에서 해마다 15.4%를 떼면 굴러가는 돈이 줄어 두 배가 늦어져요. <b>비용 1%p도 똑같이</b> 늦춰요 — 그래서 세금 없는 그릇(요건 충족 시)은 오래 둘수록 좋고, 비용은 <b>챙김으로 값을 할 때만</b> 떳떳해요.</div>
+  <p class="src">설명용 · 이자소득세 15.4%로 계산 · 비용 1%p 는 가정</p>
+  <aside class="note"><b>[0:41 · 2분]</b> 솔직하게 — 사업비 · 펀드 보수도 같은 식으로 수익을 깎아요. 그만큼보다 <b>끝까지 가기 · 펀드 챙기기 · 흔들리는 날 버티기</b>가 더 큰 값을 해야 해요. 그게 우리 일의 기준선이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액"><div class="m">
+  <div class="kick">Ⅳ-4 · 시간</div>
+  <h2>오래 둘수록 「한 해 평균」 의 오르내림이 좁아져요</h2>
+  <div class="vis" data-fig="cvTime"></div>
+  <div class="cal warn">이건 <b>약속이 아니라 성질</b>이에요. 좋은 해와 나쁜 해가 섞여 평균에 가까워질 뿐, 오래 둬도 손실은 날 수 있어요. 그래서 변액엔 <b>오래 둘 돈</b>만 넣어요.</div>
+  <aside class="note"><b>[0:43 · 2분]</b> 숫자를 덧붙이지 않아요 — 모양은 설명용이에요. 10년에 멈춘 계약과 20년 간 계약이 달랐던 것(Ⅰ-4)과 같은 이야기예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액"><div class="m">
+  <div class="kick">Ⅳ-5 · 평생 받기</div>
+  <h2>같은 돈 — 18년으로 나눌까, 35년으로 나눌까</h2>
+  <div class="vis" data-fig="scSplit"></div>
+  <div class="cal key">내 돈을 내가 나눠 쓰면, 오래 살수록 한 달 몫이 줄어요. 평생 받는 연금(종신형)은 <b>오래 사는 걱정을 보험사가 대신 짊어져요</b> — 펀드로는 살 수 없는 거예요.</div>
+  <p class="src">설명용 계산 · APEX 자료 「개인 연금의 필요성」 17장 예시(월 684,006원 · 351,773원)를 이자 없이 거꾸로 나눈 값 — 실제 연금액은 상품 · 금리 · 경험생명표로 정해집니다</p>
+  <aside class="note"><b>[0:45 · 2분]</b> 이렇게 말해 보세요: 「몇 살까지 사실지 아무도 몰라요. 평생 받으시면 마음 놓고 쓰실 수 있어요.」 연금저축펀드 · ETF와 갈리는 결정적인 한 칸이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 왜 변액"><div class="m">
+  <div class="kick">Ⅳ-6 · 솔직하게</div>
+  <h2>예금이 이기는 때 — 세 가지</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="calendar" alt=""><h3>짧게 둘 돈</h3><p>몇 해 안에 쓸 돈은 사업비가 나뉠 시간이 없어요. <b>예금이 맞아요.</b></p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>일찍 깨면</h3><p>일찍 깨면 낸 돈보다 적거나 없을 수 있어요. 깰 일 있는 돈은 넣지 않아요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bars" alt=""><h3>예금만큼만 벌면</h3><p>펀드가 예금 이자만큼만 벌면 사업비 · 보수만큼 <b>변액이 져요</b>.</p></div>
+  </div>
+  <div class="cal key">이 선을 먼저 말하는 설계사의 「변액」 을 고객은 믿어요. 변액의 자리는 분명해요 — <b>오래 둘 돈 · 물가를 이겨야 할 돈 · 평생 받을 돈</b>.</div>
+  <aside class="note"><b>[0:47 · 2분]</b> 102.1%는 대부분 셋째 칸(예금만큼도 못 번 채 그냥 둔 것)과 둘째 칸(일찍 깬 것)에서 나왔어요. 「이럴 땐 예금이 나아요」 를 먼저 말하면, 「그럼 이 돈은요?」 를 고객이 물어요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-1 · 한 계약의 10년</div>
+  <h2>설계사가 먼저 전화하는 여섯 날</h2>
+  <div class="vis" data-fig="pxDays"></div>
+  <div class="cal key">빨간 두 날(3년 안 · 시장이 떨어진 날)에 계약이 살거나 죽어요. 여섯 날을 <b>가입하는 날 달력에 미리</b> 넣어 두세요 — 그게 「변액을 판다」 의 진짜 뜻이에요.</div>
+  <aside class="note"><b>[0:49 · 2분]</b> 이렇게 말해 보세요: 「가입하시고 나서도 이 날들엔 제가 먼저 연락드릴게요.」 — 이 한마디가 사업비에 대한 가장 센 답이고, 2년 유지율 73.8%를 바꾸는 방법이에요. 다음 장들이 여섯 날의 대본이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-2 · 가입하는 날 ①</div>
+  <h2>어떤 돈을 넣을까 — 맞는 돈과 안 맞는 돈</h2>
+  <div class="vis" data-fig="cvFit"></div>
+  <aside class="note"><b>[0:51 · 2분]</b> 3년 안에 깨지는 계약은 대부분 <b>가입하는 날 이미 정해져</b> 있어요 — 안 맞는 돈을 넣었을 때요. 이렇게 물어보세요: 「고객님 돈 중에 10년 넘게 안 쓰셔도 되는 돈이 얼마쯤일까요?」 그만큼만 변액이에요. 고객에게 맞는지 확인하는 절차(적합성)도 거쳐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-3 · 가입하는 날 ②</div>
+  <h2>가입하는 날 — 그림을 같이 그리고, 다음 약속을 잡아요</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>그래서 원금은 언제 돼요?</div><div class="bub me"><span>나</span>좋은 질문이에요. 내신 돈이 어디로 가는지 이 그림으로 먼저 같이 따라가 볼까요? 그다음 제안서에서 <b>제일 안 좋은 경우</b>부터 원금 되는 해를 같이 짚어 볼게요.</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>중간에 돈 필요하면 어떡해요?</div><div class="bub me"><span>나</span>그래서 오늘 <b>깰 일 없는 돈</b>만 여쭤봤어요. 그래도 급한 일이 생기면 깨기 전에 꼭 저한테 먼저 연락 주세요. 조금만 꺼내 쓰는 방법도 있거든요.</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>가입하면 끝이죠?</div><div class="bub me"><span>나</span>아니에요, 이제 시작이에요. <b>1년 뒤 이맘때</b> 제가 먼저 연락드려서 같이 볼게요. 시장이 크게 흔들리는 날에도요. 괜찮으세요?</div></div>
+  </div>
+  <aside class="note"><b>[0:53 · 2분]</b> 마지막 말풍선이 핵심이에요 — <b>다음에 연락할 날을 가입하는 날 잡아요.</b> 여섯 날 중 첫째 날에서 둘째 날로 건너가는 다리예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-4 · 1년 점검</div>
+  <h2>1년 점검 — 숫자보다 먼저 물어볼 네 가지</h2>
+  <div class="asks">
+    <div class="q"><b>1</b><p>그동안 어떻게 지내셨어요? 수입이나 쓰는 돈에 달라진 게 있으세요?<small>→ 보험료가 버거워지는 신호를 먼저 들어요 · 줄이기 · 잠깐 쉬기</small></p></div>
+    <div class="q"><b>2</b><p>이 돈 쓰실 계획, 처음 그대로세요?<small>→ 기간이 줄었으면 바구니도 다시</small></p></div>
+    <div class="q"><b>3</b><p>지금 바구니, 마음에 맞으세요? 너무 오르내려서 불편하진 않으셨어요?<small>→ 바구니 바꾸기 · 비율 조정</small></p></div>
+    <div class="q"><b>4</b><p>다음엔 언제 연락드리면 편하세요?<small>→ 다음 날짜를 그 자리에서</small></p></div>
+  </div>
+  <div class="cal tip">모인 돈이 얼마인지는 마지막에 같이 봐요. 먼저 <b>사람의 사정</b>을 묻는 게 3년 고비를 넘기는 순서예요.</div>
+  <aside class="note"><b>[0:55 · 2분]</b> 1년 유지율은 87.9%로 아직 높아요. 1년 점검은 <b>떠나기 전에 들어 주는 자리</b>예요 — 3년에 58.5%로 떨어지기 전에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-5 · 「깨고 싶어요」</div>
+  <h2>「깨고 싶어요」 전화 — 이유부터 묻고, 맞는 방법을 꺼내요</h2>
+  <table class="t" style="margin-top:12px"><thead><tr><th style="width:24%">고객이 말하는 이유</th><th style="width:20%">먼저 꺼낼 방법</th><th>이렇게 물어보세요</th></tr></thead><tbody>
+    <tr><td>급한 돈이 필요해요</td><td><b>조금 꺼내기</b></td><td>「얼마가, 언제까지 필요하세요? 깨지 않고 그만큼만 꺼내는 방법이 있는지 같이 볼까요?」</td></tr>
+    <tr><td>당분간 낼 형편이 안 돼요</td><td><b>잠깐 쉬기</b></td><td>「얼마 동안 어려우실 것 같으세요? 계약은 살려 두고 잠깐 쉬는 방법이 있어요.」</td></tr>
+    <tr><td>보험료가 버거워요</td><td><b>줄이기</b></td><td>「얼마면 편하세요? 줄여서라도 끝까지 가시는 게 지금 깨시는 것보다 나은지 같이 견줘 볼게요.」</td></tr>
+    <tr><td>시장이 무서워요</td><td><b>바구니 바꾸기</b></td><td>「깨시는 대신 덜 흔들리는 바구니로 옮기는 방법도 있어요. 어느 정도면 마음이 편하세요?」</td></tr>
+    <tr><td>다른 데가 낫대요</td><td><b>제안서 표</b></td><td>「지금 깨시면 받는 돈과 계속 가실 때를 같은 표에서 나란히 볼까요? 정하시는 건 고객님이에요.」</td></tr></tbody></table>
+  <div class="cal warn">방법마다 조건 · 수수료가 있고, 꺼내기 · 줄이기는 비과세 요건에 걸릴 수 있어요. 깨는 게 고객에게 맞을 때도 있어요 — <b>막는 게 아니라 견줘 보고 고르게</b> 돕는 게 우리 일이에요.</div>
+  <aside class="note"><b>[0:57 · 2분]</b> 「깨고 싶어요」 전화의 첫마디는 언제나 「왜요?」 예요. 이유가 다르면 답도 달라요. 고객이 깨기로 정하면 그 결정을 존중해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-6 · 시장이 떨어진 날</div>
+  <h2>시장이 크게 떨어진 날 — 고객보다 먼저 전화해요</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>뉴스 보니까 주가가 엄청 떨어졌던데… 지금이라도 깨야 해요?</div><div class="bub me"><span>나</span>많이 놀라셨죠. 그래서 먼저 연락드렸어요. 이 돈, 언제 쓰실 계획이었는지 같이 한번 떠올려 볼까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>한 20년 뒤요… 그래도 불안해요.</div><div class="bub me"><span>나</span>매달 넣으시는 돈은 요즘 같은 달에 <b>더 많이 사지고</b> 있어요. 지금 깨시면 떨어진 값으로 굳어 버려요. 그래도 괜찮으세요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>그래도 너무 불편하면요?</div><div class="bub me"><span>나</span>그럼 깨는 대신 <b>바구니 비율을 같이 조정</b>해 볼까요? 계약은 살려 두고 마음 편한 쪽으로요. 손실이 날 수 있다는 건 그대로라, 숨기지 않고 같이 볼게요.</div></div>
+  </div>
+  <div class="cal tip">같은 말도 고객이 먼저 하면 「해지 요청」, 내가 먼저 하면 「챙김」 이 돼요. <b>사고파는 손에서 1.2%p가 새는 날이 바로 이런 날</b>이에요.</div>
+  <aside class="note"><b>[0:59 · 2분]</b> 이 대본을 쥐고 있는 설계사가 변액을 자신 있게 팔아요. 시장이 떨어진 날엔 고객 명단을 열고 먼저 전화 거는 것 — 그날 할 일이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-7 · 10년</div>
+  <h2>10년 — 조건을 다시 확인하고, 오래 둔 분의 몫을 같이 봐요</h2>
+  <div class="vis" data-fig="npBonus"></div>
+  <div class="cal warn">「사업비 다 돌려받아요」 라고 <b>단정하지 않아요</b>. 상품에 적힌 이름은 <b>유지보너스(오래 둔 보너스)</b>이고, 얼마인지 · 어떻게 계산하는지 · 언제 주는지는 <b>상품설명서 · 제안서</b>로 확인해요. 받기 전에 깨면 안 나와요.</div>
+  <aside class="note"><b>[1:01 · 2분]</b> 10년은 비과세 조건을 다시 확인하는 날이기도 해요(요건 충족 시). 「여기까지 오셨어요. 이제부터가 오래 두신 분의 몫이에요.」 — 그리고 연금을 어떻게 받을지 이야기를 꺼내요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 현장"><div class="m">
+  <div class="kick">Ⅴ-8 · 연금 받는 날</div>
+  <h2>연금 받는 날 — 어떻게 받을지 같이 골라요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>평생 받기 (종신형)</h3><p>살아 있는 동안 계속 — 오래 사는 걱정을 보험사가 짊어져요. 일찍 돌아가시면 받는 합계가 적을 수 있어요(보증 기간은 상품마다).</p></div>
+    <div class="card col"><img class="ic lg" data-ic="calendar" alt=""><h3>정한 기간만 (확정형)</h3><p>정한 기간 동안 — 한 달 몫이 크고, 그 뒤엔 끝나요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="puzzle" alt=""><h3>섞어서</h3><p>국민연금 · 다른 연금이 나오는 때를 보고 섞어서 — 받는 방법은 비과세 조건과도 이어져요.</p></div>
+  </div>
+  <div class="cal key">이날 고객이 「잘 넣었다」 고 말하게 하는 것 — 30년 전 가입하는 날 우리가 한 약속이에요.</div>
+  <aside class="note"><b>[1:03 · 2분]</b> 받는 날도 질문으로 열어요: 「한 달에 얼마 있으면 편하세요? 국민연금은 언제부터 나와요?」 받는 방법은 요건 충족 시 비과세와 이어지니 세무 전문가와 같이 확인해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">Ⅵ-1 · 기사를 보고 온 고객</div>
+  <h2>「변액은 10년 넣어도 원금이라던데요?」</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>기사 보니까 10년 넣어도 원금 수준이라던데요?</div><div class="bub me"><span>나</span>맞아요, 저도 그 기사 봤어요. 평균은 그랬어요. 혹시 <b>왜 그랬는지</b>도 나와 있던데, 보셨어요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>아니요, 거기까진…</div><div class="bub me"><span>나</span>비싼 펀드에 <b>그냥 놔두고</b>, 일찍 깬 분도 많았대요. 그래서 저는 어떤 바구니에 담을지, 언제 바꿀지 <b>같이 보는 걸</b> 약속드려요.</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>그래도 손해 볼 수 있잖아요.</div><div class="bub me"><span>나</span>네, 손실이 날 수 있어요. 그래서 <b>10년 넘게 안 쓰실 돈</b>만 여쭤보는 거예요. 그런 돈이 얼마쯤 되세요?</div></div>
+  </div>
+  <aside class="note"><b>[1:05 · 2분]</b> 102.1%를 부정하면 지고, 인정하고 <b>이유</b>로 넘어가면 이겨요. 처음에 성적표를 먼저 공부한 이유가 이 장이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">Ⅵ-2 · 자주 듣는 거절 셋</div>
+  <h2>고객이 하는 말 — 「맞아요」 로 받고, 질문 하나로 돌려요</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>사업비가 아까워요.</div><div class="bub me"><span>나</span>맞아요, 있어요. 제안서에서 얼마인지 같이 볼게요. 그 값으로 제가 <b>10년 동안 무엇을 해 드리는지</b>도 같이 보실래요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>그냥 ETF 직접 사는 게 낫지 않아요?</div><div class="bub me"><span>나</span>잘 아시네요, 좋은 방법이에요. 다만 30년 동안 떨어지는 날에도 <b>안 파실 자신</b> 있으세요? 평생 나눠 받는 것도 필요하시고요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>국민연금 있잖아요.</div><div class="bub me"><span>나</span>제일 좋은 1층이죠. 예상 금액이 필요하신 돈의 <b>몇 %쯤</b>인지 같이 찾아볼까요?</div></div>
+  </div>
+  <div class="cal tip">ETF 거절에는 <b>사고파는 손(Ⅰ-5)</b>과 <b>평생 받기(Ⅳ-5)</b>, 사업비 거절에는 <b>여섯 날(Ⅴ-1)</b>이 근거예요.</div>
+  <aside class="note"><b>[1:07 · 2분]</b> 거절을 이기려 하지 마세요. ETF를 깎아내리지 않아요 — 「좋은 방법이에요」 로 받고, 혼자서는 어려운 두 자리(흔들리는 날 · 평생)를 질문으로 보여 줘요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">Ⅵ-3 · 하지 않는 말</div>
+  <h2>확신은 딱 잘라 말하는 게 아니에요</h2>
+  <table class="t ng" style="margin-top:14px"><thead><tr><th style="width:38%">이렇게 말하지 않고</th><th>이렇게 말해요</th></tr></thead><tbody>
+    <tr><td><span class="xbad">✕</span> 「변액은 무조건 예금을 이겨요」</td><td><span class="xok">✓</span> 「짧게 둘 돈이나 예금만큼 버는 해에는 져요. 오래 둘 돈에서 힘을 써요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「그 기사는 틀렸어요」</td><td><span class="xok">✓</span> 「평균은 그랬어요. 왜 그랬는지가 중요해요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「사업비 나중에 다 돌려받아요」</td><td><span class="xok">✓</span> 「오래 두시면 유지보너스가 더해져요. 얼마인지는 상품설명서로 같이 볼게요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「비과세 상품이에요 · 원금 보장돼요」</td><td><span class="xok">✓</span> 「조건을 지키시면 세금이 안 붙는 구조예요. 무엇을 언제 지켜 주는지는 상품마다 달라요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「10년에 354% 났어요, 이만큼 벌어요」</td><td><span class="xok">✓</span> 「지난 성적이에요. 주식형까지 담을 수 있다는 뜻이고, 앞으로는 약속이 아니에요.」</td></tr></tbody></table>
+  <aside class="note"><b>[1:09 · 2분]</b> 딱 잘라 말하는 순간 믿음을 잃어요. 「제가 아는 건 여기까지고, 세금은 세무 전문가와 같이 확인해 드릴게요」 가 가장 센 말이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">Ⅵ-4 · 마무리</div>
+  <h2>마무리는 질문 네 개로</h2>
+  <div class="asks">
+    <div class="q"><b>1</b><p>고객님 돈 중에 10년 넘게 안 쓰셔도 되는 돈이 얼마쯤일까요?<small>→ 맞는 돈만 (Ⅴ-2)</small></p></div>
+    <div class="q"><b>2</b><p>지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요? 둘로 나눠 보실래요?<small>→ 지켜 주는 상품 · 안 지켜 주는 상품 (Ⅲ-5)</small></p></div>
+    <div class="q"><b>3</b><p>제안서에서 제일 안 좋은 경우의 원금 되는 해, 같이 보셨는데 괜찮으세요?<small>→ 숨긴 게 없는지 (Ⅲ-4)</small></p></div>
+    <div class="q"><b>4</b><p>1년 뒤 이맘때 제가 먼저 연락드려도 될까요?<small>→ 여섯 날의 둘째 날 (Ⅴ-1)</small></p></div>
+  </div>
+  <aside class="note"><b>[1:11 · 2분]</b> 넷째 질문이 이 교재 전체의 결론이에요 — <b>계약서보다 다음 약속을 먼저</b> 받아요. 정하는 건 고객이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">Ⅵ-5 · 거울 보기</div>
+  <h2>권하기 전에 나에게 묻는 다섯 가지</h2>
+  <div class="asks">
+    <div class="q"><b>1</b><p>이 돈, 정말 10년 넘게 안 쓸 돈인가?<small>아니면 넣지 않아요</small></p></div>
+    <div class="q"><b>2</b><p>사업비 표 · 깰 때 받는 돈 표를 제일 안 좋은 경우부터 같이 읽었나?</p></div>
+    <div class="q"><b>3</b><p>고객 성향보다 위험한 바구니를 권하지 않았나?<small>적합성</small></p></div>
+    <div class="q"><b>4</b><p>여섯 날을 내 달력에 넣었나?</p></div>
+    <div class="q"><b>5</b><p>시장이 떨어진 날, 이 고객에게 먼저 전화할 수 있나?<small>하나라도 「아니요」 면 — 오늘은 권하지 않아요</small></p></div>
+  </div>
+  <aside class="note"><b>[1:13 · 1분]</b> 확신은 이 다섯에 「네」 라고 답할 수 있을 때 생겨요. 102.1%를 만든 건 상품이 아니라 이 다섯을 건너뛴 판매였어요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 거절과 마무리"><div class="m">
+  <div class="kick">한 장 정리</div>
+  <h2>변액을 파는 사람의 확신 — 일곱 줄</h2>
+  <div class="seven">
+    <div class="g" data-r="1"><img class="ic" data-ic="bars" alt=""><i>①</i><h4>성적표를 먼저 안다</h4><p>10년 넣어도 평균 102.1% · 5년 안에 절반 넘게 깨짐</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="warn" alt=""><i>②</i><h4>이유를 안다</h4><p>일찍 깸 · 그냥 둠 · 쌀 때 팖 · 넣다 말다</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="target" alt=""><i>③</i><h4>넷 중 셋은 내 몫</h4><p>끝까지 가기 · 펀드 챙기기 · 흔들리는 날 버티기</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="puzzle" alt=""><i>④</i><h4>속을 안다</h4><p>보험료가 가는 길 · 안 좋은 경우부터 · 지켜 주는 것 · 깨기 전 다섯</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="chart" alt=""><i>⑤</i><h4>왜 변액인지 안다</h4><p>물가 · 요건 충족 시 비과세 · 평생 — 그리고 예금이 이기는 때</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="calendar" alt=""><i>⑥</i><h4>여섯 날을 지킨다</h4><p>가입 · 1년 · 3년 · 떨어진 날 · 10년 · 연금</p></div>
+    <div class="g last" data-r="2"><img class="ic" data-ic="speech" alt=""><i>⑦</i><h4>딱 잘라 말하지 않는다</h4><p>손실 가능 · 지난 성적 · 심사 결과에 따릅니다</p></div>
+  </div>
+  <p class="src">이 교재의 숫자 — 금융감독원 「2025년 보험회사 판매채널 영업효율 및 감독방향」(2026.4.29) · Morningstar 「Mind the Gap 2026」 · 아시아경제 2025.9.16 · 뉴스토마토 2026.4.6(생명보험협회 공시) · 한국은행 물가안정목표 · 메트라이프 · iM라이프 · IBK연금보험 GA 소식지 · APEX 자료 — 장마다 출처 줄에 시점을 적었습니다</p>
+  <aside class="note"><b>[1:14 · 1분]</b> 마지막 질문은 늘 같아요 — 「1년 뒤 이맘때 제가 먼저 연락드려도 될까요?」 변액의 결과는 그 약속을 지킨 횟수가 만들어요.</aside>
+</div></section>
+
+</div></div>
+<script>
+(function(){
+  /* 판 X800 — 이 교재만의 것은 목차 이름 · 왼쪽 띠를 끄는 것(PPT 꼴) 뿐입니다. 계산기는 없습니다. 그림 · 숫자(PX · NP) · 넘기기 · 발표자 보기 · 옷은 finacad-core.js · finacad-deck.js 한 곳 (5번) */
+  window.DECK={parts:['열기','Ⅰ 성적표','Ⅱ 내 일','Ⅲ 속을 열어 보기','Ⅳ 왜 변액','Ⅴ 현장','Ⅵ 거절과 마무리'],brand:'변액, 파는 사람의 확신 · 40장',chan:'apex-var-book',win:'apexVarPv',rail:false};
+})();
+</script>
+<script src="finacad-deck.js"></script>
+</body>
+</html>
