@@ -81,12 +81,12 @@ const head = (t) => console.log('\n' + t);
   is(o1.n === 2 && o1.names.every(n => n === 'apexBaOc'), '두 번 눌러도 <b>같은 한 창</b>(apexBaOc) — 창이 늘지 않는다');
 
   head('[3] 💯 돌아온 금액 — 저장해 두고 다시 열어도 그대로');
-  const rid = await pg.evaluate(() => JSON.parse(localStorage.getItem('apexBaOc_v1')).all.ask.rid);
+  const rid = await pg.evaluate(() => JSON.parse(localStorage.getItem('apex_ba_oc_v1')).all.ask.rid);
   await pg.evaluate((rid) => {
     const fake = (origin) => window.dispatchEvent(new MessageEvent('message', { origin, data: { type: 'apexOcResult', rid, pt: '종합(무해지) · 20년/100세', n: 9,
       A: { mine: { co: '가나손보', pn: '가나 종합', t: 61234 }, best: { co: '다라손보', pn: '다라 종합', t: 48765 } } } }));
     fake('https://evil.example.com');
-    window.__evil = !!(JSON.parse(localStorage.getItem('apexBaOc_v1') || '{}').all || {}).A;
+    window.__evil = !!(JSON.parse(localStorage.getItem('apex_ba_oc_v1') || '{}').all || {}).A;
     fake(BCT_OC_ORIGIN);
   }, rid);
   const ev = await pg.evaluate(() => window.__evil);

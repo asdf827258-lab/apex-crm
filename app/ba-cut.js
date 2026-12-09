@@ -26,7 +26,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 var BCT_OC_URL = 'https://apex-hb-onecompare.netlify.app/';
 var BCT_OC_ORIGIN = 'https://apex-hb-onecompare.netlify.app';
-var BCT_LS = 'apexBaOc_v1';
+var BCT_LS = 'apex_ba_oc_v1';   /* apex_ — 본인만 보는 서버 칸(apex_user_kv)으로 올라가 다른 기기에서도 그대로 (판 X465 · check-kvall). 이름 · 주민번호는 안 담깁니다 */
 /* 한장비교 담보 묶음(needs) ← 이 화면 담보 — 묶음 안에서는 <b>가장 큰 금액</b> 하나(겹쳐 보는 담보라 더하지 않음) */
 var BCT_NEED = [
   { key: 'cancer_diag',   t: '암 진단비',        ks: ['cancer', 'cancerI'] },
