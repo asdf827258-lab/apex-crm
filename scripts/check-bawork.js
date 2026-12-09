@@ -251,13 +251,15 @@ srv.listen(PORT, async () => {
     const heads = [].map.call(rl.querySelectorAll('.bwk-rth'), (x) => x.textContent.trim());
     const calls = btn.map((b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, ''));
     const cols = getComputedStyle(rl.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
-    return { x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), bot: Math.round(r.bottom), vh: innerHeight, n: btn.length, out: out.length,
+    const hues = [].map.call(rl.querySelectorAll('.bwk-rtg'), (g) => { const q = getComputedStyle(g.querySelector('button')); return q.borderLeftColor + '|' + q.backgroundColor; });
+    return { hues, x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), bot: Math.round(r.bottom), vh: innerHeight, n: btn.length, out: out.length,
       above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
       brain: /bapd:brain/.test(calls[0] || '') && /bapd:sum/.test(calls[1] || '') && /bapd:kakao/.test(calls[2] || '') };
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
   is(m1.n >= 20 && m1.out === 0 && m1.bot <= m1.vh, '단추 ' + m1.n + '가지가 <b>첫 화면 안에 전부</b> 보인다 — 밖으로 나간 것 ' + m1.out + ' · 메뉴 끝 ' + m1.bot + ' / ' + m1.vh);
   is(m1.cols === 3 && m1.heads.length === 5, '작은 칸 세 개씩 · 묶음 다섯(' + m1.heads.join(' / ') + ')');
+  is(m1.hues.length === 5 && new Set(m1.hues).size === 5, '묶음 다섯이 <b>색이 다 다르다</b> (2026-12-09 「목록 부분은 각각 색을 다르게해서 구분해줘」)');
   is(m1.brain && m1.dup.length === 0, '맨 앞은 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 · 같은 부름 두 번 0 ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
   await pl.close();
   const m2 = await pp.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);

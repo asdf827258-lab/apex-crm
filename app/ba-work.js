@@ -323,7 +323,7 @@
   function railTools() {
     return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>전부 여기 한 곳 — 누르면 바로 열립니다</small></div>' +
       tools().map(function (gp) {
-        return '<div class="bwk-rth" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg">' + gp.items.map(function (x) {
+        return '<div class="bwk-rth g-' + gp.k + '" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg g-' + gp.k + '">' + gp.items.map(function (x) {   /* 판 X788 — 묶음마다 색 */
           return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b></button>'; }).join('') + '</div>'; }).join('') + '</section>';
   }
   /* 그 자리로 부드럽게 — 위 도구 띠(붙박이) 밑으로 섭니다(scroll-margin-top) */
@@ -451,13 +451,15 @@
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
     '.bwk-gdn{margin:10px 2px 0;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.5}',
     /* 판 X781 → X788 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
-    '.bwk-rth{font-size:12px;font-weight:800;color:var(--e-sub,#4E5968);margin:10px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
+    '.bwk-rth{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gc,#4E5968);margin:12px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
+    '.bwk-rth:before{content:"";flex:none;width:4px;height:13px;border-radius:2px;background:var(--gc,#8B95A1)}',
     '.bwk-rtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}',
-    '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
-    '.bwk-rtg button:hover{border-color:var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}',
+    '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
+    '.bwk-rtg button:hover{border-color:var(--gc,#1A56DB);background:#fff}',
+    /* 판 X788 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
+    '.g-deep{--gc:#1A56DB;--gb:#EBF3FF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     '.bwk-rtg b{display:block;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all}',
-    '#bwkRail_deep+.bwk-rtg button{border-color:#C9DAF8;background:var(--e-tint,#EBF3FF)}',   /* 제일 자주 쓰는 세 칸 */
     '.bwk-hero{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:26px 24px}',
     '.bwk-hero h2{margin:0 0 12px;font-size:22px;color:var(--e-ink,#191F28)}.bwk-hero h2 small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:600;margin-left:8px}',
     '.bwk-flow{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0 0 16px}',
