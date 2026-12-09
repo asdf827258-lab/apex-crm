@@ -13,6 +13,7 @@
      [5] 발표자 보기 — 지금 장 · 다음 장 미리보기 · 묻는 말 노트가 서고, 두 창이 같이 넘어간다 · 움직임(animation · transition) 0
      [6] 인쇄 — 모든 장이 한 쪽씩(쪽 수 = 장 수) · 「로드맵만」 은 한 쪽
      [7] 넘침 — 어느 장도 글이 장 밖으로 안 샌다
+     [8] 창 크기 — 폰 · 노트북 · 큰 화면에서 장이 창 안에 다 보이고, 채우기 판이 로드맵을 안 가린다
    ⚠ 글꼴(Pretendard CDN) 말고는 바깥을 부르지 않습니다 — 부르면 빨간불. */
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
@@ -124,6 +125,20 @@ is(!/@keyframes|animation\s*:|transition\s*:/.test(css), '움직임 0 — 발표
       return r.slice(0, 8); });
     is(ov.length === 0, '장 밖으로 새는 글 0 ' + (q ? '(숫자 넣은 로드맵)' : '(빈 로드맵)') + ' ' + ov.join(', '));
     await po.close();
+  }
+
+  console.log('[8] 창 크기마다 장이 다 보이나');
+  /* 처음에 격자 가운데(place-items)로 두었더니 1600px 장이 창보다 넓으면 왼쪽에 붙은 채 줄어 — 폰에서는 장이 아예 안 보였고
+     노트북에서는 오른쪽이 잘렸습니다. 점검 [7] 은 장 「안」 만 봐서 못 잡았습니다(8번). 이제 장이 창 안에 다 들어오나를 잽니다 */
+  for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    const pw = await open(URL0 + '?go=road&age=42', vp);
+    const inView = async () => pw.evaluate(() => { const r = document.querySelector('#deck .sl.on').getBoundingClientRect(), f = document.getElementById('rmForm'), fr = f.hidden ? null : f.getBoundingClientRect();
+      return { ok: r.width > 100 && r.left >= -1 && r.top >= 55 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, covered: fr && innerWidth > 760 ? r.right > fr.left + 1 : false, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
+    const a = await inView();
+    is(a.ok, `${vp.width}×${vp.height} — 장이 창 안에 다 보인다 ` + JSON.stringify(a.r));
+    if (vp.width > 760) { await pw.click('#rmBtn'); await pw.waitForTimeout(100); const c = await inView();
+      is(c.ok && !c.covered, `${vp.width}×${vp.height} — 「고객 숫자 채우기」 판을 열어도 로드맵이 안 가려진다 ` + JSON.stringify(c.r)); }
+    await pw.close();
   }
 
   is(errs.length === 0, '화면 오류 0 ' + (errs.length ? JSON.stringify(errs.slice(0, 3)) : ''));

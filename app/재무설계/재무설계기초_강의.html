@@ -50,8 +50,10 @@ a{color:var(--blueT)}
 .tb.pri{background:var(--blue);color:#fff}
 .pg{font-size:14px;font-weight:700;color:var(--sub);min-width:64px;text-align:center}
 /* ── 무대 — 1600×900 장을 창에 맞춰 줄입니다 ── */
-#stage{position:fixed;left:0;right:0;top:56px;bottom:0;display:grid;place-items:center;overflow:hidden}
-#fit{width:1600px;height:900px;transform-origin:center center;flex:none}
+/* 장 가운데 두기 — 1600px 장이 창보다 넓어도 가운데서 줄어들도록 절대 위치로(격자 가운데는 넘치는 칸을 왼쪽에 붙여 폰에서 장이 화면 밖으로 나갔습니다) */
+#stage{position:fixed;left:0;right:0;top:56px;bottom:0;overflow:hidden}
+#fit{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+body.form-open #stage{right:376px}
 #deck .sl{display:none}
 #deck .sl.on{display:block}
 .navz{position:fixed;top:56px;bottom:0;width:12%;z-index:2}
@@ -202,7 +204,7 @@ body.pres #stage,body.pres .navz{display:none}
   html,body{height:auto;overflow:visible;background:#fff}
   .bar,.navz,#rmForm,#toc,#pres,.noprint{display:none!important}
   #stage{position:static;display:block}
-  #fit{transform:none!important;width:auto;height:auto}
+  #fit{position:static;transform:none!important;width:auto;height:auto}
   #deck .sl{display:block!important;border-radius:0;box-shadow:none;break-after:page;page-break-after:always}
   #deck .sl:last-child{break-after:auto;page-break-after:auto}
   body.only-road #deck .sl:not(.rmsl){display:none!important}
@@ -654,11 +656,11 @@ function show(){
   $('pg').textContent = (S.i + 1) + ' / ' + N;
   const road = !!SL[S.i].road;
   $('rmBtn').hidden = !road;
-  if (!road) $('rmForm').hidden = true;
+  if (!road) { $('rmForm').hidden = true; document.body.classList.remove('form-open'); }
   fit();
 }
 function repaintRoad(){ const j = SL.findIndex(s => s.road); const old = document.querySelector('#deck .sl.rmsl'); if (old) { const t = document.createElement('div'); t.innerHTML = slideHTML(j); const nw = t.firstElementChild; if (j === S.i) nw.classList.add('on'); old.replaceWith(nw); } if (PRESENTER) paintPresenter(); }
-function fit(){ const st2 = $('stage'), w = st2.clientWidth - 32, h = st2.clientHeight - 32, k = Math.min(w / 1600, h / 900); $('fit').style.transform = `scale(${k})`; }
+function fit(){ const st2 = $('stage'), w = st2.clientWidth - 32, h = st2.clientHeight - 32, k = Math.min(w / 1600, h / 900); $('fit').style.transform = `translate(-50%,-50%) scale(${k})`; }
 function go(j, quiet){ j = Math.max(0, Math.min(N - 1, j)); if (j === S.i && !quiet) return; S.i = j; if (PRESENTER) paintPresenter(); else show(); if (!quiet) send(); }
 window.addEventListener('resize', () => { if (PRESENTER) fitPv(); else fit(); });
 document.addEventListener('keydown', e => {
@@ -690,7 +692,7 @@ function paintForm(){
   <div class="sts">${NEEDS.map(n => `<div>${n.n}<select data-st="${n.k}">${Object.keys(STS).map(k => `<option value="${k}"${(R.st[n.k] || '') === k ? ' selected' : ''}>${STS[k][0]}</option>`).join('')}</select></div>`).join('')}</div>
   <div class="acts"><a class="pri" id="toCalc" href="${calcUrl()}">이 숫자로 계산기 열기 →</a><button onclick="printRoad()">로드맵 한 장만 인쇄</button></div>`;
 }
-function toggleForm(){ const f = $('rmForm'); f.hidden = !f.hidden; if (!f.hidden) paintForm(); }
+function toggleForm(){ const f = $('rmForm'); f.hidden = !f.hidden; if (!f.hidden) paintForm(); document.body.classList.toggle('form-open', !f.hidden && innerWidth > 760); fit(); }
 document.addEventListener('input', e => {
   const t = e.target; if (!t.closest || !t.closest('#rmForm')) return;
   if (t.dataset.f) { const k = t.dataset.f; if (k === 'name') R.name = t.value.trim(); else { const v = t.value.trim(); R[k] = v !== '' && isFinite(+v) ? +v : null; } }
