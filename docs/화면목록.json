@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-06 17:45",
+  "뽑은판": "2026-12-08 15:00",
   "갈래수": 16,
   "화면수": 120,
-  "메뉴에서는수": 106,
+  "메뉴에서는수": 101,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -111,7 +111,7 @@
         {
           "id": "bapd",
           "icon": "🧠",
-          "title": "전&후 만들기 · 제안서 설명자료",
+          "title": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
           "hide": true
         },
         {
@@ -130,19 +130,19 @@
           "id": "onecmp",
           "icon": "💯",
           "title": "한장 보험료 비교",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ai_prop",
           "icon": "🧾",
           "title": "AI 제안서 생성",
-          "hide": false
+          "hide": true
         },
         {
           "id": "katalk",
           "icon": "💬",
           "title": "제안서 카톡설명",
-          "hide": false
+          "hide": true
         },
         {
           "id": "interpret",
@@ -154,13 +154,13 @@
           "id": "treatpay",
           "icon": "💉",
           "title": "치료비 지급지도",
-          "hide": false
+          "hide": true
         },
         {
           "id": "wallets",
           "icon": "🗺️",
           "title": "8통장 진단지도",
-          "hide": false
+          "hide": true
         }
       ]
     },

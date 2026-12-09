@@ -204,6 +204,42 @@ srv.listen(PORT, async () => {
   is(r85.fold.length === 0, '「접기 · 펼치기 · 그 밖에 N」 단추 0 ' + (r85.fold.length ? '⟨' + r85.fold.join(' / ') + '⟩' : ''));
   is(r85.dn >= 5 && r85.shut === 0, '📘 사용방법의 묻고 답하기 · 요령이 <b>다 펴져</b> 있다 — 닫힌 것 ' + r85.shut + ' / ' + r85.dn);
 
+  head('[8-6] 🧭 처음부터 오른쪽에 — 무엇을 쓰면 되는지 (판 X781 · 2026-12-08 「처음에 뭘 사용해야될지 오른쪽에 다 띄워줘야 … 지금 너무 어려워」)');
+  /* 되돌림 — guideHtml · railTools 를 빼거나 · 오른쪽 줄을 고객 칸 아래로 내리거나 · 단추 목록을 두 벌로 갈라 한쪽만 고치면 아래 줄이 웁니다 */
+  const pk = await mk({ width: 1440, height: 900 });
+  const g0 = await pk.evaluate(() => { localStorage.clear(); window.confirm = () => true; S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
+    const gd = document.getElementById('bwkGuide'), rl = document.getElementById('bwkRail'), mn = document.querySelector('.bwk-main');
+    const box = (e) => e ? e.getBoundingClientRect() : { x: 0, y: 9999, height: 0 };
+    const tailN = document.querySelectorAll('#bwkDoc .bwk-sg button, #bwkMore .bwk-sg button').length;
+    return { gx: box(gd).x, mx: box(mn).x, gy: box(gd).y, ry: box(rl).y, steps: document.querySelectorAll('#bwkGuide li').length,
+      now: ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), railN: document.querySelectorAll('#bwkRail button').length, tailN,
+      tail: getComputedStyle(document.getElementById('bwkDoc')).display, start: document.querySelectorAll('.bwk-start button').length };
+  });
+  is(g0.gx > g0.mx && g0.gy < 160, '계약 0건 · 컴퓨터 — 「🧭 이렇게 쓰세요」 가 <b>처음 화면 오른쪽 맨 위</b>에 선다 (x ' + Math.round(g0.gx) + ' · y ' + Math.round(g0.gy) + ')');
+  is(g0.steps === 5 && /지금 보험/.test(g0.now), '다섯 걸음 · 「지금 할 일」 = ① 지금 보험 넣기 — ' + g0.now);
+  is(g0.railN === g0.tailN && g0.railN >= 18 && g0.ry < 900, '「🧰 여기서 쓸 수 있는 것」 이 첫 화면 안에서 시작하고 ④ ⑤ 칸 단추를 <b>전부</b> 담는다 — ' + g0.railN + ' / ' + g0.tailN + ' · y ' + Math.round(g0.ry));
+  is(g0.tail === 'none' && g0.start === 3, '컴퓨터에서는 같은 단추를 아래 ④ ⑤ 에 또 세우지 않는다 · 처음 할 일 셋은 그대로');
+  const g1 = await pk.evaluate(async () => { doSample(); window.scrollTo(0, 0);
+    const now = ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), done = document.querySelectorAll('#bwkGuide li.done').length;
+    const res = !!document.querySelector('.bwk-side #bwkRes');
+    window.scrollTo(0, document.getElementById('bwkRes').getBoundingClientRect().bottom + window.scrollY + 300);
+    await new Promise((r) => setTimeout(r, 400));
+    const dk = getComputedStyle(document.querySelector('.bwk-dock')).display;
+    const b = document.querySelector('.bar'), m = document.getElementById('bwkRail_doc');
+    return { now, done, res, dk, bar: b ? Math.round(b.getBoundingClientRect().height) : 0, sm: m ? parseFloat(getComputedStyle(m).scrollMarginTop) : 0,
+      smT: parseFloat(getComputedStyle(document.getElementById('bwkMore')).scrollMarginTop) };
+  });
+  is(/보여/.test(g1.now) && g1.done >= 2 && g1.res, '견본 고객 — 넣고 고른 걸음은 ✓, 「지금 할 일」 = ⑤ 고객에게 보여 드리기 · 결과 칸도 오른쪽 줄에 — ' + g1.now + ' · ✓' + g1.done);
+  is(g1.dk === 'flex', '내려서 결과 칸이 위로 지나가면 <b>아래에 결과 한 줄</b>이 붙는다 (' + g1.dk + ')');
+  is(g1.bar > 0 && g1.sm >= g1.bar && g1.smT >= g1.bar, '그 자리로 가면 제목이 위 도구 띠(' + g1.bar + 'px) <b>밑에</b> 선다 — 띄움 ' + g1.sm + ' · ' + g1.smT + 'px');
+  await pk.close();
+  const g2 = await pp.evaluate(() => { localStorage.clear(); S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
+    return { gy: Math.round(document.getElementById('bwkGuide').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
+      rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: getComputedStyle(document.getElementById('bwkDoc')).display,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+  });
+  is(g2.gy < g2.wy && g2.rail === 'none' && g2.tail !== 'none' && g2.sw <= g2.cw + 1, '폰 — 🧭 는 맨 위 · 단추 전부는 아래 ④ ⑤ 칸이 맡는다 · 옆으로 안 밀린다');
+
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));
   is(errs.length === 0, '터진 것 0');
