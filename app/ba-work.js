@@ -225,7 +225,7 @@
     if (!S.before.length && !S.after.length) {
       setTimeout(bwkDockWatch, 0);
       return '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine() + emptyHtml() + '</div>' +
-        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div></div>';   /* 판 X788 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
+        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div></div>';   /* 판 X795 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
     }
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
@@ -250,12 +250,12 @@
     /* ③ 빈 곳 */
     h += '<section class="bwk-card" id="bwkGap"><div class="hd"><h3><span class="no">3</span>빈 곳 — 바꾼 뒤에도 모자란 담보</h3>' +
       '<span class="r"><button class="bwk-b" onclick="bkGo(\'fit\')">📋 자동 보장분석 자세히</button></span></div>' + gapBox(C) + '</section>';
-    /* 판 X788 — 계약을 넣고 나면 🧰 메뉴가 오른쪽 <b>맨 위</b>(첫 화면 안에 다 보이게) → 🧭 → 결과.
+    /* 판 X795 — 계약을 넣고 나면 🧰 메뉴가 오른쪽 <b>맨 위</b>(첫 화면 안에 다 보이게) → 🧭 → 결과.
        처음(계약 0건)에는 🧭 이 맨 위 — 무엇부터 할지가 먼저입니다. 결과는 내려가면 아래 띠(bwk-dock)가 따라옵니다 */
     h += '</div><aside class="bwk-side">' + railTools() + guideHtml() + resultCard(C) + '</aside></div>';
     /* 아래 — 전·후 한눈에 표 (ba-mok.js · 숫자 칸은 오른쪽과 겹치므로 접습니다) */
     if (typeof g.bmkCmpHtml === 'function') h += '<div class="bwk-cmpw">' + g.bmkCmpHtml(false, true) + '</div>';
-    /* 판 X773 의 ④ 📚 자료 · ⑤ 📦 내보내기 칸은 판 X788 에서 걷었습니다 — 같은 단추가 「🧰 메뉴」 한 곳에 있습니다 */
+    /* 판 X773 의 ④ 📚 자료 · ⑤ 📦 내보내기 칸은 판 X795 에서 걷었습니다 — 같은 단추가 「🧰 메뉴」 한 곳에 있습니다 */
     /* 폰 — 손가락 닿는 곳에 결과 한 줄 + 보여주기 */
     var d = P.monD;
     h += '<div class="bwk-dock"><div class="v"><span>월 보험료</span><b>' + g.fee(P.monB) + '<i class="to">' + g.fee(P.monA) + '</i></b>' +
@@ -266,7 +266,7 @@
   }
 
   /* 판 X781 — 단추 목록은 <b>여기 한 곳</b>. 오른쪽 「🧰 메뉴」 가 이 목록을 그립니다 (5번)
-     🧹 판 X788 — 사장님 말씀 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 도와줘
+     🧹 판 X795 — 사장님 말씀 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 도와줘
         어디있는지 찾기가 어려워, 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」
      → 맨 밑 ④ 📚 상담 자료 · ⑤ 📦 내보내기 · 저장 · 화면 두 칸을 걷고(같은 단추가 오른쪽과 두 곳에 있었음),
        오른쪽 위(좁은 화면에서는 맨 위) 「🧰 메뉴」 한 판에 다섯 묶음 · 작은 칸으로 <b>한눈에</b> 모읍니다.
@@ -319,11 +319,11 @@
       st(5, '고객에게 보여 드리기', '한 장씩 넘기는 보고서 → 엑셀 · 종이 · 카톡으로 남기기', false, 'go(\'show\')') +
       '</ol><p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 적으면 경제활동 그래프가 섭니다.</p></section>';
   }
-  /* ── 오른쪽 줄 ② 🧰 메뉴 — 전부 한 판(접지 않음) · 판 X788 작은 칸 세 줄씩 ── */
+  /* ── 오른쪽 줄 ② 🧰 메뉴 — 전부 한 판(접지 않음) · 판 X795 작은 칸 세 줄씩 ── */
   function railTools() {
     return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>전부 여기 한 곳 — 누르면 바로 열립니다</small></div>' +
       tools().map(function (gp) {
-        return '<div class="bwk-rth g-' + gp.k + '" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg g-' + gp.k + '">' + gp.items.map(function (x) {   /* 판 X788 — 묶음마다 색 */
+        return '<div class="bwk-rth g-' + gp.k + '" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg g-' + gp.k + '">' + gp.items.map(function (x) {   /* 판 X795 — 묶음마다 색 */
           return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b></button>'; }).join('') + '</div>'; }).join('') + '</section>';
   }
   /* 그 자리로 부드럽게 — 위 도구 띠(붙박이) 밑으로 섭니다(scroll-margin-top) */
@@ -344,7 +344,7 @@
   /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
   function bwkSheet(kind) {
     bwkClose();
-    var e = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');   /* 판 X788 — 어느 화면이든 🧰 메뉴의 그 묶음 */
+    var e = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');   /* 판 X795 — 어느 화면이든 🧰 메뉴의 그 묶음 */
     if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function bwkClose() { var x = document.getElementById('bwkSh'); if (x) x.remove(); }
@@ -447,16 +447,16 @@
     '.bwk-gd em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--e-ora,#1A56DB);color:#fff}.bwk-gd em.o{background:#F2F4F6;color:var(--e-sub,#4E5968)}',
     '.bwk-gd li.now button{border:2px solid var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}.bwk-gd li.now .n{background:var(--e-ora,#1A56DB);color:#fff}',
     '.bwk-gd li.done .n{background:var(--bk-ok);color:#fff}.bwk-gd li.done .n::before{content:"✓"}.bwk-gd li.done .tx b{color:var(--e-sub,#4E5968)}',
-    '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X788 — 끝낸 걸음은 한 줄 */
+    '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X795 — 끝낸 걸음은 한 줄 */
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
     '.bwk-gdn{margin:10px 2px 0;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.5}',
-    /* 판 X781 → X788 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
+    /* 판 X781 → X795 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
     '.bwk-rth{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gc,#4E5968);margin:12px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
     '.bwk-rth:before{content:"";flex:none;width:4px;height:13px;border-radius:2px;background:var(--gc,#8B95A1)}',
     '.bwk-rtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}',
     '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
     '.bwk-rtg button:hover{border-color:var(--gc,#1A56DB);background:#fff}',
-    /* 판 X788 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
+    /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
     '.g-deep{--gc:#1A56DB;--gb:#EBF3FF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     '.bwk-rtg b{display:block;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all}',
@@ -482,7 +482,7 @@
     '.bwk-sg button:hover{border-color:var(--e-ora,#1A56DB)}',
     '.bwk-sg .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px}.bwk-sg b{display:block;font-size:15px}.bwk-sg small{display:block;font-size:12px;color:var(--e-sub,#4E5968);margin-top:1px}',
     /* 좁은 화면 — 🧭 는 맨 위, 결과는 할 일 아래, 🧰 는 아래 ④ ⑤ 칸이 맡습니다 */
-    /* 판 X788 — 좁은 화면(노트북에서 본 앱 안 · 태블릿 · 폰)도 🧰 메뉴가 🧭 바로 아래 <b>맨 위</b>에 섭니다(맨 밑 ④ ⑤ 대신) */
+    /* 판 X795 — 좁은 화면(노트북에서 본 앱 안 · 태블릿 · 폰)도 🧰 메뉴가 🧭 바로 아래 <b>맨 위</b>에 섭니다(맨 밑 ④ ⑤ 대신) */
     '@media (max-width:1080px){.bwk-grid{grid-template-columns:minmax(0,1fr);gap:0}.bwk-side{display:contents}.bwk-gd,.bwk-rt{order:-1;margin-bottom:14px}.bwk-res{margin-bottom:14px}}',
     '@media (min-width:641px) and (max-width:1080px){.bwk-rtg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}',
     '@media (max-width:640px){',

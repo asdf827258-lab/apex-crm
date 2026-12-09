@@ -197,7 +197,7 @@ srv.listen(PORT, async () => {
       who: !!document.querySelector('.bwk-whofull input'), gaps: document.querySelectorAll('#bwkGap .bwk-gapl [data-k]').length, gapAll,
       twMax, fold: fold.map((x) => (x.textContent || '').trim().slice(0, 14)), shut, dn };
   });
-  /* 판 X788 — 맨 밑 ④ ⑤ 칸도 걷고 「🧰 메뉴」 한 곳으로 */
+  /* 판 X795 — 맨 밑 ④ ⑤ 칸도 걷고 「🧰 메뉴」 한 곳으로 */
   is(!r85.drawer && r85.rail && !r85.tail, '📚 자료 · 📦 내보내기는 <b>옆 서랍도 · 맨 밑 칸도 아니라</b> 「🧰 메뉴」 한 곳 (서랍 ' + r85.drawer + ' · 맨 밑 칸 ' + r85.tail + ')');
   is(r85.who, '고객 정보(소득 · 연금 · 가족) 칸이 <b>처음부터 펴져</b> 있다');
   is(r85.gaps === r85.gapAll && r85.gapAll > 8, '빈 곳을 8개에서 끊지 않고 <b>전부</b> 세운다 — ' + r85.gaps + ' / ' + r85.gapAll);
@@ -218,7 +218,7 @@ srv.listen(PORT, async () => {
   is(g0.gx > g0.mx && g0.gy < 160, '계약 0건 · 컴퓨터 — 「🧭 이렇게 쓰세요」 가 <b>처음 화면 오른쪽 맨 위</b>에 선다 (x ' + Math.round(g0.gx) + ' · y ' + Math.round(g0.gy) + ')');
   is(g0.steps === 5 && /지금 보험/.test(g0.now), '다섯 걸음 · 「지금 할 일」 = ① 지금 보험 넣기 — ' + g0.now);
   is(g0.railN >= 20 && g0.ry < 900, '「🧰 메뉴」 가 첫 화면 안에서 시작하고 단추를 <b>전부</b> 담는다 — ' + g0.railN + '가지 · y ' + Math.round(g0.ry));
-  is(!g0.tail && g0.start === 3, '같은 단추를 맨 밑 ④ ⑤ 에 또 세우지 않는다(판 X788 걷음) · 처음 할 일 셋은 그대로');
+  is(!g0.tail && g0.start === 3, '같은 단추를 맨 밑 ④ ⑤ 에 또 세우지 않는다(판 X795 걷음) · 처음 할 일 셋은 그대로');
   const g1 = await pk.evaluate(async () => { doSample(); window.scrollTo(0, 0);
     const now = ((document.querySelector('#bwkGuide li.now') || {}).textContent || '').slice(0, 12), done = document.querySelectorAll('#bwkGuide li.done').length;
     const res = !!document.querySelector('.bwk-side #bwkRes');
@@ -241,7 +241,7 @@ srv.listen(PORT, async () => {
   });
   is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
 
-  head('[8-7] 🧰 메뉴 한 판 — 한눈에 · 맨 위 (판 X788 · 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 … 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」)');
+  head('[8-7] 🧰 메뉴 한 판 — 한눈에 · 맨 위 (판 X795 · 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 … 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」)');
   /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 칸을 두 줄(예전 큰 칸)로 돌리거나 · 맨 밑 ④ ⑤ 를 되살리면 아래 줄이 웁니다 */
   const pl = await mk({ width: 1280, height: 800 });
   const m1 = await pl.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
