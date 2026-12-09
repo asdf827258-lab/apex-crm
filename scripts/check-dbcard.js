@@ -57,7 +57,7 @@ const SEED = `
   fillProfiles();fillSources();fillStages(); goPage('db'); renderAll();`;
 
 const look = async (ctx, W) => {
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await page.goto('http://127.0.0.1:' + PORT + '/db-crm.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1400);
   const r = await page.evaluate((seed) => {
@@ -95,7 +95,7 @@ const look = async (ctx, W) => {
   await new Promise(r => srv.listen(PORT, r));
   const b = await chromium.launch();
   const mk = async (W) => {
-    const ctx = await b.newContext({ viewport: { width: W, height: 900 } });
+    const ctx = await b.newContext({ viewport: { width: W, height: 900 } }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
     const r = await look(ctx, W);
     await ctx.close();
@@ -130,9 +130,9 @@ const look = async (ctx, W) => {
   is(!P.waitLab || P.waitLab === 'none', '기다림 줄에 <b>이름표를 안 붙인다</b> — ' + (P.waitLab || '(없음)'));
 
   head('[7] <b>보장 전·후 만들기</b>도 폰에서 안 샌다');
-  const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx2.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await ctx2.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
-  const bp = await ctx2.newPage();
+  const bp = await ctx2.newPage(); await bp.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await bp.goto('http://127.0.0.1:' + PORT + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await bp.waitForTimeout(1600);
   const B = await bp.evaluate(() => ({

@@ -45,7 +45,7 @@ const head = (t) => console.log('\n' + t);
 (async () => {
   await new Promise(r => srv.listen(0, r));
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e).slice(0, 160)));
   /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다(안 그러면 높이 자가 ① 칸만 잼) */
@@ -176,27 +176,49 @@ const head = (t) => console.log('\n' + t);
   is(E.gainN === E.gain, '채우는 자리 ' + E.gain + '건이 <전부> 서 있다 (' + E.gainN + '개)');
   is(E.lossN === E.loss, '비는 자리 ' + E.loss + '건이 <전부> 서 있다 (' + E.lossN + '개)');
 
-  head('[8] 위 띠는 자주 쓰는 것만 · 나머지는 ⋯ 더보기 안에');
-  const bar = await pg.evaluate(() => ({
-    top: [].slice.call(document.querySelectorAll('.bar .sp > button')).filter(b => b.offsetParent !== null).length,
-    more: document.querySelectorAll('#barMoreBox button').length,
-    openBefore: document.getElementById('barMoreBox').classList.contains('on')
-  }));
-  /* ★ 판 X541 — 기준을 5 → <b>6</b> 으로 올립니다. 사장님이 2026-11-24 에
-     「파일로저장 옆에 원래 <b>고객 파일에 저장</b> 있었는데 그 칸 다시 확인」 하셨고,
-     그 칸은 위 띠에 있어야 합니다. 원래도 워크스페이스 안에서는 <b>여섯</b>이었고
-     (baSaveBtn 이 INFRAME 일 때만 섰습니다), 이 자는 밖에서 열어 다섯만 보고
-     있었습니다. 이제 어디서 열어도 여섯입니다. 열한 개로 돌아가지만 않으면 됩니다. */
-  is(bar.top <= 6, '위 띠에 늘 보이는 단추가 ' + bar.top + '개다 — 예전에는 열한 개였다');
-  is(bar.more >= 5, '나머지 ' + bar.more + '개가 「⋯ 더보기」 안에 있다');
-  is(!bar.openBefore, '처음에는 닫혀 있다');
-  await pg.evaluate(() => barMore(true));
-  await pg.waitForTimeout(200);
-  is(await pg.evaluate(() => document.getElementById('barMoreBox').classList.contains('on')), '누르면 열린다');
-  await pg.mouse.click(700, 600);
-  await pg.waitForTimeout(250);
-  is(!(await pg.evaluate(() => document.getElementById('barMoreBox').classList.contains('on'))),
-     '밖을 누르면 닫힌다 — 열어 둔 채로 두면 아래가 가려진 줄 모른다');
+  head('[8] 숨긴 단추가 없나 · 붙박이 띠가 가벼운가 · 묶음마다 이름표가 있나');
+  /* ⚠⚠ <b>사장님 말씀이 이 자를 뒤집었습니다</b> (2026-12-03 · 판 X712)
+     — 「<b>메뉴 숨기지말고 다 보여주고 칸 재배치해</b>」.
+     여기 있던 것은 「위 띠는 자주 쓰는 것만 · 나머지는 <b>⋯ 더보기 안에</b>」 였습니다.
+     그때(판 X541)는 단추 열하나가 한 줄에 늘어서 어느 것이 오늘 쓰는 것인지
+     안 보여서 뚜껑을 덮었습니다. 그런데 뚜껑 안의 <b>여섯</b>은 눌러 열지 않으면
+     <b>있는 줄도 모르는</b> 것이 되었습니다 — 사장님이 그걸 보신 것입니다.
+     ★ 이제 <b>뚜껑은 없습니다.</b> 대신 묶음마다 <b>이름표</b>를 달아 갈랐습니다
+       (📤 내보내기 · 💾 저장·불러오기 · 🧠 더 깊이 · 🛠 손보기).
+     ★ 그래서 이 자가 지키는 것도 바뀝니다 — 전에는 「몇 개가 뚜껑 안에 있나」,
+       이제는 <b>「숨은 것이 0개인가 · 붙박이 띠가 가벼운가 · 이름표가 있나」</b>.
+       <b>둘 다 「열한 개 한 줄」 로 돌아가는 것을 막습니다</b> — 막는 길만 바뀌었습니다. */
+  const bar = await pg.evaluate(() => {
+    const vis = (e) => e.offsetParent !== null;
+    const grp = [].slice.call(document.querySelectorAll('.bgs .bg'));
+    return {
+      /* 붙박이 띠(.bar) 안에 남은 단추 — 네 걸음뿐이어야 가볍습니다 */
+      top: [].slice.call(document.querySelectorAll('.bar button')).filter(b => vis(b)).length,
+      /* 묶음 수 · 묶음마다 이름표가 있나 */
+      grp: grp.length,
+      lab: grp.filter(g => ((g.querySelector('.bgl') || {}).textContent || '').trim()).length,
+      /* 가장 큰 묶음이 몇 개인가 — 한 묶음에 다 몰면 도로 「열한 개 한 줄」 입니다 */
+      max: grp.reduce((m, g) => Math.max(m, g.querySelectorAll('button').length), 0),
+      /* ★★ 숨은 단추 — 띠와 묶음 어디에도 뚜껑이 없어야 합니다 */
+      hid: [].slice.call(document.querySelectorAll('.bar button,.bgs button,.bar2 button'))
+             .filter(b => !vis(b) && !b.hidden).length,
+      more: document.querySelectorAll('#barMoreBox button').length
+    };
+  });
+  is(bar.hid === 0, '★★ <b>뚜껑 안에 숨은 단추가 0개</b>다 (' + bar.hid + ') — 사장님 말씀 「메뉴 숨기지말고 다 보여주고」');
+  is(bar.more === 0, '「⋯ 더보기」 상자가 <b>없어졌다</b> (' + bar.more + '개)');
+  is(bar.top <= 6, '붙박이 띠에 남은 단추가 ' + bar.top + '개다 — 네 걸음만 따라오면 됩니다');
+  is(bar.grp >= 3 && bar.lab === bar.grp, '묶음 ' + bar.grp + '개가 <b>저마다 이름표</b>를 달았다 (' + bar.lab + ')');
+  is(bar.max <= 7, '가장 큰 묶음이 ' + bar.max + '개다 — 한 줄에 열한 개로 돌아가지 않았다');
+  /* ⬇ <b>판 X712 이전의 자리</b>입니다 — 지우지 않고 글로 남깁니다. 뚜껑(⋯ 더보기)을
+     다시 덮게 되는 날이 오면 이 다섯을 되살리면 됩니다 (사장님 말씀 「함수를 지우지
+     마십시오」). 판 X541 때 기준을 5 → 6 으로 올렸던 까닭도 함께 남깁니다 —
+     「파일로저장 옆에 원래 고객 파일에 저장 있었는데 그 칸 다시 확인」(2026-11-24).
+       is(bar.top <= 6,   '위 띠에 늘 보이는 단추가 N개다 — 예전에는 열한 개였다');
+       is(bar.more >= 5,  '나머지 N개가 「⋯ 더보기」 안에 있다');
+       is(!bar.openBefore,'처음에는 닫혀 있다');
+       barMore(true)   → '누르면 열린다'
+       밖을 누르면     → '닫힌다 — 열어 둔 채로 두면 아래가 가려진 줄 모른다'      */
 
   head('[9] 새로 만든 계약은 펴진 채로 나온다');
   const nw = await pg.evaluate(() => {
@@ -221,7 +243,7 @@ const head = (t) => console.log('\n' + t);
   is(F.h < 10500, '계약 6건 · 화면 높이 ' + F.h + 'px (' + (F.h / 900).toFixed(1) + '화면) — 담보 77가지 · 연금 · 제안서 · 미청구 칸 기준 10,500px 안이다');
   is(F.side === 'sticky', '옆 요약 칸은 <붙박이>라 내려도 따라온다');
 
-  head('[11] 자동 보장분석이 다섯 칸으로 나뉜다 — 인쇄하면 전부 나온다');
+  head('[11] 자동 보장분석이 다섯 칸으로 나뉜다 — 화면에도 종이에도 전부 선다 (판 X773)');
   await pg.evaluate(() => { localStorage.clear(); doSample(); showPanel('fit'); go('edit'); });
   await pg.waitForTimeout(500);
   const fit = await pg.evaluate(() => ({
@@ -232,14 +254,17 @@ const head = (t) => console.log('\n' + t);
   }));
   is(fit.tabs.length >= 5, '칸이 ' + fit.tabs.length + '개 서 있다 — ' + fit.tabs.map(t => t.slice(0, 8)).join(' / '));
   is(fit.secs === fit.tabs.length, '칸 수와 구역 수가 같다 (' + fit.tabs.length + ' / ' + fit.secs + ') — 단추만 있고 내용이 없는 칸이 없다');
-  is(fit.open === 1, '한 번에 <한 칸>만 보인다 (지금 ' + fit.open + '칸)');
+  is(fit.open === fit.secs, '칸이 <전부> 이어서 보인다 — 접힌 칸 없음 (지금 ' + fit.open + '/' + fit.secs + '칸)');
   const jump = await pg.evaluate(() => {
     fitTab('cap');
-    return [].slice.call(document.querySelectorAll('.fitsec')).filter(x => x.offsetParent !== null)
-      .map(x => x.getAttribute('data-k'));
+    const on = document.querySelector('.ftb.on');
+    return { vis: [].slice.call(document.querySelectorAll('.fitsec')).filter(x => x.offsetParent !== null).length,
+             on: on ? on.getAttribute('onclick') : '' };
   });
-  await pg.waitForTimeout(300);
-  is(jump.length === 1 && jump[0] === 'cap', '4번을 누르니 그 칸만 열린다 — ' + jump.join(','));
+  await pg.waitForTimeout(700);
+  const capTop = await pg.evaluate(() => Math.round(document.querySelector('.fitsec[data-k=cap]').getBoundingClientRect().top));
+  is(jump.vis === fit.secs && /cap/.test(jump.on) && capTop >= -5 && capTop < 200,
+     '4번을 누르면 다른 칸을 닫지 않고 <그 칸으로 간다> — 보이는 칸 ' + jump.vis + ' · 그 칸 위끝 ' + capTop + 'px');
   await pg.emulateMedia({ media: 'print' });
   await pg.waitForTimeout(250);
   const fp = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.fitsec'))

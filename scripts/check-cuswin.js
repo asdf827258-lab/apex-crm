@@ -193,8 +193,10 @@ const SEED = () => {
       cusTab(t[0]);
       const vis = [].slice.call(document.querySelectorAll('#cusWin [data-cus-tab]')).filter(e => e.offsetParent !== null);
       o.per[t[0]] = vis.length;
-      o.wrong[t[0]] = vis.filter(e => (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' ' + t[0] + ' ') < 0 &&
-                                     (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' all ') < 0).length;
+      /* 판 X720 — 요약 탭엔 연락 칸이 같이 섭니다(CUS_TAB_WITH · 「연락과 요약을 합치고」) */
+      const ok = [t[0], 'all'].concat((typeof CUS_TAB_WITH !== 'undefined' && CUS_TAB_WITH[t[0]]) || []);
+      o.wrong[t[0]] = vis.filter(e => !ok.some(k => (' ' + e.getAttribute('data-cus-tab') + ' ').indexOf(' ' + k + ' ') >= 0)).length;
+      if (t[0] === 'sum') o.talkInSum = vis.filter(e => e.getAttribute('data-cus-tab') === 'talk').length;
     });
     o.ids = ['oscTopBar', 'cusCard', 'cmPanels', 'cliPhone', 'cliIncome', 'oscBaHost', 'oscPolHost', 'oscOld', 'oscReps', 'oscDocs', 'cmRrnIn']
       .filter(k => !document.getElementById(k));
@@ -209,15 +211,16 @@ const SEED = () => {
     [].slice.call(cp ? cp.children : []).forEach(e => { if (!e.hasAttribute('data-cus-tab')) o.loose.push('cmPanels>' + (((e.querySelector('.t-lab') || e).textContent || '').trim().slice(0, 12))); });
     cusTab('sum');
     /* 옛 이름으로 불러도 새 탭으로 받는다 — 부르는 쪽을 다 안 고쳐도 됩니다 */
-    o.old = ['glance', 'pol', 'clm'].map(k => { cusTab(k); return CUS_WIN.tab; }).join(',');
+    o.old = ['glance', 'pol', 'clm', 'talk'].map(k => { cusTab(k); return CUS_WIN.tab; }).join(',');
     /* 시트 칸은 탭 어디에서도 안 보인다 */
     o.shVis = 0;
     CUS_TABS.forEach(t => { cusTab(t[0]); o.shVis += [].slice.call(document.querySelectorAll('#cusWin [data-cus-tab^="sh-"]')).filter(e => e.offsetParent !== null).length; });
     cusTab('sum');
     return o;
   });
-  is(R6.tabs.join(',') === 'sum,talk,cov,doc,info', '  탭 다섯 — ' + R6.tabs.join(' · '));
-  is(R6.old === 'sum,cov,cov', '  옛 이름(glance · pol · clm)으로 불러도 새 탭이 열린다 — ' + R6.old);
+  is(R6.tabs.join(',') === 'sum,cov,doc,info', '  탭 넷 — ' + R6.tabs.join(' · ') + ' (판 X720 「연락과 요약을 합치고」)');
+  is(R6.old === 'sum,cov,cov,sum', '  옛 이름(glance · pol · clm · talk)으로 불러도 새 탭이 열린다 — ' + R6.old);
+  is(R6.talkInSum >= 3, '  요약 탭에 연락 칸(기록 쓰기 · 다음 할 일 · 연락 기록)이 같이 선다 — ' + R6.talkInSum + '칸');
   is(R6.shVis === 0, '  고치는 칸(시트)은 탭 어디에도 안 선다 — 보인 것 ' + R6.shVis);
   Object.keys(R6.per).forEach(k => is(R6.per[k] > 0 && R6.wrong[k] === 0,
      '  ' + k + ' — 칸 ' + R6.per[k] + '개 · 다른 탭 칸 ' + R6.wrong[k]));
@@ -230,11 +233,16 @@ const SEED = () => {
     const real = window.cshOpen; window.cshOpen = function (a, b) { csh = (a || '') + '|' + (b || ''); };
     go('home'); cusGo({ db: 'd1' }); const a = OSC.current ? OSC.current.id : null;
     go('home'); OSC.current = null; cusGo({ db: 'd2' }); const b2 = OSC.current ? OSC.current.id : null;
+    const v2 = OSC.view + ':' + (CUS_WIN.db || '');
+    go('home'); OSC.current = null; cusGo({ db: 'zz' });
     window.cshOpen = real;
-    return { a: a, b: b2, csh: csh };
+    return { a: a, b: b2, csh: csh, v2: v2 };
   });
   is(R7.a === 'c1', '  d1 → c1 (잇는 칸) — ' + R7.a);
-  is(R7.b === null && R7.csh === '|d2', '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 빠른 창 — ' + R7.csh);
+  /* 🪪 판 X743 — 안 이어진 분은 빠른 창 대신 <b>같은 고객 창</b>(「CRM 에만 있는 분」)이 섭니다. 지키는 것은 그대로 —
+     이름이 같다고 남(c2)을 열지 않는다. 앱이 모르는 줄(zz)만 예전 빠른 창(cshOpen)입니다. 자세히는 check-onewin. */
+  is(R7.b === null && R7.v2 === 'dbwin:d2' && R7.csh === '|zz',
+     '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 「CRM 에만 있는 분」 고객 창 · 모르는 줄만 빠른 창 — ' + R7.v2 + ' / ' + R7.csh);
   const R7b = await p.evaluate(() => new Promise(res => { go('home'); cusGo({ cli: 'c7' });
     setTimeout(() => res(OSC.current ? OSC.current.id : null), 600); }));
   is(R7b === 'c7', '  명단에 아직 없는 분은 <b>그 한 줄만</b> 받아 연다 — ' + R7b);

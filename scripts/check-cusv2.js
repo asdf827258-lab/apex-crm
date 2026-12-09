@@ -8,7 +8,7 @@
    ⚠ 이 자는 <b>안전망</b>입니다 — 「시안과 같은가」 는 시안 사진과 새 화면 사진을 나란히 놓고 봅니다(PR 쪽지).
 
    ── 보는 것 (브라우저 없이) ──────────────────────────────────────
-     [1] ★★ 기본은 새 화면 — 「↩ 예전 화면」 고른 기기(old)·자동 점검(webdriver)만 예전 화면
+     [1] ★★ 고객 창은 하나(판 X761) — 예전에 「↩ 예전 화면」 고른 기기(old)도 새 화면 · 단추 없음 · 자동 점검(webdriver)만 예전 화면
      [2] ★★ 모두에게 끄는 한 줄(ALLOWED=false)
      [3] ★★ index.html 은 세 자리만 — 싣기 · 요약 자리(cv2Box) · cuwPaint 안 다시 그리기, 모두 typeof/try 안
      [4] ★★ 칸 차례가 시안 openCust 그대로 (이름 → 단추 넷 → 단계 → 지금 상황 → 권할 것 → 아는 것 → 보험 → 기록 → 더 보기)
@@ -64,7 +64,7 @@ function box(store, opt) {
     ccMsgText: () => '[ccMsg] 고객님 안녕하세요',
     HM_TAMSG: { list: x => (x && x.k === 'touch' ? ['m1'] : []), text: (k, x, ch) => '안부 ' + k + '·' + ch, area: () => '' },
     MST_TOUCH: [{ ic: '🧾', t: '청구', why: '받을 돈', say: '영수증' }, { ic: '💳', t: '보험료 잘 빠지는지', why: '미납', say: '이번 달도' }], OS: { profile: { name: '홍판서' } },
-    TA_MSG: { MSG: [{ k: 'ok', t: '만남 승낙' }, { k: 'eve', t: '전날 확인' }, { k: 'go', t: '당일 출발' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'later', t: '결정 보류 1주 후' }, { k: 'signed', t: '계약 감사' }],
+    TA_MSG: { MSG: [{ k: 'ok', t: '만남 승낙' }, { k: 'eve', t: '전날 확인' }, { k: 'go', t: '당일 출발' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'report', t: '분석표 전달' }, { k: 'later', t: '결정 보류 1주 후' }, { k: 'signed', t: '계약 감사' }],
       textFor: (k, f, ch) => '[' + k + '] ' + f.c + '님 · ' + (f.me || '') + ' · ' + ch },
     localStorage: ls, navigator: { webdriver: !!opt.robot }, document: doc, setTimeout: f => { Q.push(f); return 0; }, toast: () => {},
     osEsc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
@@ -72,6 +72,8 @@ function box(store, opt) {
     cmOf: opt.cmThrow ? () => { throw new Error('boom'); } : () => meta,
     CM_BASE: { c1: opt.base || { by: 1981, gd: 'F', inc: 300 } },
     CUS: { db: opt.noDb ? null : { id: 'd1', stage, region: '순천', dong: '연향동', expect_premium: 150000, source: '보장분석', contract_premium: null }, calls: [] },
+    /* 판 X748 — 첫 화면 「기록 한 칸」 이 읽는 결과 표(진짜는 app/index.html 의 CSH_RES 한 곳) */
+    CSH_RES: [['call', '통화됐어요', 3, '상담', '', ''], ['miss', '부재', 1, '부재', '부재', '']],
     oscAge: by => (by ? 2026 - by : null), cmName: c => c.name_masked, cmWhoName: () => '홍판서',
     cuwToday: () => '2026-11-20', cuwAppt: () => opt.appt || '', cuwApptDay: a => String(a).slice(0, 10), cuwApptTxt: a => a, cmNextAll: () => opt.next || [],
     ccTelOf: () => '010-0000-0000', cmFfCount: () => 4, cmFfTotal: () => 25, cusTabN: k => (k === 'doc' ? 2 : null),
@@ -93,17 +95,15 @@ function box(store, opt) {
 /* 창에 넣은 뒤에 한 박자(setTimeout) — 브라우저와 같은 차례 */
 const paint = B => { B.els.cv2Box.innerHTML = B.g.cusV2Html(B.g.OSC.current); B.flush(); return B.els.cv2Box.innerHTML; };
 
-console.log('\n[1] 기본은 새 화면 · 예전 화면은 고른 기기만');
+console.log('\n[1] 고객 창은 하나 — 「↩ 예전 화면」 없음 (판 X761 · 사장님 말씀 2026-12-06 「하나로 … 분산되서 안하기로 했잖아」)');
 let B = box({});
 is(B.g.CUS_V2.on() === true, '고른 적 없는 기기 = 새 화면');
-is(box({ apex_cus_v2: 'old' }).g.CUS_V2.on() === false, '「↩ 예전 화면」 고른 기기 = 예전 화면');
+is(box({ apex_cus_v2: 'old' }).g.CUS_V2.on() === true, '★ 예전에 「↩ 예전 화면」 을 눌렀던 기기(old)도 이제 새 화면 하나');
 is(box({}, { robot: true }).g.CUS_V2.on() === false, '자동 점검 브라우저(webdriver) = 예전 화면 — 옛 고객 창 점검이 그대로 돈다');
 B = box({ apex_cus_v2: 'old' }); let h = paint(B);
-is(/class="cv2 off"/.test(h) && /cusV2Use\(true\)/.test(h) && !/class="who"/.test(h), '예전 화면이면 「✨ 새 고객 화면」 단추 하나만 선다');
+is(/class="who"/.test(h) && !/예전 화면/.test(h) && !/cusV2Use\(false\)/.test(h), '★ 창 어디에도 「↩ 예전 화면」 단추가 없다');
 B.g.cusV2Use(true);
-is(B.store.apex_cus_v2 === '1' && /class="who"/.test(B.els.cv2Box.innerHTML), '「✨ 새 고객 화면」 → 이 기기에 1 · 바로 다시 그림');
-B.g.cusV2Use(false);
-is(B.store.apex_cus_v2 === 'old' && !B.win.classList.contains('cv2-on'), '「↩ 예전 화면」 → old · 창에서 새 화면 표(cv2-on)가 떨어진다(예전 요약이 다시 보임)');
+is(B.store.apex_cus_v2 === '1' && /class="who"/.test(B.els.cv2Box.innerHTML), 'cusV2Use(true) → 이 기기에 1 · 바로 다시 그림');
 
 console.log('\n[2] 모두에게 끄기');
 B = box({ apex_cus_v2: '1' }, { allowed: false }); h = paint(B);
@@ -122,9 +122,11 @@ is(/if\(OSC\.view==='detail'&&OSC\.current\)\{ var cwh=osClientDetailHtml\(OSC\.
 
 console.log('\n[4] 칸 차례 = 시안 openCust');
 B = box({}); h = paint(B);
-const ORD = ['class="who"', 'class="qa4"', 'class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>', '<b>기록</b>', '<b>더 보기</b>'];
+/* 🪪 판 X748 — 첫 화면 한 장(계획 X744 의 A 판 · 사장님 「추천으로 해」): 이름 → 단추 → 다음 할 일 → 기록 한 칸 → 최근 기록 → 🔎 이분 자세히(단계 · 지금 상황 ·
+   권할 것 · 아는 것 · 보험) → 📂 더 보기. 시안 openCust 의 칸은 <b>하나도 안 빠지고</b> 접힌 칸 안에 같은 차례로 섭니다. 첫 화면 길이 · 누를 것은 check-onepage 가 실제로 잽니다 */
+const ORD = ['class="who"', 'class="qa4', 'class="nxb', 'class="rec1"', '<b>기록</b>', 'data-fd="deep"', 'class="steps"', 'class="sit"', 'class="recc"', '<b>아는 것</b>', '<b>보험</b>', 'data-fd="more"', '<b>더 보기</b>'];
 const at = ORD.map(k => h.indexOf(k));
-is(at.every(x => x >= 0) && at.every((x, i) => !i || x > at[i - 1]), '이름 → 단추 넷 → 단계 → 지금 상황 → 권할 것 → 아는 것 → 보험 → 기록 → 더 보기');
+is(at.every(x => x >= 0) && at.every((x, i) => !i || x > at[i - 1]), '이름 → 단추 → 다음 할 일 → 기록 한 칸 → 기록 → 🔎 자세히(단계 → 지금 상황 → 권할 것 → 아는 것 → 보험) → 📂 더 보기' + (at.some(x => x < 0) ? ' — 없음: ' + ORD.filter((k, i) => at[i] < 0).join(', ') : ''));
 
 console.log('\n[5] 칸을 채우고 누르는 라이브 함수가 있다');
 const has = n => new RegExp('function ' + n + '\\(|var ' + n + '\\s*=|g\\.' + n + '\\s*=|window\\.' + n + '\\s*=').test(IX + '\n' + OTHER);
@@ -136,7 +138,8 @@ is(/cusLog/.test(IX + OTHER), 'cusLog(통화 + 접촉 한 줄기)가 앱에 있�
 const sheets = (IX.match(/var CUW_SHEETS=\[[^\n]*/) || [''])[0];
 is(/\['base'/.test(sheets) && /\['stage'/.test(sheets), '부르는 고치기 화면 base · stage 가 CUW_SHEETS 에 있다');
 const tabs = (IX.match(/var CUS_TABS=\[[^\n]*/) || [''])[0];
-is(['talk', 'cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0), '더 보기의 탭 넷(talk · cov · doc · info)이 CUS_TABS 에 있다');
+is(['cov', 'doc', 'info'].every(k => tabs.indexOf("'" + k + "'") >= 0) && IX.indexOf("var CUS_TAB_OLD={glance:'sum',pol:'cov',clm:'cov',talk:'sum'}") >= 0,
+  '더 보기의 탭 넷(talk · cov · doc · info)이 열린다 — talk 는 판 X720 부터 요약 탭 안(CUS_TAB_OLD.talk → sum)');
 
 console.log('\n[6] 「＋ 적기」 가 데려가는 칸이 있다');
 const F = (sc.match(/cusV2Jump\(\\'([A-Za-z]+)\\'\)/g) || []).map(s => s.match(/\\'([A-Za-z]+)\\'/)[1]);
@@ -162,7 +165,7 @@ const cssBody = (SRC.match(/var C = \[([\s\S]*?)\];/) || ['', ''])[1];
 const rules = [];
 (cssBody.match(/'([^']*)'/g) || []).map(s => s.slice(1, -1)).join('').replace(/@media[^{]*\{((?:[^{}]*\{[^}]*\})*)\}/g, (m0, inner) => { inner.replace(/([^{}]+)\{/g, (m, sel) => { rules.push(sel.trim()); }); return ''; })
   .replace(/([^{}]+)\{[^}]*\}/g, (m, sel) => { rules.push(sel.trim()); return ''; });
-const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|\.cv2split\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\]>|#cusWin>\.cv2-box)/.test(s)));   /* .cv2split = PC 나란히 틀(판 X608 · 1100px 이상에서만) */
+const badSel = rules.filter(r => r.split(',').some(s => !/^\s*(\.cv2\b|\.cv2split\b|#cv2Sheet\b|#cv2Dim\b|#cusWin(\.cv2-on)?\[data-tab="sum"\]\[data-sheet=""\](>|:not\(\.cv2-talk\) )|#cusWin>\.cv2-box)/.test(s)));   /* .cv2split = PC 나란히 틀(판 X608 · 1100px 이상에서만) */
 /* ★ 판 X512 CI — 새 화면 상자에 예전 칸 표시(data-cus-tab)를 붙였더니 check-cuswin 이 「요약 맨 위」 와 「인쇄 칸 수」 에 그 상자를 세어 빨간불 */
 is(!/data-cus-tab/.test(IX.slice(IX.indexOf('id="cv2Box"') - 40, IX.indexOf('id="cv2Box"') + 40)) && /#cusWin>\.cv2-box\{display:none\}/.test(SRC) && /#cusWin\[data-tab="sum"\]\[data-sheet=""\]>\.cv2-box\{display:block\}/.test(SRC),
   '새 화면 상자는 예전 칸 표시(data-cus-tab)를 안 씀 — 요약 · 고치기 아님일 때만 자기 옷으로 보임(예전 창 점검의 맨 위 · 인쇄 칸 수에 안 섞임)');
@@ -185,7 +188,7 @@ is(/가족과 함께 보는 자리/.test(h) && /「가족과 상의할게요」 
 is(/<b>목표 15만원<\/b>|목표 15만원/.test(h) && /순천 연향동/.test(h) && /href="tel:010-0000-0000"/.test(h), '배정 줄의 목표 계약금액(판 X591) · 동네, 번호가 있으면 📞 전화');
 is(/엄마 간병이 걱정이에요/.test(h) && /다음 주에 다시/.test(h) && /증권 2건/.test(h) && /4 \/ 25칸/.test(h), '걱정 · 기록 · 보험 건수 · 팩트파인딩 칸 수가 라이브 값 그대로');
 B = box({}, { noDb: true, meta: {}, base: {} }); h = paint(B);
-is(/<span>사는 곳<\/span><b>＋ 적기<\/b>/.test(h) && !/class="steps"[\s\S]*?class="cur"/.test(h.slice(h.indexOf('class="steps"'), h.indexOf('class="sit"'))) && /아직 아는 게 적어요/.test(h) && !/담당/.test(h.slice(0, h.indexOf('class="qa4"'))) && /＋ 적기/.test(h),
+is(/<span>사는 곳<\/span><b>＋ 적기<\/b>/.test(h) && !/class="steps"[\s\S]*?class="cur"/.test(h.slice(h.indexOf('class="steps"'), h.indexOf('class="sit"'))) && /아직 아는 게 적어요/.test(h) && !/담당/.test(h.slice(0, h.indexOf('class="qa4'))) && /＋ 적기/.test(h),
   '배정 줄 없는 분 — 사는 곳은 빈칸 · 단계 칸 안 켬 · 여정 안 세움 · 빈 칸은 「＋ 적기」(지어내지 않음)');
 is(/지금 상황이나 나이를 적으면 나와요/.test(h) && !/이분 여정/.test(h), '아무것도 모르면 권할 것은 지어내지 않고 「적으면 나와요」 · 단계 모르면 여정 칸 없음');
 B = box({}, { stage: '거절' }); h = paint(B);
@@ -198,11 +201,15 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   is(/<div class="nxb"><span class="e">🤝<\/span><span class="t"><small>다음 할 일<\/small><b>오늘 [^<]*약속<\/b><\/span><button type="button" onclick="[^"]+">💬 확인 카톡<\/button><\/div>/.test(h8),
     '② 다음 할 일 띠 — 오늘 약속이면 「💬 확인 카톡」 (요약 「지금 할 일」 과 같은 자)');
   let h9 = paint(box({}, { next: [{ what: '증권 전달', due: '2026-11-19' }] }));
-  is(/<b>기한 지남 · 증권 전달<\/b><\/span><button type="button" onclick="cusV2Log\(\)">✍️ 기록<\/button>/.test(h9), '② 할 일이면 「✍️ 기록」');
+  /* 판 X748 — 첫 화면 한 장에서는 띠의 「✍️ 기록」 · 「📅 일정 잡기」 를 안 세웁니다(바로 밑 기록 한 칸 · 바로 위 📅 와 같은 일). 그 둘은 「고치기」 화면 띠에 그대로 */
+  is(/<b>기한 지남 · 증권 전달<\/b><\/span><\/div>/.test(h9) && /class="rec1"[\s\S]*?data-res=/.test(h9), '② 할 일이면 띠는 글만 · 적는 것은 바로 밑 「기록 한 칸」');
   let h10 = paint(box({}, {}));
-  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요[\s\S]*?📅 일정 잡기/.test(h10), '② 할 일 · 약속이 없으면 「📅 일정 잡기」(지어내지 않음)');
-  is(/<div class="tb2"><button type="button" class="on" onclick="cusV2Tab\('look'\)">한눈에<\/button><button type="button" class="" onclick="cusV2Tab\('edit'\)">고치기<\/button><\/div>/.test(h8) && /class="steps"/.test(h8),
-    '② 탭 둘 — 처음은 「한눈에」(지금 요약 그대로)');
+  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요/.test(h10) && !/📅 일정 잡기/.test(h10.slice(0, h10.indexOf('class="rec1"'))) && /📅<span>일정<\/span>/.test(h10), '② 할 일 · 약속이 없으면 「아직 잡힌 게 없어요」(지어내지 않음) · 잡기는 바로 위 📅');
+  is(!/class="tb2"/.test(h8) && /data-fd="deep"/.test(h8) && /data-fd="more"/.test(h8) && /class="steps"/.test(h8),
+    '② 첫 화면은 탭 대신 접힌 줄 둘(🔎 이분 자세히 · 📂 더 보기) — 단계 칸은 그 안에 그대로');
+  B8.g.cusV2Tab('edit'); B8.flush();
+  is(/<div class="tb2">/.test(B8.els.cv2Box.innerHTML) && /📅 일정 잡기|✍️ 기록|💬 확인 카톡/.test(B8.els.cv2Box.innerHTML), '② 「고치기」 화면(cusV2Tab edit)은 예전 띠 · 탭 그대로');
+  B8.g.cusV2Tab('look'); B8.flush();
   B8.g.cusV2Tab('edit'); B8.flush(); let he = B8.els.cv2Box.innerHTML;
   is(/class="on" onclick="cusV2Tab\('edit'\)">고치기/.test(he) && /cuwSheet\('base'\)/.test(he) && /cuwSheet\('fam'\)/.test(he) && /cuwSheet\('stage'\)/.test(he) && /cuwSheet\('cns'\)/.test(he) && !/class="steps"/.test(he) && /cusTab\('info'\)/.test(he),
     '② 「고치기」 — 있던 고치기 칸으로 가는 길만(사람 · 가족 · 이야기 · 팩트 · 단계 · 동의) · 요약 칸은 숨김 · 「더 보기」 는 그대로');
@@ -218,7 +225,7 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   is(DR.test(sp) && DR.test(B8.g.cusV2ListPage()), '④ 문 둘 — 👥 고객 · 🗂 팀·DB 관리(DB 통합 CRM) · 명단 화면과 PC 나란히 둘 다');
 }
 B = box({}, { cmThrow: true }); h = paint(B);
-is(/class="who"/.test(h) && /class="qa4"/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');
+is(/class="who"/.test(h) && /class="qa4/.test(h) && /<b>더 보기<\/b>/.test(h), '고객 칸(cmOf)이 터져도 그 칸만 빠지고 나머지는 선다');
 B = box({}, { next: [{ what: '보장분석 결과 전화', due: '2026-11-19' }] }); h = paint(B);
 is(/기한 지남 · 보장분석 결과 전화/.test(h), '다음 할 일 — 요약 「지금 할 일」 과 같은 차례(기한 지난 할 일)');
 
@@ -288,8 +295,11 @@ console.log('\n[11] 💬 보내기 화면(msg-v2.js) — 「보내는 화면을 
 console.log('\n[12] ✍️ 지금 상황 · 걱정 · 기록 시트 (판 X513 · 시안 editCare · editField · openLog)');
 {
   let B2 = box({}); let h2 = paint(B2);
-  is(/onclick="cusV2Care\(\)">바꾸기/.test(h2) && /onclick="cusV2Log\(\)">✍️/.test(h2) && /class="more" onclick="cusV2Log\(\)">＋ 기록 남기기/.test(h2) && !/cuwWrite\(\)/.test(h2) && !/cusV2Jump\(\\?'cmCare/.test(h2),
-    '상황 「바꾸기」 · ✍️ 기록 · ＋ 기록 남기기 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감)');
+  const fdm = h2.slice(h2.indexOf('data-fd="more"'));
+  is(/onclick="cusV2Care\(\)">바꾸기/.test(h2) && /class="li" onclick="cusV2Log\(\)"><div class="tile">✍️/.test(fdm) && /class="rec1"[\s\S]*data-res=/.test(h2) && !/cuwWrite\(\)/.test(h2) && !/cusV2Jump\(\\?'cmCare/.test(h2),
+    '상황 「바꾸기」 · ✍️ 기록 → 새 시트 (예전 고치기 화면 · 연락 입력칸으로 안 넘어감) — 판 X748 부터 첫 화면은 「기록 한 칸」, 결과 없는 기록 시트는 📂 더 보기 맨 위');
+  B2.g.cusV2Tab('edit'); B2.flush(); const h2e = B2.els.cv2Box.innerHTML; B2.g.cusV2Tab('look'); B2.flush();
+  is(/onclick="cusV2Log\(\)">✍️/.test(h2e), '「고치기」 화면에는 ✍️ 기록 단추가 예전처럼');
   B2.g.cusV2Care(); B2.flush(); let ss = B2.els.cv2Sheet.innerHTML;
   is(/홍\*동님 지금 상황/.test(ss) && /class="on" onclick="cusV2CarePut\(1\)">부모님 일/.test(ss) && /cusV2CarePut\(0\)">결혼 준비/.test(ss) && /cusV2CarePut\(-1\)">없음 · 모름/.test(ss) && B2.els.cv2Sheet.classList.contains('on'),
     '상황 시트 — CM_CARE 칩(지금 것은 진하게) · 「없음 · 모름」');
@@ -357,21 +367,17 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
     { id: 'db:d9', _db: true, _dbid: 'd9', name_masked: '이*룡', stage: 'TA', region: '광양', src: '보장분석' }];
   let L = mkL({});
   const pg = L.g.cusV2ListPage();
-  is(/<h1>고객<\/h1>/.test(pg) && /onclick="cusV2ListUse\(false\)">↩ 예전 화면/.test(pg) && /<div id="cliWho"><b>who<\/b><\/div>/.test(pg) && /id="oscSearch" placeholder="이름 · 전화번호"[^>]*oninput="osClientsFilter\(this\.value\)"/.test(pg) &&
+  is(/<h1>고객<\/h1>/.test(pg) && !/예전 화면/.test(pg) && /<div id="cliWho"><b>who<\/b><\/div>/.test(pg) && /id="oscSearch" placeholder="이름 · 전화번호"[^>]*oninput="osClientsFilter\(this\.value\)"/.test(pg) &&
      /<div id="oscList"><i>wait<\/i><\/div>/.test(pg) && /onclick="cregOpen\(\)">＋ 고객 넣기/.test(pg) && pg.indexOf('id="oscSearch"') < pg.indexOf('id="oscList"') && pg.indexOf('id="oscList"') < pg.indexOf('＋ 고객 넣기') &&
      pg.indexOf('id="cliWho"') < pg.indexOf('class="cv2 cl2" id="cl2"'),
     '틀 — 시안 차례(고객 → 찾기 → 목록 → ＋ 고객 넣기) · 찾기 · 목록 칸 id 는 예전 그대로(oscSearch · oscList — 기다림 · 못 받음 그림이 그대로 섬) · 담당자 줄은 .cv2 밖');
-  is(/고객 365일 · 예전 목록/.test(pg) && /오늘의 미션 · 4년 유지관리/.test(pg), '예전 고객 365일(미션 · 4년 유지관리 · 달력 · 거르개)로 가는 줄 — 지운 것 없음');
+  is(!/예전 목록/.test(pg) && !/cusV2ListUse\(false\)/.test(pg), '★ 명단에 「↩ 예전 화면」 · 「고객 365일 · 예전 목록」 줄이 없다 — 고객 명단은 하나 (판 X761)');
   is(L.g.cusV2ListPaint(ROWS, '') === true, '새 틀이 서 있으면 목록을 그리고 true(osRenderList 는 거기서 멈춤)');
   let lh = L.els.oscList.innerHTML;
-  /* 판 X607 — 위 칩 넷(오늘 · 영업 · 관리 · 전체) · 오늘 할 분이 없으면 처음엔 「전체」 · 단계 칩은 「영업」 아래로 */
-  is(/cusV2ListF\('today'\)">오늘<small>0/.test(lh) && /cusV2ListF\('sales'\)">영업<small>/.test(lh) && /cusV2ListF\('care'\)">관리<small>/.test(lh) &&
-     /cusV2ListF\('all'\)">전체<small>4/.test(lh) && /class="fchip on"[^>]*>전체/.test(lh) && !/cusV2ListF\('s0'\)/.test(lh),
-    '위 칩 넷 — 오늘 · 영업 · 관리 · 전체(판 X607) · 오늘 할 분이 없으면 「전체」 로 열림 · 단계 칩은 아직 안 보임');
-  L.g.cusV2ListF('sales'); L.g.cusV2ListPaint(ROWS, ''); let lhS = L.els.oscList.innerHTML;
-  is(/class="fchip on"[^>]*>영업/.test(lhS) && /cusV2ListF\('s0'\)">첫 전화<small>1/.test(lhS) && /cusV2ListF\('s1'\)">첫 만남<small>1/.test(lhS) &&
-     /cusV2ListF\('rej'\)">거절<small>1/.test(lhS) && !/cusV2ListF\('s2'\)/.test(lhS) && /cusV2ListF\('s3'\)">제안/.test(lhS) && !/cusV2ListF\('s5'\)/.test(lhS),
-    '「영업」 아래 단계 칩 — 첫 전화 · 첫 만남 · 제안 · 청약 · 거절(관리는 위 칩 · 「보장분석」 칩 없음)');
+  /* 📅 판 X750 — 칩 넷(판 X607 오늘 · 영업 · 관리 · 전체)과 단계 칩을 걷고 <b>다음 연락일 차례 한 줄</b>. 묶음은 머리글이라 누를 것 없음 */
+  is(!/fchip|cusV2ListF|class="chips/.test(lh) && typeof L.g.cusV2ListF === 'undefined' && /<div class="gh none" data-grp="none"><b>날짜 없음<\/b><small>4명<\/small><\/div>/.test(lh) &&
+     /「📅 다음엔 언제\?」 로 날짜를 잡으면 위로 올라가요/.test(lh) && !/data-grp="late"/.test(lh),
+    '칩이 없다(판 X750) — 날짜를 모르는 분은 지어 넣지 않고 「날짜 없음 4명」 + 잡는 길 한 줄 · 빈 묶음은 안 세움');
   /* 판 X607 — 다음 할 일 한 줄 · 언제 · 「오늘」 칩 (있던 칸만 읽음) */
   {
     const g0 = { t: L.g.cuwToday, d: L.g.cuwApptDay, x: L.g.cuwApptTxt, n: L.g.cmNextAll };
@@ -383,34 +389,39 @@ console.log('\n[13] 👥 고객 탭 목록 (판 X515 · 시안 rCust · rList)')
     is(a && a.t === '오늘 14:00 약속' && a.w === '오늘' && a.now && b && b.w === 'D-2' && !b.now && c && c.t === '증권 전달' && c.w === '2일 지남' && c.now &&
        d && d.t === '첫 전화 전' && !d.now && e === null,
       '다음 할 일 — 오늘 약속 · D-2 약속 · 기한 지난 할 일(지남) · 배정 줄 첫 전화 전 · 없으면 안 지어냄 ' + JSON.stringify([a, b, c, d, e].map(x => x && x.w)));
-    const R2 = [{ id: 'db:x', _db: true, _dbid: 'x', name_masked: '홍*동', appt: '2026-11-29T14:00:00', stage: 'AP', src: '배정' }, { id: 'n2', name_masked: '홍*순' }, { id: 'n3', name_masked: '홍*서' }];
-    L.g.cusV2ListF('today'); L.g.cusV2ListPaint(R2, ''); const lt = L.els.oscList.innerHTML;
-    is(/class="fchip on"[^>]*>오늘<small>2/.test(lt) && /cshOpen\('','x'\)/.test(lt) && /🤝 오늘 14:00 약속/.test(lt) && /class="when now">오늘/.test(lt) && /📌 증권 전달/.test(lt) && /2일 지남/.test(lt) && !/홍\*서/.test(lt),
-      '「오늘」 칩 — 오늘 약속 · 기한 지난 할 일이 있는 분만 · 오른쪽에 언제(주황)');
+    const R2 = [{ id: 'db:x', _db: true, _dbid: 'x', name_masked: '홍*동', appt: '2026-11-29T14:00:00', stage: 'AP', src: '배정' }, { id: 'n2', name_masked: '홍*순' }, { id: 'n3', name_masked: '홍*서' },
+      { id: 'n4', name_masked: '홍*일', next_appt: '2026-12-01T10:00:00' }, { id: 'n5', name_masked: '홍*이' }, { id: 'n6', name_masked: '홍*삼' }, { id: 'n7', name_masked: '홍*사' }];
+    const nA = L.g.cmNextAll;
+    L.g.cmNextAll = id => (id === 'n5' ? [{ what: '만기 안내', due: '2026-12-20' }] : id === 'n7' ? [{ what: '자료 전달', due: '2026-11-20' }] : nA(id));
+    L.g.cliFToday = () => ({ n6: 1 });
+    L.g.cusV2ListPaint(R2, ''); const lt = L.els.oscList.innerHTML;
+    const gi = k => lt.indexOf('data-grp="' + k + '"'), seg = (k, nx) => lt.slice(gi(k), nx ? gi(nx) : undefined);
+    is(gi('late') >= 0 && gi('late') < gi('today') && gi('today') < gi('week') && gi('week') < gi('later') && gi('later') < gi('none'),
+      '묶음 차례 — ⏰ 밀림 → 📌 오늘 연락할 분 → 🗓 이번 주 → 나중 → 날짜 없음 (위에서부터 연락)');
+    is(/data-ask="명단밀린분">2명/.test(lt) && seg('late', 'today').indexOf('홍*사') >= 0 && seg('late', 'today').indexOf('홍*순') > seg('late', 'today').indexOf('홍*사') && /9일 지남/.test(seg('late', 'today')),
+      '밀림 = 다음 연락일이 지난 분 · 오래 밀린 분부터(11/20 → 11/27) · 이름표 명단밀린분');
+    is(/data-ask="명단오늘분">2명/.test(lt) && /cusGo\(\{db:'x'\}\)/.test(seg('today', 'week')) && /🤝 오늘 14:00 약속/.test(seg('today', 'week')) && /class="when now">오늘/.test(seg('today', 'week')) && seg('today', 'week').indexOf('홍*삼') >= 0,
+      '오늘 = 오늘 약속 · 오늘 날짜 + <b>홈 오늘 목록(cliFToday)에 든 분</b>(날짜가 없어도) — 홈과 명단이 다른 말을 안 함');
+    is(seg('week', 'later').indexOf('홍*일') >= 0 && /D-2/.test(seg('week', 'later')) && seg('later', 'none').indexOf('홍*이') >= 0 && /📌 만기 안내/.test(seg('later', 'none')) && seg('none').indexOf('홍*서') >= 0,
+      '이번 주(6일 안) · 나중 · 날짜 없음 — 줄 오른쪽 D-n 도 같은 날(nxOf 한 곳)');
+    is(!/<button[^>]*class="gh|class="gh[^"]*"[^>]*onclick/.test(lt), '묶음 머리글은 누를 것이 아님 — 거르개가 아니다');
+    L.g.cmNextAll = nA; delete L.g.cliFToday;
     Object.assign(L.g, { cuwToday: g0.t, cuwApptDay: g0.d, cuwApptTxt: g0.x, cmNextAll: g0.n });
   }
-  L.g.cusV2ListF('all'); L.g.cusV2ListPaint(ROWS, '');
+  L.g.cusV2ListPaint(ROWS, '');
   is(/osOpenClient\('c1'\)"><div class="av s">홍<\/div>/.test(lh) && /홍길동님 <small>45세<\/small>/.test(lh) && /<span class="chip b">부모님 일<\/span>3일 전 연락/.test(lh) && /아는 것 4\/11 · 순천/.test(lh) && /45세<\/small><span class="chip b">첫 만남<\/span><\/div>/.test(lh),
     '한 줄 — 이름 · 나이 · 단계 칩(판 X607 이름 옆) / 지금 상황 칩 · 마지막 연락 / 아는 것 n/m · 동네 (라이브 값 그대로)');
   is(/<span class="chip g">관리<\/span>/.test(lh) && /<span class="chip w">거절<\/span>/.test(lh) && /연락 기록 없음/.test(lh) && !/아는 것 null/.test(lh),
     '관리는 초록 · 거절은 주황 딱지 · 기록 없으면 「연락 기록 없음」 · 모르는 아는 것은 안 적음(0/11 로 지어내지 않음)');
-  is(/cshOpen\('','d9'\)">/.test(lh) && !/hmRtPerson\('d9'\)/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
-    '배정 DB 줄(아직 내 고객 아님) — 앱의 같은 창(cshOpen · 판 X607, 예전 hmRtPerson) · 가린 이름 · 어디서 왔나 · 동네');
+  is(/cusGo\(\{db:'d9'\}\)">/.test(lh) && !/hmRtPerson\('d9'\)/.test(lh) && /이\*룡님/.test(lh) && /배정 DB · 보장분석/.test(lh) && /광양/.test(lh) && /<span class="chip b">첫 전화/.test(lh),
+    '배정 DB 줄(아직 내 고객 아님) — 앱의 같은 고객 창(cusGo · db · 판 X743 — 판 X607 은 빠른 창 cshOpen, 그 전엔 hmRtPerson) · 가린 이름 · 어디서 왔나 · 동네');
   is(L.g.said.some(x => x[0] === 'sort' && x[1] === 4) && L.g.said.some(x => x[0] === 'who'), '차례는 예전 cmSortRows · 담당자 줄도 같이 다시 그림');
-  L.g.cusV2ListF('rej');
-  is(L.g.CUS_V2.CL.f === 'rej' && L.g.said.some(x => x[0] === 're'), '칩 → 고른 칸만 · 다시 그리기는 osRenderList 한 곳');
-  L.g.cusV2ListPaint(ROWS, ''); lh = L.els.oscList.innerHTML;
-  is(/class="fchip on"[^>]*>거절/.test(lh) && /변학도/.test(lh) && !/홍길동/.test(lh), '거절 칸 = 거절 단계 분만');
-  L.g.cusV2ListF('s3'); L.g.cusV2ListPaint(ROWS, ''); lh = L.els.oscList.innerHTML;
-  is(/이 칸에는 아무도 없어요/.test(lh), '빈 칸이면 「이 칸에는 아무도 없어요 · 전체를 누르면」');
-  L.g.cusV2ListF('all'); L.g.cusV2ListPaint([], '김'); lh = L.els.oscList.innerHTML;
+  L.g.cusV2ListPaint([], '김'); lh = L.els.oscList.innerHTML;
   is(/「김」 로 찾는 분이 없어요/.test(lh), '찾아서 없으면 그렇다고');
   const many = Array.from({ length: 75 }, (_, i) => ({ id: 'x' + i, name_masked: '홍갑돌' + i }));
   L.g.cusV2ListPaint(many, ''); lh = L.els.oscList.innerHTML;
   is((lh.match(/class="li"/g) || []).length === 60 && /cusV2ListMore\(\)">15명 더 보기/.test(lh), '한 번에 60명 · 나머지는 「n명 더 보기」');
-  L.g.cusV2ListUse(false);
-  is(L.store.apex_cus_v2 === 'old' && L.g.said.some(x => x[0] === 'go' && x[1] === 'clients') && L.g.cusV2ListPage() === '', '「↩ 예전 화면」 → old · 고객 탭 다시 그림 · 틀이 빈 글(→ 예전 고객 365일)');
-  is(/cusV2ListUse\(true\)">✨ 새 고객 목록/.test(L.g.cusV2ListBack()), '예전 고객 365일 맨 위 「✨ 새 고객 목록」');
+  is(mkL({ apex_cus_v2: 'old' }).g.cusV2ListPage() !== '' && mkL({ apex_cus_v2: 'old' }).g.cusV2ListBack() === '', '★ 예전에 old 를 고른 기기도 새 명단 하나 · 「✨ 새 고객 목록」 되돌이 단추도 없음 (판 X761)');
   delete L.els.cl2;
   is(L.g.cusV2ListPaint(ROWS, '') === false, '새 틀이 안 서 있으면 false — 예전 목록이 그림');
   is(mkL({}, { robot: true }).g.cusV2ListPage() === '' && mkL({}, { robot: true }).g.cusV2ListBack() === '' && mkL({ apex_cus_v2: '1' }, { allowed: false }).g.cusV2ListPage() === '',
@@ -448,7 +459,7 @@ console.log('\n[15] ✏️ 실명 한 번에 적기 (판 X585)');
   let R = mkR({ c3: '변학도' });
   R.g.cusV2ListPaint(RW, '');
   let lh = R.B.els.oscList.innerHTML;
-  is(/class="nmb" onclick="cusV2Real\(\)">.*가린 이름만 있는 분 2명/.test(lh) && lh.indexOf('class="nmb"') < lh.indexOf('class="chips'),
+  is(/class="nmb" onclick="cusV2Real\(\)">.*가린 이름만 있는 분 2명/.test(lh) && lh.indexOf('class="nmb"') < lh.indexOf('class="gh'),
     '목록 맨 위 띠 — 가린 이름만 있는 분 수(실명 있는 분 · 배정 DB · 이름 빈 줄은 안 셈)');
   R.g.cusV2Real();
   const sh = R.B.els.cv2Sheet ? R.B.els.cv2Sheet.innerHTML : '';
@@ -510,6 +521,26 @@ console.log('\n[16] 👤 배정 DB 의 실명을 자동으로 (판 X585)');
     cliWhoPaint: () => {}, osRenderList: () => {}, cmRealOf: () => '', cmRealSet: () => {}, cmDbRealOf: c => (c.id === 'c1' ? '홍길동' : ''), AR: { loaded: true } });
   g.cusV2ListPaint([{ id: 'c1', name_masked: '홍*동' }, { id: 'c2', name_masked: '홍*순' }], '');
   is(/가린 이름만 있는 분 1명/.test(B.els.oscList.innerHTML), '실명 한 번에 적기 띠는 DB 에서도 못 찾은 분만 셈');
+}
+
+console.log('\n[X720] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장분석 자료만들기 → 💬 이어서 연락 (사장님 말씀 2026-12-03)');
+{
+  const B = box({}, { stage: 'AP' }); const h = paint(B);
+  is(!/8통장/.test(h) && /<b>아는 것<\/b><small>\d+ \/ 9칸/.test(h), '「아는 것」 에서 「8통장 진단」 칸이 빠짐(아홉 칸) — 붙여 둔 값은 안 지움');
+  const t = B.g.CUS_V2.baTouch();
+  is(/💬 이 자료로 이어서 연락/.test(t) && /cusV2Msg\('report'\)">📑 분석표 전달 카톡/.test(t) && /cusV2Msg\('later'\)">⏳ 1주 뒤 여쭤보기/.test(t) && /📅 다음 연락 잡기/.test(t),
+    '보장분석 자료 칸 밑 — 📑 분석표 전달 · ⏳ 1주 뒤 · 📅 다음 연락');
+  B.g.__msgLog = []; B.g.cusV2Msg('report'); const o = B.g.__msgLog[0] || { items: [] };
+  is(o.items[0] && o.items[0].k === 'report' && o.items[0].text('kakao') === '[report] 홍*동님 · 홍판서 · kakao' && o.items.length > 1,
+    '「📑 분석표 전달」 → 보내기 화면 맨 앞이 TA 스크립트 「분석표 전달」 글(여정 오늘 칸이 아니어도) · 나머지 글도 그대로');
+  const N = box({}, { stage: 'AP', noMsg: 1 }); paint(N);
+  const tn = N.g.CUS_V2.baTouch();
+  is(!/cusV2Msg/.test(tn) && /📅 다음 연락 잡기/.test(tn), '보내기 화면(msg-v2.js)이 없는 판이면 다음 연락만');
+  const ba = IX.slice(IX.indexOf('function oscBaHtml(){'), IX.indexOf('function oscBaPaint(){'));
+  is((ba.match(/📝 보장분석 자료만들기/g) || []).length === 2 && !/보장분석 전&후 만들기<\/button>/.test(ba) && /CUS_V2\.baTouch\(\)/.test(ba),
+    '고객 창 보장 탭 단추 이름 「보장분석 전&후 만들기」 → 「📝 보장분석 자료만들기」 · 이어서 연락 줄은 cus-v2 한 곳');
+  const bs = SRC.slice(SRC.indexOf('function baTouch'), SRC.indexOf('/* 고객 화면 칸 — 오늘 보낼 만한 글'));
+  is(bs.length > 50 && !/localStorage|\.from\(|\.rpc\(/.test(bs), '저장 없음 · 서버 안 부름');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 고객 화면은 예전 고객 창을 안 깨고 시안 차례로 섭니다');
