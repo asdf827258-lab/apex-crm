@@ -647,7 +647,7 @@ function buildNav(){
         '<span class="lv">'+esc(b.no)+'</span><span class="tx">'+esc(b.role)+
         '<i style="display:block;height:4px;border-radius:4px;background:var(--line2);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></i></i>'+
         '</span><span class="dn">✓</span></a>';
-    }).join('') + (typeof window.fmNavHtml === 'function' ? fmNavHtml() : '');   /* 심화3 재무 마스터 — finbooks.js (판 X807) */
+    }).join('') + (typeof window.fmNavHtml === 'function' ? fmNavHtml() : '');   /* 심화3 재무 마스터 — finbooks.js (판 X809) */
   document.getElementById('nav2').innerHTML = EXTRA.map(function(e){
     return '<a href="#'+e.id+'" data-id="'+e.id+'"><span class="lv">·</span><span class="tx">'+esc(e.title)+'</span></a>';
   }).join('');
@@ -2613,11 +2613,11 @@ function route(){
       if(ok){ stepDone(1); stepDone(2); setMsg('ok','이미 연결돼 있습니다. 팀원 점수가 자동으로 모입니다.'); }
       else setMsg('no','아직 서버가 설정되지 않았습니다 — '+esc(SYNC.state.msg));
     }); }
-  else if(window.fmIsRoute && fmIsRoute(id)){ v.innerHTML = fmView(id); }   /* 🎓 재무 마스터 덱 선반 · 덱 — finbooks.js (판 X807) */
+  else if(window.fmIsRoute && fmIsRoute(id)){ v.innerHTML = fmView(id); }   /* 🎓 재무 마스터 덱 선반 · 덱 — finbooks.js (판 X809) */
   else if(window.BOOKS && BOOKS[bkSplit(id).k]){ v.innerHTML = bkView(id); }   /* 실전 교과서 네 권 TA · AP · PC · CS + 보험 마스터 여섯 권 BM1~BM6 — books.js (판 X737) */
   else { location.replace('#BMHOME'); return; }
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function(a){
-    var nid = (old || id).replace(/-\d+$/,''); if(window.fmNavId) nid = fmNavId(nid);   /* 재무 마스터 덱이면 심화3 줄 (판 X807) */
+    var nid = (old || id).replace(/-\d+$/,''); if(window.fmNavId) nid = fmNavId(nid);   /* 재무 마스터 덱이면 심화3 줄 (판 X809) */
     a.classList.toggle('on', a.dataset.id===nid);
   });
   drawer(false);
