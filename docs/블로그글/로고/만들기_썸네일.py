@@ -54,6 +54,15 @@ def build(W,H,out):
     mx=-int(me.width*0.04) if W>H else -int(me.width*0.16)
     rim=Image.new('RGBA',me.size,GOLD+(0,)); rim.putalpha(me.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.35)))
     im.alpha_composite(rim,(mx,H-me.height)); im.alpha_composite(me,(mx,H-me.height))
+    # 소주병 — 사장님과 대방어 사이
+    import sys; sys.path.insert(0,S+'scratchpad/sb'); from bottle import soju_bottle
+    bh=int(H*(0.36 if W>H else 0.34)); bwid=int(bh*0.316)
+    bt=soju_bottle(bwid,bh); bx=int(W*0.395) if W>H else int(W*0.385); by=H-bh-int(H*0.03)
+    shd=Image.new('RGBA',(W,H),(0,0,0,0)); ImageDraw.Draw(shd).ellipse((bx-10,by+bh-24,bx+bwid+30,by+bh+14),fill=(0,0,0,170))
+    im.alpha_composite(shd.filter(ImageFilter.GaussianBlur(10)))
+    gl2=Image.new('RGBA',(W,H),(0,0,0,0)); m2=Image.new('L',(W,H)); m2.paste(bt.split()[3],(bx,by))
+    gl2=Image.new('RGBA',(W,H),GOLD+(0,)); gl2.putalpha(m2.filter(ImageFilter.GaussianBlur(12)).point(lambda v:int(v*0.30)))
+    im.alpha_composite(gl2); im.alpha_composite(bt,(bx,by))
     d=ImageDraw.Draw(im)
     # 오른쪽 글자 덩어리
     cx=int(W*0.68) if W>H else int(W*0.645)
