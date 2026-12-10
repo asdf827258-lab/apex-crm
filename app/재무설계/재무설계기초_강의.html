@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <!--
   ═══════════════════════════════════════════════════════════════
-  재무설계의 기초 — 교육 강의 덱 (판 X813)
+  재무설계의 기초 — 교육 강의 덱 (판 X813 · 로드맵 시간 띠 X814)
   사장님 말씀 2026-12-09 「이 자료와 재무설계 계산기를 통해서 교육강의자료를 만들거야. 전체적 디자인을 테마에
   맞춰서 전부 재수정해주고 내용도, 최근에 내용으로 업데이트하고 마지막에 한장으로 고객의 앞으로
   금융로드맵정리를 만들어줘」 (올려 주신 「재무설계의 기초이론.pptx」 70장).
@@ -154,7 +154,7 @@ table.t td.e{color:var(--unkF);letter-spacing:.2em}
 .rm .low h3{font-size:22px}
 .rm .low ol{margin:6px 0 0 28px;font-size:20px;line-height:1.55;color:var(--ink2)}
 .rm .gap{font-size:21px;line-height:1.55;color:var(--ink2);margin-top:6px}
-.rm .gap b{font-size:24px}
+.rm .gap b{font-size:24px;white-space:nowrap}
 .rm .ft{left:72px;right:72px;bottom:18px;font-size:14px}
 
 /* ── 로드맵 채우기 판 (화면 전용) ── */
@@ -579,10 +579,14 @@ function roadHTML(){
   const age = R.age, yrs = (a) => age != null && a != null ? Math.max(0, Math.round(a - age)) : null;
   const toRet = known('age', 'rage') ? R.rage - R.age : null;
   const kidUni = R.kid != null ? Math.max(0, 19 - R.kid) : null;
+  /* 「몇 년 뒤」 칸에 해(2029)를 적으셔도 받습니다 — 해로 보이면 올해를 빼서 「몇 년 뒤」 로 바꿉니다 */
+  const thisY = new Date().getFullYear();
+  const houseYrs = R.houseY == null ? null : (R.houseY >= 1900 ? Math.max(0, R.houseY - thisY) : R.houseY);
+  const houseYear = R.houseY != null && R.houseY >= 1900 ? R.houseY : null;
   const when = {
     life: '지금부터 · 매달',
     emerg: '지금 · 가장 먼저',
-    house: R.houseY != null ? (R.houseY ? R.houseY + '년 뒤' : '지금') : '시기 · 모름',
+    house: houseYrs != null ? (houseYrs ? (houseYear ? houseYear + '년 · ' : '') + houseYrs + '년 뒤' : '지금') : '시기 · 모름',
     edu: kidUni != null ? (kidUni ? '대학까지 ' + kidUni + '년' : '대학 무렵 · 지금') : (R.kid === null ? '막내 나이 · 모름' : ''),
     wed: '시기를 정해 적기',
     med: '지금 · 해마다 점검',
@@ -612,14 +616,23 @@ function roadHTML(){
   const a0 = age != null ? age : 30, a1 = 100, W = 1456, x = a => 30 + (Math.min(Math.max(a, a0), a1) - a0) / (a1 - a0) * (W - 60);
   const marks = [];
   if (age != null) marks.push([age, '지금', '#191F28']);
-  if (R.houseY != null && age != null && R.houseY > 0) marks.push([age + R.houseY, '집', '#1B64DA']);
+  if (houseYrs != null && age != null && houseYrs > 0) marks.push([age + houseYrs, '집', '#1B64DA']);
   if (kidUni != null && age != null && kidUni > 0) marks.push([age + kidUni, '막내 대학 무렵', '#A35400']);
   if (R.rage != null) marks.push([R.rage, '은퇴', '#037A50']);
+  /* 띠 밖(100세 넘음)은 안 그리고, 같은 나이는 이름표 하나로 묶고, 가까운 이름표는 옆으로 비켜 세웁니다 — 글자가 겹치지 않게 */
+  const mk = [];
+  marks.filter(m => m[0] <= a1).sort((p, q) => p[0] - q[0]).forEach(m => {
+    const same = mk.find(o => Math.round(o.a) === Math.round(m[0]));
+    if (same) same.t += ' · ' + m[1]; else mk.push({a:m[0], t:m[1], c:m[2]});
+  });
+  let prevR = -1e9, prevA = -1e9;
+  mk.forEach(o => { o.x = x(o.a); const w = o.t.length * 17 + 8; o.lx = Math.max(o.x, prevR + 10 + w / 2); if (o.lx + w / 2 > W - 6) o.lx = W - 6 - w / 2; prevR = o.lx + w / 2;
+    o.ax = Math.max(o.x, prevA + 52); prevA = o.ax; o.hideAge = o.ax > x(a1) - 70; });
   const tl = `<svg class="chart" viewBox="0 0 ${W} 128" role="img" aria-label="지금부터 100세까지 시간 띠">
     ${R.rage != null && age != null ? `<rect x="${x(a0)}" y="38" width="${x(R.rage) - x(a0)}" height="26" rx="6" fill="#64A8FF"/><rect x="${x(R.rage) + 2}" y="38" width="${x(a1) - x(R.rage) - 2}" height="26" rx="6" fill="#03B26C"/>
       <text x="${(x(a0) + x(R.rage)) / 2}" y="120" text-anchor="middle" font-size="18" font-weight="800" fill="#1B64DA">모으는 때 · ${R.rage - a0}년</text><text x="${(x(R.rage) + x(a1)) / 2}" y="120" text-anchor="middle" font-size="18" font-weight="800" fill="#037A50">쓰는 때 · 100세까지 ${a1 - R.rage}년</text>`
       : `<rect x="${x(a0)}" y="38" width="${x(a1) - x(a0)}" height="26" rx="6" fill="#E5E8EB"/><text x="${(x(a0) + x(a1)) / 2}" y="57" text-anchor="middle" font-size="16" font-weight="700" fill="#4E5968">지금 나이 · 은퇴 나이를 넣으면 「모으는 때 · 쓰는 때」 가 갈립니다</text>`}
-    ${marks.map(m => `<line x1="${x(m[0])}" y1="30" x2="${x(m[0])}" y2="72" stroke="${m[2]}" stroke-width="3"/><text x="${x(m[0])}" y="22" text-anchor="middle" font-size="17" font-weight="800" fill="${m[2]}">${m[1]}</text><text x="${x(m[0])}" y="94" text-anchor="middle" font-size="16" fill="#4E5968">${Math.round(m[0])}세</text>`).join('')}
+    ${mk.map(o => `<line x1="${o.x}" y1="30" x2="${o.x}" y2="72" stroke="${o.c}" stroke-width="3"/><text x="${o.lx}" y="22" text-anchor="middle" font-size="17" font-weight="800" fill="${o.c}">${o.t}</text>${o.hideAge ? '' : `<text x="${o.ax}" y="94" text-anchor="middle" font-size="16" fill="#4E5968">${Math.round(o.a)}세</text>`}`).join('')}
     <text x="${x(a1)}" y="94" text-anchor="end" font-size="16" fill="#4E5968">100세</text>
   </svg>`;
   const nm = R.name ? esc(R.name) + ' 님' : '고객님';
