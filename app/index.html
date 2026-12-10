@@ -22635,13 +22635,14 @@ function mountFinance(){
   var f=$('finFrame');if(!f||f._mounted)return;
   /* 파일로 물린다. iframe 문서 위치가 app/finance.html 이라 상대경로(상담자료/…)는 그대로 맞는다. */
   f.removeAttribute('srcdoc');
-  /* 판 X700 — 사장님 말씀 (2026-12-03) 「새 계산기는 기본으로해줘」. 앱에서 열면 새 계산기가 첫 화면입니다(start=nc).
-     옛 계산기는 그 아래에 그대로 있고, 넘기는 값(apexFinLoad)도 그대로 받습니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
-  f.setAttribute('src',FIN_URL+'?start=nc');f._mounted=true;
+  /* 판 X815 — 사장님 말씀 (2026-12-10) 「내가 만든 메뉴들 하나도 안 보이고 … 목차나 메뉴는 그대로여야 하는데 어디에 있는지 하나도 안보이잖아」.
+     판 X700 에서 앱이 새 계산기(start=nc)를 화면 가득 먼저 띄워 사장님 메뉴가 그 뒤에 숨었습니다. 이제 메뉴가 첫 화면이고,
+     새 계산기는 목차 맨 위 「🆕 새 계산기」 단추로 엽니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
+  f.setAttribute('src',FIN_URL);f._mounted=true;
 }
 function reloadFinance(){var f=$('finFrame');if(f){f._mounted=false;f.removeAttribute('src');f.removeAttribute('srcdoc');mountFinance();toast('재무설계 계산기 새로고침');}}
 function openFinanceNewTab(){
-  var w=window.open(FIN_URL+'?start=nc','_blank');   /* 판 X700 — 새 창도 새 계산기가 먼저 */
+  var w=window.open(FIN_URL,'_blank');   /* 판 X815 — 새 창도 사장님 메뉴가 먼저 */
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
 }
 
@@ -23005,8 +23006,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-10 14:10';
-var APP_BUILD_NOTE='🧭 <b>한 장 금융로드맵 — 시간 띠 이름표가 안 겹치게</b>(판 X814) — 막내 대학 무렵과 은퇴가 같은 나이면 한 표로 묶고 · 「몇 년 뒤」 칸에 해(2029)를 적어도 몇 년 뒤로 읽고 · 100세 넘는 표는 안 그림 · 노후 빈칸 금액이 줄에서 안 끊김';
+var APP_BUILD='2026-12-10 16:15';
+var APP_BUILD_NOTE='📋 <b>재무설계 계산기 — 사장님 메뉴 그대로</b>(판 X815) — 앱에서 열면 메뉴가 먼저(새 계산기는 목차 맨 위 단추) · 메뉴 열한 칸을 처음 이름 · 차례로 다시 폄(팩트체크 · 현금흐름 분석 · 투자 포트폴리오 · 교육자금 · 보여 줄 자료 10장) · 고객 숫자가 비어도 목차가 섬 · 토스 옷 · 3D 그림 · 연금 대시보드는 그대로 · 같이 실린 판: 🧭 <b>한 장 금융로드맵 — 시간 띠 이름표가 안 겹치게</b>(판 X814) — 막내 대학 무렵과 은퇴가 같은 나이면 한 표로 묶고 · 「몇 년 뒤」 칸에 해(2029)를 적어도 몇 년 뒤로 읽고 · 100세 넘는 표는 안 그림 · 노후 빈칸 금액이 줄에서 안 끊김';
 
 
 
