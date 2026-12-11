@@ -111,6 +111,15 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     await new Promise((r) => setTimeout(r, 900));
     const q = (s) => document.querySelector(s), tx = (s) => ((q(s) || {}).innerText || '');
     const chips = () => Array.from(document.querySelectorAll('.stm-r button'));
+    /* 판 X825 — 칸을 누르면 먼저 <b>그 단계 분들 한 판</b>(#hv2Sheet)이 뜹니다. 좁히기는 그 판의 「지금 이분에서 차례로」 = HOME_V2.stm(k) 그대로라
+       칸을 눌러 판이 뜨는지 본 뒤, 판을 닫고 같은 좁히기를 부릅니다 (재는 것은 예전 그대로) */
+    O.pops = 0;
+    const pick = async (b) => {
+      const k = ((b.getAttribute('onclick') || '').match(/stmPop\('([a-z]+)'\)/) || [])[1] || '';
+      b.click(); await new Promise((r) => setTimeout(r, 300));
+      const sh = document.getElementById('hv2Sheet'); if (sh && /오늘 남은 분/.test(sh.innerText || '')) O.pops++;
+      try { HOME_V2.close(); HOME_V2.stm(k); } catch (e) {}
+    };
 
     O.chips = chips().map((b) => b.innerText.replace(/\s+/g, ' ').trim());
     O.stmH = tx('.stm-h').replace(/\s+/g, ' ').trim();
@@ -123,7 +132,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     /* 눌러서 좁혀지나 — <b>칸을 눌러서</b> 봅니다(이름으로 세지 않습니다 · 8번) */
     O.each = [];
     for (let i = 0; i < chips().length; i++) {
-      chips()[i].click();
+      await pick(chips()[i]);
       await new Promise((r) => setTimeout(r, 650));
       O.each.push({
         lab: (chips()[i].querySelector('em') || {}).textContent || '',
@@ -139,7 +148,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
       const x = document.querySelector('.stm-x'); if (x) { x.click(); await new Promise((r) => setTimeout(r, 450)); }
     }
     /* ✕ 전체 로 그대로 돌아오나 */
-    if (chips()[2]) { chips()[2].click(); await new Promise((r) => setTimeout(r, 600)); }
+    if (chips()[2]) { await pick(chips()[2]); await new Promise((r) => setTimeout(r, 600)); }
     O.narrowed = tx('.qhd').replace(/\s+/g, ' ').trim();
     O.hasX = !!document.querySelector('.stm-x');
     const xb = document.querySelector('.stm-x'); if (xb) { xb.click(); await new Promise((r) => setTimeout(r, 600)); }
@@ -147,7 +156,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     O.backCards = document.querySelectorAll('.qc').length;
 
     /* 🙈 이름 가리기를 따르나 (3번) — 켜면 단계 칸 밑 목록에서도 가려야 합니다 */
-    if (chips()[2]) { chips()[2].click(); await new Promise((r) => setTimeout(r, 600)); }
+    if (chips()[2]) { await pick(chips()[2]); await new Promise((r) => setTimeout(r, 600)); }
     O.offPlain = tx('.stmL:not(.near)');
     try { hmNmToggle(); } catch (e) {}
     try { HOME_V2.paint(); } catch (e) {}
@@ -166,6 +175,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   head('📋 [1] 단계 칸 다섯이 서나');
   is(!R.goErr && !R.paintErr, '화면이 터지지 않고 섰나' + (R.goErr || R.paintErr ? ' — ' + (R.goErr || R.paintErr) : ''));
   is(R.chips.length === 5, '칸이 다섯인가 — ' + R.chips.length + '개');
+  is(R.pops >= 5, '칸을 누르면 그 단계 분들 한 판이 뜨나 (판 X825 · 남은 분 · 마친 분) — ' + R.pops + '번');
   ['TA', 'AP', '증권전달', 'PC', 'CS'].forEach((k, i) => {
     is(!!R.chips[i] && R.chips[i].indexOf(k) >= 0, '칸 ' + (i + 1) + ' 이 ' + k + '인가 — ' + (R.chips[i] || '(없음)'));
   });
