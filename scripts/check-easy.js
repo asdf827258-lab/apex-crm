@@ -206,10 +206,11 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   else {
     const 사라진 = Object.keys(P.칸).filter((k) => P.칸[k] && !S.칸[k]);
     const 선것 = Object.keys(P.칸).filter((k) => P.칸[k]);
-    is(선것.length >= 5, '  켜기 전에 접을 칸이 여럿 서 있다 — ' + 선것.length + '칸 (' + 선것.join(' · ') + ')');
+    /* 판 X819 — 오늘이 이미 짧아졌습니다(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴 걷음 · 상품전략 · 이번 주 · 동선은 처음엔 접힘) → 짧게로 접을 것이 둘 남음 */
+    is(선것.length >= 2, '  켜기 전에 접을 칸이 서 있다 — ' + 선것.length + '칸 (' + 선것.join(' · ') + ')');
     is(사라진.length === 선것.length, '  <b>서 있던 칸이 모두 접혔다</b> — ' + 사라진.length + '/' + 선것.length +
       (사라진.length === 선것.length ? '' : ' ← 안 접힌 것 ' + 선것.filter((k) => S.칸[k]).join(' · ')));
-    is(S.키 > 0 && S.키 <= P.키 * 0.85, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
+    is(S.키 > 0 && S.키 <= P.키 * 0.95, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
       (P.키 ? Math.round((1 - S.키 / P.키) * 100) : 0) + '% 줄었음)');
     is(S.잼 && P.잼 && S.잼.단추 < P.잼.단추, '  누를 것도 줄었다 — ' + P.잼.단추 + '개 → ' + S.잼.단추 + '개');
 
