@@ -9,7 +9,7 @@
      [1] 만원 칸 — 원으로 적으면 그 자리에서 알리고, 누르면 만원으로 바꾼다 · 값을 몰래 안 고친다 ·
          「만」 이나 「/월」 이 붙은 돈 칸이 다 표(FIN_MAN)에 있다 · 그 칸 이름표마다 「만」 이 보인다
      [2] 쉬운 상담도 같은 경고
-     [3] 신입 길 — 숫자가 비면 첫 화면 단추가 열둘 이하 · 맨 위 큰 단추 하나가 쉬운 상담 · 메뉴는 「메뉴 전부 보기」 뒤 ·
+     [3] 신입 길 — 숫자가 비면 첫 화면 단추가 열둘 이하(메뉴 목차는 빼고 셈) · 맨 위 큰 단추 하나가 쉬운 상담 · 메뉴(목차)는 늘 보임(판 X815) ·
          숫자가 들어오면 메뉴가 다시 선다
      [4] 쉬운 상담 열네 장 모두 「🗣 이렇게」 할 말이 서고 · 묻는 말(?)이 들어 있고 · 세율 · 한도 같은 숫자를 안 적고 ·
          발표(메모 끔)에서는 숨는다
@@ -38,11 +38,13 @@ is(got.every(d => d && !/\d/.test(d)), '풀이에 숫자(한도 · 세율)가 �
   const f = await open('app/finance.html');
   const s0 = await f.evaluate(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; };
     const big = document.querySelector('#finEmptyCard .fe-b button');
-    return { n: [...document.querySelectorAll('button,a,[onclick]')].filter(vis).length, first: big ? big.getAttribute('onclick') : '', bigH: big ? Math.round(big.getBoundingClientRect().height) : 0,
+    /* 판 X815 — 사장님 말씀 2026-12-10 「내가 만든 메뉴들 하나도 안 보이고 … 어디에 있는지 하나도 안보이잖아」. 메뉴 목차는 빈 화면에서도 늘 섭니다 —
+       그래서 열둘은 목차 <b>밖</b>의 단추만 셉니다(신입에게 한 길 · 목차는 어디에 무엇이 있는지 보이는 지도) */
+    return { n: [...document.querySelectorAll('button,a,[onclick]')].filter(e => !e.closest('.top-tab-grid')).filter(vis).length, first: big ? big.getAttribute('onclick') : '', bigH: big ? Math.round(big.getBoundingClientRect().height) : 0,
       menu: (() => { const g = document.querySelector('.top-tab-grid'); return !!g && getComputedStyle(g).display !== 'none'; })(), road: !!document.querySelector('#finEmptyCard .fe-road') }; });
-  is(s0.n <= 12, '숫자가 비면 첫 화면 단추가 열둘 이하 — ' + s0.n + '개 (손대기 전 33개)');
+  is(s0.n <= 12, '숫자가 비면 첫 화면 단추가 열둘 이하(목차 밖) — ' + s0.n + '개 (손대기 전 33개)');
   is(s0.first === 'ezOpen()' && s0.bigH >= 52 && s0.road, '맨 위 큰 단추 하나가 「쉬운 상담」 이고 신입 길 세 걸음이 선다');
-  is(!s0.menu, '메뉴는 「메뉴 전부 보기」 뒤에 접혀 있다');
+  is(s0.menu, '메뉴(목차)는 숫자가 비어도 늘 보인다 (판 X815)');
   await f.click('#finEmptyCard .fe-tools'); await f.waitForTimeout(200);
   is(await f.evaluate(() => getComputedStyle(document.querySelector('.top-tab-grid')).display !== 'none'), '「메뉴 전부 보기」 를 누르면 메뉴가 선다');
   await f.click('#finEmptyCard .fe-tools');

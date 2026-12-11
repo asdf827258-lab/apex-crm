@@ -86,15 +86,17 @@ const 폰 = { width: 390, height: 844 };
       const grid = document.querySelector('.top-tab-grid');
       return { 있나:!!b, 보이나: !!(cs && cs.display !== 'none' && rr.height > 0),
                높이: rr ? Math.round(rr.height) : 0, 윗변: rr ? Math.round(rr.top) : 0, 글: b ? b.innerText : '',
-               격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false,
+               격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false, 격자높이: grid ? Math.round(grid.getBoundingClientRect().height) : 0,
                표: !!(window.APEX_TRACKS && window.APEX_TRACKS.ORDER.length) };
     }, '#finEmptyCard .fe-show');   /* 판 X671 — 숫자가 비면 첫 화면은 신입 길 카드이고, 그 카드의 「📚 보여 줄 자료」 가 같은 일곱을 엽니다(폰 · PC 같은 자리).
                                       숫자가 들어온 뒤의 머리줄 단추 · 메뉴 칸은 check-deckdoor · check-rookie 가 봅니다 */
     is(r.있나 && r.보이나 && !/발표\s*덱/.test(r.글), '  ' + 이름 + ' — ' + '첫 화면 「보여 줄 자료」' + '가 <b>보이고</b> 「발표 덱」 이라 부르지 않는다 — 「' + (r.글 || '').replace(/\s+/g, ' ').trim() + '」');
     is(r.높이 >= 44, '  ' + 이름 + ' — 누르는 자리가 <b>' + r.높이 + 'px</b> (44px 이상 · 사장님 계약)');
     if (폰인가) {
-      is(!r.격자펴짐, '  폰에서 카테고리 격자는 <b>접혀 있다</b> — 그래서 첫 화면 단추가 필요한 것입니다 ' +
-         '(펴져 있으면 이 자가 거짓 자리를 보고 있는 것입니다 · 8번)');
+      /* 판 X816 — 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록」. 예전엔 「폰에서 격자가 접혀 있다」 를 쟀지만
+         이제 폰 메뉴는 접히지 않는 <b>한 줄 띠</b>입니다. 지키려던 뜻(메뉴가 폰 첫 화면을 안 먹어 이 단추가 첫 화면에 든다)은
+         아래 줄(첫 화면 안에 든다)과 이 줄(띠가 80px 아래)이 함께 잽니다 */
+      is(r.격자펴짐 && r.격자높이 > 0 && r.격자높이 <= 80, '  폰 메뉴는 <b>접히지 않는 한 줄 띠</b> — ' + r.격자높이 + 'px (80 이하 · 판 X816)');
       is(r.윗변 + r.높이 <= 폰.height, '  폰 <b>첫 화면(' + 폰.height + 'px) 안</b>에 든다 — 윗변 ' +
          r.윗변 + 'px + 높이 ' + r.높이 + 'px = ' + (r.윗변 + r.높이) + 'px');
     } else {
