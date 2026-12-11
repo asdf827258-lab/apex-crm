@@ -243,33 +243,42 @@ srv.listen(PORT, async () => {
   });
   is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
 
-  head('[8-7] 🧰 메뉴 한 판 — 한눈에 · 맨 위 (판 X795 · 2026-12-09 「보장분석 맨밑에 5번인가 6번 오른쪽 메뉴에다가 칸 조절해서 한번에 선택할수 있도록 … 또는 맨 상단에, 메뉴를 깔끔하게 일괄정리해줘」)');
-  /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 칸을 두 줄(예전 큰 칸)로 돌리거나 · 맨 밑 ④ ⑤ 를 되살리면 아래 줄이 웁니다 */
+  head('[8-7] 🧰 메뉴 — 자주 쓰는 여섯 + 「더 보기」 (판 X795 → X814 · 2026-12-11 「메뉴가 너무 복잡해 !」)');
+  /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 처음부터 스무 가지를 다 펼치거나 · 앞 여섯을 뒤 묶음에 또 세우면 아래 줄이 웁니다 */
   const pl = await mk({ width: 1280, height: 800 });
   const m1 = await pl.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
     const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), gd = document.getElementById('bwkGuide').getBoundingClientRect();
     const res = document.getElementById('bwkRes').getBoundingClientRect(), mn = document.querySelector('.bwk-main').getBoundingClientRect();
-    const btn = [].slice.call(rl.querySelectorAll('button')), out = btn.filter((b) => { const q = b.getBoundingClientRect(); return q.bottom > innerHeight || q.top < 0; });
-    const heads = [].map.call(rl.querySelectorAll('.bwk-rth'), (x) => x.textContent.trim());
-    const calls = btn.map((b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, ''));
-    const cols = getComputedStyle(rl.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
-    const hues = [].map.call(rl.querySelectorAll('.bwk-rtg'), (g) => { const q = getComputedStyle(g.querySelector('button')); return q.borderLeftColor + '|' + q.backgroundColor; });
-    return { hues, x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), bot: Math.round(r.bottom), vh: innerHeight, n: btn.length, out: out.length,
-      above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
-      brain: /bapd:brain/.test(calls[0] || '') && /bapd:sum/.test(calls[1] || '') && /bapd:kakao/.test(calls[2] || '') };
+    const seen = (b) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
+    const vis = [].filter.call(rl.querySelectorAll('button'), seen), out = vis.filter((b) => { const q = b.getBoundingClientRect(); return q.bottom > innerHeight || q.top < 0; });
+    const top = [].map.call(rl.querySelectorAll('#bwkRail_top button'), (b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, ''));
+    const topVis = [].filter.call(rl.querySelectorAll('#bwkRail_top button'), seen).length;
+    bwkMore(true);
+    const rl2 = document.getElementById('bwkRail'), all = [].slice.call(rl2.querySelectorAll('button[onclick^="bwkClose"]'));
+    const calls = all.map((b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, ''));
+    const heads = [].map.call(rl2.querySelectorAll('.bwk-rth'), (x) => x.textContent.trim());
+    const cols = getComputedStyle(rl2.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
+    const hues = [].map.call(rl2.querySelectorAll('.bwk-rtg'), (g) => { const q = getComputedStyle(g.querySelector('button')); return q.borderLeftColor + '|' + q.backgroundColor; });
+    const openVis = all.filter(seen).length;
+    bwkMore(false);
+    return { hues, x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), vh: innerHeight, nVis: vis.length, out: out.length, top, topVis, openVis,
+      n: calls.length, above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
+      shut: !document.getElementById('bwkRailRest').offsetHeight };
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
-  is(m1.n >= 20 && m1.out === 0 && m1.bot <= m1.vh, '단추 ' + m1.n + '가지가 <b>첫 화면 안에 전부</b> 보인다 — 밖으로 나간 것 ' + m1.out + ' · 메뉴 끝 ' + m1.bot + ' / ' + m1.vh);
-  is(m1.cols === 3 && m1.heads.length === 5, '작은 칸 세 개씩 · 묶음 다섯(' + m1.heads.join(' / ') + ')');
-  is(m1.hues.length === 5 && new Set(m1.hues).size === 5, '묶음 다섯이 <b>색이 다 다르다</b> (2026-12-09 「목록 부분은 각각 색을 다르게해서 구분해줘」)');
-  is(m1.brain && m1.dup.length === 0, '맨 앞은 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 · 같은 부름 두 번 0 ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
+  is(m1.top.length === 6 && m1.topVis === 6 && m1.nVis === 7 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 여섯 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
+  is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
+    '여섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · ▶ 보여주기 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');
+  is(m1.cols === 3 && m1.heads.length === 4 && new Set(m1.hues).size === 4, '더 보기 안 — 작은 칸 세 개씩 · 묶음 넷이 색이 다 다르다 (' + m1.heads.join(' / ') + ')');
+  is(m1.dup.length === 0, '같은 부름 두 번 0 — 앞 여섯을 뒤에 또 세우지 않는다 (5번) ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
   await pl.close();
   const m2 = await pp.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
     const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), wy = document.querySelector('.bwk-who').getBoundingClientRect().top;
-    return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length,
+    return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 3 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 세 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
+  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 여섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
 
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));

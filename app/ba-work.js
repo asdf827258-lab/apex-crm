@@ -277,23 +277,29 @@
        오른쪽 위(좁은 화면에서는 맨 위) 「🧰 메뉴」 한 판에 다섯 묶음 · 작은 칸으로 <b>한눈에</b> 모읍니다.
        묶음 = 하는 일 — 🧠 두뇌 · 요약 / 📚 상담 자료 / 📤 내보내기 / 💾 저장 / 🔧 손보기 · 화면. 지운 기능 없음.
      줄 = [그림, 이름, 하는 일, 부름, 칸에 쓰는 짧은 이름] — 긴 이름 · 하는 일은 칸 위에 손을 올리면 뜹니다(title) */
-  function tools() {
-    /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고, 📸 비대면 상담자료를 더합니다 */
-    var doc = (g.BK_SHELF || []).filter(function (x) { return !x.off; }).map(function (x) { return [x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')', E(String(x.t).replace(/^윤시현의 /, ''))]; }).concat([
-      ['📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')', '읽은 값 표'],
-      ['💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')'],
-      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']]);
+  /* 판 X814 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
+     자주 쓰는 <b>여섯</b>만 크게 앞에 두고, 나머지는 「🗂 더 보기」 를 눌러야 섭니다. 지운 기능은 없습니다.
+     단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번) */
+  function topTools() {
     return [
-      /* 보장분석 도구는 세 칸만: 🧠 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 (판 X787 · app/ba-pd.js) */
-      { k: 'deep', h: '🧠 두뇌 · 요약', items: [
-        /* 판 X807 — 두뇌는 이것 <b>하나</b>: 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 (신입 도우미) */
-        ['🧠', '윤시현의 두뇌 · 상담 방향', '나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 (한 걸음씩 도우미)', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
-        ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')', '제안서 요약'],
-        ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')', '카톡 요약']] },
-      { k: 'doc', h: '📚 상담 자료', items: doc },
+      ['🧠', '윤시현의 두뇌 · 상담 방향', '나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 (한 걸음씩 도우미)', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
+      ['📋', '빠진 보장 한눈에', '해지 · 배서로 빠지는 담보 전부 → 골라서 한장 보험료 비교', 'bctSumOpen()', '빠진 보장 한눈에'],
+      ['▶️', '고객에게 보여 드리기', '한 장씩 넘기는 가로 보고서 · 🎤 대본', 'go(\'show\')', '고객에게 보여주기'],
+      ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
+      ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
+      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
+  }
+  function tools() {
+    /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X814 — 📸 은 앞 여섯으로 */
+    var doc = [
+      ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')', '제안서 요약'],
+      ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')', '카톡 요약']].concat(
+      (g.BK_SHELF || []).filter(function (x) { return !x.off; }).map(function (x) { return [x.ic, E(x.t), E(x.sub), 'bkGo(\'' + x.k + '\')', E(String(x.t).replace(/^윤시현의 /, ''))]; }), [
+      ['📋', '읽은 값 표로', 'KB PDF 에서 읽은 원문과 나란히', 'showPanel(\'raw\')', '읽은 값 표'],
+      ['💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')']]);
+    return [
+      { k: 'doc', h: '📚 자료 · 요약', items: doc },
       { k: 'out', h: '📤 내보내기', items: [
-        ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
-        ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
         ['📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)', '엑셀'],
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
@@ -329,12 +335,23 @@
       st(5, '고객에게 보여 드리기', '한 장씩 넘기는 보고서 → 엑셀 · 종이 · 카톡으로 남기기', false, 'go(\'show\')') +
       '</ol><p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 적으면 경제활동 그래프가 섭니다.</p></section>';
   }
-  /* ── 오른쪽 줄 ② 🧰 메뉴 — 전부 한 판(접지 않음) · 판 X795 작은 칸 세 줄씩 ── */
+  /* ── 오른쪽 줄 ② 🧰 메뉴 — 판 X814: 자주 쓰는 여섯(큰 칸 두 줄씩) + 「🗂 더 보기」(누르면 나머지 · 묶음마다 색) ── */
+  var BWK_MORE = false;
+  function railBtn(x, big) {
+    return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b>' + (big && x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>';
+  }
   function railTools() {
-    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>전부 여기 한 곳 — 누르면 바로 열립니다</small></div>' +
-      tools().map(function (gp) {
-        return '<div class="bwk-rth g-' + gp.k + '" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg g-' + gp.k + '">' + gp.items.map(function (x) {   /* 판 X795 — 묶음마다 색 */
-          return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b></button>'; }).join('') + '</div>'; }).join('') + '</section>';
+    var T = tools(), n = 0; T.forEach(function (gp) { n += gp.items.length; });
+    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 여섯 — 나머지는 아래 「더 보기」</small></div>' +
+      '<div class="bwk-rtop" id="bwkRail_top">' + topTools().map(function (x) { return railBtn(x, 1); }).join('') + '</div>' +
+      '<button class="bwk-rmb" id="bwkRailMore" aria-expanded="' + BWK_MORE + '" onclick="bwkMore()">🗂 ' + (BWK_MORE ? '더 보기 닫기' : '더 보기 — 자료 · 내보내기 · 저장 · 손보기 ' + n + '가지') + '</button>' +
+      '<div class="bwk-rmore" id="bwkRailRest"' + (BWK_MORE ? '' : ' hidden') + '>' +
+      T.map(function (gp) {
+        return '<div class="bwk-rth g-' + gp.k + '" id="bwkRail_' + gp.k + '">' + gp.h + '</div><div class="bwk-rtg g-' + gp.k + '">' + gp.items.map(function (x) { return railBtn(x); }).join('') + '</div>'; }).join('') + '</div></section>';
+  }
+  function bwkMore(on) {
+    BWK_MORE = on === undefined ? !BWK_MORE : !!on;
+    var r = document.getElementById('bwkRail'); if (r) r.outerHTML = railTools();
   }
   /* 그 자리로 부드럽게 — 위 도구 띠(붙박이) 밑으로 섭니다(scroll-margin-top) */
   function bwkTo(id) { var e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -353,7 +370,7 @@
   }
   /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
   function bwkSheet(kind) {
-    bwkClose();
+    bwkClose(); if (!BWK_MORE) bwkMore(true);   /* 판 X814 — 묶음은 「더 보기」 안이라 먼저 폅니다 */
     var e = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');   /* 판 X795 — 어느 화면이든 🧰 메뉴의 그 묶음 */
     if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -469,6 +486,14 @@
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
     '.g-deep{--gc:#1A56DB;--gb:#EBF3FF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
+    /* 판 X814 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
+    '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
+    '.bwk-rtop button{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;min-height:58px;border:1px solid #C9DAF8;background:#F5F9FF;border-radius:12px;padding:8px 10px;color:var(--e-ink,#191F28);cursor:pointer}',
+    '.bwk-rtop button:hover{border-color:#1A56DB;background:#fff}',
+    '.bwk-rtop .ic{grid-row:1/3;font-size:20px;line-height:1}.bwk-rtop b{font-size:14px;font-weight:800;line-height:1.25;word-break:keep-all}',
+    '.bwk-rtop small{font-size:11.5px;color:var(--e-sub,#4E5968);line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '.bwk-rmb{appearance:none;width:100%;margin-top:8px;min-height:42px;border:1px dashed #B0B8C1;background:#fff;border-radius:10px;font-size:13px;font-weight:700;color:var(--e-sub,#4E5968);cursor:pointer}',
+    '.bwk-rmore{margin-top:10px}.bwk-rmore[hidden]{display:none}',
     '.bwk-rtg b{display:block;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all}',
     '.bwk-hero{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:26px 24px}',
     '.bwk-hero h2{margin:0 0 12px;font-size:22px;color:var(--e-ink,#191F28)}.bwk-hero h2 small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:600;margin-left:8px}',
@@ -519,6 +544,6 @@
   }
 
   g.bwkUi = bwkUi; g.bwkOn = bwkOn; g.bwkSet = bwkSet; g.bwkPaint = bwkPaint; g.bwkHtml = bwkHtml;
-  g.bwkWho = bwkWho; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo;
+  g.bwkWho = bwkWho; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo; g.bwkMore = bwkMore;
   bwkCssOn();
 })(window);

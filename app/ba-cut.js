@@ -110,6 +110,7 @@ function bctBox() {
   var nd = bctNeeds(X.keys);
   var sv = X.save === null ? '<b>모름</b> <small>(보험료를 안 적은 계약이 있습니다)</small>' : (X.save > 0 ? '<b>' + fee(X.save) + '</b>' : '<b>0원</b> <small>— 납입이 끝난 계약이라 보장만 빠집니다</small>');
   return '<div class="bct-box"><div class="hh">✂️ ' + (nC ? '해지' : '배서') + '하면 빠지는 담보 <em>' + X.ks.length + '가지</em></div>' +
+    '<button class="bct-all" onclick="bctSumOpen()">📋 빠진 보장 한눈에 — 골라서 보험료 비교</button>' +
     '<div class="bct-k"><div class="x"><b>' + X.st.x + '</b><span>없어짐</span></div><div class="h"><b>' + X.st.h + '</b><span>줄어듦</span></div><div class="o"><b>' + X.st.o + '</b><span>채워짐</span></div></div>' +
     /* 결과 칸은 좁아 <b>없어짐 · 줄어듦</b>만 칩으로 — 채워짐까지 전부는 계약 줄 밑에 섭니다 */
     (X.st.x + X.st.h ? '<div class="bct-cs">' + bctChips(bctPick(X, ['x', 'h']), X.C) + '</div>' : '<p class="bct-t">🟢 빠지는 담보가 <b>모두</b> 새 보험 · 남는 계약으로 채워집니다.</p>') +
@@ -120,6 +121,88 @@ function bctBox() {
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
     '</div>';
 }
+
+/* ══ 📋 빠진 보장 한눈에 — 골라서 💯 한장 보험료 비교 (판 X814) ══════════════════════
+   사장님 말씀 (2026-12-11) 「빠진 보험 보장들을 총 정리해서 한번에 띄우고
+                            그 담보를 보험료 비교할 수 있도록 해야지」
+   ① 해지 · 배서한 계약 <b>전부</b>에서 빠지는 담보를 한 화면에 — 묶음(암 · 뇌 · 심장 …)마다,
+      담보마다 빠지는 금액 · 어느 계약에서 · 지금 → 바꾼 뒤 · 없어짐/줄어듦/채워짐.
+   ② 담보마다 ☑ — 처음엔 🔴 없어짐 · 🟠 줄어듦이 골라져 있고 🟢 채워짐은 빠져 있습니다.
+      고른 것(S.bctPick — 고객 자료와 같이 저장)만 한장비교로 보냅니다.
+   ③ 한장비교에 없는 담보(실손 · 일당 · 운전자 · 사망 …)는 ☑ 를 세우지 않고 「한장비교에 없음」 이라 적습니다 —
+      금액을 만들지 않습니다 (1번).
+   ★ 다시 세지 않습니다 (5번) — 담보 · 상태 · 아끼는 돈은 bctAll() · bctState() 그대로, 보내기는 bctOc('pick') 하나. */
+function bctMap(k) { for (var i = 0; i < BCT_NEED.length; i++) if (BCT_NEED[i].ks.indexOf(k) >= 0) return BCT_NEED[i]; return null; }
+function bctPickOf(X) {
+  var P = S.bctPick || {}, o = {};
+  X.ks.forEach(function (k) { if (!bctMap(k)) return; o[k] = P.hasOwnProperty(k) ? !!P[k] : bctState(k, X.C) !== 'o'; });
+  return o;
+}
+function bctPickSet(k, on) { S.bctPick = S.bctPick || {}; S.bctPick[k] = !!on; save(); bctSumPaint(); }
+function bctPickAll(how) {   /* all · lost(없어짐 · 줄어듦만) · none */
+  var X = bctAll(); S.bctPick = {};
+  X.ks.forEach(function (k) { if (bctMap(k)) S.bctPick[k] = how === 'all' ? true : (how === 'none' ? false : bctState(k, X.C) !== 'o'); });
+  save(); bctSumPaint();
+}
+function bctPolNm(x) { return x.p.nm || ('계약 ' + (x.i + 1)); }
+function bctSumHtml() {
+  var X = bctAll(), nd, pk = bctPickOf(X), nC = 0, nE = 0;
+  X.pols.forEach(function (x) { if (x.act === 'cancel') nC++; else nE++; });
+  var hh = '<div class="bct-sh"><b>📋 빠진 보장 한눈에</b><span>해지 · 배서로 빠지는 담보 전부 — 골라서 한장 보험료 비교</span><button class="bct-sx" onclick="bctSumClose()" aria-label="닫기">✕ 닫기</button></div>';
+  if (!X.pols.length) return hh + '<div class="bct-sb"><p class="bct-t">아직 해지 · 배서한 계약이 없습니다 — 계약 줄에서 「해지」 나 「배서」 를 누르면 빠지는 담보가 여기 모입니다.</p></div>';
+  if (!X.ks.length) return hh + '<div class="bct-sb"><p class="bct-t">해지 · 배서한 계약에 담보가 적혀 있지 않아 무엇이 빠지는지 셀 수 없습니다 — ✏️ 고치기에서 담보를 넣어 주세요.</p></div>';
+  var sv = X.save === null ? '<b>모름</b> <small>보험료를 안 적은 계약이 있습니다</small>' : '<b>' + fee(X.save) + '</b>';
+  var h = '<div class="bct-sk"><div><span>바꾸는 계약</span><b>' + (nC ? '해지 ' + nC + '건' : '') + (nC && nE ? ' · ' : '') + (nE ? '배서 ' + nE + '건' : '') + '</b></div>' +
+    '<div><span>빠지는 담보</span><b>' + X.ks.length + '가지</b></div>' +
+    '<div class="x"><span>🔴 없어짐</span><b>' + X.st.x + '</b></div><div class="h"><span>🟠 줄어듦</span><b>' + X.st.h + '</b></div><div class="o"><span>🟢 채워짐</span><b>' + X.st.o + '</b></div>' +
+    '<div><span>매달 아끼는 보험료</span>' + sv + '</div></div>';
+  /* 계약마다 한 줄 — 무엇을 바꿨나 */
+  h += '<div class="bct-sp">' + X.pols.map(function (x) {
+    var n = Object.keys(x.lost).length;
+    return '<span class="' + x.act + '"><em>' + (x.act === 'cancel' ? '해지' : '배서') + '</em>' + esc(bctPolNm(x)) + ' <i>담보 ' + n + '가지' +
+      (x.save === null ? ' · 월 모름' : (x.save > 0 ? ' · 월 ' + fee(x.save) + ' 아낌' : ' · 납입 끝남')) + '</i></span>'; }).join('') + '</div>';
+  /* 묶음마다 — STD 순서 */
+  var by = {}; X.ks.forEach(function (k) { by[k] = 1; });
+  var from = function (k) { return X.pols.filter(function (x) { return x.lost[k] > 0; }).map(function (x) { return esc(bctPolNm(x)); }).join(' · '); };
+  var rows = function (ks) {
+    return ks.map(function (k) {
+      var s = bctState(k, X.C), m = bctMap(k), on = !!pk[k];
+      return '<label class="bct-sr ' + s + (m ? '' : ' nm') + (on ? ' on' : '') + '">' +
+        (m ? '<input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="bctPickSet(\'' + k + '\',this.checked)" aria-label="' + esc(bctNm(k)) + ' 한장비교에 넣기">' : '<span class="bct-nb" title="한장비교에 없는 담보 — 금액을 만들지 않습니다">—</span>') +
+        '<span class="n"><b>' + esc(bctNm(k)) + '</b><small>' + from(k) + (m ? '' : ' · 한장비교에 없음') + '</small></span>' +
+        '<span class="v"><small>빠지는 금액</small><b>' + bctAmt(k, X.keys[k]) + '</b></span>' +
+        '<span class="v"><small>지금 → 바꾼 뒤</small><b>' + man(X.C.b[k] || 0) + ' → ' + ((X.C.a[k] || 0) > 0 ? man(X.C.a[k]) : '0') + '</b></span>' +
+        '<span class="s"><em>' + BCT_ST[s][0] + '</em></span></label>'; }).join('');
+  };
+  var seen = {};
+  STD.forEach(function (gp) {
+    var ks = gp.rows.map(function (r) { return r.k; }).filter(function (k) { return by[k] && !seen[k]; });
+    if (!ks.length) return; ks.forEach(function (k) { seen[k] = 1; });
+    h += '<div class="bct-sg"><h4>' + (gp.ic || '') + ' ' + esc(gp.mid || gp.big) + ' <small>' + ks.length + '가지</small></h4>' + rows(ks) + '</div>';
+  });
+  var rest = X.ks.filter(function (k) { return !seen[k]; });
+  if (rest.length) h += '<div class="bct-sg"><h4>그 밖 <small>' + rest.length + '가지</small></h4>' + rows(rest) + '</div>';
+  /* 고른 것 → 한장비교 */
+  var L = bctLostOf('pick'); nd = bctNeeds(L);
+  var nPick = Object.keys(L).length;
+  var ft = '<div class="bct-sf"><div class="bct-sq"><button onclick="bctPickAll(\'lost\')">🔴🟠 없어짐 · 줄어듦만</button><button onclick="bctPickAll(\'all\')">☑ 전부</button><button onclick="bctPickAll(\'none\')">☐ 모두 빼기</button></div>' +
+    (nd.n ? '<button class="bct-go" onclick="bctOc(\'pick\')">💯 고른 ' + nPick + '가지로 한장 보험료 비교 <small>(한장비교 묶음 ' + nd.n + '개)</small></button>' :
+      '<p class="bct-t">☑ 고른 담보가 없습니다 — 비교할 담보를 골라 주세요.</p>') +
+    (nd.n ? bctResLine('pick', nd) : '') +
+    '<p class="bct-f">한장비교는 손보 종합(무해지) · 20년납/100세 조건 · 나이 · 성별만 보냅니다(이름 없음). 담보가 겹치는 묶음은 가장 큰 금액 하나로 봅니다. 보험료 · 보장은 심사 결과에 따릅니다.</p></div>';
+  return hh + '<div class="bct-sb">' + h + '</div>' + ft;
+}
+function bctSumOpen() {
+  if (!S.before.length) { toast('지금 보험부터 넣어 주세요', 4000); return; }
+  var box = document.getElementById('bctSum');
+  if (!box) { box = document.createElement('div'); box.id = 'bctSum'; box.className = 'noprint'; document.body.appendChild(box); box.onclick = function (e) { if (e.target === box) bctSumClose(); }; }
+  box.innerHTML = '<div class="bct-sum" role="dialog" aria-label="빠진 보장 한눈에">' + bctSumHtml() + '</div>';
+  box.style.display = 'flex'; BCT_SUM.on = true;
+}
+function bctSumPaint() { var box = document.getElementById('bctSum'); if (!box || !BCT_SUM.on) return; var sc = box.querySelector('.bct-sb'), y = sc ? sc.scrollTop : 0; box.firstChild.innerHTML = bctSumHtml(); sc = box.querySelector('.bct-sb'); if (sc) sc.scrollTop = y; }
+function bctSumClose() { var box = document.getElementById('bctSum'); if (box) box.style.display = 'none'; BCT_SUM.on = false; }
+var BCT_SUM = { on: false };
+document.addEventListener('keydown', function (e) { if (BCT_SUM.on && (e.key === 'Escape' || e.key === 'Esc')) bctSumClose(); });
 
 function bctPick(X, sts) { var o = {}; X.ks.forEach(function (k) { if (sts.indexOf(bctState(k, X.C)) >= 0) o[k] = X.keys[k]; }); return o; }
 
@@ -141,6 +224,7 @@ function bctWho() {
 }
 function bctLostOf(scope) {
   if (scope === 'all') return bctAll().keys;
+  if (scope === 'pick') { var X = bctAll(), pk = bctPickOf(X), o = {}; X.ks.forEach(function (k) { if (pk[k]) o[k] = X.keys[k]; }); return o; }
   var p = S.before.filter(function (x, i) { return (x.id || ('b' + i)) === scope; })[0];
   return p ? bctPolLost(p) : {};
 }
@@ -196,7 +280,7 @@ function bctResLine(scope, nd) {
   var old = r.sig !== nd.sig;
   if (r.none) return h + '<div class="bct-res' + (old ? ' old' : '') + '"><p>💰 ' + when + ' 한장비교: ' + esc(r.none) + '</p></div>';
   var b = r.A && r.A.best;
-  var X = scope === 'all' ? bctAll() : null, sv = X ? X.save : null;
+  var X = (scope === 'all' || scope === 'pick') ? bctAll() : null, sv = X ? X.save : null;
   if (scope !== 'all') { var p = S.before.filter(function (x, i) { return (x.id || ('b' + i)) === scope; })[0]; if (p) { var pc = payCalc(p, 'before'); sv = pc.done ? 0 : pc.prem; } }
   var cmp = '';
   if (b && b.t && sv !== null) {
@@ -209,7 +293,7 @@ function bctResLine(scope, nd) {
     '<p>💰 같은 담보 · 월 보험료 최저 <b>' + (b && b.t ? b.t.toLocaleString() + '원' : '—') + '</b>' + (b && b.co ? ' (' + esc(b.co) + ')' : '') + (r.n ? ' · ' + r.n + '곳 중' : '') + '</p>' + cmp +
     '<p class="bct-f">' + when + ' 저장 · ' + esc(r.pt || '종합(무해지) · 20년/100세') + ' · 회사 한장비교 <b>단순 보험료 · 설계사용(고객 제시 불가)</b> · 최종 금액은 회사 설계 시스템에서 · 보험료 · 보장은 <b>심사 결과에 따릅니다</b></p></div>';
 }
-function bctRepaint() { try { if (typeof render === 'function') render(); } catch (e) {} }
+function bctRepaint() { try { if (typeof render === 'function') render(); } catch (e) {} bctSumPaint(); }
 
 (function () {
   var st = document.createElement('style'); st.id = 'bctCss'; st.textContent = [
@@ -236,6 +320,26 @@ function bctRepaint() { try { if (typeof render === 'function') render(); } catc
     '.bct-vs{display:flex;align-items:center;gap:8px;margin:8px 0}.bct-vs div{flex:1;background:#fff;border-radius:8px;padding:8px;text-align:center}',
     '.bct-vs span{display:block;font-size:12px;color:#6B7684}.bct-vs b{font-size:16px}.bct-vs i{font-style:normal;color:#8B95A1;font-weight:800}',
     '.bct-f{font-size:11.5px;color:#6B7684;line-height:1.5}',
-    '@media print{.bct-go{display:none}}'
+    '#bctSum{position:fixed;inset:0;z-index:9500;background:rgba(17,24,39,.55);display:none;align-items:center;justify-content:center;padding:16px}',
+    '.bct-sum{background:#fff;border-radius:16px;width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}',
+    '.bct-sh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #EEF0F3}.bct-sh b{font-size:18px}.bct-sh span{flex:1;font-size:12.5px;color:#6B7684}',
+    '.bct-sx{border:0;background:#F2F4F6;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}',
+    '.bct-sb{overflow:auto;padding:12px 16px;flex:1}',
+    '.bct-sk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}.bct-sk div{background:#F7F8FA;border-radius:10px;padding:8px;text-align:center}',
+    '.bct-sk span{display:block;font-size:11.5px;color:#6B7684}.bct-sk b{font-size:16px}.bct-sk .x b{color:#E03131}.bct-sk .h b{color:#E8590C}.bct-sk .o b{color:#2F9E44}',
+    '.bct-sp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.bct-sp span{font-size:13px;padding:5px 9px;border-radius:8px;background:#FFF5F5;border:1px solid #F5C2C2}',
+    '.bct-sp span.endo{background:#FFF9EF;border-color:#F0CF97}.bct-sp em{font-style:normal;font-weight:800;margin-right:5px;color:#C92A2A}.bct-sp .endo em{color:#B45309}.bct-sp i{font-style:normal;color:#6B7684}',
+    '.bct-sg{margin-top:10px}.bct-sg h4{margin:0 0 5px;font-size:14px}.bct-sg h4 small{color:#8B95A1;font-weight:600}',
+    '.bct-sr{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 64px;align-items:center;gap:8px;padding:8px 10px;border:1px solid #E5E8EB;border-radius:10px;margin-bottom:5px;cursor:pointer;background:#fff}',
+    '.bct-sr.on{background:#F3F8FF;border-color:#A9C7F5}.bct-sr.nm{cursor:default;background:#FAFBFC}',
+    '.bct-sr input{width:20px;height:20px;margin:0}.bct-nb{text-align:center;color:#ADB5BD}',
+    '.bct-sr .n b{display:block;font-size:14px}.bct-sr small{display:block;font-size:11.5px;color:#8B95A1;font-weight:600}.bct-sr .v b{font-size:13.5px}',
+    '.bct-sr .s em{font-style:normal;font-size:12px;font-weight:800;color:#fff;padding:3px 7px;border-radius:6px}.bct-sr.x .s em{background:#E03131}.bct-sr.h .s em{background:#E8590C}.bct-sr.o .s em{background:#2F9E44}',
+    '.bct-sf{border-top:1px solid #EEF0F3;padding:10px 16px 12px;background:#FBFCFD;max-height:45vh;overflow:auto}',
+    '.bct-sq{display:flex;gap:6px;flex-wrap:wrap}.bct-sq button{border:1px solid #D9DDE2;background:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-size:12.5px;font-weight:700;cursor:pointer}',
+    '.bct-go small{font-weight:600;opacity:.85}',
+    '.bct-all{width:100%;min-height:44px;margin:0 0 8px;border-radius:10px;border:1px solid #1B64DA;background:#fff;color:#1B64DA;font-weight:800;font-size:14px;cursor:pointer}',
+    '@media (max-width:720px){.bct-sh span{display:none}.bct-sk{grid-template-columns:repeat(3,minmax(0,1fr))}.bct-sr{grid-template-columns:24px minmax(0,1fr) auto;row-gap:2px}.bct-sr .v{grid-column:2/4;display:flex;gap:6px;align-items:baseline}.bct-sr .v small{display:inline}.bct-sr .s{grid-column:3;grid-row:1}#bctSum{padding:0}.bct-sum{max-height:100vh;height:100%;border-radius:0}}',
+    '@media print{.bct-go,.bct-all,#bctSum{display:none}}'
   ].join('\n'); document.head.appendChild(st);
 })();
