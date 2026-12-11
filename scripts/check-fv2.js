@@ -43,8 +43,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     const row = id => { const i = document.getElementById(id), l = i.parentElement.querySelector('label'); const a = i.getBoundingClientRect(), c = l.getBoundingClientRect();
       return Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2) < 14 && a.left > c.left; };
     const grps = [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getBoundingClientRect());
-    /* 판 X753 — 함께 서는 칸(.fst-sub)은 일부러 접혀 있습니다. 판 X754 부터 보여 주기 단추는 접는 판 없이 메뉴 안에 섭니다 — 그것까지 셉니다 */
-    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub), .top-tab-grid .fst-act')];
+    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab, .top-tab-grid .fst-act')];
     const on = document.querySelector('.top-tab-grid .report-tab.on').closest('.fst-grp');
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');
     const ch = document.querySelector('.tab-pane.on .fst-say .tz-char');
@@ -58,7 +57,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
   is(r.rows, '왼쪽 숫자 칸 — 이름과 숫자가 한 줄(이름 왼쪽 · 숫자 오른쪽)');
   is(r.title === '홍길동님 재무설계', '머리가 누구의 재무설계인지 말한다 — 「' + r.title + '」');
   is(r.four, '네 단계가 차례대로 넷(위 띠에 나란히 · 또는 왼쪽 목차에 위에서 아래로 — 판 X706)');
-  is(r.n >= 9 && r.hidden === 0, `지도 칸 ${r.n}개가 전부 보인다(숨긴 칸 ${r.hidden})`);
+  is(r.n >= 12 && r.hidden === 0, `지도 칸 ${r.n}개가 전부 보인다(숨긴 칸 ${r.hidden})`);
   is(r.onBg === 'rgb(14, 35, 64)' || r.onRow === 'rgb(232, 243, 255)', '지금 칸이 눈에 띈다 — 단계 남색(A) ' + r.onBg + ' · 또는 칸 옅은 파랑(토스 · 판 X706) ' + r.onRow);
   is(r.sayPx >= 24, `결론 한 줄 글자 ${r.sayPx}px (24 이상)`);
   is(r.char === 'none', '결론 줄에 캐릭터 그림이 없다');

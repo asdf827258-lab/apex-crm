@@ -243,7 +243,7 @@ srv.listen(PORT, async () => {
   });
   is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
 
-  head('[8-7] 🧰 메뉴 — 자주 쓰는 여섯 + 「더 보기」 (판 X795 → X815 · 2026-12-11 「메뉴가 너무 복잡해 !」)');
+  head('[8-7] 🧰 메뉴 — 자주 쓰는 여섯 + 「더 보기」 (판 X795 → X818 · 2026-12-11 「메뉴가 너무 복잡해 !」)');
   /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 처음부터 스무 가지를 다 펼치거나 · 앞 여섯을 뒤 묶음에 또 세우면 아래 줄이 웁니다 */
   const pl = await mk({ width: 1280, height: 800 });
   const m1 = await pl.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);

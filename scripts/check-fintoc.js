@@ -8,9 +8,9 @@
          글자로 쓰는 토큰이 흰 바탕과 회색 바탕 모두 4.5 이상
      [2] 목차 (1440) — 메뉴가 왼쪽 숫자 옆 한 기둥(고정 · 화면 높이) · 칸이 전부 그 기둥 안에 보이고 44px 이상 ·
          본문이 기둥과 안 겹친다 · 지금 칸은 옅은 파랑 바탕 · 바탕 회색(#F2F4F6) · 카드 흰 바탕 둥근 24 · 영어 머리(card-tag) 없음
-     [3] 폰 (390) — 메뉴 접기(tbm-shut)가 목차 모양 규칙에 지지 않는다(★ 처음 만들 때 실제로 졌습니다 — 접어도 열네 줄이 다 펴져 있었음) ·
+     [3] 폰 (390) — 판 X816 부터 메뉴는 접히지 않는다(예전에 접어 둔 기억이 있어도 선다) ·
          펴면 목록이 선다 · 옆으로 넘치지 않는다
-     [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
+     [4] 빈 계산기 — 숫자가 없어도 메뉴(목차)가 선다 (판 X815 · 사장님 말씀 2026-12-10 「어디에 있는지 하나도 안보이잖아」 · check-finmenu 와 같은 자리)
      [5] 📽 내 발표 자료 (판 X727 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
          누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
      [6] 📊 종합 대시보드 (판 X728 · 「대쉬보드도 조금더 보기쉽게」) — 읽는 차례 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 ·
@@ -60,9 +60,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    /* 판 X753 — 함께 서는 칸(.fst-sub)은 접혀 있습니다(「페이지가 너무 많아서 함축시켜」). 판 X754 부터 보여 주기 단추(▶ N장 · 내 발표 자료)는
-       접는 판 없이 메뉴 안에 섭니다(「발표덱을 없애고 메뉴에 녹여내줘」) — 그것까지 다 보여야 합니다 */
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-sub), .fst-act'));
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
@@ -74,7 +72,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
       tagShown: !!(tag && tag.offsetParent) };
   });
   is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
-  is(d.n >= 10 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
+  is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
   is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
   is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
   is(d.bodyBg === 'rgb(242, 244, 246)', `바탕 토스 회색 — ${d.bodyBg}`);
@@ -86,37 +84,36 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   p = await open({ width: 390, height: 844 }, true, () => { try { localStorage.setItem('apex_fin_tbm_v1', '1'); } catch (e) {} });
   const ph = await p.evaluate(() => ({ shut: document.body.classList.contains('tbm-shut'),
     g: getComputedStyle(document.querySelector('.top-tab-grid')).display, sw: document.documentElement.scrollWidth }));
-  is(ph.shut && ph.g === 'none', `접힌 메뉴는 정말 접힌다 — tbm-shut ${ph.shut} · display ${ph.g}`);
+  /* 판 X816 — 예전엔 「접힌 메뉴는 정말 접힌다」 를 쟀습니다. 사장님 말씀(2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록」
+     부터는 <b>예전에 접어 두신 폰(apex_fin_tbm_v1=1)에서도</b> 메뉴가 서야 합니다 — 접어 둔 기억이 메뉴를 감추면 안 됩니다 */
+  is(!ph.shut && ph.g !== 'none', `예전에 접어 두신 폰에서도 메뉴가 선다(판 X816) — tbm-shut ${ph.shut} · display ${ph.g}`);
   is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
   await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
-  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-sub)'));
+  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
     return { g: getComputedStyle(document.querySelector('.top-tab-grid')).display, vis: t.filter(x => x.offsetParent && x.getBoundingClientRect().height >= 44).length, n: t.length }; });
-  is(op.g !== 'none' && op.vis === op.n && op.n >= 7, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
+  is(op.g !== 'none' && op.vis === op.n && op.n >= 11, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
   await p.close();
 
   console.log('[4] 빈 계산기');
   p = await open({ width: 1440, height: 900 }, false);
   const em = await p.evaluate(() => ({ e: document.body.classList.contains('fin-empty'), g: getComputedStyle(document.querySelector('.top-tab-grid')).display }));
-  is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
+  is(em.e && em.g !== 'none', `숫자가 없어도 메뉴가 선다(판 X815) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
-  console.log('[5] 📽 내 발표 자료 (판 X727 「그 안에 내가 만든 발표덱은!?」 → 판 X754 「발표덱을 없애고 메뉴에 녹여내줘」)');
+  console.log('[5] 📽 내 발표 자료 (판 X727 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
   p = await open({ width: 1440, height: 900 }, true);
   const md = await p.evaluate(() => {
-    const T = window.APEX_TRACK, want = T ? T.keys() : [], OF = window.APEX_TRACK_OF || {};
-    const bs = [].slice.call(document.querySelectorAll('.report-topbar .top-tab-grid .fst-deck'));
-    /* 그 트랙을 쓰는 칸(APEX_TRACK_OF → 머리 칸) 바로 밑에 섰나 — 위에 있는 가장 가까운 칸이 그 칸인가 · 표에 없는 트랙은 ₩연금 칸 밑 */
-    const home = k => { for (const t in OF) if (OF[t] === k) return finHeadOf(t); for (const t in OF) if (OF[t] === 'w') return finHeadOf(t); return 'pension'; };
-    const above = b => { let e = b.closest('.fst-pills'); e = e && e.previousElementSibling; while (e && !e.classList.contains('report-tab')) e = e.previousElementSibling; return e ? finTabKey(e) : ''; };
-    const miss = bs.filter(b => above(b) !== home(b.getAttribute('data-tk'))).map(b => b.getAttribute('data-tk') + '→' + above(b));
-    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).sort().join(','), wantS: want.slice().sort().join(','),
+    const T = window.APEX_TRACK, want = T ? T.keys() : [];
+    const bs = [].slice.call(document.querySelectorAll('.report-topbar .fst-my .fst-deck'));
+    const s1 = document.querySelector('.report-topbar .fst-grp'), my = document.querySelector('.report-topbar .fst-my');
+    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).join(','),
       vis: bs.filter(b => b.offsetParent && b.getBoundingClientRect().height >= 44).length,
       names: bs.every(b => { const k = b.getAttribute('data-tk'), n = String(T.name[k]); return n.indexOf(b.querySelector('.fst-at').textContent) >= 0; }),
-      miss, fold: document.querySelectorAll('.top-tab-grid details, .top-tab-grid .fst-pres, .top-tab-grid .fst-my').length, grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
+      top: !!(my && s1 && (my.compareDocumentPosition(s1) & Node.DOCUMENT_POSITION_FOLLOWING)), grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
   });
-  is(md.want.length > 0 && md.got === md.wantS && md.vis === md.want.split(',').length && !md.fold, `원본 트랙 덱이 접는 판 없이 목차 안에 다 보인다 — ${md.got} (표 ${md.want})`);
+  is(md.want.length > 0 && md.got === md.want && md.vis === md.want.split(',').length, `원본 트랙 덱이 목차에 칸으로 다 선다 — ${md.got} (표 ${md.want})`);
   is(md.names, '칸 이름이 APEX_TRACK 한 곳의 이름 그대로(5번)');
-  is(!md.miss.length, '★ 저마다 <b>그 트랙을 쓰는 칸 바로 밑</b>에 선다(APEX_TRACK_OF 한 곳 · 없는 트랙은 ₩연금 칸 밑)' + (md.miss.length ? ' — 어긋남: ' + md.miss.join(', ') : ''));
+  is(md.top, '네 단계보다 위(맨 위)에 선다');
   is(md.grps === 4, `네 단계 묶음은 그대로 넷 — ${md.grps}`);
   await p.click('.fst-deck[data-tk="w"]'); await p.waitForTimeout(1200);
   const src = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
@@ -137,10 +134,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     const cards = ['#dash-metrics', '#tab-dashboard > .card:has(#dash-factcheck)', '#tab-dashboard .card:has(#cf-stack)', '#tab-dashboard .card:has(#health-score-wrap)',
       '#tab-dashboard .card:has(#expense-donut-wrap)', '#tab-dashboard .card:has(#saving-donut-wrap)'].map(R);
     let over = 0; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i], c = cards[j]; if (a && c && a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) over++; }
-    /* 판 X755 — 「종합 진단」 에서 3대 점검(생존 개월수 · 대출 부담 · 동시성)이 <b>한 번만</b> 서나 — 눈에 보이는 머리글을 셉니다 */
-    const once = [...document.querySelectorAll('.tab-pane.on *')].filter(e => e.offsetParent && e.children.length === 0 && /생존 개월수/.test(e.textContent || '')).length;
-    const full = !!(document.getElementById('factcheck-full') || {}).offsetParent;
-    return { cards, over, cut, sayR, act, once, full, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
+    return { cards, over, cut, sayR, act, vh: innerHeight, docScroll: document.scrollingElement.scrollHeight - innerHeight,
       fbHidden: !fb || fb.innerHTML.trim() !== '' || !fbc.offsetParent, ttl: !!(ttl && ttl.offsetParent),
       cols: g.length ? new Set(g.map(d => Math.round(d.getBoundingClientRect().left))).size : 0, sw: document.documentElement.scrollWidth };
   };
@@ -148,12 +142,10 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: 900 }, true);
     const db = await p.evaluate(dbRead);
     const [kpi, fc, cf, , dn] = db.cards.map(c => c ? c.t : -1);
-    /* 판 X755 — 「응 그렇게해」. 3대 점검은 함께 서는 팩트체크 쪽(할 일까지 적힌 판)에만 — 대시보드 쪽 요약 카드는 화면에서 접힙니다 */
-    is(kpi >= 0 && kpi < cf && cf < dn && fc < 0, `${w} — 읽는 차례: 숫자 넷 → 돈의 흐름 → 도넛 · 대시보드 쪽 3대 점검 카드는 안 선다 (${[kpi, cf, dn].map(Math.round).join(' · ')} · 3대 ${fc < 0 ? '접힘' : Math.round(fc)})`);
-    is(db.once === 1 && db.full, `${w} — ★ 「종합 진단」 한 화면에 3대 점검이 <b>한 번만</b> 선다(팩트체크 쪽) — 「생존 개월수」 ${db.once}번`);
+    is(kpi >= 0 && kpi < fc && fc <= cf && cf < dn, `${w} — 읽는 차례: 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 (${[kpi, fc, cf, dn].map(Math.round).join(' · ')})`);
     is(db.fbHidden, `${w} — 비어 있는 「종합 피드백」 칸을 안 세운다`);
     is(!db.ttl, `${w} — 위 띠와 같은 말을 하던 화면 제목을 또 안 적는다`);
-    if (w < 500) { is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
+    if (w < 500) { is(db.cols === 1, `폰 — 3대 점검이 한 줄에 하나씩(세로로 쌓인 좁은 세 칸 아님) — 열 ${db.cols}`); is(db.sw <= 391, `폰 — 옆으로 안 넘친다 ${db.sw}px`); }
     await p.close();
   }
 
@@ -162,12 +154,13 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     p = await open({ width: w, height: h }, true);
     const db = await p.evaluate(dbRead);
     const bottom = Math.max(...db.cards.filter(Boolean).map(c => c.b));
-    is(db.cards.filter((c, i) => i !== 1).every(Boolean), `${w}×${h} — 다섯 칸(숫자 넷 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다 (3대 점검은 팩트체크 쪽 · 판 X755)`);
+    is(db.cards.every(Boolean), `${w}×${h} — 여섯 칸(숫자 넷 · 3대 점검 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다`);
     is(bottom <= h, `${w}×${h} — <b>안 내리고</b> 다 보인다 — 마지막 칸 아래 끝 ${Math.round(bottom)}px ≤ ${h}`);
     is(db.over === 0, `${w}×${h} — 칸끼리 안 겹친다 (${db.over})`);
     const [, fc, cf, hl, ex, sv] = db.cards;
-    is(!fc && cf && hl && Math.abs(cf.t - hl.t) < 2 && cf.r <= hl.l && (hl.r - cf.l) > (hl.r - hl.l) * 1.8, `${w}×${h} — 돈의 흐름 · 건전성이 한 줄을 나눈다(왼쪽부터)`);
-    is(ex && sv && Math.abs(ex.t - sv.t) < 2 && ex.t >= cf.b, `${w}×${h} — 도넛 둘이 그 아래 한 줄`);
+    is(fc && cf && hl && Math.abs(fc.t - cf.t) < 2 && Math.abs(cf.t - hl.t) < 2 && fc.r <= cf.l && cf.r <= hl.l, `${w}×${h} — 3대 점검 · 돈의 흐름 · 건전성이 한 줄(왼쪽부터)`);
+    is(ex && sv && Math.abs(ex.t - sv.t) < 2 && ex.t >= fc.b, `${w}×${h} — 도넛 둘이 그 아래 한 줄`);
+    is(db.cut === 0, `${w}×${h} — 3대 점검의 이름 · 판정 · 까닭(숫자)이 안 잘린다 — 잘린 줄 ${db.cut}`);
     is(db.sayR && db.act && (db.sayR.r <= db.act.l || db.sayR.b <= db.act.t), `${w}×${h} — 단추 줄이 결론 글자를 안 덮는다` + (db.sayR && db.act ? ` (글자 끝 ${Math.round(db.sayR.r)} · 단추 시작 ${Math.round(db.act.l)})` : ''));
     await p.close();
   }
