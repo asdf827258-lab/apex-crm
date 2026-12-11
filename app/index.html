@@ -1605,6 +1605,8 @@ body.finance-mode #financeScreen{display:block;}
 .fin-float .ff-add{display:inline-flex;align-items:center;gap:4px;background:var(--t-card);color:var(--t-point);border:none;border-radius:var(--r-pill);font-size:var(--t6);font-weight:800;padding:8px 13px;cursor:pointer;min-height:32px;white-space:nowrap}
 .fin-float .ff-ico:hover{background:rgba(255,255,255,.2);}
 @media(max-width:880px){.fin-float{left:10px;bottom:10px;}}
+/* 판 X787 — 폰에선 🧠 📄 💬 세 단추가 화면 밖으로 밀려 「카톡 요약」 이 잘렸습니다(390px 에서 재어 봄). 좁으면 그림만 · 이름은 title 로 */
+@media(max-width:600px){.fin-float .ff-t{display:none}.fin-float .ff-add{padding:8px 11px;font-size:var(--t5)}}
 /* DB CRM 전용 화면 (재무설계와 동일한 화면전환 패턴) */
 #crmScreen{display:none;position:fixed;inset:0;z-index:300;background:#fff;}
 body.crm-mode .app{display:none;}
@@ -1650,6 +1652,12 @@ body.onecmp-mode #onecmpScreen{display:block;}
 #apexMapScreen{display:none;position:fixed;inset:0;z-index:300;background:var(--t-ind-l);}
 body.apexmap-mode .app{display:none;}
 body.apexmap-mode #apexMapScreen{display:block;}
+/* 🤖 자비스 새 판 (판 X360) — 「← 워크스페이스」 · ↺ · ↗ 는 자비스 <b>위 띠</b>(← 업무 · ↺ · ↗)로 옮겼습니다.
+   떠 있는 띠가 답의 마지막 줄을 가리던 자리입니다. 지도에 빠진 화면 알약(#amissBtn)은 그대로 둡니다 */
+body.apexmap-mode #apexMapScreen .fin-float > .ff-back:not(#amissBtn),
+body.apexmap-mode #apexMapScreen .fin-float > .ff-ico{display:none}
+/* 알약이 없으면(빠진 화면 0) 떠 있는 띠 자체를 안 세웁니다 — 빈 동그라미가 남던 자리 */
+body.apexmap-mode #apexMapScreen .fin-float:has(#amissBtn[hidden]){display:none}
 #apexMapScreen .fin-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--t-ind-l);}
 /* 🪟 <b>자비스 독</b> — 화면을 열어도 자비스가 아래 띠로 남습니다 (판 X245)
    사장님 말씀 2026-10-29 — 「집어만 주지말고 <b>원하는 내용을 여기서 표현하고
@@ -3014,14 +3022,15 @@ body.insight-mode #insightScreen{display:block;}
   <!-- allow="fullscreen" 이 있어야 안쪽 「발표 — 화면 가득」 이 진짜 전체화면으로 간다.
        없어도 설계사 도구는 치워지지만, 브라우저 주소창까지는 안 사라진다. -->
   <iframe id="baFrame" class="fin-frame" title="보장분석 전·후 만들기" allow="fullscreen"></iframe>
-  <!-- 📑 AI 리포트 · 🧠 제안서 설명자료가 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · app/ba-pd.js) -->
+  <!-- 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약이 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · X787 · app/ba-pd.js) -->
   <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 전&amp;후 만들기 안의 화면"></div>
   <div class="fin-float">
     <button class="ff-back" onclick="exitBa()">← 워크스페이스</button>
-    <!-- 🪪 판 X766 — 그분 한 장에서 들어왔을 때만 섭니다 (baBackBtn) -->
+    <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X787)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
+    <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄<span class="ff-t"> 제안서 요약</span></button>
+    <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬<span class="ff-t"> 카톡 요약</span></button>
+    <!-- 🪪 판 X822 — 그분 한 장에서 들어왔을 때만 섭니다 (baBackBtn) -->
     <button class="ff-add" id="baBackCus" onclick="baBackCus()" hidden style="display:none">← 고객 님께로</button>
-    <button class="ff-add" onclick="bapdSw('bojang')" title="보험사 보장분석 PDF 로 AI 리포트">📑 AI 리포트</button>
-    <button class="ff-add" onclick="bapdSw('bapd')" title="보장분석·제안서로 컨셉 잡고 설명자료">🧠 제안서 설명자료</button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
     <button class="ff-ico" onclick="baReload()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="baNewTab()" title="새 탭에서 열기">↗</button>
@@ -6148,7 +6157,8 @@ function renderFactFind(){
     cmFfAvgBar('ffx_','cmAvgN2')+
     cmFfHtml('','ffx_',(cur&&cur.fp)||null)+
     '<div class="btn-row" style="margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary" onclick="factSaveCard()">💾 저장</button>'+
-    '<button class="btn" style="background:var(--t-point);color:#fff" onclick="factAnalyze()">🎯 AI 니즈분석</button>'+
+    /* 판 X787 — 「🎯 AI 니즈분석」 은 🧠 윤시현의 두뇌(상담 방향) 와 같은 일이라 한 곳으로 — 이 카드를 들고 두뇌로 갑니다 */
+    '<button class="btn" style="background:var(--t-point);color:#fff" onclick="factToBrain()">🧠 두뇌로 상담 방향</button>'+
     '<button class="btn" style="background:#0F172A;color:#fff" onclick="factToCalc()">📊 계산기로 보내기</button>'+
     '<button class="btn btn-ghost" onclick="factPrint()">🖨 상담지 인쇄</button>'+
     '<button class="btn btn-ghost" onclick="factNew()">비우기</button></div>'+
@@ -6204,6 +6214,11 @@ function factReadForm(){
   o.avg=raw.__avg||[];
   o.fp=(typeof cmFfClean==='function')?cmFfClean(raw):{};
   return o;
+}
+/* 🧠 판 X787 — 상담카드 한 장을 들고 「전·후 만들기 › 윤시현의 두뇌」 로 (이름 · 연락처는 두뇌가 AI 로 안 보냄) */
+function factToBrain(){
+  if(typeof bapdFromFact!=='function'){toast('윤시현의 두뇌를 찾지 못했습니다');return;}
+  bapdFromFact(factReadForm());
 }
 /* 상담카드에서도 곧바로 계산기로 — 같은 칸이니 옮길 것이 없다 */
 function factToCalc(){
@@ -6327,7 +6342,13 @@ var CONSULT_GUIDE={
 var CONSULT_FIELDS=[{id:'name',l:'고객명',ph:'예: 홍길동'},{id:'age',l:'나이·성별',ph:'예: 45세 남'},{id:'family',l:'가족구성',ph:'예: 배우자, 자녀 2명(8·5세)',span:1},{id:'job',l:'직업·소득',ph:'예: 제조업 대표 / 월 900만원',span:1},{id:'asset',l:'보유자산',ph:'예: 아파트, 금융자산 2억, 사업체 지분',span:1},{id:'exist',l:'기존 보험·연금',ph:'예: 종신 1억, 실손, 연금저축 월 30만',span:1},{id:'budget',l:'월 납입 가능 예산',ph:'예: 40~60만원'},{id:'chealth',l:'건강상태·가족력',ph:'예: 고혈압약 복용, 부친 위암력'},{id:'goal',l:'상담 목표·관심사',ph:'예: 은퇴자금 + 상속 절세 + 자녀 보장',span:1,ta:1}];
 function consultCatChips(){return CONSULT_CATS.map(function(c){return '<button type="button" class="chip-opt" data-ccat="'+c.id+'" onclick="this.classList.toggle(\'on\')">'+c.e+' '+c.t+'</button>';}).join('');}
 function consultFields(){return CONSULT_FIELDS.map(function(f){var w=f.span?' span2':'';var inp=f.ta?'<textarea id="cf_'+f.id+'" style="width:100%;min-height:58px" placeholder="'+esc(f.ph)+'"></textarea>':'<input id="cf_'+f.id+'" type="text" style="width:100%" placeholder="'+esc(f.ph)+'"/>';return '<div class="fld'+w+'" style="display:flex;flex-direction:column;gap:5px"><label style="font-size:var(--t6);font-weight:700">'+esc(f.l)+'</label>'+inp+'</div>';}).join('');}
+/* 🧭 판 X787 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳. 예전 엔진(renderConsultOld · consultRun)은 되돌림용으로 둡니다 */
 function renderConsult(){
+ return '<div class="card" style="margin-top:14px"><div class="card-body"><div class="notice" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">'
+  +'<span style="font-size:var(--t5);line-height:1.6">🧭 <b>팩트파인딩 → 상담 방향은 이제 한 곳</b> — 「보장분석 전&amp;후 만들기 › 🧠 윤시현의 두뇌」 에서 잡습니다.</span>'
+  +'<button class="btn btn-primary" style="min-height:44px" onclick="go(\'bapd:brain\')">🧠 두뇌 열기</button></div></div></div>';
+}
+function renderConsultOld(){
  return '<div class="card" style="margin-top:14px"><div class="card-hd"><div class="card-title"><span class="ci">🎯</span>고객 컨설팅 · 팩트파인딩</div><div class="card-desc">카테고리를 고르고 고객 정보를 입력하면, 정책자금·은행·세제 솔루션과 연금·건강·사망보장 포트폴리오를 한 번에 설계합니다 (이 기기에서만 사용).</div></div><div class="card-body">'
   +'<div style="font-size:var(--t6);font-weight:700;color:var(--ink-3);margin:0 0 7px">상담 카테고리 (복수 선택)</div><div class="chips" style="margin-bottom:14px">'+consultCatChips()+'</div>'
   +'<div style="font-size:var(--t6);font-weight:700;color:var(--ink-3);margin:0 0 7px">팩트파인딩</div><div class="frm" style="grid-template-columns:1fr 1fr">'+consultFields()+'</div>'
@@ -9991,7 +10012,7 @@ function crmGuess(db){
   return null;
 }
 /* ✍ <b>이어 붙입니다</b> — 사람이 누른 그때만, 서버에 한 줄 (7번) */
-function crmLinkSet(dbId,cliId,done){
+function crmLinkSet(dbId,cliId,done,fail){
   var sb=(typeof osClient==='function')?osClient():null;
   if(!sb){ toast('서버에 연결되어 있지 않습니다'); return; }
   if(!crmLinkOn()){
@@ -10002,12 +10023,130 @@ function crmLinkSet(dbId,cliId,done){
     toast('서버 준비가 아직 남았습니다 — <b>홈 맨 위 🚀 서버 준비 SQL</b> 을 먼저 돌려 주십시오');
     return; }
   sb.from('dbs').update({client_id:cliId}).eq('id',dbId).then(function(r){
-    if(r&&r.error){ toast('이어 붙이지 못했습니다 — '+osEsc(r.error.message||'')); return; }
+    /* 판 X819 — fail 을 주면 그쪽이 말합니다(한 번에 맞추기가 끝까지 세려고) */
+    if(r&&r.error){ if(typeof fail==='function'){ fail((''+(r.error.message||'')).slice(0,80)); return; } toast('이어 붙이지 못했습니다 — '+osEsc(r.error.message||'')); return; }
     /* 손에 있는 것도 같이 고칩니다 — 다시 받아 오지 않습니다 (7번) */
     try{ var L=(typeof AR!=='undefined'&&AR.db)||[],i;
       for(i=0;i<L.length;i++)if((''+L[i].id)===(''+dbId))L[i].client_id=cliId; }catch(e){}
     if(typeof done==='function')done();
-  },function(){ toast('이어 붙이지 못했습니다'); });
+  },function(){ if(typeof fail==='function'){ fail('네트워크 오류'); return; } toast('이어 붙이지 못했습니다'); });
+}
+/* ══ 🔗 <b>고객 한 분 = DB 통합 CRM 한 줄</b> (판 X819 · crmOne*) ═══════════════
+   사장님 말씀 (2026-12-11) 「고객 등록이 DB통합CRM에 연결되어서 엄청 쉽게 되도록 하나로 …
+   고객등록 내용 정리 -> DB통합CRM 자동정리」 · 「가리지 말고 넣고」 ·
+   「기존고객 / DB통합 CRM 고객이 일치하도록 … 따로 담아두는게 아니라」.
+   ★ 표는 그대로 둘입니다(clients 를 열두 표가 가리킴 · 옮기면 끊김) — 대신 <b>늘 짝으로</b> 섭니다.
+     고객 한 분마다 dbs 한 줄이 <b>client_id 로 이어져</b> 있습니다(다리는 crmLinkOf 하나 · 판 X161).
+   ★ 이름은 <b>실명</b> — DB 통합 CRM 은 팀이 함께 보는 표라 거기엔 실명(사장님 결정), 고객 365일 쪽은 예전처럼 가린 이름 + 이 기기 실명.
+   ★ 종류는 개인 갈래(소개 · 지인 · 개척 · 개인) — db-crm.html CRM_개인출처 라 <b>배정 한도에 안 셉니다.</b>
+   ★ <b>두 줄이 안 생기게</b> — 넣기 전에 내 담당 · 아직 안 이어진 배정 줄을 서버에서 받아
+     번호가 같은 줄(딱 하나) → 없으면 실명이 꼭 같은 줄(딱 하나 · 번호가 어긋나지 않을 때)을 찾아 <b>잇기만</b> 합니다.
+   ★ 단계는 <b>미접촉</b>으로 섭니다(개인 고객 158줄이 이미 그렇게 섬) — 고객 창에서 바꿉니다. 지어내지 않습니다(계약일 등). */
+var CRM_ONE_SRC={ref:'소개',kin:'지인','new':'개척',old:'개인'};
+function crmOneSrc(k){ return CRM_ONE_SRC[k]||'개인'; }
+function crmOneDig(v){ return (''+(v||'')).replace(/[^0-9]/g,''); }
+function crmOneNm(v){ return (''+(v||'')).replace(/\s+/g,''); }
+/* 내 담당 · 아직 안 이어진 배정 줄 — 서버에서 바로 (AR.db 를 아직 안 읽었어도 두 줄이 안 생기게 · 1번) */
+function crmOneRows(cb){
+  var sb=(typeof osClient==='function')?osClient():null,me=(typeof arMyId==='function')?arMyId():null;
+  if(!sb||!me){ cb(null,'로그인 후 이용하세요'); return; }
+  /* 쪽마다 차례(id)를 박고 1,000줄씩 끝까지 — 서버가 한 번에 1,000줄에서 자릅니다(check-dbpage) */
+  var all=[],PG=1000;
+  var one=function(a){
+    sb.from('dbs').select('id,customer_name,phone,client_id').eq('assigned_to',me).is('client_id',null).order('id',{ascending:true}).range(a,a+PG-1).then(function(r){
+      if(r&&r.error){ cb(null,(''+(r.error.message||'')).slice(0,80)); return; }
+      var L=(r&&r.data)||[]; all=all.concat(L);
+      if(L.length===PG&&a<20000){ one(a+PG); return; }
+      cb(all,'');
+    },function(e){ cb(null,(e&&e.message)||'네트워크 오류'); });
+  };
+  one(0);
+}
+/* 같은 분인 줄 — 번호가 같으면(딱 한 줄) 그 줄, 아니면 실명이 꼭 같고 번호가 안 어긋나는 줄(딱 한 줄). 둘 이상이면 고르지 않습니다 */
+function crmOneFind(rows,nm,ph){
+  var d=crmOneDig(ph),n=crmOneNm(nm),P=[],N=[],i,r,rp;
+  for(i=0;i<(rows||[]).length;i++){
+    r=rows[i]; if(!r||r.client_id||r._used)continue;
+    rp=crmOneDig(r.phone);
+    if(d.length>=9&&rp===d){ P.push(r); continue; }
+    if(n&&crmOneNm(r.customer_name)===n&&!(d.length>=9&&rp.length>=9&&rp!==d))N.push(r);
+  }
+  if(P.length)return P.length===1?P[0]:null;
+  return N.length===1?N[0]:null;
+}
+/* 한 분을 DB 통합 CRM 에 — 같은 줄이 있으면 잇고(link), 없으면 한 줄 만듭니다(new). done(ok,why,how) */
+function crmOneMake(cid,nm,o,done,rows){
+  o=o||{};
+  var fin=function(ok,why,how){ if(typeof done==='function')done(!!ok,why||'',how||''); };
+  var sb=(typeof osClient==='function')?osClient():null,me=(typeof arMyId==='function')?arMyId():null;
+  nm=(''+(nm||'')).replace(/^\s+|\s+$/g,'');
+  if(!sb||!me){ fin(false,'로그인 후 이용하세요'); return; }
+  if(!cid||!nm){ fin(false,'이름이 비어 있습니다'); return; }
+  if(!crmLinkOn()){ fin(false,'서버 준비(client_id 칸)가 아직 남았습니다'); return; }
+  var go=function(L){
+    var hit=crmOneFind(L,nm,o.ph);
+    if(hit){ hit._used=1; crmLinkSet(hit.id,cid,function(){ fin(true,'','link'); },function(w){ fin(false,w,''); }); return; }
+    var src=crmOneSrc(o.src),now=new Date(),day=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+    var p={customer_name:nm,phone:o.ph||null,source:src,report_name:src,stage:'미접촉',memo:o.memo||null,
+           assigned_date:day,assigned_to:me,created_by:me,client_id:cid,updated_at:now.toISOString()};
+    sb.from('dbs').insert(p).select('id').then(function(r){
+      if(r&&r.error){ fin(false,(''+(r.error.message||'')).slice(0,80),''); return; }
+      fin(true,'','new');
+    },function(e){ fin(false,(e&&e.message)||'네트워크 오류',''); });
+  };
+  if(rows){ go(rows); return; }
+  crmOneRows(function(L,why){ if(!L){ fin(false,why,''); return; } go(L); });
+}
+/* 🧮 아직 DB 통합 CRM 에 없는 <b>내 고객</b> — 모르면 null(명단 · 배정 줄을 아직 안 읽음 · 1번) */
+function crmOneTodo(){
+  var me=(typeof arMyId==='function')?arMyId():null;
+  if(!me||!crmLinkOn()||typeof AR==='undefined'||!AR.loaded||!AR.db||!OSC.list)return null;
+  var has={},i,c,out={go:[],noReal:0};
+  for(i=0;i<AR.db.length;i++)if(AR.db[i]&&AR.db[i].client_id)has[''+AR.db[i].client_id]=1;
+  for(i=0;i<OSC.list.length;i++){
+    c=OSC.list[i]; if(!c||!c.id||has[''+c.id])continue;
+    if((c.advisor_id||'')!==me)continue;
+    var real=(typeof cmRealOf==='function')?cmRealOf(c.id):'';
+    if(!real){ out.noReal++; continue; }
+    var m=(typeof cmOf==='function')?cmOf(c.id):null;
+    out.go.push({id:c.id,nm:real,ph:c.phone||((typeof CM_BASE!=='undefined'&&CM_BASE[c.id]&&CM_BASE[c.id].ph)||''),src:(m&&m.src)||''});
+  }
+  return out;
+}
+var CRM_ONE={busy:false};
+/* 고객 목록 맨 위 한 띠 — 다 맞으면 <b>안 섭니다</b> */
+function crmOneBand(){
+  var T0=crmOneTodo(); if(!T0)return '';
+  if(CRM_ONE.busy)return '<div class="crm1b"><b>🔗 DB 통합 CRM 과 맞추는 중…</b></div>';
+  if(!T0.go.length&&!T0.noReal)return '';
+  return '<div class="crm1b">'+(T0.go.length?('<b>🔗 DB 통합 CRM 에 아직 없는 내 고객 '+T0.go.length+'분</b>'+
+      '<span>같은 분(번호·실명)이 있으면 잇고, 없으면 실명으로 한 줄씩 올립니다 · 배정 한도에 안 셉니다</span>'+
+      '<button type="button" onclick="crmOneAll()">한 번에 맞추기</button>'):'')+
+    (T0.noReal?('<span>'+T0.noReal+'분은 이 기기에 실명이 없어 못 올립니다 — 실명을 아는 기기에서 눌러 주세요</span>'):'')+'</div>';
+}
+function crmOneAll(){
+  var T0=crmOneTodo(); if(!T0||!T0.go.length||CRM_ONE.busy)return;
+  if(!window.confirm(T0.go.length+'분을 DB 통합 CRM 에 맞춥니다.\n같은 분이 있으면 잇기만 하고, 없으면 실명으로 한 줄씩 올립니다(단계 미접촉 · 팀이 같이 봄 · 배정 한도 안 셈).\n진행할까요?'))return;
+  CRM_ONE.busy=true; try{ osRenderList(); }catch(e0){}
+  crmOneRows(function(L,why){
+    if(!L){ CRM_ONE.busy=false; toast('맞추지 못했습니다 — '+why,6000); try{ osRenderList(); }catch(e1){} return; }
+    var i=0,nl=0,nn=0,bad=[];
+    var next=function(){
+      if(i>=T0.go.length){
+        CRM_ONE.busy=false;
+        toast('DB 통합 CRM 과 맞췄습니다 — 이어 붙임 '+nl+' · 새로 올림 '+nn+(bad.length?(' · 못 함 '+bad.length+' ('+bad[0]+')'):''),8000);
+        try{ if(typeof arLoad==='function')arLoad(true); }catch(e2){}
+        try{ osLoadClients(); }catch(e3){}
+        return;
+      }
+      var x=T0.go[i++];
+      crmOneMake(x.id,x.nm,{ph:x.ph,src:x.src},function(ok,w,how){
+        if(!ok)bad.push(w||'?'); else if(how==='link')nl++; else nn++;
+        next();
+      },L);
+    };
+    next();
+  });
 }
 function arRecoCalc(dbs,calls,clients){
   /* ⚠ <b>가려진 이름 견주기를 걷었습니다</b> (2026-10-09 · 판 X82).
@@ -14565,7 +14704,7 @@ function olToMine(dbId){
     crmLinkSet(dbId,id,function(){
       toast((msk||osMaskName(name))+' 님을 내 고객으로 옮겼습니다 — 줄은 하나입니다');
       try{ osLoadClients(); }catch(e2){}
-      /* 🪪 판 X766 — ★ <b>옮겼으면 그분 한 장을 엽니다.</b> 사장님 말씀
+      /* 🪪 판 X822 — ★ <b>옮겼으면 그분 한 장을 엽니다.</b> 사장님 말씀
          「고객 이 칸에서 <b>한번에 다 해결</b>되도록 … 안 된다면 db crm 들어가서
          <b>하나로 된 고객창</b>을 띄울 수 있도록」. 여태는 쪽지만 뜨고 얇은 창에
          그대로 남아, 네 탭(정보 · 보장 · 서류)을 보려면 <b>명단으로 나가 다시
@@ -16025,8 +16164,13 @@ var TABS=[
    /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
       목록에서는 숨기고(hide) 이름을 「전&후 만들기 · AI 리포트」 로 바꿉니다. go('bojang')·주소·찾기·단계 칩은
       그대로 열립니다 — 세 화면 머리에 같은 전환 띠(🔀 전·후 · 📑 AI 리포트 · 🧠 설명자료)가 섭니다(app/ba-pd.js). */
+   /* 🧹 판 X787 — 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
+      … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」.
+      보장분석은 「🔀 전&후 만들기」 한 줄 — 그 안 위 띠에 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 (app/ba-pd.js).
+      AI 리포트 · AI 제안서 생성 · 제안서 카톡설명 · 한장 보험료 비교 · 치료비 지급지도 · 8통장 진단지도는 목록에서 걷었고(hide),
+      옛 이름으로 불러도 go() 맨 앞의 TAB_MOVED 한 표가 새 자리로 보냅니다. 코드는 남겨 두어 언제든 되돌립니다(사장님이 고르신 방식). */
    {id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true,ak:'보장분석'},
-   {id:'bapd',tk:'보장분석',icon:'🧠',title:'전&후 만들기 · 제안서 설명자료',cnt:'',hide:true,ak:'보장분석 제안서 설명자료 컨셉 연금 비과세 윤시현'},
+   {id:'bapd',tk:'보장분석',icon:'🧠',title:'전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약',cnt:'',hide:true,ak:'보장분석 윤시현의 두뇌 팩트파인딩 상담 방향 제안서 요약 설명자료 카톡 요약 컨셉 연금 비과세'},
    /* 비포&애프터는 <b>목록에서만</b> 숨긴다 — 전·후 비교를 메뉴에서 두 곳이
       묻지 않게. 들어가는 길은 고객 365일 → 고객 → 풀리포트의 「🔄 빠른
       비포&애프터」. hide 를 달면 목록에는 안 서지만 🔎 메뉴 찾기·음성·
@@ -16037,12 +16181,12 @@ var TABS=[
       증권 분석 칸에 서 있다고 남의 권한을 쓰면 못 여는 사람에게 단추만 보인다. */
    {id:'frmake',icon:'🔀',title:'보장분석 전&후 만들기',cnt:'',ak:'고객'},
    {id:'compare',icon:'📊',title:'제안서 비교',cnt:'',ak:'보장분석'},
-   {id:'onecmp',tk:'보험료 비교 담보 설계 한장 보험사',icon:'💯',title:'한장 보험료 비교',cnt:'',ak:'보험료 비교 담보 설계 한장 보험사 견적 33개 제휴'},
-   {id:'ai_prop',icon:'🧾',title:'AI 제안서 생성',cnt:'',ak:'보장분석'},
-   {id:'katalk',icon:'💬',title:'제안서 카톡설명',cnt:'',ak:'보장분석'},
+   {id:'onecmp',tk:'보험료 비교 담보 설계 한장 보험사',icon:'💯',title:'한장 보험료 비교',cnt:'',hide:true,ak:'보험료 비교 담보 설계 한장 보험사 견적 33개 제휴'},
+   {id:'ai_prop',icon:'🧾',title:'AI 제안서 생성',cnt:'',hide:true,ak:'보장분석'},
+   {id:'katalk',icon:'💬',title:'제안서 카톡설명',cnt:'',hide:true,ak:'보장분석'},
    {id:'interpret',icon:'🧠',title:'보험 해석',cnt:'',ak:'보험 해석'},
-   {id:'treatpay',tk:'보장분석',icon:'💉',title:'치료비 지급지도',cnt:'',ak:'보장분석 암 뇌 심장 진단금 얼마 나오나'},
-   {id:'wallets',tk:'8통장 지도',icon:'🗺️',title:'8통장 진단지도',cnt:'8',ak:'8통장 지도 빈 공백 진단 보장분석'}
+   {id:'treatpay',tk:'보장분석',icon:'💉',title:'치료비 지급지도',cnt:'',hide:true,ak:'보장분석 암 뇌 심장 진단금 얼마 나오나'},
+   {id:'wallets',tk:'8통장 지도',icon:'🗺️',title:'8통장 진단지도',cnt:'8',hide:true,ak:'8통장 지도 빈 공백 진단 보장분석'}
  ]},
  {group:'상담 도구',items:[
    /* 🧭 <b>상품전략기</b> — 2026-11-05 (판 X350) · 사장님 말씀 「메뉴에 따로 상품전략기 어때」.
@@ -18096,7 +18240,8 @@ function hmSumHtml(){
          두 줄이 되면 줄 키가 95 → 139px 로 뜁니다(재어 보았습니다). 「갈래가
          펼쳐집니다」 는 눌러 보시면 바로 아는 말이라 뺐습니다 — <b>가는 길은
          그대로</b>입니다 (6번).                                          */
-      '<span class="hm2-s">물으면 길 안내</span>'+
+      /* 판 X360 — 자비스가 길이 아니라 <b>답</b>을 내놓게 된 뒤(판 X270)에도 「물으면 길 안내」 였습니다. 한 줄 그대로 */
+      '<span class="hm2-s">물으면 바로 답</span>'+
     /* 📅 <b>캘린더는 여기 안 섭니다</b> (판 X439) — 판 X434 에서 이 자리에
        새 칸을 세웠더니 <b>홈에 「이번 주」 가 둘</b>이 되었습니다(옛 것은
        hmStack 안 #hmWkHost · y869, 제 것 y1,153). 5번이 「버그가 가장 많이
@@ -22235,17 +22380,33 @@ function csBarPaint(tab){
     if(tries<16)setTimeout(put,500);              /* 8초까지 지켜봅니다 */
   })();
 }
+/* 🧹 판 X787 — 걷은 보장분석 칸은 새 자리로. 표는 TAB_MOVED 한 곳(app/ba-pd.js) · 🧠 · 📄 · 💬(bapd)는 늘 전·후 만들기 <b>안에서</b> 엽니다.
+   go._mv — 안에서 다시 go 를 부를 때 또 돌려보내지 않게(돌고 돌지 않게) · 점검이 옛 화면을 그대로 열 때도 씁니다.
+   ⚠ go() 머리에 풀어 쓰지 말 것 — check-stay 는 주소 적는 줄이 go() 앞 3,000글자 안에 있어야 합니다(여유가 몇십 자뿐).
+   돌려주는 값: 그 칸 그대로 · 0 = 여기서 다 열었음(go 는 return) · 그 밖 = 옮겨 갈 칸 */
+function goMoved(tab){
+  var mv=/^bapd(:|$)/.test(String(tab))?String(tab):((typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[tab]:'');
+  if(!mv||go._mv)return tab;
+  if(/^bapd/.test(mv)&&typeof baSubOpen==='function'){
+    go._mv=1;
+    try{go('frmake');if(typeof osTabAllowed!=='function'||osTabAllowed('frmake'))baSubOpen(mv);}   /* 전·후 만들기가 잠긴 분에겐 잠금 화면만 */
+    finally{go._mv=0;}
+    return 0;
+  }
+  return mv;
+}
 function go(tab){
-  crmSoloEnd();
-  /* 홈으로 돌아오면 <b>돌아가는 띠</b>는 제 할 일을 다 했다. 메뉴로 돌아오셔도
+  tab=goMoved(tab);if(tab===0)return;
+  crmSoloEnd();cusOverEnd();
+  /* 홈으로 돌아오면 돌아가는 띠는 제 할 일을 다 했다. 메뉴로 돌아오셔도
      사라져야 한다 — 「← 홈」 을 누르셨을 때만 지우면, 메뉴로 오신 뒤에도
-     띠가 남아 <b>안 끝난 일이 있는 것처럼</b> 보인다. */
+     띠가 남아 안 끝난 일이 있는 것처럼 보인다. */
   try{ if(tab==='home'&&typeof hmBackHide==='function')hmBackHide(); }catch(e){}
-  /* 위 띠(⭐ 즐겨찾기)는 <b>늘 그대로</b> 있다 — 접거나 펴지 않는다.
+  /* 위 띠(⭐ 즐겨찾기)는 늘 그대로 있다 — 접거나 펴지 않는다.
      고른 칸이 어디인지는 navMark 가 그 띠 안에서 표시해 준다.
      서랍(세로 메뉴)은 화면을 통째로 덮으므로 그대로 닫는다. */
   try{ if(typeof tnPaint==='function')tnPaint(); }catch(e){}
-  /* 덮개는 <b>화면을 넘어가지 않는다</b> — 한 화면에서 열린 것이 다음
+  /* 덮개는 화면을 넘어가지 않는다 — 한 화면에서 열린 것이 다음
      화면을 덮고 있으면 앱이 멈춘 것처럼 보인다. */
   try{ if(typeof objClose==='function')objClose(); }catch(e){}
   try{ if(typeof crqClose==='function')crqClose(); }catch(e){}
@@ -22253,19 +22414,19 @@ function go(tab){
     var _sb=$('sidebar'),_sc=$('scrim');
     if(_sb&&_sb.classList.contains('open')){_sb.classList.remove('open');if(_sc)_sc.classList.remove('on');}
   }catch(e){}
-  /* ── 「지금 어디」를 <b>여기 한 곳에서</b> 적는다 (CLAUDE.md 5번) ────
+  /* ── 「지금 어디」를 여기 한 곳에서 적는다 (CLAUDE.md 5번) ────
      아래에 갈래별 빠른 return 이 여럿이다 — 막힌 화면·계산기·CRM·지도·
      한장비교·미끼레이더·과실비교·미끼화법. 그 갈래들은 navMark 만 부르고
-     <b>lastTab 을 안 적고 있었다.</b> 그래서 「지금 어느 화면인가」의 답이
+     lastTab 을 안 적고 있었다. 그래서 「지금 어느 화면인가」의 답이
      두 벌이 되어 서로 어긋났고, currentTab() 이 옛 화면을 답했다.
 
-     <b>「지금 어디」와 「그 전에 어디」는 다른 것이다.</b> 전체화면에서
-     「나가기」 는 <b>그 전 화면</b>으로 돌아가야 한다. 예전에는 이 갈래들이
+     「지금 어디」와 「그 전에 어디」는 다른 것이다. 전체화면에서
+     「나가기」 는 그 전 화면으로 돌아가야 한다. 예전에는 이 갈래들이
      lastTab 을 안 적었기 때문에 그 값이 우연히 「그 전 화면」 노릇을 해서
      나가기가 됐다 — 제대로 적기 시작하자 나가기가 제자리로 돌았다.
      하나로 두 가지를 시키면 둘 다 틀린다. 둘로 나눠 적는다.
 
-     설정·출발 점검은 <b>막히면 옮기지 않고</b> 그 자리에서 돌아간다 —
+     설정·출발 점검은 막히면 옮기지 않고 그 자리에서 돌아간다 —
      그 둘만 이 줄 앞에서 빠져나간다. */
   var _ok=(typeof osTabAllowed!=='function')||osTabAllowed(tab);
   if(!_ok&&(tab==='settings'||tab==='ready')){
@@ -22602,13 +22763,14 @@ function mountFinance(){
   var f=$('finFrame');if(!f||f._mounted)return;
   /* 파일로 물린다. iframe 문서 위치가 app/finance.html 이라 상대경로(상담자료/…)는 그대로 맞는다. */
   f.removeAttribute('srcdoc');
-  /* 판 X700 — 사장님 말씀 (2026-12-03) 「새 계산기는 기본으로해줘」. 앱에서 열면 새 계산기가 첫 화면입니다(start=nc).
-     옛 계산기는 그 아래에 그대로 있고, 넘기는 값(apexFinLoad)도 그대로 받습니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
-  f.setAttribute('src',FIN_URL+'?start=nc');f._mounted=true;
+  /* 판 X815 — 사장님 말씀 (2026-12-10) 「내가 만든 메뉴들 하나도 안 보이고 … 목차나 메뉴는 그대로여야 하는데 어디에 있는지 하나도 안보이잖아」.
+     판 X700 에서 앱이 새 계산기(start=nc)를 화면 가득 먼저 띄워 사장님 메뉴가 그 뒤에 숨었습니다. 이제 메뉴가 첫 화면이고,
+     새 계산기는 목차 맨 위 「🆕 새 계산기」 단추로 엽니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
+  f.setAttribute('src',FIN_URL);f._mounted=true;
 }
 function reloadFinance(){var f=$('finFrame');if(f){f._mounted=false;f.removeAttribute('src');f.removeAttribute('srcdoc');mountFinance();toast('재무설계 계산기 새로고침');}}
 function openFinanceNewTab(){
-  var w=window.open(FIN_URL+'?start=nc','_blank');   /* 판 X700 — 새 창도 새 계산기가 먼저 */
+  var w=window.open(FIN_URL,'_blank');   /* 판 X815 — 새 창도 사장님 메뉴가 먼저 */
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
 }
 
@@ -22639,11 +22801,19 @@ function exitBa(){
      「그 전 화면」 으로 보냈다가 자비스↔CRM 을 오가면 홈에 못 닿았습니다.
      ⚠ 2026-12-07 에 이 줄을 그분에게로 돌리려다 멈췄습니다 — <b>오늘 말씀으로
        지난 말씀을 덮지 않습니다</b> (1번). 그분에게로 가는 길은 <b>단추를
-       하나 더</b> 세워서 냈습니다(baBackCus · 판 X766). */
+       하나 더</b> 세워서 냈습니다(baBackCus · 판 X822). */
   BA.back='';
   go('home');
 }
-/* 🪪 판 X766 — ★★ <b>그분께로 돌아가는 길</b>(사장님 말씀 2026-12-07 「고객 이
+/* 판 X807 — 전·후 만들기 안 🧰 메뉴에서 본 앱의 다른 화면(📸 비대면 상담자료 …)으로 갈 때.
+   틀(baFrame)은 그대로 두므로 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 */
+function baGoOut(tab){
+  if(typeof baSubClose==='function')baSubClose();
+  var sc=$('baScreen'); if(sc)sc.classList.remove('on');
+  go(tab);
+  toast('「보장분석 전·후 만들기」 로 돌아오시면 적어 두신 그대로 있습니다',3500);
+}
+/* 🪪 판 X822 — ★★ <b>그분께로 돌아가는 길</b>(사장님 말씀 2026-12-07 「고객 이
    칸에서 <b>한번에 다 해결</b>되도록」). 고객 한 장에서 「📝 보장분석
    자료만들기」 로 들어오셨을 때만 섭니다 — 메뉴로 바로 오셨으면 돌아갈
    자리가 없어 <b>단추도 안 섭니다</b>(없는 길을 세우지 않습니다 · 1번).
@@ -22670,7 +22840,7 @@ function baBackBtn(){
 function openBa(){
   /* 고객을 보던 중이면 <b>그 고객 자료</b>를 들고 연다 */
   try{ if(typeof OSC!=='undefined'&&OSC.current){BA.cid=OSC.current.id;BA.name=(OSC.current.name_masked||'');} }catch(e){}
-  /* 🪪 판 X766 — <b>그분 한 장에서 들어왔는가</b>를 적어 둔다(나올 때 그리로).
+  /* 🪪 판 X822 — <b>그분 한 장에서 들어왔는가</b>를 적어 둔다(나올 때 그리로).
      ⚠ OSC.current 만 보면 안 된다 — 아까 보다 닫은 분이 거기 남아 있어,
        메뉴로 들어오셨는데 엉뚱한 분에게 떨어집니다. <b>그 창이 지금 떠
        있을 때만</b> 적습니다 (1번). */
@@ -23002,8 +23172,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-07 17:05';
-var APP_BUILD_NOTE='🪪 <b>만들고 나오면 「← 그분 님께로」 한 번이면 그 자리입니다</b>(판 X766 · 사장님 말씀 2026-12-07 「응 하나에서 이제 다 된다면, <b>고객 이 칸에서 한번에 다 해결</b>되도록해, 안된다면 <b>db crm 들어가서 하나로 된 고객창</b>을 띄울수 있도록 하던지」). ◾ <b>먼저 재고, 이미 된 것은 다시 만들지 않았습니다</b> — 👥 고객 명단에는 CRM 에만 있는 분도 이미 서고, 고객 한 장에 정보·보장(만기·청구 이력·계약·전·후 자료)·서류가 이미 다 있고, 전·후 만들기도 그분을 들고 갑니다. ◾ ⚠ <b>끊긴 자리는 둘이었습니다.</b> ① 고객 한 장에서 「📝 보장분석 자료만들기」 로 들어가 만들고 나오면 <b>오늘로 떨어졌습니다</b> — 그분을 다시 찾아 들어가야 했습니다. ② 「🪪 내 고객으로 올리기」 를 눌러도 쪽지만 뜨고 <b>얇은 창에 그대로</b> 남았습니다 — 이제 <b>그 새 고객의 한 장</b>이 바로 열립니다(그 창이 이미 「누르시면 이 창에서 같이 열립니다」 라고 적고 있었는데, 그 말이 거짓이었습니다). ◾ ⛔ <b>「← 워크스페이스」 는 한 글자도 안 건드렸습니다</b> — 그 단추는 사장님이 2026-11-14 에 「<b>우리 홈 화면으로 돌아오도록</b> 만들어」 라고 하신 자리입니다. 오늘 말씀으로 지난 말씀을 덮지 않고, <b>단추를 하나 더</b> 세웠습니다 — 「<b>← ○○○ 님께로</b>」. ◾ 그 단추는 <b>그분 한 장에서 들어오셨을 때만</b> 섭니다 — 메뉴·음성으로 바로 오셨으면 돌아갈 자리가 없어 <b>단추도 안 섭니다</b>(없는 길을 세우지 않습니다). 이름은 <b>가린 것</b>으로 적습니다. ◾ 여는 길은 둘 다 <b>cusGo 하나</b>입니다 — 새로 지은 길이 없고, 얇은 창의 단추도 하나도 안 지웠습니다. · <b>같이 나갑니다</b> — 🎯 600클럽 권유를 한 분씩 · 그 일은 「지금 이분」 에서(판 X768). · <b>라이브에 이미 들어 있는 것</b> — 🏠 오늘 한 줄에 「읽은 증권으로 꺼낼 한 가지」(판 X765) · 🙂 보장분석 자주 쓰는 그림을 이모지로(판 X763) · 🪙 보장분석 메탈·실버(판 X742).';
+var APP_BUILD='2026-12-11 17:40';
+var APP_BUILD_NOTE='🙋 <b>말풍선이 이제 어느 자리에서도 섭니다</b>(판 X823 · 사장님 말씀 2026-12-11 「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」). ◾ <b>어디서 사라지는지부터 재었습니다</b> — 예전 네 걸음 · 고객에게 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기 다섯 자리에서는 모두 서는데, <b>🧰 작업대에서만</b> 한 줄이 숨기고 있었습니다. 띠는 이미 붙박이라 <b>1,200px 를 내려도 그 자리</b>에 섭니다 — 뺄 것은 그 한 자리뿐이었습니다. ◾ ⛔ 걸음 띠 · 단추 묶음 · 자료 띠는 <b>그대로 숨깁니다</b> — 작업대가 그 일을 제 판에서 하므로 같이 세우면 한 화면에 <b>두 벌</b>이 됩니다. ◾ 작업대 띠는 한 줄이라 말풍선이 <b>옆에 나란히</b> 서고, 폰에서는 아래 줄에 섭니다. · <b>같이 나갑니다</b> — 🪪 <b>만들고 나오면 「← ○○○ 님께로」 한 번이면 그 자리</b>(판 X822 · 사장님 말씀 2026-12-07 「고객 이 칸에서 <b>한번에 다 해결</b>되도록」): 고객 한 장에서 「📝 보장분석 자료만들기」 로 들어가 만들고 나오면 오늘로 떨어지던 것을, 단추를 하나 더 세워 <b>그분 보장 탭</b>으로 돌아오게 했습니다. 「← 워크스페이스」 는 한 글자도 안 건드렸습니다(사장님 2026-11-14 말씀 그대로 홈). 「🪪 내 고객으로 올리기」 를 누르면 <b>그 새 고객의 한 장</b>이 바로 열립니다.';
 
 
 
@@ -25078,15 +25248,20 @@ var VA_ACT=[
  q:{who:'어느 고객의 할 일인가요?',what:'무엇을 할까요? (날짜도 같이 말씀하시면 그날로 잡습니다)'},
  re:/다음할일|할일잡아|할일적어|할일추가|할일넣어/,
  cut:[/^(.+?)\s*(?:고객님?|님|씨)?\s*(?:의\s*)?다음\s*할\s*일\s*(?:로|은|에|에는)?\s*(.+?)\s*(?:적어|잡아|추가|넣어|등록)?\s*(?:줘|주세요|둬|둬줘)?\s*$/,
-      /^(.+?)\s*(?:고객님?|님|씨)?\s*(.+?)\s*할\s*일\s*(?:로\s*)?(?:적어|잡아|추가|넣어|등록)/],
+      /* ⚠ 판 X360 — 이름 칸을 <b>첫 낱말 통째로</b>(\S+?) 받습니다. 여태 (.+?) 라 「홍길동 고객 내일 3시 통화 할 일 넣어줘」
+         에서 이름이 「홍」 한 글자만 잡히고 「길동 고객 내일 3시 통화」 가 할 일로 적혔습니다 — 한 글자로 찾으니
+         같은 성의 고객이 여럿이면 엉뚱한 분을 고를 뻔했습니다(자비스 새 판의 확인 판을 그리다 잡음). */
+      /^(\S+?)(?:고객님?|님|씨)?\s+(?:(?:고객님?|님)\s+)?(.+?)\s*할\s*일\s*(?:로\s*)?(?:적어|잡아|추가|넣어|등록)/],
  run:function(a){
    var r=vaCliOf(a.who);
    if(r.say)return {say:r.say,go:'clients'};
    var c=r.c,d=vaDueOf(a.what),what=d.rest||a.what;
    return new Promise(function(ok){
      cmNextSave(c.id,what,d.due,{
-       ok:function(due){ ok({say:cmName(c)+'님 다음 할 일을 잡았습니다 — '+vaCut(what,40)+' ('+vaDayName(due)+')'+
-         (d.due?'.':'. 날짜를 말씀 안 하셔서 오늘로 잡았습니다.'),cli:c.id,go:'clients'}); },
+       ok:function(due,n,nk){ ok({say:cmName(c)+'님 다음 할 일을 잡았습니다 — '+vaCut(what,40)+' ('+vaDayName(due)+')'+
+         (d.due?'.':'. 날짜를 말씀 안 하셔서 오늘로 잡았습니다.'),cli:c.id,go:'clients',
+         /* ↩ 되돌리는 길 — 방금 적은 그 한 줄 (판 X360 · 자비스 새 판) */
+         undo:nk?{fn:'cmNextDel',args:[c.id,nk],say:'방금 잡은 할 일을 지웠습니다.'}:null}); },
        no:function(why){ ok({say:'잡지 못했습니다. '+why,fail:1,cli:c.id,go:'clients'}); }});
    });
  }},
@@ -31107,7 +31282,9 @@ function cregOpen(){
 }
 function cregStep(n){
   cregHold();
-  if(n>1&&!CREG.nm){ toast('이름부터 적어 주십시오 — 실명은 이 기기에만 남습니다'); n=1; }
+  /* 판 X819 — 「어느 쪽」(②)을 걷었습니다. 넣으면 고객 365일 · DB 통합 CRM 둘 다에 섭니다(crmOneMake) */
+  if(n===2)n=3;
+  if(n>1&&!CREG.nm){ toast('이름부터 적어 주십시오'); n=1; }
   CREG.step=n; cregPaint();
 }
 function cregPaint(){
@@ -31115,14 +31292,14 @@ function cregPaint(){
   var h='<div class="creg-box">'+
     '<button type="button" class="creg-x" onclick="cregClose()" aria-label="닫기">&times;</button>'+
     '<div class="creg-t">➕ 고객 넣기</div>'+
-    '<div class="creg-sts">'+st(1,'누구')+st(2,'어디서')+st(3,'더 아시는 것')+'</div>',i,x,D;
+    '<div class="creg-sts">'+st(1,'누구')+st(3,'어디서 · 더 아시는 것')+'</div>',i,x,D;
   if(CREG.step===1){
-    h+='<label class="creg-l" for="cregNm">이름 — 실명은 <b>이 기기에만</b>, 서버에는 가린 이름만</label>'+
+    h+='<label class="creg-l" for="cregNm">이름 — 고객 365일 · <b>DB 통합 CRM</b> 에 같이 섭니다(DB 통합 CRM 은 실명 · 팀이 같이 봄)</label>'+
        '<input class="creg-in" id="cregNm" maxlength="20" autocomplete="off" value="'+osEsc(CREG.nm)+'" placeholder="예: 홍길동" oninput="cregDupPaint()">'+
        '<label class="creg-l" for="cregPh">연락처 — 이미 계신 분인지 <b>번호로</b> 찾습니다</label>'+
        '<input class="creg-in" id="cregPh" maxlength="20" inputmode="tel" autocomplete="off" value="'+osEsc(CREG.ph)+'" placeholder="010-0000-0000" oninput="cregDupPaint()">'+
        '<div id="cregDupBox">'+cregDupHtml()+'</div>'+
-       '<button type="button" class="creg-go" onclick="cregStep(2)">다음 — 어디서 오셨나요</button>'+
+       '<button type="button" class="creg-go" onclick="cregStep(3)">다음 — 어디서 오셨나요</button>'+
        /* 📊 판 X570 — 엑셀도 <b>어디로 넣을지 고르십니다.</b> 여태 이 단추 하나뿐이라
           묻지 않고 늘 <b>고객 365일</b>로 갔습니다. 옛 길은 그대로 두고(6번) 그 옆에
           <b>DB 통합 CRM</b> 문을 세웁니다 — 사장님 말씀 「DB고객명단 → DB통합CRM에
@@ -31148,7 +31325,8 @@ function cregPaint(){
        '그때 둘이 이어집니다. 고객 창이나 「DB 통합 CRM」 에서 <b>「내 고객으로」</b> 를 누르시면 됩니다.</div>'+
        '<button type="button" class="creg-bk" onclick="cregStep(1)">‹ 앞으로</button>';
   }else{
-    h+='<div class="creg-d"><b>'+osEsc(CREG.nm)+'</b>님 — <b>모르면 비워 두십시오.</b> 비운 칸은 「모름」 으로 남습니다. '+
+    h+='<div class="creg-d"><b>'+osEsc(CREG.nm)+'</b>님 — 넣으면 <b>고객 365일과 DB 통합 CRM 에 같이</b> 섭니다(한 분 = 한 줄 · 배정 한도에 안 셉니다). '+
+       '<b>모르면 비워 두십시오.</b> 비운 칸은 「모름」 으로 남습니다. '+
        '소득·가족·팩트파인딩은 고객 창 <b>정보</b> 탭에서 천천히 채웁니다.</div>'+
        '<div class="creg-l">어디서 오셨나요</div><div class="creg-chips">';
     for(i=0;i<CREG_SRC.length;i++)
@@ -31165,7 +31343,9 @@ function cregPaint(){
        '<label class="creg-l" for="cregSay">처음 들은 말 한 줄</label>'+
        '<input class="creg-in" id="cregSay" maxlength="140" value="'+osEsc(CREG.say)+'" placeholder="예: 아이 보험 알아보는 중">'+
        '<button type="button" class="creg-go" id="cregDo" onclick="cregMake()"'+(CREG.busy?' disabled':'')+'>'+(CREG.busy?'넣는 중…':'넣고 고객 창 열기 → 정보 탭')+'</button>'+
-       '<button type="button" class="creg-bk" onclick="cregStep(2)">‹ 앞으로</button>';
+       '<button type="button" class="creg-bk" onclick="cregStep(1)">‹ 앞으로</button>'+
+       /* 회사가 나눠 준 배정 DB 는 이미 있는 그 창으로(배정 한도를 세는 자가 거기 하나) */
+       '<button type="button" class="creg-c sm" onclick="cregGoDb()"><span class="e">📇</span><span class="m"><b>회사 배정 DB 면 — 배정 DB 창으로</b><em>👥 팀 배정 · 배정 한도에 셉니다 (일반 20 · 변액 +30)</em></span><span class="ar">›</span></button>';
   }
   h+='</div>';
   var host=cregHost(); host.innerHTML=h; host.classList.add('on');
@@ -31215,13 +31395,18 @@ function cregMake(){
     }
     var open=function(){
       cregClose();
-      toast(CREG.nm+'님을 넣었습니다 — 서버에는 '+(msk||'가린 이름')+' 로만 갑니다');
+      toast(CREG.nm+'님을 넣었습니다 — 고객 365일 · DB 통합 CRM 에 같이 섭니다');
       /* 명단을 다시 받고 연다 — 명단에 없으면 cusGo 가 그 한 줄만 묻습니다 (7번) */
       if(typeof cusGo==='function')cusGo({cli:id,tab:'info'});
       try{ osLoadClients(); }catch(e3){}
     };
     /* cmSave 는 이 기기 칸을 <b>먼저</b> 고치고 서버로 보냅니다 — 창은 기다리지 않고 엽니다.
        서버가 못 받으면 cmSave 가 그렇다고 알립니다. */
+    /* 🔗 판 X819 — DB 통합 CRM 에도 같은 분으로(있으면 잇고 없으면 한 줄) · 실명 · 개인 갈래 */
+    if(typeof crmOneMake==='function')crmOneMake(id,CREG.nm,{ph:CREG.ph,src:CREG.src,memo:CREG.say},function(ok,w){
+      if(!ok)toast('고객 365일엔 넣었는데 DB 통합 CRM 엔 못 올렸습니다 — '+(w||'')+' · 고객 목록 위 「한 번에 맞추기」 로 다시',8000);
+      else try{ if(typeof arLoad==='function')arLoad(true); }catch(e5){}
+    });
     var k,any=false; for(k in patch)any=true;
     if(any)cmSave(id,patch,function(){ try{ if(OSC.current&&OSC.current.id===id)cuwPaint(OSC.current); }catch(e4){} });
     open();
@@ -31260,6 +31445,9 @@ function cregCss(){
    '#cregSheet{position:fixed;inset:0;z-index:5300;background:rgba(15,23,42,.5);'+
      'display:none;align-items:center;justify-content:center;padding:18px}'+
    '#cregSheet.on{display:flex}'+
+   '.crm1b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--t-point-l);font-size:14px;line-height:1.45}'+
+   '.crm1b b{font-size:15px;color:var(--t-point-d)}.crm1b span{flex:1 1 100%;color:var(--t-sub)}'+
+   '.crm1b button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:var(--t-card);font-size:15px;font-weight:800;cursor:pointer}'+
    '.creg-box{position:relative;background:#fff;border-radius:var(--r);max-width:430px;width:100%;'+
      'max-height:86vh;overflow-y:auto;padding:20px 18px 16px}'+
    '.creg-x{position:absolute;top:8px;right:10px;min-width:40px;min-height:40px;border:0;'+
@@ -51929,6 +52117,7 @@ function ckPull(){
     if(r&&r.error){CK.sync='err';CK.err=r.error.message||'';ckSyncPaint();return;}
     var rows=(r&&r.data)||[],hit=0;
     rows.forEach(function(row){
+      if(['day','week','month'].indexOf(row.scope)<0)return;   /* 판 X770 — 같은 표의 600클럽(c600) · 공부(study5) 줄은 체크판 것이 아님 */
       if(row.check_date!==ckDateOf(row.scope))return;
       var mine=ckLoad(row.scope),srv=row.items||{},k,merged={},any=false;
       for(k in srv)if(srv[k])merged[k]=1;
@@ -79740,11 +79929,13 @@ function cmNextSave(id,what0,due0,cb){
   for(i=0;i<L.length;i++)if(L[i].what===what&&L[i].due===due){
     toast('같은 것이 이미 그 날에 잡혀 있습니다');if(cb.no)cb.no('같은 것이 이미 그 날에 잡혀 있습니다');return;
   }
-  L.push({k:cmNextKey(),what:what,due:due,at:cmToday()});
+  /* 판 X360 — 새 줄의 열쇠(k)도 돌려줍니다. 자비스의 「↩ 되돌리기」 가 <b>그 한 줄만</b> 지웁니다(cmNextDel) */
+  var nk=cmNextKey();
+  L.push({k:nk,what:what,due:due,at:cmToday()});
   cmSave(id,cmNextPatch(id,L),function(){
     toast('다음 할 일을 잡았습니다 — '+due+(L.length>1?(' · 모두 '+L.length+'건'):''));
     cmDetailPaint(id);
-    if(cb.ok)cb.ok(due,L.length);
+    if(cb.ok)cb.ok(due,L.length,nk);
   },cb.no);
 }
 /* ★ <b>그 한 줄만</b> 끝냅니다 (판 X122). 열쇠를 안 주면 맨 앞 하나 —
@@ -83703,12 +83894,12 @@ function cusGo(o){
     /* 한 장 카드가 쥐고 있던 <b>앞 고객 것</b>을 비운다. 안 비우면 다음 사람
        카드에 남의 통화가 잠깐 서 있다 — 고객 앞에서 제일 위험한 그림이다. */
     cusReset();
-    OSC.current=cc;OSC.view='detail';go('clients');
+    OSC.current=cc;OSC.view='detail';if(!cusOverTry())go('clients');   /* 🪟 판 X814 — 오늘에서 누르면 오늘 위에 */
     /* ✅ 동의는 <b>열 때 그 분 것 한 번</b>만 읽습니다 — 명단에 미리 다 받지 않습니다 (7번) */
     try{ cnsLoad(cc.id); }catch(eC){}
     /* 👥 판 X615 — 지점장이 연 팀원 고객이면 담당자의 기록(가족 · 연락 · 다음 할 일) 한 줄 */
     try{ cmLoadFor(cc,function(ok){ if(ok&&typeof cnsRepaint==='function')cnsRepaint(cc.id); }); }catch(eM){}
-    try{ window.scrollTo(0,0); }catch(e1){}
+    try{ if(!CUS_OVER.on)window.scrollTo(0,0); }catch(e1){}
   };
   if(c){ open(c); return; }
   var sb=(typeof osClient==='function')?osClient():null;
@@ -83719,8 +83910,78 @@ function cusGo(o){
     open(row);
   },function(){ toast('그 고객을 불러오지 못했습니다'); });
 }
+/* ══ 🪟 <b>오늘 위에 뜨는 고객 창</b> (판 X814 · cusOver*) ══════════════════════
+   사장님 말씀 (2026-12-11) 「오늘에서 고객창을 바로 띄울수 있도록」 → 구상안 1번 「진행」.
+   여태 「오늘」 에서 이름을 누르면 <b>고객 화면으로 통째로 넘어가</b> 보던 카드 자리를 잃었습니다.
+   ★★ <b>창을 새로 안 그립니다</b> (5번) — 고객 화면이 그리는 글(osClientDetailHtml · cusDbHtml)을
+     그대로 받아 <b>덮개 안에</b> 세울 뿐입니다. 창 안 칸은 모두 id 로 다시 그려져(cuwPaint · cusTab)
+     어디에 서 있든 같이 움직이고, 저장 코드는 한 줄도 안 바뀝니다.
+   ★ PC 는 오른쪽 옆창(오늘이 왼쪽에 보임) · 폰은 아래에서 올라오는 판. 닫으면(✕ · ← 돌아가기 · 바깥 · Esc)
+     오늘을 다시 읽고 <b>보던 자리</b>(굴린 높이 · 「지금 이분」 옆 넘김)로 돌아갑니다.
+   ★ ✏️ 고치기(CRM 창 · z 300)·카톡 판(9991)·토스트는 이 창(z 250) <b>위</b>에 뜹니다. 위 띠(120)·아래 띠(150)는 덮습니다.
+   ★ 다른 화면으로 가면(go 맨 앞 cusOverEnd) 덮개만 걷고 <b>창 상태는 남깁니다</b> — 창 안 단추가 go('clients') 를 부르면
+     예전처럼 고객 화면에 그분 창이 그대로 섭니다(두 벌 id 가 안 생기게 먼저 걷음).          */
+var CUS_OVER={on:false,y:0,my:0,rx:0};
+function cusOverCss(){
+  if(document.getElementById('cusOverCss'))return;
+  var s=document.createElement('style');s.id='cusOverCss';
+  s.textContent='#cusOver{position:fixed;inset:0;z-index:250;display:none}#cusOver.on{display:block}'+
+    '#cusOver .cov-dim{position:absolute;inset:0;background:rgba(15,23,42,.42)}'+
+    '#cusOver .cov-box{position:absolute;top:0;right:0;bottom:0;width:100%;max-width:640px;background:var(--t-bg);'+
+      'overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:-10px 0 34px rgba(15,23,42,.22);animation:covR .22s cubic-bezier(.2,.8,.2,1)}'+
+    '#cusOver .cov-x{position:fixed;top:10px;right:12px;z-index:400;width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:var(--t-card);font-size:20px;line-height:40px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}'+
+    '#cusOver .cus-head{top:0!important}#cusOver .osc-wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom))}'+
+    '@keyframes covR{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}'+
+    '@keyframes covU{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}'+
+    '@media(max-width:700px){#cusOver .cov-box{max-width:none;animation-name:covU;box-shadow:none}}'+
+    'body.cov-on{overflow:hidden}body.cov-on #osGuideFab,body.cov-on #osVaFab,body.cov-on #osVaPanel{display:none!important}';
+  document.head.appendChild(s);
+}
+/* 오늘에서 불렀을 때만 덮개로 — 아니면 false(예전처럼 고객 화면으로) */
+function cusOverTry(){
+  if(CUS_WIN.from!=='home'&&!CUS_OVER.on)return false;
+  var html='';
+  try{ html=(OSC.view==='dbwin'&&CUS_WIN.db)?cusDbHtml(CUS_WIN.db):(OSC.current?osClientDetailHtml(OSC.current):''); }catch(e){ html=''; }
+  if(!html)return false;
+  cusOverCss();
+  var h=document.getElementById('cusOver');
+  if(!CUS_OVER.on){
+    var m=document.getElementById('main'),r=document.querySelector('.hv2 .qrail');
+    CUS_OVER.y=window.scrollY||0; CUS_OVER.my=m?m.scrollTop:0; CUS_OVER.rx=r?r.scrollLeft:0;
+  }
+  if(!h){ h=document.createElement('div');h.id='cusOver';document.body.appendChild(h); }
+  h.innerHTML='<div class="cov-dim" onclick="cusOverClose()"></div>'+
+    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+
+    '<button type="button" class="cov-x" onclick="cusOverClose()" aria-label="닫고 오늘로" title="닫고 오늘로">✕</button></div>';
+  h.classList.add('on'); document.body.classList.add('cov-on'); CUS_OVER.on=true;
+  try{ var b=document.getElementById('cusOverBox'); if(b)b.scrollTop=0; }catch(e1){}
+  try{ osClientsAfterRender(); }catch(e2){}
+  return true;
+}
+/* 덮개만 걷음(go 가 부름) — 창 상태는 그대로 */
+function cusOverDrop(){
+  var h=document.getElementById('cusOver');
+  if(h){ h.classList.remove('on'); h.innerHTML=''; }
+  document.body.classList.remove('cov-on'); CUS_OVER.on=false;
+}
+/* 닫기 — 창 상태를 비우고 오늘을 다시 읽어 보던 자리로 */
+function cusOverClose(){
+  if(!CUS_OVER.on)return;
+  var y=CUS_OVER.y,my=CUS_OVER.my,rx=CUS_OVER.rx;
+  cusOverDrop();
+  CUS_WIN.from='';CUS_WIN.db='';CUS_WIN.show=false;
+  OSC.view='list';OSC.current=null;cusReset();
+  go('home');
+  var back=function(){ try{ var m=document.getElementById('main'),r=document.querySelector('.hv2 .qrail');
+    if(m)m.scrollTop=my; window.scrollTo(0,y); if(r)r.scrollLeft=rx; }catch(e){} };
+  back(); setTimeout(back,0); setTimeout(back,250);
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CUS_OVER.on&&!document.body.classList.contains('crm-solo'))cusOverClose(); });
+/* go() 맨 앞(crmSoloEnd 옆)에서 부름 — 다른 화면으로 가면 덮개만 걷음. go 머리 3000자 한도라 한 줄짜리 함수로 */
+function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); }
 /* 「← 돌아가기」 — 누르던 자리로. 고객 365일에서 열었으면 명단으로 */
 function osBackToList(){
+  if(CUS_OVER.on){ cusOverClose(); return; }   /* 🪟 판 X814 — 오늘 위 창이면 닫기만 */
   var to=CUS_WIN.from||'';
   CUS_WIN.from='';CUS_WIN.db='';CUS_WIN.show=false;
   OSC.view='list';OSC.current=null;cusReset();
@@ -83750,8 +84011,8 @@ function cusDbGo(dbid){
   CUS_WIN.from=(from&&from!=='clients')?from:'';
   CUS_WIN.db=''+dbid; CUS_WIN.show=false; CUS_WIN.tab='sum';
   OSC.current=null; OSC.view='dbwin'; cusReset();
-  go('clients');
-  try{ window.scrollTo(0,0); }catch(e1){}
+  if(!cusOverTry())go('clients');
+  try{ if(!CUS_OVER.on)window.scrollTo(0,0); }catch(e1){}
   return true;
 }
 function cusDbShow(){ CUS_WIN.show=!CUS_WIN.show; cusDbPaint(); }
@@ -94589,5 +94850,7 @@ try{osNoticeLoad();}catch(e){}
 <script src="tlp-my.js?v=20261129a"></script>
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
+<!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
+<script src="apex-insight-news.js?v=20261207c"></script>
 </body>
 </html>

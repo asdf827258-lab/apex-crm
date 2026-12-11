@@ -94,8 +94,9 @@ const head = (t) => console.log('\n' + t);
   await pg.emulateMedia({ media: 'screen' });
   is(onPaper === st.tabs,
      '꺼 두어도 <종이에는 ' + onPaper + '칸 전부> 나온다 — 진단서를 들고 공부하실 수 있게');
-  /* <b>늘 통과하는 줄을 두지 않는다</b> — 안 울리는 알람은 알람이 아니다 (8번) */
-  is(off === 0, '화면에서는 <꺼 두면 안 보인다> — 눌러서 켠다 (지금 화면에 ' + off + '칸)');
+  /* 판 X773 — 사장님 말씀 2026-12-07 「접는 칸 없이 전부다 메끄럽게」: 공부 칸은 켜고 끄지 않고 <b>늘</b> 섭니다.
+     되돌리면(.fst 를 다시 display:none 으로) 이 줄이 웁니다 (8번) */
+  is(off === st.tabs, '화면에서도 공부 칸이 <늘> 선다 — 켜는 단추 없이 (지금 화면에 ' + off + '/' + st.tabs + '칸)');
 
   head('[4] 연령대 기준을 <사장님이 고치면 그 값이 쓰인다>');
   const ed = await pg.evaluate(() => {

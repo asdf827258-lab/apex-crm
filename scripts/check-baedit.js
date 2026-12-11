@@ -243,7 +243,7 @@ const head = (t) => console.log('\n' + t);
   is(F.h < 10500, '계약 6건 · 화면 높이 ' + F.h + 'px (' + (F.h / 900).toFixed(1) + '화면) — 담보 77가지 · 연금 · 제안서 · 미청구 칸 기준 10,500px 안이다');
   is(F.side === 'sticky', '옆 요약 칸은 <붙박이>라 내려도 따라온다');
 
-  head('[11] 자동 보장분석이 다섯 칸으로 나뉜다 — 인쇄하면 전부 나온다');
+  head('[11] 자동 보장분석이 다섯 칸으로 나뉜다 — 화면에도 종이에도 전부 선다 (판 X773)');
   await pg.evaluate(() => { localStorage.clear(); doSample(); showPanel('fit'); go('edit'); });
   await pg.waitForTimeout(500);
   const fit = await pg.evaluate(() => ({
@@ -254,14 +254,17 @@ const head = (t) => console.log('\n' + t);
   }));
   is(fit.tabs.length >= 5, '칸이 ' + fit.tabs.length + '개 서 있다 — ' + fit.tabs.map(t => t.slice(0, 8)).join(' / '));
   is(fit.secs === fit.tabs.length, '칸 수와 구역 수가 같다 (' + fit.tabs.length + ' / ' + fit.secs + ') — 단추만 있고 내용이 없는 칸이 없다');
-  is(fit.open === 1, '한 번에 <한 칸>만 보인다 (지금 ' + fit.open + '칸)');
+  is(fit.open === fit.secs, '칸이 <전부> 이어서 보인다 — 접힌 칸 없음 (지금 ' + fit.open + '/' + fit.secs + '칸)');
   const jump = await pg.evaluate(() => {
     fitTab('cap');
-    return [].slice.call(document.querySelectorAll('.fitsec')).filter(x => x.offsetParent !== null)
-      .map(x => x.getAttribute('data-k'));
+    const on = document.querySelector('.ftb.on');
+    return { vis: [].slice.call(document.querySelectorAll('.fitsec')).filter(x => x.offsetParent !== null).length,
+             on: on ? on.getAttribute('onclick') : '' };
   });
-  await pg.waitForTimeout(300);
-  is(jump.length === 1 && jump[0] === 'cap', '4번을 누르니 그 칸만 열린다 — ' + jump.join(','));
+  await pg.waitForTimeout(700);
+  const capTop = await pg.evaluate(() => Math.round(document.querySelector('.fitsec[data-k=cap]').getBoundingClientRect().top));
+  is(jump.vis === fit.secs && /cap/.test(jump.on) && capTop >= -5 && capTop < 200,
+     '4번을 누르면 다른 칸을 닫지 않고 <그 칸으로 간다> — 보이는 칸 ' + jump.vis + ' · 그 칸 위끝 ' + capTop + 'px');
   await pg.emulateMedia({ media: 'print' });
   await pg.waitForTimeout(250);
   const fp = await pg.evaluate(() => [].slice.call(document.querySelectorAll('.fitsec'))

@@ -62,9 +62,7 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
   is(r.low.length === 0, '입력 기둥 글씨가 흰 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
   is(r.inpC >= 4.5, '입력 칸 글씨 대비 ' + r.inpC.toFixed(2));
   is(r.tab === r.tabs && r.tabs >= 11, `메뉴 칸 ${r.tabs}개가 모두 3D 그림 — ${r.tab}`);
-  /* 판 X754 — 10장 바로 가기는 그 장을 이야기하는 칸 오른쪽 끝 「▶ N장」 이 되었습니다. 그림은 <b>그 칸이 들고 있는 3D 그림</b>과 같은 것이라(장의 i3 = 칸의 그림)
-     작은 단추에 또 싣지 않습니다 — 그 칸 옆에 섰는지는 check-fincompact [4] 가 잽니다 */
-  is(r.act === 2 && r.trkN >= 4, `STEP 1 문 둘이 3D 그림 · 보여 줄 자료 바로 가기 ${r.trkN}개가 메뉴에 섰다 — ${r.act} · ${r.trkN}`);
+  is(r.act === 2 && r.trk >= 4 && r.trk === r.trkN, `STEP 1 문 둘 · 보여 줄 자료 바로 가기가 모두 3D 그림 — ${r.act} · ${r.trk} / ${r.trkN}`);
   is(r.say, '한 줄 결론을 캐릭터가 말한다');
   await f.emulateMedia({ media: 'print' });
   is(await f.evaluate(() => [...document.querySelectorAll('.tz-char')].every(e => getComputedStyle(e).display === 'none')), '인쇄에서는 캐릭터를 숨긴다');

@@ -1036,10 +1036,10 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .ftb.on{border-color:var(--nv);background:var(--nv)}
 .ftb.on i{background:rgba(255,255,255,.22);color:#fff}
 .ftb.on b{color:#fff}.ftb.on em{color:rgba(255,255,255,.72)}
-.fitsec{display:none}
-.fitsec.on{display:block}
-/* 전부 펴면 칸 사이에 금을 그어 어디서 끊기는지 보이게 한다 (판 X556) */
-.fitsec.on+.fitsec.on{border-top:2px solid var(--ln);margin-top:20px;padding-top:18px}
+/* 판 X773 — 사장님 말씀 2026-12-07 「접는 칸 없이 전부다 매끄럽게」: 칸 여섯이 늘 이어서 섭니다(위 칸 이름은 그 칸으로 가는 길) */
+.fitsec{display:block;scroll-margin-top:calc(var(--barh,64px) + 12px)}  /* 판 X781 — 위 도구 띠(붙박이) 밑으로 서게 */
+/* 칸 사이에 금을 그어 어디서 끊기는지 보이게 한다 (판 X556) */
+.fitsec+.fitsec{border-top:2px solid var(--ln);margin-top:20px;padding-top:18px}
 /* ── 롤플레잉 대본 ── */
 .brp{margin-top:9px;border-top:1px dashed var(--ln);padding-top:9px}
 .brp>summary{font-size:var(--t6);font-weight:800;color:var(--blt);cursor:pointer;list-style:none;
@@ -1249,7 +1249,9 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
   font-size:var(--t5);font-weight:800;text-align:right;background:#fff;min-height:38px}
 .as1.ch .asin input{border-color:var(--e-tint);color:var(--pu)}
 .asin input:focus{outline:2px solid var(--e-tint);border-color:var(--blt)}
-.asin i{position:absolute;right:11px;top:11px;font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy2)}
+/* 판 X773 — 접혀 있던 「보험료 여력」 칸이 늘 서면서 드러남: 누르는 칸 38px → 44px(손가락 바닥) */
+.asin input{min-height:44px}
+.asin i{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:var(--t6);font-weight:700;color:var(--gy2)}
 .asd{font-size:var(--t6);color:var(--gy);line-height:1.7}.asd b{color:var(--nv)}
 .asr{margin-top:auto;padding-top:6px;font-size:var(--t6);font-weight:700;color:var(--pu)}
 .asr button{appearance:none;border:1px solid var(--e-tint2);background:#fff;color:var(--pu);border-radius:var(--r3,7px);
@@ -2017,7 +2019,7 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 /* ── 칸마다 공부하기 ─────────────────────────────────────────────
    화면에서는 <b>눌러서 켜고</b>, 종이에는 <b>늘 나옵니다</b> — 진단서를
    들고 공부하실 수 있게. */
-.fst{display:none;border:1px solid var(--e-tint);background:var(--bl2);border-radius:var(--r3,7px);
+.fst{display:block;border:1px solid var(--e-tint);background:var(--bl2);border-radius:var(--r3,7px);
  padding:13px 15px;margin-bottom:13px}
 .fst.on{display:block}
 .fst>div{font-size:var(--t6);line-height:1.75;color:var(--nv);padding:7px 0;
@@ -2617,7 +2619,24 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
  .show:not(.deck) .stwrap.two{grid-template-columns:minmax(0,1fr)}
  #baWalk{left:10px;right:10px;max-width:none;bottom:78px}
 }
-@media print{.bawalk,#baWalk{display:none!important}}
+@media print{.bawalk,#baWalk,#baDae{display:none!important}}
+/* 📜 설계사 대본 (판 X808) — 아래 띠 위에 뜨는 서랍. 무대를 다 가리지 않게 높이를 묶는다 */
+#baDae{position:fixed;right:16px;bottom:86px;z-index:61;width:min(560px,calc(100vw - 32px));max-height:46vh;overflow:auto;background:#fff;border:1px solid var(--e-tint2);border-radius:var(--r3,7px);box-shadow:0 18px 40px rgba(25,31,40,.18);font-size:14px;line-height:1.6;color:var(--nv)}
+#baDae:empty{display:none}
+#baDae .dh{position:sticky;top:0;display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--nv);color:#fff;font-size:13px}
+#baDae .dh small{opacity:.75;font-weight:700}
+#baDae .dh span{margin-left:auto;font-size:12px;opacity:.8}
+#baDae .dh button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:6px;min-width:30px;min-height:28px;cursor:pointer;font-weight:800}
+#baDae .db{padding:10px 12px 12px;display:grid;gap:7px}
+#baDae .dr{display:flex;gap:9px;align-items:baseline}
+#baDae .dr em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--blt,var(--e-ora-d));border-radius:var(--r3,7px);padding:1px 9px;min-width:62px;text-align:center}
+#baDae .dr.d-say em{background:var(--nv)}
+#baDae .dr.d-ask em,#baDae .dr.d-nx em{background:#2f7d5b}
+#baDae .dr.d-qa em,#baDae .dr.d-tip em,#baDae .dr.d-pt em{background:#fff;color:var(--blt,var(--e-ora-d));border:1px solid var(--e-tint)}
+#baDae .dr small,#baDae .dfine{color:var(--gy);font-size:12px}
+.deckbar .dnav.dae{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800}
+.deckbar .dnav.dae.on{background:var(--nv);color:#fff}
+@media(max-width:700px){#baDae{left:10px;right:10px;width:auto;bottom:78px;max-height:42vh}.deckbar .dnav.dae span{display:none}}
 /* 무대에서는 <b>흰 카드</b> 한 장 — 설계사가 여기만 보고 읽으면 된다 */
 .show.deck>section.cur>.say{border-top:0;background:#fff;border-radius:16px;
  border-left:7px solid var(--dkb);padding:18px 24px 18px 24px;margin-bottom:0;
@@ -3159,7 +3178,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
         <button data-idle="1" class="btn xlb" onclick="baArtGo(0)" title="묶음마다 한 장 · 직접 그린 도해 · A4">🖨 담보별 분리자료</button>
         <button data-idle="1" class="btn" onclick="frPrint()" title="A4 세로 · 테두리 · 쪽마다 한 가지 — 인쇄">📄 최종 보고서</button>
         <button data-idle="1" class="btn" onclick="baPrintLand()" title="전·후 비교 발표를 가로 16:9 로 한 쪽에 한 장">🖨 인쇄 (가로)</button>
-        <button data-idle="1" class="btn g" onclick="frImage()" title="요약 한 장을 그림으로 — 카톡에 바로">💬 요약 한 장 이미지 (카톡)</button>
+        <button data-idle="1" class="btn g" onclick="btkOpen()" title="보낼 글 + 한 장 그림 — 보험이 어떻게 바뀌나 (판 X807)">💬 카톡 정리 (글 + 그림)</button>
       </div>
     </div>
     <div class="bg">
@@ -3173,8 +3192,11 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
     <div class="bg">
       <span class="bgl">🧠 더 깊이</span>
       <div class="sp">
-        <button class="btn n" data-idle="1" id="tabAiRep" onclick="baParentSub('bojang')">📑 AI 리포트</button>
-        <button class="btn n" id="tabPd" onclick="baParentSub('bapd')">🧠 제안서 설명자료</button>
+        <!-- 판 X787 — 보장분석 도구는 이 세 칸만 (app/ba-pd.js 한 칸이 세 화면) -->
+        <!-- 계약 0건이면 팩트파인딩(두뇌)부터 — 요약 둘은 제안서가 있어야 하니 처음 화면에선 접음(check-bafirst 「16개 아래」) -->
+        <button class="btn n" id="tabDir" onclick="baParentSub('bapd:brain')">🧠 윤시현의 두뇌 · 상담 방향</button>
+        <button class="btn n" data-idle="1" id="tabPd" onclick="baParentSub('bapd:sum')">📄 제안서 요약</button>
+        <button class="btn n" data-idle="1" id="tabKk" onclick="baParentSub('bapd:kakao')">💬 카톡 요약</button>
         <!-- 🧰 판 X746 — 예전 화면(자세히)에서 작업대로 돌아가는 길 · 작업대에서는 접힙니다(bwkPaint) -->
         <button class="btn n" data-idle="1" id="bwkUiBtn" onclick="bwkSet('easy')" title="한 판에서 넣고 · 고르고 · 보여 드리는 화면 — 예전 화면은 ⋯ 더보기 → 🔧 자세히">🧰 작업대로</button>
       </div>
@@ -3234,7 +3256,11 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-one.js?v=1"></script>
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=1"></script>
-<script src="ba-work.js?v=1"></script>
+<script src="ba-cut.js?v=2"></script>
+<script src="ba-talk.js?v=1"></script>
+<script src="ba-lite.js?v=1"></script>
+<script src="ba-work.js?v=4"></script>
+<script src="ba-flat.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    보장 전 · 후 만들기
@@ -3549,7 +3575,9 @@ function load(){
   }catch(e){}
   return blank();
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+/* 판 X807 — 고친 때(S._at)를 같이 담습니다. 바깥(고객 365일)이 더 옛 자료를 내려 보내도
+   이 기기에서 그 뒤에 고친 것이 <b>덮이지 않게</b> 견주는 자입니다 (baLoadFromHost) */
+function save(){try{if(S)S._at=Date.now();localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function nid(){return 'p'+(++uid)+'_'+Math.floor(Math.random()*10000);}
 function esc(s){return (''+(s===null||s===undefined?'':s)).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -3951,7 +3979,14 @@ function go(m){
   if(window.BA_SUB){window.BA_SUB='';try{if(parent&&parent!==window&&parent.baSubClose)parent.baSubClose(1);}catch(e){}}
   S.mode=m;save();render();window.scrollTo(0,0);
 }
-/* 📑 AI 리포트 · 🧠 제안서 설명자료 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 */
+/* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X787) */
+/* 판 X807 — 본 앱의 다른 화면(📸 비대면 상담자료 등)으로. 전·후 틀은 그대로 두고 나가므로
+   메뉴의 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
+function baParentGo(t){
+  save();
+  try{ if(parent&&parent!==window&&typeof parent.baGoOut==='function'){parent.baGoOut(t);return;} }catch(e){}
+  window.open('index.html#'+t,'_blank');   /* 혼자 열었을 때 — 이 화면은 그대로 두고 새 탭 */
+}
 function baParentSub(t){
   try{ if(parent&&parent!==window&&typeof parent.baSubOpen==='function'){parent.baSubOpen(t);return;} }catch(e){}
   location.href='index.html#'+t;   /* 혼자 열었을 때 */
@@ -3960,9 +3995,9 @@ function baParentSub(t){
 function baTabsPaint(){
   var sub=window.BA_SUB||'',set=function(id,on){var b=document.getElementById(id);if(b)b.className='tab'+(on?' on':'');};
   set('tabEdit',!sub&&S.mode==='edit');set('tabShow',!sub&&S.mode==='show');set('tabReq',!sub&&S.mode==='req');
-  set('tabAiRep',sub==='bojang');set('tabPd',sub==='bapd');
+  set('tabDir',sub==='bapd:brain');set('tabPd',sub==='bapd:sum');set('tabKk',sub==='bapd:kakao');
   /* 👤 고객에게 보여주기(발표)에서는 두 칸을 숨긴다 — 띠가 한 줄 늘면 무대가 줄어든다(check-bafix12 「컴퓨터 화면은 그대로 · 무대 900px」) */
-  ['tabAiRep','tabPd'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=(S.mode==='show'&&!sub)?'none':'';});
+  ['tabDir','tabPd','tabKk'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=(S.mode==='show'&&!sub)?'none':'';});
   /* 📚 자료 띠도 같은 까닭으로 접는다 (판 X563·X561) — 띠가 두 줄이면 발표 무대가
      984 → 890px 로 줄어듭니다(판 X541 에서 데인 자리). 발표 중에는 읽을 자료가 아니라
      고객을 봐야 하는 때이니 「정말로 할 일이 없을 때」 입니다 (6번).
@@ -4916,13 +4951,16 @@ function kbApply(K,fname){
    ★ fold = <b>갈래</b>(큰 묶음) · job = <b>하는 일</b>. 눈썹글은 그 둘을 이어 붙입니다.
      여기 한 곳에만 적습니다 — 화면·말풍선·점검이 전부 이 표를 봅니다 (5번).       */
 var BK_SHELF=[
-  {k:'brain',ic:'🧠',t:'윤시현의 두뇌',fold:'말하기',job:'고객을 이해시키는 말',
+  /* 판 X807 — 사장님 말씀 「윤시현의 두뇌 상담방향 이거 하나로 … 나머지는 모두 지우고」 → 말하기 · 연령대별 기준은
+     <b>off</b> — 메뉴 · 선반 단추에서 걷습니다(그 내용은 🧠 상담 방향 도우미가 나이 · 직업 · 니즈로 맡음 · ba-pd.js).
+     패널 코드는 되돌림용으로 남깁니다 — bkGo('brain') · bkGo('age') 는 그대로 열립니다. */
+  {k:'brain',off:1,ic:'🧠',t:'윤시현의 두뇌 · 말하기',fold:'말하기',   /* 판 X787 — 「· 상담 방향」(팩트파인딩 → 방향, ba-pd.js)과 이름이 겹쳐 하는 일을 붙임 */job:'고객을 이해시키는 말',
    cls:'bk-brain',sub:'고객을 이해시키는 말',me:'어려운 말을 고객 말로 바꿔 드려요'},
   {k:'fit',  ic:'📋',t:'자동 보장분석',fold:'진단',  job:'무엇이 비어 있나',
    cls:'bk-fit',  sub:'이 고객에게 무엇이 비나',me:'적어 주신 것만 보고 빈 곳을 짚어 드려요'},
   {k:'study',ic:'🎓',t:'보장분석 기준',fold:'근거',  job:'숫자의 출처',
    cls:'bk-std', sub:'이 도구가 무엇을 근거로 셈하나',me:'이 도구가 어디서 온 숫자로 셈하는지 보여 드려요'},
-  {k:'age',  ic:'👥',t:'연령대별 기준',fold:'순서',  job:'나이마다 급한 것',
+  {k:'age',off:1,ic:'👥',t:'연령대별 기준',fold:'순서',  job:'나이마다 급한 것',
    cls:'bk-age', sub:'나이마다 급한 것이 다릅니다',me:'연령대마다 먼저 채울 것을 알려 드려요'},
   {k:'dict', ic:'📗',t:'담보 사전',    fold:'범위',  job:'약관이 보는 곳',
    cls:'bk-dict',sub:'약관에서 보는 범위',me:'담보 하나가 어디까지 보는지 찾아 드려요'},
@@ -5034,17 +5072,18 @@ function bmTalk(){
   if(e&&x) e.innerHTML=bmFace()+'<div class="bm-b"><span class="bm-n">'+
     '지금은 <b>'+x.ic+' '+esc(x.t)+'</b> 를 펴 보시면 좋습니다</span>'+
     '<span class="bm-x"><i>왜 →</i> '+esc(x.sub)+
-      '<span class="bm-w">'+BK_SHELF.length+'가지가 모두 저 줄에 나와 있습니다 — 숨긴 것이 없습니다</span></span></div>';
+      '<span class="bm-w">'+bkShelfOn().length+'가지가 모두 저 줄에 나와 있습니다 — 숨긴 것이 없습니다</span></span></div>';
 }
 /* 도구 띠 높이를 재어 --barh 에 적는다 — 붙박이 제목이 그 밑에 붙도록 */
 function bkBarH(){try{var b=document.querySelector('.bar');
   document.documentElement.style.setProperty('--barh',(b?Math.round(b.getBoundingClientRect().height):0)+'px');}catch(e){}}
 try{window.addEventListener('resize',bkBarH);}catch(e){}
 /* 위 큰 단추 · 아래 띠 단추 — 둘 다 이 표에서 나옵니다 */
-function bkShelfBtns(){return BK_SHELF.map(function(x){
+function bkShelfOn(){return BK_SHELF.filter(function(x){return !x.off;});}   /* 판 X807 — 걷은 칸(off)은 단추를 안 세움 */
+function bkShelfBtns(){return bkShelfOn().map(function(x){
   return '<button class="btn n" onclick="bkGo(\''+x.k+'\');go(\'edit\')" title="'+esc(x.sub)+'">'+
     x.ic+' '+esc(x.t)+'</button>';}).join('');}
-function bkMiniBtns(){return BK_SHELF.map(function(x){
+function bkMiniBtns(){return bkShelfOn().map(function(x){
   return '<button class="mini'+(S.panel===x.k?' on':'')+'" onclick="bkGo(\''+x.k+'\')">'+
     x.ic+' '+esc(x.t)+'</button>';}).join('');}
 function bkShelfFill(){var e=document.getElementById('bkShelfBtns');if(e)e.innerHTML=bkShelfBtns();}
@@ -6835,7 +6874,7 @@ function guideHtml(){
           (g.tip?('<div class="gtp">💡 '+esc(g.tip)+'</div>'):'')+'</details>'):'')+'</div></div>';
     }).join('')+'</div></section>';
   /* ③ 칸 하나씩 — 처음 한 번 읽으면 되는 것이라 접어 둔다 */
-  h+='<details id="gq3" class="gd2-sec gd2-fold"><summary>'+gdHead(3,'칸 하나씩 — 만들기 화면',GUIDE_STEPS.length+'칸 · 눌러서 펴기')+'</summary><div class="gsteps">'+
+  h+='<details id="gq3" class="gd2-sec gd2-fold"><summary>'+gdHead(3,'칸 하나씩 — 만들기 화면',GUIDE_STEPS.length+'칸')+'</summary><div class="gsteps">'+
     GUIDE_STEPS.map(function(g){
       return '<div class="gs"><div class="gt">'+g.ic+' <b>'+esc(g.t)+'</b></div>'+
         '<div class="gd">'+g.d+'</div><div class="gtip">💡 '+g.tip+'</div></div>';
@@ -7443,7 +7482,11 @@ var FIT_TABS=[
     글은 apex-nhis.js 한 벌에서 옵니다 — 두뇌와 같은 것입니다 (5번). */
  {k:'easy',n:'6',ic:'\u{1F4AC}',t:'쉬운 말로',  s:'급여·비급여부터'}
 ];
-function fitTab(k){S.fitTab=k;save();render();window.scrollTo(0,0);}
+function fitTab(k){S.fitTab=k;save();
+  /* 판 X773 — 칸이 늘 다 서 있으니 누르면 그 칸으로 부드럽게 갑니다(접고 펴지 않음) */
+  var e=document.querySelector('.fitsec[data-k="'+k+'"]');
+  if(e){[].forEach.call(document.querySelectorAll('.ftb'),function(b){b.classList.toggle('on',b.getAttribute('onclick')==="fitTab('"+k+"')");});e.scrollIntoView({behavior:'smooth',block:'start'});}
+  else{render();window.scrollTo(0,0);}}
 function fitStudyOpen(){S.fitStudy=!S.fitStudy;save();render();}
 /* ── 칸마다 「공부하기」 ────────────────────────────────────────────
    진단서는 <b>답</b>을 보여 줍니다. 그런데 답만 보면 고객이 되물을 때
@@ -7514,7 +7557,7 @@ function fitStudyHtml(k){
   if(!x)return '';
   /* 꺼 두어도 <b>DOM 에는 늘 있습니다.</b> 안 그리면 종이에도 안 나옵니다 —
      「인쇄하면 늘 나옵니다」가 거짓말이 됩니다. */
-  return '<div class="fst'+(S.fitStudy?' on':'')+'">'+
+  return '<div class="fst on">'+   /* 판 X773 — 공부 칸도 늘 섭니다 */
     '<div class="fsw"><span>이 칸은</span>'+x.w+'</div>'+
     '<div class="fsh"><span>어떻게 셈했나</span>'+x.h+'</div>'+
     '<div class="fsn"><span>신입이 자주 틀리는 것</span>'+x.n+'</div>'+
@@ -7525,14 +7568,11 @@ function fitStudyHtml(k){
 function fitTabsHtml(){
   var cur=S.fitTab||FIT_TABS[0].k;
   return '<div class="ftabs noprint">'+FIT_TABS.map(function(x){
-    return '<button class="ftb'+((!S.fitAll&&cur===x.k)?' on':'')+'" onclick="fitTab(\''+x.k+'\')">'+
+    return '<button class="ftb'+(cur===x.k?' on':'')+'" onclick="fitTab(\''+x.k+'\')">'+
       '<i>'+x.n+'</i><b>'+x.ic+' '+esc(x.t)+'</b><em>'+esc(x.s)+'</em></button>';
   }).join('')+'</div>'+
-  '<div class="noprint" style="margin:-7px 0 13px">'+
-    '<button class="mini'+(S.fitAll?' on':'')+'" onclick="fitAllOpen()">'+
-      (S.fitAll?'📂 '+FIT_TABS.length+'칸 전부 펴짐 — 한 칸씩 보기':'📂 '+FIT_TABS.length+'칸 전부 펴기')+'</button>'+
-    '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--gy2);margin-left:8px">'+
-      '고객 앞에서는 <b>한 칸씩</b>, 혼자 훑으실 때는 <b>전부</b></span></div>';
+  '<div class="noprint" style="margin:-7px 0 13px;font-size:var(--t6,13px);font-weight:700;color:var(--gy2)">'+
+    '📂 '+FIT_TABS.length+'칸이 <b>아래로 모두 이어집니다</b> — 위 칸 이름을 누르면 그 칸으로 갑니다</div>';
 }
 /* 칸 하나를 감싸는 자리 - 여는 자리는 여기 하나다 */
 function fitSec(k,inner){
@@ -7542,7 +7582,7 @@ function fitSec(k,inner){
      ★ 판 X556 — <b>전부 펴기</b>(S.fitAll)면 다섯 칸이 한꺼번에 섭니다.
        한 칸씩 보는 길은 <b>그대로</b> 둡니다 (6번) — 고객 앞에서는 한 칸씩,
        혼자 공부하거나 훑을 때는 전부. 여는 자리는 여기 하나입니다 (5번). */
-  return '<div class="fitsec'+((S.fitAll||cur===k)?' on':'')+'" data-k="'+k+'">'+fitStudyHtml(k)+inner+'</div>';
+  return '<div class="fitsec on" data-k="'+k+'">'+fitStudyHtml(k)+inner+'</div>';   /* 판 X773 — 늘 섭니다 */
 }
 /* 다섯 칸을 한꺼번에 — 사장님 말씀 「숨기지말고 보이도록」 */
 function fitAllOpen(){ S.fitAll=!S.fitAll; save(); render(); }
@@ -7584,13 +7624,10 @@ function fitHtml(){
   var h='<div class="card bk-fit">'+bkTop('fit',null,' 진단서')+
     '<p>넣으신 계약과 <b>이 집의 숫자</b>(소득 · 생활비 · 가족)로 <b>적정 금액을 다시 셈했습니다.</b> '+
     '「표준 5,000만원」은 모두에게 같은 값이지만, <b>월 생활비 200만원인 집과 500만원인 집</b>의 필요액은 다릅니다. '+
-    '아래 <b>'+FIT_TABS.length+'칸</b>을 눌러 하나씩 보십시오 — <b>인쇄하면 '+FIT_TABS.length+'칸이 전부 나옵니다.</b> '+
+    '아래 <b>'+FIT_TABS.length+'칸</b>이 위에서 아래로 <b>모두 이어집니다</b> — 인쇄해도 그대로 나옵니다. '+
     '숫자가 어려우시면 <b>맨 끝 「쉬운 말로」</b> 부터 보십시오.</p>'+
-    '<div class="noprint" style="margin:0 0 11px">'+
-      '<button class="mini'+(S.fitStudy?' on':'')+'" onclick="fitStudyOpen()">'+
-        (S.fitStudy?'📖 공부하기 켜짐 — 끄기':'📖 공부하기 — 이 칸이 무엇인지 · 어떻게 셈했는지')+'</button>'+
-      '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--gy2);margin-left:8px">'+
-        '신입부터 경력자까지 <b>혼자 보면서</b> 익히는 자리입니다 — <b>인쇄하면 늘 나옵니다</b></span></div>'+
+    '<div class="noprint" style="margin:0 0 11px;font-size:var(--t6,13px);font-weight:700;color:var(--gy2)">'+
+      '📖 칸마다 <b>공부 칸</b>(무엇인지 · 어떻게 셈했나 · 자주 틀리는 것 · 이렇게 말합니다)이 <b>늘 같이</b> 섭니다</div>'+
     fitTabsHtml();
   if(o.need.length)
     h+='<div class="note w">아직 <b>'+esc(o.need.join(' · '))+'</b>을 안 적으셨습니다 — 넣으시면 <b>이 집에 맞는 금액</b>이 나옵니다. 지금은 셈할 수 있는 것만 셌습니다.</div>';
@@ -9261,7 +9298,8 @@ function showHtml(){
     '<button class="mini'+(S.view==='full'?' on':'')+'" onclick="setView(\'full\')">🔍 전체 담보 비교</button>'+
     '<button class="mini'+(S.view==='senior'?' on':'')+'" onclick="setView(\'senior\')">👵 시니어 간소화</button>'+
     /* 판 X429 — 새로 생기는 담보만 질문 → 쉽게 말하면 → 그래서 필요합니다 로 (app/ba-ask.js) */
-    (typeof baqOpen==='function'?'<button class="mini go" onclick="baqOpen()">🙂 심플 — 질문으로 보기</button>':'')+
+    /* 판 X807 — 「질문으로 보기는 PPT 간소화 버전」 → 🎬 간단 PPT (app/ba-lite.js · 예전 baqOpen 은 되돌림용으로 남김) */
+    (typeof bltOpen==='function'?'<button class="mini go" onclick="bltOpen()">🎬 간단 PPT — 핵심만</button>':'')+
     '<span class="ch">'+(S.view==='senior'?'적힌 담보만 큰 글씨로 — 어르신·자녀 설명용':'표준 담보 전부 — 설계사·꼼꼼한 고객용')+'</span></div>';
   h+='<div class="noprint showctl">'+
     '<span class="cl">보는 방식</span>'+
@@ -9412,7 +9450,7 @@ function showHtml(){
     '<span class="prgh">🖨 인쇄 · 보내기</span>'+
     '<button class="btn g" onclick="baPrintLand()" title="발표 화면을 가로 16:9 로 한 쪽에 한 장">🖨 전·후 비교 — 가로로 인쇄 (화면 그대로 한 장씩)</button>'+
     '<button class="btn g" onclick="frPrint()" title="A4 세로 여러 쪽 · 테두리 · 고객께 드리는 것">📄 최종 보고서 인쇄 — A4 책자 (고객께 드리는 것)</button>'+
-    '<button class="btn g" onclick="frImage()">💬 카톡으로 보낼 요약 그림 1장</button>'+   /* 판 X348 */
+    '<button class="btn g" onclick="btkOpen()">💬 카톡 정리 — 보낼 글 + 한 장 그림</button>'+   /* 판 X348 → 판 X807 */
     '<button class="btn" onclick="baAllPrint(1)">🖨 모든 담보 표 — A4 한 장에</button>'+
     '<button class="btn" onclick="baAllPrint(2)">🖨 모든 담보 표 — 크게 두 장 (이어 붙이기)</button>'+
     '<button class="btn" onclick="baPrint(\'doc\')">🖨 설명글까지 전부 — 세로 문서</button>'+
@@ -9903,7 +9941,7 @@ window.addEventListener('resize',function(){
 });
 function deckPaint(){
   var box=document.querySelector('#app .show');
-  if(!box){baWalkPaint([],0,false);return;}
+  if(!box){baWalkPaint([],0,false);baDaePaint([],0,false);return;}
   var L=deckList(),cur=deckAt(L),i,on=!!S.deck,toc,bar;
   /* 보던 장이 사라졌으면 첫 장으로 — 빈 화면을 세우지 않는다 */
   if(cur<0){cur=0;S.slide=L.length?L[0].id:'';save();}
@@ -9963,11 +10001,13 @@ function deckPaint(){
     '<span class="dn"><b>'+(cur+1)+'</b> / '+L.length+'</span>'+
     '<button class="dnav" onclick="deckMove(1)"'+(cur>=L.length-1?' disabled':'')+' aria-label="다음 장">▶</button>'+
     '<button class="dnav kk" onclick="baKakao()" aria-label="이 장을 카톡으로 복사" title="보고 계신 이 장을 글로 복사합니다">💬</button>'+
+    '<button class="dnav dae'+(baDaeOn()?' on':'')+'" onclick="baDaeSet('+(baDaeOn()?'false':'true')+')" aria-label="설계사 대본 열고 닫기" title="장마다 여는 말 · 화면 말 · 묻는 말 · 다음 장으로 — N 키">'+baIco('mic',18)+'<span>대본</span></button>'+
     '<button class="dnav'+(baWalkOn()?' on':'')+'" onclick="baWalkSet('+(baWalkOn()?'false':'true')+')" aria-label="설계사 길잡이 켜고 끄기" title="장마다 ① 짚기 ② 읽기 ③ 물으면">'+(baIco('compass',18)||'길잡이')+'</button>'+
     (DECK_SHOW?'<button class="dnav x" onclick="deckShow(false)" aria-label="발표 끝내기">✕</button>':''));
   baGistPaint(L,on);   /* 판 X349 — 장마다 한 줄 결론 */
   baTermPaint(L,on);   /* 판 X348 — 어려운 말은 처음 나오는 장에 한 줄 풀이 */
   baWalkPaint(L,cur,on);
+  baDaePaint(L,cur,on);   /* 판 X808 — 📜 설계사 대본 */
   deckFit();
 }
 /* ── 한 장씩 카톡으로 ─────────────────────────────────────────────
@@ -9996,61 +10036,63 @@ function deckPaint(){
    ■ ic 는 <b>선 그림 이름</b>(app/apex-icon.js) — 이모지를 쓰지 않습니다(#627 · 9번).
    ■ k 는 장 아이디 — 끝이 「_」 이면 앞이 같은 장 모두(s4_암_0 · s8_2 …).
      nm 은 사용방법에 적을 이름 — 장의 data-nm(묶음 장은 data-grp · 머리글)과
-     같아야 합니다. check-bawalk 이 견줍니다. */
+     같아야 합니다. check-bawalk 이 견줍니다.
+   ■ 판 X808 — op(여는 말) · ask(묻는 말)는 <b>📜 대본</b>(baDae*)이 읽습니다. 대본도 이 표 하나에서 섭니다 —
+     따로 대본 표를 두면 장이 늘 때 한쪽만 고쳐집니다 (5번). 묻는 말은 <b>질문으로 · 다정하게</b>, 숫자 · 세율은 적지 않습니다 (2번). */
 var BA_WALK=[
- {k:'sHd',nm:'표지',ic:'user',pt:'고객 이름 · 지금 들고 계신 계약 수 · 견준 담보 수'},
- {k:'sToc',nm:'오늘 순서',ic:'map',pt:'다섯 묶음과 장 이름 — 고객이 먼저 궁금해하는 묶음이 있으면 눌러서 바로 가요'},
- {k:'s1',nm:'한눈에',ic:'search',pt:'월 보험료 지금 → 조정 후, 그리고 매달 더(덜) 나가는 돈',
+ {k:'sHd',nm:'표지',ic:'user',op:'오늘 시간 내 주셔서 고맙습니다. 지금 들고 계신 보험을 한 장으로 모아 봤어요.',ask:'보시기 전에, 오늘 가장 궁금하신 게 하나 있으세요?',pt:'고객 이름 · 지금 들고 계신 계약 수 · 견준 담보 수'},
+ {k:'sToc',nm:'오늘 순서',ic:'map',op:'오늘은 이 순서로 보려고 해요. 먼저 보고 싶으신 묶음이 있으면 거기부터 가도 됩니다.',ask:'어느 것부터 보시면 편하실까요?',pt:'다섯 묶음과 장 이름 — 고객이 먼저 궁금해하는 묶음이 있으면 눌러서 바로 가요'},
+ {k:'s1',nm:'한눈에',ic:'search',op:'먼저 한눈에 보면, 지금과 조정한 뒤가 이렇게 달라져요.',ask:'매달 나가는 돈은 이 정도면 괜찮으실까요?',pt:'월 보험료 지금 → 조정 후, 그리고 매달 더(덜) 나가는 돈',
   q:'저 매달 이것보다 많이 내는데요?',a:'납입이 끝난 계약은 매달 안 나가서 뺐습니다. 낼 돈은 없어도 보장은 살아 있는 계약입니다.',
   tip:'월이 오르면 여기서 끝내지 말고 「보험료 변화」 의 앞으로 낼 돈까지 이어요'},
- {k:'s0',nm:'왜 나에게 맞는가',ic:'compass',pt:'나이 · 가족 · 쓰고 남는 돈 — 세 줄이 이 집 숫자인지',
+ {k:'s0',nm:'왜 나에게 맞는가',ic:'compass',op:'왜 이렇게 제안드렸는지, 고객님 상황 세 줄로 먼저 확인할게요.',ask:'제가 알고 있는 게 맞나요? 다른 점이 있으면 편하게 말씀해 주시겠어요?',pt:'나이 · 가족 · 쓰고 남는 돈 — 세 줄이 이 집 숫자인지',
   q:'그게 아닌데요?',a:'말씀해 주시면 다시 셈해 드리겠습니다. 그 줄이 바뀌면 제안도 바뀝니다.'},
- {k:'s4_3d',nm:'보장 분석 보고서',ic:'stethoscope',pt:'아래 목차에서 장을 고르고 ← → 로 넘겨요 — 실제 사진 · 치료 예시 · 드는 돈 · 지금/조정 후',
+ {k:'s4_3d',nm:'보장 분석 보고서',ic:'stethoscope',op:'이제 병이 왔을 때 실제로 어떻게 되는지 같이 볼게요.',ask:'이 중에서 가장 마음 쓰이는 병이 있으세요?',pt:'아래 목차에서 장을 고르고 ← → 로 넘겨요 — 실제 사진 · 치료 예시 · 드는 돈 · 지금/조정 후',
   q:'실손 있는데 또 들어야 해요?',a:'실손은 영수증, 진단비는 월급입니다. 일을 못 하는 동안의 생활비는 실손이 내지 않습니다.',
   tip:'「한눈에 모든 담보」 로 전체를 먼저 보여 주고, 단계 장의 빈 칸(없음)에서 멈춰 기다려요 — 고객 상황에 맞는 병 1~2개만'},
- {k:'r_',nm:'보장 분석 보고서',ic:'stethoscope',pt:'← → 로 한 쪽씩 — 실제 사진 · 치료 예시 · 드는 돈 · 지금/조정 후 · 마지막 쪽은 「어느 회사에서 · 어떻게 나오나」',
+ {k:'r_',nm:'보장 분석 보고서',ic:'stethoscope',op:'한 쪽씩 넘기면서, 치료할 때 드는 돈과 지금 나오는 돈을 나란히 볼게요.',ask:'여기 비어 있는 몫은 어떻게 메우실 생각이세요?',pt:'← → 로 한 쪽씩 — 실제 사진 · 치료 예시 · 드는 돈 · 지금/조정 후 · 마지막 쪽은 「어느 회사에서 · 어떻게 나오나」',
   q:'이거 어느 보험에서 나오는 거예요?',a:'각 단계 표 아래에 회사 이름을 적어 두었습니다. 묶음 마지막 장에 회사마다 무엇이 · 어떻게 나오는지 모아 두었습니다.',
   tip:'고객 상황에 맞는 병 1~2개만 끝까지 넘기고, 나머지는 첫 장(한 바퀴)만 보여 줘요 — 회사별 장에서 「청구는 회사마다 따로」 를 꼭 짚어요'},
- {k:'s4_',nm:'이 병이 오면',ic:'stethoscope',pt:'위에서 병을 고르고, 단계마다 드는 돈 · 지금 나옴 · 조정 후 세 막대',
+ {k:'s4_',nm:'이 병이 오면',ic:'stethoscope',op:'이 병이 오면 단계마다 드는 돈과 지금 나오는 돈을 견줘 볼게요.',ask:'이 모자라는 몫은 어디서 마련하실 수 있을까요?',pt:'위에서 병을 고르고, 단계마다 드는 돈 · 지금 나옴 · 조정 후 세 막대',
   q:'실손 있는데 또 들어야 해요?',a:'실손은 영수증, 진단비는 월급입니다. 일을 못 하는 동안의 생활비는 실손이 내지 않습니다.',
   tip:'모자라는 단계에서 “이 돈은 어디서 만드십니까?” 묻고 기다려요 — 가장 오래 머무는 장'},
- {k:'s5',nm:'내 몸 어디에',ic:'heart',pt:'부위마다 전 → 후 막대 — 회색 점이 비어 있는 부위',
+ {k:'s5',nm:'내 몸 어디에',ic:'heart',op:'몸 그림으로 보면 비어 있는 곳이 바로 보여요. 직접 눌러 보셔도 됩니다.',ask:'혹시 가족 중에 이 부위가 아프셨던 분이 계세요?',pt:'부위마다 전 → 후 막대 — 회색 점이 비어 있는 부위',
   q:'저 1억짜리 들었는데요',a:'금액은 큽니다. 그래서 오히려 언제 열리는 담보인지만 확인해 드리고 싶습니다.',
   tip:'화면을 건네고 고객이 직접 눌러 보게 해요'},
- {k:'s7',nm:'경제활동기',ic:'clock',pt:'붉은 선(소득이 끊기는 기간)을 막대가 넘는지',
+ {k:'s7',nm:'경제활동기',ic:'clock',op:'아파서 일을 쉬는 동안, 준비된 돈으로 얼마나 버틸 수 있는지 볼게요.',ask:'일을 쉬게 되면 그동안 생활비는 어떻게 하실 생각이세요?',pt:'붉은 선(소득이 끊기는 기간)을 막대가 넘는지',
   q:'어떻게 셈한 거예요?',a:'화면 아래 셈법 그대로입니다 — (준비된 목돈 − 기준 치료비) ÷ 월 생활비.'},
- {k:'s2',nm:'보험료 변화',ic:'card',pt:'월 납입 · 앞으로 낼 돈 · 총 납입 — 세 줄을 같이',
+ {k:'s2',nm:'보험료 변화',ic:'card',op:'이제 돈 이야기예요. 매달 내는 돈, 앞으로 낼 돈, 다 합친 돈을 같이 볼게요.',ask:'세 줄 중에 어느 쪽이 가장 마음에 걸리세요?',pt:'월 납입 · 앞으로 낼 돈 · 총 납입 — 세 줄을 같이',
   q:'해지하면 왜 월 보험료가 안 줄어요?',a:'납입이 이미 끝난 계약이라서입니다. 대신 보장은 사라집니다 — 가장 손해 보는 해지입니다.'},
- {k:'sSave',nm:'이 돈이 무엇이 되는가',ic:'coin',pt:'더 내는 돈과 늘어나는 목돈 보장을 나란히',
+ {k:'sSave',nm:'이 돈이 무엇이 되는가',ic:'coin',op:'더 내시는 돈이 어떤 보장으로 바뀌는지 나란히 놓아 봤어요.',ask:'이 정도면 해 볼 만하다고 느끼세요?',pt:'더 내는 돈과 늘어나는 목돈 보장을 나란히',
   q:'그럼 넣은 돈이 불어나는 거예요?',a:'아닙니다. 불어나는 것이 아니라 두 숫자를 나눈 것입니다.'},
- {k:'s6',nm:'더 넣을 것',ic:'target',pt:'급한 순서 — 붉은 카드가 지금 아예 없는 담보',
+ {k:'s6',nm:'더 넣을 것',ic:'target',op:'더 넣을 것은 급한 순서로 세웠어요. 위에서부터 하나씩 보면 됩니다.',ask:'맨 위 하나만 먼저 보시면 어떠세요?',pt:'급한 순서 — 붉은 카드가 지금 아예 없는 담보',
   q:'이걸 다 해야 해요?',a:'한 번에 다 하실 필요 없습니다. 이 순서로 채우시면 됩니다.',
   tip:'합계를 앞세우지 말고 맨 위 카드부터 하나씩'},
- {k:'sRank',nm:'제안 순위',ic:'list',pt:'1순위부터 — 지금 → 기준 · 채우는 금액, 제안이 없으면 비어 있는 묶음 세 개와 이유',   /* 판 X396 */
+ {k:'sRank',nm:'제안 순위',ic:'list',op:'제안을 순서대로 놓아 봤어요. 1순위부터 볼게요.',ask:'1순위가 왜 먼저인지 납득이 되세요?',pt:'1순위부터 — 지금 → 기준 · 채우는 금액, 제안이 없으면 비어 있는 묶음 세 개와 이유',   /* 판 X396 */
   q:'왜 이게 1순위예요?',a:'지금 계약에서 비어 있는 자리 중 이 나이에 가장 급한 자리를 가장 많이 채워서입니다. 줄마다 지금 얼마 → 기준 얼마가 적혀 있습니다.',
   tip:'1순위 하나만 먼저 — 나머지는 다음에 같이 보셔도 된다고 말해요'},
- {k:'sGap',nm:'빠진 담보 점검',ic:'search',pt:'77가지 전부 — 왼쪽 표시가 지금, 오른쪽이 조정 후 · 오른쪽 주황 칸이 조정 후에도 빈 자리와 그 이유',
+ {k:'sGap',nm:'빠진 담보 점검',ic:'search',op:'빠진 담보를 한 표에 모았어요. 다 채우자는 게 아니라, 알고 정하시자는 거예요.',ask:'여기서 특히 눈에 걸리는 묶음이 있으세요?',pt:'77가지 전부 — 왼쪽 표시가 지금, 오른쪽이 조정 후 · 오른쪽 주황 칸이 조정 후에도 빈 자리와 그 이유',
   q:'이것도 다 들어야 해요?',a:'아닙니다. 비어 있다는 것을 아시고 정하시는 것이 중요합니다. 급한 것은 앞 장 「더 넣을 것」 순서입니다.',
   tip:'✗ 가 많은 묶음 하나만 짚고 넘어가요 — 표준이 없는 새 담보(생활비 등)는 있으면 ✓ 로만 섭니다'},
- {k:'s8_',nm:'담보 하나하나',ic:'clip',pt:'막대 끝이 표준 100% — 표에서 위 화살표가 붙은 것이 오른 담보',
+ {k:'s8_',nm:'담보 하나하나',ic:'clip',op:'담보 하나하나를 표준과 견줘 봤어요.',ask:'궁금하신 담보가 있으면 짚어 주시겠어요?',pt:'막대 끝이 표준 100% — 표에서 위 화살표가 붙은 것이 오른 담보',
   q:'배서랑 해지는 뭐가 달라요?',a:'배서는 계약을 살리고 담보만 바꿉니다. 해지는 통째로 없애고, 다시 들려면 지금 나이 · 지금 건강으로 새로 심사받습니다.',
   tip:'고객이 짚는 묶음에서만 멈춰요 — 나머지는 인쇄본으로'},
- {k:'s3',nm:'한 줄 요약',ic:'pen',pt:'병마다 한 문단 — 그대로 읽어도 되는 장',
+ {k:'s3',nm:'한 줄 요약',ic:'pen',op:'지금까지 본 것을 병마다 한 문단으로 정리했어요. 그대로 읽어 드릴게요.',ask:'읽어 드린 것 중에 다시 보고 싶은 곳이 있으세요?',pt:'병마다 한 문단 — 그대로 읽어도 되는 장',
   tip:'읽고 나서 “새로 만든 값은 없습니다” 까지 읽어요'},
- {k:'sFam',nm:'가족에게 남는 것',ic:'users',pt:'남는 목돈 ÷ 이 집 월 생활비 = 그대로 지낼 수 있는 기간',
+ {k:'sFam',nm:'가족에게 남는 것',ic:'users',op:'혹시 일이 생기면 가족에게 무엇이 남는지, 얼마나 그대로 지낼 수 있는지 볼게요.',ask:'가족분들이 이 기간이면 마음이 놓이실까요?',pt:'남는 목돈 ÷ 이 집 월 생활비 = 그대로 지낼 수 있는 기간',
   tip:'이자 · 물가를 안 셈한 나눗셈이라고 꼭 밝혀요'},
- {k:'sEnd',nm:'적어 둘 것',ic:'doc',pt:'어떻게 셈했는지 — 기준 치료비는 예시',
+ {k:'sEnd',nm:'적어 둘 것',ic:'doc',op:'마지막으로 이 숫자들을 어떻게 셈했는지 적어 두었어요.',ask:'셈한 방법에서 궁금하신 점 있으세요?',pt:'어떻게 셈했는지 — 기준 치료비는 예시',
   q:'치료비 기준은 어디서 나온 숫자예요?',a:'평균 예시입니다. 공식 통계가 아닙니다 — 실제 치료비는 병원 · 치료법 · 사람마다 다릅니다.'},
- {k:'sSee',nm:'오늘 같이 볼 것',ic:'list',pt:'고객과 같이 고르기 — 궁금한 장만 켜고, 가장 걱정되는 병에 별표, 시간이 없으면 「짧게 보기」',
+ {k:'sSee',nm:'오늘 같이 볼 것',ic:'list',op:'오늘 무엇을 같이 볼지 고객님이 골라 주세요.',ask:'가장 걱정되는 병에 별표를 해 주시겠어요?',pt:'고객과 같이 고르기 — 궁금한 장만 켜고, 가장 걱정되는 병에 별표, 시간이 없으면 「짧게 보기」',
   q:'다 봐야 해요?',a:'아닙니다. 궁금하신 것만 보시고 나머지는 종이로 드립니다.',
   tip:'고객에게 화면을 건네고 직접 누르게 해요 — 고른 순간부터 고객의 상담이 됩니다'},
- {k:'sClaim',nm:'숨은 · 미청구 보험금',ic:'search',pt:'① 숨은(안 찾아간) · ② 미청구(청구 안 한 진료)는 다르다 · ③ 3년',
+ {k:'sClaim',nm:'숨은 · 미청구 보험금',ic:'search',op:'혹시 받을 수 있는데 아직 안 받은 보험금이 있는지도 같이 볼게요.',ask:'최근에 병원 다니신 적 있으세요? 청구는 하셨어요?',pt:'① 숨은(안 찾아간) · ② 미청구(청구 안 한 진료)는 다르다 · ③ 3년',
   q:'숨은 보험금이 10조라던데 저도 있어요?',a:'그건 안 찾아간 보험금 전체 이야기입니다. 고객님 것이 있는지는 내보험찾아줌에서 본인인증으로 바로 보실 수 있습니다.',
   tip:'만들기 화면의 「숨은 · 미청구 보험금 조회」 칸에 결과를 적으면 이 장에 그대로 서요'},
- {k:'sTrust',nm:'맡겨 주시면',ic:'users',pt:'여섯 가지 약속 — 해마다 점검 · 청구 동행 · 3년 시효 · 갱신/납입 끝 알림 · 가족 안내 · 담당이 바뀌어도',
+ {k:'sTrust',nm:'맡겨 주시면',ic:'users',op:'가입하시고 난 다음부터가 제 일이에요. 이렇게 챙겨 드립니다.',ask:'이 중에 가장 필요하다고 느끼시는 게 있으세요?',pt:'여섯 가지 약속 — 해마다 점검 · 청구 동행 · 3년 시효 · 갱신/납입 끝 알림 · 가족 안내 · 담당이 바뀌어도',
   q:'보험금은 꼭 받게 해 주시는 거죠?',a:'지급 여부는 보험사 심사로 정해집니다. 저는 어느 담보가 열리는지 찾고, 서류를 챙기고, 청구까지 같이 가 드립니다.',
   tip:'여섯 개를 다 읽지 말고 고객 사정에 맞는 두세 개를 짚어요 — 마지막 줄 「저희가 먼저 챙기겠습니다」 는 꼭 읽어요'},
- {k:'sClose',nm:'이제 달라지는 것',ic:'trend',pt:'병마다 준비율 지금 → 조정 후 · 앞으로 봐 드릴 것 셋',
+ {k:'sClose',nm:'이제 달라지는 것',ic:'trend',op:'오늘 정리하면, 병마다 준비가 이렇게 달라져요.',ask:'다음에 언제쯤 한 번 더 뵈면 좋을까요?',pt:'병마다 준비율 지금 → 조정 후 · 앞으로 봐 드릴 것 셋',
   tip:'다음 뵐 날을 받아요 — 오늘 다 정하시라는 게 아닙니다'}
 ];
 /* 선 그림 하나 — 그림 한 벌(apex-icon.js)을 못 읽었으면 <b>빈 글자</b>(지어 그리지 않는다 · 1번) */
@@ -10100,7 +10142,42 @@ function baWalkPaint(L,cur,on){
     }
   }
   if(!fl){fl=document.createElement('div');fl.id='baWalk';fl.className='bawalk noprint';document.body.appendChild(fl);}
-  fl.innerHTML=(on&&baWalkOn()&&S.mode==='show'&&L[cur])?baWalkHtml(L[cur],true):'';
+  /* 📜 대본을 열었으면 떠 있는 길잡이는 걷는다 — 대본이 ① 짚기까지 들고 있다(같은 말이 두 칸에 서지 않게) */
+  fl.innerHTML=(on&&baWalkOn()&&!baDaeOn()&&S.mode==='show'&&L[cur])?baWalkHtml(L[cur],true):'';
+}
+/* ══ 📜 설계사 대본 — 가로 보여주기에서 장마다 「여는 말 · 화면 말 · 묻는 말 · 물으면 · 다음 장으로」 ══
+   사장님 말씀 2026-12-09 「가로버전으로 고객에게 보여주기에, 대본을 삽입해서 바로 확인할 수 있도록」.
+   💼 돈의 전문가 상담 51장의 「대본」 서랍처럼 — 흘끗 보고 고객을 봅니다. N 키로 열고 닫습니다.
+   ■ 말은 <b>BA_WALK 한 곳</b>에서 읽습니다(op · ask · pt · q · a · tip). 대본 표를 따로 두지 않습니다 (5번).
+   ■ 「화면 말」 은 그 장의 따옴표 한 줄(.say)을 <b>지금 그대로</b> 옮깁니다 — 그 고객 숫자로 앱이 이미 쓴 말이라
+     여기서 숫자를 새로 짓지 않습니다 (1번). 없으면 없다고 적습니다.
+   ■ 처음엔 <b>닫혀 있습니다</b>(S.dae===true 일 때만) — 길잡이 기본값을 끈 까닭과 같습니다(고객 화면을 가린다).
+   ■ 인쇄 · 가로 PDF 에는 <b>절대</b> 안 나갑니다(.noprint · @media print). */
+function baDaeOn(){return S.dae===true;}
+function baDaeSet(on){S.dae=!!on;save();deckPaint();}
+function baDaeHtml(L,cur){
+  var sec=L[cur],w=sec?baWalkOf(sec.id):null,nx=L[cur+1],say=sec&&sec.querySelector?sec.querySelector('.say'):null;
+  var nm=String(secName(sec)||'').replace(/^[^\uAC00-\uD7A3A-Za-z0-9]+/,''),sayT=say?String(say.innerText||say.textContent||'').replace(/\s+/g,' ').trim():'';
+  var nxn=nx?String(secName(nx)||'').replace(/^[^\uAC00-\uD7A3A-Za-z0-9]+/,''):'';
+  function row(c,lb,t){return t?'<div class="dr '+c+'"><em>'+lb+'</em><span>'+t+'</span></div>':'';}
+  return '<div class="dh">'+baIco('mic',16)+'<b>대본</b> — '+esc(nm)+' <small>'+(cur+1)+' / '+L.length+'</small>'+
+      '<span>흘끗 보고 고객을 보세요 · N 으로 닫기</span><button type="button" onclick="baDaeSet(false)" aria-label="대본 닫기">✕</button></div>'+
+    '<div class="db">'+
+    (w?row('d-op','여는 말',esc(w.op||'')):'')+
+    row('d-say','화면 말',sayT?'“'+esc(sayT)+'” <small>— 이 고객 숫자로 앱이 쓴 말 · 그대로 읽어요</small>':'<small>이 장엔 따옴표 한 줄이 없습니다 — 화면 글을 짚어 가며 읽어요</small>')+
+    (w?row('d-pt','짚을 곳',esc(w.pt||'')):'')+
+    (w?row('d-ask','물어보기',w.ask?'“'+esc(w.ask)+'” <small>— 답을 듣고 다음으로</small>':''):'')+
+    (w&&w.q?row('d-qa','물으면','<b>“'+esc(w.q)+'”</b> → “'+esc(w.a)+'”'):'')+
+    (w?row('d-tip','요령',esc(w.tip||'')):'')+
+    (w?'':row('d-tip','안내','이 장은 길잡이 표(BA_WALK)에 아직 없습니다 — 화면 글을 그대로 읽어요'))+
+    row('d-nx','다음 장',nx?'“이어서 「'+esc(nxn)+'」 — 넘어가도 될까요?”':'마지막 장입니다 — “오늘 다 정하시지 않아도 됩니다. 다음에 언제 뵐까요?”')+
+    '<div class="dfine">보험료 · 보장은 심사 결과에 따릅니다 · 세금은 「요건 충족 시」 만 · 대본은 인쇄되지 않습니다</div>'+
+    '</div>';
+}
+function baDaePaint(L,cur,on){
+  var d=document.getElementById('baDae');
+  if(!d){d=document.createElement('div');d.id='baDae';d.className='noprint';d.setAttribute('role','complementary');d.setAttribute('aria-label','설계사 대본');document.body.appendChild(d);}
+  d.innerHTML=(on&&baDaeOn()&&S.mode==='show'&&L&&L[cur]&&document.querySelector('#app .show'))?baDaeHtml(L,cur):'';
 }
 function baCopy(t,ok){
   function done(){toast(ok||'복사했습니다',3000);}
@@ -10211,6 +10288,7 @@ document.addEventListener('keydown',function(e){
   else if(k==='Home'){deckJump(0);e.preventDefault();}
   else if(k==='End'){L=deckList();deckJump(L.length-1);e.preventDefault();}
   else if(k==='Escape'&&DECK_SHOW){deckShow(false);e.preventDefault();}
+  else if(k==='n'||k==='N'||k==='ㅜ'){baDaeSet(!baDaeOn());e.preventDefault();}   /* 📜 대본 — 51장 덱과 같은 손 */
 });
 /* 폰·태블릿에서 쓸어 넘기기. <b>가로로 스크롤되는 상자</b>(담보표·치료
    여정) 안에서 시작한 것은 장을 넘기지 않는다 — 표를 옆으로 미는 손이다. */
@@ -11411,16 +11489,24 @@ function baSaveToClient(){
          end:baEndOf(),
          cov:(function(){var n=0,k;for(k in C.a)n++;return n;})()}});
 }
-function baLoadFromHost(st){
+function baLoadFromHost(st,cid){
   if(!st)return;
-  try{ S=migrate(st); save(); render(); toast('고객 365일에서 불러왔습니다'); }
+  /* 판 X807 — 사장님 말씀 「계속 연결이 끊기는데 안 끊기도록 페이지 불러오면 우선 저장해 새로 업데이트할때까지」.
+     화면을 다시 열 때마다 서버에 담아 둔 <b>예전 판</b>이 이 기기에서 고치던 것을 덮었습니다.
+     같은 고객이고 이 기기 쪽이 <b>더 나중에</b> 고친 것이면 그대로 둡니다 — 「💾 고객 365일에 담기」 로 새로 담을 때까지. */
+  try{
+    if(cid&&S&&S._cid===String(cid)&&(S.before.length||S.after.length)&&(+S._at||0)>(+st._at||0)){
+      render(); toast('이 기기에서 더 나중에 고친 자료를 그대로 띄웠습니다 — 「💾 고객 365일에 담기」 로 새로 담으세요',5000); return;
+    }
+  }catch(eK){}
+  try{ S=migrate(st); if(cid)S._cid=String(cid); save(); render(); toast('고객 365일에서 불러왔습니다'); }
   catch(e){ toast('불러오지 못했습니다 — '+((e&&e.message)||'')); }
 }
 window.addEventListener('message',function(e){
   var d=e&&e.data; if(!d||!d.type)return;
   if(d.type==='apexBaHello'){
     HOST.ready=true;HOST.client=d.client||'';HOST.name=d.name||'';
-    if(d.state)baLoadFromHost(d.state);
+    if(d.state)baLoadFromHost(d.state,d.client||'');
     render();
     return;
   }

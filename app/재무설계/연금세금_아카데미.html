@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>재무 마스터 아카데미 — 연금 · 세금 · 건강보험료 · 비과세</title>
+<!-- 🎓 판 X793 · 사장님 말씀 2026-12-05 「연금과 연저펀 irp 가 건강보험료와 재산에 미치는 영향과 세금의 무서움, 비과세가 왜 매력적인지
+     정확하게 계산하는 방법 … 임대 수입은 종합과세 … 디자인은 보험 재무아카데미에서 따와서」
+     ★ 디자인은 app/보험아카데미/index.html 의 틀(사이드 목차 · LEVEL · 탭 · CHECK POINT 칸 · 셀프 체크)을 그대로 씁니다.
+     ★ 세율 · 보험료율은 BASE 한 곳에만 출처 · 시점과 함께 (5번). 기준 금액 · 나이 · 개월 수는 적지 않습니다 (2번).
+     ★ 계산기는 이 기기 안에서만 셉니다 — 서버 부름 0 · 고객 숫자 저장 0. 지키는 자는 scripts/check-finacad.js -->
+<!-- 판 X796 · 네이비 · 골드 옷의 제목 글꼴(명조) — 못 받으면 기기의 명조로 섭니다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<style>
+
+:root{ color-scheme:light;  /* 🌗 흰색 고정 (사장님 말씀 2026-10-03) */
+  /* Toss palette */
+  --ac:#3182f6; --ac-d:#1b64da; --ac-dd:#1957b8; --ac-l:#e8f3ff; --ac-ll:#f4f9ff;
+  --navy:#191f28; --navy2:#333d4b;
+  --yellow:#ffc043; --yellow-l:#fff8e6;
+  --paper:#f2f4f6; --card:#ffffff;
+  --ink:#191f28; --ink2:#4e5968; --ink3:#8b95a1; --ink4:#b0b8c1;
+  --line:#e5e8eb; --line2:#f2f4f6;
+  --ok:#02a678; --ok-l:#e7f9f2;
+  --warn:#ff8a00; --warn-l:#fff4e6;
+  --red:#f04452; --red-l:#ffeff0;
+  --r:20px; --r2:14px; --r3:10px;
+  --sh:0 1px 3px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.045);
+  --sh2:0 2px 8px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%;
+  letter-spacing:-.02em;font-weight:400}
+/* tnum 은 이 교재에서 쓰지 않습니다 (CLAUDE.md 4-1) */
+@media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact} /* 판 X805 · check-printall — 크롬 「배경 그래픽」 기본값이 꺼짐이라 이 줄이 없으면 색 칸이 종이에서 하얗게 빠집니다 */
+  *{font-variant-numeric:normal!important;font-feature-settings:normal!important}
+  /* ★ 판 X565 — <b>법정 꼬리글이 종이에서 안 읽혔습니다.</b> 「보장 내용 ·
+     지급 기준은 약관이 우선하며 …」 는 <b>꼭 읽혀야 하는 글</b>인데(2번)
+     흰 종이 위 밝기 183 이라 재어 보니 대비가 2 가 안 됐습니다.
+     ⚠ 화면에서도 같은 색입니다 — 화면 색은 사장님 눈으로 보고 정하실 일이라
+       손대지 않고 대장에 적어 둡니다 (X08 에서 색을 함부로 밀지 않기로 한 그 결). */
+  .foot{color:#333D4B!important}
+}
+b,strong{font-weight:700;color:var(--ink)}
+em.hl{font-style:normal;background:linear-gradient(transparent 58%,#f6e6a8 58%);font-weight:600}
+
+/* ---------- layout ---------- */
+#app{display:flex;min-height:100vh}
+#side{width:280px;flex:none;background:var(--rail);color:var(--rail-ink2);border-right:1px solid var(--rail-line);position:sticky;top:0;height:100vh;
+  overflow-y:auto;padding:20px 0 40px}
+#main{flex:1;min-width:0;padding:34px 44px 110px;max-width:1080px}
+.brand{padding:6px 22px 18px;border-bottom:1px solid var(--rail-line);margin-bottom:14px}
+.brand h1{font-size:18px;font-weight:var(--fhw);font-family:var(--fh);color:var(--rail-ink);letter-spacing:-.02em}
+  .brand p{font-size:12px;color:var(--rail-ink3);margin-top:3px;letter-spacing:.02em}
+.prog{padding:12px 20px 14px}
+.prog .bar{height:8px;border-radius:8px;background:var(--rail-line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rail-onink),var(--ac-m));width:0;transition:width .4s}
+.prog .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--rail-ink3);margin-bottom:6px}
+nav a{display:flex;gap:10px;align-items:flex-start;padding:10px 22px;color:var(--rail-ink2);text-decoration:none;
+  font-size:14px;font-weight:500;border-left:3px solid transparent;transition:.15s;border-radius:0 10px 10px 0}
+nav a:hover{background:var(--rail-on);color:var(--rail-ink)}
+nav a.on{background:var(--rail-on);border-left-color:var(--rail-onink);color:var(--rail-onink);font-weight:700}
+nav a .lv{flex:none;width:26px;font-size:11.5px;color:var(--rail-ink3);font-weight:700;padding-top:2px;text-align:right}
+nav a .tx{flex:1}
+nav a .dn{flex:none;font-size:11px;color:var(--ok);opacity:0;padding-top:2px}
+nav a.done .dn{opacity:1;color:var(--ac-m)}
+.navsep{font-size:11px;letter-spacing:.1em;color:var(--rail-ink3);padding:18px 22px 6px;font-weight:700}
+
+/* ---------- header ---------- */
+.hd{margin-bottom:18px}
+.hd .kick{font-size:12px;letter-spacing:.02em;color:var(--kick);font-weight:700}
+.hd h2{font-size:32px;font-weight:var(--fhw);font-family:var(--fh);letter-spacing:-.045em;margin:6px 0 8px;line-height:1.28}
+.hd .sub{color:var(--ink3);font-size:15px;font-weight:500}
+.core{background:var(--ac-l);color:var(--ac-dd);border-radius:var(--r);
+  padding:22px 24px;margin:20px 0 26px;font-size:17px;font-weight:700;line-height:1.65;
+  border:0}
+.core span{display:block;font-size:12px;letter-spacing:0;color:var(--ac);font-weight:700;margin-bottom:7px;opacity:.9}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:26px}
+.tabs button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink3);
+  padding:12px 4px;margin-right:20px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ac-d);border-bottom-color:var(--ac);background:transparent}
+
+/* ---------- content blocks ---------- */
+.pane{display:none}.pane.on{display:block;animation:fade .22s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h3.bh{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:38px 0 14px;padding-left:0;
+  border-left:0;line-height:1.35;color:var(--ink)}
+h3.bh:first-child{margin-top:4px}
+p.bp{margin:0 0 14px;font-size:16px;color:var(--ink2);line-height:1.75}
+ul.bl{margin:0 0 15px;padding-left:2px;list-style:none}
+ul.bl li{position:relative;padding-left:20px;margin-bottom:9px;font-size:15.5px;color:var(--ink2);line-height:1.7}
+ul.bl li:before{content:'';position:absolute;left:4px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
+.tw{overflow-x:auto;margin:0 0 18px;border-radius:18px;border:0;background:var(--card);box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+th,td{padding:13px 14px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top;color:var(--ink2)}
+th{background:var(--paper);color:var(--ink2);font-weight:700;font-size:13.5px;white-space:nowrap;border-bottom:1px solid var(--line)}
+tbody tr:nth-child(even){background:var(--card)}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:var(--ink)}
+.cal{border-radius:16px;padding:18px 20px;margin:0 0 18px;font-size:15.5px;border:0;line-height:1.68;font-weight:500}
+.cal.key{background:var(--ac-l);color:var(--ac-dd)}
+.cal.warn{background:var(--warn-l);color:#a35a00}
+.cal.tip{background:var(--ok-l);color:#00806a}
+.cal:before{display:block;font-size:12px;letter-spacing:0;font-weight:700;margin-bottom:7px;opacity:.72}
+.cal.key:before{content:'CHECK POINT'}
+.cal.warn:before{content:'주의'}
+.cal.tip:before{content:'TIP'}
+.svgw{background:var(--card);border:0;border-radius:18px;padding:20px;margin:0 0 18px;overflow-x:auto;box-shadow:var(--sh)}
+.svgw svg{width:100%;height:auto;min-width:460px;display:block}
+.bx{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.bx.a{fill:#f9fafb;stroke:#b9c6dd}.bx.b{fill:#e9f0fb;stroke:#9dbbe4}
+.bx.c{fill:#fff4e6;stroke:#e9c99a}.bx.d{fill:#eaf7f0;stroke:#a4d6bd}
+.bx.e{fill:#f7ecf3;stroke:#dcb6cf}.bx.f{fill:#fdeaea;stroke:#eeb2b2}
+.tt{font:700 13.5px 'Pretendard Variable',sans-serif;fill:#333d4b;text-anchor:middle}
+.ts{font:400 11.5px 'Pretendard Variable',sans-serif;fill:#5b6a83;text-anchor:middle}
+.em{font-weight:800;fill:#ff8a00}
+.ar{stroke:#8b95a1;stroke-width:2;fill:none;marker-end:url(#mk)}
+.ln{stroke:#e5e8eb;stroke-width:3}
+.dot{fill:var(--rail-onink)}.dot2{fill:#8b95a1}
+
+/* ---------- cost cards ---------- */
+.costs{display:grid;gap:11px;margin:0 0 20px;grid-template-columns:repeat(auto-fill,minmax(268px,1fr))}
+.cc{background:var(--card);border:0;border-radius:18px;padding:18px 19px;box-shadow:var(--sh)}
+.cc .tg{font-size:11.5px;letter-spacing:0;font-weight:700;color:var(--ac);margin-bottom:4px}
+.cc h4{font-size:16.5px;font-weight:800;letter-spacing:-.035em;line-height:1.35}
+.cc .dx{font-size:12.4px;color:var(--ink3);margin:1px 0 9px}
+.cc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px;margin-bottom:9px}
+.cc dt{color:var(--ink3)}
+.cc dd{text-align:right;font-weight:700}
+.cc dd.mine{color:var(--red);font-size:17px}
+.cc .key{font-size:13px;background:var(--paper);border-radius:10px;padding:9px 11px;color:var(--ink2);margin-bottom:9px;font-weight:600}
+.cc .note{font-size:13.5px;color:var(--ink3);line-height:1.65}
+.cc .rat{height:5px;border-radius:5px;background:#f2f4f6;overflow:hidden;margin-bottom:9px}
+.cc .rat i{display:block;height:100%;background:linear-gradient(90deg,#e07b6a,#f04452)}
+
+/* ---------- design / script / ask / quiz ---------- */
+.gd{counter-reset:g;margin-bottom:8px}
+.gd li{list-style:none;position:relative;padding:18px 20px 18px 56px;background:var(--card);border:0;border-radius:16px;margin-bottom:10px;font-size:15.5px;color:var(--ink2);line-height:1.7;box-shadow:var(--sh)}
+.gd li:before{counter-increment:g;content:counter(g);position:absolute;left:18px;top:18px;width:26px;height:26px;border-radius:9px;background:var(--ac-l);color:var(--ac-d);font-size:13px;font-weight:800;
+  display:grid;place-items:center}
+.sc{background:var(--card);border:0;border-radius:18px;padding:20px 22px;margin-bottom:11px;box-shadow:var(--sh)}
+.sc .k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:0;background:var(--ac-l);color:var(--ac-d);padding:5px 12px;border-radius:999px;margin-bottom:12px}
+.sc .q{font-size:15px;color:var(--ink3);padding-left:28px;position:relative;margin-bottom:12px}
+.sc .q:before{content:'고객';position:absolute;left:0;top:0;font-size:10.5px;font-weight:800;color:var(--ink3)}
+.sc .a{font-size:16px;padding-left:28px;position:relative;line-height:1.8;color:var(--ink)}
+.sc .a:before{content:'나';position:absolute;left:0;top:3px;font-size:11.5px;font-weight:700;color:var(--ac)}
+.sc .cp{float:right;font-size:11.5px;border:1px solid var(--line);background:#fafaf7;border-radius:7px;
+  padding:3px 9px;cursor:pointer;color:var(--ink3)}
+.sc .cp:hover{border-color:var(--rail-onink);color:var(--navy)}
+.ak li{list-style:none;background:var(--card);border:0;border-radius:16px;padding:16px 20px 16px 48px;
+  margin-bottom:8px;font-size:15.5px;position:relative;box-shadow:var(--sh);color:var(--ink2)}
+.ak li:before{content:'Q';position:absolute;left:20px;top:16px;font-weight:800;color:var(--ac);font-size:14px}
+.qz{background:var(--card);border:0;border-radius:18px;padding:22px 24px;margin-bottom:12px;box-shadow:var(--sh)}
+.qz .qq{font-size:17px;font-weight:700;margin-bottom:16px;line-height:1.5;letter-spacing:-.03em}
+.qz .qq i{color:var(--ac);font-style:normal;margin-right:7px}
+.qz .op{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;border:0;background:var(--paper);border-radius:14px;padding:15px 18px;margin-bottom:9px;cursor:pointer;transition:.14s;color:var(--ink2)}
+.qz .op:hover{border-color:transparent;background:var(--line)}
+.qz .op.ok{background:var(--ok-l);color:#00806a;font-weight:700;box-shadow:inset 0 0 0 2px var(--ok);border-color:transparent}
+.qz .op.no{background:var(--red-l);color:var(--red);box-shadow:inset 0 0 0 2px var(--red);border-color:transparent}
+.qz .why{display:none;font-size:14.5px;background:var(--ac-ll);border-radius:14px;padding:15px 18px;color:var(--ink2);margin-top:8px;line-height:1.7}
+.qz.ans .why{display:block}
+.ban li{list-style:none;background:#ffeff0;border:0;border-radius:16px;padding:16px 20px 16px 46px;
+  margin-bottom:8px;font-size:15.5px;position:relative;color:#c9313d;line-height:1.7}
+.ban li:before{content:'×';position:absolute;left:20px;top:16px;font-weight:800;color:var(--red)}
+
+.done-btn{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:14px;padding:14px 22px;cursor:pointer}
+.btn.p{background:var(--ac);color:#fff}.btn.p:hover{background:var(--ac-d)}
+.btn.g{background:var(--ac);color:#fff}.btn.g:hover{background:var(--ac-d)}
+.btn.o{background:var(--paper);color:var(--ink2)}.btn.o:hover{background:var(--line)}
+.hint{font-size:12.6px;color:var(--ink3)}
+
+/* ---------- cost DB screen ---------- */
+.filt{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.filt button{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--card);border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink2);box-shadow:var(--sh)}
+.filt button.on{background:var(--ac);color:#fff;border-color:transparent}
+.mini{font-size:12.8px;color:var(--ink3);margin-bottom:14px}
+
+/* ── 이 교재에서 더한 것 ── */
+.mobtn{display:none}
+nav a small{font-size:11.5px;color:var(--ink3);font-weight:500}
+img.ic{width:44px;height:44px;object-fit:contain;flex:none}
+.svgw.fig{padding:18px 14px}
+.svgw.fig svg{width:100%;height:auto;max-height:440px}
+p.src{font-size:12.5px;color:var(--ink3);line-height:1.6;margin:-6px 0 22px;padding-left:10px;border-left:3px solid var(--line)}
+td.srcc{font-size:12.5px;color:var(--ink2)}
+tr.blank td{background:var(--warn-l)!important}
+.fx{display:flex;align-items:stretch;gap:10px;margin:6px 0 16px;flex-wrap:wrap}
+.fx>div{flex:1;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh)}
+.fx>div span{display:block;font-size:12.5px;color:var(--ac-d);font-weight:800;margin-bottom:4px}
+.fx>div b{font-size:16px;line-height:1.5}
+.fx>.plus{flex:none;min-width:0;background:none;border:0;box-shadow:none;padding:0;display:flex;align-items:center;font-size:26px;font-weight:800;color:var(--ink3)}
+.six6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.cc6{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.cc6 h4{font-size:16.5px;margin:8px 0 4px;letter-spacing:-.03em}
+.cc6 p{font-size:14px;color:var(--ink2);line-height:1.6}
+ol.fm{list-style:none;counter-reset:f;margin:6px 0 18px}
+ol.fm li{counter-increment:f;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 58px;margin-bottom:10px;position:relative;box-shadow:var(--sh)}
+ol.fm li:before{content:counter(f);position:absolute;left:16px;top:15px;width:28px;height:28px;border-radius:9px;background:var(--ac);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+ol.fm b{display:block;font-size:16px;margin-bottom:6px}
+ol.fm code{display:block;font-family:inherit;font-weight:700;background:var(--ac-ll);color:var(--ac-dd);border-radius:10px;padding:8px 12px;margin:4px 0;font-size:14.5px}
+ol.fm span{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--sh);margin:6px 0 18px}
+.wkh{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.wkh b{display:block;font-size:16.5px}.wkh span{font-size:13.5px;color:var(--ink2)}
+td.fmc{font-size:13.5px;color:var(--ink2)}
+.wksum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}
+.wksum>div{background:var(--paper);border-radius:14px;padding:14px 16px}
+.wksum>div.ok{background:var(--ok-l)}
+.wksum span{display:block;font-size:12.5px;color:var(--ink2);font-weight:700}
+.wksum b{display:block;font-size:22px;font-weight:800;margin:2px 0}
+.wksum .ok b{color:var(--ok)}
+.wksum i{font-style:normal;font-size:13px;color:var(--ink3)}
+.calc{display:grid;grid-template-columns:320px 1fr;gap:18px;margin:6px 0 18px;align-items:start}
+.cin{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.cin h4{font-size:14.5px;margin:6px 0 10px;color:var(--ac-d)}
+.cin h4 small{display:block;font-size:12px;color:var(--ink3);font-weight:600}
+.ci{display:grid;grid-template-columns:1fr 104px 34px;align-items:center;gap:6px;margin-bottom:8px}
+.ci span{font-size:13.5px;color:var(--ink2);font-weight:600;line-height:1.35}
+.ci input,.ci select{width:100%;font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+.ci select{grid-column:span 2}
+.ci input:focus,.ci select:focus{outline:2px solid var(--ac);background:var(--card)}
+.ci em{font-style:normal;font-size:12.5px;color:var(--ink3)}
+.cout .svgw{margin-top:0}
+.know{background:var(--ac-ll);border-radius:16px;padding:14px 18px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.know span{font-size:13px;color:var(--ink2);font-weight:700}
+.know b{font-size:22px;font-weight:800;color:var(--ac-dd)}
+.know b.neg{color:var(--red)}
+.know.ok{background:var(--ok-l)}.know.ok b{color:var(--ok)}
+.know i{font-style:normal;font-size:13px;color:var(--ink3)}
+.kcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.kc.z{border-color:#bfe8d6;background:var(--ok-l)}
+.kc>span{display:block;font-weight:800;font-size:15px}
+.kc>span small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.kc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;font-size:13.5px}
+.kc dt{color:var(--ink3)}.kc dd{text-align:right}
+.kfx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.kfx summary{cursor:pointer;font-weight:800;color:var(--ac-d)}
+.kfx ul{margin:10px 0 0 18px;font-size:13.5px;line-height:1.8;color:var(--ink2)}
+@media(max-width:900px){
+  #side{position:fixed;left:-284px;top:0;z-index:50;transition:left .24s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  #side.open{left:0}
+  #scrim{position:fixed;inset:0;background:rgba(8,15,28,.5);z-index:45;opacity:0;pointer-events:none;transition:opacity .24s}
+  #scrim.on{opacity:1;pointer-events:auto}
+  #main{padding:64px 16px 80px}
+  .mobtn{display:flex;position:fixed;top:10px;left:10px;z-index:60;width:42px;height:42px;border-radius:11px;background:var(--navy);color:#fff;border:0;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
+  .hd h2{font-size:22px}
+  .six6,.wksum{grid-template-columns:1fr}
+  .calc{grid-template-columns:1fr}
+}
+@media print{
+  #side,.tabs,.mobtn,.done-btn{display:none!important}
+  .pane{display:block!important}
+  body{background:var(--card)}
+  #main{max-width:none;padding:0}
+  .svgw,.fx>div,.cc6,ol.fm li,.wk,.kc{box-shadow:none!important;break-inside:avoid}
+}
+.foot{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3);line-height:1.8}
+.done-btn{margin-top:28px}
+#side{overflow-y:auto}
+.calc>*{min-width:0}
+@media(max-width:900px){.ci{grid-template-columns:1fr 96px 30px}.cin{padding:14px}}
+
+/* ══ 옷 — 판 X796 · 색 값은 finacad-core.js 의 SKINS 한 곳 (5번) ══ */
+html:not([data-skin="blue"]) .hd .kick:before{content:'';display:inline-block;width:22px;height:2px;background:var(--hi);vertical-align:middle;margin:-2px 8px 0 0}
+html:not([data-skin="blue"]) .core{border-left:4px solid var(--hi);border-radius:6px var(--r) var(--r) 6px}
+html:not([data-skin="blue"]) .brand:after{content:'';display:block;width:28px;height:2px;background:var(--hi);margin-top:12px}
+html:not([data-skin="blue"]) .tabs button.on{color:var(--ink);border-bottom-color:var(--hi)}
+html:not([data-skin="blue"]) .svgw,html:not([data-skin="blue"]) .cc,html:not([data-skin="blue"]) .sc,html:not([data-skin="blue"]) .qz,html:not([data-skin="blue"]) .tw{border:1px solid var(--line)}
+html:not([data-skin="blue"]) .mobtn{background:var(--rail)}
+.skrow{display:flex;align-items:center;gap:8px;padding:2px 22px 10px;font-size:11.5px;color:var(--rail-ink3)}
+.skp{display:inline-flex;gap:6px;align-items:center}
+.skp button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.skp button i{width:16px;height:16px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.skp button.on{border-color:var(--rail-ink)}
+@media print{.skrow{display:none}}
+</style>
+</head>
+<body>
+<button class="mobtn" id="mo" aria-label="목차 열기">☰</button>
+<div id="scrim"></div>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <h1>재무 마스터 아카데미</h1>
+      <p>연금 · 세금 · 건강보험료 · 비과세 · 국민연금 · 11 LEVEL</p>
+    </div>
+    <div class="skrow" id="skBox">옷</div>
+    <div class="prog">
+      <div class="lab"><span>학습 진도</span><span id="pgt">0 / 9</span></div>
+      <div class="bar"><i id="pgb"></i></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="navsep">같이 쓰는 자료</div>
+    <nav id="nav2"></nav>
+  </aside>
+  <main id="main"><div id="view"></div></main>
+</div>
+<script>
+(function(){
+  /* ══ 교재 — 레벨마다 학습 · 화법 · 질문지 · 셀프 체크 · 금지 표현 (보험 마스터 아카데미와 같은 틀) ══
+     ★ 세금 · 건강보험료의 「기준 금액 · 나이 · 개월 수」는 적지 않습니다 (CLAUDE.md 2번) — 계산기의 기준값 칸에
+       그해 국세청 · 공단 값을 넣어 씁니다. 세율 · 보험료율은 출처 · 시점과 함께 BASE 한 곳에만 둡니다 (5번). */
+  var LV=[
+  {id:'F1',lv:1,ic:'hourglass',title:'왜 연금인가 — 숫자 다섯',sub:'오래 살고 · 가난하고 · 아프다',mins:15,
+   core:'연금은 「오래 살 때의 월급」입니다. 늘어난 21년은 일하는 기간이 아니라 전부 은퇴 뒤에 붙었습니다.',
+   blocks:[
+    {t:'h',x:'1. 오래 산다 — 54년 만에 21년'},
+    {t:'fig',x:'scLife'},
+    {t:'src',x:'국가데이터처(옛 통계청) 「2024년 생명표」(2025년 12월 발표) — 출생아 기대수명 1970년 62.3년 · 2024년 83.7년'},
+    {t:'p',x:'보험사는 더 길게 봅니다. 연금은 오래 살수록 회사가 더 줘야 하니, 건강 심사를 통과한 가입자 기준으로 보수적으로 잡습니다.'},
+    {t:'fig',x:'scLife2'},
+    {t:'src',x:'보험개발원 제10회 경험생명표(2024년 1월 발표) 평균수명 남 86.3세 · 여 90.7세 · 「21년 · 26년」은 65를 뺀 어림'},
+    {t:'h',x:'2. 가난하다 — 노인 10명 중 4명'},
+    {t:'fig',x:'scPoor'},
+    {t:'src',x:'OECD 「Pensions at a Glance 2025」 국민연금연구원 분석(2026년 7월 보도 · 한경비즈니스 · YTN) — 66세 이상 · 중위소득 50% 미만 · 한국 39.7% · OECD 평균 14.8% · 75세 이상 54.0%'},
+    {t:'cal',k:'key',x:'오래 살수록 더 가난해집니다 — 모아 둔 돈은 줄고, 쓰는 해는 늘기 때문입니다. 1번(오래 산다)과 2번(가난하다)은 같은 이야기입니다.'},
+    {t:'h',x:'3. 얼마가 필요한가 — 그리고 국민연금은 얼마나'},
+    {t:'fig',x:'scNeed'},
+    {t:'src',x:'국민연금연구원 제10차 국민노후보장패널조사 부가조사(2025년 12월 31일 발표 · 한국경제 보도) — 50세 이상 8,394명 · 부부 적정 298.1 · 최소 216.6 · 한 사람 197.6 · 139.2만원'},
+    {t:'fig',x:'scGap'},
+    {t:'src',x:'국민연금공단 공표통계 2025년 7월(2025년 11월 보도) — 노령연금 월평균 67만9,924원 · 가입 20년 이상 112만539원'},
+    {t:'h',x:'4. 아프다 — 병원비 2.4배'},
+    {t:'fig',x:'scMed'},
+    {t:'src',x:'국민건강보험공단 · 건강보험심사평가원 「2024년 건강보험통계」(질병관리청 자료 인용) — 1인당 연평균 진료비 전체 226만원 · 65세 이상 551만원(공단 부담 포함 총액)'},
+    {t:'h',x:'5. 국민연금은 바닥 — 3층은 내가 짓는다'},
+    {t:'fig',x:'scReform'},
+    {t:'src',x:'국민연금법 개정 2025년 3월 20일 국회 통과(뉴시스 · 보건복지부) — 보험료율 9% → 13%(2026년부터 해마다 0.5%p) · 소득대체율 43%(40년 가입 기준)'},
+    {t:'fig',x:'scHouse'},
+    {t:'fig',x:'scSplit'},
+    {t:'src',x:'설명용 계산 — 사장님 자료 「개인 연금의 필요성」 17장 예시(월 684,006원 · 351,773원)를 이자 없이 거꾸로 나눈 값'},
+    {t:'cal',k:'tip',x:'평균으로 겁주지 말고 <b>고객 본인 숫자</b>로 갑니다 — 국민연금공단 「내 곁에 국민연금」 앱 · 누리집 「예상연금 조회」를 상담 자리에서 같이 엽니다.'}],
+   scripts:[
+    {k:'퀴즈로 열기',q:'(상담 시작)',a:'혹시 1970년에 태어난 아기는 몇 살까지 산다고 봤을까요? … <b>62.3세</b>였대요. 그럼 작년에 태어난 아기는요? 83.7세예요. 그 늘어난 21년이 다 어디에 붙었을까요?'},
+    {k:'여성 고객',q:'저는 아직 먼 얘기 같아서요.',a:'그렇죠. 그런데 보험사는 여자분을 <b>90.7세</b>까지 사신다고 보고 계산한대요. 65세부터라면 26년이에요. 지금까지 일하신 세월만큼을 연금으로 사셔야 하는 셈인데, 그 생각 해 보셨어요?'},
+    {k:'빈칸 열기',q:'국민연금 있으니까요.',a:'맞아요, 제일 든든한 1층이죠. 혹시 예상액 조회해 보셨어요? 지금 같이 한번 볼까요? 1분이면 돼요. 그 숫자에서 한 달 필요하신 금액을 빼 보면 남는 칸이 보여요.'}],
+   ask:['은퇴하시면 두 분이 한 달에 얼마 있으면 편하실까요?','국민연금 예상액, 조회해 보신 적 있으세요?','몇 살까지 일하실 것 같으세요?','병원비는 노후 생활비에 넣어 두셨어요?'],
+   quiz:[
+    {q:'2024년 생명표의 출생아 기대수명은?',c:['79.6년','81.2년','83.7년','86.6년'],a:2,why:'국가데이터처 2024년 생명표 — 83.7년(남 80.8 · 여 86.6). 1970년은 62.3년.'},
+    {q:'OECD 「한눈에 보는 연금 2025」의 한국 노인 소득빈곤율은?',c:['14.8%','29.8%','39.7%','54.0%'],a:2,why:'한국 39.7% · OECD 평균 14.8% · 한국 75세 이상 54.0%.'},
+    {q:'「같은 돈을 83세까지 vs 100세까지 나누면」 그림이 말하는 것은?',c:['일찍 받을수록 이득','끝을 모르면 나눌 수 없다 — 살아 있는 동안 주는 연금이 필요','100세까지 받으면 손해','국민연금이 더 낫다'],a:1,why:'몇 살까지 살지 모르니, 오래 사는 위험을 보험사가 지는 종신형 연금이 쓸모 있습니다.'}],
+   ban:['「국민연금 곧 고갈돼요」 — 공포로 여는 말. 개혁 내용(보험료율 · 소득대체율)을 사실대로만 전합니다.','「평균이 이러니 고객님도 이렇게 됩니다」 — 평균은 평균입니다. 고객 본인 숫자로 말합니다.','진료비 551만원을 「본인이 다 내는 돈」이라고 말하는 것 — 공단 부담을 포함한 총액입니다.']},
+
+  {id:'F2',lv:2,ic:'chart',title:'왜 변액인가 — 물가를 이기는 계좌',sub:'72법칙 · 적립식 · 보증형/미보증형',mins:12,
+   core:'변액은 상품이 아니라 「보험이라는 우산 아래 놓인 펀드 계좌」입니다. 무엇을 담느냐가 수익을 정합니다.',
+   blocks:[
+    {t:'h',x:'1. 물가는 보이지 않는 세금'},
+    {t:'fig',x:'scBill'},
+    {t:'src',x:'설명용 계산 — 한국은행 물가안정목표 연 2%가 이어진다고 가정 · 1만원 ÷ 1.02ⁿ'},
+    {t:'h',x:'2. 72법칙 — 두 배가 되기까지'},
+    {t:'fig',x:'bars72'},
+    {t:'p',x:'예금 금리가 물가와 비슷하면 돈은 불어나는 것이 아니라 <b>제자리</b>입니다. 30년을 쓰는 연금은 그래서 굴려야 합니다.'},
+    {t:'h',x:'3. 변액의 생김새'},
+    {t:'fig',x:'scUmb'},
+    {t:'cal',k:'warn',x:'예금이 아닙니다. <b>원금 손실이 날 수 있다</b>는 말은 이 그림에서 먼저 합니다. 펀드 변경 · 오토리밸런싱 기능은 상품마다 다르니 상품설명서로 확인합니다.'},
+    {t:'h',x:'4. 적립식 — 쌀 때 더 많이'},
+    {t:'fig',x:'scDca'},
+    {t:'src',x:'설명용 계산 — 값이 다시 안 돌아오면 이 효과도 없습니다'},
+    {t:'h',x:'5. 보증형 · 미보증형 — 무엇을 사는가'},
+    {t:'table',head:['','보증형','미보증형'],rows:[['사는 것','평생 받는 연금액(연금 통장)','굴린 만큼(키우는 통장)'],['중간에 깨면','받는 돈이 작다','상대적으로 크다'],['맞는 고객','꺼내 쓸 일 없는 돈','꺼낼 수도 있는 돈'],['큰 금액','둘로 나눠 담기 — 지키는 쪽 + 키우는 쪽','']]},
+    {t:'fig',x:'barsSurr'},
+    {t:'h',x:'6. 변액종신은 왜 저축이 될 수 없나'},
+    {t:'fig',x:'gomp'},
+    {t:'p',x:'나이가 들수록 보장 원가(사망률)는 대략 8년마다 두 배가 됩니다. 쌓이는 돈에서 그 원가가 빠지므로, 종신은 <b>보장</b>으로 권하고 연금은 <b>연금</b>으로 권합니다.'}],
+   scripts:[
+    {k:'물가',q:'예금이 안전하잖아요.',a:'짧게 쓰실 돈은 예금이 맞아요. 그런데 물가가 해마다 2%만 올라도 36년 뒤 1만원은 4,900원어치밖에 못 산대요. 30년 쓰실 돈도 예금에만 두시는 게 마음 편하실까요?'},
+    {k:'변액 정의',q:'변액이 뭐예요?',a:'보험이라는 우산 아래에 펀드 바구니가 있다고 생각하시면 돼요. 바구니에 뭘 담느냐에 따라 결과가 달라지고요. 그래서 원금이 줄어들 수도 있다는 것도 같이 말씀드려야 해요.'},
+    {k:'보증형 vs 미보증형',q:'어느 게 좋아요?',a:'좋고 나쁨보다, 이 돈을 <b>중간에 꺼내 쓰실 일이 있으세요?</b> 없으시면 연금액을 정해 두는 쪽이, 있을 수 있으면 키우는 쪽이 맞아요. 금액이 크시면 둘로 나눠도 돼요.'}],
+   ask:['이 돈, 10년 안에 꺼내 쓰실 일이 있을까요?','값이 20~30% 떨어지는 해가 오면 어떻게 하실 것 같으세요?','지금 가진 계좌 중에 주식 · 펀드가 얼마나 되세요?'],
+   quiz:[
+    {q:'물가 2%가 이어지면 돈의 가치가 절반이 되는 데 걸리는 해는? (72법칙)',c:['18년','24년','36년','72년'],a:2,why:'72 ÷ 2 = 36년.'},
+    {q:'적립식이 유리해지는 조건은?',c:['값이 계속 오를 때만','값이 떨어졌다가 다시 오를 때','값이 계속 떨어질 때','언제나'],a:1,why:'떨어질 때 더 많이 사 두고, 다시 오를 때 그 몫이 커집니다. 값이 안 돌아오면 효과도 없습니다.'},
+    {q:'보증형 변액연금의 약점은?',c:['연금액을 정할 수 없다','중간에 깨면 받는 돈이 작다','예금자보호가 된다','펀드를 못 고른다'],a:1,why:'소식지 예시(2.5% 가정)로 10년 해약환급률 62.6% — 연금 통장을 사는 대신 해지 통장이 작습니다.'}],
+   ban:['「연 7% 수익 보장」 「단리 8% 이자를 드려요」 — 연금액 계산용 보증이지 수익이 아닙니다.','「요즘 변액은 손해 안 봐요」 — 원금 손실 가능성을 지우는 말입니다.','「종신으로 연금도 받으세요」를 저축처럼 말하는 것 — 보장 원가가 빠집니다.']},
+
+  {id:'F3',lv:3,ic:'warn',title:'세금의 무서움 — 한 바구니에 쌓인다',sub:'종합과세 · 누진 · 임대소득',mins:15,
+   core:'세금이 무서운 건 세율이 아니라 「합쳐진다」는 것입니다. 나중에 얹는 돈일수록 맨 위 칸 세율을 맞습니다.',
+   blocks:[
+    {t:'h',x:'1. 소득은 여덟 갈래 — 여섯은 한 바구니'},
+    {t:'fig',x:'incomeKinds'},
+    {t:'p',x:'이자 · 배당 · 사업 · 근로 · 연금 · 기타, 이 여섯이 <b>종합소득</b>입니다. 한 해 동안 생긴 것을 합쳐 누진세율로 매깁니다. 퇴직 · 양도는 따로(분류과세) 셉니다.'},
+    {t:'h',x:'2. 누진 — 한 칸 올라갈 때마다'},
+    {t:'fig',x:'taxStairs'},
+    {t:'src',x:'소득세법 종합소득세 기본세율 6~45% · 지방소득세는 소득세의 10% — 칸을 나누는 과세표준 금액은 그해 국세청 세율표로 확인'},
+    {t:'h',x:'3. 임대소득은 종합과세'},
+    {t:'list',x:['<b>상가 · 오피스텔 임대</b> — 사업소득. 다른 종합소득과 <b>합쳐서</b> 누진세율.','<b>주택 임대</b> — 수입이 일정 금액 이하이면 분리과세를 고를 수 있고, 넘으면 종합과세(금액은 그해 국세청 기준).','임대소득은 <b>건강보험료</b>에도 소득금액 그대로(100%) 들어갑니다 — 4레벨.','그래서 임대소득이 있는 분은 이미 <b>높은 칸</b>에 서 있습니다. 그 위에 얹는 연금이 문제입니다.']},
+    {t:'h',x:'4. 은퇴 뒤 소득 탑'},
+    {t:'fig',x:'incomeTower'},
+    {t:'h',x:'5. 같은 1,800만원 — 그릇에 따라 세금'},
+    {t:'fig',x:'fourTax'},
+    {t:'src',x:'설명용 계산 — 세율만 곱했습니다(공제 · 구간 걸침 없음). 비과세는 요건 충족 시. 연금소득세율은 나이에 따라 5.5 · 4.4 · 3.3%(국세청)'},
+    {t:'cal',k:'warn',x:'구간 금액 · 분리과세 기준 금액 · 금융소득 종합과세 기준은 <b>그해 국세청 값</b>으로 봅니다. 외운 숫자를 고객 앞에서 말하지 않습니다. 정확한 신고 세액은 세무 전문가와 확인합니다.'}],
+   scripts:[
+    {k:'임대 고객',q:'월세가 좀 나와요.',a:'든든하시겠어요. 혹시 월세가 <b>종합소득</b>으로 합쳐지는 건 알고 계셨어요? 거기에 나중에 연금까지 얹히면, 연금이 맨 위 칸 세율을 맞을 수 있어요. 같이 한번 쌓아 볼까요?'},
+    {k:'합쳐진다',q:'연금은 세금 별로 없다던데요.',a:'혼자 받으면 그래요. 그런데 국민연금 · 월세 · 연금저축이 한 해에 같이 들어오면 <b>한 바구니</b>로 합쳐서 매기는 경우가 있어요. 그때는 같은 돈이라도 세금이 달라져요.'},
+    {k:'숫자 확인',q:'그 기준이 얼마예요?',a:'그 금액은 해마다 바뀔 수 있어서 제가 외워서 말씀드리지 않아요. 올해 국세청 기준으로 확인해서, 고객님 숫자를 넣어 같이 계산해 드릴게요.'}],
+   ask:['월세나 이자 · 배당처럼 월급 말고 들어오는 돈이 있으세요?','작년 종합소득세 신고하셨어요? 몇 % 칸이셨는지 기억나세요?','은퇴하시면 어떤 돈들이 한 해에 같이 들어올 것 같으세요?'],
+   quiz:[
+    {q:'종합소득에 들어가지 않는 것은?',c:['이자소득','사업(임대)소득','퇴직소득','연금소득'],a:2,why:'퇴직 · 양도는 분류과세로 따로 셉니다.'},
+    {q:'상가 임대소득은?',c:['비과세','분리과세만','사업소득으로 종합과세','양도소득'],a:2,why:'상가 임대는 사업소득 — 다른 종합소득과 합쳐 누진세율.'},
+    {q:'24% 칸에서 지방소득세까지 더한 실제 율은?',c:['24%','25.4%','26.4%','28%'],a:2,why:'24% × 1.1 = 26.4%.'}],
+   ban:['「연금은 세금 거의 없어요」 단정 — 다른 소득과 합쳐지면 달라집니다.','과세표준 구간 · 기준 금액을 외워 말하는 것 — 개정되면 바뀝니다.','구체 세액을 확정해서 말하는 것 — 세무 전문가 연결이 원칙입니다.']},
+
+  {id:'F4',lv:4,ic:'shield',title:'건강보험료 — 은퇴하면 진짜 고지서',sub:'직장 · 지역 · 피부양자 · 소득과 재산',mins:15,
+   core:'은퇴하면 회사가 반을 내주던 건강보험료가 「소득 + 재산」에 매기는 지역보험료로 바뀝니다. 무엇이 잡히고 무엇이 안 잡히는지가 노후 설계입니다.',
+   blocks:[
+    {t:'h',x:'1. 또 올랐나? — 2025 · 2026 · 2027'},
+    {t:'fig',x:'hiTrend'},
+    {t:'src',x:'보건복지부 건강보험정책심의위원회 — 2026년 7.19%(2025.8.28 의결, 2025년 7.09%) · 2027년 7.19% 동결(2026.9.8) · 장기요양위원회 2027년 0.9994%(건보료 대비 13.90%, 2026.10.30 의결) · 2026년 0.9448%'},
+    {t:'cal',k:'key',x:'2027년 <b>건강보험료율은 동결</b>, 오른 것은 <b>장기요양보험료</b>(+5.78%)입니다. 고지서는 둘이 합쳐 나오니 고객은 「또 올랐다」고 느낍니다.'},
+    {t:'h',x:'2. 은퇴하면 — 직장에서 지역 또는 피부양자로'},
+    {t:'fig',x:'hiFlow'},
+    {t:'h',x:'3. 지역가입자 보험료 = 소득 + 재산'},
+    {t:'html',x:'<div class="fx"><div><span>소득분</span><b>소득금액 × 평가율 × 7.19%</b></div><div class="plus">+</div><div><span>재산분</span><b>재산 점수 × 211.5원</b></div><div class="plus">+</div><div><span>장기요양</span><b>건보료 × 13.90%</b></div></div>'},
+    {t:'src',x:'국민건강보험공단 「지역가입자 부과체계」 · 재산보험료 부과점수당 금액 211.5원(2027년 유지, 보건복지부 2026.9.8) · 재산에서 빼 주는 기본공제 금액은 공단 고시로 확인'},
+    {t:'table',head:['소득','건보료 평가율(지역)','피부양자 판정','메모'],rows:[
+      ['공적연금(국민 · 공무원 등)','50%','들어감','연금소득 — 국민연금도 고지서에 잡힘'],
+      ['임대 · 사업','100%','들어감','필요경비를 뺀 소득금액'],
+      ['이자 · 배당','기준 넘으면 100%','들어감','기준 금액은 공단 고시'],
+      ['연금저축 · IRP 수령','지금 실무상 부과 안 함','지금 안 들어감','부과 검토 보도가 있음 — 「지금 기준」으로만'],
+      ['비과세 연금보험 차익','소득 아님 → 0','안 들어감','요건 충족 시']]},
+    {t:'src',x:'공단 지역가입자 부과체계(평가율 연금 · 근로 50% · 사업 · 이자 · 배당 · 기타 100%) · 사적연금 실무: SBS Biz 「은퇴자 ‘불안불안’…퇴직연금에도 건보료 부과?」 · KB 「퇴직후 부담되는 건보료, 사적연금으로 절세 가능」'},
+    {t:'h',x:'4. 재산 — 부동산은 세 번 잡힌다'},
+    {t:'fig',x:'assetGates'},
+    {t:'p',x:'부동산으로 노후를 들고 있으면 ① 재산 점수 ② 임대소득(건보료 100%) ③ 종합과세 — 세 문에 다 걸립니다. 연금 적립금 · 예금은 재산 점수에 안 들어가고, 그중 <b>비과세 연금</b>은 받을 때도 소득으로 안 잡힙니다(요건 충족 시 · 지금 제도 기준).'},
+    {t:'cal',k:'warn',x:'사적연금(연금저축 · IRP)에도 건보료를 매기는 방안이 <b>검토 중</b>이라는 보도가 있습니다. 「안 붙어요」가 아니라 「<b>지금 제도에서는</b> 안 붙어요」로 말합니다. 피부양자 소득 · 재산 기준 금액은 공단 고시로 확인합니다.'}],
+   scripts:[
+    {k:'은퇴 고지서',q:'건보료는 회사에서 내 주잖아요.',a:'지금은 반을 회사가 내 주죠. 그런데 퇴직하시면 그 반이 없어지고, <b>집 · 월세 · 연금</b>을 보고 매기는 지역보험료로 바뀌어요. 퇴직하신 선배분들 첫 고지서 보고 많이 놀라시더라고요. 미리 한번 세어 볼까요?'},
+    {k:'임대 + 건보',q:'월세 받으면 건보료도 오르나요?',a:'네, 임대소득은 건보료 계산에 <b>소득금액 그대로</b> 들어가요. 집 자체도 재산 점수로 들어가고요. 그래서 노후 돈을 어디에 담아 두느냐가 건보료까지 바꿔요.'},
+    {k:'피부양자',q:'자녀 밑으로 들어가면 되죠.',a:'그 방법이 제일 좋죠. 다만 소득 · 재산이 기준을 넘으면 피부양자가 안 돼요. 국민연금 · 월세는 그 판정에 들어가요. 어떤 돈이 들어가고 안 들어가는지 같이 정리해 드릴게요.'}],
+   ask:['퇴직하시면 자녀분 피부양자로 들어가실 계획이세요?','집 말고 갖고 계신 부동산이 있으세요? 월세가 나오나요?','지금 건강보험 고지서, 한 달에 얼마 나오세요?','국민연금 예상액이 한 해에 얼마쯤이세요?'],
+   quiz:[
+    {q:'2027년에 오른 것은?',c:['건강보험료율','장기요양보험료율','둘 다 동결','재산 점수당 금액'],a:1,why:'건보료율 7.19% 동결 · 장기요양 0.9448% → 0.9994%(+5.78%) · 점수당 211.5원 유지.'},
+    {q:'지역가입자 건보료에서 공적연금 소득의 평가율은?',c:['0%','30%','50%','100%'],a:2,why:'연금 · 근로소득은 50%, 사업 · 이자 · 배당 · 기타는 100%(공단 부과체계).'},
+    {q:'지역가입자 재산 점수에 들어가지 않는 것은?',c:['주택','토지','전월세 보증금','연금 적립금'],a:3,why:'예금 · 연금 적립금 같은 금융자산은 재산 점수에 안 들어갑니다. 금융소득이 기준을 넘을 때 소득으로만 잡힙니다.'}],
+   ban:['「연금저축은 평생 건보료 안 붙어요」 — 지금 실무일 뿐, 부과 검토 보도가 있습니다.','피부양자 기준 금액을 외워서 단정하는 것 — 공단 고시로 확인합니다.','「건보료가 또 올랐다」를 건보료율 인상으로 말하는 것 — 2027년은 장기요양이 올랐습니다.']},
+
+  {id:'F5',lv:5,ic:'bank',title:'연금저축 · IRP — 세금을 미룬 계좌',sub:'세액공제 · 과세이연 · 받을 때 세금',mins:12,
+   core:'연금저축 · IRP는 세금을 「없애는」 계좌가 아니라 「미루는」 계좌입니다. 지금 돌려받은 만큼 받을 때 냅니다.',
+   blocks:[
+    {t:'h',x:'1. 네 장면'},
+    {t:'fig',x:'pensionSteps'},
+    {t:'src',x:'국세청 연금계좌 안내 · 각 금융사 안내 — 세액공제율 13.2 · 16.5%(소득에 따라) · 연금소득세 5.5 · 4.4 · 3.3%(나이에 따라) · 기준 넘는 해는 종합과세 또는 16.5% 분리과세 선택 · 연금 외 수령 16.5% 기타소득세. 기준 금액 · 나이는 그해 국세청 값'},
+    {t:'h',x:'2. 과세이연은 비과세가 아니다'},
+    {t:'list',x:['세액공제를 받은 <b>원금</b>과 계좌에서 굴린 <b>수익</b> — 받을 때 전부 과세 대상입니다.','세액공제를 <b>안 받은</b> 원금은 받을 때 세금이 없습니다.','지금 13.2%를 돌려받고, 중간에 깨면 16.5%를 냅니다 — <b>깨면 손해</b>인 구조입니다.']},
+    {t:'h',x:'3. 함정 셋'},
+    {t:'table',head:['함정','왜','막는 법'],rows:[
+      ['한 해에 많이 받기','기준을 넘는 해는 저율(3.3~5.5%)이 아니라 종합과세 또는 16.5%','받는 해를 늘려 나눠 받기'],
+      ['다른 소득이 많은 분','종합과세를 고르면 임대 · 공적연금 위에 얹혀 높은 칸','16.5% 분리과세와 견줘 낮은 쪽 · 비과세 그릇과 짝'],
+      ['중간에 깨기','공제받은 원금 + 수익에 16.5%','비상금을 먼저 따로 · 금액은 끝까지 갈 만큼']]},
+    {t:'h',x:'4. 건강보험료'},
+    {t:'p',x:'연금저축 · IRP 수령액은 <b>지금 실무상</b> 건보료 소득에 넣지 않습니다. 부과 검토 보도가 있으니, 고객에게는 「지금 제도에서는」을 붙입니다.'},
+    {t:'cal',k:'key',x:'<b>세액공제형 vs 비과세형</b>은 고객의 <b>지금 세율</b>과 <b>은퇴 뒤 세율</b>로 갈라 줍니다. 지금 높은 칸이고 은퇴 뒤 소득이 적을 분 → 세액공제형이 유리하기 쉽고, 은퇴 뒤에도 임대 · 연금 소득이 많을 분 → 비과세형의 값이 커집니다. 둘 중 하나가 아니라 <b>짝</b>으로 씁니다.'}],
+   scripts:[
+    {k:'과세이연',q:'연말정산 때 돌려받으니까 좋던데요.',a:'좋은 계좌 맞아요. 다만 그건 세금을 <b>안 내는</b> 게 아니라 <b>나중에 내는</b> 거예요. 받으실 때 그 돈과 불어난 몫에 세금이 붙어요. 은퇴 뒤에 다른 소득이 많으시면 그때 세율이 더 높을 수도 있고요.'},
+    {k:'나눠 받기',q:'한 번에 찾으면 안 돼요?',a:'한 해에 많이 받으시면 낮은 연금소득세가 아니라 다른 세율이 붙을 수 있어요. 받는 해를 늘려서 나눠 받는 방법이 있는데, 올해 기준으로 같이 계산해 볼까요?'},
+    {k:'짝',q:'연금저축 있으면 됐죠?',a:'아주 잘 하셨어요. 거기에 <b>받을 때 세금 · 건보료가 안 잡히는 그릇</b>을 하나 짝으로 두면, 은퇴 뒤에 어떤 돈을 먼저 쓸지 고를 수 있어요.'}],
+   ask:['연말정산에서 연금저축 · IRP 세액공제 받고 계세요?','중간에 꺼내 쓰신 적 있으세요?','은퇴 뒤에 월세나 다른 연금이 같이 들어오실까요?'],
+   quiz:[
+    {q:'연금저축을 중간에 깨면 공제받은 원금 · 수익에 붙는 세금은?',c:['3.3%','5.5%','15.4%','16.5% 기타소득세'],a:3,why:'연금 외 수령 — 16.5% 기타소득세(지방세 포함).'},
+    {q:'과세이연의 뜻은?',c:['세금이 영원히 없다','세금을 받을 때로 미룬다','세율이 0.5배','건보료가 없다'],a:1,why:'공제받은 원금과 수익에 받을 때 세금이 붙습니다.'},
+    {q:'세액공제를 받지 않은 원금을 연금으로 받으면?',c:['16.5%','5.5%','과세 대상 아님','종합과세'],a:2,why:'세액공제를 받지 않은 납입금은 과세 대상에서 빠집니다.'}],
+   ban:['「연금저축은 세금이 없어요」 — 과세이연입니다.','세액공제 한도 · 받는 나이를 외워 단정하는 것 — 그해 국세청 값으로.','중도해지 손해를 말하지 않고 큰 금액을 권하는 것.']},
+
+  {id:'F6',lv:6,ic:'sparkles',title:'비과세의 매력 — 어느 문에도 안 걸린다',sub:'요건 충족 시 · 세금 · 종합과세 · 건보료 · 피부양자',mins:12,
+   core:'비과세의 진짜 매력은 「세금이 적다」가 아니라 「어떤 바구니에도 안 잡힌다」입니다 — 요건 충족 시.',
+   blocks:[
+    {t:'h',x:'1. 같은 연금이 지나는 문 넷'},
+    {t:'fig',x:'fourGates'},
+    {t:'src',x:'국세청 연금계좌 · 소득세법(보험차익 비과세 요건) · 공단 지역가입자 부과체계 · 사적연금 건보료는 지금 실무 기준(검토 보도 있음)'},
+    {t:'h',x:'2. 매력 여섯'},
+    {t:'html',x:'<div class="six6">'+[
+      ['coin','이자소득세 0','굴린 차익에 15.4%가 안 붙습니다.'],
+      ['bars','종합과세에 안 합쳐짐','임대 · 공적연금 위에 얹혀 높은 칸을 맞지 않습니다.'],
+      ['target','금융소득 기준에 안 들어감','이자 · 배당을 세는 기준 계산에서 빠집니다.'],
+      ['shield','건보료 소득에 안 잡힘','지역보험료 소득분이 늘지 않습니다.'],
+      ['house','피부양자 판정에 안 들어감','자녀 밑에 남을 길이 막히지 않습니다.'],
+      ['calendar','받는 방식이 자유롭다','연금 · 일시금 · 중도인출 — 상품마다 다름.']].map(function(c){return '<div class="cc6"><img class="ic" data-ic="'+c[0]+'" alt=""><h4>'+c[1]+'</h4><p>'+c[2]+'</p></div>';}).join('')+'</div>'},
+    {t:'cal',k:'warn',x:'이 여섯은 모두 <b>요건 충족 시</b>입니다. 요건은 네 종류 — <b>유지 기간 · 납입 방식과 한도 · 받는 방식(종신형 연금 등) · 계약 관계(계약자 · 피보험자 · 수익자)</b>. 숫자는 계약하는 그때의 시행령으로 세무 전문가와 확인합니다. 한도를 줄이는 개정이 「검토 중」이라는 기사가 있어도 <b>서두르게 하지 않습니다.</b>'},
+    {t:'h',x:'3. 세 그릇 한눈에'},
+    {t:'table',head:['','예금 · 적금','연금저축 · IRP','비과세 연금보험'],rows:[
+      ['넣을 때','—','세액공제 13.2 · 16.5%','—'],
+      ['굴릴 때','해마다 이자에 15.4%','과세이연','과세 없음(요건 충족 시)'],
+      ['받을 때','—','3.3~5.5% · 기준 넘으면 합산 또는 16.5%','0'],
+      ['종합과세 합산','금융소득 기준 넘으면','기준 넘는 해(선택)','안 합쳐짐'],
+      ['건보료(지역)','금융소득 기준 넘으면 100%','지금 실무상 0','0'],
+      ['중간에 깨면','이자만 손해','16.5% 기타소득세','해지환급금(사업비로 초기 손실 가능)'],
+      ['원금 손실','예금자보호','상품에 따라','변액은 가능 · 공시이율형은 보증']]},
+    {t:'h',x:'4. 누구에게 가장 큰가'},
+    {t:'list',x:['은퇴 뒤에도 <b>임대소득 · 공적연금</b>이 많을 분 — 이미 높은 칸이라 「안 합쳐짐」의 값이 큽니다.','<b>자녀 피부양자</b>로 남고 싶은 분 — 판정에 안 들어가는 돈으로 생활비를 받습니다.','<b>지역가입자</b>가 될 분(자영업 · 조기 퇴직) — 건보료 소득분이 안 늘어납니다.','<b>목돈</b>을 예금으로 들고 있는 분 — 해마다 15.4%와 금융소득 기준에서 벗어납니다.']}],
+   scripts:[
+    {k:'문 넷',q:'비과세가 그렇게 좋아요?',a:'세금만 보면 차이가 생각보다 작을 수도 있어요. 그런데 은퇴하시면 돈이 지나가는 문이 넷이에요 — 세금, 종합과세, 건보료, 피부양자. <b>요건을 지키시면</b> 이 그릇은 네 문을 다 그냥 지나가요. 고객님은 어느 문이 제일 걱정되세요?'},
+    {k:'임대 고객',q:'월세도 있고 국민연금도 있어요.',a:'그러시면 이미 바구니가 꽤 차 계신 거예요. 거기에 연금이 더 얹히면 맨 위 칸 세율을 맞을 수 있어서, <b>안 합쳐지는 그릇</b>이 특히 힘을 써요. 숫자로 한번 비교해 볼까요?'},
+    {k:'요건',q:'그럼 무조건 비과세죠?',a:'요건을 지키셔야 해요. 유지하는 기간, 넣는 방식과 한도, 받는 방식, 계약자 관계 — 이 네 가지를 가입하실 때 세무 전문가와 같이 확인해 드릴게요.'}],
+   ask:['은퇴 뒤에 건보료가 얼마나 나올지 생각해 보셨어요?','자녀분 피부양자로 계속 계시고 싶으세요?','지금 예금 이자에 세금이 얼마나 떼이는지 아세요?'],
+   quiz:[
+    {q:'비과세 연금보험 차익이 지역 건보료에 미치는 영향은? (요건 충족 시)',c:['100% 반영','50% 반영','소득이 아니라 반영 안 됨','재산 점수로 반영'],a:2,why:'비과세 소득은 건보료 소득에 들어가지 않고, 적립금도 재산 점수에 안 들어갑니다.'},
+    {q:'비과세 요건의 네 종류가 아닌 것은?',c:['유지 기간','납입 방식과 한도','받는 방식','가입 설계사의 경력'],a:3,why:'유지 기간 · 납입 방식과 한도 · 받는 방식 · 계약 관계.'},
+    {q:'「안 합쳐짐」의 값이 가장 큰 고객은?',c:['은퇴 뒤 소득이 거의 없는 분','은퇴 뒤에도 임대 · 공적연금이 많은 분','20대 사회초년생','이미 피부양자가 아닌 분만'],a:1,why:'이미 높은 칸에 서 있는 분일수록 합쳐지지 않는 돈의 값이 큽니다.'}],
+   ban:['「비과세 상품이에요」 — 결론이 아니라 요건입니다. 「요건 충족 시」를 뺍니다.','「한도가 곧 줄어드니 서두르세요」 — 검토 단계 기사로 절판 마케팅을 하지 않습니다.','비과세의 장점만 말하고 해지 시 손실 · 사업비를 빼는 것.']},
+
+  {id:'F7',lv:7,ic:'memo',title:'정확히 계산하는 법 — 공식 다섯',sub:'세금 · 건보료 · 피부양자 · 평생 차이',mins:15,
+   core:'계산은 외운 숫자가 아니라 「공식 + 그해 기준값」입니다. 공식을 알면 기준이 바뀌어도 다시 셀 수 있습니다.',
+   blocks:[
+    {t:'h',x:'1. 기준값 — 한 곳에만 둡니다'},
+    {t:'html',x:'@BASE'},
+    {t:'cal',k:'key',x:'세율 · 보험료율은 출처와 시점을 붙여 <b>이 한 곳</b>에만 둡니다. 「기준 금액」(분리과세 기준 · 금융소득 기준 · 피부양자 기준 · 재산 공제)은 해마다 바뀔 수 있어 비워 두었습니다 — <b>8레벨 계산기</b>에서 그해 국세청 · 공단 값을 넣으면 판정까지 합니다.'},
+    {t:'h',x:'2. 공식 다섯'},
+    {t:'html',x:'<ol class="fm">'+
+      '<li><b>지역 건보료 소득분 (연)</b><code>Σ(소득금액 × 평가율) × 건보료율 × (1 + 장기요양 비율)</code><span>공적연금 50% · 임대 100% · 금융(기준 넘으면) 100% · 연금저축/IRP 지금 0 · 비과세 0</span></li>'+
+      '<li><b>연금저축 · IRP 받을 때 세금 (연)</b><code>기준 이하: 받는 돈 × 연금소득세율(5.5 · 4.4 · 3.3%)</code><code>기준 초과: min(받는 돈 × 한계세율 × 1.1 , 받는 돈 × 16.5%)</code><span>세액공제 안 받은 원금은 빼고 셉니다</span></li>'+
+      '<li><b>예금 이자 세금 (연)</b><code>이자 × 15.4%</code><span>금융소득 기준을 넘으면 종합과세 · 건보료 100%</span></li>'+
+      '<li><b>비과세 연금 (연)</b><code>세금 0 · 건보료 0</code><span>요건 충족 시</span></li>'+
+      '<li><b>평생 차이</b><code>(그릇 A 의 한 해 세금 + 건보료 − 그릇 B 의 것) × 받는 해</code><span>물가 · 제도 변화는 넣지 않은 단순 곱 — 설명용</span></li></ol>'},
+    {t:'h',x:'3. 홍길동 님으로 풀어 보기'},
+    {t:'html',x:'@WORKED'},
+    {t:'cal',k:'warn',x:'한계세율 방식은 연금이 <b>한 칸 안에</b> 들어갈 때 정확합니다. 칸을 걸치면 국세청 「종합소득세 모의계산」으로 확인합니다. 신고 세액 확정은 세무 전문가의 일입니다.'}],
+   scripts:[
+    {k:'공식으로',q:'그래서 얼마나 차이 나요?',a:'고객님 숫자로 같이 세 볼게요. 국민연금 · 월세 · 받으실 연금을 넣으면 <b>세금과 건보료</b>가 그릇마다 얼마인지 나와요. 기준 금액은 올해 국세청 · 공단 값으로 넣을게요.'},
+    {k:'정직하게',q:'정말 그만큼 아껴요?',a:'이 계산은 지금 제도와 지금 세율로 센 거예요. 제도는 바뀔 수 있어서 「확정」이라고는 말씀 못 드려요. 대신 공식을 알려 드릴 테니, 바뀌면 같이 다시 세 봐요.'}],
+   ask:['작년 종합소득세 신고서 갖고 계세요? 세율 칸을 같이 볼까요?','국민연금 · 월세 · 이자를 한 해 기준으로 적어 주실 수 있으세요?','받으실 연금은 몇 년에 나눠 받으실 생각이세요?'],
+   quiz:[
+    {q:'국민연금 연 1,200만원인 지역가입자의 건보료 소득분 (2027년 요율, 연)은?',c:['약 98만원','약 49만원','약 86만원','0원'],a:1,why:'1,200 × 50% × 7.19% × 1.139 ≈ 49.1만원.'},
+    {q:'연금저축 1,800만원을 기준 넘는 해에 받고 한계세율이 24%라면 고를 세금은?',c:['475.2만원(종합)','297만원(16.5% 분리)','99만원','0원'],a:1,why:'min(1,800 × 26.4% = 475.2 , 1,800 × 16.5% = 297) = 297만원.'},
+    {q:'공식 ⑤ 「평생 차이」가 설명용인 이유는?',c:['세율을 안 넣어서','물가 · 제도 변화를 넣지 않은 단순 곱이라서','건보료를 빼서','계산이 틀려서'],a:1,why:'한 해 차이 × 받는 해 — 물가 · 제도 변화는 넣지 않았습니다.'}],
+   ban:['「제가 계산해 보니 확정으로 얼마 아끼세요」 — 지금 제도 기준의 계산일 뿐입니다.','기준 금액을 외워 넣는 것 — 그해 국세청 · 공단 값으로.','건보료 재산분을 빼고 「건보료 전부」라고 말하는 것 — 여기 공식은 소득분입니다.']},
+
+  {id:'F8',lv:8,ic:'compass',tool:1,title:'계산기 — 고객 숫자로 그릇 셋',sub:'임대소득자 · 공적연금 · 연금 수령',mins:10,
+   core:'같은 연금을 「연금저축 · IRP」 「비과세 연금보험」 「예금 이자」로 받으면 한 해 세금과 건보료가 얼마씩인지 — 이 기기 안에서만 셉니다.',
+   blocks:[{t:'html',x:'@CALC'}],
+   scripts:[{k:'계산기 열기',q:'우리 집은 얼마나 차이 나요?',a:'지금 같이 넣어 볼게요. 국민연금 예상액, 월세에서 경비 뺀 금액, 받으실 연금 — 이 세 칸이면 돼요. 숫자는 이 화면에서만 계산되고 어디에도 안 보내져요.'}],
+   ask:['국민연금 예상액(연)은 얼마세요?','월세 수입에서 경비를 뺀 소득금액은요?','작년 종합소득세 몇 % 칸이셨어요?'],
+   quiz:[{q:'계산기에서 「기준 금액」 칸을 비워 두면?',c:['0으로 계산','두 경우(기준 이하 · 초과)를 다 보여 준다','오류','16.5%로 계산'],a:1,why:'기준값을 모르면 지어내지 않고 두 경우를 나란히 보여 줍니다.'}],
+   ban:['고객 실명을 넣어 화면을 캡처해 보내는 것 — 견본 이름은 홍길동, 보낼 때는 가립니다.','계산 결과를 「확정 절세액」으로 문서에 적는 것.']},
+
+  {id:'F9',lv:9,ic:'speech',title:'정석 판매 — 여섯 걸음',sub:'묻기 · 보이기 · 빈칸 · 그릇 · 금액 · 확인',mins:20,
+   core:'고객은 상품이 아니라 「자기 빈칸」을 보고 삽니다. 상품 이야기는 다섯째 걸음에서 처음 나옵니다.',
+   blocks:[
+    {t:'h',x:'1. 여섯 걸음 — 순서를 바꾸지 않는다'},
+    {t:'fig',x:'scStairs'},
+    {t:'h',x:'2. 첫 질문 셋'},
+    {t:'list',x:['「몇 살까지 일하실 것 같으세요?」','「그다음엔 한 달에 얼마 있으면 편하실까요?」','「국민연금 예상액, 지금 같이 조회해 볼까요? 1분이면 돼요.」']},
+    {t:'h',x:'3. 빈칸 — 고객과 같이 그린다'},
+    {t:'html',x:'@GAP'},
+    {t:'h',x:'4. 금액 — 끝까지 갈 수 있는 만큼'},
+    {t:'fig',x:'scLadder'},
+    {t:'p',x:'마지막엔 꼭 <b>낮추는 질문</b> — 「10년 동안 매달 이 금액, 정말 괜찮으세요? 빠듯하시면 줄여서 시작하셔도 돼요.」 마지막에 금액을 낮춰 주는 설계사를 고객은 믿습니다.'},
+    {t:'h',x:'5. 서명 전에 — 지킬 여섯, 말할 넷'},
+    {t:'table',head:['금융소비자보호법 6대 판매원칙','서명 전에 말할 넷'],rows:[['적합성 원칙 · 적정성 원칙','① 원금 손실이 날 수 있다 — 예금이 아니다'],['설명의무','② 중간에 깨면 받는 돈 — 해약환급금 표를 같이 읽는다'],['불공정영업행위 · 부당권유행위 금지','③ 사업비 · 보증비용이 빠진다'],['허위 · 과장광고 금지','④ 비과세는 요건 충족 시 · 보험료와 보장은 심사 결과에 따릅니다']]},
+    {t:'cal',k:'tip',x:'맺는 말은 「하시겠어요?」가 아니라 <b>「어느 쪽이 더 마음에 드세요?」</b> — 두 안(보증형 하나 / 둘로 나눠 담기)을 놓고 고르게 합니다.'}],
+   scripts:[
+    {k:'국민연금 있잖아요',q:'국민연금 있잖아요.',a:'맞아요, 제일 좋은 1층이죠. 조회해 보신 예상액이 필요하신 금액의 몇 %쯤이세요?'},
+    {k:'손해 보던데',q:'변액은 손해 보던데요.',a:'깨면 손해가 큰 게 맞아요. 그래서 깰 일 없는 금액만 여쭤보는 거예요.'},
+    {k:'나중에',q:'나중에 할게요.',a:'그럼요. 혹시 \'나중\'이 몇 살쯤이세요? 그때와 지금, 커피값 그림 한 번만 보실까요?'},
+    {k:'여유가 없어요',q:'여유가 없어요.',a:'그러면 지금은 작게요. 금액보다 오래 가는 게 먼저예요. 얼마면 편하세요?'},
+    {k:'예금이 낫지',q:'예금이 낫지 않아요?',a:'짧은 돈은 예금이 맞아요. 30년 쓰실 돈만 물가를 이기고, 세금 · 건보료에 덜 잡히는 쪽에 두자는 거예요.'}],
+   ask:['몇 살까지 일하실 것 같으세요?','그다음엔 한 달에 얼마 있으면 편하실까요?','이 중에 10년 넘게 안 쓰셔도 되는 몫이 얼마쯤일까요?','지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요?'],
+   quiz:[
+    {q:'정석 여섯 걸음에서 상품 이야기가 처음 나오는 걸음은?',c:['①','③','⑤','⑥'],a:2,why:'①~④는 고객이 말하는 시간 — 상품은 ⑤ 금액 · 그릇에서.'},
+    {q:'금액이 커질수록 정석은?',c:['한 계약으로 키운다','둘로 나눠 담는다','일시납만 권한다','비과세 한도까지 채운다'],a:1,why:'지키는 쪽 + 키우는 쪽 — 구조가 고객의 불안을 먼저 풉니다.'},
+    {q:'변액 가입 전 반드시 거치는 것은?',c:['건강검진','적합성 진단','세무조사','신용조회'],a:1,why:'금소법 적합성 원칙 — 고객 성향보다 위험한 상품을 권하지 않습니다.'}],
+   ban:['①에서 바로 ⑤로 뛰는 것 — 고객은 빈칸이 아니라 가격을 봅니다.','「하시겠어요?」로 맺는 것 — 「어느 쪽」으로 고르게 합니다.','서명 전 넷(손실 · 해지 · 비용 · 요건)을 빼는 것.']},
+
+  /* ── 판 X798 · 사장님 말씀 2026-12-05 「계산하는 것들이 너무 어렵고, 그 부분에 대해서 아주 자세히 만들어줘」 ── */
+  {id:'F10',lv:10,ic:'memo',title:'계산 따라 하기 — 여덟 가지를 한 걸음씩',sub:'말로 · 식 · 숫자 · 결과 — 칸을 바꾸면 걸음이 같이 바뀐다',mins:30,
+   core:'계산이 어려운 것은 숫자가 아니라 <b>순서</b>를 몰라서입니다. 걸음마다 「무엇을 · 왜 · 어떻게」 를 말로 먼저 하고 숫자를 넣습니다.',
+   blocks:[
+    {t:'h',x:'0. 읽는 법 — 한 걸음은 네 칸'},
+    {t:'list',x:['<b>제목</b> — 이 걸음에서 하는 일 한 마디','<b>말로</b> — 고객에게 그대로 해도 되는 설명','<b>식</b> — 칸의 숫자를 식에 넣은 모양 (노란 띠)','<b>결과</b> — 오른쪽 굵은 숫자 · 다음 걸음이 이것을 받습니다']},
+    {t:'cal',k:'key',x:'요율은 모두 <b>기준값 한 곳</b>(LEVEL 7)에서 옵니다. 점선 칸(기준 금액 · 사업비율 · 유지보너스 · 국민연금 예상액)은 <b>비어서 시작</b>합니다 — 비어 있으면 그 걸음에서 멈추고 <b>아무 숫자도 만들지 않습니다</b>. 수익률 · 물가는 <b>가정</b>이라고 끝까지 적습니다.'},
+    {t:'html',x:'@SC:tax'},
+    {t:'html',x:'@SC:hi'},
+    {t:'html',x:'@SC:pen'},
+    {t:'html',x:'@SC:fin'},
+    {t:'html',x:'@SC:gap'},
+    {t:'html',x:'@SC:infl'},
+    {t:'html',x:'@SC:cmp'},
+    {t:'html',x:'@SC:bonus'},
+    {t:'cal',k:'warn',x:'이 계산은 <b>구조를 보이는 설명용</b>입니다. 세금은 칸 경계 · 공제 · 다른 소득에 따라 달라지고, 변액의 실제 적립금은 제안서의 해지환급금 표가 정답입니다. 비과세는 <b>요건 충족 시</b>, 보험료 · 보장은 <b>심사 결과에 따릅니다</b>. 개별 세액은 세무 전문가에게.'}],
+   scripts:[
+    {k:'같이 세기',q:'계산이 너무 어려워요.',a:'제가 한 줄씩 소리 내서 셀게요. 「새로 생기는 돈이 1,800만원, 맨 위 칸이 24%니까 432만원, 지방세 10%를 더하면 475만원」 — 이렇게요. 고객님 숫자로 바꿔 넣어 볼까요?'},
+    {k:'빈칸',q:'사업비가 얼마예요?',a:'제안서에 적힌 값으로만 말씀드릴게요. 지금 이 칸은 비워 뒀어요 — 제가 짐작해서 넣으면 그 숫자를 믿으시게 되니까요. 제안서를 같이 펴 볼까요?'},
+    {k:'가정',q:'5%는 확실해요?',a:'아니요, <b>가정</b>이에요. 그래서 3%로도 넣어 볼게요 — 예금과 같은 수익이면 변액이 지는 것까지 같이 보여 드릴게요. 그래야 공정하니까요.'}],
+   ask:['작년 종합소득세 신고서의 세율 칸, 몇 %셨어요?','국민연금 「내 연금」 예상액 조회해 보셨어요?','이 돈, 몇 년 동안 안 쓰셔도 되세요?','제안서의 사업비 · 해지환급금 표를 같이 보실래요?'],
+   quiz:[
+    {q:'① 에서 새 돈 1,800만원 · 맨 위 칸 24%일 때 한 해 세금은?',c:['432만원','475.2만원','297만원','277.2만원'],a:1,why:'1,800 × 24% = 432 · 지방세 43.2 · 합 475.2 (= 1,800 × 24% × 1.1).'},
+    {q:'② 에서 공적연금 1,200 · 임대 2,400 이면 셈에 들어가는 소득은?',c:['3,600','3,000','2,400','1,800'],a:1,why:'공적연금은 50%만 → 600 · 임대는 100% → 2,400 · 합 3,000.'},
+    {q:'⑦ 에서 사업비율 칸이 비어 있으면?',c:['0%로 센다','평균 사업비로 센다','변액 쪽은 아무 숫자도 만들지 않는다','예금과 같게 센다'],a:2,why:'모르는 값은 지어 넣지 않습니다 — 제안서 값을 넣어야 셉니다.'},
+    {q:'⑥ 72법칙 — 물가 3%면 돈 가치가 반이 되는 데 약 몇 년?',c:['12년','24년','36년','72년'],a:1,why:'72 ÷ 3 = 24.'}],
+   ban:['칸을 비운 채 「대략 이 정도예요」 라고 숫자를 말하는 것 — 빈칸은 빈칸입니다.','가정 수익률로 센 결과를 「받으실 돈」 이라고 말하는 것.','변액이 지는 경우(수익률이 예금과 같을 때)를 빼고 보여 주는 것.']},
+
+  /* ── 판 X798 · 사장님 말씀 「국민연금이 태어난 배경과, 왜 지금 어려운지, 왜 개인연금을 준비해야 하는지 하지만, 왜 변액으로 해야하는지까지 제대로 비교해서 클로징」 ── */
+  {id:'F11',lv:11,ic:'speech',title:'국민연금에서 변액까지 — 비교해서 클로징',sub:'태어난 배경 · 지금 어려운 이유 · 개인연금 · 변액 · 사업비 · 유지보너스',mins:35,
+   core:'국민연금은 <b>나쁜 제도가 아니라 모자란 제도</b>입니다. 모자란 만큼을 내 손으로 채우고, 30년 둘 돈은 <b>물가를 이기는 그릇</b>에 둡니다. 사업비는 숨기지 않고 <b>무엇을 사는 돈인지</b> 보여 줍니다.',
+   blocks:[
+    {t:'h',x:'1. 태어난 배경 — 세 번 태어났다'},
+    {t:'fig',x:'npHist'},
+    {t:'p',x:'1973년 「국민복지연금법」 을 만들었지만 오일쇼크로 <b>시행을 미뤘고</b>, 1986년 국민연금법을 다시 통과시켜 <b>1988년 1월 10인 이상 사업장부터</b> 시작했습니다. 처음엔 40년 가입하면 소득의 <b>70%</b>를 주겠다는, 적게 내고 많이 받는 설계였습니다.'},
+    {t:'src',x:'@NP:histSrc'},
+    {t:'h',x:'2. 약속이 줄어든 길 — 받는 쪽은 줄고 내는 쪽은 는다'},
+    {t:'fig',x:'npRate'},
+    {t:'p',x:'받는 쪽(소득대체율)은 70% → 60% → 41.5%까지 내려왔고, 2025년 개혁으로 <b>43%</b>가 됐습니다. 내는 쪽(보험료율)은 9%에 오래 머물다 <b>2026년부터 해마다 0.5%p씩 13%까지</b> 오릅니다. 「더 내고, 조금 더 받는」 개혁입니다.'},
+    {t:'src',x:'@NP:rrSrc'},
+    {t:'h',x:'3. 왜 지금 어려운가 — 아이가 줄고, 기금이 줄어든다'},
+    {t:'fig',x:'npTfr'},
+    {t:'src',x:'@NP:tfrSrc'},
+    {t:'fig',x:'npFund'},
+    {t:'src',x:'@NP:fundSrc'},
+    {t:'fig',x:'npPayGo'},
+    {t:'cal',k:'warn',x:'「국민연금이 망한다」 고 말하지 않습니다. 기금이 비어도 나라가 <b>그해 걷어 그해 주는 방식(부과식)</b>으로 바뀔 뿐 지급 의무는 법에 있습니다. 말할 것은 하나 — <b>그때 일하는 사람이 적으면 받는 몫을 늘리기 어렵다</b>는 것.'},
+    {t:'h',x:'4. 그래서 개인연금 — 빈칸을 숫자로'},
+    {t:'p',x:'조사 평균으로 은퇴 뒤 한 달 <b>적정 생활비</b>는 부부 @NP:two · 개인 @NP:one 입니다(평균이라 고객 값이 아닙니다). 국민연금 예상액은 공단 「내 연금」 에서 고객과 <b>같이 조회</b>해 빈칸을 셉니다.'},
+    {t:'src',x:'@NP:needSrc'},
+    {t:'html',x:'@SC:gap'},
+    {t:'fig',x:'scHouse'},
+    {t:'h',x:'5. 왜 변액인가 — 그릇 넷을 나란히'},
+    {t:'table',head:['','예금 · 적금','공시이율형 연금보험','연금저축펀드 · IRP','변액연금'],rows:[
+      ['돈이 자라는 힘','금리','공시이율(최저보증)','펀드 수익','펀드 수익 (주식형까지)'],
+      ['물가를 이기나','어려움','어려움','가능 · 손실도 가능','가능 · 손실도 가능'],
+      ['세금','이자마다 15.4%','요건 충족 시 비과세','넣을 때 공제 · 받을 때 과세','요건 충족 시 비과세'],
+      ['건보료(지역)','금융소득 기준 넘으면','요건 충족 시 0','지금 제도 0','요건 충족 시 0'],
+      ['평생 받나','아니오','종신형 선택 시','정한 기간','종신형 선택 시'],
+      ['비용','거의 없음','사업비','펀드 보수 · 수수료','사업비 + 펀드 보수'],
+      ['원금','예금자보호','공시이율형은 보증','손실 가능','손실 가능 (상품마다 보증 다름)']]},
+    {t:'html',x:'@SC:infl'},
+    {t:'p',x:'30년 둘 돈의 적은 <b>물가</b>입니다. 물가를 이길 수 있는 그릇 가운데 <b>요건 충족 시 비과세 · 건보료에 안 잡힘 · 평생 받기</b>를 한꺼번에 가진 것이 변액연금입니다. 대신 <b>손실이 날 수 있고 사업비가 있습니다</b> — 이 둘을 숨기지 않는 것이 정석입니다.'},
+    {t:'html',x:'@SC:cmp'},
+    {t:'h',x:'6. 변액이 싫은 이유 — 사업비. 숨기지 말고 보여 준다'},
+    {t:'html',x:'@CLAUSE'},
+    {t:'fig',x:'npCost'},
+    {t:'p',x:'사업비가 큰 것은 <b>초기</b>입니다. 그래서 일찍 깨면 손해가 크고, <b>오래 둘수록 한 해에 나누는 비용은 작아집니다</b>. ⑦ 계산기의 「이기는 문턱」 이 오래 둘수록 낮아지는 이유가 이것입니다.'},
+    {t:'h',x:'7. 동행 같은 상품 — 오래 두면 돌아오는 몫 (유지보너스)'},
+    {t:'fig',x:'npBonus'},
+    {t:'p',x:'메트라이프 「동행 Plus」 는 오래 유지하면 계약자적립액에 <b>유지보너스</b>를 더해 줍니다(소식지 기준 · 1종은 납입완료 1년 뒤부터 5년 동안 나눠, 2종은 연금개시 때). 보너스 율 · 계산 기준은 <b>상품설명서 · 제안서 값</b>을 아래 ⑧ 계산기에 넣어 세어 봅니다 — 낸 사업비와 크기를 견주면 「오래 둘수록 사업비 부담이 얼마나 줄어드는지」 가 숫자로 보입니다.'},
+    {t:'cal',k:'warn',x:'「사업비를 돌려준다」 고 <b>단정하지 않습니다</b>. 상품이 정한 이름은 「유지보너스」 이고, 지급 조건 · 율은 상품설명서에 있습니다. 보너스가 생기기 <b>전에 해지하면 지급되지 않습니다</b>.'},
+    {t:'html',x:'@SC:bonus'},
+    {t:'p',x:'펀드 쪽 사실 하나 — 동행 Plus 미국주식형은 <b>10년 @NP:r10</b> (@NP:asOf). 이것은 <b>지난 성적</b>이고 앞으로를 보장하지 않습니다. 「이만큼 번다」 가 아니라 「주식형까지 담을 수 있는 그릇」 이라는 뜻으로만 씁니다.'},
+    {t:'src',x:'@NP:dhSrc'},
+    {t:'h',x:'8. 클로징 — 한 장 · 거절 셋 · 고르게'},
+    {t:'table',head:['고객 말','이렇게 받는다'],rows:[
+      ['「사업비가 아까워요」','「맞아요, 있어요. 제안서에서 얼마인지 같이 볼게요. 대신 그 돈으로 무엇을 사는지 — 평생 받기 · 펀드 관리 · 30년 관리 — 도 같이 보시고, 오래 두시면 유지보너스로 얼마가 돌아오는지 세 볼게요.」'],
+      ['「원금 손실 나잖아요」','「날 수 있어요. 그래서 깰 일 없는 돈만, 오래 두실 돈만 여쭤봐요. 짧은 돈은 예금이 맞아요.」'],
+      ['「국민연금 있잖아요」','「제일 좋은 1층이죠. 예상액이 필요하신 돈의 몇 %쯤인지 지금 같이 조회해 볼까요?」']]},
+    {t:'cal',k:'tip',x:'맺는 말은 <b>「하시겠어요?」 가 아니라 「어느 쪽이 더 마음 편하세요?」</b> — ⑤ 빈칸 금액을 놓고 「지키는 쪽 하나」 와 「지키는 쪽 + 키우는 쪽 둘로」 두 안을 고르게 합니다. 마지막에 <b>금액을 낮춰 주는 질문</b>으로 끝냅니다.'}],
+   scripts:[
+    {k:'배경',q:'국민연금이 왜 이렇게 됐어요?',a:'처음엔 적게 내고 많이 받게 설계됐어요 — 40년 넣으면 소득의 70%. 그런데 아이가 한 명도 안 되게 줄면서, 받을 분은 늘고 낼 사람은 줄었어요. 그래서 2025년에 「더 내고 조금 더 받는」 개혁을 했어요.'},
+    {k:'망하나',q:'국민연금 망한다던데요?',a:'망하지는 않아요. 기금이 비면 그해 걷어서 그해 주는 방식으로 바뀌어요. 다만 그때는 받는 몫을 늘리기 어렵겠죠. 그래서 국민연금은 1층으로 두고, 모자란 만큼만 우리가 채우자는 거예요.'},
+    {k:'왜 변액',q:'그냥 예금에 넣으면 안 돼요?',a:'짧게 쓸 돈은 예금이 맞아요. 그런데 30년 뒤에 쓸 돈은 물가가 적이에요 — 물가 2.5%면 1억이 30년 뒤 약 4,800만원어치가 돼요. 물가를 이길 수 있으면서 <b>요건을 지키면</b> 세금 · 건보료에 안 잡히고 평생 받을 수 있는 그릇이 변액연금이에요. 대신 손실이 날 수 있다는 것도 같이 말씀드릴게요.'},
+    {k:'사업비',q:'변액은 사업비 떼서 손해잖아요.',a:'사업비 있어요, 숨기지 않을게요. 제안서에서 얼마인지 같이 보고, 그 돈으로 무엇을 사는지도 보세요 — 평생 받기, 펀드 관리, 30년 관리. 그리고 이 상품은 오래 두시면 <b>유지보너스</b>가 적립금에 더해져요. 상품설명서 값으로 사업비와 견줘 드릴게요.'},
+    {k:'고르게',q:'(빈칸을 다 본 뒤)',a:'빈칸이 한 달 이만큼이에요. 지키는 쪽 하나로 채우실래요, 지키는 쪽과 키우는 쪽 둘로 나누실래요? 어느 쪽이 더 마음 편하세요? 그리고 이 금액, 10년 동안 정말 괜찮으세요? 빠듯하시면 줄여서 시작하셔도 돼요.'}],
+   ask:['국민연금 예상액, 지금 같이 조회해 볼까요?','은퇴 뒤 한 달에 얼마 있으면 편하실까요?','이 돈은 몇 년 동안 안 쓰셔도 되세요?','사업비와 유지보너스, 제안서로 같이 견줘 보실래요?','지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요?'],
+   quiz:[
+    {q:'국민연금이 처음 시행된 때와 대상은?',c:['1973년 · 전 국민','1988년 1월 · 10인 이상 사업장','1998년 · 자영업자','2008년 · 전 국민'],a:1,why:'1973년 법은 시행이 미뤄졌고, 1988년 1월 10인 이상 사업장부터 시작했습니다.'},
+    {q:'2025년 개혁 뒤 보험료율과 소득대체율은?',c:['9% · 40%','13% · 43%','15% · 50%','13% · 70%'],a:1,why:'보험료율 2026년부터 해마다 0.5%p씩 13%까지 · 소득대체율 43%.'},
+    {q:'5차 재정계산(보험료율 9% 그대로)에서 기금 소진 해는?',c:['2041','2055','2060','2088'],a:1,why:'2041 적자 시작 · 2055 소진 · 수익률 +1%p면 2060.'},
+    {q:'동행 Plus 유지보너스를 설명하는 바른 말은?',c:['사업비를 전액 돌려준다','오래 유지하면 적립액에 더해 주고, 생기기 전에 해지하면 지급되지 않는다','가입하자마자 준다','수익률을 보장한다'],a:1,why:'상품이 정한 이름은 유지보너스 — 율 · 조건은 상품설명서로.'}],
+   ban:['「국민연금 곧 망해요」 — 공포로 팔지 않습니다. 부과식 전환과 지급 의무를 같이 말합니다.','「변액은 무조건 예금을 이겨요」 — 수익률이 예금과 같으면 사업비 때문에 집니다.','「사업비를 나중에 다 돌려받아요」 — 상품이 정한 것은 유지보너스이고 율 · 조건은 상품설명서에 있습니다.','「비과세 상품입니다」 · 「원금 보장돼요」 — 요건 충족 시 · 손실 가능.','지난 수익률(10년 354% 따위)을 「받으실 수익」 처럼 말하는 것.']}
+  ];
+
+  /* 홍길동 님 풀이 — 설명용 · 기준을 넘는 해라고 놓고 */
+  var EX={P:1200,Rt:2400,A:1800,m:24,pr:5.5,Yr:20};
+  function workedHTML(){
+    var r=crunch({P:EX.P,Rt:EX.Rt,A:EX.A,m:EX.m,pr:EX.pr,Yr:EX.Yr,penLim:null,finLim:null}),h=r.h;
+    var hs=BASE.hi.v+'% × '+(1+BASE.ltc.v/100).toFixed(3);
+    var penT=r.pen.hi,depT=r.dep.lo,depH=r.dep.hpHi;
+    var rows=[
+      ['지금(은퇴 뒤) 건보료 소득분','('+EX.P.toLocaleString()+' × 50% + '+EX.Rt.toLocaleString()+' × 100%) × '+hs,w1(r.cur)+' / 년 · 월 약 '+w1(r.cur/12)],
+      ['① 연금저축 · IRP — 세금','기준 이하: '+EX.A.toLocaleString()+' × '+EX.pr+'% = '+w1(r.pen.lo)+'<br>기준 초과: min('+EX.A.toLocaleString()+' × '+EX.m+'% × 1.1 = '+w1(EX.A*r.mt)+' , '+EX.A.toLocaleString()+' × 16.5% = '+w1(EX.A*.165)+')',w1(penT)+' (기준 초과 · '+r.pen.pick+')'],
+      ['① 연금저축 · IRP — 건보료','지금 실무상 부과 안 함 · 부과된다면 '+EX.A.toLocaleString()+' × 50% × '+hs+' = '+w1(r.pen.hpIf),'0원 (지금 제도)'],
+      ['② 비과세 연금보험','소득이 아님 — 요건 충족 시','세금 0 · 건보료 0'],
+      ['③ 예금 이자 — 세금',EX.A.toLocaleString()+' × 15.4%',w1(depT)+' (금융소득 기준 넘으면 종합과세로 더 늘 수 있음)'],
+      ['③ 예금 이자 — 건보료','금융소득 기준 넘으면 '+EX.A.toLocaleString()+' × 100% × '+hs,w1(depH)]];
+    return '<div class="wk"><div class="wkh"><img class="ic" data-ic="think" alt=""><div><b>홍길동 님 (설명용 가정)</b><span>국민연금 한 해 '+EX.P.toLocaleString()+'만 · 상가 임대 소득금액 '+EX.Rt.toLocaleString()+'만 · 받을 연금 한 해 '+EX.A.toLocaleString()+'만 · 한계세율 '+EX.m+'% · '+EX.Yr+'년 받음</span></div></div>'+
+      '<div class="tw"><table><thead><tr><th>무엇</th><th>공식에 넣으면</th><th>한 해</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+x[0]+'</td><td class="fmc">'+x[1]+'</td><td><b>'+x[2]+'</b></td></tr>';}).join('')+'</tbody></table></div>'+
+      '<div class="wksum"><div><span>① 연금저축 · IRP (기준 초과 해)</span><b>'+w1(penT)+'</b><i>× '+EX.Yr+'년 = '+eok(penT*EX.Yr)+'</i></div>'+
+      '<div class="ok"><span>② 비과세 (요건 충족 시)</span><b>0원</b><i>× '+EX.Yr+'년 = 0원</i></div>'+
+      '<div><span>③ 예금 이자 (기준 초과 해 · 세금 + 건보료)</span><b>'+w1(depT+depH)+'</b><i>× '+EX.Yr+'년 = '+eok((depT+depH)*EX.Yr)+'</i></div></div>'+
+      '<p class="hint">설명용 — 지금 세율 · 보험료율로 센 단순 곱입니다. 물가 · 제도 변화 · 재산분은 넣지 않았습니다. 연금저축은 세액공제로 이미 돌려받은 몫이 있어 「세금만」 견주면 공정하지 않습니다 — 고객이 그동안 공제받은 금액도 같이 놓고 견줍니다.</p></div>';
+  }
+
+  /* ══ 계산기 ══ */
+  function calcHTML(){
+    function inp(id,lab,v,hint){return '<label class="ci"><span>'+lab+'</span><input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+v+'"'+(hint?' placeholder="'+hint+'"':'')+'><em>만원</em></label>';}
+    function sel(id,lab,opts,v){return '<label class="ci"><span>'+lab+'</span><select id="'+id+'">'+opts.map(function(o){return '<option'+(o==v?' selected':'')+' value="'+o+'">'+o+'%</option>';}).join('')+'</select></label>';}
+    return '<div class="cal tip">숫자는 <b>이 화면 안에서만</b> 계산되고 어디에도 저장 · 전송되지 않습니다. 견본 값은 홍길동 님(설명용)입니다.</div>'+
+      '<div class="calc"><div class="cin">'+
+      '<h4>① 고객 숫자 (한 해)</h4>'+inp('kP','공적연금(국민연금 등)',EX.P)+inp('kR','임대 · 사업 소득금액(경비 뺀 것)',EX.Rt)+inp('kA','받을 연금 · 같은 돈의 이자',EX.A)+
+      '<label class="ci"><span>받는 해</span><input id="kY" type="number" min="1" step="1" value="'+EX.Yr+'"><em>년</em></label>'+
+      sel('kM','한계세율(작년 신고서 칸)',[6,15,24,35,38,40,42,45],EX.m)+sel('kT','연금소득세율(나이)',[5.5,4.4,3.3],EX.pr)+
+      '<h4>② 그해 기준값 <small>비워 두면 두 경우를 다 보여 줍니다</small></h4>'+
+      inp('kL','사적연금 분리과세 기준(한 해)','','국세청 값')+inp('kF','금융소득 종합과세 기준(한 해)','','국세청 값')+
+      '</div><div class="cout" id="kOut"></div></div>';
+  }
+  function calcRun(){
+    var el=document.getElementById('kOut');if(!el)return;
+    function g(id,blank){var s=document.getElementById(id).value;if(blank&&s==='')return null;var v=parseFloat(s);return isFinite(v)&&v>=0?v:(blank?null:0);}
+    var o={P:g('kP'),Rt:g('kR'),A:g('kA'),Yr:Math.max(1,g('kY')),m:+document.getElementById('kM').value,pr:+document.getElementById('kT').value,penLim:g('kL',1),finLim:g('kF',1)};
+    var r=crunch(o),Y=o.Yr;
+    var cols=[];
+    if(r.pen.tax==null){cols.push({k:'연금저축 · IRP',s:'기준 이하 해',tax:r.pen.lo,hp:0,c:C.blue});cols.push({k:'연금저축 · IRP',s:'기준 초과 해 · '+r.pen.pick,tax:r.pen.hi,hp:0,c:C.blueT});}
+    else cols.push({k:'연금저축 · IRP',s:o.A<=o.penLim?'기준 이하':'기준 초과 · '+r.pen.pick,tax:r.pen.tax,hp:0,c:C.blue});
+    cols.push({k:'비과세 연금보험',s:'요건 충족 시',tax:0,hp:0,c:C.pos});
+    if(r.dep.tax==null){cols.push({k:'예금 이자',s:'금융소득 기준 이하',tax:r.dep.lo,hp:0,c:C.warn});cols.push({k:'예금 이자',s:'기준 초과 — 기준값을 넣으면 종합과세분까지',tax:r.dep.lo,hp:r.dep.hpHi,c:C.neg});}
+    else cols.push({k:'예금 이자',s:o.A<=o.finLim?'기준 이하':'기준 초과 · 종합과세',tax:r.dep.tax,hp:r.dep.hp,c:o.A<=o.finLim?C.warn:C.neg});
+    var mx=Math.max.apply(null,cols.map(function(c){return c.tax+c.hp;}).concat([1]));
+    var rh=70,W=600,x0=250,s='';
+    cols.forEach(function(c,i){var y=10+i*rh,t=c.tax+c.hp,bw1=(W-x0-150)*c.tax/mx,bw2=(W-x0-150)*c.hp/mx;
+      s+=T(x0-14,y+30,c.k,{s:17,w:800,c:C.ink2,a:'end'})+T(x0-14,y+52,c.s,{s:12.5,w:600,c:C.mute,a:'end'})+
+        R(x0,y+14,Math.max(bw1,t?0:4),36,t?c.c:C.gray2,{rx:8})+(c.hp?R(x0+bw1,y+14,bw2,36,c.c,{rx:8,op:.45}):'')+
+        T(x0+bw1+bw2+10,y+39,t?w1(t):'0원',{s:19,w:800,c:t?C.ink:C.posT});});
+    var svg=svgW(W,20+cols.length*rh,s);
+    var cards=cols.map(function(c){var t=c.tax+c.hp;return '<div class="kc'+(t?'':' z')+'"><span>'+c.k+'<small>'+c.s+'</small></span>'+
+      '<dl><dt>세금</dt><dd>'+w1(c.tax)+'</dd><dt>건보료(소득분)</dt><dd>'+w1(c.hp)+'</dd><dt>한 해 합</dt><dd><b>'+w1(t)+'</b></dd><dt>'+Y+'년</dt><dd><b>'+eok(t*Y)+'</b></dd></dl></div>';}).join('');
+    var fx='<details class="kfx"><summary>공식에 넣은 숫자 보기</summary><ul>'+
+      '<li>소득 1만원당 건보료 = '+BASE.hi.v+'% × (1 + '+BASE.ltc.v+'%) = '+(r.h*100).toFixed(3)+'%</li>'+
+      '<li>지금 건보료 소득분 = ('+o.P+' × 50% + '+o.Rt+' × 100%) × '+(r.h*100).toFixed(3)+'% = <b>'+w1(r.cur)+'</b> / 년 (재산분 제외)</li>'+
+      '<li>연금저축 기준 이하 = '+o.A+' × '+o.pr+'% = '+w1(r.pen.lo)+'</li>'+
+      '<li>연금저축 기준 초과 = min('+o.A+' × '+o.m+'% × 1.1 , '+o.A+' × 16.5%) = '+w1(r.pen.hi)+' → '+r.pen.pick+'</li>'+
+      '<li>연금저축 건보료 = 지금 실무상 0 · 부과된다면 '+o.A+' × 50% × '+(r.h*100).toFixed(3)+'% = '+w1(r.pen.hpIf)+'</li>'+
+      '<li>예금 이자 세금 = '+o.A+' × 15.4% = '+w1(r.dep.lo)+(o.finLim!=null&&o.A>o.finLim?' + 기준 넘는 몫 '+(o.A-o.finLim)+' × max(0, '+o.m+'% × 1.1 − 15.4%) = '+w1(r.dep.tax):'')+'</li>'+
+      '<li>예금 이자 건보료(기준 초과) = '+o.A+' × 100% × '+(r.h*100).toFixed(3)+'% = '+w1(r.dep.hpHi)+'</li>'+
+      '<li>비과세 연금보험 = 세금 0 · 건보료 0 (요건 충족 시)</li></ul></details>';
+    el.innerHTML='<div class="know"><span>지금(은퇴 뒤) 건보료 소득분</span><b>'+w1(r.cur)+' / 년</b><i>월 약 '+w1(r.cur/12)+' · 재산분 별도</i></div>'+
+      '<div class="svgw">'+svg+'</div><div class="kcs">'+cards+'</div>'+fx+
+      '<p class="hint">한계세율 방식은 연금이 한 칸 안에 들어갈 때 정확합니다 — 칸을 걸치면 국세청 「종합소득세 모의계산」으로. 지금 제도 · 지금 요율로 센 설명용 계산이며, 신고 세액 확정은 세무 전문가의 일입니다. 연금저축 · IRP 는 넣을 때 세액공제로 돌려받은 몫이 따로 있습니다.</p>';
+  }
+
+  /* ══ 빈칸 계산기 (정석 판매 ③) ══ */
+  function gapHTML(){
+    function inp(id,lab,v,u){return '<label class="ci"><span>'+lab+'</span><input id="'+id+'" type="number" min="0" step="any" value="'+v+'"><em>'+u+'</em></label>';}
+    return '<div class="calc"><div class="cin">'+inp('gN','① 한 달 필요한 돈',250,'만원')+inp('gP','② 국민연금 예상(월)',100,'만원')+inp('gR','③ 퇴직 · 개인연금(월)',40,'만원')+inp('gY','쓰는 해',25,'년')+
+      '<p class="hint">견본 값은 설명용입니다. 고객과 같이 지우고 다시 적습니다.</p></div><div class="cout" id="gOut"></div></div>';
+  }
+  function gapRun(){
+    var el=document.getElementById('gOut');if(!el)return;
+    var g=function(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>=0?v:0;};
+    var N=g('gN'),P=g('gP'),Rr=g('gR'),Y=Math.max(1,g('gY')),G=N-P-Rr,mx=Math.max(N,P+Rr,1),base=300,k=240/mx,s='',bw=110;
+    var cols=[{k:'① 필요',v:N,y0:0,c:C.blue},{k:'② 국민연금',v:P,y0:N-P,c:C.pos},{k:'③ 퇴직 · 연금',v:Rr,y0:N-P-Rr,c:C.pos2},{k:'빈칸',v:Math.max(0,G),y0:0,c:'url(#hz)',st:C.neg}];
+    cols.forEach(function(c,i){var x=30+i*150,y=base-(Math.max(0,c.y0)+c.v)*k;s+=R(x,y,bw,c.v*k,c.c,{rx:10,st:c.st,sw:2,da:c.st?'6 5':null})+
+      T(x+bw/2,y-12,man0(c.v)+'만',{s:22,w:800,c:i===3?C.negT:C.ink2,a:'middle'})+T(x+bw/2,base+30,c.k,{s:17,w:800,c:C.sub,a:'middle'});});
+    el.innerHTML='<div class="svgw">'+svgW(640,340,HATCH+s)+'</div>'+(G>0?'<div class="know"><span>한 달 빈칸</span><b class="neg">'+man0(G)+'만원</b><i>'+Y+'년 동안 약 '+eok(G*12*Y)+' (단순 곱 · 설명용)</i></div>'
+      :'<div class="know ok"><span>한 달 빈칸</span><b>없음</b><i>다음은 지키기 — 세금 · 건보료에 덜 잡히는 그릇으로</i></div>');
+  }
+
+  /* ══ 화면 ══ */
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  var DONE={};try{DONE=JSON.parse(localStorage.getItem('finacad_done')||'{}')||{};}catch(e){DONE={};}
+  function saveDone(){try{localStorage.setItem('finacad_done',JSON.stringify(DONE));}catch(e){}}
+  var EXTRA=[{href:'#LOGIC',ic:'🧠',t:'논리 지도',s:'세금 · 건보료가 매겨지는 길 · 근거 · 자료 읽기'},{href:'연금변액비과세_정석.html',ic:'📽',t:'90분 발표 덱',s:'연금 · 변액 · 비과세 정석'},{href:'변액비과세_강의.html',ic:'🎓',t:'변액 · 비과세 강의',s:'90분 강의안'}];
+  function buildNav(){
+    var d=0;LV.forEach(function(c){if(DONE[c.id])d++;});
+    document.getElementById('nav').innerHTML=LV.map(function(c){return '<a href="#'+c.id+'" data-id="'+c.id+'" class="'+(DONE[c.id]?'done':'')+'"><span class="lv">'+(c.tool?'🧮':'L'+c.lv)+'</span><span class="tx">'+esc(c.title.split(' — ')[0])+'<br><small>'+esc(c.sub)+'</small></span><span class="dn">●</span></a>';}).join('');
+    document.getElementById('skBox').innerHTML='옷 '+skinPicker();skinSet(skinNow(),true);  /* 판 X796 — 옷 고르기 (값은 finacad-core.js 의 SKINS) */
+    document.getElementById('nav2').innerHTML=EXTRA.map(function(e){return '<a href="'+e.href+'"><span class="lv">'+e.ic+'</span><span class="tx">'+esc(e.t)+'<br><small>'+esc(e.s)+'</small></span></a>';}).join('');
+    document.getElementById('pgt').textContent=d+' / '+LV.length;
+    document.getElementById('pgb').style.width=(d/LV.length*100)+'%';
+  }
+  function fill(x){x=npFill(x).replace(/@SC:(\w+)/g,function(m,k){return STEP[k]?scHTML(k,'t'+k):m;}).replace('@CLAUSE',npClause());return x.replace('@BASE',baseHTML()).replace('@WORKED',workedHTML()).replace('@CALC',calcHTML()).replace('@GAP',gapHTML());}
+  function blocks(bs){return bs.map(function(b){
+    if(b.t==='h')return '<h3 class="bh">'+npFill(b.x)+'</h3>';
+    if(b.t==='p')return '<p class="bp">'+npFill(b.x)+'</p>';
+    if(b.t==='list')return '<ul class="bl">'+b.x.map(function(l){return '<li>'+l+'</li>';}).join('')+'</ul>';
+    if(b.t==='cal')return '<div class="cal '+b.k+'">'+npFill(b.x)+'</div>';
+    if(b.t==='fig')return '<div class="svgw fig">'+(FIGS[b.x]||'')+'</div>';
+    if(b.t==='src')return '<p class="src">출처 · '+npFill(b.x)+'</p>';
+    if(b.t==='table')return '<div class="tw"><table><thead><tr>'+b.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+b.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
+    if(b.t==='html')return fill(b.x);
+    return '';}).join('');}
+  function foot(){return '<div class="foot">내부 교육용 교재입니다. 세금 · 건강보험료는 <b>지금 제도 기준</b>이며 개정되면 달라집니다 — 비과세는 언제나 <b>요건 충족 시</b>, 보험료 · 보장은 <b>심사 결과에 따릅니다</b>. 개별 세액 판단은 세무 전문가에게 맡깁니다. 그림은 모두 직접 그렸고, 통계는 그림 아래 출처 줄에 기관 · 시점을 적었습니다. 견본 이름은 홍길동입니다.</div>';}
+  function page(c){
+    var h='<div class="hd"><div class="kick">'+(c.tool?'TOOL':'LEVEL '+c.lv)+' · 학습시간 '+c.mins+'분</div><h2>'+esc(c.title)+'</h2><div class="sub">'+esc(c.sub)+'</div></div>'+
+      '<div class="core"><span>이 레벨의 한 줄</span>'+c.core+'</div>'+
+      '<div class="tabs"><button data-p="learn" class="on">'+(c.tool?'🧮 계산':'📖 학습')+'</button><button data-p="script">💬 화법</button><button data-p="ask">❓ 질문지</button><button data-p="quiz">✅ 셀프 체크</button><button data-p="ban">🚫 금지 표현</button>'+(lgFor(c.lv).length?'<button data-p="logic">🧠 논리 · 근거</button>':'')+'</div>';
+    h+='<div class="pane on" data-p="learn">'+blocks(c.blocks)+'<div class="done-btn"><button class="btn '+(DONE[c.id]?'o':'g')+'" id="dbtn">'+(DONE[c.id]?'● 학습 완료됨 (취소)':'이 레벨 학습 완료로 표시')+'</button><span class="hint">완료 표시만 이 브라우저에 남습니다. 고객 숫자는 남지 않습니다.</span></div></div>';
+    h+='<div class="pane" data-p="script"><h3 class="bh">현장 화법 — 묻고, 보여 주고, 고르게</h3>'+c.scripts.map(function(s,i){return '<div class="sc"><button class="cp" data-cp="'+i+'">복사</button><span class="k">'+esc(s.k)+'</span><div class="q">'+esc(s.q)+'</div><div class="a">'+s.a+'</div></div>';}).join('')+'</div>';
+    h+='<div class="pane" data-p="ask"><h3 class="bh">고객에게 던질 질문</h3><p class="bp">답을 받아 적는 것이 목적이 아닙니다. <b>고객이 스스로 빈칸을 말하게</b> 하는 것이 목적입니다.</p><ul class="ak">'+c.ask.map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul></div>';
+    h+='<div class="pane" data-p="quiz"><h3 class="bh">셀프 체크 — 전부 맞을 때까지</h3>'+c.quiz.map(function(q,i){return '<div class="qz" data-a="'+q.a+'"><div class="qq"><i>Q'+(i+1)+'.</i>'+esc(q.q)+'</div>'+q.c.map(function(o,j){return '<button class="op" data-j="'+j+'">'+esc(o)+'</button>';}).join('')+'<div class="why">해설 — '+esc(q.why)+'</div></div>';}).join('')+'</div>';
+    h+='<div class="pane" data-p="ban"><h3 class="bh">이렇게 말하지 않습니다</h3><p class="bp">세금 · 건보료를 <b>결론</b>으로 말하면 요건 하나가 어긋났을 때 고객 앞에서 무너집니다.</p><ul class="ban">'+c.ban.map(function(b){return '<li>'+b+'</li>';}).join('')+'</ul></div>';
+    var lg=lgFor(c.lv);if(lg.length)h+='<div class="pane" data-p="logic"><h3 class="bh">왜 이렇게 되나 — 논리 사슬과 근거</h3><p class="bp">숫자를 외우지 말고 <b>길</b>을 외웁니다. 길을 알면 고객이 다른 숫자를 들고 와도 그 자리에서 셀 수 있습니다. 전체 길은 <a href="#LOGIC">🧠 논리 지도</a>.</p>'+lg.map(logicCard).join('')+logicFoot()+'</div>';
+    return h+foot();
+  }
+  /* 판 X797 — 이 레벨에 걸린 논리 카드 (표는 finacad-core.js 의 LOGIC 한 곳) */
+  function lgFor(lv){return LOGIC.filter(function(L){return L.lv.indexOf(lv)>=0;});}
+  function logicPage(){return '<div class="hd"><div class="kick">MAP · 같이 쓰는 자료</div><h2>논리 지도 — 돈 한 줄기가 고지서가 되기까지</h2><div class="sub">계산 장의 숫자가 왜 그렇게 나오는지 · 근거 법령 · 자료 읽는 법</div></div>'+
+    '<div class="core"><span>한 줄</span>먼저 <b>「소득인가?」</b> 를 묻습니다. 소득이면 따로 내거나 바구니에 합쳐지고, 바구니는 누진 세율과 건보료를 부릅니다. <b>비과세는 첫 물음에서 「아니오」</b> 라 뒤의 문이 모두 닫힙니다(요건 충족 시).</div>'+
+    '<div class="svgw fig">'+(FIGS.logicMap||'')+'</div><h3 class="bh">논리 여덟</h3>'+LOGIC.filter(function(L){return L.kind==='logic';}).map(logicCard).join('')+
+    '<h3 class="bh">자료 읽기 셋</h3>'+LOGIC.filter(function(L){return L.kind==='data';}).map(logicCard).join('')+logicFoot()+foot();}
+  function icons(root){[].forEach.call(root.querySelectorAll('img[data-ic]'),function(im){var k=im.getAttribute('data-ic');if(I[k])im.src=I[k];else im.style.display='none';});}
+  function route(){
+    var id=(location.hash||'#F1').slice(1),c=LV.filter(function(x){return x.id===id;})[0]||LV[0],v=document.getElementById('view');
+    if(id==='LOGIC'){v.innerHTML=logicPage();[].forEach.call(document.querySelectorAll('#nav a'),function(a){a.classList.remove('on');});window.scrollTo(0,0);document.getElementById('side').classList.remove('open');document.getElementById('scrim').classList.remove('on');return;}
+    v.innerHTML=page(c);icons(v);
+    [].forEach.call(document.querySelectorAll('#nav a'),function(a){a.classList.toggle('on',a.getAttribute('data-id')===c.id);});
+    [].forEach.call(v.querySelectorAll('.tabs button'),function(b){b.onclick=function(){
+      [].forEach.call(v.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});
+      [].forEach.call(v.querySelectorAll('.pane'),function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-p'));});};});
+    [].forEach.call(v.querySelectorAll('.qz'),function(q){[].forEach.call(q.querySelectorAll('.op'),function(o){o.onclick=function(){
+      var ok=o.getAttribute('data-j')===q.getAttribute('data-a');o.classList.add(ok?'ok':'no');if(ok){q.classList.add('ans');q.querySelector('.op[data-j="'+q.getAttribute('data-a')+'"]').classList.add('ok');}};});});
+    [].forEach.call(v.querySelectorAll('.sc .cp'),function(b){b.onclick=function(){var t=b.parentNode.querySelector('.a').textContent;
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사';},1200);});};});
+    var db=document.getElementById('dbtn');if(db)db.onclick=function(){if(DONE[c.id])delete DONE[c.id];else DONE[c.id]=1;saveDone();buildNav();route();};
+    ['kP','kR','kA','kY','kM','kT','kL','kF'].forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('input',calcRun);e.addEventListener('change',calcRun);}});calcRun();
+    scBind(v);
+    ['gN','gP','gR','gY'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('input',gapRun);});gapRun();
+    document.getElementById('side').classList.remove('open');document.getElementById('scrim').classList.remove('on');
+    window.scrollTo(0,0);
+  }
+  buildNav();window.addEventListener('hashchange',route);route();
+  document.getElementById('mo').onclick=function(){document.getElementById('side').classList.add('open');document.getElementById('scrim').classList.add('on');};
+  document.getElementById('scrim').onclick=function(){document.getElementById('side').classList.remove('open');document.getElementById('scrim').classList.remove('on');};
+})();
+</script>
+</body>
+</html>
