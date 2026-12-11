@@ -10010,7 +10010,7 @@ function crmGuess(db){
   return null;
 }
 /* ✍ <b>이어 붙입니다</b> — 사람이 누른 그때만, 서버에 한 줄 (7번) */
-function crmLinkSet(dbId,cliId,done){
+function crmLinkSet(dbId,cliId,done,fail){
   var sb=(typeof osClient==='function')?osClient():null;
   if(!sb){ toast('서버에 연결되어 있지 않습니다'); return; }
   if(!crmLinkOn()){
@@ -10021,12 +10021,123 @@ function crmLinkSet(dbId,cliId,done){
     toast('서버 준비가 아직 남았습니다 — <b>홈 맨 위 🚀 서버 준비 SQL</b> 을 먼저 돌려 주십시오');
     return; }
   sb.from('dbs').update({client_id:cliId}).eq('id',dbId).then(function(r){
-    if(r&&r.error){ toast('이어 붙이지 못했습니다 — '+osEsc(r.error.message||'')); return; }
+    /* 판 X819 — fail 을 주면 그쪽이 말합니다(한 번에 맞추기가 끝까지 세려고) */
+    if(r&&r.error){ if(typeof fail==='function'){ fail((''+(r.error.message||'')).slice(0,80)); return; } toast('이어 붙이지 못했습니다 — '+osEsc(r.error.message||'')); return; }
     /* 손에 있는 것도 같이 고칩니다 — 다시 받아 오지 않습니다 (7번) */
     try{ var L=(typeof AR!=='undefined'&&AR.db)||[],i;
       for(i=0;i<L.length;i++)if((''+L[i].id)===(''+dbId))L[i].client_id=cliId; }catch(e){}
     if(typeof done==='function')done();
-  },function(){ toast('이어 붙이지 못했습니다'); });
+  },function(){ if(typeof fail==='function'){ fail('네트워크 오류'); return; } toast('이어 붙이지 못했습니다'); });
+}
+/* ══ 🔗 <b>고객 한 분 = DB 통합 CRM 한 줄</b> (판 X819 · crmOne*) ═══════════════
+   사장님 말씀 (2026-12-11) 「고객 등록이 DB통합CRM에 연결되어서 엄청 쉽게 되도록 하나로 …
+   고객등록 내용 정리 -> DB통합CRM 자동정리」 · 「가리지 말고 넣고」 ·
+   「기존고객 / DB통합 CRM 고객이 일치하도록 … 따로 담아두는게 아니라」.
+   ★ 표는 그대로 둘입니다(clients 를 열두 표가 가리킴 · 옮기면 끊김) — 대신 <b>늘 짝으로</b> 섭니다.
+     고객 한 분마다 dbs 한 줄이 <b>client_id 로 이어져</b> 있습니다(다리는 crmLinkOf 하나 · 판 X161).
+   ★ 이름은 <b>실명</b> — DB 통합 CRM 은 팀이 함께 보는 표라 거기엔 실명(사장님 결정), 고객 365일 쪽은 예전처럼 가린 이름 + 이 기기 실명.
+   ★ 종류는 개인 갈래(소개 · 지인 · 개척 · 개인) — db-crm.html CRM_개인출처 라 <b>배정 한도에 안 셉니다.</b>
+   ★ <b>두 줄이 안 생기게</b> — 넣기 전에 내 담당 · 아직 안 이어진 배정 줄을 서버에서 받아
+     번호가 같은 줄(딱 하나) → 없으면 실명이 꼭 같은 줄(딱 하나 · 번호가 어긋나지 않을 때)을 찾아 <b>잇기만</b> 합니다.
+   ★ 단계는 <b>미접촉</b>으로 섭니다(개인 고객 158줄이 이미 그렇게 섬) — 고객 창에서 바꿉니다. 지어내지 않습니다(계약일 등). */
+var CRM_ONE_SRC={ref:'소개',kin:'지인','new':'개척',old:'개인'};
+function crmOneSrc(k){ return CRM_ONE_SRC[k]||'개인'; }
+function crmOneDig(v){ return (''+(v||'')).replace(/[^0-9]/g,''); }
+function crmOneNm(v){ return (''+(v||'')).replace(/\s+/g,''); }
+/* 내 담당 · 아직 안 이어진 배정 줄 — 서버에서 바로 (AR.db 를 아직 안 읽었어도 두 줄이 안 생기게 · 1번) */
+function crmOneRows(cb){
+  var sb=(typeof osClient==='function')?osClient():null,me=(typeof arMyId==='function')?arMyId():null;
+  if(!sb||!me){ cb(null,'로그인 후 이용하세요'); return; }
+  sb.from('dbs').select('id,customer_name,phone,client_id').eq('assigned_to',me).is('client_id',null).range(0,2999).then(function(r){
+    if(r&&r.error){ cb(null,(''+(r.error.message||'')).slice(0,80)); return; }
+    cb((r&&r.data)||[],'');
+  },function(e){ cb(null,(e&&e.message)||'네트워크 오류'); });
+}
+/* 같은 분인 줄 — 번호가 같으면(딱 한 줄) 그 줄, 아니면 실명이 꼭 같고 번호가 안 어긋나는 줄(딱 한 줄). 둘 이상이면 고르지 않습니다 */
+function crmOneFind(rows,nm,ph){
+  var d=crmOneDig(ph),n=crmOneNm(nm),P=[],N=[],i,r,rp;
+  for(i=0;i<(rows||[]).length;i++){
+    r=rows[i]; if(!r||r.client_id||r._used)continue;
+    rp=crmOneDig(r.phone);
+    if(d.length>=9&&rp===d){ P.push(r); continue; }
+    if(n&&crmOneNm(r.customer_name)===n&&!(d.length>=9&&rp.length>=9&&rp!==d))N.push(r);
+  }
+  if(P.length)return P.length===1?P[0]:null;
+  return N.length===1?N[0]:null;
+}
+/* 한 분을 DB 통합 CRM 에 — 같은 줄이 있으면 잇고(link), 없으면 한 줄 만듭니다(new). done(ok,why,how) */
+function crmOneMake(cid,nm,o,done,rows){
+  o=o||{};
+  var fin=function(ok,why,how){ if(typeof done==='function')done(!!ok,why||'',how||''); };
+  var sb=(typeof osClient==='function')?osClient():null,me=(typeof arMyId==='function')?arMyId():null;
+  nm=(''+(nm||'')).replace(/^\s+|\s+$/g,'');
+  if(!sb||!me){ fin(false,'로그인 후 이용하세요'); return; }
+  if(!cid||!nm){ fin(false,'이름이 비어 있습니다'); return; }
+  if(!crmLinkOn()){ fin(false,'서버 준비(client_id 칸)가 아직 남았습니다'); return; }
+  var go=function(L){
+    var hit=crmOneFind(L,nm,o.ph);
+    if(hit){ hit._used=1; crmLinkSet(hit.id,cid,function(){ fin(true,'','link'); },function(w){ fin(false,w,''); }); return; }
+    var src=crmOneSrc(o.src),now=new Date(),day=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+    var p={customer_name:nm,phone:o.ph||null,source:src,report_name:src,stage:'미접촉',memo:o.memo||null,
+           assigned_date:day,assigned_to:me,created_by:me,client_id:cid,updated_at:now.toISOString()};
+    sb.from('dbs').insert(p).select('id').then(function(r){
+      if(r&&r.error){ fin(false,(''+(r.error.message||'')).slice(0,80),''); return; }
+      fin(true,'','new');
+    },function(e){ fin(false,(e&&e.message)||'네트워크 오류',''); });
+  };
+  if(rows){ go(rows); return; }
+  crmOneRows(function(L,why){ if(!L){ fin(false,why,''); return; } go(L); });
+}
+/* 🧮 아직 DB 통합 CRM 에 없는 <b>내 고객</b> — 모르면 null(명단 · 배정 줄을 아직 안 읽음 · 1번) */
+function crmOneTodo(){
+  var me=(typeof arMyId==='function')?arMyId():null;
+  if(!me||!crmLinkOn()||typeof AR==='undefined'||!AR.loaded||!AR.db||!OSC.list)return null;
+  var has={},i,c,out={go:[],noReal:0};
+  for(i=0;i<AR.db.length;i++)if(AR.db[i]&&AR.db[i].client_id)has[''+AR.db[i].client_id]=1;
+  for(i=0;i<OSC.list.length;i++){
+    c=OSC.list[i]; if(!c||!c.id||has[''+c.id])continue;
+    if((c.advisor_id||'')!==me)continue;
+    var real=(typeof cmRealOf==='function')?cmRealOf(c.id):'';
+    if(!real){ out.noReal++; continue; }
+    var m=(typeof cmOf==='function')?cmOf(c.id):null;
+    out.go.push({id:c.id,nm:real,ph:c.phone||((typeof CM_BASE!=='undefined'&&CM_BASE[c.id]&&CM_BASE[c.id].ph)||''),src:(m&&m.src)||''});
+  }
+  return out;
+}
+var CRM_ONE={busy:false};
+/* 고객 목록 맨 위 한 띠 — 다 맞으면 <b>안 섭니다</b> */
+function crmOneBand(){
+  var T0=crmOneTodo(); if(!T0)return '';
+  if(CRM_ONE.busy)return '<div class="crm1b"><b>🔗 DB 통합 CRM 과 맞추는 중…</b></div>';
+  if(!T0.go.length&&!T0.noReal)return '';
+  return '<div class="crm1b">'+(T0.go.length?('<b>🔗 DB 통합 CRM 에 아직 없는 내 고객 '+T0.go.length+'분</b>'+
+      '<span>같은 분(번호·실명)이 있으면 잇고, 없으면 실명으로 한 줄씩 올립니다 · 배정 한도에 안 셉니다</span>'+
+      '<button type="button" onclick="crmOneAll()">한 번에 맞추기</button>'):'')+
+    (T0.noReal?('<span>'+T0.noReal+'분은 이 기기에 실명이 없어 못 올립니다 — 실명을 아는 기기에서 눌러 주세요</span>'):'')+'</div>';
+}
+function crmOneAll(){
+  var T0=crmOneTodo(); if(!T0||!T0.go.length||CRM_ONE.busy)return;
+  if(!window.confirm(T0.go.length+'분을 DB 통합 CRM 에 맞춥니다.\n같은 분이 있으면 잇기만 하고, 없으면 실명으로 한 줄씩 올립니다(단계 미접촉 · 팀이 같이 봄 · 배정 한도 안 셈).\n진행할까요?'))return;
+  CRM_ONE.busy=true; try{ osRenderList(); }catch(e0){}
+  crmOneRows(function(L,why){
+    if(!L){ CRM_ONE.busy=false; toast('맞추지 못했습니다 — '+why,6000); try{ osRenderList(); }catch(e1){} return; }
+    var i=0,nl=0,nn=0,bad=[];
+    var next=function(){
+      if(i>=T0.go.length){
+        CRM_ONE.busy=false;
+        toast('DB 통합 CRM 과 맞췄습니다 — 이어 붙임 '+nl+' · 새로 올림 '+nn+(bad.length?(' · 못 함 '+bad.length+' ('+bad[0]+')'):''),8000);
+        try{ if(typeof arLoad==='function')arLoad(true); }catch(e2){}
+        try{ osLoadClients(); }catch(e3){}
+        return;
+      }
+      var x=T0.go[i++];
+      crmOneMake(x.id,x.nm,{ph:x.ph,src:x.src},function(ok,w,how){
+        if(!ok)bad.push(w||'?'); else if(how==='link')nl++; else nn++;
+        next();
+      },L);
+    };
+    next();
+  });
 }
 function arRecoCalc(dbs,calls,clients){
   /* ⚠ <b>가려진 이름 견주기를 걷었습니다</b> (2026-10-09 · 판 X82).
@@ -23006,8 +23117,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-11 15:40';
-var APP_BUILD_NOTE='📋 <b>빠진 보장 한눈에 · 메뉴 여섯</b>(판 X818 · 사장님 말씀 2026-12-11 「빠진 보험 보장들을 총 정리해서 한번에 띄우고 그 담보를 보험료 비교할 수 있도록 해야지 그리고 메뉴가 너무 복잡해 !」) — 보장 전·후 만들기에서 해지 · 배서한 계약 전부의 빠지는 담보를 한 화면에 모으고, ☑ 고른 담보만 한장 보험료 비교로 보냅니다. 오른쪽 🧰 메뉴는 자주 쓰는 여섯만 앞에 — 나머지는 「🗂 더 보기」. (판 X814 오늘 위 고객 창 · X815~X817 재무설계 계산기 메뉴도 들어 있습니다)';
+var APP_BUILD='2026-12-11 16:30';
+var APP_BUILD_NOTE='🔗 <b>고객 넣기 = DB 통합 CRM 에도 같이 · 오늘 칸 정리</b>(판 X819 · 사장님 말씀 2026-12-11) — 「➕ 고객 넣기」 한 번이면 고객 365일과 DB 통합 CRM 에 <b>같은 분 한 줄</b>로(실명 · 소개·지인·개척·개인 갈래 · 배정 한도 안 셈 · 같은 번호·실명 줄이 있으면 잇기만) · 「어느 쪽」 걸음 걷음(회사 배정 DB 는 작은 문으로) · 고객 목록 위 「🔗 한 번에 맞추기」 로 기존 고객도 짝 맞춤 · 오늘에서 👣 다섯 걸음 · 📇 내 고객 한눈에 · ☰ 다른 메뉴 걷음 · 🧭 상품전략 · 📆 이번 주 · 🗺 오늘 어디로? 는 처음엔 접고 「펼치기 ▾」 단추 · 📊 영업활동 네 칸 그대로 · 📋 <b>빠진 보장 한눈에 · 메뉴 여섯</b>(판 X818 · 사장님 말씀 2026-12-11 「빠진 보험 보장들을 총 정리해서 한번에 띄우고 그 담보를 보험료 비교할 수 있도록 해야지 그리고 메뉴가 너무 복잡해 !」) — 보장 전·후 만들기에서 해지 · 배서한 계약 전부의 빠지는 담보를 한 화면에 모으고, ☑ 고른 담보만 한장 보험료 비교로 보냅니다. 오른쪽 🧰 메뉴는 자주 쓰는 여섯만 앞에 — 나머지는 「🗂 더 보기」. (판 X814 오늘 위 고객 창 · X815~X817 재무설계 계산기 메뉴도 들어 있습니다)';
 
 
 
@@ -31116,7 +31227,9 @@ function cregOpen(){
 }
 function cregStep(n){
   cregHold();
-  if(n>1&&!CREG.nm){ toast('이름부터 적어 주십시오 — 실명은 이 기기에만 남습니다'); n=1; }
+  /* 판 X819 — 「어느 쪽」(②)을 걷었습니다. 넣으면 고객 365일 · DB 통합 CRM 둘 다에 섭니다(crmOneMake) */
+  if(n===2)n=3;
+  if(n>1&&!CREG.nm){ toast('이름부터 적어 주십시오'); n=1; }
   CREG.step=n; cregPaint();
 }
 function cregPaint(){
@@ -31124,14 +31237,14 @@ function cregPaint(){
   var h='<div class="creg-box">'+
     '<button type="button" class="creg-x" onclick="cregClose()" aria-label="닫기">&times;</button>'+
     '<div class="creg-t">➕ 고객 넣기</div>'+
-    '<div class="creg-sts">'+st(1,'누구')+st(2,'어디서')+st(3,'더 아시는 것')+'</div>',i,x,D;
+    '<div class="creg-sts">'+st(1,'누구')+st(3,'어디서 · 더 아시는 것')+'</div>',i,x,D;
   if(CREG.step===1){
-    h+='<label class="creg-l" for="cregNm">이름 — 실명은 <b>이 기기에만</b>, 서버에는 가린 이름만</label>'+
+    h+='<label class="creg-l" for="cregNm">이름 — 고객 365일 · <b>DB 통합 CRM</b> 에 같이 섭니다(DB 통합 CRM 은 실명 · 팀이 같이 봄)</label>'+
        '<input class="creg-in" id="cregNm" maxlength="20" autocomplete="off" value="'+osEsc(CREG.nm)+'" placeholder="예: 홍길동" oninput="cregDupPaint()">'+
        '<label class="creg-l" for="cregPh">연락처 — 이미 계신 분인지 <b>번호로</b> 찾습니다</label>'+
        '<input class="creg-in" id="cregPh" maxlength="20" inputmode="tel" autocomplete="off" value="'+osEsc(CREG.ph)+'" placeholder="010-0000-0000" oninput="cregDupPaint()">'+
        '<div id="cregDupBox">'+cregDupHtml()+'</div>'+
-       '<button type="button" class="creg-go" onclick="cregStep(2)">다음 — 어디서 오셨나요</button>'+
+       '<button type="button" class="creg-go" onclick="cregStep(3)">다음 — 어디서 오셨나요</button>'+
        /* 📊 판 X570 — 엑셀도 <b>어디로 넣을지 고르십니다.</b> 여태 이 단추 하나뿐이라
           묻지 않고 늘 <b>고객 365일</b>로 갔습니다. 옛 길은 그대로 두고(6번) 그 옆에
           <b>DB 통합 CRM</b> 문을 세웁니다 — 사장님 말씀 「DB고객명단 → DB통합CRM에
@@ -31157,7 +31270,8 @@ function cregPaint(){
        '그때 둘이 이어집니다. 고객 창이나 「DB 통합 CRM」 에서 <b>「내 고객으로」</b> 를 누르시면 됩니다.</div>'+
        '<button type="button" class="creg-bk" onclick="cregStep(1)">‹ 앞으로</button>';
   }else{
-    h+='<div class="creg-d"><b>'+osEsc(CREG.nm)+'</b>님 — <b>모르면 비워 두십시오.</b> 비운 칸은 「모름」 으로 남습니다. '+
+    h+='<div class="creg-d"><b>'+osEsc(CREG.nm)+'</b>님 — 넣으면 <b>고객 365일과 DB 통합 CRM 에 같이</b> 섭니다(한 분 = 한 줄 · 배정 한도에 안 셉니다). '+
+       '<b>모르면 비워 두십시오.</b> 비운 칸은 「모름」 으로 남습니다. '+
        '소득·가족·팩트파인딩은 고객 창 <b>정보</b> 탭에서 천천히 채웁니다.</div>'+
        '<div class="creg-l">어디서 오셨나요</div><div class="creg-chips">';
     for(i=0;i<CREG_SRC.length;i++)
@@ -31174,7 +31288,9 @@ function cregPaint(){
        '<label class="creg-l" for="cregSay">처음 들은 말 한 줄</label>'+
        '<input class="creg-in" id="cregSay" maxlength="140" value="'+osEsc(CREG.say)+'" placeholder="예: 아이 보험 알아보는 중">'+
        '<button type="button" class="creg-go" id="cregDo" onclick="cregMake()"'+(CREG.busy?' disabled':'')+'>'+(CREG.busy?'넣는 중…':'넣고 고객 창 열기 → 정보 탭')+'</button>'+
-       '<button type="button" class="creg-bk" onclick="cregStep(2)">‹ 앞으로</button>';
+       '<button type="button" class="creg-bk" onclick="cregStep(1)">‹ 앞으로</button>'+
+       /* 회사가 나눠 준 배정 DB 는 이미 있는 그 창으로(배정 한도를 세는 자가 거기 하나) */
+       '<button type="button" class="creg-c sm" onclick="cregGoDb()"><span class="e">📇</span><span class="m"><b>회사 배정 DB 면 — 배정 DB 창으로</b><em>👥 팀 배정 · 배정 한도에 셉니다 (일반 20 · 변액 +30)</em></span><span class="ar">›</span></button>';
   }
   h+='</div>';
   var host=cregHost(); host.innerHTML=h; host.classList.add('on');
@@ -31224,13 +31340,18 @@ function cregMake(){
     }
     var open=function(){
       cregClose();
-      toast(CREG.nm+'님을 넣었습니다 — 서버에는 '+(msk||'가린 이름')+' 로만 갑니다');
+      toast(CREG.nm+'님을 넣었습니다 — 고객 365일 · DB 통합 CRM 에 같이 섭니다');
       /* 명단을 다시 받고 연다 — 명단에 없으면 cusGo 가 그 한 줄만 묻습니다 (7번) */
       if(typeof cusGo==='function')cusGo({cli:id,tab:'info'});
       try{ osLoadClients(); }catch(e3){}
     };
     /* cmSave 는 이 기기 칸을 <b>먼저</b> 고치고 서버로 보냅니다 — 창은 기다리지 않고 엽니다.
        서버가 못 받으면 cmSave 가 그렇다고 알립니다. */
+    /* 🔗 판 X819 — DB 통합 CRM 에도 같은 분으로(있으면 잇고 없으면 한 줄) · 실명 · 개인 갈래 */
+    if(typeof crmOneMake==='function')crmOneMake(id,CREG.nm,{ph:CREG.ph,src:CREG.src,memo:CREG.say},function(ok,w){
+      if(!ok)toast('고객 365일엔 넣었는데 DB 통합 CRM 엔 못 올렸습니다 — '+(w||'')+' · 고객 목록 위 「한 번에 맞추기」 로 다시',8000);
+      else try{ if(typeof arLoad==='function')arLoad(true); }catch(e5){}
+    });
     var k,any=false; for(k in patch)any=true;
     if(any)cmSave(id,patch,function(){ try{ if(OSC.current&&OSC.current.id===id)cuwPaint(OSC.current); }catch(e4){} });
     open();
@@ -31269,6 +31390,9 @@ function cregCss(){
    '#cregSheet{position:fixed;inset:0;z-index:5300;background:rgba(15,23,42,.5);'+
      'display:none;align-items:center;justify-content:center;padding:18px}'+
    '#cregSheet.on{display:flex}'+
+   '.crm1b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--t-point-l);font-size:14px;line-height:1.45}'+
+   '.crm1b b{font-size:15px;color:var(--t-point-d)}.crm1b span{flex:1 1 100%;color:var(--t-sub)}'+
+   '.crm1b button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:var(--t-card);font-size:15px;font-weight:800;cursor:pointer}'+
    '.creg-box{position:relative;background:#fff;border-radius:var(--r);max-width:430px;width:100%;'+
      'max-height:86vh;overflow-y:auto;padding:20px 18px 16px}'+
    '.creg-x{position:absolute;top:8px;right:10px;min-width:40px;min-height:40px;border:0;'+
