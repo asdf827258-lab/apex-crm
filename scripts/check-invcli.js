@@ -61,21 +61,24 @@ function handSimp(m, annual, months) {
   await page.waitForTimeout(400);
 
   console.log('\n[1] 물가상승률 — 눈에 보이는 자리에 하나만');
+  /* 판 X822 — 왼쪽 입력 기둥을 없애고 칸을 팩트파인딩 여섯 화면으로 옮겼습니다. 물가상승률은 「저축 · 연금 · 자산」 화면 맨 위 —
+     메뉴 한 번으로 닿고, 접는 칸(「더 자세히」) 안에는 안 들어갑니다 */
   const pin = await page.evaluate(() => {
+    if (window.ffpFocus) ffpFocus('s_inf');
     const box = document.querySelector('.sb-pin');
     const inp = document.querySelector('.sb-pin #s_inf');
     const inScroll = !!(inp && inp.closest('.sb-scroll'));
-    const foldedIn = !!(inp && inp.closest('.sb-body'));
+    const foldedIn = !!(inp && inp.closest('.sb-body, details'));
     return {
       hasBox: !!box, hasInput: !!inp, count: document.querySelectorAll('#s_inf').length,
       visible: !!(box && box.getBoundingClientRect().height > 0),
       inScroll, foldedIn
     };
   });
-  is(pin.hasBox && pin.hasInput, '물가상승률이 사이드바 고정 칸에 있다');
+  is(pin.hasBox && pin.hasInput, '물가상승률이 고정 칸(.sb-pin)에 있다');
   is(pin.count === 1, '물가상승률 칸이 하나뿐이다 (id 가 겹치지 않는다) — 지금 ' + pin.count + '개');
-  is(pin.visible, '접지 않아도 바로 보인다');
-  is(!pin.foldedIn, '접히는 칸(.sb-body) 안에 들어 있지 않다');
+  is(pin.visible, '그 화면을 열면 접지 않아도 바로 보인다');
+  is(!pin.foldedIn, '접히는 칸(.sb-body · 더 자세히) 안에 들어 있지 않다');
 
   await page.fill('.sb-pin #s_inf', '4.5');
   await page.waitForTimeout(500);
@@ -268,7 +271,10 @@ function handSimp(m, annual, months) {
       탭높이: Math.round(t.getBoundingClientRect().height),
       탭묶음: Math.round((t.parentNode).getBoundingClientRect().height),
       탭이름: parseFloat(getComputedStyle(t.querySelector('.rt-title')).fontSize),
-      판높이: pane.scrollHeight,
+      /* 판 X822 — 사장님 말씀 (2026-12-11) 「전에 투자포트폴리오/부동산대출에는 맞는 상품들을 찾아줬는데 왜 그게 갑자기 다 안되는지」.
+         상품 칸(코어 ETF · 위성 · 절세 계좌 · 자산 배분)은 이제 접지 않고 펴 둡니다. 「한 화면 남짓」 은 상품 칸을 뺀 나머지로 잽니다 */
+      판높이: pane.scrollHeight - [...pane.querySelectorAll('.card.ffp-open')].reduce((a, c) => a + c.getBoundingClientRect().height, 0),
+      상품칸: [...pane.querySelectorAll('.card.ffp-open')].filter(c => c.offsetParent && c.getBoundingClientRect().height > 120).length,
       접을카드: pane.querySelectorAll('.card.fold').length,
       펴진카드: pane.querySelectorAll('.card.fold.open').length,
       작은글자: tiny,
@@ -277,18 +283,20 @@ function handSimp(m, annual, months) {
   });
   is(rd.탭묶음 <= 180, '탭 묶음이 화면을 다 먹지 않는다 — ' + rd.탭묶음 + 'px (전에 285px)');
   is(rd.탭이름 >= 12, '탭 이름이 읽을 수 있는 크기다 — ' + rd.탭이름 + 'px (전에 11px)');
-  is(rd.접을카드 >= 3, '긴 카드가 접힌다 — ' + rd.접을카드 + '장');
-  is(rd.판높이 <= 2600, '투자 컨설팅이 한 화면 남짓이다 — ' + rd.판높이 + 'px (전에 7,014px)');
+  is(rd.상품칸 >= 3, '상품 칸이 접히지 않고 펴져 있다 — ' + rd.상품칸 + '장 (판 X822)');
+  is(rd.판높이 <= 2600, '상품 칸을 빼면 투자 화면이 한 화면 남짓이다 — ' + Math.round(rd.판높이) + 'px (전에 7,014px)');
   /* 바닥을 올려도 칸이 터지면 안 된다 — 그게 더 못 읽는 것이다 */
   is(rd.가로밀림 <= 2, '글자를 키워도 가로로 안 밀린다 — ' + rd.가로밀림 + 'px');
   is(rd.작은글자 === 0, '읽는 글 중 10.4px 미만이 없다 (영문 꼬리표 제외) — ' + rd.작은글자 + '개');
 
+  /* 접는 틀(머리 누르면 펴짐 · 기억 · 인쇄에선 다 나옴)은 투자 화면에 접은 카드가 없어져 부동산·대출 화면의 접은 카드로 잽니다 (판 X822) */
+  await page.evaluate(() => window.switchTab('realestate')); await page.waitForTimeout(600);
   const fold = await page.evaluate(() => {
-    const c = document.querySelector('#tab-invest .card.fold');
-    const h0 = document.getElementById('tab-invest').scrollHeight;
+    const c = document.querySelector('#tab-realestate .card.fold');
+    const h0 = document.getElementById('tab-realestate').scrollHeight;
     c.querySelector('.card-hd').click();
     const open = c.classList.contains('open');
-    const h1 = document.getElementById('tab-invest').scrollHeight;
+    const h1 = document.getElementById('tab-realestate').scrollHeight;
     let saved = null; try { saved = localStorage.getItem(foldKey(c)); } catch (e) {}
     c.querySelector('.card-hd').click();
     return { open: open, grew: h1 > h0, saved: saved };
@@ -299,7 +307,7 @@ function handSimp(m, annual, months) {
   await page.emulateMedia({ media: 'print' });
   await page.waitForTimeout(200);
   const pr = await page.evaluate(() => {
-    const c = document.querySelector('#tab-invest .card.fold');
+    const c = document.querySelector('#tab-realestate .card.fold');
     c.classList.remove('open');
     return getComputedStyle(c.querySelector('.card-body')).display;
   });
@@ -327,7 +335,8 @@ function handSimp(m, annual, months) {
         const b = ['.psd-hero', '.psd-cmp', '.psd-one'].map(q => p.querySelector(q)).map(e => e ? e.getBoundingClientRect() : null);
         first = b.every(r => r && r.height > 40) ? Math.max.apply(null, b.map(r => (r === b[1] ? r.top + 260 : r.bottom) - top)) : -1;
       }
-      return { nm: a[1], cap: a[2], h: p.scrollHeight, dash: !!dash, first,
+      const prod = p.querySelector('.loan-live-card'), prodCard = prod && prod.closest('.card');   /* 판 X822 — 맞는 대출 상품 칸은 펴 두므로 길이에서 뺍니다 */
+      return { nm: a[1], cap: a[2], h: p.scrollHeight - (prodCard ? Math.round(prodCard.getBoundingClientRect().height) : 0), dash: !!dash, first,
                fold: p.querySelectorAll('.card.fold').length,
                open: p.querySelectorAll('.card.fold.open').length };
     }, [id, nm, cap]));

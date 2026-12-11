@@ -33,7 +33,8 @@ console.log('[1] 순서표 한 벌 · 네 단계');
 const decl = s.match(/var FIN_STEPS=\[/g) || [];
 is(decl.length === 1, `FIN_STEPS 가 ${decl.length}벌`);
 const ks = [...s.matchAll(/\{n:(\d),k:'([^']+)'/g)].map(m => m[1] + m[2]);
-is(ks.join(' ') === '1목표 2진단 3처방 4실행', '단계 순서 — ' + ks.join(' → '));
+/* 판 X822 — 사장님 말씀 (2026-12-11) 「고객 팩트파인딩은 가족구성원 소득 /지출 / 대출 / 생활비 / 등 큰 틀로 … 재무설계상담으로」 → STEP 1 이 「팩트파인딩」 */
+is(ks.join(' ') === '1팩트파인딩 2진단 3처방 4실행', '단계 순서 — ' + ks.join(' → '));
 const tblStart = s.indexOf('var FIN_STEPS=['), tblEnd = s.indexOf('\n];', tblStart);
 const tbl = s.slice(tblStart, tblEnd);
 const tblKeys = [...tbl.matchAll(/\{key:'(\w+)'/g)].map(m => m[1]);
@@ -103,14 +104,14 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
   await p.goto(`http://127.0.0.1:${srv.address().port}/app/finance.html`); await p.waitForTimeout(1500);
   const m = await p.evaluate(() => ({ grp: document.querySelectorAll('.top-tab-grid .fst-grp').length, etc: document.querySelectorAll('.fst-etc').length,
     loose: [...document.querySelectorAll('.top-tab-grid .report-tab')].filter(x => !x.closest('.fst-grp')).length,
-    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act').length }));
+    tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act').length, s1: document.querySelectorAll('.fst-s1 .report-tab').length }));
   is(m.grp === 4 && m.etc === 0 && m.loose === 0, `메뉴 네 묶음 · 「그 밖」 ${m.etc} · 묶음 밖 칸 ${m.loose}`);
-  is(m.acts === 2, `STEP 1 에 「쉬운 상담」 · 「함께 점검 상담」 — ${m.acts}개`);
-  is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /ezOpen/.test(f.getAttribute('onclick') || ''); }),
-     '숫자가 비었을 때 서는 안내의 <b>첫 단추가 「🧩 쉬운 상담」</b>이다 (STEP 1 이 첫 문)');
+  is(m.s1 === 6 && m.acts === 0, `STEP 1 에 팩트파인딩 여섯 칸 — ${m.s1}칸 · 창 단추 ${m.acts}개 (판 X822)`);
+  is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /pfam/.test(f.getAttribute('onclick') || ''); }),
+     '숫자가 비었을 때 서는 안내의 <b>첫 단추가 「👪 팩트파인딩부터」</b>이다 (STEP 1 이 첫 문 · 판 X822)');
   /* 숫자가 비면 보고서가 일부러 안 섭니다(1번) — 견본을 넣고 걷습니다 */
   await p.evaluate(() => { window.confirm = () => true; finSample(); }); await p.waitForTimeout(800);
-  await p.evaluate(() => finStepBtn('factcheck').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => finStepBtn(finStepTabs()[0].key).click()); await p.waitForTimeout(400);   /* 판 X822 — 첫 칸(가족)부터 */
   const seen = [];
   for (let i = 0; i < 20; i++) {
     const cur = await p.evaluate(() => { const on = document.querySelector('.top-tab-grid .report-tab.on'); const bar = document.getElementById('fstBar'); const pane = document.querySelector('.tab-pane.on');
@@ -136,9 +137,10 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
     const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
     return { want: want.join(','), got: got.join(','), label: !!document.querySelector('.fst-s4 .fst-show-k'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
   });
-  is(sh.want.split(',').length >= 4 && sh.got === sh.want && sh.label, `STEP 4 「보여 줄 자료」 에 재무설계 10장의 바로 가기가 장 차례대로 — ${sh.got}`);
+  /* ★ 판 X822 — 결정이 뒤집혔습니다. 사장님 말씀 (2026-12-11) 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서 도움이 안된다」 → 메뉴에서 뺐습니다(장 · finShow 는 그대로) */
+  is(sh.want.split(',').length >= 4 && sh.got === '' && !sh.label, `메뉴에 「보여 줄 자료」 10장 칸이 없다 (판 X822) — 남은 ${sh.got || '0'}`);
   is(!sh.deckWord && !sh.pick, '메뉴 · 위 띠에 「발표 덱」 이라는 말과 그 한 칸(apexPickTrack)이 없다');
-  await p.click('.fst-s4 .fst-trk >> nth=2'); await p.waitForTimeout(900);
+  await p.evaluate(() => finShow(APEX_FP.chapters()[2].i)); await p.waitForTimeout(900);   /* 메뉴 칸은 없고 여는 자는 그대로 */
   const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
   const want3 = await p.evaluate(() => APEX_FP.chapters()[2].i);
   is(/재무설계\/계산기\.html\?/.test(fr) && new RegExp('[?&]show=' + want3 + '(&|$)').test(fr), '셋째 바로 가기를 누르면 그 장이 바로 열린다(새 계산기의 보여 주기 · 판 X732)');

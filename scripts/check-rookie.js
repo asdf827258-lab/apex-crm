@@ -41,13 +41,18 @@ is(got.every(d => d && !/\d/.test(d)), '풀이에 숫자(한도 · 세율)가 �
     /* 판 X815 — 사장님 말씀 2026-12-10 「내가 만든 메뉴들 하나도 안 보이고 … 어디에 있는지 하나도 안보이잖아」. 메뉴 목차는 빈 화면에서도 늘 섭니다 —
        그래서 열둘은 목차 <b>밖</b>의 단추만 셉니다(신입에게 한 길 · 목차는 어디에 무엇이 있는지 보이는 지도) */
     return { n: [...document.querySelectorAll('button,a,[onclick]')].filter(e => !e.closest('.top-tab-grid')).filter(vis).length, first: big ? big.getAttribute('onclick') : '', bigH: big ? Math.round(big.getBoundingClientRect().height) : 0,
-      menu: (() => { const g = document.querySelector('.top-tab-grid'); return !!g && getComputedStyle(g).display !== 'none'; })(), road: !!document.querySelector('#finEmptyCard .fe-road') }; });
+      menu: (() => { const g = document.querySelector('.top-tab-grid'); return !!g && getComputedStyle(g).display !== 'none'; })(), road: !!document.querySelector('#finEmptyCard .fe-road'),
+      on: (document.querySelector('.tab-pane.on') || {}).id, nx: (() => { const x = document.querySelector('.tab-pane.on .ffp-next'); return x && vis(x) ? Math.round(x.getBoundingClientRect().height) : 0; })() }; });
   is(s0.n <= 12, '숫자가 비면 첫 화면 단추가 열둘 이하(목차 밖) — ' + s0.n + '개 (손대기 전 33개)');
-  is(s0.first === 'ezOpen()' && s0.bigH >= 52 && s0.road, '맨 위 큰 단추 하나가 「쉬운 상담」 이고 신입 길 세 걸음이 선다');
+  /* 판 X822 — 사장님 말씀 (2026-12-11) 「고객 팩트파인딩은 가족구성원 소득 /지출 / 대출 / 생활비 / 등 큰 틀로」 → 빈 계산기의 한 길은 이제 팩트파인딩 첫 칸(가족)입니다.
+     신입 길 카드(숫자가 모자란 채 다른 화면을 누르면 서는 안내)도 첫 단추가 팩트파인딩입니다 */
+  is(s0.on === 'tab-pfam' && s0.nx >= 52, '빈 계산기 첫 화면이 팩트파인딩 「가족」 이고 「다음 →」 큰 단추가 선다 — ' + s0.on + ' · ' + s0.nx + 'px');
+  is(/pfam/.test(s0.first || '') && s0.road, '신입 길 카드의 첫 단추가 「팩트파인딩부터」 이고 세 걸음이 적혀 있다');
   is(s0.menu, '메뉴(목차)는 숫자가 비어도 늘 보인다 (판 X815)');
-  await f.click('#finEmptyCard .fe-tools'); await f.waitForTimeout(200);
+  /* 판 X822 — 빈 계산기는 팩트파인딩 화면이라 신입 길 카드가 가려져 있습니다. 카드 단추는 판에서 누릅니다 */
+  await f.evaluate(() => document.querySelector('#finEmptyCard .fe-tools').click()); await f.waitForTimeout(200);
   is(await f.evaluate(() => getComputedStyle(document.querySelector('.top-tab-grid')).display !== 'none'), '「메뉴 전부 보기」 를 누르면 메뉴가 선다');
-  await f.click('#finEmptyCard .fe-tools');
+  await f.evaluate(() => document.querySelector('#finEmptyCard .fe-tools').click());
 
   console.log('[1] 만원 칸');
   const u = await f.evaluate(() => {

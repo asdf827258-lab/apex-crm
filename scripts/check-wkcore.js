@@ -148,14 +148,17 @@ const head = (t) => console.log('\n' + t);
     const preset = [...document.querySelectorAll('input[id]')].filter((e) => /^(s|r|ins|inh)_/.test(e.id) && e.type !== 'hidden' && !KEEP.includes(e.id) && String(e.value).trim() !== '').map((e) => e.id + '=' + e.value);
     const vis = (el) => !!el && getComputedStyle(el).display !== 'none';
     return { preset, empty: document.body.classList.contains('fin-empty'), card: vis(document.getElementById('finEmptyCard')),
-      panes: [...document.querySelectorAll('.tab-pane')].filter(vis).length, url: apexDeckUrl('w') };
+      /* 판 X822 — 빈 계산기는 팩트파인딩(입력) 화면으로 열립니다. 세우지 않을 것은 <b>분석</b> 화면입니다 */
+      ffp: [...document.querySelectorAll('.tab-pane.ffp-pane')].filter(vis).length,
+      panes: [...document.querySelectorAll('.tab-pane:not(.ffp-pane)')].filter(vis).length, url: apexDeckUrl('w') };
   });
   is(f0.preset.length === 0, '열자마자 고객 칸에 견본 숫자가 없다 (가정 값 물가 · 수익률 · 대출 금리만)' + (f0.preset.length ? ' — ' + f0.preset.slice(0, 5).join(' ') : ''));
-  is(f0.empty && f0.card && f0.panes === 0, '칸이 비면 분석 화면을 세우지 않고 「채워 주세요」 카드만 — 0 을 늘어놓지 않는다');
+  is(f0.empty && (f0.card || f0.ffp) && f0.panes === 0, '칸이 비면 분석 화면을 세우지 않고 「채워 주세요」 카드나 팩트파인딩 입력 화면만 — 0 을 늘어놓지 않는다');
   is(!/[?&](age|name|start)=/.test(f0.url), '발표 덱으로 넘길 때 비운 나이 · 이름 · 은퇴 나이를 짐작해 채우지 않는다 — ' + f0.url.split('?')[1]);
   await fresh.click('.fin-sample-btn'); await fresh.waitForTimeout(300);
   const f1 = await fresh.evaluate(() => ({ s: document.body.hasAttribute('data-sample'), bar: getComputedStyle(document.getElementById('finSampleBar')).display !== 'none', empty: document.body.classList.contains('fin-empty'), name: document.getElementById('s_name').value }));
   is(f1.s && f1.bar && !f1.empty && f1.name === '홍길동', '「🧪 견본(홍길동) 넣기」 → 견본이 서고 「견본」 띠가 보인다');
+  await fresh.evaluate(() => ffpFocus('s_age'));   /* 판 X822 — 칸은 팩트파인딩 「가족」 화면에 섭니다 */
   await fresh.fill('#s_age', '44'); await fresh.waitForTimeout(200);
   is(!(await fresh.evaluate(() => document.body.hasAttribute('data-sample'))), '설계사가 칸을 고치면 견본 띠가 내려간다');
   await fresh.reload(); await fresh.waitForFunction(() => typeof finSample === 'function' && document.getElementById('finEmptyCard'), null, { timeout: 15000 });

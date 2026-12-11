@@ -63,8 +63,9 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(FP), '세율 숫
   const f = await open('file://' + path.join(ROOT, 'app/finance.html'), { width: 1440, height: 900 });
   await f.evaluate(() => finSample()); await f.waitForTimeout(500);
   const mm = await f.evaluate(() => ({ items: [...document.querySelectorAll('.fst-s4 .fst-trk')].map(b => b.innerText.replace(/\s+/g, '')), want: APEX_FP.chapters().map(c => c.m.replace(/\s+/g, '')) }));
-  is(mm.items.length >= 4 && mm.items.join() === mm.want.join(), '메뉴 「보여 줄 자료」 = 10장의 바로 가기(이름은 장이 들고 있는 한 곳) — ' + mm.items.join(' · '));
-  await f.click('.fst-s4 .fst-trk[data-i="6"]'); await f.waitForTimeout(1200);
+  /* ★ 판 X822 — 사장님 말씀 (2026-12-11) 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서 도움이 안된다」 → 메뉴의 바로 가기는 뺐습니다. 10장 · 여는 자(finShow)는 그대로 */
+  is(mm.want.length >= 4 && mm.items.length === 0, '메뉴에 「보여 줄 자료」 10장 바로 가기가 없다 (판 X822) — 남은 ' + mm.items.length + '칸');
+  await f.evaluate(() => finShow(6)); await f.waitForTimeout(1200);
   const fr = await f.evaluate(() => decodeURIComponent((document.querySelector('#apexDeckModal iframe') || {}).src || ''));
   /* 판 X732 — 10장을 새 계산기 창 안에 풀었습니다. 바로 가기는 그 창의 「보여 주기」 를 그 장에서 엽니다 */
   const ff = f.frames().find(x => /%EA%B3%84%EC%82%B0%EA%B8%B0|계산기\.html/.test(x.url()));

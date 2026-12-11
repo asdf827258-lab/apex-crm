@@ -155,7 +155,9 @@ async function walk(page) {
              tabs: document.querySelectorAll('.top-tab-grid .report-tab').length,
              tbn: (document.getElementById('tbmBtn') ? getComputedStyle(document.getElementById('tbmBtn')).display : 'none') };
   });
-  is(pc.sbDisp !== 'none' && pc.sb > 200, '  PC 에서 입력칸이 그대로 선다 — ' + pc.sb + 'px');
+  /* 판 X822 — 왼쪽 입력 기둥을 없애고 칸을 팩트파인딩 화면으로 옮겼습니다(메뉴 하나). PC 에서 지킬 뜻은 「입력 칸이 넉넉히 선다」 */
+  const pcIn = await c.page.evaluate(() => { if (window.ffpFocus) ffpFocus('s_age'); const a = document.getElementById('s_age'); return a ? Math.round(a.getBoundingClientRect().width) : 0; });
+  is(pcIn > 120, '  PC 에서 입력 칸이 팩트파인딩 화면에 넉넉히 선다 — 현재 나이 칸 ' + pcIn + 'px');
   is(pc.tabs >= 11, '  카테고리 ' + pc.tabs + '칸이 그대로 있다');
   is(pc.tbn === 'none', '  PC 에서는 접기 단추가 안 뜬다');
   const rpc = await walk(c.page);

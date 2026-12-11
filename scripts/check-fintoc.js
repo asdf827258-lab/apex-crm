@@ -64,14 +64,15 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
-    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card');
+    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card, .tab-pane.on .ffp-grid');   /* 판 X822 — 팩트파인딩 화면의 흰 칸도 카드 */
     const tag = document.querySelector('.tab-pane.on .card-tag');
     return { pos: cs.position, left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), n: tabs.length, out,
       paneL: Math.round(pane.left), onBg: on ? getComputedStyle(on).backgroundColor : '', bodyBg: getComputedStyle(document.body).backgroundColor,
       cardBg: card ? getComputedStyle(card).backgroundColor : '', cardR: card ? getComputedStyle(card).borderTopLeftRadius : '',
       tagShown: !!(tag && tag.offsetParent) };
   });
-  is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
+  /* 판 X822 — 사장님 말씀 (2026-12-11) 「메뉴가 이렇게 두개 나오는거 부터 너무 별로고」 → 왼쪽 입력 기둥을 없애 메뉴가 화면 맨 왼쪽 한 기둥 */
+  is(d.pos === 'fixed' && d.left === 0 && d.h >= 890, `메뉴가 화면 맨 왼쪽 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
   is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
   is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
   is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
