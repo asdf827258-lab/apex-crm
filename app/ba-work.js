@@ -277,7 +277,7 @@
        오른쪽 위(좁은 화면에서는 맨 위) 「🧰 메뉴」 한 판에 다섯 묶음 · 작은 칸으로 <b>한눈에</b> 모읍니다.
        묶음 = 하는 일 — 🧠 두뇌 · 요약 / 📚 상담 자료 / 📤 내보내기 / 💾 저장 / 🔧 손보기 · 화면. 지운 기능 없음.
      줄 = [그림, 이름, 하는 일, 부름, 칸에 쓰는 짧은 이름] — 긴 이름 · 하는 일은 칸 위에 손을 올리면 뜹니다(title) */
-  /* 판 X814 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
+  /* 판 X815 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
      자주 쓰는 <b>여섯</b>만 크게 앞에 두고, 나머지는 「🗂 더 보기」 를 눌러야 섭니다. 지운 기능은 없습니다.
      단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번) */
   function topTools() {
@@ -290,7 +290,7 @@
       ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
   }
   function tools() {
-    /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X814 — 📸 은 앞 여섯으로 */
+    /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X815 — 📸 은 앞 여섯으로 */
     var doc = [
       ['📄', 'AI 제안서 요약', '제안서 → 설명자료 · 대본', 'baParentSub(\'bapd:sum\')', '제안서 요약'],
       ['💬', '카카오톡용 요약', '제안서마다 카톡 한 통', 'baParentSub(\'bapd:kakao\')', '카톡 요약']].concat(
@@ -335,7 +335,7 @@
       st(5, '고객에게 보여 드리기', '한 장씩 넘기는 보고서 → 엑셀 · 종이 · 카톡으로 남기기', false, 'go(\'show\')') +
       '</ol><p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 적으면 경제활동 그래프가 섭니다.</p></section>';
   }
-  /* ── 오른쪽 줄 ② 🧰 메뉴 — 판 X814: 자주 쓰는 여섯(큰 칸 두 줄씩) + 「🗂 더 보기」(누르면 나머지 · 묶음마다 색) ── */
+  /* ── 오른쪽 줄 ② 🧰 메뉴 — 판 X815: 자주 쓰는 여섯(큰 칸 두 줄씩) + 「🗂 더 보기」(누르면 나머지 · 묶음마다 색) ── */
   var BWK_MORE = false;
   function railBtn(x, big) {
     return '<button onclick="bwkClose();' + x[3] + '" title="' + x[1] + (x[2] ? ' — ' + x[2] : '') + '"><span class="ic">' + x[0] + '</span><b>' + (x[4] || x[1]) + '</b>' + (big && x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>';
@@ -370,7 +370,7 @@
   }
   /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
   function bwkSheet(kind) {
-    bwkClose(); if (!BWK_MORE) bwkMore(true);   /* 판 X814 — 묶음은 「더 보기」 안이라 먼저 폅니다 */
+    bwkClose(); if (!BWK_MORE) bwkMore(true);   /* 판 X815 — 묶음은 「더 보기」 안이라 먼저 폅니다 */
     var e = document.getElementById(kind === 'doc' ? 'bwkRail_doc' : 'bwkRail_out');   /* 판 X795 — 어느 화면이든 🧰 메뉴의 그 묶음 */
     if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -486,7 +486,7 @@
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
     '.g-deep{--gc:#1A56DB;--gb:#EBF3FF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
-    /* 판 X814 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
+    /* 판 X815 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
     '.bwk-rtop button{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;min-height:58px;border:1px solid #C9DAF8;background:#F5F9FF;border-radius:12px;padding:8px 10px;color:var(--e-ink,#191F28);cursor:pointer}',
     '.bwk-rtop button:hover{border-color:#1A56DB;background:#fff}',

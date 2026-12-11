@@ -139,9 +139,10 @@ const TAPS = () => {
   const R5 = await p.evaluate(() => {
     document.querySelector('#cusWin .fd[data-fd="deep"]>summary').click();
     const st = document.querySelector('#cusWin .fd[data-fd="deep"] .steps');
-    return { open: document.querySelector('#cusWin .fd[data-fd="deep"]').open, vis: !!(st && st.checkVisibility()), tab: currentTab(), dt: document.getElementById('cusWin').getAttribute('data-tab') };
+    return { open: document.querySelector('#cusWin .fd[data-fd="deep"]').open, vis: !!(st && st.checkVisibility()), tab: currentTab(), over: !!document.querySelector('#cusOver.on #cusWin'), dt: document.getElementById('cusWin').getAttribute('data-tab') };
   });
-  is(R5.open && R5.vis && R5.tab === 'clients' && R5.dt === 'sum', '  🔎 이분 자세히 → 단계 칸이 보이고 화면 · 탭 그대로 — ' + JSON.stringify(R5));
+  /* 판 X814 — 홈에서 열었으면 홈 위 덮개(#cusOver) 안 · 그 자리 그대로 */
+  is(R5.open && R5.vis && (R5.tab === 'clients' || (R5.tab === 'home' && R5.over)) && R5.dt === 'sum', '  🔎 이분 자세히 → 단계 칸이 보이고 화면 · 탭 그대로 — ' + JSON.stringify(R5));
   await p.evaluate(() => { document.querySelector('#cusWin .fd[data-fd="deep"]').open = false; });
 
   console.log('\n[6] 「연락 기록 전체」 를 누를 때만 연락 칸');
