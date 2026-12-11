@@ -279,6 +279,57 @@ srv.listen(PORT, async () => {
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
   is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 여섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
+  head('[11] 🙋 <b>말풍선은 여기서도 선다</b> — 사장님 말씀 2026-12-11');
+  /* ★★ 「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」.
+     재어 보니 말풍선은 예전 네 걸음 · 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기에서
+     모두 서는데 <b>작업대에서만</b> ba-work.js 의 한 줄이 숨기고 있었습니다 (판 X823).
+     ⚠ 이름이 아니라 <b>눈에 보이는 결과</b>로 잽니다 — 서 있나 · 글이 있나 · 내려도 그대로인가 (8번). */
+  /* ★ 앞 칸이 어디에 두고 갔든 <b>제 상태를 스스로 세웁니다</b> — 앞 칸에 기대면
+     칸 차례가 바뀔 때 조용히 헛것이 됩니다 (8번). */
+  await pg.evaluate(() => { try { bwkSet('easy'); } catch (e) {} });
+  await pg.waitForTimeout(500);
+  const bm = await pg.evaluate(() => {
+    const e = document.getElementById('bmTalk');
+    if (!e) return { no: '말풍선 칸이 없음' };
+    const st = getComputedStyle(e), r = e.getBoundingClientRect();
+    return { 보이나: e.offsetParent !== null && st.display !== 'none' && r.height > 4,
+      글: (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      얼굴: !!e.querySelector('svg.bm-f'),
+      작업대: document.body.className.indexOf('bwk-on') >= 0 };
+  });
+  is(!bm.no && bm.작업대, '지금 <b>작업대</b>가 맞나 — ' + (bm.no || bm.작업대));
+  is(!bm.no && bm.보이나, '★★ 작업대에서도 말풍선이 <b>선다</b> — ' + (bm.no || '⟨' + bm.글 + '⟩'));
+  is(!bm.no && bm.글.length > 5, '그 안에 <b>할 말</b>이 적혀 있나');
+  is(!bm.no && bm.얼굴, '얼굴(직접 그린 SVG)도 같이 서나');
+  /* 내려도 그대로인가 — 띠가 붙박이라 그 자리에 있어야 합니다 */
+  const bmScroll = await pg.evaluate(async () => {
+    const e = document.getElementById('bmTalk');
+    const a = Math.round(e.getBoundingClientRect().top);
+    window.scrollTo(0, 1200); await new Promise((r) => setTimeout(r, 300));
+    const r2 = e.getBoundingClientRect();
+    window.scrollTo(0, 0);
+    return { 전: a, 후: Math.round(r2.top), 화면안: r2.bottom > 0 && r2.top < innerHeight };
+  });
+  is(bmScroll.화면안 && Math.abs(bmScroll.후 - bmScroll.전) <= 2,
+    '★★ 1,200px 내려도 <b>그 자리에</b> 있나 (붙박이) — ' + JSON.stringify(bmScroll));
+  /* ⛔ 걸음 띠 · 단추 묶음 · 자료 띠는 <b>그대로 숨어</b> 있어야 합니다 — 작업대가 그 일을
+     제 판에서 하므로 같이 세우면 한 화면에 두 벌이 됩니다 (5번). */
+  const stillHid = await pg.evaluate(() => {
+    const v = (id) => { const e = document.getElementById(id); return !!(e && e.offsetParent !== null); };
+    return { 걸음: v('bsSteps'), 묶음: v('baGrp'), 자료띠: v('baDocBar') };
+  });
+  is(!stillHid.걸음 && !stillHid.묶음 && !stillHid.자료띠,
+    '⛔ 걸음 띠 · 단추 묶음 · 자료 띠는 <b>그대로 숨어</b> 있나 (두 벌 금지 · 5번) — ' + JSON.stringify(stillHid));
+  const bmP = await pp.evaluate(() => {
+    const e = document.getElementById('bmTalk');
+    if (!e) return { no: '없음' };
+    const st = getComputedStyle(e), r = e.getBoundingClientRect();
+    return { 보이나: e.offsetParent !== null && st.display !== 'none' && r.height > 4,
+      작업대: document.body.className.indexOf('bwk-on') >= 0,
+      옆샘: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+  });
+  is(!bmP.no && bmP.보이나, '폰(390)에서도 선다 — ' + (bmP.no || JSON.stringify(bmP)));
+  is(!bmP.no && !bmP.옆샘, '말풍선이 서도 폰에서 <b>옆으로 안 밀린다</b>');
 
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));

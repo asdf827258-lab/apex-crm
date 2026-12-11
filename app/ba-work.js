@@ -384,7 +384,25 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') bwkClose(); });
 
   var CSS = [
-    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar,body.bwk-on .bar .bm{display:none!important}',
+    /* 🙋 판 X823 — ★★ <b>말풍선은 여기서도 섭니다.</b> 사장님 말씀 2026-12-11
+       「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」.
+       재어 보니 말풍선은 예전 네 걸음 · 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기에서
+       모두 서는데 <b>여기(작업대)에서만</b> 이 줄이 숨기고 있었습니다. 띠는 이미 붙박이라
+       내려도 그 자리에 섭니다 — 뺄 것은 이 한 자리뿐이었습니다.
+       ⚠ 걸음 띠(#bsSteps)·단추 묶음(#baGrp)·자료 띠(#baDocBar)는 <b>그대로 숨깁니다</b> —
+         작업대가 그 일을 제 판에서 하므로 두 벌이 됩니다 (5번). 말풍선만 뺍니다. */
+    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar{display:none!important}',
+    /* 작업대 띠는 한 줄이라 말풍선이 <b>옆에 나란히</b> 섭니다 */
+    'body.bwk-on .bar .bm{flex:1 1 320px;margin:0 0 0 4px;align-items:center}',
+    /* 📱 ★★ <b>폰에서는 한 줄로</b> 세웁니다 — 두 줄짜리를 그대로 두면 띠가 166px 이 되어
+       🧰 메뉴가 맨 위에서 182px 로 밀립니다([8-7] 이 재는 자리 · 사장님 말씀 2026-12-11
+       「메뉴가 너무 …」 · 판 X818). <b>두 말씀을 다 지킵니다</b> — 말풍선은 안 사라지고,
+       메뉴도 맨 위에 그대로입니다. 「그다음 →」 줄은 넓은 화면과 다른 모든 화면에서
+       여전히 섭니다 (6번 — 길을 지우지 않습니다). */
+    '@media(max-width:899px){body.bwk-on .bar .bm{flex:1 1 auto;margin:0 0 0 6px;min-width:0}' +
+      'body.bwk-on .bar .bm .bm-x{display:none}' +
+      'body.bwk-on .bar .bm .bm-b{padding:6px 10px}' +
+      'body.bwk-on .bar .bm .bm-n{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}',
     '.bwk{--bk-ok:#0E7C4A;--bk-endo:#9A5B13;--bk-no:#C2410C;--bk-bad:#D92D20;max-width:1320px;margin:0 auto;padding-bottom:24px}',
     '.bwk button{font:inherit;cursor:pointer}',
     '.bwk-who{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:12px 16px;margin:0 0 14px}',
