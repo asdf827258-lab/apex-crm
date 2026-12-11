@@ -40,9 +40,10 @@
   /* ══ ① 🪵 테마 ══════════════════════════════════════════════════ */
   function bmkTheme() {
     if (g.BA_THEME === 'gil' || g.BA_THEME === 'mok') return g.BA_THEME;
-    var t = null;
-    try { t = localStorage.getItem(LSK); } catch (e) {}
-    return t === 'gil' ? 'gil' : 'mok';
+    /* 판 X819 — 사장님 말씀 (2026-12-11) 「너무 테마가 복잡해서 어렵다」 → 옷은 목각(토스) <b>한 벌</b>.
+       예전에 이 기기에서 돈의길을 골라 두셨어도(ba_theme_v1) 목각으로 엽니다. 🎨 단추는 걷었습니다.
+       돈의길 옷 자체는 지우지 않았습니다 — 점검(check-bagil · bametal)이 BA_THEME 로 불러 잽니다 */
+    return 'mok';
   }
   function bmkThemeApply() {
     var on = bmkTheme() === 'mok';

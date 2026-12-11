@@ -62,23 +62,19 @@ srv.listen(PORT, async () => {
   await pg.reload({ waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(700);
 
-  head('[1] 처음은 목각 · 테마 단추로 오가고 남는다');
+  head('[1] 옷은 목각 한 벌 — 🎨 테마 단추 없음 (판 X745 → X819 · 2026-12-11 「너무 테마가 복잡해서 어렵다」)');
+  /* 되돌림 — 테마 단추를 되살리거나 · 예전에 고른 돈의길(ba_theme_v1)을 다시 따르면 아래 줄이 웁니다 */
   const t0 = await pg.evaluate(() => ({ on: document.documentElement.classList.contains('bmk'),
     bg: getComputedStyle(document.body).backgroundColor,
     acc: getComputedStyle(document.documentElement).getPropertyValue('--e-ora').trim().toUpperCase(),
-    btn: !!document.getElementById('bmkThemeBtn') }));
+    btn: !!document.getElementById('bmkThemeBtn') || [].some.call(document.querySelectorAll('[onclick]'), (b) => /bmkThemeToggle/.test(b.getAttribute('onclick'))) }));
   is(t0.on, '처음 여는 분은 목각 (html.bmk)');
   is(t0.bg === 'rgb(242, 244, 246)', '판이 목각의 #F2F4F6 — ' + t0.bg);
   is(t0.acc === '#1A56DB', '강조색이 목각 파랑 #1A56DB — ' + t0.acc);
-  is(t0.btn, '「🎨 테마」 단추가 섰다');
-  await pg.click('#bmkThemeBtn');
-  const t1 = await pg.evaluate(() => ({ on: document.documentElement.classList.contains('bmk'),
-    acc: getComputedStyle(document.documentElement).getPropertyValue('--e-ora').trim().toUpperCase() }));
-  is(!t1.on && t1.acc !== '#1A56DB', '누르면 돈의길로 — 강조색 ' + t1.acc);
+  is(!t0.btn, '「🎨 테마」 단추가 <b>없다</b> — 옷은 한 벌');
+  await pg.evaluate(() => localStorage.setItem('ba_theme_v1', 'gil'));
   await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
-  is(await pg.evaluate(() => !document.documentElement.classList.contains('bmk')), '다시 열어도 고른 테마(돈의길)가 남는다');
-  await pg.click('#bmkThemeBtn');
-  is(await pg.evaluate(() => document.documentElement.classList.contains('bmk')), '한 번 더 누르면 목각으로 돌아온다');
+  is(await pg.evaluate(() => document.documentElement.classList.contains('bmk')), '예전에 이 기기에서 돈의길을 골라 두었어도 목각으로 연다');
   const showAcc = await pg.evaluate(() => { const d = document.createElement('div'); d.className = 'show'; document.body.appendChild(d);
     const v = getComputedStyle(d).getPropertyValue('--e-ora').trim().toUpperCase(); d.remove(); return v; });
   is(showAcc === '#3182F6', '고객 화면(.show)은 제 색 그대로 — ' + showAcc);

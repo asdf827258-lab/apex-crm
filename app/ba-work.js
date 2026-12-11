@@ -312,7 +312,7 @@
       { k: 'view', h: '🔧 손보기 · 화면', items: [
         ['✏️', '담보 한 칸씩 고치기 · 보험료 · 표준표', '예전 「③ 바꿀 것」 걸음', 'bwkPro(3)', '담보 고치기'],
         ['💊', '숨은 보험금 · 자동 보장분석 칸', '예전 「② 지금 보험」 걸음', 'bwkPro(2)', '숨은 보험금'],
-        typeof g.bmkThemeToggle === 'function' ? ['🎨', '테마 바꾸기', '지금 ' + (g.bmkTheme() === 'mok' ? '목각 → 돈의길' : '돈의길 → 목각'), 'bmkThemeToggle()', '테마'] : null,
+        /* 판 X819 — 🎨 테마 바꾸기는 걷었습니다(옷은 한 벌) */
         ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
   }
 
@@ -534,6 +534,49 @@
     ' .bwk-gapk b{font-size:18px}',
     ' .bwk{padding-bottom:84px}',
     ' .bwk-dock{display:flex}',
+    '}',
+    /* ══ 판 X819 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
+         「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
+       ★ 작업대(body.bwk-on)에서만 — 고객에게 보여주기(.show) · 예전 네 걸음은 손대지 않습니다.
+       ★ 색은 둘만 남깁니다 — 파랑(#1A56DB · 고르는 것 · 누르는 것)과 빨강(#E03131 · 해지 · 빠짐 · 없어짐).
+         뜻을 색만으로 나르지 않습니다 — 「해지 · 없어짐 · 줄어듦」 낱말은 그대로 섭니다. */
+    '@media screen{',
+    /* 위 띠 — 파랑 그라데이션 대신 흰 띠 한 줄 */
+    ' body.bwk-on .bar{background:#fff!important;background-image:none!important;color:#191F28;border-bottom:0!important;box-shadow:inset 0 -1px 0 #E5E8EB!important}',
+    ' body.bwk-on .bar .lg{color:#191F28}body.bwk-on .bar .lg em{background:#EBF3FF;color:#1A56DB;border:0;box-shadow:none}',
+    ' body.bwk-on .bar .tab,body.bwk-on .bar .mini,body.bwk-on .bar .btn{background:#fff!important;background-image:none!important;border:1px solid #E5E8EB!important;color:#4E5968!important;box-shadow:none!important}',
+    ' body.bwk-on .bar .tab.on,body.bwk-on .bar .mini.on{background:#1A56DB!important;border-color:#1A56DB!important;color:#fff!important}',
+    ' body.bwk-on .bar .who{color:#4E5968}',
+    /* 카드 — 왼쪽 색 띠 · 칸 이름 앞 막대 · 알약(누구인가 · 돈 …)을 걷고 흰 판 한 장 */
+    ' body.bwk-on .bwk .card::before{display:none!important}',
+    ' body.bwk-on .bwk .card>h2::before{display:none!important}',
+    ' body.bwk-on .bwk .card{border:1px solid #E5E8EB;box-shadow:none}',
+    ' body.bwk-on .bwk .f label{border-left:0!important;padding-left:0!important;color:#6B7684}',
+    /* 계약 줄 — 6px 색 띠 · 칸 바탕색 대신 흰 줄. 해지만 글자로 · 빨강 한 점으로 */
+    ' body.bwk-on .bwk-row,body.bwk-on .bwk-row.endo,body.bwk-on .bwk-row.cancel,body.bwk-on .bwk-row.new{border-left:1px solid #E5E8EB;background:#fff}',
+    ' body.bwk-on .bwk-row .nm em{color:#4E5968}body.bwk-on .bwk-row.cancel .nm em{color:#E03131}',
+    ' body.bwk-on .bwk-seg{background:#F2F4F6;border:0;padding:3px;gap:2px}body.bwk-on .bwk-seg button{border:0!important;border-radius:9px;min-height:44px}',
+    ' body.bwk-on .bwk-seg button.keep.on,body.bwk-on .bwk-seg button.endo.on{background:#fff;color:#1A56DB;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    ' body.bwk-on .bwk-seg button.cancel.on{background:#fff;color:#E03131;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    ' body.bwk-on .bwk-tag{background:#F2F4F6;color:#4E5968}',
+    /* 빈 곳 칩 · 빠지는 담보 칩 — 색 덩어리 대신 글자 색 하나 */
+    ' body.bwk-on .bwk-gapl span{border-color:#EEF0F3;background:#fff}',
+    ' body.bwk-on .bwk-gapl span.x b,body.bwk-on .bwk-gapl span.h b{background:none;padding:0;font-size:13px}',
+    ' body.bwk-on .bwk-gapl span.x b{color:#E03131}body.bwk-on .bwk-gapl span.h b{color:#4E5968}',
+    ' body.bwk-on .bwk-gapk i.to,body.bwk-on .bwk-gapk .h i.to,body.bwk-on .bwk-gapk .x i.to{color:#191F28}',
+    ' body.bwk-on .bct-row,body.bwk-on .bct-row.endo{background:#F9FAFB;border:0}',
+    ' body.bwk-on .bct-box{background:#fff;border:1px solid #E5E8EB}',
+    ' body.bwk-on .bct-c{border-color:#EEF0F3}body.bwk-on .bct-c b{background:none!important;padding:0;font-size:12.5px}',
+    ' body.bwk-on .bct-c.x b{color:#E03131}body.bwk-on .bct-c.h b{color:#4E5968}body.bwk-on .bct-c.o b{color:#1A56DB}',
+    ' body.bwk-on .bct-k .h b,body.bwk-on .bct-cnt .h b{color:#191F28}body.bwk-on .bct-k .o b{color:#1A56DB}',
+    /* 결과 칸 · 할 일 — 초록 · 주황 대신 파랑 · 빨강 */
+    ' body.bwk-on .bwk-cnt .up b,body.bwk-on .bwk-prem b.dn{color:#1A56DB}body.bwk-on .bwk-cnt .dn b,body.bwk-on .bwk-prem b.up{color:#E03131}',
+    ' body.bwk-on .bwk-warn{background:#F9FAFB;color:#191F28}',
+    ' body.bwk-on .bwk-gd li.done .n{background:#1A56DB}',
+    /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
+    ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#1A56DB}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#1A56DB;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
   ].join('\n');
