@@ -186,6 +186,15 @@
   }
   function inTm(L, k) { return L.filter(function (t) { return tmOf(t) === k; }); }
   function scoped(A) { if (S.tm && teamsOf(A).indexOf(S.tm) < 0) S.tm = ''; return S.tm ? inTm(A, S.tm) : A; }
+  /* 🏠 판 X812 · 사장님 말씀 (2026-12-10) 「응 내 팀부터」 — 전 팀이 보이는 분(본부장 · branch_manager 같은 지점장 등)도 처음 열면 내 팀 칩부터.
+     대표 · 관리자 · 마스터는 전체 그대로. 팀은 팀 한눈에 tm 과 같은 길(arTeamOf → arTeamName). 명단을 다 읽은 뒤 한 번만 정함(S.want) · 칩을 누르면 그게 우선. */
+  function myTm() {
+    if (T(function () { return g.osIsOwner(); }, false)) return '';
+    var r = T(function () { return g.osRole(); }, '') || '';
+    if (r === 'admin' || r === 'owner' || r === 'master') return '';
+    var me = T(function () { return g.arMyId(); }, '') || '', tid = me ? T(function () { return g.arTeamOf(me); }, '') : '';
+    return (tid && T(function () { return g.arTeamName(tid); }, '')) || '';
+  }
   function tmName(L) { var ks = teamsOf(L); return ks.length === 1 && ks[0] !== NOTM ? ks[0] : ''; }
   function sortL(L) {
     if (S.q === 'gap') return L.slice().sort(function (a, b) { return (b.gp ? b.gp.n : 0) - (a.gp ? a.gp.n : 0); });   /* 판 X691 — 빈칸 많은 분부터 */
@@ -293,7 +302,9 @@
     c6Load(rosterIds());   /* 🏆 판 X780 — 명단 먼저 읽고 · 판 X784 — 테스트 계정 뺀 같은 명단 */
     var A = team();
     if (!A.length) return '<h1>☀️ 팀 아침 점검</h1><div class="wait">팀 명단을 읽는 중이에요…</div>' + ckHtml(counts([]));
-    var ks = teamsOf(A), L0 = scoped(A), nmT = tmName(L0), c = counts(L0);   /* 👥 판 X788 — 고른 팀(지점장은 처음부터 자기 팀) */
+    var ks = teamsOf(A);
+    if (S.want && ready()) { S.want = false; var mk = myTm(); if (mk && ks.length > 1 && ks.indexOf(mk) >= 0) S.tm = mk; }   /* 🏠 판 X812 — 처음엔 내 팀부터 */
+    var L0 = scoped(A), nmT = tmName(L0), c = counts(L0);   /* 👥 판 X788 — 고른 팀(지점장은 처음부터 자기 팀) */
     var chips = ks.length > 1 ? '<div class="tc">' + [''].concat(ks).map(function (k) {
       return '<button type="button" class="tch' + (S.tm === k ? ' on' : '') + '" onclick="amV2T(\'' + Q(k) + '\')">' + E(k || '전체') + ' <small>' + (k ? inTm(A, k).length : A.length) + '</small></button>';
     }).join('') + '</div>' : '';
@@ -331,13 +342,13 @@
   }
   function open() {
     if (!T(function () { return g.hwhoCan(); }, false)) return;
-    ensure(); S.q = ''; S.tm = ''; S.tries = 0;
+    ensure(); S.q = ''; S.tm = ''; S.want = true; S.tries = 0;
     if (!sheet('')) { try { g.go('ckboard'); } catch (e) {} return; }
     repaint(1); wait();
   }
   function setQ(k) { S.q = S.q === k ? '' : k; repaint(); }
   function ck(id) { try { g.ckToggle('day', id); } catch (e) {} repaint(); }
-  function setT(k) { S.tm = k || ''; S.q = ''; repaint(); }
+  function setT(k) { S.want = false; S.tm = k || ''; S.q = ''; repaint(); }
   function copy() {
     var t = msgText(scoped(team()));
     try { if (typeof g.copyText === 'function') { g.copyText(t); return; } } catch (e) {}

@@ -399,7 +399,7 @@ details.fold>.in{padding:0 20px 18px}
 .cmp-r.same .cmp-k:after{content:' · 같음';font-weight:600}
 .td-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .td-bar .seg{margin:0}
-/* ⚖ 원문끼리 비교 (판 X811) */
+/* ⚖ 원문끼리 비교 (판 X821) */
 .qd-hint{font-size:14px;line-height:1.6;color:var(--ink2);background:var(--soft);border-radius:12px;padding:10px 13px;margin:0 0 10px}
 .qd-hint b{color:var(--ink);margin-right:4px}
 .qd-hint mark,.qd-q mark{background:linear-gradient(transparent 45%,#FFE58A 45%);color:var(--ink);font-weight:700}
@@ -1214,7 +1214,7 @@ function tdHTML(t) {
   d.rows.forEach(r => {
     const sm = same(r); if (TD.diff && sm) return;
     if (r.g && r.g !== g0) { body += `<div class="td-g">${esc(r.g)}</div>`; g0 = r.g; }
-    if (TD.raw) {   // ⚖ 원문끼리 — 판 X811
+    if (TD.raw) {   // ⚖ 원문끼리 — 판 X821
       const qs = r.cells.map(qdText), dif = qdRow(qs), nq = qs.filter(Boolean).length;
       body += `<div class="cmp-r${sm ? ' same' : ''}"><div class="cmp-k">${esc(r.k)}${qdSameHTML(qs)}</div><div class="cmp-cs" style="--n:${N}">${r.cells.map((c, i) => `<div class="cmp-c">${tag(i)}${qdCell(qs[i], dif[i], nq, c.vf && c.vf.ok ? `<span class="vb ok">✓ PDF ${c.vf.page}쪽</span>` : qs[i] ? '<span class="vb no">원문 확인 필요</span>' : '', c.where ? `<span>${esc(c.where)}</span>` : '')}</div>`).join('')}</div></div>`;
       return;
@@ -1228,7 +1228,7 @@ function tdRaw() { TD.raw = true; TD.full = false; tdRedraw(); const el = $('td'
 function tdDiff(v) { TD.diff = v === '1'; tdRedraw(); }
 function tdRedraw() { const y = scrollY; renderTerms(); scrollTo(0, y); }
 
-/* ───────── ⚖ 원문끼리 비교 — 판 X811 · 사장님 말씀 「약관 발췌해서 비교하는것도 약관 실제 내용을 발췌한것들을 서로 비교하는건 어때?」 ─────────
+/* ───────── ⚖ 원문끼리 비교 — 판 X821 · 사장님 말씀 「약관 발췌해서 비교하는것도 약관 실제 내용을 발췌한것들을 서로 비교하는건 어때?」 ─────────
    쉬운 한 줄(v) 없이 약관 문장끼리 나란히 놓고, 다른 상품 원문에는 없는 핵심어(숫자+단위 · 정해 둔 약관 낱말)만 노랗게 칠합니다.
    ★ 글자로만 맞대 봅니다 — 「어느 쪽이 낫다」 는 판정하지 않습니다(1번). 칠한 말·같은 말은 전부 그 원문 안에 실제로 있는 글자입니다(새 숫자 없음).
    ★ 별표·조·항 번호, 「1~5종」 같은 상품 이름 조각은 회사마다 붙이는 이름이라 비교에서 뺍니다. */
@@ -1314,7 +1314,7 @@ function cmpBox() {
   t += row('한 줄로', ps.map(p => { const ez = (p.plus || {}).easy || {}; return esc(ez.one_line || (p.customer || {}).c_one || p.why_good || '') || '<span class="cmp-none">—</span>'; }));
   // 지급기준 5줄 — 쉬운 말(v) · 자세히(핵심 요약) · 약관 문장(quote) · 쪽 · 대조
   PR_KEYS.forEach(k => {
-    if (CMP.full === 'raw') {   // ⚖ 원문끼리 — 판 X811
+    if (CMP.full === 'raw') {   // ⚖ 원문끼리 — 판 X821
       const rs = ps.map(p => (p.terms.pay_rules || {})[k]), qs = rs.map(qdText), dif = qdRow(qs), nq = qs.filter(Boolean).length;
       t += row(esc(k) + qdSameHTML(qs), rs.map((r, i) => qdCell(qs[i], dif[i], nq, qs[i] ? `<span class="vb ${r.vf && r.vf.ok ? 'ok' : 'no'}">${r.vf && r.vf.ok ? '✓ 원문 대조' : '원문 확인 필요'}</span>` : '', qs[i] ? whereHTML(r) : '')));
       return;

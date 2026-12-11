@@ -183,9 +183,12 @@ is((ixc.match(/HOME_V2/g) || []).length <= 15 && (ixc.match(/HOME_V2\.prefPut\(/
 
 console.log('\n[4] 칸 차례 = 시안 rHome');
 const H = (sc.match(/function html\(\) \{[\s\S]*?\n  \}/) || [''])[0];
-const ord = ['topHtml', 'whoHtml', 'helloHtml', 'misHtml', 'railHtml', 'monHtml', 'stepsHtml', 'jvHtml', 'inscHtml', 'weekHtml', 'roadHtml', 'eveHtml', 'menuHtml'];
+/* 판 X819 — 사장님 말씀 (2026-12-11) 「뺄후보 3개 빼고」 → 👣 다섯 걸음 · 📇 내 고객 한눈에(영업 한 바퀴) · ☰ 다른 메뉴는 오늘에서 안 부름 */
+const ord = ['topHtml', 'whoHtml', 'helloHtml', 'misHtml', 'railHtml', 'monHtml', 'jvHtml', 'inscHtml', 'weekHtml', 'eveHtml'];
 const pos = ord.map(n => H.indexOf(n + '('));
-is(pos.every(p => p > 0) && pos.every((p, i) => !i || p > pos[i - 1]), '인사 → 🎯 미션 카드(영업활동 · 지금 이분 · 판 X592) → 목표 → 다섯 걸음 → 챙기는 중 → 상품전략 → 이번 주 → 영업 한 바퀴 → 돌아보기 → 메뉴');
+is(pos.every(p => p > 0) && pos.every((p, i) => !i || p > pos[i - 1]), '인사 → 🎯 미션 카드(영업활동 · 지금 이분 · 판 X592) → 목표 → 챙기는 중 → 상품전략 → 이번 주 → 돌아보기');
+is(!/stepsHtml\(|roadHtml\(|menuHtml\(/.test(H) && /function stepsHtml\(/.test(sc) && /function roadHtml\(/.test(sc) && /function menuHtml\(/.test(sc),
+  '판 X819 — 뺀 셋(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴)은 오늘에서 안 부름 · 함수는 그대로(다른 화면 · 점검이 읽음)');
 
 console.log('\n[5] 칸 속을 채우는 라이브 함수가 있다');
 const ALL = IX + '\n' + JS;
@@ -241,7 +244,7 @@ is(/42 \/ 150만 · <em>이대로면 18만 모자라요<\/em>/.test(h), '목표 
 is(/🙋 이분 상황 · 도와드릴 것/.test(h) && /실손보험 점검/.test(h) && /📜 TA 스크립트 바로/.test(h) && /약속 잡음/.test(h), '첫 전화(미접촉) 카드 — 상황 · 도와드릴 것 · TA 스크립트 바로 · 통화 결과 넷');
 is(/💬 안부 카톡/.test(h) && /고객님, 안녕하세요 \(m1·kakao\)/.test(h) && /복사하고 보냈어요/.test(h), '연락할 분 카드 — TA 카톡 글(HM_TAMSG.text) · 복사하고 보냈어요');
 is(/🧭 병원비·비급여/.test(h) && /🧭 이번 달 1위/.test(h) && /1위 상품/.test(h), '상품전략 — 걱정을 알면 그 상황, 모르면 이번 달 1위');
-is(/<b>3<\/b><span>첫 전화<\/span>/.test(h) && /class="hot"/.test(h), '영업 한 바퀴 — 단계 수 · 오늘 볼 분 있는 칸은 점');
+is(h.indexOf('class="road2"') < 0 && h.indexOf('class="steps5"') < 0, '판 X819 — 📇 내 고객 한눈에(영업 한 바퀴) · 👣 다섯 걸음은 오늘에서 걷음');
 is(h.indexOf('<script') < 0, '글에 script 가 안 섞인다');
 B = box({ apex_home_v2: '1' }, '', { hide: true });
 B.g.HOME_V2.apply(dyn(B));
@@ -258,8 +261,7 @@ console.log('\n[10] 시안과 다르던 곳 (알리기 · 아래 세 칸 · 팀�
 B = box({ apex_home_v2: '1' }, '', {});
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
-is(/<span class="sl">알리기<\/span><span class="sn">0\/1<\/span>/.test(h) && h.indexOf('>기록<') < 0, '다섯 걸음 = 연락 · 만남 · 정리 · 관리 · 📣 알리기(0/1) — 시안 그대로, 기록 칸 없음');
-is(/연속 3일/.test(h), '걸음 밑 연속 일수(actStreak)');
+is(h.indexOf('class="steps5"') < 0 && h.indexOf('>기록<') < 0, '판 X819 — 다섯 걸음(연락 · 만남 · 정리 · 관리 · 알리기) 칸은 걷음 — 📊 영업활동 · 600클럽과 겹침');
 is(/class="dock"/.test(h) && /HOME_V2\.dock\('prod'\)/.test(h) && /HOME_V2\.dock\('talk'\)/.test(h) && /HOME_V2\.dock\('study'\)/.test(h), '아래 떠 있는 세 칸 — 상품전략 · 화법 · 공부 (누르면 그 갈래 판)');
 B.g.HOME_V2.dock('talk');
 let sh = (B.els.hv2Sheet || {}).innerHTML || '';
@@ -321,7 +323,7 @@ B.g.HOME_V2.apply(dyn(B));
 is(/동선 11.2km ·/.test(B.els.hv2.innerHTML), '같은 주소(50m 안) 구간은 0km 로 치고 길찾기에 안 묻는다 — 그 한 구간 때문에 「(어림)」 으로 남지 않는다');
 B = box({ apex_home_v2: '1' }, '', { promo: true });
 B.g.HOME_V2.apply(dyn(B));
-is(/class="pr done"/.test(B.els.hv2.innerHTML) && /1\/1/.test(B.els.hv2.innerHTML), 'SNS 캐러셀 미션(d10)을 했으면 알리기 1/1');
+is(B.els.hv2.innerHTML.indexOf('class="steps5"') < 0, '판 X819 — 알리기 칸(다섯 걸음 안)은 걷음 — SNS 는 🎯 미션 「SNS 올리기」 한 곳');
 B = box({ apex_home_v2: '1' }, '', { lead: true });
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
@@ -467,8 +469,8 @@ console.log('\n[16] 🎯 목표 시트 · 🔁 영업 한 바퀴 단계 시트 (
   X.g.PF.mine.goal_case = 10;
   X.g.HOME_V2.apply(dyn(X));
   const hh = X.els.hv2.innerHTML;
-  is(/class="mon" onclick="HOME_V2\.goal\(\)"/.test(hh) && /HOME_V2\.stage\(0\)"><b>3<\/b><span>첫 전화/.test(hh) && /HOME_V2\.stage\(5\)/.test(hh) && hh.indexOf('class="road2"') > 0 && !/go\('crm'\)/.test(hh.slice(hh.indexOf('class="road2"'), hh.indexOf('class="eve"'))),
-    '목표 칸 · 영업 한 바퀴 여섯 칸 → 시트 (DB 통합 CRM · TFA 로 안 넘어감)');
+  is(/class="mon" onclick="HOME_V2\.goal\(\)"/.test(hh) && hh.indexOf('class="road2"') < 0,
+    '목표 칸 → 시트 (판 X819 — 영업 한 바퀴 여섯 칸은 오늘에서 걷음 · 단계 시트 HOME_V2.stage 는 그대로)');
   X.g.HOME_V2.goal(); let s = (X.els.hv2Sheet || {}).innerHTML || '';
   is(/🎯 2026년 11월 내 목표/.test(s) && /id="hv2GoalP"[^>]*value="150"/.test(s) && /id="hv2GoalC"[^>]*value="10"/.test(s) && /HOME_V2\.goalQ\(200\)/.test(s) && /HOME_V2\.goalPut\(\)">저장/.test(s) && /arGoCat\('dbperf'\)/.test(s) && /HOME_V2\.goalOld\(\)/.test(s),
     '목표 시트 — 지금 목표 금액 · 건수가 칸에 · 빠른 단추 · 저장 · 리더는 「팀원 목표는 DB · 업적관리」 · 예전 「업적 자세히」');
@@ -761,7 +763,7 @@ console.log('\n[20] 🤖 AI 7개 → 자비스 하나로 (판 X530 · 시안 ope
   const ord2 = ['오늘의 AI 비서', '음성 비서', '윤시현의 두뇌', 'AI 상담 어시스턴트', '무엇을 할지 모르겠다면'].map(k => ai.indexOf(k));
   is(ord2.every(x => x >= 0) && ord2.every((x, i) => !i || x > ord2[i - 1]) && !/보험 비서/.test(ai) && /오늘 할 일을 AI 가 정리/.test(ai) && !/APEX 자비스 모드/.test(ai),
     '합친 AI — 시안 차례 · 이름 · 그림 · 설명은 메뉴 표 · 목록에서 숨긴 것(두뇌 · 길잡이)도 자비스 안엔 섬 · 막힌 것(보험 비서)은 안 섬');
-  X.g.HOME_V2.mg && X.g.HOME_V2.menu(); h = X.els.hv2.innerHTML;
+  X.g.HOME_V2.mg && X.g.HOME_V2.menu(); h = X.g.HOME_V2.menuHtml();   /* 판 X819 — 오늘에선 안 그림 · 묶음은 그대로 */
   const mb = h.slice(h.indexOf('class="mmb"'));
   is(/<b>🤖 자비스로 합친 AI<\/b><small>6<\/small>/.test(mb) && !/<b>하루 시작<\/b>|<b>상담 도구<\/b>|<b>성장<\/b>/.test(mb),
     '오늘 「☰ 다른 메뉴」 — 흩어져 있던 AI 를 한 갈래로(하루 시작 · 상담 도구 · 성장에서 빠짐 — 판 X531 부터는 그 묶음 자체가 시안 묶음으로 바뀜)');
@@ -801,7 +803,7 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   Object.assign(X.g, { TABS, osTabAllowed: id => id !== 'settings', meV2Open: () => {} });
   X.g.HOME_V2.apply(dyn(X)); X.g.HOME_V2.menu();
   for (let i = 0; i < 12; i++) X.g.HOME_V2.mg(i);
-  const h = X.els.hv2.innerHTML, mb = h.slice(h.indexOf('class="mmb"'));
+  const h = X.g.HOME_V2.menuHtml(), mb = h.slice(h.indexOf('class="mmb"'));   /* 판 X819 — 오늘에선 안 그림 · 묶음은 🧰 도구 판이 같이 씀 */
   const heads = []; mb.replace(/class="mmg[^"]*" onclick="HOME_V2\.mg\(\d+\)"><b>([^<]*)<\/b><small>(\d+)<\/small>/g, (m0, t, n) => { heads.push(t + ' ' + n); return m0; });
   is(heads.join(' | ') === '🛠 영업 한 바퀴 도구 1 | 🧭 상품전략 1 | 💬 화법 2 | 📚 공부 2 | 👥 고객 1 | 👥 팀 관리 1 | 🤖 자비스로 합친 AI 1 | 조직 관리 1',
     '시안 차례(영업 한 바퀴 → 상품전략 → 화법 → 공부 → 알리기 → 고객 → 찾아보기 → 법인 · 투자 → 팀 관리 → 나 → 자비스) · 빈 갈래는 안 섬 · 표에 없는 채용 대기열은 「조직 관리」 그대로 맨 아래 — 지금: ' + heads.join(' | '));
@@ -903,12 +905,12 @@ console.log('\n[24] 🌱 신입 도움말 (판 X551 · 단순화 순서 ⑤ · �
     APEX_STAGE: { aimText: k => AIM[k] || '', wayText: k => WAY[k] || '', tools: () => [] } });
   X.g.HOME_V2.apply(dyn(X));
   let h = X.els.hv2.innerHTML;
-  is(X.g.HOME_V2.newOn() === false && /<small>칸을 누르면 그 단계 분들<\/small>/.test(h), '기본은 꺼짐 — 영업 한 바퀴 머리 그대로');
+  is(X.g.HOME_V2.newOn() === false && h.indexOf('class="road2"') < 0, '기본은 꺼짐 (판 X819 — 영업 한 바퀴 머리는 오늘에서 걷음)');
   X.g.HOME_V2.stage(0); let t = X.els.hv2Sheet.innerHTML;
   is(!/class="nwh"/.test(t) && /첫 통화 — 30초 안에 약속만 · 모두 1명/.test(t), '꺼져 있으면 단계 시트도 예전 그대로(할 일은 머리 밑 한 줄)');
   is(X.g.HOME_V2.newHelp() === true && X.store.apex_newhelp_u1 === '1', '켜면 이 기기 · 사람마다(apex_newhelp_<navWho>)');
   h = X.els.hv2.innerHTML;
-  is(/<small>🌱 칸을 누르면 할 일 · 하는 법<\/small>/.test(h), '켜면 영업 한 바퀴 머리가 「🌱 칸을 누르면 할 일 · 하는 법」');
+  is(X.g.HOME_V2.newOn() === true, '켜면 newOn() 참 — 단계 시트가 「🌱 이 칸에서 할 일」 을 말함(영업 한 바퀴 머리는 판 X819 에서 걷음)');
   X.g.HOME_V2.stage(0); t = X.els.hv2Sheet.innerHTML;
   is(/class="nwh"><div><b>🌱 이 칸에서 할 일<\/b>첫 통화 — 30초 안에 약속만<\/div><div><b>어떻게<\/b>누구인지 먼저 밝힌다\. 설명은 만나서, 전화로는 날짜만<\/div><\/div>/.test(t) && /<div class="sub">모두 1명<\/div>/.test(t),
     '단계 시트 맨 위 「🌱 이 칸에서 할 일 / 어떻게」 — 글은 APEX_STAGE.aimText · wayText 그대로(할 일은 두 번 안 적음)');
@@ -968,7 +970,7 @@ console.log('\n[26] 🎯 오늘의 미션 (판 X557 · 사장님 말씀 「오�
   };
   let A = mk({}), h = A.X.els.hv2.innerHTML;
   const mi = h.indexOf('class="mis"'), he = h.indexOf('class="hello"'), mo = h.indexOf('class="steps5"');
-  is(mi > he && mi < mo, '인사 바로 밑 · 다섯 걸음 위에 한 판');
+  is(mi > he && mo < 0, '인사 바로 밑에 한 판 (판 X819 — 다섯 걸음은 걷음)');
   const heads = []; h.replace(/class="mis-r[^"]*" onclick="HOME_V2\.(?:mis\((\d)\)|cmStart\(\))"><span class="mis-c">[^<]*<\/span><span class="mis-t"><b>([^<]*)<\/b>/g, (m0, i, t) => { heads.push((i || '0') + t); return m0; });   /* 판 X708 — 첫 칸은 ▶ 고객관리 시작(cmStart) */
   /* 판 X599 — 머리에 「· 할 일 N건」 이 붙을 수 있습니다(오늘 할 줄이 몇인지) */
   is(heads.join('|') === '0고객관리 시작|1오늘 약속|2통화 결과 · 만난 분 기록|3내일 상담 자료 준비|4SNS 올리기' && /<b>🎯 오늘의 미션<\/b><span>1 \/ 5( · 할 일 \d+건)?<\/span>/.test(h),
@@ -1171,8 +1173,8 @@ console.log('\n[33] 🤖 자비스가 적은 오늘의 미션 (판 X589 · 사�
   X.g.HOME_V2.mis(0); t = X.els.hv2Sheet.innerHTML;
   is(/<button type="button" onclick="HOME_V2\.crm\('','touch:c1:'\)"><span class="no">1<\/span><span class="tx"><b>📞 홍길동님<\/b><small>30일째<\/small>/.test(t), '걸 분을 누르면 HOME_V2.crm(그분 CRM · 고객 365일 분은 그분 카드)');
   X = mk({ ck: { d4: 1, d5: 1 } }); let h = X.els.hv2.innerHTML;
-  is(!/🤖 홍길동님/.test(h) && !/<small class="mis-j">🤖 14:00 임꺽정님/.test(h) && /class="c6m"/.test(h) && X.g.HOME_V2.misSay(1).t.indexOf('14:00 임꺽정님') === 0,
-    '끝난 칸에는 자비스 줄을 안 띄움 · (판 X733) 🤝 약속 줄은 카드에 안 서고 🏆 이번 달 600클럽 — 자비스 줄은 시트에 그대로');
+  is(!/🤖 홍길동님/.test(h) && !/<small class="mis-j">🤖 14:00 임꺽정님/.test(h) && !/class="c6m"/.test(h) && /· 이번 달 \d+ \/ 600P<\/span>/.test(h) && X.g.HOME_V2.misSay(1).t.indexOf('14:00 임꺽정님') === 0,
+    '끝난 칸에는 자비스 줄을 안 띄움 · (판 X733) 🤝 약속 줄은 카드에 안 서고 🏆 이번 달 600클럽(판 X814 부터 머리 한 줄 · 칸은 접는 줄 안) — 자비스 줄은 시트에 그대로');
   const M = sc.slice(sc.indexOf('  function misTm('), sc.indexOf('  function ckItem('));
   is(M.length > 500 && !/setItem|\.rpc\(|\.from\(|fetch\(|ckToggle|cmLSSet/.test(M), '자비스 줄은 서버를 안 부르고 아무것도 안 저장 — 이미 읽은 줄만');
   is(/var sy = j >= 0 \? T\(function \(\) \{ return misSay\(MIS\[j\]\); \}, null\) : null;/.test(sc), '💬 말풍선 「다음은 「…」」 에도 자비스 한 줄');
@@ -1216,7 +1218,7 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
   const i0 = h.indexOf('class="mis-pl"');
   is(i0 < 0 && /<div class="mis-now"><div class="qhd"><b>지금 이분<\/b>/.test(h) && h.indexOf('class="mis-now"') > h.indexOf('class="mis-r'), '오늘 화면 — 지금 할 미션이 📞 면 세 줄 순서 대신 미션 카드 안 「지금 이분」 카드(판 X592)');
   X = mk({ ck: { d4: 1, d5: 1 }, done: ['appt:a1', 'appt:a2'] }); h = X.els.hv2.innerHTML;
-  is(!/<span class="tx"><b>✍️ 오늘 건 2통 — 결과 한 줄씩/.test(h) && /class="c6m"/.test(h) && !/📞 홍길동님/.test(h) && X.g.HOME_V2.misPlan(2)[0].t === '✍️ 오늘 건 2통 — 결과 한 줄씩',
+  is(!/<span class="tx"><b>✍️ 오늘 건 2통 — 결과 한 줄씩/.test(h) && /· 이번 달 \d+ \/ 600P<\/span>/.test(h) && !/📞 홍길동님/.test(h) && X.g.HOME_V2.misPlan(2)[0].t === '✍️ 오늘 건 2통 — 결과 한 줄씩',
     '전화 · 약속을 끝내도 ✍️ 기록 세 줄은 카드에 안 펼침(판 X733 · 시트에 그대로) — 🏆 이번 달 600클럽이 그 자리');
   X = mk(); X.g.HOME_V2.mis(1); let t = X.els.hv2Sheet.innerHTML;
   is(/<h1>🤝 오늘 약속<\/h1>/.test(t) && /자비스가 짠 오늘 순서 · 3가지/.test(t) && /onclick="HOME_V2\.misRail\(\)">🤝 지금 이분 카드로/.test(t), '🤝 약속 칸 — 시트로(자비스 순서 + 「지금 이분 카드로」)');
@@ -1238,7 +1240,7 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
     && 차례(왼, ['topHtml', 'whoHtml', 'helloHtml'])
     && 왼.indexOf('<div class="hv2-g"><div class="hv2-c">') > 왼.indexOf('helloHtml(')
     && 왼.indexOf('misHtml(') > 0 && 왼.indexOf('railHtml(') > 0 && 왼.indexOf('monHtml(') < 0
-    && 차례(오른, ['monHtml', 'stepsHtml', 'jvHtml', 'inscHtml', 'weekHtml', 'routeHtml', 'roadHtml', 'eveHtml', 'menuHtml'])
+    && 차례(오른, ['monHtml', 'jvHtml', 'inscHtml', 'weekHtml', 'routeHtml', 'eveHtml'])   /* 판 X819 — steps · road · menu 걷음 */
     && /'<\/div><\/div>' \+\n\s*dockHtml\(\) \+ jvbHtml\(\);$/.test(RET),
     'PC 두 줄(판 X592) — 인사까지 위 한 줄 · 왼쪽 = 🎯 미션 카드 · 오른쪽 = 목표 · 다섯 걸음 · 챙기는 중(옮길 수 있음) → 🧭 상품전략 ~ ☰ 다른 메뉴');
   is(/@media\(min-width:1101px\)\{\.hv2\{max-width:1180px\}\.hv2 \.hv2-g\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(SRC), '1101px 이상에서만 두 줄 · 그 밑은 예전처럼 한 줄(560px)');
@@ -1270,7 +1272,7 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   is(/<em>TA<\/em><b>2<\/b><small>이번 달 통화/.test(h) && /<em>AP<\/em><b>2<\/b><small>이번 달 약속/.test(h) && /<em>PC<\/em><b>1<\/b><small>지금 제안/.test(h) && /<em>CS<\/em><b>1<\/b><small>지금 청약 · 계약 1/.test(h) && /📊 11월 영업활동/.test(h),
     '미션 카드 안 📊 11월 영업활동 네 칸 — 「이번 달」 · 「지금」 을 칸마다 적음(지어내지 않음)');
   const a = h.indexOf('class="cms'), b = h.indexOf('class="act"'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
-  is(a > 0 && c > a && b > c && h.indexOf('class="c6m"') > c && h.indexOf('class="c6m"') < b && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X708) — ▶ 고객관리 시작 + 바로 밑 지금 이분 → 나머지 미션 → 📊 영업활동 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
+  is(a > 0 && c > a && b > c && h.indexOf('class="c6m"') < 0 && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X708) — ▶ 고객관리 시작 + 바로 밑 지금 이분 → 나머지 미션 → 📊 영업활동 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
   is(!/class="eve"/.test(h), '🌙 돌아보기 — 미션이 남았으면 안 섬(판 X667)');
   { const Y = mk({ ck: { d4: 1, d5: 1, d6: 1, d8: 1, d9: 1, d10: 1 } }); Y.g.hmSteps = () => []; Y.g.HOME_V2.paint(); const hy = Y.els.hv2.innerHTML;
     is(/class="mis-ok">[^<]*<\/div><button type="button" class="eve"/.test(hy) && hy.split('class="eve"').length === 2, '🌙 미션을 다 끝내면 돌아보기가 「미션 완료」 바로 밑 그 자리에 한 번 ← ' + (hy.split('class="eve"').length - 1) + '번'); }
@@ -1304,14 +1306,14 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
   const GEO3 = DB3.map((r, i) => ({ id: r.id, lat: 34.9 + i / 200, lng: 127.5 + (i % 3) / 100 }));
   let X = box({ apex_home_v2: '1' }, '', { appts: [], db: DB3, geo: GEO3 });
   X.g.HOME_V2.apply(dyn(X)); let h = X.els.hv2.innerHTML;
-  const FZ = ['steps', 'insc', 'week', 'route', 'road'];
-  /* 판 X676 — 사장님 말씀 (2026-12-02) 「우선은 다 펼쳐놔줘」 → 처음엔 다 펴짐(접기 문은 그대로) */
-  is(FZ.every(k => new RegExp('class="hv2-f on" data-f="' + k + '"').test(h)) && /\.hv2 \.hv2-f:not\(\.on\)>\.hv2-fb\{display:none\}/.test(SRC),
-    '키 큰 다섯 칸(다섯 걸음 · 상품전략 · 이번 주 · 오늘 어디로? · 내 고객 한눈에)에 접기 문 · 처음엔 다 펴짐(판 X676)');
+  const FZ = ['insc', 'week', 'route'];
+  /* 판 X819 — 사장님 말씀 (2026-12-11) 「3개는 펼치기 버튼을 제대로 만든뒤」 → 남은 셋은 처음엔 접힘 + 「펼치기 ▾」 알약 단추 */
+  is(FZ.every(k => new RegExp('class="hv2-f" data-f="' + k + '"').test(h)) && !/data-f="(steps|road)"/.test(h) && (h.match(/<span class="ar">펼치기 ▾<\/span>/g) || []).length === 3 && /\.hv2 \.hv2-f:not\(\.on\)>\.hv2-fb\{display:none\}/.test(SRC) && /\.hv2 \.hv2-fh \.ar\{[^}]*height:36px[^}]*background:var\(--blue-l\)/.test(SRC),
+    '남은 접기 셋(상품전략 · 이번 주 · 오늘 어디로?) — 처음엔 접힘 · 오른쪽 「펼치기 ▾」 단추(36px 알약 · 줄 전체도 눌림)');
   is(/class="mon"/.test(h) && h.indexOf('class="jv"') > 0 && h.indexOf('class="eve"') > 0 && !/data-f="(mon|jv|eve|menu)"/.test(h),
     '이미 한 줄짜리(목표 · 챙기는 중 · 돌아보기 · 다른 메뉴)는 안 접음');
-  is(/<b>내 고객 한눈에<\/b><small>첫 전화 3 · 연락 1 · 만남 0/.test(h) && /<b>다섯 걸음<\/b><small>연락 0 \/ 2 · 만남 약속 0/.test(h),
-    '접힌 줄에도 한 줄 요약(단계별 수 · 걸음 수) — 안 펴도 무엇이 있는지 앎');
+  is(/<b>이번 주<\/b><small>[^<]+<\/small>/.test(h) && /<b>이번 달 상품전략<\/b><small>[^<]*갈래/.test(h) && /<b>오늘 어디로\?<\/b><small>[^<]+<\/small>/.test(h),
+    '접힌 줄에도 한 줄 요약 — 안 펴도 무엇이 있는지 앎');
   is(/<b>오늘 어디로\?<\/b><small>순천\S* 5분 · 가까운 차례로/.test(h) && /들를 분 5명/.test(h), '들를 분은 다섯 — 동네가 가장 많은 순천(「순천」 · 「순천시」 한 동네)');
   is((h.split('class="list rt5">')[1] || '').split('HOME_V2.crm(').length - 1 >= 5 && h.indexOf('class="rtpk"') < h.indexOf('class="rtc"') && h.indexOf('class="rtc"') < h.indexOf('class="list rt5"'),
     '펼친 줄 안 차례 — 「어느 동네로 가세요?」 단추 → 동선 그림 → 다섯 분 명단(누르면 그분 고객 창)');
@@ -1323,11 +1325,11 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
   X.g.HOME_V2.route(); let s9 = (X.els.hv2Sheet || {}).innerHTML || '';
   is(/어느 동네로 가세요\?/.test(s9) && /rtPick\('순천',1\)/.test(s9) && /추천 동선/.test(s9), '동선 시트에도 같은 동네 단추(누르면 시트도 그 동네로)');
   X.g.HOME_V2.fold('week');
-  is(/"week":1/.test(X.store.apex_hv2_shut || '') && (X.g.HOME_V2.paint(), /class="hv2-f" data-f="week"/.test(X.els.hv2.innerHTML)), '접은 줄은 이 기기에 남음(apex_hv2_shut) — 다시 그려도 접힌 채');
+  is(/"week":1/.test(X.store.apex_hv2_open3 || '') && (X.g.HOME_V2.paint(), /class="hv2-f on" data-f="week"/.test(X.els.hv2.innerHTML) && /data-f="week"><button[^>]*aria-expanded="true"[\s\S]{0,400}?<span class="ar">접기 ▴<\/span>/.test(X.els.hv2.innerHTML)), '편 줄은 이 기기에 남음(apex_hv2_open3) — 다시 그려도 펴진 채 · 단추는 「접기 ▴」');
   X.g.HOME_V2.fold('week');
-  is(!/"week"/.test(X.store.apex_hv2_shut || '') && (X.g.HOME_V2.paint(), /class="hv2-f on" data-f="week"/.test(X.els.hv2.innerHTML)), '다시 누르면 펴짐');
-  { const Y = box({ apex_home_v2: '1', apex_hv2_open: '{"week":1}' }, '', { appts: [], db: DB3, geo: GEO3 }); Y.g.HOME_V2.apply(dyn(Y));
-    is(FZ.every(k => new RegExp('class="hv2-f on" data-f="' + k + '"').test(Y.els.hv2.innerHTML)), '예전 「편 줄」 표(apex_hv2_open)가 남은 기기도 다 펴짐 — 예전 표는 안 읽음'); }
+  is(!/"week"/.test(X.store.apex_hv2_open3 || '') && (X.g.HOME_V2.paint(), /class="hv2-f" data-f="week"/.test(X.els.hv2.innerHTML)), '다시 누르면 접힘');
+  { const Y = box({ apex_home_v2: '1', apex_hv2_open: '{"week":1}', apex_hv2_shut: '{}' }, '', { appts: [], db: DB3, geo: GEO3 }); Y.g.HOME_V2.apply(dyn(Y));
+    is(FZ.every(k => new RegExp('class="hv2-f" data-f="' + k + '"').test(Y.els.hv2.innerHTML)), '예전 두 표(apex_hv2_open · apex_hv2_shut)가 남은 기기도 처음엔 접힘 — 예전 표는 안 읽음'); }
   X = box({ apex_home_v2: '1' }, '', { appts: [{ id: 'a1' }, { id: 'a2' }], db: DB3, geo: GEO3.concat([{ id: 'a1', lat: 34.95, lng: 127.49 }, { id: 'a2', lat: 34.95, lng: 127.58 }]) });
   X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
   is(/class="on" onclick="HOME_V2\.rtPick\('',0\)">📅 약속 동선/.test(h) && /<b>오늘 어디로\?<\/b><small>약속 2곳/.test(h), '약속이 있는 날 — 맨 앞 「📅 약속 동선」 이 골라져 있고 요약은 약속');
@@ -1561,11 +1563,13 @@ console.log('\n[X708] ▶ 고객관리 시작 · 했어요 → 다음은? · �
   is(D.R.map(r => r.t + ':' + r.p).join(',') === '권유 1분:3,SNS 1건:5,통화 12통:12', '권유 = 기고객 홍순자님 얼찍 3P(판 X768) → 금요일이라 SNS 1건(5P) → 나머지 통화 12통 ← ' + D.R.map(r => r.t).join(','));
   X.g.OS.profile.role = 'branch_manager'; is(X.g.HOME_V2.c6().goal === 40, '지점장 하루 목표 40P(800P ÷ 20일)'); X.g.OS.profile.role = '';
   /* 🏆 판 X772 — 사장님 말씀 「고객관리 시작에서 고객관리[600클럽] 해서 접어두고 오늘 권유 이게 600클럽 상황에 맞게 띄어줘 · 밑에 오늘권유 칸은 없애고」 */
-  is(/<div class="cms c6f on"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.c6Fold\(\)" aria-expanded="false"><span class="mis-c">🏆<\/span><span class="mis-t"><b>고객관리 \[600클럽\]<\/b><small class="c6f-s">오늘 10 \/ 30P · 권유 1분 · SNS 1건 · 통화 12통<\/small>/.test(h) && /<span class="c6f-ar">⌄<\/span>/.test(h) && !/class="c6r"/.test(h),
-    '🏆 고객관리 [600클럽] — 📞 줄 자리 · 오늘 점수 한 줄 · 처음엔 접힘(오늘 권유는 안 펴짐)');
+  is(/<div class="cms c6f on"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.c6Fold\(\)" aria-expanded="false"><span class="mis-c">🏆<\/span><span class="mis-t"><b>고객관리 \[600클럽\]<\/b><small class="c6f-s">권유 1분 · SNS 1건 · 통화 12통 · 펴면 이번 달 · 걸 분<\/small>/.test(h) && /<span>🏆 10 \/ 30P[^<]*<\/span>/.test(h) && /<span class="c6f-ar">⌄<\/span>/.test(h) && !/class="c6r"/.test(h),
+    '🏆 고객관리 [600클럽] — 📞 줄 자리 · 할 일(권유) 한 줄 · 점수는 미션 머리 한 줄(판 X814) · 처음엔 접힘(오늘 권유는 안 펴짐)');
   X.g.HOME_V2.c6Fold(); const hf = X.els.hv2.innerHTML;
   is(/aria-expanded="true"/.test(hf) && hf.indexOf('class="c6r"') > hf.indexOf('class="mis-r cms-b"') && hf.indexOf('class="c6r"') < hf.indexOf('class="mis-now"') && /<span class="c6f-ar">⌃<\/span>/.test(hf) && !/🎯 오늘 권유 — 한 분에 하나씩/.test(hf),
     '누르면 머리 줄 바로 밑에 오늘 권유가 펴짐 · 「지금 이분」 밑 따로 서던 칸은 없음');
+  is(hf.indexOf('class="c6m"') > hf.indexOf('class="c6r"') && hf.indexOf('class="c6m"') < hf.indexOf('class="mis-now"') && hf.indexOf('class="c6m"') < hf.indexOf('class="act"'),
+    '(판 X814) 펴면 권유 밑에 🏆 이번 달 600클럽 칸 — 따로 서던 자리(지금 이분 밑)엔 없음');
   X.g.HOME_V2.c6Fold(); is(!/class="c6r"/.test(X.els.hv2.innerHTML), '다시 누르면 접힘');
   const cm = h.slice(h.indexOf('class="cms'), h.indexOf('class="mis-r"', h.indexOf('class="cms') + 40));
   is(/class="mis-now"><div class="qhd"><b>지금 이분<\/b>/.test(cm) && /id="hv2Rail"/.test(cm) && /HOME_V2\.mis\(0\)">📋 오늘 걸 분/.test(cm), '지금 이분 카드가 단추 바로 밑(한 덩이 · 늘 펴 둠) · 맨 아래 「오늘 걸 분 · 600클럽」 시트 길');
@@ -1659,6 +1663,9 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
   X.g.AR.loaded = true;
   X.g.AR.calls = [{ d: td, w: 'me' }, { d: td, w: 'me' }, { d: td, w: 'me' }, { d: ym + '-01', w: 'me' }, { d: lastM, w: 'me' }, { d: td, w: 'p2' }];
   X.g.HOME_V2.apply(dyn(X));
+  const h0 = X.els.hv2.innerHTML;
+  is(!/class="c6p"/.test(h0) && !/class="c6m"/.test(h0), '(판 X814) 처음엔 접힘 — 맞춤 걸 분 · 이번 달 칸은 「고객관리 [600클럽]」 을 펴야 섬');
+  X.g.HOME_V2.c6Fold();
   const h = X.els.hv2.innerHTML, Pl = X.g.HOME_V2.c6Pool(), M = X.g.HOME_V2.c6Mon();
   const callsM = 3 + (ym + '-01' === td ? 0 : 1);
   is(!!M && M.bits[0][2] === callsM && M.bits[1][2] === 1 && M.bits[2][2] === 0 && M.bits[3][2] === 1 && M.bits[4][2] === 1 && M.p === callsM + 3 + 0 + 3 + 5,
@@ -1672,7 +1679,7 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
      h.indexOf("HOME_V2.crm('f1','')") > 0,
     '▶ 고객관리 시작 밑 — 600클럽 맞춤 몇 명 · 포지션 칩 · 앞당긴 분은 이름을 누르면 그분 줄(HOME_V2.crm)');
   is(/⚠ 배정 고객이 모자라 통화 \d+통 자리가 비어요/.test(h), '배정 고객이 모자라면 채운 척 안 하고 그렇게 적음');
-  is(/<span>🏆 \d+ \/ 30P · 5명<\/span>/.test(h), '미션 머리 = 🏆 오늘 점수 / 30P · 오늘 걸 분 N명');
+  is(/<span>🏆 \d+ \/ 30P · 5명 · 이번 달 \d+ \/ 600P<\/span>/.test(h0), '미션 머리 = 🏆 오늘 점수 / 30P · 오늘 걸 분 N명 · 이번 달 점수(판 X814 — 600클럽 점수는 이 한 줄)');
   is(/class="c6m"/.test(h) && /🏆 이번 달 600클럽/.test(h) && /영업일 <b>\d+ \/ \d+일<\/b>째/.test(h) && !/<b>통화 결과 · 만난 분 기록<\/b>/.test(h) && !/<b>SNS 올리기<\/b>/.test(h) && /class="act"/.test(h),
     '네 줄(약속 · 기록 · 내일 자료 · SNS) 대신 🏆 이번 달 600클럽 — 📊 영업활동 네 칸은 그대로');
   X.g.AR.loaded = false; X.g.HOME_V2.paint();
