@@ -22269,7 +22269,7 @@ function goMoved(tab){
 }
 function go(tab){
   tab=goMoved(tab);if(tab===0)return;
-  crmSoloEnd();
+  crmSoloEnd();cusOverEnd();
   /* 홈으로 돌아오면 돌아가는 띠는 제 할 일을 다 했다. 메뉴로 돌아오셔도
      사라져야 한다 — 「← 홈」 을 누르셨을 때만 지우면, 메뉴로 오신 뒤에도
      띠가 남아 안 끝난 일이 있는 것처럼 보인다. */
@@ -83739,7 +83739,7 @@ function cusGo(o){
    ★ PC 는 오른쪽 옆창(오늘이 왼쪽에 보임) · 폰은 아래에서 올라오는 판. 닫으면(✕ · ← 돌아가기 · 바깥 · Esc)
      오늘을 다시 읽고 <b>보던 자리</b>(굴린 높이 · 「지금 이분」 옆 넘김)로 돌아갑니다.
    ★ ✏️ 고치기(CRM 창 · z 300)·카톡 판(9991)·토스트는 이 창(z 250) <b>위</b>에 뜹니다. 위 띠(120)·아래 띠(150)는 덮습니다.
-   ★ 다른 화면으로 가면(go) 덮개만 걷고 <b>창 상태는 남깁니다</b> — 창 안 단추가 go('clients') 를 부르면
+   ★ 다른 화면으로 가면(go 맨 앞 cusOverEnd) 덮개만 걷고 <b>창 상태는 남깁니다</b> — 창 안 단추가 go('clients') 를 부르면
      예전처럼 고객 화면에 그분 창이 그대로 섭니다(두 벌 id 가 안 생기게 먼저 걷음).          */
 var CUS_OVER={on:false,y:0,my:0,rx:0};
 function cusOverCss(){
@@ -83747,9 +83747,9 @@ function cusOverCss(){
   var s=document.createElement('style');s.id='cusOverCss';
   s.textContent='#cusOver{position:fixed;inset:0;z-index:250;display:none}#cusOver.on{display:block}'+
     '#cusOver .cov-dim{position:absolute;inset:0;background:rgba(15,23,42,.42)}'+
-    '#cusOver .cov-box{position:absolute;top:0;right:0;bottom:0;width:100%;max-width:640px;background:var(--t-bg,#f4f6f9);'+
+    '#cusOver .cov-box{position:absolute;top:0;right:0;bottom:0;width:100%;max-width:640px;background:var(--t-bg);'+
       'overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:-10px 0 34px rgba(15,23,42,.22);animation:covR .22s cubic-bezier(.2,.8,.2,1)}'+
-    '#cusOver .cov-x{position:fixed;top:10px;right:12px;z-index:400;width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:#fff;font-size:20px;line-height:40px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}'+
+    '#cusOver .cov-x{position:fixed;top:10px;right:12px;z-index:400;width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:var(--t-card);font-size:20px;line-height:40px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}'+
     '#cusOver .cus-head{top:0!important}#cusOver .osc-wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom))}'+
     '@keyframes covR{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}'+
     '@keyframes covU{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}'+
@@ -83797,7 +83797,8 @@ function cusOverClose(){
   back(); setTimeout(back,0); setTimeout(back,250);
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CUS_OVER.on&&!document.body.classList.contains('crm-solo'))cusOverClose(); });
-(function(){ var g0=go; go=function(){ if(CUS_OVER.on)cusOverDrop(); return g0.apply(this,arguments); }; })();
+/* go() 맨 앞(crmSoloEnd 옆)에서 부름 — 다른 화면으로 가면 덮개만 걷음. go 머리 3000자 한도라 한 줄짜리 함수로 */
+function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); }
 /* 「← 돌아가기」 — 누르던 자리로. 고객 365일에서 열었으면 명단으로 */
 function osBackToList(){
   if(CUS_OVER.on){ cusOverClose(); return; }   /* 🪟 판 X814 — 오늘 위 창이면 닫기만 */
