@@ -1,4 +1,4 @@
-/* check-finmenu — 재무설계 계산기: 사장님이 만든 메뉴가 늘 보이나 (판 X815)
+/* check-finmenu — 재무설계 계산기: 사장님이 만든 메뉴가 늘 보이나 (판 X815 · X816)
 
    사장님 말씀 (2026-12-10) 「재무설계 계산기, 전에 내가 했던 내용으로 그냥 다시 만들어라, 내가 만든 메뉴들 하나도 안 보이고
    안에 보이는 이미지만 바꾸고 목차나 메뉴는 그대로여야 하는데 어디에 있는지 하나도 안보이잖아」.
@@ -13,6 +13,12 @@
      [3] 숫자 없이 메뉴를 누르면 그 화면 이름을 말한다(눌러도 아무것도 안 바뀌는 일이 없게) — 숫자는 안 만든다(1번)
      [4] 견본(홍길동)을 넣으면 열한 칸이 그대로 보이고, 누르면 저마다 제 화면이 선다 · 「보여 줄 자료 · 10장」 줄도 메뉴에 있다
      [5] 새 계산기는 목차 맨 위 단추로 그대로 열린다
+   ── 판 X816 · 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록 만들어」 ──
+     [6] 컴퓨터 화면 크기마다(1920×1080 · 1440×900 · 1366×768 · 1280×720) 열한 칸이 <b>창 안에 있고 손가락이 닿는다</b>
+         (다른 것에 안 덮였다 — 그 자리를 눌렀을 때 그 칸이 눌린다) · 숨긴 칸 0(보여 줄 자료 10장 · 내 발표 자료까지)
+     [7] 창(새 계산기 · 쉬운 상담 · 함께 점검 상담 · 보여 줄 자료 · 한눈에 결과)이 열려도 열한 칸이 닿고,
+         창의 닫기 단추도 안 가려진다 · 메뉴를 누르면 창이 닫히고 그 화면이 선다
+     [8] 폰(390×844) — 메뉴는 한 줄 띠: 굴려도 · 창이 열려도 화면 맨 위 · 칸은 옆으로 밀면 다 있다(숨긴 칸 0) · 누르면 그 화면
    ★ 눈에 보이는 결과(보이나 · 누르면 서나)로 잽니다 — 클래스 이름을 걸개로 삼는 곳은 맨 위 한 곳(8번).
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -24,6 +30,12 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 const MENU = '.top-tab-grid .report-tab';
 const NAMES = ['팩트체크', '종합 대시보드', '현금흐름 분석', '연금 시뮬레이션', '투자 컨설팅', '투자 포트폴리오', '부동산·대출', '교육자금', '상속·증여', '종합 재무설계', '상담 가이드'];
 const STEPS = ['목표', '진단', '처방', '실행'];
+const EXTRA = '.top-tab-grid .fst-act';   /* 메뉴 안 다른 칸 — 쉬운 상담 · 함께 점검 상담 · 보여 줄 자료 10장 · 내 발표 자료 */
+const OVERLAYS = { '새 계산기': 'ncOpen()', '쉬운 상담': 'ezOpen()', '함께 점검 상담': 'wkOpen()', '보여 줄 자료': 'finShow(0)', '한눈에 결과': 'glcOpen()' };
+/* 그 칸 가운데를 눌렀을 때 정말 그 칸이 눌리나 — 창 밖 · 덮임 · 숨김을 한 번에 잽니다 */
+const HIT = `function(e,minH){ if(!e||!e.offsetParent) return false; var r=e.getBoundingClientRect(); if(r.width<1||r.height<(minH==null?44:minH)) return false;
+  if(r.top<0||r.left<0||r.bottom>innerHeight+0.5||r.right>innerWidth+0.5) return false;
+  var x=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return !!x && e.contains(x); }`;
 
 console.log('[1] 앱이 메뉴를 먼저 연다 (정적)');
 const APP = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
@@ -82,8 +94,75 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
     is(/^재무설계\/계산기\.html/.test(src), '누르면 새 계산기가 열린다 — ' + (src || '안 열림').slice(0, 60)); }
   await q.close();
 
+  console.log('[6] 컴퓨터 — 화면 크기마다 열한 칸이 창 안에서 닿는다 · 숨긴 칸 0');
+  for (const vp of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
+    const w = await open(vp);
+    await w.click('.fin-sample-btn'); await w.waitForTimeout(600);
+    const r = await w.evaluate(({ M, X, H }) => { const hit = eval('(' + H + ')');
+      const t = [...document.querySelectorAll(M)], x = [...document.querySelectorAll(X)];
+      return { n: t.length, ok: t.filter(e => hit(e)).length, off: t.filter(e => !hit(e)).map(e => (e.querySelector('.rt-title') || e).textContent.trim()),
+        xn: x.length, hid: x.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
+    is(r.n === NAMES.length && r.ok === r.n, `${vp.width}×${vp.height} — 열한 칸이 창 안에서 닿는다 ${r.ok}/${r.n}` + (r.off.length ? ' · 안 닿음: ' + r.off.join(', ') : ''));
+    is(r.xn >= 10 && r.hid === 0, `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
+    await w.close();
+  }
+
+  console.log('[7] 창이 열려도 메뉴가 닿고, 누르면 창이 닫히며 그 화면이 선다');
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
+    const o = await open(vp);
+    await o.click('.fin-sample-btn'); await o.waitForTimeout(600);
+    for (const [nm, fn] of Object.entries(OVERLAYS)) {
+      await o.evaluate(fn => { try { eval(fn); } catch (e) {} }, fn); await o.waitForTimeout(700);
+      const r = await o.evaluate(({ M, H }) => { const hit = eval('(' + H + ')');
+        const ov = document.querySelector('body > #apexDeckModal, body > .wk-ov');
+        const t = [...document.querySelectorAll(M)].filter(e => hit(e));
+        /* 창의 닫기 단추 — 「닫기」 · ✕ 라고 적힌 단추 */
+        const cl = ov ? [...ov.querySelectorAll('button, [onclick]')].filter(e => /닫기|✕|×/.test(e.textContent || '') && e.offsetParent) : [];
+        const tb = document.querySelector('.report-topbar').getBoundingClientRect(), orr = ov ? ov.getBoundingClientRect() : null;
+        return { ov: !!ov, ok: t.length, n: document.querySelectorAll(M).length, ovL: orr ? Math.round(orr.left) : -1, mR: Math.round(tb.right), close: cl.length === 0 ? null : cl.some(e => hit(e, 1)) }; }, { M: MENU, H: HIT });   /* 닫기 단추는 「가려졌나」 만 — 크기는 이 자가 재는 것이 아닙니다 */
+      is(r.ov && r.ok === r.n, `${vp.width}×${vp.height} · 「${nm}」 창이 열려도 열한 칸이 닿는다 — ${r.ov ? r.ok + '/' + r.n : '창이 안 열림'}`);
+      is(r.ovL >= r.mR - 1, `${vp.width}×${vp.height} · 「${nm}」 창이 메뉴 <b>옆에서</b> 열린다(창 안 내용이 메뉴 밑에 안 깔린다) — 창 왼쪽 ${r.ovL}px · 메뉴 오른쪽 ${r.mR}px`);
+      if (r.close !== null) is(r.close, `${vp.width}×${vp.height} · 「${nm}」 창의 닫기 단추가 메뉴에 안 가려진다`);
+      const go = await o.evaluate(async M => { const b = [...document.querySelectorAll(M)].find(e => /교육자금/.test(e.textContent)); b.click();
+        await new Promise(r => setTimeout(r, 700)); const on = document.querySelector('.tab-pane.on');
+        return { ov: !!document.querySelector('body > #apexDeckModal, body > .wk-ov'), id: on ? on.id : '', h: on ? on.getBoundingClientRect().height : 0 }; }, MENU);
+      is(!go.ov && go.id === 'tab-edufund' && go.h > 80, `「${nm}」 창에서 메뉴 「교육자금」 을 누르면 창이 닫히고 그 화면 — ${go.ov ? '창이 남음' : go.id}`);
+      await o.evaluate(M => document.querySelector(M + '[onclick*="dashboard"]') && document.querySelector(M + '[onclick*="dashboard"]').click(), MENU); await o.waitForTimeout(300);
+    }
+    await o.close();
+  }
+
+  console.log('[8] 폰 — 한 줄 띠: 굴려도 · 창이 열려도 맨 위 · 칸은 옆으로 밀면 다 있다');
+  const ph = await open({ width: 390, height: 844 });
+  await ph.evaluate(() => finSample()); await ph.waitForTimeout(600);   /* 폰은 입력 기둥이 접혀 견본 단추가 안 보입니다 */
+  const band = () => ph.evaluate(({ M, X, H }) => { const hit = eval('(' + H + ')');
+    const g = document.querySelector('.top-tab-grid'), r = g.getBoundingClientRect();
+    const all = [...document.querySelectorAll(M)].concat([...document.querySelectorAll(X)]);
+    return { top: Math.round(r.top), h: Math.round(r.height), hits: [...document.querySelectorAll(M)].filter(e => hit(e)).length,
+      n: all.length, hid: all.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
+  const b0 = await band();
+  is(b0.h > 0 && b0.h <= 80 && b0.hits >= 2, `처음 — 띠 높이 ${b0.h}px · 닿는 칸 ${b0.hits}개`);
+  is(b0.n >= 21 && b0.hid === 0, `칸 ${b0.n}개(열한 칸 · 보여 줄 자료 · 내 발표 자료)가 다 띠 안에 있다 — 숨김 ${b0.hid}`);
+  await ph.evaluate(() => { const m = document.querySelector('.main'); (m && m.scrollHeight > m.clientHeight ? m : document.scrollingElement).scrollTop = 3000; }); await ph.waitForTimeout(300);
+  const b1 = await band();
+  is(b1.top >= -1 && b1.top <= 2 && b1.hits >= 2, `아래로 굴려도 띠가 맨 위에서 닿는다 — 위 끝 ${b1.top}px · 닿는 칸 ${b1.hits}개`);
+  for (const [nm, fn] of Object.entries(OVERLAYS)) {
+    await ph.evaluate(fn => { try { eval(fn); } catch (e) {} }, fn); await ph.waitForTimeout(700);
+    const r = await band();
+    const ovTop = await ph.evaluate(() => { const ov = document.querySelector('body > #apexDeckModal, body > .wk-ov'); return ov ? Math.round(ov.getBoundingClientRect().top) : -1; });
+    is(r.top >= -1 && r.top <= 2 && r.hits >= 2 && ovTop >= r.h - 2, `「${nm}」 창이 열려도 띠가 맨 위에서 닿고, 창은 띠 밑에서 연다 — 띠 ${r.top}~${r.top + r.h}px · 창 ${ovTop}px`);
+    const go = await ph.evaluate(async M => { const b = [...document.querySelectorAll(M)].find(e => /교육자금/.test(e.textContent));
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise(r => setTimeout(r, 200));
+      const q = b.getBoundingClientRect(), x = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      if (!x || !b.contains(x)) return { blocked: true }; x.click();
+      await new Promise(r => setTimeout(r, 700)); const on = document.querySelector('.tab-pane.on');
+      return { ov: !!document.querySelector('body > #apexDeckModal, body > .wk-ov'), id: on ? on.id : '' }; }, MENU);
+    is(!go.blocked && !go.ov && go.id === 'tab-edufund', `「${nm}」 창에서 띠의 「교육자금」 을 누르면 창이 닫히고 그 화면 — ${go.blocked ? '눌리지 않음' : go.ov ? '창이 남음' : go.id}`);
+  }
+  await ph.close();
+
   is(errs.length === 0, '화면 오류 0' + (errs.length ? ' — ' + errs[0] : ''));
   await b.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });
 function done(){ if (bad.length) { console.error(`\n✗ check-finmenu — 고칠 자리 ${bad.length}곳`); process.exit(1); }
-  console.log('\n✓ check-finmenu — 사장님 메뉴 열한 칸이 늘 보이고, 누르면 저마다 섭니다'); }
+  console.log('\n✓ check-finmenu — 사장님 메뉴 열한 칸이 어느 화면 · 어느 창에서도 보이고 닿고, 누르면 저마다 섭니다'); }
