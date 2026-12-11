@@ -259,8 +259,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   is(mk.go === 'k9|info', '  넣고 나면 <b>고객 창 정보 탭</b>이 열린다 — ' + mk.go);
   is(mk.one === 'k9|홍길동|010-7777-8888|ref', '  🔗 판 X819 — 같은 분을 <b>DB 통합 CRM 에도</b>(crmOneMake · 새 고객 번호 · 실명 · 번호 · 어디서) — ' + mk.one);
 
-  console.log('
-[13] 🔗 고객 한 분 = DB 통합 CRM 한 줄 — 두 줄이 안 생기게 (판 X819)');
+  console.log('\n[13] 🔗 고객 한 분 = DB 통합 CRM 한 줄 — 두 줄이 안 생기게 (판 X819)');
   const one = await page.evaluate(() => {
     const rows = [{ id: 'a', customer_name: '홍길동', phone: '010-1111-2222' }, { id: 'b', customer_name: '홍길순', phone: '' },
                   { id: 'c', customer_name: '홍길순', phone: '' }, { id: 'd', customer_name: '홍말순', phone: '010-3333-4444' },
@@ -275,11 +274,10 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   is(one.sp === 'd', '  실명은 띄어쓰기를 빼고 견준다 (받음 ' + one.sp + ')');
   is(one.linked === '-', '  이미 다른 고객에 이어진 줄은 안 쓴다 (받음 ' + one.linked + ')');
   is(one.src === '소개,지인,개척,개인,개인', '  종류는 개인 갈래(db-crm CRM_개인출처) — 배정 한도에 안 셈 — ' + one.src);
-  const om = (src.match(/function crmOneMake([sS]*?
-}/) || [''])[0];
+  const om = (src.match(/function crmOneMake\([\s\S]*?\n\}/) || [''])[0];
   is(/customer_name:nm,/.test(om) && /client_id:cid/.test(om) && /assigned_to:me/.test(om) && /stage:'미접촉'/.test(om) && !/contracted_at|policy_sent_at/.test(om),
     '  새 줄 = 실명 · 내 담당 · client_id 로 이어짐 · 단계 미접촉(계약일 등 지어내지 않음)');
-  is(/crmLinkSet(hit.id,cid,/.test(om), '  잇는 것은 crmLinkSet 한 곳(다리는 dbs.client_id 하나 · 판 X161)');
+  is(/crmLinkSet\(hit\.id,cid,/.test(om), '  잇는 것은 crmLinkSet 한 곳(다리는 dbs.client_id 하나 · 판 X161)');
   is(pick.cliTab === 'home' && pick.dbTab === 'home',
      '둘 다 <b>화면을 안 옮긴다</b> — 홈 그대로 (받음 ' + pick.cliTab + ' / ' + pick.dbTab + ')');
 
