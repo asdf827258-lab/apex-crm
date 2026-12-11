@@ -84,6 +84,9 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* 처음 들어온 날에만 뜨는 안내 · 아침 브리핑 · 대표 알림(…Ovl)은 사람이 한 번 닫는 것 — 여기서는 걷고 잽니다 */
     const clearOvl = () => page.evaluate(() => [...document.querySelectorAll('[id$=Ovl]')].forEach(o => o.remove()));
     await clearOvl();
+    /* 판 X814 — 600클럽 맞춤 걸 분(앞당긴 분 이름)은 「고객관리 [600클럽]」 을 펴야 섭니다 — 펴고 다섯 분을 셉니다 */
+    await page.evaluate(() => { if (!document.querySelector('.hv2 .c6p') && window.HOME_V2 && HOME_V2.c6Fold) HOME_V2.c6Fold(); });
+    await page.waitForTimeout(300);
 
     const NB = await page.evaluate(() => [...document.querySelectorAll('[onclick]')]
       .filter(e => e.getAttribute('onclick').indexOf('HOME_V2.crm(') >= 0 && e.closest('.hv2') && e.getClientRects().length)
@@ -102,7 +105,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const e = [...document.querySelectorAll(s)].find(x => (o == null || x.getAttribute('onclick') === o) && x.getClientRects().length);
       if (!e) return null;
       /* 고객 창은 머리가 위에 붙어 있어(sticky) — 사람처럼 맨 위(폰은 main 이 굴림)에서 보고, 아래에 있어 안 보일 때만 가운데로 굴림(아래 끝은 폰 아래 띠 뒤) */
-      if (e.closest('#cusWin')) { const m = document.getElementById('main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); const q = e.getBoundingClientRect(); if (q.bottom > innerHeight - 70) e.scrollIntoView({ block: 'center' }); }
+      if (e.closest('#cusWin')) { const m = document.getElementById('main'), ob = document.getElementById('cusOverBox'); if (ob) ob.scrollTop = 0; else { if (m) m.scrollTop = 0; window.scrollTo(0, 0); } const q = e.getBoundingClientRect(); if (q.bottom > innerHeight - 70) e.scrollIntoView({ block: 'center' }); }
       else e.scrollIntoView({ block: 'center', inline: 'center' });
       const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
       return { x, y, hit: !!t && (t === e || e.contains(t)), top: t ? (t.id || t.className || t.tagName) + '' : '' };
@@ -111,7 +114,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     const st = () => page.evaluate(() => {
       const f = document.getElementById('crmFrame'), w = document.getElementById('cusWin'); let open = [], nm = '';
       try { const d = f && f.contentDocument; open = d ? [...d.querySelectorAll('.modal.open')].map(m => m.id) : []; nm = d ? ((d.getElementById('customerName') || {}).value || '') : ''; } catch (e) {}
-      return { solo: document.body.classList.contains('crm-solo'), tab: window.lastTab, win: w && w.getClientRects().length ? (w.getAttribute('data-db') || ('cli:' + ((window.OSC && OSC.current && OSC.current.id) || ''))) : '', open, nm };
+      return { solo: document.body.classList.contains('crm-solo'), tab: window.lastTab, over: !!document.querySelector('#cusOver.on #cusWin'), win: w && w.getClientRects().length ? (w.getAttribute('data-db') || ('cli:' + ((window.OSC && OSC.current && OSC.current.id) || ''))) : '', open, nm };
     });
     const fr = () => page.frame({ url: /db-crm\.html/ });
     /* 이름 → 그분 고객 창(#cusWin data-db) */
@@ -134,7 +137,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       await page.waitForFunction(o => {
         const e = [...document.querySelectorAll('#cusWin [onclick]')].find(x => x.getAttribute('onclick') === o);
         if (!e) return false;
-        const m = document.getElementById('main'); if (m) m.scrollTop = 0;
+        const m = document.getElementById('main'), ob = document.getElementById('cusOverBox'); if (ob) ob.scrollTop = 0; else if (m) m.scrollTop = 0;
         if (e.getBoundingClientRect().bottom > innerHeight - 70) e.scrollIntoView({ block: 'center' });
         const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
         return !!t && (t === e || e.contains(t));
@@ -151,7 +154,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const p = await box('#cusWin .osc-detail-back');
       if (!p || !p.hit) { is(false, '← 돌아가기 ' + (p ? '위를 다른 것(' + p.top + ')이 덮고 있다' : '단추가 없다')); return; }
       await page.mouse.click(p.x, p.y);
-      await page.waitForFunction(() => window.lastTab === 'home' && document.querySelector('.hv2'), null, { timeout: 8000 }).catch(() => {});
+      await page.waitForFunction(() => window.lastTab === 'home' && document.querySelector('.hv2') && !document.querySelector('#cusOver.on'), null, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(300);
     };
 
@@ -162,7 +165,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const e1 = await openName(b);
       if (e1) { is(false, '[2] ' + b.t + ' — ' + e1); continue; }
       let s = await st(); const want = WANT(b);
-      is(s.tab === 'clients' && !s.solo && (want === 'cli:*' ? /^cli:.+/.test(s.win) : s.win === want), '[2] ' + b.t + ' → 그분 고객 창 하나(' + want + ') — ' + JSON.stringify(s));
+      is(s.tab === 'home' && s.over && !s.solo && (want === 'cli:*' ? /^cli:.+/.test(s.win) : s.win === want), '[2] ' + b.t + ' → 오늘을 떠나지 않고 그 위에 그분 고객 창 하나(X814 · ' + want + ') — ' + JSON.stringify(s));
       if (!b.id) { await backHome(); s = await st(); is(s.tab === 'home', '[2] ' + b.t + ' (고객 365일 분) — ← 돌아가기 → 오늘로'); continue; }
       if (shotDir && b.id === 'd3') await page.screenshot({ path: path.join(shotDir, `today_appt_win_${w}.png`) });
       const e2 = await openEdit(b.id);
@@ -259,7 +262,25 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       await page.evaluate(() => go('home'));
       await page.waitForTimeout(600);
       const s = await st();
-      is(!s.solo && s.tab === 'home' && !s.open.length, '[5] CRM 창이 떠 있을 때 다른 화면(오늘)으로 가면 창도 덮개도 같이 걷힌다 — ' + JSON.stringify(s));
+      is(!s.solo && s.tab === 'home' && !s.open.length && !s.over && !s.win, '[5] CRM 창이 떠 있을 때 다른 화면(오늘)으로 가면 창도 덮개도 같이 걷힌다(오늘 위 고객 창도) — ' + JSON.stringify(s));
+    }
+
+    /* [9] 판 X814 — 오늘 위 고객 창을 ✕ 로 닫으면 오늘 그 자리(굴린 높이)로 · 다른 화면으로 안 감 */
+    {
+      const b = NB.find(x => x.id === 'd3') || NB[NB.length - 1];
+      await clearOvl();
+      const p = await nameBox(b.on);
+      const y0 = await page.evaluate(() => { const m = document.getElementById('main'); return (m ? m.scrollTop : 0) + window.scrollY; });
+      if (p && p.hit) await page.mouse.click(p.x, p.y);
+      await page.waitForFunction(() => !!document.querySelector('#cusOver.on #cusWin'), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(400);
+      const x = await box('#cusOver .cov-x');
+      is(!!x && x.hit, '[9] ✕ 단추가 보이고 눌린다 ' + (x ? x.top : '— 없음'));
+      if (x && x.hit) await page.mouse.click(x.x, x.y);
+      await page.waitForFunction(() => !document.querySelector('#cusOver.on'), null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      const s = await st(), y1 = await page.evaluate(() => { const m = document.getElementById('main'); return (m ? m.scrollTop : 0) + window.scrollY; });
+      is(s.tab === 'home' && !s.over && !s.win && y0 > 0 && Math.abs(y1 - y0) <= 40, '[9] ✕ → 오늘 그대로 · 보던 높이로(' + y0 + ' → ' + y1 + ') — ' + JSON.stringify(s));
     }
 
     is(hardErr(errs).length === 0, '[6] 콘솔 에러 0건' + (hardErr(errs).length ? ' — ' + hardErr(errs).slice(0, 3).join(' | ') : ''));

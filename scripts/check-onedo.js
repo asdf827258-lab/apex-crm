@@ -145,6 +145,8 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     /* 🏆 판 X736 — 600클럽 칸(.c6p)도 같이 긁습니다. 머리의 「N명」 이 이 칸에서
        <b>어디서 왔는지</b> 를 재기 위해서입니다 (아래 [1] 의 마지막 네 줄). */
     O.c6 = (function () {
+      /* 판 X814 — 맞춤 걸 분 칸은 「고객관리 [600클럽]」 을 펴야 섭니다 */
+      if (!document.querySelector('#hv2 .c6p') && HOME_V2.c6Fold) HOME_V2.c6Fold();
       const c = document.querySelector('#hv2 .c6p');
       if (!c || !보임(c)) return null;
       const t = 글(c), l = c.querySelector('.c6p-l');
