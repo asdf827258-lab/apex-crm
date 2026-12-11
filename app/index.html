@@ -10048,10 +10048,17 @@ function crmOneNm(v){ return (''+(v||'')).replace(/\s+/g,''); }
 function crmOneRows(cb){
   var sb=(typeof osClient==='function')?osClient():null,me=(typeof arMyId==='function')?arMyId():null;
   if(!sb||!me){ cb(null,'로그인 후 이용하세요'); return; }
-  sb.from('dbs').select('id,customer_name,phone,client_id').eq('assigned_to',me).is('client_id',null).range(0,2999).then(function(r){
-    if(r&&r.error){ cb(null,(''+(r.error.message||'')).slice(0,80)); return; }
-    cb((r&&r.data)||[],'');
-  },function(e){ cb(null,(e&&e.message)||'네트워크 오류'); });
+  /* 쪽마다 차례(id)를 박고 1,000줄씩 끝까지 — 서버가 한 번에 1,000줄에서 자릅니다(check-dbpage) */
+  var all=[],PG=1000;
+  var one=function(a){
+    sb.from('dbs').select('id,customer_name,phone,client_id').eq('assigned_to',me).is('client_id',null).order('id',{ascending:true}).range(a,a+PG-1).then(function(r){
+      if(r&&r.error){ cb(null,(''+(r.error.message||'')).slice(0,80)); return; }
+      var L=(r&&r.data)||[]; all=all.concat(L);
+      if(L.length===PG&&a<20000){ one(a+PG); return; }
+      cb(all,'');
+    },function(e){ cb(null,(e&&e.message)||'네트워크 오류'); });
+  };
+  one(0);
 }
 /* 같은 분인 줄 — 번호가 같으면(딱 한 줄) 그 줄, 아니면 실명이 꼭 같고 번호가 안 어긋나는 줄(딱 한 줄). 둘 이상이면 고르지 않습니다 */
 function crmOneFind(rows,nm,ph){
