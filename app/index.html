@@ -23124,8 +23124,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-11 19:53';
-var APP_BUILD_NOTE='⚖ <b>상품전략기 약관 비교 「원문끼리 비교」</b>(판 X821 · 사장님 말씀 「약관 발췌해서 비교하는것도 약관 실제 내용을 발췌한것들을 서로 비교하는건 어떄?」) — 📑 줄마다 상세 비교 · 📘 직접 비교에 단추 하나: 쉬운 말 없이 약관 문장끼리 나란히, 다른 상품 원문에는 없는 말(숫자+단위 · 약관 낱말)만 노랗게 + 줄마다 「같은 말」. ★ 글자로만 맞대 봄 — 어느 쪽이 낫다는 판정·새 숫자 없음, 1-5종/1~5종·별표 번호·띄어쓰기 차이는 안 칠함.';
+var APP_BUILD='2026-12-11 20:10';
+var APP_BUILD_NOTE='📇 <b>컴퓨터 오늘 — 오른쪽에 고객 창</b>(판 X824 · 사장님 말씀 2026-12-11 「컴퓨터로 보면 너무 붕 떠버려 … 고객 창을 그쪽에 띄우면서 관리하도록 … 연동 시켜서 마무리해줘」) — 넓은 화면(1280px~) 오늘 오른쪽에 「📇 고객 창」 칸이 늘 섭니다(찾기 · 최근 본 분 · ＋ 고객 넣기). 왼쪽에서 이름을 누르면 덮지 않고 <b>그 칸 자리</b>에서 그분 창이 열리고, 닫으면 오늘을 다시 읽어 고친 것이 바로 섭니다. 자리가 모자라면 오늘을 한 줄로. 오른쪽 카드 사이를 벌리던 것을 걷어 차곡차곡 · ⚖ <b>상품전략기 약관 비교 「원문끼리 비교」</b>(판 X821 · 사장님 말씀 「약관 발췌해서 비교하는것도 약관 실제 내용을 발췌한것들을 서로 비교하는건 어떄?」) — 📑 줄마다 상세 비교 · 📘 직접 비교에 단추 하나: 쉬운 말 없이 약관 문장끼리 나란히, 다른 상품 원문에는 없는 말(숫자+단위 · 약관 낱말)만 노랗게 + 줄마다 「같은 말」. ★ 글자로만 맞대 봄 — 어느 쪽이 낫다는 판정·새 숫자 없음, 1-5종/1~5종·별표 번호·띄어쓰기 차이는 안 칠함.';
 
 
 
@@ -83902,10 +83902,13 @@ function cusOverTry(){
     CUS_OVER.y=window.scrollY||0; CUS_OVER.my=m?m.scrollTop:0; CUS_OVER.rx=r?r.scrollLeft:0;
   }
   if(!h){ h=document.createElement('div');h.id='cusOver';document.body.appendChild(h); }
-  h.innerHTML='<div class="cov-dim" onclick="cusOverClose()"></div>'+
+  /* 📇 판 X824 — 넓은 화면 오늘이면 덮개가 아니라 <b>오른쪽 고객 창 칸 자리</b>에(어둡게 안 덮음 · 오늘이 보임) */
+  var dk=(typeof CUS_SIDE!=='undefined')&&CUS_SIDE.on&&cusSideFit();
+  h.className=dk?'dock':''; h.style.cssText=dk?CUS_SIDE.css:'';
+  h.innerHTML=(dk?'':'<div class="cov-dim" onclick="cusOverClose()"></div>')+
     '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+
     '<button type="button" class="cov-x" onclick="cusOverClose()" aria-label="닫고 오늘로" title="닫고 오늘로">✕</button></div>';
-  h.classList.add('on'); document.body.classList.add('cov-on'); CUS_OVER.on=true;
+  h.classList.add('on'); if(dk)document.body.classList.remove('cov-on'); else document.body.classList.add('cov-on'); CUS_OVER.on=true;
   try{ var b=document.getElementById('cusOverBox'); if(b)b.scrollTop=0; }catch(e1){}
   try{ osClientsAfterRender(); }catch(e2){}
   return true;
@@ -83913,7 +83916,7 @@ function cusOverTry(){
 /* 덮개만 걷음(go 가 부름) — 창 상태는 그대로 */
 function cusOverDrop(){
   var h=document.getElementById('cusOver');
-  if(h){ h.classList.remove('on'); h.innerHTML=''; }
+  if(h){ h.classList.remove('on','dock'); h.style.cssText=''; h.innerHTML=''; }
   document.body.classList.remove('cov-on'); CUS_OVER.on=false;
 }
 /* 닫기 — 창 상태를 비우고 오늘을 다시 읽어 보던 자리로 */
@@ -83930,7 +83933,135 @@ function cusOverClose(){
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CUS_OVER.on&&!document.body.classList.contains('crm-solo'))cusOverClose(); });
 /* go() 맨 앞(crmSoloEnd 옆)에서 부름 — 다른 화면으로 가면 덮개만 걷음. go 머리 3000자 한도라 한 줄짜리 함수로 */
-function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); }
+function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); if(typeof CUS_SIDE!=='undefined'&&CUS_SIDE.on)cusSideOff(); }   /* 📇 판 X824 — 오른쪽 칸도 걷음 */
+/* ══ 📇 <b>넓은 화면 오늘 — 오른쪽 고객 창 칸</b> (판 X824 · cusSide*) ══════════════════════
+   사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려, 오른쪽을 효과적으로 어떻게 할지,
+   고객 창을 그쪽에 띄우면서 관리하도록 하면 좋을거 같고 연동 시켜서 마무리해줘」.
+   ⚠ 재어 보니 1920 화면에서 오늘(최대 1080px)이 왼쪽에 붙어 <b>오른쪽 570px 가 통째로 빈 자리</b>였고,
+     1440 에서도 오늘 위에 뜨는 고객 창(판 X814)이 오늘을 덮었습니다.
+   ★ 넓은 화면(1280px~)의 「오늘」 에서만 오른쪽에 <b>고객 창 칸</b>이 늘 섭니다 — 비었을 때는 찾기 · 최근 본 분 · ＋ 고객 넣기.
+   ★ 왼쪽에서 이름을 누르면(cusGo · cusDbGo 그대로) 판 X814 의 창이 <b>덮개가 아니라 이 칸 자리</b>에 섭니다 —
+     어둡게 덮지 않아 오늘을 보면서 그분을 고칩니다. 다른 분을 누르면 그 자리에서 바뀝니다.
+   ★★ <b>창을 새로 안 그립니다</b> (5번) — #cusOver 그대로(class="dock"). 창 안 칸 · 저장 코드 0줄 바뀜.
+     점검들이 보는 「#cusOver.on #cusWin」 · ✕ 로 닫기 · Esc 도 그대로입니다.
+   ★ 닫으면(✕ · ← 돌아가기) 예전처럼 오늘을 다시 읽어 고친 것이 왼쪽에 바로 섭니다(go('home') · 연동).
+   ★ 칸이 들어갈 자리가 모자라면(1280~1700) 오늘 칸을 좁히고 한 줄로 세웁니다(.hv2-one). 폰 · 좁은 화면은 그대로(덮개).
+   ★ 다른 화면으로 가면 칸을 걷습니다(cusOverEnd · go 머리를 안 늘림). 서버는 명단을 아직 안 읽었을 때 한 번만(osLoadClients · 7번). */
+var CUS_SIDE={on:false,css:'',w:0,q:'',ro:null,rt:0,tries:0};
+function cusSideFit(){
+  var t=''; try{ t=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ t=''; }
+  return window.innerWidth>=1280&&t==='home'&&!!document.getElementById('hv2');
+}
+function cusSideCss(){
+  if(document.getElementById('cusSideCss'))return;
+  var s=document.createElement('style');s.id='cusSideCss';
+  s.textContent='#cusSide{position:fixed;bottom:0;z-index:110;background:var(--t-card);border-left:1px solid var(--t-line);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 48px;box-sizing:border-box}'+
+    '#cusSide .cs-hd{display:flex;align-items:center;gap:10px}#cusSide .cs-hd b{flex:1;font-size:19px;color:var(--t-text)}'+
+    '#cusSide .cs-add{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--t-point);color:var(--t-card);font:inherit;font-size:15px;font-weight:700;cursor:pointer}'+
+    '#cusSide .cs-sub{margin:6px 0 14px;font-size:14px;line-height:1.5;color:var(--t-sub)}'+
+    '#cusSide .cs-q{display:block;width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);font:inherit;font-size:16px;color:var(--t-text)}'+
+    '#cusSide .cs-lab{margin:18px 0 6px;font-size:14px;font-weight:700;color:var(--t-sub)}'+
+    '#cusSide .cs-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;margin:0 0 6px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}'+
+    '#cusSide .cs-r:hover{border-color:var(--t-point);background:var(--t-point-l)}'+
+    '#cusSide .cs-r .n{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--t-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '#cusSide .cs-r .s{font-size:14px;color:var(--t-sub)}'+
+    '#cusSide .cs-none{padding:14px;border-radius:12px;background:var(--t-bg);font-size:15px;line-height:1.5;color:var(--t-sub)}'+
+    '#cusSide .cs-all{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);font:inherit;font-size:15px;font-weight:700;color:var(--t-point-d);cursor:pointer}'+
+    '#cusOver.dock{left:auto!important;bottom:0;z-index:240}'+
+    '#cusOver.dock .cov-box{position:absolute;inset:0;width:auto;max-width:none;box-shadow:-6px 0 22px rgba(15,23,42,.12);border-left:1px solid var(--t-line)}'+
+    '#cusOver.dock .cov-x{position:absolute}'+
+    '.hv2.hv2-one .hv2-g{display:block}'+
+    'body.cus-side #osGuideFab,body.cus-side #osVaFab{right:calc(var(--cus-side-w,0px) + 18px)!important}';
+  document.head.appendChild(s);
+}
+/* 자리 재기 — 오늘이 그대로 들어가면 그대로, 모자라면 오늘을 좁힘 */
+function cusSideLay(){
+  var pane=document.querySelector('.tab-pane.hm-v2'),hv=document.getElementById('hv2'),m=document.getElementById('main');
+  if(!cusSideFit()||!pane||!hv||!m){
+    cusSideOff();
+    /* 다른 화면에서 오늘로 올 때는 그리는 순간 아직 앞 화면 이름(lastTab)이라 — 화면이 바뀐 뒤 한 번 더 잼 */
+    if(pane&&hv&&m&&!CUS_SIDE.again){ CUS_SIDE.again=1; setTimeout(function(){ CUS_SIDE.again=0; try{ if(cusSideFit())cusSideLay(); }catch(e){} },0); }
+    return;
+  }
+  cusSideCss();
+  var mr=m.getBoundingClientRect(),PW=1080,W=Math.min(600,Math.floor(mr.width-PW-24));
+  if(W<440){ W=440; PW=Math.max(600,Math.floor(mr.width-W-24)); }
+  pane.style.maxWidth=PW+'px';
+  if(PW<1000)hv.classList.add('hv2-one'); else hv.classList.remove('hv2-one');
+  var tn=document.querySelector('.topnav'),top=tn?Math.max(0,Math.round(tn.getBoundingClientRect().bottom)):0;
+  var css='top:'+top+'px;width:'+W+'px;right:'+Math.max(0,Math.round(window.innerWidth-mr.right))+'px';
+  var sd=document.getElementById('cusSide');
+  if(!sd){ sd=document.createElement('aside');sd.id='cusSide';sd.setAttribute('aria-label','고객 창');document.body.appendChild(sd); }
+  sd.style.cssText=css; CUS_SIDE.css=css; CUS_SIDE.w=W;
+  document.body.style.setProperty('--cus-side-w',W+'px');
+  var ov=document.getElementById('cusOver'); if(ov&&ov.classList.contains('dock'))ov.style.cssText=css;
+  if(!CUS_SIDE.on){ CUS_SIDE.on=true; CUS_SIDE.tries=0; document.body.classList.add('cus-side'); cusSidePaint(); }
+  /* 다른 화면으로 가는 길에 오늘이 한 번 더 그려지면(go 안에서 HOME_V2.paint) 칸이 다시 설 수 있어 — 화면이 바뀐 뒤 한 번 더 봄 */
+  setTimeout(function(){ try{ if(CUS_SIDE.on&&!cusSideFit())cusSideOff(); }catch(e){} },0);
+  setTimeout(function(){ try{ if(CUS_SIDE.on&&!cusSideFit())cusSideOff(); }catch(e){} },400);
+  if(!CUS_SIDE.ro){
+    CUS_SIDE.ro=1;
+    var re=function(){ clearTimeout(CUS_SIDE.rt); CUS_SIDE.rt=setTimeout(function(){ try{ if(CUS_SIDE.on||cusSideFit())cusSideLay(); }catch(e){} },120); };
+    window.addEventListener('resize',re);
+    try{ if(window.ResizeObserver)new ResizeObserver(re).observe(m); }catch(e2){}
+  }
+}
+/* 칸 걷기 — 다른 화면 · 좁은 화면. 창이 칸 자리에 서 있었으면 덮개로 바꿔 세움(보던 분을 안 잃게) */
+function cusSideOff(){
+  if(!CUS_SIDE.on)return;
+  CUS_SIDE.on=false; document.body.classList.remove('cus-side');
+  var sd=document.getElementById('cusSide'); if(sd)sd.parentNode.removeChild(sd);
+  var pane=document.querySelector('.tab-pane.hm-v2'),hv=document.getElementById('hv2');
+  if(pane)pane.style.maxWidth=''; if(hv)hv.classList.remove('hv2-one');
+  var ov=document.getElementById('cusOver');
+  if(ov&&ov.classList.contains('dock')&&CUS_OVER.on){ try{ cusOverTry(); }catch(e){} }
+}
+/* 비었을 때 칸 — 찾기 · 최근 본 분 · ＋ 고객 넣기 · 고객 전체 */
+function cusSideRows(q){
+  var L=(typeof OSC!=='undefined'&&OSC.list)||[],out=[],i,j,c;
+  var qn=crmOneNm(q||'').toLowerCase(),qd=crmOneDig(q||'');
+  if(!qn){
+    var R=cmRecent();
+    for(i=0;i<R.length&&out.length<8;i++)for(j=0;j<L.length;j++)if(L[j].id===R[i].id){ out.push(L[j]); break; }
+    return out;
+  }
+  for(i=0;i<L.length&&out.length<30;i++){
+    c=L[i];
+    var nm=crmOneNm(cmName(c)||c.name_masked||'').toLowerCase();
+    if(nm.indexOf(qn)>=0||(qd.length>=3&&crmOneDig(c.phone).indexOf(qd)>=0))out.push(c);
+  }
+  return out;
+}
+function cusSideListHtml(q){
+  if(typeof OSC==='undefined')return '';
+  if(!OSC.loaded)return '<div class="cs-none">고객 명단을 읽는 중입니다…</div>';
+  if(OSC.err)return '<div class="cs-none">⚠ 고객 명단을 못 읽었습니다 — '+osEsc(OSC.err)+'</div>';
+  var R=cusSideRows(q),h='',i,c;
+  for(i=0;i<R.length;i++){
+    c=R[i];
+    var st=''; try{ st=(typeof cmTemp==='function')?(cmTemp(c.id).e||''):''; }catch(e){ st=''; }
+    h+='<button type="button" class="cs-r" onclick="cusGo({cli:\''+osEsc(c.id)+'\'})"><span class="n">'+osEsc(st?st+' ':'')+osEsc(cmName(c)||c.name_masked||'이름 없음')+'</span>'+
+      (c.phone?'<span class="s">'+osEsc((''+c.phone).slice(-4))+'</span>':'')+'<span class="s">›</span></button>';
+  }
+  if(h)return '<div class="cs-lab">'+(q?'찾은 분 '+R.length+(R.length>=30?'+':''):'최근 본 분')+'</div>'+h;
+  return '<div class="cs-none">'+(q?'「'+osEsc(q)+'」 — 내 고객에 없습니다. 새 분이면 ＋ 고객 넣기':'아직 최근 본 분이 없습니다 — 위에서 찾거나 왼쪽 오늘에서 이름을 누르십시오')+'</div>';
+}
+function cusSidePaint(){
+  var sd=document.getElementById('cusSide'); if(!sd)return;
+  if(typeof OSC!=='undefined'&&!OSC.loaded&&!OSC.busy){ try{ osLoadClients(); }catch(e){} }
+  if(typeof OSC!=='undefined'&&OSC.busy&&CUS_SIDE.tries<40){ CUS_SIDE.tries++; setTimeout(function(){ if(CUS_SIDE.on)cusSidePaint(); },700); }
+  var n=(typeof OSC!=='undefined'&&OSC.loaded&&!OSC.err)?OSC.list.length:0;
+  sd.innerHTML='<div class="cs-hd"><b>📇 고객 창</b><button type="button" class="cs-add" onclick="cregOpen()">＋ 고객 넣기</button></div>'+
+    '<div class="cs-sub">왼쪽 오늘에서 이름을 누르면 <b>여기서</b> 그분 창이 열립니다 — 오늘은 그대로 보입니다.</div>'+
+    '<input type="search" id="cusSideQ" class="cs-q" placeholder="🔎 이름 · 번호 끝자리로 찾기" autocomplete="off" value="'+osEsc(CUS_SIDE.q)+'" oninput="cusSideFind(this.value)">'+
+    '<div id="cusSideL">'+cusSideListHtml(CUS_SIDE.q)+'</div>'+
+    '<button type="button" class="cs-all" onclick="go(\'clients\')">👥 고객 전체 보기'+(n?' ('+n+'분)':'')+'</button>';
+}
+function cusSideFind(v){
+  CUS_SIDE.q=(''+(v||'')).slice(0,30);
+  var l=document.getElementById('cusSideL'); if(l)l.innerHTML=cusSideListHtml(CUS_SIDE.q);
+}
+
 /* 「← 돌아가기」 — 누르던 자리로. 고객 365일에서 열었으면 명단으로 */
 function osBackToList(){
   if(CUS_OVER.on){ cusOverClose(); return; }   /* 🪟 판 X814 — 오늘 위 창이면 닫기만 */
