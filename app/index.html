@@ -22635,13 +22635,14 @@ function mountFinance(){
   var f=$('finFrame');if(!f||f._mounted)return;
   /* 파일로 물린다. iframe 문서 위치가 app/finance.html 이라 상대경로(상담자료/…)는 그대로 맞는다. */
   f.removeAttribute('srcdoc');
-  /* 판 X700 — 사장님 말씀 (2026-12-03) 「새 계산기는 기본으로해줘」. 앱에서 열면 새 계산기가 첫 화면입니다(start=nc).
-     옛 계산기는 그 아래에 그대로 있고, 넘기는 값(apexFinLoad)도 그대로 받습니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
-  f.setAttribute('src',FIN_URL+'?start=nc');f._mounted=true;
+  /* 판 X815 — 사장님 말씀 (2026-12-10) 「내가 만든 메뉴들 하나도 안 보이고 … 목차나 메뉴는 그대로여야 하는데 어디에 있는지 하나도 안보이잖아」.
+     판 X700 에서 앱이 새 계산기(start=nc)를 화면 가득 먼저 띄워 사장님 메뉴가 그 뒤에 숨었습니다. 이제 메뉴가 첫 화면이고,
+     새 계산기는 목차 맨 위 「🆕 새 계산기」 단추로 엽니다. FIN_URL 은 파일 이름 그대로 둡니다(여러 자가 그 이름으로 파일을 찾습니다) */
+  f.setAttribute('src',FIN_URL);f._mounted=true;
 }
 function reloadFinance(){var f=$('finFrame');if(f){f._mounted=false;f.removeAttribute('src');f.removeAttribute('srcdoc');mountFinance();toast('재무설계 계산기 새로고침');}}
 function openFinanceNewTab(){
-  var w=window.open(FIN_URL+'?start=nc','_blank');   /* 판 X700 — 새 창도 새 계산기가 먼저 */
+  var w=window.open(FIN_URL,'_blank');   /* 판 X815 — 새 창도 사장님 메뉴가 먼저 */
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
 }
 
@@ -23005,8 +23006,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-11 15:15';
-var APP_BUILD_NOTE='🧑‍🤝‍🧑 <b>돈의 길 합본 — 민수와 준호, 사람 같은 말투로</b>(판 X817) — 두 사람 인생을 비교하는 일곱 장의 화면 글을 해요체로 · 대본은 묻고 쉬어 가며 말하듯 · 「둘 다 정말 좋은 아빠였어요」 「이 선은 오늘부터 그리면 돼요」 · 숫자 · 출처 그대로 · 퇴직소득세엔 요건 충족 시 · 지키는 자 check-mjtalk';
+var APP_BUILD='2026-12-11 15:50';
+var APP_BUILD_NOTE='🧑‍🤝‍🧑 <b>돈의 길 합본 — 원본 장면 여섯 · 한 걸음씩 그려지는 두 장</b>(판 X820) — 「백지 한 장에 선 하나」(선 → 10년 뒤 · 15년 뒤 물음 → 걱정 셋 → 걱정마다 자리)와 「부모님의 빈칸은 결국 내 지갑으로」(부모님 노후 부족 · 병 → 내 지갑 → 어머님 보험 → 반대로, 내가 부모님 나이가 되면 → 우리 아이 지갑)이 → 누를 때마다 한 걸음씩 · 원본에서 빠졌던 첫 국민연금 · 병원 침대 · 여든 벤치 · 편지를 되살림(51장 → 57장) · 같이 실려 나감: 판 X819 민수와 준호 일곱 장을 사람 같은 말투로(처음 X817 로 적었다가 main 과 겹쳐 밀었습니다)';
 
 
 

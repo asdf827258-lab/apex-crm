@@ -707,7 +707,7 @@ html,body{font-family:'ApexSym','Pretendard Variable',Pretendard,'Noto Sans KR',
 .ppx.p-cl .vline .w{color:var(--warn)}
 .ppx.p-cl .vline .ok{color:var(--ok)}
 .ppx .brush{font-size:1.3em}
-/* ── 한 걸음씩 그려지는 장 (판 X817 · 사장님 말씀 2026-12-11 「백지위에 선을 그려서 … 애니메이션」) ──
+/* ── 한 걸음씩 그려지는 장 (판 X820 · 사장님 말씀 2026-12-11 「백지위에 선을 그려서 … 애니메이션」) ──
    html.noanim 은 animation 만 끕니다 — 여기는 transition 이라 그대로 섭니다. 숨김은 .stp.arm 일 때만(보는 화면) → 인쇄는 다 나옵니다. */
 .stp{display:flex;flex-direction:column;flex:1;position:relative}
 .stp.arm [data-st]{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
@@ -2002,7 +2002,7 @@ function mk(k,g,nt){var p=PPS[k];return {group:g,type:"html",kicker:p.kicker,tit
 var D=window.DECK,all=D.slides.slice(),used=[],out=[];
 function kk(s){return typeof s.kicker==="function"?s.kicker():s.kicker;}
 function take(k,g){for(var i=0;i<all.length;i++)if(used.indexOf(i)<0&&kk(all[i])===k){used.push(i);var s=all[i];if(g)s.group=g;out.push(s);return;}console.warn("합본: 장표 없음",k);}
-/* ─────────── Ⓑ 민수와 준호 — 원본(돈의 길 최종 70장 · 2026-11-16)에서 빠졌던 장면 · 한 걸음씩 그려지는 두 장 (판 X817) ───────────
+/* ─────────── Ⓑ 민수와 준호 — 원본(돈의 길 최종 70장 · 2026-11-16)에서 빠졌던 장면 · 한 걸음씩 그려지는 두 장 (판 X820) ───────────
    사장님 말씀 2026-12-11 「백지위에 선을 그려서 10년뒤 15년뒤 질문을 한뒤 걱정을 꺼내놓고 해결할수 있도록 애니메이션을 만들어 질문들과 한장에」
    「부모님 노후부족 + 병 -> 나의 지갑에서 반대로 내가 부모님의 나이가 된다면??」 「어머님 보험도 함께」.
    ◾ 한 걸음씩(→ · 스페이스 · 다음 · 장을 누르면) 나타납니다. 다 나타난 뒤에 누르면 다음 장으로 갑니다.
@@ -2462,7 +2462,7 @@ function show(i){
   if(document.getElementById('toc').classList.contains('on'))toc(true);
 }
 window.deckShow=show;
-/* 한 걸음씩 (판 X817) — 장 안에 .stp[data-n] 이 있으면 앞으로 올 때 숨겨 두고(arm), → · 스페이스 · 다음 ▶ 이 한 걸음씩 엽니다.
+/* 한 걸음씩 (판 X820) — 장 안에 .stp[data-n] 이 있으면 앞으로 올 때 숨겨 두고(arm), → · 스페이스 · 다음 ▶ 이 한 걸음씩 엽니다.
    다 열린 뒤에 누르면 다음 장. 뒤로 돌아온 장 · 인쇄는 다 보인 채. 걸음을 아는 곳은 여기 하나입니다. */
 function stepArm(back){var st=document.querySelector('#stage .stp[data-n]');if(!st||back)return;st.classList.add('arm');st.setAttribute('data-at','0');}
 function deckStep(){var st=document.querySelector('#stage .stp.arm');if(!st)return false;

@@ -141,6 +141,20 @@ is(!/@keyframes|animation\s*:|transition\s*:/.test(css), '움직임 0 — 발표
     await pw.close();
   }
 
+  console.log('[9] 로드맵 시간 띠 — 이름표가 겹치지 않나');
+  /* 2026-12-10 라이브에서 찍어 보니 막내 대학(60세)과 은퇴(60세)가 한 자리에 겹쳐 「막내 은퇴 무렵」 처럼 읽혔고,
+     「몇 년 뒤」 칸에 해(2029)를 적으면 2071세에 집이 서서 「100세」 와 「2071세」 가 포개졌습니다. [7] 은 장 밖만 봐서 못 잡았습니다 */
+  for (const q of ['age=42&rage=60&kid=1&houseY=2029&goal=300&nps=110', 'age=35&rage=65&kid=3&houseY=60', 'age=58&rage=60&kid=17&houseY=1']) {
+    const pt = await open(URL0 + '?go=road&' + q, { width: 1600, height: 956 });
+    const t = await pt.evaluate(() => { const T = [...document.querySelectorAll('#deck .sl.on .tl svg text')].map(e => { const r = e.getBoundingClientRect(); return { s: e.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const hit = []; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const A = T[i], B = T[j]; if (A.l < B.r - 1 && B.l < A.r - 1 && A.t < B.b - 1 && B.t < A.b - 1) hit.push(A.s + '↔' + B.s); }
+      const big = T.filter(o => /^\d+세$/.test(o.s) && parseInt(o.s) > 100).map(o => o.s);
+      return { hit, big, house: document.querySelectorAll('#deck .sl.on .seven .when')[2].textContent }; });
+    is(t.hit.length === 0 && t.big.length === 0, `이름표 겹침 0 · 100세 넘는 표 0 (${q}) ` + JSON.stringify(t.hit.concat(t.big)));
+    if (/houseY=2029/.test(q)) is(/^2029년 · \d+년 뒤$/.test(t.house), '「몇 년 뒤」 칸에 해를 적어도 몇 년 뒤로 읽는다 — ' + t.house);
+    await pt.close();
+  }
+
   is(errs.length === 0, '화면 오류 0 ' + (errs.length ? JSON.stringify(errs.slice(0, 3)) : ''));
   is(outside.length === 0, '바깥 부름 0 (글꼴 제외) ' + outside.slice(0, 3).join(' '));
   await b.close();
