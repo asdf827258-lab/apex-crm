@@ -87,21 +87,34 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑤ 장 모양');
   is(s[s.length - 1].layout === 'point' && s[s.length - 1].t === 'point', 'point — 테마 cta 장은 사진 대신 로고·팔로우 카드라서');
 
-  head('⑥ 상품전략기 6장');
+  head('⑥ 상품전략기 → 「가입하고 싶은」 상품 뉴스 (판 X834)');
   win.inwMeDel(); win.CN.imgs = {};
   const P = { id: 't', cat: '암·치료비', title: '큰 병원 암 치료를 많이 받을수록 더 받는 보장', one: '한 해에 몇 번 받았는지 세요.',
     get: ['상급종합병원에서 치료받은 해', '수술은 받을 때마다'], not: ['90일 안 진단이면 없어요'],
-    story: { text: '대장암으로 수술하고 같은 해에 항암약물을 받았어요. 다음 해엔 약물만 이어졌어요.' }, trust: '암 치료는 몇 년 이어져요. 같이 볼까요?' };
-  const S = I.caroPlan(P);
-  is(S.length === 6 && S[0].layout === 'cover' && S[5].layout === 'cta', '6장 · 표지로 시작 · 물어보기로 끝');
+    story: { text: '대장암으로 수술하고 같은 해에 항암약물을 받았어요. 다음 해엔 약물만 이어졌어요.' }, trust: '암 치료는 몇 년 이어져요. 같이 볼까요?',
+    numbers: [{ label: '입원지원금 구간', value: '연간 간병비 300만원 이상' }, { label: '암 수술', value: '수술 1회당 1,000만원' }, { label: '소식지 기준 매년', value: '6천만원' }, { label: '메리츠 기준', value: '500만원' }],
+    isNew: true, mlabel: '2026년 12월' };
+  const S = I.caroPlan(P), K = S.map(x => x.kicker);
+  is(S.length === 9 && S[0].layout === 'cover' && S[8].layout === 'cta', '9장 · 표지로 시작 · 같이 봐요로 끝 (' + S.length + ')');
+  is(/새로 나온 보장 소식/.test(S[0].kicker), '이번 달 상품이면 표지에 「새로 나온 보장 소식」');
+  is(K.join('|') === '2026년 12월 · 새로 나온 보장 소식|요즘 이런 걱정|그래서 나온 보장|약관으로 확인한 숫자|숫자로 더 보면|예를 들어|내 보험 셀프 체크|꼭 알아 두세요|같이 확인해요', '뉴스 순서: 걱정 → 보장 → 숫자 → 사례 → 셀프 체크 → 꼭 알아 두세요 → 같이 봐요');
+  const st = S.find(x => x.layout === 'stat');
+  is(st && st.big === '1,000만원' && /\*\*1,000만원\*\*/.test(st.title), '큰 숫자는 받는 돈 — 「300만원 이상」 같은 문턱 숫자는 크게 안 씀 (' + (st && st.big) + ')');
+  is(!/소식지/.test(JSON.stringify(S)) && !/500만원|6천만원/.test(JSON.stringify(S)), '「소식지」·회사 이름이 든 숫자 줄은 뺀다');
+  is(/이게 있나요/.test(S.find(x => /셀프 체크/.test(x.kicker)).title), '셀프 체크 장은 「지금 보험에 이게 있나요?」');
+  is(S.some(x => /꼭 알아 두세요/.test(x.kicker)), '★ 못 받는 경우 장은 빼지 않는다');
   const q = S.find(x => x.layout === 'quote');
   is(q && /가상 사례/.test(q.sub), '사례 장은 「예를 들어 · 가상 사례」');
   is(!/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|NH|AIA|처브/.test(JSON.stringify(S)), '장 어디에도 회사 이름이 없다');
+  const S2 = I.caroPlan(Object.assign({}, P, { numbers: [{ label: '일당', value: '가입금액의 50% / 100%' }], isNew: false, trust: '약관을 보니 하루 6시간만 써도 나와요. 같이 볼까요?' }));
+  is(!S2.some(x => x.layout === 'stat') && S2.length === 8, '받는 돈 숫자가 없으면 큰 숫자 장을 건너뛴다');
+  is(/보장 뉴스/.test(S2[0].kicker) && /충분할까요/.test(S2[1].title), '지난달 상품은 「보장 뉴스」 · 약관 설명으로 시작하는 글은 걱정 장에 안 씀');
   win.inwOpen(P);
-  is(win.CN.ai.length === 6 && /약관 근거/.test(win.CN.aiTopic), '캐러셀 칸에 6장 · 원문 칸에 고객 화면 글(「원문에 없던 숫자」 헛경고 0)');
-  is(win.cardnewsSlides().length === 6, '내 소개 장을 꺼 두면 6장 그대로');
+  is(win.CN.ai.length === 9 && /약관 근거/.test(win.CN.aiTopic) && /1,000만원/.test(win.CN.aiTopic), '캐러셀 칸에 9장 · 원문 칸에 숫자까지(「원문에 없던 숫자」 헛경고 0)');
+  is(win.cardnewsSlides().length === 9, '내 소개 장을 꺼 두면 9장 그대로');
   win.inwMeAdd(); await tick();
-  is(win.cardnewsSlides().length === 7, '켜 두면 상품전략기 캐러셀에도 7번째로');
+  is(win.cardnewsSlides().length === 10, '켜 두면 상품전략기 캐러셀에도 10번째로');
+  is(/numbers: \(c\.c_numbers/.test(INS) && /소식지/.test(pay), '상품전략기는 고객 화면 숫자(c_numbers)만 · 「소식지」 줄은 거른다');
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');

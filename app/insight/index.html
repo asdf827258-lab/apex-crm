@@ -428,6 +428,20 @@ details.fold>.in{padding:0 20px 18px}
 .qa-a{margin-top:10px}
 .qa-k{font-size:13px;font-weight:800;color:var(--ink3);margin-top:6px}
 .qa-cp{min-height:44px;margin-top:8px;width:100%}
+/* 📋 상품 × 고객 질문 한 장 표 (판 X830) */
+.qa-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qa-bar .btn{min-height:44px}
+.qg{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch}
+.qg-r{display:grid;grid-template-columns:96px repeat(var(--n),minmax(150px,1fr));gap:6px;padding:6px 0;border-top:1px solid var(--line);min-width:calc(96px + var(--n) * 156px)}
+.qg-h{border-top:0;position:sticky;top:0;background:var(--card);font-size:13px;font-weight:800}
+.qg-h>div{display:flex;align-items:center;gap:6px}
+.qg-q{font-size:14px;font-weight:800;color:var(--ink);align-self:center}
+.qg-c{display:block;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);min-height:44px;font:inherit;color:var(--ink2);cursor:pointer}
+.qg-c b{display:block;font-size:13px;color:var(--green)}
+.qg-c span{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:2px}
+.qg-c small{display:block;font-size:13px;color:var(--ink3);margin-top:2px;line-height:1.45}
+.qg-c.no{background:var(--bg);cursor:default;font-size:13px;color:var(--ink3);display:flex;align-items:center}
+.qg-s{font-size:14px;color:var(--ink2);margin-top:10px;line-height:1.6}
 .tcg-g{border-top:1px solid var(--line);padding:12px 0}
 .tcg-g:first-child{border-top:0;padding-top:0}
 .tcg-h{font-size:15px}
@@ -1304,7 +1318,7 @@ function qdCell(q, ks, n, badge, where) {
    판 X829 · 사장님 말씀 「그다음에 좋은아이디어를 제출해」 → 네 가지 제안에 「응 순서대로해」
    ★ 전부 약관 발췌(지급기준 · 조항 · 줄마다 상세 비교 칸)의 글자로만 찾고 맞댑니다 — 판정·새 숫자 없음(1번).
    ★ 못 찾은 것은 「발췌에 그 말이 없다」 일 뿐 「보장 안 함」 이 아닙니다. */
-const ASK = { q: '', scope: '' };
+const ASK = { q: '', scope: '', grid: false };
 const ASK_Q = ['요양병원도 돼요?', '가입하고 바로 보장돼요?', '몇 번까지 줘요?', '재발·전이돼도 또 줘요?', '통원도 돼요?', '갱신되면 올라요?', '제자리암·경계성도요?', '어느 병원이어야 해요?', '안 주는 경우는요?', '처음 1년은 깎여요?'];
 const ASK_SYN = [[/요양/, ['요양병원']], [/바로|언제부터|보장개시|대기|면책기간/, ['보장개시', '책임개시', '90일', '면책']], [/몇\s*번|횟수|한\s*번만|매번/, ['최초', '연간', '매회', '1회']], [/재발|전이|또\s*줘/, ['재발', '재진단', '전이', '잔존']],
   [/통원|외래/, ['통원', '외래']], [/갱신|올라/, ['갱신']], [/제자리|경계|유사암|소액암|갑상선/, ['제자리', '경계성', '유사암', '소액암', '갑상선']], [/(?<!요양)병원|상급|종합/, ['상급종합병원', '종합병원', '병원 또는 의원', '의료기관']],
@@ -1343,7 +1357,9 @@ function askHTML() {
   let h = `<div class="card qa" id="qa"><div class="ct">🔎 고객 질문으로 약관 찾기<small>질문을 치면 약관 문장을 상품끼리 나란히</small></div>
     <div class="qa-in"><input id="qa-q" value="${esc(ASK.q)}" placeholder="예) 요양병원도 돼요? · 재발해도 또 줘요?" enterkeyhint="search" onkeydown="if(event.key==='Enter')askGo(this.value)"><button class="btn" onclick="askGo($('qa-q').value)">찾기</button></div>
     <div class="qa-chips">${ASK_Q.map(q => `<button class="chip${ASK.q === q ? ' on' : ''}" onclick="askGo('${q}')">${esc(q)}</button>`).join('')}</div>
-    <div class="seg" style="margin-top:10px">${opts.map(o => `<button class="${o === cur ? 'on' : ''}" onclick="ASK.scope='${o[0]}';askDraw()">${o[1]}</button>`).join('')}</div>`;
+    <div class="seg" style="margin-top:10px">${opts.map(o => `<button class="${o === cur ? 'on' : ''}" onclick="ASK.scope='${o[0]}';askDraw()">${o[1]}</button>`).join('')}</div>
+    <div class="qa-bar"><button class="btn ${ASK.grid ? '' : 'g'}" onclick="ASK.grid=!ASK.grid;askDraw()">📋 질문 ${ASK_Q.length}개 × 상품 한 장 표${ASK.grid ? ' 닫기' : ''}</button>${ASK.grid && cur[0] !== 'all' ? '<button class="btn g" onclick="askPrint()">🖨 인쇄·PDF</button>' : ''}</div>`;
+  if (ASK.grid) return h + (cur[0] === 'all' ? '<div class="note">전체 상품으로는 표를 못 만들어요 — 위에서 「조합에 담은」 이나 「직접 비교에 고른」 상품을 골라 주세요.</div>' : askGridHTML(cur[2])) + '</div>';
   if (!ASK.q) return h + '</div>';
   if (!ws.length) return h + '<div class="note">찾을 말을 못 뽑았어요 — 「요양병원」 「재발」 처럼 낱말로 쳐 보세요.</div></div>';
   const ps = cur[2], res = ps.map(p => ({ p, a: askFind(p, ws) })), hitP = res.filter(r => r.a.length).sort((x, y) => (cur[0] === 'all') * (y.a[0].sc - x.a[0].sc));
@@ -1358,6 +1374,28 @@ function askHTML() {
 }
 function askGo(q) { ASK.q = String(q || '').trim(); askDraw(); }
 function askDraw() { const el = $('qa'); if (el) el.outerHTML = askHTML(); }
+/* 📋 상품 × 고객 질문 한 장 표 — 판 X830 · 사장님 말씀 「다음 좋은 아이디어 또 제출해」 → 「응 순서대로 하는데…」
+   자주 묻는 질문 칩(ASK_Q)을 고른 상품마다 한 번에 돌려, 칸마다 약관 발췌에 그 말이 든 문장이 있나(쪽 · 줄 이름 · 문장 앞부분)를 채웁니다.
+   ★ 「발췌에 없음」 은 보장 안 함이 아닙니다. 칸을 누르면 그 질문으로 위 찾기가 열립니다. */
+function askGrid(ps) { ps = ps.slice(0, CMP_MAX); return { ps, rows: ASK_Q.map(q => ({ q, cs: ps.map(p => askFind(p, askWords(q))[0] || null) })) }; }
+function askGridHTML(list) {
+  const { ps, rows } = askGrid(list), N = ps.length;
+  const cnt = ps.map((p, i) => rows.filter(r => r.cs[i]).length);
+  return `<div class="qg"><div class="qg-r qg-h" style="--n:${N}"><div>질문</div>${ps.map((p, i) => `<div><span class="cmp-n n${i}">${i + 1}</span>${esc(cut(nm(p), 16))}</div>`).join('')}</div>
+    ${rows.map(r => `<div class="qg-r" style="--n:${N}"><div class="qg-q">${esc(r.q)}</div>${r.cs.map(a => a ? `<button class="qg-c" onclick="ASK.grid=false;askGo('${r.q}')"><b>✓ ${esc(pgcOf(a.x) || '원문 있음')}</b><span>${esc(cut(a.k || '', 22))}</span><small>${esc(cut(a.q, 56))}</small></button>` : '<div class="qg-c no">발췌에 없음</div>').join('')}</div>`).join('')}</div>
+    <div class="qg-s">질문 ${rows.length}개 중 약관 발췌에서 문장을 찾은 수 — ${ps.map((p, i) => `<b>${i + 1}</b> ${cnt[i]}개`).join(' · ')}${list.length > CMP_MAX ? ` (앞 ${CMP_MAX}개 상품만)` : ''}</div>
+    <div class="note">칸을 누르면 그 질문의 약관 문장이 상품끼리 나란히 열려요. 「발췌에 없음」 은 보장을 안 한다는 뜻이 아니에요 — 약관 원문·설계서로 확인하세요.</div>`;
+}
+function askPrint() {
+  const { cur } = askScope(); if (cur[0] === 'all') return;
+  const { ps, rows } = askGrid(cur[2]);
+  const td = a => a ? `<td><b>✓ ${esc(pgcOf(a.x) || '원문 있음')}</b><br><i>${esc(a.k || '')}</i><br>${esc(cut(a.q, 120))}</td>` : '<td class="no">발췌에 없음</td>';
+  const html = `<!doctype html><html lang="ko"><meta charset="utf-8"><title>상품 × 고객 질문 — 약관 발췌</title><style>body{font-family:Pretendard,'Malgun Gothic',sans-serif;margin:16px;color:#191F28}h1{font-size:18px;margin:0 0 4px}p{font-size:12px;color:#4E5968;margin:0 0 10px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #D1D6DB;padding:6px;vertical-align:top;text-align:left}th{background:#F2F4F6}td b{color:#03A94D}td i{font-style:normal;font-weight:700}td.no{color:#8B95A1;background:#F9FAFB}@page{size:A4 landscape;margin:10mm}</style>
+    <h1>상품 × 고객 질문 — 약관 발췌 기준</h1><p>${esc(M.month || '')} 상품 인사이트 · 판매인 상담 준비용 · 「발췌에 없음」 은 보장 안 함이 아님(약관 원문·설계서 확인)</p>
+    <table><tr><th>질문</th>${ps.map((p, i) => `<th>${i + 1}. ${esc(nm(p))}<br><span style="font-weight:400">${esc(p.company)}</span></th>`).join('')}</tr>${rows.map(r => `<tr><th>${esc(r.q)}</th>${r.cs.map(td).join('')}</tr>`).join('')}</table>`;
+  const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혔어요 — 팝업을 허용해 주세요');
+  w.document.write(html); w.document.close(); setTimeout(() => { try { w.print(); } catch (e) {} }, 300);
+}
 function askClip(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('복사했어요')).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('복사했어요'); } catch (e) {} ta.remove(); }); }
 function askLine(p, a) { const g = pgcOf(a.x), q = a.q.length > 160 ? a.q.slice(0, 160) + '…' : a.q; return `${p.company} ${nm(p)} 약관${g ? '(' + g + ')' : ''}에 이렇게 적혀 있어요.\n「${q}」`; }
 function askCopy(id, j) { const p = byId(id), a = p && askFind(p, askWords(ASK.q))[j]; if (a) askClip(askLine(p, a)); }
@@ -2006,7 +2044,10 @@ function newsP(id) {
   try {
     $('cv').classList.remove('on');
     window.parent.inwOpen({ id: p.id, month: CUR, cat: catOf(p).l, title: c.c_title || '', one: c.c_one || '',
-      get: c.c_get || [], not: c.c_not || [], story: c.c_story || null, trust: c.c_trust || '' });
+      get: c.c_get || [], not: c.c_not || [], story: c.c_story || null, trust: c.c_trust || '',
+      // 판 X830 「가입하고 싶게」 — 약관 근거 숫자(고객 화면 c_numbers · 소식지라는 말이 든 줄 제외) · 이번 달 새 상품 표시
+      numbers: (c.c_numbers || []).filter(n => n && n.label && n.value && !/소식지/.test(n.label + n.value)).map(n => ({ label: n.label, value: n.value })),
+      isNew: isCur(p), mlabel: M.month || '' });
   } catch (e) { alert('CRM 화면을 부르지 못했어요 — CRM 안에서 다시 열어 주세요.'); }
 }
 

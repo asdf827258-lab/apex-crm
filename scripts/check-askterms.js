@@ -9,6 +9,7 @@
      ② 📅 이번 달 약관 판이 바뀐 상품 — 같은 상품의 지난 판 발췌와 맞대기(빌드가 terms_changes 로 실음), 다른 특약끼리는 짝 안 지음
      ③ ⚠ 이 상품 원문에만 있는 제한 말 — 감액·면책·제외·지급하지 않음, 숫자는 그 문장/줄이 제한일 때만
      ④ 🧩 조합기 「왜 이 조합?」 → 「⚖ 원문끼리」 로 바로
+     ⑤ 📋 질문 10개 × 상품 한 장 표 + 인쇄(판 X834 · 「다음 좋은 아이디어 또 제출해」 → 「응 순서대로 하는데…」)
    ★ 전부 발췌 글자로만 — 못 찾음 ≠ 보장 안 함, 판정·새 숫자 없음
    ══════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -64,6 +65,16 @@ is(/onclick="cbToRaw\(\['\$\{ids\.join/.test(H) && /⚖ 이 상품들 약관 원
 head('⑤ 글자 · 단추 크기');
 const css = (H.match(/\.(qa|tcg|qd-lim)[^{]*\{[^}]*\}/g) || []).join('\n');
 const fsz = [...css.matchAll(/font-size:(\d+)px/g)].map(m => +m[1]);
+head('⑤ 질문 10개 × 상품 한 장 표 (판 X834)');
+is(/function askGrid\(ps\)/.test(H) && /function askGridHTML\(/.test(H) && /function askPrint\(/.test(H), '표 · 인쇄 함수가 있다');
+is(/📋 질문 \$\{ASK_Q\.length\}개 × 상품 한 장 표/.test(H), '찾기 칸 아래 「📋 질문 10개 × 상품 한 장 표」 단추');
+is(/전체 상품으로는 표를 못 만들어요/.test(H), '전체(196개)로는 표를 안 그린다 — 조합·직접 비교에 고른 상품만');
+is(/ASK\.grid=false;askGo\(/.test(H), '칸을 누르면 그 질문의 원문 찾기로');
+is(/「발췌에 없음」 은 보장을 안 한다는 뜻이 아니에요/.test(H) && /「발췌에 없음」 은 보장 안 함이 아님/.test(H), '화면·인쇄 모두 「발췌에 없음 ≠ 보장 안 함」');
+is(/\.qg-c\{[^}]*white-space:normal/.test(H) && /\.qg-c\{[^}]*min-height:44px/.test(H), '칸은 줄바꿈 · 44px 이상');
+is(/ASK_Q\.map\(q => \(\{ q, cs: ps\.map\(p => askFind\(p, askWords\(q\)\)\[0\] \|\| null\)/.test(H), '질문마다 상품 칸 하나 — 위 찾기와 같은 askFind(첫 문장)');
+is(/ps = ps\.slice\(0, CMP_MAX\)/.test(H), '상품은 직접 비교 한도(CMP_MAX)까지');
+
 is(fsz.length > 0 && fsz.every(x => x >= 13), '글자 13px 이상 (' + [...new Set(fsz)].join(',') + ')');
 is(/\.qa-in input\{[^}]*min-height:48px/.test(H) && /\.qa-chips \.chip\{min-height:44px/.test(H) && /\.qa-cp\{min-height:44px/.test(H), '입력칸·칩·복사 단추 44px 이상');
 

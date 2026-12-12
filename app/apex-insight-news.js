@@ -147,14 +147,51 @@
     var t = '' + (p.trust || ''), m = t.match(/[^.?!]*\?\s*$/);
     return { q: m ? m[0].trim() : '지금 가지신 보험은 어떻게 되어 있는지 같이 한번 볼까요?', rest: m ? t.slice(0, t.length - m[0].length).trim() : t };
   }
+  /* ── 「가입하고 싶은」 상품 뉴스 (판 X834) ──
+     사장님 말씀 2026-12-12 「약관한장보다 상품 전략기 상품을 뉴스로 만들어서 고객이 가입하고 싶게 끔 만들자」
+     설명서(받아요·못 받아요) 순서를 뉴스 순서로 바꿨다:
+       새 보장 소식 → 요즘 이런 걱정 → 그래서 나온 보장 → 약관으로 확인한 숫자(크게 한 개 + 더 보기) → 예를 들어(가상)
+       → 내 보험 셀프 체크(☐) → 꼭 알아 두세요 → 증권 사진 한 장이면 같이 봐요
+     ★ 숫자는 고객 화면 c_numbers(약관 근거)만 — 「소식지」 라는 말이나 회사 이름이 든 줄은 뺀다. 보험료·회사명·상품명 없음.
+     ★ 「꼭 알아 두세요」 장은 빼지 않는다 — 못 받는 경우를 먼저 말해야 믿고 연락한다. */
+  var CO_RE = /삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|DB생명|KB손|KB라이프|흥국|롯데|NH|농협|AIA|처브|신한|미래에셋|하나|동양|ABL|KDB|AIG|푸본|iM|DGB|IBK|카디프|BNP|KB/;
+  function sents(t) { return ('' + (t || '')).replace(/([.?!요다])\s+/g, '$1\n').split('\n'); }
+  /* 목록 한 줄은 카드에서 두 줄(약 50자)까지만 그려져서 50자로 끊는다 */
+  function cutW(t, n) {
+    t = ('' + (t || '')).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t;
+    /* 고객 그림에 「…」 가 남지 않게 — 먼저 문장·마디 끝(. ? — , ( )에서 끊고, 없을 때만 띄어쓰기에서 「…」 */
+    var c = t.slice(0, n), k = Math.max(c.lastIndexOf('. '), c.lastIndexOf('요 '), c.lastIndexOf('? '));
+    if (k > n * 0.45) return parenOk(c.slice(0, k + 1).trim());
+    k = Math.max(c.lastIndexOf(' — '), c.lastIndexOf(', '), c.lastIndexOf('('), c.lastIndexOf(' · '));
+    if (k > n * 0.5) return parenOk(c.slice(0, k).replace(/[\s,·—(]+$/, '').trim());
+    k = c.lastIndexOf(' '); return parenOk((k > n * 0.6 ? c.slice(0, k) : c)) + '…';
+  }
+  /* 끊은 자리가 괄호 안이면 괄호 앞에서 — 「100%(가입 1년 안 50」 처럼 숫자가 반만 남지 않게 */
+  function parenOk(r) { var o = (r.match(/\(/g) || []).length, c = (r.match(/\)/g) || []).length; if (o > c) { var k = r.lastIndexOf('('); if (k > 8) r = r.slice(0, k).replace(/[\s,·—]+$/, ''); } return r; }
+  function okNums(p) { var o = [], a = p.numbers || [], i, n; for (i = 0; i < a.length; i++) { n = a[i]; if (n && n.label && n.value && !/소식지/.test(n.label + n.value) && !CO_RE.test(n.label + n.value)) o.push(n); } return o; }
+  function pickNum(nums) {
+    var i, m;
+    /* 받는 돈만 크게 — 「300만원 이상」「하루 25만원까지」 같은 문턱·한도 숫자는 크게 쓰지 않는다(%만 있으면 큰 숫자 장을 건너뜀) */
+    for (i = 0; i < nums.length; i++) { m = ('' + nums[i].value).match(/\d[\d,.]*\s*(?:억\s*[\d,]*\s*만\s*원|억\s*원?|만\s*원|원|달러)(?!\s*(?:이상|이하|부터|까지|초과|미만|넘))/); if (m) return { big: m[0].replace(/\s+/g, ''), n: nums[i] }; }
+    return null;
+  }
   function caroPlan(p) {
-    var tq = trustQ(p), st = storyTx(p, 75), S = [];
-    S.push({ layout: 'cover', kicker: (p.cat || '보장') + ' · 보장 한 장', title: p.title, sub: '', img: '따뜻한 자연광의 거실, 40대 부부가 서류를 함께 보며 이야기하는 모습' });
-    if (p.one) S.push({ layout: 'point', kicker: '쉽게 말하면', title: '한 줄로 말하면', sub: p.one, img: '밝은 카페 테이블 위 노트와 펜, 차분한 분위기' });
-    if ((p.get || []).length) S.push({ layout: 'list', kicker: '이럴 때 받아요', title: '이럴 때 **받아요**', items: p.get.slice(0, 4) });
-    if ((p.not || []).length) S.push({ layout: 'list', kicker: '꼭 알아 두세요', title: '이럴 땐 **못 받거나 적게** 받아요', items: p.not.slice(0, 4) });
+    var tq = trustQ(p), st = storyTx(p, 75), S = [], nums = okNums(p), pk = pickNum(nums), i;
+    /* 걱정 장은 고객 화면의 「믿음」 글 앞부분 — 약관 설명(「약관을 보니」「다만」)으로 시작하면 걱정이 아니라서 기본 말로 */
+    var worry = sents(tq.rest).filter(function (x) { return !!x.trim(); });
+    if (worry.length && /^(약관|다만|이 보험|이 상품)/.test(worry[0].trim())) worry = [];
+    S.push({ layout: 'cover', kicker: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장 소식' : (p.cat || '보장') + ' · 보장 뉴스', title: p.title,
+      sub: '새로 나온 보장, 쉽게 풀어 드릴게요', img: '따뜻한 자연광의 거실, 40대 부부가 휴대폰 뉴스를 함께 보며 이야기하는 모습' });
+    S.push({ layout: 'point', kicker: '요즘 이런 걱정', title: worry.length ? cutW(worry[0], 46) : '이런 일이 생기면, 지금 보험으로 충분할까요?', sub: worry.length > 1 ? cutW(worry.slice(1).join(' '), 70) : '지금 가진 보험으로 충분한지, 한 번쯤 궁금하셨죠?', img: '창가에서 생각에 잠긴 40대, 차분한 아침 빛' });
+    if (p.one) S.push({ layout: 'point', kicker: '그래서 나온 보장', title: '그래서 **이런 보장**이 나왔어요', sub: cutW(p.one, 96), img: '밝은 카페 테이블 위 노트와 펜, 차분한 분위기' });
+    /* 큰 숫자 — 기본 카드는 big 을 아래 띠에만 그려서 제목에도 크게(테마는 big 을 큰 글자로 그림) */
+    if (pk) S.push({ layout: 'stat', kicker: '약관으로 확인한 숫자', big: pk.big, stat: '약관으로 확인한 숫자 · 가입 내용에 따라 달라요', title: cutW(pk.n.label.replace(/\s*\(.*$/, '').length >= 4 ? pk.n.label.replace(/\s*\(.*$/, '') : pk.n.label, 28) + '\n**' + pk.big + '**', sub: cutW(pk.n.value, 64) });
+    var more = []; for (i = 0; i < nums.length && more.length < 3; i++) if (!pk || nums[i] !== pk.n) more.push(cutW(nums[i].label + ' — ' + nums[i].value, 50));
+    if (more.length) S.push({ layout: 'list', kicker: '숫자로 더 보면', title: '약관에 **이렇게** 적혀 있어요', items: more });
     if (st) S.push({ layout: 'quote', kicker: '예를 들어', title: st, sub: '예를 들어 · 가상 사례예요. 실제로 받는 금액은 가입 내용에 따라 달라요.' });
-    S.push({ layout: 'cta', kicker: '같이 확인해요', title: tq.q, sub: tq.rest.slice(0, 70) || '회사·상품마다 다르니 지금 가지신 보험부터 같이 봐요.', img: '상담 테이블에서 미소 지으며 설명하는 보험 설계사, 자연광' });
+    if ((p.get || []).length) { var ck = []; for (i = 0; i < p.get.length && i < 4; i++) ck.push(cutW(p.get[i], 50)); S.push({ layout: 'list', kicker: '내 보험 셀프 체크', title: '지금 보험에 **이게 있나요?**', items: ck }); }
+    if ((p.not || []).length) { var nt = []; for (i = 0; i < p.not.length && i < 3; i++) nt.push(cutW(p.not[i], 50)); S.push({ layout: 'list', kicker: '꼭 알아 두세요', title: '이럴 땐 **못 받거나 적게** 받아요', items: nt }); }
+    S.push({ layout: 'cta', kicker: '같이 확인해요', title: '증권 사진 한 장이면 돼요\n**빠진 곳**이 있는지 같이 볼게요', sub: tq.q, img: '상담 테이블에서 미소 지으며 설명하는 보험 설계사, 자연광' });
     return S;
   }
   window.inwOpen = function (P) {
@@ -163,7 +200,7 @@
     var plan = caroPlan(P);
     CN.aiPlan = { sources: '보험 약관 · 보험사·상품별로 다를 수 있음', caption: '', titles: [P.title], pickTitle: P.title, slides: plan };
     /* 원문 = 고객 화면 글(약관 근거) — 캐러셀의 「원문에 없던 숫자」 점검이 이 글과 맞대 본다(판 X106) */
-    CN.aiTopic = ['[상품전략기 고객 화면 · 약관 근거]', P.title, P.one].concat(P.get || [], P.not || [], [P.story && P.story.text, P.trust]).filter(Boolean).join(String.fromCharCode(10));
+    CN.aiTopic = ['[상품전략기 고객 화면 · 약관 근거]', P.title, P.one].concat(P.get || [], P.not || [], okNums(P).map(function (n) { return n.label + ' ' + n.value; }), [P.story && P.story.text, P.trust]).filter(Boolean).join(String.fromCharCode(10));
     CN.ai = cnAiToSlides(plan); CN.i = 0; CN.imgs = {};
     try { go('biz_news'); } catch (e) {}
     var n = 0;
