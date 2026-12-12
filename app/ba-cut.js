@@ -110,7 +110,7 @@ function bctBox() {
   var nd = bctNeeds(X.keys);
   var sv = X.save === null ? '<b>모름</b> <small>(보험료를 안 적은 계약이 있습니다)</small>' : (X.save > 0 ? '<b>' + fee(X.save) + '</b>' : '<b>0원</b> <small>— 납입이 끝난 계약이라 보장만 빠집니다</small>');
   return '<div class="bct-box"><div class="hh">✂️ ' + (nC ? '해지' : '배서') + '하면 빠지는 담보 <em>' + X.ks.length + '가지</em></div>' +
-    '<button class="bct-all" onclick="bctSumOpen()">📋 빠진 보장 한눈에 — 골라서 보험료 비교</button>' +
+    /* 판 X827 — 「📋 빠진 보장 한눈에」 는 🧰 메뉴 두 번째 칸 한 자리에만 (사장님 말씀 「오른쪽 메뉴에서 중복되는것은 삭제」) */
     '<div class="bct-k"><div class="x"><b>' + X.st.x + '</b><span>없어짐</span></div><div class="h"><b>' + X.st.h + '</b><span>줄어듦</span></div><div class="o"><b>' + X.st.o + '</b><span>채워짐</span></div></div>' +
     /* 결과 칸은 좁아 <b>없어짐 · 줄어듦</b>만 칩으로 — 채워짐까지 전부는 계약 줄 밑에 섭니다 */
     (X.st.x + X.st.h ? '<div class="bct-cs">' + bctChips(bctPick(X, ['x', 'h']), X.C) + '</div>' : '<p class="bct-t">🟢 빠지는 담보가 <b>모두</b> 새 보험 · 남는 계약으로 채워집니다.</p>') +

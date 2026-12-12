@@ -133,8 +133,10 @@ srv.listen(PORT, async () => {
     const seen = {};
     const grab = () => [].forEach.call(document.querySelectorAll('#app .bwk [onclick], #bwkSh [onclick]'), (x) => { seen[call(x.getAttribute('onclick'))] = 1; });
     grab(); bwkSheet('more'); grab(); bwkSheet('doc'); grab(); bwkClose();
+    /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 실명 엑셀은 엑셀 미리보기 안의 「실명으로 다시 보기」 로 — 같은 일이라 하나로 셉니다 */
+    const SAME = { 'baXlGo(1)': 'baXlGo(0)' };
     const uniq = old.filter((v, i, a) => a.indexOf(v) === i && SKIP.indexOf(v) < 0);
-    return { n: uniq.length, miss: uniq.filter((v) => !seen[v]) };
+    return { n: uniq.length, miss: uniq.filter((v) => !seen[v] && !(SAME[v] && seen[SAME[v]])) };
   });
   /* 판 X807 — 🧠 두뇌 · 말하기 · 👥 연령대별 기준을 🧠 윤시현의 두뇌 하나로 걷어(BK_SHELF off) 예전 단추가 둘 줄었다.
      이 줄이 지키는 것은 「자가 정말 무엇을 셌나」 이므로 문턱만 내린다 — 0 이나 몇 개면 여전히 운다 */
@@ -260,15 +262,22 @@ srv.listen(PORT, async () => {
     const cols = getComputedStyle(rl2.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
     const hues = [].map.call(rl2.querySelectorAll('.bwk-rtg'), (g) => { const q = getComputedStyle(g.querySelector('button')); return q.borderLeftColor + '|' + q.backgroundColor; });
     const openVis = all.filter(seen).length;
+    /* 판 X827 — 오른쪽 줄(🧰 메뉴 + 결과 칸)을 통째로: 같은 일을 하는 단추가 두 번 서지 않는다 */
+    const side = [].map.call(document.querySelectorAll('#bwkRail button[onclick], #bwkRes button[onclick]'), (b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, '').replace(/\((0|1)\)$/, '()'));
+    const sideDup = side.filter((c, i) => side.indexOf(c) !== i);
+    const resBtns = [].map.call(document.querySelectorAll('#bwkRes button[onclick]'), (b) => b.getAttribute('onclick'));
     bwkMore(false);
     return { hues, x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), vh: innerHeight, nVis: vis.length, out: out.length, top, topVis, openVis,
       n: calls.length, above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
-      shut: !document.getElementById('bwkRailRest').offsetHeight };
+      shut: !document.getElementById('bwkRailRest').offsetHeight, side: side.length, sideDup, resBtns };
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
-  is(m1.top.length === 6 && m1.topVis === 6 && m1.nVis === 7 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 여섯 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
-  is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
-    '여섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · ▶ 보여주기 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
+  is(m1.top.length === 5 && m1.topVis === 5 && m1.nVis === 6 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 다섯 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
+  is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
+    '다섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  is(m1.sideDup.length === 0 && m1.side >= 20, '★ 오른쪽 줄 통째(메뉴 + 결과 칸 ' + m1.side + '개) — 같은 일 단추 두 번 0 ' + (m1.sideDup.length ? '⟨' + m1.sideDup.join(' · ') + '⟩' : '') + ' (엑셀 미리보기 · 실명 엑셀도 하나로 셉니다)');
+  is(m1.resBtns.length <= 3 && m1.resBtns.some((c) => /go\('show'\)/.test(c)) && m1.resBtns.some((c) => /baSaveToClient/.test(c)), '결과 칸에는 숫자 · 빠지는 담보 · 👤 보여주기 · 💾 고객 365일에 담기만 (' + m1.resBtns.join(' / ') + ')');
   is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');
   /* 판 X826 — 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 토스 한 벌: 묶음 넷도 <b>한 색</b>(흰 칸 · 파랑). 예전(판 X795)엔 넷이 다 달랐습니다 */
   is(m1.cols === 3 && m1.heads.length === 4 && new Set(m1.hues).size === 1, '더 보기 안 — 작은 칸 세 개씩 · 묶음 넷 · 색은 <b>한 벌</b> (' + m1.heads.join(' / ') + ' · ' + new Set(m1.hues).size + '가지 색)');
@@ -279,7 +288,7 @@ srv.listen(PORT, async () => {
     return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 여섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
+  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 다섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
 
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));
