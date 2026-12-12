@@ -229,8 +229,14 @@
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
     var sumA = 0, nA = 0; S.after.forEach(function (p) { var c = g.payCalc(p, 'after'); if (c.prem !== null) { sumA += c.prem; nA++; } });
     var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine();
+    /* 판 X832 — 사장님 말씀 (2026-12-12) 「좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 … 전후 입력하는 것도 좌우로」.
+       맨 위에 🟣 전 · 후 한눈에 판(ba-sig.js), 그 아래 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
+       계약 하나를 펴서 고칠 때(✏️)는 칸이 넓어야 하니 그때만 위아래로 섭니다. */
+    if (typeof g.bsgBoard === 'function') h += g.bsgBoard();
+    var opn = false; if (S.polOpen) for (var ok in S.polOpen) if (S.polOpen.hasOwnProperty(ok) && S.polOpen[ok]) opn = true;
+    h += '<div class="bsg-cols' + (opn ? ' one' : '') + '" id="bsgCols">';
     /* ① 지금 보험 */
-    h += '<section class="bwk-card" id="bwkHave"><div class="hd"><h3><span class="no">1</span>지금 가진 보험 <em>' + S.before.length + '건</em></h3>' +
+    h += '<section class="bwk-card" id="bwkHave"><span class="colh">지금</span><div class="hd"><h3><span class="no">1</span>지금 가진 보험 <em>' + S.before.length + '건</em></h3>' +
       '<span class="r"><button class="bwk-b" onclick="kbPick()">📄 KB PDF</button><button class="bwk-b" onclick="addPol(\'before\')">＋ 손으로</button></span></div>' +
       '<p class="hint">계약마다 <b>유지 · 배서 · 해지</b>만 누르세요 — 오른쪽 결과가 바로 바뀝니다. 담보를 고치려면 ✏️</p>' +
       '<div id="kbBox"></div><div class="drop bwk-mini-drop" id="kbDrop">KB PDF 를 여기에 끌어다 놓으셔도 됩니다</div>' +
@@ -238,13 +244,14 @@
         '<div class="bwk-none">아직 지금 보험이 없습니다 — 위 「📄 KB PDF」 나 「＋ 손으로」 로 넣으세요.</div>') +
       (nB ? '<div class="bwk-sum">매달 나가는 돈(납입 중 ' + nB + '건) <b>' + g.fee(sumB) + '</b></div>' : '') + '</section>';
     /* ② 새로 넣을 것 */
-    h += '<section class="bwk-card" id="bwkNew"><div class="hd"><h3><span class="no">2</span>새로 넣을 보험 <em>' + S.after.length + '건</em></h3>' +
+    h += '<section class="bwk-card" id="bwkNew"><span class="colh">바꾸면</span><div class="hd"><h3><span class="no">2</span>바꾼 뒤 보험 <em>새로 ' + S.after.length + '건</em></h3>' +
       '<span class="r"><button class="bwk-b" onclick="ppPick()">📄 제안서 PDF · 사진</button><button class="bwk-b" onclick="addPol(\'after\')">＋ 손으로</button></span></div>' +
       '<p class="hint">제안서를 올리면 회사 · 상품 · 보험료 · 담보를 읽어 표로 띄웁니다 — 틀린 칸은 고쳐서 넣으세요. 여럿이면 <b>순위</b>가 붙습니다.</p>' +
       '<div id="ppBox"></div>' +
+      (typeof g.bsgKeepRows === 'function' ? g.bsgKeepRows() : '') +   /* 판 X832 — 남는 계약(유지 · 배서)을 오른쪽에도 — 누르는 곳은 왼쪽 한 곳 */
       (S.after.length ? S.after.map(function (p, i) { return polRow(p, 'after', i); }).join('') :
         '<div class="bwk-none">새 보험이 없어도 됩니다 — <b>유지 · 배서 · 해지만 눌러도</b> 전 · 후 비교는 나옵니다.</div>') +
-      (nA ? '<div class="bwk-sum">새로 더하는 돈 <b>' + g.fee(sumA) + '</b></div>' : '') + '</section>';
+      (nA ? '<div class="bwk-sum">새로 더하는 돈 <b>' + g.fee(sumA) + '</b></div>' : '') + '</section></div>';
     /* ③ 빈 곳 */
     h += '<section class="bwk-card" id="bwkGap"><div class="hd"><h3><span class="no">3</span>빈 곳 — 바꾼 뒤에도 모자란 담보</h3>' +
       '<span class="r"><button class="bwk-b" onclick="bkGo(\'fit\')">📋 자동 보장분석 자세히</button></span></div>' + gapBox(C) + '</section>';
@@ -273,11 +280,11 @@
   /* 판 X818 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
      자주 쓰는 <b>여섯</b>만 크게 앞에 두고, 나머지는 「🗂 더 보기」 를 눌러야 섭니다. 지운 기능은 없습니다.
      단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번)
-     판 X827 — 사장님 말씀 (2026-12-12) 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶️ 보여주기는 결과 칸의 큰 단추 하나로, 앞은 <b>다섯</b> */
+     판 X827 — 사장님 말씀 (2026-12-12) 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶️ 보여주기는 결과 칸의 큰 단추 하나로, 앞은 <b>다섯</b> · 판 X830 — 📋 빠진 보장은 ✂️ 상자의 따라가기 하나로, 앞은 <b>넷</b> */
   function topTools() {
     return [
       ['🧠', '윤시현의 두뇌 · 이 고객 읽기', '고를 것 없이 — 이 고객 상황 · 보험 · 방향 · 화법을 풀어 줍니다', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
-      ['📋', '빠진 보장 한눈에', '해지 · 배서로 빠지는 담보 전부 → 골라서 한장 보험료 비교', 'bctSumOpen()', '빠진 보장 한눈에'],
+      /* 판 X830 — 「빠진 보장 → 보험료 비교」 는 결과 칸 ✂️ 상자의 큰 단추 하나로(따라가기) — 여기 두면 두 벌 */
       ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
       ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
@@ -338,7 +345,7 @@
   }
   function railTools() {
     var T = tools(), n = 0; T.forEach(function (gp) { n += gp.items.length; });
-    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 다섯 — 나머지는 아래 「더 보기」</small></div>' +
+    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 넷 — 나머지는 아래 「더 보기」</small></div>' +
       '<div class="bwk-rtop" id="bwkRail_top">' + topTools().map(function (x) { return railBtn(x, 1); }).join('') + '</div>' +
       '<button class="bwk-rmb" id="bwkRailMore" aria-expanded="' + BWK_MORE + '" onclick="bwkMore()">🗂 ' + (BWK_MORE ? '더 보기 닫기' : '더 보기 — 자료 · 내보내기 · 저장 · 손보기 ' + n + '가지') + '</button>' +
       '<div class="bwk-rmore" id="bwkRailRest"' + (BWK_MORE ? '' : ' hidden') + '>' +
@@ -389,9 +396,9 @@
     '.bwk-f{display:flex;flex-direction:column;gap:3px;width:var(--w)}.bwk-f span{font-size:12px;color:var(--e-sub,#4E5968);font-weight:700}',
     '.bwk-f input,.bwk-f select{min-height:44px;padding:8px 10px;border:1px solid var(--e-line,#E5E8EB);border-radius:10px;font:inherit;font-size:15px;background:#fff;width:100%;box-sizing:border-box}',
     '.bwk-f input::placeholder{color:#B0B8C1}',
-    '.bwk-lnk{appearance:none;background:none;border:0;color:var(--e-ora,#1A56DB);font-weight:700;min-height:44px;padding:0 6px}',
+    '.bwk-lnk{appearance:none;background:none;border:0;color:var(--e-ora,#5025FF);font-weight:700;min-height:44px;padding:0 6px}',
     '.bwk-tb{white-space:nowrap;appearance:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--e-line,#E5E8EB);background:#fff;color:var(--e-ink,#191F28);font-weight:800}',
-    '.bwk-tb:hover,.bwk-b:hover{border-color:var(--e-ora,#1A56DB);color:var(--e-ora,#1A56DB)}',
+    '.bwk-tb:hover,.bwk-b:hover{border-color:var(--e-ora,#5025FF);color:var(--e-ora,#5025FF)}',
     '.bwk-whofull{margin:-6px 0 14px}',
     '.bwk-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}',
     '.bwk-side{display:flex;flex-direction:column;gap:14px;min-width:0}',   /* 판 X781 — 붙박이 대신 🧭 · 결과 · 🧰 를 맨 위부터 차례로(아래 결과 띠가 따라옴) */
@@ -399,19 +406,19 @@
     '.bwk-card .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
     '.bwk-card h3{margin:0;font-size:18px;font-weight:800;color:var(--e-ink,#191F28);display:flex;align-items:center;gap:8px}',
     '.bwk-card h3 em{font-style:normal;color:var(--e-sub,#4E5968);font-size:14px;font-weight:700}',
-    '.bwk-card .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--e-ora,#1A56DB);color:#fff;font-size:14px}',
+    '.bwk-card .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--e-ora,#5025FF);color:#fff;font-size:14px}',
     '.bwk-card .hd .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}',
     '.bwk-b{appearance:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--e-line,#E5E8EB);background:#fff;color:var(--e-ink,#191F28);font-weight:700;font-size:14px}',
     '.bwk-card .hint{margin:8px 0 10px;color:var(--e-sub,#4E5968);font-size:14px;line-height:1.55}',
     '.bwk-card #kbDrop:not(.on){display:none}',
     '.bwk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 10px 10px 14px;border:1px solid var(--e-line,#E5E8EB);border-left:6px solid var(--bk-ok);border-radius:12px;margin-bottom:8px;background:#fff}',
-    '.bwk-row.endo{border-left-color:var(--bk-endo);background:#FFFAF2}.bwk-row.cancel{border-left-color:var(--bk-bad);background:#FBF6F6}.bwk-row.new{border-left-color:var(--e-ora,#1A56DB)}',
+    '.bwk-row.endo{border-left-color:var(--bk-endo);background:#FFFAF2}.bwk-row.cancel{border-left-color:var(--bk-bad);background:#FBF6F6}.bwk-row.new{border-left-color:var(--e-ora,#5025FF)}',
     '.bwk-row.cancel .nm b,.bwk-row.cancel .pm{text-decoration:line-through;color:var(--e-mute,#6B7684)}',
     '.bwk-row .nm{min-width:0}.bwk-row .nm b{font-size:15px;color:var(--e-ink,#191F28);margin-right:6px}',
     '.bwk-row .nm small{display:block;color:var(--e-sub,#4E5968);font-size:13px;margin-top:2px}.bwk-row .nm em{font-style:normal;font-weight:700;color:var(--bk-endo)}.bwk-row.cancel .nm em{color:var(--bk-bad)}',
     '.bwk-row .pm{font-size:14px;color:var(--e-ink,#191F28);white-space:nowrap;text-align:right}.bwk-row .pm .ar{color:var(--e-mute,#6B7684)}',
     '.mt{color:var(--e-mute,#6B7684)}',
-    '.bwk-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--e-tint,#EBF3FF);color:var(--e-ora,#1A56DB);margin-right:4px;vertical-align:1px}.bwk-tag.dn{background:#EEF1F4;color:#4E5968}',
+    '.bwk-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--e-tint,#F2EEFF);color:var(--e-ora,#5025FF);margin-right:4px;vertical-align:1px}.bwk-tag.dn{background:#EEF1F4;color:#4E5968}',
     '.bwk-seg{display:inline-flex;border:1px solid var(--e-line,#E5E8EB);border-radius:12px;overflow:hidden;background:#F7F8FA}',
     '.bwk-seg button{appearance:none;border:0;background:transparent;min-height:44px;min-width:56px;padding:0 12px;font-weight:800;font-size:14px;color:var(--e-sub,#4E5968)}',
     '.bwk-seg button+button{border-left:1px solid var(--e-line,#E5E8EB)}',
@@ -429,7 +436,7 @@
     '.bwk-gapl{display:flex;flex-wrap:wrap;gap:6px}',
     '.bwk-gapl span{display:inline-flex;align-items:baseline;gap:5px;padding:7px 11px;border-radius:10px;font-size:14px;color:var(--e-ink,#191F28);border:1px solid var(--e-line,#E5E8EB)}',
     '.bwk-gapl span b{font-size:12px;padding:1px 6px;border-radius:6px}.bwk-gapl span.x b{color:#fff;background:var(--bk-no)}.bwk-gapl span.h b{color:#fff;background:var(--bk-endo)}.bwk-gapl small{color:var(--e-sub,#4E5968);font-size:12px}',
-    '.bwk-gapl .more{appearance:none;border:0;background:none;color:var(--e-ora,#1A56DB);font-weight:700;min-height:44px;padding:0 6px}',
+    '.bwk-gapl .more{appearance:none;border:0;background:none;color:var(--e-ora,#5025FF);font-weight:700;min-height:44px;padding:0 6px}',
     '.bwk-ok{padding:10px 12px;border-radius:10px;background:#ECF8F1;color:var(--bk-ok);font-size:14px}',
     '.bwk-fine{font-size:12px;color:var(--e-sub,#4E5968);margin:10px 0 0;line-height:1.55}',
     '.bwk-res{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:18px}',
@@ -437,16 +444,16 @@
     '.bwk-prem{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}',
     '.bwk-prem span{display:block;font-size:13px;color:var(--e-sub,#4E5968);font-weight:700;margin-bottom:2px}.bwk-prem b{font-size:24px;color:var(--e-ink,#191F28);letter-spacing:-.5px}',
     '.bwk-prem b.up{color:var(--bk-bad)}.bwk-prem b.dn{color:var(--bk-ok)}.bwk-prem .ar{color:var(--e-mute,#6B7684);font-size:18px;padding-bottom:4px}',
-    '.bwk-dl{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--e-tint,#EBF3FF);font-size:14px;color:var(--e-ink,#191F28)}',
+    '.bwk-dl{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--e-tint,#F2EEFF);font-size:14px;color:var(--e-ink,#191F28)}',
     '.bwk-warn{margin-top:8px;padding:8px 12px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:13px}',
     '.bwk-cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}',
     '.bwk-cnt div{background:#F7F8FA;border-radius:12px;padding:9px 6px;text-align:center}.bwk-cnt b{display:block;font-size:20px;color:var(--e-ink,#191F28)}.bwk-cnt span{font-size:12px;color:var(--e-sub,#4E5968);font-weight:700}',
     '.bwk-cnt .up b{color:var(--bk-ok)}.bwk-cnt .dn b{color:var(--bk-bad)}',
-    '.bwk-go{appearance:none;width:100%;margin-top:14px;min-height:60px;border:0;border-radius:14px;background:var(--e-ora,#1A56DB);color:#fff;font-size:17px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
+    '.bwk-go{appearance:none;width:100%;margin-top:14px;min-height:60px;border:0;border-radius:14px;background:var(--e-ora,#5025FF);color:#fff;font-size:17px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
     '.bwk-go small{font-size:12px;font-weight:600;opacity:.9}',
     '.bwk-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}',
     '.bwk-acts button,.bwk-save button{appearance:none;min-height:44px;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;font-size:14px;font-weight:700;color:var(--e-ink,#191F28);display:flex;align-items:center;gap:6px;padding:0 10px;text-align:left}',
-    '.bwk-acts button:hover,.bwk-save button:hover{border-color:var(--e-ora,#1A56DB)}',
+    '.bwk-acts button:hover,.bwk-save button:hover{border-color:var(--e-ora,#5025FF)}',
     '.bwk-save{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-top:8px}.bwk-save button{justify-content:center}.bwk-save button.out{opacity:.6}',
     '.bwk-cmpw{margin-top:4px}',
     '.bwk-cmpw .bmk-p{white-space:nowrap}',
@@ -456,7 +463,7 @@
     '.bwk-dock .v i.to{font-style:normal}.bwk-dock .v i.to::before{content:"→";margin:0 4px;color:var(--e-mute,#6B7684)}',
     '.bwk-dock .v em{font-style:normal;font-size:12px;font-weight:800;margin-left:4px}.bwk-dock .v em.up{color:var(--bk-bad)}.bwk-dock .v em.dn{color:var(--bk-ok)}',
     '.bwk-dock button{appearance:none;min-height:48px;min-width:48px;border-radius:12px;border:1px solid var(--e-line,#E5E8EB);background:#fff;font-size:18px}',
-    '.bwk-dock button.pri{background:var(--e-ora,#1A56DB);color:#fff;border:0;font-size:15px;font-weight:800;padding:0 14px}',
+    '.bwk-dock button.pri{background:var(--e-ora,#5025FF);color:#fff;border:0;font-size:15px;font-weight:800;padding:0 14px}',
     'body.bwk-resoff .bwk-dock{display:flex}body.bwk-resoff .bwk{padding-bottom:84px}',
     '@media (min-width:641px){.bwk-dock{padding-left:max(16px,calc(50% - 650px));padding-right:max(16px,calc(50% - 650px))}.bwk-dock .v b{font-size:17px}}',
     /* 판 X781 — 오른쪽 줄 🧭 이렇게 쓰세요 */
@@ -464,11 +471,11 @@
     '.bwk-gd .hh,.bwk-rt .hh{font-weight:800;font-size:16px;color:var(--e-ink,#191F28);margin-bottom:10px}.bwk-gd .hh small,.bwk-rt .hh small{display:block;font-size:12px;font-weight:600;color:var(--e-sub,#4E5968);margin-top:2px}',
     '.bwk-gd ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}',
     '.bwk-gd li button{appearance:none;width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:12px;padding:8px 10px;color:var(--e-ink,#191F28)}',
-    '.bwk-gd li button:hover{border-color:var(--e-ora,#1A56DB)}',
+    '.bwk-gd li button:hover{border-color:var(--e-ora,#5025FF)}',
     '.bwk-gd .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EEF1F4;color:var(--e-sub,#4E5968);font-size:13px;font-weight:800}',
     '.bwk-gd .tx{flex:1;min-width:0}.bwk-gd .tx b{display:block;font-size:14.5px}.bwk-gd .tx small{display:block;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.45;margin-top:1px}',
-    '.bwk-gd em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--e-ora,#1A56DB);color:#fff}.bwk-gd em.o{background:#F2F4F6;color:var(--e-sub,#4E5968)}',
-    '.bwk-gd li.now button{border:2px solid var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}.bwk-gd li.now .n{background:var(--e-ora,#1A56DB);color:#fff}',
+    '.bwk-gd em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--e-ora,#5025FF);color:#fff}.bwk-gd em.o{background:#F2F4F6;color:var(--e-sub,#4E5968)}',
+    '.bwk-gd li.now button{border:2px solid var(--e-ora,#5025FF);background:var(--e-tint,#F2EEFF)}.bwk-gd li.now .n{background:var(--e-ora,#5025FF);color:#fff}',
     '.bwk-gd li.done .n{background:var(--bk-ok);color:#fff}.bwk-gd li.done .n::before{content:"✓"}.bwk-gd li.done .tx b{color:var(--e-sub,#4E5968)}',
     '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X795 — 끝낸 걸음은 한 줄 */
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
@@ -478,14 +485,14 @@
     '.bwk-rth:before{content:"";flex:none;width:4px;height:13px;border-radius:2px;background:var(--gc,#8B95A1)}',
     '.bwk-rtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}',
     '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
-    '.bwk-rtg button:hover{border-color:var(--gc,#1A56DB);background:#fff}',
+    '.bwk-rtg button:hover{border-color:var(--gc,#5025FF);background:#fff}',
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
-    '.g-deep{--gc:#1A56DB;--gb:#EBF3FF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
+    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     /* 판 X818 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
     '.bwk-rtop button{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;min-height:58px;border:1px solid #C9DAF8;background:#F5F9FF;border-radius:12px;padding:8px 10px;color:var(--e-ink,#191F28);cursor:pointer}',
-    '.bwk-rtop button:hover{border-color:#1A56DB;background:#fff}',
+    '.bwk-rtop button:hover{border-color:#5025FF;background:#fff}',
     '.bwk-rtop button:last-child:nth-child(odd){grid-column:1/-1}',   /* 판 X827 — 다섯이면 끝 칸은 한 줄 통째 */
     '.bwk-rtop .ic{grid-row:1/3;font-size:20px;line-height:1}.bwk-rtop b{font-size:14px;font-weight:800;line-height:1.25;word-break:keep-all}',
     '.bwk-rtop small{font-size:11.5px;color:var(--e-sub,#4E5968);line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
@@ -496,10 +503,10 @@
     '.bwk-hero h2{margin:0 0 12px;font-size:22px;color:var(--e-ink,#191F28)}.bwk-hero h2 small{font-size:14px;color:var(--e-sub,#4E5968);font-weight:600;margin-left:8px}',
     '.bwk-flow{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0 0 16px}',
     '.bwk-flow li{display:flex;align-items:center;gap:8px;background:#F7F8FA;border-radius:999px;padding:7px 14px 7px 7px;font-size:14px;font-weight:700;color:var(--e-ink,#191F28)}',
-    '.bwk-flow li b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--e-ora,#1A56DB);color:#fff;font-size:13px}',
+    '.bwk-flow li b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--e-ora,#5025FF);color:#fff;font-size:13px}',
     '.bwk-start{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
     '.bwk-start button{appearance:none;text-align:left;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:14px;padding:18px;min-height:120px;display:flex;flex-direction:column;gap:6px;color:var(--e-ink,#191F28)}',
-    '.bwk-start button.pri{border:2px solid var(--e-ora,#1A56DB);background:var(--e-tint,#EBF3FF)}',
+    '.bwk-start button.pri{border:2px solid var(--e-ora,#5025FF);background:var(--e-tint,#F2EEFF)}',
     '.bwk-start .ic{font-size:28px}.bwk-start b{font-size:17px}.bwk-start small{font-size:13px;color:var(--e-sub,#4E5968);line-height:1.5}',
     '.bwk-hero #kbDrop{margin-top:12px}',
     '.bwk-hl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}',
@@ -511,7 +518,7 @@
     '.bwk-sgh{font-size:13px;font-weight:800;color:var(--e-sub,#4E5968);margin:16px 0 6px}',
     '.bwk-sg{display:grid;gap:6px}',
     '.bwk-sg button{appearance:none;text-align:left;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:12px;min-height:52px;padding:8px 12px 8px 46px;position:relative;font:inherit;cursor:pointer;color:var(--e-ink,#191F28)}',
-    '.bwk-sg button:hover{border-color:var(--e-ora,#1A56DB)}',
+    '.bwk-sg button:hover{border-color:var(--e-ora,#5025FF)}',
     '.bwk-sg .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px}.bwk-sg b{display:block;font-size:15px}.bwk-sg small{display:block;font-size:12px;color:var(--e-sub,#4E5968);margin-top:1px}',
     /* 좁은 화면 — 🧭 는 맨 위, 결과는 할 일 아래, 🧰 는 아래 ④ ⑤ 칸이 맡습니다 */
     /* 판 X795 — 좁은 화면(노트북에서 본 앱 안 · 태블릿 · 폰)도 🧰 메뉴가 🧭 바로 아래 <b>맨 위</b>에 섭니다(맨 밑 ④ ⑤ 대신) */
@@ -535,14 +542,14 @@
     /* ══ 판 X826 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
          「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
        ★ 작업대(body.bwk-on)에서만 — 고객에게 보여주기(.show) · 예전 네 걸음은 손대지 않습니다.
-       ★ 색은 둘만 남깁니다 — 파랑(#1A56DB · 고르는 것 · 누르는 것)과 빨강(#E03131 · 해지 · 빠짐 · 없어짐).
+       ★ 색은 둘만 남깁니다 — 파랑(#5025FF · 고르는 것 · 누르는 것)과 빨강(#E03131 · 해지 · 빠짐 · 없어짐).
          뜻을 색만으로 나르지 않습니다 — 「해지 · 없어짐 · 줄어듦」 낱말은 그대로 섭니다. */
     '@media screen{',
     /* 위 띠 — 파랑 그라데이션 대신 흰 띠 한 줄 */
     ' body.bwk-on .bar{background:#fff!important;background-image:none!important;color:#191F28;border-bottom:0!important;box-shadow:inset 0 -1px 0 #E5E8EB!important}',
-    ' body.bwk-on .bar .lg{color:#191F28}body.bwk-on .bar .lg em{background:#EBF3FF;color:#1A56DB;border:0;box-shadow:none}',
+    ' body.bwk-on .bar .lg{color:#191F28}body.bwk-on .bar .lg em{background:#F2EEFF;color:#5025FF;border:0;box-shadow:none}',
     ' body.bwk-on .bar .tab,body.bwk-on .bar .mini,body.bwk-on .bar .btn{background:#fff!important;background-image:none!important;border:1px solid #E5E8EB!important;color:#4E5968!important;box-shadow:none!important}',
-    ' body.bwk-on .bar .tab.on,body.bwk-on .bar .mini.on{background:#1A56DB!important;border-color:#1A56DB!important;color:#fff!important}',
+    ' body.bwk-on .bar .tab.on,body.bwk-on .bar .mini.on{background:#5025FF!important;border-color:#5025FF!important;color:#fff!important}',
     ' body.bwk-on .bar .who{color:#4E5968}',
     /* 카드 — 왼쪽 색 띠 · 칸 이름 앞 막대 · 알약(누구인가 · 돈 …)을 걷고 흰 판 한 장 */
     ' body.bwk-on .bwk .card::before{display:none!important}',
@@ -553,7 +560,7 @@
     ' body.bwk-on .bwk-row,body.bwk-on .bwk-row.endo,body.bwk-on .bwk-row.cancel,body.bwk-on .bwk-row.new{border-left:1px solid #E5E8EB;background:#fff}',
     ' body.bwk-on .bwk-row .nm em{color:#4E5968}body.bwk-on .bwk-row.cancel .nm em{color:#E03131}',
     ' body.bwk-on .bwk-seg{background:#F2F4F6;border:0;padding:3px;gap:2px}body.bwk-on .bwk-seg button{border:0!important;border-radius:9px;min-height:44px}',
-    ' body.bwk-on .bwk-seg button.keep.on,body.bwk-on .bwk-seg button.endo.on{background:#fff;color:#1A56DB;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    ' body.bwk-on .bwk-seg button.keep.on,body.bwk-on .bwk-seg button.endo.on{background:#fff;color:#5025FF;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
     ' body.bwk-on .bwk-seg button.cancel.on{background:#fff;color:#E03131;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
     ' body.bwk-on .bwk-tag{background:#F2F4F6;color:#4E5968}',
     /* 빈 곳 칩 · 빠지는 담보 칩 — 색 덩어리 대신 글자 색 하나 */
@@ -564,15 +571,15 @@
     ' body.bwk-on .bct-row,body.bwk-on .bct-row.endo{background:#F9FAFB;border:0}',
     ' body.bwk-on .bct-box{background:#fff;border:1px solid #E5E8EB}',
     ' body.bwk-on .bct-c{border-color:#EEF0F3}body.bwk-on .bct-c b{background:none!important;padding:0;font-size:12.5px}',
-    ' body.bwk-on .bct-c.x b{color:#E03131}body.bwk-on .bct-c.h b{color:#4E5968}body.bwk-on .bct-c.o b{color:#1A56DB}',
-    ' body.bwk-on .bct-k .h b,body.bwk-on .bct-cnt .h b{color:#191F28}body.bwk-on .bct-k .o b{color:#1A56DB}',
+    ' body.bwk-on .bct-c.x b{color:#E03131}body.bwk-on .bct-c.h b{color:#4E5968}body.bwk-on .bct-c.o b{color:#5025FF}',
+    ' body.bwk-on .bct-k .h b,body.bwk-on .bct-cnt .h b{color:#191F28}body.bwk-on .bct-k .o b{color:#5025FF}',
     /* 결과 칸 · 할 일 — 초록 · 주황 대신 파랑 · 빨강 */
-    ' body.bwk-on .bwk-cnt .up b,body.bwk-on .bwk-prem b.dn{color:#1A56DB}body.bwk-on .bwk-cnt .dn b,body.bwk-on .bwk-prem b.up{color:#E03131}',
+    ' body.bwk-on .bwk-cnt .up b,body.bwk-on .bwk-prem b.dn{color:#5025FF}body.bwk-on .bwk-cnt .dn b,body.bwk-on .bwk-prem b.up{color:#E03131}',
     ' body.bwk-on .bwk-warn{background:#F9FAFB;color:#191F28}',
-    ' body.bwk-on .bwk-gd li.done .n{background:#1A56DB}',
+    ' body.bwk-on .bwk-gd li.done .n{background:#5025FF}',
     /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
-    ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#1A56DB}',
-    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#1A56DB;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#5025FF}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
     ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
