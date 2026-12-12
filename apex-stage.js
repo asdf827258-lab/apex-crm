@@ -86,7 +86,7 @@ var BOX=[
   items:['med_disclosure','ref_underwrite','med_checkup','cs_gso']},
  {when:'계약완료 · 증권전달', sub:'소개가 나오는 유일한 자리', st:['계약완료','증권전달','소개완료'],
   items:['pdel','contracts','endorse']},
- {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[],
+ {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[], k:'after',   /* k — 아래 POS(🪜 단계 띠)가 이 줄을 이름으로 찾습니다 (판 X852) */
   items:['claims','med_silbi','treatpay','ref_hidden','car_fault']},
  {when:'언제나 — 찾아보는 것', sub:'외울 필요 없습니다', st:[],
   /* 판 X845 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
@@ -118,6 +118,47 @@ function setMine(m){ MINE=(m&&typeof m==='object')?m:{}; }
 function mineIds(s){
   var out=[],k;
   for(k in MINE)if(MINE.hasOwnProperty(k)&&MINE[k]===s)out.push(k);
+  return out;
+}
+/* ══ 🪜 <b>포지션 넷</b> — 고객 창 단계 띠가 읽는 표 (판 X852) ══════════════════
+   사장님 말씀 (2026-12-12) 「pc가 청약 / cs는 고객관리 야」 · 「증권전달 소개 고객관리가 cs야」 ·
+   「단계 띠 진행해」.
+
+   ★ 단계 칸(ORDER)과 위 BOX 는 <b>안 바꿉니다.</b> 팀 DB 의 단계 값은 옛 뜻으로 적혀 있습니다 —
+     「CS」 28분은 모두 계약 전(청약 중)이었습니다(2026-12-12 셈 · 이름은 안 봄). 값을 바꾸는 것은
+     사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하시기로 했습니다(판 X846).
+   ★ 그래서 여기서는 <b>단계 값 → 포지션</b> 으로 읽기만 합니다 —
+       TA  약속 잡기               ← 미접촉 · 부재 · TA
+       AP  만남 · 보장분석 · 제안    ← AP
+       PC  청약                    ← PC · (옛 뜻의 CS — 계약 전)
+       CS  증권전달 · 소개 · 관리    ← 계약완료 · 증권전달 · 소개완료 · (옛 CS 인데 계약일이 있으면)
+     거절은 띠 밖입니다 — 없는 자리를 지어내지 않습니다 (1번).
+   ★ ab = 띠 단추에 서는 짧은 이름(폰 한 칸에 안 잘리게) · s = 그 칸의 뜻(누르면 도구 줄 머리에 섭니다).
+   ★ 도구는 <b>BOX 에서 뽑습니다</b>(box = 그 줄의 단계 열쇠 · after = 사후관리 줄). BOX 의 「PC」 줄은
+     옛 뜻(제안) 도구라 AP 로, 「CS」 줄은 청약 도구라 PC 로 갑니다. 여기 또 적으면 두 벌입니다 (5번).
+   ★ <b>뜻을 아는 곳은 여기 하나</b>입니다. 홈 600클럽 칸 · 🧰 도구 화면 · 「이분 자세히」 는 아직 옛 뜻을
+     적고 있습니다 — 고칠 때 이 표를 부르게 하십시오(대장 X852 메모).                               */
+var POS=[
+ {k:'TA', t:'TA', ab:'약속 잡기', s:'약속 잡기',              st:['미접촉','부재','TA'],                box:['TA','미접촉']},
+ {k:'AP', t:'AP', ab:'만남·제안', s:'만남 · 보장분석 · 제안',   st:['AP'],                                box:['AP','PC']},
+ {k:'PC', t:'PC', ab:'청약', s:'청약',                   st:['PC'],                                box:['CS']},
+ {k:'CS', t:'CS', ab:'고객관리', s:'증권전달 · 소개 · 고객관리',   st:['계약완료','증권전달','소개완료'],        box:['계약완료'], after:1}
+];
+/* 단계 값 → 포지션. old = 옛 뜻의 「CS」 를 읽어 옮긴 것(화면이 그렇다고 밝힙니다) */
+function posOf(st,won){
+  var i,s=String(st==null?'':st);
+  if(s==='CS')return {k:won?'CS':'PC',old:true};
+  for(i=0;i<POS.length;i++)if(POS[i].st.indexOf(s)>=0)return {k:POS[i].k,old:false};
+  return {k:'',old:false};
+}
+function posRow(k){ for(var i=0;i<POS.length;i++)if(POS[i].k===k)return POS[i]; return null; }
+/* 그 포지션에서 쥘 도구 — BOX 에서 차례대로(중복 한 번) · 설계사가 보낸 것(mineIds)도 boxIds 가 이미 합칩니다 */
+function posToolIds(k){
+  var P=posRow(k),out=[],seen={},i,j,L;
+  if(!P)return out;
+  var add=function(L){ for(j=0;j<L.length;j++)if(!seen[L[j]]){seen[L[j]]=1;out.push(L[j]);} };
+  for(i=0;i<P.box.length;i++)add(boxIds(P.box[i]));
+  if(P.after)for(i=0;i<BOX.length;i++)if(BOX[i].k==='after')add(BOX[i].items);
   return out;
 }
 /* 그 단계에 걸린 묶음들의 도구를 <b>차례대로</b> 모은다 (중복은 한 번만) */
@@ -2039,6 +2080,10 @@ g.APEX_STAGE={
      가져오므로 여기 이름표에 매이지 않습니다. 둘을 갈라 두면 이름표가
      한 줄 빠져도 본체 화면에서 도구가 사라지지 않습니다 (1번). */
   toolIds:function(s){ return boxIds(s); },
+  /* 🪜 포지션 넷(TA · AP · PC 청약 · CS 증권전달·소개·관리) — 고객 창 단계 띠 (판 X852) */
+  pos:POS,
+  posOf:posOf,
+  posToolIds:posToolIds,
   /* 열 묶음 그대로 — 「도구」 화면이 이것을 그립니다. 베껴 가지 않습니다 (5번) */
   box:BOX,
   /* 🎯 설계사가 메뉴 옆에서 보내신 자리 — 본체가 넣어 주고 boxIds 가 합칩니다 */

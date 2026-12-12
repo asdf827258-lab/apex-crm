@@ -1516,7 +1516,7 @@ svg.ico{display:block;flex:none;vertical-align:-3px}
 .link-row .lr-d{font-size:var(--t6);color:var(--ink-4);margin-top:2px;line-height:1.5;}
 .link-row a.lr-go{flex-shrink:0;background:var(--primary);color:#fff;font-size:var(--t6);font-weight:800;border-radius:var(--r-sm);padding:8px 14px;text-decoration:none;white-space:nowrap;}
 .link-row a.lr-go:hover{background:var(--primary-hover);}
-/* 🔎 찾아보기 (판 X848) — 회사 한 줄 · 단추는 44px 아래로 안 내립니다(check-tap44) */
+/* 🔎 찾아보기 (판 X851) — 회사 한 줄 · 단추는 44px 아래로 안 내립니다(check-tap44) */
 .fd-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px}
 .fd-tab{min-width:0;min-height:44px;padding:0 4px;border-radius:var(--r-sm);border:1px solid var(--ink-7);background:var(--surface,#fff);font-weight:800;font-size:var(--t5);color:var(--ink-2);cursor:pointer;white-space:nowrap}
 .fd-tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -16396,7 +16396,7 @@ var TABS=[
    {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리'}
  ]},
  {group:'자료 조회',items:[
-   /* 🔎 찾아보기 — 판 X848 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
+   /* 🔎 찾아보기 — 판 X851 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
    {id:'ref_find',tk:'보험 레퍼런스',icon:'🔎',title:'찾아보기',cnt:'',ak:'보험 레퍼런스 자료 조회 협회 홈택스'},   /* 질병코드 · 수술명 · 전산 · 심평원 낱말은 옮겨 온 네 칸이 navMovedWords 로 넘겨 줍니다 — 여기 또 적으면 자비스가 좁은 이름 대신 이 칸을 집습니다 */
    {id:'ref_jeonsan',tk:'보험 레퍼런스',icon:'🏢',title:'보험사 전산',cnt:'',hide:true,ak:'보험 레퍼런스'},
    {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',hide:true,ak:'보험 레퍼런스 유병자 인수 거절 병력'},
@@ -23167,8 +23167,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 18:10';
-var APP_BUILD_NOTE='✂ <b>고객 창 줄이기 — 통화할 때 쓰는 것부터</b>(판 X847 · 사장님 말씀 2026-12-12 「창 줄이기부터해」) — 「✍ 기록 한 칸」 · 「📌 다음 할 일 · 약속」 이 맨 위(폰 첫 화면 안), 「🔎 한눈에」 · 「🧵 한 줄기」 는 한 줄로 접힘(누르면 펴지고 이 기기가 기억) · 폰 2.1화면 → 1.6화면 · 인쇄엔 다 나옵니다. · ⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X845 · X848 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X846) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료(판 X844) · 📏 3W 축하 배너 — 몇 명이든 · 어디서든(판 X840) · 돈의 길 합본 — 설계사에게 · 한 장, 한 글자(판 X837) · 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-12 19:20';
+var APP_BUILD_NOTE='🪜 <b>고객 창 단계 띠 — TA · AP · PC 청약 · CS 증권전달·소개·관리</b>(판 X852 · 사장님 말씀 2026-12-12 「단계 띠 진행해」 · 「pc가 청약 / cs는 고객관리」) — 기록 한 칸 위에 넷이 한 줄, 지금 칸이 켜지고 그 아래 그 칸 도구 한 줄 · 다른 칸을 누르면 그 칸 도구를 미리 봅니다 · 옛 뜻 「CS(청약)」 로 적힌 분은 PC 칸에 두고 그렇다고 밝힙니다(「단계 바로잡기 ›」). · ✂ <b>고객 창 줄이기 — 통화할 때 쓰는 것부터</b>(판 X847 · 사장님 말씀 2026-12-12 「창 줄이기부터해」) — 「✍ 기록 한 칸」 · 「📌 다음 할 일 · 약속」 이 맨 위(폰 첫 화면 안), 「🔎 한눈에」 · 「🧵 한 줄기」 는 한 줄로 접힘(누르면 펴지고 이 기기가 기억) · 폰 2.1화면 → 1.6화면 · 인쇄엔 다 나옵니다. · ⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X845 · X851 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X846) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료(판 X844) · 📏 3W 축하 배너 — 몇 명이든 · 어디서든(판 X840) · 돈의 길 합본 — 설계사에게 · 한 장, 한 글자(판 X837) · 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
 
 
 
@@ -70285,7 +70285,7 @@ function renderLinkCard(l){
   return '<div class="card"><div class="card-body"><div class="link-row"><div class="lr-ic">'+l.icon+'</div><div class="lr-body"><div class="lr-t">'+esc(l.title)+'</div><div class="lr-d">'+esc(l.desc)+'</div></div></div><div class="btn-row" style="margin-top:11px">'+rows+'</div></div></div>';
 }
 
-/* ── 🔎 찾아보기 (판 X848 · 사장님 말씀 「보험사 전산부터 … 메뉴에 단순화가 필요하다. 각 파트별로」) ──
+/* ── 🔎 찾아보기 (판 X851 · 사장님 말씀 「보험사 전산부터 … 메뉴에 단순화가 필요하다. 각 파트별로」) ──
    자료 조회 네 칸(보험사 전산 · 질병코드 · 수술명 · 심평원)을 <b>한 칸</b>으로 모읍니다.
    ★ 회사 주소는 <b>LINKS 한 곳</b>에서만 읽습니다 — 여기에 다시 적지 않습니다 (5번).
      LINKS 줄마다 단 fk 가 「어느 묶음인가」 를 말합니다(portal · life · nl · coop · pub · lifeH · nlH).
@@ -84497,6 +84497,13 @@ function cusWinCss(){
    /* 인쇄 — 닫힌 details 안은 브라우저가 따로 감춰(::details-content) display 로는 안 열립니다. 그 자리를 엽니다.
       그 자리를 모르는 브라우저를 위해 인쇄 직전(beforeprint)에 펴고 · 뒤(afterprint)에 되돌립니다(cuwFoldPrint) */
    '@media print{details.cuw-fold[data-fold]>summary{display:none}details.cuw-fold[data-fold]::details-content{content-visibility:visible;display:block}}'+
+   /* 🪜 판 X852 — 단계 띠: 넷이 한 줄 · 그 아래 도구 한 줄(옆으로 밀기). 누르는 것은 다 44px */
+   '#cusWin .t-card.cusb{padding:8px 10px}.cusb-row{display:flex;gap:6px}'+
+   '.cusb-p{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:var(--t-card2,#F2F4F6);color:var(--t-sub);font:inherit;font-size:14px;font-weight:800;line-height:1.15;cursor:pointer;padding:4px 2px}'+
+   '.cusb-p small{display:block;font-size:13px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '.cusb-p.cur{background:var(--t-blue,#3182F6);color:#fff}.cusb-p.on:not(.cur){box-shadow:inset 0 0 0 2px var(--t-blue,#3182F6);color:var(--t-blue,#3182F6)}'+
+   '#cusWin .cusb .t-chips{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;-webkit-overflow-scrolling:touch}.cusb .t-chip{flex:0 0 auto;white-space:nowrap}'+
+   '.cusb-n{font-size:13px;color:var(--t-sub);margin-top:8px;line-height:1.45}.cusb-n button{border:0;background:none;color:var(--t-blue,#3182F6);font:inherit;font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}'+
    '.cus-head{position:sticky;top:0;z-index:40;background:var(--bg-0,#fff);margin:0 0 14px}'+
    '.cus-head .osc-top{position:static;margin:0;border-bottom:0;padding-left:14px;padding-right:14px}'+
    '.cus-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0;'+
@@ -85520,12 +85527,59 @@ function cuwInfoHtml(c){
 }
 /* 단계 고치기 — 바꾸는 곳은 빠른 창의 그 칸 하나(cshStageHtml → hdbTo) */
 function cuwStageHtml(c){ return (c&&typeof cshStageHtml==='function')?cshStageHtml(c.id,cuwDbId(c.id)):''; }
+/* ══ 🪜 <b>단계 띠</b> — 고객 창 맨 위 (판 X852 · cusBand*) ════════════════════════
+   사장님 말씀 (2026-12-12) 「단계 띠 진행해」 · 「pc가 청약 / cs는 고객관리 야」 · 「증권전달 소개 고객관리가 cs야」.
+   ★ 넷의 뜻과 도구는 <b>apex-stage.js 의 POS 한 곳</b>이 압니다(posOf · posToolIds). 여기서 또 적지 않습니다 (5번).
+   ★ 단계 값은 배정 줄(CUS.db.stage) 하나 — 머리의 「TA ▾」 와 같은 곳입니다. 배정 줄이 없으면 <b>안 세웁니다</b> (1번).
+   ★ 옛 뜻의 「CS」(계약 전 = 청약)는 PC 칸에 두고 <b>그렇다고 밝힙니다</b> — 바로잡는 단추가 같은 줄에 섭니다.
+   ★ 다른 칸을 누르면 그 칸 도구를 <b>미리 봅니다</b>(단계는 안 바뀜). 단계를 바꾸는 곳은 「단계 ▾」 시트 하나입니다.
+   ★ 도구는 메뉴에 있는 것만(navItemOf) · 이름·아이콘도 메뉴에서 — 못 여는 단추를 세우지 않습니다 (8번). */
+var CUSB={sel:'',id:''};   /* sel = 미리 보는 칸 · id = 그 배정 줄(다른 분을 열면 미리 보기를 지웁니다) */
+function cusBandDb(){ try{ return (typeof CUS!=='undefined'&&CUS.db)?CUS.db:null; }catch(e){ return null; } }
+function cusBandHtml(c,fresh){   /* fresh — 창을 새로 열 때(미리 보던 칸을 지웁니다) */
+  var d=cusBandDb(),P,p,sel,h='',i,x,ids,it,n=0;
+  if(fresh)CUSB.sel='';
+  if(!d||typeof APEX_STAGE==='undefined'||!APEX_STAGE.pos||!APEX_STAGE.posOf)return '';
+  P=APEX_STAGE.pos; p=APEX_STAGE.posOf(d.stage,d.contracted_at);
+  if(CUSB.id!==String(d.id||'')){ CUSB.id=String(d.id||''); CUSB.sel=''; }
+  sel=CUSB.sel||p.k;
+  h+='<div class="t-card cusb" data-cur="'+osEsc(p.k)+'" data-sel="'+osEsc(sel)+'"><div class="cusb-row">';
+  for(i=0;i<P.length;i++){
+    x=P[i];
+    h+='<button type="button" class="cusb-p'+(x.k===p.k?' cur':'')+(x.k===sel?' on':'')+'" data-pos="'+osEsc(x.k)+'" onclick="cusBandSel(\''+osEsc(x.k)+'\')"'+
+       ' title="'+osEsc(x.t+' — '+x.s)+'" aria-pressed="'+(x.k===sel?'true':'false')+'">'+osEsc(x.t)+'<small>'+osEsc(x.ab||x.s)+'</small></button>';
+  }
+  h+='</div>';
+  if(p.old)h+='<div class="cusb-n">이분은 옛 뜻 「CS(청약)」 로 적혀 있어 <b>'+(p.k==='CS'?'CS · 관리':'PC · 청약')+'</b> 칸에 두었습니다'+
+    '<button type="button" onclick="cuwSheet(\'stage\')">단계 바로잡기 ›</button></div>';
+  else if(!p.k)h+='<div class="cusb-n">지금 단계 「'+osEsc(d.stage||'없음')+'」 은 띠 밖입니다'+
+    '<button type="button" onclick="cuwSheet(\'stage\')">단계 ▾</button></div>';
+  if(sel){
+    ids=APEX_STAGE.posToolIds(sel)||[];
+    h+='<div class="t-chips" data-tools="'+osEsc(sel)+'">';
+    for(i=0;i<ids.length;i++){
+      it=(typeof navItemOf==='function')?navItemOf(ids[i]):null;
+      if(!it||!it.id)continue;
+      n++;
+      h+='<button type="button" class="t-chip" data-tool="'+osEsc(it.id)+'" onclick="go(\''+osEsc(it.id)+'\')">'+osEsc(it.icon||'🧰')+' '+osEsc(it.title||it.id)+'</button>';
+    }
+    if(!n)h+='<span class="cusb-n">이 칸에 열 수 있는 도구가 아직 없습니다</span>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function cusBandSel(k){
+  var d=cusBandDb(),cur='';
+  try{ cur=APEX_STAGE.posOf(d&&d.stage,d&&d.contracted_at).k; }catch(e){}
+  CUSB.sel=(k===cur)?'':k;
+  var e=document.getElementById('cusBand'); if(e)e.innerHTML=cusBandHtml(null);
+}
 /* 새 판 칸들을 <b>한 번에</b> 다시 그립니다 — cusPaint 가 부릅니다(읽어 온 것이 늘 때마다).
    기록 한 칸(cuwCompose)은 <b>안 다시 그립니다</b> — 치던 글이 사라집니다. */
 function cuwPaint(c){
   if(!c)return;
   var P=[['cuwNow',cuwNowHtml],['cuwSum2',cuwSum2Html],['cuwNext',cuwNextHtml],['cuwTl',cuwTlHtml],
-         ['cuwOurPol',cuwOurPolHtml],['cuwInfo',cuwInfoHtml],['cuwStage',cuwStageHtml],['cnsSheet',cnsSheetHtml],
+         ['cuwOurPol',cuwOurPolHtml],['cuwInfo',cuwInfoHtml],['cuwStage',cuwStageHtml],['cnsSheet',cnsSheetHtml],['cusBand',cusBandHtml],
          /* 🪪 판 3 — 계약을 읽어 오면 적는 칸도 같이 다시 섭니다 (판 X446) */
          ['ctrHost',ctrHtml],['clmHost',clmHtml]],i,e;
   for(i=0;i<P.length;i++){ e=document.getElementById(P[i][0]); if(e)e.innerHTML=P[i][1](c); }
@@ -85567,6 +85621,8 @@ function osClientDetailHtml(c){
        ★ 「🔎 한눈에」 와 「🧵 한 줄기」 는 <b>한 줄로 접힘</b>(cuwFold) — 누르면 펴지고, 편 것은 이 기기가 기억합니다(apex_cuw_open_v1).
          지우지 않았습니다 — 접힌 칸도 인쇄에는 다 나옵니다(@media print). */
     /* ── 연락 ── */
+    /* 🪜 판 X852 — 단계 띠(TA · AP · PC 청약 · CS 증권전달·소개·관리) · 그 단계 도구 한 줄. 뜻은 apex-stage.js 의 POS 한 곳 */
+    cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
