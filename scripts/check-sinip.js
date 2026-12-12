@@ -1,0 +1,198 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   check-sinip.js — 🎓 신입 4주 교과서 (판 X828)
+   사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
+   채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
+
+   보는 것 — 「지금 어떻게 생겼나」 가 아니라 「무엇을 지키나」 (8번)
+     [1] 표 한 곳 — 엑셀의 과제 44줄이 빠짐없이(번호 1~44 · 글 네 칸) · 단계 1~6 · 역량 다섯 · 판정 숫자가 한 곳
+     [2] 4주 구성 — 44과제가 네 주에 <b>빠짐없이 · 겹침없이</b>
+     [3] 자료 — 가리키는 교재 쪽이 실제로 있고, 「」 로 옮긴 쪽 머리글이 그 쪽 글과 같다(쪽이 밀리면 운다) ·
+         담보 사전 자리 · 파일 · 앱 화면이 실제로 있다 · 없는 자료를 지어 넣지 않았다(빈 과제는 비어 있다)
+     [4] 본체 — 메뉴 · go() · 틀(iframe) · 옷 · 「보험 마스터 아카데미」 는 그대로
+     [5] 지킬 선 — tnum 0(4-1번) · 되풀이 부름 0(7번) · SQL 은 블록 주석만 · anon 에 안 열림 · 열쇠를 안 박음
+     [6] 화면 — 44과제 · 한눈에 44칸 · 4주 구성 44줄 · 역량 5줄이 다 선다
+     [7] ★ 같은 값 — 채점표에서 찍은 점수가 과제 한 장에 같고, 반대도 같다 · 확인일은 3점 이상에 저절로 · 내리면 지움
+     [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
+     [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
+     [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
+   ═════════════════════════════════════════════════════════════════════════ */
+const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+/* ── 걸개는 여기 한 곳 (8번) ── */
+const F = { data: 'app/sinip-data.js', page: 'app/sinip.html', idx: 'app/index.html', sql: 'migration_90_sinip.sql',
+  books: 'app/보험아카데미/books.js', dict: 'app/kijun-dict.js', fin: 'app/보험아카데미/finbooks.js' };
+
+const box = {}; vm.createContext(box); vm.runInContext(rd(F.data), box);
+const D = vm.runInContext('({T:SN_TASKS,S:SN_STAGE,C:SN_COMP,R:SN_RULE,W:SN_WEEKS,M:SN_MAT,SC:SN_SCORE})', box);
+
+console.log('[1] 표 한 곳 — 엑셀 과제 44줄');
+const nums = D.T.map(t => t.n);
+is(D.T.length === 44 && nums.every((n, i) => n === i + 1), '과제 44개 · 번호 1~44 차례대로 ← ' + D.T.length);
+is(D.T.every(t => ['t', 'how', 'ev', 'chk'].every(k => typeof t[k] === 'string' && t[k].trim().length >= 2)), '과제마다 과제명 · 실습/적용 방법 · 증빙 · 관리자 확인 포인트가 다 있다');
+is(D.T.every(t => D.S[t.st]) && [1, 2, 3, 4, 5, 6].every(s => D.T.some(t => t.st === s)), '단계는 1~6 — 단계마다 과제가 있다');
+/* 엑셀 몇 줄을 그대로 견줌 — 글을 다듬어 버리면 운다(엑셀 원문 그대로가 약속) */
+const XL = { 1: '보험설계사 역할과 영업 프로세스 이해', 12: 'AP 첫 미팅 흐름', 17: '간편추천 V2', 35: '예산 설계', 43: '활동 기록·300클럽·600클럽', 44: '통합 실전 모의상담' };
+is(Object.keys(XL).every(n => D.T[n - 1].t === XL[n]), '엑셀 과제명 그대로 (1 · 12 · 17 · 35 · 43 · 44번 대조)');
+is(D.T[34].how === '월 10만원 예산 가상 설계' && D.T[11].how.indexOf('계빵세') >= 0, '실습 방법도 엑셀 그대로 (35 · 12번)');
+is(JSON.stringify(D.C) === JSON.stringify(['이해도', '수행도/실행력', '현장 적용도', '고객 설명 능력', '독립 수행도']), '역량 다섯 — 엑셀 64~68행 그대로');
+is(D.R.tasks === D.T.length && D.R.avg === 3 && D.R.min === 2 && D.R.law === '적합' && D.R.fail === '보완교육·재평가', '판정 기준 — 44과제 · 평균 3↑ · 최저 2↑ · 준법 적합 · 「보완교육·재평가」');
+is(D.SC.done === 3 && D.SC.max === 4, '점수 1~4 · 3점 이상 완료');
+
+console.log('\n[2] 4주 구성 — 빠짐없이 · 겹침없이');
+const wk = [].concat(...D.W.map(w => w.tasks));
+is(D.W.length === 4 && D.W.map(w => w.w).join() === 'W1,W2,W3,W4', '네 주 W1~W4');
+is(wk.length === 44 && new Set(wk).size === 44 && wk.every(n => n >= 1 && n <= 44), '44과제가 네 주에 한 번씩 ← ' + wk.length + '줄 · 다른 것 ' + new Set(wk).size);
+let ord = true; for (let i = 1; i < wk.length; i++) if (D.T[wk[i] - 1].st < D.T[wk[i - 1] - 1].st) ord = false;
+is(ord, '단계가 뒤로 가지 않는다 (1단계 → 6단계 순서로 배움)');
+
+console.log('\n[3] 자료 — 있는 것만 · 쪽이 맞나');
+const bsrc = rd(F.books), B = JSON.parse(bsrc.match(/var BOOKS = (\{.*?\});\n/s)[1]);
+const dbox = { window: {} }; dbox.window = dbox; vm.createContext(dbox); vm.runInContext(rd(F.dict), dbox);
+const dictIds = new Set(); dbox.KJ_DICT.forEach(g => g.d.forEach(x => dictIds.add(x.id)));
+const fin = rd(F.fin), IX = rd(F.idx);
+const tabIds = new Set((IX.match(/\{id:'([a-z_0-9]+)'/g) || []).map(x => x.slice(5, -1)));
+const norm = s => String(s).replace(/[\s「」“”"'·.,—\-]/g, '');
+let nBm = 0, nQ = 0, badL = [];
+Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
+  const who = n + '번 ' + m.t;
+  if (m.bm) {
+    nBm++;
+    const k = /^([A-Z]+\d?)-(\d+)$/.exec(m.bm);
+    if (k) {
+      const bk = B[k[1]], pg = bk && bk.s[+k[2] - 1];
+      if (!pg) { badL.push(who + ' ← 그 권·쪽 없음 ' + m.bm); return; }
+      const q = /「([^」]+)」/.exec(m.d || '');
+      if (q) { nQ++; if (norm(pg.join(' ')).indexOf(norm(q[1])) < 0) badL.push(who + ' ← 쪽 머리글이 다름 ' + m.bm + ' 「' + q[1] + '」 vs ' + pg.join(' ')); }
+    } else if (/^FM-([a-z]+)$/.test(m.bm)) { if (fin.indexOf("k: '" + m.bm.slice(3) + "'") < 0) badL.push(who + ' ← 재무 마스터 덱 없음 ' + m.bm); }
+    else if (['TERMS', 'SURG'].indexOf(m.bm) < 0) badL.push(who + ' ← 모르는 길 ' + m.bm);
+  } else if (m.go) { if (!tabIds.has(m.go)) badL.push(who + ' ← 앱에 없는 화면 ' + m.go); }
+  else if (m.u) {
+    const f = m.u.split(/[?#]/)[0], h = (m.u.split('#')[1] || '');
+    if (!fs.existsSync(path.join(ROOT, 'app', f))) badL.push(who + ' ← 파일 없음 ' + f);
+    if (f === 'kijun-dict.html' && h && !dictIds.has(h)) badL.push(who + ' ← 담보 사전에 없는 자리 #' + h);
+    if (f === 'talkbook.html' && h && ['first', 'ta', 'ap', 'pc', 'cs', 'after'].indexOf(h) < 0) badL.push(who + ' ← 화법 한 권에 없는 장 #' + h);
+  } else badL.push(who + ' ← 갈 곳이 없음');
+}));
+is(badL.length === 0, '자료 ' + Object.values(D.M).reduce((a, x) => a + x.length, 0) + '개가 실제로 있는 자리를 가리킨다 (교재 쪽 ' + nBm + ' · 머리글 대조 ' + nQ + ')' + (badL.length ? '\n      ' + badL.join('\n      ') : ''));
+is(nQ >= 20, '교재 쪽 머리글을 「」 로 옮겨 대조하는 자료가 스물 이상 (' + nQ + ')');
+is(Object.keys(D.M).length === 44 && nums.every(n => Array.isArray(D.M[n])), '44과제 모두 자료 칸이 있다(없으면 빈 칸 — 지어 넣지 않음)');
+is(D.M[17].length === 0 && D.M[33].length === 0, '앱에 없는 자료(17 간편추천 V2 · 33 설계 프로그램)는 비어 있다 (1번)');
+
+console.log('\n[4] 본체에 붙었나');
+is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
+is(/else if\(tab==='sinip'\)dyn\.innerHTML=renderSinipPage\(\);/.test(IX) && /<iframe src="sinip\.html"/.test(IX), "go('sinip') 이 sinip.html 을 띄운다");
+is(/var T_SKIN=\{[^}]*\bsinip:1/.test(IX), 'T_SKIN — 다른 교육 화면과 같은 옷');
+is(/\{id:'bohum',icon:'📕',title:'보험 마스터 아카데미'/.test(IX), '「보험 마스터 아카데미」 는 그대로 (건드리지 않음)');
+
+console.log('\n[5] 지킬 선');
+const PG = rd(F.page), SQ = rd(F.sql);
+is(!/tnum/.test(PG), 'tnum 0 — 인쇄한 관리표를 다시 읽을 수 있게 (4-1번)');
+is(!/setInterval|setTimeout\([^,]*svPull/.test(PG), '서버를 되풀이해서 안 부른다 (7번)');
+is(!/eyJhbGci|service_role|supabase\.co/.test(PG + rd(F.data)), '열쇠 · 주소를 박지 않는다 — 앱의 연결을 빌려 씀');
+is(!/--/.test(SQ.replace(/\/\*[\s\S]*?\*\//g, '')), 'SQL 에 -- 주석 0 (9번)');
+is(/enable row level security/.test(SQ) && !/to anon|to public/i.test(SQ) && /owner_id = auth\.uid\(\)/.test(SQ) && /is_team_viewer\(\)/.test(SQ), '서버 표 — RLS · 본인 + 팀을 보는 역할만 · anon 0');
+is(!/bohum_|academy_/.test(SQ.replace(/\/\*[\s\S]*?\*\//g, '')), '표 이름이 아카데미 표와 안 겹친다');
+
+/* ── 브라우저 ── */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
+const PORT = 8943;
+const srv = http.createServer((rq, rs) => {
+  let p = decodeURIComponent(url.parse(rq.url).pathname), f = path.join(ROOT, p);
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); rs.end('no'); return; }
+  rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rs);
+});
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('\n(브라우저 없음 — 화면 점검은 못 함)'); is(false, 'playwright'); return fin2(); }
+  await new Promise(r => srv.listen(PORT, r));
+  const b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
+    const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept('홍길동'));
+    await p.goto('http://127.0.0.1:' + PORT + '/app/sinip.html');
+    await p.click('#addWho');
+    /* 넘침은 문서 폭과 <b>눈에 보이는 칸의 오른쪽 끝</b> 둘 다로 잰다 — overflow 로 가려 두면 폭만으로는 안 보인다 */
+    const W = () => p.evaluate(() => { let r = document.documentElement.scrollWidth;
+      document.querySelectorAll('#app *, #pg *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.height && e.offsetParent !== null) r = Math.max(r, Math.ceil(b.right)); });
+      return r; });
+
+    console.log('\n[6] 화면에 다 서나');
+    is(await p.$$eval('.row[data-row]', x => x.length) === 44, '채점표 — 과제 44줄');
+    is(await p.$$eval('.glance .gc i', x => x.length) === 44, '한눈에 — 44칸');
+    is(await p.$$eval('.cr:not(.h)', x => x.length) === 5, '역량 5줄 (초기 · 4주차)');
+    is(await p.$$eval('.row .sc button', x => x.every(e => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44)), '점수 단추가 모두 44px 이상 (철칙)');
+    is(await p.$$eval('[data-ask="신입판정"]', x => x.length) === 1, '최종 판정은 한 곳에서만 말한다');
+
+    console.log('\n[7] 같은 값 — 채점표 ↔ 과제 한 장');
+    await p.click('.row[data-row="5"] [data-v="3"]');
+    await p.click('.row[data-row="5"] .nm');
+    const a1 = await p.evaluate(() => [document.querySelector('#pg .sc button.s3') ? 3 : 0, /확인일 \d{4}-\d\d-\d\d/.test(document.querySelector('#pg').textContent)]);
+    is(a1[0] === 3 && a1[1], '채점표에서 찍은 3점이 과제 한 장에 같게 · 확인일이 저절로 찍힘');
+    await p.click('#pg [data-score="5"][data-v="2"]');
+    await p.click('#pg [data-act="close"]');
+    const a2 = await p.evaluate(() => { const r = document.querySelector('.row[data-row="5"]'); return [!!r.querySelector('button.s2'), /재실습/.test(r.textContent), !/\d{4}-\d\d-\d\d/.test(r.textContent) && !snCur().task[5].d, document.querySelector('.glance .gc i:nth-child(5)').className]; });
+    is(a2[0] && a2[1] && a2[2] && a2[3] === 's2', '과제 한 장에서 2점으로 내리면 채점표 · 한눈에도 2점 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
+    await p.click('[data-view="plan"]');
+    is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
+    is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
+    await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
+    await p.click('[data-view="sheet"]');
+    is(await p.evaluate(() => !!document.querySelector('.row[data-row="9"] button.s4')), '4주 구성에서 연 과제 한 장의 4점이 채점표에 같게');
+    await p.reload();
+    is(await p.evaluate(() => !!document.querySelector('.row[data-row="9"] button.s4') && !!document.querySelector('.row[data-row="5"] button.s2')), '다시 열어도 그대로 (이 기기 저장)');
+
+    console.log('\n[8] 판정');
+    await p.evaluate(() => { for (let n = 1; n <= 44; n++) { const t = snCur().task[n] || (snCur().task[n] = {}); t.s = 3; t.d = '2026-12-12'; } SN_COMP.forEach(k => snCur().comp[k] = { a: 2, b: 3 }); snCur().law = '적합'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /^통과$/.test(document.querySelector('.verdict b.v').textContent.trim()) && document.querySelector('.verdict').classList.contains('ok')), '44과제 완료 · 평균 3 · 최저 3 · 준법 적합 → 「통과」');
+    await p.evaluate(() => { snCur().comp[SN_COMP[4]].b = 1; snCur().comp[SN_COMP[0]].b = 4; snCur().comp[SN_COMP[1]].b = 4; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /보완교육·재평가/.test(document.querySelector('.verdict b.v').textContent) && /최저 1/.test(document.querySelector('.verdict').textContent)), '평균은 넘어도 최저 1 → 「보완교육·재평가」 · 까닭 「최저 1」');
+    await p.evaluate(() => { snCur().comp[SN_COMP[4]].b = 3; snCur().law = '보완필요'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /보완교육·재평가/.test(document.querySelector('.verdict b.v').textContent)), '준법 보완필요 → 「보완교육·재평가」');
+    await p.evaluate(() => { delete snCur().comp[SN_COMP[2]]; snCur().law = '적합'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /아직 안 매김/.test(document.querySelector('.verdict').textContent) && /—/.test(document.querySelector('.sum div').textContent)), '역량을 다 안 매기면 평균을 지어내지 않고 「아직 안 매김」 (1번)');
+
+    console.log('\n[9] 폰 390px — 가로 넘침');
+    const w = {}; w.sheet = await W();
+    await p.click('.row[data-row="44"] .nm'); w.task = await W(); await p.click('#pg [data-act="close"]');
+    await p.click('[data-view="plan"]'); w.plan = await W();
+    await p.click('[data-view="rec"]'); await p.click('[data-tog="wW1"]'); await p.click('[data-tog="c0"]'); w.rec = await W();
+    is(Object.values(w).every(x => x <= 390), '채점표 · 과제 한 장 · 4주 구성 · 기록 모두 390px 안 ← ' + JSON.stringify(w));
+    await p.fill('[data-text="week.W1.goal"]', '홍길동 주간 목표'); await p.press('[data-text="week.W1.goal"]', 'Tab');
+    is(await p.evaluate(() => snCur().week.W1.goal === '홍길동 주간 목표'), '주간 체크인 글이 그 사람 값에 담긴다');
+    is(await p.evaluate(() => /육성관리표/.test(sheetHtml(snCur())) && (sheetHtml(snCur()).match(/<tr>/g) || []).length > 60), '인쇄 · 엑셀 — 엑셀 관리표와 같은 차례의 표가 나온다');
+    is(errs.length === 0, '오류 없이' + (errs.length ? ' ← ' + errs[0] : ''));
+
+    console.log('\n[10] 본체에서 열리나');
+    const STUB = rd('scripts/smoke.js').split('const STUB = `')[1].split('`;')[0];
+    const c3 = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await c3.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    const p3 = await c3.newPage();
+    await p3.addInitScript(STUB);
+    await p3.goto('http://127.0.0.1:' + PORT + '/app/index.html#home', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await p3.waitForTimeout(2500);
+    await p3.evaluate(() => { document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide').forEach(x => x.remove());
+      OS.profile = { id: 's', name: '점검', role: 'owner', plan: 'vip' }; OS.session = { user: { id: 's' } }; window.toast = function () {}; });
+    await p3.evaluate(() => go('sinip')); await p3.waitForTimeout(500);
+    const fr = await p3.$('#dynPane iframe[src="sinip.html"]');
+    is(!!fr, "go('sinip') 이 #dynPane 에 그 화면을 띄운다");
+    is(await p3.evaluate(() => typeof navItemOf === 'function' ? !!navItemOf('sinip') : true), '메뉴 찾기가 그 화면을 안다');
+    if (fr) {
+      const f = await fr.contentFrame(); await f.waitForSelector('#app .top', { timeout: 15000 });
+      await f.evaluate(() => { SN.list['홍길동'] = snBlank('홍길동'); SN.curName = '홍길동'; render(); });
+      await f.evaluate(() => openTask(21));
+      await p3.evaluate(() => document.querySelectorAll('#arBriefOvl').forEach(x => x.remove()));   /* 본체 덮개(오늘 브리핑)는 이 점검과 무관 */
+      await f.evaluate(() => document.querySelector('#pg a[data-mat="21:0"]').click());
+      await p3.waitForTimeout(600);
+      is(await p3.evaluate(() => { const g = document.getElementById('bohumFrame'); return !!g && /BM2-5/.test(g.src + (function () { try { return g.contentWindow.location.hash; } catch (e) { return ''; } })()); }),
+        '교재 자료를 누르면 본체가 보험 마스터 아카데미의 그 쪽(BM2-5)으로 간다');
+    }
+  } finally { await b.close(); srv.close(); }
+  fin2();
+})().catch(e => { console.error(e); process.exit(1); });
+function fin2() { console.log(bad ? '\n✗ 신입 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 신입 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }
