@@ -383,6 +383,17 @@
       '.hv2 .qmsg .lb{font-size:13px;font-weight:700;color:var(--sub2);margin-bottom:3px;padding-right:56px}',
       '.hv2 .qmsg .tx{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}',
       '.hv2 .qmsg .cp{position:absolute;right:8px;top:6px;height:44px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:700;color:var(--blue)}',
+      /* 판 X825 — 💬 문구 고치기 · 📋 단계 한 판 · ✏️ 오늘 꾸미기 */
+      '.hv2 .qmsg .ed{position:absolute;right:62px;top:6px;height:44px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:700;color:var(--sub)}.hv2 .qmsg .edk{color:var(--green)}',
+      '.hv2 .med .medt{display:block;width:100%;box-sizing:border-box;min-height:150px;margin-top:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--t-card);font:inherit;font-size:15px;line-height:1.55;color:var(--ink);resize:vertical}',
+      '.hv2 .med .medb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hv2 .med .medb button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--line2);font-size:14px;font-weight:700;color:var(--ink)}.hv2 .med .medb .p{background:var(--blue);color:var(--t-card)}.hv2 .med .medn{margin-top:6px;font-size:13px;color:var(--sub2)}',
+      '.hv2 .spn{display:flex;gap:6px;margin:12px 0 4px}.hv2 .spn span{flex:1;padding:10px 4px;border-radius:12px;background:var(--bg);text-align:center;font-size:13px;color:var(--sub)}.hv2 .spn b{display:block;font-size:22px;color:var(--ink)}.hv2 .spn .ok b{color:var(--green)}.hv2 .spn .late b{color:var(--warn)}',
+      '.hv2 .spl{margin-top:14px}.hv2 .spl .lb{font-size:14px;font-weight:800;color:var(--sub);margin-bottom:6px}.hv2 .spe{padding:12px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--sub2)}',
+      '.hv2 .spr{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--t-card);text-align:left}.hv2 .spr b{font-size:16px;color:var(--ink);white-space:nowrap}.hv2 .spr small{flex:1;min-width:0;font-size:13px;color:var(--sub2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hv2 .spr i{font-style:normal;color:var(--sub3)}.hv2 .spr.ok{background:var(--green-l);border-color:var(--green-l)}',
+      '.hv2 .hv2-my{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;border:1px dashed var(--line2);border-radius:14px;background:none;font-size:15px;font-weight:700;color:var(--sub)}.hv2 .hv2-my small{font-size:13px;font-weight:500;color:var(--sub2)}',
+      '.hv2 .myg{margin-top:14px}.hv2 .myh{font-size:14px;font-weight:800;color:var(--sub);margin-bottom:6px}.hv2 .mye{padding:10px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--sub2)}',
+      '.hv2 .myr{display:flex;align-items:center;gap:6px;min-height:52px;margin-bottom:6px;padding:4px 6px 4px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--t-card)}.hv2 .myr.off{opacity:.7}.hv2 .myr .mic{font-size:20px}.hv2 .myr .mnm{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}.hv2 .myr .mnm small{display:block;font-size:12px;font-weight:500;color:var(--sub2)}',
+      '.hv2 .myr button{min-width:44px;min-height:44px;padding:0 8px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:700;color:var(--ink)}.hv2 .myr button:disabled{opacity:.3}.hv2 .myr button.on{background:var(--blue-l);color:var(--blue)}',
       '.hv2 .qmsg.help ol{margin:6px 0 0;padding-left:20px}',
       '.hv2 .qmsg.help li{font-size:15px;line-height:1.5;margin:3px 0}',
       '.hv2 .hp-s{font-size:14px;color:var(--sub);line-height:1.5}',
@@ -1253,7 +1264,7 @@
       if (gl && c >= gl) cls.push('ok');
       if (o) cls.push('late');
       if (gp) cls.push('gap');
-      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
+      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stmPop(\'' + m.k + '\')">' +   /* 📋 판 X825 — 누르면 그 단계 분들 한 판(남은 · 마친 · 밀린) */
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
         '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
         '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +
@@ -1264,7 +1275,7 @@
        「0 / N」 은 <b>오늘 목록 전체</b>(약속·생일·계약완료까지)라 수가 다릅니다 — 그냥
        「모두 N분」 이라 적으면 한 화면이 같은 물음에 두 답을 합니다 (0-1번 · 1번). */
     return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
-      (tot ? '다섯 단계 ' + tot + '분 · 이름을 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') +
+      (tot ? '다섯 단계 ' + tot + '분 · 칸을 누르면 그분들 한눈에' : '이 다섯 단계에 오늘 챙길 분은 없어요') +
       (gT ? ' · <b style="color:#F04452">정보 빈칸 ' + gT + '분</b>' : '') + '</span></div>' +
       '<div class="stm-r">' + h + '</div>' +
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
@@ -2143,7 +2154,15 @@
     var r = el('hv2Rail'); if (r && c && c.offsetHeight) r.style.height = (c.offsetHeight + 4) + 'px';
   }
   function msgKey(x) { var L = T(function () { return g.HM_TAMSG.list(x); }, []) || []; return L[0] || ''; }
-  function msgText(k, x, ch) { return k ? String(T(function () { return g.HM_TAMSG.text(k, x, ch || CH); }, '') || '') : ''; }
+  /* 💬 판 X825 — 고친 문구가 있으면 그것(이분께만 → 다음부터 이 문구로 → 원래 문구 차례) · 복사 · 보냈어요 · 카톡처럼 보기가 다 여기서 읽음 (5번) */
+  function msgText(k, x, ch) {
+    if (!k) return '';
+    var c = ch || CH, one = MSG_ONE[((x && x.key) || '') + '|' + k + '|' + c];
+    if (typeof one === 'string') return one;
+    var tp = msgTpl()[k + '|' + c];
+    if (typeof tp === 'string' && tp) return tp;
+    return msgOrig(k, x, c);
+  }
   function msgTitle(k) {
     var M = T(function () { return g.TA_MSG.MSG; }, []) || [], i;
     for (i = 0; i < M.length; i++) if (M[i].k === k) return M[i].t || '';
@@ -2238,9 +2257,13 @@
       if (t) {
         var lab = T(function () { return g.HM_TAMSG.tag(x); }, '💬 보낼 문구') || '💬 보낼 문구';
         var tt = msgTitle(k);
-        h += '<div class="qmsg"><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + '</div><div class="tx">' + E(t) + '</div>' +
+        var edt = !!(MSG_ONE[key + '|' + k + '|' + CH] != null || msgTpl()[k + '|' + CH]);   /* 판 X825 — 고친 글이면 머리에 「고친 글」 */
+        if (MSG_ED === key + '|' + k) h += msgEdHtml(key, k, x);
+        else h += '<div class="qmsg"><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + (edt ? ' · <b class="edk">고친 글</b>' : '') + '</div><div class="tx">' + E(t) + '</div>' +
           (longMsg(t) ? '<button type="button" class="more" onclick="HOME_V2.msgAll(this)">전체 보기 ▾</button>' : '') +
-          '<button type="button" class="cp" onclick="HOME_V2.copy(\'' + key + '\',\'' + Q(k) + '\')">복사</button></div>' +
+          '<button type="button" class="ed" onclick="HOME_V2.msgEd(\'' + key + '\',\'' + Q(k) + '\')">✏️ 고치기</button>' +
+          '<button type="button" class="cp" onclick="HOME_V2.copy(\'' + key + '\',\'' + Q(k) + '\')">복사</button></div>';
+        h +=
           '<div class="chtg"><button type="button" class="' + (CH === 'kakao' ? 'on' : '') + '" onclick="HOME_V2.ch(\'kakao\')">카톡</button><button type="button" class="' + (CH === 'sms' ? 'on' : '') + '" onclick="HOME_V2.ch(\'sms\')">문자</button></div>';
         /* 💬 카톡처럼 보고 보내기 — 사장님 말씀 (2026-11-21) 「안부 카톡이나 문자도 디자인 짜라니까」 → 보내기 화면(msg-v2.js).
            빨리 끝낼 때를 위해 「복사하고 보냈어요」 는 그대로 둡니다 */
@@ -2938,6 +2961,147 @@
       return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>';
     }).join('') + '</div>';
   }
+  /* ══ 📋 <b>단계 칸을 누르면 그 단계 분들 한 판</b> (판 X825) ══
+     사장님 말씀 (2026-12-11) 「단계별 누르면, 팝업으로 띄우고 여기에 해당되는 고객들 정리해서 띄어줘야지 완료되신분들」.
+     여태 칸을 누르면 「지금 이분」 만 그 단계로 좁혀져 <b>한 분씩</b> 넘겨 봐야 했고, 오늘 끝낸 분은 아예 안 보였습니다.
+     ★ 사람을 새로 고르지 않습니다 (5번) — 남은 분 = stmRows(오늘 목록에서 가르기) · 밀린 분 = stmOff · 빈칸 = stmGap ·
+       <b>오늘 마친 분</b> = hmSteps 의 같은 줄 가운데 ✅ 끝낸 분(hmIsDone · hmQdone — hmLeft 가 「마침」 으로 세는 그 자).
+     ★ 이름을 누르면 그분 고객 창(nmGo → HOME_V2.crm · 넓은 화면이면 오른쪽 칸 자리). 「지금 이분에서 차례로」 는 예전 좁히기(HOME_V2.stm) 그대로.
+     ★ 저장 없음 · 서버 안 부름. */
+  function stmDone(m) {
+    var S = T(function () { return g.hmSteps(); }, []) || [], out = [];
+    S.forEach(function (x) {
+      if (!x || x.k !== 'db' || m.st.indexOf(String(x.tk || '')) < 0) return;
+      if (!T(function () { return g.HM_ACT[x.k].ba; }, false)) return;
+      if (T(function () { return g.hmIsDone(x.key) || g.hmQdone(x.key); }, false)) out.push(x);
+    });
+    return out;
+  }
+  function stmPopHtml(k) {
+    var m = stmOf(k); if (!m) return '';
+    var L = T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] };
+    var left = lightOrd(T(function () { return stmRows(m, L); }, []) || []), done = T(function () { return stmDone(m); }, []) || [];
+    var off = T(function () { return stmOff(m, L); }, []) || [], gp = T(function () { return stmGap(m.k); }, []) || [];
+    var row = function (x, ok) {
+      var s = strip(x.s || '');
+      return '<button type="button" class="spr' + (ok ? ' ok' : '') + '" onclick="HOME_V2.close();' + nmGo(x) + '"><b>' + (ok ? '✅ ' : '') + E(nameOf(x)) + '님</b>' +
+        (s ? '<small>' + E(s) + '</small>' : '') + '<i>›</i></button>';
+    };
+    var h = '<h1>' + m.e + ' ' + E(m.t) + ' — 오늘 ' + (left.length + done.length + off.length) + '분</h1>' +
+      '<div class="sub">' + m.aim + '</div>' +
+      '<div class="spn"><span><b>' + left.length + '</b>남은 분</span><span class="ok"><b>' + done.length + '</b>마친 분</span>' +
+      (m.all ? '<span class="late"><b>' + off.length + '</b>밀린 분</span>' : '') + (gp.length ? '<span class="gp"><b>' + gp.length + '</b>정보 빈칸</span>' : '') + '</div>';
+    h += '<div class="spl"><div class="lb">📞 오늘 남은 분 ' + left.length + '</div>' +
+      (left.length ? left.map(function (x) { return row(x, 0); }).join('') : '<div class="spe">오늘 목록에서는 다 챙겼어요 👍</div>') + '</div>';
+    h += '<div class="spl"><div class="lb">✅ 오늘 마친 분 ' + done.length + '</div>' +
+      (done.length ? done.map(function (x) { return row(x, 1); }).join('') : '<div class="spe">아직 오늘 끝낸 분이 없어요</div>') + '</div>';
+    if (off.length) h += T(function () { return stmOffHtml(m, off); }, '');
+    if (gp.length) h += T(function () { return stmGapHtml(m, gp); }, '');
+    if (m.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
+    if (left.length) h += '<button type="button" class="btn p" onclick="HOME_V2.close();HOME_V2.stm(\'' + m.k + '\')">▶ 지금 이분에서 이분들만 차례로</button>';
+    return h + '<button type="button" class="btn g" onclick="HOME_V2.close()">닫기</button>';
+  }
+
+  /* ══ 💬 <b>카톡 문구 고치기</b> (판 X825) ══
+     사장님 말씀 (2026-12-11) 「카톡 내용도 수정할수 있도록 하고」.
+     「지금 이분」 카드의 보낼 문구(TA 카톡 · 안부 카톡)를 그 자리에서 고칩니다.
+     ★ 두 가지로 담습니다 — 「이분께만」(이 화면이 떠 있는 동안 · 그분 줄에만) · 「다음부터 이 문구로」(그 문구 갈래 k × 카톡/문자 · 내 설정).
+     ★ 내 설정은 이 기기(localStorage) + 계정 한 줄(user_prefs · prefPut 'hv2_msg') — 폰 · 컴퓨터가 같음(판 X572 그 자리 · 새 표 없음).
+     ★ 원래 문구는 안 지웁니다 — 「↺ 원래 문구」 로 언제든 돌아갑니다(6번). 복사 · 「복사하고 보냈어요」 · 💬 카톡처럼 보고 보내기가 모두 고친 글을 씁니다(msgText 한 곳 · 5번).
+     ★ 고객 이름은 문구에 원래 안 들어갑니다(「고객님」) — 담는 글에 실명을 새로 넣지 않습니다(3번). */
+  var MSG_LS = 'apex_hv2_msg1', MSG_ONE = {}, MSG_ED = '', MSG_DR = '';
+  function msgTpl() {
+    var o = PREF.more.hv2_msg;
+    if (!o || typeof o !== 'object') { try { o = JSON.parse(g.localStorage.getItem(MSG_LS) || '{}'); } catch (e) { o = {}; } }
+    return (o && typeof o === 'object') ? o : {};
+  }
+  function msgTplSet(o) {
+    try { g.localStorage.setItem(MSG_LS, JSON.stringify(o)); } catch (e) {}
+    prefPut('hv2_msg', o);
+  }
+  function msgOrig(k, x, ch) { return k ? String(T(function () { return g.HM_TAMSG.text(k, x, ch || CH); }, '') || '') : ''; }
+  function msgEdHtml(key, k, x) {
+    var dr = MSG_DR, mine = !!msgTpl()[k + '|' + CH];
+    return '<div class="qmsg med"><div class="lb">✏️ 문구 고치기 · ' + (CH === 'sms' ? '문자' : '카톡') + '</div>' +
+      '<textarea class="medt" id="hv2MsgEd" oninput="HOME_V2.msgDr(this.value)">' + E(dr) + '</textarea>' +
+      '<div class="medb"><button type="button" class="p" onclick="HOME_V2.msgSave(\'' + Q(key) + '\',\'' + Q(k) + '\',1)">이분께만</button>' +
+      '<button type="button" class="p" onclick="HOME_V2.msgSave(\'' + Q(key) + '\',\'' + Q(k) + '\',2)">다음부터 이 문구로</button>' +
+      (mine ? '<button type="button" onclick="HOME_V2.msgSave(\'' + Q(key) + '\',\'' + Q(k) + '\',0)">↺ 원래 문구</button>' : '') +
+      '<button type="button" onclick="HOME_V2.msgEd(\'\',\'\')">취소</button></div>' +
+      '<div class="medn">「다음부터」 는 이 갈래 문구(' + E(msgTitle(k) || k) + ')를 모든 분께 이 글로 · 폰 · 컴퓨터 같이</div></div>';
+  }
+
+  /* ══ ✏️ <b>오늘 꾸미기</b> — 칸 순서 · 왼쪽/오른쪽 · 숨기기 (판 X825) ══
+     사장님 말씀 (2026-12-11) 「오늘을 내 마음대로 위치와 자료를 구성하고 수정할수 있도록 만들면 어떄?」 → 「응 그렇게 만들어줘」.
+     ★ 칸 표는 여기 한 곳(LAY_C) · 그리는 함수는 그대로(misHtml · monHtml · fold …) — 차례만 바꿔 끼웁니다 (5번).
+     ★ 🎯 오늘의 미션(📊 영업활동 네 칸이 그 안)은 숨길 수 없습니다 — 사장님 말씀 「영업활동 네칸은 빼지마」.
+     ★ 판 X819 에 걷은 셋(👣 다섯 걸음 · 📇 내 고객 한눈에 · ☰ 다른 메뉴)은 「숨긴 칸」 으로 — 원하면 다시 켬.
+     ★ 안 고친 분은 지금 화면 그대로(LAY_DEF) — 점검들이 보는 차례도 그대로.
+     ★ 담는 곳 = 이 기기 + 계정 한 줄(user_prefs · prefPut 'hv2_lay') — 폰 · 컴퓨터 같음. 고쳤으면 bal() 이 칸을 안 옮김(내가 둔 자리 그대로). */
+  var LAY_LS = 'apex_hv2_lay1';
+  var LAY_C = {
+    mis: ['🎯', '오늘의 미션 · 📊 영업활동', 1], mon: ['📅', '이번 달 목표'], jv: ['🛰', '자비스가 챙기는 중'],
+    insc: ['🧭', '이번 달 상품전략'], week: ['📆', '이번 주'], route: ['🗺', '오늘 어디로?'],
+    steps: ['👣', '다섯 걸음'], road: ['📇', '내 고객 한눈에'], menu: ['☰', '다른 메뉴']
+  };
+  var LAY_DEF = { L: ['mis'], R: ['mon', 'jv', 'insc', 'week', 'route'], off: ['steps', 'road', 'menu'] };
+  function layNorm(o) {
+    var seen = {}, out = { L: [], R: [], off: [] };
+    ['L', 'R', 'off'].forEach(function (c) {
+      ((o && o[c] && o[c].push) ? o[c] : []).forEach(function (k) { if (LAY_C[k] && !seen[k]) { seen[k] = 1; out[c].push(k); } });
+    });
+    ['L', 'R', 'off'].forEach(function (c) { LAY_DEF[c].forEach(function (k) { if (!seen[k]) { seen[k] = 1; out[c].push(k); } }); });
+    var i = out.off.indexOf('mis'); if (i >= 0) { out.off.splice(i, 1); out.L.unshift('mis'); }   /* 🔒 미션은 늘 보임 */
+    return out;
+  }
+  function layRaw() {
+    var o = PREF.more.hv2_lay;
+    if (!o || typeof o !== 'object') { try { o = JSON.parse(g.localStorage.getItem(LAY_LS) || 'null'); } catch (e) { o = null; } }
+    return (o && typeof o === 'object') ? o : null;
+  }
+  function layGet() { return layNorm(layRaw() || LAY_DEF); }
+  function layMine() { var o = layRaw(); return !!o && JSON.stringify(layNorm(o)) !== JSON.stringify(layNorm(LAY_DEF)); }
+  function laySet(o) {
+    o = o ? layNorm(o) : null;
+    try { if (o) g.localStorage.setItem(LAY_LS, JSON.stringify(o)); else g.localStorage.removeItem(LAY_LS); } catch (e) {}
+    prefPut('hv2_lay', o || '');
+  }
+  /* 칸 하나 — 그리는 함수는 예전 그대로 부르기만 */
+  /* html() 안의 mb 와 같은 꼴(칸 상자 · data-mv) — html 밖에서도 쓰려고 */
+  function layMb(x) { return x ? '<div class="hv2-b" data-mv="1">' + x + '</div>' : ''; }
+  function layCard(k, L, sh) {
+    if (k === 'mis') return part(function () { return misHtml(L); }) || railHtml(L);
+    if (k === 'jv') return MIS_JV ? '' : layMb(jvHtml());
+    if (sh) return '';
+    if (k === 'mon') return layMb(monHtml());
+    if (k === 'insc') return fold('insc', inscHtml());
+    if (k === 'week') return fold('week', weekHtml());
+    if (k === 'route') return fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList));
+    if (k === 'steps') return layMb(fold('steps', T(stepsHtml, '')));
+    if (k === 'road') return fold('road', T(roadHtml, ''));
+    if (k === 'menu') return T(menuHtml, '');
+    return '';
+  }
+  function layCol(ks, L, sh) { return ks.map(function (k) { return layCard(k, L, sh); }).join(''); }
+  function myRow(k, c, i, n) {
+    var C = LAY_C[k], lock = !!C[2];
+    return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + (lock ? '<small>🔒 늘 보임</small>' : '') + '</span>' +
+      (c !== 'off' ? '<button type="button" aria-label="위로" ' + (i ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',-1)">▲</button>' +
+        '<button type="button" aria-label="아래로" ' + (i < n - 1 ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',1)">▼</button>' +
+        '<button type="button" onclick="HOME_V2.myCol(\'' + k + '\')">' + (c === 'L' ? '오른쪽 →' : '← 왼쪽') + '</button>' : '') +
+      (lock ? '' : '<button type="button" class="' + (c === 'off' ? 'on' : '') + '" onclick="HOME_V2.myOff(\'' + k + '\')">' + (c === 'off' ? '＋ 보이기' : '숨기기') + '</button>') + '</div>';
+  }
+  function myHtml() {
+    var o = layGet(), grp = function (c, t) {
+      return '<div class="myg"><div class="myh">' + t + '</div>' + (o[c].length ? o[c].map(function (k, i) { return myRow(k, c, i, o[c].length); }).join('') : '<div class="mye">비어 있어요</div>') + '</div>';
+    };
+    return '<h1>✏️ 오늘 꾸미기</h1><div class="sub">칸 순서 · 왼쪽/오른쪽 · 숨기기 — 바로 바뀌어요 · 폰과 컴퓨터가 같이 (폰은 왼쪽 → 오른쪽 차례로 위에서 아래)</div>' +
+      grp('L', '왼쪽 칸') + grp('R', '오른쪽 칸') + grp('off', '숨긴 칸') +
+      (layMine() ? '<button type="button" class="btn g" onclick="HOME_V2.myReset()">↺ 처음대로</button>' : '') +
+      '<button type="button" class="btn p" onclick="HOME_V2.close()">다 했어요</button>';
+  }
+  function myEdit(fn) { var o = layGet(); fn(o); laySet(o); paint(); sheet(myHtml()); }
+
   function html() {
     jvFresh();                                   /* ⚡ 이번 그리기는 처음부터 — jvData · misItems (7번) */
     T(function () { return g.hmStepsFresh(); }, 0);   /* ⚡ 오늘 할 일도 — 판 X600 (7번) */
@@ -2961,15 +3125,15 @@
          칸 차례가 섞였습니다(<code>whoHtml</code> 이 <code>stepsHtml</code> 뒤로 갔습니다).
          접는 자리에만 문(<code>sh ? '' : …</code>)을 세웁니다 — <b>차례는 한 곳</b>(5번).
        ★ 접힌 칸은 <b>부르지도 않습니다</b> — 동선처럼 길찾기를 묻는 칸이 있어서입니다 (7번). */
-    var sh = shortOn();
+    var sh = shortOn(), LY = layGet();
     return topHtml() + (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
-      '<div class="hv2-g"><div class="hv2-c">' + (part(function () { return misHtml(L); }) || railHtml(L)) +
+      '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
       /* ✂ 판 X819 — 사장님 말씀 (2026-12-11) 「4번은 … 뺄후보 3개 빼고, 3개는 펼치기 버튼을 제대로 만든뒤」.
        뺀 셋 = 👣 다섯 걸음(📊 영업활동 · 600클럽과 겹침) · 📇 내 고객 한눈에(고객관리 명단과 겹침) · ☰ 다른 메뉴(🧰 도구 한 곳과 겹침).
        함수(stepsHtml · roadHtml · menuHtml)는 그대로 둡니다 — 부르지만 않습니다(다른 화면 · 점검이 읽음). 📊 영업활동 네 칸은 미션 카드 안 그대로.
        남은 셋(🧭 상품전략 · 📆 이번 주 · 🗺 오늘 어디로?)은 <b>처음엔 접힘</b> + 오른쪽 「펼치기 ▾」 단추(fold). */
-      '</div><div class="hv2-c">' + (sh ? '' : mb(monHtml())) + (MIS_JV ? '' : mb(jvHtml())) +
-      (sh ? '' : fold('insc', inscHtml()) + fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)) + (MIS_ALL === null ? eveHtml(L) : '')) + '</div></div>' +
+      '</div><div class="hv2-c">' + layCol(LY.R, L, sh) +
+      (sh ? '' : (MIS_ALL === null ? eveHtml(L) : '') + '<button type="button" class="hv2-my" onclick="HOME_V2.my()">✏️ 오늘 꾸미기 <small>칸 순서 · 왼쪽/오른쪽 · 숨기기</small></button>') + '</div></div>' +
       dockHtml() + jvbHtml();
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */
@@ -3976,6 +4140,7 @@
     var A = G.children[0], B = G.children[1], all = G.querySelectorAll('.hv2-c > *, .mis-now'), i;
     for (i = 0; i < all.length; i++) all[i].style.minHeight = '';
     A.style.minHeight = B.style.minHeight = ''; B.classList.remove('sp');
+    if (layMine()) return;   /* ✏️ 판 X825 — 오늘 꾸미기로 칸을 직접 두셨으면 옮기지 않음(내가 둔 자리 그대로) */
     var mv = [].slice.call(A.children).filter(function (n) { return n.hasAttribute && n.hasAttribute('data-mv'); });
     for (i = mv.length - 1; i >= 0; i--) B.insertBefore(mv[i], B.firstChild);
     if (!BAL_ON) { BAL_ON = true; try { g.addEventListener('resize', function () { g.clearTimeout(BAL_T); BAL_T = g.setTimeout(function () { try { bal(); } catch (e) {} }, 150); }); } catch (e0) {} }
@@ -4119,6 +4284,31 @@
       close(); STM_F = k || ''; paint();
       try { var r = el('hv2StmGap') || el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     },
+    /* 판 X825 — 📋 단계 칸 한 판 · 💬 문구 고치기 · ✏️ 오늘 꾸미기 */
+    stmPop: function (k) { var h = T(function () { return stmPopHtml(k); }, ''); if (h) sheet(h); },
+    msgEd: function (key, k) {
+      if (!key) { MSG_ED = ''; paint(); return; }
+      var x = rowOf(key); MSG_ED = key + '|' + k; MSG_DR = msgText(k, x); paint();
+      try { var t = el('hv2MsgEd'); if (t) t.focus(); } catch (e) {}
+    },
+    msgDr: function (v) { MSG_DR = String(v == null ? '' : v).slice(0, 1000); },
+    msgSave: function (key, k, how) {
+      var c = CH, o = msgTpl(), t = String(MSG_DR || '').trim(), oneK = key + '|' + k + '|' + c, say = '';
+      if (how === 0) { delete o[k + '|' + c]; delete MSG_ONE[oneK]; msgTplSet(o); say = '원래 문구로 돌렸어요'; }
+      else if (!t) { T(function () { g.toast('문구가 비었어요 — 글을 적거나 취소를 누르세요'); return 0; }, 0); return; }
+      else if (how === 1) { MSG_ONE[oneK] = t; say = '이분께만 고친 글로 — 복사하면 이 글이 나가요'; }
+      else { o[k + '|' + c] = t; delete MSG_ONE[oneK]; msgTplSet(o); say = '다음부터 이 문구로 — 폰 · 컴퓨터 같이'; }
+      MSG_ED = ''; MSG_DR = ''; paint(); T(function () { g.toast('💬 ' + say); return 0; }, 0);
+    },
+    my: function () { sheet(myHtml()); },
+    myMv: function (k, d) { myEdit(function (o) { ['L', 'R'].forEach(function (c) { var a = o[c], i = a.indexOf(k), j = i + d; if (i >= 0 && j >= 0 && j < a.length) { a[i] = a[j]; a[j] = k; } }); }); },
+    myCol: function (k) { myEdit(function (o) { var i = o.L.indexOf(k); if (i >= 0) { o.L.splice(i, 1); o.R.push(k); return; } i = o.R.indexOf(k); if (i >= 0) { o.R.splice(i, 1); o.L.push(k); } }); },
+    myOff: function (k) {
+      if (!LAY_C[k] || LAY_C[k][2]) return;
+      myEdit(function (o) { var i = o.off.indexOf(k); if (i >= 0) { o.off.splice(i, 1); o.R.push(k); return; } ['L', 'R'].forEach(function (c) { var j = o[c].indexOf(k); if (j >= 0) o[c].splice(j, 1); }); o.off.push(k); });
+    },
+    myReset: function () { laySet(null); paint(); sheet(myHtml()); },
+    myGet: function () { return layGet(); },
     stm: function (k) {
       STM_F = (k && STM_F === k) ? '' : (k || '');
       paint();
