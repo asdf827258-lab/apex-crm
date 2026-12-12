@@ -85,10 +85,10 @@ var BOX=[
   items:['med_disclosure','ref_underwrite','med_checkup','cs_gso']},
  {when:'CS · 증권전달 · 소개', sub:'소개가 나오는 유일한 자리', st:['계약완료','증권전달','소개완료'],   /* 🪜 판 X853 — CS = 증권전달 · 소개 · 고객관리 */
   items:['pdel','contracts','endorse']},
- {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[], k:'after',   /* k — 아래 POS(🪜 단계 띠)가 이 줄을 이름으로 찾습니다 (판 X852) */
+ {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[], k:'after',   /* k — 아래 POS(🪜 단계 띠)가 이 줄을 이름으로 찾습니다 (판 X857) */
   items:['claims','med_silbi','treatpay','ref_hidden','car_fault']},
  {when:'언제나 — 찾아보는 것', sub:'외울 필요 없습니다', st:[],
-  /* 판 X845 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
+  /* 판 X854 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
   items:['calc','ref_find','bohum']},
  {when:'법인 고객', sub:'사업자 · 법인만', st:[],
   items:['biz_diag','biz_fund','biz_tax','biz_ins','biz_retire','biz_staff']},
@@ -119,13 +119,13 @@ function mineIds(s){
   for(k in MINE)if(MINE.hasOwnProperty(k)&&MINE[k]===s)out.push(k);
   return out;
 }
-/* ══ 🪜 <b>포지션 넷</b> — 고객 창 단계 띠가 읽는 표 (판 X852) ══════════════════
+/* ══ 🪜 <b>포지션 넷</b> — 고객 창 단계 띠가 읽는 표 (판 X857) ══════════════════
    사장님 말씀 (2026-12-12) 「pc가 청약 / cs는 고객관리 야」 · 「증권전달 소개 고객관리가 cs야」 ·
    「단계 띠 진행해」.
 
    ★ 단계 칸(ORDER)과 위 BOX 는 <b>안 바꿉니다.</b> 팀 DB 의 단계 값은 옛 뜻으로 적혀 있습니다 —
      「CS」 28분은 모두 계약 전(청약 중)이었습니다(2026-12-12 셈 · 이름은 안 봄). 값을 바꾸는 것은
-     사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하시기로 했습니다(판 X846).
+     사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하시기로 했습니다(판 X855).
    ★ 그래서 여기서는 <b>단계 값 → 포지션</b> 으로 읽기만 합니다 —
        TA  약속 잡기               ← 미접촉 · 부재 · TA
        AP  만남 · 보장분석 · 제안    ← AP
@@ -1875,7 +1875,7 @@ var TOUCH={
        CS  ← (옛 뜻으로 적힌 배정 줄) PC 와 같은 칸 — 팀 DB 「CS」 는 모두 계약 전이었습니다
      CS(증권전달 · 소개 · 고객관리)는 원래 계약완료 · 증권전달 · 소개완료 칸이 맡고 있습니다 — 새로 지은 말이 없습니다.
    ★ 단계 값(ORDER)은 그대로입니다 — 팀 DB 에 적힌 값이라 바꾸면 줄이 사라집니다. 값을 고치는 것은
-     사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하십니다(판 X846).
+     사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하십니다(판 X855).
    ★ 합칠 때 같은 것은 한 번만 — 아는 것(know)은 (tab · g · track) 가 같으면, 판단(q)은 다섯까지. */
 (function(){
   var oldPC=MAP.PC, oldCS=MAP.CS, ap=MAP.AP, i, seen={}, k;
@@ -2134,7 +2134,7 @@ g.APEX_STAGE={
      가져오므로 여기 이름표에 매이지 않습니다. 둘을 갈라 두면 이름표가
      한 줄 빠져도 본체 화면에서 도구가 사라지지 않습니다 (1번). */
   toolIds:function(s){ return boxIds(s); },
-  /* 🪜 포지션 넷(TA · AP · PC 청약 · CS 증권전달·소개·관리) — 고객 창 단계 띠 (판 X852) */
+  /* 🪜 포지션 넷(TA · AP · PC 청약 · CS 증권전달·소개·관리) — 고객 창 단계 띠 (판 X857) */
   pos:POS,
   posOf:posOf,
   stageLabel:stageLabel,

@@ -54,7 +54,7 @@ const head = (t) => console.log('\n' + t);
   const endBtns = await pg.$$eval('#wkOv .wk-end button', (bs) => bs.map((x) => x.textContent.trim()));
   is(endBtns.length === 1 && /답 지우기/.test(endBtns[0]), '정리 장에는 「처음부터 · 답 지우기」 만 — ' + JSON.stringify(endBtns));
   const nSl = await pg.evaluate(() => wkSlides().length);
-  is(nSl >= 20 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장 (판 X664 — 보험 장 넷 · 물음 다섯을 빼 스물 이상)');
+  is(nSl >= 30 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장');
   await pg.evaluate(() => wkClose());
 
   head('나. ★★ 점검 답은 고객마다');
@@ -125,10 +125,8 @@ const head = (t) => console.log('\n' + t);
   await pg.click('#wkOv .wk-door-ppt');
   is(await pg.evaluate(() => (document.getElementById('tab-plan') || {}).classList.contains('on') && !document.getElementById('wkOv')), '정리 장의 「PPT 12장으로 보기」 → PPT 가 열린다');
   await pg.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  await pg.click('#wkOv .wk-door-deck'); await pg.waitForTimeout(600);
-  /* 판 X723 — 「발표 덱」 이라 부르지 않고 「📚 보여 줄 자료」 — 재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다 */
-  is(await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return !!f && /계산기\.html\?|%EA%B3%84%EC%82%B0%EA%B8%B0\.html\?/.test(f.getAttribute('src') || '') && /[?&]show=\d/.test(f.getAttribute('src') || ''); }), '정리 장의 「보여 줄 자료로 이어 보기」 → 새 계산기의 보여 주기(판 X732)');
-  await pg.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
+  await pg.click('#wkOv .wk-door-deck');
+  is(await pg.evaluate(() => !!document.getElementById('apexTrackSheet') && !!document.querySelector('#apexTrackSheet #apexInf')), '정리 장의 「발표 덱으로 이어 보기」 → 트랙 고르기 판 (물가상승률도 그 안에)');
   await pg.evaluate(() => { if (typeof apexClosePick === 'function') apexClosePick(); wkSave({ ans: {}, vals: {} }); wkAnswer('nps', '모름'); });
   const g = await pg.evaluate(() => { switchTab('guide', document.querySelector('.report-tab')); const t = (document.getElementById('tab-guide') || {}).innerText || '';
     switchTab('final', null); const m = (document.getElementById('tab-final') || {}).innerText || ''; return { t, m, qs: WK_ITEMS.map((x) => x.q) }; });

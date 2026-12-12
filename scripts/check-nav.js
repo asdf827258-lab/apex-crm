@@ -189,7 +189,7 @@ async function boot(page) {
     var notFound = [];
     want.forEach(function (it) {
       NAV_Q = it.title; renderNav();
-      /* 판 X845 — 옮겨 간 칸(TAB_MOVED)은 제 이름으로 치면 <b>옮겨 간 자리</b>가 섭니다(같은 것이 두 줄로 안 서게).
+      /* 판 X854 — 옮겨 간 칸(TAB_MOVED)은 제 이름으로 치면 <b>옮겨 간 자리</b>가 섭니다(같은 것이 두 줄로 안 서게).
          그 자리가 서면 찾은 것입니다 — 지우지 않았습니다. 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻습니다 */
       var to = (typeof tabMovedTo === 'function') ? tabMovedTo(it.id) : it.id;
       var ok = !!document.querySelector('#navHost .tab-btn[data-tab="' + to + '"]');
