@@ -153,7 +153,7 @@
      사장님 말씀 2026-12-12 「약관한장보다 상품 전략기 상품을 뉴스로 만들어서 고객이 가입하고 싶게 끔 만들자」
      설명서(받아요·못 받아요) 순서를 뉴스 순서로 바꿨다:
        새 보장 소식 → 요즘 이런 걱정 → 그래서 나온 보장 → 약관으로 확인한 숫자(크게 한 개 + 더 보기) → 예를 들어(가상)
-       → 내 보험 셀프 체크(☐) → 꼭 알아 두세요 → 증권 사진 한 장이면 같이 봐요
+       → 내 보험 셀프 체크(☐) → 꼭 알아 두세요 → 본인인증 한 번이면 무엇이든 답해 드려요
      ★ 숫자는 고객 화면 c_numbers(약관 근거)만 — 「소식지」 라는 말이나 회사 이름이 든 줄은 뺀다. 보험료·회사명·상품명 없음.
      ★ 「꼭 알아 두세요」 장은 빼지 않는다 — 못 받는 경우를 먼저 말해야 믿고 연락한다. */
   var CO_RE = /삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|DB생명|KB손|KB라이프|흥국|롯데|NH|농협|AIA|처브|신한|미래에셋|하나|동양|ABL|KDB|AIG|푸본|iM|DGB|IBK|카디프|BNP|KB/;
@@ -193,7 +193,7 @@
     if (st) S.push({ layout: 'quote', kicker: '예를 들어', title: st, sub: '예를 들어 · 가상 사례예요. 실제로 받는 금액은 가입 내용에 따라 달라요.' });
     if ((p.get || []).length) { var ck = []; for (i = 0; i < p.get.length && i < 4; i++) ck.push(cutW(p.get[i], 50)); S.push({ layout: 'list', kicker: '내 보험 셀프 체크', title: '지금 보험에 **이게 있나요?**', items: ck }); }
     if ((p.not || []).length) { var nt = []; for (i = 0; i < p.not.length && i < 3; i++) nt.push(cutW(p.not[i], 50)); S.push({ layout: 'list', kicker: '꼭 알아 두세요', title: '이럴 땐 **못 받거나 적게** 받아요', items: nt }); }
-    S.push({ layout: 'cta', kicker: '같이 확인해요', title: '증권 사진 한 장이면 돼요\n**빠진 곳**이 있는지 같이 볼게요', sub: tq.q, img: '상담 테이블에서 미소 지으며 설명하는 보험 설계사, 자연광' });
+    S.push({ layout: 'cta', kicker: '같이 확인해요', title: '본인인증 한 번이면\n**어떤 궁금한 것도** 답변 드릴 수 있어요', sub: tq.q, img: '상담 테이블에서 미소 지으며 설명하는 보험 설계사, 자연광' });
     return S;
   }
   window.inwCaro = function (P) {
@@ -373,13 +373,15 @@
       }
       y += nh + 72;
     }
-    /* ⑦ 지금 바로 */
-    var ah = txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 52), ch = 64 + 76 + 76 + 24 + ah + 64, cy = y;
+    /* ⑦ 지금 바로 — 사장님 말씀(증권 문구 대신) 「본인인증 한 번이면, 어떠한 궁금한 것도 답변 드릴 수 있어요」 */
+    var CTA1 = '본인인증 한 번이면,', CTA2 = ['어떤 궁금한 것도', '답변 드릴 수 있어요'];   /* 「있어요」 가 홀로 남지 않게 줄을 손으로 나눔 */
+    var c2h = 76 * 2;
+    var ah = txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 52), ch = 64 + 80 + c2h + 28 + ah + 64, cy = y;
     if (!dry) {
       rr(x, X, cy, W, ch, 44, LC.blue);
-      x.textBaseline = 'top'; x.font = '900 62px' + LF; x.fillStyle = '#fff'; x.fillText('내 보험엔 있을까?', X + 56, cy + 64);
-      x.fillStyle = '#FFD43B'; x.fillText('증권 사진 한 장이면 돼요', X + 56, cy + 64 + 76);
-      txt(x, false, D.ask, X + 56, cy + 64 + 152 + 24, W - 112, '500 34px', '#E3EDFF', 52);
+      x.textBaseline = 'top'; x.font = '900 60px' + LF; x.fillStyle = '#fff'; x.fillText(CTA1, X + 56, cy + 64);
+      x.fillStyle = '#FFD43B'; x.fillText(CTA2[0], X + 56, cy + 64 + 80); x.fillText(CTA2[1], X + 56, cy + 64 + 80 + 76);
+      txt(x, false, D.ask, X + 56, cy + 64 + 80 + c2h + 28, W - 112, '500 34px', '#E3EDFF', 52);
     }
     y += ch + 72;
     /* ⑧ 보내는 사람 */

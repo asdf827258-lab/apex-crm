@@ -139,6 +139,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(I.longPlan({ title: '간병인 쓴 날마다', cat: '' }).kind === 'care', '갈래가 없으면 상품 이름으로');
     is(/kind: p\.category/.test(INS), '상품전략기가 갈래를 넘긴다');
     is(/'900 92px'/.test(SRC) && /'900 160px'/.test(SRC), '물음은 92px · 큰 숫자 160px');
+    is(/본인인증 한 번이면,/.test(SRC) && /'어떤 궁금한 것도', '답변 드릴 수 있어요'/.test(SRC) && !/증권 사진 한 장/.test(SRC), '끝 문구 = 「본인인증 한 번이면, 어떤 궁금한 것도 답변 드릴 수 있어요」(증권 사진 문구 걷음)');
   }
 
   head('⑥++ 🖼 그림 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
