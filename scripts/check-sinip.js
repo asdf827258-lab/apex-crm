@@ -1,0 +1,323 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   check-sinip.js — 🎓 신입 4주 교과서 (판 X838)
+   사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
+   채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
+
+   보는 것 — 「지금 어떻게 생겼나」 가 아니라 「무엇을 지키나」 (8번)
+     [1] 표 한 곳 — 엑셀의 과제 44줄이 빠짐없이(번호 1~44 · 글 네 칸) · 단계 1~6 · 역량 다섯 · 판정 숫자가 한 곳
+     [2] 4주 구성 — 44과제가 네 주에 <b>빠짐없이 · 겹침없이</b>
+     [3] 자료 — 가리키는 교재 쪽이 실제로 있고, 「」 로 옮긴 쪽 머리글이 그 쪽 글과 같다(쪽이 밀리면 운다) ·
+         담보 사전 자리 · 파일 · 앱 화면이 실제로 있다 · 없는 자료를 지어 넣지 않았다(빈 과제는 비어 있다)
+     [4] 본체 — 메뉴 · go() · 틀(iframe) · 옷 · 「보험 마스터 아카데미」 는 그대로
+     [5] 지킬 선 — tnum 0(4-1번) · 되풀이 부름 0(7번) · SQL 은 블록 주석만 · anon 에 안 열림 · 열쇠를 안 박음
+     [6] 화면 — 엑셀 채점표 44줄(단계 줄 합도 44) · 4주 구성 44줄 · 역량 5줄이 다 선다
+     [7] ★ 같은 값 — 채점표에서 찍은 점수가 자료 보기에 같고, 반대도 같다 · 확인일은 3점 이상에 저절로 · 내리면 지움
+         ★ 과제를 누르면 공부 자료가 <b>바로</b> 열린다 (사장님 「교육자료로 바로 넘어가라」 · 판 X839)
+     [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
+     [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
+     [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
+     [11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)   [12] AP 손글씨 (판 X841)   [13] 수기 A4 (판 X850)
+     [14] 📒 노션 원본 펼침 — 44과제 자리 · 덩이마다 노션 원문 주소 · 전화·메일·실명 없음 · 비과세엔 「요건 충족 시」 ·
+          노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
+   ═════════════════════════════════════════════════════════════════════════ */
+const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+/* ── 걸개는 여기 한 곳 (8번) ── */
+const F = { data: 'app/sinip-data.js', page: 'app/sinip.html', idx: 'app/index.html', sql: 'migration_90_sinip.sql',
+  books: 'app/보험아카데미/books.js', dict: 'app/kijun-dict.js', fin: 'app/보험아카데미/finbooks.js' };
+
+const box = {}; vm.createContext(box); vm.runInContext(rd(F.data), box);
+const D = vm.runInContext('({T:SN_TASKS,S:SN_STAGE,C:SN_COMP,R:SN_RULE,W:SN_WEEKS,M:SN_MAT,SC:SN_SCORE,N:SN_NEED})', box);
+
+console.log('[1] 표 한 곳 — 엑셀 과제 44줄');
+const nums = D.T.map(t => t.n);
+is(D.T.length === 44 && nums.every((n, i) => n === i + 1), '과제 44개 · 번호 1~44 차례대로 ← ' + D.T.length);
+is(D.T.every(t => ['t', 'how', 'ev', 'chk'].every(k => typeof t[k] === 'string' && t[k].trim().length >= 2)), '과제마다 과제명 · 실습/적용 방법 · 증빙 · 관리자 확인 포인트가 다 있다');
+is(D.T.every(t => D.S[t.st]) && [1, 2, 3, 4, 5, 6].every(s => D.T.some(t => t.st === s)), '단계는 1~6 — 단계마다 과제가 있다');
+/* 엑셀 몇 줄을 그대로 견줌 — 글을 다듬어 버리면 운다(엑셀 원문 그대로가 약속) */
+const XL = { 1: '보험설계사 역할과 영업 프로세스 이해', 12: 'AP 첫 미팅 흐름', 17: '간편추천 V2', 35: '예산 설계', 43: '활동 기록·300클럽·600클럽', 44: '통합 실전 모의상담' };
+is(Object.keys(XL).every(n => D.T[n - 1].t === XL[n]), '엑셀 과제명 그대로 (1 · 12 · 17 · 35 · 43 · 44번 대조)');
+is(D.T[34].how === '월 10만원 예산 가상 설계' && D.T[11].how.indexOf('계빵세') >= 0, '실습 방법도 엑셀 그대로 (35 · 12번)');
+is(JSON.stringify(D.C) === JSON.stringify(['이해도', '수행도/실행력', '현장 적용도', '고객 설명 능력', '독립 수행도']), '역량 다섯 — 엑셀 64~68행 그대로');
+is(D.R.tasks === D.T.length && D.R.avg === 3 && D.R.min === 2 && D.R.law === '적합' && D.R.fail === '보완교육·재평가', '판정 기준 — 44과제 · 평균 3↑ · 최저 2↑ · 준법 적합 · 「보완교육·재평가」');
+is(D.SC.done === 3 && D.SC.max === 4, '점수 1~4 · 3점 이상 완료');
+
+console.log('\n[2] 4주 구성 — 빠짐없이 · 겹침없이');
+const wk = [].concat(...D.W.map(w => w.tasks));
+is(D.W.length === 4 && D.W.map(w => w.w).join() === 'W1,W2,W3,W4', '네 주 W1~W4');
+is(wk.length === 44 && new Set(wk).size === 44 && wk.every(n => n >= 1 && n <= 44), '44과제가 네 주에 한 번씩 ← ' + wk.length + '줄 · 다른 것 ' + new Set(wk).size);
+let ord = true; for (let i = 1; i < wk.length; i++) if (D.T[wk[i] - 1].st < D.T[wk[i - 1] - 1].st) ord = false;
+is(ord, '단계가 뒤로 가지 않는다 (1단계 → 6단계 순서로 배움)');
+
+console.log('\n[3] 자료 — 있는 것만 · 쪽이 맞나');
+const bsrc = rd(F.books), B = JSON.parse(bsrc.match(/var BOOKS = (\{.*?\});\n/s)[1]);
+const dbox = { window: {} }; dbox.window = dbox; vm.createContext(dbox); vm.runInContext(rd(F.dict), dbox);
+const dictIds = new Set(); dbox.KJ_DICT.forEach(g => g.d.forEach(x => dictIds.add(x.id)));
+const fin = rd(F.fin), IX = rd(F.idx);
+const tabIds = new Set((IX.match(/\{id:'([a-z_0-9]+)'/g) || []).map(x => x.slice(5, -1)));
+const norm = s => String(s).replace(/[\s「」“”"'·.,—\-]/g, '');
+let nBm = 0, nQ = 0, badL = [];
+Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
+  const who = n + '번 ' + m.t;
+  if (m.bm) {
+    nBm++;
+    const k = /^([A-Z]+\d?)-(\d+)$/.exec(m.bm);
+    if (k) {
+      const bk = B[k[1]], pg = bk && bk.s[+k[2] - 1];
+      if (!pg) { badL.push(who + ' ← 그 권·쪽 없음 ' + m.bm); return; }
+      if (!fs.existsSync(path.join(ROOT, 'app/보험아카데미/books/bm', k[1] + '.html'))) badL.push(who + ' ← 자료 보기가 바로 띄울 덱 파일이 없음 books/bm/' + k[1] + '.html');
+      const q = /「([^」]+)」/.exec(m.d || '');
+      if (q) { nQ++; if (norm(pg.join(' ')).indexOf(norm(q[1])) < 0) badL.push(who + ' ← 쪽 머리글이 다름 ' + m.bm + ' 「' + q[1] + '」 vs ' + pg.join(' ')); }
+    } else if (/^FM-([a-z]+)$/.test(m.bm)) { if (fin.indexOf("k: '" + m.bm.slice(3) + "'") < 0) badL.push(who + ' ← 재무 마스터 덱 없음 ' + m.bm); }
+    else if (['TERMS', 'SURG'].indexOf(m.bm) < 0) badL.push(who + ' ← 모르는 길 ' + m.bm);
+  } else if (m.x) {
+    /* 바깥 근거 — 공신력 있는 기관 원문만 · 누가 낸 것인지 적는다 (9번) */
+    if (!/^https:\/\/([a-z0-9-]+\.)*(fss\.or\.kr|fsc\.go\.kr|law\.go\.kr|klia\.or\.kr|knia\.or\.kr|e-insmarket\.or\.kr|kidi\.or\.kr|pipc\.go\.kr|privacy\.go\.kr|hira\.or\.kr|nhis\.or\.kr|nps\.or\.kr|kcd\.or\.kr|silson24\.or\.kr|kofia\.or\.kr|fsec\.or\.kr|moef\.go\.kr|kosis\.kr|kfb\.or\.kr|kinfa\.or\.kr|kgs\.or\.kr|easylaw\.go\.kr|insure\.or\.kr|kdi\.re\.kr)(\/|$)/.test(m.x)) badL.push(who + ' ← 공신력 있는 기관 주소가 아님 ' + m.x);
+    if (!m.src) badL.push(who + ' ← 출처(기관 이름)가 없음');
+    if (/kdi\.re\.kr/.test(m.x) && !/(금융감독원|금융위원회).*재게재/.test(m.src)) badL.push(who + ' ← KDI 재게재는 원래 낸 기관과 「재게재」 를 밝혀야 함');
+    if (/\d{4}-\d\d-\d\d/.test(m.d || '') && !/^\d{4}-\d\d-\d\d/.test(m.d)) badL.push(who + ' ← 날짜는 맨 앞에 한 번만');
+  } else if (m.go) { if (!tabIds.has(m.go)) badL.push(who + ' ← 앱에 없는 화면 ' + m.go); }
+  else if (m.u) {
+    const f = m.u.split(/[?#]/)[0], h = (m.u.split('#')[1] || '');
+    if (!fs.existsSync(path.join(ROOT, 'app', f))) badL.push(who + ' ← 파일 없음 ' + f);
+    if (f === 'kijun-dict.html' && h && !dictIds.has(h)) badL.push(who + ' ← 담보 사전에 없는 자리 #' + h);
+    if (f === 'talkbook.html' && h && ['first', 'ta', 'ap', 'pc', 'cs', 'after'].indexOf(h) < 0) badL.push(who + ' ← 화법 한 권에 없는 장 #' + h);
+  } else badL.push(who + ' ← 갈 곳이 없음');
+}));
+is(badL.length === 0, '자료 ' + Object.values(D.M).reduce((a, x) => a + x.length, 0) + '개가 실제로 있는 자리를 가리킨다 (교재 쪽 ' + nBm + ' · 머리글 대조 ' + nQ + ')' + (badL.length ? '\n      ' + badL.join('\n      ') : ''));
+is(nQ >= 20, '교재 쪽 머리글을 「」 로 옮겨 대조하는 자료가 스물 이상 (' + nQ + ')');
+is(Object.keys(D.M).length === 44 && nums.every(n => Array.isArray(D.M[n])), '44과제 모두 자료 칸이 있다(없으면 빈 칸 — 지어 넣지 않음)');
+const needN = [].concat(...D.N.map(x => x.n));
+const nX = Object.values(D.M).reduce((a, L) => a + L.filter(m => m.x).length, 0);
+is(nX >= 25, '🏛 공신력 있는 기관 원문(금감원 · 금융위 · 법령 · 협회 · 개인정보위) ' + nX + '곳');
+is(nums.every(n => D.M[n].length || needN.indexOf(n) >= 0), '자료가 하나도 없는 과제는 반드시 요청 목록에 있다');
+is(D.N.length >= 1 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
+is([43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(43 300클럽 기준)은 요청 목록에 있다');
+
+console.log('\n[4] 본체에 붙었나');
+is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
+is(/else if\(tab==='sinip'\)dyn\.innerHTML=renderSinipPage\(\);/.test(IX) && /<iframe src="sinip\.html"/.test(IX), "go('sinip') 이 sinip.html 을 띄운다");
+is(/var T_SKIN=\{[^}]*\bsinip:1/.test(IX), 'T_SKIN — 다른 교육 화면과 같은 옷');
+is(/\{id:'bohum',icon:'📕',title:'보험 마스터 아카데미'/.test(IX), '「보험 마스터 아카데미」 는 그대로 (건드리지 않음)');
+
+console.log('\n[5] 지킬 선');
+const PG = rd(F.page), SQ = rd(F.sql);
+is(!/tnum/.test(PG), 'tnum 0 — 인쇄한 관리표를 다시 읽을 수 있게 (4-1번)');
+is(!/setInterval|setTimeout\([^,]*svPull/.test(PG), '서버를 되풀이해서 안 부른다 (7번)');
+is(!/eyJhbGci|service_role|supabase\.co/.test(PG + rd(F.data)), '열쇠 · 주소를 박지 않는다 — 앱의 연결을 빌려 씀');
+is(!/--/.test(SQ.replace(/\/\*[\s\S]*?\*\//g, '')), 'SQL 에 -- 주석 0 (9번)');
+is(/enable row level security/.test(SQ) && !/to anon|to public/i.test(SQ) && /owner_id = auth\.uid\(\)/.test(SQ) && /is_team_viewer\(\)/.test(SQ), '서버 표 — RLS · 본인 + 팀을 보는 역할만 · anon 0');
+is(!/bohum_|academy_/.test(SQ.replace(/\/\*[\s\S]*?\*\//g, '')), '표 이름이 아카데미 표와 안 겹친다');
+
+/* ── 브라우저 ── */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
+const PORT = 8943;
+const srv = http.createServer((rq, rs) => {
+  let p = decodeURIComponent(url.parse(rq.url).pathname), f = path.join(ROOT, p);
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); rs.end('no'); return; }
+  rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rs);
+});
+console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)');
+/* 사장님 말씀 2026-12-12 「없는 내용은 만들어서, 너가 채워가야지 … ap스크립트 원본은, 보장분석 상담자료 + 백지상담에서
+   선을 그어주는것 … 간편추천은 em센터 자료에 있어 넣어. 회사별청구차이는 보케어 사용법으로 … 600클럽은, 우리자료」 */
+const BK = rd('app/sinip-book.html'), A4 = rd('app/sinip-a4.html'), AP = rd('app/상담자료/ap_blank.html');
+const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 33: 'c-design', 35: 'c-10', 38: 'c-sign', 41: 'c-bocare', 43: 'c-600' };
+is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
+is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
+is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
+const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
+hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
+const BKP = {}; BK.replace(/data-c6="(\w+)">(\d+)P</g, (_, k, v) => { BKP[k] = +v; });
+is(Object.keys(C6).length === 5 && JSON.stringify(C6) === JSON.stringify(BKP), '600클럽 점수 — 보충 교재 표와 홈의 C6_PT 가 같다(5번) ← 홈 ' + JSON.stringify(C6) + ' · 책 ' + JSON.stringify(BKP));
+const bmLinks = [...BK.matchAll(/href="(보험아카데미\/books\/bm\/(\w+)\.html)#p(\d+)"/g)];
+is(bmLinks.length >= 8 && bmLinks.every(m => fs.existsSync(path.join(ROOT, 'app', m[1]))), '보충 교재의 교재 쪽 링크 ' + bmLinks.length + '곳 — 그 파일이 있다');
+is(!/apps\.apple\.com\/[^"]*id\d/.test(BK) && !/300클럽[^<]*\d+P/.test(BK), '확인 못 한 것은 적지 않는다 — 앱 주소 번호 · 300클럽 점수');
+is(D.M[12][0].u === '상담자료/ap_blank.html', '과제 12 — 첫 자료가 AP 「종이 한 장 상담」 덱(누르면 바로 열림)');
+const apN = (AP.match(/\n\s*say:'/g) || []).length, apA = (AP.match(/\n\s*ask:'/g) || []).length, apS = (AP.match(/\n\s*src:'/g) || []).length;
+is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대본(say) · 근거(src) ← say ' + apN + ' · ask ' + apA + ' · src ' + apS);
+is(['걱정', '치료 과정', '보이지 않는', '진료예약', '대본 한 장'].every(w => AP.indexOf(w) >= 0), 'AP 덱 — 걱정 꺼내기 · 치료 과정 · 보이지 않는 아픔 · 진료예약 우선대행 · 대본 한 장');
+is(!/tnum/.test(AP) && !/tnum/.test(BK) && !/tnum/.test(A4), '인쇄에 tnum 없음(4-1번)');
+const p5 = AP.match(/\{t:'치료는 한 번에 끝나지 않아요',pen:([\d.]+)/);
+is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 빠르게(사장님 말씀 「5장 치료과정은 조금 더 빠르게」) ← ' + (p5 ? p5[1] + '배' : '없음'));
+
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('\n(브라우저 없음 — 화면 점검은 못 함)'); is(false, 'playwright'); return fin2(); }
+  await new Promise(r => srv.listen(PORT, r));
+  const b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
+    const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept('홍길동'));
+    await p.goto('http://127.0.0.1:' + PORT + '/app/sinip.html');
+    await p.click('#addWho');
+    /* 넘침은 문서 폭과 <b>눈에 보이는 칸의 오른쪽 끝</b> 둘 다로 잰다 — overflow 로 가려 두면 폭만으로는 안 보인다 */
+    const W = () => p.evaluate(() => { let r = document.documentElement.scrollWidth;
+      document.querySelectorAll('#app *, #pg *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.height && e.offsetParent !== null) r = Math.max(r, Math.ceil(b.right)); });
+      return r; });
+
+    console.log('\n[6] 화면에 다 서나');
+    is(await p.$$eval('#xlTask tr[data-row]', x => x.length) === 44, '엑셀 채점표 — 과제 44줄');
+    is(await p.$$eval('#xlTask tr[data-row]', x => x.every(r => r.querySelectorAll('td.v button').length === 4)), '줄마다 점수 칸 1 · 2 · 3 · 4 넷');
+    is(await p.$$eval('[data-stc]', x => x.length === 6 && x.reduce((a, e) => a + +e.textContent.split('/')[1], 0) === 44), '단계 줄 여섯 — 과제 수를 더하면 44');
+    is(await p.$$eval('#xlComp tr[data-comp]', x => x.length) === 5, '역량 5줄 (초기 · 4주차)');
+    is(await p.$$eval('#xlTask td.v button, #xlComp td.v button', x => x.every(e => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44)), '점수 칸이 모두 44px 이상 (철칙)');
+    is(await p.$eval('#xlTask button.nm', e => e.getBoundingClientRect().width >= 120), '폰에서도 과제명 칸이 120px 이상 — 접은 칸 때문에 빈 칸이 생기지 않는다');
+    is(await p.$$eval('[data-ask="신입판정"]', x => x.length) === 1, '최종 판정은 한 곳에서만 말한다');
+
+    console.log('\n[7] 같은 값 — 채점표 ↔ 자료 보기 · 자료가 바로 열리나');
+    await p.click('tr[data-row="5"] [data-v="3"]');
+    await p.click('tr[data-row="5"] button.nm');
+    const a1 = await p.evaluate(() => [document.querySelector('#pg .sc button.s3') ? 3 : 0, /확인일\s*\d{4}-\d\d-\d\d/.test(document.querySelector("#pg .vs").textContent)]);
+    is(a1[0] === 3 && a1[1], '채점표에서 찍은 3점이 과제 한 장에 같게 · 확인일이 저절로 찍힘');
+    await p.click('#pg [data-score="5"][data-v="2"]');
+    await p.click('#pg [data-act="close"]');
+    const a2 = await p.evaluate(() => { const r = document.querySelector('tr[data-row="5"]'); return [!!r.querySelector('button.s2'), /재실습/.test(r.textContent), !/\d{4}-\d\d-\d\d/.test(r.textContent) && !snCur().task[5].d, document.querySelector('[data-stc="1"]').textContent.split('/')[0]]; });
+    is(a2[0] && a2[1] && a2[2] && a2[3] === '0', '자료 보기에서 2점으로 내리면 채점표도 2점 · 단계 완료 수에서 빠짐 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
+    await p.evaluate(() => openTask(21));
+    const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
+    is(fsrc === '보험아카데미/books/bm/BM2.html#p5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 덱 5쪽 ← ' + fsrc);
+    /* 몇째 자리인지를 박지 않습니다 — 노션 펼침(X849)이 끼어 자리가 밀린 적이 있습니다(8번) */
+    const kdI = await p.evaluate(() => SN_MAT[21].findIndex(m => /kijun-dict/.test(m.u || '')));
+    await p.click('#pg [data-mt="' + kdI + '"]');
+    is(kdI > 0 && await p.evaluate(i => /kijun-dict\.html#/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && document.querySelector('#pg [data-mt="' + i + '"]').classList.contains('on'), kdI), '자료 고르기 — 다른 자료(담보 사전)로 바뀐다 ← ' + kdI + '째');
+    await p.click('#pg [data-score="21"][data-v="3"]');
+    is(await p.evaluate(() => !!document.querySelector('#pg iframe.mf') && /kijun-dict/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && /\d{4}-\d\d-\d\d/.test(document.querySelector('#pg .vs').textContent)), '자료를 보면서 점수를 찍어도 자료가 닫히지 않는다 · 확인일이 위에 뜬다');
+    await p.click('#pg [data-score="21"][data-v="3"]');
+    await p.click('#pg [data-act="close"]');
+    await p.click('[data-view="plan"]');
+    is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
+    is(await p.$$eval('.card .need', x => x.length) === D.N.length, '4주 구성 맨 위에 「📮 아직 없는 자료」 ' + D.N.length + '건이 다 선다');
+    await p.evaluate(() => openTask(43, 'info'));
+    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(43)에 무엇을 요청했는지가 같이 보인다');
+    await p.click('#pg [data-act="close"]'); await p.click('[data-view="plan"]');
+    is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
+    await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
+    await p.click('[data-view="sheet"]');
+    is(await p.evaluate(() => !!document.querySelector('tr[data-row="9"] button.s4')), '4주 구성에서 연 과제 한 장의 4점이 채점표에 같게');
+    await p.reload();
+    is(await p.evaluate(() => !!document.querySelector('tr[data-row="9"] button.s4') && !!document.querySelector('tr[data-row="5"] button.s2')), '다시 열어도 그대로 (이 기기 저장)');
+
+    console.log('\n[8] 판정');
+    await p.evaluate(() => { for (let n = 1; n <= 44; n++) { const t = snCur().task[n] || (snCur().task[n] = {}); t.s = 3; t.d = '2026-12-12'; } SN_COMP.forEach(k => snCur().comp[k] = { a: 2, b: 3 }); snCur().law = '적합'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /^통과$/.test(document.querySelector('.verdict b.v').textContent.trim()) && document.querySelector('.verdict').classList.contains('ok')), '44과제 완료 · 평균 3 · 최저 3 · 준법 적합 → 「통과」');
+    await p.evaluate(() => { snCur().comp[SN_COMP[4]].b = 1; snCur().comp[SN_COMP[0]].b = 4; snCur().comp[SN_COMP[1]].b = 4; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /보완교육·재평가/.test(document.querySelector('.verdict b.v').textContent) && /최저 1/.test(document.querySelector('.verdict').textContent)), '평균은 넘어도 최저 1 → 「보완교육·재평가」 · 까닭 「최저 1」');
+    await p.evaluate(() => { snCur().comp[SN_COMP[4]].b = 3; snCur().law = '보완필요'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /보완교육·재평가/.test(document.querySelector('.verdict b.v').textContent)), '준법 보완필요 → 「보완교육·재평가」');
+    await p.evaluate(() => { delete snCur().comp[SN_COMP[2]]; snCur().law = '적합'; snSaveLocal(); render(); });
+    is(await p.evaluate(() => /아직 안 매김/.test(document.querySelector('.verdict').textContent) && /—/.test(document.querySelector('.xl.sm td').textContent)), '역량을 다 안 매기면 평균을 지어내지 않고 「아직 안 매김」 (1번)');
+
+    console.log('\n[9] 폰 390px — 가로 넘침');
+    const w = {}; w.sheet = await W();
+    await p.click('tr[data-row="44"] button.nm'); w.task = await W(); await p.click('#pg [data-act="close"]');
+    await p.click('[data-view="plan"]'); w.plan = await W();
+    await p.click('[data-view="rec"]'); await p.click('[data-tog="wW1"]'); await p.click('[data-tog="c0"]'); w.rec = await W();
+    is(Object.values(w).every(x => x <= 390), '채점표 · 과제 한 장 · 4주 구성 · 기록 모두 390px 안 ← ' + JSON.stringify(w));
+    await p.fill('[data-text="week.W1.goal"]', '홍길동 주간 목표'); await p.press('[data-text="week.W1.goal"]', 'Tab');
+    is(await p.evaluate(() => snCur().week.W1.goal === '홍길동 주간 목표'), '주간 체크인 글이 그 사람 값에 담긴다');
+    is(await p.evaluate(() => /육성관리표/.test(sheetHtml(snCur())) && (sheetHtml(snCur()).match(/<tr>/g) || []).length > 60), '인쇄 · 엑셀 — 엑셀 관리표와 같은 차례의 표가 나온다');
+    is(errs.length === 0, '오류 없이' + (errs.length ? ' ← ' + errs[0] : ''));
+
+    console.log('\n[10] 본체에서 열리나');
+    const STUB = rd('scripts/smoke.js').split('const STUB = `')[1].split('`;')[0];
+    const c3 = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await c3.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    const p3 = await c3.newPage();
+    await p3.addInitScript(STUB);
+    await p3.goto('http://127.0.0.1:' + PORT + '/app/index.html#home', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await p3.waitForTimeout(2500);
+    await p3.evaluate(() => { document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide').forEach(x => x.remove());
+      OS.profile = { id: 's', name: '점검', role: 'owner', plan: 'vip' }; OS.session = { user: { id: 's' } }; window.toast = function () {}; });
+    await p3.evaluate(() => go('sinip')); await p3.waitForTimeout(500);
+    const fr = await p3.$('#dynPane iframe[src="sinip.html"]');
+    is(!!fr, "go('sinip') 이 #dynPane 에 그 화면을 띄운다");
+    is(await p3.evaluate(() => typeof navItemOf === 'function' ? !!navItemOf('sinip') : true), '메뉴 찾기가 그 화면을 안다');
+    if (fr) {
+      const f = await fr.contentFrame(); await f.waitForSelector('#app .top', { timeout: 15000 });
+      await f.evaluate(() => { SN.list['홍길동'] = snBlank('홍길동'); SN.curName = '홍길동'; render(); });
+      await f.evaluate(() => openTask(21));
+      await p3.evaluate(() => document.querySelectorAll('#arBriefOvl').forEach(x => x.remove()));   /* 본체 덮개(오늘 브리핑)는 이 점검과 무관 */
+      await f.evaluate(() => document.querySelector('#pg a[data-mat="21:0"]').click());
+      await p3.waitForTimeout(600);
+      is(await p3.evaluate(() => { const g = document.getElementById('bohumFrame'); return !!g && /BM2-5/.test(g.src + (function () { try { return g.contentWindow.location.hash; } catch (e) { return ''; } })()); }),
+        '교재 자료를 누르면 본체가 보험 마스터 아카데미의 그 쪽(BM2-5)으로 간다');
+    }
+    console.log('\n[12] AP 종이 한 장 — 손으로 그리듯 하나씩 · 종이를 누르면 다 (판 X841)');
+    /* 사장님 말씀 2026-12-12 「AP덱 애니메이션 더 천천히 손글씨처럼 그려줘」 — 꼴이 아니라 보이는 결과로 잽니다(8번) */
+    const pa = await b.newPage({ viewport: { width: 1200, height: 800 } }); const apErr = []; pa.on('pageerror', e => apErr.push(e.message));
+    await pa.goto('http://127.0.0.1:' + PORT + '/app/' + encodeURI('상담자료/ap_blank.html') + '#s5'); await pa.waitForTimeout(1800);
+    const apSt = () => pa.evaluate(() => { const s = document.querySelector('.sl.on'), a = s.querySelectorAll('.d,.t'); let d = 0, w = 0;
+      a.forEach(e => { if (e.classList.contains('t')) { if (e.classList.contains('in') && !e.getAttribute('clip-path')) d++; else if (e.getAttribute('clip-path')) w++; } else if (e._L && +e.style.strokeDashoffset === 0) d++; });
+      return { d, w, n: a.length }; });
+    const s1 = await apSt();
+    is(s1.n >= 20 && s1.d <= 4, '1.8초 뒤에도 한 장의 그림이 다 서 있지 않다 — 천천히 하나씩 ← ' + JSON.stringify(s1));
+    let wr = false; for (let i = 0; i < 40 && !wr; i++) { await pa.waitForTimeout(150); wr = (await apSt()).w === 1; }
+    is(wr, '글씨는 한꺼번에 뜨지 않고 왼쪽부터 써 내려간다(잘린 채 넓어지는 글이 한 번에 하나)');
+    await pa.click('.sl.on .paper'); await pa.waitForTimeout(150);
+    const s2 = await apSt(); is(s2.d === s2.n, '종이를 누르면 남은 것이 한꺼번에 다 그려진다 ← ' + JSON.stringify(s2));
+    await pa.evaluate(() => show(2)); await pa.waitForTimeout(400);
+    is(await pa.evaluate(() => { const s = document.querySelector('.sl.on'); return [...s.querySelectorAll('.k')].length >= 3 && [...s.querySelectorAll('.k')].every(e => e.classList.contains('t') || +e.style.strokeDashoffset === 0); }),
+      '앞 장에 이미 그린 선(인생 한 줄 · 곡선)은 다시 긋지 않는다');
+    is(!apErr.length, 'AP 덱 오류 없음 ' + apErr.join(' | '));
+    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X850)');
+    /* 사장님 말씀 2026-12-12 「이거 수기로 체크할수 있도록도 만들어 a4 한장에 딱 맞게 차게」 — 실제로 PDF 를 뽑아 잽니다 */
+    const pq = await b.newPage({ viewport: { width: 900, height: 1200 } }); const a4Err = []; pq.on('pageerror', e => a4Err.push(e.message));
+    await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip-a4.html'); await pq.waitForTimeout(1200);
+    const a4 = await pq.evaluate(() => { const s = document.getElementById('sh'), r = s.getBoundingClientRect(), k = [...s.children], last = k[k.length - 1].getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(s).paddingBottom);
+      return { n: document.querySelectorAll('.r[data-n]').length, box: document.querySelectorAll('.r[data-n] .b').length, w: Math.round(r.width), h: Math.round(r.height), sh: s.scrollHeight, gap: Math.round(r.bottom - pad - last.bottom),
+        comp: document.querySelectorAll('.cp tbody tr').length, rule: /통과/.test(s.textContent) && /보완교육·재평가/.test(s.textContent), cut: [...document.querySelectorAll('.r[data-n] .t')].filter(t => t.scrollHeight > t.clientHeight + 1).length }; });
+    is(a4.n === 44 && a4.box === 176, '44과제 · 과제마다 1 · 2 · 3 · 4 칸 ← ' + a4.n + '과제 · ' + a4.box + '칸');
+    is(a4.comp === 6 && a4.rule, '역량 다섯 줄 + 평균 · 최저 · 판정(통과 / 보완교육·재평가)');
+    is(Math.abs(a4.w - 794) <= 2 && Math.abs(a4.h - 1123) <= 2 && a4.sh <= a4.h, '종이 = A4(210 × 297mm) · 넘치지 않음 ← ' + a4.w + '×' + a4.h + ' · 안 ' + a4.sh);
+    is(a4.gap >= 0 && a4.gap <= 6, '아래까지 꽉 참 — 빈 띠 없음 ← 남은 ' + a4.gap + 'px');
+    is(a4.cut === 0, '과제 이름이 칸 밖으로 잘리지 않음');
+    await pq.emulateMedia({ media: 'print' });
+    const pdf = (await pq.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })).toString('latin1');
+    const pgN = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    is(pgN === 1, '인쇄하면 딱 한 쪽 ← ' + pgN + '쪽');
+    is(!a4Err.length, '수기 채점표 오류 없음 ' + a4Err.join(' | '));
+    is(await p.evaluate(() => { SN.view = 'sheet'; render(); const a = document.getElementById('a4Link'); return !!a && /^sinip-a4\.html(\?who=)?/.test(a.getAttribute('href')); }), '채점표 아래에 「📝 수기 채점표 A4」 — 그 교육생 머리 칸을 채워 엶');
+    console.log('\n[14] 📒 노션 원본 펼침 — 과제마다 노션 대목이 원문 링크와 함께 (판 X849)');
+    /* 사장님 말씀 2026-12-12 「노션에 아주 자세하게 내용들이 있어서 이걸 다 펼쳐서, 교육 자료에 맞게 모두 분배해서 만들어」 */
+    {
+      const nb = {}; vm.createContext(nb); vm.runInContext(rd('app/sinip-notion.js'), nb);
+      const NN = vm.runInContext('SN_NOTION', nb), MAT = vm.runInContext('SN_MAT', box), keys = Object.keys(NN).map(Number);
+      is(keys.length === 44 && keys.every(k => k >= 1 && k <= 44), '노션 자료가 44과제 자리를 다 갖는다 ← ' + keys.length);
+      const filled = keys.filter(k => (NN[k].blocks || []).length), blocks = filled.reduce((a, k) => a + NN[k].blocks.length, 0);
+      is(filled.length >= 40 && blocks >= 150, '40과제 넘게 · 150덩이 넘게 펼쳤다 ← ' + filled.length + '과제 · ' + blocks + '덩이');
+      const unwired = filled.filter(k => !(MAT[k] || []).some(m => m.u === 'sinip-notion.html#t' + k));
+      is(!unwired.length, '노션 덩이가 있는 과제는 자료 목록에서 그 쪽으로 간다 ← 빠짐 ' + unwired.join(','));
+      const wrongWire = keys.filter(k => !(NN[k].blocks || []).length && (MAT[k] || []).some(m => /sinip-notion/.test(m.u || '')));
+      is(!wrongWire.length, '노션에 없는 과제를 있는 것처럼 걸지 않았다(1번) ← ' + wrongWire.join(','));
+      const all = JSON.stringify(NN), urls = [].concat(...filled.map(k => NN[k].blocks.map(x => x.url)));
+      is(urls.every(u => /^https:\/\/app\.notion\.com\/p\/[0-9a-f]{32}$/.test(u)), '덩이마다 노션 원문 주소가 붙었다(지어 낸 주소 없음)');
+      is(!/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\d{2,3}-\d{3,4}-\d{4}|[\w.+-]+@[\w-]+\.[a-z]/i.test(all) && !/윤시현/.test(all), '전화번호 · 메일 · 직원 실명 없음(3번)');
+      const taxBad = [].concat(...filled.map(k => [].concat(...NN[k].blocks.map(x => (x.pts || []).concat(...(x.tbl || []))), NN[k].say || [])))
+        .filter(t => /비과세|세액공제/.test(t) && !/요건 충족 시/.test(t));
+      is(!taxBad.length, '비과세 · 세액공제를 말한 줄은 모두 「요건 충족 시」 를 단다(2번) ← ' + taxBad.slice(0, 2).join(' | '));
+      const pn = await b.newPage({ viewport: { width: 390, height: 844 } }); const nErr = []; pn.on('pageerror', e => nErr.push(e.message));
+      await pn.goto('http://127.0.0.1:' + PORT + '/app/sinip-notion.html'); await pn.waitForTimeout(400);
+      is(await pn.evaluate(() => document.querySelectorAll('.toc li').length) === 44, '차례에 44과제가 다 선다');
+      let sw = 0, shown = [], noneOk = true;
+      for (const k of keys) {
+        await pn.goto('http://127.0.0.1:' + PORT + '/app/sinip-notion.html#t' + k); await pn.waitForTimeout(25);
+        const r = await pn.evaluate(() => ({ sw: document.documentElement.scrollWidth, blk: document.querySelectorAll('.blk a[href^="https://app.notion.com/"]').length, none: !!document.querySelector('[data-none]') }));
+        sw = Math.max(sw, r.sw); if (r.blk) shown.push(k);
+        if (!(NN[k].blocks || []).length && !r.none) noneOk = false;
+      }
+      is(shown.length === filled.length, '덩이가 있는 과제마다 화면에 노션 원문 링크가 선다 ← ' + shown.length + '/' + filled.length);
+      is(noneOk, '노션에 없는 과제는 「찾지 못했습니다」 로 비워 둔다(지어 넣지 않음)');
+      is(sw <= 390, '폰(390px)에서 44장 어디도 가로로 안 넘친다 ← ' + sw + 'px');
+      is(!nErr.length, '노션 펼침 오류 없음 ' + nErr.join(' | '));
+    }
+  } finally { await b.close(); srv.close(); }
+  fin2();
+})().catch(e => { console.error(e); process.exit(1); });
+function fin2() { console.log(bad ? '\n✗ 신입 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 신입 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }
