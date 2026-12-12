@@ -45,6 +45,16 @@ const tno = w => { const m = /^\s*(\d+(?:-\d+)?)\b/.exec(String(w || '').replace
 is(tc.every(g => g.pairs.every(p => !tno(p.old.where) || !tno(p.new.where) || tno(p.old.where) === tno(p.new.where))), '다른 특약끼리는 「바뀐 문장」 짝을 짓지 않음');
 is(/두 판에서 같이 읽은 문장 <b>\$\{g\.same\}개<\/b>는 글자 그대로 같아요/.test(H) && /지난 판과 다른 특약을 발췌해서 맞댈 문장이 없어요/.test(H), '바뀐 문장이 없으면 그렇다고만 적음(같은 문장 수 · 맞댈 문장 없음)');
 
+head('②+ 지난 판 PDF 전체와 맞대기 (판 X834 ④)');
+{ const ok = tc.filter(g => g.pdf && g.pdf.checked);
+  is(ok.length === tc.length, '판 바뀐 상품마다 지난 판 PDF 를 찾아 맞댐 (' + ok.map(g => g.company + ' ' + g.pdf.same + '/' + g.pdf.checked).join(' · ') + ')');
+  is(ok.every(g => g.pdf.same + (g.pdf.new_only || []).length === g.pdf.checked), '센 문장 = 그대로 있음 + 그대로는 없음 (빠짐·겹침 0)');
+  is(ok.some(g => g.pdf.same > 0), '글자 그대로 있는 문장이 잡힌다(PDF 글 뽑기가 맞음)');
+  is(ok.every(g => (g.pdf.new_only || []).every(a => a.quote && a.pid && 'tno' in a)), '그대로 없는 문장마다 문장 · 상품 · 특약 번호');
+  is(ok.every(g => !('changed' in g.pdf)) && !/가장 비슷한 지난 판 문장/.test(H.replace(/\/\*[\s\S]*?\*\//g, '')), '「가장 비슷한 옛 문장」 짝짓기는 안 함 — 다른 특약 문구를 짝지었음');
+}
+is(/새로 생긴 특약일 수 있어요\(약관 목차로 확인\)/.test(H) && /새로 생긴 특약이거나 글이 바뀐 곳 — 약관 원문으로 확인/.test(H), '판정 없이 「확인할 곳」 으로만 말한다');
+
 head('③ 이 상품 원문에만 있는 제한 말');
 let u = ctx.qdUniq(['계약일부터 1년 미만 보험가입금액의 50%를 감액하여 지급', '보험가입금액을 지급합니다'], '가입 초기 감액');
 is(u[0].map(x => x.m).includes('감액') && u[0].some(x => x.m === '50%'), '한 상품만 감액 → 감액 · 50% (' + u[0].map(x => x.m).join('·') + ')');
