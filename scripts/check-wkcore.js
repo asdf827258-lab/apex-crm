@@ -155,6 +155,7 @@ const head = (t) => console.log('\n' + t);
   is(f0.preset.length === 0, '열자마자 고객 칸에 견본 숫자가 없다 (가정 값 물가 · 수익률 · 대출 금리만)' + (f0.preset.length ? ' — ' + f0.preset.slice(0, 5).join(' ') : ''));
   is(f0.empty && (f0.card || f0.ffp) && f0.panes === 0, '칸이 비면 분석 화면을 세우지 않고 「채워 주세요」 카드나 팩트파인딩 입력 화면만 — 0 을 늘어놓지 않는다');
   is(!/[?&](age|name|start)=/.test(f0.url), '발표 덱으로 넘길 때 비운 나이 · 이름 · 은퇴 나이를 짐작해 채우지 않는다 — ' + f0.url.split('?')[1]);
+  await fresh.waitForTimeout(600); await fresh.evaluate(() => switchTab('pfam', finStepBtn('pfam'))); await fresh.waitForTimeout(200);   /* 판 X826 — 빈 계산기는 「오늘 시장 · 상품」 으로 열립니다. 견본 단추는 「가족」 화면에 있습니다 */
   await fresh.click('.fin-sample-btn'); await fresh.waitForTimeout(300);
   const f1 = await fresh.evaluate(() => ({ s: document.body.hasAttribute('data-sample'), bar: getComputedStyle(document.getElementById('finSampleBar')).display !== 'none', empty: document.body.classList.contains('fin-empty'), name: document.getElementById('s_name').value }));
   is(f1.s && f1.bar && !f1.empty && f1.name === '홍길동', '「🧪 견본(홍길동) 넣기」 → 견본이 서고 「견본」 띠가 보인다');

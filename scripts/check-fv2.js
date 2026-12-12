@@ -35,7 +35,8 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
   const open = async vp => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => errs.push(e.message));
     await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
-    await p.evaluate(() => finSample()); await p.waitForTimeout(500); return p; };
+    await p.evaluate(() => finSample()); await p.waitForTimeout(500);
+      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X826 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ return p; };
 
   console.log('[1] 틀 (1440)');
   const p = await open({ width: 1440, height: 900 });

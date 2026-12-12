@@ -1634,9 +1634,10 @@ var FIN_RULE={ dsrOk:35, dsrWarn:45, ltvOk:60, ltvWarn:70, saveGood:20, saveMid:
      연금 부족 = 목표 − 준비된 연금 (오늘 돈 · 물가는 참고) — 탭에 적힌 사장님 요구사항 그대로
      상속세 = 상속·증여 탭의 셈(finInherit) · 건보료·국민연금 감소 = 예시 어림 하나(finNhis)
    ═══════════════════════════════════════════════════════════ */
-var RPT_FIXED=['s_housing','s_loan','s_food','s_telecom','s_transport','s_insurance','s_medical','s_edu','s_support'];
-var RPT_CHOICE=['s_dining','s_shopping','s_travel','s_choice_etc'];
-var RPT_SAVE=['s_emerg','s_pension','s_irp','s_isa','s_taxfree','s_general'];
+/* 판 X826 — 끝의 s_*_sum 셋은 6문항에서 「합계로만」 적은 돈입니다(나눠 적지 않은 고객). 나눠 적으면 비웁니다 — 둘 다 적으면 두 번 셉니다(fqSumWarn 이 알립니다) */
+var RPT_FIXED=['s_housing','s_loan','s_food','s_telecom','s_transport','s_insurance','s_medical','s_edu','s_support','s_fixed_sum'];
+var RPT_CHOICE=['s_dining','s_shopping','s_travel','s_choice_etc','s_choice_sum'];
+var RPT_SAVE=['s_emerg','s_pension','s_irp','s_isa','s_taxfree','s_general','s_save_sum'];
 function finNum(id,d){ var e=document.getElementById(id), v=e?parseFloat(String(e.value).replace(/,/g,'')):NaN; return isFinite(v)?v:(d||0); }
 function finVal(id,d){ var e=document.getElementById(id); return e&&e.value!==''?e.value:(d||''); }
 function finSum(ids){ return ids.reduce(function(a,id){ return a+finNum(id); },0); }
@@ -1842,7 +1843,7 @@ function finBizSync(){
 var finEmptyPicked=false;   /* 처음 열 때는 고른 화면이 없으니 이름을 안 붙입니다 */
 function finEmptyHead(miss){
   var on=finEmptyPicked&&document.querySelector('.top-tab-grid .report-tab.on .rt-title'), nm=on?on.textContent.trim():'';
-  var tail='팩트파인딩의 '+(miss&&miss.length?miss.join(' · '):'')+' 칸을 채우면 ';
+  var tail='6문항의 '+(miss&&miss.length?miss.join(' · '):'')+' 칸을 채우면 ';   /* 판 X826 */
   return nm&&!/팩트/.test(nm) ? '「'+nm+'」 — '+tail+'이 화면이 섭니다' : tail+'여기에 분석이 섭니다';
 }
 /* 판 X816 — 창(새 계산기 · 쉬운 상담 · 함께 점검 상담 · 한눈에 결과 · 보여 줄 자료)이 열려 있는지는 이 하나가 압니다(5번).
@@ -1877,9 +1878,9 @@ function finEmptyPaint(){
       /* 판 X671 — 신입 길(사장님 말씀 「신입 3개월차가 할수 있는지 부터 점검해」 → 「전부다해」). 재어 보니 첫 화면 단추가 33개 ·
          같은 문이 셋씩 겹쳐 어디서 시작할지 몰랐습니다. 신입에게는 <b>한 길</b>만 크게 — 쉬운 상담 14장 안에 보여 줄 자료(12~13장)와
          진단서 인쇄(14장)가 다 들어 있습니다. 나머지 문은 「선배 도구」 로 작게, 메뉴는 「메뉴 전부 보기」 를 누르면 섭니다 */
-      '<div class="fe-road"><b>🌱 신입 길 — 메뉴 위에서 아래로</b><ol><li><b>STEP 1 팩트파인딩</b> — 가족 · 소득 · 지출 · 생활비 · 대출 · 저축을 고객과 같이 채워요</li>'+
+      '<div class="fe-road"><b>🌱 신입 길 — 메뉴 위에서 아래로</b><ol><li><b>STEP 1 시작</b> — 오늘 시장 · 상품을 먼저 보여 드리고, 6문항만 물은 뒤 맞춤 정리를 봐요</li>'+
       '<li><b>STEP 2~3</b> — 진단을 보고, 부동산·대출 · 투자 포트폴리오에서 맞는 상품을 같이 봐요</li><li><b>STEP 4</b> — 종합 재무설계 한 장으로 정리해 드려요</li></ol><small>화면마다 위 띠에 「다음」 이 떠요.</small></div>'+   /* 판 X822 */
-      '<div class="fe-b"><button type="button" class="fe-go" onclick="switchTab(\'pfam\',finStepBtn(\'pfam\'))">👪 팩트파인딩부터 — 가족 · 소득 · 지출 채우기</button>'+   /* 판 X822 — STEP 1 은 이제 팩트파인딩 */
+      '<div class="fe-b"><button type="button" class="fe-go" onclick="switchTab(\'pquick\',finStepBtn(\'pquick\'))">✍️ 내 상황 6문항 — 이것만 물어봅니다</button>'+   /* 판 X826 — 질문은 여섯만(사장님 말씀 「질문하는것들이 너무 많아」) */
       '<button type="button" class="fe-s" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+
       '<span class="fe-more">🧰 선배 도구</span>'+
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
@@ -1907,7 +1908,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 var FIN_MAN={
   month:['s_target','s_nps','s_retire_pen','s_biz_rev','s_biz_cost','s_self','s_spouse','s_yellow','s_passive','s_other','s_housing','s_loan','s_food','s_telecom',
     's_transport','s_insurance','s_medical','s_edu','s_support','s_dining','s_shopping','s_travel','s_choice_etc','s_emerg','s_pension','s_irp','s_isa','s_taxfree',
-    's_general','r_monthly_rent','d_pay'],
+    's_general','r_monthly_rent','d_pay','s_fixed_sum','s_choice_sum','s_save_sum'],
   year:['s_gross'],
   asset:['s_pen_now','s_pen_acc','s_realty','s_severance','s_debt','s_emerg_acc','r_house_val','r_jeonse','r_mortgage','r_target_val','inh_total','inh_gift','inh_cash'],
   lim:{month:10000, year:100000, asset:10000000}
@@ -2761,14 +2762,57 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .ffp-card{ background:#fff; border-radius:24px; padding:18px; }
   .ffp-ck{ font-size:14px; font-weight:800; color:var(--pb-mute); margin-bottom:10px; }
   .ffp-row{ display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; font-size:15px; color:var(--pb-ink2); }
-  .ffp-row b{ font-size:17px; color:var(--pb-ink); } .ffp-tot{ border-top:1px solid #F2F4F6; margin-top:4px; padding-top:11px; } .ffp-tot b{ font-size:20px; color:var(--pb-navy); } .ffp-tot b.ffp-neg{ color:#F04452; }
+  .ffp-row b{ font-size:17px; color:var(--pb-ink); } .ffp-tot{ border-top:1px solid #F2F4F6; margin-top:4px; padding-top:11px; } .ffp-tot b{ font-size:20px; color:var(--pb-navy); } .ffp-tot b.ffp-neg{ color:#D22030; }
   .ffp-unk{ margin:0; font-size:14px; line-height:1.6; color:var(--pb-ink2); }
   .ffp-use{ display:block; width:100%; text-align:left; border:0; background:var(--ft-g50); border-radius:14px; padding:12px 14px; margin-top:8px; cursor:pointer; min-height:44px; }
   .ffp-use > b{ display:block; font-size:15px; color:var(--pb-ink); margin-bottom:3px; } .ffp-use span{ display:block; font-size:14px; line-height:1.55; color:var(--pb-ink2); }
   .ffp-why{ font-size:14px; font-weight:700; color:var(--pb-mute); }
-  .badge.gray{ background:#F2F4F6; color:#6B7684; }
+  .badge.gray{ background:#F2F4F6; color:#4E5968; }
   .ffp-next{ min-height:52px; border:0; border-radius:14px; background:var(--pb-navy); color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
+  /* 판 X826 — 정보 먼저 · 6문항 · 맞춤 정리 (fq-) */
+  .fq-sec{ background:#fff; border-radius:24px; padding:20px; margin-bottom:14px; }
+  .fq-h{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .fq-h h3{ margin:0; font-size:19px; font-weight:800; color:var(--pb-ink); }
+  .fq-src{ font-size:14px; color:var(--pb-ink2); flex:1; }
+  .fq-lnk{ border:0; background:var(--ft-g50); color:var(--pb-navy); font-size:14px; font-weight:700; border-radius:10px; padding:8px 12px; min-height:44px; cursor:pointer; }
+  .fq-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+  .fq-tile{ background:var(--ft-g50); border-radius:16px; padding:14px; }
+  .fq-tk{ font-size:14px; font-weight:700; color:var(--pb-ink2); }
+  .fq-tv{ font-size:24px; font-weight:800; color:var(--pb-ink); margin:4px 0 2px; } .fq-tv small{ font-size:14px; margin-left:2px; color:var(--pb-ink2); }
+  .fq-td{ font-size:14px; color:var(--pb-ink2); } .fq-th{ font-size:14px; line-height:1.5; color:var(--pb-ink2); margin-top:6px; }
+  .fq-up{ color:#D22030; } .fq-dn{ color:var(--pb-navy2); } .fq-neg{ color:#D22030; }
+  .fq-unk, .fq-p{ margin:0 0 10px; font-size:15px; line-height:1.65; color:var(--pb-ink2); } .fq-mute{ color:var(--pb-ink2); font-size:14px; margin:10px 0 0; }
+  .fq-list{ display:flex; flex-direction:column; gap:8px; }
+  .fq-li{ display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; text-align:left; border:0; background:var(--ft-g50); border-radius:14px; padding:12px 14px; min-height:52px; cursor:pointer; text-decoration:none; color:inherit; font:inherit; }
+  .fq-li.fq-green{ background:var(--pb-posL); } .fq-li.fq-gray{ background:#F2F4F6; }
+  .fq-ln{ display:flex; flex-direction:column; gap:3px; min-width:0; } .fq-ln b{ font-size:16px; color:var(--pb-ink); } .fq-ln small{ font-size:14px; line-height:1.5; color:var(--pb-ink2); }
+  .fq-lv{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0; text-align:right; } .fq-lv b{ font-size:16px; } .fq-lv small{ font-size:14px; color:var(--pb-ink2); }
+  .fq-q0{ font-size:14px; font-weight:700; color:var(--pb-navy); }
+  .fq-more summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-size:15px; font-weight:700; color:var(--pb-navy); } .fq-more .fq-list{ margin-top:8px; }
+  .fq-cta{ display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; background:var(--pb-navyL); border-radius:24px; padding:20px; }
+  .fq-cta.fq-top{ margin-bottom:14px; padding:14px 20px; }
+  .fq-cta b{ display:block; font-size:18px; color:var(--pb-ink); } .fq-cta span{ font-size:15px; color:var(--pb-ink2); } .fq-cta .ffp-next{ padding:0 22px; }
+  .fq-qs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .fq-q{ background:#fff; border-radius:24px; padding:18px; } .fq-q.done{ box-shadow:inset 0 0 0 2px var(--pb-posL); }
+  .fq-qh{ display:flex; align-items:center; gap:10px; margin-bottom:12px; } .fq-qh b{ font-size:17px; color:var(--pb-ink); } .fq-qh em{ font-style:normal; font-size:14px; color:var(--pb-ink2); margin-left:auto; }
+  .fq-n{ width:30px; height:30px; border-radius:50%; background:var(--pb-navyL); color:var(--pb-navy); font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .fq-q.done .fq-n{ background:var(--pb-pos); color:#fff; }
+  .fq-f{ margin-bottom:10px; } .fq-lbl{ font-size:14px; font-weight:700; color:var(--pb-ink2); margin-bottom:5px; }
+  .fq-in{ width:100%; min-height:48px; padding:0 14px; font-size:16px; font-weight:600; color:var(--pb-ink); background:var(--ft-g50); border:1px solid transparent; border-radius:12px; box-sizing:border-box; }
+  .fq-in:focus{ background:#fff; border-color:var(--pb-navy); outline:0; } .fq-in[readonly]{ background:var(--pb-navyL); color:var(--pb-navy); }
+  .fq-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .fq-chip{ min-height:44px; padding:0 14px; border:1px solid #E5E8EB; background:#fff; border-radius:12px; font-size:15px; font-weight:700; color:var(--pb-ink2); cursor:pointer; }
+  .fq-chip.on{ background:var(--pb-navy); border-color:var(--pb-navy); color:#fff; }
+  .fq-ro{ min-height:48px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; color:var(--pb-ink2); background:var(--pb-navyL); border-radius:12px; padding:0 14px; }
+  .fq-note, .fq-warn{ font-size:14px; margin-top:4px; color:var(--pb-ink2); } .fq-warn{ color:#D22030; }
+  .fq-two{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:14px; } .fq-two .fq-sec .ffp-card{ padding:0; }
+  .fq-ol{ list-style:none; margin:0; padding:0; counter-reset:fq; display:flex; flex-direction:column; gap:8px; }
+  .fq-ol li{ counter-increment:fq; }
+  .fq-fix{ position:relative; display:flex; flex-direction:column; gap:3px; width:100%; text-align:left; border:0; background:var(--ft-g50); border-radius:14px; padding:12px 14px 12px 50px; min-height:52px; cursor:pointer; font:inherit; }
+  .fq-fix::before{ content:counter(fq); position:absolute; left:14px; top:12px; width:26px; height:26px; border-radius:50%; background:var(--pb-navy); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .fq-fix span{ font-size:16px; color:var(--pb-ink); } .fq-fix small{ font-size:14px; color:var(--pb-ink2); } .fq-fix em{ font-style:normal; font-size:14px; font-weight:700; color:var(--pb-navy); }
 }
+@media screen and (max-width:980px){ .fq-qs, .fq-two{ grid-template-columns:1fr; } }
 /* 낮은 노트북(1280×720) — 팩트파인딩 여섯 칸이 늘어 STEP 4 가 창 밑으로 밀렸습니다. 머리 한 줄(목표 → 진단 …)만 내리고 묶음 틈을 좁힙니다 — 칸은 44px 그대로 */
 @media screen and (min-width:981px) and (max-height:780px){
   body.ffp-built .report-topbar .report-kicker{ display:none !important; }
@@ -3090,7 +3134,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   <div class="report-topbar">
     <div class="report-top-head">
       <div>
-        <div class="report-kicker">APEX 재무설계 · 팩트파인딩 → 진단 → 처방 → 실행</div>
+        <div class="report-kicker">APEX 재무설계 · 정보 → 6문항 → 맞춤 정리 → 진단 → 처방</div>
         <div class="report-title" id="fv2Title">재무설계</div>
       </div>
       <!-- 폰에서만 서는 단추 — 머리띄가 sticky 라 어디를 봐도 여기 있다 -->
@@ -3123,6 +3167,10 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
     </div>
     <div class="top-tab-grid">
       <!-- 판 X822 — 팩트파인딩 여섯 칸. 입력은 이제 이 칸들 안에 섭니다(왼쪽 입력 기둥을 없앴습니다 · 메뉴 하나) -->
+      <!-- 판 X826 — 사장님 말씀 (2026-12-12) 「처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데 질문하는것들이 너무 많아」 → 정보 먼저 · 질문 여섯 · 맞춤 정리 -->
+      <button class="report-tab" onclick="switchTab('ptoday',this)" title="오늘 시장 · 상품"><div class="rt-ico">📈</div><div class="rt-title">오늘 시장 · 상품</div><div class="rt-sub">금리 · 시세 · 대출 상품</div></button>
+      <button class="report-tab" onclick="switchTab('pquick',this)" title="내 상황 6문항"><div class="rt-ico">✍️</div><div class="rt-title">내 상황 6문항</div><div class="rt-sub">이것만 물어봅니다</div></button>
+      <button class="report-tab" onclick="switchTab('pmine',this)" title="맞춤 정리"><div class="rt-ico">⭐</div><div class="rt-title">맞춤 정리</div><div class="rt-sub">고칠 곳 · 맞는 상품</div></button>
       <button class="report-tab" onclick="switchTab('pfam',this)" title="팩트파인딩 — 가족"><div class="rt-ico">👪</div><div class="rt-title">가족</div><div class="rt-sub">본인 · 배우자 · 자녀</div></button>
       <button class="report-tab" onclick="switchTab('pinc',this)" title="팩트파인딩 — 소득"><div class="rt-ico">💵</div><div class="rt-title">소득</div><div class="rt-sub">들어오는 돈</div></button>
       <button class="report-tab" onclick="switchTab('pexp',this)" title="팩트파인딩 — 고정 지출"><div class="rt-ico">🧾</div><div class="rt-title">고정 지출</div><div class="rt-sub">꼭 나가는 돈</div></button>
@@ -3154,6 +3202,10 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   </div>
 
   <!-- 판 X822 — 팩트파인딩 여섯 화면. 칸(입력)은 ffpBuild 가 옛 입력 기둥에서 옮겨 옵니다 — id · oninput 그대로라 계산은 같습니다 -->
+  <!-- 판 X826 — 정보 먼저(오늘 시장 · 상품) → 질문 여섯 → 맞춤 정리. 그리는 자는 fqPaint 하나 -->
+  <div class="tab-pane ffp-pane fq-pane" id="tab-ptoday"><div class="sec-hd"><div><div class="sec-tag">START · 1 / 3</div><div class="sec-title">📈 오늘 시장 · 상품</div></div></div><div class="fq-body" data-fq="ptoday"></div></div>
+  <div class="tab-pane ffp-pane fq-pane" id="tab-pquick"><div class="sec-hd"><div><div class="sec-tag">START · 2 / 3</div><div class="sec-title">✍️ 내 상황 6문항</div></div></div><div class="ffp-wrap"><div class="fq-body" data-fq="pquick"></div><aside class="ffp-side" data-fq-side="pquick"></aside></div></div>
+  <div class="tab-pane ffp-pane fq-pane" id="tab-pmine"><div class="sec-hd"><div><div class="sec-tag">START · 3 / 3</div><div class="sec-title">⭐ 맞춤 정리</div></div></div><div class="fq-body" data-fq="pmine"></div></div>
   <div class="tab-pane ffp-pane" id="tab-pfam"><div class="ffp-wrap"><div class="ffp-in"><div class="sec-hd"><div><div class="sec-tag">FACT FINDING · 1 / 6</div><div class="sec-title">👪 가족</div></div></div><div class="ffp-grid" data-ffp="pfam"></div></div><aside class="ffp-side" data-ffp-side="pfam"></aside></div></div>
   <div class="tab-pane ffp-pane" id="tab-pinc"><div class="ffp-wrap"><div class="ffp-in"><div class="sec-hd"><div><div class="sec-tag">FACT FINDING · 2 / 6</div><div class="sec-title">💵 소득</div></div></div><div class="ffp-grid" data-ffp="pinc"></div></div><aside class="ffp-side" data-ffp-side="pinc"></aside></div></div>
   <div class="tab-pane ffp-pane" id="tab-pexp"><div class="ffp-wrap"><div class="ffp-in"><div class="sec-hd"><div><div class="sec-tag">FACT FINDING · 3 / 6</div><div class="sec-title">🧾 고정 지출</div></div></div><div class="ffp-grid" data-ffp="pexp"></div></div><aside class="ffp-side" data-ffp-side="pexp"></aside></div></div>
@@ -3737,19 +3789,15 @@ else tbmInit();
 var FIN_STEPS=[
   /* 판 X822 — 사장님 말씀 (2026-12-11) 「고객 팩트파인딩은 가족구성원 소득 /지출 / 대출 / 생활비 등 큰 틀로 … 그걸 재무설계상담으로」.
      STEP 1 은 이제 퀴즈 창(쉬운 상담 · 함께 점검 상담)이 아니라 팩트파인딩 여섯 칸입니다. 칸은 FFP_GROUPS 한 표 */
-  {n:1,k:'팩트파인딩',t:'고객을 안다',tabs:[
-    {key:'pfam',s:'본인 · 배우자 · 자녀 — 은퇴 나이와 교육비가 끝나는 해',
-      say:function(d){ return finKn('s_age') ? '본인 <b>'+d.age+'세</b>'+(finKn('s_rage')?' · 은퇴 '+d.rage+'세 (<b>'+d.years+'년</b> 남음)':' · 은퇴 나이 칸이 비어 있어요')+(finKn('inh_children')?' · 자녀 <b>'+document.getElementById('inh_children').value+'명</b>':'') : '본인 나이부터 적어 주세요'; }},
-    {key:'pinc',s:'급여 · 사업 · 배우자 · 임대·이자',
-      say:function(d){ return d.income>0 ? '한 달에 들어오는 돈 <b>'+psWon(d.income)+'</b> (세전)' : '소득 칸이 비어 있어요 — 채워야 남는 돈을 셉니다'; }},
-    {key:'pexp',s:'주거 · 보험 · 통신 · 교통 · 교육 · 부양',
-      say:function(d){ var v=ffpSum('pexp'); return v.n ? '고정 지출 <b>'+psWon(v.sum)+'</b>'+(d.income>0?' — 소득의 '+Math.round(v.sum/d.income*100)+'%':'') : '고정 지출 칸이 비어 있어요'; }},
-    {key:'plife',s:'식비 · 외식 · 쇼핑 · 여행',
-      say:function(d){ var v=ffpSum('plife'); return v.n ? '생활비 <b>'+psWon(v.sum)+'</b>'+(d.income>0?' — 소득의 '+Math.round(v.sum/d.income*100)+'%':'') : '생활비 칸이 비어 있어요'; }},
-    {key:'ploan',s:'집 · 대출별 잔액 · 금리 · 월 상환',
-      say:function(d){ return finKn('s_debt')||finKn('r_mortgage') ? (finKn('r_mortgage')?'주택담보 <b>'+psWon(d.mort)+'</b>':'')+(finKn('r_mortgage')&&finKn('s_debt')?' · ':'')+(finKn('s_debt')?'총 부채 칸 <b>'+psWon(finNum('s_debt'))+'</b>':'')+(finKn('s_loan')?' · 매달 갚는 돈 <b>'+psWon(finNum('s_loan'))+'</b>':'') : '대출 칸이 비어 있어요 — 없으면 0 을 적어 주세요'; }},
-    {key:'passet',s:'매달 저축 · 연금 · 모은 돈 · 물려줄 재산',
-      say:function(d){ return d.saving>0 ? '매달 모으는 돈 <b>'+psWon(d.saving)+'</b>'+(finKn('s_target')?' · 은퇴 뒤 목표 '+psWon(d.target)+' / 월':'') : '저축 칸이 비어 있어요'; }}]},
+  /* 판 X826 — 사장님 말씀 (2026-12-12) 「처음부터 고객이 써야만 정보전달이 되니, 답답해, 처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데
+     질문하는것들이 너무 많아」. STEP 1 은 정보 먼저(오늘 시장 · 상품) → 질문 여섯 → 맞춤 정리. 팩트파인딩 여섯 칸은 맨 아래 「더 정확히」 로 내렸습니다 */
+  {n:1,k:'시작',t:'정보 먼저 · 질문 여섯 · 맞춤 정리',tabs:[
+    {key:'ptoday',s:'금리 · 시세 · 대출 상품 — 아무것도 안 적어도 봅니다',
+      say:function(d){ return fqSayToday(); }},
+    {key:'pquick',s:'나이 · 가족 · 소득 · 쓰는 돈 · 대출 · 집 — 이것만 물어봅니다',
+      say:function(d){ var n=fqDone(); return n+' / 6 문항을 채웠어요'+(n<6?' — 빈 문항은 건너뛰어도 됩니다':' — 맞춤 정리로 가세요'); }},
+    {key:'pmine',s:'우리 집 한 달 · 먼저 고칠 곳 · 맞는 상품 — 한 장으로',
+      say:function(d){ return d.income>0 ? (d.surplus>=0 ? '매달 <b>'+psWon(d.surplus)+'</b>이 남아요' : '매달 <b class="fst-neg">'+psWon(-d.surplus)+'</b>이 모자라요')+' — 위에서부터 고칠 차례예요' : '6문항을 채우면 이 고객에게 맞춰 정리합니다'; }}]},
   {n:2,k:'진단',t:'지금 어떤가',tabs:[
     {key:'factcheck',s:'빈 곳을 고객이 먼저 말하게 합니다',
       say:function(d){ return d.income>0 ? '들어오는 '+psWon(d.income)+' 중 <b>'+Math.round(d.fixedRatio)+'%</b>가 꼭 나가는 돈이에요 — 아래 세 가지에서 새는 곳을 고객이 먼저 짚게 하세요' : ''; }},
@@ -3766,7 +3814,8 @@ var FIN_STEPS=[
     {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌',
       say:function(d){ return '투자 성향 「<b>'+d.riskType+'</b>」 기준이에요 — 변액은 원금 손실이 날 수 있어요'; }},
     {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나',
-      say:function(d){ if(d.mort>0) return '주택대출 <b>'+psWon(d.mort)+'</b> · 매달 상환 약 <b>'+psWon(d.mortPay)+'</b>'+(d.income>0?' (소득의 '+Math.round(d.dsr)+'%)':'');
+      say:function(d){ if(finKn('r_target_val')){ var K=reLoanCtx(), n=K.products.filter(function(p){ return p.ok; }).length; return '사고 싶은 집 <b>'+psWon(K.targetVal)+'</b> · 은행 몫 최대 <b>'+psWon(K.bankLimit)+'</b> · 맞는 상품 <b>'+n+'개</b>'+(n?'':' — 조건 확인 상품은 공식 사이트에서'); }   /* 판 X826 */
+        if(d.mort>0) return '주택대출 <b>'+psWon(d.mort)+'</b> · 매달 상환 약 <b>'+psWon(d.mortPay)+'</b>'+(d.income>0?' (소득의 '+Math.round(d.dsr)+'%)':'');
         return finKn('r_mortgage') ? '주택대출이 없어요' : '주택대출 칸이 비어 있어요'; }},
     {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해',
       say:function(d){ var y=document.getElementById('inh_youngest'); return finKn('inh_youngest') ? '막내 <b>'+y.value+'세</b> — 교육비가 끝나는 해와 은퇴하는 해를 같이 봐요' : '막내 자녀 나이를 적으면 교육비와 노후가 겹치는 해를 봐요'; }},
@@ -3781,6 +3830,21 @@ var FIN_STEPS=[
        그 안의 재무 트랙 일곱을 메뉴에 그대로 세웁니다. 목록은 APEX_TRACKS 한 곳(재무 묶음) — 여기 다시 적지 않습니다 */
     /* 판 X822 — 사장님 말씀 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서 도움이 안된다」 → 보여 줄 자료 10장을 메뉴에서 뺐습니다 */}
 ];
+/* 판 X826 — 팩트파인딩 여섯 칸(판 X822)은 네 단계 밖 「더 정확히」 묶음으로 메뉴 맨 아래에(내 발표 자료처럼 따로 · 단계는 그대로 넷).
+   6문항이 같은 칸에 적으므로 여기서 고치면 거기도 바뀝니다 */
+var FIN_MORE={n:5,lbl:'더 정확히',k:'팩트파인딩',t:'여섯 칸에 나눠 적기',tabs:[
+    {key:'pfam',s:'본인 · 배우자 · 자녀 — 은퇴 나이와 교육비가 끝나는 해',
+      say:function(d){ return finKn('s_age') ? '본인 <b>'+d.age+'세</b>'+(finKn('s_rage')?' · 은퇴 '+d.rage+'세 (<b>'+d.years+'년</b> 남음)':' · 은퇴 나이 칸이 비어 있어요')+(finKn('inh_children')?' · 자녀 <b>'+document.getElementById('inh_children').value+'명</b>':'') : '본인 나이부터 적어 주세요'; }},
+    {key:'pinc',s:'급여 · 사업 · 배우자 · 임대·이자',
+      say:function(d){ return d.income>0 ? '한 달에 들어오는 돈 <b>'+psWon(d.income)+'</b> (세전)' : '소득 칸이 비어 있어요 — 채워야 남는 돈을 셉니다'; }},
+    {key:'pexp',s:'주거 · 보험 · 통신 · 교통 · 교육 · 부양',
+      say:function(d){ var v=ffpSum('pexp'); return v.n ? '고정 지출 <b>'+psWon(v.sum)+'</b>'+(d.income>0?' — 소득의 '+Math.round(v.sum/d.income*100)+'%':'') : '고정 지출 칸이 비어 있어요'; }},
+    {key:'plife',s:'식비 · 외식 · 쇼핑 · 여행',
+      say:function(d){ var v=ffpSum('plife'); return v.n ? '생활비 <b>'+psWon(v.sum)+'</b>'+(d.income>0?' — 소득의 '+Math.round(v.sum/d.income*100)+'%':'') : '생활비 칸이 비어 있어요'; }},
+    {key:'ploan',s:'집 · 대출별 잔액 · 금리 · 월 상환',
+      say:function(d){ return finKn('s_debt')||finKn('r_mortgage') ? (finKn('r_mortgage')?'주택담보 <b>'+psWon(d.mort)+'</b>':'')+(finKn('r_mortgage')&&finKn('s_debt')?' · ':'')+(finKn('s_debt')?'총 부채 칸 <b>'+psWon(finNum('s_debt'))+'</b>':'')+(finKn('s_loan')?' · 매달 갚는 돈 <b>'+psWon(finNum('s_loan'))+'</b>':'') : '대출 칸이 비어 있어요 — 없으면 0 을 적어 주세요'; }},
+    {key:'passet',s:'매달 저축 · 연금 · 모은 돈 · 물려줄 재산',
+      say:function(d){ return d.saving>0 ? '매달 모으는 돈 <b>'+psWon(d.saving)+'</b>'+(finKn('s_target')?' · 은퇴 뒤 목표 '+psWon(d.target)+' / 월':'') : '저축 칸이 비어 있어요'; }}]};
 /* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
 function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
 /* 메뉴 칸 하나가 어느 칸인가 — onclick 을 읽습니다 (칸에 이름표를 또 적지 않습니다) */
@@ -3791,7 +3855,9 @@ function finTabKey(b){
   if(/apexPickTrack/.test(o)) return 'deck';
   return '';
 }
-function finStepTabs(){ var L=[]; FIN_STEPS.forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s}); }); }); return L; }
+/* 묶음 이름 — 「STEP n」, 맨 아래 「더 정확히」 묶음은 제 이름(판 X826) */
+function finStepName(s){ return s.lbl||('STEP '+s.n); }
+function finStepTabs(){ var L=[]; FIN_STEPS.concat([FIN_MORE]).forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s}); }); }); return L; }
 function finStepBtn(key){
   var B=document.querySelectorAll('.top-tab-grid .report-tab');
   for(var i=0;i<B.length;i++) if(finTabKey(B[i])===key) return B[i];
@@ -3809,7 +3875,7 @@ function finStepsBuild(){
   var frag=document.createDocumentFragment();
   FIN_STEPS.forEach(function(s){
     var grp=document.createElement('div'); grp.className='fst-grp fst-s'+s.n; grp.setAttribute('data-step',s.n);
-    grp.innerHTML='<div class="fst-hd"><b>STEP '+s.n+'</b><span>'+s.k+'</span><em>'+s.t+'</em></div><div class="fst-row"></div>';
+    grp.innerHTML='<div class="fst-hd"><b>'+finStepName(s)+'</b><span>'+s.k+'</span><em>'+s.t+'</em></div><div class="fst-row"></div>';
     var row=grp.querySelector('.fst-row');
     (s.acts||[]).forEach(function(a){
       var x=document.createElement('button'); x.type='button'; x.className='fst-act'; x.title=a.t+' — '+a.s;
@@ -3825,6 +3891,14 @@ function finStepsBuild(){
     if(s.show) finShowRow(row,s.show);
     frag.appendChild(grp);
   });
+  var more=null;
+  (function(s){   /* 판 X826 — 「더 정확히」 묶음(팩트파인딩 여섯 칸) */
+    var o=document.createElement('div'); o.className='fst-my fst-more';
+    o.innerHTML='<div class="fst-hd"><span>'+s.lbl+' — '+s.k+'</span><em>'+s.t+'</em></div><div class="fst-row"></div>';
+    var row=o.querySelector('.fst-row');
+    s.tabs.forEach(function(t){ for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[t.key]); if(ic&&im) ic.innerHTML=im; row.appendChild(B[i]); break; } } });
+    more=o;
+  })(FIN_MORE);
   var rest=B.filter(function(b,i){ return !used[i]; });
   if(rest.length){
     var o=document.createElement('div'); o.className='fst-grp fst-etc';
@@ -3834,6 +3908,7 @@ function finStepsBuild(){
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
   finMyDecks(frag);   /* 「📽 내 발표 자료」(사장님이 만드신 원본 덱 · 판 X727)는 메뉴 맨 아래에 그대로 둡니다 — 판 X822 에서 뺀 것은 보여 줄 자료 10장입니다 */
+  if(more) frag.appendChild(more);   /* 판 X826 — 내 발표 자료 아래 맨 끝 */
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
 /* 📽 내 발표 자료 (판 X727) — 사장님 말씀 2026-12-03 「그 안에 내가 만든 발표덱은!?」.
@@ -3858,7 +3933,8 @@ function finMyDecks(frag){
   frag.insertBefore(box, frag.firstChild);
 }
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
-var FIN_ICON3D={ tab:{pfam:'seedling',pinc:'coin',pexp:'calendar',plife:'gift',ploan:'hourglass',passet:'umbrella',   /* 판 X822 — 팩트파인딩 여섯 */
+var FIN_ICON3D={ tab:{ptoday:'bulb',pquick:'pin',pmine:'star',   /* 판 X826 — 정보 먼저 · 질문 여섯 · 맞춤 정리 */
+    pfam:'seedling',pinc:'coin',pexp:'calendar',plife:'gift',ploan:'hourglass',passet:'umbrella',   /* 판 X822 — 팩트파인딩 여섯 */
     dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
     edufund:'cap',inherit:'hall',guide:'speech',total:'memo'},
   act:{ezOpen:'puzzle',wkOpen:'compass'},
@@ -3886,6 +3962,7 @@ function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'sho
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
   try{ if(typeof ffpPaint==='function') ffpPaint(); }catch(e){}   /* 판 X822 — 팩트파인딩 화면의 오른쪽 칸도 같은 때 */
+  try{ if(typeof fqPaint==='function') fqPaint(); }catch(e){ console.error('정보 먼저 · 6문항 · 맞춤 정리', e); }   /* 판 X826 */
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
   if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
@@ -3900,11 +3977,11 @@ function finStepPaint(){
   /* 같은 값이면 다시 안 적습니다 — class 를 다시 적기만 해도 관찰자가 「바뀌었다」 고 봅니다 */
   if(bar.className!=='fst-bar fst-s'+s.n) bar.className='fst-bar fst-s'+s.n;
   if(bar.style.display) bar.style.display='';
-  var html='<div class="fst-bar-l"><span class="fst-pill">STEP '+s.n+' · '+s.k+' <i>'+(si+1)+'/'+sl+'</i></span>'+
+  var html='<div class="fst-bar-l"><span class="fst-pill">'+finStepName(s)+' · '+s.k+' <i>'+(si+1)+'/'+sl+'</i></span>'+
     (rec>=0?'<span class="fst-rec">쉬운 상담 추천 '+(rec+1)+'</span>':'')+
     '<span class="fst-bar-t">'+finStepLabel(key)+'</span><span class="fst-bar-s">'+cur.s+'</span></div>'+
     '<div class="fst-bar-r">'+(prv?'<button type="button" class="fst-nav" data-go="'+prv.key+'">← 이전</button>':'')+
-    (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?'STEP '+nxt.step.n+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
+    (nxt?'<button type="button" class="fst-nav go" data-go="'+nxt.key+'">'+(nxt.step!==s?finStepName(nxt.step)+' '+nxt.step.k+' → ':'다음 → ')+finStepLabel(nxt.key)+'</button>':'')+'</div>'+
     (say?'<div class="fst-say">'+(finChar()||'💡 ')+'<span class="tz-bub">'+say+'</span></div>':'')+'<div class="fst-toc"></div>';
   /* 같은 글이면 다시 안 그립니다 — 그려도 아래 관찰자가 또 부르므로, 안 그러면 끝없이 돕니다 */
   var tocN=pane.querySelectorAll('.card > .card-hd .card-title, .sec-hd .sec-title, .pr-section-title').length;
@@ -4059,13 +4136,13 @@ var FFP_GROUPS=[
   {key:'pinc', lead:'한 달에 들어오는 돈 — 본인 · 배우자 · 그 밖. 모르는 칸은 비워 두세요(0 은 「없다」 입니다).',
     ids:['s_job','s_jobg','s_gross','s_biz_rev','s_biz_cost','s_self','s_yellow','s_spouse','s_passive','s_other'], uses:['dashboard','cashflow','consult']},
   {key:'pexp', lead:'매달 꼭 나가는 돈 — 줄이기 어려운 돈입니다. 대출 상환은 「대출 · 집」 에서 적습니다.',
-    ids:['s_housing','s_insurance','s_telecom','s_transport','s_medical','s_edu','s_support'], uses:['cashflow','factcheck','edufund']},
+    ids:['s_fixed_sum','s_housing','s_insurance','s_telecom','s_transport','s_medical','s_edu','s_support'], uses:['cashflow','factcheck','edufund']},
   {key:'plife', lead:'매달 고르는 돈 — 옮길 수 있는 돈은 여기서 나옵니다. 식비는 꼭 나가는 돈으로 셉니다.',
-    ids:['s_food','s_dining','s_shopping','s_travel','s_choice_etc'], uses:['cashflow','dashboard']},
+    ids:['s_choice_sum','s_food','s_dining','s_shopping','s_travel','s_choice_etc'], uses:['cashflow','dashboard']},
   {key:'ploan', lead:'사는 곳과 갚는 돈 — 대출을 한 건씩 적으면 잔액 · 월 상환이 위 칸에 저절로 채워집니다.',
     ids:['r_house_type','r_house_val','r_house_year','r_jeonse','r_monthly_rent','s_realty','#loans','r_mortgage','r_mortgage_rate','s_debt','s_loan','r_region','r_buy_plan','r_target_val'], uses:['realestate','factcheck']},
   {key:'passet', lead:'모으는 돈 · 노후 · 남길 것 — 투자 성향은 맞는 상품을 고르는 데 씁니다.',
-    ids:['#inf','s_itype','s_emerg','s_emerg_acc','s_pension','s_irp','s_isa','s_taxfree','s_general','s_target','s_ret','s_nps','s_retire_pen','s_pen_now','s_pen_acc','s_severance','s_sev_years','inh_total','inh_gift','inh_cash','inh_gift_to','inh_memo','#rest'],
+    ids:['#inf','s_itype','s_save_sum','s_emerg','s_emerg_acc','s_pension','s_irp','s_isa','s_taxfree','s_general','s_target','s_ret','s_nps','s_retire_pen','s_pen_now','s_pen_acc','s_severance','s_sev_years','inh_total','inh_gift','inh_cash','inh_gift_to','inh_memo','#rest'],
     uses:['pension','invest','consult','inherit']}];
 var FFP_LOAN_KINDS=['주택담보','전세','신용','자동차','기타'];
 function ffpGroup(k){ for(var i=0;i<FFP_GROUPS.length;i++) if(FFP_GROUPS[i].key===k) return FFP_GROUPS[i]; return null; }
@@ -4079,7 +4156,11 @@ function ffpBuild(){
   if(document.querySelector('.ffp-grid .sf')) return;
   var sb=document.querySelector('.sidebar'); if(!sb) return;
   var made={ ffp_sp_age:ffpField('ffp_sp_age','배우자 나이','예: 33','number','없으면 비워 두세요'),
-             ffp_kids:ffpField('ffp_kids','자녀 나이 (쉼표로)','예: 8, 5','','적으면 자녀 수 · 막내 나이가 채워집니다') };
+             ffp_kids:ffpField('ffp_kids','자녀 나이 (쉼표로)','예: 8, 5','','적으면 자녀 수 · 막내 나이가 채워집니다'),
+             /* 판 X826 — 6문항의 「합계로만」 칸. 나눠 적으면 비워 두세요 */
+             s_fixed_sum:ffpField('s_fixed_sum','꼭 나가는 돈 합계/월(만원)','예: 250','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요'),
+             s_choice_sum:ffpField('s_choice_sum','고르는 돈 합계/월(만원)','예: 100','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요'),
+             s_save_sum:ffpField('s_save_sum','모으는 돈 합계/월(만원)','예: 100','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요') };
   var used={};
   FFP_GROUPS.forEach(function(g){
     var grid=document.querySelector('.ffp-grid[data-ffp="'+g.key+'"]'); if(!grid) return;
@@ -4109,6 +4190,7 @@ function ffpBuild(){
   var fs=document.getElementById('flowSlot'), pane0=document.querySelector('.main .tab-pane'); if(fs&&pane0) pane0.parentNode.insertBefore(fs,pane0);
   document.body.classList.add('ffp-built');
   ['ffp_kids'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ ffpKidsSync(); render(); }); });
+  ['s_fixed_sum','s_choice_sum','s_save_sum'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ render(); }); });   /* 판 X826 */
   var sp=document.getElementById('ffp_sp_age'); if(sp) sp.addEventListener('input',function(){ ffpPaint(); });
   ffpLoanRows();
 }
@@ -4220,16 +4302,16 @@ function ffpFocus(id){
   try{ e.scrollIntoView({block:'center'}); }catch(x){} try{ e.focus(); }catch(x){}
   return true;
 }
-/* 처음 열 때 — 숫자가 모자라면 팩트파인딩 첫 칸(가족)부터 */
-var ffpAuto=false;   /* 빈 계산기라 가족 화면을 저절로 열었나 — 설계사가 손대기 전에 숫자가 들어오면(견본 · 고객 불러오기) 대시보드로 */
+/* 처음 열 때 — 숫자가 모자라면 정보부터(오늘 시장 · 상품 · 판 X826). 사장님 말씀 「처음에는 정보 전달 먼저」 */
+var ffpAuto=false;   /* 빈 계산기라 첫 화면을 저절로 열었나 — 설계사가 손대기 전에 숫자가 들어오면(견본 · 고객 불러오기) 맞춤 정리로 */
 function ffpStart(){
-  try{ if(finMissing().length){ switchTab('pfam',finStepBtn('pfam')); ffpAuto=true; } }catch(e){}
-  ffpPaint();
+  try{ if(finMissing().length){ switchTab('ptoday',finStepBtn('ptoday')); ffpAuto=true; } }catch(e){}
+  ffpPaint(); finStepPaint();
 }
 function ffpAutoLeave(){
   if(!ffpAuto) return; var on=document.querySelector('.tab-pane.on');
-  if(!on||on.id!=='tab-pfam'){ ffpAuto=false; return; }
-  try{ if(!finMissing().length){ ffpAuto=false; switchTab('dashboard',finStepBtn('dashboard')); } }catch(e){}
+  if(!on||on.id!=='tab-ptoday'){ ffpAuto=false; return; }
+  try{ if(!finMissing().length){ ffpAuto=false; switchTab('pmine',finStepBtn('pmine')); } }catch(e){}
 }
 document.addEventListener('input',function(e){ if(e.isTrusted) ffpAuto=false; },true);
 document.addEventListener('pointerdown',function(e){ if(e.isTrusted&&!(e.target&&e.target.closest&&e.target.closest('.fin-sample-btn'))) ffpAuto=false; },true);
@@ -4239,6 +4321,228 @@ document.addEventListener('input',function(){ setTimeout(ffpPaint,0); },true);
 document.addEventListener('change',function(){ setTimeout(ffpPaint,0); },true);
 document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('.report-tab,.ffp-use,.ffp-next,.fin-sample-btn,#flowBar')) setTimeout(ffpPaint,50); });
 window.addEventListener('message',function(){ setTimeout(function(){ ffpKidsSync(); ffpLoanRows(); ffpPaint(); },300); });
+/* ═══ 판 X826 — 정보 먼저 → 질문 여섯 → 맞춤 정리 ═══════════════════════════════════════════════
+   사장님 말씀 (2026-12-12) 「처음부터 고객이 써야만 정보전달이 되니, 답답해, 처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데
+   질문하는것들이 너무 많아.. 주식/부동산대출도 실시간으로 확인하고 연동했는데」
+   ① 오늘 시장 · 상품(ptoday) — 아무것도 안 적어도 섭니다. 금리 · 환율 · 지수 · ETF 시세는 본체와 같은 서버 창구(/api/market)에서
+      <b>화면을 열 때 한 번</b> 받습니다(7번 · 10분 안에 다시 열면 받은 것을 씁니다 · 되풀이 타이머 없음). 못 받으면 숫자를 만들지 않습니다(1번).
+      대출 상품 금리는 공개 실시간 창구가 없어 「상담 기준」 이라 적고, 오늘 금리는 공식 · 비교 사이트로 보냅니다.
+   ② 내 상황 6문항(pquick) — 질문은 FQ_ASK 한 표. 칸은 새로 만들지 않고 <b>원래 칸에 적습니다</b>(계산은 finCore 한 곳 · 5번).
+      나눠 적지 않는 돈(꼭 나가는 · 고르는 · 모으는)은 합계 칸(s_*_sum) 하나씩.
+   ③ 맞춤 정리(pmine) — 우리 집 한 달 · 먼저 고칠 곳(차례대로) · 맞는 대출 상품(reLoanCtx) · 투자 배분과 ETF · 노후.
+   지키는 자: check-fqstart */
+var FQ_API='/api/market';
+var FQ={live:null, at:0, busy:false, err:''};
+var FQ_ASK=[
+  {t:'고객', q:'어떤 분이신가요?', f:[['s_name','이름','예: 홍길동','text'],['s_age','나이','예: 38'],['s_gender','성별'],['s_rage','은퇴하고 싶은 나이','예: 60'],['s_itype','투자 성향']]},
+  {t:'가족', q:'함께 사는 가족은?', f:[['inh_spouse','배우자'],['ffp_sp_age','배우자 나이','없으면 비워 두세요'],['ffp_kids','자녀 나이 (쉼표로)','예: 7, 4','text']]},
+  {t:'소득', q:'들어오는 돈은?', f:[['s_gross','본인 연봉 (세전 · 만원)','예: 7000'],['s_spouse','배우자 월 소득 (만원)','없으면 0'],['s_other','그 밖 월 소득 (만원)','임대 · 부업 · 없으면 0']]},
+  {t:'한 달 쓰는 돈', q:'한 달에 대략 얼마씩?', f:[['s_fixed_sum','꼭 나가는 돈 (만원)','주거 · 식비 · 보험 · 통신 · 교통 · 교육','sum'],['s_choice_sum','고르는 돈 (만원)','외식 · 쇼핑 · 여행','sum'],['s_save_sum','모으는 돈 (만원)','적금 · 연금 · 투자','sum']]},
+  {t:'대출', q:'갚고 있는 대출은?', f:[['r_mortgage','주택담보대출 잔액 (만원)','없으면 0'],['s_debt','그 밖 대출 잔액 (만원)','전세 · 신용 · 차 · 없으면 0'],['s_loan','대출 갚는 돈 / 월 (만원)','없으면 0']]},
+  {t:'집 · 노후', q:'집 계획과 노후는?', f:[['r_house_type','지금 사는 곳'],['r_region','지역'],['r_target_val','사고 싶은 집 값 (만원)','계획 없으면 비워 두세요'],['r_buy_plan','언제쯤'],['s_target','은퇴 뒤 한 달 생활비 (만원)','예: 300'],['s_nps','국민연금 예상 / 월 (만원)','공단 조회액 · 모르면 비워 두세요']]}
+];
+/* 합계 칸이 대신하는 나눠 적는 칸 — 대출 상환(s_loan)은 5번 문항이 따로 묻습니다 */
+var FQ_SUM={ s_fixed_sum:RPT_FIXED.filter(function(id){ return id!=='s_fixed_sum'&&id!=='s_loan'; }),
+             s_choice_sum:RPT_CHOICE.filter(function(id){ return id!=='s_choice_sum'; }),
+             s_save_sum:RPT_SAVE.filter(function(id){ return id!=='s_save_sum'; }) };
+var FQ_SUM_TAB={ s_fixed_sum:'pexp', s_choice_sum:'plife', s_save_sum:'passet' };
+function fqEsc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fqSplit(id){ var L=FQ_SUM[id]||[], t=0, n=0; L.forEach(function(x){ if(finKn(x)){ t+=finNum(x); n++; } }); return {sum:t,n:n}; }
+function fqAnswered(q){ return q.f.some(function(f){ var e=document.getElementById(f[0]); if(!e) return false;
+  if(e.tagName==='SELECT') return f[0]!=='s_itype'&&f[0]!=='r_house_type'&&f[0]!=='r_buy_plan'&&f[0]!=='inh_spouse'&&String(e.value).trim()!=='';
+  return String(e.value).trim()!=='' || (FQ_SUM[f[0]]&&fqSplit(f[0]).n>0); }); }
+function fqTabName(k){ var b=finStepBtn(k), t=b&&b.querySelector('.rt-title'); return t?t.textContent.trim():k; }
+function fqDone(){ var n=0; FQ_ASK.forEach(function(q){ if(fqAnswered(q)) n++; }); return n; }
+/* 원래 칸에 적습니다 — 그 칸의 oninput(render) · 자녀 나이 → 자녀 수 같은 이어짐이 그대로 돕니다 */
+function fqSet(id,v){
+  var e=document.getElementById(id); if(!e||e.readOnly) return;
+  e.value=v;
+  e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}));
+  if(e.tagName==='SELECT') e.dispatchEvent(new Event('input',{bubbles:true}));
+  try{ render(); }catch(x){}
+  setTimeout(fqPaint,0);
+}
+function fqField(f){
+  var id=f[0], e=document.getElementById(id); if(!e) return '';
+  var lbl='<div class="fq-lbl">'+f[1]+'</div>';
+  if(e.tagName==='SELECT'){
+    var ops=[].slice.call(e.options).filter(function(o){ return o.value!==''; });
+    return '<div class="fq-f">'+lbl+'<div class="fq-chips">'+ops.map(function(o){ var on=e.value===o.value;
+      return '<button type="button" class="fq-chip'+(on?' on':'')+'" data-fq-set="'+id+'" data-v="'+fqEsc(o.value)+'">'+fqEsc(o.text.replace(/\s*\(.+\)$/,''))+'</button>'; }).join('')+'</div></div>';
+  }
+  if(FQ_SUM[id]){
+    var sp=fqSplit(id);
+    if(sp.n&&!finKn(id)) return '<div class="fq-f">'+lbl+'<div class="fq-ro">나눠 적은 합계 <b>'+psWon(sp.sum)+'</b> <button type="button" class="fq-lnk" data-fq-tab="'+FQ_SUM_TAB[id]+'">고치기 →</button></div></div>';
+    var warn=sp.n&&finKn(id) ? '<div class="fq-warn">나눠 적은 칸('+psWon(sp.sum)+')도 있어 <b>두 번 셉니다</b> — 하나만 남겨 주세요</div>' : '';
+    return '<div class="fq-f">'+lbl+'<input class="fq-in" type="number" inputmode="numeric" data-fq-in="'+id+'" value="'+fqEsc(e.value)+'" placeholder="'+fqEsc(f[2]||'')+'">'+warn+'</div>';
+  }
+  var lock=e.readOnly ? '<div class="fq-note">「대출 · 집」 목록에서 채운 값입니다</div>' : '';
+  return '<div class="fq-f">'+lbl+'<input class="fq-in" '+(f[3]==='text'?'type="text"':'type="number" inputmode="numeric"')+' data-fq-in="'+id+'" value="'+fqEsc(e.value)+'" placeholder="'+fqEsc(f[2]||'')+'"'+(e.readOnly?' readonly':'')+'>'+lock+'</div>';
+}
+/* ── 서버 창구 — 본체(주식관리 · 경제동향)와 같은 창구 · 같은 공유 토큰(이 기기에 본체가 저장한 것) ── */
+function fqTok(){ try{ return localStorage.getItem('apex_studio_apptoken')||''; }catch(e){ return ''; } }
+function fqGet(qs){
+  var h={'Accept':'application/json'}, t=fqTok(); if(t) h['X-App-Token']=t;
+  return fetch(FQ_API+'?'+qs,{headers:h}).then(function(r){
+    if(r.status===401) throw new Error('공유 토큰이 맞지 않습니다 — 본체 설정 → AI 연결 → 공유 토큰을 확인해 주세요');
+    if(!r.ok) throw new Error('서버 응답 '+r.status);
+    return r.json();
+  });
+}
+function fqCodes(){ var L=[]; MOCK_ASSETS.forEach(function(a){ if(a.type==='core'&&/^\d{6}$/.test(String(a.code||''))) L.push(String(a.code)); }); return L.slice(0,20); }
+function fqLoad(force){
+  if(FQ.busy) return;
+  if(!force&&FQ.at&&Date.now()-FQ.at<600000) return;
+  if(!force){ try{ var c=JSON.parse(sessionStorage.getItem('apex_fq_live')||'null'); if(c&&Date.now()-c.at<600000){ FQ.live=c.live; FQ.at=c.at; FQ.err=''; fqPaint(); return; } }catch(e){} }
+  if(location.protocol==='file:'){ FQ.err='이 화면을 파일로 열어 서버에 닿지 않습니다 — 배포된 주소(앱)에서 열면 받아 옵니다'; FQ.at=Date.now(); fqPaint(); return; }
+  if(document.hidden) return;
+  FQ.busy=true; fqPaint();
+  function soft(p){ return p.then(function(j){ return j; },function(e){ return {ok:false,message:String(e&&e.message||e)}; }); }
+  Promise.all([soft(fqGet('kind=econ')),soft(fqGet('kind=index')),soft(fqGet('kind=quote&codes='+encodeURIComponent(fqCodes().join(','))))]).then(function(R){
+    var live={econ:(R[0].econ||[]).filter(function(x){ return x&&x.value!=null; }), idx:(R[1].indices||[]).filter(function(x){ return x&&x.price!=null; }), q:{}, at:new Date().toISOString()};
+    (R[2].quotes||[]).forEach(function(q){ if(q&&q.code&&q.price!=null) live.q[String(q.code).replace(/^A/,'')]=q; });
+    var any=live.econ.length||live.idx.length||Object.keys(live.q).length;
+    FQ.live=any?live:null;
+    FQ.err=any?'':(R[0].message||R[2].message||'서버가 값을 주지 않았습니다');
+    FQ.at=Date.now(); FQ.busy=false;
+    try{ if(any) sessionStorage.setItem('apex_fq_live',JSON.stringify({at:FQ.at,live:live})); }catch(e){}
+    fqPaint(); try{ render(); }catch(e){}
+  });
+}
+/* ETF 한 줄의 오늘 시세 — 받은 값이 없으면 숫자를 적지 않습니다(옛 화면의 고정 등락률은 지어낸 값이라 내렸습니다 · 1번) */
+function fqQuote(code){ return FQ.live&&FQ.live.q ? FQ.live.q[String(code||'')]||null : null; }
+function fqRateHtml(code){
+  var q=fqQuote(code); if(!q||q.changeRate==null) return '<span class="fq-q0">시세 보기 →</span>';
+  var r=+q.changeRate; return '<b class="'+(r>0?'fq-up':r<0?'fq-dn':'')+'">'+(r>0?'+':'')+r.toFixed(2)+'%</b>';
+}
+function fqTime(iso){ try{ var d=new Date(iso); return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
+function fqSayToday(){
+  var L=FQ.live, b=L&&L.econ.filter(function(x){ return x.id==='base_rate'; })[0];
+  if(b) return '한국은행 기준금리 <b>'+b.value+'%</b> · 오늘 받은 값이에요 — 고객 이야기 전에 시장부터';
+  return FQ.busy?'시장 값을 받아 오는 중이에요':'금리 · 시세 · 대출 상품 — 고객 이야기 전에 시장부터';
+}
+function fqToday(){
+  var L=FQ.live, h='';
+  h+='<div class="fq-cta fq-top"><div><b>시장 이야기 다음은 고객 이야기 — 6가지만 묻습니다</b><span>나이 · 가족 · 소득 · 쓰는 돈 · 대출 · 집</span></div><button type="button" class="ffp-next" data-fq-tab="pquick">내 상황 6문항 →</button></div>';
+  h+='<div class="fq-sec"><div class="fq-h"><h3>오늘 시장</h3><span class="fq-src">'+(L?fqTime(L.at)+' 받음 · 한국은행 ECOS · 증권 시세':'')+'</span>'+
+     '<button type="button" class="fq-lnk" data-fq-reload="1">'+(FQ.busy?'받는 중…':'새로 받기')+'</button></div>';
+  if(L&&(L.econ.length||L.idx.length)){
+    h+='<div class="fq-tiles">'+L.econ.map(function(x){ var d=x.diff;
+      return '<div class="fq-tile"><div class="fq-tk">'+fqEsc(x.name)+'</div><div class="fq-tv">'+(+x.value).toLocaleString()+'<small>'+fqEsc(x.unit)+'</small></div>'+
+        '<div class="fq-td">'+(d!=null&&d!==0?'<span class="'+(d>0?'fq-up':'fq-dn')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span> ':'')+fqEsc(x.time||'')+'</div>'+(x.hint?'<div class="fq-th">'+fqEsc(x.hint)+'</div>':'')+'</div>'; }).join('')+
+      L.idx.map(function(x){ var r=x.changeRate;
+      return '<div class="fq-tile"><div class="fq-tk">'+fqEsc(x.name)+'</div><div class="fq-tv">'+(+x.price).toLocaleString()+'</div><div class="fq-td">'+(r!=null?'<span class="'+(r>0?'fq-up':r<0?'fq-dn':'')+'">'+(r>0?'+':'')+r+'%</span>':'')+'</div></div>'; }).join('')+'</div>';
+  } else {
+    h+='<p class="fq-unk">'+(FQ.busy?'받아 오는 중입니다…':'실시간 값을 못 받아 왔습니다'+(FQ.err?' — '+fqEsc(FQ.err):'')+'. 아무 숫자도 만들지 않습니다.')+'</p>';
+  }
+  h+='</div>';
+  /* 대출 상품 — 표는 reLoanProducts 한 곳 */
+  var P=reLoanProducts(null,70), cd=L&&L.econ.filter(function(x){ return x.id==='cd91'; })[0], kt=L&&L.econ.filter(function(x){ return x.id==='ktb3'; })[0];
+  h+='<div class="fq-sec"><div class="fq-h"><h3>주택 · 전세 대출 상품 6가지</h3><span class="fq-src">요건 · 공식 사이트 — 대상 여부와 금리는 금융기관 심사에 따릅니다</span></div>'+
+    ((cd||kt)?'<p class="fq-p">오늘 기준: '+(cd?'변동금리가 따라가는 <b>CD 91일 '+cd.value+'%</b>':'')+(cd&&kt?' · ':'')+(kt?'고정금리 방향을 보는 <b>국고채 3년 '+kt.value+'%</b>':'')+'</p>':'')+
+    '<div class="fq-list">'+P.map(function(p){
+      return '<a class="fq-li" href="'+fqEsc(p.url)+'" target="_blank" rel="noopener"><span class="fq-ln"><b>'+fqEsc(p.name)+'</b><small>'+fqEsc(p.cond)+' · '+fqEsc(p.source)+'</small></span>'+
+        '<span class="fq-lv">'+(p.name==='은행 주택담보대출'?'<span class="fq-q0">은행별 금리 비교 →</span>':'<b>'+p.rate+'%</b><small>상담 기준</small>')+'</span></a>'; }).join('')+'</div>'+
+    '<p class="fq-p fq-mute">「상담 기준」 금리는 이 화면에 적어 둔 값입니다 — 오늘 금리는 줄을 눌러 공식 · 비교 사이트에서 확인합니다.</p></div>';
+  /* 코어 ETF — 성향별 추천은 투자 포트폴리오와 같은 표(RISK_PROFILES · MOCK_ASSETS). 지금 성향 추천을 위로, 나머지는 접어 둡니다 */
+  var rk=(RISK_PROFILES[finVal('s_itype','중립형')]||{}).coreRec||[];
+  var cores=MOCK_ASSETS.filter(function(a){ return a.type==='core'; }).sort(function(a,b){ var x=rk.indexOf(a.name), y=rk.indexOf(b.name); return (x<0?99:x)-(y<0?99:y); });
+  function etfRow(a){ var q=fqQuote(a.code);
+    return '<button type="button" class="fq-li" data-fq-stock="'+fqEsc(a.name)+'" data-code="'+fqEsc(a.code)+'" data-mk="'+fqEsc(a.market)+'"><span class="fq-ln"><b>'+fqEsc(a.name)+(rk.indexOf(a.name)>=0?' <span class="badge blue">'+fqEsc(finVal('s_itype','중립형'))+' 추천</span>':'')+'</b><small>'+fqEsc(a.desc)+'</small></span>'+
+      '<span class="fq-lv">'+(q?'<b>'+(+q.price).toLocaleString()+'원</b>':'')+fqRateHtml(a.code)+'</span></button>'; }
+  h+='<div class="fq-sec"><div class="fq-h"><h3>코어 ETF 오늘 시세</h3><span class="fq-src">누르면 네이버 증권 · 투자는 원금 손실이 날 수 있습니다</span></div><div class="fq-list">'+
+    cores.slice(0,5).map(etfRow).join('')+'</div>'+(cores.length>5?'<details class="fq-more"><summary>나머지 '+(cores.length-5)+'개 더 보기</summary><div class="fq-list">'+cores.slice(5).map(etfRow).join('')+'</div></details>':'')+'</div>';
+  h+='<div class="fq-cta"><div><b>이 고객에게 맞춰 볼까요?</b><span>6가지만 물어보면 고칠 곳과 맞는 상품을 골라 드립니다</span></div><button type="button" class="ffp-next" data-fq-tab="pquick">내 상황 6문항 →</button></div>';
+  return h;
+}
+function fqQuick(){
+  return '<div class="fq-qs">'+FQ_ASK.map(function(q,i){ var done=fqAnswered(q);
+    return '<div class="fq-q'+(done?' done':'')+'"><div class="fq-qh"><span class="fq-n">'+(done?'✓':(i+1))+'</span><b>'+q.q+'</b><em>'+q.t+'</em></div>'+q.f.map(fqField).join('')+'</div>'; }).join('')+'</div>';
+}
+/* 우리 집 한 달 — 숫자는 finCore 한 곳 · 모자라면 만들지 않습니다 */
+function fqMonth(d,miss){
+  var h='<div class="ffp-card"><div class="ffp-ck">우리 집 한 달</div>';
+  if(miss.length) return h+'<p class="ffp-unk">'+miss.join(' · ')+' 문항이 비어 있어 아직 셀 수 없습니다 — 아무 숫자도 만들지 않습니다.</p></div>';
+  return h+'<div class="ffp-row"><span>들어오는 돈</span><b>'+psWon(d.income)+'</b></div><div class="ffp-row"><span>꼭 나가는 돈</span><b>'+psWon(d.fixed)+'</b></div>'+
+    '<div class="ffp-row"><span>고르는 돈</span><b>'+psWon(d.choice)+'</b></div><div class="ffp-row"><span>모으는 돈</span><b>'+psWon(d.saving)+'</b></div>'+
+    '<div class="ffp-row ffp-tot"><span>'+(d.surplus>=0?'남는 돈':'모자라는 돈')+'</span><b class="'+(d.surplus>=0?'':'ffp-neg')+'">'+psWon(Math.abs(d.surplus))+'</b></div></div>';
+}
+function fqQuickSide(){
+  var d={}, miss=[]; try{ d=finCore(); miss=finMissing(); }catch(e){}
+  return fqMonth(d,miss)+'<button type="button" class="ffp-next" data-fq-tab="pmine">맞춤 정리 보기 →</button>'+
+    '<div class="ffp-card"><div class="ffp-ck">더 정확히 — 나눠 적기</div><div class="fq-chips">'+FFP_GROUPS.map(function(g){ return '<button type="button" class="fq-chip" data-fq-tab="'+g.key+'">'+fqTabName(g.key)+'</button>'; }).join('')+'</div>'+
+    '<p class="ffp-unk" style="margin-top:8px">같은 칸입니다 — 거기서 고치면 여기도 바뀝니다.</p></div>';
+}
+/* 먼저 고칠 곳 — 차례대로. 문턱은 FIN_RULE 한 곳 · 모르는 것은 「모름」 으로 말합니다 */
+function fqFixes(d){
+  var L=[];
+  if(d.surplus<0) L.push({t:'매달 <b class="fq-neg">'+psWon(-d.surplus)+'</b>이 모자라요',s:'고르는 돈 '+psWon(d.choice)+'부터 줄일 곳을 고객과 같이 찾습니다',go:'cashflow'});
+  var E=finEmerg();
+  if(E.known&&E.months!=null&&E.months<FIN_RULE.emergOk) L.push({t:'비상금이 꼭 나가는 돈 <b>'+E.months+'개월</b>치예요',s:'APEX 상담 원칙은 '+FIN_RULE.emergOk+'개월치 — '+psWon(Math.max(E.need-E.acc,0))+' 더 모으면 됩니다',go:'factcheck'});
+  if(!E.known) L.push({t:'쌓인 비상금을 아직 몰라요',s:'「저축 · 연금 · 자산」 에 적으면 몇 달 버티는지 셉니다',go:'passet',ask:1});
+  if(finKn('s_loan')&&d.income>0){ var r=Math.round(finNum('s_loan')/d.income*100); if(r>FIN_RULE.dsrOk) L.push({t:'소득의 <b>'+r+'%</b>가 대출 갚는 데 나가요',s:'금리 · 기간 · 대환을 부동산·대출에서 봅니다',go:'realestate'}); }
+  if(finKn('s_target')){ if(d.pensionGap>0) L.push({t:'은퇴 뒤 매달 <b class="fq-neg">'+psWon(d.pensionGap)+'</b>이 비어요',s:'목표 '+psWon(d.target)+' 중 지금 준비된 것 '+psWon(d.totalPension)+(finKn('s_nps')?'':' — 국민연금 예상을 아직 몰라 빼고 셌습니다(적으면 줄어듭니다)'),go:'pension'}); }
+  else L.push({t:'은퇴 뒤 생활비 목표를 아직 몰라요',s:'6문항 6번에 적으면 노후에 비는 돈을 셉니다',go:'pquick',ask:1});
+  if(d.income>0&&d.fixedRatio>FIN_RULE.essHigh) L.push({t:'꼭 나가는 돈이 소득의 <b>'+Math.round(d.fixedRatio)+'%</b>예요',s:'보험 · 통신 · 주거 중 줄일 수 있는 곳을 봅니다',go:'factcheck'});
+  if(d.income>0&&d.saveRatio<FIN_RULE.saveMid) L.push({t:'모으는 돈이 소득의 <b>'+Math.round(d.saveRatio)+'%</b>예요',s:'남는 돈 안에서 나눌 자리를 정합니다',go:'consult'});
+  L.sort(function(a,b){ return (a.ask?1:0)-(b.ask?1:0); });
+  return L;
+}
+function fqMine(){
+  var d={}, miss=[]; try{ d=finCore(); miss=finMissing(); }catch(e){}
+  var h='';
+  if(miss.length){
+    return '<div class="fq-sec"><p class="fq-unk">'+miss.join(' · ')+' 문항이 비어 있어 아직 맞춰 드릴 수 없습니다 — 아무 숫자도 만들지 않습니다.</p>'+
+      '<button type="button" class="ffp-next" data-fq-tab="pquick">내 상황 6문항 채우기 →</button></div>';
+  }
+  h+='<div class="fq-two"><div class="fq-sec"><div class="fq-h"><h3>'+fqEsc(d.name)+'님 집 한 달</h3></div>'+fqMonth(d,miss).replace('<div class="ffp-ck">우리 집 한 달</div>','')+'</div>';
+  var F=fqFixes(d);
+  h+='<div class="fq-sec"><div class="fq-h"><h3>먼저 고칠 곳 — 이 차례로</h3></div>'+(F.length?'<ol class="fq-ol">'+F.slice(0,5).map(function(x){
+      return '<li><button type="button" class="fq-fix" data-fq-tab="'+x.go+'"><span>'+x.t+'</span><small>'+x.s+'</small><em>'+fqTabName(x.go)+' →</em></button></li>'; }).join('')+'</ol>':
+      '<p class="fq-p">급한 곳이 없습니다 — 남는 돈 '+psWon(d.surplus)+'을 나눌 자리부터 정합니다. <button type="button" class="fq-lnk" data-fq-tab="consult">투자 컨설팅 →</button></p>')+'</div></div>';
+  /* 맞는 대출 상품 */
+  var K=reLoanCtx();
+  h+='<div class="fq-sec"><div class="fq-h"><h3>맞는 대출 상품</h3><span class="fq-src">대상 여부 · 금리는 금융기관 심사에 따릅니다</span><button type="button" class="fq-lnk" data-fq-tab="realestate">부동산·대출 자세히 →</button></div>';
+  if(!K.buying&&!(d.mort>0)) h+='<p class="fq-p">사고 싶은 집 값을 적으면(6번 문항) 그 집에 맞는 상품을 골라 드립니다. 지금은 집 계획이 비어 있어요.</p>';
+  else {
+    if(K.buying) h+='<p class="fq-p">사고 싶은 집 '+psWon(K.targetVal)+(K.buyYr?' → '+K.buyYr+'년 뒤 예상 '+psWon(K.futureTarget)+' (지역 상승률 '+K.growth+'% 가정)':'')+' · 은행 몫 최대 <b>'+psWon(K.bankLimit)+'</b> (LTV '+K.ltvWhat+' · DSR 40%'+(K.nowPay?' — 지금 갚는 대출 월 '+psWon(K.nowPay)+' 포함':'')+')</p>';
+    h+='<div class="fq-list">'+K.products.map(function(p){
+      return '<a class="fq-li fq-'+p.tone+'" href="'+fqEsc(p.url)+'" target="_blank" rel="noopener"><span class="fq-ln"><b>'+fqEsc(p.name)+' <span class="badge '+p.tone+'">'+p.badge+'</span></b><small>'+fqEsc(p.why||p.cond)+'</small></span>'+
+        '<span class="fq-lv">'+(p.rank<2&&K.buying?'<b>'+psWon(p.loanAmt)+'</b><small>월 '+psWon(p.pay)+' · '+p.rate+'% 상담 기준</small>':'')+'</span></a>'; }).join('')+'</div>';
+  }
+  h+='</div>';
+  /* 투자 — 성향별 배분 · 코어 ETF(투자 포트폴리오와 같은 표) */
+  var P=RISK_PROFILES[d.riskType]||RISK_PROFILES['중립형'], mon=d.saving>0?d.saving:0;
+  h+='<div class="fq-sec"><div class="fq-h"><h3>투자 — 「'+fqEsc(d.riskType)+'」 에 맞는 배분 · ETF</h3><span class="fq-src">투자는 원금 손실이 날 수 있습니다</span><button type="button" class="fq-lnk" data-fq-tab="invest">투자 포트폴리오 →</button></div>'+
+    '<p class="fq-p">'+(mon?'매달 모으는 '+psWon(mon)+' 중 투자에 쓰는 몫을 ':'투자에 쓰는 돈을 ')+'코어 <b>'+P.core+'%</b> · 위성 <b>'+P.sat+'%</b>로 나눕니다. '+fqEsc(P.whyCore)+'</p><div class="fq-list">'+
+    P.coreRec.map(function(nm){ var a=MOCK_ASSETS.filter(function(x){ return x.name===nm; })[0]; if(!a) return ''; var q=fqQuote(a.code);
+      return '<button type="button" class="fq-li" data-fq-stock="'+fqEsc(a.name)+'" data-code="'+fqEsc(a.code)+'" data-mk="'+fqEsc(a.market)+'"><span class="fq-ln"><b>'+fqEsc(a.name)+'</b><small>'+fqEsc(a.desc)+' · '+a.account.join(' · ')+'</small></span><span class="fq-lv">'+(q?'<b>'+(+q.price).toLocaleString()+'원</b>':'')+fqRateHtml(a.code)+'</span></button>'; }).join('')+'</div></div>';
+  /* 노후 */
+  h+='<div class="fq-sec"><div class="fq-h"><h3>노후</h3><button type="button" class="fq-lnk" data-fq-tab="pension">연금 시뮬레이션 →</button></div>'+
+    (finKn('s_target')?'<p class="fq-p">은퇴('+d.rage+'세) 뒤 목표 '+psWon(d.target)+' / 월 · 지금 준비된 것 '+psWon(d.totalPension)+(finKn('s_nps')?'':' (국민연금 예상 모름 — 빼고 셈)')+(d.pensionGap>0?' → <b class="fq-neg">'+psWon(d.pensionGap)+'</b>이 비어요. 연금 시뮬레이션에서 같은 돈으로 받는 연금을 상품끼리 견줍니다.':' → 다 채워요.')+'</p>':
+      '<p class="fq-p">은퇴 뒤 한 달 생활비(6번 문항)를 적으면 비는 돈을 셉니다.</p>')+'</div>';
+  return h;
+}
+function fqPaint(){
+  var cur=document.querySelector('.tab-pane.on'); if(cur&&cur.id==='tab-invest') fqLoad(false);   /* 투자 포트폴리오의 ETF 시세도 같은 한 번 */
+  var on=document.querySelector('.tab-pane.fq-pane.on'); if(!on) return;
+  var key=on.id.replace('tab-',''), box=on.querySelector('[data-fq]'); if(!box) return;
+  if(key==='ptoday'||key==='pmine') fqLoad(false);
+  var act=document.activeElement, keep=act&&act.getAttribute&&act.getAttribute('data-fq-in'), pos=keep?act.selectionStart:null;
+  var html=key==='ptoday'?fqToday():key==='pquick'?fqQuick():fqMine();
+  if(box._h!==html){ box._h=html; box.innerHTML=html;
+    if(keep){ var n=box.querySelector('[data-fq-in="'+keep+'"]'); if(n){ n.focus(); try{ if(pos!=null) n.setSelectionRange(pos,pos); }catch(e){} } } }
+  var side=on.querySelector('[data-fq-side]'); if(side){ var sh=fqQuickSide(); if(side._h!==sh){ side._h=sh; side.innerHTML=sh; } }
+}
+document.addEventListener('input',function(e){ var t=e.target, id=t&&t.getAttribute&&t.getAttribute('data-fq-in'); if(id) fqSet(id,t.value); else setTimeout(fqPaint,0); },true);
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('[data-fq-set],[data-fq-tab],[data-fq-reload],[data-fq-stock]'); if(!t) return;
+  if(t.hasAttribute('data-fq-set')){ fqSet(t.getAttribute('data-fq-set'),t.getAttribute('data-v')); return; }
+  if(t.hasAttribute('data-fq-reload')){ fqLoad(true); return; }
+  if(t.hasAttribute('data-fq-stock')){ try{ openNaverStock(t.getAttribute('data-fq-stock'),t.getAttribute('data-code'),t.getAttribute('data-mk'),e); }catch(x){} return; }
+  var k=t.getAttribute('data-fq-tab'), b=finStepBtn(k); if(b){ b.click(); try{ window.scrollTo(0,0); }catch(x){} }
+});
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(fqPaint,0); });
 function finStepsInit(){ try{ ffpBuild(); }catch(e){ console.error('팩트파인딩 칸 옮기기', e); } finStepsBuild(); finStepPaint();
   var ig=document.querySelector('.input-guide'); if(ig&&!ig.querySelector('.tz-char')){ var w=document.createElement('div'); w.innerHTML=finChar(); if(w.firstChild){ var t=document.createElement('div'); while(ig.firstChild) t.appendChild(ig.firstChild); ig.appendChild(w.firstChild); ig.appendChild(t); } } }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
@@ -4276,6 +4580,7 @@ function toggleDetail(btn, selector, ev){
 /* ═══════════════════════════════════════════
    투자 데이터
 ═══════════════════════════════════════════ */
+/* 판 X826 — rate · up 은 옛 화면이 「오늘 등락률」 처럼 찍던 고정값입니다(지어낸 숫자 · 1번). 화면은 이제 fqRateHtml(받은 시세 · 없으면 「시세 보기」)만 씁니다 */
 const MOCK_ASSETS = [
   // ══ CORE ETF ══
   {
@@ -4942,6 +5247,9 @@ function render() {
       {label:'외식',val:dining,color:'#F43F5E'},
       {label:'쇼핑',val:shopping,color:'var(--pb-gold)'},
       {label:'여행',val:travel,color:'var(--pb-posF)'},
+      {label:'그 밖 고르는 돈',val:cetc,color:'var(--pb-sub)'},   /* 판 X826 — 빠져 있어 도넛 합계가 「월 지출 합계」 보다 작았습니다 */
+      {label:'꼭 나가는 돈(합계로)',val:n('fixed_sum'),color:'var(--pb-navy)'},
+      {label:'고르는 돈(합계로)',val:n('choice_sum'),color:'var(--pb-gold)'},
     ];
     const expRk = finRank(expSegs);
     const expTotal = expRk.reduce((a,b)=>a+b.val,0);
@@ -4967,6 +5275,7 @@ function render() {
       {label:'ISA',val:isa,color:'var(--pb-pos)'},
       {label:'달러/변액',val:taxfree,color:'#8A5A12'},
       {label:'일반투자',val:general,color:'var(--pb-neg)'},
+      {label:'모으는 돈(합계로)',val:n('save_sum'),color:'var(--pb-navy)'},   /* 판 X826 */
     ];
     const savRk = finRank(savSegs);
     const savTotal = savRk.reduce((a,b)=>a+b.val,0);
@@ -5239,7 +5548,7 @@ function renderInvestTab() {
               <div style="font-size:var(--t6,13px);color:var(--g5)">${a.market} · ${a.code} · 수수료 ${a.expense}</div>
             </div>
             <div style="text-align:right;flex-shrink:0;margin-left:10px">
-              <div style="font-size:var(--t6,13px);font-weight:700;color:${a.up?'var(--red)':'var(--blue)'}">${a.rate}</div>
+              <div style="font-size:var(--t6,13px);font-weight:700">${fqRateHtml(a.code)}</div>
               <div style="font-size:var(--t6,13px);color:var(--g5)">${a.tag}</div>
             </div>
           </div>
@@ -5277,7 +5586,7 @@ function renderInvestTab() {
             </div>
             <div style="font-size:var(--t6,13px);font-weight:800;color:var(--g9)">${a.name}</div>
             <div style="font-size:var(--t6,13px);color:var(--g5);margin-bottom:5px">${a.market} · ${a.tag}</div>
-            <div style="font-size:var(--t6,13px);font-weight:700;color:${a.up?'var(--red)':'var(--blue)'};margin-bottom:5px">${a.rate}</div>
+            <div style="font-size:var(--t6,13px);font-weight:700;margin-bottom:5px">${fqRateHtml(a.code)}</div>
             <div style="font-size:var(--t6,13px);color:var(--g6);line-height:1.5">${a.desc}</div>
             <div class="det2" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--g2)">
               <div style="font-size:var(--t6,13px);font-weight:700;color:var(--g8);margin-bottom:3px">왜 이 종목인가?</div>
@@ -8381,8 +8690,71 @@ const LOAN_RATES = {
   청약저축담보: { min: 2.5, max: 3.5, desc: '청약 납입금 담보', ltv: 100 },
 };
 
+/* ═══ 판 X826 — 집 · 대출 한도와 상품 판정을 <b>한 곳</b>에서 (부동산·대출 화면 · 맞춤 정리 · 오늘 시장 · 상품이 같이 읽습니다 · 5번) ═══
+   예시 고객(전세 · 2~3년 안에 6억 집)을 돌려 보니 세 가지가 틀렸습니다.
+   ① 「LTV 한도 0 · 실질 가능액 0」 바로 아래 상품마다 「가능액 4억 6,566만」 — 한도는 지금 집(빈칸)으로, 상품은 살 집으로 쟀습니다.
+      → 살 집이 있으면 LTV 를 <b>살 집</b>으로 잽니다(그 집이 담보입니다). 없으면 지금 집.
+   ② 디딤돌 · 보금자리 · 버팀목이 「맞는 상품」 — 소득 · 자산 요건을 아무도 안 봤습니다.
+      → 요건 숫자는 바뀌므로 여기 적지 않고(2번), 「조건 확인 — 소득 · 자산 요건」 으로 남깁니다. 맞나는 공식 사이트와 금융기관 심사가 답합니다.
+   ③ 버팀목(전세자금)이 집을 사려는 고객에게 「맞는 상품」 → 「다른 용도 — 전세자금용」 으로 아래로. */
+var RE_GROWTH={ '서울':4.5, '경기':3.5, '인천':3.0, '세종':3.2, '부산':2.4, '대구':2.0, '광주':2.1, '대전':2.3, '지방':1.8 };   /* 상담용 시나리오 상승률(화면에 그렇게 적습니다) */
+function reMpay(principal, annual, years){
+  var rr=(annual/100)/12, nn=years*12;
+  if(principal<=0) return 0;
+  if(rr===0) return Math.round(principal/nn);
+  return Math.round(principal*rr/(1-Math.pow(1+rr,-nn)));
+}
+/* 상품 표 — 금리는 상담 기준값입니다(오늘 금리는 각 링크에서) */
+function reLoanProducts(mtgRate, ltvLimit){
+  return [
+    {name:'은행 주택담보대출',rate:mtgRate,ltv:ltvLimit,max:999999,cond:'소득·신용·담보·KB시세 중심',fit:'금리비교/대환',url:'https://portal.kfb.or.kr/compare/loan_search.php',url2:'https://loan.pay.naver.com/n/mortgage',source:'은행연합회/네이버페이 금리비교',detail:'은행 주택담보대출은 고객의 신용점수, 소득증빙, 담보가치, 기존 부채, 상환방식에 따라 금리와 한도가 달라집니다. 상담 시에는 ① 변동/혼합/고정금리 ② 중도상환수수료 ③ 대환 시 총이자 절감액 ④ DSR 여유분 순서로 비교합니다.'},
+    {name:'보금자리론',rate:4.0,ltv:70,max:36000,cond:'6억 이하·소득요건·무주택/1주택',fit:'고정금리 안정',url:'https://www.hf.go.kr/ko/sub01/sub01_01_01.do',source:'한국주택금융공사',detail:'장기 고정금리 성격이 강해 금리상승 리스크를 줄이고 싶은 고객에게 우선 검토합니다. 주택가격, 소득, 보유주택 수, CB점수, LTV/DTI 조건을 함께 확인해야 합니다.'},
+    {name:'디딤돌대출',rate:3.0,ltv:70,max:32000,cond:'무주택·소득/자산 요건',fit:'실수요 첫 주택',url:'https://www.hf.go.kr/ko/sub01/sub01_02_01.do',url2:'https://enhuf.molit.go.kr/',source:'한국주택금융공사/기금e든든',detail:'무주택 실수요자의 내 집 마련용 정책대출입니다. 생애최초, 신혼, 2자녀 이상 등 우대 조건에 따라 한도가 달라질 수 있어 고객의 가족·소득·자산 조건을 먼저 필터링합니다.'},
+    {name:'버팀목 전세자금대출',rate:3.2,ltv:80,max:25000,cond:'무주택·임차보증금·소득/자산 요건',fit:'매수 전 유동성 방어',url:'https://www.khug.or.kr/khmb/m/hg/lg/fp05020101_01.jsp',url2:'https://enhuf.molit.go.kr/',source:'HUG/주택도시기금',detail:'매수 전 현금흐름을 방어하거나 전세 거주를 유지할 때 확인합니다. 전세금액의 일정 비율, 지역별 보증금, 소득·순자산 요건, 보증기관 심사가 핵심입니다.'},
+    {name:'청년전용 버팀목 전세대출',rate:2.5,ltv:80,max:15000,cond:'만 19~34세·무주택·소득/자산 요건',fit:'청년 주거비 절감',url:'https://www.myhome.go.kr/hws/portal/cont/selectYouthPolicyYouthOnlyCrutchLoanView.do',url2:'https://enhuf.molit.go.kr/',source:'마이홈/주택도시기금',detail:'만 19세 이상 34세 이하 무주택 청년에게 적합합니다. 고객이 청년·독립·결혼 전 단계라면 월세 절감과 저축여력 확보 관점에서 먼저 검토합니다.'},
+    {name:'신생아특례대출',rate:2.6,ltv:70,max:40000,cond:'2년 내 출산·소득/자산·주택요건',fit:'출산가구 최우선',url:'https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseStepStoneLoneView.do',url2:'https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseCrutchLoneView.do',source:'마이홈/주택도시기금',detail:'출산가구라면 구입자금과 전세자금을 모두 확인합니다. 구입자금은 LTV/DTI, 전세자금은 임차보증금의 일정 비율과 최대한도를 따로 보며, 맞벌이 소득요건까지 확인해야 합니다.'}
+  ];
+}
+function reLoanCtx(){
+  function v(id,d){ var e=document.getElementById(id); return e&&e.value!==''?e.value:d; }
+  var K={};
+  var C=finCore(); K.netIncome=C.income; K.yearIncome=C.gross+(C.income-C.monthlyGross)*12;   /* 연 소득 — 연봉 그대로 + 매달 소득 × 12 (833×12 로 어림하지 않습니다) */
+  K.houseType=v('r_house_type','자가(1주택)'); K.isMulti=K.houseType.indexOf('다주택')>=0; K.isOwner=K.houseType.indexOf('자가')>=0;
+  K.houseVal=parseFloat(v('r_house_val',0))||0; K.targetVal=parseFloat(v('r_target_val',0))||0;
+  K.mtgRate=parseFloat(v('r_mortgage_rate',3.8))||3.8; K.region=v('r_region','서울'); K.buyPlan=v('r_buy_plan','5년 이내');
+  K.growth=RE_GROWTH[K.region]||2.0;
+  K.ltvLimit=K.isMulti?40:(K.region==='서울'?60:70);
+  K.buyYr=K.buyPlan==='1년 이내'?1:K.buyPlan==='2~3년'?3:K.buyPlan==='5년 이내'?5:K.buyPlan==='10년 이내'?10:0;
+  K.futureTarget=K.buyYr?Math.round(K.targetVal*Math.pow(1+K.growth/100,K.buyYr)):K.targetVal;
+  K.needLoan=Math.round(K.futureTarget*0.70);
+  K.buying=K.targetVal>0;
+  K.ltvBase=K.buying?K.futureTarget:K.houseVal; K.ltvWhat=K.buying?'살 집 기준':'지금 집 기준';
+  K.ltvLoanLimit=Math.round(K.ltvBase*K.ltvLimit/100);
+  K.nowPay=finKn('s_loan')?finNum('s_loan'):0;   /* 지금 갚는 대출 — DSR 은 모든 대출을 셉니다. 집을 사며 갚을 대출이 있으면 그만큼 여유가 생깁니다(화면에 적습니다) */
+  K.dsrLimit=Math.max(Math.round(K.netIncome*0.40)-K.nowPay,0);
+  var rr=(K.mtgRate/100)/12, nn=360;
+  K.dsrMaxLoan=rr===0?K.dsrLimit*nn:Math.round(K.dsrLimit*(1-Math.pow(1+rr,-nn))/rr);
+  K.bankLimit=Math.min(K.ltvLoanLimit,K.dsrMaxLoan);
+  K.products=reLoanProducts(K.mtgRate,K.ltvLimit).map(function(p,i){
+    p.ord=i; p.fitNo=ffpLoanFit(p.name,K.isOwner,K.isMulti); p.sure=ffpLoanSure(p.name);
+    p.loanAmt=Math.min(K.needLoan, Math.round(K.futureTarget*p.ltv/100), p.max);
+    p.pay=reMpay(p.loanAmt,p.rate,30); p.dsr=K.netIncome>0?Math.round((p.pay+K.nowPay)/K.netIncome*100):0;
+    p.other=/전세/.test(p.name)&&K.buying ? '전세자금용 — 집을 사는 데는 쓰지 않습니다' : '';
+    p.need=/소득/.test(p.name==='은행 주택담보대출'?'':p.cond) ? '소득 · 자산 요건 확인'+(K.yearIncome>0?' (가구 소득 세전 연 '+psWon(K.yearIncome)+'으로 공식 사이트에서)':'') : '';
+    p.short=K.targetVal>0&&K.netIncome>0 ? (p.dsr>40?'지금 대출까지 더하면 소득의 '+p.dsr+'% — DSR 40%를 넘습니다':p.loanAmt<Math.min(K.needLoan,p.max)?'필요한 대출 '+psWon(K.needLoan)+'보다 '+psWon(K.needLoan-p.loanAmt)+' 적게 나옵니다 (LTV '+p.ltv+'%)':'') : '';
+    p.ok=!p.fitNo && !p.other && !p.need && !p.short && p.sure && K.targetVal>0 && K.netIncome>0 && p.dsr<=40 && p.loanAmt>=Math.min(K.needLoan,p.max);   /* 희망 주택 · 소득을 모르면 「적합」 이라 하지 않습니다(1번) */
+    p.badge=p.ok?'맞는 상품':p.fitNo?'안 맞음':p.other?'다른 용도':'조건 확인';
+    p.tone=p.ok?'green':(p.fitNo||p.other)?'gray':'orange';
+    p.why=p.fitNo||p.other||p.need||p.short||'';
+    p.rank=p.ok?0:p.fitNo?3:p.other?2:1;
+    return p;
+  });
+  K.products.sort(function(a,b){ return a.rank-b.rank || a.ord-b.ord; });
+  return K;
+}
 function renderRealEstate() {
   if (!$('realestate-content')) return;
+  var K = reLoanCtx();   /* 판 X826 — 한도 · 상품 판정은 한 곳 */
   var name = ($('s_name')||{value:''}).value || '고객';
   var gross = parseFloat(($('s_gross')||{value:0}).value)||0;
   var monthlyGross = Math.round(gross/12);
@@ -8401,16 +8773,10 @@ function renderRealEstate() {
   var holdYears = Math.max(nowYear - houseYear, 0);
   var isMulti = houseType.indexOf('다주택') >= 0;
   var isOwner = houseType.indexOf('자가') >= 0;
-  var rates = { '서울':4.5, '경기':3.5, '인천':3.0, '세종':3.2, '부산':2.4, '대구':2.0, '광주':2.1, '대전':2.3, '지방':1.8 };
-  var growth = rates[region] || 2.0;
+  var growth = K.growth;
   function fmt0(v){ return Math.round(v).toLocaleString(); }
   function fmt1(v){ return (Math.round(v*10)/10).toLocaleString(); }
-  function mpay(principal, annual, years){
-    var rr=(annual/100)/12, nn=years*12;
-    if(principal<=0) return 0;
-    if(rr===0) return Math.round(principal/nn);
-    return Math.round(principal*rr/(1-Math.pow(1+rr,-nn)));
-  }
+  function mpay(principal, annual, years){ return reMpay(principal, annual, years); }
   function row(l,v,c,note){ return '<div class="cmp-row"><div><span class="cmp-lbl">'+l+'</span>'+(note?'<span style="font-size:var(--t6,13px);color:var(--ink-5);margin-left:5px">'+note+'</span>':'')+'</div><span class="cmp-val" style="color:'+(c||'var(--ink-1)')+'">'+v+'</span></div>'; }
   function hb(cls,html){ return '<div class="hb '+cls+'">'+html+'</div>'; }
   function sec(tag,title,body,mb,fold){ return '<div class="card'+finFold(fold)+'" style="margin-bottom:'+(mb||'12')+'px"><div class="card-hd"><div class="card-tag">'+tag+'</div><div class="card-title">'+title+finHint(fold)+'</div></div><div class="card-body">'+body+'</div></div>'; }
@@ -8435,20 +8801,10 @@ function renderRealEstate() {
   var jongbu = Math.round(Math.max(official-jongbuThreshold,0)*0.006);
   var annualHoldingTax = propertyTax + jongbu;
   var transferTax = (isOwner && !isMulti && holdYears>=2) ? 0 : Math.round(capitalGain*0.22);
-  var ltvLimit = isMulti ? 40 : (region==='서울'?60:70);
-  var ltvLoanLimit = Math.round(houseVal*ltvLimit/100);
-  var dsrLimit = Math.round(netIncome*0.40);
-  function maxLoanByDSR(rate, years){
-    var rr=(rate/100)/12, nn=years*12;
-    if(rr===0) return dsrLimit*nn;
-    return Math.round(dsrLimit*(1-Math.pow(1+rr,-nn))/rr);
-  }
+  var ltvLimit = K.ltvLimit, ltvLoanLimit = K.ltvLoanLimit, dsrLimit = K.dsrLimit;
   var currentDsr = netIncome>0 ? Math.round(monthlyPrincipal/netIncome*100) : 0;
-  var dsrMaxLoan = maxLoanByDSR(mtgRate,30);
-  var bankLimit = Math.min(ltvLoanLimit, dsrMaxLoan);
-  var buyYr = buyPlan==='1년 이내'?1:buyPlan==='2~3년'?3:buyPlan==='5년 이내'?5:buyPlan==='10년 이내'?10:0;
-  var futureTarget = buyYr?Math.round(targetVal*Math.pow(1+growth/100,buyYr)):targetVal;
-  var needLoan = Math.round(futureTarget*0.70);
+  var dsrMaxLoan = K.dsrMaxLoan, bankLimit = K.bankLimit;
+  var buyYr = K.buyYr, futureTarget = K.futureTarget, needLoan = K.needLoan;
   var needCash = Math.round(futureTarget*0.30 + futureTarget*acqRate(futureTarget,isMulti)/100 + 1200);
   var needMonthly = mpay(needLoan, mtgRate, 30);
   var needDsr = netIncome>0 ? Math.round(needMonthly/netIncome*100) : 0;
@@ -8470,33 +8826,20 @@ function renderRealEstate() {
     '<div class="mb green"><div class="ml">순자산</div><div class="mv g">'+fmt0(netAsset)+'<small>만</small></div><div class="mu">시세-대출</div></div>'+
     '<div class="mb gold"><div class="ml">월 원리금</div><div class="mv o">'+fmt0(monthlyPrincipal)+'<small>만</small></div><div class="mu">소득대비 '+incomeRatio+'%</div></div>'+
     '<div class="mb '+(score>=60?'green':'red')+'"><div class="ml">은행 진단</div><div class="mv '+(score>=60?'g':'r')+'">'+score+'<small>점</small></div><div class="mu">'+grade+'</div></div></div>'+
-    '<div class="g2"><div>'+row('보유기간',holdYears+'년')+row('추정 취득가',fmt0(assumedBuyPrice)+'만원')+row('상승액',fmt0(capitalGain)+'만원','var(--pos)')+row('월 이자만 납부 시',fmt0(monthlyInterest)+'만원','var(--warn)')+row('월 원리금 30년',fmt0(monthlyPrincipal)+'만원',incomeRatio>40?'var(--neg)':'var(--primary)')+'</div><div>'+row('취득세 추정',fmt0(acqTax)+'만원','var(--neg)',isMulti?'다주택 중과 가능':'1주택 일반')+row('연 보유세 추정',fmt0(annualHoldingTax)+'만원','var(--warn)','재산세+종부세')+row('양도세 추정',fmt0(transferTax)+'만원',transferTax?'var(--neg)':'var(--pos)',transferTax?'비과세 요건 점검':'1주택 2년 보유 가정')+row('은행 LTV 한도',fmt0(ltvLoanLimit)+'만원','var(--primary)',ltvLimit+'%')+row('DSR 월상환 한도',fmt0(dsrLimit)+'만원','var(--primary)','소득 40%')+'</div></div>'+
+    '<div class="g2"><div>'+row('보유기간',holdYears+'년')+row('추정 취득가',fmt0(assumedBuyPrice)+'만원')+row('상승액',fmt0(capitalGain)+'만원','var(--pos)')+row('월 이자만 납부 시',fmt0(monthlyInterest)+'만원','var(--warn)')+row('월 원리금 30년',fmt0(monthlyPrincipal)+'만원',incomeRatio>40?'var(--neg)':'var(--primary)')+'</div><div>'+row('취득세 추정',fmt0(acqTax)+'만원','var(--neg)',isMulti?'다주택 중과 가능':'1주택 일반')+row('연 보유세 추정',fmt0(annualHoldingTax)+'만원','var(--warn)','재산세+종부세')+row('양도세 추정',fmt0(transferTax)+'만원',transferTax?'var(--neg)':'var(--pos)',transferTax?'비과세 요건 점검':'1주택 2년 보유 가정')+row('은행 LTV 한도',fmt0(ltvLoanLimit)+'만원','var(--primary)',ltvLimit+'%')+row('DSR 월상환 한도',fmt0(dsrLimit)+'만원','var(--primary)',K.nowPay?'소득 40% − 지금 상환 '+fmt0(K.nowPay)+'만':'소득 40%')+'</div></div>'+
     hb(score>=60?'green':'orange','🏦 <b>은행원식 1차 진단:</b> '+name+'님은 현재 LTV '+debtRatio+'%, DSR '+currentDsr+'% 구조입니다. '+(currentDsr>40?'월 상환액이 DSR 40%를 초과할 수 있어 대환·만기연장·원금상환 조정이 우선입니다.':currentDsr>30?'추가 대출은 가능하나 금리상승 시 방어 여력이 줄어듭니다.':'상환 여력이 비교적 안정적이므로 고정금리/정책대출 우선 검토가 가능합니다.'));
   var forecast = '<div class="bar-chart" style="height:170px;margin-bottom:10px">'+bars+'</div>'+hb('blue','📈 <b>'+region+' 기준 연 '+growth+'% 상승률</b>을 적용했습니다. 이 수치는 상담용 시나리오이며 실제 가격은 입지·공급·금리·전세가율에 따라 달라집니다. 중요한 포인트는 “가격 상승률”보다 <b>내 소득이 상환액을 감당하는지</b>입니다.');
-  var products = [
-    {name:'은행 주택담보대출',rate:mtgRate,ltv:ltvLimit,max:999999,cond:'소득·신용·담보·KB시세 중심',fit:'금리비교/대환',url:'https://portal.kfb.or.kr/compare/loan_search.php',url2:'https://loan.pay.naver.com/n/mortgage',source:'은행연합회/네이버페이 금리비교',detail:'은행 주택담보대출은 고객의 신용점수, 소득증빙, 담보가치, 기존 부채, 상환방식에 따라 금리와 한도가 달라집니다. 상담 시에는 ① 변동/혼합/고정금리 ② 중도상환수수료 ③ 대환 시 총이자 절감액 ④ DSR 여유분 순서로 비교합니다.'},
-    {name:'보금자리론',rate:4.0,ltv:70,max:36000,cond:'6억 이하·소득요건·무주택/1주택',fit:'고정금리 안정',url:'https://www.hf.go.kr/ko/sub01/sub01_01_01.do',source:'한국주택금융공사',detail:'장기 고정금리 성격이 강해 금리상승 리스크를 줄이고 싶은 고객에게 우선 검토합니다. 주택가격, 소득, 보유주택 수, CB점수, LTV/DTI 조건을 함께 확인해야 합니다.'},
-    {name:'디딤돌대출',rate:3.0,ltv:70,max:32000,cond:'무주택·소득/자산 요건',fit:'실수요 첫 주택',url:'https://www.hf.go.kr/ko/sub01/sub01_02_01.do',url2:'https://enhuf.molit.go.kr/',source:'한국주택금융공사/기금e든든',detail:'무주택 실수요자의 내 집 마련용 정책대출입니다. 생애최초, 신혼, 2자녀 이상 등 우대 조건에 따라 한도가 달라질 수 있어 고객의 가족·소득·자산 조건을 먼저 필터링합니다.'},
-    {name:'버팀목 전세자금대출',rate:3.2,ltv:80,max:25000,cond:'무주택·임차보증금·소득/자산 요건',fit:'매수 전 유동성 방어',url:'https://www.khug.or.kr/khmb/m/hg/lg/fp05020101_01.jsp',url2:'https://enhuf.molit.go.kr/',source:'HUG/주택도시기금',detail:'매수 전 현금흐름을 방어하거나 전세 거주를 유지할 때 확인합니다. 전세금액의 일정 비율, 지역별 보증금, 소득·순자산 요건, 보증기관 심사가 핵심입니다.'},
-    {name:'청년전용 버팀목 전세대출',rate:2.5,ltv:80,max:15000,cond:'만 19~34세·무주택·소득/자산 요건',fit:'청년 주거비 절감',url:'https://www.myhome.go.kr/hws/portal/cont/selectYouthPolicyYouthOnlyCrutchLoanView.do',url2:'https://enhuf.molit.go.kr/',source:'마이홈/주택도시기금',detail:'만 19세 이상 34세 이하 무주택 청년에게 적합합니다. 고객이 청년·독립·결혼 전 단계라면 월세 절감과 저축여력 확보 관점에서 먼저 검토합니다.'},
-    {name:'신생아특례대출',rate:2.6,ltv:70,max:40000,cond:'2년 내 출산·소득/자산·주택요건',fit:'출산가구 최우선',url:'https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseStepStoneLoneView.do',url2:'https://www.myhome.go.kr/hws/portal/cont/selectBabySpecialCaseCrutchLoneView.do',source:'마이홈/주택도시기금',detail:'출산가구라면 구입자금과 전세자금을 모두 확인합니다. 구입자금은 LTV/DTI, 전세자금은 임차보증금의 일정 비율과 최대한도를 따로 보며, 맞벌이 소득요건까지 확인해야 합니다.'}
-  ];
-  /* 판 X822 — 팩트파인딩(가족 · 집)으로 상품마다 「안 맞는 까닭」 을 먼저 거릅니다(ffpLoanFit 한 곳). 맞는 것이 위로 */
-  products.forEach(function(p,i){ p.fitNo=ffpLoanFit(p.name,isOwner,isMulti); p.sure=ffpLoanSure(p.name); p.ord=i; });
-  products.sort(function(a,b){ return (a.fitNo?1:0)-(b.fitNo?1:0) || a.ord-b.ord; });
+  var products = K.products;   /* 판 X826 — 상품 표 · 맞나 판정은 reLoanCtx 한 곳(맞춤 정리도 같은 것을 읽습니다) */
   var prodHtml = products.map(function(p,idx){
-    var loanAmt = Math.min(needLoan, Math.round(futureTarget*p.ltv/100), p.max);
-    var pay = mpay(loanAmt,p.rate,30);
-    var dsr = netIncome>0?Math.round(pay/netIncome*100):0;
-    var ok = !p.fitNo && p.sure && targetVal>0 && netIncome>0 && dsr<=40 && loanAmt>=Math.min(needLoan,p.max);   /* 희망 주택 · 소득을 모르면 「적합」 이라 하지 않습니다(1번) */
+    var loanAmt = p.loanAmt, pay = p.pay, dsr = p.dsr, ok = p.ok;   /* 판 X826 — reLoanCtx 가 셉니다 */
     var subBtn = p.url2 ? '<button onclick="event.stopPropagation();window.open(\''+p.url2+'\',\'_blank\')" style="border:1px solid var(--ink-6);background:var(--white);color:var(--ink-3);border-radius:7px;padding:5px 8px;font-size:var(--t6,13px);font-weight:800;cursor:pointer">추가 확인</button>' : '';
     return '<div class="loan-live-card" onclick="window.open(\''+p.url+'\',\'_blank\')" style="border:1.5px solid '+(ok?'var(--pos)':'var(--ink-7)')+';border-radius:var(--r);padding:12px 14px;background:'+(ok?'var(--pos-l)':'var(--white)')+';margin-bottom:8px;cursor:pointer;transition:all .18s ease">'+
-      '<div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1)">'+p.name+' <span class="badge '+(ok?'green':(p.fitNo?'gray':'orange'))+'">'+(ok?'맞는 상품':(p.fitNo?'안 맞음':'조건 확인'))+'</span>'+(p.fitNo?'<span class="ffp-why"> — '+p.fitNo+'</span>':'')+' <span class="badge blue">실시간 확인 연결</span></div><div style="font-size:var(--t6,13px);color:var(--ink-4);margin:3px 0">'+p.cond+' · '+p.fit+' · '+p.source+'</div><div style="font-size:var(--t6,13px);display:flex;gap:14px;flex-wrap:wrap"><span>가능액 <b>'+fmt0(loanAmt)+'만원</b></span><span>월상환 <b style="color:'+(dsr>40?'var(--neg)':'var(--pos)')+'">'+fmt0(pay)+'만원</b></span><span>DSR <b>'+dsr+'%</b></span><span>LTV '+p.ltv+'%</span></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:var(--t2,20px);font-weight:900;color:var(--primary)">'+p.rate+'%</div><div style="font-size:var(--t6,13px);color:var(--ink-5)">상담기준</div></div></div>'+
+      '<div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1)">'+p.name+' <span class="badge '+p.tone+'">'+p.badge+'</span>'+(p.why?'<span class="ffp-why"> — '+p.why+'</span>':'')+' <span class="badge blue">공식 · 금리 비교 사이트</span></div><div style="font-size:var(--t6,13px);color:var(--ink-4);margin:3px 0">'+p.cond+' · '+p.fit+' · '+p.source+'</div><div style="font-size:var(--t6,13px);display:flex;gap:14px;flex-wrap:wrap"><span>가능액 <b>'+fmt0(loanAmt)+'만원</b></span><span>월상환 <b style="color:'+(dsr>40?'var(--neg)':'var(--pos)')+'">'+fmt0(pay)+'만원</b></span><span>DSR <b>'+dsr+'%</b></span><span>LTV '+p.ltv+'%</span></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:var(--t2,20px);font-weight:900;color:var(--primary)">'+p.rate+'%</div><div style="font-size:var(--t6,13px);color:var(--ink-5)">상담기준</div></div></div>'+
       '<div id="loan-detail-'+idx+'" style="display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(0,0,0,.08);font-size:var(--t6,13px);line-height:1.65;color:var(--ink-3)"><b>상담 포인트</b><br>'+p.detail+'<br><span style="color:var(--ink-5)">※ 카드 전체를 클릭하면 공식/비교 페이지로 이동합니다. 실제 금리·한도는 접수일, 신용점수, 소득증빙, 주택가격, 보증기관 심사에 따라 변동됩니다.</span></div>'+
       '<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:9px"><button onclick="event.stopPropagation();var el=document.getElementById(\'loan-detail-'+idx+'\'); if(el) el.style.display=(el.style.display===\'none\'||!el.style.display)?\'block\':\'none\';" style="border:none;background:var(--ink-1);color:white;border-radius:7px;padding:5px 9px;font-size:var(--t6,13px);font-weight:800;cursor:pointer">자세히 보기</button><button onclick="event.stopPropagation();window.open(\''+p.url+'\',\'_blank\')" style="border:none;background:var(--primary);color:white;border-radius:7px;padding:5px 9px;font-size:var(--t6,13px);font-weight:800;cursor:pointer">실시간 확인</button>'+subBtn+'</div>'+
       '</div>';
   }).join('');
-  var loanBody = '<div class="mg m4" style="margin-bottom:10px"><div class="mb blue"><div class="ml">LTV 한도</div><div class="mv b">'+fmt0(ltvLoanLimit)+'<small>만</small></div></div><div class="mb gold"><div class="ml">DSR 한도</div><div class="mv o">'+fmt0(dsrMaxLoan)+'<small>만</small></div></div><div class="mb '+(bankLimit>=needLoan?'green':'red')+'"><div class="ml">실질 가능액</div><div class="mv '+(bankLimit>=needLoan?'g':'r')+'">'+fmt0(bankLimit)+'<small>만</small></div></div><div class="mb"><div class="ml">희망 필요대출</div><div class="mv">'+fmt0(needLoan)+'<small>만</small></div></div></div>'+prodHtml+hb('navy','💡 <b>은행 상담 순서:</b> ① 정책대출 가능 여부 → ② 고정/혼합형 금리 비교 → ③ 중도상환수수료 → ④ DSR 여유 → ⑤ 기존 대출 대환 실익 순서로 확인하세요.');
+  var loanBody = '<div class="mg m4" style="margin-bottom:10px"><div class="mb blue"><div class="ml">LTV 한도 <small>'+K.ltvWhat+'</small></div><div class="mv b">'+fmt0(ltvLoanLimit)+'<small>만</small></div></div><div class="mb gold"><div class="ml">DSR 한도</div><div class="mv o">'+fmt0(dsrMaxLoan)+'<small>만</small></div></div><div class="mb '+(bankLimit>=needLoan?'green':'red')+'"><div class="ml">실질 가능액</div><div class="mv '+(bankLimit>=needLoan?'g':'r')+'">'+fmt0(bankLimit)+'<small>만</small></div></div><div class="mb"><div class="ml">희망 필요대출</div><div class="mv">'+fmt0(needLoan)+'<small>만</small></div></div></div>'+prodHtml+hb('navy','💡 <b>은행 상담 순서:</b> ① 정책대출 가능 여부 → ② 고정/혼합형 금리 비교 → ③ 중도상환수수료 → ④ DSR 여유 → ⑤ 기존 대출 대환 실익 순서로 확인하세요.');
   var plan = '<div class="g2"><div>'+row('희망 주택 현재가',fmt0(targetVal)+'만원')+row((buyYr||0)+'년 후 예상가',fmt0(futureTarget)+'만원','var(--warn)')+row('필요 자기자금',fmt0(needCash)+'만원','var(--neg)','계약금+취득세+예비비')+row('필요 대출',fmt0(needLoan)+'만원','var(--primary)')+'</div><div>'+row('예상 월상환',fmt0(needMonthly)+'만원',needDsr>40?'var(--neg)':'var(--pos)','30년·'+mtgRate+'%')+row('구입 후 DSR',needDsr+'%',needDsr>40?'var(--neg)':'var(--pos)')+row('부족 현금',fmt0(Math.max(needCash - Math.max(netAsset,0)*0.15,0))+'만원','var(--warn)','현재 순자산 15% 활용 가정')+row('구입 가능성',needDsr<=40?'가능권':'조정필요',needDsr<=40?'var(--pos)':'var(--neg)')+'</div></div>'+hb(needDsr<=40?'green':'orange',(needDsr<=40?'✅':'⚠️')+' <b>구입자금 솔루션:</b> '+(needDsr<=40?'상환능력은 가능권입니다. 다만 취득세·이사비·예비비를 포함한 현금 버퍼를 먼저 확보하세요.':'현재 소득 기준 매수 후 DSR이 부담권입니다. 목표가 하향, 자기자금 확대, 만기 40년 상품, 정책대출 조건을 먼저 검토하세요.'));
   var rentCompare = '';
   if(!isOwner){

@@ -54,7 +54,8 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     if (init) await p.addInitScript(init);
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
-    if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500); } return p; };
+    if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500);
+      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X826 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ } return p; };
 
   console.log('[2] 목차 (1440)');
   let p = await open({ width: 1440, height: 900 }, true);
