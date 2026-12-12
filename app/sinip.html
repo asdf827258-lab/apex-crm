@@ -457,7 +457,7 @@ function openTask(n,key){
       h+='<div class="in"><div class="it mats" style="margin-top:0"><span>이 자료는 앱의 한 화면입니다</span>'+matA(n,+key)+'</div><div class="it"><p style="font-size:13.5px;color:var(--sub)">'+esc(mm.d||'')+'</p></div></div>';
     }else{
       h+='<div class="vfr"><div class="vbar"><span>'+esc(mm.d||mm.t)+'</span><a href="'+esc(matHref(mm))+'" data-mat="'+n+':'+key+'" target="_blank" rel="noopener">↗ 크게</a></div>'+
-         '<iframe class="mf" title="'+esc(mm.t)+'" src="'+esc(matHref(mm))+'" loading="lazy"></iframe></div>';
+         '<iframe class="mf" title="'+esc(mm.t)+'" src="'+esc(matSrc(mm))+'"'+(matDeck(mm)?' data-deck="1"':'')+'></iframe></div>';
     }
   }
   h+='</div>';
@@ -474,6 +474,11 @@ function closeTask(){document.getElementById('ov').classList.remove('on');docume
    앱 안에서 열렸으면 앱의 길(bohumAt · go)을 그대로 씁니다 — 새로 로그인하지 않게. */
 function matA(n,i){var m=SN_MAT[n][i];return '<a href="'+esc(matHref(m))+'" data-mat="'+n+':'+i+'" target="_blank" rel="noopener"><span class="e">'+m.e+'</span><span><b>'+esc(m.t)+'</b><small>'+(m.src?'출처 · '+esc(m.src)+(m.d?' — ':''):'')+esc(m.d||'')+'</small></span><span class="ar">↗</span></a>';}
 function needOf(n){var r=[],i;for(i=0;i<SN_NEED.length;i++)if(SN_NEED[i].n.indexOf(n)>=0)r.push(SN_NEED[i]);return r;}
+/* 교재 덱(보험 마스터 1~9권 · TA · AP · PC · CS)은 아카데미 차림(메뉴 · 목차) 없이 <b>덱 그 쪽을 바로</b> 띄웁니다 —
+   덱이 칸 폭에 맞춰 장을 줄이고 그 쪽으로 스크롤합니다. 아카데미 안의 좁은 덱 칸에 끼우면 폰에서 한 장이 작게 섭니다.
+   ↗ 크게 는 아카데미 그 쪽 그대로(진도가 쌓이는 곳). */
+function matDeck(m){var k=m&&m.bm&&/^(BM\d|TA|AP|PC|CS)-(\d+)$/.exec(m.bm);return k?'보험아카데미/books/bm/'+k[1]+'.html#p'+k[2]:'';}
+function matSrc(m){return matDeck(m)||matHref(m);}
 function matHref(m){return m.x?m.x:m.bm?'보험아카데미/index.html#'+m.bm:m.go?'index.html?go='+m.go:m.u;}
 function matOpen(m){
   var P=null;try{P=window.parent;if(!P||P===window||typeof P.go!=='function')P=null;}catch(e){P=null;}

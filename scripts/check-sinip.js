@@ -66,6 +66,7 @@ Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
     if (k) {
       const bk = B[k[1]], pg = bk && bk.s[+k[2] - 1];
       if (!pg) { badL.push(who + ' ← 그 권·쪽 없음 ' + m.bm); return; }
+      if (!fs.existsSync(path.join(ROOT, 'app/보험아카데미/books/bm', k[1] + '.html'))) badL.push(who + ' ← 자료 보기가 바로 띄울 덱 파일이 없음 books/bm/' + k[1] + '.html');
       const q = /「([^」]+)」/.exec(m.d || '');
       if (q) { nQ++; if (norm(pg.join(' ')).indexOf(norm(q[1])) < 0) badL.push(who + ' ← 쪽 머리글이 다름 ' + m.bm + ' 「' + q[1] + '」 vs ' + pg.join(' ')); }
     } else if (/^FM-([a-z]+)$/.test(m.bm)) { if (fin.indexOf("k: '" + m.bm.slice(3) + "'") < 0) badL.push(who + ' ← 재무 마스터 덱 없음 ' + m.bm); }
@@ -154,7 +155,7 @@ const srv = http.createServer((rq, rs) => {
     is(a2[0] && a2[1] && a2[2] && a2[3] === '0', '자료 보기에서 2점으로 내리면 채점표도 2점 · 단계 완료 수에서 빠짐 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
     await p.evaluate(() => openTask(21));
     const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
-    is(fsrc === '보험아카데미/index.html#BM2-5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 그 쪽(BM2-5) ← ' + fsrc);
+    is(fsrc === '보험아카데미/books/bm/BM2.html#p5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 덱 5쪽 ← ' + fsrc);
     await p.click('#pg [data-mt="1"]');
     is(await p.evaluate(() => /kijun-dict\.html#/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && document.querySelector('#pg [data-mt="1"]').classList.contains('on')), '자료 고르기 — 둘째 자료(담보 사전)로 바뀐다');
     await p.click('#pg [data-score="21"][data-v="3"]');
