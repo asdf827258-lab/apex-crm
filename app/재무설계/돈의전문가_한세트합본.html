@@ -707,7 +707,7 @@ html,body{font-family:'ApexSym','Pretendard Variable',Pretendard,'Noto Sans KR',
 .ppx.p-cl .vline .w{color:var(--warn)}
 .ppx.p-cl .vline .ok{color:var(--ok)}
 .ppx .brush{font-size:1.3em}
-/* ── 한 걸음씩 그려지는 장 (판 X820 · 사장님 말씀 2026-12-11 「백지위에 선을 그려서 … 애니메이션」) ──
+/* ── 한 걸음씩 그려지는 장 (판 X829 · 사장님 말씀 2026-12-11 「백지위에 선을 그려서 … 애니메이션」) ──
    html.noanim 은 animation 만 끕니다 — 여기는 transition 이라 그대로 섭니다. 숨김은 .stp.arm 일 때만(보는 화면) → 인쇄는 다 나옵니다. */
 .stp{display:flex;flex-direction:column;flex:1;position:relative}
 .stp.arm [data-st]{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
@@ -757,7 +757,7 @@ html,body{font-family:'ApexSym','Pretendard Variable',Pretendard,'Noto Sans KR',
 .mjx .mjw-q b{font-size:20px;font-weight:900;color:var(--pb-navy2);display:flex;align-items:center}
 .mjx .mjw-q span{background:var(--pb-navyL);border-radius:12px;padding:12px 14px;font-size:18px;font-weight:700;color:var(--ink);line-height:1.45}
 
-/* ── Ⓗ 설계사에게 — 한 장, 한 글자 (판 X821 · 원본 60~69장) ──
+/* ── Ⓗ 설계사에게 — 한 장, 한 글자 (판 X830 · 원본 60~69장) ──
    옷은 변수로만 갈아입습니다 — 기본은 원고지 종이(사장님 고르심 2026-12-12) · html.gjt-a(원본 칠판) · gjt-c(토스) 는 견줘 보던 옷. 색을 다른 자리에 적지 않습니다(5번). */
 .sl.gj-dark{--gj-bg:#f7f2e7;--gj-ink:#2b2620;--gj-sub:#857a6c;--gj-acc:#b3402c;--gj-line:#d58f80;--gj-line2:#ebc4ba;--gj-paper:#fffdf8;--gj-pink:#2b2620;--gj-mark:#b3402c;--gj-num:#b3402c;--gj-font:var(--serif)}
 html.gjt-a .sl.gj-dark{--gj-bg:#2c312d;--gj-ink:#f1f2ee;--gj-sub:#a9b0a6;--gj-acc:#9db58f;--gj-line:rgba(241,242,238,.5);--gj-line2:rgba(241,242,238,.2);--gj-paper:#efece4;--gj-pink:#22261f;--gj-mark:#c4553f;--gj-num:#3d4a38;--gj-font:inherit}
@@ -2060,7 +2060,7 @@ function mk(k,g,nt){var p=PPS[k];return {group:g,type:"html",kicker:p.kicker,tit
 var D=window.DECK,all=D.slides.slice(),used=[],out=[];
 function kk(s){return typeof s.kicker==="function"?s.kicker():s.kicker;}
 function take(k,g){for(var i=0;i<all.length;i++)if(used.indexOf(i)<0&&kk(all[i])===k){used.push(i);var s=all[i];if(g)s.group=g;out.push(s);return;}console.warn("합본: 장표 없음",k);}
-/* ─────────── Ⓑ 민수와 준호 — 원본(돈의 길 최종 70장 · 2026-11-16)에서 빠졌던 장면 · 한 걸음씩 그려지는 두 장 (판 X820) ───────────
+/* ─────────── Ⓑ 민수와 준호 — 원본(돈의 길 최종 70장 · 2026-11-16)에서 빠졌던 장면 · 한 걸음씩 그려지는 두 장 (판 X829) ───────────
    사장님 말씀 2026-12-11 「백지위에 선을 그려서 10년뒤 15년뒤 질문을 한뒤 걱정을 꺼내놓고 해결할수 있도록 애니메이션을 만들어 질문들과 한장에」
    「부모님 노후부족 + 병 -> 나의 지갑에서 반대로 내가 부모님의 나이가 된다면??」 「어머님 보험도 함께」.
    ◾ 한 걸음씩(→ · 스페이스 · 다음 · 장을 누르면) 나타납니다. 다 나타난 뒤에 누르면 다음 장으로 갑니다.
@@ -2261,7 +2261,7 @@ var MJX=(function(){
   o.L.fit=o.P.fit=o.B.fit=o.W.fit=false;
   return o;
 })();
-/* ─────────── Ⓗ 설계사에게 — 한 장, 한 글자 (판 X821) ───────────
+/* ─────────── Ⓗ 설계사에게 — 한 장, 한 글자 (판 X830) ───────────
    사장님 말씀 2026-12-11 「각 페이지의 한글자씩 따와서 설계사들에게 말을 전할수 있도록」.
    원본(돈의 길 최종 70장 · 2026-11-16) 60~69장 — 「설계사에게」 넷 · 「당신은 어떤 설계사입니까?」 · 「63장 → 1장, 한 장에 한 글자씩」 원고지 ·
    다섯 마디 · FROM THE FUTURE 편지 · 「그 한마디를 줍는 사람」. 글은 원본 그대로(설계사에게 하는 말이라 원본 말씨를 지킵니다).
@@ -2626,11 +2626,11 @@ function show(i){
   if(document.getElementById('toc').classList.contains('on'))toc(true);
 }
 window.deckShow=show;
-/* 한 걸음씩 (판 X820) — 장 안에 .stp[data-n] 이 있으면 앞으로 올 때 숨겨 두고(arm), → · 스페이스 · 다음 ▶ 이 한 걸음씩 엽니다.
+/* 한 걸음씩 (판 X829) — 장 안에 .stp[data-n] 이 있으면 앞으로 올 때 숨겨 두고(arm), → · 스페이스 · 다음 ▶ 이 한 걸음씩 엽니다.
    다 열린 뒤에 누르면 다음 장. 뒤로 돌아온 장 · 인쇄는 다 보인 채. 걸음을 아는 곳은 여기 하나입니다. */
 function stepArm(back){var st=document.querySelector('#stage .stp[data-n]');if(!st||back)return;st.classList.add('arm');st.setAttribute('data-at','0');
   var au=+st.getAttribute('data-auto');if(au)setTimeout(function(){if(document.querySelector('#stage .stp.arm')===st&&st.getAttribute('data-at')==='0')deckStep();},au);}
-/* 지금 보이는 장들과 그 장의 글 — 원고지(한 장, 한 글자)가 씁니다 · 꼬리 띠(쪽 번호 · 이름)는 빼고 (판 X821) */
+/* 지금 보이는 장들과 그 장의 글 — 원고지(한 장, 한 글자)가 씁니다 · 꼬리 띠(쪽 번호 · 이름)는 빼고 (판 X830) */
 window.deckPages=function(){rebuild();return list.slice();};
 window.deckSlideText=function(s,i,nt){var t=document.createElement('template');t.innerHTML=(nt?notesHtml(s):slideHtml(s,i,list.length)).replace(/<br\s*\/?>/gi,' ').replace(/<\/(div|h1|h2|h3|p|li|td|th)>/gi,'$& ');
   t.content.querySelectorAll('.foot,.stp-n,script,style').forEach(function(e){e.remove();});return (t.content.textContent||'').replace(/\s+/g,' ').trim();};

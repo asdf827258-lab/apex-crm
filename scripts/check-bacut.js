@@ -17,8 +17,9 @@
    [5] 💬 카톡 정리 — 보험료 · 계약마다 · 빠지는 담보 · 전체 · 설명글 · 이름은 기본 「고객님」
    [6] 🎬 간단 PPT — 핵심만 여섯~일곱 장 · 발표자 보기에 다음 장 · Esc 로 닫힘
    [7] 📚 메뉴 — 📸 비대면 상담자료 · 걷은 칸(두뇌 · 말하기 · 연령대별)이 메뉴에 없다
-   [8] 🧠 두뇌 도우미 — 다섯 걸음 · 한 번에 한 걸음 · 나이 글은 AGE_GUIDE 를 그대로 읽는다(5번) ·
-       직업 · 니즈 → 맞춤 화법 · 채울 것 · 공부할 것 · 직업 · 니즈 표에 숫자 없음(1 · 2번)
+   [8] 🧠 두뇌 — 판 X827 부터 <b>고를 것 없이</b> 이 고객을 읽는다(사장님 말씀 2026-12-12 「선택없이 이 고객의 상황과 보험을
+       풀어줘야지」) · 일곱 칸 한 장 · 나이 글은 AGE_GUIDE 를 그대로(5번) · 걱정은 자료에서 읽고 까닭을 적는다 ·
+       모르는 것(건강 · 직업)은 지어 채우지 않고 묻게 한다 · 직업 · 니즈 표에 숫자 없음(1 · 2번)
 
    ⚠ 바깥은 막습니다 — 한장비교 창도 실제로 열지 않고 window.open 을 붙잡아 주소만 봅니다 (7번).
    ⚠ 되돌림 — 각 줄은 그 고침을 일부러 되돌려 울리는 것을 손으로 확인했습니다 (8번).                */
@@ -156,7 +157,7 @@ const head = (t) => console.log('\n' + t);
   is(/btkOpen\(\)/.test(m7.rail) && /bltOpen\(\)/.test(m7.rail) && !/bkOpen\(\)|baqOpen\(\)/.test(m7.rail), '내보내기 — 💬 카톡 정리 · 🎬 간단 PPT (카톡판 그림 · 질문으로 보기 대신)');
   await pg.close();
 
-  head('[8] 🧠 윤시현의 두뇌 — 한 걸음씩 도우미');
+  head('[8] 🧠 윤시현의 두뇌 — 고를 것 없이 이 고객을 읽는다 (판 X827)');
   const SRC = fs.readFileSync(path.join(ROOT, 'app/ba-pd.js'), 'utf8');
   is(!/var BAPD_AGE\s*=/.test(SRC) && /w\.AGE_GUIDE/.test(SRC) && /w\.ageOf\(/.test(SRC), '★ 나이 글을 따로 적지 않는다 — 전·후 만들기 「연령대별 기준」(AGE_GUIDE · 고친 값 ageOf) 을 그대로 읽는다 (5번)');
   const tbl = (SRC.match(/var BAPD_AGE_STUDY[\s\S]*?function bapdAgeOf/) || [''])[0].replace(/'\d\d':/g, '');
@@ -173,38 +174,35 @@ const head = (t) => console.log('\n' + t);
   await fr.waitForFunction(() => typeof doSample === 'function' && typeof AGE_GUIDE !== 'undefined', null, { timeout: 60000 });
   await fr.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); S.who.age = '47'; save(); });
   await ip.evaluate(() => baSubOpen('bapd:brain')); await ip.waitForTimeout(500);
+  /* 판 X827 — 사장님 말씀 2026-12-12 「윤시현의 두뇌 너무 선택하고 쓸모없게 되있어, 선택없이 이 고객의 상황과 보험을 풀어줘야지」
+     다섯 걸음 · 칩 고르기를 걷고, 전·후 만들기에 넣은 것만으로 한 장에 풀어 쓴다 — 아무것도 누르지 않은 채로 잰다 */
   const b0 = await ip.evaluate(() => {
-    const w = document.getElementById('baFrame').contentWindow, g = w.AGE_GUIDE.filter(x => 47 >= x.range[0] && 47 <= x.range[1])[0];
-    const on = [].filter.call(document.querySelectorAll('.bapd-st'), x => getComputedStyle(x).display !== 'none');
-    return { steps: document.querySelectorAll('.bapd-sb').length, on: on.length, onT: on[0] ? on[0].innerText : '', why: /왜 하나요/.test(on[0] ? on[0].innerText : ''),
-      one: g ? g.one.replace(/<[^>]+>/g, '') : '?', t: g ? g.t : '?', job: document.querySelectorAll('.bapd-chip[data-t="자영업 · 사장님"]').length };
-  });
-  is(b0.steps === 5 && b0.on === 1, '다섯 걸음 띠 · 한 번에 <b>한 걸음</b>만 보인다 (' + b0.on + ')');
-  is(b0.why && /고객 알기/.test(b0.onT), '걸음마다 「🙋 왜 하나요?」 — 신입이 까닭을 안다');
-  is(b0.onT.indexOf(b0.one) >= 0 && b0.onT.indexOf(b0.t) >= 0, '47세 → 「' + b0.t + '」 한 줄을 AGE_GUIDE 에서 그대로 — ' + b0.one.slice(0, 30));
-  is(b0.job === 1, '💼 직업 칩이 선다');
-  const b1 = await ip.evaluate(() => {
-    bapdStep(4); const f0 = document.querySelector('.bapd-st.on').innerText;
-    bapdStep(0); document.querySelector('.bapd-chip[data-t="자영업 · 사장님"]').click();
-    bapdStep(1); document.querySelector('.bapd-chip[data-t="노후 · 연금"]').click(); document.querySelector('.bapd-chip[data-t="건강해요"]').click();
-    bapdStep(4); const f1 = document.querySelector('.bapd-st.on').innerText;
-    bapdStep(0); bapdTalk();
     const w = document.getElementById('baFrame').contentWindow, g = w.ageOf(w.AGE_GUIDE.filter(x => 47 >= x.range[0] && 47 <= x.range[1])[0]);
-    const gd = document.getElementById('bapdGuide'), gt = gd ? gd.innerText : '';
-    const vis = !!(gd && gd.closest('.bapd-st.on'));
-    return { f0, f1, gt, vis, nq: (g.nq || [])[0] ? g.nq[0].replace(/<[^>]+>/g, '') : '', t5: (g.talk5 || [])[0] ? g.talk5[0].replace(/<[^>]+>/g, '').slice(0, 20) : '',
-    };
+    const pg = document.getElementById('bapdPage'), t = pg ? pg.innerText : '', tx = s => { const e = document.querySelector(s); return e ? e.innerText : ''; };
+    const secs = [].filter.call(document.querySelectorAll('#bapdPage .bapd-rd'), x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().height > 0);
+    return { t, picks: pg ? pg.querySelectorAll('[onclick^="bapdChip"], .bapd-sb').length : -1, secs: secs.length,
+      one: g.one.replace(/<[^>]+>/g, ''), at: g.t, nq: (g.nq || [])[0] ? g.nq[0].replace(/<[^>]+>/g, '') : '', t5: (g.talk5 || [])[0] ? g.talk5[0].replace(/<[^>]+>/g, '').slice(0, 20) : '',
+      dir: tx('#bapdDirCard'), need: tx('#bapdSec3'), guide: tx('#bapdGuide'), ask: tx('#bapdSec5'), lost: tx('#bapdSec2'), study: tx('#bapdSec6'),
+      nLost: w.bctAll().ks.length };
   });
-  const fills = await ip.evaluate(() => { bapdStep(4); return document.querySelector('.bapd-st.on').innerText; });
-  is(b1.vis, '「🗣 맞춤 화법」 → 같은 화면 ④ 의 맞춤 길잡이로 간다 — 걷은 말하기 칸으로 안 간다');
-  is(b1.gt.indexOf(b1.nq) >= 0 && b1.gt.indexOf(b1.t5) >= 0, '★ 깨닫게 하는 질문 · 설계 화법 다섯 걸음을 「연령대별 기준」 에서 그대로 읽는다 — ' + b1.nq.slice(0, 24));
-  is(/사장님, 한 달 쉬시면 가게는 어떻게 돌아가요\?/.test(b1.gt) && /자영업 · 사장님/.test(b1.gt), '💼 자영업을 고르면 사장님 화법이 선다');
-  is(/은퇴하시면 한 달에 얼마 정도/.test(b1.gt) && /상품부터 시작하지 않기/.test(b1.gt), '💭 노후를 고르면 노후 흐름 · 「상품부터 시작하지 않기」');
-  is(/공부할 것/.test(fills) && /세 층 연금/.test(fills), '⑤ 이 고객 앞에서 공부할 것이 선다');
-  is(!/직업 — 직업별 길잡이가/.test(fills) && !/걱정 · 돈 계획 —/.test(fills), '고른 뒤에는 「채울 것」 에서 직업 · 걱정이 빠진다');
-  await ip.evaluate(() => { BAPD.ff.job = []; bapdStep(4); });
-  const fill2 = await ip.evaluate(() => document.querySelector('.bapd-st.on').innerText);
-  is(/직업 — 직업별 길잡이가 서지 않습니다/.test(fill2), '직업이 비면 「✍️ 채울 것」 에 무엇을 · 어디서 채우나가 선다');
+  is(b0.picks === 0, '★ 고를 칩 · 걸음 띠가 없다 — 고를 것 없이 읽는다 (' + b0.picks + ')');
+  is(b0.secs === 7, '일곱 칸이 한 장에 <b>한꺼번에</b> 선다 — 넘기지 않는다 (' + b0.secs + ')');
+  is(b0.t.indexOf(b0.one) >= 0 && b0.t.indexOf(b0.at) >= 0, '47세 → 「' + b0.at + '」 한 줄을 AGE_GUIDE 에서 그대로 — ' + b0.one.slice(0, 30));
+  is(/상담 방향/.test(b0.dir) && /재배치|빈 곳|노후|넉넉/.test(b0.dir), '🧭 상담 방향이 <b>단추를 안 눌러도</b> 선다');
+  is(/노후 · 연금/.test(b0.need) && /47세/.test(b0.need), '💭 노후 · 연금 — 「47세」 라는 읽은 까닭과 함께');
+  is(/큰 병 치료비/.test(b0.need) && /암 C/.test(b0.need) && /자녀 교육/.test(b0.need) && /자녀 12세/.test(b0.need), '💭 큰 병(암 C) · 자녀 교육(자녀 12세) — 지금 보험 · 가족 칸에서 읽는다');
+  is(b0.guide.indexOf(b0.nq) >= 0 && b0.guide.indexOf(b0.t5) >= 0, '★ 깨닫게 하는 질문 · 설계 화법 다섯 걸음을 「연령대별 기준」 에서 그대로 읽는다 — ' + b0.nq.slice(0, 24));
+  is(/은퇴하시면 한 달에 얼마 정도/.test(b0.guide) && /상품부터 시작하지 않기/.test(b0.guide), '읽은 노후 걱정 → 노후 흐름 · 「상품부터 시작하지 않기」');
+  is(/공부할 것/.test(b0.study) && /세 층 연금/.test(b0.study), '⑦ 이 고객 앞에서 공부할 것이 선다');
+  is(new RegExp(b0.nLost + '가지').test(b0.lost) && /유지 \d · 배서 \d · 해지 \d/.test(b0.lost), '③ 바꾸면 — 빠지는 담보 ' + b0.nLost + '가지 · 유지 · 배서 · 해지를 전·후 만들기에서 그대로');
+  is(/건강/.test(b0.ask) && /병원이나 드시는 약/.test(b0.ask) && /하시는 일/.test(b0.ask), '🙋 자료로 모르는 건강 · 직업은 <b>지어 채우지 않고</b> 「이렇게 물어보세요」');
+  is(!/자영업|회사원|공무원/.test(b0.guide), '고르지 않은 직업 길잡이를 지어 세우지 않는다');
+  /* 자료가 바뀌면 다시 읽는다 — 아이를 빼면 자녀 교육이 빠진다 · 상담카드로 건강을 들으면 물을 것에서 빠진다 */
+  await fr.evaluate(() => { S.fam = []; save(); });
+  const b1 = await ip.evaluate(() => { BAPD.ff.health = ['건강해요']; bapdRead(); return { need: document.getElementById('bapdSec3').innerText, ask: document.getElementById('bapdSec5').innerText }; });
+  is(!/자녀 교육/.test(b1.need) && /노후 · 연금/.test(b1.need), '가족 칸에서 아이를 빼면 「자녀 교육」 이 빠진다 — 그때그때 자료를 읽는다');
+  is(!/병원이나 드시는 약/.test(b1.ask), '들은 건강은 「물어보세요」 에서 빠진다');
+  await ip.evaluate(() => { BAPD.ff.health = []; });
 
   head('[9] 화면이 안 터졌나');
   is(errs.length === 0, '페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));

@@ -1015,7 +1015,8 @@
       L.sort(function (p, q2) { return p.d < q2.d ? -1 : (p.d > q2.d ? 1 : p.j - q2.j); });
       B[g2] = L.map(function (o) { return o.x; });
     });
-    var h = realBand(CL.nr.length) + '<div class="list ol">', left = CL.n, shown = 0;
+    /* 🔗 판 X819 — DB 통합 CRM 에 아직 없는 내 고객 띠(index.html crmOneBand · 다 맞으면 빈 글) */
+    var h = realBand(CL.nr.length) + T(function () { try { g.cregCss(); } catch (eC) {} return g.crmOneBand(); }, '') + '<div class="list ol">', left = CL.n, shown = 0;
     if (!rows.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
         '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>';

@@ -173,18 +173,11 @@
       (D.loss.length ? '<div class="bwk-warn">줄어드는 담보가 있습니다 — 고객께 <b>먼저</b> 말씀드리십시오. 아래 표 「▼ 줄어듦」</div>' : '') +
       (typeof g.bctBox === 'function' ? g.bctBox() : '') +   /* 판 X807 — ✂️ 빠지는 담보 · 💯 한장 보험료 비교 */
       '<button class="bwk-go" onclick="go(\'show\')"><span class="t">👤 고객에게 보여주기</span><small>한 장씩 넘기는 보고서</small></button>' +
-      '<div class="bwk-acts">' +
-      /* 판 X807 — 사장님 말씀 「카톡판 그림은 너무 허접해 … 카톡 한장 → 카톡 정리」 · 「질문으로 보기는 PPT 간소화 버전」.
-         카톡판 그림 · 카톡 한 장 두 단추 → 💬 카톡 정리(글 + 한 장 그림 · ba-talk.js) 하나, 질문으로 보기 → 🎬 간단 PPT(ba-lite.js).
-         예전 부름(bkOpen · frImage · baqOpen)은 되돌림용으로 남아 있습니다. */
-      (typeof g.btkOpen === 'function' ? act('💬', '카톡 정리 · 글+그림', 'btkOpen()') : act('💬', '카톡 한 장', 'frImage()')) +
-      (typeof g.bltOpen === 'function' ? act('🎬', '간단 PPT · 핵심만', 'bltOpen()') : '') +
-      act('🖨', '가로 인쇄', 'baPrintLand()') +
-      act('📊', '엑셀 미리보기', 'baXlGo(0)') +
-      act('📄', '최종 보고서', 'frPrint()') +
-      '</div><div class="bwk-save">' +
-      '<button onclick="baSaveToClient()"' + (g.INFRAME ? '' : ' class="out" title="워크스페이스(본 앱) 안에서 여셨을 때만 담깁니다 — 지금은 「💾 파일로」 를 쓰십시오"') + '>💾 고객 365일에 담기</button>' +
-      '<button onclick="doSave()">💾 파일로</button></div>' +
+      /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」.
+         여기 있던 카톡 정리 · 간단 PPT(🧰 메뉴 맨 앞과 같은 것) · 가로 인쇄 · 엑셀 · 최종 보고서(📤 내보내기로) · 💾 파일로(💾 저장으로)는
+         <b>한 자리씩만</b> 둡니다 — 결과 칸에는 숫자 · 빠지는 담보 · 보여주기 · 고객 365일에 담기만. */
+      '<div class="bwk-save">' +
+      '<button onclick="baSaveToClient()"' + (g.INFRAME ? '' : ' class="out" title="워크스페이스(본 앱) 안에서 여셨을 때만 담깁니다 — 지금은 🧰 메뉴 › 더 보기 › 💾 파일로 저장을 쓰십시오"') + '>💾 고객 365일에 담기</button></div>' +
       '<p class="bwk-fine">보장·보험료는 <b>심사 결과에 따릅니다.</b></p></div>';
     return h;
   }
@@ -279,12 +272,12 @@
      줄 = [그림, 이름, 하는 일, 부름, 칸에 쓰는 짧은 이름] — 긴 이름 · 하는 일은 칸 위에 손을 올리면 뜹니다(title) */
   /* 판 X818 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
      자주 쓰는 <b>여섯</b>만 크게 앞에 두고, 나머지는 「🗂 더 보기」 를 눌러야 섭니다. 지운 기능은 없습니다.
-     단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번) */
+     단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번)
+     판 X827 — 사장님 말씀 (2026-12-12) 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶️ 보여주기는 결과 칸의 큰 단추 하나로, 앞은 <b>다섯</b> */
   function topTools() {
     return [
-      ['🧠', '윤시현의 두뇌 · 상담 방향', '나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 (한 걸음씩 도우미)', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
+      ['🧠', '윤시현의 두뇌 · 이 고객 읽기', '고를 것 없이 — 이 고객 상황 · 보험 · 방향 · 화법을 풀어 줍니다', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
       ['📋', '빠진 보장 한눈에', '해지 · 배서로 빠지는 담보 전부 → 골라서 한장 보험료 비교', 'bctSumOpen()', '빠진 보장 한눈에'],
-      ['▶️', '고객에게 보여 드리기', '한 장씩 넘기는 가로 보고서 · 🎤 대본', 'go(\'show\')', '고객에게 보여주기'],
       ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
       ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
@@ -300,7 +293,10 @@
     return [
       { k: 'doc', h: '📚 자료 · 요약', items: doc },
       { k: 'out', h: '📤 내보내기', items: [
-        ['📊', '엑셀 — 이름 그대로', '가린 이름 대신 실제 이름으로', 'baXlGo(1)', '엑셀'],
+        /* 판 X827 — 엑셀은 하나: 미리보기 안에 「실명으로 다시 보기」 가 있습니다. 가로 인쇄 · 최종 보고서는 결과 칸에서 이리로 */
+        ['📊', '엑셀', '미리보기 — 실명은 그 안에서 한 번 더 눌러', 'baXlGo(0)', '엑셀'],
+        ['🖨', '가로 인쇄 · PDF', '고객에게 보여주기 그대로 한 장씩', 'baPrintLand()', '가로 인쇄'],
+        ['📄', '최종 보고서', '전·후 보고서 한 벌', 'frPrint()', '최종 보고서'],
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
         ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
@@ -310,10 +306,10 @@
         ['👀', '예시 채우기', '견본 고객으로 덮어씁니다', 'doSample()'],
         ['🧹', '전부 지우기', '되돌릴 수 없습니다', 'doReset()']] },
       { k: 'view', h: '🔧 손보기 · 화면', items: [
+        /* 판 X826 — 🎨 테마 바꾸기는 걷었습니다(옷은 한 벌)
+           판 X827 — 같은 예전 화면으로 가는 단추 셋(③ 걸음 · ② 걸음 · 처음)을 둘로: 담보 고치기 · 예전 화면 */
         ['✏️', '담보 한 칸씩 고치기 · 보험료 · 표준표', '예전 「③ 바꿀 것」 걸음', 'bwkPro(3)', '담보 고치기'],
-        ['💊', '숨은 보험금 · 자동 보장분석 칸', '예전 「② 지금 보험」 걸음', 'bwkPro(2)', '숨은 보험금'],
-        typeof g.bmkThemeToggle === 'function' ? ['🎨', '테마 바꾸기', '지금 ' + (g.bmkTheme() === 'mok' ? '목각 → 돈의길' : '돈의길 → 목각'), 'bmkThemeToggle()', '테마'] : null,
-        ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
+        ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험(숨은 보험금) ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
   }
 
   /* ── 오른쪽 줄 ① 🧭 이렇게 쓰세요 — 지금 어디까지 했는지 보고 「지금 할 일」 을 하나 짚습니다 ──
@@ -342,7 +338,7 @@
   }
   function railTools() {
     var T = tools(), n = 0; T.forEach(function (gp) { n += gp.items.length; });
-    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 여섯 — 나머지는 아래 「더 보기」</small></div>' +
+    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 다섯 — 나머지는 아래 「더 보기」</small></div>' +
       '<div class="bwk-rtop" id="bwkRail_top">' + topTools().map(function (x) { return railBtn(x, 1); }).join('') + '</div>' +
       '<button class="bwk-rmb" id="bwkRailMore" aria-expanded="' + BWK_MORE + '" onclick="bwkMore()">🗂 ' + (BWK_MORE ? '더 보기 닫기' : '더 보기 — 자료 · 내보내기 · 저장 · 손보기 ' + n + '가지') + '</button>' +
       '<div class="bwk-rmore" id="bwkRailRest"' + (BWK_MORE ? '' : ' hidden') + '>' +
@@ -490,6 +486,7 @@
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
     '.bwk-rtop button{appearance:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;min-height:58px;border:1px solid #C9DAF8;background:#F5F9FF;border-radius:12px;padding:8px 10px;color:var(--e-ink,#191F28);cursor:pointer}',
     '.bwk-rtop button:hover{border-color:#1A56DB;background:#fff}',
+    '.bwk-rtop button:last-child:nth-child(odd){grid-column:1/-1}',   /* 판 X827 — 다섯이면 끝 칸은 한 줄 통째 */
     '.bwk-rtop .ic{grid-row:1/3;font-size:20px;line-height:1}.bwk-rtop b{font-size:14px;font-weight:800;line-height:1.25;word-break:keep-all}',
     '.bwk-rtop small{font-size:11.5px;color:var(--e-sub,#4E5968);line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
     '.bwk-rmb{appearance:none;width:100%;margin-top:8px;min-height:42px;border:1px dashed #B0B8C1;background:#fff;border-radius:10px;font-size:13px;font-weight:700;color:var(--e-sub,#4E5968);cursor:pointer}',
@@ -534,6 +531,49 @@
     ' .bwk-gapk b{font-size:18px}',
     ' .bwk{padding-bottom:84px}',
     ' .bwk-dock{display:flex}',
+    '}',
+    /* ══ 판 X826 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
+         「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
+       ★ 작업대(body.bwk-on)에서만 — 고객에게 보여주기(.show) · 예전 네 걸음은 손대지 않습니다.
+       ★ 색은 둘만 남깁니다 — 파랑(#1A56DB · 고르는 것 · 누르는 것)과 빨강(#E03131 · 해지 · 빠짐 · 없어짐).
+         뜻을 색만으로 나르지 않습니다 — 「해지 · 없어짐 · 줄어듦」 낱말은 그대로 섭니다. */
+    '@media screen{',
+    /* 위 띠 — 파랑 그라데이션 대신 흰 띠 한 줄 */
+    ' body.bwk-on .bar{background:#fff!important;background-image:none!important;color:#191F28;border-bottom:0!important;box-shadow:inset 0 -1px 0 #E5E8EB!important}',
+    ' body.bwk-on .bar .lg{color:#191F28}body.bwk-on .bar .lg em{background:#EBF3FF;color:#1A56DB;border:0;box-shadow:none}',
+    ' body.bwk-on .bar .tab,body.bwk-on .bar .mini,body.bwk-on .bar .btn{background:#fff!important;background-image:none!important;border:1px solid #E5E8EB!important;color:#4E5968!important;box-shadow:none!important}',
+    ' body.bwk-on .bar .tab.on,body.bwk-on .bar .mini.on{background:#1A56DB!important;border-color:#1A56DB!important;color:#fff!important}',
+    ' body.bwk-on .bar .who{color:#4E5968}',
+    /* 카드 — 왼쪽 색 띠 · 칸 이름 앞 막대 · 알약(누구인가 · 돈 …)을 걷고 흰 판 한 장 */
+    ' body.bwk-on .bwk .card::before{display:none!important}',
+    ' body.bwk-on .bwk .card>h2::before{display:none!important}',
+    ' body.bwk-on .bwk .card{border:1px solid #E5E8EB;box-shadow:none}',
+    ' body.bwk-on .bwk .f label{border-left:0!important;padding-left:0!important;color:#6B7684}',
+    /* 계약 줄 — 6px 색 띠 · 칸 바탕색 대신 흰 줄. 해지만 글자로 · 빨강 한 점으로 */
+    ' body.bwk-on .bwk-row,body.bwk-on .bwk-row.endo,body.bwk-on .bwk-row.cancel,body.bwk-on .bwk-row.new{border-left:1px solid #E5E8EB;background:#fff}',
+    ' body.bwk-on .bwk-row .nm em{color:#4E5968}body.bwk-on .bwk-row.cancel .nm em{color:#E03131}',
+    ' body.bwk-on .bwk-seg{background:#F2F4F6;border:0;padding:3px;gap:2px}body.bwk-on .bwk-seg button{border:0!important;border-radius:9px;min-height:44px}',
+    ' body.bwk-on .bwk-seg button.keep.on,body.bwk-on .bwk-seg button.endo.on{background:#fff;color:#1A56DB;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    ' body.bwk-on .bwk-seg button.cancel.on{background:#fff;color:#E03131;box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+    ' body.bwk-on .bwk-tag{background:#F2F4F6;color:#4E5968}',
+    /* 빈 곳 칩 · 빠지는 담보 칩 — 색 덩어리 대신 글자 색 하나 */
+    ' body.bwk-on .bwk-gapl span{border-color:#EEF0F3;background:#fff}',
+    ' body.bwk-on .bwk-gapl span.x b,body.bwk-on .bwk-gapl span.h b{background:none;padding:0;font-size:13px}',
+    ' body.bwk-on .bwk-gapl span.x b{color:#E03131}body.bwk-on .bwk-gapl span.h b{color:#4E5968}',
+    ' body.bwk-on .bwk-gapk i.to,body.bwk-on .bwk-gapk .h i.to,body.bwk-on .bwk-gapk .x i.to{color:#191F28}',
+    ' body.bwk-on .bct-row,body.bwk-on .bct-row.endo{background:#F9FAFB;border:0}',
+    ' body.bwk-on .bct-box{background:#fff;border:1px solid #E5E8EB}',
+    ' body.bwk-on .bct-c{border-color:#EEF0F3}body.bwk-on .bct-c b{background:none!important;padding:0;font-size:12.5px}',
+    ' body.bwk-on .bct-c.x b{color:#E03131}body.bwk-on .bct-c.h b{color:#4E5968}body.bwk-on .bct-c.o b{color:#1A56DB}',
+    ' body.bwk-on .bct-k .h b,body.bwk-on .bct-cnt .h b{color:#191F28}body.bwk-on .bct-k .o b{color:#1A56DB}',
+    /* 결과 칸 · 할 일 — 초록 · 주황 대신 파랑 · 빨강 */
+    ' body.bwk-on .bwk-cnt .up b,body.bwk-on .bwk-prem b.dn{color:#1A56DB}body.bwk-on .bwk-cnt .dn b,body.bwk-on .bwk-prem b.up{color:#E03131}',
+    ' body.bwk-on .bwk-warn{background:#F9FAFB;color:#191F28}',
+    ' body.bwk-on .bwk-gd li.done .n{background:#1A56DB}',
+    /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
+    ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#1A56DB}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#1A56DB;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
   ].join('\n');
