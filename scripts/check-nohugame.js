@@ -24,10 +24,10 @@ const NG = rd('app/재무설계/노후게임.html'), DK = rd('app/재무설계/�
 
 console.log('[1] 같은 옷 (정적)');
 const toss = h => /<html[^>]*class="[^"]*\bpb-toss\b/.test(h);
-/* 판 X839 — 사장님 말씀 (2026-12-12) 「통째로 11월 판」.
+/* 판 X852 — 사장님 말씀 (2026-12-12) 「통째로 11월 판」.
    옛 계산기(finance.html)만 11월 판(토스 옷 없음)으로 돌아갔습니다. 나머지 셋은 그대로 토스입니다 */
 is(toss(NG) && toss(DK) && toss(NC), '게임 · 상담덱 · 새 계산기가 모두 html class="pb-toss"');
-is(!toss(FIN), '옛 계산기(finance.html)는 토스 옷이 없다 — 11월 판(판 X839)');
+is(!toss(FIN), '옛 계산기(finance.html)는 토스 옷이 없다 — 11월 판(판 X852)');
 is(/href="pb-theme\.css"/.test(NG) && PB.includes(':root.pb-toss{'), '게임 색은 pb-theme.css 의 토스 값 한 곳을 가리킨다(5번)');
 is(!/prefers-color-scheme:\s*dark|data-theme="dark"/.test(NG), '밝은 화면 고정 — 어두운 옷 갈래가 없다');
 
