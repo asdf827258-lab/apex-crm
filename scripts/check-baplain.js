@@ -4,7 +4,10 @@
 
    [1] 위 띠 — 파랑 그라데이션 대신 흰 띠
    [2] 카드 · 계약 줄 — 왼쪽 색 띠 0 · 칸 이름 앞 파란 막대 0 · 계약 줄 바탕은 흰색
-   [3] 색은 둘 — 작업대 안 강조 글자 · 칸 색이 파랑(#1A56DB) · 빨강(#E03131) 과 회색 · 검정뿐 (초록 · 주황 · 보라 0)
+   [3] 색은 둘 — 작업대 안 강조 글자 · 칸 색이 <b>강조색 하나</b> · 빨강(#E03131) 과 회색 · 검정뿐 (초록 · 주황 0)
+       ★ 판 X832 — 사장님 말씀 (2026-12-12) 「시그널플래너 … 글씨, 테마 등은 그대로 복사해서」 → 강조색 하나가 파랑(#1A56DB)에서
+         <b>보라(#5025FF · 시그널플래너 화면에서 재어 온 값)</b>로 바뀌었습니다. 「하나 + 빨강」 규칙은 그대로 —
+         파랑이 한 자리라도 남으면 두 색이 섞인 것이라 이제 그것도 울립니다.
    [4] 뜻은 글자로 남는다 — 해지 · 없어짐 · 줄어듦 낱말이 그대로 선다 (색만으로 나르지 않음)
    [5] 옷은 한 벌 — 🎨 테마 단추 없음 · 예전에 돈의길을 골라 두어도 목각
    [6] 고객에게 보여주기(.show)는 손대지 않았다 — 제 파랑(#3182F6) 그대로
@@ -61,8 +64,8 @@ const head = (t) => console.log('\n' + t);
         if (k === 'l' && !(parseFloat(q.borderLeftWidth) > 0)) return;
         if (k === 'c' && !(e.childNodes.length && [].some.call(e.childNodes, n => n.nodeType === 3 && n.textContent.trim()))) return;
         const h = sat(v); if (h === null) return;
-        const blue = h >= 200 && h <= 235, red = h <= 10 || h >= 345;
-        if (!blue && !red) { const t = (e.className || e.tagName) + ':' + k + ':' + v; off[t] = (off[t] || 0) + 1; } }); });
+        const one = h >= 245 && h <= 262, red = h <= 10 || h >= 345;   /* 판 X832 — 강조색 하나 = 보라 #5025FF(252°) · #3D12E6(252°) */
+        if (!one && !red) { const t = (e.className || e.tagName) + ':' + k + ':' + v; off[t] = (off[t] || 0) + 1; } }); });
     const words = document.querySelector('.bwk-main').innerText;
     const seg = [].map.call(document.querySelectorAll('.bwk-seg button'), b => Math.round(b.getBoundingClientRect().height));
     return { on, barBg: bar.backgroundImage + '|' + bar.backgroundColor, stripe, nCards: cards.length, labs, rowBad, nRows: rows.length, off: Object.keys(off),
@@ -78,9 +81,9 @@ const head = (t) => console.log('\n' + t);
   is(R.labs === 0, '칸 이름 앞 파란 막대 0 — ' + R.labs);
   is(R.nRows >= 4 && !R.rowBad.length, '계약 줄 — 6px 색 띠 · 칸 바탕색 없이 흰 줄 ' + (R.rowBad.length ? '⟨' + R.rowBad.join(' / ') + '⟩' : '(' + R.nRows + '줄)'));
 
-  head('[3] 색은 둘 — 파랑 · 빨강');
+  head('[3] 색은 둘 — 보라 하나 · 빨강');
   if (R.off.length) R.off.slice(0, 6).forEach(x => console.log('      · ' + x));
-  is(R.off.length === 0, '★ 작업대 안 색 = 파랑 · 빨강 (+ 회색 · 검정) 뿐 — 다른 색 ' + R.off.length + '자리');
+  is(R.off.length === 0, '★ 작업대 안 색 = 보라 하나 · 빨강 (+ 회색 · 검정) 뿐 — 다른 색 ' + R.off.length + '자리');
 
   head('[4] 뜻은 글자로');
   is(R.words.cut && R.words.gone && R.words.endo, '해지 · 배서 · 없어짐 낱말이 그대로 선다 — 색만으로 나르지 않는다');
@@ -106,6 +109,6 @@ const head = (t) => console.log('\n' + t);
   is(errs.length === 0, '터진 것 0');
 
   await br.close(); srv.close();
-  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 토스 한 벌 — 흰 바탕 · 파랑 하나 (빨강은 해지 · 빠짐에만)');
+  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 옷 한 벌 — 흰 바탕 · 보라 하나 (빨강은 해지 · 빠짐에만)');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
