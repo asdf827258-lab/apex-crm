@@ -4526,7 +4526,7 @@ function jvMv(id){
 }
 /* 판 X836 — 본체 TAB_MOVED 에서 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 열 때 옛 id 를 들고 가야 그 탭에 앉습니다 */
 function jvSub(id){
-  try { var mv = inCrm && window.parent.TAB_MOVED && window.parent.TAB_MOVED[id]; return !!mv && !/^bapd/.test(mv) && String(mv).indexOf(':') > 0; } catch(e){ return false; }
+  try { return !!(inCrm && typeof window.parent.navMovedSub === 'function' && window.parent.navMovedSub(id)); } catch(e){ return false; }
 }
 function jvHere(id){
   if (!id) return;

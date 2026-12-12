@@ -17651,6 +17651,8 @@ function nfNear(a, b){
    자비스는 옛 이름을 그대로 집어 go() 로 보내야 <b>그 탭</b>(질병코드 · 🧠 두뇌)에 바로 앉습니다.
    옛 이름 · 낱말은 <b>옮겨 간 자리의 낱말</b>도 됩니다 — 「수술명」 을 쳐도 찾아보기가 섭니다. */
 function navMovedHost(id){var mv=(typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[id]:'';if(!mv)return '';return /^bapd/.test(mv)?'frmake':String(mv).split(':')[0];}
+/* 판 X836 — 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 자비스가 여는 단추에 옛 id 를 실을지 여기 묻습니다 */
+function navMovedSub(id){var mv=(typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[id]:'';return !!mv&&!/^bapd/.test(mv)&&String(mv).indexOf(':')>0;}
 function navMovedWords(id){
   var o='',i,j,x;if(!id||typeof TABS==='undefined'||typeof TAB_MOVED!=='object'||!TAB_MOVED)return o;   /* id 없는 줄(사람 찾기)은 메뉴 낱말을 안 받습니다 — 빈 이름끼리 같다고 메뉴 낱말이 통째로 붙었습니다(check-navppl ⑥) */
   for(i=0;i<TABS.length;i++)for(j=0;j<(TABS[i].items||[]).length;j++){x=TABS[i].items[j];if(x&&x.id&&navMovedHost(x.id)===id)o+=' '+(x.title||'')+' '+(x.ak||'')+' '+x.id;}
