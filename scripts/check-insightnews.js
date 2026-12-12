@@ -119,9 +119,11 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑥+ 📜 고객에게 보낼 한 장 — 길게 한 장 (판 X834 · 「카드뉴스가 아니라 고객에게 보낼 한장으로 길게 딱 깔끔하게」)');
   { const L = I.longPlan(P), J = JSON.stringify(L);
     is(typeof win.inwOpen === 'function' && /LONG\.P = P;[\s\S]{0,200}longShow\(\)/.test(SRC), '상품전략기 「📣 고객뉴스」 → 한 장 창이 먼저(카드뉴스는 그 안 「🃏 카드뉴스로 만들기」)');
-    is(L.big && L.big.n === '1,000만원' && L.more.length >= 1 && /^2026년 12월 · 새로 나온 보장 소식$/.test(L.chip), '같은 뉴스 차례 · 큰 숫자는 받는 돈');
+    is(L.big && L.big.n === '1,000만원' && /^2026년 12월 · 새로 나온 보장$/.test(L.chip), '큰 숫자는 받는 돈(약관 근거 c_numbers)');
     is(!/소식지|500만원|6천만원/.test(J) && !/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|AIA|처브/.test(J), '회사 이름 · 「소식지」 줄 없음');
-    is(L.get.length === P.get.length && L.not.length === P.not.length && L.get.every((t, i) => t === P.get[i]), '한 장은 길어도 되니 줄을 자르지 않는다(고객 화면 글 그대로)');
+    is(L.get.length <= 3 && L.not.length <= 2 && L.get.every((t, i) => P.get[i].indexOf(t.replace(/…$/, '')) === 0), '어렵지 않게 — 셀프 체크 3줄 · 꼭 알아 두세요 2줄, 글은 고객 화면 글 앞부분 그대로');
+    const lg = 'a'.repeat(30) + '(가입 1년 안 50%) ' + 'b'.repeat(20) + ', 다음 마디';
+    is(I.chkCut('짧은 줄') === '짧은 줄' && !/\([^)]*$/.test(I.chkCut(lg)), '긴 줄은 마디 앞에서 — 괄호 속에서 안 끊음');
     is(/가상 사례예요\. 실제로 받는 금액은 가입 내용에 따라 달라요/.test(SRC) && /꼭 알아 두세요/.test(SRC), '「예를 들어」 는 가상 사례 · 「꼭 알아 두세요」 를 빼지 않음');
     is(/보내는 사람/.test(SRC) && /meName\(\)/.test(SRC.slice(SRC.indexOf('function longPaint'))), '맨 아래 보내는 사람 = 내 사진 · 이름 · 한마디(이 기기에만)');
     is(/꾹 눌러 저장/.test(SRC) && /function \(\) \{\s*if \(!LONG\.c\) return;\s*if \(typeof cnDownload === 'function'\)/.test(SRC) && /navigator\.share\(\{ files: \[f\] \}\)/.test(SRC), '⬇ 저장(CRM cnDownload) · 📤 공유 · 카톡 안에선 「꾹 눌러 저장」');
@@ -129,12 +131,22 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/#inwLong button\{min-height:44px/.test(SRC) && /#inwLong \.me input\{min-height:44px/.test(SRC), '단추·입력칸 44px');
   }
 
-  head('⑥++ 🖼 그림 세 장 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
-  { const pr = ['hero', 'worry', 'story'].map(k => I.picPrompt(k, P));
+  head('⑥+++ 🔥 후킹 (판 X834 · 「너무 어려워 강력한 후킹과 자극이 필요해 !」)');
+  { const K = ['cancer', 'care', 'brainheart', 'simple', 'health', 'life', 'annuity', 'dollar', 'driver', 'kids', 'etc'];
+    is(K.every(k => I.HOOK[k] && I.HOOK[k].length === 3 && /\*\*[^*]+\*\*/.test(I.HOOK[k][0] + I.HOOK[k][1])), '갈래 열한 개마다 물음 두 줄(강조 말) + 한 줄');
+    is(K.every(k => !/\d/.test(I.HOOK[k].join(''))), '★ 물음에는 숫자 없음 — 숫자는 「약관으로 확인한 숫자」 한 곳에서만');
+    is(I.longPlan(Object.assign({}, P, { kind: 'cancer' })).hook2 === I.HOOK.cancer[1] && I.longPlan(Object.assign({}, P, { kind: 'simple' })).kind === 'simple', '상품전략기 갈래(category)로 물음을 고른다');
+    is(I.longPlan({ title: '간병인 쓴 날마다', cat: '' }).kind === 'care', '갈래가 없으면 상품 이름으로');
+    is(/kind: p\.category/.test(INS), '상품전략기가 갈래를 넘긴다');
+    is(/'900 92px'/.test(SRC) && /'900 160px'/.test(SRC), '물음은 92px · 큰 숫자 160px');
+  }
+
+  head('⑥++ 🖼 그림 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
+  { const pr = ['hero', 'story'].map(k => I.picPrompt(k, P));
     is(pr.every(t => /absolutely no text, no letters, no numbers, no logos/.test(t) && /no hospital or company names/.test(t)), '그림에 글자·숫자·로고·병원·회사 이름 금지(숫자는 약관 근거 글로만)');
     is(/병원 로비/.test(I.picScene(P).hero) && /간병인/.test(I.picScene({ title: '간병인 쓴 날마다' }).hero), '보장 갈래에 맞는 장면(암 · 간병 …)');
-    is(/이야기 장면 — /.test(pr[2]) && /no graphic medical scenes/.test(pr[2]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
-    is(/function pic\(x, dry, slot, X, y, W\)/.test(SRC) && (SRC.match(/pic\(x, dry, '(hero|worry|story)'/g) || []).length === 3, '한 장 안에 그림 자리 셋(머리 · 걱정 · 사례) — 그림이 없으면 자리도 안 잡음');
+    is(/이야기 장면 — /.test(pr[1]) && /no graphic medical scenes/.test(pr[1]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
+    is(/function pic\(x, dry, slot, X, y, W\)/.test(SRC) && (SRC.match(/pic\(x, dry, '(hero|story)'/g) || []).length === 2, '한 장 안에 그림 자리 둘(머리 · 사례 — 걱정은 후킹 물음이 맡음) — 그림이 없으면 자리도 안 잡음');
     is(/if \(picCan\(\)\) window\.inwPicGen\(false\)/.test(SRC), '창이 열리면 빈 그림을 저절로 만든다(Gemini 연결이 있을 때)');
     is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /aspectRatio: '16:9'/.test(SRC), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 16:9');
     is(/📷 ' \+ N\[s\]/.test(SRC) && /function \(inp\) \{\s*var f = inp && inp\.files && inp\.files\[0\], slot/.test(SRC), '칸마다 📷 직접 올리기 · 바꾸기');

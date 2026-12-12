@@ -224,17 +224,48 @@
      그림은 캔버스로 직접 — 1080px 폭, 높이는 글 길이만큼. 카톡 안 브라우저는 내려받기가 막혀서 그림을 화면에 띄워 「꾹 눌러 저장」 도 같이. */
   var LW = 1080, LP = 80, LF = ' Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif';
   var LC = { ink: '#191F28', body: '#4E5968', sub: '#8B95A1', blue: '#1B64DA', blueBg: '#EEF4FF', line: '#E5E8EB', gray: '#F4F5F7', amber: '#B45309', amberBg: '#FFF7E8', navy: '#0B2447' };
+  /* ── 후킹 (판 X834 · 사장님 말씀 「너무 어려워 강력한 후킹과 자극이 필요해 !」) ──
+     맨 위는 설명이 아니라 <b>물음 하나</b> — 고객이 「어, 나는?」 하고 멈추게. 갈래(상품전략기 category)마다 한 벌.
+     ★ 물음에는 숫자를 안 넣는다(숫자는 아래 「약관으로 확인한 숫자」 한 곳에서만 · 약관 근거).
+     ★ 「간편」 물음은 간편심사 갈래에서만(사실인 것만). 글은 확 줄인다 — 줄마다 한 마디, 긴 목록·조항 이름은 뺀다. */
+  var HOOK = {
+    cancer: ['암 진단비 한 번,', '그걸로 **충분할까요?**', '암 치료는 몇 년씩 이어지는데요'],
+    care: ['입원하면 간병,', '**누가** 해 주나요?', '가족이 일을 쉬어야 할 수도 있어요'],
+    brainheart: ['쓰러진 그날,', '치료비 **준비돼 있나요?**', '뇌·심장 병은 예고 없이 와요'],
+    simple: ['병이 있어도', '**가입될까요?**', '아픈 적 있는 분도 볼 수 있는 보장이에요'],
+    health: ['큰 병 걸리면', '지금 보험으로 **될까요?**', '빈 곳은 아프고 나서야 보여요'],
+    life: ['내가 없을 때,', '가족은 **괜찮을까요?**', '남은 가족의 생활, 생각해 보셨어요?'],
+    annuity: ['은퇴 후 매달,', '얼마가 **들어오나요?**', '월급이 끊긴 뒤를 지금 준비해요'],
+    dollar: ['내 돈, 원화로만', '**모아도 될까요?**', '달러로 나눠 두는 방법도 있어요'],
+    driver: ['사고 한 번에', '**벌금·합의금**까지?', '운전대를 잡는 분이라면 꼭 보세요'],
+    kids: ['아이가 아플 때,', '**지금 보험**으로 될까요?', '아이 보험, 한 번 같이 봐요'],
+    etc: ['지금 내 보험,', '정말 **충분할까요?**', '빈 곳은 아프고 나서야 보여요']
+  };
+  function hookOf(p) {
+    var k = p.kind || '', t = (p.cat || '') + ' ' + (p.title || '');
+    if (!HOOK[k]) k = /암/.test(t) ? 'cancer' : /간병|요양|치매/.test(t) ? 'care' : /뇌|심장|혈관/.test(t) ? 'brainheart' : /운전|자동차/.test(t) ? 'driver' : /연금|노후/.test(t) ? 'annuity' : /달러/.test(t) ? 'dollar' : /종신|사망/.test(t) ? 'life' : /어린이|자녀|태아/.test(t) ? 'kids' : 'etc';
+    return { k: k, h: HOOK[k] };
+  }
+  function shortL(t, n) { return cutW(sents(t)[0] || t, n); }
+  /* 셀프 체크 한 줄 — 64자까지는 그대로, 길면 「, 」「 — 」 마디 앞에서(괄호 속에서 안 끊음 · 뜻이 반만 남지 않게) */
+  function chkCut(t) {
+    t = ('' + (t || '')).replace(/\s+/g, ' ').trim(); if (t.length <= 64) return t;
+    var ps = t.split(/(?:, | — )/), out = ps[0], k;
+    if (out.length > 64) return cutW(t, 48);
+    for (k = 1; k < ps.length && (out + ', ' + ps[k]).length <= 48; k++) out += ', ' + ps[k];
+    return out;
+  }
   function longPlan(p) {
-    var tq = trustQ(p), nums = okNums(p), pk = pickNum(nums), i;
-    var worry = sents(tq.rest).filter(function (x) { return !!x.trim(); });
-    if (worry.length && /^(약관|다만|이 보험|이 상품)/.test(worry[0].trim())) worry = [];
-    var more = []; for (i = 0; i < nums.length && more.length < 4; i++) if (!pk || nums[i] !== pk.n) more.push({ l: nums[i].label, v: nums[i].value });
+    var tq = trustQ(p), nums = okNums(p), pk = pickNum(nums), hk = hookOf(p);
     return {
-      chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장 소식' : (p.cat || '보장') + ' · 보장 뉴스',
-      title: p.title || '', worry: worry.length ? worry.join(' ') : '이런 일이 생기면, 지금 보험으로 충분할까요? 한 번쯤 궁금하셨죠?',
-      one: p.one || '', big: pk ? { label: pk.n.label.replace(/\s*\(.*$/, '').length >= 4 ? pk.n.label.replace(/\s*\(.*$/, '') : pk.n.label, n: pk.big, v: pk.n.value } : null,
-      more: more, story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: '' + p.story.text } : null,
-      get: (p.get || []).slice(0, 4), not: (p.not || []).slice(0, 4), ask: tq.q
+      chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장' : '보장 소식', kind: hk.k,
+      hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2],
+      title: p.title || '',
+      big: pk ? { label: pk.n.label.replace(/\s*\(.*$/, '').length >= 4 ? pk.n.label.replace(/\s*\(.*$/, '') : pk.n.label, n: pk.big, v: pk.n.value } : null,
+      story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: shortL(p.story.text, 70) } : null,
+      get: (p.get || []).slice(0, 3).map(chkCut),
+      not: (p.not || []).slice(0, 2).map(function (t) { return chkCut(sents(t)[0] || t); }),
+      ask: tq.q
     };
   }
   function wrapL(x, t, w) {
@@ -270,89 +301,88 @@
     }
     return H;
   }
+  /* 「**말**」 을 강조색으로 — 한 줄 안에서만 */
+  function hlLine(x, dry, t, X, Y, font, base, hi) {
+    var parts = ('' + t).split('**'), xx = X, k; x.font = font + LF; x.textBaseline = 'top';
+    for (k = 0; k < parts.length; k++) { if (!parts[k]) continue; if (!dry) { x.fillStyle = k % 2 ? hi : base; x.fillText(parts[k], xx, Y); } xx += x.measureText(parts[k]).width; }
+    return xx - X;
+  }
   function longPaint(x, dry, D) {
-    var W = LW - LP * 2, y = 96, i, h, X = LP;
-    /* 머리 */
-    x.font = '700 30px' + LF; var cw = x.measureText(D.chip).width + 48;
-    if (!dry) { rr(x, X, y, cw, 60, 30, LC.blueBg); x.fillStyle = LC.blue; x.textBaseline = 'middle'; x.fillText(D.chip, X + 24, y + 31); }
-    y += 60 + 36;
-    y += txt(x, dry, D.title, X, y, W, '800 68px', LC.ink, 92) + 20;
-    y += txt(x, dry, '새로 나온 보장, 쉽게 풀어 드릴게요', X, y, W, '500 34px', LC.sub, 48) + 48;
-    h = pic(x, dry, 'hero', X, y, W); if (h) y += h + 64; else y += 16;
-    function sec(k) { if (!dry) { x.fillStyle = LC.blue; x.font = '800 30px' + LF; x.textBaseline = 'top'; x.fillText(k, X, y); } y += 52; }
-    function rule() { if (!dry) { x.fillStyle = LC.line; x.fillRect(X, y, W, 2); } y += 64; }
-    /* 걱정 */
-    rule(); sec('요즘 이런 걱정');
-    y += txt(x, dry, D.worry, X, y, W, '700 44px', LC.ink, 66) + 40;
-    h = pic(x, dry, 'worry', X, y, W); y += h ? h + 64 : 24;
-    /* 그래서 나온 보장 */
-    if (D.one) { rule(); sec('그래서 이런 보장이 나왔어요'); y += txt(x, dry, D.one, X, y, W, '500 40px', LC.body, 64) + 64; }
-    /* 큰 숫자 */
+    var W = LW - LP * 2, y = 0, i, h, X = LP;
+    /* ① 후킹 — 짙은 남색 통째 */
+    var hy = 0, top = 96;
+    x.font = '800 30px' + LF; var cw = x.measureText(D.chip).width + 48;
+    var hh = top + 60 + 44 + 104 * 2 + 18 + 50 + 56, hp = longImg('hero') ? Math.round(W * 9 / 16) + 56 : 0;
+    if (!dry) {
+      x.fillStyle = LC.navy; x.fillRect(0, hy, LW, hh + hp + 24);
+      rr(x, X, top, cw, 60, 30, 'rgba(255,255,255,.14)'); x.fillStyle = '#FFD43B'; x.textBaseline = 'middle'; x.font = '800 30px' + LF; x.fillText(D.chip, X + 24, top + 31);
+      hlLine(x, false, D.hook1, X, top + 60 + 44, '900 92px', '#FFFFFF', '#FFD43B');
+      hlLine(x, false, D.hook2, X, top + 60 + 44 + 104, '900 92px', '#FFFFFF', '#FFD43B');
+      x.font = '600 40px' + LF; x.fillStyle = '#B8C7E0'; x.textBaseline = 'top'; x.fillText(D.hookSub, X, top + 60 + 44 + 208 + 18);
+    }
+    y = hh;
+    if (hp) { pic(x, dry, 'hero', X, y, W); y += hp; }
+    y += 24 + 80;
+    /* ② 답 — 그래서 이 보장 */
+    if (!dry) { x.fillStyle = LC.blue; x.font = '800 34px' + LF; x.textBaseline = 'top'; x.fillText('👉 그래서 나온 보장', X, y); }
+    y += 60;
+    y += txt(x, dry, D.title, X, y, W, '900 64px', LC.ink, 84) + 56;
+    /* ③ 큰 숫자 */
     if (D.big) {
-      var bh = 0, by = y; x.font = '700 34px' + LF;
-      bh += 56 + txt(x, true, D.big.label, 0, 0, W - 112, '700 36px', LC.ink, 52) + 16 + 130 + 16 + txt(x, true, D.big.v, 0, 0, W - 112, '500 32px', LC.body, 48) + 20 + 44 + 56;
+      var lh2 = txt(x, true, D.big.label, 0, 0, W - 112, '700 38px', LC.ink, 54), bh = 56 + lh2 + 16 + 170 + 12 + 40 + 56, by = y;
       if (!dry) {
-        rr(x, X, by, W, bh, 36, LC.blueBg);
-        var yy = by + 56; x.fillStyle = LC.blue; x.font = '800 28px' + LF; x.textBaseline = 'top'; x.fillText('약관으로 확인한 숫자', X + 56, yy); yy += 52;
-        yy += txt(x, false, D.big.label, X + 56, yy, W - 112, '700 36px', LC.ink, 52) + 16;
-        x.font = '900 120px' + LF; x.fillStyle = LC.blue; x.fillText(D.big.n, X + 52, yy); yy += 130 + 16;
-        yy += txt(x, false, D.big.v, X + 56, yy, W - 112, '500 32px', LC.body, 48) + 20;
-        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가입 내용에 따라 달라요', X + 56, yy);
+        rr(x, X, by, W, bh, 40, LC.blueBg);
+        var yy = by + 56; yy += txt(x, false, D.big.label, X + 56, yy, W - 112, '700 38px', LC.ink, 54) + 16;
+        x.font = '900 160px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText(D.big.n, X + 48, yy); yy += 170 + 12;
+        x.font = '500 30px' + LF; x.fillStyle = LC.sub; x.fillText('약관으로 확인한 숫자 · 가입 내용에 따라 달라요', X + 56, yy);
       }
-      y += bh + 64;
+      y += bh + 88;
     }
-    /* 숫자로 더 */
-    if (D.more.length) {
-      rule(); sec('약관에 이렇게 적혀 있어요');
-      for (i = 0; i < D.more.length; i++) {
-        y += txt(x, dry, D.more[i].l, X, y, W, '700 36px', LC.ink, 52) + 6;
-        y += txt(x, dry, D.more[i].v, X, y, W, '500 34px', LC.body, 52) + (i < D.more.length - 1 ? 36 : 64);
+    /* ④ 3초 셀프 체크 */
+    if (D.get.length) {
+      if (!dry) { x.fillStyle = LC.ink; x.font = '900 52px' + LF; x.textBaseline = 'top'; x.fillText('내 보험에도 있나요?', X, y); x.fillStyle = LC.sub; x.font = '600 32px' + LF; x.fillText('3초 셀프 체크', X, y + 70); }
+      y += 70 + 64;
+      for (i = 0; i < D.get.length; i++) {
+        h = Math.max(96, 32 + txt(x, true, D.get[i], 0, 0, W - 140, '700 40px', LC.ink, 58) + 32);
+        if (!dry) { rr(x, X, y, W, h, 28, LC.gray); x.strokeStyle = LC.blue; x.lineWidth = 5; x.strokeRect(X + 36, y + h / 2 - 22, 44, 44); txt(x, false, D.get[i], X + 108, y + (h - txt(x, true, D.get[i], 0, 0, W - 140, '700 40px', LC.ink, 58)) / 2, W - 140, '700 40px', LC.ink, 58); }
+        y += h + 20;
       }
+      y += 68;
     }
-    /* 예를 들어 */
+    /* ⑤ 예를 들어 — 한 마디 */
     if (D.story) {
       h = pic(x, dry, 'story', X, y, W); if (h) y += h + 28;
-      var sh = 56 + 44 + txt(x, true, D.story.text, 0, 0, W - 112, '500 38px', LC.ink, 62) + 24 + 44 + 56, sy = y;
+      var th = txt(x, true, '“' + D.story.text + '”', 0, 0, W - 112, '700 44px', LC.ink, 64), sh = 56 + 44 + th + 20 + 40 + 56, sy = y;
       if (!dry) {
-        rr(x, X, sy, W, sh, 36, LC.gray);
-        var s2 = sy + 56; x.font = '800 28px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top';
-        x.fillText('예를 들어' + (D.story.who ? ' · ' + D.story.who : ''), X + 56, s2); s2 += 44 + 8;
-        s2 += txt(x, false, D.story.text, X + 56, s2 - 8, W - 112, '500 38px', LC.ink, 62) + 24;
-        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가상 사례예요. 실제로 받는 금액은 가입 내용에 따라 달라요.', X + 56, s2 - 8);
+        rr(x, X, sy, W, sh, 40, LC.gray);
+        x.font = '800 30px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText('예를 들어' + (D.story.who ? ' · ' + D.story.who : ''), X + 56, sy + 56);
+        txt(x, false, '“' + D.story.text + '”', X + 56, sy + 56 + 44, W - 112, '700 44px', LC.ink, 64);
+        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가상 사례예요. 받는 금액은 가입 내용에 따라 달라요.', X + 56, sy + 56 + 44 + th + 20);
       }
-      y += sh + 64;
+      y += sh + 72;
     }
-    /* 셀프 체크 */
-    if (D.get.length) {
-      rule(); sec('지금 보험에 이게 있나요?');
-      for (i = 0; i < D.get.length; i++) {
-        if (!dry) { x.strokeStyle = LC.blue; x.lineWidth = 4; x.strokeRect(X + 2, y + 8, 40, 40); }
-        h = txt(x, dry, D.get[i], X + 68, y, W - 68, '500 38px', LC.ink, 58); y += h + 30;
-      }
-      y += 34;
-    }
-    /* 꼭 알아 두세요 */
+    /* ⑥ 꼭 알아 두세요 — 두 줄만 */
     if (D.not.length) {
-      var nh = 56 + 52, k2;
-      for (k2 = 0; k2 < D.not.length; k2++) nh += txt(x, true, D.not[k2], 0, 0, W - 112 - 36, '500 34px', LC.body, 54) + 24;
+      var nh = 52 + 52, k2;
+      for (k2 = 0; k2 < D.not.length; k2++) nh += txt(x, true, D.not[k2], 0, 0, W - 148, '600 36px', LC.body, 54) + 20;
       nh += 32; var ny = y;
       if (!dry) {
         rr(x, X, ny, W, nh, 36, LC.amberBg);
-        var n2 = ny + 56; x.font = '800 30px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('꼭 알아 두세요', X + 56, n2); n2 += 52;
-        for (k2 = 0; k2 < D.not.length; k2++) { x.fillStyle = LC.amber; x.font = '800 34px' + LF; x.fillText('·', X + 56, n2); n2 += txt(x, false, D.not[k2], X + 56 + 36, n2, W - 112 - 36, '500 34px', LC.body, 54) + 24; }
+        var n2 = ny + 52; x.font = '800 32px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('⚠ 꼭 알아 두세요', X + 56, n2); n2 += 52;
+        for (k2 = 0; k2 < D.not.length; k2++) { x.fillStyle = LC.amber; x.font = '800 36px' + LF; x.fillText('·', X + 56, n2); n2 += txt(x, false, D.not[k2], X + 92, n2, W - 148, '600 36px', LC.body, 54) + 20; }
       }
-      y += nh + 64;
+      y += nh + 72;
     }
-    /* 같이 봐요 */
-    var ch = 64 + 2 * 66 + 24 + txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 54) + 64, cy = y;
+    /* ⑦ 지금 바로 */
+    var ah = txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 52), ch = 64 + 76 + 76 + 24 + ah + 64, cy = y;
     if (!dry) {
-      rr(x, X, cy, W, ch, 40, LC.navy);
-      x.textBaseline = 'top'; x.font = '800 50px' + LF; x.fillStyle = '#fff'; x.fillText('증권 사진 한 장이면 돼요', X + 56, cy + 64);
-      x.fillStyle = '#8FB8FF'; x.fillText('빠진 곳이 있는지 같이 볼게요', X + 56, cy + 64 + 66);
-      txt(x, false, D.ask, X + 56, cy + 64 + 132 + 24, W - 112, '500 34px', '#D6E2F5', 54);
+      rr(x, X, cy, W, ch, 44, LC.blue);
+      x.textBaseline = 'top'; x.font = '900 62px' + LF; x.fillStyle = '#fff'; x.fillText('내 보험엔 있을까?', X + 56, cy + 64);
+      x.fillStyle = '#FFD43B'; x.fillText('증권 사진 한 장이면 돼요', X + 56, cy + 64 + 76);
+      txt(x, false, D.ask, X + 56, cy + 64 + 152 + 24, W - 112, '500 34px', '#E3EDFF', 52);
     }
     y += ch + 72;
-    /* 보내는 사람 */
+    /* ⑧ 보내는 사람 */
     var nm = meName(), ph = 168;
     if (!dry) {
       if (MEIMG) { x.save(); x.beginPath(); x.arc(X + ph / 2, y + ph / 2, ph / 2, 0, Math.PI * 2); x.clip(); var iw = MEIMG.width, ih = MEIMG.height, sz = Math.min(iw, ih); x.drawImage(MEIMG, (iw - sz) / 2, 0, sz, sz, X, y, ph, ph); x.restore(); }
@@ -376,7 +406,7 @@
      CRM 카드뉴스가 쓰는 그 그림 만들기(cnImgFetch · Gemini)를 그대로 부른다. 한 장 창이 열리면 빈 칸을 차례로 만든다.
      ★ 그림에 글자·숫자·로고를 넣지 말라고 꼭 붙인다(숫자는 약관 근거 글로만). 실제 사람·병원 이름 없음.
      ★ 직접 올린 사진이 있으면 그것을 둔다. 그림은 이 기기 화면에만(상품별로 잠깐 기억) — 서버에 안 올린다. */
-  var PIC_SLOTS = ['hero', 'worry', 'story'];
+  var PIC_SLOTS = ['hero', 'story'];   /* 걱정 칸은 후킹 물음이 맡아서 걷음 — 그림은 머리 · 사례 두 장 */
   function longImg(slot) { var P = LONG.P, m = P && LONG.imgs[P.id || P.title]; return m && m[slot] ? m[slot].img : null; }
   function picScene(P) {
     var t = (P.cat || '') + ' ' + (P.title || '');
@@ -487,7 +517,7 @@
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
   function picBar() {
-    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리', worry: '걱정', story: '사례' };
+    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리', story: '사례' };
     var slots = PIC_SLOTS.filter(function (s) { return s !== 'story' || (P && P.story && P.story.text); });
     var n = slots.filter(function (s) { return have[s]; }).length;
     return '<div class="pic"><b>🖼 그림 ' + n + '/' + slots.length + '</b>' + (LONG.busy ? ' <span class="bz">✨ 그림 만드는 중… ' + E(LONG.busy.replace(/^\S+ /, '')) + ' (장당 5~15초)</span>' : '') +
@@ -522,5 +552,5 @@
   };
 
   /* 점검용 */
-  window._inw = { picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
