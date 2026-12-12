@@ -47,8 +47,10 @@ const srv = http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')
    적습니다 — 수만 적으면 다른 것으로 채워도 초록이 됩니다 (8번). */
 const 말씀 = {
   TA: ['ta_script','brain','onecmp','interpret','cs_assist','ins_asst','utphoto','mikki_talk','biz_news'],
-  AP: ['katalk','ins_asst','mikki_talk','ref_underwrite','med_disclosure'],
-  PC: ['bohum','contracts'],
+  AP: ['katalk','ins_asst','mikki_talk','ref_underwrite','med_disclosure', 'bohum','contracts'],
+  /* 🪜 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — 그때 「PC(제안)」 자리에 말씀하신 둘(bohum · contracts)은 제안이 든 AP 로,
+     그때 「CS(청약)」 자리에 말씀하신 일곱은 청약인 PC 로 옮겨 읽습니다(apex-stage.js NEW_MEANING 한 곳). 단계 값 「CS」 는 옛 뜻 = 청약이라 같은 일곱 */
+  PC: ['pdel','finance','car_fault','claims','ref_kcd','ref_surgery','ref_hidden'],
   CS: ['pdel','finance','car_fault','claims','ref_kcd','ref_surgery','ref_hidden']
 };
 

@@ -1516,6 +1516,31 @@ svg.ico{display:block;flex:none;vertical-align:-3px}
 .link-row .lr-d{font-size:var(--t6);color:var(--ink-4);margin-top:2px;line-height:1.5;}
 .link-row a.lr-go{flex-shrink:0;background:var(--primary);color:#fff;font-size:var(--t6);font-weight:800;border-radius:var(--r-sm);padding:8px 14px;text-decoration:none;white-space:nowrap;}
 .link-row a.lr-go:hover{background:var(--primary-hover);}
+/* 🔎 찾아보기 (판 X856) — 회사 한 줄 · 단추는 44px 아래로 안 내립니다(check-tap44) */
+.fd-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px}
+.fd-tab{min-width:0;min-height:44px;padding:0 4px;border-radius:var(--r-sm);border:1px solid var(--ink-7);background:var(--surface,#fff);font-weight:800;font-size:var(--t5);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.fd-tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.fd-fav{border:1px solid var(--ink-7);border-radius:var(--r-sm);padding:10px 12px;margin:0 0 10px;font-size:var(--t6)}
+.fd-fav-0{color:var(--ink-4);background:var(--ink-8)}
+.fd-favs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fd-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--primary);color:#fff;font-weight:800;text-decoration:none}
+.fd-portal{display:flex;align-items:center;gap:8px;border:1px solid var(--ink-7);border-radius:var(--r-sm);padding:8px 10px;margin:0 0 10px;font-weight:700}
+.fd-portal span{flex:1;min-width:0}
+.fd-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.fd-seg{display:flex;gap:4px}
+.fd-g{min-height:44px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--ink-7);background:var(--surface,#fff);font-weight:800;color:var(--ink-3);cursor:pointer}
+.fd-g.on{background:var(--ink-1,#111);border-color:var(--ink-1,#111);color:#fff}
+.fd-q{flex:1;min-width:140px;min-height:44px;padding:0 12px;border:1px solid var(--ink-7);border-radius:var(--r-sm);font-size:16px}
+.fd-list{border:1px solid var(--ink-7);border-radius:var(--r-sm);overflow:hidden}
+.fd-row{display:flex;align-items:center;gap:8px;padding:4px 10px;border-top:1px solid var(--ink-8);min-height:52px}
+.fd-row:first-child{border-top:0}
+.fd-nm{flex:1;min-width:0;font-weight:700;font-size:var(--t5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-star{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;color:var(--ink-5);cursor:pointer;padding:0}
+.fd-star.on{color:#E8A300}
+a.fd-go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-sm);background:var(--primary);color:#fff;font-weight:800;font-size:var(--t6);text-decoration:none;white-space:nowrap;flex-shrink:0}
+a.fd-home{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--ink-7);color:var(--ink-3);font-weight:700;font-size:var(--t6);text-decoration:none;white-space:nowrap;flex-shrink:0}
+.fd-none{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--ink-4);font-size:var(--t6);white-space:nowrap}
+.fd-empty{padding:16px;color:var(--ink-4);text-align:center}
 .gso-line{display:flex;align-items:center;gap:7px;font-size:var(--t6);color:var(--ink-3);background:var(--pur-l);border:1px solid #E9D5FF;border-radius:var(--r-sm);padding:9px 12px;margin:4px 0 12px;}
 .gso-line b{color:#6B21A8;}
 
@@ -11522,8 +11547,9 @@ function arTodoOf(x){
     : (x.d<=0?'오늘 상담했습니다. 기억이 살아 있을 때 다음 약속을 잡습니다'
       :(x.d===1?'어제 상담했습니다. 오늘 한 번 더 짚어 줍니다'
         :('상담하고 '+x.d+'일 지났습니다. 다음 날짜를 잡습니다')));
-  if(k==='PC')return '제안서를 냈습니다. 오늘 결론을 물어봅니다';
-  if(k==='CS')return '마무리 단계입니다. 청약 서류와 날짜를 잡습니다';
+  /* 판 X853 — 새 뜻: PC = 청약 · 옛 뜻 「CS」(청약 중)도 같은 말 + 바로잡기 안내 · 제안 뒤 결론 묻기는 AP 안 */
+  if(k==='PC')return '청약 단계입니다. 청약 서류와 날짜를 잡습니다';
+  if(k==='CS')return '청약 단계입니다(옛 뜻 「CS」 로 적힘 — PC 로 바로잡아 주세요). 청약 서류와 날짜를 잡습니다';
   if(k==='TA')return (x.d>=7)
     ? ('통화하고 '+x.d+'일 지났습니다. 날짜 두 개를 드리고 고르시게 하세요')
     : '통화는 됐습니다. 이제 만날 날짜를 잡습니다';
@@ -14846,14 +14872,15 @@ function chkLoad(force){
 /* ── <b>무엇으로 터치할까</b> — 읽은 것에서 한 가지만 ────────────────
    ★ 말은 apex-stage(APEX_STAGE.chk)가 들고 있습니다 (5번). 여기는 그 말에
      <b>담보 이름 한 개</b>를 끼워 넣을 뿐입니다.
-   ★ <b>어느 담보를 꺼내나</b> — AP·PC 는 <b>채워지는 곳</b>(gain), CS 는
+   ★ <b>어느 담보를 꺼내나</b> — AP(만남·제안) 는 <b>채워지는 곳</b>(gain), PC(청약) 는
      <b>줄어드는 곳</b>(loss)을 먼저 봅니다. 청약 직전에 물어야 할 것은
      「좋아지는 것」이 아니라 「나빠지는 것」입니다.
    ★ ba.html 의 diff 는 <b>못 읽음과 0 을 뭉갭니다</b>(C.b[k]||0). 그래서
      기존이 0 이거나 없으면 「기존에서 <b>못 찾았다</b>」 고 그대로 적습니다 —
      「보장이 없다」 고 단정하지 않습니다 (1번).
    ★ 금액은 <b>읽은 값을 그대로</b> 보여 주고, 말에는 안 넣습니다 (2번).  */
-var CHK_PICK={AP:'gain', PC:'gain', CS:'loss'};
+/* 판 X853 — 새 뜻: 청약 직전 = PC(옛 뜻 「CS」 포함) → loss · 제안까지 AP → gain */
+var CHK_PICK={AP:'gain', PC:'loss', CS:'loss'};
 function chkPickCov(stage,sum){
   if(!sum||!sum.top)return null;
   var first=CHK_PICK[stage]||'gain', other=(first==='gain')?'loss':'gain';
@@ -16376,11 +16403,13 @@ var TABS=[
    {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리'}
  ]},
  {group:'자료 조회',items:[
-   {id:'ref_jeonsan',icon:'🏢',title:'보험사 전산',cnt:'',ak:'보험 레퍼런스'},
+   /* 🔎 찾아보기 — 판 X856 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
+   {id:'ref_find',tk:'보험 레퍼런스',icon:'🔎',title:'찾아보기',cnt:'',ak:'보험 레퍼런스 자료 조회 협회 홈택스'},   /* 질병코드 · 수술명 · 전산 · 심평원 낱말은 옮겨 온 네 칸이 navMovedWords 로 넘겨 줍니다 — 여기 또 적으면 자비스가 좁은 이름 대신 이 칸을 집습니다 */
+   {id:'ref_jeonsan',tk:'보험 레퍼런스',icon:'🏢',title:'보험사 전산',cnt:'',hide:true,ak:'보험 레퍼런스'},
    {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',hide:true,ak:'보험 레퍼런스 유병자 인수 거절 병력'},
-   {id:'ref_kcd',icon:'📕',title:'질병코드·특약',cnt:'',ak:'계약관리'},
-   {id:'ref_surgery',icon:'🔪',title:'수술명 검색',cnt:'',ak:'계약관리'},
-   {id:'ref_hira',icon:'🔗',title:'건강보험심사평가원',cnt:'',ak:'보험 레퍼런스'}
+   {id:'ref_kcd',tk:'계약관리',icon:'📕',title:'질병코드·특약',cnt:'',hide:true,ak:'계약관리'},
+   {id:'ref_surgery',tk:'계약관리',icon:'🔪',title:'수술명 검색',cnt:'',hide:true,ak:'계약관리'},
+   {id:'ref_hira',tk:'보험 레퍼런스',icon:'🔗',title:'건강보험심사평가원',cnt:'',hide:true,ak:'보험 레퍼런스 심평원 HIRA'}
  ]},
  {group:'법인 컨설팅',items:[
    {id:'biz_diag',tk:'법인·사업자 컨설팅',icon:'🧭',title:'사업자 진단',cnt:'',ak:'법인·사업자 컨설팅 대표 절세 진단'},
@@ -16577,7 +16606,7 @@ var NAV_WHEN={
  mkt_meta:'grow', mkt_volume:'grow', mkt_combine:'grow', mkt_landing:'grow',
  mkt_card:'grow', ext_reply:'grow', ext_thread:'grow', ext_naver:'grow',
  /* 📚 찾아보고 배우기 */
- ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
+ ref_find:'know', ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
  ref_hira:'know', ref_hidden:'know', dz_guide:'know',
  biz_diag:'know', biz_fund:'know', biz_tax:'know', biz_ins:'know',
  biz_retire:'know', biz_staff:'know',
@@ -17363,6 +17392,7 @@ function tlpGroupsBy(q,loose){
       if(NAV_WHEN[id]!==g.k)continue;
       it=(typeof navItemOf==='function')?navItemOf(id):null;
       if(!it||!it.id)continue;                    /* 못 여는 화면은 안 세운다 */
+      if(navMovedHost(id))continue;               /* 판 X854 — 옮겨 간 칸은 옮겨 간 자리로만 선다 */
       if(q&&!(typeof navHit==='function'&&navHit(it,q,loose)))continue;
       rows.push(it);
     }
@@ -17623,9 +17653,21 @@ function nfNear(a, b){
   }
   return bad + (la - i) + (lb - j) <= 1;
 }
+/* 판 X854 — 옮겨 간 칸(TAB_MOVED)은 <b>메뉴 목록(☰ 서랍 · 간편 판)에 제 이름으로 안 섭니다</b> — 「전산」 을 치면 찾아보기와
+   옛 보험사 전산이 나란히 섰습니다. 거르는 것은 <b>단추를 세우는 두 자리</b>(navPaintBody · tlpGroupsBy)이고, navHit 은 맞나만 봅니다 —
+   자비스는 옛 이름을 그대로 집어 go() 로 보내야 <b>그 탭</b>(질병코드 · 🧠 두뇌)에 바로 앉습니다.
+   옛 이름 · 낱말은 <b>옮겨 간 자리의 낱말</b>도 됩니다 — 「수술명」 을 쳐도 찾아보기가 섭니다. */
+function navMovedHost(id){var mv=(typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[id]:'';if(!mv)return '';return /^bapd/.test(mv)?'frmake':String(mv).split(':')[0];}
+/* 판 X854 — 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 자비스가 여는 단추에 옛 id 를 실을지 여기 묻습니다 */
+function navMovedSub(id){var mv=(typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[id]:'';return !!mv&&!/^bapd/.test(mv)&&String(mv).indexOf(':')>0;}
+function navMovedWords(id){
+  var o='',i,j,x;if(!id||typeof TABS==='undefined'||typeof TAB_MOVED!=='object'||!TAB_MOVED)return o;   /* id 없는 줄(사람 찾기)은 메뉴 낱말을 안 받습니다 — 빈 이름끼리 같다고 메뉴 낱말이 통째로 붙었습니다(check-navppl ⑥) */
+  for(i=0;i<TABS.length;i++)for(j=0;j<(TABS[i].items||[]).length;j++){x=TABS[i].items[j];if(x&&x.id&&navMovedHost(x.id)===id)o+=' '+(x.title||'')+' '+(x.ak||'')+' '+x.id;}
+  return o;
+}
 function navHit(it,q,loose){
   if(!q)return true;
-  var hay=(it.title||'')+' '+(it.ak||'')+' '+(it.id||'');
+  var hay=(it.title||'')+' '+(it.ak||'')+' '+(it.id||'')+navMovedWords(it.id);
   if(hay.toLowerCase().indexOf(q.toLowerCase())>=0)return true;
   /* 「ㄱㅈ」 처럼 초성으로 쳐도 찾히게 — 고객 365일의 「고객」 이 ㄱㄱ 이다 */
   if(typeof cmCho==='function'&&typeof cmOnlyCho==='function'&&cmOnlyCho(q))
@@ -21794,7 +21836,7 @@ function navPaintBody(){
   if(NAV_Q){
     var hitN=0;
     vis.forEach(function(g){
-      g.items.forEach(function(it){ if(navHit(it,NAV_Q,false))hitN++; });
+      g.items.forEach(function(it){ if(!navMovedHost(it.id)&&navHit(it,NAV_Q,false))hitN++; });
     });
     /* 메뉴가 하나도 안 걸렸어도 <b>사람이 걸렸으면</b> 넓히지 않습니다.
        「홍길동」 을 치셨는데 한 글자 틀린 메뉴까지 올라오면, 정작 찾으신
@@ -21814,7 +21856,7 @@ function navPaintBody(){
     /* 찾는 중에는 걸린 것만 남긴다.
        평소에는 hide 가 달린 칸을 뺀다 — 지운 게 아니라 <b>눈에서만</b> 뺀 것이라
        찾기·음성·주소로는 그대로 열린다. */
-    var items=NAV_Q?g.items.filter(function(it){return navHit(it,NAV_Q,NAV_LOOSE);})
+    var items=NAV_Q?g.items.filter(function(it){return !navMovedHost(it.id)&&navHit(it,NAV_Q,NAV_LOOSE);})
                    :g.items.filter(function(it){return !it.hide;});
     if(NAV_Q&&!items.length)return;
     found+=items.length;
@@ -22166,7 +22208,7 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
             mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,ref_hidden:1,
-            ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
+            ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
             biz_diag:1,biz_tax:1,biz_ins:1,biz_retire:1,biz_staff:1,daily:1,
@@ -22388,6 +22430,9 @@ function goMoved(tab){
     finally{go._mv=0;}
     return 0;
   }
+  /* 판 X854 — 「칸:탭」 이면 그 칸의 탭을 먼저 고르고 칸으로 (예: ref_kcd → 찾아보기의 질병코드 탭) · 탭 고르는 손은 TAB_SUB 한 표 */
+  var c=String(mv).indexOf(':');
+  if(c>0){var h=mv.slice(0,c);try{if(typeof TAB_SUB==='object'&&TAB_SUB&&TAB_SUB[h])TAB_SUB[h](mv.slice(c+1));}catch(e){}return h;}
   return mv;
 }
 function go(tab){
@@ -23130,8 +23175,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 20:53';
-var APP_BUILD_NOTE='🧭 <b>3W 축하 배너 — 차례대로 도움말</b>(판 X845 · 사장님 말씀 「여기 들어가면, 차례대로 도움말로 띄워서 뭐부터 해야하는지 알려주면돼」) — 처음 들어오면 말풍선이 ① 사진 → ② 주수 → ③ 성함 → … → 만들기 차례로 짚어 줘요(여러 명 탭은 양식 → 엑셀 → 사진 → 모두 만들기 → ZIP). 위 「❓ 사용법」 으로 언제든 다시 보고, 「👉 지금 할 일」 이 지금 채울 칸에 금빛 테두리를 둘러 줘요. 바로 앞 판(이미 라이브): 🙈 채우면 자료 고객용(X846) · ⏪ 재무설계 계산기(X852) 등.';
+var APP_BUILD='2026-12-12 22:15';
+var APP_BUILD_NOTE='🗣 <b>앱 전체가 PC · CS 를 한 뜻으로 — PC 청약 · CS 증권전달·소개·관리</b>(판 X853 · 사장님 말씀 2026-12-12 「나머지 화면도 새뜻으로 받아, 그리고 점검해 · 기존에 기능들을 깔끔하게 정리해서 활용」) — 새 화면 없이 있던 표 · 화면의 칸 뜻만 옮겼습니다: 홈 600클럽(포지션 · 📊 영업활동 PC = 지금 청약 · CS = 증권·소개·관리 · 권유 PC = ✍️ 계약) · 「뭐가 필요할까요」 · 「고객의 현재 상황은?」 · 화법 칩(만남·제안 · 청약) · 영업 한 바퀴 · 만났어요(만남 전 단계만 AP 로) · 도구 화면 길 칸 · 고객 단계 여섯 칸 · 단계 지식 표(apex-stage — 제안 도구는 AP 뒤로 · 청약 줄이 PC). 팀 DB 의 「CS」 로 적힌 분(계약 전)은 화면마다 PC 청약으로 읽고 「옛 뜻」 이라 밝힙니다 — 바로잡기는 DB 통합 CRM 단계 일괄 변경으로. ★ 같이 실려 나가는 판(아직 라이브 전): X857 고객 창 단계 띠 · X856 · X854 찾아보기 · X847 창 줄이기 · X855 단계 일괄 변경 · X843 고객 창 다음 분 · 먼저 나간 X838~X850 신입 4주 교과서 · X845 3W 배너 차례 도움말 · X846 고객용 화면 · X852 재무설계 계산기도 그대로 들어 있습니다';
 
 
 
@@ -25688,7 +25733,7 @@ var VA_ALIAS={
  '제안서':'ai_prop','비교':'compare','카톡':'katalk',
  '청구':'claims','사후관리':'claims','실비':'med_silbi','실비계산기':'med_silbi',
  '건강검진':'med_checkup','알릴의무':'med_disclosure','고지':'med_disclosure','고지체크':'med_disclosure','예외질환':'med_disclosure',
- '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_jeonsan',
+ '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_find',
  '코칭':'branch_coach','팀코칭':'branch_coach','내코칭':'mycoach',
  '조직도':'org','조직':'org','매뉴얼':'manual','업무매뉴얼':'manual',
  '건의함':'voice','불편한점':'voice','설정':'settings','시스템점검':'health',
@@ -28617,7 +28662,7 @@ function renderDashboard(){
   [['finance','📊','재무설계 계산기','현금흐름·연금·보장·상속','feat'],
    ['blog','📝','콘텐츠 제작','블로그·Threads·인스타·유튜브',''],
    ['bojang','📑','제안서·보장분석','AI 보장분석·비포&애프터·비교',''],
-   ['ref_jeonsan','🏢','보험 레퍼런스','전산·질병코드·수술·숨은보험금',''],
+   ['ref_find','🔎','찾아보기','전산·질병코드·수술명·심평원',''],
    ['mkt_meta','📣','마케팅','메타광고·키워드·랜딩·명함',''],
    ['cs_assist','💬','고객 상담 도구','상담·피드백·니즈·금소법',''],
    ['med_silbi','🩺','건강·의료 분석','실비·건강검진·알릴의무',''],
@@ -39675,12 +39720,16 @@ function hmStPick(key,w){
 }
 /* <b>DB 에 적힌 상황</b> — 묻는 곳은 그 줄 하나입니다 (5번). 지어내지 않습니다 */
 function hmStNow(key){
-  var L=(typeof hmSteps==='function')?hmSteps():[],i,x=null;
+  var L=(typeof hmSteps==='function')?hmSteps():[],i,x=null,p;
   for(i=0;i<L.length;i++)if(L[i].key===key){x=L[i];break;}
   if(!x)return '';
   var k=(x.k==='db')?x.tk:x.k;
+  /* 판 X853 — 칸 뜻은 APEX_STAGE.posOf 한 곳: 옛 뜻 「CS」(청약 중) → PC · 계약완료 · 증권전달 · 소개완료 → CS */
+  if(x.k==='db'&&k!=='부재'&&k!=='거절'&&typeof APEX_STAGE!=='undefined'&&APEX_STAGE.posOf){ p=APEX_STAGE.posOf(k,x.cAt||''); if(p&&p.k)k=p.k; }
   return (HM_ST_WHAT.indexOf(k)>=0)?k:'';
 }
+/* 칸(TA · AP · PC · CS) → 단계 표(TDO) 의 열쇠 — CS 는 계약 뒤 칸(APEX_STAGE.posSt · 판 X853). 부재 · 거절은 그대로 */
+function hmStKey(w){ return (typeof APEX_STAGE!=='undefined'&&APEX_STAGE.posSt)?APEX_STAGE.posSt(w):w; }
 function hmStHtml(x){
   if(!x||!x.key)return '';
   var key=x.key,now=hmStNow(key),pick=HM_ST[key]||'',h,i,m,L,it;
@@ -39691,14 +39740,14 @@ function hmStHtml(x){
   /* 여섯 갈래 — <b>표에서 돕니다</b>. 삼항 사슬로 늘어놓지 않습니다 (5번) */
   h+='<div class="t-chips">';
   for(i=0;i<HM_ST_WHAT.length;i++){
-    m=(typeof TDO!=='undefined'&&TDO[HM_ST_WHAT[i]])||null;
+    m=(typeof TDO!=='undefined'&&TDO[hmStKey(HM_ST_WHAT[i])])||null;
     h+='<button type="button" class="t-chip'+(HM_ST_WHAT[i]===pick?' on':'')+'" '+
        'onclick="hmStPick(\''+osEsc(key)+'\',\''+osEsc(HM_ST_WHAT[i])+'\')">'+
        ((m&&m.e)?(m.e+' '):'')+osEsc(HM_ST_WHAT[i])+
        (HM_ST_WHAT[i]===now?' <b>·지금</b>':'')+'</button>';
   }
   h+='</div>';
-  m=(typeof TDO!=='undefined'&&TDO[pick])||null;
+  m=(typeof TDO!=='undefined'&&TDO[hmStKey(pick)])||null;
   if(!m)return h+'<div class="t-note">이 상황에 적어 둔 것이 아직 없습니다 — '+
     '지어서 적지 않습니다.</div>';
   /* 무엇으로 · 무엇을 얻어 오나 · 어떻게 — <b>표에 적힌 그대로</b> */
@@ -39712,7 +39761,7 @@ function hmStHtml(x){
        '<b>안 바뀌었습니다.</b> 바꾸시려면 아래 <b>「이분 자세히」</b> 의 '+
        '단계를 쓰십시오.</div>';
   /* 손에 쥘 도구 — <b>메뉴에 있는 것만</b>이라 누르면 반드시 열립니다 */
-  L=(typeof tdoTools==='function')?tdoTools(pick):[];
+  L=(typeof tdoTools==='function')?tdoTools(hmStKey(pick)):[];
   if(!L.length)
     h+='<div class="t-note">이 상황에 걸어 둔 도구가 <b>메뉴에 없습니다</b> — '+
        '없는 화면을 가리키지 않습니다.</div>';
@@ -50364,7 +50413,7 @@ var MAN_MAP=[
      chips:[['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
      how:'계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
     {no:8,ic:'🔎',cat:'자료 조회',when:'언제든 꺼내 볼 때',
-     chips:[['ref_jeonsan','🏢','보험사 전산'],['ref_kcd','📕','질병코드·특약'],['ref_surgery','🔪','수술명 검색'],['ref_hira','🔗','심평원']],
+     chips:[['ref_find','🔎','찾아보기 — 전산 · 질병코드 · 수술명 · 심평원']],
      how:'전산 로그인·질병코드·수술명·인수 조회를 한 곳에서 엽니다. 예전에 두 칸으로 흩어져 있던 것을 모았습니다.'},
     {no:9,ic:'🏭',cat:'법인 컨설팅',when:'사업자·법인 고객일 때',
      chips:[['biz_diag','🧭','사업자 진단'],['biz_fund','🏦','정책자금'],['biz_tax','🧾','세금컨설팅'],['biz_ins','☂️','보험 솔루션'],['biz_retire','🪙','퇴직금 관리'],['biz_staff','👥','직원관리']],
@@ -52776,7 +52825,7 @@ var RT_STUCK=[
  ['내가 어디서 막혔는지 모르겠습니다','mycoach','🌱 내 코칭','내 기록만 보고 어느 단계에서 새는지 짚어 줍니다.'],
  ['팀원이 안 움직입니다','branch_coach','🧑‍🏫 팀 코칭','먼저 볼 사람 3명이 이유와 함께 뽑혀 있습니다.'],
  ['발표할 자료가 필요합니다','brain','🧠 윤시현의 두뇌','주제를 적으면 표·그래프까지 들어간 PPT 파일이 만들어집니다.'],
- ['보험사 전산에 들어가야 합니다','ref_jeonsan','🏢 보험사 전산','회사별 바로가기가 모여 있습니다.'],
+ ['보험사 전산에 들어가야 합니다','ref_find','🔎 찾아보기 · 보험사','회사별 전산 · 홈페이지가 한 줄씩 · ⭐ 자주 쓰는 회사는 맨 위.'],
  ['화면이 이상하거나 불편합니다','voice','💬 건의함 · 불편한 점','적어 두면 그날 밤 작업에서 함께 봅니다.']
 ];
 
@@ -70229,13 +70278,13 @@ var LINKS=[
  {tab:'emcenter',icon:'🎓',title:'EM 전용 운영센터',desc:'대시보드 · 주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 · 팀원 · 자료실 · 데이터.',links:[{t:'🎓 EM 전용 운영센터 열기',u:EM_SITE}]},
  {tab:'mytodo',icon:'📋',title:'📋 APEX 할 일 — 내 할 일',desc:'같은 아이디로 내 할 일만 보여요. 새 창이 안 열렸으면 아래 단추를 누르세요.',links:[{t:'📋 내 할 일 열기',u:TODO_SITE},{t:'🖥 할 일 위젯(CRM 로그인 그대로)',u:'todo-widget.html'}]},
  {tab:'myperf',icon:'✍️',title:'EM 운영센터 · 팀원 화면',desc:'담당 EM 이 확인하면 확정됩니다. 다음 달 받을 돈도 같이 보여요.',links:[{t:'✍️ 새 탭으로 열기',u:EM_SITE+'/#mine'}]},
- {tab:'ref_jeonsan',icon:'🖥️',title:'통합 보험 전산 · 사이버창구 (설계사 로그인)',desc:'각 보험사 전산·사이버창구를 한 곳에서 접속하는 통합 전산 포털입니다. 아래 버튼으로 전산 홈페이지에 들어가 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 전산 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'🏢 설계사닷컴 · 통합 전산 홈페이지 바로가기',u:'http://xn--989an19aika.com/'}]},
- {tab:'ref_jeonsan',icon:'🔐',title:'생명보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 생명보험사 설계사 전산(사이버창구)으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성생명',u:'https://ga.samsunglife.com'},{t:'한화생명',u:'https://hmp.hanwhalife.com/online/ga'},{t:'교보생명',u:'https://ga.kyobo.com'},{t:'신한라이프',u:'https://ga.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://sfa.nhlife.co.kr:8443/'},{t:'미래에셋생명',u:'http://www.loveageplan.com'},{t:'동양생명',u:'http://1004.myangel.co.kr'},{t:'흥국생명',u:'https://sales.heungkuklife.co.kr/'},{t:'KB라이프',u:'https://sfa.kblife.co.kr/'},{t:'메트라이프',u:'http://metplus.metlife.co.kr'},{t:'푸본현대생명',u:'https://ez.fubonhyundai.com/'},{t:'DB생명',u:'http://etopia.idblife.com'},{t:'iM라이프(구 DGB)',u:'https://fgs.dgbfnlife.com:8443'},{t:'AIA생명',u:'https://imap.aia.co.kr'},{t:'라이나생명',u:'https://ga.lina.co.kr'},{t:'처브라이프',u:'http://esmart.chubblife.co.kr'},{t:'ABL생명',u:'http://ga.abllife.co.kr'},{t:'KDB생명',u:'http://kss.kdblife.co.kr'},{t:'하나생명',u:'https://ga.hanalife.co.kr'},{t:'BNP파리바카디프',u:'http://ga.cardif.co.kr'},{t:'IBK연금보험',u:'https://sf.ibki.co.kr/'}]},
- {tab:'ref_jeonsan',icon:'🔑',title:'손해보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 손해보험사 설계사 전산으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성화재',u:'https://erp.samsungfire.com'},{t:'현대해상',u:'https://sp.hi.co.kr'},{t:'DB손해보험',u:'https://www.mdbins.com'},{t:'KB손해보험',u:'https://nsales.kbinsure.co.kr/'},{t:'메리츠화재',u:'http://sales.meritzfire.com'},{t:'한화손해보험',u:'http://portal.hwgeneralins.com'},{t:'NH농협손해보험',u:'https://ss.nhfire.co.kr/'},{t:'흥국화재',u:'https://sales.heungkukfire.co.kr/'},{t:'롯데손해보험',u:'http://lottero.lotteins.co.kr'},{t:'예별손해보험(구 MG)',u:'https://mganet.mggeneralins.com'},{t:'AIG손해보험',u:'https://sso.aig.co.kr/gaLogin/gaLogin.jsp'},{t:'하나손해보험',u:'https://sfa.saleshana.com/index.html'},{t:'라이나손해보험',u:'https://ga.linagi.com/'}]},
- {tab:'ref_jeonsan',icon:'🏛️',title:'공제·유사보험 전산 (회사별 바로가기)',desc:'우체국보험·공제기관 전산입니다. 새 탭에서 본인 계정으로 로그인하세요.',links:[{t:'우체국보험',u:'https://epostlife.go.kr/LNLNDM10DM.do'},{t:'수협공제',u:'https://www.suhyup-bank.com/'},{t:'신협공제',u:'https://openbank.cu.co.kr/?sub=6000'},{t:'MG새마을금고공제',u:'https://insure.kfcc.co.kr/'},{t:'더케이(교직원공제)',u:'https://www.ktcu.or.kr/MH/MH-P010M01.do'}]},
- {tab:'ref_jeonsan',icon:'📇',title:'공용 채널 · 협회 · 조회',desc:'설계사 업무에 자주 쓰는 공식 공용 채널입니다. (전산 로그인은 위 통합 전산 포털을 이용하세요.)',links:[{t:'생명보험협회',u:'https://www.klia.or.kr'},{t:'손해보험협회',u:'https://www.knia.or.kr'},{t:'보험다모아',u:'https://www.e-insmarket.or.kr'},{t:'내보험찾아줌',u:'https://cont.insure.or.kr'},{t:'건강보험심사평가원',u:'https://www.hira.or.kr'},{t:'홈택스',u:'https://hometax.go.kr'},{t:'KOICD 질병분류',u:'https://www.koicd.kr'}]},
- {tab:'ref_jeonsan',icon:'🧬',title:'생명보험사 (참고 · 공식 홈페이지)',desc:'전산 접속은 위 통합 전산 포털을 사용하세요. 아래는 각 사 공식 홈페이지(상품공시·고객센터) 참고용입니다.',links:[{t:'삼성생명',u:'https://www.samsunglife.com'},{t:'한화생명',u:'https://www.hanwhalife.com'},{t:'교보생명',u:'https://www.kyobo.com'},{t:'신한라이프',u:'https://www.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://www.nhlife.co.kr'},{t:'미래에셋생명',u:'https://life.miraeasset.com'},{t:'동양생명',u:'https://www.myangel.co.kr'},{t:'흥국생명',u:'https://www.heungkuklife.co.kr'},{t:'KB라이프',u:'https://www.kblife.co.kr'},{t:'메트라이프',u:'https://www.metlife.co.kr'},{t:'푸본현대생명',u:'https://www.fubonhyundai.com'},{t:'DB생명',u:'https://www.idblife.com'},{t:'iM라이프',u:'https://www.imlifeins.co.kr'},{t:'AIA생명',u:'https://www.aia.co.kr'},{t:'라이나생명',u:'https://www.lina.co.kr'},{t:'처브라이프',u:'https://chubblife.co.kr'}]},
- {tab:'ref_jeonsan',icon:'🛡️',title:'손해보험사 (참고 · 공식 홈페이지)',desc:'전산 접속은 위 통합 전산 포털을 사용하세요. 아래는 각 사 공식 홈페이지(상품공시·고객센터) 참고용입니다.',links:[{t:'삼성화재',u:'https://www.samsungfire.com'},{t:'현대해상',u:'https://www.hi.co.kr'},{t:'DB손해보험',u:'https://www.idbins.com'},{t:'KB손해보험',u:'https://www.kbinsure.co.kr'},{t:'메리츠화재',u:'https://www.meritzfire.com'},{t:'한화손해보험',u:'https://www.hwgeneralins.com'},{t:'NH농협손해보험',u:'https://www.nhfire.co.kr'},{t:'흥국화재',u:'https://www.heungkukfire.co.kr'},{t:'롯데손해보험',u:'https://www.lotteins.co.kr'},{t:'MG손해보험',u:'https://www.mggeneralins.com'},{t:'AXA손해보험',u:'https://www.axa.co.kr'},{t:'하나손해보험',u:'https://www.hanainsure.co.kr'},{t:'캐롯손해보험',u:'https://www.carrotins.com'}]},
+ {tab:'ref_jeonsan',fk:'portal',icon:'🖥️',title:'통합 보험 전산 · 사이버창구 (설계사 로그인)',desc:'각 보험사 전산·사이버창구를 한 곳에서 접속하는 통합 전산 포털입니다. 아래 버튼으로 전산 홈페이지에 들어가 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 전산 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'🏢 설계사닷컴 · 통합 전산 홈페이지 바로가기',u:'http://xn--989an19aika.com/'}]},
+ {tab:'ref_jeonsan',fk:'life',icon:'🔐',title:'생명보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 생명보험사 설계사 전산(사이버창구)으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. (계정은 소속 대리점을 통해 발급) · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성생명',u:'https://ga.samsunglife.com'},{t:'한화생명',u:'https://hmp.hanwhalife.com/online/ga'},{t:'교보생명',u:'https://ga.kyobo.com'},{t:'신한라이프',u:'https://ga.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://sfa.nhlife.co.kr:8443/'},{t:'미래에셋생명',u:'http://www.loveageplan.com'},{t:'동양생명',u:'http://1004.myangel.co.kr'},{t:'흥국생명',u:'https://sales.heungkuklife.co.kr/'},{t:'KB라이프',u:'https://sfa.kblife.co.kr/'},{t:'메트라이프',u:'http://metplus.metlife.co.kr'},{t:'푸본현대생명',u:'https://ez.fubonhyundai.com/'},{t:'DB생명',u:'http://etopia.idblife.com'},{t:'iM라이프(구 DGB)',u:'https://fgs.dgbfnlife.com:8443'},{t:'AIA생명',u:'https://imap.aia.co.kr'},{t:'라이나생명',u:'https://ga.lina.co.kr'},{t:'처브라이프',u:'http://esmart.chubblife.co.kr'},{t:'ABL생명',u:'http://ga.abllife.co.kr'},{t:'KDB생명',u:'http://kss.kdblife.co.kr'},{t:'하나생명',u:'https://ga.hanalife.co.kr'},{t:'BNP파리바카디프',u:'http://ga.cardif.co.kr'},{t:'IBK연금보험',u:'https://sf.ibki.co.kr/'}]},
+ {tab:'ref_jeonsan',fk:'nl',icon:'🔑',title:'손해보험사 전산 · 설계사 로그인 (회사별 바로가기)',desc:'각 손해보험사 설계사 전산으로 바로 이동합니다. 새 탭에서 본인 설계사 계정으로 로그인하세요. · 로그인·조회는 반드시 본인 계정으로, 고객 개인정보는 규정에 따라 취급하세요.',links:[{t:'삼성화재',u:'https://erp.samsungfire.com'},{t:'현대해상',u:'https://sp.hi.co.kr'},{t:'DB손해보험',u:'https://www.mdbins.com'},{t:'KB손해보험',u:'https://nsales.kbinsure.co.kr/'},{t:'메리츠화재',u:'http://sales.meritzfire.com'},{t:'한화손해보험',u:'http://portal.hwgeneralins.com'},{t:'NH농협손해보험',u:'https://ss.nhfire.co.kr/'},{t:'흥국화재',u:'https://sales.heungkukfire.co.kr/'},{t:'롯데손해보험',u:'http://lottero.lotteins.co.kr'},{t:'예별손해보험(구 MG)',u:'https://mganet.mggeneralins.com'},{t:'AIG손해보험',u:'https://sso.aig.co.kr/gaLogin/gaLogin.jsp'},{t:'하나손해보험',u:'https://sfa.saleshana.com/index.html'},{t:'라이나손해보험',u:'https://ga.linagi.com/'}]},
+ {tab:'ref_jeonsan',fk:'coop',icon:'🏛️',title:'공제·유사보험 전산 (회사별 바로가기)',desc:'우체국보험·공제기관 전산입니다. 새 탭에서 본인 계정으로 로그인하세요.',links:[{t:'우체국보험',u:'https://epostlife.go.kr/LNLNDM10DM.do'},{t:'수협공제',u:'https://www.suhyup-bank.com/'},{t:'신협공제',u:'https://openbank.cu.co.kr/?sub=6000'},{t:'MG새마을금고공제',u:'https://insure.kfcc.co.kr/'},{t:'더케이(교직원공제)',u:'https://www.ktcu.or.kr/MH/MH-P010M01.do'}]},
+ {tab:'ref_jeonsan',fk:'pub',icon:'📇',title:'공용 채널 · 협회 · 조회',desc:'설계사 업무에 자주 쓰는 공식 공용 채널입니다. (전산 로그인은 위 통합 전산 포털을 이용하세요.)',links:[{t:'생명보험협회',u:'https://www.klia.or.kr'},{t:'손해보험협회',u:'https://www.knia.or.kr'},{t:'보험다모아',u:'https://www.e-insmarket.or.kr'},{t:'내보험찾아줌',u:'https://cont.insure.or.kr'},{t:'건강보험심사평가원',u:'https://www.hira.or.kr'},{t:'홈택스',u:'https://hometax.go.kr'},{t:'KOICD 질병분류',u:'https://www.koicd.kr'}]},
+ {tab:'ref_jeonsan',fk:'lifeH',icon:'🧬',title:'생명보험사 (참고 · 공식 홈페이지)',desc:'전산 접속은 위 통합 전산 포털을 사용하세요. 아래는 각 사 공식 홈페이지(상품공시·고객센터) 참고용입니다.',links:[{t:'삼성생명',u:'https://www.samsunglife.com'},{t:'한화생명',u:'https://www.hanwhalife.com'},{t:'교보생명',u:'https://www.kyobo.com'},{t:'신한라이프',u:'https://www.shinhanlife.co.kr'},{t:'NH농협생명',u:'https://www.nhlife.co.kr'},{t:'미래에셋생명',u:'https://life.miraeasset.com'},{t:'동양생명',u:'https://www.myangel.co.kr'},{t:'흥국생명',u:'https://www.heungkuklife.co.kr'},{t:'KB라이프',u:'https://www.kblife.co.kr'},{t:'메트라이프',u:'https://www.metlife.co.kr'},{t:'푸본현대생명',u:'https://www.fubonhyundai.com'},{t:'DB생명',u:'https://www.idblife.com'},{t:'iM라이프',u:'https://www.imlifeins.co.kr'},{t:'AIA생명',u:'https://www.aia.co.kr'},{t:'라이나생명',u:'https://www.lina.co.kr'},{t:'처브라이프',u:'https://chubblife.co.kr'}]},
+ {tab:'ref_jeonsan',fk:'nlH',icon:'🛡️',title:'손해보험사 (참고 · 공식 홈페이지)',desc:'전산 접속은 위 통합 전산 포털을 사용하세요. 아래는 각 사 공식 홈페이지(상품공시·고객센터) 참고용입니다.',links:[{t:'삼성화재',u:'https://www.samsungfire.com'},{t:'현대해상',u:'https://www.hi.co.kr'},{t:'DB손해보험',u:'https://www.idbins.com'},{t:'KB손해보험',u:'https://www.kbinsure.co.kr'},{t:'메리츠화재',u:'https://www.meritzfire.com'},{t:'한화손해보험',u:'https://www.hwgeneralins.com'},{t:'NH농협손해보험',u:'https://www.nhfire.co.kr'},{t:'흥국화재',u:'https://www.heungkukfire.co.kr'},{t:'롯데손해보험',u:'https://www.lotteins.co.kr'},{t:'MG손해보험',u:'https://www.mggeneralins.com'},{t:'AXA손해보험',u:'https://www.axa.co.kr'},{t:'하나손해보험',u:'https://www.hanainsure.co.kr'},{t:'캐롯손해보험',u:'https://www.carrotins.com'}]},
  {tab:'ref_underwrite',icon:'📚',title:'약관·상품공시(공식 원문 확인)',desc:'예외질환·부담보·인수 기준은 반드시 각 사 최신 약관·상품공시 원문으로 확인하세요. 각 사 상품공시는 [보험 레퍼런스 > 전산] 링크보드의 회사 홈페이지에서 볼 수 있습니다. (앱은 약관을 복제하지 않습니다)',links:[{t:'생명보험협회 공시실',u:'https://pub.insure.or.kr'},{t:'손해보험협회 공시실',u:'https://kpub.knia.or.kr'},{t:'손보 소비자포털 공시',u:'https://consumer.knia.or.kr/disclosure.do'}]},
  {tab:'ref_hira',icon:'🔗',title:'건강보험심사평가원(HIRA)',desc:'비급여 진료비·병원·의약품 정보 조회.',links:[{t:'심평원 바로가기',u:'https://www.hira.or.kr'}]},
  {tab:'ref_hidden',icon:'💰',title:'숨은 보험금 찾기',desc:'미청구·휴면 보험금 통합 조회 ‘내보험찾아줌’.',links:[{t:'내보험찾아줌',u:'https://cont.insure.or.kr'}]},
@@ -70247,6 +70296,125 @@ function renderLinkCard(l){
   var rows=l.links.map(function(x){return '<a class="lr-go" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+' ↗</a>';}).join('');
   return '<div class="card"><div class="card-body"><div class="link-row"><div class="lr-ic">'+l.icon+'</div><div class="lr-body"><div class="lr-t">'+esc(l.title)+'</div><div class="lr-d">'+esc(l.desc)+'</div></div></div><div class="btn-row" style="margin-top:11px">'+rows+'</div></div></div>';
 }
+
+/* ── 🔎 찾아보기 (판 X856 · 사장님 말씀 「보험사 전산부터 … 메뉴에 단순화가 필요하다. 각 파트별로」) ──
+   자료 조회 네 칸(보험사 전산 · 질병코드 · 수술명 · 심평원)을 <b>한 칸</b>으로 모읍니다.
+   ★ 회사 주소는 <b>LINKS 한 곳</b>에서만 읽습니다 — 여기에 다시 적지 않습니다 (5번).
+     LINKS 줄마다 단 fk 가 「어느 묶음인가」 를 말합니다(portal · life · nl · coop · pub · lifeH · nlH).
+   ★ 같은 회사가 「전산」 카드와 「홈페이지」 카드에 두 번 서던 것을 <b>한 줄</b>로 합칩니다.
+     합치는 열쇠는 괄호를 뺀 이름입니다(「iM라이프(구 DGB)」 = 「iM라이프」).
+     ⚠ 「예별손해보험(구 MG)」 과 「MG손해보험」 은 이름이 달라 <b>합치지 않습니다</b> — 같은 회사인지 사장님이 정하실 일.
+   ★ 전산 주소가 없는 회사는 <b>「전산 없음」</b> 이라고 적습니다 — 주소를 지어 적지 않습니다 (1번).
+   옛 네 칸은 메뉴에서만 숨기고 그대로 열립니다(주소 · 찾기 · 음성).                                    */
+var FD={k:'co',g:'life',q:''};
+var FD_TABS=[['co','🏢','보험사'],['kcd','📕','질병코드'],['surg','🔪','수술명'],['pub','🔗','공용']];
+var FD_EMBED={kcd:'ref_kcd',surg:'ref_surgery'};
+var FD_G=[['life','생명'],['nl','손해'],['coop','공제']];
+var FD_FAV_KEY='apex_find_fav_v1';
+function fdKey(n){return String(n||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,'').trim();}
+function fdLinks(fk){var o=[];LINKS.forEach(function(l){if(l.tab==='ref_jeonsan'&&l.fk===fk)o=o.concat(l.links);});return o;}
+/* 회사 한 줄 = {g, key, name, log(전산 주소|null), home(홈페이지|null)} */
+function fdCompanies(g){
+  var by={},ord=[];
+  function put(x,kind){
+    var k=fdKey(x.t);
+    if(!by[k]){by[k]={g:g,key:g+':'+k,name:x.t,log:null,home:null};ord.push(k);}
+    if(kind==='log'){by[k].log=x.u;by[k].name=x.t;}else by[k].home=x.u;
+  }
+  fdLinks(g).forEach(function(x){put(x,'log');});
+  var hk={life:'lifeH',nl:'nlH'}[g];
+  if(hk)fdLinks(hk).forEach(function(x){put(x,'home');});
+  return ord.map(function(k){return by[k];});
+}
+function fdFavs(){try{var a=JSON.parse(localStorage.getItem(FD_FAV_KEY)||'[]');return a&&a.length!=null?a:[];}catch(e){return [];}}
+function fdFavToggle(key){
+  var a=fdFavs(),i=a.indexOf(key);
+  if(i>=0)a.splice(i,1);else a.push(key);
+  try{localStorage.setItem(FD_FAV_KEY,JSON.stringify(a));}catch(e){}
+  fdRedraw();
+}
+function fdGo(u,t){return '<a class="fd-go" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ↗</a>';}
+function fdRow(c,fav){
+  return '<div class="fd-row" data-co="'+esc(c.key)+'">'+
+    '<button type="button" class="fd-star'+(fav?' on':'')+'" aria-label="자주 쓰는 회사" aria-pressed="'+(fav?'true':'false')+'" onclick="fdFavToggle(\''+esc(c.key)+'\')">'+(fav?'★':'☆')+'</button>'+
+    '<span class="fd-nm">'+esc(c.name)+'</span>'+
+    (c.log?fdGo(c.log,'전산'):'<span class="fd-none">전산 없음</span>')+
+    (c.home?'<a class="fd-home" href="'+esc(c.home)+'" target="_blank" rel="noopener">홈페이지</a>':'')+
+  '</div>';
+}
+function fdAll(){var o=[];FD_G.forEach(function(g){o=o.concat(fdCompanies(g[0]));});return o;}
+function fdFavHtml(){
+  var f=fdFavs(),all=fdAll(),hit=all.filter(function(c){return f.indexOf(c.key)>=0;});
+  if(!hit.length)return '<div class="fd-fav fd-fav-0">⭐ 자주 쓰는 회사 — 회사 줄의 ☆ 를 누르면 여기 위로 올라옵니다. (이 기기에만 기억합니다)</div>';
+  return '<div class="fd-fav"><b>⭐ 자주 쓰는 회사</b><div class="fd-favs">'+hit.map(function(c){
+    var u=c.log||c.home;
+    return '<a class="fd-chip" data-fav="'+esc(c.key)+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(fdKey(c.name))+(c.log?'':' · 홈')+' ↗</a>';
+  }).join('')+'</div></div>';
+}
+function fdListHtml(){
+  var f=fdFavs(),q=fdKey(FD.q).toLowerCase();
+  var rows=q?fdAll():fdCompanies(FD.g);
+  if(q)rows=rows.filter(function(c){return fdKey(c.name).toLowerCase().indexOf(q)>=0;});
+  if(!rows.length)return '<div class="fd-empty">「'+esc(FD.q)+'」 이 들어간 회사가 없습니다.</div>';
+  return rows.map(function(c){return fdRow(c,f.indexOf(c.key)>=0);}).join('');
+}
+function fdCoHtml(){
+  var p=fdLinks('portal')[0];
+  return '<div id="fdFavBox">'+fdFavHtml()+'</div>'+
+    (p?'<div class="fd-portal">🖥 <span>통합 전산 — 여러 회사를 한 번에</span>'+fdGo(p.u,'설계사닷컴')+'</div>':'')+
+    '<div class="fd-bar"><div class="fd-seg">'+FD_G.map(function(g){
+      return '<button type="button" class="fd-g'+(FD.g===g[0]&&!FD.q?' on':'')+'" data-g="'+g[0]+'" onclick="fdSetG(\''+g[0]+'\')">'+g[1]+' '+fdCompanies(g[0]).length+'</button>';
+    }).join('')+'</div>'+
+    '<input class="fd-q" id="fdQ" type="search" placeholder="회사 이름 찾기" value="'+esc(FD.q)+'" oninput="fdSetQ(this.value)"></div>'+
+    '<div id="fdList" class="fd-list">'+fdListHtml()+'</div>';
+}
+/* 공용 조회 — 공용 카드 + 심평원 칸. 같은 주소는 한 번만 (심평원이 두 카드에 다 있었습니다) */
+function fdPubHtml(){
+  var seen={},rows=[];
+  LINKS.forEach(function(l){
+    if(!((l.tab==='ref_jeonsan'&&l.fk==='pub')||l.tab==='ref_hira'))return;
+    l.links.forEach(function(x){if(seen[x.u])return;seen[x.u]=1;rows.push(x);});
+  });
+  return '<div class="fd-list">'+rows.map(function(x){
+    return '<div class="fd-row"><span class="fd-nm">'+esc(x.t)+'</span>'+fdGo(x.u,'열기')+'</div>';
+  }).join('')+'</div>';
+}
+/* 질병코드 · 수술명 — 원래 화면을 그대로 빌려 옵니다(머리글만 뺍니다). 다시 만들지 않습니다 (5번). */
+function fdEmbedHtml(tab){
+  var d=document.createElement('div');d.innerHTML=renderToolPage(tab);
+  var hd=d.querySelector('.page-hd');if(hd&&hd.parentNode)hd.parentNode.removeChild(hd);
+  var p=d.querySelector('.tab-pane');return p?p.innerHTML:d.innerHTML;
+}
+function fdPaneHtml(k){
+  if(k==='co')return fdCoHtml();
+  if(k==='pub')return fdPubHtml();
+  if(FD_EMBED[k])return fdEmbedHtml(FD_EMBED[k]);
+  return '';
+}
+function fdHtml(){
+  if(!FD_TABS.some(function(t){return t[0]===FD.k;}))FD.k='co';
+  return '<div id="fdWrap"><div class="fd-tabs" role="tablist">'+FD_TABS.map(function(t){
+      return '<button type="button" role="tab" class="fd-tab'+(FD.k===t[0]?' on':'')+'" data-k="'+t[0]+'" aria-selected="'+(FD.k===t[0]?'true':'false')+'" onclick="fdTab(\''+t[0]+'\')">'+t[1]+' '+t[2]+'</button>';
+    }).join('')+'</div><div id="fdPane" data-k="'+FD.k+'">'+fdPaneHtml(FD.k)+'</div></div>';
+}
+function fdTab(k){
+  FD.k=k;var w=$('fdWrap');if(!w)return;
+  var bs=w.querySelectorAll('.fd-tab');
+  for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-k')===k;bs[i].classList.toggle('on',on);bs[i].setAttribute('aria-selected',on?'true':'false');}
+  var p=$('fdPane');p.setAttribute('data-k',k);p.innerHTML=fdPaneHtml(k);
+}
+function fdSetG(g){FD.g=g;FD.q='';var q=$('fdQ');if(q)q.value='';fdRedraw();}
+function fdSetQ(v){FD.q=v||'';var l=$('fdList');if(l)l.innerHTML=fdListHtml();fdSegSync();}
+function fdSegSync(){var w=$('fdPane');if(!w)return;var bs=w.querySelectorAll('.fd-g');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',!FD.q&&bs[i].getAttribute('data-g')===FD.g);}
+function fdRedraw(){
+  var fb=$('fdFavBox');if(fb)fb.innerHTML=fdFavHtml();
+  var l=$('fdList');if(l)l.innerHTML=fdListHtml();
+  fdSegSync();
+}
+/* 다른 화면에서 「질병코드 칸으로」 처럼 바로 열 때 */
+function fdOpen(k){FD.k=k||'co';go('ref_find');}
+/* 「칸:탭」 으로 옮겨 간 옛 주소가 탭을 고르는 손 — goMoved 가 부릅니다(판 X854 · 옛 이름 → 새 자리 표는 TAB_MOVED 한 곳) */
+var TAB_SUB={ref_find:function(k){if(FD_TABS.some(function(t){return t[0]===k;}))FD.k=k;}};
 
 /* ── 커스텀 도구 (키워드 조합기 / 디지털 명함) ── */
 /* 알릴의무 가입 경로 지도 (deterministic · 키 불필요 · 항상 렌더) — "병력이 있어도 길은 있다" */
@@ -70532,6 +70700,7 @@ var CUSTOM=[
    '<div class="notice" style="margin-top:12px;font-size:var(--t6);color:var(--ink-4);background:var(--ink-8);border-color:var(--ink-7)">고지의무 위반 시 계약 해지·보장 제한이 될 수 있습니다. 청약서상 질문에 사실 그대로 고지하고, 인수 여부·부담보 조건은 반드시 해당 보험사 심사 결과와 약관으로 확인하세요.</div>'+
    '</div></div>';
 }},
+{tab:'ref_find',render:function(){return fdHtml();}},
 {tab:'ref_kcd',render:function(){
   return '<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">🔎</span>질병분류기호(KCD) 로컬 검색</div><div class="card-desc">질병명 또는 코드 일부를 입력하면 즉시 찾아줍니다. (키 불필요·오프라인) 전체 최신본은 아래 KOICD 공식 검색을 함께 이용하세요.</div></div><div class="card-body">'+
    '<div class="frm"><div class="fld span2"><label>질병명 / 코드 검색</label><input id="kcd_q" placeholder="예: 위암, 뇌경색, C16, I63, 당뇨" oninput="kcdSearch()"></div></div>'+
@@ -80765,7 +80934,7 @@ function cqaSitOf(id){
       '고르신 통장의 「물을 것」이 상담 자리에 올라옵니다');
   }
   /* 10 — 적어도 서버로는 안 갑니다 (3번) */
-  if(st&&(st==='CS'||st==='계약완료')&&!cqaRrnOf(id))
+  if(st&&(st==='PC'||st==='CS'||st==='계약완료')&&!cqaRrnOf(id))   /* 판 X853 — PC = 청약 */
     add('rrn','주민등록번호를 지금 적어 둘까요?','청약 서류를 쓰는 자리라서 여쭙습니다',
       ['지금 적겠습니다','나중에'],'적어도 서버로는 안 갑니다 — 이 기기에만 둡니다');
   /* 11 — 상령일은 insAgeOf 한 곳이 셉니다 (5번) */
@@ -83906,6 +84075,12 @@ function cusOverCss(){
     '@keyframes covR{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}'+
     '@keyframes covU{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}'+
     '@media(max-width:700px){#cusOver .cov-box{max-width:none;animation-name:covU;box-shadow:none}}'+
+    /* ⏭ 판 X843 — 창 맨 아래에 붙는 「오늘 N분 중 K번째 · 이분 끝 · 다음 분」 띠(cusQ*) */
+    '#cusOver .cusq{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));'+
+      'background:var(--t-card);border-top:1px solid var(--t-line);box-shadow:0 -6px 18px rgba(15,23,42,.08)}'+
+    '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
+    '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
+    '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
     'body.cov-on{overflow:hidden}body.cov-on #osGuideFab,body.cov-on #osVaFab,body.cov-on #osVaPanel{display:none!important}';
   document.head.appendChild(s);
 }
@@ -83926,7 +84101,7 @@ function cusOverTry(){
   var dk=(typeof CUS_SIDE!=='undefined')&&CUS_SIDE.on&&cusSideFit();
   h.className=dk?'dock':''; h.style.cssText=dk?CUS_SIDE.css:'';
   h.innerHTML=(dk?'':'<div class="cov-dim" onclick="cusOverClose()"></div>')+
-    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+
+    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+cusQBarHtml()+
     '<button type="button" class="cov-x" onclick="cusOverClose()" aria-label="닫고 오늘로" title="닫고 오늘로">✕</button></div>';
   h.classList.add('on'); if(dk)document.body.classList.remove('cov-on'); else document.body.classList.add('cov-on'); CUS_OVER.on=true;
   try{ var b=document.getElementById('cusOverBox'); if(b)b.scrollTop=0; }catch(e1){}
@@ -83954,6 +84129,64 @@ function cusOverClose(){
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CUS_OVER.on&&!document.body.classList.contains('crm-solo'))cusOverClose(); });
 /* go() 맨 앞(crmSoloEnd 옆)에서 부름 — 다른 화면으로 가면 덮개만 걷음. go 머리 3000자 한도라 한 줄짜리 함수로 */
 function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); if(typeof CUS_SIDE!=='undefined'&&CUS_SIDE.on)cusSideOff(); }   /* 📇 판 X824 — 오른쪽 칸도 걷음 */
+/* ══ ⏭ <b>고객 창에서 다음 분으로</b> (판 X843 · cusQ*) ══════════════════════════════
+   사장님 말씀 (2026-12-12) 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로 두는것으로」.
+   ⚠ 재어 보니 오늘에서 띄운 고객 창에는 통화 결과 · 단계 · 약속 · 기록이 다 있는데 <b>다음 분으로 가는 길이 없었습니다</b> —
+     한 분을 정리하면 ✕ 로 닫고 → 오늘로 돌아가 → 「이분 끝」 → 다음 이름을 다시 눌러야 했습니다(한 분에 세 번).
+     DB 통합 CRM 에는 「통화 저장 → 다음 한 분」 이 있어 사장님이 그쪽을 여셨던 자리입니다.
+   ★ <b>새로 세지 않습니다</b> (5번) — 오늘 볼 분 · 몇 번째는 hmLeft() 한 곳, 다음 분은 hmNext(), 「이분 끝」 은 hmQfin()
+     (오늘 화면의 그 단추와 같은 함수 — 끝낸 분의 빈칸 하나 여쭙기도 같이 섭니다). 여는 길은 오늘 이름 단추가 끝내 부르는 cusGo · hmOpen.
+   ★ 오늘 위에 뜬 창(#cusOver)에서만 섭니다 — 고객 화면에서 연 창에는 「오늘」 이 없습니다.
+   ★ 이 창의 분이 오늘 줄에 없으면 「이분 끝」 을 안 세웁니다 — 끝낼 줄이 없는 분입니다(없는 단추 · 8번). 다음 분만 섭니다. */
+function cusQIs(x){
+  if(!x)return false;
+  var dbid=(x.k==='db'||x.k==='appt')?(''+(x.id||x.db||'')):'';
+  if(OSC.view==='dbwin')return !!dbid&&dbid===(''+CUS_WIN.db);
+  var c=OSC.current; if(!c||!c.id)return false;
+  if(dbid){ var r=null; try{ r=hdbRow(dbid); }catch(e){ r=null; } return !!r&&(''+crmLinkOf(r))===(''+c.id); }
+  return (''+(x.id||''))===(''+c.id);
+}
+function cusQCur(){
+  var S=[],i; try{ S=hmSteps(); }catch(e){ S=[]; }
+  for(i=0;i<S.length;i++)if(HM_ACT[S[i].k]&&HM_ACT[S[i].k].ba&&cusQIs(S[i]))return S[i];
+  return null;
+}
+function cusQNext(skip){
+  var L=[],i; try{ L=hmLeft().list; }catch(e){ L=[]; }
+  var n=null; try{ n=hmNext().x; }catch(e2){ n=null; }
+  if(n&&!(skip&&n.key===skip)&&!cusQIs(n))return n;
+  for(i=0;i<L.length;i++)if(!(skip&&L[i].key===skip)&&!cusQIs(L[i]))return L[i];
+  return null;
+}
+function cusQBarHtml(){
+  if(typeof hmLeft!=='function'||typeof hmSteps!=='function')return '';
+  var Q=null; try{ Q=hmLeft(); }catch(e){ Q=null; }
+  if(!Q||!Q.all)return '';
+  var cur=cusQCur(),open=cur&&!hmIsDone(cur.key)&&!hmQdone(cur.key),nx=cusQNext(open?cur.key:'');
+  var nm=function(x){ var t=''; try{ t=hmFullNm(x.t||''); }catch(e){ t=x.t||''; } return osEsc(t||'다음 분'); };
+  var h='<div class="cusq" id="cusQ">';
+  h+=Q.n?('<span class="cusq-n" data-ask="오늘몇분">오늘 볼 분 <b>'+Q.all+'분</b> 중 <b>'+(Q.done+1)+'번째</b></span>')
+        :('<span class="cusq-n">오늘 <b>'+Q.all+'분</b>을 다 보셨습니다 🎉</span>');
+  if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
+  else if(nx)h+='<button type="button" class="cusq-b" onclick="cusQGo()">다음 분 <b>'+nm(nx)+'</b> ›</button>';
+  return h+'</div>';
+}
+function cusQOpen(x){
+  if(!x)return;
+  var id=(x.k==='db'||x.k==='appt')?(x.id||x.db||''):'';
+  /* 오늘 이름 단추(home-v2 crmGo)가 끝내 부르는 그 둘 — 배정 줄이면 cusGo({db}), 아니면 hmOpen(그분 카드 → 고객 창).
+     HOME_V2 를 거치지 않습니다(옛 홈 화면에도 이 창이 서고 · index.html 의 HOME_V2 자리는 check-homev2 가 셉니다) */
+  try{ if(id&&hdbRow(id)){ cusGo({db:id}); return; } if(x.key)hmOpen(x.key); }catch(e2){}
+}
+function cusQGo(){ cusQOpen(cusQNext('')); }
+function cusQFin(){
+  var cur=cusQCur(); if(!cur)return;
+  var nx=cusQNext(cur.key);
+  /* 같은 분이 오늘 줄에 두 번(배정 줄 · 고객 365일 줄 — 이어진 분) 서 있으면 <b>둘 다</b> 끝 — 안 그러면 다음 분이 또 이분입니다 */
+  try{ hmSteps().forEach(function(x){ if(x.key!==cur.key&&HM_ACT[x.k]&&HM_ACT[x.k].ba&&cusQIs(x))hmQdoneSet(x.key); }); }catch(e0){}
+  hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
+  if(nx)cusQOpen(nx); else { try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){} }
+}
 /* ══ 📇 <b>넓은 화면 오늘 — 오른쪽 고객 창 칸</b> (판 X824 · cusSide*) ══════════════════════
    사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려, 오른쪽을 효과적으로 어떻게 할지,
    고객 창을 그쪽에 띄우면서 관리하도록 하면 좋을거 같고 연동 시켜서 마무리해줘」.
@@ -84284,6 +84517,19 @@ function cusWinCss(){
        '#cusWin[data-sheet="'+k+'"] [data-cus-tab~="sh-'+k+'"]{display:block!important}';
   }
   st.textContent=r+
+   /* ✂ 판 X847 — 접는 칸(cuwFold)은 「보낼 말」 의 모양 그대로 · 풀이 한 줄만 흐리게 · 편 칸은 「접기」 · 인쇄에는 다 나옵니다 */
+   '.cuw-fs{font-weight:500;color:var(--t-sub);margin-left:4px}'+
+   'details.cuw-fold[data-fold][open]>summary .ed{font-size:0}details.cuw-fold[data-fold][open]>summary .ed::after{content:"접기";font-size:14px}'+
+   /* 인쇄 — 닫힌 details 안은 브라우저가 따로 감춰(::details-content) display 로는 안 열립니다. 그 자리를 엽니다.
+      그 자리를 모르는 브라우저를 위해 인쇄 직전(beforeprint)에 펴고 · 뒤(afterprint)에 되돌립니다(cuwFoldPrint) */
+   '@media print{details.cuw-fold[data-fold]>summary{display:none}details.cuw-fold[data-fold]::details-content{content-visibility:visible;display:block}}'+
+   /* 🪜 판 X857 — 단계 띠: 넷이 한 줄 · 그 아래 도구 한 줄(옆으로 밀기). 누르는 것은 다 44px */
+   '#cusWin .t-card.cusb{padding:8px 10px}.cusb-row{display:flex;gap:6px}'+
+   '.cusb-p{flex:1;min-width:0;min-height:44px;border:0;border-radius:11px;background:var(--t-card2,#F2F4F6);color:var(--t-sub);font:inherit;font-size:14px;font-weight:800;line-height:1.15;cursor:pointer;padding:4px 2px}'+
+   '.cusb-p small{display:block;font-size:13px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '.cusb-p.cur{background:var(--t-blue,#3182F6);color:#fff}.cusb-p.on:not(.cur){box-shadow:inset 0 0 0 2px var(--t-blue,#3182F6);color:var(--t-blue,#3182F6)}'+
+   '#cusWin .cusb .t-chips{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;-webkit-overflow-scrolling:touch}.cusb .t-chip{flex:0 0 auto;white-space:nowrap}'+
+   '.cusb-n{font-size:13px;color:var(--t-sub);margin-top:8px;line-height:1.45}.cusb-n button{border:0;background:none;color:var(--t-blue,#3182F6);font:inherit;font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}'+
    '.cus-head{position:sticky;top:0;z-index:40;background:var(--bg-0,#fff);margin:0 0 14px}'+
    '.cus-head .osc-top{position:static;margin:0;border-bottom:0;padding-left:14px;padding-right:14px}'+
    '.cus-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0;'+
@@ -85307,18 +85553,80 @@ function cuwInfoHtml(c){
 }
 /* 단계 고치기 — 바꾸는 곳은 빠른 창의 그 칸 하나(cshStageHtml → hdbTo) */
 function cuwStageHtml(c){ return (c&&typeof cshStageHtml==='function')?cshStageHtml(c.id,cuwDbId(c.id)):''; }
+/* ══ 🪜 <b>단계 띠</b> — 고객 창 맨 위 (판 X857 · cusBand*) ════════════════════════
+   사장님 말씀 (2026-12-12) 「단계 띠 진행해」 · 「pc가 청약 / cs는 고객관리 야」 · 「증권전달 소개 고객관리가 cs야」.
+   ★ 넷의 뜻과 도구는 <b>apex-stage.js 의 POS 한 곳</b>이 압니다(posOf · posToolIds). 여기서 또 적지 않습니다 (5번).
+   ★ 단계 값은 배정 줄(CUS.db.stage) 하나 — 머리의 「TA ▾」 와 같은 곳입니다. 배정 줄이 없으면 <b>안 세웁니다</b> (1번).
+   ★ 옛 뜻의 「CS」(계약 전 = 청약)는 PC 칸에 두고 <b>그렇다고 밝힙니다</b> — 바로잡는 단추가 같은 줄에 섭니다.
+   ★ 다른 칸을 누르면 그 칸 도구를 <b>미리 봅니다</b>(단계는 안 바뀜). 단계를 바꾸는 곳은 「단계 ▾」 시트 하나입니다.
+   ★ 도구는 메뉴에 있는 것만(navItemOf) · 이름·아이콘도 메뉴에서 — 못 여는 단추를 세우지 않습니다 (8번). */
+var CUSB={sel:'',id:''};   /* sel = 미리 보는 칸 · id = 그 배정 줄(다른 분을 열면 미리 보기를 지웁니다) */
+function cusBandDb(){ try{ return (typeof CUS!=='undefined'&&CUS.db)?CUS.db:null; }catch(e){ return null; } }
+function cusBandHtml(c,fresh){   /* fresh — 창을 새로 열 때(미리 보던 칸을 지웁니다) */
+  var d=cusBandDb(),P,p,sel,h='',i,x,ids,it,n=0;
+  if(fresh)CUSB.sel='';
+  if(!d||typeof APEX_STAGE==='undefined'||!APEX_STAGE.pos||!APEX_STAGE.posOf)return '';
+  P=APEX_STAGE.pos; p=APEX_STAGE.posOf(d.stage,d.contracted_at);
+  if(CUSB.id!==String(d.id||'')){ CUSB.id=String(d.id||''); CUSB.sel=''; }
+  sel=CUSB.sel||p.k;
+  h+='<div class="t-card cusb" data-cur="'+osEsc(p.k)+'" data-sel="'+osEsc(sel)+'"><div class="cusb-row">';
+  for(i=0;i<P.length;i++){
+    x=P[i];
+    h+='<button type="button" class="cusb-p'+(x.k===p.k?' cur':'')+(x.k===sel?' on':'')+'" data-pos="'+osEsc(x.k)+'" onclick="cusBandSel(\''+osEsc(x.k)+'\')"'+
+       ' title="'+osEsc(x.t+' — '+x.s)+'" aria-pressed="'+(x.k===sel?'true':'false')+'">'+osEsc(x.t)+'<small>'+osEsc(x.ab||x.s)+'</small></button>';
+  }
+  h+='</div>';
+  if(p.old)h+='<div class="cusb-n">이분은 옛 뜻 「CS(청약)」 로 적혀 있어 <b>'+(p.k==='CS'?'CS · 관리':'PC · 청약')+'</b> 칸에 두었습니다'+
+    '<button type="button" onclick="cuwSheet(\'stage\')">단계 바로잡기 ›</button></div>';
+  else if(!p.k)h+='<div class="cusb-n">지금 단계 「'+osEsc(d.stage||'없음')+'」 은 띠 밖입니다'+
+    '<button type="button" onclick="cuwSheet(\'stage\')">단계 ▾</button></div>';
+  if(sel){
+    ids=APEX_STAGE.posToolIds(sel)||[];
+    h+='<div class="t-chips" data-tools="'+osEsc(sel)+'">';
+    for(i=0;i<ids.length;i++){
+      it=(typeof navItemOf==='function')?navItemOf(ids[i]):null;
+      if(!it||!it.id)continue;
+      n++;
+      h+='<button type="button" class="t-chip" data-tool="'+osEsc(it.id)+'" onclick="go(\''+osEsc(it.id)+'\')">'+osEsc(it.icon||'🧰')+' '+osEsc(it.title||it.id)+'</button>';
+    }
+    if(!n)h+='<span class="cusb-n">이 칸에 열 수 있는 도구가 아직 없습니다</span>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function cusBandSel(k){
+  var d=cusBandDb(),cur='';
+  try{ cur=APEX_STAGE.posOf(d&&d.stage,d&&d.contracted_at).k; }catch(e){}
+  CUSB.sel=(k===cur)?'':k;
+  var e=document.getElementById('cusBand'); if(e)e.innerHTML=cusBandHtml(null);
+}
 /* 새 판 칸들을 <b>한 번에</b> 다시 그립니다 — cusPaint 가 부릅니다(읽어 온 것이 늘 때마다).
    기록 한 칸(cuwCompose)은 <b>안 다시 그립니다</b> — 치던 글이 사라집니다. */
 function cuwPaint(c){
   if(!c)return;
   var P=[['cuwNow',cuwNowHtml],['cuwSum2',cuwSum2Html],['cuwNext',cuwNextHtml],['cuwTl',cuwTlHtml],
-         ['cuwOurPol',cuwOurPolHtml],['cuwInfo',cuwInfoHtml],['cuwStage',cuwStageHtml],['cnsSheet',cnsSheetHtml],
+         ['cuwOurPol',cuwOurPolHtml],['cuwInfo',cuwInfoHtml],['cuwStage',cuwStageHtml],['cnsSheet',cnsSheetHtml],['cusBand',cusBandHtml],
          /* 🪪 판 3 — 계약을 읽어 오면 적는 칸도 같이 다시 섭니다 (판 X446) */
          ['ctrHost',ctrHtml],['clmHost',clmHtml]],i,e;
   for(i=0;i<P.length;i++){ e=document.getElementById(P[i][0]); if(e)e.innerHTML=P[i][1](c); }
   try{ cuwSayPaint(c); }catch(x){}
   try{ oscTopPaint(); }catch(x){}
   try{ if(typeof cusV2Paint==='function')cusV2Paint(c); }catch(eV2){}   /* 🪪 새 고객 화면도 같이 (판 X512) */
+}
+/* ✂ 판 X847 — 접는 칸(cuwFold*) · 편 것은 이 기기만 기억(apex_cuw_open_v1 · 서버 안 감) */
+var CUW_OPEN_KEY='apex_cuw_open_v1';
+function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
+function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
+function cuwFoldPrint(on){
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold]'),function(d){
+    if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
+    else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
+}
+try{ window.addEventListener('beforeprint',function(){ cuwFoldPrint(true); }); window.addEventListener('afterprint',function(){ cuwFoldPrint(false); }); }catch(e){}
+function cuwFold(k,t,s,inner){
+  /* 모양은 「💬 보낼 말」 이 이미 쓰는 접는 칸(details.cuw-fold · t-card 머리 · 「펴기」)과 같습니다 — 새 옷을 안 만듭니다 (5번) */
+  return '<details class="cuw-fold" data-fold="'+k+'"'+(cuwFoldOpen(k)?' open':'')+' ontoggle="if(!this.getAttribute(\'data-pr\'))cuwFoldSet(\''+k+'\',this.open)">'+
+    '<summary class="t-card cuw-ch"><span class="t-lab">'+t+' <small class="cuw-fs">'+s+'</small></span><span class="ed">펴기</span></summary>'+inner+'</details>';
 }
 function osClientDetailHtml(c){
   var cs=c.consent_status||'none',id=c.id;
@@ -85333,13 +85641,21 @@ function osClientDetailHtml(c){
     /* ── 요약 ── */
     /* 🪪 새 고객 화면 (판 X512 · app/cus-v2.js) — 시안 디자인 요약. 예전 요약은 아래 그대로 그려지고 새 화면일 때만 감춰집니다 */
     '<div class="cv2-box" id="cv2Box">'+((typeof cusV2Html==='function')?cusV2Html(c):'')+'</div>'+
-    cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
-    cusSec('sum','<div id="cusCard">'+cusAppCardHtml(c)+'</div>')+
-    cusSec('sum','<div id="cuwSum2">'+cuwSum2Html(c)+'</div>')+
+    /* ✂ 판 X847 — 사장님 말씀 (2026-12-12) 「창 줄이기부터해」. 재어 보니 폰에서 창이 2.1화면 · 누를 것 65개였고,
+       통화하며 누르는 「✍ 기록 한 칸」 이 <b>첫 화면 밖</b>(y≈900)이었습니다 — 위를 「여쭙겠습니다」(266px)와 「🔎 한눈에」(323px)가 차지.
+       ★ 통화할 때 쓰는 것을 위로: 기록 한 칸 → 다음 할 일 · 약속 → 지금 할 일(또는 ❓ 여쭙겠습니다). 칸 · id · 다시 그리는 함수(cuwPaint · cusCardPaint)는 그대로입니다.
+       ★ 「🔎 한눈에」 와 「🧵 한 줄기」 는 <b>한 줄로 접힘</b>(cuwFold) — 누르면 펴지고, 편 것은 이 기기가 기억합니다(apex_cuw_open_v1).
+         지우지 않았습니다 — 접힌 칸도 인쇄에는 다 나옵니다(@media print). */
     /* ── 연락 ── */
+    /* 🪜 판 X857 — 단계 띠(TA · AP · PC 청약 · CS 증권전달·소개·관리) · 그 단계 도구 한 줄. 뜻은 apex-stage.js 의 POS 한 곳 */
+    cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
-    cusSec('talk','<div id="cuwTl">'+cuwTlHtml(c)+'</div>')+
+    /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
+    cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
+    cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
+    cusSec('sum','<div id="cuwSum2">'+cuwSum2Html(c)+'</div>')+
+    cusSec('talk',cuwFold('tl','🧵 한 줄기','지난 통화 · 접촉 기록','<div id="cuwTl">'+cuwTlHtml(c)+'</div>'))+
     /* 🗂 <b>엑셀 갈래는 「가족 · 소개 고치기」 의 맨 위</b>입니다 (판 X406 ·
        사장님 말씀 「고객 카드에서 갈래 고치는 칸 좀 더 눈에 띄게해줘」) —
        여태 가족 칸 안에 들어 있어, 주황 쪽지 둘과 저장 단추 다섯을 지나

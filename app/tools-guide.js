@@ -25,9 +25,11 @@
   var S = { pick: -1, more: false, edit: false, ask: false, q: '', newOwn: false };   /* 이 화면에서만(저장 안 함) */
   var FOLD = 'apex_tg_fold';
   /* 길 칸 짧은 이름 — 칸의 첫 단계로 찾음(표 BOX 의 when 은 길어서 폰 한 줄에 안 들어감) */
-  var SHORT = { '미접촉': '첫 연락', 'TA': 'TA 날짜', 'AP': 'AP 만남', 'PC': 'PC 제안', 'CS': 'CS 청약', '계약완료': '계약 뒤' };
+  /* 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — 이름은 APEX_STAGE.pos 와 같은 말.
+     PC 칸(표 BOX)은 옛 뜻 「CS」 로 적힌 분(청약 중)도 같이 받습니다 · 계약 뒤 칸이 CS(증권 · 소개 · 관리) */
+  var SHORT = { '미접촉': '첫 연락', 'TA': 'TA 약속', 'AP': 'AP 만남·제안', 'PC': 'PC 청약', '계약완료': 'CS 관리' };
   /* 계약에 가까운 차례 — 오늘 약속이 없을 때 이 차례로 고름(앞이 먼저) */
-  var NEAR = ['CS', 'PC', 'AP', 'TA', '미접촉', '계약완료'];
+  var NEAR = ['PC', 'AP', 'TA', '미접촉', '계약완료'];
 
   function T(f, d) { try { return f(); } catch (e) { return d; } }
   function esc(s) { return T(function () { return g.osEsc(s); }, String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; })); }

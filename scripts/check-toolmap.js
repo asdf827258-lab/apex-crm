@@ -77,15 +77,18 @@ const SEED = `
   const F = await page.evaluate(() => {
     const ids = []; TABS.forEach(g => g.items.forEach(it => { if (ids.indexOf(it.id) < 0) ids.push(it.id); }));
     const all = (typeof visibleTabs === 'function') ? visibleTabs() : TABS;
+    /* 판 X854 — 옮겨 간 칸(TAB_MOVED)은 제 id · 이름으로 치면 <b>옮겨 간 자리</b>가 걸립니다(같은 것이 두 줄로 안 서게).
+       그 자리가 걸리면 찾은 것입니다. 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻습니다 */
+    const to = id => (typeof tabMovedTo === 'function') ? tabMovedTo(id) : id;
     const miss = ids.filter(id => {
       let hit = false;
-      all.forEach(g => g.items.forEach(it => { if (it.id === id && navHit(it, id, false)) hit = true; }));
+      all.forEach(g => g.items.forEach(it => { if (it.id === to(id) && navHit(it, id, false)) hit = true; }));
       return !hit;
     });
     /* <b>이름으로도</b> 찾혀야 한다 — id 만 되면 옛 이름은 못 찾는다 */
     const byName = ids.filter(id => {
-      let it0 = null; all.forEach(g => g.items.forEach(it => { if (it.id === id) it0 = it; }));
-      return it0 && !navHit(it0, it0.title, false);
+      let it0 = null, at = null; all.forEach(g => g.items.forEach(it => { if (it.id === id) it0 = it; if (it.id === to(id)) at = it; }));
+      return it0 && !(at && navHit(at, it0.title, false));
     });
     return { n: ids.length, miss, byName };
   });
@@ -98,7 +101,8 @@ const SEED = `
   const AL = [['연금', 'finance'], ['고지', 'med_disclosure'], ['미청구', 'ref_hidden'],
               ['유병자', 'ref_underwrite'], ['퇴직', 'biz_retire'], ['treatpay', 'treatpay']];
   const A = await page.evaluate((AL) => AL.map(([w, id]) => {
-    let ok = false; TABS.forEach(g => g.items.forEach(it => { if (it.id === id && navHit(it, w, false)) ok = true; }));
+    const to = (typeof tabMovedTo === 'function') ? tabMovedTo(id) : id;   /* 판 X854 — 옮겨 간 칸은 옮겨 간 자리가 걸리면 찾은 것 */
+    let ok = false; TABS.forEach(g => g.items.forEach(it => { if (it.id === to && navHit(it, w, false)) ok = true; }));
     return w + '→' + id + (ok ? '' : ' ✗');
   }), AL);
   is(A.every(x => x.indexOf('✗') < 0), '  <b>다르게 부르는 말</b>로도 찾힌다 — ' + A.join(' · '));
@@ -150,7 +154,8 @@ const SEED = `
           same: JSON.stringify(ap) === JSON.stringify((S.toolIds ? S.toolIds('AP') : []).filter(id => navItemOf(id))) });
     }, 900));
   });
-  is(B.n === 10, '  묶음이 <b>열</b>이다 — ' + B.n + '개 (미접촉~투자)');
+  /* 🪜 판 X853 — 옛 PC(제안서) 묶음이 AP 묶음 뒤로 들어가 하나 줄었습니다(도구는 하나도 안 빠짐 — check-know) */
+  is(B.n === 9, '  묶음이 <b>아홉</b>이다 — ' + B.n + '개 (미접촉~투자)');
   is(Object.keys(B.byStage).every(k => B.byStage[k] > 0),
      '  단계마다 <b>도구가 빈 곳이 없다</b> — ' + Object.keys(B.byStage).map(k => k + ':' + B.byStage[k]).join(' '));
   is(B.same && B.ap.length >= 5,

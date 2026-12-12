@@ -159,7 +159,7 @@ const 폰 = { width: 390, height: 844 };
     await ctx.close();
   }
 
-  head('[3] ★ 「오늘」 의 <b>AP·PC</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로');
+  head('[3] ★ 「오늘」 의 <b>AP(만남·제안)</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로 (판 X853 — PC 는 청약)');
   const ctx2 = await br.newContext({ viewport: 폰 });
   await ctx2.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0
                                   ? r.continue() : r.abort());
@@ -179,14 +179,16 @@ const 폰 = { width: 390, height: 844 };
   is(K.표, '  본체가 트랙 표를 읽었다');
   is(K.길, '  트랙으로 가는 자(osDeckGo)가 <b>있다</b>');
   const 다 = 열쇠;
-  ['AP', 'PC'].forEach(k => {
+  /* 🪜 판 X853 — 사장님 말씀 「pc가 청약」: 제안(옛 PC)은 AP 안으로 들어왔습니다. 덱은 <b>AP</b> 에 다섯,
+     청약 자리(PC · 옛 「CS」)에는 안 넣습니다 — 아래 4 그대로입니다. */
+  ['AP'].forEach(k => {
     const got = K[k] || [];
     const 빠짐 = 다.filter(t => got.indexOf(t) < 0);
     is(빠짐.length === 0, '  <b>' + k + '</b> 에 트랙 ' + got.length + '개 — ' +
        (빠짐.length ? ('빠진 것: ' + 빠짐.join(' ')) : '다 있다 (' + got.join(' ') + ')'));
   });
-  is((K.CS || []).length === 0, '  <b>CS</b> 에는 트랙을 <b>안 넣었다</b> — 청약 자리는 설명을 다시 하지 않는 자리입니다');
-  ['AP', 'PC'].forEach(k => {
+  is((K.CS || []).length === 0 && (K.PC || []).length === 0, '  <b>PC(청약) · 옛 CS</b> 에는 트랙을 <b>안 넣었다</b> — 청약 자리는 설명을 다시 하지 않는 자리입니다');
+  ['AP'].forEach(k => {
     const h = K[k === 'AP' ? 'apH' : 'pcH'] || '';
     const 줄 = (h.match(/osDeckGo\('[a-z]'\)/g) || []).length;
     const 이름있나 = 다.every(t => true) && /발표 덱/.test(h);
@@ -207,7 +209,7 @@ const 폰 = { width: 390, height: 844 };
   head('[5] 조용한가');
   console.log('\n──────────────────────────────');
   console.log(bad ? ('✗ ' + bad + '가지 빨간불')
-                  : '발표 덱 길 점검 통과 — 계산기에서도, 「오늘」 의 AP·PC 에서도 바로 보입니다.');
+                  : '발표 덱 길 점검 통과 — 계산기에서도, 「오늘」 의 AP(만남·제안)에서도 바로 보입니다.');
   await br.close(); srv.close();
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); srv.close(); process.exit(1); });

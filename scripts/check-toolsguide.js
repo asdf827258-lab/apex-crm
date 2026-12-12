@@ -58,7 +58,10 @@ is(!!G && JSON.stringify(G.path().map(x => x.i)) === JSON.stringify(BOX.map((b, 
 is(G.side().length === BOX.filter(b => !(b.st && b.st.length)).length && G.side().length >= 1, '단계 밖 칸(사후관리 · 언제나 · 법인 · 투자)은 「그 밖에」 로');
 const C = G.tally(), ix = s => G.path().find(x => x.b.st.indexOf(s) >= 0).i;
 is(C.n[ix('미접촉')] === 2 && C.n[ix('TA')] === 1 && C.n[ix('PC')] === 1 && C.n[ix('계약완료')] === 1, '칸마다 내 고객 수(미접촉 2 · TA 1 · PC 1 · 계약 뒤 1)');
-is(C.n[ix('CS')] === 0, '팀원 고객(advisor_id 다름)은 안 셈 · 거절 · 소개완료도 안 셈');
+/* 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — 옛 뜻 「CS」(청약 중)는 PC(청약) 칸이 받습니다(표 BOX 의 그 칸 st) */
+is(ix('CS') === ix('PC') && C.n[ix('PC')] === 1, '팀원 고객(advisor_id 다름 · 옛 CS)은 안 셈 · 거절 · 소개완료도 안 셈');
+{ const C2 = mk({ rows: BASE.concat([row('u', 'CS')]) }).w.TOOLS_GUIDE.tally();
+  is(C2.n[ix('PC')] === 2, '내 고객 중 옛 뜻 「CS」 로 적힌 분은 PC(청약) 칸에 같이 셈 (판 X853)'); }
 
 head('[3] 지금 할 칸');
 is(G.rec(C).i === ix('PC') && /계약에 가장 가까워요/.test(G.rec(C).why), '오늘 약속이 없으면 계약에 가장 가까운 칸(PC) · 까닭 한 줄');
@@ -74,13 +77,13 @@ let h = A.w.tlpBodyHtml();
 const pcItems = BOX[ix('PC')].items;
 const first3 = (h.match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 3).map(s => s.match(/go\('([^']+)'/)[1]);
 is(JSON.stringify(first3) === JSON.stringify(pcItems.slice(0, 3)), '①②③ = 표(BOX) 의 그 칸 앞 셋 — ' + first3.join(' · '));
-is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 청약<\/b>/.test(h), '「더 보기」 · 다음 → CS 청약');
+is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 관리<\/b>/.test(h) && !/PC 제안|CS 청약/.test(h), '「더 보기」 · 다음 → CS 관리(판 X853 — 청약 다음은 증권 · 소개 · 관리)');
 is(/<ORIG>$/.test(h) && /^<div class="tg" id="tgCard">/.test(h), '맨 위에 한 칸 + 원래 도구 화면 그대로 아래');
 A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
 const f2 = (A.w.tlpBodyHtml().match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 1).map(s => s.match(/go\('([^']+)'/)[1]);
 is(f2[0] === pcItems[2], '🙈 뺀 메뉴 · 등급에 막힌 메뉴는 안 섬(다음 것이 ①로)');
 A = mk({ rows: BASE });
-A.w.tgPick(ix('CS'));
+A.w.tgPick(ix('계약완료'));
 h = A.w.tlpBodyHtml();
 is(/✋ 고르신 칸/.test(h) && /tgPick\(-1\)/.test(h) && A.w.painted === 1, '다른 칸을 누르면 그 칸 · 「추천 칸으로」 돌아가는 길');
 

@@ -189,7 +189,7 @@ const txt=el=>el.textContent.replace(/\s+/g,' ').trim();
       return out;
     });
   });
-  is(D.next['미접촉']==='TA'&&D.next['TA']==='AP'&&D.next['PC']==='CS'&&
+  is(D.next['미접촉']==='TA'&&D.next['TA']==='AP'&&D.next['PC']==='계약완료'&&/* 🪜 판 X853 — PC = 청약이라 다음은 계약완료 · 옛 「CS」(청약)도 */
      D.next['CS']==='계약완료'&&D.next['계약완료']==='증권전달'&&D.next['증권전달']==='소개완료',
      '다음 단계가 <b>앞으로 나아가는 길</b>이다 — 미접촉→'+D.next['미접촉']+' · TA→'+D.next['TA']+
      ' · PC→'+D.next['PC']+' · CS→'+D.next['CS']+' · 계약완료→'+D.next['계약완료']);
