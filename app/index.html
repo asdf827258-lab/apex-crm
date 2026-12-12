@@ -70381,9 +70381,9 @@ function fdPaneHtml(k){
 }
 function fdHtml(){
   if(!FD_TABS.some(function(t){return t[0]===FD.k;}))FD.k='co';
-  return '<div class="fd-wrap" id="fdWrap"><div class="fd-tabs" role="tablist">'+FD_TABS.map(function(t){
+  return '<div id="fdWrap"><div class="fd-tabs" role="tablist">'+FD_TABS.map(function(t){
       return '<button type="button" role="tab" class="fd-tab'+(FD.k===t[0]?' on':'')+'" data-k="'+t[0]+'" aria-selected="'+(FD.k===t[0]?'true':'false')+'" onclick="fdTab(\''+t[0]+'\')">'+t[1]+' '+t[2]+'</button>';
-    }).join('')+'</div><div id="fdPane" class="fd-pane" data-k="'+FD.k+'">'+fdPaneHtml(FD.k)+'</div></div>';
+    }).join('')+'</div><div id="fdPane" data-k="'+FD.k+'">'+fdPaneHtml(FD.k)+'</div></div>';
 }
 function fdTab(k){
   FD.k=k;var w=$('fdWrap');if(!w)return;
