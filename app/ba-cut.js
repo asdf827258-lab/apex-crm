@@ -117,7 +117,8 @@ function bctBox() {
     (X.st.o && (X.st.x + X.st.h) ? '<p class="bct-t">🟢 채워지는 ' + X.st.o + '가지는 각 계약 줄 밑에 있습니다.</p>' : '') +
     '<p class="bct-sv">매달 아끼는 보험료 ' + sv + '</p>' +
     (X.st.x ? '<p class="bct-w">🔴 <b>없어지는 담보 ' + X.st.x + '가지</b> — 고객께 먼저 말씀드리고, 새 보험으로 채울지 함께 정하십시오.</p>' : '') +
-    (nd.n ? '<button class="bct-go" onclick="bctOc(\'all\')">💯 빠지는 담보 전부 — 한장 보험료 비교</button>' + bctResLine('all', nd) :
+    /* 판 X828 — 누르면 바로 바깥 창이 아니라 <b>따라가기</b>(고르기 → 열기 → 받기 → 말씀드리기). 결과는 그 걸음에서 받은 것 */
+    (nd.n ? '<button class="bct-go" onclick="bctSumOpen()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) :
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
     '</div>';
 }
@@ -146,9 +147,9 @@ function bctPickAll(how) {   /* all · lost(없어짐 · 줄어듦만) · none *
 }
 function bctPolNm(x) { return x.p.nm || ('계약 ' + (x.i + 1)); }
 function bctSumHtml() {
-  var X = bctAll(), nd, pk = bctPickOf(X), nC = 0, nE = 0;
+  var X = bctAll(), pk = bctPickOf(X), nC = 0, nE = 0;
   X.pols.forEach(function (x) { if (x.act === 'cancel') nC++; else nE++; });
-  var hh = '<div class="bct-sh"><b>📋 빠진 보장 한눈에</b><span>해지 · 배서로 빠지는 담보 전부 — 골라서 한장 보험료 비교</span><button class="bct-sx" onclick="bctSumClose()" aria-label="닫기">✕ 닫기</button></div>';
+  var hh = '<div class="bct-sh"><b>💯 빠진 보장 → 보험료 비교</b><span>빠지는 담보 전부 — 아래 걸음대로 따라오세요</span><button class="bct-sx" onclick="bctSumClose()" aria-label="닫기">✕ 닫기</button></div>';
   if (!X.pols.length) return hh + '<div class="bct-sb"><p class="bct-t">아직 해지 · 배서한 계약이 없습니다 — 계약 줄에서 「해지」 나 「배서」 를 누르면 빠지는 담보가 여기 모입니다.</p></div>';
   if (!X.ks.length) return hh + '<div class="bct-sb"><p class="bct-t">해지 · 배서한 계약에 담보가 적혀 있지 않아 무엇이 빠지는지 셀 수 없습니다 — ✏️ 고치기에서 담보를 넣어 주세요.</p></div>';
   var sv = X.save === null ? '<b>모름</b> <small>보험료를 안 적은 계약이 있습니다</small>' : '<b>' + fee(X.save) + '</b>';
@@ -182,15 +183,73 @@ function bctSumHtml() {
   });
   var rest = X.ks.filter(function (k) { return !seen[k]; });
   if (rest.length) h += '<div class="bct-sg"><h4>그 밖 <small>' + rest.length + '가지</small></h4>' + rows(rest) + '</div>';
-  /* 고른 것 → 한장비교 */
-  var L = bctLostOf('pick'); nd = bctNeeds(L);
-  var nPick = Object.keys(L).length;
-  var ft = '<div class="bct-sf"><div class="bct-sq"><button onclick="bctPickAll(\'lost\')">🔴🟠 없어짐 · 줄어듦만</button><button onclick="bctPickAll(\'all\')">☑ 전부</button><button onclick="bctPickAll(\'none\')">☐ 모두 빼기</button></div>' +
-    (nd.n ? '<button class="bct-go" onclick="bctOc(\'pick\')">💯 고른 ' + nPick + '가지로 한장 보험료 비교 <small>(한장비교 묶음 ' + nd.n + '개)</small></button>' :
-      '<p class="bct-t">☑ 고른 담보가 없습니다 — 비교할 담보를 골라 주세요.</p>') +
-    (nd.n ? bctResLine('pick', nd) : '') +
-    '<p class="bct-f">한장비교는 손보 종합(무해지) · 20년납/100세 조건 · 나이 · 성별만 보냅니다(이름 없음). 담보가 겹치는 묶음은 가장 큰 금액 하나로 봅니다. 보험료 · 보장은 심사 결과에 따릅니다.</p></div>';
-  return hh + '<div class="bct-sb">' + h + '</div>' + ft;
+  /* 판 X828 — 아래는 한 걸음씩 따라가기(bctFlowHtml) — 고르기 · 열기 · 받기 · 말씀드리기 */
+  return hh + '<div class="bct-sb">' + h + '</div>' + bctFlowHtml(X);
+}
+/* ══ 💯 빠진 보장 → 보험료 비교 — 한 걸음씩 따라가기 (판 X828) ══════════════════════
+   사장님 말씀 2026-12-12 「빠진 보험으로 보험료 비교하기 눌러서 그대로 따라갈수 있도록 시스템을 만들어」
+   ■ 걸음은 <b>상태에서 읽습니다</b>(다시 세지 않음 · 5번) — ⓪ 나이 · 성별(S.who) → ① 고르기(S.bctFlow.ok === 고른 것의 sig)
+     → ② 한장비교 열기(저장된 ask.sig) → ③ 금액 받기(돌아온 sig) → ④ 고객께 말씀드리기. 고른 것을 바꾸면 ① 로 돌아갑니다.
+   ■ 걸음마다 <b>할 일 한 줄 · 단추 하나 · 고객에게 할 말</b> — 닫았다 열어도(새로고침해도) 그 걸음에서 다시 섭니다.
+   ■ 한장비교 금액은 <b>설계사용</b> — 고객에게 할 말에는 숫자를 넣지 않습니다(「심사 결과에 따릅니다」 · 1번). */
+function bctFlowOf(X) {
+  var W = bctWho(), L = bctLostOf('pick'), nd = bctNeeds(L), r = bctRes().pick || null, F = S.bctFlow || {};
+  var st = { who: W.age !== null && !!W.sex, pick: !!nd.n && F.ok === nd.sig, open: !!(r && r.ask && r.ask.sig === nd.sig),
+    got: !!(r && (r.A || r.none) && r.sig === nd.sig) };
+  var cur = !st.who ? 0 : (!st.pick ? 1 : (!st.open ? 2 : (!st.got ? 3 : 4)));
+  return { W: W, L: L, nd: nd, r: r, st: st, cur: cur, n: Object.keys(L).length };
+}
+var BCT_STEPS = ['나이 · 성별', '비교할 담보 고르기', '한장비교 열기', '금액 받아 오기', '고객께 말씀드리기'];
+function bctFlowOk() { var f = bctFlowOf(bctAll()); S.bctFlow = { ok: f.nd.sig }; save(); bctSumPaint(); }
+function bctFlowBack() { S.bctFlow = {}; save(); bctSumPaint(); }
+function bctWhoSet() {
+  var a = document.getElementById('bctAge'), s = document.getElementById('bctSex');
+  S.who = S.who || {}; if (a) S.who.age = String(a.value || '').replace(/[^\d]/g, ''); if (s) S.who.sex = s.value;
+  save(); try { render(); } catch (e) {} bctSumPaint();
+}
+function bctNames(L, sts, X) { return bctOrd(Object.keys(L)).filter(function (k) { return !sts || sts.indexOf(bctState(k, X.C)) >= 0; }).map(bctNm); }
+/* 고객에게 할 말 — 다정하게, 질문으로. 숫자는 이 화면이 셈한 것만(아끼는 보험료) · 한장비교 금액은 넣지 않는다 */
+function bctTalk(X, f) {
+  var x = bctNames(X.keys, ['x'], X), h = bctNames(X.keys, ['h'], X), o = bctNames(X.keys, ['o'], X), T = [];
+  function me(t) { T.push(['me', t]); } function you(t) { T.push(['you', t]); } function tip(t) { T.push(['tip', t]); }
+  me('{고객}님, 정리하시기 전에 제가 꼭 먼저 말씀드리고 싶은 게 있어서요. 잠깐 같이 봐 주실래요?');
+  if (X.save !== null && X.save > 0) me('이렇게 바꾸시면 한 달에 ' + fee(X.save) + ' 정도 덜 내시게 돼요. 그건 좋은데요 —');
+  if (x.length) me('대신 ' + x.slice(0, 3).join(', ') + (x.length > 3 ? ' 같은 ' + x.length + '가지' : '') + '는 바꾼 뒤엔 아예 없어져요. 이건 제가 숨기면 안 되는 거라서요.');
+  if (h.length) me((x.length ? '그리고 ' : '') + h.slice(0, 3).join(', ') + (h.length > 3 ? ' 등' : '') + '는 지금보다 조금 줄어들어요.');
+  if (!x.length && !h.length && o.length) me('빠지는 보장은 새로 드시는 보험이 다 채워 줘서, 지키실 건 그대로 지키면서 정리하시는 거예요.');
+  you('아… 그게 빠지는 거예요? 그럼 어떡해요?');
+  me('그래서 제가 미리 견줘 봤어요 — 같은 보장을 새로 드는 것과 지금 걸 그대로 두는 것 중에 뭐가 {고객}님께 나은지요.');
+  me('정확한 금액은 회사 설계로 다시 뽑아서 보여 드릴게요. 보험료랑 보장은 심사 결과에 따라 조금 달라질 수 있거든요.');
+  me('혹시 이 중에 「이건 꼭 남기고 싶다」 하시는 거 있으세요?');
+  tip('한장비교 금액은 설계사용 단순 비교입니다 — 숫자를 고객께 그대로 말하지 말고, 남길 것 · 채울 것을 같이 정하는 데 쓰세요. 해지는 새 계약 승인(심사 통과)을 확인한 뒤에.');
+  return '<div class="bct-rp">' + T.map(function (t) {
+    var s = esc(String(t[1]).replace(/\{고객\}/g, '고객'));
+    return t[0] === 'me' ? '<p class="me"><b>🧑‍💼 설계사</b>' + s + '</p>' : (t[0] === 'you' ? '<p class="you"><b>🙂 고객(이렇게 물으실 수 있어요)</b>' + s + '</p>' : '<p class="tip">💡 ' + s + '</p>');
+  }).join('') + '</div>';
+}
+function bctFlowHtml(X) {
+  var f = bctFlowOf(X), c = f.cur, body = '';
+  var bar = '<div class="bct-fl">' + BCT_STEPS.map(function (t, i) {
+    var done = i < c || (i === 4 && f.st.got);
+    return '<button class="' + (i === c ? 'on' : (done ? 'done' : '')) + '"' + (i < c && i === 1 ? ' onclick="bctFlowBack(1)"' : (i < c && i === 2 ? ' onclick="bctOc(\'pick\')"' : ' disabled')) + '><i>' + (done && i !== c ? '✓' : (i + 1)) + '</i>' + t + '</button>'; }).join('') + '</div>';
+  if (c === 0) body = '<p class="bct-fq"><b>먼저 나이 · 성별</b> — 보험료는 나이 · 성별로 달라서, 모르면 금액을 만들지 않습니다.</p>' +
+    '<div class="bct-fw"><label>나이 <input id="bctAge" inputmode="numeric" value="' + esc(f.W.age === null ? '' : f.W.age) + '" placeholder="예: 45"></label>' +
+    '<label>성별 <select id="bctSex"><option value="">고르기</option><option' + (f.W.sex === 'M' ? ' selected' : '') + '>남</option><option' + (f.W.sex === 'F' ? ' selected' : '') + '>여</option></select></label>' +
+    '<button class="bct-go" onclick="bctWhoSet()">저장하고 다음 →</button></div>';
+  else if (c === 1) body = '<p class="bct-fq"><b>비교할 담보를 ☑ 고르세요</b> — 위 목록에서 고릅니다. 처음엔 🔴 없어짐 · 🟠 줄어듦만 골라 두었어요.</p>' +
+    '<div class="bct-sq"><button onclick="bctPickAll(\'lost\')">🔴🟠 없어짐 · 줄어듦만</button><button onclick="bctPickAll(\'all\')">☑ 전부</button><button onclick="bctPickAll(\'none\')">☐ 모두 빼기</button></div>' +
+    (f.nd.n ? '<button class="bct-go" onclick="bctFlowOk()">☑ 이 ' + f.n + '가지로 비교할게요 → 다음</button>' : '<p class="bct-t">☑ 한장비교에 있는 담보를 하나 이상 골라 주세요(실손 · 일당 · 운전자 · 사망은 한장비교에 없습니다).</p>') +
+    '<p class="bct-fs">💬 고객께 — 「{고객}님, 이번에 정리하면 빠지는 보장이 있어서요, 그중에 다시 챙길 만한 것만 골라서 보험료를 한번 견줘 볼게요. 괜찮으세요?」</p>';
+  else if (c === 2) body = '<p class="bct-fq"><b>한장비교 창을 엽니다</b> — 고른 ' + f.n + '가지 · ' + f.W.age + '세 ' + (f.W.sex === 'M' ? '남' : '여') + ' · 손보 종합(무해지) 20년납/100세. 이름은 보내지 않습니다.</p>' +
+    '<button class="bct-go" onclick="bctOc(\'pick\')">💯 한장비교 창 열기 → 다음</button>' +
+    '<p class="bct-fs">💬 고객께 — 「잠깐만요, 여러 회사 걸 한 번에 견줘 볼게요. 금방 나와요 😊」</p>';
+  else if (c === 3) body = '<p class="bct-fq"><b>⏳ 한장비교 창에서 금액이 뜨면 여기로 저절로 옵니다</b> — 창을 닫지 말고 금액이 뜰 때까지 기다리세요. 오면 다음 걸음으로 넘어갑니다.</p>' +
+    '<div class="bct-sq"><button onclick="bctOc(\'pick\')">↻ 창 다시 열기</button><button onclick="bctFlowBack(1)">← 고른 것 바꾸기</button></div>' + bctResLine('pick', f.nd);
+  else body = '<p class="bct-fq"><b>✅ 금액을 받았습니다 — 이제 고객께 말씀드릴 차례예요</b> (아래 금액은 설계사만 봅니다)</p>' + bctResLine('pick', f.nd) +
+    '<div class="bct-fh">🗣 이렇게 이야기해 보세요</div>' + bctTalk(X, f) +
+    '<div class="bct-sq"><button onclick="bctSumClose();btkOpen()">💬 카톡 정리로 보내기</button><button onclick="bctSumClose();go(\'show\')">▶ 고객에게 보여주기</button><button onclick="bctFlowBack(1)">↺ 다른 담보로 다시 비교</button></div>';
+  return '<div class="bct-sf" id="bctFlow">' + bar + '<div class="bct-fc">' + body.replace(/\{고객\}/g, '고객') + '</div>' +
+    '<p class="bct-f">한장비교는 손보 종합(무해지) · 20년납/100세 · 나이 · 성별만 보냅니다(이름 없음). 담보가 겹치는 묶음은 가장 큰 금액 하나로 봅니다. 보험료 · 보장은 심사 결과에 따릅니다.</p></div>';
 }
 function bctSumOpen() {
   if (!S.before.length) { toast('지금 보험부터 넣어 주세요', 4000); return; }
@@ -340,6 +399,16 @@ function bctRepaint() { try { if (typeof render === 'function') render(); } catc
     '.bct-go small{font-weight:600;opacity:.85}',
     '.bct-all{width:100%;min-height:44px;margin:0 0 8px;border-radius:10px;border:1px solid #1B64DA;background:#fff;color:#1B64DA;font-weight:800;font-size:14px;cursor:pointer}',
     '@media (max-width:720px){.bct-sh span{display:none}.bct-sk{grid-template-columns:repeat(3,minmax(0,1fr))}.bct-sr{grid-template-columns:24px minmax(0,1fr) auto;row-gap:2px}.bct-sr .v{grid-column:2/4;display:flex;gap:6px;align-items:baseline}.bct-sr .v small{display:inline}.bct-sr .s{grid-column:3;grid-row:1}#bctSum{padding:0}.bct-sum{max-height:100vh;height:100%;border-radius:0}}',
+    /* 판 X828 — 따라가기 */
+    '.bct-fl{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto}.bct-fl button{flex:1 0 auto;display:flex;align-items:center;gap:5px;border:1px solid #E5E8EB;background:#fff;border-radius:999px;min-height:34px;padding:0 10px;font-size:12.5px;font-weight:700;color:#8B95A1;white-space:nowrap}',
+    '.bct-fl i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#F2F4F6;font-size:11px}',
+    '.bct-fl button.on{border-color:#1B64DA;color:#1B64DA;background:#EEF4FF}.bct-fl button.on i{background:#1B64DA;color:#fff}.bct-fl button.done{color:#1B64DA;cursor:pointer}.bct-fl button.done i{background:#DCE8FC;color:#1B64DA}',
+    '.bct-fc{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #DCE8FC}.bct-fq{margin:0 0 8px;font-size:14px;line-height:1.55}',
+    '.bct-fs{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#333D4B;background:#F7F8FA;border-radius:10px;padding:8px 10px}',
+    '.bct-fw{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.bct-fw label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px}.bct-fw input,.bct-fw select{min-height:44px;border:1px solid #D1D6DB;border-radius:10px;padding:0 10px;font-size:15px;width:110px}.bct-fw .bct-go{flex:1;min-width:180px;margin:0}',
+    '.bct-fh{margin:10px 0 4px;font-weight:800;font-size:14px}',
+    '.bct-rp p{margin:0 0 6px;font-size:14px;line-height:1.65;padding:8px 11px;border-radius:12px;max-width:92%}.bct-rp b{display:block;font-size:11.5px;color:#6B7684;margin-bottom:2px}',
+    '.bct-rp .me{background:#EEF4FF}.bct-rp .you{background:#F2F4F6;margin-left:auto}.bct-rp .tip{background:#FFF8E6;color:#7A5B00;font-size:12.5px;max-width:100%}',
     '@media print{.bct-go,.bct-all,#bctSum{display:none}}'
   ].join('\n'); document.head.appendChild(st);
 })();

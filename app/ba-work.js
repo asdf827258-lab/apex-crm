@@ -273,11 +273,11 @@
   /* 판 X818 — 사장님 말씀 (2026-12-11) 「메뉴가 너무 복잡해 !」
      자주 쓰는 <b>여섯</b>만 크게 앞에 두고, 나머지는 「🗂 더 보기」 를 눌러야 섭니다. 지운 기능은 없습니다.
      단추 목록은 이 한 곳(top · tools) — 앞 여섯을 뒤에 또 세우지 않습니다 (5번)
-     판 X827 — 사장님 말씀 (2026-12-12) 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶️ 보여주기는 결과 칸의 큰 단추 하나로, 앞은 <b>다섯</b> */
+     판 X827 — 사장님 말씀 (2026-12-12) 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶️ 보여주기는 결과 칸의 큰 단추 하나로, 앞은 <b>다섯</b> · 판 X828 — 📋 빠진 보장은 ✂️ 상자의 따라가기 하나로, 앞은 <b>넷</b> */
   function topTools() {
     return [
       ['🧠', '윤시현의 두뇌 · 이 고객 읽기', '고를 것 없이 — 이 고객 상황 · 보험 · 방향 · 화법을 풀어 줍니다', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
-      ['📋', '빠진 보장 한눈에', '해지 · 배서로 빠지는 담보 전부 → 골라서 한장 보험료 비교', 'bctSumOpen()', '빠진 보장 한눈에'],
+      /* 판 X828 — 「빠진 보장 → 보험료 비교」 는 결과 칸 ✂️ 상자의 큰 단추 하나로(따라가기) — 여기 두면 두 벌 */
       ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
       ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
@@ -338,7 +338,7 @@
   }
   function railTools() {
     var T = tools(), n = 0; T.forEach(function (gp) { n += gp.items.length; });
-    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 다섯 — 나머지는 아래 「더 보기」</small></div>' +
+    return '<section class="bwk-rt" id="bwkRail"><div class="hh">🧰 메뉴 <small>자주 쓰는 넷 — 나머지는 아래 「더 보기」</small></div>' +
       '<div class="bwk-rtop" id="bwkRail_top">' + topTools().map(function (x) { return railBtn(x, 1); }).join('') + '</div>' +
       '<button class="bwk-rmb" id="bwkRailMore" aria-expanded="' + BWK_MORE + '" onclick="bwkMore()">🗂 ' + (BWK_MORE ? '더 보기 닫기' : '더 보기 — 자료 · 내보내기 · 저장 · 손보기 ' + n + '가지') + '</button>' +
       '<div class="bwk-rmore" id="bwkRailRest"' + (BWK_MORE ? '' : ' hidden') + '>' +

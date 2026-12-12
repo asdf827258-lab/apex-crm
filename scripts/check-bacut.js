@@ -70,24 +70,25 @@ const head = (t) => console.log('\n' + t);
 
   head('[2] 💯 한장비교 — 지어내지 않는다 · 이름은 안 나간다');
   const o1 = await pg.evaluate(() => {
-    const got = []; window.open = (u, n) => { got.push([u, n]); return {}; };
-    const a = S.who.age, s = S.who.sex; S.who.age = ''; bctOc('all'); const noAge = got.length; S.who.age = a; S.who.sex = s;
-    bctOc('all'); bctOc('all');
+    /* 판 X828 — ✂️ 상자는 따라가기(고른 것 · pick)로 간다 — 고른 것을 전부로 두고 잰다 */
+    const got = []; window.open = (u, n) => { got.push([u, n]); return {}; }; bctPickAll('all');
+    const a = S.who.age, s = S.who.sex; S.who.age = ''; bctOc('pick'); const noAge = got.length; S.who.age = a; S.who.sex = s;
+    bctOc('pick'); bctOc('pick');
     return { noAge, n: got.length, u: got[0] ? got[0][0] : '', names: got.map(g => g[1]) };
   });
   is(o1.noAge === 0, '나이가 없으면 한장비교를 <b>안 연다</b> — 보험료를 지어내지 않는다 (1번)');
-  is(/from=insight/.test(o1.u) && /needs=/.test(o1.u) && /age=\d+/.test(o1.u) && /sex=[MF]/.test(o1.u) && /rid=ba%7Call/.test(o1.u),
+  is(/from=insight/.test(o1.u) && /needs=/.test(o1.u) && /age=\d+/.test(o1.u) && /sex=[MF]/.test(o1.u) && /rid=ba%7Cpick/.test(o1.u),
     '연 주소 — 담보 · 나이 · 성별 · 돌려받을 표 (' + o1.u.slice(0, 90) + '…)');
   is(!/%ED%99%8D|홍길동|name=/.test(o1.u), '★ 주소에 고객 이름이 없다 (3번)');
   is(o1.n === 2 && o1.names.every(n => n === 'apexBaOc'), '두 번 눌러도 <b>같은 한 창</b>(apexBaOc) — 창이 늘지 않는다');
 
   head('[3] 💯 돌아온 금액 — 저장해 두고 다시 열어도 그대로');
-  const rid = await pg.evaluate(() => JSON.parse(localStorage.getItem('apex_ba_oc_v1')).all.ask.rid);
+  const rid = await pg.evaluate(() => JSON.parse(localStorage.getItem('apex_ba_oc_v1')).pick.ask.rid);
   await pg.evaluate((rid) => {
     const fake = (origin) => window.dispatchEvent(new MessageEvent('message', { origin, data: { type: 'apexOcResult', rid, pt: '종합(무해지) · 20년/100세', n: 9,
       A: { mine: { co: '가나손보', pn: '가나 종합', t: 61234 }, best: { co: '다라손보', pn: '다라 종합', t: 48765 } } } }));
     fake('https://evil.example.com');
-    window.__evil = !!(JSON.parse(localStorage.getItem('apex_ba_oc_v1') || '{}').all || {}).A;
+    window.__evil = !!(JSON.parse(localStorage.getItem('apex_ba_oc_v1') || '{}').pick || {}).A;
     fake(BCT_OC_ORIGIN);
   }, rid);
   const ev = await pg.evaluate(() => window.__evil);
@@ -182,24 +183,24 @@ const head = (t) => console.log('\n' + t);
     const secs = [].filter.call(document.querySelectorAll('#bapdPage .bapd-rd'), x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().height > 0);
     return { t, picks: pg ? pg.querySelectorAll('[onclick^="bapdChip"], .bapd-sb').length : -1, secs: secs.length,
       one: g.one.replace(/<[^>]+>/g, ''), at: g.t, nq: (g.nq || [])[0] ? g.nq[0].replace(/<[^>]+>/g, '') : '', t5: (g.talk5 || [])[0] ? g.talk5[0].replace(/<[^>]+>/g, '').slice(0, 20) : '',
-      dir: tx('#bapdDirCard'), need: tx('#bapdSec3'), guide: tx('#bapdGuide'), ask: tx('#bapdSec5'), lost: tx('#bapdSec2'), study: tx('#bapdSec6'),
+      dir: tx('#bapdDirCard'), need: tx('#bapdSec3'), guide: tx('#bapdGuide'), ask: tx('#bapdSec6'), lost: tx('#bapdSec2'), study: tx('#bapdSec7'),
       nLost: w.bctAll().ks.length };
   });
   is(b0.picks === 0, '★ 고를 칩 · 걸음 띠가 없다 — 고를 것 없이 읽는다 (' + b0.picks + ')');
-  is(b0.secs === 7, '일곱 칸이 한 장에 <b>한꺼번에</b> 선다 — 넘기지 않는다 (' + b0.secs + ')');
+  is(b0.secs === 8, '여덟 칸(판 X828 — 🎭 실제 상담처럼 한 칸 더)이 한 장에 <b>한꺼번에</b> 선다 — 넘기지 않는다 (' + b0.secs + ')');
   is(b0.t.indexOf(b0.one) >= 0 && b0.t.indexOf(b0.at) >= 0, '47세 → 「' + b0.at + '」 한 줄을 AGE_GUIDE 에서 그대로 — ' + b0.one.slice(0, 30));
   is(/상담 방향/.test(b0.dir) && /재배치|빈 곳|노후|넉넉/.test(b0.dir), '🧭 상담 방향이 <b>단추를 안 눌러도</b> 선다');
   is(/노후 · 연금/.test(b0.need) && /47세/.test(b0.need), '💭 노후 · 연금 — 「47세」 라는 읽은 까닭과 함께');
   is(/큰 병 치료비/.test(b0.need) && /암 C/.test(b0.need) && /자녀 교육/.test(b0.need) && /자녀 12세/.test(b0.need), '💭 큰 병(암 C) · 자녀 교육(자녀 12세) — 지금 보험 · 가족 칸에서 읽는다');
   is(b0.guide.indexOf(b0.nq) >= 0 && b0.guide.indexOf(b0.t5) >= 0, '★ 깨닫게 하는 질문 · 설계 화법 다섯 걸음을 「연령대별 기준」 에서 그대로 읽는다 — ' + b0.nq.slice(0, 24));
   is(/은퇴하시면 한 달에 얼마 정도/.test(b0.guide) && /상품부터 시작하지 않기/.test(b0.guide), '읽은 노후 걱정 → 노후 흐름 · 「상품부터 시작하지 않기」');
-  is(/공부할 것/.test(b0.study) && /세 층 연금/.test(b0.study), '⑦ 이 고객 앞에서 공부할 것이 선다');
+  is(/공부할 것/.test(b0.study) && /세 층 연금/.test(b0.study), '⑧ 이 고객 앞에서 공부할 것이 선다');
   is(new RegExp(b0.nLost + '가지').test(b0.lost) && /유지 \d · 배서 \d · 해지 \d/.test(b0.lost), '③ 바꾸면 — 빠지는 담보 ' + b0.nLost + '가지 · 유지 · 배서 · 해지를 전·후 만들기에서 그대로');
   is(/건강/.test(b0.ask) && /병원이나 드시는 약/.test(b0.ask) && /하시는 일/.test(b0.ask), '🙋 자료로 모르는 건강 · 직업은 <b>지어 채우지 않고</b> 「이렇게 물어보세요」');
   is(!/자영업|회사원|공무원/.test(b0.guide), '고르지 않은 직업 길잡이를 지어 세우지 않는다');
   /* 자료가 바뀌면 다시 읽는다 — 아이를 빼면 자녀 교육이 빠진다 · 상담카드로 건강을 들으면 물을 것에서 빠진다 */
   await fr.evaluate(() => { S.fam = []; save(); });
-  const b1 = await ip.evaluate(() => { BAPD.ff.health = ['건강해요']; bapdRead(); return { need: document.getElementById('bapdSec3').innerText, ask: document.getElementById('bapdSec5').innerText }; });
+  const b1 = await ip.evaluate(() => { BAPD.ff.health = ['건강해요']; bapdRead(); return { need: document.getElementById('bapdSec3').innerText, ask: document.getElementById('bapdSec6').innerText }; });
   is(!/자녀 교육/.test(b1.need) && /노후 · 연금/.test(b1.need), '가족 칸에서 아이를 빼면 「자녀 교육」 이 빠진다 — 그때그때 자료를 읽는다');
   is(!/병원이나 드시는 약/.test(b1.ask), '들은 건강은 「물어보세요」 에서 빠진다');
   await ip.evaluate(() => { BAPD.ff.health = []; });
