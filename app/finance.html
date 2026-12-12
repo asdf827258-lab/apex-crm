@@ -2750,6 +2750,15 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .ffp-wide{ grid-column:1 / -1; }
   .ffp-grid .sb-pin{ margin:0 !important; background:var(--ft-g50) !important; border-radius:14px !important; }
   .ffp-sample{ margin:0 0 12px !important; font-size:15px !important; min-height:44px; }
+  body .top-tab-grid.fst-on > .fst-more{ order:8; }
+  html body .top-tab-grid .fst-more-tabs{ display:none !important; }
+  body .report-topbar .top-tab-grid.fst-on > .fst-more .fst-more-go{ grid-column:1 / -1 !important; }
+  body .top-tab-grid.fst-on > .fst-more.on .fst-more-go{ background:var(--pb-navyL) !important; } body .top-tab-grid.fst-on > .fst-more.on .fst-at{ color:var(--pb-navy) !important; font-weight:800 !important; }
+  @media (min-width:981px){
+  body .report-topbar .top-tab-grid.fst-on > .fst-more{ display:block !important; margin:0 !important; padding:14px 0 12px !important; background:none !important; border:0 !important;
+    border-top:1px solid var(--ft-g100,#F2F4F6) !important; border-radius:0 !important; box-shadow:none !important; } }
+
+  #tab-ptoday > .sec-hd{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; } #tab-ptoday > .sec-hd .ffp-sample{ margin:0 !important; width:auto !important; }
   .ffp-rest summary{ cursor:pointer; font-size:14px; font-weight:700; color:var(--pb-mute); padding:8px 0; min-height:44px; display:flex; align-items:center; }
   .ffp-loans{ background:var(--ft-g50); border-radius:14px; padding:14px; }
   .ffp-lh{ display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px; } .ffp-lh b{ font-size:15px; } .ffp-lh span{ font-size:14px; color:var(--pb-mute); }
@@ -2812,7 +2821,8 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .fq-fix::before{ content:counter(fq); position:absolute; left:14px; top:12px; width:26px; height:26px; border-radius:50%; background:var(--pb-navy); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
   .fq-fix span{ font-size:16px; color:var(--pb-ink); } .fq-fix small{ font-size:14px; color:var(--pb-ink2); } .fq-fix em{ font-style:normal; font-size:14px; font-weight:700; color:var(--pb-navy); }
 }
-@media screen and (max-width:980px){ .fq-qs, .fq-two{ grid-template-columns:1fr; } }
+@media screen and (max-width:980px){ .fq-qs, .fq-two{ grid-template-columns:1fr; }
+  body .top-tab-grid.fst-on > .fst-more, body .top-tab-grid.fst-on > .fst-more > .fst-row{ display:contents !important; } }
 /* 낮은 노트북(1280×720) — 팩트파인딩 여섯 칸이 늘어 STEP 4 가 창 밑으로 밀렸습니다. 머리 한 줄(목표 → 진단 …)만 내리고 묶음 틈을 좁힙니다 — 칸은 44px 그대로 */
 @media screen and (min-width:981px) and (max-height:780px){
   body.ffp-built .report-topbar .report-kicker{ display:none !important; }
@@ -3893,9 +3903,12 @@ function finStepsBuild(){
   });
   var more=null;
   (function(s){   /* 판 X826 — 「더 정확히」 묶음(팩트파인딩 여섯 칸) */
-    var o=document.createElement('div'); o.className='fst-my fst-more';
-    o.innerHTML='<div class="fst-hd"><span>'+s.lbl+' — '+s.k+'</span><em>'+s.t+'</em></div><div class="fst-row"></div>';
-    var row=o.querySelector('.fst-row');
+    /* 메뉴에는 문 하나(「더 정확히 — 팩트파인딩 여섯 칸」)만 — 질문은 6문항이 먼저입니다(사장님 말씀 「질문하는것들이 너무 많아」).
+       여섯 칸 단추는 숨은 채 그대로 있어(finStepBtn · 위 띠의 이전 · 다음이 씁니다) 6문항 오른쪽 · 위 띠에서 오갑니다 */
+    var o=document.createElement('div'); o.className='fst-more';
+    o.innerHTML='<div class="fst-row"><button type="button" class="fst-act fst-more-go" title="'+s.lbl+' — '+s.k+' 여섯 칸('+s.t+')"><span class="rt-ico">✎</span><span class="fst-at">'+s.lbl+' — '+s.k+' 여섯 칸</span></button></div><div class="fst-more-tabs"></div>';
+    o.querySelector('.fst-more-go').onclick=function(){ var b=finStepBtn(s.tabs[0].key); if(b) b.click(); };
+    var row=o.querySelector('.fst-more-tabs');
     s.tabs.forEach(function(t){ for(var i=0;i<B.length;i++){ if(!used[i]&&finTabKey(B[i])===t.key){ used[i]=1; var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[t.key]); if(ic&&im) ic.innerHTML=im; row.appendChild(B[i]); break; } } });
     more=o;
   })(FIN_MORE);
@@ -3907,8 +3920,8 @@ function finStepsBuild(){
     frag.appendChild(o);
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
+  if(more) frag.appendChild(more);   /* 판 X826 — 네 단계 바로 아래(내 발표 자료 위) · 접혀 있음 */
   finMyDecks(frag);   /* 「📽 내 발표 자료」(사장님이 만드신 원본 덱 · 판 X727)는 메뉴 맨 아래에 그대로 둡니다 — 판 X822 에서 뺀 것은 보여 줄 자료 10장입니다 */
-  if(more) frag.appendChild(more);   /* 판 X826 — 내 발표 자료 아래 맨 끝 */
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
 /* 📽 내 발표 자료 (판 X727) — 사장님 말씀 2026-12-03 「그 안에 내가 만든 발표덱은!?」.
@@ -3966,6 +3979,7 @@ function finStepPaint(){
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
   if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
+  var fm=document.querySelector('.top-tab-grid .fst-more'); if(fm){ var fon=!!on.closest('.fst-more'); if(fm.classList.contains('on')!==fon) fm.classList.toggle('on',fon); }   /* 판 X826 — 여섯 칸 중 하나면 「더 정확히」 문이 지금 칸 */
   var key=finTabKey(on), L=finStepTabs(), ix=-1;
   for(var i=0;i<L.length;i++) if(L[i].key===key){ ix=i; break; }
   if(ix<0){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
@@ -4165,7 +4179,7 @@ function ffpBuild(){
   FFP_GROUPS.forEach(function(g){
     var grid=document.querySelector('.ffp-grid[data-ffp="'+g.key+'"]'); if(!grid) return;
     var lead=document.createElement('p'); lead.className='ffp-lead'; lead.textContent=g.lead; grid.parentNode.insertBefore(lead,grid);
-    if(g.key==='pfam'){ var sm=sb.querySelector('.fin-sample-btn'); if(sm){ sm.classList.add('ffp-sample'); grid.parentNode.insertBefore(sm,grid); } }
+    if(g.key==='pfam'){ var sm=sb.querySelector('.fin-sample-btn'), hd=document.querySelector('#tab-ptoday .sec-hd'); if(sm){ sm.classList.add('ffp-sample'); if(hd) hd.appendChild(sm); else grid.parentNode.insertBefore(sm,grid); } }   /* 판 X826 — 견본 단추는 첫 화면(오늘 시장 · 상품) 머리에 */
     g.ids.forEach(function(id){
       if(id==='#inf'){ var pin=sb.querySelector('.sb-pin'); if(pin){ pin.classList.add('ffp-wide'); grid.appendChild(pin); } return; }
       if(id==='#loans'){ grid.appendChild(ffpLoanBox()); return; }

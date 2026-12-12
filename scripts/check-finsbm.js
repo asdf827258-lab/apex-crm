@@ -124,13 +124,13 @@ const look = (page) => page.evaluate(() => {
      되돌아올 길은 <b>메뉴 띠의 「가족」 칸</b>입니다. 지키려던 뜻(입력으로 돌아갈 길이 늘 보이고 손가락이 닿는다)은 그대로 잽니다 */
   console.log('\n[3] <b>되돌아올 길이 늘 보인다</b> — 메뉴 띠의 「가족」 칸 (판 X822)');
   const fam = await page.evaluate(async () => {
-    const b = [...document.querySelectorAll('.top-tab-grid .report-tab')].find(x => /가족/.test(x.textContent || ''));
+    const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');   /* 판 X826 — 여섯 칸은 「더 정확히 — 팩트파인딩」 문 하나 뒤로 갔고, 그 문을 누르면 「가족」 칸이 섭니다 */
     if (!b) return null; const h = Math.round(b.getBoundingClientRect().height);
     b.click(); await new Promise(r => setTimeout(r, 500));
     const on = document.querySelector('.tab-pane.on'), a = document.getElementById('s_age'), r = a.getBoundingClientRect();
     return { h, id: on ? on.id : '', ageH: Math.round(r.height), age: a.value };
   });
-  is(!!fam, '  메뉴 띠에 <b>「가족」 칸</b>이 있다');
+  is(!!fam && fam.h >= 44, '  메뉴 띠에 <b>「더 정확히 — 팩트파인딩」 문</b>이 있다 — ' + (fam ? fam.h : 0) + 'px');
   is(!!fam && fam.id === 'tab-pfam' && fam.ageH >= 44 && fam.age === shut.age, '  누르면 입력 칸(현재 나이 ' + (fam ? fam.age : '') + '세)이 <b>펴진다</b> — ' + (fam ? fam.id : ''));
 
   console.log('\n[4] 단추는 <b>손가락으로 눌리는 크기</b>다');
@@ -159,7 +159,7 @@ const look = (page) => page.evaluate(() => {
   console.log('\n[7] <b>메뉴는 한 줄 띠</b> — 창을 안 잡고, 안 접히고, 늘 보인다 (판 X816)');
   const strip = async () => page.evaluate(() => {
     const g = document.querySelector('.top-tab-grid'), r = g.getBoundingClientRect();
-    const tabs = [...g.querySelectorAll('.report-tab')], on = g.querySelector('.report-tab.on');
+    const tabs = [...g.querySelectorAll('.report-tab:not(.fst-more-tabs *)')], on = g.querySelector('.report-tab.on');
     const q = on ? on.getBoundingClientRect() : null, tb = document.getElementById('tbmBtn');
     return { disp: getComputedStyle(g).display, top: Math.round(r.top), h: Math.round(r.height), n: tabs.length,
       tall: tabs.filter(t => t.getBoundingClientRect().height >= 44).length,
@@ -192,7 +192,7 @@ const look = (page) => page.evaluate(() => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(500);
   const pc = await look(page);
-  const pcIn = await page.evaluate(async () => { const b = [...document.querySelectorAll('.top-tab-grid .report-tab')].find(x => /가족/.test(x.textContent || ''));
+  const pcIn = await page.evaluate(async () => { const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');
     b.click(); await new Promise(r => setTimeout(r, 400)); const a = document.getElementById('s_age').getBoundingClientRect(); return Math.round(a.width); });
   is(pcIn > 100, '  PC 에서 입력 칸이 팩트파인딩 화면에 <b>선다</b> — 현재 나이 칸 ' + pcIn + 'px (판 X822)');
   is(pc.btn.disp === 'none', '  PC 에서는 접기 단추가 <b>아예 안 뜬다</b>');

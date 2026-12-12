@@ -57,7 +57,7 @@ const 재기 = () => {
   const g = document.querySelector('.top-tab-grid');
   return {
     누름수: 누름.length, 작은: 작은,
-    메뉴: [...document.querySelectorAll('.report-tab')]
+    메뉴: [...document.querySelectorAll('.report-tab:not(.fst-more-tabs *)')]   /* 판 X826 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */
             .map(e => Math.round(e.getBoundingClientRect().height)),
     격자높이: g ? Math.round(g.getBoundingClientRect().height) : 0,
     /* 왼쪽 입력 기둥 — 길어진 만큼 굴리는 자리이지 밀리는 자리가 아닙니다 */

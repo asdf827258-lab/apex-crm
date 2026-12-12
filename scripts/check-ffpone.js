@@ -55,12 +55,12 @@ const VIS = `function(e){ if(!e) return false; var r=e.getBoundingClientRect(); 
     const p = await open(w, h);
     const r = await p.evaluate(([MENU, OLD, VIS]) => { const vis = eval('(' + VIS + ')');
       const sb = document.querySelector(OLD);
-      const grp = [...document.querySelectorAll('.fst-more')].find(g => /팩트파인딩/.test((g.querySelector('.fst-hd') || {}).textContent || ''));   /* 판 X826 — 여섯 칸은 맨 아래 「더 정확히」 묶음으로 내렸습니다(STEP 1 은 정보 먼저 · 6문항 · 맞춤 정리 — check-fqstart) */
+      const grp = [...document.querySelectorAll('.fst-more')].find(g => /팩트파인딩/.test((g.querySelector('.fst-more-go') || {}).textContent || ''));   /* 판 X826 — 여섯 칸은 맨 아래 「더 정확히」 묶음으로 내렸습니다(STEP 1 은 정보 먼저 · 6문항 · 맞춤 정리 — check-fqstart) */
       const names = [...(grp ? grp.querySelectorAll('.report-tab') : [])].map(b => (b.querySelector('.rt-title') || b).textContent.trim());
-      return { sbVis: vis(sb), names, hd: grp ? grp.querySelector('.fst-hd').textContent : '' }; }, [MENU, OLD_INPUT, VIS]);
+      return { sbVis: vis(sb), names, hd: grp ? grp.querySelector('.fst-more-go').textContent : '' }; }, [MENU, OLD_INPUT, VIS]);
     is(!r.sbVis, `옛 입력 기둥이 화면에 없다`);
     is(JSON.stringify(r.names) === JSON.stringify(FF_NAMES), `팩트파인딩 묶음 = 여섯 칸 차례대로 (지금: ${r.names.join(' · ')})`);
-    is(/팩트파인딩/.test(r.hd), `그 묶음 머리가 「팩트파인딩」`);
+    is(/팩트파인딩/.test(r.hd), `그 묶음 문이 「더 정확히 — 팩트파인딩」`);
     if (w === 1440) {
       console.log('[3] 가족 화면 (빈 계산기의 첫 화면은 판 X826 부터 「오늘 시장 · 상품」 — check-fqstart)');
       await tab(p, 'pfam');

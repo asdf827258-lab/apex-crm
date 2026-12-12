@@ -47,7 +47,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     const rowsOk = ['s_age', 's_rage', 's_gross', 's_food'].every(row);
     switchTab('dashboard', finStepBtn('dashboard'));   /* 판 X822 — 칸을 재러 팩트파인딩 화면을 열었으니, 나머지는 대시보드에서 잽니다 */
     const grps = [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getBoundingClientRect());
-    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab, .top-tab-grid .fst-act')];
+    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *), .top-tab-grid .fst-act')   /* 판 X826 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */];
     const on = document.querySelector('.top-tab-grid .report-tab.on').closest('.fst-grp');
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');
     const ch = document.querySelector('.tab-pane.on .fst-say .tz-char');

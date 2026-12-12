@@ -61,7 +61,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-more-tabs *), .fst-act'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
@@ -91,7 +91,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(!ph.shut && ph.g !== 'none', `예전에 접어 두신 폰에서도 메뉴가 선다(판 X816) — tbm-shut ${ph.shut} · display ${ph.g}`);
   is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
   await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
-  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
+  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *)'));
     return { g: getComputedStyle(document.querySelector('.top-tab-grid')).display, vis: t.filter(x => x.offsetParent && x.getBoundingClientRect().height >= 44).length, n: t.length }; });
   is(op.g !== 'none' && op.vis === op.n && op.n >= 11, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
   await p.close();

@@ -33,10 +33,10 @@ const bad = [];
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad.push(m); };
 
 /* 걸개 — 여기 한 곳 */
-const MENU = '.top-tab-grid .report-tab';
+const MENU = '.top-tab-grid .report-tab:not(.fst-more-tabs *)';   /* 판 X826 — 팩트파인딩 여섯은 숨긴 묶음(.fst-more-tabs)에 두고 메뉴에는 문 하나만 섭니다 */
 const FF = ['가족', '소득', '고정 지출', '생활비', '대출 · 집', '저축 · 연금 · 자산'];   /* 판 X822 */
 const S1 = ['오늘 시장 · 상품', '내 상황 6문항', '맞춤 정리'];   /* 판 X826 — 정보 먼저 · 6문항 · 맞춤 정리. 팩트파인딩 여섯은 맨 아래 「더 정확히」 */
-const NAMES = S1.concat(['팩트체크', '종합 대시보드', '현금흐름 분석', '연금 시뮬레이션', '투자 컨설팅', '투자 포트폴리오', '부동산·대출', '교육자금', '상속·증여', '종합 재무설계', '상담 가이드']).concat(FF);
+const NAMES = S1.concat(['팩트체크', '종합 대시보드', '현금흐름 분석', '연금 시뮬레이션', '투자 컨설팅', '투자 포트폴리오', '부동산·대출', '교육자금', '상속·증여', '종합 재무설계', '상담 가이드']);   /* 판 X826 — 팩트파인딩 여섯은 메뉴에 문 하나(「더 정확히 — 팩트파인딩 여섯 칸」)로 — 그 문이 창 안에 서는지는 아래 [2] */
 const STEPS = ['시작', '진단', '처방', '실행'];
 const EXTRA = '.top-tab-grid .fst-act';   /* 메뉴 안 다른 칸 — 쉬운 상담 · 함께 점검 상담 · 보여 줄 자료 10장 · 내 발표 자료 */
 const OVERLAYS = { '새 계산기': 'ncOpen()', '쉬운 상담': 'ezOpen()', '함께 점검 상담': 'wkOpen()', '보여 줄 자료': 'finShow(0)', '한눈에 결과': 'glcOpen()' };
@@ -65,6 +65,8 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
   is(empty, '숫자가 빈 채로 열렸다(신입 길 상태)');
   const m0 = await seen(p);
   is(JSON.stringify(m0) === JSON.stringify(NAMES), `메뉴 열한 칸이 처음 이름 · 차례 그대로 보인다 — ${m0.length}칸 ${m0.join(' · ')}`);
+  const more = await p.evaluate(() => { const d = document.querySelector('.top-tab-grid .fst-more .fst-more-go'); if (!d) return null; const r = d.getBoundingClientRect(); return { t: d.textContent, in: r.bottom <= innerHeight && r.height >= 40 }; });
+  is(!!more && /더 정확히/.test(more.t) && more.in, `팩트파인딩 여섯 칸으로 가는 「더 정확히」 머리가 창 안에 선다 (판 X826) — ${more ? more.t.slice(0, 20) : '없음'}`);
   const h0 = (await heads(p)).filter(h => /^STEP/.test(h));   /* 맨 위 「📽 내 발표 자료」 머리는 STEP 이 아니라 뺍니다 */
   is(STEPS.every((s, i) => (h0[i] || '').includes('STEP ' + (i + 1)) && (h0[i] || '').includes(s)), 'STEP 1 시작 · 2 진단 · 3 처방 · 4 실행 머리가 선다 — ' + h0.map(h => h.slice(0, 10)).join(' / '));
 

@@ -57,7 +57,7 @@ const srv = http.createServer((rq, rs) => {
   const open = async () => {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());   /* 바깥을 막습니다 */
+    await p.route('**://**', r => r.request().url().startsWith(base) ? r.continue() : r.abort());   /* 바깥을 막습니다 */
     await p.goto(base + '/app/finance.html'); await p.waitForTimeout(2000);
     p.errs = errs; return p;
   };
@@ -82,7 +82,7 @@ const srv = http.createServer((rq, rs) => {
   console.log('[2] 서버가 못 주면 숫자를 만들지 않는다');
   api = 'fail';
   p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  await p.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
+  await p.route('**://**', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
   await p.goto(base + '/app/finance.html'); await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForTimeout(2000);
   t = await paneText(p);
   is(/못 받아 왔습니다/.test(t) && /아무 숫자도 만들지 않습니다/.test(t), `「못 받아 왔습니다 — 아무 숫자도 만들지 않습니다」`);
@@ -143,7 +143,7 @@ const srv = http.createServer((rq, rs) => {
 
   console.log('[7] 메뉴');
   const mn = await p.evaluate(MENU => { const nm = s => [...document.querySelectorAll(s)].map(b => (b.querySelector('.rt-title') || b).textContent.trim());
-    const more = [...document.querySelectorAll('.fst-more')].find(g => /더 정확히/.test((g.querySelector('.fst-hd') || {}).textContent || ''));
+    const more = [...document.querySelectorAll('.fst-more')].find(g => /더 정확히/.test((g.querySelector('.fst-more-go') || {}).textContent || ''));
     return { s1: nm('[data-step="1"] .report-tab'), ff: more ? [...more.querySelectorAll('.report-tab')].map(b => (b.querySelector('.rt-title') || b).textContent.trim()) : [] }; }, MENU);
   is(JSON.stringify(mn.s1) === JSON.stringify(STEP1), `STEP 1 = ${STEP1.join(' · ')} (지금: ${mn.s1.join(' · ')})`);
   is(JSON.stringify(mn.ff) === JSON.stringify(FF), `팩트파인딩 여섯 칸은 「더 정확히」 에 그대로 (지금: ${mn.ff.join(' · ')})`);
