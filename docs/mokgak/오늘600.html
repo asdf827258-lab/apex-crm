@@ -13,7 +13,7 @@
    ★ 있는 것을 잇는 그림입니다 — 600클럽 점수(home-v2.js C6_PT 한 곳) · 포지션 걸 분(판 X733) ·
      네이버 일정(판 X635 naver-cal.js) · 동선(오늘 🚗 동선 · route-km) · 고객 창(판 X814 · X824) ·
      보낼 말(apex-stage.js TOUCH/APPT). 새로 만드는 것은 「💬 오늘 보낼 카톡」 과 「빈 시간 → 근처 걸 분」 둘.
-   ★ 단계 순서는 사장님 말씀(PC = 청약 · CS = 고객관리)대로 그렸습니다 — 앱 단계표는 아직 옛 뜻입니다(오른쪽 설명).
+   ★ 단계 순서는 사장님 말씀(PC = 청약 · CS = 증권전달·소개·고객관리)대로 그렸습니다 — 앱 단계표는 아직 옛 뜻입니다(오른쪽 설명).
    ══════════════════════════════════════════════════════════════ */
 :root{color-scheme:light;--ink:#191F28;--sub:#8B95A1;--sub2:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;
   --point:#3182F6;--point-l:#E8F3FF;--pos:#059669;--pos-l:#ECFDF5;--warn:#D97706;--warn-l:#FFF7ED;--neg:#DC2626;--neg-l:#FEF2F2;
@@ -129,16 +129,15 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 <div class="pickbar" id="pick"></div>
 <div class="stage" id="stage"></div>
 <script>
-/* ── 단계 — 사장님 말씀(2026-12-12)대로: PC = 청약 · CS = 고객관리 ── */
-var POS=[{k:'TA',e:'☎️',t:'TA',s:'전화로 약속'},{k:'AP',e:'🤝',t:'AP',s:'만남 · 보장분석 · 제안'},{k:'PC',e:'✍️',t:'PC',s:'청약'},{k:'증권',e:'📜',t:'증권',s:'증권 전달 · 소개'},{k:'CS',e:'🛡',t:'CS',s:'고객관리'}];
+/* ── 단계 — 사장님 말씀(2026-12-12)대로: PC = 청약 · CS = 증권전달·소개·고객관리 ── */
+var POS=[{k:'TA',e:'☎️',t:'TA',s:'전화로 약속'},{k:'AP',e:'🤝',t:'AP',s:'만남 · 보장분석 · 제안'},{k:'PC',e:'✍️',t:'PC',s:'청약'},{k:'CS',e:'🛡',t:'CS',s:'증권전달 · 소개 · 고객관리'}];
 /* 600클럽 점수 — 앱 home-v2.js C6_PT 와 같은 값(통화 1 · 만남 3 · 계약 5 · 증권 3 · SNS 5). 여기서 다시 정하지 않음 */
 var PT={ta:1,meet:3,con:5,pol:3,sns:5};
 var PPL={
  TA:[['홍길순','DB 배정 2일째 · 첫 통화','역삼동',1],['홍길자','거절 41일 · 소식 3번 읽음','선릉',1],['홍민준','부재 2번 · 3일 지남','서초동',0],['홍서연','소개 받음 · 첫 통화','잠실',0]],
  AP:[['홍길동','오늘 11:00 만남 · 증권 3건 받음','역삼동',1],['홍지우','보장분석 끝 · 제안 날 잡기','논현동',0]],
  PC:[['홍길수','오늘 14:00 청약 · 서류 챙기기','서초동',1],['홍예린','청약 전날 · 알릴 의무 안내','방배동',0]],
- '증권':[['홍길영','증권 나옴 · 전달 안 함 3일째','역삼동',1]],
- CS:[['홍길남','유지 13개월 · 석 달 전화 차례','선릉',1],['홍하은','청구 서류 받음 · 접수 확인','대치동',0],['홍도윤','생일 내일','역삼동',0]]
+CS:[['홍길영','증권 나옴 · 전달 안 함 3일째','역삼동',1],['홍길남','유지 13개월 · 석 달 전화 차례','선릉',1],['홍하은','청구 서류 받음 · 접수 확인','대치동',0],['홍도윤','생일 내일','역삼동',0]]
 };
 var SCHED=[
  ['09:30','nv','팀 미팅','🟢 네이버 · 사무실'],
@@ -204,7 +203,7 @@ function vToday(){
   var P=POS.filter(function(p){return p.k===S.pos;})[0];
   h+='</div><div style="font-size:12px;color:var(--sub2);font-weight:700;margin:2px 2px 4px">'+P.e+' '+P.t+' = '+P.s+'</div>';
   PPL[S.pos].forEach(function(r,i){var id=S.pos+i,d=S.done[id];
-    var gain=S.pos==='TA'?PT.ta:S.pos==='증권'?PT.pol:S.pos==='PC'?PT.con:PT.meet;
+    var gain=S.pos==='TA'?PT.ta:S.pos==='PC'?PT.con:(S.pos==='CS'&&i===0)?PT.pol:PT.meet;
     h+='<div class="row"><button class="av" data-act="cust" data-n="'+r[0]+'">'+r[0].slice(-1)+'</button><button class="tx" data-act="cust" data-n="'+r[0]+'" style="text-align:left"><b>'+r[0]+(r[3]?' <span class="chip w">근처</span>':'')+'</b><span>'+E(r[1])+' · '+r[2]+'</span></button>'+
       (d?'<span class="mini done">+'+d+'P ✓</span>':'<button class="mini b" data-act="done" data-id="'+id+'" data-p="'+gain+'">했어요 +'+gain+'</button>')+'</div>';});
   h+='</div>';
@@ -259,11 +258,11 @@ function phone(){
   return h+sheetH()+(S.toast?'<div class="toast">'+E(S.toast)+'</div>':'')+'</div></div>';
 }
 function custPane(){
-  var n=S.cust,st=n==='홍길수'?2:n==='홍길영'?3:n==='홍길남'||n==='홍하은'||n==='홍도윤'?4:n==='홍길동'||n==='홍지우'?1:0;
+  var n=S.cust,st=n==='홍길수'?2:n==='홍길영'||n==='홍길남'||n==='홍하은'||n==='홍도윤'?3:n==='홍길동'||n==='홍지우'?1:0;
   var h='<div class="cw"><div style="font-size:12px;color:var(--sub);font-weight:700">📇 고객 창 — 판 X824 그대로 · 이름을 누르면 바뀝니다</div><h2 style="margin-top:6px">'+n+' <span class="chip">'+POS[st].e+' '+POS[st].t+' · '+POS[st].s+'</span></h2>';
   h+='<div class="steps">'+POS.map(function(p,i){return '<span class="'+(i<st?'d':i===st?'c':'')+'">'+p.t+'</span>';}).join('')+'</div>';
-  h+='<div class="card" style="background:var(--point);color:#fff"><div style="font-size:12px;opacity:.85;font-weight:700">다음 ›</div><b style="font-size:17px">'+['약속 잡기 — TA 대본','보장분석 전&후 · 제안','청약 서류 · 알릴 의무','증권 직접 전하기 · 소개 여쭙기','석 달 안부 · 청구 챙기기'][st]+'</b></div>';
-  h+='<div class="card"><h4>이 단계 도구 <small>지금 apex-stage.js 도구 묶음에서</small></h4><div style="font-size:13px;color:var(--sub2);line-height:1.9;margin-top:6px">'+[['☎️ TA 스크립트','📞 30초 TA','💬 보낼 말'],['🔀 보장분석 전&후','🧭 상품전략기','📋 상담자료'],['🩺 고지체크','📝 상담카드','📜 증권 전달 미리 안내'],['📜 증권 전달','🙌 소개 여쭙기'],['📆 4년 유지관리','💰 청구·사후관리','💉 실비계산기']][st].join('<br>')+'</div></div>';
+  h+='<div class="card" style="background:var(--point);color:#fff"><div style="font-size:12px;opacity:.85;font-weight:700">다음 ›</div><b style="font-size:17px">'+['약속 잡기 — TA 대본','보장분석 전&후 · 제안','청약 서류 · 알릴 의무','증권 직접 전하기 · 소개 여쭙기 · 석 달 안부'][st]+'</b></div>';
+  h+='<div class="card"><h4>이 단계 도구 <small>지금 apex-stage.js 도구 묶음에서</small></h4><div style="font-size:13px;color:var(--sub2);line-height:1.9;margin-top:6px">'+[['☎️ TA 스크립트','📞 30초 TA','💬 보낼 말'],['🔀 보장분석 전&후','🧭 상품전략기','📋 상담자료'],['🩺 고지체크','📝 상담카드','📜 증권 전달 미리 안내'],['📜 증권 전달','🙌 소개 여쭙기','📆 4년 유지관리','💰 청구·사후관리','💉 실비계산기']][st].join('<br>')+'</div></div>';
   h+='<div class="card"><h4>보낼 카톡</h4><div style="font-size:13px;color:var(--sub2);margin-top:6px">'+(KAUTO.some(function(x){return x.who===n;})?'🤖 오늘 저녁 알림톡 1건 예정':'')+(KHAND.some(function(x){return x.who===n;})?'✋ 오늘 반자동 1건':'')+'&nbsp;</div></div>';
   return h+'<div class="note">그 아래 보장 · 계약 · 서류 · 기록은 지금 고객 창 그대로입니다.</div></div>';
 }
@@ -282,10 +281,11 @@ var SIDE={
  alim:[['⚙️ 설정','<p>채널은 <b>GA · 지점 단위로 하나</b> — 설계사마다 채널을 만들면 검수 · 비용이 사람 수만큼 늘어납니다. 글 맨 아래에 「담당 설계사 ○○○」 를 넣어 누가 보낸 것인지 알게 합니다.</p><p>보내는 업체는 이미 쓰는 <b>솔라피</b>(채용 문자) — 알림톡도 같은 곳에서 보냅니다. 새 업체 계약이 필요 없습니다.</p><p>건마다 비용이 듭니다 — 금액은 업체 요금표를 보고 적겠습니다(지금 안 적음).</p>']],
  pc:[['🖥 PC — 판 X824 를 넓힌 것','<p>왼쪽: 600클럽 · 시간표 · 지도 · 가운데: 포지션 걸 분 + 오늘 보낼 카톡 · 오른쪽: <b>고객 창</b>(판 X824 그대로). 가운데에서 이름을 누르면 오른쪽이 바뀝니다.</p>']]
 };
-var Q='<div class="box q"><h3>⚠ 정하실 것 둘</h3><p><b>① 단계 순서 — 이렇게 맞나요?</b></p><div class="flowline"><span>미접촉·부재·거절</span><i>→</i><span>TA</span><i>→</i><span>AP 만남·보장분석·제안</span><i>→</i><span>PC 청약</span><i>→</i><span>계약완료</span><i>→</i><span>증권전달·소개</span><i>→</i><span>CS 고객관리</span></div>'+
+var Q='<div class="box q"><h3>⚠ 정하실 것 둘</h3><p><b>① 단계 순서 — 사장님 말씀(2026-12-12)</b></p><div class="flowline"><span>미접촉·부재·거절</span><i>→</i><span>TA</span><i>→</i><span>AP 만남·보장분석·제안</span><i>→</i><span>PC 청약</span><i>→</i><span>CS 증권전달·소개·고객관리</span></div>'+
  '<p>앱 단계표(apex-stage.js)는 지금 <b>PC = 「제안서 들고 다시 묻는 자리」 · CS = 「청약」</b>이고 순서도 PC → CS → 계약완료입니다. 대본 · 약속 문구 · 도구 묶음 약 300곳이 이 뜻으로 적혀 있습니다(10월에 CS 칸에 청약 도구 일곱을 더하실 때도 이 뜻이었습니다).</p>'+
- '<p>그래서 고칠 때 — 지금 <b>PC 의 제안 대본은 AP 로</b>, <b>CS 의 청약 대본은 PC 로</b> 옮기고, <b>CS 에는 4년 유지관리 · 보낼 말의 고객관리 글</b>을 잇습니다. ⚠ 팀 DB 에 이미 「CS」 로 적힌 분들이 <b>청약 중인 분인지 · 관리 중인 분인지</b>는 제가 알 수 없습니다 — 옮기기 전에 그분들 명단을 먼저 보여 드리겠습니다.</p>'+
- '<p><b>② 네이버 캘린더를 설계사마다</b> — 각자 앱 비밀번호를 서버에 맡기게 할까요, 사장님 · 지점장만 먼저 할까요?</p></div>';
+ '<p>그래서 고칠 때 — 지금 <b>PC 의 제안 대본은 AP 로</b>, <b>CS 의 청약 대본은 PC 로</b> 옮기고, CS 는 이미 한 묶음인 <b>계약완료 · 증권전달 · 소개완료</b> 줄에 「CS · 고객관리」 이름을 붙입니다(4년 유지관리가 이어짐).</p>'+
+ '<p>⚠ <b>팀 DB 를 세어 보니(2026-12-12)</b> — 「CS」 28분 · 「PC」 72분이 <b>모두 계약일이 비어 있습니다</b>. 팀이 앱 뜻대로 <b>CS = 청약 중</b>으로 써 왔다는 뜻입니다. 그대로 두고 이름만 바꾸면 청약 중인 28분이 「고객관리」 로 읽힙니다 — 옮기기(CS → PC) 전에 여쭙니다.</p>'+
+'<p><b>② 네이버 캘린더를 설계사마다</b> — 각자 앱 비밀번호를 서버에 맡기게 할까요, 사장님 · 지점장만 먼저 할까요?</p></div>';
 var PICK=[['today','🏠 오늘 한 판'],['kakao','💬 오늘 보낼 카톡'],['alim','⚙️ 알림톡 설정'],['pc','🖥 PC']];
 var MODE='phone';
 function render(){
