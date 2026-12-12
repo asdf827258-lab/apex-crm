@@ -813,6 +813,8 @@
   /* 「연락 기록 전체」 — 요약 탭 밑의 연락 칸(할 일 · 기록 전체)을 펴고 그리로 내려갑니다(cv2-talk) */
   function talk() {
     var w = el('cusWin'); if (w) w.classList.add('cv2-talk');
+    /* ✂ 판 X847 — 「🧵 한 줄기」 는 접힌 한 줄(cuwFold)이라 「연락 기록 전체」 를 누르면 펴 줍니다 */
+    T(function () { var f = w.querySelector('details[data-fold="tl"]'); if (f) f.open = true; return 1; }, 0);
     T(function () { var tk = w.querySelector('[data-cus-tab~="talk"]'); if (tk) tk.scrollIntoView({ block: 'start' }); return 1; }, 0);
   }
   /* 판 X748 — 첫 화면의 ✍️ 단추 · 「＋ 기록 남기기」 는 기록 한 칸이 맡지만, 결과 없이 적는 기록(카톡 · 만남)

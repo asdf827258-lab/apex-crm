@@ -23167,8 +23167,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 17:30';
-var APP_BUILD_NOTE='⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X844 · X845 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X846) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 돈의 길 합본 — 설계사에게 · 한 장, 한 글자(판 X837) · 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-12 18:10';
+var APP_BUILD_NOTE='✂ <b>고객 창 줄이기 — 통화할 때 쓰는 것부터</b>(판 X847 · 사장님 말씀 2026-12-12 「창 줄이기부터해」) — 「✍ 기록 한 칸」 · 「📌 다음 할 일 · 약속」 이 맨 위(폰 첫 화면 안), 「🔎 한눈에」 · 「🧵 한 줄기」 는 한 줄로 접힘(누르면 펴지고 이 기기가 기억) · 폰 2.1화면 → 1.6화면 · 인쇄엔 다 나옵니다. · ⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X844 · X845 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X846) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 돈의 길 합본 — 설계사에게 · 한 장, 한 글자(판 X837) · 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
 
 
 
@@ -84491,6 +84491,12 @@ function cusWinCss(){
        '#cusWin[data-sheet="'+k+'"] [data-cus-tab~="sh-'+k+'"]{display:block!important}';
   }
   st.textContent=r+
+   /* ✂ 판 X847 — 접는 칸(cuwFold)은 「보낼 말」 의 모양 그대로 · 풀이 한 줄만 흐리게 · 편 칸은 「접기」 · 인쇄에는 다 나옵니다 */
+   '.cuw-fs{font-weight:500;color:var(--t-sub);margin-left:4px}'+
+   'details.cuw-fold[data-fold][open]>summary .ed{font-size:0}details.cuw-fold[data-fold][open]>summary .ed::after{content:"접기";font-size:14px}'+
+   /* 인쇄 — 닫힌 details 안은 브라우저가 따로 감춰(::details-content) display 로는 안 열립니다. 그 자리를 엽니다.
+      그 자리를 모르는 브라우저를 위해 인쇄 직전(beforeprint)에 펴고 · 뒤(afterprint)에 되돌립니다(cuwFoldPrint) */
+   '@media print{details.cuw-fold[data-fold]>summary{display:none}details.cuw-fold[data-fold]::details-content{content-visibility:visible;display:block}}'+
    '.cus-head{position:sticky;top:0;z-index:40;background:var(--bg-0,#fff);margin:0 0 14px}'+
    '.cus-head .osc-top{position:static;margin:0;border-bottom:0;padding-left:14px;padding-right:14px}'+
    '.cus-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0;'+
@@ -85527,6 +85533,21 @@ function cuwPaint(c){
   try{ oscTopPaint(); }catch(x){}
   try{ if(typeof cusV2Paint==='function')cusV2Paint(c); }catch(eV2){}   /* 🪪 새 고객 화면도 같이 (판 X512) */
 }
+/* ✂ 판 X847 — 접는 칸(cuwFold*) · 편 것은 이 기기만 기억(apex_cuw_open_v1 · 서버 안 감) */
+var CUW_OPEN_KEY='apex_cuw_open_v1';
+function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
+function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
+function cuwFoldPrint(on){
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold]'),function(d){
+    if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
+    else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
+}
+try{ window.addEventListener('beforeprint',function(){ cuwFoldPrint(true); }); window.addEventListener('afterprint',function(){ cuwFoldPrint(false); }); }catch(e){}
+function cuwFold(k,t,s,inner){
+  /* 모양은 「💬 보낼 말」 이 이미 쓰는 접는 칸(details.cuw-fold · t-card 머리 · 「펴기」)과 같습니다 — 새 옷을 안 만듭니다 (5번) */
+  return '<details class="cuw-fold" data-fold="'+k+'"'+(cuwFoldOpen(k)?' open':'')+' ontoggle="if(!this.getAttribute(\'data-pr\'))cuwFoldSet(\''+k+'\',this.open)">'+
+    '<summary class="t-card cuw-ch"><span class="t-lab">'+t+' <small class="cuw-fs">'+s+'</small></span><span class="ed">펴기</span></summary>'+inner+'</details>';
+}
 function osClientDetailHtml(c){
   var cs=c.consent_status||'none',id=c.id;
   oscBaCss();cusWinCss();
@@ -85540,13 +85561,19 @@ function osClientDetailHtml(c){
     /* ── 요약 ── */
     /* 🪪 새 고객 화면 (판 X512 · app/cus-v2.js) — 시안 디자인 요약. 예전 요약은 아래 그대로 그려지고 새 화면일 때만 감춰집니다 */
     '<div class="cv2-box" id="cv2Box">'+((typeof cusV2Html==='function')?cusV2Html(c):'')+'</div>'+
-    cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
-    cusSec('sum','<div id="cusCard">'+cusAppCardHtml(c)+'</div>')+
-    cusSec('sum','<div id="cuwSum2">'+cuwSum2Html(c)+'</div>')+
+    /* ✂ 판 X847 — 사장님 말씀 (2026-12-12) 「창 줄이기부터해」. 재어 보니 폰에서 창이 2.1화면 · 누를 것 65개였고,
+       통화하며 누르는 「✍ 기록 한 칸」 이 <b>첫 화면 밖</b>(y≈900)이었습니다 — 위를 「여쭙겠습니다」(266px)와 「🔎 한눈에」(323px)가 차지.
+       ★ 통화할 때 쓰는 것을 위로: 기록 한 칸 → 다음 할 일 · 약속 → 지금 할 일(또는 ❓ 여쭙겠습니다). 칸 · id · 다시 그리는 함수(cuwPaint · cusCardPaint)는 그대로입니다.
+       ★ 「🔎 한눈에」 와 「🧵 한 줄기」 는 <b>한 줄로 접힘</b>(cuwFold) — 누르면 펴지고, 편 것은 이 기기가 기억합니다(apex_cuw_open_v1).
+         지우지 않았습니다 — 접힌 칸도 인쇄에는 다 나옵니다(@media print). */
     /* ── 연락 ── */
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
-    cusSec('talk','<div id="cuwTl">'+cuwTlHtml(c)+'</div>')+
+    /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
+    cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
+    cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
+    cusSec('sum','<div id="cuwSum2">'+cuwSum2Html(c)+'</div>')+
+    cusSec('talk',cuwFold('tl','🧵 한 줄기','지난 통화 · 접촉 기록','<div id="cuwTl">'+cuwTlHtml(c)+'</div>'))+
     /* 🗂 <b>엑셀 갈래는 「가족 · 소개 고치기」 의 맨 위</b>입니다 (판 X406 ·
        사장님 말씀 「고객 카드에서 갈래 고치는 칸 좀 더 눈에 띄게해줘」) —
        여태 가족 칸 안에 들어 있어, 주황 쪽지 둘과 저장 단추 다섯을 지나
