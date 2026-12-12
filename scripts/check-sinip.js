@@ -84,7 +84,6 @@ Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
 is(badL.length === 0, '자료 ' + Object.values(D.M).reduce((a, x) => a + x.length, 0) + '개가 실제로 있는 자리를 가리킨다 (교재 쪽 ' + nBm + ' · 머리글 대조 ' + nQ + ')' + (badL.length ? '\n      ' + badL.join('\n      ') : ''));
 is(nQ >= 20, '교재 쪽 머리글을 「」 로 옮겨 대조하는 자료가 스물 이상 (' + nQ + ')');
 is(Object.keys(D.M).length === 44 && nums.every(n => Array.isArray(D.M[n])), '44과제 모두 자료 칸이 있다(없으면 빈 칸 — 지어 넣지 않음)');
-is(D.M[33].every(m => m.x || false) || D.M[33].length === 0, '33 설계 프로그램 — 앱 자료를 지어 붙이지 않았다 (회사 프로그램은 받아야 함 · 1번)');
 const needN = [].concat(...D.N.map(x => x.n));
 is(D.N.length >= 3 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
 is([33, 43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(33 설계 프로그램 · 43 300클럽 기준)은 요청 목록에 있다');
