@@ -1,4 +1,4 @@
-/* 🟣 보장 전 · 후 — 좌우 비교판 · 좌우 입력 · 시그널플래너 옷 (판 X832)
+/* 🟣 보장 전 · 후 — 좌우 비교판 · 좌우 입력 · 시그널플래너 옷 (판 X832) · 전 빨강 / 후 파랑 · 치료 차례로 (판 X833)
    사장님 말씀 2026-12-12 —
      「처음에 보장분석 전후 비교자료로 할 때, 좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 보여줄 수 있도록 해줘 만들기에서」
      「전후 입력하는 것도 좌우로 비교되게끔 하고, 글씨, 테마 등은 그대로 복사해서 쓸 수 있도록 해. 우리도 다 보여줄 수 있도록」
@@ -8,12 +8,14 @@
    [3] 8칸 판정 — fitCalc() 등급 그대로(○ 충분 · △ 부족 · ✕ 없음) · 좋아진 칸만 테두리 ·
        소득 · 생활비가 없으면 「충분」 이라 하지 않고 「있음 · 없음」 만(지어내지 않음 · 1번)
    [4] 나비 막대 — 왼쪽 지금 · 오른쪽 바꾸면 길이가 금액에 맞고, 필요액이 있을 때만 세로선
-   [5] 상황 탭 — 그 상황 담보가 지금 → 바꾸면으로 · 새로 든 담보는 「새로」 · 적힌 것이 없으면 숫자를 안 만든다
+   [5] 상황 탭 — 치료 차례로(사장님 말씀 「암 치료프로세스 약물/수술/방사선 (암주요치료비 + 비급여암주요치료비도 각각) ·
+       뇌심 / 혈전용해/제거/수술/중환자실 (순환계에서 읽어내고)」) · 빈 단계는 「없어요」 · 한 담보를 두 번 세우지 않음 ·
+       새로 든 담보는 「새로」 · 적힌 것이 없으면 숫자를 안 만든다
    [6] 입력도 좌우 — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면이 나란히 · 오른쪽에 남는 계약이 서고 해지하면 그 자리에서 빠진다 ·
        ✏️ 로 펴면 위아래 · 폰은 위아래
    [7] 빈 곳은 접지 않는다 — 판 X773 「접는 칸 없이 전부다」 그대로(계획에는 접는다고 적었으나 그 말씀이 먼저 섰습니다)
    [8] ⤢ 고객에게 크게 — 같은 숫자 · Esc 로 닫힌다
-   [9] 옷 — 회색 바탕 · 보라 강조 · Pretendard (시그널플래너 화면에서 재어 온 값)
+   [9] 옷 — 회색 바탕 · 보라 강조 · Pretendard (시그널플래너 화면에서 재어 온 값) · 「전은 빨간색, 후는 파란색」
    [10] 터진 것 0
 
    ⚠ 바깥은 막습니다 (7번).
@@ -132,26 +134,43 @@ const head = (t) => console.log('\n' + t);
   is(shown.every(x => x.okL && x.okR), '왼쪽(지금) · 오른쪽(바꾸면) 길이 = 금액 비례');
   is(shown.every(x => (x.fit > 0) === (x.need === 2)), '세로선(필요한 만큼)은 필요액이 있을 때만');
 
-  head('[5] 상황 탭');
+  head('[5] 상황 탭 — 치료 차례로');
   const r5 = await pg.evaluate(() => {
-    const D = bmkData(), ev = EVENTS.filter(e => e.k === 'cancer')[0], ks = {};
-    ev.lump.concat(ev.month || [], ev.day || []).forEach(k => { ks[k] = 1; });
-    const seen = {}, want = D.rows.filter(o => { if (o.s === 'no' || seen[o.rw.k] || !ks[o.rw.k]) return false; seen[o.rw.k] = 1; return true; });
-    document.querySelector('#bsgTabs button[data-tab="cancer"]').click();
-    const body = document.getElementById('bsgTabBody'), rows = body.querySelectorAll('.bsg-r');
-    const nw = want.filter(o => o.s === 'nw').length, nwShown = [].filter.call(rows, r => r.classList.contains('s-nw') && /새로/.test(r.innerText)).length;
-    const on = document.querySelector('#bsgTabs button.on').dataset.tab;
-    /* 적힌 담보가 없는 상황 — 한 계약만 남기고(간병 담보 없음) */
     const keep = JSON.stringify(S);
+    /* 단계마다 한 담보씩 — 바꾸면 쪽 새 보험에 */
+    Object.assign(S.after[0].cov, { cantx: '2000', cantxN: '3000', anticanD: '1000', canSurg: '500', radIM: '1000', circT: '1000', stent: '1000', circS: '2000', icuC: '20' });
+    delete S.after[0].cov.target; S.before.forEach(p => { delete p.cov.target; delete p.cov.immuno; }); render();
+    const stOf = (tab) => {
+      document.querySelector('#bsgTabs button[data-tab="' + tab + '"]').click();
+      const out = { st: [], at: {}, empty: [] }; let cur = '';
+      [].forEach.call(document.getElementById('bsgTabBody').children, e => {
+        if (e.classList.contains('bsg-sg')) { cur = e.dataset.st; out.st.push(cur); }
+        else if (e.classList.contains('bsg-r')) out.at[e.dataset.k] = cur;
+        else if (e.classList.contains('bsg-sn') && e.getBoundingClientRect().height > 0 && /없어요/.test(e.innerText)) out.empty.push(cur);
+      });
+      return out;
+    };
+    const C = stOf('cancer'), V = stOf('circ');
+    const twoRows = document.querySelectorAll('#bsgTabBody .bsg-r[data-k="circT"]').length;
+    document.querySelector('#bsgTabs button[data-tab="cancer"]').click();
+    const nw = [].filter.call(document.querySelectorAll('#bsgTabBody .bsg-r.s-nw'), r => /새로/.test(r.innerText)).length;
+    /* 적힌 담보가 없는 상황 */
     S.after = []; S.before = S.before.slice(0, 1); S.before[0].act = 'keep'; save(); render();
     document.querySelector('#bsgTabs button[data-tab="care"]').click();
     const none = document.getElementById('bsgTabBody').innerText, nNone = document.querySelectorAll('#bsgTabBody .bsg-r').length;
     const S2 = JSON.parse(keep); Object.keys(S2).forEach(k => { S[k] = S2[k]; }); save(); render();
     document.querySelector('#bsgTabs button[data-tab="daily"]').click();
-    return { n: rows.length, want: want.length, on, nw, nwShown, none: /아무 숫자도 만들지 않습니다/.test(none), nNone };
+    return { C, V, twoRows, nw, none: /아무 숫자도 만들지 않습니다/.test(none), nNone };
   });
-  is(r5.on === 'cancer' && r5.n === r5.want && r5.n > 0, '「암 진단 시」 를 누르면 그 상황 담보 ' + r5.n + '가지가 지금 → 바꾸면으로 (bmkData 그대로 ' + r5.want + '가지)');
-  is(r5.nw > 0 && r5.nwShown === r5.nw, '새로 드는 담보는 「새로」 — ' + r5.nwShown + '/' + r5.nw);
+  is(r5.C.st.join('>') === '진단>주요치료비>약물>수술>방사선>입원 · 생활비', '암 치료 — 진단 → 주요치료비 → 약물 → 수술 → 방사선 → 입원 · 생활비 (' + r5.C.st.join(' > ') + ')');
+  is(r5.C.at.cantx === '주요치료비' && r5.C.at.cantxN === '주요치료비', '급여 암주요치료비 · 비급여 암주요치료비가 각각 한 줄씩 「주요치료비」 에');
+  is(r5.C.at.anticanD === '약물' && r5.C.at.canSurg === '수술' && r5.C.at.radIM === '방사선', '항암약물 → 약물 · 암수술 → 수술 · 세기조절 → 방사선');
+  is(r5.C.empty.indexOf('입원 · 생활비') >= 0, '빈 단계는 「지금도 바꾼 뒤도 없어요」 로 그대로 선다 — 빈 곳이 곧 보인다 (' + (r5.C.empty.join(',') || '없음') + ')');
+  is(r5.V.st.join('>') === '진단>주요치료비>혈전용해>혈전제거 · 혈관중재>수술>중환자실', '뇌 · 심장 — 진단 → 주요치료비 → 혈전용해 → 혈전제거 · 중재 → 수술 → 중환자실');
+  is(r5.V.at.circD === '진단' || r5.V.at.brain === '진단', '진단에 뇌 · 심장 · 순환계 진단이 함께');
+  is(r5.V.at.circT === '혈전용해' && r5.V.at.stent === '혈전제거 · 혈관중재' && r5.V.at.circS === '수술' && r5.V.at.icuC === '중환자실', '순환계 담보를 읽는다 — 혈전용해 · 색전제거 → 혈전용해 · 스텐트 → 혈전제거 · 순환계 수술 → 수술 · 순환계 중환자실 → 중환자실');
+  is(r5.twoRows <= 1, '한 담보(혈전용해 · 색전제거)를 두 단계에 두 번 세우지 않는다(두 번 받는 줄 안다)');
+  is(r5.nw > 0, '새로 드는 담보는 「새로」 — ' + r5.nw + '줄');
   is(r5.none && r5.nNone === 0, '적힌 담보가 없는 상황 — 줄 0 · 「아무 숫자도 만들지 않습니다」');
 
   head('[6] 입력도 좌우');
@@ -198,14 +217,21 @@ const head = (t) => console.log('\n' + t);
     const cs = getComputedStyle, w = document.querySelector('.bwk');
     return { bg: cs(document.body).backgroundColor, ora: cs(w).getPropertyValue('--e-ora').trim(), btn: cs(document.querySelector('#bsgBoard .bsg-big')).color,
       ff: cs(document.querySelector('#bsgBoard h3')).fontFamily, aft: cs(document.querySelector('#bsgBoard .bsg-c.aft')).backgroundColor,
+      now: cs(document.querySelector('#bsgBoard .bsg-c.now')).backgroundColor,
+      barL: cs(document.querySelector('#bsgBars .l .bf')).backgroundColor, barR: cs(document.querySelector('#bsgBars .r .bf')).backgroundColor,
+      monL: cs(document.querySelector('#bsgBoard .bsg-c.now .cv b')).color, monR: cs(document.querySelector('#bsgBoard .bsg-c.aft .cv b')).color,
       rad: cs(document.querySelector('#bwkHave')).borderTopLeftRadius,
       sym: [].map.call(document.querySelectorAll('#bsgBoard .bsg-t .sy i[class^="s-"]'), i => cs(i).color).filter((v, i, a) => a.indexOf(v) === i) };
   });
   is(r9.bg === 'rgb(242, 243, 246)', '회색 바탕 #F2F3F6 — ' + r9.bg);
-  is(/^#5025FF$/i.test(r9.ora) && r9.btn === 'rgb(80, 37, 255)' && r9.aft === 'rgb(242, 238, 255)', '보라 #5025FF · 연보라 #F2EEFF — ' + r9.ora + ' · ' + r9.aft);
+  is(/^#5025FF$/i.test(r9.ora) && r9.btn === 'rgb(80, 37, 255)', '단추 · 탭 강조는 보라 #5025FF — ' + r9.ora);
+  const hue = (v) => { const m = /(\d+), (\d+), (\d+)/.exec(v); if (!m) return -1; const r = +m[1], g = +m[2], b = +m[3], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx === mn) return -1;
+    return Math.round(mx === r ? (60 * ((g - b) / (mx - mn)) + 360) % 360 : mx === g ? 60 * ((b - r) / (mx - mn)) + 120 : 60 * ((r - g) / (mx - mn)) + 240); };
+  const isRed = (v) => { const h = hue(v); return h >= 345 || (h >= 0 && h <= 10); }, isBlue = (v) => { const h = hue(v); return h >= 200 && h <= 235; };
+  is([r9.now, r9.barL, r9.monL].every(isRed) && [r9.aft, r9.barR, r9.monR].every(isBlue), '「전은 빨간색, 후는 파란색」 — 지금 카드 · 막대 · 금액 빨강 / 바꾸면 파랑 (' + [r9.now, r9.barL, r9.aft, r9.barR].join(' · ') + ')');
   /* 기호 색 — 보라 하나 + 빨강 + 회색 (check-baplain 은 글자 색만 봅니다 · 기호는 SVG 라 여기서) */
-  const okC = { 'rgb(80, 37, 255)': 1, 'rgb(240, 68, 60)': 1, 'rgb(139, 144, 160)': 1 };
-  is(r9.sym.length && r9.sym.every(c => okC[c]), '○ △ ✕ 기호 색 = 보라 · 빨강 · 회색뿐 — ' + r9.sym.join(' / '));
+  const okC = { 'rgb(49, 130, 246)': 1, 'rgb(240, 68, 60)': 1, 'rgb(139, 144, 160)': 1 };
+  is(r9.sym.length && r9.sym.every(c => okC[c]), '○ 파랑 · △ ✕ 빨강 · 있음 회색뿐 — ' + r9.sym.join(' / '));
   is(/Pretendard/.test(r9.ff) && r9.rad === '24px', 'Pretendard · 둥근 흰 카드 24px — ' + r9.rad);
 
   /* 폰 — 위아래 */

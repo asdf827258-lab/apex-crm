@@ -9,8 +9,10 @@
    ── 이 파일이 하는 일 ─────────────────────────────────────────────
    ① 만들기 맨 위 「전 · 후 한눈에」 판 — 지금 | 바꾸면 두 카드(계약 수 · 월 보험료 · 보장 점수 원),
       한 줄 말(「매달 ○원 더 내고, 보장 점수는 57점 → 83점이 돼요」), 8칸 판정(○ 충분 · △ 부족 · ✕ 없음),
+      ★ 색은 「전은 빨간색, 후는 파란색」(사장님 말씀) — 지금 쪽 빨강 · 바꾸면 쪽 파랑, 단추 · 탭 강조만 보라.
       묶음마다 나비 막대(왼쪽 지금 · 오른쪽 바꾸면 · 세로선 = 필요한 만큼),
-      상황 탭(일상에서 · 암 · 뇌혈관 · 심장 · 간병 · 사망·장해 — 담보마다 지금 → 바꾸면).
+      상황 탭(일상에서 · 암 치료 · 뇌 · 심장 · 간병 · 사망·장해 — 암은 진단 → 주요치료비(급여 · 비급여) → 약물 → 수술 → 방사선,
+      뇌 · 심장은 진단 → 주요치료비 → 혈전용해 → 혈전제거 · 중재 → 수술 → 중환자실, 순환계 담보까지 읽어 단계마다 지금 → 바꾸면).
    ② 「⤢ 고객에게 크게」 — 같은 판을 화면 가득(고객 앞에서 그대로).
    ③ 입력도 좌우 — 왼쪽 ① 지금(유지 · 배서 · 해지), 오른쪽 ② 바꾸면(남는 계약 + 새 보험). ba-work.js 가 부릅니다.
    ④ 보라 옷 — 시그널플래너 화면에서 <b>재어 온</b> 색(보라 #5025FF · 연보라 #F2EEFF · 회색 바탕 #F2F3F6 ·
@@ -90,15 +92,39 @@
       '<p class="bsg-fine">막대 = 진단 · 사망 같은 <b>목돈</b> 합계(만원) · 세로선 = 이 고객에게 <b>필요한 만큼</b>(치료비 + 그 기간 생활비 · 사내 상담 기준).</p></div>';
   }
 
-  /* ── 상황 탭 ── */
+  /* ── 상황 탭 — 치료가 흘러가는 차례로 (판 X832 · 사장님 말씀 2026-12-12 「암 치료프로세스 약물/수술/방사선
+        (암주요치료비 + 비급여암주요치료비도 각각 분류) · 뇌심 / 혈전용해/제거/수술/중환자실로 나누어 (순환계에서 읽어내고)」)
+     ★ 단계는 담보 열쇠(STD 의 k)로만 가릅니다 — 이름을 다시 읽어 짐작하지 않습니다.
+     ★ 순환계 담보(circD · circT · circS · icuC · cvTx)는 뇌 · 심장 둘 다에 열리므로 「뇌 · 심장」 한 탭에서 읽습니다.
+     ★ 혈전용해 · 색전제거 치료비(circT)는 한 담보가 둘 다 줍니다 — 「혈전용해」 단계에 한 번만 세우고 이름이 그것을 말합니다(두 번 세우면 두 번 받는 줄 압니다).
+     ★ 주요치료비(급여 cantx · 비급여 cantxN)는 수술 · 약물 · 방사선 어느 것을 받아도 나오는 담보라 <b>제 단계</b>에 각각 한 줄씩 둡니다.
+     ★ 단계에 적힌 담보가 없으면 「지금도 바꾼 뒤도 없음」 이라고 그대로 말합니다 — 빈 단계가 곧 빈 곳입니다(숫자는 만들지 않습니다). */
   var TABS = [
     { k: 'daily', t: '일상에서', gp: ['실손의료비', '수술비', '골절 · 화상', '배상 · 운전자'] },
-    { k: 'cancer', t: '암 진단 시', ev: 'cancer' },
-    { k: 'brain', t: '뇌혈관', ev: 'brain' },
-    { k: 'heart', t: '심장', ev: 'heart' },
+    { k: 'cancer', t: '암 치료', st: [
+      ['진단', '', ['cancer', 'cancerI', 'cancerH', 'cancerR', 'cancerM']],
+      ['주요치료비', '수술 · 약물 · 방사선 어느 것을 받아도 — 급여 · 비급여 따로', ['cantx', 'cantxN']],
+      ['약물', '항암약물 · 표적 · 면역', ['anticanD', 'target', 'immuno']],
+      ['수술', '', ['canSurg', 'robotS']],
+      ['방사선', '', ['antican', 'radIM', 'proton']],
+      ['입원 · 생활비', '', ['inpC', 'canNur', 'canLiv']]] },
+    { k: 'circ', t: '뇌 · 심장', st: [
+      ['진단', '뇌 · 심장 · 순환계', ['brain', 'stroke', 'braini', 'brainh', 'heartA', 'heart', 'mi', 'heartW', 'arrhy', 'circD']],
+      ['주요치료비', '용해 · 중재 · 수술 어느 것을 받아도', ['brainTx', 'heartTx', 'cvTx']],
+      ['혈전용해', '', ['brainT', 'circT']],
+      ['혈전제거 · 혈관중재', '스텐트 · 관상동맥중재', ['stent']],
+      ['수술', '', ['brainS', 'heartOp', 'circS']],
+      ['중환자실', '', ['icuC', 'icu']]] },
     { k: 'care', t: '간병', ev: 'care' },
     { k: 'death', t: '사망 · 장해', gp: ['사망 · 장해'] }];
+  g.BSG_TABS = TABS;
+  function byKey(D) { var m = {}; D.rows.forEach(function (o) { if (!m[o.rw.k]) m[o.rw.k] = o; }); return m; }
   function tabRows(tb, D) {
+    if (tb.st) {
+      var m = byKey(D), out = [];
+      tb.st.forEach(function (x) { x[2].forEach(function (k) { var o = m[k]; if (o && o.s !== 'no') out.push(o); }); });
+      return out;
+    }
     var ks = null;
     if (tb.ev) {
       ks = {};
@@ -112,8 +138,13 @@
       return hit;
     });
   }
-  function tabs(D) {
+  function rowHtml(o) {
     var PL = g.BMK_PL || {};
+    return '<div class="bsg-r s-' + o.s + '" data-k="' + E(o.rw.k) + '"><span class="n">' + E((g.SNAME && g.SNAME[o.rw.k]) || o.rw.n) + '</span>' +
+      '<span class="b">' + amt(o.b, o.rw.k) + '</span><span class="ar" aria-hidden="true"></span><span class="a">' + amt(o.a, o.rw.k) + '</span>' +
+      '<em>' + E(PL[o.s] || '') + '</em></div>';
+  }
+  function tabs(D) {
     var cur = TABS.filter(function (t) { return t.k === TAB; })[0] || TABS[0];
     var h = '<div class="bsg-tabs" role="tablist" id="bsgTabs">' + TABS.map(function (t) {
       var L = tabRows(t, D), c = L.filter(function (o) { return o.s !== 'sm'; }).length;
@@ -123,11 +154,17 @@
     var L = tabRows(cur, D);
     h += '<div class="bsg-tl" id="bsgTabBody" data-tab="' + cur.k + '">';
     if (!L.length) h += '<p class="bsg-none">이 상황에 적힌 담보가 없어요 — 아무 숫자도 만들지 않습니다.</p>';
-    else h += '<div class="bsg-th"><span>담보</span><span>지금</span><span></span><span>바꾸면</span><span></span></div>' + L.map(function (o) {
-      return '<div class="bsg-r s-' + o.s + '"><span class="n">' + E((g.SNAME && g.SNAME[o.rw.k]) || o.rw.n) + '</span>' +
-        '<span class="b">' + amt(o.b, o.rw.k) + '</span><span class="ar" aria-hidden="true"></span><span class="a">' + amt(o.a, o.rw.k) + '</span>' +
-        '<em>' + E(PL[o.s] || '') + '</em></div>';
-    }).join('');
+    else {
+      h += '<div class="bsg-th"><span>담보</span><span>지금</span><span></span><span>바꾸면</span><span></span></div>';
+      if (cur.st) {
+        var m = byKey(D);
+        cur.st.forEach(function (x, n) {
+          var R = x[2].map(function (k) { return m[k]; }).filter(function (o) { return o && o.s !== 'no'; });
+          h += '<div class="bsg-sg" data-st="' + E(x[0]) + '"><b><i>' + (n + 1) + '</i>' + x[0] + '</b>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</div>' +
+            (R.length ? R.map(rowHtml).join('') : '<p class="bsg-sn">이 단계 담보는 <b>지금도 바꾼 뒤도 없어요</b></p>');
+        });
+      } else h += L.map(rowHtml).join('');
+    }
     return h + '</div>';
   }
   function bsgTab(k) {
@@ -222,40 +259,40 @@
     '.bsg-hd .sub{color:#8B90A0;font-size:14px;font-weight:600}',
     '.bsg-big,.bsg-x{margin-left:auto;appearance:none;border:0;min-height:44px;padding:0 16px;border-radius:12px;background:#F2EEFF;color:#5025FF;font:inherit;font-weight:800;font-size:14px;cursor:pointer}',
     '.bsg-pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:stretch;gap:6px}.bsg-pair>*{min-width:0}',
-    '.bsg-c{border-radius:20px;padding:16px 18px;background:#F6F7F9}.bsg-c.aft{background:#F2EEFF}',
-    '.bsg-c .ct{font-size:14px;font-weight:800;color:#8B90A0;margin-bottom:6px}.bsg-c.aft .ct{color:#5025FF}',
+    '.bsg-c{border-radius:20px;padding:16px 18px;background:#FFF1F0}.bsg-c.aft{background:#EAF3FF}',   /* 판 X832 — 사장님 말씀 「전은 빨간색, 후는 파란색」 */
+    '.bsg-c .ct{font-size:14px;font-weight:800;color:#D92D20;margin-bottom:6px}.bsg-c.aft .ct{color:#1B64DA}',
     '.bsg-c .cb{display:flex;align-items:center;gap:10px}.bsg-c .cv{flex:1;min-width:0}',
     '.bsg-c .cv span{display:block;font-size:14px;color:#5F6573;font-weight:600}',
-    '.bsg-c .cv b{display:block;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.25;white-space:nowrap}.bsg-c.aft .cv b{color:#3D12E6}',
-    '.bsg-c.aft .cv em{color:#5025FF}.bsg-c .cv em{display:inline-block;margin-top:4px;font-style:normal;font-size:12.5px;font-weight:800;color:#5F6573;background:#fff;border-radius:999px;padding:2px 9px}',
+    '.bsg-c .cv b{display:block;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.25;white-space:nowrap}.bsg-c.now .cv b{color:#D92D20}.bsg-c.aft .cv b{color:#1B64DA}',
+    '.bsg-c.now .cv em{color:#D92D20}.bsg-c.aft .cv em{color:#1B64DA}.bsg-c .cv em{display:inline-block;margin-top:4px;font-style:normal;font-size:12.5px;font-weight:800;color:#5F6573;background:#fff;border-radius:999px;padding:2px 9px}',
     '.bsg-mid{display:grid;place-items:center;color:#B9BDC7}.bsg-mid svg{width:26px;height:26px}',
     '.bsg-ring{position:relative;flex:none;width:72px;height:72px}.bsg-ring svg{width:72px;height:72px;transform:rotate(-90deg)}',
-    '.bsg-ring circle{fill:none;stroke-width:7;stroke-linecap:round}.bsg-ring .bg{stroke:#E4E6EB}.bsg-ring.aft .bg{stroke:#DDD3FF}',
-    '.bsg-ring .fg{stroke:#8B90A0}.bsg-ring.aft .fg{stroke:#5025FF}',
+    '.bsg-ring circle{fill:none;stroke-width:7;stroke-linecap:round}.bsg-ring .bg{stroke:#FFD9D6}.bsg-ring.aft .bg{stroke:#CFE2FF}',
+    '.bsg-ring .fg{stroke:#F0443C}.bsg-ring.aft .fg{stroke:#3182F6}',
     '.bsg-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;letter-spacing:-.04em}.bsg-ring b small{font-size:11px;font-weight:700;margin-left:1px}',
-    '.bsg-say{margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#F7F5FF;font-size:16px;font-weight:600;line-height:1.5}.bsg-say b{color:#5025FF;font-weight:800}',
+    '.bsg-say{margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#F6F7F9;font-size:16px;font-weight:600;line-height:1.5}.bsg-say b{color:#1B64DA;font-weight:800}',
     '.bsg h4{margin:20px 0 10px;font-size:17px;font-weight:800;letter-spacing:-.03em}',
     '.bsg-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}',
     '.bsg-t{border:2px solid transparent;background:#F6F7F9;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:4px}',
-    '.bsg-t.up{border-color:#5025FF;background:#fff}.bsg-t.dn{border-color:#F0443C;background:#fff}',
+    '.bsg-t.up{border-color:#3182F6;background:#fff}.bsg-t.dn{border-color:#F0443C;background:#fff}',
     '.bsg-t .tn{font-size:14.5px;font-weight:800}',
     '.bsg-t .sy{display:flex;align-items:center;gap:6px}.bsg-t .sy i{display:inline-flex;width:22px;height:22px}.bsg-t .sy i svg{width:22px;height:22px}',
     '.bsg-t .sy i.to{width:14px;height:2px;background:#C9CDD5;border-radius:2px}',
-    '.s-o{color:#5025FF}.s-h{color:#F0443C}.s-x{color:#F0443C}.s-y{color:#8B90A0}',   /* 색은 보라 하나 + 빨강 (check-baplain) — △ · ✕ 는 모양과 글자로 가릅니다 */
+    '.s-o{color:#3182F6}.s-h{color:#F0443C}.s-x{color:#F0443C}.s-y{color:#8B90A0}',   /* ○ 파랑 · △ ✕ 빨강 (check-baplain) — △ · ✕ 는 모양과 글자로 가릅니다 */
     '.bsg-t small{font-size:12px;color:#5F6573}.bsg-t small b{color:#141824}',
     /* → 는 글자로 쓰지 않습니다 — 이 화면의 그림 바꾸개가 화살표를 그림으로 갈아 글이 비었습니다(재어 보니 「57점  83점」) */
     '.bsg i.ta{display:inline-block;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin:0 7px 1px 4px;opacity:.6}',
     '.bsg-bars{margin-top:20px}',
     '.bsg-bh,.bsg-bar{display:grid;grid-template-columns:76px 1fr 1fr;gap:4px 8px;align-items:center}',
-    '.bsg-bh span{font-size:12.5px;font-weight:800;color:#8B90A0}.bsg-bh span:nth-child(2){text-align:right}.bsg-bh span:nth-child(3){color:#5025FF}',
+    '.bsg-bh span{font-size:12.5px;font-weight:800;color:#8B90A0}.bsg-bh span:nth-child(2){text-align:right;color:#D92D20}.bsg-bh span:nth-child(3){color:#1B64DA}',
     '.bsg-bar{padding:6px 0;border-top:1px solid #F1F2F5}.bsg-bar .lb{font-size:14px;font-weight:800}',
     '.bsg-bar .l,.bsg-bar .r{position:relative;height:30px;background:#F6F7F9;border-radius:8px;overflow:hidden}',
     '.bsg-bar .bf{position:absolute;top:0;bottom:0;border-radius:8px}',
-    '.bsg-bar .l .bf{right:0;background:#B9BDC7}.bsg-bar .r .bf{left:0;background:#5025FF}',
+    '.bsg-bar .l .bf{right:0;background:#F0443C}.bsg-bar .r .bf{left:0;background:#3182F6}',
     '.bsg-bar .need{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed #141824;opacity:.55}',
     '.bsg-bar .l .need{right:var(--x)}.bsg-bar .r .need{left:var(--x)}',
     '.bsg-bar .l b,.bsg-bar .r b{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:800;white-space:nowrap;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.88)}',
-    '.bsg-bar .l b{left:4px}.bsg-bar .r b{right:4px;color:#3D12E6}',
+    '.bsg-bar .l b{left:4px;color:#D92D20}.bsg-bar .r b{right:4px;color:#1B64DA}',
     '.bsg-bar small{grid-column:2/4;font-size:12px;color:#8B90A0;text-align:center;margin-top:-2px}',
     '.bsg-tabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid #ECEDF1;margin-bottom:6px;scrollbar-width:none}',
     '.bsg-tabs button{appearance:none;flex:none;border:0;background:none;min-height:46px;padding:0 14px;font:inherit;font-size:15px;font-weight:700;color:#A0A5B1;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}',
@@ -264,11 +301,14 @@
     '.bsg-th,.bsg-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 18px minmax(0,1fr) 78px;gap:6px;align-items:center}',
     '.bsg-th{font-size:12px;font-weight:800;color:#8B90A0;padding:6px 10px}',
     '.bsg-r{padding:10px;border-radius:14px;font-size:14.5px}.bsg-r+.bsg-r{margin-top:2px}',
-    '.bsg-r .n{font-weight:700}.bsg-r .b{color:#5F6573;text-align:right}.bsg-r .a{font-weight:800;text-align:right}',
+    '.bsg-r .n{font-weight:700}.bsg-r .b{color:#D92D20;text-align:right}.bsg-r .a{font-weight:800;text-align:right}',
     '.bsg-r .ar::before{content:"";display:block;width:10px;height:10px;border-top:2px solid #C9CDD5;border-right:2px solid #C9CDD5;transform:rotate(45deg);margin:0 auto}',
     '.bsg-r em{font-style:normal;font-size:12px;font-weight:800;text-align:center;border-radius:8px;padding:3px 0;color:#5F6573;background:#F1F2F5}',
-    '.bsg-r.s-up,.bsg-r.s-nw{background:#F7F5FF}.bsg-r.s-up em,.bsg-r.s-nw em{color:#fff;background:#5025FF}.bsg-r.s-up .a,.bsg-r.s-nw .a{color:#3D12E6}',
-    '.bsg-r.s-dn,.bsg-r.s-go{background:#FFF5F4}.bsg-r.s-dn em,.bsg-r.s-go em{color:#fff;background:#F0443C}.bsg-r.s-dn .a,.bsg-r.s-go .a{color:#D92D20}',
+    '.bsg-r .a{color:#1B64DA}.bsg-r.s-up,.bsg-r.s-nw{background:#EAF3FF}.bsg-r.s-up em,.bsg-r.s-nw em{color:#fff;background:#3182F6}',
+    '.bsg-r.s-dn,.bsg-r.s-go{background:#FFF1F0}.bsg-r.s-dn em,.bsg-r.s-go em{color:#fff;background:#F0443C}',
+    '.bsg-sg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 4px;padding:0 4px}.bsg-sg b{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800}',
+    '.bsg-sg b i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#141824;color:#fff;font-size:11.5px}.bsg-sg small{font-size:12.5px;color:#8B90A0;font-weight:600}',
+    '.bsg-sn{margin:0;padding:9px 10px;border-radius:12px;background:#F6F7F9;font-size:13.5px;color:#8B90A0}.bsg-sn b{color:#5F6573}',
     '.bsg-none{padding:16px;color:#8B90A0;font-size:14px;text-align:center}',
     '.bsg-fine{margin:10px 0 0;font-size:12.5px;color:#8B90A0;line-height:1.55}.bsg-fine b{color:#5F6573}',
     /* 크게 */
@@ -285,11 +325,11 @@
     'body.bwk-on .bwk .bct-go{background:#5025FF}body.bwk-on .bwk .bct-fc .bct-go1+.bct-go{background:#fff;color:#5025FF;border-color:#5025FF}',
     '.bsg-cols .bwk-card .hd .r{margin-left:0;width:100%}',
     '.bsg-cols .colh{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;margin-bottom:8px;background:#F1F2F5;color:#5F6573}',
-    '.bsg-cols #bwkNew .colh{background:#F2EEFF;color:#5025FF}',
+    '.bsg-cols #bwkHave .colh{background:#FFF1F0;color:#D92D20}.bsg-cols #bwkNew .colh{background:#EAF3FF;color:#1B64DA}',
     '.bsg-cols.one{grid-template-columns:minmax(0,1fr)}',
     '.bsg-keep{display:grid;gap:6px;margin:4px 0 10px}',
     '.bsg-k{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#F6F7F9;font-size:14px}',
-    '.bsg-k .tg{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#F2EEFF;color:#5025FF}.bsg-k.endo .tg{background:#E9EAEE;color:#3A3F4B}',
+    '.bsg-k .tg{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#EAF3FF;color:#1B64DA}.bsg-k.endo .tg{background:#E9EAEE;color:#3A3F4B}',
     '.bsg-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bsg-k .pm{color:#5F6573;white-space:nowrap}',
     '.bsg-cut{margin:2px 2px 0;font-size:13px;color:#D92D20;font-weight:600}',
     '@media (max-width:760px){.bsg{padding:18px 16px}.bsg-pair{grid-template-columns:1fr 1fr;gap:8px}.bsg-mid{display:none}.bsg-c{padding:13px}.bsg-c{position:relative}.bsg-c .cv b{font-size:17px}.bsg-c .cv em{white-space:nowrap}.bsg-ring{position:absolute;top:8px;right:8px}.bsg-ring,.bsg-ring svg{width:42px;height:42px}.bsg-ring circle{stroke-width:6}.bsg-ring b{font-size:12.5px}.bsg-ring b small{display:none}',

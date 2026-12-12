@@ -8,6 +8,7 @@
        ★ 판 X832 — 사장님 말씀 (2026-12-12) 「시그널플래너 … 글씨, 테마 등은 그대로 복사해서」 → 강조색 하나가 파랑(#1A56DB)에서
          <b>보라(#5025FF · 시그널플래너 화면에서 재어 온 값)</b>로 바뀌었습니다. 「하나 + 빨강」 규칙은 그대로 —
          파랑이 한 자리라도 남으면 두 색이 섞인 것이라 이제 그것도 울립니다.
+         다만 같은 날 「전은 빨간색, 후는 파란색」 — 전 · 후 판 안의 「바꾸면」 쪽만 파랑을 받습니다.
    [4] 뜻은 글자로 남는다 — 해지 · 없어짐 · 줄어듦 낱말이 그대로 선다 (색만으로 나르지 않음)
    [5] 옷은 한 벌 — 🎨 테마 단추 없음 · 예전에 돈의길을 골라 두어도 목각
    [6] 고객에게 보여주기(.show)는 손대지 않았다 — 제 파랑(#3182F6) 그대로
@@ -65,7 +66,10 @@ const head = (t) => console.log('\n' + t);
         if (k === 'c' && !(e.childNodes.length && [].some.call(e.childNodes, n => n.nodeType === 3 && n.textContent.trim()))) return;
         const h = sat(v); if (h === null) return;
         const one = h >= 245 && h <= 262, red = h <= 10 || h >= 345;   /* 판 X832 — 강조색 하나 = 보라 #5025FF(252°) · #3D12E6(252°) */
-        if (!one && !red) { const t = (e.className || e.tagName) + ':' + k + ':' + v; off[t] = (off[t] || 0) + 1; } }); });
+        /* 판 X832 — 사장님 말씀 「너무 통일된 색상보다는 전은 빨간색, 후는 파란색」: 전 · 후 판(.bsg) · 좌우 칸 이름표 · 남는 계약 칸에서만 파랑(후)을 받습니다.
+           그 밖(단추 · 탭 · 칸 번호)에 파랑이 서면 여전히 울립니다 — 옷이 두 벌로 섞인 것이니까요 */
+        const after = h >= 200 && h <= 235 && !!e.closest('.bsg, .bsg-keep, .colh');
+        if (!one && !red && !after) { const t = (e.className || e.tagName) + ':' + k + ':' + v; off[t] = (off[t] || 0) + 1; } }); });
     const words = document.querySelector('.bwk-main').innerText;
     const seg = [].map.call(document.querySelectorAll('.bwk-seg button'), b => Math.round(b.getBoundingClientRect().height));
     return { on, barBg: bar.backgroundImage + '|' + bar.backgroundColor, stripe, nCards: cards.length, labs, rowBad, nRows: rows.length, off: Object.keys(off),
