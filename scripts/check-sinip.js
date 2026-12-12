@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════════
-   check-sinip.js — 🎓 신입 4주 교과서 (판 X828)
+   check-sinip.js — 🎓 신입 4주 교과서 (판 X830)
    사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
    채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
 
@@ -71,8 +71,10 @@ Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
     else if (['TERMS', 'SURG'].indexOf(m.bm) < 0) badL.push(who + ' ← 모르는 길 ' + m.bm);
   } else if (m.x) {
     /* 바깥 근거 — 공신력 있는 기관 원문만 · 누가 낸 것인지 적는다 (9번) */
-    if (!/^https:\/\/([a-z0-9-]+\.)*(fss\.or\.kr|fsc\.go\.kr|law\.go\.kr|klia\.or\.kr|knia\.or\.kr|e-insmarket\.or\.kr|kidi\.or\.kr|pipc\.go\.kr|privacy\.go\.kr|hira\.or\.kr|nhis\.or\.kr|nps\.or\.kr|kcd\.or\.kr|silson24\.or\.kr|kofia\.or\.kr|fsec\.or\.kr|moef\.go\.kr|kosis\.kr|kfb\.or\.kr|kinfa\.or\.kr|kgs\.or\.kr)(\/|$)/.test(m.x)) badL.push(who + ' ← 공신력 있는 기관 주소가 아님 ' + m.x);
+    if (!/^https:\/\/([a-z0-9-]+\.)*(fss\.or\.kr|fsc\.go\.kr|law\.go\.kr|klia\.or\.kr|knia\.or\.kr|e-insmarket\.or\.kr|kidi\.or\.kr|pipc\.go\.kr|privacy\.go\.kr|hira\.or\.kr|nhis\.or\.kr|nps\.or\.kr|kcd\.or\.kr|silson24\.or\.kr|kofia\.or\.kr|fsec\.or\.kr|moef\.go\.kr|kosis\.kr|kfb\.or\.kr|kinfa\.or\.kr|kgs\.or\.kr|easylaw\.go\.kr|insure\.or\.kr|kdi\.re\.kr)(\/|$)/.test(m.x)) badL.push(who + ' ← 공신력 있는 기관 주소가 아님 ' + m.x);
     if (!m.src) badL.push(who + ' ← 출처(기관 이름)가 없음');
+    if (/kdi\.re\.kr/.test(m.x) && !/(금융감독원|금융위원회).*재게재/.test(m.src)) badL.push(who + ' ← KDI 재게재는 원래 낸 기관과 「재게재」 를 밝혀야 함');
+    if (/\d{4}-\d\d-\d\d/.test(m.d || '') && !/^\d{4}-\d\d-\d\d/.test(m.d)) badL.push(who + ' ← 날짜는 맨 앞에 한 번만');
   } else if (m.go) { if (!tabIds.has(m.go)) badL.push(who + ' ← 앱에 없는 화면 ' + m.go); }
   else if (m.u) {
     const f = m.u.split(/[?#]/)[0], h = (m.u.split('#')[1] || '');
@@ -85,6 +87,9 @@ is(badL.length === 0, '자료 ' + Object.values(D.M).reduce((a, x) => a + x.leng
 is(nQ >= 20, '교재 쪽 머리글을 「」 로 옮겨 대조하는 자료가 스물 이상 (' + nQ + ')');
 is(Object.keys(D.M).length === 44 && nums.every(n => Array.isArray(D.M[n])), '44과제 모두 자료 칸이 있다(없으면 빈 칸 — 지어 넣지 않음)');
 const needN = [].concat(...D.N.map(x => x.n));
+const nX = Object.values(D.M).reduce((a, L) => a + L.filter(m => m.x).length, 0);
+is(nX >= 25, '🏛 공신력 있는 기관 원문(금감원 · 금융위 · 법령 · 협회 · 개인정보위) ' + nX + '곳');
+is(nums.every(n => D.M[n].length || needN.indexOf(n) >= 0), '자료가 하나도 없는 과제는 반드시 요청 목록에 있다');
 is(D.N.length >= 3 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
 is([33, 43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(33 설계 프로그램 · 43 300클럽 기준)은 요청 목록에 있다');
 
