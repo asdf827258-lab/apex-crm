@@ -134,7 +134,7 @@ var SL=[
   rej:['「저는 건강해서 괜찮아요」','「다행이에요. 그래서 지금 그려 보는 거예요 — 건강할 때만 고를 수 있거든요. 주변에서 본 적은 있으세요?」'],
   tip:'★ 이 장이 AP 의 심장입니다. 묻고 <b>기다립니다</b>. 고객이 한 말을 아래 칸에 고객 말 그대로 적습니다 — 그 한 줄이 PC 제안의 첫 문장이 됩니다.',
   src:'근거 · AP 교과서 「고객의 걱정이 고를 쪽을 정해요」 · PC 교과서 「고객이 말한 걱정」(케이스 1)'},
- {t:'치료는 한 번에 끝나지 않아요',
+ {t:'치료는 한 번에 끝나지 않아요',pen:1.8,   /* 그림이 제일 많은 장 — 1.8배 빠르게(사장님 말씀 2026-12-12 「5장 치료과정은 조금 더 빠르게」) */
   svg:'<text class="t" data-o="0" x="80" y="100">암이라면, 이렇게 가요</text>'+
       '<circle class="d" data-o="1" cx="120" cy="230" r="34"/><circle class="d" data-o="2" cx="280" cy="230" r="34"/><circle class="d" data-o="3" cx="440" cy="230" r="34"/><circle class="d" data-o="4" cx="600" cy="230" r="34"/><circle class="d" data-o="5" cx="760" cy="230" r="34"/><circle class="d g" data-o="6" cx="910" cy="230" r="34"/>'+
       '<path class="d thin" data-o="2" d="M156 230 L242 230"/><path class="d thin" data-o="3" d="M316 230 L402 230"/><path class="d thin" data-o="4" d="M476 230 L562 230"/><path class="d thin" data-o="5" d="M636 230 L722 230"/><path class="d thin" data-o="6" d="M796 230 L874 230"/>'+
@@ -255,6 +255,7 @@ function penDone(e){
 function penFinish(){RUN.tok++;cancelAnimationFrame(RUN.raf);if(RUN.cur)penDone(RUN.cur);RUN.cur=null;for(var i=0;i<RUN.q.length;i++)penDone(RUN.q[i]);RUN.q=[];}
 function play(sec){
   penFinish();var tok=++RUN.tok;RUN.sec=sec;
+  var SP=(SL[+sec.getAttribute('data-i')]||{}).pen||1;   /* 장마다 빠르기 — 없으면 1 */
   var els=[].slice.call(sec.querySelectorAll('.d, .t')),i;
   for(i=0;i<els.length;i++){var e=els[i];e._k=i;
     if(e.classList.contains('t')){e.classList.remove('in');e.removeAttribute('clip-path');}
@@ -267,7 +268,7 @@ function play(sec){
   (function next(){
     if(tok!==RUN.tok)return;
     var e=RUN.q.shift();RUN.cur=e||null;if(!e)return;
-    var d=penDur(e);
+    var d=penDur(e)/SP;
     if(e.classList.contains('t')){
       var r=penClip(e,e._k);e.classList.add('in');
       if(!r){next();return;}
@@ -275,12 +276,12 @@ function play(sec){
       (function step(now){
         if(tok!==RUN.tok)return;
         var p=Math.min(1,(now-t0)/(d*1000));r.setAttribute('width',W*p);
-        if(p<1)RUN.raf=requestAnimationFrame(step);else{e.removeAttribute('clip-path');setTimeout(next,PEN.gap);}
+        if(p<1)RUN.raf=requestAnimationFrame(step);else{e.removeAttribute('clip-path');setTimeout(next,PEN.gap/SP);}
       })(t0);
     }else{
       if(!e._L){next();return;}
       e.style.transition='stroke-dashoffset '+d.toFixed(2)+'s cubic-bezier(.4,.05,.6,.95)';e.style.strokeDashoffset=0;
-      setTimeout(function(){if(tok!==RUN.tok)return;penDone(e);next();},d*1000+PEN.gap);
+      setTimeout(function(){if(tok!==RUN.tok)return;penDone(e);next();},d*1000+PEN.gap/SP);
     }
   })();
 }
