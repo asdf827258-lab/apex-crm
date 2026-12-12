@@ -16,7 +16,7 @@
      [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
      [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
      [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
-     [11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)   [12] AP 손글씨 (판 X841)   [13] 수기 A4 (판 X844)
+     [11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)   [12] AP 손글씨 (판 X841)   [13] 수기 A4 (판 X850)
      [14] 📒 노션 원본 펼침 — 44과제 자리 · 덩이마다 노션 원문 주소 · 전화·메일·실명 없음 · 비과세엔 「요건 충족 시」 ·
           노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
    ═════════════════════════════════════════════════════════════════════════ */
@@ -265,7 +265,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     is(await pa.evaluate(() => { const s = document.querySelector('.sl.on'); return [...s.querySelectorAll('.k')].length >= 3 && [...s.querySelectorAll('.k')].every(e => e.classList.contains('t') || +e.style.strokeDashoffset === 0); }),
       '앞 장에 이미 그린 선(인생 한 줄 · 곡선)은 다시 긋지 않는다');
     is(!apErr.length, 'AP 덱 오류 없음 ' + apErr.join(' | '));
-    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X844)');
+    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X850)');
     /* 사장님 말씀 2026-12-12 「이거 수기로 체크할수 있도록도 만들어 a4 한장에 딱 맞게 차게」 — 실제로 PDF 를 뽑아 잽니다 */
     const pq = await b.newPage({ viewport: { width: 900, height: 1200 } }); const a4Err = []; pq.on('pageerror', e => a4Err.push(e.message));
     await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip-a4.html'); await pq.waitForTimeout(1200);

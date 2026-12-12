@@ -511,7 +511,7 @@ function sheetHtml(c){
   for(k=0;k<SN_FOLLOW.length;k++){o=c.fol[SN_FOLLOW[k]]||{};h+='<tr><td>'+SN_FOLLOW[k]+'</td>';for(i=0;i<SN_FOLF.length;i++)h+='<td>'+esc(o[SN_FOLF[i][0]]||'')+'</td>';h+='</tr>';}
   return h+'</table>';
 }
-/* 📝 손으로 체크하는 A4 한 장(판 X844) — 글은 같은 sinip-data.js 에서, 머리 칸만 지금 교육생으로 */
+/* 📝 손으로 체크하는 A4 한 장(판 X850) — 글은 같은 sinip-data.js 에서, 머리 칸만 지금 교육생으로 */
 function a4Href(){var c=snCur();return 'sinip-a4.html'+(c&&c.name?'?who='+encodeURIComponent(c.name):'');}
 function doPrint(){var c=snCur();if(!c)return;document.getElementById('prt').innerHTML=sheetHtml(c);window.print();}
 function doXls(){
