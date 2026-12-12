@@ -158,12 +158,13 @@ const head = (t) => console.log('\n' + t);
     const css = [].map.call(document.querySelectorAll('style'), s => s.textContent).join('\n');
     return { box, menu, esc, pr: /@media print\{[^}]*#bctSum[^}]*display:none/.test(css), noprint: document.getElementById('bctSum').classList.contains('noprint') };
   });
-  is(r6.box, '결과 칸 ✂️ 상자 맨 위에 「📋 빠진 보장 한눈에」 단추');
-  is(/bctSumOpen\(\)/.test(r6.menu), '🧰 메뉴 맨 앞 여섯 안에 — 두 번째 칸 (' + r6.menu + ')');
+  /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 결과 칸 단추를 걷고 🧰 메뉴 한 자리만 */
+  is(!r6.box, '결과 칸 ✂️ 상자에 같은 단추를 또 세우지 않는다 — 들어가는 길은 🧰 메뉴 한 자리');
+  is(/bctSumOpen\(\)/.test(r6.menu), '🧰 메뉴 맨 앞 다섯 안에 — 두 번째 칸 (' + r6.menu + ')');
   is(r6.esc === 'none', 'Esc 로 닫힌다');
   is(r6.pr && r6.noprint, '인쇄 · PDF 에는 안 나온다');
 
-  head('[7] 🧰 메뉴 — 처음엔 여섯 + 「더 보기」');
+  head('[7] 🧰 메뉴 — 처음엔 다섯 + 「더 보기」');
   const r7 = await pg.evaluate(() => {
     window.scrollTo(0, 0);
     const seen = (b) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
@@ -171,7 +172,7 @@ const head = (t) => console.log('\n' + t);
     bwkMore(true); const all = [].filter.call(document.querySelectorAll('#bwkRail button[onclick^="bwkClose"]'), seen).length; bwkMore(false);
     return { vis, all };
   });
-  is(r7.vis === 7, '★ 처음 보이는 메뉴 단추 7개(여섯 + 더 보기) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
+  is(r7.vis === 6, '★ 처음 보이는 메뉴 단추 6개(다섯 + 더 보기 · 판 X827) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
   is(r7.all >= 20, '「더 보기」 를 누르면 나머지가 다 선다 — 지운 기능 없음 (' + r7.all + '가지)');
 
   head('[8] 터진 것');
@@ -179,6 +180,6 @@ const head = (t) => console.log('\n' + t);
   is(errs.length === 0, '터진 것 0');
 
   await br.close(); srv.close();
-  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 빠진 보장 한눈에 — 골라서 한장 보험료 비교 · 메뉴는 여섯 + 더 보기');
+  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 빠진 보장 한눈에 — 골라서 한장 보험료 비교 · 메뉴는 다섯 + 더 보기');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -36,7 +36,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
     await p.evaluate(() => finSample()); await p.waitForTimeout(500);
-      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X826 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ return p; };
+      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X828 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ return p; };
 
   console.log('[1] 틀 (1440)');
   const p = await open({ width: 1440, height: 900 });
@@ -47,7 +47,7 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
     const rowsOk = ['s_age', 's_rage', 's_gross', 's_food'].every(row);
     switchTab('dashboard', finStepBtn('dashboard'));   /* 판 X822 — 칸을 재러 팩트파인딩 화면을 열었으니, 나머지는 대시보드에서 잽니다 */
     const grps = [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getBoundingClientRect());
-    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *), .top-tab-grid .fst-act')   /* 판 X826 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */];
+    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *), .top-tab-grid .fst-act')   /* 판 X828 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */];
     const on = document.querySelector('.top-tab-grid .report-tab.on').closest('.fst-grp');
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');
     const ch = document.querySelector('.tab-pane.on .fst-say .tz-char');

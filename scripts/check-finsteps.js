@@ -34,11 +34,11 @@ const decl = s.match(/var FIN_STEPS=\[/g) || [];
 is(decl.length === 1, `FIN_STEPS 가 ${decl.length}벌`);
 const ks = [...s.matchAll(/\{n:(\d),k:'([^']+)'/g)].map(m => m[1] + m[2]);
 /* 판 X822 — 사장님 말씀 (2026-12-11) 「고객 팩트파인딩은 가족구성원 소득 /지출 / 대출 / 생활비 / 등 큰 틀로 … 재무설계상담으로」 → STEP 1 이 「팩트파인딩」 */
-/* 판 X826 — 사장님 말씀 (2026-12-12) 「처음에는 정보 전달 먼저 … 질문하는것들이 너무 많아」 → STEP 1 은 「시작」(정보 먼저 · 6문항 · 맞춤 정리). 팩트파인딩 여섯 칸은 네 단계 밖 「더 정확히」(FIN_MORE) */
+/* 판 X828 — 사장님 말씀 (2026-12-12) 「처음에는 정보 전달 먼저 … 질문하는것들이 너무 많아」 → STEP 1 은 「시작」(정보 먼저 · 6문항 · 맞춤 정리). 팩트파인딩 여섯 칸은 네 단계 밖 「더 정확히」(FIN_MORE) */
 is(ks.join(' ') === '1시작 2진단 3처방 4실행', '단계 순서 — ' + ks.join(' → '));
 const tblStart = s.indexOf('var FIN_STEPS=['), tblEnd = s.indexOf('\n];', tblStart);
 const moreStart = s.indexOf('var FIN_MORE={'), moreEnd = s.indexOf('\n', s.indexOf(']};', moreStart));
-const tbl = s.slice(tblStart, tblEnd) + (moreStart > 0 ? s.slice(moreStart, moreEnd) : '');   /* 판 X826 — 「더 정확히」 묶음도 표입니다 */
+const tbl = s.slice(tblStart, tblEnd) + (moreStart > 0 ? s.slice(moreStart, moreEnd) : '');   /* 판 X828 — 「더 정확히」 묶음도 표입니다 */
 const tblKeys = [...tbl.matchAll(/\{key:'(\w+)'/g)].map(m => m[1]);
 
 console.log('[2] 메뉴 칸이 빠짐없이 표에');
@@ -108,9 +108,9 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
     loose: [...document.querySelectorAll('.top-tab-grid .report-tab')].filter(x => !x.closest('.fst-grp') && !x.closest('.fst-more')).length,
     tabs: document.querySelectorAll('.top-tab-grid .report-tab').length, acts: document.querySelectorAll('.fst-s1 .fst-act').length, s1: document.querySelectorAll('.fst-s1 .report-tab').length }));
   is(m.grp === 4 && m.etc === 0 && m.loose === 0, `메뉴 네 묶음 · 「그 밖」 ${m.etc} · 묶음 밖 칸 ${m.loose}`);
-  is(m.s1 === 3 && m.acts === 0, `STEP 1 에 정보 먼저 · 6문항 · 맞춤 정리 세 칸 — ${m.s1}칸 · 창 단추 ${m.acts}개 (판 X826)`);
+  is(m.s1 === 3 && m.acts === 0, `STEP 1 에 정보 먼저 · 6문항 · 맞춤 정리 세 칸 — ${m.s1}칸 · 창 단추 ${m.acts}개 (판 X828)`);
   is(await p.evaluate(() => { const c = document.getElementById('finEmptyCard'); const f = c && c.querySelector('.fe-b button'); return !!f && /pquick/.test(f.getAttribute('onclick') || ''); }),
-     '숫자가 비었을 때 서는 안내의 <b>첫 단추가 「✍️ 내 상황 6문항」</b>이다 (질문은 여섯만 · 판 X826)');
+     '숫자가 비었을 때 서는 안내의 <b>첫 단추가 「✍️ 내 상황 6문항」</b>이다 (질문은 여섯만 · 판 X828)');
   /* 숫자가 비면 보고서가 일부러 안 섭니다(1번) — 견본을 넣고 걷습니다 */
   await p.evaluate(() => { window.confirm = () => true; finSample(); }); await p.waitForTimeout(800);
   await p.evaluate(() => finStepBtn(finStepTabs()[0].key).click()); await p.waitForTimeout(400);   /* 판 X822 — 첫 칸(가족)부터 */

@@ -8,9 +8,9 @@
      ① 왼쪽 입력 기둥(접는 칸 열두 개)과 가운데 STEP 메뉴가 나란히 — 메뉴가 둘이었다.
      ② 대출 상품 6개 비교 · 코어 ETF · 위성 종목 · 절세 계좌가 판 X705 에서 「눌러서 펴기」 로 접혀 아무도 못 봤다.
    그래서 재는 것
-     [1] 컴퓨터(1440×900) · 폰(390×844) — 옛 입력 기둥이 화면에 없다 · 메뉴의 팩트파인딩 묶음이 여섯 칸(이름 그대로 · 차례대로 · 판 X826 부터 맨 아래 「더 정확히」)
+     [1] 컴퓨터(1440×900) · 폰(390×844) — 옛 입력 기둥이 화면에 없다 · 메뉴의 팩트파인딩 묶음이 여섯 칸(이름 그대로 · 차례대로 · 판 X828 부터 맨 아래 「더 정확히」)
      [2] 옛 입력 칸이 하나도 안 사라졌다 — 모두 팩트파인딩 화면 안에 있고, 그 칸에 적으면 계산(finCore)이 따라온다
-     [3] 가족 화면 — 오른쪽에 「아무 숫자도 만들지 않습니다」 (빈 계산기의 첫 화면은 판 X826 부터 「오늘 시장 · 상품」 · check-fqstart)
+     [3] 가족 화면 — 오른쪽에 「아무 숫자도 만들지 않습니다」 (빈 계산기의 첫 화면은 판 X828 부터 「오늘 시장 · 상품」 · check-fqstart)
      [4] 자녀 나이 「8, 5」 → 자녀 수 2 · 막내 5 (잠김) · 지우면 둘 다 빈칸(근거 없는 값이 남지 않는다)
      [5] 대출 목록 — 주택담보 2억 3.5% 90 · 신용 1,000 6% 30 → 주택담보 잔액 20000 · 금리 3.5 · 총 부채 1000 · 월 원리금 120.
          월 상환을 모르는 건이 생기면 월 원리금 칸을 지어 채우지 않고 풀어 준다
@@ -55,14 +55,14 @@ const VIS = `function(e){ if(!e) return false; var r=e.getBoundingClientRect(); 
     const p = await open(w, h);
     const r = await p.evaluate(([MENU, OLD, VIS]) => { const vis = eval('(' + VIS + ')');
       const sb = document.querySelector(OLD);
-      const grp = [...document.querySelectorAll('.fst-more')].find(g => /팩트파인딩/.test((g.querySelector('.fst-more-go') || {}).textContent || ''));   /* 판 X826 — 여섯 칸은 맨 아래 「더 정확히」 묶음으로 내렸습니다(STEP 1 은 정보 먼저 · 6문항 · 맞춤 정리 — check-fqstart) */
+      const grp = [...document.querySelectorAll('.fst-more')].find(g => /팩트파인딩/.test((g.querySelector('.fst-more-go') || {}).textContent || ''));   /* 판 X828 — 여섯 칸은 맨 아래 「더 정확히」 묶음으로 내렸습니다(STEP 1 은 정보 먼저 · 6문항 · 맞춤 정리 — check-fqstart) */
       const names = [...(grp ? grp.querySelectorAll('.report-tab') : [])].map(b => (b.querySelector('.rt-title') || b).textContent.trim());
       return { sbVis: vis(sb), names, hd: grp ? grp.querySelector('.fst-more-go').textContent : '' }; }, [MENU, OLD_INPUT, VIS]);
     is(!r.sbVis, `옛 입력 기둥이 화면에 없다`);
     is(JSON.stringify(r.names) === JSON.stringify(FF_NAMES), `팩트파인딩 묶음 = 여섯 칸 차례대로 (지금: ${r.names.join(' · ')})`);
     is(/팩트파인딩/.test(r.hd), `그 묶음 문이 「더 정확히 — 팩트파인딩」`);
     if (w === 1440) {
-      console.log('[3] 가족 화면 (빈 계산기의 첫 화면은 판 X826 부터 「오늘 시장 · 상품」 — check-fqstart)');
+      console.log('[3] 가족 화면 (빈 계산기의 첫 화면은 판 X828 부터 「오늘 시장 · 상품」 — check-fqstart)');
       await tab(p, 'pfam');
       const e = await p.evaluate(VIS => { const vis = eval('(' + VIS + ')'); const on = document.querySelector('.tab-pane.on');
         const side = on && on.querySelector('.ffp-side'); return { on: on && on.id, side: side ? side.innerText : '', name: vis(document.getElementById('s_name')) }; }, VIS);

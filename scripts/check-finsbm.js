@@ -124,7 +124,7 @@ const look = (page) => page.evaluate(() => {
      되돌아올 길은 <b>메뉴 띠의 「가족」 칸</b>입니다. 지키려던 뜻(입력으로 돌아갈 길이 늘 보이고 손가락이 닿는다)은 그대로 잽니다 */
   console.log('\n[3] <b>되돌아올 길이 늘 보인다</b> — 메뉴 띠의 「가족」 칸 (판 X822)');
   const fam = await page.evaluate(async () => {
-    const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');   /* 판 X826 — 여섯 칸은 「더 정확히 — 팩트파인딩」 문 하나 뒤로 갔고, 그 문을 누르면 「가족」 칸이 섭니다 */
+    const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');   /* 판 X828 — 여섯 칸은 「더 정확히 — 팩트파인딩」 문 하나 뒤로 갔고, 그 문을 누르면 「가족」 칸이 섭니다 */
     if (!b) return null; const h = Math.round(b.getBoundingClientRect().height);
     b.click(); await new Promise(r => setTimeout(r, 500));
     const on = document.querySelector('.tab-pane.on'), a = document.getElementById('s_age'), r = a.getBoundingClientRect();

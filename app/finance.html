@@ -1634,7 +1634,7 @@ var FIN_RULE={ dsrOk:35, dsrWarn:45, ltvOk:60, ltvWarn:70, saveGood:20, saveMid:
      연금 부족 = 목표 − 준비된 연금 (오늘 돈 · 물가는 참고) — 탭에 적힌 사장님 요구사항 그대로
      상속세 = 상속·증여 탭의 셈(finInherit) · 건보료·국민연금 감소 = 예시 어림 하나(finNhis)
    ═══════════════════════════════════════════════════════════ */
-/* 판 X826 — 끝의 s_*_sum 셋은 6문항에서 「합계로만」 적은 돈입니다(나눠 적지 않은 고객). 나눠 적으면 비웁니다 — 둘 다 적으면 두 번 셉니다(fqSumWarn 이 알립니다) */
+/* 판 X828 — 끝의 s_*_sum 셋은 6문항에서 「합계로만」 적은 돈입니다(나눠 적지 않은 고객). 나눠 적으면 비웁니다 — 둘 다 적으면 두 번 셉니다(fqSumWarn 이 알립니다) */
 var RPT_FIXED=['s_housing','s_loan','s_food','s_telecom','s_transport','s_insurance','s_medical','s_edu','s_support','s_fixed_sum'];
 var RPT_CHOICE=['s_dining','s_shopping','s_travel','s_choice_etc','s_choice_sum'];
 var RPT_SAVE=['s_emerg','s_pension','s_irp','s_isa','s_taxfree','s_general','s_save_sum'];
@@ -1843,7 +1843,7 @@ function finBizSync(){
 var finEmptyPicked=false;   /* 처음 열 때는 고른 화면이 없으니 이름을 안 붙입니다 */
 function finEmptyHead(miss){
   var on=finEmptyPicked&&document.querySelector('.top-tab-grid .report-tab.on .rt-title'), nm=on?on.textContent.trim():'';
-  var tail='6문항의 '+(miss&&miss.length?miss.join(' · '):'')+' 칸을 채우면 ';   /* 판 X826 */
+  var tail='6문항의 '+(miss&&miss.length?miss.join(' · '):'')+' 칸을 채우면 ';   /* 판 X828 */
   return nm&&!/팩트/.test(nm) ? '「'+nm+'」 — '+tail+'이 화면이 섭니다' : tail+'여기에 분석이 섭니다';
 }
 /* 판 X816 — 창(새 계산기 · 쉬운 상담 · 함께 점검 상담 · 한눈에 결과 · 보여 줄 자료)이 열려 있는지는 이 하나가 압니다(5번).
@@ -1880,7 +1880,7 @@ function finEmptyPaint(){
          진단서 인쇄(14장)가 다 들어 있습니다. 나머지 문은 「선배 도구」 로 작게, 메뉴는 「메뉴 전부 보기」 를 누르면 섭니다 */
       '<div class="fe-road"><b>🌱 신입 길 — 메뉴 위에서 아래로</b><ol><li><b>STEP 1 시작</b> — 오늘 시장 · 상품을 먼저 보여 드리고, 6문항만 물은 뒤 맞춤 정리를 봐요</li>'+
       '<li><b>STEP 2~3</b> — 진단을 보고, 부동산·대출 · 투자 포트폴리오에서 맞는 상품을 같이 봐요</li><li><b>STEP 4</b> — 종합 재무설계 한 장으로 정리해 드려요</li></ol><small>화면마다 위 띠에 「다음」 이 떠요.</small></div>'+   /* 판 X822 */
-      '<div class="fe-b"><button type="button" class="fe-go" onclick="switchTab(\'pquick\',finStepBtn(\'pquick\'))">✍️ 내 상황 6문항 — 이것만 물어봅니다</button>'+   /* 판 X826 — 질문은 여섯만(사장님 말씀 「질문하는것들이 너무 많아」) */
+      '<div class="fe-b"><button type="button" class="fe-go" onclick="switchTab(\'pquick\',finStepBtn(\'pquick\'))">✍️ 내 상황 6문항 — 이것만 물어봅니다</button>'+   /* 판 X828 — 질문은 여섯만(사장님 말씀 「질문하는것들이 너무 많아」) */
       '<button type="button" class="fe-s" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+
       '<span class="fe-more">🧰 선배 도구</span>'+
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
@@ -2778,7 +2778,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .ffp-why{ font-size:14px; font-weight:700; color:var(--pb-mute); }
   .badge.gray{ background:#F2F4F6; color:#4E5968; }
   .ffp-next{ min-height:52px; border:0; border-radius:14px; background:var(--pb-navy); color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
-  /* 판 X826 — 정보 먼저 · 6문항 · 맞춤 정리 (fq-) */
+  /* 판 X828 — 정보 먼저 · 6문항 · 맞춤 정리 (fq-) */
   .fq-sec{ background:#fff; border-radius:24px; padding:20px; margin-bottom:14px; }
   .fq-h{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
   .fq-h h3{ margin:0; font-size:19px; font-weight:800; color:var(--pb-ink); }
@@ -3177,7 +3177,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
     </div>
     <div class="top-tab-grid">
       <!-- 판 X822 — 팩트파인딩 여섯 칸. 입력은 이제 이 칸들 안에 섭니다(왼쪽 입력 기둥을 없앴습니다 · 메뉴 하나) -->
-      <!-- 판 X826 — 사장님 말씀 (2026-12-12) 「처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데 질문하는것들이 너무 많아」 → 정보 먼저 · 질문 여섯 · 맞춤 정리 -->
+      <!-- 판 X828 — 사장님 말씀 (2026-12-12) 「처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데 질문하는것들이 너무 많아」 → 정보 먼저 · 질문 여섯 · 맞춤 정리 -->
       <button class="report-tab" onclick="switchTab('ptoday',this)" title="오늘 시장 · 상품"><div class="rt-ico">📈</div><div class="rt-title">오늘 시장 · 상품</div><div class="rt-sub">금리 · 시세 · 대출 상품</div></button>
       <button class="report-tab" onclick="switchTab('pquick',this)" title="내 상황 6문항"><div class="rt-ico">✍️</div><div class="rt-title">내 상황 6문항</div><div class="rt-sub">이것만 물어봅니다</div></button>
       <button class="report-tab" onclick="switchTab('pmine',this)" title="맞춤 정리"><div class="rt-ico">⭐</div><div class="rt-title">맞춤 정리</div><div class="rt-sub">고칠 곳 · 맞는 상품</div></button>
@@ -3212,7 +3212,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   </div>
 
   <!-- 판 X822 — 팩트파인딩 여섯 화면. 칸(입력)은 ffpBuild 가 옛 입력 기둥에서 옮겨 옵니다 — id · oninput 그대로라 계산은 같습니다 -->
-  <!-- 판 X826 — 정보 먼저(오늘 시장 · 상품) → 질문 여섯 → 맞춤 정리. 그리는 자는 fqPaint 하나 -->
+  <!-- 판 X828 — 정보 먼저(오늘 시장 · 상품) → 질문 여섯 → 맞춤 정리. 그리는 자는 fqPaint 하나 -->
   <div class="tab-pane ffp-pane fq-pane" id="tab-ptoday"><div class="sec-hd"><div><div class="sec-tag">START · 1 / 3</div><div class="sec-title">📈 오늘 시장 · 상품</div></div></div><div class="fq-body" data-fq="ptoday"></div></div>
   <div class="tab-pane ffp-pane fq-pane" id="tab-pquick"><div class="sec-hd"><div><div class="sec-tag">START · 2 / 3</div><div class="sec-title">✍️ 내 상황 6문항</div></div></div><div class="ffp-wrap"><div class="fq-body" data-fq="pquick"></div><aside class="ffp-side" data-fq-side="pquick"></aside></div></div>
   <div class="tab-pane ffp-pane fq-pane" id="tab-pmine"><div class="sec-hd"><div><div class="sec-tag">START · 3 / 3</div><div class="sec-title">⭐ 맞춤 정리</div></div></div><div class="fq-body" data-fq="pmine"></div></div>
@@ -3799,7 +3799,7 @@ else tbmInit();
 var FIN_STEPS=[
   /* 판 X822 — 사장님 말씀 (2026-12-11) 「고객 팩트파인딩은 가족구성원 소득 /지출 / 대출 / 생활비 등 큰 틀로 … 그걸 재무설계상담으로」.
      STEP 1 은 이제 퀴즈 창(쉬운 상담 · 함께 점검 상담)이 아니라 팩트파인딩 여섯 칸입니다. 칸은 FFP_GROUPS 한 표 */
-  /* 판 X826 — 사장님 말씀 (2026-12-12) 「처음부터 고객이 써야만 정보전달이 되니, 답답해, 처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데
+  /* 판 X828 — 사장님 말씀 (2026-12-12) 「처음부터 고객이 써야만 정보전달이 되니, 답답해, 처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데
      질문하는것들이 너무 많아」. STEP 1 은 정보 먼저(오늘 시장 · 상품) → 질문 여섯 → 맞춤 정리. 팩트파인딩 여섯 칸은 맨 아래 「더 정확히」 로 내렸습니다 */
   {n:1,k:'시작',t:'정보 먼저 · 질문 여섯 · 맞춤 정리',tabs:[
     {key:'ptoday',s:'금리 · 시세 · 대출 상품 — 아무것도 안 적어도 봅니다',
@@ -3824,7 +3824,7 @@ var FIN_STEPS=[
     {key:'invest',why:'목돈을 굴리고 싶다',s:'ETF · 변액 · 절세 계좌',
       say:function(d){ return '투자 성향 「<b>'+d.riskType+'</b>」 기준이에요 — 변액은 원금 손실이 날 수 있어요'; }},
     {key:'realestate',why:'집·대출이 무겁다',s:'집과 대출 — 은퇴 전에 끝나나',
-      say:function(d){ if(finKn('r_target_val')){ var K=reLoanCtx(), n=K.products.filter(function(p){ return p.ok; }).length; return '사고 싶은 집 <b>'+psWon(K.targetVal)+'</b> · 은행 몫 최대 <b>'+psWon(K.bankLimit)+'</b> · 맞는 상품 <b>'+n+'개</b>'+(n?'':' — 조건 확인 상품은 공식 사이트에서'); }   /* 판 X826 */
+      say:function(d){ if(finKn('r_target_val')){ var K=reLoanCtx(), n=K.products.filter(function(p){ return p.ok; }).length; return '사고 싶은 집 <b>'+psWon(K.targetVal)+'</b> · 은행 몫 최대 <b>'+psWon(K.bankLimit)+'</b> · 맞는 상품 <b>'+n+'개</b>'+(n?'':' — 조건 확인 상품은 공식 사이트에서'); }   /* 판 X828 */
         if(d.mort>0) return '주택대출 <b>'+psWon(d.mort)+'</b> · 매달 상환 약 <b>'+psWon(d.mortPay)+'</b>'+(d.income>0?' (소득의 '+Math.round(d.dsr)+'%)':'');
         return finKn('r_mortgage') ? '주택대출이 없어요' : '주택대출 칸이 비어 있어요'; }},
     {key:'edufund',why:'애들 학비가 걱정',s:'교육비와 나라 지원금 — 노후와 겹치는 해',
@@ -3840,7 +3840,7 @@ var FIN_STEPS=[
        그 안의 재무 트랙 일곱을 메뉴에 그대로 세웁니다. 목록은 APEX_TRACKS 한 곳(재무 묶음) — 여기 다시 적지 않습니다 */
     /* 판 X822 — 사장님 말씀 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서 도움이 안된다」 → 보여 줄 자료 10장을 메뉴에서 뺐습니다 */}
 ];
-/* 판 X826 — 팩트파인딩 여섯 칸(판 X822)은 네 단계 밖 「더 정확히」 묶음으로 메뉴 맨 아래에(내 발표 자료처럼 따로 · 단계는 그대로 넷).
+/* 판 X828 — 팩트파인딩 여섯 칸(판 X822)은 네 단계 밖 「더 정확히」 묶음으로 메뉴 맨 아래에(내 발표 자료처럼 따로 · 단계는 그대로 넷).
    6문항이 같은 칸에 적으므로 여기서 고치면 거기도 바뀝니다 */
 var FIN_MORE={n:5,lbl:'더 정확히',k:'팩트파인딩',t:'여섯 칸에 나눠 적기',tabs:[
     {key:'pfam',s:'본인 · 배우자 · 자녀 — 은퇴 나이와 교육비가 끝나는 해',
@@ -3865,7 +3865,7 @@ function finTabKey(b){
   if(/apexPickTrack/.test(o)) return 'deck';
   return '';
 }
-/* 묶음 이름 — 「STEP n」, 맨 아래 「더 정확히」 묶음은 제 이름(판 X826) */
+/* 묶음 이름 — 「STEP n」, 맨 아래 「더 정확히」 묶음은 제 이름(판 X828) */
 function finStepName(s){ return s.lbl||('STEP '+s.n); }
 function finStepTabs(){ var L=[]; FIN_STEPS.concat([FIN_MORE]).forEach(function(s){ (s.tabs||[]).forEach(function(t){ L.push({key:t.key,s:t.s,why:t.why,say:t.say,step:s}); }); }); return L; }
 function finStepBtn(key){
@@ -3902,7 +3902,7 @@ function finStepsBuild(){
     frag.appendChild(grp);
   });
   var more=null;
-  (function(s){   /* 판 X826 — 「더 정확히」 묶음(팩트파인딩 여섯 칸) */
+  (function(s){   /* 판 X828 — 「더 정확히」 묶음(팩트파인딩 여섯 칸) */
     /* 메뉴에는 문 하나(「더 정확히 — 팩트파인딩 여섯 칸」)만 — 질문은 6문항이 먼저입니다(사장님 말씀 「질문하는것들이 너무 많아」).
        여섯 칸 단추는 숨은 채 그대로 있어(finStepBtn · 위 띠의 이전 · 다음이 씁니다) 6문항 오른쪽 · 위 띠에서 오갑니다 */
     var o=document.createElement('div'); o.className='fst-more';
@@ -3920,7 +3920,7 @@ function finStepsBuild(){
     frag.appendChild(o);
     try{ console.warn('4단계 표에 없는 칸:', rest.map(finTabKey).join(', ')); }catch(e){}
   }
-  if(more) frag.appendChild(more);   /* 판 X826 — 네 단계 바로 아래(내 발표 자료 위) · 접혀 있음 */
+  if(more) frag.appendChild(more);   /* 판 X828 — 네 단계 바로 아래(내 발표 자료 위) · 접혀 있음 */
   finMyDecks(frag);   /* 「📽 내 발표 자료」(사장님이 만드신 원본 덱 · 판 X727)는 메뉴 맨 아래에 그대로 둡니다 — 판 X822 에서 뺀 것은 보여 줄 자료 10장입니다 */
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
@@ -3946,7 +3946,7 @@ function finMyDecks(frag){
   frag.insertBefore(box, frag.firstChild);
 }
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
-var FIN_ICON3D={ tab:{ptoday:'bulb',pquick:'pin',pmine:'star',   /* 판 X826 — 정보 먼저 · 질문 여섯 · 맞춤 정리 */
+var FIN_ICON3D={ tab:{ptoday:'bulb',pquick:'pin',pmine:'star',   /* 판 X828 — 정보 먼저 · 질문 여섯 · 맞춤 정리 */
     pfam:'seedling',pinc:'coin',pexp:'calendar',plife:'gift',ploan:'hourglass',passet:'umbrella',   /* 판 X822 — 팩트파인딩 여섯 */
     dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
     edufund:'cap',inherit:'hall',guide:'speech',total:'memo'},
@@ -3975,11 +3975,11 @@ function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'sho
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
 function finStepPaint(){
   try{ if(typeof ffpPaint==='function') ffpPaint(); }catch(e){}   /* 판 X822 — 팩트파인딩 화면의 오른쪽 칸도 같은 때 */
-  try{ if(typeof fqPaint==='function') fqPaint(); }catch(e){ console.error('정보 먼저 · 6문항 · 맞춤 정리', e); }   /* 판 X826 */
+  try{ if(typeof fqPaint==='function') fqPaint(); }catch(e){ console.error('정보 먼저 · 6문항 · 맞춤 정리', e); }   /* 판 X828 */
   var on=document.querySelector('.top-tab-grid .report-tab.on'), pane=document.querySelector('.tab-pane.on');
   var bar=document.getElementById('fstBar');
   if(!on||!pane){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
-  var fm=document.querySelector('.top-tab-grid .fst-more'); if(fm){ var fon=!!on.closest('.fst-more'); if(fm.classList.contains('on')!==fon) fm.classList.toggle('on',fon); }   /* 판 X826 — 여섯 칸 중 하나면 「더 정확히」 문이 지금 칸 */
+  var fm=document.querySelector('.top-tab-grid .fst-more'); if(fm){ var fon=!!on.closest('.fst-more'); if(fm.classList.contains('on')!==fon) fm.classList.toggle('on',fon); }   /* 판 X828 — 여섯 칸 중 하나면 「더 정확히」 문이 지금 칸 */
   var key=finTabKey(on), L=finStepTabs(), ix=-1;
   for(var i=0;i<L.length;i++) if(L[i].key===key){ ix=i; break; }
   if(ix<0){ if(bar&&bar.style.display!=='none') bar.style.display='none'; return; }
@@ -4171,7 +4171,7 @@ function ffpBuild(){
   var sb=document.querySelector('.sidebar'); if(!sb) return;
   var made={ ffp_sp_age:ffpField('ffp_sp_age','배우자 나이','예: 33','number','없으면 비워 두세요'),
              ffp_kids:ffpField('ffp_kids','자녀 나이 (쉼표로)','예: 8, 5','','적으면 자녀 수 · 막내 나이가 채워집니다'),
-             /* 판 X826 — 6문항의 「합계로만」 칸. 나눠 적으면 비워 두세요 */
+             /* 판 X828 — 6문항의 「합계로만」 칸. 나눠 적으면 비워 두세요 */
              s_fixed_sum:ffpField('s_fixed_sum','꼭 나가는 돈 합계/월(만원)','예: 250','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요'),
              s_choice_sum:ffpField('s_choice_sum','고르는 돈 합계/월(만원)','예: 100','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요'),
              s_save_sum:ffpField('s_save_sum','모으는 돈 합계/월(만원)','예: 100','number','6문항에서 합계로 적은 것 — 아래에 나눠 적으면 비워 두세요') };
@@ -4179,7 +4179,7 @@ function ffpBuild(){
   FFP_GROUPS.forEach(function(g){
     var grid=document.querySelector('.ffp-grid[data-ffp="'+g.key+'"]'); if(!grid) return;
     var lead=document.createElement('p'); lead.className='ffp-lead'; lead.textContent=g.lead; grid.parentNode.insertBefore(lead,grid);
-    if(g.key==='pfam'){ var sm=sb.querySelector('.fin-sample-btn'), hd=document.querySelector('#tab-ptoday .sec-hd'); if(sm){ sm.classList.add('ffp-sample'); if(hd) hd.appendChild(sm); else grid.parentNode.insertBefore(sm,grid); } }   /* 판 X826 — 견본 단추는 첫 화면(오늘 시장 · 상품) 머리에 */
+    if(g.key==='pfam'){ var sm=sb.querySelector('.fin-sample-btn'), hd=document.querySelector('#tab-ptoday .sec-hd'); if(sm){ sm.classList.add('ffp-sample'); if(hd) hd.appendChild(sm); else grid.parentNode.insertBefore(sm,grid); } }   /* 판 X828 — 견본 단추는 첫 화면(오늘 시장 · 상품) 머리에 */
     g.ids.forEach(function(id){
       if(id==='#inf'){ var pin=sb.querySelector('.sb-pin'); if(pin){ pin.classList.add('ffp-wide'); grid.appendChild(pin); } return; }
       if(id==='#loans'){ grid.appendChild(ffpLoanBox()); return; }
@@ -4204,7 +4204,7 @@ function ffpBuild(){
   var fs=document.getElementById('flowSlot'), pane0=document.querySelector('.main .tab-pane'); if(fs&&pane0) pane0.parentNode.insertBefore(fs,pane0);
   document.body.classList.add('ffp-built');
   ['ffp_kids'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ ffpKidsSync(); render(); }); });
-  ['s_fixed_sum','s_choice_sum','s_save_sum'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ render(); }); });   /* 판 X826 */
+  ['s_fixed_sum','s_choice_sum','s_save_sum'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ render(); }); });   /* 판 X828 */
   var sp=document.getElementById('ffp_sp_age'); if(sp) sp.addEventListener('input',function(){ ffpPaint(); });
   ffpLoanRows();
 }
@@ -4316,7 +4316,7 @@ function ffpFocus(id){
   try{ e.scrollIntoView({block:'center'}); }catch(x){} try{ e.focus(); }catch(x){}
   return true;
 }
-/* 처음 열 때 — 숫자가 모자라면 정보부터(오늘 시장 · 상품 · 판 X826). 사장님 말씀 「처음에는 정보 전달 먼저」 */
+/* 처음 열 때 — 숫자가 모자라면 정보부터(오늘 시장 · 상품 · 판 X828). 사장님 말씀 「처음에는 정보 전달 먼저」 */
 var ffpAuto=false;   /* 빈 계산기라 첫 화면을 저절로 열었나 — 설계사가 손대기 전에 숫자가 들어오면(견본 · 고객 불러오기) 맞춤 정리로 */
 function ffpStart(){
   try{ if(finMissing().length){ switchTab('ptoday',finStepBtn('ptoday')); ffpAuto=true; } }catch(e){}
@@ -4335,7 +4335,7 @@ document.addEventListener('input',function(){ setTimeout(ffpPaint,0); },true);
 document.addEventListener('change',function(){ setTimeout(ffpPaint,0); },true);
 document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('.report-tab,.ffp-use,.ffp-next,.fin-sample-btn,#flowBar')) setTimeout(ffpPaint,50); });
 window.addEventListener('message',function(){ setTimeout(function(){ ffpKidsSync(); ffpLoanRows(); ffpPaint(); },300); });
-/* ═══ 판 X826 — 정보 먼저 → 질문 여섯 → 맞춤 정리 ═══════════════════════════════════════════════
+/* ═══ 판 X828 — 정보 먼저 → 질문 여섯 → 맞춤 정리 ═══════════════════════════════════════════════
    사장님 말씀 (2026-12-12) 「처음부터 고객이 써야만 정보전달이 되니, 답답해, 처음에는 정보 전달 먼저 하고, 내 상황에 맞게 정리가 되었는데
    질문하는것들이 너무 많아.. 주식/부동산대출도 실시간으로 확인하고 연동했는데」
    ① 오늘 시장 · 상품(ptoday) — 아무것도 안 적어도 섭니다. 금리 · 환율 · 지수 · ETF 시세는 본체와 같은 서버 창구(/api/market)에서
@@ -4594,7 +4594,7 @@ function toggleDetail(btn, selector, ev){
 /* ═══════════════════════════════════════════
    투자 데이터
 ═══════════════════════════════════════════ */
-/* 판 X826 — rate · up 은 옛 화면이 「오늘 등락률」 처럼 찍던 고정값입니다(지어낸 숫자 · 1번). 화면은 이제 fqRateHtml(받은 시세 · 없으면 「시세 보기」)만 씁니다 */
+/* 판 X828 — rate · up 은 옛 화면이 「오늘 등락률」 처럼 찍던 고정값입니다(지어낸 숫자 · 1번). 화면은 이제 fqRateHtml(받은 시세 · 없으면 「시세 보기」)만 씁니다 */
 const MOCK_ASSETS = [
   // ══ CORE ETF ══
   {
@@ -5261,7 +5261,7 @@ function render() {
       {label:'외식',val:dining,color:'#F43F5E'},
       {label:'쇼핑',val:shopping,color:'var(--pb-gold)'},
       {label:'여행',val:travel,color:'var(--pb-posF)'},
-      {label:'그 밖 고르는 돈',val:cetc,color:'var(--pb-sub)'},   /* 판 X826 — 빠져 있어 도넛 합계가 「월 지출 합계」 보다 작았습니다 */
+      {label:'그 밖 고르는 돈',val:cetc,color:'var(--pb-sub)'},   /* 판 X828 — 빠져 있어 도넛 합계가 「월 지출 합계」 보다 작았습니다 */
       {label:'꼭 나가는 돈(합계로)',val:n('fixed_sum'),color:'var(--pb-navy)'},
       {label:'고르는 돈(합계로)',val:n('choice_sum'),color:'var(--pb-gold)'},
     ];
@@ -5289,7 +5289,7 @@ function render() {
       {label:'ISA',val:isa,color:'var(--pb-pos)'},
       {label:'달러/변액',val:taxfree,color:'#8A5A12'},
       {label:'일반투자',val:general,color:'var(--pb-neg)'},
-      {label:'모으는 돈(합계로)',val:n('save_sum'),color:'var(--pb-navy)'},   /* 판 X826 */
+      {label:'모으는 돈(합계로)',val:n('save_sum'),color:'var(--pb-navy)'},   /* 판 X828 */
     ];
     const savRk = finRank(savSegs);
     const savTotal = savRk.reduce((a,b)=>a+b.val,0);
@@ -8704,7 +8704,7 @@ const LOAN_RATES = {
   청약저축담보: { min: 2.5, max: 3.5, desc: '청약 납입금 담보', ltv: 100 },
 };
 
-/* ═══ 판 X826 — 집 · 대출 한도와 상품 판정을 <b>한 곳</b>에서 (부동산·대출 화면 · 맞춤 정리 · 오늘 시장 · 상품이 같이 읽습니다 · 5번) ═══
+/* ═══ 판 X828 — 집 · 대출 한도와 상품 판정을 <b>한 곳</b>에서 (부동산·대출 화면 · 맞춤 정리 · 오늘 시장 · 상품이 같이 읽습니다 · 5번) ═══
    예시 고객(전세 · 2~3년 안에 6억 집)을 돌려 보니 세 가지가 틀렸습니다.
    ① 「LTV 한도 0 · 실질 가능액 0」 바로 아래 상품마다 「가능액 4억 6,566만」 — 한도는 지금 집(빈칸)으로, 상품은 살 집으로 쟀습니다.
       → 살 집이 있으면 LTV 를 <b>살 집</b>으로 잽니다(그 집이 담보입니다). 없으면 지금 집.
@@ -8768,7 +8768,7 @@ function reLoanCtx(){
 }
 function renderRealEstate() {
   if (!$('realestate-content')) return;
-  var K = reLoanCtx();   /* 판 X826 — 한도 · 상품 판정은 한 곳 */
+  var K = reLoanCtx();   /* 판 X828 — 한도 · 상품 판정은 한 곳 */
   var name = ($('s_name')||{value:''}).value || '고객';
   var gross = parseFloat(($('s_gross')||{value:0}).value)||0;
   var monthlyGross = Math.round(gross/12);
@@ -8843,9 +8843,9 @@ function renderRealEstate() {
     '<div class="g2"><div>'+row('보유기간',holdYears+'년')+row('추정 취득가',fmt0(assumedBuyPrice)+'만원')+row('상승액',fmt0(capitalGain)+'만원','var(--pos)')+row('월 이자만 납부 시',fmt0(monthlyInterest)+'만원','var(--warn)')+row('월 원리금 30년',fmt0(monthlyPrincipal)+'만원',incomeRatio>40?'var(--neg)':'var(--primary)')+'</div><div>'+row('취득세 추정',fmt0(acqTax)+'만원','var(--neg)',isMulti?'다주택 중과 가능':'1주택 일반')+row('연 보유세 추정',fmt0(annualHoldingTax)+'만원','var(--warn)','재산세+종부세')+row('양도세 추정',fmt0(transferTax)+'만원',transferTax?'var(--neg)':'var(--pos)',transferTax?'비과세 요건 점검':'1주택 2년 보유 가정')+row('은행 LTV 한도',fmt0(ltvLoanLimit)+'만원','var(--primary)',ltvLimit+'%')+row('DSR 월상환 한도',fmt0(dsrLimit)+'만원','var(--primary)',K.nowPay?'소득 40% − 지금 상환 '+fmt0(K.nowPay)+'만':'소득 40%')+'</div></div>'+
     hb(score>=60?'green':'orange','🏦 <b>은행원식 1차 진단:</b> '+name+'님은 현재 LTV '+debtRatio+'%, DSR '+currentDsr+'% 구조입니다. '+(currentDsr>40?'월 상환액이 DSR 40%를 초과할 수 있어 대환·만기연장·원금상환 조정이 우선입니다.':currentDsr>30?'추가 대출은 가능하나 금리상승 시 방어 여력이 줄어듭니다.':'상환 여력이 비교적 안정적이므로 고정금리/정책대출 우선 검토가 가능합니다.'));
   var forecast = '<div class="bar-chart" style="height:170px;margin-bottom:10px">'+bars+'</div>'+hb('blue','📈 <b>'+region+' 기준 연 '+growth+'% 상승률</b>을 적용했습니다. 이 수치는 상담용 시나리오이며 실제 가격은 입지·공급·금리·전세가율에 따라 달라집니다. 중요한 포인트는 “가격 상승률”보다 <b>내 소득이 상환액을 감당하는지</b>입니다.');
-  var products = K.products;   /* 판 X826 — 상품 표 · 맞나 판정은 reLoanCtx 한 곳(맞춤 정리도 같은 것을 읽습니다) */
+  var products = K.products;   /* 판 X828 — 상품 표 · 맞나 판정은 reLoanCtx 한 곳(맞춤 정리도 같은 것을 읽습니다) */
   var prodHtml = products.map(function(p,idx){
-    var loanAmt = p.loanAmt, pay = p.pay, dsr = p.dsr, ok = p.ok;   /* 판 X826 — reLoanCtx 가 셉니다 */
+    var loanAmt = p.loanAmt, pay = p.pay, dsr = p.dsr, ok = p.ok;   /* 판 X828 — reLoanCtx 가 셉니다 */
     var subBtn = p.url2 ? '<button onclick="event.stopPropagation();window.open(\''+p.url2+'\',\'_blank\')" style="border:1px solid var(--ink-6);background:var(--white);color:var(--ink-3);border-radius:7px;padding:5px 8px;font-size:var(--t6,13px);font-weight:800;cursor:pointer">추가 확인</button>' : '';
     return '<div class="loan-live-card" onclick="window.open(\''+p.url+'\',\'_blank\')" style="border:1.5px solid '+(ok?'var(--pos)':'var(--ink-7)')+';border-radius:var(--r);padding:12px 14px;background:'+(ok?'var(--pos-l)':'var(--white)')+';margin-bottom:8px;cursor:pointer;transition:all .18s ease">'+
       '<div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1)">'+p.name+' <span class="badge '+p.tone+'">'+p.badge+'</span>'+(p.why?'<span class="ffp-why"> — '+p.why+'</span>':'')+' <span class="badge blue">공식 · 금리 비교 사이트</span></div><div style="font-size:var(--t6,13px);color:var(--ink-4);margin:3px 0">'+p.cond+' · '+p.fit+' · '+p.source+'</div><div style="font-size:var(--t6,13px);display:flex;gap:14px;flex-wrap:wrap"><span>가능액 <b>'+fmt0(loanAmt)+'만원</b></span><span>월상환 <b style="color:'+(dsr>40?'var(--neg)':'var(--pos)')+'">'+fmt0(pay)+'만원</b></span><span>DSR <b>'+dsr+'%</b></span><span>LTV '+p.ltv+'%</span></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:var(--t2,20px);font-weight:900;color:var(--primary)">'+p.rate+'%</div><div style="font-size:var(--t6,13px);color:var(--ink-5)">상담기준</div></div></div>'+
