@@ -26,6 +26,10 @@
      [17] ★★ 열둘을 연달아 만들어도 한 장도 빈 그림이 아니다 (아이폰 사파리는 버린 그림판도 한도에 세어
           넘으면 에러 없이 빈 그림 — 그래서 다 쓴 그림판을 비웁니다) · 남은 시간을 말한다
      [18] 카카오톡 안 브라우저면 「다른 브라우저로 열기」 가 서고, 보통 브라우저면 안 선다
+   ── 🧭 차례대로 도움말 (판 X845 · 「여기 들어가면, 차례대로 도움말로 띄워서 뭐부터 해야하는지 알려주면돼」)
+     [19] 처음 들어오면 말풍선이 「① 사진 고르기」 부터 뜨고 · 다음 › 으로 차례가 넘어가고 · 다 보면 다시 안 뜨고 ·
+          「❓ 사용법」 으로 다시 뜬다 · 여러 명 탭을 처음 열면 그 탭 안내(① 엑셀 양식 받기)가 뜬다
+     [20] ★★ 「지금 할 일」 이 차례를 따라간다 — 사진 → 주수 → 성함 → 만들기 → 저장, 금빛 테두리는 늘 한 칸
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -81,6 +85,8 @@ const DRAW = (skin) => {
     if (q.url().startsWith('http://127.0.0.1:' + PORT)) return rt.continue();
     return rt.abort();                       /* 바깥(글꼴 CDN) 은 막아도 돌아야 한다 */
   });
+  /* 말풍선 안내는 [19] 에서 따로 잽니다 — 여기서는 이미 본 기기로 시작 (안내가 단추를 가리지 않게) */
+  await pg.addInitScript(() => { try { localStorage.setItem('apex_banner_tour_v1', '{"one":1,"many":1}'); } catch (e) {} });
   await pg.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
   const b64 = await pg.evaluate(DRAW, SKIN);
   const buf = Buffer.from(b64, 'base64');
@@ -133,7 +139,7 @@ const DRAW = (skin) => {
   sec('[5] ★★ 사진이 서버로 안 나간다');
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -255,7 +261,7 @@ const DRAW = (skin) => {
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
-  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
@@ -293,6 +299,47 @@ const DRAW = (skin) => {
   const kin = await kp.evaluate(() => ({ shown: !document.getElementById('inapp').hidden, href: document.getElementById('inappGo').getAttribute('href') }));
   is(kin.shown && /^kakaotalk:\/\/web\/openExternal\?url=http/.test(kin.href), '카카오톡이면 안내 + 바깥 브라우저 주소 — ' + kin.href.slice(0, 60));
   await kctx.close();
+
+  sec('[19] 🧭 차례대로 도움말');
+  const tctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  const tp = await tctx.newPage();
+  const terr = []; tp.on('pageerror', e => terr.push(e.message));
+  await tp.route('**://**', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + PORT) ? rt.continue() : rt.abort());
+  await tp.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
+  await tp.waitForSelector('#bntTip', { timeout: 8000 }).catch(() => {});
+  const tip1 = await tp.$eval('#bntTip', e => e.innerText).catch(() => '');
+  is(/1 \/ 8/.test(tip1) && /사진 고르기/.test(tip1), '처음 들어오면 말풍선 — 「1 / 8 · ① 사진 고르기」 — ' + tip1.split('\n').slice(0, 2).join(' '));
+  const inView = await tp.evaluate(() => { const r = document.getElementById('bntTip').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+  is(inView, '폰 화면(390) 안에 말풍선이 다 들어온다');
+  await tp.click('#bntTip button[data-a=next]');
+  is(/주수/.test(await tp.$eval('#bntTip', e => e.innerText)), '「다음 ›」 → ② 주수');
+  for (let i = 0; i < 7; i++) await tp.click('#bntTip button[data-a=next]');
+  is(!(await tp.$('#bntTip')), '끝까지 넘기면 닫힌다');
+  await tp.reload(); await tp.waitForTimeout(900);
+  is(!(await tp.$('#bntTip')), '한 번 본 기기에는 다시 저절로 안 뜬다');
+  await tp.click('#bntHelp'); await tp.waitForSelector('#bntTip', { timeout: 4000 }).catch(() => {});
+  is(/사진 고르기/.test(await tp.$eval('#bntTip', e => e.innerText).catch(() => '')), '「❓ 사용법」 으로 다시 뜬다');
+  await tp.click('#bntTip button[data-a=stop]');
+  await tp.click('#tabs button[data-v=many]'); await tp.waitForSelector('#bntTip', { timeout: 4000 }).catch(() => {});
+  is(/엑셀 양식 받기/.test(await tp.$eval('#bntTip', e => e.innerText).catch(() => '')), '여러 명 탭을 처음 열면 그 탭 안내 — ① 엑셀 양식 받기');
+  await tp.click('#bntTip button[data-a=stop]');
+  await tp.click('#tabs button[data-v=one]'); await tp.waitForTimeout(250);
+
+  sec('[20] ★★ 지금 할 일이 차례를 따라간다');
+  const now = async () => tp.evaluate(() => ({ t: document.getElementById('bntNow').textContent, hl: Array.from(document.querySelectorAll('.bnt-next')).map(e => e.id) }));
+  let n0 = await now(); is(/사진/.test(n0.t) && n0.hl.join() === 'drop', '처음 — 사진 · 테두리는 사진 칸 하나 — ' + JSON.stringify(n0));
+  await tp.setInputFiles('#file', { name: 'sample.png', mimeType: 'image/png', buffer: buf }); await tp.waitForTimeout(700);
+  n0 = await now(); is(/주수/.test(n0.t) && n0.hl.join() === 'weeks', '사진 고르면 — 주수 — ' + JSON.stringify(n0));
+  await tp.fill('#weeks', '50'); await tp.waitForTimeout(200);
+  n0 = await now(); is(/성함/.test(n0.t) && n0.hl.join() === 'name', '주수 적으면 — 성함 — ' + JSON.stringify(n0));
+  await tp.fill('#name', '홍길동');
+  await tp.waitForFunction(() => !document.getElementById('make').disabled, null, { timeout: 60000 }); await tp.waitForTimeout(300);
+  n0 = await now(); is(/배너 만들기/.test(n0.t) && n0.hl.join() === 'make', '성함 적으면 — 만들기 — ' + JSON.stringify(n0));
+  await tp.click('#make');
+  await tp.waitForFunction(() => /완성/.test(document.getElementById('msg').textContent), null, { timeout: 120000 }); await tp.waitForTimeout(300);
+  n0 = await now(); is(/저장|보내/.test(n0.t) && n0.hl.join() === 'share', '만들고 나면 — 저장·보내기 — ' + JSON.stringify(n0));
+  is(terr.length === 0, '도움말 화면 오류 0 — ' + terr.join(' | '));
+  await tctx.close();
 
   sec('[화면 오류]');
   is(errs.length === 0, '오류 0 — ' + errs.join(' | '));
