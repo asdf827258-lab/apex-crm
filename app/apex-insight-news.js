@@ -258,6 +258,18 @@
     if (!dry) { x.fillStyle = color; x.textBaseline = 'top'; for (k = 0; k < L.length; k++) x.fillText(L[k], X, Y + k * lh); }
     return L.length * lh;
   }
+  /* 그림 한 칸 — 16:9 · 둥근 모서리 · 가운데 맞춰 채움. 그림이 없으면 자리도 안 잡는다 */
+  function pic(x, dry, slot, X, y, W) {
+    var g = longImg(slot); if (!g) return 0;
+    var H = Math.round(W * 9 / 16);
+    if (!dry) {
+      var iw = g.width, ih = g.height, r = W / H, sw, sh, sx, sy;
+      if (iw / ih > r) { sh = ih; sw = ih * r; sx = (iw - sw) / 2; sy = 0; } else { sw = iw; sh = iw / r; sx = 0; sy = (ih - sh) / 2.5; }
+      x.save(); x.beginPath(); x.moveTo(X + 36, y); x.arcTo(X + W, y, X + W, y + H, 36); x.arcTo(X + W, y + H, X, y + H, 36); x.arcTo(X, y + H, X, y, 36); x.arcTo(X, y, X + W, y, 36); x.closePath(); x.clip();
+      x.drawImage(g, sx, sy, sw, sh, X, y, W, H); x.restore();
+    }
+    return H;
+  }
   function longPaint(x, dry, D) {
     var W = LW - LP * 2, y = 96, i, h, X = LP;
     /* 머리 */
@@ -265,12 +277,14 @@
     if (!dry) { rr(x, X, y, cw, 60, 30, LC.blueBg); x.fillStyle = LC.blue; x.textBaseline = 'middle'; x.fillText(D.chip, X + 24, y + 31); }
     y += 60 + 36;
     y += txt(x, dry, D.title, X, y, W, '800 68px', LC.ink, 92) + 20;
-    y += txt(x, dry, '새로 나온 보장, 쉽게 풀어 드릴게요', X, y, W, '500 34px', LC.sub, 48) + 64;
+    y += txt(x, dry, '새로 나온 보장, 쉽게 풀어 드릴게요', X, y, W, '500 34px', LC.sub, 48) + 48;
+    h = pic(x, dry, 'hero', X, y, W); if (h) y += h + 64; else y += 16;
     function sec(k) { if (!dry) { x.fillStyle = LC.blue; x.font = '800 30px' + LF; x.textBaseline = 'top'; x.fillText(k, X, y); } y += 52; }
     function rule() { if (!dry) { x.fillStyle = LC.line; x.fillRect(X, y, W, 2); } y += 64; }
     /* 걱정 */
     rule(); sec('요즘 이런 걱정');
-    y += txt(x, dry, D.worry, X, y, W, '700 44px', LC.ink, 66) + 64;
+    y += txt(x, dry, D.worry, X, y, W, '700 44px', LC.ink, 66) + 40;
+    h = pic(x, dry, 'worry', X, y, W); y += h ? h + 64 : 24;
     /* 그래서 나온 보장 */
     if (D.one) { rule(); sec('그래서 이런 보장이 나왔어요'); y += txt(x, dry, D.one, X, y, W, '500 40px', LC.body, 64) + 64; }
     /* 큰 숫자 */
@@ -297,6 +311,7 @@
     }
     /* 예를 들어 */
     if (D.story) {
+      h = pic(x, dry, 'story', X, y, W); if (h) y += h + 28;
       var sh = 56 + 44 + txt(x, true, D.story.text, 0, 0, W - 112, '500 38px', LC.ink, 62) + 24 + 44 + 56, sy = y;
       if (!dry) {
         rr(x, X, sy, W, sh, 36, LC.gray);
@@ -356,7 +371,84 @@
     c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, LW, H);
     longPaint(x, false, D); return c;
   }
-  var LONG = { P: null, url: '' };
+  var LONG = { P: null, url: '', imgs: {}, busy: '' };
+  /* ── 🖼 그림 세 장(머리 · 걱정 · 사례) — 사장님 말씀 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」 (판 X834)
+     CRM 카드뉴스가 쓰는 그 그림 만들기(cnImgFetch · Gemini)를 그대로 부른다. 한 장 창이 열리면 빈 칸을 차례로 만든다.
+     ★ 그림에 글자·숫자·로고를 넣지 말라고 꼭 붙인다(숫자는 약관 근거 글로만). 실제 사람·병원 이름 없음.
+     ★ 직접 올린 사진이 있으면 그것을 둔다. 그림은 이 기기 화면에만(상품별로 잠깐 기억) — 서버에 안 올린다. */
+  var PIC_SLOTS = ['hero', 'worry', 'story'];
+  function longImg(slot) { var P = LONG.P, m = P && LONG.imgs[P.id || P.title]; return m && m[slot] ? m[slot].img : null; }
+  function picScene(P) {
+    var t = (P.cat || '') + ' ' + (P.title || '');
+    if (/암/.test(t)) return { hero: '진료를 마치고 병원 로비에서 가족과 손을 꼭 잡고 안도하는 한국인 40대 여성과 남편', worry: '병원 대기실 창가에 앉아 생각에 잠긴 한국인 중년 여성, 손에 서류 봉투' };
+    if (/간병|요양|치매|돌봄/.test(t)) return { hero: '병실 침대 옆에서 어르신의 손을 잡아 주는 간병인과 안심한 표정의 딸', worry: '부모님 병실 앞 복도에서 휴대폰 메모를 보며 걱정하는 한국인 50대 딸' };
+    if (/뇌|심장|혈관|순환/.test(t)) return { hero: '회복 중인 한국인 60대 아버지와 함께 공원을 천천히 걷는 가족', worry: '가슴에 손을 얹고 잠시 멈춰 선 한국인 50대 남성, 출근길' };
+    if (/운전|자동차|교통/.test(t)) return { hero: '안전하게 주차한 차 옆에서 미소 짓는 한국인 40대 운전자', worry: '비 오는 밤 운전대를 잡고 긴장한 한국인 운전자' };
+    if (/어린이|자녀|태아|아이/.test(t)) return { hero: '거실에서 아이를 안고 웃는 한국인 30대 부부', worry: '밤에 열이 나는 아이 이마에 손을 얹은 한국인 엄마' };
+    if (/연금|노후|종신|저축|달러|사망/.test(t)) return { hero: '노을 지는 공원 벤치에서 여유롭게 이야기하는 한국인 60대 부부', worry: '식탁에서 가계부와 고지서를 보며 생각에 잠긴 한국인 50대 부부' };
+    if (/수술|입원|치료/.test(t)) return { hero: '퇴원하는 날 병원 앞에서 가족과 웃는 한국인 50대 남성', worry: '입원 수속 서류를 들고 병원 복도에 선 한국인 40대 남성' };
+    return { hero: '따뜻한 자연광의 거실에서 함께 웃으며 이야기하는 한국인 40대 부부', worry: '창가에서 차 한 잔을 들고 생각에 잠긴 한국인 40대' };
+  }
+  function picPrompt(slot, P) {
+    var sc = picScene(P), st = P.story && P.story.text ? sents(P.story.text)[0] : '', who = P.story && P.story.who ? ('' + P.story.who).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, '') : '';
+    var b = slot === 'hero' ? sc.hero : slot === 'worry' ? sc.worry : ('이야기 장면 — ' + (who ? who + ', ' : '') + (st || sc.hero));
+    return b + ' — 따뜻하고 희망적인 분위기, photorealistic editorial photography, natural soft light, Korean people, horizontal 16:9 composition, ' +
+      'no graphic medical scenes, absolutely no text, no letters, no numbers, no logos, no watermarks, no hospital or company names.';
+  }
+  function picFetch(prompt) {
+    var models = ['gemini-2.5-flash-image', 'gemini-flash-latest'];
+    function tryAt(k, cfg) {
+      return cnImgFetch(models[k], prompt, cfg)['catch'](function (e) {
+        var m = '' + ((e && e.message) || '');
+        if (cfg && /imageConfig|aspect|Unknown name|Invalid JSON payload/i.test(m)) return tryAt(k, null);
+        if (k + 1 < models.length && (/not.?found|unsupported|invalid|permission|404/i.test(m) || e.status === 404)) return tryAt(k + 1, cfg);
+        throw e;
+      });
+    }
+    return tryAt(0, { imageConfig: { aspectRatio: '16:9' } });
+  }
+  function picSet(slot, url, mine) {
+    var P = LONG.P; if (!P) return;
+    var key = P.id || P.title, im = new Image();
+    im.onload = function () { (LONG.imgs[key] = LONG.imgs[key] || {})[slot] = { img: im, url: url, mine: mine ? 1 : 0 }; if (LONG.P === P) longShow(); };
+    im.src = url;
+  }
+  function picCan() { try { return typeof cnImgFetch === 'function' && typeof geminiReady === 'function' && geminiReady(); } catch (e) { return false; } }
+  window.inwPicGen = function (force) {
+    var P = LONG.P; if (!P || LONG.busy) return;
+    if (!picCan()) { toastS('그림을 만들려면 설정에서 Gemini 연결이 필요해요 — 「🖼 직접 올리기」 로 사진을 넣을 수도 있어요.', 6000); return; }
+    var key = P.id || P.title, have = LONG.imgs[key] || {};
+    var todo = PIC_SLOTS.filter(function (s) { return (s !== 'story' || (P.story && P.story.text)) && (force ? !(have[s] && have[s].mine) : !have[s]); });
+    if (!todo.length) return;
+    var i = 0;
+    (function next() {
+      if (LONG.P !== P || i >= todo.length) { LONG.busy = ''; if (LONG.P === P) longShow(); return; }
+      var slot = todo[i++]; LONG.busy = slot + ' ' + i + '/' + todo.length; longShow();
+      picFetch(picPrompt(slot, P)).then(function (u) { picSet(slot, u, false); next(); }, function (e) {
+        var m = '' + ((e && e.message) || e);
+        LONG.busy = ''; longShow();
+        toastS('그림을 못 만들었어요 — ' + (/quota|rate|429|exhausted|exceeded/i.test(m) ? '무료 한도 초과, 잠시 뒤 다시 눌러 주세요' : m.slice(0, 120)), 7000);
+      });
+    })();
+  };
+  window.inwPicPick = function (slot) { var f = document.getElementById('inwPicFile'); if (!f) return; f.setAttribute('data-slot', slot); f.value = ''; f.click(); };
+  window.inwPicFile = function (inp) {
+    var f = inp && inp.files && inp.files[0], slot = inp && inp.getAttribute('data-slot'); if (!f || !slot) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var W = 1280, H = 720, r = W / H, sw = im.width, sh = im.height, cw, ch;
+        if (sw / sh > r) { ch = sh; cw = sh * r; } else { cw = sw; ch = sw / r; }
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        c.getContext('2d').drawImage(im, (sw - cw) / 2, (sh - ch) / 3, cw, ch, 0, 0, W, H);
+        picSet(slot, c.toDataURL('image/jpeg', 0.88), true);
+      };
+      im.src = '' + rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  window.inwPicDel = function (slot) { var P = LONG.P, m = P && LONG.imgs[P.id || P.title]; if (m) delete m[slot]; longShow(); };
   function longCss() {
     if (document.getElementById('inwLongCss')) return;
     var s = document.createElement('style'); s.id = 'inwLongCss';
@@ -371,7 +463,9 @@
       '#inwLong .me input{min-height:44px;border:1.5px solid #B9D1F5;border-radius:10px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff}',
       '#inwLong .me input.nm{width:120px}#inwLong .me input.say{flex:1;min-width:160px}',
       '#inwLong img.pv{width:100%;display:block;border-radius:12px;border:1px solid #E5E8EB}',
-      '#inwLong .tip{font-size:14px;color:#4E5968;margin:6px 0 0}'
+      '#inwLong .tip{font-size:14px;color:#4E5968;margin:6px 0 0}',
+      '#inwLong .pic{background:#F7F8FA;border-radius:14px;padding:10px;margin-bottom:10px}#inwLong .pic .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#inwLong .pic .row button{flex:1;min-width:96px}',
+      '#inwLong .pic .bz{color:#1B64DA;font-weight:700}#inwLong button[disabled]{opacity:.5}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -384,11 +478,21 @@
       '<div class="me">👤 <input class="nm" type="text" placeholder="이름" value="' + E(meName()) + '" onchange="inwMeSet(\'name\',this.value)">' +
       '<input class="say" type="text" placeholder="' + E(meSay()) + '" value="' + E(ME.say) + '" onchange="inwMeSet(\'say\',this.value)">' +
       '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
+      picBar() +
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
       '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button></div>' +
-      '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)"></div>';
+      '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
+      '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
+  }
+  function picBar() {
+    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리', worry: '걱정', story: '사례' };
+    var slots = PIC_SLOTS.filter(function (s) { return s !== 'story' || (P && P.story && P.story.text); });
+    var n = slots.filter(function (s) { return have[s]; }).length;
+    return '<div class="pic"><b>🖼 그림 ' + n + '/' + slots.length + '</b>' + (LONG.busy ? ' <span class="bz">✨ 그림 만드는 중… ' + E(LONG.busy.replace(/^\S+ /, '')) + ' (장당 5~15초)</span>' : '') +
+      '<div class="row">' + (picCan() ? '<button class="g" onclick="inwPicGen(' + (n ? 'true' : 'false') + ')"' + (LONG.busy ? ' disabled' : '') + '>✨ ' + (n ? '그림 다시 만들기' : '그림 만들기') + '</button>' : '') +
+      slots.map(function (s) { return '<button class="g" onclick="inwPicPick(\'' + s + '\')">📷 ' + N[s] + (have[s] ? ' 바꾸기' : ' 올리기') + '</button>'; }).join('') + '</div></div>';
   }
   function longName() { var d = new Date(); return '고객소식_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
   window.inwLongSave = function () {
@@ -412,11 +516,11 @@
   window.inwOpen = function (P) {
     if (!P || !P.title) { toastS('고객 화면 글이 없는 상품이에요.'); return; }
     LONG.P = P;
-    var go2 = function () { try { longShow(); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
+    var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
   };
 
   /* 점검용 */
-  window._inw = { longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();

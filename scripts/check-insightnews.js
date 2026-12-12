@@ -129,6 +129,18 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/#inwLong button\{min-height:44px/.test(SRC) && /#inwLong \.me input\{min-height:44px/.test(SRC), '단추·입력칸 44px');
   }
 
+  head('⑥++ 🖼 그림 세 장 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
+  { const pr = ['hero', 'worry', 'story'].map(k => I.picPrompt(k, P));
+    is(pr.every(t => /absolutely no text, no letters, no numbers, no logos/.test(t) && /no hospital or company names/.test(t)), '그림에 글자·숫자·로고·병원·회사 이름 금지(숫자는 약관 근거 글로만)');
+    is(/병원 로비/.test(I.picScene(P).hero) && /간병인/.test(I.picScene({ title: '간병인 쓴 날마다' }).hero), '보장 갈래에 맞는 장면(암 · 간병 …)');
+    is(/이야기 장면 — /.test(pr[2]) && /no graphic medical scenes/.test(pr[2]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
+    is(/function pic\(x, dry, slot, X, y, W\)/.test(SRC) && (SRC.match(/pic\(x, dry, '(hero|worry|story)'/g) || []).length === 3, '한 장 안에 그림 자리 셋(머리 · 걱정 · 사례) — 그림이 없으면 자리도 안 잡음');
+    is(/if \(picCan\(\)\) window\.inwPicGen\(false\)/.test(SRC), '창이 열리면 빈 그림을 저절로 만든다(Gemini 연결이 있을 때)');
+    is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /aspectRatio: '16:9'/.test(SRC), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 16:9');
+    is(/📷 ' \+ N\[s\]/.test(SRC) && /function \(inp\) \{\s*var f = inp && inp\.files && inp\.files\[0\], slot/.test(SRC), '칸마다 📷 직접 올리기 · 바꾸기');
+    is(/force \? !\(have\[s\] && have\[s\]\.mine\)/.test(SRC), '「다시 만들기」 는 직접 올린 사진은 그대로 둔다');
+  }
+
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');
@@ -136,7 +148,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑧ 옛 폰 · 이 기기에만');
   const c2 = code.replace(/\/\/[^\n]*/g, '');
   is(!/=>/.test(c2) && !/\(\?<[=!]/.test(c2) && !/\blet\s|\bconst\s|`/.test(c2), 'ES5 — 화살표·let·const·템플릿 글자·lookbehind 없음');
-  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1)');
+  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch 만');
 
   console.log('\n' + (bad ? '✗ ' + bad + '/' + n + ' 실패' : '✓ ' + n + '개 모두 통과'));
   process.exit(bad ? 1 : 0);
