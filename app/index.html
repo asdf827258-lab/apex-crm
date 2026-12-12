@@ -16269,6 +16269,11 @@ var TABS=[
    /* 📈 이름만 바꿨습니다 (판 X409) — 안에 든 것은 처음부터 <b>90일 아카데미</b>
       (7구간 로드맵 · 12주 · 졸업 기준)였는데, 「본인 점검란」 이라는 이름 때문에
       아무도 과정이라고 생각하지 않았습니다. 옛 이름은 찾기 낱말에 남깁니다. */
+   /* 🎓 <b>신입 4주 교과서</b> (판 X838) — 사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼
+      한눈에 보이는 채점표를 만들고 … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
+      몸은 sinip.html 한 파일 · 글은 sinip-data.js 한 곳(엑셀 44과제 그대로). 「보험 마스터 아카데미」 는 건드리지 않고
+      그 쪽으로 <b>문만</b> 엽니다(bohumAt). 점수는 교육생마다 서버 표 sinip_card 한 줄 — 관리자가 같이 봅니다. 재는 자: check-sinip */
+   {id:'sinip',tk:'업무매뉴얼',icon:'🎓',title:'신입 4주 교과서',cnt:'44',ak:'업무매뉴얼 신입 TFA 육성관리표 육성 4주 채점 채점표 과제 44 역량 평가 판정 주간 체크인 교과서 교육생'},
    {id:'academy',tk:'업무매뉴얼 점검',icon:'📈',title:'90일 아카데미',cnt:'12주',ak:'업무매뉴얼 점검 본인 점검란 APEX 본인 점검란 90일 로드맵 12주 커리큘럼 졸업'},
    /* 🎓 <b>신입 TA 교육</b> — 2026-10-11 사장님 말씀 「(온탑HB본부 카페 글) 스크립트 /
       질문지 / 고객과 가까워지는 질문 … 신입 교육 TA 로」. 몸은 ta-train.html 한 파일.
@@ -16561,7 +16566,7 @@ var NAV_WHEN={
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
  sangdam:'meet', kijun:'meet', utphoto:'meet', fp_deck:'meet', fp_talk:'meet', mikki_talk:'meet',
- talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet',
+ talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
  pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
@@ -22169,7 +22174,7 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             org:1,contracts:1,claims:1,
             talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
-            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1};
+            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1,sinip:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
    ★ 여기는 <b>한 번 넣었다 뺐다 다시 넣은</b> 자리입니다. 까닭을 남깁니다.
 
@@ -22667,6 +22672,7 @@ function go(tab){
   else if(tab==='edu'){dyn.innerHTML=renderGrow();grAfter();}   /* 🌱 성장 로드맵 — app/apex-grow.js (판 X409) */
   else if(tab==='rej_gym')dyn.innerHTML=renderRejGymPage();
   else if(tab==='jiin_grow')dyn.innerHTML=renderJiinGrowPage();
+  else if(tab==='sinip')dyn.innerHTML=renderSinipPage();
   else if(tab==='bcd_lec')dyn.innerHTML=renderBcdLecPage();
   else if(tab==='kijun'){dyn.innerHTML=renderKijunPage();kjAfter();}
   else if(tab==='ta_train')dyn.innerHTML=renderTaTrainPage();
@@ -23124,8 +23130,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 19:00';
-var APP_BUILD_NOTE='🧭 <b>3W 축하 배너 — 차례대로 도움말</b>(판 X845 · 사장님 말씀 「여기 들어가면, 차례대로 도움말로 띄워서 뭐부터 해야하는지 알려주면돼」) — 처음 들어오면 말풍선이 ① 사진 → ② 주수 → ③ 성함 → … → 만들기 차례로 짚어 줘요(여러 명 탭은 양식 → 엑셀 → 사진 → 모두 만들기 → ZIP). 위 「❓ 사용법」 으로 언제든 다시 보고, 「👉 지금 할 일」 이 지금 채울 칸에 금빛 테두리를 둘러 줘요.';
+var APP_BUILD='2026-12-12 19:45';
+var APP_BUILD_NOTE='🧭 <b>3W 축하 배너 — 차례대로 도움말</b>(판 X845 · 사장님 말씀 「여기 들어가면, 차례대로 도움말로 띄워서 뭐부터 해야하는지 알려주면돼」) — 처음 들어오면 말풍선이 ① 사진 → ② 주수 → ③ 성함 → … → 만들기 차례로 짚어 줘요(여러 명 탭은 양식 → 엑셀 → 사진 → 모두 만들기 → ZIP). 위 「❓ 사용법」 으로 언제든 다시 보고, 「👉 지금 할 일」 이 지금 채울 칸에 금빛 테두리를 둘러 줘요. 바로 앞 판(이미 라이브): 📒 신입 4주 교과서(X838~X850).';
 
 
 
@@ -50373,7 +50379,7 @@ var MAN_MAP=[
      chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
-     chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
+     chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['sinip','🎓','신입 4주 교과서'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
      how:'<b>도구 바로 밑</b>에 있습니다. 칸이 <b>레벨 차례</b>(입사 첫 주 → 1개월 → 2~3개월 → 경력자 → 리더)로 서 있습니다(판 X409). 맨 위 <b>🌱 성장 로드맵</b>을 열면 세 장입니다 — <b>한 길</b>(교육은 여기 한 칸 · 내 레벨에서 지금 할 것 하나, 열두 주제도 교재 장 뒤에 서서 읽고 써 보고 스스로 합격) · <b>매번</b>(연락 전 · 상담 전날 · 심사 · 청구처럼 그때그때 꺼내 쓰는 것, 병 이름으로도 찾기) · <b>고객 앞</b>(고객과 같이 보거나 보내는 것만 상담 순서대로, 꺼내지 않을 것도 적어 둠). 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
@@ -77025,6 +77031,20 @@ function renderJiinGrowPage(){
     '<div class="card"><div class="card-body" style="padding:0">'+
       '<iframe src="jiin-grow.html" title="지인 8주 성장 프로그램" loading="lazy" '+
         'style="width:100%;height:78vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
+/* ══ 🎓 <b>신입 4주 교과서</b> (판 X828) — 몸은 sinip.html. 띄우는 틀은 위 지인 8주와 같은 것(새 옷 없음).
+   점검 : scripts/check-sinip.js */
+function renderSinipPage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">신입 TFA 육성관리표 · 4주</div>'+
+    '<div class="page-title">🎓 신입 4주 교과서</div>'+
+    '<div class="page-desc">엑셀 육성관리표 그대로 — <b>📋 채점표</b>(44과제 1~4점 · 역량 5줄 · 준법 · 최종 판정) · '+
+      '<b>📅 4주 구성</b>(주마다 과제와 공부할 자료 — 보험 마스터 아카데미 · TA · 화법 한 권 · 담보 사전의 그 쪽으로 바로) · '+
+      '<b>📝 기록</b>(주간 체크인 · 월간 피드백 · 30·60·90일). 점수는 교육생마다 저장되고 관리자가 같이 봅니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="sinip.html" title="신입 4주 교과서" loading="lazy" '+
+        'style="width:100%;height:84vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
 /* ══ 🎤 <b>B·C·D 영업 강의 — 선택이 증명이 되는 시간</b> — 2026-10-23 ════════════════════════
