@@ -22,6 +22,10 @@
      [14] 모두 만들기 → 만든 수만큼 ZIP 에 들고, 파일 이름이 「3W_주수주_성함.jpg」 · 다 그린 뒤에도 결과가 안 지워진다
      [15] ✏️ 고치기 → 한 명 화면으로 그 줄 값이 그대로 오고, 고친 판을 목록에 바꿔 넣는다
      [16] ★★ 여러 명도 서버로 안 나간다
+   ── 몇 명이든 · 어디서든 (판 X840 · 「프로그램 몇명이든 어디서든 작동이 되는지가 중요해」)
+     [17] ★★ 열둘을 연달아 만들어도 한 장도 빈 그림이 아니다 (아이폰 사파리는 버린 그림판도 한도에 세어
+          넘으면 에러 없이 빈 그림 — 그래서 다 쓴 그림판을 비웁니다) · 남은 시간을 말한다
+     [18] 카카오톡 안 브라우저면 「다른 브라우저로 열기」 가 서고, 보통 브라우저면 안 선다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -253,6 +257,42 @@ const DRAW = (skin) => {
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
   const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
+
+  sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
+  const many = []; for (let i = 0; i < 12; i++) many.push(['sample.png', '홍길' + i, '지점장', '견본지점', 10 + i, ['네이비','와인','블랙골드','샴페인'][i % 4], i % 2 ? 'B' : 'A', '']);
+  const xl12 = await pg.evaluate(async (r) => Array.from(new Uint8Array(await bnbTemplate(r).arrayBuffer())), many);
+  await pg.click('#tabs button[data-v=many]');
+  await pg.setInputFiles('#bnbXl', { name: '열둘.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(xl12) });
+  await pg.setInputFiles('#bnbPh', [{ name: 'sample.png', mimeType: 'image/png', buffer: buf }]);
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12, null, { timeout: 20000 });
+  const msgs = new Set();
+  await pg.exposeFunction('__bnMsgSeen', (t) => msgs.add(t));
+  await pg.evaluate(() => { const m = document.getElementById('bnbMsg'); new MutationObserver(() => window.__bnMsgSeen(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });
+  await pg.click('#bnbGo');
+  await pg.waitForFunction(() => /완성|멈췄/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 300000 });
+  const res12 = await pg.evaluate(async () => {
+    let made = 0, blank = 0;
+    for (const it of bnb.items){
+      if (!it.blob) continue; made++;
+      const bm = await createImageBitmap(it.blob), c = document.createElement('canvas'); c.width = 50; c.height = 150;
+      const x = c.getContext('2d'); x.drawImage(bm, 0, 0, 50, 150);
+      const a = x.getImageData(25, 20, 1, 1).data, b = x.getImageData(25, 110, 1, 1).data;   /* 위 3W 자리 · 아래 사람 자리 */
+      if (a[0] + a[1] + a[2] < 6 || (b[0] === a[0] && b[1] === a[1] && b[2] === a[2])) blank++;
+    }
+    return { made, blank };
+  });
+  is(res12.made === 12 && res12.blank === 0, '열둘 모두 그려졌고 빈 그림 0 — ' + JSON.stringify(res12));
+  is([...msgs].some(t => /남은 시간 약/.test(t)), '만드는 동안 남은 시간을 말한다 — ' + ([...msgs].find(t => /남은 시간/.test(t)) || '없음'));
+
+  sec('[18] 카카오톡 안 브라우저');
+  is(await pg.$eval('#inapp', e => e.hidden), '보통 브라우저에서는 안내가 안 선다');
+  const kctx = await br.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 KAKAOTALK 10.4.5' });
+  const kp = await kctx.newPage();
+  await kp.route('**://**', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + PORT) ? rt.continue() : rt.abort());
+  await kp.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
+  const kin = await kp.evaluate(() => ({ shown: !document.getElementById('inapp').hidden, href: document.getElementById('inappGo').getAttribute('href') }));
+  is(kin.shown && /^kakaotalk:\/\/web\/openExternal\?url=http/.test(kin.href), '카카오톡이면 안내 + 바깥 브라우저 주소 — ' + kin.href.slice(0, 60));
+  await kctx.close();
 
   sec('[화면 오류]');
   is(errs.length === 0, '오류 0 — ' + errs.join(' | '));
