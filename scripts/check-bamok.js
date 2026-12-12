@@ -62,7 +62,7 @@ srv.listen(PORT, async () => {
   await pg.reload({ waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(700);
 
-  head('[1] 옷은 목각 한 벌 — 🎨 테마 단추 없음 (판 X745 → X819 · 2026-12-11 「너무 테마가 복잡해서 어렵다」)');
+  head('[1] 옷은 목각 한 벌 — 🎨 테마 단추 없음 (판 X745 → X826 · 2026-12-11 「너무 테마가 복잡해서 어렵다」)');
   /* 되돌림 — 테마 단추를 되살리거나 · 예전에 고른 돈의길(ba_theme_v1)을 다시 따르면 아래 줄이 웁니다 */
   const t0 = await pg.evaluate(() => ({ on: document.documentElement.classList.contains('bmk'),
     bg: getComputedStyle(document.body).backgroundColor,

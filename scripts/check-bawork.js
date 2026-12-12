@@ -270,7 +270,7 @@ srv.listen(PORT, async () => {
   is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
     '여섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · ▶ 보여주기 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
   is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');
-  /* 판 X819 — 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 토스 한 벌: 묶음 넷도 <b>한 색</b>(흰 칸 · 파랑). 예전(판 X795)엔 넷이 다 달랐습니다 */
+  /* 판 X826 — 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 토스 한 벌: 묶음 넷도 <b>한 색</b>(흰 칸 · 파랑). 예전(판 X795)엔 넷이 다 달랐습니다 */
   is(m1.cols === 3 && m1.heads.length === 4 && new Set(m1.hues).size === 1, '더 보기 안 — 작은 칸 세 개씩 · 묶음 넷 · 색은 <b>한 벌</b> (' + m1.heads.join(' / ') + ' · ' + new Set(m1.hues).size + '가지 색)');
   is(m1.dup.length === 0, '같은 부름 두 번 0 — 앞 여섯을 뒤에 또 세우지 않는다 (5번) ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
   await pl.close();
