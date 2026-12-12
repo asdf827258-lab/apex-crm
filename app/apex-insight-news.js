@@ -309,40 +309,64 @@
   }
   function longPaint(x, dry, D) {
     var W = LW - LP * 2, y = 0, i, h, X = LP;
-    /* ① 후킹 — 짙은 남색 통째 */
-    var hy = 0, top = 96;
-    x.font = '800 30px' + LF; var cw = x.measureText(D.chip).width + 48;
-    var hh = top + 60 + 44 + 104 * 2 + 18 + 50 + 56, hp = longImg('hero') ? Math.round(W * 9 / 16) + 56 : 0;
+    /* ① 표지 — 사장님 말씀 「확 와닿게 해봐 !!!!!!」: 잡지 표지처럼 그림을 화면 가득(4:5), 아래를 어둡게 덮고 그 위에 큰 물음.
+       물음 글씨는 한 줄이 폭을 넘지 않을 때까지 줄여서 가장 크게(최대 116px). */
+    var g = longImg('hero'), CH = g ? Math.round(LW * 5 / 4) : 820, fs = 116;
+    while (fs > 72 && Math.max(hlLine(x, true, D.hook1, 0, 0, '900 ' + fs + 'px', '', ''), hlLine(x, true, D.hook2, 0, 0, '900 ' + fs + 'px', '', '')) > W) fs -= 4;
+    var lh = Math.round(fs * 1.16), subY = CH - 96 - 46, h2Y = subY - 36 - lh, h1Y = h2Y - lh;
     if (!dry) {
-      x.fillStyle = LC.navy; x.fillRect(0, hy, LW, hh + hp + 24);
-      rr(x, X, top, cw, 60, 30, 'rgba(255,255,255,.14)'); x.fillStyle = '#FFD43B'; x.textBaseline = 'middle'; x.font = '800 30px' + LF; x.fillText(D.chip, X + 24, top + 31);
-      hlLine(x, false, D.hook1, X, top + 60 + 44, '900 92px', '#FFFFFF', '#FFD43B');
-      hlLine(x, false, D.hook2, X, top + 60 + 44 + 104, '900 92px', '#FFFFFF', '#FFD43B');
-      x.font = '600 40px' + LF; x.fillStyle = '#B8C7E0'; x.textBaseline = 'top'; x.fillText(D.hookSub, X, top + 60 + 44 + 208 + 18);
+      x.fillStyle = LC.navy; x.fillRect(0, 0, LW, CH);
+      if (g) {
+        var iw = g.width, ih = g.height, r = LW / CH, sw, sh, sx, sy;
+        if (iw / ih > r) { sh = ih; sw = ih * r; sx = (iw - sw) / 2; sy = 0; } else { sw = iw; sh = iw / r; sx = 0; sy = (ih - sh) / 3; }
+        x.drawImage(g, sx, sy, sw, sh, 0, 0, LW, CH);
+        var gr = x.createLinearGradient(0, CH * 0.28, 0, CH); gr.addColorStop(0, 'rgba(11,27,58,0)'); gr.addColorStop(0.55, 'rgba(11,27,58,.82)'); gr.addColorStop(1, 'rgba(11,27,58,.97)');
+        x.fillStyle = gr; x.fillRect(0, 0, LW, CH);
+        var gt = x.createLinearGradient(0, 0, 0, 220); gt.addColorStop(0, 'rgba(0,0,0,.35)'); gt.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gt; x.fillRect(0, 0, LW, 220);
+      }
+      x.font = '800 30px' + LF; var cw = x.measureText(D.chip).width + 48;
+      rr(x, X, 72, cw, 60, 30, '#FFD43B'); x.fillStyle = LC.navy; x.textBaseline = 'middle'; x.font = '800 30px' + LF; x.fillText(D.chip, X + 24, 72 + 31);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 4;
+      hlLine(x, false, D.hook1, X, h1Y, '900 ' + fs + 'px', '#FFFFFF', '#FFD43B');
+      hlLine(x, false, D.hook2, X, h2Y, '900 ' + fs + 'px', '#FFFFFF', '#FFD43B');
+      x.restore();
+      x.font = '700 42px' + LF; x.fillStyle = '#D5DEEE'; x.textBaseline = 'top'; x.fillText(D.hookSub, X, subY);
     }
-    y = hh;
-    if (hp) { pic(x, dry, 'hero', X, y, W); y += hp; }
-    y += 24 + 80;
+    y = CH + 96;
     /* ② 답 — 그래서 이 보장 */
     if (!dry) { x.fillStyle = LC.blue; x.font = '800 34px' + LF; x.textBaseline = 'top'; x.fillText('👉 그래서 나온 보장', X, y); }
     y += 60;
     y += txt(x, dry, D.title, X, y, W, '900 64px', LC.ink, 84) + 56;
-    /* ③ 큰 숫자 */
+    /* ③ 없으면 0원 vs 있으면 ○○ — 같은 일, 보장 하나 차이(이 보장이 주는 돈만 · 약관 근거 숫자) */
     if (D.big) {
-      var lh2 = txt(x, true, D.big.label, 0, 0, W - 112, '700 38px', LC.ink, 54), bh = 56 + lh2 + 16 + 170 + 12 + 40 + 56, by = y;
+      var nf = 156; x.font = '900 ' + nf + 'px' + LF; while (nf > 96 && x.measureText(D.big.n).width > W - 112) { nf -= 6; x.font = '900 ' + nf + 'px' + LF; }
+      var lbH = txt(x, true, D.big.label, 0, 0, W - 112, '700 34px', '#fff', 48);
       if (!dry) {
-        rr(x, X, by, W, bh, 40, LC.blueBg);
-        var yy = by + 56; yy += txt(x, false, D.big.label, X + 56, yy, W - 112, '700 38px', LC.ink, 54) + 16;
-        x.font = '900 160px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText(D.big.n, X + 48, yy); yy += 170 + 12;
-        x.font = '500 30px' + LF; x.fillStyle = LC.sub; x.fillText('약관으로 확인한 숫자 · 가입 내용에 따라 달라요', X + 56, yy);
+        if (D.big.label) txt(x, false, D.big.label, X, y, W, '800 38px', LC.ink, 54);
       }
-      y += bh + 88;
+      y += (D.big.label ? txt(x, true, D.big.label, 0, 0, W, '800 38px', LC.ink, 54) + 28 : 0);
+      if (!dry) {
+        rr(x, X, y, W, 150, 36, LC.gray);
+        x.textBaseline = 'middle'; x.font = '700 38px' + LF; x.fillStyle = LC.sub; x.fillText('이 보장이 없으면', X + 48, y + 76);
+        x.font = '900 96px' + LF; x.fillStyle = '#ADB5BD'; x.textAlign = 'right'; x.fillText('0원', X + W - 48, y + 80); x.textAlign = 'left';
+      }
+      y += 150 + 20;
+      var bh2 = 48 + 50 + nf + 20 + 40 + 48;
+      if (!dry) {
+        rr(x, X, y, W, bh2, 40, LC.blue);
+        x.textBaseline = 'top'; x.font = '800 40px' + LF; x.fillStyle = '#fff'; x.fillText('이 보장이 있으면', X + 56, y + 48);
+        x.font = '900 ' + nf + 'px' + LF; x.fillStyle = '#FFD43B'; x.fillText(D.big.n, X + 48, y + 48 + 50);
+        x.font = '500 28px' + LF; x.fillStyle = '#CFE0FF'; x.fillText('약관으로 확인한 숫자 · 가입 내용에 따라 달라요', X + 56, y + 48 + 50 + nf + 20);
+      }
+      y += bh2 + 96;
     }
     /* ④~⑦ 사장님 말씀 「글이 너무 많은데 이거 가지고 고객이 나한테 연락을 절대 안 할 거야」 →
        설명(셀프 체크 · 사례 · 꼭 알아 두세요 상자 · 긴 물음)은 다 걷고, 물음 하나 + 연락 단추 하나만.
        궁금증은 남겨 두고 답은 연락해서 — 단, 「꼭 알아 두세요」 첫 줄은 작은 글씨 한 줄로 남김(정직). */
-    if (!dry) { x.fillStyle = LC.ink; x.font = '900 60px' + LF; x.textBaseline = 'top'; x.fillText('내 보험엔 이게 있을까요?', X, y); }
-    y += 60 + 48;
+    if (!dry) { x.fillStyle = '#E03131'; x.font = '800 36px' + LF; x.textBaseline = 'top'; x.fillText('빈 곳은 아프고 나서야 보여요', X, y); }
+    y += 36 + 24;
+    hlLine(x, dry, '내 보험엔 이게 **있을까요?**', X, y, '900 68px', LC.ink, LC.blue);
+    y += 68 + 52;
     var CTA1 = '본인인증 한 번이면,', CTA2 = ['어떤 궁금한 것도', '답변 드릴 수 있어요'];   /* 「있어요」 가 홀로 남지 않게 줄을 손으로 나눔 */
     var ch = 64 + 80 + 76 * 2 + 40 + 76 + 56, cy = y;
     if (!dry) {
@@ -394,7 +418,10 @@
   }
   function picPrompt(slot, P) {
     var sc = picScene(P), st = P.story && P.story.text ? sents(P.story.text)[0] : '', who = P.story && P.story.who ? ('' + P.story.who).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, '') : '';
-    var b = slot === 'hero' ? sc.hero : slot === 'worry' ? sc.worry : ('이야기 장면 — ' + (who ? who + ', ' : '') + (st || sc.hero));
+    /* 표지는 「확 와닿게」 — 안도하는 장면 말고, 걱정이 스치는 바로 그 순간(감정) · 세로 4:5 · 아래 1/3 은 글이 올라가니 비워 둠 */
+    if (slot === 'hero') return sc.worry + ' — 감정이 확 느껴지는 순간, cinematic photorealistic photography, moody natural light, shallow depth of field, Korean people, vertical 4:5 portrait composition, subject in the upper two thirds, darker calm lower third, ' +
+      'no graphic medical scenes, no blood, absolutely no text, no letters, no numbers, no logos, no watermarks, no hospital or company names.';
+    var b = slot === 'worry' ? sc.worry : ('이야기 장면 — ' + (who ? who + ', ' : '') + (st || sc.hero));
     return b + ' — 따뜻하고 희망적인 분위기, photorealistic editorial photography, natural soft light, Korean people, horizontal 16:9 composition, ' +
       'no graphic medical scenes, absolutely no text, no letters, no numbers, no logos, no watermarks, no hospital or company names.';
   }
@@ -408,7 +435,7 @@
         throw e;
       });
     }
-    return tryAt(0, { imageConfig: { aspectRatio: '16:9' } });
+    return tryAt(0, { imageConfig: { aspectRatio: '4:5' } });   /* 표지 한 장 — 세로 */
   }
   function picSet(slot, url, mine) {
     var P = LONG.P; if (!P) return;
@@ -441,7 +468,7 @@
     rd.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var W = 1280, H = 720, r = W / H, sw = im.width, sh = im.height, cw, ch;
+        var W = 1080, H = 1350, r = W / H, sw = im.width, sh = im.height, cw, ch;   /* 표지 4:5 */
         if (sw / sh > r) { ch = sh; cw = sh * r; } else { cw = sw; ch = sw / r; }
         var c = document.createElement('canvas'); c.width = W; c.height = H;
         c.getContext('2d').drawImage(im, (sw - cw) / 2, (sh - ch) / 3, cw, ch, 0, 0, W, H);
