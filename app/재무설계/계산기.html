@@ -66,6 +66,8 @@ button{cursor:pointer;border:0;background:none}
 .tb:hover{background:rgba(255,255,255,.08)}
 .tb[aria-pressed="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
 .tb.pri{background:#E3C892;border-color:#E3C892;color:var(--navy)}
+.ng-go{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--pb-navyL);color:var(--pb-ink);text-decoration:none;border:1.5px solid var(--pb-navy)}
+.ng-go img,.ng-go svg{width:40px;height:40px;flex:none}.ng-go span{flex:1;min-width:0}.ng-go b{display:block;font-size:15px;color:var(--pb-navy)}.ng-go small{display:block;font-size:12.5px;color:var(--pb-sub);line-height:1.45}.ng-go em{font-style:normal;font-weight:800;color:var(--pb-navy);font-size:18px}
 .tb.pri:hover{background:#EBD5A8}
 .pb-toss .tb.pri,.pb-toss .tb.pri:hover{background:#fff;border-color:#fff;color:var(--pb-navy)}   /* 판 X706 — 토스 옷에서는 금 단추 대신 흰 단추(파랑 글자 5.4) */
 .sample{display:none;font-size:13px;color:var(--warn);background:var(--warnL);border-top:1px solid #FBE3BF;padding:8px 24px}
@@ -218,6 +220,7 @@ body.memo-off .cd-note{display:none}
 .cd .at-knob input{width:80px;height:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;text-align:right;font-size:15px;font-weight:600;color:var(--ink);background:#fff}
 .cd .at-knob em{font-style:normal;color:var(--mute);font-size:13px}
 /* 부품 — 순서 · 로드맵 */
+.road1{margin:10px 0 0;font-size:13px;color:var(--sub);line-height:1.6}.road1 b{color:var(--ink)}   /* 판 X756 — 1장 차례는 한 줄로(물음이 주인공) */
 .road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:rd}
 .road li{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .road li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#E3C892;font-size:12px;font-weight:700}
@@ -353,28 +356,36 @@ const STEPS = [
 ];
 /* 카드 머리 — 그림 · 갈래 이름(eb). 제목은 결론(숫자가 든 한 문장)이고 아래 VIEW 가 셈 한 곳(APEX_FP)에서 만듭니다 */
 const CARD = {
-  0:{im:'compass', eb:'개요'}, 1:{im:'hourglass', eb:'현실'},
+  0:{im:'compass', eb:'먼저 여쭤보기'}, 1:{im:'hourglass', eb:'현실'},
   2:{im:'money', eb:'진단 1 · 현금흐름'}, 3:{im:'shield', eb:'진단 2 · 재무 지표'}, 4:{im:'umbrella', eb:'진단 3 · 노후 소득'}, 5:{im:'calendar', eb:'진단 4 · 일정'},
-  6:{im:'bank', eb:'처방 1 · 노후 연금'}, 7:{im:'house', eb:'처방 2 · 주택 · 대출'}, 8:{im:'coin', eb:'처방 3 · 목돈 배분'}, 9:{im:'check', eb:'실행 계획'}
+  6:{im:'bank', eb:'처방 1 · 노후 연금'}, 7:{im:'house', eb:'처방 2 · 주택 · 대출'}, 8:{im:'coin', eb:'처방 3 · 목돈 배분'}, 9:{im:'check', eb:'오늘 정리 · 클로징'}
 };
 const GOAL_IM = {retire:'umbrella', emerg:'shield', invest:'seedling', house:'house', kids:'cap', estate:'gift'};
 const SAMPLE = {age:45, rage:60, goal:250, kid:10, income:500, spend:340, loanPay:80, edu:80, emerg:500, debt:15000, loanYrs:null, nps:90, retp:null, pacc:6000};
-const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false };   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X725). 「상담 메모」 로 켭니다 */
+const S = { step:0, v:{}, unk:{}, goals:[], knobs:{}, open:{}, memo:false, ask:{score:null, pick:null} };   /* ask — 1장 준비 점수 · 10장 고른 안(판 X756) */   /* 상담 메모는 꺼 둔 채 시작 — 화면이 가볍게(판 X725). 「상담 메모」 로 켭니다 */
 const $ = id => document.getElementById(id);
 const I3 = (k, cls) => (window.APEX_REPORT_ICONS || {})[k] ? `<img${cls ? ` class="${cls}"` : ''} src="${APEX_REPORT_ICONS[k]}" alt="" aria-hidden="true">` : '';
 
 /* 주소로 받은 값(옛 계산기 · 쉬운 상담이 넘김) — 빈 칸은 「모름」 */
 (function(){ const Q = new URLSearchParams(location.search); Object.keys(FIELDS).forEach(k => { const v = Q.get(k); if (v !== null && v !== '' && isFinite(+v)) S.v[k] = +v; });
   if (Q.get('insPay') && S.v.spend != null) S.v.spend += +Q.get('insPay');   /* 옛 계산기는 보험료를 따로 넘깁니다 — 이 창은 생활비에 넣어 셉니다 */
-  const g = (Q.get('goals') || '').split(',').filter(x => FP.GOALS.some(o => o.k === x)); S.goals = g; })();
+  const g = (Q.get('goals') || '').split(',').filter(x => FP.GOALS.some(o => o.k === x)); S.goals = g;
+  /* 판 X758 — 노후게임에서 고른 준비 점수(1~10) · 그 밖의 값은 버립니다 */
+  const sc = +Q.get('score'); if (Number.isInteger(sc) && sc >= 1 && sc <= 10) S.ask.score = sc; })();
 /* 10장 · 쉬운 상담과 같은 꼴의 고객 숫자 — 모름은 null */
-function ctx(){ const x = {}; Object.keys(FIELDS).forEach(k => x[k] = S.unk[k] || S.v[k] == null ? null : S.v[k]); x.goals = S.goals.join(','); return x; }
+function ctx(){ const x = {}; Object.keys(FIELDS).forEach(k => x[k] = S.unk[k] || S.v[k] == null ? null : S.v[k]); x.goals = S.goals.join(','); x.score = S.ask.score; x.pick = S.ask.pick; return x; }
 
 function fieldHTML(k){ const f = FIELDS[k], v = S.v[k], off = !!S.unk[k];
   return `<div class="f" data-k="${k}"><label for="i_${k}">${f.l}${f.s ? `<small>${f.s}</small>` : ''}</label>
     <div class="fi${off ? ' off' : ''}"><input id="i_${k}" type="number" inputmode="decimal" value="${v == null || off ? '' : v}" ${off ? 'disabled' : ''}><em>${f.u}</em></div>
     <button type="button" class="unk${off ? ' on' : ''}" data-unk="${k}" aria-pressed="${off}">모름</button></div>`; }
-function goalsHTML(){ return `<h4>${I3('target')}마음 쓰이는 것 · 누른 순서가 처방 순서</h4><div class="goals">${FP.GOALS.map(g => { const r = S.goals.indexOf(g.k);
+/* 판 X758 — 노후게임이 상담의 첫 문(사장님 말씀 2026-12-06 「노후게임 이게 주로 되도록」). 게임 답이 주소로 이 창에 돌아옵니다 */
+const NG_URL = '노후게임.html';
+/* 판 X813 — 실행 걸음 끝 「한 장 금융로드맵」: 교육 강의 덱 마지막 장이 같은 주소 이름(age · rage · goal · kid · income · spend · nps · retp)으로 받습니다.
+   모르는 칸은 안 보냅니다(1번 — 그쪽도 「모름」 으로 섭니다) · 서버를 안 거칩니다 */
+const EDU_URL = '재무설계기초_강의.html';
+function roadUrl(){ const q = new URLSearchParams({go:'road'}); ['age', 'rage', 'goal', 'kid', 'income', 'spend', 'nps', 'retp'].forEach(k => { if (S.v[k] != null && !S.unk[k]) q.set(k, S.v[k]); }); return EDU_URL + '?' + q; }
+function goalsHTML(){ return `<a class="ng-go" href="${NG_URL}">${I3('house')}<span><b>노후 월급 짓기 — 고객과 3분 게임으로 시작</b><small>마음 지도 여섯 물음 → 맞는 길 · 재무설계 보고서 → 고른 답 그대로 이 창으로</small></span><em>→</em></a><h4>${I3('target')}마음 쓰이는 것 · 누른 순서가 처방 순서</h4><div class="goals">${FP.GOALS.map(g => { const r = S.goals.indexOf(g.k);
   return `<button type="button" class="goal${r >= 0 ? ' on' : ''}" data-goal="${g.k}"><i>${r + 1}</i>${I3(GOAL_IM[g.k]) || g.ic}<b>${g.t}</b><span>${g.d}</span></button>`; }).join('')}</div>`; }
 
 /* ══ 부품 — 한 벌. 카드마다 같은 부품을 써서 줄이 맞습니다 ══ */
@@ -401,10 +412,9 @@ const COLR = { inc:'var(--pb-navy)', sp:'var(--pb-slate)', lp:'var(--pb-navyF)',
 
 /* ══ 카드 열 장 — 제목은 결론 한 문장, 셈은 APEX_FP 한 곳(10장 · 자세히와 같은 숫자 · 5번) ══ */
 const VIEW = {
-  0: (c) => ({ h:'오늘 재무 점검은 네 단계로 진행합니다', sub:'숫자는 고객님이 말씀하신 것만 씁니다. 모르는 칸은 0이 아니라 「확인 필요」로 남깁니다.',
-    body: `<ol class="road">${[['목표', '무엇이 중요한가 — 목표 순서 정하기'], ['진단', '현금흐름 · 지표 6개 · 노후 · 일정'], ['처방', '노후 연금 · 주택 대출 · 목돈 배분'], ['실행', '고칠 순서와 30일 · 90일 · 1년 계획']].map((r, j) => `<li><span>${j + 1}</span><b>${r[0]}</b><small>${r[1]}</small></li>`).join('')}</ol>` +
-      kpis([{l:'지금 나이', v: c.age != null ? c.age + '세' : '—', e: c.age == null ? '입력 필요' : ''}, {l:'희망 은퇴 나이', v: c.rage != null ? c.rage + '세' : '—', e: c.rage == null ? '입력 필요' : ''},
-            {l:'은퇴 후 월 생활비', v: c.goal != null ? man(c.goal) : '—', e: c.goal == null ? '입력 필요' : '현재 가치'}]) }),
+  /* 판 X756 — 니즈환기. 차례 소개 대신 고객이 자기 입으로 답하는 세 물음(그리기는 APEX_FP.askHTML 한 곳 · 5번). 차례는 한 줄로 */
+  0: (c, I, k, x) => ({ h:'은퇴하고 나면, 어떤 한 달을 보내고 싶으세요?', sub:'세 가지만 여쭤볼게요. 고르신 답으로 뒤의 숫자가 셈해지고, 마지막 장에서 다시 정리해 드려요.',
+    body: FP.askHTML(x) + `<p class="road1">오늘 순서 — ${['목표', '진단', '처방', '실행'].map((t, j) => `<b>${j + 1} ${t}</b>`).join(' → ')} · 숫자는 고객님이 말씀하신 것만, 모르는 칸은 「확인 필요」</p>` }),
   1: (c) => { const f = statsOf(A.body('w', 1, {})), ok = c.age != null && c.rage != null;
     return { h: ok ? `은퇴 후 ${B(c.payYrs + '년', 1)}, 월급 없이 생활해야 합니다` : '노후 준비, 통계로 먼저 봅니다',
       sub: ok ? `${c.age}세부터 ${c.rage}세까지 ${c.workYrs}년 일하고, 그 뒤 ${FP.LIVE_TO}세까지는 모아 둔 돈과 연금으로만 생활합니다(${FP.LIVE_TO}세 가정).` : '지금 나이와 희망 은퇴 나이를 입력하면 고객님 시간표가 함께 나옵니다.',
@@ -463,12 +473,13 @@ const VIEW = {
       body: (L > 0 ? `<div>${stack(parts)}</div>` + legend(parts.map(o => ({t:o.t, l:man(o.v), c:o.c, p:pct(o.v, L)}))) : '') +
         `<div class="ws cd-b">` + (f.st.length ? kpis(f.st.slice(0, 3).map(s => ({l:s.l, v:s.v, c: s.red ? 'r' : ''})), 'sm') : '') +
         table(['상품', '어떤 돈에', '장점', '유의할 점'], FP.VESSELS.map(r => [`<b>${esc(r[0].replace(/^\S+\s/, ''))}</b>`, esc(r[1]), esc(r[2]), esc(r[3])]), []) + '</div>' }; },
-  9: (c, I, k, x) => { const { P, D30, D90, D365 } = FP.plan(x), W = waitCost(x);
-    return { h: P.length ? `가장 먼저, ${B(esc(FP.HOW[P[0].k][0]))}` : '지표 6개가 모두 양호합니다 — 지금 구조를 지킵니다',
-      sub: P.length ? `고칠 곳 ${P.length}가지를 이 순서로 진행합니다. 오늘은 첫 번째 과제와 다음 상담 날짜만 정합니다.` : '한 해에 한 번, 그리고 큰일이 생길 때 다시 점검합니다.',
-      body: (W.some(o => o.on) ? `<div><p class="kh">기다리면 커지는 숫자 — 고객님 숫자로 계산</p>${kpis(W.map(o => ({l:o.l, v:o.v, c: o.on ? 'r' : '', e:o.e})))}</div>` : '') + (P.length ? `<ol class="pri">${P.map((p, j) => `<li><span class="pri-n">${j + 1}</span><div><b>${esc(FP.HOW[p.k][0])}</b><p>${esc(FP.HOW[p.k][1])}</p></div>${chip(p.s)}</li>`).join('')}</ol>` : '') +
-        `<div class="plan3">${[['30일 이내 · 확인', D30], ['90일 이내 · 실행', D90], ['1년 뒤 · 점검', D365]].map(([t, L]) => `<div><h5>${t}</h5><ul>${L.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</div>` +
-        '<div class="cta">오늘 정할 것 — 첫 번째 과제 한 가지와 다음 상담 날짜</div>' }; }
+  /* 판 X756 — 클로징. 통보(「가장 먼저, …」) 대신 고객님이 하신 말 → 「지금 이대로」 와 세 안을 같은 자로 → 다음 걸음 셋(그리기는 APEX_FP.closeHTML 한 곳).
+     기다리면 커지는 숫자 셋 · 고칠 순서는 그 아래 그대로 둡니다 */
+  9: (c, I, k, x) => { const { P } = FP.plan(x), W = waitCost(x), O = FP.closeOpts(c);
+    return { h: O ? '세 가지 중, 마음 편한 쪽을 골라 주세요' : P.length ? `가장 먼저, ${B(esc(FP.HOW[P[0].k][0]))}` : '지표 6개가 모두 양호합니다 — 지금 구조를 지킵니다',
+      sub: O ? `「지금 이대로」 와 같은 자(은퇴 뒤 30일 중 며칠)로 나란히 놓았습니다. 오늘 안 고르셔도 괜찮습니다.` : P.length ? `고칠 곳 ${P.length}가지를 이 순서로 진행합니다. 오늘은 첫 번째 과제와 다음 상담 날짜만 정합니다.` : '한 해에 한 번, 그리고 큰일이 생길 때 다시 점검합니다.',
+      body: FP.closeHTML(x) + (W.some(o => o.on) ? `<div><p class="kh">기다리면 커지는 숫자 — 고객님 숫자로 계산</p>${kpis(W.map(o => ({l:o.l, v:o.v, c: o.on ? 'r' : '', e:o.e})), 'sm')}</div>` : '') +
+        (P.length ? `<p class="kh">고칠 순서</p><ol class="pri">${P.map((p, j) => `<li><span class="pri-n">${j + 1}</span><div><b>${esc(FP.HOW[p.k][0])}</b><p>${esc(FP.HOW[p.k][1])}</p></div>${chip(p.s)}</li>`).join('')}</ol>` : '') }; }
 };
 
 /* ══ 왜 지금 준비해야 할까요 — 카드마다 한 줄(판 X725 · 사장님 말씀 「왜 가입해야되는지 명확하고 직관적이게」).
@@ -482,7 +493,7 @@ function waitCost(x){ const c = FP.calc(x), c5 = FP.calc(x, FP.knobsOf(5, S.knob
     {l:'5년 늦추면 · 매달 덜 받는 돈', on: !!(R && R.pm > 0 && R.late != null), v: R && R.pm > 0 && R.late != null ? man(R.now2 - R.late) : '—', e: R && R.pm > 0 && R.late != null ? '연 2% 예시' : ''},
     {l:'은퇴 후 대출 · 교육비', on: s5 > 0, v: c5.age == null ? '확인 필요' : s5 > 0 ? man(s5) : '없음', e: s5 > 0 ? '연금에서 먼저 나감' : ''}]; }
 const WHY = {
-  0: () => why('숫자를 먼저 보면, 무엇을 왜 해야 하는지 고객님이 직접 판단하실 수 있습니다. 오늘은 상품이 아니라 <b>순서</b>를 정합니다.'),
+  0: () => why('오늘은 상품이 아니라 <b>고객님 답</b>에서 시작합니다 — 고르신 생활비가 목표가 되고, 고르신 걱정 순서가 고칠 순서가 됩니다.'),
   1: c => c.workYrs > 0 ? why(`일하는 <b>${c.workYrs}년</b> 동안 은퇴 후 <b>${c.payYrs}년</b> 치 생활비를 마련해야 합니다 — <b>1년 일해서 ${(c.payYrs / c.workYrs).toFixed(1)}년</b>을 사는 셈입니다.`, `${FP.LIVE_TO}세까지 가정`)
     : why('국민연금은 바닥입니다 — 그 위의 생활비는 퇴직연금 · 개인연금으로 스스로 채워야 합니다.'),
   2: c => c.left == null ? '' : c.left > 0 ? why(`정해 두지 않은 <b>${man(c.left)}</b>은 1년이면 <b>${man(c.left * 12)}</b>${c.workYrs ? `, 은퇴까지 ${c.workYrs}년이면 <b>${man(c.left * 12 * c.workYrs)}</b>` : ''}입니다 — 이 돈의 자리를 정하는 것이 재무설계의 시작입니다.`, '단순 합계 · 이자 · 물가 미반영')
@@ -502,7 +513,7 @@ const WHY = {
       : c.loanOver > 0 ? `지금 대출은 은퇴 후 <b class="r">${c.loanOver}년</b>까지 이어집니다 — 원금을 먼저 줄이면 그 기간의 상환액이 연금에서 빠지지 않습니다.`
       : `월 <b>${man(L.canPay)}</b> 안에서 정하면 금리가 올라도 생활이 버팁니다 — 은행 한도가 아니라 생활 기준으로 정해야 합니다.`); },
   8: c => c.left == null ? '' : why(c.left > 0 ? '한 통장에 섞어 두면 비상금은 투자로, 노후 자금은 생활비로 새어 나갑니다 — <b>쓰는 때</b>에 맞춰 나눠 둬야 각자 제 역할을 합니다.' : '남는 돈이 생기는 순간 자리를 정해 두면, 새어 나가기 전에 쌓입니다.'),
-  9: () => why('세 숫자 모두 <b>시간이 지날수록 커집니다</b> — 오늘은 첫 번째 한 가지와 다음 상담 날짜만 정하면 됩니다.')
+  9: () => why('「기다리면 커지는 숫자」 셋은 <b>시간이 지날수록 커집니다</b> — 오늘은 한 칸을 고르거나, 다음 상담 날짜만 정해도 충분합니다.')
 };
 
 /* 걸음마다 맨 위 한 줄 — 숫자는 APEX_FP 한 곳의 셈 */
@@ -529,7 +540,7 @@ const TOOLS = [['pension', '연금 상품 시뮬레이션', '상품 · 경험생
   ['edufund', '교육자금', '나라 지원금 · 겹치는 해'], ['inherit', '상속 · 증여', '공제 · 납부재원 — 세무 전문가와'], ['total', '종합 재무설계', '한 장 정리 · 고객 365일 저장']];
 function toolsHTML(){ return `<section class="tools-sec"><h3>선배 도구<small>더 깊은 계산은 기존 계산기에서 이어집니다 — 누르면 그 칸이 열립니다</small></h3><div class="tools">${TOOLS.map(t => `<button type="button" data-tool="${t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div></section>`; }
 
-function resHTML(s, i){ return `<div class="say">${I3(s.im)}<span>${sayLine(s.k)}</span></div>` + s.slides.map(cardHTML).join('') + (s.tools ? toolsHTML() : '') +
+function resHTML(s, i){ return `<div class="say">${I3(s.im)}<span>${sayLine(s.k)}</span></div>` + s.slides.map(cardHTML).join('') + (s.tools ? toolsHTML() + `<a class="ng-go" href="${roadUrl()}">${I3('target')}<span><b>한 장 금융로드맵 — 지금 숫자로 고객님 지도 한 장</b><small>일곱 가지 필수자금 · 올해 할 일 셋 · 노후 한 달의 빈칸 → 인쇄 · PDF</small></span><em>→</em></a>` : '') +
   `<div class="next">${i > 0 ? `<button type="button" class="ghost" data-go="${i - 1}">← ${STEPS[i - 1].n}</button>` : ''}${i < STEPS.length - 1 ? `<button type="button" data-go="${i + 1}">다음 · ${STEPS[i + 1].n} →</button>` : `<button type="button" onclick="showOpen()">고객 화면으로 보기</button>`}</div>`; }
 function paint(){
   $('steps').innerHTML = STEPS.map((s, i) => `<button type="button" class="step${i === S.step ? ' on' : ''}${i < S.step ? ' done' : ''}" data-step="${i}">${I3(s.im)}<span><small>${i + 1}단계</small><b>${s.n}</b></span></button>`).join('');
@@ -549,7 +560,7 @@ function manCheck(e){ const k = e.id.slice(2), f = FIELDS[k]; if (!f || !f.man) 
   w.innerHTML = `원으로 적으셨나요? 이 칸은 <b>만원</b> 단위입니다 — <b>${fix.toLocaleString()}</b>만원이 맞다면 고쳐 주세요.<button type="button" data-fix="${k}" data-v="${fix}">${fix.toLocaleString()} 으로 바꾸기</button>`; }
 function go(i){ S.step = Math.max(0, Math.min(STEPS.length - 1, i)); paint(); window.scrollTo(0, 0); }
 function sample(){ S.v = Object.assign({}, SAMPLE); S.unk = {loanYrs:true, retp:true}; S.goals = ['retire', 'house']; document.body.classList.add('is-sample'); paint(); }
-function clearAll(){ if (!confirm('적은 숫자를 모두 지울까요?')) return; S.v = {}; S.unk = {}; S.goals = []; S.knobs = {}; document.body.classList.remove('is-sample'); go(0); }
+function clearAll(){ if (!confirm('적은 숫자를 모두 지울까요?')) return; S.v = {}; S.unk = {}; S.goals = []; S.knobs = {}; S.ask = {score:null, pick:null}; document.body.classList.remove('is-sample'); go(0); }
 /* 상담 메모 — 이 창에서만 켜고 끕니다(저장하지 않음). 고객 화면 · 인쇄에는 늘 안 나옵니다 */
 function memoToggle(){ S.memo = !S.memo; document.body.classList.toggle('memo-off', !S.memo); $('memoBtn').setAttribute('aria-pressed', String(S.memo)); }
 /* 고객 화면으로 보기 — 네 걸음의 카드를 차례로 한 장씩 크게. 입력 칸 · 상담 메모는 안 보입니다.
@@ -577,6 +588,11 @@ document.addEventListener('click', e => {
   const st = e.target.closest('[data-step]'); if (st) return go(+st.dataset.step);
   const g = e.target.closest('[data-go]'); if (g) return go(+g.dataset.go);
   const u = e.target.closest('[data-unk]'); if (u) { const k = u.dataset.unk; S.unk[k] = !S.unk[k]; document.body.classList.remove('is-sample'); paint(); return; }
+  /* 판 X756 — 1장 세 물음 · 10장 네 칸(data-ask · 그리기는 APEX_FP). 생활비 → 목표 칸, 걱정 → 목표 순서, 점수 · 고른 안 → S.ask */
+  const ak = e.target.closest('[data-ask]'); if (ak) { const k = ak.dataset.ask, v = ak.dataset.v;
+    if (k === 'goal') { S.v.goal = +v; delete S.unk.goal; } else if (k === 'goals') { const i = S.goals.indexOf(v); if (i >= 0) S.goals.splice(i, 1); else S.goals.push(v); }
+    else if (k === 'score' || k === 'pick') S.ask[k] = S.ask[k] === +v ? null : +v;
+    paint(); if (SH) showPaint(); return; }
   const gl = e.target.closest('[data-goal]'); if (gl) { const k = gl.dataset.goal, i = S.goals.indexOf(k); if (i >= 0) S.goals.splice(i, 1); else S.goals.push(k); paint(); return; }
   const fx = e.target.closest('[data-fix]'); if (fx) { S.v[fx.dataset.fix] = +fx.dataset.v; paint(); return; }
   const t = e.target.closest('[data-tool]'); if (t) return tool(t.dataset.tool);

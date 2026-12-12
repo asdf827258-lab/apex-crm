@@ -28,7 +28,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [], out = []; pg.on('pageerror', e => errs.push(e.message));
   pg.on('request', q => { if (q.method() !== 'GET') out.push(q.method() + ' ' + q.url()); });
   /* ★ 바깥은 끊는다 — 그림 굽는 html2canvas 만 cdnjs 에서 받는다(check-baterm 과 같음) */
@@ -43,7 +43,11 @@ const head = (t) => console.log('\n' + t);
     d.innerHTML = c.h; document.body.appendChild(d); const txt = d.innerText.replace(/\s+/g, ' '); d.remove(); return { t: c.t, txt: txt, h: c.h }; }));
 
   head('[1] 단추 · 장 수');
-  is(await pg.evaluate(() => !!document.querySelector('.bs-big[onclick="bkOpen()"]')), '④ 보여주기에 「📱 카톡판」 단추');
+  /* 판 X807 — 사장님 말씀 2026-12-09 「카톡판 그림은, 너무 허접해 전체 보험이 어떻게 바뀌는지를 보내줘야지」.
+     ④ 보여주기의 단추 자리는 💬 카톡 정리(app/ba-talk.js · 글 + 한 장 그림)가 받았다. 카톡판(ba-kakao.js)은
+     되돌림용으로 남아 있어 아래는 그것을 직접 열어 그대로 잰다 — 카톡 정리 자체는 check-bacut 이 잰다. */
+  is(await pg.evaluate(() => !!document.querySelector('.bs-big[onclick="btkOpen()"]') && !document.querySelector('.bs-big[onclick="bkOpen()"]')),
+    '④ 보여주기 — 「📱 카톡판」 자리에 「💬 카톡 정리」 단추 (판 X807)');
   let C = await cards();
   const nPol = await pg.evaluate(() => S.before.length + S.after.length);
   is(C.length === 1 + Math.ceil(nPol / 2) + 3, '장 ' + C.length + '개 = 표지 1 + 내 보험 자세히 ' + Math.ceil(nPol / 2) + ' + 셋 — ' + C.map(c => c.t).join(' / '));
@@ -81,7 +85,7 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => { localStorage.clear(); doSample(); bsGo(4); });
 
   head('[5] 그림 · 보내기 판');
-  await pg.click('.bs-big[onclick="bkOpen()"]');
+  await pg.evaluate(() => bkOpen());
   let got = false; try { await pg.waitForFunction(() => window.__BK && window.__BK.length, null, { timeout: 60000 }); got = true; } catch (e) {}
   is(got, '그림을 구웠다' + (got ? '' : ' (html2canvas 를 못 받았으면 인터넷 연결 문제일 수 있음)'));
   if (got) {

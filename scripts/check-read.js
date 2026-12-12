@@ -128,7 +128,10 @@ const BASE_SOLO = {
           자리입니다. .ar-cat.on · .nl-chip.on b · .tp-ask .ai>b · .pa-ic 처럼
           어두운/파란 바탕에 어두운 글씨가 올라앉은 곳을 밝은 글씨로.
    ⚠ <b>0 이 되었으니 바닥도 0 입니다.</b> 이제 한 곳이라도 생기면 빨간불입니다. */
-const BASE_MAIN = { small:0, low:0, tap:2, long:80 };
+/* ★ long 80 → 76 (판 X741) — 제 덮개로 뜨는 화면(DB 통합 CRM 등)이 <b>밑에 남은 앞 화면 글</b>을
+     세던 것을 자에서 뺐습니다(아래 숨은칸). 재어 보니 그렇게 센 곳이 넷이었습니다.
+     앱이 나아진 것이 아니라 자를 고친 것입니다. 바닥은 같이 내립니다 (0-1번 · 줄이면 기준선도). */
+const BASE_MAIN = { small:0, low:0, tap:2, long:76 };
 /* ★ 「제일 긴 문단」 을 <b>화면 전부에서</b> 재면 설정(settings)이 23,221자로
    맨 위에 섭니다 — 거기는 약관·개인정보를 그대로 싣는 자리라 긴 것이 맞습니다.
    그래서 <b>두뇌 하나</b>를 지목해 잽니다. 사장님이 「안 읽힌다」 하신 자리이고,
@@ -250,7 +253,13 @@ function 잣대(){
        ⚠ 이 줄로 수가 내려가는 것은 <b>고쳐서가 아니라 자를 고쳐서</b>입니다.
          둘을 섞어 적지 않습니다 (1번).                                 */
     var 담는칸=/^(textarea|input|select|option|script|style|template|noscript)$/;
-    all.forEach(function(e){
+    /* ★ 판 X741 · <b>재는 칸이 화면에 없으면 문단도 안 셉니다.</b> DB 통합 CRM 처럼 제 덮개로
+       뜨는 화면은 .app 을 감추고(body.crm-mode .app{display:none}) dynPane 에는 <b>바로 앞 화면의
+       글이 그대로</b> 남습니다. 위 글씨·대비 셈은 안 보이는 것을 이미 건너뛰는데 여기만 안 건너뛰어,
+       메뉴 차례를 바꾸자(앞 화면이 달라지자) CRM 의 수가 1 → 2 가 됐습니다 — 앱은 그대로였습니다.
+       ⚠ 이 줄로 수가 내려가는 것은 <b>고쳐서가 아니라 자를 고쳐서</b>입니다 (1번 · 8번). */
+    var 숨은칸=(host!==document&&host.tagName!=='BODY'&&!host.offsetParent);
+    if(!숨은칸)all.forEach(function(e){
       if(e.children.length)return;
       if(담는칸.test(e.tagName.toLowerCase()))return;
       var t=(e.textContent||'').replace(/\s+/g,' ').trim();
@@ -278,7 +287,7 @@ function 잣대(){
 (async()=>{
   await new Promise(r=>srv.listen(PORT,r));
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport:{width:390,height:844}, timezoneId:CLK.TZ });
+  const ctx = await b.newContext({ viewport:{width:390,height:844}, timezoneId:CLK.TZ }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ <b>시계를 박습니다</b> (판 X148 에서 보탬) — 팀 허브·데일리·체크판은
      「오늘」 에 따라 글자 자리가 바뀝니다. 안 박았더니 같은 코드가 한국
      23:13 에는 1462 로 초록, 자정을 넘긴 00:15 에는 1463 으로 빨간불이었습니다
@@ -290,7 +299,7 @@ function 잣대(){
     if(u.indexOf('127.0.0.1:'+PORT)>=0)return rt.continue();
     return rt.fulfill({status:200,contentType:'application/javascript',body:''}); });
   const errs=[];
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   pg.on('pageerror',e=>errs.push(String(e).slice(0,110)));
   await pg.addInitScript(STUB); await pg.addInitScript(잣대);
   await pg.goto('http://127.0.0.1:'+PORT+'/app/index.html#home',{waitUntil:'domcontentloaded',timeout:90000});
@@ -354,7 +363,7 @@ function 잣대(){
   for(const f of Object.keys(BASE_SOLO)){
     const B = BASE_SOLO[f];
     if(!fs.existsSync(path.join(ROOT,f))){ is(false,B.nm+' — 파일이 없습니다 ('+f+')'); continue; }
-    const p2 = await ctx.newPage();
+    const p2 = await ctx.newPage(); await p2.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     p2.on('pageerror',e=>errs.push(B.nm+': '+String(e).slice(0,90)));
     await p2.addInitScript(STUB); await p2.addInitScript(잣대);
     /* 판 X506 — 보장 전·후는 네 걸음으로 나뉘어 한 걸음만 보인다. 자가 ① 칸만 재고 「다 나아졌다」 하지 않게 「한 장으로 다 보기」 로 잰다 */

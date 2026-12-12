@@ -8,9 +8,9 @@
          글자로 쓰는 토큰이 흰 바탕과 회색 바탕 모두 4.5 이상
      [2] 목차 (1440) — 메뉴가 왼쪽 숫자 옆 한 기둥(고정 · 화면 높이) · 칸이 전부 그 기둥 안에 보이고 44px 이상 ·
          본문이 기둥과 안 겹친다 · 지금 칸은 옅은 파랑 바탕 · 바탕 회색(#F2F4F6) · 카드 흰 바탕 둥근 24 · 영어 머리(card-tag) 없음
-     [3] 폰 (390) — 메뉴 접기(tbm-shut)가 목차 모양 규칙에 지지 않는다(★ 처음 만들 때 실제로 졌습니다 — 접어도 열네 줄이 다 펴져 있었음) ·
+     [3] 폰 (390) — 판 X816 부터 메뉴는 접히지 않는다(예전에 접어 둔 기억이 있어도 선다) ·
          펴면 목록이 선다 · 옆으로 넘치지 않는다
-     [4] 빈 계산기 — 메뉴 가림(fin-empty)도 목차 모양 규칙에 지지 않는다 (신입 길 · check-rookie 와 같은 자리)
+     [4] 빈 계산기 — 숫자가 없어도 메뉴(목차)가 선다 (판 X815 · 사장님 말씀 2026-12-10 「어디에 있는지 하나도 안보이잖아」 · check-finmenu 와 같은 자리)
      [5] 📽 내 발표 자료 (판 X727 · 「그 안에 내가 만든 발표덱은!?」) — 원본 트랙 덱이 목차 맨 위에 칸으로 다 서고(이름은 APEX_TRACK 한 곳) ·
          누르면 그 덱이 오늘 숫자 · 발표 모드로 열린다 · 네 단계 묶음은 그대로 넷
      [6] 📊 종합 대시보드 (판 X728 · 「대쉬보드도 조금더 보기쉽게」) — 읽는 차례 숫자 넷 → 3대 점검 → 돈의 흐름 → 도넛 ·
@@ -84,7 +84,9 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   p = await open({ width: 390, height: 844 }, true, () => { try { localStorage.setItem('apex_fin_tbm_v1', '1'); } catch (e) {} });
   const ph = await p.evaluate(() => ({ shut: document.body.classList.contains('tbm-shut'),
     g: getComputedStyle(document.querySelector('.top-tab-grid')).display, sw: document.documentElement.scrollWidth }));
-  is(ph.shut && ph.g === 'none', `접힌 메뉴는 정말 접힌다 — tbm-shut ${ph.shut} · display ${ph.g}`);
+  /* 판 X816 — 예전엔 「접힌 메뉴는 정말 접힌다」 를 쟀습니다. 사장님 말씀(2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록」
+     부터는 <b>예전에 접어 두신 폰(apex_fin_tbm_v1=1)에서도</b> 메뉴가 서야 합니다 — 접어 둔 기억이 메뉴를 감추면 안 됩니다 */
+  is(!ph.shut && ph.g !== 'none', `예전에 접어 두신 폰에서도 메뉴가 선다(판 X816) — tbm-shut ${ph.shut} · display ${ph.g}`);
   is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
   await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
   const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
@@ -95,7 +97,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   console.log('[4] 빈 계산기');
   p = await open({ width: 1440, height: 900 }, false);
   const em = await p.evaluate(() => ({ e: document.body.classList.contains('fin-empty'), g: getComputedStyle(document.querySelector('.top-tab-grid')).display }));
-  is(!em.e || em.g === 'none', `숫자가 없으면 메뉴를 가린다(신입 길) — fin-empty ${em.e} · display ${em.g}`);
+  is(em.e && em.g !== 'none', `숫자가 없어도 메뉴가 선다(판 X815) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
   console.log('[5] 📽 내 발표 자료 (판 X727 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');

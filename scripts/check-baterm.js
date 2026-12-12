@@ -30,7 +30,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1440, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* ★ 바깥은 끊습니다(check-netblock) — 사장님 Supabase 를 부르지 않게. 그림 굽는 html2canvas 만 cdnjs 에서 받습니다:
      이 자가 재는 것이 바로 그 굽기라 막으면 아무것도 못 잽니다. 웹 글꼴도 막습니다 — CI 처럼 다른 글꼴로 넘침을 잽니다. */
   await pg.route('**://**', r => {
@@ -101,7 +101,9 @@ const head = (t) => console.log('\n' + t);
   is(F.before === 'frf', '풀이는 쪽 맨 아래(쪽 번호 줄 바로 위)');
 
   head('[6] 💬 요약 한 장 그림');
-  is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑에 「요약 한 장 이미지」 단추');
+  /* 판 X807 — 사장님 말씀 2026-12-09 「카톡판 그림은, 너무 허접해 … 카톡 한장 → 카톡 정리」. 단추 자리는
+     💬 카톡 정리(btkOpen · app/ba-talk.js)가 받았다. 요약 한 장 그림(frImage)은 되돌림용으로 남아 아래에서 그대로 굽는다. */
+  is(await pg.evaluate(() => !!document.querySelector('.showctl [onclick="btkOpen()"]') && !document.querySelector('.showctl [onclick="frImage()"]')),'보여주기 화면 밑 — 「요약 한 장 이미지」 자리에 「💬 카톡 정리」 단추 (판 X807)');
   /* ⚠ 전에는 <b>「⋯ 더보기」 뚜껑 안</b>에 있나를 봤습니다. 판 X712 에서 사장님 말씀
      「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을 없앴으므로</b> 이제 그 상자가
      없습니다. 지킬 것은 「위에서도 그 단추에 닿을 수 있나」 이므로, 이제 <b>뚜껑 없이
@@ -113,12 +115,12 @@ const head = (t) => console.log('\n' + t);
        만들기로 돌려 놓고 재고, 재고 나서 <b>보여주기로 되돌려</b> 둡니다 (8번). */
   is(await pg.evaluate(async () => {
     const was = S.mode; go('edit'); await new Promise((r) => setTimeout(r, 350));
-    const b = [].slice.call(document.querySelectorAll('[onclick*="frImage"]'))
+    const b = [].slice.call(document.querySelectorAll('[onclick*="btkOpen"]'))
       .filter((x) => !x.closest('.showctl'))[0];
     const ok = !!(b && b.offsetParent && !b.closest('.moreBox'));
     if (was === 'show') { go('show'); await new Promise((r) => setTimeout(r, 350)); }
     return ok;
-  }), '만들기 화면 「📤 내보내기」 묶음에도 <b>뚜껑 없이</b> 단추가 선다');
+  }), '만들기 화면에도 <b>뚜껑 없이</b> 💬 카톡 정리 단추가 선다');
   await pg.evaluate(() => frImage());
   let got = false;
   try { await pg.waitForSelector('#frImgBox img', { timeout: 30000 }); got = true; } catch (e) {}

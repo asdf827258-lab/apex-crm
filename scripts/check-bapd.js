@@ -9,6 +9,7 @@
  *  ★  고객 이름은 AI 주문에 안 들어가고 {고객} 자리표로 가나 (3번)
  *  ★  AI 가 쓴 <script> 같은 태그는 글자로만 서나
  *  ★  index.html — AI 보장분석이 목록에서 숨고 이름이 바뀌었나 · 세 칸 띠가 붙나 · 스크립트 한 줄
+ *  ★★ [10] 판 X787 — 🧠 두뇌(팩트파인딩 → 상담 방향) · 📄 요약 · 💬 카톡 세 칸만 · 걷은 칸은 TAB_MOVED 로
  *  ⚠ 되돌림: 앱 합계를 AI 합계로 바꾸거나, 감사(audit)를 비우면 운다 — 아래 [되돌림] 이 직접 해 봅니다.
  */
 const fs = require('fs'), vm = require('vm'), path = require('path');
@@ -75,12 +76,12 @@ console.log('\n[5] 본체 — AI 보장분석이 전&후 만들기 안으로');
 is(/\{id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「전&후 만들기 · AI 리포트」 다 (지운 게 아니다 · 6번)');
 is(/\{id:'bapd',[^}]*hide:true/.test(IDX), '제안서 설명자료 칸이 있다 (찾기·주소로 열린다)');
 is(IDX.indexOf("title:'AI 보장분석'") < 0 && IDX.indexOf("'bojang','📑','AI 보장분석'") < 0, '메뉴·칩에 「AI 보장분석」 이름표가 안 남았다');
-is(/onclick="bapdSw\('bojang'\)"/.test(IDX) && /onclick="bapdSw\('bapd'\)"/.test(IDX), '전·후 만들기 떠 있는 띠에 📑 · 🧠 두 칸이 있다');
+is(/onclick="bapdSw\('bapd:brain'\)"/.test(IDX) && /onclick="bapdSw\('bapd:sum'\)"/.test(IDX) && /onclick="bapdSw\('bapd:kakao'\)"/.test(IDX) && !/bapdSw\('bojang'\)/.test(IDX), '전·후 만들기 떠 있는 띠에 🧠 · 📄 · 💬 세 칸이 있다 (판 X787 — 📑 AI 리포트는 걷음)');
 is(/if\(typeof e\.html==='function'\)return e\.html\(\);/.test(IDX), '머리띠 표(TAB_ELSEWHERE)가 세 칸 띠를 그릴 수 있다');
 is((IDX.match(/<script src="ba-pd\.js"><\/script>/g) || []).length === 1, 'ba-pd.js 는 한 줄로 한 번만 싣는다');
-is(C.CUSTOM.length === 1 && C.CUSTOM[0].tab === 'bapd' && typeof C.TAB_ELSEWHERE.bojang.html === 'function', '화면 등록은 CUSTOM 한 줄 · 머리띠는 bapd·bojang 둘');
-const sw = C.TAB_ELSEWHERE.bojang.html();
-is(/🔀 전·후 만들기/.test(sw) && /📑 AI 리포트/.test(sw) && /🧠 제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>📑/.test(sw), 'AI 리포트 화면 머리에 세 칸 띠가 서고 📑 가 눌려 있다');
+is(C.CUSTOM.length === 1 && C.CUSTOM[0].tab === 'bapd' && typeof C.TAB_ELSEWHERE.bapd.html === 'function' && !C.TAB_ELSEWHERE.bojang, '화면 등록은 CUSTOM 한 줄 · 머리띠는 bapd 하나 (판 X787 — bojang 은 TAB_MOVED 로)');
+const sw = C.TAB_ELSEWHERE.bapd.html();
+is(/🔀 전·후 만들기/.test(sw) && /🧠 윤시현의 두뇌/.test(sw) && /📄 AI 제안서 요약/.test(sw) && /💬 카카오톡용 요약/.test(sw) && !/📑 AI 리포트|제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>🧠/.test(sw), '머리 띠 = 🔀 · 🧠 · 📄 · 💬 네 칸 · 처음은 🧠 두뇌에 불 (판 X787)');
 
 console.log('\n[되돌림] 일부러 망가뜨리면 우나');
 {
@@ -101,8 +102,8 @@ console.log('\n[되돌림] 일부러 망가뜨리면 우나');
 console.log('\n[6] 전·후 만들기 <b>안에</b> 연다 (판 X556 · 사장님 말씀 2026-11-25 「보장분석 전후 만들기 클릭하면 그 안에 배치해줘」)');
 {
   const BA = fs.readFileSync(path.join(ROOT, 'app/ba.html'), 'utf8');
-  is(/id="tabAiRep" onclick="baParentSub\('bojang'\)"/.test(BA) && /id="tabPd" onclick="baParentSub\('bapd'\)"/.test(BA),
-     '전·후 만들기 위 띠에 📑 AI 리포트 · 🧠 제안서 설명자료 두 칸이 선다');
+  is(/id="tabDir" onclick="baParentSub\('bapd:brain'\)"/.test(BA) && /id="tabPd" onclick="baParentSub\('bapd:sum'\)"/.test(BA) && /id="tabKk" onclick="baParentSub\('bapd:kakao'\)"/.test(BA) && !/tabAiRep/.test(BA),
+     '전·후 만들기 위 띠에 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 세 칸이 선다 (판 X787)');
   is(/function baTabsPaint\(\)/.test(BA) && /baTabsPaint\(\);/.test(BA) && !/getElementById\('tabEdit'\)\.className=/.test(BA),
      '위 띠 불 켜기는 baTabsPaint 한 곳 — 두 칸이 열리면 만들기·보여주기·요청서는 꺼진다 (5번)');
   is(/if\(window\.BA_SUB\)\{window\.BA_SUB='';[\s\S]{0,120}parent\.baSubClose\(1\)/.test(BA),
@@ -110,7 +111,7 @@ console.log('\n[6] 전·후 만들기 <b>안에</b> 연다 (판 X556 · 사장�
   is(/<div id="baSub" class="ba-sub"/.test(IDX) && /#baScreen \.ba-sub\.on\{display:block\}/.test(IDX),
      '본체 껍데기(#baScreen) 안에 두 칸이 열릴 자리(#baSub)가 있다');
   is(/if\(typeof baSubClose==='function'\)baSubClose\(\);/.test(IDX), '← 워크스페이스 로 나가면 안에서 연 것도 닫힌다');
-  is(/\['tabAiRep','tabPd'\]\.forEach\(function\(id\)\{var b=document\.getElementById\(id\);if\(b\)b\.style\.display=\(S\.mode==='show'&&!sub\)\?'none':'';\}\);/.test(BA),
+  is(/\['tabDir','tabPd','tabKk'\]\.forEach\(function\(id\)\{var b=document\.getElementById\(id\);if\(b\)b\.style\.display=\(S\.mode==='show'&&!sub\)\?'none':'';\}\);/.test(BA),
      '👤 고객에게 보여주기에서는 두 칸을 숨긴다 — 발표 무대 크기를 안 줄인다 (check-bafix12)');
   const OPEN = "if (baOn()) { if (id === 'frmake') window.baSubClose(); else window.baSubOpen(id); return; }";
   is(SRC.indexOf(OPEN) >= 0 && /window\.baSubOpen = function/.test(SRC),
@@ -208,6 +209,69 @@ console.log('\n[9] 📋 제안서 담보를 원문 그대로 떠서 대 본다 (
   const bad7 = SRC.replace('    exAudit(plan, F);\n', '\n');
   const R7 = boot(bad7).bapdT; R7.S.parts = Q.S.parts; R7.S.kakao = Q.S.kakao; R7.S.flags = [];
   is(bad7 !== SRC && !R7.audit({ slides: [] }).some(f => /^ex/.test(f.k)), '⑦ 원문 대조를 감사에서 빼면 [9] 이 운다');
+}
+
+console.log('\n[10] 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 — 세 칸만 (판 X787 · 사장님 말씀 2026-12-08 「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」)');
+{
+  /* 되돌림 — 두뇌가 전·후 만들기 칸을 안 읽거나 · 규칙 방향을 빼거나 · 걷은 칸이 메뉴에 다시 서거나 · 옛 이름이 새 자리로 안 가면 웁니다 */
+  const K = boot(SRC), Q = K.bapdT;
+  /* 가짜 전·후 만들기 창 — 고객 자료 없음, 숫자는 만원 */
+  const W = { S: { who: { age: '45', sex: '남', retire: '60', incMan: '400', expMan: '250' }, fam: [{ rel: '자녀', age: '10' }], before: [1, 2, 3], after: [] },
+    premCalc: () => ({ monB: 52, monA: 40, noPremB: 0 }), tally: () => ({ cancel: 0 }),
+    fitCalc: () => ({ capLo: 32, capHi: 48, free: 150, have: { sil: true }, rows: [
+      { t: '암', rate: 30, grade: { g: 'D', t: '많이 빕니다' }, gap: 2000 }, { t: '간병 · 요양', rate: 0, grade: { g: 'F', t: '아예 없습니다' }, gap: 3000 },
+      { t: '사망', rate: 120, grade: { g: 'A', t: '넉넉합니다' }, gap: 0 }, { t: '뇌', rate: null, grade: { g: '—' } }] }),
+    won: v => v == null ? '—' : v + '만원', fee: v => v == null ? '—' : Math.round(v * 10000).toLocaleString() + '원' };
+  const o = Q.ffRead(W);
+  is(o.ok && o.age === 45 && o.inc === 400 && o.nB === 3 && o.monB === 52 && o.rows.length === 3 && o.fam[0].age === 10, '팩트파인딩은 전·후 만들기 「고객 · 가족」 · 지금 보험 · 자동 보장분석에서 <b>읽기만</b> 한다(두 번 안 적음) · 셈 안 한 줄(뇌)은 뺀다');
+  const ff0 = { worry: [], health: [], sit: [], budget: '', note: '' };
+  const r1 = Q.dirRules(o, ff0, ['보험료가 부담돼요'], 0);
+  is(r1.type === '재배치형' && /520,000원/.test(r1.anchor) && /간병 · 요양/.test(r1.line) && /사망/.test(r1.line), '보험료가 적정 범위(48만) 위 + 「보험료가 부담돼요」 → 재배치형 · 출발 금액 = 지금 보험료 · 넉넉한 곳(사망) ↔ 가장 빈 곳(간병) — ' + r1.line);
+  is(r1.chain.some(x => /은퇴\(60세\)까지 15년/.test(x)) && r1.chain.some(x => /막내 10세/.test(x)) && r1.chain.some(x => /적정 범위\(월 32만원 ~ 48만원\)/.test(x)), '니즈 고리 — 사실 · 대비 · 시간(은퇴 · 막내) · 열쇠를 <b>넣은 숫자 · 앱이 셈한 숫자</b>로만');
+  is(r1.qs.length === 3 && r1.qs.every(q => /\?/.test(q)) && r1.cautions.some(c => /단정하지 않기/.test(c)), '처음 물을 말 셋(질문으로 끝) · 「보험료가 줄어든다」 고 단정하지 않기');
+  is(Q.dirRules(o, { worry: [], health: ['치료 중 · 약 먹는 중'], sit: [] }, [], 0).type === '문턱비교형' && Q.dirRules(o, ff0, [], 3).type === '고르기형' &&
+     Q.dirRules(Object.assign({}, o, { monB: 40 }), { worry: ['노후 · 연금'], health: [], sit: [] }, [], 0).type === '현금흐름형' &&
+     Q.dirRules(o, { worry: ['노후 · 연금'], health: [], sit: [] }, [], 0).type === '재배치형', '건강 → 문턱비교형 · 제안서 셋 → 고르기형 · 노후 걱정 → 현금흐름형(보험료가 적정 범위 위면 재배치가 먼저)');
+  const sk = Q.dirRules(o, { worry: [], health: ['5년 안 수술 · 입원'], sit: [] }, [], 0);
+  is(sk.cautions.some(c => /고지를 피하게 돕는 말은 하지 않습니다/.test(c)), '병력이 있으면 「고지를 피하게 돕지 않는다」 를 조심할 것에');
+  const r0 = Q.dirRules({ ok: false, rows: [], fam: [], nB: 0 }, ff0, [], 0);
+  is(r0.type === '공백발견형' && /얼마 내세요/.test(r0.anchor) && r0.miss.length && /\d/.test(r0.line) === false, '아무것도 없으면 숫자를 지어내지 않고 「지금 매달 보험에 얼마 내세요?」 부터 — ' + r0.anchor);
+  Q.S.ff.worry = ['간병 · 요양']; Q.S.ff.note = '맞벌이';
+  const ft = Q.ffText(o);
+  is(/45세 남/.test(ft) && /지금 보험: 3건/.test(ft) && /간병 · 요양 F/.test(ft) && /걱정 · 돈 계획[^\n]*간병 · 요양/.test(ft) && !/홍길동/.test(ft), 'AI · 요약 · 카톡에 같이 가는 팩트 — 이름은 없다(3번)');
+  /* 세 화면 · 띠 */
+  Q.S.view = 'brain'; const pb = Q.page();
+  /* 판 X827 — 「선택없이 이 고객의 상황과 보험을 풀어줘야지」: 칩 · 「방향 잡기」 단추 대신 한 장에 읽어 둔다 (이 화면의 자는 check-bacut [8]) */
+  is(/이 고객을 읽었습니다/.test(pb) && /이 고객은/.test(pb) && /아직 모르는 것/.test(pb) && /고객이 직접 한 말/.test(pb) && !/bapdChip\('(job|worry|health|sit)'/.test(pb) && !/bapdGo/.test(pb), '🧠 두뇌 — 고를 것 없이 읽은 팩트 · 모르는 것은 묻기 · 고객이 한 말은 적어 두는 칸');
+  Q.S.dirR = r1; Q.S.dirA = null;
+  const pd = Q.dirOut();
+  is(/재배치형/.test(pd) && /처음 물을 말/.test(pd) && /bapdSw\('bapd:sum'\)/.test(pd) && /bapdSw\('bapd:kakao'\)/.test(pd), '방향 카드 → 📄 제안서 요약 · 💬 카톡으로 바로 넘어가는 단추');
+  Q.S.view = 'sum'; const ps = Q.page();
+  is(/📄 AI 제안서 요약 만들기/.test(ps) && /bapd-dirbox">🧭 <b>재배치형/.test(ps) && !/👂 고객이 한 말 · 질문/.test(ps), '📄 요약 — 머리에 두뇌가 잡은 방향 한 줄 · 고객이 한 말 칩은 두뇌 한 곳에만(두 벌 아님)');
+  Q.S.view = 'kakao'; const pk = Q.page();
+  is(/💬 카카오톡용 요약 만들기/.test(pk) && /bapdFile_pr/.test(pk) && /bapdName/.test(pk), '💬 카톡 — 설명자료 없이도 제안서만 넣고 따로 만든다');
+  is(/if \(S\.kbusy\) return;/.test(SRC) && /var ready = S\.userBase \? Promise\.resolve\(S\.userBase\) : prep\(say\);/.test(SRC), '카톡은 읽어 둔 주문이 없으면 제안서를 먼저 읽는다(prep 한 곳 — 요약과 같은 길)');
+  is(/\[팩트파인딩 — 윤시현의 두뇌\]/.test(SRC) && /\[상담 방향 카드 — 윤시현의 두뇌 · 이 방향을 따른다\]/.test(SRC), '요약 · 카톡 주문에 팩트와 두뇌 방향이 같이 간다');
+  is(Q.view('bapd:kakao') === 'bapd' && Q.S.view === 'kakao' && Q.view('bojang') === 'bapd' && Q.S.view === 'brain', "'bapd:…' 는 그 칸으로 · 예전 'bojang'(AI 리포트)은 🧠 두뇌로");
+  /* 걷은 칸 */
+  const MV = K.TAB_MOVED || {};
+  is(MV.ai_prop === 'bapd:sum' && MV.katalk === 'bapd:kakao' && MV.bojang === 'bapd:brain' && ['onecmp', 'treatpay', 'wallets'].every(k => MV[k] === 'frmake'), '옛 이름 → 새 자리 표는 TAB_MOVED 한 곳 — AI 제안서 생성 → 📄 · 제안서 카톡설명 → 💬 · AI 리포트 → 🧠 · 나머지 셋 → 전·후 만들기');
+  is(['onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets', 'bojang'].every(id => new RegExp("\\{id:'" + id + "',[^}]*hide:true").test(IDX)) && /\{id:'compare',icon:'📊',title:'제안서 비교',cnt:'',ak:/.test(IDX) && /\{id:'interpret',icon:'🧠',title:'보험 해석',cnt:'',ak:/.test(IDX),
+     '메뉴에서 여섯 칸을 걷었다(hide) · 남기기로 하신 제안서 비교 · 보험 해석은 그대로');
+  /* go() 머리는 한 줄(goMoved) — check-stay 는 주소 적는 줄이 go() 앞 3,000글자 안에 있어야 해서 풀어 쓰지 않습니다 */
+  is(/function go\(tab\)\{\s*tab=goMoved\(tab\);if\(tab===0\)return;/.test(IDX) && /function goMoved\(tab\)\{\s*var mv=\/\^bapd\(:\|\$\)\/\.test\(String\(tab\)\)\?String\(tab\):\(\(typeof TAB_MOVED==='object'&&TAB_MOVED\)\?TAB_MOVED\[tab\]:''\);\s*if\(!mv\|\|go\._mv\)return tab;/.test(IDX) && /go\._mv=1;\s*try\{go\('frmake'\);if\(typeof osTabAllowed!=='function'\|\|osTabAllowed\('frmake'\)\)baSubOpen\(mv\);\}/.test(IDX),
+     'go() 맨 앞 — 옛 이름은 새 자리로 · 🧠 📄 💬 는 전·후 만들기를 연 뒤 그 안에(go._mv 로 돌고 돌지 않게 · 잠긴 분에겐 안 엶)');
+  is(/onclick="factToBrain\(\)">🧠 두뇌로 상담 방향<\/button>/.test(IDX) && !/onclick="factAnalyze\(\)">🎯 AI 니즈분석/.test(IDX) && /bapdFromFact\(factReadForm\(\)\)/.test(IDX), '상담카드의 「AI 니즈분석」 은 두뇌와 같은 일 → 「🧠 두뇌로 상담 방향」 (그 카드를 들고 감)');
+  is(/function renderConsult\(\)\{\n? return '<div class="card"[^\n]*\n?[^\n]*팩트파인딩 → 상담 방향은 이제 한 곳/.test(IDX.replace(/\r/g, '')), '예전 「고객 컨설팅 · 팩트파인딩」 칸은 두뇌로 가는 안내 한 장');
+  Q.S.ff.cardTxt = ''; Q.S.ff.worry = [];
+  K.FACT_FIELDS = [{ id: 'name', l: '고객명' }, { id: 'contact', l: '연락처' }, { id: 'budget', l: '월 납입 가능 예산' }, { id: 'health', l: '건강상태·가족력' }];
+  Q.fromCard({ name: '홍길동', contact: '010-0000-0000', budget: '40~60만원', health: '고혈압약', cats: ['pension', 'child'] });
+  is(!/홍길동|010-0000/.test(Q.S.ff.cardTxt) && /고혈압약/.test(Q.S.ff.cardTxt) && Q.S.ff.worry.join() === '노후 · 연금,자녀 교육' && Q.S.ff.budget === '40', '상담카드를 들고 오면 이름 · 연락처는 빼고 · 관심 분야 → 걱정 칩 · 예산 → 더 낼 수 있는 돈');
+  /* 되돌림 */
+  const bad8 = SRC.replace("if (o.nB && (sw || over || burden)) { type = '재배치형';", "if (false) { type = '재배치형';");
+  is(bad8 !== SRC && boot(bad8).bapdT.dirRules(o, ff0, ['보험료가 부담돼요'], 0).type !== '재배치형', '⑧ 규칙 방향(재배치형)을 빼면 [10] 이 운다');
+  const bad9 = SRC.replace("o.inc = ffNum(who.incMan);", "o.inc = null;");
+  is(bad9 !== SRC && boot(bad9).bapdT.ffRead(W).inc === null, '⑨ 전·후 만들기에서 안 읽으면 [10] 이 운다');
 }
 
 if (fail) { console.log('\n제안서 설명자료 점검 실패 ' + fail + '개'); process.exit(1); }

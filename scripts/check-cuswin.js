@@ -171,10 +171,10 @@ const SEED = () => {
 
   console.log('\n[5] 어디서 누르든 <b>cusGo 하나</b> — 누르던 자리로 돌아간다');
   const R5 = await p.evaluate(() => ({
-    tab: currentTab(), from: CUS_WIN.from, win: !!document.getElementById('cusWin'),
+    tab: currentTab(), from: CUS_WIN.from, win: !!document.getElementById('cusWin'), over: !!document.querySelector('#cusOver.on #cusWin'),
     back: (document.querySelector('.osc-detail-back') || {}).innerText || ''
   }));
-  is(R5.tab === 'clients' && R5.win, '  홈에서 열면 고객 창이 선다');
+  is(R5.tab === 'home' && R5.win && R5.over, '  홈에서 열면 고객 창이 선다 — 판 X814 부터 홈을 안 떠나고 그 위(#cusOver)에');
   is(R5.from === 'home' && /돌아가기/.test(R5.back), '  「← 돌아가기」 — 누르던 자리(home)를 안다');
   is(/cusGo\(\{cli:id\}\)/.test(body(SRC, 'function osOpenClient(')), '  명단의 osOpenClient 도 cusGo 를 부른다');
   const R5b = await p.evaluate(() => { osBackToList(); return currentTab(); });
@@ -233,11 +233,16 @@ const SEED = () => {
     const real = window.cshOpen; window.cshOpen = function (a, b) { csh = (a || '') + '|' + (b || ''); };
     go('home'); cusGo({ db: 'd1' }); const a = OSC.current ? OSC.current.id : null;
     go('home'); OSC.current = null; cusGo({ db: 'd2' }); const b2 = OSC.current ? OSC.current.id : null;
+    const v2 = OSC.view + ':' + (CUS_WIN.db || '');
+    go('home'); OSC.current = null; cusGo({ db: 'zz' });
     window.cshOpen = real;
-    return { a: a, b: b2, csh: csh };
+    return { a: a, b: b2, csh: csh, v2: v2 };
   });
   is(R7.a === 'c1', '  d1 → c1 (잇는 칸) — ' + R7.a);
-  is(R7.b === null && R7.csh === '|d2', '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 빠른 창 — ' + R7.csh);
+  /* 🪪 판 X743 — 안 이어진 분은 빠른 창 대신 <b>같은 고객 창</b>(「CRM 에만 있는 분」)이 섭니다. 지키는 것은 그대로 —
+     이름이 같다고 남(c2)을 열지 않는다. 앱이 모르는 줄(zz)만 예전 빠른 창(cshOpen)입니다. 자세히는 check-onewin. */
+  is(R7.b === null && R7.v2 === 'dbwin:d2' && R7.csh === '|zz',
+     '  안 이어진 d2 는 이름 같은 c2 를 <b>안 열고</b> 「CRM 에만 있는 분」 고객 창 · 모르는 줄만 빠른 창 — ' + R7.v2 + ' / ' + R7.csh);
   const R7b = await p.evaluate(() => new Promise(res => { go('home'); cusGo({ cli: 'c7' });
     setTimeout(() => res(OSC.current ? OSC.current.id : null), 600); }));
   is(R7b === 'c7', '  명단에 아직 없는 분은 <b>그 한 줄만</b> 받아 연다 — ' + R7b);
@@ -251,7 +256,9 @@ const SEED = () => {
   console.log('\n[8-1] 내려가도 <b>이름 줄이 앱 머리띠 뒤로 안 숨는다</b>');
   /* 찍어 보고 알았습니다 — 머리를 top:0 에 붙였더니 내려갈 때 이름 줄이 topnav(폰 86px)
      뒤로 숨고 탭 띠만 보였습니다. 머리는 topnav 바로 밑에 붙어야 합니다 (cusHeadFit). */
-  await p.evaluate(() => { go('home'); cusGo({ cli: 'c1' }); });
+  for (const how of ['home', 'clients']) {
+  /* 판 X814 — 홈에서 연 창은 오늘 위 덮개(#cusOverBox)가 굴리는 칸이라 머리는 그 칸 맨 위 · 명단에서 연 창은 예전처럼 머리띠 밑 */
+  await p.evaluate(h => { go(h); if (h === 'clients') OSC.view = 'list'; cusGo({ cli: 'c1' }); }, how);
   await p.waitForTimeout(800);
   /* ★ <b>실제로 굴리는 칸</b>을 굴립니다 — 폰에서는 main 입니다. 처음에 창(window)을
      굴려 재다가 머리를 86px 더 내려 붙이는 잘못을 놓쳤습니다(맨 위에 빈 틈). */
@@ -264,13 +271,15 @@ const SEED = () => {
     const o = { gap0: bt() - Math.round(back.getBoundingClientRect().bottom) };
     if (sc) sc.scrollTop = 900; else window.scrollTo(0, 900);
     await new Promise(r => setTimeout(r, 300));
-    o.y = sc ? sc.scrollTop : window.scrollY; o.nb = nb(); o.bt = bt(); o.who = sc ? (sc.tagName + (sc.id ? '#' + sc.id : '')) : 'window';
+    o.y = sc ? sc.scrollTop : window.scrollY; o.nb = sc && sc.id === 'cusOverBox' ? Math.round(sc.getBoundingClientRect().top) : nb(); o.bt = bt(); o.who = sc ? (sc.tagName + (sc.id ? '#' + sc.id : '')) : 'window';
     if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0);
     return o;
   });
-  is(R81.gap0 >= 0 && R81.gap0 <= 20, '  맨 위에서는 「← 돌아가기」 바로 밑이다 — 틈 ' + R81.gap0 + 'px');
+  if (how === 'home') is(R81.gap0 >= 0 && R81.gap0 <= 20, '  맨 위에서는 「← 돌아가기」 바로 밑이다 — 틈 ' + R81.gap0 + 'px');
   is(R81.y > 0 && Math.abs(R81.bt - R81.nb) <= 1,
-     '  ' + R81.who + ' 를 ' + R81.y + 'px 내린 뒤 이름 줄 위 ' + R81.bt + 'px = 머리띠 아래 ' + R81.nb + 'px (숨지도 · 뜨지도 않음)');
+     '  [' + how + '] ' + R81.who + ' 를 ' + R81.y + 'px 내린 뒤 이름 줄 위 ' + R81.bt + 'px = ' + (R81.who.indexOf('cusOverBox') >= 0 ? '덮개 맨 위 ' : '머리띠 아래 ') + R81.nb + 'px (숨지도 · 뜨지도 않음)');
+  await p.evaluate(() => { if (CUS_OVER.on) cusOverClose(); else osBackToList(); });
+  }
 
   console.log('\n[10] ✂️ <b>겹친 칸을 걷었나</b> (사장님 말씀 2026-10-23 「고객창에서 중복된 부분 줄이고 자간·높낮이 최소화로」)');
   await p.evaluate(() => { go('home'); cusGo({ cli: 'c1' }); });
