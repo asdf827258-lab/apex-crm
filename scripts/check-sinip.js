@@ -19,6 +19,8 @@
      [11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)   [12] AP 손글씨 (판 X841)   [13] 수기 A4 (판 X850)
      [14] 📒 노션 원본 펼침 — 44과제 자리 · 덩이마다 노션 원문 주소 · 전화·메일·실명 없음 · 비과세엔 「요건 충족 시」 ·
           노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
+     [15] 📚 본부 교육자료 펼침 — 덩이마다 문서·쪽 · 실명·지점 이름 없음 · 비과세엔 「요건 충족 시」 · 과제 24 맨 앞 5세대 실손 ·
+          교육자료 있는 과제는 자료 목록에서 그 쪽으로 · 폰 390px (판 X851)
    ═════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -316,6 +318,34 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
       is(noneOk, '노션에 없는 과제는 「찾지 못했습니다」 로 비워 둔다(지어 넣지 않음)');
       is(sw <= 390, '폰(390px)에서 44장 어디도 가로로 안 넘친다 ← ' + sw + 'px');
       is(!nErr.length, '노션 펼침 오류 없음 ' + nErr.join(' | '));
+    }
+    console.log('\n[15] 📚 본부 교육자료 펼침 — 과제마다 문서 · 쪽을 붙여 원문 그대로 · 5세대 실손 (판 X851)');
+    /* 사장님 말씀 2026-12-12 「실손의료비 5세대가 빠져있어 이거 참조하고, 자료를 넣을게 많아 더 넣을게」 · 「마지막 자료 넣었어」 */
+    {
+      const eb = {}; vm.createContext(eb); vm.runInContext(rd('app/sinip-edu.js'), eb);
+      const E = vm.runInContext('SN_EDU', eb), MAT = vm.runInContext('SN_MAT', box), ek = Object.keys(E.t).map(Number).filter(k => (E.t[k] || []).length);
+      const eb2 = [].concat(...ek.map(k => E.t[k]));
+      is(ek.length >= 20 && eb2.length >= 200, '20과제 넘게 · 200덩이 넘게 담았다 ← ' + ek.length + '과제 · ' + eb2.length + '덩이');
+      is(ek.every(k => k >= 1 && k <= 44), '과제 번호가 1~44 안에 있다');
+      is(eb2.every(x => E.docs[x.d] && E.docs[x.d].t && x.pg && x.sec), '덩이마다 문서 이름 · 쪽 · 대목 제목이 붙었다(출처 없는 덩이 없음)');
+      const all = JSON.stringify(E);
+      is(!/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\d{2,3}-\d{3,4}-\d{4}|[\w.+-]+@[\w-]+\.[a-z]/i.test(all) && !/윤시현|전태수|전 태 수|블루채널|금융프라자/.test(all), '전화번호 · 메일 · 직원 실명 · 지점 이름 없음(3번)');
+      const taxBad = [].concat(...eb2.map(x => (x.pts || []).concat(...(x.tbl || [])))).filter(t => /비과세|세액공제/.test(t) && !/요건 충족 시/.test(t));
+      is(!taxBad.length, '비과세 · 세액공제를 말한 줄은 모두 「요건 충족 시」 를 단다(2번) ← ' + taxBad.slice(0, 2).join(' | '));
+      const g5 = (E.t[24] || [])[0], d5 = g5 && E.docs[g5.d];
+      is(!!g5 && /5세대/.test(g5.sec + (d5 ? d5.t : '')) && (g5.tbl || []).length > 1, '과제 24 실손의 맨 앞이 5세대 실손 표다');
+      const unwired = ek.filter(k => !(MAT[k] || []).some(m => m.u === 'sinip-notion.html#t' + k));
+      is(!unwired.length, '교육자료가 있는 과제는 자료 목록에서 그 쪽으로 간다 ← 빠짐 ' + unwired.join(','));
+      const pe = await b.newPage({ viewport: { width: 390, height: 844 } }); const eErr = []; pe.on('pageerror', e => eErr.push(e.message));
+      let sw = 0, okN = 0;
+      for (const k of ek) {
+        await pe.goto('http://127.0.0.1:' + PORT + '/app/sinip-notion.html#t' + k); await pe.waitForTimeout(25);
+        const r = await pe.evaluate(() => ({ sw: document.documentElement.scrollWidth, n: document.querySelectorAll('.blk[data-edu]').length, none: !!document.querySelector('[data-none]') }));
+        sw = Math.max(sw, r.sw); if (r.n === E.t[k].length && !r.none) okN++;
+      }
+      is(okN === ek.length, '교육자료가 있는 과제마다 그 덩이가 빠짐없이 선다 ← ' + okN + '/' + ek.length);
+      is(sw <= 390, '폰(390px)에서 교육자료 장도 가로로 안 넘친다 ← ' + sw + 'px');
+      is(!eErr.length, '교육자료 펼침 오류 없음 ' + eErr.join(' | '));
     }
   } finally { await b.close(); srv.close(); }
   fin2();
