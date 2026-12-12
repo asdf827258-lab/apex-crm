@@ -2724,6 +2724,8 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
 </head>
 <body>
 <style id="ffpKeep">
+/* 판 X828 — 팩트파인딩 칸 안 꼬리글은 흰 바탕 위라 옛 어두운 기둥 색(반투명 흰 · 옅은 파랑)으로는 안 읽힙니다 — 첫 화면이 「오늘 시장」 으로 바뀌며 check-coverprint 가 인쇄에서 짚었습니다 */
+.ffp-grid .sf label small{color:var(--pb-ink2)!important}
 /* 판 X822 — 메뉴 하나. 왼쪽 입력 기둥은 화면에서 내리고(칸은 팩트파인딩 화면으로 옮겼습니다), 메뉴 기둥 + 본문 둘만 섭니다.
    새 계산기 · 쉬운 상담 · 보여 줄 자료 창 단추도 내립니다 — 이 화면 하나로 팩트파인딩 → 상담 → 상품까지 갑니다. 지키는 자: check-ffpone */
 @media screen{
@@ -3560,7 +3562,7 @@ function fxSet(now,tgt){
 /* 환율을 쓰는 화면마다 <b>어디서 온 값인지</b> 한 줄로 밝힌다 */
 function fxNoteHtml(){
   return fxSeeded()
-    ? '<div class="sb-note" style="color:#a8730f"><b>환율은 아직 안 넣으신 기본값</b>('+
+    ? '<div class="sb-note" style="color:#8a5a00"><b>환율은 아직 안 넣으신 기본값</b>('+
       fxNow().toLocaleString()+'원)입니다 — 오늘 환율로 바꿔 주세요. '+
       '이 값으로 계산한 환차익은 <b>사실이 아닙니다.</b></div>'
     : '<div class="sb-note">지금 환율 <b>'+fxNow().toLocaleString()+'원</b>'+
