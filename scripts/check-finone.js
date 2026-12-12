@@ -41,7 +41,7 @@ const count = (re) => (code.match(re) || []).length;
 const fnBody = (name) => { const i = code.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = code.indexOf('{', i); for (let k = j; k < code.length; k++) { if (code[k] === '{') d++; else if (code[k] === '}') { d--; if (!d) return code.slice(j, k + 1); } } return ''; };
 
 head('가. 한 곳이 한 번씩 · 화면들이 그것을 부르나');
-['finCore', 'finReady', 'finInherit', 'finNhis', 'finScore', 'finCashKind', 'finDebtKind', 'finPenKind', 'finEstKind', 'finReqMonthly'].forEach((f) =>
+['finCore', 'finReady', 'finInherit', 'finNhis', 'finScore', 'finCashKind', 'finDebtKind', 'finPenKind', 'finInsKind', 'finEstKind', 'finReqMonthly'].forEach((f) =>
   is(count(new RegExp('function ' + f + '\\(', 'g')) === 1, f + ' 는 한 번'));
 const CALLERS = { render: /finCore\(\)/, trCalc: /finCore\(\)/, renderRealEstate: /finCore\(\)/, generate: /finCore\(\)/, plData: /finCore\(\)/, tpD: /finCore\(\)/, rptData: /finCore\(\)/, ipPlan: /finCore\(\)/, renderPensionSim: /finReady\(\)/, renderInherit: /finInherit\(\)/ };
 Object.keys(CALLERS).forEach((f) => is(CALLERS[f].test(fnBody(f)), f + ' 가 ' + String(CALLERS[f]).replace(/\\/g, '').slice(1, -1) + ' 을 부른다'));
@@ -70,9 +70,7 @@ head('라. 판정 숫자는 FIN_RULE · IP_RULE 에만');
   is(!re.test(code), m + ' 이 글자로 없다'));
 
 head('마. 점수식은 finScore 하나');
-/* 판 X664 — 보장 15점을 빼고 다섯 칸을 100점으로(21 · 21 · 21 · 19 · 18) */
-is(count(/\?21:7/g) === 1 && /\?21:7/.test(fnBody('finScore')), '「남는 돈 21 : 7」 점수식이 finScore 에만');
-is(!/'보장'/.test(fnBody('finScore')) && (fnBody('finScore').match(/max:(\d+)/g) || []).reduce((a, m) => a + +m.slice(4), 0) === 100, '점수는 보장 없이 다섯 칸 · 합 100(판 X664)');
+is(count(/\?18:6/g) === 1 && /\?18:6/.test(fnBody('finScore')), '「남는 돈 18 : 6」 점수식이 finScore 에만');
 is(!/score\s*-=/.test(fnBody('trGrade')) && /finScore\(FC\)\.total/.test(fnBody('trGrade')), '종합 재무설계 점수도 finScore');
 is(/const healthScore = FSC\.total/.test(code) && !/const scores = \[/.test(code), '대시보드 건전성 점수도 finScore');
 
@@ -90,7 +88,7 @@ is(!/20\d\d년\s*고갈/.test(code), '「20XX년 고갈」 같은 출처 없는 
 
 head('아. 죽은 판이 돌아오지 않았나');
 is(!/window\.renderContentFirstFinalReport\s*=\s*function|function addInsuranceToFinal\(|function renderFinal\(\)/.test(code), '최종보고서를 그리는 덧칠은 가이드맵(renderFinalMap) 하나');
-is(!/renderInsuranceDashboard\s*=|function renderInsurance\(|function finInsKind\(|function getInsEvaluation\(/.test(code), '보험 대시보드가 돌아오지 않았다 — 계산기에서 보험을 뺐다(판 X664)');
+is(count(/window\.renderInsuranceDashboard\s*=/g) === 1 && !/function getInsEvaluation\(/.test(code), '보험 대시보드를 그리는 자는 renderInsurance 하나');
 is(!/function quickTax\(/.test(code) && count(/function finQuickTax\(/g) === 1, '상속세 누진 셈은 finQuickTax 하나(안 불리던 quickTax 두 벌 없음)');
 
 console.log('\n' + (bad ? '✗ ' + bad + '개 어긋남 — 계산기가 한 숫자를 여러 곳에서 셉니다' : '✓ 계산기 숫자는 finCore 한 곳에서 — 사본 · 어림 · 없는 칸 0'));

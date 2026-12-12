@@ -23124,8 +23124,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 16:20';
-var APP_BUILD_NOTE='⏪ <b>재무설계 계산기 — 11월 모양(남색 입력 기둥 · 위 가로 메뉴 칸)으로, 12월에 고친 것은 그대로</b>(판 X831 · 사장님 말씀 2026-12-12 「11월달로 가봐」 → 「맞아, 이 모양으로」) — 12월에 입힌 옷(토스 · PB · A 틀 · 3D 캐릭터)만 꺼 두었습니다. 연금 11월판 · 대시보드 · 신입 길 · 만원 칸 경고 · 폰 한 줄 메뉴 · 나이 밖 0원 안 찍기는 그대로. 📽 <b>발표 자료는 계산기 메뉴에서 빼서 「재무&보장 상담자료」 맨 위로</b> — 📚 재무설계 10장 · 연금 · 달러 · 투자·세금 · 교육자금 · 일시납·쿠폰 덱을 거기서 엽니다(계산기 숫자 그대로). ◾ 같이 실려 나가는 판: 🔎 <b>상품전략기 약관 탭 네 가지</b>(판 X829 · 사장님 말씀 「그다음에 좋은아이디어를 제출해」 → 「응 순서대로해」)';
+var APP_BUILD='2026-12-12 16:40';
+var APP_BUILD_NOTE='⏪ <b>재무설계 계산기를 11월 말 판으로 통째로 되돌림</b>(판 X831 · 사장님 말씀 2026-12-12 「11월달로 가봐」 → 「통째로 11월 판」) — 남색 입력 기둥 · 위 가로 메뉴 칸 · 보험 대시보드까지 11월 그대로입니다. 12월에 넣은 연금 엑셀 11월판 계산·상품 비교 · 만원 칸 경고 · 쉬운 상담 · 재무설계 10장은 같이 빠졌습니다. 발표 덱 문은 계산기에서 빼고 본체 「재무&보장 상담자료」 맨 위 📽 발표 자료 칸에서 엽니다.';
 
 
 
@@ -77796,8 +77796,6 @@ function osFinFlush(){
        ★ 값(inputs)이 같이 실려 있으면 <b>값을 먼저</b> 넣고 덱을 엽니다 —
          순서가 거꾸로면 덱이 빈 숫자로 섭니다. */
     if(p.deck)fr.contentWindow.postMessage({type:'apexFinDeck',track:p.deck},location.origin);
-    /* 판 X831 — 「재무설계 10장」 도 같은 「준비됐다」 길로 보냅니다(계산기 메뉴에서 본체로 옮김) */
-    if(p.show!=null)fr.contentWindow.postMessage({type:'apexFinShow',i:p.show},location.origin);
   }catch(x){ return; }
   TOFIN.pend=null;
   if(p.how==='auto')
@@ -77831,23 +77829,12 @@ function osDeckGo(track){
   try{ osFinPoke(); }catch(e){}
   toast('▶️ '+T[track]+' 발표 덱을 엽니다');
 }
-/* 📚 <b>재무설계 10장</b>을 본체에서 연다 (판 X831) — 사장님 말씀 (2026-12-12) 「발표덱 … 따로 그 메뉴들을 분리해줘」.
-   계산기 메뉴에 있던 「보여 줄 자료 · 10장」 을 뺐습니다. 그 10장은 계산기 숫자로 서므로 계산기를 열고
-   osDeckGo 와 <b>같은 길</b>(TOFIN.pend → apexFinReady → osFinFlush)로 쪽지를 보냅니다 (5번). */
-function osShowGo(i){
-  TOFIN.pend=TOFIN.pend||{n:0};
-  TOFIN.pend.show=(i>0?i:0);
-  try{ go('finance'); }catch(e){}
-  try{ osFinPoke(); }catch(e){}
-  toast('📚 재무설계 10장을 엽니다');
-}
 /* 📽 <b>발표 자료 한 칸</b> (판 X831) — 「재무&보장 상담자료」 맨 위. 트랙 이름 · 차례는 apex-track.js 한 곳,
-   여는 길은 osDeckGo · osShowGo 하나씩입니다. 트랙 표를 못 읽으면 트랙 줄은 안 세웁니다 (1번). */
+   여는 길은 osDeckGo 하나입니다. 「재무설계 10장」 은 계산기를 11월 판으로 통째로 돌리면서 없어져 단추도 안 세웁니다 (1번). 트랙 표를 못 읽으면 트랙 줄은 안 세웁니다 (1번). */
 function osDeckMenuHtml(){
   var T=window.APEX_TRACK, ks=(T&&T.keys)?T.keys():[], h='', i, nm, sp;
   h+='<div class="card" id="osDeckMenu"><div class="card-hd"><div class="card-title"><span class="ci">📽</span>발표 자료</div>'+
      '<div class="card-desc">재무설계 계산기에 적힌 오늘 숫자로 엽니다 — 계산기 메뉴에서 이리로 옮겼습니다</div></div><div class="card-body"><div class="btn-row">';
-  h+='<button type="button" class="btn btn-primary" onclick="osShowGo(0)">📚 재무설계 10장</button>';
   for(i=0;i<ks.length;i++){
     nm=String((T.name&&T.name[ks[i]])||ks[i]);
     h+='<button type="button" class="btn btn-ghost" data-tk="'+osEsc(ks[i])+'" onclick="osDeckGo(\''+osEsc(ks[i])+'\')">'+osEsc(nm)+'</button>';

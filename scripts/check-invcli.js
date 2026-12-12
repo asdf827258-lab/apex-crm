@@ -307,12 +307,9 @@ function handSimp(m, annual, months) {
   is(pr === 'block', '인쇄에서는 접혀 있어도 다 나온다 — 자료가 비면 안 된다');
 
   /* 투자만 짧아지면 반쪽이다 — 긴 판이 넷이었다.
-     「한 장으로」 같은 요약은 펴 두고 깊은 계산·표만 접는다.
-     ★ 판 X752 — 연금은 사장님이 「A. 한 화면 대시보드」(접이 없앰)를 고르셨다. 지키려던 것은 「열면 답이 길게
-       내려가지 않고 보이나」 이므로(8번: 꼴이 아니라 지키는 것), 연금만은 접은 장 수 대신 <b>첫 화면(950px) 안에
-       받는 돈 · 상품 비교 · 세 막대가 다 드나</b>를 잰다. 한 화면 자리·겹침은 check-penv11web [9] 가 더 자세히 본다. */
+     「한 장으로」 같은 요약은 펴 두고 깊은 계산·표만 접는다.       */
   const panes = [];
-  for (const [id, nm, cap] of [['pension','연금 시뮬레이션',0],
+  for (const [id, nm, cap] of [['pension','연금 시뮬레이션',2400],
                                ['realestate','부동산·대출',2000],
                                ['inherit','상속·증여',3000]]) {
     await page.evaluate(x => window.switchTab(x), id);
@@ -320,25 +317,17 @@ function handSimp(m, annual, months) {
     panes.push(await page.evaluate(a => {
       const p = document.getElementById('tab-' + a[0]);
       if (!p) return { nm: a[1], miss: true };
-      const dash = p.querySelector('.psd');
-      let first = null;
-      if (dash) {
-        const top = p.getBoundingClientRect().top;
-        const b = ['.psd-hero', '.psd-cmp', '.psd-one'].map(q => p.querySelector(q)).map(e => e ? e.getBoundingClientRect() : null);
-        first = b.every(r => r && r.height > 40) ? Math.max.apply(null, b.map(r => (r === b[1] ? r.top + 260 : r.bottom) - top)) : -1;
-      }
-      return { nm: a[1], cap: a[2], h: p.scrollHeight, dash: !!dash, first,
+      return { nm: a[1], cap: a[2], h: p.scrollHeight,
                fold: p.querySelectorAll('.card.fold').length,
                open: p.querySelectorAll('.card.fold.open').length };
     }, [id, nm, cap]));
   }
   panes.forEach(p => {
-    if (p.dash) { is(p.first > 0 && p.first <= 950, '  ' + p.nm + ' — 한 화면 대시보드 · 받는 돈 · 상품 비교 · 세 막대가 첫 화면 안 (' + Math.round(p.first) + 'px / 950)'); return; }
     is(!p.miss && p.fold >= 3, '  ' + p.nm + ' — 긴 카드가 접힌다 (' + (p.fold || 0) + '장)');
     is(!p.miss && p.h <= p.cap, '  ' + p.nm + ' — ' + p.h + 'px (' + p.cap + 'px 아래)');
   });
   /* 다 접어 버리면 열었을 때 빈 화면이다 — 요약 한 장은 반드시 펴 둔다 */
-  is(panes.every(p => p.miss || p.dash || p.fold > p.open), '  전부 접지는 않는다 — 요약은 펴 둔다');
+  is(panes.every(p => p.miss || p.fold > p.open), '  전부 접지는 않는다 — 요약은 펴 둔다');
 
   console.log(fail === 0
     ? '투자 연동 · 복리 점검 통과 — ' + pass + '가지 다 맞습니다.'
