@@ -57,7 +57,7 @@ const 재기 = () => {
   const g = document.querySelector('.top-tab-grid');
   return {
     누름수: 누름.length, 작은: 작은,
-    메뉴: [...document.querySelectorAll('.report-tab:not(.fst-more-tabs *)')]   /* 판 X828 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */
+    메뉴: [...document.querySelectorAll('.report-tab')]
             .map(e => Math.round(e.getBoundingClientRect().height)),
     격자높이: g ? Math.round(g.getBoundingClientRect().height) : 0,
     /* 왼쪽 입력 기둥 — 길어진 만큼 굴리는 자리이지 밀리는 자리가 아닙니다 */
@@ -122,8 +122,7 @@ const 재기 = () => {
      되었습니다. 이 기둥은 <b>제 창 안에서 굴러가므로</b> 길어진 만큼 더
      굴리실 뿐 화면이 밀리거나 잘리지 않습니다. 선은 <b>3,200px</b> —
      여기서 더 불면 한 번에 보기 어려워집니다. 줄이면 같이 내리십시오 (0-1번). */
-  /* 판 X822 — 왼쪽 입력 기둥을 없앴습니다(칸은 팩트파인딩 여섯 화면). 기둥이 없으면 0 이라 「안 밀린다」 가 저절로 지켜집니다 */
-  is(본[1280].기둥속 >= 0 && 본[1280].기둥속 <= 3200,
+  is(본[1280].기둥속 > 0 && 본[1280].기둥속 <= 3200,
      '  ★ 기둥 속이 <b>' + 본[1280].기둥속 + 'px</b> — 선 3200px'
      + ' (글칸 마흔을 44px 로 올려 2,315 → 2,587px 이 되었습니다)');
 

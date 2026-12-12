@@ -13,9 +13,6 @@
      [3] 숫자 없이 메뉴를 누르면 그 화면 이름을 말한다(눌러도 아무것도 안 바뀌는 일이 없게) — 숫자는 안 만든다(1번)
      [4] 견본(홍길동)을 넣으면 열한 칸이 그대로 보이고, 누르면 저마다 제 화면이 선다 · 「보여 줄 자료 · 10장」 줄도 메뉴에 있다
      [5] 새 계산기는 목차 맨 위 단추로 그대로 열린다
-         → 판 X822 (2026-12-11 「메뉴가 이렇게 두개 나오는거 부터 너무 별로고」 · 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서」):
-           STEP 1 이 팩트파인딩 여섯 칸이 되어 메뉴는 열일곱 칸 · 머리는 팩트파인딩 · 진단 · 처방 · 실행.
-           보여 줄 자료 줄 · 새 계산기 단추는 <b>없어야</b> 합니다(뒤집힌 결정 — check-ffpone 이 같이 봅니다)
    ── 판 X816 · 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록 만들어」 ──
      [6] 컴퓨터 화면 크기마다(1920×1080 · 1440×900 · 1366×768 · 1280×720) 열한 칸이 <b>창 안에 있고 손가락이 닿는다</b>
          (다른 것에 안 덮였다 — 그 자리를 눌렀을 때 그 칸이 눌린다) · 숨긴 칸 0(보여 줄 자료 10장 · 내 발표 자료까지)
@@ -33,11 +30,9 @@ const bad = [];
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad.push(m); };
 
 /* 걸개 — 여기 한 곳 */
-const MENU = '.top-tab-grid .report-tab:not(.fst-more-tabs *)';   /* 판 X828 — 팩트파인딩 여섯은 숨긴 묶음(.fst-more-tabs)에 두고 메뉴에는 문 하나만 섭니다 */
-const FF = ['가족', '소득', '고정 지출', '생활비', '대출 · 집', '저축 · 연금 · 자산'];   /* 판 X822 */
-const S1 = ['오늘 시장 · 상품', '내 상황 6문항', '맞춤 정리'];   /* 판 X828 — 정보 먼저 · 6문항 · 맞춤 정리. 팩트파인딩 여섯은 맨 아래 「더 정확히」 */
-const NAMES = S1.concat(['팩트체크', '종합 대시보드', '현금흐름 분석', '연금 시뮬레이션', '투자 컨설팅', '투자 포트폴리오', '부동산·대출', '교육자금', '상속·증여', '종합 재무설계', '상담 가이드']);   /* 판 X828 — 팩트파인딩 여섯은 메뉴에 문 하나(「더 정확히 — 팩트파인딩 여섯 칸」)로 — 그 문이 창 안에 서는지는 아래 [2] */
-const STEPS = ['시작', '진단', '처방', '실행'];
+const MENU = '.top-tab-grid .report-tab';
+const NAMES = ['팩트체크', '종합 대시보드', '현금흐름 분석', '연금 시뮬레이션', '투자 컨설팅', '투자 포트폴리오', '부동산·대출', '교육자금', '상속·증여', '종합 재무설계', '상담 가이드'];
+const STEPS = ['목표', '진단', '처방', '실행'];
 const EXTRA = '.top-tab-grid .fst-act';   /* 메뉴 안 다른 칸 — 쉬운 상담 · 함께 점검 상담 · 보여 줄 자료 10장 · 내 발표 자료 */
 const OVERLAYS = { '새 계산기': 'ncOpen()', '쉬운 상담': 'ezOpen()', '함께 점검 상담': 'wkOpen()', '보여 줄 자료': 'finShow(0)', '한눈에 결과': 'glcOpen()' };
 /* 그 칸 가운데를 눌렀을 때 정말 그 칸이 눌리나 — 창 밖 · 덮임 · 숨김을 한 번에 잽니다 */
@@ -65,10 +60,8 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
   is(empty, '숫자가 빈 채로 열렸다(신입 길 상태)');
   const m0 = await seen(p);
   is(JSON.stringify(m0) === JSON.stringify(NAMES), `메뉴 열한 칸이 처음 이름 · 차례 그대로 보인다 — ${m0.length}칸 ${m0.join(' · ')}`);
-  const more = await p.evaluate(() => { const d = document.querySelector('.top-tab-grid .fst-more .fst-more-go'); if (!d) return null; const r = d.getBoundingClientRect(); return { t: d.textContent, in: r.bottom <= innerHeight && r.height >= 40 }; });
-  is(!!more && /더 정확히/.test(more.t) && more.in, `팩트파인딩 여섯 칸으로 가는 「더 정확히」 머리가 창 안에 선다 (판 X828) — ${more ? more.t.slice(0, 20) : '없음'}`);
   const h0 = (await heads(p)).filter(h => /^STEP/.test(h));   /* 맨 위 「📽 내 발표 자료」 머리는 STEP 이 아니라 뺍니다 */
-  is(STEPS.every((s, i) => (h0[i] || '').includes('STEP ' + (i + 1)) && (h0[i] || '').includes(s)), 'STEP 1 시작 · 2 진단 · 3 처방 · 4 실행 머리가 선다 — ' + h0.map(h => h.slice(0, 10)).join(' / '));
+  is(STEPS.every((s, i) => (h0[i] || '').includes('STEP ' + (i + 1)) && (h0[i] || '').includes(s)), 'STEP 1 목표 · 2 진단 · 3 처방 · 4 실행 머리가 선다 — ' + h0.map(h => h.slice(0, 10)).join(' / '));
 
   console.log('[3] 숫자 없이 누르면 그 화면 이름을 말한다');
   await p.click(MENU + '[onclick*="pension"]'); await p.waitForTimeout(300);
@@ -94,11 +87,14 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
   }
   is(miss.length === 0, '누르면 저마다 제 화면이 선다' + (miss.length ? ' — 안 선 칸: ' + miss.join(', ') : ''));
   const show = await q.evaluate(() => [...document.querySelectorAll('.top-tab-grid *')].some(e => e.offsetParent && /보여 줄 자료/.test(e.textContent) && e.children.length < 3));
-  is(!show, '「보여 줄 자료 · 10장」 줄이 메뉴에 없다 (판 X822)');
+  is(show, '「보여 줄 자료 · 10장」 줄이 메뉴에 있다');
 
   console.log('[5] 새 계산기는 목차 맨 위 단추로');
   const nc = q.locator('.report-top-head .nc-btn, .report-top-head [onclick*="ncOpen"]').first();
-  is(!(await nc.count() > 0 && await nc.isVisible()), '「🆕 새 계산기」 단추가 안 보인다 — 이 화면 하나로 (판 X822)');
+  is(await nc.count() > 0 && await nc.isVisible(), '「🆕 새 계산기」 단추가 보인다');
+  if (await nc.count()) { await nc.click(); await q.waitForTimeout(400);
+    const src = await q.evaluate(() => { const f = document.getElementById('apexDeckFrame'); return f ? f.getAttribute('src') : ''; });
+    is(/^재무설계\/계산기\.html/.test(src), '누르면 새 계산기가 열린다 — ' + (src || '안 열림').slice(0, 60)); }
   await q.close();
 
   console.log('[6] 컴퓨터 — 화면 크기마다 열한 칸이 창 안에서 닿는다 · 숨긴 칸 0');
@@ -110,7 +106,7 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
       return { n: t.length, ok: t.filter(e => hit(e)).length, off: t.filter(e => !hit(e)).map(e => (e.querySelector('.rt-title') || e).textContent.trim()),
         xn: x.length, hid: x.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
     is(r.n === NAMES.length && r.ok === r.n, `${vp.width}×${vp.height} — 열한 칸이 창 안에서 닿는다 ${r.ok}/${r.n}` + (r.off.length ? ' · 안 닿음: ' + r.off.join(', ') : ''));
-    is(r.hid === 0,   /* 판 X822 — 다른 칸(보여 줄 자료 · 내 발표 자료)은 이제 없어도 됩니다 */ `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
+    is(r.xn >= 10 && r.hid === 0, `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
     await w.close();
   }
 
@@ -130,7 +126,7 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
         cut: all.filter(e => { const t = txt(e); return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 || /…|\.\.\./.test(t.textContent); }).map(e => txt(e).textContent.trim()), hd };
     }, { M: MENU, X: EXTRA });
     const tag = `${vp.width}×${vp.height}`;
-    is(r.n >= NAMES.length && r.h.length === 1 && r.h[0] >= 44, `${tag} — 칸 ${r.n}개가 모두 같은 높이 — ${r.h.join(' · ')}px`);
+    is(r.n >= 21 && r.h.length === 1 && r.h[0] >= 44, `${tag} — 칸 ${r.n}개가 모두 같은 높이 — ${r.h.join(' · ')}px`);
     is(r.bg.length === 1, `${tag} — 칸 바탕이 한 색(지금 칸만 다름) — ${r.bg.join(' · ')}`);
     is(r.fs.length === 1, `${tag} — 칸 글씨가 한 크기 — ${r.fs.join(' · ')}`);
     is(r.lefts.length === 2, `${tag} — 모든 묶음이 두 칸씩(칸 왼쪽 끝 ${r.lefts.length}줄기 · 둘이어야)`);
@@ -174,7 +170,7 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
       n: all.length, hid: all.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
   const b0 = await band();
   is(b0.h > 0 && b0.h <= 80 && b0.hits >= 2, `처음 — 띠 높이 ${b0.h}px · 닿는 칸 ${b0.hits}개`);
-  is(b0.n >= NAMES.length && b0.hid === 0, `칸 ${b0.n}개(팩트파인딩 여섯 · 열한 칸)가 다 띠 안에 있다 — 숨김 ${b0.hid}`);
+  is(b0.n >= 21 && b0.hid === 0, `칸 ${b0.n}개(열한 칸 · 보여 줄 자료 · 내 발표 자료)가 다 띠 안에 있다 — 숨김 ${b0.hid}`);
   await ph.evaluate(() => { const m = document.querySelector('.main'); (m && m.scrollHeight > m.clientHeight ? m : document.scrollingElement).scrollTop = 3000; }); await ph.waitForTimeout(300);
   const b1 = await band();
   is(b1.top >= -1 && b1.top <= 2 && b1.hits >= 2, `아래로 굴려도 띠가 맨 위에서 닿는다 — 위 끝 ${b1.top}px · 닿는 칸 ${b1.hits}개`);

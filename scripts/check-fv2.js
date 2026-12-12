@@ -35,23 +35,19 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
   const open = async vp => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => errs.push(e.message));
     await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
-    await p.evaluate(() => finSample()); await p.waitForTimeout(500);
-      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X828 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ return p; };
+    await p.evaluate(() => finSample()); await p.waitForTimeout(500); return p; };
 
   console.log('[1] 틀 (1440)');
   const p = await open({ width: 1440, height: 900 });
   const r = await p.evaluate(() => {
-    /* 판 X822 — 칸은 팩트파인딩 화면 안에 섭니다. 그 화면을 열고 잽니다(ffpFocus 한 곳) */
-    const row = id => { if (window.ffpFocus) ffpFocus(id); const i = document.getElementById(id), l = i.parentElement.querySelector('label'); const a = i.getBoundingClientRect(), c = l.getBoundingClientRect();
+    const row = id => { const i = document.getElementById(id), l = i.parentElement.querySelector('label'); const a = i.getBoundingClientRect(), c = l.getBoundingClientRect();
       return Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2) < 14 && a.left > c.left; };
-    const rowsOk = ['s_age', 's_rage', 's_gross', 's_food'].every(row);
-    switchTab('dashboard', finStepBtn('dashboard'));   /* 판 X822 — 칸을 재러 팩트파인딩 화면을 열었으니, 나머지는 대시보드에서 잽니다 */
     const grps = [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getBoundingClientRect());
-    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *), .top-tab-grid .fst-act')   /* 판 X828 — 팩트파인딩 여섯은 「더 정확히」 문 뒤 */];
+    const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab, .top-tab-grid .fst-act')];
     const on = document.querySelector('.top-tab-grid .report-tab.on').closest('.fst-grp');
     const say = document.querySelector('.tab-pane.on .fst-say .tz-bub') || document.querySelector('.tab-pane.on .fst-say');
     const ch = document.querySelector('.tab-pane.on .fst-say .tz-char');
-    return { rows: rowsOk, title: (document.getElementById('fv2Title') || {}).textContent,
+    return { rows: ['s_age', 's_rage', 's_gross', 's_food'].every(row), title: (document.getElementById('fv2Title') || {}).textContent,
       /* 판 X706 — 네 단계가 위 띠에 나란히(A) 또는 왼쪽 목차에 위에서 아래로(토스) — 어느 쪽이든 넷이 차례대로 */
       four: grps.length === 4 && ((grps.every(g => Math.abs(g.top - grps[0].top) < 2) && grps[0].left < grps[1].left && grps[2].left < grps[3].left) ||
         (grps[0].top < grps[1].top && grps[1].top < grps[2].top && grps[2].top < grps[3].top)),

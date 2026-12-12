@@ -208,10 +208,8 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
   const f = await open('app/finance.html');
   await f.evaluate(() => finSample()); await f.waitForTimeout(500);
   const fi = await f.evaluate(() => { var d = finCore(), ln = +document.getElementById('s_loan').value || 0; return { inc: d.income, sp: Math.round(d.fixed + d.choice - ln), ins: +document.getElementById('s_insurance').value || 0, vis: !!document.getElementById('ncBtn') && getComputedStyle(document.getElementById('ncBtn')).display !== 'none' }; });
-  /* 판 X822 — 사장님 말씀 (2026-12-11) 「새 재무설계 계산기를 한번에 사용할수 있도록」 → 계산기를 한 화면(메뉴 하나 · 팩트파인딩)으로 합치며
-     따로 여는 「🆕 새 계산기」 단추는 내렸습니다. 새 창 · 숫자 잇기 · 선배 도구는 그대로라 여는 자(ncOpen)로 엽니다 */
-  is(!fi.vis, '옛 계산기 맨 위 「🆕 새 계산기」 단추는 안 보인다 — 한 화면으로 (판 X822)');
-  await f.evaluate(() => ncOpen()); await f.waitForTimeout(1300);
+  is(fi.vis, '옛 계산기 맨 위에 「🆕 새 계산기」 단추가 선다');
+  await f.click('#ncBtn'); await f.waitForTimeout(1300);
   const fr = f.frames().find(x => /계산기\.html/.test(decodeURIComponent(x.url())));
   is(!!fr, '누르면 새 창이 열린다');
   if (fr) {

@@ -77,8 +77,7 @@ is(!/score\s*-=/.test(fnBody('trGrade')) && /finScore\(FC\)\.total/.test(fnBody(
 is(/const healthScore = FSC\.total/.test(code) && !/const scores = \[/.test(code), '대시보드 건전성 점수도 finScore');
 
 head('바. 읽는 칸이 다 있는 칸인가');
-/* 판 X828 — ffpField(id, …) 도 칸을 세웁니다(팩트파인딩 · 6문항의 합계 칸) */
-const ids = new Set([...raw.matchAll(/id=["']([A-Za-z0-9_\-]+)["']/g)].map((m) => m[1]).concat([...raw.matchAll(/(?:fldG|selG|ffpField)\('([A-Za-z0-9_]+)'/g)].map((m) => m[1])));
+const ids = new Set([...raw.matchAll(/id=["']([A-Za-z0-9_\-]+)["']/g)].map((m) => m[1]).concat([...raw.matchAll(/(?:fldG|selG)\('([A-Za-z0-9_]+)'/g)].map((m) => m[1])));
 const reads = new Set();
 for (const m of code.matchAll(/\b(?:num|val|psN|finNum|finVal|gv|trNum|trVal|v)\('((?:s|ins|inh|r|d)_[A-Za-z0-9_]+)'/g)) reads.add(m[1]);
 for (const m of code.matchAll(/(?<![\w.$])n\('([a-z_]+)'\)/g)) reads.add(/^(s|ins|inh|r|d)_/.test(m[1]) ? m[1] : 's_' + m[1]);

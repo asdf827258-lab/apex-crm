@@ -119,25 +119,26 @@ const look = (page) => page.evaluate(() => {
   /* 단추는 <b>판에서</b> 누릅니다 — page.click 은 안 보이면 기다리다 터져서
      「무엇이 틀렸는지」 대신 에러 글을 남깁니다. 보이는지는 바로 위에서
      따로 재서 — 안 보이면 그 줄이 빨간불입니다 (8번). */
-  /* ★ 판 X822 — 사장님 말씀 (2026-12-11) 「메뉴가 이렇게 두개 나오는거 부터 너무 별로고」 → 왼쪽 입력 기둥을 없애고
-     입력 칸을 메뉴 STEP 1 「팩트파인딩」 여섯 화면으로 옮겼습니다. 여닫는 단추(✏️ 고객정보 입력 · 닫기)는 이제 없고,
-     되돌아올 길은 <b>메뉴 띠의 「가족」 칸</b>입니다. 지키려던 뜻(입력으로 돌아갈 길이 늘 보이고 손가락이 닿는다)은 그대로 잽니다 */
-  console.log('\n[3] <b>되돌아올 길이 늘 보인다</b> — 메뉴 띠의 「가족」 칸 (판 X822)');
-  const fam = await page.evaluate(async () => {
-    const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');   /* 판 X828 — 여섯 칸은 「더 정확히 — 팩트파인딩」 문 하나 뒤로 갔고, 그 문을 누르면 「가족」 칸이 섭니다 */
-    if (!b) return null; const h = Math.round(b.getBoundingClientRect().height);
-    b.click(); await new Promise(r => setTimeout(r, 500));
-    const on = document.querySelector('.tab-pane.on'), a = document.getElementById('s_age'), r = a.getBoundingClientRect();
-    return { h, id: on ? on.id : '', ageH: Math.round(r.height), age: a.value };
-  });
-  is(!!fam && fam.h >= 44, '  메뉴 띠에 <b>「더 정확히 — 팩트파인딩」 문</b>이 있다 — ' + (fam ? fam.h : 0) + 'px');
-  is(!!fam && fam.id === 'tab-pfam' && fam.ageH >= 44 && fam.age === shut.age, '  누르면 입력 칸(현재 나이 ' + (fam ? fam.age : '') + '세)이 <b>펴진다</b> — ' + (fam ? fam.id : ''));
+  console.log('\n[3] <b>되돌아올 길이 늘 보인다</b>');
+  is(!!shut.btn && shut.btn.disp !== 'none', '  머리띠에 <b>여는 단추</b>가 서 있다 — 「' + (shut.btn ? shut.btn.t : '') + '」');
+  await page.evaluate(() => { const b = document.getElementById('sbmBtn'); if (b) b.click(); }); await page.waitForTimeout(450);
+  const open = await look(page);
+  is(open.shut === false && open.sidebar.disp !== 'none', '  누르면 입력칸이 <b>펴진다</b>');
+  is(!!open.close && open.close.disp !== 'none', '  입력칸 맨 위에 <b>닫는 단추</b>가 선다');
+  is(/닫/.test(open.btn.t), '  머리띠 단추가 <b>닫기로 바뀐다</b> — 「' + open.btn.t + '」');
+  await page.evaluate(() => { const b = document.querySelector('.sbm-close'); if (b) b.click(); }); await page.waitForTimeout(450);
+  const again = await look(page);
+  is(again.shut === true && again.sidebar.disp === 'none', '  닫는 단추로 <b>다시 접힌다</b>');
+  is(again.pane.top < 844, '  닫으면 보고서가 <b>다시 첫 화면</b>에 선다 — ' + again.pane.top + 'px');
 
   console.log('\n[4] 단추는 <b>손가락으로 눌리는 크기</b>다');
-  is(!!fam && fam.h >= 44, '  「가족」 칸 ' + (fam ? fam.h : 0) + 'px (44px 이상)');
-  is(!shut.btn || shut.btn.disp === 'none', '  옛 「✏️ 고객정보 입력」 단추는 안 뜬다 — 입력이 메뉴 안에 있어 두 길을 두지 않는다');
+  is(again.btn.h >= 44, '  여는 단추 ' + again.btn.h + 'px (44px 이상)');
+  await page.evaluate(() => { const b = document.getElementById('sbmBtn'); if (b) b.click(); }); await page.waitForTimeout(400);
+  const o2 = await look(page);
+  is(o2.close.h >= 44, '  닫는 단추 ' + o2.close.h + 'px (44px 이상)');
 
   console.log('\n[6] 접은 채로도 <b>탭을 옮겨 다닐 수 있다</b>');
+  await page.evaluate(() => { const b = document.querySelector('.sbm-close'); if (b) b.click(); }); await page.waitForTimeout(350);
   const tab = await page.evaluate(async () => {
     const b = [...document.querySelectorAll('.report-tab')].find(x => /부동산·대출/.test(x.textContent || ''));
     if (!b) return null;
@@ -149,6 +150,7 @@ const look = (page) => page.evaluate(() => {
   /* 판 X664 — 보험 대시보드를 뺐으므로 옮겨 갈 칸을 「부동산·대출」 로 */
   is(!!tab && tab.id === 'tab-realestate', '  접은 채로 다른 탭이 <b>열린다</b> — ' + (tab ? tab.id : 'null'));
   is(!!tab && tab.h > 200, '  그 탭에 <b>내용이 그려진다</b> — ' + (tab ? tab.h : 0) + 'px');
+  is(!!tab && tab.shut === true, '  탭을 옮겨도 <b>접힌 채로</b> 있다');
 
   /* ══ 판 X816 — 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록 만들어」 ══
      [7] 은 처음에 「카테고리를 접는다」 로 지켰습니다(「위에 카테고리가 창을 다 잡고 있어서」).
@@ -159,7 +161,7 @@ const look = (page) => page.evaluate(() => {
   console.log('\n[7] <b>메뉴는 한 줄 띠</b> — 창을 안 잡고, 안 접히고, 늘 보인다 (판 X816)');
   const strip = async () => page.evaluate(() => {
     const g = document.querySelector('.top-tab-grid'), r = g.getBoundingClientRect();
-    const tabs = [...g.querySelectorAll('.report-tab:not(.fst-more-tabs *)')], on = g.querySelector('.report-tab.on');
+    const tabs = [...g.querySelectorAll('.report-tab')], on = g.querySelector('.report-tab.on');
     const q = on ? on.getBoundingClientRect() : null, tb = document.getElementById('tbmBtn');
     return { disp: getComputedStyle(g).display, top: Math.round(r.top), h: Math.round(r.height), n: tabs.length,
       tall: tabs.filter(t => t.getBoundingClientRect().height >= 44).length,
@@ -192,9 +194,8 @@ const look = (page) => page.evaluate(() => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(500);
   const pc = await look(page);
-  const pcIn = await page.evaluate(async () => { const b = document.querySelector('.top-tab-grid .fst-more .fst-more-go');
-    b.click(); await new Promise(r => setTimeout(r, 400)); const a = document.getElementById('s_age').getBoundingClientRect(); return Math.round(a.width); });
-  is(pcIn > 100, '  PC 에서 입력 칸이 팩트파인딩 화면에 <b>선다</b> — 현재 나이 칸 ' + pcIn + 'px (판 X822)');
+  is(pc.sidebar.disp !== 'none' && pc.sidebar.w > 200,
+     '  PC 에서 입력칸이 <b>그대로 선다</b> — ' + pc.sidebar.w + 'px (접어 둔 채로 넓혀도)');
   is(pc.btn.disp === 'none', '  PC 에서는 접기 단추가 <b>아예 안 뜬다</b>');
   is(pc.close.disp === 'none', '  PC 에서는 닫기 단추도 <b>안 뜬다</b>');
   is(!!pc.grid && pc.grid.disp !== 'none' && pc.tabs >= 11,

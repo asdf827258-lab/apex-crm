@@ -54,26 +54,24 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     await p.route('**://**', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     if (init) await p.addInitScript(init);
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
-    if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500);
-      await p.evaluate(() => switchTab('dashboard', finStepBtn('dashboard'))); await p.waitForTimeout(400);   /* 판 X828 — 견본 · 고객을 불러오면 「맞춤 정리」 가 섭니다. 이 자는 대시보드를 잽니다 */ } return p; };
+    if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500); } return p; };
 
   console.log('[2] 목차 (1440)');
   let p = await open({ width: 1440, height: 900 }, true);
   const d = await p.evaluate(() => {
     const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab:not(.fst-more-tabs *), .fst-act'));
+    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
     const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
       .map(t => (t.textContent || '').trim().slice(0, 10));
     const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
-    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card, .tab-pane.on .ffp-grid');   /* 판 X822 — 팩트파인딩 화면의 흰 칸도 카드 */
+    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card');
     const tag = document.querySelector('.tab-pane.on .card-tag');
     return { pos: cs.position, left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), n: tabs.length, out,
       paneL: Math.round(pane.left), onBg: on ? getComputedStyle(on).backgroundColor : '', bodyBg: getComputedStyle(document.body).backgroundColor,
       cardBg: card ? getComputedStyle(card).backgroundColor : '', cardR: card ? getComputedStyle(card).borderTopLeftRadius : '',
       tagShown: !!(tag && tag.offsetParent) };
   });
-  /* 판 X822 — 사장님 말씀 (2026-12-11) 「메뉴가 이렇게 두개 나오는거 부터 너무 별로고」 → 왼쪽 입력 기둥을 없애 메뉴가 화면 맨 왼쪽 한 기둥 */
-  is(d.pos === 'fixed' && d.left === 0 && d.h >= 890, `메뉴가 화면 맨 왼쪽 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
+  is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
   is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
   is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
   is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
@@ -91,7 +89,7 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(!ph.shut && ph.g !== 'none', `예전에 접어 두신 폰에서도 메뉴가 선다(판 X816) — tbm-shut ${ph.shut} · display ${ph.g}`);
   is(ph.sw <= 391, `옆으로 안 넘친다 — ${ph.sw}px`);
   await p.evaluate(() => tbmSet(false)); await p.waitForTimeout(200);
-  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab:not(.fst-more-tabs *)'));
+  const op = await p.evaluate(() => { const t = [].slice.call(document.querySelectorAll('.top-tab-grid .report-tab'));
     return { g: getComputedStyle(document.querySelector('.top-tab-grid')).display, vis: t.filter(x => x.offsetParent && x.getBoundingClientRect().height >= 44).length, n: t.length }; });
   is(op.g !== 'none' && op.vis === op.n && op.n >= 11, `펴면 목록이 선다 — ${op.vis}/${op.n}칸`);
   await p.close();

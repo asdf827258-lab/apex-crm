@@ -74,7 +74,6 @@ const head = (t) => console.log('\n' + t);
   /* 폰에서는 입력 칸이 접혀 있습니다 — 설계사처럼 「✏️ 고객정보 입력」 을 눌러 펼치고 손으로 적습니다 */
   const fillOpen = async (sel, v) => {
     await pg.evaluate((s) => { const e = document.querySelector(s), sec = e && e.closest('.sb-section'); if (sec) sec.classList.add('on'); }, sel);
-    await pg.evaluate((s) => { if (window.ffpFocus) ffpFocus(s.replace(/^#/, '')); }, sel);   /* 판 X822 — 칸은 팩트파인딩 화면에 섭니다 */
     if (!(await pg.isVisible(sel))) { await pg.evaluate(() => { if (typeof sbmToggle === 'function') sbmToggle(); }); await pg.waitForTimeout(150); }
     await pg.fill(sel, v); };
   await fillOpen('#s_emerg_acc', '3000'); await pg.waitForTimeout(250);

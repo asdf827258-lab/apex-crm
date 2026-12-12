@@ -134,7 +134,6 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
      「사망보장금으로 상속세」 를 뺐습니다. 이제 맨 앞은 상속세 계산서이고, 낼 현금은 「상속세 낼 현금 준비」 한 칸입니다 */
   console.log('\n[6] 상속 — 맨 앞은 계산서 · 보험 세 길은 빠졌다 (판 X664)');
   const lg = await page.evaluate(() => {
-    /* 판 X829 — 상속 재산이 비면 계산서 대신 그 칸을 받습니다(0 을 줄줄이 세우지 않음 · check-finwear). 계산서를 재려면 상속 재산을 먼저 적습니다 */ if (!(+document.getElementById('inh_total').value > 0)) document.getElementById('inh_total').value = '150000';
     switchTab('inherit'); renderInherit();
     const all = document.getElementById('inherit-content'), c = all.querySelector('.card');
     return { tag: c ? (c.querySelector('.card-tag') || {}).textContent : '', txt: all.textContent.replace(/\s+/g, ' '),
@@ -153,9 +152,9 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
     e.value = '30000'; renderInherit();
     const t = document.getElementById('inherit-content').textContent.replace(/\s+/g, ' ');
     e.value = old; renderInherit();
-    return /준비한 현금\s*(30,000만원|3억)/.test(t);   /* 판 X829 — 큰 돈은 억으로 */
+    return /준비한 현금\s*30,000만원/.test(t);
   });
-  is(lgFollow, '  「상속세 낼 현금 준비」 를 3억으로 바꾸면 계산서의 준비한 현금이 3억으로 선다');
+  is(lgFollow, '  「상속세 낼 현금 준비」 를 3억으로 바꾸면 계산서의 준비한 현금이 30,000만원으로 선다');
 
   console.log('\n[9] 종합 재무설계 — 그 자리에서 연금 · 달러 · 일시납');
   const cz = await page.evaluate(() => {

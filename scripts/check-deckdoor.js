@@ -92,15 +92,15 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
       한칸: !!document.querySelector('[onclick*="apexPickTrack"]')
     };
   });
-  /* ★ 판 X822 — 결정이 뒤집혔습니다. 사장님 말씀 (2026-12-11) 「지금 보여주는 ppt나 이런게 전혀 와닿지가 않아서 도움이 안된다」 →
-     보여 줄 자료 10장을 <b>메뉴에서 뺐습니다</b>(장 파일 · finShow 는 그대로). 그래서 이제 「메뉴에 없다」 를 잽니다 */
-  is(m.want.length >= 4 && m.got.length === 0, '  ★★ 메뉴에 보여 줄 자료 10장 칸이 <b>없다</b> (판 X822) — 남은 칸 ' + m.got.length + '개');
+  is(m.want.length >= 4 && m.got.join() === m.want.join() && m.보임 === m.want.length, '  ★★ STEP 4 「보여 줄 자료」 에 10장의 바로 가기가 다 보인다 — ' + m.글.join(' · '));
   is(!m.말 && !m.한칸, '  ★★ 메뉴 · 위 띠에 <b>「발표 덱」 이라는 말과 그 한 칸</b>이 없다');
-
+  is(m.높이.length && m.높이.every(h => h >= 44) && m.옆.length && m.높이.every(h => Math.abs(h - m.옆[0]) <= 2),
+     '  ★ 새 칸이 <b>옆 칸과 같은 결</b> · 44px 이상 — ' + (m.높이[0] || 0) + 'px · 옆 ' + (m.옆[0] || 0) + 'px');
   /* 판 X664 에서 보험 대시보드, 판 X723 에서 발표 덱 한 칸을 <b>시켜서</b> 뺐습니다 — 열셋 → 열하나. 그보다 줄면 시키지 않은 칸이 사라진 것입니다 (6번) */
-  is(m.칸수 >= 17, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 팩트파인딩 여섯 + 열하나가 그대로 있다 (6번 · 판 X822)');
+  is(m.칸수 >= 11, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 보험 대시보드 · 발표 덱 한 칸을 뺀 열하나가 그대로 있다 (6번)');
 
   console.log('\n[2] 🧷 <b>이름을 두 곳에 두지 않는다</b> (5번)');
+  is(m.이름.every((n, i) => (m.글[i] || '').replace(/^[^가-힣]+/, '') === n), '  ★★ 칸 이름이 <b>10장이 들고 있는 이름 그대로</b> — ' + m.이름.join(' · '));
   const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
   const 짓는곳 = src.slice(src.indexOf('function finShowList('), src.indexOf('function finShow(i)'));
   const 베낌 = m.이름.filter(n => 짓는곳.indexOf(n) >= 0);
@@ -108,7 +108,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
 
   console.log('\n[3] ▶ 누르면 <b>그 장</b>이 오늘 숫자로 열린다');
   const last = m.want[m.want.length - 1];
-  await p.evaluate(i => finShow(+i), last); await p.waitForTimeout(1500);   /* 판 X822 — 메뉴 칸은 뺐고 여는 자(finShow)는 그대로 */
+  await p.click('.fst-s4 .fst-trk[data-i="' + last + '"]'); await p.waitForTimeout(1500);
   const deck = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return { 창: !!document.getElementById('apexDeckModal'), 주소: f ? decodeURIComponent(f.getAttribute('src') || '') : '' }; });
   is(deck.창, '  덱이 <b>앱 안 창</b>으로 열린다 (새 탭으로 안 튄다)');
   /* 판 X732 — 10장을 새 계산기 창 안에 풀었습니다. 보여 줄 자료는 그 창의 「보여 주기」 를 그 장에서 엽니다 */

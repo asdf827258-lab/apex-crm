@@ -49,12 +49,10 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
   const r = await f.evaluate(() => {
     const lum = (c) => { const m = (c || '').match(/[\d.]+/g) || [0, 0, 0]; const v = m.slice(0, 3).map(x => { x = x / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const cr = (a, bg) => { const x = lum(a), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    /* 판 X822 — 입력 칸은 이제 팩트파인딩 화면의 흰 칸(.ffp-grid) 안에 섭니다(왼쪽 입력 기둥을 없앰). 옷은 그대로 재고 자리만 바꿉니다 */
-    const IN = '.ffp-grid';
-    const sb = document.querySelector(IN), bg = getComputedStyle(sb).backgroundColor;
-    const low = [...document.querySelectorAll(['.sf label', '.pin-x', 'small', '.ffp-lead', '.ffp-lnote'].map(x => '.ffp-pane ' + x).join(', '))]
+    const sb = document.querySelector('.sidebar'), bg = getComputedStyle(sb).backgroundColor;
+    const low = [...document.querySelectorAll('.sidebar .sf label, .sidebar .sb-sec-head, .sidebar .ig-desc, .sidebar .sb-grp, .sidebar .pin-x, .sidebar small, .sidebar .sb-logo, .sidebar .sb-sub')]
       .filter(e => e.offsetParent && e.textContent.trim()).map(e => ({ t: e.textContent.trim().slice(0, 10), c: cr(getComputedStyle(e).color, 'rgb(255,255,255)') })).filter(x => x.c < 4.5);
-    const inp = document.querySelector(IN + ' .sf input');
+    const inp = document.querySelector('.sidebar .sf input');
     return { bg, low, inpC: inp ? cr(getComputedStyle(inp).color, getComputedStyle(inp).backgroundColor) : 0,
       tab: document.querySelectorAll('.top-tab-grid .report-tab .rt-ico img.ico3d').length, tabs: document.querySelectorAll('.top-tab-grid .report-tab').length,
       act: document.querySelectorAll('.fst-s1 .fst-act img.ico3d').length, trk: document.querySelectorAll('.fst-trk img.ico3d').length, trkN: document.querySelectorAll('.fst-trk').length,
@@ -64,8 +62,7 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
   is(r.low.length === 0, '입력 기둥 글씨가 흰 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
   is(r.inpC >= 4.5, '입력 칸 글씨 대비 ' + r.inpC.toFixed(2));
   is(r.tab === r.tabs && r.tabs >= 11, `메뉴 칸 ${r.tabs}개가 모두 3D 그림 — ${r.tab}`);
-  /* 판 X822 — STEP 1 문 둘(쉬운 상담 · 함께 점검 상담)과 보여 줄 자료 바로 가기는 메뉴에서 뺐습니다(사장님 말씀 2026-12-11). 남아 있으면 안 됩니다 */
-  is(r.act === 0 && r.trkN === 0, `STEP 1 문 · 보여 줄 자료 바로 가기가 메뉴에 없다 — ${r.act} · ${r.trkN}`);
+  is(r.act === 2 && r.trk >= 4 && r.trk === r.trkN, `STEP 1 문 둘 · 보여 줄 자료 바로 가기가 모두 3D 그림 — ${r.act} · ${r.trk} / ${r.trkN}`);
   is(r.say, '한 줄 결론을 캐릭터가 말한다');
   await f.emulateMedia({ media: 'print' });
   is(await f.evaluate(() => [...document.querySelectorAll('.tz-char')].every(e => getComputedStyle(e).display === 'none')), '인쇄에서는 캐릭터를 숨긴다');
