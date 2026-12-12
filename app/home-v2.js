@@ -3964,6 +3964,7 @@
     C6_PAINT = false; C6_MEMO = null;
     var r2 = el('hv2Rail'); if (r2 && l) r2.scrollLeft = l;
     dots();
+    try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}   /* 📇 판 X824 — 넓은 화면이면 오른쪽에 고객 창 칸(index.html cusSide*) · 자리가 모자라면 오늘을 한 줄로 */
     try { bal(); } catch (e2) {}
   }
   /* ⚖️ 판 X592 — 사장님 말씀 「좌우 칸 대칭 맞추고」. 넓은 화면(두 칸)에서만:
@@ -3987,8 +3988,9 @@
       if (Math.abs(A.offsetHeight - B.offsetHeight) >= d0) { B.insertBefore(f, B.firstChild); break; }
     }
     var df = A.offsetHeight - B.offsetHeight;
-    if (df > 2) { B.classList.add('sp'); B.style.minHeight = A.offsetHeight + 'px'; }      /* 오른쪽이 짧으면 카드 사이를 고르게 벌림(카드 하나를 늘리지 않음) */
-    else if (df < -2) { var t = A.querySelector('.mis-now') || A.lastElementChild; if (t) t.style.minHeight = (t.offsetHeight - df) + 'px'; }   /* 왼쪽이 짧으면 「지금 이분」 띠를 늘림 */
+    /* 📇 판 X824 — 사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려」 → 오른쪽이 짧을 때 카드 사이를 벌리던 것(.sp)을 걷었습니다.
+       판 X819 로 세 칸이 접혀 오른쪽이 짧아지자 카드가 화면 가득 흩어져 떠 보였습니다. 이제 위에서부터 차곡차곡. */
+    if (df < -2) { var t = A.querySelector('.mis-now') || A.lastElementChild; if (t) t.style.minHeight = (t.offsetHeight - df) + 'px'; }   /* 왼쪽이 짧으면 「지금 이분」 띠를 늘림 */
   }
   function fallback() {
     try { var p = g.document.querySelector('.tab-pane.hm-toss'); if (p) p.classList.remove('hm-v2', 'hm-v2-old'); var b = el('hv2'); if (b) b.parentNode.removeChild(b); } catch (e2) {}
@@ -4065,6 +4067,8 @@
       p.classList.toggle('hm-v2-old', OLD);
       box.innerHTML = html();
       dots();
+      /* 📇 판 X824 — 처음 세울 때도 오른쪽 고객 창 칸(화면 이름이 바뀐 뒤에 재도록 한 박자 뒤) */
+      try { if (g.cusSideLay && g.setTimeout) g.setTimeout(function () { try { g.cusSideLay(); } catch (e1) {} }, 0); } catch (e0) {}
       goalLoad();
       prefLoad();
       jvbWatch();

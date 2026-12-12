@@ -1,4 +1,4 @@
-/* check-finmenu — 재무설계 계산기: 사장님이 만든 메뉴가 늘 보이나 (판 X815 · X816)
+/* check-finmenu — 재무설계 계산기: 사장님이 만든 메뉴가 늘 보이나 (판 X815 · X816 · X820)
 
    사장님 말씀 (2026-12-10) 「재무설계 계산기, 전에 내가 했던 내용으로 그냥 다시 만들어라, 내가 만든 메뉴들 하나도 안 보이고
    안에 보이는 이미지만 바꾸고 목차나 메뉴는 그대로여야 하는데 어디에 있는지 하나도 안보이잖아」.
@@ -19,6 +19,9 @@
      [7] 창(새 계산기 · 쉬운 상담 · 함께 점검 상담 · 보여 줄 자료 · 한눈에 결과)이 열려도 열한 칸이 닿고,
          창의 닫기 단추도 안 가려진다 · 메뉴를 누르면 창이 닫히고 그 화면이 선다
      [8] 폰(390×844) — 메뉴는 한 줄 띠: 굴려도 · 창이 열려도 화면 맨 위 · 칸은 옆으로 밀면 다 있다(숨긴 칸 0) · 누르면 그 화면
+   ── 판 X820 · 사장님 말씀 (2026-12-11) 「디자인좀 깔끔하고 모든메뉴과 계속 일괄적으로 보이게 해」 ──
+     [9] 컴퓨터 네 크기 모두 메뉴의 <b>모든 칸이 한 모양</b> — 같은 높이 · 같은 바탕(지금 칸만 옅은 파랑) · 같은 글씨 크기 ·
+         묶음마다 두 칸씩(칸 왼쪽 끝이 두 줄기) · 이름이 안 잘린다(… 없음 · 넘침 없음) · 묶음 머리가 같은 글씨
    ★ 눈에 보이는 결과(보이나 · 누르면 서나)로 잽니다 — 클래스 이름을 걸개로 삼는 곳은 맨 위 한 곳(8번).
    ⚠ 바깥을 한 번도 안 부릅니다. */
 const path = require('path'), fs = require('fs');
@@ -105,6 +108,31 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
     is(r.n === NAMES.length && r.ok === r.n, `${vp.width}×${vp.height} — 열한 칸이 창 안에서 닿는다 ${r.ok}/${r.n}` + (r.off.length ? ' · 안 닿음: ' + r.off.join(', ') : ''));
     is(r.xn >= 10 && r.hid === 0, `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
     await w.close();
+  }
+
+  console.log('[9] 모든 칸이 한 모양 — 높이 · 바탕 · 글씨 · 두 칸씩 · 이름이 안 잘림 (판 X820)');
+  for (const vp of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
+    const u = await open(vp);
+    await u.click('.fin-sample-btn'); await u.waitForTimeout(600);
+    const r = await u.evaluate(({ M, X }) => {
+      const all = [...document.querySelectorAll(M)].concat([...document.querySelectorAll(X)]).filter(e => e.offsetParent);
+      const off = all.filter(e => !e.classList.contains('on'));
+      const txt = e => e.querySelector('.rt-title, .fst-at') || e;
+      const uniq = a => [...new Set(a)];
+      const lefts = uniq(all.map(e => Math.round(e.getBoundingClientRect().left)));
+      const hd = uniq([...document.querySelectorAll('.top-tab-grid .fst-hd')].filter(e => e.offsetParent).map(e => { const t = e.querySelector('span'); return t ? getComputedStyle(t).fontSize : ''; }));
+      return { n: all.length, h: uniq(all.map(e => Math.round(e.getBoundingClientRect().height))), bg: uniq(off.map(e => getComputedStyle(e).backgroundColor)),
+        fs: uniq(all.map(e => getComputedStyle(txt(e)).fontSize)), lefts,
+        cut: all.filter(e => { const t = txt(e); return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 || /…|\.\.\./.test(t.textContent); }).map(e => txt(e).textContent.trim()), hd };
+    }, { M: MENU, X: EXTRA });
+    const tag = `${vp.width}×${vp.height}`;
+    is(r.n >= 21 && r.h.length === 1 && r.h[0] >= 44, `${tag} — 칸 ${r.n}개가 모두 같은 높이 — ${r.h.join(' · ')}px`);
+    is(r.bg.length === 1, `${tag} — 칸 바탕이 한 색(지금 칸만 다름) — ${r.bg.join(' · ')}`);
+    is(r.fs.length === 1, `${tag} — 칸 글씨가 한 크기 — ${r.fs.join(' · ')}`);
+    is(r.lefts.length === 2, `${tag} — 모든 묶음이 두 칸씩(칸 왼쪽 끝 ${r.lefts.length}줄기 · 둘이어야)`);
+    is(r.cut.length === 0, `${tag} — 이름이 안 잘린다` + (r.cut.length ? ' — 잘림: ' + r.cut.join(', ') : ''));
+    is(r.hd.length === 1, `${tag} — 묶음 머리가 한 글씨 — ${r.hd.join(' · ')}`);
+    await u.close();
   }
 
   console.log('[7] 창이 열려도 메뉴가 닿고, 누르면 창이 닫히며 그 화면이 선다');

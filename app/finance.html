@@ -2436,7 +2436,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   #tab-dashboard #fstBar .fst-say{ margin-top:2px; }
   #tab-dashboard #fstBar .fst-toc{ display:none; }
   #tab-dashboard #fstBar .fst-say .tz-bub{ font-size:24px; }
-  #tab-dashboard #fstBar .fst-say{ padding-right:350px; }
+  #tab-dashboard #fstBar .fst-say{ padding-right:370px; }   /* 판 X820 — 단추 셋이 354px 라 여유를 둡니다 */
   #tab-dashboard > .sec-hd #dash-date{ display:none; }   /* 날짜는 인쇄 머리에 그대로 */
   #tab-dashboard > .sec-hd .dash-act{ gap:6px !important; flex-wrap:nowrap; }
   #tab-dashboard > .sec-hd .print-btn{ height:36px; padding:6px 10px; line-height:24px; font-size:13.5px; }
@@ -2636,31 +2636,58 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body.fin-ov .report-topbar{ left:0 !important; z-index:10200 !important; box-shadow:4px 0 24px rgba(0,0,0,.08) !important; }
   body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ left:256px !important; }
 }
-@media screen and (min-width:981px) and (max-height:1100px){
-  /* 낮은 화면(노트북) — 열한 칸이 한 화면에 들게 두 칸씩 · 그림은 빼고 이름만(누르는 자리 44px 은 그대로) */
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .fst-row{ display:grid !important; grid-template-columns:1fr 1fr; gap:4px; }
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .report-tab{ grid-template-columns:minmax(0,1fr) !important; min-height:44px; padding:4px 8px !important; background:var(--ft-g50,#F7F8FA) !important; }
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .report-tab.on{ background:var(--pb-navyL) !important; }
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .report-tab .rt-ico{ display:none !important; }
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .report-tab .rt-title{ font-size:14px; }
-  body .top-tab-grid.fst-on .fst-grp{ padding-top:8px !important; }
-  /* 보여 줄 자료 10장 · 내 발표 자료도 같은 두 칸 결 — 숨기지 않습니다(옆 칸과 같은 44px · check-deckdoor) */
-  body .top-tab-grid.fst-on .fst-show-k{ grid-column:1 / -1; padding:6px 4px 2px !important; }
-  body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-my .fst-deck{ grid-template-columns:minmax(0,1fr) !important; min-height:44px !important; height:44px; padding:4px 8px !important; }
-  body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico, body .top-tab-grid.fst-on .fst-my .fst-deck .rt-ico{ display:none !important; }
-  body .top-tab-grid.fst-on .fst-act.fst-trk .fst-at, body .top-tab-grid.fst-on .fst-my .fst-deck .fst-at{ font-size:13.5px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  body .top-tab-grid.fst-on .fst-my .fst-row{ display:grid !important; grid-template-columns:1fr 1fr; gap:4px; }
-  body .top-tab-grid.fst-on .fst-grp:not(.fst-s1) .report-tab{ height:44px; }
-  .report-top-head{ padding-top:14px !important; padding-bottom:8px !important; }
+@media screen and (min-width:981px){
+  /* ══ 판 X820 — 사장님 말씀 (2026-12-11) 「디자인좀 깔끔하고 모든메뉴과 계속 일괄적으로 보이게 해」 ══
+     화면 크기와 상관없이 <b>모든 칸이 한 모양</b>입니다 — STEP 1~4 · 보여 줄 자료 10장 · 내 발표 자료 모두
+     두 칸씩 · 같은 높이(44px) · 같은 회색 바탕 · 지금 칸은 옅은 파랑. 묶음 머리도 한 모양(작은 파란 「STEP n」 + 굵은 이름).
+     전에는 STEP 1 만 그림 큰 줄 · 보여 줄 자료는 바탕 없는 글자 · 내 발표 자료는 파란 상자 · 낮은 화면만 두 칸이었습니다. */
+  /* 메뉴 기둥을 256 → 296px — 열한 칸 이름이 두 칸씩에서도 안 잘리게(「투자 포트폴리오」 · 「연금 시뮬레이션」) */
+  body .report-topbar{ background:#fff !important; width:var(--fin-menu-w,296px) !important; }
+  body .main{ padding-left:var(--fin-menu-w,296px) !important; }
+  body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ left:var(--fin-menu-w,296px) !important; }
+  body .report-topbar .report-top-head{ padding:18px 14px 10px !important; gap:8px !important; }
+  body .report-topbar .report-kicker{ font-size:12px !important; line-height:1.45 !important; color:var(--pb-mute) !important; }
+  body .report-topbar .report-title{ font-size:19px !important; line-height:1.3 !important; }
+  body .report-topbar .report-top-head > .report-action-row{ gap:0 !important; padding-top:2px !important; }
+  body .report-topbar .report-top-head > .report-action-row > *{ min-height:40px; font-size:13.5px !important; }
+  body .report-topbar .top-tab-grid.fst-on{ padding:0 12px 24px !important; gap:0 !important; }
+  /* 묶음 — 위에 가는 선 하나 · 머리 한 모양 */
+  body .report-topbar .top-tab-grid.fst-on .fst-grp, body .report-topbar .top-tab-grid.fst-on > .fst-my{
+    display:block !important; margin:0 !important; padding:14px 0 12px !important; background:none !important; border:0 !important;
+    border-top:1px solid var(--ft-g100,#F2F4F6) !important; border-radius:0 !important; box-shadow:none !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd{ display:flex !important; flex-direction:row !important; align-items:baseline !important; gap:6px !important;
+    padding:0 2px 8px !important; margin:0 !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd b{ font-size:12px !important; font-weight:800 !important; color:var(--pb-navy) !important; letter-spacing:0 !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd span{ font-size:15px !important; font-weight:800 !important; color:var(--pb-ink) !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd em{ display:none !important; }
+  /* 칸 — 모두 두 칸씩 · 같은 결 */
+  body .report-topbar .top-tab-grid.fst-on .fst-row{ display:grid !important; grid-template-columns:1fr 1fr !important; gap:6px !important; width:auto !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab, body .report-topbar .top-tab-grid.fst-on .fst-act{
+    display:flex !important; align-items:center !important; justify-content:flex-start !important; width:auto !important; min-width:0 !important;
+    min-height:44px !important; height:44px !important; margin:0 !important; padding:0 10px !important; gap:0 !important;
+    border:0 !important; border-radius:12px !important; background:var(--ft-g50,#F7F8FA) !important; box-shadow:none !important;
+    grid-template-columns:none !important; text-align:left !important; transition:background .12s; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab:hover, body .report-topbar .top-tab-grid.fst-on .fst-act:hover{ background:var(--ft-g100,#F2F4F6) !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-ico, body .report-topbar .top-tab-grid.fst-on .fst-act .rt-ico,
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-sub{ display:none !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-title, body .report-topbar .top-tab-grid.fst-on .fst-act .fst-at{
+    display:block !important; min-width:0; font-size:14px !important; font-weight:600 !important; color:var(--pb-ink2) !important; line-height:1.25 !important;
+    white-space:normal !important; word-break:keep-all !important; overflow:hidden !important; }   /* 긴 이름(일시납·쿠폰 vs 부동산)은 두 줄로 — 자르지 않습니다 */
+  body .report-topbar .top-tab-grid.fst-on .report-tab.on{ background:var(--pb-navyL) !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab.on .rt-title{ color:var(--pb-navy) !important; font-weight:800 !important; }
+  /* 보여 줄 자료 · 10장 — 칸 줄 안의 작은 머리(한 줄을 다 씀) */
+  body .report-topbar .top-tab-grid.fst-on .fst-show-k{ display:block !important; grid-column:1 / -1 !important; margin:6px 0 0 !important; padding:4px 2px 0 !important;
+    border:0 !important; font-size:12.5px !important; font-weight:700 !important; color:var(--pb-mute) !important; letter-spacing:0 !important; }
 }
-@media screen and (min-width:981px) and (max-height:860px){
-  /* 더 낮은 화면(1366×768 · 1280×720) — 머리를 줄여 열한 칸이 다 들게: 인쇄 단추 둘을 한 줄에 · 제목 한 줄 */
-  .report-top-head{ padding-top:10px !important; gap:6px !important; }
-  .report-top-head .report-title{ font-size:18px !important; line-height:1.3; }
-  .report-top-head > .report-action-row{ flex-direction:row !important; flex-wrap:nowrap; gap:4px !important; padding-top:4px !important; }
-  .report-top-head > .report-action-row > *{ flex:1 1 0; min-width:0; min-height:44px; padding:0 6px !important; font-size:12.5px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  body .top-tab-grid.fst-on .fst-grp{ padding-top:4px !important; }
-  body .top-tab-grid.fst-on .fst-hd{ padding-bottom:2px !important; }
+@media screen and (min-width:981px) and (max-height:880px){
+  /* 낮은 노트북(1366×768 · 1280×720) — 열한 칸이 한 화면에 들게 머리만 줄입니다(칸 모양 · 크기는 그대로) */
+  body .report-topbar .report-top-head{ padding-top:12px !important; gap:6px !important; }
+  body .report-topbar .report-title{ font-size:18px !important; }
+  body .report-topbar .report-top-head > .report-action-row{ flex-direction:row !important; flex-wrap:nowrap !important; gap:4px !important; }
+  body .report-topbar .report-top-head > .report-action-row > *{ flex:1 1 0; min-width:0; min-height:44px; padding:0 4px !important; font-size:12px !important; white-space:nowrap; justify-content:center; text-align:center; }
+  body .report-topbar .top-tab-grid.fst-on .fst-grp, body .report-topbar .top-tab-grid.fst-on > .fst-my{ padding:8px 0 8px !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd{ padding-bottom:6px !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-row{ gap:4px !important; }
 }
 @media screen and (max-width:980px){
   /* 폰 · 작은 태블릿 — 메뉴는 위에 붙는 가로 띠. 굴려도 늘 위에 있고, 접는 단추는 없습니다 */
