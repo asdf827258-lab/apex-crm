@@ -59,14 +59,11 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   /* 판 X205 — 우하단 「발표」 단추는 없앴습니다(사장님 말씀 「둘다 함께 해 모아줘」 · 발표 세 벌 → 한 곳).
      발표는 「함께 점검 상담」 정리 장의 「발표 덱으로 이어 보기」 에서 엽니다 */
   is(await page.locator('#apexPresentBtn').count() === 0, '우하단 「발표」 단추는 없다 — 발표는 함께 점검 상담 한 곳');
-  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」.
-     정리 장의 「보여 줄 자료로 이어 보기」 문도 뺐습니다 — 문이 없는지를 잽니다 */
   await page.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  is(await page.locator('#wkOv .wk-door-deck').count() === 0, '정리 장에 「보여 줄 자료로 이어 보기」 문이 없다(본체로 옮김 · 판 X831)');
-  await page.evaluate(() => { if (typeof wkClose === 'function') wkClose(); });
-  await page.evaluate(() => { apexCloseModal(); apexPickTrack(); }); await page.waitForTimeout(320);
+  await page.click('#wkOv .wk-door-deck');
+  await page.waitForTimeout(320);
   const sheet = await page.locator('#apexTrackSheet').count();
-  is(sheet === 1, '옛 고르기 판(apexPickTrack)도 그대로 뜬다');
+  is(sheet === 1 && !(await page.$('#wkOv')), '정리 장의 「발표 덱으로 이어 보기」 를 누르면 상담 창이 닫히고 고르기 판이 뜬다');
   is(await page.locator('#apexTrackSheet #apexInf').count() === 1, '발표 물가상승률은 고르기 판 안에서 고른다');
   const tracks = await page.$$eval('#apexTrackSheet .tk[data-tk]',
     els => els.map(e => ({ k: e.getAttribute('data-tk'),

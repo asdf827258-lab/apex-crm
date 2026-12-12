@@ -54,7 +54,7 @@ const head = (t) => console.log('\n' + t);
   const endBtns = await pg.$$eval('#wkOv .wk-end button', (bs) => bs.map((x) => x.textContent.trim()));
   is(endBtns.length === 1 && /답 지우기/.test(endBtns[0]), '정리 장에는 「처음부터 · 답 지우기」 만 — ' + JSON.stringify(endBtns));
   const nSl = await pg.evaluate(() => wkSlides().length);
-  is(nSl >= 20 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장 (판 X664 — 보험 장 넷 · 물음 다섯을 빼 스물 이상)');
+  is(nSl >= 30 && (await pg.$('#wkOv .wk-top .wk-parts')), '함께 점검 상담이 엔진 테마로 열린다 — ' + nSl + '장');
   await pg.evaluate(() => wkClose());
 
   head('나. ★★ 점검 답은 고객마다');
@@ -125,10 +125,8 @@ const head = (t) => console.log('\n' + t);
   await pg.click('#wkOv .wk-door-ppt');
   is(await pg.evaluate(() => (document.getElementById('tab-plan') || {}).classList.contains('on') && !document.getElementById('wkOv')), '정리 장의 「PPT 12장으로 보기」 → PPT 가 열린다');
   await pg.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」 — 정리 장의 「보여 줄 자료」 문은 뺐습니다 */
-  is(await pg.locator('#wkOv .wk-door-deck').count() === 0, '정리 장에 「보여 줄 자료로 이어 보기」 문이 없다(본체로 옮김 · 판 X831)');
-  await pg.evaluate(() => { if (typeof wkClose === 'function') wkClose(); });
-  await pg.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
+  await pg.click('#wkOv .wk-door-deck');
+  is(await pg.evaluate(() => !!document.getElementById('apexTrackSheet') && !!document.querySelector('#apexTrackSheet #apexInf')), '정리 장의 「발표 덱으로 이어 보기」 → 트랙 고르기 판 (물가상승률도 그 안에)');
   await pg.evaluate(() => { if (typeof apexClosePick === 'function') apexClosePick(); wkSave({ ans: {}, vals: {} }); wkAnswer('nps', '모름'); });
   const g = await pg.evaluate(() => { switchTab('guide', document.querySelector('.report-tab')); const t = (document.getElementById('tab-guide') || {}).innerText || '';
     switchTab('final', null); const m = (document.getElementById('tab-final') || {}).innerText || ''; return { t, m, qs: WK_ITEMS.map((x) => x.q) }; });
