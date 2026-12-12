@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="light" lang="ko" class="pb-toss">
+<html data-theme="light" lang="ko" class="pb-toss pb-one">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -784,7 +784,7 @@ a { color: inherit; text-decoration: none; }
   font-size:var(--t6,13px);
   font-weight: 700;
 }
-.fc-ok   { background: var(--pos-l); color: #065F46; }
+.fc-ok   { background: var(--pos-l); color: var(--pb-navy); }
 .fc-warn { background: var(--warn-l); color: #7D4F00; }
 .fc-bad  { background: var(--neg-l); color: #991B1B; }
 
@@ -1489,7 +1489,7 @@ body[data-sample] #finSampleBar{display:block}
 .glc-ti{flex:1;font-size:17px;font-weight:800;color:#191F28}
 .glc-ov .wk-card{margin-bottom:12px}.glc-ov .wk-body{padding-bottom:40px}
 .glc-h{font-size:21px;margin-bottom:12px}.glc-d{color:#18A5A5}
-.glc-sample{max-width:560px;margin:0 auto 12px;background:#FFF8E1;border:1px solid #FFE08A;border-radius:14px;padding:10px 14px;font-size:14px;color:#7A5B00}
+.glc-sample{max-width:560px;margin:0 auto 12px;background:#F2F4F6;border:0;border-radius:14px;padding:10px 14px;font-size:14px;color:#333D4B}
 .glc-k,.glc-list,.glc-foot,.glc-doors{max-width:560px;margin-left:auto;margin-right:auto}
 .glc-k{font-size:15px;font-weight:800;color:#4E5968;margin:20px auto 8px;padding:0 4px}
 .glc-list{display:flex;flex-direction:column;gap:10px}
@@ -1541,9 +1541,9 @@ input.fin-lock{background:rgba(49,130,246,.10)!important}
 .glc-mn{margin-top:8px;font-size:13.5px;line-height:1.6;color:#6B7684}.glc-mn b{color:#4E5968}
 .glc-m.none .glc-ml{color:#6B7684}
 .glc-fill{display:block;margin:6px 0 -6px auto;min-height:44px;border:0;border-radius:12px;background:none;color:#1B64DA;font:inherit;font-size:15px;font-weight:700;padding:0 4px 0 14px;cursor:pointer}
-.glc-sex{max-width:560px;margin:10px auto 0;background:#FFF8E1;border-radius:14px;padding:10px 14px;color:#7A5B00}.glc-sex .glc-fill{display:inline-block;margin:0;min-height:36px}
+.glc-sex{max-width:560px;margin:10px auto 0;background:#F2F4F6;border-radius:14px;padding:10px 14px;color:#333D4B}.glc-sex .glc-fill{display:inline-block;margin:0;min-height:36px}
 .glc-hl{outline:3px solid #3182F6!important;outline-offset:2px}
-.fin-sexnote{background:#FFF8E1;border:1px solid #FFE08A;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#7A5B00}
+.fin-sexnote{background:#F2F4F6;border:0;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#333D4B}
 @media print{.glc-btn{display:none!important}}
 .wk-house{display:flex;flex-direction:column;gap:6px}
 .wk-hz{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;color:#fff;border-radius:12px}
@@ -2669,7 +2669,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
     min-height:44px !important; height:44px !important; margin:0 !important; padding:0 10px !important; gap:0 !important;
     border:0 !important; border-radius:12px !important; background:var(--ft-g50,#F7F8FA) !important; box-shadow:none !important;
     grid-template-columns:none !important; text-align:left !important; transition:background .12s; }
-  body .report-topbar .top-tab-grid.fst-on .report-tab:hover, body .report-topbar .top-tab-grid.fst-on .fst-act:hover{ background:var(--ft-g100,#F2F4F6) !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab:hover, body .report-topbar .top-tab-grid.fst-on .fst-act:hover{ background:var(--ft-g100) !important; }
   body .report-topbar .top-tab-grid.fst-on .report-tab .rt-ico, body .report-topbar .top-tab-grid.fst-on .fst-act .rt-ico,
   body .report-topbar .top-tab-grid.fst-on .report-tab .rt-sub{ display:none !important; }
   body .report-topbar .top-tab-grid.fst-on .report-tab .rt-title, body .report-topbar .top-tab-grid.fst-on .fst-act .fst-at{
@@ -2711,7 +2711,7 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   body .top-tab-grid.fst-on .fst-hd b{ font-size:13px !important; color:var(--pb-mute) !important; white-space:nowrap; }
   body .top-tab-grid.fst-on .fst-row{ display:flex !important; flex-direction:row !important; flex-wrap:nowrap; gap:6px; width:auto !important; }
   body .top-tab-grid.fst-on .report-tab, body .top-tab-grid.fst-on .fst-act{ display:flex !important; flex:none; align-items:center; gap:4px; width:auto !important; min-height:44px; height:44px;
-    padding:0 14px !important; margin:0 !important; border-radius:999px !important; background:var(--ft-g100,#F2F4F6) !important; border:0 !important; }
+    padding:0 14px !important; margin:0 !important; border-radius:999px !important; background:var(--ft-g100) !important; border:0 !important; }
   body .top-tab-grid.fst-on .report-tab .rt-ico, body .top-tab-grid.fst-on .fst-act .rt-ico, body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none !important; }
   body .top-tab-grid.fst-on .report-tab .rt-title, body .top-tab-grid.fst-on .fst-act .fst-at{ font-size:14.5px !important; font-weight:700; color:var(--pb-ink2) !important; white-space:nowrap; }
   body .top-tab-grid.fst-on .report-tab.on{ background:var(--pb-navy) !important; }
@@ -2785,6 +2785,32 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .fq-h{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
   .fq-h h3{ margin:0; font-size:19px; font-weight:800; color:var(--pb-ink); }
   .fq-src{ font-size:14px; color:var(--pb-ink2); flex:1; }
+  .fq-empty{ padding:8px 4px; } .fq-empty b{ font-size:20px; color:var(--pb-ink); } .fq-empty p{ font-size:15px; color:var(--pb-ink2); margin:8px 0 16px; line-height:1.6; }
+  .fq-one{ display:flex; align-items:center; gap:10px; max-width:520px; } .fq-one span{ font-size:15px; font-weight:700; color:var(--pb-ink2); white-space:nowrap; }
+  .fq-one input{ flex:1; min-width:0; height:52px; border:1.5px solid transparent; border-radius:12px; background:var(--ft-g100); font-size:18px; font-weight:700; padding:0 14px; color:var(--pb-ink); }
+  .fq-one input:focus{ outline:0; border-color:var(--ft-blue); background:#fff; } .fq-one em{ font-style:normal; font-size:15px; color:var(--pb-ink2); }
+  /* 판 X829 — 화면 맨 위 「오늘 시장」 한 줄 (FQ_STRIP) */
+  .fq-strip{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; background:#fff; border-radius:16px; padding:8px 8px 8px 18px; margin:0 0 12px; min-height:60px; }
+  .fq-strip .fq-sk{ font-size:14px; font-weight:800; color:var(--pb-navy); }
+  .fq-strip .fq-si{ display:inline-flex; align-items:baseline; gap:6px; font-size:15px; }
+  .fq-strip .fq-si em{ font-style:normal; color:var(--pb-ink2); font-size:14px; }
+  .fq-strip .fq-si b{ color:var(--pb-ink); font-weight:800; }
+  .fq-strip .fq-si i{ font-style:normal; font-size:14px; font-weight:700; }
+  .fq-strip .fq-st, .fq-strip .fq-s0{ font-size:14px; color:var(--pb-ink2); }
+  .fq-strip .fq-lnk{ margin-left:auto; }
+  #tab-dashboard > .fq-strip{ order:0; }
+  /* 대시보드는 한 화면(판 X731) — 줄을 하나 더 쓰면 넘칩니다. 컴퓨터에서는 숫자 넷 옆 오른쪽 칸으로 */
+  @media (min-width:981px){
+    #tab-dashboard > #dash-metrics{ grid-column:1 / 10 !important; }
+    #tab-dashboard > .fq-strip{ grid-row:3; grid-column:10 / 13; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; gap:0 8px; padding:6px 10px 8px 16px; margin:0 !important; min-height:0; line-height:1.35; }
+    #tab-dashboard > .fq-strip > *{ grid-column:1 / -1; }
+    #tab-dashboard > .fq-strip > .fq-sk{ grid-column:1; align-self:center; }
+    #tab-dashboard > .fq-strip > [data-fq-reload]{ grid-column:2; grid-row:1; }
+    #tab-dashboard > .fq-strip .fq-si{ justify-content:space-between; }
+    #tab-dashboard > .fq-strip .fq-st{ display:none; }
+    #tab-dashboard > .fq-strip [data-fq-tab]{ display:none; }   /* 「자세히」 는 메뉴 맨 위 「오늘 시장 · 상품」 이 같은 길 — 칸 높이를 숫자 넷과 맞춥니다 */
+    #tab-dashboard > .fq-strip .fq-lnk{ margin:0; padding:0 10px; }
+  }
   .fq-lnk{ border:0; background:var(--ft-g50); color:var(--pb-navy); font-size:14px; font-weight:700; border-radius:10px; padding:8px 12px; min-height:44px; cursor:pointer; }
   .fq-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
   .fq-tile{ background:var(--ft-g50); border-radius:16px; padding:14px; }
@@ -3538,7 +3564,7 @@ function fxGet(){
        if(o&&+o.now>0)return o; }catch(e){}
   return null;
 }
-function fxNow(){ var o=fxGet(); return (o&&+o.now>0)?+o.now:FX_SEED.now; }
+function fxNow(){ var o=fxGet(); if(o&&+o.now>0) return +o.now; var L=fqEcon('usdkrw'); return L?+L.value:FX_SEED.now; }   /* 판 X829 — 안 넣으셨으면 오늘 받은 환율(받았을 때만) · 못 받으면 기본값이라고 밝힙니다 */
 function fxTgt(){ var o=fxGet(); return (o&&+o.tgt>0)?+o.tgt:FX_SEED.tgt; }
 function fxSeeded(){ return !fxGet(); }              /* 아직 사장님이 안 넣었나 */
 function fxWhen(){ var o=fxGet(); return (o&&o.at)?o.at:''; }
@@ -3561,6 +3587,8 @@ function fxSet(now,tgt){
 }
 /* 환율을 쓰는 화면마다 <b>어디서 온 값인지</b> 한 줄로 밝힌다 */
 function fxNoteHtml(){
+  var L=fxSeeded()&&fqEcon('usdkrw');
+  if(L) return '<div class="sb-note">오늘 받은 환율 <b>'+fxNow().toLocaleString()+'원</b> · '+fqEsc(L.time||fqTime(FQ.live.at))+' 한국은행 — 고치시면 그 값으로 셉니다.</div>';
   return fxSeeded()
     ? '<div class="sb-note" style="color:#8a5a00"><b>환율은 아직 안 넣으신 기본값</b>('+
       fxNow().toLocaleString()+'원)입니다 — 오늘 환율로 바꿔 주세요. '+
@@ -4431,6 +4459,28 @@ function fqRateHtml(code){
   var q=fqQuote(code); if(!q||q.changeRate==null) return '<span class="fq-q0">시세 보기 →</span>';
   var r=+q.changeRate; return '<b class="'+(r>0?'fq-up':r<0?'fq-dn':'')+'">'+(r>0?'+':'')+r.toFixed(2)+'%</b>';
 }
+function fqEcon(id){ var L=FQ.live; return L&&L.econ ? L.econ.filter(function(x){ return x.id===id; })[0]||null : null; }
+/* 판 X829 — 사장님 말씀 (2026-12-12) 「화면에 연동시켜서 바로 띄워야지」 — 오늘 시장 값을 그 값을 쓰는 화면 맨 위에 한 줄로.
+   어느 화면에 무엇을 세우는지는 이 표 하나(5번) · 값은 fqLoad 가 받은 것 그대로 · 못 받으면 못 받았다고(1번) */
+var FQ_STRIP={ dashboard:['base_rate','usdkrw','idx1'], realestate:['base_rate','cd91','ktb3'], invest:['idx','usdkrw','ktb3'], pension:['base_rate','ktb3'], cashflow:['base_rate','cpi'] };
+function fqStrip(key){
+  var want=FQ_STRIP[key]; if(!want) return '';
+  var L=FQ.live, it=[];
+  if(L) want.forEach(function(w){
+    if(w==='idx'||w==='idx1') L.idx.slice(0,w==='idx1'?1:3).forEach(function(x){ var r=x.changeRate; it.push('<span class="fq-si"><em>'+fqEsc(x.name)+'</em><b>'+(+x.price).toLocaleString()+'</b>'+(r!=null?'<i class="'+(r>0?'fq-up':r<0?'fq-dn':'')+'">'+(r>0?'+':'')+r+'%</i>':'')+'</span>'); });
+    else { var x=fqEcon(w); if(x) it.push('<span class="fq-si"><em>'+fqEsc(x.name)+'</em><b>'+(+x.value).toLocaleString()+fqEsc(x.unit||'')+'</b></span>'); } });
+  var head='<span class="fq-sk">오늘 시장</span>';
+  if(!it.length) return head+'<span class="fq-s0">'+(FQ.busy?'받아 오는 중…':'실시간 값을 못 받아 왔습니다 — 숫자를 만들지 않습니다')+'</span><button type="button" class="fq-lnk" data-fq-reload="1">다시 받기</button>';
+  return head+it.join('')+'<span class="fq-st">'+fqTime(L.at)+' 받음</span><button type="button" class="fq-lnk" data-fq-tab="ptoday">자세히 →</button>';
+}
+function fqStripPaint(){
+  var on=document.querySelector('.tab-pane.on'); if(!on) return; var key=on.id.replace('tab-',''); if(!FQ_STRIP[key]) return;
+  var bar=on.querySelector(':scope > .fq-strip');
+  if(!bar){ bar=document.createElement('div'); bar.className='fq-strip'; }
+  var fb=on.querySelector(':scope > #fstBar');   /* 머리 띠(한 벌 · 화면마다 옮겨 다님) 바로 밑 — 없으면 맨 위 */
+  if(fb){ if(fb.nextSibling!==bar) on.insertBefore(bar,fb.nextSibling); } else if(on.firstChild!==bar) on.insertBefore(bar,on.firstChild);
+  var h=fqStrip(key); if(bar._h!==h){ bar._h=h; bar.innerHTML=h; }
+}
 function fqTime(iso){ try{ var d=new Date(iso); return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
 function fqSayToday(){
   var L=FQ.live, b=L&&L.econ.filter(function(x){ return x.id==='base_rate'; })[0];
@@ -4540,10 +4590,10 @@ function fqMine(){
   return h;
 }
 function fqPaint(){
-  var cur=document.querySelector('.tab-pane.on'); if(cur&&cur.id==='tab-invest') fqLoad(false);   /* 투자 포트폴리오의 ETF 시세도 같은 한 번 */
+  fqLoad(false);   /* 판 X829 — 열자마자 한 번(10분 보관 · 탭이 뒤로 가면 쉼) — 어느 화면에서 열어도 시장 값이 바로 섭니다 */
+  try{ fqStripPaint(); }catch(e){}
   var on=document.querySelector('.tab-pane.fq-pane.on'); if(!on) return;
   var key=on.id.replace('tab-',''), box=on.querySelector('[data-fq]'); if(!box) return;
-  if(key==='ptoday'||key==='pmine') fqLoad(false);
   var act=document.activeElement, keep=act&&act.getAttribute&&act.getAttribute('data-fq-in'), pos=keep?act.selectionStart:null;
   var html=key==='ptoday'?fqToday():key==='pquick'?fqQuick():fqMine();
   if(box._h!==html){ box._h=html; box.innerHTML=html;
@@ -4559,6 +4609,7 @@ document.addEventListener('click',function(e){
   var k=t.getAttribute('data-fq-tab'), b=finStepBtn(k); if(b){ b.click(); try{ window.scrollTo(0,0); }catch(x){} }
 });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(fqPaint,0); });
+document.addEventListener('focusout',function(e){ var t=e.target; if(t&&t.getAttribute&&t.getAttribute('data-fq-in')==='inh_total'&&t.closest('#inherit-content')) setTimeout(function(){ try{ renderInherit(); render(); }catch(x){} },0); });
 function finStepsInit(){ try{ ffpBuild(); }catch(e){ console.error('팩트파인딩 칸 옮기기', e); } finStepsBuild(); finStepPaint();
   var ig=document.querySelector('.input-guide'); if(ig&&!ig.querySelector('.tz-char')){ var w=document.createElement('div'); w.innerHTML=finChar(); if(w.firstChild){ var t=document.createElement('div'); while(ig.firstChild) t.appendChild(ig.firstChild); ig.appendChild(w.firstChild); ig.appendChild(t); } } }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finStepsInit);
@@ -5558,7 +5609,7 @@ function renderInvestTab() {
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
                 ${isRec?`<span style="background:${riskColor};color:white;font-size:var(--t6,13px);font-weight:700;padding:2px 6px;border-radius:99px">★ ${currentRisk} 추천</span>`:''}
                 <span style="background:var(--bl);color:var(--blue);font-size:var(--t6,13px);font-weight:700;padding:2px 6px;border-radius:99px">CORE ETF</span>
-                ${a.account.map(acc=>`<span style="background:${acc==='연금저축'?'var(--pb-posL)':acc==='IRP'?'var(--pb-goldL)':acc==='ISA'?'#FFF9E6':'var(--g1)'};color:${acc==='연금저축'?'var(--pb-pos)':acc==='IRP'?'var(--pb-goldT)':acc==='ISA'?'var(--pb-warn)':'var(--g6)'};font-size:var(--t6,13px);font-weight:700;padding:2px 5px;border-radius:99px">${acc}</span>`).join('')}
+                ${a.account.map(acc=>`<span style="background:${acc==='연금저축'?'var(--pb-posL)':acc==='IRP'?'var(--pb-goldL)':acc==='ISA'?'var(--ft-g100)':'var(--g1)'};color:${acc==='연금저축'?'var(--pb-pos)':acc==='IRP'?'var(--pb-goldT)':acc==='ISA'?'var(--pb-warn)':'var(--g6)'};font-size:var(--t6,13px);font-weight:700;padding:2px 5px;border-radius:99px">${acc}</span>`).join('')}
               </div>
               <div style="font-size:var(--t6,13px);font-weight:800;color:var(--g9)">${a.name}</div>
               <div style="font-size:var(--t6,13px);color:var(--g5)">${a.market} · ${a.code} · 수수료 ${a.expense}</div>
@@ -5597,7 +5648,7 @@ function renderInvestTab() {
           return `<div data-stock-card="1" style="border:1.5px solid ${isRec?'var(--pb-goldT)':'var(--g2)'};border-radius:10px;padding:11px;background:${isRec?'var(--pb-goldL)':'var(--w)'};cursor:pointer;transition:.15s" onclick="openNaverStock('${jsEsc(a.name)}','${a.code||''}','${a.market}',event)">
             <div style="display:flex;align-items:center;gap:5px;margin-bottom:5px;flex-wrap:wrap">
               ${isRec?`<span style="background:var(--pb-goldT);color:white;font-size:var(--t6,13px);font-weight:700;padding:2px 6px;border-radius:99px">★ 추천</span>`:''}
-              ${a.account.map(acc=>`<span style="background:${acc==='ISA'?'#FFF9E6':acc==='해외주식'?'var(--pb-navyL)':'var(--g1)'};color:${acc==='ISA'?'var(--pb-warn)':acc==='해외주식'?'var(--blue)':'var(--g6)'};font-size:var(--t6,13px);font-weight:700;padding:2px 5px;border-radius:99px">${acc}</span>`).join('')}
+              ${a.account.map(acc=>`<span style="background:${acc==='ISA'?'var(--ft-g100)':acc==='해외주식'?'var(--pb-navyL)':'var(--g1)'};color:${acc==='ISA'?'var(--pb-warn)':acc==='해외주식'?'var(--blue)':'var(--g6)'};font-size:var(--t6,13px);font-weight:700;padding:2px 5px;border-radius:99px">${acc}</span>`).join('')}
               <span style="font-size:var(--t6,13px);font-weight:700;background:#EEF1F6;color:var(--g6);padding:2px 5px;border-radius:99px">${a.risk}</span>
             </div>
             <div style="font-size:var(--t6,13px);font-weight:800;color:var(--g9)">${a.name}</div>
@@ -5636,7 +5687,7 @@ function renderInvestTab() {
             <div style="font-size:var(--t5,14px);font-weight:800;color:var(--g9)">ISA 계좌 (개인종합자산관리계좌)</div>
             <div style="font-size:var(--t6,13px);color:var(--pb-warn)">비과세·분리과세 한도 있음 (요건 충족 시 — 한도는 세법을 확인하십시오)</div>
           </div>
-          <span style="background:var(--pb-warnF);color:white;font-size:var(--t6,13px);font-weight:700;padding:3px 8px;border-radius:99px;margin-left:auto">지금 바로 개설 가능</span>
+          <span style="background:var(--pb-navyL);color:var(--pb-navy);font-size:var(--t6,13px);font-weight:700;padding:3px 8px;border-radius:99px;margin-left:auto">지금 바로 개설 가능</span>
         </div>
         <div class="g3" style="margin-bottom:10px">
           <div style="background:white;border-radius:8px;padding:10px;text-align:center">
@@ -5730,7 +5781,7 @@ function renderInvestTab() {
             <div style="font-size:var(--t5,14px);font-weight:800;color:var(--g9)">연금저축펀드</div>
             <div style="font-size:var(--t6,13px);color:var(--pb-pos)">세액공제 대상 (요건·한도 충족 시) · ETF 자유 투자 · 은퇴 후 연금소득</div>
           </div>
-          <span style="background:var(--pb-posF);color:white;font-size:var(--t6,13px);font-weight:700;padding:3px 8px;border-radius:99px;margin-left:auto">ETF 자유롭게</span>
+          <span style="background:var(--pb-navyL);color:var(--pb-navy);font-size:var(--t6,13px);font-weight:700;padding:3px 8px;border-radius:99px;margin-left:auto">ETF 자유롭게</span>
         </div>
         <div class="g3" style="margin-bottom:10px">
           <div style="background:white;border-radius:8px;padding:10px;text-align:center">
@@ -7664,11 +7715,11 @@ function renderTotalReport(){
   var today=new Date().toLocaleDateString('ko-KR');
   var h='';
 
-  h+='<div style="border-radius:20px;padding:30px 34px;background:linear-gradient(135deg,var(--pb-navy) 0%,var(--pb-navy2) 100%);color:#fff;margin-bottom:14px;border-bottom:4px solid var(--pb-gold)">'+
-    '<div style="font-size:var(--t6,13px);font-weight:800;letter-spacing:2px;color:var(--pb-goldL)">TOTAL FINANCIAL REPORT</div>'+
+  h+='<div style="border-radius:20px;padding:30px 34px;background:var(--pb-navyL);color:var(--pb-ink);margin-bottom:14px">'+   /* 판 X829 — 한 벌: 그러데이션 머리 대신 옅은 파랑 판 */
+    '<div style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-navy)">종합 재무 정리표</div>'+
     '<div style="font-size:29px;font-weight:900;letter-spacing:-1.2px;margin-top:8px;line-height:1.3">'+trEsc(c.name)+'님의<br>종합 재무 정리표</div>'+
-    '<div style="font-size:var(--t6,13px);color:rgba(255,255,255,.86);margin-top:10px;line-height:1.7">흩어져 있던 걸 한 장에 모았습니다. 지금 잘 하고 계신 것과, 조금만 손보면 되는 것을 나눠서 정리했습니다.</div>'+
-    '<div style="font-size:var(--t6,13px);color:rgba(255,255,255,.78);margin-top:14px">'+today+' 기준 · '+c.age+'세 · 은퇴까지 '+c.left+'년</div>'+
+    '<div style="font-size:var(--t5,14px);color:var(--pb-ink2);margin-top:10px;line-height:1.7">흩어져 있던 걸 한 장에 모았습니다. 지금 잘 하고 계신 것과, 조금만 손보면 되는 것을 나눠서 정리했습니다.</div>'+
+    '<div style="font-size:var(--t5,14px);color:var(--pb-ink2);margin-top:14px">'+today+' 기준 · '+c.age+'세 · 은퇴까지 '+c.left+'년</div>'+
   '</div>';
 
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:14px">'+
@@ -8653,7 +8704,7 @@ function renderDollarUpgrade() {
       <div class="card-body">
         <table style="width:100%;border-collapse:collapse;font-size:var(--t6,13px)">
           <thead>
-            <tr style="background:var(--ink-2);color:white">
+            <tr style="background:var(--ft-g100);color:var(--pb-ink)">
               <th style="padding:8px 12px;text-align:left;border-radius:6px 0 0 6px;font-size:var(--t6,13px)">경과 연수</th>
               <th style="padding:8px 12px;text-align:right;font-size:var(--t6,13px)">예상 자산</th>
               <th style="padding:8px 12px;text-align:right;font-size:var(--t6,13px)">환율 반영</th>
@@ -9020,7 +9071,15 @@ function renderRealEstate() {
 function renderInherit() {
   if (!$('inherit-content')) return;
   /* 셈은 finInherit 한 곳에서 — 결과지·점수·상담가이드가 같은 상속세를 말합니다(판 X213 · 5번) */
+  var ae=document.activeElement; if(ae&&ae.getAttribute&&ae.getAttribute('data-fq-in')==='inh_total'&&$('inherit-content').contains(ae)) return;   /* 적는 중에는 칸을 안 갈아 끼웁니다 — 다 적고 나가면(focusout) 셉니다 */
   var I0=finInherit();
+  /* 판 X829 — 상속 재산이 비었으면 0 으로 줄줄이 세우지 않습니다(1번) — 그 칸을 이 자리에서 바로 받습니다 */
+  if(!(I0.total>0)){
+    $('inherit-content').innerHTML='<div class="card"><div class="fq-empty"><b>상속 재산을 적으면 상속세를 셉니다</b>'+
+      '<p>집 · 예금 · 보험금 · 사업체를 합친 대략의 값이면 됩니다. 비어 있는 동안은 아무 숫자도 만들지 않습니다.</p>'+
+      '<label class="fq-one"><span>총 예상 상속 자산</span><input type="number" inputmode="numeric" data-fq-in="inh_total" placeholder="예: 80000"><em>만원</em></label></div></div>';
+    return;
+  }
   var total=I0.total, spouse=I0.spouse, children=I0.children, gift=I0.gift, cashAmt=I0.cashAmt, giftTo=I0.giftTo, memo=I0.memo, age=I0.age, houseVal=I0.houseVal, mortgage=I0.mortgage, spouseExists=I0.spouseExists, heirs=I0.heirs, legalSpouseShare=I0.legalSpouseShare, spouseDeduct=I0.spouseDeduct, lumpDeduct=I0.lumpDeduct, basicPlusPersonal=I0.basicPlusPersonal, dMinorN=I0.dMinorN, dMinorAge=I0.dMinorAge, dElderN=I0.dElderN, dDisN=I0.dDisN, dDisLife=I0.dDisLife, dHomeYN=I0.dHomeYN, dSoloSp=I0.dSoloSp, dChild=I0.dChild, dMinor=I0.dMinor, dElder=I0.dElder, dDis=I0.dDis, lumpOK=I0.lumpOK, personalDeduct=I0.personalDeduct, lumpPicked=I0.lumpPicked, dHome=I0.dHome, financialEstate=I0.financialEstate, financialDeduct=I0.financialDeduct, debtDeduct=I0.debtDeduct, totalDeduct=I0.totalDeduct, taxable=I0.taxable, inheritTax=I0.inheritTax;
   function fmt0(v){ return Math.round(v).toLocaleString(); }
   function row(l,v,c,note){ return '<div class="cmp-row"><div><span class="cmp-lbl">'+l+'</span>'+(note?'<span style="font-size:var(--t6,13px);color:var(--ink-5);margin-left:5px">'+note+'</span>':'')+'</div><span class="cmp-val" style="color:'+(c||'var(--ink-1)')+'">'+v+'</span></div>'; }
@@ -9062,14 +9121,14 @@ function renderInherit() {
   var taxRows = [
     ['1억 이하','10%','0',10000],['5억 이하','20%','1,000만',50000],['10억 이하','30%','6,000만',100000],['30억 이하','40%','1억6,000만',300000],['30억 초과','50%','4억6,000만',999999999]
   ].map(function(r){var on = taxable>prev && taxable<=r[3]; prev=r[3]; return '<tr style="background:'+(on?'var(--primary-pale)':'transparent')+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(on?'현재구간':'')+'</td></tr>';}).join('');
-  var top = '<div class="mg m5"><div class="mb blue"><div class="ml">총 상속재산</div><div class="mv b">'+fmt0(total)+'<small>만</small></div></div><div class="mb green"><div class="ml">공제 합계</div><div class="mv g">'+fmt0(totalDeduct)+'<small>만</small></div></div><div class="mb gold"><div class="ml">과세표준</div><div class="mv o">'+fmt0(taxable)+'<small>만</small></div></div><div class="mb red"><div class="ml">예상 상속세</div><div class="mv r">'+fmt0(inheritTax)+'<small>만</small></div></div><div class="mb"><div class="ml">실효세율</div><div class="mv">'+effRate+'<small>%</small></div><div class="mu">한계 '+mRate+'%</div></div></div>';
-  var calc = top + '<div class="g2"><div>'+row('배우자 법정상속분',fmt0(legalSpouseShare)+'만원','var(--primary)')+row('배우자 공제',fmt0(spouseDeduct)+'만원','var(--pos)','최소 5억~최대 30억')+row('일괄/인적공제',fmt0(personalDeduct)+'만원','var(--pos)','일괄 5억 vs 기초+인적')+row('금융재산 공제 추정',fmt0(financialDeduct)+'만원','var(--pos)','순금융 20%, 최대 2억')+row('채무 공제',fmt0(debtDeduct)+'만원','var(--pos)')+'</div><div>'+row('1차 납부 필요액',fmt0(firstPay)+'만원','var(--neg)','연부연납 가정')+row('5년 분납액/년',fmt0(annualDefer)+'만원','var(--warn)')+row('연 이자 추정',fmt0(deferInterest)+'만원','var(--warn)','1.2% 가정')+row('준비한 현금',fmt0(cashAmt)+'만원','var(--primary)')+row('납부재원 부족액',fmt0(cashShort)+'만원',cashShort?'var(--neg)':'var(--pos)')+'</div></div><div style="overflow:auto;margin-top:10px"><table class="fc-table"><thead><tr><th>과세표준</th><th>세율</th><th>누진공제</th><th>판정</th></tr></thead><tbody>'+taxRows+'</tbody></table></div>'+hb(inheritTax>0?'orange':'green',(inheritTax>0?'⚠️':'✅')+' <b>세무사식 1차 진단:</b> '+(inheritTax>0?'상속세가 발생하는 구조입니다. 핵심은 “세금을 줄이는 것”보다 <b>6개월 내 납부 재원</b>과 <b>상속인 분쟁 방지</b>입니다.':'현 입력 기준 상속세 부담은 낮습니다. 그래도 재산목록·수익자·유언장 정리는 필요합니다.'));
-  var giftBody = '<div class="mg m4"><div class="mb blue"><div class="ml">증여 예정액</div><div class="mv b">'+fmt0(gift)+'<small>만</small></div></div><div class="mb green"><div class="ml">10년 공제</div><div class="mv g">'+fmt0(giftDeduct)+'<small>만</small></div><div class="mu">대상 '+giftTo+'</div></div><div class="mb red"><div class="ml">증여세</div><div class="mv r">'+fmt0(giftTax)+'<small>만</small></div></div><div class="mb '+(netBenefit>=0?'green':'red')+'"><div class="ml">순 절감효과</div><div class="mv '+(netBenefit>=0?'g':'r')+'">'+(netBenefit>=0?'+':'')+fmt0(netBenefit)+'<small>만</small></div></div></div>'+
+  var top = '<div class="mg m5"><div class="mb blue"><div class="ml">총 상속재산</div><div class="mv b">'+psWon(total)+'</div></div><div class="mb green"><div class="ml">공제 합계</div><div class="mv g">'+psWon(totalDeduct)+'</div></div><div class="mb gold"><div class="ml">과세표준</div><div class="mv o">'+psWon(taxable)+'</div></div><div class="mb red"><div class="ml">예상 상속세</div><div class="mv r">'+psWon(inheritTax)+'</div></div><div class="mb"><div class="ml">실효세율</div><div class="mv">'+effRate+'<small>%</small></div><div class="mu">한계 '+mRate+'%</div></div></div>';
+  var calc = top + '<div class="g2"><div>'+row('배우자 법정상속분',psWon(legalSpouseShare),'var(--primary)')+row('배우자 공제',psWon(spouseDeduct),'var(--pos)','최소 5억~최대 30억')+row('일괄/인적공제',psWon(personalDeduct),'var(--pos)','일괄 5억 vs 기초+인적')+row('금융재산 공제 추정',psWon(financialDeduct),'var(--pos)','순금융 20%, 최대 2억')+row('채무 공제',psWon(debtDeduct),'var(--pos)')+'</div><div>'+row('1차 납부 필요액',psWon(firstPay),'var(--neg)','연부연납 가정')+row('5년 분납액/년',psWon(annualDefer),'var(--warn)')+row('연 이자 추정',psWon(deferInterest),'var(--warn)','1.2% 가정')+row('준비한 현금',psWon(cashAmt),'var(--primary)')+row('납부재원 부족액',psWon(cashShort),cashShort?'var(--neg)':'var(--pos)')+'</div></div><div style="overflow:auto;margin-top:10px"><table class="fc-table"><thead><tr><th>과세표준</th><th>세율</th><th>누진공제</th><th>판정</th></tr></thead><tbody>'+taxRows+'</tbody></table></div>'+hb(inheritTax>0?'orange':'green',(inheritTax>0?'⚠️':'✅')+' <b>세무사식 1차 진단:</b> '+(inheritTax>0?'상속세가 발생하는 구조입니다. 핵심은 “세금을 줄이는 것”보다 <b>6개월 내 납부 재원</b>과 <b>상속인 분쟁 방지</b>입니다.':'현 입력 기준 상속세 부담은 낮습니다. 그래도 재산목록·수익자·유언장 정리는 필요합니다.'));
+  var giftBody = '<div class="mg m4"><div class="mb blue"><div class="ml">증여 예정액</div><div class="mv b">'+psWon(gift)+'</div></div><div class="mb green"><div class="ml">10년 공제</div><div class="mv g">'+psWon(giftDeduct)+'</div><div class="mu">대상 '+giftTo+'</div></div><div class="mb red"><div class="ml">증여세</div><div class="mv r">'+psWon(giftTax)+'</div></div><div class="mb '+(netBenefit>=0?'green':'red')+'"><div class="ml">순 절감효과</div><div class="mv '+(netBenefit>=0?'g':'r')+'">'+(netBenefit>=0?'+':'')+psWon(netBenefit)+'</div></div></div>'+
     '<div class="timeline">'+[0,10,20,30].map(function(y,i){var a=age+y; if(a>85) return ''; return '<div class="tl-item"><div class="tl-dot" style="background:var(--pos-l);color:var(--pos)">'+(i+1)+'</div><div class="tl-con"><div class="tl-title">'+a+'세 증여 실행</div><div class="tl-desc">'+giftTo+' 기준 10년 공제 '+fmt0(giftDeduct)+'만원 활용. 자녀 '+children+'명 기준 회차당 '+fmt0(recommendedGiftPerRound)+'만원까지 세부담 낮음.</div></div></div>';}).join('')+'</div>'+hb('blue','💡 <b>증여 솔루션:</b> 10년 단위 공제는 “한 번에 크게”보다 “일찍, 나누어, 증빙 남기기”가 핵심입니다. 손자녀 증여는 세대생략 할증 30%가 붙을 수 있으나, 상속재산을 한 세대 건너뛰는 효과가 있어 고액자산가에게는 전략이 될 수 있습니다.');
-  var prop = '<div class="g3"><div style="border:1.5px solid var(--ink-7);border-radius:var(--r);padding:13px"><div style="font-weight:800;margin-bottom:6px">직접 증여</div>'+row('증여 과세가액',fmt0(giftBaseHouse)+'만원')+row('증여세',fmt0(houseGiftTax)+'만원','var(--neg)')+row('취득세',fmt0(houseGiftAcq)+'만원','var(--neg)')+'<div class="hb orange">공시가격/시가 인정액, 취득세, 향후 양도세 이월과세를 함께 봐야 합니다.</div></div><div style="border:1.5px solid var(--ink-7);border-radius:var(--r);padding:13px"><div style="font-weight:800;margin-bottom:6px">매각 후 현금증여</div>'+row('양도세 추정',fmt0(saleTax)+'만원','var(--neg)')+row('현금 증여세',fmt0(cashGiftTax)+'만원','var(--neg)')+row('총 세부담',fmt0(saleTax+cashGiftTax)+'만원','var(--neg)')+'<div class="hb navy">현금화가 쉬워 분쟁은 줄지만 양도세와 증여세가 동시에 발생할 수 있습니다.</div></div><div style="border:1.5px solid var(--primary);border-radius:var(--r);padding:13px;background:var(--primary-pale)"><div style="font-weight:800;margin-bottom:6px;color:var(--primary)">부담부증여</div>'+row('채무 인수액',fmt0(mortgage)+'만원','var(--primary)')+row('순증여 과세',fmt0(burdenGiftTaxable)+'만원','var(--warn)')+row('증여세',fmt0(burdenGiftTax)+'만원','var(--neg)')+'<div class="hb blue">대출을 자녀가 실제 인수·상환해야 하며, 채무 부분은 양도로 보아 양도세가 생길 수 있습니다.</div></div></div>';
+  var prop = '<div class="g3"><div style="border:1.5px solid var(--ink-7);border-radius:var(--r);padding:13px"><div style="font-weight:800;margin-bottom:6px">직접 증여</div>'+row('증여 과세가액',psWon(giftBaseHouse))+row('증여세',psWon(houseGiftTax),'var(--neg)')+row('취득세',psWon(houseGiftAcq),'var(--neg)')+'<div class="hb orange">공시가격/시가 인정액, 취득세, 향후 양도세 이월과세를 함께 봐야 합니다.</div></div><div style="border:1.5px solid var(--ink-7);border-radius:var(--r);padding:13px"><div style="font-weight:800;margin-bottom:6px">매각 후 현금증여</div>'+row('양도세 추정',psWon(saleTax),'var(--neg)')+row('현금 증여세',psWon(cashGiftTax),'var(--neg)')+row('총 세부담',psWon(saleTax+cashGiftTax),'var(--neg)')+'<div class="hb navy">현금화가 쉬워 분쟁은 줄지만 양도세와 증여세가 동시에 발생할 수 있습니다.</div></div><div style="border:1.5px solid var(--primary);border-radius:var(--r);padding:13px;background:var(--primary-pale)"><div style="font-weight:800;margin-bottom:6px;color:var(--primary)">부담부증여</div>'+row('채무 인수액',psWon(mortgage),'var(--primary)')+row('순증여 과세',psWon(burdenGiftTaxable),'var(--warn)')+row('증여세',psWon(burdenGiftTax),'var(--neg)')+'<div class="hb blue">대출을 자녀가 실제 인수·상환해야 하며, 채무 부분은 양도로 보아 양도세가 생길 수 있습니다.</div></div></div>';
   var actions = [
     ['1순위','재산목록 확정','부동산·금융·보험·퇴직금·채무를 한 장으로 확정. 상속세는 “누락 자산”이 가장 큰 리스크입니다.','상증법 제3조·제13조'],
-    ['2순위','납부재원 확보','예상 상속세 '+fmt0(inheritTax)+'만원 중 '+(cashAmt>0?'준비한 현금으로 못 덮는 '+fmt0(cashShort)+'만원':'낼 현금 '+fmt0(cashShort)+'만원(준비한 현금 칸이 비어 있어 전액으로 셈)')+'. 현금성 금융자산·연부연납 계획으로 6개월 내 현금화 준비.','상증법 제67조'],
+    ['2순위','납부재원 확보','예상 상속세 '+fmt0(inheritTax)+'만원 중 '+(cashAmt>0?'준비한 현금으로 못 덮는 '+psWon(cashShort):'낼 현금 '+fmt0(cashShort)+'만원(준비한 현금 칸이 비어 있어 전액으로 셈)')+'. 현금성 금융자산·연부연납 계획으로 6개월 내 현금화 준비.','상증법 제67조'],
     ['3순위','10년 증여 실행','현재 나이 기준 '+rounds+'회 분할 여지. 회차당 '+fmt0(recommendedGiftPerRound)+'만원을 계좌이체·차용증·증여계약서로 증빙.','상증법 제53조'],
     ['4순위','배우자 공제 최적화','배우자 실제 상속분을 법정상속분 한도 내 설계하면 공제 효과가 큽니다. 협의분할 기한 관리 필수.','상증법 제19조'],
     ['5순위','유언·신탁 설계','재혼·가업·부동산 편중·미성년 자녀가 있으면 유언공증 또는 유언대용신탁으로 분쟁을 줄입니다.','민법 제1065조·신탁법 제59조'],
@@ -9077,7 +9136,7 @@ function renderInherit() {
   ].map(function(a,i){return '<div style="border-left:4px solid var(--primary);background:'+(i%2?'var(--ink-9)':'var(--primary-pale)')+';padding:12px 14px;border-radius:0 var(--r) var(--r) 0;margin-bottom:7px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><div><span class="badge blue">'+a[0]+'</span> <b style="font-size:var(--t6,13px)">'+a[1]+'</b></div><span style="font-size:var(--t6,13px);color:var(--ink-5)">'+a[3]+'</span></div><div style="font-size:var(--t6,13px);color:var(--ink-3);line-height:1.65">'+a[2]+'</div></div>';}).join('');
   var memoBox = memo ? hb('navy','📝 <b>특이사항:</b> '+memo) : '';
   var checks = [
-    [total>0,'상속재산 총액 파악','부동산·금융·보험·채무 포함'],[inheritTax>0,'상속세 발생 여부 확인',fmt0(inheritTax)+'만원'],[cashShort<=0,'납부재원 준비','부족 '+fmt0(cashShort)+'만원'],[gift>0,'사전증여 계획 입력','증여세 '+fmt0(giftTax)+'만원'],[rounds>0,'10년 분할 타임라인','가능 회차 '+rounds+'회'],[false,'유언장/신탁 검토','분쟁 예방 장치'],[false,'부동산 등기/취득세 검토','증여·상속 등기 비용'],[false,'전문가 검증','세무사·법무사·은행 PB 확인']
+    [total>0,'상속재산 총액 파악','부동산·금융·보험·채무 포함'],[inheritTax>0,'상속세 발생 여부 확인',psWon(inheritTax)],[cashShort<=0,'납부재원 준비','부족 '+psWon(cashShort)],[gift>0,'사전증여 계획 입력','증여세 '+psWon(giftTax)],[rounds>0,'10년 분할 타임라인','가능 회차 '+rounds+'회'],[false,'유언장/신탁 검토','분쟁 예방 장치'],[false,'부동산 등기/취득세 검토','증여·상속 등기 비용'],[false,'전문가 검증','세무사·법무사·은행 PB 확인']
   ].map(function(c){return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);background:'+(c[0]?'var(--pos-l)':'var(--white)')+';border:1px solid '+(c[0]?'var(--pb-posL)':'var(--ink-7)')+';margin-bottom:5px"><div style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(c[0]?'var(--pos)':'var(--ink-5)')+';color:white;font-size:var(--t6,13px);font-weight:800">'+(c[0]?'✓':'!')+'</div><div><div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1)">'+c[1]+'</div><div style="font-size:var(--t6,13px);color:var(--ink-4)">'+c[2]+'</div></div></div>';}).join('');
   
   function fldG(id,label,val){
@@ -11198,12 +11257,12 @@ function eduTimingHtml(rows){
     for(var k=0;k<YRS;k++)sum[k]+=y.rows[k];
     var tag=y.split
       ? '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-navy);background:var(--pb-navyL);border-radius:99px;padding:2px 7px">분할 '+y.months+'개월</span>'
-      : '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-warn);background:#FEF3E2;border-radius:99px;padding:2px 7px">일시금</span>';
+      : '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-ink2);background:var(--ft-g100);border-radius:99px;padding:2px 7px">일시금</span>';
     return '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--pb-line2);font-size:var(--t6,13px);font-weight:700">'+
       (r.name||'')+' '+tag+'</td>'+
       y.rows.map(function(v){
         return '<td style="padding:6px 6px;border-bottom:1px solid var(--pb-line2);text-align:right;font-size:var(--t6,13px);'+
-          'font-variant-numeric:tabular-nums;color:'+(v>0?'var(--pb-ink)':'#C9CFD8')+'">'+(v>0?eduMan(v):'·')+'</td>';
+          'font-variant-numeric:tabular-nums;color:'+(v>0?'var(--pb-ink)':'var(--pb-mute)')+'">'+(v>0?eduMan(v):'·')+'</td>';
       }).join('')+'</tr>';
   }).join('');
   if(!any)return '';
@@ -11214,7 +11273,7 @@ function eduTimingHtml(rows){
   var tot='<tr><td style="padding:8px;font-size:var(--t6,13px);font-weight:800;border-top:2px solid var(--pb-navyL)">그 해 들어오는 돈</td>'+
     sum.map(function(v){
       return '<td style="padding:8px 6px;text-align:right;font-size:var(--t6,13px);font-weight:800;border-top:2px solid var(--pb-navyL);'+
-        'font-variant-numeric:tabular-nums;color:'+(v>0?'var(--pb-goldT)':'#C9CFD8')+'">'+(v>0?eduMan(v):'·')+'</td>';
+        'font-variant-numeric:tabular-nums;color:'+(v>0?'var(--pb-goldT)':'var(--pb-mute)')+'">'+(v>0?eduMan(v):'·')+'</td>';
     }).join('')+'</tr>';
   var grand=sum.reduce(function(a,b){return a+b;},0);
   return '<div style="margin:16px 0 0;background:#fff;border:1px solid var(--pb-navyL);border-radius:14px;padding:14px 16px">'+
@@ -11240,7 +11299,7 @@ function eduRegion(){
 }
 function eduInfoBarHtml(){
   var o=infoGet('edu'), reg=eduRegion();
-  return '<div style="margin:0 0 14px;background:#F8F5FF;border:1px solid var(--pb-navyL);border-radius:14px;padding:14px 16px">'+
+  return '<div style="margin:0 0 14px;background:#F9FAFB;border:0;border-radius:14px;padding:14px 16px">'+
     '<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+
       '<span style="font-size:var(--t6,13px);font-weight:800;letter-spacing:.14em;color:var(--pb-goldT)">우리 지역 지원금</span>'+
       '<input id="eduRegion" placeholder="순천시" value="'+String(reg).replace(/"/g,'&quot;')+'" '+
@@ -11322,7 +11381,7 @@ function eduEdit(){
         '</div>';
     }).join('')+
     '<button type="button" onclick="eduSave()" style="margin-top:2px;padding:7px 14px;border-radius:8px;border:none;'+
-    'cursor:pointer;background:var(--pb-ink);color:#fff;font-size:var(--t6,13px);font-weight:800">고친 대로 저장</button></div>';
+    'cursor:pointer;background:var(--pb-navy);color:#fff;font-size:var(--t6,13px);font-weight:800">고친 대로 저장</button></div>';
 }
 function eduSave(){
   var o=infoGet('edu'); if(!o)return;
@@ -11431,7 +11490,7 @@ function renderEduFund(){
     if(r.a1||r.a2||r.a3){
       ord='<div style="display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 5px">'+
         [['첫째',r.a1],['둘째',r.a2],['셋째↑',r.a3]].map(function(x){
-          return '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--pb-goldT);background:#EFE9FA;'+
+          return '<span style="font-size:var(--t6,13px);font-weight:700;color:var(--pb-navy);background:var(--pb-navyL);'+
             'border-radius:7px;padding:3px 7px">'+x[0]+' '+(String(x[1]||'').trim()||'자료 없음')+'</span>';
         }).join('')+'</div>';
     }
@@ -11439,14 +11498,14 @@ function renderEduFund(){
     var badge=pay==='분할'
       ? '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-navy);background:var(--pb-navyL);border-radius:99px;padding:2px 7px">분할'+(r.months?(' '+r.months+'개월'):'')+'</span>'
       : (pay==='일시금'
-         ? '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-warn);background:#FEF3E2;border-radius:99px;padding:2px 7px">일시금</span>'
+         ? '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-ink2);background:var(--ft-g100);border-radius:99px;padding:2px 7px">일시금</span>'
          : '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-mute);background:var(--pb-line2);border-radius:99px;padding:2px 7px">일시금·분할 자료 없음</span>');
     var line=function(l,v){
       return '<div style="display:flex;gap:6px;font-size:var(--t6,13px);line-height:1.6;margin-top:3px">'+
         '<span style="flex:0 0 62px;color:var(--pb-mute);font-weight:700">'+l+'</span>'+
         '<span style="flex:1;min-width:0;color:var(--pb-sub);font-weight:600">'+eduNone(v)+'</span></div>';
     };
-    return '<div style="background:#F5F3FA;border:1px solid var(--pb-navyL);border-radius:14px;padding:18px 18px 16px">'+
+    return '<div style="background:#F9FAFB;border:0;border-radius:14px;padding:18px 18px 16px">'+
       '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">'+
         '<span style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-goldT);letter-spacing:.02em">'+(r.name||'')+'</span>'+badge+'</div>'+
       '<div style="font-size:23px;font-weight:800;color:var(--pb-ink);margin:7px 0 0;letter-spacing:-.02em">'+
@@ -11470,20 +11529,20 @@ function renderEduFund(){
    eduInfoBarHtml()+
    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">'+cards+
    '<div style="background:var(--pb-navy);border-bottom:3px solid var(--pb-gold);border-radius:14px;padding:18px 18px 16px;color:#fff">'+
-   '<div style="font-size:var(--t6,13px);font-weight:800;color:#D9C49C;letter-spacing:.02em">첫째·수도권 합계</div>'+
+   '<div style="font-size:var(--t6,13px);font-weight:800;color:rgba(255,255,255,.9);letter-spacing:.02em">첫째·수도권 합계</div>'+
    '<div style="font-size:23px;font-weight:800;margin:7px 0 5px;letter-spacing:-.02em">3,080만원</div>'+
    '<div style="font-size:var(--t6,13px);color:rgba(255,255,255,.62);line-height:1.5">지자체 출산장려금은 별도</div></div></div>'+
    eduTimingHtml(R)+
 
-   '<div style="margin-top:22px;background:#FFF8E7;border:1px solid #F5E2B0;border-radius:14px;padding:18px 20px">'+
-   '<div style="font-size:var(--t6,13px);font-weight:800;color:#8A6100;margin-bottom:6px">이것만으로 유학비 전액은 되지 않습니다</div>'+
-   '<div style="font-size:var(--t6,13px);color:#6B5320;line-height:1.7">'+
+   '<div style="margin-top:22px;background:#F2F4F6;border:0;border-radius:14px;padding:18px 20px">'+
+   '<div style="font-size:var(--t6,13px);font-weight:800;color:var(--pb-ink);margin-bottom:6px">이것만으로 유학비 전액은 되지 않습니다</div>'+
+   '<div style="font-size:var(--t6,13px);color:var(--pb-ink2);line-height:1.7">'+
    '연 $50,000 기준으로 보면 약 <b>7.7개월치</b>입니다. 그래서 목표를 “전액 마련”이 아니라 '+
    '<b>받은 돈보다 얼마나 늘었는가 · 몇 개월을 덮어주는가 · 환율이 튈 때 버티는가</b>로 잡습니다. '+
    '1997년 고점(1,965원)에서 달러로 모았다면 7.7개월, 원화였다면 3.8개월 — <b>2배 차이</b>가 납니다.</div></div>'+
 
    '<button onclick="apexPresent(\'e\')" style="margin-top:22px;padding:15px 24px;border:0;border-radius:14px;'+
-   'background:linear-gradient(135deg,var(--pb-goldT),var(--pb-goldT));color:#fff;font-family:inherit;font-size:var(--t4,15px);font-weight:800;'+
+   'background:var(--pb-navy);color:#fff;font-family:inherit;font-size:var(--t4,15px);font-weight:800;'+
    'cursor:pointer;box-shadow:0 8px 22px rgba(91,52,173,.3);letter-spacing:-.01em">'+
    '▶ '+nm+'님 교육자금 상담자료 열기</button>'+
    '<p style="margin:14px 0 0;font-size:var(--t6,13px);color:var(--pb-sub);line-height:1.65">'+
@@ -13832,5 +13891,44 @@ function foldWatch(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',foldWatch);
 else foldWatch();
 </script>
+<style id="finOne">
+/* ══ 판 X829 — 한 벌로 (사장님 말씀 2026-12-12 「토스 테마로 해놓고 더 엉망이 되었어」 → 「한 벌로 정리」) ══
+   옷이 다섯 겹(finTossTheme · pb-theme · finV2 · finToss · finMenuKeep)이라 화면마다 초록 · 호박 · 보라 · 검정 칸이 제각각이었습니다.
+   뜻 색은 셋만 — 파랑(좋음 · 짚을 곳) · 빨강(모자람) · 회색(모름 · 주의는 굵은 글로). 칸은 흰 바탕 · 옅은 회색 · 옅은 파랑 셋.
+   이 블록이 맨 끝에 있어 위의 옷을 이깁니다. 그림(SVG) 채움 색과 막대 채움(posF · warnF)은 그대로 — 계열을 가르는 색이라서입니다.
+   지키는 자: check-finwear (화면마다 글자 색 · 칸 색 수와 짙은 칸 · 그러데이션 0) */
+/* --pb-* 값은 pb-theme.css 의 :root.pb-toss.pb-one 한 곳(5번) — 이 창만 html 에 pb-one 이름표를 답니다. 옛 이름(--pos · --warn …)은 그 값을 가리킵니다 */
+:root, :root.pb-toss{
+  --pos:var(--pb-pos); --pos-l:var(--pb-posL); --grn:var(--pb-pos);
+  --warn:var(--pb-warn); --warn-l:var(--pb-warnL); --org:var(--pb-warn);
+  --up:var(--pb-neg); --up-l:var(--pb-negL); --neg:var(--pb-neg); --neg-l:var(--pb-negL); --red:var(--pb-neg);
+  --pur:var(--pb-navy); --pur-l:var(--pb-line2); --teal:var(--pb-navy); --teal-l:var(--pb-line2);
+}
+.hb.orange, .fc-warn, .badge.orange{ background:var(--ft-g100); color:var(--pb-ink2); }
+.hb.green{ background:var(--pb-navyL); color:var(--pb-ink); }
+@media screen{
+  /* 짙은 판 · 그러데이션 머리 → 흰 판 위 진한 글씨 */
+  :root body .pr-hero, :root body .guide-hero, :root body .pen-pro .pp-hd{ background:var(--pb-navyL) !important; color:var(--pb-ink) !important; border-bottom:0 !important; }
+  :root body .pr-hero p, :root body .guide-hero p, :root body .pr-kicker, :root body .pen-pro .pp-hd .k{ color:var(--pb-ink2) !important; }
+  :root body .pr-hero h1, :root body .guide-hero h1, :root body .pen-pro .pp-hd h3{ color:var(--pb-ink) !important; }
+  :root body .pr-score{ background:#fff !important; border:0 !important; } .pr-score span, .pr-score em{ color:var(--pb-ink2) !important; }
+  :root body .guide-close, :root body .pp-mic, :root body .fr-mic{ background:var(--pb-navyL) !important; color:var(--pb-ink) !important; }
+  :root body .guide-close p, :root body .pp-mic *, :root body .fr-mic *{ color:var(--pb-ink2) !important; }
+  :root body .pr-table th, :root body .tab-pane table th{ background:var(--ft-g100) !important; color:var(--pb-ink) !important; }
+  :root body .pr-metric{ background:#F9FAFB !important; border-color:transparent !important; }
+  :root body .report-safe-btn.dark, :root body .report-safe-btn.gray{ background:var(--ft-g100) !important; color:var(--pb-ink2) !important; box-shadow:none !important; }
+  .ff-wk, .gen-btn.wk-btn, .glc-one{ background:var(--pb-navy) !important; }
+  .report-safe-btn, .ultimate-print-btn{ box-shadow:none !important; }
+  /* 머리 겹침 — 위 띠(STEP · 화면 이름 · 결론 한 줄)가 이미 말하는 화면 제목은 숨기고 단추만 오른쪽에 (대시보드에서 하던 것을 모든 화면에 · 판 X728) */
+  .tab-pane:has(> #fstBar) > .sec-hd > div:first-child{ display:none; }
+  .tab-pane:has(> #fstBar) > .sec-hd{ justify-content:flex-end; margin:0 0 8px; min-height:0; }
+  .tab-pane:has(> #fstBar) > .sec-hd:not(:has(button, a, .fin-sample-btn)){ display:none; }
+}
+/* 채움 색(posF · negF · warnF)을 글씨에 쓴 자리 — 흰 바탕에서 옅어 안 읽히고 초록 · 주황이 섞입니다. 글씨일 때만 뜻 색 셋으로 */
+.tab-pane [style*="color:var(--pb-posF)"]:not([style*="background-color:var(--pb-posF)"]){ color:var(--pb-navy) !important; }
+.tab-pane [style*="color:var(--pb-negF)"]:not([style*="background-color:var(--pb-negF)"]){ color:var(--pb-neg) !important; }
+.tab-pane [style*="color:var(--pb-warnF)"]:not([style*="background-color:var(--pb-warnF)"]){ color:var(--pb-ink2) !important; }
+@media print{ .fq-strip{ display:none !important; } }
+</style>
 </body>
 </html>

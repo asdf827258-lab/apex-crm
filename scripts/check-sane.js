@@ -139,7 +139,7 @@ const BROKEN = [
       box: 'closeOne', want: /1억/, deny: /1조|10,000억/ },
     /* 판 X664 — 「남기려는 금액」(사망보험금 · 은행 · 현금 한 장)은 뺐습니다. 대신 들어온 「상속세 낼 현금 준비」 를 되짚습니다 */
     { name: '상속 · 준비한 현금', tab: 'inherit',
-      set: 'document.getElementById("inh_cash").value="30000";renderInherit();',
+      set: 'document.getElementById("inh_total").value="150000";document.getElementById("inh_cash").value="30000";renderInherit();',   /* 판 X829 — 상속 재산이 비면 계산서 대신 그 칸을 받습니다(0 을 줄줄이 세우지 않음 · check-finwear). 계산서를 재려면 상속 재산을 먼저 적습니다 */
       box: 'inherit-content', pick: '.card', want: /준비한 현금\s*(30,000만원|3억)/, deny: /30,000억|300,000만원|3조/ },
     { name: '부동산 · 집값', tab: 'realestate',
       set: 'document.getElementById("s_realty").value="50000";renderRealEstate();',

@@ -32,6 +32,13 @@
   --pb-slate:#8B95A1;
   --ft-blue:#3182F6; --ft-g50:#F9FAFB; --ft-g100:#F2F4F6; --ft-g200:#E5E8EB; --ft-g400:#B0B8C1;
 }
+/* ── 판 X829 · 재무설계 계산기 「한 벌」 — <html class="pb-toss pb-one"> 인 창만 (finance.html).
+   사장님 말씀 (2026-12-12) 「토스 테마로 해놓고 더 엉망이 되었어」 → 「한 벌로 정리」. 뜻 색을 셋(파랑 · 빨강 · 회색)으로 —
+   좋음(pos)은 파랑, 주의(warn)는 회색 글씨 · 회색 칸. 채움 색(posF · warnF)은 그림 계열 색이라 그대로 둡니다. 덱 · 게임은 안 바뀝니다 */
+:root.pb-toss.pb-one{
+  --pb-pos:#1B64DA; --pb-posL:#E8F3FF;
+  --pb-warn:#4E5968; --pb-warnL:#F2F4F6;
+}
 
 /* ── 판 X726 · 그림 색도 테마 C — 발표 덱 · 계산기 그림(apex-tracks · apex-fp10 · 옛 계산기 SVG)은 토스 색을 속성으로 적습니다.
    SVG 속성(fill="#…")은 CSS 가 이기므로 여기 한 곳에서 남색 · 금 · 뜻 색으로 바꿔 입힙니다. 그림 그리는 코드는 그대로입니다(5번 — 색은 이 파일 하나). */

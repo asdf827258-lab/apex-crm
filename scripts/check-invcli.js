@@ -323,7 +323,7 @@ function handSimp(m, annual, months) {
   for (const [id, nm, cap] of [['pension','연금 시뮬레이션',0],
                                ['realestate','부동산·대출',2000],
                                ['inherit','상속·증여',3000]]) {
-    await page.evaluate(x => window.switchTab(x), id);
+    await page.evaluate(x => { if (x === 'inherit' && !(+document.getElementById('inh_total').value > 0)) document.getElementById('inh_total').value = '150000'; window.switchTab(x); }, id);   /* 판 X829 — 상속 재산이 비면 계산서 대신 그 칸을 받습니다(0 을 줄줄이 세우지 않음 · check-finwear). 계산서를 재려면 상속 재산을 먼저 적습니다 */
     await page.waitForTimeout(900);
     panes.push(await page.evaluate(a => {
       const p = document.getElementById('tab-' + a[0]);

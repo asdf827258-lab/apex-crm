@@ -75,7 +75,8 @@ is(got.every(d => d && !/\d/.test(d)), '풀이에 숫자(한도 · 세율)가 �
   is(await f.evaluate(() => getComputedStyle(document.querySelector('.top-tab-grid')).display !== 'none'), '숫자가 들어오면 메뉴가 다시 선다');
 
   console.log('[5] 어려운 말 밑줄 (상속 탭)');
-  const terms = await f.evaluate(async () => { switchTab('inherit', document.querySelector('.report-tab[onclick*="inherit"]'));
+  const terms = await f.evaluate(async () => { document.getElementById('inh_total').value = '150000';   /* 판 X829 — 상속 재산이 비면 계산서 대신 그 칸을 받습니다(0 을 줄줄이 세우지 않음 · check-finwear). 계산서를 재려면 상속 재산을 먼저 적습니다 */
+    switchTab('inherit', document.querySelector('.report-tab[onclick*="inherit"]'));
     document.querySelectorAll('#tab-inherit .card.fold').forEach(c => c.classList.add('open')); await new Promise(r => setTimeout(r, 1500));
     return [...document.querySelectorAll('#tab-inherit abbr.fin-term')].map(a => a.getAttribute('data-t')); });
   is(['과세표준', '연부연납'].every(k => terms.includes(k)), '상속 탭에서 「과세표준」 · 「연부연납」 에 풀이 밑줄이 선다 — ' + terms.slice(0, 8).join(','));
