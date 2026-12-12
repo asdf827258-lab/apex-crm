@@ -99,7 +99,9 @@ function bnbXlsx(buf){
       if (tg) path = tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, '');
     }
     return z.text(path).then(function(xml){
-      if (xml == null) throw new Error('첫 시트를 못 찾았습니다');
+      if (xml == null) throw new Error(typeof DecompressionStream === 'undefined'
+        ? '이 브라우저는 엑셀(.xlsx)을 못 엽니다 — 엑셀에서 「CSV」 로 저장해 넣거나 브라우저를 최신으로 올려 주세요'
+        : '첫 시트를 못 찾았습니다');
       var rows = [], rw = /<row\b[^>]*>([\s\S]*?)<\/row>|<row\b[^>]*\/>/g, rm;
       while ((rm = rw.exec(xml))){
         var cells = [], cr = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, c;
@@ -241,13 +243,20 @@ function bnbGo(){
   var todo = bnb.items.filter(function(it){ return !it.why.length; });
   if (!todo.length) return;
   bnb.busy = true; document.getElementById('bnbGo').disabled = true; document.getElementById('bnbZip').disabled = true;
+  /* 여러 명을 만드는 동안 폰 화면이 꺼지면 멈춥니다 — 켜 둡니다(되는 브라우저만) */
+  var lock = null;
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ lock = l; }, function(){}); } catch (e) {}
   bnb.items.forEach(function(it){ it.blob = null; it.err = ''; it.thumb = ''; it.doing = false; });
   bnbPaintGrid();
-  var n = 0;
+  var n = 0, t0 = Date.now();
   return bnLoadAssets().then(function(){
     return todo.reduce(function(p, it){
       return p.then(function(){
-        n++; it.doing = true; bnbMsg(n + ' / ' + todo.length + ' — ' + it.name + ' 만드는 중…'); bnbPaintGrid();
+        n++; it.doing = true;
+        /* 남은 시간 — 앞서 만든 장들의 평균으로 (폰은 한 분에 10초 안팎) */
+        var left = '';
+        if (n > 1){ var per = (Date.now() - t0)/(n - 1), r = Math.round(per*(todo.length - n + 1)/1000); left = r >= 90 ? ' · 남은 시간 약 ' + Math.round(r/60) + '분' : ' · 남은 시간 약 ' + Math.max(r, 1) + '초'; }
+        bnbMsg(n + ' / ' + todo.length + ' — ' + it.name + ' 만드는 중…' + left + (todo.length > 1 ? ' (화면을 켜 두세요)' : '')); bnbPaintGrid();
         return new Promise(function(r){ setTimeout(r, 20); }).then(function(){ return bnImg(it.file._url || (it.file._url = URL.createObjectURL(it.file))); })
           .then(function(img){
             var cut = bnCutout(img, 14), au = bnAuto(cut);
@@ -258,9 +267,10 @@ function bnbGo(){
             return bnRender(o, 1, cut);
           }).then(function(cv){
             var t = document.createElement('canvas'); t.width = 200; t.height = 600; t.getContext('2d').drawImage(cv, 0, 0, 200, 600);
-            it.thumb = t.toDataURL('image/jpeg', 0.8);
-            return new Promise(function(ok){ cv.toBlob(ok, 'image/jpeg', 0.93); });
-          }).then(function(b){ it.blob = b; }, function(e){ it.err = e.message || '알 수 없는 까닭'; })
+            it.thumb = t.toDataURL('image/jpeg', 0.8); bnFree(t);
+            return new Promise(function(ok){ cv.toBlob(function(b){ bnFree(cv); ok(b); }, 'image/jpeg', 0.93); });
+          }).then(function(b){ if (!b) throw new Error('그림을 담지 못했습니다 (기기 메모리 부족일 수 있음)'); it.blob = b; }, function(e){ throw e; })
+          .catch(function(e){ it.err = e.message || '알 수 없는 까닭'; })
           .then(function(){ it.doing = false; bnbPaintGrid(); });
       });
     }, Promise.resolve());
@@ -269,7 +279,7 @@ function bnbGo(){
     bnbMsg('완성 ' + made + '장' + (skip ? ' · 못 만든 줄 ' + skip + '개 (까닭은 칸마다 적었습니다)' : '') + ' — 📦 ZIP 으로 받으세요', !made);
     document.getElementById('bnbZip').disabled = !made;
   }).catch(function(e){ bnbMsg('멈췄습니다: ' + e.message, true); })
-    .then(function(){ bnb.busy = false; bnbPaintList(); });
+    .then(function(){ bnb.busy = false; bnbPaintList(); try { if (lock) lock.release(); } catch (e) {} });
 }
 
 /* ---------------- ZIP 쓰기 (압축 없이 담기 — 사진은 이미 JPG 로 눌려 있습니다) ---------------- */

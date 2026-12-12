@@ -16,6 +16,9 @@
      [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
      [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
      [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
+     [11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)   [12] AP 손글씨 (판 X841)   [13] 수기 A4 (판 X844)
+     [14] 📒 노션 원본 펼침 — 44과제 자리 · 덩이마다 노션 원문 주소 · 전화·메일·실명 없음 · 비과세엔 「요건 충족 시」 ·
+          노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
    ═════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -119,7 +122,7 @@ const srv = http.createServer((rq, rs) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); rs.end('no'); return; }
   rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rs);
 });
-console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X840)');
+console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X848)');
 /* 사장님 말씀 2026-12-12 「없는 내용은 만들어서, 너가 채워가야지 … ap스크립트 원본은, 보장분석 상담자료 + 백지상담에서
    선을 그어주는것 … 간편추천은 em센터 자료에 있어 넣어. 회사별청구차이는 보케어 사용법으로 … 600클럽은, 우리자료」 */
 const BK = rd('app/sinip-book.html'), A4 = rd('app/sinip-a4.html'), AP = rd('app/상담자료/ap_blank.html');
@@ -179,8 +182,10 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     await p.evaluate(() => openTask(21));
     const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
     is(fsrc === '보험아카데미/books/bm/BM2.html#p5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 덱 5쪽 ← ' + fsrc);
-    await p.click('#pg [data-mt="1"]');
-    is(await p.evaluate(() => /kijun-dict\.html#/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && document.querySelector('#pg [data-mt="1"]').classList.contains('on')), '자료 고르기 — 둘째 자료(담보 사전)로 바뀐다');
+    /* 몇째 자리인지를 박지 않습니다 — 노션 펼침(X849)이 끼어 자리가 밀린 적이 있습니다(8번) */
+    const kdI = await p.evaluate(() => SN_MAT[21].findIndex(m => /kijun-dict/.test(m.u || '')));
+    await p.click('#pg [data-mt="' + kdI + '"]');
+    is(kdI > 0 && await p.evaluate(i => /kijun-dict\.html#/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && document.querySelector('#pg [data-mt="' + i + '"]').classList.contains('on'), kdI), '자료 고르기 — 다른 자료(담보 사전)로 바뀐다 ← ' + kdI + '째');
     await p.click('#pg [data-score="21"][data-v="3"]');
     is(await p.evaluate(() => !!document.querySelector('#pg iframe.mf') && /kijun-dict/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && /\d{4}-\d\d-\d\d/.test(document.querySelector('#pg .vs').textContent)), '자료를 보면서 점수를 찍어도 자료가 닫히지 않는다 · 확인일이 위에 뜬다');
     await p.click('#pg [data-score="21"][data-v="3"]');
@@ -279,6 +284,39 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     is(pgN === 1, '인쇄하면 딱 한 쪽 ← ' + pgN + '쪽');
     is(!a4Err.length, '수기 채점표 오류 없음 ' + a4Err.join(' | '));
     is(await p.evaluate(() => { SN.view = 'sheet'; render(); const a = document.getElementById('a4Link'); return !!a && /^sinip-a4\.html(\?who=)?/.test(a.getAttribute('href')); }), '채점표 아래에 「📝 수기 채점표 A4」 — 그 교육생 머리 칸을 채워 엶');
+    console.log('\n[14] 📒 노션 원본 펼침 — 과제마다 노션 대목이 원문 링크와 함께 (판 X849)');
+    /* 사장님 말씀 2026-12-12 「노션에 아주 자세하게 내용들이 있어서 이걸 다 펼쳐서, 교육 자료에 맞게 모두 분배해서 만들어」 */
+    {
+      const nb = {}; vm.createContext(nb); vm.runInContext(rd('app/sinip-notion.js'), nb);
+      const NN = vm.runInContext('SN_NOTION', nb), MAT = vm.runInContext('SN_MAT', box), keys = Object.keys(NN).map(Number);
+      is(keys.length === 44 && keys.every(k => k >= 1 && k <= 44), '노션 자료가 44과제 자리를 다 갖는다 ← ' + keys.length);
+      const filled = keys.filter(k => (NN[k].blocks || []).length), blocks = filled.reduce((a, k) => a + NN[k].blocks.length, 0);
+      is(filled.length >= 40 && blocks >= 150, '40과제 넘게 · 150덩이 넘게 펼쳤다 ← ' + filled.length + '과제 · ' + blocks + '덩이');
+      const unwired = filled.filter(k => !(MAT[k] || []).some(m => m.u === 'sinip-notion.html#t' + k));
+      is(!unwired.length, '노션 덩이가 있는 과제는 자료 목록에서 그 쪽으로 간다 ← 빠짐 ' + unwired.join(','));
+      const wrongWire = keys.filter(k => !(NN[k].blocks || []).length && (MAT[k] || []).some(m => /sinip-notion/.test(m.u || '')));
+      is(!wrongWire.length, '노션에 없는 과제를 있는 것처럼 걸지 않았다(1번) ← ' + wrongWire.join(','));
+      const all = JSON.stringify(NN), urls = [].concat(...filled.map(k => NN[k].blocks.map(x => x.url)));
+      is(urls.every(u => /^https:\/\/app\.notion\.com\/p\/[0-9a-f]{32}$/.test(u)), '덩이마다 노션 원문 주소가 붙었다(지어 낸 주소 없음)');
+      is(!/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|\d{2,3}-\d{3,4}-\d{4}|[\w.+-]+@[\w-]+\.[a-z]/i.test(all) && !/윤시현/.test(all), '전화번호 · 메일 · 직원 실명 없음(3번)');
+      const taxBad = [].concat(...filled.map(k => [].concat(...NN[k].blocks.map(x => (x.pts || []).concat(...(x.tbl || []))), NN[k].say || [])))
+        .filter(t => /비과세|세액공제/.test(t) && !/요건 충족 시/.test(t));
+      is(!taxBad.length, '비과세 · 세액공제를 말한 줄은 모두 「요건 충족 시」 를 단다(2번) ← ' + taxBad.slice(0, 2).join(' | '));
+      const pn = await b.newPage({ viewport: { width: 390, height: 844 } }); const nErr = []; pn.on('pageerror', e => nErr.push(e.message));
+      await pn.goto('http://127.0.0.1:' + PORT + '/app/sinip-notion.html'); await pn.waitForTimeout(400);
+      is(await pn.evaluate(() => document.querySelectorAll('.toc li').length) === 44, '차례에 44과제가 다 선다');
+      let sw = 0, shown = [], noneOk = true;
+      for (const k of keys) {
+        await pn.goto('http://127.0.0.1:' + PORT + '/app/sinip-notion.html#t' + k); await pn.waitForTimeout(25);
+        const r = await pn.evaluate(() => ({ sw: document.documentElement.scrollWidth, blk: document.querySelectorAll('.blk a[href^="https://app.notion.com/"]').length, none: !!document.querySelector('[data-none]') }));
+        sw = Math.max(sw, r.sw); if (r.blk) shown.push(k);
+        if (!(NN[k].blocks || []).length && !r.none) noneOk = false;
+      }
+      is(shown.length === filled.length, '덩이가 있는 과제마다 화면에 노션 원문 링크가 선다 ← ' + shown.length + '/' + filled.length);
+      is(noneOk, '노션에 없는 과제는 「찾지 못했습니다」 로 비워 둔다(지어 넣지 않음)');
+      is(sw <= 390, '폰(390px)에서 44장 어디도 가로로 안 넘친다 ← ' + sw + 'px');
+      is(!nErr.length, '노션 펼침 오류 없음 ' + nErr.join(' | '));
+    }
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
