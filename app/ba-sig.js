@@ -344,5 +344,7 @@
   }
   if (document.head) css(); else document.addEventListener('DOMContentLoaded', css);
 
+  /* 기호 · 판정 · 점수 원은 여기 한 곳 — 📄 채우면 고객용(ba-fill.js)이 그대로 빌려 씁니다(다시 만들지 않습니다 · 5번) */
+  g.bsgSym = sym; g.bsgRs = rs; g.BSG_LB = LB; g.bsgRing = ring;
   g.bsgBoard = bsgBoard; g.bsgTab = bsgTab; g.bsgBig = bsgBig; g.bsgBigClose = bsgBigClose; g.bsgKeepRows = bsgKeepRows;
 })();
