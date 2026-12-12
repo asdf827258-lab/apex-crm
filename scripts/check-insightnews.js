@@ -143,6 +143,15 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/내 보험엔 이게 \*\*있을까요\?\*\*/.test(SRC) && /빈 곳은 아프고 나서야 보여요/.test(SRC) && /「궁금해요」 한 마디만 보내 주세요/.test(SRC), '물음 하나 + 연락 단추 하나(「궁금해요」 한 마디)');
     is(/'이 보장이 없으면'/.test(SRC) && /'0원'/.test(SRC) && /'이 보장 하나로'/.test(SRC) && /BIG = B\.big \+ '!'/.test(SRC), '「최대 얼마!」 카드 — 없으면 0원 · 이 보장 하나로 · 큰 노란 숫자!');
   }
+  head('⑥+++++ 📰 실제 뉴스로 겁 주고 → 해결 (판 X834 · 「실제 뉴스로 겁을 주고 우리가 해결해 줄게! 느낌으로」)');
+  { const K = ['cancer', 'care', 'brainheart', 'simple', 'health', 'life', 'annuity', 'dollar', 'driver', 'kids', 'etc'];
+    is(K.every(k => I.NEWS[k] && I.NEWS[k].h && I.NEWS[k].src && /\d{4}|법/.test(I.NEWS[k].src)), '갈래 열한 개 모두 실제 뉴스 — 출처·연도(또는 법 조항) 붙임');
+    is(I.NEWS.cancer.h.indexOf('28만 8천') >= 0 && /국가암등록통계/.test(I.NEWS.cancer.src) && /370만 원/.test(I.NEWS.care.h) && /한국보건사회연구원/.test(I.NEWS.care.src), '숫자는 찾아 확인한 그대로(암 28만 8천 · 간병 370만 원)');
+    is(/49%/.test(I.NEWS.brainheart.h) && /119%/.test(I.NEWS.brainheart.h) && /3,000만 원/.test(I.NEWS.driver.h) && /제5조의13/.test(I.NEWS.driver.src), '심근경색 49%·119% · 스쿨존 3,000만 원(법 조항)');
+    is(I.longPlan(Object.assign({}, P, { kind: 'care' })).news === I.NEWS.care, '상품 갈래로 뉴스를 고른다');
+    is(/'📰 실제 뉴스'/.test(SRC) && /'출처 · ' \+ N2\.src/.test(SRC) && /이렇게 해결해 드릴게요/.test(SRC) && /'걱정 마세요\.'/.test(SRC), '뉴스 카드(출처 줄) → 「걱정 마세요. 이렇게 해결해 드릴게요」');
+  }
+
   head('⑥++++ 💰 「최대 얼마!」 (판 X834 · 「최대 얼마! 약간 이런 느낌으로 이득 어필이 더 제대로였으면 해」)');
   { const M = (a) => I.maxPick(a);
     const r1 = M([{ label: '암 통합치료비 1억 가입 시 암 수술', value: '수술 1회당 1,000만원' }, { label: '암 통합치료비 1년 총 한도', value: '가입금액까지' }]);

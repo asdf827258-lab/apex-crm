@@ -272,6 +272,24 @@
      맨 위는 설명이 아니라 <b>물음 하나</b> — 고객이 「어, 나는?」 하고 멈추게. 갈래(상품전략기 category)마다 한 벌.
      ★ 물음에는 숫자를 안 넣는다(숫자는 아래 「약관으로 확인한 숫자」 한 곳에서만 · 약관 근거).
      ★ 「간편」 물음은 간편심사 갈래에서만(사실인 것만). 글은 확 줄인다 — 줄마다 한 마디, 긴 목록·조항 이름은 뺀다. */
+  /* ── 📰 실제 뉴스 (판 X834 · 사장님 말씀 「이거를 실제 뉴스로 겁을 주고 우리가 해결해 줄게! 느낌으로 어필해 줘!」) ──
+     ★ 지어낸 기사·숫자 없음 — 2026-12-12 에 찾아 확인한 실제 보도·공식 통계만, 문장은 우리 말로 줄이고(기사 제목 그대로 베끼지 않음) 출처·날짜를 꼭 붙인다.
+     ★ 언론사 로고·지면 모양은 흉내 내지 않는다(그냥 「뉴스」 카드). 숫자가 바뀌면 여기만 고치면 된다.
+       cancer  국가암등록통계(2023년 기준, 2026.1 발표) 신규 암 환자 약 28만 8천 명 · 머니투데이 2025.5.30 비급여 신약 비용 부담
+       care    한국보건사회연구원 — 간병인 고용 가구 월평균 간병비 370만 원(2025.9 보도)
+       brainheart 질병관리청 — 2022년 심근경색 발생 10년 새 약 49%↑ · 재발 119%↑(머니투데이 2025.9.25)
+       annuity 국민연금 노령연금 월평균 67만 9,924원(2025.7) · 50세 이상 적정 생활비 월 197만 6천 원(국민노후보장패널, 한국경제 2025.12.31)
+       life    생명보험협회 — 사망 1건당 평균 사망보험금 1,311만 원 vs 가구 연간 지출 4,854만 원(2022년 기준)
+       driver  특정범죄가중처벌법 제5조의13 — 어린이보호구역 어린이 상해: 1~15년 징역 또는 벌금 500만~3,000만 원 */
+  var NEWS = {
+    cancer: { h: '한 해 새로 암 진단받는 사람 약 28만 8천 명', s: '비싼 비급여 신약 때문에 「암보다 치료비가 더 두렵다」는 환자들이 늘고 있어요.', src: '국가암등록통계(2023년 기준, 2026.1 발표) · 머니투데이 2025.5.30' },
+    care: { h: '간병인 쓰는 집, 한 달 간병비 평균 370만 원', s: '부모님 입원 한 번에 가족 월급이 통째로 나갈 수 있어요.', src: '한국보건사회연구원 자료 · 2025.9 보도' },
+    brainheart: { h: '심근경색 10년 새 49% 늘고, 재발은 119% 급증', s: '한 번 쓰러졌던 분이 다시 쓰러지는 경우가 크게 늘었어요.', src: '질병관리청 자료(2022년 기준) · 머니투데이 2025.9.25' },
+    annuity: { h: '국민연금 평균 월 68만 원, 필요한 생활비는 월 198만 원', s: '연금만으로는 필요한 생활비에 한참 모자라요.', src: '국민연금공단(2025.7) · 국민노후보장패널(한국경제 2025.12.31)' },
+    life: { h: '평균 사망보험금 1,311만 원, 가족 1년 생활비는 4,854만 원', s: '남은 가족의 1년 생활비에 한참 못 미쳐요.', src: '생명보험협회 자료(2022년 기준) 인용 보도' },
+    driver: { h: '스쿨존에서 아이가 다치면 벌금 최대 3,000만 원', s: '징역 1년 이상 15년 이하 또는 벌금 500만~3,000만 원 — 자동차보험만으로는 벌금·형사합의 같은 형사 비용이 해결되지 않아요.', src: '특정범죄가중처벌법 제5조의13(민식이법)' }
+  };
+  NEWS.dollar = NEWS.annuity; NEWS.health = NEWS.simple = NEWS.kids = NEWS.etc = NEWS.cancer;
   var HOOK = {
     cancer: ['암 진단비 한 번,', '그걸로 **충분할까요?**', '암 치료는 몇 년씩 이어지는데요'],
     care: ['입원하면 간병,', '**누가** 해 주나요?', '가족이 일을 쉬어야 할 수도 있어요'],
@@ -303,7 +321,7 @@
     var tq = trustQ(p), nums = okNums(p), mp = maxPick(nums), hk = hookOf(p);
     return {
       chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장' : '보장 소식', kind: hk.k,
-      hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2],
+      hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2], news: NEWS[hk.k] || null,
       title: p.title || '',
       big: mp, gains: gainRows(nums, mp),
       story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: shortL(p.story.text, 70) } : null,
@@ -313,7 +331,7 @@
     };
   }
   function wrapL(x, t, w) {
-    var out = [], words = ('' + (t || '')).replace(/\s+/g, ' ').trim().split(' '), cur = '', k, ch;
+    var out = [], words = ('' + (t || '')).replace(/[ \t\r\n]+/g, ' ').trim().split(' '), cur = '', k, ch;   /* 붙는 빈칸(\u00a0)은 살려 둠 — 숫자 덩이가 안 갈라지게 */
     for (k = 0; k < words.length; k++) {
       var wd = words[k], test = cur ? cur + ' ' + wd : wd;
       if (x.measureText(test).width <= w) { cur = test; continue; }
@@ -377,10 +395,28 @@
       x.font = '700 42px' + LF; x.fillStyle = '#D5DEEE'; x.textBaseline = 'top'; x.fillText(D.hookSub, X, subY);
     }
     y = CH + 96;
-    /* ② 답 — 그래서 이 보장 */
-    if (!dry) { x.fillStyle = LC.blue; x.font = '800 34px' + LF; x.textBaseline = 'top'; x.fillText('👉 그래서 나온 보장', X, y); }
-    y += 60;
-    y += txt(x, dry, D.title, X, y, W, '900 64px', LC.ink, 84) + 56;
+    /* ② 📰 실제 뉴스 — 겁 주기(진짜 보도·통계만, 출처·날짜 붙임) */
+    if (D.news) {
+      /* 숫자 덩이(「28만 8천 명」「370만 원」)가 두 줄로 갈라지지 않게 빈칸을 붙는 빈칸으로 */
+      var N2 = { h: ('' + D.news.h).replace(/(약|평균|최대|월)? ?(\d[\d,]*(?:만|천)?) (?=\d|원|명|천)/g, function (m0, a0, b0) { return (a0 ? a0 + '\u00a0' : '') + b0 + '\u00a0'; }).replace(/(\d[\d,]*(?:만|천)?) (?=\d|원|명|천)/g, '$1\u00a0'), s: D.news.s, src: D.news.src }, nh1 = txt(x, true, N2.h, 0, 0, W - 112, '900 56px', LC.ink, 74), nh2 = txt(x, true, N2.s, 0, 0, W - 112, '600 34px', LC.body, 52), nb = 44 + 52 + 30 + nh1 + 22 + nh2 + 30 + 2 + 24 + 30 + 44, ny0 = y;
+      if (!dry) {
+        rr(x, X, ny0, W, nb, 28, '#FAF7F0'); x.fillStyle = '#1F2937'; x.fillRect(X, ny0, W, 10);
+        var n3 = ny0 + 44; x.font = '900 30px' + LF; var bw = x.measureText('📰 실제 뉴스').width + 40;
+        rr(x, X + 56, n3, bw, 52, 8, '#E03131'); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('📰 실제 뉴스', X + 76, n3 + 27); n3 += 52 + 30;
+        n3 += txt(x, false, N2.h, X + 56, n3, W - 112, '900 56px', LC.ink, 74) + 22;
+        n3 += txt(x, false, N2.s, X + 56, n3, W - 112, '600 34px', LC.body, 52) + 30;
+        x.fillStyle = '#D6D0C4'; x.fillRect(X + 56, n3, W - 112, 2); n3 += 2 + 24;
+        x.font = '500 26px' + LF; x.fillStyle = LC.sub; x.textBaseline = 'top'; x.fillText('출처 · ' + N2.src, X + 56, n3);
+      }
+      y += nb + 88;
+    }
+    /* ②+ 해결 — 「걱정 마세요, 이렇게 해결해 드릴게요」 → 이 보장 */
+    if (!dry) { x.textBaseline = 'top'; x.font = '900 60px' + LF; x.fillStyle = LC.ink; x.fillText('걱정 마세요.', X, y); }
+    hlLine(x, dry, '**이렇게 해결해 드릴게요** 👇', X, y + 78, '900 60px', LC.ink, LC.blue);
+    y += 78 + 60 + 44;
+    if (!dry) { x.fillStyle = LC.blue; x.font = '800 32px' + LF; x.textBaseline = 'top'; x.fillText('그래서 나온 보장', X, y); }
+    y += 52;
+    y += txt(x, dry, D.title, X, y, W, '900 56px', LC.ink, 76) + 56;
     /* ③ 「최대 얼마!」 — 이 보장 하나로 받을 수 있는 돈(약관 근거 숫자만 · maxPick) */
     if (D.big) {
       var B = D.big, money = /원|달러/.test(B.big), BIG = B.big + '!', nf = 168;
@@ -605,5 +641,5 @@
   };
 
   /* 점검용 */
-  window._inw = { maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
