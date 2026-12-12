@@ -516,7 +516,7 @@ function a4Href(){var c=snCur();return 'sinip-a4.html'+(c&&c.name?'?who='+encode
 function doPrint(){var c=snCur();if(!c)return;document.getElementById('prt').innerHTML=sheetHtml(c);window.print();}
 function doXls(){
   var c=snCur();if(!c)return;
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>td,th{border:1px solid #999;vertical-align:top}th{background:#F3F4F6}</style></head><body>'+sheetHtml(c)+'</body></html>';
+  var html='<html data-theme="light" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><meta name="color-scheme" content="light"><style>td,th{border:1px solid #999;vertical-align:top}th{background:#F3F4F6}</style></head><body>'+sheetHtml(c)+'</body></html>';
   var blob=new Blob(['﻿'+html],{type:'application/vnd.ms-excel'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='육성관리표_'+c.name+'_'+today()+'.xls';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
