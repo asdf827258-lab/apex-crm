@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════════
-   check-sinip.js — 🎓 신입 4주 교과서 (판 X830)
+   check-sinip.js — 🎓 신입 4주 교과서 (판 X838)
    사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
    채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
 
@@ -12,7 +12,7 @@
      [5] 지킬 선 — tnum 0(4-1번) · 되풀이 부름 0(7번) · SQL 은 블록 주석만 · anon 에 안 열림 · 열쇠를 안 박음
      [6] 화면 — 엑셀 채점표 44줄(단계 줄 합도 44) · 4주 구성 44줄 · 역량 5줄이 다 선다
      [7] ★ 같은 값 — 채점표에서 찍은 점수가 자료 보기에 같고, 반대도 같다 · 확인일은 3점 이상에 저절로 · 내리면 지움
-         ★ 과제를 누르면 공부 자료가 <b>바로</b> 열린다 (사장님 「교육자료로 바로 넘어가라」 · 판 X831)
+         ★ 과제를 누르면 공부 자료가 <b>바로</b> 열린다 (사장님 「교육자료로 바로 넘어가라」 · 판 X839)
      [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
      [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
      [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
@@ -119,7 +119,7 @@ const srv = http.createServer((rq, rs) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); rs.end('no'); return; }
   rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rs);
 });
-console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X832)');
+console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X840)');
 /* 사장님 말씀 2026-12-12 「없는 내용은 만들어서, 너가 채워가야지 … ap스크립트 원본은, 보장분석 상담자료 + 백지상담에서
    선을 그어주는것 … 간편추천은 em센터 자료에 있어 넣어. 회사별청구차이는 보케어 사용법으로 … 600클럽은, 우리자료」 */
 const BK = rd('app/sinip-book.html'), AP = rd('app/상담자료/ap_blank.html');
@@ -243,7 +243,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
       is(await p3.evaluate(() => { const g = document.getElementById('bohumFrame'); return !!g && /BM2-5/.test(g.src + (function () { try { return g.contentWindow.location.hash; } catch (e) { return ''; } })()); }),
         '교재 자료를 누르면 본체가 보험 마스터 아카데미의 그 쪽(BM2-5)으로 간다');
     }
-    console.log('\n[12] AP 종이 한 장 — 손으로 그리듯 하나씩 · 종이를 누르면 다 (판 X836)');
+    console.log('\n[12] AP 종이 한 장 — 손으로 그리듯 하나씩 · 종이를 누르면 다 (판 X841)');
     /* 사장님 말씀 2026-12-12 「AP덱 애니메이션 더 천천히 손글씨처럼 그려줘」 — 꼴이 아니라 보이는 결과로 잽니다(8번) */
     const pa = await b.newPage({ viewport: { width: 1200, height: 800 } }); const apErr = []; pa.on('pageerror', e => apErr.push(e.message));
     await pa.goto('http://127.0.0.1:' + PORT + '/app/' + encodeURI('상담자료/ap_blank.html') + '#s5'); await pa.waitForTimeout(1800);

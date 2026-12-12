@@ -70,7 +70,9 @@ srv.listen(PORT, async () => {
     btn: !!document.getElementById('bmkThemeBtn') || [].some.call(document.querySelectorAll('[onclick]'), (b) => /bmkThemeToggle/.test(b.getAttribute('onclick'))) }));
   is(t0.on, '처음 여는 분은 목각 (html.bmk)');
   is(t0.bg === 'rgb(242, 244, 246)', '판이 목각의 #F2F4F6 — ' + t0.bg);
-  is(t0.acc === '#1A56DB', '강조색이 목각 파랑 #1A56DB — ' + t0.acc);
+  /* 판 X832 — 사장님 말씀 (2026-12-12) 「시그널플래너 … 글씨, 테마 등은 그대로 복사해서」 → 옷은 여전히 한 벌, 강조색 하나가
+     목각 파랑 #1A56DB 에서 시그널 보라 #5025FF 로(docs/시그널판_시안.html 에 잰 자리). 파랑으로 되돌아가도 울립니다 */
+  is(t0.acc === '#5025FF', '강조색이 시그널 보라 #5025FF (판 X832 · 예전 목각 파랑 #1A56DB) — ' + t0.acc);
   is(!t0.btn, '「🎨 테마」 단추가 <b>없다</b> — 옷은 한 벌');
   await pg.evaluate(() => localStorage.setItem('ba_theme_v1', 'gil'));
   await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
