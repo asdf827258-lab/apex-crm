@@ -1523,7 +1523,7 @@ svg.ico{display:block;flex:none;vertical-align:-3px}
 .fd-fav{border:1px solid var(--ink-7);border-radius:var(--r-sm);padding:10px 12px;margin:0 0 10px;font-size:var(--t6)}
 .fd-fav-0{color:var(--ink-4);background:var(--ink-8)}
 .fd-favs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.fd-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;text-decoration:none}
+.fd-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--primary);color:#fff;font-weight:800;text-decoration:none}
 .fd-portal{display:flex;align-items:center;gap:8px;border:1px solid var(--ink-7);border-radius:var(--r-sm);padding:8px 10px;margin:0 0 10px;font-weight:700}
 .fd-portal span{flex:1;min-width:0}
 .fd-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
@@ -16397,12 +16397,12 @@ var TABS=[
  ]},
  {group:'자료 조회',items:[
    /* 🔎 찾아보기 — 판 X835 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
-   {id:'ref_find',tk:'보험 레퍼런스',icon:'🔎',title:'찾아보기',cnt:'',ak:'보험 레퍼런스 전산 보험사 질병코드 KCD 수술명 심평원 협회 홈택스'},
+   {id:'ref_find',tk:'보험 레퍼런스',icon:'🔎',title:'찾아보기',cnt:'',ak:'보험 레퍼런스 자료 조회 협회 홈택스'},   /* 질병코드 · 수술명 · 전산 · 심평원 낱말은 옮겨 온 네 칸이 navMovedWords 로 넘겨 줍니다 — 여기 또 적으면 자비스가 좁은 이름 대신 이 칸을 집습니다 */
    {id:'ref_jeonsan',tk:'보험 레퍼런스',icon:'🏢',title:'보험사 전산',cnt:'',hide:true,ak:'보험 레퍼런스'},
    {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',hide:true,ak:'보험 레퍼런스 유병자 인수 거절 병력'},
    {id:'ref_kcd',tk:'계약관리',icon:'📕',title:'질병코드·특약',cnt:'',hide:true,ak:'계약관리'},
    {id:'ref_surgery',tk:'계약관리',icon:'🔪',title:'수술명 검색',cnt:'',hide:true,ak:'계약관리'},
-   {id:'ref_hira',tk:'보험 레퍼런스',icon:'🔗',title:'건강보험심사평가원',cnt:'',hide:true,ak:'보험 레퍼런스'}
+   {id:'ref_hira',tk:'보험 레퍼런스',icon:'🔗',title:'건강보험심사평가원',cnt:'',hide:true,ak:'보험 레퍼런스 심평원 HIRA'}
  ]},
  {group:'법인 컨설팅',items:[
    {id:'biz_diag',tk:'법인·사업자 컨설팅',icon:'🧭',title:'사업자 진단',cnt:'',ak:'법인·사업자 컨설팅 대표 절세 진단'},
@@ -17385,6 +17385,7 @@ function tlpGroupsBy(q,loose){
       if(NAV_WHEN[id]!==g.k)continue;
       it=(typeof navItemOf==='function')?navItemOf(id):null;
       if(!it||!it.id)continue;                    /* 못 여는 화면은 안 세운다 */
+      if(navMovedHost(id))continue;               /* 판 X836 — 옮겨 간 칸은 옮겨 간 자리로만 선다 */
       if(q&&!(typeof navHit==='function'&&navHit(it,q,loose)))continue;
       rows.push(it);
     }
@@ -17645,9 +17646,19 @@ function nfNear(a, b){
   }
   return bad + (la - i) + (lb - j) <= 1;
 }
+/* 판 X836 — 옮겨 간 칸(TAB_MOVED)은 <b>메뉴 목록(☰ 서랍 · 간편 판)에 제 이름으로 안 섭니다</b> — 「전산」 을 치면 찾아보기와
+   옛 보험사 전산이 나란히 섰습니다. 거르는 것은 <b>단추를 세우는 두 자리</b>(navPaintBody · tlpGroupsBy)이고, navHit 은 맞나만 봅니다 —
+   자비스는 옛 이름을 그대로 집어 go() 로 보내야 <b>그 탭</b>(질병코드 · 🧠 두뇌)에 바로 앉습니다.
+   옛 이름 · 낱말은 <b>옮겨 간 자리의 낱말</b>도 됩니다 — 「수술명」 을 쳐도 찾아보기가 섭니다. */
+function navMovedHost(id){var mv=(typeof TAB_MOVED==='object'&&TAB_MOVED)?TAB_MOVED[id]:'';if(!mv)return '';return /^bapd/.test(mv)?'frmake':String(mv).split(':')[0];}
+function navMovedWords(id){
+  var o='',i,j,x;if(!id||typeof TABS==='undefined'||typeof TAB_MOVED!=='object'||!TAB_MOVED)return o;   /* id 없는 줄(사람 찾기)은 메뉴 낱말을 안 받습니다 — 빈 이름끼리 같다고 메뉴 낱말이 통째로 붙었습니다(check-navppl ⑥) */
+  for(i=0;i<TABS.length;i++)for(j=0;j<(TABS[i].items||[]).length;j++){x=TABS[i].items[j];if(x&&x.id&&navMovedHost(x.id)===id)o+=' '+(x.title||'')+' '+(x.ak||'')+' '+x.id;}
+  return o;
+}
 function navHit(it,q,loose){
   if(!q)return true;
-  var hay=(it.title||'')+' '+(it.ak||'')+' '+(it.id||'');
+  var hay=(it.title||'')+' '+(it.ak||'')+' '+(it.id||'')+navMovedWords(it.id);
   if(hay.toLowerCase().indexOf(q.toLowerCase())>=0)return true;
   /* 「ㄱㅈ」 처럼 초성으로 쳐도 찾히게 — 고객 365일의 「고객」 이 ㄱㄱ 이다 */
   if(typeof cmCho==='function'&&typeof cmOnlyCho==='function'&&cmOnlyCho(q))
@@ -21816,7 +21827,7 @@ function navPaintBody(){
   if(NAV_Q){
     var hitN=0;
     vis.forEach(function(g){
-      g.items.forEach(function(it){ if(navHit(it,NAV_Q,false))hitN++; });
+      g.items.forEach(function(it){ if(!navMovedHost(it.id)&&navHit(it,NAV_Q,false))hitN++; });
     });
     /* 메뉴가 하나도 안 걸렸어도 <b>사람이 걸렸으면</b> 넓히지 않습니다.
        「홍길동」 을 치셨는데 한 글자 틀린 메뉴까지 올라오면, 정작 찾으신
@@ -21836,7 +21847,7 @@ function navPaintBody(){
     /* 찾는 중에는 걸린 것만 남긴다.
        평소에는 hide 가 달린 칸을 뺀다 — 지운 게 아니라 <b>눈에서만</b> 뺀 것이라
        찾기·음성·주소로는 그대로 열린다. */
-    var items=NAV_Q?g.items.filter(function(it){return navHit(it,NAV_Q,NAV_LOOSE);})
+    var items=NAV_Q?g.items.filter(function(it){return !navMovedHost(it.id)&&navHit(it,NAV_Q,NAV_LOOSE);})
                    :g.items.filter(function(it){return !it.hide;});
     if(NAV_Q&&!items.length)return;
     found+=items.length;
@@ -22410,6 +22421,9 @@ function goMoved(tab){
     finally{go._mv=0;}
     return 0;
   }
+  /* 판 X836 — 「칸:탭」 이면 그 칸의 탭을 먼저 고르고 칸으로 (예: ref_kcd → 찾아보기의 질병코드 탭) · 탭 고르는 손은 TAB_SUB 한 표 */
+  var c=String(mv).indexOf(':');
+  if(c>0){var h=mv.slice(0,c);try{if(typeof TAB_SUB==='object'&&TAB_SUB&&TAB_SUB[h])TAB_SUB[h](mv.slice(c+1));}catch(e){}return h;}
   return mv;
 }
 function go(tab){
@@ -25709,7 +25723,7 @@ var VA_ALIAS={
  '제안서':'ai_prop','비교':'compare','카톡':'katalk',
  '청구':'claims','사후관리':'claims','실비':'med_silbi','실비계산기':'med_silbi',
  '건강검진':'med_checkup','알릴의무':'med_disclosure','고지':'med_disclosure','고지체크':'med_disclosure','예외질환':'med_disclosure',
- '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_jeonsan',
+ '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_find',
  '코칭':'branch_coach','팀코칭':'branch_coach','내코칭':'mycoach',
  '조직도':'org','조직':'org','매뉴얼':'manual','업무매뉴얼':'manual',
  '건의함':'voice','불편한점':'voice','설정':'settings','시스템점검':'health',
@@ -52797,7 +52811,7 @@ var RT_STUCK=[
  ['내가 어디서 막혔는지 모르겠습니다','mycoach','🌱 내 코칭','내 기록만 보고 어느 단계에서 새는지 짚어 줍니다.'],
  ['팀원이 안 움직입니다','branch_coach','🧑‍🏫 팀 코칭','먼저 볼 사람 3명이 이유와 함께 뽑혀 있습니다.'],
  ['발표할 자료가 필요합니다','brain','🧠 윤시현의 두뇌','주제를 적으면 표·그래프까지 들어간 PPT 파일이 만들어집니다.'],
- ['보험사 전산에 들어가야 합니다','ref_jeonsan','🏢 보험사 전산','회사별 바로가기가 모여 있습니다.'],
+ ['보험사 전산에 들어가야 합니다','ref_find','🔎 찾아보기 · 보험사','회사별 전산 · 홈페이지가 한 줄씩 · ⭐ 자주 쓰는 회사는 맨 위.'],
  ['화면이 이상하거나 불편합니다','voice','💬 건의함 · 불편한 점','적어 두면 그날 밤 작업에서 함께 봅니다.']
 ];
 
@@ -70385,6 +70399,8 @@ function fdRedraw(){
 }
 /* 다른 화면에서 「질병코드 칸으로」 처럼 바로 열 때 */
 function fdOpen(k){FD.k=k||'co';go('ref_find');}
+/* 「칸:탭」 으로 옮겨 간 옛 주소가 탭을 고르는 손 — goMoved 가 부릅니다(판 X836 · 옛 이름 → 새 자리 표는 TAB_MOVED 한 곳) */
+var TAB_SUB={ref_find:function(k){if(FD_TABS.some(function(t){return t[0]===k;}))FD.k=k;}};
 
 /* ── 커스텀 도구 (키워드 조합기 / 디지털 명함) ── */
 /* 알릴의무 가입 경로 지도 (deterministic · 키 불필요 · 항상 렌더) — "병력이 있어도 길은 있다" */

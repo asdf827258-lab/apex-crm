@@ -1,9 +1,10 @@
-/* 🔎 찾아보기 — 자료 조회 네 칸을 한 칸으로 모은 자리를 잰다 (판 X835)
+/* 🔎 찾아보기 — 자료 조회 네 칸을 한 칸으로 모은 자리를 잰다 (판 X835 · X836)
    사장님 말씀 (2026-12-12) 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다. 각 파트별로」
                           「응 찾아보기 앱에 넣고 목각 도구로 그려줘」
 
    모양(클래스 이름)이 아니라 <b>눈에 보이는 결과</b>를 잽니다 (CLAUDE.md 8번).
-   ① 메뉴에 「찾아보기」 한 칸이 서고, 옛 네 칸은 메뉴에서만 빠지고 <b>그대로 열린다</b>
+   ① 메뉴에 「찾아보기」 한 칸이 서고, 옛 네 칸은 메뉴에서 빠진다.
+      판 X836 — 옛 주소 · 옛 단추로 부르면 <b>찾아보기의 그 탭</b>으로 간다(ref_kcd → 질병코드 탭)
    ② 옛 보험사 전산 · 심평원 화면에 있던 주소가 <b>하나도 안 빠지고</b> 찾아보기 어딘가에 선다
    ③ 같은 회사가 두 줄로 서지 않는다 · 공용 조회에 같은 주소가 두 번 서지 않는다
    ④ 「전산」 단추에는 <b>전산 주소만</b> — 홈페이지 주소를 전산이라고 내밀지 않는다.
@@ -11,7 +12,11 @@
    ⑤ ☆ 를 누르면 위 「자주 쓰는 회사」 로 올라오고, 화면을 다시 열어도 남는다
    ⑥ 회사 이름 찾기는 생명·손해·공제를 가로질러 찾는다
    ⑦ 질병코드 칸에서 실제로 찾아진다 · 수술명 칸이 빈 화면이 아니다
-   ⑧ 폰 폭(390)에서 옆으로 밀리지 않는다                                         */
+   ⑧ 폰 폭(390)에서 옆으로 밀리지 않는다
+   ── 판 X836 · 사장님 말씀 「응 찾아보기 마무리해」 — 한 화면은 <b>한 이름</b>으로만 선다 ──
+   ⑨ ☰ 메뉴 찾기에 「전산」 「질병코드」 「수술명」 「심평원」 … 을 치면 <b>찾아보기만</b> 선다(옛 칸이 나란히 안 선다)
+   ⑩ 고객 창 단계 도구 · 🧰 도구 화면이 읽는 단계표(APEX_STAGE)에 옛 네 이름이 없다 · 찾아보기가 있다
+   ⑪ 홈 「다른 메뉴」 에 옛 네 이름이 없다 · 찾아보기가 있다                                   */
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -81,17 +86,19 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   }, OLD);
   ok(menu.find && !menu.find.hide, '① 메뉴에 「찾아보기」 한 칸이 섭니다' + (menu.find ? ' (' + menu.find.g + ')' : ''));
   ok(menu.old.every(x => x && x.hide), '① 옛 네 칸(보험사 전산 · 질병코드 · 수술명 · 심평원)은 메뉴에서 빠졌습니다');
+  const WANT = { ref_jeonsan: 'co', ref_kcd: 'kcd', ref_surgery: 'surg', ref_hira: 'pub' };
   for (const id of OLD) {
     const before = errs.length;
-    const o = await page.evaluate(id => { go(id); const d = document.getElementById('dyn') || document.querySelector('.tab-pane.on') || document.body;
-      return { len: (d.textContent || '').replace(/\s+/g, '').length, inp: d.querySelectorAll('input,textarea,a[href]').length }; }, id);
+    const o = await page.evaluate(id => { go(id); const p = document.getElementById('fdPane');
+      return { at: (typeof currentTab === 'function') ? currentTab() : '', k: p ? p.getAttribute('data-k') : '', len: p ? p.textContent.replace(/\s+/g, '').length : 0 }; }, id);
     await page.waitForTimeout(120);
-    /* 수술명은 원래 AI 입력 한 칸뿐이라 글자가 짧습니다 — 글자 수가 아니라 「쓸 것이 섰나」 로 잽니다 */
-    ok(o.len > 20 && o.inp > 0 && errs.length === before, '① 옛 칸 ' + id + ' 은 주소로 그대로 열립니다 (' + o.len + '자 · 누를 것 ' + o.inp + ')');
+    ok(o.at === 'ref_find' && o.k === WANT[id] && o.len > 20 && errs.length === before,
+      '① 옛 주소 ' + id + ' → 찾아보기의 「' + WANT[id] + '」 탭 (지금 ' + o.at + ' · ' + o.k + ')');
   }
 
   /* ② ~ ④ 보험사 · 공용 */
-  await page.evaluate(() => { go('ref_find'); });
+  /* 찾아보기는 마지막에 본 탭을 기억합니다 — 위에서 옛 주소로 공용 탭까지 왔으니 보험사 탭으로 돌려 놓고 잽니다 */
+  await page.evaluate(() => { FD.k = 'co'; go('ref_find'); });
   await page.waitForTimeout(200);
   const tabs = await page.$$eval('#fdWrap [role=tab]', b => b.map(x => x.textContent.trim()));
   ok(tabs.length === 4, '② 찾아보기 안 탭 넷: ' + tabs.join(' / '));
@@ -201,6 +208,36 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   await page.waitForTimeout(100);
   const over = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   ok(over.sw <= over.cw + 2, '⑧ 폰 폭 390 에서 옆으로 밀리지 않습니다 (' + over.sw + ' / ' + over.cw + ')');
+
+  /* ⑨ 메뉴 찾기 — 서랍에 실제로 선 단추를 셉니다 */
+  for (const q of ['전산', '보험사 전산', '질병코드', 'KCD', '수술명', '심평원', '건강보험심사평가원', '특약']) {
+    const ids = await page.evaluate(q => { navFind(q); const r = Array.from(document.querySelectorAll('#sidebar .tab-btn[data-tab]')).map(b => b.getAttribute('data-tab')); navFind(''); return r; }, q);
+    const old = ids.filter(x => OLD.indexOf(x) >= 0);
+    const has = ids.indexOf('ref_find') >= 0;
+    ok(has && old.length === 0, '⑨ 메뉴 찾기 「' + q + '」 → ' + (has ? '찾아보기' : '찾아보기가 안 섭니다') + (old.length ? ' — 옛 칸이 같이 섭니다: ' + old.join(' · ') : (has ? ' 하나만 (옛 칸 0)' : '')));
+  }
+  /* ⑩ 단계표 — 고객 창 · 🧰 도구 화면 · 홈이 다 이 표를 읽습니다 */
+  const stg = await page.evaluate(() => {
+    const A = window.APEX_STAGE || {}; const all = [];
+    (A.box || []).forEach(b => (b.items || []).forEach(x => all.push(x)));
+    (A.order || []).forEach(st => { try { (A.toolIds(st) || []).forEach(x => all.push(x)); } catch (e) {} });
+    return all;
+  });
+  const stOld = stg.filter(x => OLD.indexOf(x) >= 0);
+  ok(stg.length > 20 && stOld.length === 0 && stg.indexOf('ref_find') >= 0, '⑩ 단계표(고객 창 · 🧰 도구)에 옛 이름 ' + stOld.length + ' · 찾아보기 ' + (stg.indexOf('ref_find') >= 0 ? '있음' : '없음') + (stOld.length ? ' — ' + stOld.join(' · ') : ''));
+  /* ⑪ 홈 「다른 메뉴」 — 펼쳐서 선 단추를 셉니다 */
+  const hm = await page.evaluate(() => {
+    /* 판 X819 부터 「다른 메뉴」 는 오늘 화면에 안 그리고 🧰 도구 판이 같은 묶음(menuHtml)을 씁니다 — 그 글을 그대로 읽습니다 */
+    let h = '';
+    try { HOME_V2.menu(); for (let i = 0; i < 20; i++) HOME_V2.mg(i); h = HOME_V2.menuHtml(); h = h.slice(Math.max(0, h.indexOf('class="mmb"'))); } catch (e) {}
+    /* 찾아보기가 <b>어느 묶음 밑에</b> 섰나 — 표에서 빠지면 「자료 조회」 같은 예전 묶음 이름 밑으로 떨어집니다 */
+    const at = h.indexOf("'ref_find'"), heads = at < 0 ? [] : (h.slice(0, at).match(/class="mmg[^"]*"[^>]*><b>[^<]*<\/b>/g) || []);
+    const grp = heads.length ? heads[heads.length - 1].replace(/.*<b>|<\/b>/g, '') : '';
+    return { has: h.length, ids: (h.match(/ref_[a-z]+/g) || []), grp: grp };
+  });
+  const hmOld = hm.ids.filter(x => OLD.indexOf(x) >= 0);
+  ok(hm.has > 0 && hmOld.length === 0 && hm.ids.indexOf('ref_find') >= 0, '⑪ 홈 「다른 메뉴」 에 옛 이름 ' + hmOld.length + ' · 찾아보기 ' + (hm.ids.indexOf('ref_find') >= 0 ? '있음' : '없음') + (hm.has ? '' : ' (다른 메뉴를 못 폈습니다)'));
+  ok(/찾아보기/.test(hm.grp), '⑪ 찾아보기가 「🔎 찾아보기」 묶음 밑에 섭니다 (지금: ' + (hm.grp || '못 찾음') + ')');
 
   const fresh = errs.slice(base);
   ok(fresh.length === 0, '오류 없이 돌았습니다' + (fresh.length ? ' — ' + fresh[0].slice(0, 120) : ''));

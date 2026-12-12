@@ -240,7 +240,11 @@ const SEED = () => {
   await f.evaluate(() => { const a = [].slice.call(document.querySelectorAll('#jLog .st-b a[data-id]')).pop(); a.click(); });
   await p.waitForTimeout(600);
   const now = await p.evaluate(() => currentTab());
-  is(now === 'ref_kcd', '눌렀더니 앱이 <b>그 화면</b>으로 갔다 — ' + now);
+  /* 판 X836 — 질병코드는 🔎 찾아보기의 한 탭이 되었습니다(TAB_MOVED 'ref_find:kcd'). 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻고,
+     <b>그 탭이 열려 있나</b>까지 봅니다 — 찾아보기에만 닿고 보험사 탭이 열려 있으면 「그 화면」 이 아닙니다 */
+  const land = await p.evaluate(() => ({ to: (typeof tabMovedTo === 'function') ? tabMovedTo('ref_kcd') : 'ref_kcd',
+    k: (document.getElementById('fdPane') || { getAttribute: () => '' }).getAttribute('data-k') }));
+  is(now === land.to && (land.to === 'ref_kcd' || land.k === 'kcd'), '눌렀더니 앱이 <b>그 화면</b>으로 갔다 — ' + now + (land.k ? ' · ' + land.k + ' 탭' : ''));
 
   sec('[7] 🤖 AI 에게도 <b>앱 안내(근거)</b>를 쥐여 보낸다 — 이번 물음에만');
   await p.evaluate(() => go('apexmap'));

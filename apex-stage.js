@@ -89,7 +89,8 @@ var BOX=[
  {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[],
   items:['claims','med_silbi','treatpay','ref_hidden','car_fault']},
  {when:'언제나 — 찾아보는 것', sub:'외울 필요 없습니다', st:[],
-  items:['calc','ref_kcd','ref_surgery','ref_hira','ref_jeonsan','bohum']},
+  /* 판 X836 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
+  items:['calc','ref_find','bohum']},
  {when:'법인 고객', sub:'사업자 · 법인만', st:[],
   items:['biz_diag','biz_fund','biz_tax','biz_ins','biz_retire','biz_staff']},
  {when:'투자 · 경제', sub:'자산 이야기를 하는 분께', st:[],
@@ -390,6 +391,7 @@ var TOOL={
  ref_surgery:{e:'🔪',t:'수술명 검색'},
  ref_hira  :{e:'🔗',t:'건강보험심사평가원'},
  ref_jeonsan:{e:'🏢',t:'보험사 전산'},
+ ref_find  :{e:'🔎',t:'찾아보기'},
  bohum     :{e:'📕',t:'보험 마스터 아카데미'},
  biz_diag  :{e:'🧭',t:'사업자 진단'},
  biz_fund  :{e:'🏦',t:'정책자금'},

@@ -4524,6 +4524,10 @@ function jvMv(id){
   try { if (inCrm && typeof window.parent.tabMovedTo === 'function') return window.parent.tabMovedTo(id) || id; } catch(e){}
   return id;
 }
+/* 판 X836 — 본체 TAB_MOVED 에서 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 열 때 옛 id 를 들고 가야 그 탭에 앉습니다 */
+function jvSub(id){
+  try { var mv = inCrm && window.parent.TAB_MOVED && window.parent.TAB_MOVED[id]; return !!mv && !/^bapd/.test(mv) && String(mv).indexOf(':') > 0; } catch(e){ return false; }
+}
 function jvHere(id){
   if (!id) return;
   if (!inCrm){ window.open(BASE + id, '_blank', 'noopener'); return; }
@@ -5429,7 +5433,9 @@ function addJ(res, isErr){
   /* 화면이 없는 걸음(「이름 · 연락처 · 메모 한 줄이면 충분」)도 순서의 일부다 —
      없는 화면 id 만 거른다 (1번 · 없는 곳으로 안 보낸다) */
   /* 🧹 판 X787 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
-  var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv}) : s; })
+  /* 판 X836 — 「칸:탭」 으로 옮겨 간 것(찾아보기의 질병코드 탭 등)은 <b>새 자리 이름</b>으로 보여 주되, 여는 단추는 옛 id 를 들고 갑니다 —
+     본체 go() 가 그 탭을 골라 앉힙니다(open). 보장분석(bapd:…)은 예전 그대로 */
+  var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv, open: jvSub(s.id) ? s.id : ''}) : s; })
     .filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
   var shown = {}, nFold = 0;      /* 첫 걸음의 「자세히」 만 펴 둡니다 (판 X245) */
   /* ★ 값을 찾았으면 길은 <b>접어 둡니다</b> — 지우지는 않습니다 (판 X270 · 6번).
@@ -5462,8 +5468,8 @@ function addJ(res, isErr){
           /* 🪟 <b>여기서 보기</b> — 화면은 열되 자비스는 아래 띠로 남습니다 (판 X245).
              「이 화면 열기 ›」 는 <b>그대로 둡니다</b> — 길은 안 지웁니다 (6번). */
           h += '<div class="st-b">' +
-               '<button type="button" class="st-here" data-here="' + s.id + '">🪟 여기서 보기</button>' +
-               '<a href="' + BASE + s.id + '" data-id="' + s.id + '" target="_blank" rel="noopener">이 화면 열기 ›</a></div>';
+               '<button type="button" class="st-here" data-here="' + (s.open || s.id) + '">🪟 여기서 보기</button>' +
+               '<a href="' + BASE + (s.open || s.id) + '" data-id="' + (s.open || s.id) + '" target="_blank" rel="noopener">이 화면 열기 ›</a></div>';
       }
       h += '</div></li>';
     });
@@ -6456,6 +6462,9 @@ function jvNear(q){
       }); });
     });
   });
+  /* 판 X836 — 옮겨 간 칸(TAB_MOVED)이 같이 걸리면 <b>그쪽을 앞에</b> — 더 좁은 이름이고, 누르면 go() 가 그 탭(질병코드 · 🧠 두뇌)에 앉힙니다.
+     옮겨 간 자리(찾아보기 · 전·후 만들기)는 옛 낱말을 같이 들고 있어 늘 같이 걸립니다 */
+  out = out.filter(function(id){ return jvMv(id) !== id; }).concat(out.filter(function(id){ return jvMv(id) === id; }));
   return out.slice(0, 4);
 }
 function jvOne(q){
