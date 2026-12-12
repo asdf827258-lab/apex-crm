@@ -983,7 +983,9 @@ function userPrompt(row){
     '⚠ <b>횟수를 채우려고 억지로 끼워 넣지 않는다</b> — 읽다가 나가는 글이 되면 숫자를 채워도 진 것이다. '+
     '서로 다른 핵심어를 <b>여러 개 밀어 넣지 않는다</b> — 무엇을 노린 글인지 흐려진다 (사장님 확인 2026-12-03).\n'+
     '\n<b>사진 자리</b>를 본문에 <b>[사진: 무엇을 찍은 것인지]</b> 꼴로 넣는다 — '+
-    (geoOn(row.kind)?'<b>열 자리 이상</b>':'<b>너덧 자리</b>')+'. 사진은 사장님이 직접 찍으신 것을 그 자리에 끼우신다. '+
+    /* ★ 몇 자리를 청할지는 <b>picAsk 한 곳</b>이 안다 — 카드 수를 세고 모자란 만큼만 (5번) */
+    '<b>'+picAsk(row.kind)+'자리</b>. 우리가 그려 주는 카드 '+((KINDS[row.kind]||{}).art||[]).length+
+    '장과 합쳐 그림 '+PIC_WANT+'장이 되게 한 수다. 사진은 사장님이 직접 찍으신 것을 그 자리에 끼우신다. '+
     '자리 이름은 <b>무엇을 찍은 사진인지</b>로 적는다(예: [사진: 가게 외부 간판]) — 「사진1」 처럼 적으면 어느 자리인지 못 알아본다. '+
     '⚠ 사진으로 때울 수 있다고 <b>글을 줄이지 않는다</b>.\n'+
     '[쓸 수 있는 그림] 에 적힌 <b>그림마다 하나씩, 빠짐없이</b> [이미지: 그림 이름 | alt: 대체텍스트] 자리표시를 본문에 넣는다. '+
@@ -1153,8 +1155,20 @@ function cutTaken(md,pngs){
    자리 꼴은 <b>[사진: 무엇을 찍은 것인지]</b> — 카드 자리([이미지: …])와 다릅니다. */
 const PHOTOS = {};              /* 고른 사진 — 이 탭의 기억에만. 절대 save() 에 안 넣는다 */
 const PHOTO_W = 1280, PHOTO_Q = 0.82;
+/* ★ 자리표시 <b>꼴</b>을 아는 곳은 여기 하나다 — 전에는 네 곳에 제각기 적혀 있었고,
+   카드 쪽은 <b>이미 갈라져</b> 있었다(phGone 은 「| 아무것」 도 자리로 보는데 md2html 은
+   「| alt: …」 만 보아, 그 사이 꼴은 화면엔 빠졌다 하고 붙여넣기엔 글자로 박혔다). 꼴이
+   바뀌면 <b>한 곳</b>만 고친다 (5번). */
+const PH_PHOTO = '^\\[사진\\s*:\\s*([^\\]]+)\\]$';
+const PH_CARD  = '^\\[이미지\\s*:\\s*([^\\]|]+)(?:\\|\\s*alt\\s*:\\s*([^\\]]*))?\\]$';
+/* ★ <b>꼴이 어긋난 자리표시</b>를 잡는 그물. AI 가 「[이미지: 표 | 가로로]」 처럼 적으면
+   위 두 꼴에 다 안 걸려 <b>대괄호가 글자 그대로 네이버에 박힙니다</b> — 「🖼️ 여기에
+   넣으세요」 가 고객 글에 붙던 그 자리와 같은 꼴입니다(판 X651). 자리로 적은 것이
+   분명하면 <b>붙여넣기에서 빼고 이름을 말합니다</b> (1번·6번). */
+const PH_ANY   = '^\\[\\s*(?:이미지|사진)\\s*[:：]';
+function phRe(src,flags){ return new RegExp(src, flags||''); }
 function photoSlots(md){
-  const out=[]; let m; const re=/^\[사진\s*:\s*([^\]]+)\]$/gm;
+  const out=[]; let m; const re=phRe(PH_PHOTO,'gm');
   while((m=re.exec(String(md||'')))) out.push(m[1].trim());
   return out;
 }
@@ -1190,24 +1204,26 @@ async function photoPick(i){
     if(r) PHOTOS[slots[k]]=r;
     k++;
   }
-  el.value=''; paint();
+  el.value=''; await picPaint();
   toast('사진을 끼웠습니다 — 아무 데도 저장하지 않습니다. 새로 고치면 사라집니다.');
 }
-function photoDrop(nm){ delete PHOTOS[nm]; paint(); }
-function photoClear(){ Object.keys(PHOTOS).forEach(k=>delete PHOTOS[k]); paint(); toast('고른 사진을 지웠습니다.'); }
+function photoDrop(nm){ delete PHOTOS[nm]; return picPaint(); }
+function photoClear(){ Object.keys(PHOTOS).forEach(k=>delete PHOTOS[k]);
+  const d=picPaint(); toast('고른 사진을 지웠습니다.'); return d; }
 
 /* 붙여넣기에서 <b>빠질</b> 자리 — 자리표시는 있는데 그림을 못 만든 것.
    세는 자는 md2html 과 <b>같은 자</b>(pickPng)를 쓴다 — 따로 세면 화면이
    「0곳」 이라 하면서 실제로는 빠지는 일이 생긴다 (5번). */
-function phGone(md,pngs){
-  const out=[]; let m; const re=/^\[이미지\s*:\s*([^\]|]+)(?:\|[^\]]*)?\]$/gm;
-  while((m=re.exec(String(md||'')))){ const nm=m[1].trim();
-    if(!(pngs&&pickPng(pngs,nm))&&out.indexOf(nm)<0) out.push(nm); }
-  /* 아직 안 고르신 사진 자리도 같이 센다 — 빠지는 것은 다 말해야 한다 (1번) */
-  photoSlots(md).forEach(nm=>{ if(!PHOTOS[nm]&&out.indexOf(nm)<0) out.push(nm); });
-  return out;
-}
-function md2html(md,forPaste,pngs){
+/* 붙여넣기를 <b>한 번 돌려 보고</b> 그 자가 적어 준 것을 읽는다 — 제가 또 세지 않는다 (5번) */
+function phTally(md,pngs){ const t={}; md2html(String(md||''),true,pngs,t); return t; }
+function phGone(md,pngs){ return phTally(md,pngs).gone; }
+/* ★ 붙여넣기에 <b>무엇이 박히고 무엇이 빠지는지</b> 아는 곳은 md2html 하나다.
+   세는 자를 따로 두면 화면과 클립보드가 한 물음에 두 답을 한다 (5번 · 0-1번).
+   tally 를 건네면 거기에 적어 준다 — { card, photo, slot, gone:[] } */
+function md2html(md,forPaste,pngs,tally){
+  const T = tally || {};
+  T.card = T.card||0; T.photo = T.photo||0; T.slot = T.slot||0; T.gone = T.gone||[];
+  const mark = nm => { if(T.gone.indexOf(nm)<0) T.gone.push(nm); };
   const lines=cutTaken(String(md||''),pngs).split('\n');
   let h='', inTable=false, tRows=[], inList='';
   const inline = s => esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
@@ -1227,20 +1243,33 @@ function md2html(md,forPaste,pngs){
     flushTable();
     if(!s){ flushList(); continue; }
     /* 사진 자리 — 고르신 것이 있으면 그 사진, 없으면 화면에만 파란 칸 */
-    const pho=s.match(/^\[사진\s*:\s*([^\]]+)\]$/);
+    const pho=s.match(phRe(PH_PHOTO));
     if(pho){ flushList();
       const nm=pho[1].trim(), got=PHOTOS[nm];
-      if(got){ h+='<img src="'+got.u+'" alt="'+esc(nm)+'" style="max-width:100%;height:auto;display:block;margin:14px 0">'; continue; }
+      T.slot++;
+      if(got){ T.photo++;
+        h+='<img src="'+got.u+'" alt="'+esc(nm)+'" style="max-width:100%;height:auto;display:block;margin:14px 0">'; continue; }
+      mark(nm);
       if(forPaste) continue;
       h+='<div class="ph">📷 여기에 <b>'+esc(nm)+'</b> 사진을 넣으세요'+
          ' <span style="font-weight:400">(아래 «사진 고르기» 로 고르시면 붙여넣기에 같이 담깁니다)</span></div>'; continue; }
-    const img=s.match(/^\[이미지\s*:\s*([^\]|]+)(?:\|\s*alt\s*:\s*([^\]]*))?\]$/);
+    /* 꼴이 어긋난 자리표시 — 위 둘에 안 걸렸는데 자리로 적은 것이 분명한 줄 */
+    if(phRe(PH_ANY).test(s) && !phRe(PH_CARD).test(s) && !phRe(PH_PHOTO).test(s)){
+      flushList(); mark(s.replace(/^\[\s*/,'').replace(/\]$/,'').slice(0,30));
+      if(forPaste) continue;
+      h+='<div class="ph" style="border-color:var(--warn)">⚠ <b>자리표시 꼴이 어긋났습니다</b> — '+
+         esc(s.slice(0,60))+'<span style="font-weight:400"> · 「[이미지: 이름 | alt: 설명]」 또는 '+
+         '「[사진: 무엇을 찍은 것인지]」 로 적혀야 그림이 들어갑니다. 이 줄은 붙여넣기에서 빠집니다.</span></div>';
+      continue; }
+    const img=s.match(phRe(PH_CARD));
     if(img){ flushList();
       const nm=img[1].trim(), alt=(img[2]||'').trim();
       /* 그림을 손에 들고 있으면 <b>그림 자체</b>를 넣는다 — 붙여넣기 한 번으로 끝난다.
          못 만든 자리만 「여기에 넣으세요」 파란 칸으로 남긴다. */
       const u=pngs&&pickPng(pngs,nm);
-      if(u){ h+='<img src="'+u+'" alt="'+esc(alt||nm)+'" style="max-width:100%;height:auto;display:block;margin:14px 0">'; continue; }
+      if(u){ T.card++;
+        h+='<img src="'+u+'" alt="'+esc(alt||nm)+'" style="max-width:100%;height:auto;display:block;margin:14px 0">'; continue; }
+      mark(nm);
       /* ★★ 못 만든 자리는 <b>붙여넣기에서 뺀다.</b> 여태는 「🖼️ 여기에 … 그림을
          넣으세요」 파란 칸이 <b>클립보드에 그대로 들어가</b> 네이버에 붙었다 —
          우리끼리 보려고 적은 말이 <b>고객 글에 실리는</b> 것이다. 실제로 그랬다.
@@ -1801,6 +1830,47 @@ function geoOf(i){
     list:(md.match(/^[-*]\s+\S/gm)||[]).length,
     qna:(typeof pickQna==='function')?pickQna({out:md}).length:0 };
 }
+/* ══════════ 그림 열 장 (세미나 심화 「사진 10장 이상」) ══════════
+   ★ <b>카드도 그림입니다.</b> 네이버가 세는 것은 글에 박힌 그림 수라, 우리가 그린
+     카드 아홉 장 위에 사진 열 장을 또 청하면 사장님이 <b>매일 열 장을 찍으셔야</b>
+     합니다. 그래서 카드 수를 먼저 세고 <b>모자란 만큼만</b> 청합니다.
+   ⚠ 그래도 바닥은 둡니다 — 카드만 열 장이어도 사진이 0장이면 「사람이 보이는 글」 이
+     안 됩니다. 카드는 어느 글에나 똑같이 서는 그림이고, 그 자리를 메우는 것은
+     <b>사장님이 찍으신 사진뿐</b>입니다. 그 말을 화면에 그대로 적습니다 (1번).
+   ★ 다녀온 곳은 사진이 <b>글의 본체</b>라 바닥이 높습니다. */
+const PIC_WANT = 10;
+const PIC_FLOOR = { place:5 };
+function picFloor(kind){ return PIC_FLOOR[kind] || 2; }
+function picAsk(kind){
+  const cards=((KINDS[kind]||{}).art||[]).length;
+  return Math.max(picFloor(kind), PIC_WANT - cards);
+}
+/* 어떤 카드가 <b>실제로 그려지는가</b> — artPngs 와 <b>같은 열쇠</b>(r.t)를 쓴다.
+   그림을 만들지 않고 이름만 보므로 그리기를 기다리지 않는다 (5번). */
+function artDry(i){ const row=S.rows[i]||{}, d=KINDS[row.kind]||{}, out={};
+  (d.art||[]).forEach(id=>{ const r=build(id,row); if(r&&!r.err&&r.svg) out[r.t]='1'; });
+  return out; }
+/* 지금 몇 장인가 — 붙여넣기를 돌려 보고 <b>그 자가 적어 준 것</b>만 읽는다 (5번) */
+function picOf(i){
+  const row=S.rows[i]; if(!row||!row.out) return null;
+  const t=phTally(packText(i), artDry(i));
+  return { card:t.card||0, photo:t.photo||0, slot:t.slot||0,
+           total:(t.card||0)+(t.photo||0), want:PIC_WANT, ask:picAsk(row.kind) };
+}
+function picBox(i){
+  const v=picOf(i); if(!v) return '';
+  const ok=v.total>=v.want, left=v.want-v.total;
+  return '<div class="gate '+(ok?'ok':'no')+'" style="margin-top:-4px">'+
+    '🖼 <b>그림 '+v.total+'장</b> — 기준 '+v.want+'장'+(ok?'을 채웠습니다.':'에 <b>'+left+'장 모자랍니다.</b>')+
+    '<ul><li>우리가 그린 <b>카드 '+v.card+'장</b> + 사장님 <b>사진 '+v.photo+'장</b>'+
+      (v.slot>v.photo?(' <span style="opacity:.8">(사진 자리 '+v.slot+'곳 중 '+(v.slot-v.photo)+'곳이 비었습니다 — 아래에서 고르시면 올라갑니다)</span>'):'')+'</li>'+
+    '<li>★ <b>카드로는 채워도 「사람이 보이는 글」 은 안 됩니다.</b> 카드는 어느 글에나 '+
+      '똑같이 서는 그림이고, 그 자리를 메우는 것은 <b>사장님이 찍으신 사진뿐</b>입니다.</li>'+
+    (ok?'':'<li>늘리시려면 — 아래 «사진 고르기» 로 빈 자리를 메우시거나, 글에 '+
+      '<b>[사진: 무엇을 찍은 것인지]</b> 한 줄을 더 넣으십시오.</li>')+
+    '<li><b>막지는 않습니다</b> — 심의가 아니라 모양 이야기라, 복사 단추는 그대로 섭니다.</li>'+
+    '</ul></div>';
+}
 /* 사진 칸 — 자리가 있을 때만 섭니다. 자리가 없으면 안 세웁니다 (8번). */
 function photoBox(i){
   const md=packText(i), slots=photoSlots(md);
@@ -1901,8 +1971,21 @@ function deskCopy(i,k){
                  :'제목을 복사했습니다 — 네이버 «제목» 칸에 붙이세요'),
     ()=>toast('복사하지 못했습니다'));
 }
+/* ★ 「지금 ③ 올리기 칸에 <b>어느 글</b>이 서 있나」 를 아는 곳은 여기 하나다 (5번).
+   다시 세어 답하지 않는다. 안 서 있으면 -1. */
+let SHOWN = -1;
+/* ★★ 사진을 고르거나 지우면 <b>③ 칸까지 다시 그린다.</b>
+   여태 photoPick 은 paint() 만 불렀는데 paint() 는 ③ 칸(view)을 안 건드린다 —
+   그래서 사진을 세 장 고르셔도 화면은 <b>「0/3장 고르셨습니다」</b> 그대로였고,
+   그림 눈금도 사진을 안 센 수로 남았다. 손으로 재어 보고서야 찾았다(판 X696 부터).
+   화면이 거짓을 말하면 사장님은 사진이 안 들어간 줄 아십니다 (1번). */
+function picPaint(){ paint();
+  /* show 는 비동기다 — <b>약속을 돌려준다.</b> 단추에서 부를 때는 그냥 두면 되고,
+     재는 자는 기다릴 수 있다. 안 돌려주면 점검이 바뀌기 전 화면을 읽는다 (8번). */
+  return SHOWN>=0 ? show(SHOWN) : Promise.resolve(); }
 async function show(i){
   const row=S.rows[i]; if(!row||!row.out) return;
+  SHOWN = i;
   await comply();          /* 아래 미리보기에도 준법 문구가 제대로 보이게 */
   const d=KINDS[row.kind], g=row.guard||guard(row.out,row.kind,row);
   const arts=d.art.map(id=>({id,d:ART[id],r:build(id,row)}));
@@ -1913,6 +1996,7 @@ async function show(i){
     autoBox(row)+
     gateBox(g)+
     orphanBox(i,g)+
+    picBox(i)+
     photoBox(i)+
     geoBox(i)+
     kwBox(i)+
