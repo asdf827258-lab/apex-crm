@@ -122,7 +122,7 @@ function bctBox() {
     (nd.n ? '<button class="bct-go" onclick="bctOcAll()">⚡ 빠진 보장 보험료 한 번에 받아오기</button>' +
       '<div class="bct-sq"><button onclick="bctSumOpen()">📋 담보 보고 골라서 · 한 걸음씩</button></div>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) :
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
-    /* 판 X835 — 「빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로」 — 빠진 것이 한장비교에 없어도 부족한 곳은 채울 수 있어 밖에 둡니다 */
+    /* 판 X840 — 「빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로」 — 빠진 것이 한장비교에 없어도 부족한 곳은 채울 수 있어 밖에 둡니다 */
     (typeof bflOpen === 'function' ? '<button class="bct-go2" onclick="bflOpen()">📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료</button>' : '') +
     '</div>';
 }
@@ -310,7 +310,7 @@ function bctWho() {
 }
 function bctLostOf(scope) {
   if (scope === 'all') return bctAll().keys;
-  /* 판 X835 — 📄 빠진 것 + 부족한 곳 채우면(ba-fill.js) — 채울 표는 거기 한 곳에서 셉니다 (5번) */
+  /* 판 X840 — 📄 빠진 것 + 부족한 곳 채우면(ba-fill.js) — 채울 표는 거기 한 곳에서 셉니다 (5번) */
   if ((scope === 'fill' || /^fg:/.test(scope)) && typeof bflLostOf === 'function') return bflLostOf(scope);
   if (scope === 'pick') { var X = bctAll(), pk = bctPickOf(X), o = {}; X.ks.forEach(function (k) { if (pk[k]) o[k] = X.keys[k]; }); return o; }
   /* 판 X831 — 묶음 하나(g:cancer_diag …) — 고른 것 중 그 묶음 담보만 (⚡ 한 번에 받아오기가 묶음마다 하나씩 묻는다) */
