@@ -89,7 +89,7 @@ var BOX=[
  {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[],
   items:['claims','med_silbi','treatpay','ref_hidden','car_fault']},
  {when:'언제나 — 찾아보는 것', sub:'외울 필요 없습니다', st:[],
-  /* 판 X836 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
+  /* 판 X845 — 자료 조회 네 칸(질병코드 · 수술명 · 심평원 · 보험사 전산)은 🔎 찾아보기 한 칸으로 모였습니다. 옛 이름으로 불러도 그 탭으로 갑니다(TAB_MOVED) */
   items:['calc','ref_find','bohum']},
  {when:'법인 고객', sub:'사업자 · 법인만', st:[],
   items:['biz_diag','biz_fund','biz_tax','biz_ins','biz_retire','biz_staff']},

@@ -77,7 +77,7 @@ const SEED = `
   const F = await page.evaluate(() => {
     const ids = []; TABS.forEach(g => g.items.forEach(it => { if (ids.indexOf(it.id) < 0) ids.push(it.id); }));
     const all = (typeof visibleTabs === 'function') ? visibleTabs() : TABS;
-    /* 판 X836 — 옮겨 간 칸(TAB_MOVED)은 제 id · 이름으로 치면 <b>옮겨 간 자리</b>가 걸립니다(같은 것이 두 줄로 안 서게).
+    /* 판 X845 — 옮겨 간 칸(TAB_MOVED)은 제 id · 이름으로 치면 <b>옮겨 간 자리</b>가 걸립니다(같은 것이 두 줄로 안 서게).
        그 자리가 걸리면 찾은 것입니다. 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻습니다 */
     const to = id => (typeof tabMovedTo === 'function') ? tabMovedTo(id) : id;
     const miss = ids.filter(id => {
@@ -101,7 +101,7 @@ const SEED = `
   const AL = [['연금', 'finance'], ['고지', 'med_disclosure'], ['미청구', 'ref_hidden'],
               ['유병자', 'ref_underwrite'], ['퇴직', 'biz_retire'], ['treatpay', 'treatpay']];
   const A = await page.evaluate((AL) => AL.map(([w, id]) => {
-    const to = (typeof tabMovedTo === 'function') ? tabMovedTo(id) : id;   /* 판 X836 — 옮겨 간 칸은 옮겨 간 자리가 걸리면 찾은 것 */
+    const to = (typeof tabMovedTo === 'function') ? tabMovedTo(id) : id;   /* 판 X845 — 옮겨 간 칸은 옮겨 간 자리가 걸리면 찾은 것 */
     let ok = false; TABS.forEach(g => g.items.forEach(it => { if (it.id === to && navHit(it, w, false)) ok = true; }));
     return w + '→' + id + (ok ? '' : ' ✗');
   }), AL);

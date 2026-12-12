@@ -106,7 +106,7 @@ const is = (c, m) => c ? ok(m) : no(m);
   /* 부르지 않는 메뉴가 너무 많으면 가이드가 앱을 못 따라간 것이다 */
   const cover = await page.evaluate(a => {
     var have = [];
-    /* 판 X836 — 옮겨 간 칸(TAB_MOVED)은 따로 안내할 자리가 아닙니다 — go() 가 새 자리로 보내고, 가이드는 새 자리를 부릅니다 */
+    /* 판 X845 — 옮겨 간 칸(TAB_MOVED)은 따로 안내할 자리가 아닙니다 — go() 가 새 자리로 보내고, 가이드는 새 자리를 부릅니다 */
     var moved = (typeof TAB_MOVED === 'object' && TAB_MOVED) || {};
     TABS.forEach(function (g) { if (!g.hide) (g.items || []).forEach(function (it) { if (!moved[it.id]) have.push(it.id); }); });
     var miss = have.filter(function (x) { return a.indexOf(x) < 0; });

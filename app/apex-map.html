@@ -4524,7 +4524,7 @@ function jvMv(id){
   try { if (inCrm && typeof window.parent.tabMovedTo === 'function') return window.parent.tabMovedTo(id) || id; } catch(e){}
   return id;
 }
-/* 판 X836 — 본체 TAB_MOVED 에서 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 열 때 옛 id 를 들고 가야 그 탭에 앉습니다 */
+/* 판 X845 — 본체 TAB_MOVED 에서 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 열 때 옛 id 를 들고 가야 그 탭에 앉습니다 */
 function jvSub(id){
   try { return !!(inCrm && typeof window.parent.navMovedSub === 'function' && window.parent.navMovedSub(id)); } catch(e){ return false; }
 }
@@ -5433,7 +5433,7 @@ function addJ(res, isErr){
   /* 화면이 없는 걸음(「이름 · 연락처 · 메모 한 줄이면 충분」)도 순서의 일부다 —
      없는 화면 id 만 거른다 (1번 · 없는 곳으로 안 보낸다) */
   /* 🧹 판 X787 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
-  /* 판 X836 — 「칸:탭」 으로 옮겨 간 것(찾아보기의 질병코드 탭 등)은 <b>새 자리 이름</b>으로 보여 주되, 여는 단추는 옛 id 를 들고 갑니다 —
+  /* 판 X845 — 「칸:탭」 으로 옮겨 간 것(찾아보기의 질병코드 탭 등)은 <b>새 자리 이름</b>으로 보여 주되, 여는 단추는 옛 id 를 들고 갑니다 —
      본체 go() 가 그 탭을 골라 앉힙니다(open). 보장분석(bapd:…)은 예전 그대로 */
   var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv, open: jvSub(s.id) ? s.id : ''}) : s; })
     .filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
@@ -6462,7 +6462,7 @@ function jvNear(q){
       }); });
     });
   });
-  /* 판 X836 — 옮겨 간 칸(TAB_MOVED)이 같이 걸리면 <b>그쪽을 앞에</b> — 더 좁은 이름이고, 누르면 go() 가 그 탭(질병코드 · 🧠 두뇌)에 앉힙니다.
+  /* 판 X845 — 옮겨 간 칸(TAB_MOVED)이 같이 걸리면 <b>그쪽을 앞에</b> — 더 좁은 이름이고, 누르면 go() 가 그 탭(질병코드 · 🧠 두뇌)에 앉힙니다.
      옮겨 간 자리(찾아보기 · 전·후 만들기)는 옛 낱말을 같이 들고 있어 늘 같이 걸립니다 */
   out = out.filter(function(id){ return jvMv(id) !== id; }).concat(out.filter(function(id){ return jvMv(id) === id; }));
   return out.slice(0, 4);
