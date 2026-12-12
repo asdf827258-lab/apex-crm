@@ -171,9 +171,13 @@ const SEED = `
 
   console.log('\n[4] 빈 통장 — <b>「없다」 와 「아직 안 봤다」</b> 를 가른다 (1번)');
   const W = await page.evaluate(async () => {
-    const txt = (id) => { document.getElementById('cmPanels').innerHTML = cmPanelsHtml(id);
+    /* ✂️ 판 X730 — 보장 탭(cmPanelsHtml)은 이제 이 칸을 안 부릅니다(「카드 열기에서 8통장 진단 빼」).
+       칸 함수 cmWalRefHtml 은 남아 있으니 <b>그 함수를 바로</b> 재고, 탭에 안 서는지는 따로 잽니다. */
+    const txt = (id) => { document.getElementById('cmPanels').innerHTML = cmWalRefHtml(id);
                           return document.getElementById('cmPanels').innerText.replace(/\s+/g, ' '); };
-    const out = { none: txt('c3'), gapsNone: cmWalGaps('c3') };
+    document.getElementById('cmPanels').innerHTML = cmPanelsHtml('c3');
+    const tab = document.getElementById('cmPanels').innerText;
+    const out = { tab8: /8통장 진단|지도에서 진단/.test(tab), none: txt('c3'), gapsNone: cmWalGaps('c3') };
     /* 진단을 붙인다 — 미흡 둘 */
     cmOf('c1').wal = { at: '2026-09-27', lv: { 2: 'low', 6: 'low', 1: 'ok' } };
     out.low = txt('c1'); out.gapsLow = cmWalGaps('c1'); out.lowN = cmWalLow('c1');
@@ -182,6 +186,7 @@ const SEED = `
     out.ok = txt('c3'); out.gapsOk = cmWalGaps('c3');
     return out;
   });
+  is(!W.tab8, '  보장 탭에는 「8통장 진단」 칸이 <b>안 선다</b> (판 X730 · 예전 화면도)');
   is(/아직 진단을 안 붙였습니다/.test(W.none) && W.gapsNone === '',
      '  안 붙인 분께는 <b>「아직 진단을 안 붙였습니다」</b> — 「0개」 라고 안 적는다 (1번)');
   is(/비어 있는 통장 2개/.test(W.low) && W.gapsLow === '병원비 · 은퇴·연금',
@@ -217,7 +222,8 @@ const SEED = `
     out.picked = !!document.getElementById('osCliPick');
     if (out.picked) { try { document.getElementById('osCliPick').remove(); } catch (e) {} }
     /* 고객 카드에서 열면 <b>그분 진단</b>이 뜬다 */
-    waOpenFor('c1'); await new Promise(r => setTimeout(r, 700));
+    /* 판 X787 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+    go._mv = 1; try { waOpenFor('c1'); } finally { go._mv = 0; } await new Promise(r => setTimeout(r, 700));
     out.cid = WA.cid; out.lv = JSON.stringify(WA.diag);
     out.who = ((document.querySelector('.wa-who') || {}).innerText || '').replace(/\s+/g, ' ');
     /* 아무에게도 안 붙였으면 <b>그렇게</b> 적는다 */

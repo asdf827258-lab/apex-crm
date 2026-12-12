@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>🏆 3W 축하 배너 만들기 · APEX</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{color-scheme:light;--bg:#f6f3ec;--card:#ffffff;--line:#e4dccb;--gold:#b88a3e;--gold2:#8a6424;--txt:#1d1a16;--sub:#6e665a;--field:#fbf9f4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:16px;line-height:1.5}
+  header{padding:18px 18px 10px;border-bottom:1px solid var(--line);background:#fff}
+  header h1{margin:0;font-size:21px;letter-spacing:-.3px}
+  header h1 b{color:var(--gold2)}
+  header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+  main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;padding:18px;max-width:1100px;margin:0 auto}
+  @media(max-width:760px){main{grid-template-columns:1fr;padding:12px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  label.f{display:block;margin:0 0 12px}
+  label.f>span{display:block;font-size:14px;color:var(--sub);margin-bottom:5px}
+  input[type=text],input[type=number]{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);font:inherit;font-size:17px}
+  input:focus{outline:2px solid var(--gold);outline-offset:0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--field);color:var(--txt);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .chips button i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid #0002}
+  .chips button[aria-pressed=true]{border-color:var(--gold);background:#f6ecd8;color:var(--gold2);font-weight:700}
+  .drop{display:flex;align-items:center;gap:12px;min-height:84px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;cursor:pointer;background:var(--field)}
+  .drop img{width:60px;height:60px;object-fit:cover;border-radius:8px;display:none}
+  .drop b{font-size:16px}
+  .drop small{display:block;color:var(--sub);font-size:13px}
+  details{margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+  details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);font-size:15px}
+  .sl{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--sub)}
+  .sl input{width:100%;min-height:36px;accent-color:var(--gold)}
+  .sl output{text-align:right;color:var(--txt)}
+  .btn{width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  .btn.main{background:linear-gradient(180deg,#e9cf98,#c09550);color:#2a1d08}
+  .btn.sub{background:#fff;color:var(--txt);border:1px solid var(--line);margin-top:8px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .note{font-size:13px;color:var(--sub);margin:10px 0 0}
+  .pv{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .pv canvas{width:100%;max-width:400px;height:auto;border-radius:12px;box-shadow:0 10px 30px #0003;background:#e9e4d8}
+  .msg{min-height:22px;font-size:14px;color:var(--gold2);text-align:center;font-weight:600}
+  .msg.err{color:#c0392b}
+  .hint{font-size:13px;color:var(--sub);background:var(--field);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .tabs button{flex:1;justify-content:center}
+  [hidden]{display:none!important}
+  .bl{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 12px}
+  .bl th,.bl td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:middle}
+  .bl th{font-size:12px;color:var(--sub);font-weight:600}
+  .bl img{width:34px;height:34px;object-fit:cover;border-radius:6px;display:block}
+  .bl .no{color:#b03a2e;font-size:13px}
+  .bl .ok{color:#2f7d4f;font-size:13px}
+  .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%;align-items:start}
+  .bl td:nth-child(3),.bl td:nth-child(4){white-space:nowrap}
+  .bcell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+  .bcell img{width:100%;border-radius:8px;display:block;background:#e9e4d8;aspect-ratio:1250/3749;object-fit:cover}
+  .bcell b{font-size:14px}
+  .bcell .why{color:#b03a2e}
+  .bcell button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:inherit;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 <b>3W 축하 배너</b> 만들기</h1>
+  <p>사진 · 주수 · 성함 · 소속을 넣으면 금박 배너로 뽑아 드립니다. 사진은 <b>이 기기 안에서만</b> 처리되고 서버로 가지 않습니다.</p>
+</header>
+<main>
+  <div class="col">
+  <div class="tabs chips" id="tabs" role="tablist">
+    <button type="button" data-v="one" aria-pressed="true">👤 한 명</button>
+    <button type="button" data-v="many" aria-pressed="false">👥 여러 명 한 번에 (엑셀)</button>
+  </div>
+  <section class="card" id="form">
+    <label class="f"><span>① 사진</span>
+      <div class="drop" id="drop" role="button" tabindex="0">
+        <img id="thumb" alt="">
+        <div><b id="dropT">사진 고르기</b><small>배경이 단색인 프로필 사진이 가장 잘 됩니다 · 배경을 지운 PNG 도 됩니다</small></div>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </label>
+    <div class="row2">
+      <label class="f"><span>② 주수</span><input type="number" id="weeks" inputmode="numeric" min="1" max="9999" placeholder="예: 50"></label>
+      <label class="f"><span>③ 직함</span><input type="text" id="title" value="지점장" maxlength="12"></label>
+    </div>
+    <label class="f"><span>④ 성함</span><input type="text" id="name" placeholder="예: 홍길동" maxlength="10"></label>
+    <label class="f"><span>⑤ 소속</span><input type="text" id="org" placeholder="예: 온탑사업단 ○○지점" maxlength="24"></label>
+
+    <label class="f"><span>⑥ 색</span>
+      <div class="chips" id="themes">
+        <button type="button" data-v="navy" aria-pressed="true"><i style="background:#0d1730"></i>네이비</button>
+        <button type="button" data-v="wine" aria-pressed="false"><i style="background:#5a1420"></i>와인</button>
+        <button type="button" data-v="black" aria-pressed="false"><i style="background:#2a2520"></i>블랙골드</button>
+        <button type="button" data-v="cream" aria-pressed="false"><i style="background:#f3e8d2"></i>샴페인</button>
+      </div>
+    </label>
+    <label class="f"><span>⑦ 3W 배치</span>
+      <div class="chips" id="layouts">
+        <button type="button" data-v="A" aria-pressed="true">A · 한 줄</button>
+        <button type="button" data-v="B" aria-pressed="false">B · 3W 크게 두 줄</button>
+      </div>
+    </label>
+    <label class="f"><span>⑧ 사진 종류</span>
+      <div class="chips" id="modes">
+        <button type="button" data-v="body" aria-pressed="true">얼굴 위주 → 팔짱 상반신으로</button>
+        <button type="button" data-v="asis" aria-pressed="false">이미 상반신 사진</button>
+      </div>
+    </label>
+
+    <details id="adj">
+      <summary>🔧 위치·크기 세부 조정 (자동으로 맞춰 둡니다)</summary>
+      <div class="hint">얼굴은 <b>크기만</b> 바뀌고 손대지 않습니다. 목·어깨가 몸과 어긋나 보이면 여기서 맞추세요.</div>
+      <div class="sl"><span>크기</span><input type="range" id="sSize" min="80" max="125" value="100"><output>100%</output></div>
+      <div class="sl"><span>좌우</span><input type="range" id="sX" min="-120" max="120" value="0"><output>0</output></div>
+      <div class="sl"><span>위아래</span><input type="range" id="sY" min="-150" max="150" value="0"><output>0</output></div>
+      <div class="sl"><span>배경 지우기</span><input type="range" id="sBg" min="4" max="34" value="14"><output>14</output></div>
+      <div class="chips" style="margin:6px 0 8px"><button type="button" id="flip" aria-pressed="false">↔ 몸 방향 뒤집기</button></div>
+    </details>
+
+    <button class="btn main" id="make" disabled>배너 만들기</button>
+    <button class="btn sub" id="savePng" disabled>⬇ 고화질 저장 (PNG)</button>
+    <button class="btn sub" id="share" disabled>💬 카톡 등으로 보내기 (JPG)</button>
+    <button class="btn sub" id="bnbPut" hidden>↩ 여러 명 목록에 이 판으로 바꿔 넣기</button>
+    <p class="note">⚠ 「팔짱 상반신으로」 는 준비된 정장 몸에 이 분의 얼굴·머리·목·어깨를 <b>원본 그대로</b> 얹는 합성입니다. 배너 주인공께 합성이라는 것을 알려 주세요.</p>
+  </section>
+
+  <section class="card" id="batch" hidden>
+    <div class="hint">엑셀 한 장에 <b>한 줄에 한 분</b>씩 적고, 사진을 한꺼번에 고르면 <b>모두 만들어 ZIP 하나</b>로 드립니다.
+      사진은 「사진 파일」 칸의 이름으로, 비어 있으면 <b>파일 이름에 든 성함</b>으로 짝을 짓습니다.</div>
+    <button class="btn sub" id="bnbTpl" style="margin:0 0 14px">📄 엑셀 양식 받기</button>
+    <label class="f"><span>① 엑셀 (.xlsx) 또는 CSV</span>
+      <div class="drop" id="bnbXlDrop" role="button" tabindex="0"><div><b id="bnbXlT">명단 고르기</b><small>칸: 사진 파일 · 성함 · 직함 · 소속 · 주수 · 색 · 배치 · 사진 종류 (· 크기 · 좌우 · 위아래)</small></div></div>
+      <input type="file" id="bnbXl" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </label>
+    <label class="f"><span>② 사진 여러 장</span>
+      <div class="drop" id="bnbPhDrop" role="button" tabindex="0"><div><b id="bnbPhT">사진 고르기 (여러 장)</b><small>한 번에 여러 장을 고르세요 · 파일 이름에 성함이 들어 있으면 저절로 짝지어집니다</small></div></div>
+      <input type="file" id="bnbPh" accept="image/*" multiple hidden>
+    </label>
+    <div id="bnbList"></div>
+    <button class="btn main" id="bnbGo" disabled>모두 만들기</button>
+    <button class="btn sub" id="bnbZip" disabled>📦 ZIP 으로 모두 받기</button>
+    <p class="note">주수·성함·사진이 빠진 줄은 <b>지어 채우지 않고 건너뜁니다</b> — 왜 건너뛰었는지 줄마다 적습니다. 직함·소속이 비면 그 줄은 비운 채로 나갑니다.</p>
+  </section>
+  </div>
+
+  <section class="pv" id="pvOne">
+    <div class="msg" id="msg">사진과 성함·주수를 넣어 주세요</div>
+    <canvas id="pv" width="500" height="1500"></canvas>
+  </section>
+  <section class="pv" id="pvMany" hidden>
+    <div class="msg" id="bnbMsg">명단과 사진을 고르면 여기에 한 분씩 섭니다</div>
+    <div class="bgrid" id="bnbGrid"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+/* =====================================================================
+   3W 축하 배너 — 공식(스크래치에서 다듬은 그대로)
+   · 고정 재료(app/banner/): 바탕 8장 · 금박 낱글자 · 팔짱 몸 받침
+   · 사람마다: 배경 걷기 → 얼굴 위주면 몸 받침에 얹기 → 빛 맞춤 → 글자
+   · 사진은 서버로 보내지 않는다 (fetch 는 재료 파일만).
+   ===================================================================== */
+var BN_W = 1250, BN_H = 3749, BN_DIR = 'banner/';
+var BN_THEMES = {
+  navy:  {dark:true,  bot:[4,7,16],     rim:[255,214,160], name:[250,244,232], sub:[214,200,176]},
+  wine:  {dark:true,  bot:[14,3,6],     rim:[255,206,160], name:[252,242,232], sub:[224,196,172]},
+  black: {dark:true,  bot:[6,6,6],      rim:[255,216,160], name:[250,244,232], sub:[210,196,170]},
+  cream: {dark:false, bot:[232,214,184],rim:[255,246,228], name:[34,26,20],    sub:[70,56,44]}
+};
+/* 자동 맞춤의 기준점 — 받침 몸(좌우 반전판)에서 머리 가운데·머리 꼭대기·머리 폭 */
+var BN_ANCHOR = {x:536, top:1641, headW:550};
+
+var bnState = {theme:'navy', layout:'A', mode:'body', flip:null, src:null, cut:null, cutKey:'', assets:null, lastFull:null};
+
+/* ---------------- 작은 도구 ---------------- */
+function bnClamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function bnSmooth(t){ t = bnClamp(t, 0, 1); return t*t*(3-2*t); }
+function bnImg(url){
+  return new Promise(function(ok, no){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ no(new Error('불러오지 못함: '+url)); }; im.src = url; });
+}
+function bnMsg(t, err){ var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+
+/* 가우스 흐림: 상자 흐림 세 번 (가장자리는 끝값을 늘려 씀) */
+function bnBoxes(sigma){
+  var n = 3, wI = Math.sqrt(12*sigma*sigma/n + 1), wl = Math.floor(wI); if (wl % 2 === 0) wl--;
+  var wu = wl + 2, m = Math.round((12*sigma*sigma - n*wl*wl - 4*n*wl - 3*n)/(-4*wl - 4)), r = [];
+  for (var i = 0; i < n; i++) r.push(((i < m ? wl : wu) - 1) / 2);
+  return r;
+}
+function bnBlurH(s, d, w, h, r){
+  var inv = 1/(2*r+1);
+  for (var y = 0; y < h; y++){
+    var o = y*w, acc = 0, x;
+    for (x = -r-1; x < r; x++) acc += s[o + bnClamp(x, 0, w-1)];
+    for (x = 0; x < w; x++){ acc += s[o + Math.min(x+r, w-1)] - s[o + Math.max(x-r-1, 0)]; d[o+x] = acc*inv; }
+  }
+}
+function bnBlurV(s, d, w, h, r){
+  var inv = 1/(2*r+1);
+  for (var x = 0; x < w; x++){
+    var acc = 0, y;
+    for (y = -r-1; y < r; y++) acc += s[bnClamp(y, 0, h-1)*w + x];
+    for (y = 0; y < h; y++){ acc += s[Math.min(y+r, h-1)*w + x] - s[Math.max(y-r-1, 0)*w + x]; d[y*w+x] = acc*inv; }
+  }
+}
+function bnGauss(src, w, h, sigma){
+  var out = new Float32Array(src);
+  if (sigma < 0.4) return out;
+  var tmp = new Float32Array(src.length), bx = bnBoxes(sigma);
+  for (var i = 0; i < 3; i++){
+    var r = Math.max(1, Math.round(bx[i]));
+    bnBlurH(out, tmp, w, h, r); bnBlurV(tmp, out, w, h, r);
+  }
+  return out;
+}
+function bnGauss1(arr, sigma){ return bnGauss(arr, arr.length, 1, sigma); }
+/* 최소·최대 거르개 (가로·세로 따로) */
+function bnMinMax(src, w, h, r, isMax){
+  var tmp = new Float32Array(src.length), out = new Float32Array(src.length), x, y, k, v, b;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++){
+    b = src[y*w+x];
+    for (k = -r; k <= r; k++){ v = src[y*w + bnClamp(x+k, 0, w-1)]; if (isMax ? v > b : v < b) b = v; }
+    tmp[y*w+x] = b;
+  }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++){
+    b = tmp[y*w+x];
+    for (k = -r; k <= r; k++){ v = tmp[bnClamp(y+k, 0, h-1)*w + x]; if (isMax ? v > b : v < b) b = v; }
+    out[y*w+x] = b;
+  }
+  return out;
+}
+
+/* ---------------- 재료 ---------------- */
+function bnLoadAssets(){
+  if (bnState.assets) return Promise.resolve(bnState.assets);
+  var A = {bg:{}, g:{}};
+  return Promise.all([
+    fetch(BN_DIR+'glyphs.json').then(function(r){ return r.json(); }),
+    fetch(BN_DIR+'body.json').then(function(r){ return r.json(); }),
+    bnImg(BN_DIR+'body.webp')
+  ]).then(function(r){
+    A.meta = r[0]; A.body = r[1]; A.bodyImg = r[2];
+    var jobs = [];
+    Object.keys(A.meta).forEach(function(k){ jobs.push(bnImg(BN_DIR+'g_'+k+'.png').then(function(im){ A.g[k] = im; })); });
+    return Promise.all(jobs);
+  }).then(function(){ bnState.assets = A; return A; });
+}
+function bnBg(theme, layout){
+  var A = bnState.assets, key = theme+'_'+layout;
+  if (A.bg[key]) return Promise.resolve(A.bg[key]);
+  return bnImg(BN_DIR+'bg_'+key+'.jpg').then(function(im){ A.bg[key] = im; return im; });
+}
+
+/* ---------------- ① 배경 걷기 (사진 한 장에 한 번) ---------------- */
+function bnCutout(img, t0){
+  var maxSide = 1400, sc = Math.min(1, maxSide/Math.max(img.naturalWidth, img.naturalHeight));
+  var w = Math.round(img.naturalWidth*sc), h = Math.round(img.naturalHeight*sc);
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+  var d = cx.getImageData(0, 0, w, h).data, n = w*h, i, x, y;
+  var R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), na = new Float32Array(n);
+  var transp = 0;
+  for (i = 0; i < n; i++){ R[i] = d[i*4]; G[i] = d[i*4+1]; B[i] = d[i*4+2]; na[i] = d[i*4+3]/255; if (d[i*4+3] < 250) transp++; }
+  var out = {w:w, h:h, R:R, G:G, B:B, a:na};
+  if (transp > n*0.02) return out;            /* 이미 배경을 지운 PNG */
+
+  /* 바탕색 기준: 위쪽 띠 + 위쪽 절반의 양옆 띠 */
+  var samp = [], bw = Math.max(4, Math.round(w*0.04)), bh = Math.max(4, Math.round(h*0.04));
+  for (y = 0; y < h*0.55; y += 2) for (x = 0; x < w; x += 2){
+    if (y < bh || x < bw || x >= w-bw){ i = y*w+x; samp.push([R[i], G[i], B[i]]); }
+  }
+  function med(c){ var a = samp.map(function(p){ return p[c]; }).sort(function(p, q){ return p-q; }); return a[a.length>>1]; }
+  var ref = [med(0), med(1), med(2)];
+  /* 바탕으로 보이는 점만 모아 성긴 판에서 흐림 → 자리마다 바탕색 */
+  var CS = 8, gw = Math.ceil(w/CS), gh = Math.ceil(h/CS), gn = gw*gh;
+  var sR = new Float32Array(gn), sG = new Float32Array(gn), sB = new Float32Array(gn), sC = new Float32Array(gn), cnt = new Float32Array(gn);
+  var gm = [0,0,0], gc = 0;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++){
+    i = y*w+x;
+    var dr = R[i]-ref[0], dg = G[i]-ref[1], db = B[i]-ref[2];
+    var isbg = (dr*dr+dg*dg+db*db) < 38*38 || y < bh;
+    var c = ((y/CS)|0)*gw + ((x/CS)|0); cnt[c]++;
+    if (isbg){ sR[c] += R[i]; sG[c] += G[i]; sB[c] += B[i]; sC[c]++; gm[0] += R[i]; gm[1] += G[i]; gm[2] += B[i]; gc++; }
+  }
+  gc = Math.max(gc, 1); gm = [gm[0]/gc, gm[1]/gc, gm[2]/gc];
+  for (i = 0; i < gn; i++){ var cc = Math.max(cnt[i], 1); sR[i] /= cc; sG[i] /= cc; sB[i] /= cc; sC[i] /= cc; }
+  sR = bnGauss(sR, gw, gh, 5); sG = bnGauss(sG, gw, gh, 5); sB = bnGauss(sB, gw, gh, 5); sC = bnGauss(sC, gw, gh, 5);
+  var bR = new Float32Array(gn), bG = new Float32Array(gn), bB = new Float32Array(gn);
+  for (i = 0; i < gn; i++){
+    var den = sC[i], wg = bnClamp(den/0.05, 0, 1), dd = den + 1e-4;
+    bR[i] = (sR[i]/dd)*wg + gm[0]*(1-wg); bG[i] = (sG[i]/dd)*wg + gm[1]*(1-wg); bB[i] = (sB[i]/dd)*wg + gm[2]*(1-wg);
+  }
+  var bgR = new Float32Array(n), bgG = new Float32Array(n), bgB = new Float32Array(n);
+  for (y = 0; y < h; y++){
+    var fy = bnClamp(y/CS - 0.5, 0, gh-1), y0 = Math.floor(fy), y1 = Math.min(y0+1, gh-1), ty = fy - y0;
+    for (x = 0; x < w; x++){
+      var fx = bnClamp(x/CS - 0.5, 0, gw-1), x0 = Math.floor(fx), x1 = Math.min(x0+1, gw-1), tx = fx - x0;
+      var a00 = y0*gw+x0, a01 = y0*gw+x1, a10 = y1*gw+x0, a11 = y1*gw+x1;
+      i = y*w+x;
+      bgR[i] = (bR[a00]*(1-tx)+bR[a01]*tx)*(1-ty) + (bR[a10]*(1-tx)+bR[a11]*tx)*ty;
+      bgG[i] = (bG[a00]*(1-tx)+bG[a01]*tx)*(1-ty) + (bG[a10]*(1-tx)+bG[a11]*tx)*ty;
+      bgB[i] = (bB[a00]*(1-tx)+bB[a01]*tx)*(1-ty) + (bB[a10]*(1-tx)+bB[a11]*tx)*ty;
+    }
+  }
+  /* 바탕과 얼마나 다른가 → 부드러운 알파 */
+  var core = new Uint8Array(n);
+  for (i = 0; i < n; i++){
+    var e1 = R[i]-bgR[i], e2 = G[i]-bgG[i], e3 = B[i]-bgB[i];
+    na[i] = bnClamp((Math.sqrt(e1*e1+e2*e2+e3*e3) - t0)/34, 0, 1);
+    core[i] = na[i] > 0.5 ? 1 : 0;
+  }
+  /* 가장 큰 덩어리만 · 속 구멍 메우기 */
+  var lab = new Int32Array(n), q = new Int32Array(n), best = 0, bestSz = 0, L = 0, qh, qt, p;
+  for (i = 0; i < n; i++){
+    if (!core[i] || lab[i]) continue;
+    L++; qh = 0; qt = 0; q[qt++] = i; lab[i] = L; var sz = 0;
+    while (qh < qt){
+      p = q[qh++]; sz++; x = p % w; y = (p/w)|0;
+      if (x > 0 && core[p-1] && !lab[p-1]){ lab[p-1] = L; q[qt++] = p-1; }
+      if (x < w-1 && core[p+1] && !lab[p+1]){ lab[p+1] = L; q[qt++] = p+1; }
+      if (y > 0 && core[p-w] && !lab[p-w]){ lab[p-w] = L; q[qt++] = p-w; }
+      if (y < h-1 && core[p+w] && !lab[p+w]){ lab[p+w] = L; q[qt++] = p+w; }
+    }
+    if (sz > bestSz){ bestSz = sz; best = L; }
+  }
+  for (i = 0; i < n; i++) core[i] = lab[i] === best ? 1 : 0;
+  var seen = new Uint8Array(n); qh = 0; qt = 0;
+  for (x = 0; x < w; x++){ [x, (h-1)*w+x].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
+  for (y = 0; y < h; y++){ [y*w, y*w+w-1].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
+  while (qh < qt){
+    p = q[qh++]; x = p % w; y = (p/w)|0;
+    if (x > 0 && !core[p-1] && !seen[p-1]){ seen[p-1] = 1; q[qt++] = p-1; }
+    if (x < w-1 && !core[p+1] && !seen[p+1]){ seen[p+1] = 1; q[qt++] = p+1; }
+    if (y > 0 && !core[p-w] && !seen[p-w]){ seen[p-w] = 1; q[qt++] = p-w; }
+    if (y < h-1 && !core[p+w] && !seen[p+w]){ seen[p+w] = 1; q[qt++] = p+w; }
+  }
+  var cf = new Float32Array(n);
+  for (i = 0; i < n; i++){ if (!core[i] && !seen[i]) core[i] = 1; cf[i] = core[i]; }
+  var solid = bnMinMax(cf, w, h, 3, false), dil = bnMinMax(cf, w, h, 3, true);
+  for (i = 0; i < n; i++) na[i] = Math.max(na[i]*dil[i], solid[i]);
+  na = bnGauss(na, w, h, 0.7);
+  /* 가장자리 바탕색 씻기 — 안쪽(얼굴 포함)은 원본 그대로 */
+  for (i = 0; i < n; i++){
+    if (na[i] > 0.97) continue;
+    var aa = Math.max(na[i], 1e-3);
+    R[i] = bnClamp((R[i] - (1-aa)*bgR[i])/aa, 0, 255);
+    G[i] = bnClamp((G[i] - (1-aa)*bgG[i])/aa, 0, 255);
+    B[i] = bnClamp((B[i] - (1-aa)*bgB[i])/aa, 0, 255);
+  }
+  out.a = na;
+  return out;
+}
+
+/* 자동 맞춤: 머리 꼭대기·머리 폭·머리 가운데 · 흰 셔츠 V 가 어느 쪽인가 */
+function bnAuto(c){
+  var w = c.w, h = c.h, x, y, i, top = -1, ext = [];
+  for (y = 0; y < h; y++){
+    var mn = -1, mx = -1, k = 0;
+    for (x = 0; x < w; x++) if (c.a[y*w+x] > 0.5){ if (mn < 0) mn = x; mx = x; k++; }
+    ext.push([mn, mx]);
+    if (top < 0 && k > w*0.02) top = y;
+  }
+  if (top < 0) return null;
+  var y1 = Math.round(top + 0.42*(h - top)), hw = 0;
+  for (y = top; y < y1; y++) if (ext[y][0] >= 0) hw = Math.max(hw, ext[y][1]-ext[y][0]);
+  var sx = 0, sn = 0;
+  for (y = top; y < y1; y++) if (ext[y][0] >= 0 && ext[y][1]-ext[y][0] > hw*0.7){ sx += (ext[y][0]+ext[y][1])/2; sn++; }
+  var cx = sn ? sx/sn : w/2;
+  /* 흰 셔츠 V: 아래 12% 의 밝고 무채색인 점 */
+  var vx = 0, vn = 0;
+  for (y = Math.round(h*0.88); y < h; y++) for (x = 0; x < w; x++){
+    i = y*w+x; if (c.a[i] < 0.9) continue;
+    var r = c.R[i], g = c.G[i], b = c.B[i], l = (r+g+b)/3, s = Math.max(r,g,b) - Math.min(r,g,b);
+    if (l > 170 && s < 40){ vx += x; vn++; }
+  }
+  return {top:top, headW:Math.max(hw, 40), cx:cx, vSide: vn > 30 ? (vx/vn > cx ? 'right' : 'left') : null};
+}
+
+/* ---------------- ② 사람 한 장 (배너 좌표 · 배율 k) ---------------- */
+function bnPerson(o, k, cut){
+  var A = bnState.assets, c = cut || bnState.cut, au = c.auto;
+  var W = Math.round(BN_W*k), H = Math.round(BN_H*k);
+  var flip = o.flip;                      /* true: 받침을 다시 뒤집음 (V 가 왼쪽인 사진) */
+  var ax = flip ? BN_W - BN_ANCHOR.x : BN_ANCHOR.x;
+  var S = BN_ANCHOR.headW/au.headW * (o.size/100);
+  var TX = ax - S*au.cx + o.dx, TY = BN_ANCHOR.top - S*au.top + o.dy;
+  var R0 = Math.max(0, Math.floor(Math.min(TY, 1300)*k) - 20), h = H - R0, w = W, n = w*h, x, y, i;
+
+  /* 사진을 판 위로 */
+  var sc = document.createElement('canvas'); sc.width = c.w; sc.height = c.h;
+  var sx = sc.getContext('2d'), sd = sx.createImageData(c.w, c.h);
+  for (i = 0; i < c.w*c.h; i++){ sd.data[i*4] = c.R[i]; sd.data[i*4+1] = c.G[i]; sd.data[i*4+2] = c.B[i]; sd.data[i*4+3] = Math.round(c.a[i]*255); }
+  sx.putImageData(sd, 0, 0);
+  var wc = document.createElement('canvas'); wc.width = w; wc.height = h;
+  var wx = wc.getContext('2d'); wx.imageSmoothingEnabled = true; wx.imageSmoothingQuality = 'high';
+  wx.setTransform(S*k, 0, 0, S*k, TX*k, TY*k - R0); wx.drawImage(sc, 0, 0);
+  var pd = wx.getImageData(0, 0, w, h).data;
+  var PR = new Float32Array(n), PG = new Float32Array(n), PB = new Float32Array(n), PA = new Float32Array(n);
+  for (i = 0; i < n; i++){ PR[i] = pd[i*4]; PG[i] = pd[i*4+1]; PB[i] = pd[i*4+2]; PA[i] = pd[i*4+3]/255; }
+  var er = bnMinMax(PA, w, h, Math.max(1, Math.round(2*k)), false);
+  for (i = 0; i < n; i++) PA[i] = Math.min(PA[i], er[i]*0.75 + PA[i]*0.25);
+
+  var x0 = TX*k, x1 = (TX + c.w*S)*k, yb = (TY + c.h*S)*k - R0;   /* 사진 틀: 왼·오른·아래 */
+  var out = {k:k, R0:R0, w:w, h:h, R:PR, G:PG, B:PB, A:PA};
+  if (o.mode === 'asis'){
+    /* 이미 상반신: 사진 아래 끝만 부드럽게 */
+    for (y = 0; y < h; y++){ var fb = bnSmooth((yb - 4*k - y)/(60*k)); for (x = 0; x < w; x++) PA[y*w+x] *= fb; }
+    return out;
+  }
+
+  /* 받침 몸 */
+  var bc = document.createElement('canvas'); bc.width = w; bc.height = h;
+  var bx = bc.getContext('2d'); bx.imageSmoothingQuality = 'high';
+  var by0 = A.body.y0*k - R0, bh = A.bodyImg.naturalHeight*k;
+  if (flip){ bx.setTransform(-1, 0, 0, 1, w, 0); }
+  bx.drawImage(A.bodyImg, 0, by0, w, bh);
+  var td = bx.getImageData(0, 0, w, h).data;
+  var TR = new Float32Array(n), TG = new Float32Array(n), TB = new Float32Array(n), TA = new Float32Array(n);
+  for (i = 0; i < n; i++){ TR[i] = td[i*4]; TG[i] = td[i*4+1]; TB[i] = td[i*4+2]; TA[i] = td[i*4+3]/255; }
+
+  /* 흰 셔츠 V 맞춤: 사진 아래 끝의 V 와 같은 폭인 줄을 받침에서 찾는다 */
+  var ybB = (yb + R0)/k, DY = 0, DX = 0;
+  var rowY = Math.round(yb - 10*k);
+  if (rowY > 0 && rowY < h){
+    var vl = -1, vr = -1;
+    for (x = Math.round(380*k); x < Math.round(1100*k); x++){
+      i = rowY*w+x; if (PA[i] < 0.9 || x < x0 || x > x1) continue;
+      var l = (PR[i]+PG[i]+PB[i])/3, s = Math.max(PR[i],PG[i],PB[i]) - Math.min(PR[i],PG[i],PB[i]);
+      if (l > 170 && s < 40){ if (vl < 0) vl = x; vr = x; }
+    }
+    if (vl >= 0 && vr - vl >= 2){
+      var nW = (vr-vl)/k, nC = (vl+vr)/2/k, best = 1e9;
+      A.body.vtable.forEach(function(t){
+        var L = flip ? BN_W - t[2] : t[1], Rr = flip ? BN_W - t[1] : t[2];
+        var dy = t[0] - (ybB - 10); if (dy < 0 || dy > 220) return;
+        var cost = Math.abs((Rr-L) - nW) + 0.15*Math.abs((L+Rr)/2 - nC) + dy*0.02;
+        if (cost < best){ best = cost; DY = dy; DX = bnClamp(nC - (L+Rr)/2, -60, 60); }
+      });
+    }
+  }
+  if (ybB > 3050) DY = 0;
+  if (DY > 0 || DX !== 0){
+    var oR = TR.slice(), oG = TG.slice(), oB = TB.slice(), oA = TA.slice();
+    for (y = 0; y < h; y++){
+      var Yb = (y + R0)/k;
+      var fy = Yb <= ybB ? 1 : bnClamp((3100 - Yb)/Math.max(3100 - ybB, 1), 0, 1); fy = fy*fy*(3-2*fy);
+      if (fy <= 0) continue;
+      for (x = 0; x < w; x++){
+        var Xb = x/k, xm = flip ? BN_W - Xb : Xb;
+        var wxv = bnClamp((xm-420)/140, 0, 1)*bnClamp((930-xm)/110, 0, 1); wxv = wxv*wxv*(3-2*wxv);
+        if (wxv <= 0) continue;
+        var syy = y + DY*fy*wxv*k, sxx = x - (flip ? -DX : DX)*fy*wxv*k;
+        var X0 = bnClamp(Math.floor(sxx), 0, w-1), Y0 = bnClamp(Math.floor(syy), 0, h-1), X1 = Math.min(X0+1, w-1), Y1 = Math.min(Y0+1, h-1);
+        var tx = bnClamp(sxx - X0, 0, 1), ty = bnClamp(syy - Y0, 0, 1);
+        var a00 = Y0*w+X0, a01 = Y0*w+X1, a10 = Y1*w+X0, a11 = Y1*w+X1; i = y*w+x;
+        TR[i] = (oR[a00]*(1-tx)+oR[a01]*tx)*(1-ty) + (oR[a10]*(1-tx)+oR[a11]*tx)*ty;
+        TG[i] = (oG[a00]*(1-tx)+oG[a01]*tx)*(1-ty) + (oG[a10]*(1-tx)+oG[a11]*tx)*ty;
+        TB[i] = (oB[a00]*(1-tx)+oB[a01]*tx)*(1-ty) + (oB[a10]*(1-tx)+oB[a11]*tx)*ty;
+        TA[i] = (oA[a00]*(1-tx)+oA[a01]*tx)*(1-ty) + (oA[a10]*(1-tx)+oA[a11]*tx)*ty;
+      }
+    }
+    var cut = (A.body.headCut || 2405);
+    for (y = 0; y < h; y++){ var fc = bnClamp(((y + R0)/k - cut)/25, 0, 1); if (fc < 1) for (x = 0; x < w; x++) TA[y*w+x] *= fc; }
+  }
+
+  /* 정장 톤을 사진 정장에 맞춤 (빌린 몸 쪽만 고침) */
+  function stats(r, g, b, a, ya, yb2){
+    var m = [0,0,0], c2 = 0, sq = 0;
+    for (var yy = Math.max(0, ya|0); yy < Math.min(h, yb2|0); yy++) for (var xx = 0; xx < w; xx++){
+      var j = yy*w+xx; if (a[j] < 0.9) continue;
+      var lu = (r[j]+g[j]+b[j])/3; if (lu >= 70) continue;
+      m[0] += r[j]; m[1] += g[j]; m[2] += b[j]; sq += lu*lu; c2++;
+    }
+    if (c2 < 50) return null;
+    m = [m[0]/c2, m[1]/c2, m[2]/c2]; var ml = (m[0]+m[1]+m[2])/3;
+    return {m:m, sd:Math.sqrt(Math.max(sq/c2 - ml*ml, 1)) + 1};
+  }
+  var stN = stats(PR, PG, PB, PA, yb - 90*k, yb), stT = stats(TR, TG, TB, TA, yb + 15*k, yb + 115*k);
+  if (stN && stT){
+    var kk = stN.sd/stT.sd;
+    for (i = 0; i < n; i++){
+      if ((TR[i]+TG[i]+TB[i])/3 >= 110) continue;
+      TR[i] = bnClamp((TR[i]-stT.m[0])*kk + stN.m[0], 0, 255);
+      TG[i] = bnClamp((TG[i]-stT.m[1])*kk + stN.m[1], 0, 255);
+      TB[i] = bnClamp((TB[i]-stT.m[2])*kk + stN.m[2], 0, 255);
+    }
+  }
+  /* 이음 줄(아래)·이음 기둥(옆)에서 밝기 차이를 재어 빌린 몸 쪽을 옅게 보정 */
+  var T3 = [TR, TG, TB], P3 = [PR, PG, PB], ch;
+  var ys = Math.round(yb - 30*k);
+  if (ys > 40*k && ys < h){
+    var dif = [new Float32Array(w), new Float32Array(w), new Float32Array(w)], cn = new Float32Array(w);
+    for (y = Math.round(ys - 40*k); y < ys; y++) for (x = 0; x < w; x++){
+      i = y*w+x;
+      if ((PR[i]+PG[i]+PB[i])/3 < 80 && (TR[i]+TG[i]+TB[i])/3 < 80 && PA[i] > 0.9 && TA[i] > 0.9){
+        for (ch = 0; ch < 3; ch++) dif[ch][x] += P3[ch][i] - T3[ch][i]; cn[x]++;
+      }
+    }
+    var cnb = bnGauss1(cn, 60*k);
+    for (ch = 0; ch < 3; ch++){ dif[ch] = bnGauss1(dif[ch], 60*k); for (x = 0; x < w; x++) dif[ch][x] /= (cnb[x] + 1e-3); }
+    for (y = 0; y < h; y++){
+      var gain = bnClamp((y - (ys - 200*k))/(200*k), 0, 1)*Math.exp(-Math.max(y - ys, 0)/(260*k));
+      if (gain < 0.01) continue;
+      for (x = 0; x < w; x++){ i = y*w+x; if ((TR[i]+TG[i]+TB[i])/3 >= 90) continue; for (ch = 0; ch < 3; ch++) T3[ch][i] = bnClamp(T3[ch][i] + dif[ch][x]*gain, 0, 255); }
+    }
+  }
+  [[Math.round(x0 + 6*k), 1], [Math.round(x1 - 36*k), -1]].forEach(function(sd2){
+    var xs = sd2[0], dir = sd2[1]; if (xs < 0 || xs + 30*k > w) return;
+    var d2 = [new Float32Array(h), new Float32Array(h), new Float32Array(h)], c2 = new Float32Array(h), xx, yy, j;
+    for (yy = 0; yy < h; yy++) for (xx = xs; xx < xs + 30*k; xx++){
+      j = yy*w+xx;
+      if ((PR[j]+PG[j]+PB[j])/3 < 80 && (TR[j]+TG[j]+TB[j])/3 < 80 && PA[j] > 0.9 && TA[j] > 0.9){ for (var q2 = 0; q2 < 3; q2++) d2[q2][yy] += P3[q2][j] - T3[q2][j]; c2[yy]++; }
+    }
+    var c2b = bnGauss1(c2, 60*k);
+    for (var q3 = 0; q3 < 3; q3++){ d2[q3] = bnGauss1(d2[q3], 60*k); for (yy = 0; yy < h; yy++) d2[q3][yy] /= (c2b[yy] + 1e-3); }
+    var edge = dir > 0 ? xs : xs + 30*k;
+    for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++){
+      var out2 = dir > 0 ? edge - xx : xx - edge;
+      if (out2 < -120*k) continue;
+      var g2 = Math.exp(-Math.max(out2, 0)/(200*k)); j = yy*w+xx;
+      if ((TR[j]+TG[j]+TB[j])/3 >= 90) continue;
+      for (var q4 = 0; q4 < 3; q4++) T3[q4][j] = bnClamp(T3[q4][j] + d2[q4][yy]*g2, 0, 255);
+    }
+  });
+
+  /* 섞는 무게: 틀 안은 사진, 틀 가장자리(왼·오른·아래)에서 받침으로 */
+  var lumP = new Float32Array(n), lumT = new Float32Array(n);
+  for (i = 0; i < n; i++){ lumP[i] = (PR[i]+PG[i]+PB[i])/3; lumT[i] = (TR[i]+TG[i]+TB[i])/3; }
+  var gP = bnGauss(lumP, w, h, 4*k), gT = bnGauss(lumT, w, h, 4*k), bd = new Float32Array(n);
+  for (i = 0; i < n; i++) bd[i] = (gP[i] < 85 && gT[i] < 85) ? 1 : 0;
+  bd = bnGauss(bd, w, h, 6*k);
+  var fadeL = (flip ? 70 : 120)*k, fadeR = (flip ? 120 : 70)*k;
+  var fa = new Float32Array(n), RR = new Float32Array(n), GG = new Float32Array(n), BB = new Float32Array(n), WB = new Float32Array(n), WW = new Float32Array(n);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++){
+    i = y*w+x;
+    var inside = (x >= x0 && x <= x1 && y >= TY*k - R0 && y <= yb) ? 1 : 0;
+    var wl = bnSmooth((x - x0 - 4*k)/fadeL), wr = bnSmooth((x1 - 4*k - x)/fadeR);
+    var wb = bnSmooth(bnClamp((yb - 6*k - y)/(45*k), 0, 1)*(1-bd[i]) + bnClamp((yb - 6*k - y)/(160*k), 0, 1)*bd[i]);
+    var wv = inside*wl*wr*wb; WB[i] = inside ? wb : 1; WW[i] = wv;
+    var pa = PA[i]*wv, tav = TA[i]*(1-wv), sum = pa + tav;
+    var f = bnClamp(sum, 0, 1);
+    if (wv > 0 && wv < 1) f = Math.max(f, Math.min(PA[i], TA[i]));
+    fa[i] = f;
+    if (sum > 1e-4){ RR[i] = (PR[i]*pa + TR[i]*tav)/sum; GG[i] = (PG[i]*pa + TG[i]*tav)/sum; BB[i] = (PB[i]*pa + TB[i]*tav)/sum; }
+  }
+  /* 아래 이음 띠: 흰 셔츠는 두 장 중 밝은 쪽을 살린다 */
+  var white = new Float32Array(n);
+  for (i = 0; i < n; i++){
+    if (!(WB[i] > 0 && WB[i] < 1 && PA[i] > 0.9 && TA[i] > 0.9)) continue;
+    var useP = lumP[i] > lumT[i], br = Math.max(lumP[i], lumT[i]);
+    var sat = useP ? Math.max(PR[i],PG[i],PB[i]) - Math.min(PR[i],PG[i],PB[i]) : Math.max(TR[i],TG[i],TB[i]) - Math.min(TR[i],TG[i],TB[i]);
+    if (br > 150 && sat < 30) white[i] = 1;
+  }
+  white = bnGauss(white, w, h, 3*k);
+  for (i = 0; i < n; i++){
+    var ws = white[i]; if (ws < 0.01) continue;
+    var up = lumP[i] > lumT[i];
+    RR[i] = RR[i]*(1-ws) + (up ? PR[i] : TR[i])*ws; GG[i] = GG[i]*(1-ws) + (up ? PG[i] : TG[i])*ws; BB[i] = BB[i]*(1-ws) + (up ? PB[i] : TB[i])*ws;
+  }
+  out.R = RR; out.G = GG; out.B = BB; out.A = fa;
+  return out;
+}
+
+/* 머리카락 끝 밝은 테 씻기 · 림라이트 · 그림자 · 바닥으로 녹이기 → 배너 위에 */
+function bnPaint(ctx, P, theme){
+  var T = BN_THEMES[theme], k = P.k, w = P.w, h = P.h, n = w*h, i, x, y;
+  var m = new Float32Array(n); for (i = 0; i < n; i++) m[i] = P.A[i] > 0.5 ? 1 : 0;
+  var core = bnMinMax(m, w, h, Math.max(1, Math.round(5*k)), false);
+  var cb = bnGauss(core, w, h, 4*k), band = new Float32Array(n);
+  for (i = 0; i < n; i++) band[i] = Math.max(m[i] - core[i], 0);
+  band = bnGauss(band, w, h, 1.2*k);
+  var C3 = [P.R, P.G, P.B];
+  C3.forEach(function(Ch){
+    var t = new Float32Array(n); for (i = 0; i < n; i++) t[i] = Ch[i]*core[i];
+    t = bnGauss(t, w, h, 4*k);
+    for (i = 0; i < n; i++){ if (band[i] < 0.01) continue; var inner = t[i]/(cb[i] + 1e-4); Ch[i] = Ch[i]*(1-band[i]*0.7) + Math.min(Ch[i], inner)*band[i]*0.7; }
+  });
+  var ab = bnGauss(P.A, w, h, 14*k);
+  var sh = new Float32Array(n), dx = Math.round(14*k);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) sh[y*w+x] = P.A[y*w + Math.max(x - dx, 0)];
+  sh = bnGauss(sh, w, h, 26*k);
+  var img = ctx.getImageData(0, P.R0, w, h), d = img.data;
+  for (y = 0; y < h; y++){
+    var Yb = (y + P.R0)/k;
+    var ff = Math.pow(bnClamp((Yb - 3380)/369, 0, 1), 1.6)*0.75;
+    for (x = 0; x < w; x++){
+      i = y*w+x; var Xb = x/k, a = P.A[i];
+      var inner2 = bnClamp(a - ab[i], 0, 1);
+      var side = bnClamp((900 - Xb)/700, 0, 1)*bnClamp((Yb - 1500)/400, 0, 1);
+      var rim = bnClamp(inner2*1.4*(0.6*side + 0.1)*(T.dark ? 0.38 : 0.15), 0, 0.7);
+      var sa = sh[i]*(T.dark ? 0.45 : 0.18);
+      for (var c = 0; c < 3; c++){
+        var cv = d[i*4+c]*(1 - sa);
+        var p = C3[c][i] + (T.rim[c] - C3[c][i])*rim;
+        cv = cv*(1 - a) + p*a;
+        cv = cv*(1 - ff) + T.bot[c]*ff;
+        d[i*4+c] = cv;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, P.R0);
+}
+
+/* ---------------- ③ 3W · 주수 (금박 낱글자 붙이기) ---------------- */
+function bnRun(pal, set, juSet, weeks, gap, juDy){
+  var A = bnState.assets, items = [], pen = 0, L = 1e9, Tp = 1e9, R = -1e9, B = -1e9;
+  String(weeks).split('').concat(['ju']).forEach(function(ch, idx, arr){
+    var isJu = ch === 'ju', key = pal + '_' + (isJu ? juSet : set) + '_' + ch, m = A.meta[key];
+    if (isJu) pen += gap;
+    var dy = isJu ? juDy : 0;
+    var il = pen + m.inkL, it = dy + m.inkT;
+    items.push({key:key, m:m, il:il, it:it});
+    L = Math.min(L, il); Tp = Math.min(Tp, it); R = Math.max(R, il + m.inkW); B = Math.max(B, it + m.inkH);
+    pen += m.adv;
+  });
+  return {items:items, L:L, T:Tp, W:R-L, H:B-Tp};
+}
+function bnDrawRun(ctx, run, left, top, f, k){
+  var A = bnState.assets;
+  run.items.forEach(function(it){
+    var m = it.m, gx = left + (it.il - run.L)*f - m.pad*f, gy = top + (it.it - run.T)*f - m.pad*f;
+    ctx.drawImage(A.g[it.key], gx*k, gy*k, m.w*f*k, m.h*f*k);
+  });
+}
+function bnHeadline(ctx, theme, layout, weeks, k){
+  var A = bnState.assets, dark = BN_THEMES[theme].dark;
+  var p3 = dark ? 'bright' : 'rose', pn = dark ? 'gold' : 'rose';
+  var m3 = A.meta[p3 + '_' + layout + '3W_3W'], g3 = A.g[p3 + '_' + layout + '3W_3W'];
+  var w3 = m3.inkW, h3 = m3.inkH, run, f;
+  if (layout === 'A'){
+    run = bnRun(pn, 'An', 'Aju', weeks, 12, 4);
+    var maxw = 1120 - w3 - 46; f = Math.min(1, maxw/run.W);
+    var wn = run.W*f, hn = run.H*f, gap = 46, L0 = Math.floor((BN_W - (w3 + gap + wn))/2), base = 715;
+    ctx.drawImage(g3, (L0 - m3.pad)*k, (base - h3 - m3.pad)*k, m3.w*k, m3.h*k);
+    bnDrawRun(ctx, run, L0 + w3 + gap, base - hn + 6, f, k);
+  } else {
+    run = bnRun(pn, 'Bn', 'Bju', weeks, 10, 3);
+    f = Math.min(1, 800/run.W);
+    var t3 = 462;
+    ctx.drawImage(g3, (Math.floor((BN_W - w3)/2) - m3.pad)*k, (t3 - m3.pad)*k, m3.w*k, m3.h*k);
+    bnDrawRun(ctx, run, Math.floor((BN_W - run.W*f)/2), t3 + h3 + 48, f, k);
+  }
+}
+
+/* ---------------- ④ 소속 · 성함 · 직함 ---------------- */
+function bnRGB(c){ return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+function bnTexts(ctx, theme, layout, org, name, title, k){
+  var T = BN_THEMES[theme], OY = layout === 'A' ? 0 : 100, maxW = 1120;
+  ctx.save(); ctx.scale(k, k);
+  var fo = 64; ctx.font = '600 ' + fo + 'px Pretendard';
+  while (ctx.measureText(org).width > maxW && fo > 36){ fo -= 2; ctx.font = '600 ' + fo + 'px Pretendard'; }
+  ctx.fillStyle = bnRGB(T.sub); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(org, BN_W/2, 905 + OY);
+  var fn = 150, ft = 78, gap = 26, nw, tw;
+  function meas(){ ctx.font = '900 ' + fn + 'px Pretendard'; nw = ctx.measureText(name).width; ctx.font = '600 ' + ft + 'px Pretendard'; tw = title ? ctx.measureText(title).width : 0; }
+  meas();
+  while (nw + (title ? gap + tw : 0) > maxW && fn > 70){ fn -= 4; ft = Math.round(fn*0.52); meas(); }
+  var total = nw + (title ? gap + tw : 0), x0 = (BN_W - total)/2;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '900 ' + fn + 'px Pretendard';
+  var asc = ctx.measureText(name).fontBoundingBoxAscent || fn*0.95, base = 1000 + OY + asc;
+  ctx.shadowColor = 'rgba(0,0,0,' + (T.dark ? 0.5 : 0.15) + ')'; ctx.shadowBlur = 20*k; ctx.shadowOffsetX = 4*k; ctx.shadowOffsetY = 8*k;
+  ctx.fillStyle = bnRGB(T.name); ctx.fillText(name, x0, base);
+  ctx.shadowColor = 'transparent';
+  if (title){ ctx.font = '600 ' + ft + 'px Pretendard'; ctx.fillStyle = bnRGB(T.sub); ctx.fillText(title, x0 + nw + gap, base - 6); }
+  ctx.restore();
+}
+
+/* ---------------- 한 장 그리기 ---------------- */
+function bnOpts(){
+  return {
+    theme: bnState.theme, layout: bnState.layout, mode: bnState.mode,
+    flip: bnState.flip === null ? false : bnState.flip,
+    size: +document.getElementById('sSize').value, dx: +document.getElementById('sX').value, dy: +document.getElementById('sY').value,
+    weeks: String(parseInt(document.getElementById('weeks').value, 10) || ''),
+    name: document.getElementById('name').value.trim(), title: document.getElementById('title').value.trim(),
+    org: document.getElementById('org').value.trim()
+  };
+}
+function bnRender(o, k, cut){
+  var W = Math.round(BN_W*k), H = Math.round(BN_H*k);
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d', {willReadFrequently:true}); ctx.imageSmoothingQuality = 'high';
+  return Promise.all([bnBg(o.theme, o.layout), document.fonts.load('900 150px Pretendard'), document.fonts.load('600 64px Pretendard')]).then(function(r){
+    ctx.drawImage(r[0], 0, 0, W, H);
+    var P = bnPerson(o, k, cut);
+    bnPaint(ctx, P, o.theme);
+    bnHeadline(ctx, o.theme, o.layout, o.weeks, k);
+    bnTexts(ctx, o.theme, o.layout, o.org, o.name, o.title, k);
+    return cv;
+  });
+}
+
+/* ---------------- 화면 ---------------- */
+function bnReady(){
+  var o = bnOpts();
+  var ok = !!(bnState.cut && o.weeks && o.name);
+  ['make'].forEach(function(id){ document.getElementById(id).disabled = !ok; });
+  return ok;
+}
+function bnEnsureCut(){
+  var t0 = +document.getElementById('sBg').value, key = bnState.srcKey + '|' + t0;
+  if (bnState.cut && bnState.cutKey === key) return true;
+  var c = bnCutout(bnState.src, t0), au = bnAuto(c);
+  if (!au){ bnMsg('사진에서 사람을 찾지 못했습니다. 배경이 단색인 사진으로 다시 해 주세요.', true); bnState.cut = null; return false; }
+  c.auto = au; bnState.cut = c; bnState.cutKey = key;
+  if (bnState.flipUser == null) bnState.flip = au.vSide === 'left';
+  document.getElementById('flip').setAttribute('aria-pressed', bnState.flip ? 'true' : 'false');
+  return true;
+}
+var bnTimer = null, bnBusy = false;
+function bnPreview(){
+  clearTimeout(bnTimer);
+  bnTimer = setTimeout(function(){
+    if (!bnState.src || bnBusy) return;
+    bnBusy = true; bnMsg('미리보기 만드는 중…');
+    bnLoadAssets().then(function(){
+      if (!bnEnsureCut()) { bnBusy = false; return; }
+      var o = bnOpts(); if (!o.weeks) o.weeks = '00'; if (!o.name) o.name = '성함';
+      return bnRender(o, 0.4).then(function(cv){
+        var pv = document.getElementById('pv'); pv.width = cv.width; pv.height = cv.height;
+        pv.getContext('2d').drawImage(cv, 0, 0);
+        bnMsg(bnReady() ? '미리보기입니다 — 「배너 만들기」 를 누르면 고화질로 뽑습니다' : '주수와 성함을 넣으면 뽑을 수 있습니다');
+      });
+    }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
+      .then(function(){ bnBusy = false; });
+  }, 250);
+}
+function bnMake(){
+  if (!bnReady()) return;
+  var b = document.getElementById('make'); b.disabled = true; bnMsg('고화질로 만드는 중… (몇 초 걸립니다)');
+  setTimeout(function(){
+    bnRender(bnOpts(), 1).then(function(cv){
+      bnState.lastFull = cv;
+      var pv = document.getElementById('pv'); pv.width = 500; pv.height = 1500;
+      pv.getContext('2d').drawImage(cv, 0, 0, 500, 1500);
+      document.getElementById('savePng').disabled = false; document.getElementById('share').disabled = false;
+      document.getElementById('bnbPut').hidden = bnState.fromBatch == null;
+      bnMsg('완성했습니다 ✨ 저장하거나 보내세요');
+    }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
+      .then(function(){ b.disabled = false; });
+  }, 30);
+}
+function bnFileName(ext){ var o = bnOpts(); return '3W_' + o.weeks + '주_' + (o.name || '배너') + '.' + ext; }
+function bnSave(type){
+  var cv = bnState.lastFull; if (!cv) return;
+  cv.toBlob(function(bl){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = bnFileName(type === 'image/png' ? 'png' : 'jpg');
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }, type, 0.93);
+}
+function bnShare(){
+  var cv = bnState.lastFull; if (!cv) return;
+  cv.toBlob(function(bl){
+    var f = new File([bl], bnFileName('jpg'), {type:'image/jpeg'});
+    if (navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f], title:'3W 축하 배너'}).catch(function(){});
+    } else { bnSave('image/jpeg'); }
+  }, 'image/jpeg', 0.93);
+}
+function bnChips(id, key){
+  var box = document.getElementById(id);
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    bnState[key] = b.getAttribute('data-v'); bnState.lastFull = null; bnPreview();
+  });
+}
+function bnInit(){
+  var fileIn = document.getElementById('file'), drop = document.getElementById('drop');
+  drop.addEventListener('click', function(){ fileIn.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') fileIn.click(); });
+  fileIn.addEventListener('change', function(){
+    var f = fileIn.files && fileIn.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f);
+    bnImg(url).then(function(im){
+      bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null;
+      bnState.fromBatch = null; document.getElementById('bnbPut').hidden = true;
+      var t = document.getElementById('thumb'); t.src = url; t.style.display = 'block';
+      document.getElementById('dropT').textContent = '사진 바꾸기';
+      ['sSize', 'sX', 'sY'].forEach(function(id){ var s = document.getElementById(id); s.value = s.defaultValue; s.nextElementSibling.textContent = s.value + (id === 'sSize' ? '%' : ''); });
+      bnPreview();
+    }).catch(function(){ bnMsg('사진을 열지 못했습니다', true); });
+  });
+  bnChips('themes', 'theme'); bnChips('layouts', 'layout'); bnChips('modes', 'mode');
+  ['sSize', 'sX', 'sY', 'sBg'].forEach(function(id){
+    var s = document.getElementById(id);
+    s.addEventListener('input', function(){ s.nextElementSibling.textContent = s.value + (id === 'sSize' ? '%' : ''); bnState.lastFull = null; bnPreview(); });
+  });
+  document.getElementById('flip').addEventListener('click', function(){
+    bnState.flip = !bnState.flip; bnState.flipUser = true;
+    this.setAttribute('aria-pressed', bnState.flip ? 'true' : 'false'); bnState.lastFull = null; bnPreview();
+  });
+  ['weeks', 'name', 'title', 'org'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){ bnState.lastFull = null; document.getElementById('savePng').disabled = true; document.getElementById('share').disabled = true; bnReady(); bnPreview(); });
+  });
+  document.getElementById('make').addEventListener('click', bnMake);
+  document.getElementById('savePng').addEventListener('click', function(){ bnSave('image/png'); });
+  document.getElementById('share').addEventListener('click', bnShare);
+  bnLoadAssets().catch(function(e){ bnMsg('재료를 불러오지 못했습니다: ' + e.message, true); });
+}
+bnInit();
+</script>
+<script src="banner-batch.js"></script>
+</body>
+</html>

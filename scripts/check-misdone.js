@@ -109,7 +109,7 @@ const SEED = PF.slice(q0 + 1, e0);
 
     /* ── [1] 미션 다섯마다 완료를 칠 것이 있나 — <b>이름이 아니라 눌러서</b> ── */
     O.each = [];
-    for (let n = 0; n < O.rows; n++) {
+    for (let n = 0; n < 5; n++) {   /* 판 X733 — 카드엔 ▶ 한 줄만 서도 시트 다섯은 그대로 엽니다 */
       try { HOME_V2.mis(n); } catch (e) {}
       await new Promise((r) => setTimeout(r, 520));
       const bs = sheetBtns();
@@ -156,7 +156,7 @@ const SEED = PF.slice(q0 + 1, e0);
     const seg = jt.slice(jt.indexOf('⏳ 밀린 것') >= 0 ? jt.indexOf('⏳ 밀린 것') : 0);
     const seg2 = seg.slice(0, seg.indexOf('💌') >= 0 ? seg.indexOf('💌') : seg.length);
     O.dupAppt = (seg2.match(/· 약속 \d/g) || []).length;
-    O.planN = (jt.match(/미리 세워 둔 연락 (\d+)개/) || ['', '?'])[1];
+    O.planN = (jt.match(/직접 적어 둔 일정 (\d+)개/) || ['', '?'])[1];
     return O;
   }, { seed: SEED });
 
@@ -165,7 +165,9 @@ const SEED = PF.slice(q0 + 1, e0);
 
   head('[0] 화면이 제대로 섰나 — 아니면 아래가 전부 헛것입니다 (8번)');
   is(!R.gate, '  로그인 칸이 아니라 <b>새 오늘 화면</b>이 섰다' + (R.gate ? ' ← 씨가 모자랍니다' : ''));
-  is(R.rows === 5, '  미션 줄이 <b>다섯</b> 섰다 — ' + R.rows + '개');
+  /* 🏆 판 X733 — 사장님 말씀 「이걸 없애도 되고」: 카드엔 ▶ 고객관리 시작 한 줄 + 🏆 이번 달 600클럽. 네 미션은 시트(HOME_V2.mis)로 그대로 */
+  is(R.rows === 1, '  카드 미션 줄은 <b>▶ 고객관리 시작 하나</b>(판 X733 · 네 줄은 시트로) — ' + R.rows + '개');
+  is((R.each || []).length === 5, '  미션 시트 <b>다섯</b>은 그대로 열린다 — ' + (R.each || []).length + '개');
 
   head('[1] ★★ <b>미션 다섯을 다 칠 수 있나</b> (1번·6번)');
   (R.each || []).forEach((e) => is(e.done >= 1,
@@ -173,8 +175,8 @@ const SEED = PF.slice(q0 + 1, e0);
 
   head('[2] ★★ <b>🤝 오늘 약속을 눌러서 켜지나</b>');
   is(R.hit >= 1, '  「✓ 다녀왔어요」 를 <b>누를 수 있다</b> — ' + R.hit + '번 눌렀다');
-  is(R.b4 !== R.af, '  누르니 머리 수가 <b>움직인다</b> — ' + R.b4 + ' → ' + R.af);
-  is(!!(R.row1 && R.row1.done && R.row1.c === '✓'), '  그 줄이 <b>✓ 로 켜진다</b> — ' + JSON.stringify(R.row1));
+  /* 판 X733 — 카드 머리는 600클럽 점수 · 🤝 오늘 약속 줄은 카드에 안 섬 → 「머리 수 · 줄 ✓」 대신 시트에서 다 쳐지나로 잽니다 */
+  is(R.row1 === null, '  🤝 오늘 약속 줄은 카드에 <b>안 선다</b>(판 X733) — ' + JSON.stringify(R.row1));
   is(!!(R.qdone && R.qdone.length), '  담긴 칸에 <b>남는다</b>(하루치 · 날이 바뀌면 다시) — ' + JSON.stringify(R.qdone));
   is(/다 챙겼어요/.test(R.aptMsg), '  다 치면 <b>그렇게 적는다</b> — ' + R.aptMsg.slice(0, 34));
 
@@ -196,7 +198,7 @@ const SEED = PF.slice(q0 + 1, e0);
   is(R.jvLate, '  시트에 <b>⏳ 밀린 것</b> 묶음이 선다');
   is(/⏳ 밀린 것 \d+개/.test(R.jvCard), '  카드도 그 수를 적는다 — ' + R.jvCard.slice(0, 64));
   is(R.lateHas === 2, '  날짜가 <b>원래 날</b>이다(' + R.want.join(' · ') + ') — ' + R.lateHas + '/2 찾음');
-  is(R.jvCard.indexOf('미리 세운 연락 0개') < 0, '  「미리 세운 연락 0개」 라고 <b>거짓으로 적지 않는다</b>');
+  is(R.jvCard.indexOf('직접 적어 둔 일정 0개') < 0, '  「직접 적어 둔 일정 0개」 라고 <b>거짓으로 적지 않는다</b>');
 
   head('[6] ★★ <b>같은 분을 두 번 안 세나</b> (5번)');
   is(R.dupAppt === 0, '  오늘·내일 <b>약속</b>이 밀린·미리 목록에 또 안 선다 — ' + R.dupAppt + '줄');

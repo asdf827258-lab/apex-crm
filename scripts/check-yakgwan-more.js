@@ -31,7 +31,7 @@ is(/여기서 고치지 말 것/.test(AS.slice(0, 500)), '사장님 PC edge/bund
 is(!fs.existsSync(path.join(R, 'netlify/functions/yakgwan-node.mjs')), 'Netlify 중계는 두지 않는다 — 미국 서버도 DB생명·AIG 를 못 열었다(2026-11-29 미리보기 시험)');
 
 console.log('\n[2] 사람이 받는 곳 — 공시실 단추');
-const P = rd('app/insight/index.html');
+const P = rd('app/insight/index.html').replace(/\r\n/g, '\n');   // 윈도 체크아웃은 CRLF — 템플릿과 줄끝만 다를 수 있음 (판 X624)
 const pub = (P.match(/const AN_PUB = \{([\s\S]*?)\n\};/) || [])[1] || '';
 const pk = [...pub.matchAll(/'([a-z-]+)': \['(https:\/\/[^']+)'/g)];
 is(['db-life', 'aig-fire', 'hanwha-fire', 'meritz-fire', 'fubon-hyundai-life'].every(k => pk.some(m => m[1] === k)), '5곳(DB생명·AIG·한화손보·메리츠·푸본현대)에 공시실 주소');
@@ -41,7 +41,7 @@ is(/파일은 이 화면에서만 읽고 어디에도 올리지 않아요/.test(
 is(/우회하지 않는다/.test(P.slice(P.indexOf('const AN_PUB') - 600, P.indexOf('const AN_PUB'))), '「우회하지 않는다」 가 코드에 적혀 있다');
 
 console.log('\n[3] 템플릿과 같은 글');
-const T = (() => { try { return fs.readFileSync(path.join(process.env.USERPROFILE || '', 'Desktop/코드/APEX_상품인사이트/_스킬/apex-insight/kit/template.html'), 'utf8'); } catch (e) { return ''; } })();
+const T = (() => { try { return fs.readFileSync(path.join(process.env.USERPROFILE || '', 'Desktop/코드/APEX_상품인사이트/_스킬/apex-insight/kit/template.html'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { return ''; } })();
 if (!T) console.log('  · (이 PC 에 템플릿이 없어 건너뜀 — CI)');
 else is((T.match(/const AN_PUB = \{[\s\S]*?\n\};/) || [''])[0] === (P.match(/const AN_PUB = \{[\s\S]*?\n\};/) || ['x'])[0], '사장님 PC 템플릿의 AN_PUB 이 라이브와 같다');
 

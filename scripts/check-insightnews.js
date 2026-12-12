@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/* ══════════════════════════════════════════════════════════════════
+   📣 고객뉴스 — 캐러셀 + 마지막 장에 내 사진·이름 (판 X774)
+
+   사장님 말씀 (2026-12-07): 「상품 전략기에서, 고객에게 어필할만한 이미지도
+   만들어내도록 캐러셀만들기 또는 한장의 이미지 + 본인 사진 넣어서 고객에게
+   연락돌릴수 있도록 고객뉴스 만들기」 → (시안을 보고) 「우선 고객에게 직접
+   보내는거라 심의대상이 아니야. 지워버려 … 캐러셀 버전이 훨씬 낫다. 대신 내
+   사진을 넣을수 있도록 이름하고, 해서 정책뉴스 & 상품전략에 있는 상품을 만들어서」
+
+   app/apex-insight-news.js 를 브라우저 없이 vm 으로 돌려 봅니다.
+     ① index.html 에 script 한 줄 · 캐러셀 테마(apex-cn-themes.js) 뒤에
+     ② 상품전략기 단추 — CRM 안에서만 · 넘기는 글에 회사명·상품명 칸이 없다(소식지는 고객 제시 금지)
+     ③ ★★ 내 소개 장 — 켜면 오늘의 카드뉴스(기본 주제)·AI 캐러셀·상품전략기 캐러셀 어디서든
+        맨 끝에 한 장 붙고, 끄면 빠진다. CN.ai 를 건드리지 않는다(AI 다시 만들기에도 안 사라짐)
+     ④ 내 사진은 그 장의 사진 칸에만 — 다른 장으로 옮겨 가지 않고, 테마가 남의 장 흐린 배경으로 빌려 가지 않는다
+     ⑤ 장 모양은 point — 테마의 cta 장은 사진 대신 로고·팔로우 카드를 그린다
+     ⑥ 상품전략기 6장 — 표지로 시작 · 물어보기로 끝 · 가상 사례 표시 · 회사 이름 0 · 원문 칸(숫자 헛경고 0)
+     ⑦ 걷은 것 — 한 장 판 · 심의 문구 · 필수안내 장이 다시 살아나지 않는다(사장님 결정)
+     ⑧ 옛 폰(ES5 · lookbehind 없음) · 서버를 부르지 않음(사진·이름은 이 기기에만)
+   ══════════════════════════════════════════════════════════════════ */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = process.cwd();
+let bad = 0, n = 0;
+const is = (ok, m) => { n++; console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const head = t => console.log('\n' + t);
+
+const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'app/apex-insight-news.js'), 'utf8');
+const INS = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
+const THM = fs.readFileSync(path.join(ROOT, 'app/apex-cn-themes.js'), 'utf8');
+
+head('① 붙는 자리');
+const tags = IDX.match(/<script src="apex-insight-news\.js[^"]*"><\/script>/g) || [];
+is(tags.length === 1, 'index.html 에 apex-insight-news.js 를 부르는 줄이 하나 (' + tags.length + ')');
+is(IDX.indexOf(tags[0] || '@@') > IDX.indexOf('<script src="apex-cn-themes.js'), '캐러셀 테마 뒤에 싣는다');
+
+head('② 상품전략기 단추');
+is(/function NEWS\(\)/.test(INS) && /typeof window\.parent\.inwOpen === 'function'/.test(INS), 'CRM 덮개 안에서만 단추가 선다(카톡본·공유 링크엔 없음)');
+is((INS.match(/onclick="newsP\(/g) || []).length >= 2, '상품 화면 머리줄 · 고객 화면 맨 아래 두 곳');
+const pay = (INS.match(/window\.parent\.inwOpen\(\{([\s\S]*?)\}\);/) || [])[1] || '';
+is(pay && !/company|\bname\s*:|p\.name/.test(pay), '넘기는 글에 회사명·상품명이 없다');
+is(/c\.c_title/.test(pay) && /c\.c_not/.test(pay), '고객 화면 글(c_*, 약관 근거)을 넘긴다');
+
+/* vm — 캐러셀 본체를 흉내 */
+const store = {};
+const POOL = [{ t: 'cover', kicker: 'k', hook: 'h' }, { t: 'point', n: 1, k: 'a', d: 'b' }, { t: 'cta', cta: 'c', src: '예금보험공사' }];
+const win = {
+  localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = '' + v; } },
+  document: { getElementById: () => null, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } },
+  toast() {}, go() {}, setTimeout: () => 0, Image: function () { const me = this; Object.defineProperty(me, 'src', { set(v) { me._s = v; setTimeout(() => me.onload && me.onload(), 0); } }); },
+  CN: { i: 0, imgs: {}, ai: null, aiPlan: null, style: 'news' },
+  cnSrcOf: () => '예금보험공사', renderTodayCard: () => '<div class="cn2-stage"></div>'
+};
+win.cardnewsSlides = function () { return win.CN.ai && win.CN.ai.length ? win.CN.ai : POOL; };
+win.cnAiToSlides = arr => arr.map((a, i) => ({ t: i === 0 ? 'cover' : (i === arr.length - 1 ? 'cta' : 'point'), layout: a.layout, mk: a.kicker || '', mt: a.title || '', ms: a.sub || '', items: a.items || [], n: i }));
+win.window = win;
+vm.createContext(win);
+vm.runInContext('var CN=window.CN;', win);
+vm.runInContext(SRC, win);
+const I = win._inw;
+is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function', 'inwOpen · inwMeAdd · 점검 손잡이가 선다');
+
+(async () => {
+  const tick = () => new Promise(r => setTimeout(r, 5));
+  head('③ 내 소개 장 — 어디서든 맨 끝');
+  is(win.cardnewsSlides().length === 3, '끄면(처음) 오늘의 카드뉴스 그대로 3장');
+  I.ME.name = '홍길동'; I.ME.photo = 'data:image/jpeg;base64,AAAA';
+  win.inwMeAdd(); await tick();
+  let s = win.cardnewsSlides();
+  is(s.length === 4 && s[3]._me && /홍길동/.test(s[3].mt), '켜면 오늘의 카드뉴스 맨 끝에 「안녕하세요, 홍길동입니다」');
+  is(win.CN.ai === null, '★ CN.ai 를 건드리지 않는다(기본 주제·출처가 그대로)');
+  is(JSON.parse(store.apex_inw_me_v1).on === '1', '켜 둔 것은 이 기기에 남는다(다음에 열어도 붙어 있음)');
+  win.CN.ai = win.cnAiToSlides([{ layout: 'cover', title: 'x' }, { layout: 'point', title: 'y' }, { layout: 'point', title: 'z' }, { layout: 'point', title: 'w' }, { layout: 'cta', title: 'v' }]); win.CN.imgs = {};
+  s = win.cardnewsSlides();
+  is(s.length === 6 && s[5]._me && win.CN.ai.length === 5, 'AI 로 새로 만든 캐러셀에도 맨 끝에 따라붙는다(CN.ai 는 5장 그대로)');
+
+  head('④ 내 사진은 그 장 칸에만');
+  is(win.CN.imgs[5] && win.CN.imgs[5].me === 1, '마지막 장 사진 칸에 내 사진(me 표시)');
+  is(Object.keys(win.CN.imgs).filter(k => win.CN.imgs[k].me).length === 1, '내 사진은 한 칸에만');
+  win.CN.ai = win.CN.ai.slice(0, 3); s = win.cardnewsSlides();
+  is(win.CN.imgs[3] && win.CN.imgs[3].me && !win.CN.imgs[5], '장 수가 바뀌면 새 끝 칸으로 옮겨 가고 옛 칸은 비운다');
+  win.CN.imgs[3] = { url: 'x', img: {} }; win.cardnewsSlides();
+  is(!win.CN.imgs[3].me, '그 장에 사용자가 다른 사진을 올렸으면 그것을 둔다');
+  is(/CN\.imgs\[k\]\.url && !CN\.imgs\[k\]\.me/.test(THM), '테마가 다른 장 흐린 배경으로 내 사진을 빌려 가지 않는다(apex-cn-themes.js anyIdx)');
+
+  head('⑤ 장 모양');
+  is(s[s.length - 1].layout === 'point' && s[s.length - 1].t === 'point', 'point — 테마 cta 장은 사진 대신 로고·팔로우 카드라서');
+
+  head('⑥ 상품전략기 6장');
+  win.inwMeDel(); win.CN.imgs = {};
+  const P = { id: 't', cat: '암·치료비', title: '큰 병원 암 치료를 많이 받을수록 더 받는 보장', one: '한 해에 몇 번 받았는지 세요.',
+    get: ['상급종합병원에서 치료받은 해', '수술은 받을 때마다'], not: ['90일 안 진단이면 없어요'],
+    story: { text: '대장암으로 수술하고 같은 해에 항암약물을 받았어요. 다음 해엔 약물만 이어졌어요.' }, trust: '암 치료는 몇 년 이어져요. 같이 볼까요?' };
+  const S = I.caroPlan(P);
+  is(S.length === 6 && S[0].layout === 'cover' && S[5].layout === 'cta', '6장 · 표지로 시작 · 물어보기로 끝');
+  const q = S.find(x => x.layout === 'quote');
+  is(q && /가상 사례/.test(q.sub), '사례 장은 「예를 들어 · 가상 사례」');
+  is(!/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|NH|AIA|처브/.test(JSON.stringify(S)), '장 어디에도 회사 이름이 없다');
+  win.inwOpen(P);
+  is(win.CN.ai.length === 6 && /약관 근거/.test(win.CN.aiTopic), '캐러셀 칸에 6장 · 원문 칸에 고객 화면 글(「원문에 없던 숫자」 헛경고 0)');
+  is(win.cardnewsSlides().length === 6, '내 소개 장을 꺼 두면 6장 그대로');
+  win.inwMeAdd(); await tick();
+  is(win.cardnewsSlides().length === 7, '켜 두면 상품전략기 캐러셀에도 7번째로');
+
+  head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
+  const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
+  is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');
+
+  head('⑧ 옛 폰 · 이 기기에만');
+  const c2 = code.replace(/\/\/[^\n]*/g, '');
+  is(!/=>/.test(c2) && !/\(\?<[=!]/.test(c2) && !/\blet\s|\bconst\s|`/.test(c2), 'ES5 — 화살표·let·const·템플릿 글자·lookbehind 없음');
+  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1)');
+
+  console.log('\n' + (bad ? '✗ ' + bad + '/' + n + ' 실패' : '✓ ' + n + '개 모두 통과'));
+  process.exit(bad ? 1 : 0);
+})();

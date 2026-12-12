@@ -22,7 +22,7 @@
      사. 빚을 돈처럼 적지 않는다 · 조사 「원로」 0
 
    되돌려 보기 — wkGo 를 번호로만 넘기게 되돌리면 가 · rptData 의 unknown 을 비우면 나 ·
-               fsPlan 에서 fsAns('emerg') 를 빼면 다 · 가족 지키기 0개월 보정을 빼면 라 가 웁니다. */
+               fsPlan 에서 fsAns('emerg') 를 빼면 다 · 보장 칸(fam · me)을 fsPlan 에 되살리면 라 가 웁니다. */
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 let bad = 0;
@@ -32,10 +32,9 @@ const head = (t) => console.log('\n' + t);
 const SIDE = { s_name: '홍길동', s_age: '44', s_gender: '남성', s_job: '회사원', s_gross: '6800', s_spouse: '150', s_self: '0', s_passive: '0', s_other: '0',
   s_housing: '25', s_loan: '120', s_food: '90', s_telecom: '18', s_transport: '35', s_insurance: '38', s_medical: '10', s_edu: '85', s_support: '20',
   s_dining: '40', s_shopping: '25', s_travel: '15', s_choice_etc: '10', s_emerg: '10', s_pension: '30', s_irp: '0', s_isa: '20', s_taxfree: '0', s_general: '10',
-  s_realty: '60000', s_debt: '28000', s_severance: '0', s_pen_now: '0', s_retire_pen: '0', s_nps: '', s_target: '400', s_rage: '65',
-  ins_monthly: '38', ins_life: '0', ins_cancer_dx: '2000', ins_brain: '1000', ins_heart: '500', ins_caregiver: '0', ins_homecare: '0' };
-const ANS = { goal: ['확인됨', '300'], rage: ['확인됨', '60'], nps: ['모름'], acc: ['확인됨', '1800'], sev: ['모름'], emerg: ['아니요'], care: ['아니요'], spouse: ['모름'],
-  loan: ['아니요'], jobg: ['확인됨', 'reg'], kid: ['확인됨', '9'], life: ['확인됨', '10000'], renew: ['모름'], silson: ['모름'] };
+  s_realty: '60000', s_debt: '28000', s_severance: '0', s_pen_now: '0', s_retire_pen: '0', s_nps: '', s_target: '400', s_rage: '65' };   /* 판 X664 — 보험 칸(ins_*)은 계산기에서 뺐습니다 */
+const ANS = { goal: ['확인됨', '300'], rage: ['확인됨', '60'], nps: ['모름'], acc: ['확인됨', '1800'], sev: ['모름'], emerg: ['아니요'], spouse: ['모름'],
+  loan: ['아니요'], kid: ['확인됨', '9'] };   /* 판 X664 — 보험 물음 다섯(care · jobg · life · renew · silson)은 뺌 */
 
 (async () => {
   const { chromium } = require('playwright');
@@ -99,10 +98,10 @@ const ANS = { goal: ['확인됨', '300'], rage: ['확인됨', '60'], nps: ['모�
   is(order.o.debt.kind !== 'good' && /남는다고 하셨어요/.test(order.o.debt.why), '「대출이 은퇴 뒤에도 남아요」 → 대출 「가능」 0 · 이유에 고객의 말');
   is(!/이하면 가능/.test(order.debtSub), '대출 판정 칸 밑글이 「… 이하면 가능」 으로 딱지(주의)와 엇갈리지 않는다');
 
-  head('라. 「0개월」 과 「가족 지키기 — 가능」 이 같이 서지 않나');
-  const fam = await pg.evaluate(() => { const I = ipPlan(); return { months: I.famMonths, left: I.left }; });
-  is(fam.months === 0 && fam.left < 0, '이 고객은 사망보험금이 대출보다 적다 (0개월) — 견줄 자리가 선다');
-  is(order.o.fam.kind !== 'good' && /0개월/.test(order.o.fam.why), '그러면 「보장 · 가족 지키기」 도 「가능」 이 아니고, 이유에 「0개월」');
+  /* 판 X664 — 사장님 말씀 「재무설계 계산기에서 보험은 전부 빼버려」. 「가족 지키기 · 내 연금 지키기」 를 뺐으므로
+     「0개월」 과 「가능」 이 엇갈릴 자리 자체가 없어졌습니다. 그 자리가 돌아오지 않았나를 잽니다 */
+  head('라. 보장 두 칸(가족 지키기 · 내 연금 지키기)이 결과지 · 고칠 순서에 돌아오지 않았나');
+  is(!order.o.fam && !order.o.me, '고칠 순서에 보장 두 칸이 없다 — ' + Object.keys(order.o).join(','));
 
   head('마. 딱지마다 이유가 붙나');
   is(/계산기는 목표를 다 채우면 「가능」/.test(D.sec), '판정 카드가 어떤 자로 딱지를 붙였는지 말한다');
@@ -118,7 +117,7 @@ const ANS = { goal: ['확인됨', '300'], rage: ['확인됨', '60'], nps: ['모�
   is(/조회 전 · 모름/.test(slides), '노후 세 층 — 비운 국민연금을 「비어 있어요」 가 아니라 「조회 전 · 모름」');
 
   head('사. 빚을 돈처럼 · 조사');
-  is(!/(?<!대출 )[\d,억만 ]+원이 가족에게 남아요/.test(T) && /갚지 못한 대출/.test(T), '가족에게 남는 것이 「갚지 못한 대출」 이라고 적는다');
+  is(!/(?<!대출 )[\d,억만 ]+원이 가족에게 남아요/.test(T) && !/가족 지키기|사망보험금|진단비/.test(T), '빚을 「가족에게 남는 돈」 처럼 적지 않고 · 보험 말(가족 지키기 · 사망보험금 · 진단비)이 결과지에 없다(판 X664)');
   is(!/원로 /.test(T) && !/원로\./.test(T), '「월 531만 원로」 같은 조사 0');
 
   is(!/NaN|undefined/.test(T) && !errs.length, 'NaN · undefined 0 · 페이지 오류 0' + (errs.length ? ' — ' + errs.slice(0, 2).join(' | ') : ''));

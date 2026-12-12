@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>은행 금리에서 비과세까지 — 금리 · 세계 경제 · 변액 · 국민연금 · 건강보험 · 인구 · 비과세 · 재무 마스터 아카데미</title>
+<!-- 🏦 판 X777 · 사장님 말씀 2026-12-07 「은행 금리의 무서움을 먼저 풀어주고 세계 경제시장에 이해와 금리 상승과 인하 그 속에서 변액의 위치등까지 풀어줘」
+     판 X805 · 2026-12-09 「국민연금, 건강보험료 기금의 문제와 저출산의 위험성, 베이비부머 세대의 은퇴가 끼치는 영향까지 만들고 비과세의 위치까지 해서 마무리해보자」 → 37장 · Ⅴ~Ⅶ 를 더함
+     토스 블루로 열림 · 장마다 「💡 한 줄로」 · 숫자는 finacad-core.js 의 RT 표 한 곳(출처를 값 옆에) · 넘기기는 finacad-deck.js 한 곳 · 지키는 자 scripts/check-ratedeck.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<link rel="stylesheet" href="finacad-deck.css">
+<style>
+/* 판 X777 — 옷 · 틀 · 「한 줄로」 모양은 같이 쓰는 finacad-deck.css 한 곳. 이 덱만의 것은 없습니다 */
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<section class="s cover" data-part="열기"><div class="m">
+  <span class="chip" style="align-self:flex-start">재무 마스터 아카데미 · 금리 · 연금 · 인구 · 비과세 편 · 37장 · 84분 · 숫자는 한국은행 · 국가데이터처 · 미 연준 원자료로</span>
+  <div style="flex:1;display:flex;align-items:center;gap:36px">
+    <div style="flex:1">
+      <div class="kick">은행 금리 → 세계 경제 → 변액의 자리 → 국민연금 · 건강보험 → 저출산 · 베이비부머 → 비과세의 자리</div>
+      <h1 style="margin-top:10px">통장 금리는<br><span class="ac">진짜 금리가 아니에요</span></h1>
+      <p class="sub" style="font-size:22px;margin-top:16px;line-height:1.55">이자가 붙는데 왜 돈은 줄어들까요?<br>미국이 금리를 올리면 왜 우리 장바구니가 흔들릴까요?<br>나라 연금 · 건보 · 인구가 흔들릴 때 <b>변액과 비과세는 어디에 서 있을까요?</b></p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:380px">
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="bank" alt=""><p><b>은행 금리</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="dollar" alt=""><p><b>세계 경제</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="hall" alt=""><p><b>연금 · 인구</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="umbrella" alt=""><p><b>변액 · 비과세</b></p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px"><span class="chip g">⌨ ← → · 스페이스</span><span class="chip g">P 발표자 보기(다음 장 미리보기) · N 대본 · G 목차 · T 옷</span><span class="chip g">🖨 인쇄하면 37쪽</span></div>
+  <aside class="note"><b>[0:00 · 1분]</b> 오늘은 상품 이야기보다 <b>돈이 놓인 바닥</b> 이야기를 먼저 해요. 은행 금리 → 세계 금리 → 금리가 오르고 내릴 때 → 그 속에서 변액이 어디에 서 있는지, 이 순서로 가요. 숫자는 전부 한국은행 · 국가데이터처 · 미국 연준 원자료와 기사에서 가져왔고, 장마다 출처를 적어 두었어요. 계산이 들어간 그림은 「설명용 계산」 이라고 밝혀 두었어요.</aside>
+</div></section>
+
+<section class="s" data-part="열기"><div class="m">
+  <div class="kick">시작하기 전에</div>
+  <h2>오늘 나오는 말, 미리 쉽게 풀어 둘게요</h2>
+  <p class="tk"><b>💡 한 줄로</b>어려운 말 여덟 개만 알면 오늘 이야기가 다 풀려요</p>
+  <table class="t sm7 tight" style="margin-top:10px"><thead><tr><th style="width:24%">어려운 말</th><th>쉽게 말하면</th></tr></thead><tbody>
+    <tr><td>기준금리</td><td>중앙은행이 정하는 <b>돈의 기본 값</b> — 예금 · 대출 이자가 이걸 따라 움직여요</td></tr>
+    <tr><td>통장 금리 · 진짜 금리</td><td>통장에 찍히는 이자(명목금리) · 거기서 <b>물가 오른 만큼을 뺀 것</b>(실질금리)</td></tr>
+    <tr><td>물가 상승률</td><td>작년과 같은 장바구니를 사는 데 <b>돈이 얼마나 더 드나</b></td></tr>
+    <tr><td>연준 (Fed)</td><td>미국의 중앙은행 — 세계 돈의 흐름을 가장 크게 흔들어요</td></tr>
+    <tr><td>환율</td><td>1달러를 사는 데 드는 원화 — 오르면 <b>수입 물건 값</b>이 올라요</td></tr>
+    <tr><td>채권</td><td>나라 · 회사에 돈을 빌려주고 받는 <b>차용증</b> — 이자를 정해 놓고 받아요</td></tr>
+    <tr><td>공시이율</td><td>금리형 연금 · 저축보험에 붙는 이자 — 회사가 시장금리를 보고 <b>천천히</b> 정해요</td></tr>
+    <tr><td>변액 · 펀드 변경</td><td>보험료 일부를 펀드에 담는 보험(<b>원금 보장 안 됨</b>) · 담는 그릇을 바꾸는 것</td></tr></tbody></table>
+  <aside class="note"><b>[0:01 · 1분]</b> 고객에게도 이 말 그대로 풀어 주세요. 특히 「통장 금리 · 진짜 금리」 두 말이 오늘의 뼈대예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-1 · 그때와 지금</div>
+  <h2>예금만으로 충분하던 때가 있었어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>예전엔 예금만으로 돈이 불었지만, 그 시절은 지나갔어요</p>
+  <div class="body">
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="hourglass" alt=""><h3>1998년</h3><p style="font-size:44px;font-weight:900;color:var(--ac-d);margin:6px 0">13.39%</p><p>정기예금 금리 (새로 든 것 · 한 해 평균)</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="bank" alt=""><h3>2025년</h3><p style="font-size:44px;font-weight:900;color:var(--ac-d);margin:6px 0">2.71%</p><p>같은 통계 · 다섯 배 넘게 낮아졌어요</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="calendar" alt=""><h3>2026년 10월</h3><p style="font-size:44px;font-weight:900;color:var(--ac-d);margin:6px 0">3.56%</p><p>올해 다시 올랐어요 — 그래도 물가를 빼고 봐야 해요</p></div>
+  </div>
+  <div class="cal key">이자가 13%면 물가가 좀 올라도 돈이 불었어요. 이자가 2~3%면 이야기가 달라져요 — <b>물가를 빼고 남는 게 거의 없거나, 마이너스</b>인 해가 생겨요. 2020년 9월에는 예금 금리에서 물가를 뺀 값이 마이너스로 돌아섰다는 기사도 나왔어요.</div>
+  <p class="src">출처 · 한국은행 ECOS 121Y002 예금은행 수신금리(신규취급액 · 정기예금) — 1998 · 2025 연평균, 2026.10 월 · 이투데이 「"예금해봐야 손해" 실질예금금리 1년10개월만에 마이너스」 2020.10.30 etoday.co.kr/news/view/1956853</p>
+  <aside class="note"><b>[0:02 · 2분]</b> 이렇게 물어보세요: 「부모님 세대는 예금만 하셔도 됐다고 하시죠?」 — 맞아요, 1998년엔 정기예금 평균이 13%가 넘었어요. 그 기억 때문에 지금도 「예금이 제일 안전하다」 고 느끼세요. 숫자가 떨어지는 건 위험이 줄어든 게 아니라, <b>안 보이는 위험(물가)</b>이 커진 거예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-2 · 진짜 금리</div>
+  <h2>예금 이자에서 물가를 빼 보면 — 마이너스인 해도 있어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>통장 이자에서 물가를 빼야 진짜 남는 돈이에요</p>
+  <div class="vis" data-fig="rtReal"></div>
+  <p class="src">출처 · 정기예금 금리 — 한국은행 ECOS 121Y002 (신규취급액 · 연평균) · 소비자물가 상승률 — 국가데이터처 소비자물가조사 (e-나라지표) · 「남은 것」 = 예금 금리 − 물가 (세금 떼기 전 · 설명용 계산)</p>
+  <aside class="note"><b>[0:04 · 3분]</b> (스페이스로 「남은 것」 을 띄워요) 빨간 바탕이 칠해진 해가 <b>물가가 이자보다 빨랐던 해</b>예요 — 2017, 2021, 2022년. 특히 2022년은 이자 2.73%, 물가 5.1%라 <b>2.37%p 뒤로</b> 갔어요. 여기엔 아직 세금도 안 뺐어요. 다음 장에서 세금까지 빼 볼게요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-3 · 1억으로 보면</div>
+  <h2>2022년에 1억을 맡겼다면 — 통장은 늘고, 살 수 있는 건 줄었어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>이자에서 세금을 떼고 물가와 비교하면 오히려 모자라요</p>
+  <div class="vis" data-fig="rtYear"></div>
+  <p class="src">설명용 계산 · 2022년 정기예금 금리 2.73% (한국은행 ECOS 연평균) · 소비자물가 5.1% (국가데이터처) · 이자 세금 15.4% 는 일반과세 기준 (금감원 금융상품통합비교공시 「소득세 14%, 지방소득세 1.4%」) — 상품 · 가입 조건에 따라 달라요</p>
+  <aside class="note"><b>[0:07 · 3분]</b> (스페이스로 한 줄씩) 1억에 이자 273만원이 붙어요. 세금을 떼면 231만원이 남아요. 그런데 작년에 1억이던 장바구니가 올해는 1억 510만원이에요. <b>279만원이 모자라요.</b> 통장 숫자는 커졌는데, 그 돈으로 살 수 있는 건 줄었어요. 이게 「은행 금리의 무서움」 이에요 — <b>안 보이게</b> 줄어든다는 것.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-4 · 11년으로 보면</div>
+  <h2>11년을 예금에만 두었다면 — 세금을 떼니 물가를 못 따라갔어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>11년을 꼬박 맡겨도 세금을 떼면 물가에 뒤처졌어요</p>
+  <div class="vis" data-fig="rtRoll"></div>
+  <p class="src">설명용 계산 · 2015~2025년 해마다 그해 정기예금 평균 금리(한국은행 ECOS 121Y002)로 1년씩 다시 들었다고 보고, 이자마다 15.4%(일반과세 기준)를 뗐어요 · 물가는 국가데이터처 연간 소비자물가 상승률을 곱했어요 · 실제 받은 금리는 은행 · 상품 · 가입 시점마다 달라요</p>
+  <aside class="note"><b>[0:10 · 3분]</b> 한 해만 보면 「운이 나빴네」 할 수 있어요. 그래서 11년을 이어 봤어요. 세금 떼기 전에는 물가를 아주 조금 이겨요. 그런데 <b>세금을 떼면 뒤집혀요.</b> 이렇게 물어보세요: 「11년 동안 한 번도 안 깨고 맡기셨는데, 장바구니로 따지면 오히려 줄었다면 어떠세요?」 — 예금이 나쁘다는 말이 아니에요. <b>예금만으로는 물가를 이기기 어렵다</b>는 말이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-5 · 금리는 바뀌어요</div>
+  <h2>예금 이자는 기준금리를 따라가요 — 다시 들 때가 무서워요</h2>
+  <p class="tk"><b>💡 한 줄로</b>예금 이자는 만기 때마다 그때 금리로 다시 정해져요</p>
+  <div class="vis" data-fig="rtBok"></div>
+  <div class="cal warn">2025년 기준금리가 2.5%로 내려가자 「연 3%대 정기예금이 사실상 사라졌다」 는 기사가 나왔어요. 높은 금리는 <b>만기까지만</b>이에요.</div>
+  <p class="src">출처 · 한국은행 「기준금리 추이」 · 한국은행 ECOS 121Y002 (정기예금 · 신규취급액) · 한국경제 「예·적금 금리는 줄줄이 내린다」 2025.6.2 hankyung.com/article/2025060212961</p>
+  <aside class="note"><b>[0:13 · 2분]</b> 파란 계단이 한국은행 기준금리, 초록 점이 그해 새로 든 정기예금 평균이에요(스페이스). 거의 붙어서 움직이죠. 2023년에 3%대 후반 예금을 드신 분이 2025년 만기에 다시 드시면 2%대예요. <b>예금은 이자를 잠깐 빌려 오는 것</b>이지, 오래 묶어 두는 게 아니에요. 올해처럼 다시 오르는 때도 있어요 — 그래서 「앞으로 금리가 어떨지」 는 아무도 장담 못 해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 은행 금리의 무서움"><div class="m">
+  <div class="kick">Ⅰ-6 · 그럼 예금은?</div>
+  <h2>예금이 잘못된 게 아니에요 — 맞는 돈이 따로 있어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>곧 쓸 돈은 예금에, 오래 둘 돈은 물가를 이길 곳에 둬요</p>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="coin" alt=""><h3>72를 나눠 보는 어림셈</h3><p>72 ÷ 이자율 ≈ 돈이 <b>두 배 되는 해</b>예요.</p><p>2025년 평균 예금 2.71%에서 세금을 떼면 약 2.29% → <b>약 31년</b></p><p>물가가 해마다 2.1%면 돈의 값어치가 <b>반이 되는 데 약 34년</b></p><p class="mute" style="font-size:14px">어림셈이라 실제와 조금 달라요</p></div>
+    <div class="card col" style="border-top:6px solid var(--ok)"><img class="ic lg" data-ic="umbrella" alt=""><h3>예금이 맞는 돈</h3><p>· 갑자기 쓸 <b>비상금</b></p><p>· 1~3년 안에 쓸 곳이 <b>정해진 돈</b> (전세금 · 등록금)</p><p>· 원금이 <b>한 푼도 줄면 안 되는</b> 돈</p></div>
+    <div class="card col" style="border-top:6px solid var(--ac)"><img class="ic lg" data-ic="seedling" alt=""><h3>다른 곳을 같이 봐야 하는 돈</h3><p>· 10년 · 20년 뒤 쓸 <b>노후 자금</b></p><p>· 물가가 오르면 같이 커져야 하는 돈</p><p class="mute" style="font-size:15px">대신 흔들림(손실 가능)을 견딜 수 있어야 해요</p></div>
+  </div>
+  <p class="src">어림셈 · 정기예금 2.71% (한국은행 ECOS 121Y002 · 2025 연평균) × (1 − 15.4%, 일반과세 기준) ≈ 2.29% · 물가 2.1% (국가데이터처 2025 연간)</p>
+  <aside class="note"><b>[0:15 · 2분]</b> 여기서 꼭 「예금 깨고 옮기세요」 로 가지 마세요. 이렇게 물어보세요: 「이 돈은 언제 쓰실 돈이에요?」 — <b>쓰는 날</b>이 정해 줘요. 곧 쓸 돈은 예금이 맞고, 오래 둘 돈만 다음 이야기로 넘어가요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세계 경제와 금리"><div class="m">
+  <div class="kick">Ⅱ-1 · 바다 건너 오는 금리</div>
+  <h2>미국 금리가 우리 장바구니까지 오는 길</h2>
+  <p class="tk"><b>💡 한 줄로</b>미국 금리가 오르면 환율과 물가를 타고 한국까지 와요</p>
+  <div class="vis" data-fig="rtChain"></div>
+  <div class="cal key">한국은행이 미국을 보는 까닭 — 「미국 금리가 한국보다 지나치게 높으면 한국의 자금이 금리가 높은 미국으로 움직이면서 달러 대비 원화 환율을 끌어올릴 위험이 있다」 (한국경제)</div>
+  <p class="src">출처 · 한국경제 「한은, 기준금리 3.25%로 인상…내년 성장률 전망 4.1%로 상향」 2026.11.26 hankyung.com/article/2026112616136 · 그림은 구조 그림 — 늘 이 순서대로만 움직이지는 않아요</p>
+  <aside class="note"><b>[0:17 · 3분]</b> (스페이스로 한 칸씩) 돈은 이자를 더 주는 곳으로 가요. 미국이 금리를 올리면 돈이 달러로 몰리고, 달러가 귀해지니 환율이 올라요. 환율이 오르면 기름 · 밀가루처럼 <b>사 오는 물건 값</b>이 올라요. 그러면 한국도 금리를 고민하게 돼요. 「한국 금리만 보면 반쪽」 이라는 말이 이거예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세계 경제와 금리"><div class="m">
+  <div class="kick">Ⅱ-2 · 미국과 한국</div>
+  <h2>미국과 한국의 기준금리 — 2019년부터 지금까지</h2>
+  <p class="tk"><b>💡 한 줄로</b>미국이 먼저 크게 움직이고, 한국은 뒤따라 조금 움직여요</p>
+  <div class="vis" data-fig="rtFedBok"></div>
+  <p class="src">출처 · 미 연준 Open Market Operations 표 (federalreserve.gov/monetarypolicy/openmarket.htm · 적용일 · 목표 범위 윗끝) · 2026.10.28 동결 — 연준 보도자료 · 한국은행 「기준금리 추이」</p>
+  <aside class="note"><b>[0:20 · 3분]</b> (스페이스로 빨간 선) 2020년 코로나 때 둘 다 거의 0까지 내렸어요. 2022년엔 미국이 한 해에 <b>일곱 번</b> 올렸고, 한국도 따라 올렸어요. 2023년 7월 미국이 5.50%에서 멈췄고, 2024년 가을부터 둘 다 내렸어요. 그리고 2026년, <b>다시 올리기 시작했어요</b>. 금리는 한 방향으로만 가지 않아요 — 이게 오늘 그림 중 가장 중요해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세계 경제와 금리"><div class="m">
+  <div class="kick">Ⅱ-3 · 왜 올리고 왜 내리나</div>
+  <h2>중앙은행은 언제 금리를 올리고, 언제 내릴까요?</h2>
+  <p class="tk"><b>💡 한 줄로</b>물가가 뜨거우면 올리고, 경기가 식으면 내려요</p>
+  <div class="vis" data-fig="rtWhy"></div>
+  <p class="src">구조 그림 · 숫자 없음 — 실제 결정은 여러 이유를 함께 봐요 (한국은행 · 미 연준 통화정책 결정문)</p>
+  <aside class="note"><b>[0:23 · 2분]</b> 금리는 <b>온도 조절기</b>예요. 물가가 너무 빨리 오르면 돈 빌리기를 비싸게 해서 식히고, 경기가 얼어붙으면 싸게 해서 데워요. 이렇게 물어보세요: 「요즘 장바구니 물가는 어떠세요?」 — 고객이 느끼는 물가가 곧 금리의 방향이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 세계 경제와 금리"><div class="m">
+  <div class="kick">Ⅱ-4 · 2026년 지금</div>
+  <h2>2026년, 금리가 다시 오르고 있어요 — 왜일까요?</h2>
+  <p class="tk"><b>💡 한 줄로</b>올해는 물가가 다시 뜨거워져 미국도 한국도 금리를 올렸어요</p>
+  <div class="body">
+    <div class="card col" style="border-top:6px solid var(--red)"><img class="ic lg" data-ic="dollar" alt=""><h3>미국 — 9월 인상</h3><p>3.50~3.75% → <b>3.75~4.00%</b> (2023년 7월 뒤 첫 인상) · 10월엔 동결</p><p>연준이 든 이유: 「물가가 여전히 높다」</p><p>9월 소비자물가 <b>3.7%</b> · 에너지 <b>+20.4%</b></p></div>
+    <div class="card col" style="border-top:6px solid var(--ac)"><img class="ic lg" data-ic="bank" alt=""><h3>한국 — 세 번 인상</h3><p>7월 2.75% → 8월 3.00% → 11월 <b>3.25%</b></p><p>이유: 꺾이지 않는 물가 · 반도체가 끌어올린 성장 · 7 · 8월엔 집값 · 가계빚도</p><p>11월 소비자물가 <b>2.7%</b></p></div>
+    <div class="card col" style="border-top:6px solid var(--warn)"><img class="ic lg" data-ic="think" alt=""><h3>앞으로는?</h3><p>미국이 한국보다 <b>0.75%p</b> 높아요 (윗끝 기준)</p><p>12월 미국 회의는 아직 — 로이터 설문에서 경제학자 100명 모두 인상을 내다봤어요</p><p class="mute" style="font-size:14px">내다본 것일 뿐, 정해진 게 아니에요</p></div>
+  </div>
+  <p class="src">출처 · 미 연준 보도자료 2026.9.16 · 10.28 · 미 노동통계국(BLS) CPI 보도자료 2026.10.14 · 뉴시스 「한국은행 금통위 7월 통화정책방향」 2026.7.16 · 더팩트 「한은, 기준금리 3.00%로 인상」 2026.8.27 · 한국경제 2026.11.26 (위) · 파이낸셜뉴스(뉴스1) 「11월 물가 2.7%↑」 2026.12.2 · 로이터 설문 2026.10.20</p>
+  <aside class="note"><b>[0:25 · 3분]</b> 올해 이야기예요. 미국은 기름값(에너지 +20.4%)이 끌어올린 물가 때문에, 한국은 물가와 반도체 호황 때문에 올렸어요. 앞으로는 아무도 몰라요 — 12월 미국 회의도 <b>예상</b>일 뿐이에요. 고객에게는 「금리가 오른다 / 내린다」 를 맞히는 대신, <b>어느 쪽이 와도 버티는 그릇</b>을 이야기해요. 그게 Ⅲ · Ⅳ 이야기예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 오를 때 · 내릴 때"><div class="m">
+  <div class="kick">Ⅲ-1 · 시소</div>
+  <h2>금리가 오르면 채권 값은 내려가요</h2>
+  <p class="tk"><b>💡 한 줄로</b>금리와 채권 값은 시소처럼 반대로 움직여요</p>
+  <div class="vis" data-fig="rtSeesaw"></div>
+  <div class="cal key">미국 금융투자자 보호 기구(FINRA) 의 예 — 남은 기간이 긴 채권(듀레이션 10)은 금리가 <b>1%p 오르면 값이 약 10%</b> 내려요. 오래 남은 채권일수록 더 크게 흔들려요.</div>
+  <p class="src">출처 · FINRA 「Brush Up on Bonds: Interest Rate Changes and Duration」 2024.9.19 finra.org/investors/insights/bonds-interest-rate-changes-duration · 그림은 구조 그림</p>
+  <aside class="note"><b>[0:28 · 2분]</b> (스페이스로 하나씩) 「채권은 안전하다」 는 말은 <b>만기까지 들고 있으면</b> 약속한 이자를 받는다는 뜻이에요. 중간에 값을 매기면 금리 따라 오르내려요. 그래서 채권 펀드는 금리가 오를 때 잠깐 마이너스가 나요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 오를 때 · 내릴 때"><div class="m">
+  <div class="kick">Ⅲ-2 · 실제로 오른 해</div>
+  <h2>2022년 금리를 확 올린 해 — 그리고 그다음 해</h2>
+  <p class="tk"><b>💡 한 줄로</b>금리가 급히 오르면 주식도 채권도 함께 흔들려요</p>
+  <div class="vis" data-fig="rtMk"></div>
+  <p class="src">출처 · AP 「S&P 500 closes out dismal year with worst loss since 2008」 2022.12.30 · 뉴시스 2022.12.29 newsis.com/view/NISX20221229_0002141388 · S&P DJI 「U.S. Equities Market Attributes December 2023」 · 비즈워치 2023.12.28 news.bizwatch.co.kr/article/market/2023/12/28/0041 · 미 세인트루이스 연준 FRED DGS10</p>
+  <aside class="note"><b>[0:30 · 3분]</b> (스페이스로 2022 → 2023) 2022년은 미국이 금리를 일곱 번 올린 해예요. 미국 주식은 배당까지 넣어 −18.1%, 코스피는 −24.9%. 그런데 다음 해 2023년엔 +26.29%, +18.7%로 돌아섰어요. 2022년 말에 무서워서 나온 사람은 <b>떨어진 것만 겪고</b> 오른 것은 못 겪었어요. 단, 늘 다음 해에 돌아온다는 뜻은 아니에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 오를 때 · 내릴 때"><div class="m">
+  <div class="kick">Ⅲ-3 · 내릴 때</div>
+  <h2>금리를 내리면 다 좋아질까요? — 왜 내리느냐가 중요해요</h2>
+  <p class="tk"><b>💡 한 줄로</b>금리를 내리는 이유가 경기 침체라면 주식도 먼저 떨어질 수 있어요</p>
+  <div class="body">
+    <div class="card col" style="border-top:6px solid var(--red)"><img class="ic lg" data-ic="warn" alt=""><h3>경기가 나빠서 내릴 때</h3><p>경기 침체 중 첫 인하 뒤 6개월 동안, 미국 주식(S&P500)은 평균 <b>4% 떨어졌어요</b></p></div>
+    <div class="card col" style="border-top:6px solid var(--ok)"><img class="ic lg" data-ic="chart" alt=""><h3>내리기 시작한 뒤 1년</h3><p>인하를 시작한 모든 때를 평균하면, 첫 인하 1년 뒤 <b>+6.6%</b>였어요</p></div>
+    <div class="card col" style="border-top:6px solid var(--ac)"><img class="ic lg" data-ic="bank" alt=""><h3>예금 · 금리형 보험은</h3><p>다시 들 때 · 공시이율을 바꿀 때 <b>이자가 내려가요</b> — 2025년 「3%대 예금이 사라졌다」 처럼요</p></div>
+  </div>
+  <div class="cal key">금리가 오를 때도, 내릴 때도 <b>한 그릇이 늘 이기지는 않아요.</b> 그래서 그릇을 나눠 담아요.</div>
+  <p class="src">출처 · Evercore ISI 집계(1970년부터) — 로이터 2024.9.17 (Kitco 게재) · 평균일 뿐, 그때그때 크게 달라요 · 한국경제 2025.6.2 (Ⅰ-5)</p>
+  <aside class="note"><b>[0:33 · 2분]</b> 「금리 내리면 주식 오르죠?」 하는 고객이 많아요. 반은 맞아요. <b>경기가 나빠서</b> 내릴 때는 처음 몇 달 오히려 떨어진 적이 많았어요. 평균이라 실제는 그때그때 달라요. 결국 결론은 같아요 — 맞히지 말고 나눠요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 오를 때 · 내릴 때"><div class="m">
+  <div class="kick">Ⅲ-4 · 올해 한국 채권</div>
+  <h2>올해, 안전해 보이던 채권도 흔들렸어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>올해 한국도 금리가 올라 채권 펀드에서 돈이 빠졌어요</p>
+  <div class="body">
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="chart" alt=""><h3>국고채 10년</h3><p style="font-size:38px;font-weight:900;color:var(--red);margin:6px 0">2.8%대 → 3.7%</p><p>금리가 오르니 옛 채권 값은 내려갔어요</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="money" alt=""><h3>채권형 펀드</h3><p style="font-size:38px;font-weight:900;color:var(--red);margin:6px 0">4조1,193억원</p><p>한 달여 사이 빠져나간 돈 (10.3%)</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="calendar" alt=""><h3>국고채 3년 · 12월 초</h3><p style="font-size:38px;font-weight:900;color:var(--red);margin:6px 0">3.583 → 3.741%</p><p>11월 인상 뒤에도 더 올랐어요</p></div>
+  </div>
+  <div class="cal warn">「채권은 안전」 은 <b>만기까지 들고 갈 때</b>의 이야기예요. 펀드로 담으면 금리가 오르는 동안 마이너스가 날 수 있어요.</div>
+  <p class="src">출처 · 한국경제 「이례적 국고채 금리 상승에, 채권형 펀드 4조 이탈」 2026.4.7 hankyung.com/article/2026040751871 · 파이낸셜뉴스 「고금리에 20조 증안펀드까지…채권시장 '복병'」 2026.12.6 fnnews.com/news/202612061247026856 (11.25 → 12.4)</p>
+  <aside class="note"><b>[0:35 · 2분]</b> 시소가 실제로 기울어진 게 올해예요. 고객이 「채권형이면 안전하죠?」 하시면, 「금리가 오르는 동안에는 채권형도 마이너스가 날 수 있어요. 올해가 그랬어요」 라고 솔직하게 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 자리"><div class="m">
+  <div class="kick">Ⅳ-1 · 그릇마다 다르게</div>
+  <h2>금리가 움직이면 — 그릇마다 반응이 달라요</h2>
+  <p class="tk"><b>💡 한 줄로</b>변액은 여러 펀드 그릇을 담고 갈아 담을 수 있는 보험이에요</p>
+  <div class="vis" data-fig="rtBowls"></div>
+  <p class="src">구조 그림 · 늘 이렇게만 움직이지는 않아요 · 변액보험은 원금이 보장되지 않아요 (손실 가능)</p>
+  <aside class="note"><b>[0:37 · 2분]</b> (스페이스로 두 줄씩) 예금 · 금리형 보험은 금리를 <b>따라가는</b> 그릇이고, 채권형 · 주식형 펀드는 금리에 <b>흔들리는</b> 그릇이에요. 변액은 그중 펀드 그릇을 담는 보험이에요. 좋은 점은 보험 안에서 <b>그릇의 비율을 바꿀 수 있다</b>는 것, 조심할 점은 <b>원금이 보장되지 않는다</b>는 것이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 자리"><div class="m">
+  <div class="kick">Ⅳ-2 · 금리형 보험의 이자</div>
+  <h2>공시이율은 시장금리를 천천히 따라가요</h2>
+  <p class="tk"><b>💡 한 줄로</b>공시이율은 시장금리를 몇 달 늦게, 덜 움직여요</p>
+  <table class="t sm7 tight" style="margin-top:10px"><thead><tr><th style="width:15%">언제</th><th style="width:15%">기준금리</th><th>보험 이자 (공시이율)</th><th style="width:26%">출처</th></tr></thead><tbody>
+    <tr><td>2023년 1월 → 6월</td><td>3.50%</td><td>공시기준이율 4.4% (고점) → 3.9%</td><td>뉴데일리 2023.5.30</td></tr>
+    <tr><td>2024년 10월</td><td>3.25% (막 인하)</td><td>5개사 연금보험 평균 2.65% (전년 말보다 −0.25%p)</td><td>서울파이낸스 2024.10.23</td></tr>
+    <tr><td>2025년 7월</td><td>2.50%</td><td>생보사 연금보험 평균 2.32% · 저축보험 2.22%</td><td>보험저널 2025.7.7</td></tr>
+    <tr><td>2026년 1월 → 9월</td><td>2.50 → 3.00% (오름)</td><td>삼성생명 저축보험 2.33% → 2.28% — <b>시장금리가 오르는데 내렸어요</b></td><td>토요경제 2026.9.29</td></tr></tbody></table>
+  <div class="cal key">금리형 보험은 <b>내려갈 때 덜 내려가고 오를 때 덜 올라요.</b> 마음은 편하지만, 물가가 빨리 오르는 해에는 뒤처질 수 있어요. 회사마다 정하는 법이 달라요.</div>
+  <p class="src">출처 · 뉴데일리 biz.newdaily.co.kr 2023.5.30 · 서울파이낸스 seoulfn.com 2024.10.23 · 보험저널 insjournal.co.kr 2025.7.7 · 토요경제 sateconomy.co.kr 2026.9.29 · 기준금리 — 한국은행 · 시점마다 모은 회사와 상품이 달라 한 줄로 이어 보지 않아요</p>
+  <aside class="note"><b>[0:39 · 2분]</b> 금리형 연금 · 저축보험의 이자를 공시이율이라고 해요. 표를 위에서부터 보면 늘 <b>몇 박자 늦게</b> 따라가요. 올해는 기준금리가 오르는데도 한 회사는 오히려 내렸어요. 그래서 금리형은 「안심」 의 그릇이고, 물가를 이기는 「성장」 의 그릇은 따로 있어야 해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 자리"><div class="m">
+  <div class="kick">Ⅳ-3 · 변액 펀드의 1년</div>
+  <h2>같은 변액 안에서도 — 어떤 펀드에 담았느냐가 갈랐어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>올해 1등 펀드가 내년에도 1등이라는 보장은 없어요</p>
+  <div class="vis" data-fig="rtVf"></div>
+  <p class="src">출처 · 생명보험협회 공시 (순자산 가중평균 · 사업비 미반영) — 헤럴드경제 「"내 변액보험은 왜 안 오르지?"」 2026.9.25 biz.heraldcorp.com/article/10884472 · 1년 전 — 국내 채권형 1년 5.7% · 주식형 −3.2% (생보협회 공시, 뉴스토마토 2025.5.23 newstomato.com/ReadNews.aspx?no=1262955) · 지난 수익이 앞으로를 보장하지 않아요</p>
+  <aside class="note"><b>[0:41 · 2분]</b> (스페이스로 주식 쪽 → 채권 쪽) 같은 1년인데 국내 주식형은 197.50%, 국내 채권형은 −4.41%예요. 그런데 <b>1년 전엔 반대</b>였어요 — 채권형 +5.7%, 주식형 −3.2%. 사업비를 뺀 펀드 수익이라 고객 계좌의 수익은 이보다 낮아요. 이 장의 결론은 「주식형 하세요」 가 아니에요. <b>어디가 1등일지 아무도 모른다</b>예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 자리"><div class="m">
+  <div class="kick">Ⅳ-4 · 변액의 자리</div>
+  <h2>맞히지 말고 비율을 정해요 — 변액이 서는 자리</h2>
+  <p class="tk"><b>💡 한 줄로</b>금리를 맞히려 하지 말고 그릇의 비율을 정해서 지켜요</p>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>길게 보면 (미국 · 1900 → 2025)</h3><p>1달러가 — 주식 <b>12만4,854달러</b> · 장기채 284달러 · 단기국채 69달러</p><p>같은 동안 물가는 <b>38배</b> (연 2.9%)</p><p class="mute" style="font-size:14px">미국 한 나라의 과거예요 · 앞으로를 보장하지 않아요</p></div>
+    <div class="card col"><img class="ic lg" data-ic="puzzle" alt=""><h3>변액이 하는 일</h3><p>· 오래 둘 돈을 <b>펀드 그릇</b>에 나눠 담아요</p><p>· 금리 · 경기가 바뀌면 <b>보험 안에서 펀드를 바꿔</b> 비율을 다시 맞춰요</p><p>· 펀드를 바꾸는 횟수 · 수수료는 <b>상품마다 달라요 — 약관 확인</b></p></div>
+    <div class="card col" style="border-top:6px solid var(--red)"><img class="ic lg" data-ic="warn" alt=""><h3>꼭 같이 말할 것</h3><p>· <b>원금이 보장되지 않아요</b> (손실 가능)</p><p>· 보험료에서 위험보험료 · 사업비를 뺀 나머지만 펀드에 들어가요</p><p>· <b>일찍 깨면 손실이 커요</b></p><p>· 가입 전 고객에게 맞는지 진단을 받아요</p></div>
+  </div>
+  <p class="src">출처 · UBS 「Global Investment Returns Yearbook 2026」 보도자료 2026.3.3 (명목) · 금감원 안내 — 머니투데이방송 「"변액보험, 원금보장 안돼"…금감원, 상반기 주요민원 공개」 2023.11.23 · 헤럴드경제 2026.3.24 (금감원 미스터리쇼핑 · 경고) · 헤럴드경제 2026.9.25 (변경 횟수 · 수수료는 약관 확인)</p>
+  <aside class="note"><b>[0:43 · 3분]</b> 이제 답이에요. 금리는 오르기도 내리기도 해요. 어느 쪽이 올지 맞히는 대신, <b>곧 쓸 돈은 예금, 안심할 몫은 금리형, 물가를 이길 몫은 변액 같은 펀드 그릇</b>에 나눠요. 변액의 자리는 「오래 둘 돈 · 물가를 이길 몫」 이에요. 그리고 오른쪽 세 줄은 <b>빼지 않고 꼭</b> 말해요 — 그래야 고객이 흔들리는 날에도 남아요. 세금 조건은 「비과세 강의」 에서 따로 봐요(요건 충족 시).</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 변액의 자리"><div class="m">
+  <div class="kick">Ⅳ-5 · 고객과 나눈 말</div>
+  <h2>「금리 오른다는데 예금이 낫지 않아요?」</h2>
+  <p class="tk"><b>💡 한 줄로</b>예금을 깎아내리지 말고, 돈마다 쓸 날을 같이 물어봐요</p>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>요즘 예금 금리가 다시 올랐다던데, 그냥 예금이 낫지 않아요?</div><div class="bub me"><span>나</span>맞아요, 올해 다시 올랐어요. 곧 쓰실 돈은 예금이 좋아요. 그런데 혹시 <b>세금이랑 물가를 빼고</b> 남는 걸 계산해 보신 적 있으세요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>그래도 변액은 손해 날 수 있잖아요.</div><div class="bub me"><span>나</span>네, 맞아요. <b>원금이 보장되지 않아요.</b> 그래서 전부 넣으시라는 말씀은 안 드려요. 10년 넘게 안 쓰실 돈이 얼마쯤인지 먼저 같이 나눠 볼까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>금리가 또 바뀌면요?</div><div class="bub me"><span>나</span>그게 제일 중요해요. 금리가 바뀌면 <b>보험 안에서 펀드 비율을 다시 맞출 수</b> 있어요. 횟수 · 수수료는 약관으로 같이 확인하고, 1년마다 제가 먼저 연락드릴게요. 괜찮으세요?</div></div>
+  </div>
+  <aside class="note"><b>[0:46 · 2분]</b> 세 말풍선의 공통점 — <b>고객 말에 먼저 「맞아요」</b>. 예금을 깎아내리면 고객이 문을 닫아요. 「쓰는 날」 과 「물가」 두 질문이 고객 스스로 그릇을 나누게 해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-1 · 국민연금의 구조</div>
+  <h2>국민연금은 내 통장이 아니라 — 다음 세대가 내는 돈으로 돌아가요</h2>
+  <p class="tk"><b>💡 한 줄로</b>오늘 일하는 사람이 낸 돈으로 오늘의 어르신께 드려요</p>
+  <div class="vis" data-fig="npPayGo"></div>
+  <p class="src">구조 그림 · 숫자 없음 — 지금은 쌓아 둔 기금이 있어 「걷은 돈 + 기금」 으로 주고, 기금이 비면 그해 걷은 만큼으로 줘요 (부과식)</p>
+  <aside class="note"><b>[0:48 · 2분]</b> 여기서부터는 금리보다 더 큰 바닥 이야기예요. 국민연금은 「내가 낸 돈을 내가 찾아가는 통장」 이 아니에요. <b>지금 일하는 세대가 내는 보험료</b>로 지금 어르신께 드리고, 남는 돈을 기금으로 굴려 왔어요. 그래서 <b>일하는 사람 수</b>가 줄면 — 뒤에 나올 저출산 이야기예요 — 이 구조가 흔들려요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-2 · 기금의 모양</div>
+  <h2>기금은 불어나다가, 어느 해부터 꺼내 쓰기 시작해요</h2>
+  <p class="tk"><b>💡 한 줄로</b>기금은 정점을 찍은 뒤 줄어들도록 짜여 있어요</p>
+  <div class="vis" data-fig="npFund"></div>
+  <p class="src">출처 · 보건복지부 「제5차 국민연금 재정계산」 2023.3.31 — 보험료율 9% 그대로 · 기금투자수익률 4.5% 가정 · 곡선 모양은 설명용, 찍힌 점만 발표 값</p>
+  <aside class="note"><b>[0:50 · 2분]</b> (스페이스로 소진 → 수익률) 2023년 정부 계산이에요. 아무것도 안 바꾸면 2040년 최고 1,755조원, 2041년부터 나가는 돈이 더 많아지고, 2055년에 바닥나요. 수익률을 1%p 올리면 몇 년 늦춰지고요. 그래서 2025년에 개혁을 했어요 — 다음 장이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-3 · 언제 바닥나나</div>
+  <h2>개혁 뒤 기금이 바닥나는 해 — 계산한 사람마다 달라요</h2>
+  <p class="tk"><b>💡 한 줄로</b>바닥나는 해는 수익률 가정에 따라 크게 달라져요</p>
+  <div class="vis" data-fig="rtNpOut"></div>
+  <div class="cal key">바닥나도 연금은 <b>끊기지 않아요</b> — 2025 개정법에 나라의 지급 책임이 적혔어요. 기금도 시장 따라 흔들려요: 2025년 수익률 <b>18.82%(잠정)</b> · 2026년 6월 말 1,865.6조원 → <b>9월 말 1,663.7조원</b>.</div>
+  <p class="src">출처 · 정부 추계(수익률 4.5% · 5.5% 가정) — 정은경 보건복지부 장관 국회 연금특위 발언, MTN 「기금고갈 19년 차이…연금개혁, '낙관적 수익률'에 기대도 될까」 2026.8.22 · 국회예산정책처 「기금운용실적 개선에 따른 국민연금 재정 수정전망」 — 서울신문 2026.6.21 · 뉴시스 2026.2.27 (2025 수익률 잠정) · MTN 2026.11.27 (2026.9 말) · 국민연금법 개정 2025.3.20 국회 통과(뉴시스)</p>
+  <aside class="note"><b>[0:52 · 3분]</b> (스페이스로 한 줄씩) 같은 개혁인데 2064, 2069, 2071 — 다 맞는 숫자예요. <b>수익률을 몇 %로 잡았느냐</b>가 달라서예요. 올해처럼 주가가 크게 오르면 늦춰지고, 떨어지면 당겨져요. 고객에게 「언제 바닥나요?」 보다 중요한 말 — 바닥나도 <b>연금이 끊기지는 않아요</b>. 2025년 개정법에 나라가 지급을 보장한다는 책임이 적혔어요. 다만 그때부터는 <b>그해 일하는 사람이 낸 만큼</b>으로 줘야 하니, 그 세대의 부담이 커져요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-4 · 2025년 개혁</div>
+  <h2>더 내고, 조금 더 받는 개혁 — 그래도 빈칸은 남아요</h2>
+  <p class="tk"><b>💡 한 줄로</b>보험료는 13%까지 오르고, 받는 몫은 43%로 조금 늘었어요</p>
+  <div class="vis" data-fig="scReform"></div>
+  <p class="src">출처 · 국민연금법 개정 2025.3.20 국회 통과(뉴시스 · 보건복지부) — 보험료율 9% → 13%(2026년부터 해마다 0.5%p) · 소득대체율 43%(40년 가입 기준) · 나라의 지급 책임 명문화</p>
+  <aside class="note"><b>[0:55 · 2분]</b> (스페이스로 오른쪽 원) 내는 돈은 해마다 0.5%p씩 올라 13%가 되고, 받는 몫은 <b>40년을 꼬박 부었을 때</b> 내 소득의 43%예요. 40년을 다 붓는 분은 많지 않아요. 이렇게 물어보세요: 「국민연금 몇 년 부으셨어요? 예상 연금액 조회해 보신 적 있으세요?」 — 고객이 직접 숫자를 보는 순간 빈칸이 보여요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-5 · 건강보험 재정</div>
+  <h2>건강보험 — 올해부터 적자로 돌아선다는 전망이에요</h2>
+  <p class="tk"><b>💡 한 줄로</b>건강보험은 쓰는 돈이 걷는 돈보다 빨리 늘고 있어요</p>
+  <div class="body">
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="bars" alt=""><h3>2025년 결산</h3><p style="font-size:38px;font-weight:900;color:var(--ac-d);margin:6px 0">+4,996억원</p><p>5년 연속 흑자 · 쌓아 둔 돈(준비금) <b>30조 2,217억원</b></p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="warn" alt=""><h3>국회예산정책처 전망</h3><p style="font-size:38px;font-weight:900;color:var(--red);margin:6px 0">2026년 적자 전환</p><p class="mute" style="font-size:14px">전망 · 정책에 따라 바뀌어요</p><p>준비금이 바닥나는 해 <b>2029년</b>(의료개혁 반영) · 2031년(미반영)</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="money" alt=""><h3>보험료율</h3><p style="font-size:38px;font-weight:900;color:var(--ac-d);margin:6px 0">7.19%</p><p>2026년 · 2027년 동결 · 법이 정한 위 끝은 8% — 장기요양보험료는 2027년 5.78% 올라요</p></div>
+  </div>
+  <div class="cal key">돈이 모자라면 길은 셋이에요 — <b>보험료를 올리거나, 나라가 더 대거나, 혜택을 줄이거나.</b> 어느 길이든 은퇴한 뒤에도 건강보험료는 계속 내는 돈이에요.</div>
+  <p class="src">출처 · 국민건강보험공단 2025년 재정 결산(현금흐름 기준) — 데일리메디 2026.1.28 · 국회예산정책처 「의료개혁 1·2차 실행방안을 반영한 건강보험 재정 재추계」 — 헤럴드경제 2026.6.9 · 건강보험정책심의위원회 2025.8.28 · 2026.9.8(정책브리핑) · 장기요양위원회 2026.10.30(서울신문) · 국민건강보험법 제73조 제1항(1천분의 80 범위)</p>
+  <aside class="note"><b>[0:57 · 2분]</b> 건강보험은 해마다 걷어 해마다 쓰는 보험이에요. 작년까지는 흑자였지만, 국회예산정책처는 <b>올해부터 적자</b>, 준비금은 2029~2031년에 바닥난다고 봤어요. 전망일 뿐이고 정책에 따라 바뀌어요. 고객에게 전할 말은 하나 — <b>은퇴해도 건강보험료는 끝나지 않는다</b>예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅴ 국민연금 · 건강보험"><div class="m">
+  <div class="kick">Ⅴ-6 · 병원비는 나이와 함께</div>
+  <h2>65세 이상은 다섯 명 중 한 명 — 병원비는 거의 절반을 써요</h2>
+  <p class="tk"><b>💡 한 줄로</b>나이가 들수록 병원비가 늘고, 노인이 늘수록 건보가 무거워져요</p>
+  <div class="vis" data-fig="rtMed"></div>
+  <p class="src">출처 · 국민건강보험공단 · 건강보험심사평가원 「2025년 건강보험통계연보」 — 세계일보 「건보 진료비 절반은 65세 이상 몫…1인당 연 576만 원 썼다」 2026.11.30 · 진료비는 공단 부담 + 본인 부담을 더한 값</p>
+  <aside class="note"><b>[0:59 · 2분]</b> (스페이스로 한 줄씩) 65세 이상은 건강보험 가입자의 19.9%인데, 진료비는 46%를 썼어요. 한 사람으로 보면 1년에 576만원 — 전체 평균의 2.4배예요. 이렇게 물어보세요: 「은퇴하신 뒤 병원비는 어디서 내실 계획이세요?」 — 노후 생활비에 병원비 칸을 따로 두는 분은 많지 않아요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 저출산 · 베이비부머"><div class="m">
+  <div class="kick">Ⅵ-1 · 저출산</div>
+  <h2>아이가 줄면 — 연금 · 건보료를 낼 사람이 줄어요</h2>
+  <p class="tk"><b>💡 한 줄로</b>출산율 1명이 안 되는 나라는 OECD에서 한국뿐이에요</p>
+  <div class="vis" data-fig="rtTfr"></div>
+  <p class="src">출처 · 통계청 · 국가데이터처 출생통계 — 2015 · 2023 · 2024(통계청 「2024년 출생 통계(잠정)」 2025.2.26) · 2020(뉴시스 2021.8.25) · 2025(「2025년 출생통계」 2026.8.26 확정) · 2026년 3분기(「2026년 9월 인구동향」 2026.11.25 · 파이낸셜뉴스) · OECD 비교 — 경향신문 2026.2.25</p>
+  <aside class="note"><b>[1:01 · 2분]</b> (스페이스로 올해 분기) 2015년 1.24명에서 2023년 0.72명까지 내려갔어요. 다행히 2024년부터 오르고 있고, 올해 3분기는 0.90명이에요 — 반가운 소식이에요. 다만 오늘 태어난 아이가 일해서 보험료를 내기까지는 20년이 넘게 걸려요. 연금 · 건보료를 <b>내는 사람 수</b>는 이미 정해진 길을 한동안 가요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 저출산 · 베이비부머"><div class="m">
+  <div class="kick">Ⅵ-2 · 50년 뒤</div>
+  <h2>2072년 — 일하는 사람 100명이 어르신 104명을 돌봐요</h2>
+  <p class="tk"><b>💡 한 줄로</b>일하는 사람은 줄고, 돌봐야 할 어르신은 네 배로 늘어요</p>
+  <div class="vis" data-fig="rtPop"></div>
+  <div class="cal key">2024년 12월, 65세 이상이 주민등록인구의 20%를 넘어 <b>초고령사회</b>가 됐어요. 위 그림은 그 길이 어디까지 이어지는지를 보여 줘요.</div>
+  <p class="src">출처 · 통계청 「장래인구추계: 2022~2072년」 2023.12.14 (중위 추계 · 정책브리핑) — 노년부양비는 뉴시스 2023.12.14 · 초고령사회 — 행정안전부 주민등록 인구통계 2024.12.23 기준(뉴시스 2024.12.24) · 추계는 가정이 바뀌면 달라져요</p>
+  <aside class="note"><b>[1:03 · 3분]</b> (스페이스로 2022 → 2072 → 부양비) 2022년엔 일하는 나이가 71.1%였는데, 2072년엔 45.8%예요. 65세 이상은 17.4%에서 47.7%로 — 거의 둘 중 한 명이에요. 그래서 일하는 사람 100명이 돌볼 어르신이 24명에서 104명이 돼요. Ⅴ장의 부과식 그림을 떠올려 보세요. <b>내는 사람이 줄고 받는 사람이 늘면</b>, 보험료는 오르고 받는 몫은 빠듯해져요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 저출산 · 베이비부머"><div class="m">
+  <div class="kick">Ⅵ-3 · 베이비부머의 은퇴</div>
+  <h2>954만 명이 한꺼번에 은퇴 나이로 — 경제도 느려져요</h2>
+  <p class="tk"><b>💡 한 줄로</b>큰 세대가 은퇴하면 경제가 느려지고, 오래 일할수록 덜 느려져요</p>
+  <div class="vis" data-fig="rtBoom"></div>
+  <p class="src">출처 · 한국은행 BOK 이슈노트 제2024-17호 「2차 베이비부머의 은퇴연령 진입에 따른 경제적 영향 평가」 2024.7.1 (bok.or.kr) — 2차 베이비부머는 2024~34년에 60세가 돼요 · 성장률은 그 기간 한 해 평균으로 깎이는 폭</p>
+  <aside class="note"><b>[1:06 · 3분]</b> (스페이스로 오른쪽 막대) 1955~63년생 705만 명이 먼저 은퇴했고, 이제 1964~74년생 954만 명 차례예요 — 인구의 18.6%예요. 한국은행은 이 세대가 지금처럼 은퇴하면 한 해 성장률이 0.38%p 깎인다고 봤어요. 오래 일하면 그 폭이 줄고요. 고객 중 상당수가 바로 이 세대예요. 이렇게 물어보세요: 「회사에서 몇 살까지 일하실 수 있으세요? 그 뒤 연금 받기 전까지는 어떻게 하실 계획이세요?」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅵ 저출산 · 베이비부머"><div class="m">
+  <div class="kick">Ⅵ-4 · 은퇴 세대의 지갑</div>
+  <h2>집은 있는데 쓸 돈이 모자라요 — 은퇴 세대의 지갑</h2>
+  <p class="tk"><b>💡 한 줄로</b>재산은 집에 묶여 있고, 매달 쓸 현금이 모자라요</p>
+  <div class="body">
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="house" alt=""><h3>60세 이상 재산</h3><p style="font-size:40px;font-weight:900;color:var(--ac-d);margin:6px 0">77.0%</p><p>평균 자산 6억 2,565만원 중 <b>부동산</b>이 차지하는 몫</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="warn" alt=""><h3>66세 이상 빈곤율</h3><p style="font-size:40px;font-weight:900;color:var(--red);margin:6px 0">38.6%</p><p>중간 소득의 절반이 안 되는 비율 (2025년 소득) · 전체 인구는 15.2%</p></div>
+    <div class="card col" style="text-align:center"><img class="ic lg" data-ic="bars" alt=""><h3>OECD와 견주면</h3><p style="font-size:40px;font-weight:900;color:var(--red);margin:6px 0">39.7%</p><p>OECD 평균 14.8% — 회원국 중 가장 높아요</p></div>
+  </div>
+  <div class="cal key">집은 살아 있는 동안 <b>매달 현금을 주지 않아요.</b> 팔거나 줄이거나 담보로 돌려야 해요. 그래서 은퇴 준비는 「얼마 있나」 보다 <b>「매달 얼마가 들어오나」</b>예요.</div>
+  <p class="src">출처 · 국가데이터처 · 금융감독원 · 한국은행 「2026년 가계금융복지조사」 2026.12.3 (2026년 3월 말 기준) — 세계일보 2026.12.6 · 파이낸셜뉴스(뉴스1) 2026.12.3 · OECD 「한눈에 보는 연금 2025」 국민연금연구원 분석 — 세계일보 2026.7.9 (66세 이상 · 기준연도는 OECD 원문 기준)</p>
+  <aside class="note"><b>[1:09 · 2분]</b> 은퇴 세대의 재산은 대부분 집이에요 — 60세 이상은 77%가 부동산이에요. 그런데 66세 이상 열 명 중 네 명은 소득이 중간의 절반도 안 돼요. <b>재산은 있는데 소득이 없는</b> 거예요. 이렇게 물어보세요: 「은퇴하시면 매달 들어오는 돈이 어디 어디서 얼마쯤일까요?」 — 이 질문이 다음 장 「네 기둥」 으로 넘어가는 다리예요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 비과세의 자리"><div class="m">
+  <div class="kick">Ⅶ-1 · 네 기둥</div>
+  <h2>그래서 노후는 — 네 기둥을 같이 봐야 해요</h2>
+  <p class="tk"><b>💡 한 줄로</b>연금 · 건보료 · 변액 · 비과세를 한 장에 같이 놓고 봐요</p>
+  <div class="vis" data-fig="rtPillars"></div>
+  <p class="src">구조 그림 · 숫자 없음 — 변액은 원금이 보장되지 않아요(손실 가능) · 비과세는 요건 충족 시 · 세부 조건은 계약하는 날의 법으로 확인</p>
+  <aside class="note"><b>[1:11 · 2분]</b> (스페이스로 기둥 하나씩) 지금까지 이야기를 네 기둥으로 묶어요. 국민연금은 <b>바닥</b>이지만 빈칸이 있고, 건강보험료는 은퇴해도 <b>계속 나가는 돈</b>이에요. 변액 같은 펀드 그릇은 <b>물가를 이길 몫</b>이고요. 마지막 기둥이 오늘의 끝 — <b>비과세</b>예요. 불리는 기둥이 아니라 <b>새는 것을 막는 기둥</b>이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 비과세의 자리"><div class="m">
+  <div class="kick">Ⅶ-2 · 은퇴 뒤 건보료</div>
+  <h2>은퇴하면 건강보험료가 따라와요 — 무엇이 「소득」 으로 잡히나</h2>
+  <p class="tk"><b>💡 한 줄로</b>은퇴 뒤 건보료는 어떤 돈이 소득으로 잡히느냐에 달려요</p>
+  <div class="vis" data-fig="hiFlow"></div>
+  <div class="cal key">비과세 저축성보험의 불어난 몫은 <b>요건 충족 시</b> 이자소득에서 빠져요. 소득으로 안 치니 건강보험료를 매기는 소득에도 안 들어가요. 하나라도 어긋나면 이자와 똑같이 잡혀요 — 판단은 세무 전문가와 같이 해요.</div>
+  <p class="src">출처 · 국민건강보험법 시행령 제41조 (비과세소득은 소득월액에서 제외) · 소득세법 제16조 제1항 제9호 · 소득세법 시행령 제25조 · 피부양자 · 지역가입자 기준 금액은 바뀔 수 있어 적지 않아요</p>
+  <aside class="note"><b>[1:13 · 3분]</b> 직장에 다닐 땐 월급에만 보험료가 붙고 회사가 반을 내줘요. 은퇴하면 자녀 밑의 피부양자가 되거나, 지역가입자가 되어 <b>소득과 재산</b>에 보험료가 붙어요. 이때 연금 · 이자 · 임대료가 「소득」 으로 잡혀요. 비과세 저축성보험은 <b>조건을 다 지키면</b> 그 줄에서 빠져요. 이렇게 물어보세요: 「은퇴하시면 자녀분 건강보험에 같이 올라가실 계획이세요?」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 비과세의 자리"><div class="m">
+  <div class="kick">Ⅶ-3 · 비과세의 뿌리</div>
+  <h2>비과세는 「상품」 이 아니라 「조건을 지킨 결과」 예요</h2>
+  <p class="tk"><b>💡 한 줄로</b>조건을 끝까지 지키면 불어난 몫이 세금 줄에서 빠져요</p>
+  <div class="vis" data-fig="tfRoot"></div>
+  <p class="src">출처 · 소득세법 제16조 제1항 제9호 (이자소득 — 요건을 갖춘 저축성보험 차익은 제외) · 소득세법 시행령 제25조 · 국민건강보험법 시행령 제41조 (비과세소득은 소득월액에서 제외)</p>
+  <aside class="note"><b>[1:16 · 2분]</b> (스페이스로 갈래 하나씩) 예금 이자는 해마다 세금을 떼요 — Ⅰ장에서 본 그 15.4%예요(일반과세 기준). 이자가 많아지면 월급 · 임대료와 합쳐 더 비싼 세율로 매기기도 해요. 비과세는 이 줄에서 <b>빠지는</b> 길이에요(요건 충족 시). 「비과세 상품이에요」 라고 말하지 말고, 「이 조건을 지키면 세금이 안 붙어요」 라고 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 비과세의 자리"><div class="m">
+  <div class="kick">Ⅶ-4 · 세 문</div>
+  <h2>세금 없이 들어가는 문은 셋 — 한 문을 끝까지 지켜요</h2>
+  <p class="tk"><b>💡 한 줄로</b>한 번에 · 매달 · 평생 연금, 세 문 중 하나를 끝까지 지켜요</p>
+  <div class="vis" data-fig="tfDoors"></div>
+  <div class="cal warn">세금이 안 붙는 건 <b>요건 충족 시</b>예요. 한도 · 나이 · 기간 숫자는 법이 바뀌면 같이 바뀌어서 적지 않아요 — <b>계약하는 날의 법</b>으로 확인하고, 판단은 세무 전문가와 같이 해요. 보험료 · 보장은 <b>심사 결과에 따릅니다</b>.</div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제3항 제1호 · 제2호 · 제4항 (국가법령정보센터 조문정보 · 시행 2026.12.3 판과 대조) — 자세한 조건은 「변액 · 비과세 45장」 강의에서</p>
+  <aside class="note"><b>[1:18 · 2분]</b> 문마다 「무엇을 더해서 세나」 가 달라요. 한 번에 넣는 문은 그 사람 이름의 모으는 보험을 다 더해서 보고, 매달 넣는 문은 더 넣은 돈까지 셈하고, 평생 연금 문은 연금으로만 받아야 해요. 오늘은 <b>문이 셋 있다</b>까지만 — 자세한 건 45장 강의에서 이어 가요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅶ 비과세의 자리"><div class="m">
+  <div class="kick">Ⅶ-5 · 고객과 나눈 말</div>
+  <h2>「국민연금 있는데 뭘 또 준비해요?」</h2>
+  <p class="tk"><b>💡 한 줄로</b>나라 연금을 깎아내리지 말고, 빈칸과 새는 곳을 같이 찾아요</p>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>국민연금 바닥난다던데, 그럼 못 받는 거 아니에요?</div><div class="bub me"><span>나</span>걱정되시죠. 다행히 <b>끊기지는 않아요</b> — 나라가 주도록 법에 적혀 있어요. 다만 받는 몫이 넉넉하진 않아서요. 예상 연금액, 같이 한번 조회해 볼까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>은퇴하면 돈 들 데가 별로 없잖아요.</div><div class="bub me"><span>나</span>그렇게 생각하시는 분이 많아요. 그런데 은퇴해도 <b>건강보험료</b>는 계속 나가고, 병원비는 나이 들수록 늘어요. 혹시 그 칸도 같이 적어 볼까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>비과세는 그냥 세금 안 내는 거죠?</div><div class="bub me"><span>나</span><b>요건 충족 시</b>, 그러니까 조건을 끝까지 지키시면 세금이 안 붙고, 건강보험료를 매기는 소득에도 안 들어가요. 조건이 몇 가지 있어서, 세무 전문가와 같이 하나씩 확인해 볼까요?</div></div>
+  </div>
+  <aside class="note"><b>[1:20 · 2분]</b> 세 말풍선 모두 <b>고객 걱정을 먼저 받아 주고</b>, 숫자는 고객이 직접 보게 해요. 국민연금을 깎아내리면 신뢰를 잃어요 — 「바닥」 은 그대로 두고 <b>빈칸과 새는 곳</b>을 같이 찾는 거예요. 마지막 말풍선의 「요건 충족 시」 를 빼면 안 돼요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅷ 마무리"><div class="m">
+  <div class="kick">한 장 정리</div>
+  <h2>은행 금리에서 비과세까지 — 여덟 줄</h2>
+  <p class="tk"><b>💡 한 줄로</b>물가를 빼서 보고, 빈칸을 채우고, 새는 곳을 막아요</p>
+  <div class="seven">
+    <div class="g" data-r="1"><img class="ic" data-ic="bank" alt=""><i>①</i><h4>진짜 금리</h4><p>통장 이자 − 세금 − 물가 · 2022년은 마이너스</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="dollar" alt=""><i>②</i><h4>미국이 먼저</h4><p>연준 → 환율 → 수입 물가 → 한국 금리 · 한 방향으로만 가지 않아요</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="chart" alt=""><i>③</i><h4>시소 · 그릇</h4><p>금리 ↑ 채권 값 ↓ · 한 그릇이 늘 이기지 않아요 — 나눠 담아요</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="compass" alt=""><i>④</i><h4>변액의 자리</h4><p>오래 둘 돈 · 물가를 이길 몫 · 비율을 다시 맞춤 · 원금 비보장</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="hall" alt=""><i>⑤</i><h4>국민연금</h4><p>끊기지는 않지만 빈칸이 있어요 · 바닥나는 해는 가정마다 달라요</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="shield" alt=""><i>⑥</i><h4>건강보험</h4><p>은퇴해도 내는 돈 · 노인이 병원비의 절반 가까이</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="calendar" alt=""><i>⑦</i><h4>인구</h4><p>내는 사람은 줄고 받는 사람은 늘어요 · 집은 있어도 매달 들어올 돈이 모자라요</p></div>
+    <div class="g" data-r="2"><img class="ic" data-ic="umbrella" alt=""><i>⑧</i><h4>비과세의 자리</h4><p>새는 것을 막는 기둥 · 요건 충족 시 · 보험료 · 보장은 심사 결과에 따릅니다</p></div>
+  </div>
+  <p class="src">이 편의 근거 — 한국은행(기준금리 · ECOS · BOK 이슈노트) · 국가데이터처(물가 · 출생 · 장래인구추계 · 가계금융복지조사) · 미 연준 · BLS · FINRA · S&amp;P DJI · UBS · 생명보험협회(기사 인용) · 보건복지부 · 국민연금공단 · 국민건강보험공단 · 국회예산정책처 · 소득세법 · 국민건강보험법 — 앞으로의 금리 · 수익률 · 기금 · 인구는 아무도 장담할 수 없어요</p>
+  <aside class="note"><b>[1:22 · 2분]</b> 오늘 하나만 가져가세요 — <b>「물가를 빼서 보고, 빈칸을 채우고, 새는 곳을 막아요」</b>. 은행 금리는 물가에 지고, 나라 연금엔 빈칸이 있고, 은퇴해도 건보료는 나가요. 그 사이에서 변액은 <b>키우는 그릇</b>, 비과세는 <b>지키는 틀</b>이에요. 정하는 건 고객이에요 — 우리는 그림을 같이 그려 드려요.</aside>
+</div></section>
+
+</div></div>
+<script>
+(function(){
+  /* 판 X777 — 이 덱만의 것은 목차 이름 · PPT 꼴 뿐입니다. 그림 · 숫자(RT) · 넘기기 · 발표자 보기 · 옷은 finacad-core.js · finacad-deck.js 한 곳 (5번) */
+  window.DECK={parts:['열기','Ⅰ 은행 금리의 무서움','Ⅱ 세계 경제와 금리','Ⅲ 오를 때 · 내릴 때','Ⅳ 변액의 자리','Ⅴ 국민연금 · 건강보험','Ⅵ 저출산 · 베이비부머','Ⅶ 비과세의 자리','Ⅷ 마무리'],brand:'금리에서 비과세까지',chan:'apex-rate-deck',win:'apexRatePv',rail:false};
+})();
+</script>
+<script src="finacad-deck.js"></script>
+</body>
+</html>

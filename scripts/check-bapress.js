@@ -54,11 +54,11 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
 
   const 터짐 = [];
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true });
+  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* 바깥은 끊습니다 — 점검이 사장님 진짜 서버를 두드리면 안 됩니다 */
   await ctx.route('**://**', rt => rt.request().url().indexOf('127.0.0.1:' + P) >= 0
     ? rt.continue() : rt.abort());
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   pg.on('pageerror', e => 터짐.push(String(e.message).slice(0, 100)));
   pg.on('dialog', d => d.accept());
   await pg.goto('http://127.0.0.1:' + P + '/app/ba.html', { waitUntil: 'load', timeout: 90000 });
@@ -120,10 +120,17 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   is(!!엑셀단추, '  단추가 화면에 <b>있다</b>');
   let 받은 = null;
   if (엑셀단추) {
-    const dl = pg.waitForEvent('download', { timeout: 45000 });
+    /* ★ 판 X745 — 사장님 말씀 「엑셀 다운로드 전 한번에 <b>엑셀처럼 싹 볼수 있도록</b>」.
+       누르면 먼저 <b>미리보기</b>가 서고, 그 창의 「📥 이대로 엑셀 받기」 로 파일이 떨어집니다.
+       지키는 것은 「눌러서 <b>진짜 파일</b>까지 가나」 그대로입니다 — 한 걸음이 늘었을 뿐입니다 (8번). */
     await 엑셀단추.click();
+    const 미리 = await pg.waitForSelector('#bmkXl #bmkGrid', { timeout: 20000 }).catch(() => null);
+    is(!!미리, '  먼저 <b>엑셀 미리보기</b>가 선다 (시트를 칸째 폈다)');
+    const dl = pg.waitForEvent('download', { timeout: 45000 });
+    await pg.click('#bmkXlDl').catch(() => {});
     const d = await dl.catch(() => null);
     if (d) { 받은 = path.join(TMP, 'ba.xlsx'); await d.saveAs(받은); }
+    await pg.evaluate(() => { if (typeof bmkClose === 'function') bmkClose(); });
   }
   is(!!받은, '  ★★ 눌렀더니 <b>파일이 떨어진다</b>');
   const 크기 = 받은 ? fs.statSync(받은).size : 0;
