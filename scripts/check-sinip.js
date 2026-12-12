@@ -92,8 +92,8 @@ const needN = [].concat(...D.N.map(x => x.n));
 const nX = Object.values(D.M).reduce((a, L) => a + L.filter(m => m.x).length, 0);
 is(nX >= 25, '🏛 공신력 있는 기관 원문(금감원 · 금융위 · 법령 · 협회 · 개인정보위) ' + nX + '곳');
 is(nums.every(n => D.M[n].length || needN.indexOf(n) >= 0), '자료가 하나도 없는 과제는 반드시 요청 목록에 있다');
-is(D.N.length >= 3 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
-is([33, 43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(33 설계 프로그램 · 43 300클럽 기준)은 요청 목록에 있다');
+is(D.N.length >= 1 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
+is([43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(43 300클럽 기준)은 요청 목록에 있다');
 
 console.log('\n[4] 본체에 붙었나');
 is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
@@ -119,6 +119,27 @@ const srv = http.createServer((rq, rs) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); rs.end('no'); return; }
   rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rs);
 });
+console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X832)');
+/* 사장님 말씀 2026-12-12 「없는 내용은 만들어서, 너가 채워가야지 … ap스크립트 원본은, 보장분석 상담자료 + 백지상담에서
+   선을 그어주는것 … 간편추천은 em센터 자료에 있어 넣어. 회사별청구차이는 보케어 사용법으로 … 600클럽은, 우리자료」 */
+const BK = rd('app/sinip-book.html'), AP = rd('app/상담자료/ap_blank.html');
+const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 33: 'c-design', 35: 'c-10', 38: 'c-sign', 41: 'c-bocare', 43: 'c-600' };
+is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
+is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
+is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
+const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
+hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
+const BKP = {}; BK.replace(/data-c6="(\w+)">(\d+)P</g, (_, k, v) => { BKP[k] = +v; });
+is(Object.keys(C6).length === 5 && JSON.stringify(C6) === JSON.stringify(BKP), '600클럽 점수 — 보충 교재 표와 홈의 C6_PT 가 같다(5번) ← 홈 ' + JSON.stringify(C6) + ' · 책 ' + JSON.stringify(BKP));
+const bmLinks = [...BK.matchAll(/href="(보험아카데미\/books\/bm\/(\w+)\.html)#p(\d+)"/g)];
+is(bmLinks.length >= 8 && bmLinks.every(m => fs.existsSync(path.join(ROOT, 'app', m[1]))), '보충 교재의 교재 쪽 링크 ' + bmLinks.length + '곳 — 그 파일이 있다');
+is(!/apps\.apple\.com\/[^"]*id\d/.test(BK) && !/300클럽[^<]*\d+P/.test(BK), '확인 못 한 것은 적지 않는다 — 앱 주소 번호 · 300클럽 점수');
+is(D.M[12][0].u === '상담자료/ap_blank.html', '과제 12 — 첫 자료가 AP 「종이 한 장 상담」 덱(누르면 바로 열림)');
+const apN = (AP.match(/\n\s*say:'/g) || []).length, apA = (AP.match(/\n\s*ask:'/g) || []).length, apS = (AP.match(/\n\s*src:'/g) || []).length;
+is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대본(say) · 근거(src) ← say ' + apN + ' · ask ' + apA + ' · src ' + apS);
+is(['걱정', '치료 과정', '보이지 않는', '진료예약', '대본 한 장'].every(w => AP.indexOf(w) >= 0), 'AP 덱 — 걱정 꺼내기 · 치료 과정 · 보이지 않는 아픔 · 진료예약 우선대행 · 대본 한 장');
+is(!/tnum/.test(AP) && !/tnum/.test(BK), '인쇄에 tnum 없음(4-1번)');
+
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('\n(브라우저 없음 — 화면 점검은 못 함)'); is(false, 'playwright'); return fin2(); }
   await new Promise(r => srv.listen(PORT, r));
@@ -165,8 +186,8 @@ const srv = http.createServer((rq, rs) => {
     await p.click('[data-view="plan"]');
     is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
     is(await p.$$eval('.card .need', x => x.length) === D.N.length, '4주 구성 맨 위에 「📮 아직 없는 자료」 ' + D.N.length + '건이 다 선다');
-    await p.evaluate(() => openTask(33, 'info'));
-    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(33)에 무엇을 요청했는지가 같이 보인다');
+    await p.evaluate(() => openTask(43, 'info'));
+    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(43)에 무엇을 요청했는지가 같이 보인다');
     await p.click('#pg [data-act="close"]'); await p.click('[data-view="plan"]');
     is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
     await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
