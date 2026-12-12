@@ -1095,7 +1095,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid #BFDBFE; background: #fff; color: #1D4ED8; font-family: inherit; font-size: var(--t6,13px);
   font-weight: 900; letter-spacing: -.03em; cursor: pointer; box-shadow: var(--shadow-xs); }
 .fst-act:hover { border-color: #3182F6; background: #F5F9FF; }
-/* 판 X690 — 보여 줄 자료(재무 트랙 일곱) */
+/* 판 X723 — 보여 줄 자료(재무 트랙 일곱) */
 .fst-show-k { align-self: center; font-size: 13px; font-weight: 900; color: var(--fst-c); padding: 0 4px 0 10px; border-left: 2px solid var(--fst-ln); white-space: nowrap; }
 .fst-act.fst-trk { color: var(--ink-1); border-color: var(--fst-ln); border-left: 4px solid var(--tc,#3182F6); }
 .fst-act.fst-trk:hover { background: var(--fst-bg); }
@@ -1590,7 +1590,7 @@ input.fin-lock{background:rgba(49,130,246,.10)!important}
      같은 파일을 봅니다 (판 X333 · CLAUDE.md 5번). -->
 <script src="../apex-track.js"></script>
 <script src="pension-engine.js"></script>
-<!-- 판 X690 — 보여 줄 자료(재무 일곱 트랙)의 이름 · 아이콘은 apex-tracks.js 한 곳에서 옵니다 (5번). 메뉴 STEP 4 가 그것을 풀어 세웁니다 -->
+<!-- 판 X723 — 보여 줄 자료(재무 일곱 트랙)의 이름 · 아이콘은 apex-tracks.js 한 곳에서 옵니다 (5번). 메뉴 STEP 4 가 그것을 풀어 세웁니다 -->
 <script src="재무설계/apex-tracks.js"></script>
 <script src="재무설계/apex-fp10.js"></script>
 <script src="apex_report_icons.js"></script>
@@ -1837,16 +1837,41 @@ function finBizSync(){
   e.readOnly=lock; e.classList.toggle('fin-lock',lock);
   if(how) how.textContent=lock?'매출 − 경비로 채웠어요':(rev!=null?'경비를 넣으면 채워져요':'매출 − 경비');
 }
+/* 판 X815 — 빈 계산기에서 메뉴를 누르면 그 화면 이름을 말합니다 — 「눌렀는데 아무것도 안 바뀐다」 가 없게. 숫자는 만들지 않습니다(1번) */
+var finEmptyPicked=false;   /* 처음 열 때는 고른 화면이 없으니 이름을 안 붙입니다 */
+function finEmptyHead(miss){
+  var on=finEmptyPicked&&document.querySelector('.top-tab-grid .report-tab.on .rt-title'), nm=on?on.textContent.trim():'';
+  var tail=(miss&&miss.length?miss.join(' · '):'왼쪽')+' 칸을 채우면 ';
+  return nm&&!/팩트/.test(nm) ? '「'+nm+'」 — '+tail+'이 화면이 섭니다' : tail+'여기에 분석이 섭니다';
+}
+/* 판 X816 — 창(새 계산기 · 쉬운 상담 · 함께 점검 상담 · 한눈에 결과 · 보여 줄 자료)이 열려 있는지는 이 하나가 압니다(5번).
+   열려 있으면 body.fin-ov — 메뉴가 그 창 옆(컴퓨터) · 위(폰)에 남습니다. 창마다 여닫는 함수에 끼우지 않고 body 의 자식만 봅니다 */
+function finOvOpen(){ return !!document.querySelector('body > #apexDeckModal, body > .wk-ov'); }
+function finOvPaint(){ var on=finOvOpen(); document.body.classList.toggle('fin-ov', on);
+  if(on){ var g=document.querySelector('.report-topbar .top-tab-grid'); if(g){ var h=Math.ceil(g.getBoundingClientRect().bottom);   /* 높이가 아니라 아래 끝 — 띠 위 틈까지 셉니다 */ if(h>20&&h<400) document.documentElement.style.setProperty('--fin-strip-h',h+'px'); } } }
+function finOvCloseAll(){ try{ if(window.apexCloseModal) apexCloseModal(); }catch(e){} ['wkClose','glcClose'].forEach(function(f){ try{ if(typeof window[f]==='function') window[f](); }catch(e){} });
+  document.querySelectorAll('body > .wk-ov').forEach(function(o){ o.remove(); }); document.body.style.overflow=''; finOvPaint(); }
+function finMenuShowOn(){ var on=document.querySelector('.top-tab-grid .report-tab.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} }
+(function(){ function go(){ try{ new MutationObserver(finOvPaint).observe(document.body,{childList:true}); }catch(e){} finOvPaint(); setTimeout(finMenuShowOn,300); }
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); })();
+/* switchTab 은 이 파일에서 여러 번 덮어씌워지므로(window.switchTab=…) 거기 끼우지 않고, 메뉴를 누른 뒤 한 번 다시 적습니다 */
+document.addEventListener('click', function(e){
+  if(!e.target||!e.target.closest||!e.target.closest('.top-tab-grid .report-tab')) return;
+  if(finOvOpen()) finOvCloseAll();   /* 판 X816 — 창 위에서 메뉴를 누르면 창을 닫고 그 화면으로 */
+  setTimeout(finMenuShowOn,0);
+  finEmptyPicked=true;
+  setTimeout(function(){ if(!document.body.classList.contains('fin-empty')) return; var h=document.querySelector('#finEmptyCard h3'); if(h) h.textContent=finEmptyHead(finMissing()); }, 0);
+});
 function finEmptyPaint(){
   finBizSync();
   try{ finManInit(); }catch(e){}   /* 판 X671 — 고객을 불러와 칸이 채워질 때도 만원 칸을 다시 봅니다 */
   var miss=finMissing(), empty=miss.length>0;
   document.body.classList.toggle('fin-empty',empty);
-  var h3=document.querySelector('#finEmptyCard h3'); if(h3) h3.textContent=miss.join(' · ')+' 칸을 채우면 여기에 분석이 섭니다';
+  var h3=document.querySelector('#finEmptyCard h3'); if(h3) h3.textContent=finEmptyHead(miss);
   var pane=document.querySelector('.tab-pane'); if(!pane||!pane.parentNode) return;
   if(!document.getElementById('finEmptyCard')){
     var c=document.createElement('div'); c.id='finEmptyCard';
-    c.innerHTML=finChar('raise')+'<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
+    c.innerHTML=finChar('raise')+'<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+finEmptyHead(miss)+'</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
       /* 판 X671 — 신입 길(사장님 말씀 「신입 3개월차가 할수 있는지 부터 점검해」 → 「전부다해」). 재어 보니 첫 화면 단추가 33개 ·
          같은 문이 셋씩 겹쳐 어디서 시작할지 몰랐습니다. 신입에게는 <b>한 길</b>만 크게 — 쉬운 상담 14장 안에 보여 줄 자료(12~13장)와
@@ -1855,7 +1880,6 @@ function finEmptyPaint(){
       '<li><b>12~13장</b> — 고객에게 맞는 자료를 보여 드려요</li><li><b>14장</b> — 진단서를 인쇄해 드려요</li></ol><small>장마다 아래 띠에 「🗣 이렇게」 할 말이 떠요.</small></div>'+
       '<div class="fe-b"><button type="button" class="fe-go" onclick="ezOpen()">🧩 쉬운 상담 — 퀴즈로 같이 채우기</button>'+   /* 판 X704 — STEP 1 이 첫 문 */
       '<span class="fe-more">🧰 선배 도구</span>'+
-      '<button type="button" class="fe-s fe-show" onclick="finShow()">📚 보여 줄 자료</button>'+   /* 판 X333 — 숫자가 비어도 늘 보이게 */
       '<button type="button" class="fe-s" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
       '<button type="button" class="fe-s" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
       '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button>'+
@@ -1983,7 +2007,9 @@ img.ico3d{ width:22px; height:22px; display:block; object-fit:contain; }
 #finEmptyCard .fe-road small{display:block;margin-top:4px;font-size:13px;color:#4E5968}
 #finEmptyCard .fe-b button.fe-go{flex-basis:100%;min-height:56px;font-size:17px;border-radius:16px}
 #finEmptyCard .fe-more{flex-basis:100%;font-size:13px;font-weight:800;color:#4E5968;margin-top:6px}
-body.fin-empty:not(.fe-tools) .top-tab-grid, body.fin-empty:not(.fe-tools) #ultimate-print-buttons,
+/* 판 X815 — 사장님 말씀 (2026-12-10) 「내가 만든 메뉴들 하나도 안 보이고 … 어디에 있는지 하나도 안보이잖아」.
+   숫자가 비어도 <b>목차(메뉴)는 늘 섭니다</b> — 어디에 무엇이 있는지 보이게. 숫자 없이 누르면 그 화면 이름을 말하고 「숫자를 넣으면 섭니다」(1번 · 지어내지 않음) */
+body.fin-empty:not(.fe-tools) #ultimate-print-buttons,
 body.fin-empty:not(.fe-tools) #ezBtn, body.fin-empty:not(.fe-tools) #fstBar{display:none !important}
 /* ⚠ 「📚 보여 줄 자료」 는 숫자가 비어도 늘 보입니다 — 판 X333 「발표덱이 바로 보이게 · 감춰져 있어서 안 보인다」. 폰은 머리줄 단추, PC 는 선배 도구 줄 */
 body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
@@ -1994,7 +2020,7 @@ body.fe-tools #finEmptyCard .fe-tools{background:#191F28;color:#fff}
 .fu-warn button{display:block;margin-top:5px;min-height:44px;width:100%;border:0;border-radius:10px;background:#B4232A;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 @media print{ .tz-char{ display:none !important; } .sidebar{ display:none !important; } }
 </style>
-<!-- 🏛 프라이빗 테마(C) 덮개 (판 X697) — 색은 재무설계/pb-theme.css 한 곳. 지우면 토스 옷(finTossTheme)으로 돌아갑니다 -->
+<!-- 🏛 프라이빗 테마(C) 덮개 (판 X725) — 색은 재무설계/pb-theme.css 한 곳. 지우면 토스 옷(finTossTheme)으로 돌아갑니다 -->
 <link rel="stylesheet" href="재무설계/pb-theme.css">
 <style id="finPbTheme">
 /* 사장님 말씀 2026-12-03 「C로 가주고 … 재무설계 계산기에 모든 창들을」 — 옛 계산기의 모든 창(메뉴 · 입력 기둥 · 카드 · 선배 도구)이
@@ -2040,7 +2066,7 @@ body .fm-summary{ background:var(--pb-goldL); border-color:var(--pb-line); borde
 body .fm-step{ color:var(--pb-goldT); }
 body .flw-mini-t{ color:var(--pb-navy); }
 
-/* ══ 판 X698 — 사장님 말씀 2026-12-03 「전체적으로 한눈에 안들어오는것들을 테마를 다시 정리해 종합대시보드도 그렇고 다 비슷해」 ══
+/* ══ 판 X726 — 사장님 말씀 2026-12-03 「전체적으로 한눈에 안들어오는것들을 테마를 다시 정리해 종합대시보드도 그렇고 다 비슷해」 ══
    ① 컴퓨터에서는 메뉴 머리띠가 <b>따라 내려오지 않습니다</b> — 900px 화면에서 380px 를 늘 잡고 있어 본문이 반쪽이었습니다.
       (폰은 메뉴가 접혀 있고 「고객정보 입력」 단추가 거기 있어야 하므로 그대로 붙어 있습니다 · 980px 이하)
    ② 설계사용 「인쇄 안내」 카드는 화면에서 뺍니다(인쇄 단추는 위에 그대로).
@@ -2217,7 +2243,502 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
   .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .fst-show-k{ color:#D9C49C; }
 }
 </style>
+<style id="finToss" media="not all">
+/* ══ 판 X706 — 재무설계 계산기를 토스 테마로 통째로 (사장님 말씀 2026-12-03 「재무설계 계산기 모든 메뉴를 목차로 토스테마로 따와 … 디자인을」) ══
+   왼쪽 = 고객 숫자 · 그 옆 = 모든 메뉴 목차(단계별 · 늘 펴져 있음 · 지금 칸은 파란 바탕) · 본문 = 회색 바탕 위 흰 카드.
+   색 값은 pb-theme.css 의 :root.pb-toss 한 곳(5번) — 이 창은 맨 위 html 태그의 pb-toss 이름표로 그 옷을 입습니다(인쇄 창도 finPbRoot 로 같은 값).
+   ★ 글자 색은 흰 · 회색 바탕 모두 4.5 이상인 토큰만, 채움 파랑은 --ft-blue.
+   셈(엔진) · 칸 id · 저장/불러오기는 손대지 않습니다 — 모양만 바꿉니다. 이 블록을 지우면 X701(A · PB)로 돌아갑니다. */
+@media screen{
+  body, .main{ background:var(--ft-g100); }
+  body{ color:var(--pb-ink); letter-spacing:-.02em; }
 
+  /* ── 왼쪽 · 고객 숫자 (토스 입력칸: 회색 채움 · 둥근 12 · 선 없음) ── */
+  .sidebar{ background:#fff; border-right:1px solid var(--ft-g100); }
+  .sb-top{ border-bottom:0; padding:22px 20px 10px; }
+  .sb-logo{ color:var(--pb-ink); font-size:18px; font-weight:800; letter-spacing:-.02em; }
+  .sb-logo span{ color:var(--ft-blue); font-size:13px; letter-spacing:0; }
+  .sb-sub{ color:var(--pb-mute); font-size:13px; }
+  .sb-pin{ background:var(--ft-g50); border-radius:16px; margin:8px 16px 0; }
+  .sb-grp{ color:var(--pb-ink); font-size:16px; font-weight:700; border-top:0; padding-top:20px; margin-top:6px; }
+  .sb-grp b{ color:var(--ft-blue); }
+  .sb-grp em{ color:var(--pb-mute); font-size:13px; font-weight:500; }
+  .sb-sec-head{ color:var(--pb-sub); font-size:13.5px; font-weight:600; }
+  .sidebar .sf{ border-bottom:0; min-height:52px; }
+  .sidebar .sf > label{ color:var(--pb-ink2); font-size:14.5px; font-weight:500; }
+  .sidebar .sf > input, .sidebar .sf > select{ background:var(--ft-g100) !important; border:1.5px solid transparent !important; border-radius:12px !important; height:46px; min-height:46px;
+    color:var(--pb-ink); font-size:16px; font-weight:700; }
+  .sidebar .sf > input::placeholder{ color:var(--ft-g400); font-weight:500; }
+  .sidebar .sf > input:focus, .sidebar .sf > select:focus{ border-color:var(--ft-blue) !important; background:#fff !important; box-shadow:none !important; }
+  .fin-sample-btn{ background:var(--pb-navyL); color:var(--pb-navy); border:0; border-radius:10px; font-weight:700; }
+  .sidebar .gen-btn{ height:48px; border-radius:14px; border:0; background:var(--ft-g100); color:var(--pb-ink2); font-size:15px; font-weight:700; }
+  .sidebar .gen-btn.wk-btn:not(.glc-btn){ background:var(--pb-navy); color:#fff; border:0; }
+  .sidebar .gen-btn.glc-btn{ background:var(--pb-navyL); color:var(--pb-navy); border:0; }
+  .input-guide{ background:var(--ft-g50); border-radius:16px; }
+
+  /* ── 목차 머리 ── */
+  .report-kicker{ color:var(--pb-mute); font-size:13px; font-weight:600; letter-spacing:-.01em; }
+  .report-title{ color:var(--pb-ink); font-size:22px; font-weight:800; letter-spacing:-.03em; }
+  .report-top-head .dkm-btn{ height:44px; border-radius:12px; border:0 !important; background:var(--ft-g100); color:var(--pb-ink2); font-size:14px; font-weight:700; box-shadow:none; }
+  .report-top-head .dkm-btn.nc-btn{ background:var(--pb-navy); color:#fff; }
+  .report-top-head .dkm-btn:hover{ filter:brightness(.97); }
+
+  /* ── 목차 줄 (토스 목록: 아이콘 타일 · 이름 · 작은 설명) ── */
+  body .report-topbar .top-tab-grid.fst-on{ display:block; margin:6px 0 0; padding:0; background:none; border:0; }
+  body .top-tab-grid.fst-on .fst-grp{ display:block; padding:16px 0 4px; margin:0; border:0 !important; border-top:1px solid var(--ft-g100) !important; background:none !important; border-radius:0; box-shadow:none; }
+  body .top-tab-grid.fst-on .fst-grp:first-child{ border-top:0 !important; }
+  body .top-tab-grid.fst-on .fst-hd{ display:flex; flex-direction:row; align-items:baseline; gap:6px; padding:0 12px 6px; margin:0; border:0; }
+  body .top-tab-grid.fst-on .fst-hd b{ font-size:12px; font-weight:700; color:var(--pb-navy); letter-spacing:0; }
+  body .top-tab-grid.fst-on .fst-hd span{ font-size:15px; font-weight:800; color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .fst-hd b{ color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .fst-hd span{ color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-row{ display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:2px; width:100%; }
+  body .top-tab-grid.fst-on .report-tab, body .top-tab-grid.fst-on .fst-act{
+    display:grid; grid-template-columns:36px minmax(0,1fr); grid-auto-rows:auto; column-gap:12px; align-items:center; align-content:center;
+    width:100%; height:auto; min-height:52px; margin:0; padding:7px 12px; border:0 !important; border-radius:14px; background:none !important;
+    text-align:left; box-shadow:none; cursor:pointer; position:relative; }
+  body .top-tab-grid.fst-on .report-tab:hover, body .top-tab-grid.fst-on .fst-act:hover{ background:var(--ft-g100) !important; }
+  body .top-tab-grid.fst-on .report-tab .rt-ico, body .top-tab-grid.fst-on .fst-act .rt-ico{
+    display:flex; grid-row:1 / span 2; width:36px; height:36px; border-radius:11px; background:var(--ft-g100); align-items:center; justify-content:center; font-size:19px; margin:0; }
+  body .top-tab-grid.fst-on .rt-ico img{ width:26px; height:26px; }
+  body .top-tab-grid.fst-on .report-tab .rt-title, body .top-tab-grid.fst-on .fst-act .fst-at{
+    display:block; font-size:15px; font-weight:600; color:var(--pb-ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-decoration:none; line-height:1.3; }
+  body .top-tab-grid.fst-on .fst-act .fst-at{ grid-row:1 / span 2; }
+  body .top-tab-grid.fst-on .report-tab .rt-sub{ display:block; font-size:12.5px; font-weight:500; color:var(--pb-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
+  body .top-tab-grid.fst-on .report-tab.on{ background:var(--pb-navyL) !important; }
+  body .top-tab-grid.fst-on .report-tab.on .rt-ico{ background:#fff; }
+  body .top-tab-grid.fst-on .report-tab.on .rt-title{ color:var(--pb-navy); font-weight:800; text-decoration:none; }
+  body .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .rt-title, body .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .fst-at{ color:var(--pb-ink2); }
+  body .top-tab-grid.fst-on .fst-grp:has(.report-tab.on) .report-tab.on .rt-title{ color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .fst-badge{ position:absolute; right:10px; top:50%; transform:translateY(-50%); background:var(--pb-navy); color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:2px 7px; }
+  /* 보여 줄 자료 — 같은 목록 안 작은 머리 · 한 줄씩 */
+  body .top-tab-grid.fst-on .fst-show-k{ display:block; padding:12px 12px 4px; margin:0; border:0 !important; font-size:12.5px; font-weight:700; color:var(--pb-mute); letter-spacing:0; }
+  body .top-tab-grid.fst-on .fst-act.fst-trk{ min-height:52px; padding:7px 12px; }   /* 옆 칸과 같은 높이(check-deckdoor) */
+  body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico{ width:30px; height:30px; border-radius:9px; }
+  body .top-tab-grid.fst-on .fst-act.fst-trk .rt-ico img{ width:22px; height:22px; }
+  body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-act.fst-trk .fst-at{ font-size:14px; font-weight:500; color:var(--pb-sub); }
+  body .top-tab-grid.fst-on .fst-act.fst-trk{ grid-template-columns:30px minmax(0,1fr); }
+  /* 📽 내 발표 자료 — 목차 맨 위 · 옅은 파랑 판 (판 X727) */
+  body .top-tab-grid.fst-on .fst-my{ display:block; margin:4px 0 6px; padding:12px 4px 6px; background:var(--pb-navyL); border-radius:18px; }
+  body .top-tab-grid.fst-on .fst-my .fst-hd{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:0 10px 6px; }
+  body .top-tab-grid.fst-on .fst-my .fst-hd span{ font-size:15px; font-weight:800; color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-my .fst-hd em{ display:block; font-style:normal; font-size:12.5px; font-weight:600; color:var(--pb-sub); }
+  body .top-tab-grid.fst-on .fst-my .fst-row{ display:flex; flex-direction:column; gap:2px; }
+  body .top-tab-grid.fst-on .fst-act.fst-deck .rt-ico{ background:#fff; font-size:17px; font-weight:800; color:var(--pb-navy); }
+  body .top-tab-grid.fst-on .fst-act.fst-deck .fst-at{ font-weight:700; color:var(--pb-ink); }
+  body .top-tab-grid.fst-on .fst-act.fst-deck:hover{ background:#fff !important; }
+  /* 덜 복잡하게 — 칸 밑 작은 설명은 빼고(이름만) · 머리의 쉬운 상담은 목차 1단계에 같은 칸이 있어 컴퓨터에서는 뺍니다 */
+  body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none; }
+  body .top-tab-grid.fst-on .report-tab .rt-title{ grid-row:1 / span 2; }
+  /* ⚠ 위 목차 규칙(display:block)이 폰 접기(tbm-shut)와 빈 계산기 가림(fin-empty)을 이기지 않게 — 그 둘이 먼저입니다 */
+  body.tbm-shut .report-topbar .top-tab-grid.fst-on{ display:none; }   /* 판 X815 — 빈 계산기(fin-empty)는 더 가리지 않습니다 · 메뉴는 늘. 폰 접기(tbm-shut)는 그대로 */
+
+  /* ── 본문 ── */
+  .print-guide-card{ display:none; }
+  .fst-bar{ padding:28px 0 4px; margin:0 0 16px; }
+  .fst-bar-l{ color:var(--pb-mute); }
+  .fst-pill{ background:none !important; border:0 !important; color:var(--pb-navy) !important; font-size:14px; font-weight:700; padding:0 !important; }
+  .fst-pill i{ color:var(--pb-mute); font-style:normal; font-weight:600; }
+  .fst-bar-t{ color:var(--pb-ink); font-weight:700; }
+  .fst-bar-s{ color:var(--pb-mute); }
+  .fst-rec{ background:var(--pb-navyL); color:var(--pb-navy); border:0; border-radius:999px; }
+  .fst-say .tz-bub{ color:var(--pb-ink); font-size:26px; font-weight:800; letter-spacing:-.035em; line-height:1.4; }
+  .fst-say b{ color:var(--pb-navy); }
+  .fst-toc{ border-top:0; padding:8px 0 0; margin-top:14px; gap:6px; flex-wrap:wrap; overflow:visible; }
+  .fst-toc .fst-toc-k{ display:none; }
+  .fst-toc .fst-chip{ background:#fff; border-radius:999px; padding:0 14px; height:36px; color:var(--pb-sub); font-size:13.5px; font-weight:600; }
+  .fst-toc .fst-chip:hover{ color:var(--pb-navy); text-decoration:none; background:var(--pb-navyL); }
+  .fst-nav{ height:44px; border-radius:12px; border:0 !important; font-size:14px; font-weight:700; padding:0 16px; }
+  .fst-nav.go{ background:var(--pb-navy) !important; color:#fff !important; }
+  .fst-nav:not(.go){ background:#fff; color:var(--pb-ink2); }
+
+  .sec-hd{ margin:8px 0 14px; }
+  .sec-hd .sec-tag, .sec-kick, .card-tag{ display:none !important; }
+  .sec-title{ color:var(--pb-ink); font-size:24px; font-weight:800; letter-spacing:-.03em; }
+  .print-btn{ height:auto; min-height:44px; line-height:24px; border-radius:12px; border:0 !important; background:#fff; color:var(--pb-ink2); font-size:14px; font-weight:700; box-shadow:none; padding:10px 14px; }
+  .print-btn.wk-btn{ background:var(--pb-navyL); color:var(--pb-navy); }
+
+  /* 숫자 칸 — 바탕 위에서는 흰 칸, 카드 안에서는 옅은 회색 칸 · 선 없음 */
+  .mg{ gap:12px; }
+  .mb, .mb.blue, .mb.green, .mb.gold, .mb.pur, .mb.red{ background:#fff; border:0 !important; border-radius:20px; padding:20px 22px; box-shadow:none; }
+  .card .mb, .card .mb.blue, .card .mb.green, .card .mb.gold, .card .mb.pur, .card .mb.red{ background:var(--ft-g50); border-radius:16px; }
+  .mb .ml{ color:var(--pb-sub); font-size:14px; font-weight:600; }
+  .mb .mv{ color:var(--pb-ink); font-size:28px; font-weight:800; letter-spacing:-.03em; }
+  .mb.blue .mv{ color:var(--pb-navy); } .mb.red .mv{ color:var(--pb-neg); } .mb.green .mv{ color:var(--pb-pos); }
+  .mb .mv small{ color:var(--pb-mute); font-size:16px; font-weight:600; }
+
+  /* 카드 — 흰 바탕 · 둥근 24 · 선 · 그림자 없음 · 영어 머리 없이 한국어 제목 하나 */
+  .card{ background:#fff; border:0 !important; border-radius:24px; box-shadow:none; margin-bottom:14px; }
+  .card-hd{ background:none; border-bottom:0; padding:24px 26px 6px; }
+  .card-title{ color:var(--pb-ink); font-size:20px; font-weight:800; letter-spacing:-.03em; }
+  .card-body{ padding:12px 26px 26px; }
+  .g2, .g3{ gap:14px; }
+  .divider{ background:var(--ft-g100); }
+  /* 흰 글자는 짙은 파랑(--pb-navy · 대비 5.4) 위에만 — 토스 채움 파랑(--ft-blue)은 흰 글자와 3.7 이라 단추 바탕에 안 씁니다(check-read).
+     옅은 파랑 막대(선택지출) 위 숫자는 짙은 글자로 */
+  .stack-seg[style*="--pb-navyF"]{ color:var(--pb-ink) !important; text-shadow:none !important; }
+  .fold-n{ background:var(--ft-g100); color:var(--pb-sub); border:0; border-radius:999px; }
+}
+
+</style>
+<!-- 판 X831 — 종합 대시보드 읽는 차례 · 한 화면(판 X728 · X731, 12-04 말씀)은 옷이 아니라 짜임이라 켜 둡니다 -->
+<style id="finDashKeep">
+/* ── 종합 대시보드를 한 번에 읽히게 (판 X728 · 사장님 말씀 2026-12-04 「재무설계 대쉬보드도 조금더 보기쉽게」) ──
+   읽는 차례 = 결론 한 줄 → 숫자 넷 → <b>3대 점검(판정)</b> → 돈의 흐름 · 건전성 → 지출 · 저축 도넛.
+   같은 말을 두 번 하던 화면 제목(위 띠가 이미 「종합 대시보드」)은 숨기고 날짜 · 단추만 한 줄로, 비어 있는 「종합 피드백」 칸은 안 세웁니다.
+   칸 id · 그리는 코드는 그대로 — 차례와 크기만 바꿉니다(인쇄는 @media screen 밖이라 그대로) */
+@media screen{
+  #tab-dashboard.on{ display:flex; flex-direction:column; }
+  #tab-dashboard > #fstBar{ order:0; }
+  #tab-dashboard > .sec-hd{ order:1; margin:0 0 10px; }
+  #tab-dashboard > #dash-metrics{ order:2; margin-bottom:14px !important; }
+  #tab-dashboard > .card:has(#dash-factcheck){ order:3; }
+  #tab-dashboard > .g2:has(#cf-stack){ order:4; margin-bottom:14px !important; }
+  #tab-dashboard > .g2:has(#expense-donut-wrap){ order:5; margin-bottom:14px !important; }
+  #tab-dashboard > .card:has(#total-feedback){ order:6; }
+  #tab-dashboard > .card:has(#total-feedback:empty){ display:none; }
+  #tab-dashboard > .sec-hd > div:first-child{ display:none; }
+  #tab-dashboard > .sec-hd{ justify-content:flex-end; }
+  #tab-dashboard .dash-act{ flex-wrap:wrap; justify-content:flex-end; }
+  /* 숫자 넷 — 이름은 조금 크게, 숫자는 더 크게 */
+  #dash-metrics .mb .ml{ font-size:15px; color:var(--pb-ink2); }
+  #dash-metrics .mb .mv{ font-size:34px; line-height:1.15; margin-top:6px; }
+  #dash-metrics .mb .mu, #dash-metrics .mb .ms{ font-size:13.5px; margin-top:4px; }
+  /* 3대 점검 — 판정 글자를 크게 · 칸 사이 넉넉히 */
+  #dash-factcheck .g3{ gap:12px; }
+  #dash-factcheck .g3 > div{ padding:20px 20px 18px !important; }
+  #dash-factcheck .g3 > div > div:nth-child(2){ font-size:24px !important; line-height:1.3; margin:6px 0 8px; }
+  /* 건전성 — 점수 원을 크게 */
+  #health-svg svg{ width:170px; height:auto; }
+  #health-score-wrap{ gap:24px !important; }
+  /* 원 · 도넛 가운데 숫자가 명조로 서던 자리 — 화면 글꼴 그대로 */
+  #tab-dashboard svg text{ font-family:var(--font) !important; font-weight:800; letter-spacing:-.02em; }
+}
+/* ── 한 화면 대시보드 (판 X731 · 사장님 말씀 2026-12-04 「폰은 우선 어렵더라도 <b>한 화면 대쉬보드</b>로 만들자」) ──
+   컴퓨터(1440×900)에서 내리지 않고 한 번에 —
+     결론 한 줄 → 숫자 넷 → [3대 점검 · 돈의 흐름 · 건전성] → [지출 도넛 · 저축 도넛]
+   두 칸씩 묶던 .g2 를 풀어(display:contents) 열두 칸 판에 다시 앉힙니다. 이 화면의 칸이 다 보이므로
+   칸으로 뛰는 알약 줄(.fst-toc)은 여기서만 접습니다. 3대 점검은 판정 글자를 이름 옆에 붙이고 설명은 두 줄까지.
+   칸 id · 그리는 코드 · 인쇄는 그대로 — 자리와 크기만. 폰은 위 X728 차례 그대로입니다. */
+@media screen and (min-width:981px){
+  #tab-dashboard.on{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:10px 12px; align-content:start; padding-bottom:20px; }
+  #tab-dashboard > *{ grid-column:1 / -1; margin:0 !important; }
+  #tab-dashboard > .g2{ display:contents; }
+  #tab-dashboard > #fstBar{ grid-row:1; }
+  #tab-dashboard > .sec-hd{ grid-row:1; align-self:end; justify-self:end; margin:0 0 2px !important; position:relative; z-index:1; }   /* 결론 줄 오른쪽에 — 줄 하나를 아낍니다 */
+  #tab-dashboard > #dash-metrics{ grid-row:3; }
+  #tab-dashboard > .card:has(#dash-factcheck){ grid-row:4; grid-column:1 / 6; }   /* 까닭 두 줄이 안 잘리게 조금 넓게 */
+  #tab-dashboard > .g2 > .card{ margin:0 !important; min-width:0; }
+  #tab-dashboard > .g2 > .card:has(#cf-stack){ grid-row:4; grid-column:6 / 9; }
+  #tab-dashboard > .g2 > .card:has(#health-score-wrap){ grid-row:4; grid-column:9 / 13; }
+  #tab-dashboard > .g2 > .card:has(#expense-donut-wrap){ grid-row:5; grid-column:1 / 7; }
+  #tab-dashboard > .g2 > .card:has(#saving-donut-wrap){ grid-row:5; grid-column:7 / 13; }
+  #tab-dashboard > .card:has(#total-feedback){ grid-row:6; }
+  #tab-dashboard #fstBar .fst-bar{ padding-top:8px; margin-bottom:0; }
+  #tab-dashboard #fstBar .fst-say{ margin-top:2px; }
+  #tab-dashboard #fstBar .fst-toc{ display:none; }
+  #tab-dashboard #fstBar .fst-say .tz-bub{ font-size:24px; }
+  #tab-dashboard #fstBar .fst-say{ padding-right:370px; }   /* 판 X820 — 단추 셋이 354px 라 여유를 둡니다 */
+  #tab-dashboard > .sec-hd #dash-date{ display:none; }   /* 날짜는 인쇄 머리에 그대로 */
+  #tab-dashboard > .sec-hd .dash-act{ gap:6px !important; flex-wrap:nowrap; }
+  #tab-dashboard > .sec-hd .print-btn{ height:36px; padding:6px 10px; line-height:24px; font-size:13.5px; }
+  /* 숫자 넷 — 낮게 */
+  #tab-dashboard #dash-metrics{ gap:12px; }
+  #tab-dashboard #dash-metrics .mb{ padding:10px 18px; }
+  #tab-dashboard #dash-metrics .mb .mv{ font-size:30px; margin-top:0; }
+  #tab-dashboard #dash-metrics .mb .mu, #tab-dashboard #dash-metrics .mb .ms{ margin-top:0; }
+  /* 칸 머리 · 몸 — 좁게 */
+  #tab-dashboard .card .card-hd{ padding:14px 18px 0; }
+  #tab-dashboard .card .card-title{ font-size:16px; }
+  #tab-dashboard .card .card-body{ padding:10px 18px 14px; }
+  /* 3대 점검 — 한 줄에 하나 · 이름 옆에 판정 · 설명 두 줄 */
+  #dash-factcheck .g3{ grid-template-columns:1fr !important; gap:8px; }
+  #dash-factcheck .g3 > div{ display:grid; grid-template-columns:auto 1fr; align-items:baseline; column-gap:8px;
+    padding:8px 12px !important; border-top-width:0 !important; border-left:3px solid; border-left-color:inherit; }
+  #dash-factcheck .g3 > div > div:nth-child(1){ margin:0 !important; white-space:nowrap; }
+  #dash-factcheck .g3 > div > div:nth-child(2){ font-size:18px !important; margin:0 !important; text-align:right; white-space:nowrap; }
+  #dash-factcheck .g3 > div > div:nth-child(3){ grid-column:1 / -1; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.45; margin:2px 0 0 !important; }
+  #dash-factcheck .g3 > div > div:nth-child(n+4){ display:none; }   /* 할 일 줄은 「3대 현금흐름 점검」 칸 · 인쇄에 그대로 — 한 화면에서는 판정과 그 까닭(숫자)만 */
+  /* 돈의 흐름 */
+  #tab-dashboard #cf-bars{ margin-top:10px !important; }
+  #tab-dashboard #cf-stack > div:first-child{ margin-bottom:8px; }
+  #tab-dashboard .pb-wrap{ gap:8px; }
+  #tab-dashboard .pb-item{ margin:0; gap:3px; }
+  /* 건전성 — 원 왼쪽 · 다섯 줄 오른쪽 · 모델 설명 두 줄 */
+  #tab-dashboard #health-score-wrap{ gap:12px !important; margin-bottom:8px !important; }
+  #tab-dashboard #health-svg svg{ width:108px; }
+  #tab-dashboard #health-items .pb-wrap{ gap:6px; }
+  #tab-dashboard #health-items .pb-track{ height:6px; }
+  #tab-dashboard #health-model .hb{ font-size:13px; line-height:1.45; padding:0 10px; margin:6px 0 !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  /* 도넛 — 원 옆에 범례 */
+  #tab-dashboard .donut-wrap{ gap:22px; }
+  #tab-dashboard .donut-wrap > svg{ width:116px; height:auto; flex:none; }
+  #tab-dashboard .donut-legend{ flex:1; min-width:0; gap:2px; }
+  #tab-dashboard .donut-legend .leg-item{ padding:0; min-height:0; line-height:20px; margin:0 0 2px; }
+  #tab-dashboard .donut-wrap > svg{ width:112px; }
+}
+@media screen and (max-width:640px){
+  /* 폰 — 3대 점검 셋을 한 줄에 하나씩(좁은 세 칸에 글자가 세로로 쌓이던 자리) */
+  #dash-factcheck .g3{ grid-template-columns:1fr !important; }
+  #dash-metrics .mb .mv{ font-size:28px; }
+}
+</style>
+<style id="finToss3" media="not all">
+/* ── 컴퓨터: 목차를 왼쪽 숫자 옆 한 기둥으로 세웁니다 (늘 펴져 있음 · 따로 굴러감) ── */
+@media screen and (min-width:981px){
+  .report-topbar{ position:fixed !important; top:0; left:var(--sidebar-w); width:256px; height:100vh; overflow-y:auto; z-index:40;
+    background:#fff !important; border-right:1px solid var(--ft-g100) !important; border-bottom:0 !important; box-shadow:none !important; padding:0 10px 40px !important; scrollbar-width:thin; }
+  .main{ padding-left:256px; }
+  .report-top-head{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px; height:auto !important; padding:22px 6px 14px !important; border-bottom:0 !important; align-items:stretch; }
+  .report-top-head > div:first-child{ grid-column:1 / -1; padding:0 6px 6px; }
+  .report-top-head > .dkm-btn{ width:100%; padding:0 8px; white-space:nowrap; }
+  .report-top-head > .dkm-btn.ez-btn{ display:none; }
+  #ultimate-print-buttons button[onclick*="switchTab"]{ display:none !important; }   /* 「상담가이드 보기」 = 목차의 상담 가이드 칸과 같은 곳 */
+  .report-top-head > .dkm-btn.nc-btn{ grid-column:1 / -1; }
+  .tab-pane{ padding:0 40px 64px; max-width:1180px; }
+  #finSampleBar{ margin:16px 40px 0; }
+  /* 인쇄 · 상담가이드 단추 — 목차 맨 위 작은 글자 줄(한 줄 하나 · 찌그러지지 않게) */
+  .report-top-head > .report-action-row{ grid-column:1 / -1; display:flex !important; flex-direction:column; gap:0; margin:4px 0 0 !important; padding:6px 0 0 !important; border-top:1px solid var(--ft-g100); }
+  body .report-top-head .report-action-row .ultimate-print-btn, body .report-top-head .report-action-row .report-safe-btn, body .report-top-head .report-action-row button{
+    width:100%; min-height:44px; height:44px; justify-content:flex-start; text-align:left; white-space:nowrap; padding:0 12px; border:0 !important; border-radius:12px;
+    background:none !important; color:var(--pb-sub) !important; font-size:14px; font-weight:600; box-shadow:none !important; }
+  body .report-top-head .report-action-row button:hover{ background:var(--ft-g100) !important; color:var(--pb-ink) !important; }
+}
+@media screen{
+  .sec-hd{ flex-wrap:wrap; gap:10px 16px; }
+  .sec-hd > div:first-child{ flex:1 1 340px; min-width:0; }
+  .print-btn, .dash-act > *{ white-space:nowrap; }
+}
+</style>
+<!-- 판 X831 — 토스 옷(finToss)은 끄되, 그 안에 함께 있던 「연금 한 화면 대시보드」(판 X752 · 11월판) 자리 잡기는 옷이 아니라 화면 짜임이라 켜 둡니다.
+     색은 pb-theme 토큰이라 PB 옷(남색·금색)에서도 그대로 섭니다 -->
+<style id="finPenDash">
+/* ── 연금 시뮬레이션 — 한 화면 대시보드 (판 X752 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ──
+   [받는 돈] [상품 비교] / [목표·지금·함께라면] [나이로 보면] / [지금 · 빈 곳] [변액 가정] [사망보장].
+   색은 pb-theme 토큰만 씁니다(색표 밖 색 0). 13px 바닥 · 누르는 칸 44px. 폰은 한 줄로 같은 차례. */
+.psd{ display:grid; grid-template-columns:1fr; gap:12px; }
+.psd > .card{ margin:0 !important; min-width:0; }
+.psd .card-hd{ padding:16px 18px 0; } .psd .card-body{ padding:10px 18px 16px; }
+.psd .card-title{ font-size:16px; } .psd .card-desc{ font-size:13px; }
+.psd-k{ font-size:14px; font-weight:700; color:var(--pb-sub); }
+.psd-big{ font-size:44px; font-weight:800; letter-spacing:-.04em; color:var(--pb-navy); line-height:1.15; margin-top:2px; }
+.psd-big small{ font-size:17px; font-weight:700; color:var(--pb-sub); letter-spacing:0; }
+.psd-sub{ font-size:13px; color:var(--pb-sub); margin-top:4px; line-height:1.55; }
+.psd-kpi{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.psd-kpi > div{ background:var(--pb-line2); border-radius:12px; padding:10px 12px; min-width:0; }
+.psd-kpi span{ display:block; font-size:13px; font-weight:700; color:var(--pb-sub); }
+.psd-kpi b{ display:block; font-size:18px; font-weight:800; color:var(--pb-ink); margin-top:2px; letter-spacing:-.02em; word-break:keep-all; }
+.psd-kpi i{ display:block; font-style:normal; font-size:13px; color:var(--pb-mute); margin-top:1px; }
+.psd-none{ font-size:14px; line-height:1.7; color:var(--pb-neg); background:var(--pb-negL); border-radius:12px; padding:12px 14px; }
+.psd-in.one{ display:grid; grid-template-columns:1fr; gap:8px; margin:10px 0 0; }
+.psd-f{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.psd-f span{ font-size:13px; font-weight:700; color:var(--pb-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psd-f input, .psd-f select{ height:44px; box-sizing:border-box; width:100%; border:1px solid var(--pb-line); border-radius:10px; padding:0 10px;
+  font-size:16px; font-family:inherit; background:var(--pb-card); color:var(--pb-ink); min-width:0; }
+.psd-guar{ font-size:13px; color:var(--pb-mute); margin-top:8px; line-height:1.5; }
+.psd-th{ display:grid; grid-template-columns:minmax(0,1fr) 92px 86px; gap:8px; font-size:13px; font-weight:700; color:var(--pb-mute); padding:0 10px 4px; }
+.psd-th span:nth-child(n+2){ text-align:right; }
+.psd-row{ display:grid; grid-template-columns:minmax(0,1fr) 92px 86px; gap:8px; align-items:center; width:100%; min-height:48px; box-sizing:border-box;
+  padding:6px 10px; margin:0 0 4px; border:1px solid transparent; border-radius:12px; background:none; font:inherit; text-align:left; cursor:pointer; color:var(--pb-ink); }
+.psd-row:hover{ background:var(--pb-line2); }
+.psd-row.on{ background:var(--pb-navyL); border-color:var(--pb-navy); }
+.psd-nm{ font-size:13.5px; line-height:1.35; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.psd-nm i{ font-style:normal; display:inline-block; min-width:18px; font-weight:800; color:var(--pb-navy); }
+.psd-nm em{ font-style:normal; font-size:13px; color:var(--pb-mute); }
+.psd-bar{ display:block; height:6px; border-radius:3px; background:var(--pb-line2); margin-top:5px; overflow:hidden; }
+.psd-bar s{ display:block; height:100%; background:var(--pb-navy); border-radius:3px; text-decoration:none; }
+.psd-row.on .psd-bar s{ background:var(--pb-navy2); }
+.psd-m{ text-align:right; font-size:16px; font-weight:800; white-space:nowrap; }
+.psd-be{ text-align:right; font-size:13px; color:var(--pb-sub); white-space:nowrap; }
+.psd-no{ margin-top:6px; font-size:13px; color:var(--pb-sub); }
+.psd-no summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; padding:0 10px; }
+.psd-no ul{ margin:4px 0 0; padding-left:28px; line-height:1.65; }
+.psd-tl{ position:relative; height:12px; margin:34px 6px 60px; background:var(--pb-line2); border-radius:6px; }
+.psd-seg{ position:absolute; top:0; bottom:0; border-radius:6px; }
+.psd-seg.pay, .psd-leg .pay::before{ background:var(--pb-navy); }
+.psd-seg.wait, .psd-leg .wait::before{ background:var(--pb-slate); }
+.psd-seg.get, .psd-leg .get::before{ background:var(--pb-posF); }
+.psd-pin{ position:absolute; top:-4px; width:2px; height:20px; background:var(--pb-ink); transform:translateX(-1px); }
+.psd-pin b{ position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:700; color:var(--pb-ink); }
+.psd-pin.up b{ bottom:24px; } .psd-pin.dn b{ top:24px; }
+.psd-pin.be{ background:var(--pb-pos); } .psd-pin.be b{ color:var(--pb-pos); }
+.psd-pin.start b{ transform:none; left:0; }
+.psd-pin.end b{ transform:none; left:auto; right:0; }
+.psd-leg{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--pb-sub); }
+.psd-leg span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+.psd-yr{ margin-top:10px; max-height:236px; overflow:auto; border:1px solid var(--pb-line); border-radius:12px; }
+.psd-yr table{ width:100%; border-collapse:collapse; font-size:13px; }
+.psd-yr th{ position:sticky; top:0; background:var(--pb-line2); font-weight:700; color:var(--pb-sub); text-align:right; padding:7px 10px; }
+.psd-yr td{ text-align:right; padding:6px 10px; border-top:1px solid var(--pb-line2); white-space:nowrap; }
+.psd-yr th:first-child, .psd-yr td:first-child{ text-align:left; }
+.psd-yr tr.wait td:first-child{ color:var(--pb-sub); }
+.psd-yr tr.get td{ font-weight:800; color:var(--pb-pos); background:var(--pb-posL); }
+.pso-r{ display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:2px 10px; margin-bottom:8px; }
+.pso-t{ font-size:13px; font-weight:800; color:var(--pb-sub); }
+.pso-b{ position:relative; height:22px; border-radius:6px; background:var(--pb-line2); overflow:visible; }
+.pso-f{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; }
+.pso-f.goal{ background:var(--pb-slate); } .pso-f.now{ background:var(--pb-negF); }
+.pso-f.plus{ background:var(--pb-posL); } .pso-b .pso-f.plus + .pso-f.now{ background:var(--pb-posF); }
+.pso-goal{ position:absolute; top:-3px; bottom:-3px; width:0; border-left:2px dashed var(--pb-mute); }
+.pso-v{ font-size:15px; font-weight:800; color:var(--pb-ink); white-space:nowrap; } .pso-v small{ font-size:13px; font-weight:600; color:var(--pb-mute); }
+.pso-s{ grid-column:2 / -1; font-size:13px; font-weight:800; color:var(--pb-neg); }
+.pso-k{ font-size:13px; color:var(--pb-mute); margin-top:2px; }
+.psd-hero .card-hd{ display:none; }
+.psd-hb{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; margin-top:6px; }
+.psd-hb .psd-guar{ margin:0; flex:1 1 220px; }
+.psd-in.inl{ display:flex; gap:8px; margin:0; flex:0 0 auto; }
+.psd-in.inl .psd-f{ flex-direction:row; align-items:center; gap:6px; }
+.psd-in.inl .psd-f input{ width:84px; text-align:right; font-weight:700; }
+.psd-in.inl .u-man::after{ content:"만원"; font-size:13px; color:var(--pb-sub); }
+.psd-in.inl .u-yr::after{ content:"년"; font-size:13px; color:var(--pb-sub); }
+.psd-in.inl .u-yr input{ width:64px; }
+.psd-pin.dn.be b{ top:44px; }
+.psd-src{ margin-top:10px; } .psd-note{ font-size:13px; color:var(--pb-sub); line-height:1.7; margin-top:8px; }
+.psd-foot{ font-size:13px; color:var(--pb-mute); line-height:1.7; margin:12px 2px 0; }
+@media screen and (min-width:981px){
+  .psd{ grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; }
+  .psd-hero{ grid-column:1 / -1; }
+  .psd-hero .card-body{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:4px 16px; align-items:center; padding:14px 18px 12px; }
+  .psd-hero .psd-kpi{ margin-top:0; } .psd-hero .psd-none{ grid-column:1 / -1; }
+  .psd-cmp{ grid-column:1 / 8; grid-row:span 2; } .psd-one{ grid-column:8 / 13; } .psd-age{ grid-column:8 / 13; }
+  .psd-yr2{ grid-column:1 / 7; } .psd-now{ grid-column:7 / 13; }
+  .psd-var{ grid-column:1 / 7; } .psd-dth{ grid-column:7 / 13; }
+  .psd-row{ min-height:44px; margin-bottom:2px; padding:4px 10px; }
+  #tab-pension #fstBar .fst-toc{ display:none; }   /* 칸이 다 보이므로 뛰는 알약 줄은 접습니다 — 폰은 그대로 */
+  .psd-big{ font-size:40px; }
+}
+@media screen and (max-width:520px){
+  .psd-kpi{ grid-template-columns:1fr 1fr; } .psd-kpi > div:last-child{ grid-column:1 / -1; }
+  
+  .psd-th, .psd-row{ grid-template-columns:minmax(0,1fr) 80px; } .psd-th span:nth-child(3), .psd-be{ display:none; }
+  .psd-yr th, .psd-yr td{ padding:6px 7px; } .psd-yr th:first-child, .psd-yr td:first-child{ display:none; } .psd-yr tr.get td{ white-space:normal; }
+}
+</style>
+<style id="finToss2" media="not all">
+@media screen and (max-width:980px){
+  .report-topbar{ background:rgba(242,244,246,.96) !important; }
+  .tab-pane{ padding:0 16px 40px; }
+  .fst-say .tz-bub{ font-size:21px; }
+  .card{ border-radius:20px; } .card-hd{ padding:20px 20px 4px; } .card-body{ padding:10px 20px 22px; }
+  .mb .mv{ font-size:24px; }
+  body .top-tab-grid.fst-on{ background:#fff !important; border-radius:20px; padding:4px 6px 8px !important; margin:6px 0 10px !important; }
+  .report-top-head .dkm-btn, .report-top-head .sbm-btn, .report-top-head .tbm-btn{ background:#fff !important; color:var(--pb-ink2) !important; border:0 !important; border-radius:12px; height:44px; box-shadow:none !important; font-weight:700; }
+  .report-top-head .dkm-btn.nc-btn, .report-top-head .sbm-btn{ background:var(--pb-navy) !important; color:#fff !important; }
+  .report-top-head{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch; }
+  .report-top-head > div:first-child{ grid-column:1 / -1; }
+  .report-top-head > button{ width:100%; justify-content:center; margin:0 !important; }
+  .report-top-head > .report-action-row{ grid-column:1 / -1; }
+}
+</style>
+
+<style id="finMenuKeep" media="screen and (max-width:980px)">
+/* ══ 판 X816 — 메뉴는 어느 상황에서도 사라지지 않는다 (사장님 말씀 2026-12-11 「메뉴가 어느 상황이든 사라지지 않도록 만들어」) ══
+   재어 보니 사라지던 자리가 셋이었습니다 —
+     ① 컴퓨터: 목차 위 「📽 내 발표 자료」 다섯 칸이 메뉴를 밀어 내려, 900px 높이에서 열한 칸 중 셋만 화면에 들었다
+     ② 폰: 메뉴가 「📂 카테고리 ▾」 단추 뒤에 접혀 있었다(tbm-shut)
+     ③ 새 계산기 · 쉬운 상담 · 함께 점검 상담 · 한눈에 결과 · 보여 줄 자료 창이 화면 전체를 덮었다
+   그래서 — ① 메뉴 열한 칸을 맨 위로, 내 발표 자료는 STEP 4 밑으로 · 낮은 화면은 두 칸씩(아무 칸도 숨기지 않습니다 — 기둥이 굴러 갑니다)
+            ② 폰은 위에 붙는 가로 띠(굴러도 늘 위) ③ 창은 메뉴 옆에서 열리고(컴퓨터) · 메뉴 띠 밑에서 열린다(폰).
+   인쇄(종이)에는 메뉴를 안 찍습니다 — 화면 이야기입니다. 지키는 자: check-finmenu [6]~[8]. */
+@media screen and (min-width:981px){
+  body .top-tab-grid.fst-on{ display:flex !important; flex-direction:column; }
+  body .top-tab-grid.fst-on > .fst-my{ order:9; margin-top:12px; }
+  body.fin-ov .report-topbar{ left:0 !important; z-index:10200 !important; box-shadow:4px 0 24px rgba(0,0,0,.08) !important; }
+  body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ left:256px !important; }
+}
+@media screen and (min-width:981px){
+  /* ══ 판 X820 — 사장님 말씀 (2026-12-11) 「디자인좀 깔끔하고 모든메뉴과 계속 일괄적으로 보이게 해」 ══
+     화면 크기와 상관없이 <b>모든 칸이 한 모양</b>입니다 — STEP 1~4 · 보여 줄 자료 10장 · 내 발표 자료 모두
+     두 칸씩 · 같은 높이(44px) · 같은 회색 바탕 · 지금 칸은 옅은 파랑. 묶음 머리도 한 모양(작은 파란 「STEP n」 + 굵은 이름).
+     전에는 STEP 1 만 그림 큰 줄 · 보여 줄 자료는 바탕 없는 글자 · 내 발표 자료는 파란 상자 · 낮은 화면만 두 칸이었습니다. */
+  /* 메뉴 기둥을 256 → 296px — 열한 칸 이름이 두 칸씩에서도 안 잘리게(「투자 포트폴리오」 · 「연금 시뮬레이션」) */
+  body .report-topbar{ background:#fff !important; width:var(--fin-menu-w,296px) !important; }
+  body .main{ padding-left:var(--fin-menu-w,296px) !important; }
+  body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ left:var(--fin-menu-w,296px) !important; }
+  body .report-topbar .report-top-head{ padding:18px 14px 10px !important; gap:8px !important; }
+  body .report-topbar .report-kicker{ font-size:12px !important; line-height:1.45 !important; color:var(--pb-mute) !important; }
+  body .report-topbar .report-title{ font-size:19px !important; line-height:1.3 !important; }
+  body .report-topbar .report-top-head > .report-action-row{ gap:0 !important; padding-top:2px !important; }
+  body .report-topbar .report-top-head > .report-action-row > *{ min-height:40px; font-size:13.5px !important; }
+  body .report-topbar .top-tab-grid.fst-on{ padding:0 12px 24px !important; gap:0 !important; }
+  /* 묶음 — 위에 가는 선 하나 · 머리 한 모양 */
+  body .report-topbar .top-tab-grid.fst-on .fst-grp, body .report-topbar .top-tab-grid.fst-on > .fst-my{
+    display:block !important; margin:0 !important; padding:14px 0 12px !important; background:none !important; border:0 !important;
+    border-top:1px solid var(--ft-g100,#F2F4F6) !important; border-radius:0 !important; box-shadow:none !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd{ display:flex !important; flex-direction:row !important; align-items:baseline !important; gap:6px !important;
+    padding:0 2px 8px !important; margin:0 !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd b{ font-size:12px !important; font-weight:800 !important; color:var(--pb-navy) !important; letter-spacing:0 !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd span{ font-size:15px !important; font-weight:800 !important; color:var(--pb-ink) !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd em{ display:none !important; }
+  /* 칸 — 모두 두 칸씩 · 같은 결 */
+  body .report-topbar .top-tab-grid.fst-on .fst-row{ display:grid !important; grid-template-columns:1fr 1fr !important; gap:6px !important; width:auto !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab, body .report-topbar .top-tab-grid.fst-on .fst-act{
+    display:flex !important; align-items:center !important; justify-content:flex-start !important; width:auto !important; min-width:0 !important;
+    min-height:44px !important; height:44px !important; margin:0 !important; padding:0 10px !important; gap:0 !important;
+    border:0 !important; border-radius:12px !important; background:var(--ft-g50,#F7F8FA) !important; box-shadow:none !important;
+    grid-template-columns:none !important; text-align:left !important; transition:background .12s; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab:hover, body .report-topbar .top-tab-grid.fst-on .fst-act:hover{ background:var(--ft-g100,#F2F4F6) !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-ico, body .report-topbar .top-tab-grid.fst-on .fst-act .rt-ico,
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-sub{ display:none !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab .rt-title, body .report-topbar .top-tab-grid.fst-on .fst-act .fst-at{
+    display:block !important; min-width:0; font-size:14px !important; font-weight:600 !important; color:var(--pb-ink2) !important; line-height:1.25 !important;
+    white-space:normal !important; word-break:keep-all !important; overflow:hidden !important; }   /* 긴 이름(일시납·쿠폰 vs 부동산)은 두 줄로 — 자르지 않습니다 */
+  body .report-topbar .top-tab-grid.fst-on .report-tab.on{ background:var(--pb-navyL) !important; }
+  body .report-topbar .top-tab-grid.fst-on .report-tab.on .rt-title{ color:var(--pb-navy) !important; font-weight:800 !important; }
+  /* 보여 줄 자료 · 10장 — 칸 줄 안의 작은 머리(한 줄을 다 씀) */
+  body .report-topbar .top-tab-grid.fst-on .fst-show-k{ display:block !important; grid-column:1 / -1 !important; margin:6px 0 0 !important; padding:4px 2px 0 !important;
+    border:0 !important; font-size:12.5px !important; font-weight:700 !important; color:var(--pb-mute) !important; letter-spacing:0 !important; }
+}
+@media screen and (min-width:981px) and (max-height:880px){
+  /* 낮은 노트북(1366×768 · 1280×720) — 열한 칸이 한 화면에 들게 머리만 줄입니다(칸 모양 · 크기는 그대로) */
+  body .report-topbar .report-top-head{ padding-top:12px !important; gap:6px !important; }
+  body .report-topbar .report-title{ font-size:18px !important; }
+  body .report-topbar .report-top-head > .report-action-row{ flex-direction:row !important; flex-wrap:nowrap !important; gap:4px !important; }
+  body .report-topbar .report-top-head > .report-action-row > *{ flex:1 1 0; min-width:0; min-height:44px; padding:0 4px !important; font-size:12px !important; white-space:nowrap; justify-content:center; text-align:center; }
+  body .report-topbar .top-tab-grid.fst-on .fst-grp, body .report-topbar .top-tab-grid.fst-on > .fst-my{ padding:8px 0 8px !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-hd{ padding-bottom:6px !important; }
+  body .report-topbar .top-tab-grid.fst-on .fst-row{ gap:4px !important; }
+}
+@media screen and (max-width:980px){
+  /* 폰 · 작은 태블릿 — 메뉴는 위에 붙는 가로 띠. 굴려도 늘 위에 있고, 접는 단추는 없습니다 */
+  #tbmBtn{ display:none !important; }
+  body .report-topbar .report-kicker{ font-size:13px !important; }   /* 판 X831 — 토스 옷을 끄자 12px 로 돌아갔습니다 · 폰 13px 바닥(check-read) */
+  body .report-topbar{ display:contents !important; }
+  body .report-topbar .report-top-head{ background:#fff; padding:14px 16px 10px !important; }
+  body .report-topbar .top-tab-grid.fst-on, body.tbm-shut .report-topbar .top-tab-grid.fst-on{ display:flex !important; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:6px;
+    position:sticky; top:0; z-index:9100; overflow-x:auto; overflow-y:hidden; margin:0 !important; padding:8px 12px !important; background:#fff !important;
+    border-bottom:1px solid var(--ft-g100,#F2F4F6) !important; scrollbar-width:none; height:auto !important; }
+  body .report-topbar .top-tab-grid.fst-on::-webkit-scrollbar{ display:none; }
+  /* 띠에도 아무 칸도 숨기지 않습니다 — 보여 줄 자료 10장 · 내 발표 자료(띠 맨 끝)까지 옆으로 밀면 다 있습니다 */
+  body .top-tab-grid.fst-on > .fst-my{ order:9; display:flex !important; flex-direction:row; flex:none; align-items:center; gap:6px; padding:0 !important; margin:0 !important; background:none !important; border-radius:0; }
+  body .top-tab-grid.fst-on .fst-my .fst-hd span{ font-size:13px !important; font-weight:800; color:var(--pb-mute) !important; white-space:nowrap; display:inline !important; }
+  body .top-tab-grid.fst-on .fst-show-k{ display:inline-block !important; flex:none; font-size:13px !important; padding:0 2px 0 8px !important; border:0 !important; white-space:nowrap; }
+  body .top-tab-grid.fst-on .fst-act.fst-trk, body .top-tab-grid.fst-on .fst-my .fst-deck{ grid-template-columns:none !important; }
+  body .top-tab-grid.fst-on .fst-grp{ display:flex !important; flex-direction:row !important; flex:none; align-items:center; gap:6px; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; }
+  body .top-tab-grid.fst-on .fst-hd{ display:flex !important; flex:none; padding:0 2px 0 6px !important; margin:0 !important; }
+  body .top-tab-grid.fst-on .fst-hd span, body .top-tab-grid.fst-on .fst-hd em{ display:none !important; }
+  body .top-tab-grid.fst-on .fst-hd b{ font-size:13px !important; color:var(--pb-mute) !important; white-space:nowrap; }
+  body .top-tab-grid.fst-on .fst-row{ display:flex !important; flex-direction:row !important; flex-wrap:nowrap; gap:6px; width:auto !important; }
+  body .top-tab-grid.fst-on .report-tab, body .top-tab-grid.fst-on .fst-act{ display:flex !important; flex:none; align-items:center; gap:4px; width:auto !important; min-height:44px; height:44px;
+    padding:0 14px !important; margin:0 !important; border-radius:999px !important; background:var(--ft-g100,#F2F4F6) !important; border:0 !important; }
+  body .top-tab-grid.fst-on .report-tab .rt-ico, body .top-tab-grid.fst-on .fst-act .rt-ico, body .top-tab-grid.fst-on .report-tab .rt-sub{ display:none !important; }
+  body .top-tab-grid.fst-on .report-tab .rt-title, body .top-tab-grid.fst-on .fst-act .fst-at{ font-size:14.5px !important; font-weight:700; color:var(--pb-ink2) !important; white-space:nowrap; }
+  body .top-tab-grid.fst-on .report-tab.on{ background:var(--pb-navy) !important; }
+  body .top-tab-grid.fst-on .report-tab.on .rt-title{ color:#fff !important; }
+  /* 창이 열려도 띠는 맨 위에 — 창은 그 밑에서 */
+  body.fin-ov .report-topbar .top-tab-grid.fst-on{ position:fixed !important; left:0; right:0; top:0; z-index:10200 !important; }
+  body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ top:var(--fin-strip-h,62px) !important; }   /* 띠 높이는 finOvPaint 가 재어 둡니다 — 창 머리(닫기)가 띠에 안 가리게 */
+}
+</style>
+<!-- 판 X831 — 12-03 PB 옷(위에 STEP 넷 격자)으로 돌아가도 판 X816 「메뉴가 어느 상황이든 사라지지 않도록」 은 지킵니다.
+     컴퓨터에서 창(새 계산기 · 쉬운 상담 · 함께 점검 · 보여 주기 · 한눈에 결과)이 열리면 STEP 격자를 화면 맨 위에 붙이고
+     창은 그 <b>밑에서</b> 엽니다(높이는 finOvPaint 가 재어 --fin-strip-h 에 둡니다). 머리줄(제목 · 단추)은 창이 있는 동안만 접습니다.
+     지키는 자: check-finmenu [7] -->
+<style id="finMenuKeepPc" media="screen and (min-width:981px)">
+  body.fin-ov .report-topbar{ position:fixed !important; top:0; left:var(--sidebar-w,288px); right:0; z-index:10200 !important; margin:0 !important; }
+  body.fin-ov .report-topbar .report-top-head{ display:none !important; }
+  body.fin-ov > #apexDeckModal, body.fin-ov > .wk-ov{ top:var(--fin-strip-h,180px) !important; left:var(--sidebar-w,288px) !important; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -2550,14 +3071,11 @@ body .guide-hero{ background:linear-gradient(135deg,var(--pb-navy),var(--pb-navy
       <!-- 🧩 쉬운 상담 14장 (판 X703) — 목표 → 퀴즈 넷 → 처방 → 진단서. 사장님 말씀 2026-12-01
            「재무설계 계산기를 단순화 … 퀴즈를 통해 고객 팩트파인딩 … 발표덱도 재구성」 → 「a,b 같이」.
            ★ 여는 자는 apexOpenModal 하나 (5번) · 발표 덱 단추 옆에 선다(폰·컴퓨터 둘 다). -->
-      <!-- 🆕 새 재무설계 계산기 (판 X699) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
+      <!-- 🆕 새 재무설계 계산기 (판 X724) — 사장님 말씀 2026-12-02 「재무설계 계산기 그 창 자체를 다시 만들어줘」.
            목표 → 진단 → 처방 → 실행 네 걸음 한 창(재무설계/계산기.html). 이 계산기의 숫자를 그대로 들고 갑니다(ncUrl · 주소 · 서버 안 거침).
            옛 창은 지우지 않습니다 — 보시고 정하시면 바꿔 끼웁니다. 여는 자는 apexOpenModal 하나(5번) -->
       <button type="button" class="dkm-btn nc-btn" id="ncBtn" onclick="ncOpen()" title="새 재무설계 계산기 — 목표 · 진단 · 처방 · 실행 네 걸음 (이 계산기의 숫자를 그대로 들고 갑니다)">🆕 새 계산기</button>
       <button type="button" class="dkm-btn ez-btn" id="ezBtn" onclick="ezOpen()" title="쉬운 상담 — 목표 · 퀴즈 · 처방 · 진단서 14장 (이 계산기의 칸을 읽고 답을 같은 칸에 적습니다)">🧩 쉬운 상담</button>
-      <!-- 판 X690 — 「발표 덱」 이라 부르지 않고 안의 내용을 메뉴(STEP 4 「보여 줄 자료」)에 풀었습니다. 폰은 메뉴가 접혀 있어(판 X254)
-           그 일곱이 안 보이므로, 폰에서만 같은 일곱을 여는 단추를 둡니다(판 X333 「바로 보이게」). PC 는 메뉴에 펴져 있어 숨깁니다 -->
-      <button type="button" class="dkm-btn dkm-ph" id="dkmBtn" onclick="finShow()" title="보여 줄 자료 — 연금 · 주택자금 · 투자 · 배당주 · 달러 · 교육 · 쿠폰을 오늘 숫자 그대로">📚 보여 줄 자료</button>
     </div>
     <div class="top-tab-grid">
       <button class="report-tab on" onclick="switchTab('dashboard',this)"><div class="rt-ico">📊</div><div class="rt-title">종합 대시보드</div><div class="rt-sub">핵심 요약</div></button>
@@ -2947,15 +3465,19 @@ const colorOf = (pct, ok=80, warn=50) =>
   pct >= ok ? 'var(--grn)' : pct >= warn ? 'var(--org)' : 'var(--red)';
 
 /* SVG 도넛 */
-/* 판 X698 — 사장님 말씀 2026-12-03 「한눈에 안들어오는것들을 테마를 다시 정리해 종합대시보드도 그렇고」.
+/* 판 X726 — 사장님 말씀 2026-12-03 「한눈에 안들어오는것들을 테마를 다시 정리해 종합대시보드도 그렇고」.
    도넛 열두 빛깔(무지개)은 어디가 큰지 한눈에 안 보였습니다. <b>큰 순서로</b> 다섯 칸만 남색 → 금 → 회색 결로 칠하고
    나머지는 「그 밖 N개」 한 칸으로 묶습니다 — 합계는 그대로(빠뜨리지 않음 · 1번). 색 이름은 pb-theme.css 한 곳(5번) */
 var FIN_RAMP=['var(--pb-navy)','var(--pb-navyF)','var(--pb-gold)','var(--pb-slate)','var(--pb-unkF)','var(--pb-line)'];
-/* 판 X698 — 인쇄용으로 새 창을 열 때 <style> 만 옮겨 가서 pb-theme.css(<link>)의 색 이름이 비었습니다(남색 머리가 흰 바탕에 흰 글씨).
+/* 판 X726 — 인쇄용으로 새 창을 열 때 <style> 만 옮겨 가서 pb-theme.css(<link>)의 색 이름이 비었습니다(남색 머리가 흰 바탕에 흰 글씨).
    지금 이 창이 읽은 --pb-* 값을 그대로 :root 한 줄로 만들어 같이 싣습니다 — 값은 여전히 pb-theme.css 한 곳에서 옵니다(5번) */
 function finPbRoot(){
-  try{ var cs=getComputedStyle(document.documentElement), t='';
-    for(var i=0;i<cs.length;i++){ var k=cs[i]; if(k.indexOf('--pb-')===0) t+=k+':'+cs.getPropertyValue(k).trim()+';'; }
+  try{ var cs=getComputedStyle(document.documentElement), t='', seen={};
+    for(var i=0;i<cs.length;i++){ var k=cs[i]; if(k.indexOf('--pb-')===0){ seen[k]=1; t+=k+':'+cs.getPropertyValue(k).trim()+';'; } }
+    /* ⚠ 조금 옛 크롬(CI 의 Playwright 1.49 · 오래된 폰 브라우저)은 위 돌기에 사용자 변수를 안 내줍니다 — 그러면 인쇄 창 색이 빈 값.
+       이름으로 직접 묻습니다. 이름 목록을 베껴 두지 않고 뿌리 × 꼬리로 짜서 묻고, 없는 이름은 빈 값이라 건너뜁니다(5번) */
+    ['ivory','card','ink','ink2','sub','mute','line','line2','slate','navy','gold','pos','warn','neg','unk'].forEach(function(r){
+      ['','2','F','L','T'].forEach(function(x){ var k='--pb-'+r+x, v; if(seen[k]) return; v=cs.getPropertyValue(k).trim(); if(v){ seen[k]=1; t+=k+':'+v+';'; } }); });
     return t?'\n:root{'+t+'}\n':'';
   }catch(e){ return ''; }
 }
@@ -3095,7 +3617,7 @@ function tbmNow(){
   return on?(on.textContent||'').trim():'';
 }
 function tbmPaint(){
-  var shut=sbmPhone()&&tbmShut();
+  var shut=false;   /* 판 X816 — 사장님 말씀 2026-12-11 「메뉴가 어느 상황이든 사라지지 않도록 만들어」. 폰에서도 접지 않습니다 — 위 띠(가로 칸)로 늘 섭니다 */
   document.body.classList.toggle('tbm-shut',shut);
   var b=document.getElementById('tbmBtn');
   if(b){
@@ -3184,10 +3706,7 @@ var FIN_STEPS=[
   {n:4,k:'실행',t:'정리하고 전달',tabs:[
     {key:'total',s:'오늘 상담을 한 장으로 정리하고 고객 365일에 저장',
       say:function(d){ return d.income>0 ? '재무 점수 <b>'+Math.round(d.score)+'</b> / 100 — 「오늘 정하실 것」 부터 위에서 아래로 읽어 드리면 됩니다' : ''; }},
-    {key:'guide',s:'상담 순서와 계약 전환 화법'}],
-    /* 판 X690 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 「▶️ 발표 덱」 한 칸 대신
-       그 안의 재무 트랙 일곱을 메뉴에 그대로 세웁니다. 목록은 APEX_TRACKS 한 곳(재무 묶음) — 여기 다시 적지 않습니다 */
-    show:{t:'보여 줄 자료 · 10장'}}
+    {key:'guide',s:'상담 순서와 계약 전환 화법'}]}
 ];
 /* 칸이 비었나 — 비면 「모름」 입니다. finNum 은 빈 칸을 0 으로 돌려주므로 따로 묻습니다 (1번) */
 function finKn(id){ var e=document.getElementById(id); return !!e && String(e.value).trim()!==''; }
@@ -3230,7 +3749,6 @@ function finStepsBuild(){
         var ic=B[i].querySelector('.rt-ico'), im=finIco3d(FIN_ICON3D.tab[t.key]); if(ic&&im) ic.innerHTML=im;   /* 판 X670 — 이모지 → 3D */
         row.appendChild(B[i]); break; } }
     });
-    if(s.show) finShowRow(row,s.show);
     frag.appendChild(grp);
   });
   var rest=B.filter(function(b,i){ return !used[i]; });
@@ -3243,6 +3761,10 @@ function finStepsBuild(){
   }
   g.innerHTML=''; g.appendChild(frag); g.classList.add('fst-on');
 }
+/* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」.
+   계산기 메뉴에 섰던 「📽 내 발표 자료」(트랙 덱) · 「보여 줄 자료 · 10장」 은 <b>본체 앱</b>의 「재무&보장 상담자료」 화면으로 옮겼습니다.
+   본체는 이 계산기를 열고 apexFinDeck(트랙) · apexFinShow(10장) 두 쪽지로 엽니다 — 여는 자는 여기 apexPresent · finShow 그대로입니다(5번).
+   지키는 자: check-findeckout */
 /* 3D 아이콘 표 — 메뉴 칸 · 문 · 보여 줄 자료가 이 한 곳을 읽습니다(판 X670 · 5번). 그림은 apex_report_icons.js 한 곳 */
 var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'target',invest:'chart',factcheck:'check',realestate:'house',
     edufund:'cap',inherit:'hall',guide:'speech',total:'memo'},
@@ -3251,21 +3773,9 @@ var FIN_ICON3D={ tab:{dashboard:'bars',cashflow:'money',pension:'bank',consult:'
 function finIco3d(k,cls){ var I=window.APEX_REPORT_ICONS; return (I&&I[k])?'<img class="'+(cls||'ico3d')+'" src="'+I[k]+'" alt="" aria-hidden="true">':''; }
 /* 캐릭터 — 설계사 쪽 안내(guide). 그림이 없으면(파일이 안 실림) 비워 두고 글만 섭니다 */
 function finChar(k){ return finIco3d(k||'guide','tz-char'); }
-/* 보여 줄 자료 — 판 X690 에서 트랙 일곱을 메뉴 칸으로 풀었고, 판 X673(사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고
+/* 보여 줄 자료 — 판 X723 에서 트랙 일곱을 메뉴 칸으로 풀었고, 판 X673(사장님 말씀 「발표덱이 너무 허접해, 내용도 너무 흩어져있고
    10장 이내로 만들어」)부터는 <b>재무설계 10장 한 편</b>의 바로 가기입니다. 이름 · 장 번호 · 그림은 APEX_FP.chapters() 한 곳 */
-function finShowList(){ return window.APEX_FP ? window.APEX_FP.chapters() : []; }   /* 밖(apex-fp10.js)에서 오는 이름 — window 로 부릅니다(check-twins) */
-function finShowRow(row,sh){
-  var L=finShowList(); if(!L.length) return;
-  var h=document.createElement('span'); h.className='fst-show-k'; h.textContent=sh.t; row.appendChild(h);
-  L.forEach(function(x){
-    var b=document.createElement('button'); b.type='button'; b.className='fst-act fst-trk'; b.setAttribute('data-i',x.i);
-    b.title='재무설계 10장 — '+(x.i+1)+'장 '+x.m+'부터';
-    b.innerHTML='<span class="rt-ico">'+(finIco3d(x.i3)||'▶')+'</span><span class="fst-at">'+x.m+'</span>';
-    b.onclick=function(){ finShow(x.i); };
-    row.appendChild(b);
-  });
-}
-/* 판 X687 — 사장님 말씀 「발표 덱도 다 풀어서 다시 만들어줘」. 보여 줄 자료는 이제 따로 덱(상담덱)이 아니라
+/* 판 X732 — 사장님 말씀 「발표 덱도 다 풀어서 다시 만들어줘」. 보여 줄 자료는 이제 따로 덱(상담덱)이 아니라
    새 계산기 창 안의 같은 카드를 「보여 주기」 로 엽니다(그 장에서 · 이 계산기 숫자 그대로 · ncUrl 한 곳) */
 function finShow(i){ apexOpenModal(ncUrl()+(ncUrl().indexOf('?')<0?'?':'&')+'show='+(i>0?i:0)); }
 /* 보고서마다 맨 위에 「지금 몇 단계 · 다음」 띠 */
@@ -4055,7 +4565,7 @@ function render() {
   if ($('cf-stack')) {
     const total = essential+choice+saving+Math.max(surplus,0);
     const segs = [
-      {label:'필수지출',val:essential,color:'var(--pb-navy)'},   /* 판 X698 — 빨강은 「나쁨」 으로 읽혀 남색 · 금 결로(색 이름은 pb-theme.css) */
+      {label:'필수지출',val:essential,color:'var(--pb-navy)'},   /* 판 X726 — 빨강은 「나쁨」 으로 읽혀 남색 · 금 결로(색 이름은 pb-theme.css) */
       {label:'선택지출',val:choice,color:'var(--pb-navyF)'},
       {label:'저축·투자',val:saving,color:'var(--pb-pos)'},
       ...(surplus>0?[{label:'잉여금',val:surplus,color:'var(--pb-sub)'}]:[]),
@@ -6513,7 +7023,7 @@ function trGrade(c){
   return {items:g,score:score};
 }
 function trRow(g){
-  var c=g.ok>0?'var(--pb-pos)':(g.ok<0?'var(--pb-neg)':'var(--pb-warn)');   /* 판 X698 — 색 이름은 pb-theme.css */
+  var c=g.ok>0?'var(--pb-pos)':(g.ok<0?'var(--pb-neg)':'var(--pb-warn)');   /* 판 X726 — 색 이름은 pb-theme.css */
   var bg=g.ok>0?'var(--pb-posL)':(g.ok<0?'var(--pb-negL)':'var(--pb-warnL)');
   var bd='var(--pb-line)';
   var ic=g.ok>0?'✓':(g.ok<0?'!':'~');
@@ -6986,7 +7496,7 @@ function renderInsurancePage(info, funds, strategyByRisk, overviewId, strategyId
   // 성향별 전략
   if ($(strategyId)) {
     const allocTotal = strategy.alloc.reduce((a,b)=>a+b.p,0);
-    const colors = ['var(--pb-navy)','var(--pb-navyF)','var(--pb-goldT)','var(--pb-pos)','var(--pb-navy2)','var(--pb-sub)','var(--pb-warn)'];   /* 판 X698 — 흰 글자가 읽히는 짙은 결만 */
+    const colors = ['var(--pb-navy)','var(--pb-navyF)','var(--pb-goldT)','var(--pb-pos)','var(--pb-navy2)','var(--pb-sub)','var(--pb-warn)'];   /* 판 X726 — 흰 글자가 읽히는 짙은 결만 */
     $(strategyId).innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
         <span style="background:${riskColor};color:white;font-size:var(--t6,13px);font-weight:700;padding:3px 10px;border-radius:99px">${risk}</span>
@@ -8079,7 +8589,7 @@ function pickFinalLineup(risk){
 function collectPrintStyles(){
   var css = '';
   document.querySelectorAll('style').forEach(function(st){ css += st.innerHTML + '\n'; });
-  css += finPbRoot();   /* 판 X698 — 따로 여는 인쇄 창은 <style> 만 옮기므로 pb-theme.css 색 이름을 같이 싣습니다 */
+  css += finPbRoot();   /* 판 X726 — 따로 여는 인쇄 창은 <style> 만 옮기므로 pb-theme.css 색 이름을 같이 싣습니다 */
   css += `
     @page { size: A4 portrait; margin: 8mm; }
     html,body{background:#fff!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;overflow:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-family:var(--font,'Pretendard',sans-serif)!important;}
@@ -8421,7 +8931,7 @@ window.addEventListener('DOMContentLoaded', function(){
     // 기존 페이지의 모든 style 블록을 모은다
     var styles = '';
     document.querySelectorAll('style').forEach(function(s){ styles += s.textContent + '\n'; });
-    styles += finPbRoot();   /* 판 X698 — pb-theme.css 는 <link> 라 안 옮겨집니다 */
+    styles += finPbRoot();   /* 판 X726 — pb-theme.css 는 <link> 라 안 옮겨집니다 */
 
     // 인쇄 전용 보강
     var print = ''
@@ -9915,6 +10425,8 @@ window.addEventListener('message',function(e){
      사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로」.
      ★ <b>여는 자는 apexPresent 하나</b>입니다 — 주소를 여기서 또 만들지
        않습니다 (5번). 모르는 트랙이면 <b>안 엽니다</b> (1번). */
+  /* 판 X831 — 본체 「재무&보장 상담자료」 에서 「재무설계 10장」 을 누르면 이 쪽지가 옵니다(계산기 메뉴에서는 뺐습니다) */
+  if(d.type==='apexFinShow'){ var si=parseInt(d.i,10); finShow(si>0?si:0); return; }
   if(d.type==='apexFinDeck'){
     var tk=String(d.track||'');
     if(tk && APEX_TRACK_NAME[tk] && typeof apexPresent==='function'){ apexPresent(tk); }
@@ -10429,7 +10941,7 @@ function apexPresent(track, presentMode){
    닫으면 이 계산기가 그 답으로 다시 셉니다(적을 때 input 을 울립니다). */
 var EZ_URL='재무설계/쉬운계산기_목업.html';
 function ezOpen(){ apexOpenModal(EZ_URL); }
-/* 🆕 상담 덱 (판 X688) — 이 계산기의 숫자를 주소로 넘깁니다. 빈 칸은 안 넘깁니다(덱이 「칸을 채우면」 이라고 말합니다 · 1번).
+/* 🆕 상담 덱 (판 X722) — 이 계산기의 숫자를 주소로 넘깁니다. 빈 칸은 안 넘깁니다(덱이 「칸을 채우면」 이라고 말합니다 · 1번).
    소득 · 생활비는 계산기의 셈(finCore) 그대로 — 쉬운 상담이 읽는 것과 같은 정의입니다 */
 var EZ_DECK='재무설계/상담덱.html';
 function ezDeckUrl(){
@@ -10447,7 +10959,7 @@ function ezDeckUrl(){
   q.push('grp='+encodeURIComponent('재무'));
   return EZ_DECK+(q.length?'?'+q.join('&'):'');
 }
-/* 🆕 새 계산기 (판 X699) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
+/* 🆕 새 계산기 (판 X724) — 덱에 넘기는 것과 같은 숫자(ezDeckUrl 한 곳)를 새 창 주소로 바꿔 답니다. 두 벌로 모으지 않습니다(5번) */
 var NC_URL='재무설계/계산기.html';
 function ncUrl(){ var u=ezDeckUrl(), i=u.indexOf('?'); var q=(i<0?'':u.slice(i+1)).split('&').filter(function(x){ return x&&!/^grp=/.test(x); }); return NC_URL+(q.length?'?'+q.join('&'):''); }
 function ncOpen(){ apexOpenModal(ncUrl());
@@ -10583,7 +11095,7 @@ function apexPickTrack(){
     return;
   }
   var h='<div class="tk-h">어느 트랙으로 발표할까요</div>'+
-    /* 판 X688 — 새 상담 덱(일곱 트랙 × 다섯 장)을 맨 위에. 아래 옛 트랙 다섯은 그대로 둡니다(길은 안 지운다 · 6번) */
+    /* 판 X722 — 새 상담 덱(일곱 트랙 × 다섯 장)을 맨 위에. 아래 옛 트랙 다섯은 그대로 둡니다(길은 안 지운다 · 6번) */
     '<button type="button" class="tk tk-new" data-new="1"><span class="n">🆕 상담 덱 — 일곱 트랙</span>'+
     '<span class="w">연금 · 주택자금 · 투자 · 배당주 · 달러 · 교육 · 쿠폰 — 질문 · 현실 · 원리 · 고객님 숫자 · 해답 다섯 장</span></button>'+
     '<label class="tk-inf">발표 물가상승률 <input id="apexInf" type="number" step="0.1" min="0" max="15" value="'+apexInf()+'"> %</label>';
@@ -11150,50 +11662,29 @@ function psOneHtml(name,target,now,plus,gap,rage,years){
       '왼쪽 <b>은퇴 후 목표 생활비</b>를 넣으시면 여기에 '+
       '<b>목표 · 지금 · 함께라면</b> 세 막대가 한 장으로 섭니다. '+
       '지금은 목표가 비어 있어 <b>아무 숫자도 만들지 않습니다.</b></div>';
+  /* 판 X752 — 그림(SVG 720×232)을 칸 폭에 맞춰 줄이면 글씨가 5px 로 찍혔습니다(대시보드 오른쪽 칸 330px).
+     막대를 글과 같은 줄의 칸으로 그려 어느 폭에서도 글씨가 13px 아래로 안 내려갑니다. 목표선은 점선으로 그대로 */
   var after=now+plus, top=Math.max(target,after)*1.02||1;
-  var W=720,H=232,L=92,R=118,T=22,BH=34,GAP=22;
-  var iw=W-L-R;
-  var w=function(v){ return Math.max(0,Math.min(iw,iw*(v/top))); };
-  var rows=[
-    {t:'목표',      v:target, c:'var(--pb-slate)', fill:target, sub:'이만큼 있어야 지금처럼 사십니다'},
-    {t:'지금 이대로', v:now,    c:'var(--pb-negF)', fill:now,    sub:'국민연금 · 퇴직연금 · 기존 연금'},
-    {t:'함께라면',   v:after,  c:'var(--pb-posF)', fill:now,    sub:'위에 이 설계를 더하면'}
-  ];
-  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
-    '은퇴 후 매달 필요한 돈과 지금 준비된 돈, 이 설계를 더했을 때를 나란히 놓은 막대 그림">';
-  for(var i=0;i<rows.length;i++){
-    var y=T+i*(BH+GAP), r=rows[i];
-    g+='<text x="'+(L-10)+'" y="'+(y+BH/2+1)+'" font-size="12" font-weight="800" fill="#4E5968" text-anchor="end">'+r.t+'</text>';
-    g+='<rect x="'+L+'" y="'+y+'" width="'+iw+'" height="'+BH+'" rx="7" fill="#F2F4F6"/>';
-    if(i===2&&plus>0){
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(after).toFixed(1)+'" height="'+BH+'" rx="7" fill="#0F9D58" opacity=".28"/>';
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(now).toFixed(1)+'" height="'+BH+'" rx="7" fill="#0F9D58"/>';
-    }else{
-      g+='<rect x="'+L+'" y="'+y+'" width="'+w(r.fill).toFixed(1)+'" height="'+BH+'" rx="7" fill="'+r.c+'"/>';
-    }
-    /* 목표선 — 어디까지 가야 하는지 */
-    if(i>0)g+='<line x1="'+(L+w(target)).toFixed(1)+'" y1="'+(y-4)+'" x2="'+(L+w(target)).toFixed(1)+'" y2="'+(y+BH+4)+
-      '" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>';
-    g+='<text x="'+(W-R+10)+'" y="'+(y+BH/2-2)+'" font-size="13" font-weight="800" fill="#191F28">'+psWon(r.v)+'</text>'+
-       '<text x="'+(W-R+10)+'" y="'+(y+BH/2+13)+'" font-size="9.5" fill="#8B95A1">/ 월</text>';
-  }
-  /* 비는 자리 표시 */
-  if(gap>0){
-    var yb=T+(BH+GAP)+BH+5;
-    g+='<text x="'+(L+w(now)+6).toFixed(1)+'" y="'+(yb+11)+'" font-size="10.5" font-weight="800" fill="#F04452">'+
-      '← 여기가 빕니다 '+psWon(gap)+'</text>';
-  }
-  g+='<text x="'+L+'" y="'+(H-6)+'" font-size="10" fill="#8B95A1">'+
-    rage+'세부터 '+years+'년 기준 · 물가상승률은 넣지 않았습니다</text>';
-  g+='</svg>';
+  var pc=function(v){ return Math.max(0,Math.min(100,v/top*100)).toFixed(1); };
+  var bar=function(t,v,cls,inner,sub){
+    return '<div class="pso-r"><span class="pso-t">'+t+'</span><span class="pso-b">'+
+      '<i class="pso-f '+cls+'" style="width:'+pc(v)+'%"></i>'+(inner||'')+
+      '<i class="pso-goal" style="left:'+pc(target)+'%"></i></span><b class="pso-v">'+psWon(v)+'<small> / 월</small></b>'+
+      (sub?'<span class="pso-s">'+sub+'</span>':'')+'</div>';
+  };
+  var g='<div class="pso" role="img" aria-label="은퇴 후 매달 필요한 돈과 지금 준비된 돈, 이 설계를 더했을 때를 나란히 놓은 막대 그림">'+
+    bar('목표',target,'goal')+
+    bar('지금 이대로',now,'now','',gap>0?'← 여기가 빕니다 '+psWon(gap):'')+
+    bar('함께라면',after,'plus','<i class="pso-f now" style="width:'+pc(now)+'%"></i>')+
+    '<div class="pso-k">'+rage+'세부터 '+years+'년 기준 · 물가상승률은 넣지 않았습니다</div></div>';
   var line;
   if(gap<=0) line='<b>이미 목표를 넘기셨습니다.</b> 남는 힘은 자녀·상속 쪽으로 돌려 보셔도 됩니다.';
-  else if(plus<=0) line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 빕니다. 아래에서 <b>월 납입액</b>을 넣어 보시면 '+
+  else if(plus<=0) line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 빕니다. 「상품 비교」 칸에 <b>월 납입액</b>을 넣어 보시면 '+
     '얼마가 메워지는지 이 그림이 바로 바뀝니다.';
   else if(plus>=gap) line='매달 비던 <b>'+psWon(gap)+'</b>이 이 설계로 <b style="color:var(--pb-pos)">전부 메워집니다.</b>';
   else line='매달 <b style="color:var(--pb-neg)">'+psWon(gap)+'</b>이 비는데, 이 설계로 <b style="color:var(--pb-pos)">'+psWon(plus)+
     '</b>이 메워집니다. 남는 <b>'+psWon(gap-plus)+'</b>은 납입액을 올리거나 다른 재원과 함께 봅니다.';
-  return g+'<div style="margin-top:12px;background:var(--pb-line2);border-radius:12px;padding:13px 15px;'+
+  return g+'<div style="margin-top:10px;background:var(--pb-line2);border-radius:12px;padding:11px 14px;'+
     'font-size:var(--t6,13px);line-height:1.85;color:var(--ink-2)">'+name+'님, '+line+'</div>';
 }
 /* ══ 🤖 <b>자비스가 셈한 연금을 그대로 받는다</b> (판 X278) ══════════════════════
@@ -11253,12 +11744,15 @@ function renderPensionSim(){
 
   /* STEP 3 */
   var pay=Math.round(PSIM.pay)||10, prem=PSIM.prem||0;
-  var list=PENSION.eligible(age,rage,pay); if(!list.length) list=PENSION.products;
+  var list=PENSION.eligible(age,rage,pay,sex), noPen=!list.length; if(noPen) list=PENSION.products;
   var p=null; for(var i=0;i<list.length;i++) if(list[i].id===PSIM.pid) p=list[i];
   if(!p){ p=list[0]; PSIM.pid=p.id; }
 
   var inp={age:age,sex:sex,start:rage,pay:pay,monthly:prem*10000};
   var r=null; try{ r=PENSION.calc(p,inp); }catch(e){ r=null; }
+  /* 숫자를 못 내는 조합이면 r 을 비운다 — 전에는 가입 가능한 상품이 없으면 상품 전체로 되돌아가
+     「받는 연금 0원 / 월」 · 「달라지는 것 +0원」 을 찍었다(1번: 모름 ≠ 0). 왜 안 되는지는 상품마다 적는다. */
+  if(noPen || (r && !(r.yearly>0))) r=null;   /* 까닭은 「상품 비교」 칸이 상품마다 적습니다 */
   var addM=r? r.yearly/12/10000 : 0;
   var omega=p.omega||100, years=Math.max(0,omega-rage), paidTot=prem*12*pay;
 
@@ -11280,14 +11774,7 @@ function renderPensionSim(){
     gPost=PENSION.deathAfter(r)/10000;
   }catch(e){} }
 
-  var opt=list.map(function(x){ return '<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+
-      x.co+' · '+x.name+' ('+x.type+')</option>'; }).join('');
 
-  function card(tag,title,body,desc,fold){
-    return '<div class="card'+finFold(fold)+'" style="margin-bottom:12px"><div class="card-hd"><div class="card-tag">'+tag+'</div>'+
-      '<div class="card-title">'+title+finHint(fold)+'</div>'+(desc?'<div class="card-desc">'+desc+'</div>':'')+
-      '</div><div class="card-body">'+body+'</div></div>';
-  }
   function row(l,v,note,strong){
     return '<div class="cmp-row"><div><span class="cmp-lbl"'+(strong?' style="font-weight:800"':'')+'>'+l+'</span>'+
       (note?'<span style="display:block;font-size:var(--t6,13px);color:var(--ink-5);margin-top:2px">'+note+'</span>':'')+
@@ -11301,7 +11788,7 @@ function renderPensionSim(){
   }
   function num(id,label,val,step,hint){
     return '<div style="min-width:0"><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+label+'</label>'+
-      '<input type="number" inputmode="decimal" value="'+val+'" step="'+(step||1)+'" oninput="psSet(\''+id+'\',this.value)" '+
+      '<input type="number" inputmode="decimal" value="'+val+'" step="'+(step||1)+'" onchange="psSet(\''+id+'\',this.value)" '+
       'style="width:100%;box-sizing:border-box;border:1px solid var(--pb-line);border-radius:8px;padding:9px 10px;font-size:var(--t3,17px);font-family:inherit">'+
       (hint?'<div style="font-size:var(--t6,13px);color:var(--ink-5);margin-top:3px">'+hint+'</div>':'')+'</div>';
   }
@@ -11334,23 +11821,9 @@ function renderPensionSim(){
       '※ 물가상승률 '+inf.toFixed(1)+'%를 반영하면 '+yrsTo+'년 뒤 같은 생활 수준은 <b>'+psWon(futureTarget)+' / 월</b>입니다 '+
       '&mdash; <b>참고용이며 위 계산에는 넣지 않았습니다.</b></div>';
 
-  var s3='<div class="sub-card"><div style="'+GRID+'">'+
-      '<div style="grid-column:1/-1;min-width:0"><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+
-        '상품 &mdash; '+age+'세 · '+sex+' · '+rage+'세 개시 · '+pay+'년납으로 <b>가입 가능한 것만</b> ('+list.length+'개)</label>'+
-        '<select onchange="psSet(\'pid\',this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--pb-line);border-radius:8px;padding:9px 10px;font-size:var(--t3,17px);font-family:inherit">'+opt+'</select></div>'+
-      num('prem','월 납입액(만원)',prem,1)+
-      num('pay','납입기간(년)',pay,1)+
-      num('premX','사망보장 배수',PSIM.premX,10,'메트라이프 동행 사망보장형 = 200')+
-    '</div><div style="font-size:var(--t6,13px);color:var(--ink-5);line-height:1.65;margin-top:8px"><b>'+(p.guar||'')+'</b></div></div>'+
-    (r ? '<div style="margin-top:12px">'+
-        row('내는 돈', psWon(paidTot), '월 '+prem+'만원 × '+pay+'년')+
-        row('받는 연금 — 최저보증', psWon(addM)+' / 월', psWon(r.yearly/10000)+' / 년 · '+rage+'세부터 평생')+
-        row('평생 받는 돈', psWon(addM*12*years), rage+'세 ~ '+omega+'세 · '+years+'년', true)+
-      '</div>' : '<div style="margin-top:12px;font-size:var(--t6,13px);color:var(--pb-neg)">이 조건으로는 계산되지 않습니다 — 나이·납입기간을 조정해 보십시오.</div>');
-
+  var sVar='';
   if(r && isVar){
-    s3+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">'+
-      '<div style="font-size:var(--t6,13px);font-weight:800;margin-bottom:8px">변액 &mdash; 펀드가 이만큼 났다면</div>'+
+    sVar='<div>'+
       '<div style="'+GRID+'">'+num('ret','가정 수익률(%)',PSIM.ret,0.5)+
         num('cPrem','선취 사업비(%)',PSIM.cPrem,0.5)+num('cFund','펀드 보수(%)',PSIM.cFund,0.1)+'</div>'+
       '<div style="margin-top:10px">'+
@@ -11367,49 +11840,115 @@ function renderPensionSim(){
         '원금 손실이 날 수 있고 사업비·보수는 상품마다 다릅니다. 상품설명서로 확인하십시오.</div></div>';
   }
 
-  if(r){
-    s3+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">'+
-      '<div style="font-size:var(--t6,13px);font-weight:800;margin-bottom:8px">사망보장금 &mdash; 일찍 떠나도 남습니다</div>'+
-      row('연금개시 전 사망', psWon(gPre), (p.dth&&p.dth.preLabel?p.dth.preLabel:'')+
-          (PSIM.premX>0?' · 월납 ×'+PSIM.premX+'배와 비교해 큰 쪽':''))+
-      row('연금개시 후 사망', psWon(gPost), (p.dth&&p.dth.postLabel?p.dth.postLabel:''))+
-      '<div style="margin-top:10px;font-size:var(--t6,13px);color:var(--ink-3);line-height:1.75">'+
-        '오래 사시면 <b>연금</b>으로, 일찍 떠나시면 <b>유가족의 목돈</b>으로 나갑니다. '+
-        '이 금액은 <b>상속세 납부재원</b>이 되므로 🏛️ 상속·증여 탭에 그대로 넣어 쓰십시오.</div></div>';
+
+  var lifeNow=now*12*years, lifeAfter=(now+payM)*12*years;
+  var s0='';
+  if(r){ try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; } }
+  else s0='<div class="ps-nopen" style="font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납으로는 '+
+    '<b>가입할 수 있는 연금 상품이 없어</b> 「함께라면」 막대를 세우지 않습니다. 옆 「상품 비교」 에 상품마다 안 되는 까닭이 있습니다.</div>';
+  /* ═══ 한 화면 대시보드 (판 X752 · 사장님 말씀 2026-12-05 「디자인을 재수정해보자」 → 「A. 한 화면 대시보드」) ═══
+     컴퓨터에서 내리지 않고 —  [받는 돈 · 고르기] [상품 비교]  /  [목표 · 지금 · 함께라면] [나이로 보면]
+     그 아래  [지금 준비된 것 · 비는 돈]  [변액 가정]  [사망보장].  폰은 이 차례 그대로 한 줄입니다.
+     ★ 숫자는 전부 위에서 센 그대로입니다(엔진 한 곳 · 5번). 그리는 자리만 바꿨습니다.
+     ★ 접이(STEP 1~4 「눌러서 펴기」)를 없앴습니다 — 고객 앞에서 펴 가며 찾던 자리입니다. */
+  function tile(cls,tag,title,body,desc){
+    return '<div class="card psd-c '+cls+'"><div class="card-hd"><div class="card-tag">'+tag+'</div>'+
+      '<div class="card-title">'+title+'</div>'+(desc?'<div class="card-desc">'+desc+'</div>':'')+
+      '</div><div class="card-body">'+body+'</div></div>';
+  }
+  /* 원금 회수 — 엑셀 「원금 회복시점」 그대로 개월(엔진 breakEvenM). 나이는 개시 나이에 다 채운 해만 더합니다 */
+  function ym(m){ return m>0 ? Math.floor(m/12)+'년'+(m%12?' '+(m%12)+'개월':'') : '—'; }
+  function ymAge(m){ return m>0 ? (rage+Math.floor(m/12))+'세'+(m%12?' '+(m%12)+'개월':'') : '—'; }
+  function field(k,label,val,cls){
+    return '<label class="psd-f'+(cls?' '+cls:'')+'"><span>'+label+'</span>'+
+      '<input type="number" inputmode="decimal" value="'+val+'" onchange="psSet(\''+k+'\',this.value)"></label>';
   }
 
-  var cover=gap>0? Math.min(100,payM/gap*100):100;
-  var lifeNow=now*12*years, lifeAfter=(now+payM)*12*years;
-  var s4='<div style="display:flex;gap:10px;flex-wrap:wrap">'+
-      big(psWon(now)+' / 월','var(--pb-line2)','지금 이대로')+
-      big(psWon(now+payM)+' / 월','var(--pb-posL)','우리와 함께라면')+
-      big('+'+psWon(payM)+' / 월','var(--pb-navyL)','달라지는 것', (isVar&&varM>addM)?'변액 가정 기준':'최저보증 기준')+'</div>'+
-    '<div style="margin-top:12px">'+
-      row('평생 받는 돈 — 지금 이대로', psWon(lifeNow))+
-      row('평생 받는 돈 — 우리와 함께', psWon(lifeAfter))+
-      row('차이', '+'+psWon(lifeAfter-lifeNow), rage+'세부터 '+years+'년 · 내는 돈 '+psWon(paidTot), true)+
-      (gPre>0? row('여기에 더해 · 사망보장금', psWon(Math.max(gPre,gPost)), '연금과 별개로 유가족에게'):'')+'</div>'+
-    (gap>0
-      ? '<div style="margin-top:12px;background:'+(cover>=100?'var(--pb-posL)':'var(--pb-warnL)')+';border:1px solid '+(cover>=100?'var(--pb-posL)':'var(--pb-warnL)')+
-        ';border-radius:11px;padding:13px 15px;font-size:var(--t6,13px);color:'+(cover>=100?'var(--pb-pos)':'var(--pb-warn)')+';line-height:1.8">'+
-        (cover>=100? '✅ 매달 비던 <b>'+psWon(gap)+'</b>이 <b>전부 메워집니다.</b>'
-          : '이 설계로 부족액의 <b>'+cover.toFixed(0)+'%</b>가 메워집니다. 남는 <b>'+psWon(Math.max(0,gap-payM))+
-            '</b>은 납입액을 올리거나 다른 재원과 함께 봐야 합니다.')+'</div>' : '')+
-    '<div style="margin-top:10px;font-size:var(--t6,13px);color:var(--ink-5);line-height:1.7">'+
-      '※ 최저보증 금액 기준입니다. 물가상승률은 반영하지 않았습니다. '+
-      '국민연금·퇴직연금은 사이드바 입력값을 그대로 씁니다. 실제 계약은 상품설명서·약관으로 확인하십시오.</div>';
+  /* ① 받는 돈 — 맨 큰 숫자 하나 · 그 밑에 셋 · 고르는 칸 */
+  var hero = (r
+    ? '<div class="psd-h1"><div class="psd-k">'+name+'님 · '+p.co+' '+p.name+'<br>'+rage+'세부터 평생 매달</div>'+
+      '<div class="psd-big">'+psWon(addM)+'<small> / 월</small></div>'+
+      '<div class="psd-sub">받는 연금 — 최저보증 · '+psWon(r.yearly/10000)+' / 년'+
+        (isVar&&varM>addM?' · 펀드가 연 '+PSIM.ret.toFixed(1)+'% 라면 <b>'+psWon(varM)+'</b> (가정)':'')+'</div></div>'+
+      '<div class="psd-kpi">'+
+        '<div><span>원금 회수</span><b>'+ym(r.breakEvenM)+'</b><i>'+ymAge(r.breakEvenM)+'</i></div>'+
+        '<div><span>내는 돈</span><b>'+psWon(paidTot)+'</b><i>월 '+prem+'만원 × '+pay+'년</i></div>'+
+        '<div><span>'+omega+'세까지</span><b>'+psWon(addM*12*years)+'</b><i>'+years+'년 · 낸 돈의 '+(paidTot>0?(addM*12*years/paidTot).toFixed(1)+'배':'—')+'</i></div>'+
+      '</div>'
+    : '<div class="ps-nopen psd-none">'+(noPen?'이 조건(<b>'+age+'세 가입 · '+rage+'세 개시 · '+pay+'년납</b>)으로 가입할 수 있는 상품이 없습니다':'고른 상품은 이 조건으로 계산되지 않습니다')+
+      ' &mdash; <b>아무 숫자도 만들지 않습니다.</b> 개시 나이(왼쪽 「은퇴 목표 나이」)·납입기간을 바꿔 보십시오.</div>')+
+    '<div class="psd-hb"><div class="psd-guar">'+(r?(p.guar||'')+' · ':'')+'보험료·보장은 심사 결과에 따릅니다</div>'+
+      '<div class="psd-in inl">'+field('prem','월 납입액',prem,'u-man')+field('pay','납입',pay,'u-yr')+'</div></div>';
 
-  var s0='';
-  try{ s0=psOneHtml(name,target,now,payM,gap,rage,years); }catch(e){ s0=''; }
+  /* ② 상품 비교 — 같은 사람 · 같은 돈으로 열 상품을 한 줄씩. 누르면 그 상품으로 바뀝니다 */
+  var all=PENSION.products.map(function(x){ var q=null; try{ q=PENSION.calc(x,inp); }catch(e){} return {p:x,r:q}; });
+  var okR=all.filter(function(o){ return o.r&&o.r.monthlyPay>0; }).sort(function(a,b){ return b.r.monthlyPay-a.r.monthlyPay; });
+  var noR=all.filter(function(o){ return !(o.r&&o.r.monthlyPay>0); });
+  var mx=okR.length? okR[0].r.monthlyPay : 1;
+  var cmp=(okR.length
+      ? '<div class="psd-th"><span>순위 · 상품</span><span>매달</span><span>원금 회수</span></div>'+
+        okR.map(function(o,i){
+          var on=!!(r&&o.p.id===p.id);
+          return '<button type="button" class="psd-row'+(on?' on':'')+'" data-pid="'+o.p.id+'" aria-pressed="'+on+'" title="'+o.p.co+' '+o.p.name+'" onclick="psSet(\'pid\',\''+o.p.id+'\')">'+
+            '<span class="psd-nm"><i>'+(i+1)+'</i><b>'+o.p.co+'</b> '+o.p.name+' <em>'+o.p.type+'</em>'+
+              '<span class="psd-bar"><s style="width:'+(o.r.monthlyPay/mx*100).toFixed(1)+'%"></s></span></span>'+
+            '<span class="psd-m">'+psWon(o.r.monthlyPay/10000)+'</span>'+
+            '<span class="psd-be">'+ym(o.r.breakEvenM)+'</span></button>';
+        }).join('')
+      : '')+
+    (noR.length
+      ? '<details class="psd-no"'+(okR.length?'':' open')+'><summary>이 조건으로 가입 안 되는 '+noR.length+'개 — 까닭</summary><ul>'+
+        noR.map(function(o){ return '<li><b>'+o.p.co+' '+o.p.name+'</b> — '+((o.r&&o.r.reason)||'계산되지 않습니다')+'</li>'; }).join('')+'</ul></details>'
+      : '');
+
+  /* ③ 나이로 보면 — 가입 → 납입완료 → 개시 → 원금 회수 → 끝. 그 아래 해마다 나이 · 낸 돈 · 쌓인 연금기준액 */
+  var ageH='', yrH='';
+  if(r){
+    var sch=[]; try{ sch=PENSION.schedule(r); }catch(e){ sch=[]; }
+    var beA=rage+r.breakEvenM/12, span=Math.max(1,omega-age);
+    var X=function(a){ return Math.max(0,Math.min(100,(a-age)/span*100)).toFixed(2); };
+    var pin=function(a,t,cls){ return '<span class="psd-pin '+cls+'" style="left:'+X(a)+'%"><b>'+t+'</b></span>'; };
+    ageH='<div class="psd-tl">'+
+        '<span class="psd-seg pay" style="left:0;width:'+X(age+pay)+'%"></span>'+
+        '<span class="psd-seg wait" style="left:'+X(age+pay)+'%;width:'+(X(rage)-X(age+pay)).toFixed(2)+'%"></span>'+
+        '<span class="psd-seg get" style="left:'+X(rage)+'%;width:'+(100-X(rage)).toFixed(2)+'%"></span>'+
+        pin(age,age+'세 가입','up start')+pin(rage,rage+'세 개시','up')+pin(omega,omega+'세','up end')+
+        pin(age+pay,'납입완료 '+(age+pay)+'세','dn')+(beA<omega?pin(beA,ymAge(r.breakEvenM)+' 원금 회수','dn be'):'')+
+      '</div>'+
+      '<div class="psd-leg"><span class="pay">납입 '+pay+'년 ('+age+'~'+(age+pay-1)+'세)</span>'+
+        (r.D>0?'<span class="wait">거치 '+r.D+'년 ('+(age+pay)+'~'+(rage-1)+'세)</span>':'')+
+        '<span class="get">수령 '+years+'년 ('+rage+'~'+(omega-1)+'세)</span></div>';
+    yrH='<div class="psd-yr"><table><thead><tr><th>해</th><th>그해 나이</th><th>낸 돈 (누계)</th><th>연금기준액 (최저보증)</th></tr></thead><tbody>'+
+        sch.filter(function(d){ return d.t>=1; }).map(function(d){
+          return '<tr class="'+(d.t<=pay?'pay':'wait')+'"><td>'+(d.t<=pay?'납입 '+d.t+'년차':'거치 '+(d.t-pay)+'년차')+'</td><td>'+(age+d.t-1)+'세</td>'+
+            '<td>'+psWon(d.paid/10000)+'</td><td>'+psWon(d.guar/10000)+'</td></tr>'; }).join('')+
+        '<tr class="get"><td>연금 개시</td><td>'+rage+'세</td><td>'+psWon(paidTot)+'</td><td>'+psWon(r.base/10000)+' → 매달 '+psWon(addM)+'</td></tr>'+
+      '</tbody></table></div>';
+  }
+
+  /* ④ 평생으로 보면 — 지금 이대로 · 함께 · 차이 (STEP 4 를 세 줄로) */
+  var life = r ? row('평생 받는 돈 — 지금 이대로', psWon(lifeNow))+row('평생 받는 돈 — 우리와 함께', psWon(lifeAfter))+
+      row('차이', '+'+psWon(lifeAfter-lifeNow), rage+'세부터 '+years+'년 · '+((isVar&&varM>addM)?'변액 가정 기준':'최저보증 기준'), true) : '';
+
+  var sDth = r ? row('연금개시 전 사망', psWon(gPre), (p.dth&&p.dth.preLabel?p.dth.preLabel:'')+(PSIM.premX>0?' · 월납 ×'+PSIM.premX+'배와 비교해 큰 쪽':''))+
+      row('연금개시 후 사망', psWon(gPost), (p.dth&&p.dth.postLabel?p.dth.postLabel:''))+
+      '<div class="psd-in one">'+field('premX','사망보장 배수 (메트라이프 동행 사망보장형 = 200)',PSIM.premX)+'</div>'+
+      '<div class="psd-note">오래 사시면 <b>연금</b>으로, 일찍 떠나시면 <b>유가족의 목돈</b>으로 나갑니다. 🏛️ 상속·증여 탭의 납부재원으로 그대로 쓰십시오.</div>' : '';
+
   host.innerHTML =
     (SX.known?'':'<div class="fin-sexnote">⚠ 성별을 고르지 않아 연금은 <b>남성 기준</b>으로 셈했어요 — 왼쪽 「성별」 을 고르면 다시 셈해요.</div>')+
-    (s0?card('ONE PAGE','한 장으로 — 목표 · 지금 · 함께라면', s0, '아래 네 단계를 한 그림으로 줄인 것입니다'):'')+
-    /* 「한 장으로」 만 펴 둔다. 네 단계는 그 한 장을 풀어 쓴 것이라
-       필요할 때 펴면 된다 — 다 펴 두면 3,588px 가 그대로 돌아온다. */
-    card('STEP 1 · NOW','지금 이대로라면 은퇴 후 매달 얼마입니까', s1, '왼쪽 고객 정보에서 그대로 가져옵니다', 1)+
-    card('STEP 2 · GAP','목표까지 얼마가 빕니까', s2, '', 1)+
-    card('STEP 3 · PLAN','우리와 함께라면 — 이렇게 채웁니다', s3, '엑셀 연금비교표를 그대로 옮긴 엔진으로 계산합니다', 1)+
-    card('STEP 4 · RESULT', name+'님, 이렇게 달라집니다', s4, '', 1);
+    '<div class="psd'+(r&&isVar?' var':'')+'">'+
+      tile('psd-hero','우리와 함께라면', name+'님이 받는 연금', hero)+
+      tile('psd-cmp','상품 비교', '상품 비교 — '+age+'세 · '+sex+' · '+rage+'세 개시', cmp, '같은 분 · 같은 돈으로 · 줄을 누르면 그 상품으로 바뀝니다')+
+      tile('psd-one','ONE PAGE','목표 · 지금 · 함께라면', s0)+
+      (ageH?tile('psd-age','나이로 보면', age+'세 가입부터 '+omega+'세까지', ageH):'')+
+      (yrH?tile('psd-yr2','해마다', '해마다 나이 · 낸 돈 · 쌓이는 연금기준액', yrH, '「그해 나이」 는 그 해를 시작할 때의 나이 · 연금기준액은 최저보증 부리이율로 쌓인 값(변액 실제 적립금 아님)'):'')+
+      tile('psd-now','지금 · 빈 곳','지금 이대로라면 매달 얼마', s2+'<div class="psd-src">'+s1+'</div>'+life)+
+      (sVar?tile('psd-var','변액 · 가정','펀드가 이만큼 났다면', sVar):'')+
+      (sDth?tile('psd-dth','사망보장','일찍 떠나도 남습니다', sDth):'')+
+    '</div>'+
+    '<div class="psd-foot">※ 최저보증 금액 기준입니다. 물가상승률은 반영하지 않았습니다. 국민연금·퇴직연금은 사이드바 입력값을 그대로 씁니다. '+
+      '실제 계약은 상품설명서·약관과 <b>심사 결과</b>에 따릅니다.</div>';
 }
 
 (function(){
@@ -11533,7 +12072,7 @@ function rptUniq(a){ var o=[]; a.forEach(function(x){ x=Math.round(x*10000)/1000
 function rptPension(age,sex,rage){
   if(!window.PENSION) return null;
   var pay=Math.round(PSIM.pay)||10, prem=+PSIM.prem||0;
-  var list=PENSION.eligible(age,rage,pay), p=null, i;
+  var list=PENSION.eligible(age,rage,pay,sex), p=null, i;
   for(i=0;i<list.length;i++) if(list[i].id===PSIM.pid) p=list[i];
   if(!p) p=list[0];
   if(!p||!prem) return null;
@@ -11993,7 +12532,6 @@ function wkEndHtml(){
   /* 결과지는 빼기로 하셨습니다(판 X202) — 정리 장에는 답 지우기만 둡니다 */
   /* 판 X205 — 발표는 이 상담 한 곳에서 엽니다. 우하단 「발표」 단추 · PPT 탭 단추는 없앴습니다(발표 세 벌 → 한 곳) */
   h+='<div class="wk-doors"><button type="button" class="wk-door-glc" onclick="wkClose();glcOpen()">📊 한눈에 결과 보기<small>오늘 숫자로 — 무엇이 괜찮고 무엇부터 손볼지 한 장에</small></button>'+
-     '<button type="button" class="wk-door-deck" onclick="wkClose();finShow()">📚 보여 줄 자료로 이어 보기<small>연금 · 주택자금 · 투자 · 배당주 · 달러 · 교육 · 쿠폰 — 오늘 숫자 그대로</small></button>'+
      '<button type="button" class="wk-door-ppt" onclick="wkClose();if(window.plShow)plShow()">🎬 PPT 12장으로 보기<small>장마다 실전 멘트 · 인쇄 / PDF</small></button></div>';
   h+='<div class="wk-end"><button type="button" class="wk-g" onclick="wkReset()">처음부터 · 답 지우기</button></div>';
   return h;
@@ -12277,7 +12815,7 @@ function czWon(m){
 function czWonR(won){ return czWon(Math.round((won||0)/10000)); }
 function czNum(id,d){ var e=document.getElementById(id); var v=parseFloat(e&&e.value); return isFinite(v)?v:(d||0); }
 function czCard(t,tone,body,foot){
-  /* 판 X698 — 세 갈래(연금 · 달러 · 쿠폰)를 초록 · 파랑 · 노랑 바탕으로 칠하니 어디부터 볼지 흐렸습니다.
+  /* 판 X726 — 세 갈래(연금 · 달러 · 쿠폰)를 초록 · 파랑 · 노랑 바탕으로 칠하니 어디부터 볼지 흐렸습니다.
      흰 카드 하나에 금 윗선 · 남색 이름으로 같은 무게로 세웁니다(색 이름은 pb-theme.css) */
   var c='var(--pb-card)', bd='var(--pb-line)', tc='var(--pb-navy)';
   return '<div style="flex:1 1 230px;min-width:0;background:'+c+';border:1px solid '+bd+';border-top:3px solid var(--pb-gold);border-radius:16px;padding:16px 17px">'+
@@ -12302,7 +12840,7 @@ function czPension(monWon,years){
   var sex=finSex().sex;
   var pay=Math.max(1,Math.round(years));
   var list=[];
-  try{ list=PENSION.eligible(age,rage,pay)||[]; }catch(e){}
+  try{ list=PENSION.eligible(age,rage,pay,sex)||[]; }catch(e){}
   if(!list.length)
     return czNope('🏦 연금','지금 나이('+age+'세) · 개시('+rage+'세) · '+pay+'년납으로 '+
       '<b>가입 가능한 상품이 없습니다.</b> 나이나 납입기간을 바꿔 보십시오.');

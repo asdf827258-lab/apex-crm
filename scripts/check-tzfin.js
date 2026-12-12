@@ -62,7 +62,8 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
   is(r.low.length === 0, '입력 기둥 글씨가 흰 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
   is(r.inpC >= 4.5, '입력 칸 글씨 대비 ' + r.inpC.toFixed(2));
   is(r.tab === r.tabs && r.tabs >= 11, `메뉴 칸 ${r.tabs}개가 모두 3D 그림 — ${r.tab}`);
-  is(r.act === 2 && r.trk >= 4 && r.trk === r.trkN, `STEP 1 문 둘 · 보여 줄 자료 바로 가기가 모두 3D 그림 — ${r.act} · ${r.trk} / ${r.trkN}`);
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」 — 보여 줄 자료 바로 가기는 계산기 메뉴에서 빠졌습니다 */
+  is(r.act === 2 && r.trkN === 0, `STEP 1 문 둘이 3D 그림 · 보여 줄 자료 바로 가기는 없다(판 X831) — ${r.act} · ${r.trkN}`);
   is(r.say, '한 줄 결론을 캐릭터가 말한다');
   await f.emulateMedia({ media: 'print' });
   is(await f.evaluate(() => [...document.querySelectorAll('.tz-char')].every(e => getComputedStyle(e).display === 'none')), '인쇄에서는 캐릭터를 숨긴다');

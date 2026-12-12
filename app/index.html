@@ -23124,8 +23124,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 15:10';
-var APP_BUILD_NOTE='⏪ <b>재무설계 계산기 — 토스 테마 전(12-03 · 판 X701 A 틀)으로 되돌림</b>(판 X831 · 사장님 말씀 2026-12-12 「이럴거면 다 돌려놓고 다시 디자인짜자」 → 「토스 테마 전으로」). 같이 실려 나가는 판: 🔎 <b>상품전략기 약관 탭 네 가지</b>(판 X829 · 사장님 말씀 「그다음에 좋은아이디어를 제출해」 → 「응 순서대로해」) — ① 고객 질문 치면 약관 문장을 상품끼리 나란히 + 고객에게 보낼 한 줄 복사 ② 📅 이번 달 약관 판이 바뀐 상품(지난 판 발췌와 맞대기) ③ ⚠ 이 상품 원문에만 있는 제한 말(감액·면책·제외) ④ 🧩 조합기 「왜 이 조합?」 → ⚖ 원문끼리 바로. ★ 발췌 글자로만 — 못 찾음 ≠ 보장 안 함.';
+var APP_BUILD='2026-12-12 15:35';
+var APP_BUILD_NOTE='⏪ <b>재무설계 계산기 — 12-03 모양(남색·금색 · 위 STEP 넷)으로, 고친 것은 그대로</b>(판 X831 · 사장님 말씀 2026-12-12 「B로 가고, 발표덱이 있을건데 그건 없애고, 따로 그 메뉴들을 분리해줘」) — 토스 옷만 벗었습니다(연금 11월판 · 대시보드 한 화면 · 폰 한 줄 메뉴 · 창이 열려도 메뉴가 위에 남기 · 나이 밖 0원 안 찍기는 그대로). 📽 <b>발표 자료는 계산기 메뉴에서 빼서 「재무&보장 상담자료」 맨 위로</b> — 📚 재무설계 10장 · 연금 · 달러 · 투자·세금 · 교육자금 · 일시납·쿠폰 덱을 거기서 엽니다(계산기 숫자 그대로). 새 디자인은 시안을 먼저 보여 드리고 정합니다. ◾ 같이 실려 나가는 판: 🔎 <b>상품전략기 약관 탭 네 가지</b>(판 X829 · 사장님 말씀 「그다음에 좋은아이디어를 제출해」 → 「응 순서대로해」)';
 
 
 
@@ -28394,7 +28394,7 @@ function utpBagOpen(){
 
 function renderFpDeck(){
   fpCss();
-  var h='<div class="card"><div class="card-body">'+
+  var h=osDeckMenuHtml()+'<div class="card"><div class="card-body">'+
     '<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen()">💼 돈의 전문가 상담 열기</button>'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'talk\')">📄 화법 한 장</button>'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'edu\')">🎓 이해 교육</button>'+
@@ -77796,6 +77796,8 @@ function osFinFlush(){
        ★ 값(inputs)이 같이 실려 있으면 <b>값을 먼저</b> 넣고 덱을 엽니다 —
          순서가 거꾸로면 덱이 빈 숫자로 섭니다. */
     if(p.deck)fr.contentWindow.postMessage({type:'apexFinDeck',track:p.deck},location.origin);
+    /* 판 X831 — 「재무설계 10장」 도 같은 「준비됐다」 길로 보냅니다(계산기 메뉴에서 본체로 옮김) */
+    if(p.show!=null)fr.contentWindow.postMessage({type:'apexFinShow',i:p.show},location.origin);
   }catch(x){ return; }
   TOFIN.pend=null;
   if(p.how==='auto')
@@ -77828,6 +77830,30 @@ function osDeckGo(track){
   try{ go('finance'); }catch(e){}
   try{ osFinPoke(); }catch(e){}
   toast('▶️ '+T[track]+' 발표 덱을 엽니다');
+}
+/* 📚 <b>재무설계 10장</b>을 본체에서 연다 (판 X831) — 사장님 말씀 (2026-12-12) 「발표덱 … 따로 그 메뉴들을 분리해줘」.
+   계산기 메뉴에 있던 「보여 줄 자료 · 10장」 을 뺐습니다. 그 10장은 계산기 숫자로 서므로 계산기를 열고
+   osDeckGo 와 <b>같은 길</b>(TOFIN.pend → apexFinReady → osFinFlush)로 쪽지를 보냅니다 (5번). */
+function osShowGo(i){
+  TOFIN.pend=TOFIN.pend||{n:0};
+  TOFIN.pend.show=(i>0?i:0);
+  try{ go('finance'); }catch(e){}
+  try{ osFinPoke(); }catch(e){}
+  toast('📚 재무설계 10장을 엽니다');
+}
+/* 📽 <b>발표 자료 한 칸</b> (판 X831) — 「재무&보장 상담자료」 맨 위. 트랙 이름 · 차례는 apex-track.js 한 곳,
+   여는 길은 osDeckGo · osShowGo 하나씩입니다. 트랙 표를 못 읽으면 트랙 줄은 안 세웁니다 (1번). */
+function osDeckMenuHtml(){
+  var T=window.APEX_TRACK, ks=(T&&T.keys)?T.keys():[], h='', i, nm, sp;
+  h+='<div class="card" id="osDeckMenu"><div class="card-hd"><div class="card-title"><span class="ci">📽</span>발표 자료</div>'+
+     '<div class="card-desc">재무설계 계산기에 적힌 오늘 숫자로 엽니다 — 계산기 메뉴에서 이리로 옮겼습니다</div></div><div class="card-body"><div class="btn-row">';
+  h+='<button type="button" class="btn btn-primary" onclick="osShowGo(0)">📚 재무설계 10장</button>';
+  for(i=0;i<ks.length;i++){
+    nm=String((T.name&&T.name[ks[i]])||ks[i]);
+    h+='<button type="button" class="btn btn-ghost" data-tk="'+osEsc(ks[i])+'" onclick="osDeckGo(\''+osEsc(ks[i])+'\')">'+osEsc(nm)+'</button>';
+  }
+  h+='</div>'+(ks.length?'':'<div class="notice">트랙 표(apex-track.js)를 못 읽어 트랙 덱 단추는 세우지 않았습니다 — 새로고침해 주세요.</div>')+'</div></div>';
+  return h;
 }
 /* 계산기를 열 때마다 한 번 — 상담자료에 새로 적힌 게 있으면 들고 온다 */
 function osAutoToFin(){

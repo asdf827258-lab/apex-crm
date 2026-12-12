@@ -59,14 +59,11 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   /* 판 X205 — 우하단 「발표」 단추는 없앴습니다(사장님 말씀 「둘다 함께 해 모아줘」 · 발표 세 벌 → 한 곳).
      발표는 「함께 점검 상담」 정리 장의 「발표 덱으로 이어 보기」 에서 엽니다 */
   is(await page.locator('#apexPresentBtn').count() === 0, '우하단 「발표」 단추는 없다 — 발표는 함께 점검 상담 한 곳');
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」.
+     정리 장의 「보여 줄 자료로 이어 보기」 문도 뺐습니다 — 문이 없는지를 잽니다 */
   await page.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  await page.click('#wkOv .wk-door-deck');
-  await page.waitForTimeout(900);
-  /* 판 X723 — 사장님 말씀 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」. 정리 장의 문은 이제 「📚 보여 줄 자료」 —
-     재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다. 옛 고르기 판(apexPickTrack)은 지우지 않았고 아래에서 그대로 잽니다 (6번) */
-  const door = await page.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
-  /* 판 X732 — 「발표 덱도 다 풀어서」: 보여 줄 자료는 새 계산기 창의 「보여 주기」(10장을 그 창에 풀었음) */
-  is(/재무설계\/계산기\.html\?/.test(door) && /[?&]show=\d/.test(door) && !(await page.$('#wkOv')), '정리 장의 「보여 줄 자료로 이어 보기」 를 누르면 상담 창이 닫히고 보여 줄 자료(새 계산기의 보여 주기)가 열린다');
+  is(await page.locator('#wkOv .wk-door-deck').count() === 0, '정리 장에 「보여 줄 자료로 이어 보기」 문이 없다(본체로 옮김 · 판 X831)');
+  await page.evaluate(() => { if (typeof wkClose === 'function') wkClose(); });
   await page.evaluate(() => { apexCloseModal(); apexPickTrack(); }); await page.waitForTimeout(320);
   const sheet = await page.locator('#apexTrackSheet').count();
   is(sheet === 1, '옛 고르기 판(apexPickTrack)도 그대로 뜬다');

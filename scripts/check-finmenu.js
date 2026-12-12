@@ -87,7 +87,8 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
   }
   is(miss.length === 0, '누르면 저마다 제 화면이 선다' + (miss.length ? ' — 안 선 칸: ' + miss.join(', ') : ''));
   const show = await q.evaluate(() => [...document.querySelectorAll('.top-tab-grid *')].some(e => e.offsetParent && /보여 줄 자료/.test(e.textContent) && e.children.length < 3));
-  is(show, '「보여 줄 자료 · 10장」 줄이 메뉴에 있다');
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 → 보여 줄 자료 10장 · 내 발표 자료는 본체로(check-findeckout) */
+  is(!show, '「보여 줄 자료 · 10장」 줄이 계산기 메뉴에 <b>없다</b>(본체로 옮김 · 판 X831)');
 
   console.log('[5] 새 계산기는 목차 맨 위 단추로');
   const nc = q.locator('.report-top-head .nc-btn, .report-top-head [onclick*="ncOpen"]').first();
@@ -106,11 +107,13 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
       return { n: t.length, ok: t.filter(e => hit(e)).length, off: t.filter(e => !hit(e)).map(e => (e.querySelector('.rt-title') || e).textContent.trim()),
         xn: x.length, hid: x.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
     is(r.n === NAMES.length && r.ok === r.n, `${vp.width}×${vp.height} — 열한 칸이 창 안에서 닿는다 ${r.ok}/${r.n}` + (r.off.length ? ' · 안 닿음: ' + r.off.join(', ') : ''));
-    is(r.xn >= 10 && r.hid === 0, `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
+    is(r.xn >= 2 && r.hid === 0, `${vp.width}×${vp.height} — 메뉴 안 다른 칸 ${r.xn}개도 숨긴 것 0 (기둥을 굴리면 다 있다) — 숨김 ${r.hid}`);
     await w.close();
   }
 
-  console.log('[9] 모든 칸이 한 모양 — 높이 · 바탕 · 글씨 · 두 칸씩 · 이름이 안 잘림 (판 X820)');
+  /* 판 X831 — 12-03 PB 옷(위 STEP 격자)으로 돌아가며 「두 칸씩」(토스 왼쪽 기둥의 짜임)은 재지 않습니다.
+     지키려던 뜻 — 모든 칸이 한 모양(높이 · 바탕 · 글씨) · 이름이 안 잘림 — 은 그대로 잽니다 */
+  console.log('[9] 모든 칸이 한 모양 — 높이 · 바탕 · 글씨 · 이름이 안 잘림 (판 X820 · X831)');
   for (const vp of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
     const u = await open(vp);
     await u.click('.fin-sample-btn'); await u.waitForTimeout(600);
@@ -126,10 +129,10 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
         cut: all.filter(e => { const t = txt(e); return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 || /…|\.\.\./.test(t.textContent); }).map(e => txt(e).textContent.trim()), hd };
     }, { M: MENU, X: EXTRA });
     const tag = `${vp.width}×${vp.height}`;
-    is(r.n >= 21 && r.h.length === 1 && r.h[0] >= 44, `${tag} — 칸 ${r.n}개가 모두 같은 높이 — ${r.h.join(' · ')}px`);
+    is(r.n >= 13 && r.h.length === 1 && r.h[0] >= 44, `${tag} — 칸 ${r.n}개가 모두 같은 높이 — ${r.h.join(' · ')}px`);
     is(r.bg.length === 1, `${tag} — 칸 바탕이 한 색(지금 칸만 다름) — ${r.bg.join(' · ')}`);
     is(r.fs.length === 1, `${tag} — 칸 글씨가 한 크기 — ${r.fs.join(' · ')}`);
-    is(r.lefts.length === 2, `${tag} — 모든 묶음이 두 칸씩(칸 왼쪽 끝 ${r.lefts.length}줄기 · 둘이어야)`);
+    /* 두 칸씩(lefts) — 판 X831 에서 뺌(위 주석) */
     is(r.cut.length === 0, `${tag} — 이름이 안 잘린다` + (r.cut.length ? ' — 잘림: ' + r.cut.join(', ') : ''));
     is(r.hd.length === 1, `${tag} — 묶음 머리가 한 글씨 — ${r.hd.join(' · ')}`);
     await u.close();
@@ -147,9 +150,10 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
         /* 창의 닫기 단추 — 「닫기」 · ✕ 라고 적힌 단추 */
         const cl = ov ? [...ov.querySelectorAll('button, [onclick]')].filter(e => /닫기|✕|×/.test(e.textContent || '') && e.offsetParent) : [];
         const tb = document.querySelector('.report-topbar').getBoundingClientRect(), orr = ov ? ov.getBoundingClientRect() : null;
-        return { ov: !!ov, ok: t.length, n: document.querySelectorAll(M).length, ovL: orr ? Math.round(orr.left) : -1, mR: Math.round(tb.right), close: cl.length === 0 ? null : cl.some(e => hit(e, 1)) }; }, { M: MENU, H: HIT });   /* 닫기 단추는 「가려졌나」 만 — 크기는 이 자가 재는 것이 아닙니다 */
+        return { ov: !!ov, ok: t.length, n: document.querySelectorAll(M).length, ovL: orr ? Math.round(orr.left) : -1, mR: Math.round(tb.right), ovT: orr ? Math.round(orr.top) : -1, mB: Math.round(document.querySelector('.top-tab-grid').getBoundingClientRect().bottom), close: cl.length === 0 ? null : cl.some(e => hit(e, 1)) }; }, { M: MENU, H: HIT });   /* 닫기 단추는 「가려졌나」 만 — 크기는 이 자가 재는 것이 아닙니다 */
       is(r.ov && r.ok === r.n, `${vp.width}×${vp.height} · 「${nm}」 창이 열려도 열한 칸이 닿는다 — ${r.ov ? r.ok + '/' + r.n : '창이 안 열림'}`);
-      is(r.ovL >= r.mR - 1, `${vp.width}×${vp.height} · 「${nm}」 창이 메뉴 <b>옆에서</b> 열린다(창 안 내용이 메뉴 밑에 안 깔린다) — 창 왼쪽 ${r.ovL}px · 메뉴 오른쪽 ${r.mR}px`);
+      /* 판 X831 — 메뉴가 왼쪽 기둥(토스)이면 창은 그 옆, 위 격자(12-03 PB)면 그 밑 — 어느 쪽이든 창이 메뉴에 안 깔린다 */
+      is(r.ovL >= r.mR - 1 || r.ovT >= r.mB - 1, `${vp.width}×${vp.height} · 「${nm}」 창이 메뉴 <b>옆이나 밑에서</b> 열린다(창 안 내용이 메뉴 밑에 안 깔린다) — 창 왼쪽 ${r.ovL}px · 위 ${r.ovT}px · 메뉴 오른쪽 ${r.mR}px · 아래 ${r.mB}px`);
       if (r.close !== null) is(r.close, `${vp.width}×${vp.height} · 「${nm}」 창의 닫기 단추가 메뉴에 안 가려진다`);
       const go = await o.evaluate(async M => { const b = [...document.querySelectorAll(M)].find(e => /교육자금/.test(e.textContent)); b.click();
         await new Promise(r => setTimeout(r, 700)); const on = document.querySelector('.tab-pane.on');
@@ -170,7 +174,7 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
       n: all.length, hid: all.filter(e => !e.offsetParent || e.getBoundingClientRect().height < 44).length }; }, { M: MENU, X: EXTRA, H: HIT });
   const b0 = await band();
   is(b0.h > 0 && b0.h <= 80 && b0.hits >= 2, `처음 — 띠 높이 ${b0.h}px · 닿는 칸 ${b0.hits}개`);
-  is(b0.n >= 21 && b0.hid === 0, `칸 ${b0.n}개(열한 칸 · 보여 줄 자료 · 내 발표 자료)가 다 띠 안에 있다 — 숨김 ${b0.hid}`);
+  is(b0.n >= 13 && b0.hid === 0, `칸 ${b0.n}개(열한 칸 · 쉬운 상담 · 함께 점검)가 다 띠 안에 있다 — 숨김 ${b0.hid}`);
   await ph.evaluate(() => { const m = document.querySelector('.main'); (m && m.scrollHeight > m.clientHeight ? m : document.scrollingElement).scrollTop = 3000; }); await ph.waitForTimeout(300);
   const b1 = await band();
   is(b1.top >= -1 && b1.top <= 2 && b1.hits >= 2, `아래로 굴려도 띠가 맨 위에서 닿는다 — 위 끝 ${b1.top}px · 닿는 칸 ${b1.hits}개`);

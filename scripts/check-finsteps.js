@@ -136,12 +136,14 @@ is(ids >= 65, `왼쪽 입력 칸 id ${ids}개 — 보험 열넷만 빼고 안 �
     const menuTxt = [...document.querySelectorAll('.top-tab-grid, .report-top-head')].map(e => e.innerText).join(' ');
     return { want: want.join(','), got: got.join(','), label: !!document.querySelector('.fst-s4 .fst-show-k'), deckWord: /발표\s*덱/.test(menuTxt), pick: !!document.querySelector('[onclick*="apexPickTrack"]') };
   });
-  is(sh.want.split(',').length >= 4 && sh.got === sh.want && sh.label, `STEP 4 「보여 줄 자료」 에 재무설계 10장의 바로 가기가 장 차례대로 — ${sh.got}`);
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」.
+     메뉴의 바로 가기는 빼고 본체 「재무&보장 상담자료」 로 옮겼습니다(check-findeckout). 여는 자 finShow 는 그대로라 아래에서 바로 부릅니다 */
+  is(sh.want.split(',').length >= 4 && sh.got === '' && !sh.label, `STEP 4 에 「보여 줄 자료」 바로 가기가 없다(본체로 옮김 · 판 X831) — ${sh.got || '0개'}`);
   is(!sh.deckWord && !sh.pick, '메뉴 · 위 띠에 「발표 덱」 이라는 말과 그 한 칸(apexPickTrack)이 없다');
-  await p.click('.fst-s4 .fst-trk >> nth=2'); await p.waitForTimeout(900);
+  await p.evaluate(() => finShow(APEX_FP.chapters()[2].i)); await p.waitForTimeout(900);
   const fr = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.src) : ''; });
   const want3 = await p.evaluate(() => APEX_FP.chapters()[2].i);
-  is(/재무설계\/계산기\.html\?/.test(fr) && new RegExp('[?&]show=' + want3 + '(&|$)').test(fr), '셋째 바로 가기를 누르면 그 장이 바로 열린다(새 계산기의 보여 주기 · 판 X732)');
+  is(/재무설계\/계산기\.html\?/.test(fr) && new RegExp('[?&]show=' + want3 + '(&|$)').test(fr), 'finShow(셋째 장) — 본체가 보내는 쪽지가 부르는 자 — 그 장이 바로 열린다(새 계산기의 보여 주기 · 판 X732)');
   await p.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   console.log('[6] 쉽게 · 보기 쉽게 (브라우저)');
   await p.evaluate(() => finStepBtn('dashboard').click()); await p.waitForTimeout(600);

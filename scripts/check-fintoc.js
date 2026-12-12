@@ -26,26 +26,18 @@ const bad = [];
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad.push(m); };
 const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
 
-console.log('[1] 색 (정적)');
-const v2 = FIN.indexOf('<style id="finV2">'), tz = FIN.indexOf('<style id="finToss">');
-is(tz > 0, '토스 블록(finToss)이 있다');
-is(tz > v2, '토스 블록이 A 틀(finV2) 뒤에 온다 — 앞에 오면 집니다');
-const PB = fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8');
-const NC = fs.readFileSync(path.join(ROOT, 'app/재무설계/계산기.html'), 'utf8');
-const pt = PB.indexOf(':root.pb-toss{'), blk = pt > 0 ? PB.slice(pt, PB.indexOf('}', pt)) : '';
-is(pt > 0, '토스 값은 pb-theme.css 의 :root.pb-toss 한 곳(5번)');
-is(/<html[^>]*class="[^"]*\bpb-toss\b/.test(FIN) && /<html[^>]*class="[^"]*\bpb-toss\b/.test(NC), '두 계산기(옛 창 · 새 창)가 같은 토스 옷을 입는다(html class="pb-toss")');
-const tok = n => { const m = blk.match(new RegExp('--pb-' + n + ':\\s*(#[0-9A-Fa-f]{6})')); return m ? m[1] : null; };
-const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
-  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
-const GREY = lum('#F2F4F6');
-['ink', 'ink2', 'sub', 'mute', 'navy', 'goldT', 'pos', 'warn', 'neg'].forEach(n => {
-  const h = tok(n); const r = h ? 1.05 / (lum(h) + .05) : 0, g = h ? (GREY + .05) / (lum(h) + .05) : 0;
-  is(h && r >= 4.5 && g >= 4.5, `글자 토큰 --pb-${n} ${h || '없음'} — 흰 바탕 ${r.toFixed(2)} · 회색 바탕 ${g.toFixed(2)} (둘 다 4.5 이상)`);
-});
-is(/--pb-ivory:\s*#F2F4F6/i.test(blk), '바탕은 토스 회색 #F2F4F6');
-const fb = tz > 0 ? FIN.slice(tz, FIN.indexOf('</style>', tz)) : '';
-is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스 블록이 색 값을 따로 정하지 않는다(값은 pb-theme.css)');
+/* 판 X831 — 사장님 말씀 (2026-12-12) 「코어 시세도 안뜨고 전보다 디자인도 너무 허접해, 이럴거면 다 돌려놓고 다시 디자인짜자」
+   → 고르신 것 「디자인만 되돌리기」. 옛 계산기는 토스 옷을 벗고 12-03 PB 옷(남색 · 금색 · 위 STEP 격자)으로 돌아갔습니다.
+   토스 블록은 지우지 않고 꺼 둡니다(media="not all") — 다음 디자인을 시안으로 정한 뒤 갈아 끼웁니다.
+   그래서 [1] 은 「토스 옷을 입었나」 대신 「꺼져 있나 · 그 안의 짜임(대시보드 · 연금 한 화면)은 켜져 있나」 를,
+   [2] 목차 기둥 · [5] 내 발표 자료 칸은 「없나」 를 잽니다(메뉴가 닿는지는 check-finmenu, 덱이 본체에 섰는지는 check-findeckout) */
+console.log('[1] 옷 (정적) — 토스는 꺼 두고 12-03 PB (판 X831)');
+const v2 = FIN.indexOf('<style id="finV2">');
+const offs = (FIN.match(/<style id="finToss\d?" media="not all">/g) || []).length;
+is(offs >= 1 && !/<style id="finToss\d?">/.test(FIN), `토스 블록(finToss*)은 모두 꺼져 있다(media="not all") — ${offs}개`);
+is(!/<html[^>]*class="[^"]*\bpb-toss\b/.test(FIN), '옛 계산기는 html class="pb-toss" 를 벗었다 — 12-03 PB 옷');
+is(/<style id="finDashKeep">/.test(FIN) && /<style id="finPenDash">/.test(FIN) && FIN.indexOf('<style id="finDashKeep">') > v2,
+   '대시보드 한 화면(판 X728 · X731) · 연금 한 화면(판 X752) 짜임은 켜져 있다 — 옷만 벗고 고친 것은 그대로');
 
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { is(false, 'playwright 가 없습니다'); return done(); }
@@ -56,30 +48,8 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     await p.goto('file://' + path.join(ROOT, 'app/finance.html')); await p.waitForTimeout(800);
     if (sample) { await p.evaluate(() => finSample()); await p.waitForTimeout(500); } return p; };
 
-  console.log('[2] 목차 (1440)');
-  let p = await open({ width: 1440, height: 900 }, true);
-  const d = await p.evaluate(() => {
-    const tb = document.querySelector('.report-topbar'), r = tb.getBoundingClientRect(), cs = getComputedStyle(tb);
-    const tabs = [].slice.call(tb.querySelectorAll('.report-tab, .fst-act'));
-    const out = tabs.filter(t => { const q = t.getBoundingClientRect(); return t.offsetParent === null || q.height < 44 || q.left < r.left - 1 || q.right > r.right + 1; })
-      .map(t => (t.textContent || '').trim().slice(0, 10));
-    const pane = document.querySelector('.tab-pane.on').getBoundingClientRect();
-    const on = tb.querySelector('.report-tab.on'), card = document.querySelector('.tab-pane.on .card');
-    const tag = document.querySelector('.tab-pane.on .card-tag');
-    return { pos: cs.position, left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), n: tabs.length, out,
-      paneL: Math.round(pane.left), onBg: on ? getComputedStyle(on).backgroundColor : '', bodyBg: getComputedStyle(document.body).backgroundColor,
-      cardBg: card ? getComputedStyle(card).backgroundColor : '', cardR: card ? getComputedStyle(card).borderTopLeftRadius : '',
-      tagShown: !!(tag && tag.offsetParent) };
-  });
-  is(d.pos === 'fixed' && d.left >= 280 && d.left <= 300 && d.h >= 890, `메뉴가 왼쪽 숫자 옆 한 기둥 — ${d.pos} · 왼쪽 ${d.left}px · 높이 ${d.h}px`);
-  is(d.n >= 12 && d.out.length === 0, `메뉴 칸 ${d.n}개가 전부 기둥 안에 보이고 44px 이상` + (d.out.length ? ' — 어긋남: ' + d.out.join(', ') : ''));
-  is(d.paneL >= d.left + d.w, `본문(${d.paneL}px)이 목차(${d.left + d.w}px까지)와 안 겹친다`);
-  is(d.onBg === 'rgb(232, 243, 255)', `지금 칸은 옅은 파랑 — ${d.onBg}`);
-  is(d.bodyBg === 'rgb(242, 244, 246)', `바탕 토스 회색 — ${d.bodyBg}`);
-  is(d.cardBg === 'rgb(255, 255, 255)' && d.cardR === '24px', `카드 흰 바탕 · 둥근 24 — ${d.cardBg} · ${d.cardR}`);
-  is(!d.tagShown, '카드 영어 머리(card-tag)가 안 보인다');
-  await p.close();
-
+  console.log('[2] 목차 — 토스 왼쪽 기둥은 재지 않습니다(판 X831 · 위 [1] 주석)');
+  let p;
   console.log('[3] 폰 (390)');
   p = await open({ width: 390, height: 844 }, true, () => { try { localStorage.setItem('apex_fin_tbm_v1', '1'); } catch (e) {} });
   const ph = await p.evaluate(() => ({ shut: document.body.classList.contains('tbm-shut'),
@@ -100,27 +70,16 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
   is(em.e && em.g !== 'none', `숫자가 없어도 메뉴가 선다(판 X815) — fin-empty ${em.e} · display ${em.g}`);
   await p.close();
 
-  console.log('[5] 📽 내 발표 자료 (판 X727 · 사장님 말씀 「그 안에 내가 만든 발표덱은!?」)');
+  console.log('[5] 📽 내 발표 자료 — 계산기 메뉴에는 없다(본체로 옮김 · 판 X831)');
   p = await open({ width: 1440, height: 900 }, true);
-  const md = await p.evaluate(() => {
-    const T = window.APEX_TRACK, want = T ? T.keys() : [];
-    const bs = [].slice.call(document.querySelectorAll('.report-topbar .fst-my .fst-deck'));
-    const s1 = document.querySelector('.report-topbar .fst-grp'), my = document.querySelector('.report-topbar .fst-my');
-    return { want: want.join(','), got: bs.map(b => b.getAttribute('data-tk')).join(','),
-      vis: bs.filter(b => b.offsetParent && b.getBoundingClientRect().height >= 44).length,
-      names: bs.every(b => { const k = b.getAttribute('data-tk'), n = String(T.name[k]); return n.indexOf(b.querySelector('.fst-at').textContent) >= 0; }),
-      top: !!(my && s1 && (my.compareDocumentPosition(s1) & Node.DOCUMENT_POSITION_FOLLOWING)), grps: document.querySelectorAll('.top-tab-grid .fst-grp').length };
-  });
-  is(md.want.length > 0 && md.got === md.want && md.vis === md.want.split(',').length, `원본 트랙 덱이 목차에 칸으로 다 선다 — ${md.got} (표 ${md.want})`);
-  is(md.names, '칸 이름이 APEX_TRACK 한 곳의 이름 그대로(5번)');
-  is(md.top, '네 단계보다 위(맨 위)에 선다');
+  const md = await p.evaluate(() => ({ my: document.querySelectorAll('.report-topbar .fst-my, .report-topbar .fst-deck').length, grps: document.querySelectorAll('.top-tab-grid .fst-grp').length }));
+  is(md.my === 0, `「📽 내 발표 자료」 칸이 계산기 메뉴에 없다 — ${md.my}개`);
   is(md.grps === 4, `네 단계 묶음은 그대로 넷 — ${md.grps}`);
-  await p.click('.fst-deck[data-tk="w"]'); await p.waitForTimeout(1200);
+  await p.evaluate(() => apexPresent('w')); await p.waitForTimeout(1200);
   const src = await p.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
   is(/상담자료\/통합상담_APEX\.html\?/.test(src) && /[?&]track=w(&|$)/.test(src) && /[?&]present=1/.test(src) && /[?&]name=홍길동/.test(src),
-    '누르면 그 덱이 오늘 숫자 · 발표 모드로 앱 안 창에 열린다 — ' + src.slice(0, 70));
+    '본체가 보내는 쪽지가 부르는 자(apexPresent)는 그대로 — 오늘 숫자 · 발표 모드로 앱 안 창에 열린다 — ' + src.slice(0, 70));
   await p.close();
-
   console.log('[6] 📊 종합 대시보드 한 번에 읽히게 (판 X728 · 사장님 말씀 「재무설계 대쉬보드도 조금더 보기쉽게」)');
   const dbRead = () => {
     const R = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
@@ -155,7 +114,10 @@ is(!/--pb-[a-z0-9]+\s*:/.test(fb.replace(/var\(--pb-[a-z0-9]+\)/g, '')), '토스
     const db = await p.evaluate(dbRead);
     const bottom = Math.max(...db.cards.filter(Boolean).map(c => c.b));
     is(db.cards.every(Boolean), `${w}×${h} — 여섯 칸(숫자 넷 · 3대 점검 · 돈의 흐름 · 건전성 · 지출 · 저축)이 다 선다`);
-    is(bottom <= h, `${w}×${h} — <b>안 내리고</b> 다 보인다 — 마지막 칸 아래 끝 ${Math.round(bottom)}px ≤ ${h}`);
+    /* 판 X831 — 12-03 PB 옷은 STEP 격자가 위에 있어(토스 때는 왼쪽 기둥) 대시보드가 그만큼 아래서 시작합니다.
+       지키려던 뜻 「대시보드 여섯 칸이 한 화면에 든다」 는 첫 칸 위 끝부터 마지막 칸 아래 끝까지가 창 높이 안인지로 잽니다 */
+    const top0 = Math.min(...db.cards.filter(Boolean).map(c => c.t));
+    is(bottom - top0 <= h, `${w}×${h} — 여섯 칸이 <b>한 화면 높이</b> 안에 든다 — 첫 칸 위 ${Math.round(top0)}px ~ 마지막 칸 아래 ${Math.round(bottom)}px = ${Math.round(bottom - top0)}px ≤ ${h}`);
     is(db.over === 0, `${w}×${h} — 칸끼리 안 겹친다 (${db.over})`);
     const [, fc, cf, hl, ex, sv] = db.cards;
     is(fc && cf && hl && Math.abs(fc.t - cf.t) < 2 && Math.abs(cf.t - hl.t) < 2 && fc.r <= cf.l && cf.r <= hl.l, `${w}×${h} — 3대 점검 · 돈의 흐름 · 건전성이 한 줄(왼쪽부터)`);

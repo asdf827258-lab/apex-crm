@@ -125,9 +125,9 @@ const head = (t) => console.log('\n' + t);
   await pg.click('#wkOv .wk-door-ppt');
   is(await pg.evaluate(() => (document.getElementById('tab-plan') || {}).classList.contains('on') && !document.getElementById('wkOv')), '정리 장의 「PPT 12장으로 보기」 → PPT 가 열린다');
   await pg.evaluate(() => { wkOpen(); WK.i = wkSlides().length - 1; wkPaint(); });
-  await pg.click('#wkOv .wk-door-deck'); await pg.waitForTimeout(600);
-  /* 판 X723 — 「발표 덱」 이라 부르지 않고 「📚 보여 줄 자료」 — 재무 트랙 일곱(상담 자료 · grp=재무)을 엽니다 */
-  is(await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return !!f && /계산기\.html\?|%EA%B3%84%EC%82%B0%EA%B8%B0\.html\?/.test(f.getAttribute('src') || '') && /[?&]show=\d/.test(f.getAttribute('src') || ''); }), '정리 장의 「보여 줄 자료로 이어 보기」 → 새 계산기의 보여 주기(판 X732)');
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」 — 정리 장의 「보여 줄 자료」 문은 뺐습니다 */
+  is(await pg.locator('#wkOv .wk-door-deck').count() === 0, '정리 장에 「보여 줄 자료로 이어 보기」 문이 없다(본체로 옮김 · 판 X831)');
+  await pg.evaluate(() => { if (typeof wkClose === 'function') wkClose(); });
   await pg.evaluate(() => { if (typeof apexCloseModal === 'function') apexCloseModal(); });
   await pg.evaluate(() => { if (typeof apexClosePick === 'function') apexClosePick(); wkSave({ ans: {}, vals: {} }); wkAnswer('nps', '모름'); });
   const g = await pg.evaluate(() => { switchTab('guide', document.querySelector('.report-tab')); const t = (document.getElementById('tab-guide') || {}).innerText || '';

@@ -66,10 +66,11 @@ const 폰 = { width: 390, height: 844 };
   const TRK = fs.existsSync(path.join(ROOT, 'apex-track.js'))
     ? fs.readFileSync(path.join(ROOT, 'apex-track.js'), 'utf8') : '';
 
-  /* 판 X723 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
-     PC 는 메뉴 STEP 4 「보여 줄 자료」 에 재무 트랙 일곱이 <b>펴져</b> 섭니다. 폰은 메뉴가 접혀(판 X254) 그 일곱이 안 보이므로
-     머리줄 「📚 보여 줄 자료」 단추(dkmBtn)가 같은 일곱을 엽니다. 이 자는 <b>두 화면 모두에서 안 펴도 닿나</b>를 잽니다 */
-  head('[1] ★ 보여 줄 자료(재무 트랙 일곱) — 폰은 머리줄 단추, PC 는 메뉴에 펴져 · 안 펴도 닿는다 (판 X723)');
+  /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱이 있을건데 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」.
+     예전 [1] 은 「계산기 첫 화면 · 머리줄에서 보여 줄 자료가 보이나」 를 쟀습니다. 이제 그 문들은 계산기에 <b>없어야</b> 하고,
+     본체 「재무&보장 상담자료」 의 📽 발표 자료 칸이 그 자리입니다(그쪽은 check-findeckout 이 눌러 봅니다).
+     폰 메뉴 띠(판 X816)는 그대로 잽니다 */
+  head('[1] ★ 계산기에는 발표 자료 문이 없다 — 본체로 옮김 (판 X831) · 폰 메뉴는 한 줄 띠 (판 X816)');
   for (const vp of [폰, { width: 1440, height: 900 }]) {
     const ctx = await br.newContext({ viewport: vp });
     /* 🔌 바깥을 막습니다 — 점검이 사장님 진짜 서버를 읽지 않습니다 (7번) */
@@ -80,33 +81,18 @@ const 폰 = { width: 390, height: 844 };
     await pg.goto('http://127.0.0.1:' + PORT + '/app/finance.html', { waitUntil: 'load' });
     await pg.waitForTimeout(2200);
     const 폰인가 = vp.width <= 480, 이름 = 폰인가 ? '폰 ' + vp.width + 'px' : '컴퓨터 ' + vp.width + 'px';
-    const r = await pg.evaluate((sel) => {
-      const b = document.querySelector(sel);
-      const cs = b ? getComputedStyle(b) : null, rr = b ? b.getBoundingClientRect() : null;
+    const r = await pg.evaluate(() => {
       const grid = document.querySelector('.top-tab-grid');
-      return { 있나:!!b, 보이나: !!(cs && cs.display !== 'none' && rr.height > 0),
-               높이: rr ? Math.round(rr.height) : 0, 윗변: rr ? Math.round(rr.top) : 0, 글: b ? b.innerText : '',
-               격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false, 격자높이: grid ? Math.round(grid.getBoundingClientRect().height) : 0,
-               표: !!(window.APEX_TRACKS && window.APEX_TRACKS.ORDER.length) };
-    }, '#finEmptyCard .fe-show');   /* 판 X671 — 숫자가 비면 첫 화면은 신입 길 카드이고, 그 카드의 「📚 보여 줄 자료」 가 같은 일곱을 엽니다(폰 · PC 같은 자리).
-                                      숫자가 들어온 뒤의 머리줄 단추 · 메뉴 칸은 check-deckdoor · check-rookie 가 봅니다 */
-    is(r.있나 && r.보이나 && !/발표\s*덱/.test(r.글), '  ' + 이름 + ' — ' + '첫 화면 「보여 줄 자료」' + '가 <b>보이고</b> 「발표 덱」 이라 부르지 않는다 — 「' + (r.글 || '').replace(/\s+/g, ' ').trim() + '」');
-    is(r.높이 >= 44, '  ' + 이름 + ' — 누르는 자리가 <b>' + r.높이 + 'px</b> (44px 이상 · 사장님 계약)');
+      const 문 = [...document.querySelectorAll('#finEmptyCard .fe-show, #dkmBtn, .fst-my, .fst-trk, .fst-deck, .fst-show-k')];
+      const 글 = [...document.querySelectorAll('.top-tab-grid button, #finEmptyCard button, .report-top-head button')]
+        .filter(b => b.offsetParent).map(b => b.innerText.replace(/\s+/g, ' ').trim()).filter(t => /보여 줄 자료|발표 자료|발표 덱/.test(t));
+      return { 문: 문.length, 글, 격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false,
+               격자높이: grid ? Math.round(grid.getBoundingClientRect().height) : 0 };
+    });
+    is(r.문 === 0 && r.글.length === 0, '  ' + 이름 + ' — 계산기 메뉴 · 첫 화면 · 머리줄에 발표 자료 문이 <b>없다</b> — ' + (r.문 + r.글.length ? (r.문 + '개 · ' + r.글.join(' | ')) : '0개'));
     if (폰인가) {
-      /* 판 X816 — 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록」. 예전엔 「폰에서 격자가 접혀 있다」 를 쟀지만
-         이제 폰 메뉴는 접히지 않는 <b>한 줄 띠</b>입니다. 지키려던 뜻(메뉴가 폰 첫 화면을 안 먹어 이 단추가 첫 화면에 든다)은
-         아래 줄(첫 화면 안에 든다)과 이 줄(띠가 80px 아래)이 함께 잽니다 */
+      /* 판 X816 — 사장님 말씀 (2026-12-11) 「메뉴가 어느 상황이든 사라지지 않도록」 — 폰 메뉴는 접히지 않는 <b>한 줄 띠</b>입니다 */
       is(r.격자펴짐 && r.격자높이 > 0 && r.격자높이 <= 80, '  폰 메뉴는 <b>접히지 않는 한 줄 띠</b> — ' + r.격자높이 + 'px (80 이하 · 판 X816)');
-      is(r.윗변 + r.높이 <= 폰.height, '  폰 <b>첫 화면(' + 폰.height + 'px) 안</b>에 든다 — 윗변 ' +
-         r.윗변 + 'px + 높이 ' + r.높이 + 'px = ' + (r.윗변 + r.높이) + 'px');
-    } else {
-      is(await pg.evaluate(() => { const b = document.getElementById('dkmBtn'); return !b || getComputedStyle(b).display === 'none'; }), '  컴퓨터에서는 머리줄 단추를 숨긴다 — 메뉴에 이미 펴져 있어 두 번 세우지 않는다');
-    }
-    is(r.표, '  ' + 이름 + ' — 트랙 표(apex-tracks.js)를 읽었다');
-    if (r.있나 && r.보이나) {
-      await pg.click('#finEmptyCard .fe-show'); await pg.waitForTimeout(1500);
-      const t = await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
-      is(/재무설계\/계산기\.html\?/.test(t) && /[?&]show=\d/.test(t), '  ' + 이름 + ' — 누르면 <b>보여 줄 자료</b>(새 계산기의 보여 주기 · 판 X732)가 앱 안 창으로 열린다');
     }
     is(errs.length === 0, '  ' + 이름 + ' — 조용하다' + (errs.length ? (' — ' + errs[0]) : ''));
     await ctx.close();
