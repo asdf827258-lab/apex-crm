@@ -48,7 +48,8 @@ button{font-family:inherit}
 /* 폰 — 종이가 화면 폭의 1/3 크기로 줄어 손글씨가 작아지므로 글만 키움(선은 그대로) */
 @media(max-width:600px){.paper svg text{font-size:44px}.paper svg text.sm{font-size:38px}.paper svg text.xs{font-size:31px}.paper svg text.big{font-size:70px}}
 .paper svg .t{opacity:0}
-.paper svg .t.in{opacity:1;transition:opacity .5s ease}
+.paper svg .t.in{opacity:1}
+.paper{cursor:pointer}
 .talk{display:flex;flex-direction:column;gap:8px}
 .bub{background:#fff;border-radius:16px;padding:12px 14px;line-height:1.65;font-size:16px}
 .bub>b{display:block;font-size:12.5px;color:var(--sub);margin-bottom:2px}
@@ -71,16 +72,16 @@ button{font-family:inherit}
 .sc h3{margin:14px 0 4px;font-size:16px}
 .sc p{margin:2px 0;font-size:15px;line-height:1.65}
 .sc p.q{color:#0B7A50}.sc p.j{color:#9A5B06}
-@media(prefers-reduced-motion:reduce){.paper svg .t.in{transition:none}}
 @media print{
   .top button,.nav{display:none}
   .sl{display:block;page-break-after:always}
   .paper svg .t{opacity:1}
+  .paper svg .t{clip-path:none!important}.paper svg .d{stroke-dashoffset:0!important}
 }
 </style>
 </head>
 <body>
-<div class="top"><h1>📝 AP 첫 만남 — 종이 한 장 상담<small>설명 대신 같이 그리기 · 걱정 꺼내기 → 치료 과정 → 보이지 않는 아픔 → 기준점 → 헬스케어 → 다음 약속</small></h1>
+<div class="top"><h1>📝 AP 첫 만남 — 종이 한 장 상담<small>설명 대신 같이 그리기 · 걱정 꺼내기 → 치료 과정 → 보이지 않는 아픔 → 기준점 → 헬스케어 → 다음 약속 · 종이를 누르면 바로 다 그려져요</small></h1>
 <button type="button" id="scBtn" aria-expanded="false">📜 대본 한 장</button></div>
 <div class="deck"><div class="sc" id="sc"></div><div id="deck"></div></div>
 <div class="nav"><div class="in"><button type="button" id="prev" aria-label="이전 장">‹</button><span class="ct" id="ct"></span><div class="dots" id="dots"></div><button type="button" class="pri" id="next">다음 ›</button></div></div>
@@ -205,7 +206,7 @@ var SL=[
 
 /* ── 그리기 ── */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-var CUR=0,TM=[];
+var CUR=0;
 function build(){
   var h='',d='',i,s;
   for(i=0;i<SL.length;i++){s=SL[i];
@@ -217,30 +218,71 @@ function build(){
        '<div class="tip">💡 '+s.tip+'</div><div class="src">'+esc(s.src)+'</div></div></div></section>';
     d+='<i></i>';}
   document.getElementById('deck').innerHTML=h;document.getElementById('dots').innerHTML=d;
+  /* 앞 장에 이미 그린 것(인생 한 줄 · 곡선)은 같은 종이 위라 다시 긋지 않습니다 — 새로 더하는 것만 손으로 */
+  var ss=document.querySelectorAll('#deck .sl'),k,j,prev,cur,O=[];
+  for(k=0;k<ss.length;k++){O[k]=[];cur=ss[k].querySelectorAll('.d, .t');for(j=0;j<cur.length;j++)O[k].push([cur[j],cur[j].outerHTML]);}
+  for(k=1;k<ss.length;k++){prev={};for(j=0;j<O[k-1].length;j++)prev[O[k-1][j][1]]=1;
+    for(j=0;j<O[k].length;j++)if(prev[O[k][j][1]])O[k][j][0].classList.add('k');}
   /* 📜 대본 한 장 — AP 스크립트 원본(같은 글 한 벌을 그대로) */
   var c='<b>📜 AP 첫 만남 — 대본 한 장</b> <small style="color:var(--sub)">장마다 같은 글 · 그림은 위 장에서</small>';
   for(i=0;i<SL.length;i++){s=SL[i];c+='<h3>'+(i+1)+'. '+esc(s.t)+'</h3><p>'+esc(s.say)+'</p><p class="q">❓ '+esc(s.ask)+'</p>'+(s.rej?'<p class="j">🙅 '+esc(s.rej[0])+' → '+esc(s.rej[1])+'</p>':'');}
   document.getElementById('sc').innerHTML=c;
 }
-/* 선 그리기 — 장에 들어서면 저절로. 줄 길이만큼 감춰 두었다가 차례대로 풀어 줍니다 */
+/* ✍️ 손으로 그리듯 — 사장님 말씀 2026-12-12 「AP덱 애니메이션 더 천천히 손글씨처럼 그려줘」
+   한 번에 <b>하나씩</b> 그립니다(data-o 차례 → 같은 차례는 쓰인 순서). 선은 펜 속도로 천천히 그어지고,
+   글씨는 왼쪽부터 한 글자씩 써 내려가듯 드러납니다(글 상자를 잘라 두고 그 폭을 늘림).
+   종이를 누르면 남은 것이 한꺼번에 다 그려집니다 — 상담 중에 기다리지 않게. */
 var CALM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var PEN={line:240,minL:.9,maxL:3.4,chr:.17,minT:.6,maxT:3.4,gap:280};   /* 선 = 초당 240칸 · 글 = 한 글자 0.17초 · 사이 0.28초 */
+var RUN={tok:0,sec:null,q:[],raf:0,cur:null};
+function penDur(e){
+  if(e.classList.contains('t')){var n=(e.textContent||'').replace(/\s+/g,'').length;return Math.max(PEN.minT,Math.min(PEN.maxT,n*PEN.chr));}
+  return Math.max(PEN.minL,Math.min(PEN.maxL,(e._L||0)/PEN.line));
+}
+function penClip(e,k){
+  var svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg',bb;
+  try{bb=e.getBBox();}catch(x){return null;}
+  var defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.insertBefore(defs,svg.firstChild);}
+  var id='pc'+svg.parentNode.parentNode.parentNode.getAttribute('data-i')+'_'+k,cp=document.getElementById(id),r;
+  if(!cp){cp=document.createElementNS(NS,'clipPath');cp.id=id;r=document.createElementNS(NS,'rect');cp.appendChild(r);defs.appendChild(cp);}
+  r=cp.firstChild;r.setAttribute('x',bb.x-6);r.setAttribute('y',bb.y-14);r.setAttribute('height',bb.height+28);r.setAttribute('width',0);
+  e.setAttribute('clip-path','url(#'+id+')');e._W=bb.width+12;return r;
+}
+function penDone(e){
+  if(e.classList.contains('t')){e.classList.add('in');e.removeAttribute('clip-path');}
+  else if(e._L){e.style.transition='none';e.style.strokeDashoffset=0;if(e.classList.contains('dash'))e.style.strokeDasharray='10 10';}
+}
+function penFinish(){RUN.tok++;cancelAnimationFrame(RUN.raf);if(RUN.cur)penDone(RUN.cur);RUN.cur=null;for(var i=0;i<RUN.q.length;i++)penDone(RUN.q[i]);RUN.q=[];}
 function play(sec){
-  for(var k=0;k<TM.length;k++)clearTimeout(TM[k]);TM=[];
-  var els=sec.querySelectorAll('.d, .t'),i;
-  for(i=0;i<els.length;i++){var e=els[i];
-    if(e.classList.contains('t')){e.classList.remove('in');}
-    else{var L=0;try{L=e.getTotalLength();}catch(x){L=0;}if(!L)continue;e.style.transition='none';e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=CALM?0:L;e._L=L;}
+  penFinish();var tok=++RUN.tok;RUN.sec=sec;
+  var els=[].slice.call(sec.querySelectorAll('.d, .t')),i;
+  for(i=0;i<els.length;i++){var e=els[i];e._k=i;
+    if(e.classList.contains('t')){e.classList.remove('in');e.removeAttribute('clip-path');}
+    else{var L=0;try{L=e.getTotalLength();}catch(x){L=0;}e._L=L;if(!L)continue;e.style.transition='none';e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L;}
   }
+  els.sort(function(a,b){return (+(a.getAttribute('data-o')||0))-(+(b.getAttribute('data-o')||0))||a._k-b._k;});
+  RUN.q=els.filter(function(e){if(e.classList.contains('k')){penDone(e);return false;}return true;});
+  if(CALM){penFinish();return;}
   sec.getBoundingClientRect();
-  for(i=0;i<els.length;i++)(function(e){
-    var o=+(e.getAttribute('data-o')||0),w=CALM?0:o*650+120;
-    TM.push(setTimeout(function(){
-      if(e.classList.contains('t'))e.classList.add('in');
-      else if(e._L){e.style.transition='stroke-dashoffset '+Math.min(1.1,.35+e._L/900)+'s ease-in-out';e.style.strokeDashoffset=0;
-        /* 점선은 다 그린 뒤 점선으로 되돌립니다 */
-        if(e.classList.contains('dash'))TM.push(setTimeout(function(){e.style.transition='none';e.style.strokeDasharray='10 10';e.style.strokeDashoffset=0;},1200));}
-    },w));
-  })(els[i]);
+  (function next(){
+    if(tok!==RUN.tok)return;
+    var e=RUN.q.shift();RUN.cur=e||null;if(!e)return;
+    var d=penDur(e);
+    if(e.classList.contains('t')){
+      var r=penClip(e,e._k);e.classList.add('in');
+      if(!r){next();return;}
+      var t0=performance.now(),W=e._W;
+      (function step(now){
+        if(tok!==RUN.tok)return;
+        var p=Math.min(1,(now-t0)/(d*1000));r.setAttribute('width',W*p);
+        if(p<1)RUN.raf=requestAnimationFrame(step);else{e.removeAttribute('clip-path');setTimeout(next,PEN.gap);}
+      })(t0);
+    }else{
+      if(!e._L){next();return;}
+      e.style.transition='stroke-dashoffset '+d.toFixed(2)+'s cubic-bezier(.4,.05,.6,.95)';e.style.strokeDashoffset=0;
+      setTimeout(function(){if(tok!==RUN.tok)return;penDone(e);next();},d*1000+PEN.gap);
+    }
+  })();
 }
 function show(i){
   i=Math.max(0,Math.min(SL.length-1,i));CUR=i;
@@ -253,6 +295,8 @@ function show(i){
   window.scrollTo(0,0);play(ss[i]);
 }
 build();
+/* 종이를 누르면 남은 것을 한꺼번에 */
+document.getElementById('deck').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.paper'))penFinish();});
 document.getElementById('prev').addEventListener('click',function(){show(CUR-1);});
 document.getElementById('next').addEventListener('click',function(){show(CUR===SL.length-1?0:CUR+1);});
 document.getElementById('scBtn').addEventListener('click',function(){var s=document.getElementById('sc'),on=!s.classList.contains('on');s.classList.toggle('on',on);this.setAttribute('aria-expanded',on);if(on)window.scrollTo(0,0);});

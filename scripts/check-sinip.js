@@ -241,6 +241,23 @@ is(!/tnum/.test(AP) && !/tnum/.test(BK), '인쇄에 tnum 없음(4-1번)');
       is(await p3.evaluate(() => { const g = document.getElementById('bohumFrame'); return !!g && /BM2-5/.test(g.src + (function () { try { return g.contentWindow.location.hash; } catch (e) { return ''; } })()); }),
         '교재 자료를 누르면 본체가 보험 마스터 아카데미의 그 쪽(BM2-5)으로 간다');
     }
+    console.log('\n[12] AP 종이 한 장 — 손으로 그리듯 하나씩 · 종이를 누르면 다 (판 X836)');
+    /* 사장님 말씀 2026-12-12 「AP덱 애니메이션 더 천천히 손글씨처럼 그려줘」 — 꼴이 아니라 보이는 결과로 잽니다(8번) */
+    const pa = await b.newPage({ viewport: { width: 1200, height: 800 } }); const apErr = []; pa.on('pageerror', e => apErr.push(e.message));
+    await pa.goto('http://127.0.0.1:' + PORT + '/app/' + encodeURI('상담자료/ap_blank.html') + '#s5'); await pa.waitForTimeout(1800);
+    const apSt = () => pa.evaluate(() => { const s = document.querySelector('.sl.on'), a = s.querySelectorAll('.d,.t'); let d = 0, w = 0;
+      a.forEach(e => { if (e.classList.contains('t')) { if (e.classList.contains('in') && !e.getAttribute('clip-path')) d++; else if (e.getAttribute('clip-path')) w++; } else if (e._L && +e.style.strokeDashoffset === 0) d++; });
+      return { d, w, n: a.length }; });
+    const s1 = await apSt();
+    is(s1.n >= 20 && s1.d <= 4, '1.8초 뒤에도 한 장의 그림이 다 서 있지 않다 — 천천히 하나씩 ← ' + JSON.stringify(s1));
+    let wr = false; for (let i = 0; i < 40 && !wr; i++) { await pa.waitForTimeout(150); wr = (await apSt()).w === 1; }
+    is(wr, '글씨는 한꺼번에 뜨지 않고 왼쪽부터 써 내려간다(잘린 채 넓어지는 글이 한 번에 하나)');
+    await pa.click('.sl.on .paper'); await pa.waitForTimeout(150);
+    const s2 = await apSt(); is(s2.d === s2.n, '종이를 누르면 남은 것이 한꺼번에 다 그려진다 ← ' + JSON.stringify(s2));
+    await pa.evaluate(() => show(2)); await pa.waitForTimeout(400);
+    is(await pa.evaluate(() => { const s = document.querySelector('.sl.on'); return [...s.querySelectorAll('.k')].length >= 3 && [...s.querySelectorAll('.k')].every(e => e.classList.contains('t') || +e.style.strokeDashoffset === 0); }),
+      '앞 장에 이미 그린 선(인생 한 줄 · 곡선)은 다시 긋지 않는다');
+    is(!apErr.length, 'AP 덱 오류 없음 ' + apErr.join(' | '));
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
