@@ -122,6 +122,8 @@ function bctBox() {
     (nd.n ? '<button class="bct-go" onclick="bctOcAll()">⚡ 빠진 보장 보험료 한 번에 받아오기</button>' +
       '<div class="bct-sq"><button onclick="bctSumOpen()">📋 담보 보고 골라서 · 한 걸음씩</button></div>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) :
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
+    /* 판 X835 — 「빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로」 — 빠진 것이 한장비교에 없어도 부족한 곳은 채울 수 있어 밖에 둡니다 */
+    (typeof bflOpen === 'function' ? '<button class="bct-go2" onclick="bflOpen()">📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료</button>' : '') +
     '</div>';
 }
 
@@ -271,6 +273,7 @@ function bctFlowHtml(X) {
   else body = '<p class="bct-fq"><b>✅ 금액을 받았습니다 — 이제 고객께 말씀드릴 차례예요</b> (아래 금액은 설계사만 봅니다)</p>' + bctKeyHtml() + bctResLine('pick', f.nd) + bctGrpHtml(f.nd) +
     (f.nd.n > 1 && !BCT.cur && !bctGrpHas(f.nd) ? '<div class="bct-sq"><button onclick="bctOcAll()">⚡ 묶음별 금액도 받아오기</button></div>' : '') +
     '<div class="bct-fh">🗣 이렇게 이야기해 보세요</div>' + bctTalk(X, f) +
+    (typeof bflOpen === 'function' ? '<button class="bct-go1" onclick="bctSumClose();bflOpen()">📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료</button>' : '') +
     '<div class="bct-sq"><button onclick="bctSumClose();btkOpen()">💬 카톡 정리로 보내기</button><button onclick="bctSumClose();go(\'show\')">▶ 고객에게 보여주기</button><button onclick="bctFlowBack(1)">↺ 다른 담보로 다시 비교</button></div>';
   return '<div class="bct-sf" id="bctFlow">' + bar + '<div class="bct-fc">' + body.replace(/\{고객\}/g, '고객') + '</div>' +
     '<p class="bct-f">한장비교는 손보 종합(무해지) · 20년납/100세 · 나이 · 성별만 보냅니다(이름 없음). 담보가 겹치는 묶음은 가장 큰 금액 하나로 봅니다. 보험료 · 보장은 심사 결과에 따릅니다.</p></div>';
@@ -307,6 +310,8 @@ function bctWho() {
 }
 function bctLostOf(scope) {
   if (scope === 'all') return bctAll().keys;
+  /* 판 X835 — 📄 빠진 것 + 부족한 곳 채우면(ba-fill.js) — 채울 표는 거기 한 곳에서 셉니다 (5번) */
+  if ((scope === 'fill' || /^fg:/.test(scope)) && typeof bflLostOf === 'function') return bflLostOf(scope);
   if (scope === 'pick') { var X = bctAll(), pk = bctPickOf(X), o = {}; X.ks.forEach(function (k) { if (pk[k]) o[k] = X.keys[k]; }); return o; }
   /* 판 X831 — 묶음 하나(g:cancer_diag …) — 고른 것 중 그 묶음 담보만 (⚡ 한 번에 받아오기가 묶음마다 하나씩 묻는다) */
   if (/^g:/.test(scope)) { var gd = BCT_NEED.filter(function (d) { return 'g:' + d.key === scope; })[0], all = bctLostOf('pick'), og = {};
@@ -361,7 +366,7 @@ function bctOcAll() {
 }
 function bctQNext(rid) {
   if (!rid || rid !== BCT.cur) return;
-  var sc = BCT.q.shift(); if (!sc) { BCT.cur = ''; bctSumPaint(); return; }
+  var sc = BCT.q.shift(); if (!sc) { BCT.cur = ''; bctSumPaint(); if (typeof bflPaint === 'function') bflPaint(); return; }
   setTimeout(function () { var r = bctOc(sc, true); if (r) BCT.cur = r; else { BCT.cur = rid; bctQNext(rid); return; } bctSumPaint(); }, 400);
 }
 
@@ -409,7 +414,7 @@ function bctResLine(scope, nd) {
     '<p>💰 같은 담보 · 월 보험료 최저 <b>' + (b && b.t ? b.t.toLocaleString() + '원' : '—') + '</b>' + (b && b.co ? ' (' + esc(b.co) + ')' : '') + (r.n ? ' · ' + r.n + '곳 중' : '') + '</p>' + cmp +
     '<p class="bct-f">' + when + ' 저장 · ' + esc(r.pt || '종합(무해지) · 20년/100세') + ' · 회사 한장비교 <b>단순 보험료 · 설계사용(고객 제시 불가)</b> · 최종 금액은 회사 설계 시스템에서 · 보험료 · 보장은 <b>심사 결과에 따릅니다</b></p></div>';
 }
-function bctRepaint() { try { if (typeof render === 'function') render(); } catch (e) {} bctSumPaint(); }
+function bctRepaint() { try { if (typeof render === 'function') render(); } catch (e) {} bctSumPaint(); if (typeof bflPaint === 'function') bflPaint(); }
 
 (function () {
   var st = document.createElement('style'); st.id = 'bctCss'; st.textContent = [
