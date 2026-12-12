@@ -13,7 +13,7 @@
    쓰는 법
      node scripts/jv-extra-index.js     색인을 새로 씁니다
      (require 하면 build() · render() 만 내줍니다 — check-jvextra 가 씁니다)                                  */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'app', 'apex-jv-extra.js');
 const cut = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
@@ -40,6 +40,33 @@ function insight(){
     companies: (S.companies || []).map(c => ({ co: c.company, type: c.type || '', issues: (c.month_issues || []).slice(0, 4).map(x => cut(x, 220)) }))
   };
 }
+/* 📜 약관 질문 — 상품전략기 「📋 질문 10개 × 상품 한 장 표」 를 <b>상품전략기의 찾기 코드 그대로</b> 돌려 상품마다 질문당 첫 문장 (판 X834)
+   사장님 말씀 2026-12-12 「다음 좋은 아이디어 또 제출해」 → ③ 「자비스, 메리츠 요양병원 돼?」 → 약관 문장 · 쪽.
+   ★ 찾기 규칙을 여기서 다시 짜지 않습니다 — 이달 쪽 안의 askWords · askFind · whereOf 를 vm 으로 그대로 부릅니다(두 곳이 어긋나지 않게).
+   ★ 문장은 약관 발췌 그대로(120자에서 자름) — 못 찾은 칸은 싣지 않고, 자비스는 「발췌에 없음 ≠ 보장 안 함」 을 붙입니다. */
+function terms(){
+  const dir = path.join(ROOT, 'app', 'insight');
+  const files = fs.readdirSync(dir).filter(f => /^\d{4}-\d{2}\.html$/.test(f)).sort();
+  if (!files.length) return null;
+  const src = fs.readFileSync(path.join(dir, files[files.length - 1]), 'utf8');
+  const m = /<script id="seed" type="application\/json">([\s\S]*?)<\/script>/.exec(src);
+  const a = src.indexOf('const QD_NUM'), b = src.indexOf('function askHTML(');
+  const w = src.indexOf('function whereOf('), w2 = src.indexOf('\n}', w) + 2, pg = /\nconst pgcOf = [^\n]*/.exec(src);
+  if (!m || a < 0 || b < 0 || w < 0 || !pg) return null;
+  const D = JSON.parse(m[1]), ctx = { D, E: D.editorial || {}, esc: s => String(s) };
+  vm.createContext(ctx);
+  vm.runInContext(src.slice(a, b) + '\n' + src.slice(w, w2) + pg[0] + '\nthis.askWords=askWords;this.askFind=askFind;this.pgcOf=pgcOf;this.ASK_Q=ASK_Q;', ctx);
+  const qs = ctx.ASK_Q.slice(), W = qs.map(q => ctx.askWords(q)), rows = {};
+  (D.products || []).forEach(p => {
+    if (!p.terms) return;
+    /* 같은 문장이 여러 질문에 걸리면 한 번만 — [줄 이름, 문장, 쪽, [질문 번호…]] */
+    const r = [], at = {};
+    W.forEach((ws, i) => { const f = ctx.askFind(p, ws)[0]; if (!f) return; const q = cut(f.q, 120);
+      if (at[q] != null) r[at[q]][3].push(i); else { at[q] = r.length; r.push([cut(f.k, 30), q, ctx.pgcOf(f.x) || '', [i]]); } });
+    if (r.length) rows[p.id] = r;
+  });
+  return { qs, rows };
+}
 /* 🤝 지인 영업 — 거절 응대 표(OBJS) 그대로. {PREVS} 는 그 설계사의 이전 회사 이름 자리입니다 */
 function jiin(){
   const src = fs.readFileSync(path.join(ROOT, 'app', 'jiin-grow.html'), 'utf8');
@@ -50,7 +77,7 @@ function jiin(){
   if (cm) (new Function('return ' + cm[1]))().forEach(c => { CAT[c[0]] = c[1]; });
   return { file: 'jiin-grow.html', list: L.map(o => ({ cat: CAT[o.cat] || o.cat, q: o.q, why: o.why, ask: o.ask, a: o.a, b: o.b, c: o.c, back: o.back, no: o.no })) };
 }
-function build(){ return { insight: insight(), jiin: jiin() }; }
+function build(){ return { insight: insight(), jiin: jiin(), terms: terms() }; }
 function render(D){
   return '/* ⚠ <b>손으로 고치지 마십시오</b> — node scripts/jv-extra-index.js 가 원본에서 뽑습니다 (판 X776).\n' +
          '   원본: 상품전략기 이달 쪽(app/insight/YYYY-MM.html 의 seed) · 지인 영업(app/jiin-grow.html 의 OBJS).\n' +
