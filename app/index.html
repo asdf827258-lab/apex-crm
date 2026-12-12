@@ -23167,8 +23167,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 17:20';
-var APP_BUILD_NOTE='🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X835 · X836 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X837) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-12 17:30';
+var APP_BUILD_NOTE='⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X835 · X836 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X837) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
 
 
 
@@ -84049,6 +84049,12 @@ function cusOverCss(){
     '@keyframes covR{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}'+
     '@keyframes covU{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}'+
     '@media(max-width:700px){#cusOver .cov-box{max-width:none;animation-name:covU;box-shadow:none}}'+
+    /* ⏭ 판 X843 — 창 맨 아래에 붙는 「오늘 N분 중 K번째 · 이분 끝 · 다음 분」 띠(cusQ*) */
+    '#cusOver .cusq{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));'+
+      'background:var(--t-card);border-top:1px solid var(--t-line);box-shadow:0 -6px 18px rgba(15,23,42,.08)}'+
+    '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
+    '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
+    '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
     'body.cov-on{overflow:hidden}body.cov-on #osGuideFab,body.cov-on #osVaFab,body.cov-on #osVaPanel{display:none!important}';
   document.head.appendChild(s);
 }
@@ -84069,7 +84075,7 @@ function cusOverTry(){
   var dk=(typeof CUS_SIDE!=='undefined')&&CUS_SIDE.on&&cusSideFit();
   h.className=dk?'dock':''; h.style.cssText=dk?CUS_SIDE.css:'';
   h.innerHTML=(dk?'':'<div class="cov-dim" onclick="cusOverClose()"></div>')+
-    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+
+    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+cusQBarHtml()+
     '<button type="button" class="cov-x" onclick="cusOverClose()" aria-label="닫고 오늘로" title="닫고 오늘로">✕</button></div>';
   h.classList.add('on'); if(dk)document.body.classList.remove('cov-on'); else document.body.classList.add('cov-on'); CUS_OVER.on=true;
   try{ var b=document.getElementById('cusOverBox'); if(b)b.scrollTop=0; }catch(e1){}
@@ -84097,6 +84103,64 @@ function cusOverClose(){
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CUS_OVER.on&&!document.body.classList.contains('crm-solo'))cusOverClose(); });
 /* go() 맨 앞(crmSoloEnd 옆)에서 부름 — 다른 화면으로 가면 덮개만 걷음. go 머리 3000자 한도라 한 줄짜리 함수로 */
 function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop(); if(typeof CUS_SIDE!=='undefined'&&CUS_SIDE.on)cusSideOff(); }   /* 📇 판 X824 — 오른쪽 칸도 걷음 */
+/* ══ ⏭ <b>고객 창에서 다음 분으로</b> (판 X843 · cusQ*) ══════════════════════════════
+   사장님 말씀 (2026-12-12) 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로 두는것으로」.
+   ⚠ 재어 보니 오늘에서 띄운 고객 창에는 통화 결과 · 단계 · 약속 · 기록이 다 있는데 <b>다음 분으로 가는 길이 없었습니다</b> —
+     한 분을 정리하면 ✕ 로 닫고 → 오늘로 돌아가 → 「이분 끝」 → 다음 이름을 다시 눌러야 했습니다(한 분에 세 번).
+     DB 통합 CRM 에는 「통화 저장 → 다음 한 분」 이 있어 사장님이 그쪽을 여셨던 자리입니다.
+   ★ <b>새로 세지 않습니다</b> (5번) — 오늘 볼 분 · 몇 번째는 hmLeft() 한 곳, 다음 분은 hmNext(), 「이분 끝」 은 hmQfin()
+     (오늘 화면의 그 단추와 같은 함수 — 끝낸 분의 빈칸 하나 여쭙기도 같이 섭니다). 여는 길은 오늘 이름 단추가 끝내 부르는 cusGo · hmOpen.
+   ★ 오늘 위에 뜬 창(#cusOver)에서만 섭니다 — 고객 화면에서 연 창에는 「오늘」 이 없습니다.
+   ★ 이 창의 분이 오늘 줄에 없으면 「이분 끝」 을 안 세웁니다 — 끝낼 줄이 없는 분입니다(없는 단추 · 8번). 다음 분만 섭니다. */
+function cusQIs(x){
+  if(!x)return false;
+  var dbid=(x.k==='db'||x.k==='appt')?(''+(x.id||x.db||'')):'';
+  if(OSC.view==='dbwin')return !!dbid&&dbid===(''+CUS_WIN.db);
+  var c=OSC.current; if(!c||!c.id)return false;
+  if(dbid){ var r=null; try{ r=hdbRow(dbid); }catch(e){ r=null; } return !!r&&(''+crmLinkOf(r))===(''+c.id); }
+  return (''+(x.id||''))===(''+c.id);
+}
+function cusQCur(){
+  var S=[],i; try{ S=hmSteps(); }catch(e){ S=[]; }
+  for(i=0;i<S.length;i++)if(HM_ACT[S[i].k]&&HM_ACT[S[i].k].ba&&cusQIs(S[i]))return S[i];
+  return null;
+}
+function cusQNext(skip){
+  var L=[],i; try{ L=hmLeft().list; }catch(e){ L=[]; }
+  var n=null; try{ n=hmNext().x; }catch(e2){ n=null; }
+  if(n&&!(skip&&n.key===skip)&&!cusQIs(n))return n;
+  for(i=0;i<L.length;i++)if(!(skip&&L[i].key===skip)&&!cusQIs(L[i]))return L[i];
+  return null;
+}
+function cusQBarHtml(){
+  if(typeof hmLeft!=='function'||typeof hmSteps!=='function')return '';
+  var Q=null; try{ Q=hmLeft(); }catch(e){ Q=null; }
+  if(!Q||!Q.all)return '';
+  var cur=cusQCur(),open=cur&&!hmIsDone(cur.key)&&!hmQdone(cur.key),nx=cusQNext(open?cur.key:'');
+  var nm=function(x){ var t=''; try{ t=hmFullNm(x.t||''); }catch(e){ t=x.t||''; } return osEsc(t||'다음 분'); };
+  var h='<div class="cusq" id="cusQ">';
+  h+=Q.n?('<span class="cusq-n" data-ask="오늘몇분">오늘 볼 분 <b>'+Q.all+'분</b> 중 <b>'+(Q.done+1)+'번째</b></span>')
+        :('<span class="cusq-n">오늘 <b>'+Q.all+'분</b>을 다 보셨습니다 🎉</span>');
+  if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
+  else if(nx)h+='<button type="button" class="cusq-b" onclick="cusQGo()">다음 분 <b>'+nm(nx)+'</b> ›</button>';
+  return h+'</div>';
+}
+function cusQOpen(x){
+  if(!x)return;
+  var id=(x.k==='db'||x.k==='appt')?(x.id||x.db||''):'';
+  /* 오늘 이름 단추(home-v2 crmGo)가 끝내 부르는 그 둘 — 배정 줄이면 cusGo({db}), 아니면 hmOpen(그분 카드 → 고객 창).
+     HOME_V2 를 거치지 않습니다(옛 홈 화면에도 이 창이 서고 · index.html 의 HOME_V2 자리는 check-homev2 가 셉니다) */
+  try{ if(id&&hdbRow(id)){ cusGo({db:id}); return; } if(x.key)hmOpen(x.key); }catch(e2){}
+}
+function cusQGo(){ cusQOpen(cusQNext('')); }
+function cusQFin(){
+  var cur=cusQCur(); if(!cur)return;
+  var nx=cusQNext(cur.key);
+  /* 같은 분이 오늘 줄에 두 번(배정 줄 · 고객 365일 줄 — 이어진 분) 서 있으면 <b>둘 다</b> 끝 — 안 그러면 다음 분이 또 이분입니다 */
+  try{ hmSteps().forEach(function(x){ if(x.key!==cur.key&&HM_ACT[x.k]&&HM_ACT[x.k].ba&&cusQIs(x))hmQdoneSet(x.key); }); }catch(e0){}
+  hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
+  if(nx)cusQOpen(nx); else { try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){} }
+}
 /* ══ 📇 <b>넓은 화면 오늘 — 오른쪽 고객 창 칸</b> (판 X824 · cusSide*) ══════════════════════
    사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려, 오른쪽을 효과적으로 어떻게 할지,
    고객 창을 그쪽에 띄우면서 관리하도록 하면 좋을거 같고 연동 시켜서 마무리해줘」.
