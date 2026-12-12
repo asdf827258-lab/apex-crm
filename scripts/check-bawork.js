@@ -273,7 +273,7 @@ srv.listen(PORT, async () => {
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
   /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
-  /* 판 X828 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
+  /* 판 X830 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
   is(m1.top.length === 4 && m1.topVis === 4 && m1.nVis === 5 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 넷 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
   is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
     '넷 = 🧠 두뇌 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));

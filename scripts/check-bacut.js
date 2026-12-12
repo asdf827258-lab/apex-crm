@@ -70,7 +70,7 @@ const head = (t) => console.log('\n' + t);
 
   head('[2] 💯 한장비교 — 지어내지 않는다 · 이름은 안 나간다');
   const o1 = await pg.evaluate(() => {
-    /* 판 X828 — ✂️ 상자는 따라가기(고른 것 · pick)로 간다 — 고른 것을 전부로 두고 잰다 */
+    /* 판 X830 — ✂️ 상자는 따라가기(고른 것 · pick)로 간다 — 고른 것을 전부로 두고 잰다 */
     const got = []; window.open = (u, n) => { got.push([u, n]); return {}; }; bctPickAll('all');
     const a = S.who.age, s = S.who.sex; S.who.age = ''; bctOc('pick'); const noAge = got.length; S.who.age = a; S.who.sex = s;
     bctOc('pick'); bctOc('pick');
@@ -187,7 +187,7 @@ const head = (t) => console.log('\n' + t);
       nLost: w.bctAll().ks.length };
   });
   is(b0.picks === 0, '★ 고를 칩 · 걸음 띠가 없다 — 고를 것 없이 읽는다 (' + b0.picks + ')');
-  is(b0.secs === 8, '여덟 칸(판 X828 — 🎭 실제 상담처럼 한 칸 더)이 한 장에 <b>한꺼번에</b> 선다 — 넘기지 않는다 (' + b0.secs + ')');
+  is(b0.secs === 8, '여덟 칸(판 X830 — 🎭 실제 상담처럼 한 칸 더)이 한 장에 <b>한꺼번에</b> 선다 — 넘기지 않는다 (' + b0.secs + ')');
   is(b0.t.indexOf(b0.one) >= 0 && b0.t.indexOf(b0.at) >= 0, '47세 → 「' + b0.at + '」 한 줄을 AGE_GUIDE 에서 그대로 — ' + b0.one.slice(0, 30));
   is(/상담 방향/.test(b0.dir) && /재배치|빈 곳|노후|넉넉/.test(b0.dir), '🧭 상담 방향이 <b>단추를 안 눌러도</b> 선다');
   is(/노후 · 연금/.test(b0.need) && /47세/.test(b0.need), '💭 노후 · 연금 — 「47세」 라는 읽은 까닭과 함께');

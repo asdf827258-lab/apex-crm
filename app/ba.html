@@ -2628,6 +2628,20 @@ u.tmw{text-decoration:underline dotted var(--e-ora-d);text-decoration-thickness:
 #baDae .dh span{margin-left:auto;font-size:12px;opacity:.8}
 #baDae .dh button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:6px;min-width:30px;min-height:28px;cursor:pointer;font-weight:800}
 #baDae .db{padding:10px 12px 12px;display:grid;gap:7px}
+#baDae .dtab{position:sticky;top:0;z-index:1;display:flex;gap:4px;padding:6px 6px 0;background:var(--nv)}
+#baDae .dtab button{flex:1;border:0;border-radius:8px 8px 0 0;min-height:34px;font-weight:800;font-size:13px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+#baDae .dtab button.on{background:#fff;color:var(--nv)}
+#baDae .dtab+.dh{top:40px}
+#baDae .dbr{gap:6px}
+#baDae .bb1{background:#EEF4FF;border-radius:10px;padding:8px 10px}
+#baDae .bbh{margin-top:6px;font-weight:900;font-size:13px}
+#baDae .bbh small,#baDae .bbn small{color:var(--gy);font-weight:600}
+#baDae .bbn{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;border-bottom:1px solid #F2F4F6;padding:3px 0}
+#baDae .bbn b{min-width:6.5em}
+#baDae .bbs{margin-top:4px;font-size:12px;font-weight:800;color:var(--gy)}
+#baDae .bbrp p{margin:0 0 4px;padding:6px 9px;border-radius:10px;font-size:13.5px;line-height:1.55}
+#baDae .bbrp em{font-style:normal;margin-right:5px}
+#baDae .bbrp .me{background:#EEF4FF}#baDae .bbrp .you{background:#F2F4F6;margin-left:18px}#baDae .bbrp .tip{background:#FFF8E6;color:#7A5B00;font-size:12.5px}
 #baDae .dr{display:flex;gap:9px;align-items:baseline}
 #baDae .dr em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--blt,var(--e-ora-d));border-radius:var(--r3,7px);padding:1px 9px;min-width:62px;text-align:center}
 #baDae .dr.d-say em{background:var(--nv)}
@@ -3255,7 +3269,7 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-one.js?v=1"></script>
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=2"></script>
-<script src="ba-cut.js?v=5"></script>
+<script src="ba-cut.js?v=6"></script>
 <script src="ba-talk.js?v=1"></script>
 <script src="ba-lite.js?v=1"></script>
 <script src="ba-work.js?v=7"></script>
@@ -10000,7 +10014,7 @@ function deckPaint(){
     '<span class="dn"><b>'+(cur+1)+'</b> / '+L.length+'</span>'+
     '<button class="dnav" onclick="deckMove(1)"'+(cur>=L.length-1?' disabled':'')+' aria-label="다음 장">▶</button>'+
     '<button class="dnav kk" onclick="baKakao()" aria-label="이 장을 카톡으로 복사" title="보고 계신 이 장을 글로 복사합니다">💬</button>'+
-    '<button class="dnav dae'+(baDaeOn()?' on':'')+'" onclick="baDaeSet('+(baDaeOn()?'false':'true')+')" aria-label="설계사 대본 열고 닫기" title="장마다 여는 말 · 화면 말 · 묻는 말 · 다음 장으로 — N 키">'+baIco('mic',18)+'<span>대본</span></button>'+
+    '<button class="dnav dae'+(baDaeOn()?' on':'')+'" onclick="baDaeSet('+(baDaeOn()?'false':'true')+')" aria-label="설계사 대본 열고 닫기" title="장마다 여는 말 · 화면 말 · 묻는 말 · 다음 장으로 · 🧠 두뇌(이 고객) — N 키">'+baIco('mic',18)+'<span>대본 · 두뇌</span></button>'+
     '<button class="dnav'+(baWalkOn()?' on':'')+'" onclick="baWalkSet('+(baWalkOn()?'false':'true')+')" aria-label="설계사 길잡이 켜고 끄기" title="장마다 ① 짚기 ② 읽기 ③ 물으면">'+(baIco('compass',18)||'길잡이')+'</button>'+
     (DECK_SHOW?'<button class="dnav x" onclick="deckShow(false)" aria-label="발표 끝내기">✕</button>':''));
   baGistPaint(L,on);   /* 판 X349 — 장마다 한 줄 결론 */
@@ -10173,10 +10187,28 @@ function baDaeHtml(L,cur){
     '<div class="dfine">보험료 · 보장은 심사 결과에 따릅니다 · 세금은 「요건 충족 시」 만 · 대본은 인쇄되지 않습니다</div>'+
     '</div>';
 }
+/* 🧠 두뇌 탭 (판 X831 · 사장님 말씀 2026-12-12 「두뇌를 고객에게 보여주기에 붙여버리고」)
+   ■ 서랍 맨 위에 「📜 이 장 대본 | 🧠 두뇌」 — 두뇌는 앱(부모 창)의 bapdBriefOf 하나를 읽습니다(새로 셈하지 않음 · 5번).
+   ■ 앱 밖(이 화면만 따로 연 때)에서는 두뇌가 없다고 적습니다 — 지어 채우지 않습니다 (1번). */
+function baDaeBrain(){
+  var B=null;try{if(window.parent&&window.parent!==window&&typeof window.parent.bapdBriefOf==='function')B=window.parent.bapdBriefOf();}catch(e){B=null;}
+  if(!B)return '<div class="db"><div class="dfine">🧠 두뇌는 앱 안에서 「보장 전·후 만들기」 를 열었을 때 섭니다 — 이 화면만 따로 열면 읽을 곳이 없습니다.</div></div>';
+  var h='<div class="db dbr">'+
+    '<div class="bb1">📌 '+esc(B.one)+(B.dir?'<br><b>🧭 '+esc(B.dir)+'</b>':'')+'</div>';
+  if(B.needs&&B.needs.length)h+='<div class="bbh">💭 먼저 필요한 것 <small>— 자료에서 읽은 것 · 고객 확인 전</small></div>'+B.needs.map(function(n){return '<div class="bbn"><b>'+esc(n.k)+'</b><small>'+esc(n.why)+'</small></div>';}).join('');
+  if(B.rp&&B.rp.length)h+='<div class="bbh">🎭 이렇게 이야기해 보세요</div><div class="bbrp">'+B.rp.map(function(t){
+    var x=esc(t[1]);return t[0]==='hd'?'<div class="bbs">'+x+'</div>':t[0]==='me'?'<p class="me"><em>🧑‍💼</em>'+x+'</p>':t[0]==='you'?'<p class="you"><em>🙂</em>'+x+'</p>':'<p class="tip">💡 '+x+'</p>';}).join('')+'</div>';
+  if(B.ask&&B.ask.length)h+='<div class="bbh">🙋 아직 모르는 것 — 이렇게 물어보세요</div>'+B.ask.map(function(a){return '<div class="bbn"><b>'+esc(a.t)+'</b><small>“'+esc(a.q)+'”</small></div>';}).join('');
+  return h+'<div class="dfine">두뇌는 설계사만 봅니다 · 보험료 · 보장은 심사 결과에 따릅니다 · 인쇄되지 않습니다</div></div>';
+}
+function baDaeTab(t){S.daeTab=t;save();deckPaint();}
 function baDaePaint(L,cur,on){
   var d=document.getElementById('baDae');
   if(!d){d=document.createElement('div');d.id='baDae';d.className='noprint';d.setAttribute('role','complementary');d.setAttribute('aria-label','설계사 대본');document.body.appendChild(d);}
-  d.innerHTML=(on&&baDaeOn()&&S.mode==='show'&&L&&L[cur]&&document.querySelector('#app .show'))?baDaeHtml(L,cur):'';
+  var ok=on&&baDaeOn()&&S.mode==='show'&&L&&L[cur]&&document.querySelector('#app .show'),br=S.daeTab==='brain';
+  d.innerHTML=ok?('<div class="dtab" role="tablist"><button type="button" role="tab" aria-selected="'+(!br)+'" class="'+(br?'':'on')+'" onclick="baDaeTab(\'page\')">📜 이 장 대본</button>'+
+    '<button type="button" role="tab" aria-selected="'+br+'" class="'+(br?'on':'')+'" onclick="baDaeTab(\'brain\')">🧠 두뇌 — 이 고객</button></div>'+
+    (br?'<div class="dh">🧠 <b>윤시현의 두뇌</b> — 이 고객<span>흘끗 보고 고객을 보세요 · N 으로 닫기</span><button type="button" onclick="baDaeSet(false)" aria-label="대본 닫기">✕</button></div>'+baDaeBrain():baDaeHtml(L,cur))):'';
 }
 function baCopy(t,ok){
   function done(){toast(ok||'복사했습니다',3000);}

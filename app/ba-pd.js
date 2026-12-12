@@ -865,7 +865,7 @@
         '해지는 새 계약 승인(심사 통과)을 확인한 뒤에 — 보험료 · 보장은 심사 결과에 따릅니다.</div>' +
       '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost bapd-mini" onclick="bapdLostGo()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button></div>';
   }
-  /* 🎭 판 X828 — 실제 상담처럼(RP) · 사장님 말씀 2026-12-12 「말투 정말 실제 rp처럼 다정하게」
+  /* 🎭 판 X830 — 실제 상담처럼(RP) · 사장님 말씀 2026-12-12 「말투 정말 실제 rp처럼 다정하게」
      ■ 이 고객 자료로 <b>대화 한 판</b>을 세웁니다 — 🧑‍💼 설계사 · 🙂 고객(예상) · 💡 코치.
      ■ 숫자는 <b>이 앱이 셈한 것만</b>(건수 · 월 보험료 · 연금 · 생활비) — 모르는 칸은 그 대사를 <b>세우지 않습니다</b>(1번).
      ■ 고객 예상 말에는 숫자를 넣지 않습니다. 한장비교 금액은 설계사용이라 대사에 안 넣습니다. */
@@ -878,6 +878,17 @@
     disab: '다치시거나 아프셔서 일을 오래 못 하시게 되면, 그동안 생활비는 어떻게 하실 생각이세요?'
   };
   function bapdRp(o) {
+    var R = bapdRpTurns(o), X = R.X;
+    return '<div class="bapd-rp">' + R.T.map(function (t) {
+      var s = esc(fill(t[1]));
+      return t[0] === 'hd' ? '<div class="bapd-rp-h">' + s + '</div>' :
+        t[0] === 'me' ? '<p class="me"><b>🧑‍💼 설계사</b>' + s + '</p>' :
+        t[0] === 'you' ? '<p class="you"><b>🙂 고객 (이렇게 말씀하실 수 있어요)</b>' + s + '</p>' : '<p class="tip">💡 코치 — ' + s + '</p>';
+    }).join('') + '</div>' +
+      (X && X.pols && X.pols.length ? '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-primary" onclick="bapdLostGo()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button></div>' : '');
+  }
+  /* 대화 한 판의 <b>줄</b> — 두뇌 칸(bapdRp)과 고객 보여주기의 대본 서랍(bapdBriefOf)이 같은 줄을 읽는다 (5번) */
+  function bapdRpTurns(o) {
     var T = [], w = frameWin(), X = null, P = null;
     try { X = w && w.bctAll ? w.bctAll() : null; P = w && w.premCalc ? w.premCalc() : null; } catch (e) {}
     function me(t) { T.push(['me', t]); } function you(t) { T.push(['you', t]); } function tip(t) { T.push(['tip', t]); }
@@ -937,14 +948,23 @@
     me('보험료랑 보장은 회사 심사 결과에 따라 조금 달라질 수 있어서, 확정되면 꼭 다시 말씀드릴게요.');
     you('네, 보내 주세요. 고마워요.');
     tip('결정을 재촉하지 않습니다 — 다음 약속(날짜)만 같이 잡으세요.');
-    return '<div class="bapd-rp">' + T.map(function (t) {
-      var s = esc(fill(t[1]));
-      return t[0] === 'hd' ? '<div class="bapd-rp-h">' + s + '</div>' :
-        t[0] === 'me' ? '<p class="me"><b>🧑‍💼 설계사</b>' + s + '</p>' :
-        t[0] === 'you' ? '<p class="you"><b>🙂 고객 (이렇게 말씀하실 수 있어요)</b>' + s + '</p>' : '<p class="tip">💡 코치 — ' + s + '</p>';
-    }).join('') + '</div>' +
-      (X && X.pols && X.pols.length ? '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-primary" onclick="bapdLostGo()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button></div>' : '');
+    return { T: T, X: X };
   }
+  /* 🧠 → ▶ 고객에게 보여주기의 📜 대본 서랍 (판 X831 · 사장님 말씀 2026-12-12 「두뇌를 고객에게 보여주기에 붙여버리고」)
+     ■ 두뇌가 읽은 것을 <b>글로만</b> 넘깁니다(HTML 아님) — 서랍이 제 옷으로 그립니다. 같은 함수들을 부르니 두 벌이 아닙니다 (5번).
+     ■ 서랍은 설계사만 봅니다(처음엔 닫힘 · 인쇄 안 됨) — 고객 화면에는 아무것도 안 섭니다. */
+  function bapdPlain(h) { var d = document.createElement('div'); d.innerHTML = String(h || ''); return String(d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  window.bapdBriefOf = function () {
+    var o = ffRead(); if (!o.ok) return null;
+    var E = bapdFF(o), D = null; try { D = bapdAutoDir(o); } catch (e) { D = null; }
+    return {
+      one: bapdOneLine(o, E.N, D),
+      dir: D && D.line ? bapdPlain(rich(fill(D.line))) : '',
+      needs: E.N.map(function (n) { return { k: n.k, why: n.why.join(' / ') }; }),
+      rp: bapdRpTurns(o).T.map(function (t) { return [t[0], fill(t[1])]; }),
+      ask: bapdAsk(o, E.ff).filter(function (x) { return !/^—/.test(x.q); }).map(function (x) { return { t: x.t, q: fill(x.q) }; })
+    };
+  };
   /* 두뇌 → 전·후 만들기의 따라가기로 바로 (bctSumOpen 하나 · 5번) */
   window.bapdLostGo = function () {
     bapdSw('frmake');

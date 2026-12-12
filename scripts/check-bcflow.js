@@ -1,4 +1,4 @@
-/* 💯 빠진 보장 → 보험료 비교 「따라가기」 · 🎭 두뇌 「실제 상담처럼(RP)」 (판 X828)
+/* 💯 빠진 보장 → 보험료 비교 「따라가기」 · 🎭 두뇌 「실제 상담처럼(RP)」 (판 X830) · ⚡ 한 번에 · 🧠 보여주기 서랍 (판 X831)
    사장님 말씀 2026-12-12 —
      「말투 정말 실제 rp처럼 다정하게 만들고, 빠진 보험으로 보험료 비교하기 눌러서 그대로 따라갈수 있도록 시스템을 만들어.」
 
@@ -10,6 +10,9 @@
    [6] 새로고침해도 그 걸음에서 다시 선다
    [7] 🧠 두뇌 🎭 — 🧑‍💼 설계사 · 🙂 고객 · 💡 코치 대화 · 숫자는 앱이 셈한 것만 · 고객 말엔 숫자 없음 · 모르는 칸은 대사를 안 세운다
    [8] 🧠 두뇌의 「💯 따라가기」 가 전·후 만들기의 같은 따라가기를 연다(한 곳 · 5번)
+   [10] ⚡ 한 번에 받아오기(판 X831 · 「빠진보장 금액을 한번에 받아올수 없는지」) — 누름 한 번에 전체 + 묶음별을 같은 한 창에 차례로 ·
+        나이 · 성별을 적고 누른 그 한 번으로 이어서 · 📊 묶음별 표(설계사용) · 🔑 열쇠 만료를 그 자리에
+   [11] 🧠 두뇌를 ▶ 고객에게 보여주기의 대본 서랍에(판 X831 · 「두뇌를 고객에게 보여주기에 붙여버리고」) — 📜 | 🧠 탭 · 무대엔 안 섬
 
    ⚠ 바깥은 막습니다 — 한장비교 창은 열지 않고 window.open 을 붙잡아 주소만 봅니다 (7번).
    ⚠ 되돌림 — 각 줄은 그 고침을 일부러 되돌려 울리는 것을 손으로 확인했습니다 (8번).                */
@@ -51,10 +54,13 @@ const STEP = () => { const b = [].slice.call(document.querySelectorAll('#bctFlow
   const r1 = await pg.evaluate((STEPs) => {
     const b = document.querySelector('.bct-box .bct-go'), t = b ? b.textContent : '', oc = b ? b.getAttribute('onclick') : '';
     if (b) b.click();
-    return { t, oc, vis: getComputedStyle(document.getElementById('bctSum')).display, opened: window.__open.length, bar: document.querySelectorAll('#bctFlow .bct-fl button').length };
+    const w = document.querySelector('#bctFlow .bct-go');
+    return { t, oc, vis: getComputedStyle(document.getElementById('bctSum')).display, opened: window.__open.length, bar: document.querySelectorAll('#bctFlow .bct-fl button').length, who: w ? w.textContent : '' };
   });
-  is(/따라가기/.test(r1.t) && r1.oc === 'bctSumOpen()', '★ ✂️ 상자의 💯 단추 = 「한 걸음씩 따라가기」 (' + r1.t.slice(0, 40) + ')');
-  is(r1.vis === 'flex' && r1.opened === 0, '누르면 바깥 창이 아니라 따라가기가 뜬다 — 창 ' + r1.opened);
+  /* 판 X831 — 「빠진보장 금액을 한번에 받아올수 없는지」: 큰 단추는 ⚡ 한 번에 · 나이 · 성별이 없으면 따라가기 ① 에 멈춘다 */
+  is(/한 번에 받아오기/.test(r1.t) && r1.oc === 'bctOcAll()', '★ ✂️ 상자의 큰 단추 = 「⚡ 한 번에 받아오기」 (' + r1.t.slice(0, 40) + ')');
+  is(r1.vis === 'flex' && r1.opened === 0 && /바로 받아오기/.test(r1.who), '나이 · 성별이 없으면 창을 안 열고 따라가기 ① — 「저장하고 ⚡ 바로 받아오기」 · 창 ' + r1.opened);
+  await pg.evaluate(() => { BCT.auto = false; bctSumPaint(); });   /* 아래 [2]~[6] 은 한 걸음씩 길을 잰다 — ⚡ 는 [10] */
   is(r1.bar === 5, '걸음 띠 다섯 — 나이 · 성별 · 고르기 · 열기 · 받기 · 말씀드리기 (' + r1.bar + ')');
 
   head('[2] ⓪ 나이 · 성별 — 없으면 거기서 멈추고 그 자리에서 적는다');
@@ -155,7 +161,78 @@ const STEP = () => { const b = [].slice.call(document.querySelectorAll('#bctFlow
   const b8 = await fr.evaluate(() => ({ vis: getComputedStyle(document.getElementById('bctSum')).display, flow: !!document.getElementById('bctFlow') }));
   is(b8.vis === 'flex' && b8.flow, '★ 누르면 전·후 만들기의 그 따라가기가 뜬다 (bctSumOpen 하나 · 5번)');
 
-  head('[9] 터진 것');
+  head('[10] ⚡ 한 번에 받아오기 — 같은 한 창에 전체 + 묶음별 차례로');
+  const qp = await ctx.newPage();
+  qp.on('pageerror', e => errs.push('q: ' + String(e).slice(0, 160)));
+  await qp.goto(BASE + '/app/ba.html', { waitUntil: 'domcontentloaded' });
+  await qp.waitForFunction(() => typeof bctOcAll === 'function', null, { timeout: 60000 });
+  await qp.evaluate(() => {
+    localStorage.clear(); window.confirm = () => true; doSample(); S.who.name = '홍길동';
+    S.before.forEach(p => { p.act = 'keep'; }); S.before[1].act = 'cancel'; S.before[2].act = 'cancel';
+    S.who.age = ''; S.who.sex = ''; save(); render();
+    window.__open = []; window.open = (u, n) => { window.__open.push([u, n]); return {}; };
+    document.querySelector('.bct-box .bct-go').click();
+    document.getElementById('bctAge').value = '45'; document.getElementById('bctSex').value = '남';
+    document.querySelector('#bctFlow .bct-go').click();   /* 「저장하고 ⚡ 바로 받아오기」 — 이 한 번으로 이어서 */
+  });
+  const rid = (u) => decodeURIComponent((u.match(/rid=([^&]*)/) || [])[1] || '');
+  const q0 = await qp.evaluate(() => ({ n: window.__open.length, groups: Object.keys(bctNeeds(bctLostOf('pick')).o).length, u: window.__open.map(x => x[0]), nm: window.__open.map(x => x[1]) }));
+  is(q0.n === 1 && q0.groups >= 2 && /rid=ba%7Cpick%7C/.test(q0.u[0]), '★ 나이 · 성별을 적고 누른 <b>그 한 번</b>으로 받기가 시작된다 — 먼저 고른 것 전체 (묶음 ' + q0.groups + '가지)');
+  /* 한장비교가 금액을 보내면 → 다음 묶음으로 저절로 */
+  let k = 0;
+  for (; k < q0.groups + 1; k++) {
+    const u = await qp.evaluate(() => window.__open.length ? window.__open[window.__open.length - 1][0] : '');
+    await qp.evaluate((r) => window.dispatchEvent(new MessageEvent('message', { origin: BCT_OC_ORIGIN, data: { type: 'apexOcResult', rid: r, pt: '종합(무해지) · 20년/100세', n: 5,
+      A: { best: { co: '다라손보', pn: '다라 종합', t: 10000 + r.length * 7 } } } })), rid(u));
+    await qp.waitForTimeout(600);
+  }
+  const q1 = await qp.evaluate((src) => {
+    const STEP = new Function('return (' + src + ')()');
+    const us = window.__open.map(x => x[0]), g = us.slice(1).map(u => decodeURIComponent((u.match(/needs=([^&]*)/) || [])[1] || ''));
+    const tb = document.querySelector('#bctFlow .bct-gt'), rows = tb ? [].map.call(tb.querySelectorAll('tbody tr'), r => r.textContent) : [];
+    return { n: us.length, g, rows, step: STEP(), cur: BCT.cur, q: BCT.q.length, nm: window.__open.every(x => x[1] === 'apexBaOc') };
+  }, STEP.toString());
+  is(q1.n === q0.groups + 1 && q1.g.every(x => /^[a-z_]+:\d+$/.test(x)) && new Set(q1.g).size === q0.groups && q1.nm,
+    '★ 금액이 올 때마다 <b>누름 없이</b> 다음 묶음으로 — 전체 1 + 묶음 ' + q1.g.length + ' (' + q1.g.join(' · ') + ') · 같은 한 창');
+  is(q1.step === 4 && !q1.cur && q1.q === 0, '다 받으면 ⑤ 고객께 말씀드리기 · 줄 세우기 끝');
+  is(q1.rows.length === q0.groups && q1.rows.every(r => /\d{1,3}(,\d{3})+원/.test(r) && /다라손보/.test(r)), '★ 📊 묶음별 표 — 묶음마다 새로 들면 최저 월 보험료 (' + q1.rows.map(r => r.slice(0, 22)).join(' / ') + ')');
+  const q2 = await qp.evaluate(() => { const t = document.querySelector('#bctFlow .bct-gt'); return t ? t.textContent : ''; });
+  is(/설계사용/.test(q2) && /같지 않을 수 있습니다/.test(q2), '묶음별은 설계사용 · 더해도 한 번에 든 금액과 같지 않을 수 있다고 밝힌다');
+  /* 담보가 바뀌면 받아 둔 묶음 금액을 새 것처럼 보이지 않는다 */
+  const q2b = await qp.evaluate(() => {
+    const p = S.before[1], save0 = JSON.stringify(p); p.act = 'endo'; p.cov2 = {}; Object.keys(p.cov || {}).forEach(k => { p.cov2[k] = Math.round(+p.cov[k] / 2); }); save();
+    const d = document.createElement('div'); d.innerHTML = bctGrpHtml(bctNeeds(bctLostOf('pick'))); const t = d.textContent;
+    Object.assign(p, JSON.parse(save0)); delete p.cov2; if (JSON.parse(save0).cov2) p.cov2 = JSON.parse(save0).cov2; save(); return t;
+  });
+  is(/예전 금액/.test(q2b) && !/다라손보/.test(q2b), '담보 금액이 바뀌면 받아 둔 묶음 금액은 「예전 금액」 — 새 것처럼 안 보인다 (1번)');
+  /* 열쇠 만료 → 기다리는 자리에 말한다 · 지어 채우지 않는다 */
+  const q3 = await qp.evaluate(() => {
+    localStorage.removeItem(BCT_LS); window.__open = [];   /* 받은 금액을 비우고 다시 */
+    bctOcAll(); const r = window.__open.length ? decodeURIComponent((window.__open[0][0].match(/rid=([^&]*)/) || [])[1]) : '';
+    window.dispatchEvent(new MessageEvent('message', { origin: BCT_OC_ORIGIN, data: { type: 'apexOcNeedKey', rid: r } }));
+    const t = document.getElementById('bctFlow').textContent;
+    return { dbg: t.slice(0, 200), key: /접속 열쇠가 만료/.test(t), wait: /받는 중/.test(t), noNum: !/\d{2},\d{3}원/.test((document.querySelector('#bctFlow .bct-gt') || {}).textContent || '') };
+  });
+  is(q3.key && q3.wait, '🔑 열쇠가 만료되면 그 자리에 말하고 · 묶음은 ⏳ 받는 중으로 둔다' + (q3.key && q3.wait ? '' : ' ⟨' + q3.dbg + '⟩'));
+  await qp.close();
+
+  head('[11] 🧠 두뇌를 ▶ 고객에게 보여주기의 대본 서랍에');
+  await fr.evaluate(() => { S.who.pnNat = '130'; S.who.pnPriv = '40'; S.mode = 'show'; S.dae = true; S.daeTab = 'brain'; save(); render(); });
+  await ip.waitForTimeout(400);
+  const d11 = await fr.evaluate(() => {
+    const d = document.getElementById('baDae'), t = d ? d.innerText : '';
+    const tabs = d ? [].map.call(d.querySelectorAll('.dtab button'), b => b.textContent + (b.classList.contains('on') ? '*' : '')) : [];
+    const show = document.querySelector('#app .show'), st = show ? show.innerText : '';
+    return { t, tabs, me: d ? d.querySelectorAll('.bbrp .me').length : 0, inShow: /이렇게 이야기해 보세요|코치/.test(st), np: d ? d.classList.contains('noprint') : false,
+      one: (window.parent.bapdBriefOf() || {}).one || '' };
+  });
+  is(d11.tabs.length === 2 && /두뇌/.test(d11.tabs[1]) && /\*$/.test(d11.tabs[1]), '★ 대본 서랍에 「📜 이 장 대본 | 🧠 두뇌」 — ' + d11.tabs.join(' / '));
+  is(d11.one && d11.t.indexOf(d11.one) >= 0 && /먼저 필요한 것/.test(d11.t) && d11.me >= 10 && /물어보세요/.test(d11.t), '★ 두뇌가 읽은 것 그대로(한 줄 · 먼저 필요한 것 · 🎭 대화 ' + d11.me + '줄 · 물어보세요) — bapdBriefOf 하나 (5번)');
+  is(!d11.inShow && d11.np, '고객 화면(무대)에는 안 서고 · 인쇄되지 않는다 — 설계사만');
+  const d12 = await fr.evaluate(() => { baDaeTab('page'); const t = document.getElementById('baDae').innerText; return /여는 말/.test(t) && !/이렇게 이야기해 보세요/.test(t); });
+  is(d12, '📜 탭으로 돌리면 이 장 대본(여는 말 …)');
+
+  head('[12] 터진 것');
   if (errs.length) errs.slice(0, 4).forEach(e => console.log('      · ' + e));
   is(errs.length === 0, '터진 것 0');
   await br.close(); srv.close();
