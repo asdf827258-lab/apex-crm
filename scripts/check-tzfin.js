@@ -31,8 +31,9 @@ const names = [...tblTxt.matchAll(/:'([a-z]+)'/g)].map(m => m[1]);
 const FPJ = fs.readFileSync(path.join(ROOT, 'app', '재무설계', 'apex-fp10.js'), 'utf8');
 names.push(...[...FPJ.matchAll(/i3:'([a-z]+)'/g)].map(m => m[1]));
 is(names.length >= 17 && names.every(n => I[n]), `계산기 표(FIN_ICON3D)의 이름 ${names.length}개가 다 묶음에 있다` + (names.filter(n => !I[n]).length ? ' — 없음: ' + names.filter(n => !I[n]).join(',') : ''));
-is((FIN.match(/<style id="finTossTheme">/g) || []).length === 1, '토스 덮개는 한 장(#finTossTheme)');
-is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="finTossTheme">'), FIN.indexOf('<style id="finTossTheme">') + 200)), '새 파일 이름에 toss 를 안 썼다(check-tossname)');
+/* 판 X831 — 사장님이 고르신 「11월 모양」(2026-12-12): 토스 덮개 · A 틀 · PB 덮개는 지우지 않고 꺼 둡니다 */
+is((FIN.match(/<style id="finTossTheme"[^>]*>/g) || []).length === 1, '토스 덮개는 한 장(#finTossTheme · 11월 모양에선 꺼 둠)');
+is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="finTossTheme"'), FIN.indexOf('<style id="finTossTheme"') + 200)), '새 파일 이름에 toss 를 안 썼다(check-tossname)');
 
 (async () => {
   const { chromium } = require('playwright');
@@ -51,15 +52,16 @@ is(!/[\w-]*toss[\w-]*\.(js|html|css)/i.test(FIN.slice(FIN.indexOf('<style id="fi
     const cr = (a, bg) => { const x = lum(a), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const sb = document.querySelector('.sidebar'), bg = getComputedStyle(sb).backgroundColor;
     const low = [...document.querySelectorAll('.sidebar .sf label, .sidebar .sb-sec-head, .sidebar .ig-desc, .sidebar .sb-grp, .sidebar .pin-x, .sidebar small, .sidebar .sb-logo, .sidebar .sb-sub')]
-      .filter(e => e.offsetParent && e.textContent.trim()).map(e => ({ t: e.textContent.trim().slice(0, 10), c: cr(getComputedStyle(e).color, 'rgb(255,255,255)') })).filter(x => x.c < 4.5);
+      .filter(e => e.offsetParent && e.textContent.trim()).map(e => ({ t: e.textContent.trim().slice(0, 10), c: cr(getComputedStyle(e).color, bg) })).filter(x => x.c < 4.5);
     const inp = document.querySelector('.sidebar .sf input');
-    return { bg, low, inpC: inp ? cr(getComputedStyle(inp).color, getComputedStyle(inp).backgroundColor) : 0,
+    return { bg, low, inpC: inp ? cr(getComputedStyle(inp).color, (() => { const ib = getComputedStyle(inp).backgroundColor, a = (ib.match(/[\d.]+/g) || [])[3]; if (a == null) return ib;   /* 반투명 칸은 기둥 바탕과 섞어 잽니다 */
+        const x = ib.match(/[\d.]+/g).map(Number), y = (bg.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return 'rgb(' + [0, 1, 2].map(i => Math.round(x[i] * x[3] + y[i] * (1 - x[3]))).join(',') + ')'; })()) : 0,
       tab: document.querySelectorAll('.top-tab-grid .report-tab .rt-ico img.ico3d').length, tabs: document.querySelectorAll('.top-tab-grid .report-tab').length,
       act: document.querySelectorAll('.fst-s1 .fst-act img.ico3d').length, trk: document.querySelectorAll('.fst-trk img.ico3d').length, trkN: document.querySelectorAll('.fst-trk').length,
       say: !!document.querySelector('#fstBar .fst-say .tz-char') };
   });
-  is(/rgb\(255, 255, 255\)/.test(r.bg), '입력 기둥이 흰 판이다 — ' + r.bg);
-  is(r.low.length === 0, '입력 기둥 글씨가 흰 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
+  /* 판 X831 — 11월 모양은 입력 기둥이 남색 판입니다. 지키려던 뜻(글씨가 바탕에서 읽힌다)은 아래 두 줄이 그 바탕으로 잽니다 */
+  is(r.low.length === 0, '입력 기둥 글씨가 기둥 바탕에서 4.5 이상 — ' + (r.low.map(x => x.t + ' ' + x.c.toFixed(2)).join(' · ') || '다 넘음'));
   is(r.inpC >= 4.5, '입력 칸 글씨 대비 ' + r.inpC.toFixed(2));
   is(r.tab === r.tabs && r.tabs >= 11, `메뉴 칸 ${r.tabs}개가 모두 3D 그림 — ${r.tab}`);
   /* 판 X831 — 사장님 말씀 (2026-12-12) 「발표덱 … 그건 없애고, 따로 그 메뉴들을 분리해줘」 · 고르신 것 「계산기에서 빼서 본체로」 — 보여 줄 자료 바로 가기는 계산기 메뉴에서 빠졌습니다 */

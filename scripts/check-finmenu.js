@@ -61,7 +61,11 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
   const m0 = await seen(p);
   is(JSON.stringify(m0) === JSON.stringify(NAMES), `메뉴 열한 칸이 처음 이름 · 차례 그대로 보인다 — ${m0.length}칸 ${m0.join(' · ')}`);
   const h0 = (await heads(p)).filter(h => /^STEP/.test(h));   /* 맨 위 「📽 내 발표 자료」 머리는 STEP 이 아니라 뺍니다 */
-  is(STEPS.every((s, i) => (h0[i] || '').includes('STEP ' + (i + 1)) && (h0[i] || '').includes(s)), 'STEP 1 목표 · 2 진단 · 3 처방 · 4 실행 머리가 선다 — ' + h0.map(h => h.slice(0, 10)).join(' / '));
+  /* 판 X831 — 사장님이 고르신 「11월 모양」(2026-12-12 「11월달로 가봐」 → 「맞아, 이 모양으로」)은 위에 가로 칸 한 판이라 STEP 머리가 화면에 안 섭니다.
+     네 단계 차례는 칸 차례(위 NAMES)와 각 화면의 「STEP n · 진단 2/3」 띠가 말합니다. 머리가 서 있으면(폰 띠 · 다른 옷) 예전처럼 차례를 잽니다 */
+  const stepsDom = await p.evaluate(() => [...document.querySelectorAll('.top-tab-grid .fst-grp')].map(g => g.getAttribute('data-step')).join(','));
+  is(h0.length ? STEPS.every((s, i) => (h0[i] || '').includes('STEP ' + (i + 1)) && (h0[i] || '').includes(s)) : stepsDom === '1,2,3,4',
+     'STEP 1 목표 · 2 진단 · 3 처방 · 4 실행 — ' + (h0.length ? '머리 ' + h0.map(h => h.slice(0, 10)).join(' / ') : '묶음 차례 ' + stepsDom + ' (11월 모양 · 머리 안 보임)'));
 
   console.log('[3] 숫자 없이 누르면 그 화면 이름을 말한다');
   await p.click(MENU + '[onclick*="pension"]'); await p.waitForTimeout(300);
@@ -134,7 +138,7 @@ is(!/FIN_URL\+'\?start=nc'/.test(APP), '앱은 계산기를 start=nc 없이 문�
     is(r.fs.length === 1, `${tag} — 칸 글씨가 한 크기 — ${r.fs.join(' · ')}`);
     /* 두 칸씩(lefts) — 판 X831 에서 뺌(위 주석) */
     is(r.cut.length === 0, `${tag} — 이름이 안 잘린다` + (r.cut.length ? ' — 잘림: ' + r.cut.join(', ') : ''));
-    is(r.hd.length === 1, `${tag} — 묶음 머리가 한 글씨 — ${r.hd.join(' · ')}`);
+    is(r.hd.length <= 1, `${tag} — 묶음 머리가 한 글씨(11월 모양은 머리 없음) — ${r.hd.join(' · ') || '없음'}`);
     await u.close();
   }
 

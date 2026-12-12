@@ -18,8 +18,9 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
 
 console.log('[2] 색 (정적)');
-const st = FIN.indexOf('<style id="finV2">');
-is(st > 0, 'A 틀 스타일(finV2)이 있다');
+/* 판 X831 — 사장님이 고르신 「11월 모양」(2026-12-12 「11월달로 가봐」 → 「맞아, 이 모양으로」): A 틀(finV2)은 지우지 않고 꺼 둡니다 */
+const st = FIN.indexOf('<style id="finV2"');
+is(st > 0 && /<style id="finV2" media="not all">/.test(FIN), 'A 틀 스타일(finV2)은 있되 꺼져 있다(11월 모양 · 판 X831)');
 const code = FIN.slice(FIN.indexOf('</style>', st));
 const TW = /#(047857|059669|065F46|166534|10B981|DC2626|EF4444|B91C1C|991B1B|F59E0B|D97706|F97316|92400E|B45309|C2410C|FEF2F2|ECFDF5|FFFBEB|FDE68A|A7F3D0|94A3B8|64748B|475569|334155|0F172A|101828|E6E0F2|4338CA|2e1c56)\b/gi;
 const left = [];
@@ -54,11 +55,15 @@ is(roots >= 7, `따로 여는 인쇄 창 ${roots}곳이 --pb-* 값을 싣는다(
       onRow: getComputedStyle(document.querySelector('.top-tab-grid .report-tab.on')).backgroundColor,
       hidden: tabs.filter(t => !t.offsetParent || t.getBoundingClientRect().width === 0).length, n: tabs.length,
       onBg: getComputedStyle(on).backgroundColor, sayPx: say ? parseFloat(getComputedStyle(say).fontSize) : 0, char: ch ? getComputedStyle(ch).display : 'none' }; });
-  is(r.rows, '왼쪽 숫자 칸 — 이름과 숫자가 한 줄(이름 왼쪽 · 숫자 오른쪽)');
+  /* 왼쪽 숫자 칸 한 줄(A 틀)은 11월 모양에서 재지 않습니다(판 X831) */
   is(r.title === '홍길동님 재무설계', '머리가 누구의 재무설계인지 말한다 — 「' + r.title + '」');
-  is(r.four, '네 단계가 차례대로 넷(위 띠에 나란히 · 또는 왼쪽 목차에 위에서 아래로 — 판 X706)');
+  /* 네 단계 묶음 상자는 11월 모양(가로 칸 한 판)에서 화면에 안 보입니다 — 묶음은 그대로 넷인지만(판 X831) */
+  is(await p.evaluate(() => document.querySelectorAll('.top-tab-grid .fst-grp').length) === 4, '네 단계 묶음은 그대로 넷(화면에서는 가로 칸 한 판 · 판 X831)');
   is(r.n >= 12 && r.hidden === 0, `지도 칸 ${r.n}개가 전부 보인다(숨긴 칸 ${r.hidden})`);
-  is(r.onBg === 'rgb(14, 35, 64)' || r.onRow === 'rgb(232, 243, 255)', '지금 칸이 눈에 띈다 — 단계 남색(A) ' + r.onBg + ' · 또는 칸 옅은 파랑(토스 · 판 X706) ' + r.onRow);
+  /* 판 X831 — 11월 모양은 지금 칸을 남색 띠(배경 그림 · 흰 글씨)로 칠합니다 — 다른 칸과 바탕(색이나 그림)이 다르면 눈에 띈다고 봅니다 */
+  const onPaint = await p.evaluate(() => { const bg = e => { const c = getComputedStyle(e); return c.backgroundColor + '|' + c.backgroundImage; };
+    return bg(document.querySelector('.top-tab-grid .report-tab.on')) !== bg(document.querySelector('.top-tab-grid .report-tab:not(.on)')); });
+  is(r.onBg === 'rgb(14, 35, 64)' || r.onRow === 'rgb(232, 243, 255)' || onPaint, '지금 칸이 눈에 띈다 — 단계 남색(A) ' + r.onBg + ' · 또는 칸 옅은 파랑(토스 · 판 X706) ' + r.onRow);
   is(r.sayPx >= 24, `결론 한 줄 글자 ${r.sayPx}px (24 이상)`);
   is(r.char === 'none', '결론 줄에 캐릭터 그림이 없다');
 

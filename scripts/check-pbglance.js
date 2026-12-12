@@ -21,7 +21,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
 
 console.log('[2] 색 (정적)');
-const st = FIN.indexOf('</style>', FIN.indexOf('<style id="finPbTheme">'));
+const st = FIN.indexOf('</style>', FIN.indexOf('<style id="finPbTheme"')   /* 판 X831 — 꺼 둔 덮개(media="not all")도 같은 자리 */);
 const code = FIN.slice(st);
 const TOSS = /#(1A56DB|1D4ED8|2563EB|3182F6|1B64DA|3B82F6|60A5FA|93C5FD|38BDF8|7C3AED|8B5CF6|6D28D9|5B34AD|0891B2|06B6D4|0E7490)\b/gi;
 const left = [];

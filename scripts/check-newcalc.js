@@ -159,8 +159,8 @@ is(!/\d+(\.\d+)?%[^가-힣]{0,3}(세율|과세)|세율 \d/.test(code), '세율 �
 
   console.log('[11] 판 X725 「C로 가주고 … 왜 가입해야되는지 명확하고 직관적이게 … 모든 창들을」');
   const FIN = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8'), PB = fs.readFileSync(path.join(ROOT, 'app/재무설계/pb-theme.css'), 'utf8');
-  is(/href="pb-theme\.css"/.test(NC) && /href="재무설계\/pb-theme\.css"/.test(FIN) && /<style id="finPbTheme">/.test(FIN),
-    '두 계산기가 같은 옷 한 벌(pb-theme.css)을 입는다 — 새 창 · 옛 창(finPbTheme)');
+  is(/href="pb-theme\.css"/.test(NC) && /href="재무설계\/pb-theme\.css"/.test(FIN) && /<style id="finPbTheme"/.test(FIN),   /* 판 X831 — 사장님이 고르신 「11월 모양」(2026-12-12): 토스 덮개 · A 틀 · PB 덮개는 지우지 않고 꺼 둡니다 — 옛 창의 덮개(finPbTheme)는 꺼져 있어도 색 이름은 같은 pb-theme.css 한 곳 */
+    '두 계산기가 같은 색 이름 한 벌(pb-theme.css)을 가리킨다 — 새 창 · 옛 창');
   is(/--pb-navy:/.test(PB) && !/--pb-[a-z0-9]+\s*:/.test(NC.replace(/var\(--pb-[a-z0-9]+\)/g, '')) && !/--pb-[a-z0-9]+\s*:/.test(FIN.replace(/var\(--pb-[a-z0-9]+\)/g, '')),
     '색 이름(--pb-*)은 pb-theme.css 한 곳에서만 정한다(5번)');
   const wy = await p.evaluate(() => { const o = []; for (let i = 0; i < 4; i++) { go(i); document.querySelectorAll('.pane.on section.cd').forEach(c => { const w = c.querySelector('.why');
