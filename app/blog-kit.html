@@ -346,6 +346,16 @@ var KIT = (function(){
     else if(place && doc.subtitle.indexOf(place)>=0) add('ok','상호 자리','상호는 서브제목에.');
     else if(place) add('warn','상호 자리','서브제목에 상호가 없습니다.');
     if(!doc.subtitle) add('warn','서브제목','제목 다음 줄(서브제목)이 비었습니다.');
+    /* 서브제목은 제목에 나온 낱말을 다시 쓰지 않는다 (사장님 말씀 2026-12-09 「메인 메뉴와 겹치면 안된다」 · 「메인 제목과 겹친다」).
+       낱말 통째로, 그리고 세 글자 이상 낱말은 앞 두 글자로도 본다 — 「숙성회」 와 「숙성하는」 처럼 꼴만 바뀐 것도 겹침이다. */
+    if(doc.title && doc.subtitle){
+      var sub=doc.subtitle.replace(place||'\u0000',' '), seen={}, dup=[];
+      doc.title.split(/[\sㅣ|,·.!?~()\[\]「」—-]+/).forEach(function(w){
+        if(w.length<2 || seen[w]) return; seen[w]=1;
+        if(sub.indexOf(w)>=0 || (w.length>=3 && sub.indexOf(w.slice(0,2))>=0)) dup.push(w);
+      });
+      add(dup.length?'bad':'ok','제목·서브제목 겹침',dup.length?('서브제목에 제목 낱말이 또 나옵니다: '+dup.join(', ')+' — 서브제목은 상호 + 제목에 없는 말로.'):'겹치는 낱말 없음');
+    }
     var holes=(bodyText(doc).match(/\[\[[^\]]*\]\]/g)||[]);
     add(holes.length?'bad':'ok','확인 필요 빈칸',holes.length?('[[확인 필요]] '+holes.length+'곳이 남았습니다 — 채우거나 그 줄을 지우고 올리세요.'):'남은 빈칸 없음');
     if(kw){ var c=count(plain,kw); add(c>=10?'ok':'bad','키워드 횟수','본문에 「'+kw+'」 '+c+'번'+(c>=10?'':' — 10번 이상 (Ctrl+F 로 다시 확인)')); }
