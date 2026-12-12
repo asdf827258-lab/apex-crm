@@ -7160,6 +7160,42 @@ function jvInsAsk(q){
 }
 function jvInsGate(S){ var f0 = S.find; S.find = function(q, P){ return jvInsAsk(q) ? f0(q, P) : null; }; return S; }
 function jvInsNote(){ var I = jvIns(); return I ? I.month + ' 회사 소식지 기준(상품전략기) — 보험료 · 환급률 · 가입은 설계서와 보험사 심사 결과로 확인하십시오.' : ''; }
+/* 📜 약관 질문 — 「메리츠 요양병원 돼?」 「KB 간병 재발해도 또 줘?」 (판 X834 · 사장님 말씀 「다음 좋은 아이디어 또 제출해」 → 「응 순서대로…」)
+   상품전략기 「📋 질문 10개 × 상품 한 장 표」 를 색인(JV_X.terms)에 상품전략기 찾기 코드 그대로 뽑아 둔 것 — 여기서 다시 찾지 않습니다.
+   회사 이름이나 상품 이름이 물음에 있어야 섭니다(「갱신」 같은 흔한 말만으로는 안 섬). 문장은 약관 발췌 그대로 · 쪽까지.
+   ★ 발췌에 없으면 「없다」 가 아니라 「발췌에 없음 — 약관 원문·설계서 확인」 */
+var JV_TQ = [/요양\s*병원/, /바로\s*보장|언제\s*부터|보장\s*개시|책임\s*개시|90\s*일|대기\s*기간|면책\s*기간/, /몇\s*번|횟수|한\s*번만|매번|최초\s*1\s*회|연간\s*1\s*회/,
+  /재발|전이|재진단/, /통원|외래/, /갱신/, /제자리|경계성|유사\s*암/, /상급\s*(?:종합\s*)?병원|종합\s*병원|어느\s*병원|병원\s*(?:어디|가야|에서만)/,
+  /안\s*주는|못\s*받|면책|지급\s*(?:하지|안)|보상\s*(?:하지|안)|제외/, /1\s*년\s*(?:안|이내|미만)|첫\s*해|감액|절반|깎/];
+var JV_CO_CORE = function(c){ return String(c || '').replace(/\s+/g, '').replace(/(손해보험|화재해상|화재|해상|생명보험|생명|손보|라이프|보험)$/, ''); };
+function jvTermsAsk(q){
+  var I = jvIns(), X = jvA('JV_X'), T = X && X.terms;
+  if (!I || !T) return null;
+  var n = String(q || '').replace(/\s+/g, ''), qi = [];
+  JV_TQ.forEach(function(re, i){ if (re.test(q) && !(i === 7 && /요양\s*병원/.test(q) && !/상급|종합|어느/.test(q))) qi.push(i); });
+  if (!qi.length) return null;
+  var ps = I.products.filter(function(p){ var s = String(p.n || '').replace(/\(.*?\)|\s+/g, ''); return s.length >= 5 && n.indexOf(s.slice(0, 5)) >= 0; });
+  if (!ps.length) ps = I.products.filter(function(p){ var c = JV_CO_CORE(p.co); return c.length >= 2 && n.indexOf(c) >= 0; });
+  if (!ps.length) return null;
+  return { I: I, T: T, qi: qi, ps: ps };
+}
+JV_FIND.push({k:'insterms', id:'insight', n:'상품전략기 · 약관 질문', know:1, ext:1, find:function(q){
+  var A = jvTermsAsk(q); if (!A) return null;
+  var rows = [], none = [];
+  A.ps.forEach(function(p){
+    var R = (A.T.rows[p.id] || []).filter(function(r){ return r[3].some(function(i){ return A.qi.indexOf(i) >= 0; }); });
+    if (!R.length) { if (A.T.rows[p.id]) none.push(p.n); return; }
+    rows.push({t:'📜 ' + p.co + ' · ' + p.n + ' — ' + A.qi.map(function(i){ return A.T.qs[i]; }).join(' · '),
+      s:R.slice(0, 2).map(function(r){ return '「' + r[1] + '」 — ' + r[0] + (r[2] ? ' · ' + r[2] : ''); }),
+      say:p.co + ' ' + p.n + ' 약관' + (R[0][2] ? '(' + R[0][2] + ')' : '') + '에 이렇게 적혀 있어요. 「' + R[0][1] + '」',
+      open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 약관 탭에서 원문끼리 보기'}});
+  });
+  if (!rows.length && !none.length) return null;
+  if (none.length) rows.push({t:'📭 약관 발췌에서 이 말을 못 찾은 상품 ' + none.length + '개', s:[none.slice(0, 6).join(' · ') + (none.length > 6 ? ' 외 ' + (none.length - 6) : ''),
+    '발췌에 없다고 보장을 안 하는 것은 아닙니다 — 약관 원문 · 설계서로 확인하십시오.'], open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}});
+  return {rows:rows.slice(0, 5), more:Math.max(0, rows.length - 5), unit:'개 상품',
+    note:A.I.month + ' 상품전략기 약관 발췌 기준 — 문장은 약관 그대로, 지급 여부 · 금액은 약관 원문과 설계서로 확인하십시오.'};
+}});
 JV_FIND.push(jvInsGate(jvNoteAt(jvInsNote, jvKnowSrc('insp', 'insight', '상품전략기 · 이달 상품', function(){ var I = jvIns(); return I ? I.products : []; },
   {t:function(p){ return p.n; }, k:function(p){ return p.full + ' ' + p.co + ' ' + (JV_INS_CAT[p.cat] || '') + ' ' + String(p.sub || '').split(' ').map(function(s){ return JV_INS_CAT[s] || ''; }).join(' ') + (p.nw ? ' 신상품 새상품' : ''); },
    b:function(p){ return p.target + ' ' + p.why + ' ' + (p.feat || []).join(' '); }},
