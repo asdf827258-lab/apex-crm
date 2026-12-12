@@ -1,4 +1,4 @@
-/* 📄 빠진 보장 + 부족한 곳을 채우면 — 한장 보험료 비교 자료 (판 X840)
+/* 📄 빠진 보장 + 부족한 곳을 채우면 — 한장 보험료 비교 자료 (판 X844)
    사장님 말씀 2026-12-12 —
      「해지해서 빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로 만들어서 바로 정리해줘」
 
@@ -70,7 +70,7 @@ const ROWS = () => [].slice.call(document.querySelectorAll('#bflSheet .bfl-t tbo
     window.open = (u) => { window.__open.push(u); return fake; };
   };
   await pg.evaluate(SETUP);
-  if (await pg.evaluate(() => typeof bflOpen !== 'function')) { is(false, '📄 채우면 자료(bflOpen)가 없습니다 — 판 X840 가 빠졌습니다'); await br.close(); srv.close(); process.exit(1); }
+  if (await pg.evaluate(() => typeof bflOpen !== 'function')) { is(false, '📄 채우면 자료(bflOpen)가 없습니다 — 판 X844 가 빠졌습니다'); await br.close(); srv.close(); process.exit(1); }
 
   head('[1] 들어가는 길 — ✂️ 상자 · 따라가기 ⑤');
   const r1 = await pg.evaluate(() => {
