@@ -40,6 +40,9 @@ ok(get('상호 자리').lv==='ok','상호는 서브제목에');
 // ③ 되돌림
 const C2=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','내돈내산으로 벗들이랑')),opt);
 ok(C2.find(c=>c.name==='금지어').lv==='bad','★ 「내돈내산」 을 넣으면 ⛔');
+ok(C.find(c=>c.name==='확인 필요 빈칸').lv==='ok','술벗상회 원고엔 빈칸이 없다');
+const C5=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','[[확인 필요: 누구와]] 오늘은 벗들이랑')),opt);
+ok(C5.find(c=>c.name==='확인 필요 빈칸').lv==='bad','★ [[확인 필요]] 가 남으면 ⛔ (지어내지 않은 자리를 그대로 올리지 않게)');
 let t9=text, k=0; t9=t9.replace(/순천 숙성회/g,m=>(++k===4?'순천 회':m));
 const c9=KIT.check(KIT.parse(t9),opt).find(c=>c.name==='키워드 횟수');
 ok(c9.lv==='bad','★ 키워드를 9번으로 줄이면 ⛔ — '+c9.say);
