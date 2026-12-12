@@ -109,12 +109,25 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   const S2 = I.caroPlan(Object.assign({}, P, { numbers: [{ label: '일당', value: '가입금액의 50% / 100%' }], isNew: false, trust: '약관을 보니 하루 6시간만 써도 나와요. 같이 볼까요?' }));
   is(!S2.some(x => x.layout === 'stat') && S2.length === 8, '받는 돈 숫자가 없으면 큰 숫자 장을 건너뛴다');
   is(/보장 뉴스/.test(S2[0].kicker) && /충분할까요/.test(S2[1].title), '지난달 상품은 「보장 뉴스」 · 약관 설명으로 시작하는 글은 걱정 장에 안 씀');
-  win.inwOpen(P);
-  is(win.CN.ai.length === 9 && /약관 근거/.test(win.CN.aiTopic) && /1,000만원/.test(win.CN.aiTopic), '캐러셀 칸에 9장 · 원문 칸에 숫자까지(「원문에 없던 숫자」 헛경고 0)');
+  win.inwCaro(P);
+  is(win.CN.ai.length === 9 && /약관 근거/.test(win.CN.aiTopic) && /1,000만원/.test(win.CN.aiTopic), '「🃏 카드뉴스로 만들기」 → 캐러셀 칸에 9장 · 원문 칸에 숫자까지(「원문에 없던 숫자」 헛경고 0)');
   is(win.cardnewsSlides().length === 9, '내 소개 장을 꺼 두면 9장 그대로');
   win.inwMeAdd(); await tick();
   is(win.cardnewsSlides().length === 10, '켜 두면 상품전략기 캐러셀에도 10번째로');
   is(/numbers: \(c\.c_numbers/.test(INS) && /소식지/.test(pay), '상품전략기는 고객 화면 숫자(c_numbers)만 · 「소식지」 줄은 거른다');
+
+  head('⑥+ 📜 고객에게 보낼 한 장 — 길게 한 장 (판 X834 · 「카드뉴스가 아니라 고객에게 보낼 한장으로 길게 딱 깔끔하게」)');
+  { const L = I.longPlan(P), J = JSON.stringify(L);
+    is(typeof win.inwOpen === 'function' && /LONG\.P = P;[\s\S]{0,200}longShow\(\)/.test(SRC), '상품전략기 「📣 고객뉴스」 → 한 장 창이 먼저(카드뉴스는 그 안 「🃏 카드뉴스로 만들기」)');
+    is(L.big && L.big.n === '1,000만원' && L.more.length >= 1 && /^2026년 12월 · 새로 나온 보장 소식$/.test(L.chip), '같은 뉴스 차례 · 큰 숫자는 받는 돈');
+    is(!/소식지|500만원|6천만원/.test(J) && !/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|AIA|처브/.test(J), '회사 이름 · 「소식지」 줄 없음');
+    is(L.get.length === P.get.length && L.not.length === P.not.length && L.get.every((t, i) => t === P.get[i]), '한 장은 길어도 되니 줄을 자르지 않는다(고객 화면 글 그대로)');
+    is(/가상 사례예요\. 실제로 받는 금액은 가입 내용에 따라 달라요/.test(SRC) && /꼭 알아 두세요/.test(SRC), '「예를 들어」 는 가상 사례 · 「꼭 알아 두세요」 를 빼지 않음');
+    is(/보내는 사람/.test(SRC) && /meName\(\)/.test(SRC.slice(SRC.indexOf('function longPaint'))), '맨 아래 보내는 사람 = 내 사진 · 이름 · 한마디(이 기기에만)');
+    is(/꾹 눌러 저장/.test(SRC) && /function \(\) \{\s*if \(!LONG\.c\) return;\s*if \(typeof cnDownload === 'function'\)/.test(SRC) && /navigator\.share\(\{ files: \[f\] \}\)/.test(SRC), '⬇ 저장(CRM cnDownload) · 📤 공유 · 카톡 안에선 「꾹 눌러 저장」');
+    is(/LF = ' Pretendard, /.test(SRC), '캔버스 글꼴 줄이 맞는 모양(「800 68px Pretendard, …」)');
+    is(/#inwLong button\{min-height:44px/.test(SRC) && /#inwLong \.me input\{min-height:44px/.test(SRC), '단추·입력칸 44px');
+  }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');

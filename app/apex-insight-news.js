@@ -73,10 +73,12 @@
   }
   function addMe(silent) {
     ME.on = '1'; meSave();
-    loadMeImg(function () { redraw(); if (!silent) toastS('마지막 장에 내 소개를 넣었어요 — 정책·상품 뉴스 캐러셀에도 늘 붙어요.', 3000); });
+    loadMeImg(function () { redrawAll(); if (!silent) toastS('마지막 장에 내 소개를 넣었어요 — 정책·상품 뉴스 캐러셀에도 늘 붙어요.', 3000); });
   }
   function removeMe() { ME.on = ''; meSave(); syncImg(-1); if (typeof CN !== 'undefined') { var n = cardnewsSlides().length; if (CN.i >= n) CN.i = Math.max(0, n - 1); } redraw(); }
-  function refreshMe() { loadMeImg(redraw); }
+  function refreshMe() { loadMeImg(redrawAll); }
+  /* 카드뉴스 칸과 「📜 한 장」 창을 같이 다시 그린다(판 X834) */
+  function redrawAll() { redraw(); try { if (document.getElementById('inwLong')) longShow(); } catch (e) {} }
   loadMeImg();
 
   window.inwMeAdd = function () { addMe(false); };
@@ -194,7 +196,7 @@
     S.push({ layout: 'cta', kicker: '같이 확인해요', title: '증권 사진 한 장이면 돼요\n**빠진 곳**이 있는지 같이 볼게요', sub: tq.q, img: '상담 테이블에서 미소 지으며 설명하는 보험 설계사, 자연광' });
     return S;
   }
-  window.inwOpen = function (P) {
+  window.inwCaro = function (P) {
     if (!P || !P.title) { toastS('고객 화면 글이 없는 상품이에요.'); return; }
     if (!hasCN() || typeof cnAiToSlides !== 'function') { toastS('캐러셀 칸을 못 찾았어요 — CRM 을 새로고침해 주세요.'); return; }
     var plan = caroPlan(P);
@@ -209,10 +211,212 @@
       if (!h) { if (n++ < 25) setTimeout(put, 200); return; }
       h.innerHTML = renderTodayCard();
       if (h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toastS('캐러셀 칸에 ' + cardnewsSlides().length + '장을 채웠어요 — 테마·사진을 고르고 저장해서 보내세요.' + (meIdx() < 0 ? ' 위 띠에서 내 사진·이름 장도 넣을 수 있어요.' : ''), 7000);
+      toastS('카드뉴스 칸에 ' + cardnewsSlides().length + '장을 채웠어요 — 테마·사진을 고르고 저장해서 보내세요.' + (meIdx() < 0 ? ' 위 띠에서 내 사진·이름 장도 넣을 수 있어요.' : ''), 7000);
     })();
   };
 
+
+  /* ══ 📜 고객에게 보낼 한 장 — 길게 한 장 (판 X834) ══
+     사장님 말씀 2026-12-12 「카드뉴스가 아니라 고객에게 보낼 한장으로 길게 딱 깔끔하게 만들어줘!」
+     상품전략기 「📣 고객뉴스」 → 이 한 장이 먼저 뜬다(카드뉴스는 그 아래 「카드뉴스로 만들기」 로 남김).
+     글 차례는 뉴스 순서 그대로(caroPlan 과 같은 글 · 같은 거름) — 다만 한 장은 길어도 되니 <b>줄을 자르지 않는다</b>.
+     맨 아래는 내 사진·이름·한마디(이 기기에만 · ME). 심의 문구·필수안내는 없음(사장님 결정 · 고객 1:1 직접 전달용).
+     그림은 캔버스로 직접 — 1080px 폭, 높이는 글 길이만큼. 카톡 안 브라우저는 내려받기가 막혀서 그림을 화면에 띄워 「꾹 눌러 저장」 도 같이. */
+  var LW = 1080, LP = 80, LF = ' Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif';
+  var LC = { ink: '#191F28', body: '#4E5968', sub: '#8B95A1', blue: '#1B64DA', blueBg: '#EEF4FF', line: '#E5E8EB', gray: '#F4F5F7', amber: '#B45309', amberBg: '#FFF7E8', navy: '#0B2447' };
+  function longPlan(p) {
+    var tq = trustQ(p), nums = okNums(p), pk = pickNum(nums), i;
+    var worry = sents(tq.rest).filter(function (x) { return !!x.trim(); });
+    if (worry.length && /^(약관|다만|이 보험|이 상품)/.test(worry[0].trim())) worry = [];
+    var more = []; for (i = 0; i < nums.length && more.length < 4; i++) if (!pk || nums[i] !== pk.n) more.push({ l: nums[i].label, v: nums[i].value });
+    return {
+      chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장 소식' : (p.cat || '보장') + ' · 보장 뉴스',
+      title: p.title || '', worry: worry.length ? worry.join(' ') : '이런 일이 생기면, 지금 보험으로 충분할까요? 한 번쯤 궁금하셨죠?',
+      one: p.one || '', big: pk ? { label: pk.n.label.replace(/\s*\(.*$/, '').length >= 4 ? pk.n.label.replace(/\s*\(.*$/, '') : pk.n.label, n: pk.big, v: pk.n.value } : null,
+      more: more, story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: '' + p.story.text } : null,
+      get: (p.get || []).slice(0, 4), not: (p.not || []).slice(0, 4), ask: tq.q
+    };
+  }
+  function wrapL(x, t, w) {
+    var out = [], words = ('' + (t || '')).replace(/\s+/g, ' ').trim().split(' '), cur = '', k, ch;
+    for (k = 0; k < words.length; k++) {
+      var wd = words[k], test = cur ? cur + ' ' + wd : wd;
+      if (x.measureText(test).width <= w) { cur = test; continue; }
+      if (cur) { out.push(cur); cur = ''; }
+      if (x.measureText(wd).width <= w) { cur = wd; continue; }
+      for (ch = 0; ch < wd.length; ch++) { if (x.measureText(cur + wd.charAt(ch)).width > w && cur) { out.push(cur); cur = ''; } cur += wd.charAt(ch); }
+    }
+    if (cur) out.push(cur);
+    /* 문장부호만 다음 줄로 떨어지지 않게 */
+    for (k = 1; k < out.length; k++) if (/^[.,?!)」』]/.test(out[k])) { out[k - 1] += out[k].charAt(0); out[k] = out[k].slice(1).trim(); if (!out[k]) { out.splice(k, 1); k--; } }
+    return out;
+  }
+  function rr(x, X, Y, W, H, r, fill) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.fillStyle = fill; x.fill(); }
+  /* 글 한 덩이 — dry 면 높이만 잰다 */
+  function txt(x, dry, t, X, Y, W, font, color, lh) {
+    x.font = font + LF; var L = wrapL(x, t, W), k;
+    if (!dry) { x.fillStyle = color; x.textBaseline = 'top'; for (k = 0; k < L.length; k++) x.fillText(L[k], X, Y + k * lh); }
+    return L.length * lh;
+  }
+  function longPaint(x, dry, D) {
+    var W = LW - LP * 2, y = 96, i, h, X = LP;
+    /* 머리 */
+    x.font = '700 30px' + LF; var cw = x.measureText(D.chip).width + 48;
+    if (!dry) { rr(x, X, y, cw, 60, 30, LC.blueBg); x.fillStyle = LC.blue; x.textBaseline = 'middle'; x.fillText(D.chip, X + 24, y + 31); }
+    y += 60 + 36;
+    y += txt(x, dry, D.title, X, y, W, '800 68px', LC.ink, 92) + 20;
+    y += txt(x, dry, '새로 나온 보장, 쉽게 풀어 드릴게요', X, y, W, '500 34px', LC.sub, 48) + 64;
+    function sec(k) { if (!dry) { x.fillStyle = LC.blue; x.font = '800 30px' + LF; x.textBaseline = 'top'; x.fillText(k, X, y); } y += 52; }
+    function rule() { if (!dry) { x.fillStyle = LC.line; x.fillRect(X, y, W, 2); } y += 64; }
+    /* 걱정 */
+    rule(); sec('요즘 이런 걱정');
+    y += txt(x, dry, D.worry, X, y, W, '700 44px', LC.ink, 66) + 64;
+    /* 그래서 나온 보장 */
+    if (D.one) { rule(); sec('그래서 이런 보장이 나왔어요'); y += txt(x, dry, D.one, X, y, W, '500 40px', LC.body, 64) + 64; }
+    /* 큰 숫자 */
+    if (D.big) {
+      var bh = 0, by = y; x.font = '700 34px' + LF;
+      bh += 56 + txt(x, true, D.big.label, 0, 0, W - 112, '700 36px', LC.ink, 52) + 16 + 130 + 16 + txt(x, true, D.big.v, 0, 0, W - 112, '500 32px', LC.body, 48) + 20 + 44 + 56;
+      if (!dry) {
+        rr(x, X, by, W, bh, 36, LC.blueBg);
+        var yy = by + 56; x.fillStyle = LC.blue; x.font = '800 28px' + LF; x.textBaseline = 'top'; x.fillText('약관으로 확인한 숫자', X + 56, yy); yy += 52;
+        yy += txt(x, false, D.big.label, X + 56, yy, W - 112, '700 36px', LC.ink, 52) + 16;
+        x.font = '900 120px' + LF; x.fillStyle = LC.blue; x.fillText(D.big.n, X + 52, yy); yy += 130 + 16;
+        yy += txt(x, false, D.big.v, X + 56, yy, W - 112, '500 32px', LC.body, 48) + 20;
+        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가입 내용에 따라 달라요', X + 56, yy);
+      }
+      y += bh + 64;
+    }
+    /* 숫자로 더 */
+    if (D.more.length) {
+      rule(); sec('약관에 이렇게 적혀 있어요');
+      for (i = 0; i < D.more.length; i++) {
+        y += txt(x, dry, D.more[i].l, X, y, W, '700 36px', LC.ink, 52) + 6;
+        y += txt(x, dry, D.more[i].v, X, y, W, '500 34px', LC.body, 52) + (i < D.more.length - 1 ? 36 : 64);
+      }
+    }
+    /* 예를 들어 */
+    if (D.story) {
+      var sh = 56 + 44 + txt(x, true, D.story.text, 0, 0, W - 112, '500 38px', LC.ink, 62) + 24 + 44 + 56, sy = y;
+      if (!dry) {
+        rr(x, X, sy, W, sh, 36, LC.gray);
+        var s2 = sy + 56; x.font = '800 28px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top';
+        x.fillText('예를 들어' + (D.story.who ? ' · ' + D.story.who : ''), X + 56, s2); s2 += 44 + 8;
+        s2 += txt(x, false, D.story.text, X + 56, s2 - 8, W - 112, '500 38px', LC.ink, 62) + 24;
+        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가상 사례예요. 실제로 받는 금액은 가입 내용에 따라 달라요.', X + 56, s2 - 8);
+      }
+      y += sh + 64;
+    }
+    /* 셀프 체크 */
+    if (D.get.length) {
+      rule(); sec('지금 보험에 이게 있나요?');
+      for (i = 0; i < D.get.length; i++) {
+        if (!dry) { x.strokeStyle = LC.blue; x.lineWidth = 4; x.strokeRect(X + 2, y + 8, 40, 40); }
+        h = txt(x, dry, D.get[i], X + 68, y, W - 68, '500 38px', LC.ink, 58); y += h + 30;
+      }
+      y += 34;
+    }
+    /* 꼭 알아 두세요 */
+    if (D.not.length) {
+      var nh = 56 + 52, k2;
+      for (k2 = 0; k2 < D.not.length; k2++) nh += txt(x, true, D.not[k2], 0, 0, W - 112 - 36, '500 34px', LC.body, 54) + 24;
+      nh += 32; var ny = y;
+      if (!dry) {
+        rr(x, X, ny, W, nh, 36, LC.amberBg);
+        var n2 = ny + 56; x.font = '800 30px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('꼭 알아 두세요', X + 56, n2); n2 += 52;
+        for (k2 = 0; k2 < D.not.length; k2++) { x.fillStyle = LC.amber; x.font = '800 34px' + LF; x.fillText('·', X + 56, n2); n2 += txt(x, false, D.not[k2], X + 56 + 36, n2, W - 112 - 36, '500 34px', LC.body, 54) + 24; }
+      }
+      y += nh + 64;
+    }
+    /* 같이 봐요 */
+    var ch = 64 + 2 * 66 + 24 + txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 54) + 64, cy = y;
+    if (!dry) {
+      rr(x, X, cy, W, ch, 40, LC.navy);
+      x.textBaseline = 'top'; x.font = '800 50px' + LF; x.fillStyle = '#fff'; x.fillText('증권 사진 한 장이면 돼요', X + 56, cy + 64);
+      x.fillStyle = '#8FB8FF'; x.fillText('빠진 곳이 있는지 같이 볼게요', X + 56, cy + 64 + 66);
+      txt(x, false, D.ask, X + 56, cy + 64 + 132 + 24, W - 112, '500 34px', '#D6E2F5', 54);
+    }
+    y += ch + 72;
+    /* 보내는 사람 */
+    var nm = meName(), ph = 168;
+    if (!dry) {
+      if (MEIMG) { x.save(); x.beginPath(); x.arc(X + ph / 2, y + ph / 2, ph / 2, 0, Math.PI * 2); x.clip(); var iw = MEIMG.width, ih = MEIMG.height, sz = Math.min(iw, ih); x.drawImage(MEIMG, (iw - sz) / 2, 0, sz, sz, X, y, ph, ph); x.restore(); }
+      else { x.beginPath(); x.arc(X + ph / 2, y + ph / 2, ph / 2, 0, Math.PI * 2); x.fillStyle = LC.gray; x.fill(); x.font = '64px' + LF; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('🙂', X + ph / 2, y + ph / 2 + 4); x.textAlign = 'left'; }
+      x.textBaseline = 'top'; x.font = '500 30px' + LF; x.fillStyle = LC.sub; x.fillText('보내는 사람', X + ph + 40, y + 14);
+      x.font = '800 44px' + LF; x.fillStyle = LC.ink; x.fillText(nm ? '안녕하세요, ' + nm + '입니다' : '안녕하세요 :)', X + ph + 40, y + 56);
+    }
+    var sayH = txt(x, true, meSay(), 0, 0, W - ph - 40, '500 32px', LC.body, 48);
+    if (!dry) txt(x, false, meSay(), X + ph + 40, y + 116, W - ph - 40, '500 32px', LC.body, 48);
+    y += Math.max(ph, 116 + sayH) + 96;
+    return y;
+  }
+  function longCanvas(D) {
+    var c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = LW; c.height = 10; var H = Math.ceil(longPaint(x, true, D));
+    c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, LW, H);
+    longPaint(x, false, D); return c;
+  }
+  var LONG = { P: null, url: '' };
+  function longCss() {
+    if (document.getElementById('inwLongCss')) return;
+    var s = document.createElement('style'); s.id = 'inwLongCss';
+    s.textContent = [
+      '#inwLong{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:rgba(15,23,42,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}',
+      '#inwLong .box{background:#fff;max-width:560px;width:100%;margin:16px;border-radius:20px;padding:16px;box-sizing:border-box;font-size:15px;line-height:1.55;color:#191F28}',
+      '#inwLong .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}#inwLong .hd b{flex:1;font-size:17px}',
+      '#inwLong button{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:800;cursor:pointer;background:#1B64DA;color:#fff;font-size:15px}',
+      '#inwLong button.g{background:#F2F4F6;color:#191F28}',
+      '#inwLong .acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#inwLong .acts button{flex:1;min-width:140px}',
+      '#inwLong .me{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#EBF3FF;border-radius:14px;padding:10px;margin-bottom:10px}',
+      '#inwLong .me input{min-height:44px;border:1.5px solid #B9D1F5;border-radius:10px;padding:0 10px;font-size:15px;box-sizing:border-box;background:#fff}',
+      '#inwLong .me input.nm{width:120px}#inwLong .me input.say{flex:1;min-width:160px}',
+      '#inwLong img.pv{width:100%;display:block;border-radius:12px;border:1px solid #E5E8EB}',
+      '#inwLong .tip{font-size:14px;color:#4E5968;margin:6px 0 0}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+  function longShow() {
+    var P = LONG.P; if (!P) return;
+    var c = longCanvas(longPlan(P)); LONG.c = c; LONG.url = c.toDataURL('image/png');
+    var el = document.getElementById('inwLong');
+    if (!el) { longCss(); el = document.createElement('div'); el.id = 'inwLong'; el.onclick = function (e) { if (e.target === el) window.inwLongClose(); }; document.body.appendChild(el); }
+    el.innerHTML = '<div class="box"><div class="hd"><b>📜 고객에게 보낼 한 장</b><button class="g" onclick="inwLongClose()">닫기</button></div>' +
+      '<div class="me">👤 <input class="nm" type="text" placeholder="이름" value="' + E(meName()) + '" onchange="inwMeSet(\'name\',this.value)">' +
+      '<input class="say" type="text" placeholder="' + E(meSay()) + '" value="' + E(ME.say) + '" onchange="inwMeSet(\'say\',this.value)">' +
+      '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
+      '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
+      '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
+      '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
+      '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button></div>' +
+      '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)"></div>';
+  }
+  function longName() { var d = new Date(); return '고객소식_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  window.inwLongSave = function () {
+    if (!LONG.c) return;
+    if (typeof cnDownload === 'function') { cnDownload(LONG.c, longName()); return; }
+    var a = document.createElement('a'); a.href = LONG.url; a.download = longName() + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
+  };
+  window.inwLongShare = function () {
+    if (!LONG.c || !navigator.share) return;
+    LONG.c.toBlob(function (b) {
+      try {
+        var f = new File([b], longName() + '.png', { type: 'image/png' });
+        if (navigator.canShare && !navigator.canShare({ files: [f] })) { window.inwLongSave(); return; }
+        navigator.share({ files: [f] })['catch'](function () {});
+      } catch (e) { window.inwLongSave(); }
+    }, 'image/png');
+  };
+  window.inwLongClose = function () { var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
+  window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
+  /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
+  window.inwOpen = function (P) {
+    if (!P || !P.title) { toastS('고객 화면 글이 없는 상품이에요.'); return; }
+    LONG.P = P;
+    var go2 = function () { try { longShow(); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
+    else go2();
+  };
+
   /* 점검용 */
-  window._inw = { caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
