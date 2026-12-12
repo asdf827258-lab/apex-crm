@@ -153,6 +153,9 @@ button,input,select,textarea{font-family:inherit;font-size:15px}
 .mats a .e{flex:none;font-size:20px}
 .mats a b{display:block;font-size:14px}.mats a small{display:block;font-size:12px;color:var(--sub);line-height:1.45}
 .mats a .ar{margin-left:auto;color:#B0B8C1;flex:none}
+.need{margin-top:6px;padding:10px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #FDE7B0}
+.need b{display:block;font-size:14px;line-height:1.45}.need b i{font-style:normal;font-weight:700;font-size:12px;color:#8A5A12;margin-left:4px}
+.need small{display:block;font-size:12.5px;color:#6B4E16;line-height:1.55;margin-top:3px}
 .none{font-size:13px;color:var(--sub);background:var(--bg);border-radius:12px;padding:10px}
 .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .foot .btn{flex:1}
@@ -377,6 +380,11 @@ function renderPlan(c){
   var h='<div class="card"><h2>4주 교육 구성</h2><div class="flow">',i,f=SN_FLOW.split('→');
   for(i=0;i<f.length;i++)h+='<span>'+(i+1)+'. '+esc(f[i].trim())+'</span>';
   h+='</div><div class="sub" style="font-size:13px;color:var(--sub);line-height:1.6">주마다 — 자료로 <b>교육</b> → 과제의 실습/적용 방법대로 <b>실습</b> → 고객 앞 <b>현장 적용</b> → 주간 점검에서 <b>피드백</b>(📝 기록) → 2점 이하 과제는 <b>재실습</b>. 과제를 누르면 공부할 자료가 같이 열립니다.</div></div>';
+  if(SN_NEED.length){
+    h+='<div class="card"><h2>📮 아직 없는 자료 <small>받으면 그 과제에 넣습니다 — 없는 것은 지어 넣지 않았습니다</small></h2>';
+    for(i=0;i<SN_NEED.length;i++)h+='<div class="need"><b>'+esc(SN_NEED[i].t)+' <i>과제 '+SN_NEED[i].n.join(' · ')+'</i></b><small>'+esc(SN_NEED[i].ask)+'</small></div>';
+    h+='</div>';
+  }
   for(var w=0;w<SN_WEEKS.length;w++){
     var W=SN_WEEKS[w],done=0,redo=[];
     for(i=0;i<W.tasks.length;i++){var s=scoreOf(c,W.tasks[i]);if(s>=SN_SCORE.done)done++;else if(s)redo.push(W.tasks[i]);}
@@ -426,9 +434,14 @@ function openTask(n){
     '<div class="it chk"><span>관리자 확인 포인트</span><p>'+esc(t.chk)+'</p></div>'+
     '<div class="it"><span>점수(1~4) · 3점 이상 완료 · 확인일 '+(o.d?esc(o.d):'—')+'</span>'+scoreBtns(n,s,'score')+'</div>'+
     '<div class="it mats"><span>📚 이 과제 공부 자료 — 앱에 이미 있는 것</span>';
-  if(!m.length)h+='<div class="none">앱 안에 딱 맞는 자료가 아직 없습니다 — 관리자 자료 · 회사 교육으로 합니다. 지어 넣지 않았습니다.</div>';
-  for(i=0;i<m.length;i++)h+='<a href="'+esc(matHref(m[i]))+'" data-mat="'+n+':'+i+'" target="_blank" rel="noopener"><span class="e">'+m[i].e+'</span><span><b>'+esc(m[i].t)+'</b><small>'+esc(m[i].d||'')+'</small></span><span class="ar">↗</span></a>';
-  h+='</div>'+fld('task.'+n+'.fb','피드백/보완',o.fb,true)+fld('task.'+n+'.re','재실습 계획',o.re,true);
+  var mi=[],mx=[];for(i=0;i<m.length;i++)(m[i].x?mx:mi).push(i);
+  if(!mi.length)h+='<div class="none">앱 안에 딱 맞는 자료가 아직 없습니다 — 지어 넣지 않았습니다.</div>';
+  for(i=0;i<mi.length;i++)h+=matA(n,mi[i]);
+  h+='</div>';
+  if(mx.length){h+='<div class="it mats"><span>🏛 근거 — 공신력 있는 기관 원문</span>';for(i=0;i<mx.length;i++)h+=matA(n,mx[i]);h+='</div>';}
+  var nd=needOf(n);
+  if(nd.length){h+='<div class="it"><span>📮 아직 없는 자료 — 받으면 넣습니다</span>';for(i=0;i<nd.length;i++)h+='<div class="need"><b>'+esc(nd[i].t)+'</b><small>'+esc(nd[i].ask)+'</small></div>';h+='</div>';}
+  h+=fld('task.'+n+'.fb','피드백/보완',o.fb,true)+fld('task.'+n+'.re','재실습 계획',o.re,true);
   document.getElementById('pg').innerHTML=h;
   document.getElementById('ov').classList.add('on');
   SN.sheet=n;
@@ -436,7 +449,9 @@ function openTask(n){
 function closeTask(){document.getElementById('ov').classList.remove('on');SN.sheet=0;render();}
 /* 자료 — {bm:'권-쪽'} 은 보험 마스터 아카데미 그 쪽, {go:'앱 화면 id'} 은 앱 안 그 화면, {u:'파일#자리'} 는 새 창.
    앱 안에서 열렸으면 앱의 길(bohumAt · go)을 그대로 씁니다 — 새로 로그인하지 않게. */
-function matHref(m){return m.bm?'보험아카데미/index.html#'+m.bm:m.go?'index.html?go='+m.go:m.u;}
+function matA(n,i){var m=SN_MAT[n][i];return '<a href="'+esc(matHref(m))+'" data-mat="'+n+':'+i+'" target="_blank" rel="noopener"><span class="e">'+m.e+'</span><span><b>'+esc(m.t)+'</b><small>'+(m.src?'출처 · '+esc(m.src)+(m.d?' — ':''):'')+esc(m.d||'')+'</small></span><span class="ar">↗</span></a>';}
+function needOf(n){var r=[],i;for(i=0;i<SN_NEED.length;i++)if(SN_NEED[i].n.indexOf(n)>=0)r.push(SN_NEED[i]);return r;}
+function matHref(m){return m.x?m.x:m.bm?'보험아카데미/index.html#'+m.bm:m.go?'index.html?go='+m.go:m.u;}
 function matOpen(m){
   var P=null;try{P=window.parent;if(!P||P===window||typeof P.go!=='function')P=null;}catch(e){P=null;}
   if(!P)return false;

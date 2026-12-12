@@ -27,7 +27,7 @@ const F = { data: 'app/sinip-data.js', page: 'app/sinip.html', idx: 'app/index.h
   books: 'app/보험아카데미/books.js', dict: 'app/kijun-dict.js', fin: 'app/보험아카데미/finbooks.js' };
 
 const box = {}; vm.createContext(box); vm.runInContext(rd(F.data), box);
-const D = vm.runInContext('({T:SN_TASKS,S:SN_STAGE,C:SN_COMP,R:SN_RULE,W:SN_WEEKS,M:SN_MAT,SC:SN_SCORE})', box);
+const D = vm.runInContext('({T:SN_TASKS,S:SN_STAGE,C:SN_COMP,R:SN_RULE,W:SN_WEEKS,M:SN_MAT,SC:SN_SCORE,N:SN_NEED})', box);
 
 console.log('[1] 표 한 곳 — 엑셀 과제 44줄');
 const nums = D.T.map(t => t.n);
@@ -69,6 +69,10 @@ Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
       if (q) { nQ++; if (norm(pg.join(' ')).indexOf(norm(q[1])) < 0) badL.push(who + ' ← 쪽 머리글이 다름 ' + m.bm + ' 「' + q[1] + '」 vs ' + pg.join(' ')); }
     } else if (/^FM-([a-z]+)$/.test(m.bm)) { if (fin.indexOf("k: '" + m.bm.slice(3) + "'") < 0) badL.push(who + ' ← 재무 마스터 덱 없음 ' + m.bm); }
     else if (['TERMS', 'SURG'].indexOf(m.bm) < 0) badL.push(who + ' ← 모르는 길 ' + m.bm);
+  } else if (m.x) {
+    /* 바깥 근거 — 공신력 있는 기관 원문만 · 누가 낸 것인지 적는다 (9번) */
+    if (!/^https:\/\/([a-z0-9-]+\.)*(fss\.or\.kr|fsc\.go\.kr|law\.go\.kr|klia\.or\.kr|knia\.or\.kr|e-insmarket\.or\.kr|kidi\.or\.kr|pipc\.go\.kr|privacy\.go\.kr|hira\.or\.kr|nhis\.or\.kr|nps\.or\.kr|kcd\.or\.kr|silson24\.or\.kr|kofia\.or\.kr|fsec\.or\.kr|moef\.go\.kr|kosis\.kr|kfb\.or\.kr|kinfa\.or\.kr|kgs\.or\.kr)(\/|$)/.test(m.x)) badL.push(who + ' ← 공신력 있는 기관 주소가 아님 ' + m.x);
+    if (!m.src) badL.push(who + ' ← 출처(기관 이름)가 없음');
   } else if (m.go) { if (!tabIds.has(m.go)) badL.push(who + ' ← 앱에 없는 화면 ' + m.go); }
   else if (m.u) {
     const f = m.u.split(/[?#]/)[0], h = (m.u.split('#')[1] || '');
@@ -80,7 +84,10 @@ Object.keys(D.M).forEach(n => D.M[n].forEach(m => {
 is(badL.length === 0, '자료 ' + Object.values(D.M).reduce((a, x) => a + x.length, 0) + '개가 실제로 있는 자리를 가리킨다 (교재 쪽 ' + nBm + ' · 머리글 대조 ' + nQ + ')' + (badL.length ? '\n      ' + badL.join('\n      ') : ''));
 is(nQ >= 20, '교재 쪽 머리글을 「」 로 옮겨 대조하는 자료가 스물 이상 (' + nQ + ')');
 is(Object.keys(D.M).length === 44 && nums.every(n => Array.isArray(D.M[n])), '44과제 모두 자료 칸이 있다(없으면 빈 칸 — 지어 넣지 않음)');
-is(D.M[17].length === 0 && D.M[33].length === 0, '앱에 없는 자료(17 간편추천 V2 · 33 설계 프로그램)는 비어 있다 (1번)');
+is(D.M[33].every(m => m.x || false) || D.M[33].length === 0, '33 설계 프로그램 — 앱 자료를 지어 붙이지 않았다 (회사 프로그램은 받아야 함 · 1번)');
+const needN = [].concat(...D.N.map(x => x.n));
+is(D.N.length >= 3 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
+is([33, 43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(33 설계 프로그램 · 43 300클럽 기준)은 요청 목록에 있다');
 
 console.log('\n[4] 본체에 붙었나');
 is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
@@ -140,6 +147,10 @@ const srv = http.createServer((rq, rs) => {
     is(a2[0] && a2[1] && a2[2] && a2[3] === 's2', '과제 한 장에서 2점으로 내리면 채점표 · 한눈에도 2점 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
     await p.click('[data-view="plan"]');
     is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
+    is(await p.$$eval('.card .need', x => x.length) === D.N.length, '4주 구성 맨 위에 「📮 아직 없는 자료」 ' + D.N.length + '건이 다 선다');
+    await p.evaluate(() => openTask(33));
+    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(33)에 무엇을 요청했는지가 같이 보인다');
+    await p.click('#pg [data-act="close"]'); await p.click('[data-view="plan"]');
     is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
     await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
     await p.click('[data-view="sheet"]');
