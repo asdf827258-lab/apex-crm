@@ -584,7 +584,7 @@
     keepInputs();
     S.bstep = Math.max(0, Math.min(BAPD_STEPS.length - 1, +n || 0));
     repaint();
-    var p = document.getElementById('bapdSec' + [0, 3, 1, 4, 6][S.bstep]) || document.getElementById('bapdPage'); try { if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' }); } catch (e) {}
+    var p = document.getElementById('bapdSec' + [0, 3, 1, 4, 7][S.bstep]) || document.getElementById('bapdPage'); try { if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' }); } catch (e) {}
   };
   function bapdItems(L, cls) {
     return (L || []).length ? '<div class="bapd-gl' + (cls ? ' ' + cls : '') + '">' + L.map(function (x) { return '<div>' + (x.h ? fill(x.t) : esc(fill(x.t))) + ' <small>' + esc(x.from) + '</small></div>'; }).join('') + '</div>' : '<div class="bapd-none">— 위 칸을 고르면 여기 섭니다</div>';
@@ -863,8 +863,113 @@
         (o2.length ? '<em class="gA">채워짐 ' + o2.length + ' : ' + esc(o2.map(nm).join(' · ')) + '</em>' : '') + '</span></div>' +
       '<div class="bapd-fine">' + (x.length ? '🔴 <b>없어지는 담보</b>는 고객께 <b>먼저</b> 말씀드리고 새 보험으로 채울지 함께 정하세요. ' : '🟢 빠지는 담보가 없어지지는 않습니다 — 그래도 「무엇이 어디로 옮겨 가나」 를 한 번 짚어 드리세요. ') +
         '해지는 새 계약 승인(심사 통과)을 확인한 뒤에 — 보험료 · 보장은 심사 결과에 따릅니다.</div>' +
-      '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">📋 빠진 보장 한눈에 · 보험료 비교는 전·후 만들기에서</button></div>';
+      '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost bapd-mini" onclick="bapdLostGo()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button></div>';
   }
+  /* 🎭 판 X830 — 실제 상담처럼(RP) · 사장님 말씀 2026-12-12 「말투 정말 실제 rp처럼 다정하게」
+     ■ 이 고객 자료로 <b>대화 한 판</b>을 세웁니다 — 🧑‍💼 설계사 · 🙂 고객(예상) · 💡 코치.
+     ■ 숫자는 <b>이 앱이 셈한 것만</b>(건수 · 월 보험료 · 연금 · 생활비) — 모르는 칸은 그 대사를 <b>세우지 않습니다</b>(1번).
+     ■ 고객 예상 말에는 숫자를 넣지 않습니다. 한장비교 금액은 설계사용이라 대사에 안 넣습니다. */
+  var BAPD_RP_GAP = {
+    cancer: '혹시 주변에 암 치료받으신 분 계셨어요? 치료비보다 그동안 일 못 하시는 게 더 힘들었다는 분이 많으시더라고요.',
+    brain: '혹시 가족 중에 뇌 쪽으로 쓰러지셨던 분 계셨어요? 그때 재활 기간이 생각보다 길었다는 이야기를 많이 들어서요.',
+    heart: '혹시 가족분 중에 심장 쪽으로 고생하신 분 계세요? 갑자기 오는 병이라 미리 한번 여쭤보고 싶었어요.',
+    care: '혹시 가족 중에 간병 받으셨던 분 계셨어요? 그때 비용이나, 누가 돌봐 드렸는지 기억나세요?',
+    death: '정말 만약에요 — {고객}님이 갑자기 안 계시게 되면, 가족분들 생활은 어떻게 버티실 수 있을까요?',
+    disab: '다치시거나 아프셔서 일을 오래 못 하시게 되면, 그동안 생활비는 어떻게 하실 생각이세요?'
+  };
+  function bapdRp(o) {
+    var R = bapdRpTurns(o), X = R.X;
+    return '<div class="bapd-rp">' + R.T.map(function (t) {
+      var s = esc(fill(t[1]));
+      return t[0] === 'hd' ? '<div class="bapd-rp-h">' + s + '</div>' :
+        t[0] === 'me' ? '<p class="me"><b>🧑‍💼 설계사</b>' + s + '</p>' :
+        t[0] === 'you' ? '<p class="you"><b>🙂 고객 (이렇게 말씀하실 수 있어요)</b>' + s + '</p>' : '<p class="tip">💡 코치 — ' + s + '</p>';
+    }).join('') + '</div>' +
+      (X && X.pols && X.pols.length ? '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-primary" onclick="bapdLostGo()">💯 빠진 보장으로 보험료 비교 — 한 걸음씩 따라가기</button></div>' : '');
+  }
+  /* 대화 한 판의 <b>줄</b> — 두뇌 칸(bapdRp)과 고객 보여주기의 대본 서랍(bapdBriefOf)이 같은 줄을 읽는다 (5번) */
+  function bapdRpTurns(o) {
+    var T = [], w = frameWin(), X = null, P = null;
+    try { X = w && w.bctAll ? w.bctAll() : null; P = w && w.premCalc ? w.premCalc() : null; } catch (e) {}
+    function me(t) { T.push(['me', t]); } function you(t) { T.push(['you', t]); } function tip(t) { T.push(['tip', t]); }
+    function hd(t) { T.push(['hd', t]); }
+    hd('① 인사 · 마음 열기');
+    me('{고객}님, 바쁘신데 시간 내 주셔서 정말 고마워요. 오늘은 뭘 더 들자는 게 아니라, 지금 갖고 계신 보험이 {고객}님 생활에 잘 맞게 짜여 있는지 같이 한번 봐 드리려고요. 편하게 들어 주세요 😊');
+    you('네… 사실 제가 뭘 들었는지 잘 몰라요.');
+    me('다들 그러세요, 괜찮아요. 그래서 제가 있는 거예요. 모르시는 건 하나씩 천천히 같이 볼게요.');
+    tip('처음 몇 분은 설명보다 듣기 — 고객이 말을 많이 할수록 마음이 열립니다.');
+    hd('② 지금 모습 같이 보기');
+    if (o.ok && o.nB) {
+      me('제가 정리해 보니까 지금 보험이 ' + o.nB + '건, 한 달에 ' + wF(o.monB) + ' 정도 내고 계시더라고요. 맞으세요?');
+      you('아, 그 정도 되나요? 생각보다 많네요.');
+      me('네, 그래서 더 꼼꼼히 봐 드리고 싶었어요. 내시는 만큼 제대로 받으셔야 하니까요.');
+    } else {
+      me('{고객}님, 지금 들고 계신 보험 증권이나 보장분석 한 장 보여 주실 수 있으세요? 그걸 보면서 이야기하면 훨씬 쉬워요.');
+      tip('지금 보험을 아직 안 넣었습니다 — 전·후 만들기에 넣으면 이 대화가 그 고객 숫자로 다시 섭니다.');
+    }
+    var rows = (o.rows || []), good = rows.filter(function (r) { return /^[AB]$/.test(r.g); }), bad = rows.filter(function (r) { return /^[DF]$/.test(r.g) && BAPD_RP_GAP[r.k]; })
+      .sort(function (a, b) { return a.rate - b.rate; });
+    if (good.length) {
+      hd('③ 잘한 것부터');
+      me('먼저 좋은 것부터 말씀드릴게요. ' + good.slice(0, 2).map(function (r) { return r.t; }).join(', ') + ' 쪽은 정말 잘 준비해 두셨어요. 이건 그대로 두셔도 돼요.');
+      you('오, 다행이네요.');
+      tip('부족한 것부터 말하면 고객은 방어부터 합니다 — 잘한 것을 먼저 인정해 주세요.');
+    }
+    if (bad.length) {
+      hd('④ 빈 곳 — 이야기로 묻기');
+      me('그런데 하나 마음에 걸리는 게 있어요. ' + bad[0].t + ' 쪽이 많이 비어 있더라고요.');
+      me(BAPD_RP_GAP[bad[0].k]);
+      you('아… 사실 저희 집에도 그런 일이 있었어요.');
+      me('그러셨구나… 그때 많이 힘드셨겠어요. 그래서 이 부분은 꼭 같이 생각해 보고 싶었어요.');
+      tip('숫자보다 이야기가 먼저 — 고객이 경험을 꺼내면 그게 이 상담의 열쇠입니다. 끊지 말고 끝까지 들어 주세요.');
+    }
+    if (X && X.pols && X.pols.length && P) {
+      hd('⑤ 바꾸면 — 빠지는 것부터 솔직하게');
+      var d = P.monD;
+      me('그래서 이렇게 정리해 보면 어떨까 해요. 지금 한 달 ' + wF(P.monB) + '에서 ' + wF(P.monA) + '로' + (d ? ', 매달 ' + wF(Math.abs(d)) + ' ' + (d > 0 ? '더 내시게' : '덜 내시게') + ' 돼요.' : ' 그대로예요.'));
+      var x = X.ks.filter(function (k) { try { return w.bctState(k, X.C) === 'x'; } catch (e) { return false; } }).map(function (k) { try { return w.bctNm(k); } catch (e) { return k; } });
+      if (x.length) me('대신 솔직하게 먼저 말씀드릴게요. ' + x.slice(0, 3).join(', ') + (x.length > 3 ? ' 같은 ' + x.length + '가지' : '') + '는 바꾸고 나면 빠져요. 이건 제가 숨기면 안 되는 거라서요.');
+      else if (X.ks.length) me('바꾸면서 빠지는 담보는 새로 드시는 보험이 다 채워 줘요. 지키실 건 그대로 지키시는 거예요.');
+      me('혹시 이 중에 「이건 꼭 남기고 싶다」 하시는 거 있으세요?');
+      you('음… 그건 좀 생각해 볼게요.');
+      me('그럼요, 천천히 생각하셔도 돼요. 남기고 싶은 건 남기는 쪽으로 같이 맞춰 볼게요.');
+      tip('빠지는 것을 먼저 말하는 설계사가 믿음을 얻습니다. 같은 보장을 새로 들면 얼마인지는 아래 「💯 빠진 보장으로 보험료 비교」 로 설계사가 먼저 보고 — 그 금액은 고객께 그대로 말하지 않습니다(설계사용).');
+    }
+    var pn = (o.pnNat === null || o.pnNat === undefined) && (o.pnPriv === null || o.pnPriv === undefined) ? null : (o.pnNat || 0) + (o.pnPriv || 0);
+    if (pn !== null && o.exp !== null && o.exp !== undefined && pn < o.exp) {
+      hd('⑥ 노후 — 답 말고 물음으로');
+      me('하나만 더 여쭤볼게요. 은퇴하시면 연금이 한 달 ' + wW(pn) + ' 정도 예상되시는데, 지금 생활비가 ' + wW(o.exp) + '이시잖아요. 그 차이는 어떻게 채우실 생각이세요?');
+      you('글쎄요… 그건 생각을 안 해 봤어요.');
+      me('대부분 그러세요. 오늘 답을 정하시자는 건 아니고요, 다음에 만날 때 이것도 같이 한번 그려 봐요.');
+      tip('여기서 상품을 꺼내지 마세요 — 물음으로 남겨 두면 다음 만남의 이유가 됩니다.');
+    }
+    hd('⑦ 마무리 — 재촉하지 않기');
+    me('오늘 이야기한 거, 카톡으로 한 장에 보기 쉽게 정리해서 보내 드릴게요. 천천히 보시고 궁금하신 건 언제든 편하게 물어봐 주세요.');
+    me('보험료랑 보장은 회사 심사 결과에 따라 조금 달라질 수 있어서, 확정되면 꼭 다시 말씀드릴게요.');
+    you('네, 보내 주세요. 고마워요.');
+    tip('결정을 재촉하지 않습니다 — 다음 약속(날짜)만 같이 잡으세요.');
+    return { T: T, X: X };
+  }
+  /* 🧠 → ▶ 고객에게 보여주기의 📜 대본 서랍 (판 X831 · 사장님 말씀 2026-12-12 「두뇌를 고객에게 보여주기에 붙여버리고」)
+     ■ 두뇌가 읽은 것을 <b>글로만</b> 넘깁니다(HTML 아님) — 서랍이 제 옷으로 그립니다. 같은 함수들을 부르니 두 벌이 아닙니다 (5번).
+     ■ 서랍은 설계사만 봅니다(처음엔 닫힘 · 인쇄 안 됨) — 고객 화면에는 아무것도 안 섭니다. */
+  function bapdPlain(h) { var d = document.createElement('div'); d.innerHTML = String(h || ''); return String(d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  window.bapdBriefOf = function () {
+    var o = ffRead(); if (!o.ok) return null;
+    var E = bapdFF(o), D = null; try { D = bapdAutoDir(o); } catch (e) { D = null; }
+    return {
+      one: bapdOneLine(o, E.N, D),
+      dir: D && D.line ? bapdPlain(rich(fill(D.line))) : '',
+      needs: E.N.map(function (n) { return { k: n.k, why: n.why.join(' / ') }; }),
+      rp: bapdRpTurns(o).T.map(function (t) { return [t[0], fill(t[1])]; }),
+      ask: bapdAsk(o, E.ff).filter(function (x) { return !/^—/.test(x.q); }).map(function (x) { return { t: x.t, q: fill(x.q) }; })
+    };
+  };
+  /* 두뇌 → 전·후 만들기의 따라가기로 바로 (bctSumOpen 하나 · 5번) */
+  window.bapdLostGo = function () {
+    bapdSw('frmake');
+    setTimeout(function () { var w = frameWin(); try { if (w && w.bctSumOpen) w.bctSumOpen(); } catch (e) {} }, 60);
+  };
   /* 맨 위 한 줄 — 이 고객을 한 문장으로 */
   function bapdOneLine(o, N, D) {
     if (!o.ok) return '전·후 만들기를 열면 이 고객을 저절로 읽습니다.';
@@ -918,8 +1023,9 @@
       bapdSec(3, '💭', '그래서 이 고객에게 먼저 필요한 것', s3) +
       bapdSec(4, '🧭', '상담 방향 · 흐름 · 화법', '<div id="bapdDirOut">' + dirOutHtml() + '</div>' + bapdGuideHtml(o, E.ff) +
         '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost bapd-mini" id="bapdDirGo" onclick="bapdDirRun()">✨ AI 로 말 다듬기 (연결돼 있으면)</button></div>') +
-      bapdSec(5, '🙋', '아직 모르는 것 — 이렇게 물어보세요', s5) +
-      bapdSec(6, '📚', '공부할 것 · 상담자료로 배우기', s6);
+      bapdSec(5, '🎭', '이렇게 이야기해 보세요 — 실제 상담처럼', bapdRp(o)) +
+      bapdSec(6, '🙋', '아직 모르는 것 — 이렇게 물어보세요', s5) +
+      bapdSec(7, '📚', '공부할 것 · 상담자료로 배우기', s6);
   }
   /* 적어 둔 것으로 다시 읽기 */
   window.bapdRead = function () { keepInputs(); S.dirA = null; repaint(); };
@@ -1046,6 +1152,9 @@
       '.bapd-one{font-size:var(--t5);line-height:1.7;color:var(--t-ink);padding:12px 14px;border-radius:13px;background:#EEF6FF;margin:0 0 12px}' +
       '.bapd-rd{margin-bottom:12px}.bapd-rd-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--t4);font-weight:900;color:var(--t-ink);margin-bottom:8px}.bapd-rd-h span{margin-left:auto}' +
       '.bapd-rd-h i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--t-point);color:#fff;font-size:12px;font-weight:900;flex:none}' +
+      '.bapd-rp p{margin:0 0 6px;padding:9px 12px;border-radius:14px;font-size:var(--t6);line-height:1.65;max-width:90%}.bapd-rp b{display:block;font-size:12px;color:var(--t-sub);margin-bottom:2px}' +
+      '.bapd-rp .me{background:#EEF4FF}.bapd-rp .you{background:#F2F4F6;margin-left:auto}.bapd-rp .tip{background:#FFF8E6;color:#7A5B00;font-size:13px;max-width:100%}' +
+      '.bapd-rp-h{margin:14px 0 6px;font-weight:900;font-size:13.5px;color:var(--t-ink)}.bapd-rp-h:first-child{margin-top:0}' +
       '.bapd-need>div,.bapd-ask>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--t-line-2);font-size:var(--t6);line-height:1.6}' +
       '.bapd-need b,.bapd-ask b{min-width:7.5em;font-weight:900;color:var(--t-ink)}.bapd-need small{color:var(--t-sub)}.bapd-need span{flex-basis:100%;color:var(--t-ink)}.bapd-ask span{flex:1 1 260px}' +
       '.bapd-more{margin-top:12px}.bapd-more summary{cursor:pointer;font-weight:800;font-size:var(--t6);min-height:40px;display:flex;align-items:center;gap:6px}.bapd-more summary small{font-weight:600;color:var(--t-sub)}' +

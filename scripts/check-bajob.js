@@ -73,7 +73,10 @@ const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf
   + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8')
   /* ★ 판 X718 — 시안이 <b>셋</b>입니다. 돈의길판은 돈의길 덱의 종이·선·잉크·상태색을
      그대로 옮기고 청록이 하던 역할만 저장소에 있는 보라로 바꾼 것입니다. */
-  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8')
+  /* ★ 판 X832 — 넷째 시안. 시그널플래너 앱 화면에서 <b>점 하나씩 잰</b> 값(강조 보라 #5025FF …)과
+     사장님이 정하신 「전 빨강 · 후 파랑」 — 어디서 온 값인지 그 파일 머리에 적혀 있습니다. */
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/시그널판_시안.html'), 'utf8');
 const SIAN_HEX = {};
 (SIAN.match(/--[teg]-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach((m) => {
   const a = m.split(':'); SIAN_HEX[a[0].trim()] = a[1].trim().toUpperCase();
