@@ -177,6 +177,50 @@
     for (i = 0; i < nums.length; i++) { m = ('' + nums[i].value).match(/\d[\d,.]*\s*(?:억\s*[\d,]*\s*만\s*원|억\s*원?|만\s*원|원|달러)(?!\s*(?:이상|이하|부터|까지|초과|미만|넘))/); if (m) return { big: m[0].replace(/\s+/g, ''), n: nums[i] }; }
     return null;
   }
+  /* ── 「최대 얼마!」 (판 X834 · 사장님 말씀 「최대 얼마! 약간 이런 느낌으로 이득 어필이 더 제대로였으면 해」) ──
+     ★ 새 숫자를 만들지 않는다 — 고객 화면 숫자(c_numbers · 약관 근거)에 적힌 그대로만, 「최대」 는 약관 말이 그 뜻일 때만:
+       ① 「○억 가입 시」 + 「…한도 = 가입금액까지」 → 「1년에 최대 ○억원」   ② 값에 「최대 ○원」   ③ 이름에 「한도」 인 돈 → 「최대 ○원」
+       ④ 그 밖의 받는 돈 중 가장 큰 것(최대 안 붙임)   ⑤ 「…365일까지」 → 「최대 365일」   ⑥ 「가입금액의 ○%」(→ 로 늘어나면 「최대」)
+     문턱·인정 숫자(「300만원 이상」「하루 25만원까지 인정」)는 크게 안 쓴다. */
+  var MNY = '\\d[\\d,.]*\\s*(?:억\\s*[\\d,]*\\s*만\\s*원|억\\s*원?|천\\s*만\\s*원|만\\s*원|원|달러)';
+  function wonT(t) { t = ('' + t).replace(/\s+/g, ''); return /억$/.test(t) ? t + '원' : t; }
+  function toWon(t) { t = ('' + t).replace(/[\s,]/g, ''); var e = 0, m; if ((m = t.match(/([\d.]+)억/))) e += parseFloat(m[1]) * 1e8; if ((m = t.match(/([\d.]+)천만원/))) e += parseFloat(m[1]) * 1e7; else if ((m = t.match(/([\d.]+)만원/))) e += parseFloat(m[1]) * 1e4; else if (!e && (m = t.match(/([\d.]+)원/))) e += parseFloat(m[1]); if ((m = t.match(/([\d.]+)달러/))) e += parseFloat(m[1]) * 1400; return e; }
+  var BASE_RE = /\s*(\d[\d,.]*\s*(?:억|천\s*만\s*원|만\s*원))\s*가입\s*(?:시|기준)\s*/;
+  function baseOf(l) { var m = ('' + l).match(BASE_RE); return m ? wonT(m[1]) + ' 가입 시' : ''; }
+  function lblOf(l) { return ('' + l).replace(BASE_RE, ' ').replace(/\(\s*[,·]?\s*\)/g, '').replace(/\s*\((?:\d[^)]*가입 기준)\)\s*/, ' ').replace(/\s+/g, ' ').trim(); }
+  function perOf(l) { var m = ('' + l).match(/(1년|한 해|1회 입원|평생|통산)/); return m ? (m[1] === '1회 입원' ? '한 번 입원에' : m[1] + '에') : ''; }
+  function maxPick(nums) {
+    var i, n, m, cap = null, base = '', best = null, v;
+    for (i = 0; i < nums.length && !base; i++) base = baseOf(nums[i].label);
+    for (i = 0; i < nums.length; i++) { n = nums[i]; if (/한도/.test(n.label) && /^가입금액(까지|\s*전액)?/.test(('' + n.value).trim())) { cap = n; break; } }
+    if (base && cap) return { kind: 'cap', pre: perOf(cap.label), big: '최대 ' + base.replace(' 가입 시', ''), label: lblOf(cap.label), base: base, n: cap };
+    for (i = 0; i < nums.length; i++) { m = ('' + nums[i].value).match(new RegExp('최대\\s*(' + MNY + ')')); if (m) return { kind: 'max', pre: '', big: '최대 ' + wonT(m[1]), label: lblOf(nums[i].label), base: baseOf(nums[i].label), n: nums[i] }; }
+    for (i = 0; i < nums.length; i++) {
+      if (/인정|구간|문턱|기준\s*금액|이상\s*쓴/.test(nums[i].label)) continue;
+      m = ('' + nums[i].value).match(new RegExp('(' + MNY + ')(?!\\s*(?:이상|이하|부터|까지|초과|미만|넘|당))'));
+      if (!m) continue; v = toWon(m[1]); if (v < 100000) continue;   /* 「1만원!」 처럼 작은 돈은 크게 안 씀 */
+      if (!best || v > best.v) best = { v: v, t: wonT(m[1]), n: nums[i] };
+    }
+    if (best) { var cp = /한도/.test(best.n.label); return { kind: cp ? 'max' : 'one', pre: cp ? perOf(best.n.label) : '', big: (cp ? '최대 ' : '') + best.t, label: lblOf(best.n.label), base: baseOf(best.n.label), n: best.n }; }
+    for (i = 0; i < nums.length; i++) { m = ('' + nums[i].value).match(/(\d[\d,]*\s*(?:일|회|번))\s*까지/); if (m && !/인정/.test(nums[i].label)) return { kind: 'days', pre: perOf(nums[i].value) || perOf(nums[i].label), big: '최대 ' + m[1].replace(/\s+/g, ''), label: lblOf(nums[i].label), base: '', n: nums[i] }; }
+    best = null;
+    for (i = 0; i < nums.length; i++) {
+      var ps = ('' + nums[i].value).match(/가입금액(?:의)?\s*(\d+)\s*%|(\d+)\s*%\s*$/), all = ('' + nums[i].value).match(/(\d+)\s*%/g) || [];
+      if (!/가입금액/.test(nums[i].value) || !all.length) continue;
+      /* 「최대」 는 「…부터 200%」 처럼 늘어난 끝 숫자가 적혀 있을 때만 — 그 밖엔 가입금액 바로 뒤 % 그대로 */
+      var um = ('' + nums[i].value).match(/부터\s*(\d+)\s*%/), up = !!um, mx;
+      mx = up ? parseInt(um[1], 10) : parseInt((('' + nums[i].value).match(/가입금액(?:의)?\s*(\d+)\s*%/) || [0, 0])[1], 10);
+      if (mx >= 100 && (!best || mx > best.v)) best = { v: mx, up: up, n: nums[i] };
+    }
+    if (best) return { kind: 'pct', pre: /할\s*때마다/.test(best.n.value) ? '할 때마다' : '', big: (best.up ? '최대 ' : '') + '가입금액 ' + best.v + '%', label: lblOf(best.n.label), base: '', n: best.n };
+    return null;
+  }
+  /* 「받는 돈」 줄 — 크게 쓴 것 말고 받는 돈·횟수 줄 최대 3개(이름 — 값 그대로) */
+  function gainRows(nums, mp) {
+    var o = [], i, n, L = nums.filter(function (q) { return /\d\s*(?:억|만\s*원|원)/.test(q.value); }).concat(nums.filter(function (q) { return !/\d\s*(?:억|만\s*원|원)/.test(q.value); }));   /* 돈 적힌 줄 먼저 */
+    for (i = 0; i < L.length && o.length < 3; i++) { n = L[i]; if (mp && n === mp.n) continue; if (/해지|환급|인정|구간|시점|목표/.test(n.label)) continue; if (!/\d/.test(n.value) && !/전액/.test(n.value)) continue; o.push(cutW(lblOf(n.label) + ' — ' + n.value, 44)); }
+    return o;
+  }
   function caroPlan(p) {
     var tq = trustQ(p), st = storyTx(p, 75), S = [], nums = okNums(p), pk = pickNum(nums), i;
     /* 걱정 장은 고객 화면의 「믿음」 글 앞부분 — 약관 설명(「약관을 보니」「다만」)으로 시작하면 걱정이 아니라서 기본 말로 */
@@ -256,12 +300,12 @@
     return out;
   }
   function longPlan(p) {
-    var tq = trustQ(p), nums = okNums(p), pk = pickNum(nums), hk = hookOf(p);
+    var tq = trustQ(p), nums = okNums(p), mp = maxPick(nums), hk = hookOf(p);
     return {
       chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장' : '보장 소식', kind: hk.k,
       hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2],
       title: p.title || '',
-      big: pk ? { label: pk.n.label.replace(/\s*\(.*$/, '').length >= 4 ? pk.n.label.replace(/\s*\(.*$/, '') : pk.n.label, n: pk.big, v: pk.n.value } : null,
+      big: mp, gains: gainRows(nums, mp),
       story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: shortL(p.story.text, 70) } : null,
       get: (p.get || []).slice(0, 3).map(chkCut),
       not: (p.not || []).slice(0, 2).map(function (t) { return chkCut(sents(t)[0] || t); }),
@@ -337,28 +381,37 @@
     if (!dry) { x.fillStyle = LC.blue; x.font = '800 34px' + LF; x.textBaseline = 'top'; x.fillText('👉 그래서 나온 보장', X, y); }
     y += 60;
     y += txt(x, dry, D.title, X, y, W, '900 64px', LC.ink, 84) + 56;
-    /* ③ 없으면 0원 vs 있으면 ○○ — 같은 일, 보장 하나 차이(이 보장이 주는 돈만 · 약관 근거 숫자) */
+    /* ③ 「최대 얼마!」 — 이 보장 하나로 받을 수 있는 돈(약관 근거 숫자만 · maxPick) */
     if (D.big) {
-      var nf = 156; x.font = '900 ' + nf + 'px' + LF; while (nf > 96 && x.measureText(D.big.n).width > W - 112) { nf -= 6; x.font = '900 ' + nf + 'px' + LF; }
-      var lbH = txt(x, true, D.big.label, 0, 0, W - 112, '700 34px', '#fff', 48);
-      if (!dry) {
-        if (D.big.label) txt(x, false, D.big.label, X, y, W, '800 38px', LC.ink, 54);
+      var B = D.big, money = /원|달러/.test(B.big), BIG = B.big + '!', nf = 168;
+      x.font = '900 ' + nf + 'px' + LF; while (nf > 84 && x.measureText(BIG).width > W - 112) { nf -= 6; x.font = '900 ' + nf + 'px' + LF; }
+      if (money) {
+        if (!dry) {
+          rr(x, X, y, W, 132, 34, LC.gray);
+          x.textBaseline = 'middle'; x.font = '700 36px' + LF; x.fillStyle = LC.sub; x.fillText('이 보장이 없으면', X + 48, y + 67);
+          x.font = '900 84px' + LF; x.fillStyle = '#ADB5BD'; x.textAlign = 'right'; x.fillText('0원', X + W - 48, y + 70); x.textAlign = 'left';
+        }
+        y += 132 + 20;
       }
-      y += (D.big.label ? txt(x, true, D.big.label, 0, 0, W, '800 38px', LC.ink, 54) + 28 : 0);
+      var lbh = B.label ? txt(x, true, B.label, 0, 0, W - 112, '800 38px', '#fff', 54) : 0, gh = 0, k3;
+      for (k3 = 0; k3 < D.gains.length; k3++) gh += txt(x, true, D.gains[k3], 0, 0, W - 160, '600 32px', '#fff', 46) + 16;
+      var ph = B.pre ? 62 : 0, cy0 = y, chH = 48 + 58 + 24 + ph + nf + 8 + lbh + (gh ? 40 + 2 + 32 + gh : 0) + 24 + 36 + 48;
       if (!dry) {
-        rr(x, X, y, W, 150, 36, LC.gray);
-        x.textBaseline = 'middle'; x.font = '700 38px' + LF; x.fillStyle = LC.sub; x.fillText('이 보장이 없으면', X + 48, y + 76);
-        x.font = '900 96px' + LF; x.fillStyle = '#ADB5BD'; x.textAlign = 'right'; x.fillText('0원', X + W - 48, y + 80); x.textAlign = 'left';
+        var gg = x.createLinearGradient(0, cy0, 0, cy0 + chH); gg.addColorStop(0, '#1B64DA'); gg.addColorStop(1, '#0B3D91');
+        rr(x, X, cy0, W, chH, 44, gg);
+        var yy = cy0 + 48; x.font = '800 30px' + LF; var tw = x.measureText('이 보장 하나로').width + 44;
+        rr(x, X + 56, yy, tw, 58, 29, '#F03E3E'); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('이 보장 하나로', X + 78, yy + 30); yy += 58 + 24;
+        x.textBaseline = 'top';
+        if (B.pre) { x.font = '800 48px' + LF; x.fillStyle = '#fff'; x.fillText(B.pre, X + 56, yy); yy += ph; }
+        x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 18; x.font = '900 ' + nf + 'px' + LF; x.fillStyle = '#FFD43B'; x.fillText(BIG, X + 48, yy); x.restore(); yy += nf + 8;
+        if (B.label) yy += txt(x, false, B.label, X + 56, yy, W - 112, '800 38px', '#fff', 54);
+        if (gh) {
+          yy += 40; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(X + 56, yy, W - 112, 2); yy += 2 + 32;
+          for (k3 = 0; k3 < D.gains.length; k3++) { x.font = '900 32px' + LF; x.fillStyle = '#FFD43B'; x.fillText('✓', X + 56, yy); yy += txt(x, false, D.gains[k3], X + 104, yy, W - 160, '600 32px', '#fff', 46) + 16; }
+        }
+        yy += 24; x.font = '500 26px' + LF; x.fillStyle = '#BFD4FF'; x.fillText('약관 기준' + (B.base ? ' · ' + B.base : '') + ' · 가입 내용에 따라 달라요', X + 56, yy);
       }
-      y += 150 + 20;
-      var bh2 = 48 + 50 + nf + 20 + 40 + 48;
-      if (!dry) {
-        rr(x, X, y, W, bh2, 40, LC.blue);
-        x.textBaseline = 'top'; x.font = '800 40px' + LF; x.fillStyle = '#fff'; x.fillText('이 보장이 있으면', X + 56, y + 48);
-        x.font = '900 ' + nf + 'px' + LF; x.fillStyle = '#FFD43B'; x.fillText(D.big.n, X + 48, y + 48 + 50);
-        x.font = '500 28px' + LF; x.fillStyle = '#CFE0FF'; x.fillText('약관으로 확인한 숫자 · 가입 내용에 따라 달라요', X + 56, y + 48 + 50 + nf + 20);
-      }
-      y += bh2 + 96;
+      y += chH + 96;
     }
     /* ④~⑦ 사장님 말씀 「글이 너무 많은데 이거 가지고 고객이 나한테 연락을 절대 안 할 거야」 →
        설명(셀프 체크 · 사례 · 꼭 알아 두세요 상자 · 긴 물음)은 다 걷고, 물음 하나 + 연락 단추 하나만.
@@ -552,5 +605,5 @@
   };
 
   /* 점검용 */
-  window._inw = { HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
