@@ -2227,7 +2227,19 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <button type="button" class="sbm-btn" id="sbmBtn" onclick="sbmToggle()" aria-expanded="false">✏️ 고객정보 입력</button>
       <!-- 폰에서만 — 카테고리 열두 칸이 첫 화면을 통째로 잡아먹던 자리 -->
       <button type="button" class="tbm-btn" id="tbmBtn" onclick="tbmToggle()" aria-expanded="false">📂 카테고리</button>
-      <!-- 판 X839 — 발표 덱 문은 계산기에서 뺐습니다. 사장님 말씀 (2026-12-12) 「발표덱 … 없애고, 따로 그 메뉴들을 분리해줘」 → 본체 「재무&보장 상담자료」 맨 위 📽 발표 자료 칸에서 엽니다 (apexFinDeck 메시지로 이 창의 apexPresent 를 부릅니다). -->
+      <!-- ▶️ <b>발표 덱 — 늘 보이는 자리</b> (판 X333)
+           사장님 말씀 (2026-11-05) 「우선 재무설계 계산기에서 <b>발표덱이 바로
+           보이게</b> 하라니까 안되고 있어」 · 「바로 펴서 볼 수 있도록 만들어
+           <b>감춰져 있어서 안 보인다</b>」.
+           ★★ 까닭을 찾았습니다 — 발표 덱 단추는 <b>있었습니다</b>. 그런데
+             카테고리 열네 칸 중 <b>맨 끝</b>이고, 폰에서는 그 칸들이 통째로
+             「📂 카테고리」 <b>안에 접혀</b> 있습니다(판 X254 에서 제가 접었습니다).
+             그래서 접이를 펴지 않으면 <b>아예 안 보입니다.</b>
+           ★ 카테고리 안의 그 칸은 <b>그대로 둡니다</b> — 문을 하나 더 다는
+             것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
+           ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
+             두 벌로 만들지 않습니다 (5번). -->
+      <button type="button" class="dkm-btn" id="dkmBtn" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로">▶️ 발표 덱</button>
     </div>
     <div class="top-tab-grid">
       <button class="report-tab on" onclick="switchTab('dashboard',this)"><div class="rt-ico">📊</div><div class="rt-title">종합 대시보드</div><div class="rt-sub">핵심 요약</div></button>
@@ -2242,6 +2254,17 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <button class="report-tab" onclick="switchTab('inherit',this)" title="상속·증여 — 세무사 관점"><div class="rt-ico">🏛️</div><div class="rt-title">상속·증여</div><div class="rt-sub">세무사 관점</div></button>
       <button class="report-tab" onclick="switchTab('guide',this)" title="상담 가이드 — 계약 전환"><div class="rt-ico">🧭</div><div class="rt-title">상담 가이드</div><div class="rt-sub">계약 전환</div></button>
       <button class="report-tab" onclick="switchTab('total',this)" title="종합 재무설계 — 한 장 정리·저장"><div class="rt-ico">🧾</div><div class="rt-title">종합 재무설계</div><div class="rt-sub">한 장 정리·저장</div></button>
+      <!-- ▶ 발표 덱 — 사장님 말씀 2026-10-28 「연금부터, 달러, 발표모드로 계산기
+           만들어 놓은게 다 사라졌어 복구하고 종합보고서 메뉴에 넣어놔」.
+           ★ 덱도 트랙 다섯(₩ 연금 · $ 달러 · 📈 투자·세금 · 🎓 교육자금 ·
+             🏢 일시납·쿠폰)도 <b>한 번도 안 사라졌습니다</b> — 판 X205 에서
+             우하단 단추를 빼면서 들어가는 길이 「🧭 함께 점검 상담」 을 끝까지
+             걸어야 나오는 자리 하나만 남았습니다. 재어 보니 첫 화면에 보이는
+             단추 23개 중 덱으로 가는 것이 <b>0개</b>였습니다.
+           ★ 그 길은 <b>그대로 둡니다</b> — 문을 하나 더 다는 것입니다 (6번).
+           ★ 트랙 이름은 APEX_TRACK_NAME <b>한 곳</b>에서 옵니다 — 여기 또
+             적지 않습니다 (5번). 고르기 판이 그것을 읽습니다. -->
+      <button class="report-tab" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로"><div class="rt-ico">▶️</div><div class="rt-title">발표 덱</div><div class="rt-sub">연금·달러·세금…</div></button>
     </div>
   </div>
 
@@ -11966,6 +11989,7 @@ function wkEndHtml(){
   /* 결과지는 빼기로 하셨습니다(판 X202) — 정리 장에는 답 지우기만 둡니다 */
   /* 판 X205 — 발표는 이 상담 한 곳에서 엽니다. 우하단 「발표」 단추 · PPT 탭 단추는 없앴습니다(발표 세 벌 → 한 곳) */
   h+='<div class="wk-doors"><button type="button" class="wk-door-glc" onclick="wkClose();glcOpen()">📊 한눈에 결과 보기<small>오늘 숫자로 — 무엇이 괜찮고 무엇부터 손볼지 한 장에</small></button>'+
+     '<button type="button" class="wk-door-deck" onclick="wkClose();apexPickTrack()">▶ 발표 덱으로 이어 보기<small>트랙(연금 · 달러 · 세금 …) 골라 오늘 숫자 그대로</small></button>'+
      '<button type="button" class="wk-door-ppt" onclick="wkClose();if(window.plShow)plShow()">🎬 PPT 12장으로 보기<small>장마다 실전 멘트 · 인쇄 / PDF</small></button></div>';
   h+='<div class="wk-end"><button type="button" class="wk-g" onclick="wkReset()">처음부터 · 답 지우기</button></div>';
   return h;

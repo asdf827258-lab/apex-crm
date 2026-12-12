@@ -23124,8 +23124,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 17:30';
-var APP_BUILD_NOTE='⏪ <b>재무설계 계산기를 11월 말 판으로 통째로 되돌림</b>(판 X839 · 사장님 말씀 2026-12-12 「11월달로 가봐」 → 「통째로 11월 판」) — 남색 입력 기둥 · 위 가로 메뉴 칸 · 보험 대시보드까지 11월 그대로입니다. 12월에 넣은 연금 엑셀 11월판 계산·상품 비교 · 만원 칸 경고 · 쉬운 상담 · 재무설계 10장은 같이 빠졌습니다. 발표 덱 문은 계산기에서 빼고 본체 「재무&보장 상담자료」 맨 위 📽 발표 자료 칸에서 엽니다. ★ 같이 실려 나가는 판: X833 · X832 (보장 전·후 좌우 비교판 · 시그널플래너 옷).';
+var APP_BUILD='2026-12-12 17:55';
+var APP_BUILD_NOTE='⏪ <b>재무설계 계산기를 11월 말 판으로 통째로 복원 — 발표 덱도 계산기 안에 그대로</b>(판 X839 · 사장님 말씀 2026-12-12 「통째로 11월 판」 → 「발표덱을 본체 … 왜 옮겼어? 우선 복원해봐」) — 남색 입력 기둥 · 위 가로 메뉴 칸 · 보험 대시보드 · ▶️ 발표 덱까지 11월 그대로입니다. 12월에 넣은 연금 상품 비교 · 만원 칸 경고 · 쉬운 상담 · 재무설계 10장은 같이 빠졌습니다. ★ 같이 실려 나가는 판: X837 · X836 · X835 · X833 · X832 (앞 판들).';
 
 
 
@@ -28394,7 +28394,7 @@ function utpBagOpen(){
 
 function renderFpDeck(){
   fpCss();
-  var h=osDeckMenuHtml()+'<div class="card"><div class="card-body">'+
+  var h='<div class="card"><div class="card-body">'+
     '<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen()">💼 돈의 전문가 상담 열기</button>'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'talk\')">📄 화법 한 장</button>'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'edu\')">🎓 이해 교육</button>'+
@@ -77828,19 +77828,6 @@ function osDeckGo(track){
   try{ go('finance'); }catch(e){}
   try{ osFinPoke(); }catch(e){}
   toast('▶️ '+T[track]+' 발표 덱을 엽니다');
-}
-/* 📽 <b>발표 자료 한 칸</b> (판 X839) — 「재무&보장 상담자료」 맨 위. 트랙 이름 · 차례는 apex-track.js 한 곳,
-   여는 길은 osDeckGo 하나입니다. 「재무설계 10장」 은 계산기를 11월 판으로 통째로 돌리면서 없어져 단추도 안 세웁니다 (1번). 트랙 표를 못 읽으면 트랙 줄은 안 세웁니다 (1번). */
-function osDeckMenuHtml(){
-  var T=window.APEX_TRACK, ks=(T&&T.keys)?T.keys():[], h='', i, nm, sp;
-  h+='<div class="card" id="osDeckMenu"><div class="card-hd"><div class="card-title"><span class="ci">📽</span>발표 자료</div>'+
-     '<div class="card-desc">재무설계 계산기에 적힌 오늘 숫자로 엽니다 — 계산기 메뉴에서 이리로 옮겼습니다</div></div><div class="card-body"><div class="btn-row">';
-  for(i=0;i<ks.length;i++){
-    nm=String((T.name&&T.name[ks[i]])||ks[i]);
-    h+='<button type="button" class="btn btn-ghost" data-tk="'+osEsc(ks[i])+'" onclick="osDeckGo(\''+osEsc(ks[i])+'\')">'+osEsc(nm)+'</button>';
-  }
-  h+='</div>'+(ks.length?'':'<div class="notice">트랙 표(apex-track.js)를 못 읽어 트랙 덱 단추는 세우지 않았습니다 — 새로고침해 주세요.</div>')+'</div></div>';
-  return h;
 }
 /* 계산기를 열 때마다 한 번 — 상담자료에 새로 적힌 게 있으면 들고 온다 */
 function osAutoToFin(){
