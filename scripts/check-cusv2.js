@@ -179,7 +179,10 @@ B = box({}); h = paint(B);
 is(/<button type="button" class="past"[^>]*>첫 전화/.test(h) && /<button type="button" class="cur"[^>]*>첫 만남/.test(h) && /<button type="button" class=""[^>]*>보장분석</.test(h),
   '단계 여섯 칸(시안 그대로) — AP 면 첫 전화 지남 · 첫 만남 지금 · 보장분석은 아직');
 B = box({}, { stage: 'PC' }); let hp = paint(B);
-is(/class="past"[^>]*>보장분석/.test(hp) && /class="cur"[^>]*>제안/.test(hp), '제안(PC)이면 보장분석 칸은 「지남」 — 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜짐');
+/* 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — AP 가 만남 · 보장분석 · 제안을 다 품어, PC(청약)면 그 셋이 「지남」 · 청약이 「지금」 */
+is(/class="past"[^>]*>보장분석/.test(hp) && /class="past"[^>]*>제안/.test(hp) && /class="cur"[^>]*>청약<small>PC/.test(hp), '청약(PC)이면 보장분석 · 제안 칸은 「지남」 — 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜짐');
+{ const ho = paint(box({}, { stage: 'CS' })), hd = paint(box({}, { stage: '증권전달' }));
+  is(/class="cur"[^>]*>청약<small>PC/.test(ho) && /class="cur"[^>]*>관리<small>CS/.test(hd), '옛 뜻 「CS」(청약 중)는 청약(PC) 칸 · 증권전달은 관리(CS) 칸이 「지금」'); }
 B = box({}); h = paint(B);
 is(B.win.classList.contains('cv2-on'), '창에 새 화면 표(cv2-on)가 붙는다');
 is(/간병·노후 — 간병인 · 치매/.test(h) && B.g.CUS_V2.catPick(B.g.OSC.current).why === '걱정 한마디' && !/\(걱정 한마디\)/.test(h) && /cusV2Rec\(\)">자세히</.test(h),
@@ -232,8 +235,8 @@ is(/기한 지남 · 보장분석 결과 전화/.test(h), '다음 할 일 — �
 console.log('\n[10] 이분 여정 · 보낼 말 · 자세히');
 const J = (st, appt) => { const b = box({}, { stage: st, appt }); return b.g.CUS_V2.jNow(b.g.OSC.current); };
 is(J('미접촉') === 'call' && J('TA', '2026-11-25T05:00:00Z') === 'ok' && J('AP', '2026-11-21T05:00:00Z') === 'eve' && J('AP', '2026-11-20T05:00:00Z') === 'go' &&
-   J('AP', '2026-11-18T05:00:00Z') === 'thanks' && J('AP') === 'meet' && J('PC') === 'later' && J('CS') === 'signed' && J('계약완료') === 'pdel' && J('증권전달') === 'done' && J('거절') === null,
-  '「지금」 칸 — 첫 전화 · 약속 멀면 예약 확인 · 내일 전날 확인 · 오늘 당일 출발 · 지났으면 감사 · PC 보류 · CS 계약 감사 · 계약완료 증권 전달 · 거절은 없음');
+   J('AP', '2026-11-18T05:00:00Z') === 'thanks' && J('AP') === 'meet' && J('PC') === 'signed' && J('CS') === 'signed' && J('계약완료') === 'pdel' && J('증권전달') === 'done' && J('거절') === null,
+  '「지금」 칸 — 첫 전화 · 약속 멀면 예약 확인 · 내일 전날 확인 · 오늘 당일 출발 · 지났으면 감사 · 청약(PC · 옛 뜻 CS) 계약 감사 · 계약완료 증권 전달 · 거절은 없음 (판 X853)');
 B = box({}, { stage: 'AP', appt: '2026-11-21T05:00:00Z' }); h = paint(B);
 const jr = h.slice(h.indexOf('<b>이분 여정</b>'), h.indexOf('<b>아는 것</b>'));
 is(h.indexOf('class="recc"') < h.indexOf('<b>이분 여정</b>') && h.indexOf('<b>이분 여정</b>') < h.indexOf('<b>아는 것</b>') && (jr.match(/class="jr-r /g) || []).length === 10,

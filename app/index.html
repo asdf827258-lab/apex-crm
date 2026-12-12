@@ -11547,8 +11547,9 @@ function arTodoOf(x){
     : (x.d<=0?'오늘 상담했습니다. 기억이 살아 있을 때 다음 약속을 잡습니다'
       :(x.d===1?'어제 상담했습니다. 오늘 한 번 더 짚어 줍니다'
         :('상담하고 '+x.d+'일 지났습니다. 다음 날짜를 잡습니다')));
-  if(k==='PC')return '제안서를 냈습니다. 오늘 결론을 물어봅니다';
-  if(k==='CS')return '마무리 단계입니다. 청약 서류와 날짜를 잡습니다';
+  /* 판 X853 — 새 뜻: PC = 청약 · 옛 뜻 「CS」(청약 중)도 같은 말 + 바로잡기 안내 · 제안 뒤 결론 묻기는 AP 안 */
+  if(k==='PC')return '청약 단계입니다. 청약 서류와 날짜를 잡습니다';
+  if(k==='CS')return '청약 단계입니다(옛 뜻 「CS」 로 적힘 — PC 로 바로잡아 주세요). 청약 서류와 날짜를 잡습니다';
   if(k==='TA')return (x.d>=7)
     ? ('통화하고 '+x.d+'일 지났습니다. 날짜 두 개를 드리고 고르시게 하세요')
     : '통화는 됐습니다. 이제 만날 날짜를 잡습니다';
@@ -14871,14 +14872,15 @@ function chkLoad(force){
 /* ── <b>무엇으로 터치할까</b> — 읽은 것에서 한 가지만 ────────────────
    ★ 말은 apex-stage(APEX_STAGE.chk)가 들고 있습니다 (5번). 여기는 그 말에
      <b>담보 이름 한 개</b>를 끼워 넣을 뿐입니다.
-   ★ <b>어느 담보를 꺼내나</b> — AP·PC 는 <b>채워지는 곳</b>(gain), CS 는
+   ★ <b>어느 담보를 꺼내나</b> — AP(만남·제안) 는 <b>채워지는 곳</b>(gain), PC(청약) 는
      <b>줄어드는 곳</b>(loss)을 먼저 봅니다. 청약 직전에 물어야 할 것은
      「좋아지는 것」이 아니라 「나빠지는 것」입니다.
    ★ ba.html 의 diff 는 <b>못 읽음과 0 을 뭉갭니다</b>(C.b[k]||0). 그래서
      기존이 0 이거나 없으면 「기존에서 <b>못 찾았다</b>」 고 그대로 적습니다 —
      「보장이 없다」 고 단정하지 않습니다 (1번).
    ★ 금액은 <b>읽은 값을 그대로</b> 보여 주고, 말에는 안 넣습니다 (2번).  */
-var CHK_PICK={AP:'gain', PC:'gain', CS:'loss'};
+/* 판 X853 — 새 뜻: 청약 직전 = PC(옛 뜻 「CS」 포함) → loss · 제안까지 AP → gain */
+var CHK_PICK={AP:'gain', PC:'loss', CS:'loss'};
 function chkPickCov(stage,sum){
   if(!sum||!sum.top)return null;
   var first=CHK_PICK[stage]||'gain', other=(first==='gain')?'loss':'gain';
@@ -23167,8 +23169,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-12 19:20';
-var APP_BUILD_NOTE='🪜 <b>고객 창 단계 띠 — TA · AP · PC 청약 · CS 증권전달·소개·관리</b>(판 X852 · 사장님 말씀 2026-12-12 「단계 띠 진행해」 · 「pc가 청약 / cs는 고객관리」) — 기록 한 칸 위에 넷이 한 줄, 지금 칸이 켜지고 그 아래 그 칸 도구 한 줄 · 다른 칸을 누르면 그 칸 도구를 미리 봅니다 · 옛 뜻 「CS(청약)」 로 적힌 분은 PC 칸에 두고 그렇다고 밝힙니다(「단계 바로잡기 ›」). · ✂ <b>고객 창 줄이기 — 통화할 때 쓰는 것부터</b>(판 X847 · 사장님 말씀 2026-12-12 「창 줄이기부터해」) — 「✍ 기록 한 칸」 · 「📌 다음 할 일 · 약속」 이 맨 위(폰 첫 화면 안), 「🔎 한눈에」 · 「🧵 한 줄기」 는 한 줄로 접힘(누르면 펴지고 이 기기가 기억) · 폰 2.1화면 → 1.6화면 · 인쇄엔 다 나옵니다. · ⏭ <b>오늘에서 띄운 고객 창 — 이분 끝 · 다음 분이 창 안에서</b>(판 X843 · 사장님 말씀 2026-12-12 「고객창을 오늘에서 띄우고, 여기서 한번에 정리하고 DB통합CRM은 빽으로」) — 창 맨 아래 「오늘 볼 분 N분 중 K번째 · ✅ 이분 끝 · 다음 분 ○○ ›」: 닫지 않고 다음 분 창이 그 자리에 섭니다. · 🔎 <b>찾아보기 — 보험사 전산 · 질병코드 · 수술명 · 심평원이 한 칸으로</b>(판 X845 · X851 · 사장님 말씀 2026-12-12 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다」 · 「응 찾아보기 마무리해」) — 탭 넷(보험사 · 질병코드 · 수술명 · 공용) · 회사 한 줄에 [전산] [홈페이지] · ⭐ 자주 쓰는 회사는 맨 위 · 메뉴 찾기 · 고객 창 단계 도구 · 홈 · 자비스 · 옛 주소가 다 이 한 칸을 가리킵니다(옛 질병코드를 누르면 질병코드 탭으로). · 🔁 <b>DB 통합 CRM 단계 일괄 변경</b>(판 X846) — 모두 고르기 → 단계 고르기 → 한 번에(계약완료 · 증권전달 · 소개완료는 날짜가 필요해 한 분씩). · 앞서 나간 📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료(판 X844) · 📏 3W 축하 배너 — 몇 명이든 · 어디서든(판 X840) · 돈의 길 합본 — 설계사에게 · 한 장, 한 글자(판 X837) · 보장 전·후 좌우 비교판(판 X833 · X832)도 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-12 19:40';
+var APP_BUILD_NOTE='🗣 <b>앱 전체가 PC · CS 를 한 뜻으로 — PC 청약 · CS 증권전달·소개·관리</b>(판 X853 · 사장님 말씀 2026-12-12 「나머지 화면도 새뜻으로 받아, 그리고 점검해 · 기존에 기능들을 깔끔하게 정리해서 활용」) — 새 화면 없이 있던 표 · 화면의 칸 뜻만 옮겼습니다: 홈 600클럽(포지션 · 📊 영업활동 PC = 지금 청약 · CS = 증권·소개·관리 · 권유 PC = ✍️ 계약) · 「뭐가 필요할까요」 · 「고객의 현재 상황은?」 · 화법 칩(만남·제안 · 청약) · 영업 한 바퀴 · 만났어요(만남 전 단계만 AP 로) · 도구 화면 길 칸 · 고객 단계 여섯 칸 · 단계 지식 표(apex-stage — 제안 도구는 AP 뒤로 · 청약 줄이 PC). 팀 DB 의 「CS」 로 적힌 분(계약 전)은 화면마다 PC 청약으로 읽고 「옛 뜻」 이라 밝힙니다 — 바로잡기는 DB 통합 CRM 단계 일괄 변경으로. ★ 같이 실려 나가는 판(아직 라이브 전): X852 고객 창 단계 띠 · X851 · X845 찾아보기 · X847 창 줄이기 · X846 단계 일괄 변경 · X843 고객 창 다음 분';
 
 
 
@@ -39712,12 +39714,16 @@ function hmStPick(key,w){
 }
 /* <b>DB 에 적힌 상황</b> — 묻는 곳은 그 줄 하나입니다 (5번). 지어내지 않습니다 */
 function hmStNow(key){
-  var L=(typeof hmSteps==='function')?hmSteps():[],i,x=null;
+  var L=(typeof hmSteps==='function')?hmSteps():[],i,x=null,p;
   for(i=0;i<L.length;i++)if(L[i].key===key){x=L[i];break;}
   if(!x)return '';
   var k=(x.k==='db')?x.tk:x.k;
+  /* 판 X853 — 칸 뜻은 APEX_STAGE.posOf 한 곳: 옛 뜻 「CS」(청약 중) → PC · 계약완료 · 증권전달 · 소개완료 → CS */
+  if(x.k==='db'&&k!=='부재'&&k!=='거절'&&typeof APEX_STAGE!=='undefined'&&APEX_STAGE.posOf){ p=APEX_STAGE.posOf(k,x.cAt||''); if(p&&p.k)k=p.k; }
   return (HM_ST_WHAT.indexOf(k)>=0)?k:'';
 }
+/* 칸(TA · AP · PC · CS) → 단계 표(TDO) 의 열쇠 — CS 는 계약 뒤 칸(APEX_STAGE.posSt · 판 X853). 부재 · 거절은 그대로 */
+function hmStKey(w){ return (typeof APEX_STAGE!=='undefined'&&APEX_STAGE.posSt)?APEX_STAGE.posSt(w):w; }
 function hmStHtml(x){
   if(!x||!x.key)return '';
   var key=x.key,now=hmStNow(key),pick=HM_ST[key]||'',h,i,m,L,it;
@@ -39728,14 +39734,14 @@ function hmStHtml(x){
   /* 여섯 갈래 — <b>표에서 돕니다</b>. 삼항 사슬로 늘어놓지 않습니다 (5번) */
   h+='<div class="t-chips">';
   for(i=0;i<HM_ST_WHAT.length;i++){
-    m=(typeof TDO!=='undefined'&&TDO[HM_ST_WHAT[i]])||null;
+    m=(typeof TDO!=='undefined'&&TDO[hmStKey(HM_ST_WHAT[i])])||null;
     h+='<button type="button" class="t-chip'+(HM_ST_WHAT[i]===pick?' on':'')+'" '+
        'onclick="hmStPick(\''+osEsc(key)+'\',\''+osEsc(HM_ST_WHAT[i])+'\')">'+
        ((m&&m.e)?(m.e+' '):'')+osEsc(HM_ST_WHAT[i])+
        (HM_ST_WHAT[i]===now?' <b>·지금</b>':'')+'</button>';
   }
   h+='</div>';
-  m=(typeof TDO!=='undefined'&&TDO[pick])||null;
+  m=(typeof TDO!=='undefined'&&TDO[hmStKey(pick)])||null;
   if(!m)return h+'<div class="t-note">이 상황에 적어 둔 것이 아직 없습니다 — '+
     '지어서 적지 않습니다.</div>';
   /* 무엇으로 · 무엇을 얻어 오나 · 어떻게 — <b>표에 적힌 그대로</b> */
@@ -39749,7 +39755,7 @@ function hmStHtml(x){
        '<b>안 바뀌었습니다.</b> 바꾸시려면 아래 <b>「이분 자세히」</b> 의 '+
        '단계를 쓰십시오.</div>';
   /* 손에 쥘 도구 — <b>메뉴에 있는 것만</b>이라 누르면 반드시 열립니다 */
-  L=(typeof tdoTools==='function')?tdoTools(pick):[];
+  L=(typeof tdoTools==='function')?tdoTools(hmStKey(pick)):[];
   if(!L.length)
     h+='<div class="t-note">이 상황에 걸어 둔 도구가 <b>메뉴에 없습니다</b> — '+
        '없는 화면을 가리키지 않습니다.</div>';
@@ -80908,7 +80914,7 @@ function cqaSitOf(id){
       '고르신 통장의 「물을 것」이 상담 자리에 올라옵니다');
   }
   /* 10 — 적어도 서버로는 안 갑니다 (3번) */
-  if(st&&(st==='CS'||st==='계약완료')&&!cqaRrnOf(id))
+  if(st&&(st==='PC'||st==='CS'||st==='계약완료')&&!cqaRrnOf(id))   /* 판 X853 — PC = 청약 */
     add('rrn','주민등록번호를 지금 적어 둘까요?','청약 서류를 쓰는 자리라서 여쭙습니다',
       ['지금 적겠습니다','나중에'],'적어도 서버로는 안 갑니다 — 이 기기에만 둡니다');
   /* 11 — 상령일은 insAgeOf 한 곳이 셉니다 (5번) */

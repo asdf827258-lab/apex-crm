@@ -146,10 +146,13 @@
     var b = C6R.by[id] || {}, gy = (b.y && +b.y.goal) || 30, gt = (b.t && +b.t.goal) || gy;
     return { y: b.y ? tpOf(b.y) : null, yg: gy, t: b.t ? tpOf(b.t) : null, tg: gt };
   }
-  /* 👥 동행 후보 = 배정 DB 에서 PC 단계인 분 수(오늘 권유의 「더 하면」 과 같은 단계) — 고객 이름은 안 씀 */
+  /* 👥 동행 후보 = 배정 DB 에서 PC(청약) 칸인 분 수(오늘 권유의 「더 하면」 과 같은 칸) — 고객 이름은 안 씀
+     판 X853 — 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 뜻 「CS」 로 적힌 청약 중인 분도 PC 칸) */
   function pcOf(id) {
     if (!T(function () { return g.AR.loaded; }, false)) return null;
-    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.who === id && String(r.stage || '') === 'PC'; }).length;
+    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) {
+      return r && r.who === id && T(function () { return g.APEX_STAGE.posOf(String(r.stage || '미접촉'), r.cAt).k; }, String(r.stage || '')) === 'PC';
+    }).length;
   }
   function md(ds) { return (+String(ds).slice(5, 7)) + '/' + (+String(ds).slice(8, 10)); }
   /* ══ 600클럽 읽기 끝 ══ */
