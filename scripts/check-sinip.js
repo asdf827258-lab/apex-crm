@@ -10,8 +10,9 @@
          담보 사전 자리 · 파일 · 앱 화면이 실제로 있다 · 없는 자료를 지어 넣지 않았다(빈 과제는 비어 있다)
      [4] 본체 — 메뉴 · go() · 틀(iframe) · 옷 · 「보험 마스터 아카데미」 는 그대로
      [5] 지킬 선 — tnum 0(4-1번) · 되풀이 부름 0(7번) · SQL 은 블록 주석만 · anon 에 안 열림 · 열쇠를 안 박음
-     [6] 화면 — 44과제 · 한눈에 44칸 · 4주 구성 44줄 · 역량 5줄이 다 선다
-     [7] ★ 같은 값 — 채점표에서 찍은 점수가 과제 한 장에 같고, 반대도 같다 · 확인일은 3점 이상에 저절로 · 내리면 지움
+     [6] 화면 — 엑셀 채점표 44줄(단계 줄 합도 44) · 4주 구성 44줄 · 역량 5줄이 다 선다
+     [7] ★ 같은 값 — 채점표에서 찍은 점수가 자료 보기에 같고, 반대도 같다 · 확인일은 3점 이상에 저절로 · 내리면 지움
+         ★ 과제를 누르면 공부 자료가 <b>바로</b> 열린다 (사장님 「교육자료로 바로 넘어가라」 · 판 X831)
      [8] 판정 — 다 채우면 「통과」, 역량 하나가 최저 밑이면 「보완교육·재평가」
      [9] 폰(390px) — 세 화면과 과제 한 장 어디서도 가로로 안 넘친다
      [10] 본체 안에서 열리고, 교재 자료를 누르면 본체가 보험 마스터 아카데미 그 쪽으로 간다
@@ -134,33 +135,44 @@ const srv = http.createServer((rq, rs) => {
       return r; });
 
     console.log('\n[6] 화면에 다 서나');
-    is(await p.$$eval('.row[data-row]', x => x.length) === 44, '채점표 — 과제 44줄');
-    is(await p.$$eval('.glance .gc i', x => x.length) === 44, '한눈에 — 44칸');
-    is(await p.$$eval('.cr:not(.h)', x => x.length) === 5, '역량 5줄 (초기 · 4주차)');
-    is(await p.$$eval('.row .sc button', x => x.every(e => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44)), '점수 단추가 모두 44px 이상 (철칙)');
+    is(await p.$$eval('#xlTask tr[data-row]', x => x.length) === 44, '엑셀 채점표 — 과제 44줄');
+    is(await p.$$eval('#xlTask tr[data-row]', x => x.every(r => r.querySelectorAll('td.v button').length === 4)), '줄마다 점수 칸 1 · 2 · 3 · 4 넷');
+    is(await p.$$eval('[data-stc]', x => x.length === 6 && x.reduce((a, e) => a + +e.textContent.split('/')[1], 0) === 44), '단계 줄 여섯 — 과제 수를 더하면 44');
+    is(await p.$$eval('#xlComp tr[data-comp]', x => x.length) === 5, '역량 5줄 (초기 · 4주차)');
+    is(await p.$$eval('#xlTask td.v button, #xlComp td.v button', x => x.every(e => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44)), '점수 칸이 모두 44px 이상 (철칙)');
+    is(await p.$eval('#xlTask button.nm', e => e.getBoundingClientRect().width >= 120), '폰에서도 과제명 칸이 120px 이상 — 접은 칸 때문에 빈 칸이 생기지 않는다');
     is(await p.$$eval('[data-ask="신입판정"]', x => x.length) === 1, '최종 판정은 한 곳에서만 말한다');
 
-    console.log('\n[7] 같은 값 — 채점표 ↔ 과제 한 장');
-    await p.click('.row[data-row="5"] [data-v="3"]');
-    await p.click('.row[data-row="5"] .nm');
-    const a1 = await p.evaluate(() => [document.querySelector('#pg .sc button.s3') ? 3 : 0, /확인일 \d{4}-\d\d-\d\d/.test(document.querySelector('#pg').textContent)]);
+    console.log('\n[7] 같은 값 — 채점표 ↔ 자료 보기 · 자료가 바로 열리나');
+    await p.click('tr[data-row="5"] [data-v="3"]');
+    await p.click('tr[data-row="5"] button.nm');
+    const a1 = await p.evaluate(() => [document.querySelector('#pg .sc button.s3') ? 3 : 0, /확인일\s*\d{4}-\d\d-\d\d/.test(document.querySelector("#pg .vs").textContent)]);
     is(a1[0] === 3 && a1[1], '채점표에서 찍은 3점이 과제 한 장에 같게 · 확인일이 저절로 찍힘');
     await p.click('#pg [data-score="5"][data-v="2"]');
     await p.click('#pg [data-act="close"]');
-    const a2 = await p.evaluate(() => { const r = document.querySelector('.row[data-row="5"]'); return [!!r.querySelector('button.s2'), /재실습/.test(r.textContent), !/\d{4}-\d\d-\d\d/.test(r.textContent) && !snCur().task[5].d, document.querySelector('.glance .gc i:nth-child(5)').className]; });
-    is(a2[0] && a2[1] && a2[2] && a2[3] === 's2', '과제 한 장에서 2점으로 내리면 채점표 · 한눈에도 2점 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
+    const a2 = await p.evaluate(() => { const r = document.querySelector('tr[data-row="5"]'); return [!!r.querySelector('button.s2'), /재실습/.test(r.textContent), !/\d{4}-\d\d-\d\d/.test(r.textContent) && !snCur().task[5].d, document.querySelector('[data-stc="1"]').textContent.split('/')[0]]; });
+    is(a2[0] && a2[1] && a2[2] && a2[3] === '0', '자료 보기에서 2점으로 내리면 채점표도 2점 · 단계 완료 수에서 빠짐 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
+    await p.evaluate(() => openTask(21));
+    const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
+    is(fsrc === '보험아카데미/index.html#BM2-5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 그 쪽(BM2-5) ← ' + fsrc);
+    await p.click('#pg [data-mt="1"]');
+    is(await p.evaluate(() => /kijun-dict\.html#/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && document.querySelector('#pg [data-mt="1"]').classList.contains('on')), '자료 고르기 — 둘째 자료(담보 사전)로 바뀐다');
+    await p.click('#pg [data-score="21"][data-v="3"]');
+    is(await p.evaluate(() => !!document.querySelector('#pg iframe.mf') && /kijun-dict/.test(document.querySelector('#pg iframe.mf').getAttribute('src')) && /\d{4}-\d\d-\d\d/.test(document.querySelector('#pg .vs').textContent)), '자료를 보면서 점수를 찍어도 자료가 닫히지 않는다 · 확인일이 위에 뜬다');
+    await p.click('#pg [data-score="21"][data-v="3"]');
+    await p.click('#pg [data-act="close"]');
     await p.click('[data-view="plan"]');
     is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
     is(await p.$$eval('.card .need', x => x.length) === D.N.length, '4주 구성 맨 위에 「📮 아직 없는 자료」 ' + D.N.length + '건이 다 선다');
-    await p.evaluate(() => openTask(33));
+    await p.evaluate(() => openTask(33, 'info'));
     is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(33)에 무엇을 요청했는지가 같이 보인다');
     await p.click('#pg [data-act="close"]'); await p.click('[data-view="plan"]');
     is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
     await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
     await p.click('[data-view="sheet"]');
-    is(await p.evaluate(() => !!document.querySelector('.row[data-row="9"] button.s4')), '4주 구성에서 연 과제 한 장의 4점이 채점표에 같게');
+    is(await p.evaluate(() => !!document.querySelector('tr[data-row="9"] button.s4')), '4주 구성에서 연 과제 한 장의 4점이 채점표에 같게');
     await p.reload();
-    is(await p.evaluate(() => !!document.querySelector('.row[data-row="9"] button.s4') && !!document.querySelector('.row[data-row="5"] button.s2')), '다시 열어도 그대로 (이 기기 저장)');
+    is(await p.evaluate(() => !!document.querySelector('tr[data-row="9"] button.s4') && !!document.querySelector('tr[data-row="5"] button.s2')), '다시 열어도 그대로 (이 기기 저장)');
 
     console.log('\n[8] 판정');
     await p.evaluate(() => { for (let n = 1; n <= 44; n++) { const t = snCur().task[n] || (snCur().task[n] = {}); t.s = 3; t.d = '2026-12-12'; } SN_COMP.forEach(k => snCur().comp[k] = { a: 2, b: 3 }); snCur().law = '적합'; snSaveLocal(); render(); });
@@ -170,11 +182,11 @@ const srv = http.createServer((rq, rs) => {
     await p.evaluate(() => { snCur().comp[SN_COMP[4]].b = 3; snCur().law = '보완필요'; snSaveLocal(); render(); });
     is(await p.evaluate(() => /보완교육·재평가/.test(document.querySelector('.verdict b.v').textContent)), '준법 보완필요 → 「보완교육·재평가」');
     await p.evaluate(() => { delete snCur().comp[SN_COMP[2]]; snCur().law = '적합'; snSaveLocal(); render(); });
-    is(await p.evaluate(() => /아직 안 매김/.test(document.querySelector('.verdict').textContent) && /—/.test(document.querySelector('.sum div').textContent)), '역량을 다 안 매기면 평균을 지어내지 않고 「아직 안 매김」 (1번)');
+    is(await p.evaluate(() => /아직 안 매김/.test(document.querySelector('.verdict').textContent) && /—/.test(document.querySelector('.xl.sm td').textContent)), '역량을 다 안 매기면 평균을 지어내지 않고 「아직 안 매김」 (1번)');
 
     console.log('\n[9] 폰 390px — 가로 넘침');
     const w = {}; w.sheet = await W();
-    await p.click('.row[data-row="44"] .nm'); w.task = await W(); await p.click('#pg [data-act="close"]');
+    await p.click('tr[data-row="44"] button.nm'); w.task = await W(); await p.click('#pg [data-act="close"]');
     await p.click('[data-view="plan"]'); w.plan = await W();
     await p.click('[data-view="rec"]'); await p.click('[data-tog="wW1"]'); await p.click('[data-tog="c0"]'); w.rec = await W();
     is(Object.values(w).every(x => x <= 390), '채점표 · 과제 한 장 · 4주 구성 · 기록 모두 390px 안 ← ' + JSON.stringify(w));
