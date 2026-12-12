@@ -45,7 +45,7 @@ const SEED=`
   const b=await chromium.launch();
   const page=await b.newPage({viewport:{width:1200,height:900}});
   const errs=[]; page.on('pageerror',e=>errs.push(String(e).slice(0,140)));
-  await page.route('**/*',r=>{const u=r.request().url();return u.indexOf('127.0.0.1:'+PORT)>=0?r.continue():r.fulfill({status:200,contentType:'application/javascript',body:''});});
+  await page.route('**://**',r=>{const u=r.request().url();return u.indexOf('127.0.0.1:'+PORT)>=0?r.continue():r.fulfill({status:200,contentType:'application/javascript',body:''});});
   await page.goto('http://127.0.0.1:'+PORT+'/db-crm.html',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(1400);
 

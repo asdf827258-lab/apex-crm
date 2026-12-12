@@ -1,0 +1,218 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 메뉴 파트별 단순화 — ② 상담 도구</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 목각 — ② 상담 도구 15 → 7 · 2026-12-12 · 사장님 말씀 「응 찾아보기 앱에 넣고 목각 도구로 그려줘」
+   옷은 「파트별_단순화.html」 과 한 벌입니다(같은 폰 · 같은 색). */
+:root{color-scheme:light;--ink:#191F28;--sub:#8B95A1;--sub2:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;
+  --point:#3182F6;--point-l:#E8F3FF;--pos:#059669;--pos-l:#ECFDF5;--warn:#D97706;--warn-l:#FFF7ED;--neg:#DC2626;--neg-l:#FEF2F2;--pur:#7C3AED;--pur-l:#F5F3FF;
+  --font:'Pretendard','Malgun Gothic',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:#fff;color:var(--ink)}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 28px 80px}
+h1{font-size:25px;font-weight:800;letter-spacing:-.025em}
+h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:34px 0 12px}
+.lead{margin-top:8px;font-size:14px;color:var(--sub2);line-height:1.6}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.kpi div{flex:1;min-width:150px;background:#F7F9FA;border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.03em}.kpi span{font-size:12.5px;color:var(--sub2);font-weight:600}
+.kpi b small{font-size:15px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:700;font-size:12px;background:#F7F9FA}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.first td{background:var(--point-l)}
+.bars{display:inline-block;height:8px;border-radius:4px;background:var(--point);vertical-align:middle;margin-right:6px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:800;background:var(--point-l);color:var(--point);white-space:nowrap}
+.chip.g{background:var(--pos-l);color:var(--pos)}.chip.w{background:var(--warn-l);color:var(--warn)}.chip.m{background:#F2F4F6;color:var(--sub2)}.chip.n{background:var(--neg-l);color:var(--neg)}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.side{flex:1;min-width:300px}
+.box{background:#F7F9FA;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.box h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.box p,.box li{margin-top:7px;font-size:13.5px;color:var(--sub2);line-height:1.65;font-weight:500}
+.box ul,.box ol{padding-left:18px}.box b{color:var(--ink)}
+.box.q{background:#191F28}.box.q h3,.box.q b{color:#fff}.box.q p,.box.q li{color:#C9D1DA}
+/* 폰 */
+.phone{position:relative;width:390px;flex:0 0 390px;height:820px;background:#0B0D10;border-radius:44px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+.scr{width:370px;height:800px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:700}
+.body{flex:1;overflow:auto;padding:0 14px 18px}.body::-webkit-scrollbar{width:0}
+.cap{font-size:13px;font-weight:800;color:var(--sub2);margin:0 0 8px;text-align:center}
+.ttl{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:4px 2px 10px}
+.seg{display:flex;background:#E5E8EB;border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;height:34px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--sub2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{background:#fff;border-radius:14px;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;margin-bottom:10px}
+.search input{border:0;outline:0;font:inherit;font-size:14px;flex:1;background:none}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+.card h4{font-size:14.5px;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.card h4 small{font-size:11.5px;color:var(--sub);font-weight:600}
+.fav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fav a,.fav button{background:#F7F9FA;border-radius:14px;padding:12px 6px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.3;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fav a i{font-style:normal;width:30px;height:30px;border-radius:10px;background:var(--point);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.fav button{color:var(--sub);border:1.5px dashed #D1D6DB;background:#fff}
+.co{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #F2F4F6}
+.co:first-of-type{border-top:0}
+.co .nm{flex:1;font-size:14px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.co .st{width:22px;height:22px;font-size:15px;color:#D1D6DB}.co .st.on{color:#F5B400}
+.go{height:32px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.go.p{background:var(--point);color:#fff}.go.l{background:#F2F4F6;color:var(--sub2)}.go.x{background:#F7F9FA;color:#C4CAD0}
+.pub{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pub a{height:34px;padding:0 12px;border-radius:10px;background:#F2F4F6;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center}
+.note{font-size:11.5px;color:var(--sub);line-height:1.6;margin:8px 2px 0}
+.tabs{flex:0 0 70px;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:12px}
+.tabs span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#B0B8C1}
+.tabs span i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.55}.tabs span.on{color:var(--ink)}.tabs span.on i{filter:none;opacity:1}
+/* 전 */
+.old .lc{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.old .lc b{font-size:13px;display:block}.old .lc small{font-size:11px;color:var(--sub);display:block;margin:3px 0 7px;line-height:1.45}
+.old .lc span{display:inline-block;background:#EEF2F6;border-radius:7px;font-size:11px;font-weight:700;padding:5px 7px;margin:0 3px 4px 0}
+.old .lc span.dup{background:var(--neg-l);color:var(--neg)}
+.toast{position:absolute;left:14px;right:14px;top:50px;pointer-events:none;background:#191F28;color:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;font-weight:600;line-height:1.5;z-index:6}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:80%;overflow:auto}
+.sheet h3{font-size:18px;font-weight:800}
+.sheet .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sheet .pick button{height:36px;padding:0 12px;border-radius:10px;background:#F2F4F6;font-size:13px;font-weight:700}
+.sheet .pick button.on{background:var(--point);color:#fff}
+.grid7{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#fff;border-radius:18px;padding:14px 12px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.tile i{font-style:normal;font-size:24px}.tile b{font-size:15px;letter-spacing:-.02em}.tile small{font-size:11.5px;color:var(--sub);line-height:1.4}
+.tile.w{grid-column:span 2;min-height:72px;flex-direction:row;align-items:center;gap:10px}
+.back{font-size:13px;font-weight:800;color:var(--point);margin:2px 2px 8px;display:inline-block;height:32px}
+.was{font-size:11px;color:var(--sub);margin:-4px 2px 10px;line-height:1.5}
+.ask{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+.ask textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;resize:none;margin-top:8px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.modes button{height:34px;padding:0 11px;border-radius:10px;background:#F2F4F6;font-size:12.5px;font-weight:700}
+.modes button.on{background:var(--point);color:#fff}
+.big{width:100%;height:48px;border-radius:14px;background:var(--point);color:#fff;font-weight:800;margin-top:10px}
+.oldrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:6px;font-size:13px;font-weight:700}
+.oldrow .bar{height:6px;border-radius:3px;background:#D1D6DB}
+.oldrow small{margin-left:auto;font-size:11px;color:var(--sub);font-weight:600;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.ph{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;color:var(--sub2);font-size:13px;line-height:1.6}
+.ph b{color:var(--ink)}
+</style></head>
+<body><div class="wrap">
+<h1>메뉴 파트별 단순화 — ② 상담 도구 15 → 7</h1>
+<p class="lead">지금 「상담 도구」 묶음에 보이는 15칸을 <b>쓰는 일</b>로 묶었습니다 — 보여 줄 자료 · 말할 것 · AI 에게 물을 것 · 계산. <b>화면을 새로 만들지 않습니다.</b>
+찾아보기처럼 지금 화면을 그대로 안에 넣고 위에 탭만 답니다. 왼쪽 숫자는 폰(390px)으로 잰 값입니다.</p>
+<div class="kpi" id="kpi"></div>
+<div class="stage" style="margin-top:22px">
+  <div><div class="cap">지금 — 15칸 (색 = 바꾼 뒤 어느 칸으로 가나)</div><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body" id="old"></div></div></div></div>
+  <div><div class="cap">바꾼 뒤 — 7칸 (누르면 움직입니다)</div><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body" id="pbody"></div>
+    <div class="tabs"><span><i>🏠</i>오늘</span><span><i>👥</i>고객</span><span class="on"><i>🧰</i>도구</span><span><i>🌱</i>배움</span><span><i>🙋</i>나</span></div><div id="over"></div></div></div></div>
+  <div class="side" id="side"></div>
+</div>
+</div>
+<script>
+/* 목각 — ② 상담 도구 · 2026-12-12
+   ★ MEAS = 2026-12-12 main 을 폰 390px 로 띄워 잰 값(높이 px · 누를 것). 0 = 덮개로 따로 열리는 화면(높이를 못 잼).
+   ★ ST = 그 화면이 앱 단계표(apex-stage.js BOX)의 어느 단계에 이미 들어 있나 — 앱 그대로 옮겼습니다. 지어 넣지 않았습니다.
+   ★ 앱이 아닙니다. */
+var MEAS=[["insight", "상품전략기", 0, 0, "🧭"], ["cs_assist", "AI 상담 어시스턴트", 2880, 9, "💬"], ["cs_needs", "니즈 시뮬레이터", 2084, 77, "⚡"], ["ins_asst", "보험 비서", 1162, 10, "🩺"], ["cs_gso", "금소법 AI", 373, 1, "🤖"], ["sangdam", "보장분석 상담자료", 0, 0, "📋"], ["kijun", "보험의 기준 · 셀프 점검", 1203, 9, "📏"], ["utphoto", "비대면 상담사진·멘트", 267, 2, "📸"], ["fp_deck", "재무&보장 상담자료", 3087, 16, "📊"], ["dz_guide", "질병 보험가이드", 13550, 48, "🩺"], ["ta_script", "TA 스크립트", 892, 0, "☎️"], ["saybook", "보낼 말 모음", 3485, 36, "💬"], ["silson5", "30초 TA · 무사고 할인", 971, 1, "📞"], ["finance", "재무설계 계산기", 0, 0, "📊"], ["calc", "실무 계산기", 3522, 12, "🧮"]];
+var SCREEN=844;
+var ST={cs_assist:['미접촉','TA'],sangdam:['TA','AP'],ta_script:['TA'],fp_deck:['AP'],cs_needs:['AP'],utphoto:['AP'],dz_guide:['AP'],
+        finance:['PC'],ins_asst:['PC'],cs_gso:['CS'],calc:['언제나']};
+/* 바꾼 뒤 7칸 — ids 는 지금 화면 그대로(안에 탭으로) */
+var NEW=[
+ {k:'deck',ic:'📑',t:'상담자료',s:'고객 앞에 펴는 자료',ids:['sangdam','fp_deck','kijun'],c:'#3182F6',
+  tabs:[['sangdam','보장분석'],['fp_deck','재무&보장'],['kijun','보험의 기준']]},
+ {k:'say',ic:'🗣',t:'말하기',s:'전화 첫마디 · 보낼 말',ids:['ta_script','silson5','saybook'],c:'#059669',
+  tabs:[['ta_script','전화 대본'],['silson5','30초 TA'],['saybook','보낼 말']]},
+ {k:'ai',ic:'🤖',t:'AI 에게 묻기',s:'한 칸에 묻고 · 무엇을 물을지 고르기',ids:['cs_assist','cs_needs','ins_asst','cs_gso'],c:'#7C3AED'},
+ {k:'calc',ic:'🧮',t:'계산기',s:'재무설계 · 실무 계산',ids:['finance','calc'],c:'#D97706',
+  tabs:[['finance','재무설계'],['calc','실무 계산']]},
+ {k:'insight',ic:'🧭',t:'상품전략기',s:'이번 달 상품 · 약관 비교',ids:['insight'],c:'#0EA5E9'},
+ {k:'dz',ic:'🩺',t:'질병 가이드',s:'질병별 치료 · 담보 · 화법',ids:['dz_guide'],c:'#DC2626'},
+ {k:'photo',ic:'📸',t:'비대면 사진',s:'상담사진 · 멘트',ids:['utphoto'],c:'#64748B',w:1}
+];
+var AIM=[['cs_assist','상담 준비 · 복기','상담 전 브리핑이나 녹취를 붙여 넣어 복기'],['cs_needs','니즈 찾기','고객이 무엇을 걱정하는지 시뮬레이션'],
+         ['ins_asst','보험 질문','담보 · 약관 · 상품을 물어보기'],['cs_gso','금소법 확인','이 말을 해도 되는지 · 빠진 고지']];
+function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function m(id){return MEAS.filter(function(r){return r[0]===id;})[0];}
+function colOf(id){var n=NEW.filter(function(x){return x.ids.indexOf(id)>=0;})[0];return n?n.c:'#ccc';}
+function scr(px){return px?(px/SCREEN).toFixed(1)+'화면':'따로 열림';}
+
+(function kpi(){
+  var H=MEAS.reduce(function(a,r){return a+r[2];},0),B=MEAS.reduce(function(a,r){return a+r[3];},0);
+  document.getElementById('kpi').innerHTML='<div><b>'+MEAS.length+' <small>→ '+NEW.length+'</small></b><span>메뉴 칸</span></div>'+
+   '<div><b>'+Math.round(H/SCREEN)+'</b><span>다 펴면 폰 몇 화면인가 (지금)</span></div>'+
+   '<div><b>'+B+'</b><span>누를 것 (지금)</span></div>'+
+   '<div><b>0</b><span>새로 만드는 화면 — 탭만 답니다</span></div>';
+})();
+(function old(){
+  var max=0;MEAS.forEach(function(r){max=Math.max(max,r[2]);});
+  var h='<div class="ttl" style="font-size:19px">💬 상담 도구</div>';
+  MEAS.forEach(function(r){
+    h+='<div class="oldrow"><span class="dot" style="background:'+colOf(r[0])+'"></span>'+r[4]+' '+E(r[1])+
+      '<small>'+scr(r[2])+(r[3]?' · '+r[3]+'개':'')+'</small></div>';
+  });
+  h+='<div class="note">숨긴 칸 하나(미끼상품&접촉전략)는 이미 메뉴에서 빠져 있어 셈에서 뺐습니다.</div>';
+  document.getElementById('old').innerHTML=h;
+})();
+
+var V={at:'',sub:'',mode:'cs_assist',q:''};
+function vHome(){
+  var h='<div class="ttl">🧰 상담 도구</div><div class="grid7">';
+  NEW.forEach(function(n){
+    h+='<button class="tile'+(n.w?' w':'')+'" data-act="open" data-k="'+n.k+'" style="border-top:4px solid '+n.c+'"><i>'+n.ic+'</i><div><b>'+E(n.t)+'</b><br><small>'+E(n.s)+'</small></div></button>';
+  });
+  return h+'</div><div class="note">고객 창에서 열면 그 고객 단계에 맞는 칸만 먼저 뜹니다(앱 단계표 그대로).</div>';
+}
+function wasLine(n){return '<div class="was">지금 메뉴의 '+n.ids.map(function(id){return '「'+E(m(id)[1])+'」';}).join(' · ')+(n.ids.length>1?' → 한 칸':' · 그대로')+'</div>';}
+function vTabbed(n){
+  if(!V.sub)V.sub=n.tabs[0][0];
+  var h='<div class="seg">';n.tabs.forEach(function(t){h+='<button data-act="sub" data-s="'+t[0]+'" class="'+(V.sub===t[0]?'on':'')+'">'+E(t[1])+'</button>';});
+  h+='</div>';var r=m(V.sub);
+  return h+'<div class="ph"><b>'+r[4]+' '+E(r[1])+'</b> 화면이 <b>그대로</b> 여기 들어옵니다.<br>지금 길이 '+scr(r[2])+(r[3]?' · 누를 것 '+r[3]+'개':'')+(ST[V.sub]?'<br>단계표: <b>'+ST[V.sub].join(' · ')+'</b> 에서 쓰는 도구':'<br>단계표: 아직 어느 단계에도 안 묶임')+'</div>';
+}
+function vAi(){
+  var h='<div class="ask"><b style="font-size:14.5px">무엇을 물을까요?</b><div class="modes">';
+  AIM.forEach(function(a){h+='<button data-act="mode" data-m="'+a[0]+'" class="'+(V.mode===a[0]?'on':'')+'">'+E(a[1])+'</button>';});
+  var cur=AIM.filter(function(a){return a[0]===V.mode;})[0];
+  h+='</div><div class="note">'+E(cur[2])+' — 지금 「'+E(m(cur[0])[1])+'」 이 그대로 답합니다.</div><textarea placeholder="여기에 적거나 붙여 넣기"></textarea><button class="big" data-act="send">묻기</button></div>';
+  return h+'<div class="note">네 AI 는 저마다 다른 지시문을 씁니다 — 합치는 것은 <b>들어가는 문</b>이고, 답하는 AI 는 그대로입니다.</div>';
+}
+function render(){
+  var b=document.getElementById('pbody'),h='';
+  if(!V.at)h=vHome();
+  else{var n=NEW.filter(function(x){return x.k===V.at;})[0];
+    h='<button class="back" data-act="home">‹ 상담 도구</button><div class="ttl">'+n.ic+' '+E(n.t)+'</div>'+wasLine(n);
+    if(n.k==='ai')h+=vAi();
+    else if(n.tabs)h+=vTabbed(n);
+    else{var r=m(n.ids[0]);h+='<div class="ph"><b>'+r[4]+' '+E(r[1])+'</b> — 그대로 둡니다.<br>지금 길이 '+scr(r[2])+(r[3]?' · 누를 것 '+r[3]+'개':'')+
+      (n.k==='dz'?'<br><br>⚠ 폰에서 <b>가장 긴 화면</b>입니다. 칸은 그대로 두되, 다음 판에 「질병 먼저 고르기」 로 줄일 자리입니다.':'')+'</div>';}
+  }
+  b.innerHTML=h;b.scrollTop=0;
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');
+  if(act==='open'){V.at=a.getAttribute('data-k');V.sub='';}
+  else if(act==='home')V.at='';
+  else if(act==='sub')V.sub=a.getAttribute('data-s');
+  else if(act==='mode')V.mode=a.getAttribute('data-m');
+  else if(act==='send'){var o=document.getElementById('over');o.innerHTML='<div class="toast">목각입니다 — 앱에서는 고른 AI 가 답합니다.</div>';setTimeout(function(){o.innerHTML='';},1600);return;}
+  render();
+});
+(function side(){
+  var dz=m('dz_guide');
+  var rows=NEW.map(function(n){return '<li><span class="dot" style="display:inline-block;background:'+n.c+'"></span> <b>'+n.ic+' '+E(n.t)+'</b> ← '+n.ids.map(function(id){return E(m(id)[1]);}).join(' · ')+'</li>';}).join('');
+  document.getElementById('side').innerHTML=
+   '<div class="box"><h3>15 → 7</h3><ul style="list-style:none;padding-left:0">'+rows+'</ul></div>'+
+   '<div class="box"><h3>바꾸는 것 · 안 바꾸는 것</h3><ul><li>화면 15개는 <b>한 글자도 안 바꿉니다.</b> 메뉴에서만 빠지고 주소 · 찾기 · 음성 · 고객 창으로 그대로 열립니다(찾아보기와 같은 방식).</li>'+
+   '<li>위에 탭만 답니다 — 그래서 고칠 때 한 곳만 고칩니다.</li><li>고객 창의 단계 도구(apex-stage)는 <b>지금 화면 이름 그대로</b> 가리킵니다 — 안 바꿉니다.</li>'+
+   '<li>질병 가이드는 폰 <b>'+scr(dz[2])+'</b> — 이 묶음에서 가장 깁니다. 칸은 두고 안을 줄이는 것은 따로 한 판.</li></ul></div>'+
+   '<div class="box q"><h3>정해 주실 것</h3><ol><li><b>금소법 AI</b>를 「AI 에게 묻기」 안에 넣을까요? 청약 직전에 쓰는 것이라 따로 둘 수도 있습니다.</li>'+
+   '<li><b>보험의 기준 · 셀프 점검</b>을 「상담자료」 로 봐도 될까요? (고객이 스스로 점검하는 화면)</li>'+
+   '<li><b>비대면 사진 · 멘트</b>를 「말하기」 안으로 넣어 <b>6칸</b>으로 할까요?</li></ol></div>';
+})();
+render();
+</script>
+</body></html>
