@@ -38,6 +38,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px}
 .who select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:#fff;font-weight:700}
 .btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--pt);border-color:var(--pt);color:#fff}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px}
 .sync{margin-top:8px;font-size:12px;color:var(--sub)}
 .sync.bad{color:#B45309}
 .verdict{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:14px;background:#FFF1F2}
@@ -370,7 +371,7 @@ function renderComp(c){
      '<td>'+(j.avg===null?'—':j.avg)+'</td><td>'+(j.min===null?'—':j.min)+'</td><td>'+j.done+'/'+SN_TASKS.length+'</td><td>'+esc(c.law||'—')+'</td>'+
      '<td style="color:'+(j.pass?'#047857':'#C0262D')+';font-size:13px">'+esc(j.text)+'</td></tr></tbody></table>'+
      '<div style="padding:10px 14px 14px"><div style="font-size:12px;color:var(--sub);line-height:1.55">통과 = 과제 '+SN_RULE.tasks+'개 모두 3점 이상 · 4주차 역량 평균 '+SN_RULE.avg+' 이상 · 최저 '+SN_RULE.min+' 이상 · 준법 '+SN_RULE.law+'. 하나라도 안 되면 「'+SN_RULE.fail+'」.</div>'+
-     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button></div></div></div>';
+     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4</a></div></div></div>';
   return h;
 }
 
@@ -510,6 +511,8 @@ function sheetHtml(c){
   for(k=0;k<SN_FOLLOW.length;k++){o=c.fol[SN_FOLLOW[k]]||{};h+='<tr><td>'+SN_FOLLOW[k]+'</td>';for(i=0;i<SN_FOLF.length;i++)h+='<td>'+esc(o[SN_FOLF[i][0]]||'')+'</td>';h+='</tr>';}
   return h+'</table>';
 }
+/* 📝 손으로 체크하는 A4 한 장(판 X844) — 글은 같은 sinip-data.js 에서, 머리 칸만 지금 교육생으로 */
+function a4Href(){var c=snCur();return 'sinip-a4.html'+(c&&c.name?'?who='+encodeURIComponent(c.name):'');}
 function doPrint(){var c=snCur();if(!c)return;document.getElementById('prt').innerHTML=sheetHtml(c);window.print();}
 function doXls(){
   var c=snCur();if(!c)return;

@@ -122,7 +122,7 @@ const srv = http.createServer((rq, rs) => {
 console.log('\n[11] 채운 자료 — 보충 교재 · AP 종이 한 장 (판 X840)');
 /* 사장님 말씀 2026-12-12 「없는 내용은 만들어서, 너가 채워가야지 … ap스크립트 원본은, 보장분석 상담자료 + 백지상담에서
    선을 그어주는것 … 간편추천은 em센터 자료에 있어 넣어. 회사별청구차이는 보케어 사용법으로 … 600클럽은, 우리자료」 */
-const BK = rd('app/sinip-book.html'), AP = rd('app/상담자료/ap_blank.html');
+const BK = rd('app/sinip-book.html'), A4 = rd('app/sinip-a4.html'), AP = rd('app/상담자료/ap_blank.html');
 const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 33: 'c-design', 35: 'c-10', 38: 'c-sign', 41: 'c-bocare', 43: 'c-600' };
 is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
 is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
@@ -138,7 +138,7 @@ is(D.M[12][0].u === '상담자료/ap_blank.html', '과제 12 — 첫 자료가 A
 const apN = (AP.match(/\n\s*say:'/g) || []).length, apA = (AP.match(/\n\s*ask:'/g) || []).length, apS = (AP.match(/\n\s*src:'/g) || []).length;
 is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대본(say) · 근거(src) ← say ' + apN + ' · ask ' + apA + ' · src ' + apS);
 is(['걱정', '치료 과정', '보이지 않는', '진료예약', '대본 한 장'].every(w => AP.indexOf(w) >= 0), 'AP 덱 — 걱정 꺼내기 · 치료 과정 · 보이지 않는 아픔 · 진료예약 우선대행 · 대본 한 장');
-is(!/tnum/.test(AP) && !/tnum/.test(BK), '인쇄에 tnum 없음(4-1번)');
+is(!/tnum/.test(AP) && !/tnum/.test(BK) && !/tnum/.test(A4), '인쇄에 tnum 없음(4-1번)');
 const p5 = AP.match(/\{t:'치료는 한 번에 끝나지 않아요',pen:([\d.]+)/);
 is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 빠르게(사장님 말씀 「5장 치료과정은 조금 더 빠르게」) ← ' + (p5 ? p5[1] + '배' : '없음'));
 
@@ -260,6 +260,25 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     is(await pa.evaluate(() => { const s = document.querySelector('.sl.on'); return [...s.querySelectorAll('.k')].length >= 3 && [...s.querySelectorAll('.k')].every(e => e.classList.contains('t') || +e.style.strokeDashoffset === 0); }),
       '앞 장에 이미 그린 선(인생 한 줄 · 곡선)은 다시 긋지 않는다');
     is(!apErr.length, 'AP 덱 오류 없음 ' + apErr.join(' | '));
+    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X844)');
+    /* 사장님 말씀 2026-12-12 「이거 수기로 체크할수 있도록도 만들어 a4 한장에 딱 맞게 차게」 — 실제로 PDF 를 뽑아 잽니다 */
+    const pq = await b.newPage({ viewport: { width: 900, height: 1200 } }); const a4Err = []; pq.on('pageerror', e => a4Err.push(e.message));
+    await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip-a4.html'); await pq.waitForTimeout(1200);
+    const a4 = await pq.evaluate(() => { const s = document.getElementById('sh'), r = s.getBoundingClientRect(), k = [...s.children], last = k[k.length - 1].getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(s).paddingBottom);
+      return { n: document.querySelectorAll('.r[data-n]').length, box: document.querySelectorAll('.r[data-n] .b').length, w: Math.round(r.width), h: Math.round(r.height), sh: s.scrollHeight, gap: Math.round(r.bottom - pad - last.bottom),
+        comp: document.querySelectorAll('.cp tbody tr').length, rule: /통과/.test(s.textContent) && /보완교육·재평가/.test(s.textContent), cut: [...document.querySelectorAll('.r[data-n] .t')].filter(t => t.scrollHeight > t.clientHeight + 1).length }; });
+    is(a4.n === 44 && a4.box === 176, '44과제 · 과제마다 1 · 2 · 3 · 4 칸 ← ' + a4.n + '과제 · ' + a4.box + '칸');
+    is(a4.comp === 6 && a4.rule, '역량 다섯 줄 + 평균 · 최저 · 판정(통과 / 보완교육·재평가)');
+    is(Math.abs(a4.w - 794) <= 2 && Math.abs(a4.h - 1123) <= 2 && a4.sh <= a4.h, '종이 = A4(210 × 297mm) · 넘치지 않음 ← ' + a4.w + '×' + a4.h + ' · 안 ' + a4.sh);
+    is(a4.gap >= 0 && a4.gap <= 6, '아래까지 꽉 참 — 빈 띠 없음 ← 남은 ' + a4.gap + 'px');
+    is(a4.cut === 0, '과제 이름이 칸 밖으로 잘리지 않음');
+    await pq.emulateMedia({ media: 'print' });
+    const pdf = (await pq.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })).toString('latin1');
+    const pgN = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    is(pgN === 1, '인쇄하면 딱 한 쪽 ← ' + pgN + '쪽');
+    is(!a4Err.length, '수기 채점표 오류 없음 ' + a4Err.join(' | '));
+    is(await p.evaluate(() => { SN.view = 'sheet'; render(); const a = document.getElementById('a4Link'); return !!a && /^sinip-a4\.html(\?who=)?/.test(a.getAttribute('href')); }), '채점표 아래에 「📝 수기 채점표 A4」 — 그 교육생 머리 칸을 채워 엶');
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
