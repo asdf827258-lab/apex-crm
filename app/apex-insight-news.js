@@ -338,52 +338,23 @@
       }
       y += bh + 88;
     }
-    /* ④ 3초 셀프 체크 */
-    if (D.get.length) {
-      if (!dry) { x.fillStyle = LC.ink; x.font = '900 52px' + LF; x.textBaseline = 'top'; x.fillText('내 보험에도 있나요?', X, y); x.fillStyle = LC.sub; x.font = '600 32px' + LF; x.fillText('3초 셀프 체크', X, y + 70); }
-      y += 70 + 64;
-      for (i = 0; i < D.get.length; i++) {
-        h = Math.max(96, 32 + txt(x, true, D.get[i], 0, 0, W - 140, '700 40px', LC.ink, 58) + 32);
-        if (!dry) { rr(x, X, y, W, h, 28, LC.gray); x.strokeStyle = LC.blue; x.lineWidth = 5; x.strokeRect(X + 36, y + h / 2 - 22, 44, 44); txt(x, false, D.get[i], X + 108, y + (h - txt(x, true, D.get[i], 0, 0, W - 140, '700 40px', LC.ink, 58)) / 2, W - 140, '700 40px', LC.ink, 58); }
-        y += h + 20;
-      }
-      y += 68;
-    }
-    /* ⑤ 예를 들어 — 한 마디 */
-    if (D.story) {
-      h = pic(x, dry, 'story', X, y, W); if (h) y += h + 28;
-      var th = txt(x, true, '“' + D.story.text + '”', 0, 0, W - 112, '700 44px', LC.ink, 64), sh = 56 + 44 + th + 20 + 40 + 56, sy = y;
-      if (!dry) {
-        rr(x, X, sy, W, sh, 40, LC.gray);
-        x.font = '800 30px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText('예를 들어' + (D.story.who ? ' · ' + D.story.who : ''), X + 56, sy + 56);
-        txt(x, false, '“' + D.story.text + '”', X + 56, sy + 56 + 44, W - 112, '700 44px', LC.ink, 64);
-        x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가상 사례예요. 받는 금액은 가입 내용에 따라 달라요.', X + 56, sy + 56 + 44 + th + 20);
-      }
-      y += sh + 72;
-    }
-    /* ⑥ 꼭 알아 두세요 — 두 줄만 */
-    if (D.not.length) {
-      var nh = 52 + 52, k2;
-      for (k2 = 0; k2 < D.not.length; k2++) nh += txt(x, true, D.not[k2], 0, 0, W - 148, '600 36px', LC.body, 54) + 20;
-      nh += 32; var ny = y;
-      if (!dry) {
-        rr(x, X, ny, W, nh, 36, LC.amberBg);
-        var n2 = ny + 52; x.font = '800 32px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('⚠ 꼭 알아 두세요', X + 56, n2); n2 += 52;
-        for (k2 = 0; k2 < D.not.length; k2++) { x.fillStyle = LC.amber; x.font = '800 36px' + LF; x.fillText('·', X + 56, n2); n2 += txt(x, false, D.not[k2], X + 92, n2, W - 148, '600 36px', LC.body, 54) + 20; }
-      }
-      y += nh + 72;
-    }
-    /* ⑦ 지금 바로 — 사장님 말씀(증권 문구 대신) 「본인인증 한 번이면, 어떠한 궁금한 것도 답변 드릴 수 있어요」 */
+    /* ④~⑦ 사장님 말씀 「글이 너무 많은데 이거 가지고 고객이 나한테 연락을 절대 안 할 거야」 →
+       설명(셀프 체크 · 사례 · 꼭 알아 두세요 상자 · 긴 물음)은 다 걷고, 물음 하나 + 연락 단추 하나만.
+       궁금증은 남겨 두고 답은 연락해서 — 단, 「꼭 알아 두세요」 첫 줄은 작은 글씨 한 줄로 남김(정직). */
+    if (!dry) { x.fillStyle = LC.ink; x.font = '900 60px' + LF; x.textBaseline = 'top'; x.fillText('내 보험엔 이게 있을까요?', X, y); }
+    y += 60 + 48;
     var CTA1 = '본인인증 한 번이면,', CTA2 = ['어떤 궁금한 것도', '답변 드릴 수 있어요'];   /* 「있어요」 가 홀로 남지 않게 줄을 손으로 나눔 */
-    var c2h = 76 * 2;
-    var ah = txt(x, true, D.ask, 0, 0, W - 112, '500 34px', '#fff', 52), ch = 64 + 80 + c2h + 28 + ah + 64, cy = y;
+    var ch = 64 + 80 + 76 * 2 + 40 + 76 + 56, cy = y;
     if (!dry) {
       rr(x, X, cy, W, ch, 44, LC.blue);
       x.textBaseline = 'top'; x.font = '900 60px' + LF; x.fillStyle = '#fff'; x.fillText(CTA1, X + 56, cy + 64);
       x.fillStyle = '#FFD43B'; x.fillText(CTA2[0], X + 56, cy + 64 + 80); x.fillText(CTA2[1], X + 56, cy + 64 + 80 + 76);
-      txt(x, false, D.ask, X + 56, cy + 64 + 80 + c2h + 28, W - 112, '500 34px', '#E3EDFF', 52);
+      var by2 = cy + 64 + 80 + 152 + 40; rr(x, X + 56, by2, W - 112, 76, 38, '#FFFFFF');
+      x.fillStyle = LC.blue; x.font = '800 36px' + LF; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('「궁금해요」 한 마디만 보내 주세요', X + W / 2, by2 + 39); x.textAlign = 'left'; x.textBaseline = 'top';
     }
-    y += ch + 72;
+    y += ch + 40;
+    if (D.not.length) { y += txt(x, dry, '※ ' + D.not[0], X, y, W, '500 28px', LC.sub, 42) + 64; }
+    else y += 32;
     /* ⑧ 보내는 사람 */
     var nm = meName(), ph = 168;
     if (!dry) {
@@ -408,7 +379,7 @@
      CRM 카드뉴스가 쓰는 그 그림 만들기(cnImgFetch · Gemini)를 그대로 부른다. 한 장 창이 열리면 빈 칸을 차례로 만든다.
      ★ 그림에 글자·숫자·로고를 넣지 말라고 꼭 붙인다(숫자는 약관 근거 글로만). 실제 사람·병원 이름 없음.
      ★ 직접 올린 사진이 있으면 그것을 둔다. 그림은 이 기기 화면에만(상품별로 잠깐 기억) — 서버에 안 올린다. */
-  var PIC_SLOTS = ['hero', 'story'];   /* 걱정 칸은 후킹 물음이 맡아서 걷음 — 그림은 머리 · 사례 두 장 */
+  var PIC_SLOTS = ['hero'];   /* 글을 확 줄이면서 그림도 맨 위 한 장으로(사례 칸 걷음) */
   function longImg(slot) { var P = LONG.P, m = P && LONG.imgs[P.id || P.title]; return m && m[slot] ? m[slot].img : null; }
   function picScene(P) {
     var t = (P.cat || '') + ' ' + (P.title || '');
@@ -519,7 +490,7 @@
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
   function picBar() {
-    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리', story: '사례' };
+    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리' };
     var slots = PIC_SLOTS.filter(function (s) { return s !== 'story' || (P && P.story && P.story.text); });
     var n = slots.filter(function (s) { return have[s]; }).length;
     return '<div class="pic"><b>🖼 그림 ' + n + '/' + slots.length + '</b>' + (LONG.busy ? ' <span class="bz">✨ 그림 만드는 중… ' + E(LONG.busy.replace(/^\S+ /, '')) + ' (장당 5~15초)</span>' : '') +

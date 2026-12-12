@@ -139,15 +139,18 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(I.longPlan({ title: '간병인 쓴 날마다', cat: '' }).kind === 'care', '갈래가 없으면 상품 이름으로');
     is(/kind: p\.category/.test(INS), '상품전략기가 갈래를 넘긴다');
     is(/'900 92px'/.test(SRC) && /'900 160px'/.test(SRC), '물음은 92px · 큰 숫자 160px');
+    is(!/3초 셀프 체크/.test(SRC) && !/가상 사례예요\. 받는 금액/.test(SRC) && !/⚠ 꼭 알아 두세요/.test(SRC), '「글이 너무 많아」 → 한 장에서 셀프 체크 · 사례 · 꼭 알아 두세요 상자 걷음');
+    is(/내 보험엔 이게 있을까요\?/.test(SRC) && /「궁금해요」 한 마디만 보내 주세요/.test(SRC), '물음 하나 + 연락 단추 하나(「궁금해요」 한 마디)');
+    is(/'※ ' \+ D\.not\[0\]/.test(SRC), '정직 — 꼭 알아 둘 첫 줄은 작은 글씨로 남김');
     is(/본인인증 한 번이면,/.test(SRC) && /'어떤 궁금한 것도', '답변 드릴 수 있어요'/.test(SRC) && !/증권 사진 한 장/.test(SRC), '끝 문구 = 「본인인증 한 번이면, 어떤 궁금한 것도 답변 드릴 수 있어요」(증권 사진 문구 걷음)');
   }
 
   head('⑥++ 🖼 그림 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
-  { const pr = ['hero', 'story'].map(k => I.picPrompt(k, P));
+  { const pr = ['hero', 'story'].map(k => I.picPrompt(k, P));   // 사례 그림 글은 남겨 두지만 한 장에는 머리 그림만
     is(pr.every(t => /absolutely no text, no letters, no numbers, no logos/.test(t) && /no hospital or company names/.test(t)), '그림에 글자·숫자·로고·병원·회사 이름 금지(숫자는 약관 근거 글로만)');
     is(/병원 로비/.test(I.picScene(P).hero) && /간병인/.test(I.picScene({ title: '간병인 쓴 날마다' }).hero), '보장 갈래에 맞는 장면(암 · 간병 …)');
     is(/이야기 장면 — /.test(pr[1]) && /no graphic medical scenes/.test(pr[1]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
-    is(/function pic\(x, dry, slot, X, y, W\)/.test(SRC) && (SRC.match(/pic\(x, dry, '(hero|story)'/g) || []).length === 2, '한 장 안에 그림 자리 둘(머리 · 사례 — 걱정은 후킹 물음이 맡음) — 그림이 없으면 자리도 안 잡음');
+    is(/function pic\(x, dry, slot, X, y, W\)/.test(SRC) && (SRC.match(/pic\(x, dry, '(hero|story)'/g) || []).length === 1 && /PIC_SLOTS = \['hero'\]/.test(SRC), '그림은 맨 위 한 장(글을 확 줄이면서) — 그림이 없으면 자리도 안 잡음');
     is(/if \(picCan\(\)\) window\.inwPicGen\(false\)/.test(SRC), '창이 열리면 빈 그림을 저절로 만든다(Gemini 연결이 있을 때)');
     is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /aspectRatio: '16:9'/.test(SRC), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 16:9');
     is(/📷 ' \+ N\[s\]/.test(SRC) && /function \(inp\) \{\s*var f = inp && inp\.files && inp\.files\[0\], slot/.test(SRC), '칸마다 📷 직접 올리기 · 바꾸기');
