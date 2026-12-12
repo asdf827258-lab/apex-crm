@@ -109,7 +109,7 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 18px 30px}
 .sheet h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .sheet p{font-size:13px;color:var(--sub2);margin:6px 0 10px;line-height:1.55}
-.toast{position:absolute;left:16px;right:16px;bottom:88px;background:#191F28;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.5;z-index:6}
+.toast{position:absolute;left:16px;right:16px;top:50px;pointer-events:none;background:#191F28;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.5;z-index:6}
 /* PC */
 .pc{width:1240px;max-width:100%;height:760px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:200px 360px 1fr;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.12);border:1px solid var(--line)}
 .rail{background:#fff;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:3px}
@@ -314,7 +314,7 @@ function phone(){
 }
 function sheetH(){
   if(!S.sheet)return '';
-  var h='<div class="dim" data-act="close"><div class="sheet" onclick="event.stopPropagation()"><h3>누구 것으로 열까요?</h3><p>「'+esc(nm(S.sheet))+'」 — 고객을 고르면 그분 값이 채워진 채로 열립니다. 값이 없는 칸은 빈칸 그대로 갑니다.</p>';
+  var h='<div class="dim" data-act="close"><div class="sheet"><h3>누구 것으로 열까요?</h3><p>「'+esc(nm(S.sheet))+'」 — 고객을 고르면 그분 값이 채워진 채로 열립니다. 값이 없는 칸은 빈칸 그대로 갑니다.</p>';
   CUST.slice(0,3).forEach(function(c,ci){h+='<button class="row" data-act="pickc" data-i="'+ci+'"><div class="ic" style="background:var(--point-l);color:var(--point);font-weight:800;font-size:15px">'+c.n.slice(-1)+'</div><div class="tx"><b>'+c.n+'</b><span>'+(c.s+1)+' '+STAGES[c.s].n+' · 최근</span></div><div class="go">›</div></button>';});
   return h+'<button class="btn g" style="margin-top:10px" data-act="pickc" data-i="-1">고객 없이 빈 화면으로</button></div></div>';
 }
@@ -362,6 +362,7 @@ document.addEventListener('click',function(e){
   var pk=e.target.closest('[data-pick]');
   if(pk){var v=pk.getAttribute('data-pick');if(v==='pc'||v==='map'){MODE=v;if(v==='pc'&&S.v!=='card')S.v='clients';}else{MODE='phone';S.v=v;S.peek=null;}S.sheet=null;S.toast='';render();history.replaceState(null,'','?v='+v);return;}
   var a=e.target.closest('[data-act]');if(!a)return;
+  if(a.classList.contains('dim')&&e.target!==a)return; /* 시트 안 빈 곳을 누른 것 — 닫지 않음 */
   var act=a.getAttribute('data-act'),i=+a.getAttribute('data-i');S.toast='';
   if(act==='v'){S.v=a.getAttribute('data-v');S.peek=null;if(MODE==='pc'&&S.v!=='clients'&&S.v!=='card')MODE='phone';}
   else if(act==='filt'){S.filt=(S.filt===i&&S.v==='clients')?-1:i;if(MODE!=='pc')S.v='clients';}
