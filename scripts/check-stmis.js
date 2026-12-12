@@ -155,8 +155,8 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     O.back = tx('.qhd').replace(/\s+/g, ' ').trim();
     O.backCards = document.querySelectorAll('.qc').length;
 
-    /* 🙈 이름 가리기를 따르나 (3번) — 켜면 단계 칸 밑 목록에서도 가려야 합니다 */
-    if (chips()[2]) { await pick(chips()[2]); await new Promise((r) => setTimeout(r, 600)); }
+    /* 🙈 이름 가리기를 따르나 (3번) — 켜면 단계 칸 밑 목록에서도 가려야 합니다 · 밑 목록이 서는 칸은 증권전달(판 X853 부터 넷째) */
+    if (chips()[3]) { await pick(chips()[3]); await new Promise((r) => setTimeout(r, 600)); }
     O.offPlain = tx('.stmL:not(.near)');
     try { hmNmToggle(); } catch (e) {}
     try { HOME_V2.paint(); } catch (e) {}
@@ -176,7 +176,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(!R.goErr && !R.paintErr, '화면이 터지지 않고 섰나' + (R.goErr || R.paintErr ? ' — ' + (R.goErr || R.paintErr) : ''));
   is(R.chips.length === 5, '칸이 다섯인가 — ' + R.chips.length + '개');
   is(R.pops >= 5, '칸을 누르면 그 단계 분들 한 판이 뜨나 (판 X825 · 남은 분 · 마친 분) — ' + R.pops + '번');
-  ['TA', 'AP', '증권전달', 'PC', 'CS'].forEach((k, i) => {
+  ['TA', 'AP', 'PC', '증권전달', 'CS'].forEach((k, i) => {
     is(!!R.chips[i] && R.chips[i].indexOf(k) >= 0, '칸 ' + (i + 1) + ' 이 ' + k + '인가 — ' + (R.chips[i] || '(없음)'));
   });
   /* 🏆 판 X733 — 카드엔 ▶ 고객관리 시작 한 줄(나머지 넷은 시트 · 사장님 말씀 「이걸 없애도 되고」) */
@@ -184,8 +184,10 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(R.act >= 4, '📊 영업활동 네 칸도 그대로 있나 (6번) — ' + R.act + '칸');
 
   head('👆 [2] 이름을 누르면 「지금 이분」 이 그 단계 분들만');
-  const ST = { TA: ['TA', '미접촉', '부재'], AP: ['AP'], '증권전달': ['증권전달'], PC: ['PC'], CS: ['CS', '기고객'] };
-  ['TA', 'AP', '증권전달', 'PC', 'CS'].forEach((k, i) => {
+  /* 🪜 판 X853 — 사장님 말씀 「pc가 청약 · 증권전달 소개 고객관리가 cs야」: 칸은 흐름대로 TA · AP · PC(청약) · 증권전달 · CS(고객관리).
+     팀 DB 의 옛 「CS」(계약 전 · 청약 중)는 PC 칸에 섭니다 */
+  const ST = { TA: ['TA', '미접촉', '부재'], AP: ['AP'], PC: ['PC', 'CS'], '증권전달': ['증권전달'], CS: ['소개완료', '기고객'] };
+  ['TA', 'AP', 'PC', '증권전달', 'CS'].forEach((k, i) => {
     const e = R.each[i] || {};
     is(!!e.on, k + ' 칸이 눌린 표시가 되나');
     is(String(e.qhd || '').indexOf(k) >= 0, k + ' 를 누르면 머리에 그 이름이 적히나 — ' + String(e.qhd || '').slice(0, 44));
@@ -194,9 +196,11 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     is(String(e.aim || '').indexOf(k) >= 0, k + ' 의 오늘 목표 한 줄이 서나');
   });
 
-  const cs = R.each[4] || {};
-  is((cs.sg || []).length === 2 && (cs.sg || []).some((x) => /CS/.test(x)) && (cs.sg || []).some((x) => /기고객/.test(x)),
-    'CS 칸이 <b>청약(CS)과 기고객 안부</b> 둘을 다 안나 (사장님 말씀) — ' + ((cs.sg || []).join(' / ') || '(없음)'));
+  const cs = R.each[4] || {}, pc = R.each[2] || {};
+  is((cs.sg || []).some((x) => /기고객/.test(x)) && !(cs.sg || []).some((x) => /\bCS\b|PC/.test(x)),
+    'CS 칸이 <b>기고객 안부</b>를 안고 · 청약 중인 분은 안 섞이나 (판 X853) — ' + ((cs.sg || []).join(' / ') || '(없음)'));
+  is((pc.sg || []).length === 2 && (pc.sg || []).some((x) => /\bCS\b/.test(x)) && (pc.sg || []).some((x) => /PC/.test(x)),
+    'PC(청약) 칸이 <b>PC 와 옛 「CS」(청약 중)</b> 둘을 다 안나 (판 X853) — ' + ((pc.sg || []).join(' / ') || '(없음)'));
 
   head('↩ [3] 「✕ 전체」 로 그대로 돌아오나 (6번)');
   is(R.hasX, '좁힌 뒤 「✕ 전체」 단추가 서나');
@@ -205,7 +209,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(R.backCards === R.allCards, '돌아온 카드 수가 처음과 같은가 — ' + R.backCards + ' / ' + R.allCards);
 
   head('📜 [4] 규칙이 뺀 분이 서나 · 왜 빠졌는지 적나');
-  const pd = (R.each[2] || {}).off || '';
+  const pd = (R.each[3] || {}).off || '';   /* 🪜 판 X853 — 증권전달은 넷째 칸 */
   is(/안 된 분\s*2\s*분/.test(pd), '규칙이 뺀 두 분이 서나 — ' + pd.slice(0, 54));
   is(pd.indexOf('99일째') >= 0 && pd.indexOf('40일째') >= 0, '며칠째인지 적나 (99일째 · 40일째)');
   is(/15일이 지나/.test(pd), '왜 빠져 있었는지 적나 (1번) — 날수는 tdoWait 한 곳에서 읽습니다');
@@ -213,10 +217,10 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(!/undefined|NaN|null/.test(pd), '모르는 값을 지어내지 않나 (1번)');
 
   head('🔢 [5] 수를 가려 적나 (0-1번)');
-  const c3 = R.chips[2] || '';
+  const c3 = R.chips[3] || '';
   is(/오늘\s*1/.test(c3) && /밀린\s*2/.test(c3), '증권전달 칸이 「오늘 1 · 밀린 2」 로 가려 적나 — ' + c3);
   is(/증권전달\s*3/.test(c3), '칸의 큰 수는 둘을 더한 3인가 — ' + c3);
-  is(/증권전달\s*1분\s*·\s*밀린\s*2분/.test((R.each[2] || {}).qhd || ''), '「지금 이분」 머리도 둘을 가려 적나 — ' + String((R.each[2] || {}).qhd || '').slice(0, 44));
+  is(/증권전달\s*1분\s*·\s*밀린\s*2분/.test((R.each[3] || {}).qhd || ''), '「지금 이분」 머리도 둘을 가려 적나 — ' + String((R.each[3] || {}).qhd || '').slice(0, 44));
   is(/다섯 단계/.test(R.stmH), '머리글이 「무엇을 센 수인지」 적나 (0-1번) — ' + R.stmH.slice(0, 40));
   is(!/^\s*모두/.test(R.stmH.replace('📋 단계별', '').trim()), '그냥 「모두 N분」 이라 적지 않나 — 아래 「0 / N」 과 다른 물음입니다');
 
@@ -232,7 +236,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(/g\.msN\(\)/.test(SRC), 'TA 목표는 이미 있는 하루 목표(HM_MS_N)를 그 한 곳에서 읽나 (5번)');
 
   head('👥 [7] 사람을 새로 안 고르나 (5번)');
-  const sum = ['TA', 'AP', '증권전달', 'PC', 'CS'].reduce((n, k, i) => {
+  const sum = ['TA', 'AP', 'PC', '증권전달', 'CS'].reduce((n, k, i) => {
     const m = /(\d+)\s*분/.exec(String((R.each[i] || {}).qhd || '')); return n + (m ? +m[1] : 0);
   }, 0);
   is(R.left != null && sum <= R.left, '단계 합이 오늘 목록을 넘지 않나 — ' + sum + ' ≤ ' + R.left);
