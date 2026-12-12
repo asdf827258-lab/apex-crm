@@ -366,7 +366,7 @@ const is = (c, m) => c ? ok(m) : no(m);
   is(/소개/.test(R.todo.d2 || ''), '증권 전달 직후 — 소개를 여쭙게 한다');
   is(/자료 챙기고|자료를 준비/.test(R.todo.d3 || ''),
      '약속이 잡혀 있으면 <b>준비하라</b>고 한다 — 「' + (R.todo.d3 || '').slice(0, 30) + '…」');
-  is(/제안서/.test(R.todo.d4 || ''), 'PC 단계는 제안서 결론을 물으라고 한다');
+  is(/청약/.test(R.todo.d4 || '') && !/제안서/.test(R.todo.d4 || ''), 'PC 단계는 청약을 챙기라고 한다 (판 X853 — PC = 청약 · 제안은 AP)');
   is(R.todo.d1 !== R.todo.d2 && R.todo.d2 !== R.todo.d4, '단계가 다르면 말도 다르다');
 
   console.log('\n[6] 아침에 약속을 시각까지 알려 주는가');

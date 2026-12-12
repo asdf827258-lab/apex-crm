@@ -92,11 +92,12 @@ const CARD = () => {
   /* ★ 판단 <b>글자를 여기 안 박습니다</b> — 표를 고치면 이 줄이 낡아
      새 판단을 <b>재지 않고</b> 초록불을 켭니다 (8번). 표에서 읽어 견줍니다. */
   const 표 = await p.evaluate(() => (APEX_STAGE.map.AP || {}).q || []);
-  is(표.length === 3, '  표에 판단이 <b>셋</b>이다 — ' + 표.join(' · '));
+  /* 🪜 판 X853 — AP 가 만남·보장분석·제안까지라 옛 PC(제안 뒤) 판단을 뒤에 받습니다(다섯까지 · apex-stage NEW_MEANING) */
+  is(표.length >= 3 && 표.length <= 5, '  표에 판단이 <b>셋~다섯</b>이다 — ' + 표.join(' · '));
   const 빠진 = 표.filter(q => 판단.indexOf(q) < 0);
   is(빠진.length === 0, '  ★ 화면이 <b>표 그대로</b> 적는다' +
      (빠진.length ? (' ← 빠짐 ' + 빠진.join(' · ')) : ''));
-  is(/①/.test(판단) && /②/.test(판단) && /③/.test(판단), '  <b>번호</b>가 붙는다 — ①②③');
+  is('①②③④⑤'.slice(0, 표.length).split('').every(n => 판단.indexOf(n) >= 0), '  <b>번호</b>가 붙는다 — ' + '①②③④⑤'.slice(0, 표.length));
   const 다음 = await p.evaluate(() => APEX_STAGE.next('AP'));
   is(!!다음 && 판단.indexOf(다음) >= 0, '  <b>다음 단계</b>가 붙는다 — 다음 ' + 다음);
 

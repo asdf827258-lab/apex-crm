@@ -154,7 +154,8 @@ const SEED = `
           same: JSON.stringify(ap) === JSON.stringify((S.toolIds ? S.toolIds('AP') : []).filter(id => navItemOf(id))) });
     }, 900));
   });
-  is(B.n === 10, '  묶음이 <b>열</b>이다 — ' + B.n + '개 (미접촉~투자)');
+  /* 🪜 판 X853 — 옛 PC(제안서) 묶음이 AP 묶음 뒤로 들어가 하나 줄었습니다(도구는 하나도 안 빠짐 — check-know) */
+  is(B.n === 9, '  묶음이 <b>아홉</b>이다 — ' + B.n + '개 (미접촉~투자)');
   is(Object.keys(B.byStage).every(k => B.byStage[k] > 0),
      '  단계마다 <b>도구가 빈 곳이 없다</b> — ' + Object.keys(B.byStage).map(k => k + ':' + B.byStage[k]).join(' '));
   is(B.same && B.ap.length >= 5,

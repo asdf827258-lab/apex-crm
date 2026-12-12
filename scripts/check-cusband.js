@@ -9,7 +9,7 @@
      [1] ★ 띠가 고객 창 「✍ 기록 한 칸」 <b>위</b>에 넷(TA · AP · PC · CS)으로 선다 · 이름이 안 잘린다 · 단추는 44px 이상
      [2] ★★ 단계 값 → 「지금」 칸 — 미접촉·부재·TA→TA · AP→AP · <b>PC→PC</b> · <b>계약완료·증권전달·소개완료→CS</b> · 거절→없음(띠 밖이라고 밝힘)
      [3] ★★ 옛 뜻의 「CS」 — 계약일이 없으면 <b>PC(청약)</b> 칸 · 있으면 CS 칸 · 둘 다 「옛 뜻」 이라고 밝히고 바로잡는 단추가 선다
-     [4] ★★ 도구 줄의 뜻 — PC 칸엔 「청약」 묶음 도구 · AP 칸엔 「제안서」 묶음 도구 · CS 칸엔 「소개」(증권전달) 묶음과 사후관리 도구.
+     [4] ★★ 도구 줄의 뜻 — PC 칸엔 「청약」 묶음 도구 · AP 칸엔 「제안」 묶음 도구(판 X853 — 제안은 AP 줄) · CS 칸엔 「소개」(증권전달) 묶음과 사후관리 도구.
          묶음은 apex-stage 의 BOX 를 <b>그 줄의 풀이(sub)</b>로 찾습니다 — 열쇠 이름(st)이 아니라 뜻으로
      [5] 다른 칸을 누르면 그 칸 도구를 미리 본다 — 단계 값은 안 바뀐다 · 「지금」 칸을 누르면 돌아온다 · 창을 다시 열면 미리 보기가 지워진다
      [6] 도구 단추는 메뉴에 있는 것만 · 누르면 창이 닫히고 그 화면으로 간다
@@ -113,13 +113,13 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(b.cur === 'CS' && /옛 뜻/.test(b.note), '[3] 옛 「CS」(계약일 있음) → CS 칸 — ' + b.cur);
     /* [4] 도구 줄의 뜻 — BOX 를 풀이(sub)로 찾습니다 */
     const box = await page.evaluate(() => { const nav = id => !!navItemOf(id), f = re => APEX_STAGE.box.filter(r => re.test(r.sub || '')).reduce((a, r) => a.concat(r.items.filter(nav)), []);
-      return { cheong: f(/청약/), jean: f(/제안서/), sogae: f(/소개/), after: f(/다시 옵니다/) }; });
+      return { cheong: f(/청약/), jean: f(/제안/), sogae: f(/소개/), after: f(/다시 옵니다/) }; });
     const toolsOf = async k => { await page.evaluate(k => cusBandSel(k), k); return (await band()).tools; };
     await setSt('TA');
     const T = { AP: await toolsOf('AP'), PC: await toolsOf('PC'), CS: await toolsOf('CS') };
     const sub = (a, b) => a.length > 0 && a.every(x => b.indexOf(x) >= 0);
     is(sub(box.cheong, T.PC), '[4] PC 칸 = 「청약」 묶음 도구 — ' + box.cheong.join(',') + ' ⊂ ' + T.PC.join(','));
-    is(sub(box.jean, T.AP), '[4] AP 칸에 「제안서」 묶음 도구 — ' + box.jean.length + '개');
+    is(sub(box.jean, T.AP), '[4] AP 칸에 「제안」 묶음 도구 — ' + box.jean.length + '개');
     is(sub(box.sogae, T.CS) && sub(box.after, T.CS), '[4] CS 칸 = 「소개」(증권전달) 묶음 + 사후관리 — ' + T.CS.join(','));
     is(!box.jean.filter(x => box.cheong.indexOf(x) < 0).some(x => T.PC.indexOf(x) >= 0), '[4] PC(청약) 칸에 제안서 묶음만의 도구가 안 섞임');
     /* [5] 미리 보기 */

@@ -271,7 +271,12 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
        빨간불이 켜졌다 — 헛것이다 (8번). 「하나만 빠진다」를 잰다. */
     const real=window.navItemOf;
     out.all=tdoTools('PC').map(it=>it.id);
-    window.navItemOf=function(id){ return id==='frmake'?null:real(id); };
+    /* 🪜 판 X853 — PC 는 청약이라 첫 도구가 바뀌었습니다. 이름을 박지 않고 <b>첫 도구 하나</b>를 빼 봅니다 */
+    out.cut=out.all[0]||'';
+    out.cutName=((navItemOf(out.cut)||{}).title||'');
+    out.mapAim=String(((APEX_STAGE.map||{}).PC||{}).aim||'').replace(/<[^>]*>/g,'');
+    out.mapWay=String(((APEX_STAGE.map||{}).PC||{}).way||'').replace(/<[^>]*>/g,'');
+    window.navItemOf=function(id){ return id===out.cut?null:real(id); };
     out.gone=tdoTools('PC').map(it=>it.id);
     window.navItemOf=real;
     /* 홈에 실제로 그려지고, 눌러서 그 화면이 열리나 */
@@ -372,11 +377,12 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
      check-hmsheet 가 <b>그 자리에서 지어지는지</b>를 따로 봅니다.        */
   const BOSS={
     '미접촉' :['biz_news','cs_assist'],
-    'AP'    :['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake'],
+    'AP'    :['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','finance'],
+    /* 🪜 판 X853 — 사장님 말씀 「pc가 청약」: 옛 PC(제안) 줄에 정해 주신 frmake · finance 는 이제 AP(만남·제안) 줄에 섭니다 */
     /* 2026-09-20 — 사장님 말씀대로 <b>비포&애프터를 빼고</b> 「보장분석
        전&후 만들기」 로 바꿨다. 전·후를 만드는 화면이 둘이면 만든 자료가
        두 자리로 갈린다 (5번). */
-    'PC'    :['frmake','finance'],
+    'PC'    :['med_disclosure','ref_underwrite'],   /* 청약 — 걸릴 것을 먼저 (옛 CS 줄에 더해 주신 것) */
     '계약완료':['pdel'],
     '증권전달':['pdel'],
     '거절'   :['news_live'],
@@ -394,8 +400,8 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
   is(G.none.length===0, '<b>'+Object.keys(G.listed).length+'가지 상태 모두</b> 손에 쥘 것이 있다'+
      (G.none.length?(' ← '+G.none.join(',')):''));
   is(G.dupName.length===0, '표에 <b>이름·아이콘을 또 안 적는다</b> — 메뉴에서 가져온다 (5번)');
-  is(G.all.indexOf('frmake')>=0&&G.gone.length===G.all.length-1&&G.gone.indexOf('frmake')<0,
-     '메뉴에 없는 사람에게는 <b>그 단추가 안 선다</b> — '+G.all.length+'가지 중 frmake 만 빠져 '+
+  is(!!G.cut&&G.gone.length===G.all.length-1&&G.gone.indexOf(G.cut)<0,
+     '메뉴에 없는 사람에게는 <b>그 단추가 안 선다</b> — '+G.all.length+'가지 중 '+G.cut+' 만 빠져 '+
      G.gone.length+'가지 (못 여는 단추를 세우면 눌렀는데 아무 일도 안 난다)');
   /* 사장님 말씀 — 「클로드 내게 권한 물어보는것처럼 <b>선택해서</b> 할수
      있도록」. 도구 단추만 늘어놓는 것이 아니라 <b>묻고 고르게</b> 한다. */
@@ -405,9 +411,11 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
      'PC 는 <b>큰 단추 하나 + 네 갈래</b>다 — 도구 셋 + 했습니다 ('+G.btnTxt.length+')');
   /* 사장님이 apex-stage.js 에 적어 두신 <b>그 문장 그대로</b> 서는가 —
      여태는 평문으로 눌려 번호 갈래 ①번에 끼어 있었다 */
-  is(/걸리는 것 한 가지/.test(G.aim)&&/걸리셨어요/.test(G.way),
+  /* 🪜 판 X853 — PC = 청약. 글자를 박지 않고 <b>표(MAP.PC)의 문장</b>과 견줍니다 (8번) */
+  const sq=t=>String(t||'').replace(/\s+/g,'');
+  is(!!G.mapAim&&sq(G.aim).indexOf(sq(G.mapAim).slice(0,10))>=0&&!!G.mapWay&&sq(G.way).indexOf(sq(G.mapWay).slice(0,10))>=0,
      '무엇을 / 어떻게 가 <b>큰 두 줄</b>로 선다 — 「'+G.aim.trim().slice(0,34)+'」');
-  is(/전화/.test(G.doTxt)&&G.doH>=44,
+  is(/전화|만나/.test(G.doTxt)&&G.doH>=44,
      '<b>큰 단추 한 방</b>이 선다 — 「'+(G.doTxt||'없다')+'」 · '+G.doH+'px'+
      ' (물음 뒤입니다 — 「'+(G.sit||'없다')+'」)');
   is(/현재 상황은 무엇인가요/.test(G.sit||''),
@@ -415,12 +423,12 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
   /* 큰 두 줄로 옮겼으니 <b>번호 갈래에는 또 없어야</b> 한다 (5번) */
   is(!/받아 낸다/.test(G.btnTxt.join(' ')),
      '그 문장을 <b>번호 갈래에 또 안 적는다</b> — 같은 말이 두 번이면 눈이 미끄러진다');
-  is(/전&후 만들기|윤시현|계산기/.test(G.btnTxt.join(' ')),
+  is(!!G.cutName&&G.btnTxt.join(' ').indexOf(G.cutName)>=0,
      '도구 갈래에 <b>메뉴에 적힌 이름</b>이 그대로 뜬다');
   is(!/받아 낸다/.test(G.head),
      '머리줄에 <b>같은 말을 두 번 안 적는다</b> — ①번에 이미 있다 · 「'+G.head.trim()+'」');
   is(G.small===0, '갈래가 <b>손가락으로 누를 만하다</b> — 44px 아래면 폰에서 빗나간다');
-  is(G.went==='frmake', '도구 갈래를 누르니 <b>그 도구가 열린다</b> — '+
+  is(!!G.went&&G.went===G.all[0], '도구 갈래를 누르니 <b>그 도구가 열린다</b> — '+
      (G.went?(G.went+(G.asSheet?' (덮개로 — 홈을 안 벗어난다)':' (화면으로)')):'아무 데도'));
   is(G.first==='crm'||G.first==='clients',
      '<b>큰 단추</b>를 누르니 그 사람 자리로 간다 — '+(G.first||'아무 데도'));
