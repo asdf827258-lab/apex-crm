@@ -17218,7 +17218,8 @@ function csgCss(){
   st.textContent='.csg-band{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 2px 10px;margin:0 0 4px}'+
     '.csg-band::-webkit-scrollbar{display:none}'+
     '.csg-home,.csg-t{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ink-7);background:var(--bg-card,#fff);color:var(--ink-2);font:inherit;font-size:var(--t5);font-weight:700;cursor:pointer;white-space:nowrap}'+
-    '.csg-home{background:var(--ink-8);border-color:transparent}'+
+    /* 판 X866 — 🏠 묶음 단추를 ink-8 로 칠했더니 판(#F2F4F6)에 묻혔습니다(check-onepal 「판에 묻힌 상자」). 묶음 색(primary-pale)으로 */
+    '.csg-home{background:var(--primary-pale);border-color:transparent;color:var(--primary)}'+
     '.csg-t.on{background:var(--ink-1);border-color:var(--ink-1);color:#fff}'+
     '.csg-sep{flex:none;color:var(--ink-4)}';
   document.head.appendChild(st);
