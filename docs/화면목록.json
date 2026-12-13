@@ -3,7 +3,7 @@
   "뽑은판": "2026-12-13 23:55",
   "갈래수": 16,
   "화면수": 128,
-  "메뉴에서는수": 55,
+  "메뉴에서는수": 47,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -406,28 +406,28 @@
       "group": "투자·경제",
       "items": [
         {
+          "id": "inv_econ",
+          "icon": "🌡️",
+          "title": "경제동향 실시간",
+          "hide": false
+        },
+        {
           "id": "inv_stock",
           "icon": "📈",
           "title": "주식관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_fund",
           "icon": "💠",
           "title": "펀드관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_perf",
           "icon": "📐",
           "title": "성과·자산배분",
-          "hide": false
-        },
-        {
-          "id": "inv_econ",
-          "icon": "🌡️",
-          "title": "경제동향 실시간",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -538,31 +538,31 @@
           "id": "biz_fund",
           "icon": "🏦",
           "title": "정책자금",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_tax",
           "icon": "🧾",
           "title": "세금컨설팅",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_ins",
           "icon": "☂️",
           "title": "보험 솔루션",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_retire",
           "icon": "🪙",
           "title": "퇴직금 관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_staff",
           "icon": "👥",
           "title": "직원관리",
-          "hide": false
+          "hide": true
         }
       ]
     },

@@ -1,5 +1,6 @@
 /* ✍️ 콘텐츠 제작 9칸 → 1칸 · 정책·상품 뉴스 주제 접기 (판 X869) · 📣 광고·유입 8칸 → 1칸 (판 X870) · 🌱 성장 17칸 → 1칸 (판 X871)
    · 🏢 조직 관리 9칸 → 2칸 (판 X878 — 팀·DB 관리는 빽이라 따로 · 나머지 여덟은 「팀 운영」)
+   · 🧭 법인 컨설팅 6칸 → 1칸 · 📈 투자·경제 4칸 → 1칸 (판 X879 — 화면에 이미 있는 탭 줄을 묶음으로 씀)
    사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」 · 「조직 관리 메뉴도 단순화 진행해」
    (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
 
@@ -14,6 +15,7 @@
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
    ⑨ 🌱 성장 — 메뉴엔 로드맵 한 칸 · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
    ⑧ 조용하다                                                                                        */
 const { chromium } = require('playwright');
 const http = require('http');
@@ -220,8 +222,31 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   ok(g3.at === 'edu' && g3.tab === 'all' && g3.open.length === 1 && g3.rows.indexOf('rej_gym') >= 0,
     '⑨ 띠의 🌱 단추 → 로드맵 「전체 과목」 에서 그 과목이 펴진 채 (' + g3.at + ' · ' + g3.tab + ' · ' + g3.open.join(' / ') + ')');
 
+  /* ⑩ 🧭 법인 · 📈 투자 (판 X879) — 분류판을 따로 안 만들고 화면에 원래 있던 탭 줄을 묶음으로 씁니다 (5번) */
+  for (const T of [{ group: '법인 컨설팅', entry: 'biz_diag', find: [['정책자금', 'biz_fund'], ['퇴직금', 'biz_retire']] },
+                   { group: '투자·경제', entry: 'inv_econ', find: [['주식관리', 'inv_stock'], ['펀드관리', 'inv_fund']] }]) {
+    const tm = await page.evaluate(G => { const g = TABS.find(x => x.group === G); return g ? { show: g.items.filter(i => !i.hide).map(i => i.id), hid: g.items.filter(i => i.hide).map(i => i.id) } : null; }, T.group);
+    ok(!!tm && tm.show.join() === T.entry, '⑩ 메뉴 「' + T.group + '」 에 서는 칸 ' + (tm ? tm.show.length : 0) + '개 — ' + (tm ? tm.show.join(' · ') : '갈래가 없습니다'));
+    await page.evaluate(id => go(id), T.entry); await page.waitForTimeout(700);
+    const tb = await page.evaluate(() => { const b = document.querySelector('#dynPane .biz-tabs');
+      return b ? { ids: Array.from(b.querySelectorAll('button')).map(x => (x.getAttribute('onclick') || '').replace(/^go\('|'\).*$/g, '')), top: Math.round(b.getBoundingClientRect().top), vh: window.innerHeight,
+        hmin: Math.min(...Array.from(b.querySelectorAll('button')).map(x => x.getBoundingClientRect().height)) } : null; });
+    const miss = tm ? tm.hid.filter(id => !tb || tb.ids.indexOf(id) < 0) : ['?'];
+    ok(!!tb && miss.length === 0 && tb.top < tb.vh, '⑩ ' + T.entry + ' 첫 화면 안에 탭 줄 — 숨긴 ' + (tm ? tm.hid.length : 0) + '칸이 다 섭니다' + (miss.length ? ' — 빠진 것: ' + miss.join(' · ') : '') + (tb ? ' (위에서 ' + tb.top + 'px)' : ' (탭 줄 없음)'));
+    for (const id of (tm ? tm.hid : [])) {
+      await page.evaluate(id => go(id), T.entry); await page.waitForTimeout(400);
+      await tap(page, "#dynPane .biz-tabs button[onclick*=\"'" + id + "'\"]"); await page.waitForTimeout(500);
+      const at = await page.evaluate(() => { const o = document.querySelector('#dynPane .biz-tabs button.on'); return currentTab() + '|' + (o ? (o.getAttribute('onclick') || '').replace(/^go\('|'\).*$/g, '') : ''); });
+      ok(at === id + '|' + id, '⑩ 탭 줄에서 ' + id + ' 를 누르면 그 화면 · 탭이 따라 켜짐 (' + at + ')');
+    }
+    for (const [q, want] of T.find) {
+      const ids = await page.evaluate(q => { navFind(q); const r = Array.from(document.querySelectorAll('#sidebar .tab-btn[data-tab]')).map(b => b.getAttribute('data-tab')); navFind(''); return r; }, q);
+      ok(ids.indexOf(want) >= 0, '⑩ 메뉴 찾기 「' + q + '」 → ' + want + (ids.indexOf(want) >= 0 ? ' 이 섭니다' : ' 이 안 섭니다 (' + ids.join(' · ') + ')'));
+    }
+  }
+
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
