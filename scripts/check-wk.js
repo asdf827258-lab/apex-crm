@@ -16,7 +16,7 @@
      마. 위기감은 고객 숫자로만 — 바깥 통계·「노후 파산」 같은 말이 장 어디에도 없나 (1번)
      바. 이름은 가린 채 · 답만 이 브라우저에 (3번) · 닫았다 열면 그 장 그대로 · 「처음부터」 는 답만 지우나
      사. 글씨 13px · 누르는 것 44px 바닥 · 페이지 오류 0
-     아. 판 X664 — 아래 판 X206~X208 의 보험 장은 뺐고, 이제 「돌아오지 않았나」 를 잽니다. (옛 판 X206 사장님 말씀 「재무설계로써의 배치 그리고 보험은 가족을 지키는 역할 내 연금을 지키는 역할의
+     아. 판 X206 (사장님 말씀 「재무설계로써의 배치 그리고 보험은 가족을 지키는 역할 내 연금을 지키는 역할의
          분배 나이대마다 필요한 보험의 분배전략」) — 재무설계의 집 · 보험의 두 역할 · 「가족은 몇 달」 ·
          「아프면 연금을 깨요」 가 <b>칸 값으로 따로 셈한 달 수</b>와 맞나 · 전략 장이 고객 나이대를 켜고
          「APEX 상담 원칙 · 정답이 아님」 을 밝히나 · 결과지 「보장 전략」 장이 같은 달 수를 말하나
@@ -127,23 +127,64 @@ const SCARE = /노후\s*파산|파산|빈곤층|고독사|하류|\d+(\.\d+)?\s*%
   const endBtns = await pg.$$eval('#wkOv .wk-end button', (bs) => bs.map((b) => b.textContent.trim()));
   is(!/결과지/.test(end) && endBtns.length === 1 && /답 지우기/.test(endBtns[0]), '정리 장에 결과지 단추가 없다 — ' + JSON.stringify(endBtns));
 
-  /* 판 X664 — 사장님 말씀 2026-12-01 「재무설계 계산기에서 보험은 전부 빼버려 이미 다른데 너무 많고 전체적인 재구성을 해줘」.
-     판 X206~X208 의 「보험의 자리」 네 장(두 역할 · 가족 몇 달 · 진단비 몇 달 · 기준값 무게)과 보험 물음 다섯을 뺐습니다.
-     이 줄들은 이제 「재무설계의 집만 남고 보험 장이 돌아오지 않았나」 를 잽니다 */
-  head('아. 재무설계의 집만 남고 보험 장은 빠졌나 (판 X664)');
+  head('아. 보험의 자리 — 배치 · 두 역할 · 몇 달 · 나이대 분배 (판 X206)');
   const T = texts.join('\n');
-  is(nos(T).includes(nos('재무설계는 집이에요')), '「재무설계는 집이에요」 장이 선다');
-  ['보험은 두 가지를 지켜요', '가족은 몇 달을 버틸까요', '진단비로 몇 달을 버틸까요', '기준값으로 나눠요'].forEach((k) => is(!nos(T).includes(nos(k)), '「' + k + '」 장이 돌아오지 않았다'));
-  is(!/사망보험금|진단비|실손|간병|갱신형/.test(T), '상담 장 어디에도 보험 말(사망보험금 · 진단비 · 실손 · 간병 · 갱신형)이 없다');
-  is(/바닥 · 비상금/.test(T) && !/비상금 · 보험/.test(T), '집의 바닥은 비상금 — 「비상금 · 보험」 이 아니다');
+  ['재무설계는 집이에요', '보험은 두 가지를 지켜요', '가족은 몇 달을 버틸까요', '진단비로 몇 달을 버틸까요', '기준값으로 나눠요'].forEach((k) => is(nos(T).includes(nos(k)), '「' + k + '」 장이 선다'));
   is(S.indexOf('전략') > S.lastIndexOf('위기') && S.indexOf('전략') < S.indexOf('점검'), '전략 장은 위기 다음 · 점검 앞');
-  const ik = await pg.evaluate(() => WK_ITEMS.map((x) => x.k));
-  is(!ik.some((k) => /^(care|jobg|life|renew|silson)$/.test(k)) && ik.length === 9, '물음 아홉 — 보험 물음 다섯(치료·간병 · 직업군 · 사망보험금 · 갱신형 · 실손)을 뺐다 — ' + ik.join(','));
-  is(await pg.evaluate(() => IP_AGE.every((x) => x.fam == null && x.me == null && !/보험|보장/.test(x.one)) && IP_AGE.length === 5), '나이대 표 — 다섯 줄 · 근거 없는 비율 0 · 보험 말 0');
+  /* 자는 앱의 셈을 빌리지 않고 칸 값으로 따로 셉니다 — 같은 셈을 빌리면 틀려도 같이 틀립니다 */
+  await pg.evaluate(() => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }; set('ins_life', '30000'); set('s_debt', '25000'); set('ins_cancer_dx', '3000'); });
+  const want = await pg.evaluate(() => {
+    const v = (id) => parseFloat(document.getElementById(id).value) || 0;
+    const living = ['s_housing', 's_loan', 's_food', 's_telecom', 's_transport', 's_insurance', 's_medical', 's_edu', 's_support', 's_dining', 's_shopping', 's_travel', 's_choice_etc'].reduce((a, id) => a + v(id), 0);
+    return { fam: Math.floor((v('ins_life') - v('s_debt')) / (living - v('s_loan'))), me: Math.floor(v('ins_cancer_dx') / living), living };
+  });
+  const insTxt = [];
+  for (const k of ['가족은 몇 달', '진단비로<br>몇 달']) {
+    await pg.evaluate((k) => { WK.i = wkSlides().findIndex((x) => x.html && x.html.indexOf(k) >= 0); wkPaint(); }, k);
+    insTxt.push(await pg.$eval('#wkOv .wk-body', (e) => e.innerText));
+  }
+  is(nos(insTxt[0]).includes(want.fam + '개월') && nos(insTxt[0]).includes('2억5,000만원'), '가족이 버티는 달 = (사망보험금 − 대출) ÷ 대출 뺀 생활비 = ' + want.fam + '개월');
+  is(nos(insTxt[1]).includes(want.me + '개월'), '진단비로 버티는 달 = 암 진단비 ÷ 생활비 = ' + want.me + '개월');
+  is(/심사 결과에 따릅니다/.test(insTxt[1]), '내 연금 지키기 장에 「심사 결과에 따릅니다」 (2번)');
+  await pg.evaluate(() => { WK.i = wkSlides().findIndex((x) => x.part === '전략'); wkPaint(); });
+  /* 판 X207 — 무게는 기준값에서. 자는 앱의 ipBase 를 빌리지 않고 칸 값 · IP_RULE · IP_AVG 로 따로 셉니다 */
+  await pg.evaluate(() => { const e = document.getElementById('inh_youngest'); e.value = '10'; e.dispatchEvent(new Event('input', { bubbles: true }));
+    const g = document.getElementById('s_jobg'); g.value = 'self'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+  /* 판 X208 — 소득 셈의 배수는 직업군 평균(가계금융복지조사)에서. 자는 보도자료 표의 숫자를 따로 들고 셉니다 */
+  const SELF = { inc: 8000, debt: 12479, work: 1741, biz: 4833 };
+  const exp = await pg.evaluate((J) => {
+    const v = (id) => parseFloat(document.getElementById(id).value) || 0, R = IP_RULE;
+    const mid = (a) => { a = a.filter((x) => x != null).sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+    const own = v('s_gross') + v('s_self') * 12;
+    const living = ['s_housing', 's_loan', 's_food', 's_telecom', 's_transport', 's_insurance', 's_medical', 's_edu', 's_support', 's_dining', 's_shopping', 's_travel', 's_choice_etc'].reduce((a, id) => a + v(id), 0);
+    const famL = living - v('s_loan');
+    const fam = mid([IP_AVG.fam ? IP_AVG.fam.v : null, own * J.debt / J.inc, v('s_debt') + famL * 12 * Math.max(0, R.indepAge - v('inh_youngest'))]);
+    const me = mid([IP_AVG.me ? IP_AVG.me.v : null, own * (J.work + J.biz) / J.inc * R.meMonths / 12, living * R.meMonths]);
+    /* 판 X210 — 미래 장면은 소득 셈에도 본인 대출(그때 0)을: 빚 배수 × (그때 대출 ÷ 지금 대출) */
+    const later = mid([IP_AVG.fam ? IP_AVG.fam.v : null, v('s_debt') > 0 ? own * J.debt / J.inc * 0 / v('s_debt') : own * J.debt / J.inc, famL * 12 * R.spouseYears]);
+    return { fam, me, w: Math.round(fam / (fam + me) * 20) * 5, wLater: Math.round(later / (later + me) * 20) * 5 };
+  }, SELF);
+  await pg.evaluate(() => { WK.i = wkSlides().findIndex((x) => x.part === '전략'); wkPaint(); });
+  const st = await pg.$eval('#wkOv .wk-body', (e) => e.innerText);
+  const M = (x) => pg.evaluate((x) => APEX_REPORT.man(x), x);
+  is(nos(st).includes(nos('기준값 (가운데) ' + (await M(exp.fam)) + ' ' + (await M(exp.me)))), '기준값 — 가족 ' + (await M(exp.fam)) + ' · 내 연금 ' + (await M(exp.me)) + ' (평균·소득·가족의 가운데 값)');
+  is(nos(st).includes('가족지키기' + exp.w + '%') && (exp.wLater === exp.w ? !/옮겨 가요/.test(st) : nos(st).includes(exp.wLater + ':' + (100 - exp.wLater))), '무게 ' + exp.w + ' : ' + (100 - exp.w) + ' → 대출 끝·자녀 독립 후 ' + exp.wLater + ' : ' + (100 - exp.wLater) + ' (기준값의 크기로)');
+  is(/생명보험협회/.test(st) && /아주경제 2022\.05\.15/.test(st) && /데이터솜 2022\.01\.19/.test(st), '평균은 출처(기관 · 언론사 · 날짜)를 밝힌다(9번)');
+  is(/출처 확인 전/.test(st) && /출처를 확인하지 못해 비웠어요/.test(st), '출처를 못 찾은 평균(진단·치료비)은 비우고 그렇다고 적는다(1번)');
+  is(/APEX 원칙\(가정\)/.test(st), '가족 셈의 기간(막내 독립 · 치료 기간)은 「APEX 원칙(가정)」 이라 적는다');
+  is(/자영업자 평균으로 셈했어요/.test(st) && /빚 배수 1\.56/.test(st) && /일해서 버는 몫 82%/.test(st), '직업군(자영업자)을 고르면 그 평균의 배수로 — 빚 배수 1.56 · 일해서 버는 몫 82%');
+  is(/가계금융복지조사/.test(st) && /2025\.12\.04/.test(st), '배수의 출처(2025년 가계금융복지조사 · 2025.12.04)를 밝힌다(9번)');
+  await pg.evaluate(() => { const g = document.getElementById('s_jobg'); g.value = ''; g.dispatchEvent(new Event('change', { bubbles: true })); WK.i = wkSlides().findIndex((x) => x.part === '전략'); wkPaint(); });
+  is(/전체 \(직업군 모름\) 평균으로 셈했어요/.test(await pg.$eval('#wkOv .wk-body', (e) => e.innerText)), '직업군을 모르면 「전체」 평균으로 셈하고 그렇다고 적는다(1번)');
+  await pg.evaluate(() => { const g = document.getElementById('s_jobg'); g.value = 'self'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+  is(await pg.evaluate(() => IP_AGE.every((x) => x.fam == null && x.me == null) && IP_AGE.length === 5), '나이대 표에 근거 없는 비율이 남지 않았다');
+  await pg.evaluate(() => { const e = document.getElementById('inh_youngest'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); WK.i = wkSlides().findIndex((x) => x.part === '전략'); wkPaint(); });
+  is(/막내 나이 필요/.test(await pg.$eval('#wkOv .wk-body', (e) => e.innerText)), '자녀가 있는데 막내 나이를 모르면 가족 셈을 비우고 「막내 나이 필요」');
+  await pg.evaluate(() => { const e = document.getElementById('inh_youngest'); e.value = '10'; e.dispatchEvent(new Event('input', { bubbles: true })); });
 
   head('카. 계산기 기능을 상담 말로 재구성 (판 X210)');
   await pg.evaluate(() => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
-    set('r_mortgage', '20000'); set('r_house_val', '50000'); set('inh_total', '250000'); set('inh_youngest', '10'); });
+    set('r_mortgage', '20000'); set('r_house_val', '50000'); set('inh_total', '250000'); });
   const fsT = await pg.evaluate(() => wkSlides().filter((x) => x.html).map((x) => x.html.replace(/<[^>]+>/g, ' ')).join('\n'));
   ['어디로 가고 있나요', '노후를 먹나요', '교육비와 노후가', '세금이 들어요', '이 순서로 고쳐요'].forEach((k) => is(nos(fsT).includes(nos(k)), '「' + k + '」 장이 선다'));
   /* 판정은 자가 칸 값으로 따로 셉니다 — 계산기 기준(저축률 · DSR · LTV)을 그대로 */
@@ -163,7 +204,7 @@ const SCARE = /노후\s*파산|파산|빈곤층|고독사|하류|\d+(\.\d+)?\s*%
   is(fx.debt === fx.appDebt && fx.dsr === fx.appDsr, '대출 판정 · DSR = 계산기 그대로 (DSR ' + fx.dsr + '% · LTV ' + fx.ltv + '% → ' + fx.debt + ')');
   await pg.evaluate(() => { WK.i = wkSlides().findIndex((x) => x.html && x.html.indexOf('이 순서로 고쳐요') >= 0); wkPaint(); });
   const ord = await pg.$eval('#wkOv .wk-body', (e) => e.innerText);
-  is(/남는 돈[\s\S]*비상금[\s\S]*대출[\s\S]*노후 연금/.test(ord) && !/지키기/.test(ord), '고칠 순서가 재무설계의 집 순서 — 남는 돈 · 비상금 → 대출 → 노후 연금 (판 X664 — 보장 두 칸은 뺌)');
+  is(/남는 돈[\s\S]*비상금[\s\S]*가족 지키기[\s\S]*내 연금 지키기[\s\S]*대출[\s\S]*노후 연금/.test(ord), '고칠 순서가 재무설계의 집 순서 — 남는 돈 · 비상금 · 보장 → 대출 → 노후 연금');
   is(/먼저 \S/.test(ord) && /부터 같이 손봐요/.test(ord), '「먼저 ○○부터」 — 판정이 가능이 아닌 첫 칸을 짚는다');
   is(/추정/.test(fsT) && /세무 전문가/.test(fsT), '상속세는 「추정 · 세무 전문가 확인」 (2번)');
 

@@ -11,6 +11,7 @@
    [5] 나이 · 성별이 없으면 창을 열지 않는다
    [6] 표가 바뀌면 예전 금액을 「채우면」 에 쓰지 않는다
    [7] 고객용 — 한장비교 금액 · 설계사 메모가 통째로 빠진다 · 고객께 할 말엔 한장비교 금액이 없다
+       ★ 판 X846 「고객용 화면도 시그널플래너처럼 더 직관적으로」 — 점수 원 셋 · 묶음 카드 판정(지금 → 바꾸면 → 채우면)이 셈과 같다 · 채우면 막대 · 쉬운 말
    [8] 한장비교에 없는 것(장해 부족 · 빠지는 수술 · 일당 …)은 금액 없이 「따로 설계」
    [9] 인쇄 — 종이만 나오고 단추 줄은 안 나온다
    [10] 새로고침 뒤에도 받은 금액이 그대로
@@ -165,14 +166,30 @@ const ROWS = () => [].slice.call(document.querySelectorAll('#bflSheet .bfl-t tbo
     bflCust();
     const sh = document.getElementById('bflSheet'), vis = el => !!el && el.getClientRects().length > 0;
     const txt = sh.innerText;
+    /* 판정은 점검이 따로 — 필요한 만큼에 견주어 ○(넘음) · △(조금이라도 있음) · ✕(없음) · 필요액을 모르면 있음 · 없음 */
+    const st = (v, fit) => fit > 0 ? (v >= fit ? 'o' : (v > 0 ? 'h' : 'x')) : (v > 0 ? 'y' : 'x');
+    const P = bflPlan(), F = fitCalc();
+    const want = P.list.filter(g => g.row).map(g => { const r = g.row, fl = r.aft + (g.refill || 0) + g.extra;
+      return { k: g.d.key, b: st(r.now, r.fit), a: st(r.aft, r.fit), f: st(fl, r.fit), fill: g.fill ? man(g.fill) : '', fl: man(fl), keepNote: g.lost > 0 && r.fit > 0 && r.aft >= r.fit }; });
+    const cards = want.map(w => { const c = sh.querySelector('.bfc-g[data-g="' + w.k + '"]'); if (!c || !vis(c)) return { k: w.k, miss: true };
+      const sy = [].slice.call(c.querySelectorAll('.bfc-st i')).map(i => (i.className.match(/s-(\w)/) || [])[1]).join('');
+      const bars = [].slice.call(c.querySelectorAll('.bfc-b')).filter(vis).map(b => b.lastElementChild.textContent.trim());
+      return { k: w.k, ok: sy === w.b + w.a + w.f, sy, want: w.b + w.a + w.f, bar: bars[2] === w.fl, fill: !w.fill || c.querySelector('.nt').textContent.indexOf(w.fill) >= 0 || w.keepNote,
+        keep: !w.keepNote || /함께 정해요/.test(c.textContent) }; });
+    const rings = [].slice.call(sh.querySelectorAll('.bfc-3 .bsg-ring')).filter(vis).map(e => parseInt(e.textContent, 10));
     const r = { talkAmt: ocAmts.concat(['61,200원']).filter(a => talk.indexOf(a) >= 0), talkQ: (talk.match(/\?/g) || []).length, talkS: /심사 결과/.test(talk),
-      oc: [].slice.call(sh.querySelectorAll('.bfl-oc')).filter(vis).length, me: [].slice.call(sh.querySelectorAll('.bfl-me')).filter(vis).length,
-      leak: ocAmts.concat(['61,200원', '견본손보', '고객께 이렇게', '설계사용']).filter(a => txt.indexOf(a) >= 0), cnt: /채울 보장 \d+묶음/.test(txt), fill: /채울 금액/.test(txt) };
+      oc: sh.querySelectorAll('.bfl-oc,.bfl-me,.bfl-talk,.bfl-t').length,
+      leak: ocAmts.concat(['61,200원', '견본손보', '고객께 이렇게', '설계사용', '설계사 메모', '여쭤보기']).filter(a => txt.indexOf(a) >= 0),
+      cards, rings, wantRing: [F.score, F.scoreA, P.scoreF], mon: txt.indexOf(fee(P.P.monB)) >= 0 && txt.indexOf(fee(P.P.monA)) >= 0, sim: /심사 결과에 따릅니다/.test(txt),
+      glyph: /[○△✕→⇒➔➜]/.test(sh.innerHTML) };
     bflCust(); return r;
   });
   is(!r7.talkAmt.length && r7.talkQ >= 2 && r7.talkS, '★ 고객께 할 말엔 한장비교 금액 없음 · 물음 ' + r7.talkQ + '개 · 「심사 결과」');
-  is(r7.oc === 0 && r7.me === 0 && !r7.leak.length, '★ 고객용 — 한장비교 금액 · 회사 · 설계사 메모가 안 보인다' + (r7.leak.length ? ' — 샌 것 ' + r7.leak.join(',') : ''));
-  is(r7.cnt && r7.fill, '고객용에도 채울 보장 표와 「채울 보장 n묶음」 은 선다');
+  is(r7.oc === 0 && !r7.leak.length, '★ 고객용 — 한장비교 금액 · 회사 · 설계사 메모를 아예 그리지 않는다' + (r7.leak.length ? ' — 샌 것 ' + r7.leak.join(',') : '') + (r7.oc ? ' · 설계사용 칸 ' + r7.oc : ''));
+  is(r7.rings.join() === r7.wantRing.join() && r7.mon, '★ 고객용 — 점수 원 셋(지금 · 바꾸면 · 채우면) ' + r7.rings.join(' · ') + ' = 셈 ' + r7.wantRing.join(' · ') + ' · 지금 · 바꾸면 보험료');
+  is(r7.cards.length && r7.cards.every(c => !c.miss && c.ok), '★ 고객용 — 묶음 카드마다 판정이 지금 → 바꾸면 → 채우면 으로 셈과 같다 — ' + r7.cards.map(c => c.k + ' ' + (c.miss ? '없음' : c.sy + (c.ok ? '' : '≠' + c.want))).join(' · '));
+  is(r7.cards.every(c => c.bar && c.fill && c.keep), '고객용 — 「채우면」 막대 = 바꾸면 + 채울 금액 · 쉬운 말에 채울 금액 · 바꿔도 넘는 묶음은 「함께 정해요」');
+  is(r7.sim && !r7.glyph, '고객용 — 「심사 결과에 따릅니다」 · 기호 · 화살표는 글자가 아니라 그림');
 
   head('[8] 한장비교에 없는 것 — 금액 없이 「따로 설계」');
   const r8 = await pg.evaluate(() => { const P = bflPlan(), u = [].slice.call(document.querySelectorAll('#bflSheet .bfl-h')).filter(h => /한장비교에 없는 것/.test(h.textContent))[0];
@@ -208,6 +225,17 @@ const ROWS = () => [].slice.call(document.querySelectorAll('#bflSheet .bfl-t tbo
     return { w, over, lap, spill, cols: getComputedStyle(sh.querySelector('.bfl-3')).gridTemplateColumns.split(' ').length };
   });
   is(r12.over === 0 && r12.lap === 0 && r12.spill === 0 && r12.cols === 1, '폰 390 — 넘침 ' + r12.over + ' · 칸 겹침 ' + r12.lap + ' · 칸 밖으로 샌 글자 ' + r12.spill + ' · 세 칸은 한 줄로 쌓임');
+
+  const r13 = await pg.evaluate(() => { bflCust(); const sh = document.getElementById('bflSheet'), R = sh.getBoundingClientRect();
+    const vis = el => el.getClientRects().length > 0;
+    const over = [].slice.call(sh.querySelectorAll('*')).filter(el => vis(el) && el.getBoundingClientRect().right > R.right + 1).length;
+    /* 원은 제 칸 안 · 이름(지금 · 바꾸면 · 채우면) 아래 · 보험료 위에 — 전·후 판의 폰 규칙(구석에 작게)에 끌려가지 않는다 */
+    const rings = [].slice.call(sh.querySelectorAll('.bfc-3 .bfc-s')).filter(s => { const g = s.querySelector('.bsg-ring'), t = s.querySelector('.t'), m = s.querySelector('.m');
+      if (!g || !vis(g)) return false; const a = g.getBoundingClientRect(), b = t.getBoundingClientRect(), c = m.getBoundingClientRect(), S = s.getBoundingClientRect();
+      return a.width >= 50 && a.top >= b.bottom - 1 && a.bottom <= c.top + 1 && a.left >= S.left - 1 && a.right <= S.right + 1; }).length;
+    const st = [].slice.call(sh.querySelectorAll('.bfc-st')).filter(el => vis(el) && el.scrollWidth > el.clientWidth + 1).length;
+    bflCust(); return { over, rings, st }; });
+  is(r13.over === 0 && r13.rings === 3 && r13.st === 0, '폰 390 고객용 — 넘침 ' + r13.over + ' · 점수 원 ' + r13.rings + '/3 이 제 크기로 선다 · 판정 칸 밖으로 샌 글자 ' + r13.st);
 
   head('[12] 오류');
   is(!errs.length, '페이지 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
