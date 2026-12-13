@@ -104,9 +104,10 @@ const CARD = () => {
   is(!A.없음, '  📊 <b>상담현황</b> 칸이 홈에 <b>선다</b> — ' + (A.없음 ? '없습니다' : (A.h + 'px')));
   /* ★ 단계 이름을 여기 <b>글자로 안 박습니다</b> — 박으면 표를 고쳐도 이
      줄이 낡아 새 단계를 <b>재지 않고</b> 초록불을 켭니다 (8번). */
-  const 표 = await p.evaluate(() => HM_FLOW.map(x => x.k));
-  is(표.length === 5 && 표.every(k => (A0 => A0)(true)),
-     '  단계 표가 <b>다섯</b>이다 — ' + 표.join(' → '));
+  /* 판 X872 — 칩은 이제 포지션 넷(APEX_STAGE.pos · 청약 PC · 고객관리 CS)입니다. 옛 「CS」(계약 전)는 청약 PC 칩 · 계약완료는 고객관리 CS 칩 */
+  const 표 = await p.evaluate(() => HM_FLOW.map(x => x.k)), 넷 = await p.evaluate(() => APEX_STAGE.pos.map(x => x.k));
+  is(표.length === 넷.length && 표.join() === 넷.join(),
+     '  단계 표가 <b>포지션 넷(APEX_STAGE.pos)</b> 그대로다 — ' + 표.join(' → '));
   const 빠진 = 표.filter(k => !A.칩.some(c => c.indexOf(k) >= 0));
   is(빠진.length === 0, '  칩이 <b>표를 그대로</b> 세운다' + (빠진.length ? (' ← 빠짐 ' + 빠진.join(' ')) : ''));
   /* 목각과 같은 수인가 — 견본은 TA1 · AP2 · PC1 · CS2 · 증권전달1 */
@@ -116,10 +117,11 @@ const CARD = () => {
      아무도 모르므로, 바로 아래에서 <b>정말 서는지</b>를 따로 묻습니다 (8번). */
   const 단계칩 = A.칩.filter(c => !/📒|지남/.test(c));
   const 수 = 단계칩.map(c => (c.match(/^\d+/) || [''])[0]).join(',');
-  is(수 === '1,2,1,2,1', '  <b>단계마다 제 수</b>를 적는다 — ' + 수 + ' (견본 1,2,1,2,1)');
+  /* 판 X872 — 견본 TA1 · AP2 · PC1 + 옛 CS(계약 전)2 = 청약 3 · 증권전달1 + 계약완료1 = 고객관리 2 */
+  is(수 === '1,2,3,2', '  <b>단계마다 제 수</b>를 적는다 — ' + 수 + ' (견본 1,2,3,2)');
   is(A.칩.some(c => /📒/.test(c)),
      '  📒 <b>이번 달</b> 칸도 칩 줄에 선다 (판 X420 · 수는 check-monthlog [12] 가 봅니다)');
-  is(/모두 <?b?>?7분|모두 7분/.test(A.t.replace(/<[^>]*>/g,'')),
+  is(/모두 8분/.test(A.t.replace(/<[^>]*>/g,'')),
      '  <b>길 위에 모두 몇 분</b>인지 적는다 — ' + (A.t.match(/모두 \d+분/) || ['(없음)'])[0]);
   /* ⚠ 2026-10-02 · <b>「이번 달 계약 N건」 자리가 옮겨졌습니다.</b> 그 수는
      체결일만 보고 세어 <b>무산까지</b> 들어 있었습니다. 이제 업적 줄의
@@ -149,8 +151,13 @@ const CARD = () => {
     const me = (typeof arMyId==='function') ? arMyId() : 'me';
     const N = arStageN(me), t = arStageText(me);
     const out = [];
-    HM_FLOW.forEach(x => { const n = N.c[x.k] || 0;
-      if (n && t.indexOf(x.k + ' ' + n + '건') < 0) out.push(x.k + ' 화면 ' + n); });
+    /* 판 X872 — 화면 칩은 포지션(넷)이고 AI 글은 단계 값 그대로입니다. 그래서 ① AI 글이 단계마다 arStageN 과 같은 수를 적고
+       ② 칩 수가 <b>그 줄들을 posOf 로 옮긴 합</b>과 같은지 봅니다 — 두 곳이 갈리면 여기서 웁니다 */
+    Object.keys(N.c).forEach(s => { if (['미접촉', '부재', '거절'].indexOf(s) < 0 && t.indexOf(s + ' ' + N.c[s] + '건') < 0) out.push('AI ' + s + ' ' + N.c[s]); });
+    const P = {}, F = hmFlowN(me) || { c: {} };
+    AR.db.forEach(r => { const s = r.stage || '미접촉'; if (r.who !== me || ['미접촉', '부재', '거절'].indexOf(s) >= 0) return;
+      const k = APEX_STAGE.posOf(s, !!r.cAt).k; if (k) P[k] = (P[k] || 0) + 1; });
+    HM_FLOW.forEach(x => { if ((F.c[x.k] || 0) !== (P[x.k] || 0)) out.push(x.k + ' 화면 ' + (F.c[x.k] || 0) + ' · 줄 ' + (P[x.k] || 0)); });
     return out;
   });
   is(맞대.length === 0, '  ★ <b>화면과 AI 가 같은 수</b>를 말한다' +
