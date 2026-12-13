@@ -1,0 +1,177 @@
+/* ✍️ 콘텐츠 제작 9칸 → 1칸 · 정책·상품 뉴스 주제 접기 (판 X869) · 📣 광고·유입 8칸 → 1칸 (판 X870)
+   사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」
+   (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
+
+   모양이 아니라 <b>눈에 보이는 결과</b>를 잽니다 (CLAUDE.md 8번). 묶인 화면 목록은 앱의 표(HUB_MAP.content)를 읽습니다 (5번).
+   묶음 둘(콘텐츠 제작 · 광고 · 유입)을 같은 자로 잽니다 — ①~⑥ 은 묶음마다
+   ① 메뉴 그 갈래에 서는 칸이 <b>하나</b> — 그 묶음
+   ② 묶인 여덟은 <b>지우지 않았다</b> — 메뉴 표에 그대로 있고 목록에서만 숨김 · 다른 묶음과 안 겹친다
+   ③ 콘텐츠 제작을 누르면 고르는 판에 여덟이 <b>빠짐없이</b> 선다 · 판에는 띠가 안 선다
+   ④ 여덟 화면 모두 열면 맨 위에 형제 띠 · 지금 화면이 켜져 있고 폰 폭 밖에 안 잘린다 · 옆으로 안 민다
+   ⑤ 띠의 옆 화면 → 그 화면 · 띠의 묶음 단추 → 고르는 판
+   ⑥ 숨긴 칸도 ☰ 메뉴 찾기에 <b>제 이름으로</b> 선다
+   ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
+      · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
+   ⑧ 조용하다                                                                                        */
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = process.cwd();
+const PORT = 8895;
+
+const STUB = `
+window.supabase={createClient:function(){
+ var mk=function(){var a={};['select','eq','gte','lte','is','neq','in','not','order','limit','single','range','insert','update','upsert','delete','maybeSingle','or','ilike','like','match','filter','contains']
+   .forEach(function(k){a[k]=function(){return a}});
+   a.then=function(res){return Promise.resolve({data:[],error:null}).then(res)};return a};
+ return {from:mk,rpc:function(){return Promise.resolve({data:null,error:null})},
+  channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){},
+  storage:{from:function(){return {upload:function(){return Promise.resolve({data:null,error:null})},getPublicUrl:function(){return {data:{publicUrl:''}}}}}},
+  auth:{getSession:function(){return Promise.resolve({data:{session:{user:{id:'chk',email:'chk@test'}}}})},
+   getUser:function(){return Promise.resolve({data:{user:{id:'chk'}}})},
+   onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}},
+   signOut:function(){return Promise.resolve({})}}};}};
+`;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+function serve() {
+  return http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split('?')[0]);
+    const file = path.join(ROOT, p);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  }).listen(PORT);
+}
+
+let fail = 0;
+/* 늦게 뜨는 남의 덮개(브리핑 · 달력 팝업)가 가려도 단추 자체는 누릅니다 — 덮개를 하나씩 쫓지 않습니다 */
+const tap = (page, sel) => page.$eval(sel, e => e.click());
+const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; };
+
+(async () => {
+  const server = serve();
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.addInitScript(STUB);
+  await page.goto('http://127.0.0.1:' + PORT + '/app/index.html#home', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof go === 'function' && typeof TABS !== 'undefined', null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide,#arBriefOvl').forEach(x => x.remove());
+    OS.profile = { id: 'chk', name: '점검', role: 'owner', plan: 'vip' };
+    OS.session = { user: { id: 'chk', email: 'chk@test' } };
+    window.toast = function () {};
+  });
+  /* 늦게 뜨는 덮개(오늘 브리핑 등)가 단추를 가리지 않게 — 화면 자체는 안 건드립니다 */
+  await page.addStyleTag({ content: '#arBriefOvl,#osLoginGate,#osGuideOvl,#osOvl,#osGuide{display:none!important}' });
+  await page.evaluate(() => { try { go('home'); } catch (e) {} });
+  await page.waitForTimeout(300);
+  const base = errs.length;
+
+  /* 묶음마다 같은 것을 잽니다 — 묶인 화면 목록은 앱의 표(HUB_MAP)에서 읽습니다 (5번) */
+  const HUBS = [
+    { host: 'content', group: '콘텐츠 제작', n: 8, side: ['insta', 'simui'],
+      find: [['블로그', 'blog'], ['인스타', 'insta'], ['심의', 'simui'], ['정책·상품 뉴스', 'biz_news'], ['콘텐츠 캘린더', 'calendar']] },
+    { host: 'mkt_hub', group: '광고·유입', n: 8, side: ['mkt_meta', 'ext_reply'],
+      find: [['메타 광고', 'mkt_meta'], ['랜딩', 'mkt_landing'], ['검색량', 'mkt_volume'], ['디지털 명함', 'mkt_card'], ['대량등록', 'ext_naver'], ['광고 · 유입', 'mkt_hub']] },
+  ];
+  for (const H of HUBS) {
+  /* ① 메뉴 */
+  const mn = await page.evaluate(G => {
+    const g = TABS.find(x => x.group === G); if (!g) return null;
+    return { show: g.items.filter(i => !i.hide).map(i => i.id), all: g.items.map(i => ({ id: i.id, hide: !!i.hide })) };
+  }, H.group);
+  ok(!!mn && mn.show.length === 1 && mn.show[0] === H.host, '① 메뉴 「' + H.group + '」 에 서는 칸 ' + (mn ? mn.show.length : 0) + '개 — ' + (mn ? mn.show.join(' · ') : '묶음이 없습니다'));
+
+  /* ② 묶인 것 */
+  const mem = await page.evaluate(h => (typeof csgMembers === 'function') ? csgMembers(h) : [], H.host);
+  const others = await page.evaluate(h => { const o = []; Object.keys(HUB_MAP).forEach(k => { if (k !== h && HUB_MAP[k].band) o.push(...csgMembers(k)); }); return o; }, H.host);
+  const lost = mem.filter(id => { const r = mn && mn.all.find(i => i.id === id); return !r || !r.hide; });
+  const dup = mem.filter(id => others.indexOf(id) >= 0);
+  /* 숨긴 칸이 묶음에서 빠지면 메뉴에서도 판에서도 안 보입니다 — 숨긴 것은 <b>모두</b> 묶음에 들어야 하고 한 번씩만 섭니다 */
+  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0).map(i => i.id);
+  const twice = mem.filter((x, i) => mem.indexOf(x) !== i);
+  ok(mem.length === H.n && orphan.length === 0 && twice.length === 0, '② ' + H.group + '에 묶인 화면 ' + mem.length + '개 (' + H.n + ') — ' + mem.join(' · ') +
+    (orphan.length ? ' — 숨겼는데 묶음에 없는 것: ' + orphan.join(' · ') : '') + (twice.length ? ' — 두 번 선 것: ' + twice.join(' · ') : ''));
+  ok(lost.length === 0 && dup.length === 0, '② ' + H.group + ' — 묶인 화면은 메뉴 표에 그대로 있고 목록에서만 숨깁니다 · 다른 묶음과 안 겹칩니다' + (lost.length ? ' — 숨지 않았거나 없는 것: ' + lost.join(' · ') : '') + (dup.length ? ' — 겹친 것: ' + dup.join(' · ') : ''));
+
+  /* ③ 고르는 판 */
+  await page.evaluate(h => go(h), H.host); await page.waitForTimeout(350);
+  const hub = await page.evaluate(() => {
+    const d = document.getElementById('dynPane');
+    const rows = Array.from(d.querySelectorAll('.ct-board .ct-r')).map(b => (b.getAttribute('onclick') || '').replace(/^go\('|'\).*$/g, ''));
+    return { at: currentTab(), rows, band: !!d.querySelector('.csg-band') };
+  });
+  ok(hub.at === H.host && mem.length > 0 && mem.every(id => hub.rows.indexOf(id) >= 0) && !hub.band, '③ ' + H.group + ' 고르는 판에 ' + hub.rows.length + '줄 · 다 섬 (' + hub.rows.join(' · ') + ') · 판에는 띠가 ' + (hub.band ? '섭니다 ✗' : '안 섭니다'));
+
+  /* ④ 묶인 화면 모두 — 판에서 줄을 눌러 엽니다 */
+  for (const id of mem) {
+    const before = errs.length;
+    await page.evaluate(h => go(h), H.host); await page.waitForTimeout(200);
+    await page.evaluate(id => { const b = Array.from(document.querySelectorAll('#dynPane .ct-r')).find(x => (x.getAttribute('onclick') || '').indexOf("'" + id + "'") >= 0); if (b) b.click(); }, id);
+    await page.waitForTimeout(450);
+    const bd = await page.evaluate(() => {
+      const d = document.getElementById('dynPane'), b = d.querySelector('.csg-band'), o = b && b.querySelector('.csg-t.on');
+      return { at: currentTab(), host: b ? b.getAttribute('data-host') : '', first: !!b && d.firstElementChild === b, on: o ? o.getAttribute('data-tab') : '',
+        n: b ? b.querySelectorAll('.csg-t').length : 0, onR: o ? Math.round(o.getBoundingClientRect().right) : 9999, vw: window.innerWidth,
+        hmin: b ? Math.min(...Array.from(b.querySelectorAll('button')).map(x => x.getBoundingClientRect().height)) : 0,
+        sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+    });
+    ok(bd.at === id && bd.host === H.host && bd.first && bd.on === id && bd.n === mem.length && bd.onR <= bd.vw && bd.hmin >= 44 && bd.sw <= bd.cw + 2 && errs.length === before,
+      '④ ' + id + ' — 맨 위 형제 띠 ' + bd.n + '칸 · 켜진 것 ' + bd.on + ' · 오른쪽 끝 ' + bd.onR + '/' + bd.vw + ' · 단추 ' + Math.round(bd.hmin) + 'px · 가로 ' + bd.sw + '/' + bd.cw);
+  }
+
+  /* ⑤ 옆 화면 · 묶음 단추 */
+  await page.evaluate(id => go(id), H.side[0]); await page.waitForTimeout(350);
+  await tap(page, '#dynPane .csg-band .csg-t[data-tab=' + H.side[1] + ']'); await page.waitForTimeout(350);
+  const s5 = await page.evaluate(() => { const b = document.querySelector('#dynPane .csg-band'); return { at: currentTab(), on: b && b.querySelector('.csg-t.on') ? b.querySelector('.csg-t.on').getAttribute('data-tab') : '' }; });
+  ok(s5.at === H.side[1] && s5.on === H.side[1], '⑤ ' + H.side[0] + ' 의 띠에서 ' + H.side[1] + ' 를 누르면 그 화면 · 띠가 따라 켜짐 (지금 ' + s5.at + ' · ' + s5.on + ')');
+  await tap(page, '#dynPane .csg-band .csg-home'); await page.waitForTimeout(300);
+  const s6 = await page.evaluate(() => ({ at: currentTab(), n: document.querySelectorAll('#dynPane .ct-board .ct-r').length }));
+  ok(s6.at === H.host && s6.n >= H.n, '⑤ 띠의 묶음 단추 → ' + H.group + ' 고르는 판으로 (' + s6.at + ' · ' + s6.n + '줄)');
+
+  /* ⑥ 메뉴 찾기 — 서랍에 실제로 선 단추 */
+  for (const [q, want] of H.find) {
+    const ids = await page.evaluate(q => { navFind(q); const r = Array.from(document.querySelectorAll('#sidebar .tab-btn[data-tab]')).map(b => b.getAttribute('data-tab')); navFind(''); return r; }, q);
+    ok(ids.indexOf(want) >= 0, '⑥ 메뉴 찾기 「' + q + '」 → ' + want + (ids.indexOf(want) >= 0 ? ' 이 섭니다' : ' 이 안 섭니다 (' + ids.join(' · ') + ')'));
+  }
+  }
+
+  /* ⑦ 정책·상품 뉴스 — 주제 접기 */
+  await page.evaluate(() => { bizNewsCat = 'all'; go('biz_news'); }); await page.waitForTimeout(600);
+  const bn = await page.evaluate(() => {
+    const d = document.getElementById('dynPane'), all = bizNewsAllTopics();
+    const f = Array.from(d.querySelectorAll('details.bzn-fold'));
+    return { H: d.scrollHeight, vh: window.innerHeight, topics: all.length, items: all.reduce((a, t) => a + (t.items || []).length, 0),
+      folds: f.length, open: f.filter(x => x.open).length, dom: d.querySelectorAll('details.bzn-fold .biz-news-item').length,
+      smin: f.length ? Math.min(...f.map(x => x.querySelector('summary').getBoundingClientRect().height)) : 0 };
+  });
+  ok(bn.folds === bn.topics && bn.topics > 0 && bn.open === 0, '⑦ 「전체」 — 주제 ' + bn.topics + '개가 모두 머리 한 줄로 접힘 (접는 칸 ' + bn.folds + ' · 펴진 것 ' + bn.open + ')');
+  ok(bn.dom === bn.items, '⑦ 접어도 소식은 하나도 안 빠집니다 — 표 ' + bn.items + '건 · 화면 ' + bn.dom + '건');
+  ok(bn.H < bn.vh * 8, '⑦ 폰 길이 ' + (bn.H / bn.vh).toFixed(1) + '화면 (8 아래 · 접기 전 18.3)');
+  ok(bn.smin >= 44, '⑦ 주제 머리 가장 낮은 것 ' + Math.round(bn.smin) + 'px (44 이상)');
+  await tap(page, '#dynPane details.bzn-fold summary'); await page.waitForTimeout(200);
+  const o1 = await page.evaluate(() => { const f = document.querySelector('#dynPane details.bzn-fold'); const it = f.querySelector('.biz-news-item'); return { open: f.open, vis: !!it && it.getBoundingClientRect().height > 0 }; });
+  ok(o1.open && o1.vis, '⑦ 머리를 누르면 펴지고 소식이 보입니다');
+  await page.evaluate(() => { cuwFoldPrint(true); });
+  const pr = await page.evaluate(() => { const f = Array.from(document.querySelectorAll('#dynPane details.bzn-fold')); return f.filter(x => x.open).length + '/' + f.length; });
+  await page.evaluate(() => { cuwFoldPrint(false); });
+  const pr2 = await page.evaluate(() => Array.from(document.querySelectorAll('#dynPane details.bzn-fold')).filter(x => x.open).length);
+  ok(pr === bn.folds + '/' + bn.folds && pr2 === 1, '⑦ 인쇄 직전엔 다 펴지고(' + pr + ') 뒤엔 누른 하나만 남습니다(' + pr2 + ')');
+  const cat = await page.evaluate(() => (BIZ_NEWS_CATS.find(c => c.id !== 'all' && bizNewsAllTopics().some(t => t.cat === c.id)) || {}).id);
+  await page.evaluate(c => bizNewsSetCat(c), cat); await page.waitForTimeout(500);
+  const oc = await page.evaluate(() => { const f = Array.from(document.querySelectorAll('#dynPane details.bzn-fold')); return { n: f.length, open: f.filter(x => x.open).length }; });
+  ok(oc.n > 0 && oc.open === oc.n, '⑦ 갈래 칩(' + cat + ')을 고르면 그 주제들이 펴진 채로 섭니다 (' + oc.open + '/' + oc.n + ')');
+  await page.evaluate(() => bizNewsSetCat('all'));
+
+  ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
+  await browser.close(); server.close();
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

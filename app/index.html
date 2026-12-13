@@ -16429,25 +16429,32 @@ var TABS=[
    {id:'biz_staff',icon:'👥',title:'직원관리',cnt:'',ak:'법인·사업자 컨설팅'}
  ]},
  {group:'콘텐츠 제작',items:[
+   /* ✍️ 판 X869 — 콘텐츠 제작 9칸 → 1칸 (사장님 말씀 2026-12-13 「콘텐츠 메뉴도 단순화 진행해」).
+      여덟은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「콘텐츠 제작」 분류판(HUB_MAP.content)이 갈래 셋으로 세우고,
+      열면 맨 위에 형제 띠가 섭니다(csgBand). 메뉴 찾기 · 주소 · 음성으로는 제 이름 그대로 열립니다. */
    {id:'content',icon:'✍️',title:'콘텐츠 제작',cnt:'3',ak:'콘텐츠 제작 한자리 정책 상품 뉴스 인스타 카드 블로그 모아보기 허브'},
-   {id:'news_live',icon:'🌐',title:'고객에게 전할 뉴스',cnt:'5',ak:'콘텐츠·마케팅'},
-   {id:'biz_news',icon:'📰',title:'정책·상품 뉴스',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'blog',icon:'📝',title:'블로그',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'threads',icon:'🧵',title:'Threads',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'insta',icon:'📸',title:'인스타그램',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'video',icon:'🎬',title:'유튜브&릴스',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'calendar',icon:'🗓️',title:'콘텐츠 캘린더',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'simui',icon:'🛡️',title:'외부글 심의필터',cnt:'',ak:'콘텐츠·마케팅'}
+   {id:'news_live',icon:'🌐',title:'고객에게 전할 뉴스',cnt:'5',ak:'콘텐츠·마케팅',hide:true},
+   {id:'biz_news',icon:'📰',title:'정책·상품 뉴스',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'blog',icon:'📝',title:'블로그',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'threads',icon:'🧵',title:'Threads',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'insta',icon:'📸',title:'인스타그램',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'video',icon:'🎬',title:'유튜브&릴스',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'calendar',icon:'🗓️',title:'콘텐츠 캘린더',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'simui',icon:'🛡️',title:'외부글 심의필터',cnt:'',ak:'콘텐츠·마케팅',hide:true}
  ]},
  {group:'광고·유입',items:[
-   {id:'mkt_meta',icon:'📣',title:'메타 광고 가이드',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'mkt_volume',icon:'📊',title:'키워드 검색량',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'mkt_combine',icon:'🔑',title:'키워드 조합기',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'mkt_landing',icon:'🎯',title:'리드 랜딩페이지',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'mkt_card',icon:'💼',title:'디지털 명함',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'ext_reply',icon:'✳️',title:'소상공인 AI 답글',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'ext_thread',icon:'📤',title:'스레드 반자동발행',cnt:'',ak:'콘텐츠·마케팅'},
-   {id:'ext_naver',icon:'📈',title:'네이버 광고 대량등록기',cnt:'',ak:'콘텐츠·마케팅'}
+   /* 📣 판 X870 — 광고·유입 8칸 → 1칸 (사장님 말씀 2026-12-13 「광고 유입 메뉴도 단순화 진행해」).
+      여덟은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「광고 · 유입」 분류판(HUB_MAP.mkt_hub)이 갈래 셋으로 세우고,
+      열면 맨 위에 형제 띠가 섭니다(csgBand). 메뉴 찾기 · 주소 · 음성으로는 제 이름 그대로 열립니다. */
+   {id:'mkt_hub',tk:'콘텐츠·마케팅',icon:'📣',title:'광고 · 유입',cnt:'3',ak:'광고 유입 마케팅 메타 광고 네이버 광고 대량등록 리드 랜딩페이지 상담 신청 키워드 검색량 조합기 디지털 명함 스레드 반자동 발행 소상공인 답글'},
+   {id:'mkt_meta',icon:'📣',title:'메타 광고 가이드',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'mkt_volume',icon:'📊',title:'키워드 검색량',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'mkt_combine',icon:'🔑',title:'키워드 조합기',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'mkt_landing',icon:'🎯',title:'리드 랜딩페이지',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'mkt_card',icon:'💼',title:'디지털 명함',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'ext_reply',icon:'✳️',title:'소상공인 AI 답글',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'ext_thread',icon:'📤',title:'스레드 반자동발행',cnt:'',ak:'콘텐츠·마케팅',hide:true},
+   {id:'ext_naver',icon:'📈',title:'네이버 광고 대량등록기',cnt:'',ak:'콘텐츠·마케팅',hide:true}
  ]},
  {group:'조직 관리',items:[
    /* 🗂 판 X761 — DB 통합 CRM. 고객 한 분을 보는 곳은 「👥 고객」 하나이고, 여기는 팀 배정 · 동선 · 통계입니다 */
@@ -16613,7 +16620,7 @@ var NAV_WHEN={
  /* 📣 고객 늘리기 */
  mikki:'grow', content:'grow', news_live:'grow', biz_news:'grow', blog:'grow', threads:'grow',
  insta:'grow', video:'grow', calendar:'grow', simui:'grow',
- mkt_meta:'grow', mkt_volume:'grow', mkt_combine:'grow', mkt_landing:'grow',
+ mkt_hub:'grow', mkt_meta:'grow', mkt_volume:'grow', mkt_combine:'grow', mkt_landing:'grow',
  mkt_card:'grow', ext_reply:'grow', ext_thread:'grow', ext_naver:'grow',
  /* 📚 찾아보고 배우기 */
  ref_find:'know', ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
@@ -17017,7 +17024,7 @@ function tbGo(id){
      등급에 막힌 화면만 안 섭니다(눌러도 안 열리기 때문입니다).
    ★ 이 화면은 <b>서버를 안 부릅니다</b> (7번) — 손에 있는 표만 봅니다.    */
 var HUB_MAP={
- content:{
+ content:{band:1,   /* ✍️ 판 X869 — 묶인 여덟 화면 맨 위에 형제 띠 */
   tag:'콘텐츠', icon:'✍️', title:'콘텐츠 제작',
   say:'<b>세 갈래</b>로 묶었습니다 — 눌러서 바로 들어갑니다.',
   g:[
@@ -17044,7 +17051,13 @@ var HUB_MAP={
      {t:'궁금할 때 · 보내기 전',s:'담보 질문 · 문구 점검',it:[{id:'ins_asst',d:'담보 · 약관 · 청구 질문에 답하는 보험 비서'},{id:'cs_gso',d:'문구가 금융소비자보호법에 맞는지 점검하고 고칩니다'}]}]},
  cs_calc:{band:1,tag:'상담 도구',icon:'🧮',title:'계산기',
   say:'숫자로 보여 주는 자리 <b>둘</b> — 눌러서 바로 엽니다.',
-  g:[{t:'계산기',s:'재무설계 · 현장 계산',it:[{id:'finance',d:'연금 · 노후 · 저축 · 상속 재무설계 계산기'},{id:'calc',d:'상담 현장에서 바로 쓰는 계산기 일곱'}]}]}
+  g:[{t:'계산기',s:'재무설계 · 현장 계산',it:[{id:'finance',d:'연금 · 노후 · 저축 · 상속 재무설계 계산기'},{id:'calc',d:'상담 현장에서 바로 쓰는 계산기 일곱'}]}]},
+ /* 📣 판 X870 — 광고·유입의 묶음 하나. 한 줄 설명은 그 화면이 실제로 하는 일을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ mkt_hub:{band:1,tag:'광고 · 유입',icon:'📣',title:'광고 · 유입',
+  say:'<b>세 갈래</b>로 묶었습니다 — 눌러서 바로 들어갑니다.',
+  g:[{t:'광고 내기',s:'광고를 만들고 · 상담 신청을 받는 곳',it:[{id:'mkt_meta',d:'페북 · 인스타 광고 카피와 세팅 가이드'},{id:'mkt_landing',d:'상담 신청을 받는 랜딩 카피와 HTML 초안'},{id:'ext_naver',d:'키워드마다 소재를 붙여 대량등록 표를 만들고 · 네이버 검색광고에 붙여 넣어 등록'}]},
+     {t:'키워드 찾기',s:'사람들이 무엇을 검색하나',it:[{id:'mkt_volume',d:'조회할 키워드 목록을 만들고 · 네이버 키워드도구 결과를 붙이면 검색량 순으로 정리'},{id:'mkt_combine'}]},
+     {t:'나를 알리기',s:'명함 · SNS · 답글',it:[{id:'mkt_card'},{id:'ext_thread',d:'긴 글을 스레드 연속 포스트로 나누고 · 글마다 복사해 올림'},{id:'ext_reply',d:'플레이스 · 블로그 · 카톡 리뷰와 문의에 쓰는 답글'}]}]}
  /* edu 판은 🌱 성장 로드맵(app/apex-grow.js 의 GR_LV · GR_KNOW)으로 옮겼습니다 (판 X409).
     여기 두면 표가 두 벌이 됩니다 (5번). */
 };
@@ -17205,7 +17218,8 @@ function csgCss(){
   st.textContent='.csg-band{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 2px 10px;margin:0 0 4px}'+
     '.csg-band::-webkit-scrollbar{display:none}'+
     '.csg-home,.csg-t{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ink-7);background:var(--bg-card,#fff);color:var(--ink-2);font:inherit;font-size:var(--t5);font-weight:700;cursor:pointer;white-space:nowrap}'+
-    '.csg-home{background:var(--ink-8);border-color:transparent}'+
+    /* 판 X869 — 🏠 묶음 단추를 ink-8 로 칠했더니 판(#F2F4F6)에 묻혔습니다(check-onepal 「판에 묻힌 상자」). 묶음 색(primary-pale)으로 */
+    '.csg-home{background:var(--primary-pale);border-color:transparent;color:var(--primary)}'+
     '.csg-t.on{background:var(--ink-1);border-color:var(--ink-1);color:#fff}'+
     '.csg-sep{flex:none;color:var(--ink-4)}';
   document.head.appendChild(st);
@@ -22260,7 +22274,7 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
-            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,ref_hidden:1,
+            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,ref_hidden:1,
             cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
@@ -23230,8 +23244,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-13 18:45';
-var APP_BUILD_NOTE='🧾 <b>재무설계 계산기 — 팩트파인딩 더 간단하게</b>(판 X869 · 사장님 말씀 「여기에 연동된 팩트파인딩을 간단하게 정리해줘 너무 복잡해 지금」) — 1 가족 · 2 소득 · 3 고정 지출 · 4 대출 · 집 · 5 생활비 칸마다 <b>꼭 묻는 것만</b>(가족 5 · 소득 2 · 고정 지출 3 · 대출 · 집 3 · 생활비 2칸) 보이고, 나머지는 「＋ 더 적기」 안에 접었습니다. 몰라도 계산은 섭니다. 왼쪽 입력 길이가 3,059 → 1,948px 로 줄었습니다. ★ 입력칸은 자리만 옮겨 계산은 그대로입니다. · 먼저 나간 판들까지 그대로 들어 있습니다.';
+var APP_BUILD='2026-12-13 19:15';
+var APP_BUILD_NOTE='🧾 <b>재무설계 계산기 — 팩트파인딩 더 간단하게</b>(판 X869 · 사장님 말씀 「여기에 연동된 팩트파인딩을 간단하게 정리해줘 너무 복잡해 지금」) — 1 가족 · 2 소득 · 3 고정 지출 · 4 대출 · 집 · 5 생활비 칸마다 <b>꼭 묻는 것만</b>(가족 5 · 소득 2 · 고정 지출 3 · 대출 · 집 3 · 생활비 2칸) 보이고, 나머지는 「＋ 더 적기」 안에 접었습니다. 몰라도 계산은 섭니다. 왼쪽 입력 길이가 3,059 → 1,948px 로 줄었습니다. ★ 입력칸은 자리만 옮겨 계산은 그대로입니다. · 먼저 나간 판들(📣 광고·유입 8칸 → 1칸 X870 등)까지 그대로 들어 있습니다.';
 
 
 
@@ -28715,10 +28729,10 @@ function renderDashboard(){
   var keyOk=aiReady();
   var cards='';
   [['finance','📊','재무설계 계산기','현금흐름·연금·보장·상속','feat'],
-   ['blog','📝','콘텐츠 제작','블로그·Threads·인스타·유튜브',''],
+   ['content','📝','콘텐츠 제작','블로그·Threads·인스타·유튜브',''],
    ['bojang','📑','제안서·보장분석','AI 보장분석·비포&애프터·비교',''],
    ['ref_find','🔎','찾아보기','전산·질병코드·수술명·심평원',''],
-   ['mkt_meta','📣','마케팅','메타광고·키워드·랜딩·명함',''],
+   ['mkt_hub','📣','광고 · 유입','메타광고·키워드·랜딩·명함',''],
    ['cs_assist','💬','고객 상담 도구','상담·피드백·니즈·금소법',''],
    ['med_silbi','🩺','건강·의료 분석','실비·건강검진·알릴의무',''],
    ['calc','🧮','실무 계산기','보험나이·BMI·일할·일정',''],
@@ -50474,11 +50488,11 @@ var MAN_MAP=[
      chips:[['biz_diag','🧭','사업자 진단'],['biz_fund','🏦','정책자금'],['biz_tax','🧾','세금컨설팅'],['biz_ins','☂️','보험 솔루션'],['biz_retire','🪙','퇴직금 관리'],['biz_staff','👥','직원관리']],
      how:'개인 상담과 다른 흐름이라 따로 뒀습니다. 진단 → 자금 → 세금 → 보험 → 퇴직금 순으로 봅니다.'},
     {no:10,ic:'✍️',cat:'콘텐츠 제작',when:'새 고객을 만들 때',
-     chips:[['news_live','🌐','고객에게 전할 뉴스'],['biz_news','📰','정책·상품 뉴스'],['blog','📝','블로그'],['threads','🧵','Threads'],['insta','📸','인스타그램'],['video','🎬','유튜브&릴스'],['calendar','🗓️','콘텐츠 캘린더'],['simui','🛡️','외부글 심의필터']],
-     how:'글·영상을 만드는 곳입니다. 발행 전에 반드시 심의필터를 통과시킵니다.'},
+     chips:[['content','✍️','콘텐츠 제작'],['news_live','🌐','고객에게 전할 뉴스'],['biz_news','📰','정책·상품 뉴스'],['blog','📝','블로그'],['threads','🧵','Threads'],['insta','📸','인스타그램'],['video','🎬','유튜브&릴스'],['calendar','🗓️','콘텐츠 캘린더'],['simui','🛡️','외부글 심의필터']],
+     how:'글·영상을 만드는 곳입니다. 메뉴에는 「콘텐츠 제작」 한 칸만 서고, 누르면 갈래 셋(뉴스로 말 걸기 · 글·카드 만들기 · 내보내기 전에)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X869). 발행 전에 반드시 심의필터를 통과시킵니다.'},
     {no:11,ic:'📣',cat:'광고·유입',when:'새 고객을 만들 때',
-     chips:[['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
-     how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 콘텐츠(8번)와 광고(9번)를 나눠 두었습니다.'},
+     chips:[['mkt_hub','📣','광고 · 유입'],['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
+     how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 메뉴에는 「광고 · 유입」 한 칸만 서고, 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X870).'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
      chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
@@ -85673,7 +85687,8 @@ var CUW_OPEN_KEY='apex_cuw_open_v1';
 function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
-  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold]'),function(d){
+  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869)도 같이 폅니다 (5번) */
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
 }
@@ -93621,8 +93636,12 @@ function renderBizNews(){
         '<div class="ds">'+osEsc(it.desc)+'</div>'+
         (it.url?'<a class="btn btn-ghost" href="'+osEsc(it.url)+'" target="_blank" rel="noopener">출처·자세히 ↗</a>':'')+'</div>';
     }).join('');
-    return '<div class="rpt-sec"><div class="hd"><span class="n">'+tp.ic+'</span>'+osEsc(tp.title)+'</div>'+
-      '<div class="biz-news-ovwrap">'+ov+'</div>'+items+'</div>';
+    /* ✍️ 판 X869 — 「전체」 로 보면 주제 스물한 개가 다 펴져 폰 18화면이었습니다. 주제마다 <b>머리 한 줄로 접고</b>
+       누르면 폅니다 · 갈래 칩을 고르면 처음부터 펴 둡니다. 지운 것은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
+    var nIt=(tp.items||[]).length;
+    return '<details class="rpt-sec bzn-fold"'+(cat==='all'?'':' open')+'><summary class="hd"><span class="n">'+tp.ic+'</span>'+osEsc(tp.title)+
+      (nIt?'<small class="bzn-c">'+nIt+'건</small>':'')+'<span class="bzn-ed" aria-hidden="true"></span></summary>'+
+      '<div class="biz-news-ovwrap">'+ov+'</div>'+items+'</details>';
   }).join('')||'<div class="rpt-sec" style="text-align:center;color:var(--t-sub2);padding:24px">이 카테고리 항목은 준비 중입니다.</div>';
   var head=bizNewsHeadHtml();
   var catbar='<div style="font-size:var(--t6);font-weight:700;color:var(--t-sub);margin:2px 0 7px">💡 카테고리별 총괄 — 돈이 되는 정보</div><div class="chips" style="margin-bottom:14px">'+chips+'</div>';
@@ -93643,6 +93662,13 @@ function renderBizNews(){
    '.biz-clientbar .sp{flex:1}',
    '.biz-srv-note{font-size:var(--t6);color:var(--t-sub2);font-weight:700}',
    '.biz-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}',
+   /* ✍️ 판 X869 — 주제 접기. 머리(.hd)는 원래 옷 그대로 · 누르는 줄 44px · 오른쪽에 펴기/접기 */
+   'details.bzn-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}',
+   'details.bzn-fold>summary::-webkit-details-marker{display:none}',
+   'details.bzn-fold:not([open]){padding-bottom:6px}',
+   '.bzn-c{font-size:var(--t6);font-weight:700;color:var(--t-sub);margin-left:2px}',
+   '.bzn-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-sub)}.bzn-ed::after{content:"펴기"}details.bzn-fold[open] .bzn-ed::after{content:"접기"}',
+   '@media print{.bzn-ed{display:none}}',
    '.biz-tabs button{border:1px solid var(--t-line);background:#fff;border-radius:var(--r-pill);padding:7px 12px;font-size:var(--t6);font-weight:700;color:var(--t-ink);cursor:pointer}',
    '.biz-tabs button.on{background:var(--t-point);border-color:var(--t-point);color:#fff}',
    '.biz-kind{display:flex;gap:8px;margin:4px 0 12px}',

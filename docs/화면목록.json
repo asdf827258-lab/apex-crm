@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-13 15:15",
+  "뽑은판": "2026-12-13 16:05",
   "갈래수": 16,
-  "화면수": 126,
-  "메뉴에서는수": 91,
+  "화면수": 127,
+  "메뉴에서는수": 76,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -591,49 +591,49 @@
           "id": "news_live",
           "icon": "🌐",
           "title": "고객에게 전할 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_news",
           "icon": "📰",
           "title": "정책·상품 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "blog",
           "icon": "📝",
           "title": "블로그",
-          "hide": false
+          "hide": true
         },
         {
           "id": "threads",
           "icon": "🧵",
           "title": "Threads",
-          "hide": false
+          "hide": true
         },
         {
           "id": "insta",
           "icon": "📸",
           "title": "인스타그램",
-          "hide": false
+          "hide": true
         },
         {
           "id": "video",
           "icon": "🎬",
           "title": "유튜브&릴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "calendar",
           "icon": "🗓️",
           "title": "콘텐츠 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "simui",
           "icon": "🛡️",
           "title": "외부글 심의필터",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -641,52 +641,58 @@
       "group": "광고·유입",
       "items": [
         {
+          "id": "mkt_hub",
+          "icon": "📣",
+          "title": "광고 · 유입",
+          "hide": false
+        },
+        {
           "id": "mkt_meta",
           "icon": "📣",
           "title": "메타 광고 가이드",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_volume",
           "icon": "📊",
           "title": "키워드 검색량",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_combine",
           "icon": "🔑",
           "title": "키워드 조합기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_landing",
           "icon": "🎯",
           "title": "리드 랜딩페이지",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_card",
           "icon": "💼",
           "title": "디지털 명함",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_reply",
           "icon": "✳️",
           "title": "소상공인 AI 답글",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_thread",
           "icon": "📤",
           "title": "스레드 반자동발행",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_naver",
           "icon": "📈",
           "title": "네이버 광고 대량등록기",
-          "hide": false
+          "hide": true
         }
       ]
     },
