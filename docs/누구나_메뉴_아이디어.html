@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX — 설계사 누구나 쓰는 메뉴 · 업무 배치 아이디어</title>
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;--blue:#3182f6;--blue-b:#e8f3ff;--green:#00b386;--green-b:#e6f8f3;--red:#f04452;--red-b:#ffeeee;--amber:#ff9f1a;--amber-b:#fff4e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.55;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.5px}
+h2{font-size:20px;margin:40px 0 12px;letter-spacing:-.3px}
+h3{font-size:16px;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.g3,.g2{grid-template-columns:1fr}}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--blue-b);color:var(--blue);margin-right:4px}
+.pill.g{background:var(--green-b);color:var(--green)}
+.pill.r{background:var(--red-b);color:var(--red)}
+.pill.a{background:var(--amber-b);color:#c77700}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}
+.kpi div{flex:1;min-width:150px;background:var(--card);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.5px}
+.kpi span{color:var(--mute);font-size:13px}
+ul{margin:6px 0 0;padding-left:18px}
+li{margin:3px 0}
+.mute{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12.5px}
+/* 폰 그림 */
+.phone{width:230px;margin:10px auto 6px;border:8px solid #191f28;border-radius:30px;background:#f9fafb;overflow:hidden;font-size:11.5px}
+.ph-top{background:#fff;padding:9px 12px;font-weight:700;border-bottom:1px solid var(--line)}
+.ph-body{padding:8px;min-height:250px}
+.ph-c{background:#fff;border-radius:10px;padding:7px 9px;margin-bottom:6px}
+.ph-c b{font-size:12px}
+.ph-tabs{display:flex;background:#fff;border-top:1px solid var(--line)}
+.ph-tabs span{flex:1;text-align:center;padding:7px 0 8px;font-size:10px;color:var(--mute)}
+.ph-tabs span.on{color:var(--blue);font-weight:700}
+.ph-tabs i{display:block;font-style:normal;font-size:15px}
+.step{display:flex;gap:4px;overflow:hidden}
+.step span{flex:1;text-align:center;background:var(--blue-b);color:var(--blue);border-radius:6px;padding:4px 0;font-size:10px;font-weight:700}
+.step span.dim{background:#eef0f3;color:var(--mute)}
+/* 흐름 */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.node{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-width:118px;flex:1}
+.node b{display:block;font-size:14px}
+.node small{color:var(--mute);font-size:12px;line-height:1.4;display:block}
+.node.k{border-color:var(--blue);background:var(--blue-b)}
+.arr{align-self:center;color:var(--mute);font-weight:700}
+.loop{margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--green-b);color:#007a5c;font-size:13.5px;font-weight:600}
+.rec{border:2px solid var(--blue)}
+.vs td:first-child{font-weight:700;white-space:nowrap}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.mid{color:#c77700;font-weight:700}
+.ask{background:#191f28;color:#fff;border-radius:18px;padding:20px}
+.ask h3{color:#fff}
+.ask li{margin:6px 0}
+.ask b{color:#9fcbff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>설계사 누구나 쓰는 APEX — 메뉴 · 업무 배치 · 연결 아이디어</h1>
+<p class="lead">2026-12-11 · 고르시라고 만든 안입니다(아직 앱은 안 건드렸습니다). 승인하시면 고른 안으로 <b>목각</b>(폰 · PC 그림)부터 만듭니다.</p>
+
+<!-- 0. 지금 -->
+<h2>0. 지금 모습 — 잰 수</h2>
+<div class="kpi">
+  <div><b>120칸</b><span>메뉴에 등록된 화면 (그중 보이는 것 99)</span></div>
+  <div><b>14묶음</b><span>서랍 그룹 (숨김 묶음 2 제외)</span></div>
+  <div><b>16칸</b><span>제일 큰 묶음 「성장」 · 「상담 도구」 15칸</span></div>
+  <div><b>1명 기준</b><span>이름·조직·흐름이 사장님 한 분에 맞춰져 있음</span></div>
+</div>
+<p class="mute">세는 법: <code>app/index.html</code> 의 <code>var TABS</code> 안 <code>{id:</code> 수 · <code>hide:true</code> 를 뺀 수.</p>
+
+<div class="card">
+  <h3>「누구나」 가 되려면 걸리는 다섯 가지</h3>
+  <ul>
+    <li><span class="pill r">이름</span> 「윤시현의 두뇌」 · 「미끼 레이더」(본사용) · 「3W 축하 배너」 · 「APEX ACADEMY | 노션」 — 남이 열면 <b>남의 앱</b>으로 보입니다.</li>
+    <li><span class="pill r">조직</span> TFA · EM · 사업단장 같은 <b>한 조직의 직급·제도</b>가 메뉴 이름에 박혀 있습니다. 다른 GA·원수사 전속은 이 말을 안 씁니다.</li>
+    <li><span class="pill a">미로</span> 99칸이 한 서랍에 섭니다. 「성장」 과 「상담 도구」 가 각각 16 · 15칸 — 처음 온 사람은 <b>어디서 시작할지</b> 모릅니다.</li>
+    <li><span class="pill a">연결</span> 도구끼리 고객을 넘기는 길은 있는데(고객 → 전&후 · 계산기), <b>메뉴는 기능 이름 차례</b>라 그 길이 안 보입니다.</li>
+    <li><span class="pill a">첫 7일</span> 빈 명단. 엑셀 한 벌로만 들어옵니다 — <code>docs/구독_5000명_시뮬레이션.md</code> ④A 「가장 큰 실패 원인」.</li>
+  </ul>
+</div>
+
+<!-- 1. 연결 뼈대 (세 안 공통) -->
+<h2>1. 세 안 공통 — 고객 한 명이 도는 길 (연계·연관성)</h2>
+<p class="lead">어느 안을 고르셔도 <b>이 한 바퀴</b>가 뼈대입니다. 화살표 하나하나가 「고객 값이 빈 손으로 가지 않는」 다리입니다.</p>
+<div class="flow">
+  <div class="node k"><b>① 찾기</b><small>DB 배정 · 소개 · 콘텐츠·광고 유입 · 거절 고객 소식</small></div><div class="arr">→</div>
+  <div class="node"><b>② 연락</b><small>TA 스크립트 · 30초 TA · 보낼 말 · 약속 잡기</small></div><div class="arr">→</div>
+  <div class="node"><b>③ 준비</b><small>상담카드 · 고지체크 · 보장분석 전&후 · 상품전략기</small></div><div class="arr">→</div>
+  <div class="node"><b>④ 상담</b><small>상담자료 덱 · 계산기 · 제안서 비교 · 금소법</small></div><div class="arr">→</div>
+  <div class="node"><b>⑤ 계약</b><small>계약관리 판단 · 증권 전달 · 배서</small></div><div class="arr">→</div>
+  <div class="node"><b>⑥ 관리</b><small>4년 유지관리 · 청구 · 보험금 찾아줌 · 실비계산</small></div>
+</div>
+<div class="loop">↺ ⑥ 관리 → ① 찾기 : 청구·유지 접점마다 「소개 여쭙기」 한 줄 — 그 소개가 다시 ① 로 들어옵니다. (줄어든 신계약을 되찾는 고리)</div>
+
+<div class="card" style="margin-top:14px">
+  <h3>연결 규칙 넷 — 도구를 늘려도 지켜야 할 것</h3>
+  <table>
+    <tr><th>규칙</th><th>뜻</th><th>지금</th></tr>
+    <tr><td>고객에서 연다</td><td>도구는 메뉴에서 빈 화면으로 열지 않고, <b>고객 한 장에서 그 고객 값을 들고</b> 엽니다. 메뉴에서 열면 「누구 것으로 할까요?」 를 먼저 묻습니다.</td><td class="mid">반만 (전&후 · 계산기는 됨)</td></tr>
+    <tr><td>단계는 하나가 안다</td><td>「이 고객이 지금 몇 단계인가」 는 한 곳만 셉니다(CLAUDE.md 5번). 홈·명단·고객 한 장이 그것을 부릅니다.</td><td class="no">아직 — 각 화면이 따로 셈</td></tr>
+    <tr><td>다음 할 일 한 줄</td><td>단계마다 「다음 ›」 단추 하나 — ③을 끝내면 ④ 도구가, ⑤를 끝내면 증권 전달이 뜹니다.</td><td class="mid">반만 (미션은 있음)</td></tr>
+    <tr><td>모름은 모름</td><td>넘길 값이 비면 빈칸 그대로 넘기고 「채울 것」 을 말합니다. 0 이나 평균으로 채우지 않습니다(1번).</td><td class="ok">지켜짐</td></tr>
+  </table>
+</div>
+
+<!-- 2. 세 안 -->
+<h2>2. 메뉴 배치 — 세 안</h2>
+<div class="grid g3">
+
+  <!-- A -->
+  <div class="card">
+    <span class="pill">A안</span><h3 style="display:inline">영업 단계형</h3>
+    <p class="mute">메뉴 = 위 한 바퀴 여섯 칸. 「지금 하는 일」 로 찾습니다.</p>
+    <div class="phone">
+      <div class="ph-top">③ 준비</div>
+      <div class="ph-body">
+        <div class="step"><span class="dim">찾기</span><span class="dim">연락</span><span>준비</span><span class="dim">상담</span><span class="dim">계약</span><span class="dim">관리</span></div>
+        <div class="ph-c" style="margin-top:6px"><b>📝 상담카드</b><br><span class="mute">처음 만나기 전</span></div>
+        <div class="ph-c"><b>🩺 고지체크</b><br><span class="mute">병력 · 가입 가능 상품</span></div>
+        <div class="ph-c"><b>🔀 보장분석 전&후</b><br><span class="mute">증권 넣기</span></div>
+        <div class="ph-c"><b>🧭 상품전략기</b><br><span class="mute">이번 달 상품</span></div>
+      </div>
+      <div class="ph-tabs"><span><i>🏠</i>오늘</span><span class="on"><i>🔁</i>단계</span><span><i>👥</i>고객</span><span><i>🌱</i>배움</span><span><i>☰</i>더</span></div>
+    </div>
+    <ul>
+      <li><b>좋은 점</b> 신입이 순서를 그대로 배웁니다. 교육(성장 로드맵)과 같은 말.</li>
+      <li><b>걸리는 점</b> 한 도구가 여러 단계에 걸침(보장분석은 ③·⑥ 둘 다). 경력자는 단계 말고 이름으로 찾음.</li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div class="card rec">
+    <span class="pill g">B안 · 추천</span><h3 style="display:inline">고객 중심형</h3>
+    <p class="mute">메뉴는 다섯 칸뿐. 도구는 <b>고객 한 장 안에서</b> 단계별로 뜹니다.</p>
+    <div class="phone">
+      <div class="ph-top">👤 홍길동 · ③ 준비 중</div>
+      <div class="ph-body">
+        <div class="step"><span>찾기</span><span>연락</span><span>준비</span><span class="dim">상담</span><span class="dim">계약</span><span class="dim">관리</span></div>
+        <div class="ph-c" style="margin-top:6px;border:1.5px solid var(--blue)"><b>다음 › 보장분석 전&후</b><br><span class="mute">증권 3건 받음 · 아직 분석 전</span></div>
+        <div class="ph-c"><b>이 단계 도구</b><br>🩺 고지체크 · 🧭 상품전략기 · 📝 상담카드</div>
+        <div class="ph-c"><b>연락</b> 📞 · 💬 보낼 말 · 📅 약속</div>
+        <div class="ph-c"><b>지난 일</b> 11/28 통화 · 12/02 증권 받음</div>
+      </div>
+      <div class="ph-tabs"><span><i>🏠</i>오늘</span><span class="on"><i>👥</i>고객</span><span><i>🧰</i>도구</span><span><i>🌱</i>배움</span><span><i>🙋</i>나</span></div>
+    </div>
+    <ul>
+      <li><b>좋은 점</b> 「누구 일을 하나」 가 늘 먼저 — 고객 값이 자동으로 따라갑니다. 메뉴 99칸 → 첫 화면 5칸.</li>
+      <li><b>걸리는 점</b> 고객 한 장이 무거워짐 → 단계별로 <b>지금 것만</b> 펴야 함. 고객 없이 쓰는 도구(계산기·자료 조회)는 「🧰 도구」 에.</li>
+    </ul>
+  </div>
+
+  <!-- C -->
+  <div class="card">
+    <span class="pill a">C안</span><h3 style="display:inline">모듈 · 켜고 끄기형</h3>
+    <p class="mute">기본 코어만 깔고, 나머지는 <b>「내 일에 맞게」</b> 켭니다.</p>
+    <div class="phone">
+      <div class="ph-top">처음 시작 · 30초</div>
+      <div class="ph-body">
+        <div class="ph-c"><b>어디 소속이세요?</b><br>◉ GA &nbsp;○ 원수사 전속 &nbsp;○ 개인</div>
+        <div class="ph-c"><b>주로 하시는 것</b><br>☑ 보장 ☑ 연금·재무 ☐ 법인 ☐ 투자</div>
+        <div class="ph-c"><b>고객은 어떻게?</b><br>☑ 지인·소개 ☑ DB ☐ 콘텐츠·광고</div>
+        <div class="ph-c"><b>팀을 이끄세요?</b><br>○ 예 &nbsp;◉ 아니오</div>
+        <div class="ph-c" style="background:var(--blue);color:#fff;text-align:center"><b>내 메뉴 만들기 →</b></div>
+      </div>
+      <div class="ph-tabs"><span class="on"><i>🏠</i>오늘</span><span><i>👥</i>고객</span><span><i>🧰</i>도구</span><span><i>🧩</i>모듈</span><span><i>🙋</i>나</span></div>
+    </div>
+    <ul>
+      <li><b>좋은 점</b> 법인·투자·콘텐츠·광고·조직 <b>36칸</b>이 필요한 사람에게만 섭니다. 요금제(플랜 셋)와 바로 맞물림.</li>
+      <li><b>걸리는 점</b> 「켜는 법」 을 모르면 있는 기능도 없는 줄 앎. 혼자서는 흐름이 안 보임 — A·B 와 같이 써야 함.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h3>견주어 보기</h3>
+  <table class="vs">
+    <tr><th></th><th>A 단계형</th><th>B 고객 중심형</th><th>C 모듈형</th></tr>
+    <tr><td>처음 온 설계사</td><td class="ok">순서가 보임</td><td class="ok">고객 넣으면 바로 할 일</td><td class="mid">질문 4개 뒤 시작</td></tr>
+    <tr><td>10년 경력자</td><td class="mid">단계로 찾기 번거로움</td><td class="ok">고객에서 바로</td><td class="ok">필요한 것만</td></tr>
+    <tr><td>도구끼리 연결</td><td class="mid">단계 안에서만</td><td class="ok">고객 값이 늘 따라감</td><td class="no">따로 놂</td></tr>
+    <tr><td>지금 앱에서 고칠 양</td><td class="ok">서랍만 다시 묶음</td><td class="mid">고객 한 장 · 단계 한 곳 새로</td><td class="mid">첫 화면 · 켜기 설정 새로</td></tr>
+    <tr><td>요금제와 맞물림</td><td class="no">없음</td><td class="mid">약함</td><td class="ok">모듈 = 플랜</td></tr>
+  </table>
+</div>
+
+<!-- 3. 추천 조합 -->
+<h2>3. 추천 — B 뼈대 + A 의 단계 띠 + C 의 켜기</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>아래 탭 다섯 (모든 설계사 같음)</h3>
+    <table>
+      <tr><th>탭</th><th>담는 것 (지금 메뉴에서 옮겨 옴)</th></tr>
+      <tr><td>🏠 오늘</td><td>홈 · 오늘 연락할 분 · 약속 · 다음 할 일 · AI 비서/음성 · 내 할 일</td></tr>
+      <tr><td>👥 고객</td><td>고객 명단(한 명단) · <b>고객 한 장</b>(단계 띠 + 그 단계 도구) · 4년 유지관리 · 거절 고객 소식</td></tr>
+      <tr><td>🧰 도구</td><td>고객 없이도 쓰는 것 — 계산기 둘 · 제안서 비교 · 보험 해석 · 질병가이드 · 자료 조회(전산·질병코드·수술명·심평원) · 대본·보낼 말</td></tr>
+      <tr><td>🌱 배움</td><td>성장 로드맵 한 문 — 사용가이드 · 아카데미 · 화법서 · 거절 근육 · 강의 (16칸 → 로드맵 안으로)</td></tr>
+      <tr><td>🙋 나</td><td>내 업적 · 알람 · 캘린더 · 설정 · 요금제 · <b>켜 둔 모듈</b></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>켜고 끄는 모듈 (C 에서 가져옴)</h3>
+    <table>
+      <tr><th>모듈</th><th>칸</th><th>누가</th></tr>
+      <tr><td>🏢 법인 컨설팅</td><td>6</td><td>법인·사업자 하는 분</td></tr>
+      <tr><td>📈 투자·경제</td><td>4</td><td>변액·투자 상담</td></tr>
+      <tr><td>📣 콘텐츠·광고</td><td>17</td><td>온라인으로 고객 모으는 분</td></tr>
+      <tr><td>👥 팀 운영</td><td>9</td><td>팀장·지점장 (팀·DB 관리 · 조직도 · 출근 · 브리핑 · 업적 정산)</td></tr>
+      <tr><td>🏛 본사 전용</td><td>-</td><td>미끼 레이더 등 — 사장님 조직만</td></tr>
+    </table>
+    <p class="mute">칸 수는 지금 TABS 의 보이는 칸 기준. 끈 모듈은 서랍에 안 설 뿐 지우지 않습니다(주소·찾기로는 열림 — 지금 hide 와 같은 방식).</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>「사장님 것」 → 「누구나의 것」 이름 바꾸기 (예시)</h3>
+  <table>
+    <tr><th>지금</th><th>바꿈</th><th>까닭</th></tr>
+    <tr><td>윤시현의 두뇌</td><td>내 상담 두뇌 <span class="mute">(사장님 판은 「윤시현의 두뇌」 그대로 기본 지식으로 들어감)</span></td><td>남의 이름이 박히면 남의 앱</td></tr>
+    <tr><td>TFA 업무관리 · EM 전용 운영센터</td><td>팀 운영 모듈 안 「업무관리」 · 「업적·정산」</td><td>직급 이름은 조직마다 다름 — 설정에서 우리 조직 말로 바꾸게</td></tr>
+    <tr><td>3W 축하 배너 · APEX ACADEMY | 노션</td><td>팀 운영 모듈 「축하 배너」 · 배움 「우리 팀 교육 링크」(비어서 시작)</td><td>한 조직의 제도·주소</td></tr>
+    <tr><td>보장분석 전&후 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약</td><td>고객 한 장 → ③ 준비 「보장분석」</td><td>메뉴 이름이 길고, 고객 없이는 못 씀</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>첫 7일 — 빈 명단을 막는 길 (어느 안이든 같이)</h3>
+  <ul>
+    <li>처음 열면 <b>「고객 넣기」 세 갈래</b> — 엑셀 · 휴대폰 연락처 · 기존 CRM 내보내기 파일. 넣은 분들은 전부 ① 찾기 단계로 들어감.</li>
+    <li>「견본 고객 홍길동」 한 분으로 <b>한 바퀴 따라 하기</b> — ①~⑥ 을 3분 안에 눌러 봄 (지금 사용가이드를 이 흐름으로).</li>
+    <li>주민번호는 이 기기에만 있다는 말을 <b>적는 자리에서</b> 보여 줌 (CLAUDE.md 3번 그대로).</li>
+  </ul>
+</div>
+
+<!-- 4. 정하실 것 -->
+<h2>4. 정해 주실 것</h2>
+<div class="ask">
+  <h3>승인 전에 고르실 넷</h3>
+  <ol>
+    <li><b>뼈대</b> — A · B · C · 추천 조합(B+A+C) 중 무엇으로 목각을 만들까요?</li>
+    <li><b>사장님 화면</b> — 지금 쓰시는 메뉴는 그대로 두고 「누구나 판」 을 따로 세울까요, 아니면 사장님 화면도 새 배치로 같이 바꿀까요?</li>
+    <li><b>파는 단위</b> — 설계사 한 사람씩인가요, GA·지점 단위인가요? (팀 운영 모듈을 기본으로 켤지가 갈립니다)</li>
+    <li><b>목각 범위</b> — 폰만 / 폰 + PC 둘 다?</li>
+  </ol>
+</div>
+
+</div>
+</body>
+</html>

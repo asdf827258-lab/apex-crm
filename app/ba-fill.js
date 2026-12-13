@@ -110,12 +110,10 @@ function bflHtml() {
     '<p>고객님' + (who ? ' · ' + esc(who) : '') + ' · ' + when + '<em class="bfl-oc">설계사용</em></p></div>';
 
   /* ① 세 칸 — 지금 · 바꾸면 · 채우면 */
-  var gotN = Q.list.filter(function (g) { return g.fill > 0; }).length;
   h += '<div class="bfl-3">' +
     '<div class="bfl-c now"><span>지금</span><b>' + fee(P.monB) + '</b><i>보장 점수 ' + (F.score === null ? '—' : F.score + '점') + '</i></div>' +
     '<div class="bfl-c aft"><span>바꾸면</span><b>' + fee(P.monA) + '</b><i>보장 점수 ' + (F.scoreA === null ? '—' : F.scoreA + '점') + '</i></div>' +
     '<div class="bfl-c fil"><span>빠진 것 + 부족한 곳 채우면</span><b class="bfl-oc">' + (fillMon === null ? '<small>한장비교에서 받아 오면 섭니다</small>' : fee(fillMon)) + '</b>' +
-      '<b class="bfl-cu">채울 보장 ' + gotN + '묶음</b>' +
       '<i>보장 점수 ' + (Q.scoreF === null ? '—' : Q.scoreF + '점') + (Q.unk ? ' <small>(모르는 줄 빼고)</small>' : '') + '</i></div></div>';
   if (fillMon !== null) h += '<p class="bfl-say bfl-oc">바꾼 뒤 <b>' + fee(P.monA) + '</b>에 채울 보장 최저 <b>' + bflWon(best) + '</b>' + (all.b.co ? '(' + esc(all.b.co) + ')' : '') + '을 더하면 매달 <b>' + fee(fillMon) + '</b> — 지금보다 <b>' + fee(Math.abs(fillMon - P.monB)) + ' ' + (fillMon >= P.monB ? '더' : '덜') + '</b> 냅니다.</p>';
   else if (all.old) h += '<p class="bfl-say bfl-oc bfl-old">⚠ 채울 표가 바뀌었습니다 — 예전에 받은 금액은 쓰지 않습니다. 아래 ⚡ 로 다시 받아 오세요.</p>';
@@ -165,6 +163,89 @@ function bflHtml() {
   return h;
 }
 
+/* ══ 🙈 고객용 — 시그널플래너처럼 한눈에 (판 X846) ══════════════════════════════════════
+   사장님 말씀 (2026-12-12) 「고객용 화면도 시그널플래너처럼 더 직관적으로 바꿔줘」
+   설계사용 표(숫자 칸 다섯)를 가리는 것이 아니라 <b>고객이 읽는 한 장을 따로</b> 세웁니다 —
+     ① 점수 원 셋 — 지금(빨강) · 바꾸면(파랑) · 함께 채우면(보라) · 아래에 월 보험료(지금 · 바꾸면만)
+     ② 한 줄 말 — 무엇이 빠지고 무엇이 원래 모자랐는지, 채우면 점수가 어떻게 되는지
+     ③ 묶음 카드 — 판정(○ 충분 · △ 부족 · ✕ 없음)이 지금 → 바꾸면 → 채우면 으로 어떻게 바뀌나 +
+        막대 셋(지금 · 바꾸면 · 채우면 · 세로선 = 필요한 만큼) + 쉬운 말 한 줄
+     ④ 따로 함께 볼 것 — 한장비교에 없는 것(장해 · 수술 · 입원 …) — 금액을 만들지 않습니다
+   ★ 셈은 설계사용과 <b>같은 bflPlan() 하나</b>, 판정 · 기호 · 점수 원은 전·후 판(ba-sig)의 것을 빌려 씁니다 (5번).
+   ★ 한장비교 금액 · 회사 이름 · 설계사 메모는 <b>처음부터 그리지 않습니다</b> — 숨긴 것이 아니라 없습니다(회사 한장비교 = 고객 제시 불가).
+   ★ 「채우면」 보험료는 적지 않습니다 — 「함께 확인해요 · 심사 결과에 따릅니다」 (1번 · 2번).
+   ★ 기호는 SVG(bsgSym) · 화살표는 CSS(.bfl-ar) — 이 화면의 그림 바꾸개가 글자 기호를 빈 그림으로 바꿉니다. */
+function bflCustRow(g) {
+  var r = g.row; if (!r) return null;
+  var filled = r.aft + (g.refill || 0) + g.extra;
+  var rateF = r.fit > 0 ? Math.round(filled / r.fit * 100) : null;
+  return { b: bsgRs(r.rate, r.now), a: bsgRs(r.rateA, r.aft), f: bsgRs(rateF, filled), filled: filled };
+}
+function bflCustHtml() {
+  var Q = bflPlan(), P = Q.P, F = Q.F, W = bctWho(), h = '';
+  var dt = new Date(), when = dt.getFullYear() + '. ' + (dt.getMonth() + 1) + '. ' + dt.getDate() + '.';
+  var who = (W.age !== null ? W.age + '세 ' : '') + (W.sex === 'M' ? '남' : (W.sex === 'F' ? '여' : ''));
+  var ar = '<i class="bfl-ar"></i>';
+  h += '<div class="bfc-hd"><div><b>고객님 보장 리포트</b><span>정리하면 빠지는 것 + 원래 모자랐던 곳을 함께 채우면</span></div>' +
+    '<p>고객님' + (who ? ' · ' + esc(who) : '') + ' · ' + when + '</p></div>';
+
+  /* ① 점수 원 셋 */
+  var step = function (cls, t, sc, sub) {
+    return '<div class="bfc-s ' + cls + '"><span class="t">' + t + '</span>' + (sc === null || sc === undefined ? '<span class="bfc-nos">점수 —</span>' : bsgRing(sc, cls)) + '<span class="m">' + sub + '</span></div>';
+  };
+  h += '<div class="bfc-3">' + step('now', '지금', F.score, '월 ' + fee(P.monB)) + '<i class="bfc-ar" aria-hidden="true"></i>' +
+    step('aft', '바꾸면', F.scoreA, '월 ' + fee(P.monA)) + '<i class="bfc-ar" aria-hidden="true"></i>' +
+    step('fil', '함께 채우면', Q.scoreF, '보험료는 함께 확인해요') + '</div>';
+
+  /* ② 한 줄 말 */
+  var lostN = Q.list.filter(function (g) { return g.lost > 0; }), gapN = Q.list.filter(function (g) { return g.extra > 0; });
+  var nm = function (A) { return A.map(function (g) { return g.d.t; }).join(' · '); };
+  var say = [];
+  if (lostN.length) say.push('정리하면 <b class="bfc-x">' + esc(nm(lostN)) + '</b> 보장이 빠지고');
+  if (gapN.length) say.push('<b class="bfc-gp">' + esc(nm(gapN)) + '</b> 쪽은 원래도 조금 모자랐어요');
+  var tail = (Q.scoreF !== null && F.score !== null) ? '함께 채우면 보장 점수가 <b class="bfc-f">' + F.score + '점' + ar + Q.scoreF + '점</b>이 돼요.' : '함께 채우면 아래처럼 바뀌어요.';
+  h += '<p class="bfc-say">' + (say.length ? say.join(', ') + '. ' : '') + tail + '</p>';
+
+  /* ③ 묶음 카드 */
+  if (!Q.list.length) h += '<p class="bfc-none">빠지는 보장도, 필요한 만큼보다 모자란 곳도 없어요.</p>';
+  else {
+    h += '<h4 class="bfc-h">보장 점검 결과 <small>금액 = 만원</small></h4><div class="bfc-gs">';
+    Q.list.forEach(function (g) {
+      var r = g.row, s = bflCustRow(g); if (!r || !s) return;
+      var mx = Math.max(r.now || 0, r.aft || 0, s.filled, r.fit > 0 ? r.fit : 0) || 1;
+      var w = function (v) { return Math.round(Math.max(0, v) / mx * 1000) / 10; };
+      var ln = r.fit > 0 ? '<i class="need" style="left:' + w(r.fit) + '%"></i>' : '';
+      var bar = function (cls, t, v, base) {
+        return '<div class="bfc-b ' + cls + '"><span>' + t + '</span><div class="tr">' +
+          (base !== undefined ? '<i class="bf aft" style="width:' + w(base) + '%"></i><i class="bf add" style="left:' + w(base) + '%;width:' + w(v - base) + '%"></i>' : '<i class="bf" style="width:' + w(v) + '%"></i>') +
+          ln + '</div><b>' + (v > 0 ? man(v) : '없음') + '</b></div>';
+      };
+      var tg = function (k, lab, st) { return '<span class="bfc-st ' + k + '"><small>' + lab + '</small><i class="s-' + st + '">' + bsgSym(st) + '</i><b>' + BSG_LB[st] + '</b></span>'; };
+      var note = [];
+      if (g.lost > 0) note.push('바꾸면 <b class="bfc-x">' + man(g.lost) + '</b>이 빠져요');
+      if (g.ex === null) note.push('필요한 만큼을 아직 몰라 빠진 것만 다시 채워요');
+      else if (g.extra > 0) note.push('원래도 <b class="bfc-gp">' + man(g.extra) + '</b> 모자랐어요');
+      if (g.lost > 0 && r.fit > 0 && r.aft >= r.fit) note.push('바꿔도 필요한 만큼은 넘어요 — 다시 채울지는 함께 정해요');
+      else if (g.fill > 0) note.push('<b class="bfc-f">' + man(g.fill) + '</b> 채우면 ' + (r.fit > 0 ? (s.filled >= r.fit ? '필요한 만큼을 넘어요' : '필요한 만큼에 가까워져요') : '빠지기 전만큼 돼요'));
+      h += '<div class="bfc-g" data-g="' + g.d.key + '" data-b="' + s.b + '" data-a="' + s.a + '" data-f="' + s.f + '">' +
+        '<div class="gh"><b>' + esc(g.d.t) + '</b><div class="sts">' + tg('now', '지금', s.b) + '<i class="bfl-ar"></i>' + tg('aft', '바꾸면', s.a) + '<i class="bfl-ar"></i>' + tg('fil', '채우면', s.f) + '</div></div>' +
+        bar('now', '지금', r.now || 0) + bar('aft', '바꾸면', r.aft || 0) + bar('fil', '채우면', s.filled, r.aft || 0) +
+        '<p class="nt">' + note.join(' · ') + (r.fit > 0 ? '<small>세로선 = 필요한 만큼 ' + man(r.fit) + '</small>' : '') + '</p></div>';
+    });
+    h += '</div>';
+  }
+
+  /* ④ 따로 함께 볼 것 — 금액(보험료)을 만들지 않습니다 */
+  var outs = [];
+  Q.outRows.forEach(function (o) { if (o.ex) outs.push('<li><i class="s-x">' + bsgSym('h') + '</i><b>' + esc(o.r.t) + '</b> 필요한 만큼보다 ' + man(o.ex) + ' 모자라요</li>'); });
+  if (Q.other.length) outs.push('<li><i class="s-x">' + bsgSym('x') + '</i><b>빠지는 보장</b> ' + Q.other.map(function (k) { return esc(bctNm(k)) + ' ' + bctAmt(k, Q.d[k]); }).join(' · ') + '</li>');
+  if (!F.have.silA) outs.push('<li><i class="s-x">' + bsgSym('x') + '</i><b>실손의료비</b> 바꾼 뒤 없어요</li>');
+  if (outs.length) h += '<h4 class="bfc-h">따로 함께 볼 것 <small>설계사와 하나씩 짚어 봐요</small></h4><ul class="bfc-o">' + outs.join('') + '</ul>';
+
+  h += '<p class="bfl-ft">점수 · 지금 · 바꾸면 보험료는 적힌 증권으로 셈한 것이에요 · 필요한 만큼 = 치료비 + 그 기간 생활비(사내 상담 기준) · 「채우면」 은 설계사와 함께 정하는 안이고 보험료는 함께 확인해요 · 보험료 · 보장은 <b>심사 결과에 따릅니다</b>.</p>';
+  return h;
+}
+
 function bflBar() {
   var Q = bflPlan(), W = bctWho(), busy = BCT.cur && /\|(fill|fg:)/.test(BCT.cur);
   return '<div class="bfl-bar">' +
@@ -186,7 +267,7 @@ function bflOpen() {
 function bflPaint() {
   var box = document.getElementById('bfl'); if (!box || !BFL.on) return;
   var sc = box.querySelector('.bfl-pg'), top = sc ? sc.scrollTop : 0;
-  box.innerHTML = '<div class="bfl-pg' + (BFL.cust ? ' cust' : '') + '">' + bflBar() + '<div class="bfl-sh" id="bflSheet">' + bflHtml() + '</div></div>';
+  box.innerHTML = '<div class="bfl-pg' + (BFL.cust ? ' cust' : '') + '">' + bflBar() + '<div class="bfl-sh' + (BFL.cust ? ' bfc' : '') + '" id="bflSheet">' + (BFL.cust ? bflCustHtml() : bflHtml()) + '</div></div>';
   sc = box.querySelector('.bfl-pg'); if (sc) sc.scrollTop = top;
 }
 function bflClose() { var box = document.getElementById('bfl'); if (box) box.style.display = 'none'; BFL.on = false; document.body.classList.remove('bfl-on'); }
@@ -213,7 +294,6 @@ document.addEventListener('keydown', function (e) { if (BFL.on && (e.key === 'Es
     '.bfl-c.now{background:#FFF1F0}.bfl-c.now span,.bfl-c.now b{color:#D92D20}',
     '.bfl-c.aft{background:#EAF3FF}.bfl-c.aft span,.bfl-c.aft b{color:#1B64DA}',
     '.bfl-c.fil{background:#F2EEFF}.bfl-c.fil span,.bfl-c.fil b{color:#3D12E6}',
-    '.bfl-cu{display:none!important}.cust .bfl-cu{display:block!important}',
     '.bfl-say{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#F6F7F9;font-size:14.5px;line-height:1.6}.bfl-say b{color:#3D12E6}.bfl-old{color:#B45309}',
     '.bfl-h{margin:18px 0 6px;font-size:16px}.bfl-h small{font-size:12px;color:#8B90A0;font-weight:600;margin-left:6px}',
     '.bfl-t{width:100%;border-collapse:collapse;font-size:14px}.bfl-t th{font-size:12px;color:#5F6573;text-align:right;padding:6px 8px;border-bottom:1px solid #ECEDF1;white-space:nowrap}.bfl-t th:first-child{text-align:left}',
@@ -225,11 +305,34 @@ document.addEventListener('keydown', function (e) { if (BFL.on && (e.key === 'Es
     '.bfl-u{margin:0;padding-left:18px;font-size:14px;line-height:1.7}',
     '.bfl-talk{margin-top:14px;padding:12px 14px;border-radius:16px;background:#F6F7F9}.bfl-talk>b{display:block;font-size:13px;color:#5F6573;margin-bottom:4px}.bfl-talk p{margin:0 0 6px;font-size:14.5px;line-height:1.6}',
     '.bfl-ft{margin:16px 0 0;padding-top:10px;border-top:1px solid #ECEDF1;font-size:11.5px;color:#8B90A0;line-height:1.6}',
-    /* 고객용 — 한장비교 금액(설계사용) · 설계사 메모(정리 · 고객께 할 말 · 여쭤보기)를 통째로 뺍니다 */
-    '.cust .bfl-oc,.cust .bfl-me{display:none!important}.bfl-me{font-style:normal}',
+    '.bfl-me{font-style:normal}',
+    /* 🙈 고객용 — 시그널플래너 옷(흰 카드 · 큰 원 · 보라 강조) · 지금 빨강 / 바꾸면 파랑 / 채우면 보라 */
+    '.bfc-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bfc-hd b{display:block;font-size:26px;letter-spacing:-.6px}.bfc-hd span{font-size:14.5px;color:#5F6573;font-weight:700}.bfc-hd p{margin:0;font-size:13px;color:#8B90A0}',
+    '.bfc-3{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:6px;padding:18px 12px;border-radius:22px;background:#F6F7F9}',
+    '.bfc-s{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}.bfc-s .t{font-size:14px;font-weight:800}.bfc-s .m{font-size:13.5px;font-weight:700;color:#3A3F4B}.bfc-s.fil .m{color:#5025FF;font-size:12.5px}',
+    '.bfc-s.now .t{color:#D92D20}.bfc-s.aft .t{color:#1B64DA}.bfc-s.fil .t{color:#5025FF}.bfc-s .bsg-ring{width:84px;height:84px}.bfc-s .bsg-ring svg{width:84px;height:84px}.bfc-s .bsg-ring b{font-size:23px}',
+    '.bsg-ring.fil .bg{stroke:#E3DBFF}.bsg-ring.fil .fg{stroke:#5025FF}.bsg-ring.fil b{color:#3D12E6}.bfc-nos{font-size:14px;color:#8B90A0;font-weight:700;padding:28px 0}',
+    '.bfc-ar{display:block;width:18px;height:14px;background:#C9CDD5;clip-path:polygon(0 38%,58% 38%,58% 0,100% 50%,58% 100%,58% 62%,0 62%)}',
+    '.bfc-say{margin:12px 0 0;padding:13px 16px;border-radius:16px;background:#F2EEFF;font-size:16px;line-height:1.6;font-weight:600}.bfc-say .bfc-x{color:#D92D20}.bfc-say .bfc-gp{color:#B45309}.bfc-say .bfc-f{color:#3D12E6}',
+    '.bfc-h{margin:20px 0 8px;font-size:17px}.bfc-h small{font-size:12px;color:#8B90A0;font-weight:600;margin-left:6px}',
+    '.bfc-gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}',
+    '.bfc-g{border:1px solid #ECEDF1;border-radius:20px;padding:14px 14px 12px;min-width:0}.bfc-g[data-f="o"]{border-color:#C9BDFF;box-shadow:0 0 0 2px #F2EEFF inset}',
+    '.bfc-g .gh{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.bfc-g .gh>b{font-size:17px}',
+    '.bfc-g .sts{display:grid;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);align-items:center;gap:3px}.bfc-g .sts .bfl-ar{width:10px;margin:0;color:#C9CDD5;opacity:1}',
+    '.bfc-st{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#F6F7F9;min-width:0}.bfc-st small{font-size:11px;color:#8B90A0;font-weight:700}.bfc-st i{display:inline-flex;width:18px;height:18px}.bfc-st i svg{width:18px;height:18px}.bfc-st b{font-size:12.5px;white-space:nowrap}',
+    '.bfc-st.fil{background:#F2EEFF}.bfc-st.fil b{color:#3D12E6}',
+    '.bfc-b{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;align-items:center;gap:6px;margin:4px 0}.bfc-b>span{font-size:12px;font-weight:800}.bfc-b>b{font-size:13px;text-align:right;white-space:nowrap}',
+    '.bfc-b .tr{position:relative;height:12px;border-radius:999px;background:#F1F2F5}.bfc-b .bf{position:absolute;top:0;bottom:0;left:0;border-radius:999px}',
+    '.bfc-b.now>span,.bfc-b.now>b{color:#D92D20}.bfc-b.now .bf{background:#F0443C}.bfc-b.aft>span,.bfc-b.aft>b{color:#1B64DA}.bfc-b.aft .bf{background:#3182F6}',
+    '.bfc-b.fil>span,.bfc-b.fil>b{color:#3D12E6}.bfc-b.fil .bf.aft{background:#3182F6}.bfc-b.fil .bf.add{background:#5025FF;border-radius:0 999px 999px 0}',
+    '.bfc-b .need{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#141824;border-radius:2px}',
+    '.bfc-g .nt{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:#3A3F4B}.bfc-g .nt small{display:block;font-size:11.5px;color:#8B90A0;margin-top:2px}.bfc-g .nt .bfc-x{color:#D92D20}.bfc-g .nt .bfc-gp{color:#B45309}.bfc-g .nt .bfc-f{color:#3D12E6}',
+    '.bfc-o{list-style:none;margin:0;padding:0;display:grid;gap:6px}.bfc-o li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#FFF5F4;font-size:14px}.bfc-o li i{display:inline-flex;width:16px;height:16px;flex:none}.bfc-o li i svg{width:16px;height:16px}',
+    '.bfc-none{padding:16px;color:#5F6573;text-align:center;font-size:15px}',
     '@media (max-width:640px){#bfl{padding:8px}.bfl-sh{padding:16px 14px;border-radius:18px}.bfl-3{grid-template-columns:minmax(0,1fr)}.bfl-c b{font-size:20px}',
     '  .bfl-t thead{display:none}.bfl-t tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;padding:8px 0;border-bottom:1px solid #ECEDF1}.bfl-t td{border:0;padding:2px 0;text-align:left}.bfl-t td:first-child,.bfl-t td.k-b,.bfl-t td.bfl-oc{grid-column:1/-1}',
     '  .bfl-t td.k-x::before{content:"빠진 것 "}.bfl-t td.k-g::before{content:"더 부족 "}.bfl-t td.k-f::before{content:"채울 금액 "}.bfl-t td.k-b::before{content:"지금 · 바꾸면 "}.bfl-t td.bfl-oc::before{content:"새로 들면 "}.bfl-t td::before{font-size:11.5px;color:#8B90A0;font-weight:600}}',
+    '@media (max-width:640px){.bfc-hd b{font-size:21px}.bfc-3{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 6px}.bfc-ar{display:none}.bfc-s .bsg-ring{position:relative;top:auto;right:auto}.bfc-s .bsg-ring,.bfc-s .bsg-ring svg{width:68px;height:68px}.bfc-s .bsg-ring circle{stroke-width:7}.bfc-s .bsg-ring b{font-size:19px}.bfc-s .bsg-ring b small{display:inline}.bfc-s .m{font-size:12px}.bfc-say{font-size:15px}.bfc-gs{grid-template-columns:minmax(0,1fr)}}',
     '@media print{body.bfl-on>*:not(#bfl){display:none!important}body.bfl-on #bfl{position:static;display:block!important;background:none;padding:0;overflow:visible}',
     '  .bfl-bar{display:none!important}.bfl-sh{box-shadow:none;padding:0;border-radius:0}.bfl-pg{width:auto}.bfl-c,.bfl-say,.bfl-talk{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
   ].join('\n'); document.head.appendChild(st);

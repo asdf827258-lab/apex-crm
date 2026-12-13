@@ -447,8 +447,8 @@
            남는다 — 그때 그 고객들의 단계가 저장하면서 지워졌다. -->
       <select id="stageFilter" onchange="renderDb()"><option value="">전체 단계</option></select></div>
           <div id="sgRail" class="sg-rail"></div>
-          <div id="dbFindN" class="findn"></div><div id="dbFindN2" class="findn hidden"></div><div id="crmQuota" class="findn hidden"></div><div class="bulkbar" id="bulkBar"><span id="bulkCnt">0건 선택</span><select id="bulkOwner"></select><button class="btn btn-primary btn-sm" onclick="bulkAssign()">선택 담당자 일괄 변경</button><button class="btn btn-light btn-sm" onclick="bulkClear()">선택 해제</button></div>
-          <div class="table-wrap"><table><thead><tr><th id="bulkTh" class="hidden"></th><th>배정일</th><th>고객</th><th>담당자</th><th>종류</th><th>지역</th><th>결과</th><th>단계</th><th>접촉</th><th>상담 약속</th><th>녹음</th><th>단톡 문구</th><th>관리</th></tr></thead><tbody id="dbBody"></tbody></table></div>
+          <div id="dbFindN" class="findn"></div><div id="dbFindN2" class="findn hidden"></div><div id="crmQuota" class="findn hidden"></div><div class="bulkbar" id="bulkBar"><span id="bulkCnt">0건 선택</span><select id="bulkOwner"></select><button class="btn btn-primary btn-sm" onclick="bulkAssign()">선택 담당자 일괄 변경</button><select id="bulkStage" aria-label="바꿀 단계"></select><button class="btn btn-primary btn-sm" onclick="bulkStageSet()">선택 단계 일괄 변경</button><button class="btn btn-light btn-sm" onclick="bulkClear()">선택 해제</button></div>
+          <div class="table-wrap"><table><thead><tr><th id="bulkTh" class="hidden"><input type="checkbox" id="bulkAllCk" title="보이는 줄 모두 고르기" aria-label="보이는 줄 모두 고르기" onchange="bulkAll(this.checked)"></th><th>배정일</th><th>고객</th><th>담당자</th><th>종류</th><th>지역</th><th>결과</th><th>단계</th><th>접촉</th><th>상담 약속</th><th>녹음</th><th>단톡 문구</th><th>관리</th></tr></thead><tbody id="dbBody"></tbody></table></div>
         </div>
         <div class="card section hidden" id="srcAdminCard">
           <div class="section-head"><div><h3>DB 종류 목록</h3><p>여기 적은 것만 종류 칸에 뜹니다. 한 줄에 하나씩 적으세요. <b>목록은 팀이 같이 씁니다</b> — 여기서 고치면 모든 팀원 화면이 같이 바뀝니다. DB 등록 창에서 「＋ DB 종류 추가」 로 한 개씩 넣을 수도 있습니다.</p></div></div>
@@ -1918,6 +1918,28 @@ function bulkBarUpd(){
   $("bulkCnt").textContent=n+"건 선택";
   const sel=$("bulkOwner");
   if(sel){const members=profiles.filter(p=>p.active!==false&&inMyScope(p.id));const keep=sel.value;sel.innerHTML=members.map(p=>`<option value="${p.id}">${esc(p.name)}${teamName(p.id)?" ("+esc(teamName(p.id))+")":""}</option>`).join("");if(keep)sel.value=keep;}
+  /* 🔁 단계 일괄 변경 (2026-12-12 · 사장님 말씀 「그건 내가 수정할수 있도록」) — 팀 DB 의 「CS」 28분 · 「PC」 72분이
+     전부 계약 전이라 뜻을 바꾸기 전에 사장님이 직접 고르십니다. 단계 목록은 STAGES(= apex-stage.js 차례) 한 곳에서 오고,
+     날짜가 필요한 단계(계약완료 · 증권전달 · 소개완료)는 <b>뺍니다</b> — 날짜를 지어 적지 않습니다 (1번 · sgUp 과 같은 규칙). */
+  const ss=$("bulkStage");
+  if(ss&&!ss.options.length){ss.innerHTML='<option value="">단계 고르기</option>'+STAGES.filter(t=>{const k=stageNeeds(t);return !k.won&&!k.pol}).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");}
+  const all=$("bulkAllCk");if(all){const box=document.querySelectorAll(".dbck");all.checked=box.length>0&&n===box.length;}
+}
+function bulkAll(on){document.querySelectorAll(".dbck").forEach(x=>{x.checked=!!on});bulkBarUpd()}
+async function bulkStageSet(){
+  const ids=bulkChecked();if(!ids.length)return;
+  const to=$("bulkStage").value;
+  if(!to){toast("바꿀 단계를 고르세요.");return}
+  const k=stageNeeds(to);
+  if(k.won||k.pol){toast("「"+to+"」 는 날짜가 필요해 한 분씩 수정 창에서 바꿔 주세요.",6000);return}
+  const out=ids.filter(id=>!canEditDb(dbs.find(x=>x.id===id)));
+  if(out.length){toast("다른 팀의 DB 가 "+out.length+"건 섞여 있습니다. 선택을 다시 해주세요.",6000);return}
+  const from={};ids.forEach(id=>{const d=dbs.find(x=>x.id===id);const f=d?stageOf(d):"?";from[f]=(from[f]||0)+1});
+  const fromTxt=Object.keys(from).map(f=>f+" "+from[f]+"건").join(" · ");
+  if(!confirm(ids.length+"건("+fromTxt+")을 「"+to+"」 단계로 바꿀까요?\n\n팀 전체 화면에 바로 보입니다."))return;
+  const res=await sb.from("dbs").update({stage:to}).in("id",ids).select("id");
+  if(!wRows(res,"단계 일괄 변경",ids.length)){await loadAll();return}
+  toast(ids.length+"건을 「"+to+"」 단계로 바꿨습니다.");bulkAll(false);await loadAll();
 }
 function bulkClear(){document.querySelectorAll(".dbck:checked").forEach(x=>x.checked=false);bulkBarUpd()}
 async function bulkAssign(){

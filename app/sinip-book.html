@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow">
+<title>신입 교과서 — 보충 교재 · APEX</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- ══ 📗 <b>신입 4주 교과서 — 보충 교재</b> (판 X848 · 2026-12-12) ════════════════════════════════════
+     사장님 말씀 「없는 내용은 만들어서, 너가 채워가야지, 그동안의 나를 통해서 생성하고 … 간편추천은 em센터 자료에 있어
+     넣어. 회사별청구차이는 보케어 사용법으로 바꿔서 정리해. 600클럽은, 우리자료 만든거 있어. 만들어서 해」.
+
+     ★ 장마다 「어디서 왔나」 를 적습니다 — 우리 자료(A+본부자료실 기록 · 보험 마스터 교재 · 보장분석 상담자료 ·
+       홈의 600클럽 셈 · 고객 문자 묶음)와 공개된 앱 설명뿐입니다. 거기 없는 화면 이름 · 숫자는 적지 않습니다(1번).
+     ★ A+본부자료실 = 본부 카톡방 운영자료 22건을 옮겨 적은 기록(origin/claude/hq-archive · 판 아님 · 원본 PDF 는
+       공개 주소에 안 올림). 여기에는 <b>글만</b> 옮깁니다.
+     ★ 600클럽 점수는 홈(home-v2.js C6_PT)이 쥔 표와 같아야 합니다 — check-sinip [11] 이 둘을 견줍니다(5번).
+     재는 자: scripts/check-sinip.js [11]                                                                  -->
+<style>
+:root{color-scheme:light}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+:root{--pt:#1A56DB;--ptl:#EBF3FF;--ink:#191F28;--sub:#5B6576;--line:#E5E8EB;--bg:#F2F4F6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;overflow-x:clip;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:12px 12px 60px}
+.top{background:#fff;border-radius:20px;padding:16px}
+.top h1{margin:0;font-size:21px}
+.top p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.toc a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:800;font-size:13px}
+.ch{background:#fff;border-radius:20px;padding:16px;margin-top:12px;scroll-margin-top:12px}
+.ch:target{box-shadow:0 0 0 3px var(--pt)}
+.ch h2{margin:0;font-size:19px;line-height:1.35}
+.ch .tg{display:inline-block;font-size:12px;font-weight:800;color:var(--pt);background:var(--ptl);border-radius:8px;padding:2px 8px;margin-bottom:6px}
+.ch .from{font-size:12.5px;color:var(--sub);background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0 4px}
+.ch h3{font-size:15.5px;margin:16px 0 6px}
+.ch ol,.ch ul{margin:0;padding-left:22px}
+.ch li{margin:3px 0;font-size:15px}
+.ch p{font-size:15px;margin:6px 0}
+.steps{list-style:none;padding:0!important;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.steps li b.h{display:block}
+.steps li small{display:block;color:var(--sub);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+th,td{border:1px solid #D4D7DC;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#EEF0F3;font-size:12.5px}
+td.n{text-align:center;font-weight:800;white-space:nowrap}
+.say{border-left:4px solid var(--pt);background:#F5F8FF;border-radius:0 12px 12px 0;padding:10px 12px;font-size:15px;margin:8px 0}
+.warn{border-left:4px solid #E8870E;background:#FFF8EE;border-radius:0 12px 12px 0;padding:10px 12px;font-size:14px;margin:8px 0}
+.gap{border:1px dashed #E8870E;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#7A4A0A;margin:8px 0}
+.more{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.more a{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:13.5px}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}}
+@media print{body{background:#fff}.toc,.more{display:none}.ch{page-break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>📗 신입 4주 교과서 — 보충 교재</h1>
+<p>앱 교재에 없던 아홉 자리를 우리 자료로 채운 한 권. 장마다 「어디서 왔나」 를 밝힙니다 — 거기 없는 화면 이름 · 숫자는 적지 않았습니다.</p>
+<nav class="toc" aria-label="차례">
+<a href="#c-8step">1 · 영업 8단계</a><a href="#c-sys">6 · 업무 시스템</a><a href="#c-ap">12 · AP 대본</a><a href="#c-simple">17 · 간편추천 V2</a><a href="#c-reg">18 · 고객등록 · 설계요청</a><a href="#c-design">33 · 설계 프로그램</a><a href="#c-10">35 · 월 10만원</a><a href="#c-sign">38 · 전자서명</a><a href="#c-bocare">41 · 보케어 청구</a><a href="#c-600">43 · 600클럽</a>
+</nav></div>
+
+<!-- ── 1 ── -->
+<section class="ch" id="c-8step"><span class="tg">과제 1</span><h2>APEX 영업 8단계 — 한 고객이 지나가는 여덟 걸음</h2>
+<div class="from">어디서 왔나 · 보험 마스터 교재의 「세일즈 7칸」(입구 → 첫 대화 → 돈 먼저 찾기 → … → 제안 → 계약 · 전달 → 소개)을 신입이 하루 일로 따라가게 여덟 걸음으로 폈습니다 — 「계약 · 전달」 을 청약과 증권전달 둘로 나눈 것이 다릅니다. 걸음마다 그 교재로 이어집니다.</div>
+<ol class="steps">
+<li><span><b class="h">입구 — 만날 구실</b><small>DB · 미끼 상품으로 「도움 드릴 일」 하나를 들고 갑니다. → 미끼상품 &amp; 접촉전략</small></span></li>
+<li><span><b class="h">TA — 전화로 약속 하나</b><small>목표는 설명이 아니라 날짜 · 시간 · 장소. 통화는 8단계 · 4분 안팎. → TA 교과서</small></span></li>
+<li><span><b class="h">AP 첫 대화 — 종이 한 장</b><small>설명 대신 같이 그리고, 고객의 걱정을 고객 말로 받아 적습니다. → AP 첫 만남 덱</small></span></li>
+<li><span><b class="h">돈 먼저 찾기 — 보장분석</b><small>증권 · 보장분석으로 지킬 칸 · 빈칸 · 끝나는 칸을 찾습니다. → AP 교과서 · 보장분석</small></span></li>
+<li><span><b class="h">PC 제안 — 세 안, 고르는 건 고객</b><small>「지금 계약은 전부 두세요」 로 시작, 빈칸만 A · B · C안. → PC 교과서</small></span></li>
+<li><span><b class="h">청약 — 판매원칙 · 알릴의무 · 전자서명</b><small>서명 순서를 미리 안내하고, 알릴 것을 먼저 확인합니다. → 이 책 38 · 전자서명</small></span></li>
+<li><span><b class="h">증권전달 — 계약을 굳히는 30분</b><small>증권을 같이 펴고, 보상 안내 카드 한 장. → CS 교과서</small></span></li>
+<li><span><b class="h">소개 · 관리 — 다음 TA 의 출발점</b><small>청구를 먼저 챙기면 「○○님 소개로 연락드렸습니다」 로 바뀝니다. → CS 교과서 · 이 책 41</small></span></li>
+</ol>
+<div class="say">신입 첫 주 연습 — 8단계를 <b>순서대로 말로</b> 설명해 보기(증빙: 엑셀 과제 1 「영업 8단계 설명자료」). 단계마다 「이 걸음의 목표 한 줄」 을 말할 수 있으면 통과.</div>
+<div class="more"><a href="상담자료/미끼상품_접촉전략.html">🎣 미끼상품 &amp; 접촉전략</a><a href="보험아카데미/books/bm/TA.html#p1">📞 TA 교과서</a><a href="상담자료/ap_blank.html">📝 AP 첫 만남 덱</a><a href="보험아카데미/books/bm/PC.html#p1">📑 PC 교과서</a><a href="보험아카데미/books/bm/CS.html#p1">🔄 CS 교과서</a></div>
+</section>
+
+<!-- ── 6 ── -->
+<section class="ch" id="c-sys"><span class="tg">과제 6</span><h2>업무 시스템 첫걸음 — 앱 넷, 어디서 무엇을</h2>
+<div class="from">어디서 왔나 · A+본부자료실 기록(본부 카톡방 운영자료를 옮겨 적은 것) — 「보플로 교육 신청」 · 「세일즈플러스로 교육 신청」 · 「애스크나우 활용법」 · 「간편추천플러스」 · 「전산 매뉴얼(EM용)」 · 「자동차 비교견적」 장.</div>
+<table><thead><tr><th>시스템</th><th>어디서</th><th>신입이 처음 쓰는 일</th></tr></thead><tbody>
+<tr><td><b>보플</b></td><td>휴대폰 앱</td><td>교육 신청 · 간편추천플러스 V2 · 애스크나우 아이콘 · 설계 요청 알림 확인</td></tr>
+<tr><td><b>세일즈플러스</b></td><td>PC 전산</td><td>행사 · DB 신청 · 토요특강 시간표 · 자동차 비교견적 · 간편추천플러스(병력확인) · EM 동행 신청</td></tr>
+<tr><td><b>A+월드</b></td><td>PC 전산</td><td>통계관리(영업일보 · 업적) · 신청/취합 · EM 동행관리 — 주로 관리자 쪽</td></tr>
+<tr><td><b>애스크나우</b></td><td>세일즈플러스 · 보플 안</td><td>언더라이팅 챗봇(AI 챗봇 24시간 · 상담원 연결) — 회사별 조건 비교</td></tr>
+</tbody></table>
+<h3>첫 주 체크</h3>
+<ul><li>보플 · 세일즈플러스 로그인이 되는지 관리자와 같이 확인</li><li>세일즈플러스에서 이번 달 교육 · 토요특강 한 번 찾아 보기</li><li>애스크나우에 질문 하나 던져 보기 — 조건을 붙여서(17 · 간편추천 장)</li><li>관리자와 함께하는 상담은 <b>EM 동행</b>으로 신청(38 · 전자서명 장)</li></ul>
+<div class="gap">기록에 없는 것 — 각 화면의 버튼 위치 · 메뉴 이름이 바뀐 최신판. 화면이 기록과 다르면 관리자 화면을 기준으로 하고, 다른 곳을 알려 주시면 이 장을 고칩니다.</div>
+<div class="more"><a href="#c-simple">🩺 17 · 간편추천 V2</a><a href="#c-reg">🗂 18 · 고객등록 · 설계요청</a></div>
+</section>
+
+<!-- ── 12 ── -->
+<section class="ch" id="c-ap"><span class="tg">과제 12</span><h2>AP 첫 미팅 대본 — 종이 한 장 상담</h2>
+<div class="from">어디서 왔나 · 보장분석 상담자료(9 · 14 · 15 · 16 · 17 · 18 · 19장)를 이야기 순서로 다시 엮고, 백지 위에 선을 그어 가며 묻는 대본으로 만들었습니다. 그림 · 대본 · 거절 응대가 한 덱에 있습니다.</div>
+<ol class="steps">
+<li><span><b class="h">종이 한 장</b><small>「오늘은 상품 얘기보다, 고객님 이야기를 같이 그려 볼게요」</small></span></li>
+<li><span><b class="h">인생 한 줄</b><small>지금 · 일을 멈추는 날 · 100세 — 나이는 고객이 말하게</small></span></li>
+<li><span><b class="h">일하는 동안 · 그 뒤의 긴 시간</b><small>은퇴 뒤 한 달 얼마면 편한지 고객이 말하게</small></span></li>
+<li><span><b class="h">선이 끊기면 — 걱정 꺼내기</b><small>「주변에 크게 아프셨던 분 계세요?」 → 고객 말 그대로 받아 적기</small></span></li>
+<li><span><b class="h">치료 과정</b><small>검진 → 확진(조직검사) → 수술 → 항암 · 방사선 → 경과 관찰 → 일상, 재발이면 다시 · 급여 vs 비급여</small></span></li>
+<li><span><b class="h">보이지 않는 아픔</b><small>멈춘 월급 · 가족의 시간 · 「또 아프면」 하는 마음 · 일터 복귀 — 진단비 = 고정지출 × 12~24개월</small></span></li>
+<li><span><b class="h">기준점 세 선</b><small>① 더 안 오르게 ② 암 · 뇌 · 심 기준점 ③ 그래서 절감</small></span></li>
+<li><span><b class="h">헬스케어 — 진료예약 우선대행</b><small>「어느 병원, 누구에게」 가 제일 막막할 때 전화 한 통</small></span></li>
+<li><span><b class="h">다음 약속</b><small>보장분석 동의 + 날짜 — AP 의 목표는 계약이 아니라 이 둘</small></span></li>
+</ol>
+<div class="more"><a href="상담자료/ap_blank.html">📝 AP 첫 만남 — 종이 한 장 상담 (그림 · 대본)</a><a href="상담자료/메인 상담자료.html">📋 보장분석 상담자료 원본</a></div>
+</section>
+
+<!-- ── 17 ── -->
+<section class="ch" id="c-simple"><span class="tg">과제 17</span><h2>간편추천플러스 V2 — 병력 확인부터 추천 리포트까지</h2>
+<div class="from">어디서 왔나 · A+본부자료실 기록 「간편추천플러스 — 한눈에 보기」(본부 강의용 PPT 를 옮겨 적은 장) · 「애스크나우 활용법」. 원본 PPT(42MB)는 본부 카톡방에서 받습니다.</div>
+<h3>들어가는 곳</h3>
+<ul><li>보플 앱 홈 → <b>간편추천플러스 V2</b></li><li>세일즈플러스 메인 아이콘 → <b>간편추천플러스 (병력확인)</b></li></ul>
+<h3>순서</h3>
+<ol class="steps"><li><span><b class="h">고객에게 링크 발송</b></span></li><li><span><b class="h">고객 본인인증 1회</b></span></li><li><span><b class="h">고객 본인인증 2회</b><small>이미 등록된 고객은 인증 1회로 끝</small></span></li><li><span><b class="h">보험 추천 리포트 보기</b></span></li></ol>
+<h3>리포트 볼 때</h3>
+<ul><li><b>병원 기록은 PC 에서만</b> 보입니다(간편추천플러스 PC 접속).</li><li>고객 이름이 <b>검정색</b> = 고객이 아직 「맞춤형 보험상품 추천 결과 확인」 링크에 안 들어온 것 — 인증 전엔 못 봅니다.</li><li>고객 이름이 <b>파랑색</b> = 정상 등록 완료.</li></ul>
+<h3>같이 쓰는 도구 — 애스크나우(언더라이팅 챗봇)</h3>
+<ul><li>조건을 붙여 물으면 표로 답합니다 — 예: 「5년납, 7년납 단기납 종신보험 10년시점 환급률을 알려줘」</li><li>답의 <b>비교 기준</b>(나이 · 성별 · 가입형)이 먼저 적힙니다. 기준이 다르면 다시 묻기.</li><li>일반심사형 / 간편심사형이 따로 나옵니다 — 어느 쪽인지 꼭 확인.</li></ul>
+<div class="warn">챗봇 답은 특정 조건 기준입니다. 고객 앞에 내기 전에 그 보험사 설계로 다시 확인합니다. 간편심사도 <b>알릴 의무</b>는 그대로 — 고객이 기억 못 하는 병력이 리포트에 나오면 그 자리에서 같이 확인합니다.</div>
+<div class="say">「혹시 병원 다니신 기록을 제가 고객님 동의 받고 한 번에 볼 수 있는데요, 휴대폰으로 인증 두 번만 해 주시면 돼요. 기억 안 나시는 것까지 나와서 나중에 문제가 안 생겨요. 해 보실까요?」</div>
+<div class="more"><a href="보험아카데미/books/bm/BM5.html#p7">📕 보험 마스터 5권 — 알릴 의무</a><a target="_top" href="index.html?go=ref_underwrite">🩺 앱 — 인수 심사</a></div>
+</section>
+
+<!-- ── 18 ── -->
+<section class="ch" id="c-reg"><span class="tg">과제 18</span><h2>고객등록 · 설계요청 — 동의 → 등록 → 요청</h2>
+<div class="from">어디서 왔나 · A+본부자료실 기록 「A+ 자동차 비교견적 — 강의용 전체 가이드」 의 순서와 그 장의 규칙 「원수사 설계 요청 시에도 해당 보험사 가입설계 동의 및 고객등록 必」. 장기보험도 이 줄기(동의 → 등록 → 요청)는 같습니다 — 요청 화면은 관리자와 한 번 같이 확인합니다.</div>
+<ol class="steps">
+<li><span><b class="h">가입설계 동의서 받기 — 대상자 모두</b><small>계약자 · 피보험자, 자동차면 운전할 사람까지 전부</small></span></li>
+<li><span><b class="h">고객 등록 (A+)</b><small>주민등록번호 같은 개인정보는 받아 적지 않고, 고객이 화면에 직접 입력하게 돕습니다</small></span></li>
+<li><span><b class="h">설계 요청</b><small>원하는 회사를 골라 원수사 설계 요청</small></span></li>
+<li><span><b class="h">보플 알림 확인</b></span></li>
+<li><span><b class="h">보험사 로그인 → 설계 조회 → 청약</b><small>모바일 또는 종이 청약</small></span></li>
+</ol>
+<h3>가설 vs 진설</h3>
+<table><tbody><tr><th>가설</th><td>비교용으로 먼저 뽑아 본 설계(자동차는 KB손보 비교견적)</td></tr><tr><th>진설</th><td>특정 원수사를 지정해 요청한 설계 — 비교 때와 <b>보험료가 다를 수 있습니다</b></td></tr></tbody></table>
+<div class="warn">동의서를 대상자 한 명이라도 빠뜨리면 설계가 안 나옵니다. 첫 설계 요청은 관리자와 나란히 앉아서.</div>
+<div class="more"><a href="#c-sys">🖥 6 · 업무 시스템</a><a href="#c-design">🧮 33 · 설계 프로그램</a></div>
+</section>
+
+<!-- ── 33 ── -->
+<section class="ch" id="c-design"><span class="tg">과제 33</span><h2>설계 프로그램 — 한 고객을 세 안으로</h2>
+<div class="from">어디서 왔나 · 설계 화면은 보험사마다 다릅니다(18 · 고객등록 장의 5번 — 보험사 로그인 후 설계 조회). 여기는 <b>무엇을 넣고 무엇을 확인하나</b>를 PC 교과서(케이스 1 · 세 가지 안 · 구멍 넷)에서 가져왔습니다.</div>
+<h3>넣기 전에 정하는 것</h3>
+<ul><li><b>앵커</b> — 고객이 말한 한 달 금액(「말씀하신 한 달 20만원 안에서」)</li><li><b>지킬 칸</b> — 지금 계약은 전부 두고, 빈칸만 새로</li><li><b>새 칸의 틀</b> — 100세 만기 · 비갱신 · 납입 기간</li></ul>
+<h3>세 안으로 뽑기</h3>
+<table><thead><tr><th>안</th><th>무엇을</th></tr></thead><tbody>
+<tr><td class="n">A 최소 보완</td><td>구멍만 막기 — 넓은 뇌 · 심장, 질병후유장해, 1-5종 수술비, 일상생활배상책임</td></tr>
+<tr><td class="n">B 권장</td><td>A + 암 치료비 · 암 진단비 늘리기 · 유사암 · 수술비 · 상해후유장해 · 납입면제</td></tr>
+<tr><td class="n">C 충실</td><td>B + 재발암 · 항암약물 · N대 수술비 · 간병인 일당 · 1인실 — 「소득이 오를 때의 목표 그림」</td></tr>
+</tbody></table>
+<h3>뽑고 나서 확인 다섯</h3>
+<ol><li>갱신형이 섞였나 — 섞였으면 왜인지 말할 수 있나</li><li>뇌 · 심장 범위가 넓은가(뇌혈관 · 허혈성심장)</li><li>만기 100세 · 납입 기간</li><li>앵커 금액 안인가</li><li>설계서 이름 · 회사 · 날짜를 표지에 — 숫자 없는 제목 대신 고객 금액 한 줄</li></ol>
+<div class="warn">비교는 애스크나우로 조건을 붙여 묻고(17 장), 고객 앞에 내는 숫자는 그 보험사 설계서 숫자만. 보험료 · 보장은 심사 결과에 따릅니다.</div>
+<div class="more"><a href="보험아카데미/books/bm/PC.html#p18">📑 PC 교과서 — 세 가지 안</a><a href="보험아카데미/books/bm/PC.html#p6">📑 PC 교과서 — 앵커</a><a target="_top" href="index.html?go=ref_jeonsan">🖥 앱 — 전산</a></div>
+</section>
+
+<!-- ── 35 ── -->
+<section class="ch" id="c-10"><span class="tg">과제 35</span><h2>월 10만원 예산 설계 — 금액은 줄여도 범위는 줄이지 않는다</h2>
+<div class="from">어디서 왔나 · PC 교과서 케이스 1(가상의 고객 홍길동님)의 <b>A안 「최소 보완」 월 +11만원</b>(CRM 케이스 예시 보험료)과 같은 교재의 규칙 「예산이 줄면 — 금액은 줄여도 범위는 줄이지 않는다」. 10만원 안의 보험료는 여기서 지어 적지 않습니다 — 설계 프로그램으로 뽑아 확인하는 것이 이 과제입니다.</div>
+<h3>연습 — 고객이 「한 달 10만원까지요」 라고 했다면</h3>
+<table><thead><tr><th>A안 담보 (+11만 예시)</th><th>10만원에 맞출 때</th></tr></thead><tbody>
+<tr><td>뇌혈관 · 허혈성심장 각 2,000만</td><td>각 1,000만으로 — <b>범위(뇌혈관 · 허혈성심장)는 그대로</b></td></tr>
+<tr><td>1-5종 수술비</td><td>5종 500만 → 300만</td></tr>
+<tr><td>질병후유장해 5,000만</td><td>3,000만</td></tr>
+<tr><td>일상생활배상책임 1억</td><td>그대로</td></tr>
+</tbody></table>
+<ol class="steps"><li><span><b class="h">위 순서로 하나씩 줄이며 설계 프로그램에서 다시 뽑기</b><small>10만원 안에 들어오는 첫 지점에서 멈춤</small></span></li><li><span><b class="h">빼지 않기</b><small>담보가 없으면 0원 — 금액이 작아도 지급 사유는 살아 있어요. 나중에 늘리기가 새로 드는 것보다 쉬워요</small></span></li><li><span><b class="h">증빙</b><small>줄이기 전 · 후 설계서 두 장 + 「무엇을 왜 줄였나」 한 줄</small></span></li></ol>
+<div class="say">「말씀하신 10만원 안에서 뽑아 왔어요. 금액은 조금 낮췄지만, 뇌경색 · 협심증까지 받는 범위는 그대로 뒀어요. 나중에 여유가 생기시면 금액만 올리면 돼요.」</div>
+<div class="warn">빼면 안 되는 것 — 후유장해 담보 자체 · 뇌 · 심장의 넓은 범위(「뇌혈관 → 뇌졸중」 으로 좁히면 흔한 경우가 0원). 보험료는 회사 · 상품 · 심사 결과에 따라 다릅니다.</div>
+<div class="more"><a href="보험아카데미/books/bm/PC.html#p18">📑 PC — 세 가지 안</a><a href="보험아카데미/books/bm/PC.html#p20">📑 PC — 예산이 줄면</a></div>
+</section>
+
+<!-- ── 38 ── -->
+<section class="ch" id="c-sign"><span class="tg">과제 38</span><h2>전자서명 — 서명 전날 안내, 당일 네 걸음</h2>
+<div class="from">어디서 왔나 · 앱의 고객 문자 묶음 「서명 순서 안내 — 인증번호 하나 · 개인정보는 직접 입력」 · 「알릴 의무 — 고객님을 지켜 드리는 절차로」(apex-stage.js) · A+본부자료실 기록 「EM 동행 프로세스」. 보험사마다 서명 화면은 다르니 첫 서명은 EM 동행으로.</div>
+<h3>당일 네 걸음</h3>
+<ol class="steps"><li><span><b class="h">휴대폰 인증번호로 본인 확인</b></span></li><li><span><b class="h">계약 내용을 처음부터 같이 다시 확인</b><small>상품설명서 · 보장 · 보험료 · 만기</small></span></li><li><span><b class="h">알릴 내용 확인</b><small>최근 병원 · 약 · 직업 · 운전 — 문항을 고객이 직접 읽고 답하게</small></span></li><li><span><b class="h">전자서명</b></span></li></ol>
+<h3>전날 보내는 안내 (앱 문자 묶음 그대로)</h3>
+<div class="box" style="white-space:pre-line;font-size:14px">[내일 서명 순서 안내]
+① 휴대폰으로 받으신 인증번호로 본인 확인
+② 계약 내용을 처음부터 함께 다시 확인
+③ 건강 상태 등 알리실 내용 확인
+④ 전자서명
+📱 준비하실 것 : 인증번호를 받으실 휴대폰 하나면 됩니다
+🔒 주민등록번호 같은 개인정보는 제가 따로 받아 적지 않습니다 — 고객님이 화면에 직접 입력하셔서 개인정보를 안전하게 보호받으실 수 있도록 도와드리겠습니다</div>
+<h3>첫 서명은 EM 동행으로</h3>
+<ul><li>신청 — TFA 본인이 세일즈플러스에서(EM 성함 검색해 선택) 또는 EM 이 A+월드에서 · 해당 주까지</li><li>[EM동행정보]에 고객명 · 동행유형 · 요청사항 적기</li><li>결과 — EM 이 입력, 사업단장 승인</li></ul>
+<div class="warn">판매원칙 여섯 · 알릴 의무 · 청약철회 안내를 서명 <b>전에</b>. 보험료 · 보장은 심사 결과에 따릅니다.</div>
+<div class="more"><a href="보험아카데미/books/bm/PC.html#p25">📑 PC — 청약하는 날</a><a href="보험아카데미/books/bm/BM5.html#p6">📕 마스터 5권 — 알릴 의무</a><a href="talkbook.html#cs">📖 화법 한 권 — CS 청약</a></div>
+</section>
+
+<!-- ── 41 ── -->
+<section class="ch" id="c-bocare"><span class="tg">과제 41</span><h2>보케어로 청구 돕기 — 그리고 사인하면 안 되는 서류 셋</h2>
+<div class="from">어디서 왔나 · 보케어 앱스토어 설명(개발 (주)에프피하우스 — 「웹매거진과 고객 관리 시스템(CRM)」, 「보험금 청구, 간단 보험설계, 변액보험 관리를 한 번에」, 1.0.3판 쪽지 「가상팩스번호가 필요한 보험사 청구」) · 본부 업무구분의 「청구자료 스캔 · 보케어 청구 및 처리 절차」 · 보험 마스터 5권 「청구할 때 뭐 조심해요?」. 사장님 말씀대로 「회사별 청구 차이」 대신 이 장으로 바꿨습니다.</div>
+<h3>보케어가 하는 일</h3>
+<ul><li>설계사용 고객관리 앱 — 고객 등록 · 상품 관리 · 영업관리 + <b>보험금 청구</b></li><li>보험사마다 다른 청구 창구(가상팩스번호가 필요한 회사 포함)를 한 앱에서</li></ul>
+<h3>청구 한 건의 흐름</h3>
+<ol class="steps"><li><span><b class="h">고객에게 「무슨 일로 병원 가셨어요?」</b><small>사고 · 진단 · 수술 · 입원 날짜</small></span></li><li><span><b class="h">서류 받기</b><small>청구서 · 진단서 등 — 사진이 흐리면 다시</small></span></li><li><span><b class="h">보케어로 청구</b><small>본부 업무구분에 「청구자료 스캔 · 보케어 청구 및 처리」 담당이 있습니다 — 처음엔 담당과 같이</small></span></li><li><span><b class="h">진행 확인 · 고객에게 한 줄</b><small>「접수됐어요, 결과 나오면 바로 알려 드릴게요」</small></span></li></ol>
+<h3>사인 전에 제목부터 — 바로 사인하면 안 되는 셋</h3>
+<table><thead><tr><th>서류</th><th>어떻게</th></tr></thead><tbody>
+<tr><td>면책동의서</td><td>서명하지 않기 — 사유를 서면으로 달라고</td></tr>
+<tr><td>부제소합의서</td><td>금액 · 내용 확인 전엔 서명하지 않기</td></tr>
+<tr><td>의료자문동의서</td><td>바로 동의하지 말고 — 왜 필요한지 공문 → 주치의 소견서 → 그래도 안 되면 제3의료기관 동시 감정</td></tr>
+</tbody></table>
+<div class="say">「딱 세 가지만요. 면책동의서 · 부제소합의서 · 의료자문동의서는 바로 사인하지 마시고, 백지 서류는 절대 안 돼요. 이상하면 사인 전에 저한테 먼저 전화 주실래요?」</div>
+<div class="gap">우리 자료에 없는 것 — 보케어 안의 버튼 · 메뉴 이름(앱스토어 설명에 화면 순서가 없습니다). 보케어 화면을 캡처해 주시면 위 3번을 화면 순서로 바꿉니다.</div>
+<div class="more"><a href="보험아카데미/books/bm/BM5.html#p29">📕 마스터 5권 — 청구 화법</a><a href="보험아카데미/books/bm/BM5.html#p23">📕 마스터 5권 — 사인하면 안 되는 서류</a></div>
+</section>
+
+<!-- ── 43 ── -->
+<section class="ch" id="c-600"><span class="tg">과제 43</span><h2>활동 기록 · 600클럽 — 기록이 곧 점수</h2>
+<div class="from">어디서 왔나 · 앱 홈 「🏆 고객관리 [600클럽]」 이 세는 그대로(온탑 600클럽 포스터의 점수 · 홈의 셈 home-v2.js). 이 표와 홈의 표가 다르면 점검이 빨간불을 켭니다.</div>
+<table id="c6pt"><thead><tr><th>활동</th><th>점수</th><th>앱이 세는 기록</th></tr></thead><tbody>
+<tr><td>📞 통화</td><td class="n" data-c6="ta">1P</td><td>배정 고객 통화</td></tr>
+<tr><td>🤝 만남</td><td class="n" data-c6="meet">3P</td><td>오늘 약속 카드를 챙긴 수</td></tr>
+<tr><td>✍️ 계약</td><td class="n" data-c6="con">5P</td><td>계약일이 오늘</td></tr>
+<tr><td>📄 증권전달</td><td class="n" data-c6="pol">3P</td><td>증권 전달일이 오늘</td></tr>
+<tr><td>📣 SNS</td><td class="n" data-c6="sns">5P</td><td>체크판 SNS ✓</td></tr>
+</tbody></table>
+<h3>목표</h3>
+<ul><li>한 달 <b>600P</b> ÷ 20영업일 = 하루 <b>30P</b> (지점장 800P · 하루 40P)</li><li>홈에서 「고객관리 [600클럽]」 을 펴면 오늘 남은 점수를 무엇으로 채울지 권해 줍니다 — SNS → 남은 약속 → 나머지는 통화</li></ul>
+<h3>신입이 지킬 것 — 기록이 곧 점수</h3>
+<ul><li>통화 · 약속 · 계약일 · 증권 전달일을 <b>그날</b> 앱에 남기기 — 안 남기면 0P 입니다</li><li>포스터의 나머지(초회 · 동행 · 소개 · 면담 · 채용)는 앱이 아직 세지 않습니다 — 점수는 포스터 원본으로</li><li>주간 체크인(W1~W4)에 이번 주 600클럽 점수를 같이 적기</li></ul>
+<div class="gap">300클럽 기준은 우리 자료에 없어 적지 않았습니다 — 엑셀 과제 43 의 「300클럽」 은 기준을 받으면 이 장에 더합니다.</div>
+<div class="more"><a target="_top" href="index.html?go=home">🏠 앱 홈 — 고객관리 [600클럽]</a><a href="보험아카데미/books/bm/CS.html#p1">🔄 CS 교과서</a></div>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 누구나 판 (B안 고객 중심형)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   목각 — 설계사 누구나 쓰는 판 · B안(고객 중심형) · 2026-12-11
+   아이디어: docs/누구나_메뉴_아이디어.html  (사장님 고르신 것: B)
+   ★ 앱이 아닙니다. 본체를 어떻게 바꿀지 보여 주는 그림입니다.
+   ★ 「📋 옮김표」 가 지금 메뉴 99칸이 새 판 어디로 가는지 하나도 빠짐없이 셉니다.
+     표는 이 파일 아래 TABS(지금 앱 그대로 뽑은 것) · PLACE(새 자리) 두 개입니다.
+   ★ 이름은 전부 견본(홍길동 …)입니다. 숫자도 견본이라 화면에 「견본」 이라 적습니다.
+   ══════════════════════════════════════════════════════════════ */
+:root{color-scheme:light;
+  --ink:#191F28;--sub:#8B95A1;--sub2:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;
+  --point:#3182F6;--point-l:#E8F3FF;--pos:#059669;--pos-l:#ECFDF5;
+  --warn:#D97706;--warn-l:#FFF7ED;--neg:#DC2626;--neg-l:#FEF2F2;--pur:#7C3AED;--pur-l:#F5F3FF;
+  --font:'Pretendard','Malgun Gothic',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:#fff;color:var(--ink)}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.head{padding:30px 34px 4px}
+.head h1{font-size:25px;font-weight:800;letter-spacing:-.025em}
+.head p{margin-top:8px;font-size:14px;color:var(--sub2);line-height:1.6}
+.pickbar{display:flex;flex-wrap:wrap;gap:7px;padding:16px 34px 0;max-width:1100px}
+.pickbar button{height:34px;padding:0 14px;border-radius:11px;background:#F2F4F6;font-size:13px;font-weight:700;color:var(--sub2)}
+.pickbar button.on{background:var(--ink);color:#fff}
+.stage{padding:24px 34px 60px;display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.side{flex:1;min-width:300px;max-width:540px}
+.side .box{background:#F7F9FA;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.side .box h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.side .box p,.side .box li{margin-top:7px;font-size:13.5px;color:var(--sub2);line-height:1.65;font-weight:500}
+.side .box ul{padding-left:18px}
+.side .box b{color:var(--ink)}
+/* 폰 */
+.phone{position:relative;width:410px;flex:0 0 410px;height:864px;background:#0B0D10;border-radius:46px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+.scr{width:390px;height:844px;border-radius:38px;overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:700}
+.body{flex:1;overflow:auto;padding:0 18px 18px}
+.body::-webkit-scrollbar{width:0}
+.tabs{flex:0 0 74px;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:14px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#B0B8C1}
+.tabs button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.55}
+.tabs button.on{color:var(--ink)}
+.tabs button.on i{filter:none;opacity:1}
+/* 조각 */
+.tt{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:6px 2px 12px}
+.ts{font-size:13px;color:var(--sub);font-weight:600;margin:4px 2px 0}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:10px}
+.card h4{font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between}
+.card h4 small{font-size:12px;color:var(--sub);font-weight:600}
+.row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid #F2F4F6;cursor:pointer;width:100%;text-align:left}
+.row:first-of-type{border-top:0}
+.row .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#F2F4F6;display:flex;align-items:center;justify-content:center;font-size:19px}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.02em}
+.row .tx span{display:block;font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .go{color:#C4CAD0;font-size:18px}
+.row .tx b .chip,.row .tx b .was{display:inline-flex;margin-top:0;width:auto}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:700;background:var(--point-l);color:var(--point);white-space:nowrap}
+.chip.g{background:var(--pos-l);color:var(--pos)}.chip.w{background:var(--warn-l);color:var(--warn)}.chip.n{background:var(--neg-l);color:var(--neg)}.chip.p{background:var(--pur-l);color:var(--pur)}.chip.m{background:#F2F4F6;color:var(--sub2)}
+.new{display:inline-block;font-size:10.5px;font-weight:800;color:var(--pur);background:var(--pur-l);border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.was{font-size:11px;color:#B0B8C1}
+/* 단계 띠 */
+.pipe{display:flex;gap:5px}
+.pipe button{flex:1;background:#F7F9FA;border-radius:12px;padding:9px 0 8px;text-align:center}
+.pipe button b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.pipe button span{font-size:11px;color:var(--sub2);font-weight:700}
+.steps{display:flex;align-items:center;margin:4px 0 2px}
+.steps button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#B0B8C1;position:relative}
+.steps button i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#F2F4F6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#B0B8C1;z-index:1}
+.steps button.done i{background:var(--point-l);color:var(--point)}
+.steps button.done{color:var(--sub2)}
+.steps button.cur i{background:var(--point);color:#fff;box-shadow:0 0 0 4px var(--point-l)}
+.steps button.cur{color:var(--ink)}
+.steps button.peek i{outline:2px dashed var(--ink);outline-offset:2px}
+.steps button+button::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:2px;background:#E5E8EB}
+.steps button.done+button::before,.steps button.done+button.cur::before{background:var(--point-l)}
+.next{background:var(--point);color:#fff;border-radius:18px;padding:16px;margin-bottom:10px;cursor:pointer;display:block;width:100%;text-align:left}
+.next small{font-size:12px;font-weight:700;opacity:.8}
+.next b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
+.next span{display:block;font-size:12.5px;opacity:.85;margin-top:4px}
+.qa{display:flex;gap:8px}
+.qa button{flex:1;background:#fff;border-radius:14px;padding:11px 0;font-size:12px;font-weight:700;color:var(--sub2);display:flex;flex-direction:column;align-items:center;gap:3px}
+.qa button i{font-style:normal;font-size:19px}
+.tl{font-size:12.5px;color:var(--sub2);line-height:1.9}
+.tl b{color:var(--ink);font-weight:700;display:inline-block;width:48px}
+.search{background:#fff;border-radius:14px;height:44px;display:flex;align-items:center;padding:0 14px;color:#B0B8C1;font-size:14px;font-weight:600;margin-bottom:10px}
+.fil{display:flex;gap:6px;overflow:auto;margin-bottom:10px;padding-bottom:2px}
+.fil::-webkit-scrollbar{height:0}
+.fil button{height:32px;padding:0 12px;border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;color:var(--sub2);white-space:nowrap}
+.fil button.on{background:var(--ink);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;background:var(--point);color:#fff;font-size:15px;font-weight:800;width:100%}
+.btn.l{background:var(--point-l);color:var(--point)}
+.btn.g{background:#F2F4F6;color:var(--sub2)}
+.ask{position:sticky;bottom:0;background:#fff;border-radius:16px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#B0B8C1;font-size:13.5px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.08);margin-top:8px}
+.tg{width:44px;height:26px;border-radius:13px;background:#E5E8EB;position:relative;flex:0 0 44px;transition:.15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tg.on{background:var(--point)}.tg.on::after{left:21px}
+.lv{display:flex;align-items:center;gap:10px;padding:9px 0}
+.lv b{width:44px;font-size:12.5px;font-weight:800}
+.lv .bar{flex:1;height:8px;border-radius:4px;background:#F2F4F6;overflow:hidden}
+.lv .bar i{display:block;height:100%;background:var(--point);border-radius:4px}
+.lv span{font-size:12px;color:var(--sub);width:46px;text-align:right}
+/* 시트 · 토스트 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 18px 30px}
+.sheet h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.sheet p{font-size:13px;color:var(--sub2);margin:6px 0 10px;line-height:1.55}
+.toast{position:absolute;left:16px;right:16px;top:50px;pointer-events:none;background:#191F28;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.5;z-index:6}
+/* PC */
+.pc{width:1240px;max-width:100%;height:760px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:200px 360px 1fr;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.12);border:1px solid var(--line)}
+.rail{background:#fff;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:3px}
+.rail .logo{font-size:17px;font-weight:900;padding:0 10px 16px;letter-spacing:-.02em}
+.rail button{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:11px;font-size:14px;font-weight:700;color:var(--sub2);text-align:left}
+.rail button.on{background:#F2F4F6;color:var(--ink)}
+.rail .sep{font-size:11.5px;color:#B0B8C1;font-weight:700;padding:16px 12px 6px}
+.pane{overflow:auto;padding:18px}
+.pane+.pane{border-left:1px solid var(--line)}
+/* 옮김표 */
+.map{width:100%;max-width:1100px}
+.map table{width:100%;border-collapse:collapse;font-size:13px}
+.map th,.map td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.map th{color:var(--sub);font-weight:700;font-size:12px;background:#F7F9FA;position:sticky;top:0}
+.map .sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.map .sum div{background:#F7F9FA;border-radius:14px;padding:12px 16px;font-size:13px;color:var(--sub2);font-weight:600}
+.map .sum b{display:block;font-size:22px;color:var(--ink)}
+.map .bad{color:var(--neg);font-weight:800}
+</style></head>
+<body>
+<div class="head">
+  <h1>APEX 목각 · 누구나 판 — B안 고객 중심형</h1>
+  <p>메뉴 99칸 → 아래 탭 다섯. 도구는 <b>고객 한 장 안에서 그 고객의 단계</b>에 맞춰 뜹니다. 누르면 움직입니다(그림이라 실제로 저장은 안 됩니다).<br>
+  이름·숫자는 전부 견본입니다. 아이디어 보드: <code>docs/누구나_메뉴_아이디어.html</code></p>
+</div>
+<div class="pickbar" id="pick"></div>
+<div class="stage" id="stage"></div>
+
+<script>
+/* ── 지금 앱 메뉴 그대로 (app/index.html var TABS 의 보이는 칸 · 2026-12-11 main 475845f) ── */
+var TABS=[["보험전략실","mikki","🎣","미끼 레이더"],["하루 시작","home","🏠","홈"],["하루 시작","med_disclosure","🩺","알릴의무/보험금찾아줌"],["하루 시작","airep","🧭","TFA 업무관리"],["하루 시작","myperf","✍️","내 업적 입력"],["하루 시작","mytodo","📋","내 할 일"],["하루 시작","assistant","🤖","오늘의 AI 비서"],["하루 시작","voiceasst","🎙️","음성 비서"],["내 고객","clients","👥","고객"],["내 고객","keep4","📆","4년 유지관리"],["내 고객","rjnews","📰","거절 고객 소식"],["내 고객","fact_find","📝","상담카드·팩트파인딩"],["증권 분석","frmake","🔀","보장분석 전&후 만들기"],["증권 분석","compare","📊","제안서 비교"],["증권 분석","interpret","🧠","보험 해석"],["상담 도구","insight","🧭","상품전략기"],["상담 도구","cs_assist","💬","AI 상담 어시스턴트"],["상담 도구","cs_needs","⚡","니즈 시뮬레이터"],["상담 도구","ins_asst","🩺","보험 비서"],["상담 도구","cs_gso","🤖","금소법 AI"],["상담 도구","sangdam","📋","보장분석 상담자료"],["상담 도구","kijun","📏","보험의 기준 · 셀프 점검"],["상담 도구","utphoto","📸","비대면 상담사진·멘트"],["상담 도구","fp_deck","📊","재무&보장 상담자료"],["상담 도구","dz_guide","🩺","질병 보험가이드"],["상담 도구","ta_script","☎️","TA 스크립트"],["상담 도구","saybook","💬","보낼 말 모음"],["상담 도구","silson5","📞","30초 TA · 무사고 할인"],["상담 도구","finance","📊","재무설계 계산기"],["상담 도구","calc","🧮","실무 계산기"],["성장","edu","🌱","성장 로드맵"],["성장","manual","📘","APEX 사용가이드"],["성장","apexmaster","🎓","APEX 마스터 과정"],["성장","rej_gym","🥊","거절 근육 훈련"],["성장","bohum","📕","보험 마스터 아카데미"],["성장","academy","📈","90일 아카데미"],["성장","ta_train","🎓","신입 TA 교육"],["성장","ta_say","🎙","TA 전체 대본"],["성장","jiin_grow","🌱","지인 8주 성장 프로그램"],["성장","talkbook","📖","화법 한 권"],["성장","fp_talk","🗣️","재무설계 실전화법서"],["성장","mycoach","🌱","내 코칭"],["성장","bcd_lec","🎤","B·C·D 영업 강의"],["성장","emcenter","🎓","EM 전용 운영센터"],["성장","educal","📅","APEX 교육 캘린더"],["성장","academy_notion","📓","APEX ACADEMY | 노션"],["투자·경제","inv_stock","📈","주식관리"],["투자·경제","inv_fund","💠","펀드관리"],["투자·경제","inv_perf","📐","성과·자산배분"],["투자·경제","inv_econ","🌡️","경제동향 실시간"],["계약·청구","pdel","📮","증권 전달"],["계약·청구","contracts","📜","계약관리 판단"],["계약·청구","endorse","✍️","배서 안내서"],["계약·청구","claims","🧾","청구·사후관리"],["계약·청구","med_silbi","🧮","AI 실비계산기"],["계약·청구","med_checkup","🩺","AI 건강검진"],["계약·청구","car_fault","🚗","자동차사고 과실·보상"],["자료 조회","ref_jeonsan","🏢","보험사 전산"],["자료 조회","ref_kcd","📕","질병코드·특약"],["자료 조회","ref_surgery","🔪","수술명 검색"],["자료 조회","ref_hira","🔗","건강보험심사평가원"],["법인 컨설팅","biz_diag","🧭","사업자 진단"],["법인 컨설팅","biz_fund","🏦","정책자금"],["법인 컨설팅","biz_tax","🧾","세금컨설팅"],["법인 컨설팅","biz_ins","☂️","보험 솔루션"],["법인 컨설팅","biz_retire","🪙","퇴직금 관리"],["법인 컨설팅","biz_staff","👥","직원관리"],["콘텐츠 제작","content","✍️","콘텐츠 제작"],["콘텐츠 제작","news_live","🌐","고객에게 전할 뉴스"],["콘텐츠 제작","biz_news","📰","정책·상품 뉴스"],["콘텐츠 제작","blog","📝","블로그"],["콘텐츠 제작","threads","🧵","Threads"],["콘텐츠 제작","insta","📸","인스타그램"],["콘텐츠 제작","video","🎬","유튜브&릴스"],["콘텐츠 제작","calendar","🗓️","콘텐츠 캘린더"],["콘텐츠 제작","simui","🛡️","외부글 심의필터"],["광고·유입","mkt_meta","📣","메타 광고 가이드"],["광고·유입","mkt_volume","📊","키워드 검색량"],["광고·유입","mkt_combine","🔑","키워드 조합기"],["광고·유입","mkt_landing","🎯","리드 랜딩페이지"],["광고·유입","mkt_card","💼","디지털 명함"],["광고·유입","ext_reply","✳️","소상공인 AI 답글"],["광고·유입","ext_thread","📤","스레드 반자동발행"],["광고·유입","ext_naver","📈","네이버 광고 대량등록기"],["조직 관리","crm","🗂️","팀·DB 관리"],["조직 관리","recruit","📩","채용 대기열"],["조직 관리","org","🏢","조직도"],["조직 관리","attend","🗓️","출근 현황"],["조직 관리","audit","🛡️","감사로그"],["조직 관리","banner3w","🏆","3W 축하 배너"],["조직 관리","report","📊","대표 브리핑"],["시스템","me","🙋","나 — 알람 · 내 숫자"],["시스템","notice","📢","공지사항"],["시스템","settings","⚙️","설정"],["시스템","pricing","💳","요금제·구독"],["시스템","terms","📜","약관·개인정보"],["시스템","ready","🚦","출발 점검"],["시스템","health","🩺","시스템 점검"],["시스템","mycal","📅","내 캘린더"]];
+
+/* ── 단계 — 「이 고객이 지금 몇 단계인가」 를 아는 곳은 여기 하나 (CLAUDE.md 5번) ── */
+var STAGES=[
+ {k:'find',   n:'찾기', ic:'🔎', next:'첫 연락 하기',          why:'명단에 들어왔지만 아직 연락 전',     tools:['rjnews','@refer','crm','content']},
+ {k:'contact',n:'연락', ic:'📞', next:'약속 잡기',             why:'통화·문자로 만날 날을 정하는 중',   tools:['ta_script','silson5','saybook','mycal']},
+ {k:'prep',   n:'준비', ic:'🗂', next:'보장분석 전&후 만들기', why:'증권·병력을 받아 상담을 준비',     tools:['fact_find','med_disclosure','frmake','insight']},
+ {k:'consult',n:'상담', ic:'🤝', next:'상담자료 띄우기',       why:'고객 앞에서 보여 주고 고르는 중',   tools:['sangdam','fp_deck','finance','compare','kijun','cs_gso']},
+ {k:'contract',n:'계약',ic:'✍️', next:'증권 전달하기',         why:'청약을 마치고 증권이 나오는 중',   tools:['contracts','pdel','endorse']},
+ {k:'manage', n:'관리', ic:'🛡', next:'이번 달 터치',           why:'계약 뒤 4년을 함께 가는 중',        tools:['keep4','claims','med_silbi','med_disclosure','@refer']}
+];
+/* 새로 생기는 것(지금 앱에 없는 칸) — 지어낸 기능이 아니라 「만들 것」 이라고 표시합니다 */
+var NEWT={'@refer':{ic:'🤲',t:'소개 여쭙기',d:'관리 접점마다 한 줄 · 받은 소개는 ① 찾기로'}};
+
+/* ── 새 자리 — 지금 99칸이 각각 어디로 가나. 여기 없으면 「📋 옮김표」 가 빨갛게 셉니다 ── */
+var PLACE={
+ home:['오늘','이 화면'],assistant:['오늘','아래 「물어보기」 칸'],voiceasst:['오늘','물어보기 칸의 🎙'],mytodo:['오늘','오늘 할 일 목록'],
+ clients:['고객','명단'],keep4:['고객','⑥ 관리 단계 + 명단 거르기'],rjnews:['고객','① 찾기 단계 + 명단 거르기'],
+ fact_find:['고객 한 장','③ 준비'],med_disclosure:['고객 한 장','③ 준비 · ⑥ 관리'],frmake:['고객 한 장','③ 준비'],insight:['고객 한 장','③ 준비 (도구에도)'],
+ sangdam:['고객 한 장','④ 상담'],fp_deck:['고객 한 장','④ 상담'],kijun:['고객 한 장','④ 상담'],cs_gso:['고객 한 장','④ 상담 (도구에도)'],
+ ta_script:['고객 한 장','② 연락 (도구에도)'],silson5:['고객 한 장','② 연락 (도구에도)'],saybook:['고객 한 장','② 연락 (도구에도)'],
+ contracts:['고객 한 장','⑤ 계약'],pdel:['고객 한 장','⑤ 계약'],endorse:['고객 한 장','⑤ 계약'],claims:['고객 한 장','⑥ 관리'],med_silbi:['고객 한 장','⑥ 관리 (도구에도)'],
+ calc:['도구','계산'],finance:['도구','계산 (④ 상담에도)'],compare:['도구','비교·해석 (④ 상담에도)'],interpret:['도구','비교·해석'],cs_needs:['도구','비교·해석'],
+ cs_assist:['도구','AI 에게 묻기'],ins_asst:['도구','AI 에게 묻기'],
+ dz_guide:['도구','찾아보기'],ref_jeonsan:['도구','찾아보기'],ref_kcd:['도구','찾아보기'],ref_surgery:['도구','찾아보기'],ref_hira:['도구','찾아보기'],med_checkup:['도구','찾아보기'],car_fault:['도구','찾아보기'],
+ utphoto:['도구','말하기'],
+ edu:['배움','맨 위 로드맵'],manual:['배움','Lv.0'],apexmaster:['배움','Lv.0'],rej_gym:['배움','Lv.0'],bohum:['배움','Lv.0'],academy:['배움','Lv.1'],ta_train:['배움','Lv.1'],ta_say:['배움','Lv.1'],jiin_grow:['배움','Lv.1'],talkbook:['배움','Lv.2'],fp_talk:['배움','Lv.2'],mycoach:['배움','Lv.3'],bcd_lec:['배움','Lv.4'],academy_notion:['배움','「우리 팀 교육 링크」 (비어서 시작)'],
+ myperf:['나','내 숫자'],me:['나','알람'],mycal:['나','캘린더 (② 연락에도)'],notice:['나','공지'],settings:['나','설정'],pricing:['나','요금제'],terms:['나','약관'],ready:['나','출발 점검'],health:['나','시스템 점검'],
+ biz_diag:['모듈 · 법인 컨설팅','켜면 도구에'],biz_fund:['모듈 · 법인 컨설팅','켜면 도구에'],biz_tax:['모듈 · 법인 컨설팅','켜면 도구에'],biz_ins:['모듈 · 법인 컨설팅','켜면 도구에'],biz_retire:['모듈 · 법인 컨설팅','켜면 도구에'],biz_staff:['모듈 · 법인 컨설팅','켜면 도구에'],
+ inv_stock:['모듈 · 투자·경제','켜면 도구에'],inv_fund:['모듈 · 투자·경제','켜면 도구에'],inv_perf:['모듈 · 투자·경제','켜면 도구에'],inv_econ:['모듈 · 투자·경제','켜면 도구에'],
+ crm:['모듈 · 팀 운영','켜면 「나」 에 · DB 배정은 ① 찾기에'],recruit:['모듈 · 팀 운영','켜면 「나」 에'],org:['모듈 · 팀 운영','켜면 「나」 에'],attend:['모듈 · 팀 운영','켜면 「나」 에'],audit:['모듈 · 팀 운영','켜면 「나」 에'],banner3w:['모듈 · 팀 운영','「축하 배너」'],report:['모듈 · 팀 운영','「팀 브리핑」'],emcenter:['모듈 · 팀 운영','「업적·정산」'],educal:['모듈 · 팀 운영','「교육 일정」'],airep:['모듈 · 팀 운영','「업무관리」'],
+ mikki:['본사 전용','사장님 조직에만']
+};
+['content','news_live','biz_news','blog','threads','insta','video','calendar','simui','mkt_meta','mkt_volume','mkt_combine','mkt_landing','mkt_card','ext_reply','ext_thread','ext_naver']
+  .forEach(function(id){PLACE[id]=['모듈 · 콘텐츠·광고',id==='content'?'켜면 도구에 · ① 찾기에':'켜면 도구에'];});
+/* 새 판에서 바꿔 부르는 이름 (사장님 판은 설정에서 옛 이름 그대로) */
+var RENAME={airep:'업무관리',emcenter:'업적·정산',banner3w:'축하 배너',report:'팀 브리핑',educal:'교육 일정',academy_notion:'우리 팀 교육 링크',crm:'DB 배정 받기',frmake:'보장분석 전&후',med_disclosure:'고지체크 · 보험금 찾아줌',myperf:'내 업적',mycal:'약속 잡기'};
+
+var TOOLGRP=[
+ ['계산',['calc','finance']],['비교·해석',['compare','interpret','cs_needs']],['AI 에게 묻기',['cs_assist','ins_asst','cs_gso']],
+ ['찾아보기',['dz_guide','ref_jeonsan','ref_kcd','ref_surgery','ref_hira','med_checkup','car_fault']],['말하기',['ta_script','saybook','silson5','utphoto','insight']]
+];
+var MODS=[
+ {k:'biz',n:'법인 컨설팅',ic:'🏢',who:'법인·사업자 고객이 있는 분',grp:'법인 컨설팅'},
+ {k:'inv',n:'투자·경제',ic:'📈',who:'변액·투자 상담을 하는 분',grp:'투자·경제'},
+ {k:'mkt',n:'콘텐츠·광고',ic:'📣',who:'온라인으로 고객을 모으는 분',grp:['콘텐츠 제작','광고·유입']},
+ {k:'team',n:'팀 운영',ic:'👥',who:'팀장 · 지점장 · GA 관리자',grp:null}
+];
+/* 견본 고객 — 실명 금지 (CLAUDE.md 3번) */
+var CUST=[
+ {n:'홍길동',s:2,age:'40대',src:'지인 소개',nx:'증권 3건 받음 · 아직 분석 전',last:'어제',tl:[['12/10','증권 3건 받음 (카톡)'],['12/04','통화 · 약속 12/11 14:00'],['11/28','지인 소개로 명단 들어옴']]},
+ {n:'홍길순',s:1,age:'30대',src:'DB 배정',nx:'배정 2일째 · 첫 통화 전',last:'—',tl:[['12/09','DB 배정']]},
+ {n:'홍길남',s:5,age:'50대',src:'기고객',nx:'유지 13개월 차 · 석 달 전화 차례',last:'34일 전',tl:[['11/07','문자 터치'],['2025/11','계약']]},
+ {n:'홍길영',s:4,age:'40대',src:'지인 소개',nx:'증권 나옴 · 전달 안 함 3일째',last:'3일 전',tl:[['12/08','증권 발행'],['12/01','청약']]},
+ {n:'홍길수',s:3,age:'30대',src:'블로그 문의',nx:'상담 12/13 · 덱 아직 안 고름',last:'5일 전',tl:[['12/06','보장분석 끝']]},
+ {n:'홍길자',s:0,age:'60대',src:'거절 고객 소식',nx:'소식 3번 읽음 · 다시 연락해 볼 때',last:'41일 전',tl:[['10/31','거절 · 소식 받기 동의']]}
+];
+var CNT=[12,5,3,2,1,48]; /* 견본 */
+
+var S={v:'today',cust:0,peek:null,filt:-1,mods:{biz:false,inv:false,mkt:false,team:false},sheet:null,toast:'',start:0};
+
+function T(id){for(var i=0;i<TABS.length;i++)if(TABS[i][1]===id)return TABS[i];return null;}
+function nm(id){if(NEWT[id])return NEWT[id].t;var t=T(id);return RENAME[id]||(t?t[3]:id);}
+function icn(id){if(NEWT[id])return NEWT[id].ic;var t=T(id);return t?t[2]:'·';}
+function modOf(id){var p=PLACE[id];if(!p)return null;var m=p[0].match(/^모듈 · (.+)$/);if(!m)return null;for(var i=0;i<MODS.length;i++)if(MODS[i].n===m[1])return MODS[i];return null;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function toolRow(id,act,sub){
+  var t=T(id),was=NEWT[id]?'<span class="new">새로</span>':(RENAME[id]&&t?' <span class="was">지금 앱 「'+esc(t[3])+'」</span>':'');
+  return '<button class="row" data-act="'+act+'" data-id="'+id+'"><div class="ic">'+icn(id)+'</div><div class="tx"><b>'+esc(nm(id))+was+'</b><span>'+esc(sub||(NEWT[id]?NEWT[id].d:''))+'</span></div><div class="go">›</div></button>';
+}
+
+/* ── 화면들 ── */
+function vToday(){
+  var h='<div class="ts">12월 11일 목요일</div><div class="tt">오늘 할 일 <span style="color:var(--point)">4</span></div>';
+  h+='<div class="card"><h4>내 고객 흐름 <small>견본 · 누르면 그 단계 명단</small></h4><div class="pipe" style="margin-top:10px">';
+  STAGES.forEach(function(s,i){h+='<button data-act="filt" data-i="'+i+'"><b>'+CNT[i]+'</b><span>'+s.n+'</span></button>';});
+  h+='</div></div>';
+  h+='<div class="card"><h4>다음 할 일 <small>고객마다 한 줄</small></h4>';
+  [0,3,1,2].forEach(function(ci){var c=CUST[ci],s=STAGES[c.s];
+    h+='<button class="row" data-act="cust" data-i="'+ci+'"><div class="ic">'+s.ic+'</div><div class="tx"><b>'+c.n+' · '+s.next+'</b><span>'+c.nx+'</span></div><span class="chip'+(c.s===4?' w':'')+'">'+(c.s+1)+' '+s.n+'</span></button>';});
+  h+='</div>';
+  h+='<div class="card"><h4>오늘 약속</h4><button class="row" data-act="cust" data-i="0"><div class="ic">🕑</div><div class="tx"><b>14:00 홍길동 · 상담</b><span>③ 준비 중 — 보장분석 전&후를 먼저</span></div><div class="go">›</div></button></div>';
+  h+='<div class="ask">🤖 무엇이든 물어보세요 — 「홍길동 보장 빈 곳」 <span style="margin-left:auto">🎙</span></div>';
+  return h;
+}
+function vClients(compact){
+  var h=compact?'':'<div class="tt" style="display:flex;justify-content:space-between;align-items:center">고객 <button class="chip" style="height:32px;font-size:13px" data-act="v" data-v="start">＋ 고객 넣기</button></div>';
+  if(compact)h+='<div class="tt" style="font-size:20px">고객</div>';
+  h+='<div class="search">🔍 이름 · 전화 · 메모</div><div class="fil"><button data-act="filt" data-i="-1" class="'+(S.filt<0?'on':'')+'">전체 '+CNT.reduce(function(a,b){return a+b;},0)+'</button>';
+  STAGES.forEach(function(s,i){h+='<button data-act="filt" data-i="'+i+'" class="'+(S.filt===i?'on':'')+'">'+(i+1)+' '+s.n+' '+CNT[i]+'</button>';});
+  h+='</div><div class="card">';
+  var n=0;CUST.forEach(function(c,ci){if(S.filt>=0&&c.s!==S.filt)return;n++;var s=STAGES[c.s];
+    h+='<button class="row" data-act="cust" data-i="'+ci+'"><div class="ic" style="background:var(--point-l);font-size:15px;font-weight:800;color:var(--point)">'+c.n.slice(-1)+'</div><div class="tx"><b>'+c.n+' <span class="chip m" style="margin-left:4px">'+c.age+'</span></b><span>다음 › '+s.next+' · 마지막 연락 '+c.last+'</span></div><span class="chip">'+(c.s+1)+' '+s.n+'</span></button>';});
+  if(!n)h+='<div style="padding:20px 4px;color:var(--sub);font-size:13px">견본에는 이 단계 고객이 없습니다.</div>';
+  h+='</div>';
+  if(S.filt===5)h+='<div class="card" style="font-size:12.5px;color:var(--sub2)">⑥ 관리 = 지금 앱 「4년 유지관리」 를 명단 거르기로. 달마다 할 일은 그 화면 그대로입니다.</div>';
+  if(S.filt===0)h+='<div class="card" style="font-size:12.5px;color:var(--sub2)">① 찾기 = DB 배정 · 소개 · 「거절 고객 소식」 받는 분들.</div>';
+  return h;
+}
+function vCard(){
+  var c=CUST[S.cust],cur=c.s,show=S.peek==null?cur:S.peek,s=STAGES[show];
+  var h='<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px"><button data-act="v" data-v="clients" style="font-size:22px;color:var(--sub)">‹</button><div style="flex:1"><div style="font-size:21px;font-weight:800;letter-spacing:-.02em">'+c.n+'</div><div style="font-size:12px;color:var(--sub);font-weight:600">'+c.age+' · '+c.src+' · 견본</div></div><span class="chip">'+(cur+1)+' '+STAGES[cur].n+' 중</span></div>';
+  h+='<div class="card" style="padding:14px 8px 12px"><div class="steps">';
+  STAGES.forEach(function(st,i){h+='<button data-act="peek" data-i="'+i+'" class="'+(i<cur?'done':'')+(i===cur?' cur':'')+(S.peek===i&&i!==cur?' peek':'')+'"><i>'+(i<cur?'✓':i+1)+'</i>'+st.n+'</button>';});
+  h+='</div></div>';
+  if(show===cur){
+    h+='<button class="next" data-act="tool" data-id="'+(s.tools.indexOf('frmake')>=0&&cur===2?'frmake':s.tools[0])+'"><small>다음 ›</small><b>'+s.next+'</b><span>'+c.nx+'</span></button>';
+  }else{
+    h+='<div class="card" style="background:#191F28;color:#fff;font-size:13px;font-weight:600">'+(show+1)+' '+s.n+' 단계 도구를 <b>미리 보는 중</b> — 지금 단계는 '+(cur+1)+' '+STAGES[cur].n+'입니다. <button data-act="peek" data-i="'+cur+'" style="color:#9fcbff;font-weight:800">돌아가기</button></div>';
+  }
+  h+='<div class="card"><h4>'+s.ic+' '+s.n+' 단계 도구 <small>'+s.why+'</small></h4>';
+  s.tools.forEach(function(id){var m=modOf(id);if(m&&!S.mods[m.k])return;
+    var t=T(id);h+=toolRow(id,'tool',NEWT[id]?'':(m?'모듈 · '+m.n+' 켜짐':'이 고객 값을 들고 엽니다'));});
+  h+='</div>';
+  h+='<div class="qa"><button data-act="toast" data-m="전화 걸고, 끊으면 「결과 남기기」 창 (지금 앱 전화 기록 창)"><i>📞</i>전화</button><button data-act="tool" data-id="saybook"><i>💬</i>보낼 말</button><button data-act="tool" data-id="mycal"><i>📅</i>약속</button><button data-act="toast" data-m="메모 — 지금 앱 고객 메모 그대로"><i>📝</i>메모</button></div>';
+  h+='<div class="card" style="margin-top:10px"><h4>지난 일</h4><div class="tl" style="margin-top:6px">';
+  c.tl.forEach(function(x){h+='<div><b>'+x[0]+'</b>'+esc(x[1])+'</div>';});
+  h+='</div></div>';
+  if(show===cur&&cur<5)h+='<button class="btn l" data-act="adv">이 단계 끝 → '+(cur+2)+' '+STAGES[cur+1].n+'으로</button>';
+  h+='<div style="font-size:11.5px;color:var(--sub);margin:10px 4px 0;line-height:1.6">보장·계약·서류 탭(고객창 새판 목각)은 이 아래에 그대로 둡니다 — 이 그림은 맨 위 「단계 · 다음 · 도구」 만 새로 그린 것입니다.</div>';
+  return h;
+}
+function vTools(){
+  var h='<div class="tt">도구</div><div class="search">🔍 도구 찾기 — 「실비」 「질병코드」</div>';
+  TOOLGRP.forEach(function(g){h+='<div class="card"><h4>'+g[0]+'</h4>';g[1].forEach(function(id){h+=toolRow(id,'tpick',needCust(id)?'고객을 고르고 엽니다':'바로 엽니다');});h+='</div>';});
+  var on=MODS.filter(function(m){return S.mods[m.k]&&m.k!=='team';});
+  on.forEach(function(m){h+='<div class="card"><h4>'+m.ic+' '+m.n+' <small>켜 둔 모듈</small></h4>';TABS.forEach(function(t){var mm=modOf(t[1]);if(mm&&mm.k===m.k)h+=toolRow(t[1],'toastid','');});h+='</div>';});
+  h+='<button class="card" data-act="v" data-v="me" style="width:100%;text-align:left;font-size:13px;color:var(--sub2);font-weight:600">🧩 법인 · 투자 · 콘텐츠·광고 도구는 「나 → 모듈」 에서 켜면 여기 섭니다 ›</button>';
+  return h;
+}
+function needCust(id){return ['finance','compare','interpret','cs_needs','saybook','silson5','ta_script','insight','med_silbi','cs_gso'].indexOf(id)>=0;}
+function vLearn(){
+  var h='<div class="tt">배움</div><div class="card"><h4>🌱 성장 로드맵 <small>견본 진도</small></h4>';
+  [['Lv.0','처음 두 주',80],['Lv.1','첫 90일',35],['Lv.2','화법',10],['Lv.3','내 코칭',0],['Lv.4','강의',0]].forEach(function(l){h+='<div class="lv"><b>'+l[0]+'</b><div class="bar"><i style="width:'+l[2]+'%"></i></div><span>'+l[1]+'</span></div>';});
+  h+='</div><button class="next" data-act="toastid" data-id="rej_gym"><small>오늘 하나</small><b>거절 근육 훈련 — 「생각해 볼게요」</b><span>5분 · 어제 하던 데서 이어서</span></button>';
+  var lv={};TABS.forEach(function(t){var p=PLACE[t[1]];if(p&&p[0]==='배움'){(lv[p[1]]=lv[p[1]]||[]).push(t[1]);}});
+  Object.keys(lv).forEach(function(k){h+='<div class="card"><h4>'+esc(k)+'</h4>';lv[k].forEach(function(id){h+=toolRow(id,'toastid','');});h+='</div>';});
+  return h;
+}
+function vMe(){
+  var h='<div class="tt">나</div><div class="card"><h4>이번 달 내 숫자 <small>견본</small></h4><div class="pipe" style="margin-top:10px"><button><b>7</b><span>계약</span></button><button><b>21</b><span>상담</span></button><button><b>3</b><span>소개 받음</span></button></div></div>';
+  h+='<div class="card"><h4>🧩 내 일에 맞게 켜기 <small>끈 것은 안 지워집니다</small></h4>';
+  MODS.forEach(function(m){var n=TABS.filter(function(t){var mm=modOf(t[1]);return mm&&mm.k===m.k;}).length;
+    h+='<button class="row" data-act="mod" data-k="'+m.k+'"><div class="ic">'+m.ic+'</div><div class="tx"><b>'+m.n+' <span class="was">'+n+'칸</span></b><span>'+m.who+'</span></div><div class="tg'+(S.mods[m.k]?' on':'')+'"></div></button>';});
+  h+='</div>';
+  if(S.mods.team){h+='<div class="card"><h4>👥 팀 운영 <small>켜 둔 모듈</small></h4>';TABS.forEach(function(t){var mm=modOf(t[1]);if(mm&&mm.k==='team')h+=toolRow(t[1],'toastid',PLACE[t[1]][1]);});
+    h+='<button class="row" data-act="toast" data-m="「팀장 · 지점장 · 본부장」 처럼 우리 조직이 쓰는 직급 이름을 적으면 화면 말이 그것으로 바뀝니다"><div class="ic">🏷</div><div class="tx"><b>우리 조직 말로 바꾸기<span class="new">새로</span></b><span>직급 · 제도 이름</span></div><div class="go">›</div></button></div>';}
+  h+='<div class="card">';['myperf','me','mycal','notice','settings','pricing','terms','ready','health'].forEach(function(id){h+=toolRow(id,'toastid','');});h+='</div>';
+  return h;
+}
+function vStart(){
+  var h='<div style="height:20px"></div><div class="tt" style="font-size:26px;line-height:1.35">반갑습니다.<br>고객부터 넣어 볼까요?</div><div class="ts" style="margin-bottom:16px;line-height:1.6">넣은 분들은 전부 ① 찾기 단계로 들어갑니다.<br>나중에 단계는 고객 한 장에서 바뀝니다.</div>';
+  h+='<div class="card">';
+  [['📗','엑셀 · 구글 시트','칸 이름이 달라도 맞춰 드립니다'],['📇','휴대폰 연락처','고를 분만 골라서'],['🗄','쓰던 CRM 내보내기 파일','CSV 한 벌']].forEach(function(x){h+='<button class="row" data-act="toast" data-m="'+x[1]+' — 지금 앱은 엑셀 한 벌만 됩니다. 연락처·CSV 는 새로 만들 것"><div class="ic">'+x[0]+'</div><div class="tx"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><div class="go">›</div></button>';});
+  h+='</div><div class="card"><h4>🧭 견본 고객 홍길동으로 한 바퀴 <small>3분</small></h4><div style="font-size:13px;color:var(--sub2);line-height:1.6;margin:6px 0 12px">① 찾기부터 ⑥ 관리까지 눌러 보며 어디에 무엇이 있는지 봅니다.</div><button class="btn" data-act="cust" data-i="0">따라 해 보기</button></div>';
+  h+='<div class="card"><h4>내 일에 맞게 <small>나중에 「나」 에서 바꿉니다</small></h4>';
+  MODS.forEach(function(m){h+='<button class="row" data-act="mod" data-k="'+m.k+'"><div class="ic">'+m.ic+'</div><div class="tx"><b>'+m.n+'</b><span>'+m.who+'</span></div><div class="tg'+(S.mods[m.k]?' on':'')+'"></div></button>';});
+  h+='</div><div style="font-size:11.5px;color:var(--sub);line-height:1.6;margin:0 4px">주민등록번호는 이 기기 안에만 있습니다 — 폰을 바꾸시면 다시 적으셔야 합니다.</div>';
+  return h;
+}
+var VIEWS={today:vToday,clients:vClients,card:vCard,tools:vTools,learn:vLearn,me:vMe,start:vStart};
+var TABBAR=[['today','🏠','오늘'],['clients','👥','고객'],['tools','🧰','도구'],['learn','🌱','배움'],['me','🙋','나']];
+
+function phone(){
+  var v=S.v,tab=v==='card'?'clients':(v==='start'?'':v);
+  var h='<div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body" id="pbody">'+VIEWS[v]()+'</div>';
+  if(v!=='start'){h+='<div class="tabs">';TABBAR.forEach(function(t){h+='<button data-act="v" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+'</button>';});h+='</div>';}
+  else h+='<div style="padding:0 18px 28px"><button class="btn g" data-act="v" data-v="today">건너뛰고 둘러보기</button></div>';
+  h+=sheetH()+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'')+'</div></div>';
+  return h;
+}
+function sheetH(){
+  if(!S.sheet)return '';
+  var h='<div class="dim" data-act="close"><div class="sheet"><h3>누구 것으로 열까요?</h3><p>「'+esc(nm(S.sheet))+'」 — 고객을 고르면 그분 값이 채워진 채로 열립니다. 값이 없는 칸은 빈칸 그대로 갑니다.</p>';
+  CUST.slice(0,3).forEach(function(c,ci){h+='<button class="row" data-act="pickc" data-i="'+ci+'"><div class="ic" style="background:var(--point-l);color:var(--point);font-weight:800;font-size:15px">'+c.n.slice(-1)+'</div><div class="tx"><b>'+c.n+'</b><span>'+(c.s+1)+' '+STAGES[c.s].n+' · 최근</span></div><div class="go">›</div></button>';});
+  return h+'<button class="btn g" style="margin-top:10px" data-act="pickc" data-i="-1">고객 없이 빈 화면으로</button></div></div>';
+}
+function pc(){
+  var h='<div class="pc"><div class="rail"><div class="logo">APEX</div>';
+  TABBAR.forEach(function(t){h+='<button data-act="v" data-v="'+t[0]+'" class="'+((S.v===t[0]||(S.v==='card'&&t[0]==='clients'))?'on':'')+'">'+t[1]+' '+t[2]+'</button>';});
+  var on=MODS.filter(function(m){return S.mods[m.k];});
+  if(on.length){h+='<div class="sep">켜 둔 모듈</div>';on.forEach(function(m){h+='<button data-act="v" data-v="'+(m.k==='team'?'me':'tools')+'">'+m.ic+' '+m.n+'</button>';});}
+  h+='</div><div class="pane">'+vClients(true)+'</div><div class="pane" style="max-width:none">'+vCard()+'</div></div>';
+  return h;
+}
+function mapView(){
+  var places={},miss=[];
+  TABS.forEach(function(t){var p=PLACE[t[1]];if(!p){miss.push(t);return;}places[p[0]]=(places[p[0]]||0)+1;});
+  var order=['오늘','고객','고객 한 장','도구','배움','나','모듈 · 법인 컨설팅','모듈 · 투자·경제','모듈 · 콘텐츠·광고','모듈 · 팀 운영','본사 전용'];
+  var h='<div class="map"><div class="sum"><div><b>'+TABS.length+'</b>지금 보이는 칸</div><div><b class="'+(miss.length?'bad':'')+'">'+(TABS.length-miss.length)+' / '+TABS.length+'</b>새 자리 있음</div><div><b>5</b>아래 탭</div><div><b>'+(places['오늘']+places['고객']+places['고객 한 장']+places['도구']+places['배움']+places['나'])+'</b>모두에게 서는 칸</div><div><b>'+TABS.filter(function(t){return modOf(t[1]);}).length+'</b>켜야 서는 칸(모듈)</div></div>';
+  if(miss.length)h+='<p class="bad">자리 없는 칸: '+miss.map(function(t){return t[3];}).join(' · ')+'</p>';
+  h+='<table><tr><th>새 자리</th><th>세부</th><th>지금 묶음</th><th>지금 이름</th><th>새 이름</th></tr>';
+  order.forEach(function(o){TABS.forEach(function(t){var p=PLACE[t[1]];if(!p||p[0]!==o)return;
+    h+='<tr><td><b>'+esc(o)+'</b></td><td>'+esc(p[1])+'</td><td>'+esc(t[0])+'</td><td>'+t[2]+' '+esc(t[3])+'</td><td>'+(RENAME[t[1]]?esc(RENAME[t[1]]):'<span style="color:#B0B8C1">그대로</span>')+'</td></tr>';});});
+  h+='</table><p style="font-size:12.5px;color:var(--sub2);margin-top:12px;line-height:1.7">★ 없어지는 칸은 없습니다 — 서랍에 서는 자리만 바뀝니다. id · ?go= 주소 · 찾기 · 음성 · 권한 열쇠(ak)는 그대로 둡니다(CLAUDE.md 6번 · 지금 hide 와 같은 방식).<br>★ 지금 숨겨 둔 21칸(전&후 옛 이름들 · 자비스 등)은 지금처럼 숨김 그대로입니다.</p></div>';
+  return h;
+}
+var SIDE={
+ start:[['첫 7일 — 빈 명단 막기','<p>처음 열면 <b>고객 넣기 세 갈래</b>. 지금 앱은 엑셀 한 벌만 됩니다 — 연락처 · CSV 는 <b>새로 만들 것</b>입니다.</p><p>견본 <b>홍길동</b>으로 한 바퀴 따라 하기 — 지금 사용가이드를 이 흐름으로 다시 엮습니다.</p>'],['모듈 묻기','<p>C안에서 가져온 것 — 처음에 넷만 묻고, 나중에 「나」 에서 바꿉니다.</p>']],
+ today:[['🏠 오늘','<p>맨 위 <b>내 고객 흐름</b> — 여섯 단계별 몇 분인지. 누르면 그 단계 명단.</p><p><b>다음 할 일</b>은 고객마다 한 줄 — 단계가 정한 「다음 ›」 을 그대로 씁니다. 지금 홈의 미션·챙기는 중을 이 꼴로 모읍니다.</p><p>AI 비서 · 음성 비서는 메뉴 칸이 아니라 <b>아래 물어보기 칸</b>으로.</p>'],['지금 앱에서','<p>홈 · 오늘의 AI 비서 · 음성 비서 · 내 할 일 → 여기 한 화면.</p>']],
+ clients:[['👥 고객','<p>한 명단(지금 「👥 고객」 그대로). 위 거르기가 <b>단계</b>입니다.</p><p>「4년 유지관리」 는 ⑥ 관리, 「거절 고객 소식」 은 ① 찾기 거르기로 — 메뉴 칸이 두 개 줄어듭니다.</p>']],
+ card:[['👤 고객 한 장 — 이 판의 심장','<p>① 단계 띠 — 지금 단계는 파랑, 다른 단계를 누르면 그 단계 도구를 <b>미리 보기</b>.</p><p>② <b>다음 ›</b> 큰 단추 하나.</p><p>③ 그 단계 도구만 — 누르면 <b>이 고객 값을 들고</b> 엽니다. 「증권 분석」 「상담 도구」 「계약·청구」 들에 흩어진 16칸이 여기로 옵니다.</p><p>④ 「이 단계 끝 →」 으로 단계를 넘깁니다.</p>'],['만들 때 지킬 것','<ul><li>단계는 <b>한 곳</b>(STAGES)만 압니다 — 홈·명단·고객 한 장이 그것을 부릅니다.</li><li>넘길 값이 비면 빈칸 그대로 · 「채울 것」 을 말합니다.</li><li>홍길동 같은 견본 말고 실명은 이 기기와 본인만 보는 칸에만.</li></ul>']],
+ tools:[['🧰 도구','<p>고객 없이도 쓰는 것. 고객이 필요한 도구는 누르면 <b>「누구 것으로 열까요?」</b> 시트가 먼저 뜹니다(계산기 · 비교 · 대본).</p><p>법인 · 투자 · 콘텐츠·광고는 「나 → 모듈」 에서 켜면 여기 아래에 섭니다 — 켜 보십시오.</p>']],
+ learn:[['🌱 배움','<p>「성장」 16칸을 지금 성장 로드맵의 레벨 차례 그대로 한 탭에. 맨 위는 <b>오늘 하나</b>.</p><p>「APEX ACADEMY | 노션」 은 <b>우리 팀 교육 링크</b>(비어서 시작) — 조직마다 자기 주소를 넣습니다.</p>']],
+ me:[['🙋 나 · 모듈','<p>내 숫자 · 알람 · 캘린더 · 설정 · 요금제.</p><p><b>모듈 넷</b>을 켜고 끕니다. 팀 운영을 켜면 TFA 업무관리 · EM 운영센터 · 조직도 · 출근 · 3W 배너가 <b>조직 말이 빠진 이름</b>으로 여기 섭니다.</p><p>「우리 조직 말로 바꾸기」 — 직급 이름을 조직이 정합니다(새로).</p>']],
+ pc:[['🖥 PC','<p>왼쪽 탭 다섯 · 가운데 명단 · 오른쪽 고객 한 장. 명단에서 누르면 오른쪽이 바뀝니다 — 상담 중에 고객을 오가기 쉽게.</p>']]
+};
+var PICK=[['start','① 첫 시작'],['today','🏠 오늘'],['clients','👥 고객'],['card','👤 고객 한 장'],['tools','🧰 도구'],['learn','🌱 배움'],['me','🙋 나 · 모듈'],['pc','🖥 PC'],['map','📋 옮김표']];
+var MODE='phone';
+function render(){
+  var p=document.getElementById('pick'),cur=MODE==='phone'?S.v:MODE;
+  p.innerHTML=PICK.map(function(x){return '<button data-pick="'+x[0]+'" class="'+(cur===x[0]||(cur==='card'&&false)?'on':'')+'">'+x[1]+'</button>';}).join('');
+  var st=document.getElementById('stage');
+  if(MODE==='map'){st.innerHTML=mapView();return;}
+  var side=(SIDE[MODE==='pc'?'pc':S.v]||[]).map(function(b){return '<div class="box"><h3>'+b[0]+'</h3>'+b[1]+'</div>';}).join('');
+  st.innerHTML=(MODE==='pc'?pc():phone())+'<div class="side">'+side+'</div>';
+}
+document.addEventListener('click',function(e){
+  var pk=e.target.closest('[data-pick]');
+  if(pk){var v=pk.getAttribute('data-pick');if(v==='pc'||v==='map'){MODE=v;if(v==='pc'&&S.v!=='card')S.v='clients';}else{MODE='phone';S.v=v;S.peek=null;}S.sheet=null;S.toast='';render();history.replaceState(null,'','?v='+v);return;}
+  var a=e.target.closest('[data-act]');if(!a)return;
+  if(a.classList.contains('dim')&&e.target!==a)return; /* 시트 안 빈 곳을 누른 것 — 닫지 않음 */
+  var act=a.getAttribute('data-act'),i=+a.getAttribute('data-i');S.toast='';
+  if(act==='v'){S.v=a.getAttribute('data-v');S.peek=null;if(MODE==='pc'&&S.v!=='clients'&&S.v!=='card')MODE='phone';}
+  else if(act==='filt'){S.filt=(S.filt===i&&S.v==='clients')?-1:i;if(MODE!=='pc')S.v='clients';}
+  else if(act==='cust'){S.cust=i;S.peek=null;if(MODE!=='pc')S.v='card';}
+  else if(act==='peek'){S.peek=(i===CUST[S.cust].s)?null:i;}
+  else if(act==='adv'){var c=CUST[S.cust];if(c.s<5){CNT[c.s]--;c.s++;CNT[c.s]++;c.nx='방금 '+STAGES[c.s].n+' 단계로 넘어옴';}}
+  else if(act==='tool'){S.toast=CUST[S.cust].n+' 님 값을 들고 「'+nm(a.getAttribute('data-id'))+'」 를 엽니다 (그림이라 여기서 멈춥니다)';}
+  else if(act==='tpick'){var id=a.getAttribute('data-id');if(needCust(id))S.sheet=id;else S.toast='「'+nm(id)+'」 를 엽니다 (그림)';}
+  else if(act==='pickc'){S.toast=(i<0?'빈 화면으로':CUST[i].n+' 님 값을 들고')+' 「'+nm(S.sheet)+'」 를 엽니다 (그림)';S.sheet=null;}
+  else if(act==='close'){S.sheet=null;}
+  else if(act==='toastid'){S.toast='「'+nm(a.getAttribute('data-id'))+'」 를 엽니다 (그림)';}
+  else if(act==='toast'){S.toast=a.getAttribute('data-m');}
+  else if(act==='mod'){var k=a.getAttribute('data-k');S.mods[k]=!S.mods[k];S.toast=MODS.filter(function(m){return m.k===k;})[0].n+(S.mods[k]?' 켬 — 도구/나 에 섭니다':' 끔 — 지우지 않고 서랍에서만 뺍니다');}
+  var keep=document.getElementById('pbody'),y=keep&&(act==='mod'||act==='peek'||act==='tool'||act==='tpick'||act==='toast'||act==='toastid'||act==='pickc'||act==='close'||act==='adv')?keep.scrollTop:0;
+  render();var nb=document.getElementById('pbody');if(nb)nb.scrollTop=y;
+});
+(function(){var m=location.search.match(/[?&]v=([a-z]+)/);if(m){var v=m[1];if(v==='pc'||v==='map'){MODE=v;}else if(VIEWS[v])S.v=v;}render();})();
+</script>
+</body></html>

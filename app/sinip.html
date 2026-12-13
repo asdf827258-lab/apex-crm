@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="light"/>
+<meta name="robots" content="noindex,nofollow">
+<title>신입 4주 교과서 · APEX</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- ══ 🎓 <b>신입 4주 교과서</b> — 신입 TFA 개인별 육성관리표 (판 X838 · 2026-12-12) ══════════════════
+     사장님 말씀 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 <b>엑셀처럼 한눈에 보이는 채점표</b>를
+     만들고, 거기에 따라 내가 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 <b>교육구성</b>을 짜서 만들어줘」.
+
+     화면은 셋 — 📋 채점표(메뉴를 열면 맨 먼저) · 📅 4주 구성 · 📝 기록.
+     ★ 판 X839 — 사장님 말씀 「채점표도 더 직관적으로 <b>엑셀</b> 그리고, <b>교육자료로 바로 넘어가라</b>」.
+       채점표는 엑셀 칸(머리 줄 · 단계 줄 · 점수 칸 1~4). 과제명을 누르면 📖 자료 보기 — 첫 공부 자료가 바로 열림.
+     ★ 글과 기준 숫자는 sinip-data.js <b>한 곳</b>(5번). 여기는 그리기만 합니다.
+     ★ 점수는 교육생 한 사람의 값 <b>한 벌</b>(SN.cur)을 모든 화면이 같이 읽습니다 — 채점표에서 찍든
+       과제 한 장에서 찍든 같은 값입니다.
+     ★ 확인일은 3점 이상을 찍은 날 저절로. 3점 밑으로 내리면 지웁니다(완료가 아니므로).
+     ★ 저장 — 이 기기(apex_sinip_v1)에 먼저, 앱 안에서 로그인했으면 서버 표 sinip_card 에 한 사람 한 줄.
+       관리자(팀을 보는 역할)는 팀의 교육생을 같이 봅니다(migration_90_sinip.sql). 여는 때 <b>한 번</b>
+       읽고, 고칠 때만 1.5초 모아 씁니다 — 되풀이해서 부르지 않습니다(7번).
+     ★ 하지 않는 것 — 도장 애니메이션 · 펼친 책 모양 · 이미지 캡처(복잡하다고 반려됨).
+     재는 자: scripts/check-sinip.js                                                              -->
+<style>
+:root{--pt:var(--t-point,#1A56DB);--ptl:var(--t-point-l,#EBF3FF);--ink:var(--t-ink,#191F28);--sub:var(--t-sub,#636C78);--line:var(--t-line,#E5E8EB);--bg:var(--t-bg,#F2F4F6);--card:var(--t-card,#fff);
+  --s0:#E5E8EB;--s1:#F04452;--s2:#FFC342;--s3:#1FB57A;--s4:#3182F6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:0 auto;padding:12px 12px 90px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.top{background:var(--card);border-radius:20px;padding:14px}
+.top h1{margin:0;font-size:20px;letter-spacing:-.4px}
+.top .sub{margin-top:3px;font-size:12.5px;color:var(--sub);line-height:1.5}
+.who{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.who select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:#fff;font-weight:700}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--pt);border-color:var(--pt);color:#fff}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px}
+.sync{margin-top:8px;font-size:12px;color:var(--sub)}
+.sync.bad{color:#B45309}
+.verdict{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:14px;background:#FFF1F2}
+.verdict.ok{background:#E8F7EF}
+.verdict b.v{font-size:18px;white-space:nowrap}
+.verdict.ok b.v{color:#047857}.verdict b.v{color:#C0262D}
+.verdict .why{font-size:12.5px;line-height:1.55;color:var(--ink)}
+.tabs{display:flex;gap:6px;margin:12px 0 0;padding:8px 0}
+.tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;color:var(--sub);cursor:pointer}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+.card h2{margin:0 0 10px;font-size:17px;letter-spacing:-.3px}
+.card h2 small{font-weight:600;font-size:12.5px;color:var(--sub);margin-left:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:-2px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.s1{background:var(--s1)!important;color:#fff!important}.s2{background:var(--s2)!important;color:#5B3B00!important}
+.s3{background:var(--s3)!important;color:#fff!important}.s4{background:var(--s4)!important;color:#fff!important}
+/* ── 엑셀 — 칸 선 · 회색 머리 줄 · 머리 줄 고정 · 칸을 누르면 그 칸이 칠해짐 ── */
+.xcard{background:var(--card);border-radius:18px;margin-top:10px;overflow:clip}
+.xcard>h2{margin:0;padding:14px 14px 8px;font-size:17px;letter-spacing:-.3px}
+.xcard>h2 small{font-weight:600;font-size:12.5px;color:var(--sub);margin-left:6px}
+.xcard>.legend{padding:0 14px}
+.xl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;background:#fff}
+.xl th,.xl td{border:1px solid #D4D7DC;padding:0;vertical-align:middle}
+.xl thead th{position:sticky;top:0;z-index:2;background:#EEF0F3;font-size:12px;font-weight:800;color:#4E5968;height:32px;text-align:center}
+.xl td.no{text-align:center;font-weight:800;color:#8B95A1;font-size:12.5px;background:#F7F8FA}
+.xl td.nm{padding:0}
+.xl td.nm button{display:block;width:100%;min-height:48px;border:0;background:none;padding:6px 8px;text-align:left;cursor:pointer;color:var(--ink);font-size:14px;line-height:1.4;font-weight:700}
+.xl td.nm button:hover{background:#F2F7FF}
+.xl td.nm button .bk{color:var(--pt);margin-right:3px}
+.xl td.nm small{display:block;font-weight:600;font-size:11.5px;color:var(--sub);margin-top:1px}
+.xl td.nm small.ok{color:#047857}
+.xl td.v button{display:block;width:100%;min-width:44px;min-height:48px;border:0;background:#fff;font-weight:800;font-size:15px;color:#C9CED4;cursor:pointer}
+.xl td.v button:hover{background:#F2F4F6;color:#4E5968}
+.xl td.ev{font-size:12px;color:var(--sub);padding:6px 8px;line-height:1.45}
+.xl td.dt{font-size:12px;text-align:center;color:var(--sub)}
+.xl td.dt.ok{color:#047857;font-weight:800}
+.xl tr.stg td{background:#E8EEF7;font-weight:800;font-size:13px;padding:7px 8px;color:#1F2937}
+.xl tr.stg td small{font-weight:700;color:var(--sub);margin-left:6px}
+.xl tr.stg td .cnt{float:right;font-weight:800;color:var(--pt)}
+.xl th.w-no{width:34px}.xl th.w-v{width:46px}.xl th.w-ev{width:26%}.xl th.w-dt{width:92px}.xl th.w-kd{width:58px}
+@media(max-width:700px){.xl .dsk{display:none}}
+@media(min-width:701px){.xl td.nm small.mb{display:none}}
+/* 머리 칸 — 성명 · 입사일 · 관리자 · 육성유형 · 현재단계 */
+.hd{display:grid;grid-template-columns:52px minmax(0,1fr) 52px minmax(0,1fr)}
+@media(min-width:701px){.hd{grid-template-columns:76px minmax(0,1fr) 76px minmax(0,1fr)}}
+.hd>*{border-right:1px solid #D4D7DC;border-bottom:1px solid #D4D7DC;min-height:44px;display:flex;align-items:center}
+.hd>label{background:#EEF0F3;font-size:11.5px;font-weight:800;color:#4E5968;padding:0 6px;line-height:1.25}
+.hd>input{width:100%;border-top:0;border-left:0;padding:0 6px;background:#fff;font-size:15px;border-radius:0}
+.hd>.ro{padding:0 8px;font-weight:800;background:#fff}
+.hd>.wide{grid-column:2/-1}
+/* 역량 · 준법 · 판정 */
+.xl td.cl{padding:6px 8px;font-weight:800;font-size:13.5px}
+.xl td.kd{font-size:12px;font-weight:800;color:#4E5968;text-align:center;background:#F7F8FA}
+.xl td.lw button{display:block;width:100%;min-height:48px;border:0;background:#fff;font-weight:800;font-size:14px;color:#8B95A1;cursor:pointer}
+.xl td.lw button.on.ok{background:#1FB57A;color:#fff}.xl td.lw button.on.no{background:#F04452;color:#fff}
+.xl.sm th{position:static;height:auto;padding:6px 4px;line-height:1.3}
+.xl.sm td{text-align:center;font-weight:800;font-size:15px;padding:10px 4px}
+/* 4주 구성 */
+.flow{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.flow span{font-size:12px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--ptl);color:var(--pt)}
+.wk h2 .wn{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:2px 8px;margin-right:6px;font-size:14px}
+.wk .goal{font-size:14px;line-height:1.6;color:#4E5968;margin:0 0 8px}
+.bar{height:8px;border-radius:8px;background:var(--bg);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--s3)}
+.wt{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;text-align:left;cursor:pointer;color:var(--ink)}
+.wt .chip{flex:none;width:34px;height:34px;border-radius:10px;background:var(--s0);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#4E5968}
+.wt .tx{flex:1;min-width:0}
+.wt .tx b{display:block;font-size:14.5px;line-height:1.4}
+.wt .tx small{display:block;font-size:12px;color:var(--sub);line-height:1.5;margin-top:2px}
+.wt .ar{flex:none;color:#B0B8C1;align-self:center}
+.redo{margin-top:8px;padding:10px;border-radius:12px;background:#FFF8E6;font-size:13px;line-height:1.6}
+/* 기록 */
+.rec h3{margin:12px 0 6px;font-size:15px}
+.fld{display:block;margin-top:8px}
+.fld span{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:3px}
+.fld input,.fld textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-height:44px}
+.fld textarea{min-height:64px;resize:vertical;line-height:1.5}
+.fold{border:1px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}
+.fold>button{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;border:0;background:#fff;padding:10px 12px;text-align:left;font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
+.fold>button small{font-weight:700;color:var(--sub);font-size:12px}
+.fold>button .ar{margin-left:auto;color:#B0B8C1}
+.fold .bd{display:none;padding:0 12px 12px}
+.fold.open .bd{display:block}
+.fold.open>button .ar{transform:rotate(90deg)}
+/* ── 자료 보기 — 과제를 누르면 공부 자료가 바로 열림 (위: 점수 · 자료 고르기 / 아래: 자료 그대로) ── */
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:none}
+.ov.on{display:block}
+.pg{display:flex;flex-direction:column;height:100%;max-width:980px;margin:0 auto;background:#fff}
+.vh{flex:none;padding:8px 10px 6px;border-bottom:1px solid var(--line);background:#fff}
+.vt{display:flex;align-items:center;gap:8px}
+.vt .x{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;padding:0 10px}
+.vt .chip{flex:none;width:36px;height:36px;border-radius:10px;background:var(--s0);display:flex;align-items:center;justify-content:center;font-weight:800}
+.vt h3{margin:0;font-size:16px;line-height:1.35;flex:1;min-width:0}
+.vt h3 small{display:block;font-size:11.5px;color:var(--sub);font-weight:700}
+.vs{display:flex;align-items:center;gap:8px;margin-top:6px}
+.vs>span{flex:none;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.3;width:76px}
+.vs .sc{flex:1;padding:0}
+.sc{display:flex;gap:4px;padding:4px}
+.sc button{flex:1;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:15px;color:#8B95A1;cursor:pointer}
+.mt{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mt button{max-width:100%;min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;font-weight:800;font-size:13px;color:#4E5968;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vb{flex:1;min-height:0;overflow:auto;position:relative}
+.vb iframe{display:block;width:100%;height:100%;border:0}
+.vb .in{padding:14px 14px 30px;max-width:720px}
+.vbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#F7F8FA;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+.vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar a{flex:none;font-weight:800;color:var(--pt);text-decoration:none;min-height:32px;display:flex;align-items:center}
+.vfr{display:flex;flex-direction:column;height:100%}
+.vfr iframe{flex:1;min-height:0}
+.it{margin-top:12px}
+.it>span{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:3px}
+.it>p{margin:0;font-size:15px;line-height:1.65}
+.it.chk>p{background:#F7F8FA;border-radius:12px;padding:10px}
+.mats a{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;text-decoration:none;color:var(--ink)}
+.mats a .e{flex:none;font-size:20px}
+.mats a b{display:block;font-size:14px}.mats a small{display:block;font-size:12px;color:var(--sub);line-height:1.45}
+.mats a .ar{margin-left:auto;color:#B0B8C1;flex:none}
+.need{margin-top:6px;padding:10px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #FDE7B0}
+.need b{display:block;font-size:14px;line-height:1.45}.need b i{font-style:normal;font-weight:700;font-size:12px;color:#8A5A12;margin-left:4px}
+.need small{display:block;font-size:12.5px;color:#6B4E16;line-height:1.55;margin-top:3px}
+.none{font-size:13px;color:var(--sub);background:var(--bg);border-radius:12px;padding:10px}
+.foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.foot .btn{flex:1}
+.empty{text-align:center;padding:30px 10px;color:var(--sub);line-height:1.7}
+/* 인쇄 — 엑셀 육성관리표 모양 그대로. 숫자 글꼴 기능은 켜지 않음(4-1번 — 다시 읽을 수 있게) */
+#prt{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,.ov{display:none!important}
+  #prt{display:block;font-size:10px;color:#000}
+  #prt h1{font-size:15px;text-align:center;margin:0 0 6px}
+  #prt h2{font-size:11.5px;margin:10px 0 4px;background:#EEF2F7;padding:3px 5px}
+  #prt table{width:100%;border-collapse:collapse;page-break-inside:auto}
+  #prt tr{page-break-inside:avoid}
+  #prt td,#prt th{border:1px solid #888;padding:2px 4px;vertical-align:top;line-height:1.35}
+  #prt th{background:#F3F4F6}
+  @page{size:A4 portrait;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="pg" id="pg"></div></div>
+<div id="prt"></div>
+<script src="sinip-data.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   상태 — 교육생 여럿 · 지금 보는 한 사람(SN.cur)
+   한 사람 값: {name, start, mgr, kind, task:{n:{s,d,fb,re}}, comp:{이름:{a,b,ev,st,im,nx}},
+               law:'적합'|'보완필요'|'', week:{W1:{…}}, mon:{…}, fol:{'30일':{…}}, at:시각, _id, _own}
+   ════════════════════════════════════════════════════════════════════ */
+var SN_LS='apex_sinip_v1';
+var SN={list:{},curName:'',view:'sheet',open:{}};
+function snLoad(){
+  try{var o=JSON.parse(localStorage.getItem(SN_LS)||'{}');SN.list=o.list||{};SN.curName=o.cur||'';}catch(e){SN.list={};}
+  if(!SN.list[SN.curName]){var k=Object.keys(SN.list);SN.curName=k.length?k[0]:'';}
+}
+function snSaveLocal(){try{localStorage.setItem(SN_LS,JSON.stringify({list:SN.list,cur:SN.curName}));}catch(e){}}
+function snCur(){return SN.list[SN.curName]||null;}
+function snBlank(name){return {name:name,start:'',mgr:'',kind:'',task:{},comp:{},law:'',week:{},mon:{},fol:{},at:0};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function taskOf(n){for(var i=0;i<SN_TASKS.length;i++)if(SN_TASKS[i].n===n)return SN_TASKS[i];return null;}
+function scoreOf(c,n){var t=c&&c.task&&c.task[n];return t&&t.s?t.s:0;}
+function isDone(c,n){return scoreOf(c,n)>=SN_SCORE.done;}
+
+/* ── 판정 — 엑셀 70~74행. 숫자는 SN_RULE 한 곳. 모르는 값은 모른다고(1번) ── */
+function snJudge(c){
+  var done=0,i,n=SN_TASKS.length;
+  for(i=0;i<n;i++)if(isDone(c,SN_TASKS[i].n))done++;
+  var vals=[],miss=0;
+  for(i=0;i<SN_COMP.length;i++){var v=c&&c.comp&&c.comp[SN_COMP[i]]&&c.comp[SN_COMP[i]].b;if(v)vals.push(v);else miss++;}
+  var avg=null,min=null;
+  if(vals.length===SN_COMP.length){var s=0;for(i=0;i<vals.length;i++)s+=vals[i];avg=Math.round(s/vals.length*100)/100;min=Math.min.apply(null,vals);}
+  var law=(c&&c.law)||'';
+  var why=[];
+  if(done<SN_RULE.tasks)why.push('과제 '+done+'/'+SN_RULE.tasks+' 완료');
+  if(avg===null)why.push('4주차 역량 '+miss+'줄 아직 안 매김');
+  else{ if(avg<SN_RULE.avg)why.push('역량 평균 '+avg+' (기준 '+SN_RULE.avg+' 이상)'); if(min<SN_RULE.min)why.push('역량 최저 '+min+' (기준 '+SN_RULE.min+' 이상)'); }
+  if(law!==SN_RULE.law)why.push('준법 '+(law||'아직 안 매김'));
+  var pass=why.length===0;
+  return {done:done,avg:avg,min:min,law:law,pass:pass,text:pass?SN_RULE.pass:SN_RULE.fail,why:why};
+}
+/* 현재단계 — 완료 안 된 과제가 처음 나오는 단계 (엑셀 7행) */
+function snStageNow(c){for(var i=0;i<SN_TASKS.length;i++)if(!isDone(c,SN_TASKS[i].n))return SN_TASKS[i].st+'단계 · '+SN_STAGE[SN_TASKS[i].st].t;return '6단계까지 모두 완료';}
+
+/* ── 점수 찍기 — 화면 어디서 눌러도 이 함수 하나 (같은 값 한 벌) ── */
+function snSetScore(n,s){
+  var c=snCur();if(!c)return;
+  var t=c.task[n]||(c.task[n]={});
+  if(t.s===s)s=0;                          /* 같은 점수를 다시 누르면 지움 */
+  t.s=s||0;
+  if(t.s>=SN_SCORE.done){ if(!t.d)t.d=today(); } else t.d='';
+  snTouch();
+}
+function snSetComp(k,which,v){var c=snCur();if(!c)return;var o=c.comp[k]||(c.comp[k]={});o[which]=(o[which]===v)?0:v;snTouch();}
+function snSetLaw(v){var c=snCur();if(!c)return;c.law=(c.law===v)?'':v;snTouch();}
+function snSetText(path,v){
+  var c=snCur();if(!c)return;var p=path.split('.'),o=c,i;
+  for(i=0;i<p.length-1;i++){o=o[p[i]]||(o[p[i]]={});}
+  o[p[p.length-1]]=v;snTouch(true);
+}
+function snTouch(quiet){var c=snCur();c.at=Date.now();snSaveLocal();snQueue();if(!quiet)render();else renderTop();}
+
+/* ════════════════════════════════════════════════════════════════════
+   서버 — 앱(부모 창)의 로그인과 Supabase 연결을 그대로 씁니다. 열쇠를 여기 다시 적지 않습니다.
+   표 sinip_card(owner_id · trainee · data · updated_at). 여는 때 한 번 읽고, 고칠 때만 씁니다.
+   ════════════════════════════════════════════════════════════════════ */
+var SV={ok:null,msg:'',timer:0,busy:0};
+function svHost(){try{var P=window.parent;if(P&&P!==window&&typeof P.osClient==='function'&&P.OS&&P.OS.session&&P.OS.session.user)return P;}catch(e){}return null;}
+function svClient(){var P=svHost();if(!P)return null;try{return P.osClient();}catch(e){return null;}}
+function svUid(){var P=svHost();return P?P.OS.session.user.id:'';}
+function svMsg(ok,m){SV.ok=ok;SV.msg=m;var el=document.getElementById('sync');if(el){el.textContent=m;el.className='sync'+(ok===false?' bad':'');}}
+function svPull(){
+  var sb=svClient();
+  if(!sb){svMsg(false,'이 기기에만 저장됩니다 — 앱 안에서 로그인한 채로 열어야 관리자와 같이 봅니다');return;}
+  svMsg(null,'서버에서 불러오는 중…');
+  sb.from('sinip_card').select('id,owner_id,trainee,data,updated_at').order('updated_at',{ascending:false}).limit(200).then(function(r){
+    if(r.error){svMsg(false,/relation|does not exist|schema cache/i.test(r.error.message||'')?'서버 표(sinip_card)가 아직 없습니다 — 이 기기에만 저장됩니다 (migration_90_sinip.sql 을 돌리면 같이 봅니다)':'서버를 못 읽었습니다 — 이 기기에만 저장됩니다');return;}
+    var rows=r.data||[],i,me=svUid(),added=0;
+    for(i=0;i<rows.length;i++){
+      var w=rows[i],d=w.data||{},nm=w.trainee;if(!nm)continue;
+      var key=SN.list[nm]&&SN.list[nm]._own&&SN.list[nm]._own!==w.owner_id?nm+' ('+(w.owner_id===me?'나':'팀')+')':nm;
+      var loc=SN.list[key],at=Date.parse(w.updated_at)||0;
+      if(!loc||(loc.at||0)<at){d.name=nm;d.at=at;d._id=w.id;d._own=w.owner_id;SN.list[key]=d;added++;}
+      else{loc._id=w.id;loc._own=w.owner_id;}
+    }
+    if(!SN.curName){var k=Object.keys(SN.list);if(k.length)SN.curName=k[0];}
+    snSaveLocal();render();
+    svMsg(true,'서버와 맞췄습니다 · 교육생 '+Object.keys(SN.list).length+'명'+(added?' (새로 받은 값 '+added+')':''));
+    /* 이 기기에만 있고 서버에 없는 사람은 한 번 올려 둡니다 */
+    for(var k2 in SN.list)if(!SN.list[k2]._id)snPush(k2);
+  },function(){svMsg(false,'서버를 못 읽었습니다 — 이 기기에만 저장됩니다');});
+}
+function snQueue(){clearTimeout(SV.timer);var nm=SN.curName;SV.timer=setTimeout(function(){snPush(nm);},1500);}
+function snPush(nm){
+  var sb=svClient(),c=SN.list[nm];if(!sb||!c||SV.ok===false&&/표\(sinip_card\)/.test(SV.msg))return;
+  var data={};for(var k in c)if(k.charAt(0)!=='_')data[k]=c[k];
+  var now=new Date().toISOString(),q;
+  if(c._id)q=sb.from('sinip_card').update({data:data,updated_at:now}).eq('id',c._id).select('id');
+  else q=sb.from('sinip_card').upsert({owner_id:svUid(),trainee:c.name,data:data,updated_at:now},{onConflict:'owner_id,trainee'}).select('id,owner_id');
+  svMsg(null,'저장 중…');
+  q.then(function(r){
+    if(r.error){svMsg(false,'서버 저장 실패 — 이 기기에는 저장됐습니다');return;}
+    var w=r.data&&r.data[0];if(w&&w.id){c._id=w.id;if(w.owner_id)c._own=w.owner_id;snSaveLocal();}
+    var d=new Date();svMsg(true,'서버에 저장됨 · '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2));
+  },function(){svMsg(false,'서버 저장 실패 — 이 기기에는 저장됐습니다');});
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   그리기
+   ════════════════════════════════════════════════════════════════════ */
+function scoreBtns(n,cur,kind){
+  var h='<div class="sc" role="group" aria-label="점수">',i;
+  for(i=1;i<=SN_SCORE.max;i++)h+='<button type="button" class="'+(cur===i?'s'+i:'')+'" data-'+kind+'="'+n+'" data-v="'+i+'" title="'+i+'점 · '+SN_SCORE.lab[i]+'" aria-pressed="'+(cur===i)+'">'+i+'</button>';
+  return h+'</div>';
+}
+function renderTop(){
+  var c=snCur(),el=document.getElementById('topBox');if(!el)return;
+  var opts='',k;for(k in SN.list)opts+='<option'+(k===SN.curName?' selected':'')+' value="'+esc(k)+'">'+esc(k)+'</option>';
+  var h='<h1>🎓 신입 4주 교과서</h1><div class="sub">신입 TFA 개인별 육성관리표 — '+esc(SN_FLOW)+' · '+esc(SN_CHECK)+'</div>'+
+    '<div class="who"><select id="who" aria-label="교육생">'+(opts||'<option value="">교육생을 먼저 넣으세요</option>')+'</select>'+
+    '<button class="btn" id="addWho" type="button">＋ 교육생</button></div>'+
+    '<div class="sync'+(SV.ok===false?' bad':'')+'" id="sync">'+esc(SV.msg||'')+'</div>';
+  if(c){
+    var j=snJudge(c);
+    h+='<div class="verdict'+(j.pass?' ok':'')+'" data-ask="신입판정"><b class="v">'+esc(j.text)+'</b><div class="why">'+
+      (j.pass?'과제 '+j.done+'/'+SN_RULE.tasks+' · 역량 평균 '+j.avg+' · 최저 '+j.min+' · 준법 '+esc(j.law):esc(j.why.join(' · ')))+'</div></div>';
+  }
+  el.innerHTML=h;
+}
+function render(){
+  var app=document.getElementById('app'),c=snCur();
+  var h='<div class="top" id="topBox"></div>';
+  h+='<div class="tabs" role="tablist">'+
+     tabBtn('sheet','📋 채점표')+tabBtn('plan','📅 4주 구성')+tabBtn('rec','📝 기록')+'</div>';
+  if(!c)h+='<div class="card empty">교육생을 먼저 넣으세요 — 위 <b>＋ 교육생</b>.<br>점검 · 견본에는 「홍길동」 을 씁니다.</div>';
+  else if(SN.view==='plan')h+=renderPlan(c);
+  else if(SN.view==='rec')h+=renderRec(c);
+  else h+=renderSheet(c);
+  app.innerHTML=h;renderTop();
+}
+function tabBtn(id,t){return '<button type="button" role="tab" data-view="'+id+'" class="'+(SN.view===id?'on':'')+'" aria-selected="'+(SN.view===id)+'">'+t+'</button>';}
+
+/* ── 📋 채점표 — 엑셀 그대로: 칸 선 · 회색 머리 줄 · 단계 줄 · 점수 칸(1~4)을 누르면 그 칸이 칠해짐.
+      과제명을 누르면 그 과제의 공부 자료가 바로 열립니다(자료 보기). ── */
+/* 폰에서는 증빙 · 확인일 칸을 접으므로 단계 줄이 칸 수를 따라가야 합니다(남는 칸이 생기면 과제명이 좁아짐) */
+var XL_MQ=window.matchMedia?window.matchMedia('(max-width:700px)'):null;
+function xlNarrow(){return !!(XL_MQ&&XL_MQ.matches);}
+if(XL_MQ){var xlRe=function(){if(SN.view==='sheet'&&snCur())render();};if(XL_MQ.addEventListener)XL_MQ.addEventListener('change',xlRe);else if(XL_MQ.addListener)XL_MQ.addListener(xlRe);}
+function xlScore(n,cur,kind){var h='',i;for(i=1;i<=SN_SCORE.max;i++)h+='<td class="v"><button type="button" class="'+(cur===i?'s'+i:'')+'" data-'+kind+'="'+n+'" data-v="'+i+'" title="'+i+'점 · '+SN_SCORE.lab[i]+'" aria-pressed="'+(cur===i)+'">'+i+'</button></td>';return h;}
+function renderSheet(c){
+  var h='',st,i,t,s,j=snJudge(c);
+  /* 머리 칸 (엑셀 3~7행) */
+  h+='<div class="xcard"><div class="hd"><label>성명</label><div class="ro">'+esc(c.name)+'</div>';
+  for(i=0;i<SN_HEADF.length;i++)h+='<label for="hd_'+SN_HEADF[i][0]+'">'+SN_HEADF[i][1]+'</label><input id="hd_'+SN_HEADF[i][0]+'" data-text="'+SN_HEADF[i][0]+'" value="'+esc(c[SN_HEADF[i][0]]||'')+'"'+(SN_HEADF[i][0]==='start'?' type="date"':'')+'>';
+  h+='<label>현재단계</label><div class="ro wide">'+esc(snStageNow(c))+'</div></div></div>';
+  /* 과제 표 (엑셀 17~61행) */
+  h+='<div class="xcard"><h2>'+SN_TASKS.length+'개 과제 채점표 <small>완료 '+j.done+'/'+SN_TASKS.length+' · 3점 이상 완료 · 과제명을 누르면 📖 공부 자료</small></h2>'+legend()+
+     '<table class="xl" id="xlTask"><thead><tr><th class="w-no">No</th><th>과제명 · 📖 자료</th><th class="w-ev dsk">증빙</th><th class="w-v">1</th><th class="w-v">2</th><th class="w-v">3</th><th class="w-v">4</th><th class="w-dt dsk">확인일</th></tr></thead><tbody>';
+  for(st=1;st<=6;st++){
+    var cnt=0,tot=0;for(i=0;i<SN_TASKS.length;i++)if(SN_TASKS[i].st===st){tot++;if(isDone(c,SN_TASKS[i].n))cnt++;}
+    h+='<tr class="stg" id="stg'+st+'"><td colspan="'+(xlNarrow()?6:8)+'">'+st+'단계 '+SN_STAGE[st].e+' <small>'+esc(SN_STAGE[st].t)+'</small><span class="cnt" data-stc="'+st+'">'+cnt+'/'+tot+'</span></td></tr>';
+    for(i=0;i<SN_TASKS.length;i++){
+      t=SN_TASKS[i];if(t.st!==st)continue;s=scoreOf(c,t.n);var d=c.task[t.n]&&c.task[t.n].d;
+      var tag=s>=SN_SCORE.done?'<small class="mb ok">✓ 완료 '+esc(d||'')+'</small>':s?'<small class="mb">'+SN_SCORE.lab[s]+' · 재실습</small>':'';
+      h+='<tr data-row="'+t.n+'"><td class="no">'+t.n+'</td>'+
+         '<td class="nm"><button type="button" class="nm" data-open="'+t.n+'"><span class="bk">📖</span>'+esc(t.t)+tag+'</button></td>'+
+         '<td class="ev dsk">'+esc(t.ev)+'</td>'+xlScore(t.n,s,'score')+
+         '<td class="dt dsk'+(s>=SN_SCORE.done?' ok':'')+'">'+(s>=SN_SCORE.done?esc(d||''):s?'재실습':'')+'</td></tr>';
+    }
+  }
+  h+='</tbody></table></div>';
+  h+=renderComp(c);
+  return h;
+}
+function legend(){return '<div class="legend"><span><i style="background:var(--s0)"></i>없음</span><span><i style="background:var(--s1)"></i>1 미흡</span><span><i style="background:var(--s2)"></i>2 보완</span><span><i style="background:var(--s3)"></i>3 완료</span><span><i style="background:var(--s4)"></i>4 우수</span></div>';}
+/* 역량 · 준법 · 판정 (엑셀 63~74행) */
+function renderComp(c){
+  var h='<div class="xcard"><h2>4주차 역량 평가 <small>1~4점 · 판정은 4주차 점수로</small></h2>'+
+    '<table class="xl" id="xlComp"><thead><tr><th>역량</th><th class="w-kd">구분</th><th class="w-v">1</th><th class="w-v">2</th><th class="w-v">3</th><th class="w-v">4</th></tr></thead><tbody>',i,k,o;
+  for(i=0;i<SN_COMP.length;i++){k=SN_COMP[i];o=c.comp[k]||{};
+    h+='<tr data-comp="'+i+'"><td class="cl" rowspan="2">'+esc(k)+'</td><td class="kd">초기</td>'+xlScore(i,o.a||0,'ca')+'</tr>'+
+       '<tr><td class="kd">4주차</td>'+xlScore(i,o.b||0,'cb')+'</tr>';}
+  h+='<tr><td class="cl">준법 점검</td><td class="lw" colspan="3"><button type="button" data-law="적합" class="ok'+(c.law==='적합'?' on':'')+'">적합</button></td><td class="lw" colspan="2"><button type="button" data-law="보완필요" class="no'+(c.law==='보완필요'?' on':'')+'">보완필요</button></td></tr>';
+  h+='</tbody></table>';
+  var j=snJudge(c);
+  h+='<table class="xl sm" style="margin-top:-1px"><thead><tr><th>역량 평균</th><th>최저 점수</th><th>과제 완료</th><th>준법</th><th>최종 판정</th></tr></thead><tbody><tr>'+
+     '<td>'+(j.avg===null?'—':j.avg)+'</td><td>'+(j.min===null?'—':j.min)+'</td><td>'+j.done+'/'+SN_TASKS.length+'</td><td>'+esc(c.law||'—')+'</td>'+
+     '<td style="color:'+(j.pass?'#047857':'#C0262D')+';font-size:13px">'+esc(j.text)+'</td></tr></tbody></table>'+
+     '<div style="padding:10px 14px 14px"><div style="font-size:12px;color:var(--sub);line-height:1.55">통과 = 과제 '+SN_RULE.tasks+'개 모두 3점 이상 · 4주차 역량 평균 '+SN_RULE.avg+' 이상 · 최저 '+SN_RULE.min+' 이상 · 준법 '+SN_RULE.law+'. 하나라도 안 되면 「'+SN_RULE.fail+'」.</div>'+
+     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4</a></div></div></div>';
+  return h;
+}
+
+/* ── 📅 4주 구성 ── */
+function renderPlan(c){
+  var h='<div class="card"><h2>4주 교육 구성</h2><div class="flow">',i,f=SN_FLOW.split('→');
+  for(i=0;i<f.length;i++)h+='<span>'+(i+1)+'. '+esc(f[i].trim())+'</span>';
+  h+='</div><div class="sub" style="font-size:13px;color:var(--sub);line-height:1.6">주마다 — 자료로 <b>교육</b> → 과제의 실습/적용 방법대로 <b>실습</b> → 고객 앞 <b>현장 적용</b> → 주간 점검에서 <b>피드백</b>(📝 기록) → 2점 이하 과제는 <b>재실습</b>. 과제를 누르면 공부할 자료가 같이 열립니다.</div></div>';
+  if(SN_NEED.length){
+    h+='<div class="card"><h2>📮 아직 없는 자료 <small>받으면 그 과제에 넣습니다 — 없는 것은 지어 넣지 않았습니다</small></h2>';
+    for(i=0;i<SN_NEED.length;i++)h+='<div class="need"><b>'+esc(SN_NEED[i].t)+' <i>과제 '+SN_NEED[i].n.join(' · ')+'</i></b><small>'+esc(SN_NEED[i].ask)+'</small></div>';
+    h+='</div>';
+  }
+  for(var w=0;w<SN_WEEKS.length;w++){
+    var W=SN_WEEKS[w],done=0,redo=[];
+    for(i=0;i<W.tasks.length;i++){var s=scoreOf(c,W.tasks[i]);if(s>=SN_SCORE.done)done++;else if(s)redo.push(W.tasks[i]);}
+    h+='<div class="card wk" id="wk'+W.w+'"><h2><span class="wn">'+W.w+'</span>'+esc(W.t)+' <small>완료 '+done+'/'+W.tasks.length+'</small></h2>'+
+       '<p class="goal">'+esc(W.goal)+'</p><div class="bar"><i style="width:'+Math.round(done/W.tasks.length*100)+'%"></i></div>';
+    for(i=0;i<W.tasks.length;i++){
+      var t=taskOf(W.tasks[i]),s2=scoreOf(c,t.n),m=SN_MAT[t.n]||[],ml=[];
+      for(var q=0;q<m.length&&q<3;q++)ml.push(m[q].e+' '+m[q].t);
+      h+='<button type="button" class="wt" data-open="'+t.n+'"><span class="chip '+(s2?'s'+s2:'')+'">'+t.n+'</span><span class="tx"><b>'+esc(t.t)+'</b><small>실습 · '+esc(t.how)+'</small><small>📚 '+(ml.length?esc(ml.join(' · ')):'연결된 앱 자료 없음 — 관리자 자료로')+'</small></span><span class="ar">›</span></button>';
+    }
+    if(redo.length){var rn=[];for(i=0;i<redo.length;i++)rn.push(redo[i]+'. '+taskOf(redo[i]).t);h+='<div class="redo">🔁 <b>재실습</b> — '+esc(rn.join(' · '))+'</div>';}
+    h+='</div>';
+  }
+  return h;
+}
+
+/* ── 📝 기록 — 주간 체크인 · 역량 글 · 월간 피드백 · 30·60·90 ── */
+function fld(path,label,val,area){return '<label class="fld"><span>'+esc(label)+'</span>'+(area?'<textarea data-text="'+path+'">'+esc(val||'')+'</textarea>':'<input data-text="'+path+'" value="'+esc(val||'')+'"'+(/date$/.test(path)?' type="date"':'')+'>')+'</label>';}
+function fold(id,title,sub,body){return '<div class="fold'+(SN.open[id]?' open':'')+'" data-fold="'+id+'"><button type="button" data-tog="'+id+'">'+title+(sub?' <small>'+esc(sub)+'</small>':'')+'<span class="ar">›</span></button><div class="bd">'+body+'</div></div>';}
+function renderRec(c){
+  var h='<div class="card rec"><h2>주간 체크인 <small>매주 점검 후 기록</small></h2>',i,j,b;
+  for(i=0;i<SN_WEEKS.length;i++){var W=SN_WEEKS[i],o=c.week[W.w]||{};b='';
+    for(j=0;j<SN_WKF.length;j++)b+=fld('week.'+W.w+'.'+SN_WKF[j][0],SN_WKF[j][1],o[SN_WKF[j][0]],SN_WKF[j][0]!=='date'&&SN_WKF[j][0]!=='state');
+    h+=fold('w'+W.w,W.w+' · '+W.t,o.date||'',b);}
+  h+='</div><div class="card rec"><h2>역량 평가 기록 <small>증빙/관찰 · 강점 · 개선점 · 다음 육성목표</small></h2>';
+  for(i=0;i<SN_COMP.length;i++){var k=SN_COMP[i],oc=c.comp[k]||{};b='';
+    for(j=0;j<SN_COMPF.length;j++)b+=fld('comp.'+k+'.'+SN_COMPF[j][0],SN_COMPF[j][1],oc[SN_COMPF[j][0]],true);
+    h+=fold('c'+i,k,'초기 '+(oc.a||'—')+' · 4주차 '+(oc.b||'—'),b);}
+  h+='</div><div class="card rec"><h2>4주차 월간 피드백</h2>';
+  for(j=0;j<SN_MONF.length;j++)h+=fld('mon.'+SN_MONF[j][0],SN_MONF[j][1],c.mon[SN_MONF[j][0]],true);
+  h+='</div><div class="card rec"><h2>30·60·90일 후속관리</h2>';
+  for(i=0;i<SN_FOLLOW.length;i++){var f=SN_FOLLOW[i],of=c.fol[f]||{};b='';
+    for(j=0;j<SN_FOLF.length;j++)b+=fld('fol.'+f+'.'+SN_FOLF[j][0],SN_FOLF[j][1],of[SN_FOLF[j][0]],SN_FOLF[j][0]!=='date');
+    h+=fold('f'+i,f,of.date||'',b);}
+  h+='</div>';
+  return h;
+}
+
+/* ── 📖 자료 보기 — 과제를 누르면 그 과제의 공부 자료가 <b>바로</b> 열립니다.
+      위: 점수(1~4) · 자료 고르기 / 아래: 고른 자료를 그대로 (교재 쪽 · 담보 사전 · 화법 한 권 …).
+      자료가 없는 과제는 「📋 과제」(실습 · 증빙 · 확인 포인트 · 요청한 자료)가 먼저. ── */
+function matKeys(n){var m=SN_MAT[n]||[],r=[],i,hasX=0;for(i=0;i<m.length;i++){if(m[i].x)hasX=1;else r.push(String(i));}if(hasX)r.push('x');r.push('info');return r;}
+function openTask(n,key){
+  var c=snCur(),t=taskOf(n);if(!c||!t)return;
+  var s=scoreOf(c,n),o=c.task[n]||{},m=SN_MAT[n]||[],i,wk='',keys=matKeys(n);
+  if(!key||keys.indexOf(key)<0)key=keys[0];
+  for(i=0;i<SN_WEEKS.length;i++)if(SN_WEEKS[i].tasks.indexOf(n)>=0)wk=SN_WEEKS[i].w;
+  var h='<div class="vh"><div class="vt"><button class="x" type="button" data-act="close" aria-label="채점표로">‹ 채점표</button><span class="chip '+(s?'s'+s:'')+'">'+n+'</span><h3><small>'+t.st+'단계 · '+esc(SN_STAGE[t.st].t)+' · '+wk+'</small>'+esc(t.t)+'</h3></div>'+
+    '<div class="vs"><span>점수 · 확인일<br>'+(o.d?esc(o.d):'—')+'</span>'+scoreBtns(n,s,'score')+'</div><div class="mt" role="tablist">';
+  for(i=0;i<keys.length;i++){var k=keys[i],lab;
+    if(k==='x'){var nx=0;for(var q=0;q<m.length;q++)if(m[q].x)nx++;lab='🏛 근거 '+nx;}
+    else if(k==='info')lab='📋 과제'+(needOf(n).length?' · 📮 요청 자료':'');
+    else lab=m[+k].e+' '+m[+k].t;
+    h+='<button type="button" role="tab" data-mt="'+k+'" class="'+(k===key?'on':'')+'" aria-selected="'+(k===key)+'">'+esc(lab)+'</button>';}
+  h+='</div></div><div class="vb" id="vb">';
+  if(key==='info'){
+    h+='<div class="in"><div class="it" style="margin-top:0"><span>실습/적용 방법</span><p>'+esc(t.how)+'</p></div>'+
+      '<div class="it"><span>증빙</span><p>'+esc(t.ev)+'</p></div>'+
+      '<div class="it chk"><span>관리자 확인 포인트</span><p>'+esc(t.chk)+'</p></div>';
+    var nd=needOf(n);
+    if(nd.length){h+='<div class="it"><span>📮 아직 없는 자료 — 받으면 넣습니다</span>';for(i=0;i<nd.length;i++)h+='<div class="need"><b>'+esc(nd[i].t)+'</b><small>'+esc(nd[i].ask)+'</small></div>';h+='</div>';}
+    else if(keys.length===1)h+='<div class="it"><div class="none">앱 안에 딱 맞는 자료가 아직 없습니다 — 지어 넣지 않았습니다.</div></div>';
+    h+=fld('task.'+n+'.fb','피드백/보완',o.fb,true)+fld('task.'+n+'.re','재실습 계획',o.re,true)+'</div>';
+  }else if(key==='x'){
+    h+='<div class="in"><div class="it mats" style="margin-top:0"><span>🏛 근거 — 공신력 있는 기관 원문 (누르면 새 창)</span>';
+    for(i=0;i<m.length;i++)if(m[i].x)h+=matA(n,i);
+    h+='</div></div>';
+  }else{
+    var mm=m[+key];
+    if(mm.go){
+      h+='<div class="in"><div class="it mats" style="margin-top:0"><span>이 자료는 앱의 한 화면입니다</span>'+matA(n,+key)+'</div><div class="it"><p style="font-size:13.5px;color:var(--sub)">'+esc(mm.d||'')+'</p></div></div>';
+    }else{
+      h+='<div class="vfr"><div class="vbar"><span>'+esc(mm.d||mm.t)+'</span><a href="'+esc(matHref(mm))+'" data-mat="'+n+':'+key+'" target="_blank" rel="noopener">↗ 크게</a></div>'+
+         '<iframe class="mf" title="'+esc(mm.t)+'" src="'+esc(matSrc(mm))+'"'+(matDeck(mm)?' data-deck="1"':'')+'></iframe></div>';
+    }
+  }
+  h+='</div>';
+  document.getElementById('pg').innerHTML=h;
+  document.getElementById('ov').classList.add('on');
+  document.body.style.overflow='hidden';
+  SN.sheet=n;SN.mt=key;
+}
+function scoreHead(n){var c=snCur(),s=scoreOf(c,n),o=c.task[n]||{},pg=document.getElementById('pg');
+  var ch=pg.querySelector('.vt .chip');if(ch)ch.className='chip'+(s?' s'+s:'');
+  var vs=pg.querySelector('.vs');if(vs)vs.innerHTML='<span>점수 · 확인일<br>'+(o.d?esc(o.d):'—')+'</span>'+scoreBtns(n,s,'score');}
+function closeTask(){document.getElementById('ov').classList.remove('on');document.body.style.overflow='';SN.sheet=0;render();}
+/* 자료 — {bm:'권-쪽'} 은 보험 마스터 아카데미 그 쪽, {go:'앱 화면 id'} 은 앱 안 그 화면, {u:'파일#자리'} 는 새 창.
+   앱 안에서 열렸으면 앱의 길(bohumAt · go)을 그대로 씁니다 — 새로 로그인하지 않게. */
+function matA(n,i){var m=SN_MAT[n][i];return '<a href="'+esc(matHref(m))+'" data-mat="'+n+':'+i+'" target="_blank" rel="noopener"><span class="e">'+m.e+'</span><span><b>'+esc(m.t)+'</b><small>'+(m.src?'출처 · '+esc(m.src)+(m.d?' — ':''):'')+esc(m.d||'')+'</small></span><span class="ar">↗</span></a>';}
+function needOf(n){var r=[],i;for(i=0;i<SN_NEED.length;i++)if(SN_NEED[i].n.indexOf(n)>=0)r.push(SN_NEED[i]);return r;}
+/* 교재 덱(보험 마스터 1~9권 · TA · AP · PC · CS)은 아카데미 차림(메뉴 · 목차) 없이 <b>덱 그 쪽을 바로</b> 띄웁니다 —
+   덱이 칸 폭에 맞춰 장을 줄이고 그 쪽으로 스크롤합니다. 아카데미 안의 좁은 덱 칸에 끼우면 폰에서 한 장이 작게 섭니다.
+   ↗ 크게 는 아카데미 그 쪽 그대로(진도가 쌓이는 곳). */
+function matDeck(m){var k=m&&m.bm&&/^(BM\d|TA|AP|PC|CS)-(\d+)$/.exec(m.bm);return k?'보험아카데미/books/bm/'+k[1]+'.html#p'+k[2]:'';}
+function matSrc(m){return matDeck(m)||matHref(m);}
+function matHref(m){return m.x?m.x:m.bm?'보험아카데미/index.html#'+m.bm:m.go?'index.html?go='+m.go:m.u;}
+function matOpen(m){
+  var P=null;try{P=window.parent;if(!P||P===window||typeof P.go!=='function')P=null;}catch(e){P=null;}
+  if(!P)return false;
+  try{
+    if(m.bm&&typeof P.bohumAt==='function'){P.bohumAt(m.bm);return true;}
+    if(m.go){P.go(m.go);return true;}
+  }catch(e){}
+  return false;
+}
+
+/* ── 인쇄 · 엑셀 — 엑셀 육성관리표와 같은 차례 ── */
+function sheetHtml(c){
+  var j=snJudge(c),i,k,t,o,h='<h1>신입 TFA 개인별 육성관리표</h1>';
+  h+='<table><tr><th>성명</th><td>'+esc(c.name)+'</td><th>4주 운영 흐름</th><td>'+esc(SN_FLOW)+'</td></tr>'+
+     '<tr><th>입사일</th><td>'+esc(c.start)+'</td><th>주간 점검</th><td>'+esc(SN_CHECK)+'</td></tr>'+
+     '<tr><th>관리자</th><td>'+esc(c.mgr)+'</td><th>육성유형</th><td>'+esc(c.kind)+'</td></tr>'+
+     '<tr><th>현재단계</th><td colspan="3">'+esc(snStageNow(c))+'</td></tr></table>';
+  h+='<h2>주간 체크인 (매주 점검 후 기록)</h2><table><tr><th>주차</th>';for(i=0;i<SN_WKF.length;i++)h+='<th>'+SN_WKF[i][1]+'</th>';h+='</tr>';
+  for(k=0;k<SN_WEEKS.length;k++){o=c.week[SN_WEEKS[k].w]||{};h+='<tr><td>'+SN_WEEKS[k].w+'</td>';for(i=0;i<SN_WKF.length;i++)h+='<td>'+esc(o[SN_WKF[i][0]]||'')+'</td>';h+='</tr>';}
+  h+='</table><h2>'+SN_TASKS.length+'개 과제별 수행·증빙·관리자 확인</h2><table><tr><th>번호</th><th>단계</th><th>과제명</th><th>실습/적용 방법</th><th>증빙</th><th>관리자 확인 포인트</th><th>상태</th><th>점수(1~4)</th><th>확인일</th><th>피드백/보완</th><th>재실습 계획</th></tr>';
+  for(i=0;i<SN_TASKS.length;i++){t=SN_TASKS[i];o=c.task[t.n]||{};var s=o.s||0;
+    h+='<tr><td>'+t.n+'</td><td>'+t.st+'단계</td><td>'+esc(t.t)+'</td><td>'+esc(t.how)+'</td><td>'+esc(t.ev)+'</td><td>'+esc(t.chk)+'</td><td>'+(s>=SN_SCORE.done?'완료':s?'재실습':'미착수')+'</td><td>'+(s||'')+'</td><td>'+esc(o.d||'')+'</td><td>'+esc(o.fb||'')+'</td><td>'+esc(o.re||'')+'</td></tr>';}
+  h+='</table><h2>4주차 역량 평가 (1~4점)</h2><table><tr><th>역량</th><th>초기평가</th><th>4주차</th>';for(i=0;i<SN_COMPF.length;i++)h+='<th>'+SN_COMPF[i][1]+'</th>';h+='</tr>';
+  for(k=0;k<SN_COMP.length;k++){o=c.comp[SN_COMP[k]]||{};h+='<tr><td>'+esc(SN_COMP[k])+'</td><td>'+(o.a||'')+'</td><td>'+(o.b||'')+'</td>';for(i=0;i<SN_COMPF.length;i++)h+='<td>'+esc(o[SN_COMPF[i][0]]||'')+'</td>';h+='</tr>';}
+  h+='</table><table style="margin-top:4px"><tr><th>역량 평균</th><td>'+(j.avg===null?'':j.avg)+'</td><th>최저 점수</th><td>'+(j.min===null?'':j.min)+'</td><th>'+SN_TASKS.length+'개 과제 최종완료</th><td>'+j.done+'</td><th>준법 점검</th><td>'+esc(c.law||'')+'</td><th>최종 판정</th><td><b>'+esc(j.text)+'</b></td></tr></table>';
+  h+='<h2>4주차 월간 피드백</h2><table>';for(i=0;i<SN_MONF.length;i++)h+='<tr><th style="width:22%">'+SN_MONF[i][1]+'</th><td>'+esc(c.mon[SN_MONF[i][0]]||'')+'</td></tr>';
+  h+='</table><h2>30·60·90일 후속관리</h2><table><tr><th></th>';for(i=0;i<SN_FOLF.length;i++)h+='<th>'+SN_FOLF[i][1]+'</th>';h+='</tr>';
+  for(k=0;k<SN_FOLLOW.length;k++){o=c.fol[SN_FOLLOW[k]]||{};h+='<tr><td>'+SN_FOLLOW[k]+'</td>';for(i=0;i<SN_FOLF.length;i++)h+='<td>'+esc(o[SN_FOLF[i][0]]||'')+'</td>';h+='</tr>';}
+  return h+'</table>';
+}
+/* 📝 손으로 체크하는 A4 한 장(판 X850) — 글은 같은 sinip-data.js 에서, 머리 칸만 지금 교육생으로 */
+function a4Href(){var c=snCur();return 'sinip-a4.html'+(c&&c.name?'?who='+encodeURIComponent(c.name):'');}
+function doPrint(){var c=snCur();if(!c)return;document.getElementById('prt').innerHTML=sheetHtml(c);window.print();}
+function doXls(){
+  var c=snCur();if(!c)return;
+  var html='<html data-theme="light" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><meta name="color-scheme" content="light"><style>td,th{border:1px solid #999;vertical-align:top}th{background:#F3F4F6}</style></head><body>'+sheetHtml(c)+'</body></html>';
+  var blob=new Blob(['﻿'+html],{type:'application/vnd.ms-excel'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='육성관리표_'+c.name+'_'+today()+'.xls';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+/* ── 누르기 ── */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button,a');if(!b)return;
+  var d=b.dataset;
+  if(d.score){snSetScore(+d.score,+d.v);if(SN.sheet)scoreHead(SN.sheet);return;}
+  if(d.mt){openTask(SN.sheet,d.mt);return;}
+  if(d.ca!==undefined&&d.v){snSetComp(SN_COMP[+d.ca],'a',+d.v);return;}
+  if(d.cb!==undefined&&d.v){snSetComp(SN_COMP[+d.cb],'b',+d.v);return;}
+  if(d.law){snSetLaw(d.law);return;}
+  if(d.view){SN.view=d.view;render();window.scrollTo(0,0);return;}
+  if(d.open){openTask(+d.open);return;}
+  if(d.jump){var el=document.getElementById('stg'+d.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(d.tog){SN.open[d.tog]=!SN.open[d.tog];var f=b.parentNode;f.classList.toggle('open',!!SN.open[d.tog]);return;}
+  if(d.mat){var p=d.mat.split(':'),m=(SN_MAT[+p[0]]||[])[+p[1]];if(m&&matOpen(m))e.preventDefault();return;}
+  if(d.act==='close'){closeTask();return;}
+  if(d.act==='print'){doPrint();return;}
+  if(d.act==='xls'){doXls();return;}
+  if(b.id==='addWho'){
+    var nm=(prompt('교육생 이름 (점검 · 견본에는 「홍길동」)')||'').trim();
+    if(!nm)return;if(!SN.list[nm])SN.list[nm]=snBlank(nm);SN.curName=nm;snSaveLocal();snQueue();render();return;
+  }
+});
+document.getElementById('ov').addEventListener('click',function(e){if(e.target.id==='ov')closeTask();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SN.sheet)closeTask();});
+document.addEventListener('change',function(e){
+  if(e.target.id==='who'){SN.curName=e.target.value;snSaveLocal();render();return;}
+  if(e.target.dataset&&e.target.dataset.text){snSetText(e.target.dataset.text,e.target.value);}
+});
+snLoad();render();svPull();
+</script>
+</body>
+</html>

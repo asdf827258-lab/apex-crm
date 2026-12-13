@@ -87,21 +87,97 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑤ 장 모양');
   is(s[s.length - 1].layout === 'point' && s[s.length - 1].t === 'point', 'point — 테마 cta 장은 사진 대신 로고·팔로우 카드라서');
 
-  head('⑥ 상품전략기 6장');
+  head('⑥ 상품전략기 → 「가입하고 싶은」 상품 뉴스 (판 X834)');
   win.inwMeDel(); win.CN.imgs = {};
   const P = { id: 't', cat: '암·치료비', title: '큰 병원 암 치료를 많이 받을수록 더 받는 보장', one: '한 해에 몇 번 받았는지 세요.',
     get: ['상급종합병원에서 치료받은 해', '수술은 받을 때마다'], not: ['90일 안 진단이면 없어요'],
-    story: { text: '대장암으로 수술하고 같은 해에 항암약물을 받았어요. 다음 해엔 약물만 이어졌어요.' }, trust: '암 치료는 몇 년 이어져요. 같이 볼까요?' };
-  const S = I.caroPlan(P);
-  is(S.length === 6 && S[0].layout === 'cover' && S[5].layout === 'cta', '6장 · 표지로 시작 · 물어보기로 끝');
+    story: { text: '대장암으로 수술하고 같은 해에 항암약물을 받았어요. 다음 해엔 약물만 이어졌어요.' }, trust: '암 치료는 몇 년 이어져요. 같이 볼까요?',
+    numbers: [{ label: '입원지원금 구간', value: '연간 간병비 300만원 이상' }, { label: '암 수술', value: '수술 1회당 1,000만원' }, { label: '소식지 기준 매년', value: '6천만원' }, { label: '메리츠 기준', value: '500만원' }],
+    isNew: true, mlabel: '2026년 12월' };
+  const S = I.caroPlan(P), K = S.map(x => x.kicker);
+  is(S.length === 9 && S[0].layout === 'cover' && S[8].layout === 'cta', '9장 · 표지로 시작 · 같이 봐요로 끝 (' + S.length + ')');
+  is(/새로 나온 보장 소식/.test(S[0].kicker), '이번 달 상품이면 표지에 「새로 나온 보장 소식」');
+  is(K.join('|') === '2026년 12월 · 새로 나온 보장 소식|요즘 이런 걱정|그래서 나온 보장|약관으로 확인한 숫자|숫자로 더 보면|예를 들어|내 보험 셀프 체크|꼭 알아 두세요|같이 확인해요', '뉴스 순서: 걱정 → 보장 → 숫자 → 사례 → 셀프 체크 → 꼭 알아 두세요 → 같이 봐요');
+  const st = S.find(x => x.layout === 'stat');
+  is(st && st.big === '1,000만원' && /\*\*1,000만원\*\*/.test(st.title), '큰 숫자는 받는 돈 — 「300만원 이상」 같은 문턱 숫자는 크게 안 씀 (' + (st && st.big) + ')');
+  is(!/소식지/.test(JSON.stringify(S)) && !/500만원|6천만원/.test(JSON.stringify(S)), '「소식지」·회사 이름이 든 숫자 줄은 뺀다');
+  is(/이게 있나요/.test(S.find(x => /셀프 체크/.test(x.kicker)).title), '셀프 체크 장은 「지금 보험에 이게 있나요?」');
+  is(S.some(x => /꼭 알아 두세요/.test(x.kicker)), '★ 못 받는 경우 장은 빼지 않는다');
   const q = S.find(x => x.layout === 'quote');
   is(q && /가상 사례/.test(q.sub), '사례 장은 「예를 들어 · 가상 사례」');
   is(!/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|NH|AIA|처브/.test(JSON.stringify(S)), '장 어디에도 회사 이름이 없다');
-  win.inwOpen(P);
-  is(win.CN.ai.length === 6 && /약관 근거/.test(win.CN.aiTopic), '캐러셀 칸에 6장 · 원문 칸에 고객 화면 글(「원문에 없던 숫자」 헛경고 0)');
-  is(win.cardnewsSlides().length === 6, '내 소개 장을 꺼 두면 6장 그대로');
+  const S2 = I.caroPlan(Object.assign({}, P, { numbers: [{ label: '일당', value: '가입금액의 50% / 100%' }], isNew: false, trust: '약관을 보니 하루 6시간만 써도 나와요. 같이 볼까요?' }));
+  is(!S2.some(x => x.layout === 'stat') && S2.length === 8, '받는 돈 숫자가 없으면 큰 숫자 장을 건너뛴다');
+  is(/보장 뉴스/.test(S2[0].kicker) && /충분할까요/.test(S2[1].title), '지난달 상품은 「보장 뉴스」 · 약관 설명으로 시작하는 글은 걱정 장에 안 씀');
+  win.inwCaro(P);
+  is(win.CN.ai.length === 9 && /약관 근거/.test(win.CN.aiTopic) && /1,000만원/.test(win.CN.aiTopic), '「🃏 카드뉴스로 만들기」 → 캐러셀 칸에 9장 · 원문 칸에 숫자까지(「원문에 없던 숫자」 헛경고 0)');
+  is(win.cardnewsSlides().length === 9, '내 소개 장을 꺼 두면 9장 그대로');
   win.inwMeAdd(); await tick();
-  is(win.cardnewsSlides().length === 7, '켜 두면 상품전략기 캐러셀에도 7번째로');
+  is(win.cardnewsSlides().length === 10, '켜 두면 상품전략기 캐러셀에도 10번째로');
+  is(/numbers: \(c\.c_numbers/.test(INS) && /소식지/.test(pay), '상품전략기는 고객 화면 숫자(c_numbers)만 · 「소식지」 줄은 거른다');
+
+  head('⑥+ 📜 고객에게 보낼 한 장 — 길게 한 장 (판 X834 · 「카드뉴스가 아니라 고객에게 보낼 한장으로 길게 딱 깔끔하게」)');
+  { const L = I.longPlan(P), J = JSON.stringify(L);
+    is(typeof win.inwOpen === 'function' && /LONG\.P = P;[\s\S]{0,200}longShow\(\)/.test(SRC), '상품전략기 「📣 고객뉴스」 → 한 장 창이 먼저(카드뉴스는 그 안 「🃏 카드뉴스로 만들기」)');
+    is(L.big && L.big.big === '1,000만원' && /^2026년 12월 · 새로 나온 보장$/.test(L.chip), '큰 숫자는 받는 돈(약관 근거 c_numbers)');
+    is(!/소식지|500만원|6천만원/.test(J) && !/삼성|한화|메리츠|현대해상|라이나|교보|메트라이프|DB손|KB손|흥국|롯데|AIA|처브/.test(J), '회사 이름 · 「소식지」 줄 없음');
+    is(L.get.length <= 3 && L.not.length <= 2 && L.get.every((t, i) => P.get[i].indexOf(t.replace(/…$/, '')) === 0), '어렵지 않게 — 셀프 체크 3줄 · 꼭 알아 두세요 2줄, 글은 고객 화면 글 앞부분 그대로');
+    const lg = 'a'.repeat(30) + '(가입 1년 안 50%) ' + 'b'.repeat(20) + ', 다음 마디';
+    is(I.chkCut('짧은 줄') === '짧은 줄' && !/\([^)]*$/.test(I.chkCut(lg)), '긴 줄은 마디 앞에서 — 괄호 속에서 안 끊음');
+    is(/가상 사례예요\. 실제로 받는 금액은 가입 내용에 따라 달라요/.test(SRC) && /꼭 알아 두세요/.test(SRC), '「예를 들어」 는 가상 사례 · 「꼭 알아 두세요」 를 빼지 않음');
+    is(/보내는 사람/.test(SRC) && /meName\(\)/.test(SRC.slice(SRC.indexOf('function longPaint'))), '맨 아래 보내는 사람 = 내 사진 · 이름 · 한마디(이 기기에만)');
+    is(/꾹 눌러 저장/.test(SRC) && /function \(\) \{\s*if \(!LONG\.c\) return;\s*if \(typeof cnDownload === 'function'\)/.test(SRC) && /navigator\.share\(\{ files: \[f\] \}\)/.test(SRC), '⬇ 저장(CRM cnDownload) · 📤 공유 · 카톡 안에선 「꾹 눌러 저장」');
+    is(/LF = ' Pretendard, /.test(SRC), '캔버스 글꼴 줄이 맞는 모양(「800 68px Pretendard, …」)');
+    is(/#inwLong button\{min-height:44px/.test(SRC) && /#inwLong \.me input\{min-height:44px/.test(SRC), '단추·입력칸 44px');
+  }
+
+  head('⑥+++ 🔥 후킹 (판 X834 · 「너무 어려워 강력한 후킹과 자극이 필요해 !」)');
+  { const K = ['cancer', 'care', 'brainheart', 'simple', 'health', 'life', 'annuity', 'dollar', 'driver', 'kids', 'etc'];
+    is(K.every(k => I.HOOK[k] && I.HOOK[k].length === 3 && /\*\*[^*]+\*\*/.test(I.HOOK[k][0] + I.HOOK[k][1])), '갈래 열한 개마다 물음 두 줄(강조 말) + 한 줄');
+    is(K.every(k => !/\d/.test(I.HOOK[k].join(''))), '★ 물음에는 숫자 없음 — 숫자는 「약관으로 확인한 숫자」 한 곳에서만');
+    is(I.longPlan(Object.assign({}, P, { kind: 'cancer' })).hook2 === I.HOOK.cancer[1] && I.longPlan(Object.assign({}, P, { kind: 'simple' })).kind === 'simple', '상품전략기 갈래(category)로 물음을 고른다');
+    is(I.longPlan({ title: '간병인 쓴 날마다', cat: '' }).kind === 'care', '갈래가 없으면 상품 이름으로');
+    is(/kind: p\.category/.test(INS), '상품전략기가 갈래를 넘긴다');
+    is(/var g = longImg\('hero'\), CH = g \? Math\.round\(LW \* 5 \/ 4\)/.test(SRC) && /fs = 116/.test(SRC), '「확 와닿게」 — 표지는 그림 화면 가득(4:5) 위에 물음 최대 116px');
+    is(!/3초 셀프 체크/.test(SRC) && !/가상 사례예요\. 받는 금액/.test(SRC) && !/⚠ 꼭 알아 두세요/.test(SRC), '「글이 너무 많아」 → 한 장에서 셀프 체크 · 사례 · 꼭 알아 두세요 상자 걷음');
+    is(/내 보험엔 이게 \*\*있을까요\?\*\*/.test(SRC) && /빈 곳은 아프고 나서야 보여요/.test(SRC) && /「궁금해요」 한 마디만 보내 주세요/.test(SRC), '물음 하나 + 연락 단추 하나(「궁금해요」 한 마디)');
+    is(/'이 보장이 없으면'/.test(SRC) && /'0원'/.test(SRC) && /'이 보장 하나로'/.test(SRC) && /BIG = B\.big \+ '!'/.test(SRC), '「최대 얼마!」 카드 — 없으면 0원 · 이 보장 하나로 · 큰 노란 숫자!');
+  }
+  head('⑥+++++ 📰 실제 뉴스로 겁 주고 → 해결 (판 X834 · 「실제 뉴스로 겁을 주고 우리가 해결해 줄게! 느낌으로」)');
+  { const K = ['cancer', 'care', 'brainheart', 'simple', 'health', 'life', 'annuity', 'dollar', 'driver', 'kids', 'etc'];
+    is(K.every(k => I.NEWS[k] && I.NEWS[k].h && I.NEWS[k].src && /\d{4}|법/.test(I.NEWS[k].src)), '갈래 열한 개 모두 실제 뉴스 — 출처·연도(또는 법 조항) 붙임');
+    is(I.NEWS.cancer.h.indexOf('28만 8천') >= 0 && /국가암등록통계/.test(I.NEWS.cancer.src) && /370만 원/.test(I.NEWS.care.h) && /한국보건사회연구원/.test(I.NEWS.care.src), '숫자는 찾아 확인한 그대로(암 28만 8천 · 간병 370만 원)');
+    is(/49%/.test(I.NEWS.brainheart.h) && /119%/.test(I.NEWS.brainheart.h) && /3,000만 원/.test(I.NEWS.driver.h) && /제5조의13/.test(I.NEWS.driver.src), '심근경색 49%·119% · 스쿨존 3,000만 원(법 조항)');
+    is(I.longPlan(Object.assign({}, P, { kind: 'care' })).news === I.NEWS.care, '상품 갈래로 뉴스를 고른다');
+    is(/'📰 실제 뉴스'/.test(SRC) && /'출처 · ' \+ N2\.src/.test(SRC) && /이렇게 해결해 드릴게요/.test(SRC) && /'걱정 마세요\.'/.test(SRC), '뉴스 카드(출처 줄) → 「걱정 마세요. 이렇게 해결해 드릴게요」');
+  }
+
+  head('⑥++++ 💰 「최대 얼마!」 (판 X834 · 「최대 얼마! 약간 이런 느낌으로 이득 어필이 더 제대로였으면 해」)');
+  { const M = (a) => I.maxPick(a);
+    const r1 = M([{ label: '암 통합치료비 1억 가입 시 암 수술', value: '수술 1회당 1,000만원' }, { label: '암 통합치료비 1년 총 한도', value: '가입금액까지' }]);
+    is(r1 && r1.big === '최대 1억원' && r1.pre === '1년에' && r1.base === '1억원 가입 시', '「1억 가입 시」 + 「1년 총 한도 = 가입금액까지」 → 1년에 최대 1억원');
+    is(M([{ label: '받은 돈 합계 한도', value: '10억원' }]).big === '최대 10억원', '이름에 「한도」 인 돈 → 최대');
+    is(M([{ label: '수술', value: '수술 1회당 1,000만원' }, { label: '표적', value: '1년에 1번 3,000만원' }]).big === '3,000만원', '한도가 아니면 가장 큰 받는 돈 — 「최대」 안 붙임');
+    is(!M([{ label: '입원지원금 구간', value: '연간 간병비 300만원 이상' }]) && !M([{ label: '간병비 합산 인정', value: '하루 25만원까지' }]), '문턱·인정 숫자는 크게 안 씀');
+    is(M([{ label: '일당 받는 날', value: '하루 6시간 이상 쓴 날, 1회 입원당 365일까지' }]).big === '최대 365일', '「365일까지」 → 최대 365일');
+    is(M([{ label: '기본사망보험금', value: '1년까지 가입금액 100% → 해마다 10%씩 늘어 11년째부터 200%' }]).big === '최대 가입금액 200%' && M([{ label: '사망', value: '가입금액 100% + 낸 보험료 총액의 10%씩 늘어' }]).big === '가입금액 100%', '% 는 「…부터 200%」 일 때만 최대');
+    is(!M([{ label: '노치원 지원금', value: '1만원' }]), '작은 돈(10만원 미만)은 크게 안 씀');
+    is(I.gainRows([{ label: '혈전용해치료(1억 가입 시)', value: '1년에 1번 2,500만원' }, { label: '납입 중 해지', value: '50%' }], null).join('|') === '혈전용해치료 — 1년에 1번 2,500만원', '받는 돈 줄 — 해지·환급 줄 빼고, 빈 괄호 없이');
+    is(/'※ ' \+ D\.not\[0\]/.test(SRC), '정직 — 꼭 알아 둘 첫 줄은 작은 글씨로 남김');
+    is(/본인인증 한 번이면,/.test(SRC) && /'어떤 궁금한 것도', '답변 드릴 수 있어요'/.test(SRC) && !/증권 사진 한 장/.test(SRC), '끝 문구 = 「본인인증 한 번이면, 어떤 궁금한 것도 답변 드릴 수 있어요」(증권 사진 문구 걷음)');
+  }
+
+  head('⑥++ 🖼 그림 삽입 (판 X834 · 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」)');
+  { const pr = ['hero', 'story'].map(k => I.picPrompt(k, P));   // 사례 그림 글은 남겨 두지만 한 장에는 머리 그림만
+    is(pr.every(t => /absolutely no text, no letters, no numbers, no logos/.test(t) && /no hospital or company names/.test(t)), '그림에 글자·숫자·로고·병원·회사 이름 금지(숫자는 약관 근거 글로만)');
+    is(/병원 로비/.test(I.picScene(P).hero) && /간병인/.test(I.picScene({ title: '간병인 쓴 날마다' }).hero), '보장 갈래에 맞는 장면(암 · 간병 …)');
+    is(/이야기 장면 — /.test(pr[1]) && /no graphic medical scenes/.test(pr[1]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
+    is(/longImg\('hero'\)/.test(SRC) && !/pic\(x, dry, '(hero|story)'/.test(SRC) && /PIC_SLOTS = \['hero'\]/.test(SRC), '그림은 표지 한 장(화면 가득) — 그림이 없으면 남색 표지');
+    is(/if \(picCan\(\)\) window\.inwPicGen\(false\)/.test(SRC), '창이 열리면 빈 그림을 저절로 만든다(Gemini 연결이 있을 때)');
+    is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /aspectRatio: '4:5'/.test(SRC) && /vertical 4:5/.test(I.picPrompt('hero', P)) && /no blood/.test(I.picPrompt('hero', P)), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 표지 4:5 · 걱정이 스치는 순간 · 피 없음');
+    is(/📷 ' \+ N\[s\]/.test(SRC) && /function \(inp\) \{\s*var f = inp && inp\.files && inp\.files\[0\], slot/.test(SRC), '칸마다 📷 직접 올리기 · 바꾸기');
+    is(/force \? !\(have\[s\] && have\[s\]\.mine\)/.test(SRC), '「다시 만들기」 는 직접 올린 사진은 그대로 둔다');
+  }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -110,7 +186,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑧ 옛 폰 · 이 기기에만');
   const c2 = code.replace(/\/\/[^\n]*/g, '');
   is(!/=>/.test(c2) && !/\(\?<[=!]/.test(c2) && !/\blet\s|\bconst\s|`/.test(c2), 'ES5 — 화살표·let·const·템플릿 글자·lookbehind 없음');
-  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1)');
+  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch 만');
 
   console.log('\n' + (bad ? '✗ ' + bad + '/' + n + ' 실패' : '✓ ' + n + '개 모두 통과'));
   process.exit(bad ? 1 : 0);

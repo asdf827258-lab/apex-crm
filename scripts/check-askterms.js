@@ -9,6 +9,7 @@
      ② 📅 이번 달 약관 판이 바뀐 상품 — 같은 상품의 지난 판 발췌와 맞대기(빌드가 terms_changes 로 실음), 다른 특약끼리는 짝 안 지음
      ③ ⚠ 이 상품 원문에만 있는 제한 말 — 감액·면책·제외·지급하지 않음, 숫자는 그 문장/줄이 제한일 때만
      ④ 🧩 조합기 「왜 이 조합?」 → 「⚖ 원문끼리」 로 바로
+     ⑤ 📋 질문 10개 × 상품 한 장 표 + 인쇄(판 X834 · 「다음 좋은 아이디어 또 제출해」 → 「응 순서대로 하는데…」)
    ★ 전부 발췌 글자로만 — 못 찾음 ≠ 보장 안 함, 판정·새 숫자 없음
    ══════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -44,6 +45,16 @@ const tno = w => { const m = /^\s*(\d+(?:-\d+)?)\b/.exec(String(w || '').replace
 is(tc.every(g => g.pairs.every(p => !tno(p.old.where) || !tno(p.new.where) || tno(p.old.where) === tno(p.new.where))), '다른 특약끼리는 「바뀐 문장」 짝을 짓지 않음');
 is(/두 판에서 같이 읽은 문장 <b>\$\{g\.same\}개<\/b>는 글자 그대로 같아요/.test(H) && /지난 판과 다른 특약을 발췌해서 맞댈 문장이 없어요/.test(H), '바뀐 문장이 없으면 그렇다고만 적음(같은 문장 수 · 맞댈 문장 없음)');
 
+head('②+ 지난 판 PDF 전체와 맞대기 (판 X834 ④)');
+{ const ok = tc.filter(g => g.pdf && g.pdf.checked);
+  is(ok.length === tc.length, '판 바뀐 상품마다 지난 판 PDF 를 찾아 맞댐 (' + ok.map(g => g.company + ' ' + g.pdf.same + '/' + g.pdf.checked).join(' · ') + ')');
+  is(ok.every(g => g.pdf.same + (g.pdf.new_only || []).length === g.pdf.checked), '센 문장 = 그대로 있음 + 그대로는 없음 (빠짐·겹침 0)');
+  is(ok.some(g => g.pdf.same > 0), '글자 그대로 있는 문장이 잡힌다(PDF 글 뽑기가 맞음)');
+  is(ok.every(g => (g.pdf.new_only || []).every(a => a.quote && a.pid && 'tno' in a)), '그대로 없는 문장마다 문장 · 상품 · 특약 번호');
+  is(ok.every(g => !('changed' in g.pdf)) && !/가장 비슷한 지난 판 문장/.test(H.replace(/\/\*[\s\S]*?\*\//g, '')), '「가장 비슷한 옛 문장」 짝짓기는 안 함 — 다른 특약 문구를 짝지었음');
+}
+is(/새로 생긴 특약일 수 있어요\(약관 목차로 확인\)/.test(H) && /새로 생긴 특약이거나 글이 바뀐 곳 — 약관 원문으로 확인/.test(H), '판정 없이 「확인할 곳」 으로만 말한다');
+
 head('③ 이 상품 원문에만 있는 제한 말');
 let u = ctx.qdUniq(['계약일부터 1년 미만 보험가입금액의 50%를 감액하여 지급', '보험가입금액을 지급합니다'], '가입 초기 감액');
 is(u[0].map(x => x.m).includes('감액') && u[0].some(x => x.m === '50%'), '한 상품만 감액 → 감액 · 50% (' + u[0].map(x => x.m).join('·') + ')');
@@ -64,6 +75,16 @@ is(/onclick="cbToRaw\(\['\$\{ids\.join/.test(H) && /⚖ 이 상품들 약관 원
 head('⑤ 글자 · 단추 크기');
 const css = (H.match(/\.(qa|tcg|qd-lim)[^{]*\{[^}]*\}/g) || []).join('\n');
 const fsz = [...css.matchAll(/font-size:(\d+)px/g)].map(m => +m[1]);
+head('⑤ 질문 10개 × 상품 한 장 표 (판 X834)');
+is(/function askGrid\(ps\)/.test(H) && /function askGridHTML\(/.test(H) && /function askPrint\(/.test(H), '표 · 인쇄 함수가 있다');
+is(/📋 질문 \$\{ASK_Q\.length\}개 × 상품 한 장 표/.test(H), '찾기 칸 아래 「📋 질문 10개 × 상품 한 장 표」 단추');
+is(/전체 상품으로는 표를 못 만들어요/.test(H), '전체(196개)로는 표를 안 그린다 — 조합·직접 비교에 고른 상품만');
+is(/ASK\.grid=false;askGo\(/.test(H), '칸을 누르면 그 질문의 원문 찾기로');
+is(/「발췌에 없음」 은 보장을 안 한다는 뜻이 아니에요/.test(H) && /「발췌에 없음」 은 보장 안 함이 아님/.test(H), '화면·인쇄 모두 「발췌에 없음 ≠ 보장 안 함」');
+is(/\.qg-c\{[^}]*white-space:normal/.test(H) && /\.qg-c\{[^}]*min-height:44px/.test(H), '칸은 줄바꿈 · 44px 이상');
+is(/ASK_Q\.map\(q => \(\{ q, cs: ps\.map\(p => askFind\(p, askWords\(q\)\)\[0\] \|\| null\)/.test(H), '질문마다 상품 칸 하나 — 위 찾기와 같은 askFind(첫 문장)');
+is(/ps = ps\.slice\(0, CMP_MAX\)/.test(H), '상품은 직접 비교 한도(CMP_MAX)까지');
+
 is(fsz.length > 0 && fsz.every(x => x >= 13), '글자 13px 이상 (' + [...new Set(fsz)].join(',') + ')');
 is(/\.qa-in input\{[^}]*min-height:48px/.test(H) && /\.qa-chips \.chip\{min-height:44px/.test(H) && /\.qa-cp\{min-height:44px/.test(H), '입력칸·칩·복사 단추 44px 이상');
 
