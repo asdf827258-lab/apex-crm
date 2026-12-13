@@ -10,6 +10,8 @@
      3. 「+ 손으로 적기 / + 제안 더하기」 를 누르면 담보판까지 펴고 그 칸에 커서가 간다.
      4. ⑤ 표준 담보표 — 빈 담보는 접어 두고 「빈 담보 N개도 보기」 로 편다. 화면이 확 짧아진다.   */
 const { chromium } = require('playwright');
+/* 판 X861 에 견본(doSample)에 더한 순환계 담보 — 높이를 잴 때만 뺍니다([5] 참고) · 걸개는 여기 한 곳 */
+const SAMPLE_X861 = ['brainT', 'icu', 'cvTx', 'circT', 'stent', 'circS', 'icuC'];
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd();
 const srv = http.createServer((rq, rs) => {
@@ -139,8 +141,13 @@ const head = (t) => console.log('\n' + t);
   is(/300만원/.test(X.rep), '최종 보고서 계약 칩도 「300만원」 — ' + X.rep);
 
   head('[5] ⑤ 표준 담보표 — 빈 담보는 접혀 있나');
-  const T = await pg.evaluate(() => {
-    localStorage.clear(); doSample(); go('edit');
+  /* ★ 판 X861 — 견본에 순환계 담보 일곱 줄이 늘었습니다(「뇌심장 치료과정도 견본에 담보 넣어서 보여줘」).
+     이 자가 지키는 것은 「적는 칸(틀)이 다시 길어지지 않나」 이지 견본에 담보가 몇 줄인가가 아닙니다 (8번).
+     그래서 높이는 <b>그 일곱 줄을 뺀 같은 견본</b>으로 잽니다 — 줄 수가 같으니 기준선(9,400 · 9,000)도 그대로입니다. */
+  const T = await pg.evaluate((extra) => {
+    localStorage.clear(); doSample();
+    S.before.concat(S.after).forEach(function (p) { extra.forEach(function (k) { delete p.cov[k]; }); }); save();
+    go('edit');
     var box = document.getElementById('stBox');
     var rows = box.querySelectorAll('table tr').length, more = box.querySelectorAll('tr.stmore').length, h = document.body.scrollHeight;
     /* ★ 판 X712 — <b>덮개</b>(위 띠 · 단추 묶음 · 📚 보는 자료 띠 · 말풍선)와
@@ -158,7 +165,7 @@ const head = (t) => console.log('\n' + t);
     var txt = document.getElementById('stBox').querySelector('tr.stmore button').textContent;
     stEmp(g0);
     return { rows: rows, more: more, h: h, all: all, rows2: rows2, txt: txt, chrome: chrome };
-  });
+  }, SAMPLE_X861);
   is(T.rows < T.all, '처음에는 적힌 담보만 — 표 줄 ' + T.rows + '줄 (담보 ' + T.all + '가지 전부가 아님)');
   is(T.more >= 5, '묶음마다 「빈 담보 N개도 보기」 단추 ' + T.more + '개');
   is(T.rows2 > T.rows && /빈 담보 접기/.test(T.txt), '누르면 그 묶음만 다 펴고 「빈 담보 접기」 로 바뀐다');
