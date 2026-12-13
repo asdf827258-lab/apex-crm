@@ -2839,7 +2839,7 @@
     st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
     st_pc: ['cs_calc', 'finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'cs_gso'],   /* 판 X854 — 보험사 전산은 🔎 찾아보기 한 칸으로(아래 find) */
-    st_cm: ['pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
+    st_cm: ['cc_hub', 'pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
     talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
     study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],

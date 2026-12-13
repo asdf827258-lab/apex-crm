@@ -16407,15 +16407,20 @@ var TABS=[
    {id:'inv_perf',icon:'📐',title:'성과·자산배분',cnt:'',ak:'투자·경제',hide:true}
  ]},
  {group:'계약·청구',items:[
-   {id:'pdel',tk:'계약관리',icon:'📮',title:'증권 전달',cnt:'',ak:'계약관리 증권전달 속지 안내장 담보풀이 보험사연락처 전달화법 사후관리 소개'},
-   {id:'contracts',icon:'📜',title:'계약관리 판단',cnt:'17',ak:'계약관리'},
-   {id:'endorse',icon:'✍️',title:'배서 안내서',cnt:'',ak:'계약관리'},
-   {id:'claims',tk:'청구·사후관리',icon:'🧾',title:'청구·사후관리',cnt:'',ak:'청구·사후관리 보험금 서류'},
-   {id:'med_silbi',tk:'청구·사후관리',icon:'🧮',title:'AI 실비계산기',cnt:'',ak:'청구·사후관리 실손 실비 병원비 얼마'},
-   {id:'med_checkup',icon:'🩺',title:'AI 건강검진',cnt:'',ak:'청구·사후관리'},
+   /* 📮 판 X880 — 계약·청구 7칸 → 1칸 (사장님 말씀 2026-12-13 「다음 파트 메뉴도 단순화해줘」).
+      일곱은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「📮 계약 · 청구」 분류판(HUB_MAP.cc_hub)이 갈래 둘로 세우고,
+      열면 맨 위에 형제 띠(csgBand · 증권 전달 · 자동차사고는 온 화면이라 띠 없음). 메뉴 찾기 · 주소 · 음성은 제 이름 그대로.
+      등급: 분류판 문은 계약관리(basic) — 청구 쪽(pro)은 그 등급인 분께만 줄이 섭니다(hubRowHtml → navItemOf). 등급이 오르면 늘 basic 도 열려 길이 막히는 분이 없습니다. */
+   {id:'cc_hub',tk:'계약관리',icon:'📮',title:'계약 · 청구',cnt:'2',ak:'계약 청구 증권 전달 계약관리 판단 배서 청구 사후관리 보험금 서류 실비 실손 병원비 건강검진 자동차 사고 과실 보상'},
+   {id:'pdel',tk:'계약관리',icon:'📮',title:'증권 전달',cnt:'',ak:'계약관리 증권전달 속지 안내장 담보풀이 보험사연락처 전달화법 사후관리 소개',hide:true},
+   {id:'contracts',icon:'📜',title:'계약관리 판단',cnt:'17',ak:'계약관리',hide:true},
+   {id:'endorse',icon:'✍️',title:'배서 안내서',cnt:'',ak:'계약관리',hide:true},
+   {id:'claims',tk:'청구·사후관리',icon:'🧾',title:'청구·사후관리',cnt:'',ak:'청구·사후관리 보험금 서류',hide:true},
+   {id:'med_silbi',tk:'청구·사후관리',icon:'🧮',title:'AI 실비계산기',cnt:'',ak:'청구·사후관리 실손 실비 병원비 얼마',hide:true},
+   {id:'med_checkup',icon:'🩺',title:'AI 건강검진',cnt:'',ak:'청구·사후관리',hide:true},
    /* 💰 보험금 찾아줌 — 2026-11-26 「🩺 고지체크」 안으로 들어갔다(메뉴에서는 숨김 · 화면은 그대로 열림 · apex-alril-claim.js). */
    {id:'ref_hidden',tk:'청구·사후관리',icon:'💰',title:'보험금 찾아줌',cnt:'',hide:true,ak:'청구·사후관리 보험금 찾아줌 숨은보험금 미청구 잠자는 보험금 시효 실손'},
-   {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리'}
+   {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리',hide:true}
  ]},
  {group:'자료 조회',items:[
    /* 🔎 찾아보기 — 판 X856 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
@@ -16632,7 +16637,7 @@ var NAV_WHEN={
  talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
- pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
+ cc_hub:'after', pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
  med_silbi:'after', med_checkup:'after', med_disclosure:'after', car_fault:'after',
  /* 📣 고객 늘리기 */
  mikki:'grow', content:'grow', news_live:'grow', biz_news:'grow', blog:'grow', threads:'grow',
@@ -17081,7 +17086,12 @@ var HUB_MAP={
   say:'<b>세 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 팀 전체 명단은 메뉴의 <b>🗂️ 팀·DB 관리</b>.',
   g:[{t:'사람',s:'누가 있고 · 누가 오나 · 누가 나왔나',it:[{id:'org',d:'본부 · 지점 · 팀 구성원을 계층으로 한눈에'},{id:'recruit',d:'후보에게 보낼 링크 · 들어온 상담 신청 대기열'},{id:'attend',d:'팀원 월간 출근과 핵심 지표 · 접속만 해도 출근 기록'}]},
      {t:'교육 · 브리핑',s:'팀을 돌리는 하루',it:[{id:'report',d:'오늘 우리 조직이 만든 것과 팀원 소통 상태를 한 장으로'},{id:'educal'},{id:'emcenter',d:'주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 (새 탭)'}]},
-     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'banner3w',d:'사진 · 주수 · 성함 · 소속을 넣으면 축하 배너로 · 사진은 이 기기 안에서만'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]}
+     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'banner3w',d:'사진 · 주수 · 성함 · 소속을 넣으면 축하 배너로 · 사진은 이 기기 안에서만'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]},
+ /* 📮 판 X880 — 계약·청구의 묶음 하나. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ cc_hub:{band:1,tag:'계약 · 청구',icon:'📮',title:'계약 · 청구',
+  say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다.',
+  g:[{t:'계약하고 나서',s:'증권을 전하고 · 계약을 지킨다',it:[{id:'pdel',d:'증권을 직접 전해 드리는 자리 — 전달 화법과 속지 · 안내장'},{id:'contracts',d:'해지하기 전에 먼저 — 배서 · 감액 · 납입중지 · 부활 등 17종의 뜻과 복구 가능성'},{id:'endorse',d:'유형을 고르고 변경 전 · 후만 넣으면 필요서류 · 고객 안내문'}]},
+     {t:'청구',s:'보험금 · 병원비 · 사고',it:[{id:'claims',d:'지급 자료를 검증등급이 있는 사후관리 실적으로 · 지급액은 보험사 심사가 최종'},{id:'med_silbi',d:'실비가 얼마 나올지 계산'},{id:'med_checkup',d:'건강검진 결과를 읽어 줌'},{id:'car_fault',d:'자동차 사고 과실과 보상을 따져 봄'}]}]}
  /* edu 판은 🌱 성장 로드맵(app/apex-grow.js 의 GR_LV · GR_KNOW)으로 옮겼습니다 (판 X409).
     여기 두면 표가 두 벌이 됩니다 (5번). */
 };
@@ -22318,7 +22328,7 @@ var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rj
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
-            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,ref_hidden:1,
+            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,cc_hub:1,ref_hidden:1,
             cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
@@ -50551,8 +50561,8 @@ var MAN_MAP=[
      chips:[['inv_econ','🌡️','경제동향 실시간'],['inv_stock','📈','주식관리'],['inv_fund','💠','펀드관리'],['inv_perf','📐','성과·자산배분']],
      how:'메뉴에는 <b>🌡️ 경제동향 실시간</b> 한 칸만 섭니다(판 X879) — 주식관리 · 펀드관리 · 성과·자산배분은 화면 맨 위 탭 줄로 오갑니다. 고객 계좌의 평가손익·수익률을 보고, 목표 도달과 손절선 이탈을 먼저 알려 줍니다. 성과·자산배분에서는 입출금이 섞여도 정확한 수익률(XIRR)과 목표 비중 대비 조정안을 냅니다. <b>주문은 넣지 않습니다</b> — 실제 매매는 토스 앱에서 직접 하시고, 여기서는 근거와 설명 문장을 만듭니다.'},
     {no:7,ic:'📁',cat:'계약·청구',when:'만난 뒤',
-     chips:[['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
-     how:'계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
+     chips:[['cc_hub','📮','계약 · 청구'],['pdel','📮','증권 전달'],['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['car_fault','🚗','자동차사고 과실·보상'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
+     how:'메뉴에는 <b>📮 계약 · 청구</b> 한 칸만 섭니다(판 X880) — 누르면 갈래 둘(계약하고 나서 · 청구)에 일곱 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
     {no:8,ic:'🔎',cat:'자료 조회',when:'언제든 꺼내 볼 때',
      chips:[['ref_find','🔎','찾아보기 — 전산 · 질병코드 · 수술명 · 심평원']],
      how:'전산 로그인·질병코드·수술명·인수 조회를 한 곳에서 엽니다. 예전에 두 칸으로 흩어져 있던 것을 모았습니다.'},

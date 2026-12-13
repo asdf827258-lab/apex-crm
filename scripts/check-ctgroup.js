@@ -1,6 +1,7 @@
 /* ✍️ 콘텐츠 제작 9칸 → 1칸 · 정책·상품 뉴스 주제 접기 (판 X869) · 📣 광고·유입 8칸 → 1칸 (판 X870) · 🌱 성장 17칸 → 1칸 (판 X871)
    · 🏢 조직 관리 9칸 → 2칸 (판 X878 — 팀·DB 관리는 빽이라 따로 · 나머지 여덟은 「팀 운영」)
    · 🧭 법인 컨설팅 6칸 → 1칸 · 📈 투자·경제 4칸 → 1칸 (판 X879 — 화면에 이미 있는 탭 줄을 묶음으로 씀)
+   · 📮 계약·청구 7칸 → 1칸 (판 X880 — 「계약 · 청구」 분류판)
    사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」 · 「조직 관리 메뉴도 단순화 진행해」
    (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
 
@@ -88,6 +89,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
     { host: 'org_hub', group: '조직 관리', n: 8, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
       find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
+    /* 📮 판 X880 — 증권 전달 · 자동차사고는 온 화면으로 열려 띠가 안 섭니다(full). old — 판 X880 전부터 숨은 셋: 🔎 찾아보기로 간 둘 · 🩺 고지체크 안으로 간 보험금 찾아줌 */
+    { host: 'cc_hub', group: '계약·청구', n: 7, full: ['pdel', 'car_fault'], old: ['ref_surgery', 'ref_hira', 'ref_hidden'], side: ['contracts', 'claims'],
+      find: [['증권 전달', 'pdel'], ['배서', 'endorse'], ['실비', 'med_silbi'], ['건강검진', 'med_checkup'], ['자동차', 'car_fault'], ['계약 · 청구', 'cc_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
@@ -247,6 +251,6 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
 
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 · 계약·청구 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
