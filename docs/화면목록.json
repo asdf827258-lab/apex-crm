@@ -3,7 +3,7 @@
   "뽑은판": "2026-12-13 15:15",
   "갈래수": 16,
   "화면수": 126,
-  "메뉴에서는수": 91,
+  "메뉴에서는수": 83,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -591,49 +591,49 @@
           "id": "news_live",
           "icon": "🌐",
           "title": "고객에게 전할 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_news",
           "icon": "📰",
           "title": "정책·상품 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "blog",
           "icon": "📝",
           "title": "블로그",
-          "hide": false
+          "hide": true
         },
         {
           "id": "threads",
           "icon": "🧵",
           "title": "Threads",
-          "hide": false
+          "hide": true
         },
         {
           "id": "insta",
           "icon": "📸",
           "title": "인스타그램",
-          "hide": false
+          "hide": true
         },
         {
           "id": "video",
           "icon": "🎬",
           "title": "유튜브&릴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "calendar",
           "icon": "🗓️",
           "title": "콘텐츠 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "simui",
           "icon": "🛡️",
           "title": "외부글 심의필터",
-          "hide": false
+          "hide": true
         }
       ]
     },
