@@ -959,7 +959,7 @@
      ★ 오늘 걸 분 = 600클럽 권유의 「통화 N통」 만큼. 오늘 차례(hmLeft · 지금 이분과 같은 줄)가 모자라면
        <b>이미 짜 둔 한 달 계획</b>(CAL_PLAN.plan · 이번 주 · 달력과 같은 자)에서 다음 날짜 첫 연락을 <b>앞당겨</b> 채웁니다 — 사람을 새로 고르는 자가 없습니다.
        포지션 = 단계별 다섯(STM · stmKeyOf) 그대로. 배정 고객이 모자라면 모자란다고 적습니다(채운 척 안 함). 저장 없음 · 서버 안 부름. */
-  /* 판 X853 — 새 뜻 차례: TA → AP(만남·제안) → PC(청약) → CS(증권 · 소개 · 관리) */
+  /* 판 X858 — 새 뜻 차례: TA → AP(만남·제안) → PC(청약) → CS(증권 · 소개 · 관리) */
   var C6_POS = [['ta', '☎️', 'TA'], ['ap', '🤝', 'AP'], ['pc', '📝', 'PC'], ['pdel', '📜', '증권'], ['cs', '✍️', 'CS']];
   var C6_MON_GOAL = { def: 600, branch_manager: 800 };
   /* 🤖 판 X776 — 자비스가 「600클럽」 을 물으면 <b>이 셈 그대로</b> 읽어 갑니다(점수표 · 목표 · 오늘). 자비스가 다시 세지 않게 — 읽기만(5번) */
@@ -1131,7 +1131,7 @@
      ★ <b>단계 뜻도 지어내지 않습니다</b> — apex-stage.js 의 aim 그대로 옮겼습니다
        (TA = 만날 날짜 · AP = 다음 자리 + 제안서에 걸리는 것 한 가지 · PC = 청약 날짜 ·
        증권전달 = 잘 받으셨는지 + 소개 한 분 · CS = 고객관리).
-     ★ 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — 칸 뜻은 APEX_STAGE.pos 한 곳.
+     ★ 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — 칸 뜻은 APEX_STAGE.pos 한 곳.
        팀 DB 에 옛 뜻으로 「CS」 라 적힌 분(계약 전 · 청약 중)은 📝 PC 칸에 섭니다. 📜 증권전달 · ✍️ CS 두 칸이 새 CS 묶음입니다.
      ★ <b>목표 수는 「목표」 라고 적습니다</b> (1번) — 세어 본 수가 아닙니다.
        TA 는 이미 있는 하루 목표(HM_MS_N) 를 <b>그 한 곳에서 읽고</b>, AP 1건은
@@ -1166,7 +1166,7 @@
   function stmOf(k) { var i; for (i = 0; i < STM.length; i++) if (STM[i].k === k) return STM[i]; return null; }
   /* ⚠ <b>빈칸도 단계로 가릅니다</b> — 판 X683 · 사장님 말씀 (2026-12-02) 「이걸 분류해서 오늘 할일에 띄어서 연결하고 싶은데 오늘이분? 거기에 맞추어서」.
      자비스 시트 맨 위 「고객 정보 정리 안 됨」(jvGaps · 판 X676 · X682)을 <b>새로 세지 않고</b> 그 줄을 단계 다섯(STM)으로 가르기만 합니다 (5번).
-       · 단계 뜻은 STM.st 한 곳 — 미접촉 · TA · 부재 → ☎️ TA · AP → 🤝 AP · PC · 옛 CS(청약) → 📝 PC · 증권전달 → 📜 · 소개완료 · 기고객 → ✍️ CS (판 X853)
+       · 단계 뜻은 STM.st 한 곳 — 미접촉 · TA · 부재 → ☎️ TA · AP → 🤝 AP · PC · 옛 CS(청약) → 📝 PC · 증권전달 → 📜 · 소개완료 · 기고객 → ✍️ CS (판 X858)
        · 계약완료는 다음 걸음이 증권 전달이라 📜 증권전달 칸으로 (계약일이 비면 증권 며칠째를 못 셈 — 그 칸 일입니다)
        · 기고객(고객 365일 명단)은 ✍️ CS 칸 — CS 의 「기고객 안부」 가 그 명단에서 옵니다
        · 단계가 비어 있으면 미접촉으로 봅니다(📊 영업활동과 같은 자) · 다섯 어디에도 안 맞으면 자비스 시트에만 남습니다(안 버림)
@@ -1323,7 +1323,7 @@
       taN++;
       if (c.b) { var o = ta[c.b] || (ta[c.b] = { n: 0, d: '', r: '' }); o.n++; if (String(c.d) >= o.d) { o.d = String(c.d); o.r = c.r || ''; } }
     });
-    /* 판 X853 — PC · CS 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 「CS」 = 청약 중 → PC · 계약완료 · 증권전달 · 소개완료 → CS) */
+    /* 판 X858 — PC · CS 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 「CS」 = 청약 중 → PC · 계약완료 · 증권전달 · 소개완료 → CS) */
     var pk = function (r) { return T(function () { return g.APEX_STAGE.posOf(r.stage || '미접촉', r.cAt).k; }, ''); };
     return { ym: ym, by: by, ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
       ap: db.filter(function (r) { return r.appt && String(r.appt).slice(0, 7) === ym; }).sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; }),
@@ -1772,7 +1772,7 @@
      ★ 갈래(g): appt 약속 확인 · late 약속 지남 · pol 증권 전달 · ref 소개 요청 — 시트가 갈래마다 묶어 그림.
      ★ 「오늘 마침 · 오늘 넘김」 은 <b>있던 하루 넘김 칸</b>을 씀 — 약속 지남 = hmLateSkip(홈 🕗 와 같은 칸) · 소개 = hmReferSkip(홈 💬 와 같은 칸) ·
        약속 확인 · 증권은 hmDaySkip(JV_DONE · 같은 꼴 · 날이 바뀌면 다시 섬). 새 저장 코드 없음.
-     ★ 진짜 끝내기는 있던 단계 함수: 증권 = hdbOpen(id,'증권전달')(전달일을 묻는 그 창) · 만났어요 = hdbTo(id, MET_TO · 판 X853 부터 AP) ·
+     ★ 진짜 끝내기는 있던 단계 함수: 증권 = hdbOpen(id,'증권전달')(전달일을 묻는 그 창) · 만났어요 = hdbTo(id, MET_TO · 판 X858 부터 AP) ·
        다시 약속 = hmLateAgain · 거절로 정리 = hmLateEnd · 소개 받음 = hmReferGot — 단계가 바뀌면 줄에서 저절로 빠짐. */
   var JV_DONE = 'apex_hv2_jv_done_v1';
   function jvSk(k) { return T(function () { return g.hmDaySkips(k); }, []) || []; }
@@ -2130,7 +2130,7 @@
       if (k === 'done') g.hmDaySkip(JV_DONE, v);
       else if (k === 'lateskip') g.hmLateSkip(v);
       else if (k === 'refskip') g.hmReferSkip(v);
-      else if (k === 'met') {   /* 판 X853 — 만남 전 단계일 때만 AP 로(이미 PC · 계약 뒤인 분을 끌어내리지 않음) */
+      else if (k === 'met') {   /* 판 X858 — 만남 전 단계일 때만 AP 로(이미 PC · 계약 뒤인 분을 끌어내리지 않음) */
         var r0 = T(function () { return g.hdbRow(v); }, null);
         if (!r0 || MET_PRE.indexOf(String(r0.stage || '').trim() || '미접촉') >= 0) g.hdbTo(v, MET_TO);
         else T(function () { g.toast('이미 「' + r0.stage + '」 단계라 단계는 그대로예요 — 다음 약속은 📅 다시 약속으로'); return 1; }, 0);
@@ -2186,7 +2186,7 @@
     return { cat: cat, band: P.band === '2030' ? 'y2030' : '', lab: C ? C.label : '이번 달 1위', prod: p ? ((p.co ? p.co + ' · ' : '') + p.nm) : '상품전략기에서 보기' };
   }
   /* 🤝 만났어요 (판 X555 · 시안 9차 jMeet · 3차 점검표 ⑩ · 사장님 말씀 「10번 해」 2026-11-25).
-     오늘 약속 카드에서 한 번 — 만남을 마친 분을 <b>AP(만남·제안) 단계로 넘기고</b>(판 X853 · 예전엔 그때 뜻 「PC = 제안」) 감사 카톡(TA 스크립트 thanks)을 복사.
+     오늘 약속 카드에서 한 번 — 만남을 마친 분을 <b>AP(만남·제안) 단계로 넘기고</b>(판 X858 · 예전엔 그때 뜻 「PC = 제안」) 감사 카톡(TA 스크립트 thanks)을 복사.
      ★ 저장은 <b>있던 함수 하나</b> — DB 통합 CRM 의 「어느 단계로든」 hdbTo(id, MET_TO) (내 고객인지 · 서버 · 실패 알림 · 손에 든 줄 고치기 다 그 함수가 함).
        새 저장 코드 없음. 만남 횟수를 따로 세는 칸은 라이브에 없어 세우지 않음(지어내지 않음).
      ★ 약속 카드(달력 줄)는 DB 줄 번호를 안 들고 와서, 오늘 약속 목록 hmRtAppts(지역 동선과 같은 자)에서 <b>이름 + 시각이 딱 한 분</b> 맞을 때만 단추를 세움 — 둘 이상이거나 없으면 안 섬(엉뚱한 분을 넘기지 않게).
@@ -2199,7 +2199,7 @@
     var r = T(function () { return g.hdbRow(L[0].id); }, null);
     return r ? { id: r.id, st: String(r.stage || '미접촉'), can: !!T(function () { return g.hdbCan(r); }, false) } : null;
   }
-  /* 판 X853 — 만나면 AP(만남·제안). 예전엔 PC(그때 뜻 「제안」) 로 올렸습니다 — 이제 PC 는 청약이라 만남만으로 올리지 않습니다 */
+  /* 판 X858 — 만나면 AP(만남·제안). 예전엔 PC(그때 뜻 「제안」) 로 올렸습니다 — 이제 PC 는 청약이라 만남만으로 올리지 않습니다 */
   var MET_TO = 'AP', MET_PRE = ['미접촉', '부재', 'TA'];
   function metSheet(key) {
     var x = rowOf(key), M = metRow(x); if (!M) return;
@@ -2447,14 +2447,14 @@
        「내가 맞게 분류」 는 그곳 한 자리에서 하고, 여기 · 도구 화면이 같은 것을 봅니다(새 저장 코드 없음).
        도구 화면이 없는 판이면 단계 표(APEX_STAGE.box) 그대로.
      ★ 칸 위 한 줄 = 그 단계 목표(APEX_STAGE.aimText) — 지어내지 않음. */
-  var NEED = [['TA', '약속 잡기'], ['AP', '만남·제안'], ['PC', '청약'], ['CS', '고객관리']];   /* 판 X853 — 이름은 APEX_STAGE.pos 와 같은 말 */
+  var NEED = [['TA', '약속 잡기'], ['AP', '만남·제안'], ['PC', '청약'], ['CS', '고객관리']];   /* 판 X858 — 이름은 APEX_STAGE.pos 와 같은 말 */
   function needStOf(x) {
     var st = x && x.k === 'db' ? String(x.tk || '') : (T(function () { return g.crmDbsOf(x.id)[0].stage; }, '') || '');
     if (/^(미접촉|부재|거절)?$/.test(st)) return 'TA';
-    var P = T(function () { return g.APEX_STAGE.posOf(st).k; }, '');   /* 판 X853 — 옛 CS(청약) → PC · 계약 뒤 → CS */
+    var P = T(function () { return g.APEX_STAGE.posOf(st).k; }, '');   /* 판 X858 — 옛 CS(청약) → PC · 계약 뒤 → CS */
     return NEED.some(function (n) { return n[0] === P; }) ? P : 'TA';
   }
-  /* 판 X853 — 칸(POS 키) → 그 칸의 대표 단계는 APEX_STAGE.posSt 한 곳(CS → 계약완료 · 단계 값 「CS」 는 옛 뜻 청약) */
+  /* 판 X858 — 칸(POS 키) → 그 칸의 대표 단계는 APEX_STAGE.posSt 한 곳(CS → 계약완료 · 단계 값 「CS」 는 옛 뜻 청약) */
   function needSt(k) { return T(function () { return g.APEX_STAGE.posSt(k); }, '') || k; }
   function needBox(k) {
     var st = needSt(k);
@@ -2650,7 +2650,7 @@
     return h + '<div class="row2"><button type="button" class="btn g sm" onclick="HOME_V2.sched()">＋ 일정</button><button type="button" class="btn g sm" onclick="go(\'mycal\')">📅 달력 크게</button></div></div>';
   }
   /* 영업 한 바퀴 — 배정 DB 단계별 몇 분(arStageN) · 오늘 볼 분이 있는 칸은 빨간 점 */
-  /* 판 X853 — 새 뜻: 만남·제안 = AP · 청약 = PC(옛 「CS」 로 적힌 분 포함) · 관리 = CS(계약완료 · 증권전달 · 소개완료) */
+  /* 판 X858 — 새 뜻: 만남·제안 = AP · 청약 = PC(옛 「CS」 로 적힌 분 포함) · 관리 = CS(계약완료 · 증권전달 · 소개완료) */
   var ROAD = [['첫 전화', ['미접촉', '부재']], ['약속 TA', ['TA']], ['만남·제안', ['AP']], ['청약 PC', ['PC', 'CS']], ['관리 CS', ['계약완료', '증권전달', '소개완료']]];
   function roadHtml() {
     var N = T(function () { return g.arStageN(who()); }, null);
@@ -3193,7 +3193,7 @@
        거절 = APEX_STAGE.objList(TA 스크립트 거절 28가지), 만남 · 제안 · 청약 = 그 단계 할 일(aim · way · q) + TA_MSG 카톡,
        관리 = APEX_STAGE.pdel(증권 전달 차례). 시안의 예시 문장은 쓰지 않습니다(지어낸 말 없음).
      ★ 이름은 넣지 않고 「고객님」 — 오늘 화면엔 고른 고객이 없습니다(TA 대본과 같은 약속). */
-  /* 판 X853 — 만남 · 제안은 AP 한 칸(옛 PC 의 제안 대본이 APEX_STAGE 에서 AP 로 옮겨 감) · 청약 = PC */
+  /* 판 X858 — 만남 · 제안은 AP 한 칸(옛 PC 의 제안 대본이 APEX_STAGE 에서 AP 로 옮겨 감) · 청약 = PC */
   var TALK_TAB = [['ta', '📞 첫 전화'], ['miss', '📵 부재'], ['rej', '🙅 거절'], ['ap', '🤝 만남·제안'], ['pc', '✍️ 청약'], ['cm', '💌 관리']];
   var TALK_ST = { ta: 'TA', miss: '부재', ap: 'AP', pc: 'PC', cm: '계약완료' };
   var TALK_KK = { miss: ['miss'], ap: ['eve', 'go', 'thanks', 'report', 'later'], pc: ['signed'] };
@@ -3760,7 +3760,7 @@
       분류 하라고 가망 고객들을」 → 시안 3_수정안 「오우 너무 좋은데, 이렇게 권유하게 해주고, 그 디테일을, 오늘 이분에서 할수있도록」).
      ★ 분류표는 <b>한 곳</b>(C6_ACT · c6ActOf) — 고객 단계(stmKeyOf 그대로)마다 600클럽 활동 하나 + 포스터 점수:
        미접촉 · TA · 부재 → 📞 TA 1P · AP · 오늘 첫 약속 → 🧾 초회 4P · 기고객 · 다시 만나는 약속 → 🤝 얼찍 3P ·
-       PC(청약 · 옛 CS 포함) → ✍️ 계약 5P · 계약완료 · 증권전달 → 📄 증권 3P · 소개완료 · 기고객 → 🤝 얼찍 3P · 계약 마디 → 🎁 소개 2P (판 X853 — 👥 동행은 「더 하면」 에만).
+       PC(청약 · 옛 CS 포함) → ✍️ 계약 5P · 계약완료 · 증권전달 → 📄 증권 3P · 소개완료 · 기고객 → 🤝 얼찍 3P · 계약 마디 → 🎁 소개 2P (판 X858 — 👥 동행은 「더 하면」 에만).
      ★ <b>아침에 한 번 고정</b> — 그날 처음 그릴 때 권유 명단을 이 기기에 적어 둡니다(apex_c6_day_<누구>_<날짜>).
        예전 「오늘 걸 분」 은 남은 점수만큼 뽑아 낮에 점수가 차면 명단이 줄어, 아침 권유를 했는지 맞춰 볼 수가 없었습니다.
      ★ <b>했나</b> = 기록 먼저 — 통화 장부(그 줄 · 오늘) · 계약일 · 증권 전달일 · 오늘 약속 챙김 · 「지금 이분」 통화 결과 단추 → 저절로 ✓.
@@ -3819,7 +3819,7 @@
     if (!x) return '';
     if (x.k === 'db') {
       var s = String(x.tk || '').trim() || '미접촉', sk = stmKeyOf(s);
-      return sk === 'ta' ? 'ta' : sk === 'ap' ? 'cho' : sk === 'pc' ? 'con' : sk === 'pdel' ? 'pol' : sk === 'cs' ? 'eol' : '';   /* 판 X853 — PC(청약) = 계약체결 */
+      return sk === 'ta' ? 'ta' : sk === 'ap' ? 'cho' : sk === 'pc' ? 'con' : sk === 'pdel' ? 'pol' : sk === 'cs' ? 'eol' : '';   /* 판 X858 — PC(청약) = 계약체결 */
     }
     if (x.k === 'appt') { var M = T(function () { return metRow(x); }, null); return !M || MET_PRE.indexOf(M.st) >= 0 ? 'cho' : 'eol'; }
     if (x.k === 'madi') return 'ref';
@@ -3978,7 +3978,7 @@
           var x = q.shift(); cnt[a] = (cnt[a] || 0) + 1; have[x.key] = 1; plan.push(c6Item(x, a)); sum += C6_ACT[a].p; took = true;
         });
       }
-      /* 👥 판 X853 — 동행은 예전엔 그때 뜻 「PC = 제안」 분이었습니다. 이제 PC 는 청약이라 그분들은 ✍️ 계약 권유로 서고,
+      /* 👥 판 X858 — 동행은 예전엔 그때 뜻 「PC = 제안」 분이었습니다. 이제 PC 는 청약이라 그분들은 ✍️ 계약 권유로 서고,
          권유에 못 든 청약 분이 남으면 그 첫 분을 「더 하면 · 지점장과 같이」 로 — 같은 분을 두 줄에 세우지 않습니다 */
       if (!opt && Q6.con && Q6.con.length) opt = c6Item(Q6.con[0], 'dong');
       var tc = Math.max(0, goal - sum - (sns ? 5 : 0)), had = plan.filter(function (it) { return it.a === 'ta'; }).length;
@@ -4070,14 +4070,14 @@
      ★ 배정 DB 고객(k db)이고 지금 단계가 미접촉 ~ CS 일 때만(계약완료 · 증권전달 뒤로는 날짜가 필요해 여기서 안 넘김).
      👥 판 X782 · 사장님 말씀 (2026-12-08) 「팀원 화면에서도 넘기게」 — 팀원 화면을 볼 때도 섬. 단, 있던 hdbCan 이 <b>참</b>이라고 할 때만
         (대표 · 관리자 = 모두 · 지점장 = 같은 팀 · 서버도 같은 자 migration_87). hdbCan 을 못 읽으면 팀원 화면엔 안 섬(1번). */
-  /* 판 X853 — 넘길 수 있는 칸은 TA · AP · PC(청약) 셋. CS(증권 · 소개 · 관리)는 계약일 · 전달일이 있어야 해 여기서 안 넘김(DB 통합 CRM 창) */
+  /* 판 X858 — 넘길 수 있는 칸은 TA · AP · PC(청약) 셋. CS(증권 · 소개 · 관리)는 계약일 · 전달일이 있어야 해 여기서 안 넘김(DB 통합 CRM 창) */
   var C6_STG = ['TA', 'AP', 'PC'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS'];
   var C6_TAN = 4, C6_TAALL = false;
   function c6StgHtml(it) {
     if (!it || it.k !== 'db' || !it.id) return '';
     var r = c6DbRow(it.id), cur = r ? String(r.stage || '').trim() || '미접촉' : '';
     if (!r || C6_STG_OK.indexOf(cur) < 0 || !c6StgCan(r)) return '';
-    var on = cur === 'CS' ? 'PC' : cur;   /* 판 X853 — 옛 뜻 「CS」(청약 중)는 PC 칸이 켜짐 · 누르면 PC 로 바로잡힘 */
+    var on = cur === 'CS' ? 'PC' : cur;   /* 판 X858 — 옛 뜻 「CS」(청약 중)는 PC 칸이 켜짐 · 누르면 PC 로 바로잡힘 */
     return '<div class="c6r-st"><i>단계</i>' + C6_STG.map(function (st) {
       return '<button type="button" class="' + (st === on ? 'on' : '') + '" onclick="HOME_V2.c6Stg(\'' + Q(it.id) + '\',\'' + st + '\')"' + (st === on ? ' aria-pressed="true"' : '') + '>' + st + '</button>';
     }).join('') + '</div>';

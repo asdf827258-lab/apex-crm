@@ -155,7 +155,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     O.back = tx('.qhd').replace(/\s+/g, ' ').trim();
     O.backCards = document.querySelectorAll('.qc').length;
 
-    /* 🙈 이름 가리기를 따르나 (3번) — 켜면 단계 칸 밑 목록에서도 가려야 합니다 · 밑 목록이 서는 칸은 증권전달(판 X853 부터 넷째) */
+    /* 🙈 이름 가리기를 따르나 (3번) — 켜면 단계 칸 밑 목록에서도 가려야 합니다 · 밑 목록이 서는 칸은 증권전달(판 X858 부터 넷째) */
     if (chips()[3]) { await pick(chips()[3]); await new Promise((r) => setTimeout(r, 600)); }
     O.offPlain = tx('.stmL:not(.near)');
     try { hmNmToggle(); } catch (e) {}
@@ -184,7 +184,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(R.act >= 4, '📊 영업활동 네 칸도 그대로 있나 (6번) — ' + R.act + '칸');
 
   head('👆 [2] 이름을 누르면 「지금 이분」 이 그 단계 분들만');
-  /* 🪜 판 X853 — 사장님 말씀 「pc가 청약 · 증권전달 소개 고객관리가 cs야」: 칸은 흐름대로 TA · AP · PC(청약) · 증권전달 · CS(고객관리).
+  /* 🪜 판 X858 — 사장님 말씀 「pc가 청약 · 증권전달 소개 고객관리가 cs야」: 칸은 흐름대로 TA · AP · PC(청약) · 증권전달 · CS(고객관리).
      팀 DB 의 옛 「CS」(계약 전 · 청약 중)는 PC 칸에 섭니다 */
   const ST = { TA: ['TA', '미접촉', '부재'], AP: ['AP'], PC: ['PC', 'CS'], '증권전달': ['증권전달'], CS: ['소개완료', '기고객'] };
   ['TA', 'AP', 'PC', '증권전달', 'CS'].forEach((k, i) => {
@@ -198,9 +198,9 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
 
   const cs = R.each[4] || {}, pc = R.each[2] || {};
   is((cs.sg || []).some((x) => /기고객/.test(x)) && !(cs.sg || []).some((x) => /\bCS\b|PC/.test(x)),
-    'CS 칸이 <b>기고객 안부</b>를 안고 · 청약 중인 분은 안 섞이나 (판 X853) — ' + ((cs.sg || []).join(' / ') || '(없음)'));
+    'CS 칸이 <b>기고객 안부</b>를 안고 · 청약 중인 분은 안 섞이나 (판 X858) — ' + ((cs.sg || []).join(' / ') || '(없음)'));
   is((pc.sg || []).length === 2 && (pc.sg || []).some((x) => /\bCS\b/.test(x)) && (pc.sg || []).some((x) => /PC/.test(x)),
-    'PC(청약) 칸이 <b>PC 와 옛 「CS」(청약 중)</b> 둘을 다 안나 (판 X853) — ' + ((pc.sg || []).join(' / ') || '(없음)'));
+    'PC(청약) 칸이 <b>PC 와 옛 「CS」(청약 중)</b> 둘을 다 안나 (판 X858) — ' + ((pc.sg || []).join(' / ') || '(없음)'));
 
   head('↩ [3] 「✕ 전체」 로 그대로 돌아오나 (6번)');
   is(R.hasX, '좁힌 뒤 「✕ 전체」 단추가 서나');
@@ -209,7 +209,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(R.backCards === R.allCards, '돌아온 카드 수가 처음과 같은가 — ' + R.backCards + ' / ' + R.allCards);
 
   head('📜 [4] 규칙이 뺀 분이 서나 · 왜 빠졌는지 적나');
-  const pd = (R.each[3] || {}).off || '';   /* 🪜 판 X853 — 증권전달은 넷째 칸 */
+  const pd = (R.each[3] || {}).off || '';   /* 🪜 판 X858 — 증권전달은 넷째 칸 */
   is(/안 된 분\s*2\s*분/.test(pd), '규칙이 뺀 두 분이 서나 — ' + pd.slice(0, 54));
   is(pd.indexOf('99일째') >= 0 && pd.indexOf('40일째') >= 0, '며칠째인지 적나 (99일째 · 40일째)');
   is(/15일이 지나/.test(pd), '왜 빠져 있었는지 적나 (1번) — 날수는 tdoWait 한 곳에서 읽습니다');

@@ -47,7 +47,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
-/* 판 X853 — PC · CS 칸 뜻(pos · posOf)은 진짜 apex-stage.js 한 곳에서 빌려 옵니다(점검이 뜻을 따로 적으면 쌍둥이 · 5번) */
+/* 판 X858 — PC · CS 칸 뜻(pos · posOf)은 진짜 apex-stage.js 한 곳에서 빌려 옵니다(점검이 뜻을 따로 적으면 쌍둥이 · 5번) */
 const STG_REAL = (() => { const c = {}; c.window = c; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'apex-stage.js'), 'utf8'), c); return c.APEX_STAGE; })();
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
@@ -132,7 +132,7 @@ function box(store, search, opt) {
   let src = SRC;
   if (opt.allowed === false) src = src.replace('var ALLOWED = true;', 'var ALLOWED = false;');
   vm.createContext(g);
-  if (!g.APEX_STAGE) g.APEX_STAGE = { pos: STG_REAL.pos, posOf: STG_REAL.posOf, posSt: STG_REAL.posSt };   /* 판 X853 — 칸 뜻만(표 · 글은 점검마다 따로) */
+  if (!g.APEX_STAGE) g.APEX_STAGE = { pos: STG_REAL.pos, posOf: STG_REAL.posOf, posSt: STG_REAL.posSt };   /* 판 X858 — 칸 뜻만(표 · 글은 점검마다 따로) */
   vm.runInContext(src, g);
   return { g, pane, store, els };
 }
@@ -608,7 +608,7 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
     '그 뒤 손에 든 줄(hdbLocal) · 다시 읽기(hmPexRow) · 열린 고객 화면(CUS.db · cusV2Paint)까지');
   const SC = SRC.slice(SRC.indexOf('  function cardHtml('), SRC.indexOf('  var ROAD_KEY'));
   is(/x\.k === 'db' && \/\^\(AP\|PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) && x\.id \? '<div class="qamt">' \+ amtChip\(x\.id\)/.test(SC) && /\/\^\(PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) && x\.id\) h \+= '<button type="button" class="btn ok" onclick="HOME_V2\.won/.test(SC),
-    '오늘 카드 — 만남 · 제안 · 청약 분은 이름 밑 제 줄 금액 칸(없으면 「💰 목표 계약금액 ?」 · 판 X591) · 청약 분(PC · 옛 뜻 CS · 판 X853)은 「✓ 계약됐어요」');
+    '오늘 카드 — 만남 · 제안 · 청약 분은 이름 밑 제 줄 금액 칸(없으면 「💰 목표 계약금액 ?」 · 판 X591) · 청약 분(PC · 옛 뜻 CS · 판 X858)은 「✓ 계약됐어요」');
   X.g.HOME_V2.goal(); t = sh();
   is(/💰 목표 계약금액 안 적힌 1분 — 홍갑돌님부터 적기/.test(t) && /HOME_V2\.amt\('d3'\)/.test(t), '목표 시트 — 「목표 계약금액 안 적힌 n분 — 누구부터」(내 것 · 만남 · 제안 · 청약 중)');
 
@@ -673,7 +673,7 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
   is(SK.late.join() === 'd3' && SK.rk.join() === 'd4' && /오늘 1 \/ 2 마침/.test(t) && /✓ 오늘 마치거나 넘긴 1곳/.test(t),
     '약속 지남 · 소개 「오늘 넘김」 = 홈 🕗 · 💬 와 같은 칸(hmLateSkip · hmReferSkip) — 소개 하나만 여기 수에 든다');
   X.g.HOME_V2.jvDo('met', 'd3'); X.g.HOME_V2.jvDo('end', 'd3'); X.g.HOME_V2.jvDo('ref', 'd4'); X.g.HOME_V2.jvDo('againPut', 'd3');
-  is(call.join() === 'end:d3,ref:d4,again:d3', '만났어요 = 만남 전 단계일 때만 hdbTo(AP) — 홍갑돌은 이미 PC(청약)라 끌어내리지 않음(판 X853) · 거절 = hmLateEnd · 소개 = hmReferGot · 다시 약속 저장 = hmLateAgain — 새 저장 없음');
+  is(call.join() === 'end:d3,ref:d4,again:d3', '만났어요 = 만남 전 단계일 때만 hdbTo(AP) — 홍갑돌은 이미 PC(청약)라 끌어내리지 않음(판 X858) · 거절 = hmLateEnd · 소개 = hmReferGot · 다시 약속 저장 = hmLateAgain — 새 저장 없음');
   const JVS = sc.slice(sc.indexOf('  var JV_DONE ='), sc.indexOf('  function jvHtml() {')) + sc.slice(sc.indexOf('  var JVG = ['), sc.indexOf('  function isCall('));
   is(JVS.length > 1500 && !/setItem|\.rpc\(|\.from\(|fetch\(/.test(JVS), '이 덩어리는 서버 · 이 기기 담기를 직접 안 함(있던 함수만)');
 
@@ -835,7 +835,7 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
   Object.assign(X.g, {
     cmOf: id => ({ c1: { care: '결혼 준비' }, c3: {} }[id] || null), crmDbsOf: id => (id === 'c1' ? [{ stage: 'AP' }] : []),
     APEX_STAGE: { of: st => ({ know: st === 'AP' ? [{ tab: 'fact_find', g: '▶️ 처음 만나서', w: '물어볼 것' }, { tab: 'fp_deck' }, { tab: 'bojang' }] : [] }),
-      /* 판 X853 — 새 뜻: PC 칸(청약)이 옛 「CS」 도 받고 · 계약 뒤 칸이 CS(고객관리). 칸 뜻(pos · posOf)은 진짜 apex-stage.js 에서 */
+      /* 판 X858 — 새 뜻: PC 칸(청약)이 옛 「CS」 도 받고 · 계약 뒤 칸이 CS(고객관리). 칸 뜻(pos · posOf)은 진짜 apex-stage.js 에서 */
       box: [{ st: ['미접촉', '부재'], items: [] }, { st: ['TA'], items: ['fact_find'] }, { st: ['AP'], items: ['finance', 'fact_find', 'fp_deck', 'bojang', 'med_disclosure'] }, { st: ['PC', 'CS'], items: ['med_disclosure'] }, { st: ['계약완료'], items: ['bojang'] }],
       pos: STG_REAL.pos, posOf: STG_REAL.posOf, posSt: STG_REAL.posSt,
       aimText: st => ({ TA: '만날 날짜를 잡는다', AP: '약속을 지키고 다음 자리를 잡는다', 계약완료: '증권을 직접 전할 자리를 잡는다' }[st] || '') },   /* 판 X709 — 🙋 네 칸이 읽는 표 */
@@ -860,9 +860,9 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
   is(!/qneed/.test(c3), '내 일정 카드엔 안 섬');
   X.els.hv2Need0 = { getAttribute: () => 'touch:c1:', innerHTML: '' }; X.g.HOME_V2.need(0, 'PC');
   is(/class="on" onclick="HOME_V2\.need\(0,'PC'\)"/.test(X.els.hv2Need0.innerHTML) && /go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML), '칸을 누르면 그 카드 안만 그 단계 메뉴로(저장 없음) — PC(청약) = 청약 칸 메뉴');
-  X.g.HOME_V2.need(0, 'CS');   /* 판 X853 — CS 는 단계 값 「CS」(옛 청약) 가 아니라 계약 뒤 칸 · 글도 그 칸 것 */
+  X.g.HOME_V2.need(0, 'CS');   /* 판 X858 — CS 는 단계 값 「CS」(옛 청약) 가 아니라 계약 뒤 칸 · 글도 그 칸 것 */
   is(/class="on" onclick="HOME_V2\.need\(0,'CS'\)"/.test(X.els.hv2Need0.innerHTML) && /go\('bojang'\)/.test(X.els.hv2Need0.innerHTML) && !/go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML) && /CS — 증권을 직접 전할 자리를 잡는다/.test(X.els.hv2Need0.innerHTML),
-    'CS(고객관리) 칸 = 계약 뒤 칸 메뉴 · 그 칸 목표 — 옛 뜻(청약) 표를 안 읽음 (판 X853)');
+    'CS(고객관리) 칸 = 계약 뒤 칸 메뉴 · 그 칸 목표 — 옛 뜻(청약) 표를 안 읽음 (판 X858)');
   X.g.HOME_V2.needAll('AP'); const ns = X.els.hv2Sheet.innerHTML;
   is((ns.match(/class="li" onclick="HOME_V2\.close\(\);go\('/g) || []).length === 4 && /HOME_V2\.needEdit\(2\)">✏️ AP 칸 메뉴 내 맞게 고치기/.test(ns), '모두 보기 — 그 칸 메뉴 전부 · 「내 맞게 고치기」 는 도구 화면 그 칸(✏️ 판 X641 배치 그대로)');
   X.g.TOOLS_GUIDE = { path: () => [{ i: 7, b: { st: ['AP'] } }], items: () => [{ id: 'bojang', icon: '🔍', title: '보장분석' }] };
@@ -952,7 +952,7 @@ console.log('\n[25] 🤝 만났어요 (판 X555 · 시안 jMeet · 3차 점검�
   is(!/만났어요/.test(mk([{ id: 'd1', nm: '홍길동', hm: '14:00' }, { id: 'd2', nm: '홍길동', hm: '14:00' }], [{ id: 'd1', stage: 'AP' }, { id: 'd2', stage: 'AP' }]).X.els.hv2.innerHTML) &&
      !/만났어요/.test(mk([{ id: 'd1', nm: '홍길동', hm: '15:00' }], [{ id: 'd1', stage: 'AP' }]).X.els.hv2.innerHTML) &&
      !/만났어요/.test(mk([], []).X.els.hv2.innerHTML), '이름 + 시각이 딱 한 분일 때만 — 같은 이름 둘 · 시각 다름 · 없음이면 안 섬(엉뚱한 분을 안 넘김)');
-  /* 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — 만남은 AP(만남 · 보장분석 · 제안) 안입니다. 만나면 만남 전 단계(미접촉 · 부재 · TA)만 AP 로,
+  /* 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — 만남은 AP(만남 · 보장분석 · 제안) 안입니다. 만나면 만남 전 단계(미접촉 · 부재 · TA)만 AP 로,
      이미 AP 이거나 그 뒤(PC 청약 · 계약)는 단계를 안 건드립니다. 예전엔 그때 뜻 「PC = 제안」 으로 올렸습니다. */
   A = mk(one, [{ id: 'd1', stage: 'TA' }]);
   A.X.g.HOME_V2.met('appt:a1'); let t = A.X.els.hv2Sheet.innerHTML;
@@ -1284,7 +1284,7 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
     return X;
   };
   let X = mk(), D = X.g.HOME_V2.actData();
-  /* 판 X853 — PC 칸 = 청약(PC 홍갑돌 + 옛 뜻 CS 성춘향) · CS 칸 = 계약 뒤(계약완료 월매) · 칸 뜻은 APEX_STAGE.posOf 한 곳 */
+  /* 판 X858 — PC 칸 = 청약(PC 홍갑돌 + 옛 뜻 CS 성춘향) · CS 칸 = 계약 뒤(계약완료 월매) · 칸 뜻은 APEX_STAGE.posOf 한 곳 */
   is(D.taN === 2 && D.taP === 1 && D.ap.length === 2 && D.pc.length === 2 && D.cs.length === 1 && D.won.length === 1,
     '영업활동 — TA = 이번 달 내 통화 2통(지난달 · 남의 것 안 셈) · AP = 이번 달로 잡힌 약속 2 · PC = 청약 중 2(옛 CS 포함 · 남의 PC 안 셈) · CS = 계약 뒤 1 · 계약 = 계약일이 이번 달');
   let h = X.els.hv2.innerHTML;
@@ -1298,9 +1298,9 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   X.g.HOME_V2.act('ta'); let t = X.els.hv2Sheet.innerHTML;
   is(/📞 11월 TA — 통화 2통/.test(t) && /onclick="HOME_V2\.crm\('x1',''\)"/.test(t) && /이몽룡님/.test(t) && /2통 · 마지막 11\/27 TA완료 · 지금 TA/.test(t) && !/방자/.test(t), 'TA 칸 → 이번 달 건 분 명단 · 이름을 누르면 그분 CRM');
   X.g.HOME_V2.act('cs'); t = X.els.hv2Sheet.innerHTML;
-  is(/CS — 증권 · 소개 · 고객관리 1명/.test(t) && /월매님/.test(t) && !/성춘향님/.test(t), 'CS 칸 → 계약 뒤(증권 · 소개 · 관리) 분 · 청약 중인 분은 없음 (판 X853)');
+  is(/CS — 증권 · 소개 · 고객관리 1명/.test(t) && /월매님/.test(t) && !/성춘향님/.test(t), 'CS 칸 → 계약 뒤(증권 · 소개 · 관리) 분 · 청약 중인 분은 없음 (판 X858)');
   X.g.HOME_V2.act('pc'); t = X.els.hv2Sheet.innerHTML;
-  is(/PC — 지금 청약 중 2명/.test(t) && /홍갑돌님/.test(t) && /성춘향님/.test(t) && /목표 계약금액 30만원/.test(t) && /✓ 계약 11\/20 · 25만원/.test(t) && !/방자/.test(t), 'PC 칸 → 지금 청약 중(옛 뜻 CS 포함) · 목표 계약금액 · 이번 달 계약은 맨 아래 (판 X853)');
+  is(/PC — 지금 청약 중 2명/.test(t) && /홍갑돌님/.test(t) && /성춘향님/.test(t) && /목표 계약금액 30만원/.test(t) && /✓ 계약 11\/20 · 25만원/.test(t) && !/방자/.test(t), 'PC 칸 → 지금 청약 중(옛 뜻 CS 포함) · 목표 계약금액 · 이번 달 계약은 맨 아래 (판 X858)');
   /* 판 X609 — 고객 한 경로 ③: 배정 DB 분 = 앱의 고객 창 하나(cshOpen) · 고객 365일 분 = hmOpen · 줄을 못 읽었으면 예전 길 */
   X.g.cshOpen = (c, id) => log.push(['csh', id]);
   log.length = 0; X.g.HOME_V2.crm('x1', 'db:x1:TA'); X.g.HOME_V2.crm('o1', 'db:o1:PC'); X.g.HOME_V2.crm('', 'touch:c1:'); X.g.HOME_V2.crm('zz', '');
@@ -1693,7 +1693,7 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
   is(M && M.goal === 600 && M.wd === wd && M.wdN === wdN && M.pace === Math.round(600 * wdN / wd), '목표 600P · 영업일 ' + wdN + ' / ' + wd + ' · 지금쯤 와야 할 자리 = 600 × 지난 영업일 ÷ 영업일 (' + (M && M.pace) + 'P)');
   is(!!Pl && Pl.need > 5 && Pl.rows.length === 5 && Pl.n0 === 2 && Pl.ext === 3 && Pl.short === Pl.need - 5,
     '오늘 걸 분 = 600클럽 통화 ' + (Pl && Pl.need) + '통만큼 — 오늘 차례 2 + 계획에서 앞당긴 3(다시 줄 · 이미 선 분 안 넣음) · 모자란 ' + (Pl && Pl.short) + '통은 모자란다고');
-  is(Pl && Pl.by.ta === 2 && Pl.by.ap === 1 && Pl.by.pc === 1 && Pl.by.cs === 1, '포지션 — 단계별 다섯(stmKeyOf) 그대로: 미접촉 → TA · 옛 뜻 CS(홍라온 · 청약 중) → PC · 기고객 → CS (판 X853) ← ' + JSON.stringify(Pl && Pl.by));
+  is(Pl && Pl.by.ta === 2 && Pl.by.ap === 1 && Pl.by.pc === 1 && Pl.by.cs === 1, '포지션 — 단계별 다섯(stmKeyOf) 그대로: 미접촉 → TA · 옛 뜻 CS(홍라온 · 청약 중) → PC · 기고객 → CS (판 X858) ← ' + JSON.stringify(Pl && Pl.by));
   is(/🎯 600클럽 맞춤 오늘 걸 분 <b>5명<\/b>/.test(h) && /오늘 차례 2명 \+ 다음 계획에서 앞당긴 3명/.test(h) && /<span>☎️ TA <b>2<\/b><\/span><span>🤝 AP <b>1<\/b><\/span><span>📝 PC <b>1<\/b><\/span><span>✍️ CS <b>1<\/b><\/span>/.test(h) &&
      h.indexOf("HOME_V2.crm('f1','')") > 0,
     '▶ 고객관리 시작 밑 — 600클럽 맞춤 몇 명 · 포지션 칩 · 앞당긴 분은 이름을 누르면 그분 줄(HOME_V2.crm)');
@@ -1730,7 +1730,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
     return X;
   };
   let X = mk('2026-12-04'); const A = X.g.HOME_V2.c6Act;
-  /* 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — PC(청약)와 옛 뜻 「CS」(계약 전 · 청약 중) 둘 다 ✍️ 계약. 동행은 남은 청약 분의 「더 하면」 */
+  /* 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — PC(청약)와 옛 뜻 「CS」(계약 전 · 청약 중) 둘 다 ✍️ 계약. 동행은 남은 청약 분의 「더 하면」 */
   is(rows.map(A).join(',') === 'ta,cho,con,con,pol,ta,eol,eol,ref',
     '분류표 — 미접촉 · 부재 → 📞 TA · AP → 🧾 초회 · PC(청약) · 옛 CS → ✍️ 계약 · 증권전달 → 📄 증권 · 기고객 → 🤝 얼찍 · 계약 마디 → 🎁 소개 ← ' + rows.map(A).join(','));
   X.g.hmRtAppts = () => [{ id: 'a3', nm: '박견본', hm: '15:00' }];
@@ -1742,7 +1742,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   const ord6 = P.items.filter(i => i.a !== 'ta' && !i.opt).map(i => i.a).join(',');
   is(ord6 === 'con,cho,pol,eol,ref,con', '🌈 판 X778 — 종류를 돌아가며(계약 → 초회 → 증권 → 얼찍 → 소개 → 다시 계약) · 한 가지로 안 몰림 ← ' + ord6);
   const op = P.items.filter(i => i.opt)[0];
-  is(!op, '👥 청약 분이 모두 권유에 들면 동행 「더 하면」 줄은 없음(같은 분을 두 줄에 안 세움 · 판 X853)');
+  is(!op, '👥 청약 분이 모두 권유에 들면 동행 「더 하면」 줄은 없음(같은 분을 두 줄에 안 세움 · 판 X858)');
   { const R3 = rows.concat([{ k: 'db', tk: 'PC', id: 'a7', t: '윤견본', s: '청약', key: 'db:a7:PC' }]);
     const P3 = mk('2026-12-25', R3).g.HOME_V2.c6Plan(), o3 = P3.items.filter(i => i.opt)[0], inPlan = P3.items.filter(i => !i.opt).map(i => i.id);
     is(o3 && o3.a === 'dong' && ['a3', 'a4', 'a7'].indexOf(o3.id) >= 0 && inPlan.indexOf(o3.id) < 0 && P3.items.filter(i => !i.opt && i.a === 'con').length === 2,
@@ -1757,7 +1757,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
      /HOME_V2\.c6Did\('db:a2:AP'\)">했어요</.test(h), '「지금 이분」 카드 — 600클럽 활동 · 점수 · 어떻게 · [했어요]');
   X.g.HOME_V2.c6Fold(); const hr = X.els.hv2.innerHTML; X.g.HOME_V2.c6Fold();
   is(hr.indexOf('class="c6r"') > 0 && hr.indexOf('class="c6r"') < hr.indexOf('id="hv2Rail"') && /HOME_V2\.c6Go\('db:a5:증권전달','a5'\)/.test(hr) && /<b><span>박견본님 · 계약체결<\/span><em>5P<\/em><\/b>/.test(hr) && !/동행상담<\/span>/.test(hr) && (hr.match(/class="c6r-b"/g) || []).length >= 4,
-    '🏆 고객관리 [600클럽] 을 펴면 오늘 권유 — 이름을 누르면 그분 카드(c6Go) · 청약 분은 ✍️ 계약체결(판 X853) · 줄마다 [했어요] 같은 폭');
+    '🏆 고객관리 [600클럽] 을 펴면 오늘 권유 — 이름을 누르면 그분 카드(c6Go) · 청약 분은 ✍️ 계약체결(판 X858) · 줄마다 [했어요] 같은 폭');
   is(!/class="c6m-g"/.test(h) && !/class="c6s-g"/.test(h) && /<span>🏆 0 \/ 30P/.test(h), '총점만 — 이번 달 · 오늘 칸에 통화 몇 P · 만남 몇 P 내역 없음');
   const p0 = X.g.HOME_V2.c6().p, m0 = X.g.HOME_V2.c6Mon().p;
   X.g.HOME_V2.c6Did('db:a2:AP');
@@ -1797,7 +1797,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
     const Y = mk('2026-12-09'); const to = []; Y.g.hdbTo = (id, st) => to.push(id + ':' + st); Y.g.hdbCan = r => r.who === 'me';
     Y.g.HOME_V2.c6Fold(); let hy = Y.els.hv2.innerHTML;
     const stOf = id => { const i = hy.indexOf("c6Go('db:" + id); if (i < 0) return null; const j = hy.indexOf('class="c6r-i', i + 1); const seg = hy.slice(i, j < 0 ? hy.length : j); const m = seg.match(/<div class="c6r-st">([\s\S]*?)<\/div>/); return m ? (m[1].match(/class="on"[^>]*>([A-Z]+)</) || [0, '-'])[1] : ''; };
-    is(stOf('a2') === 'AP' && stOf('a4') === 'PC' && /HOME_V2\.c6Stg\('a2','PC'\)/.test(hy) && !/HOME_V2\.c6Stg\('a2','CS'\)/.test(hy), '권유 줄 밑 단계 칸(TA · AP · PC) — 지금 단계가 켜짐(이견본 AP · 옛 뜻 CS 최견본은 PC 청약 · 판 X853) ← ' + stOf('a2') + ',' + stOf('a4'));
+    is(stOf('a2') === 'AP' && stOf('a4') === 'PC' && /HOME_V2\.c6Stg\('a2','PC'\)/.test(hy) && !/HOME_V2\.c6Stg\('a2','CS'\)/.test(hy), '권유 줄 밑 단계 칸(TA · AP · PC) — 지금 단계가 켜짐(이견본 AP · 옛 뜻 CS 최견본은 PC 청약 · 판 X858) ← ' + stOf('a2') + ',' + stOf('a4'));
     is(stOf('a5') === '', '증권전달처럼 CS 뒤 단계는 칸 없음(날짜가 필요해 여기서 안 넘김)');
     is(stOf('a1') === '-' && stOf('a6') === '-', 'TA 줄도 같은 틀 — 미접촉 · 부재는 켜진 칸 없이 TA · AP · PC · CS');
     is(!/class="c6r-ta"/.test(hy) && /<b><span>김견본님 · TA 전화<\/span><em>1P<\/em><\/b>/.test(hy), '📞 TA 이름 작은 칩 대신 줄(이름 · 권하는 말 · [했어요] · 단계)');

@@ -78,7 +78,7 @@ const LOOK = () => {
   const B = [].slice.call(pane.querySelectorAll('button'));
   const q = B.filter(e => (e.textContent || '').indexOf('현재 상황은 무엇인가요') >= 0)[0];
   const chips = [].slice.call(pane.querySelectorAll('.t-chip'))
-    /* 판 X853 — CS 칩은 계약 뒤 칸(TDO 계약완료 🏆)의 것을 씁니다(APEX_STAGE.posSt) */
+    /* 판 X858 — CS 칩은 계약 뒤 칸(TDO 계약완료 🏆)의 것을 씁니다(APEX_STAGE.posSt) */
     .filter(e => /·지금|^(☎️|🤝|📄|✍️|🏆|📵|🚫)\s*(TA|AP|PC|CS|부재|거절)/
       .test((e.textContent || '').trim()))
     .map(e => ({ t: (e.textContent || '').replace(/\s+/g, ' ').trim(),
@@ -145,7 +145,7 @@ const LOOK = () => {
       const pane = document.getElementById('dynPane');
       const say = [].slice.call(pane.querySelectorAll('.t-note.b:not([data-row=judge])'))
         .map(e => (e.textContent || '').replace(/\s+/g, ' ').trim())[0] || '';
-      /* 판 X853 — 칸 → 표 열쇠는 hmStKey(APEX_STAGE.posSt) 한 곳 · CS = 계약 뒤 */
+      /* 판 X858 — 칸 → 표 열쇠는 hmStKey(APEX_STAGE.posSt) 한 곳 · CS = 계약 뒤 */
       const tools = (typeof tdoTools === 'function') ? tdoTools(typeof hmStKey === 'function' ? hmStKey(w) : w).map(t => t.id) : [];
       /* ⚠ <b>「오늘 챙길 것」 안으로 좁혀 셉니다.</b> 처음에는 홈 전체에서
          go('…') 칩을 셌는데, 위 띠의 <b>🔔 알람 칩</b>(go('me'))까지 같이

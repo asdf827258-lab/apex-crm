@@ -271,7 +271,7 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
        빨간불이 켜졌다 — 헛것이다 (8번). 「하나만 빠진다」를 잰다. */
     const real=window.navItemOf;
     out.all=tdoTools('PC').map(it=>it.id);
-    /* 🪜 판 X853 — PC 는 청약이라 첫 도구가 바뀌었습니다. 이름을 박지 않고 <b>첫 도구 하나</b>를 빼 봅니다 */
+    /* 🪜 판 X858 — PC 는 청약이라 첫 도구가 바뀌었습니다. 이름을 박지 않고 <b>첫 도구 하나</b>를 빼 봅니다 */
     out.cut=out.all[0]||'';
     out.cutName=((navItemOf(out.cut)||{}).title||'');
     out.mapAim=String(((APEX_STAGE.map||{}).PC||{}).aim||'').replace(/<[^>]*>/g,'');
@@ -378,7 +378,7 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
   const BOSS={
     '미접촉' :['biz_news','cs_assist'],
     'AP'    :['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','finance'],
-    /* 🪜 판 X853 — 사장님 말씀 「pc가 청약」: 옛 PC(제안) 줄에 정해 주신 frmake · finance 는 이제 AP(만남·제안) 줄에 섭니다 */
+    /* 🪜 판 X858 — 사장님 말씀 「pc가 청약」: 옛 PC(제안) 줄에 정해 주신 frmake · finance 는 이제 AP(만남·제안) 줄에 섭니다 */
     /* 2026-09-20 — 사장님 말씀대로 <b>비포&애프터를 빼고</b> 「보장분석
        전&후 만들기」 로 바꿨다. 전·후를 만드는 화면이 둘이면 만든 자료가
        두 자리로 갈린다 (5번). */
@@ -411,7 +411,7 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
      'PC 는 <b>큰 단추 하나 + 네 갈래</b>다 — 도구 셋 + 했습니다 ('+G.btnTxt.length+')');
   /* 사장님이 apex-stage.js 에 적어 두신 <b>그 문장 그대로</b> 서는가 —
      여태는 평문으로 눌려 번호 갈래 ①번에 끼어 있었다 */
-  /* 🪜 판 X853 — PC = 청약. 글자를 박지 않고 <b>표(MAP.PC)의 문장</b>과 견줍니다 (8번) */
+  /* 🪜 판 X858 — PC = 청약. 글자를 박지 않고 <b>표(MAP.PC)의 문장</b>과 견줍니다 (8번) */
   const sq=t=>String(t||'').replace(/\s+/g,'');
   is(!!G.mapAim&&sq(G.aim).indexOf(sq(G.mapAim).slice(0,10))>=0&&!!G.mapWay&&sq(G.way).indexOf(sq(G.mapWay).slice(0,10))>=0,
      '무엇을 / 어떻게 가 <b>큰 두 줄</b>로 선다 — 「'+G.aim.trim().slice(0,34)+'」');

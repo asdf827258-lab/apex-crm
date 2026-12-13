@@ -304,7 +304,7 @@
   function dbRow() { return T(function () { return g.CUS.db; }, null); }
   function stageOf() { var d = dbRow(); return (d && d.stage) ? String(d.stage) : ''; }
   /* 단계 여섯 칸 — 시안 그대로. 라이브 단계(APEX_STAGE.order)를 칸에 담습니다.
-     ★ 판 X853 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — AP 가 만남 · 보장분석 · 제안을 다 품습니다.
+     ★ 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — AP 가 만남 · 보장분석 · 제안을 다 품습니다.
        그래서 「보장분석」 · 「제안」 두 칸은 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜지고, 청약(PC)부터 「지남」 으로 켜집니다.
        청약 칸은 옛 뜻 「CS」(청약 중)로 적힌 분도 받습니다(APEX_STAGE.posOf 와 같은 자) · 관리 칸이 새 CS 입니다 */
   var STG = [
@@ -420,7 +420,7 @@
     return (L && L.push ? L : []).filter(function (t) { return typeof t === 'string' && t; }).map(function (t) { return { tab: t, mine: 1 }; });
   }
   var AGE_CAT = { '2030': 'hospital', '4050': 'cancer3', '60': 'care' };
-  /* STG 여섯 칸과 같은 차례 (보장분석 · 제안 칸은 AP 것을 씀 · 판 X853) */
+  /* STG 여섯 칸과 같은 차례 (보장분석 · 제안 칸은 AP 것을 씀 · 판 X858) */
   var STAGE_KO = ['TA', 'AP', 'AP', 'AP', 'PC', '계약완료'];
   var OBJ_BY = [['think', 'many'], ['family', 'money'], ['family', 'money'], ['think', 'money'], ['money', 'family'], ['agent', 'think']];
   function catPick(c) {
@@ -539,7 +539,7 @@
       if (ci === 1) return (ad && ad < t) ? 'thanks' : 'meet';
       return 'call';
     }
-    if (ci === 3) return 'later';    /* 제안 칸 — 판 X853 부터 라이브 단계가 없어(AP 안) 여기로는 안 옴 · 보류 카톡은 여정 줄에서 고름 */
+    if (ci === 3) return 'later';    /* 제안 칸 — 판 X858 부터 라이브 단계가 없어(AP 안) 여기로는 안 옴 · 보류 카톡은 여정 줄에서 고름 */
     if (ci === 4) return 'signed';   /* 청약(PC · 옛 뜻 CS) */
     if (ci === 5) return st === '계약완료' ? 'pdel' : 'done';
     return null;

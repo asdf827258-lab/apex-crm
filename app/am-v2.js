@@ -147,7 +147,7 @@
     return { y: b.y ? tpOf(b.y) : null, yg: gy, t: b.t ? tpOf(b.t) : null, tg: gt };
   }
   /* 👥 동행 후보 = 배정 DB 에서 PC(청약) 칸인 분 수(오늘 권유의 「더 하면」 과 같은 칸) — 고객 이름은 안 씀
-     판 X853 — 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 뜻 「CS」 로 적힌 청약 중인 분도 PC 칸) */
+     판 X858 — 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 뜻 「CS」 로 적힌 청약 중인 분도 PC 칸) */
   function pcOf(id) {
     if (!T(function () { return g.AR.loaded; }, false)) return null;
     return (T(function () { return g.AR.db; }, []) || []).filter(function (r) {
