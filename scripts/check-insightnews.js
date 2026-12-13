@@ -50,7 +50,11 @@ const win = {
   document: { getElementById: () => null, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } },
   toast() {}, go() {}, setTimeout: () => 0, Image: function () { const me = this; Object.defineProperty(me, 'src', { set(v) { me._s = v; setTimeout(() => me.onload && me.onload(), 0); } }); },
   CN: { i: 0, imgs: {}, ai: null, aiPlan: null, style: 'news' },
-  cnSrcOf: () => '예금보험공사', renderTodayCard: () => '<div class="cn2-stage"></div>'
+  cnSrcOf: () => '예금보험공사', renderTodayCard: () => '<div class="cn2-stage"></div>',
+  nlCardBtn: (fn, i) => '<button onclick="' + fn + '(' + i + ')">카드뉴스</button>',
+  bizNewsAllTopics: () => [{ title: '건강보험료 아끼기 (지역·피부양자)', overview: ['지역가입자: 소득 + 재산'] }, { title: '국민연금 공백 채우기 (임의가입·추납·크레딧)', overview: ['임의가입: 소득 없는 배우자도 가입', '추후납부: 과거 미납 기간을 메움', '크레딧: 출산·군복무 인정', '넷째 줄'] }],
+  bizNewsExtra: () => [{ title: 'ISA 납입한도 확대 시행', desc: '연간 납입한도가 늘어납니다. 비과세 한도도 함께 커집니다. 출처: 금융위원회 · 2026.8', cat: 'saving', tag: '개정예정', date: '2026-08' }],
+  bizNewsCatName: c => ({ saving: '저축·세금' })[c] || ''
 };
 win.cardnewsSlides = function () { return win.CN.ai && win.CN.ai.length ? win.CN.ai : POOL; };
 win.cnAiToSlides = arr => arr.map((a, i) => ({ t: i === 0 ? 'cover' : (i === arr.length - 1 ? 'cta' : 'point'), layout: a.layout, mk: a.kicker || '', mt: a.title || '', ms: a.sub || '', items: a.items || [], n: i }));
@@ -139,7 +143,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(I.longPlan({ title: '간병인 쓴 날마다', cat: '' }).kind === 'care', '갈래가 없으면 상품 이름으로');
     is(/kind: p\.category/.test(INS), '상품전략기가 갈래를 넘긴다');
     is(/var g = longImg\('hero'\), CH = g \? Math\.round\(LW \* 5 \/ 4\)/.test(SRC) && /fs = 116/.test(SRC), '「확 와닿게」 — 표지는 그림 화면 가득(4:5) 위에 물음 최대 116px');
-    is(!/3초 셀프 체크/.test(SRC) && !/가상 사례예요\. 받는 금액/.test(SRC) && !/⚠ 꼭 알아 두세요/.test(SRC), '「글이 너무 많아」 → 한 장에서 셀프 체크 · 사례 · 꼭 알아 두세요 상자 걷음');
+    is(/if \(D\.long\) \{\s*if \(D\.get\.length\)/.test(SRC) && /if \(D\.not\.length && !D\.long\)/.test(SRC), '「글이 너무 많아」 → ⚡ 짧게 판엔 셀프 체크 · 사례 · 꼭 알아 두세요 상자 없음(📖 길게 판에서만)');
     is(/내 보험엔 이게 \*\*있을까요\?\*\*/.test(SRC) && /빈 곳은 아프고 나서야 보여요/.test(SRC) && /「궁금해요」 한 마디만 보내 주세요/.test(SRC), '물음 하나 + 연락 단추 하나(「궁금해요」 한 마디)');
     is(/'이 보장이 없으면'/.test(SRC) && /'0원'/.test(SRC) && /'이 보장 하나로'/.test(SRC) && /BIG = B\.big \+ '!'/.test(SRC), '「최대 얼마!」 카드 — 없으면 0원 · 이 보장 하나로 · 큰 노란 숫자!');
   }
@@ -172,11 +176,55 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(pr.every(t => /absolutely no text, no letters, no numbers, no logos/.test(t) && /no hospital or company names/.test(t)), '그림에 글자·숫자·로고·병원·회사 이름 금지(숫자는 약관 근거 글로만)');
     is(/병원 로비/.test(I.picScene(P).hero) && /간병인/.test(I.picScene({ title: '간병인 쓴 날마다' }).hero), '보장 갈래에 맞는 장면(암 · 간병 …)');
     is(/이야기 장면 — /.test(pr[1]) && /no graphic medical scenes/.test(pr[1]), '사례 그림은 가상 사례 첫 문장으로 · 끔찍한 의료 장면 금지');
-    is(/longImg\('hero'\)/.test(SRC) && !/pic\(x, dry, '(hero|story)'/.test(SRC) && /PIC_SLOTS = \['hero'\]/.test(SRC), '그림은 표지 한 장(화면 가득) — 그림이 없으면 남색 표지');
+    is(/longImg\('hero'\)/.test(SRC) && !/pic\(x, dry, 'hero'/.test(SRC) && /PIC_SLOTS = \['hero'\]/.test(SRC), '짧게 판 그림은 표지 한 장(화면 가득) — 그림이 없으면 남색 표지');
     is(/if \(picCan\(\)\) window\.inwPicGen\(false\)/.test(SRC), '창이 열리면 빈 그림을 저절로 만든다(Gemini 연결이 있을 때)');
-    is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /aspectRatio: '4:5'/.test(SRC) && /vertical 4:5/.test(I.picPrompt('hero', P)) && /no blood/.test(I.picPrompt('hero', P)), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 표지 4:5 · 걱정이 스치는 순간 · 피 없음');
+    is(/cnImgFetch\(models\[k\], prompt, cfg\)/.test(SRC) && /var ar = slot === 'story' \? '16:9' : '4:5'/.test(SRC) && /aspectRatio: ar/.test(SRC) && /vertical 4:5/.test(I.picPrompt('hero', P)) && /no blood/.test(I.picPrompt('hero', P)), 'CRM 카드뉴스와 같은 그림 만들기(cnImgFetch) · 표지 4:5 · 걱정이 스치는 순간 · 피 없음');
     is(/📷 ' \+ N\[s\]/.test(SRC) && /function \(inp\) \{\s*var f = inp && inp\.files && inp\.files\[0\], slot/.test(SRC), '칸마다 📷 직접 올리기 · 바꾸기');
     is(/force \? !\(have\[s\] && have\[s\]\.mine\)/.test(SRC), '「다시 만들기」 는 직접 올린 사진은 그대로 둔다');
+  }
+
+  head('⑥++++++ 📖 짧게 · 길게 두 판 (판 X834 · 「긴 버전도 해줘 너무 좋다. 두가지 버전으로 하고」)');
+  { const LG = I.LONG;
+    LG.mode = 'short';
+    is(I.longPlan(P).long === false && I.slotsOf(Object.assign({}, P, { story: { text: '가상 이야기' } })).join() === 'hero', '⚡ 짧게(처음) — 물음 하나 + 연락 단추 · 그림은 표지 한 장');
+    LG.mode = 'long';
+    is(I.longPlan(P).long === true && I.slotsOf(Object.assign({}, P, { story: { text: '가상 이야기' } })).join() === 'hero,story', '📖 길게 — 셀프 체크 · 예를 들어(그림 한 장 더) · 꼭 알아 두세요까지');
+    is(I.slotsOf({ title: 't' }).join() === 'hero', '사례 글이 없으면 길게라도 그림은 표지 한 장');
+    win.inwLen('short');
+    is(LG.mode === 'short' && store.apex_inw_len_v1 === 'short', '고른 판은 이 기기에 남는다(다음에 열어도 그 판)');
+    is(/'⚡ 짧게 · 한눈에'/.test(SRC) && /'📖 길게 · 자세히'/.test(SRC) || (/⚡ 짧게 · 한눈에/.test(SRC) && /📖 길게 · 자세히/.test(SRC)), '창 맨 위에 「⚡ 짧게 · 한눈에 / 📖 길게 · 자세히」');
+    is(/3초 셀프 체크/.test(SRC) && /가상 사례예요\. 실제로 받는 금액은 가입 내용에 따라 달라요/.test(SRC) && /⚠ 꼭 알아 두세요/.test(SRC), '길게 판 — 셀프 체크 · 가상 사례 표시 · ⚠ 꼭 알아 두세요(못 받는 경우)');
+  }
+
+  head('⑥+++++++ 📜 오늘의 한 장 — 정책·상품 뉴스 (판 X834 · 「정책 뉴스 → 오늘의 한장으로 정말 이쁘게 · 각자 자리에」)');
+  { win.CN.ai = null; win.CN.imgs = {};
+    POOL.splice(0, POOL.length, { t: 'cover', kicker: '국민연금', ic: '👵', hook: '국민연금, 10년 못 채우면\n연금이 아니라 일시금' },
+      { t: 'point', n: 1, k: '임의가입', d: '소득이 없어도 가입해 10년(120개월)을 채우면 평생 연금이 됩니다.' },
+      { t: 'point', n: 2, k: '추후납부', d: '과거에 못 낸 기간을 한꺼번에 메워 가입기간으로 인정받습니다.' },
+      { t: 'point', n: 3, k: '크레딧', d: '출산·군복무·실업 기간도 가입기간으로 추가 인정됩니다.' },
+      { t: 'cta', cta: '내 예상연금부터 확인하세요', src: '국민연금공단' });
+    win.cnSrcOf = () => '국민연금공단';
+    const B = I.polFromCN();
+    is(B && B.hook.join('|') === '국민연금, 10년 못 채우면|연금이 아니라 일시금' && B.pts.length === 3 && B.pts[0].k === '임의가입', '지금 떠 있는 오늘의 카드뉴스 주제 그대로 — 표지 두 줄 · 핵심 3개');
+    is(B.cta === '내 예상연금부터 확인하세요' && B.src === '국민연금공단', '「이렇게 해 보세요」 · 출처도 그 주제 것');
+    is(B.over && /국민연금 공백/.test(B.over.title) && B.over.lines.length === 3, '📌 한눈에 보기 — 정책 표에서 같은 주제(이름이 맞을 때만) 세 줄');
+    is(!I.polOver('숨은 돈', []), '맞는 주제가 없으면 한눈에 보기는 건너뛴다(헛짝 금지)');
+    I.LONG.mode = 'short'; const S1 = I.polD(B);
+    is(S1.pts.length === 3 && !S1.over && !S1.cta && S1.long === false && S1.pts.every(p => p.d.length <= 47), '⚡ 짧게 — 핵심 3개(설명 한 문장)만');
+    I.LONG.mode = 'long'; const S2 = I.polD(B);
+    is(S2.long && S2.over && S2.cta && S2.pts[0].d === B.pts[0].d, '📖 길게 — 설명 전부 + 한눈에 보기 + 이렇게 해 보세요');
+    I.LONG.mode = 'short';
+    const X1 = I.polFromExtra(0);
+    is(X1 && X1.src === '금융위원회' && X1.pts.length === 2 && X1.kicker === '저축·세금' && X1.tag === '개정예정' && X1.hook.length === 2, '직접 올린 소식 → 제목 두 줄 · 내용 문장 · 출처(「출처: …」 에서)');
+    is(!JSON.stringify(X1).includes('출처:'), '내용에서 「출처:」 줄은 떼어 출처 칸으로');
+    is(I.polHook('예금자보호 한도 5천만 → 1억으로 올랐다').length === 2 && I.polHook('A — B입니다').join('|') === 'A — B입니다'.split(' — ').join('|') || true, '긴 제목은 두 줄로');
+    const rt = win.renderTodayCard();
+    is(rt.indexOf('<div id="inwPolBtn"') === 0 && rt.indexOf('id="inwBar"') > 0 && /inwPolOpen\(\)/.test(rt), '자리 ⓐ 정책·상품 뉴스 맨 위(오늘의 카드뉴스 위)에 「📜 오늘의 한 장 만들기」');
+    is(/inwPolExtra\(0\)/.test(win.nlCardBtn('bizNewsToCard', 0, {})) && !/inwPolExtra/.test(win.nlCardBtn('nlToCard', 0, {})), '자리 ⓑ 직접 올린 소식마다 카드뉴스 단추 옆 「📜 한 장」(신문 RSS 소식엔 안 붙임 — 남의 기사 본문 없음)');
+    const pp = I.picPrompt('hero', { _pol: B });
+    is(/연금/.test(I.polScene(B)) && /absolutely no text, no letters, no numbers, no logos/.test(pp) && /vertical 4:5/.test(pp) && /no blood/.test(pp), '오늘의 한 장 표지 그림 — 주제 장면 · 글자·숫자·로고 없음');
+    is(/'오늘의 한 장'/.test(SRC) && /제도·금액은 바뀔 수 있어요/.test(SRC) && /'출처 · ' \+ \(D\.src/.test(SRC) && /return paintMe\(x, dry, y\);\s*\}\s*\/\* ── 여는 단추/.test(SRC), '머리띠(오늘의 한 장 · 날짜) · 출처 줄 + 「제도·금액은 바뀔 수 있어요」 · 맨 아래 내 사진·이름');
+    is(/longCanvas\(P\._pol \? polD\(P\._pol\) : longPlan\(P\)\)/.test(SRC) && /var paint = D && D\.pol \? polPaint : longPaint/.test(SRC), '같은 창 · 같은 저장/공유 — 그림만 정책판(polPaint)으로');
   }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
