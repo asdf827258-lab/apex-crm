@@ -359,7 +359,7 @@ a { color: inherit; text-decoration: none; }
 .fq-more{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.02em;color:rgba(255,255,255,.40);display:flex;align-items:center;gap:8px}
 .fq-more::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.10)}
 #pdfSlot .pdf-ins-card{margin:0 0 10px}
-/* 판 X873 — 지출 구분 색: 꼭 나가는 돈(빨강) · 줄일 수 있는 돈(노랑) · 모으는 돈(초록) — 대시보드 현금흐름 막대와 같은 뜻 */
+/* 판 X875 — 지출 구분 색: 꼭 나가는 돈(빨강) · 줄일 수 있는 돈(노랑) · 모으는 돈(초록) — 대시보드 현금흐름 막대와 같은 뜻 */
 .sidebar{--fq-must:#F87171;--fq-choice:#FBBF24;--fq-save:#34D399}
 .fq-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 2px 0;font-size:12px;font-weight:800;color:rgba(255,255,255,.80)}
 .fq-legend em{font-style:normal;font-weight:600;color:rgba(255,255,255,.40)}
@@ -1918,6 +1918,59 @@ function ipMid(a){
 }
 function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(age<IP_AGE[i].lt) return IP_AGE[i]; return IP_AGE[IP_AGE.length-1]; }
 </script>
+<style id="fqWhiteCss">
+/* 왼쪽 입력 — 흰 바탕 (판 X876 · 사장님 2026-12-13 「흰색배경으로 조금더 깔끔하게」)
+   남색 기둥을 흰 종이처럼 바꿉니다. 칸 id·순서·계산은 그대로, 옷만 바꿉니다.
+   지출 색(빨강·노랑·초록)은 흰 바탕에서 읽히게 한 단계 진하게 둡니다. */
+.sidebar{--fq-must:#DC2626;--fq-choice:#D97706;--fq-save:#059669;
+  background:#FFFFFF;color:#111827;border-right:1px solid #E5E7EB;box-shadow:none}
+.sidebar .sb-top{background:#FFFFFF;border-bottom:1px solid #EEF0F3}
+.sidebar .sb-logo{color:#0F172A}
+.sidebar .sb-logo span{color:#2563EB}
+.sidebar .sb-sub{color:#6B7280}
+.sidebar .sb-scroll{background:#F7F8FA;scrollbar-color:#D1D5DB transparent}
+.sidebar .sb-scroll::-webkit-scrollbar-thumb{background:#D1D5DB}
+.sidebar .sb-pin{background:#FFFFFF;border-bottom:1px solid #EEF0F3}
+.sidebar .sb-pin .pin-k,.sidebar .sb-pin .pin-in span{color:#1D4ED8}
+.sidebar .sb-pin .pin-k em{color:#9CA3AF}
+.sidebar .sb-pin .pin-in input{background:#FFFFFF;border:1px solid #D1D5DB;color:#111827}
+.sidebar .sb-pin .pin-in input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.sidebar .sb-pin .pin-x{color:#6B7280}
+.sidebar .sb-pin .pin-x b{color:#111827}
+.sidebar .fq-start .fin-sample-btn{background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937}
+.sidebar .fq-start .fin-sample-btn:hover{background:#F3F4F6}
+.sidebar .fq-start-t{color:#6B7280}
+.sidebar .fq-start-t b{color:#111827}
+.sidebar .fq-legend{color:#374151}
+.sidebar .fq-legend em{color:#9CA3AF}
+.sidebar .sb-section,.sidebar .sb-section:first-child{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.sidebar .sb-section:hover{background:#FFFFFF;border-color:#D1D5DB}
+.sidebar .sb-sec-head,.sidebar .sb-section:first-child .sb-sec-head{color:#111827;font-weight:800;padding:11px 12px}
+.sidebar .sb-sec-head:hover{color:#000}
+.sidebar .sb-sec-head .ar{color:#9CA3AF}
+.sidebar .sb-body{border-top:1px solid #F1F2F4;padding:8px 12px 12px}
+.sidebar .fq-n{background:#EFF6FF;color:#1D4ED8}
+.sidebar .fq-sub{color:#9CA3AF}
+.sidebar .fq-h{color:#6B7280;border-top:1px dashed #E5E7EB}
+.sidebar .fq-more{color:#9CA3AF}
+.sidebar .fq-more::after{background:#E5E7EB}
+.sidebar .fq-more-btn{color:#1D4ED8;background:#F8FAFF;border:1px dashed #BFDBFE}
+.sidebar .fq-more-btn em{color:#6B7280}
+.sidebar .fq-more-btn:hover{background:#EFF6FF}
+.sidebar .sf label{color:#4B5563;letter-spacing:0;text-transform:none}
+.sidebar .sf input,.sidebar .sf select,.sidebar .sf textarea{background:#FFFFFF;border:1px solid #D1D5DB;color:#111827}
+/* 특이사항 두 칸은 글자색이 줄 안(style)에 흰색으로 박혀 있어 !important 로 덮습니다 */
+.sidebar .sf textarea{background:#FFFFFF!important;border:1px solid #D1D5DB!important;color:#111827!important}
+.sidebar .sf input:focus,.sidebar .sf select:focus,.sidebar .sf textarea:focus{border-color:#2563EB;background:#FFFFFF;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.sidebar .sf label small{color:#9CA3AF!important;letter-spacing:0}
+.sidebar .sf input::placeholder,.sidebar .sf textarea::placeholder{color:#9CA3AF}
+.sidebar .sf select option{background:#FFFFFF;color:#111827}
+.sidebar .sf.fq-c input{background:#FFFFFF;border-left:4px solid var(--fq-c)!important}
+.sidebar .sb-note{color:#1E40AF;background:#EFF6FF;border-left-color:#93C5FD}
+.sidebar .sf-moved{color:#6B7280;background:#F9FAFB;border-color:#E5E7EB}
+.sidebar .input-guide{background:#EFF6FF;border-color:#DBEAFE;color:#1F2937}
+.sidebar .input-guide .ig-desc{color:#4B5563}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1951,7 +2004,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <div class="fq-start">
     <button type="button" class="fin-sample-btn" onclick="finSample()">🧪 견본(홍길동) 넣기</button>
     <div class="fq-start-t">1번부터 차례로 채우면 오른쪽 보고서가 바로 바뀝니다 · 금액은 <b>만원</b></div>
-    <!-- 판 X873 — 지출 구분 색 (사장님 「지출 구분을 색으로 입혀줘」) · 어느 칸이 어느 색인지는 RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳에서 (fqPaint) -->
+    <!-- 판 X875 — 지출 구분 색 (사장님 「지출 구분을 색으로 입혀줘」) · 어느 칸이 어느 색인지는 RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳에서 (fqPaint) -->
     <div class="fq-legend"><span class="fq-lg must">꼭 나가는 돈</span><span class="fq-lg choice">줄일 수 있는 돈</span><span class="fq-lg save">모으는 돈</span><em>오른쪽 그래프 색과 같습니다</em></div>
   </div>
 
@@ -2715,7 +2768,7 @@ function fqMore(btn){
   btn.setAttribute('aria-expanded', on?'true':'false');
   btn.firstChild.nodeValue = on ? '－ 접기 ' : '＋ 더 적기 ';
 }
-/* 판 X873 — 지출 구분 색. 어느 칸이 어느 몫인지는 <b>RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳</b>에서 읽습니다 —
+/* 판 X875 — 지출 구분 색. 어느 칸이 어느 몫인지는 <b>RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳</b>에서 읽습니다 —
    여기 또 적으면 셈과 색이 따로 놀게 됩니다 (5번). 식비는 셈에서 꼭 나가는 돈이라 생활비 칸 안에서도 빨강입니다. */
 function fqPaint(){
   var M={must:window.RPT_FIXED||[],choice:window.RPT_CHOICE||[],save:window.RPT_SAVE||[]};
