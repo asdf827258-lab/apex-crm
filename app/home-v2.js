@@ -2843,7 +2843,7 @@
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
     talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
     study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
-    grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
+    grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_hub', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
     cust: ['clients', 'crm', 'rjnews', 'home', 'ckboard', 'myperf', 'mytodo', 'mycal'],
     find: ['ref_find'],   /* 판 X854 — 질병코드 · 수술명 · 심평원 · 보험사 전산 넷이 한 칸 */
     money: ['biz_diag', 'biz_fund', 'biz_tax', 'biz_ins', 'biz_retire', 'biz_staff', 'inv_stock', 'inv_fund', 'inv_perf', 'inv_econ'],
