@@ -170,7 +170,19 @@ function insertKeys() {
   let open;
   if (m[1] === '{') open = js.indexOf('{', m.index);
   else {
-    const dm = new RegExp('(?:const|let|var)\\s+' + m[1] + '\\s*=\\s*\\{').exec(js);
+    /* ⚠️ <b>파일 전체에서 찾으면 안 됩니다.</b> 2026-11-29 에 화면이 다른 표
+       (ad_changes)에도 insert 를 쓰면서 같은 이름의 변수를 두었더니, 이 자가
+       그 변수를 집어 「문의 표에 없는 칸을 넣는다」 고 거짓 고발했습니다.
+       헛것을 잡는 점검은 안 잡는 점검보다 나쁩니다(8번).
+       ★ 그 insert <b>앞쪽에서 가장 가까운</b> 선언을 봅니다 — 쓰는 자리 바로
+       위에 두는 것이 보통이고, 못 찾으면 뒤쪽에서 가장 가까운 것을 봅니다. */
+    const dre = new RegExp('(?:const|let|var)\\s+' + m[1] + '\\s*=\\s*\\{', 'g');
+    let dm = null, d;
+    while ((d = dre.exec(js))) {
+      if (d.index < m.index) dm = d;        /* 앞쪽 — 가장 가까운 것으로 계속 덮습니다 */
+      else if (!dm) { dm = d; break; }      /* 앞에 없으면 뒤쪽 첫 번째 */
+      else break;
+    }
     if (!dm) return null;
     open = js.indexOf('{', dm.index);
   }
