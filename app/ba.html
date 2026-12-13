@@ -1559,7 +1559,8 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .padshut em{font-style:normal;font-size:var(--t6);color:var(--gy2);font-weight:700}
 .padshut span{margin-left:auto;font-size:var(--t6);font-weight:800;color:var(--blt);background:var(--bl2);
   border-radius:var(--r3,7px);padding:4px 11px}
-.padsum{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.padsum{display:flex;flex-direction:column;gap:6px;margin-top:8px;
+  font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;letter-spacing:-.02em}  /* 글꼴 · 자간은 시그널플래너 옷(ba-sig.js)과 같은 값 */
 /* 판 X872 — 질병 묶음마다 한 줄 · 제 색 (색은 padSum 의 PAD_DIS 한 곳) */
 .padsum .pdg{display:grid;grid-template-columns:132px 1fr;gap:6px;align-items:start;padding:6px 8px;border-radius:var(--r3,9px);
   background:color-mix(in srgb,var(--pdc) 6%,#fff);border-left:4px solid var(--pdc)}
@@ -1567,7 +1568,7 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
 .padsum .pdh{font-style:normal;font-size:var(--t6);font-weight:900;color:var(--pdc);padding-top:4px;line-height:1.3}
 @media (max-width:560px){.padsum .pdg{grid-template-columns:1fr}.padsum .pdh{padding-top:0}}
 .padsum .pdh em{font-style:normal;font-weight:800;font-size:.86em;color:#fff;background:var(--pdc);border-radius:99px;padding:0 6px;margin-left:2px}
-.padsum span{font-size:var(--t6);font-weight:700;color:var(--gyd);background:#fff;border:1px solid color-mix(in srgb,var(--pdc) 30%,#fff);
+.padsum span{font-size:var(--t6);font-weight:600;color:#3A3F4B;background:#fff;border:1px solid color-mix(in srgb,var(--pdc) 30%,#fff);
   border-radius:var(--r3,7px);padding:3px 8px}
 .padsum span b{color:var(--pdc,var(--nv));font-weight:800}
 @media print{.padsum .pdg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

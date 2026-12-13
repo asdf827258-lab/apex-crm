@@ -12,7 +12,7 @@
    [4] 줄마다 <b>색이 다르다</b> — 화면에 실제로 칠해진 왼쪽 띠 색을 읽어, 한 계약 안의 줄끼리
        같은 색이 없고, 암 · 뇌 · 심장 · 순환계 · 수술(예전에 다 주황·빨강이던 자리)이
        서로 <b>색상(hue)이 25° 넘게</b> 떨어진다
-   [5] 줄 이름표에 담보 개수가 붙는다 · 폰(390px)에서 옆으로 안 넘친다
+   [5] 줄 이름표에 담보 개수가 붙는다 · 칩 글꼴이 시그널플래너 글꼴(Pretendard)이다 · 폰(390px)에서 옆으로 안 넘친다
    [6] 터진 것 0
 
    ⚠ 견본 자료(홍길동) — 앱이 스스로 넣는 자리입니다. 실제 고객 이름이 아닙니다.
@@ -74,7 +74,8 @@ srv.listen(0, async () => {
           band: cs.borderLeftColor, bandW: parseFloat(cs.borderLeftWidth) };
       });
       var names = {}; for (var k2 in VAL) names[k2] = NAME[k2];
-      return { rows: rows, names: names, chipN: sum.querySelectorAll('span').length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+      var chip = sum.querySelector('span');
+      return { rows: rows, names: names, font: chip ? getComputedStyle(chip).fontFamily : '', chipN: sum.querySelectorAll('span').length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
     }, VAL);
     await pg.close();
     return R;
@@ -109,7 +110,9 @@ srv.listen(0, async () => {
       if (H[hot[i]] == null || H[hot[j]] == null || hd(H[hot[i]], H[hot[j]]) < 25) close.push(hot[i] + '·' + hot[j] + ' ' + Math.round(hd(H[hot[i]] || 0, H[hot[j]] || 0)) + '°');
     is(close.length === 0, close.length ? ('색이 너무 가까운 줄 — ' + close.join(' / ')) : '암 · 뇌 · 심장 · 순환계 · 수술 색이 서로 25° 넘게 떨어진다');
 
-    head('[5] 이름표 · 폰');
+    head('[5] 이름표 · 글꼴 · 폰');
+    /* 사장님 말씀 「글씨체도 기존 시그널플래너 글씨체로」 — 칩도 시그널 옷과 같은 Pretendard 가 맨 앞 */
+    is(/^["']?Pretendard/.test(R.font), '칩 글꼴이 시그널플래너 글꼴(Pretendard)부터 — 「' + R.font.split(',').slice(0, 2).join(',') + '」');
     const can = R.rows.find(r => r.dis === '암');
     is(can && /4/.test(can.head), '「암」 이름표에 개수가 붙는다 — 「' + (can ? can.head.trim() : '') + '」');
   }
