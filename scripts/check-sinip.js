@@ -21,6 +21,7 @@
           노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
      [15] 📚 본부 교육자료 펼침 — 덩이마다 문서·쪽 · 실명·지점 이름 없음 · 비과세엔 「요건 충족 시」 · 과제 24 맨 앞 5세대 실손 ·
           교육자료 있는 과제는 자료 목록에서 그 쪽으로 · 폰 390px (판 X853) · 계빵세 12 · 11 · 43 · 실명 0 (판 X864)
+     [16] 🗣 화법 아홉 — 5 · 8 · 16 · 26 · 27 · 28 · 33 · 36 · 39 장마다 출처 · 말 셋 · 거절 응대 · 하지 않는 말 · 숫자 안 지음 (판 X879)
    ═════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -131,7 +132,8 @@ const BK = rd('app/sinip-book.html'), A4 = rd('app/sinip-a4.html'), AP = rd('app
 const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 33: 'c-design', 35: 'c-10', 38: 'c-sign', 41: 'c-bocare', 43: 'c-600' };
 is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
 is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
-is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
+const TALK = { 5: 'c-t5', 8: 'c-t8', 16: 'c-t16', 26: 'c-t26', 27: 'c-t27', 28: 'c-t28', 36: 'c-t36', 39: 'c-t39' };   /* 🗣 화법 장 (판 X879) — 33 은 c-design 안 c-design-talk */
+is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length + Object.keys(TALK).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
 const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
 hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
 const BKP = {}; BK.replace(/data-c6="(\w+)">(\d+)P</g, (_, k, v) => { BKP[k] = +v; });
@@ -144,6 +146,34 @@ const apN = (AP.match(/\n\s*say:'/g) || []).length, apA = (AP.match(/\n\s*ask:'/
 is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대본(say) · 근거(src) ← say ' + apN + ' · ask ' + apA + ' · src ' + apS);
 is(['걱정', '치료 과정', '보이지 않는', '진료예약', '대본 한 장'].every(w => AP.indexOf(w) >= 0), 'AP 덱 — 걱정 꺼내기 · 치료 과정 · 보이지 않는 아픔 · 진료예약 우선대행 · 대본 한 장');
 is(!/tnum/.test(AP) && !/tnum/.test(BK) && !/tnum/.test(A4), '인쇄에 tnum 없음(4-1번)');
+
+console.log('\n[16] 🗣 화법 아홉 — 지식은 있는데 「고객에게 뭐라고 말하나」 가 비어 있던 과제 (판 X879)');
+/* 사장님 말씀 2026-12-13 「교과서는 신입이 따라와도 지식부터 화법까지 이해할수 있지 이제?」 → 「응 9개 화법 채워서 올려줘」.
+   꼴(클래스 이름)이 아니라 「장이 서고 · 말이 셋 이상 · 거절 응대가 있고 · 하지 않는 말이 적혀 · 숫자를 지어 넣지 않았나」 를 잰다 */
+const secOf = id => { const a = BK.indexOf('<section class="ch" id="' + id + '">'); return a < 0 ? '' : BK.slice(a, BK.indexOf('</section>', a)); };
+const sayN = h => (h.match(/<div class="say">「/g) || []).length + (h.match(/<div class="say">\([^)]*\) 「/g) || []).length;
+const talkBad = [];
+Object.keys(TALK).forEach(n => { const h = secOf(TALK[n]);
+  if (!h) return talkBad.push(n + ': 장 없음');
+  if (!new RegExp('<span class="tg">과제 ' + n + '<').test(h)) talkBad.push(n + ': 과제 번호');
+  if (!/<div class="from">어디서 왔나 · /.test(h)) talkBad.push(n + ': 출처');
+  if (sayN(h) < 3 && !/<ol class="steps">[\s\S]*「/.test(h)) talkBad.push(n + ': 이렇게 말해요 셋 미만');
+  const qa = h.split('고객이 이렇게 말하면')[1] || ''; if ((qa.match(/<tr><td>「/g) || []).length < 2) talkBad.push(n + ': 거절 응대 둘 미만');
+  if (!/<div class="warn">⛔ /.test(h)) talkBad.push(n + ': 하지 않는 말');
+  if (!D.M[n].some(m => m.e === '🗣' && m.u === 'sinip-book.html#' + TALK[n])) talkBad.push(n + ': 자료 칸이 이 장을 안 가리킴'); });
+const dt = secOf('c-design'), dtk = dt.split('id="c-design-talk"')[1] || '';
+if (sayN(dtk.split('<div class="warn">')[0]) < 3) talkBad.push('33: 설계 전 고객에게 하는 말 셋 미만');
+is(!talkBad.length, '화법 아홉 장(5 · 8 · 16 · 26 · 27 · 28 · 33 · 36 · 39) — 출처 · 말 셋 · 거절 응대 둘 · 하지 않는 말 · 자료 칸 ← ' + (talkBad.join(' / ') || '모두'));
+const talkAll = Object.values(TALK).map(secOf).join('') + dtk;
+const moneyRe = /\d[\d,]*\s*(만\s*원|만원|억|원\b|%|세\b)/;
+const sayTxt = (talkAll.match(/<div class="say">[\s\S]*?<\/div>|<tr><td>「[\s\S]*?<\/tr>|<small>「[\s\S]*?<\/small>/g) || []).filter(x => moneyRe.test(x.replace(/<[^>]+>/g, '')));
+is(!sayTxt.length, '고객에게 하는 말에 보험료 · 한도 · 나이 숫자를 지어 넣지 않았다(1 · 2번) ← ' + sayTxt.slice(0, 2).map(x => x.replace(/<[^>]+>/g, '').slice(0, 40)).join(' / '));
+is([5, 36, 39].every(n => /심사 결과에 따릅니다/.test(secOf(TALK[n]))), '권하는 장(5 · 36 · 39)에 「심사 결과에 따릅니다」(2번)');
+/* 교재 쪽 링크가 실제 그 쪽까지 있나 — 파일만 있고 쪽이 없으면 빈 화면이 열린다 */
+const pgCnt = {}; const pgBad = [...talkAll.matchAll(/href="보험아카데미\/books\/bm\/(\w+)\.html#p(\d+)"/g)].filter(m => {
+  if (!(m[1] in pgCnt)) pgCnt[m[1]] = (rd('app/보험아카데미/books/bm/' + m[1] + '.html').match(/<section class="s[ "]/g) || []).length;
+  return +m[2] < 1 || +m[2] > pgCnt[m[1]]; }).map(m => m[1] + '#p' + m[2]);
+is(!pgBad.length, '화법 장의 교재 쪽 링크가 모두 그 교재 안의 쪽이다 ← ' + (pgBad.join(' · ') || '모두'));
 const p5 = AP.match(/\{t:'치료는 한 번에 끝나지 않아요',pen:([\d.]+)/);
 is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 빠르게(사장님 말씀 「5장 치료과정은 조금 더 빠르게」) ← ' + (p5 ? p5[1] + '배' : '없음'));
 
@@ -196,6 +226,9 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     const chipBad = await p.evaluate(() => { const r = []; for (let k = 1; k <= 44; k++) { openTask(k); const t = [...document.querySelectorAll('#pg .mt button')].map(b => b.textContent);
       t.forEach((x, i) => { if (x.length > 16) r.push(k + ':' + x); if (t.indexOf(x) !== i) r.push(k + ':같은 이름 ' + x); }); } return r; });
     is(!chipBad.length, '자료 버튼 이름이 짧고(16자 안) 한 과제 안에서 겹치지 않는다 ← ' + chipBad.slice(0, 4).join(' / '));
+    /* 화법이 일인 과제(8 · 36)는 누르면 🗣 화법이 바로 열린다 (판 X879) */
+    const t36 = await p.evaluate(() => [8, 36].map(n => { openTask(n); const f = document.querySelector('#pg iframe.mf'); return n + ':' + (f ? f.getAttribute('src') : '없음'); }));
+    is(t36[0] === '8:sinip-book.html#c-t8' && t36[1] === '36:sinip-book.html#c-t36', '과제 8 · 36 을 누르면 🗣 화법 장이 바로 열린다 ← ' + t36.join(' · '));
     await p.evaluate(() => openTask(21));
     const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
     is(fsrc === '보험아카데미/books/bm/BM2.html#p5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 덱 5쪽 ← ' + fsrc);
