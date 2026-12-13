@@ -147,7 +147,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
   head('[2] ★★ 줄 축이 <b>STD 그대로</b>인가 (두 벌 만들지 않았나 · 5번)');
   const rows = (s1.match(/<row r="(\d+)"/g) || []).length;
-  is(seeded.std === 77, '  ba.html 의 STD 담보 <b>' + seeded.std + '줄</b>');
+  /* 판 X863 — 심장 혈전용해(heartT) 칸이 생겨 78줄. 줄 수를 못 박지 않고 「STD 전부인가」 를 잽니다(8번) — 77 아래로 줄면 칸이 사라진 것 */
+  is(seeded.std >= 77, '  ba.html 의 STD 담보 <b>' + seeded.std + '줄</b>');
   is(rows === seeded.std + 6,
     '  시트1 줄 <b>' + rows + '</b> = 제목·범례 2 + 머리 3 + 담보 ' + seeded.std + ' + 보험료 1');
   is(!/var\s+STD\s*=/.test(SRC), '  ba-xl.js 가 담보 목록을 <b>다시 적지 않았다</b>');
@@ -378,7 +379,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   const 범위 = 범위키.length ? Z[범위키[0]] : '';
   is(/보장범위/.test(범위), '  <b>보장범위 · 지급</b> 시트가 섰다');
   const 범위줄 = (범위.match(/<row /g) || []).length;
-  is(범위줄 === 3 + 77, '  담보 <b>77줄 전부</b> + 머리 셋 (' + 범위줄 + ')');
+  is(범위줄 === 3 + seeded.std, '  담보 <b>' + seeded.std + '줄 전부</b> + 머리 셋 (' + 범위줄 + ')');
   is(/심사 결과에 따릅니다/.test(범위), '  머리에 <b>「심사 결과에 따릅니다」</b> 가 박혀 있다 (2번)');
   is(/요건 충족 시/.test(범위), '  세금은 <b>「요건 충족 시」</b> 를 빼지 않았다 (2번)');
   /* ★ 판 X540 — 한 시트만 보면 다른 시트에서 샙니다. <b>엑셀 전체</b>를 봅니다.
