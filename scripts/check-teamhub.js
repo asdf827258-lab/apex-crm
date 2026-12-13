@@ -196,8 +196,16 @@ window.supabase={createClient:function(){
      「교육 자료」 에 세웠다. <b>여기서 열리지 않으므로 숨기면 안 된다.</b> */
   ok(await page.evaluate(() => (window.TH_CAT || []).every(c => ['coach', 'acad'].indexOf(c[0]) < 0)),
     '이 허브는 내 코칭·본인 점검란을 품지 않는다 — 그래서 숨기면 안 된다');
-  ['mycoach', 'academy'].forEach(t =>
-    ok(nav.indexOf(t) >= 0, '사이드바에 ' + t + ' 이 선다 — 여기서도 TFA 에서도 안 열린다'));
+  /* 판 X871 — 성장 17칸 → 1칸(사장님 말씀 「다음 파트 메뉴도 단순화 진행해」). 둘은 이제 사이드바가 아니라
+     <b>🌱 성장 로드맵 「📚 전체 과목」</b> 에서 열리고, 연 화면 맨 위 띠로 같은 과목 화면을 오갑니다.
+     지키려던 것은 「사이드바에 서나」 가 아니라 <b>「열 길이 있나」</b> 이므로 그것을 잽니다 —
+     사이드바에 서거나, 사이드바에 선 성장 로드맵이 그 과목 표(GR_SUBJ)에 품고 띠(csgHostOf)가 그리로 가야 합니다 (8번). */
+  const way = await page.evaluate(ids => ids.map(t => {
+    const inSubj = (window.GR_SUBJ || []).some(g => (g.items || g.list || g.it || []).some(x => (x && (x.go || x.id || x[0])) === t));
+    return { t, host: (typeof csgHostOf === 'function') ? csgHostOf(t) : '', inSubj };
+  }), ['mycoach', 'academy']);
+  way.forEach(w => ok(nav.indexOf(w.t) >= 0 || (w.host === 'edu' && nav.indexOf('edu') >= 0 && w.inSubj),
+    w.t + ' 을 열 길이 있다 — ' + (nav.indexOf(w.t) >= 0 ? '사이드바' : ('🌱 성장 로드맵 전체 과목 · 띠 ' + (w.host || '없음') + (w.inSubj ? '' : ' · 과목 표에 없음')))));
   const still = await page.evaluate(() =>
     ['ckboard', 'mycoach', 'academy', 'growboard'].map(t => t + ':' + osTabAllowed(t)));
   ok(still.every(x => /:true$/.test(x)), '사라졌어도 여전히 열 수 있다 — ' + still.join(' '));

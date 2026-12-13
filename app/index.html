@@ -16292,16 +16292,20 @@ var TABS=[
       창고가 주제별로 문만 엽니다. 위 「배우는 자리와 쓰는 자리는 다르다」
       를 그대로 지킵니다.                                                  */
  {group:'성장',items:[
+   /* 🌱 판 X871 — 성장 17칸 → 1칸 (사장님 말씀 2026-12-13 「다음 파트 메뉴도 단순화 진행해」).
+      성장 로드맵의 「📚 전체 과목」(apex-grow.js 의 GR_SUBJ)이 이미 열넷을 과목마다 다 세웁니다 — 그래서 열넷은 <b>지우지 않고</b>
+      목록에서만 숨기고, 열면 맨 위에 <b>같은 과목</b> 형제 띠가 섭니다(csgBand · csgGrowMembers). 메뉴 찾기 · 주소 · 음성은 제 이름 그대로.
+      EM 운영센터 · 교육 캘린더는 팀을 꾸리는 일이라 「조직 관리」 로 옮겼습니다(목각 「EM 운영센터 · 교육 캘린더는 팀 운영으로」). */
    /* 🌱 <b>문</b> — 레벨 · 숙지 · 지식을 한 화면에서. 표는 apex-grow.js 의 GR_LV · GR_KNOW 입니다 (5번).
       ⚠ tk 는 옛 ak 그대로 — 찾기 낱말을 늘려도 등급 열쇠가 안 움직이게 (check-toolmap) */
    {id:'edu',tk:'교육 자료 교재 강의 훈련 신입 배우기 공부 한자리 모아보기 분류',icon:'🌱',title:'성장 로드맵',cnt:'',ak:'교육 자료 교재 강의 훈련 신입 배우기 공부 한자리 모아보기 분류 성장 로드맵 레벨 레벨업 입사 경력자 숙지 익히기 지식 창고 교육 한 자리'},
-   {id:'manual',icon:'📘',title:'APEX 사용가이드',cnt:'',ak:'업무매뉴얼'},
-   {id:'apexmaster',icon:'🎓',title:'APEX 마스터 과정',cnt:'14',ak:'업무매뉴얼 마스터 과정 신입 교육 따라하기 익히기 하루한장'},
+   {id:'manual',icon:'📘',title:'APEX 사용가이드',cnt:'',ak:'업무매뉴얼',hide:true},
+   {id:'apexmaster',icon:'🎓',title:'APEX 마스터 과정',cnt:'14',ak:'업무매뉴얼 마스터 과정 신입 교육 따라하기 익히기 하루한장',hide:true},
    /* 🥊 <b>거절 근육 훈련</b> — 2026-10-07 사장님 말씀 「고객의 거절에 익숙해지는
       교육과 프로그램」. 몸은 reject-gym.html 한 파일이고, 역할극 멘트는 위 TA
       스크립트와 <b>같은 표</b>(apex-stage.js)를 읽습니다 (5번). */
-   {id:'rej_gym',tk:'고객',icon:'🥊',title:'거절 근육 훈련',cnt:'10',ak:'고객 거절 두려움 극복 마인드 교육 연습 역할극 거절처리 10일'},
-   {id:'bohum',icon:'📕',title:'보험 마스터 아카데미',cnt:'11',ak:'교재 신입 교육 자가학습 아카데미 보험마스터 질병백과 수술분류 치료비 테스트 화법'},
+   {id:'rej_gym',tk:'고객',icon:'🥊',title:'거절 근육 훈련',cnt:'10',ak:'고객 거절 두려움 극복 마인드 교육 연습 역할극 거절처리 10일',hide:true},
+   {id:'bohum',icon:'📕',title:'보험 마스터 아카데미',cnt:'11',ak:'교재 신입 교육 자가학습 아카데미 보험마스터 질병백과 수술분류 치료비 테스트 화법',hide:true},
    /* 📈 이름만 바꿨습니다 (판 X409) — 안에 든 것은 처음부터 <b>90일 아카데미</b>
       (7구간 로드맵 · 12주 · 졸업 기준)였는데, 「본인 점검란」 이라는 이름 때문에
       아무도 과정이라고 생각하지 않았습니다. 옛 이름은 찾기 낱말에 남깁니다. */
@@ -16309,33 +16313,33 @@ var TABS=[
       한눈에 보이는 채점표를 만들고 … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
       몸은 sinip.html 한 파일 · 글은 sinip-data.js 한 곳(엑셀 44과제 그대로). 「보험 마스터 아카데미」 는 건드리지 않고
       그 쪽으로 <b>문만</b> 엽니다(bohumAt). 점수는 교육생마다 서버 표 sinip_card 한 줄 — 관리자가 같이 봅니다. 재는 자: check-sinip */
-   {id:'sinip',tk:'업무매뉴얼',icon:'🎓',title:'신입 4주 교과서',cnt:'44',ak:'업무매뉴얼 신입 TFA 육성관리표 육성 4주 채점 채점표 과제 44 역량 평가 판정 주간 체크인 교과서 교육생'},
-   {id:'academy',tk:'업무매뉴얼 점검',icon:'📈',title:'90일 아카데미',cnt:'12주',ak:'업무매뉴얼 점검 본인 점검란 APEX 본인 점검란 90일 로드맵 12주 커리큘럼 졸업'},
+   {id:'sinip',tk:'업무매뉴얼',icon:'🎓',title:'신입 4주 교과서',cnt:'44',ak:'업무매뉴얼 신입 TFA 육성관리표 육성 4주 채점 채점표 과제 44 역량 평가 판정 주간 체크인 교과서 교육생',hide:true},
+   {id:'academy',tk:'업무매뉴얼 점검',icon:'📈',title:'90일 아카데미',cnt:'12주',ak:'업무매뉴얼 점검 본인 점검란 APEX 본인 점검란 90일 로드맵 12주 커리큘럼 졸업',hide:true},
    /* 🎓 <b>신입 TA 교육</b> — 2026-10-11 사장님 말씀 「(온탑HB본부 카페 글) 스크립트 /
       질문지 / 고객과 가까워지는 질문 … 신입 교육 TA 로」. 몸은 ta-train.html 한 파일.
       거절에 하는 말은 거기 새로 적지 않고 위 두 칸(같은 표)으로 보냅니다 (5번). */
-   {id:'ta_train',tk:'고객',icon:'🎓',title:'신입 TA 교육',cnt:'6',ak:'고객 신입 교육 TA 전화 스크립트 질문지 무사고 할인 전환 5세대 실비 보장분석 DB 라포 질문'},
+   {id:'ta_train',tk:'고객',icon:'🎓',title:'신입 TA 교육',cnt:'6',ak:'고객 신입 교육 TA 전화 스크립트 질문지 무사고 할인 전환 5세대 실비 보장분석 DB 라포 질문',hide:true},
    /* 🎙 <b>TA 전체 대본</b> — 2026-10-12 사장님 말씀 「이 내용으로 스크립트 처음부터
       거절처리까지 따로 만들어 … 메뉴에 넣고 … 나로 인해서 이득 전달 보험금을
       찾아준다 … 양자택일 약속 … ? 가 아닌 확신에 ! 로」.
       ★ 띄우는 본은 위 TA 스크립트와 <b>같은 파일</b>입니다 — 새 화면을 안 만듭니다 (5번).
         들어가면 🎙 전체 대본 칸으로 바로 내려갑니다. 글은 ta-trend.js 한 곳입니다. */
-   {id:'ta_say',tk:'고객',icon:'🎙',title:'TA 전체 대본',cnt:'7',ak:'고객 전화 TA 대본 스크립트 화제 양자택일 약속 거절처리 멘트'},
+   {id:'ta_say',tk:'고객',icon:'🎙',title:'TA 전체 대본',cnt:'7',ak:'고객 전화 TA 대본 스크립트 화제 양자택일 약속 거절처리 멘트',hide:true},
    /* 🌱 <b>지인 8주 성장 프로그램</b> — 2026-10-21 사장님 말씀 「(이직한 설계사 성장 프로그램) 수정 / 인쇄 /
       추가 / 삭제 … 보험금 찾아줌 → 보장분석 받아야 되는 이유를 명확하게 RP 를」 · 「앱에 넣게 명단 비운 판으로」.
       몸은 jiin-grow.html 한 파일. 명단은 비어서 오고 실명은 그 화면의 이 브라우저에만 남습니다 (3번). */
-   {id:'jiin_grow',tk:'고객',icon:'🌱',title:'지인 8주 성장 프로그램',cnt:'8',ak:'고객 신입 이직 지인 찾아줌 숨은보험금 보장분석 다리 RP 역할극 거절 8주 로드맵 체크리스트 용어'},
+   {id:'jiin_grow',tk:'고객',icon:'🌱',title:'지인 8주 성장 프로그램',cnt:'8',ak:'고객 신입 이직 지인 찾아줌 숨은보험금 보장분석 다리 RP 역할극 거절 8주 로드맵 체크리스트 용어',hide:true},
    /* 📖 <b>화법 한 권</b> — 판 X643 · 2026-12-01 사장님 말씀 「모든 화법, 세일즈에 관련된 자료를 하나로 … 니즈환기와 질문 포인트 …」 ·
       「화법 공부를 진짜 제대로 · 상세히 심화과정까지 빠져들도록」. 몸은 talkbook.html 한 파일 — 단계 표 · 거절 28 · 카톡 · TA 대본 ·
       미끼 걱정 10 을 <b>원래 자리에서 읽어</b> 상담 차례(첫 연락 → 소개)로 엮습니다. 책 장(실전화법서 · 미끼책)은 그 장으로 바로. */
-   {id:'talkbook',tk:'고객',icon:'📖',title:'화법 한 권',cnt:'6',ak:'고객 화법 대본 니즈환기 질문 SPIN 거절 카톡 문자 TA AP PC CS 증권 소개 연습 심화 공부'},
-   {id:'fp_talk',icon:'🗣️',title:'재무설계 실전화법서',cnt:'',ak:'고객'},
-   {id:'mycoach',icon:'🌱',title:'내 코칭',cnt:'',ak:'업무매뉴얼 코칭'},
+   {id:'talkbook',tk:'고객',icon:'📖',title:'화법 한 권',cnt:'6',ak:'고객 화법 대본 니즈환기 질문 SPIN 거절 카톡 문자 TA AP PC CS 증권 소개 연습 심화 공부',hide:true},
+   {id:'fp_talk',icon:'🗣️',title:'재무설계 실전화법서',cnt:'',ak:'고객',hide:true},
+   {id:'mycoach',icon:'🌱',title:'내 코칭',cnt:'',ak:'업무매뉴얼 코칭',hide:true},
    /* 🎤 <b>B·C·D 영업 강의</b> — 2026-10-23 사장님 말씀 「인생은 b와 d 그리고 가운데 c … 리더로써의 실패 … 증명 … 자존감 …
       자립심 … 왜 선택을 잘해야 하나 … 고객의 삶을 이해하는 것으로 전환 … 재무설계와 상담 고객의 팩트파인딩 … 날 선택할수 있는
       자료 … 타임라인 내가 힘들었던 과정들은 내가 입력할수 있도록 … 마음을 울리는 영업 강의자료 4시간」. 몸은 bcd-lecture.html
       한 파일. 강사 이야기는 비어서 오고, 적은 글은 그 화면의 이 브라우저에만 남습니다 (1번 · 3번 · 7번). */
-   {id:'bcd_lec',tk:'고객',icon:'🎤',title:'B·C·D 영업 강의',cnt:'4h',ak:'고객 강의 교육 신입 리더 실패 증명 자존감 자립 선택 타임라인 인생곡선 재무설계 팩트파인딩 생애 마인드 동기부여 4시간'},
+   {id:'bcd_lec',tk:'고객',icon:'🎤',title:'B·C·D 영업 강의',cnt:'4h',ak:'고객 강의 교육 신입 리더 실패 증명 자존감 자립 선택 타임라인 인생곡선 재무설계 팩트파인딩 생애 마인드 동기부여 4시간',hide:true},
    /* ★ 2026-10-23 (판 X173) · 사장님 말씀 「교육매니저 em 전용 사이트를
       메뉴 <b>맨 왼쪽 위</b>에다가 넣어줄래 <b>교육시스템EM</b> 이라는 목록으로」.
       <b>따로 선 주소</b>입니다 (APEX HB · EM 전용 운영센터) — 주소는 아래 LINKS 에
@@ -16347,15 +16351,13 @@ var TABS=[
         교육매니저·지점장·대표에게 보입니다 (OS_KEY_ROLE · 아래).
       ⚠ 묶음에 role:'edu' 만 달았을 때는 <b>설계사에게도 그대로 보였습니다</b> —
         재어 보고 알았습니다. check-emcenter 가 이 문을 지킵니다 (8번).        */
-   {id:'emcenter',icon:'🎓',title:'EM 전용 운영센터',cnt:'',tk:'교육시스템EM',ak:'교육매니저 EM 운영센터 업적 시책 월급 정산 주간마감 팀원'},
    /* ★ 2026-10-23 (판 X175) · 사장님 말씀 「교육캘린더 … 토스 테마 아이콘 등
       전부 바꿔줘 색상 까지」 → 「<b>2번</b>으로 하고 <b>로그인 창을 없애버려</b>
       이미 1차 로그인을 하니깐」. 「2번」 은 <b>교육매니저·지점장·대표만</b>
       입니다 — 그래서 위 칸과 같은 <code>tk</code> 를 답니다.
       ★ <b>앱 안에서 덮개로</b> 엽니다(educalScreen) — 새 탭이면 주소가 달라
         또 로그인을 해야 합니다. 여기 로그인 하나로 끝입니다.           */
-   {id:'educal',icon:'📅',title:'APEX 교육 캘린더',cnt:'',tk:'교육시스템EM',ak:'교육 캘린더 일정 신입 교육 주간 팀별 교육 운영표 본부장 루틴 공지'},
-   {id:'academy_notion',icon:'📓',title:'APEX ACADEMY | 노션',cnt:'',ak:'업무매뉴얼'},
+   {id:'academy_notion',icon:'📓',title:'APEX ACADEMY | 노션',cnt:'',ak:'업무매뉴얼',hide:true},
    /* 지도는 맨 왼쪽 위 「APEX 사용가이드」 바로 밑에 단추로 세워 두었다(renderNav).
       여기서는 hide 로 눈에서만 뺀다 — 두 번 서면 어수선하다. 지우지 않는 이유는
       숨긴 다른 것들과 같다: 🔎 메뉴 찾기·음성·?go=apexmap 주소로 그대로 열린다. */
@@ -16463,6 +16465,9 @@ var TABS=[
    {id:'org',icon:'🏢',title:'조직도',cnt:'',ak:'조직'},
    {id:'attend',icon:'🗓️',title:'출근 현황',cnt:'',ak:'DB CRM'},
    {id:'audit',icon:'🛡️',title:'감사로그',cnt:'',ak:'매니저 관리'},
+   /* 🌱 판 X871 — 성장에서 옮겨 온 둘. 팀을 꾸리는 일이라 여기 섭니다 */
+   {id:'emcenter',icon:'🎓',title:'EM 전용 운영센터',cnt:'',tk:'교육시스템EM',ak:'교육매니저 EM 운영센터 업적 시책 월급 정산 주간마감 팀원'},
+   {id:'educal',icon:'📅',title:'APEX 교육 캘린더',cnt:'',tk:'교육시스템EM',ak:'교육 캘린더 일정 신입 교육 주간 팀별 교육 운영표 본부장 루틴 공지'},
    /* 🏆 <b>3W 축하 배너</b> — 판 X681 · 2026-12-02 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」 ·
       「얼굴의 원본은 절대 건드리지 말고」. 몸은 banner.html 한 파일 · 재료는 app/banner/ · 사진은 이 기기 안에서만 (3번). */
    {id:'banner3w',tk:'조직',icon:'🏆',title:'3W 축하 배너',cnt:'',ak:'조직 축하 배너 포스터 3W 주 시상 승격 사진 합성 지점장'},
@@ -16700,7 +16705,7 @@ function ezGroups(){
   /* 차례는 <b>EZ_PICK 차례</b> 그대로 — 지금 화면은 맨 끝에 */
   EZ_PICK.forEach(function(id){ if(by[id]){ items.push(by[id]); delete by[id]; } });
   for(j in by)if(Object.prototype.hasOwnProperty.call(by,j))items.push(by[j]);
-  return items.length?[{group:'자주 여는 것',icon:'⭐',items:items}]:[];
+  return items.length?[{group:'자주 여는 것',icon:'⭐',ez:1,items:items}]:[];
 }
 /* 「오늘 하루」 기둥(navMainHtml)에 서는 화면 — 묻는 곳은 하나입니다 (5번).
    navMainHtml 이 세우는 것과 <b>같은 규칙</b>(NAV_TOP · TB · 나)으로 셉니다. */
@@ -17211,7 +17216,25 @@ function renderContentHub(){ return renderHubBoard('content'); }
 /* 💬 판 X863 — 상담 도구 묶음. 「이 화면은 어느 묶음인가」 는 HUB_MAP(band:1) 한 곳에 묻습니다 (5번) */
 function csgHub(tab){var M=(typeof HUB_MAP==='object')?HUB_MAP[tab]:null;return !!(M&&M.band);}
 function csgMembers(host){var M=HUB_MAP[host],o=[],i,j;if(!M||!M.band)return o;for(i=0;i<M.g.length;i++)for(j=0;j<M.g[i].it.length;j++)o.push(M.g[i].it[j].id);return o;}
-function csgHostOf(id){var k;for(k in HUB_MAP)if(HUB_MAP.hasOwnProperty(k)&&HUB_MAP[k].band&&csgMembers(k).indexOf(id)>=0)return k;return '';}
+function csgHostOf(id){var k;for(k in HUB_MAP)if(HUB_MAP.hasOwnProperty(k)&&HUB_MAP[k].band&&csgMembers(k).indexOf(id)>=0)return k;return csgGrowMembers(id).length?'edu':'';}
+/* 🌱 판 X871 — 성장은 고르는 판이 따로 없습니다: 성장 로드맵의 「📚 전체 과목」(apex-grow.js 의 GR_SUBJ)이 그 판입니다.
+   표를 여기 또 적지 않고 그 표를 읽습니다 (5번) — 메뉴 「성장」 에서 숨긴 화면이면, 같은 과목에 든 「성장」 의 숨긴 화면들이 형제입니다. */
+function csgGrowMembers(id){
+  var hid={},i,j,g,L;
+  if(typeof GR_SUBJ==='undefined'||typeof TABS==='undefined')return [];
+  for(i=0;i<TABS.length;i++)if(TABS[i].group==='성장'){g=TABS[i].items||[];for(j=0;j<g.length;j++)if(g[j].hide)hid[g[j].id]=1;}
+  if(!hid[id])return [];
+  for(i=0;i<GR_SUBJ.length;i++){L=[];for(j=0;j<(GR_SUBJ[i].it||[]).length;j++)if(hid[GR_SUBJ[i].it[j][0]])L.push(GR_SUBJ[i].it[j][0]);
+    if(L.indexOf(id)>=0)return L;}
+  return [];
+}
+/* 띠의 묶음 단추 — 로드맵의 「📚 전체 과목」 을 열고 그 과목을 펴 둡니다(로드맵의 상태 GR 을 그대로 씀 · 새 저장 없음) */
+function csgGrowHome(id){
+  var i,j;
+  try{ if(typeof GR==='object'&&typeof GR_SUBJ!=='undefined'){ GR.tab='all'; GR.subj={};
+    for(i=0;i<GR_SUBJ.length;i++)for(j=0;j<(GR_SUBJ[i].it||[]).length;j++)if(GR_SUBJ[i].it[j][0]===id)GR.subj[i]=true; } }catch(e){}
+  go('edu');
+}
 function csgCss(){
   if(document.getElementById('csgCss'))return;
   var st=document.createElement('style');st.id='csgCss';
@@ -17226,10 +17249,10 @@ function csgCss(){
 }
 function csgBandHtml(tab){
   var h=csgHostOf(tab);if(!h)return '';
-  var M=HUB_MAP[h],L=csgMembers(h),o='',i,it;
+  var M=(h==='edu')?{icon:'🌱',title:'성장 로드맵'}:HUB_MAP[h],L=(h==='edu')?csgGrowMembers(tab):csgMembers(h),o='',i,it;
   for(i=0;i<L.length;i++){it=(typeof navItemOf==='function')?navItemOf(L[i]):null;if(!it)continue;   /* 등급에 막힌 것은 안 세웁니다 */
     o+='<button type="button" role="tab" class="csg-t'+(L[i]===tab?' on':'')+'" data-tab="'+osEsc(L[i])+'" aria-selected="'+(L[i]===tab?'true':'false')+'" onclick="go(\''+osEsc(L[i])+'\')">'+osEsc((it.icon||'')+' '+(it.title||L[i]))+'</button>';}
-  return '<div class="csg-band" role="tablist" data-host="'+osEsc(h)+'"><button type="button" class="csg-home" onclick="go(\''+osEsc(h)+'\')" aria-label="'+osEsc(M.title)+' 묶음으로">'+osEsc(M.icon+' '+M.title)+'</button><span class="csg-sep" aria-hidden="true">›</span>'+o+'</div>';
+  return '<div class="csg-band" role="tablist" data-host="'+osEsc(h)+'"><button type="button" class="csg-home" onclick="'+(h==='edu'?'csgGrowHome(\''+osEsc(tab)+'\')':'go(\''+osEsc(h)+'\')')+'" aria-label="'+osEsc(M.title)+' 묶음으로">'+osEsc(M.icon+' '+M.title)+'</button><span class="csg-sep" aria-hidden="true">›</span>'+o+'</div>';
 }
 /* go() 가 그린 바로 뒤 한 번 — 묶인 화면이면 맨 위에 형제 띠 */
 function csgBand(tab){var d=document.getElementById('dynPane');if(!d)return;var b=d.querySelector('.csg-band');if(b&&b.parentNode)b.parentNode.removeChild(b);var x=csgBandHtml(tab);if(!x)return;csgCss();d.insertAdjacentHTML('afterbegin',x);
@@ -21924,7 +21947,9 @@ function navPaintBody(){
        평소에는 hide 가 달린 칸을 뺀다 — 지운 게 아니라 <b>눈에서만</b> 뺀 것이라
        찾기·음성·주소로는 그대로 열린다. */
     var items=NAV_Q?g.items.filter(function(it){return !navMovedHost(it.id)&&navHit(it,NAV_Q,NAV_LOOSE);})
-                   :g.items.filter(function(it){return !it.hide;});
+                   :(g.ez?g.items:g.items.filter(function(it){return !it.hide;}));
+    /* ⭐ 간편의 「자주 여는 것」 은 사장님이 <b>골라 두신 것</b>(EZ_PICK)이라 숨김을 안 탑니다 — 판 X871 에 메뉴 「성장」 을
+       로드맵 한 칸으로 묶자 고르신 「아카데미」 가 간편에서 빠졌습니다(숫자 11 · 줄 10 · check-nav 가 잡음) */
     if(NAV_Q&&!items.length)return;
     found+=items.length;
     var ic=g.icon||NAVG_ICON[name]||'•';   /* 간편 버전의 묶음은 제 그림글자를 들고 온다 */
@@ -23244,8 +23269,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-13 19:22';
-var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서 — 폰에서 바로 보이게</b>(판 X874 · 사장님 말씀 2026-12-13 「설계사들이 단번에 사용할수 있는지」) — 폰으로 열면 인적사항이 한 줄로 접혀 <b>44과제 채점표가 첫 화면에</b> 섭니다(누르면 펼침) · 과제를 열면 자료 버튼이 「📒 우리 자료 원본」 「🤝 AP 교과서」 처럼 짧은 이름으로 서서 옆 버튼이 보여요 · 같이 나가는 바로 앞 판(이미 라이브): 🧾 재무설계 계산기 팩트파인딩 더 간단하게(X872) · 📣 광고·유입 8칸 → 1칸(X870) · ✍️ 콘텐츠 제작 9칸 → 1칸(X869).';
+var APP_BUILD='2026-12-13 23:47';
+var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서 — 폰에서 바로 보이게</b>(판 X874 · 사장님 말씀 2026-12-13 「설계사들이 단번에 사용할수 있는지」) — 폰으로 열면 인적사항이 한 줄로 접혀 <b>44과제 채점표가 첫 화면에</b> 섭니다(누르면 펼침) · 과제를 열면 자료 버튼이 「📒 우리 자료 원본」 「🤝 AP 교과서」 처럼 짧은 이름으로 서서 옆 버튼이 보여요 · 같이 나가는 바로 앞 판(이미 라이브): 🪜 홈 맨 위 한 장 띠 · 화법 한 권도 새 뜻으로(X873) · 🌱 성장 17칸 → 1칸(X871) · 🧾 재무설계 계산기 팩트파인딩 더 간단하게(X872) · 📣 광고·유입 8칸 → 1칸(X870) · ✍️ 콘텐츠 제작 9칸 → 1칸(X869).';
 
 
 
@@ -40352,7 +40377,7 @@ function hmFoldPhone(k,e,t,sum,inner,ask){
    카드의 「모두 N분이 길 위에 계십니다」 와 <b>같은 셈</b>입니다. */
 function hmFlowSum(){
   var who=(typeof hwhoFor==='function')?hwhoFor():hmFlowMe(),N=null,i,r=0;
-  try{ N=arStageN(who); }catch(e){}
+  try{ N=hmFlowN(who); }catch(e){}
   if(!N)return '아직 못 읽음';
   for(i=0;i<HM_FLOW.length;i++)r+=(N.c[HM_FLOW[i].k]||0);
   return r?('길 위 '+r+'분'):'길 위에 아직 없음';
@@ -42726,7 +42751,7 @@ function hmBandAskHtml(who){
   try{ st=hmFlowStuck(who); }catch(e){}
   if(st)
     return '<div class="hm-band-ask"><span class="q">💡 막힌 데 — <b>'+osEsc(hmFullNm(st.name))+
-      '</b>님이 '+osEsc(st.stage)+'에서 <b>'+st.days+'일째</b>입니다. 오늘 한 번 여쭤 보시겠어요?</span>'+
+      '</b>님이 '+osEsc((window.APEX_STAGE&&APEX_STAGE.stageLabel)?APEX_STAGE.stageLabel(st.stage):st.stage)+'에서 <b>'+st.days+'일째</b>입니다. 오늘 한 번 여쭤 보시겠어요?</span>'+
       '<button type="button" class="t-btn sm" onclick="hmRtPerson(\''+osEsc(st.id)+'\')">그 분으로</button></div>';
   try{ late=(typeof arApptPast==='function')?arApptPast(who):null; }catch(e2){}
   if(late&&late.length)
@@ -42762,7 +42787,7 @@ function hmBandMonth(){
 function hmBandHtml(){
   if(!OS.profile)return '';
   var who=(typeof hwhoFor==='function')?hwhoFor():hmFlowMe(),
-      N=arStageN(who),h,i,x,n,late=null,m;
+      N=arStageN(who),F=null,y,h,i,x,n,late=null,m;
   h='<div class="t-card hm-band" id="hmBand">';
   /* 못 읽었으면 <b>수를 안 적습니다</b> (1번) — 「고객 0분」 이 아닙니다 */
   h+='<div class="hm-band-h">📇 '+
@@ -42771,11 +42796,12 @@ function hmBandHtml(){
      '<span class="tag">— 연락부터 관리까지 이 한 장에서</span></div>';
   if(N){
     h+='<div class="t-chips hm-flow" role="group" aria-label="단계별 고객 — 누르면 DB 통합 CRM">';
-    for(i=0;i<HM_FLOW.length;i++){
-      x=HM_FLOW[i];n=N.c[x.k]||0;
+    F=hmFlowN(who);
+    for(i=0;F&&i<HM_FLOW.length;i++){
+      x=HM_FLOW[i];n=F.c[x.k]||0;y=hmFlowSay(x.k);
       h+='<button type="button" class="t-chip" onclick="go(\'crm\')" '+
-         'aria-label="'+osEsc(x.say+' '+x.k)+' 단계 '+n+'분 — 누르면 DB 통합 CRM">'+
-         '<b>'+n+'</b> '+x.e+' '+osEsc(x.say)+' '+osEsc(x.k)+'</button>';
+         'aria-label="'+osEsc(y+' '+x.k)+' 단계 '+n+'분 — 누르면 DB 통합 CRM">'+
+         '<b>'+n+'</b> '+x.e+' '+osEsc(y)+' '+osEsc(x.k)+'</button>';
     }
     /* 🕗 <b>약속이 지난 분</b> — 상담현황 카드에서 올라왔습니다(판 X90 의 그 칸).
        세는 곳은 arApptPast 하나 · 없으면 칸을 안 세웁니다(「지남 0」 은 적을 말이 아닙니다). */
@@ -42903,13 +42929,38 @@ function hmBandPaint(){
 }
 /* say — 단계를 <b>사람 말</b>로 (판 X284 · 한 장 띠가 적습니다). 이름표는 이 표
    한 곳에만 둡니다 — 띠에 따로 적으면 단계가 늘 때 한쪽이 빠집니다 (5번). */
+/* 🪜 판 X873 — 사장님 말씀 「pc가 청약 / 증권전달 소개 고객관리가 cs야」. 예전 이 표는 옛 뜻(PC 제안 · CS 청약 ·
+   증권전달 관리)이라 홈 띠에 「📄 제안 PC」 가 섰습니다 — 고객 창 단계 띠 · 600클럽과 한 앱이 두 말을 했습니다(0-1번).
+   이제 칸은 APEX_STAGE.pos 의 넷이고, 이름(say)도 거기서 읽습니다 — 여기 적지 않습니다 (5번).
+   세는 자는 hmFlowN 하나입니다(옛 「CS」 로 적힌 계약 전 분은 PC · 계약완료 · 증권전달 · 소개완료는 CS). */
 var HM_FLOW=[
-  {k:'TA',     e:'📞', say:'연락'},
-  {k:'AP',     e:'🤝', say:'만남'},
-  {k:'PC',     e:'📄', say:'제안'},
-  {k:'CS',     e:'✍️', say:'청약'},
-  {k:'증권전달', e:'📬', say:'관리'}
+  {k:'TA', e:'📞'},
+  {k:'AP', e:'🤝'},
+  {k:'PC', e:'✍️'},
+  {k:'CS', e:'📬'}
 ];
+function hmFlowSay(k){
+  var P=(window.APEX_STAGE&&APEX_STAGE.pos)||[],i;
+  for(i=0;i<P.length;i++)if(P[i].k===k)return P[i].ab;
+  return '';
+}
+/* 길 위 몇 분 — 칸(POS)마다. 미접촉 · 부재 · 거절은 <b>아직 길 위가 아닙니다</b>(예전 띠도 TA 부터 셌습니다).
+   단계 표를 못 읽으면 null — 칸을 지어 세지 않습니다 (1번) */
+var HM_FLOW_OFF=['미접촉','부재','거절'];
+function hmFlowN(who){
+  var L=AR.db,c={},i,r,st,p,tot=0;
+  if(!L||!window.APEX_STAGE||typeof APEX_STAGE.posOf!=='function')return null;
+  for(i=0;i<L.length;i++){
+    r=L[i];
+    if(who&&r.who!==who)continue;
+    st=r.stage||'미접촉';
+    if(HM_FLOW_OFF.indexOf(st)>=0)continue;
+    p=APEX_STAGE.posOf(st,!!r.cAt);
+    if(!p.k)continue;
+    c[p.k]=(c[p.k]||0)+1; tot++;
+  }
+  return {c:c,tot:tot};
+}
 /* <b>막힌 데</b> — PC·CS 에서 가장 오래 서 계신 한 분.
    ★ 이레가 안 넘으면 <b>줄을 안 그립니다</b>. 이틀 된 분을 「막혔다」 고
      적으면 날마다 뜨고, 날마다 뜨는 경고는 아무도 안 봅니다 (8번).
@@ -42921,7 +42972,8 @@ function hmFlowStuck(who){
   for(i=0;i<L.length;i++){
     r=L[i];
     if(who&&r.who!==who)continue;
-    if(r.stage!=='PC'&&r.stage!=='CS')continue;
+    /* 판 X873 — 막히는 자리는 계약 앞 「청약(PC)」 칸입니다(옛 「CS」 로 적힌 계약 전 분 포함 · 뜻은 APEX_STAGE.posOf 하나) */
+    if(!window.APEX_STAGE||APEX_STAGE.posOf(r.stage,!!r.cAt).k!=='PC')continue;
     if(!(r.days>=HM_FLOW_STUCK))continue;
     if(!best||r.days>best.days)best=r;
   }
@@ -43146,7 +43198,7 @@ function hmFlowHtml(){
      ★ 이름을 <b>who</b> 로 바꿨습니다 — 「me」 라는 이름이 거짓말을 했습니다
        (4번 · 이름이 거짓말하면 부르는 쪽이 틀립니다).                      */
   var who=(typeof hwhoFor==='function')?hwhoFor():hmFlowMe(),
-      N=arStageN(who),i,x,n,road=0,st,won,h,late;
+      N=arStageN(who),F=null,i,x,n,road=0,st,won,h,late;
   h='<div class="t-card" id="hmFlow" style="margin-bottom:16px">'+
     '<div class="t-lab">📊 상담현황 — 지금 어디에 몇 분</div>';
   /* 못 읽었으면 <b>수를 안 적습니다</b> (1번) */
@@ -43169,7 +43221,8 @@ function hmFlowHtml(){
      관리까지」). 짓는 자는 hmBandHtml 이고 <b>같은 자</b>(arStageN ·
      arApptPast · hmFlowStuck)가 셉니다. 여기 또 적으면 한 화면에 같은 수가
      두 번 섭니다 (5번 · 판 X227). 아래 글이 쓰는 road · late 는 그대로 셉니다. */
-  for(i=0;i<HM_FLOW.length;i++){ x=HM_FLOW[i]; road+=(N.c[x.k]||0); }
+  /* 판 X873 — 길 위는 칸(POS)으로 셉니다 · 세는 자는 hmFlowN 하나 (5번) */
+  F=hmFlowN(who); for(i=0;F&&i<HM_FLOW.length;i++){ x=HM_FLOW[i]; road+=(F.c[x.k]||0); }
   late=(typeof arApptPast==='function')?arApptPast(who):null;
   won=hmFlowWon(who);
   /* 길 위에 아무도 없으면 <b>「0분이 계십니다」 라고 안 적습니다</b> —
@@ -50494,11 +50547,11 @@ var MAN_MAP=[
      chips:[['mkt_hub','📣','광고 · 유입'],['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
      how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 메뉴에는 「광고 · 유입」 한 칸만 서고, 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X870).'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
-     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
+     chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['emcenter','🎓','EM 전용 운영센터'],['educal','📅','APEX 교육 캘린더'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
      chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 로드맵'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['sinip','🎓','신입 4주 교과서'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
-     how:'<b>도구 바로 밑</b>에 있습니다. 칸이 <b>레벨 차례</b>(입사 첫 주 → 1개월 → 2~3개월 → 경력자 → 리더)로 서 있습니다(판 X409). 맨 위 <b>🌱 성장 로드맵</b>을 열면 세 장입니다 — <b>한 길</b>(교육은 여기 한 칸 · 내 레벨에서 지금 할 것 하나, 열두 주제도 교재 장 뒤에 서서 읽고 써 보고 스스로 합격) · <b>매번</b>(연락 전 · 상담 전날 · 심사 · 청구처럼 그때그때 꺼내 쓰는 것, 병 이름으로도 찾기) · <b>고객 앞</b>(고객과 같이 보거나 보내는 것만 상담 순서대로, 꺼내지 않을 것도 적어 둠). 지금 보고 계신 이 가이드도 여기 있습니다.'},
+     how:'<b>도구 바로 밑</b>에 있습니다. 메뉴에는 <b>🌱 성장 로드맵</b> 한 칸만 섭니다(판 X871) — 아래 칩의 화면은 모두 로드맵 안 <b>📚 전체 과목</b>에 과목마다 서 있고, 연 화면 맨 위 띠로 같은 과목의 옆 화면 · 로드맵으로 돌아갑니다. EM 운영센터 · 교육 캘린더는 「조직 관리」 로 옮겼습니다. 로드맵을 열면 네 장입니다 — <b>한 길</b>(교육은 여기 한 칸 · 내 레벨에서 지금 할 것 하나, 열두 주제도 교재 장 뒤에 서서 읽고 써 보고 스스로 합격) · <b>매번</b>(연락 전 · 상담 전날 · 심사 · 청구처럼 그때그때 꺼내 쓰는 것, 병 이름으로도 찾기) · <b>고객 앞</b>(고객과 같이 보거나 보내는 것만 상담 순서대로, 꺼내지 않을 것도 적어 둠) · <b>전체 과목</b>(공부할 수 있는 것 전부를 과목마다). 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
      how:'AI 키 연결·팀 권한·요금제가 여기 있습니다. 설정과 출발 점검은 대표만 씁니다.'}
@@ -52281,6 +52334,8 @@ function ckCss(){
     '.ck-go{display:inline-block;font-size:var(--t6);font-weight:700;color:var(--primary);background:var(--primary-pale);'+
       'border:1px solid #DBE7FF;border-radius:var(--r-pill);padding:2px 8px;margin-top:5px;cursor:pointer}'+
     '.ck-go:hover{background:var(--primary-light)}'+
+    /* 판 X871 — 실행 체크판이 성장 묶음(형제 띠)에 들면서 폰 엄지 자를 처음 지났습니다. 바로가기 알약 26px · 줄 39px 를 폰에서만 44px 로 (check-tap44) */
+    '@media(max-width:640px){.ck-go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}.ck-it{min-height:44px}}'+
     '.ck-n{font-family:var(--mono,ui-monospace,monospace);font-size:var(--t6);font-weight:800;color:var(--ink-5);margin-left:auto}'+
     '.ck-flow .ck-st{cursor:pointer;transition:opacity .12s}'+
     '.ck-flow .ck-st:not(.on){opacity:.5}'+
