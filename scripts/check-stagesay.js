@@ -15,7 +15,7 @@
      [5] ★ 화법 시트 칩 — 「청약」 은 PC · 「만남·제안」 은 AP · 「📄 제안」 · 「✍️ 청약 = CS」 칩이 없다
      [6] 고객 단계 여섯 칸(CUS_V2.STG) — 청약 칸 = PC(옛 CS 포함) · 관리 칸 = CS
      [7] 도구 화면 길 칸 이름(SHORT) · 홈 「뭐가 필요할까요」(NEED) 가 POS 의 말과 같다 — 정적
-     [9] ★ 홈 📇 한 장 띠 칩(HM_FLOW · hmFlowN) = POS 넷 · 옛 CS(계약 전)는 청약 PC 칩 · 화법 한 권 장 이름(정적) — 판 X872
+     [9] ★ 홈 📇 한 장 띠 칩(HM_FLOW · hmFlowN) = POS 넷 · 옛 CS(계약 전)는 청약 PC 칩 · 화법 한 권 장 이름(정적) — 판 X873
      [8] ★ 그린 화면 어디에도 옛 뜻 글(「PC 제안」 · 「CS 청약」 · 「지금 제안」)이 없다 · 콘솔 에러 0건 */
 const { chromium } = require('playwright');
 const CLK = require('./lib-clock.js');
@@ -27,7 +27,7 @@ let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = t => console.log('\n' + t);
 /* 옛 뜻 글 — 「옛 뜻」 이라 밝힌 줄은 뺍니다 */
-/* 판 X872 — 이름이 앞에 오는 꼴(「📄 제안 PC」 · 「✍️ 청약 CS」)도 옛 뜻입니다. 홈 📇 한 장 띠가 그 꼴이라 이 자가 못 봤습니다 */
+/* 판 X873 — 이름이 앞에 오는 꼴(「📄 제안 PC」 · 「✍️ 청약 CS」)도 옛 뜻입니다. 홈 📇 한 장 띠가 그 꼴이라 이 자가 못 봤습니다 */
 const OLD_SAY = /PC\s*[(·:=—-]?\s*제안|CS\s*[(·:=—-]?\s*청약|지금 제안|제안\s?PC\b|청약\s?CS\b/;
 const oldIn = t => String(t || '').split('\n').filter(l => OLD_SAY.test(l) && !/옛 뜻|옛 청약|옛 「/.test(l));
 
@@ -156,7 +156,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
   const POSAB = await page.evaluate(() => { const o = {}; (APEX_STAGE.pos || []).forEach(p => { o[p.k] = p.ab; }); return o; });
   is(NEED.length === 4 && NEED.every(n => POSAB[n[0]] && (n[1] === POSAB[n[0]])), '홈 「뭐가 필요할까요」 네 칸 이름 = POS 말 (' + NEED.map(n => n.join(' ')).join(' · ') + ')');
 
-  head('[9] 홈 📇 한 장 띠 칩 · 화법 한 권 장 이름 (판 X872)');
+  head('[9] 홈 📇 한 장 띠 칩 · 화법 한 권 장 이름 (판 X873)');
   const hb = await page.evaluate(() => { try { const F = hmFlowN(null), P = {}; (AR.db || []).forEach(r => { const k = APEX_STAGE.posOf(r.stage || '미접촉', !!r.cAt).k; if (k && ['미접촉', '부재', '거절'].indexOf(r.stage || '미접촉') < 0) P[k] = (P[k] || 0) + 1; });
     const d = document.createElement('div'); d.innerHTML = hmBandHtml(); const chips = Array.prototype.map.call(d.querySelectorAll('.hm-flow .t-chip'), b => b.textContent.replace(/\s+/g, ' ').trim());
     return { F, P, chips, txt: d.textContent }; } catch (e) { return { err: String(e) }; } });

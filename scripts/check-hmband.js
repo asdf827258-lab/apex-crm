@@ -82,7 +82,7 @@ const BAND = () => {
     tot: (arStageN(hwhoFor()) || {}).tot,
     칩: 칩.map(e => ({ t: e.textContent.replace(/\s+/g, ' ').trim(), tag: e.tagName,
                        on: e.getAttribute('onclick') || '' })),
-    /* 판 X872 — 칩은 이제 포지션 넷(APEX_STAGE.pos · 청약 PC · 고객관리 CS)입니다. 옛 「CS」(계약 전)는 청약 PC 칩 · 계약완료는 고객관리 CS 칩 */
+    /* 판 X873 — 칩은 이제 포지션 넷(APEX_STAGE.pos · 청약 PC · 고객관리 CS)입니다. 옛 「CS」(계약 전)는 청약 PC 칩 · 계약완료는 고객관리 CS 칩 */
     표: HM_FLOW.map(x => ({ k: x.k, say: hmFlowSay(x.k), n: ((hmFlowN(hwhoFor()) || { c: {} }).c[x.k] || 0) })),
     문: 문.map(e => e.querySelector('.t').textContent.trim()),
     작은: 누름.filter(e => e.getBoundingClientRect().height < 44)
