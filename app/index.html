@@ -16214,7 +16214,7 @@ var TABS=[
         상담 도구 맨 위에 둡니다 — 상품을 고르는 일은 상담 앞에서 하는 일입니다.
       ★ 판매인 교육용입니다 — 고객에게 띄우는 것은 그 안의 「📱 고객에게 보여주기」 화면뿐입니다. */
    {id:'insight',icon:'🧭',title:'상품전략기',cnt:'',ak:'상품전략기 월간 상품 인사이트 신상품 소식지 약관 비교 추천 순위 조합 GA 이번 달 상품 미끼 접촉 문 열기 첫 마디 대본'},
-   /* 💬 판 X859 — 사장님 말씀 (2026-12-13) 「상담도구 단순화 진행해」 (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」).
+   /* 💬 판 X863 — 사장님 말씀 (2026-12-13) 「상담도구 단순화 진행해」 (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」).
       상담 도구 15칸 → <b>7칸</b>. 화면은 새로 만들지 않습니다 — 묶음 넷은 콘텐츠 제작이 쓰는 <b>분류판(renderHubBoard · HUB_MAP)</b>을
       그대로 빌리고, 묶인 열둘은 <b>목록에서만</b> 숨깁니다(hide) — 메뉴 찾기 · 음성 · 주소 · 단계 도구 · 자비스로는 제 이름 그대로 열립니다(6번).
       묶인 화면 맨 위에는 형제 띠(csgBand)가 서서 옆 도구로 바로 넘어갑니다. 무엇이 어디에 묶이나는 <b>HUB_MAP 한 곳</b>(5번).
@@ -16603,7 +16603,7 @@ var NAV_WHEN={
  onecmp:'meet', ai_prop:'meet', katalk:'meet', interpret:'meet', treatpay:'meet',
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
- cs_deck:'meet', cs_say:'meet', cs_ai:'meet', cs_calc:'meet',  /* 💬 판 X859 — 상담 도구 묶음 넷 */
+ cs_deck:'meet', cs_say:'meet', cs_ai:'meet', cs_calc:'meet',  /* 💬 판 X863 — 상담 도구 묶음 넷 */
  sangdam:'meet', kijun:'meet', utphoto:'meet', fp_deck:'meet', fp_talk:'meet', mikki_talk:'meet',
  talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
  finance:'meet', calc:'meet', brain:'meet',
@@ -17029,7 +17029,7 @@ var HUB_MAP={
      {id:'calendar',mk:'cal'},{id:'simui',mk:'shield'}]}
   ]
  },
- /* 💬 판 X859 — 상담 도구의 묶음 넷. band:1 이면 묶인 화면 맨 위에 형제 띠가 섭니다(csgBand) · d 는 그 줄 한 줄 설명(TAB_META 에 없을 때) */
+ /* 💬 판 X863 — 상담 도구의 묶음 넷. band:1 이면 묶인 화면 맨 위에 형제 띠가 섭니다(csgBand) · d 는 그 줄 한 줄 설명(TAB_META 에 없을 때) */
  cs_deck:{band:1,tag:'상담 도구',icon:'📑',title:'상담자료',
   say:'고객 앞에서 펴 놓는 자료 <b>셋</b> — 눌러서 바로 엽니다.',
   g:[{t:'고객 앞에서 펴 놓는 것',s:'만나서 · 보여 주며',it:[
@@ -17157,7 +17157,7 @@ function ctCss(){
 function hubRowHtml(x){
   var id=x.id,it=(typeof navItemOf==='function')?navItemOf(id):null;
   if(!it||!it.id)return '';
-  var d=x.d||ctDesc(id);   /* 판 X859 — 줄이 제 설명을 들고 오면 그것(TAB_META 에 없는 화면) */
+  var d=x.d||ctDesc(id);   /* 판 X863 — 줄이 제 설명을 들고 오면 그것(TAB_META 에 없는 화면) */
   return '<button type="button" class="ct-r" onclick="go(\''+osEsc(id)+'\')" '+
     'aria-label="'+osEsc(ctName(id))+' 열기"'+(d?(' title="'+osEsc(d)+'"'):'')+'>'+
     '<span class="ct-mk">'+(x.mk?ctMark(x.mk):('<em>'+osEsc(ctIcon(id))+'</em>'))+'</span>'+
@@ -17195,7 +17195,7 @@ function renderHubBoard(key){
 /* ✍️ 콘텐츠 제작 — 같은 분류판입니다. 표만 다릅니다 (5번) */
 function renderContentHub(){ return renderHubBoard('content'); }
 
-/* 💬 판 X859 — 상담 도구 묶음. 「이 화면은 어느 묶음인가」 는 HUB_MAP(band:1) 한 곳에 묻습니다 (5번) */
+/* 💬 판 X863 — 상담 도구 묶음. 「이 화면은 어느 묶음인가」 는 HUB_MAP(band:1) 한 곳에 묻습니다 (5번) */
 function csgHub(tab){var M=(typeof HUB_MAP==='object')?HUB_MAP[tab]:null;return !!(M&&M.band);}
 function csgMembers(host){var M=HUB_MAP[host],o=[],i,j;if(!M||!M.band)return o;for(i=0;i<M.g.length;i++)for(j=0;j<M.g[i].it.length;j++)o.push(M.g[i].it[j].id);return o;}
 function csgHostOf(id){var k;for(k in HUB_MAP)if(HUB_MAP.hasOwnProperty(k)&&HUB_MAP[k].band&&csgMembers(k).indexOf(id)>=0)return k;return '';}
@@ -22834,9 +22834,9 @@ function go(tab){
   else if(tab==='news_live'){dyn.innerHTML=renderNewsLive();if(typeof osNewsLiveAfterRender==='function')osNewsLiveAfterRender();}
   else if(tab.indexOf('biz_')===0){dyn.innerHTML=(typeof renderBiz==='function')?renderBiz(tab):'';if(tab==='biz_news'&&typeof osBizNewsAfterRender==='function')osBizNewsAfterRender();}
   else if(tab==='recruit'){dyn.innerHTML=renderRecruit();if(typeof osRecruitAfterRender==='function')osRecruitAfterRender();}
-  else if(csgHub(tab))dyn.innerHTML=renderHubBoard(tab);   /* 💬 판 X859 — 상담 도구 묶음 넷은 분류판 */
+  else if(csgHub(tab))dyn.innerHTML=renderHubBoard(tab);   /* 💬 판 X863 — 상담 도구 묶음 넷은 분류판 */
   else dyn.innerHTML=renderToolPage(tab);
-  try{csgBand(tab);}catch(e){}   /* 💬 판 X859 — 묶인 화면 맨 위 형제 띠 */
+  try{csgBand(tab);}catch(e){}   /* 💬 판 X863 — 묶인 화면 맨 위 형제 띠 */
   if(!(tab==='settings'&&typeof osScrollArmed==='function'&&osScrollArmed()))$('main').scrollTop=0;
   if(tab!=='settings'&&typeof osScrollDisarm==='function')osScrollDisarm();
   /* 주소는 <b>위에서 이미</b> 적었다 — 여기 또 적으면 두 곳이 된다 (5번) */
@@ -23230,8 +23230,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-13 12:50';
-var APP_BUILD_NOTE='💬 <b>상담 도구 15칸 → 7칸</b>(판 X859 · 사장님 말씀 2026-12-13 「상담도구 단순화 진행해」) — 메뉴 「상담 도구」 에 상품전략기 · 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기 · 비대면 사진 · 질병 가이드 일곱만 섭니다. 묶음을 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구 · 묶음으로 바로 오갑니다. 지운 화면은 없습니다 — 옛 이름(TA 스크립트 · 금소법 AI …)으로 메뉴 찾기 · 주소 · 고객 창 단계 도구에서 그대로 열립니다. · 먼저 나간 X834 고객에게 보낼 한 장 · 질문 × 상품 표 · X858 PC·CS 새 뜻 · X857 단계 띠 · X854~X856 찾아보기 · 단계 일괄 변경도 그대로 들어 있습니다';
+var APP_BUILD='2026-12-13 15:15';
+var APP_BUILD_NOTE='💬 <b>상담 도구 15칸 → 7칸</b>(판 X863 · 사장님 말씀 2026-12-13 「상담도구 단순화 진행해」) — 메뉴 「상담 도구」 에 상품전략기 · 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기 · 비대면 사진 · 질병 가이드 일곱만 섭니다. 묶음을 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구 · 묶음으로 바로 오갑니다. 지운 화면은 없습니다 — 옛 이름(TA 스크립트 · 금소법 AI …)으로 메뉴 찾기 · 주소 · 고객 창 단계 도구에서 그대로 열립니다. · 먼저 나간 X859 · X860 광고 리드 양식 · X834 고객에게 보낼 한 장 · 질문 × 상품 표 · X858 PC·CS 새 뜻 · X857 단계 띠 · X854~X856 찾아보기 · 단계 일괄 변경도 그대로 들어 있습니다';
 
 
 
@@ -50460,7 +50460,7 @@ var MAN_MAP=[
      how:'증권을 받아서 분석하고 제안서까지 만드는 전 과정입니다. 열 개가 한 칸에 모여 있어 왔다 갔다 하지 않습니다. 부족한 담보가 나오면 한장 보험료 비교로 어느 회사가 그 담보를 제일 싸게 주는지 바로 봅니다.'},
     {no:5,ic:'💬',cat:'상담 도구',when:'고객 앞에서 쓸 때',
      chips:[['cs_deck','📑','상담자료'],['cs_say','🗣','말하기'],['cs_ai','🤖','AI 에게 묻기'],['cs_calc','🧮','계산기'],['ta_script','☎️','TA 스크립트'],['silson5','📞','30초 TA · 무사고 할인'],['cs_assist','💬','AI 상담 어시스턴트'],['cs_needs','⚡','니즈 시뮬레이터'],['ins_asst','🩺','보험 비서'],['cs_gso','🤖','금소법 AI'],['kijun','📏','보험의 기준 · 셀프 점검'],['utphoto','📸','비대면 상담사진·멘트'],['fp_deck','📊','재무&보장 상담자료'],['dz_guide','🩺','질병 보험가이드'],['mikki_talk','🎣','미끼상품&접촉전략'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']],
-     how:'메뉴에는 <b>일곱 칸</b>만 섭니다(판 X859) — 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기는 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구로 바로 넘어갑니다. 옛 이름(TA 스크립트 · 금소법 AI …)으로 찾아도 그대로 열립니다. 혼자 준비하는 것(3번)과 고객 앞에서 쓰는 것(4번)을 나눴습니다. 배우는 자리(교재·강의·훈련)는 바로 아래 <b>🎓 교육</b>으로 모았습니다 — 여기는 고객 앞에서 쥐는 것만 둡니다.'},
+     how:'메뉴에는 <b>일곱 칸</b>만 섭니다(판 X863) — 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기는 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구로 바로 넘어갑니다. 옛 이름(TA 스크립트 · 금소법 AI …)으로 찾아도 그대로 열립니다. 혼자 준비하는 것(3번)과 고객 앞에서 쓰는 것(4번)을 나눴습니다. 배우는 자리(교재·강의·훈련)는 바로 아래 <b>🎓 교육</b>으로 모았습니다 — 여기는 고객 앞에서 쥐는 것만 둡니다.'},
     {no:6,ic:'📈',cat:'투자·경제',when:'투자 이야기가 나올 때',
      chips:[['inv_stock','📈','주식관리'],['inv_fund','💠','펀드관리'],['inv_perf','📐','성과·자산배분'],['inv_econ','🌡️','경제동향 실시간']],
      how:'고객 계좌의 평가손익·수익률을 보고, 목표 도달과 손절선 이탈을 먼저 알려 줍니다. 성과·자산배분에서는 입출금이 섞여도 정확한 수익률(XIRR)과 목표 비중 대비 조정안을 냅니다. <b>주문은 넣지 않습니다</b> — 실제 매매는 토스 앱에서 직접 하시고, 여기서는 근거와 설명 문장을 만듭니다.'},

@@ -2832,7 +2832,7 @@
      ★ 표는 시안 PLACE 를 node 로 그대로 옮긴 것(손으로 안 적음) · 이름 · 그림은 메뉴 표(TABS) 한 곳에서.
      ★ 메뉴 표 · ☰ 서랍 · 화면은 안 건드림(서랍은 예전 묶음 그대로) · 표에 없는 화면(새로 생긴 것)은 <b>예전 묶음 이름 그대로</b> 맨 아래에 — 잃는 화면 없음.
      ★ AI 일곱은 판 X530 의 자비스 묶음(aiItems) 그대로. */
-  /* 💬 판 X859 — 상담 도구 묶음 넷(cs_deck · cs_say · cs_ai · cs_calc)은 묶인 도구가 선 갈래 맨 앞에 — 누르면 고르는 판 */
+  /* 💬 판 X863 — 상담 도구 묶음 넷(cs_deck · cs_say · cs_ai · cs_calc)은 묶인 도구가 선 갈래 맨 앞에 — 누르면 고르는 판 */
   var PLACE_G = {
     st_ta: ['ref_hidden'],
     st_ap: ['fact_find', 'cs_deck', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],

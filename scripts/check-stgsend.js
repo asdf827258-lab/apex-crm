@@ -57,7 +57,7 @@ const srv = http.createServer((rq, rs) => {
   rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(rs);
 });
-/* 판 X859 — 상담 도구를 15칸 → 7칸으로 묶어 메뉴 줄이 99 → 91 로 줄었습니다. 박은 수(90)는 <b>메뉴를 줄이면</b> 울어서
+/* 판 X863 — 상담 도구를 15칸 → 7칸으로 묶어 메뉴 줄이 99 → 91 로 줄었습니다. 박은 수(90)는 <b>메뉴를 줄이면</b> 울어서
    지키려던 뜻(「메뉴 줄마다 단추가 선다」)이 아니라 「메뉴가 이만큼 길다」 를 쟀습니다(8번). 이제 <b>줄 수만큼 섰나</b>를 재고,
    서랍이 통째로 안 그려진 것만 아래 바닥(80)으로 잡습니다 */
 const 메뉴선 = 80;
