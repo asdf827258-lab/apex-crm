@@ -138,9 +138,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .vs .sc{flex:1;padding:0}
 .sc{display:flex;gap:4px;padding:4px}
 .sc button{flex:1;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:15px;color:#8B95A1;cursor:pointer}
-.mt{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.mt button{max-width:100%;min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;font-weight:800;font-size:13px;color:#4E5968;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 폰에서는 자료 버튼을 한 줄로 — 옆으로 밀어 고르고, 화면은 교재가 차지 (판 X864 · 「설계사들이 단번에 사용할 수 있는지」) */
+.mt{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:6px;padding-bottom:2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.mt::-webkit-scrollbar{display:none}
+.mt button{flex:none;scroll-snap-align:start;max-width:80%;min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;font-weight:800;font-size:13px;color:#4E5968;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (min-width:900px){.mt{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}.mt button{max-width:100%}}
 .vb{flex:1;min-height:0;overflow:auto;position:relative}
 .vb iframe{display:block;width:100%;height:100%;border:0}
 .vb .in{padding:14px 14px 30px;max-width:720px}
@@ -466,6 +469,7 @@ function openTask(n,key){
   document.getElementById('ov').classList.add('on');
   document.body.style.overflow='hidden';
   SN.sheet=n;SN.mt=key;
+  var mtb=document.querySelector('#pg .mt'),on=mtb&&mtb.querySelector('button.on');if(on&&mtb.scrollWidth>mtb.clientWidth)mtb.scrollLeft=Math.max(0,on.offsetLeft-mtb.offsetLeft-12);
 }
 function scoreHead(n){var c=snCur(),s=scoreOf(c,n),o=c.task[n]||{},pg=document.getElementById('pg');
   var ch=pg.querySelector('.vt .chip');if(ch)ch.className='chip'+(s?' s'+s:'');
