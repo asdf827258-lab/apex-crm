@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-13 19:30",
+  "뽑은판": "2026-12-14 00:20",
   "갈래수": 16,
-  "화면수": 127,
-  "메뉴에서는수": 62,
+  "화면수": 128,
+  "메뉴에서는수": 47,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -406,28 +406,28 @@
       "group": "투자·경제",
       "items": [
         {
+          "id": "inv_econ",
+          "icon": "🌡️",
+          "title": "경제동향 실시간",
+          "hide": false
+        },
+        {
           "id": "inv_stock",
           "icon": "📈",
           "title": "주식관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_fund",
           "icon": "💠",
           "title": "펀드관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_perf",
           "icon": "📐",
           "title": "성과·자산배분",
-          "hide": false
-        },
-        {
-          "id": "inv_econ",
-          "icon": "🌡️",
-          "title": "경제동향 실시간",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -538,31 +538,31 @@
           "id": "biz_fund",
           "icon": "🏦",
           "title": "정책자금",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_tax",
           "icon": "🧾",
           "title": "세금컨설팅",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_ins",
           "icon": "☂️",
           "title": "보험 솔루션",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_retire",
           "icon": "🪙",
           "title": "퇴직금 관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_staff",
           "icon": "👥",
           "title": "직원관리",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -694,46 +694,52 @@
           "hide": false
         },
         {
+          "id": "org_hub",
+          "icon": "🏢",
+          "title": "팀 운영",
+          "hide": false
+        },
+        {
           "id": "recruit",
           "icon": "📩",
           "title": "채용 대기열",
-          "hide": false
+          "hide": true
         },
         {
           "id": "org",
           "icon": "🏢",
           "title": "조직도",
-          "hide": false
+          "hide": true
         },
         {
           "id": "attend",
           "icon": "🗓️",
           "title": "출근 현황",
-          "hide": false
+          "hide": true
         },
         {
           "id": "audit",
           "icon": "🛡️",
           "title": "감사로그",
-          "hide": false
+          "hide": true
         },
         {
           "id": "emcenter",
           "icon": "🎓",
           "title": "EM 전용 운영센터",
-          "hide": false
+          "hide": true
         },
         {
           "id": "educal",
           "icon": "📅",
           "title": "APEX 교육 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "banner3w",
           "icon": "🏆",
           "title": "3W 축하 배너",
-          "hide": false
+          "hide": true
         },
         {
           "id": "teamhub",
@@ -751,7 +757,7 @@
           "id": "report",
           "icon": "📊",
           "title": "대표 브리핑",
-          "hide": false
+          "hide": true
         },
         {
           "id": "branch_coach",
