@@ -8,6 +8,7 @@
    [3] 8칸 판정 — fitCalc() 등급 그대로(○ 충분 · △ 부족 · ✕ 없음) · 좋아진 칸만 테두리 ·
        소득 · 생활비가 없으면 「충분」 이라 하지 않고 「있음 · 없음」 만(지어내지 않음 · 1번)
    [4] 나비 막대 — 왼쪽 지금 · 오른쪽 바꾸면 길이가 금액에 맞고, 필요액이 있을 때만 세로선
+   [5-0] 견본 그대로 뇌 · 심장 여섯 단계가 다 찬다 (판 X861 · 「뇌심장 치료과정도 견본에 담보 넣어서 보여줘」)
    [5] 상황 탭 — 치료 차례로(사장님 말씀 「암 치료프로세스 약물/수술/방사선 (암주요치료비 + 비급여암주요치료비도 각각) ·
        뇌심 / 혈전용해/제거/수술/중환자실 (순환계에서 읽어내고)」) · 빈 단계는 「없어요」 · 한 담보를 두 번 세우지 않음 ·
        새로 든 담보는 「새로」 · 적힌 것이 없으면 숫자를 안 만든다
@@ -133,6 +134,22 @@ const head = (t) => console.log('\n' + t);
   is(shown.length >= 5 && r4.filter(x => x.miss).every(x => !x.mx), '금액이 있는 묶음마다 막대 한 줄 (' + shown.map(x => x.k).join(',') + ')');
   is(shown.every(x => x.okL && x.okR), '왼쪽(지금) · 오른쪽(바꾸면) 길이 = 금액 비례');
   is(shown.every(x => (x.fit > 0) === (x.need === 2)), '세로선(필요한 만큼)은 필요액이 있을 때만');
+
+  head('[5-0] 견본 그대로 — 뇌 · 심장 여섯 단계가 다 찬다 (판 X861)');
+  /* 사장님 말씀 2026-12-13 「뇌심장 치료과정도 견본에 담보 넣어서 보여줘」 — 손대지 않은 견본으로 잰다 */
+  const r50 = await pg.evaluate(() => {
+    document.querySelector('#bsgTabs button[data-tab="circ"]').click();
+    const out = { st: [], n: {}, empty: [], cut: 0, nw: 0 }; let cur = '';
+    [].forEach.call(document.getElementById('bsgTabBody').children, e => {
+      if (e.classList.contains('bsg-sg')) { cur = e.dataset.st; out.st.push(cur); out.n[cur] = 0; }
+      else if (e.classList.contains('bsg-r') && e.getBoundingClientRect().height > 0) { out.n[cur]++; if (/빠짐/.test(e.innerText)) out.cut++; if (/새로/.test(e.innerText)) out.nw++; }
+      else if (e.classList.contains('bsg-sn') && e.getBoundingClientRect().height > 0 && /없어요/.test(e.innerText)) out.empty.push(cur);
+    });
+    document.querySelector('#bsgTabs button[data-tab="daily"]').click();
+    return out;
+  });
+  is(r50.st.length === 6 && r50.st.every(k => r50.n[k] > 0) && !r50.empty.length, '견본만으로 여섯 단계마다 담보가 선다 (' + r50.st.map(k => k + ' ' + r50.n[k]).join(' · ') + (r50.empty.length ? ' · 빈 곳 ' + r50.empty.join(',') : '') + ')');
+  is(r50.cut >= 2 && r50.nw >= 5, '해지로 빠지는 것(' + r50.cut + ')과 새로 드는 것(' + r50.nw + ')이 함께 보인다');
 
   head('[5] 상황 탭 — 치료 차례로');
   const r5 = await pg.evaluate(() => {
