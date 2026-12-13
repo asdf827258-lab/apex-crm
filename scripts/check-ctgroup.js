@@ -2,7 +2,7 @@
    · 🏢 조직 관리 9칸 → 2칸 (판 X878 — 팀·DB 관리는 빽이라 따로 · 나머지 여덟은 「팀 운영」)
    · 🧭 법인 컨설팅 6칸 → 1칸 · 📈 투자·경제 4칸 → 1칸 (판 X879 — 화면에 이미 있는 탭 줄을 묶음으로 씀)
    · 📮 계약·청구 7칸 → 1칸 (판 X880 — 「계약 · 청구」 분류판)
-   · ⚙️ 시스템 8칸 → 3칸 (판 X881 — 나 · 내 캘린더는 그대로 · 나머지 여섯은 「설정 · 안내」)
+   · ⚙️ 시스템 8칸 → 4칸 (판 X881 — 나 · 공지사항 · 내 캘린더는 그대로 · 나머지 여섯은 「설정 · 안내」)
    사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」 · 「조직 관리 메뉴도 단순화 진행해」
    (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
 
@@ -95,8 +95,8 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     { host: 'cc_hub', group: '계약·청구', n: 7, full: ['pdel', 'car_fault'], old: ['ref_surgery', 'ref_hira', 'ref_hidden'], side: ['contracts', 'claims'],
       find: [['증권 전달', 'pdel'], ['배서', 'endorse'], ['실비', 'med_silbi'], ['건강검진', 'med_checkup'], ['자동차', 'car_fault'], ['계약 · 청구', 'cc_hub']] },
     /* ⚙️ 판 X881 — 매일 여는 나 · 내 캘린더는 그대로 섭니다(keep). old — 판 X881 전부터 숨어 맨 위 단추로 서는 「내 폰에 설치」 */
-    { host: 'sys_hub', group: '시스템', n: 6, keep: ['me', 'mycal'], old: ['phone_app'], side: ['notice', 'terms'],
-      find: [['공지', 'notice'], ['요금제', 'pricing'], ['약관', 'terms'], ['시스템 점검', 'health'], ['설정 · 안내', 'sys_hub']] },
+    { host: 'sys_hub', group: '시스템', n: 5, keep: ['me', 'notice', 'mycal'], old: ['phone_app'], side: ['health', 'terms'],
+      find: [['요금제', 'pricing'], ['약관', 'terms'], ['시스템 점검', 'health'], ['설정 · 안내', 'sys_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
