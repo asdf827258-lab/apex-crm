@@ -359,6 +359,15 @@ a { color: inherit; text-decoration: none; }
 .fq-more{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.02em;color:rgba(255,255,255,.40);display:flex;align-items:center;gap:8px}
 .fq-more::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.10)}
 #pdfSlot .pdf-ins-card{margin:0 0 10px}
+/* 판 X873 — 지출 구분 색: 꼭 나가는 돈(빨강) · 줄일 수 있는 돈(노랑) · 모으는 돈(초록) — 대시보드 현금흐름 막대와 같은 뜻 */
+.sidebar{--fq-must:#F87171;--fq-choice:#FBBF24;--fq-save:#34D399}
+.fq-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 2px 0;font-size:12px;font-weight:800;color:rgba(255,255,255,.80)}
+.fq-legend em{font-style:normal;font-weight:600;color:rgba(255,255,255,.40)}
+.fq-lg::before,.sidebar .sf.fq-c label::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0;background:var(--fq-c)}
+.fq-lg.must,.sidebar .sf.fq-c-must{--fq-c:var(--fq-must)}
+.fq-lg.choice,.sidebar .sf.fq-c-choice{--fq-c:var(--fq-choice)}
+.fq-lg.save,.sidebar .sf.fq-c-save{--fq-c:var(--fq-save)}
+.sidebar .sf.fq-c input{border-left:4px solid var(--fq-c)!important;background:color-mix(in srgb,var(--fq-c) 9%,rgba(255,255,255,.08))}
 /* 판 X872 — 「＋ 더 적기」: 칸마다 꼭 묻는 것만 보이고 나머지는 접는다 */
 .sidebar .fq-x{display:none}
 .sidebar .sb-section.fq-all .fq-x{display:block}
@@ -1942,6 +1951,8 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <div class="fq-start">
     <button type="button" class="fin-sample-btn" onclick="finSample()">🧪 견본(홍길동) 넣기</button>
     <div class="fq-start-t">1번부터 차례로 채우면 오른쪽 보고서가 바로 바뀝니다 · 금액은 <b>만원</b></div>
+    <!-- 판 X873 — 지출 구분 색 (사장님 「지출 구분을 색으로 입혀줘」) · 어느 칸이 어느 색인지는 RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳에서 (fqPaint) -->
+    <div class="fq-legend"><span class="fq-lg must">꼭 나가는 돈</span><span class="fq-lg choice">줄일 수 있는 돈</span><span class="fq-lg save">모으는 돈</span><em>오른쪽 그래프 색과 같습니다</em></div>
   </div>
 
   <div class="sb-scroll">
@@ -2704,6 +2715,15 @@ function fqMore(btn){
   btn.setAttribute('aria-expanded', on?'true':'false');
   btn.firstChild.nodeValue = on ? '－ 접기 ' : '＋ 더 적기 ';
 }
+/* 판 X873 — 지출 구분 색. 어느 칸이 어느 몫인지는 <b>RPT_FIXED · RPT_CHOICE · RPT_SAVE 한 곳</b>에서 읽습니다 —
+   여기 또 적으면 셈과 색이 따로 놀게 됩니다 (5번). 식비는 셈에서 꼭 나가는 돈이라 생활비 칸 안에서도 빨강입니다. */
+function fqPaint(){
+  var M={must:window.RPT_FIXED||[],choice:window.RPT_CHOICE||[],save:window.RPT_SAVE||[]};
+  Object.keys(M).forEach(function(k){ M[k].forEach(function(id){
+    var e=document.getElementById(id), sf=e&&e.closest('.sidebar .sf'); if(sf){ sf.classList.add('fq-c'); sf.classList.add('fq-c-'+k); }
+  }); });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fqPaint); else fqPaint();
 /* 접힌 칸 안으로 가야 할 때(한눈에 결과 → 「그 칸으로」 등) 펴 준다 */
 function fqOpenFor(e){
   var sec=e&&e.closest&&e.closest('.sb-section'); if(!sec) return;

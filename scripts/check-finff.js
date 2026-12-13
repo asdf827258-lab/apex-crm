@@ -10,6 +10,7 @@
      [4] ★ 칸을 옮기기만 했다 — 계산이 읽는 입력칸이 하나도 안 빠지고, 두 번 서지도 않는다
      [5] 보험증권 PDF 카드는 보험 칸 안(#pdfSlot)에 붙는다
      [6] (판 X872 · 「너무 복잡해 지금 · 간단하게 정리해줘」) 1~5 칸은 꼭 묻는 것만 보이고 나머지는 「＋ 더 적기」
+     [7] (판 X873 · 「지출 구분을 색으로 입혀줘」) 지출 칸 색은 셈의 표 한 곳에서
    ★ 되돌려 보았습니다 (8번) — 판 X867 바로 전 finance.html 을 넣으면 [1] · [3] · [5] 가 웁니다.
    ⚠ 브라우저 없이 몇 초. */
 const fs = require('fs'), path = require('path');
@@ -72,6 +73,10 @@ for (const t of Object.keys(MUST)) {
 is(/\.sidebar \.fq-x\{display:none\}/.test(S) && /function fqMore\(/.test(S), '「＋ 더 적기」 를 누르기 전에는 접혀 있다');
 is(/function glcFill[\s\S]{0,300}fqOpenFor\(e\)/.test(S), '한눈에 결과의 「그 칸으로」 는 접힌 칸도 펴서 간다');
 
+console.log('[7] 지출 구분 색 (판 X873 · 「지출 구분을 색으로 입혀줘」)');
+/* 색을 정하는 곳이 셈의 표(RPT_FIXED · RPT_CHOICE · RPT_SAVE) 하나인가 — 따로 적으면 셈과 색이 따로 놉니다 (5번) */
+is(/function fqPaint\(\)\{[\s\S]{0,200}RPT_FIXED[\s\S]{0,60}RPT_CHOICE[\s\S]{0,60}RPT_SAVE/.test(S), '색은 셈의 표 RPT_FIXED · RPT_CHOICE · RPT_SAVE 에서 읽는다');
+is(/class="fq-legend"/.test(side) && /fq-lg must/.test(side) && /fq-lg choice/.test(side) && /fq-lg save/.test(side), '왼쪽 맨 위에 세 색 풀이(꼭 나가는 돈 · 줄일 수 있는 돈 · 모으는 돈)');
 console.log('\n' + '─'.repeat(30));
 if (bad) { console.log('✗ ' + bad + '가지 빨간불 — 팩트파인딩 큰 틀이 흐트러졌습니다'); process.exit(1); }
 console.log('✓ 팩트파인딩이 큰 틀 다섯 칸으로 섭니다 (입력칸은 그대로)');
