@@ -191,7 +191,12 @@ const DRAW = (skin) => {
   sec('[10] 도구 메뉴');
   const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const grp = (IX.match(/\{group:'조직 관리',items:\[[\s\S]*?\n \]\}/) || [''])[0];
-  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && !/id:'banner3w'[^}]*hide:true/.test(grp), '🏢 조직 관리 묶음에 「3W 축하 배너」 (숨김 아님)');
+  /* 판 X878 — 조직 관리를 「팀 운영」 분류판으로 묶었습니다. 지킬 것은 「메뉴 목록에 선다」 가 아니라 <b>메뉴에서 가는 길이 있다</b>입니다 (8번):
+     목록에 그대로 서 있거나, 숨겼다면 그 묶음(HUB_MAP 의 band 분류판)이 같은 갈래에 <b>숨지 않고</b> 서 있어야 합니다 */
+  const bnHid = /id:'banner3w'[^}]*hide:true/.test(grp);
+  const bnHub = (IX.match(/\n (\w+):\{band:1[\s\S]*?\n (?=\w+:\{|\};)/g) || []).map(b => b.match(/^\n (\w+)/)[1] + '|' + /\{id:'banner3w'/.test(b)).filter(x => /\|true$/.test(x)).map(x => x.split('|')[0]);
+  const bnHubShown = bnHub.some(h => new RegExp("\\{id:'" + h + "'(?![^}]*hide:true)[^}]*\\}").test(grp));
+  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && (!bnHid || bnHubShown), '🏢 조직 관리에서 「3W 축하 배너」 로 가는 길 — ' + (bnHid ? '묶음 ' + (bnHub.join(' · ') || '없음') + (bnHubShown ? ' 이 메뉴에 섭니다' : ' 이 메뉴에 안 섭니다') : '목록에 바로 섭니다'));
   is(/\bbanner3w:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
   is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX), '누르면 renderBanner3wPage 로 열린다');
   const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];

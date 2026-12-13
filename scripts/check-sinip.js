@@ -21,7 +21,7 @@
           노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
      [15] 📚 본부 교육자료 펼침 — 덩이마다 문서·쪽 · 실명·지점 이름 없음 · 비과세엔 「요건 충족 시」 · 과제 24 맨 앞 5세대 실손 ·
           교육자료 있는 과제는 자료 목록에서 그 쪽으로 · 폰 390px (판 X853) · 계빵세 12 · 11 · 43 · 실명 0 (판 X864)
-     [16] 🗣 화법 아홉 — 5 · 8 · 16 · 26 · 27 · 28 · 33 · 36 · 39 장마다 출처 · 말 셋 · 거절 응대 · 하지 않는 말 · 숫자 안 지음 (판 X879)
+     [16] 🗣 화법 아홉 — 5 · 8 · 16 · 26 · 27 · 28 · 33 · 36 · 39 장마다 출처 · 말 셋 · 거절 응대 · 하지 않는 말 · 숫자 안 지음 (판 X881)
    ═════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -132,7 +132,7 @@ const BK = rd('app/sinip-book.html'), A4 = rd('app/sinip-a4.html'), AP = rd('app
 const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 33: 'c-design', 35: 'c-10', 38: 'c-sign', 41: 'c-bocare', 43: 'c-600' };
 is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
 is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
-const TALK = { 5: 'c-t5', 8: 'c-t8', 16: 'c-t16', 26: 'c-t26', 27: 'c-t27', 28: 'c-t28', 36: 'c-t36', 39: 'c-t39' };   /* 🗣 화법 장 (판 X879) — 33 은 c-design 안 c-design-talk */
+const TALK = { 5: 'c-t5', 8: 'c-t8', 16: 'c-t16', 26: 'c-t26', 27: 'c-t27', 28: 'c-t28', 36: 'c-t36', 39: 'c-t39' };   /* 🗣 화법 장 (판 X881) — 33 은 c-design 안 c-design-talk */
 is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length + Object.keys(TALK).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
 const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
 hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
@@ -147,7 +147,7 @@ is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대�
 is(['걱정', '치료 과정', '보이지 않는', '진료예약', '대본 한 장'].every(w => AP.indexOf(w) >= 0), 'AP 덱 — 걱정 꺼내기 · 치료 과정 · 보이지 않는 아픔 · 진료예약 우선대행 · 대본 한 장');
 is(!/tnum/.test(AP) && !/tnum/.test(BK) && !/tnum/.test(A4), '인쇄에 tnum 없음(4-1번)');
 
-console.log('\n[16] 🗣 화법 아홉 — 지식은 있는데 「고객에게 뭐라고 말하나」 가 비어 있던 과제 (판 X879)');
+console.log('\n[16] 🗣 화법 아홉 — 지식은 있는데 「고객에게 뭐라고 말하나」 가 비어 있던 과제 (판 X881)');
 /* 사장님 말씀 2026-12-13 「교과서는 신입이 따라와도 지식부터 화법까지 이해할수 있지 이제?」 → 「응 9개 화법 채워서 올려줘」.
    꼴(클래스 이름)이 아니라 「장이 서고 · 말이 셋 이상 · 거절 응대가 있고 · 하지 않는 말이 적혀 · 숫자를 지어 넣지 않았나」 를 잰다 */
 const secOf = id => { const a = BK.indexOf('<section class="ch" id="' + id + '">'); return a < 0 ? '' : BK.slice(a, BK.indexOf('</section>', a)); };
@@ -226,7 +226,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     const chipBad = await p.evaluate(() => { const r = []; for (let k = 1; k <= 44; k++) { openTask(k); const t = [...document.querySelectorAll('#pg .mt button')].map(b => b.textContent);
       t.forEach((x, i) => { if (x.length > 16) r.push(k + ':' + x); if (t.indexOf(x) !== i) r.push(k + ':같은 이름 ' + x); }); } return r; });
     is(!chipBad.length, '자료 버튼 이름이 짧고(16자 안) 한 과제 안에서 겹치지 않는다 ← ' + chipBad.slice(0, 4).join(' / '));
-    /* 화법이 일인 과제(8 · 36)는 누르면 🗣 화법이 바로 열린다 (판 X879) */
+    /* 화법이 일인 과제(8 · 36)는 누르면 🗣 화법이 바로 열린다 (판 X881) */
     const t36 = await p.evaluate(() => [8, 36].map(n => { openTask(n); const f = document.querySelector('#pg iframe.mf'); return n + ':' + (f ? f.getAttribute('src') : '없음'); }));
     is(t36[0] === '8:sinip-book.html#c-t8' && t36[1] === '36:sinip-book.html#c-t36', '과제 8 · 36 을 누르면 🗣 화법 장이 바로 열린다 ← ' + t36.join(' · '));
     await p.evaluate(() => openTask(21));

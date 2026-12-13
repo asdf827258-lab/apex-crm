@@ -375,6 +375,7 @@ async function boot(page) {
     return { n: els.length, shortest: Math.round(shortest), shortName: shortName, hidden: hidden,
       seen: [].slice.call(document.querySelectorAll('#navHost .nav-group-items .tab-btn'))
               .filter(function (b) { return visH(b) > 0; }).length,
+      all: document.querySelectorAll('#navHost .nav-group-items .tab-btn').length,
       /* 접는 장치가 <b>코드에도</b> 안 남아 있어야 한다 — 죽은 판이 돌면 안 된다 (5번) */
       hasToggle: typeof window.navToggle === 'function',
       hasAllSet: typeof window.navAllSet === 'function',
@@ -391,7 +392,9 @@ async function boot(page) {
      '가장 짧은 칸도 <b>속이 보인다</b> — 「' + alwaysOpen.shortName + '」 ' + alwaysOpen.shortest + 'px');
   is(alwaysOpen.hidden === 0,
      '눈에 안 보이는 메뉴 단추가 <b>없다</b>' + (alwaysOpen.hidden ? ' ← ' + alwaysOpen.hidden + '개' : ''));
-  is(alwaysOpen.seen >= 60, '메뉴가 다 보인다 (' + alwaysOpen.seen + '개)');
+  /* 판 X878 — 「60개 넘게」 로 박아 두었더니 메뉴를 묶어 줄일 때마다 헛울었습니다(8번 · 수를 박지 않는다).
+     지킬 것은 「선 단추가 <b>전부</b> 보인다」 — 그리고 서랍이 비어 아무것도 안 재는 일만 막습니다 */
+  is(alwaysOpen.all >= 20 && alwaysOpen.seen === alwaysOpen.all, '메뉴가 다 보인다 (' + alwaysOpen.seen + '/' + alwaysOpen.all + '개)');
 
   /* ── 4) 접는 장치는 <b>한 벌뿐</b>이다 ── */
   console.log('\n[4] 접는 장치는 <b>한 벌뿐</b>이다 (navGrp*)');
