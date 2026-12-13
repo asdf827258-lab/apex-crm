@@ -1,5 +1,6 @@
 /* ✍️ 콘텐츠 제작 9칸 → 1칸 · 정책·상품 뉴스 주제 접기 (판 X869) · 📣 광고·유입 8칸 → 1칸 (판 X870) · 🌱 성장 17칸 → 1칸 (판 X871)
-   사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」
+   · 🏢 조직 관리 9칸 → 2칸 (판 X878 — 팀·DB 관리는 빽이라 따로 · 나머지 여덟은 「팀 운영」)
+   사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」 · 「조직 관리 메뉴도 단순화 진행해」
    (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
 
    모양이 아니라 <b>눈에 보이는 결과</b>를 잽니다 (CLAUDE.md 8번). 묶인 화면 목록은 앱의 표(HUB_MAP.content)를 읽습니다 (5번).
@@ -81,6 +82,10 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       find: [['블로그', 'blog'], ['인스타', 'insta'], ['심의', 'simui'], ['정책·상품 뉴스', 'biz_news'], ['콘텐츠 캘린더', 'calendar']] },
     { host: 'mkt_hub', group: '광고·유입', n: 8, side: ['mkt_meta', 'ext_reply'],
       find: [['메타 광고', 'mkt_meta'], ['랜딩', 'mkt_landing'], ['검색량', 'mkt_volume'], ['디지털 명함', 'mkt_card'], ['대량등록', 'ext_naver'], ['광고 · 유입', 'mkt_hub']] },
+    /* 🏢 판 X878 — 팀·DB 관리(crm)는 빽이라 메뉴에 <b>같이</b> 섭니다(keep). 교육 캘린더는 온 화면으로 열려 띠가 안 섭니다(full · 상담자료 · 재무설계 계산기와 같음) */
+    /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
+    { host: 'org_hub', group: '조직 관리', n: 8, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
+      find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
@@ -88,7 +93,8 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     const g = TABS.find(x => x.group === G); if (!g) return null;
     return { show: g.items.filter(i => !i.hide).map(i => i.id), all: g.items.map(i => ({ id: i.id, hide: !!i.hide })) };
   }, H.group);
-  ok(!!mn && mn.show.length === 1 && mn.show[0] === H.host, '① 메뉴 「' + H.group + '」 에 서는 칸 ' + (mn ? mn.show.length : 0) + '개 — ' + (mn ? mn.show.join(' · ') : '묶음이 없습니다'));
+  const wantShow = (H.keep || []).concat([H.host]).sort().join();
+  ok(!!mn && mn.show.slice().sort().join() === wantShow, '① 메뉴 「' + H.group + '」 에 서는 칸 ' + (mn ? mn.show.length : 0) + '개 — ' + (mn ? mn.show.join(' · ') : '묶음이 없습니다') + ' (' + wantShow + ')');
 
   /* ② 묶인 것 */
   const mem = await page.evaluate(h => (typeof csgMembers === 'function') ? csgMembers(h) : [], H.host);
@@ -96,7 +102,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   const lost = mem.filter(id => { const r = mn && mn.all.find(i => i.id === id); return !r || !r.hide; });
   const dup = mem.filter(id => others.indexOf(id) >= 0);
   /* 숨긴 칸이 묶음에서 빠지면 메뉴에서도 판에서도 안 보입니다 — 숨긴 것은 <b>모두</b> 묶음에 들어야 하고 한 번씩만 섭니다 */
-  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0).map(i => i.id);
+  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0 && (H.old || []).indexOf(i.id) < 0).map(i => i.id);
   const twice = mem.filter((x, i) => mem.indexOf(x) !== i);
   ok(mem.length === H.n && orphan.length === 0 && twice.length === 0, '② ' + H.group + '에 묶인 화면 ' + mem.length + '개 (' + H.n + ') — ' + mem.join(' · ') +
     (orphan.length ? ' — 숨겼는데 묶음에 없는 것: ' + orphan.join(' · ') : '') + (twice.length ? ' — 두 번 선 것: ' + twice.join(' · ') : ''));
@@ -114,6 +120,15 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   /* ④ 묶인 화면 모두 — 판에서 줄을 눌러 엽니다 */
   for (const id of mem) {
     const before = errs.length;
+    if ((H.full || []).indexOf(id) >= 0) {   /* 온 화면으로 여는 것 — 판에서 눌러 열리기만 봅니다 */
+      await page.evaluate(h => go(h), H.host); await page.waitForTimeout(200);
+      await page.evaluate(id => { const b = Array.from(document.querySelectorAll('#dynPane .ct-r')).find(x => (x.getAttribute('onclick') || '').indexOf("'" + id + "'") >= 0); if (b) b.click(); }, id);
+      await page.waitForTimeout(600);
+      const fa = await page.evaluate(() => currentTab());
+      ok(fa === id && errs.length === before, '④ ' + id + ' — 판에서 누르면 온 화면으로 열립니다 (' + fa + ')');
+      await page.evaluate(() => { try { osFullMode(''); } catch (e) {} });
+      continue;
+    }
     await page.evaluate(h => go(h), H.host); await page.waitForTimeout(200);
     await page.evaluate(id => { const b = Array.from(document.querySelectorAll('#dynPane .ct-r')).find(x => (x.getAttribute('onclick') || '').indexOf("'" + id + "'") >= 0); if (b) b.click(); }, id);
     await page.waitForTimeout(450);
@@ -177,11 +192,12 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     const hid = g.items.filter(i => i.hide).map(i => i.id);
     const subj = (typeof GR_SUBJ !== 'undefined') ? GR_SUBJ : [];
     const inSubj = id => subj.some(S => (S.it || []).some(x => x[0] === id));
-    return { show: g.items.filter(i => !i.hide).map(i => i.id), org: o.items.filter(i => !i.hide).map(i => i.id),
+    return { show: g.items.filter(i => !i.hide).map(i => i.id), orgAll: o.items.map(i => i.id), host: ['emcenter', 'educal'].map(csgHostOf),
       orphan: hid.filter(id => id !== 'helpme' && !inSubj(id)) };   /* helpme 는 판 X871 전부터 숨어 「도와줘」 로 엽니다 */
   });
   ok(gw.show.length === 1 && gw.show[0] === 'edu', '⑨ 메뉴 「성장」 에 서는 칸 ' + gw.show.length + '개 — ' + gw.show.join(' · '));
-  ok(gw.org.indexOf('emcenter') >= 0 && gw.org.indexOf('educal') >= 0, '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 에 섭니다 (' + gw.org.join(' · ') + ')');
+  /* 판 X878 — 조직 관리도 묶었으니 「메뉴에 선다」 가 아니라 「조직 관리 묶음(팀 운영)으로 가는 길이 있다」 를 봅니다 */
+  ok(gw.orgAll.indexOf('emcenter') >= 0 && gw.orgAll.indexOf('educal') >= 0 && gw.host.join() === 'org_hub,org_hub', '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 의 팀 운영 묶음에 섭니다 (' + gw.host.join(' · ') + ')');
   ok(gw.orphan.length === 0, '⑨ 숨긴 성장 화면은 모두 로드맵 「전체 과목」 에 섭니다' + (gw.orphan.length ? ' — 빠진 것: ' + gw.orphan.join(' · ') : ''));
   await page.evaluate(() => go('talkbook')); await page.waitForTimeout(450);
   const gb = await page.evaluate(() => {
@@ -206,6 +222,6 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
 
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
