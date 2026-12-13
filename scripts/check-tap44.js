@@ -219,7 +219,7 @@ const 잼 = `(() => {
   /* 화면 목록은 앱에게 묻습니다 — 여기서 또 적지 않습니다 (5번) */
   const 탭들 = await pg.evaluate(() => {
     const out = [];
-    /* ⚠ 메뉴를 묶음으로 줄이며(판 X863 상담 도구 · X864 콘텐츠) 묶인 화면은 목록에서만 숨었습니다 —
+    /* ⚠ 메뉴를 묶음으로 줄이며(판 X863 상담 도구 · X866 콘텐츠) 묶인 화면은 목록에서만 숨었습니다 —
        화면은 그대로 있고 묶음 판 · 형제 띠로 매일 엽니다. 그래서 <b>묶음에 든 숨은 화면</b>도 잽니다.
        안 그러면 메뉴를 줄일 때마다 이 자가 덜 보게 됩니다(90 아래로 내려갔습니다). */
     (window.TABS || []).forEach(g => (g.items || []).forEach(t => { if (!t.hide || (typeof csgHostOf === 'function' && csgHostOf(t.id))) out.push({ id: t.id, title: t.title }); }));
