@@ -327,7 +327,7 @@
       story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: shortL(p.story.text, 70) } : null,
       get: (p.get || []).slice(0, 3).map(chkCut),
       not: (p.not || []).slice(0, 2).map(function (t) { return chkCut(sents(t)[0] || t); }),
-      ask: tq.q
+      ask: tq.q, long: LONG.mode === 'long'
     };
   }
   function wrapL(x, t, w) {
@@ -342,6 +342,12 @@
     if (cur) out.push(cur);
     /* 문장부호만 다음 줄로 떨어지지 않게 */
     for (k = 1; k < out.length; k++) if (/^[.,?!)」』]/.test(out[k])) { out[k - 1] += out[k].charAt(0); out[k] = out[k].slice(1).trim(); if (!out[k]) { out.splice(k, 1); k--; } }
+    /* 마지막 줄에 한두 글자만 홀로 남지 않게 — 앞줄 끝 낱말을 같이 내린다 */
+    var nL = out.length;
+    if (nL >= 2 && out[nL - 1].replace(/[.,?!)」』]/g, '').length <= 2) {
+      var pw = out[nL - 2].split(' ');
+      if (pw.length >= 2) { var mv = pw.pop(), cand = mv + ' ' + out[nL - 1]; if (x.measureText(cand).width <= w) { out[nL - 2] = pw.join(' '); out[nL - 1] = cand; } }
+    }
     return out;
   }
   function rr(x, X, Y, W, H, r, fill) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.fillStyle = fill; x.fill(); }
@@ -449,6 +455,42 @@
       }
       y += chH + 96;
     }
+    /* ④⑤⑥ 📖 길게 판 — 사장님 말씀 2026-12-13 「긴 버전도 해줘 너무 좋다. 두가지 버전으로 하고」
+       짧게(물음 하나 + 연락 단추)와 길게(셀프 체크 · 예를 들어 · 꼭 알아 두세요까지)를 창 맨 위에서 고른다. */
+    if (D.long) {
+      if (D.get.length) {
+        if (!dry) { x.fillStyle = LC.ink; x.font = '900 56px' + LF; x.textBaseline = 'top'; x.fillText('내 보험에도 있나요?', X, y); x.fillStyle = LC.sub; x.font = '600 32px' + LF; x.fillText('3초 셀프 체크 — 하나라도 「글쎄?」 면 꼭 물어보세요', X, y + 74); }
+        y += 74 + 64;
+        for (i = 0; i < D.get.length; i++) {
+          var gth = txt(x, true, D.get[i], 0, 0, W - 140, '700 40px', LC.ink, 58); h = Math.max(104, 36 + gth + 36);
+          if (!dry) { rr(x, X, y, W, h, 28, LC.gray); x.strokeStyle = LC.blue; x.lineWidth = 5; x.strokeRect(X + 36, y + h / 2 - 22, 44, 44); txt(x, false, D.get[i], X + 108, y + (h - gth) / 2, W - 140, '700 40px', LC.ink, 58); }
+          y += h + 20;
+        }
+        y += 76;
+      }
+      if (D.story) {
+        h = pic(x, dry, 'story', X, y, W); if (h) y += h + 28;
+        var sth = txt(x, true, '“' + D.story.text + '”', 0, 0, W - 112, '700 44px', LC.ink, 64), ssh = 56 + 44 + sth + 20 + 40 + 56, ssy = y;
+        if (!dry) {
+          rr(x, X, ssy, W, ssh, 40, LC.blueBg);
+          x.font = '800 30px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText('예를 들어' + (D.story.who ? ' · ' + D.story.who : ''), X + 56, ssy + 56);
+          txt(x, false, '“' + D.story.text + '”', X + 56, ssy + 56 + 44, W - 112, '700 44px', LC.ink, 64);
+          x.font = '500 28px' + LF; x.fillStyle = LC.sub; x.fillText('가상 사례예요. 실제로 받는 금액은 가입 내용에 따라 달라요.', X + 56, ssy + 56 + 44 + sth + 20);
+        }
+        y += ssh + 76;
+      }
+      if (D.not.length) {
+        var nnh = 52 + 52, k4;
+        for (k4 = 0; k4 < D.not.length; k4++) nnh += txt(x, true, D.not[k4], 0, 0, W - 148, '600 36px', LC.body, 54) + 20;
+        nnh += 32; var nny = y;
+        if (!dry) {
+          rr(x, X, nny, W, nnh, 36, LC.amberBg);
+          var nn2 = nny + 52; x.font = '800 32px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('⚠ 꼭 알아 두세요', X + 56, nn2); nn2 += 52;
+          for (k4 = 0; k4 < D.not.length; k4++) { x.fillStyle = LC.amber; x.font = '800 36px' + LF; x.fillText('·', X + 56, nn2); nn2 += txt(x, false, D.not[k4], X + 92, nn2, W - 148, '600 36px', LC.body, 54) + 20; }
+        }
+        y += nnh + 88;
+      }
+    }
     /* ④~⑦ 사장님 말씀 「글이 너무 많은데 이거 가지고 고객이 나한테 연락을 절대 안 할 거야」 →
        설명(셀프 체크 · 사례 · 꼭 알아 두세요 상자 · 긴 물음)은 다 걷고, 물음 하나 + 연락 단추 하나만.
        궁금증은 남겨 두고 답은 연락해서 — 단, 「꼭 알아 두세요」 첫 줄은 작은 글씨 한 줄로 남김(정직). */
@@ -456,6 +498,14 @@
     y += 36 + 24;
     hlLine(x, dry, '내 보험엔 이게 **있을까요?**', X, y, '900 68px', LC.ink, LC.blue);
     y += 68 + 52;
+    y = paintCta(x, dry, y);
+    if (D.not.length && !D.long) { y += txt(x, dry, '※ ' + D.not[0], X, y, W, '500 28px', LC.sub, 42) + 64; }
+    else y += 32;
+    return paintMe(x, dry, y);
+  }
+  /* 연락 상자 — 「본인인증 한 번이면, 어떤 궁금한 것도 답변 드릴 수 있어요」 (상품 한 장 · 오늘의 한 장 같이) */
+  function paintCta(x, dry, y) {
+    var W = LW - LP * 2, X = LP;
     var CTA1 = '본인인증 한 번이면,', CTA2 = ['어떤 궁금한 것도', '답변 드릴 수 있어요'];   /* 「있어요」 가 홀로 남지 않게 줄을 손으로 나눔 */
     var ch = 64 + 80 + 76 * 2 + 40 + 76 + 56, cy = y;
     if (!dry) {
@@ -466,8 +516,11 @@
       x.fillStyle = LC.blue; x.font = '800 36px' + LF; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('「궁금해요」 한 마디만 보내 주세요', X + W / 2, by2 + 39); x.textAlign = 'left'; x.textBaseline = 'top';
     }
     y += ch + 40;
-    if (D.not.length) { y += txt(x, dry, '※ ' + D.not[0], X, y, W, '500 28px', LC.sub, 42) + 64; }
-    else y += 32;
+    return y;
+  }
+  /* 보내는 사람 — 내 사진 · 이름 · 한마디(이 기기에만) */
+  function paintMe(x, dry, y) {
+    var W = LW - LP * 2, X = LP;
     /* ⑧ 보내는 사람 */
     var nm = meName(), ph = 168;
     if (!dry) {
@@ -483,16 +536,21 @@
   }
   function longCanvas(D) {
     var c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = LW; c.height = 10; var H = Math.ceil(longPaint(x, true, D));
+    var paint = D && D.pol ? polPaint : longPaint;
+    c.width = LW; c.height = 10; var H = Math.ceil(paint(x, true, D));
     c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, LW, H);
-    longPaint(x, false, D); return c;
+    paint(x, false, D); return c;
   }
-  var LONG = { P: null, url: '', imgs: {}, busy: '' };
+  var LEN_KEY = 'apex_inw_len_v1';
+  var LONG = { P: null, url: '', imgs: {}, busy: '', mode: 'short' };
+  try { if (localStorage.getItem(LEN_KEY) === 'long') LONG.mode = 'long'; } catch (e) {}
   /* ── 🖼 그림 세 장(머리 · 걱정 · 사례) — 사장님 말씀 「이미지를 만들어서 삽입해서 해줘야지, 확 와닿으니까」 (판 X834)
      CRM 카드뉴스가 쓰는 그 그림 만들기(cnImgFetch · Gemini)를 그대로 부른다. 한 장 창이 열리면 빈 칸을 차례로 만든다.
      ★ 그림에 글자·숫자·로고를 넣지 말라고 꼭 붙인다(숫자는 약관 근거 글로만). 실제 사람·병원 이름 없음.
      ★ 직접 올린 사진이 있으면 그것을 둔다. 그림은 이 기기 화면에만(상품별로 잠깐 기억) — 서버에 안 올린다. */
-  var PIC_SLOTS = ['hero'];   /* 글을 확 줄이면서 그림도 맨 위 한 장으로(사례 칸 걷음) */
+  var PIC_SLOTS = ['hero'];   /* 짧게 판 — 표지 한 장(화면 가득) */
+  /* 📖 길게 판(상품)은 사례 그림(16:9)도 한 장 더 — 사례 글이 있을 때만 */
+  function slotsOf(P) { return (!P || P._pol || LONG.mode !== 'long' || !(P.story && P.story.text)) ? PIC_SLOTS : ['hero', 'story']; }
   function longImg(slot) { var P = LONG.P, m = P && LONG.imgs[P.id || P.title]; return m && m[slot] ? m[slot].img : null; }
   function picScene(P) {
     var t = (P.cat || '') + ' ' + (P.title || '');
@@ -506,6 +564,8 @@
     return { hero: '따뜻한 자연광의 거실에서 함께 웃으며 이야기하는 한국인 40대 부부', worry: '창가에서 차 한 잔을 들고 생각에 잠긴 한국인 40대' };
   }
   function picPrompt(slot, P) {
+    if (P && P._pol) return polScene(P._pol) + ' — 감정이 확 느껴지는 순간, cinematic photorealistic photography, moody natural light, shallow depth of field, Korean people, vertical 4:5 portrait composition, subject in the upper two thirds, darker calm lower third, ' +
+      'no graphic medical scenes, no blood, absolutely no text, no letters, no numbers, no logos, no watermarks, no hospital or company names.';
     var sc = picScene(P), st = P.story && P.story.text ? sents(P.story.text)[0] : '', who = P.story && P.story.who ? ('' + P.story.who).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, '') : '';
     /* 표지는 「확 와닿게」 — 안도하는 장면 말고, 걱정이 스치는 바로 그 순간(감정) · 세로 4:5 · 아래 1/3 은 글이 올라가니 비워 둠 */
     if (slot === 'hero') return sc.worry + ' — 감정이 확 느껴지는 순간, cinematic photorealistic photography, moody natural light, shallow depth of field, Korean people, vertical 4:5 portrait composition, subject in the upper two thirds, darker calm lower third, ' +
@@ -514,7 +574,8 @@
     return b + ' — 따뜻하고 희망적인 분위기, photorealistic editorial photography, natural soft light, Korean people, horizontal 16:9 composition, ' +
       'no graphic medical scenes, absolutely no text, no letters, no numbers, no logos, no watermarks, no hospital or company names.';
   }
-  function picFetch(prompt) {
+  function picFetch(prompt, slot) {
+    var ar = slot === 'story' ? '16:9' : '4:5';   /* 표지는 세로 4:5 · 사례는 가로 16:9 */
     var models = ['gemini-2.5-flash-image', 'gemini-flash-latest'];
     function tryAt(k, cfg) {
       return cnImgFetch(models[k], prompt, cfg)['catch'](function (e) {
@@ -524,7 +585,7 @@
         throw e;
       });
     }
-    return tryAt(0, { imageConfig: { aspectRatio: '4:5' } });   /* 표지 한 장 — 세로 */
+    return tryAt(0, { imageConfig: { aspectRatio: ar } });
   }
   function picSet(slot, url, mine) {
     var P = LONG.P; if (!P) return;
@@ -537,13 +598,13 @@
     var P = LONG.P; if (!P || LONG.busy) return;
     if (!picCan()) { toastS('그림을 만들려면 설정에서 Gemini 연결이 필요해요 — 「🖼 직접 올리기」 로 사진을 넣을 수도 있어요.', 6000); return; }
     var key = P.id || P.title, have = LONG.imgs[key] || {};
-    var todo = PIC_SLOTS.filter(function (s) { return (s !== 'story' || (P.story && P.story.text)) && (force ? !(have[s] && have[s].mine) : !have[s]); });
+    var todo = slotsOf(P).filter(function (s) { return force ? !(have[s] && have[s].mine) : !have[s]; });
     if (!todo.length) return;
     var i = 0;
     (function next() {
       if (LONG.P !== P || i >= todo.length) { LONG.busy = ''; if (LONG.P === P) longShow(); return; }
       var slot = todo[i++]; LONG.busy = slot + ' ' + i + '/' + todo.length; longShow();
-      picFetch(picPrompt(slot, P)).then(function (u) { picSet(slot, u, false); next(); }, function (e) {
+      picFetch(picPrompt(slot, P), slot).then(function (u) { picSet(slot, u, false); next(); }, function (e) {
         var m = '' + ((e && e.message) || e);
         LONG.busy = ''; longShow();
         toastS('그림을 못 만들었어요 — ' + (/quota|rate|429|exhausted|exceeded/i.test(m) ? '무료 한도 초과, 잠시 뒤 다시 눌러 주세요' : m.slice(0, 120)), 7000);
@@ -557,7 +618,7 @@
     rd.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var W = 1080, H = 1350, r = W / H, sw = im.width, sh = im.height, cw, ch;   /* 표지 4:5 */
+        var W = slot === 'story' ? 1280 : 1080, H = slot === 'story' ? 720 : 1350, r = W / H, sw = im.width, sh = im.height, cw, ch;   /* 표지 4:5 · 사례 16:9 */
         if (sw / sh > r) { ch = sh; cw = sh * r; } else { cw = sw; ch = sw / r; }
         var c = document.createElement('canvas'); c.width = W; c.height = H;
         c.getContext('2d').drawImage(im, (sw - cw) / 2, (sh - ch) / 3, cw, ch, 0, 0, W, H);
@@ -584,16 +645,19 @@
       '#inwLong img.pv{width:100%;display:block;border-radius:12px;border:1px solid #E5E8EB}',
       '#inwLong .tip{font-size:14px;color:#4E5968;margin:6px 0 0}',
       '#inwLong .pic{background:#F7F8FA;border-radius:14px;padding:10px;margin-bottom:10px}#inwLong .pic .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#inwLong .pic .row button{flex:1;min-width:96px}',
-      '#inwLong .pic .bz{color:#1B64DA;font-weight:700}#inwLong button[disabled]{opacity:.5}'
+      '#inwLong .pic .bz{color:#1B64DA;font-weight:700}#inwLong button[disabled]{opacity:.5}',
+      '#inwLong .len{display:flex;gap:4px;background:#F2F4F6;border-radius:14px;padding:4px;margin-bottom:10px}#inwLong .len button{flex:1;background:transparent;color:#4E5968}#inwLong .len button.on{background:#fff;color:#1B64DA;box-shadow:0 1px 4px rgba(0,0,0,.12)}'
     ].join('');
     document.head.appendChild(s);
   }
   function longShow() {
     var P = LONG.P; if (!P) return;
-    var c = longCanvas(longPlan(P)); LONG.c = c; LONG.url = c.toDataURL('image/png');
+    var c = longCanvas(P._pol ? polD(P._pol) : longPlan(P)); LONG.c = c; LONG.url = c.toDataURL('image/png');
     var el = document.getElementById('inwLong');
     if (!el) { longCss(); el = document.createElement('div'); el.id = 'inwLong'; el.onclick = function (e) { if (e.target === el) window.inwLongClose(); }; document.body.appendChild(el); }
-    el.innerHTML = '<div class="box"><div class="hd"><b>📜 고객에게 보낼 한 장</b><button class="g" onclick="inwLongClose()">닫기</button></div>' +
+    var lg = LONG.mode === 'long';
+    el.innerHTML = '<div class="box"><div class="hd"><b>' + (P._pol ? '📜 오늘의 한 장' : '📜 고객에게 보낼 한 장') + '</b><button class="g" onclick="inwLongClose()">닫기</button></div>' +
+      '<div class="len"><button class="' + (lg ? '' : 'on') + '" onclick="inwLen(\'short\')">⚡ 짧게 · 한눈에</button><button class="' + (lg ? 'on' : '') + '" onclick="inwLen(\'long\')">📖 길게 · 자세히</button></div>' +
       '<div class="me">👤 <input class="nm" type="text" placeholder="이름" value="' + E(meName()) + '" onchange="inwMeSet(\'name\',this.value)">' +
       '<input class="say" type="text" placeholder="' + E(meSay()) + '" value="' + E(ME.say) + '" onchange="inwMeSet(\'say\',this.value)">' +
       '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
@@ -601,19 +665,19 @@
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
-      '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button></div>' +
+      (P._pol ? '' : '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button></div>') +
       '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
   function picBar() {
-    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '머리' };
-    var slots = PIC_SLOTS.filter(function (s) { return s !== 'story' || (P && P.story && P.story.text); });
+    var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '표지', story: '사례' };
+    var slots = slotsOf(P);
     var n = slots.filter(function (s) { return have[s]; }).length;
     return '<div class="pic"><b>🖼 그림 ' + n + '/' + slots.length + '</b>' + (LONG.busy ? ' <span class="bz">✨ 그림 만드는 중… ' + E(LONG.busy.replace(/^\S+ /, '')) + ' (장당 5~15초)</span>' : '') +
       '<div class="row">' + (picCan() ? '<button class="g" onclick="inwPicGen(' + (n ? 'true' : 'false') + ')"' + (LONG.busy ? ' disabled' : '') + '>✨ ' + (n ? '그림 다시 만들기' : '그림 만들기') + '</button>' : '') +
       slots.map(function (s) { return '<button class="g" onclick="inwPicPick(\'' + s + '\')">📷 ' + N[s] + (have[s] ? ' 바꾸기' : ' 올리기') + '</button>'; }).join('') + '</div></div>';
   }
-  function longName() { var d = new Date(); return '고객소식_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function longName() { var d = new Date(); return (LONG.P && LONG.P._pol ? '오늘의한장_' : '고객소식_') + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
   window.inwLongSave = function () {
     if (!LONG.c) return;
     if (typeof cnDownload === 'function') { cnDownload(LONG.c, longName()); return; }
@@ -632,14 +696,251 @@
   window.inwLongClose = function () { var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
+  window.inwLen = function (m) {
+    LONG.mode = m === 'long' ? 'long' : 'short';
+    try { localStorage.setItem(LEN_KEY, LONG.mode); } catch (e) {}
+    longShow(); if (picCan()) window.inwPicGen(false);
+  };
   window.inwOpen = function (P) {
     if (!P || !P.title) { toastS('고객 화면 글이 없는 상품이에요.'); return; }
+    openP(P);
+  };
+  function openP(P) {
     LONG.P = P;
     var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
+  }
+
+  /* ══ 📜 오늘의 한 장 — 정책·상품 뉴스 (판 X834) ══
+     사장님 말씀 2026-12-13 「정책 상품 뉴스도 마찬가지로 하게 해주고, 정책 뉴스 → 오늘의 한장으로 정말 이쁘게 만들어줘 !
+     각자 자리에 만드는거야」 → 상품은 상품전략기 「📣 고객뉴스」, 정책은 정책·상품 뉴스 화면(오늘의 카드뉴스 위 · 올린 소식마다)에서.
+     글은 그 자리에 이미 있는 것만 쓴다 — 오늘의 카드뉴스 주제(CARD_NEWS_POOL · AI 로 만든 캐러셀) · 대표가 올린 소식 · 정책 표(한눈에 보기).
+     ★ 새 숫자를 만들지 않는다. 출처 줄과 「제도·금액은 바뀔 수 있어요」 를 꼭 붙인다. 심의 문구 없음(고객 1:1 직접 전달용 · 사장님 결정). */
+  function polStrip(t) { return ('' + (t == null ? '' : t)).replace(/\*\*/g, '').replace(/[ \t]+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  function polDate() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + ' (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')';
+  }
+  /* 제목 한 줄 → 표지 두 줄(「 — 」 · 쉼표 · 가운데 낱말 앞) */
+  function polHook(t) {
+    t = polStrip(t).replace(/\n/g, ' '); if (!t) return [''];
+    var m = t.match(/^(.{4,}?)\s+[—–-]\s+(.{2,})$/); if (m) return [m[1], m[2]];
+    var c = t.indexOf(', '); if (c >= 4 && c < t.length - 4) return [t.slice(0, c + 1), t.slice(c + 2)];
+    if (t.length <= 12) return [t];
+    var w = t.split(' '), best = 1, bd = 1e9, acc = 0, k;
+    for (k = 0; k < w.length - 1; k++) { acc += w[k].length + 1; var dd = Math.abs(acc - t.length / 2); if (dd < bd) { bd = dd; best = k + 1; } }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+  }
+  /* 정책 표(bizNewsAllTopics)에서 같은 주제의 「한눈에 보기」 — 낱말이 주제 이름에 맞을 때만(헛짝 금지) */
+  function polOver(kicker, pts) {
+    if (typeof bizNewsAllTopics !== 'function') return null;
+    var T = [], best = null, bs = 0;
+    try { T = bizNewsAllTopics() || []; } catch (e) { return null; }
+    var kw = polStrip(kicker).split(/[·\s,]+/).filter(function (w) { return w.length >= 2; });
+    T.forEach(function (tp) {
+      var ti = '' + (tp.title || ''), hay = ti + ' ' + (tp.overview || []).join(' '), sc = 0, hit = 0;
+      kw.forEach(function (w) { if (ti.indexOf(w) >= 0) { sc += 3; hit++; } else if (hay.indexOf(w) >= 0) sc += 1; });
+      (pts || []).forEach(function (p) { if (p.k && hay.indexOf(p.k) >= 0) sc += 2; });
+      if (hit && sc > bs) { bs = sc; best = tp; }
+    });
+    if (!best || !(best.overview || []).length) return null;
+    return { title: polStrip(best.title), lines: best.overview.slice(0, 3).map(polStrip) };
+  }
+  /* 오늘의 카드뉴스(지금 화면에 떠 있는 주제) → 오늘의 한 장 */
+  function polFromCN() {
+    if (typeof cardnewsSlides !== 'function') return null;
+    var S = []; try { S = cardnewsSlides().filter(function (sl) { return sl && !sl._me; }); } catch (e) { return null; }
+    if (!S.length) return null;
+    var M = function (sl) { return typeof cnMagText === 'function' ? cnMagText(sl) : { k: sl.mk || sl.kicker || '', t: sl.mt || sl.hook || sl.k || sl.title || '', s: sl.ms || sl.d || sl.sub || '' }; };
+    var LY = function (sl) { return typeof cnLayout === 'function' ? cnLayout(sl) : (sl.layout || (sl.t === 'cover' ? 'cover' : sl.t === 'cta' ? 'cta' : 'point')); };
+    var ai = typeof CN !== 'undefined' && CN.ai && CN.ai.length, it = null;
+    if (!ai && typeof cardnewsPick === 'function') { try { it = cardnewsPick(); } catch (e) { it = null; } }
+    var cm = M(S[0]), pts = [], cta = '', src = '';
+    S.slice(1).forEach(function (sl) {
+      var L = LY(sl);
+      if (L === 'cover' || L === 'cta') { if (sl.cta) cta = '' + sl.cta; return; }
+      var m = M(sl), k = polStrip(m.t).replace(/\n/g, ' '), d = polStrip(m.s).replace(/\n/g, ' ');
+      if (k || d) pts.push({ k: k, d: d });
+    });
+    if (it && it.cta) cta = '' + it.cta;
+    try { if (typeof cnSrcOf === 'function') src = '' + (cnSrcOf() || ''); } catch (e) {}
+    if (!src && it && it.src) src = '' + it.src;
+    var kicker = it ? polStrip(it.kicker) : polStrip(cm.k).replace(/^[^\s가-힣A-Za-z0-9]+\s*/, '');
+    var hook = polStrip(it ? it.hook : cm.t).split('\n').map(polStrip).filter(Boolean);
+    if (hook.length === 1) hook = polHook(hook[0]);
+    if (!hook.length || !pts.length) return null;
+    return { pol: 1, kicker: kicker || '오늘의 소식', ic: it && it.ic ? it.ic : '', hook: hook, pts: pts, cta: polStrip(cta), src: polStrip(src), over: polOver(kicker, pts), tag: '' };
+  }
+  /* 대표가 올린 소식 하나 → 오늘의 한 장 (제목 · 내용 문장 · 출처 그대로) */
+  function polFromExtra(i) {
+    var ex = []; try { ex = typeof bizNewsExtra === 'function' ? bizNewsExtra() : []; } catch (e) { ex = []; }
+    var it = ex[i | 0]; if (!it || !it.title) return null;
+    var desc = '' + (it.desc || ''), m = desc.match(/출처:\s*([^·\n]+)/), body = polStrip(desc.replace(/출처:[^\n]*/g, ''));
+    var pts = sents(body).map(polStrip).filter(function (t) { return t.length >= 4; }).slice(0, 5).map(function (t) { return { k: '', d: t }; });
+    var src = m ? polStrip(m[1]) : (it.url ? ('' + it.url).replace(/^https?:\/\//, '').split('/')[0] : '');
+    var kicker = '정책 소식'; try { if (typeof bizNewsCatName === 'function' && bizNewsCatName(it.cat)) kicker = bizNewsCatName(it.cat); } catch (e) {}
+    if (!pts.length) pts = [{ k: '', d: polStrip(it.title) }];
+    return { pol: 1, kicker: kicker, ic: '📰', hook: polHook(it.title), pts: pts, cta: '', src: src, over: polOver(it.title, pts), tag: polStrip(it.tag || ''), when: polStrip(it.date || '') };
+  }
+  /* 짧게/길게에 맞춰 한 벌 — 짧게: 핵심 3개(설명 한 문장) · 길게: 5개까지 + 한눈에 보기 + 이렇게 해 보세요 */
+  function polD(B) {
+    var lg = LONG.mode === 'long', D = {}, k;
+    for (k in B) if (B.hasOwnProperty(k)) D[k] = B[k];
+    D.long = lg; D.date = polDate();
+    D.pts = (B.pts || []).slice(0, lg ? 5 : 3).map(function (p) { return { k: p.k, d: lg ? p.d : (p.k ? cutW(sents(p.d)[0] || p.d, 46) : cutW(p.d, 60)) }; });
+    if (!lg) { D.over = null; D.cta = ''; }
+    return D;
+  }
+  function polScene(D) {
+    var t = (D.kicker || '') + ' ' + (D.hook || []).join(' ');
+    if (/연금|노후|IRP|퇴직/.test(t)) return '저녁 식탁에서 연금 안내 우편물을 펼쳐 보며 생각에 잠긴 한국인 60대 부부';
+    if (/건강보험|건보|병원비|실손|의료/.test(t)) return '병원 수납 창구 앞에서 영수증을 들고 잠시 멈춰 선 한국인 50대 여성';
+    if (/다자녀|출산|양육|아이|자녀/.test(t)) return '거실 바닥에서 아이들과 서류를 펼쳐 보는 한국인 30대 부부';
+    if (/장려금|기초|생계|복지|중위소득/.test(t)) return '늦은 밤 식탁에서 가계부를 정리하며 계산기를 두드리는 한국인 40대 엄마';
+    if (/정책자금|노란우산|사장|소상공인|법인|사업/.test(t)) return '가게 문을 닫은 뒤 계산대에서 장부를 보며 생각에 잠긴 한국인 50대 사장님';
+    if (/예금|ISA|숨은|계좌|금리|대출|카드|저축/.test(t)) return '창가 테이블에서 휴대폰 은행 앱과 통장을 번갈아 보는 한국인 40대';
+    return '창가 식탁에서 휴대폰 뉴스를 보며 생각에 잠긴 한국인 40대 부부';
+  }
+  function polPaint(x, dry, D) {
+    var W = LW - LP * 2, X = LP, y = 0, i, k;
+    /* ① 표지 — 오늘의 한 장 머리띠(이름 · 날짜) + 그림 화면 가득 + 큰 물음(둘째 줄은 노란색) */
+    var g = longImg('hero'), CH = g ? Math.round(LW * 5 / 4) : 960, HL = D.hook, fs = 112, lines;
+    for (;;) {
+      x.font = '900 ' + fs + 'px' + LF; lines = [];
+      for (i = 0; i < HL.length; i++) { var w2 = wrapL(x, HL[i], W); for (k = 0; k < w2.length; k++) lines.push({ t: w2[k], hi: HL.length > 1 ? i > 0 : k > 0 }); }
+      if (lines.length <= Math.max(2, HL.length) || fs <= 68) break;
+      fs -= 4;
+    }
+    var lh = Math.round(fs * 1.18), subY = CH - 96 - 42, top0 = subY - 44 - lh * lines.length;
+    if (!dry) {
+      var bg = x.createLinearGradient(0, 0, LW, CH); bg.addColorStop(0, '#0B2447'); bg.addColorStop(1, '#19376D'); x.fillStyle = bg; x.fillRect(0, 0, LW, CH);
+      if (g) {
+        var iw = g.width, ih = g.height, r = LW / CH, sw, sh, sx, sy;
+        if (iw / ih > r) { sh = ih; sw = ih * r; sx = (iw - sw) / 2; sy = 0; } else { sw = iw; sh = iw / r; sx = 0; sy = (ih - sh) / 3; }
+        x.drawImage(g, sx, sy, sw, sh, 0, 0, LW, CH);
+        var gr = x.createLinearGradient(0, CH * 0.3, 0, CH); gr.addColorStop(0, 'rgba(11,27,58,0)'); gr.addColorStop(0.55, 'rgba(11,27,58,.84)'); gr.addColorStop(1, 'rgba(11,27,58,.97)');
+        x.fillStyle = gr; x.fillRect(0, 0, LW, CH);
+        var gt = x.createLinearGradient(0, 0, 0, 260); gt.addColorStop(0, 'rgba(0,0,0,.5)'); gt.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gt; x.fillRect(0, 0, LW, 260);
+      } else {
+        x.save(); x.globalAlpha = 0.07; x.fillStyle = '#FFFFFF';
+        x.beginPath(); x.arc(LW - 120, 260, 300, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.arc(LW - 40, 560, 170, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.arc(140, CH - 40, 220, 0, Math.PI * 2); x.fill();
+        x.restore();
+      }
+      /* 머리띠 — 신문 이름처럼 */
+      x.textBaseline = 'top'; x.font = '900 44px' + LF; x.fillStyle = '#FFFFFF'; x.fillText('오늘의 한 장', X, 64);
+      x.font = '600 30px' + LF; x.fillStyle = '#D5DEEE'; x.textAlign = 'right'; x.fillText(D.date || polDate(), X + W, 74); x.textAlign = 'left';
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(X, 132, W, 3); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(X, 140, W, 1);
+      var chip = (D.ic ? D.ic + ' ' : '') + D.kicker; x.font = '800 30px' + LF; var cw = x.measureText(chip).width + 48;
+      rr(x, X, 172, cw, 60, 30, '#FFD43B'); x.fillStyle = LC.navy; x.textBaseline = 'middle'; x.fillText(chip, X + 24, 172 + 31);
+      if (D.tag || D.when) {
+        var tg = [D.tag, D.when].filter(Boolean).join(' · '); x.font = '700 28px' + LF; var tw2 = x.measureText(tg).width + 40;
+        x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + cw + 16 + 30, 172); x.arcTo(X + cw + 16 + tw2, 172, X + cw + 16 + tw2, 232, 30); x.arcTo(X + cw + 16 + tw2, 232, X + cw + 16, 232, 30); x.arcTo(X + cw + 16, 232, X + cw + 16, 172, 30); x.arcTo(X + cw + 16, 172, X + cw + 16 + tw2, 172, 30); x.closePath(); x.stroke();
+        x.fillStyle = '#FFFFFF'; x.fillText(tg, X + cw + 36, 172 + 31);
+      }
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 4; x.textBaseline = 'top'; x.font = '900 ' + fs + 'px' + LF;
+      for (i = 0; i < lines.length; i++) { x.fillStyle = lines[i].hi ? '#FFD43B' : '#FFFFFF'; x.fillText(lines[i].t, X, top0 + i * lh); }
+      x.restore();
+      x.font = '700 40px' + LF; x.fillStyle = '#D5DEEE'; x.textBaseline = 'top';
+      x.fillText(D.long ? '꼭 알아 둘 ' + D.pts.length + '가지, 끝까지 보세요 👇' : '1분이면 다 봐요 👇', X, subY);
+    }
+    y = CH + 96;
+    /* ② 꼭 알아 둘 N가지 — 번호 카드 */
+    if (!dry) { x.fillStyle = LC.blue; x.font = '800 32px' + LF; x.textBaseline = 'top'; x.fillText('POINT', X, y); }
+    y += 50;
+    hlLine(x, dry, '꼭 알아 둘 **' + D.pts.length + '가지**', X, y, '900 64px', LC.ink, LC.blue);
+    y += 64 + 44;
+    var NW = 128, TW = W - 56 * 2 - NW;
+    for (i = 0; i < D.pts.length; i++) {
+      var P2 = D.pts[i], kh = P2.k ? txt(x, true, P2.k, 0, 0, TW, '900 46px', LC.ink, 62) : 0, dfont = P2.k ? '600 36px' : '700 40px', dlh = P2.k ? 54 : 58;
+      var dh = P2.d ? txt(x, true, P2.d, 0, 0, TW, dfont, LC.body, dlh) : 0, ch2 = Math.max(160, 52 + kh + (kh && dh ? 14 : 0) + dh + 52), cy2 = y;
+      if (!dry) {
+        rr(x, X, cy2, W, ch2, 36, i % 2 ? '#F7F9FC' : '#EEF4FF');
+        x.font = '900 68px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText((i < 9 ? '0' : '') + (i + 1), X + 48, cy2 + 46);
+        x.fillStyle = 'rgba(27,100,218,.18)'; x.fillRect(X + 48 + NW - 24, cy2 + 48, 3, ch2 - 96);
+        var ty = cy2 + 52;
+        if (P2.k) ty += txt(x, false, P2.k, X + 56 + NW, ty, TW, '900 46px', LC.ink, 62) + (dh ? 14 : 0);
+        if (P2.d) txt(x, false, P2.d, X + 56 + NW, ty, TW, dfont, P2.k ? LC.body : LC.ink, dlh);
+      }
+      y += ch2 + 22;
+    }
+    y += 70;
+    /* ③ 📖 길게 — 한눈에 보기(정책 표) · 이렇게 해 보세요 */
+    if (D.long && D.over && D.over.lines.length) {
+      var oh = 56 + 44 + 40 + 28, ok;
+      for (ok = 0; ok < D.over.lines.length; ok++) oh += txt(x, true, D.over.lines[ok], 0, 0, W - 148, '600 36px', LC.body, 54) + 22;
+      oh += 34; var oy = y;
+      if (!dry) {
+        rr(x, X, oy, W, oh, 36, '#E5E8EB'); rr(x, X + 3, oy + 3, W - 6, oh - 6, 34, '#FFFFFF');
+        var o2 = oy + 56; x.font = '800 32px' + LF; x.fillStyle = LC.blue; x.textBaseline = 'top'; x.fillText('📌 한눈에 보기', X + 56, o2);
+        o2 += 44; x.font = '600 28px' + LF; x.fillStyle = LC.sub; x.fillText(cutW(D.over.title, 34), X + 56, o2);
+        o2 += 40 + 28;
+        for (ok = 0; ok < D.over.lines.length; ok++) {
+          x.beginPath(); x.arc(X + 70, o2 + 26, 7, 0, Math.PI * 2); x.fillStyle = LC.blue; x.fill();
+          o2 += txt(x, false, D.over.lines[ok], X + 92, o2, W - 148, '600 36px', LC.body, 54) + 22;
+        }
+      }
+      y += oh + 56;
+    }
+    if (D.long && D.cta) {
+      var th2 = txt(x, true, D.cta, 0, 0, W - 112, '800 44px', LC.ink, 62), tbh = 52 + 46 + th2 + 52, tby = y;
+      if (!dry) {
+        rr(x, X, tby, W, tbh, 36, LC.amberBg);
+        x.font = '800 32px' + LF; x.fillStyle = LC.amber; x.textBaseline = 'top'; x.fillText('💡 이렇게 해 보세요', X + 56, tby + 52);
+        txt(x, false, D.cta, X + 56, tby + 52 + 46, W - 112, '800 44px', LC.ink, 62);
+      }
+      y += tbh + 88;
+    }
+    /* ④ 내 경우엔? → 연락 상자 */
+    if (!dry) { x.fillStyle = '#E03131'; x.font = '800 36px' + LF; x.textBaseline = 'top'; x.fillText('알고만 있어도 달라져요', X, y); }
+    y += 36 + 24;
+    hlLine(x, dry, '내 경우엔 **어떻게 될까요?**', X, y, '900 68px', LC.ink, LC.blue);
+    y += 68 + 52;
+    y = paintCta(x, dry, y);
+    y += txt(x, dry, '출처 · ' + (D.src || '공공기관 발표') + ' · 제도·금액은 바뀔 수 있어요. 신청 조건은 기관에서 꼭 확인하세요.', X, y, W, '500 28px', LC.sub, 42) + 64;
+    return paintMe(x, dry, y);
+  }
+  /* ── 여는 단추 — 각자 자리에 ──
+     ⓐ 정책·상품 뉴스 맨 위(오늘의 카드뉴스 위) 「📜 오늘의 한 장」 → 지금 떠 있는 주제로
+     ⓑ 직접 올린 소식마다 카드뉴스 단추 옆 「📜 한 장」 → 그 소식으로 */
+  window.inwPolOpen = function () {
+    var D = polFromCN(); if (!D) { toastS('오늘의 소식을 못 찾았어요 — 새로고침해 주세요.'); return; }
+    openP({ id: 'pol:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
   };
+  window.inwPolExtra = function (i) {
+    var D = polFromExtra(i); if (!D) { toastS('그 소식을 찾지 못했어요.'); return; }
+    openP({ id: 'pol:x:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
+  };
+  function polBtnHtml() {
+    return '<div id="inwPolBtn"><div class="t"><b>📜 오늘의 한 장</b><span>이 소식을 고객에게 보낼 <b>길게 한 장 이미지</b>로 — ⚡ 짧게 · 📖 길게 두 가지, 맨 아래 내 사진·이름</span></div>' +
+      '<button type="button" onclick="inwPolOpen()">📜 오늘의 한 장 만들기</button></div>';
+  }
+  (function () {
+    if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
+      try {
+        var st = document.createElement('style'); st.id = 'inwPolCss';
+        st.textContent = '#inwPolBtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0B2447,#1B64DA);color:#fff;line-height:1.5}' +
+          '#inwPolBtn .t{flex:1;min-width:220px;font-size:14px}#inwPolBtn .t b{font-size:16px}#inwPolBtn .t span{display:block;color:#D5DEEE;margin-top:2px}#inwPolBtn .t span b{font-size:14px;color:#fff}' +
+          '#inwPolBtn button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px;cursor:pointer;background:#FFD43B;color:#0B2447}' +
+          '.inw-pol-one{min-height:36px}';
+        if (document.head && document.head.appendChild) document.head.appendChild(st);
+      } catch (e) {}
+    }
+    if (typeof window.renderTodayCard === 'function') {
+      var _rt2 = window.renderTodayCard;
+      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { return polBtnHtml() + h; } catch (e) { return h; } };
+    }
+    if (typeof window.nlCardBtn === 'function') {
+      var _nb = window.nlCardBtn;
+      window.nlCardBtn = function (fn, i) {
+        var h = _nb.apply(this, arguments);
+        return fn === 'bizNewsToCard' ? h + '<button type="button" class="btn btn-ghost inw-pol-one" onclick="inwPolExtra(' + (i | 0) + ')">📜 한 장</button>' : h;
+      };
+    }
+  })();
 
   /* 점검용 */
-  window._inw = { NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
