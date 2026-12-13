@@ -921,9 +921,9 @@
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
       try {
         var st = document.createElement('style'); st.id = 'inwPolCss';
-        st.textContent = '#inwPolBtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0B2447,#1B64DA);color:#fff;line-height:1.5}' +
-          '#inwPolBtn .t{flex:1;min-width:220px;font-size:14px}#inwPolBtn .t b{font-size:16px}#inwPolBtn .t span{display:block;color:#D5DEEE;margin-top:2px}#inwPolBtn .t span b{font-size:14px;color:#fff}' +
-          '#inwPolBtn button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px;cursor:pointer;background:#FFD43B;color:#0B2447}' +
+        st.textContent = '#inwPolBtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0B2447,#1B64DA);color:var(--t-on,#E7EAF0);line-height:1.5}' +
+          '#inwPolBtn .t{flex:1;min-width:220px;font-size:14px}#inwPolBtn .t b{font-size:16px}#inwPolBtn .t span{display:block;color:var(--t-on-3,#D5DEEE);margin-top:2px}#inwPolBtn .t span b{font-size:14px;color:inherit}' +
+          '#inwPolBtn button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px;cursor:pointer;background:#FFD43B;color:var(--t-ink,#191F28)}' +
           '.inw-pol-one{min-height:36px}';
         if (document.head && document.head.appendChild) document.head.appendChild(st);
       } catch (e) {}
