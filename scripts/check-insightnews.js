@@ -227,6 +227,45 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/longCanvas\(P\._pol \? polD\(P\._pol\) : longPlan\(P\)\)/.test(SRC) && /var paint = D && D\.pol \? polPaint : longPaint/.test(SRC), '같은 창 · 같은 저장/공유 — 그림만 정책판(polPaint)으로');
   }
 
+  head('⑥++++++++ 📦 상품 뉴스도 한 곳에서 + 💬 「궁금해요」 답장 대본 (판 X868)');
+  {
+    const I = win._inw;
+    const bt = I.polBtnHtml();
+    is(/inwPolOpen\(\)/.test(bt) && /inwProdPick\(\)/.test(bt) && bt.indexOf('<div id="inwPolBtn"') === 0, '정책·상품 뉴스 맨 위 한 칸에 📜 정책 뉴스로 · 📦 상품 뉴스로 둘 다');
+    const NJ = fs.readFileSync(path.join(ROOT, 'app/insight/news.js'), 'utf8');
+    const w2 = {}; vm.runInNewContext(NJ, { window: w2 });
+    const PL = (w2.INW_PRODUCTS || {}).list || [];
+    is(PL.length >= 50 && PL.some(p => p.isNew), 'insight/news.js — 상품전략기 상품 ' + PL.length + '개(이번 달 ' + PL.filter(p => p.isNew).length + '개)');
+    const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'scripts/make-insight-news.js'), '--check'], { encoding: 'utf8' });
+    is(r.status === 0, 'news.js 가 지금 상품전략기(app/insight/index.html)와 같다 — 갈아 끼우면 node scripts/make-insight-news.js');
+    is(NJ.length < 400 * 1024, 'news.js 는 가볍다(' + Math.round(NJ.length / 1024) + 'KB · 상품전략기 5MB 를 싣지 않음)');
+    is(!/소식지|"premium"|"sicheck"|시책|수수료|보험료\s*\d/.test(PL.map(p => JSON.stringify(p.numbers)).join('')), '숫자 줄에 소식지·시책·수수료·보험료가 없다');
+    const tp = I.toP(PL[0]);
+    is(!('co' in tp) && !('nm' in tp) && tp.title === PL[0].title && Array.isArray(tp.not), '한 장으로 넘길 땐 회사·상품 이름을 뗀다(상품전략기 newsP 와 같은 칸)');
+    I.PICK.D = w2.INW_PRODUCTS; I.PICK.only = true; I.PICK.cat = ''; I.PICK.q = '';
+    const all = I.pickList().length; I.PICK.q = '간병'; const cg = I.pickList();
+    is(all === PL.filter(p => p.isNew).length && cg.length > 0 && cg.length < all, '고르기 — 이번 달 새 상품만 · 찾기(「간병」 ' + cg.length + '개)');
+    I.PICK.q = ''; I.PICK.only = false;
+    is(I.pickList().length === PL.length, '「이번 달 새 상품만」 을 끄면 전체');
+    is(/window\.inwProdGo = function[\s\S]{0,300}openP\(toP\(p\)\)/.test(SRC) && /s\.src = 'insight\/news\.js\?v='/.test(SRC), '고른 상품 → 같은 한 장 창(openP) · 목록은 누를 때만 싣는다');
+    const ks = Object.keys(I.HOOK);
+    is(ks.every(k => I.REPLY[k] && I.REPLY[k].length === 2), '답장 대본 — 갈래 ' + ks.length + '개 모두(한 장 물음 갈래와 같음)');
+    let digit = 0, ask = 0;
+    ks.concat(['pol']).forEach(k => {
+      const P = k === 'pol' ? { _pol: { kicker: '국민연금' }, title: 't' } : { kind: k, cat: 'c', title: 't' };
+      const R = I.replyOf(P);
+      const txt = R.steps.concat(R.obj).map(s => s[1]).join('\n');
+      if (/\d/.test(txt.replace(/[①-④]/g, ''))) digit++;
+      if (R.steps.length === 4 && R.obj.length === 3 && /\?/.test(R.steps[0][1]) && /본인인증/.test(R.steps[1][1])) ask++;
+    });
+    is(digit === 0, '대본에 숫자를 넣지 않는다(고객은 한 장의 숫자를 이미 봤다)');
+    is(ask === ks.length + 1, '순서 넷(첫 답장은 질문으로 · 둘째는 본인인증) + 거절 셋 — 상품·정책 모두');
+    const h = I.replyHtml({ kind: 'cancer', cat: '암·치료비', title: 't' });
+    is((h.match(/inwRpCopy\(/g) || []).length === 7 && /<details class="rp"/.test(h) && /「궁금해요」 답장 오면 이렇게/.test(h), '한 장 창 아래 접는 칸 · 줄마다 📋 복사(7)');
+    is(/replyHtml\(P\) \+/.test(SRC) && /inwProdPick\(\)">📦 다른 상품 고르기/.test(SRC), '한 장 창에 답장 대본 · 상품이면 「📦 다른 상품 고르기」');
+    is(/지금 괜찮아요/.test(I.replyOf({ kind: 'care' }).steps[1][1]) && /결정은 천천히/.test(I.replyOf({ kind: 'care' }).obj[1][1]), '다정하게 — 「지금 괜찮아요」 한 마디 · 결정은 천천히');
+  }
+
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');

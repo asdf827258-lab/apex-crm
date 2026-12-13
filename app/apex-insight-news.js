@@ -646,6 +646,18 @@
       '#inwLong .tip{font-size:14px;color:#4E5968;margin:6px 0 0}',
       '#inwLong .pic{background:#F7F8FA;border-radius:14px;padding:10px;margin-bottom:10px}#inwLong .pic .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#inwLong .pic .row button{flex:1;min-width:96px}',
       '#inwLong .pic .bz{color:#1B64DA;font-weight:700}#inwLong button[disabled]{opacity:.5}',
+      '#inwLong .rp{margin:12px 0 0;border:1.5px solid #B9D1F5;border-radius:14px;background:#F5F9FF;overflow:hidden}#inwLong .rp summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 12px;font-weight:900;font-size:16px;color:#1B64DA;cursor:pointer}#inwLong .rp summary span{font-weight:600;font-size:14px;color:#4E5968}',
+      '#inwLong .rh{font-size:14px;color:#4E5968;padding:0 12px 8px}#inwLong .rs{font-weight:900;font-size:15px;padding:10px 12px 4px;color:#191F28;border-top:1px solid #DCE7F7;margin-top:4px}',
+      '#inwLong .rr{background:#fff;margin:0 10px 8px;border-radius:12px;padding:10px 12px;border:1px solid #E5E8EB}#inwLong .rl{font-size:14px;font-weight:800;color:#1B64DA;margin-bottom:4px}#inwLong .rt{font-size:15px;color:#191F28;margin-bottom:8px}#inwLong .rr button{width:100%}',
+      '#inwPick{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99991;background:rgba(15,23,42,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}',
+      '#inwPick .box{background:#fff;max-width:560px;width:100%;margin:16px;border-radius:20px;padding:16px;box-sizing:border-box;font-size:15px;line-height:1.5;color:#191F28}',
+      '#inwPick .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#inwPick .hd b{flex:1;font-size:17px}#inwPick .sub{font-size:14px;color:#4E5968;margin-bottom:10px}',
+      '#inwPick button{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:800;cursor:pointer;background:#F2F4F6;color:#191F28;font-size:15px}',
+      '#inwPick input.q{width:100%;min-height:44px;border:1.5px solid #B9D1F5;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box;margin-bottom:8px}',
+      '#inwPick .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#inwPick .chips button{font-size:14px;padding:0 12px}#inwPick .chips button.on{background:#1B64DA;color:#fff}',
+      '#inwPick .ls{display:flex;flex-direction:column;gap:6px}#inwPick .it{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid #E5E8EB;padding:10px 12px;min-height:56px}',
+      '#inwPick .it .ic{font-size:22px}#inwPick .it .tx{flex:1;min-width:0}#inwPick .it b{display:block;font-size:15px;line-height:1.4}#inwPick .it small{display:block;font-size:13px;color:#4E5968;font-weight:600}#inwPick .it em{font-style:normal;color:#E03131;font-weight:900}#inwPick .it .go{color:#1B64DA;font-size:14px;white-space:nowrap}',
+      '#inwPick .em{padding:16px;text-align:center;color:#4E5968}',
       '#inwLong .len{display:flex;gap:4px;background:#F2F4F6;border-radius:14px;padding:4px;margin-bottom:10px}#inwLong .len button{flex:1;background:transparent;color:#4E5968}#inwLong .len button.on{background:#fff;color:#1B64DA;box-shadow:0 1px 4px rgba(0,0,0,.12)}'
     ].join('');
     document.head.appendChild(s);
@@ -665,7 +677,8 @@
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
-      (P._pol ? '' : '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button></div>') +
+      replyHtml(P) +
+      (P._pol ? '' : '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button><button class="g" onclick="inwProdPick()">📦 다른 상품 고르기</button></div>') +
       '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
@@ -913,9 +926,140 @@
     var D = polFromExtra(i); if (!D) { toastS('그 소식을 찾지 못했어요.'); return; }
     openP({ id: 'pol:x:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
   };
+
+  /* ══ 💬 「궁금해요」 답장 오면 이렇게 (판 X868) ══
+     사장님 말씀 2026-12-13 「궁금해요 답장대본부터 같이하자」
+     한 장 맨 아래 「「궁금해요」 한 마디만 보내 주세요」 를 보고 고객이 답하면 — 그다음 말을 순서대로.
+     ★ 숫자를 넣지 않는다(고객은 한 장의 숫자를 이미 봤다) · 다정하게, 질문을 섞어서 · 결정은 천천히.
+     ★ 갈래마다 「무엇이 궁금한지」 한 마디만 다르고, 순서(첫 답장 → 본인인증 → 빈 곳 한 가지 → 3일 뒤)는 같다. */
+  var REPLY = {
+    cancer: ['암 진단비가 한 번 나오고 끝나는지, 치료비까지 받을 수 있는지', '진단비만 있는지, 치료비도 들어 있는지'],
+    care: ['입원하거나 돌봄이 필요할 때 간병비가 나오는지', '간병 보장이 들어 있는지, 어떤 경우에 나오는지'],
+    brainheart: ['뇌·심장 쪽은 진단비가 어디까지 나오는지', '뇌·심장 보장이 좁게 들어 있는지, 넓게 들어 있는지'],
+    simple: ['아픈 적이 있어도 가입할 수 있는지', '지금 건강 상태로 볼 수 있는 보장이 무엇인지'],
+    health: ['큰 병이나 수술 때 지금 보험으로 충분한지', '수술·입원 보장이 어떻게 들어 있는지'],
+    life: ['내가 없을 때 가족에게 무엇이 남는지', '사망보장이 어떻게, 언제까지 들어 있는지'],
+    annuity: ['은퇴 뒤에 매달 얼마가 들어오는지', '지금 준비된 연금이 어느 정도인지'],
+    dollar: ['원화로만 모아도 괜찮은지', '달러로 나눠 둘 만한 돈이 있는지'],
+    driver: ['사고 났을 때 벌금·합의금까지 되는지', '운전자 보장이 지금 기준에 맞게 들어 있는지'],
+    kids: ['아이가 아플 때 지금 보험으로 되는지', '아이 보험에 빠진 곳이 없는지'],
+    etc: ['지금 내 보험이 정말 충분한지', '빠진 곳이나 겹치는 곳이 없는지']
+  };
+  function replyOf(P) {
+    var pol = !!(P && P._pol), r, topic;
+    if (pol) { r = ['이 제도가 내 경우엔 어떻게 되는지', '어떤 조건에 해당되시는지']; topic = polStrip(P._pol.kicker || P.title || '') || '이번'; }
+    else { r = REPLY[hookOf(P || {}).k] || REPLY.etc; topic = polStrip((P && P.cat) || '') || '보장'; }
+    return {
+      k: pol ? 'pol' : hookOf(P || {}).k,
+      steps: [
+        ['① 첫 답장', '궁금해해 주셔서 고마워요 😊\n' + r[0] + ' — 이걸 제일 많이들 물어보세요.\n고객님은 어떻게 되어 있는지, 같이 한번 볼까요?'],
+        ['② 「네」 하면 — 본인인증 안내', '본인인증 한 번만 해 주시면, 지금 가입하신 보험을 제가 한눈에 정리해 드릴 수 있어요.\n그걸 보고 ' + r[1] + ' 바로 알려 드릴게요.\n편하실 때 「지금 괜찮아요」 한 마디만 주세요 🙂'],
+        ['③ 정리해 보고 나서 — 빈 곳 한 가지만', '정리해 보니, 고객님은 [빈 곳 한 가지] 쪽이 비어 있어요.\n이 한 가지만 짧게 설명드려도 될까요?\n통화가 편하세요, 만나서가 편하세요?'],
+        ['④ 3일 지나도 답이 없으면', '지난번 보내 드린 「' + topic + '」 소식, 혹시 보셨어요? 😊\n궁금한 게 하나라도 있으면 편하게 물어보세요. 기다릴게요!']
+      ],
+      obj: [
+        ['보험은 이미 많아요', '많이 준비해 두셨네요 👍\n그런데 많아도 정작 필요한 칸이 비어 있거나, 같은 게 겹쳐 있을 때가 있어요.\n겹치는 건 없는지만 같이 볼까요?'],
+        ['개인정보가 좀…', '그럼요, 조심하시는 게 맞아요.\n본인인증은 고객님 휴대폰에서 직접 하시는 거예요. 저는 정리만 해 드리고, 결정은 천천히 하셔도 돼요.\n그래도 불편하시면 궁금하신 것만 말로 물어보셔도 다 알려 드릴게요. 어느 쪽이 편하세요?'],
+        ['지금은 바빠요', '그럼요! 바쁘실 땐 나중에 보셔도 돼요 🙂\n편하실 때 「지금 괜찮아요」 한 마디만 주시면, 그때 짧게 알려 드릴게요.']
+      ]
+    };
+  }
+  function replyHtml(P) {
+    var R = replyOf(P); LONG.rp = [];
+    var row = function (lb, t) {
+      LONG.rp.push(t);
+      return '<div class="rr"><div class="rl">' + E(lb) + '</div><div class="rt">' + E(t).replace(/\n/g, '<br>') + '</div>' +
+        '<button class="g" onclick="inwRpCopy(' + (LONG.rp.length - 1) + ')">📋 복사</button></div>';
+    };
+    return '<details class="rp"' + (LONG.rpOpen ? ' open' : '') + ' ontoggle="inwRpT(this.open)"><summary>💬 「궁금해요」 답장 오면 이렇게 <span>— 눌러서 복사해 보내세요</span></summary>' +
+      '<div class="rh">한 장 맨 아래 「「궁금해요」 한 마디만 보내 주세요」 를 보고 답이 오면, 이 순서대로 보내세요. <b>고객님</b> 자리에 이름을 넣으면 더 좋아요.</div>' +
+      R.steps.map(function (s) { return row(s[0], s[1]); }).join('') +
+      '<div class="rs">이런 말이 오면</div>' + R.obj.map(function (s) { return row('「' + s[0] + '」', s[1]); }).join('') + '</details>';
+  }
+  window.inwRpT = function (o) { LONG.rpOpen = !!o; };
+  window.inwRpCopy = function (k) { var t = (LONG.rp || [])[k]; if (t) copyT(t); };
+  function copyOld(t) {
+    try { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); document.body.removeChild(a); } catch (e) {}
+  }
+  function copyT(t) {
+    var done = function () { toastS('복사했어요 — 카톡에 붙여넣으세요', 2500); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { copyOld(t); done(); }); return; } } catch (e) {}
+    copyOld(t); done();
+  }
+
+  /* ══ 📦 상품 뉴스 — 정책·상품 뉴스 화면에서 상품전략기 상품도 (판 X868) ══
+     사장님 말씀 2026-12-13 「정책상품뉴스 + 상품전략기 뉴스를 하나로 만들수 있도록 해보자」
+     → 정책·상품 뉴스 맨 위 한 칸에서 「📜 정책 뉴스로」 · 「📦 상품 뉴스로」 둘 다. 상품전략기 「📣 고객뉴스」 도 그대로 같은 창.
+     상품 목록은 insight/news.js(scripts/make-insight-news.js 가 상품전략기 시드에서 뽑은 고객 화면 글) — 누를 때만 싣는다.
+     ★ 회사·상품 이름은 고르는 목록에만 — 한 장으로 넘길 땐 newsP 와 같은 칸만(회사·상품 이름 없음). */
+  var PICK = { D: null, cat: '', q: '', only: true };
+  function prodLoad(cb) {
+    if (window.INW_PRODUCTS) { cb(window.INW_PRODUCTS); return; }
+    var v = (typeof APP_BUILD !== 'undefined' ? ('' + APP_BUILD) : '').replace(/\D/g, '');
+    var s = document.createElement('script'); s.src = 'insight/news.js?v=' + v;
+    s.onload = function () { cb(window.INW_PRODUCTS || null); }; s.onerror = function () { cb(null); };
+    document.head.appendChild(s);
+  }
+  function toP(p) {
+    return { id: p.id, month: p.month, cat: p.cat, title: p.title, one: p.one, get: p.get || [], not: p.not || [], story: p.story || null,
+      trust: p.trust || '', numbers: p.numbers || [], isNew: !!p.isNew, mlabel: p.mlabel || '', kind: p.kind || '' };
+  }
+  function pickList() {
+    var D = PICK.D, q = polStrip(PICK.q);
+    return ((D && D.list) || []).filter(function (p) {
+      if (PICK.only && !p.isNew) return false;
+      if (PICK.cat && p.cat !== PICK.cat) return false;
+      if (q && (p.title + ' ' + p.one + ' ' + p.co + ' ' + p.nm + ' ' + p.cat).indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function pickRows() {
+    var L = pickList();
+    if (!L.length) return '<div class="em">맞는 상품이 없어요. 「이번 달 새 상품만」 을 끄거나 다른 말로 찾아보세요.</div>';
+    return L.map(function (p) {
+      return '<button class="it" onclick="inwProdGo(\'' + E(p.id) + '\')"><span class="ic">' + E(p.ic) + '</span><span class="tx"><b>' + E(p.title) + '</b>' +
+        '<small>' + E(p.cat) + ' · ' + E(p.co) + (p.isNew ? ' · <em>새로</em>' : '') + '</small></span><span class="go">한 장 ›</span></button>';
+    }).join('');
+  }
+  function pickChips() {
+    var D = PICK.D, cnt = {}, order = [];
+    ((D && D.list) || []).forEach(function (p) { if (PICK.only && !p.isNew) return; if (!cnt[p.cat]) { cnt[p.cat] = 0; order.push(p.cat); } cnt[p.cat]++; });
+    return '<button class="' + (PICK.only ? 'on' : '') + '" onclick="inwPickSet(\'only\')">✨ 이번 달 새 상품만</button>' +
+      '<button class="' + (PICK.cat ? '' : 'on') + '" onclick="inwPickSet(\'cat\',\'\')">전체</button>' +
+      order.map(function (c) { return '<button class="' + (PICK.cat === c ? 'on' : '') + '" onclick="inwPickSet(\'cat\',\'' + E(c) + '\')">' + E(c) + ' ' + cnt[c] + '</button>'; }).join('');
+  }
+  function pickShow() {
+    longCss();
+    var el = document.getElementById('inwPick');
+    if (!el) { el = document.createElement('div'); el.id = 'inwPick'; el.onclick = function (e) { if (e.target === el) window.inwPickClose(); }; document.body.appendChild(el); }
+    el.innerHTML = '<div class="box"><div class="hd"><b>📦 어떤 상품으로 한 장을 만들까요?</b><button class="g" onclick="inwPickClose()">닫기</button></div>' +
+      '<div class="sub">상품전략기 ' + E((PICK.D && PICK.D.month) || '') + ' 상품 — 고객 화면 글(약관 근거)로 만들어요. 회사·상품 이름은 한 장에 안 들어가요.</div>' +
+      '<input class="q" type="search" placeholder="찾기 — 암, 간병, 치매, 운전자…" value="' + E(PICK.q) + '" oninput="inwPickQ(this.value)">' +
+      '<div class="chips" id="inwPickC">' + pickChips() + '</div><div class="ls" id="inwPickL">' + pickRows() + '</div></div>';
+  }
+  window.inwProdPick = function () {
+    prodLoad(function (D) {
+      if (!D || !D.list) { toastS('상품 목록을 부르지 못했어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+      PICK.D = D; pickShow();
+    });
+  };
+  window.inwPickSet = function (k, v) {
+    if (k === 'only') { PICK.only = !PICK.only; PICK.cat = ''; } else PICK.cat = v || '';
+    var c = document.getElementById('inwPickC'), l = document.getElementById('inwPickL');
+    if (c) c.innerHTML = pickChips(); if (l) l.innerHTML = pickRows();
+  };
+  window.inwPickQ = function (v) { PICK.q = v || ''; var l = document.getElementById('inwPickL'); if (l) l.innerHTML = pickRows(); };
+  window.inwPickClose = function () { var el = document.getElementById('inwPick'); if (el) el.parentNode.removeChild(el); };
+  window.inwProdGo = function (id) {
+    var L = (PICK.D && PICK.D.list) || [], p = null, i;
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { p = L[i]; break; }
+    if (!p) return;
+    window.inwPickClose(); window.inwLongClose(); openP(toP(p));
+  };
+
   function polBtnHtml() {
-    return '<div id="inwPolBtn"><div class="t"><b>📜 오늘의 한 장</b><span>이 소식을 고객에게 보낼 <b>길게 한 장 이미지</b>로 — ⚡ 짧게 · 📖 길게 두 가지, 맨 아래 내 사진·이름</span></div>' +
-      '<button type="button" onclick="inwPolOpen()">📜 오늘의 한 장 만들기</button></div>';
+    return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div></div>';
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -924,6 +1068,7 @@
         st.textContent = '#inwPolBtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0B2447,#1B64DA);color:var(--t-on,#E7EAF0);line-height:1.5}' +
           '#inwPolBtn .t{flex:1;min-width:220px;font-size:14px}#inwPolBtn .t b{font-size:16px}#inwPolBtn .t span{display:block;color:var(--t-on-3,#D5DEEE);margin-top:2px}#inwPolBtn .t span b{font-size:14px;color:inherit}' +
           '#inwPolBtn button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px;cursor:pointer;background:#FFD43B;color:var(--t-ink,#191F28)}' +
+          '#inwPolBtn .bs{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .bs button{flex:1;min-width:130px}#inwPolBtn button.p{background:#fff}' +
           '.inw-pol-one{min-height:36px}';
         if (document.head && document.head.appendChild) document.head.appendChild(st);
       } catch (e) {}
@@ -942,5 +1087,5 @@
   })();
 
   /* 점검용 */
-  window._inw = { polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
