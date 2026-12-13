@@ -117,10 +117,12 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     stars: document.querySelectorAll('#navHost .nav-star').length,
     items: document.querySelectorAll('#navHost .tab-btn').length,
     empty: !!document.querySelector('#navHost .nav-pin.empty'),
-    find: !!document.getElementById('navFind')
+    find: !!document.getElementById('navFind'),
+    /* 판 X871 — 「70개 이상」 을 못 박았더니 메뉴를 묶어 줄이자 앱은 멀쩡한데 울었습니다. 앱의 메뉴 표에 견줍니다 (8번) */
+    want: (window.TABS || []).filter(g => !g.hide).reduce((n, g) => n + (g.items || []).filter(t => !t.hide && (typeof navItemOf !== 'function' || navItemOf(t.id))).length, 0)
   }));
   ok(r.find, '메뉴 찾기 칸이 있다');
-  ok(r.stars >= 70, '칸마다 별표가 붙는다 (' + r.stars + '개)');
+  ok(r.want >= 20 && r.stars >= r.want, '칸마다 별표가 붙는다 (' + r.stars + '개 · 메뉴 표 ' + r.want + '칸)');
   ok(r.stars === r.items, '별표가 없는 칸은 없다 (' + r.stars + '/' + r.items + ')');
   ok(r.empty, '즐겨찾기가 비면 어떻게 하는지 알려 준다');
 
