@@ -16429,7 +16429,7 @@ var TABS=[
    {id:'biz_staff',icon:'👥',title:'직원관리',cnt:'',ak:'법인·사업자 컨설팅'}
  ]},
  {group:'콘텐츠 제작',items:[
-   /* ✍️ 판 X866 — 콘텐츠 제작 9칸 → 1칸 (사장님 말씀 2026-12-13 「콘텐츠 메뉴도 단순화 진행해」).
+   /* ✍️ 판 X869 — 콘텐츠 제작 9칸 → 1칸 (사장님 말씀 2026-12-13 「콘텐츠 메뉴도 단순화 진행해」).
       여덟은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「콘텐츠 제작」 분류판(HUB_MAP.content)이 갈래 셋으로 세우고,
       열면 맨 위에 형제 띠가 섭니다(csgBand). 메뉴 찾기 · 주소 · 음성으로는 제 이름 그대로 열립니다. */
    {id:'content',icon:'✍️',title:'콘텐츠 제작',cnt:'3',ak:'콘텐츠 제작 한자리 정책 상품 뉴스 인스타 카드 블로그 모아보기 허브'},
@@ -16443,7 +16443,7 @@ var TABS=[
    {id:'simui',icon:'🛡️',title:'외부글 심의필터',cnt:'',ak:'콘텐츠·마케팅',hide:true}
  ]},
  {group:'광고·유입',items:[
-   /* 📣 판 X867 — 광고·유입 8칸 → 1칸 (사장님 말씀 2026-12-13 「광고 유입 메뉴도 단순화 진행해」).
+   /* 📣 판 X870 — 광고·유입 8칸 → 1칸 (사장님 말씀 2026-12-13 「광고 유입 메뉴도 단순화 진행해」).
       여덟은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「광고 · 유입」 분류판(HUB_MAP.mkt_hub)이 갈래 셋으로 세우고,
       열면 맨 위에 형제 띠가 섭니다(csgBand). 메뉴 찾기 · 주소 · 음성으로는 제 이름 그대로 열립니다. */
    {id:'mkt_hub',tk:'콘텐츠·마케팅',icon:'📣',title:'광고 · 유입',cnt:'3',ak:'광고 유입 마케팅 메타 광고 네이버 광고 대량등록 리드 랜딩페이지 상담 신청 키워드 검색량 조합기 디지털 명함 스레드 반자동 발행 소상공인 답글'},
@@ -17024,7 +17024,7 @@ function tbGo(id){
      등급에 막힌 화면만 안 섭니다(눌러도 안 열리기 때문입니다).
    ★ 이 화면은 <b>서버를 안 부릅니다</b> (7번) — 손에 있는 표만 봅니다.    */
 var HUB_MAP={
- content:{band:1,   /* ✍️ 판 X866 — 묶인 여덟 화면 맨 위에 형제 띠 */
+ content:{band:1,   /* ✍️ 판 X869 — 묶인 여덟 화면 맨 위에 형제 띠 */
   tag:'콘텐츠', icon:'✍️', title:'콘텐츠 제작',
   say:'<b>세 갈래</b>로 묶었습니다 — 눌러서 바로 들어갑니다.',
   g:[
@@ -17052,7 +17052,7 @@ var HUB_MAP={
  cs_calc:{band:1,tag:'상담 도구',icon:'🧮',title:'계산기',
   say:'숫자로 보여 주는 자리 <b>둘</b> — 눌러서 바로 엽니다.',
   g:[{t:'계산기',s:'재무설계 · 현장 계산',it:[{id:'finance',d:'연금 · 노후 · 저축 · 상속 재무설계 계산기'},{id:'calc',d:'상담 현장에서 바로 쓰는 계산기 일곱'}]}]},
- /* 📣 판 X867 — 광고·유입의 묶음 하나. 한 줄 설명은 그 화면이 실제로 하는 일을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ /* 📣 판 X870 — 광고·유입의 묶음 하나. 한 줄 설명은 그 화면이 실제로 하는 일을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
  mkt_hub:{band:1,tag:'광고 · 유입',icon:'📣',title:'광고 · 유입',
   say:'<b>세 갈래</b>로 묶었습니다 — 눌러서 바로 들어갑니다.',
   g:[{t:'광고 내기',s:'광고를 만들고 · 상담 신청을 받는 곳',it:[{id:'mkt_meta',d:'페북 · 인스타 광고 카피와 세팅 가이드'},{id:'mkt_landing',d:'상담 신청을 받는 랜딩 카피와 HTML 초안'},{id:'ext_naver',d:'키워드마다 소재를 붙여 대량등록 표를 만들고 · 네이버 검색광고에 붙여 넣어 등록'}]},
@@ -17218,7 +17218,7 @@ function csgCss(){
   st.textContent='.csg-band{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 2px 10px;margin:0 0 4px}'+
     '.csg-band::-webkit-scrollbar{display:none}'+
     '.csg-home,.csg-t{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ink-7);background:var(--bg-card,#fff);color:var(--ink-2);font:inherit;font-size:var(--t5);font-weight:700;cursor:pointer;white-space:nowrap}'+
-    /* 판 X866 — 🏠 묶음 단추를 ink-8 로 칠했더니 판(#F2F4F6)에 묻혔습니다(check-onepal 「판에 묻힌 상자」). 묶음 색(primary-pale)으로 */
+    /* 판 X869 — 🏠 묶음 단추를 ink-8 로 칠했더니 판(#F2F4F6)에 묻혔습니다(check-onepal 「판에 묻힌 상자」). 묶음 색(primary-pale)으로 */
     '.csg-home{background:var(--primary-pale);border-color:transparent;color:var(--primary)}'+
     '.csg-t.on{background:var(--ink-1);border-color:var(--ink-1);color:#fff}'+
     '.csg-sep{flex:none;color:var(--ink-4)}';
@@ -23244,8 +23244,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-13 18:35';
-var APP_BUILD_NOTE='📣 <b>광고·유입 8칸 → 1칸</b>(판 X867 · 사장님 말씀 2026-12-13 「광고 유입 메뉴도 단순화 진행해」) — 메뉴 「광고·유입」 에는 「📣 광고 · 유입」 한 칸만 섭니다. 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 도구가 서고, 연 화면 맨 위 띠로 옆 도구에 바로 갑니다 · 지운 도구는 없고 메뉴 찾기엔 제 이름 그대로 섭니다 · 같이 나가는 ✍️ <b>콘텐츠 제작 9칸 → 1칸</b>(판 X866 · 사장님 말씀 2026-12-13 「콘텐츠 메뉴도 단순화 진행해」) — 메뉴 「콘텐츠 제작」 에는 이제 한 칸만 섭니다. 누르면 갈래 셋(뉴스로 말 걸기 · 글·카드 만들기 · 내보내기 전에)에 여덟 화면이 서고, 연 화면 맨 위에 형제 띠가 있어 옆 화면으로 바로 넘어갑니다. 지운 화면은 없고 메뉴 찾기에는 제 이름 그대로 섭니다 · 정책·상품 뉴스 「전체」 는 주제마다 한 줄로 접혀 폰 18화면 → 7화면(소식은 그대로 · 인쇄엔 다 펴짐) · 먼저 나간 X868 정책·상품 뉴스 한 곳에서 상품 뉴스도 + 「궁금해요」 답장 대본 · X865 제안서 여러 개를 한 번에 · 넣으면 치료 차례대로 · X864 신입 4주 교과서 계빵세 · X862 고객에게 보낼 한 장 짧게·길게 두 판 + 정책·상품 뉴스 「오늘의 한 장」 · X863 상담 도구 15칸 → 7칸 · X861 뇌 · 심장 치료 과정 견본 · X859 · X860 광고 리드 양식 · X834 고객에게 보낼 한 장 · 질문 × 상품 표 · X858 PC·CS 새 뜻 · X857 단계 띠 · X854~X856 찾아보기 · 단계 일괄 변경도 그대로 들어 있습니다';
+var APP_BUILD='2026-12-13 18:45';
+var APP_BUILD_NOTE='📣 <b>광고·유입 8칸 → 1칸</b>(판 X870 · 사장님 말씀 2026-12-13 「광고 유입 메뉴도 단순화 진행해」) — 메뉴 「광고·유입」 에는 「📣 광고 · 유입」 한 칸만 섭니다. 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 도구가 서고, 연 화면 맨 위 띠로 옆 도구에 바로 갑니다 · 지운 도구는 없고 메뉴 찾기엔 제 이름 그대로 섭니다 · 같이 나가는 ✍️ <b>콘텐츠 제작 9칸 → 1칸</b>(판 X869 · 사장님 말씀 2026-12-13 「콘텐츠 메뉴도 단순화 진행해」) — 메뉴 「콘텐츠 제작」 에는 이제 한 칸만 섭니다. 누르면 갈래 셋(뉴스로 말 걸기 · 글·카드 만들기 · 내보내기 전에)에 여덟 화면이 서고, 연 화면 맨 위에 형제 띠가 있어 옆 화면으로 바로 넘어갑니다. 지운 화면은 없고 메뉴 찾기에는 제 이름 그대로 섭니다 · 정책·상품 뉴스 「전체」 는 주제마다 한 줄로 접혀 폰 18화면 → 7화면(소식은 그대로 · 인쇄엔 다 펴짐) · 먼저 나간 X866 발표 덱 계산이 맨 앞 · X867 계산기 팩트파인딩 큰 틀 · X868 정책·상품 뉴스 한 곳에서 상품 뉴스도 + 「궁금해요」 답장 대본 · X865 제안서 여러 개를 한 번에 · 넣으면 치료 차례대로 · X864 신입 4주 교과서 계빵세 · X862 고객에게 보낼 한 장 짧게·길게 두 판 + 정책·상품 뉴스 「오늘의 한 장」 · X863 상담 도구 15칸 → 7칸 · X861 뇌 · 심장 치료 과정 견본 · X859 · X860 광고 리드 양식 · X834 고객에게 보낼 한 장 · 질문 × 상품 표 · X858 PC·CS 새 뜻 · X857 단계 띠 · X854~X856 찾아보기 · 단계 일괄 변경도 그대로 들어 있습니다';
 
 
 
@@ -50489,10 +50489,10 @@ var MAN_MAP=[
      how:'개인 상담과 다른 흐름이라 따로 뒀습니다. 진단 → 자금 → 세금 → 보험 → 퇴직금 순으로 봅니다.'},
     {no:10,ic:'✍️',cat:'콘텐츠 제작',when:'새 고객을 만들 때',
      chips:[['content','✍️','콘텐츠 제작'],['news_live','🌐','고객에게 전할 뉴스'],['biz_news','📰','정책·상품 뉴스'],['blog','📝','블로그'],['threads','🧵','Threads'],['insta','📸','인스타그램'],['video','🎬','유튜브&릴스'],['calendar','🗓️','콘텐츠 캘린더'],['simui','🛡️','외부글 심의필터']],
-     how:'글·영상을 만드는 곳입니다. 메뉴에는 「콘텐츠 제작」 한 칸만 서고, 누르면 갈래 셋(뉴스로 말 걸기 · 글·카드 만들기 · 내보내기 전에)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X866). 발행 전에 반드시 심의필터를 통과시킵니다.'},
+     how:'글·영상을 만드는 곳입니다. 메뉴에는 「콘텐츠 제작」 한 칸만 서고, 누르면 갈래 셋(뉴스로 말 걸기 · 글·카드 만들기 · 내보내기 전에)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X869). 발행 전에 반드시 심의필터를 통과시킵니다.'},
     {no:11,ic:'📣',cat:'광고·유입',when:'새 고객을 만들 때',
      chips:[['mkt_hub','📣','광고 · 유입'],['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
-     how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 메뉴에는 「광고 · 유입」 한 칸만 서고, 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X867).'},
+     how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 메뉴에는 「광고 · 유입」 한 칸만 서고, 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X870).'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
      chips:[['recruit','📩','채용 대기열'],['org','🏢','조직도'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
@@ -85687,7 +85687,7 @@ var CUW_OPEN_KEY='apex_cuw_open_v1';
 function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
-  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X866)도 같이 폅니다 (5번) */
+  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869)도 같이 폅니다 (5번) */
   try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
@@ -93636,7 +93636,7 @@ function renderBizNews(){
         '<div class="ds">'+osEsc(it.desc)+'</div>'+
         (it.url?'<a class="btn btn-ghost" href="'+osEsc(it.url)+'" target="_blank" rel="noopener">출처·자세히 ↗</a>':'')+'</div>';
     }).join('');
-    /* ✍️ 판 X866 — 「전체」 로 보면 주제 스물한 개가 다 펴져 폰 18화면이었습니다. 주제마다 <b>머리 한 줄로 접고</b>
+    /* ✍️ 판 X869 — 「전체」 로 보면 주제 스물한 개가 다 펴져 폰 18화면이었습니다. 주제마다 <b>머리 한 줄로 접고</b>
        누르면 폅니다 · 갈래 칩을 고르면 처음부터 펴 둡니다. 지운 것은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
     var nIt=(tp.items||[]).length;
     return '<details class="rpt-sec bzn-fold"'+(cat==='all'?'':' open')+'><summary class="hd"><span class="n">'+tp.ic+'</span>'+osEsc(tp.title)+
@@ -93662,7 +93662,7 @@ function renderBizNews(){
    '.biz-clientbar .sp{flex:1}',
    '.biz-srv-note{font-size:var(--t6);color:var(--t-sub2);font-weight:700}',
    '.biz-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}',
-   /* ✍️ 판 X866 — 주제 접기. 머리(.hd)는 원래 옷 그대로 · 누르는 줄 44px · 오른쪽에 펴기/접기 */
+   /* ✍️ 판 X869 — 주제 접기. 머리(.hd)는 원래 옷 그대로 · 누르는 줄 44px · 오른쪽에 펴기/접기 */
    'details.bzn-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}',
    'details.bzn-fold>summary::-webkit-details-marker{display:none}',
    'details.bzn-fold:not([open]){padding-bottom:6px}',

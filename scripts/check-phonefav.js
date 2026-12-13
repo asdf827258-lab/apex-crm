@@ -186,7 +186,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const pinGone = !document.querySelector('#navHost .nav-pin');
     navFind('');
     const back = document.querySelectorAll('#navHost .tab-btn').length;
-    /* 판 X866 — 「지우면 다시 다 보인다」 를 80칸으로 못 박았더니, 메뉴를 묶어 줄이자(상담 도구·콘텐츠·광고)
+    /* 판 X869 — 「지우면 다시 다 보인다」 를 80칸으로 못 박았더니, 메뉴를 묶어 줄이자(상담 도구·콘텐츠·광고)
        앱은 멀쩡한데 이 줄만 울었습니다. 앱의 메뉴 표가 세는 칸 수에 견줍니다 (CLAUDE.md 8번). */
     const want = (window.TABS || []).filter(g => !g.hide).reduce((n, g) => n + (g.items || []).filter(t => !t.hide && (typeof navItemOf !== 'function' || navItemOf(t.id))).length, 0);
     return { a, b, none, pinGone, back, want };
