@@ -2832,15 +2832,16 @@
      ★ 표는 시안 PLACE 를 node 로 그대로 옮긴 것(손으로 안 적음) · 이름 · 그림은 메뉴 표(TABS) 한 곳에서.
      ★ 메뉴 표 · ☰ 서랍 · 화면은 안 건드림(서랍은 예전 묶음 그대로) · 표에 없는 화면(새로 생긴 것)은 <b>예전 묶음 이름 그대로</b> 맨 아래에 — 잃는 화면 없음.
      ★ AI 일곱은 판 X530 의 자비스 묶음(aiItems) 그대로. */
+  /* 💬 판 X859 — 상담 도구 묶음 넷(cs_deck · cs_say · cs_ai · cs_calc)은 묶인 도구가 선 갈래 맨 앞에 — 누르면 고르는 판 */
   var PLACE_G = {
     st_ta: ['ref_hidden'],
-    st_ap: ['fact_find', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
+    st_ap: ['fact_find', 'cs_deck', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
     st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
-    st_pc: ['finance', 'compare', 'calc'],
+    st_pc: ['cs_calc', 'finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'cs_gso'],   /* 판 X854 — 보험사 전산은 🔎 찾아보기 한 칸으로(아래 find) */
     st_cm: ['pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
-    talk: ['talkbook', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
+    talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
     study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
     grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
     cust: ['clients', 'crm', 'rjnews', 'home', 'ckboard', 'myperf', 'mytodo', 'mycal'],
@@ -2848,7 +2849,7 @@
     money: ['biz_diag', 'biz_fund', 'biz_tax', 'biz_ins', 'biz_retire', 'biz_staff', 'inv_stock', 'inv_fund', 'inv_perf', 'inv_econ'],
     team: ['airep', 'org', 'banner3w', 'attend', 'audit', 'teamhub', 'daily', 'report', 'branch_coach', 'hq', 'emcenter', 'educal'],
     me: ['me', 'notice', 'settings', 'pricing', 'terms', 'ready', 'health', 'phone_app', 'voice'],
-    ai: ['assistant', 'voiceasst', 'brain', 'cs_assist', 'ins_asst', 'apexmap', 'helpme']
+    ai: ['assistant', 'voiceasst', 'brain', 'cs_ai', 'cs_assist', 'ins_asst', 'apexmap', 'helpme']
   };
   var PLACE_T = [['st', '🛠 영업 한 바퀴 도구'], ['prod', '🧭 상품전략'], ['talk', '💬 화법'], ['study', '📚 공부'], ['grow', '📣 알리기'], ['cust', '👥 고객'],
     ['find', '🔎 찾아보기'], ['money', '🏢 법인 · 투자'], ['team', '👥 팀 관리'], ['me', '🙋 나 · 설정']];

@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-12 19:40",
+  "뽑은판": "2026-12-13 11:30",
   "갈래수": 16,
-  "화면수": 122,
-  "메뉴에서는수": 99,
+  "화면수": 126,
+  "메뉴에서는수": 91,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -174,40 +174,64 @@
           "hide": false
         },
         {
+          "id": "cs_deck",
+          "icon": "📑",
+          "title": "상담자료",
+          "hide": false
+        },
+        {
+          "id": "cs_say",
+          "icon": "🗣",
+          "title": "말하기",
+          "hide": false
+        },
+        {
+          "id": "cs_ai",
+          "icon": "🤖",
+          "title": "AI 에게 묻기",
+          "hide": false
+        },
+        {
+          "id": "cs_calc",
+          "icon": "🧮",
+          "title": "계산기",
+          "hide": false
+        },
+        {
           "id": "cs_assist",
           "icon": "💬",
           "title": "AI 상담 어시스턴트",
-          "hide": false
+          "hide": true
         },
         {
           "id": "cs_needs",
           "icon": "⚡",
           "title": "니즈 시뮬레이터",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ins_asst",
           "icon": "🩺",
           "title": "보험 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "cs_gso",
           "icon": "🤖",
           "title": "금소법 AI",
-          "hide": false
+          "hide": true
         },
         {
           "id": "sangdam",
           "icon": "📋",
           "title": "보장분석 상담자료",
-          "hide": false
+          "hide": true
         },
         {
           "id": "kijun",
           "icon": "📏",
           "title": "보험의 기준 · 셀프 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "utphoto",
@@ -219,7 +243,7 @@
           "id": "fp_deck",
           "icon": "📊",
           "title": "재무&보장 상담자료",
-          "hide": false
+          "hide": true
         },
         {
           "id": "dz_guide",
@@ -231,19 +255,19 @@
           "id": "ta_script",
           "icon": "☎️",
           "title": "TA 스크립트",
-          "hide": false
+          "hide": true
         },
         {
           "id": "saybook",
           "icon": "💬",
           "title": "보낼 말 모음",
-          "hide": false
+          "hide": true
         },
         {
           "id": "silson5",
           "icon": "📞",
           "title": "30초 TA · 무사고 할인",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mikki_talk",
@@ -255,13 +279,13 @@
           "id": "finance",
           "icon": "📊",
           "title": "재무설계 계산기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "calc",
           "icon": "🧮",
           "title": "실무 계산기",
-          "hide": false
+          "hide": true
         }
       ]
     },
