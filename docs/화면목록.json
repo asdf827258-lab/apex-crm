@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-13 16:05",
+  "뽑은판": "2026-12-13 19:30",
   "갈래수": 16,
   "화면수": 127,
-  "메뉴에서는수": 76,
+  "메뉴에서는수": 62,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -302,97 +302,85 @@
           "id": "manual",
           "icon": "📘",
           "title": "APEX 사용가이드",
-          "hide": false
+          "hide": true
         },
         {
           "id": "apexmaster",
           "icon": "🎓",
           "title": "APEX 마스터 과정",
-          "hide": false
+          "hide": true
         },
         {
           "id": "rej_gym",
           "icon": "🥊",
           "title": "거절 근육 훈련",
-          "hide": false
+          "hide": true
         },
         {
           "id": "bohum",
           "icon": "📕",
           "title": "보험 마스터 아카데미",
-          "hide": false
+          "hide": true
         },
         {
           "id": "sinip",
           "icon": "🎓",
           "title": "신입 4주 교과서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "academy",
           "icon": "📈",
           "title": "90일 아카데미",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ta_train",
           "icon": "🎓",
           "title": "신입 TA 교육",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ta_say",
           "icon": "🎙",
           "title": "TA 전체 대본",
-          "hide": false
+          "hide": true
         },
         {
           "id": "jiin_grow",
           "icon": "🌱",
           "title": "지인 8주 성장 프로그램",
-          "hide": false
+          "hide": true
         },
         {
           "id": "talkbook",
           "icon": "📖",
           "title": "화법 한 권",
-          "hide": false
+          "hide": true
         },
         {
           "id": "fp_talk",
           "icon": "🗣️",
           "title": "재무설계 실전화법서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mycoach",
           "icon": "🌱",
           "title": "내 코칭",
-          "hide": false
+          "hide": true
         },
         {
           "id": "bcd_lec",
           "icon": "🎤",
           "title": "B·C·D 영업 강의",
-          "hide": false
-        },
-        {
-          "id": "emcenter",
-          "icon": "🎓",
-          "title": "EM 전용 운영센터",
-          "hide": false
-        },
-        {
-          "id": "educal",
-          "icon": "📅",
-          "title": "APEX 교육 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "academy_notion",
           "icon": "📓",
           "title": "APEX ACADEMY | 노션",
-          "hide": false
+          "hide": true
         },
         {
           "id": "apexmap",
@@ -727,6 +715,18 @@
           "id": "audit",
           "icon": "🛡️",
           "title": "감사로그",
+          "hide": false
+        },
+        {
+          "id": "emcenter",
+          "icon": "🎓",
+          "title": "EM 전용 운영센터",
+          "hide": false
+        },
+        {
+          "id": "educal",
+          "icon": "📅",
+          "title": "APEX 교육 캘린더",
           "hide": false
         },
         {

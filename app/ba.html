@@ -1561,7 +1561,7 @@ body.ba-idle .bar .bm-n{font-size:var(--t4)}
   border-radius:var(--r3,7px);padding:4px 11px}
 .padsum{display:flex;flex-direction:column;gap:6px;margin-top:8px;
   font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;letter-spacing:-.02em}  /* 글꼴 · 자간은 시그널플래너 옷(ba-sig.js)과 같은 값 */
-/* 판 X872 — 질병 묶음마다 한 줄 · 제 색 (색은 padSum 의 PAD_DIS 한 곳) */
+/* 판 X877 — 질병 묶음마다 한 줄 · 제 색 (색은 padSum 의 PAD_DIS 한 곳) */
 .padsum .pdg{display:grid;grid-template-columns:132px 1fr;gap:6px;align-items:start;padding:6px 8px;border-radius:var(--r3,9px);
   background:color-mix(in srgb,var(--pdc) 6%,#fff);border-left:4px solid var(--pdc)}
 .padsum .pdl{display:flex;gap:5px;flex-wrap:wrap}
@@ -4412,7 +4412,7 @@ function padHtml(p,sd,i,field){
   return h+'<div class="padclose" onclick="padOpen(\''+key+'\')">담보칸 접기 ▴</div></div>';
 }
 /* 접힌 계약도 <b>무엇이 들었는지</b>는 보여야 한다 — 접는 것과 감추는 것은 다르다 */
-/* ══ 🎨 보장내용 칩을 <b>질병 묶음별로</b> 나눠 색을 입힙니다 (판 X872) ══════════════
+/* ══ 🎨 보장내용 칩을 <b>질병 묶음별로</b> 나눠 색을 입힙니다 (판 X877) ══════════════
    사장님 말씀 2026-12-13 「보장내용 11개 적혀 있는거 질병 별로 구분해서 정리해줘 색 다르게 입혀주고」.
 
    예전에는 금액 큰 순으로 한 줄에 섞여 있어, 암 · 뇌 · 심장 담보가 어디 있는지
