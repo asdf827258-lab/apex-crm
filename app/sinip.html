@@ -90,6 +90,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hd>input{width:100%;border-top:0;border-left:0;padding:0 6px;background:#fff;font-size:15px;border-radius:0}
 .hd>.ro{padding:0 8px;font-weight:800;background:#fff}
 .hd>.wide{grid-column:2/-1}
+/* 폰 첫 화면에 표가 서게 — 인적사항은 한 줄로 접고, 누르면 펼칩니다 (판 X872 · 「설계사들이 단번에 사용할 수 있는지」) */
+details.hdw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:800}
+details.hdw>summary::-webkit-details-marker{display:none}
+details.hdw>summary .st{color:var(--sub);font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.hdw>summary .tg{color:var(--pt);font-size:12.5px;flex:none}
+details.hdw[open]>summary .tg b{display:inline-block;transform:rotate(180deg)}
+details.hdw>summary{border-bottom:1px solid #D4D7DC}
+@media(max-width:700px){.top{padding:12px}.top .sub{display:none}.who{margin-top:8px}.verdict{margin-top:8px;padding:9px 12px}.verdict .why{font-size:12px}.tabs{margin-top:6px;padding:4px 0}}
+@media(min-width:701px){details.hdw>summary{display:none}}
 /* 역량 · 준법 · 판정 */
 .xl td.cl{padding:6px 8px;font-weight:800;font-size:13.5px}
 .xl td.kd{font-size:12px;font-weight:800;color:#4E5968;text-align:center;background:#F7F8FA}
@@ -337,9 +346,9 @@ function xlScore(n,cur,kind){var h='',i;for(i=1;i<=SN_SCORE.max;i++)h+='<td clas
 function renderSheet(c){
   var h='',st,i,t,s,j=snJudge(c);
   /* 머리 칸 (엑셀 3~7행) */
-  h+='<div class="xcard"><div class="hd"><label>성명</label><div class="ro">'+esc(c.name)+'</div>';
+  h+='<div class="xcard"><details class="hdw" id="hdw"'+(xlNarrow()&&!SN.hdOpen?'':' open')+'><summary><span>'+esc(c.name)+'</span><span class="st">'+esc(snStageNow(c))+'</span><span class="tg">인적사항 <b>▾</b></span></summary><div class="hd"><label>성명</label><div class="ro">'+esc(c.name)+'</div>';
   for(i=0;i<SN_HEADF.length;i++)h+='<label for="hd_'+SN_HEADF[i][0]+'">'+SN_HEADF[i][1]+'</label><input id="hd_'+SN_HEADF[i][0]+'" data-text="'+SN_HEADF[i][0]+'" value="'+esc(c[SN_HEADF[i][0]]||'')+'"'+(SN_HEADF[i][0]==='start'?' type="date"':'')+'>';
-  h+='<label>현재단계</label><div class="ro wide">'+esc(snStageNow(c))+'</div></div></div>';
+  h+='<label>현재단계</label><div class="ro wide">'+esc(snStageNow(c))+'</div></div></details></div>';
   /* 과제 표 (엑셀 17~61행) */
   h+='<div class="xcard"><h2>'+SN_TASKS.length+'개 과제 채점표 <small>완료 '+j.done+'/'+SN_TASKS.length+' · 3점 이상 완료 · 과제명을 누르면 📖 공부 자료</small></h2>'+legend()+
      '<table class="xl" id="xlTask"><thead><tr><th class="w-no">No</th><th>과제명 · 📖 자료</th><th class="w-ev dsk">증빙</th><th class="w-v">1</th><th class="w-v">2</th><th class="w-v">3</th><th class="w-v">4</th><th class="w-dt dsk">확인일</th></tr></thead><tbody>';
@@ -429,6 +438,13 @@ function renderRec(c){
 /* ── 📖 자료 보기 — 과제를 누르면 그 과제의 공부 자료가 <b>바로</b> 열립니다.
       위: 점수(1~4) · 자료 고르기 / 아래: 고른 자료를 그대로 (교재 쪽 · 담보 사전 · 화법 한 권 …).
       자료가 없는 과제는 「📋 과제」(실습 · 증빙 · 확인 포인트 · 요청한 자료)가 먼저. ── */
+/* 자료 버튼은 짧은 이름만 — 「우리 자료 원본 — 초회 상담 진행 · …」 처럼 길면 옆 버튼이 가려져 밀 수 있는 줄 모릅니다.
+   긴 이름은 버튼의 title 과 자료 위 띠(vbar)에 그대로 남습니다. (판 X872) */
+var MT_MAX=11;
+function mtCut(s){s=String(s||'').replace(/\s*\([^)]*\)\s*$/,'');return s.length>MT_MAX?s.slice(0,MT_MAX-1)+'…':s;}
+function mtHead(t){return mtCut(String(t||'').split(' — ')[0]);}
+/* 한 과제 안에 앞이름이 같은 자료가 둘이면(「AP 교과서 — …」 두 장) 뒷이름으로 갈라 세웁니다 — 같은 버튼 둘은 헷갈립니다 */
+function mtShort(t,all){var h=mtHead(t),c=0,i,p=String(t||'').split(' — ');for(i=0;i<(all||[]).length;i++)if(!all[i].x&&mtHead(all[i].t)===h)c++;return c>1&&p[1]?mtCut(p.slice(1).join(' — ')):h;}
 function matKeys(n){var m=SN_MAT[n]||[],r=[],i,hasX=0;for(i=0;i<m.length;i++){if(m[i].x)hasX=1;else r.push(String(i));}if(hasX)r.push('x');r.push('info');return r;}
 function openTask(n,key){
   var c=snCur(),t=taskOf(n);if(!c||!t)return;
@@ -440,8 +456,8 @@ function openTask(n,key){
   for(i=0;i<keys.length;i++){var k=keys[i],lab;
     if(k==='x'){var nx=0;for(var q=0;q<m.length;q++)if(m[q].x)nx++;lab='🏛 근거 '+nx;}
     else if(k==='info')lab='📋 과제'+(needOf(n).length?' · 📮 요청 자료':'');
-    else lab=m[+k].e+' '+m[+k].t;
-    h+='<button type="button" role="tab" data-mt="'+k+'" class="'+(k===key?'on':'')+'" aria-selected="'+(k===key)+'">'+esc(lab)+'</button>';}
+    else lab=m[+k].e+' '+mtShort(m[+k].t,m);
+    h+='<button type="button" role="tab" data-mt="'+k+'" class="'+(k===key?'on':'')+'" aria-selected="'+(k===key)+'" title="'+esc(k==='x'||k==='info'?lab:m[+k].e+' '+m[+k].t)+'">'+esc(lab)+'</button>';}
   h+='</div></div><div class="vb" id="vb">';
   if(key==='info'){
     h+='<div class="in"><div class="it" style="margin-top:0"><span>실습/적용 방법</span><p>'+esc(t.how)+'</p></div>'+
@@ -527,6 +543,8 @@ function doXls(){
 }
 
 /* ── 누르기 ── */
+/* 인적사항을 펼친 채로 점수를 찍어도 다시 접히지 않게 — toggle 은 거품이 안 올라와 잡기(capture)로 듣습니다 */
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='hdw')SN.hdOpen=e.target.open;},true);
 document.addEventListener('click',function(e){
   var b=e.target.closest('button,a');if(!b)return;
   var d=b.dataset;
