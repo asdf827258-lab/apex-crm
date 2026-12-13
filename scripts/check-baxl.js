@@ -147,7 +147,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
   head('[2] ★★ 줄 축이 <b>STD 그대로</b>인가 (두 벌 만들지 않았나 · 5번)');
   const rows = (s1.match(/<row r="(\d+)"/g) || []).length;
-  /* 판 X863 — 심장 혈전용해(heartT) 칸이 생겨 78줄. 줄 수를 못 박지 않고 「STD 전부인가」 를 잽니다(8번) — 77 아래로 줄면 칸이 사라진 것 */
+  /* 판 X865 — 심장 혈전용해(heartT) 칸이 생겨 78줄. 줄 수를 못 박지 않고 「STD 전부인가」 를 잽니다(8번) — 77 아래로 줄면 칸이 사라진 것 */
   is(seeded.std >= 77, '  ba.html 의 STD 담보 <b>' + seeded.std + '줄</b>');
   is(rows === seeded.std + 6,
     '  시트1 줄 <b>' + rows + '</b> = 제목·범례 2 + 머리 3 + 담보 ' + seeded.std + ' + 보험료 1');

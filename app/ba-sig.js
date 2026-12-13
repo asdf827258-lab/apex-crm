@@ -111,7 +111,7 @@
     { k: 'circ', t: '뇌 · 심장', st: [
       ['진단', '뇌 · 심장 · 순환계', ['brain', 'stroke', 'braini', 'brainh', 'heartA', 'heart', 'mi', 'heartW', 'arrhy', 'circD']],
       ['주요치료비', '용해 · 중재 · 수술 어느 것을 받아도', ['brainTx', 'heartTx', 'cvTx']],
-      ['혈전용해', '', ['brainT', 'heartT', 'circT']],   /* 판 X863 — 심장 혈전용해(heartT)도 이 단계에 */
+      ['혈전용해', '', ['brainT', 'heartT', 'circT']],   /* 판 X865 — 심장 혈전용해(heartT)도 이 단계에 */
       ['혈전제거 · 혈관중재', '스텐트 · 관상동맥중재', ['stent']],
       ['수술', '', ['brainS', 'heartOp', 'circS']],
       ['중환자실', '', ['icuC', 'icu']]] },
