@@ -17216,6 +17216,9 @@ function ctCss(){
 function hubRowHtml(x){
   var id=x.id,it=(typeof navItemOf==='function')?navItemOf(id):null;
   if(!it||!it.id)return '';
+  /* 판 X881 — 메뉴 표에는 서도 문이 따로 막힌 화면(출발 점검 · 설정 = 대표만)은 줄을 안 세웁니다.
+     세우면 눌러도 「대표만」 토스트뿐인 죽은 줄이 됩니다. 문을 아는 곳은 osTabAllowed 하나입니다 (5번). */
+  if(typeof osTabAllowed==='function'&&!osTabAllowed(id))return '';
   var d=x.d||ctDesc(id);   /* 판 X863 — 줄이 제 설명을 들고 오면 그것(TAB_META 에 없는 화면) */
   return '<button type="button" class="ct-r" onclick="go(\''+osEsc(id)+'\')" '+
     'aria-label="'+osEsc(ctName(id))+' 열기"'+(d?(' title="'+osEsc(d)+'"'):'')+'>'+
@@ -17292,6 +17295,7 @@ function csgBandHtml(tab){
   var h=csgHostOf(tab);if(!h)return '';
   var M=(h==='edu')?{icon:'🌱',title:'성장 로드맵'}:HUB_MAP[h],L=(h==='edu')?csgGrowMembers(tab):csgMembers(h),o='',i,it;
   for(i=0;i<L.length;i++){it=(typeof navItemOf==='function')?navItemOf(L[i]):null;if(!it)continue;   /* 등급에 막힌 것은 안 세웁니다 */
+    if(typeof osTabAllowed==='function'&&!osTabAllowed(L[i]))continue;   /* 판 X881 — 대표만 여는 문(출발 점검 · 설정)도 */
     o+='<button type="button" role="tab" class="csg-t'+(L[i]===tab?' on':'')+'" data-tab="'+osEsc(L[i])+'" aria-selected="'+(L[i]===tab?'true':'false')+'" onclick="go(\''+osEsc(L[i])+'\')">'+osEsc((it.icon||'')+' '+(it.title||L[i]))+'</button>';}
   return '<div class="csg-band" role="tablist" data-host="'+osEsc(h)+'"><button type="button" class="csg-home" onclick="'+(h==='edu'?'csgGrowHome(\''+osEsc(tab)+'\')':'go(\''+osEsc(h)+'\')')+'" aria-label="'+osEsc(M.title)+' 묶음으로">'+osEsc(M.icon+' '+M.title)+'</button><span class="csg-sep" aria-hidden="true">›</span>'+o+'</div>';
 }

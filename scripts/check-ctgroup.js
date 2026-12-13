@@ -17,6 +17,7 @@
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
    ⑨ 🌱 성장 — 메뉴엔 로드맵 한 칸 · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   ⑪ ⚙️ 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판 · 띠에 줄이 없다 — 죽은 줄 막기 (판 X881)
    ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
    ⑧ 조용하다                                                                                        */
 const { chromium } = require('playwright');
@@ -252,6 +253,23 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       ok(ids.indexOf(want) >= 0, '⑩ 메뉴 찾기 「' + q + '」 → ' + want + (ids.indexOf(want) >= 0 ? ' 이 섭니다' : ' 이 안 섭니다 (' + ids.join(' · ') + ')'));
     }
   }
+
+  /* ⑪ 판 X881 — 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판에도 띠에도 줄이 안 섭니다.
+     섰으면 눌러도 「대표만」 토스트뿐인 죽은 줄입니다. 대표에게는 섭니다. */
+  const gate = await page.evaluate(async () => {
+    const keep = OS.profile, out = {};
+    const look = async () => { go('sys_hub'); await new Promise(r => setTimeout(r, 300));
+      const hub = Array.from(document.querySelectorAll('#dynPane .ct-r')).map(b => (b.getAttribute('onclick') || '').replace(/^go\('|'\).*$/g, ''));
+      go('health'); await new Promise(r => setTimeout(r, 300));
+      const band = Array.from(document.querySelectorAll('#dynPane .csg-band .csg-t')).map(b => b.getAttribute('data-tab'));
+      return { hub, band }; };
+    OS.profile = { id: 'chk', name: '점검', role: 'member', plan: 'pro', tier: 'pro' }; out.m = await look();
+    OS.profile = keep; out.o = await look();
+    return out;
+  });
+  const dead = gate.m.hub.concat(gate.m.band).filter(id => id === 'ready' || id === 'settings');
+  ok(gate.m.hub.length >= 3 && dead.length === 0, '⑪ 대표가 아니면 ⚙️ 판 · 띠에 출발 점검 · 설정 줄이 없습니다 (판 ' + gate.m.hub.join(' · ') + ' / 띠 ' + gate.m.band.join(' · ') + ')');
+  ok(gate.o.hub.indexOf('ready') >= 0 && gate.o.hub.indexOf('settings') >= 0 && gate.o.band.indexOf('ready') >= 0, '⑪ 대표에게는 판 · 띠에 출발 점검 · 설정이 섭니다 (판 ' + gate.o.hub.join(' · ') + ')');
 
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
