@@ -20,7 +20,7 @@
      [14] 📒 노션 원본 펼침 — 44과제 자리 · 덩이마다 노션 원문 주소 · 전화·메일·실명 없음 · 비과세엔 「요건 충족 시」 ·
           노션에 없는 과제는 비워 둠 · 폰 390px (판 X849)
      [15] 📚 본부 교육자료 펼침 — 덩이마다 문서·쪽 · 실명·지점 이름 없음 · 비과세엔 「요건 충족 시」 · 과제 24 맨 앞 5세대 실손 ·
-          교육자료 있는 과제는 자료 목록에서 그 쪽으로 · 폰 390px (판 X853)
+          교육자료 있는 과제는 자료 목록에서 그 쪽으로 · 폰 390px (판 X853) · 계빵세 12 · 11 · 43 · 실명 0 (판 X864)
    ═════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http'), url = require('url'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -319,7 +319,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
       is(sw <= 390, '폰(390px)에서 44장 어디도 가로로 안 넘친다 ← ' + sw + 'px');
       is(!nErr.length, '노션 펼침 오류 없음 ' + nErr.join(' | '));
     }
-    console.log('\n[15] 📚 본부 교육자료 펼침 — 과제마다 문서 · 쪽을 붙여 원문 그대로 · 5세대 실손 (판 X853)');
+    console.log('\n[15] 📚 본부 교육자료 펼침 — 과제마다 문서 · 쪽을 붙여 원문 그대로 · 5세대 실손 (판 X853) · 계빵세 (판 X864)');
     /* 사장님 말씀 2026-12-12 「실손의료비 5세대가 빠져있어 이거 참조하고, 자료를 넣을게 많아 더 넣을게」 · 「마지막 자료 넣었어」 */
     {
       const eb = {}; vm.createContext(eb); vm.runInContext(rd('app/sinip-edu.js'), eb);
@@ -334,6 +334,16 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
       is(!taxBad.length, '비과세 · 세액공제를 말한 줄은 모두 「요건 충족 시」 를 단다(2번) ← ' + taxBad.slice(0, 2).join(' | '));
       const g5 = (E.t[24] || [])[0], d5 = g5 && E.docs[g5.d];
       is(!!g5 && /5세대/.test(g5.sec + (d5 ? d5.t : '')) && (g5.tbl || []).length > 1, '과제 24 실손의 맨 앞이 5세대 실손 표다');
+      /* 🍞 계빵세 (판 X864 · 사장님 말씀 2026-12-13 「자 여기 계빵세」) — 과제 12 의 「자기소개 · 계빵세 · 니즈환기」 */
+      const gi = E.docs.findIndex(d => /^계빵세/.test(d.t)), g12 = (E.t[12] || []).filter(x => x.d === gi);
+      is(gi >= 0 && g12.length >= 2 && g12.some(x => /초회/.test(x.sec)), '과제 12 에 계빵세 「초회상담 공식」 이 선다 ← ' + g12.length + '덩이');
+      is([11, 43].every(k => (E.t[k] || []).some(x => x.d === gi)), '계빵세가 11 자기소개 · 43 활동 기록(30 POINT) 에도 간다');
+      const gTxt = JSON.stringify([].concat(...Object.values(E.t)).filter(x => x.d === gi));
+      /* 슬라이드에 찍힌 이름은 이 자에도 적지 않습니다 — 2~3글자 낱말의 지문(sha256 앞 12자리)으로만 견줍니다(3번) */
+      const NAMEH = ["7f1bb29d16ac", "5bc64e2563d9", "9b09799b9c84", "59676c43adf2", "9f5cf5be8ab8", "0f6e49f000b2", "bbcdb98374cb", "6782eec499f9", "e81d0945af3b", "eb1d436c8edf"];
+      const hit = (gTxt.match(/[가-힣]{2,3}/g) || []).filter(w => NAMEH.indexOf(require('crypto').createHash('sha256').update(w).digest('hex').slice(0, 12)) >= 0);
+      is(!hit.length && !/010-?\d{3,4}-?\d{4}/.test(gTxt), '계빵세 슬라이드에 찍힌 강사 · 고객 실명 · 전화번호를 옮기지 않았다(3번) ← ' + hit.length + '곳');
+      is(!vm.runInContext('SN_NEED', box).some(x => /계빵세/.test(x.t)), '요청 목록에서 「계빵세 뜻」 이 내려갔다(받았으니)');
       const unwired = ek.filter(k => !(MAT[k] || []).some(m => m.u === 'sinip-notion.html#t' + k));
       is(!unwired.length, '교육자료가 있는 과제는 자료 목록에서 그 쪽으로 간다 ← 빠짐 ' + unwired.join(','));
       const pe = await b.newPage({ viewport: { width: 390, height: 844 } }); const eErr = []; pe.on('pageerror', e => eErr.push(e.message));
