@@ -972,9 +972,12 @@ const SEED = `
       if (document.documentElement.scrollWidth > window.innerWidth + 1) wide++;
       if (n) worst.push(t + ':' + n);
     }
-    return { tiny, total, wide, seen, worst: worst.slice(0, 6).join(' · ') };
+    return { tiny, total, wide, seen, ids: ids.length, worst: worst.slice(0, 6).join(' · ') };
   }, SEED);
-  is(ALL.seen >= 80, '화면 <b>' + ALL.seen + '개</b>를 열어 봤다 — 메뉴에서 그대로 뽑는다(손으로 안 적는다)');
+  /* 판 X866 — 예전에는 「80개 이상」 을 못 박았습니다. 메뉴를 묶어 줄이면(상담 도구·콘텐츠·광고) 앱은 멀쩡한데
+     이 줄만 울었습니다. 지키려던 것은 「메뉴에 선 화면을 <b>빠짐없이</b> 열어 봤나」 이므로 앱의 메뉴 표가
+     세는 칸 수에 견줍니다 — 화면이 열리다 죽으면 울고, 메뉴를 줄여서는 안 웁니다 (CLAUDE.md 8번). */
+  is(ALL.ids >= 20 && ALL.seen === ALL.ids, '화면 <b>' + ALL.seen + '개</b>를 열어 봤다 — 메뉴 표 ' + ALL.ids + '칸 그대로(손으로 안 적는다)');
   is(ALL.tiny <= ALL_BASE.tiny,
      '<b>13px 아래 글자</b> ' + ALL.tiny + '개 / 보이는 글자 ' + ALL.total + '개 — 기준선 ' + ALL_BASE.tiny +
      (ALL.tiny > ALL_BASE.tiny ? (' ← 늘었습니다: ' + ALL.worst) : ''));

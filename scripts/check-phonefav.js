@@ -186,7 +186,10 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const pinGone = !document.querySelector('#navHost .nav-pin');
     navFind('');
     const back = document.querySelectorAll('#navHost .tab-btn').length;
-    return { a, b, none, pinGone, back };
+    /* 판 X866 — 「지우면 다시 다 보인다」 를 80칸으로 못 박았더니, 메뉴를 묶어 줄이자(상담 도구·콘텐츠·광고)
+       앱은 멀쩡한데 이 줄만 울었습니다. 앱의 메뉴 표가 세는 칸 수에 견줍니다 (CLAUDE.md 8번). */
+    const want = (window.TABS || []).filter(g => !g.hide).reduce((n, g) => n + (g.items || []).filter(t => !t.hide && (typeof navItemOf !== 'function' || navItemOf(t.id))).length, 0);
+    return { a, b, none, pinGone, back, want };
   });
   ok(r.a.some(x => x.trim() === '고객'),   /* 판 X761 — 메뉴 이름이 「고객 365일」 → 「👥 고객」 */
   '이름으로 찾힌다 — ' + r.a.slice(0, 3).join(' · '));
@@ -194,7 +197,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(r.b.some(x => x.trim() === '고객'), '초성(ㄱㄱ)으로도 찾힌다');
   ok(r.none, '못 찾으면 못 찾았다고 말한다');
   ok(r.pinGone, '찾는 중에는 즐겨찾기를 접어 둔다 — 찾는 것만 보이게');
-  ok(r.back >= 80, '지우면 다시 다 보인다 (' + r.back + '칸)');
+  ok(r.want >= 20 && r.back >= r.want, '지우면 다시 다 보인다 (' + r.back + '칸 · 메뉴 표 ' + r.want + '칸)');
 
 
   console.log('\n[7-2] 오타를 쳐도 찾힌다');
