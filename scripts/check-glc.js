@@ -73,7 +73,7 @@ const head = (t) => console.log('\n' + t);
   head('다. 칸을 고치면 같이 바뀐다');
   /* 폰에서는 입력 칸이 접혀 있습니다 — 설계사처럼 「✏️ 고객정보 입력」 을 눌러 펼치고 손으로 적습니다 */
   const fillOpen = async (sel, v) => {
-    await pg.evaluate((s) => { const e = document.querySelector(s), sec = e && e.closest('.sb-section'); if (sec) sec.classList.add('on'); }, sel);
+    await pg.evaluate((s) => { const e = document.querySelector(s), sec = e && e.closest('.sb-section'); if (sec) sec.classList.add('on'); if (typeof fqOpenFor === 'function') fqOpenFor(e); }, sel); /* 판 X868 — 「＋ 더 적기」 안의 칸이면 설계사처럼 펴고 적습니다 */
     if (!(await pg.isVisible(sel))) { await pg.evaluate(() => { if (typeof sbmToggle === 'function') sbmToggle(); }); await pg.waitForTimeout(150); }
     await pg.fill(sel, v); };
   await fillOpen('#s_emerg_acc', '3000'); await pg.waitForTimeout(250);
