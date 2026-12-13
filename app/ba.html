@@ -2499,6 +2499,21 @@ body.presenting .deck-fit{height:calc(100vh - 96px);align-items:center}
 .ppt input.amt{width:84px;min-height:36px;text-align:right;border:1px solid var(--ln);border-radius:var(--r3,7px);padding:2px 6px;font:inherit;font-weight:800}
 .ppt input[type=checkbox]{width:20px;height:20px}
 .ppt tr.off td{opacity:.45}
+/* 판 X863 — 제안서 칸이 좌우 입력의 <b>오른쪽 좁은 칸</b>에 서면 표 네 칸이 짓눌려 원문 줄이 세 글자씩 끊겼다(「암주요/치료비/(급여)」).
+   좁으면 줄마다 한 장씩 — 위에 원문 줄과 금액, 아래에 우리가 고른 담보 · 풀이 */
+.ppv{container-type:inline-size}
+@container (max-width:640px){
+  .ppv .ppt,.ppv .ppt tbody{display:block}
+  .ppv .ppt thead{display:none}
+  .ppv .ppt tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--ln)}
+  .ppv .ppt.hidedup tr.dupr{display:none}
+  .ppv .ppt td{display:block;border:0;padding:0;max-width:none}
+  .ppv .ppt td:nth-child(1){grid-row:1/span 2;padding-top:2px}
+  .ppv .ppt td.raw{grid-column:2;font-size:13px;overflow-wrap:anywhere}
+  .ppv .ppt td:nth-child(4){grid-column:3;grid-row:1;white-space:nowrap}
+  .ppv .ppt td:nth-child(3){grid-column:2/span 2}
+  .ppv .ppt select{max-width:100%;width:100%}
+}
 .ppt i{font-style:normal;color:var(--gy2);font-size:12px}
 /* 판 X606 — 못 읽은 줄은 빨간 칸에 원문 그대로 */
 .ppmiss{margin:0 0 10px;border:2px solid var(--e-ora-d);background:var(--e-tint2);border-radius:var(--r3,7px);padding:10px 14px;font-size:13px;color:var(--e-ink)}
@@ -10932,14 +10947,14 @@ var PP_RULES=[
     뇌혈관에도 2천 · 심장에도 2천으로 셌다. 뇌 → 뇌 혈전(brainT) · 심장 → 심혈관 치료(heartTx) · 둘 다 아니면 순환계(circT) */
  /* 판 X628 — 「뇌혈관·허혈성심장질환 특정치료비」 · 「뇌졸중·급성심근경색증 특정치료비」 는 뇌 · 심장 둘 다 — 뇌 칸(brainTx)만이 아니라 순환계 */
  /* 판 X863 — 「뇌·심장 혈전용해치료비」 는 뇌 · 심장 둘 다 주는 <b>혈전용해</b>다 — 아래 「뇌·심장 … 치료비」 줄에 끌려 주요치료비(cvTx)로 갔다 */
- [/(뇌혈관|뇌졸중|뇌).{0,3}[·∙ㆍ,및]{1,2}.{0,3}(허혈성?심장|심근경색|급성심근|심장|심혈관).{0,8}(혈전용해|혈전제거|혈전절제)/, 'circT', 'cv-tx'],
+ [/(뇌혈관|뇌졸중|뇌).{0,3}[·∙ㆍ,및]{1,2}.{0,3}(허혈성?심장|심근경색|급성심근|심장|심혈관).{0,8}(혈전용해|혈전제거|혈전절제)/, 'circT', 'cv-clot'],
  [/(뇌혈관|뇌졸중|뇌).{0,3}[·∙ㆍ,및]{1,2}.{0,3}(허혈성?심장|심근경색|급성심근|심장|심혈관).{0,14}(치료비|주요치료|통합치료|직접치료)/, 'cvTx', 'cv-tx'],
  /* 판 X863 — 「특정순환계질환(수술·중환자실·혈전제거) 치료비」 는 셋 중 <b>무엇을 받아도</b> 주는 치료비다 — 괄호 안 「혈전제거」 에 끌려 혈전용해로 갔다 */
  [/(순환계|심뇌혈관|뇌심혈관|뇌[·∙ㆍ]?심장).{0,16}\((?=[^)]*(수술|중환자실))(?=[^)]*(혈전|중재))[^)]*\)/, 'cvTx', 'cv-tx'],
- [/(뇌졸중|뇌경색|뇌혈관).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(뇌혈관|뇌졸중|뇌경색|I6[0-9])/, 'brainT', 'cv-tx'],
- [/(심혈관|심장|심근경색|허혈|I2[0-5]).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(심혈관|심장|심근경색|허혈|I2[0-5])/, 'heartT', 'cv-tx'],   /* 판 X863 — 심장 혈전용해 → 제 칸(heartT · 치료 차례 「혈전용해」 단계) */
- [/(혈전용해|혈전제거|혈전절제|색전제거)/, 'circT', 'cv-tx'],
- [/(스텐트|관상동맥중재|혈관중재|개두술)/, 'stent', 'cv-tx'],
+ [/(뇌졸중|뇌경색|뇌혈관).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(뇌혈관|뇌졸중|뇌경색|I6[0-9])/, 'brainT', 'cv-clot'],
+ [/(심혈관|심장|심근경색|허혈|I2[0-5]).{0,24}(혈전용해|혈전제거|혈전절제)|(혈전용해|혈전제거|혈전절제).{0,16}(심혈관|심장|심근경색|허혈|I2[0-5])/, 'heartT', 'cv-clot'],   /* 판 X863 — 심장 혈전용해 → 제 칸(heartT · 치료 차례 「혈전용해」 단계) */
+ [/(혈전용해|혈전제거|혈전절제|색전제거)/, 'circT', 'cv-clot'],
+ [/(스텐트|관상동맥중재|혈관중재|개두술)/, 'stent', 'cv-clot'],
  /* 판 X628 — 「특정순환계질환(주요손상및질환) 통합치료비」 처럼 사이가 길어도(10 → 16자) */
  [/(순환계|심뇌혈관|뇌심혈관|뇌[·∙ㆍ]?심장|뇌심장|심뇌).{0,16}(주요치료|통합치료|직접치료|치료비|치료보장)/, 'cvTx', 'cv-tx'],
  /* 일당이 아닌 순환계 중환자실(「특정순환계(중환자실)」 100만원 한 번)은 치료비 — 일당 칸에 넣으면 「하루 100만원」 이 된다 */
@@ -11046,9 +11061,9 @@ var PP_K2D={silD:'silson',silDO:'silson',silDP:'silson',silA:'silson',silAO:'sil
  cancerI:'cancer-all',cancer:'cancer',cancerH:'cancer-high',cancer2:'similar',cancerR:'cancer-re',cancerM:'cancer-re',
  canLiv:'cancer-life',radIM:'imrt',robotS:'robot',cantxN:'nonpay',cantx:'cancer-tx',target:'target',immuno:'immune',
  antican:'chemo',anticanD:'chemo',proton:'proton',canSurg:'surg-c',inpC:'cancer-hosp',outC:'cancer-hosp',canNur:'care-pay',
- brain:'brain',stroke:'brain-s',brainh:'brain-h',braini:'brain-s',brainS:'surg-c',brainT:'cv-tx',brainTx:'cv-tx',
- heartA:'heart-w',heart:'heart',mi:'heart-a',heartOp:'surg-c',arrhy:'heart-w',heartTx:'cv-tx',heartT:'cv-tx',heartW:'heart-w',
- bhLiv:'cv-life',circS:'surg-c',circT:'cv-tx',stent:'cv-tx',icuC:'icu',cvTx:'cv-tx',
+ brain:'brain',stroke:'brain-s',brainh:'brain-h',braini:'brain-s',brainS:'surg-c',brainT:'cv-clot',brainTx:'cv-tx',
+ heartA:'heart-w',heart:'heart',mi:'heart-a',heartOp:'surg-c',arrhy:'heart-w',heartTx:'cv-tx',heartT:'cv-clot',heartW:'heart-w',
+ bhLiv:'cv-life',circS:'surg-c',circT:'cv-clot',stent:'cv-clot',icuC:'icu',cvTx:'cv-tx',
  surg:'surg',surgA:'surg',surg5D:'surg',surg5A:'surg',surgN:'surg-n',surgL:'surg',
  inpD:'hosp',inpA:'hosp',icu:'icu',nurUD:'care-pay',nurNS:'care-ns',ltcD:'ltc',ltcF:'ltc-care',dem2:'dementia',
  disLiv:'disab-life',deathD:'death-d',deathA:'death-a',disabD:'disab-d',disabA:'disab-a',

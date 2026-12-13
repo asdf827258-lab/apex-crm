@@ -18,6 +18,7 @@
    [4] 모르는 이름(대동맥류 수술비)은 칸을 지어 고르지 않고 사람에게 맡긴다 (1번)
    [5] 여러 개 한 번에 — 「사장님 말씀 「새로운 제안서 여러개도 받아들일수 있도록 만들어줘」」 · 진짜 파일 고르기 창에 세 개를 넣는다 →
        1/3 · 2/3 · 3/3 차례로 · 넣으면 다음 · 못 읽은 제안서는 경고 + 「다음 제안서 읽기」 · 건너뛰면 다음 · 끝에 넣은 것 / 건너뛴 것을 이름으로 말한다
+       · 좁은 칸(좌우 입력의 오른쪽)에서도 원문 줄이 짓눌리지 않는다 · 혈전용해 · 스텐트 줄에는 제 풀이(cv-clot)
    [6] 터진 것 0
 
    ⚠ 바깥은 막습니다(pdf.js 만 cdnjs) · 실제 고객 서류는 저장소에 넣지 않습니다 — 가짜 제안서를 이 자가 만듭니다.
@@ -94,6 +95,11 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
   is(one('특정순환계질환(수술·중환자실·혈전제거)치료비').k === 'cvTx', '③ (수술·중환자실·혈전제거) 묶음 치료비 → 주요치료비 (' + one('특정순환계질환(수술·중환자실·혈전제거)치료비').k + ')');
   is(one('관상동맥우회술수술비').k === 'heartOp', '④ 관상동맥우회술 → 심혈관 수술비 (' + (one('관상동맥우회술수술비').k || '없음') + ')');
 
+  const dct = await pg.evaluate(() => { const d = ppDict(ppRule('급성심근경색증혈전용해치료비').d) || {}, t = ppDict(ppRule('순환계질환주요치료비').d) || {};
+    return { clot: d.n || '', tx: t.n || '', stent: (ppDict(ppRule('관상동맥중재술치료비').d) || {}).n || '' }; });
+  is(/혈전용해/.test(dct.clot) && !/주요치료비/.test(dct.clot) && dct.clot === dct.stent && /주요치료비/.test(dct.tx),
+    '풀이도 제 것 — 혈전용해 · 스텐트 「' + dct.clot + '」 · 주요치료비 「' + dct.tx + '」 (혈전용해 줄에 「주요치료비」 풀이가 붙었다)');
+
   head('[2] 진짜 PDF 제안서 → 넣기 → 전 · 후 판 치료 차례');
   const r2 = await pg.evaluate(async (b64) => {
     localStorage.clear(); window.confirm = () => true; doSample(); S.who.name = '홍길동';
@@ -156,6 +162,9 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
   await fc.setFiles([pf, p2, p3]);
   const waitBox = async (re) => { await pg.waitForFunction(r => { const b = document.getElementById('ppBox'); return b && new RegExp(r).test(b.innerText); }, re, { timeout: 60000 }); return pg.evaluate(() => document.getElementById('ppBox').innerText.replace(/\s+/g, ' ')); };
   const s1 = await waitBox('제안서 1 / 3[\\s\\S]*읽었습니다');
+  const lay = await pg.evaluate(() => { const v = document.querySelector('#ppBox .ppv'), r = [].map.call(document.querySelectorAll('#ppBox .ppv .ppt[data-a="rows"] td.raw'), td => Math.round(td.getBoundingClientRect().width));
+    return { w: v ? Math.round(v.getBoundingClientRect().width) : 0, min: r.length ? Math.min.apply(null, r) : 0, n: r.length }; });
+  is(lay.n > 0 && lay.min >= Math.min(200, lay.w * 0.5), '좁은 칸(' + lay.w + 'px)에서도 원문 줄이 짓눌리지 않는다 — 가장 좁은 줄 ' + lay.min + 'px (세 글자씩 끊기던 것)');
   await pg.evaluate(() => ppGo());
   const s2 = await waitBox('제안서 2 / 3[\\s\\S]*읽었습니다');
   const skipLbl = await pg.evaluate(() => [].map.call(document.querySelectorAll('#ppBox .ppv button.mini'), b => b.textContent).join('|'));
