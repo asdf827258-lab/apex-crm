@@ -9,7 +9,7 @@
      [3] 보험 · 달러 · 상속은 「더 자세히」 아래 접힌 칸으로 — 가족 · 소득 사이를 끊지 않는다
      [4] ★ 칸을 옮기기만 했다 — 계산이 읽는 입력칸이 하나도 안 빠지고, 두 번 서지도 않는다
      [5] 보험증권 PDF 카드는 보험 칸 안(#pdfSlot)에 붙는다
-     [6] (판 X869 · 「너무 복잡해 지금 · 간단하게 정리해줘」) 1~5 칸은 꼭 묻는 것만 보이고 나머지는 「＋ 더 적기」
+     [6] (판 X872 · 「너무 복잡해 지금 · 간단하게 정리해줘」) 1~5 칸은 꼭 묻는 것만 보이고 나머지는 「＋ 더 적기」
    ★ 되돌려 보았습니다 (8번) — 판 X867 바로 전 finance.html 을 넣으면 [1] · [3] · [5] 가 웁니다.
    ⚠ 브라우저 없이 몇 초. */
 const fs = require('fs'), path = require('path');
@@ -59,7 +59,7 @@ const ins = secs.find(s => s.t === '보험 증권');
 is(!!ins && side.indexOf('id="pdfSlot"', ins.at) > ins.at, '보험 증권 칸 안에 #pdfSlot');
 is(/\$\('pdfSlot'\)[\s\S]{0,200}pslot\.appendChild\(card\)/.test(S), 'PDF 카드가 #pdfSlot 에 붙는다');
 
-console.log('[6] 칸마다 꼭 묻는 것만 보인다 (판 X869 · 「너무 복잡해 지금 · 간단하게 정리해줘」)');
+console.log('[6] 칸마다 꼭 묻는 것만 보인다 (판 X872 · 「너무 복잡해 지금 · 간단하게 정리해줘」)');
 /* 1~5 칸에서 「＋ 더 적기」(.fq-x) 밖에 선 입력칸 수 — 많아지면 다시 복잡해진 것 */
 const MUST = { '가족': ['s_name', 's_age', 's_gender', 'inh_spouse', 'inh_children'], '소득': ['s_gross', 's_spouse'],
   '고정 지출': ['s_housing', 's_insurance', 's_edu'], '대출 · 집': ['s_loan', 's_debt', 'r_house_type'], '생활비': ['s_food', 's_dining'] };
