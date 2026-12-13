@@ -18,7 +18,11 @@ const G = rd('app/apex-grow.js'), IX = rd('app/index.html');
 const ids = {}, grow = [];
 const tm = IX.match(/\{group:'성장',items:\[([\s\S]*?)\n \]\}/);
 (IX.match(/\{id:'([a-z0-9_]+)'/g) || []).forEach(m => { ids[m.slice(5, -1)] = 1; });
-if (tm) (tm[1].match(/\{id:'([a-z0-9_]+)'[^\n]*/g) || []).forEach(m => { if (!/hide:true/.test(m)) grow.push(m.match(/id:'([a-z0-9_]+)'/)[1]); });   // 숨긴 칸(hide:true)은 메뉴에 안 서므로 빼고
+/* 판 X871 — 성장 17칸을 메뉴에서 「성장 로드맵」 한 칸으로 묶었습니다. 묶인 열넷은 목록에서 숨고 <b>전체 과목으로만</b> 찾아 들어가므로
+   이제 숨긴 칸이야말로 전체 과목에 다 서야 합니다. 예전처럼 숨긴 칸을 빼면 자가 0칸을 재며 눈이 멉니다(8번).
+   예외 하나: helpme(무엇을 할지 모르겠다면)는 판 X871 전부터 숨어 있었고 「도와줘」 단추로 엽니다 — 공부 과목이 아닙니다. */
+const GROW_EXEMPT = ['helpme'];
+if (tm) (tm[1].match(/\{id:'([a-z0-9_]+)'[^\n]*/g) || []).forEach(m => { const id = m.match(/id:'([a-z0-9_]+)'/)[1]; if (GROW_EXEMPT.indexOf(id) < 0) grow.push(id); });
 
 const store = {};
 const ctx = { console, JSON, Math, Object, Array, String,
