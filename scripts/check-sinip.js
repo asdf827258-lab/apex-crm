@@ -160,7 +160,9 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     await p.click('#addWho');
     /* 넘침은 문서 폭과 <b>눈에 보이는 칸의 오른쪽 끝</b> 둘 다로 잰다 — overflow 로 가려 두면 폭만으로는 안 보인다 */
     const W = () => p.evaluate(() => { let r = document.documentElement.scrollWidth;
-      document.querySelectorAll('#app *, #pg *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.height && e.offsetParent !== null) r = Math.max(r, Math.ceil(b.right)); });
+      /* 안에서 옆으로 미는 칸(overflow-x auto · scroll) 속의 것은 밀어서 닿습니다 — 그 칸 자체만 잽니다. hidden 은 잘려 안 보이니 그대로 셉니다 (판 X864) */
+      const clipped = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
+      document.querySelectorAll('#app *, #pg *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.height && e.offsetParent !== null && !clipped(e)) r = Math.max(r, Math.ceil(b.right)); });
       return r; });
 
     console.log('\n[6] 화면에 다 서나');
@@ -181,6 +183,10 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     await p.click('#pg [data-act="close"]');
     const a2 = await p.evaluate(() => { const r = document.querySelector('tr[data-row="5"]'); return [!!r.querySelector('button.s2'), /재실습/.test(r.textContent), !/\d{4}-\d\d-\d\d/.test(r.textContent) && !snCur().task[5].d, document.querySelector('[data-stc="1"]').textContent.split('/')[0]]; });
     is(a2[0] && a2[1] && a2[2] && a2[3] === '0', '자료 보기에서 2점으로 내리면 채점표도 2점 · 단계 완료 수에서 빠짐 · 확인일은 지워짐 ← ' + JSON.stringify(a2));
+    /* 폰에서 과제를 열면 교재가 화면을 차지해야 합니다 — 자료 버튼이 열 개라도 (판 X864 · 사장님 말씀 「설계사들이 단번에 사용할수 있는지」)
+       버튼 꼴이 아니라 「교재가 화면 몇 px 에서 시작하나」 를 잽니다(8번) */
+    const vbTop = await p.evaluate(() => { let mx = 1, mn = 1; for (let k = 1; k <= 44; k++) if ((SN_MAT[k] || []).length > mx) { mx = SN_MAT[k].length; mn = k; } openTask(mn); const r = { n: mn, mats: mx, top: Math.round(document.getElementById('vb').getBoundingClientRect().top) }; closeTask(); return r; });
+    is(vbTop.top <= 260, '폰(390px)에서 자료가 제일 많은 과제(' + vbTop.n + '번 · ' + vbTop.mats + '개)를 열어도 교재가 화면 위쪽에서 시작 ← ' + vbTop.top + 'px');
     await p.evaluate(() => openTask(21));
     const fsrc = await p.evaluate(() => { const f = document.querySelector('#pg iframe.mf'); return f ? f.getAttribute('src') : ''; });
     is(fsrc === '보험아카데미/books/bm/BM2.html#p5', '과제를 누르면 공부 자료가 바로 열린다 — 21번은 보험 마스터 2권 덱 5쪽 ← ' + fsrc);
