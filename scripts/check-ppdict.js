@@ -213,6 +213,8 @@ const NAMES = [
   is(V.rows === 2 && V.ext === 2 && V.other === 1, '칸 있는 담보 ' + V.rows + ' · 참고 담보 ' + V.ext + ' · 못 알아본 줄 ' + V.other + ' (2 · 2 · 1)');
   is(V.exp.length >= 4 && V.cvw && V.exp.some(t => t.indexOf(V.cvw) >= 0), '줄마다 담보사전 풀이가 붙는다 — 사전 문장 그대로 (「' + (V.exp[0] || '').slice(0, 40) + '…」)');
   const before = await pg.evaluate(() => S.after.length);
+  /* 판 X861 — 견본 새 계약에도 순환계 주요치료비가 있어, 넣기 <b>전</b> 값을 재 두고 늘어난 만큼만 봅니다 */
+  const cv0 = await pg.evaluate(() => calc().a.cvTx || 0);
   await pg.evaluate(() => ppGo());
   await pg.waitForTimeout(300);
   const G = await pg.evaluate(() => { var p = S.after[S.after.length - 1]; S.polOpen[p.id] = true; render();
@@ -224,7 +226,7 @@ const NAMES = [
   const FR = await pg.evaluate(() => { var d = document.createElement('div'); d.innerHTML = frHtml(); return d.textContent; });
   is(G.ext.every(n => FR.indexOf(n) >= 0) && /참고/.test(FR), '최종 보고서 「계약 한눈에」 에 참고 담보가 적힌다');
   const C2 = await pg.evaluate(() => { var C = calc(); return { cv: C.a.cvTx || 0 }; });
-  is(C2.cv === 5000, '계산에는 칸 있는 담보만 — 순환계 주요치료비 ' + C2.cv + '만원');
+  is(C2.cv - cv0 === 5000, '계산에는 칸 있는 담보만 — 순환계 주요치료비 ' + cv0 + ' → ' + C2.cv + '만원 (+5000)');
 
   head('[5] 조용한가');
   is(errs.length === 0, '페이지 에러 ' + errs.length + '건' + (errs.length ? ' — ' + errs.join(' / ') : ''));

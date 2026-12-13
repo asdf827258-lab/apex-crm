@@ -120,7 +120,7 @@ const ROWS = () => [].slice.call(document.querySelectorAll('#bflSheet .bfl-t tbo
 
   head('[4] ⚡ 한 번에 — 채울 표 그대로 · 전체 + 묶음별 · 받으면 「채우면」');
   /* 뇌혈관 기준을 올려 「빠진 것 + 더 부족한 것」 이 한 줄에 같이 있게 — 보내는 금액이 둘의 합인지 잰다 */
-  const want4 = await pg.evaluate((src) => { S.scen.brain.cost = String(+S.scen.brain.cost + 3000); save(); render();
+  const want4 = await pg.evaluate((src) => { S.scen.brain.cost = String(+S.scen.brain.cost + 9000); /* 판 X861 — 견본 새 계약에 순환계 담보가 늘어 +3000 으로는 모자람이 안 생깁니다 */ save(); render();
     const W = new Function('return (' + src + ')()')();
     return { sig: BCT_NEED.filter(n => W[n.key].fill > 0).map(n => n.key + ':' + W[n.key].fill).join(','), brain: W.brain }; }, WANT.toString());
   is(want4.brain.lost > 0 && want4.brain.extra > 0, '뇌혈관 줄에 빠진 것 ' + want4.brain.lost + ' + 더 부족한 것 ' + want4.brain.extra + ' 이 같이 있다');
