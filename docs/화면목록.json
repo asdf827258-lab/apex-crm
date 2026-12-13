@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-12 20:53",
+  "뽑은판": "2026-12-12 19:40",
   "갈래수": 16,
-  "화면수": 121,
-  "메뉴에서는수": 102,
+  "화면수": 122,
+  "메뉴에서는수": 99,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -476,10 +476,16 @@
       "group": "자료 조회",
       "items": [
         {
+          "id": "ref_find",
+          "icon": "🔎",
+          "title": "찾아보기",
+          "hide": false
+        },
+        {
           "id": "ref_jeonsan",
           "icon": "🏢",
           "title": "보험사 전산",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_underwrite",
@@ -491,19 +497,19 @@
           "id": "ref_kcd",
           "icon": "📕",
           "title": "질병코드·특약",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_surgery",
           "icon": "🔪",
           "title": "수술명 검색",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_hira",
           "icon": "🔗",
           "title": "건강보험심사평가원",
-          "hide": false
+          "hide": true
         }
       ]
     },
