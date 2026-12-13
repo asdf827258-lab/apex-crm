@@ -2,8 +2,8 @@
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
   "뽑은판": "2026-12-14 00:20",
   "갈래수": 16,
-  "화면수": 129,
-  "메뉴에서는수": 41,
+  "화면수": 130,
+  "메뉴에서는수": 36,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -789,40 +789,46 @@
           "hide": false
         },
         {
+          "id": "sys_hub",
+          "icon": "⚙️",
+          "title": "설정 · 안내",
+          "hide": false
+        },
+        {
           "id": "notice",
           "icon": "📢",
           "title": "공지사항",
-          "hide": false
+          "hide": true
         },
         {
           "id": "settings",
           "icon": "⚙️",
           "title": "설정",
-          "hide": false
+          "hide": true
         },
         {
           "id": "pricing",
           "icon": "💳",
           "title": "요금제·구독",
-          "hide": false
+          "hide": true
         },
         {
           "id": "terms",
           "icon": "📜",
           "title": "약관·개인정보",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ready",
           "icon": "🚦",
           "title": "출발 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "health",
           "icon": "🩺",
           "title": "시스템 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "phone_app",
