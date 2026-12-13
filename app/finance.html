@@ -359,6 +359,14 @@ a { color: inherit; text-decoration: none; }
 .fq-more{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.02em;color:rgba(255,255,255,.40);display:flex;align-items:center;gap:8px}
 .fq-more::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.10)}
 #pdfSlot .pdf-ins-card{margin:0 0 10px}
+/* 판 X872 — 「＋ 더 적기」: 칸마다 꼭 묻는 것만 보이고 나머지는 접는다 */
+.sidebar .fq-x{display:none}
+.sidebar .sb-section.fq-all .fq-x{display:block}
+.fq-more-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:4px 0 2px;padding:0 12px;cursor:pointer;font:inherit;
+  font-size:13px;font-weight:800;color:#BFDBFE;background:rgba(96,165,250,.08);border:1px dashed rgba(96,165,250,.30);border-radius:10px;text-align:left}
+.fq-more-btn em{font-style:normal;font-weight:600;color:rgba(255,255,255,.40)}
+.fq-more-btn:hover{background:rgba(96,165,250,.14)}
+.sb-section.fq-all .fq-more-btn{margin-bottom:8px}
 /* 꼬리말이 붙어 두 줄이 된 이름표가 있어도 입력칸 줄은 맞춘다 */
 .sidebar .sf2,.sidebar .sf3{align-items:end}
 .sf3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 4px; }
@@ -1926,8 +1934,9 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
     <div class="pin-x">은퇴 목표액 · 교육자금 · 부동산 · 발표자료가 <b>전부 이 숫자</b>로 셉니다</div>
   </div>
 
-  <!-- 팩트파인딩 — 큰 틀 다섯 칸 (2026-12-13 사장님 「팩트파인딩은 깔끔하게 정리해」)
+  <!-- 팩트파인딩 — 큰 틀 다섯 칸 (2026-12-13 사장님 「팩트파인딩은 깔끔하게 정리해」 → 「너무 복잡해 지금 · 간단하게 정리해줘」)
        ① 가족 ② 소득 ③ 고정 지출 ④ 대출 · 집 ⑤ 생활비 은 펴 두고, ⑥ 저축 · 노후 는 접어 둔다(기둥 길이 — check-fintap).
+       ★ 판 X872 — 칸마다 <b>꼭 묻는 것만</b> 보이고, 나머지는 「＋ 더 적기」(.fq-x) 안에 접었다. 몰라도 계산은 선다.
        보험 · 달러 · 상속은 그 화면을 열 때만 쓰는 칸이라 맨 아래 「더 자세히」 로 접었다.
        ★ 칸 id 는 하나도 안 바꿨다 — 자리만 옮겼으므로 계산은 그대로다. -->
   <div class="fq-start">
@@ -1949,17 +1958,18 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <input type="hidden" id="wk_state" value="" autocomplete="off">
         <div class="sf2">
           <div class="sf"><label>성별</label> <select id="s_gender" onchange="render()"> <option value="">모름 · 고르세요</option><option>남성</option><option>여성</option> </select> </div>
-          <div class="sf"><label>직업/유형</label><input placeholder="예: 직장인" id="s_job" oninput="render()"></div>
-        </div>
-        <div class="sf2">
           <div class="sf"><label>배우자 유무</label> <select id="inh_spouse" onchange="render()"><option value="있음">있음</option><option value="없음">없음</option></select> </div>
-          <div class="sf"><label>자녀 수</label><input placeholder="예: 1" type="number" id="inh_children" min="0" oninput="render()"></div>
         </div>
+        <div class="sf"><label>자녀 수</label><input placeholder="예: 1" type="number" id="inh_children" min="0" oninput="render()"></div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>4칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
         <div class="sf2">
-          <div class="sf"><label>막내 자녀 나이 <small style="font-weight:600;color:#94A3B8">모르면 비워 두세요</small></label><input type="number" id="inh_youngest" placeholder="모름" min="0" oninput="render()"></div>
+          <div class="sf"><label>직업/유형</label><input placeholder="예: 직장인" id="s_job" oninput="render()"></div>
           <div class="sf"><label>은퇴 목표 나이</label><input placeholder="예: 65" type="number" id="s_rage" oninput="render()"></div>
         </div>
+        <div class="sf"><label>막내 자녀 나이 <small style="font-weight:600;color:#94A3B8">모르면 비워 두세요</small></label><input type="number" id="inh_youngest" placeholder="모름" min="0" oninput="render()"></div>
         <div class="sf"><label>직업군 <small style="font-weight:600;color:#94A3B8">보험 기준값의 배수</small></label><select id="s_jobg" onchange="render()"><option value="">모름 (전체 평균)</option><option value="reg">상용근로자 (직장인·공무원 등)</option><option value="tmp">임시·일용근로자</option><option value="self">자영업자</option><option value="etc">기타 (무직 등)</option></select></div>
+        </div>
       </div>
     </div>
 
@@ -1968,14 +1978,16 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 
     <div class="sb-section on">
       <div class="sb-sec-head" onclick="sbToggle(this)">
-        <span><b class="fq-n">2</b><span class="ico">💳</span>소득<em class="fq-sub">한 달 · 만원</em></span><span class="ar">▾</span>
+        <span><b class="fq-n">2</b><span class="ico">💳</span>소득<em class="fq-sub">만원</em></span><span class="ar">▾</span>
       </div>
       <div class="sb-body">
-        <div class="sf"><label>연 총급여(만원)</label><input placeholder="예: 6000" type="number" id="s_gross" oninput="render()"></div>
         <div class="sf2">
+          <div class="sf"><label>연 총급여(만원)</label><input placeholder="예: 6000" type="number" id="s_gross" oninput="render()"></div>
           <div class="sf"><label>배우자 소득/월</label><input placeholder="예: 0" type="number" id="s_spouse" oninput="render()"></div>
-          <div class="sf"><label>사업/부업 실소득/월 <small style="font-weight:600;color:#94A3B8" id="s_self_how">매출 − 경비</small></label><input placeholder="예: 0" type="number" id="s_self" oninput="render()"></div>
         </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>6칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
+        <div class="sf"><label>사업/부업 실소득/월 <small style="font-weight:600;color:#94A3B8" id="s_self_how">매출 − 경비</small></label><input placeholder="예: 0" type="number" id="s_self" oninput="render()"></div>
         <div class="sf2 fin-biz">
           <div class="sf"><label>사업 매출/월 <small style="font-weight:600;color:#94A3B8">사업자만</small></label><input placeholder="예: 1000" type="number" id="s_biz_rev" min="0" oninput="render()"></div>
           <div class="sf"><label>사업 경비/월 <small style="font-weight:600;color:#94A3B8">한 숫자로</small></label><input placeholder="예: 600" type="number" id="s_biz_cost" min="0" oninput="render()"></div>
@@ -1984,6 +1996,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <div class="sf2">
           <div class="sf"><label>임대/배당/이자/월</label><input placeholder="예: 0" type="number" id="s_passive" oninput="render()"></div>
           <div class="sf"><label>기타 소득/월</label><input placeholder="예: 0" type="number" id="s_other" oninput="render()"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -1995,17 +2008,20 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <div class="sb-body">
         <div class="sf2">
           <div class="sf"><label>주거비/월</label><input placeholder="예: 50" type="number" id="s_housing" oninput="render()"></div>
-          <div class="sf"><label>통신/구독/월</label><input placeholder="예: 15" type="number" id="s_telecom" oninput="render()"></div>
-        </div>
-        <div class="sf2">
-          <div class="sf"><label>교통/차량/월</label><input placeholder="예: 30" type="number" id="s_transport" oninput="render()"></div>
           <div class="sf"><label>보장성 보험료/월</label><input placeholder="예: 45" type="number" id="s_insurance" oninput="render()"></div>
         </div>
+        <div class="sf"><label>자녀 교육비/월</label><input placeholder="예: 50" type="number" id="s_edu" oninput="render()"></div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>4칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
         <div class="sf2">
-          <div class="sf"><label>자녀 교육비/월</label><input placeholder="예: 50" type="number" id="s_edu" oninput="render()"></div>
-          <div class="sf"><label>의료/건강/월</label><input placeholder="예: 10" type="number" id="s_medical" oninput="render()"></div>
+          <div class="sf"><label>통신/구독/월</label><input placeholder="예: 15" type="number" id="s_telecom" oninput="render()"></div>
+          <div class="sf"><label>교통/차량/월</label><input placeholder="예: 30" type="number" id="s_transport" oninput="render()"></div>
         </div>
-        <div class="sf"><label>부모 부양비/월</label><input placeholder="예: 0" type="number" id="s_support" oninput="render()"></div>
+        <div class="sf2">
+          <div class="sf"><label>의료/건강/월</label><input placeholder="예: 10" type="number" id="s_medical" oninput="render()"></div>
+          <div class="sf"><label>부모 부양비/월</label><input placeholder="예: 0" type="number" id="s_support" oninput="render()"></div>
+        </div>
+        </div>
       </div>
     </div>
 
@@ -2018,8 +2034,10 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>대출 원리금/월</label><input placeholder="예: 80" type="number" id="s_loan" oninput="render()"></div>
           <div class="sf"><label>총 부채(만원)</label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
         </div>
-        <div class="fq-h">사는 집</div>
         <div class="sf"><label>주택 보유 형태</label> <select id="r_house_type" onchange="render()"> <option>자가(1주택)</option><option>자가(다주택)</option> <option>전세</option><option>월세</option><option>무주택</option> </select> </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>11칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
+        <div class="fq-h">사는 집</div>
         <div class="sf2">
           <div class="sf"><label>주택 현재 시세(만원)</label><input placeholder="예: 50000" type="number" id="r_house_val" oninput="render()"></div>
           <div class="sf"><label>주택 구입연도</label><input placeholder="예: 2015" type="number" id="r_house_year" oninput="render()"></div>
@@ -2034,6 +2052,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         </div>
         <div class="sf"><label>부동산 자산(만원)</label><input placeholder="예: 80000" type="number" id="s_realty" oninput="render()"></div>
         <div class="fq-h">집을 살 계획</div>
+        <div class="fq-h">집을 살 계획</div>
         <div class="sf2">
           <div class="sf"><label>희망 매수 시기</label> <select id="r_buy_plan" onchange="render()"> <option>1년 이내</option><option>2~3년</option> <option>5년 이내</option><option>10년 이내</option><option>미정</option> </select> </div>
           <div class="sf"><label>희망 주택 가격(만원)</label><input placeholder="예: 60000" type="number" id="r_target_val" oninput="render()"></div>
@@ -2041,6 +2060,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <div class="sf2">
           <div class="sf"><label>지역</label> <select id="r_region" onchange="render()"> <option>서울</option><option>경기</option><option>인천</option> <option>부산</option><option>대구</option><option>광주</option> <option>대전</option><option>세종</option><option>지방</option> </select> </div>
           <div class="sf"><label>예상 물가상승률(%)<small style="color:rgba(255,255,255,.34)"> · 맨 위를 따라옵니다</small></label><input type="number" id="r_inflation" value="3" step="0.5" oninput="render()"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -2050,16 +2070,19 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <span><b class="fq-n">5</b><span class="ico">🛒</span>생활비<em class="fq-sub">먹고 쓰는 돈</em></span><span class="ar">▾</span>
       </div>
       <div class="sb-body">
-        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
         <div class="sf2">
           <div class="sf"><label>식비/월</label><input placeholder="예: 80" type="number" id="s_food" oninput="render()"></div>
           <div class="sf"><label>외식/문화/월</label><input placeholder="예: 40" type="number" id="s_dining" oninput="render()"></div>
         </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>3칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
+        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
         <div class="sf2">
           <div class="sf"><label>쇼핑/의류/월</label><input placeholder="예: 30" type="number" id="s_shopping" oninput="render()"></div>
           <div class="sf"><label>여행/취미/월</label><input placeholder="예: 15" type="number" id="s_travel" oninput="render()"></div>
         </div>
         <div class="sf"><label>기타/월</label><input placeholder="예: 5" type="number" id="s_choice_etc" oninput="render()"></div>
+        </div>
       </div>
     </div>
 
@@ -2068,13 +2091,19 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <span><b class="fq-n">6</b><span class="ico">📦</span>저축 · 노후<em class="fq-sub">모으는 돈 · 받을 연금</em></span><span class="ar">▾</span>
       </div>
       <div class="sb-body">
-        <div class="fq-h">매달 모으는 돈</div>
         <div class="sf2">
-          <div class="sf"><label>비상금 적립/월(만원)</label><input placeholder="예: 20" type="number" id="s_emerg" oninput="render()"></div>
+          <div class="sf"><label>연금저축/월(만원)</label><input placeholder="예: 34" type="number" id="s_pension" oninput="render()"></div>
           <div class="sf"><label>지금 쌓인 비상금(만원)</label><input type="number" id="s_emerg_acc" placeholder="모르면 비워 두세요" oninput="render()"></div>
         </div>
         <div class="sf2">
-          <div class="sf"><label>연금저축/월(만원)</label><input placeholder="예: 34" type="number" id="s_pension" oninput="render()"></div>
+          <div class="sf"><label>목표 은퇴 월 생활비</label><input placeholder="예: 400" type="number" id="s_target" oninput="render()"></div>
+          <div class="sf"><label>국민연금 예상(만/월)</label><input placeholder="예: 80" type="number" id="s_nps" oninput="render()"></div>
+        </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>12칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
+        <div class="fq-h">매달 모으는 돈</div>
+        <div class="sf2">
+          <div class="sf"><label>비상금 적립/월(만원)</label><input placeholder="예: 20" type="number" id="s_emerg" oninput="render()"></div>
           <div class="sf"><label>IRP/월(만원)</label><input placeholder="예: 25" type="number" id="s_irp" oninput="render()"></div>
         </div>
         <div class="sf2">
@@ -2083,10 +2112,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         </div>
         <div class="sf"><label>달러·변액(비과세)/월(만원) <small style="font-weight:600;color:#94A3B8">원화로 넣으세요</small></label><input placeholder="예: 30" type="number" id="s_taxfree" oninput="render()"></div>
         <div class="fq-h">노후</div>
-        <div class="sf2">
-          <div class="sf"><label>목표 은퇴 월 생활비</label><input placeholder="예: 400" type="number" id="s_target" oninput="render()"></div>
-          <div class="sf"><label>국민연금 예상(만/월)</label><input placeholder="예: 80" type="number" id="s_nps" oninput="render()"></div>
-        </div>
+        <div class="fq-h">노후</div>
         <div class="sf2">
           <div class="sf"><label>퇴직연금 예상(만/월)</label><input placeholder="예: 0" type="number" id="s_retire_pen" oninput="render()"></div>
           <div class="sf"><label>개인연금 현재액(만)</label><input placeholder="예: 0" type="number" id="s_pen_now" oninput="render()"></div>
@@ -2099,6 +2125,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
         <div class="sf2">
           <div class="sf"><label>기대 수익률(%)</label><input type="number" id="s_ret" value="5" step="0.5" oninput="render()"></div>
           <div class="sf"><label>투자 성향</label> <select id="s_itype" onchange="render();updateRiskUI()"> <option>안정형</option><option>안정추구형</option><option selected>중립형</option> <option>적극투자형</option><option>공격형</option> </select> </div>
+        </div>
         </div>
       </div>
     </div>
@@ -2670,6 +2697,19 @@ function switchTab(tab, btn) {
   }
 }
 function sbToggle(head) { head.closest('.sb-section').classList.toggle('on'); }
+/* 판 X872 — 「＋ 더 적기」 를 누르면 그 칸의 나머지 칸이 펴지고, 다시 누르면 접힌다 */
+function fqMore(btn){
+  var sec=btn.closest('.sb-section'); if(!sec) return;
+  var on=sec.classList.toggle('fq-all');
+  btn.setAttribute('aria-expanded', on?'true':'false');
+  btn.firstChild.nodeValue = on ? '－ 접기 ' : '＋ 더 적기 ';
+}
+/* 접힌 칸 안으로 가야 할 때(한눈에 결과 → 「그 칸으로」 등) 펴 준다 */
+function fqOpenFor(e){
+  var sec=e&&e.closest&&e.closest('.sb-section'); if(!sec) return;
+  sec.classList.add('on');
+  if(e.closest('.fq-x')&&!sec.classList.contains('fq-all')){ var b=sec.querySelector('.fq-more-btn'); if(b) fqMore(b); }
+}
 
 /* ══ 폰에서는 왼쪽 입력칸을 <b>접어 둔다</b> ════════════════════════
    사장님 말씀 — 「재무설계계산기도 핸드폰으로 키니까 안보인다. 왼쪽 메뉴
@@ -12136,7 +12176,7 @@ function glcFill(id){
   glcClose();
   try{ if(typeof sbmShut==='function'&&sbmShut()) sbmSet(false); }catch(e){}
   var e=document.getElementById(id); if(!e) return;
-  var sec=e.closest('.sb-section'); if(sec) sec.classList.add('on');
+  fqOpenFor(e);
   try{ e.scrollIntoView({block:'center'}); }catch(x){}
   try{ e.focus(); }catch(x){}
   e.classList.add('glc-hl'); setTimeout(function(){ e.classList.remove('glc-hl'); },2400);

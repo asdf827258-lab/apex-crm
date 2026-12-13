@@ -173,7 +173,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
     is(await p.$$eval('#xlTask td.v button, #xlComp td.v button', x => x.every(e => e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44)), '점수 칸이 모두 44px 이상 (철칙)');
     is(await p.$eval('#xlTask button.nm', e => e.getBoundingClientRect().width >= 120), '폰에서도 과제명 칸이 120px 이상 — 접은 칸 때문에 빈 칸이 생기지 않는다');
     is(await p.$$eval('[data-ask="신입판정"]', x => x.length) === 1, '최종 판정은 한 곳에서만 말한다');
-    /* 폰 첫 화면에 표가 서나 — 교육생을 넣은 바로 그 화면(아이폰 13 높이 664)에서 과제 줄이 몇 개 보이나 (판 X872) */
+    /* 폰 첫 화면에 표가 서나 — 교육생을 넣은 바로 그 화면(아이폰 13 높이 664)에서 과제 줄이 몇 개 보이나 (판 X874) */
     await p.setViewportSize({ width: 390, height: 664 }); await p.evaluate(() => scrollTo(0, 0));
     const fold = await p.evaluate(() => [...document.querySelectorAll('#xlTask tr[data-row]')].filter(r => r.getBoundingClientRect().bottom <= innerHeight).length);
     is(fold >= 2, '폰(390×664) 첫 화면에서 채점표 과제 줄이 보인다 — 내리지 않아도 ← ' + fold + '줄');
@@ -192,7 +192,7 @@ is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 �
        버튼 꼴이 아니라 「교재가 화면 몇 px 에서 시작하나」 를 잽니다(8번) */
     const vbTop = await p.evaluate(() => { let mx = 1, mn = 1; for (let k = 1; k <= 44; k++) if ((SN_MAT[k] || []).length > mx) { mx = SN_MAT[k].length; mn = k; } openTask(mn); const r = { n: mn, mats: mx, top: Math.round(document.getElementById('vb').getBoundingClientRect().top) }; closeTask(); return r; });
     is(vbTop.top <= 260, '폰(390px)에서 자료가 제일 많은 과제(' + vbTop.n + '번 · ' + vbTop.mats + '개)를 열어도 교재가 화면 위쪽에서 시작 ← ' + vbTop.top + 'px');
-    /* 자료 버튼 이름 — 짧고, 한 과제 안에서 같은 이름 둘이 없다 (판 X872 · 「AP 교과서」 버튼 둘이 섰던 자리) */
+    /* 자료 버튼 이름 — 짧고, 한 과제 안에서 같은 이름 둘이 없다 (판 X874 · 「AP 교과서」 버튼 둘이 섰던 자리) */
     const chipBad = await p.evaluate(() => { const r = []; for (let k = 1; k <= 44; k++) { openTask(k); const t = [...document.querySelectorAll('#pg .mt button')].map(b => b.textContent);
       t.forEach((x, i) => { if (x.length > 16) r.push(k + ':' + x); if (t.indexOf(x) !== i) r.push(k + ':같은 이름 ' + x); }); } return r; });
     is(!chipBad.length, '자료 버튼 이름이 짧고(16자 안) 한 과제 안에서 겹치지 않는다 ← ' + chipBad.slice(0, 4).join(' / '));

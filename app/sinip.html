@@ -90,7 +90,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hd>input{width:100%;border-top:0;border-left:0;padding:0 6px;background:#fff;font-size:15px;border-radius:0}
 .hd>.ro{padding:0 8px;font-weight:800;background:#fff}
 .hd>.wide{grid-column:2/-1}
-/* 폰 첫 화면에 표가 서게 — 인적사항은 한 줄로 접고, 누르면 펼칩니다 (판 X872 · 「설계사들이 단번에 사용할 수 있는지」) */
+/* 폰 첫 화면에 표가 서게 — 인적사항은 한 줄로 접고, 누르면 펼칩니다 (판 X874 · 「설계사들이 단번에 사용할 수 있는지」) */
 details.hdw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:800}
 details.hdw>summary::-webkit-details-marker{display:none}
 details.hdw>summary .st{color:var(--sub);font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -439,7 +439,7 @@ function renderRec(c){
       위: 점수(1~4) · 자료 고르기 / 아래: 고른 자료를 그대로 (교재 쪽 · 담보 사전 · 화법 한 권 …).
       자료가 없는 과제는 「📋 과제」(실습 · 증빙 · 확인 포인트 · 요청한 자료)가 먼저. ── */
 /* 자료 버튼은 짧은 이름만 — 「우리 자료 원본 — 초회 상담 진행 · …」 처럼 길면 옆 버튼이 가려져 밀 수 있는 줄 모릅니다.
-   긴 이름은 버튼의 title 과 자료 위 띠(vbar)에 그대로 남습니다. (판 X872) */
+   긴 이름은 버튼의 title 과 자료 위 띠(vbar)에 그대로 남습니다. (판 X874) */
 var MT_MAX=11;
 function mtCut(s){s=String(s||'').replace(/\s*\([^)]*\)\s*$/,'');return s.length>MT_MAX?s.slice(0,MT_MAX-1)+'…':s;}
 function mtHead(t){return mtCut(String(t||'').split(' — ')[0]);}
