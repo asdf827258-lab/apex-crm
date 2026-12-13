@@ -842,6 +842,18 @@ body.present .pbar{display:flex;position:fixed;left:50%;transform:translateX(-50
      · 강조 낱말 색을 표지마다 style="…" 로 붙여 놓아 coverC 만 빠뜨렸고,
        그 화면에서만 <b>기울임체</b>로 섰다.
    그래서 모양은 여기 한 벌만 두고, 표지마다 바꾸는 것은 <b>색 네 개</b>뿐이다. */
+/* 이음 장 (판 X866) — 계산 뒤 「이제 왜 그런지」 목차. 발표에서만 섭니다 */
+body:not(.present) section.pbridge{display:none!important}
+.pbr-list{display:grid;gap:10px;margin-top:22px;max-width:860px}
+.pbr-st{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;font:inherit;
+  background:#fff;border:1px solid var(--line,#E3E7EC);border-radius:16px;padding:16px 20px;min-height:56px;
+  transition:border-color .15s,background .15s}
+.pbr-st:hover{border-color:#C8A25B;background:#FFFDF6}
+.pbr-st b{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:#F7EFD9;color:#8A6A1F;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+.pbr-st span{flex:1;font-size:clamp(16px,1.35vw,19px);font-weight:800;color:var(--ink,#0F172A);line-height:1.45}
+.pbr-st i{font-style:normal;font-size:22px;color:#B8A06A}
+.pbr-x{margin-top:16px;font-size:13.5px;color:var(--ink3,#6B7688)}
 .pcover{display:none;background:radial-gradient(120% 90% at 12% 0%,var(--cv1) 0%,var(--cv2) 58%,var(--cv3) 100%)}
 body.present section.pcover.pon{display:flex;align-items:center;min-height:100vh;
   padding:60px 0 140px;color:#fff}
@@ -1527,6 +1539,17 @@ h2 em.e{color:var(--edu-d)}
 
 <!-- ══ 트랙 A : 원화 ══ -->
 <div class="track" id="trackW">
+<section class="pbridge" id="wbr">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="tag gold">이어서</span>
+      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
+      <p class="lead">앞에서 본 연금액은 아래 여섯 가지가 겹쳐 나온 결과입니다. 하나씩 보시면 <b>왜 지금 준비해야 하는지</b>가 보입니다.</p>
+    </div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="gap"><b>1</b><span>버는 기간보다 쓰는 기간이 깁니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="nps"><b>2</b><span>국민연금만으로는 비는 칸이 생깁니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="math"><b>3</b><span>얼마가 비는지는 세어 보면 나옵니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="time"><b>4</b><span>연금에서 가장 비싼 것은 시간입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="legacy"><b>5</b><span>남기는 돈까지 함께 준비됩니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="table"><b>6</b><span>상품을 나란히 놓고 · 자주 묻는 말씀</span><i>›</i></button></div>
+    <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
+  </div>
+</section>
 <section id="how">
   <div class="wrap">
     <div class="sec-head rv">
@@ -1977,6 +2000,17 @@ h2 em.e{color:var(--edu-d)}
 
 <!-- ══ 트랙 B : 달러 ══ -->
 <div class="track off" id="trackD">
+<section class="pbridge" id="dbr">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="tag gold">이어서</span>
+      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
+      <p class="lead">앞에서 본 금액을 <b>왜 달러로</b> 모으는지, 차례대로 짚겠습니다.</p>
+    </div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="c1"><b>1</b><span>자산은 나눠도 통화는 나눈 적이 없습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="c2"><b>2</b><span>위기는 주기적으로 옵니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="c3"><b>3</b><span>달러는 투자가 아니라 보험입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="c4"><b>4</b><span>달러 예금이 답이 아닌 까닭</span><i>›</i></button><button type="button" class="pbr-st" data-pj="switch"><b>5</b><span>나중에 저축으로 갈아타는 길</span><i>›</i></button><button type="button" class="pbr-st" data-pj="compare"><b>6</b><span>두 상품은 쓰임이 다릅니다</span><i>›</i></button></div>
+    <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
+  </div>
+</section>
 <section class="pcover" id="coverD"><div class="wrap">
    <div class="cvtxt">
   <span class="eyebrow">● 달러 자산 리포트</span>
@@ -2517,6 +2551,17 @@ h2 em.e{color:var(--edu-d)}
 
 <!-- ══ 트랙 C : 투자 vs 보험 ══ -->
 <div class="track off" id="trackT">
+<section class="pbridge" id="tbr">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="tag gold">이어서</span>
+      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
+      <p class="lead">같은 미국 시장에 넣어도 <b>무엇에 담느냐</b>로 남는 돈이 달라집니다. 그 까닭을 짚겠습니다.</p>
+    </div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="t1"><b>1</b><span>담는 그릇에 따라 남는 돈이 다릅니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="tdca"><b>2</b><span>한 번에 넣을까, 나눠 넣을까</span><i>›</i></button><button type="button" class="pbr-st" data-pj="tgmdb"><b>3</b><span>보험에만 있는 것 — GMDB</span><i>›</i></button><button type="button" class="pbr-st" data-pj="thealth"><b>4</b><span>세금보다 무서운 건강보험료</span><i>›</i></button><button type="button" class="pbr-st" data-pj="tsum"><b>5</b><span>한 장으로 정리하면</span><i>›</i></button></div>
+    <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
+  </div>
+</section>
 <section class="pcover" id="coverT"><div class="wrap">
    <div class="cvtxt">
   <span class="eyebrow">● 투자 vs 보험</span>
@@ -3203,6 +3248,17 @@ h2 em.e{color:var(--edu-d)}
 
 <!-- ══ 트랙 D : 교육자금 ══ -->
 <div class="track off" id="trackE">
+<section class="pbridge" id="ebr">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="tag gold">이어서</span>
+      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
+      <p class="lead">앞에서 본 금액이 <b>어디서 오는 돈인지</b>, 왜 지금이어야 하는지 짚겠습니다.</p>
+    </div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="eprob"><b>1</b><span>아이 하나 가르치는 데 드는 돈</span><i>›</i></button><button type="button" class="pbr-st" data-pj="ewhy"><b>2</b><span>지금 안 하면 다시 오지 않는 돈</span><i>›</i></button><button type="button" class="pbr-st" data-pj="e1"><b>3</b><span>나라가 아이 앞으로 주는 돈</span><i>›</i></button><button type="button" class="pbr-st" data-pj="eimf"><b>4</b><span>유학비를 정하는 건 환율입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="eplan"><b>5</b><span>왜 달러 단기납이어야 합니까</span><i>›</i></button></div>
+    <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
+  </div>
+</section>
 <section class="pcover" id="coverE"><div class="wrap">
    <div class="cvtxt">
   <span class="eyebrow">● 교육자금 리포트</span>
@@ -4037,6 +4093,17 @@ h2 em.e{color:var(--edu-d)}
 
 <!-- ══ 트랙 C : 일시납 · 쿠폰 운용 ══ -->
 <div class="track off" id="trackC">
+<section class="pbridge" id="cbr">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="tag gold">이어서</span>
+      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
+      <p class="lead">건물 월세와 쿠폰이 <b>무엇이 다른지</b>, 받으실 때 무엇을 보셔야 하는지 짚겠습니다.</p>
+    </div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="cp1"><b>1</b><span>건물을 갖는 것과 월세를 받는 것은 다릅니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="cp1a"><b>2</b><span>월세에 따라붙는 세금 · 고지서 · 빈 달</span><i>›</i></button><button type="button" class="pbr-st" data-pj="cp3"><b>3</b><span>쿠폰이 무엇입니까</span><i>›</i></button><button type="button" class="pbr-st" data-pj="cpmoney"><b>4</b><span>받는 방법에 따라 달라집니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="cp5"><b>5</b><span>비과세는 요건을 충족할 때입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="cp6"><b>6</b><span>부동산과 쿠폰을 나란히</span><i>›</i></button></div>
+    <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
+  </div>
+</section>
 <section class="pcover" id="coverC"><div class="wrap">
    <div class="cvtxt">
   <span class="eyebrow">● 일시납 · 쿠폰 운용 리포트</span>
@@ -8733,16 +8800,28 @@ const PRES_TRK = {trackW:'w', trackD:'d', trackT:'t', trackE:'e', trackC:'c'};
 /* 트랙별로 완전히 독립된 발표 구성.
    공통 도입부(소득공백·국민연금·공무원연금·필요자금·시간의 값)는 연금 발표에만 들어간다 —
    달러·투자세금·교육자금 발표에서 국민연금 얘기부터 시작하면 흐름이 끊긴다. */
+/* ★★★ <b>계산이 맨 앞</b> (판 X866 · 사장님 말씀 2026-12-13 「발표덱에서 계산하는게 뒤에 있는게 그게 맨 앞으로
+     나오게 하고, 뒤에 고객을 이해시킬수 있도록 강의자료 다시 다듬어줘」).
+     다섯 갈래 모두 <b>표지 → 계산 장 → 이음 장(?br) → 강의 → 마무리</b> 차례입니다.
+     ★ 이음 장(wbr · dbr · tbr · ebr · cbr)은 「숫자는 보셨습니다 — 이제 왜 그런지」 를 말하고,
+       뒤 강의 장들을 목차로 세워 눌러서 바로 갑니다. 발표에서만 섭니다(스크롤 화면에는 안 섬).
+     ★ legacy3(「상담에서는 이렇게 쓰십시오」)은 <b>설계사에게 하는 말</b>이라 고객 발표에서 뺐습니다 —
+       erg · ecalc 를 뺀 것과 같은 까닭입니다. 화면은 그대로 있어 스크롤로 보십니다.
+     ★ 교육자금의 「왜 해야 하는지」 세 쪽(eprob · enews · ewhy)은 이제 표지 바로 뒤가 아니라 <b>강의 맨 앞</b>입니다 —
+       뒤에 하신 말씀이 위에 섭니다(check-edudeck [3] 도 그렇게 고침). 지키는 자 check-calcfirst. */
 const DECK = {
-  w:['hero','gap','nps','nps2','gongmu','gongmu2','math','math2','time','how',
-     'calc','calc2','calc3','calc4','calc5','calc5b','calc6','calc7','calc8',
-     'legacy','legacy2','legacy3','estate','table','table2','table3','faq','close'],
-  d:['coverD','c1','c2','ckey','c3','c4',
+  w:['hero',
+     'calc','calc2','calc3','how','calc4','calc5','calc5b','calc6','calc7','calc8',
+     'wbr','gap','nps','nps2','gongmu','gongmu2','math','math2','time',
+     'legacy','legacy2','estate','table','table2','table3','faq','close'],
+  d:['coverD',
      'dcalc','dcalc2','dcalc3','dcalc4','dcalc5',
+     'dbr','c1','c2','ckey','c3','c4',
      'switch','switch1b','switch2','switch3','compare','close'],
-  t:['coverT','tdca','tdca2','tdca3','tdca4','tdca5','tdca6',
-     't1','tgrow','tgrow2','tgrow3','tgmdb','tgmdb2','thealth',
-     'tfund','tfund2','tfund3','tsum','tsum2','tclose','tclose2','close'],
+  t:['coverT',
+     'tgrow','tgrow2','tgrow3','tfund','tfund2','tfund3',
+     'tbr','t1','tdca','tdca2','tdca3','tdca4','tdca5','tdca6',
+     'tgmdb','tgmdb2','thealth','tsum','tsum2','tclose','tclose2','close'],
   /* 🎓 교육자금 — 판 X334 에서 <b>한 쪽에 한 가지</b>로 갈랐습니다.
      ★ 「왜 지금인가」(ewhy)를 <b>표지 바로 뒤</b>에 둡니다 (사장님 말씀
        「왜 해야되는지 어필하고」).
@@ -8759,11 +8838,14 @@ const DECK = {
      ⚠ 뺄 수 있게 된 까닭 — 교육자금은 다섯 갈래 중 <b>혼자 .panel 이
        없어</b> 발표 중 「⚙ 조건」 이 <b>죽은 단추</b>였습니다. 그래서 입력
        폼이 쪽으로 서 있어야 했습니다. 단추를 살리고 쪽을 뺍니다. */
-  e:['coverE','eprob','enews','ewhy','e1','e2','ecalc2','ecalc2k','ecalc2b','ecalc2t','ecalc2sum','ecalc2fx','ecalc2fx2','ecalc2dep',
-     'ecalc3','ecalc3n','ecalc3b','eimf','eimf2','eimf2b','eimf3',
+  e:['coverE','ecalc2','ecalc2k','ecalc2b','ecalc2t','ecalc2sum','ecalc2fx','ecalc2fx2','ecalc2dep',
+     'ecalc3','ecalc3n','ecalc3b',
+     'ebr','eprob','enews','ewhy','e1','e2','eimf','eimf2','eimf2b','eimf3',
      'eplan','eplan2','close'],
-  c:['coverC','cp1','cp1x','cp1a','cp1b','cp1c','cp2','cp3','cpmoney','cpmoney2',
-     'cpcalc','cpcalc2','cpcalc3','cp5','cp5b','cp6','close']
+  c:['coverC',
+     'cpcalc','cpcalc2','cpcalc3',
+     'cbr','cp1','cp1x','cp1a','cp1b','cp1c','cp2','cp3','cpmoney','cpmoney2',
+     'cp5','cp5b','cp6','close']
 };
 function presList(){
   const k = (typeof window.__curTrack === 'function') ? window.__curTrack() : 'w';
@@ -8791,6 +8873,13 @@ function presGo(i){
      모양이 문제였으므로, 한 줄짜리 표로 바꿔 <b>빠뜨릴 자리를 없앤다.</b>       */
   if(trk) window.__redraw(PRES_TRK[trk.id] || 'w');
 }
+/* 이음 장 목차 — 누르면 그 장으로 (판 X866). 차례를 아는 곳은 PRES.list 하나라 여기서 또 세지 않습니다 (5번) */
+document.addEventListener('click', e=>{
+  const b = e.target.closest ? e.target.closest('.pbr-st') : null;
+  if(!b || !PRES.on) return;
+  const n = PRES.list.findIndex(s=>s.id===b.dataset.pj);
+  if(n >= 0) presGo(n);
+});
 function presEnter(){
   PRES.on = true;
   document.body.classList.add('present');
