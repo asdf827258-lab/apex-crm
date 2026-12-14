@@ -33,7 +33,7 @@ ctx.window = ctx; vm.createContext(ctx);
 try { vm.runInContext(G, ctx); } catch (e) { console.log('    ' + e.message); }
 
 console.log('📚 성장 로드맵 「전체 과목」 (판 X644)');
-console.log('\n[1] 🎓 신입 4주 교과서 맨 아래 — 접힌 📚 전체 과목 (판 X913 · 🌱 성장 과정 화면은 걷음)');
+console.log('\n[1] 🎓 신입 4주 교과서 맨 아래 — 접힌 📚 전체 과목 (판 X923 · 🌱 성장 과정 화면은 걷음)');
 is(/<details class="t-card gr-all"/.test(G) && /<summary>📚 전체 과목/.test(G) && /\+grAllHtml\(\)\+'<\/details>'/.test(G), '📚 전체 과목이 접힌 칸으로 선다');
 is(/function renderSinipPage\(\)\{[\s\S]{0,1600}?grAllPane\(\)/.test(IX) && !/function renderGrow\(/.test(G), '그 칸은 <b>교과서 화면 맨 아래</b>에 서고, 성장 과정 화면(renderGrow)은 없다');
 is(!/var GR_LV=|var GR_KNOW=|var GR_CUST=/.test(G), '옛 로드맵 표(레벨 · 매번 · 고객 앞)가 남지 않음');
@@ -50,7 +50,7 @@ is(acad.length >= 11 && !noAcad.length, '교재 장 ' + acad.length + '개가 GR
 is(S.every(x => (x.it || []).every(i => i[1] && !/\d\s*(%|원|만|억|배)/.test(i[1]))), '줄마다 한 줄 설명 · 금액 · 비율 숫자 없음');
 
 console.log('\n[3] 빠짐 없이');
-const cover = grow.filter(x => x !== 'sinip' && all.indexOf(x) < 0);   /* 판 X913 — 대표 칸(교과서)은 이 목록의 주인 */
+const cover = grow.filter(x => x !== 'sinip' && all.indexOf(x) < 0);   /* 판 X923 — 대표 칸(교과서)은 이 목록의 주인 */
 is(grow.length > 5 && !cover.length, '성장 묶음 메뉴 ' + (grow.length - 1) + '칸이 전체 과목에 다 섬' + (cover.length ? ' ← 빠짐: ' + cover.join(', ') : ''));
 
 console.log('\n[4] 체크는 한 길과 같은 자리');

@@ -16,7 +16,7 @@
    ⑥ 숨긴 칸도 ☰ 메뉴 찾기에 <b>제 이름으로</b> 선다
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
-   ⑨ 🌱 성장 — 메뉴엔 🎓 신입 4주 교과서 한 칸(판 X913) · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   ⑨ 🌱 성장 — 메뉴엔 🎓 신입 4주 교과서 한 칸(판 X923) · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
    · 🗂 하루 시작 7칸 → 3칸 · 📇 내 고객 4칸 → 2칸 (판 X883 — 홈 · 내 할 일 · 고객 명단은 그대로)
    ⑪ ⚙️ 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판 · 띠에 줄이 없다 — 죽은 줄 막기 (판 X882)
    ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
@@ -216,7 +216,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     return { show: g.items.filter(i => !i.hide).map(i => i.id), orgAll: o.items.map(i => i.id), host: ['emcenter', 'educal'].map(csgHostOf),
       orphan: hid.filter(id => id !== 'helpme' && !inSubj(id)) };   /* helpme 는 판 X871 전부터 숨어 「도와줘」 로 엽니다 */
   });
-  ok(gw.show.length === 1 && gw.show[0] === 'sinip', '⑨ 메뉴 「성장」 에 서는 칸(판 X913 — 🎓 신입 4주 교과서) ' + gw.show.length + '개 — ' + gw.show.join(' · '));
+  ok(gw.show.length === 1 && gw.show[0] === 'sinip', '⑨ 메뉴 「성장」 에 서는 칸(판 X923 — 🎓 신입 4주 교과서) ' + gw.show.length + '개 — ' + gw.show.join(' · '));
   /* 판 X878 — 조직 관리도 묶었으니 「메뉴에 선다」 가 아니라 「조직 관리 묶음(팀 운영)으로 가는 길이 있다」 를 봅니다 */
   ok(gw.orgAll.indexOf('emcenter') >= 0 && gw.orgAll.indexOf('educal') >= 0 && gw.host.join() === 'org_hub,org_hub', '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 의 팀 운영 묶음에 섭니다 (' + gw.host.join(' · ') + ')');
   ok(gw.orphan.length === 0, '⑨ 숨긴 성장 화면은 모두 로드맵 「전체 과목」 에 섭니다' + (gw.orphan.length ? ' — 빠진 것: ' + gw.orphan.join(' · ') : ''));
