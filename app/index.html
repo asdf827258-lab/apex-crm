@@ -15434,6 +15434,8 @@ function arPaint(){
 function arPaintTail(){
   var m=document.getElementById('ckArMini');
   if(m)m.innerHTML=arMiniHtml(m.getAttribute('data-face')||'me');
+  /* 🏆 판 X884 — 메뉴의 600클럽 화면을 명단을 읽기 전에 열었으면, 다 읽은 이 자리에서 한 번 다시 그립니다(열려 있을 때만 · 서버 안 부름) */
+  try{ if(document.getElementById('c6pg')&&typeof window.c6PgPaint==='function')window.c6PgPaint(); }catch(e6){}
 }
 function renderAiRep(){
   arCss();
@@ -16138,6 +16140,10 @@ var TABS=[
  ]},
  {group:'하루 시작',items:[
    {id:'home',icon:'🏠',title:'홈',cnt:'',ak:'홈'},
+   /* 🏆 판 X884 — 사장님 말씀 (2026-12-14) 「고객관리 [600 클럽] 이 조금 더 잘 보일수 있도록 메뉴를 짜주고, 만들어줘」.
+      홈에서는 「오늘의 미션」 안에 접힌 한 줄이라 메뉴에서 바로 갈 길이 없었습니다 — 홈 바로 밑에 한 칸.
+      몸은 새로 세지 않습니다: 홈이 쓰는 600클럽 칸 넷을 그대로 한 화면에(app/home-v2.js c6PageHtml · 5번). 누구나 봅니다(문 = 홈). */
+   {id:'c600',tk:'홈',icon:'🏆',title:'고객관리 [600클럽]',cnt:'',ak:'홈 600클럽 육백클럽 활동량 점수 오늘 권유 걸 분 이번 달 고객관리'},
    /* 🩺 고지체크 — 2026-11-26 사장님 「단숨에 고지체크가 메인메뉴가 되고 여기 안에서 예외질환에 맞는 상품까지 찾아서 연계」.
       알릴의무 · 가입 가능한 회사·상품 · 보험금 찾아줌 · 청구 한 건이 이 한 화면(고지체크 진료분석) 안에 있다. 예외질환 인수확인 목록 메뉴는 숨겼다.
       id 는 그대로 med_disclosure — 찾기 낱말·영업 한 바퀴·점검이 id 로 가리킨다. 권한(ak)도 원래 그대로. */
@@ -16545,6 +16551,7 @@ var TABS=[
 var TAB_META={
  myperf:{tag:'MY',title:'내 업적 입력',desc:'신계약을 한 번 넣으면 EM · 월간보고 · 리더 화면에 같은 숫자로 섭니다.'},
  mytodo:{tag:'MY',title:'내 할 일',desc:'내 할 일 앱을 새 창으로 엽니다 — 같은 아이디, 내 것만 보여요.'},
+ c600:{tag:'MY',title:'고객관리 [600클럽]',desc:'오늘 점수 · 오늘 권유 · 포지션별 걸 분 · 이번 달 600P — 홈 「오늘의 미션」 과 같은 셈입니다.'},
  emcenter:{tag:'교육시스템EM',title:'EM 전용 운영센터',desc:'아래 단추를 누르면 새 탭으로 열립니다. 주소가 달라 거기서 한 번 더 로그인하십시오.'},
  insight:{tag:'상품전략기',title:'상품전략기 · 월간 상품 인사이트',desc:'보험사 GA 소식지·약관을 달마다 읽어 이번 달 결론 · 추천 순위 · 조합 세트 · 약관 비교를 한 쪽에 모았습니다.'},
  edu:{tag:'성장',title:'성장 로드맵',desc:'입사부터 경력자까지 레벨 하나씩 — 한 길(순서대로 · 열두 주제 합격까지) · 매번(찾아 쓰기) · 고객 앞(같이 보기). 화면은 제자리에 있고 여기서 문만 엽니다.'},
@@ -16640,7 +16647,7 @@ var NAV_WHEN_G=[
 var NAV_WHEN={
   recruit:'meet',        /* 「채용 대기열」 · 채용 */
  /* 🌅 오늘 — 매일 여는 것 */
- home:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
+ home:'today', c600:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
  /* 🤝 고객 만나기 — 준비하고, 앞에서 쓰는 것 */
  fact_find:'meet', bojang:'meet', bapd:'meet', frmake:'meet', compare:'meet',
@@ -22357,7 +22364,7 @@ function osFullMode(on){
    ★ <b>표에 적는 것</b>과 <b>정말 그 색이 되는 것</b>은 다릅니다 (판 X02 에서 데인 자리).
    ⚠ 이 표 <b>안</b>에는 주석을 적지 마십시오 — 자가 쉼표로 끊어 읽어서 주석을
      화면 이름으로 셉니다(제가 그렇게 해서 한 번 울렸습니다 · 8번).          */
-var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
+var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
             recruit:1,voiceasst:1,growboard:1,assistant:1,airep:1,brain:1,notice:1,
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
@@ -22936,6 +22943,7 @@ function go(tab){
   else if(tab==='news_live'){dyn.innerHTML=renderNewsLive();if(typeof osNewsLiveAfterRender==='function')osNewsLiveAfterRender();}
   else if(tab.indexOf('biz_')===0){dyn.innerHTML=(typeof renderBiz==='function')?renderBiz(tab):'';if(tab==='biz_news'&&typeof osBizNewsAfterRender==='function')osBizNewsAfterRender();}
   else if(tab==='recruit'){dyn.innerHTML=renderRecruit();if(typeof osRecruitAfterRender==='function')osRecruitAfterRender();}
+  else if(tab==='c600')dyn.innerHTML='<div class="hv2 c6pg" id="c6pg">'+((typeof window.c6PageHtml==='function')?window.c6PageHtml():'<div class="c6pg-wait">600클럽 화면을 읽는 중이에요</div>')+'</div>';   /* 🏆 판 X884 */
   else if(csgHub(tab))dyn.innerHTML=renderHubBoard(tab);   /* 💬 판 X863 — 상담 도구 묶음 넷은 분류판 */
   else dyn.innerHTML=renderToolPage(tab);
   try{csgBand(tab);}catch(e){}   /* 💬 판 X863 — 묶인 화면 맨 위 형제 띠 */
@@ -50580,8 +50588,8 @@ var MAN_MAP=[
      chips:[['mikki','🎣','미끼 레이더']],
      how:'약관·판매자료를 올려 두면 어느 담보가 남들보다 센지 뽑아 줍니다. 올린 자료는 이 브라우저 안에만 쌓이고 서버로 나가지 않습니다. 사업단장만 보입니다.'},
     {no:2,ic:'🌅',cat:'하루 시작',when:'아침에 켜서 제일 먼저',
-     chips:[['home','🏠','홈'],['mytodo','📋','내 할 일'],['day_hub','🗂','하루 도구'],['assistant','🤖','오늘의 AI 비서'],['voiceasst','🎙️','음성 비서'],['myperf','✍️','내 업적 입력'],['airep','🧭','TFA 업무관리'],['brain','🧠','윤시현의 두뇌']],
-     how:'메뉴에는 <b>🏠 홈</b> · <b>📋 내 할 일</b> · <b>🗂 하루 도구</b> 세 칸만 섭니다(판 X883) — 하루 도구를 누르면 AI 비서 · 음성 비서 · 내 업적 입력 · TFA 업무관리 · 알릴의무가 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 오늘 할 일과 오늘 터치할 사람을 확인합니다. 홈 화면에는 <b>✅ 팀 할 일</b>이 함께 뜹니다 — 모두가 보고, 확인(체크)은 담당자 본인만 누릅니다. 두뇌는 대표의 지식·강의를 넣어 두고 꺼내 쓰는 곳입니다.'},
+     chips:[['home','🏠','홈'],['c600','🏆','고객관리 [600클럽]'],['mytodo','📋','내 할 일'],['day_hub','🗂','하루 도구'],['assistant','🤖','오늘의 AI 비서'],['voiceasst','🎙️','음성 비서'],['myperf','✍️','내 업적 입력'],['airep','🧭','TFA 업무관리'],['brain','🧠','윤시현의 두뇌']],
+     how:'메뉴에는 <b>🏠 홈</b> · <b>🏆 고객관리 [600클럽]</b> · <b>📋 내 할 일</b> · <b>🗂 하루 도구</b> 네 칸이 섭니다(판 X883 · X884) — 600클럽은 오늘 점수 · 오늘 권유 · 포지션별 걸 분 · 이번 달을 한 화면에 세우고, 홈 「오늘의 미션」 과 같은 수를 말합니다. 하루 도구를 누르면 AI 비서 · 음성 비서 · 내 업적 입력 · TFA 업무관리 · 알릴의무가 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 오늘 할 일과 오늘 터치할 사람을 확인합니다. 홈 화면에는 <b>✅ 팀 할 일</b>이 함께 뜹니다 — 모두가 보고, 확인(체크)은 담당자 본인만 누릅니다. 두뇌는 대표의 지식·강의를 넣어 두고 꺼내 쓰는 곳입니다.'},
     {no:3,ic:'🗂',cat:'내 고객',when:'누구를 만나는지 정할 때',
      chips:[['clients','🗂️','고객 365일'],['cust_hub','📇','고객 관리'],['keep4','📆','4년 유지관리'],['rjnews','📰','거절 고객 소식'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
      how:'메뉴에는 <b>👥 고객</b> · <b>📇 고객 관리</b> 두 칸만 섭니다(판 X883) — 고객 관리를 누르면 4년 유지관리 · 거절 고객 소식 · 상담카드가 섭니다. 고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
