@@ -361,7 +361,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
       { title: '실손 비급여 개편', link: 'javascript:alert(1)', source: '머니투데이', date: '2026-12-11', tags: ['제도변경'], score: 60, why: ['누구나 해당돼서 말 걸기 쉬움'] }]);
     store.mikki_concept = JSON.stringify({ month: '12월', 컨셉: '뇌·심장 3종' });
     const hw = I.hubWrap(page);
-    is(/id="nwcTabs"/.test(hw) && (hw.match(/onclick="nwcGo\('/g) || []).length === 3 && /📜 보낼 한 장/.test(hw) && />📰 뉴스</.test(hw) && /🎣 미끼 레이더/.test(hw), '정책·상품 뉴스 맨 위 탭 셋(한 줄) — 📜 보낼 한 장 · 📰 뉴스 · 🎣 미끼 레이더');
+    is(/id="nwcTabs"/.test(hw) && (I.nwcTabsHtml().match(/onclick="nwcGo\('/g) || []).length === 3 && /📜 보낼 한 장/.test(hw) && />📰 뉴스</.test(hw) && /🎣 미끼 레이더/.test(hw), '정책·상품 뉴스 맨 위 탭 셋(한 줄) — 📜 보낼 한 장 · 📰 뉴스 · 🎣 미끼 레이더');
     is(hw.indexOf('id="nwcTabs"') < hw.indexOf('id="nwcMikki"') && hw.indexOf('id="nwcMikki"') < hw.indexOf('id="cnHost"') && hw.indexOf('id="cnHost"') < hw.indexOf('id="nwcNews"') && hw.indexOf('id="nwcNews"') < hw.indexOf('오늘 들어온 뉴스'), '한 화면 차례 — 탭 → (🎣 누르면 펼침) → 📜 한 장 → 📰 뉴스');
     is(/class="rpt-sec" id="nwcMikki"/.test(hw) && /#nwcMikki\{display:none\}#nwcMikki\.on\{display:block\}/.test(SRC) && /mk\.className = 'rpt-sec' \+ \(k === 'mikki'/.test(SRC), '🎣 칸은 평소 접힘 · 탭을 누르면 펼침 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦)');
     is(hw.indexOf('<details class="bzn-fold">표</details>') > 0 && hw.indexOf('카드') > 0 && hw.indexOf(LIVE) > 0, '원래 있던 칸은 하나도 안 빠진다(덧붙이기만)');
@@ -371,7 +371,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     const pm = I.polFromMikki(0);
     is(pm && pm.pol && pm.kicker === '신상품' && pm.pts.length === 1 && pm.src === '한국경제', '미끼 뉴스 → 📜 한 장(기사 제목 그대로 · 숫자 안 지어냄)');
     store.mikki_news = '[]';
-    is(/아직 미끼 레이더가 받아 둔 뉴스가 없어요/.test(I.mikkiHtml()), '받아 둔 뉴스가 없으면 그렇다고 말한다');
+    is(/아직 모은 소식이 없어요/.test(I.mikkiHtml()), '모은 소식이 없으면 그렇다고 말한다 · 🔄 새로 모으기');
     is(/b\.id = 'nwcFloat'/.test(SRC) && /className = 'ff-hub'/.test(SRC) && /go\('biz_news'\)/.test(SRC) && /#mikkiScreen \.fin-float/.test(SRC), '미끼 레이더 전체 화면에 「📰 뉴스·미끼 센터」 단추 — 오가는 길 하나');
     const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     is(/g\.c6Act = function \(k, d, key\)/.test(HV) && /o\.xs\[key\]/.test(HV) && /c6Me\(\)/.test(HV), '600클럽 — home-v2 c6Act(시트 없이 ＋) · 같은 열쇠 하루 한 번 · 내 화면만');
@@ -412,9 +412,52 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(I.whoWhy(I.whoRank({ id: 'c2' }, '암·치료비')) === '⭐ 추천 · 연락 기록 없음' && I.whoWhy(I.whoRank({ id: 'c3' }, '암·치료비')) === '이 갈래 아직 안 보냄' && I.whoRank({ id: 'c1' }, '암·치료비').r === 2, '추천 까닭을 줄에 적는다');
     win.inwWhoGo('c2');
     is(c6.length === 1 && c6[0].join() === 'ta,1,inw:c2', '보낸 고객을 적으면 600클럽 TA +1P(열쇠 = 고객 · 같은 분 하루 한 번은 c6Act 가 막음)');
-    const hb = SRC.slice(SRC.indexOf('📰 뉴스·미끼 센터 · 💬 답장 왔어요'), SRC.indexOf('/* 점검용 */'));
+    const hb = SRC.slice(SRC.indexOf('📰 뉴스·미끼 센터 · 💬 답장 왔어요'), SRC.indexOf('🗂 상담 준비 한 장 · 🔁 다른 각도 한 장 · 🎣 미끼 레이더 한 곳'));
+    win.__T = { saved, META };
     const hc = hb.replace(/\/\*[\s\S]*?\*\//g, '');
     is(hb.length > 3000 && (hc.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|setItem/.test(hc), '새 표·새 저장 길 0 — 답장은 cmSave 한 번 · 미끼 뉴스는 읽기만(setItem 없음)');
+  }
+
+  head('⑥++++++++++++ 🗂 상담 준비 한 장 · 🔁 다른 각도 한 장 · 🎣 미끼 레이더 한 곳 (판 X896)');
+  {
+    const I = win._inw, saved = win.__T.saved, META = win.__T.META;
+    const D = { month: '2026-12', list: [
+      { id: 'p1', cat: '암·치료비', title: '암 치료비 보험', ic: '🎗', co: '가회사', isNew: true, get: ['항암 치료 때마다'], not: ['90일 지나서부터'], numbers: [{ label: '항암치료비(1년 한도)', value: '최대 1억원' }] },
+      { id: 'p2', cat: '암·치료비', title: '암 진단비 보험', ic: '🎗', co: '나회사', isNew: false, get: ['처음 1번'], not: [], numbers: [{ label: '암진단비', value: '3,000만원' }] },
+      { id: 'p3', cat: '간병·치매', title: '간병 보험', ic: '🛏', co: '다회사', isNew: true, get: [], not: [], numbers: [{ label: '간병인 사용일당', value: '15만원' }] }] };
+    const L3 = I.prepProds(D, '암·치료비', 'c1');
+    is(L3.length === 2 && L3.every(p => p.cat === '암·치료비') && L3[0].id === 'p1', '상담 준비 — 같은 갈래 상품만 · 이번 달 새 상품 먼저');
+    const ph = I.prepHtml({ id: 'c1' }, '암·치료비', D);
+    is(/홍길동님 상담 준비 — 「암·치료비」/.test(ph) && /📇 최근 연락/.test(ph) && /💬 답장 — 「암·치료비」/.test(ph) && /최대 1억원/.test(ph) && /✓ 항암 치료 때마다/.test(ph) && /⚠ 90일 지나서부터/.test(ph), '🗂 최근 연락 · 같은 갈래 상품(약관 근거 큰 숫자 · 받는 것 · 안 되는 것)');
+    is(/① 첫 답장/.test(ph) && /② 「네」 하면/.test(ph) && !/④ 3일 지나도/.test(ph) && (ph.match(/inwPrepCopy\(/g) || []).length === 5 && /go\('insight'\)/.test(ph) && /type="date" id="inwPrepD"/.test(ph), '💬 대본 ①② + 거절 셋(복사 다섯) · 🧭 상품전략기 · 📅 약속 날짜');
+    is(/inwPrepOpen\('c1'\)/.test(I.sentRows()) && /🗂 상담 준비 한 장/.test(I.sentRows()), '답장 받은 줄에는 「🗂 상담 준비 한 장」');
+    is(/try \{ window\.inwPrepOpen\(id\); \}/.test(SRC), '「💬 답장 왔어요」 를 누르면 상담 준비 한 장이 바로 열림');
+    I.PREP.id = 'c1'; I.PREP.tp = '암·치료비';
+    const before = saved.length;
+    win.document.getElementById = id => id === 'inwPrepD' ? { value: '2026-12-10' } : null;
+    win.inwPrepDate();
+    is(saved.length === before, '지난 날짜는 안 적는다');
+    win.document.getElementById = id => id === 'inwPrepD' ? { value: '2026-12-18' } : null;
+    win.inwPrepDate();
+    const ap = META.c1.nx.filter(x => /^🤝 「암·치료비」 상담 약속/.test(x.what));
+    is(saved.length === before + 1 && ap.length === 1 && ap[0].due === '2026-12-18' && !META.c1.nx.some(x => /^💬 「암·치료비」 답장/.test(x.what)) && META.c1.nx.some(x => x.what === '보장분석 설명'), '📅 약속 날짜 — 「상담 약속 잡기」 줄이 그날 「🤝 상담 약속」 으로 · cmSave 한 번 · 다른 할 일 그대로');
+    win.document.getElementById = () => null;
+    META.c4 = { touch: [{ at: '2026-12-10', how: '카톡', note: '📣 한 장 — 「암·치료비」 고객 소식 보냄' }], nx: [{ k: 'q', what: '📣 「암·치료비」 한 장 — 답 없으면 한 번 더 (💬 대본 ④)', due: '2026-12-13', at: '2026-12-10' }] };
+    win.OSC.list.push({ id: 'c4', advisor_id: 'me' });
+    const _nm = win.cmName; win.cmName = c => c.id === 'c4' ? '임꺽정' : _nm(c);
+    const sr = I.sentRows();
+    is(/inwAngleGo\('c4'\)/.test(sr) && !/inwAngleGo\('c1'\)/.test(sr) && I.angleDue('c4'), '🔁 다른 각도 한 장 — 「한 번 더」 날이 된 분 줄에만(답장 받은 분은 안 뜸)');
+    const ah = I.angleHtml({ id: 'c4' }, '암·치료비', D);
+    is((ah.match(/📖 길게 · 자세히/g) || []).length === 2 && (ah.match(/⚡ 짧게 · 한눈에/g) || []).length === 2 && !/간병 보험/.test(ah) && /inwPolOpen\(\)/.test(ah) && /inwProdPick\(\)/.test(ah), '같은 갈래 다른 상품을 길게 / 짧게 · 📜 정책 뉴스 · 📦 다른 상품');
+    win.OS.cfg = { mikki_picks: JSON.stringify([{ t: '팀이 올린 간편보험 소식', u: 'https://example.com/t', src: '한국경제', d: '2026-12-14', by: '성춘향', at: '2026-12-14' }, { t: '간편보험 심사 완화 확대', u: 'https://example.com/a', src: '한국경제', d: '2026-12-13', by: '이몽룡', at: '2026-12-13' }]) };
+    store.mikki_news = JSON.stringify([{ title: '간편보험 심사 완화 확대', link: 'https://example.com/a', source: '한국경제', date: '2026-12-13', tags: ['신상품'], score: 80, why: ['예전에 안 되던 고객이 됨'] }, { title: '실손 비급여 개편', link: 'https://example.com/c', source: '머니투데이', date: '2026-12-11', tags: ['제도변경'], score: 60, why: [] }]);
+    win.NLIVE = { items: [{ t: '보험료 카드 납부 확대', u: 'https://example.com/l', s: '뉴스', d: '2026-12-14', cats: ['ins'] }, { t: '집값 오름세', u: '', s: '뉴스', d: '', cats: ['realty'] }, { t: '실손 비급여 개편', u: '', s: '', d: '', cats: ['ins'] }] };
+    const A = I.mkAll();
+    is(A.map(x => x.from).join() === 'team,team,mk,live' && A[2].title === '실손 비급여 개편', '📥 모은 소식 한 줄 — 📌 팀 → 🎣 레이더 → 🌐 오늘 보험 뉴스 · 같은 기사는 한 번만 · 보험 아닌 기사 뺌');
+    const m2 = I.mikkiHtml();
+    is((m2.match(/inwMkPin\(/g) || []).length === 2 && /📌 팀 · 성춘향/.test(m2) && /🎭 이달의 컨셉/.test(m2) && /id="nwcMkNew"/.test(m2) && /go\('insight'\)/.test(m2) && /go\('mikki'\)/.test(m2) && /예전 미끼 레이더 자세히/.test(m2), '🎣 한 곳 — 모은 소식(팀에 올리기는 아직 안 올린 것만) · 컨셉 · 이달 신상품 · 상품전략기 · 예전 화면은 「자세히」');
+    const sq = fs.readFileSync(path.join(ROOT, 'migration_91_mikki_picks.sql'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    is(/for insert to authenticated\s+with check \(key = 'mikki_picks'\)/.test(sq) && /for update to authenticated\s+using \(key = 'mikki_picks'\)\s+with check \(key = 'mikki_picks'\)/.test(sq) && !/for delete|for all|to anon|to public/.test(sq), 'SQL — 팀원은 mikki_picks 한 줄만 넣고 고침(지우기·anon 없음 · db_sources 와 같은 방식)');
   }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
@@ -424,7 +467,9 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑧ 옛 폰 · 이 기기에만');
   const c2 = code.replace(/\/\/[^\n]*/g, '');
   is(!/=>/.test(c2) && !/\(\?<[=!]/.test(c2) && !/\blet\s|\bconst\s|`/.test(c2), 'ES5 — 화살표·let·const·템플릿 글자·lookbehind 없음');
-  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch · 보낸 기록은 CRM 의 cmSave 만');
+  const pinA = c2.indexOf('window.inwMkPin = function'), pinB = c2.indexOf('window.inwMkPull = function'), pin = c2.slice(pinA, pinB), c3 = c2.slice(0, pinA) + c2.slice(pinB);
+  is(pinA > 0 && pinB > pinA && !/fetch\(|supabase|osClient|XMLHttpRequest/.test(c3), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch · 보낸 기록은 CRM 의 cmSave 만 (예외 한 곳: 🎣 「📌 팀에 올리기」)');
+  is((pin.match(/from\('([a-z_]+)'\)/g) || []).every(x => x === "from('app_config')") && (pin.match(/'mikki_picks'/g) || []).length === 2 && !/delete\(|\.remove\(|fetch\(/.test(pin), '🎣 팀에 올리기 — app_config 의 mikki_picks 한 줄만 읽고 씀(지우기 없음)');
 
   console.log('\n' + (bad ? '✗ ' + bad + '/' + n + ' 실패' : '✓ ' + n + '개 모두 통과'));
   process.exit(bad ? 1 : 0);
