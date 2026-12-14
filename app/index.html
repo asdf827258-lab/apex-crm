@@ -3247,7 +3247,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261214c"></script>
+<script src="apex-claim-send.js?v=20261214e"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23358,8 +23358,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-14 23:08';
-var APP_BUILD_NOTE='📂 <b>가이드북에 우리 CRM 자료</b>(판 X911 · 사장님 말씀 2026-12-14 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) — 🧭 DB 영업 행동 가이드북 열 장에 「📂 우리 CRM 자료」 칸: 앱에 이미 있는 단계 목표 · 약속 문자 · TA 문자 · 단계별 터치(언제 · 어떻게 · 문자 · 전화) · 그대로 말할 것 · 증권 전달 차례를 <b>앱 파일에서 그대로</b> 불러 📋 복사(베끼지 않아 앱 글을 고치면 여기도 바뀜 · 이름 · 날짜는 ○ 빈 칸 · 못 찾으면 못 찾았다고). ✅ 고객 한 장 체크시트(판 X910) — 가이드북 위 띠 「✅ 체크시트」: A4 한 장 · 여덟 칸 손 체크 · 이름은 이니셜만. 🧭 DB 영업 행동 가이드북(판 X908 · 「이거 내 버전으로 전체 제작해줘」) — 고객 만나기 · 배울 때 · 신입 교과서 1주 자료: TA 직후부터 소개 · 월 · 목 관리 · 준법 · 부록까지 열다섯 장 · 문구 📋 복사 · 장마다 📱 APEX 화면으로 · 직접 그린 SVG · 원본 실명 · 전화번호 · 사례 보험료 안 옮김. 🖼 삽화 요약판(판 X909) — 단계마다 A4 한 장 열하나. ＋ 같이 실려 나감: 📠 팩스 도착 확인(판 X903) · 🗣 변액 과정 이렇게 말해요(판 X902) · 🗂 상담 준비 한 장(판 X896).';
+var APP_BUILD='2026-12-14 23:25';
+var APP_BUILD_NOTE='🔎 <b>가이드북 크게 · 또렷하게</b>(판 X913 · 사장님 말씀 2026-12-14 「가독성이 떨어져서 조금 더 잘 보이게 해줘」) — 🧭 DB 영업 행동 가이드북 글씨를 한 칸씩 키우고(본문 16~17.5px) 옅은 회색을 진하게 · 줄 사이를 넓힘 · 그림 안 글씨도 키움 · 좁은 폰에서 위 띠 제목이 세로로 쌓이던 것 고침. 📂 <b>가이드북에 우리 CRM 자료</b>(판 X912 · 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) — 열 장에 앱에 이미 있는 단계 목표 · 약속 문자 · TA 문자 · 단계별 터치 · 그대로 말할 것 · 증권 전달 차례를 <b>앱 파일에서 그대로</b> 불러 📋 복사(베끼지 않음 · 이름 · 날짜는 ○ 빈 칸 · 못 찾으면 못 찾았다고). ✅ 고객 한 장 체크시트(판 X911) · 🧭 DB 영업 행동 가이드북(판 X909 · 「이거 내 버전으로 전체 제작해줘」 · 고객 만나기 · 배울 때 · 신입 교과서 1주) · 🖼 삽화 요약판(판 X910). ＋ 같이 실려 나감: 🧾 보낸 것 ↔ 청구 기록 · 📮 보완 서류 바로 보내기(판 X907 · X908) · 📠 팩스 도착 확인(판 X903) · 🗣 변액 과정 이렇게 말해요(판 X902).';
 
 
 
@@ -85332,6 +85332,14 @@ function clmOpen(id){
   },0);
 }
 function clmClose(){ CLMW.open=false; CLMW.id=''; clmPaint(); }
+/* 📮 판 X908 — 보완 서류 보내기. 표지 「청구 내용」 에는 <b>치료받은 날만</b> 적습니다 —
+   진단명은 표지(보험사로 나가는 종이)에 저절로 옮기지 않습니다. 더 적으실 것은 보내기 화면에서 고치십니다 (3번). */
+function clmSupp(id){
+  var L=clmOf(OSC.current&&OSC.current.id)||[],i,p=null;
+  for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id)){ p=L[i]; break; }
+  if(typeof clsOpenFor!=='function')return;
+  clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));
+}
 function clmPaint(){ var e=document.getElementById('clmHost'); if(e)e.innerHTML=clmHtml(OSC.current); }
 function clmHtml(c){
   if(!c)return '';
@@ -85350,6 +85358,8 @@ function clmHtml(c){
   h+='<div class="t-sub">진단 · 치료 · 상태 · 지급액을 적어 둡니다 — '+
      '<b>담당자인 사장님과 관리자만</b> 봅니다(팀장도 안 봅니다). '+
      (셀수?('적어 둔 청구 <b>'+L.length+'건</b>.'):'아직 <b>못 읽었습니다</b>.')+'</div>';
+  /* 📮 판 X907 — 이 분께 보낸 것(보험사로 보내기의 기록 · 기기 안)을 청구 기록 바로 위에 (apex-claim-send.js 가 그립니다) */
+  try{ if(typeof clsSentHtml==='function')h+=clsSentHtml(c.id); }catch(eS){}
   /* ── 서버 규칙이 안 섰으면 적지 않습니다 ── */
   if(rdy!=='ok'){
     h+='<div class="t-note">🔒 '+(rdy===''
@@ -85379,6 +85389,9 @@ function clmHtml(c){
           :(' · '+Math.round(Number(r.payout_amount)).toLocaleString('ko-KR')+'원'))+'</span></div>'+
         '<div class="r">'+((잠김||rdy!=='ok')?'':
           ('<button type="button" class="t-chip" onclick="clmOpen(\''+osEsc(r.id)+'\')">✏️ 고치기</button>'))+
+          /* 📮 판 X908 — 「보완 필요」 줄에서 바로 보완 서류를 보냅니다 (보내기 화면이 그 분 · 그 줄로 열림) */
+          ((r.status==='supplement'&&typeof clsOpenFor==='function')?
+            ('<button type="button" class="t-chip" onclick="clmSupp(\''+osEsc(r.id)+'\')">📮 보완 서류 보내기</button>'):'')+
         '</div></div>';
     }
   }

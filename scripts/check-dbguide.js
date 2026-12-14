@@ -1,4 +1,4 @@
-/* 🧭 DB 영업 행동 가이드북 — 판 X908 (app/db-guide.html)
+/* 🧭 DB 영업 행동 가이드북 — 판 X909 (app/db-guide.html)
    사장님 말씀 2026-12-14 「(DB영업 세일즈 행동 가이드북 v2 PDF) 이거 내 버전으로 전체 제작해줘」
 
    ── 보는 것 (브라우저 안 띄움) ──
@@ -9,16 +9,16 @@
      [5] 지키는 말 — 광고 문자에 (광고) 와 수신거부 · 해지 권유 전 점검 · 대리서명 금지 · 「심사 결과에 따릅니다」 ·
          「3개월」 같은 기간 숫자는 약관 · 회사 기준으로 넘김(2번)
      [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽
-     [7] 🖼 삽화 요약판 (판 X909 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
+     [7] 🖼 삽화 요약판 (판 X910 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
          가이드북에서 열림 · 열한 장 · 장마다 「가이드북 그 장」 이 실제 장 · 그림은 직접 그린 SVG(그림 파일 없음) ·
          남의 이름 · 번호 없음 · 기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장씩
-     [8] ✅ 고객 한 장 체크시트 (판 X910 · 「머지되면 그 다음것도 해줘」 · app/db-guide-sheet.html) —
+     [8] ✅ 고객 한 장 체크시트 (판 X911 · 「머지되면 그 다음것도 해줘」 · app/db-guide-sheet.html) —
          가이드북에서 열림 · 여덟 칸이 실제 장을 가리킴 · 이름은 이니셜 칸 · 병력은 적지 않는다고 밝힘 ·
          기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장(210 × 297mm)
-     [9] 📂 우리 CRM 자료 (판 X911 · 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) —
+     [9] 📂 우리 CRM 자료 (판 X912 · 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) —
          앱 파일 셋(apex-stage · ta-open · ta-msg)을 불러 씀 · 글을 베껴 두지 않음 · 명단(DG_CRM)의 글이 앱에 다 있나
          (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸
-     [10] 🔎 크게 · 또렷하게 (판 X912) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄 */
+     [10] 🔎 크게 · 또렷하게 (판 X913) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄 */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -29,7 +29,7 @@ const PG = rd('app/db-guide.html'), IX = rd('app/index.html'), SD = rd('app/sini
 const BODY = PG.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
 const TEXT = BODY.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
 
-console.log('🧭 DB 영업 행동 가이드북 (판 X908)');
+console.log('🧭 DB 영업 행동 가이드북 (판 X909)');
 console.log('\n[1] 앱에 달림');
 is(!!PG, 'app/db-guide.html 이 있다');
 is(/\{id:'db_guide',tk:'고객',icon:'🧭',title:'DB 영업 행동 가이드북'/.test(IX), '메뉴 표(TABS)에 「🧭 DB 영업 행동 가이드북」');
@@ -90,7 +90,7 @@ is(!/localStorage|sessionStorage|indexedDB/.test(PG), '저장 없음 — 복사�
 is(!/tnum/.test(PG), '숫자 폭 맞춤 글꼴(tnum) 없음 (4-1번)');
 is(/@page\{size:A4/.test(PG) && /\.ch\{break-before:page\}/.test(PG), 'A4 · 장마다 새 쪽');
 
-console.log('\n[7] 🖼 삽화 요약판 (판 X909)');
+console.log('\n[7] 🖼 삽화 요약판 (판 X910)');
 const AR = rd('app/db-guide-art.html');
 const ARB = AR.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
 is(!!AR, 'app/db-guide-art.html 이 있다');
@@ -112,7 +112,7 @@ is(/약관과 회사 기준/.test(ARB) && !/3\s*개월/.test(ARB), '취소 기�
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(AR) && !/tnum/.test(AR), '서버 0 · 저장 0 · tnum 없음');
 is(/@page\{size:A4/.test(AR) && /break-after:page/.test(AR), 'A4 · 한 장씩');
 
-console.log('\n[8] ✅ 고객 한 장 체크시트 (판 X910)');
+console.log('\n[8] ✅ 고객 한 장 체크시트 (판 X911)');
 const SH = rd('app/db-guide-sheet.html');
 const SHB = SH.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
 is(!!SH, 'app/db-guide-sheet.html 이 있다');
@@ -128,7 +128,7 @@ const SHN = SH.replace(/<!--[\s\S]*?-->/g, '');
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(SHN) && !/tnum/.test(SHN) && !/<img\b/i.test(SHB), '서버 0 · 저장 0 · tnum · 그림 파일 없음');
 is(/@page\{size:A4/.test(SH) && /\.sheet\{[^}]*width:210mm;height:297mm/.test(SH), 'A4 한 장 (210 × 297mm)');
 
-console.log('\n[9] 📂 우리 CRM 자료 — 앱 글을 그대로 불러 보태나 (판 X911)');
+console.log('\n[9] 📂 우리 CRM 자료 — 앱 글을 그대로 불러 보태나 (판 X912)');
 const vm = require('vm');
 const SRC = ['apex-stage.js', 'ta-open.js', 'ta-msg.js'];
 const noSrc = SRC.filter(f => !new RegExp('<script src="\\.\\./' + f.replace('.', '\\.') + '"></script>').test(PG) || !fs.existsSync(path.join(ROOT, f)));
@@ -163,7 +163,7 @@ is(/못 찾았어요 — 지어내지 않습니다/.test(BODY) && /앱 자료 �
 is(/'일시':'○월 ○일\(○\) ○시'/.test(BODY) && BODY.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((BODY.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
 is(!/\.ch\b[^{]*\{[^}]*\}/.test((PG.match(/\.crm[^{]*\{[^}]*\}/g) || []).join('')) && /class="kd"/.test(BODY) && !/<span class="ch">/.test(BODY), 'CRM 칸 이름표가 장 나눔(.ch)과 안 겹침 — 인쇄가 쪽마다 안 끊김');
 
-console.log('\n[10] 🔎 크게 · 또렷하게 (판 X912 · 「가독성이 떨어져서 조금 더 잘 보이게 해줘」)');
+console.log('\n[10] 🔎 크게 · 또렷하게 (판 X913 · 「가독성이 떨어져서 조금 더 잘 보이게 해줘」)');
 const CSS = ((PG.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1]).replace(/\/\*[\s\S]*?\*\//g, '');
 const SCR = (() => { let o = '', i = 0; while (i < CSS.length) { const k = CSS.indexOf('@media print{', i); if (k < 0) { o += CSS.slice(i); break; } o += CSS.slice(i, k); let d = 0, j = CSS.indexOf('{', k); for (; j < CSS.length; j++) { if (CSS[j] === '{') d++; else if (CSS[j] === '}') { d--; if (!d) break; } } i = j + 1; } return o; })();
 const lastPx = sel => { const re = new RegExp('(?:^|[}\\s,])' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{[^}]*?font-size:([0-9.]+)px', 'g'); let m, v = null; while ((m = re.exec(SCR))) v = +m[1]; return v; };
