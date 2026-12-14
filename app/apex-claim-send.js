@@ -177,7 +177,7 @@
       '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
       '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
       '.cls-warn{background:var(--t-warn-l);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-warn-d2);line-height:1.6}' +
-      '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;gap:8px;align-items:center;color:var(--t-ink)}' +
+      '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--t-ink)}' +
       '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
       '.cls-co-h .n{font-size:18px;font-weight:800;color:var(--t-ink)}';
     document.head.appendChild(st);
@@ -317,13 +317,28 @@
     }).join('') || '<span class="cls-s">그 이름의 회사가 자료에 없습니다</span>';
   }
 
+  /* 📠 판 X903 — 도착 확인. 솔라피가 돌려준 말을 <b>그대로</b> 적습니다(코드 뜻을 지어 풀지 않음 · 1번) */
+  function hm(iso) { var d = new Date(iso); if (isNaN(d)) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function stHtml(x, i) {
+    if (x.via !== 'app' || !(x.mid || x.gid)) return '';
+    var h = '<button type="button" class="cls-btn g" onclick="clsFaxCheck(' + i + ')"' + (S.busy === 'st:' + i ? ' disabled' : '') + '>' + (S.busy === 'st:' + i ? '묻는 중…' : '📠 도착 확인') + '</button>';
+    var t = x.st;
+    if (t) {
+      h += '<div class="cls-s" style="flex-basis:100%">' + (t.err ? esc(t.err) : t.found === false ? '솔라피에 아직 그 건이 안 보입니다 — 잠시 뒤 다시 눌러 보세요' :
+        '솔라피 답: ' + esc([t.status, t.statusCode && ('코드 ' + t.statusCode), t.reason].filter(Boolean).join(' · ') || '(빈 답)')) +
+        ' <span class="cls-s">(' + esc(hm(t.ask)) + ' 물음 · 솔라피가 돌려준 말 그대로입니다)</span></div>';
+    }
+    return h;
+  }
   function logHtml() {
-    var L = lsGet(LOG_KEY, []), mine = L.filter(function (x) { return !S.cid || x.cid === S.cid; }).slice(-20).reverse();
-    if (!mine.length) return '<div class="cls-s">아직 보낸 기록이 없습니다.</div>';
-    return mine.map(function (x) {
-      var co = coByKey(x.co);
+    var L = lsGet(LOG_KEY, []), idx = [];
+    L.forEach(function (x, i) { if (!S.cid || x.cid === S.cid) idx.push(i); });
+    idx = idx.slice(-20).reverse();
+    if (!idx.length) return '<div class="cls-s">아직 보낸 기록이 없습니다.</div>';
+    return idx.map(function (i) {
+      var x = L[i], co = coByKey(x.co);
       return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
-        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span></div>';
+        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span>' + stHtml(x, i) + '</div>';
     }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
   }
 
@@ -566,12 +581,28 @@
       if (r === null || r === undefined) return;
       if (!r.ok) { end('📠 보내지 못했습니다 — ' + (r.message || '') + (r.detail ? ' (' + r.detail + ')' : '')); return; }
       var L = lsGet(LOG_KEY, []);
-      L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: 'fax', docs: S.files.map(function (f) { return f.label; }), pages: r.pages || b.pages, via: 'app', mid: r.messageId || r.groupId || '' });
+      L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: 'fax', docs: S.files.map(function (f) { return f.label; }), pages: r.pages || b.pages, via: 'app', mid: r.messageId || '', gid: r.groupId || '' });
       if (L.length > 300) L = L.slice(-300);
       lsSet(LOG_KEY, L);
-      end('📠 ' + fx.no + ' 로 보냈습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 팩스가 실제로 닿았는지는 솔라피 발송 내역에서 확인됩니다 — 받았는지는 보험사에 한 번 물어 주세요.');
+      end('📠 ' + fx.no + ' 로 보냈습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 닿았는지는 아래 보낸 기록의 「📠 도착 확인」 을 눌러 보세요 — 보험사가 받아 처리했는지는 보험사에 한 번 물어 주세요.');
       say('팩스를 보냈습니다');
     }).catch(function (e) { end('📠 보내지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다')); });
+  }
+
+  function faxCheck(i) {
+    var L = lsGet(LOG_KEY, []), x = L[i];
+    if (!x || S.busy || !(x.mid || x.gid)) return;
+    if (!token()) { say('로그인이 필요합니다'); return; }
+    S.busy = 'st:' + i; redraw();
+    function put(st) {
+      var L2 = lsGet(LOG_KEY, []);
+      if (L2[i] && L2[i].at === x.at) { st.ask = new Date().toISOString(); L2[i].st = st; lsSet(LOG_KEY, L2); }
+      S.busy = ''; redraw();
+    }
+    call({ ask: 'status', messageId: x.mid || '', groupId: x.gid || '' }).then(function (r) {
+      if (!r || !r.ok) { put({ err: '묻지 못했습니다 — ' + ((r && r.message) || '서버에 닿지 못했습니다') + (r && r.detail ? ' (' + r.detail + ')' : '') }); return; }
+      put({ found: r.found !== false, status: r.status || '', statusCode: r.statusCode || '', reason: r.reason || '' });
+    }).catch(function (e) { put({ err: '묻지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
   }
 
   /* ── 누르는 자리 (전역) ── */
@@ -610,6 +641,7 @@
   window.clsBuild = build;
   window.clsShare = share;
   window.clsFax = fax;
+  window.clsFaxCheck = faxCheck;
   window.clsSave = save;
   window.clsLogAdd = function (k, ch) {
     var L = lsGet(LOG_KEY, []);
