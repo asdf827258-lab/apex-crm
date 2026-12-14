@@ -177,6 +177,7 @@
       '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
       '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
       '.cls-warn{background:var(--t-warn-l);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-warn-d2);line-height:1.6}' +
+      '.cls-sent{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card)}' +
       '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--t-ink)}' +
       '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
       '.cls-co-h .n{font-size:18px;font-weight:800;color:var(--t-ink)}';
@@ -338,7 +339,8 @@
     return idx.map(function (i) {
       var x = L[i], co = coByKey(x.co);
       return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
-        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span>' + stHtml(x, i) + '</div>';
+        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span>' + stHtml(x, i) +
+        (x.cid ? '<button type="button" class="cls-btn g" onclick="clsToClaim(\'' + esc(x.cid) + '\')">🧾 청구 기록에 적기</button>' : '') + '</div>';
     }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
   }
 
@@ -403,6 +405,8 @@
     if (host) { host.innerHTML = view(); return; }
     var b = document.getElementById('clmBody');
     if (b && typeof clmBody === 'function') b.innerHTML = clmBody();
+    /* 🧾 판 X907 — 고객 창 「🧾 청구」 에도 보낸 기록이 섭니다. 그 칸도 같이 다시 그립니다 */
+    if (typeof clmPaint === 'function' && document.getElementById('clmHost')) clmPaint();
   }
 
   /* ── 파일 넣기 — 사진은 줄여서, PDF 는 장마다 그림으로 (기억에만) ── */
@@ -605,6 +609,33 @@
     }).catch(function (e) { put({ err: '묻지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
   }
 
+  /* 🧾 판 X907 — 고객 창 「🧾 청구」 에 <b>이 분께 보낸 것</b>을 세웁니다.
+     보낸 기록은 한 곳(apex_cls_log_v1)뿐이고, 여기서 읽어 그리기만 합니다 — 다시 적지 않습니다 (5번).
+     서버를 안 부릅니다 — 「📠 도착 확인」 은 누를 때만 (7번). */
+  function sentHtml(cid) {
+    if (!cid) return '';
+    var L = lsGet(LOG_KEY, []), idx = [];
+    L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });
+    if (!idx.length) return '';
+    css();
+    idx = idx.slice(-5).reverse();
+    return '<div class="cls-sent"><div class="cls-s"><b>📮 이 분께 보낸 것</b> — 본인 기기에만 남는 기록입니다 · 최근 ' + idx.length + '건</div>' +
+      idx.map(function (i) {
+        var x = L[i], co = coByKey(x.co);
+        return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
+          '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + '</span>' + stHtml(x, i) + '</div>';
+      }).join('') + '<div class="cls-s">보냈다고 지급이 정해지지는 않습니다 — 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
+  }
+  function toClaim(cid) {
+    if (!cid || typeof cusGo !== 'function') return;
+    cusGo({ cli: cid, tab: 'cov' });
+    /* 적는 칸은 서버 규칙이 섰을 때만 엽니다 — 안 섰으면 그 까닭이 고객 창에 섭니다 (clmReady 한 곳 · 5번) */
+    setTimeout(function () {
+      if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');
+      var h = document.getElementById('clmHost'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' });
+    }, 300);
+  }
+
   /* ── 누르는 자리 (전역) ── */
   window.clsView = function () { return '<div id="clsHost">' + view() + '</div>'; };
   window.clsToggle = function (k) { var i = S.cos.indexOf(k); if (i >= 0) S.cos.splice(i, 1); else S.cos.push(k); redraw(); };
@@ -642,6 +673,8 @@
   window.clsShare = share;
   window.clsFax = fax;
   window.clsFaxCheck = faxCheck;
+  window.clsSentHtml = sentHtml;
+  window.clsToClaim = toClaim;
   window.clsSave = save;
   window.clsLogAdd = function (k, ch) {
     var L = lsGet(LOG_KEY, []);

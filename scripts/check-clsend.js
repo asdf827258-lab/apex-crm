@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -34,6 +34,8 @@ if (RV === 5) JS = JS.replace(/보험사 심사 결과에 따릅니다/g, '보�
 if (RV === 6) JS = JS.replace("var FAX_KEY", "var X_FAX={'삼성생명':'02-000-0000'};\n  var FAX_KEY");
 if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'");
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
+if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
+if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
 const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
@@ -175,6 +177,14 @@ const fnDone = (async () => {
 const ST = (JSC.match(/function stHtml\(x, i\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/솔라피가 돌려준 말 그대로/.test(ST) && !/'4000'|'3000'|'2000'|수신완료|도착했습니다/.test(JSC), '  화면은 솔라피 말을 그대로 적는다 — 코드 뜻을 지어 풀지 않는다 (1번)');
 is(/onclick="clsFaxCheck\(/.test(JSC) && !/setTimeout\([^)]*faxCheck|setInterval/.test(JSC), '  누를 때만 묻는다 — 저절로 되풀이해 묻지 않는다 (7번)');
+
+console.log('\n⑤-4 🧾 보낸 것 ↔ 청구 기록 (판 X907)');
+const SH = (JSC.match(/function sentHtml\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/lsGet\(LOG_KEY/.test(SH) && !/lsSet|fetch|call\(/.test(SH), '  고객 창의 「이 분께 보낸 것」 은 보낸 기록 한 곳을 읽기만 한다 — 다시 적지 않고 서버도 안 부른다 (5번 · 7번)');
+is(/x\.cid === cid/.test(SH), '  그 분 것만 — 다른 고객의 보낸 기록이 섞이지 않는다');
+is(/h\+=clsSentHtml\(c\.id\)/.test(IDX.slice(IDX.indexOf('function clmHtml('), IDX.indexOf('function clmHtml(') + 4000)), '  고객 창 「🧾 청구」 가 그것을 부른다');
+const TC = (JSC.match(/function toClaim\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/clmReady\(\) === 'ok'/.test(TC) && /clmOpen\(''\)/.test(TC) && !/sb\.from|insert\(/.test(TC), '  「🧾 청구 기록에 적기」 는 칸을 열기만 — 서버 규칙이 섰을 때만 열고, 저절로 적지 않는다 (사람이 누른다)');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
