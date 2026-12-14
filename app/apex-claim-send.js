@@ -158,6 +158,10 @@
       '.cls-in{width:100%;min-height:44px;border:1px solid var(--t-line-3);border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box;color:var(--t-ink)}' +
       '.cls-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
       '.cls-btn.g{background:var(--t-bg);color:var(--t-ink)}' +
+      /* 📮 판 X910 — 홈 「🛰 챙기는 중」 시트 안에서는 앱 색표(--t-*)가 안 닿고 .hv2 button 이 옷을 벗깁니다.
+         그 자리에서는 <b>홈 제 색(--blue · --line2 · --ink)</b>으로 — 시트의 다른 단추(.jvr-b button)와 같은 옷입니다 */
+      '.hv2 .cls-btn{min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:700;text-align:center;background:var(--blue);color:#fff}.hv2 .cls-btn.g{background:var(--line2);color:var(--ink)}' +
+      '.hv2 .cls-s{font-size:13px;color:var(--sub2);line-height:1.45}.hv2 .cls-due-r{color:var(--ink);border-top-color:var(--line2)}' +
       '.cls-btn:disabled{opacity:.5}' +
       '.cls-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
       '.cls-row:first-of-type{border-top:0}' +
@@ -177,6 +181,7 @@
       '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
       '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
       '.cls-warn{background:var(--t-warn-l);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-warn-d2);line-height:1.6}' +
+      '.cls-due{background:#fff;border-radius:16px;overflow:hidden;margin-top:8px}.cls-due-r{padding:12px 14px;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}.cls-due-r:first-child{border-top:0}' +
       '.cls-sent{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card)}' +
       '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--t-ink)}' +
       '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
@@ -339,7 +344,7 @@
     return idx.map(function (i) {
       var x = L[i], co = coByKey(x.co);
       return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
-        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span>' + stHtml(x, i) +
+        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + (x.ok ? ' · ✓ 결과 확인함 ' + esc(String(x.ok).slice(5, 10).replace('-', '/')) : '') + '</span>' + stHtml(x, i) +
         (x.cid ? '<button type="button" class="cls-btn g" onclick="clsToClaim(\'' + esc(x.cid) + '\')">🧾 청구 기록에 적기</button>' : '') + '</div>';
     }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
   }
@@ -636,6 +641,62 @@
     }, 300);
   }
 
+  /* 📮 판 X910 — 청구 챙김 알림 (사장님 말씀 2026-12-14 「응 그거부터해」 · 고른 것 A).
+     보낸 지 DUE_DAYS 일이 지났는데 「✓ 결과 확인함」 을 안 누른 것을 자비스 「🛰 챙기는 중」 에 세웁니다.
+     ★ 세는 자는 <b>이것 하나</b>입니다(dueList) — 홈 카드의 수와 시트의 줄이 같은 자를 부릅니다 (5번).
+     ★ 보낸 기록 한 곳(apex_cls_log_v1)만 읽습니다 — 서버 0번 (7번).
+     ★ 같은 분 · 같은 회사로 여러 번 보냈으면 <b>마지막 것 하나</b>만 셉니다 — 보완으로 다시 보낸 것이 두 줄로 서지 않게.
+     ⚠ DUE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 화면에도 그렇게 적습니다 (2번 · 1번). */
+  var DUE_DAYS = 7, LATER_DAYS = 3;
+  function dueList() {
+    var L = lsGet(LOG_KEY, []), now = Date.now(), seen = {}, out = [];
+    for (var i = L.length - 1; i >= 0; i--) {
+      var x = L[i];
+      if (!x || !x.cid) continue;
+      var key = x.cid + '|' + x.co;
+      if (seen[key]) continue;
+      seen[key] = 1;
+      if (x.ok) continue;
+      var t = Date.parse(x.at);
+      if (isNaN(t)) continue;
+      var d = Math.floor((now - t) / 864e5);
+      if (d < DUE_DAYS) continue;
+      if (x.later && Date.parse(x.later) > now) continue;
+      out.push({ i: i, cid: x.cid, co: x.co, at: x.at, ch: x.ch, d: d, st: x.st || null });
+    }
+    return out;
+  }
+  function cliName(cid) {
+    var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
+    for (i = 0; i < L.length; i++) if (String(L[i].id) === String(cid)) { n = L[i].name || ''; break; }
+    if (!n) return '고객';
+    /* 홈은 실명이 기본 · 🙈 이름 가리기를 따릅니다 — 묻는 곳은 hmFullNm 하나 (3번) */
+    return (typeof hmFullNm === 'function') ? (hmFullNm(n) || '고객') : n;
+  }
+  function dueHtml() {
+    var D = dueList();
+    if (!D.length) return '';
+    css();
+    return '<h2>📮 확인할 청구 <small>' + D.length + '건 · 보낸 지 ' + DUE_DAYS + '일 넘음</small></h2><div class="cls-due">' +
+      D.slice(0, 20).map(function (x) {
+        var co = coByKey(x.co), st = x.st && !x.st.err && x.st.found !== false ? ' · 솔라피 답 ' + [x.st.status, x.st.statusCode].filter(Boolean).join(' ') : '';
+        return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(co ? co.name : x.co) + '</b>' +
+          '<div class="cls-s">' + esc(String(x.at).slice(5, 10).replace('-', '/')) + ' ' + esc((CH[x.ch] || {}).t || x.ch) + '로 보냄 · ' + x.d + '일 지남' + esc(st) + '</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsDueGo(\'' + esc(x.cid) + '\')">🧾 청구 기록 열기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsDueOk(' + x.i + ')">✓ 결과 확인함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsDueLater(' + x.i + ')">⏭ ' + LATER_DAYS + '일 뒤 다시</button></div></div>';
+      }).join('') +
+      '<div class="cls-s" style="padding:8px 4px 0">보낸 지 ' + DUE_DAYS + '일은 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 보험사에 진행을 물어보시고, 지급 · 보완 · 부지급은 청구 기록에 적어 두세요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
+  }
+  function dueMark(i, k, v) {
+    var L = lsGet(LOG_KEY, []);
+    if (!L[i]) return;
+    L[i][k] = v; lsSet(LOG_KEY, L);
+    redraw();
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+  }
+
   /* ── 누르는 자리 (전역) ── */
   window.clsView = function () { return '<div id="clsHost">' + view() + '</div>'; };
   window.clsToggle = function (k) { var i = S.cos.indexOf(k); if (i >= 0) S.cos.splice(i, 1); else S.cos.push(k); redraw(); };
@@ -674,6 +735,10 @@
   window.clsFax = fax;
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
+  window.CLS_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, days: DUE_DAYS };
+  window.clsDueOk = function (i) { dueMark(i, 'ok', new Date().toISOString()); say('확인함으로 적었습니다'); };
+  window.clsDueLater = function (i) { dueMark(i, 'later', new Date(Date.now() + LATER_DAYS * 864e5).toISOString()); say(LATER_DAYS + '일 뒤에 다시 세울게요'); };
+  window.clsDueGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid); };
   window.clsToClaim = toClaim;
   window.clsSave = save;
   window.clsLogAdd = function (k, ch) {
