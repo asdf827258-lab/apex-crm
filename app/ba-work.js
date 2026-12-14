@@ -359,17 +359,24 @@
   /* 그 자리로 부드럽게 — 위 도구 띠(붙박이) 밑으로 섭니다(scroll-margin-top) */
   function bwkTo(id) { var e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   /* 컴퓨터에서 결과 칸이 위로 지나가면 아래에 결과 한 줄(폰의 띠와 같은 것)을 붙입니다 — 결과를 늘 보며 고르게 */
-  var DOCK_IO = null;
+  var DOCK_IO = null, DOCK_LAST = null, DOCK_ON = 0;
+  function bwkDockSet() {
+    var e = DOCK_LAST; if (!DOCK_IO || !e || !document.body.classList.contains('bwk-on')) return;
+    var hid = !e.isIntersecting || e.intersectionRatio < 0.98;   /* 반쯤 잘려 숫자가 안 읽히면 「안 보임」 */
+    document.body.classList.toggle('bwk-resoff', hid && (e.boundingClientRect.top < 0 || (window.scrollY || 0) > 40));
+  }
   function bwkDockWatch() {
     if (DOCK_IO) { try { DOCK_IO.disconnect(); } catch (e) {} DOCK_IO = null; }
     try { document.body.classList.remove('bwk-resoff'); } catch (e) {}
-    var r = document.getElementById('bwkRes');
+    /* 판 X885 — 오른쪽 줄이 따라오면(sticky) 결과 칸은 위로 안 지나가고 <b>그 줄 아래에 잘려</b> 숨습니다.
+       그래서 「결과 칸 전체」 대신 <b>월 보험료 숫자 줄</b>(.bwk-prem)이 보이나를 봅니다 — 위로 지나갔든, 줄 안에서 잘렸든
+       숫자가 (반쯤 잘려서라도) 안 보이면 아래 결과 띠를 붙입니다. 맨 위(안 내린 때)에는 붙이지 않습니다 — 전과 같습니다. */
+    var r = document.querySelector('#bwkRes .bwk-prem') || document.getElementById('bwkRes');
     if (!r || typeof IntersectionObserver !== 'function') return;
-    DOCK_IO = new IntersectionObserver(function (es) {
-      var e = es[es.length - 1];
-      document.body.classList.toggle('bwk-resoff', !e.isIntersecting && e.boundingClientRect.top < 0);
-    });
+    DOCK_LAST = null;
+    DOCK_IO = new IntersectionObserver(function (es) { DOCK_LAST = es[es.length - 1]; bwkDockSet(); }, { threshold: [0, 0.98, 1] });
     DOCK_IO.observe(r);
+    if (!DOCK_ON) { DOCK_ON = 1; window.addEventListener('scroll', bwkDockSet, { passive: true }); }
   }
   /* 예전 부름(bwkSheet) — 서랍을 여는 대신 그 칸으로 부드럽게 갑니다 */
   function bwkSheet(kind) {
@@ -402,6 +409,13 @@
     '.bwk-whofull{margin:-6px 0 14px}',
     '.bwk-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}',
     '.bwk-side{display:flex;flex-direction:column;gap:14px;min-width:0}',   /* 판 X781 — 붙박이 대신 🧭 · 결과 · 🧰 를 맨 위부터 차례로(아래 결과 띠가 따라옴) */
+    /* 판 X885 — 사장님 말씀 2026-12-14 「오른쪽 메뉴 부터 하단 메뉴는 드래그해서 내리더라도 따라오도록 만들어」.
+       왼쪽(계약 적는 칸)을 길게 내려도 오른쪽 줄(🧰 메뉴 → 🧭 → 결과)이 <b>위 띠 바로 밑에 붙어 따라옵니다</b>.
+       오른쪽 줄이 화면보다 길면 <b>그 줄 안에서만</b> 내려 봅니다(max-height + 안쪽 스크롤) — 아래 칸이 잘려 못 닿는 일이 없게.
+       ● 넓은 화면(두 칸)에서만 — 좁으면 오른쪽 줄이 왼쪽 위로 올라가(display:contents) 따라올 자리가 없습니다.
+       ● screen 에서만 — 인쇄에 max-height 가 걸리면 종이에서 잘립니다.
+       ● 위 띠 높이는 숫자로 적지 않고 bkBarH() 가 잰 --barh 를 씁니다. */
+    '@media screen and (min-width:1081px){.bwk-side{position:sticky;top:calc(var(--barh,64px) + 12px);max-height:calc(100vh - var(--barh,64px) - 24px);overflow-y:auto;scrollbar-width:thin;border-radius:var(--r1,16px)}}',
     '.bwk-card{background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:16px 18px;margin-bottom:14px}',
     '.bwk-card .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
     '.bwk-card h3{margin:0;font-size:18px;font-weight:800;color:var(--e-ink,#191F28);display:flex;align-items:center;gap:8px}',
