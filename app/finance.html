@@ -1174,6 +1174,22 @@ a { color: inherit; text-decoration: none; }
   background: #0F172A; color: #FFD66B; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #1B2740; }
 @media print { .dkm-btn { display: none !important; } }
+/* ▶ 메뉴마다 그 화면의 덱 문 (판 X889 · dkDoorPaint) — 흰 바탕 · 남색 단추 · 금색 글자 */
+.dkd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 12px 14px; background: #fff;
+  border: 1px solid #E3E7EC; border-left: 4px solid #C8A25B; border-radius: 14px; }
+.dkd[hidden] { display: none !important; }
+.dkd-t { flex: 1 1 220px; min-width: 0; }
+.dkd-h { font-size: var(--t5,14px); font-weight: 900; color: #0F172A; }
+.dkd-s { font-size: var(--t6,13px); color: #6B7688; margin-top: 2px; line-height: 1.5; }
+.dkd-go { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  font-family: inherit; font-size: var(--t5,14px); font-weight: 900; background: #0F172A; color: #FFD66B;
+  box-shadow: 0 6px 16px rgba(15,23,42,.22); }
+.dkd-go:hover { background: #1B2740; }
+.dkd-alt { min-height: 44px; padding: 10px 14px; border: 1px solid #D1D6DB; border-radius: 999px;
+  cursor: pointer; font-family: inherit; font-size: var(--t6,13px); font-weight: 800;
+  background: #fff; color: #42506A; }
+@media print { .dkd { display: none !important; } }
 .tbm-btn { display: none; }
 @media screen and (max-width: 980px) {
   body.tbm-shut .top-tab-grid { display: none; }
@@ -2332,6 +2348,16 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <button class="report-tab" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로"><div class="rt-ico">▶️</div><div class="rt-title">발표 덱</div><div class="rt-sub">연금·달러·세금…</div></button>
     </div>
   </div>
+
+  <!-- ▶ <b>메뉴마다 그 주제 발표덱으로 바로</b> (판 X889)
+       사장님 말씀 (2026-12-14) 「이제 발표덱을 각각의 계산기 메뉴로 만들어서 들어갈수 있도록 하자」.
+       ★ 메뉴 층을 하나 더 만들지 않습니다(사장님은 이중 메뉴를 싫어하십니다) — 지금 보는
+         계산기 화면 맨 위에 <b>그 화면의 덱 문 하나</b>만 섭니다. 칸 안(tab-pane)에 두지 않은 까닭은
+         연금·교육자금 칸이 그릴 때마다 innerHTML 을 통째로 갈아 문이 지워지기 때문입니다.
+       ★ 어느 화면이 어느 덱인지는 <b>APEX_TRACK_OF 한 곳</b>에서 읽습니다 (5번). 덱이 없는 화면
+         (상속·보험 …)에는 <b>문을 세우지 않습니다</b> — 없는 덱을 지어 세우지 않습니다 (1번).
+       ★ 여는 자는 apexPresent 하나입니다. 지키는 자 check-dkdoor. -->
+  <div class="dkd" id="dkDoor" hidden></div>
 
   <!-- 1. 종합 대시보드 -->
   <div class="tab-pane on" id="tab-dashboard">
@@ -10471,6 +10497,29 @@ function apexCloseModal(){
   document.body.style.overflow='';
   document.removeEventListener('keydown', apexEsc);
 }
+/* ▶ 지금 보는 계산기 화면의 덱 문 (판 X889) — 화면 → 덱은 APEX_TRACK_OF 한 곳에서 (5번).
+   apexTrack() 은 모르는 화면도 연금으로 돌려주므로 여기서는 <b>쓰지 않습니다</b> —
+   덱이 없는 화면에 연금 문이 서면 거짓말입니다 (1번). */
+function dkDoorPaint(){
+  var d=document.getElementById('dkDoor'); if(!d) return;
+  var k=APEX_TRACK_OF[apexCurrentTab()];
+  var nm=k && APEX_TRACK_NAME[k];
+  if(!nm){ d.hidden=true; d.innerHTML=''; d.removeAttribute('data-tk'); return; }
+  if(d.getAttribute('data-tk')===k && !d.hidden) return;
+  d.setAttribute('data-tk',k);
+  d.innerHTML=
+    '<div class="dkd-t"><div class="dkd-h">▶ 이 화면 발표덱 · '+nm+'</div>'+
+    '<div class="dkd-s">계산 장부터 오늘 숫자 그대로 열고, 뒤에서 「이제 왜 그런지」 를 이어 봅니다'+
+      (APEX_TRACK_WHEN[k]?' · '+APEX_TRACK_WHEN[k]:'')+'</div></div>'+
+    '<button type="button" class="dkd-go" data-dkd="go">▶ '+nm+' 발표덱 열기</button>'+
+    '<button type="button" class="dkd-alt" data-dkd="alt">다른 트랙</button>';
+  d.hidden=false;
+  d.onclick=function(e){
+    var b=e.target.closest?e.target.closest('[data-dkd]'):null; if(!b) return;
+    if(b.getAttribute('data-dkd')==='go') apexPresent(d.getAttribute('data-tk'));
+    else apexPickTrack();
+  };
+}
 function apexPaintBtn(){
   var b = document.getElementById('apexPresentBtn');
   if(!b) return;
@@ -10583,6 +10632,7 @@ function apexWrapSwitchTab(){
     var r = cur.apply(this, arguments);
     try{ if(tab === 'edufund') renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); }
     try{ apexPaintBtn(); }catch(e){}
+    try{ dkDoorPaint(); }catch(e){}
     return r;
   };
   wrapped.__apex = true;
@@ -10617,6 +10667,7 @@ function apexWrapSwitchTab(){
     /* 판 X205 — 우하단 「발표」 단추와 「발표 물가상승률」 칸은 두지 않습니다. 발표는 「함께 점검 상담」 정리 장의
        「발표 덱으로 이어 보기」 한 곳에서 열고, 물가상승률은 그 고르기 판 안에서 고릅니다(발표 세 벌 → 한 곳). */
     apexPaintBtn();
+    dkDoorPaint();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
