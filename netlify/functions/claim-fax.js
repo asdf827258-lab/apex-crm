@@ -19,6 +19,10 @@
  *    4) 한 번에 한 곳 · 쪽 수 상한(FAX_MAX_PAGES, 기본 40) · 크기 상한(4MB)
  *    5) 받는 번호는 숫자 8~12자리 · 발신번호는 미리 등록한 번호(환경변수)만
  * ★ 키가 없으면 아무것도 안 보내고 「아직 안 켜졌다」 와 무엇이 필요한지 돌려준다 (1번 — 보낸 척 안 한다).
+ * ★ 판 X903 — 「📠 도착 확인」 (ask:'status'). 보낸 팩스 한 건의 솔라피 상태를 <b>누를 때 한 번</b> 묻는다.
+ *    솔라피가 돌려준 status · statusCode · reason 을 <b>그대로</b> 넘긴다 — 코드 뜻을 우리가 지어 풀지 않는다 (1번).
+ *    접수 번호가 오도록 보낼 때 showMessageList:true 를 단다 (판 X901 에는 빠져 접수 번호가 비었다).
+ *    주소 · 칸 이름은 솔라피 SDK(solapi npm) 의 getMessages = GET messages/v4/list 에서 읽었다.
  *
  * 필요한 Netlify 환경변수:
  *   SOLAPI_API_KEY · SOLAPI_API_SECRET   ← 문자 보내기와 같은 키 (비밀)
@@ -101,6 +105,24 @@ exports.handler = async function (event) {
   if (!(role === "admin" || role === "owner" || allow.indexOf(me.id) >= 0))
     return bad(403, "팩스 바로 보내기는 관리자 · 대표만 쓸 수 있습니다. (FAX_USERS 에 넣으면 다른 분도 됩니다)");
 
+  /* ── 2-1) 도착 확인 — 보낸 한 건의 솔라피 상태를 그대로 ─────────── */
+  if (b.ask === "status") {
+    const mid = String(b.messageId || ""), gid = String(b.groupId || "");
+    const ID = /^[A-Za-z0-9]{8,64}$/;
+    if (!ID.test(mid) && !ID.test(gid)) return bad(400, "접수 번호가 없습니다.");
+    try {
+      const q = ID.test(mid) ? "messageId=" + mid : "groupId=" + gid + "&limit=1";
+      const r = await fetch(SOLAPI + "/messages/v4/list?" + q, { headers: { Authorization: solapiAuth(KEY, SECRET) } });
+      const j = await r.json().catch(function () { return {}; });
+      if (!r.ok) return bad(502, "솔라피에 묻지 못했습니다.", { detail: s(j.errorMessage || r.status, 200) });
+      const L = j.messageList || {};
+      const m = L[mid] || L[Object.keys(L)[0]];
+      if (!m) return out(200, { ok: true, found: false });
+      if (m.type && m.type !== "FAX") return bad(400, "팩스 접수 번호가 아닙니다.");
+      return out(200, { ok: true, found: true, status: s(m.status, 40), statusCode: s(m.statusCode, 20), reason: s(m.reason, 120), at: s(m.dateUpdated || m.dateCreated, 40) });
+    } catch (e) { return bad(502, "솔라피에 묻지 못했습니다."); }
+  }
+
   /* ── 3) 받는 곳 · 묶음 ──────────────────────────────────────────── */
   const to = digits(b.to);
   if (to.length < 8 || to.length > 12) return bad(400, "받는 팩스번호가 올바르지 않습니다.");
@@ -135,7 +157,7 @@ exports.handler = async function (event) {
     const r = await fetch(SOLAPI + "/messages/v4/send-many/detail", {
       method: "POST",
       headers: { Authorization: solapiAuth(KEY, SECRET), "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [{ to: to, from: FROM, type: "FAX", faxOptions: { fileIds: [fileId] } }] }),
+      body: JSON.stringify({ messages: [{ to: to, from: FROM, type: "FAX", faxOptions: { fileIds: [fileId] } }], showMessageList: true }),
     });
     const j = await r.json().catch(function () { return {}; });
     const fail = (j.failedMessageList || [])[0];
