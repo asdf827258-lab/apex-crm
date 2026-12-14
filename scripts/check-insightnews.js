@@ -317,6 +317,39 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(blk.length > 1000 && (blk.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|localStorage/.test(blk.replace(/\/\*[\s\S]*?\*\//g, '')), '새 표·새 저장 길 0 — CRM 의 cmSave 하나만');
   }
 
+  head('⑥++++++++++ 🗓 이번 주 보낼 한 장 3개 (판 X889)');
+  {
+    const I = win._inw;
+    const NJ = fs.readFileSync(path.join(ROOT, 'app/insight/news.js'), 'utf8');
+    const w3 = {}; vm.runInNewContext(NJ, { window: w3 });
+    const D = w3.INW_PRODUCTS, L = D.list;
+    const bt = I.polBtnHtml();
+    is(/🗓 이번 주 보낼 한 장 3개/.test(bt) && /inwWeekMore\(\)/.test(bt) && /id="inwWeekL"/.test(bt), '📜 오늘 고객에게 보낼 한 장 칸 안에 「🗓 이번 주 보낼 한 장 3개」 · 🔀 다른 3개');
+    is(/setTimeout\(weekKick, 0\)/.test(SRC), '정책·상품 뉴스를 열면 상품 목록을 불러 세 개를 채운다');
+    is(L.filter(p => p.ver).length > 0 && L.filter(p => p.ver).every(p => p.isNew !== undefined), 'news.js 에 이번 달 약관 판 바뀐 상품 표시(ver) ' + L.filter(p => p.ver).length + '개 — 상품전략기 📅 와 같은 묶음');
+    const days = ['2026-12-14', '2026-12-15', '2026-12-20'];
+    const sig = d => I.weekPicks(D, d, 0).map(w => w.p.id).join();
+    const W = I.weekPicks(D, '2026-12-14', 0);
+    is(W.length === 3 && new Set(W.map(w => w.p.id)).size === 3, '세 개 · 서로 다른 상품');
+    is(new Set(W.map(w => w.p.cat)).size === 3, '세 개가 서로 다른 갈래 (' + W.map(w => w.p.cat).join(' · ') + ')');
+    is(days.every(d => sig(d) === sig(days[0])), '한 주(월~일) 동안은 같은 세 개 — 팀이 같은 이야기');
+    is(sig('2026-12-21') !== sig('2026-12-14'), '다음 주엔 다른 세 개');
+    is(I.weekPicks(D, '2026-12-14', 1).map(w => w.p.id).join() !== sig('2026-12-14'), '🔀 다른 3개 — 같은 주에도 바꿔 볼 수 있다');
+    is(W[0].tag === '🆕 이번 달 새로' && W[0].p.isNew, '첫 자리 — 이번 달 새 상품');
+    is(W[1].tag === '🗓 겨울' && ['brainheart', 'care'].indexOf(W[1].p.kind) >= 0, '둘째 자리 — 12월은 겨울(뇌·심장 → 돌봄)');
+    is(I.seasonOf('2027-04-10').tag === '🗓 봄' && I.seasonOf('2027-07-10').ks[0][0] === 'driver' && I.seasonOf('2027-10-10').ks[0][0] === 'cancer', '철 — 봄 어린이 · 여름 운전자 · 가을 암');
+    is(W[2].tag === '📅 약관 판 바뀜' && W[2].p.ver, '셋째 자리 — 이번 달 약관 판이 바뀐 상품');
+    const D2 = { list: L.map(p => Object.assign({}, p, { ver: false })) };
+    const W2 = I.weekPicks(D2, '2026-12-14', 0);
+    is(W2.length === 3 && W2[2].tag === '🔁 2주간 안 보낸 갈래', '판 바뀐 상품이 없으면 — 최근 2주 안 보낸 갈래');
+    is(I.weekMon('2026-12-20') === '2026-12-14' && I.weekMon('2027-01-01') === '2026-12-28', '주는 월요일부터(해 넘김도)');
+    const why = W.map(w => w.why).join(' ') + ' ' + ['w', 'sp', 'su', 'au'].map(k => I.seasonOf({ w: '2026-12-01', sp: '2027-04-01', su: '2027-07-01', au: '2027-10-01' }[k]).ks.map(x => x[1]).join(' ')).join(' ');
+    is(!/\d/.test(why), '이유 글에 숫자 없음(근거 없는 숫자 금지)');
+    win.WEEK_T = 1; I.WEEK.D = D;
+    const rh = I.weekRows(D);
+    is((rh.match(/inwWeekGo\('/g) || []).length === 3 && !/(DB생명|메리츠|흥국|한화|삼성|현대|KB|라이나)/.test(rh.replace(/<[^>]+>/g, '')) , '세 줄 모두 누르면 한 장 · 회사 이름은 안 보임');
+  }
+
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');
