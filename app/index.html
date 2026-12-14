@@ -52474,7 +52474,7 @@ function ckCss(){
     /* 판 X871 — 실행 체크판이 성장 묶음(형제 띠)에 들면서 폰 엄지 자를 처음 지났습니다. 바로가기 알약 26px · 줄 39px 를 폰에서만 44px 로 (check-tap44) */
     '@media(max-width:640px){.ck-go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}.ck-it{min-height:44px}}'+
     '.ck-n{font-family:var(--mono,ui-monospace,monospace);font-size:var(--t6);font-weight:800;color:var(--ink-5);margin-left:auto}'+
-    /* 판 X922 — 접는 묶음. 머리 줄 44px · 오른쪽 끝에 펴기/접기 (정책·상품 뉴스 bzn-fold 와 같은 결) */
+    /* 판 X924 — 접는 묶음. 머리 줄 44px · 오른쪽 끝에 펴기/접기 (정책·상품 뉴스 bzn-fold 와 같은 결) */
     'details.ck-fold>summary{list-style:none;cursor:pointer;min-height:44px}details.ck-fold>summary::-webkit-details-marker{display:none}'+
     'details.ck-fold:not([open])>summary{border-bottom:0}details.ck-fold:not([open]) .card-desc{display:none}'+
     '.ck-ed{font-size:13px;font-weight:800;color:var(--t-sub);margin-left:10px;white-space:nowrap}.ck-ed::after{content:"펴기"}details.ck-fold[open] .ck-ed::after{content:"접기"}'+
@@ -53209,7 +53209,7 @@ function ckListHtml(sc,list){
 }
 function ckCardHtml(icon,title,desc,sc,list,extra,key,fold){
   if(key){CK.cards=CK.cards||[];CK.cards.push({key:key,sc:sc,list:list});}
-  /* ✂ 판 X922 — fold 를 주면 접는 칸(details)으로 섭니다. 머리 줄(아이콘 · 이름 · 몇/몇)은 접혀도 그대로 보입니다. */
+  /* ✂ 판 X924 — fold 를 주면 접는 칸(details)으로 섭니다. 머리 줄(아이콘 · 이름 · 몇/몇)은 접혀도 그대로 보입니다. */
   var hd='<div class="card-title"><span class="ci">'+icon+'</span>'+osEsc(title)+
     '<span class="ck-n"'+(key?(' id="ckn_'+key+'"'):'')+'>'+ckCount(sc,list)+' / '+list.length+'</span>'+(fold?'<span class="ck-ed" aria-hidden="true"></span>':'')+'</div>'+
     (desc?'<div class="card-desc">'+osEsc(desc)+'</div>':'');
@@ -53217,7 +53217,7 @@ function ckCardHtml(icon,title,desc,sc,list,extra,key,fold){
   if(fold)return '<details class="card ck-fold" data-k="'+key+'"'+(ckFoldOpen(key)?' open':'')+' ontoggle="CK.fold[\''+key+'\']=this.open"><summary class="card-hd">'+hd+'</summary>'+body+'</details>';
   return '<div class="card"><div class="card-hd">'+hd+'</div>'+body+'</div>';
 }
-/* 판 X922 — 지점장 체크판의 묶음 여섯이 다 펴져 폰 6.8화면이었습니다. 「지금 할 묶음」 하나만 펴 둡니다.
+/* 판 X924 — 지점장 체크판의 묶음 여섯이 다 펴져 폰 6.8화면이었습니다. 「지금 할 묶음」 하나만 펴 둡니다.
    아침(10시 전) · 오전(10~13시) · 오후(13~17시) · 마감(17시부터) · 금요일 묶음은 금요일 · 월 1회는 1~7일.
    한 번 펴거나 접은 것은 화면을 다시 그려도 그대로 둡니다(CK.fold). 시각은 한국 시각(ckNow)으로 셉니다. */
 function ckFoldOpen(key){
@@ -53365,7 +53365,7 @@ function ckLeaderHtml(){
     '</div>'+
     '<div class="ck-h1">② 팀을 봅니다</div>'+
     ckTeamHtml()+ckArMiniBox('team')+calCardHtml()+hpCardHtml()+
-    /* 판 X922 — 늘 같은 글이라 한 번 읽으면 됩니다. 한 줄로 접어 둡니다 (인쇄하면 펴짐). */
+    /* 판 X924 — 늘 같은 글이라 한 번 읽으면 됩니다. 한 줄로 접어 둡니다 (인쇄하면 펴짐). */
     '<details class="card ck-fold" data-k="lno"'+(ckFoldOpen('lno')?' open':'')+' ontoggle="CK.fold.lno=this.open"><summary class="card-hd"><div class="card-title"><span class="ci">⚠️</span>하지 않는 것 넷<span class="ck-ed" aria-hidden="true"></span></div></summary>'+
     '<div class="card-body"><div style="font-size:var(--t6);color:var(--ink-3);line-height:1.9">'+
     '<b>숫자만 보고 다그치기</b> — 활동이 아니라 회피가 늘어납니다<br>'+
@@ -91842,7 +91842,7 @@ function renderBiz(tab){
 }
 
 /* ══════════════ 1) 사업자 진단(허브) ══════════════ */
-/* 판 X921 — 사업자 기본 정보가 몇 칸 적혔나 (접힌 줄에 적는 수 · 접을지 정하는 수). 셈하는 곳은 여기 하나입니다. */
+/* 판 X923 — 사업자 기본 정보가 몇 칸 적혔나 (접힌 줄에 적는 수 · 접을지 정하는 수). 셈하는 곳은 여기 하나입니다. */
 var BZF={open:false};
 function bizFormFill(p){
   /* 업종·신용은 처음부터 값(제조·보통)이 들어 있어 「적었다」 로 세지 않습니다 — 손으로 적는 칸만 셉니다. */
@@ -91853,7 +91853,7 @@ function bizFormFill(p){
 }
 function renderBizDiag(){
   var p=BIZ.profile;
-  /* ✂ 판 X921 — 다 적은 뒤에는 입력 칸이 폰 1.5화면을 차지해 진단(2·3)이 아래로 밀렸습니다.
+  /* ✂ 판 X923 — 다 적은 뒤에는 입력 칸이 폰 1.5화면을 차지해 진단(2·3)이 아래로 밀렸습니다.
      세 칸 넘게 적혀 있으면 한 줄(상호 · 몇 칸 적음)로 접고, 누르면 폅니다. 한 번 편 것은 이 화면을
      다시 그려도(법인↔개인) 편 채로 둡니다(BZF.open). 지운 칸은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
   var bf=bizFormFill(p), fOpen=BZF.open||bf.n<=3;
@@ -91950,7 +91950,7 @@ function bizFundScore(f){
 function bizFundList(){
   var scored=BIZ_FUNDS.map(function(f){return {f:f,s:bizFundScore(f)};});
   scored.sort(function(a,b){return b.s.score-a.s.score;});
-  /* ✂ 판 X921 — 12종이 카드로 다 펴져 폰 8.5화면이었습니다. 적합도 맨 위 한 종만 펴 두고 나머지는
+  /* ✂ 판 X923 — 12종이 카드로 다 펴져 폰 8.5화면이었습니다. 적합도 맨 위 한 종만 펴 두고 나머지는
      이름 · 적합도 한 줄로 접습니다. 누르면 폅니다. 지운 종은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint · bzn-fold). */
   var cards=scored.map(function(o,i){
     var f=o.f,s=o.s;var ch=BIZ_FUND_CHANNEL[f.id]||'direct';var cd=BIZ_PAYOUT[ch]||BIZ_PAYOUT.direct;
@@ -93935,7 +93935,7 @@ function renderBizNews(){
    '.biz-kind{display:flex;gap:8px;margin:4px 0 12px}',
    '.biz-kind button{flex:1;border:1.5px solid var(--t-line);background:#fff;border-radius:var(--r);padding:10px;font-size:var(--t6);font-weight:800;color:var(--t-sub);cursor:pointer}',
    '.biz-kind button.on{background:#EBF3FF;border-color:var(--t-point);color:var(--t-point)}',
-   /* 판 X921 — 폰(내용 폭 300px 남짓)에서도 두 줄로 섭니다. 이름이 두 줄로 접혀도 입력 칸은 아래로 맞춥니다. */
+   /* 판 X923 — 폰(내용 폭 300px 남짓)에서도 두 줄로 섭니다. 이름이 두 줄로 접혀도 입력 칸은 아래로 맞춥니다. */
    '.biz-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;align-items:end}',
    '.biz-f label{display:block;font-size:var(--t6);font-weight:700;color:var(--t-ink);margin-bottom:4px}',
    '.biz-f .hint{color:var(--t-sub2);font-weight:600}',
@@ -93952,7 +93952,7 @@ function renderBizNews(){
    '.biz-funds{display:flex;flex-direction:column;gap:10px}',
    '.biz-fund{border:1px solid var(--t-line);border-radius:var(--r);padding:14px 16px;background:#fff}',
    '.biz-fund-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}',
-   /* 판 X921 — 접힌 종: 이름 · 적합도가 한 줄 · 오른쪽 끝에 펴기/접기 */
+   /* 판 X923 — 접힌 종: 이름 · 적합도가 한 줄 · 오른쪽 끝에 펴기/접기 */
    'details.bf-fold>summary{align-items:center}details.bf-fold>summary>div:first-child{flex:1;min-width:0}details.bf-fold:not([open]){padding-top:8px;padding-bottom:8px}details.bf-fold[open]>summary{margin-bottom:8px}',
    '.biz-fund .nm{font-size:var(--t4);font-weight:800;color:var(--t-ink)}.biz-fund .org{font-size:var(--t6);color:var(--t-sub);margin-top:2px}',
    '.biz-badge{font-size:var(--t6);font-weight:800;border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}',
