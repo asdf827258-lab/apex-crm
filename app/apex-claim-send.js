@@ -1,0 +1,579 @@
+/*
+ * APEX — 📮 보험사로 청구 보내기 (청구·사후관리 화면의 첫 탭)
+ * ═══════════════════════════════════════════════════════════════════════
+ * 사장님 말씀 (2026-12-14) 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+ *   → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」
+ *
+ * 하는 일 — 고객 한 분 · 회사 여럿을 고르면, 회사마다
+ *   ① 그 회사가 청구를 받는 길(팩스 · 이메일 · 앱 · 홈페이지 · 카톡 · 우편)과 청구서 양식을 보여 주고
+ *   ② 팩스 표지 + 찍은 서류를 <b>PDF 한 묶음</b>으로 만들어
+ *   ③ 폰의 「보내기」(모바일팩스 · 메일 · 카톡)로 바로 넘기거나 내려받게 하고
+ *   ④ 「보냈어요」 를 눌러 남깁니다.
+ *
+ * ── 지키는 것 ─────────────────────────────────────────────────────────
+ * ★★ 회사 자료는 <b>한 곳</b>(app/claim-desk-data.js · window.CLAIM_DESK)에서만 읽습니다 (5번).
+ * ★★ <b>지어내지 않습니다</b> (1번) — 자료에 없는 길은 「확인 못 함」 으로 서고, 값마다 출처와
+ *    확인한 날을 함께 보입니다. 공식 아닌 출처(2차)는 「한 번 더 확인」 딱지를 붙입니다.
+ *    팩스번호는 바뀝니다 — 사장님이 확인한 번호로 고쳐 두면(apex_cls_fax_v1) 그것이 먼저 섭니다.
+ * ★★ 보험사 전산에 <b>바로 접수하는 길은 없습니다</b> — 회사들이 공개 접수 통로를 열어 두지
+ *    않았고, 고객 아이디로 대신 로그인하는 것은 하지 않습니다. 그래서 「회사가 받는 길」 로 보냅니다.
+ * ★★ 찍은 서류는 <b>이 화면의 기억에만</b> 있습니다 — 저장도 서버도 안 갑니다(진단서 · 영수증은 병력).
+ *    주민등록번호는 표지 어디에도 안 적습니다 (3번 · 서버 호출 0번).
+ * ★★ 표지의 고객 이름은 <b>가림이 기본</b>입니다 (3번 · 나가는 자리). 실명은 한 번 더 눌러야 들어갑니다.
+ * ★  지급 여부 · 금액을 말하지 않습니다 — 「보험사 심사 결과에 따릅니다」 (2번).
+ * ★  보낸 기록(apex_cls_log_v1)에는 고객 번호 · 회사 · 길 · 서류 이름 · 날짜만 — 이름 · 병명은 없습니다.
+ *
+ * index.html 에는 <script> 한 줄과 청구 화면의 탭 한 줄만 (clmBody → clsView).
+ * 점검 : scripts/check-clsend.js
+ */
+(function () {
+  'use strict';
+
+  var FAX_KEY = 'apex_cls_fax_v1';   /* {회사열쇠: '번호'} — 사장님이 확인해 고친 팩스번호 */
+  var LOG_KEY = 'apex_cls_log_v1';   /* [{at, cid, co, ch, docs:[..], pages}] */
+  var ME_KEY  = 'apex_cls_me_v1';    /* {tel, fax} — 표지에 적는 설계사 연락처 */
+  var JSPDF_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+
+  /* 보내는 길 — <b>표 하나</b> (5번 · 삼항 사슬로 늘어놓지 않습니다) */
+  var CH = {
+    fax:   { ic: '📠', t: '팩스' },
+    email: { ic: '✉️', t: '이메일' },
+    app:   { ic: '📱', t: '앱' },
+    web:   { ic: '🌐', t: '홈페이지' },
+    kakao: { ic: '💬', t: '카카오톡' },
+    post:  { ic: '📮', t: '우편' },
+    visit: { ic: '🏢', t: '창구 방문' }
+  };
+  var CH_ORDER = ['fax', 'email', 'app', 'web', 'kakao', 'post', 'visit'];
+  /* 서류 이름 — 표 하나. 「무엇을 내야 하나」 가 아니라 「이 묶음에 무엇이 들었나」 를 적는 이름표입니다 */
+  var DOC_T = ['보험금 청구서', '신분증 사본', '진단서', '진료비 영수증', '진료비 세부내역서',
+               '입·퇴원 확인서', '수술 확인서', '통장 사본', '위임장', '가족관계증명서', '기타'];
+
+  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '' };
+
+  function D() { return window.CLAIM_DESK || null; }
+  function esc(s) { return (typeof osEsc === 'function') ? osEsc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(m, ms) { if (typeof toast === 'function') toast(m, ms); }
+  function lsGet(k, dflt) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dflt : v; } catch (e) { return dflt; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { say('이 기기에 저장하지 못했습니다'); } }
+  function keyOf(n) { return String(n || '').replace(/\([^)]*\)/g, '').replace(/주식회사|\(주\)|㈜|\s+/g, '').trim(); }
+
+  /* ── 회사 한 곳 찾기 — 이름 · 옛 이름(aka) 어느 것으로도 ── */
+  function coList() { var d = D(); return (d && d.list) || []; }
+  function coByKey(k) { var L = coList(), i; for (i = 0; i < L.length; i++) if (keyOf(L[i].name) === k) return L[i]; return null; }
+  function coMatch(txt) {
+    var k = keyOf(txt), L = coList(), i, j;
+    if (!k) return null;
+    for (i = 0; i < L.length; i++) {
+      if (keyOf(L[i].name) === k) return L[i];
+      for (j = 0; j < (L[i].aka || []).length; j++) if (keyOf(L[i].aka[j]) === k) return L[i];
+    }
+    /* 「현대해상화재보험」 처럼 길게 적힌 것 — 앞머리가 맞으면 */
+    for (i = 0; i < L.length; i++) {
+      var nk = keyOf(L[i].name);
+      if (nk.length >= 4 && k.indexOf(nk) === 0) return L[i];
+    }
+    return null;
+  }
+
+  /* ── 지금 고객 — 고객 창이 연 분 하나만 압니다 (5번 · 다시 세지 않습니다) ── */
+  function cur() { return (typeof OSC !== 'undefined' && OSC.current) ? OSC.current : null; }
+  function curName(c) {
+    if (!c) return '';
+    var n = c.name || '';
+    return S.real ? n : ((typeof osMaskName === 'function') ? osMaskName(n) : (n ? n.charAt(0) + '○○' : ''));
+  }
+  /* 그 분 계약에서 회사 — ctrOf 가 답합니다. 못 읽었으면 null (1번) */
+  function contractCos(c) {
+    if (!c || typeof ctrOf !== 'function') return null;
+    var L = ctrOf(c.id);
+    if (L === null) return null;
+    var out = [], seen = {}, i, m;
+    for (i = 0; i < L.length; i++) {
+      m = coMatch(L[i].insurer);
+      var k = m ? keyOf(m.name) : ('?' + keyOf(L[i].insurer));
+      if (!L[i].insurer || seen[k]) continue;
+      seen[k] = 1;
+      out.push({ k: k, co: m, raw: L[i].insurer });
+    }
+    return out;
+  }
+  function syncCustomer() {
+    var c = cur();
+    if (!c) return;
+    if (S.cid !== String(c.id)) {
+      S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.real = false; S.memo = '';
+      var cc = contractCos(c) || [];
+      cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
+    }
+  }
+
+  /* ── 팩스번호 — 사장님이 고친 번호가 먼저, 없으면 자료 ── */
+  function myFax(k) { var m = lsGet(FAX_KEY, {}); return m[k] || ''; }
+  function setMyFax(k) {
+    var co = coByKey(k); if (!co) return;
+    var now = myFax(k);
+    var v = window.prompt(co.name + ' 청구 팩스번호 — 고객센터에서 확인하신 번호를 적어 주세요.\n(비우면 자료 번호로 돌아갑니다)', now);
+    if (v === null) return;
+    v = String(v).replace(/[^0-9\-]/g, '');
+    var m = lsGet(FAX_KEY, {});
+    if (v) m[k] = v; else delete m[k];
+    lsSet(FAX_KEY, m);
+    redraw();
+  }
+  /* 「보낼 번호」 — 사장님이 확인한 번호 → 공식 번호. <b>2차 번호는 보낼 번호가 아닙니다</b> —
+     「확인했어요」 를 눌러야 보낼 번호가 됩니다 (1번 · 병력이 엉뚱한 곳으로 가지 않게).
+     side:true(단체 · 재물 · 분할 등 개인 청구용이 아닌 번호)는 고르지 않습니다. */
+  function faxFor(co) {
+    var k = keyOf(co.name), mine = myFax(k), i, f;
+    if (mine) return { no: mine, for: '사장님이 확인해 적은 번호', trust: '내가 확인', src: '' };
+    for (i = 0; i < (co.fax || []).length; i++) { f = co.fax[i]; if (!f.side && f.trust === '공식') return f; }
+    return null;
+  }
+  function okFax(k, no) {
+    var co = coByKey(k); if (!co) return;
+    if (!window.confirm(co.name + ' — ' + no + '\n고객센터나 공식 홈페이지에서 이 번호가 보험금 청구 팩스가 맞는지 확인하셨나요?')) return;
+    var m = lsGet(FAX_KEY, {}); m[k] = no; lsSet(FAX_KEY, m); S.built = {}; redraw();
+  }
+
+  /* ── 그리기 ── */
+  function css() {
+    if (document.getElementById('clsCss')) return;
+    var st = document.createElement('style'); st.id = 'clsCss';
+    /* 글자색은 <b>색표(--t-*)에서만</b> 꺼냅니다 — 목업 옷(check-hmexact)과 대비 4.5(check-read)를 같이 지킵니다 */
+    st.textContent =
+      '.cls-box{display:flex;flex-direction:column;gap:14px}' +
+      '.cls-card{background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:16px 18px}' +
+      '.cls-h{font-size:17px;font-weight:800;color:var(--t-ink);margin:0 0 6px}' +
+      '.cls-s{font-size:15px;color:var(--t-ink-2);line-height:1.6}' +
+      '.cls-step{display:inline-block;min-width:26px;height:26px;border-radius:13px;background:var(--t-point);color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:26px;margin-right:6px}' +
+      '.cls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+      '.cls-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--t-line-3);background:var(--t-card);font-size:15px;font-weight:700;color:var(--t-ink);cursor:pointer}' +
+      '.cls-chip.on{background:var(--t-point-l);border-color:var(--t-point);color:var(--t-point-d)}' +
+      '.cls-chip.unk{border-style:dashed;color:var(--t-sub);display:inline-flex;align-items:center}' +
+      '.cls-in{width:100%;min-height:44px;border:1px solid var(--t-line-3);border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box;color:var(--t-ink)}' +
+      '.cls-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
+      '.cls-btn.g{background:var(--t-bg);color:var(--t-ink)}' +
+      '.cls-btn:disabled{opacity:.5}' +
+      '.cls-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
+      '.cls-row:first-of-type{border-top:0}' +
+      '.cls-ic{font-size:20px;width:28px;flex:none;text-align:center}' +
+      '.cls-v{flex:1;min-width:0;word-break:break-all}' +
+      '.cls-v b{color:var(--t-ink)}' +
+      '.cls-v a{color:var(--t-point-d)}' +
+      '.cls-src{font-size:13px;color:var(--t-sub)}' +
+      '.cls-src a{color:var(--t-sub)}' +
+      '.cls-tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:1px}' +
+      '.cls-tag.ok{background:var(--t-point-l);color:var(--t-point-d)}.cls-tag.chk{background:var(--t-warn-l);color:var(--t-warn-d2)}.cls-tag.me{background:var(--t-pos-l);color:var(--t-pos-d)}' +
+      '.cls-none{color:var(--t-sub)}' +
+      '.cls-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
+      '.cls-file{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
+      '.cls-file img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:var(--t-bg)}' +
+      '.cls-file select{min-height:44px;border:1px solid var(--t-line-3);border-radius:10px;font-size:15px;padding:0 6px;color:var(--t-ink)}' +
+      '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
+      '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
+      '.cls-warn{background:var(--t-warn-l);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-warn-d2);line-height:1.6}' +
+      '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;gap:8px;align-items:center;color:var(--t-ink)}' +
+      '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
+      '.cls-co-h .n{font-size:18px;font-weight:800;color:var(--t-ink)}';
+    document.head.appendChild(st);
+  }
+
+  function tag(x) {
+    if (!x) return '';
+    if (x.trust === '내가 확인') return '<span class="cls-tag me">내가 확인</span>';
+    if (x.trust === '공식') return '<span class="cls-tag ok">공식</span>';
+    return '<span class="cls-tag chk">한 번 더 확인</span>';
+  }
+  function src(x) {
+    if (!x || !x.src) return '';
+    return '<div class="cls-src">출처 <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(String(x.src).replace(/^https?:\/\//, '').slice(0, 60)) + '</a></div>';
+  }
+  function list(v) { return !v ? [] : (Object.prototype.toString.call(v) === '[object Array]' ? v : [v]); }
+
+  function chRows(co) {
+    var k = keyOf(co.name), h = '', fx = faxFor(co), i;
+    /* 팩스 — 첫 줄은 「보낼 번호」, 나머지는 용도별 */
+    h += '<div class="cls-row"><span class="cls-ic">' + CH.fax.ic + '</span><div class="cls-v">';
+    if (fx) {
+      h += '<span class="cls-s">보낼 번호</span> <b>' + esc(fx.no) + '</b>' + tag(fx) + (fx.for ? ' <span class="cls-s">· ' + esc(fx.for) + '</span>' : '') + src(fx);
+    } else {
+      h += '<span class="cls-none">팩스번호를 확인하지 못했습니다 — 공식으로 확인한 청구 팩스가 없습니다. 고객센터에 물어 「확인한 번호 적기」 로 적어 두시면 계속 씁니다. ' +
+        '회사에 따라 청구 건마다 <b>가상 팩스번호</b>를 고객센터가 내주기도 합니다.</span>';
+    }
+    for (i = 0; i < (co.fax || []).length; i++) {
+      var f = co.fax[i];
+      if (fx && f.no === fx.no) continue;
+      h += '<div style="margin-top:8px">' + esc(f.no) + tag(f) + (f.side ? ' <span class="cls-tag chk">개인 청구용 아님</span>' : '') +
+        (f.for ? ' <span class="cls-s">· ' + esc(f.for) + '</span>' : '') + src(f) +
+        ((!f.side && f.trust !== '공식') ? '<div><button type="button" class="cls-btn g" style="margin-top:6px" onclick="clsOkFax(\'' + esc(k) + '\',\'' + esc(f.no) + '\')">✔ 확인했어요 — 이 번호로 보내기</button></div>' : '') +
+        '</div>';
+    }
+    h += '<div class="cls-acts" style="margin-top:6px">' +
+      (fx ? '<button type="button" class="cls-btn g" onclick="clsCopy(\'' + esc(fx.no) + '\')">번호 복사</button>' : '') +
+      '<button type="button" class="cls-btn g" onclick="clsSetFax(\'' + esc(k) + '\')">' + (myFax(k) ? '내 번호 고치기' : '확인한 번호 적기') + '</button></div>';
+    h += '</div></div>';
+
+    list(co.email).forEach(function (e) {
+      h += '<div class="cls-row"><span class="cls-ic">' + CH.email.ic + '</span><div class="cls-v"><b>' + esc(e.addr) + '</b>' + tag(e) +
+        (e.for ? ' <span class="cls-s">· ' + esc(e.for) + '</span>' : '') + src(e) + '</div></div>';
+    });
+    if (co.app) h += '<div class="cls-row"><span class="cls-ic">' + CH.app.ic + '</span><div class="cls-v"><b>' + esc(co.app.name) + '</b>' + tag(co.app) +
+      (co.app.photo === true ? ' <span class="cls-s">· 사진 찍어 청구</span>' : '') + src(co.app) + '</div></div>';
+    if (co.web) h += '<div class="cls-row"><span class="cls-ic">' + CH.web.ic + '</span><div class="cls-v"><a href="' + esc(co.web.url) + '" target="_blank" rel="noopener"><b>청구 안내 열기 ↗</b></a>' + tag(co.web) + src(co.web) + '</div></div>';
+    if (co.kakao) h += '<div class="cls-row"><span class="cls-ic">' + CH.kakao.ic + '</span><div class="cls-v"><b>' + esc(co.kakao.name) + '</b>' + tag(co.kakao) + src(co.kakao) + '</div></div>';
+    if (co.post) h += '<div class="cls-row"><span class="cls-ic">' + CH.post.ic + '</span><div class="cls-v">' + esc(co.post.addr) + tag(co.post) + src(co.post) + '</div></div>';
+    if (co.form) h += '<div class="cls-row"><span class="cls-ic">📄</span><div class="cls-v"><a href="' + esc(co.form.url) + '" target="_blank" rel="noopener"><b>청구서 양식 받기 ↗</b></a>' + tag(co.form) + src(co.form) + '</div></div>';
+    else h += '<div class="cls-row"><span class="cls-ic">📄</span><div class="cls-v cls-none">청구서 양식 주소를 확인하지 못했습니다</div></div>';
+    if (co.call) h += '<div class="cls-row"><span class="cls-ic">☎️</span><div class="cls-v"><a href="tel:' + esc((String(co.call.no).match(/[0-9][0-9-]{6,}/) || [''])[0].replace(/-/g, '')) + '"><b>' + esc(co.call.no) + '</b></a> <span class="cls-s">고객센터</span>' + tag(co.call) + src(co.call) + '</div></div>';
+    (co.notes || []).forEach(function (n) {
+      h += '<div class="cls-note">ℹ️ ' + esc(n.t) + tag(n) + src(n) + '</div>';
+    });
+    if (co.gaps) h += '<details class="cls-note"><summary>🔎 아직 확인 못 한 것 (조사 메모 — 이 안의 번호로 보내지 마세요)</summary><div style="margin-top:6px">' + esc(co.gaps) + '</div></details>';
+    return h;
+  }
+
+  function coCard(k) {
+    var co = coByKey(k);
+    if (!co) return '';
+    var b = S.built[k];
+    var h = '<div class="cls-card" data-co="' + esc(k) + '"><div class="cls-co-h"><span class="n">' + esc(co.name) + '</span>' +
+      '<span class="cls-src">확인한 날 ' + esc(co.checked || (D() && D().checked) || '') + '</span></div>';
+    h += '<div style="margin-top:8px">' + chRows(co) + '</div>';
+    h += '<div class="cls-acts">' +
+      '<button type="button" class="cls-btn" onclick="clsBuild(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
+      (S.busy === k ? '만드는 중…' : (b ? '📄 묶음 다시 만들기' : '📄 이 회사로 보낼 묶음 만들기')) + '</button>';
+    if (b) {
+      h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📤 보내기 (팩스앱 · 메일 · 카톡)</button>' +
+        '<button type="button" class="cls-btn g" onclick="clsSave(\'' + esc(k) + '\')">⬇ 내려받기</button>';
+    }
+    var em = list(co.email)[0];
+    if (em) h += '<a class="cls-btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:' + esc(em.addr) +
+      '?subject=' + encodeURIComponent('보험금 청구 서류 송부') + '&body=' + encodeURIComponent('보험금 청구 서류를 보내 드립니다. 첨부를 확인해 주십시오.') + '">✉️ 메일 쓰기</a>';
+    h += '</div>';
+    if (b) h += '<div class="cls-note">묶음: 표지 1장 + 서류 ' + (b.pages - 1) + '장 = <b>모두 ' + b.pages + '장</b>. ' +
+      '「보내기」 를 누르면 폰의 팩스 앱(예: 모바일팩스) · 메일 · 카톡으로 그대로 넘어갑니다.</div>';
+    h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
+      return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + '로 보냈어요</button>';
+    }).join('') + '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function filesHtml() {
+    var h = '';
+    if (!S.files.length) h += '<div class="cls-s" style="margin-top:8px">아직 넣은 서류가 없습니다. 서류 없이 묶음을 만들면 표지 한 장만 나갑니다.</div>';
+    S.files.forEach(function (f, i) {
+      h += '<div class="cls-file">' + (f.thumb ? '<img alt="" src="' + f.thumb + '">' : '<span class="cls-ic">📄</span>') +
+        '<div class="cls-v">' + esc(f.name) + ' <span class="cls-s">· ' + f.pages + '장</span></div>' +
+        '<select onchange="clsLabel(' + i + ',this.value)">' + DOC_T.map(function (t) { return '<option' + (t === f.label ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="cls-btn g" onclick="clsDrop(' + i + ')" aria-label="빼기">✕</button></div>';
+    });
+    return h;
+  }
+
+  function pickHtml() {
+    var c = cur(), cc = c ? contractCos(c) : null, h = '';
+    if (cc && cc.length) {
+      h += '<div class="cls-s" style="margin-top:6px">이 분 계약에 적힌 회사입니다. 보낼 곳만 남겨 두세요.</div><div class="cls-chips">';
+      cc.forEach(function (x) {
+        if (!x.co) { h += '<span class="cls-chip unk" title="자료에서 못 찾은 회사">' + esc(x.raw) + ' ?</span>'; return; }
+        var on = S.cos.indexOf(x.k) >= 0;
+        h += '<button type="button" class="cls-chip' + (on ? ' on' : '') + '" onclick="clsToggle(\'' + esc(x.k) + '\')">' + (on ? '✓ ' : '') + esc(x.co.name) + '</button>';
+      });
+      h += '</div>';
+    } else if (c && cc === null) {
+      h += '<div class="cls-s" style="margin-top:6px">이 분 계약을 아직 못 읽었습니다 — 아래에서 회사를 찾아 고르세요.</div>';
+    } else if (c) {
+      h += '<div class="cls-s" style="margin-top:6px">이 분 계약이 아직 적혀 있지 않습니다 — 아래에서 회사를 찾아 고르세요.</div>';
+    }
+    var others = S.cos.filter(function (k) { return !cc || !cc.some(function (x) { return x.k === k; }); });
+    if (others.length) {
+      h += '<div class="cls-chips">' + others.map(function (k) {
+        var co = coByKey(k); return co ? '<button type="button" class="cls-chip on" onclick="clsToggle(\'' + esc(k) + '\')">✓ ' + esc(co.name) + '</button>' : '';
+      }).join('') + '</div>';
+    }
+    h += '<div style="margin-top:10px"><input class="cls-in" id="clsQ" placeholder="회사 이름으로 찾기 — 예: 현대해상, 삼성생명" value="' + esc(S.q) + '" oninput="clsFind(this.value)"></div>';
+    h += '<div id="clsHits" class="cls-chips">' + hitsHtml() + '</div>';
+    return h;
+  }
+  function hitsHtml() {
+    var q = keyOf(S.q);
+    if (!q) return '';
+    return coList().filter(function (co) {
+      if (keyOf(co.name).indexOf(q) >= 0) return true;
+      return (co.aka || []).some(function (a) { return keyOf(a).indexOf(q) >= 0; });
+    }).slice(0, 12).map(function (co) {
+      var k = keyOf(co.name), on = S.cos.indexOf(k) >= 0;
+      return '<button type="button" class="cls-chip' + (on ? ' on' : '') + '" onclick="clsToggle(\'' + esc(k) + '\')">' + (on ? '✓ ' : '＋ ') + esc(co.name) + '</button>';
+    }).join('') || '<span class="cls-s">그 이름의 회사가 자료에 없습니다</span>';
+  }
+
+  function logHtml() {
+    var L = lsGet(LOG_KEY, []), mine = L.filter(function (x) { return !S.cid || x.cid === S.cid; }).slice(-20).reverse();
+    if (!mine.length) return '<div class="cls-s">아직 보낸 기록이 없습니다.</div>';
+    return mine.map(function (x) {
+      var co = coByKey(x.co);
+      return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
+        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span></div>';
+    }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
+  }
+
+  function silsonHtml() {
+    var d = D(), s = d && d.silson24;
+    if (!s) return '';
+    return '<div class="cls-card"><div class="cls-h">🏥 실손보험만이라면 — ' + esc(s.name || '실손24') + '</div>' +
+      '<div class="cls-s">' + (s.notes || []).map(function (n) { return esc(n.t) + tag(n) + src(n); }).join('<br>') + '</div>' +
+      (s.web ? '<div class="cls-acts"><a class="cls-btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(s.web.url) + '" target="_blank" rel="noopener">실손24 열기 ↗</a></div>' : '') +
+      '</div>';
+  }
+
+  function view() {
+    css();
+    var d = D();
+    if (!d || !coList().length) {
+      return '<div class="cls-box"><div class="cls-card"><div class="cls-h">📮 보험사로 청구 보내기</div>' +
+        '<div class="cls-warn">회사별 청구 자료(claim-desk-data.js)를 읽지 못했습니다. 아무 번호도 지어 적지 않습니다 — 새로고침해 보시고, 그래도 안 되면 알려 주세요.</div></div></div>';
+    }
+    syncCustomer();
+    var c = cur(), me = lsGet(ME_KEY, {});
+    var h = '<div class="cls-box">';
+    h += '<div class="cls-card"><div class="cls-h">📮 보험사로 청구 보내기</div><div class="cls-s">' +
+      '회사마다 청구를 받는 길(팩스 · 이메일 · 앱 · 홈페이지 · 우편)과 양식을 한 자리에 모았습니다 — <b>' + coList().length + '곳</b> · 확인한 날 ' + esc(d.checked || '') + '. ' +
+      '서류를 찍어 넣으면 회사마다 <b>팩스 표지 + 서류</b>를 한 묶음(PDF)으로 만들어 바로 보냅니다.</div>' +
+      '<div class="cls-warn" style="margin-top:10px">보험사 전산에 바로 접수하는 길은 회사들이 열어 두지 않았습니다. 그래서 <b>회사가 받는 길</b>로 보냅니다. ' +
+      '번호 · 주소는 바뀝니다 — 「한 번 더 확인」 딱지가 붙은 것은 고객센터에 확인하고 보내 주세요. 지급 여부 · 금액은 <b>보험사 심사 결과에 따릅니다</b>.</div></div>';
+
+    h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">1</span>누구의 청구인가요</div>';
+    if (c) {
+      h += '<div class="cls-s"><b>' + esc(curName(c)) + '</b> 님 — 고객 창에서 연 분입니다. ' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox"' + (S.real ? ' checked' : '') + ' onchange="clsReal(this.checked)"> 표지에 실명 넣기</label></div>' +
+        '<div class="cls-s">표지에는 기본으로 가린 이름이 나갑니다. 보험사가 누구 청구인지 알아야 하니, 보내기 전에 실명을 넣거나 생년월일을 손으로 적어 주세요. <b>주민등록번호는 표지에 안 적습니다.</b></div>';
+    } else {
+      h += '<div class="cls-s">고객 창에서 고객을 열고 보장 탭의 「🧾 청구」 에서 <b>📮 보험사로 보내기</b>를 누르시면 그 분 계약의 회사가 저절로 골라집니다. ' +
+        '지금은 회사만 골라 보낼 수 있습니다(표지의 고객 칸은 비어서 나갑니다 — 손으로 적어 주세요).</div>';
+    }
+    h += '<div style="margin-top:10px"><input class="cls-in" id="clsMemo" placeholder="청구 내용 한 줄(선택) — 표지에 적힙니다. 예: 입원 · 수술 청구" value="' + esc(S.memo) + '" oninput="clsMemo(this.value)"></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" id="clsMeTel" placeholder="표지에 적을 내 연락처" value="' + esc(me.tel || '') + '" onchange="clsMe()">' +
+      '<input class="cls-in" id="clsMeFax" placeholder="회신 받을 내 팩스(선택)" value="' + esc(me.fax || '') + '" onchange="clsMe()"></div>';
+    h += '</div>';
+
+    h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">2</span>어느 회사로 보내나요</div>' + pickHtml() + '</div>';
+
+    h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">3</span>서류를 찍어 넣어요</div>' +
+      '<div class="cls-s">청구서는 <b>고객이 직접 서명한 것</b>을 찍어 넣어 주세요. 찍은 서류는 <b>이 화면 안에만</b> 있습니다 — 저장도 서버도 안 갑니다. 화면을 나가면 사라집니다.</div>' +
+      '<div class="cls-acts"><label class="cls-btn" style="display:inline-flex;align-items:center">📷 사진 · PDF 넣기<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="clsAdd(this)"></label></div>' +
+      '<div id="clsFiles">' + filesHtml() + '</div></div>';
+
+    h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">4</span>회사별로 보내기</div>' +
+      (S.cos.length ? '<div class="cls-s">회사마다 받는 길이 다릅니다. 묶음을 만들어 그 회사 번호 · 주소로 보내세요.</div>' : '<div class="cls-s">2에서 회사를 고르면 여기에 회사마다 보내는 길이 섭니다.</div>') +
+      '</div>';
+    S.cos.forEach(function (k) { h += coCard(k); });
+
+    h += silsonHtml();
+    h += '<div class="cls-card"><div class="cls-h">🗂 보낸 기록' + (c ? ' — 이 분' : '') + '</div>' + logHtml() + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function redraw() {
+    var host = document.getElementById('clsHost');
+    if (host) { host.innerHTML = view(); return; }
+    var b = document.getElementById('clmBody');
+    if (b && typeof clmBody === 'function') b.innerHTML = clmBody();
+  }
+
+  /* ── 파일 넣기 — 사진은 줄여서, PDF 는 장마다 그림으로 (기억에만) ── */
+  function readImg(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () { res([shrink(im, im.naturalWidth, im.naturalHeight)]); };
+        im.onerror = function () { rej(new Error('사진을 읽지 못했습니다')); };
+        im.src = fr.result;
+      };
+      fr.onerror = function () { rej(new Error('파일을 읽지 못했습니다')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function shrink(src, w, h) {
+    var max = 1654, r = Math.min(1, max / Math.max(w, h));
+    var cv = document.createElement('canvas'); cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(src, 0, 0, cv.width, cv.height);
+    return { url: cv.toDataURL('image/jpeg', 0.82), w: cv.width, h: cv.height };
+  }
+  function readPdf(file) {
+    if (typeof ensurePdfJs !== 'function') return Promise.reject(new Error('PDF 읽는 도구가 없습니다'));
+    return ensurePdfJs().then(function (lib) {
+      return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; });
+    }).then(function (doc) {
+      var out = [], n = Math.min(doc.numPages, 30), chain = Promise.resolve();
+      for (var p = 1; p <= n; p++) (function (p) {
+        chain = chain.then(function () { return doc.getPage(p); }).then(function (pg) {
+          var vp = pg.getViewport({ scale: 1.6 });
+          var cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+          var job = pg.render({ canvasContext: cv.getContext('2d'), viewport: vp, intent: 'print' }).promise;   /* 4-1 — print 로 */
+          return (typeof pdfWait === 'function' ? pdfWait(job, 20000, 'PDF ' + p + '쪽') : job).then(function () { out.push(shrink(cv, cv.width, cv.height)); });
+        });
+      })(p);
+      return chain.then(function () { return out; });
+    });
+  }
+  function guessLabel(name) {
+    var n = String(name || ''), i;
+    var hints = [['청구서', '보험금 청구서'], ['신분증', '신분증 사본'], ['진단', '진단서'], ['세부', '진료비 세부내역서'], ['영수', '진료비 영수증'],
+                 ['입퇴원', '입·퇴원 확인서'], ['입원', '입·퇴원 확인서'], ['수술', '수술 확인서'], ['통장', '통장 사본'], ['위임', '위임장'], ['가족', '가족관계증명서']];
+    for (i = 0; i < hints.length; i++) if (n.indexOf(hints[i][0]) >= 0) return hints[i][1];
+    return '기타';
+  }
+
+  /* ── 표지 — 캔버스에 그립니다(폰 글꼴로 한글이 그대로 섭니다) ── */
+  function cover(co, pagesTotal) {
+    var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), c = cur(), me = lsGet(ME_KEY, {}), fx = faxFor(co);
+    var F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#191F28'; g.font = '800 64px ' + F; g.fillText('보험금 청구 서류 송부', 100, 170);
+    g.fillStyle = '#3182F6'; g.fillRect(100, 200, 1040, 6);
+    var y = 300;
+    function row(k, v) {
+      g.fillStyle = '#6B7684'; g.font = '700 34px ' + F; g.fillText(k, 100, y);
+      g.fillStyle = '#191F28'; g.font = '700 40px ' + F;
+      var t = v || '________________________';
+      g.fillText(t, 400, y);
+      g.strokeStyle = '#E5E8EB'; g.lineWidth = 2; g.beginPath(); g.moveTo(100, y + 28); g.lineTo(1140, y + 28); g.stroke();
+      y += 92;
+    }
+    var d = new Date(), ymd = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+    row('받는 곳', co.name + ' 보험금 청구 담당');
+    row('받는 팩스', fx ? fx.no : '');
+    var pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    row('보내는 사람', pn ? pn + ' (담당 설계사)' : '');
+    row('연락처', me.tel || '');
+    if (me.fax) row('회신 팩스', me.fax);
+    row('피보험자', c ? curName(c) : '');
+    row('생년월일', '');
+    row('청구 내용', S.memo || '');
+    row('보낸 날', ymd);
+    row('모두', pagesTotal + '장 (이 표지 포함)');
+    y += 20;
+    g.fillStyle = '#191F28'; g.font = '800 38px ' + F; g.fillText('들어 있는 서류', 100, y); y += 60;
+    g.font = '500 34px ' + F;
+    var cnt = {};
+    S.files.forEach(function (f) { cnt[f.label] = (cnt[f.label] || 0) + f.pages; });
+    var ks = Object.keys(cnt);
+    if (!ks.length) { g.fillStyle = '#6B7684'; g.fillText('(서류 없음 — 표지만)', 120, y); y += 52; }
+    ks.forEach(function (k) { g.fillStyle = '#333D4B'; g.fillText('☐  ' + k + '  ' + cnt[k] + '장', 120, y); y += 52; });
+    g.fillStyle = '#FFF8E6'; g.fillRect(100, H - 250, 1040, 150);
+    g.fillStyle = '#7A4B00'; g.font = '600 28px ' + F;
+    g.fillText('이 팩스에는 개인 의료정보가 들어 있습니다.', 130, H - 195);
+    g.fillText('잘못 받으셨다면 바로 폐기하시고 보낸 사람에게 알려 주십시오.', 130, H - 145);
+    return { url: cv.toDataURL('image/jpeg', 0.9), w: W, h: H };
+  }
+
+  var _jspdf = null;
+  function ensureJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (_jspdf) return _jspdf;
+    _jspdf = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = JSPDF_SRC;
+      s.onload = function () { if (window.jspdf && window.jspdf.jsPDF) res(window.jspdf.jsPDF); else { _jspdf = null; rej(new Error('PDF 만드는 도구를 못 불렀습니다')); } };
+      s.onerror = function () { _jspdf = null; rej(new Error('PDF 만드는 도구를 못 불렀습니다 — 인터넷 연결을 확인하세요')); };
+      document.head.appendChild(s);
+    });
+    return _jspdf;
+  }
+
+  function build(k) {
+    var co = coByKey(k); if (!co || S.busy) return;
+    S.busy = k; redraw();
+    var pages = 1; S.files.forEach(function (f) { pages += f.pages; });
+    ensureJsPdf().then(function (JsPDF) {
+      var doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
+      function put(img, first) {
+        if (!first) doc.addPage('a4', 'p');
+        var pw = 210, ph = 297, r = Math.min(pw / img.w, ph / img.h), w = img.w * r, h = img.h * r;
+        doc.addImage(img.url, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
+      }
+      put(cover(co, pages), true);
+      S.files.forEach(function (f) { f.imgs.forEach(function (im) { put(im, false); }); });
+      var blob = doc.output('blob');
+      var d = new Date(), stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+      S.built[k] = { blob: blob, name: '보험금청구_' + co.name + '_' + stamp + '.pdf', pages: pages };
+      S.busy = ''; redraw();
+      say('묶음을 만들었습니다 — ' + pages + '장');
+    }).catch(function (e) { S.busy = ''; redraw(); say((e && e.message) || '묶음을 만들지 못했습니다', 7000); });
+  }
+  function share(k) {
+    var b = S.built[k]; if (!b) return;
+    var f = null;
+    try { f = new File([b.blob], b.name, { type: 'application/pdf' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: b.name }).catch(function (e) { if (!e || e.name !== 'AbortError') save(k); });
+    } else {
+      say('이 기기는 바로 보내기를 못 합니다 — 내려받아 팩스 · 메일로 보내 주세요', 6000);
+      save(k);
+    }
+  }
+  function save(k) {
+    var b = S.built[k]; if (!b) return;
+    var u = URL.createObjectURL(b.blob), a = document.createElement('a');
+    a.href = u; a.download = b.name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+  }
+
+  /* ── 누르는 자리 (전역) ── */
+  window.clsView = function () { return '<div id="clsHost">' + view() + '</div>'; };
+  window.clsToggle = function (k) { var i = S.cos.indexOf(k); if (i >= 0) S.cos.splice(i, 1); else S.cos.push(k); redraw(); };
+  window.clsFind = function (v) { S.q = v; var e = document.getElementById('clsHits'); if (e) e.innerHTML = hitsHtml(); };
+  window.clsReal = function (on) {
+    if (on && !window.confirm('표지에 고객 실명을 넣을까요? 보험사로 나가는 종이입니다.')) { redraw(); return; }
+    S.real = !!on; S.built = {}; redraw();
+  };
+  window.clsMemo = function (v) { S.memo = v; S.built = {}; };
+  window.clsMe = function () {
+    var t = document.getElementById('clsMeTel'), f = document.getElementById('clsMeFax');
+    lsSet(ME_KEY, { tel: t ? t.value.trim() : '', fax: f ? f.value.trim() : '' }); S.built = {};
+  };
+  window.clsSetFax = setMyFax;
+  window.clsOkFax = okFax;
+  window.clsCopy = function (no) { if (typeof copyText === 'function') copyText(no); };
+  window.clsAdd = function (inp) {
+    var fs = Array.prototype.slice.call(inp.files || []); inp.value = '';
+    if (!fs.length) return;
+    say('서류를 읽는 중…', 2500);
+    var chain = Promise.resolve();
+    fs.forEach(function (file) {
+      chain = chain.then(function () {
+        var isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
+        return (isPdf ? readPdf(file) : readImg(file)).then(function (imgs) {
+          S.files.push({ name: file.name, label: guessLabel(file.name), imgs: imgs, pages: imgs.length, thumb: imgs[0] && imgs[0].url });
+        }).catch(function (e) { say(file.name + ' — ' + ((e && e.message) || '읽지 못했습니다'), 6000); });
+      });
+    });
+    chain.then(function () { S.built = {}; redraw(); });
+  };
+  window.clsLabel = function (i, v) { if (S.files[i]) { S.files[i].label = v; S.built = {}; } };
+  window.clsDrop = function (i) { S.files.splice(i, 1); S.built = {}; redraw(); };
+  window.clsBuild = build;
+  window.clsShare = share;
+  window.clsSave = save;
+  window.clsLogAdd = function (k, ch) {
+    var L = lsGet(LOG_KEY, []);
+    L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: ch,
+             docs: S.files.map(function (f) { return f.label; }), pages: S.built[k] ? S.built[k].pages : null });
+    if (L.length > 300) L = L.slice(-300);
+    lsSet(LOG_KEY, L);
+    say('보낸 기록에 남겼습니다');
+    redraw();
+  };
+  /* 고객 창 「🧾 청구」 에서 부릅니다 — 그 분을 들고 청구 화면의 첫 탭으로 */
+  window.clsOpenFor = function () {
+    S.cid = '';           /* 다음 그리기에서 지금 고객으로 다시 맞춥니다 */
+    if (typeof CLM !== 'undefined') CLM.tab = 'send';
+    if (typeof go === 'function') go('claims');
+  };
+  /* 점검이 들여다보는 자리 */
+  window.CLS_T = { keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+})();
