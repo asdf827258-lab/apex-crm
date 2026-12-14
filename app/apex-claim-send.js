@@ -53,7 +53,15 @@
   var DOC_T = ['보험금 청구서', '신분증 사본', '진단서', '진료비 영수증', '진료비 세부내역서',
                '입·퇴원 확인서', '수술 확인서', '통장 사본', '위임장', '가족관계증명서', '기타'];
 
-  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '' };
+  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '', ask: [] };
+  /* 📋 판 X911 — 고객에게 서류 부탁하기. 서류가 <b>어디서 나오나</b>는 이 표 하나 (5번).
+     ★ 회사마다 · 청구마다 무엇이 필요한지는 <b>자료에 없습니다</b> — 그래서 고르는 것은 설계사이고,
+       앱은 고른 것을 묶어 보여 주기만 합니다. 「필요한 서류」 를 지어 미리 골라 두지 않습니다 (1번). */
+  var DOC_WHERE = [
+    ['🏥 병원에서 떼실 것', ['진단서', '진료비 영수증', '진료비 세부내역서', '입·퇴원 확인서', '수술 확인서']],
+    ['🏠 직접 준비하실 것', ['보험금 청구서', '신분증 사본', '통장 사본']],
+    ['📄 경우에 따라', ['위임장', '가족관계증명서']]
+  ];
 
   function D() { return window.CLAIM_DESK || null; }
   function esc(s) { return (typeof osEsc === 'function') ? osEsc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -106,7 +114,7 @@
     var c = cur();
     if (!c) return;
     if (S.cid !== String(c.id)) {
-      S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.real = false; S.memo = S.pend || ''; S.pend = '';
+      S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -389,6 +397,8 @@
     h += '</div>';
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">2</span>어느 회사로 보내나요</div>' + pickHtml() + '</div>';
+
+    h += askHtml();
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">3</span>서류를 찍어 넣어요</div>' +
       '<div class="cls-s">청구서는 <b>고객이 직접 서명한 것</b>을 찍어 넣어 주세요. 찍은 서류는 <b>이 화면 안에만</b> 있습니다 — 저장도 서버도 안 갑니다. 화면을 나가면 사라집니다.</div>' +
@@ -697,6 +707,87 @@
     if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
   }
 
+  /* 📋 판 X911 — 고객에게 서류 부탁하기 (사장님 말씀 2026-12-14 「머지하고 그 다음것해」 · 고른 것 C).
+     고른 서류를 <b>세로 한 장(카톡용 그림)</b> 이나 글로 고객에게 보냅니다. 서버 0 · 저장 0.
+     ★ 받는 이는 「고객님」 — 이름을 그림에 넣지 않습니다(밖으로 나가는 종이 · 3번).
+     ★ 「필요한 서류는 보험사 · 청구 내용에 따라 달라질 수 있어요」 · 지급은 심사 결과 — 둘 다 그림에 적습니다 (1번 · 2번). */
+  function askPicked() {
+    var o = [];
+    DOC_WHERE.forEach(function (G) { var L = G[1].filter(function (d) { return S.ask.indexOf(d) >= 0; }); if (L.length) o.push([G[0], L]); });
+    return o;
+  }
+  function askHtml() {
+    var h = '<div class="cls-card"><div class="cls-h">📋 고객에게 서류 부탁하기 <span class="cls-s">(카톡)</span></div>' +
+      '<div class="cls-s">고객이 챙겨 주실 서류를 고르세요. 회사 · 청구마다 필요한 서류가 달라 <b>앱이 미리 고르지 않습니다</b>.</div>';
+    DOC_WHERE.forEach(function (G) {
+      h += '<div class="cls-s" style="margin-top:8px"><b>' + esc(G[0]) + '</b></div><div class="cls-chips">' +
+        G[1].map(function (d) { var on = S.ask.indexOf(d) >= 0; return '<button type="button" class="cls-chip' + (on ? ' on' : '') + '" onclick="clsAsk(\'' + esc(d) + '\')">' + (on ? '✓ ' : '') + esc(d) + '</button>'; }).join('') + '</div>';
+    });
+    if (S.ask.length) h += '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsAskImg()">🖼 카톡용 그림 보내기</button><button type="button" class="cls-btn g" onclick="clsAskCopy()">📋 글로 복사</button></div>';
+    return h + '</div>';
+  }
+  function askLines() {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    return { me: pn, tel: me.tel || '', P: askPicked(),
+      hi: '고객님, 보험금 청구를 도와드릴게요.', ask: '아래 서류를 준비해 주시겠어요?',
+      soft: '혹시 떼기 어려운 서류가 있으시면 편하게 말씀해 주세요.',
+      note: '필요한 서류는 보험사 · 청구 내용에 따라 달라질 수 있어요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.' };
+  }
+  function askText() {
+    var A = askLines(), t = '[보험금 청구 서류 안내]\n' + A.hi + '\n' + A.ask + '\n';
+    A.P.forEach(function (G) { t += '\n' + G[0] + '\n' + G[1].map(function (d) { return '☐ ' + d; }).join('\n') + '\n'; });
+    t += '\n' + A.soft + '\n※ ' + A.note;
+    if (A.me || A.tel) t += '\n\n담당 설계사 ' + [A.me, A.tel].filter(Boolean).join(' · ');
+    return t;
+  }
+  function askCanvas() {
+    var A = askLines(), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var H = 310; A.P.forEach(function (G) { H += 110 + G[1].length * 78 + 40; });
+    H += (A.me || A.tel) ? 300 : 210;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('보험금 청구 서류 안내', 72, 110);
+    g.fillStyle = '#191F28'; g.font = '800 54px ' + F; g.fillText(A.hi, 72, 190);
+    g.fillStyle = '#4E5968'; g.font = '600 38px ' + F; g.fillText(A.ask, 72, 250);
+    var y = 310;
+    A.P.forEach(function (G) {
+      var h = 110 + G[1].length * 78;
+      g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+      g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText(G[0], 90, y + 68);
+      var yy = y + 68;
+      G[1].forEach(function (d) {
+        yy += 78;
+        g.strokeStyle = '#3182F6'; g.lineWidth = 4; rr(g, 96, yy - 36, 40, 40, 10); g.stroke();
+        g.fillStyle = '#333D4B'; g.font = '600 40px ' + F; g.fillText(d, 158, yy);
+      });
+      y += h + 40;
+    });
+    g.fillStyle = '#191F28'; g.font = '700 36px ' + F; g.fillText(A.soft, 72, y + 30);
+    g.fillStyle = '#8B95A1'; g.font = '500 28px ' + F;
+    g.fillText('※ 필요한 서류는 보험사 · 청구 내용에 따라 달라질 수 있어요.', 72, y + 100);
+    g.fillText('※ 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.', 72, y + 144);
+    if (A.me || A.tel) { g.fillStyle = '#4E5968'; g.font = '700 32px ' + F; g.fillText('담당 설계사 ' + [A.me, A.tel].filter(Boolean).join(' · '), 72, y + 230); }
+    return cv;
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function askImg() {
+    if (!S.ask.length) return;
+    askCanvas().toBlob(function (blob) {
+      if (!blob) { say('그림을 만들지 못했습니다 — 「글로 복사」 를 써 주세요'); return; }
+      var name = '청구서류_안내.png', f = null;
+      try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: '보험금 청구 서류 안내' }).catch(function () {});
+      } else {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+        say('그림을 내려받았습니다 — 카톡에 붙여 보내 주세요');
+      }
+    }, 'image/png');
+  }
+
   /* ── 누르는 자리 (전역) ── */
   window.clsView = function () { return '<div id="clsHost">' + view() + '</div>'; };
   window.clsToggle = function (k) { var i = S.cos.indexOf(k); if (i >= 0) S.cos.splice(i, 1); else S.cos.push(k); redraw(); };
@@ -735,6 +826,9 @@
   window.clsFax = fax;
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
+  window.clsAsk = function (d) { var i = S.ask.indexOf(d); if (i >= 0) S.ask.splice(i, 1); else S.ask.push(d); redraw(); };
+  window.clsAskImg = askImg;
+  window.clsAskCopy = function () { if (typeof copyText === 'function') copyText(askText()); };
   window.CLS_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, days: DUE_DAYS };
   window.clsDueOk = function (i) { dueMark(i, 'ok', new Date().toISOString()); say('확인함으로 적었습니다'); };
   window.clsDueLater = function (i) { dueMark(i, 'later', new Date(Date.now() + LATER_DAYS * 864e5).toISOString()); say(LATER_DAYS + '일 뒤에 다시 세울게요'); };
