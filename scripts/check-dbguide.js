@@ -9,7 +9,7 @@
      [5] 지키는 말 — 광고 문자에 (광고) 와 수신거부 · 해지 권유 전 점검 · 대리서명 금지 · 「심사 결과에 따릅니다」 ·
          「3개월」 같은 기간 숫자는 약관 · 회사 기준으로 넘김(2번)
      [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽
-     [7] 🖼 삽화 요약판 (판 X921 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
+     [7] 🖼 삽화 요약판 (판 X926 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
          가이드북에서 열림 · 열한 장 · 장마다 「가이드북 그 장」 이 실제 장 · 그림은 직접 그린 SVG(그림 파일 없음) ·
          남의 이름 · 번호 없음 · 기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장씩
      [8] ✅ 고객 한 장 체크시트 (판 X922 · 「머지되면 그 다음것도 해줘」 · app/db-guide-sheet.html) —
@@ -91,7 +91,7 @@ is(!/localStorage|sessionStorage|indexedDB/.test(PG), '저장 없음 — 복사�
 is(!/tnum/.test(PG), '숫자 폭 맞춤 글꼴(tnum) 없음 (4-1번)');
 is(/@page\{size:A4/.test(PG) && /\.ch\{break-before:page\}/.test(PG), 'A4 · 장마다 새 쪽');
 
-console.log('\n[7] 🖼 삽화 요약판 (판 X921)');
+console.log('\n[7] 🖼 삽화 요약판 (판 X926)');
 const AR = rd('app/db-guide-art.html');
 const ARB = AR.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
 is(!!AR, 'app/db-guide-art.html 이 있다');
