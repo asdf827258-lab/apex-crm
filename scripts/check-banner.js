@@ -30,6 +30,11 @@
      [19] 처음 들어오면 말풍선이 「① 사진 고르기」 부터 뜨고 · 다음 › 으로 차례가 넘어가고 · 다 보면 다시 안 뜨고 ·
           「❓ 사용법」 으로 다시 뜬다 · 여러 명 탭을 처음 열면 그 탭 안내(① 엑셀 양식 받기)가 뜬다
      [20] ★★ 「지금 할 일」 이 차례를 따라간다 — 사진 → 주수 → 성함 → 만들기 → 저장, 금빛 테두리는 늘 한 칸
+   ── 📷 사진이 안 될 때 · 사업단·지점 · 짝 고르기 (판 X897 · 「사진을 넣으니까 안된다 png로 다시 확인 … 사업단 소속하고 지점소속까지 … 연동」)
+     [21] ★★ 사업단 + 지점 두 칸이 「사업단 지점」 한 줄로 · 옛 양식(소속 한 칸)도 그대로 ·
+          이름으로 짝이 안 된 줄은 「사진」 칸에서 골라 짝지으면 만들 수 있게 되고, 이미 만든 다른 분 판은 안 지워진다
+     [22] ★★ 이미 상반신인 사진(배경 지운 PNG 등)은 몸을 또 안 붙인다 — 얼굴 위주 사진은 붙인다 ·
+          흰 배경에서 머리가 사진 맨 위에 닿아도 머리 위에 흰 네모가 안 남는다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -206,16 +211,17 @@ const DRAW = (skin) => {
   sec('[11] 📄 양식 왕복');
   await pg.click('#tabs button[data-v=many]');
   const ROWS = [
-    ['sample.png', '홍길동', '지점장', '온탑사업단 견본지점', 200, '네이비', 'A', '얼굴 위주'],
-    ['', '홍길순', '', '', '120주', '와인', 'b', ''],
-    ['a1', '홍길삼', '팀장', '', '', '', '', ''],
-    ['', '홍길사', '', '', 30, '', '', ''],
-    ['sample', '홍길오', '', '견본지점', 70, '보라', '두줄', '상반신']];
+    /* 칸 차례: 사진 파일 · 성함 · 직함 · 사업단 · 지점 · 주수 · 색 · 배치 · 사진 종류 */
+    ['sample.png', '홍길동', '지점장', '온탑사업단', '견본지점', 200, '네이비', 'A', '얼굴 위주'],
+    ['', '홍길순', '', '', '', '120주', '와인', 'b', ''],
+    ['a1', '홍길삼', '팀장', '', '', '', '', '', ''],
+    ['', '홍길사', '', '', '', 30, '', '', ''],
+    ['sample', '홍길오', '', '', '견본지점', 70, '보라', '두줄', '상반신']];
   const xl = await pg.evaluate(async (rows) => Array.from(new Uint8Array(await bnbTemplate(rows).arrayBuffer())), ROWS);
   const xlBuf = Buffer.from(xl);
   is(xlBuf[0] === 0x50 && xlBuf[1] === 0x4B, '양식은 zip 묶음(.xlsx)이다');
   const back = await pg.evaluate(async (a) => bnbXlsx(new Uint8Array(a).buffer), xl);
-  is(back.length === 6 && back[0][0] === '사진 파일' && back[0][4] === '주수' && back[1][1] === '홍길동' && back[1][4] === '200',
+  is(back.length === 6 && back[0][0] === '사진 파일' && back[0][3] === '사업단' && back[0][4] === '지점' && back[0][5] === '주수' && back[1][1] === '홍길동' && back[1][5] === '200',
      '이 화면이 다시 읽으면 머리글·값이 그대로 — ' + JSON.stringify(back[1]));
   const csvRows = await pg.evaluate(() => bnbCsv('\uFEFF성함,주수,사진 파일\r\n"홍길동",50,"a.jpg"\r\n'));
   is(csvRows[0][0] === '성함' && csvRows[1][1] === '50', 'CSV(BOM · 따옴표)도 읽는다');
@@ -263,6 +269,54 @@ const DRAW = (skin) => {
   await pg.waitForFunction(() => /바꿔 넣었/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 10000 });
   is(await pg.evaluate(() => bnb.items[1].size === 110 && !!bnb.items[1].blob), '목록의 그 줄이 고친 판으로 (크기 110%)');
 
+  sec('[21] ★★ 사업단 + 지점 · 사진 짝 고르기');
+  await pg.click('#tabs button[data-v=many]'); await pg.waitForTimeout(200);
+  const orgs = await pg.evaluate(() => bnb.items.map(it => it.org));
+  is(orgs[0] === '온탑사업단 견본지점' && orgs[4] === '견본지점', '사업단 + 지점이 한 줄로 — ' + JSON.stringify(orgs));
+  const oldOrg = await pg.evaluate(() => { const m = bnbMap(['성함', '소속', '주수']); return m.org === 1 && m.unit == null; });
+  is(oldOrg, '옛 양식 「소속」 한 칸도 소속으로 읽는다');
+  const before = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, made: bnb.items.filter(it => it.blob).length, opts: document.querySelectorAll('select.bnb-pick').length }));
+  is(!before.ok && before.opts === 5, '짝 없는 줄(홍길사)도 「사진」 칸이 선다 — ' + JSON.stringify(before));
+  await pg.selectOption('select.bnb-pick[data-ri="3"]', { label: 'sample.png' });
+  await pg.waitForTimeout(300);
+  const after = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, how: bnb.items[3].match, made: bnb.items.filter(it => it.blob).length }));
+  is(after.ok && after.how === 'hand', '사진을 고르면 그 줄이 「만들 수 있음 · 손으로 고름」 — ' + JSON.stringify(after));
+  is(after.made === before.made && after.made >= 3, '이미 만든 다른 분 판은 그대로 (' + before.made + ' → ' + after.made + ')');
+  await pg.click('#tabs button[data-v=one]'); await pg.waitForTimeout(200);
+
+  sec('[22] ★★ 이미 상반신 · 흰 배경 윗머리');
+  const ph = await pg.evaluate(async () => {
+    async function mk(draw, w, h, png){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
+      const im = new Image(); await new Promise(r => { im.onload = r; im.src = c.toDataURL('image/png'); }); return im; }
+    /* ① 배경 지운 상반신 PNG — 머리 작고 몸이 길게 */
+    const half = await mk(x => { x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 160, 120, 150, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 190, 85, 110, 0, 0, 7); x.fill();
+      x.fillStyle = '#23212a'; x.beginPath(); x.moveTo(40, 1300); x.lineTo(60, 420); x.quadraticCurveTo(300, 330, 540, 420); x.lineTo(560, 1300); x.fill(); }, 600, 1300);
+    const ch = bnCutout(half, 14), ah = bnAuto(ch);
+    /* ② 얼굴 위주 사진(회색 바탕) */
+    const close = await mk(x => { x.fillStyle = '#c4c4cc'; x.fillRect(0, 0, 600, 900); x.fillStyle = '#23212a'; x.fillRect(0, 700, 600, 200);
+      x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 380, 220, 270, 0, 0, 7); x.fill(); x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 430, 150, 190, 0, 0, 7); x.fill(); }, 600, 900);
+    const ac = bnAuto(bnCutout(close, 14));
+    /* ③ 흰 배경 · 머리가 맨 위에 닿음 */
+    const white = await mk(x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 1000); x.fillStyle = '#4a2c1e'; x.beginPath(); x.ellipse(300, 120, 150, 180, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 170, 100, 130, 0, 0, 7); x.fill(); x.fillStyle = '#23212a'; x.fillRect(80, 330, 440, 670); }, 600, 1000);
+    const cw = bnCutout(white, 14), w = cw.w, aAt = (X, Y) => cw.a[Math.round(Y*cw.h/1000)*w + Math.round(X*w/600)];
+    return { halfAuto: !!(ah && ah.half), closeAuto: !!(ac && ac.half), bgTopLeft: aAt(60, 4), bgTopRight: aAt(540, 4), hairTop: aAt(300, 4) };
+  });
+  is(ph.halfAuto === true, '배경 지운 상반신 PNG → 「이미 상반신」 으로 알아본다');
+  is(ph.closeAuto === false, '얼굴 위주 사진 → 몸을 붙인다(상반신 아님)');
+  is(ph.bgTopLeft < 0.5 && ph.bgTopRight < 0.5 && ph.hairTop > 0.5, '흰 배경 맨 윗줄 — 바탕은 지우고 머리는 남긴다 ' + JSON.stringify(ph));
+  await pg.setInputFiles('#file', { name: 'half.png', mimeType: 'image/png', buffer: Buffer.from(await pg.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 1300; const x = c.getContext('2d');
+    x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 160, 120, 150, 0, 0, 7); x.fill(); x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 190, 85, 110, 0, 0, 7); x.fill();
+    x.fillStyle = '#23212a'; x.beginPath(); x.moveTo(40, 1300); x.lineTo(60, 420); x.quadraticCurveTo(300, 330, 540, 420); x.lineTo(560, 1300); x.fill();
+    return c.toDataURL('image/png').split(',')[1]; }), 'base64') });
+  await pg.waitForFunction(() => /상반신/.test(document.getElementById('msg').textContent), null, { timeout: 30000 }).catch(() => {});
+  const md = await pg.evaluate(() => ({ mode: bnState.mode, chip: document.querySelector('#modes [aria-pressed=true]').getAttribute('data-v'), msg: document.getElementById('msg').textContent }));
+  is(md.mode === 'asis' && md.chip === 'asis' && /이미 상반신/.test(md.msg), '한 명 화면 — 상반신 PNG 를 넣으면 「이미 상반신」 이 저절로 골라지고 그렇다고 말한다 — ' + md.msg.slice(0, 60));
+  await pg.click('#modes button[data-v=body]'); await pg.waitForTimeout(400);
+  is(await pg.evaluate(() => bnState.mode === 'body' && bnState.modeUser === true), '직접 「얼굴 위주」 를 누르면 그대로 따른다');
+
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
@@ -270,7 +324,7 @@ const DRAW = (skin) => {
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
-  const many = []; for (let i = 0; i < 12; i++) many.push(['sample.png', '홍길' + i, '지점장', '견본지점', 10 + i, ['네이비','와인','블랙골드','샴페인'][i % 4], i % 2 ? 'B' : 'A', '']);
+  const many = []; for (let i = 0; i < 12; i++) many.push(['sample.png', '홍길' + i, '지점장', '', '견본지점', 10 + i, ['네이비','와인','블랙골드','샴페인'][i % 4], i % 2 ? 'B' : 'A', '']);
   const xl12 = await pg.evaluate(async (r) => Array.from(new Uint8Array(await bnbTemplate(r).arrayBuffer())), many);
   await pg.click('#tabs button[data-v=many]');
   await pg.setInputFiles('#bnbXl', { name: '열둘.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(xl12) });
