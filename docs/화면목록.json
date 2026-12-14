@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-14 00:20",
+  "뽑은판": "2026-12-14 09:00",
   "갈래수": 16,
-  "화면수": 130,
-  "메뉴에서는수": 37,
+  "화면수": 132,
+  "메뉴에서는수": 31,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -30,19 +30,19 @@
           "id": "med_disclosure",
           "icon": "🩺",
           "title": "알릴의무/보험금찾아줌",
-          "hide": false
+          "hide": true
         },
         {
           "id": "airep",
           "icon": "🧭",
           "title": "TFA 업무관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "myperf",
           "icon": "✍️",
           "title": "내 업적 입력",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mytodo",
@@ -51,16 +51,22 @@
           "hide": false
         },
         {
+          "id": "day_hub",
+          "icon": "🗂",
+          "title": "하루 도구",
+          "hide": false
+        },
+        {
           "id": "assistant",
           "icon": "🤖",
           "title": "오늘의 AI 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "voiceasst",
           "icon": "🎙️",
           "title": "음성 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "brain",
@@ -80,22 +86,28 @@
           "hide": false
         },
         {
+          "id": "cust_hub",
+          "icon": "📇",
+          "title": "고객 관리",
+          "hide": false
+        },
+        {
           "id": "keep4",
           "icon": "📆",
           "title": "4년 유지관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "rjnews",
           "icon": "📰",
           "title": "거절 고객 소식",
-          "hide": false
+          "hide": true
         },
         {
           "id": "fact_find",
           "icon": "📝",
           "title": "상담카드·팩트파인딩",
-          "hide": false
+          "hide": true
         }
       ]
     },
