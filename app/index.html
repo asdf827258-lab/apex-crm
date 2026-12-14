@@ -52327,7 +52327,7 @@ var CK_LDR={
 /* 「교육매니저 할 일」 은 걷어냈습니다 — 사업단에서 안 쓰는 칸이었습니다.
    교육매니저 <b>역할</b>은 권한 관리에 그대로 있습니다. */
 
-var CK={tab:'today',sync:'',at:'',err:''};
+var CK={tab:'today',sync:'',at:'',err:'',fold:{}};
 var CK_KST=9*3600*1000;
 
 function ckNow(){return new Date(Date.now()+CK_KST);}
@@ -52474,6 +52474,11 @@ function ckCss(){
     /* 판 X871 — 실행 체크판이 성장 묶음(형제 띠)에 들면서 폰 엄지 자를 처음 지났습니다. 바로가기 알약 26px · 줄 39px 를 폰에서만 44px 로 (check-tap44) */
     '@media(max-width:640px){.ck-go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}.ck-it{min-height:44px}}'+
     '.ck-n{font-family:var(--mono,ui-monospace,monospace);font-size:var(--t6);font-weight:800;color:var(--ink-5);margin-left:auto}'+
+    /* 판 X922 — 접는 묶음. 머리 줄 44px · 오른쪽 끝에 펴기/접기 (정책·상품 뉴스 bzn-fold 와 같은 결) */
+    'details.ck-fold>summary{list-style:none;cursor:pointer;min-height:44px}details.ck-fold>summary::-webkit-details-marker{display:none}'+
+    'details.ck-fold:not([open])>summary{border-bottom:0}details.ck-fold:not([open]) .card-desc{display:none}'+
+    '.ck-ed{font-size:13px;font-weight:800;color:var(--t-sub);margin-left:10px;white-space:nowrap}.ck-ed::after{content:"펴기"}details.ck-fold[open] .ck-ed::after{content:"접기"}'+
+    '@media print{.ck-ed{display:none}}'+
     '.ck-flow .ck-st{cursor:pointer;transition:opacity .12s}'+
     '.ck-flow .ck-st:not(.on){opacity:.5}'+
     '.ck-flow .ck-st:not(.on) .k{color:var(--ink-5);border-bottom-color:var(--ink-7)}'+
@@ -53202,12 +53207,30 @@ function ckListHtml(sc,list){
   /* 여섯 개가 넘으면 좌우로 흘린다 — 스크롤을 내리지 않고 한눈에 보게 */
   return (list.length>=6)?('<div class="ck-cols">'+h+'</div>'):h;
 }
-function ckCardHtml(icon,title,desc,sc,list,extra,key){
+function ckCardHtml(icon,title,desc,sc,list,extra,key,fold){
   if(key){CK.cards=CK.cards||[];CK.cards.push({key:key,sc:sc,list:list});}
-  return '<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">'+icon+'</span>'+osEsc(title)+
-    '<span class="ck-n"'+(key?(' id="ckn_'+key+'"'):'')+'>'+ckCount(sc,list)+' / '+list.length+'</span></div>'+
-    (desc?'<div class="card-desc">'+osEsc(desc)+'</div>':'')+'</div>'+
-    '<div class="card-body">'+ckListHtml(sc,list)+(extra||'')+'</div></div>';
+  /* ✂ 판 X922 — fold 를 주면 접는 칸(details)으로 섭니다. 머리 줄(아이콘 · 이름 · 몇/몇)은 접혀도 그대로 보입니다. */
+  var hd='<div class="card-title"><span class="ci">'+icon+'</span>'+osEsc(title)+
+    '<span class="ck-n"'+(key?(' id="ckn_'+key+'"'):'')+'>'+ckCount(sc,list)+' / '+list.length+'</span>'+(fold?'<span class="ck-ed" aria-hidden="true"></span>':'')+'</div>'+
+    (desc?'<div class="card-desc">'+osEsc(desc)+'</div>':'');
+  var body='<div class="card-body">'+ckListHtml(sc,list)+(extra||'')+'</div>';
+  if(fold)return '<details class="card ck-fold" data-k="'+key+'"'+(ckFoldOpen(key)?' open':'')+' ontoggle="CK.fold[\''+key+'\']=this.open"><summary class="card-hd">'+hd+'</summary>'+body+'</details>';
+  return '<div class="card"><div class="card-hd">'+hd+'</div>'+body+'</div>';
+}
+/* 판 X922 — 지점장 체크판의 묶음 여섯이 다 펴져 폰 6.8화면이었습니다. 「지금 할 묶음」 하나만 펴 둡니다.
+   아침(10시 전) · 오전(10~13시) · 오후(13~17시) · 마감(17시부터) · 금요일 묶음은 금요일 · 월 1회는 1~7일.
+   한 번 펴거나 접은 것은 화면을 다시 그려도 그대로 둡니다(CK.fold). 시각은 한국 시각(ckNow)으로 셉니다. */
+function ckFoldOpen(key){
+  CK.fold=CK.fold||{};
+  if(CK.fold.hasOwnProperty(key))return !!CK.fold[key];
+  var d=ckNow(),h=d.getUTCHours();
+  if(key==='la')return h<10;
+  if(key==='lb')return h>=10&&h<13;
+  if(key==='lc')return h>=13&&h<17;
+  if(key==='ld')return h>=17;
+  if(key==='lw')return d.getUTCDay()===5;
+  if(key==='lm')return d.getUTCDate()<=7;
+  return false;
 }
 
 function ckTodayHtml(){
@@ -53323,32 +53346,33 @@ function ckLeaderHtml(){
   /* 아침·오전 / 오후·마감 / 주간·월간 을 좌우로 — 하루 열다섯 칸이 한 화면에 들어와야 한다 */
   return '<div class="ck-h1">① 오늘 내가 할 일</div>'+
     '<div class="ck-2">'+
-    ckCardHtml('☀️','아침 · 출근 시간','20분','day',CK_LDR.a,'','la')+
+    ckCardHtml('☀️','아침 · 출근 시간','20분','day',CK_LDR.a,'','la',1)+
     ckCardHtml('👤','오전 · 사람에게 물어서','전화나 얼굴 보고 아는 것','day',CK_LDR.b,
       '<div class="notice">도와주기로 한 것은 위 <b>오늘 도와줄 것</b> 칸에 바로 적습니다. '+
-      '날짜를 넣으면 달력에 표시되고, 지나면 빨갛게 남습니다.</div>','lb')+
+      '날짜를 넣으면 달력에 표시되고, 지나면 빨갛게 남습니다.</div>','lb',1)+
     '</div>'+
     '<div class="ck-2" style="margin-top:14px">'+
     ckCardHtml('🖥️','오후 · 화면에서','기록이 남았는지','day',CK_LDR.c,
       '<div class="notice">안 되어 있는 게 보이면 <b>그날 안에 끝냅니다.</b> '+
-      '다음 날로 넘기면 그다음 날에도 안 되어 있습니다.</div>','lc')+
+      '다음 날로 넘기면 그다음 날에도 안 되어 있습니다.</div>','lc',1)+
     ckCardHtml('🌙','마감 · 퇴근 전','10분','day',CK_LDR.d,
-      '<div class="notice">여기까지 하면 오늘 달력이 초록색이 됩니다. 하나라도 남으면 노란색입니다.</div>','ld')+
+      '<div class="notice">여기까지 하면 오늘 달력이 초록색이 됩니다. 하나라도 남으면 노란색입니다.</div>','ld',1)+
     '</div>'+
     ckCrmHtml()+
     '<div class="ck-2" style="margin-top:14px">'+
-    ckCardHtml('📅','금요일','30분','week',CK_LDR.week,'','lw')+
-    ckCardHtml('🗓️','월 1회','2시간','month',CK_LDR.month,'','lm')+
+    ckCardHtml('📅','금요일','30분','week',CK_LDR.week,'','lw',1)+
+    ckCardHtml('🗓️','월 1회','2시간','month',CK_LDR.month,'','lm',1)+
     '</div>'+
     '<div class="ck-h1">② 팀을 봅니다</div>'+
     ckTeamHtml()+ckArMiniBox('team')+calCardHtml()+hpCardHtml()+
-    '<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">⚠️</span>하지 않는 것</div></div>'+
+    /* 판 X922 — 늘 같은 글이라 한 번 읽으면 됩니다. 한 줄로 접어 둡니다 (인쇄하면 펴짐). */
+    '<details class="card ck-fold" data-k="lno"'+(ckFoldOpen('lno')?' open':'')+' ontoggle="CK.fold.lno=this.open"><summary class="card-hd"><div class="card-title"><span class="ci">⚠️</span>하지 않는 것 넷<span class="ck-ed" aria-hidden="true"></span></div></summary>'+
     '<div class="card-body"><div style="font-size:var(--t6);color:var(--ink-3);line-height:1.9">'+
     '<b>숫자만 보고 다그치기</b> — 활동이 아니라 회피가 늘어납니다<br>'+
     '<b>대신 상담 나가기</b> — 팀원이 안 큽니다. 동행하되 주도는 팀원이 합니다<br>'+
     '<b>모두에게 같은 말</b> — 신입과 3년차에게 필요한 말이 다릅니다<br>'+
     '<b>부진자만 챙기기</b> — 잘하는 사람이 먼저 나갑니다'+
-    '</div></div></div>';
+    '</div></div></details>';
 }
 
 function ckBodyHtml(){
@@ -85908,7 +85932,7 @@ function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_K
 function cuwFoldPrint(on){
   /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
      질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X906)도 같이 폅니다 (5번) */
-  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how,details.uw-fold'),function(d){
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how,details.uw-fold,details.ck-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
 }
