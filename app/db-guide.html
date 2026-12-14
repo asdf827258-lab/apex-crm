@@ -109,6 +109,31 @@ h3 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:6px}
 .foot{margin-top:16px;font-size:12px;color:var(--sub);text-align:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+/* 📂 우리 CRM 자료 — 앱 파일에서 그대로 읽어 옴 (판 X907) */
+.crm{margin-top:14px;border-radius:16px;background:#F7F9FC;border:1px solid #DCE6F5;padding:10px 12px}
+.crm>.h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--ink)}
+.crm>.h small{font-weight:600;color:var(--sub);font-size:11.5px}
+.crm .aim{margin:8px 0 0;font-size:14px;background:#fff;border-radius:12px;padding:9px 11px;border:1px solid var(--line)}
+.crm .aim .st{display:inline-block;font-size:11.5px;font-weight:900;color:#fff;background:var(--ptd);border-radius:6px;padding:0 6px;margin-right:6px}
+.crm .aim .w{display:block;color:#4E5968;font-size:13px;margin-top:2px}
+.crm .aim .q{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+.crm details{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.crm summary{cursor:pointer;list-style:none;padding:9px 11px;font-size:14px;font-weight:800;display:flex;gap:6px;align-items:center}
+.crm summary::-webkit-details-marker{display:none}
+.crm summary:after{content:"›";margin-left:auto;color:#B0B8C1;transform:rotate(90deg)}
+.crm details[open] summary:after{transform:rotate(-90deg)}
+.crm summary .kd{font-size:11px;font-weight:900;color:var(--ptd);background:var(--ptl);border-radius:6px;padding:0 6px;flex:none}
+.crm .bd{padding:0 11px 10px;font-size:13.5px}
+.crm .bd p{margin:4px 0;color:#333D4B}
+.crm .bd .tx{position:relative;white-space:pre-line;background:#FFF9C4;border:1px solid #F3E38A;border-radius:12px;padding:10px 11px;margin:6px 0;font-size:13.5px}
+.crm .bd .tx b.lb{display:block;font-size:11.5px;color:#8B6D00;white-space:normal}
+.crm .bd .tx .cp{position:absolute;top:6px;right:6px;min-height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(0,0,0,.12);background:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.crm .bd .cl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0;font-size:13.5px}
+.crm .bd .cl i{font-style:normal;font-weight:900;color:var(--ptd);font-size:12px;white-space:nowrap}
+.crm .bd .cl small{grid-column:2;color:var(--sub);font-size:12px}
+.crm .bd .no{color:var(--wa);font-size:12.5px}
+.crm .miss{font-size:12.5px;color:var(--sub);margin-top:6px}
+@media print{.crm{padding:2mm 3mm;margin-top:2.4mm;break-inside:avoid}.crm details{border:0;margin:0}.crm summary{padding:.6mm 0;font-size:11px}.crm summary:after{content:none}.crm .aim{padding:1.4mm 2.4mm;font-size:11.5px}}
 /* 인쇄 — A4, 장마다 새 쪽 */
 @page{size:A4 portrait;margin:11mm 11mm 12mm}
 @media print{
@@ -214,6 +239,7 @@ h3 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:6px}
     <tr><td>C 설명·클로징</td><td>제안과 유의사항을 충분히 설명하고, 이해와 동의를 확인한 뒤 청약합니다.</td></tr>
     <tr><td>R 관리·소개</td><td>증권 전달 · 꾸준한 소통 · 계약관리, 그리고 만족한 고객의 소개.</td></tr>
   </table></div>
+  <div class="crm" data-crm="c00"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('talkbook')">📖 화법 한 권 — 단계별 대본</button>
     <button class="go" onclick="goApp('ta_train')">🎓 신입 TA 교육</button>
@@ -260,6 +286,7 @@ h3 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:6px}
 맞춰서 다시 잡아 드릴게요. 찾아뵙기 전에 한 번 더 연락드리겠습니다.
 
 APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</span> · 통화 가능 <span class="ph">09:00~21:00</span></div>
+  <div class="crm" data-crm="c01"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('clients')">👥 고객 — 새 고객 등록</button>
     <button class="go" onclick="goApp('mkt_card')">🪪 디지털 명함</button>
@@ -301,6 +328,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 혹시 그 전에 더 궁금하신 게 있으실까요?
 좋은 하루 보내세요. 감사합니다.</div>
   <div class="box no"><b class="h">⛔ 하지 않는 것</b>답장이 없다고 같은 문자를 되풀이하지 않습니다. <b>연락 중단 요청 · 수신거부</b>를 받으면 다시 연락하지 않고, 그날 바로 고객 기록에 적습니다.</div>
+  <div class="crm" data-crm="c02"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('clients')">👥 고객 — 다음 연락 날짜</button>
     <button class="go" onclick="goApp('c600')">📅 고객관리 600클럽</button></div></div>
@@ -348,6 +376,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 오늘의 인연이 오래도록 편안한 관계로 이어지도록 한결같이 곁에 있겠습니다.
 고맙습니다. <span class="ph">○○○</span> 드림</div>
   <div class="box mind"><b class="h">준비물</b>메모 카드(단어장 크기) · 카드 봉투 · 명함 봉투 · 볼펜. 미리 여러 장 써 두지 말고, <b>그 고객의 이름과 TA에서 들은 한마디</b>를 넣어 씁니다.</div>
+  <div class="crm" data-crm="c03"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('self_intro')">🙋 자기소개 콘텐츠</button>
     <button class="go" onclick="goApp('talkbook')">📖 화법 한 권 — AP 장</button></div></div>
@@ -435,6 +464,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 <span class="ph">○요일 ○시</span>에 뵈어도 될까요?</div>
   </div>
   <div class="box mind"><b class="h">중요</b>중간 전화는 횟수를 채우는 의무가 아닙니다. 확인할 게 없으면 통화를 만들지 않고, 고객이 원하는 방식으로 연락합니다. <b>알릴 의무는 정식 청약 때 고객 본인이 사실대로 답하는 것</b>입니다 — 설계사가 대신 정리해 주지 않습니다.</div>
+  <div class="crm" data-crm="c05"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('an_hub')">🔍 보장분석</button>
     <button class="go" onclick="goApp('clients')">👥 고객 — 상담 메모</button></div></div>
@@ -486,6 +516,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 <span class="ph">○○○</span>님은 보험료와 보장 범위 중에 어느 쪽이 더 마음에 걸리세요?</div>
   <div class="box mind"><b class="h">「○개 보험사 중 상위 3곳」 · 「최적」 이라는 말</b>실제로 그만큼 비교했고 <b>선정 근거를 보여 드릴 수 있을 때만</b> 씁니다. 「최적」 은 비교 기준(보험료 · 보장 범위 · 갱신 · 면책)을 함께 말합니다. 비교할 때는 기준일 · 나이 · 성별 · 상품형 · 만기가 <b>같은 조건</b>인지 먼저 봅니다.</div>
   <div class="box no"><b class="h">⛔ 비교가 끝나기 전에 해지 · 전환을 권하지 않습니다</b>새 계약이 거절될 수 있는지, 보장 공백, 해약환급금 손실, 면책 · 감액기간이 다시 시작되는지를 반드시 점검합니다. 표의 숫자와 설명하는 숫자가 서로 다르면 <b>제안 전에 다시 검산</b>하고, 두 숫자를 섞어 말하지 않습니다.</div>
+  <div class="crm" data-crm="c06"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('baba')">🔁 보장분석 비포 &amp; 애프터</button>
     <button class="go" onclick="goApp('frmake')">🛠 전&amp;후 만들기</button>
@@ -521,6 +552,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 보험사 심사 결과에 따라 추가 서류나 확인할 게 생기면 바로 말씀드릴게요.
 혹시 그 사이에 궁금한 게 생기시면 언제든 편하게 물어봐 주시겠어요?</div>
   <div class="box key"><b class="h">「가입제안서 · 청약서를 뒤로」 의 뜻</b>상담 흐름에서 고객의 요청을 먼저 설명한다는 뜻입니다. 법적 설명의무와 청약서 확인 · 고객 서명을 줄이거나 빼도 된다는 뜻이 <b>아닙니다.</b></div>
+  <div class="crm" data-crm="c07"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('pdel')">📦 증권 전달</button>
     <button class="go" onclick="goApp('claims')">🧾 청구 · 사후관리</button></div></div>
@@ -557,6 +589,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
     <li><span class="n">2</span><div><b>남의 정보는 말하지 않기</b><span>소개해 주신 분께 다른 고객의 상담 · 가입 · 병력 정보를 알려 드리지 않습니다.</span></div></li>
     <li><span class="n">3</span><div><b>소개가 없어도 똑같이</b><span>소개가 이루어지지 않아도 기존 고객을 같은 기준으로 관리합니다.</span></div></li>
   </ol>
+  <div class="crm" data-crm="c08"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('referral')">🤝 소개 요청 메시지</button>
     <button class="go" onclick="goApp('mkt_card')">🪪 디지털 명함</button>
@@ -603,6 +636,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
     <tr><td>가입 고객</td><td>계약 관련 실제 일 중심</td><td>보장 개시 · 서류 · 갱신 · 청구 안내</td></tr>
     <tr><td>휴면 고객</td><td>무리한 재연락 금지</td><td>원할 때 닿을 수 있는 창구만</td></tr>
   </table></div>
+  <div class="crm" data-crm="c09"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('news_live')">📰 고객에게 전할 뉴스</button>
     <button class="go" onclick="goApp('c600')">📅 고객관리 600클럽</button></div></div>
@@ -665,6 +699,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 지금 <span class="ph">[실제 확인한 상태]</span>이고, 추가 서류나 보험사 심사 결과가 나오면 바로 알려 드릴게요.</div>
   <div class="msg talk" data-copy><span class="lb">🤝 고객 소개</span>혹시 주변에 오늘 같은 점검이 필요하신 분이 계시면 제 명함만 전해 주시겠어요?
 그분이 원하실 때 직접 연락 주시면, 같은 기준으로 꼼꼼히 도와드릴게요.</div>
+  <div class="crm" data-crm="c11"></div>
   <div class="apex"><div class="h">📱 APEX 에서</div><div class="ch2">
     <button class="go" onclick="goApp('talkbook')">📖 화법 한 권 — 더 많은 대본</button>
     <button class="go" onclick="goApp('coverage_talk')">🗣 보장분석 화법</button></div></div>
@@ -731,6 +766,71 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 
 </div>
 <div class="toast" id="toast"></div>
+<!-- 📂 우리 CRM 자료 — 앱이 쓰는 그 파일을 그대로 싣습니다(베껴 적지 않음 · 5번) -->
+<script src="../apex-stage.js"></script>
+<script src="../ta-open.js"></script>
+<script src="../ta-msg.js"></script>
+<script>
+/* ═══ 📂 장마다 「우리 CRM 자료」 (판 X907) ═══════════════════════════════════════
+   사장님 말씀 「아니 내 CRM에 있는 내용으로 자료를 보태라고」.
+   ★ 글은 앱 파일(apex-stage.js · ta-msg.js)에 있는 그대로 읽습니다 — 여기에는 「어느 장에 무엇을」 이라는 열쇠만 둡니다.
+     열쇠가 가리키는 글이 없으면 그 줄은 「앱에서 못 찾았어요」 라고 적고 지어내지 않습니다(1번).
+   ★ 열쇠 종류 —  stage:단계(APEX_STAGE.of) · appt:약속 문자(APEX_STAGE.appt) · msg:TA 문자(TA_MSG) ·
+                 touch:단계 묶음|열쇠(APEX_STAGE.touch) · say:그대로 말할 것(APEX_STAGE.say) · pdel:증권 전달 차례
+   ★ 우리 CRM 의 단계 이름은 이 책과 한 칸 다릅니다 — CRM 은 AP 안에 「제안」 이 있고 PC 가 「청약」, CS 가 「증권 전달 · 소개 · 관리」 입니다.
+     그래서 장에는 이름이 아니라 <b>하는 일</b>로 붙였습니다(c00 에 맞춤표).                                                     */
+var DG_CRM={
+ c00:[['stage','TA'],['stage','AP'],['stage','PC'],['stage','계약완료'],['stage','증권전달'],['stage','소개완료']],
+ c01:[['stage','TA'],['appt','set'],['appt','card'],['msg','ok'],['touch','TA','ta-first']],
+ c02:[['appt','ready'],['appt','eve'],['appt','day'],['appt','move'],['msg','eve'],['msg','go'],['touch','AP','ap-eve'],['say','부재']],
+ c03:[['stage','AP'],['touch','AP','ap-miss']],
+ c05:[['touch','AP','ap-after'],['msg','thanks'],['msg','report'],['touch','PC','pc-sent'],['msg','later']],
+ c06:[['touch','PC','pc-think'],['touch','PC','pc-family']],
+ c07:[['stage','PC'],['appt','sign'],['touch','CS','cs-prep'],['touch','CS','cs-wait'],['touch','CS','cs-done'],['msg','signed'],['stage','계약완료'],['pdel']],
+ c08:[['stage','증권전달'],['stage','소개완료'],['say','기고객'],['touch','기고객','old-hello']],
+ c09:[['touch','입원','hos-out'],['touch','무사고','ns-tell']],
+ c11:[['say','부재'],['say','거절'],['msg','hold'],['msg','miss'],['msg','soft']]
+};
+(function(){
+var S=window.APEX_STAGE||null, M=window.TA_MSG||null;
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function B(x){return E(x).replace(/&lt;(\/?)b&gt;/g,'<$1b>').replace(/&lt;span&gt;|&lt;\/span&gt;/g,'')}
+/* 자리표 — 이름 · 날짜는 지어 넣지 않고 빈 칸(○)으로 */
+var PH={'나':'(제 소속 · 이름)','이름':'(제 이름)','서명':'(내 서명)','소개줄':'(내 소개 한 줄)','일시':'○월 ○일(○) ○시','장소':'○○','자리':'보장 점검','kw':'보장 점검'};
+function fill(t){var x=String(t||'');try{if(S&&S.objFill)x=S.objFill(x,'','')}catch(e){}
+  return x.replace(/\{([^}]+)\}/g,function(m,k){return PH[k]||'○○'}).replace(/\[고객\]/g,'○○○').replace(/\[나\]/g,'(제 이름)')}
+function tx(lb,t){return '<div class="tx"><b class="lb">'+E(lb)+'</b>'+B(fill(t))+'<button class="cp" type="button">📋 복사</button></div>'}
+function det(ch,t,inner){return '<details><summary><span class="kd">'+E(ch)+'</span>'+B(t)+'</summary><div class="bd">'+inner+'</div></details>'}
+var miss=function(w){return '<div class="miss">「'+E(w)+'」 을 앱에서 못 찾았어요 — 지어내지 않습니다.</div>'};
+var R={
+ stage:function(st){var m=S&&S.of?S.of(st):null;if(!m||!m.aim)return miss('단계 '+st);
+   return '<div class="aim"><span class="st">CRM '+E(st)+'</span>'+B(m.aim)+(m.way?'<span class="w">'+B(m.way)+'</span>':'')+(m.q&&m.q.length?'<span class="q">스스로 물어볼 것 — '+m.q.map(E).join(' · ')+'</span>':'')+'</div>'},
+ appt:function(k){var a=null;(S&&S.appt||[]).forEach(function(x){if(x.k===k)a=x});if(!a)return miss('약속 문자 '+k);
+   return det('약속 문자',a.t,tx(a.t,a.text))},
+ msg:function(k){var m=null;(M&&M.MSG||[]).forEach(function(x){if(x.k===k)m=x});if(!m)return miss('TA 문자 '+k);
+   var t='';try{t=M.textFor(k,{},'kakao')}catch(e){}if(!t)return miss('TA 문자 '+k);
+   return det('TA 문자',m.t,(m.note?'<p>'+B(m.note)+'</p>':'')+tx(m.t,t))},
+ touch:function(g,k){var L=(S&&S.touch&&S.touch[g])||[],o=null;L.forEach(function(x){if(x.k===k)o=x});if(!o)return miss('터치 '+g+' · '+k);
+   var h=(o.when?'<p><b>언제</b> — '+B(o.when)+'</p>':'')+(o.how?'<p><b>어떻게</b> — '+B(o.how)+'</p>':'');
+   (o.msg||[]).forEach(function(m){h+=tx(m.ch+' · '+m.t,m.text)});
+   if(o.call&&o.call.length)h+='<div class="cl">'+o.call.map(function(c){return '<i>📞 '+E(c.t)+'</i><span>'+B(fill(c.say))+'</span>'+(c.tip?'<small>'+B(c.tip)+'</small>':'')}).join('')+'</div>';
+   return det('터치 · '+(o.ch||g),o.t,h)},
+ say:function(k){var o=S&&S.say&&S.say[k];if(!o)return miss('대본 '+k);
+   return det('그대로 말할 것',o.t,tx('이렇게 말해요',o.say)+(o.next?'<p><b>그다음</b> — '+B(fill(o.next))+'</p>':'')+(o.avoid?'<p class="no">🚫 '+B(o.avoid)+'</p>':'')+(o.stop?'<p><b>멈출 때</b> — '+B(o.stop)+'</p>':''))},
+ pdel:function(){var L=S&&S.pdel||[];if(!L.length)return miss('증권 전달 차례');
+   return det('증권 전달','증권 전달 자리 — 말하는 차례 '+L.length+'걸음',L.map(function(p){return '<p><b>'+E(p.n)+'. '+B(p.t)+'</b></p>'+(p.why?'<p>'+B(p.why)+'</p>':'')+(p.say?tx('이렇게 말해요',p.say):'')+(p.no?'<p class="no">🚫 '+B(p.no)+'</p>':'')}).join(''))}
+};
+var box=document.querySelectorAll('.crm[data-crm]');
+for(var i=0;i<box.length;i++){(function(b){
+  var L=DG_CRM[b.getAttribute('data-crm')]||[],h='';
+  L.forEach(function(it){try{h+=R[it[0]].apply(null,it.slice(1))}catch(e){h+=miss(it.join(' '))}});
+  if(!S||!M)h='<div class="miss">앱 자료 파일을 못 읽었어요 — APEX 앱 안에서 열어 주세요.</div>';
+  if(b.getAttribute('data-crm')==='c00')h='<div class="aim" style="background:#FFF4E5;border-color:#FFE2B8">우리 CRM 의 단계 이름은 이 책과 한 칸 다릅니다 — CRM 은 <b>AP</b> 안에 「첫 만남 + 제안」 이 있고, <b>PC</b> 가 「청약」, <b>CS</b> 가 「증권 전달 · 소개 · 관리」 입니다. 이 책의 PC(두 번째 만남)는 CRM 의 「AP 제안 → PC 청약」 에 해당합니다.</div>'+h;
+  b.innerHTML='<div class="h">📂 우리 CRM 자료 <small>앱에 있는 글 그대로 · '+L.length+'가지</small></div>'+h;
+})(box[i])}
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cp')&&t.parentNode.classList.contains('tx'))dgCopy(t.parentNode)});
+})();
+</script>
 <script>
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('on')},1600)}
 function goApp(id){try{if(window.parent&&window.parent!==window&&typeof window.parent.go==='function'){window.parent.go(id);return}}catch(e){}toast('APEX 앱 메뉴에서 여세요')}

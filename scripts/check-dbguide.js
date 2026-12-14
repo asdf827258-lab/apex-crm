@@ -124,5 +124,40 @@ const SHN = SH.replace(/<!--[\s\S]*?-->/g, '');
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(SHN) && !/tnum/.test(SHN) && !/<img\b/i.test(SHB), '서버 0 · 저장 0 · tnum · 그림 파일 없음');
 is(/@page\{size:A4/.test(SH) && /\.sheet\{[^}]*width:210mm;height:297mm/.test(SH), 'A4 한 장 (210 × 297mm)');
 
+console.log('\n[9] 📂 우리 CRM 자료 — 앱 글을 그대로 불러 보태나 (판 X907)');
+const vm = require('vm');
+const SRC = ['apex-stage.js', 'ta-open.js', 'ta-msg.js'];
+const noSrc = SRC.filter(f => !new RegExp('<script src="\\.\\./' + f.replace('.', '\\.') + '"></script>').test(PG) || !fs.existsSync(path.join(ROOT, f)));
+is(!noSrc.length, '앱 자료 파일 셋을 그대로 불러옴 — ' + SRC.join(' · ') + (noSrc.length ? ' — 빠짐: ' + noSrc.join(', ') : ''));
+is(!/var (TOUCH|MSG|APPT|SAY|PDEL|STAGE)\s*=\s*[\[{]/.test(BODY) && !/[ㄱ-힣]{2,}[^\n]{0,40}\{소개줄\}/.test(BODY), '앱 글을 이 쪽에 베껴 두지 않음 — 한 곳만 (5번)');
+const crmM = BODY.match(/var DG_CRM=(\{[\s\S]*?\n\});/);
+let DG = null; try { DG = crmM && vm.runInNewContext('(' + crmM[1] + ')'); } catch (e) { }
+is(!!DG && Object.keys(DG).length >= 8, '장마다 붙일 CRM 자료 명단 (DG_CRM · ' + (DG ? Object.keys(DG).length : 0) + '장)');
+const boxes = (BODY.match(/<div class="crm" data-crm="(c\d\d)"><\/div>/g) || []).map(x => x.match(/c\d\d/)[0]);
+const noBox = DG ? Object.keys(DG).filter(k => !boxes.includes(k)) : ['?'];
+const badBox = boxes.filter(k => !new RegExp('<section class="ch[^"]*" id="' + k + '"').test(BODY) || !BODY.split('id="' + k + '"')[1].split('<section')[0].includes('data-crm="' + k + '"'));
+is(boxes.length >= 8 && !noBox.length && !badBox.length, '자리는 그 장 안에 섬 (' + boxes.length + '곳)' + (noBox.length ? ' — 자리 없음: ' + noBox.join(', ') : '') + (badBox.length ? ' — 엉뚱한 장: ' + badBox.join(', ') : ''));
+const win = {}; win.window = win; win.self = win; win.console = { log() { }, warn() { }, error() { } };
+const ctx = vm.createContext(win);
+SRC.forEach(f => { try { vm.runInContext(rd(f), ctx, { filename: f }); } catch (e) { } });
+const S = win.APEX_STAGE, M = win.TA_MSG;
+const lost = [];
+if (DG && S && M) Object.keys(DG).forEach(c => DG[c].forEach(it => {
+  const [k, a, b] = it; let ok = false;
+  try {
+    if (k === 'stage') { const m = S.of(a); ok = !!(m && m.aim); }
+    else if (k === 'appt') ok = (S.appt || []).some(x => x.k === a && x.text);
+    else if (k === 'msg') ok = (M.MSG || []).some(x => x.k === a) && !!M.textFor(a, {}, 'kakao');
+    else if (k === 'touch') ok = ((S.touch || {})[a] || []).some(x => x.k === b);
+    else if (k === 'say') ok = !!(S.say && S.say[a] && S.say[a].say);
+    else if (k === 'pdel') ok = (S.pdel || []).length > 0;
+  } catch (e) { }
+  if (!ok) lost.push(c + ':' + it.join('/'));
+}));
+is(!!S && !!M && !lost.length, '명단의 글이 앱에 다 있다 — 앱에서 지우거나 이름을 바꾸면 여기서 운다' + (!S || !M ? ' — 앱 자료를 못 읽음' : '') + (lost.length ? ' — 없음: ' + lost.join(', ') : ''));
+is(/못 찾았어요 — 지어내지 않습니다/.test(BODY) && /앱 자료 파일을 못 읽었어요/.test(BODY), '못 찾으면 못 찾았다고 적음 — 지어내지 않음 (1번)');
+is(/'일시':'○월 ○일\(○\) ○시'/.test(BODY) && BODY.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((BODY.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
+is(!/\.ch\b[^{]*\{[^}]*\}/.test((PG.match(/\.crm[^{]*\{[^}]*\}/g) || []).join('')) && /class="kd"/.test(BODY) && !/<span class="ch">/.test(BODY), 'CRM 칸 이름표가 장 나눔(.ch)과 안 겹침 — 인쇄가 쪽마다 안 끊김');
+
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
