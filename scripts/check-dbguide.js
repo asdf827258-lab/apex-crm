@@ -18,7 +18,8 @@
      [9] 📂 우리 CRM 자료 (판 X912 · 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) —
          앱 파일 셋(apex-stage · ta-open · ta-msg)을 불러 씀 · 글을 베껴 두지 않음 · 명단(DG_CRM)의 글이 앱에 다 있나
          (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸
-     [10] 🔎 크게 · 또렷하게 (판 X913) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄 */
+     [10] 🔎 크게 · 또렷하게 (판 X913) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄
+     [11] 💌 카톡 카드 (판 X914) — 여섯 장 · 가이드북 실제 장 · 숫자 · 단정하는 말 없음 · 셋 이하 짧게 · 묻는 말로 끝 · 비우면 ○ · 서버 0 · 저장 0 */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -175,6 +176,23 @@ const svgFs = (BODY.match(/<svg[\s\S]*?<\/svg>/g) || []).join('').match(/font-si
 const tiny = svgFs.map(x => +x.match(/[0-9.]+/)[0]).filter(v => v < 12);   // 폰 화면 속 「퍼미션 87 홍길동」(12) 은 그림 속 폰 글씨라 12 까지
 is(svgFs.length > 50 && !tiny.length, '그림 안 글씨도 12 이상 — 대부분 13.5 이상 (' + svgFs.length + '곳' + (tiny.length ? ' — 작음 ' + tiny.length + '곳' : '') + ')');
 is(/\.bar b\{[^}]*white-space:nowrap/.test(SCR) && /\.bar\{overflow-x:auto/.test(SCR), '위 띠 제목이 한 글자씩 세로로 쌓이지 않음');
+
+console.log('\n[11] 💌 고객에게 보내는 카톡 카드 (판 X914 · 「머지되면 그 다음것도 해줘」)');
+const CD = rd('app/db-guide-cards.html');
+const CDN = CD.replace(/<!--[\s\S]*?-->/g, '');
+const CDB = CDN.replace(/<style>[\s\S]*?<\/style>/g, '');
+is(!!CD && /<a class="btn" href="db-guide-cards\.html"/.test(BODY), 'app/db-guide-cards.html 이 있고 가이드북 위 띠 「💌 카톡 카드」 에서 열림');
+const cdM = CDB.match(/var DC_CARD=(\[[\s\S]*?\n\]);/);
+let DC = null; try { DC = cdM && vm.runInNewContext('(' + cdM[1] + ')'); } catch (e) { }
+const cdBad = DC ? DC.filter(d => !new RegExp('<section class="ch[^"]*" id="' + d.ch + '"').test(BODY)).map(d => d.k) : ['?'];
+is(!!DC && DC.length === 6 && !cdBad.length, '카드 여섯 장 · 장마다 가이드북 실제 장을 가리킴' + (cdBad.length ? ' — 없음: ' + cdBad.join(', ') : ''));
+const cdTxt = cdM ? cdM[1] : '';
+is(cdTxt.length > 1500 && !/\d+\s*(개월|일 이내|일 안|만\s*원|원\b|%|년)/.test(cdTxt) && !/비과세|확정|무조건|100\s*%/.test(cdTxt), '카드 글에 보험료 · 기간 · 금액 숫자 · 단정하는 말 없음 (1 · 2번)');
+is(DC && DC.every(d => d.pts.length <= 3 && d.pts.every(p => p.length <= 24) && /\?$/.test(d.ask)), '답을 다 주지 않음 — 「만나서 같이 볼 것」 셋 이하 · 짧게 · 묻는 말로 끝남');
+is(/\|\|'○○○ 님'/.test(CDB) && /\|\|'○월 ○일\(○\) ○시'/.test(CDB) && /\|\|'○○'/.test(CDB) && !/value=["'][^"']+["']/.test(CDB.replace(/a\.value=x/, '')), '이름 · 날짜는 비우면 ○ 칸 — 지어 넣지 않음 (1 · 3번)');
+is(/심사 결과에 따릅니다/.test(CDB) && /\(광고\)/.test(CDB) && /수신거부/.test(CDB), '「심사 결과에 따릅니다」 · (광고) · 수신거부 안내');
+is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(CDN) && !/tnum/.test(CDN) && !/<img\b/i.test(CDB) && !/\.(png|jpe?g|webp|gif)['"]/i.test(CDB.replace(/'\.png'/, '')), '서버 0 · 저장 0 · tnum · 그림 파일 없음 — 그림은 직접 그린 SVG');
+is(!/이룸|IRUM/i.test(CDB) && !/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(CDB), '남의 사업단 이름 · 전화번호 없음');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
