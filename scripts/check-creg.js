@@ -57,7 +57,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 (async () => {
   const src = fs.readFileSync('app/index.html', 'utf8');
 
-  console.log('\n[1] 세 군데가 다 고르는 창으로 간다');
+  console.log('\n[1] 「고객 넣기」 문 전부가 고르는 창으로 간다');
   /* 날글에서 봅니다 — 셋이 저마다 다른 화면에 있어 한 판에 다 못 세웁니다.
      ⚠ 이름표가 <b>다음 줄</b>에 있는 단추가 하나 있습니다(서랍 메뉴) —
        처음에 [^>]*> 로 찾다가 그 하나를 놓쳐 「둘」 이라고 울었습니다.
@@ -73,7 +73,19 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
      <b>일부러 늘린 하나</b>라서 이 수도 하나 올립니다. == 는 그대로 둡니다 —
      「이보다 많아도 된다」 로 풀면 누가 배정 DB 로 <b>직행하는</b> 문을 하나 더
      내도 조용합니다 (0-1번 · 8번). 아랫줄(직행 0)이 그것을 지킵니다.        */
-  is(nCreg === 4, '「고객 넣기」 문 <b>넷</b>이 모두 고르는 창으로 간다 (받음 ' + nCreg + ')');
+  /* ★ 2026-11-26 · <b>4 → 5</b> (판 X573). ⚠ <b>문이 늘어난 것이 아닙니다</b> —
+     고객 365일 머리 단추는 처음부터 cregOpen 으로 가는 문이었는데 이름이
+     「+ 새 고객」 이라 <b>이 자의 눈에 안 보였습니다</b>(이 자는 「고객 넣기」 라는
+     글자로 셉니다). 사장님 말씀 「고객 365일에다가도 한번에 못 넣나?」 에 그
+     이름을 「➕ 고객 넣기 · 엑셀」 로 고쳤고, 그래서 다섯째로 세어집니다.
+     ★ 다섯 곳 — ① 홈 「오늘 챙길 것」 머리 ② 아침 미션 빈 칸 ③ 서랍 메뉴
+       ④ 홈 두 칸 가운데 ⑤ 고객 365일 머리  ← 이름을 고쳐 보이게 된 것
+     ★ == 는 그대로 둡니다 — 「많아도 된다」 로 풀면 누가 배정 DB 로 직행하는
+       문을 하나 더 내도 조용합니다 (0-1번 · 8번).                           */
+  /* ★ 2026-12-11 · <b>5 → 6</b> (판 X824). 일부러 늘린 하나 — 넓은 화면 오늘 오른쪽 「📇 고객 창」 칸의
+     「＋ 고객 넣기」(index.html cusSidePaint). 고객 창 곁에서 바로 넣으라는 문이고 cregOpen 그대로입니다.
+     == 는 그대로 둡니다(직행하는 문이 늘면 울도록). */
+  is(nCreg === 6, '「고객 넣기」 문 <b>여섯</b>이 모두 고르는 창으로 간다 (받음 ' + nCreg + ')');
   is(nDirect === 0,
      '배정 DB 창으로 <b>직행하는 단추가 없다</b> (받음 ' + nDirect + '개)');
 
@@ -128,6 +140,9 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
     txt += ' ' + (sheet ? sheet.textContent : '');
     return { open: !!(sheet && sheet.classList.contains('on')),
              n: cards.length + c2.length, n1: cards.length, n2: c2.length, step1: step1, stay: stay,
+             /* ★ 판 X568 — <b>단추 제 이름</b>을 따로 들고 옵니다. 화면 글 전체에서 찾으면
+                엉뚱한 자리의 글자에 걸려, 단추 이름을 지워도 자가 안 웁니다 (8번). */
+             c1txt: cards.map(function (c) { return c.textContent.replace(/\s+/g, ' '); }),
              txt: txt.replace(/\s+/g, ' '),
              px: px,
              x: !!document.querySelector('.creg-x'),
@@ -138,8 +153,21 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
   is(W.open, '창이 열린다');
   /* ⚠ 판 X135 에서 <b>셋째 갈래</b>(📁 엑셀·CSV)가 붙었습니다. 수를 박아 두는
      자리라, 늘 때마다 여기도 같이 고칩니다 — 느슨히 >=2 로 풀면 갈래가 조용히
-     사라져도 초록입니다 (8번).                                              */
-  is(W.n === 3 && W.n1 === 1 && W.n2 === 2, '고르는 칸이 셋이다 — ① 📁 하나 · ② 👤📇 둘 (받음 ' + W.n1 + ' · ' + W.n2 + ')');
+     사라져도 초록입니다 (8번).
+     ★★ 판 X568 (사장님 말씀 2026-11-26 「DB고객명단 → DB통합CRM에 자동으로 입력
+       분류 기능 넣기 [엑셀]」) — 엑셀 문이 <b>둘</b>이 되었습니다. 여태 엑셀은
+       <b>묻지 않고 늘 고객 365일</b>로 갔습니다. 이제 ① 에 📇 고객 365일 ·
+       📁 DB 통합 CRM 두 문이 섭니다. 그래서 넷입니다.                        */
+  /* ★★ 판 X819 (사장님 말씀 2026-12-11 「고객 등록이 DB통합CRM에 연결되어서 … 하나로」) — ② 「어느 쪽」 걸음을 걷었습니다.
+     넣으면 고객 365일 · DB 통합 CRM 둘 다에 같은 분으로 섭니다(crmOneMake). 회사 배정 DB 는 셋째 걸음 아래 <b>작은 문 하나</b>로 남습니다
+     (배정 한도를 세는 자가 그 창 하나라 거기를 지나야 합니다). 그래서 ① 엑셀 둘 + ③ 📇 하나 = 셋. */
+  is(W.n === 3 && W.n1 === 2 && W.n2 === 1, '고르는 칸이 셋이다 — ① 엑셀 둘 · 셋째 걸음 아래 📇 회사 배정 DB 하나 (받음 ' + W.n1 + ' · ' + W.n2 + ')');
+  /* ★ 수만 세면 <b>두 문이 같은 곳으로</b> 가도 초록입니다 — <b>단추 제 이름</b>에
+     어디로 가는지 적혀 있는지 봅니다 (1번). */
+  const xl = (W.c1txt || []).join(' | ');
+  is(/고객 365일/.test(xl) && /DB 통합 CRM/.test(xl),
+     '엑셀 문이 저마다 <b>어디로 가는지</b> 제 이름에 적는다 — ' +
+     (W.c1txt || []).map(function (t) { return (t.match(/엑셀·CSV[^·]{0,18}/) || ['?'])[0]; }).join(' · '));
   is(W.step1, '첫 걸음은 <b>누구</b> — 이름 · 번호 칸');
   is(W.stay, '이름 없이 「다음」 을 누르면 안 넘어간다');
   is(/엑셀/.test(W.txt) && /여러 명 한꺼번에/.test(W.txt),
@@ -213,6 +241,8 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
     const got = {}, real = { cliMake: window.cliMake, cmSave: window.cmSave, cusGo: window.cusGo, osLoadClients: window.osLoadClients };
     window.cliMake = function (n, ex, cb) { got.n = n; got.ex = ex; cb('k9', '홍*동', ''); };
     window.cmSave = function (id, p, cb) { got.patch = p; if (cb) cb(); };
+    real.crmOneMake = window.crmOneMake;
+    window.crmOneMake = function (id, nm, o, cb) { got.one = id + '|' + nm + '|' + (o && o.ph) + '|' + (o && o.src); if (cb) cb(true, '', 'new'); };
     window.cusGo = function (o) { got.go = o.cli + '|' + o.tab; };
     window.osLoadClients = function () {};
     cregOpen(); document.getElementById('cregNm').value = '홍길동'; document.getElementById('cregPh').value = '010-7777-8888';
@@ -220,7 +250,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
     document.getElementById('cregRef').value = '홍갑돌'; document.getElementById('cregBy').value = '1982';
     cregMake();
     Object.keys(real).forEach(k => { window[k] = real[k]; });
-    return { n: got.n, ex: JSON.stringify(got.ex || {}), patch: JSON.stringify(got.patch || {}), go: got.go || '',
+    return { n: got.n, ex: JSON.stringify(got.ex || {}), patch: JSON.stringify(got.patch || {}), go: got.go || '', one: got.one || '',
              real: (typeof cmRefRealOf === 'function') ? cmRefRealOf('k9') : '' };
   });
   is(mk.n === '홍길동' && /"ph":"010-7777-8888"/.test(mk.ex) && /"by":1982/.test(mk.ex),
@@ -230,6 +260,27 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
      '  어디서·소개는 cmSave 로 — 소개자 실명은 <b>서버로 안 간다</b>(가린 이름만 · 3번) — ' + mk.patch);
   is(mk.real === '홍갑돌', '  소개자 실명은 이 기기에만 남는다');
   is(mk.go === 'k9|info', '  넣고 나면 <b>고객 창 정보 탭</b>이 열린다 — ' + mk.go);
+  is(mk.one === 'k9|홍길동|010-7777-8888|ref', '  🔗 판 X819 — 같은 분을 <b>DB 통합 CRM 에도</b>(crmOneMake · 새 고객 번호 · 실명 · 번호 · 어디서) — ' + mk.one);
+
+  console.log('\n[13] 🔗 고객 한 분 = DB 통합 CRM 한 줄 — 두 줄이 안 생기게 (판 X819)');
+  const one = await page.evaluate(() => {
+    const rows = [{ id: 'a', customer_name: '홍길동', phone: '010-1111-2222' }, { id: 'b', customer_name: '홍길순', phone: '' },
+                  { id: 'c', customer_name: '홍길순', phone: '' }, { id: 'd', customer_name: '홍말순', phone: '010-3333-4444' },
+                  { id: 'e', customer_name: '홍갑돌', phone: '', client_id: 'x1' }];
+    const f = (n, p) => { const r = crmOneFind(rows, n, p); return r ? r.id : '-'; };
+    return { ph: f('홍길동', '01011112222'), ph2: f('임꺽정', '010 1111 2222'), two: f('홍길순', ''), clash: f('홍말순', '010-9999-0000'),
+             sp: f('홍 말순', ''), linked: f('홍갑돌', ''), src: [crmOneSrc('ref'), crmOneSrc('kin'), crmOneSrc('new'), crmOneSrc('old'), crmOneSrc('')].join(',') };
+  });
+  is(one.ph === 'a' && one.ph2 === 'a', '  번호가 같은 줄(띄어쓰기 · - 지우고) — 그 줄에 <b>잇기만</b> (받음 ' + one.ph + ' · ' + one.ph2 + ')');
+  is(one.two === '-', '  실명이 같은 줄이 <b>둘</b>이면 고르지 않는다 — 새로 만든다 (받음 ' + one.two + ')');
+  is(one.clash === '-', '  실명은 같아도 <b>번호가 어긋나면</b> 다른 분 (받음 ' + one.clash + ')');
+  is(one.sp === 'd', '  실명은 띄어쓰기를 빼고 견준다 (받음 ' + one.sp + ')');
+  is(one.linked === '-', '  이미 다른 고객에 이어진 줄은 안 쓴다 (받음 ' + one.linked + ')');
+  is(one.src === '소개,지인,개척,개인,개인', '  종류는 개인 갈래(db-crm CRM_개인출처) — 배정 한도에 안 셈 — ' + one.src);
+  const om = (src.match(/function crmOneMake\([\s\S]*?\n\}/) || [''])[0];
+  is(/customer_name:nm,/.test(om) && /client_id:cid/.test(om) && /assigned_to:me/.test(om) && /stage:'미접촉'/.test(om) && !/contracted_at|policy_sent_at/.test(om),
+    '  새 줄 = 실명 · 내 담당 · client_id 로 이어짐 · 단계 미접촉(계약일 등 지어내지 않음)');
+  is(/crmLinkSet\(hit\.id,cid,/.test(om), '  잇는 것은 crmLinkSet 한 곳(다리는 dbs.client_id 하나 · 판 X161)');
   is(pick.cliTab === 'home' && pick.dbTab === 'home',
      '둘 다 <b>화면을 안 옮긴다</b> — 홈 그대로 (받음 ' + pick.cliTab + ' / ' + pick.dbTab + ')');
 

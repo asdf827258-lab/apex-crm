@@ -112,7 +112,9 @@ var ALSO_EXACT=['ba_agent_v1','wk_v1','utp_bag','s6_profile',
   /* 🎓 보험 아카데미 — <b>배운 것·연습·시험 기록</b>입니다. 노트북에서 열면
      처음부터 다시였습니다. ⚠ bohum_device(기기 번호)·bohum_tester(시험용 표시)는
      기기마다 달라야 하므로 <b>앞머리로 묶지 않고 셋만</b> 적습니다. */
-  'bohum_academy_v1', 'bohum_prac_v1', 'bohum_test_v1'
+  'bohum_academy_v1', 'bohum_prac_v1', 'bohum_test_v1',
+  /* 📈 변액 과정 합격 기록(판 X888) — 노트북에서 열면 처음부터가 되지 않게. 요약(_sum)은 🌱 성장 과정이 읽습니다 */
+  'bohum_var_v1', 'bohum_var_sum_v1'
 ];
 var ALSO_PRE=['mikki_'];
 /* 📦 너무 큰 값은 안 올립니다 — 저장할 때마다 서버로 나가면 무료 한도를 먹습니다 (7번).
@@ -252,12 +254,18 @@ function apply(rows){
 }
 
 function pull(first){
-  var reqs=[ client.from('apex_user_kv').select('k,v,updated_at').eq('user_id',uid),
+  /* 🟢 판 X635 — 서버만 쓰는 네이버 동기화 기억(apex_naver_sync_v1 · 수십 KB)은 안 받음 (neq 가 없는 장부면 그대로) */
+  var uq=client.from('apex_user_kv').select('k,v,updated_at').eq('user_id',uid);
+  if(uq&&typeof uq.neq==='function') uq=uq.neq('k','apex_naver_sync_v1');
+  var reqs=[ uq,
              client.from('apex_org_kv').select('k,v,updated_at').in('k',ORG_KEYS) ];
   Promise.all(reqs).then(function(rs){
     var rows=[], have={};
     rs.forEach(function(r){ if(r&&!r.error&&r.data) r.data.forEach(function(x){ rows.push(x); have[x.k]=1; }); });
     if(rs[0]&&rs[0].error) return;               /* 표가 아직 없거나 권한 — 예전처럼 이 기기에만 */
+    /* 🟢 판 X635 — 네이버에서 받은 일정 칸을 「내 캘린더」(naver-cal.js)에 건넴. 이미 받은 줄이라 서버를 더 안 부름(7번) */
+    try{ var nv=null; rows.forEach(function(x){ if(x.k==='apex_naver_cal_v1') nv=x; });
+      window.APEX_KV_NAVER=nv; window.dispatchEvent(new Event('apex-kv-naver')); }catch(eN){}
     var changed=apply(rows);
     if(first){                                   /* 이 기기에만 있고 서버엔 없는 것 — 처음 한 번 올림 */
       for(var i=0;i<LS.length;i++){ var k=LS.key(i); if(kindOf(k)&&!have[k]&&LS.getItem(k)!=null) dirty[k]=true; }

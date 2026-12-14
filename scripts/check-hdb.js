@@ -389,7 +389,7 @@ const SEED = `
   /* 서버(public.is_editor_all): admin·owner·master·hq·branch_manager.
      앱이 더 넓으면 <b>단추는 뜨는데 0줄</b>이 되고, 더 좁으면 할 수 있는
      일을 못 하게 막는다. 2026-09-21 사장님 결정 — 대표·본부장까지,
-     지점장(leader)은 보기만. */
+     지점장(leader)은 보기만. → 2026-11-29 바뀜(판 X605): 지점장은 같은 팀원 고객까지(migration_87). */
   const ROLE9 = await page.evaluate(() => {
     const out = {}, real = OS.profile.role;
     ['member', 'leader', 'manager', 'education_manager', 'branch_manager', 'master', 'admin', 'owner']
@@ -402,7 +402,20 @@ const SEED = `
      '  대표·본부장·관리자는 <b>팀원 고객을 고칠 수 있다</b>');
   is(ROLE9.leader === false && ROLE9.member === false &&
      ROLE9.manager === false && ROLE9.education_manager === false,
-     '  지점장·교육담당·설계사는 <b>남의 고객에 단추가 안 뜬다</b> — 서버가 안 받는 자리다');
+     '  팀을 모르면 — 지점장·교육담당·설계사는 <b>남의 고객에 단추가 안 뜬다</b>');
+  /* 👥 판 X605 — 사장님 말씀 (2026-11-29) 「지점장은 팀원 고객을 고칠 수 있게」 →
+     서버 migration_87(is_my_teammate: role = leader · 같은 팀)과 같은 자. 팀을 모르면 열지 않는다. */
+  const LT = await page.evaluate(() => {
+    const real = OS.profile.role, me = arMyId(), r = hdbRow('d2'), had = GB.teamOf;
+    OS.profile.role = 'leader';
+    GB.teamOf = {}; GB.teamOf[me] = 't1'; GB.teamOf[r.who] = 't1'; const same = hdbCan(r);
+    GB.teamOf[r.who] = 't2'; const other = hdbCan(r);
+    OS.profile.role = 'member'; GB.teamOf[r.who] = 't1'; const memberSame = hdbCan(r);
+    GB.teamOf = had; OS.profile.role = real;
+    return { same, other, memberSame, mine: r.who === me };
+  });
+  is(!LT.mine && LT.same === true && LT.other === false && LT.memberSame === false,
+     '  👥 지점장은 <b>같은 팀원</b> 고객을 고칠 수 있다(판 X605 · migration_87) — 다른 팀 · 설계사는 안 됨 ' + JSON.stringify(LT));
   const src9 = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const m9 = src9.match(/HDB_EDIT_ROLES\s*=\s*\[([^\]]*)\]/);
   is(!!m9 && /master/.test(m9[1]) && /branch_manager/.test(m9[1]) && !/leader/.test(m9[1]),

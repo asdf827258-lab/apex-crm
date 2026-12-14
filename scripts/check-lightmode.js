@@ -251,6 +251,10 @@ const 어두운덱 = {
   'app/상담자료/demo_heart.html'     : '발표 덱 — 어둡게 그린 상담자료',
   'app/상담자료/demo_premium.html'   : '발표 덱 — 어둡게 그린 상담자료',
   'app/상담자료/demo_silbi.html'     : '발표 덱 — 어둡게 그린 상담자료',
+  /* ★ 판 X677 · 2026-12-02 「자 이걸 이제 삽입해줘」 — 돈의 전문가 합본 58장. 장(슬라이드)은
+     밝은 웜그레이인데 장 바깥 무대가 발표용으로 어둡습니다. 두 모드에서 같은 색이어야 한다는
+     [5] 는 그대로 받습니다(data-theme="light" · color-scheme light 를 박았습니다). */
+  'app/재무설계/돈의전문가_한세트합본.html': '발표 덱 — 밝은 장 · 어두운 무대(판 X677)',
 };
 const 밝기 = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); if (!m) return null;
   return Math.round(0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]); };

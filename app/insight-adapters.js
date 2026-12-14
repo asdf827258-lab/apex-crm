@@ -1,4 +1,4 @@
-/* 🧭 상품전략기 「🔎 약관 분석」 공시실 어댑터 26곳 — 사장님 PC APEX_상품인사이트/_스킬/apex-insight/edge 의 bundle.mjs 가 만든다(adapters/*.mjs 를 Node 로 시험한 뒤). 여기서 고치지 말 것. */
+/* 🧭 상품전략기 「🔎 약관 분석」 공시실 어댑터 27곳 — 사장님 PC APEX_상품인사이트/_스킬/apex-insight/edge 의 bundle.mjs 가 만든다(adapters/*.mjs 를 Node 로 시험한 뒤). 여기서 고치지 말 것. */
 const a_abl_life = (() => {
 const BASE = 'https://www.abllife.co.kr';
 const UA = { 'user-agent': 'APEX-insight/1.0' };
@@ -1476,4 +1476,117 @@ body: new URLSearchParams({ _biz_op_code: 'FDL', FILE_GRP_ID: ref.id, FILE_PATH:
 },
 };
 })();
-export default { 'abl-life': a_abl_life, 'aia-life': a_aia_life, 'chubb': a_chubb, 'db-fire': a_db_fire, 'hana-fire': a_hana_fire, 'hana-life': a_hana_life, 'hanwha-life': a_hanwha_life, 'heungkuk-fire': a_heungkuk_fire, 'heungkuk-life': a_heungkuk_life, 'hyundai-marine': a_hyundai_marine, 'ibk-annuity': a_ibk_annuity, 'im-life': a_im_life, 'kb-fire': a_kb_fire, 'kb-life': a_kb_life, 'kyobo-life': a_kyobo_life, 'lina-fire': a_lina_fire, 'lina-life': a_lina_life, 'lotte-fire': a_lotte_fire, 'metlife': a_metlife, 'miraeasset-life': a_miraeasset_life, 'nh-fire': a_nh_fire, 'nh-life': a_nh_life, 'samsung-fire': a_samsung_fire, 'samsung-life': a_samsung_life, 'shinhan-life': a_shinhan_life, 'tongyang-life': a_tongyang_life };
+const a_kdb_life = (() => {
+const BASE = 'https://www.kdblife.co.kr';
+const UA = { 'user-agent': 'APEX-insight/1.0' };
+const ent = (s) => String(s ?? '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const txt = (s) => ent(String(s ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const ROMAN = { 'Ⅰ': 'r1', 'Ⅱ': 'r2', 'Ⅲ': 'r3', 'Ⅳ': 'r4', 'Ⅴ': 'r5', 'Ⅵ': 'r6', 'Ⅶ': 'r7', 'Ⅷ': 'r8', 'Ⅸ': 'r9', 'Ⅹ': 'r10' };
+const pre = (s) => String(s || '').replace(/[Ⅰ-Ⅹ]/g, (c) => ROMAN[c]).normalize('NFKC');
+const NRM = (s) => pre(s).toLowerCase()
+.replace(/\(무\)|\(무\/갱\)|무배당/g, '').replace(/[\s·.,_\-–—/()[\]{}<>'"!]/g, '');
+const unparen = (s) => { let p; do { p = s; s = s.replace(/\([^()]*\)|\[[^\][]*\]/g, ' '); } while (s !== p); return s; };
+const noOld = (s) => String(s || '').replace(/\s*\(\s*구\s*:[\s\S]*$/, '');
+function terms(q) {
+let s = pre(q).split(/\s+[—–/]\s+|\s+-\s+/)[0].replace(/\(무\)|\(무\/갱\)|무배당/g, ' ');
+const opt = [], req = [];
+let p;   // 괄호 안(겹괄호는 안쪽부터) → 가산점
+do { p = s; s = s.replace(/\(([^()]*)\)|\[([^\][]*)\]/g, (_, a, b) => { opt.push(...(a ?? b).split(/[·,]/)); return ' '; }); } while (s !== p);
+for (let w of s.split(/\s+/)) {
+const v = w.match(/^(.*[가-힣a-zA-Z])_?(2\d(?:0[1-9]|1[0-2]))$/);   // 판번호 꼬리(2611 등)
+if (v) { opt.push(v[2]); w = v[1]; }
+if (/^_?2\d(?:0[1-9]|1[0-2])$/.test(w)) { opt.push(w); continue; }
+if (NRM(w)) req.push(NRM(w));
+}
+return { req, opt: opt.map(NRM).filter(Boolean) };
+}
+function hits(name, t) {
+let best = { n: 0, len: 0 };
+for (const n of [NRM(noOld(name)), NRM(name), NRM(unparen(String(name || '')))]) {
+let pos = 0, k = 0, len = 0;
+for (const w of t.req) { const i = n.indexOf(w, pos); if (i < 0) break; k++; len += w.length; pos = i + w.length; }
+if (k > best.n) best = { n: k, len };
+}
+const full = NRM(name);
+return { ...best, opt: t.opt.filter((o) => full.includes(o)).length };
+}
+function pick(rows, q, nameOf) {
+const t = terms(q);
+if (!t.req.length) return [];
+const sc = rows.map((r, i) => ({ r, i, w: NRM(noOld(nameOf(r))).length, ...hits(nameOf(r), t) }));
+const top = Math.max(0, ...sc.map((x) => x.n));
+return sc.filter((x) => x.n === top && x.n > 0 && x.len >= 4).sort((a, b) => b.opt - a.opt || a.w - b.w || a.i - b.i).map((x) => x.r);
+}
+const PDF_RE = /^\/nKumhoFiles\/data_pdf\/(?:product|arrangement)\/\d{4}\/[^?#\\]+\.pdf$/i;
+const POP_RE = /^\/nKumhoFiles\/data_pdf\/popup\/\d{4}\/[^?#\\]+\.html?$/i;
+const okPath = (p, re) => re.test(p) && !p.includes('..');
+const day = (s) => (/^\d{8}$/.test(s || '') ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}~` : '');
+async function list() {
+const paramJson = JSON.stringify({ scrId: 'HDLMA002M02P', reqInfo: { category: '', searchVal: '', categoryGroup: '2', selectCategoryName: '' } });
+const r = await fetch(`${BASE}/ajax.do?scrId=HDLMA002M02P&isJson=1`, {
+method: 'POST',
+headers: { ...UA, 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8', 'x-requested-with': 'XMLHttpRequest' },
+body: new URLSearchParams({ paramJson }),
+});
+if (!r.ok) throw new Error('KDB생명 목록 ' + r.status);
+const t = new TextDecoder('euc-kr').decode(await r.arrayBuffer());
+const i = t.indexOf('{');
+if (i < 0) throw new Error('KDB생명 목록이 JSON 이 아님');
+const rows = JSON.parse(t.slice(i)).resultList || [];
+const out = [], seen = new Set();
+let cur = null;
+for (const x of rows) {
+if (x.GP === 'A') { cur = { idx: x.PRODUCT_IDX, name: txt(x.PRODUCT_NAME) }; continue; }
+if (x.GP !== 'B' || !cur || x.PRODUCT_IDX !== cur.idx || !x.AGREEMENT) continue;
+const path = ent(String(x.AGREEMENT).split('^')[0]).trim();
+const opt = x.AGREEMENT_OPT === 'pdf' || /\.pdf$/i.test(path) ? 'pdf' : 'popup';
+if (!okPath(path, opt === 'pdf' ? PDF_RE : POP_RE) || seen.has(path)) continue;   // 다이렉트·FC 에 같은 팝업이 두 번 걸린 것은 하나만
+seen.add(path);
+out.push({ ...cur, period: day(x.SALE_START_DATE), opt, path });
+}
+return out;
+}
+async function popup(path) {
+const r = await fetch(BASE + encodeURI(path), { headers: UA });
+if (!r.ok) return [];
+const html = new TextDecoder('euc-kr').decode(await r.arrayBuffer());
+const out = [];
+let sec = '';
+for (const m of html.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>|<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+if (m[1] !== undefined) { sec = txt(m[1]); continue; }
+const p = ent(m[2]).trim();
+if (!okPath(p, PDF_RE) || /기타/.test(sec)) continue;
+if (!/약관/.test(p + m[3])) continue;   // 약관만(요약서·사업방법서 아님)
+out.push({ sec, name: txt(m[3]).replace(/\s*약관$/, ''), path: p });
+}
+return out;
+}
+return {
+company: 'KDB생명',
+hosts: ['www.kdblife.co.kr'],
+async find(q) {
+const prods = pick(await list(), q, (x) => x.name).slice(0, 3);   // 요청: 목록 1번 + 팝업 최대 3번
+const mains = [], riders = [];
+for (const pr of prods) {
+if (pr.opt === 'pdf') { mains.push({ title: pr.name, period: pr.period, ref: { path: pr.path } }); continue; }
+const files = await popup(pr.path);
+for (const f of files) {
+if (/주보험|주계약/.test(f.sec)) mains.push({ title: pr.name, period: pr.period, ref: { path: f.path }, _f: f.name });
+else riders.push({ title: f.name, period: pr.period, ref: { path: f.path } });
+}
+}
+const cnt = {};
+for (const c of mains) cnt[c.title] = (cnt[c.title] || 0) + 1;
+const seen = new Set();
+return [...mains.map(({ _f, ...c }) => (cnt[c.title] > 1 && _f ? { ...c, title: `${c.title} [${_f}]` } : c)), ...riders]
+.filter((c) => !seen.has(c.ref.path) && seen.add(c.ref.path));
+},
+async pdf(ref) {
+const p = String(ref?.path || '');
+if (!okPath(p, PDF_RE)) throw new Error('KDB생명 약관 경로가 이상함');
+return fetch(BASE + encodeURI(p), { headers: UA });
+},
+};
+})();
+export default { 'abl-life': a_abl_life, 'aia-life': a_aia_life, 'chubb': a_chubb, 'db-fire': a_db_fire, 'hana-fire': a_hana_fire, 'hana-life': a_hana_life, 'hanwha-life': a_hanwha_life, 'heungkuk-fire': a_heungkuk_fire, 'heungkuk-life': a_heungkuk_life, 'hyundai-marine': a_hyundai_marine, 'ibk-annuity': a_ibk_annuity, 'im-life': a_im_life, 'kb-fire': a_kb_fire, 'kb-life': a_kb_life, 'kyobo-life': a_kyobo_life, 'lina-fire': a_lina_fire, 'lina-life': a_lina_life, 'lotte-fire': a_lotte_fire, 'metlife': a_metlife, 'miraeasset-life': a_miraeasset_life, 'nh-fire': a_nh_fire, 'nh-life': a_nh_life, 'samsung-fire': a_samsung_fire, 'samsung-life': a_samsung_life, 'shinhan-life': a_shinhan_life, 'tongyang-life': a_tongyang_life, 'kdb-life': a_kdb_life };

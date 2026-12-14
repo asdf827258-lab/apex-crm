@@ -425,7 +425,8 @@ const BASE = {
   /* ⬇ 2026-11-14 (판 X439) · screens <b>3.50 → 3.30</b> — 판 X434 의 두 번째
        「이번 주」 칸을 거두어(5번) 홈이 짧아졌습니다. 자가 「짧아졌습니다 —
        기준선도 같이 내려 주십시오」 라고 일러 주었습니다 (0-1번). */
-  home:    { tiny: 0, size: 13, small: 2, screens: 3.30 },   /* tiny 9→0 · 판 X230 · 위 ALL_BASE 쪽지 */
+  /* ⬇ 2026-12-14 (판 X883) · screens 3.30 → <b>3.20</b> — 메뉴를 줄인 뒤 잰 값 2682px(3.2화면). 자가 「짧아졌습니다 — 기준선도 같이 내려 주십시오」 라고 일러 주었습니다. */
+  home:    { tiny: 0, size: 13, small: 2, screens: 3.20 },   /* tiny 9→0 · 판 X230 · 위 ALL_BASE 쪽지 */
   /* 2026-09-21 · 2.5 → <b>2.4</b>. 「고객 체크」 칸을 늘리면서 2.6 이 되어
      여기가 잡았고, 기준을 올리는 대신 <b>내 코칭 · 본인 점검란</b>을 왼쪽에서
      뺐습니다(둘 다 ☰ 서랍에 그대로 있습니다). 그래서 오히려 짧아졌습니다 —
@@ -433,7 +434,10 @@ const BASE = {
   /* 2026-09-22 · 2.4 → <b>2.2</b>. 「내 업적 · 월간보고」 와 「30일 고객관리」 를
      뺐다(사장님 말씀). 자를 올린 것이 아니라 <b>실제로 줄어든</b> 값이다 —
      열셋이던 칸이 여덟이 됐다. */
-  airep:   { tiny: 0, size: 4, small: 0, screens: 1.2 },
+  /* 2026-12-14 (판 X883) · screens 1.2 → <b>1.3</b>. 하루 시작을 묶으면서 TFA 업무관리가 「🗂 하루 도구」 묶음에 들어
+     맨 위에 <b>형제 띠</b> 한 줄(옆 화면으로 바로 가는 길)이 섰습니다. 카드를 늘린 것이 아니라 그 한 줄입니다 —
+     잰 값 1072px(1.27화면). 상담 도구 · 콘텐츠 · 광고의 다른 묶음 화면도 같은 띠를 답니다. */
+  airep:   { tiny: 0, size: 4, small: 0, screens: 1.3 },
   /* 2026-09-26 · 글자 계단 4 → <b>5</b>. 목업의 제목 「고객 한 벌로」 를
      세우면서 .t-h1 의 <b>27px</b> 한 가지가 늘었습니다. 재어 보니
      13×46 · 14×7 · 15×4 · 17×3 · <b>27×2</b> 입니다.
@@ -972,9 +976,12 @@ const SEED = `
       if (document.documentElement.scrollWidth > window.innerWidth + 1) wide++;
       if (n) worst.push(t + ':' + n);
     }
-    return { tiny, total, wide, seen, worst: worst.slice(0, 6).join(' · ') };
+    return { tiny, total, wide, seen, ids: ids.length, worst: worst.slice(0, 6).join(' · ') };
   }, SEED);
-  is(ALL.seen >= 80, '화면 <b>' + ALL.seen + '개</b>를 열어 봤다 — 메뉴에서 그대로 뽑는다(손으로 안 적는다)');
+  /* 판 X869 — 예전에는 「80개 이상」 을 못 박았습니다. 메뉴를 묶어 줄이면(상담 도구·콘텐츠·광고) 앱은 멀쩡한데
+     이 줄만 울었습니다. 지키려던 것은 「메뉴에 선 화면을 <b>빠짐없이</b> 열어 봤나」 이므로 앱의 메뉴 표가
+     세는 칸 수에 견줍니다 — 화면이 열리다 죽으면 울고, 메뉴를 줄여서는 안 웁니다 (CLAUDE.md 8번). */
+  is(ALL.ids >= 20 && ALL.seen === ALL.ids, '화면 <b>' + ALL.seen + '개</b>를 열어 봤다 — 메뉴 표 ' + ALL.ids + '칸 그대로(손으로 안 적는다)');
   is(ALL.tiny <= ALL_BASE.tiny,
      '<b>13px 아래 글자</b> ' + ALL.tiny + '개 / 보이는 글자 ' + ALL.total + '개 — 기준선 ' + ALL_BASE.tiny +
      (ALL.tiny > ALL_BASE.tiny ? (' ← 늘었습니다: ' + ALL.worst) : ''));
@@ -992,6 +999,8 @@ const SEED = `
   console.log('\n[따로] <b>따로 열리는 세 화면</b>도 읽히는가');
   for (const F of SOLO) {
     const sp = await ctx.newPage();
+    /* 판 X506 — 보장 전·후는 네 걸음으로 나뉘어 한 걸음만 보인다. 자가 ① 칸만 재고 「다 나아졌다」 하지 않게 「한 장으로 다 보기」 로 잰다 */
+    if (/ba\.html/.test(F.url)) await sp.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
     await sp.goto('http://127.0.0.1:' + PORT + F.url, { waitUntil: 'domcontentloaded' }).catch(() => {});
     await sp.waitForTimeout(1800);
     const r = await sp.evaluate(() => {

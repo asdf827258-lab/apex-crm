@@ -49,7 +49,14 @@ const noStr = js.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/'(?:[^'\\\n]|\\.
 const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
 
 /* ── 저장소 SQL 에서 「무엇이 적혀 있나」 를 읽는다 ─────────────────── */
-const sqlFiles = fs.readdirSync('.').filter(f => /^migration_.*\.sql$/.test(f));
+/* ⚠️ <b>migration_*.sql 만 보면 안 됩니다.</b> 2026-11-29 에 광고 화면이
+   배정 DB(dbs)·설계사 목록(profiles)을 부르기 시작했는데, 이 둘은 맨 처음
+   표를 세운 supabase_schema.sql 에 적혀 있습니다 — 「적힌 곳 없음」 이라고
+   거짓 빨간불이 켜졌습니다. 헛것을 잡는 점검은 안 잡는 점검보다 나쁩니다(8번).
+   아래 걷는 함수는 모두 <b>표 이름으로 좁혀</b> 보므로, 읽는 파일이 늘어도
+   다른 표의 칸이 섞여 들어오지 않습니다. */
+const sqlFiles = fs.readdirSync('.')
+  .filter(f => /^migration_.*\.sql$/.test(f) || f === 'supabase_schema.sql');
 const sqlAll = sqlFiles.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 
 /* 표 하나의 칸 이름 — create table 괄호 속 + 뒤따르는 add column */
@@ -163,7 +170,19 @@ function insertKeys() {
   let open;
   if (m[1] === '{') open = js.indexOf('{', m.index);
   else {
-    const dm = new RegExp('(?:const|let|var)\\s+' + m[1] + '\\s*=\\s*\\{').exec(js);
+    /* ⚠️ <b>파일 전체에서 찾으면 안 됩니다.</b> 2026-11-29 에 화면이 다른 표
+       (ad_changes)에도 insert 를 쓰면서 같은 이름의 변수를 두었더니, 이 자가
+       그 변수를 집어 「문의 표에 없는 칸을 넣는다」 고 거짓 고발했습니다.
+       헛것을 잡는 점검은 안 잡는 점검보다 나쁩니다(8번).
+       ★ 그 insert <b>앞쪽에서 가장 가까운</b> 선언을 봅니다 — 쓰는 자리 바로
+       위에 두는 것이 보통이고, 못 찾으면 뒤쪽에서 가장 가까운 것을 봅니다. */
+    const dre = new RegExp('(?:const|let|var)\\s+' + m[1] + '\\s*=\\s*\\{', 'g');
+    let dm = null, d;
+    while ((d = dre.exec(js))) {
+      if (d.index < m.index) dm = d;        /* 앞쪽 — 가장 가까운 것으로 계속 덮습니다 */
+      else if (!dm) { dm = d; break; }      /* 앞에 없으면 뒤쪽 첫 번째 */
+      else break;
+    }
     if (!dm) return null;
     open = js.indexOf('{', dm.index);
   }

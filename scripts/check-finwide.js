@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════
-   check-finwide.js — <b>계산기 열네 칸, 어디를 열어도 폰에서 안 새는가.</b>
+   check-finwide.js — <b>계산기 열세 칸, 어디를 열어도 폰에서 안 새는가.</b>
 
    사장님 말씀 — 「재무설계계산기도 핸드폰으로 키니까 안 보인다」.
    메뉴를 접어 첫 화면은 세웠는데, 칸을 <b>옮겨 다니면</b> 화면이 옆으로
@@ -21,7 +21,7 @@
      알람은 알람이 아닙니다 (8번). 그래서 <b>칸을 하나씩 눌러</b> 봅니다.
 
    ── 보는 것 ───────────────────────────────────────────────────────
-     [1] 폰 390px — <b>열네 칸을 하나씩 눌러</b> 가로로 새는 칸이 없는가
+     [1] 폰 390px — <b>열세 칸을 하나씩 눌러</b> 가로로 새는 칸이 없는가
      [2] 어디가 넘쳤는지 <b>이름을 대는가</b> — 「어딘가 넘쳤습니다」 는
          고치는 데 아무 쓸모가 없다
      [3] 줄인다고 <b>입력칸을 뭉개지 않았는가</b> — 팩트파인딩 칸이
@@ -29,7 +29,7 @@
          거짓말이다)
      [4] 폰 430px 에서도 같은가
      [5] <b>PC 는 하나도 안 바뀌는가</b> — 입력칸이 그대로 서고,
-         카테고리 열네 칸이 그대로 있고, 역시 안 샌다
+         카테고리 열세 칸이 그대로 있고, 역시 안 샌다
    ══════════════════════════════════════════════════════════════════ */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
@@ -96,10 +96,10 @@ async function walk(page) {
     return { ctx, page, errs };
   };
 
-  console.log('\n[1] 폰 390px — <b>열네 칸을 하나씩</b> 눌러 본다');
+  console.log('\n[1] 폰 390px — <b>열세 칸을 하나씩</b> 눌러 본다');
   const a = await open(390, 844);
   const r390 = await walk(a.page);
-  is(r390.names.length >= 12, '  카테고리가 ' + r390.names.length + '칸 있다 (12칸 이상)');
+  is(r390.names.length >= 11, '  카테고리가 ' + r390.names.length + '칸 있다 (11칸 이상 · 판 X664 · X723 에서 두 칸을 시켜서 뺌)');
   is(r390.leak.length === 0,
      '  <b>어느 칸을 열어도 옆으로 안 샌다</b>' +
      (r390.leak.length ? (' — 새는 칸 ' + r390.leak.length + '개') : ' (' + r390.names.length + '칸)'));
@@ -156,7 +156,7 @@ async function walk(page) {
              tbn: (document.getElementById('tbmBtn') ? getComputedStyle(document.getElementById('tbmBtn')).display : 'none') };
   });
   is(pc.sbDisp !== 'none' && pc.sb > 200, '  PC 에서 입력칸이 그대로 선다 — ' + pc.sb + 'px');
-  is(pc.tabs >= 12, '  카테고리 ' + pc.tabs + '칸이 그대로 있다');
+  is(pc.tabs >= 11, '  카테고리 ' + pc.tabs + '칸이 그대로 있다');
   is(pc.tbn === 'none', '  PC 에서는 접기 단추가 안 뜬다');
   const rpc = await walk(c.page);
   is(rpc.leak.length === 0, '  PC 에서도 <b>안 샌다</b>' + (rpc.leak.length ? (' — ' + rpc.leak.map(x => x.n).join(' · ')) : ''));
@@ -165,6 +165,6 @@ async function walk(page) {
 
   await browser.close(); srv.close();
   console.log('\n' + (bad ? '✗ 계산기 폭 — 고칠 자리 ' + bad + '곳'
-                          : '✓ 계산기 폭 — 열네 칸 어디를 열어도 폰에서 옆으로 안 샙니다'));
+                          : '✓ 계산기 폭 — 열세 칸 어디를 열어도 폰에서 옆으로 안 샙니다'));
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -112,11 +112,13 @@ const 재기 = () => {
   const 본 = {}; const 터짐 = [];
 
   for (const W of [390, 1280]) {
-    const ctx = await b.newContext({ viewport: { width: W, height: 844 } });
+    const ctx = await b.newContext({ viewport: { width: W, height: 844 } }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     /* ⚠ 바깥을 <b>다 막습니다</b> — 사장님 서버를 안 읽습니다 (7번) */
     await ctx.route('**://**', r =>
       r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
-    const p = await ctx.newPage();
+    /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다 */
+    await ctx.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
+    const p = await ctx.newPage(); await p.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
     p.on('pageerror', e => 터짐.push(String(e.message).slice(0, 90)));
     await p.goto('http://127.0.0.1:' + PORT + '/app/ba.html',
                  { waitUntil: 'domcontentloaded', timeout: 90000 });

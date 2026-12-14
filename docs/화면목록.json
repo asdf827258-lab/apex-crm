@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-11-20 03:40",
+  "뽑은판": "2026-12-14 13:15",
   "갈래수": 16,
-  "화면수": 116,
-  "메뉴에서는수": 106,
+  "화면수": 134,
+  "메뉴에서는수": 31,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -27,28 +27,52 @@
           "hide": false
         },
         {
+          "id": "med_disclosure",
+          "icon": "🩺",
+          "title": "알릴의무/보험금찾아줌",
+          "hide": false
+        },
+        {
+          "id": "c600",
+          "icon": "🏆",
+          "title": "고객관리 [600클럽]",
+          "hide": false
+        },
+        {
           "id": "airep",
           "icon": "🧭",
           "title": "TFA 업무관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "myperf",
           "icon": "✍️",
           "title": "내 업적 입력",
+          "hide": true
+        },
+        {
+          "id": "mytodo",
+          "icon": "📋",
+          "title": "내 할 일",
+          "hide": false
+        },
+        {
+          "id": "day_hub",
+          "icon": "🗂",
+          "title": "하루 도구",
           "hide": false
         },
         {
           "id": "assistant",
           "icon": "🤖",
           "title": "오늘의 AI 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "voiceasst",
           "icon": "🎙️",
           "title": "음성 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "brain",
@@ -63,33 +87,33 @@
       "items": [
         {
           "id": "clients",
-          "icon": "🗂️",
-          "title": "고객 365일",
+          "icon": "👥",
+          "title": "고객",
+          "hide": false
+        },
+        {
+          "id": "cust_hub",
+          "icon": "📇",
+          "title": "고객 관리",
           "hide": false
         },
         {
           "id": "keep4",
           "icon": "📆",
           "title": "4년 유지관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "rjnews",
           "icon": "📰",
           "title": "거절 고객 소식",
-          "hide": false
+          "hide": true
         },
         {
           "id": "fact_find",
           "icon": "📝",
           "title": "상담카드·팩트파인딩",
-          "hide": false
-        },
-        {
-          "id": "crm",
-          "icon": "🗄️",
-          "title": "DB 통합 CRM",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -99,56 +123,68 @@
         {
           "id": "bojang",
           "icon": "📑",
-          "title": "AI 보장분석",
+          "title": "전&후 만들기 · AI 리포트",
+          "hide": true
+        },
+        {
+          "id": "bapd",
+          "icon": "🧠",
+          "title": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
+          "hide": true
+        },
+        {
+          "id": "an_hub",
+          "icon": "🛡",
+          "title": "보장분석",
           "hide": false
         },
         {
           "id": "frmake",
           "icon": "🔀",
           "title": "보장분석 전&후 만들기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "compare",
           "icon": "📊",
           "title": "제안서 비교",
-          "hide": false
+          "hide": true
         },
         {
           "id": "onecmp",
           "icon": "💯",
           "title": "한장 보험료 비교",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ai_prop",
           "icon": "🧾",
           "title": "AI 제안서 생성",
-          "hide": false
+          "hide": true
         },
         {
           "id": "katalk",
           "icon": "💬",
           "title": "제안서 카톡설명",
-          "hide": false
+          "hide": true
         },
         {
           "id": "interpret",
           "icon": "🧠",
           "title": "보험 해석",
-          "hide": false
+          "hide": true
         },
         {
           "id": "treatpay",
           "icon": "💉",
           "title": "치료비 지급지도",
-          "hide": false
+          "hide": true
         },
         {
           "id": "wallets",
           "icon": "🗺️",
           "title": "8통장 진단지도",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -162,40 +198,64 @@
           "hide": false
         },
         {
+          "id": "cs_deck",
+          "icon": "📑",
+          "title": "상담자료",
+          "hide": false
+        },
+        {
+          "id": "cs_say",
+          "icon": "🗣",
+          "title": "말하기",
+          "hide": false
+        },
+        {
+          "id": "cs_ai",
+          "icon": "🤖",
+          "title": "AI 에게 묻기",
+          "hide": false
+        },
+        {
+          "id": "cs_calc",
+          "icon": "🧮",
+          "title": "계산기",
+          "hide": false
+        },
+        {
           "id": "cs_assist",
           "icon": "💬",
           "title": "AI 상담 어시스턴트",
-          "hide": false
+          "hide": true
         },
         {
           "id": "cs_needs",
           "icon": "⚡",
           "title": "니즈 시뮬레이터",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ins_asst",
           "icon": "🩺",
           "title": "보험 비서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "cs_gso",
           "icon": "🤖",
           "title": "금소법 AI",
-          "hide": false
+          "hide": true
         },
         {
           "id": "sangdam",
           "icon": "📋",
           "title": "보장분석 상담자료",
-          "hide": false
+          "hide": true
         },
         {
           "id": "kijun",
           "icon": "📏",
           "title": "보험의 기준 · 셀프 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "utphoto",
@@ -207,7 +267,7 @@
           "id": "fp_deck",
           "icon": "📊",
           "title": "재무&보장 상담자료",
-          "hide": false
+          "hide": true
         },
         {
           "id": "dz_guide",
@@ -219,19 +279,19 @@
           "id": "ta_script",
           "icon": "☎️",
           "title": "TA 스크립트",
-          "hide": false
+          "hide": true
         },
         {
           "id": "saybook",
           "icon": "💬",
           "title": "보낼 말 모음",
-          "hide": false
+          "hide": true
         },
         {
           "id": "silson5",
           "icon": "📞",
           "title": "30초 TA · 무사고 할인",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mikki_talk",
@@ -243,13 +303,13 @@
           "id": "finance",
           "icon": "📊",
           "title": "재무설계 계산기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "calc",
           "icon": "🧮",
           "title": "실무 계산기",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -259,92 +319,92 @@
         {
           "id": "edu",
           "icon": "🌱",
-          "title": "성장 로드맵",
+          "title": "성장 과정",
           "hide": false
         },
         {
           "id": "manual",
           "icon": "📘",
           "title": "APEX 사용가이드",
-          "hide": false
+          "hide": true
         },
         {
           "id": "apexmaster",
           "icon": "🎓",
           "title": "APEX 마스터 과정",
-          "hide": false
+          "hide": true
         },
         {
           "id": "rej_gym",
           "icon": "🥊",
           "title": "거절 근육 훈련",
-          "hide": false
+          "hide": true
         },
         {
           "id": "bohum",
           "icon": "📕",
           "title": "보험 마스터 아카데미",
-          "hide": false
+          "hide": true
+        },
+        {
+          "id": "sinip",
+          "icon": "🎓",
+          "title": "신입 4주 교과서",
+          "hide": true
         },
         {
           "id": "academy",
           "icon": "📈",
           "title": "90일 아카데미",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ta_train",
           "icon": "🎓",
           "title": "신입 TA 교육",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ta_say",
           "icon": "🎙",
           "title": "TA 전체 대본",
-          "hide": false
+          "hide": true
         },
         {
           "id": "jiin_grow",
           "icon": "🌱",
           "title": "지인 8주 성장 프로그램",
-          "hide": false
+          "hide": true
+        },
+        {
+          "id": "talkbook",
+          "icon": "📖",
+          "title": "화법 한 권",
+          "hide": true
         },
         {
           "id": "fp_talk",
           "icon": "🗣️",
           "title": "재무설계 실전화법서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mycoach",
           "icon": "🌱",
           "title": "내 코칭",
-          "hide": false
+          "hide": true
         },
         {
           "id": "bcd_lec",
           "icon": "🎤",
           "title": "B·C·D 영업 강의",
-          "hide": false
-        },
-        {
-          "id": "emcenter",
-          "icon": "🎓",
-          "title": "EM 전용 운영센터",
-          "hide": false
-        },
-        {
-          "id": "educal",
-          "icon": "📅",
-          "title": "APEX 교육 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "academy_notion",
           "icon": "📓",
           "title": "APEX ACADEMY | 노션",
-          "hide": false
+          "hide": true
         },
         {
           "id": "apexmap",
@@ -370,28 +430,28 @@
       "group": "투자·경제",
       "items": [
         {
+          "id": "inv_econ",
+          "icon": "🌡️",
+          "title": "경제동향 실시간",
+          "hide": false
+        },
+        {
           "id": "inv_stock",
           "icon": "📈",
           "title": "주식관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_fund",
           "icon": "💠",
           "title": "펀드관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "inv_perf",
           "icon": "📐",
           "title": "성과·자산배분",
-          "hide": false
-        },
-        {
-          "id": "inv_econ",
-          "icon": "🌡️",
-          "title": "경제동향 실시간",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -399,52 +459,58 @@
       "group": "계약·청구",
       "items": [
         {
+          "id": "cc_hub",
+          "icon": "📮",
+          "title": "계약 · 청구",
+          "hide": false
+        },
+        {
           "id": "pdel",
           "icon": "📮",
           "title": "증권 전달",
-          "hide": false
+          "hide": true
         },
         {
           "id": "contracts",
           "icon": "📜",
           "title": "계약관리 판단",
-          "hide": false
+          "hide": true
         },
         {
           "id": "endorse",
           "icon": "✍️",
           "title": "배서 안내서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "claims",
           "icon": "🧾",
           "title": "청구·사후관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "med_silbi",
           "icon": "🧮",
           "title": "AI 실비계산기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "med_checkup",
           "icon": "🩺",
           "title": "AI 건강검진",
-          "hide": false
+          "hide": true
         },
         {
-          "id": "med_disclosure",
-          "icon": "📋",
-          "title": "알릴의무 필터",
-          "hide": false
+          "id": "ref_hidden",
+          "icon": "💰",
+          "title": "보험금 찾아줌",
+          "hide": true
         },
         {
           "id": "car_fault",
           "icon": "🚗",
           "title": "자동차사고 과실·보상",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -452,40 +518,40 @@
       "group": "자료 조회",
       "items": [
         {
+          "id": "ref_find",
+          "icon": "🔎",
+          "title": "찾아보기",
+          "hide": false
+        },
+        {
           "id": "ref_jeonsan",
           "icon": "🏢",
           "title": "보험사 전산",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_underwrite",
           "icon": "⚠️",
           "title": "예외질환 인수확인",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_kcd",
           "icon": "📕",
           "title": "질병코드·특약",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_surgery",
           "icon": "🔪",
           "title": "수술명 검색",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_hira",
           "icon": "🔗",
           "title": "건강보험심사평가원",
-          "hide": false
-        },
-        {
-          "id": "ref_hidden",
-          "icon": "💰",
-          "title": "숨은보험금찾기",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -502,31 +568,31 @@
           "id": "biz_fund",
           "icon": "🏦",
           "title": "정책자금",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_tax",
           "icon": "🧾",
           "title": "세금컨설팅",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_ins",
           "icon": "☂️",
           "title": "보험 솔루션",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_retire",
           "icon": "🪙",
           "title": "퇴직금 관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_staff",
           "icon": "👥",
           "title": "직원관리",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -543,49 +609,49 @@
           "id": "news_live",
           "icon": "🌐",
           "title": "고객에게 전할 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "biz_news",
           "icon": "📰",
           "title": "정책·상품 뉴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "blog",
           "icon": "📝",
           "title": "블로그",
-          "hide": false
+          "hide": true
         },
         {
           "id": "threads",
           "icon": "🧵",
           "title": "Threads",
-          "hide": false
+          "hide": true
         },
         {
           "id": "insta",
           "icon": "📸",
           "title": "인스타그램",
-          "hide": false
+          "hide": true
         },
         {
           "id": "video",
           "icon": "🎬",
           "title": "유튜브&릴스",
-          "hide": false
+          "hide": true
         },
         {
           "id": "calendar",
           "icon": "🗓️",
           "title": "콘텐츠 캘린더",
-          "hide": false
+          "hide": true
         },
         {
           "id": "simui",
           "icon": "🛡️",
           "title": "외부글 심의필터",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -593,52 +659,58 @@
       "group": "광고·유입",
       "items": [
         {
+          "id": "mkt_hub",
+          "icon": "📣",
+          "title": "광고 · 유입",
+          "hide": false
+        },
+        {
           "id": "mkt_meta",
           "icon": "📣",
           "title": "메타 광고 가이드",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_volume",
           "icon": "📊",
           "title": "키워드 검색량",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_combine",
           "icon": "🔑",
           "title": "키워드 조합기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_landing",
           "icon": "🎯",
           "title": "리드 랜딩페이지",
-          "hide": false
+          "hide": true
         },
         {
           "id": "mkt_card",
           "icon": "💼",
           "title": "디지털 명함",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_reply",
           "icon": "✳️",
           "title": "소상공인 AI 답글",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_thread",
           "icon": "📤",
           "title": "스레드 반자동발행",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ext_naver",
           "icon": "📈",
           "title": "네이버 광고 대량등록기",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -646,28 +718,58 @@
       "group": "조직 관리",
       "items": [
         {
+          "id": "crm",
+          "icon": "🗂️",
+          "title": "팀·DB 관리",
+          "hide": false
+        },
+        {
+          "id": "org_hub",
+          "icon": "🏢",
+          "title": "팀 운영",
+          "hide": false
+        },
+        {
           "id": "recruit",
           "icon": "📩",
           "title": "채용 대기열",
-          "hide": false
+          "hide": true
         },
         {
           "id": "org",
           "icon": "🏢",
           "title": "조직도",
-          "hide": false
+          "hide": true
         },
         {
           "id": "attend",
           "icon": "🗓️",
           "title": "출근 현황",
-          "hide": false
+          "hide": true
         },
         {
           "id": "audit",
           "icon": "🛡️",
           "title": "감사로그",
-          "hide": false
+          "hide": true
+        },
+        {
+          "id": "emcenter",
+          "icon": "🎓",
+          "title": "EM 전용 운영센터",
+          "hide": true
+        },
+        {
+          "id": "educal",
+          "icon": "📅",
+          "title": "APEX 교육 캘린더",
+          "hide": true
+        },
+        {
+          "id": "banner3w",
+          "icon": "🏆",
+          "title": "3W 축하 배너",
+          "hide": true
         },
         {
           "id": "teamhub",
@@ -685,7 +787,7 @@
           "id": "report",
           "icon": "📊",
           "title": "대표 브리핑",
-          "hide": false
+          "hide": true
         },
         {
           "id": "branch_coach",
@@ -717,34 +819,40 @@
           "hide": false
         },
         {
+          "id": "sys_hub",
+          "icon": "⚙️",
+          "title": "설정 · 안내",
+          "hide": false
+        },
+        {
           "id": "settings",
           "icon": "⚙️",
           "title": "설정",
-          "hide": false
+          "hide": true
         },
         {
           "id": "pricing",
           "icon": "💳",
           "title": "요금제·구독",
-          "hide": false
+          "hide": true
         },
         {
           "id": "terms",
           "icon": "📜",
           "title": "약관·개인정보",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ready",
           "icon": "🚦",
           "title": "출발 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "health",
           "icon": "🩺",
           "title": "시스템 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "phone_app",

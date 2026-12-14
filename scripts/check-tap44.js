@@ -77,8 +77,11 @@ const TAP_UNDER = 0;
        · <...>.supabase.co          bohum_scores 를 anon 열쇠로 (apex-bohum-bridge.js)
        · apex-hb-onecompare.netlify.app  한장 보험료 비교 (남의 사이트를 품은 틀)
        · apex-sangdam-photo.netlify.app  비대면 상담사진 (같은 꼴)
-     셋 다 정당합니다 — 자가 전부 막고 「나가려 한 것」 만 셉니다. */
-const SRV_HOSTS = 3;
+     셋 다 정당합니다 — 자가 전부 막고 「나가려 한 것」 만 셉니다.
+     2026-11-30 (판 X634) · <b>4군데</b> — 하나 늘었습니다(사업단장 「메뉴에 넣어줘」):
+       · apex-hb-todo.netlify.app        📋 내 할 일 — 메뉴를 누르면 그 앱을 <b>새 창</b>으로 엶(go('mytodo') · 데이터를 부르는 게 아니라 창을 엶).
+         사람이 누른 순간에만 열게 했지만(userActivation) 이 자의 evaluate 는 「누름」 으로 쳐서 셉니다. */
+const SRV_HOSTS = 4;
 /* 📏 적는 칸 글씨가 16px 아래인 것 — 늘면 빨간불 ([6])
      2026-11-19 (판 X489) · 315개 전부 13px 이었습니다 → <b>0</b> */
 const FONT_UNDER = 0;
@@ -216,7 +219,10 @@ const 잼 = `(() => {
   /* 화면 목록은 앱에게 묻습니다 — 여기서 또 적지 않습니다 (5번) */
   const 탭들 = await pg.evaluate(() => {
     const out = [];
-    (window.TABS || []).forEach(g => (g.items || []).forEach(t => { if (!t.hide) out.push({ id: t.id, title: t.title }); }));
+    /* ⚠ 메뉴를 묶음으로 줄이며(판 X863 상담 도구 · X869 콘텐츠) 묶인 화면은 목록에서만 숨었습니다 —
+       화면은 그대로 있고 묶음 판 · 형제 띠로 매일 엽니다. 그래서 <b>묶음에 든 숨은 화면</b>도 잽니다.
+       안 그러면 메뉴를 줄일 때마다 이 자가 덜 보게 됩니다(90 아래로 내려갔습니다). */
+    (window.TABS || []).forEach(g => (g.items || []).forEach(t => { if (!t.hide || (typeof csgHostOf === 'function' && csgHostOf(t.id))) out.push({ id: t.id, title: t.title }); }));
     return out;
   });
 

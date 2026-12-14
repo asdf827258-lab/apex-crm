@@ -76,6 +76,7 @@
       '.tm2 .tmr-s{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--sub2)}',
       '.tm2 .tmr-s .ok{color:var(--pr);font-weight:700}.tm2 .tmr-s .no{color:var(--sub3)}',
       '.tm2 .tmr-s em{font-style:normal;font-weight:700;color:var(--warn)}',
+      '.tm2 .tmr-s em.gp{color:#F04452}',   /* 판 X691 */
       '.tm2 .box{background:#fff;border:1px solid #EEF0F2;border-radius:18px;padding:16px}',
       '.tm2 .box+.box{margin-top:10px}',
       '.tm2 .big{font-size:19px;font-weight:800;line-height:1.35}',
@@ -139,6 +140,7 @@
       goal: pr ? (+pr.goal_prem || 0) : (PF.loaded ? 0 : null), act: pr ? (+pr.act_prem || 0) : (PF.loaded ? 0 : null),
       exp: won == null ? null : Math.round(won / 10000),
       call: call, promo: promo, n: nList[id] == null ? null : nList[id],
+      gp: T(function () { return g.HOME_V2.infoGapOf(id); }, null),   /* 판 X691 — 고객 정보 빈칸(배정 DB · 오늘 화면 자비스와 같은 자) · 못 읽으면 null */
       zero: ready() ? !(promo || (row && row.last === gday) || call) : null
     };
   }
@@ -163,7 +165,8 @@
       (t.goal ? '<div class="tmr-v">' + man(t.act || 0) + ' / ' + man(t.goal) + '</div>' : (t.goal === 0 ? '<div class="tmr-v w">목표 없음</div>' : '<div class="tmr-v">…</div>')) + '</div>' +
       '<div class="tmr-bar"><i class="act" style="width:' + w(t.act) + '%"></i><i class="exp" style="width:' + w(t.exp) + '%"></i>' + (t.goal ? '<span class="gl" style="left:' + Math.min(99.5, w(t.goal)) + '%"></span>' : '') + '</div>' +
       '<div class="tmr-s"><span>📞 ' + (t.call == null ? '…' : t.call) + '</span>' + (t.n != null ? '<span>오늘 챙길 ' + t.n + '</span>' : '') +
-      '<span class="' + (t.promo ? 'ok' : 'no') + '">📣 ' + (t.promo ? '올림' : '아직') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') + '</div></button>';
+      '<span class="' + (t.promo ? 'ok' : 'no') + '">📣 ' + (t.promo ? '올림' : '아직') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') +
+      (t.gp && t.gp.n ? '<em class="gp">⚠ 고객 정보 빈칸 ' + t.gp.n + '분</em>' : '') + '</div></button>';
   }
   function teamHtml() {
     var L0 = team();
@@ -189,6 +192,7 @@
       (tms.length > 2 ? '<div class="chips">' + tms.map(function (x) { return '<button type="button" class="fchip' + (S.f === x ? ' on' : '') + '" onclick="teamV2F(\'' + Q(x) + '\')">' + E(x) + '</button>'; }).join('') + '</div>' : '<div style="height:12px"></div>') +
       '<div class="seg">' + [['gap', '모자란 순'], ['act', '실적 순'], ['move', '활동 적은 순']].map(function (x) { return '<button type="button" class="' + (S.by === x[0] ? 'on' : '') + '" onclick="teamV2By(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="rows">' + (L.length ? sorted(L, S.by).map(function (t) { return rowHtml(t, top); }).join('') : '<div class="wait">해당하는 사람이 없어요</div>') + '</div>' +
+      (typeof g.amV2Open === 'function' ? '<button type="button" class="btn g" onclick="amV2Open()">☀️ 팀 아침 점검 · 지점장 체크리스트</button>' : '') +
       '<button type="button" class="btn g" onclick="teamV2Old()">예전 팀 화면(DB · 업적관리)</button>';
   }
   function memberHtml(id) {
@@ -241,7 +245,13 @@
       var nm = T(function () { return g.ctName(id); }, id), ic = T(function () { return g.ctIcon(id); }, ''), ds = T(function () { return g.ctDesc(id); }, '');
       return '<button type="button" class="li" onclick="meV2Go(\'' + id + '\')"><div class="tile">' + E(ic || '·') + '</div><div class="tx"><div class="t1">' + E(nm) + '</div>' + (ds ? '<div class="t2">' + E(ds) + '</div>' : '') + '</div><span class="ar">›</span></button>';
     }).join('');
-    return '<h1 style="margin-bottom:12px">나</h1>' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="wait">열 수 있는 칸이 없어요</div>') +
+    /* 🌱 신입 도움말 스위치 (판 X551) — 켜고 끄는 것은 새 오늘 화면(HOME_V2.newHelp · 이 기기) · 여기는 단추만 */
+    var nh = (g.HOME_V2 && typeof g.HOME_V2.newOn === 'function') ? !!T(function () { return g.HOME_V2.newOn(); }, false) : null;
+    var nwRow = nh === null ? '' : '<div class="list" style="margin-bottom:12px"><button type="button" class="li" onclick="HOME_V2.newHelp();meV2Open()"><div class="tile">🌱</div><div class="tx"><div class="t1">신입 도움말</div><div class="t2">칸마다 할 일 · 하는 법 · 폰 · PC 같게</div></div>' +
+      '<span style="flex:none;min-width:52px;text-align:center;padding:6px 10px;border-radius:99px;font-size:13px;font-weight:700;' + (nh ? 'background:#027A48;color:#fff">켜짐' : 'background:#E5E8EB;color:#4E5968">꺼짐') + '</span></button></div>';
+    /* 📱 폰 확인 한 장 (판 X576 · pchk-v2.js) — 대표만 */
+    var pcRow = (typeof g.pchkOpen === 'function' && T(function () { return g.osIsAppAdmin(); }, false)) ? '<div class="list" style="margin-bottom:12px"><button type="button" class="li" onclick="pchkOpen()"><div class="tile">📱</div><div class="tx"><div class="t1">폰 확인 한 장</div><div class="t2">한 줄씩 눌러 보고 ✓ · 이상해요 남기기 · 대표만</div></div><span class="ar">›</span></button></div>' : '';
+    return '<h1 style="margin-bottom:12px">나</h1>' + pcRow + nwRow + (rows ? '<div class="list">' + rows + '</div>' : '<div class="wait">열 수 있는 칸이 없어요</div>') +
       '<div class="foot">메뉴 전체는 위 ☰ 에 그대로 있어요</div>';
   }
   function meOpen() { if (!sheet(meHtml())) { try { g.go('me'); } catch (e) {} } }

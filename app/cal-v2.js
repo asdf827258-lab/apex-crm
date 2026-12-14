@@ -113,7 +113,8 @@
   function ym() { return T(function () { return g.mcalYm(); }, '') || today().slice(0, 7); }
   /* 고른 날 — 안 골랐으면 오늘, 다른 달을 보고 있으면 그 달 1일(판 밖의 날 목록을 세우지 않게) */
   function sel() { var s = T(function () { return g.MCAL.sel; }, ''), t = today(); return s || (t.slice(0, 7) === ym() ? t : ym() + '-01'); }
-  function KIND() { return T(function () { return g.MCAL_KIND; }, {}) || {}; }
+  /* 🗓 판 X645 — 계획 연락 · 관리 마디 갈래는 cal-plan.js 가 들고 옴(원본 MCAL_KIND 는 안 건드림) */
+  function KIND() { var K = T(function () { return g.MCAL_KIND; }, {}) || {}, P = T(function () { return g.CAL_PLAN.KIND; }, null), o = {}, k; for (k in K) o[k] = K[k]; if (P) for (k in P) o[k] = P[k]; return o; }
   /* 「매일 하는 일」(rt)은 날마다 서는 내 몫이라 점 · 건수에서 뺍니다 — 예전 달력의 mcalCnt 와 같은 자 */
   function dayOf(items, ds) { return (T(function () { return g.mcalDay(items, ds); }, []) || []).filter(function (x) { return x && x.k !== 'rt'; }); }
   function hasRt(items, ds) { return (T(function () { return g.mcalDay(items, ds); }, []) || []).some(function (x) { return x && x.k === 'rt'; }); }
@@ -151,10 +152,10 @@
     var h = '<div class="sec"><b>' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + '일월화수목금토'[d.getUTCDay()] + '요일' + (sd === today() ? ' · 오늘' : '') + '</b><small>' + L.length + '개</small></div><div class="list">';
     h += L.length ? L.map(function (x) {
       var k = K[x.k] || { e: '•', t: '', c: '#8B95A1' }, pl = placeOf(x), tm = hmOf(x);
-      var body = '<div class="time" style="color:' + k.c + '">' + E(tm || '종일') + '</div><div class="tx"><div class="t1">' + k.e + ' ' + E(nameTxt(x, many)) + '</div>' +
+      var body = '<div class="time" style="color:' + k.c + '">' + E(tm || (x.k === 'plan' ? '연락' : '종일')) + '</div><div class="tx"><div class="t1">' + k.e + ' ' + E(nameTxt(x, many)) + '</div>' +
         '<div class="t2">' + E([k.t, pl].filter(Boolean).join(' · ')) + (x.late ? ' · ' + E(String(x.late).slice(5).replace('-', '/')) + ' 지났음' : '') + '</div></div>';
       if (x.k === 'my') return '<div class="li none">' + body + '<button type="button" class="x" aria-label="이 일정 지우기" onclick="mcalMyDel(\'' + Q(x.my) + '\')">✕</button></div>';
-      var go = x.id ? 'osOpenClient(\'' + Q(x.id) + '\')' : (x.k === 'help' ? 'go(\'airep\')' : 'go(\'clients\')');   /* 예전 날 목록과 같은 길 */
+      var go = x.k === 'plan' ? 'calPlanOpen(\'' + Q(x.dbid) + '\')' : x.id ? 'osOpenClient(\'' + Q(x.id) + '\')' : (x.k === 'help' ? 'go(\'airep\')' : 'go(\'clients\')');   /* 예전 날 목록과 같은 길 · 🗓 계획 줄은 그분 고객 창(배정 줄) */
       return '<button type="button" class="li" onclick="' + go + '">' + body + '<span class="ar">›</span></button>';
     }).join('') : '<div class="li none"><div class="tx"><div class="t2">이날은 일정이 없어요</div></div></div>';
     h += '</div>';
@@ -182,10 +183,13 @@
       css();
       try { if (typeof g.mcalMyLoad === 'function' && g.OS && g.OS.profile) g.mcalMyLoad(); } catch (e0) {}   /* 내 일정 — 예전 달력과 같은 한 번 */
       var items = T(function () { return g.mcalItems(); }, {}) || {}, m = ym();
+      /* 🗓 판 X645 — 한 달 연락 계획은 그릴 때만 더함(원본 mcalItems 는 오늘 화면도 쓰므로 안 고침) */
+      var PL = T(function () { return g.CAL_PLAN; }, null);
+      if (PL) items = T(function () { return PL.merge(items); }, items) || items;
       return '<div class="cal2" id="cal2"><div class="hd"><h1>달력</h1><button type="button" class="vchip" onclick="calV2Use(false)">↩ 예전 화면</button></div>' +
         '<div class="calhd"><button type="button" onclick="calV2Move(-1)" aria-label="앞 달">‹</button><b>' + (+m.slice(0, 4)) + '년 ' + (+m.slice(5, 7)) + '월</b>' +
           '<span><button type="button" class="tdy" onclick="calV2Today()">오늘</button><button type="button" onclick="calV2Move(1)" aria-label="다음 달">›</button></span></div>' +
-        gridHtml(items) + legHtml(items) + dayHtml(items) +
+        gridHtml(items) + legHtml(items) + (PL ? T(function () { return PL.cardHtml(m); }, '') : '') + dayHtml(items) +
         '<button type="button" class="btn p" onclick="calV2Add()">＋ 일정 넣기</button>' + icsHtml() + '</div>';
     } catch (e) { return ''; }
   }
