@@ -103,7 +103,7 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
 
   head('[2] 진짜 PDF 제안서 → 넣기 → 전 · 후 판 치료 차례');
   const r2 = await pg.evaluate(async (b64) => {
-    localStorage.clear(); window.confirm = () => true; doSample(); S.who.name = '홍길동';
+    localStorage.clear(); localStorage.setItem('apex_ppb_tour_v1', '1'); window.confirm = () => true; doSample(); S.who.name = '홍길동';
     S.before = S.before.slice(0, 1); S.after = []; save(); render();
     const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const txt = await extractPdfText(new File([u], 'tx.pdf', { type: 'application/pdf' }));
@@ -156,7 +156,7 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
   await mk2.setContent(DOC.replace('견본 암뇌심 치료보험', '견본 둘째 치료보험')); await mk2.pdf({ path: p2, format: 'A4' });
   await mk2.setContent('<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif"><p>안내문 — 담보 표가 없는 서류입니다. 상담 일정은 따로 정해 주세요. 감사합니다. 견본손해보험 고객센터 안내 문서입니다.</p><p>이 서류에는 가입금액 표가 들어 있지 않습니다. 상품설명서를 함께 받아 보시기 바랍니다.</p></body>'); await mk2.pdf({ path: p3, format: 'A4' });
   await mk2.close();
-  await pg.evaluate(() => { localStorage.clear(); doSample(); S.before = S.before.slice(0, 1); S.after = []; save(); go('edit'); render(); });
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('apex_ppb_tour_v1', '1'); doSample(); S.before = S.before.slice(0, 1); S.after = []; save(); go('edit'); render(); });
   const n0 = await pg.evaluate(() => S.after.length);
   const [fc] = await Promise.all([pg.waitForEvent('filechooser', { timeout: 15000 }), pg.evaluate(() => ppPick())]);
   const multi = fc.isMultiple();
