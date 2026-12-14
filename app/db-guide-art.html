@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow">
+<title>DB 영업 행동 가이드북 · 삽화 요약판 · APEX</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- ══ 🖼 <b>DB 영업 행동 가이드북 — 삽화 요약판</b> (판 X905 · 2026-12-14) ═════════════════════════════════
+     사장님 말씀 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 (원본 PDF 뒤쪽 삽화편처럼 단계마다 A4 한 장).
+     ★ 몸은 가이드북(db-guide.html)이고, 이 쪽은 <b>벽에 붙이는 한 장</b>입니다 — 장마다 핵심 목표 한 줄 · 행동 넷 안팎 ·
+       다짐 한마디만. 자세한 설명 · 문구는 가이드북 그 장으로 갑니다(「📖 가이드북 그 장」 단추 · 인쇄에는 안 나옴).
+     ★ 사람 그림 · 소품은 전부 아래 스크립트가 SVG 로 직접 그립니다 — 원본 삽화(AI 그림)를 베끼지 않았습니다(9번).
+     ★ 장 글은 아래 DG_ART 한 곳에만 있습니다. 숫자 · 기간 · 금액은 적지 않습니다(1번 · 2번).
+     ★ 서버를 부르지 않고 저장도 없습니다(7번). 인쇄에 숫자 폭 맞춤 글꼴 기능을 켜지 않습니다(4-1번).
+     재는 자: scripts/check-dbguide.js [7]                                                               -->
+<style>
+:root{color-scheme:light;--pt:#3182F6;--ptd:#1B64DA;--ptl:#E8F3FF;--ink:#191F28;--sub:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;--ok:#03B26C;--okl:#E6F8EF;--am:#FE9800;--aml:#FFF4E5;--wa:#F04452;--wal:#FFEEEE}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:#DDE2E8;color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 12px;background:rgba(221,226,232,.94);backdrop-filter:blur(6px)}
+.bar b{font-size:14px;flex:1}
+.bar a,.bar button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid #C5CCD5;background:#fff;color:var(--ink);text-decoration:none;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.bar .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 10px 40px}
+/* 한 장 = A4. 글자 크기는 쪽 너비(cqw)를 따라가 폰에서도 인쇄에서도 같은 모양 */
+.pg{container-type:inline-size;width:min(210mm,100%);aspect-ratio:210/297;background:#fff;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.12);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.in{flex:1;display:flex;flex-direction:column;padding:5.5cqw 6cqw 4cqw;gap:2.4cqw;background:linear-gradient(180deg,#F4F8FF 0,#fff 28%)}
+.top{display:flex;align-items:center;gap:2.6cqw}
+.no{flex:none;min-width:11cqw;height:11cqw;padding:0 2cqw;border-radius:3cqw;background:var(--pt);color:#fff;font-weight:900;font-size:6cqw;display:flex;align-items:center;justify-content:center;box-shadow:0 1.2cqw 3cqw rgba(49,130,246,.35)}
+.top h1{font-size:6.4cqw;line-height:1.15;letter-spacing:-.05em}
+.top h1 small{display:block;font-size:2.6cqw;color:var(--sub);font-weight:700;letter-spacing:-.02em;margin-top:.6cqw}
+.say{margin-left:auto;max-width:30cqw;font-size:2.3cqw;font-weight:800;color:var(--ptd);text-align:right;line-height:1.35;font-style:italic}
+.goal{display:flex;gap:2cqw;align-items:center;background:var(--ptl);border-radius:2.6cqw;padding:2.2cqw 2.8cqw}
+.goal b{flex:none;background:var(--ptd);color:#fff;border-radius:1.6cqw;padding:.6cqw 1.8cqw;font-size:2.3cqw}
+.goal span{font-size:2.9cqw;font-weight:800;line-height:1.38}
+.scene{border-radius:3cqw;overflow:hidden;background:#EAF2FF}
+.scene svg{display:block;width:100%;height:auto}
+.acts{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:2cqw;flex:1;max-height:46cqw}
+.acts.one{grid-template-columns:1fr}
+.act{display:flex;gap:2cqw;align-items:center;background:#fff;border:.3cqw solid var(--line);border-radius:2.4cqw;padding:2cqw 2.2cqw}
+.act i{flex:none;width:6cqw;height:6cqw;border-radius:50%;background:var(--pt);color:#fff;font-style:normal;font-weight:900;font-size:2.6cqw;display:flex;align-items:center;justify-content:center}
+.act b{display:block;font-size:3.1cqw;line-height:1.3}
+.act span{display:block;font-size:2.5cqw;color:#4E5968;line-height:1.4;margin-top:.4cqw}
+.vow{position:relative;align-self:flex-end;max-width:72cqw;background:#fff;border:.4cqw solid var(--pt);border-radius:3cqw;padding:1.8cqw 2.8cqw;font-size:2.7cqw;font-weight:800;color:var(--ptd);line-height:1.4}
+.vow:before{content:"💬";margin-right:1cqw}
+.scene.sm{height:17cqw}.scene.sm svg{height:100%}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:1.9cqw;color:var(--sub);border-top:.25cqw solid var(--line);padding-top:1.6cqw}
+.foot a{color:var(--ptd);font-weight:800;text-decoration:none}
+/* 표 장 (3대 기본 · 용어) */
+.tbl{width:100%;border-collapse:collapse;font-size:2.3cqw}
+.tbl td{padding:.95cqw 1.8cqw;border-bottom:.25cqw solid var(--line);vertical-align:top;line-height:1.38}
+.tbl td:first-child{width:24cqw;font-weight:900;white-space:nowrap}
+.tbl td:first-child em{display:inline-block;width:4.2cqw;height:4.2cqw;border-radius:50%;background:var(--pt);color:#fff;font-style:normal;font-size:2cqw;text-align:center;line-height:4.2cqw;margin-right:1.4cqw}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8cqw}
+.three div{border-radius:2.6cqw;padding:2.4cqw 2cqw;font-size:2.3cqw;line-height:1.4}
+.three div b{display:block;font-size:2.8cqw;margin:1cqw 0 .6cqw}
+.warn{background:var(--wal);border-radius:2.4cqw;padding:2cqw 2.6cqw;font-size:2.35cqw;line-height:1.45}
+.warn b{color:var(--wa)}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:#fff}
+  .bar,.foot a{display:none!important}
+  .pages{padding:0;gap:0}
+  .pg{width:210mm;height:297mm;aspect-ratio:auto;border-radius:0;box-shadow:none;break-after:page}
+}
+</style>
+</head>
+<body>
+<div class="bar"><b>🖼 삽화 요약판 — 단계마다 한 장</b><a href="db-guide.html">📖 가이드북</a><button class="pri" onclick="window.print()">🖨 A4 인쇄</button></div>
+<div class="pages" id="pages"></div>
+<script>
+/* ═══ 그림 도구 — 사람 · 소품을 직접 그립니다 (9번) ═══ */
+var SK='#FFDCC2', HR='#2B2B33';
+/* 사람 상반신: x,y = 머리 중심, s = 크기, o = {suit, hair, girl, tie, arm:'phone'|'up'|'doc', face:'smile'|'talk'} */
+function man(x,y,s,o){
+  o=o||{};var suit=o.suit||'#22305A',hair=o.hair||HR,u=s*.55;
+  var g='<g transform="translate('+x+' '+y+')">';
+  /* 몸 */
+  g+='<path d="M'+(-9*u)+' '+(25*u)+'Q'+(-9*u)+' '+(10*u)+' 0 '+(10*u)+'Q'+(9*u)+' '+(10*u)+' '+(9*u)+' '+(25*u)+'Z" fill="'+suit+'"/>';
+  g+='<path d="M'+(-2.6*u)+' '+(10.4*u)+'L0 '+(16*u)+'L'+(2.6*u)+' '+(10.4*u)+'Z" fill="#fff"/>';
+  if(o.tie!==false)g+='<path d="M'+(-.9*u)+' '+(11.6*u)+'h'+(1.8*u)+'l'+(.5*u)+' '+(5*u)+'l'+(-1.4*u)+' '+(1.4*u)+'l'+(-1.4*u)+' '+(-1.4*u)+'z" fill="'+(o.tie||'#3182F6')+'"/>';
+  /* 목 · 머리 */
+  g+='<rect x="'+(-1.6*u)+'" y="'+(5*u)+'" width="'+(3.2*u)+'" height="'+(6*u)+'" rx="'+(1.4*u)+'" fill="'+SK+'"/>';
+  if(o.girl)g+='<path d="M'+(-6.6*u)+' '+(-1*u)+'Q'+(-7.4*u)+' '+(11*u)+' '+(-3*u)+' '+(10*u)+'L'+(3*u)+' '+(10*u)+'Q'+(7.4*u)+' '+(11*u)+' '+(6.6*u)+' '+(-1*u)+'Z" fill="'+hair+'"/>';
+  g+='<ellipse cx="0" cy="0" rx="'+(5.6*u)+'" ry="'+(6.3*u)+'" fill="'+SK+'"/>';
+  /* 머리카락 */
+  if(o.girl)g+='<path d="M'+(-6*u)+' '+(-.5*u)+'Q'+(-6.4*u)+' '+(-8*u)+' 0 '+(-7.6*u)+'Q'+(6.4*u)+' '+(-8*u)+' '+(6*u)+' '+(-.5*u)+'Q'+(2*u)+' '+(-4.6*u)+' '+(-3.6*u)+' '+(-3.4*u)+'Q'+(-5*u)+' '+(-2.6*u)+' '+(-6*u)+' '+(-.5*u)+'Z" fill="'+hair+'"/>';
+  else g+='<path d="M'+(-5.9*u)+' '+(-.4*u)+'Q'+(-6.6*u)+' '+(-8.2*u)+' '+(.4*u)+' '+(-7.4*u)+'Q'+(6.6*u)+' '+(-7*u)+' '+(5.9*u)+' '+(-.8*u)+'Q'+(4.4*u)+' '+(-4.4*u)+' '+(.6*u)+' '+(-4*u)+'Q'+(-3.6*u)+' '+(-4.6*u)+' '+(-5.9*u)+' '+(-.4*u)+'Z" fill="'+hair+'"/>';
+  /* 얼굴 */
+  g+='<circle cx="'+(-2*u)+'" cy="'+(.4*u)+'" r="'+(.62*u)+'" fill="#2B2B33"/><circle cx="'+(2*u)+'" cy="'+(.4*u)+'" r="'+(.62*u)+'" fill="#2B2B33"/>';
+  g+='<circle cx="'+(-3.4*u)+'" cy="'+(2.4*u)+'" r="'+(.9*u)+'" fill="#FFB3A7" opacity=".55"/><circle cx="'+(3.4*u)+'" cy="'+(2.4*u)+'" r="'+(.9*u)+'" fill="#FFB3A7" opacity=".55"/>';
+  g+=(o.face==='talk')?'<ellipse cx="0" cy="'+(3.2*u)+'" rx="'+(1.2*u)+'" ry="'+(.9*u)+'" fill="#C4554D"/>'
+     :'<path d="M'+(-1.6*u)+' '+(2.6*u)+'Q0 '+(4.2*u)+' '+(1.6*u)+' '+(2.6*u)+'" stroke="#C4554D" stroke-width="'+(.55*u)+'" fill="none" stroke-linecap="round"/>';
+  /* 팔 · 손 소품 */
+  if(o.arm==='phone'){g+='<path d="M'+(7*u)+' '+(20*u)+'Q'+(10*u)+' '+(9*u)+' '+(6*u)+' '+(3*u)+'" stroke="'+suit+'" stroke-width="'+(3.6*u)+'" fill="none" stroke-linecap="round"/>'+
+     '<rect x="'+(4.2*u)+'" y="'+(-2.4*u)+'" width="'+(2.8*u)+'" height="'+(5.4*u)+'" rx="'+(.6*u)+'" fill="#191F28"/><circle cx="'+(5.6*u)+'" cy="'+(2.8*u)+'" r="'+(1.3*u)+'" fill="'+SK+'"/>';}
+  if(o.arm==='up'){g+='<path d="M'+(7.5*u)+' '+(20*u)+'Q'+(12*u)+' '+(10*u)+' '+(11*u)+' '+(4*u)+'" stroke="'+suit+'" stroke-width="'+(3.6*u)+'" fill="none" stroke-linecap="round"/><circle cx="'+(11*u)+'" cy="'+(2.8*u)+'" r="'+(1.6*u)+'" fill="'+SK+'"/>';}
+  if(o.arm==='doc'){g+='<rect x="'+(-8*u)+'" y="'+(15*u)+'" width="'+(10*u)+'" height="'+(7*u)+'" rx="'+(.8*u)+'" fill="#fff" stroke="#D1D6DB" stroke-width="'+(.4*u)+'" transform="rotate(-8)"/>'+
+     '<circle cx="'+(-3*u)+'" cy="'+(19*u)+'" r="'+(1.5*u)+'" fill="'+SK+'"/><circle cx="'+(2.6*u)+'" cy="'+(20*u)+'" r="'+(1.5*u)+'" fill="'+SK+'"/>';}
+  return g+'</g>';
+}
+function bub(x,y,w,h,txt,fill,col,tail){ /* 말풍선 */
+  var t=tail==='r'?'M'+(x+w-30)+' '+(y+h)+'l14 14l2 -14':'M'+(x+22)+' '+(y+h)+'l-6 14l18 -14';
+  return '<path d="'+t+'" fill="'+fill+'"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="'+fill+'"/>'+
+    (txt||[]).map(function(l,i){return '<text x="'+(x+14)+'" y="'+(y+24+i*20)+'" font-size="15" font-weight="800" fill="'+col+'">'+l+'</text>'}).join('');
+}
+function phone(x,y,w,h,inner){return '<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="'+h+'" rx="14" fill="#191F28"/><rect x="6" y="12" width="'+(w-12)+'" height="'+(h-24)+'" rx="8" fill="#fff"/>'+(inner||'')+'</g>';}
+function chk(x,y,r,c){return '<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="'+(c||'#03B26C')+'"/><path d="M'+(-r*.45)+' 0l'+(r*.32)+' '+(r*.32)+'l'+(r*.6)+' '+(-r*.6)+'" stroke="#fff" stroke-width="'+(r*.28)+'" fill="none" stroke-linecap="round"/></g>';}
+function heart(x,y,s,c){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 4C0-4 12-4 12 4C12 12 0 18 0 18S-12 12-12 4C-12-4 0-4 0 4Z" fill="'+(c||'#FF8A9A')+'"/>';}
+function desk(y){return '<rect x="0" y="'+y+'" width="600" height="'+(300-y)+'" fill="#D9E6F8"/><rect x="0" y="'+y+'" width="600" height="6" fill="#C2D6F2"/>';}
+function bg(){return '<rect width="600" height="300" fill="#EAF2FF"/><circle cx="540" cy="40" r="80" fill="#DCEAFF"/><circle cx="60" cy="270" r="90" fill="#DCEAFF"/>';}
+function svg(inner){return '<svg viewBox="0 0 600 300" aria-hidden="true">'+bg()+inner+'</svg>';}
+
+/* ═══ 장 그림 ═══ */
+var SCN={
+ flow:function(){var L=[['P','고객발굴'],['TA','전화상담'],['AP','첫 면담'],['FF','정보 파악'],['PT','제안'],['C','클로징'],['R','관리·소개']],o='';
+   L.forEach(function(v,i){var x=18+i*82,c=['#9CC4FF','#7DB1FF','#5C9DFC','#4A90F8','#3182F6','#2272EB','#1B64DA'][i];
+     o+='<path d="M'+x+' 150h66l12 24-12 24h-66l12-24z" fill="'+c+'"/><text x="'+(x+40)+'" y="181" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">'+v[0]+'</text>'+
+        '<text x="'+(x+40)+'" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#333D4B">'+v[1]+'</text>';});
+   o+='<path d="M186 236h150" stroke="#3182F6" stroke-width="4"/><text x="261" y="258" text-anchor="middle" font-size="14" font-weight="900" fill="#1B64DA">첫 만남 AP</text>';
+   o+='<path d="M350 236h150" stroke="#03B26C" stroke-width="4"/><text x="425" y="258" text-anchor="middle" font-size="14" font-weight="900" fill="#028A55">두 번째 만남 PC</text>';
+   return svg(o+man(120,58,8.2,{arm:'up',face:'talk'})+bub(160,22,250,64,['고객의 삶을 지키는 동행,','TA부터 소개까지 한 걸음씩'],'#fff','#1B64DA')+man(480,62,7.6,{girl:1,suit:'#5C6B8A',tie:false,hair:'#4A3A32'})+heart(520,30,1.2));},
+ ta:function(){return svg(man(170,92,11,{arm:'phone',face:'talk'})+bub(300,40,270,86,['안녕하세요, APEX ○○○입니다.','보장 점검 차 짧게 여쭤봐도','괜찮으실까요?'],'#fff','#191F28','l')+
+   '<g transform="translate(320 170)" font-weight="800">'+[['밝은 목소리','#3182F6'],['목적 먼저','#03B26C'],['두 시간 중 고르기','#FE9800']].map(function(v,i){return '<rect x="'+(i%2*130)+'" y="'+(Math.floor(i/2)*44)+'" width="122" height="34" rx="17" fill="'+v[1]+'"/><text x="'+(i%2*130+61)+'" y="'+(Math.floor(i/2)*44+22)+'" text-anchor="middle" font-size="13" fill="#fff">'+v[0]+'</text>'}).join('')+'</g>');},
+ after:function(){var inner='<rect x="12" y="22" width="92" height="22" rx="6" fill="#E8F3FF"/><text x="58" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1B64DA">퍼미션 87 홍길동</text>'+
+     '<rect x="12" y="54" width="70" height="16" rx="8" fill="#FFF3A8"/><rect x="32" y="76" width="72" height="16" rx="8" fill="#3182F6"/><rect x="12" y="98" width="80" height="16" rx="8" fill="#FFF3A8"/><rect x="12" y="126" width="92" height="40" rx="8" fill="#F2F4F6"/><text x="58" y="151" text-anchor="middle" font-size="11" font-weight="800" fill="#333D4B">🪪 디지털 명함</text>';
+   var cal='<g transform="translate(380 70)"><rect width="180" height="150" rx="16" fill="#fff"/><rect width="180" height="36" rx="16" fill="#3182F6"/><rect y="20" width="180" height="16" fill="#3182F6"/><text x="90" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">약속까지</text>';
+   ['TA','D-4','D-2','D-1'].forEach(function(t,i){cal+='<rect x="'+(14+i*40)+'" y="56" width="32" height="32" rx="8" fill="'+(i==3?'#03B26C':'#E8F3FF')+'"/><text x="'+(30+i*40)+'" y="77" text-anchor="middle" font-size="11" font-weight="900" fill="'+(i==3?'#fff':'#1B64DA')+'">'+t+'</text>';});
+   cal+='<text x="90" y="118" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4E5968">고객이 편한 방식으로</text><text x="90" y="136" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4E5968">짧고 의미 있게</text></g>';
+   return svg(man(110,96,10,{arm:'phone'})+phone(200,40,116,200,inner)+cal);},
+ ap:function(){return svg(desk(214)+man(170,92,10.4,{face:'talk',arm:'doc'})+man(430,96,10,{girl:1,suit:'#7A6CA8',tie:false,hair:'#4A3A32'})+
+   '<g transform="translate(262 196) rotate(-6)"><rect width="84" height="56" rx="6" fill="#fff" stroke="#D1D6DB" stroke-width="2"/><path d="M12 18h56M12 30h60M12 42h40" stroke="#B0B8C1" stroke-width="3" stroke-linecap="round"/></g>'+
+   '<g transform="translate(356 214)"><rect width="70" height="46" rx="6" fill="#FFF3A8"/><path d="M0 4l35 24 35-24" fill="none" stroke="#E0C84A" stroke-width="3"/></g>'+heart(392,198,.8,'#F04452')+
+   bub(214,20,180,48,['반갑습니다, ○○○님'],'#fff','#1B64DA','l'));},
+ call:function(){var bars='<g transform="translate(360 70)"><rect width="200" height="150" rx="16" fill="#fff"/><text x="100" y="30" text-anchor="middle" font-size="14" font-weight="900" fill="#191F28">보장분석 진행 중</text>';
+   [60,90,46,110].forEach(function(h,i){bars+='<rect x="'+(26+i*40)+'" y="'+(136-h*.8)+'" width="26" height="'+(h*.8)+'" rx="6" fill="'+(i==3?'#3182F6':'#B6D4FB')+'"/>';});
+   bars+='</g>'+chk(560,72,16);
+   return svg(man(150,92,11,{arm:'phone',girl:1,suit:'#22305A',tie:false})+bub(230,24,220,66,['확인할 게 두 가지 생겨서','잠깐 여쭤봐도 될까요?'],'#fff','#191F28','l')+bars);},
+ pc:function(){var sheet='<g transform="translate(220 112)"><rect width="160" height="120" rx="10" fill="#fff" stroke="#D1D6DB" stroke-width="2"/><rect width="160" height="24" rx="10" fill="#3182F6"/><rect y="14" width="160" height="10" fill="#3182F6"/>'+
+     '<text x="80" y="17" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">○○○님 한 장 정리</text>';
+   ['요청','지금','지킬 것 · 보완','전 · 후','주의 · 다음'].forEach(function(t,i){sheet+='<text x="12" y="'+(42+i*17)+'" font-size="10.5" font-weight="800" fill="#333D4B">'+(i+1)+'. '+t+'</text>';});
+   sheet+='</g>';
+   return svg(desk(222)+man(130,96,10.4,{face:'talk',arm:'up'})+man(480,100,10,{suit:'#4E6E5D',tie:'#FE9800'})+sheet+bub(150,20,250,48,['가장 쉽고 간단하게, 한 장으로'],'#fff','#1B64DA','l'));},
+ sign:function(){var inner=chk(52,80,26,'#3182F6')+'<text x="52" y="132" text-anchor="middle" font-size="12" font-weight="900" fill="#191F28">청약 완료</text><rect x="18" y="146" width="68" height="16" rx="8" fill="#E8F3FF"/>';
+   return svg(man(150,96,10.4,{girl:1,suit:'#7A6CA8',tie:false,hair:'#4A3A32'})+phone(250,52,104,200,inner)+
+     '<g transform="translate(390 70)" font-weight="800">'+[['모바일 청약 기준 먼저','#3182F6'],['복잡하면 서면 검토','#6B7684'],['청약 직후 기록 최신화','#03B26C']].map(function(v,i){return '<rect y="'+(i*52)+'" width="190" height="40" rx="20" fill="'+v[1]+'"/><text x="95" y="'+(i*52+25)+'" text-anchor="middle" font-size="13" fill="#fff">'+v[0]+'</text>'}).join('')+'</g>');},
+ refer:function(){var o='';var P=[[300,70,{arm:'up',face:'talk'}],[130,150,{girl:1,suit:'#7A6CA8',tie:false,hair:'#4A3A32'}],[470,150,{suit:'#4E6E5D',tie:'#FE9800'}],[230,200,{girl:1,suit:'#E07A5F',tie:false}],[370,200,{suit:'#5C6B8A',tie:'#03B26C'}]];
+   o+='<g stroke="#9CC4FF" stroke-width="3" stroke-dasharray="6 6"><path d="M300 120L150 170M300 120L450 170M300 120L240 210M300 120L360 210"/></g>';
+   P.forEach(function(p,i){o+=man(p[0],p[1],i?5.6:7.4,p[2]);});
+   return svg(o+heart(355,38,1.3,'#F04452')+heart(90,110,1,'#FF8A9A')+heart(520,108,1,'#FF8A9A')+bub(360,12,210,48,['좋은 인연이 좋은 인연을'],'#fff','#F04452','l'));},
+ week:function(){var o='<g transform="translate(250 60)" font-weight="900" text-anchor="middle">';
+   ['월','화','수','목','금'].forEach(function(d,i){var on=i==0||i==3;o+='<rect x="'+(i*64)+'" y="0" width="56" height="96" rx="14" fill="'+(i==0?'#3182F6':i==3?'#03B26C':'#fff')+'"/><text x="'+(i*64+28)+'" y="30" font-size="16" fill="'+(on?'#fff':'#B0B8C1')+'">'+d+'</text>'+(on?'<text x="'+(i*64+28)+'" y="72" font-size="26">'+(i==0?'💌':'📰')+'</text>':'');});
+   o+='<text x="28" y="126" font-size="13" fill="#1B64DA">마음 안부</text><text x="220" y="126" font-size="13" fill="#028A55">경제 · 보험 소식</text></g>';
+   return svg(man(130,96,10.4,{arm:'phone',face:'smile'})+o);},
+ three:function(){var o='';[['✍️','#E8F3FF'],['📄','#E6F8EF'],['📘','#FFF4E5']].forEach(function(v,i){o+='<g transform="translate('+(60+i*170)+' 60)"><rect width="140" height="140" rx="28" fill="'+v[1]+'"/><text x="70" y="94" text-anchor="middle" font-size="62">'+v[0]+'</text></g>';});
+   return svg(o+chk(520,240,22));},
+ words:function(){return svg('<g transform="translate(200 40)"><path d="M0 20Q100 0 100 30V220Q100 196 0 210Z" fill="#3182F6"/><path d="M200 20Q100 0 100 30V220Q100 196 200 210Z" fill="#5C9DFC"/>'+
+   '<path d="M14 50h70M14 76h64M14 102h70M14 128h56M116 50h70M116 76h60M116 102h70M116 128h52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></g>'+man(110,110,8,{girl:1,suit:'#22305A',tie:false})+bub(420,40,150,48,['쉬운 말로'],'#fff','#1B64DA','l'));}
+};
+
+/* ═══ 장 글 — 한 곳 (5번) ═══ */
+var DG_ART=[
+ {no:'00',t:'세일즈 프로세스 7단계',st:'TA부터 고객관리까지 — 현장 행동 표준',say:'첫 만남에서 듣고,\n두 번째 만남에서 풉니다',sc:'flow',ch:'c00',
+  goal:'AP · FF 는 첫 만남, PT · C 는 두 번째 만남(PC). 관리와 소개는 다시 고객발굴로 이어집니다.',
+  acts:[['기록하고','고객 기록에 적는 데서 시작'],['약속한 행동','말한 것은 반드시 한다'],['진행을 알리고','고객이 기다리지 않게'],['고객의 말로 확인','다음 약속을 지킨다']],vow:'고객 기록 → 실행 → 공유 → 확인 → 다음 약속'},
+ {no:'01',t:'TA 전화상담',st:'만나야 실력을 보여줄 수 있습니다',say:'TA는 반복 훈련으로\n몸에 붙입니다',sc:'ta',ch:'c01',
+  goal:'고객과의 첫 연결에서 상담 목적을 전하고, 만날 약속을 정합니다.',
+  acts:[['밝은 목소리로 인사','첫 3초가 통화를 정합니다'],['자기소개 · 목적 먼저','왜 전화했는지 짧고 분명하게'],['고객 상황에 맞는 제안','묻고 듣고 나서 권합니다'],['거절이면 다음 기회','재통화 시점을 여쭙고 기록']],vow:'만나 뵙고 정확히 봐 드리는 게 먼저예요'},
+ {no:'02',t:'약속 후 관리',st:'약속 직후부터 만나기 전까지',say:'약속을 지키는 데서\n신뢰가 시작됩니다',sc:'after',ch:'c02',
+  goal:'약속이 지켜지는 비율과 만남에 대한 기대감을 높입니다.',
+  acts:[['휴대폰 저장 + 고객 기록','DB 유형 · 출생연도 · 이름 · 동네'],['디지털 명함 · 확인 문자','날짜 · 요일 · 시간 · 장소'],['고객이 편한 간격으로','관심 주제에 이어지는 짧은 연락'],['전날 · 당일 최종 확인','날씨 · 교통 · 장소 반영']],vow:'답이 없다고 같은 문자를 되풀이하지 않습니다'},
+ {no:'03',t:'AP 첫 만남',st:'신뢰와 방향을 제시합니다',say:'첫인상이\n전문성의 출발점',sc:'ap',ch:'c03',
+  goal:'첫 만남에서 신뢰를 쌓고, 고객의 니즈와 상황을 충분히 듣습니다.',
+  acts:[['손편지 한 장','그 고객 이름과 들은 한마디로'],['맞이와 배웅','도착하면 맞이, 끝나면 배웅'],['스토리로 자기소개','무엇을 해 드릴지 분명히'],['두 번째 만남 예고','보장분석과 한 장 비교표']],vow:'들려주신 고민, 하나하나 꼼꼼히 살펴볼게요'},
+ {no:'04',t:'중간 연락',st:'AP 후 PC 전까지',say:'모든 통화의 끝은\nPC 일정 재확인',sc:'call',ch:'c05',
+  goal:'진행 상황을 나누고, 결과에 대한 기대감을 높여 PC 일정을 확정합니다.',
+  acts:[['AP 직후 문자','요점 · 1순위 · 준비할 것'],['전화 1 — 확인','빠진 것 · 애매한 답 · 일정 복창'],['전화 2 — 진행 공유','지킬 것 · 보완할 것 방향'],['PC 전날','한 장 요약 검토 · 약속 확인']],vow:'확인할 게 없으면 통화를 만들지 않습니다'},
+ {no:'05',t:'PC 분석 · 결과 설명',st:'짧고 쉽게, 한 장으로',say:'가장 쉽고 간단하게,\n이해할 수 있도록',sc:'pc',ch:'c06',
+  goal:'AP 에서 들은 문제를 다시 꺼내, 보장분석 결과와 고객에게 맞는 해결안을 한 장으로 보여 드립니다.',
+  acts:[['AP · 통화 내용 되짚기','고객이 말한 우선순위부터'],['보장분석 짧게','중복 · 빈 곳 · 지킬 가치'],['한 장으로 전 · 후 비교','지금 상태와 검토안을 나란히'],['비교 끝나기 전 해지 권유 없음','공백 · 환급 손실 · 면책 점검']],vow:'바꾸는 게 불리하면 그대로 두는 안도 말씀드릴게요'},
+ {no:'06',t:'청약',st:'정확하고 안전하게',say:'청약 후의 관리가\n진짜 시작',sc:'sign',ch:'c07',
+  goal:'고객이 이해하고 동의한 내용으로 청약하고, 청약 직후 기록을 바로 고칩니다.',
+  acts:[['모바일 청약 기준 먼저','기기 · 본인인증 · 계약 관계'],['복잡하면 서면 검토','보험사 · 상품별 최신 절차'],['서명 · 설명의무 그대로','생략하는 단계 없음'],['청약 직후 기록 최신화','상태 · 서류 · 다음 연락']],vow:'보험사 심사 결과가 나오면 바로 알려 드릴게요'},
+ {no:'07',t:'고객관리 & 소개',st:'꾸준한 소통이 좋은 인연을 부릅니다',say:'좋은 인연이\n좋은 인연을 만듭니다',sc:'refer',ch:'c08',
+  goal:'가치를 직접 느낀 고객이, 소개받을 분의 뜻을 먼저 물어 연결하도록 돕습니다.',
+  acts:[['AP · PC 뒤 유익했다 할 때','같은 점검을 안내'],['보험금 도움 뒤','대가로 소개를 요구하지 않기'],['명함만 전해 달라고','동의 없이 먼저 연락하지 않기'],['남의 정보는 말하지 않기','소개가 없어도 똑같이 관리']],vow:'원하실 때 직접 연락 주시면 같은 기준으로 도와드릴게요'},
+ {no:'08',t:'월 · 목 관계 유지',st:'주간 메시지와 고객 기록',say:'연락 권한부터\n확인합니다',sc:'week',ch:'c09',
+  goal:'연락 선호를 확인한 고객에게, 동의한 범위 안에서 꾸준히 안부와 소식을 전합니다.',
+  acts:[['월 — 마음 안부','판매 권유는 섞지 않기'],['목 — 경제 · 보험 소식','출처 · 기준일 · (광고) · 수신거부'],['그룹마다 다르게','PC 대기 · 상담만 · 가입 · 휴면'],['하루 마치기 전 5분','결과 알림 · 다음 연락 기록']],vow:'수신거부는 그날 바로 기록에 반영합니다'},
+ {no:'09',t:'보험계약 3대 기본 지키기',st:'빠지면 계약이 취소될 수 있습니다',say:'기본이\n고객을 지킵니다',sc:'three',ch:'c13',kind:'three'},
+ {no:'10',t:'보험 실무 용어 15',st:'고객에게 쉬운 말로',say:'어려운 말은\n쉬운 말로',sc:'words',ch:'c14',kind:'words'}
+];
+var THREE=[['✍️','계약자 자필서명','계약자 본인이 직접 서명(전자서명 포함). 대리서명은 금지 · 당사자 · 법정대리인 절차 확인','#E8F3FF'],
+  ['📄','청약서 부본 전달','계약자가 작성한 청약서 사본을 드림. 전자 교부는 동의와 회사 절차대로','#E6F8EF'],
+  ['📘','약관 전달 · 중요 설명','보장 범위 · 면책 · 지급 제한 · 보험료 · 해약환급금을 이해하시도록','#FFF4E5']];
+var WORDS=[['청약','보험에 들겠다는 뜻을 회사에 내는 절차'],['청약철회','정해진 기간 안에 불이익 없이 되돌리는 권리'],['계약취소','중대한 설명 누락 등으로 계약을 없던 것으로'],['해지','계약자의 뜻으로 중간에 끝내는 것'],['해약환급금','해지할 때 약관에 따라 돌려받는 돈'],
+  ['미납','보험료를 정한 날에 못 낸 상태'],['실효','미납 등이 이어져 효력이 멈춘 상태'],['부활(효력회복)','실효된 계약을 심사 · 절차로 다시 살림'],['고지의무','병력 · 직업 등을 사실대로 알릴 의무'],['배서','계약 내용 일부를 바꿔 반영하는 절차'],
+  ['수납','보험료를 받거나 정상 처리하는 것'],['고객등록','상담 고객 정보를 회사 기준대로 시스템에'],['계약자','보험료를 내고 권리 · 의무를 가지는 사람'],['피보험자','보장의 대상이 되는 사람'],['보험수익자','보험금이 나올 때 받는 사람']];
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function page(p,i){
+  var h='<section class="pg" id="a'+p.no+'"><div class="in">';
+  h+='<div class="top"><div class="no">'+p.no+'</div><h1>'+esc(p.t)+'<small>'+esc(p.st)+'</small></h1><div class="say">'+esc(p.say).replace(/\n/g,'<br>')+'</div></div>';
+  h+='<div class="scene'+(p.kind==='words'?' sm':'')+'">'+SCN[p.sc]().replace('<svg ',p.kind==='words'?'<svg preserveAspectRatio="xMidYMid slice" ':'<svg ')+'</div>';
+  if(p.kind==='three'){
+    h+='<div class="three">'+THREE.map(function(v){return '<div style="background:'+v[3]+'"><span style="font-size:5cqw">'+v[0]+'</span><b>'+esc(v[1])+'</b>'+esc(v[2])+'</div>'}).join('')+'</div>';
+    h+='<div class="warn"><b>지키지 않으면</b> — 셋 중 하나라도 빠지면 계약자가 계약을 취소할 수 있고, 회사는 낸 보험료를 돌려드려야 합니다. 취소할 수 있는 기간과 이자는 <b>그 상품 약관과 회사 기준</b>으로 확인합니다. 계약 취소는 청약 철회 · 해지와 다릅니다.</div>';
+    h+='<div class="vow">대리서명 없이, 부본과 약관은 꼭 손에 쥐여 드립니다</div>';
+  }else if(p.kind==='words'){
+    h+='<table class="tbl">'+WORDS.map(function(w,k){return '<tr><td><em>'+(k+1)+'</em>'+esc(w[0])+'</td><td>'+esc(w[1])+'</td></tr>'}).join('')+'</table>';
+  }else{
+    h+='<div class="goal"><b>핵심 목표</b><span>'+esc(p.goal)+'</span></div>';
+    h+='<div class="acts">'+p.acts.map(function(a,k){return '<div class="act"><i>'+(k+1)+'</i><div><b>'+esc(a[0])+'</b><span>'+esc(a[1])+'</span></div></div>'}).join('')+'</div>';
+    h+='<div class="vow">'+esc(p.vow)+'</div>';
+  }
+  h+='<div class="foot"><span>APEX YUN PRO · DB 영업 행동 가이드북 · 삽화 '+(i+1)+' / '+DG_ART.length+'</span><a href="db-guide.html#'+p.ch+'">📖 가이드북 그 장 →</a></div>';
+  return h+'</div></section>';
+}
+document.getElementById('pages').innerHTML=DG_ART.map(page).join('');
+</script>
+</body>
+</html>

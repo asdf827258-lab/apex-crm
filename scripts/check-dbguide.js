@@ -8,7 +8,10 @@
      [4] 남의 것을 옮기지 않음 — 남의 사업단 이름 · 전화번호 · 그림 파일(<img>) · 원본 사례 보험료 · QR 없음 (9번 · 1번 · 3번)
      [5] 지키는 말 — 광고 문자에 (광고) 와 수신거부 · 해지 권유 전 점검 · 대리서명 금지 · 「심사 결과에 따릅니다」 ·
          「3개월」 같은 기간 숫자는 약관 · 회사 기준으로 넘김(2번)
-     [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽                           */
+     [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽
+     [7] 🖼 삽화 요약판 (판 X905 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
+         가이드북에서 열림 · 열한 장 · 장마다 「가이드북 그 장」 이 실제 장 · 그림은 직접 그린 SVG(그림 파일 없음) ·
+         남의 이름 · 번호 없음 · 기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장씩                   */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -79,6 +82,28 @@ is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon/i.test(PG), '서버를 부르지
 is(!/localStorage|sessionStorage|indexedDB/.test(PG), '저장 없음 — 복사만');
 is(!/tnum/.test(PG), '숫자 폭 맞춤 글꼴(tnum) 없음 (4-1번)');
 is(/@page\{size:A4/.test(PG) && /\.ch\{break-before:page\}/.test(PG), 'A4 · 장마다 새 쪽');
+
+console.log('\n[7] 🖼 삽화 요약판 (판 X905)');
+const AR = rd('app/db-guide-art.html');
+const ARB = AR.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+is(!!AR, 'app/db-guide-art.html 이 있다');
+is(/<a class="btn" href="db-guide-art\.html"/.test(BODY), '가이드북 위 띠 「🖼 삽화판」 에서 열림');
+const pages = (ARB.match(/\{no:'\d\d',t:'/g) || []).length;
+is(pages === 11, '장 열한 개 (' + pages + ')');
+const chs = (ARB.match(/,ch:'(c\d\d)'/g) || []).map(x => x.match(/c\d\d/)[0]);
+const badCh = chs.filter(c => !new RegExp('<section class="ch[^"]*" id="' + c + '"').test(BODY));
+is(chs.length === pages && !badCh.length, '장마다 「📖 가이드북 그 장」 이 실제 장' + (badCh.length ? ' — 없음: ' + badCh.join(', ') : ''));
+const scs = (ARB.match(/,sc:'([a-z]+)'/g) || []).map(x => x.match(/'([a-z]+)'/)[1]);
+const noSc = scs.filter(n => !new RegExp('\\b' + n + ':function\\(').test(ARB));
+is(scs.length === pages && !noSc.length, '장마다 그림이 있다 — 직접 그리는 SVG' + (noSc.length ? ' — 없음: ' + noSc.join(', ') : ''));
+is(!/<img\b/i.test(ARB) && !/\.(png|jpe?g|webp|gif)\b/i.test(ARB), '그림 파일을 안 씀');
+is(!/이룸|IRUM/i.test(ARB) && !/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(ARB), '원본 사업단 이름 · 전화번호 없음');
+const artText = (ARB.match(/var DG_ART=[\s\S]*?\n\];/) || [''])[0] + (ARB.match(/var THREE=[\s\S]*?\];/) || [''])[0] + (ARB.match(/var WORDS=[\s\S]*?\];/) || [''])[0];
+is(artText.length > 2000 && !/\d+\s*(개월|일 이내|일 안|만\s*원|원\b|%|년 이내)/.test(artText), '장 글에 기간 · 금액 숫자 없음 (1 · 2번)');
+is(/\(광고\)/.test(artText) && /수신거부/.test(artText) && /대리서명은 금지/.test(artText) && /심사 결과/.test(artText), '(광고) · 수신거부 · 대리서명 금지 · 심사 결과');
+is(/약관과 회사 기준/.test(ARB) && !/3\s*개월/.test(ARB), '취소 기간은 약관 · 회사 기준으로 (숫자 안 박음)');
+is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(AR) && !/tnum/.test(AR), '서버 0 · 저장 0 · tnum 없음');
+is(/@page\{size:A4/.test(AR) && /break-after:page/.test(AR), 'A4 · 한 장씩');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
