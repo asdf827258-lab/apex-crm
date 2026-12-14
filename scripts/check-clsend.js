@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -38,6 +38,10 @@ if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) i
 if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
+if (RV === 20) JS = JS.replace("      if (seen[key]) continue;\n", "");
+if (RV === 21) JS = JS.replace("      if (x.ok) continue;\n", "");
+if (RV === 22) JS = JS.replace("pend: '', ask: [] };", "pend: '', ask: ['진단서', '진료비 영수증'] };");
+if (RV === 23) JS = JS.replace("hi: '고객님, 보험금 청구를 도와드릴게요.'", "hi: (cur() ? cur().name : '고객') + '님, 보험금 청구를 도와드릴게요.'");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
 const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
@@ -193,6 +197,42 @@ const SUPP = (IDX.match(/function clmSupp\(id\)\{[\s\S]*?\n\}/) || [''])[0];
 is(/clsOpenFor\('보완 서류 제출'/.test(SUPP) && !/diagnosis|kcd_code|treatment|surgery/.test(SUPP), '  표지에는 치료받은 날만 — 진단명 · 코드 · 치료를 보험사로 나가는 종이에 저절로 옮기지 않는다 (3번)');
 is(/r\.status==='supplement'&&typeof clsOpenFor==='function'/.test(IDX), '  단추는 「보완 필요」 줄에만 선다');
 is(/S\.memo = S\.pend \|\| ''; S\.pend = '';/.test(JSC), '  보내기 화면은 그 한 줄을 받아 한 번만 쓴다 (다음 고객에게 안 남는다)');
+
+console.log('\n⑤-6 📮 청구 챙김 알림 (판 X910)');
+let HV = R('app/home-v2.js');
+if (RV === 19) HV = HV.replace("var cd = T(function () { return g.CLS_DUE ? g.CLS_DUE.n() : 0; }, 0);", "var cd = T(function () { return JSON.parse(g.localStorage.getItem('apex_cls_log_v1') || '[]').length; }, 0);");
+is(/g\.CLS_DUE \? g\.CLS_DUE\.n\(\)/.test(HV) && /g\.CLS_DUE \? g\.CLS_DUE\.html\(\)/.test(HV) && !/apex_cls_log_v1/.test(HV), '  홈 카드의 수와 시트의 줄이 같은 자(CLS_DUE)를 부른다 — 홈이 보낸 기록을 따로 세지 않는다 (5번)');
+const DU = (JSC.match(/function dueList\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(!/fetch|call\(|osClient/.test(DU + (JSC.match(/function dueHtml\(\) \{[\s\S]*?\n  \}\n/) || [''])[0]), '  서버를 안 부른다 — 보낸 기록 한 곳만 읽는다 (7번)');
+is(/이 앱이 정한 알림 날짜/.test(JSC) && /보험사 처리 기한이 아닙니다/.test(JSC), '  며칠은 「이 앱이 정한 알림 날짜 — 보험사 처리 기한이 아님」 이라고 밝힌다 (1번 · 2번)');
+is((JSC.match(/\bDUE_DAYS = \d+/g) || []).length === 1, '  알림 날짜는 한 곳(DUE_DAYS)에만');
+/* 실제로 돌려 봅니다 — 가짜 기록 넷 */
+(function () {
+  const vm = require('vm'), store = {};
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } } };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); return; }
+  const D = n => new Date(Date.now() - n * 864e5).toISOString();
+  store.apex_cls_log_v1 = JSON.stringify([
+    { at: D(9), cid: 'a', co: '라이나생명', ch: 'fax' },
+    { at: D(9), cid: 'a', co: 'DB생명', ch: 'fax' }, { at: D(2), cid: 'a', co: 'DB생명', ch: 'email' },
+    { at: D(9), cid: 'b', co: 'AIA생명', ch: 'fax', ok: D(1) },
+    { at: D(9), cid: 'c', co: 'AIA생명', ch: 'fax', later: new Date(Date.now() + 864e5).toISOString() },
+    { at: D(9), co: 'AIA생명', ch: 'fax' }]);
+  const L = ctx.CLS_DUE.list().map(x => x.cid + ':' + x.co);
+  is(L.length === 1 && L[0] === 'a:라이나생명', '  ★ 셈이 맞다 — 오래된 것만 · 같은 회사로 다시 보냈으면 마지막 것 · 확인함 · 미룸 · 고객 없는 줄은 빼고 → ' + JSON.stringify(L));
+})();
+
+console.log('\n⑤-7 📋 고객에게 서류 부탁하기 (판 X911)');
+const AL = (JSC.match(/function askLines\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const AC = (JSC.match(/function askCanvas\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/ask: \[\] \}/.test(JSC) && /S\.ask = \[\];/.test(JSC), '  앱이 서류를 미리 고르지 않는다 — 빈 채로 시작 · 다른 고객으로 가면 비운다 (1번)');
+is(!/curName|cur\(\)|\.name\b(?!\))/.test(AL.replace(/OS\.profile\.name/g, '')) && /고객님/.test(AL), '  그림 · 글에 고객 이름을 안 넣는다 — 「고객님」 (밖으로 나가는 것 · 3번)');
+is(/달라질 수 있어요/.test(AC) && /심사 결과에 따릅니다/.test(AC) && /달라질 수 있어요/.test(AL), '  그림과 글 둘 다 「회사 · 청구마다 다를 수 있음」 · 「지급은 심사 결과」 를 적는다 (1번 · 2번)');
+is(!/fetch|call\(|lsSet/.test(AL + AC + (JSC.match(/function askImg\(\) \{[\s\S]*?\n  \}\n/) || [''])[0]), '  서버 0 · 저장 0');
+is((JSC.match(/var DOC_WHERE = \[/g) || []).length === 1, '  서류가 어디서 나오나는 표 하나(DOC_WHERE)');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
