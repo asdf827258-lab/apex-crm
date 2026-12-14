@@ -317,7 +317,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(blk.length > 1000 && (blk.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|localStorage/.test(blk.replace(/\/\*[\s\S]*?\*\//g, '')), '새 표·새 저장 길 0 — CRM 의 cmSave 하나만');
   }
 
-  head('⑥++++++++++ 🗓 이번 주 보낼 한 장 3개 (판 X889)');
+  head('⑥++++++++++ 🗓 이번 주 보낼 한 장 3개 (판 X892)');
   {
     const I = win._inw;
     const NJ = fs.readFileSync(path.join(ROOT, 'app/insight/news.js'), 'utf8');

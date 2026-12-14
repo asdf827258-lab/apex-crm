@@ -23,7 +23,7 @@ function build() {
   const H = fs.readFileSync(INS, 'utf8');
   const a = H.indexOf('<script id="seed"'), s = H.indexOf('>', a) + 1, e = H.indexOf('</script>', s);
   const D = JSON.parse(H.slice(s, e)), M = D.meta || {}, CUR = M.month_key || '';
-  /* 판 X889 — 이번 달 약관 판이 바뀐 상품(상품전략기 📅 와 같은 묶음) → 「이번 주 보낼 한 장 3개」 의 한 자리 */
+  /* 판 X892 — 이번 달 약관 판이 바뀐 상품(상품전략기 📅 와 같은 묶음) → 「이번 주 보낼 한 장 3개」 의 한 자리 */
   const VER = new Set([].concat(...(((D.editorial || {}).terms_changes) || []).map(g => g.ids || [])));
   const L = (D.products || []).filter(p => p.customer && p.customer.c_title).map(p => {
     const c = p.customer, k = CAT[p.category] ? p.category : 'etc', isNew = !p.month || p.month >= CUR;
