@@ -283,13 +283,20 @@
       '#hv2Sheet .c6e-r button{width:44px;height:44px;border-radius:12px;font-size:22px;font-weight:800;background:#F2F4F6;color:#6B7684}#hv2Sheet .c6e-r button.p{background:#EAF1FF;color:#1A56DB}#hv2Sheet .c6e-r b{width:28px;text-align:center;font-size:18px}',
       '#hv2Sheet .c6e-r.on b{color:#6B3FD4}#hv2Sheet .c6e-t{margin:10px 0;background:#191F28;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;display:flex;justify-content:space-between}#hv2Sheet .c6e-t b{color:#B39DFF}',
       '.hv2 .cms-more{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;background:#fff;color:var(--blue);font-size:14px;font-weight:700}',
-      '#hv2Sheet .c6s{background:#fff;border-radius:16px;padding:14px 16px}',
-      '#hv2Sheet .c6s-h{display:flex;justify-content:space-between;align-items:baseline}#hv2Sheet .c6s-h b{font-size:16px}#hv2Sheet .c6s-h span{font-size:16px;font-weight:800;color:var(--blue)}#hv2Sheet .c6s-h span.ok{color:var(--green)}',
-      '#hv2Sheet .c6s-bar{height:8px;border-radius:4px;background:#E5E8EB;margin:8px 0 12px;overflow:hidden}#hv2Sheet .c6s-bar i{display:block;height:100%;background:var(--blue);border-radius:4px}',
-      '#hv2Sheet .c6s-g div{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid #F2F4F6}#hv2Sheet .c6s-g b{font-size:15px}',
-      '#hv2Sheet .c6s-r{margin-top:12px;background:#EAF2FF;border-radius:12px;padding:10px 12px}#hv2Sheet .c6s-r small{display:block;font-size:15px;font-weight:700;color:var(--blue);margin-bottom:4px}',
-      '#hv2Sheet .c6s-r div{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:4px 0}#hv2Sheet .c6s-r div b{color:var(--blue)}',
-      '#hv2Sheet .c6s-ok{margin-top:12px;font-size:15px;font-weight:700;color:var(--green)}#hv2Sheet .c6s-f{margin-top:10px;font-size:15px;color:var(--sub2);line-height:1.5}',
+      '#hv2Sheet .c6s,.hv2.c6pg .c6s{background:#fff;border-radius:16px;padding:14px 16px}',
+      /* 🏆 판 X884 — 메뉴의 600클럽 화면(c6PageHtml) · 칸은 홈 것 그대로, 둘레만 */
+      '.hv2.c6pg{background:var(--bg);border-radius:20px;padding:14px 12px 20px;margin:8px auto 24px}.hv2 .c6pg-hd h2{font-size:22px;font-weight:800;margin:2px 2px 4px}.hv2 .c6pg-sub{font-size:14px;color:var(--sub);margin:0 2px 12px}',
+      '.hv2 .c6pg-q{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hv2 .c6pg-q span{background:var(--blue-l);color:var(--blue);border-radius:999px;padding:6px 14px;font-size:15px}.hv2 .c6pg-q b{font-weight:800}',
+      '.hv2 .c6pg-btn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.hv2 .c6pg-btn .btn{font-size:15px;height:48px}.hv2 .c6pg-btn.one{grid-template-columns:1fr}.hv2 .c6pg-sec{margin-top:16px}.hv2 .c6pg-sec h3{font-size:16px;font-weight:800;margin:0 2px 8px}',
+      '.hv2.c6pg .c6r-q i,.hv2.c6pg .c6r-st i,.hv2.c6pg .c6r-i.done .c6r-n b{color:var(--sub2)}.hv2.c6pg .c6p-s,.hv2.c6pg .c6m-s em{color:var(--t-neg)}.hv2.c6pg .c6r-x{background:var(--blue-l);color:var(--blue)}',   /* 크게 보는 화면은 흐린 글씨도 대비 4.5 위로(check-read) — 홈에서는 접혀 있던 칸 */
+      '.hv2.c6pg .c6p-g button i,.hv2.c6pg .c6m-g span,.hv2.c6pg .c6m-g small,.hv2.c6pg .c6m-n,.hv2.c6pg .c6r-q i,.hv2.c6pg .c6r-n small,.hv2.c6pg .c6r-st i,.hv2.c6pg .c6x-l{font-size:13px}',   /* 크게 보는 화면 — 홈에서 접혀 있던 12px 대 글자를 13px 로 */
+      '.hv2.c6pg .c6r{margin:0}.hv2.c6pg .c6p{margin-top:0}.hv2.c6pg .c6m{background:#fff;border-radius:14px;padding:12px 14px;margin:0;border-top:0}.hv2 .c6pg-wait{background:#fff;border-radius:14px;padding:16px;font-size:15px;color:var(--sub);margin-bottom:10px}.hv2 .c6pg-home{margin-top:16px;width:100%}',
+      '#hv2Sheet .c6s-h,.hv2.c6pg .c6s-h{display:flex;justify-content:space-between;align-items:baseline}#hv2Sheet .c6s-h b,.hv2.c6pg .c6s-h b{font-size:16px}#hv2Sheet .c6s-h span,.hv2.c6pg .c6s-h span{font-size:16px;font-weight:800;color:var(--blue)}#hv2Sheet .c6s-h span.ok,.hv2.c6pg .c6s-h span.ok{color:var(--green)}',
+      '#hv2Sheet .c6s-bar,.hv2.c6pg .c6s-bar{height:8px;border-radius:4px;background:#E5E8EB;margin:8px 0 12px;overflow:hidden}#hv2Sheet .c6s-bar i,.hv2.c6pg .c6s-bar i{display:block;height:100%;background:var(--blue);border-radius:4px}',
+      '#hv2Sheet .c6s-g div,.hv2.c6pg .c6s-g div{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid #F2F4F6}#hv2Sheet .c6s-g b,.hv2.c6pg .c6s-g b{font-size:15px}',
+      '#hv2Sheet .c6s-r,.hv2.c6pg .c6s-r{margin-top:12px;background:#EAF2FF;border-radius:12px;padding:10px 12px}#hv2Sheet .c6s-r small,.hv2.c6pg .c6s-r small{display:block;font-size:15px;font-weight:700;color:var(--blue);margin-bottom:4px}',
+      '#hv2Sheet .c6s-r div,.hv2.c6pg .c6s-r div{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:4px 0}#hv2Sheet .c6s-r div b,.hv2.c6pg .c6s-r div b{color:var(--blue)}',
+      '#hv2Sheet .c6s-ok,.hv2.c6pg .c6s-ok{margin-top:12px;font-size:15px;font-weight:700;color:var(--green)}#hv2Sheet .c6s-f,.hv2.c6pg .c6s-f{margin-top:10px;font-size:15px;color:var(--sub2);line-height:1.5}',
       '.hv2 .mis-now .qhd{margin-top:14px}',
       '.hv2 .hv2-b:empty{display:none}',
       '.hv2 .steps5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#fff;border-radius:18px;padding:8px 6px;margin-top:8px}',
@@ -1045,6 +1052,56 @@
       '<div class="c6m-f">' + (M.p >= M.goal ? '더 하면 다음 단계가 빨라져요' : '이대로면 월말 약 <b>' + M.proj + 'P</b>' + (M.left > 0 ? ' · 남은 ' + M.left + '일 하루 <b>' + M.per + 'P</b>씩이면 ' + M.goal + 'P' : '')) + '</div>' +
       '<small class="c6m-n">총점만 — 기록은 저절로 · 권유 [했어요] · 권유 밖 ＋ − (초회 · 동행 · 소개 · 면담 · 채용)는 이 기기에 담아 같이 셉니다</small></div>';
   }
+  /* 🏆 판 X884 — 사장님 말씀 (2026-12-14) 「고객관리 [600 클럽] 이 조금 더 잘 보일수 있도록 메뉴를 짜주고, 만들어줘」.
+     홈에서는 「오늘의 미션」 안에 <b>접힌 한 줄</b>(사장님 2026-12-07 「접어 둬」)이라 메뉴에서 바로 갈 길이 없었습니다.
+     ★ <b>새로 세는 자가 없습니다</b> — 홈이 쓰는 그 넷(c6Html · c6RecHtml · c6PoolHtml · c6MonHtml)을 그대로 한 화면에 세웁니다 (5번).
+       그래서 이 화면의 점수 · 권유 · 걸 분 · 이번 달은 홈과 <b>언제나 같은 수</b>입니다(data-ask 오늘600 · 걸분600 · 이번달600).
+     ★ [했어요] · ＋ − 를 누르면 paint() 가 이 화면도 같이 다시 그립니다(c6PgPaint). 서버는 안 부릅니다 —
+       명단을 아직 안 읽었으면 그때 <b>한 번</b>만(홈의 「↻ 오늘 건수 읽기」 와 같은 길 · 7번). */
+  var C6_PG_ASK = false;
+  function c6PageHtml() {
+    css();
+    var loaded = T(function () { return g.AR.loaded; }, false);
+    if (!loaded && !C6_PG_ASK) {
+      C6_PG_ASK = true;
+      T(function () { if (g.AR.busy !== 'load' && typeof g.arLoad === 'function') g.arLoad(); return 0; }, 0);
+    }
+    C6_MEMO = null; C6_PAINT = true;
+    var D = null, PL = null, rec = '', pool = '', mon = '';
+    try {
+      D = T(function () { return c6Data(); }, null);
+      PL = D ? T(function () { return c6Pool(); }, null) : null;
+      rec = D ? T(function () { return c6RecHtml(); }, '') : '';
+      pool = T(function () { return c6PoolHtml(PL); }, '');
+      mon = D ? part(c6MonHtml) : '';
+    } finally { C6_PAINT = false; C6_MEMO = null; }
+    var n = PL ? PL.rows.length : 0;
+    var h = '<div class="c6pg-hd"><h2>🏆 고객관리 [600클럽]</h2>' +
+      '<div class="c6pg-sub">오늘 점수 · 오늘 권유 · 오늘 걸 분 · 이번 달을 한 화면에 — 홈 「오늘의 미션」 과 <b>같은 셈</b>이에요</div></div>';
+    if (!D) {
+      return h + '<div class="c6pg-wait">' + (loaded ? '600클럽 점수를 셀 기록이 아직 없어요 — 배정 고객 · 통화 기록이 생기면 여기에 섭니다. 아무 숫자도 만들지 않습니다.'
+        : '팀 명단 · 통화 기록을 읽는 중이에요 — 다 읽으면 저절로 섭니다') + '</div>' +
+        '<button type="button" class="btn g" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
+    }
+    h += '<div class="c6pg-q"><span data-ask="오늘600">오늘 <b>' + D.p + ' / ' + D.goal + 'P</b></span>' +
+      (PL ? '<span data-ask="걸분600">걸 분 <b>' + n + '명</b></span>' : '') + '</div>';
+    h += T(function () { return c6Html(D); }, '');
+    /* 「＋ 권유 밖에서 한 것」 은 아래 오늘 권유 칸 맨 끝에도 섭니다 — 그 칸이 없을 때만 여기 (같은 단추 두 개 안 세움) */
+    h += '<div class="c6pg-btn' + (rec ? ' one' : '') + '"><button type="button" class="btn p" onclick="HOME_V2.mis(0)">📋 오늘 걸 분 ' + n + '명 한 줄씩 걸기</button>' +
+      (rec ? '' : '<button type="button" class="btn g" onclick="HOME_V2.c6Ex()">＋ 권유 밖에서 한 것</button>') + '</div>';
+    if (rec) h += '<div class="c6pg-sec"><h3>🎯 오늘 권유</h3>' + rec + '</div>';
+    if (pool) h += '<div class="c6pg-sec"><h3>👥 포지션별 오늘 걸 분</h3>' + pool + '</div>';
+    if (mon) h += '<div class="c6pg-sec"><h3>📅 이번 달</h3>' + mon + '</div>';
+    h += '<button type="button" class="btn g c6pg-home" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
+    return h;
+  }
+  /* index.html 은 이 둘을 window 에서 부릅니다(go('c600') · 명단을 다 읽은 arPaintTail) — HOME_V2 를 부르는 자리를 늘리지 않게 */
+  g.c6PageHtml = function () { return c6PageHtml(); };
+  g.c6PgPaint = function () { c6PgPaint(); };
+  function c6PgPaint() {
+    var box = el('c6pg'); if (!box) return;
+    try { box.innerHTML = c6PageHtml(); } catch (e) { box.innerHTML = '<div class="c6pg-wait">600클럽을 그리다 멈췄어요 — 오늘 화면에서 다시 열어 주세요</div>'; }
+  }
   function misSay(m) {
     var P = [], t = '';
     var pp = function (x) { return { nm: nameOf(x) + '님', s: strip(x.s || ''), go: nmGo(x) }; };
@@ -1622,7 +1679,8 @@
         '<span class="mis-t"><b>고객관리 [600클럽]</b><small class="c6f-s">' + E(st.done ? '오늘 고객관리 끝 👏 · ' + D.p + ' / ' + D.goal + 'P' : sub) + '</small>' +
         (gq.length ? '<small class="mis-gp">' + E(misGapTxt(gq)) + '</small>' : '') + '</span>' +
         (n ? '<span class="mis-n">' + n + '분</span>' : '') + '<span class="c6f-ar">' + (C6_OPEN ? '⌃' : '⌄') + '</span></button>' +
-        (C6_OPEN ? T(function () { return c6RecHtml(); }, '') + T(function () { return c6PoolHtml(MIS_PL); }, '') + part(c6MonHtml) : '') +
+        (C6_OPEN ? T(function () { return c6RecHtml(); }, '') + T(function () { return c6PoolHtml(MIS_PL); }, '') + part(c6MonHtml) +
+          '<button type="button" class="cms-more c6f-pg" onclick="go(\'c600\')">🏆 600클럽 한 화면으로 크게 보기 ›</button>' : '') +   /* 판 X884 — 메뉴의 그 화면 */
         (on ? '<div class="mis-now">' + railHtml(L) + '<button type="button" class="cms-more" onclick="HOME_V2.mis(0)">📋 ' + (MIS_PL && MIS_PL.ext ? '오늘 차례 ' : '오늘 걸 분 ') + n + '명 한 줄씩 · 🏆 600클럽 활동량 ›</button></div>' : '') +
         '</div>';
     }
@@ -2844,7 +2902,7 @@
     talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
     study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
     grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_hub', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
-    cust: ['clients', 'crm', 'rjnews', 'home', 'ckboard', 'myperf', 'mytodo', 'mycal'],
+    cust: ['clients', 'c600', 'cust_hub', 'crm', 'rjnews', 'home', 'day_hub', 'ckboard', 'myperf', 'mytodo', 'mycal'],
     find: ['ref_find'],   /* 판 X854 — 질병코드 · 수술명 · 심평원 · 보험사 전산 넷이 한 칸 */
     money: ['biz_diag', 'biz_fund', 'biz_tax', 'biz_ins', 'biz_retire', 'biz_staff', 'inv_stock', 'inv_fund', 'inv_perf', 'inv_econ'],
     team: ['airep', 'org_hub', 'org', 'banner3w', 'attend', 'audit', 'teamhub', 'daily', 'report', 'branch_coach', 'hq', 'emcenter', 'educal'],
@@ -4137,6 +4195,7 @@
     c6Sv(td, o); paint(); sheet(c6ExHtml());
   }
   function paint() {
+    T(function () { c6PgPaint(); return 0; }, 0);   /* 🏆 판 X884 — 메뉴의 600클럽 화면이 열려 있으면 같이 */
     var box = el('hv2'); if (!box) return;
     /* 🔎 판 X597 — 큰 글씨는 <b>그릴 때마다</b> 몸에 얹습니다. 한 번만 얹으면
        화면을 떠났다 오거나 다시 그릴 때 조용히 풀립니다 (6번). */
@@ -4378,7 +4437,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */

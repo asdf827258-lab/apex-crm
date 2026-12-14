@@ -266,7 +266,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/지금 괜찮아요/.test(I.replyOf({ kind: 'care' }).steps[1][1]) && /결정은 천천히/.test(I.replyOf({ kind: 'care' }).obj[1][1]), '다정하게 — 「지금 괜찮아요」 한 마디 · 결정은 천천히');
   }
 
-  head('⑥+++++++++ 📌 누구에게 보냈어요? → 3일 뒤 「한 번 더」 (판 X883)');
+  head('⑥+++++++++ 📌 누구에게 보냈어요? → 3일 뒤 「한 번 더」 (판 X886)');
   {
     const I = win._inw;
     const META = { c1: { touch: [{ at: '2026-12-01', how: '전화', note: '첫 통화' }], nx: [{ k: 'a1', what: '보장분석 설명', due: '2026-12-20', at: '2026-12-01' }] } };
