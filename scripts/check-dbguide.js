@@ -1,0 +1,84 @@
+/* 🧭 DB 영업 행동 가이드북 — 판 X903 (app/db-guide.html)
+   사장님 말씀 2026-12-14 「(DB영업 세일즈 행동 가이드북 v2 PDF) 이거 내 버전으로 전체 제작해줘」
+
+   ── 보는 것 (브라우저 안 띄움) ──
+     [1] 앱에 달림 — 메뉴 표 · 언제 쓰는가(고객 만나기) · 옷 · 길 · 틀(iframe db-guide.html) · 배울 때 칩 · 신입 교과서 자료
+     [2] 원본 뼈대가 다 섬 — 7단계 · 01~12장 · 부록 둘(3대 기본 · 용어 15)이 차례와 몸에 모두
+     [3] 「📱 APEX 에서」 단추가 가리키는 화면이 메뉴 표(TABS)에 실제로 있다 · 파일 고리는 실제 파일
+     [4] 남의 것을 옮기지 않음 — 남의 사업단 이름 · 전화번호 · 그림 파일(<img>) · 원본 사례 보험료 · QR 없음 (9번 · 1번 · 3번)
+     [5] 지키는 말 — 광고 문자에 (광고) 와 수신거부 · 해지 권유 전 점검 · 대리서명 금지 · 「심사 결과에 따릅니다」 ·
+         「3개월」 같은 기간 숫자는 약관 · 회사 기준으로 넘김(2번)
+     [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽                           */
+const fs = require('fs'), path = require('path');
+const ROOT = process.cwd();
+let bad = 0;
+const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
+const rd = p => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch (e) { return ''; } };
+const PG = rd('app/db-guide.html'), IX = rd('app/index.html'), SD = rd('app/sinip-data.js');
+/* 몸 — 머리 쪽지(<!-- … -->)와 <style> 은 빼고 잽니다. 쪽지는 「무엇을 안 옮겼는지」 를 적느라 그 낱말을 씁니다. */
+const BODY = PG.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+const TEXT = BODY.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+
+console.log('🧭 DB 영업 행동 가이드북 (판 X903)');
+console.log('\n[1] 앱에 달림');
+is(!!PG, 'app/db-guide.html 이 있다');
+is(/\{id:'db_guide',tk:'고객',icon:'🧭',title:'DB 영업 행동 가이드북'/.test(IX), '메뉴 표(TABS)에 「🧭 DB 영업 행동 가이드북」');
+is(/db_guide:'meet'/.test(IX) && /db_guide:1[,}]/.test(IX), '언제 쓰는가 = 고객 만나기 · 옷(T_SKIN)');
+is(/else if\(tab==='db_guide'\)dyn\.innerHTML=renderDbGuidePage\(\);/.test(IX) && /function renderDbGuidePage\(\)/.test(IX) &&
+   /<iframe src="db-guide\.html"/.test(IX), '길 · 틀 — db-guide.html 을 띄움(화법 한 권과 같은 틀)');
+is(/\['db_guide','🧭','DB 영업 행동 가이드북'\]/.test(IX), '「배울 때」 칩에 섬');
+is(/u:'db-guide\.html#c00'/.test(SD), '신입 4주 교과서 1주 자료에 섬');
+
+console.log('\n[2] 원본 뼈대가 다 섬');
+const CH = [['c00', '7단계'], ['c01', 'TA 직후'], ['c02', 'AP까지 연락'], ['c03', 'AP 첫 만남'], ['c04', '준비물·질문지'],
+  ['c05', 'PC까지 중간관리'], ['c06', 'PC 한 장'], ['c07', '청약·이후'], ['c08', '소개'], ['c09', '월·목 관리'],
+  ['c10', '고객 기록'], ['c11', '현장 문구'], ['c12', '준법'], ['c13', '3대 기본'], ['c14', '용어 15']];
+const miss = CH.filter(([id]) => !new RegExp('<section class="ch[^"]*" id="' + id + '"').test(BODY));
+is(!miss.length, '장 열다섯이 몸에 섬' + (miss.length ? ' — 빠짐: ' + miss.map(c => c[0] + ' ' + c[1]).join(', ') : ''));
+const tocMiss = CH.filter(([id]) => id !== 'c14' && !BODY.includes('href="#' + id + '"'));
+is(!tocMiss.length, '차례가 장마다 그 자리로 감' + (tocMiss.length ? ' — 빠짐: ' + tocMiss.map(c => c[0]).join(', ') : ''));
+const steps = ['P', 'TA', 'AP', 'FF', 'PT', 'C', 'R'];
+is(steps.every(s => new RegExp('>' + s + '</text>').test(BODY)), '7단계 그림에 P · TA · AP · FF · PT · C · R');
+const terms = ['청약', '청약철회', '계약취소', '해지', '해약환급금', '미납', '실효', '부활(효력회복)', '고지의무', '배서', '수납', '고객등록', '계약자', '피보험자', '보험수익자'];
+const c14 = (BODY.split('id="c14"')[1] || '');
+const tMiss = terms.filter(t => !c14.includes('<td>' + t + '</td>'));
+is(!tMiss.length, '용어 15개가 다 섬' + (tMiss.length ? ' — 빠짐: ' + tMiss.join(', ') : ''));
+const msgs = (BODY.match(/class="msg[^"]*" data-copy/g) || []).length;
+is(msgs >= 15, '📋 복사 문구 ' + msgs + '개 (15개 이상)');
+
+console.log('\n[3] 「📱 APEX 에서」 가 가리키는 곳이 실제로 있다');
+const ids = [...new Set((BODY.match(/goApp\('([a-z_0-9]+)'\)/g) || []).map(s => s.match(/'([^']+)'/)[1]))];
+const noTab = ids.filter(id => !new RegExp("\\{id:'" + id + "',").test(IX));
+is(ids.length >= 15 && !noTab.length, '앱 화면 ' + ids.length + '곳이 다 메뉴 표에 있음' + (noTab.length ? ' — 없음: ' + noTab.join(', ') : ''));
+const files = [...new Set((BODY.match(/href="([a-z0-9\-]+\.html)[^"]*"/g) || []).map(s => s.match(/href="([^"#]+)/)[1]))];
+const noFile = files.filter(f => !fs.existsSync(path.join(ROOT, 'app', f)));
+is(!noFile.length, '파일 고리 ' + files.length + '개가 실제 파일' + (noFile.length ? ' — 없음: ' + noFile.join(', ') : ''));
+const ext = (BODY.match(/<a [^>]*href="(https?:[^"]+)"/g) || []).map(s => s.match(/href="([^"]+)"/)[1]);
+is(ext.every(u => /^https:\/\/www\.law\.go\.kr\//.test(u)), '바깥 고리는 국가법령정보센터 조문만 (' + ext.length + '개)');
+
+console.log('\n[4] 남의 것을 옮기지 않음');
+is(!/이룸|A\+에셋 이룸|IRUM/i.test(BODY), '원본 사업단 이름(이룸 · IRUM)이 몸에 없음');
+is(!/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(TEXT), '휴대폰 번호가 없음 — 연락처는 ○ 칸');
+is(!/<img\b/i.test(BODY) && !/url\(\s*['"]?(?!#)[^)]*\.(png|jpe?g|webp|gif)/i.test(PG), '그림 파일을 안 씀 — 그림은 이 파일 안 SVG');
+is((BODY.match(/<svg\b/g) || []).length >= 12, '직접 그린 SVG 그림 ' + (BODY.match(/<svg\b/g) || []).length + '장 (12장 이상)');
+is(!/537,?900|340,?623|3,?392/.test(BODY), '원본 사례 보험료(537,900 · 340,623 · 3,392) 없음');
+is(!/QR|qr-mini|바로가기 QR/.test(BODY), 'QR · 쇼핑 고리 없음');
+
+console.log('\n[5] 지키는 말');
+const c09 = (BODY.split('id="c09"')[1] || '').split('id="c10"')[0];
+is(/\(광고\)/.test(c09) && /수신거부/.test(c09.replace(/<[^>]+>/g, '')), '목요일 광고 문자에 (광고) 표시 · 수신거부');
+is(/비교가 끝나기 전에 해지 · 전환을 권하지 않습니다/.test(BODY), 'PC — 비교 끝나기 전 해지 · 전환 권유 안 함');
+is(/대리서명은 금지/.test(BODY), '부록 — 대리서명 금지');
+is(/심사 결과에 따릅니다/.test(BODY) && /보험사 심사 결과에 따라/.test(BODY), '「심사 결과에 따릅니다」 (2번)');
+const c13 = (BODY.split('id="c13"')[1] || '').split('id="c14"')[0].replace(/<[^>]+>/g, '');
+is(!/\d+\s*개월/.test(c13) && /약관과 회사 기준/.test(c13), '취소 기간은 숫자로 못 박지 않고 약관 · 회사 기준으로 넘김');
+is(/상위 3곳」 · 「최적」/.test(BODY.replace(/<[^>]+>/g, '')) && /선정 근거를 보여 드릴 수 있을 때만/.test(BODY), '「상위 3곳 · 최적」 은 근거 있을 때만');
+
+console.log('\n[6] 서버 · 저장 · 인쇄');
+is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon/i.test(PG), '서버를 부르지 않음 (7번)');
+is(!/localStorage|sessionStorage|indexedDB/.test(PG), '저장 없음 — 복사만');
+is(!/tnum/.test(PG), '숫자 폭 맞춤 글꼴(tnum) 없음 (4-1번)');
+is(/@page\{size:A4/.test(PG) && /\.ch\{break-before:page\}/.test(PG), 'A4 · 장마다 새 쪽');
+
+console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
+process.exit(bad ? 1 : 0);
