@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════
-   banner-tour.js — 🧭 3W 축하 배너 <b>차례대로 도움말</b> (판 X845)
+   banner-tour.js — 🧭 3W 축하 배너 <b>차례대로 도움말</b> (판 X845 · 새 양식 문구 판 X900)
 
    사장님 말씀 (2026-12-12) — 「사용설명서는 여기 들어가면, 차례대로 도움말로
    띄워서 뭐부터 해야하는지 알려주면돼 어렵지 않으니까」
@@ -22,19 +22,20 @@ var BNT_STEPS = {
   one: [
     {sel:'#drop',    t:'① 사진 고르기',   d:'배경이 단색인 프로필 사진이 가장 잘 됩니다. 사진은 서버로 가지 않습니다.'},
     {sel:'#weeks',   t:'② 주수',          d:'50 · 100 · 200 처럼 숫자만 적으세요.'},
-    {sel:'#name',    t:'③ 성함',          d:'직함 · 소속도 적으면 배너에 같이 나옵니다.'},
+    {sel:'#name',    t:'③ 성함',          d:'직함 · 소속(예: 온탑사업단 ○○지점)도 적으면 배너에 같이 나옵니다.'},
     {sel:'#themes',  t:'④ 색',            d:'네이비 · 와인 · 블랙골드 · 샴페인 중에서 고릅니다.'},
     {sel:'#layouts', t:'⑤ 3W 배치',       d:'A 는 한 줄, B 는 3W 를 크게 두 줄로.'},
-    {sel:'#modes',   t:'⑥ 사진 종류',     d:'얼굴만 크게 나온 사진이면 「얼굴 위주」 — 팔짱 상반신으로 맞춰 드립니다. 이미 상반신이면 「이미 상반신」.'},
+    {sel:'#modes',   t:'⑥ 사진 종류',     d:'사진을 보고 저절로 골라집니다 — 얼굴만 크게 나온 사진은 「얼굴 위주」(팔짱 상반신으로), 이미 상반신 사진은 「이미 상반신」. 다르게 하고 싶을 때만 바꾸세요.'},
     {sel:'#make',    t:'⑦ 배너 만들기',   d:'다 됐으면 누르세요. 그다음 ⬇ 저장 또는 💬 카톡으로 보내기.'},
     {sel:'#adj',     t:'어색하면',        d:'목·어깨가 어긋나 보이면 여기서 크기 · 좌우 · 위아래를 맞춥니다.'}
   ],
   many: [
-    {sel:'#bnbTpl',    t:'① 엑셀 양식 받기', d:'양식을 받아 한 줄에 한 분씩 적습니다. 꼭 적을 칸은 성함 · 주수.'},
+    {sel:'#bnbTpl',    t:'① 엑셀 양식 받기', d:'양식을 받아 한 줄에 한 분씩 적습니다. 꼭 적을 칸은 성함 · 주수. 사업단 · 지점 칸은 따로 적으면 「온탑사업단 ○○지점」 한 줄로 이어집니다.'},
     {sel:'#bnbXlDrop', t:'② 엑셀 넣기',      d:'채운 엑셀(또는 CSV)을 고르세요.'},
-    {sel:'#bnbPhDrop', t:'③ 사진 여러 장',   d:'한꺼번에 고르세요. 파일 이름에 성함이 있으면(예: 홍길동.jpg) 저절로 짝지어집니다.'},
-    {sel:'#bnbGo',     t:'④ 모두 만들기',    d:'빠진 줄은 만들지 않고 까닭을 적어 드립니다. 폰은 한 분에 10초 안팎.'},
-    {sel:'#bnbZip',    t:'⑤ ZIP 받기',       d:'한 번에 받습니다. 어색한 분만 그 칸 ✏️ 고치기로 손보면 됩니다.'}
+    {sel:'#bnbPhDrop', t:'③ 사진 여러 장',   d:'한꺼번에 고르세요. 파일 이름에 성함이 있으면(예: 홍길동.png) 저절로 짝지어집니다.'},
+    {sel:'#bnbList',   t:'④ 짝 확인',        d:'표에서 ✓ 인지 보세요. ✗ 인 분은 맨 앞 「사진」 칸에서 그분 사진을 고르면 됩니다. 이미 상반신 사진은 몸을 저절로 안 붙입니다.'},
+    {sel:'#bnbGo',     t:'⑤ 모두 만들기',    d:'빠진 줄은 만들지 않고 까닭을 적어 드립니다. 폰은 한 분에 10초 안팎.'},
+    {sel:'#bnbZip',    t:'⑥ ZIP 받기',       d:'한 번에 받습니다. 어색한 분만 그 칸 ✏️ 고치기로 손보면 됩니다.'}
   ]
 };
 
@@ -58,6 +59,8 @@ function bntNext(){
       made = bnb.items.filter(function(it){ return it.blob; }).length;
   if (bnb.busy)              return {sel:'#bnbGo', t:'만드는 중입니다 — 화면을 켜 두세요'};
   if (!ok)                   return {sel:'#bnbList', t:'만들 수 있는 줄이 없습니다 — 표의 ✗ 까닭을 고쳐 다시 넣어 주세요'};
+  var nopic = bnb.items.filter(function(it){ return !it.file && it.name && it.weeks; }).length;
+  if (!made && nopic)        return {sel:'#bnbList', t:'사진 짝이 안 된 분 ' + nopic + '명 — 표 맨 앞 「사진」 칸에서 고르거나, 그대로 「모두 만들기」'};
   if (!made)                 return {sel:'#bnbGo', t:'「모두 만들기」 를 누르세요'};
   return {sel:'#bnbZip', t:'다 됐습니다 — 📦 ZIP 으로 받으세요'};
 }
@@ -79,7 +82,7 @@ function bntClose(){
 }
 function bntShow(){
   var st = BNT_STEPS[bntRun.tab], s = st[bntRun.i], el = document.querySelector(s.sel);
-  if (!el){ bntRun.i++; if (bntRun.i < st.length) return bntShow(); return bntClose(); }
+  if (!el || !el.offsetHeight){ bntRun.i++; if (bntRun.i < st.length) return bntShow(); return bntClose(); }
   if (el.tagName === 'DETAILS') el.open = false;
   el.scrollIntoView({block:'center', behavior:'auto'});
   var mask = document.getElementById('bntMask'), tip = document.getElementById('bntTip');
