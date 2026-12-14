@@ -6607,7 +6607,7 @@ function jvMissesTop(way, top, words){
   var hitTop = (words || []).filter(function(w){ return jvScore(top, [w], JV_SYN).s > 0; });
   return hitTop.length > 0 && !hitTop.some(function(w){ return jvScore(way, [w], JV_SYN).s > 0; });
 }
-/* 점수가 <b>똑같을 때</b>만 — 이름이 물은 말과 <b>통째로 같은</b> 화면을 앞에 (판 X881).
+/* 점수가 <b>똑같을 때</b>만 — 이름이 물은 말과 <b>통째로 같은</b> 화면을 앞에 (판 X882).
    「설정」 은 설정 화면도 「⚙️ 설정 · 안내」 묶음 판도 제목에 들어 19.5 로 같았고, 자료에 먼저 실린 판이 이겼습니다
    (check-jvhud [11]). 실린 순서에 기대면 다음 묶음 판에서 또 그럽니다. */
 function jvSameName(d, words){
