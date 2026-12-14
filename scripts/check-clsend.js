@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -40,6 +40,8 @@ if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treat
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
 if (RV === 20) JS = JS.replace("      if (seen[key]) continue;\n", "");
 if (RV === 21) JS = JS.replace("      if (x.ok) continue;\n", "");
+if (RV === 22) JS = JS.replace("pend: '', ask: [] };", "pend: '', ask: ['진단서', '진료비 영수증'] };");
+if (RV === 23) JS = JS.replace("hi: '고객님, 보험금 청구를 도와드릴게요.'", "hi: (cur() ? cur().name : '고객') + '님, 보험금 청구를 도와드릴게요.'");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
 const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
@@ -222,6 +224,15 @@ is((JSC.match(/\bDUE_DAYS = \d+/g) || []).length === 1, '  알림 날짜는 한 
   const L = ctx.CLS_DUE.list().map(x => x.cid + ':' + x.co);
   is(L.length === 1 && L[0] === 'a:라이나생명', '  ★ 셈이 맞다 — 오래된 것만 · 같은 회사로 다시 보냈으면 마지막 것 · 확인함 · 미룸 · 고객 없는 줄은 빼고 → ' + JSON.stringify(L));
 })();
+
+console.log('\n⑤-7 📋 고객에게 서류 부탁하기 (판 X911)');
+const AL = (JSC.match(/function askLines\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const AC = (JSC.match(/function askCanvas\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/ask: \[\] \}/.test(JSC) && /S\.ask = \[\];/.test(JSC), '  앱이 서류를 미리 고르지 않는다 — 빈 채로 시작 · 다른 고객으로 가면 비운다 (1번)');
+is(!/curName|cur\(\)|\.name\b(?!\))/.test(AL.replace(/OS\.profile\.name/g, '')) && /고객님/.test(AL), '  그림 · 글에 고객 이름을 안 넣는다 — 「고객님」 (밖으로 나가는 것 · 3번)');
+is(/달라질 수 있어요/.test(AC) && /심사 결과에 따릅니다/.test(AC) && /달라질 수 있어요/.test(AL), '  그림과 글 둘 다 「회사 · 청구마다 다를 수 있음」 · 「지급은 심사 결과」 를 적는다 (1번 · 2번)');
+is(!/fetch|call\(|lsSet/.test(AL + AC + (JSC.match(/function askImg\(\) \{[\s\S]*?\n  \}\n/) || [''])[0]), '  서버 0 · 저장 0');
+is((JSC.match(/var DOC_WHERE = \[/g) || []).length === 1, '  서류가 어디서 나오나는 표 하나(DOC_WHERE)');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
