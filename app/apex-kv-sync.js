@@ -113,7 +113,7 @@ var ALSO_EXACT=['ba_agent_v1','wk_v1','utp_bag','s6_profile',
      처음부터 다시였습니다. ⚠ bohum_device(기기 번호)·bohum_tester(시험용 표시)는
      기기마다 달라야 하므로 <b>앞머리로 묶지 않고 셋만</b> 적습니다. */
   'bohum_academy_v1', 'bohum_prac_v1', 'bohum_test_v1',
-  /* 📈 변액 과정 합격 기록(판 X885) — 노트북에서 열면 처음부터가 되지 않게. 요약(_sum)은 🌱 성장 과정이 읽습니다 */
+  /* 📈 변액 과정 합격 기록(판 X888) — 노트북에서 열면 처음부터가 되지 않게. 요약(_sum)은 🌱 성장 과정이 읽습니다 */
   'bohum_var_v1', 'bohum_var_sum_v1'
 ];
 var ALSO_PRE=['mikki_'];

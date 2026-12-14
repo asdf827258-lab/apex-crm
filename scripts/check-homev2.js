@@ -516,7 +516,7 @@ console.log('\n[17] 💬 화법 · 🧭 상품전략 · 📚 공부 시트 (판 
     TA_MSG: { MSG: [{ k: 'eve', t: '전날 확인' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'miss', t: '부재' }], textFor: (k, f, ch) => (k === 'go' ? '' : '[' + k + '] 안녕하세요 ' + f.c + '님 · ' + f.me + ' · ' + ch) },
     HM_TAMSG: Object.assign(X.g.HM_TAMSG, { area: () => '순천' }),
     TAB_META: {},
-    /* 판 X885 — 오늘의 공부 = 🌱 성장 과정의 grNow() 하나 (신입 4주 다음 과제 → 변액 과정 다음 걸음) */
+    /* 판 X888 — 오늘의 공부 = 🌱 성장 과정의 grNow() 하나 (신입 4주 다음 과제 → 변액 과정 다음 걸음) */
     grNow: () => ({ i: 0, e: '🎓', t: '신입 4주 교과서', n: '13번 · 고객 니즈 질문', d: '홍길동 · 과제 12 / 44 · 보완교육·재평가', open: "grOpen('go','sinip')" })
   });
   X.g.TABS.push({ group: '상담', items: [{ id: 'ta_script', icon: '📜', title: 'TA 스크립트' }, { id: 'edu', icon: '🌱', title: '성장 과정' }, { id: 'academy', icon: '📈', title: '90일 아카데미' }] });

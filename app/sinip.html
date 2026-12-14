@@ -214,7 +214,7 @@ function snLoad(){
   if(!SN.list[SN.curName]){var k=Object.keys(SN.list);SN.curName=k.length?k[0]:'';}
 }
 function snSaveLocal(){try{localStorage.setItem(SN_LS,JSON.stringify({list:SN.list,cur:SN.curName}));}catch(e){}snSumWrite();}
-/* 🌱 앱 성장 과정 · 📈 변액 과정이 읽는 요약 (판 X885) — 판정은 snJudge 한 곳에서만 (5번). 실명은 이 브라우저에만(3번) */
+/* 🌱 앱 성장 과정 · 📈 변액 과정이 읽는 요약 (판 X888) — 판정은 snJudge 한 곳에서만 (5번). 실명은 이 브라우저에만(3번) */
 var SN_SUM='apex_sinip_sum_v1';
 function snSumWrite(){
   var c=snCur();
@@ -426,7 +426,7 @@ function renderPlan(c){
     if(redo.length){var rn=[];for(i=0;i<redo.length;i++)rn.push(redo[i]+'. '+taskOf(redo[i]).t);h+='<div class="redo">🔁 <b>재실습</b> — '+esc(rn.join(' · '))+'</div>';}
     h+='</div>';
   }
-  /* 4주 다음 — 📈 변액 과정 (보험 마스터 아카데미 #VAR · 판 X885) */
+  /* 4주 다음 — 📈 변액 과정 (보험 마스터 아카데미 #VAR · 판 X888) */
   h+='<a class="nextc card" href="보험아카데미/index.html#VAR" data-govar="1">W5 ~ · 다음 과정 — 📈 변액 과정 (금리 · 변액 · 비과세 · 큰 계약 · 강의까지) ›</a>';
   return h;
 }
@@ -562,7 +562,7 @@ function doXls(){
 
 /* ── 누르기 ── */
 /* 인적사항을 펼친 채로 점수를 찍어도 다시 접히지 않게 — toggle 은 거품이 안 올라와 잡기(capture)로 듣습니다 */
-/* 📈 변액 과정으로 — 앱 안이면 앱의 교재 화면(bohumAt)으로, 따로 열었으면 그 주소로 (판 X885) */
+/* 📈 변액 과정으로 — 앱 안이면 앱의 교재 화면(bohumAt)으로, 따로 열었으면 그 주소로 (판 X888) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-govar]');if(!a)return;
   try{if(window.parent!==window&&typeof window.parent.bohumAt==='function'){e.preventDefault();window.parent.bohumAt('VAR');}}catch(er){}},true);
 document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='hdw')SN.hdOpen=e.target.open;},true);
