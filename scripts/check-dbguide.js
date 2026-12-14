@@ -11,7 +11,10 @@
      [6] 서버 안 부름 · 저장 없음 · 인쇄에 숫자 폭 맞춤 글꼴(tnum) 없음 · 장마다 새 쪽
      [7] 🖼 삽화 요약판 (판 X905 · 「머지되면 다음거 해줘」 → 고르심 「삽화 요약판」 · app/db-guide-art.html) —
          가이드북에서 열림 · 열한 장 · 장마다 「가이드북 그 장」 이 실제 장 · 그림은 직접 그린 SVG(그림 파일 없음) ·
-         남의 이름 · 번호 없음 · 기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장씩                   */
+         남의 이름 · 번호 없음 · 기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장씩
+     [8] ✅ 고객 한 장 체크시트 (판 X906 · 「머지되면 그 다음것도 해줘」 · app/db-guide-sheet.html) —
+         가이드북에서 열림 · 여덟 칸이 실제 장을 가리킴 · 이름은 이니셜 칸 · 병력은 적지 않는다고 밝힘 ·
+         기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장(210 × 297mm)                         */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -104,6 +107,22 @@ is(/\(광고\)/.test(artText) && /수신거부/.test(artText) && /대리서명�
 is(/약관과 회사 기준/.test(ARB) && !/3\s*개월/.test(ARB), '취소 기간은 약관 · 회사 기준으로 (숫자 안 박음)');
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(AR) && !/tnum/.test(AR), '서버 0 · 저장 0 · tnum 없음');
 is(/@page\{size:A4/.test(AR) && /break-after:page/.test(AR), 'A4 · 한 장씩');
+
+console.log('\n[8] ✅ 고객 한 장 체크시트 (판 X906)');
+const SH = rd('app/db-guide-sheet.html');
+const SHB = SH.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+is(!!SH, 'app/db-guide-sheet.html 이 있다');
+is(/<a class="btn" href="db-guide-sheet\.html"/.test(BODY), '가이드북 위 띠 「✅ 체크시트」 에서 열림');
+const sch = (SHB.match(/\{no:'\d\d',t:'[^']+',ch:'(c\d\d)'/g) || []).map(x => x.match(/c\d\d/)[0]);
+const badSc = sch.filter(c => !new RegExp('<section class="ch[^"]*" id="' + c + '"').test(BODY));
+is(sch.length === 8 && !badSc.length, '여덟 칸이 가이드북 실제 장을 가리킴 (' + sch.length + ')' + (badSc.length ? ' — 없음: ' + badSc.join(', ') : ''));
+const items = (SHB.match(/var DS_SHEET=[\s\S]*?\n\];/) || [''])[0];
+is((items.match(/it:\[/g) || []).length === 8 && !/\d+\s*(개월|일 이내|일 안|만\s*원|원\b|%)/.test(items), '칸 글에 기간 · 금액 숫자 없음 (1 · 2번)');
+is(/고객\(이니셜\)/.test(SHB) && !/고객 성함|<b>성명/.test(SHB), '이름은 이니셜 칸 (3번)');
+is(/병력\)는 이 종이에 적지 않습니다/.test(SHB) && /심사 결과에 따릅니다/.test(SHB), '병력은 적지 않음 · 「심사 결과에 따릅니다」');
+const SHN = SH.replace(/<!--[\s\S]*?-->/g, '');
+is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(SHN) && !/tnum/.test(SHN) && !/<img\b/i.test(SHB), '서버 0 · 저장 0 · tnum · 그림 파일 없음');
+is(/@page\{size:A4/.test(SH) && /\.sheet\{[^}]*width:210mm;height:297mm/.test(SH), 'A4 한 장 (210 × 297mm)');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
