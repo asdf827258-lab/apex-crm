@@ -1072,7 +1072,7 @@
     WHO.rk = RK;
     o.sort(function (a, b) {
       var ra = RK[a.id], rb = RK[b.id];
-      if (ra.r !== rb.r) return ra.r - rb.r;          /* ⭐ 판 X893 — 이 갈래 안 보냈고 2주간 연락 없던 분 → 이 갈래 안 보낸 분 → 보낸 분 */
+      if (ra.r !== rb.r) return ra.r - rb.r;          /* ⭐ 판 X895 — 이 갈래 안 보냈고 2주간 연락 없던 분 → 이 갈래 안 보낸 분 → 보낸 분 */
       if (ra.last !== rb.last) return ra.last < rb.last ? -1 : 1;
       var x = (sentLast(a.id) || {}).at || '', y = (sentLast(b.id) || {}).at || '';
       if (x !== y) return x < y ? -1 : 1;          /* 오래 안 보낸 분부터 — 안 보낸 분이 맨 위 */
@@ -1142,7 +1142,7 @@
     cmSave(id, R.patch, function () {
       WHO.busy = ''; window.inwWhoClose(); sentRepaint(); meRepaint();
       try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
-      var c6 = false; try { c6 = typeof window.c6Act === 'function' ? window.c6Act('ta', 1, 'inw:' + id) : false; } catch (e3) { c6 = false; }   /* 🏆 판 X893 — 600클럽 TA 1P(같은 분 하루 한 번) */
+      var c6 = false; try { c6 = typeof window.c6Act === 'function' ? window.c6Act('ta', 1, 'inw:' + id) : false; } catch (e3) { c6 = false; }   /* 🏆 판 X895 — 600클럽 TA 1P(같은 분 하루 한 번) */
       toastS(nm + '님께 보낸 걸 적었어요 📌 ' + kDay(R.due) + ' 오늘 할 일에 「한 번 더」 가 ' + (R.moved ? '그 날로 옮겨졌어요' : '떠요') + (c6 === true ? ' · 🏆 600클럽 TA +1P' : ''), 5000);
     }, function () { WHO.busy = ''; var l2 = document.getElementById('inwWhoLs'); if (l2) l2.innerHTML = whoRows(); });
   };
@@ -1350,7 +1350,7 @@
     }
   })();
 
-  /* ══ 📰 뉴스·미끼 센터 · 💬 답장 왔어요 · 🏆 600클럽 TA · ⭐ 누구에게 (판 X893) ══
+  /* ══ 📰 뉴스·미끼 센터 · 💬 답장 왔어요 · 🏆 600클럽 TA · ⭐ 누구에게 (판 X895) ══
      사장님 말씀 2026-12-14 「미끼레이더와 정책상품뉴스를 하나로 만들어서 통합적으로 관리할수 있도록 하고, 1번,2번 4번 순서대로 해줘」
      ① 💬 답장 왔어요 — 📌 보낸 분 줄마다. 누르면 접촉 기록 「💬 답장 — 「주제」」 + 그 주제 「한 번 더」 줄이 「상담 약속 잡기」(오늘)로 바뀜.
         최근 30일 갈래별 「보낸 n번 · 답장 m번」 · 이번 주 3개에 「💬 답장 잘 와요」 표시(내 기록 기준 · 팀이 같은 세 개는 그대로).

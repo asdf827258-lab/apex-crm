@@ -350,7 +350,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is((rh.match(/inwWeekGo\('/g) || []).length === 3 && !/(DB생명|메리츠|흥국|한화|삼성|현대|KB|라이나)/.test(rh.replace(/<[^>]+>/g, '')) , '세 줄 모두 누르면 한 장 · 회사 이름은 안 보임');
   }
 
-  head('⑥+++++++++++ 📰 뉴스·미끼 센터 · 💬 답장 왔어요 · 🏆 600클럽 TA · ⭐ 누구에게 (판 X893)');
+  head('⑥+++++++++++ 📰 뉴스·미끼 센터 · 💬 답장 왔어요 · 🏆 600클럽 TA · ⭐ 누구에게 (판 X895)');
   {
     const I = win._inw;
     const LIVE = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스</div></div>';
