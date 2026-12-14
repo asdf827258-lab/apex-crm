@@ -133,5 +133,52 @@ is(/홍길동 · 과제 44 \/ 44 · <b>통과<\/b>/.test(h), '맨 위에 교과�
 is(sum1 && sum1.done === 1 && sum1.of === 8 && sum1.next && sum1.next.k === 'V2' && sum2 && sum2.done === 0,
    '합격 → 요약 1 / 8 · 다음 V2 · 다시 누르면 0 ← ' + JSON.stringify(sum1 && { d: sum1.done, n: sum1.next && sum1.next.k }));
 
+console.log('\n[8] 🗣 걸음마다 이렇게 말해요 (판 X898) — ★ 우리 덱 · 교재 문장 그대로인가');
+/* 빈칸 · 문장부호 차이만 지우고 견줍니다 — 「쓸 날 로」(교재가 <b> 로 갈라 둔 빈칸)와 「쓸 날로」 를 같게 봅니다.
+   글자 하나라도 다르면 「우리 자료 그대로」 가 거짓말이 됩니다 (1번). */
+const flat = t => String(t || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/[\s"“”'‘’]/g, '');
+const deckBody = {};
+function slideText(f, n) {
+  if (!deckBody[f]) deckBody[f] = rd(path.join(FD, f)).split(/<section\b/).slice(1).map(x => flat('<x ' + x.split(/<\/section>/)[0]));
+  return deckBody[f][n - 1] || '';
+}
+const TK = box.VC_TALK || {};
+const srcText = x => x.fm ? (box.fmOf(x.fm) ? slideText(box.fmOf(x.fm).f, x.s) : '')
+                          : ((box.BOOKS[x.bm] && flat((box.BOOKS[x.bm].s[x.p - 1] || [])[1]) + flat(box.BOOKS[x.bm].x[x.p - 1])) || '');
+const lines = T => [].concat(T.say || [], T.ask || [], (T.obj || []).map(o => o.c), (T.obj || []).map(o => o.a),
+  (T.no || []).map(o => o.x), (T.no || []).map(o => o.o), T.tip ? [T.tip] : []);
+const miss = [], thin = [], badSrc = [], nums = [];
+/* 「10년 넘게 안 쓸 돈」 은 그릇을 고르는 기간이지 세법의 한도가 아닙니다 — 그 꼴만 빠져나갑니다(8번 · 넓게 잡지 않기) */
+const NUMOK = /\d+년\s*(넘게|마다|동안|넣어도|뒤|안에)|\d+층|\d+장/g;
+S.forEach(s => {
+  const T = TK[s.k];
+  if (!T) { thin.push(s.k + ' 없음'); return; }
+  const spoken = (T.say || []).length + (T.ask || []).length + (T.obj || []).length + (T.no || []).length;
+  if (spoken < 3) thin.push(s.k + ' ' + spoken + '줄');
+  (T.src || []).forEach(x => { if (!srcText(x)) badSrc.push(s.k + ' ' + (x.fm ? x.fm + ' ' + x.s + '장' : x.bm + '-' + x.p)); });
+  const pool = (T.src || []).map(srcText).join('|');
+  lines(T).forEach(l => {
+    const f = flat(l).replace(/[.,!?…·—\-–()（）「」『』:;]/g, ''), P = pool.replace(/[.,!?…·—\-–()（）「」『』:;]/g, '');
+    if (!f || P.indexOf(f) < 0) miss.push(s.k + ' 「' + l.slice(0, 24) + '…」');
+    const n = l.replace(NUMOK, '').match(/\d[\d,.]*\s*(세\b|세 |개월|년|만\s*원|억|%|원\b)/g);
+    if (n) nums.push(s.k + ' ' + n.join(','));
+  });
+});
+is(!thin.length, '여덟 걸음 모두 화법이 있고 말할 줄이 셋 이상이다' + (thin.length ? ' ← ' + thin.join(', ') : ''));
+is(!badSrc.length, '「어디서 왔나」 의 덱 장 · 교재 쪽이 모두 있다' + (badSrc.length ? ' ← ' + badSrc.join(', ') : ''));
+const allN = S.reduce((a, s) => a + (TK[s.k] ? lines(TK[s.k]).length : 0), 0);
+is(!miss.length, '★ 화법 ' + allN + '줄이 모두 그 덱 · 쪽에 글자 그대로 있다 — 지어낸 줄 0' + (miss.length ? ' ← ' + miss.join(' · ') : ''));
+is(!nums.length, '화법에 한도 · 금액 · 비율 숫자가 없다 (「10년 넘게 안 쓸 돈」 같은 기간 말만)' + (nums.length ? ' ← ' + nums.join(' · ') : ''));
+const t5 = TK.V5 ? lines(TK.V5).join(' ') : '';
+is(/요건 충족 시/.test(t5) && /세무/.test(t5) && !/비과세 상품입니다|비과세 상품이에요/.test(t5), 'V5 화법은 「요건 충족 시」 · 세무 확인을 말하고 「비과세 상품」 이라 결론짓지 않는다');
+let ht = '';
+try { store[kVc] = null; delete store[kVc]; ht = box.vcView(); } catch (e) { console.log('    ' + e.message); }
+const dets = (ht.match(/<details class="vc-talk"/g) || []).length, opn = (ht.match(/<details class="vc-talk" open/g) || []).length;
+is(dets === 8 && opn === 1 && /<div class="vc-st here"[\s\S]*?<details class="vc-talk" open/.test(ht),
+   '그려 보면 — 화법 칸 ' + dets + '개 · 지금 걸음 하나만 펼쳐 둔다(' + opn + ')');
+is(/어디서 왔나 — 「[^<]+」 \d+장/.test(ht) && /어디서 왔나 — [^<]*7권 \d+쪽/.test(ht), '칸마다 「어디서 왔나」 에 덱 이름 · 장, 교재 권 · 쪽이 적힌다');
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 신입 4주 다음 — 변액 과정 여덟 걸음이 교재 안에 서고, 덱 · 쪽은 있는 것만 가리킵니다');
 process.exit(bad ? 1 : 0);

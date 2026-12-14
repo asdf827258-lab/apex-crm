@@ -1,4 +1,4 @@
-/* 📈 변액 과정 — 신입 4주 다음 길 (판 X888)
+/* 📈 변액 과정 — 신입 4주 다음 길 (판 X888 · 🗣 화법 X898)
    사장님 말씀 2026-12-14 「이걸 이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에
    변액교육으로 이어지기로 해줘」.
 
@@ -49,6 +49,82 @@ var VC_STEPS = [
     pass: '관리자 앞에서 「변액과 비과세, 그리고 큰 계약」 강의를 끝까지 한다.' }
 ];
 
+/* 🗣 걸음마다 「이렇게 말해요」 — 판 X898 (사장님 말씀 2026-12-14 「그 다음것 해」).
+   ★ 새로 짓지 않습니다. 줄마다 <b>우리 덱 · 교재에 이미 있는 문장</b>을 그대로 옮깁니다 —
+     src 에 적은 덱 장(fm · s) · 교재 쪽(bm · p)에서. check-varcourse [8] 이 빈칸을 지우고 글자 그대로 대조합니다.
+   ★ 원문에 숫자(한도 · 금액 · 비율)가 있는 줄은 옮기지 않았습니다 — 6권 39쪽의 요건 숫자 줄이 그렇습니다 (2번).
+   say 이렇게 말해요 · ask 물어볼 말 · obj 고객이 이렇게 말하면(c → a) · no 하지 않는 말(x → o) · tip 덱 노트 한 줄 */
+var VC_TALK = {
+  V1: { src: [ { bm: 'BM7', p: 26 }, { fm: 'close', s: 8 }, { fm: 'close', s: 17 }, { fm: 'rate', s: 21 } ],
+    say: [ '3년 안에 쓰실 돈은 은행에 두세요. 10년 넘게 안 쓸 돈만 같이 보면 돼요.' ],
+    ask: [ '은퇴하시면 한 달에 얼마 있으면 편하실까요?', '10년 넘게 안 쓰실 돈이 얼마쯤인지 먼저 같이 나눠 볼까요?' ],
+    obj: [ { c: '국민연금 있잖아요.', a: '제일 좋은 1층이죠. 예상액이 필요하신 돈의 몇 %쯤인지 지금 같이 조회해 볼까요?' } ],
+    tip: '예금을 깎아내리면 고객이 문을 닫아요.' },
+  V2: { src: [ { fm: 'rate', s: 4 }, { fm: 'rate', s: 13 }, { fm: 'rate', s: 21 } ],
+    say: [ '통장 이자에서 물가를 빼야 진짜 남는 돈이에요', '금리와 채권 값은 시소처럼 반대로 움직여요' ],
+    ask: [ '혹시 세금이랑 물가를 빼고 남는 걸 계산해 보신 적 있으세요?' ],
+    obj: [ { c: '요즘 예금 금리가 다시 올랐다던데, 그냥 예금이 낫지 않아요?', a: '맞아요, 올해 다시 올랐어요. 곧 쓰실 돈은 예금이 좋아요.' },
+           { c: '금리가 또 바뀌면요?', a: '그게 제일 중요해요. 금리가 바뀌면 보험 안에서 펀드 비율을 다시 맞출 수 있어요.' } ],
+    tip: '세 말풍선의 공통점 — 고객 말에 먼저 「맞아요」.' },
+  V3: { src: [ { bm: 'BM7', p: 32 }, { bm: 'BM7', p: 33 }, { bm: 'BM7', p: 39 }, { fm: 'close', s: 17 } ],
+    say: [ '변액은 보험 안에 든 투자 계좌예요. 그래서 손실이 날 수 있다는 것부터 말씀드릴게요.',
+           '보증은 안전벨트예요. 원금 보장은 아니고, 정해진 때에만 작동해요.' ],
+    ask: [ '10년 넘게 안 쓸 돈인가요? 분기마다 같이 봐도 괜찮으세요?' ],
+    obj: [ { c: '원금 손실 나잖아요.', a: '날 수 있어요. 그래서 깰 일 없는 돈, 오래 두실 돈만 여쭤봐요. 짧은 돈은 예금이 맞아요.' } ],
+    no: [ { x: '최저보증 = 원금보장', o: '보증은 안전벨트예요. 원금 보장은 아니고, 정해진 때에만 작동해요.' } ] },
+  V4: { src: [ { fm: 'var', s: 12 }, { fm: 'var', s: 15 }, { fm: 'var', s: 35 } ],
+    say: [ '고객님이 내신 돈이 어디로 가는지 같이 따라가 볼까요?', '제일 안 좋은 경우부터 같이 볼게요.',
+           '이때 깨시면 이만큼이에요. 원금이 되는 해는 여기쯤이에요.' ],
+    obj: [ { c: '기사 보니까 10년 넣어도 원금 수준이라던데요?', a: '맞아요, 저도 그 기사 봤어요. 평균은 그랬어요. 혹시 왜 그랬는지도 나와 있던데, 보셨어요?' },
+           { c: '그래도 손해 볼 수 있잖아요.', a: '네, 손실이 날 수 있어요. 그래서 10년 넘게 안 쓰실 돈만 여쭤보는 거예요. 그런 돈이 얼마쯤 되세요?' } ],
+    tip: '높은 칸부터 읽으면 계약은 쉽고 3년 뒤가 어려워요.' },
+  V5: { src: [ { bm: 'BM6', p: 39 }, { fm: 'tax', s: 3 }, { fm: 'tax', s: 8 }, { fm: 'tax', s: 18 } ],
+    say: [ '금액은 제가 단언하면 안 돼요. 세금은 세무사님과 같이 확인해 드릴게요.' ],
+    obj: [ { c: '그래서 세금은 얼마나 아껴요? 무조건 비과세죠?', a: '세금 혜택은 있어요. 다만 요건을 지킬 때만이에요.' } ],
+    no: [ { x: '한도 안이면 무조건 비과세예요', o: '한도에 더해 오래 두기 · 받는 방법 · 누구 이름인지까지 지켜야 해요. 처음부터 끝까지요.' },
+          { x: '건보료 안 나와요 · 상속세 안 내요', o: '비과세소득은 건보료 매기는 소득에서 빠져요(요건 충족 시). 상속세는 누구 이름 · 누구 돈인지 같이 봐요.' },
+          { x: '나중에 계약자 바꾸면 돼요', o: '바꾸는 날부터 다시 세요. 그래서 처음 이름이 중요해요.' } ],
+    tip: '비과세는 「상품에 붙은 이름표」 가 아니라 「조건을 끝까지 지킨 사람이 받는 상」 이에요.' },
+  V6: { src: [ { fm: 'close', s: 11 }, { fm: 'close', s: 17 }, { fm: 'close', s: 18 }, { bm: 'BM7', p: 51 } ],
+    say: [ '대신 두 가지는 꼭 말씀드릴게요 — 손실이 날 수 있고, 사업비가 있어요.' ],
+    ask: [ '지키는 쪽 하나로 채우실래요, 지키는 쪽과 키우는 쪽 둘로 나누실래요?',
+           '사업비와 유지보너스는 제안서로 같이 보셨는데, 더 궁금하신 곳 있으세요?',
+           '이 금액, 10년 동안 정말 괜찮으세요? 빠듯하시면 줄여서 시작하셔도 돼요.' ],
+    obj: [ { c: '사업비가 아까워요.', a: '맞아요, 있어요. 제안서에서 얼마인지 같이 볼게요.' },
+           { c: '저는 B가 끌리는데, 아내랑 얘기해 봐야 할 것 같아요.', a: '그게 맞아요. 다음에는 두 분 같이 뵐까요?' } ],
+    tip: '마지막에 금액을 낮춰 주는 설계사를 고객은 믿습니다.' },
+  V7: { src: [ { fm: 'tax', s: 14 }, { fm: 'tax', s: 18 }, { fm: 'rich', s: 6 }, { fm: 'rich', s: 21 } ],
+    say: [ '재산을 한 장에 같이 정리해 볼까요?', '제가 아는 건 여기까지고, 세금은 세무 전문가와 같이 확인해 드릴게요' ],
+    ask: [ '이 중에 요즘 제일 마음에 걸리는 게 뭐세요?', '은퇴하시면 매달 들어오는 돈이 어디어디서 나오세요?',
+           '건강보험 고지서, 한 달에 얼마쯤 나오세요?', '혹시 세무사님께 예상 상속세 뽑아 보신 적 있으세요?' ],
+    no: [ { x: '종신형은 한도 없으니 다 넣으세요', o: '종신형은 금액 한도 대신 평생 연금으로만 받아요. 그래도 되는 몫만 넣어요.' },
+          { x: '자녀 이름으로 하면 세금 없어요', o: '실제로 누가 내느냐에 따라 증여 · 상속이 달라져요. 세무 전문가와 같이 볼게요.' } ],
+    tip: '「얼마 넣으세요?」 로 시작하면 지고, 「재산을 한 장에 같이 정리해 볼까요?」 로 시작하면 이겨요.' },
+  V8: { src: [ { fm: 'var', s: 38 }, { fm: 'var', s: 30 } ],
+    ask: [ '고객님 돈 중에 10년 넘게 안 쓰셔도 되는 돈이 얼마쯤일까요?', '지키는 쪽과 키우는 쪽, 어느 쪽이 더 마음 편하세요? 둘로 나눠 보실래요?',
+           '1년 뒤 이맘때 제가 먼저 연락드려도 될까요?', '그동안 어떻게 지내셨어요? 수입이나 쓰는 돈에 달라진 게 있으세요?',
+           '지금 바구니, 마음에 맞으세요? 너무 오르내려서 불편하진 않으셨어요?' ],
+    tip: '넷째 질문이 이 교재 전체의 결론이에요 — 계약서보다 다음 약속을 먼저 받아요.' }
+};
+function vcSrcName(x){
+  if(x.fm){ var d = (typeof window.fmOf === 'function') ? fmOf(x.fm) : null; return d ? '「' + d.t + '」 ' + x.s + '장' : ''; }
+  var b = window.BOOKS && BOOKS[x.bm]; return b ? b.no + ' ' + x.p + '쪽' : '';
+}
+function vcTalkHtml(s, open){
+  var T = VC_TALK[s.k]; if(!T) return '';
+  function li(a){ return (a || []).map(function(x){ return '<li>' + vcEsc(x) + '</li>'; }).join(''); }
+  var n = (T.say || []).length + (T.ask || []).length + (T.obj || []).length + (T.no || []).length;
+  var h = '<details class="vc-talk"' + (open ? ' open' : '') + '><summary>🗣 이렇게 말해요 <i>' + n + '줄 · 우리 자료 그대로</i></summary>';
+  if(T.say && T.say.length) h += '<div class="vc-tk"><b>이렇게 말해요</b><ul>' + li(T.say) + '</ul></div>';
+  if(T.ask && T.ask.length) h += '<div class="vc-tk"><b>물어볼 말</b><ul>' + li(T.ask) + '</ul></div>';
+  if(T.obj && T.obj.length) h += '<div class="vc-tk"><b>고객이 이렇게 말하면</b>' + T.obj.map(function(o){
+    return '<p class="vc-c">고객 「' + vcEsc(o.c) + '」</p><p class="vc-a">→ ' + vcEsc(o.a) + '</p>'; }).join('') + '</div>';
+  if(T.no && T.no.length) h += '<div class="vc-tk"><b>⛔ 하지 않는 말</b>' + T.no.map(function(o){
+    return '<p class="vc-x">✕ ' + vcEsc(o.x) + '</p><p class="vc-o">✓ ' + vcEsc(o.o) + '</p>'; }).join('') + '</div>';
+  if(T.tip) h += '<p class="vc-tip">💡 ' + vcEsc(T.tip) + '</p>';
+  h += '<p class="vc-src">어디서 왔나 — ' + vcEsc(T.src.map(vcSrcName).filter(Boolean).join(' · ')) + '</p>';
+  return h + '</details>';
+}
 function vcEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function vcRd(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
 function vcState(){ var v = vcRd(VC_KEY) || {}; v.done = v.done || {}; return v; }
@@ -94,6 +170,7 @@ function vcView(){
         (d ? '<i>합격 · ' + vcEsc(d) + '</i>' : (here ? '<i>지금 여기</i>' : '')) + '</span></div>' +
       '<div class="vc-goal"><b>목표</b> ' + vcEsc(s.goal) + '</div>' +
       '<div class="vc-sees">' + s.see.map(vcSee).join('') + '</div>' +
+      vcTalkHtml(s, here) +
       '<div class="vc-pass"><b>합격</b> ' + vcEsc(s.pass) + '</div>' +
       '<button type="button" class="vc-btn' + (d ? ' on' : '') + '" data-vcpass="' + s.k + '">' + (d ? '✓ 합격 — 다시 누르면 지움' : '합격했어요') + '</button>' +
     '</div>';
@@ -141,7 +218,18 @@ function vcNavHtml(){
   '.vc-see{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:7px 12px;border-radius:12px;border:1px solid #d1d6db;text-decoration:none;max-width:100%}' +
   '.vc-see b{font-size:13.5px;font-weight:700;color:#191f28;overflow-wrap:anywhere}.vc-see span{font-size:12.5px;color:#1747d6;font-weight:700}' +
   '.vc-btn{margin-top:12px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#1747d6;color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
-  '.vc-btn.on{background:#e8f3ff;color:#1747d6}';
+  '.vc-btn.on{background:#e8f3ff;color:#1747d6}' +
+  '.vc-talk{margin-top:12px;border-radius:14px;background:#f9fafb;border:1px solid #e5e8eb}' +
+  '.vc-talk>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;cursor:pointer;font-size:15px;font-weight:800;color:#191f28}' +
+  '.vc-talk>summary::-webkit-details-marker{display:none}.vc-talk>summary i{font-style:normal;font-size:13px;font-weight:700;color:#4e5968}' +
+  '.vc-talk>summary::after{content:"▾";margin-left:auto;color:#4e5968}.vc-talk[open]>summary::after{content:"▴"}' +
+  '.vc-tk{padding:4px 14px 8px}.vc-tk>b{display:block;font-size:13.5px;font-weight:800;color:#1747d6;margin:6px 0 4px}' +
+  '.vc-tk ul{margin:0;padding-left:18px}.vc-tk li{font-size:15px;color:#191f28;line-height:1.6;margin:3px 0;word-break:keep-all}' +
+  '.vc-c,.vc-x{margin:8px 0 2px;font-size:14.5px;color:#4e5968;line-height:1.55;word-break:keep-all}' +
+  '.vc-a,.vc-o{margin:0 0 4px;font-size:15px;color:#191f28;line-height:1.6;word-break:keep-all}' +
+  '.vc-x{color:#b42318}.vc-o{color:#0b6b3f;font-weight:600}' +
+  '.vc-tip{margin:4px 14px 6px;font-size:14px;color:#4e5968;line-height:1.55;word-break:keep-all}' +
+  '.vc-src{margin:0 14px 12px;font-size:13px;color:#4e5968;line-height:1.5}';
   var s = document.createElement('style'); s.id = 'vcCss'; s.textContent = css;
   (document.head || document.documentElement).appendChild(s);
 })();
