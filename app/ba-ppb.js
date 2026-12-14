@@ -105,18 +105,23 @@ function ppbDrawSoft() {   /* 읽는 중 글만 바꿉니다(표 전체를 다�
 function ppbDraw() {
   ppbCss();
   var w = document.getElementById('ppbWrap'), pill = document.getElementById('ppbPill');
-  if (!PPB) { if (w) w.remove(); if (pill) pill.remove(); document.body.classList.remove('ppb-lock'); return; }
+  var tb0 = document.getElementById('ppbTour');
+  if (!PPB) { if (w) w.remove(); if (pill) pill.remove(); if (tb0) tb0.remove(); document.body.classList.remove('ppb-lock'); return; }
+  if (PPB.hide || PPB.fix) { if (tb0) tb0.remove(); PPB.tour = null; }
   if (PPB.hide) {
     if (w) w.remove(); document.body.classList.remove('ppb-lock');
     if (!pill) { pill = document.createElement('div'); pill.id = 'ppbPill'; document.body.appendChild(pill); }
     var nOk = PPB.items.filter(function (x) { return x.st !== 'done'; }).length;
-    pill.innerHTML = '<button class="ppb-pillb" onclick="ppbOpen()">📚 제안서 ' + nOk + '개 · 표 다시 열기</button><button class="ppb-pillx" onclick="ppbStop()" aria-label="모두 그만">✕</button>';
+    var Np = ppbNext();
+    pill.innerHTML = '<button class="ppb-pillb" onclick="ppbOpen()">📚 제안서 ' + nOk + '개 · 표 다시 열기' + (Np.st === 2 ? ' <em>· 주황 칸 남음</em>' : (Np.st === 3 && Np.btn ? ' <em>· 넣을 차례</em>' : '')) + '</button><button class="ppb-pillx" onclick="ppbStop()" aria-label="모두 그만">✕</button>';
     return;
   }
   if (pill) pill.remove();
   if (!w) { w = document.createElement('div'); w.id = 'ppbWrap'; w.className = 'ppb-bg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '제안서 여러 개 — 한 판에 나란히'); document.body.appendChild(w); }
   document.body.classList.add('ppb-lock');
   w.innerHTML = '<div class="ppb">' + (PPB.fix ? ppbFixHtml() : ppbBoardHtml()) + '</div>';
+  ppbPulse();
+  if (PPB.tour != null) ppbTour(PPB.tour); else ppbTourAuto();
 }
 function ppbBoardHtml() {
   var I = PPB.items, R = ppbRanks(), narrow = ppbNarrow();
@@ -128,11 +133,12 @@ function ppbBoardHtml() {
   var h = '<div class="ppb-hd"><div><h3>📚 제안서 ' + I.length + '개 — 한 판에 나란히</h3>' +
     '<div class="ppb-st">' + (nOk ? '<span class="ppb-b done">' + nOk + '개 읽음</span>' : '') +
     (nRun ? '<span class="ppb-b run">읽는 중 ' + nRun + '</span>' : '') +
-    (nFix ? '<span class="ppb-b warn" data-ppbfixn="' + nFix + '">⚠ 고칠 칸 ' + nFix + '</span><span class="ppb-tip">주황 칸을 누르면 원문 그 줄이 같이 뜹니다</span>' :
+    (nFix ? '<button class="ppb-b warn" data-ppbfixn="' + nFix + '" onclick="ppbFixFirst()" title="첫 주황 칸으로 갑니다">⚠ 고칠 칸 ' + nFix + ' ›</button><span class="ppb-tip">주황 칸을 누르면 원문 그 줄이 같이 뜹니다</span>' :
       (nOk && !nRun ? '<span class="ppb-b ok">✓ 고칠 칸 없음</span>' : '')) + '</div></div>' +
-    '<div class="ppb-hr"><button class="ppb-btn sec" onclick="ppPick()">+ 제안서 더 올리기</button>' +
+    '<div class="ppb-hr"><button class="ppb-btn sec" onclick="ppbTour(0)" data-ppbhelp>❓ 처음 쓰는 법</button><button class="ppb-btn sec" onclick="ppPick()">+ 제안서 더 올리기</button>' +
     '<button class="ppb-btn sec" onclick="ppbHide()" title="표를 접어 두고 만들기 화면을 봅니다 — 아래 단추로 다시 엽니다">접어 두기</button>' +
     '<button class="ppb-x" onclick="ppbStop()" aria-label="모두 그만">✕</button></div></div>';
+  h += ppbCoachHtml();   /* 🧭 지금 할 일 (판 X904) */
   /* ⑦ 폰 — 칩으로 한 장씩 */
   if (narrow && I.length > 1) h += '<div class="ppb-chips">' + I.map(function (it, i) {
     return '<button class="ppb-chip' + (i === PPB.cur ? ' on' : '') + '" onclick="ppbCur(' + i + ')"><span class="n">' + (i + 1) + ' · ' + esc(it.name) + '</span>' +
@@ -147,7 +153,7 @@ function ppbBoardHtml() {
     var pm = parseFloat(it.P.premMan);
     if (isFinite(pm) && pm > 0) return '<td class="c">' + fee(pm) + '</td>';
     if (it.P.premSeen) return '<td class="c unk" onclick="ppbFix(' + i + ',\'prem\')" title="눌러서 적기">모름 · 적기</td>';
-    return '<td class="c fix" onclick="ppbFix(' + i + ',\'prem\')" data-ppbfix="prem"><button>? 못 읽음 · 적기</button></td>';
+    return '<td class="c fix" onclick="ppbFix(' + i + ',\'prem\')" data-ppbfix="prem" data-ppbfi="' + i + ':prem"><button>? 못 읽음 · 적기</button></td>';
   }).join('') + '</tr>';
   tb += '<tr><th class="lb">납입 · 만기</th>' + cols.map(function (i) {
     var it = I[i]; if (it.st !== 'ok') return '<td class="na"></td>';
@@ -177,7 +183,7 @@ function ppbBoardHtml() {
     opens.forEach(function (o) {
       tb += '<tr><th class="lb">' + esc(ppbRawName(o.r)) + '</th>' + cols.map(function (i) {
         if (i !== o.i) return '<td class="c no">—</td>';
-        return '<td class="c fix" onclick="ppbFix(' + i + ',' + o.ri + ')" data-ppbfix="row"><button>' + (o.r.v > 0 ? man(o.r.v) + ' · ' : '') + '? 칸 고르기</button></td>';
+        return '<td class="c fix" onclick="ppbFix(' + i + ',' + o.ri + ')" data-ppbfix="row" data-ppbfi="' + i + ':' + o.ri + '"><button>' + (o.r.v > 0 ? man(o.r.v) + ' · ' : '') + '? 칸 고르기</button></td>';
       }).join('') + '</tr>';
     });
   }
@@ -207,7 +213,7 @@ function ppbHead(it, i, rk, narrow) {
   var h = '<th' + (narrow ? ' colspan="2"' : '') + ' class="hd' + (it.st === 'done' ? ' done' : '') + '"><div class="t">' + (narrow ? '' : '<span class="no">' + (i + 1) + '</span>') + esc(ppbTitle(it)) + '</div>' +
     '<div class="f">' + (ppbTitle(it) === it.name ? (it.st === 'ok' ? '상품명은 못 읽었습니다' : '') : esc(it.name)) + (it.st === 'ok' && it.P.co ? ' · ' + esc(it.P.co) : '') + '</div><div class="bd">' + ppbBadge(it, rk) + '</div>';
   if (it.st === 'run' || it.st === 'wait') h += '<div class="m" data-ppbmsg="' + i + '">' + (it.msg || '차례를 기다리는 중') + '</div>';
-  else if (it.st === 'err') h += '<div class="m bad">' + it.err + ' 넣지 않습니다.</div><div class="a"><button class="ppb-lnk" onclick="ppbDrop(' + i + ')">목록에서 빼기</button></div>';
+  else if (it.st === 'err') h += '<div class="m bad">' + it.err + ' 넣지 않습니다.</div><div class="m">💡 글자가 없는 스캔이거나 담보 표가 없는 서류일 수 있어요 — 사진이면 밝은 곳에서 다시 찍어 올리시거나, 「바꾼 뒤 보험」 의 「+ 손으로」 로 적어 주세요.</div><div class="a"><button class="ppb-lnk" onclick="ppbDrop(' + i + ')">목록에서 빼기</button></div>';
   else if (it.st === 'done') h += '<div class="m">③ 추가 보험에 들어갔습니다</div>';
   else {
     var P = it.P, w = [];
@@ -216,7 +222,7 @@ function ppbHead(it, i, rk, narrow) {
     if (P.usd) w.push('💵 달러 상품 — 원화 금액은 직접');
     if (w.length) h += '<div class="m warn">' + w.join('<br>') + '</div>';
     h += '<div class="a">' + (P.ocr ? '' : '<label class="ppb-use"><input type="checkbox"' + (it.use ? ' checked' : '') + ' onchange="ppbUse(' + i + ',this.checked)"> 넣기</label>') +
-      '<button class="ppb-lnk" onclick="ppbOne(' + i + ')">한 장 자세히 ›</button></div>';
+      '<button class="ppb-lnk" onclick="ppbOne(' + i + ')" data-ppbone="' + i + '">한 장 자세히 ›</button></div>';
   }
   return h + '</th>';
 }
@@ -255,7 +261,8 @@ function ppbFixHtml() {
   if (F.w === 'prem') {
     left = ppbSrcHtml(it, '', /보험료|합\s*계/);
     right = '<div class="big">' + esc(ppbTitle(it)) + ' — 월 보험료</div>' +
-      '<label class="ppb-f">월 보험료 <input id="ppbPm" inputmode="decimal" value="' + esc(P.premMan || '') + '" placeholder="예) 6.12"> 만원</label>' +
+      '<div class="ppb-sp">① 왼쪽 원문에서 <b>보험료 · 합계</b> 줄을 찾아 → ② 적힌 그대로 <b>원</b>으로 적고 → ③ 「= …원」 되읽기가 맞는지 보세요</div>' +
+      '<div class="ppb-f ppb-pmw" id="ppbPmW">' + wonBox('월 보험료 ', P.premMan, 'we_ppb_prem', "wonEchoPut('we_ppb_prem',this.value)", '예) 61,200') + '</div>' +
       '<label class="ppb-f">납입 <input id="ppbYr" inputmode="numeric" value="' + esc(P.years || '') + '" style="width:70px"> 년</label>' +
       '<label class="ppb-f">만기 <input id="ppbTm" value="' + esc(P.term || '') + '" placeholder="예) 100세만기" style="width:140px"></label>' +
       '<div class="ppb-hint">💡 비워 둬도 넣을 수 있습니다 — 그때는 순위 · 보험료 비교에서 빠집니다. 숫자를 지어 넣지 않습니다.</div>' +
@@ -265,10 +272,11 @@ function ppbFixHtml() {
     var nm = ppbRawName(r), hs = ppbHints(nm, r.v);
     left = ppbSrcHtml(it, nm);
     right = '<div class="big">' + esc(nm) + (r.v > 0 ? ' · ' + man(r.v) + '원' : '') + '</div>' +
+      '<div class="ppb-sp">① 왼쪽 밝은 줄이 이 담보예요 → ② 어느 칸인지 고르세요(아래 추천 단추를 눌러도 돼요) → ③ 금액이 맞는지 보고 「고르고 다음」</div>' +
       '<select id="ppbK" class="ppb-sel">' + ppOpts(r.k).replace('— 넣지 않음 —', '👉 칸을 골라 주세요') + '</select>' +
       (hs.length ? '<div class="ppb-hs">' + hs.map(function (k) { return '<button class="ppb-btn sec sm" onclick="document.getElementById(\'ppbK\').value=\'' + k + '\'">' + esc(SNAME[k]) + '</button>'; }).join('') + '</div>' : '') +
-      '<label class="ppb-f">금액 <input id="ppbV" inputmode="decimal" value="' + (r.v > 0 ? Math.round(r.v * 100) / 100 : '') + '" style="width:110px"> 만원</label>' +
-      '<div class="ppb-hint">💡 앱이 짐작해서 넣지 않습니다 — 어느 칸인지 분명하지 않은 이름은 <b>사람이 고릅니다</b>. 한 번 고르면 다음부터 같은 이름은 그 칸으로 갑니다.</div>' +
+      '<label class="ppb-f">금액 <input id="ppbV" inputmode="decimal" value="' + (r.v > 0 ? Math.round(r.v * 100) / 100 : '') + '" style="width:110px" oninput="ppbVEcho(this.value)"> 만원 <em class="wec" id="ppbVe">' + (r.v > 0 ? '= ' + man(r.v) + '원' : '') + '</em></label>' +
+      '<div class="ppb-hint">💡 앱이 짐작해서 넣지 않습니다 — 어느 칸인지 분명하지 않은 이름은 <b>사람이 고릅니다</b>. 한 번 고르면 다음부터 같은 이름은 그 칸으로 갑니다.<br>🤔 <b>어느 칸인지 모르겠으면</b> 「넣지 않음」 — 이 담보만 빼고 나머지는 그대로 들어갑니다. 나중에 「바꾼 뒤 보험」 카드에서 언제든 더할 수 있어요.</div>' +
       '<div class="ppb-fa"><button class="ppb-btn pri" onclick="ppbSet(\'row\')">고르고 ' + (rest > 1 ? '다음 주황 칸 ▸' : '표로 ▸') + '</button>' +
       '<button class="ppb-btn sec" onclick="ppbSet(\'skip\')">넣지 않음</button><button class="ppb-btn sec" onclick="ppbBack()">표로 돌아가기</button></div>';
   }
@@ -287,7 +295,9 @@ function ppbFixList() {
 function ppbSet(how) {
   var F = PPB.fix, it = PPB.items[F.i], P = it.P;
   if (how === 'prem') {
-    var pm = (document.getElementById('ppbPm') || {}).value || '', n = parseFloat(covIn(pm));
+    /* 판 X904 — 원으로 받습니다(제안서에 적힌 그대로). 만원 칸이던 때는 61200 이 월 6억이 됐습니다 (4번) */
+    var pm = (document.querySelector('#ppbPmW input') || {}).value || '', n = parseFloat(manOfWon(pm));
+    if (isFinite(n) && n >= 1000 && !confirm('월 보험료가 ' + fee(n) + ' 로 읽힙니다 — 맞나요? (원 단위로 적어 주세요 · 예: 61,200)')) return;
     P.premMan = isFinite(n) && n > 0 ? String(n) : ''; P.premSeen = true;
     P.years = ((document.getElementById('ppbYr') || {}).value || '').replace(/[^0-9]/g, '') || P.years;
     P.term = (document.getElementById('ppbTm') || {}).value || P.term;
@@ -296,6 +306,7 @@ function ppbSet(how) {
     if (how === 'skip') { r.skip = true; r.on = false; r.k = ''; ppbTeach(r.raw, ''); }
     else {
       var k = (document.getElementById('ppbK') || {}).value || '', v = parseFloat(covIn((document.getElementById('ppbV') || {}).value || ''));
+      if (isFinite(v) && v >= 100000 && (UNIT[k] || 'L') === 'L' && !confirm(man(v) + '원으로 읽힙니다 — 맞나요? (금액 칸은 만원 단위 · 예: 400)')) return;
       if (isFinite(v)) r.v = v;
       if (!k) { r.skip = true; r.on = false; ppbTeach(r.raw, ''); }
       else { if (!ppFits(k, r.v)) { alert('이 칸에 맞지 않는 금액입니다 — 단위(하루 · 매달 · 목돈)를 확인해 주세요.'); return; }
@@ -350,13 +361,124 @@ function ppbEnd() {
   if (rest.length) { PPB.hide = false; PPB.fix = null; ppbDraw(); return; }
   var done = I.filter(function (x) { return x.st === 'done'; }), bad = I.filter(function (x) { return x.st === 'err'; });
   PPB = null; ppbDraw();
+  if (done.length) ppbDoneCard(done.length, bad.length);   /* 판 X904 — 화면 안에 「다음은 이렇게」 */
   ppSet('<div class="note i">📚 <b>제안서 ' + I.length + '개를 다 봤습니다</b> — 넣은 것 <b>' + done.length + '개</b>' +
     (done.length ? '(' + done.map(function (x) { return esc(x.P.nm || x.name); }).join(' · ') + ')' : '') +
     (bad.length ? ' · 못 읽어 안 넣은 것 <b>' + bad.length + '개</b>(' + bad.map(function (x) { return esc(x.name); }).join(' · ') + ')' : '') +
     ' · 넣은 것은 <b>③ 추가 보험</b>에서 언제든 고칠 수 있습니다.</div>');
 }
+/* ══ 🧭 도우미 (판 X904) ══════════════════════════════════════════════════════════════
+   사장님 말씀 2026-12-14 「너가 사용하면서 어려울것들을 생각해봐. 그리고 정말 따라가면서 할수 있도록
+   혹시 헤메지 않도록 도우미를 만들어줘」
+   직접 써 보며 막힌 곳 —
+     ① 처음 보면 이 표가 무엇인지 모른다 → 30초 따라하기(말풍선 넷 · 처음 한 번 저절로 · 「❓ 처음 쓰는 법」 으로 다시)
+     ② 지금 무엇을 눌러야 하는지 모른다 → 「🧭 지금 할 일」 한 줄 + 단추 하나 + 누를 곳이 반짝 (ppbNext 한 곳이 답합니다 · 5번)
+     ③ 주황 칸이 긴 표 맨 아래에 숨는다 → 「⚠ 고칠 칸」 을 누르면 첫 주황 칸으로
+     ④ 보험료 칸이 「만원」 이라 제안서대로 61200 을 치면 월 6억 — <b>원으로 받고 되읽습니다</b>(wonBox · 4번)
+     ⑤ 못 읽은 파일은 왜 · 이제 무엇을
+     ⑥ 다 넣은 뒤 안내가 화면 밖(3,500px 아래)에 떴다 → 화면 안에 「다음은 이렇게」 카드
+     ⑦ 표를 연 채 새로고침하면 다 날아간다 → 나가기 전에 한 번 묻습니다                                     */
+var PPB_TOUR_LS = 'apex_ppb_tour_v1';
+var PPB_STEPS = ['올리기', '읽기', '주황 칸 고치기', '넣기', '전·후 보기'];
+/* 지금 할 일 — 이 물음에 답하는 곳은 여기 하나입니다 (5번) */
+function ppbNext() {
+  var I = PPB.items, run = 0, ok = 0, pic = false;
+  I.forEach(function (x) { if (x.st === 'run' || x.st === 'wait') { run++; if (/\.(png|jpe?g|heic|webp)$/i.test(x.name)) pic = true; } else if (x.st === 'ok') ok++; });
+  if (run) return { st: 1, say: '읽는 중이에요 — <b>' + (I.length - run) + ' / ' + I.length + '</b>개 읽음. 먼저 읽은 것부터 보셔도 됩니다.' + (pic ? ' 사진은 글자를 짐작해 읽느라 조금 더 걸려요.' : '') };
+  var F = ppbFixList();
+  if (F.length) return { st: 2, say: '주황 칸 <b>' + F.length + '개</b>만 고르면 넣을 수 있어요 — 앱이 어느 칸인지 모르는 것이라 사람이 골라야 합니다.', btn: '첫 주황 칸 고치기 ▸', fn: 'ppbFixFirst()', tgt: '#ppbWrap td.fix[data-ppbfi="' + F[0].i + ':' + F[0].w + '"], #ppbWrap td.fix' };
+  var oc = -1; I.forEach(function (x, i) { if (oc < 0 && x.st === 'ok' && x.use && x.P.ocr) oc = i; });
+  if (oc >= 0) return { st: 2, say: '📷 <b>' + (oc + 1) + '번</b>은 사진에서 짐작해 읽었어요 — 숫자를 원문과 맞춰 본 뒤 넣어야 합니다.', btn: (oc + 1) + '번 맞춰 보기 ▸', fn: 'ppbOne(' + oc + ')', tgt: '#ppbWrap [data-ppbone="' + oc + '"]' };
+  var can = I.filter(function (x) { return x.use && ppbReady(x); }).length, off = I.filter(function (x) { return x.st === 'ok' && !x.use; }).length;
+  if (can) return { st: 3, say: '다 됐어요 — <b>' + can + '개</b>를 「바꾼 뒤 보험」 에 넣을게요.' + (off ? ' 「넣기」 체크를 뺀 ' + off + '개는 넣지 않습니다.' : ''), btn: can + '개 넣기 ▸', fn: 'ppbGo()', tgt: '#ppbWrap [data-ppbgo]' };
+  if (ok) return { st: 3, say: '넣을 제안서의 <b>「넣기」</b> 를 체크해 주세요.', tgt: '#ppbWrap .ppb-use' };
+  return { st: 0, say: '하나도 못 읽었어요 — 글자가 없는 스캔이거나 담보 표가 없는 서류일 수 있어요. 사진이면 밝은 곳에서 다시 찍어 올리시거나, 「바꾼 뒤 보험」 의 <b>「+ 손으로」</b> 로 적어 주세요.', btn: '+ 다시 올리기', fn: 'ppPick()' };
+}
+function ppbCoachHtml() {
+  var N = ppbNext();
+  return '<div class="ppb-coach" data-ppbstep="' + N.st + '"><ol class="ppb-steps">' + PPB_STEPS.map(function (s, i) {
+    var c = i < N.st ? 'dn' : (i === N.st ? 'on' : '');
+    return '<li class="' + c + '"><i>' + (i < N.st ? '✓' : i + 1) + '</i>' + s + '</li>';
+  }).join('') + '</ol><div class="ppb-cr"><div class="sy">🧭 <b>지금 할 일</b> — ' + N.say + '</div>' +
+    (N.btn ? '<button class="ppb-btn pri" onclick="' + N.fn + '" data-ppbnext>' + N.btn + '</button>' : '') + '</div></div>';
+}
+function ppbFixFirst() { var L = ppbFixList(); if (L.length) ppbFix(L[0].i, L[0].w); }
+/* 누를 곳을 반짝 — 표를 다시 그릴 때마다 */
+function ppbPulse() {
+  [].forEach.call(document.querySelectorAll('.ppb-pulse'), function (e) { e.classList.remove('ppb-pulse'); });
+  if (!PPB || PPB.hide || PPB.fix) return;
+  var N = ppbNext(), e = null;
+  (N.tgt || '').split(', ').some(function (q) { e = q && document.querySelector(q); return !!e; });   /* 앞의 것부터 — 단추가 여는 그 칸 */
+  if (e) e.classList.add('ppb-pulse');
+}
+
+/* ── 30초 따라하기 ─────────────────────────────────────────────────── */
+function ppbTourSteps() { return [
+  { sel: '#ppbWrap thead th.hd', t: '세로 줄 하나가 <b>제안서 한 장</b>이에요', d: '올린 제안서가 1번 · 2번 … 으로 나란히 섭니다. 순위는 지금 보험에서 비는 곳을 얼마나 채우는지로 매겨요.' },
+  { sel: '#ppbWrap tbody tr:not(.grp) th.lb', t: '가로 줄은 <b>담보</b>예요', d: '같은 담보는 같은 줄에 서서 바로 견줘집니다. 금액이 큰 쪽이 보라색, 「—」 는 그 제안서에 <b>없다</b>는 뜻이에요(0 이 아닙니다).' },
+  { sel: '#ppbWrap .ppb-coach', t: '<b>지금 할 일</b>을 늘 여기서 알려 드려요', d: '주황 칸(못 읽은 보험료 · 어느 칸인지 모르는 담보)만 손보면 됩니다. 단추를 누르면 원문 그 줄 옆에서 고릅니다. 한 번 고르면 다음부터 같은 이름은 저절로 가요.' },
+  { sel: '#ppbWrap [data-ppbgo]', t: '마지막에 <b>이 단추 한 번</b>', d: '주황 칸이 없는 제안서만 「바꾼 뒤 보험」 에 들어갑니다. 넣은 뒤에도 카드에서 언제든 고칠 수 있어요.' }]; }
+function ppbTour(n) {
+  if (!PPB) return; var S = ppbTourSteps();
+  [].forEach.call(document.querySelectorAll('.ppb-tour-on'), function (e) { e.classList.remove('ppb-tour-on'); });
+  var b = document.getElementById('ppbTour');
+  if (n == null || n >= S.length || PPB.hide || PPB.fix) { PPB.tour = null; if (b) b.remove(); try { localStorage.setItem(PPB_TOUR_LS, '1'); } catch (e) {} return; }
+  PPB.tour = n;
+  var s = S[n], t = document.querySelector(s.sel); if (!t) { ppbTour(n + 1); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'ppbTour'; b.setAttribute('role', 'dialog'); document.body.appendChild(b); }
+  t.classList.add('ppb-tour-on');
+  try { t.scrollIntoView({ block: 'center' }); } catch (e) {}
+  b.innerHTML = '<div class="k">따라하기 ' + (n + 1) + ' / ' + S.length + '</div><div class="t">' + s.t + '</div><div class="d">' + s.d + '</div>' +
+    '<div class="a"><button class="ppb-btn sec sm" onclick="ppbTour(null)">그만 보기</button><button class="ppb-btn pri sm" onclick="ppbTour(' + (n + 1) + ')">' + (n + 1 < S.length ? '다음 ▸' : '알겠어요') + '</button></div>';
+  ppbTourPlace();
+}
+function ppbTourPlace() {
+  var b = document.getElementById('ppbTour'); if (!b || !PPB || PPB.tour == null) return;
+  var t = document.querySelector('.ppb-tour-on'); if (!t) return;
+  var r = t.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, bw = Math.min(340, W - 24), bh = b.offsetHeight || 170;
+  var top = r.bottom + 12; if (top + bh > H - 8) top = Math.max(8, r.top - bh - 12);
+  b.style.width = bw + 'px'; b.style.top = Math.round(top) + 'px';
+  b.style.left = Math.round(Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2))) + 'px';
+}
+/* 처음 한 번 — 다 읽은 제안서가 서면 저절로 */
+function ppbTourAuto() {
+  if (!PPB || PPB.hide || PPB.fix || PPB.tour != null || PPB.toured) return;
+  var seen = ''; try { seen = localStorage.getItem(PPB_TOUR_LS) || ''; } catch (e) {}
+  if (seen || !PPB.items.some(function (x) { return x.st === 'ok'; })) return;
+  PPB.toured = true; setTimeout(function () { ppbTour(0); }, 250);
+}
+
+/* ── 다 넣은 뒤 — 화면 안에 「다음은 이렇게」 ───────────────────────── */
+function ppbDoneCard(n, bad) {
+  var c = document.getElementById('ppbDone'); if (!c) { c = document.createElement('div'); c.id = 'ppbDone'; c.setAttribute('role', 'status'); document.body.appendChild(c); }
+  var tt = document.getElementById('baToast'); if (tt) { clearTimeout(tt._t); tt.style.opacity = '0'; }   /* 같은 말 — 카드가 대신합니다(폰에서 겹쳤습니다) */
+  var go = function (id, lb, sub) { return '<button onclick="ppbDoneGo(\'' + id + '\')"><b>' + lb + '</b><small>' + sub + '</small></button>'; };
+  c.innerHTML = '<div class="hh">✅ 제안서 ' + n + '개를 「바꾼 뒤 보험」 에 넣었어요' + (bad ? ' <em>· 못 읽은 ' + bad + '개는 안 넣음</em>' : '') + '</div>' +
+    '<div class="tx">이제 이렇게 이어 가세요 — 누르면 그 자리로 갑니다</div><div class="gs">' +
+    go('bwkNew', '① 넣은 것 보기', '상품 · 보험료 · 담보를 카드에서 고칩니다') +
+    go('bwkHave', '② 지금 보험 유지 · 배서 · 해지', '누르면 결과가 바로 바뀝니다') +
+    go('bsgBoard', '③ 전 · 후 한눈에', '고객에게 보여 줄 판') + '</div>' +
+    '<button class="x" onclick="ppbDoneGo(null)" aria-label="닫기">✕</button>';
+}
+function ppbDoneGo(id) {
+  var c = document.getElementById('ppbDone');
+  if (!id) { if (c) c.remove(); return; }
+  var e = document.getElementById(id) || document.getElementById('ppBox'); if (!e) return;
+  e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  e.classList.remove('ppb-flash'); void e.offsetWidth; e.classList.add('ppb-flash');
+}
+/* 금액 칸 되읽기 — 「= 400만원」 (만원 칸이라 4000000 을 치면 400억이 됩니다) */
+function ppbVEcho(v) { var e = document.getElementById('ppbVe'); if (!e) return; var n = parseFloat(covIn(v)); e.textContent = isFinite(n) && n > 0 ? '= ' + man(n) + '원' : ''; }
+/* 표를 연 채로 떠나면 읽은 것이 다 날아갑니다 — 한 번 묻습니다 */
+window.addEventListener('beforeunload', function (e) {
+  if (PPB && PPB.items.some(function (x) { return x.st === 'ok' && x.use; })) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('resize', ppbTourPlace);
+document.addEventListener('scroll', ppbTourPlace, true);
+
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape' || !PPB || PPB.hide) return;
+  if (PPB.tour != null) { ppbTour(null); return; }   /* 따라하기부터 닫습니다 */
   if (PPB.fix) ppbBack(); else ppbHide();
 });
 var PPB_NW = null;
@@ -417,8 +539,31 @@ function ppbCss() {
     '#ppbPill{position:fixed;right:16px;bottom:100px;z-index:1400;display:flex;gap:6px;font-family:"Pretendard Variable",Pretendard,sans-serif}',
     '.ppb-pillb{appearance:none;border:0;border-radius:999px;background:#191F28;color:#fff;font:inherit;font-size:14px;font-weight:800;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}',
     '.ppb-pillx{appearance:none;border:0;border-radius:50%;width:44px;height:44px;background:#fff;color:#333D4B;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.15);cursor:pointer}',
+    /* 🧭 도우미 (판 X904) */
+    '.ppb-coach{background:#F7F5FF;border:1.5px solid #DCD3FF;border-radius:16px;padding:12px 14px;margin:0 0 14px}',
+    '.ppb-steps{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0;flex-wrap:wrap}',
+    '.ppb-steps li{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#8B95A1;background:#fff;border-radius:999px;padding:4px 10px 4px 4px}',
+    '.ppb-steps li i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#E5E8EB;color:#6B7684;font-size:11px}',
+    '.ppb-steps li.dn{color:#4B23E8}.ppb-steps li.dn i{background:#5025FF;color:#fff}.ppb-steps li.on{color:#191F28;box-shadow:0 0 0 2px #5025FF inset}.ppb-steps li.on i{background:#191F28;color:#fff}',
+    '.ppb-cr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ppb-cr .sy{flex:1;min-width:220px;font-size:15px;line-height:1.55;color:#191F28}.ppb-cr .ppb-btn{flex:0 0 auto}',
+    'button.ppb-b{appearance:none;border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:800}',
+    '@keyframes ppbPulse{0%{box-shadow:0 0 0 0 rgba(80,37,255,.55)}70%{box-shadow:0 0 0 10px rgba(80,37,255,0)}100%{box-shadow:0 0 0 0 rgba(80,37,255,0)}}',
+    '.ppb-pulse{animation:ppbPulse 1.6s ease-out infinite;border-radius:12px}',
+    '.ppb-tour-on{outline:3px solid #5025FF!important;outline-offset:3px;border-radius:10px;position:relative;z-index:2}',
+    '#ppbTour{position:fixed;z-index:1600;background:#191F28;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-family:"Pretendard Variable",Pretendard,sans-serif}',
+    '#ppbTour .k{font-size:12px;color:#B0A3FF;font-weight:800}#ppbTour .t{font-size:16px;font-weight:800;margin:4px 0 6px;line-height:1.4}#ppbTour .d{font-size:13.5px;line-height:1.6;color:#E5E8EB}',
+    '#ppbTour .a{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#ppbTour .ppb-btn.sec{background:#333D4B;color:#fff}',
+    '.ppb-sp{background:#FFF8EC;color:#7A4A06;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:0 0 12px}',
+    '.ppb-pmw .uw{margin:0}.ppb-pmw .uw label{font-weight:800}.ppb .wec{font-style:normal;color:#5025FF;font-weight:800;margin-left:6px}',
+    '#ppbDone{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:1450;width:min(560px,calc(100vw - 24px));background:#fff;border:2px solid #5025FF;border-radius:18px;padding:14px 16px 14px;box-shadow:0 14px 36px rgba(25,31,40,.22);font-family:"Pretendard Variable",Pretendard,sans-serif}',
+    '#ppbDone .hh{font-size:16px;font-weight:800;padding-right:36px;line-height:1.4}#ppbDone .hh em{font-style:normal;color:#8B95A1;font-size:13px}#ppbDone .tx{font-size:13px;color:#6B7684;margin:4px 0 10px}',
+    '#ppbDone .gs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ppbDone .gs button{appearance:none;border:1.5px solid #E5E8EB;background:#F9FAFB;border-radius:12px;padding:10px;text-align:left;cursor:pointer;font:inherit}',
+    '#ppbDone .gs button:first-child{border-color:#5025FF;background:#F7F5FF}#ppbDone .gs b{display:block;font-size:14px}#ppbDone .gs small{display:block;font-size:12px;color:#6B7684;margin-top:3px;line-height:1.4}',
+    '#ppbDone .x{position:absolute;right:10px;top:10px;appearance:none;border:0;background:#F2F4F6;border-radius:10px;width:34px;height:34px;cursor:pointer}',
+    '@keyframes ppbFlash{0%,60%{box-shadow:0 0 0 4px #5025FF}100%{box-shadow:0 0 0 0 transparent}}.ppb-flash{animation:ppbFlash 2.2s ease-out 1}',
+    '@media (max-width:720px){#ppbDone{bottom:84px}#ppbDone .gs{grid-template-columns:1fr}.ppb-cr .ppb-btn{width:100%}}',
     '@media (max-width:720px){.ppb-bg{padding:0}.ppb{border-radius:0;min-height:100%;padding:14px 14px 20px}.ppb-hd h3{font-size:18px}.ppb-fx{grid-template-columns:1fr}.ppb-t th.lb{width:42%}}',
-    '@media print{.ppb-bg,#ppbPill{display:none!important}}'
+    '@media print{.ppb-bg,#ppbPill,#ppbTour,#ppbDone{display:none!important}}'
   ].join('\n');
   document.head.appendChild(s);
 }
