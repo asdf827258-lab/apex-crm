@@ -266,6 +266,57 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/지금 괜찮아요/.test(I.replyOf({ kind: 'care' }).steps[1][1]) && /결정은 천천히/.test(I.replyOf({ kind: 'care' }).obj[1][1]), '다정하게 — 「지금 괜찮아요」 한 마디 · 결정은 천천히');
   }
 
+  head('⑥+++++++++ 📌 누구에게 보냈어요? → 3일 뒤 「한 번 더」 (판 X886)');
+  {
+    const I = win._inw;
+    const META = { c1: { touch: [{ at: '2026-12-01', how: '전화', note: '첫 통화' }], nx: [{ k: 'a1', what: '보장분석 설명', due: '2026-12-20', at: '2026-12-01' }] } };
+    const saved = [];
+    let today = '2026-12-14';
+    Object.assign(win, {
+      clearTimeout() {}, CM: { loaded: true }, OS: { profile: { id: 'me' } },
+      OSC: { loaded: true, busy: false, list: [{ id: 'c1', advisor_id: 'me', name_masked: '김*수' }, { id: 'c2', advisor_id: 'me', name_masked: '이*희' }, { id: 'x9', advisor_id: 'other', name_masked: '남*분' }] },
+      cmIsMine: c => c.advisor_id === 'me', cmName: c => ({ c1: '홍길동', c2: '성춘향', x9: '변학도' })[c.id],
+      cmOf: id => (META[id] = META[id] || {}), cmMetaOf: id => META[id] || null,
+      cmNextAll: id => ((META[id] || {}).nx || []).slice(), cmNextPatch: (id, L) => ({ nx: L, next: null }), cmNextKey: () => 'nx' + saved.length,
+      cmToday: () => today,
+      cmSave: (id, patch, ok) => { saved.push([id, patch]); Object.assign(META[id] = META[id] || {}, patch); if (ok) ok(); }
+    });
+    I.LONG.P = { kind: 'cancer', cat: '암·치료비', title: 't' };
+    const sh = I.sentHtml();
+    is(/inwWhoOpen\(\)/.test(sh) && /3일 뒤/.test(sh) && /오늘 할 일/.test(sh), '한 장 창에 「📌 누구에게 보냈어요?」 · 3일 뒤 오늘 할 일에 「한 번 더」');
+    is(/sentHtml\(\) \+\s*replyHtml\(P\)/.test(SRC), '자리 — 저장·보내기 아래, 「궁금해요」 답장 대본 바로 위');
+    is(I.whoMine().map(c => c.id).join() === 'c1,c2', '내 고객만 고른다(남의 고객 x9 빠짐 · CRM 에 이미 있는 분만)');
+    win.CM.loaded = false;
+    win.inwWhoGo('c1');
+    is(saved.length === 0 && /불러오는 중/.test(I.whoRows()), '명단·관리 기록을 다 읽기 전엔 적지 않는다(덜 읽은 쪽지로 옛 접촉 기록을 덮지 않게)');
+    win.CM.loaded = true;
+    win.inwWhoGo('c1');
+    const p1 = (saved[0] || [])[1] || {};
+    const T = p1.touch || [], N = p1.nx || [];
+    is(saved.length === 1 && saved[0][0] === 'c1', '적기 한 번 = cmSave 한 번(접촉 기록 + 다음 할 일 한꺼번에)');
+    is(T.length === 2 && T[0].at === '2026-12-14' && T[0].how === '카톡' && T[0].note.indexOf('📣 한 장 — 「암·치료비」') === 0 && T[1].note === '첫 통화', '접촉 기록 맨 앞에 「📣 한 장 — 「주제」 … 보냄」 카톡 한 줄 · 옛 기록은 그대로');
+    const s1 = N.filter(x => x.what.indexOf('📣 「암·치료비」') === 0);
+    is(N.length === 2 && s1.length === 1 && s1[0].due === '2026-12-17' && N.some(x => x.what === '보장분석 설명'), '다음 할 일에 3일 뒤(12-17) 「답 없으면 한 번 더」 · 있던 할 일은 그대로');
+    today = '2026-12-15';
+    win.inwWhoGo('c1');
+    const N2 = META.c1.nx.filter(x => x.what.indexOf('📣 「암·치료비」') === 0);
+    is(saved.length === 2 && N2.length === 1 && N2[0].due === '2026-12-18' && META.c1.touch.length === 3, '같은 주제를 또 보내면 「한 번 더」 줄을 쌓지 않고 날짜만 옮긴다(12-18)');
+    win.inwWhoGo('x9');
+    is(saved.length === 2, '남의 고객은 적지 않는다');
+    I.LONG.P = { kind: 'care', cat: '간병·치매', title: 't' };
+    win.inwWhoGo('c1');
+    is(META.c1.nx.filter(x => x.what.indexOf('📣 「') === 0).length === 2, '다른 주제는 따로 한 줄');
+    is(I.whoList()[0].id === 'c2', '고르기 목록 — 아직 안 보낸 분이 맨 위');
+    is(I.sentRecent().length === 1 && /홍길동/.test(I.sentHtml()) && /12월 18일/.test(I.sentHtml()), '창 아래 「최근 보낸 분」 · 한 번 더 날짜');
+    today = '2026-12-30';
+    is(I.kPlus(3) === '2027-01-02', '날짜는 한국 날짜 + 3일(달·해 넘김도)');
+    I.LONG.P = { _pol: { kicker: '국민연금' }, title: 't' };
+    win.inwWhoGo('c2');
+    is(/📣 한 장 — 「국민연금」 오늘의 한 장 보냄/.test(META.c2.touch[0].note), '오늘의 한 장(정책)도 같은 길');
+    const blk = SRC.slice(SRC.indexOf('📌 누구에게 보냈어요? → 3일 뒤'), SRC.indexOf('📦 상품 뉴스 — 정책·상품 뉴스 화면에서'));
+    is(blk.length > 1000 && (blk.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|localStorage/.test(blk.replace(/\/\*[\s\S]*?\*\//g, '')), '새 표·새 저장 길 0 — CRM 의 cmSave 하나만');
+  }
+
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');
@@ -273,7 +324,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
   head('⑧ 옛 폰 · 이 기기에만');
   const c2 = code.replace(/\/\/[^\n]*/g, '');
   is(!/=>/.test(c2) && !/\(\?<[=!]/.test(c2) && !/\blet\s|\bconst\s|`/.test(c2), 'ES5 — 화살표·let·const·템플릿 글자·lookbehind 없음');
-  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch 만');
+  is(!/fetch\(|supabase|osClient|XMLHttpRequest/.test(c2), '서버를 부르는 줄이 없다 — 사진·이름은 localStorage(apex_inw_me_v1) · 그림은 CRM 의 cnImgFetch · 보낸 기록은 CRM 의 cmSave 만');
 
   console.log('\n' + (bad ? '✗ ' + bad + '/' + n + ' 실패' : '✓ ' + n + '개 모두 통과'));
   process.exit(bad ? 1 : 0);
