@@ -17,7 +17,8 @@
          기간 · 금액 숫자 없음 · 서버 0 · 저장 0 · tnum 없음 · A4 한 장(210 × 297mm)
      [9] 📂 우리 CRM 자료 (판 X911 · 「아니 내 CRM에 있는 내용으로 자료를 보태라고」) —
          앱 파일 셋(apex-stage · ta-open · ta-msg)을 불러 씀 · 글을 베껴 두지 않음 · 명단(DG_CRM)의 글이 앱에 다 있나
-         (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸         */
+         (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸
+     [10] 🔎 크게 · 또렷하게 (판 X912) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄 */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -161,6 +162,19 @@ is(!!S && !!M && !lost.length, '명단의 글이 앱에 다 있다 — 앱에서
 is(/못 찾았어요 — 지어내지 않습니다/.test(BODY) && /앱 자료 파일을 못 읽었어요/.test(BODY), '못 찾으면 못 찾았다고 적음 — 지어내지 않음 (1번)');
 is(/'일시':'○월 ○일\(○\) ○시'/.test(BODY) && BODY.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((BODY.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
 is(!/\.ch\b[^{]*\{[^}]*\}/.test((PG.match(/\.crm[^{]*\{[^}]*\}/g) || []).join('')) && /class="kd"/.test(BODY) && !/<span class="ch">/.test(BODY), 'CRM 칸 이름표가 장 나눔(.ch)과 안 겹침 — 인쇄가 쪽마다 안 끊김');
+
+console.log('\n[10] 🔎 크게 · 또렷하게 (판 X912 · 「가독성이 떨어져서 조금 더 잘 보이게 해줘」)');
+const CSS = ((PG.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1]).replace(/\/\*[\s\S]*?\*\//g, '');
+const SCR = (() => { let o = '', i = 0; while (i < CSS.length) { const k = CSS.indexOf('@media print{', i); if (k < 0) { o += CSS.slice(i); break; } o += CSS.slice(i, k); let d = 0, j = CSS.indexOf('{', k); for (; j < CSS.length; j++) { if (CSS[j] === '{') d++; else if (CSS[j] === '}') { d--; if (!d) break; } } i = j + 1; } return o; })();
+const lastPx = sel => { const re = new RegExp('(?:^|[}\\s,])' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{[^}]*?font-size:([0-9.]+)px', 'g'); let m, v = null; while ((m = re.exec(SCR))) v = +m[1]; return v; };
+const NEED = [['.lead', 17], ['.do li', 16], ['.msg', 16], ['.box', 16], ['.tb', 15.5], ['.ck label', 16], ['.crm summary', 16], ['.crm .bd .tx', 16], ['.crm .aim', 16], ['.crm .bd', 15.5]];
+const small = NEED.filter(([k, n]) => !(lastPx(k) >= n)).map(([k, n]) => k + '=' + lastPx(k) + '(≥' + n + ')');
+is(!small.length, '화면 본문 글씨 — 설명 · 할 일 · 문구 · 상자 · 표 · CRM 칸이 16px 안팎 이상' + (small.length ? ' — 작음: ' + small.join(', ') : ''));
+is(/:root\{--sub:#4E5968\}/.test(SCR), '옅은 회색 글씨를 진하게 (--sub #4E5968)');
+const svgFs = (BODY.match(/<svg[\s\S]*?<\/svg>/g) || []).join('').match(/font-size="([0-9.]+)"/g) || [];
+const tiny = svgFs.map(x => +x.match(/[0-9.]+/)[0]).filter(v => v < 12);   // 폰 화면 속 「퍼미션 87 홍길동」(12) 은 그림 속 폰 글씨라 12 까지
+is(svgFs.length > 50 && !tiny.length, '그림 안 글씨도 12 이상 — 대부분 13.5 이상 (' + svgFs.length + '곳' + (tiny.length ? ' — 작음 ' + tiny.length + '곳' : '') + ')');
+is(/\.bar b\{[^}]*white-space:nowrap/.test(SCR) && /\.bar\{overflow-x:auto/.test(SCR), '위 띠 제목이 한 글자씩 세로로 쌓이지 않음');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
