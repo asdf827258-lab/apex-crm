@@ -2894,7 +2894,7 @@
   var PLACE_G = {
     st_ta: ['ref_hidden'],
     st_ap: ['fact_find', 'cs_deck', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
-    st_an: ['frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
+    st_an: ['an_hub', 'frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
     st_pc: ['cs_calc', 'finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'cs_gso'],   /* 판 X854 — 보험사 전산은 🔎 찾아보기 한 칸으로(아래 find) */
     st_cm: ['cc_hub', 'pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],

@@ -104,6 +104,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       find: [['AI 비서', 'assistant'], ['음성 비서', 'voiceasst'], ['업적', 'myperf'], ['하루 도구', 'day_hub']] },
     { host: 'cust_hub', group: '내 고객', n: 3, keep: ['clients'], side: ['keep4', 'rjnews'],
       find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
+    /* 🛡 판 X887 — 전&후 만들기는 온 화면(app/ba.html)으로 열려 띠가 안 섭니다(full). old — 판 X787 · X553 에 전&후 만들기 안으로 들어가 숨은 일곱 */
+    { host: 'an_hub', group: '증권 분석', n: 3, full: ['frmake'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets'], side: ['compare', 'interpret'],
+      find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['전&후', 'frmake'], ['증권 분석', 'an_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */

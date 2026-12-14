@@ -1,9 +1,9 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-14 09:00",
+  "뽑은판": "2026-12-14 09:40",
   "갈래수": 16,
-  "화면수": 133,
-  "메뉴에서는수": 33,
+  "화면수": 134,
+  "메뉴에서는수": 31,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -133,16 +133,22 @@
           "hide": true
         },
         {
+          "id": "an_hub",
+          "icon": "🛡",
+          "title": "보장분석",
+          "hide": false
+        },
+        {
           "id": "frmake",
           "icon": "🔀",
           "title": "보장분석 전&후 만들기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "compare",
           "icon": "📊",
           "title": "제안서 비교",
-          "hide": false
+          "hide": true
         },
         {
           "id": "onecmp",
@@ -166,7 +172,7 @@
           "id": "interpret",
           "icon": "🧠",
           "title": "보험 해석",
-          "hide": false
+          "hide": true
         },
         {
           "id": "treatpay",
