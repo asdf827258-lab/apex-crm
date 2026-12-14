@@ -413,7 +413,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     win.inwWhoGo('c2');
     is(c6.length === 1 && c6[0].join() === 'ta,1,inw:c2', '보낸 고객을 적으면 600클럽 TA +1P(열쇠 = 고객 · 같은 분 하루 한 번은 c6Act 가 막음)');
     const hb = SRC.slice(SRC.indexOf('📰 뉴스·미끼 센터 · 💬 답장 왔어요'), SRC.indexOf('🗂 상담 준비 한 장 · 🔁 다른 각도 한 장 · 🎣 미끼 레이더 한 곳'));
-    win.__T = { saved, META };
+    win.__T = { saved, META, c6 };
     const hc = hb.replace(/\/\*[\s\S]*?\*\//g, '');
     is(hb.length > 3000 && (hc.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|setItem/.test(hc), '새 표·새 저장 길 0 — 답장은 cmSave 한 번 · 미끼 뉴스는 읽기만(setItem 없음)');
   }
@@ -458,6 +458,53 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is((m2.match(/inwMkPin\(/g) || []).length === 2 && /📌 팀 · 성춘향/.test(m2) && /🎭 이달의 컨셉/.test(m2) && /id="nwcMkNew"/.test(m2) && /go\('insight'\)/.test(m2) && /go\('mikki'\)/.test(m2) && /예전 미끼 레이더 자세히/.test(m2), '🎣 한 곳 — 모은 소식(팀에 올리기는 아직 안 올린 것만) · 컨셉 · 이달 신상품 · 상품전략기 · 예전 화면은 「자세히」');
     const sq = fs.readFileSync(path.join(ROOT, 'migration_91_mikki_picks.sql'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     is(/for insert to authenticated\s+with check \(key = 'mikki_picks'\)/.test(sq) && /for update to authenticated\s+using \(key = 'mikki_picks'\)\s+with check \(key = 'mikki_picks'\)/.test(sq) && !/for delete|for all|to anon|to public/.test(sq), 'SQL — 팀원은 mikki_picks 한 줄만 넣고 고침(지우기·anon 없음 · db_sources 와 같은 방식)');
+  }
+
+  head('⑥+++++++++++++ 🤝 상담 결과 한 줄 · 📈 깔때기 · 🧩 소식 → 맞는 상품 · 📰 뉴스 오래됨 (판 X906)');
+  {
+    const I = win._inw, saved = win.__T.saved, META = win.__T.META, c6 = win.__T.c6;
+    let last = null; const _ce = win.document.createElement;
+    win.document.createElement = () => (last = { style: {} });
+    is(META.c1.touch.some(x => x.note === '📅 약속 — 「암·치료비」 12월 18일' && x.how === '카톡'), '📅 약속 날짜를 적으면 접촉 기록에도 「📅 약속」 한 줄(깔때기가 셈)');
+    let sr = I.sentRows();
+    is(/🤝 12월 18일 상담 약속/.test(sr) && /inwPrepOpen\('c1'\)/.test(sr) && !/inwResOpen\('c1'\)/.test(sr), '📌 줄 — 약속 날 전에는 「🤝 상담 약속」 + 🗂 상담 준비');
+    META.c1.nx.forEach(x => { if (/^🤝 /.test(x.what)) x.due = '2026-12-15'; });
+    sr = I.sentRows();
+    is(/inwResOpen\('c1'\)/.test(sr) && /🤝 상담 어땠어요\?/.test(sr), '약속 날이 되면 「🤝 상담 어땠어요?」');
+    win.inwResOpen('c1');
+    is(last && /홍길동님 상담 어땠어요\? — 「암·치료비」/.test(last.innerHTML) && (last.innerHTML.match(/inwResGo\('(ok|wait|no)'\)/g) || []).length === 3, '결과 세 단추 — ✅ 계약했어요 · ⏸ 생각해 볼게요 · ✋ 이번엔 안 해요');
+    const b0 = saved.length, n0 = c6.length;
+    win.inwResGo('ok');
+    const nxOk = META.c1.nx.filter(x => /^🎁 「암·치료비」 계약 — 소개 여쭙기/.test(x.what));
+    is(saved.length === b0 + 1 && META.c1.touch[0].note === '🤝 상담 — 「암·치료비」 ✅ 계약했어요' && META.c1.touch[0].how === '만남' && nxOk.length === 1 && nxOk[0].due === '2026-12-22' && !META.c1.nx.some(x => /^🤝 /.test(x.what)) && META.c1.nx.some(x => x.what === '보장분석 설명'), '✅ — 접촉 기록(만남) + 약속 줄이 7일 뒤 「🎁 소개 여쭙기」 로 · cmSave 한 번 · 다른 할 일 그대로');
+    is(c6.slice(n0).map(x => x.join()).join('|') === 'cho,1,inwcho:c1|con,1,inwcon:c1', '🏆 600클럽 — 초회상담 + 계약체결 저절로(열쇠 = 고객)');
+    is(last && /소개 여쭙기 — 다섯 마디/.test(last.innerHTML) && (last.innerHTML.match(/inwFolCopy\(/g) || []).length === 5 && /inwRefGo\(\)/.test(last.innerHTML) && !/\d만|\d원|\d%/.test(last.innerHTML.replace(/inwFolCopy\(\d\)/g, '')), '계약 뒤 바로 🎁 소개 대본 다섯 마디(복사) · 숫자 없음');
+    win.inwResGo('wait');
+    is(saved.length === b0 + 1, '약속 줄이 없으면 결과를 또 안 적는다');
+    sr = I.sentRows();
+    is(/✅ 12월 15일 계약했어요/.test(sr) && /inwFolOpen\('c1'\)/.test(sr), '📌 줄 — 「✅ 계약했어요」 + 🎁 소개 여쭙기 대본');
+    win.inwRefGo();
+    is(saved.length === b0 + 2 && META.c1.touch[0].note === '🎁 소개 여쭤봄 — 「암·치료비」' && !META.c1.nx.some(x => /^🎁 /.test(x.what)) && c6[c6.length - 1].join() === 'ref,1,inwref:c1', '「🎁 소개 여쭤봤어요」 — 접촉 기록 + 🎁 할 일 끝 + 600클럽 소개 여쭙기(누를 때만)');
+    win.inwRefGo();
+    is(saved.length === b0 + 2, '두 번 눌러도 한 번만');
+    const pw = I.resPatch('c4', '간병·치매', 'wait'), pn = I.resPatch('c4', '간병·치매', 'no');
+    is(pw.nx.some(x => /^⏸ 「간병·치매」 생각해 볼게요 — 다시 여쭙기/.test(x.what) && x.due === '2026-12-22') && pn.nx.some(x => /^☕ 「간병·치매」 안부 한 번/.test(x.what) && x.due === '2027-03-15') && pw.touch[0].note === '🤝 상담 — 「간병·치매」 ⏸ 생각해 볼게요', '⏸ 7일 뒤 다시 여쭙기 · ✋ 90일 뒤 안부 한 번');
+    const S = I.sentStats();
+    is(S.appt === 1 && S.deal === 1 && S.by['암·치료비'].a === 1 && S.by['암·치료비'].c === 1, '📈 깔때기 — 약속 1 · 계약 1(같은 분·같은 갈래 한 번)');
+    is(/약속 <b>1<\/b>번 · 계약 <b>1<\/b>번/.test(I.meHtml()) && /약속 1 · 계약 1/.test(I.meHtml()), '📌 내가 보낸 한 장 — 보낸 · 답장 · 약속 · 계약 네 칸');
+    is(I.funnelHint({ by: { '간병·치매': { s: 4, r: 0, a: 0, c: 0 } } }).indexOf('「간병·치매」 한 장은 아직 답장이 없어요') === 0 && I.funnelHint({ by: { k: { s: 5, r: 3, a: 0, c: 0 } } }).indexOf('답장은 오는데 약속까지') > 0 && I.funnelHint({ by: { k: { s: 5, r: 4, a: 3, c: 0 } } }).indexOf('약속은 잡히는데 계약까지') > 0 && I.funnelHint({ by: { k: { s: 2, r: 0, a: 0, c: 0 } } }) === '', '끊기는 칸 한 줄 — 앞 칸이 3번 넘을 때만(적으면 말 안 함)');
+    is(I.mkCatOf('유병자 간편보험, 3개월 내 입원만 물어본다') === '간편·유병자' && I.mkCatOf('표적항암제 건보 적용 확대') === '암·치료비' && I.mkCatOf('간병비 부담 커진다') === '간병·치매' && I.mkCatOf('실손 비급여 개편') === '건강·수술' && I.mkCatOf('코스피 오름세') === '', '🧩 기사 제목 → 갈래 짐작(모르면 안 붙임)');
+    const D = { list: [{ id: 'q1', cat: '간편·유병자', title: '간편 건강보험', ic: '🫶', numbers: [{ label: '암진단비', value: '최대 3,000만원' }] }, { id: 'q2', cat: '간편·유병자', title: '간편 수술보험', numbers: [] }, { id: 'q3', cat: '암·치료비', title: '암', numbers: [{ label: '암진단비', value: '1,000만원' }] }] };
+    const it = { title: '유병자 간편보험, 3개월 내 입원만 물어본다', source: '한국경제', date: '2026-12-14' };
+    is(I.mkMatch(it, D).map(p => p.id).join() === 'q1' && /🧩 맞는 상품 · 간편·유병자/.test(I.mkMatchHtml(it, 0, D)) && /inwMkMatch\(0,'q1'\)/.test(I.mkMatchHtml(it, 0, D)), '맞는 상품 — 그 갈래 · 약관 근거 큰 숫자가 있는 것만(둘까지)');
+    const nw = I.mkNewsOf(it), lp = I.longPlan(Object.assign({}, D.list[0], { get: [], not: [], mkNews: nw }));
+    is(lp.news === nw && nw.h === it.title && nw.src === '한국경제 · 2026-12-14 보도' && !/\d/.test(nw.s), '기사 → 📰 실제 뉴스 자리(제목 그대로 · 출처·날짜 · 덧붙인 말에 숫자 없음)');
+    is(I.newsOld({ at: '2022' }) && I.newsOld({ at: '2025-11' }) && !I.newsOld({ at: '2025-12' }) && !I.newsOld({ at: '' }) && !I.newsOld(null), '📰 1년 넘었나 — 자료 시점(at)으로만(없으면 안 따짐 · 법 조항 등)');
+    is(I.staleList().map(x => x.k).join() === 'care,brainheart,life' && /간병\(2025년 9월\) · 뇌·심장\(2025년 9월\) · 종신\(2022년\)/.test(I.staleMk()), '지금(12-15) 1년 넘은 뉴스 표 = 간병·뇌심장(2025년 9월) · 종신(2022년) — 🎣 칸에 알림');
+    is(/2022년<\/b> 자료예요/.test(I.staleHtml({ kind: 'life', cat: '종신·정기', title: '종신' })) && I.staleHtml({ kind: 'cancer', cat: '암·치료비', title: '암' }) === '' && I.staleHtml({ kind: 'life', cat: '종신·정기', title: '종신', mkNews: nw }) === '', '한 장 창 알림 — 오래된 표를 쓸 때만 · 새 기사를 넣었으면 안 뜸');
+    const fb = SRC.slice(SRC.indexOf('🤝 상담 결과 한 줄 · 📈 내 한 장 깔때기'), SRC.indexOf('/* 점검용 */')).replace(/\/\*[\s\S]*?\*\//g, '');
+    is(fb.length > 3000 && (fb.match(/cmSave\(/g) || []).length === 2 && !/from\(|osClient|supabase|setItem|fetch\(/.test(fb), '새 표·새 저장 길 0 — 결과 cmSave 한 번 · 🎁 여쭤봤어요 cmSave 한 번');
+    win.document.createElement = _ce;
   }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
