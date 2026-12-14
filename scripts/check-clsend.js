@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -33,6 +33,11 @@ if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localSto
 if (RV === 5) JS = JS.replace(/보험사 심사 결과에 따릅니다/g, '보험사가 정합니다');
 if (RV === 6) JS = JS.replace("var FAX_KEY", "var X_FAX={'삼성생명':'02-000-0000'};\n  var FAX_KEY");
 if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'");
+if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
+if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
+if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
+if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
 const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
@@ -115,6 +120,8 @@ is(!/name|diagnosis|kcd/.test((JS.match(/L\.push\(\{[^}]*\}/) || [''])[0].replac
 console.log('\n⑤-2 서버 함수 claim-fax — 지나가기만 한다');
 let FN = R('netlify/functions/claim-fax.js');
 if (RV === 10) FN = FN.replace('const dryRun = b.dryRun !== false;', 'const dryRun = b.dryRun === true;');
+if (RV === 12) FN = FN.replace(', showMessageList: true }', ' }');
+if (RV === 13) FN = FN.replace('if (!ID.test(mid) && !ID.test(gid)) return bad(400, "접수 번호가 없습니다.");', '');
 if (RV === 11) FN = FN.replace('if (!(role === "admin" || role === "owner" || allow.indexOf(me.id) >= 0))', 'if (false)');
 const FNC = FN.replace(/\/\*[\s\S]*?\*\//g, '');
 is(!/console\.(log|error|warn)/.test(FNC), '  본문을 찍지 않는다 (console 0)');
@@ -128,15 +135,17 @@ async function fnRun() {
   new Function('module', 'exports', 'require', 'process', 'Buffer', 'fetch', FN)(mod, mod.exports, require, fakeProc, Buffer, (u, o) => fakeFetch(u, o));
   return mod.exports.handler;
 }
-let calls = [], role = 'owner';
+let calls = [], bodies = [], role = 'owner';
 const fakeProc = { env: {} };
 function fakeFetch(u, o) {
-  calls.push(u);
+  calls.push(u); bodies.push((o && o.body) || '');
   const J = (x) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(x) });
   if (u.includes('/auth/v1/user')) return J({ id: 'u1' });
   if (u.includes('/rest/v1/profiles')) return J([{ role }]);
   if (u.includes('/storage/v1/files')) return J({ fileId: 'F1' });
-  if (u.includes('send-many')) return J({ groupInfo: { _id: 'G1' }, messageList: [{ messageId: 'M1' }], failedMessageList: [] });
+  if (u.includes('/messages/v4/list?messageId=M4V20261214A1B2C3')) return J({ limit: 1, messageList: { M4V20261214A1B2C3: { messageId: 'M4V20261214A1B2C3', type: 'FAX', status: 'COMPLETE', statusCode: '4000', reason: '솔라피 문구' } } });
+  if (u.includes('/messages/v4/list?groupId=G4V20261214D4E5F6')) return J({ limit: 1, messageList: { M9: { messageId: 'M9', type: 'FAX', status: 'PENDING', statusCode: '2000', reason: '' } } });
+  if (u.includes('send-many')) return J({ groupInfo: { _id: 'G4V20261214D4E5F6' }, messageList: [{ messageId: 'M4V20261214A1B2C3' }], failedMessageList: [] });
   return Promise.reject(new Error('모르는 곳 ' + u));
 }
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type /Page>>endobj\n' + 'x'.repeat(200)).toString('base64');
@@ -152,9 +161,38 @@ const fnDone = (async () => {
   is(r.statusCode === 200 && j.dryRun === true && !calls.some(u => u.includes('solapi')), '  미리보기는 솔라피를 안 부른다');
   r = await H(ev({ to: '12', pdf: PDF }, true)); is(r.statusCode === 400, '  번호가 이상하면 400');
   r = await H(ev({ to: '0269441200', pdf: Buffer.from('hello').toString('base64') }, true)); is(r.statusCode === 400, '  PDF 가 아니면 400');
-  calls = []; r = await H(ev({ to: '0269441200', pdf: PDF, dryRun: false }, true)); j = JSON.parse(r.body);
+  calls = []; bodies = []; r = await H(ev({ to: '0269441200', pdf: PDF, dryRun: false }, true)); j = JSON.parse(r.body);
   is(r.statusCode === 200 && j.sent === true && calls.some(u => u.includes('/storage/v1/files')) && calls.some(u => u.includes('send-many')), '  보내면 파일을 올리고 FAX 로 보낸다');
+  const sb = JSON.parse(bodies[calls.findIndex(u => u.includes('send-many'))] || '{}');
+  is(sb.showMessageList === true && j.messageId === 'M4V20261214A1B2C3', '  ★ 판 X903 — 접수 번호가 돌아온다 (showMessageList:true · 없으면 도착 확인을 못 한다)');
+  console.log('\n⑤-3 📠 도착 확인 (판 X903) — 누를 때 한 번 · 솔라피 말 그대로');
+  r = await H(ev({ ask: 'status', messageId: 'M4V20261214A1B2C3' }, true)); j = JSON.parse(r.body);
+  is(r.statusCode === 200 && j.status === 'COMPLETE' && j.statusCode === '4000' && j.reason === '솔라피 문구', '  솔라피가 돌려준 status · 코드 · 이유를 그대로 넘긴다');
+  r = await H(ev({ ask: 'status', groupId: 'G4V20261214D4E5F6' }, true)); j = JSON.parse(r.body);
+  is(r.statusCode === 200 && j.status === 'PENDING', '  접수 번호가 없던 옛 건은 묶음 번호(groupId)로 묻는다');
+  calls = []; r = await H(ev({ ask: 'status', messageId: '../x' }, true));
+  is(r.statusCode === 400 && !calls.some(u => u.includes('solapi')), '  이상한 번호는 솔라피에 안 묻는다 (400)');
+  role = 'member'; r = await H(ev({ ask: 'status', messageId: 'M4V20261214A1B2C3' }, true)); role = 'owner';
+  is(r.statusCode === 403, '  도착 확인도 관리자 · 대표만 (403)');
 })();
+
+const ST = (JSC.match(/function stHtml\(x, i\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/솔라피가 돌려준 말 그대로/.test(ST) && !/'4000'|'3000'|'2000'|수신완료|도착했습니다/.test(JSC), '  화면은 솔라피 말을 그대로 적는다 — 코드 뜻을 지어 풀지 않는다 (1번)');
+is(/onclick="clsFaxCheck\(/.test(JSC) && !/setTimeout\([^)]*faxCheck|setInterval/.test(JSC), '  누를 때만 묻는다 — 저절로 되풀이해 묻지 않는다 (7번)');
+
+console.log('\n⑤-4 🧾 보낸 것 ↔ 청구 기록 (판 X907)');
+const SH = (JSC.match(/function sentHtml\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/lsGet\(LOG_KEY/.test(SH) && !/lsSet|fetch|call\(/.test(SH), '  고객 창의 「이 분께 보낸 것」 은 보낸 기록 한 곳을 읽기만 한다 — 다시 적지 않고 서버도 안 부른다 (5번 · 7번)');
+is(/x\.cid === cid/.test(SH), '  그 분 것만 — 다른 고객의 보낸 기록이 섞이지 않는다');
+is(/h\+=clsSentHtml\(c\.id\)/.test(IDX.slice(IDX.indexOf('function clmHtml('), IDX.indexOf('function clmHtml(') + 4000)), '  고객 창 「🧾 청구」 가 그것을 부른다');
+const TC = (JSC.match(/function toClaim\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/clmReady\(\) === 'ok'/.test(TC) && /clmOpen\(''\)/.test(TC) && !/sb\.from|insert\(/.test(TC), '  「🧾 청구 기록에 적기」 는 칸을 열기만 — 서버 규칙이 섰을 때만 열고, 저절로 적지 않는다 (사람이 누른다)');
+
+console.log('\n⑤-5 📮 보완 서류 보내기 (판 X908)');
+const SUPP = (IDX.match(/function clmSupp\(id\)\{[\s\S]*?\n\}/) || [''])[0];
+is(/clsOpenFor\('보완 서류 제출'/.test(SUPP) && !/diagnosis|kcd_code|treatment|surgery/.test(SUPP), '  표지에는 치료받은 날만 — 진단명 · 코드 · 치료를 보험사로 나가는 종이에 저절로 옮기지 않는다 (3번)');
+is(/r\.status==='supplement'&&typeof clsOpenFor==='function'/.test(IDX), '  단추는 「보완 필요」 줄에만 선다');
+is(/S\.memo = S\.pend \|\| ''; S\.pend = '';/.test(JSC), '  보내기 화면은 그 한 줄을 받아 한 번만 쓴다 (다음 고객에게 안 남는다)');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
