@@ -969,46 +969,88 @@ h2 em.h{color:var(--ih-d)}
 .fk.h .bd{background:var(--ih-l);color:var(--ih-d)}
 .fk.h .go{color:var(--ih-d)}
 #coverH{--acc:#f2b8d2;--cv1:#4a1430;--cv2:#1a0a14;--cv3:#0a0408}
-.ih-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
-@media(max-width:820px){.ih-flow{grid-template-columns:1fr 1fr}}
-.ih-st{background:var(--card);border:1px solid #eadde4;border-radius:16px;padding:18px 16px}
-.ih-st .k{font-size:13.5px;font-weight:800;color:var(--ink3)}
-.ih-st .v{margin-top:8px;font-size:clamp(22px,2.6vw,30px);font-weight:900;letter-spacing:-.04em;color:var(--ink)}
-.ih-st .d{margin-top:6px;font-size:13.5px;color:var(--ink2);line-height:1.6}
-.ih-st.on{background:linear-gradient(150deg,#fff6fa,#fbe6ef);border-color:#e7bfd2}
-.ih-st.on .v{color:var(--ih-d)}
-.ih-none{margin-top:8px;background:#fff;border:1.5px dashed #d9c3cf;border-radius:16px;padding:22px 20px;
-  font-size:15px;line-height:1.8;color:var(--ink2)}
-.ih-bars{display:grid;gap:14px;margin-top:8px}
-.ih-bar .k{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800;color:var(--ink)}
-.ih-bar .tr{margin-top:8px;height:22px;border-radius:999px;background:#f1eaee;overflow:hidden}
-.ih-bar .tr i{display:block;height:100%;border-radius:999px;background:var(--ih)}
-.ih-bar.cash .tr i{background:#0f9d58}
-.ih-say{margin-top:18px;border-radius:16px;padding:18px 20px;font-size:16px;line-height:1.8;font-weight:600}
-.ih-say.short{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
-.ih-say.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
-.ih-note{margin-top:14px;font-size:13.5px;color:var(--ink3);line-height:1.7}
-/* 이야기 결 (판 X903 · 사장님 말씀 「조금 더 부드럽고 스토리 그리고 디자인 잘 짜서」) */
-#trackH .ch.h b{margin-right:4px}
-.ih-road{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
-@media(max-width:820px){.ih-road{grid-template-columns:1fr}}
-.ih-st .ic{font-size:26px;line-height:1;margin-bottom:10px}
-.ih-road .ih-st .v{font-size:clamp(20px,2.2vw,24px)}
-.ih-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-@media(max-width:820px){.ih-two{grid-template-columns:1fr}}
-.ih-two .ih-st .v{font-size:clamp(19px,2.1vw,23px);line-height:1.45}
-.ih-quote{margin-top:22px;padding:16px 20px;border-left:4px solid var(--ih);background:var(--ih-l);
-  border-radius:0 14px 14px 0;font-size:clamp(16px,1.6vw,18px);line-height:1.75;color:var(--ink);font-weight:600}
-.ih-time{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0;max-width:860px}
-.ih-time li{display:flex;gap:16px;align-items:flex-start;position:relative;padding:0 0 22px}
-.ih-time li:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:#eadde4}
-.ih-time .dot{flex:0 0 40px;height:40px;border-radius:50%;background:#fff;border:2px solid #e3cbd7;color:var(--ih-d);
-  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
-.ih-time li.on .dot{background:var(--ih);border-color:var(--ih);color:#fff}
-.ih-time li>div>b{display:block;font-size:clamp(18px,1.9vw,21px);color:var(--ink);letter-spacing:-.03em;margin-top:6px}
-.ih-time p{margin:6px 0 0;font-size:15.5px;line-height:1.75;color:var(--ink2)}
-.ih-time li.on>div>b{color:var(--ih-d)}
-.ih-time p b{color:var(--ink);font-weight:800}
+/* 판 X921 · 사장님 말씀 2026-12-14 「디자인을 아예 재구성하고 … 핵심만 간결하지만 전문적으로 … 그림과 디자인이 하나도 없어서 안읽혀」
+   → 장마다 <b>제목 한 줄 + 한 문장 + 직접 그린 그림</b>. 색은 셋만 — 남색 = 재산 · 자주 = 세금 · 초록 = 현금/준비. */
+#trackH{--nv:#1f2f4d;--gn:#0f8a6a;--gn-l:#e7f6f0;--wn:var(--ih);--wn-l:var(--ih-l)}
+#trackH .ch.h b{margin-right:6px}
+.ihs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:center}
+@media(max-width:900px){.ihs{grid-template-columns:1fr}}
+.ihs-t h2,.ihs-head h2{font-size:clamp(28px,3.3vw,44px);line-height:1.22;letter-spacing:-.045em;font-weight:800;margin:14px 0 12px;color:var(--ink)}
+.ihs-head{max-width:900px;margin-bottom:26px}
+#trackH .one{margin:0;font-size:clamp(16px,1.45vw,19px);line-height:1.7;color:var(--ink2)}
+#trackH .one b{color:var(--ink)}
+.ihs-pts{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.ihs-pts li{display:flex;gap:12px;align-items:center;font-size:clamp(15px,1.3vw,17px);font-weight:700;color:var(--ink)}
+.ihs-pts .ico{flex:0 0 40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+#trackH .ico svg,#trackH .big svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#trackH .nv{background:#e9edf4;color:var(--nv)} #trackH .gn{background:var(--gn-l);color:var(--gn)}
+#trackH .wn{background:var(--wn-l);color:var(--ih-d)} #trackH .gy{background:#f1f2f4;color:#6b7684}
+#trackH .al{background:#fff4e5;color:#b45309}
+.ihs-fig{margin:0;background:#fff;border:1px solid #ebe5ea;border-radius:24px;padding:clamp(18px,2.4vw,34px);
+  box-shadow:0 24px 60px -34px rgba(31,47,77,.38)}
+.ihs-fig.wide{padding:clamp(16px,2vw,28px) clamp(12px,2vw,26px)}
+#trackH .ihs-fig svg.ihfig{width:100%;height:auto;display:block;font-family:inherit}
+body.present #trackH .ihs-t h2{font-size:clamp(28px,2.7vw,40px)}
+body.present #trackH .ihs-head h2{font-size:clamp(28px,3vw,44px)}
+.ih-fine{margin:18px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink3)}
+.ih-fine b{color:var(--ink2)}
+/* 그림 안 글·선 */
+.ft-k{font-size:15px;font-weight:800;fill:var(--ink)} .ft-h{font-size:19px;font-weight:800;fill:var(--ink)}
+.ft-m{font-size:14px;font-weight:600;fill:#6b7684} .ft-s{font-size:12px;font-weight:700;fill:#9aa3ae}
+.ft-w{font-size:15px;font-weight:800;fill:#fff} .ft-gn{font-size:14px;font-weight:800;fill:var(--gn)}
+.ft-wn{font-size:14px;font-weight:800;fill:var(--ih-d)} .ft-wnh{fill:var(--ih-d)} .ft-gnh{fill:var(--gn)}
+.ft-pill{font-size:13px;font-weight:800;fill:var(--ih-d)}
+.f-nv{fill:var(--nv)} .f-gn{fill:var(--gn)} .f-soft{fill:#eef1f6}
+.f-bill{fill:#fff;stroke:#e6cfdb;stroke-width:2} .f-pill{fill:var(--ih-l)} .f-band{fill:var(--ih-l)}
+.f-ln-gn{fill:none;stroke:var(--gn);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.f-ln-wn{fill:none;stroke:var(--ih);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.f-ln-dash{fill:none;stroke:#9aa7bb;stroke-width:3;stroke-dasharray:3 8;stroke-linecap:round}
+.f-axis{stroke:#dde2ea;stroke-width:4;stroke-linecap:round}
+.f-arc{fill:none;stroke:var(--gn);stroke-width:2;stroke-dasharray:4 5;opacity:.7}
+.f-nd{fill:#fff;stroke:#dde2ea;stroke-width:2} .f-nd-nv{fill:var(--nv)} .f-nd-wn{fill:var(--ih)} .f-nd-gn{fill:var(--gn)} .f-nd-gy{fill:#aab2bd}
+.f-lane-wn{fill:#fdf6f9;stroke:#f1dde7} .f-lane-gn{fill:#f1faf6;stroke:#cfeadf}
+[class^="f-ic"]{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.f-ic-w{stroke:#fff} .f-ic-nv{stroke:var(--nv)} .f-ic-gn{stroke:var(--gn)} .f-ic-wn{stroke:var(--ih-d)}
+/* 세 길 · 세 가지 */
+.ih-tiles,.ih-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.ih-tiles,.ih-steps{grid-template-columns:1fr}}
+.ih-tile,.ih-step{position:relative;background:#fff;border:1px solid #ebe5ea;border-radius:22px;padding:28px 24px 24px;
+  box-shadow:0 20px 50px -36px rgba(31,47,77,.4)}
+#trackH .big{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+#trackH .big svg{width:34px;height:34px;stroke-width:1.7}
+.ih-tile b,.ih-step b{display:block;font-size:clamp(19px,1.8vw,23px);font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.ih-tile p,.ih-step p{margin:8px 0 0;font-size:15px;line-height:1.65;color:var(--ink2)}
+.ih-tile em{display:inline-block;margin-top:16px;font-style:normal;font-size:13px;font-weight:800;color:var(--ih-d);
+  background:var(--ih-l);border-radius:999px;padding:5px 12px}
+.ih-foot{margin:22px 0 0;font-size:14px;line-height:1.7;color:var(--ink3)} .ih-foot b{color:var(--ink)}
+.ih-step .no{position:absolute;top:20px;right:22px;font-size:40px;font-weight:900;color:#eef0f4;letter-spacing:-.04em}
+.ih-step.on{border-color:#bfe3d4;background:linear-gradient(160deg,#fff,#f1faf6)}
+.ih-step.on .no{color:#d6efe5}
+/* 숫자 장 — 계산기가 보낸 수를 그대로 그립니다 */
+.ih-none{background:#fff;border:1.5px dashed #d9c3cf;border-radius:16px;padding:22px 20px;font-size:15px;line-height:1.8;color:var(--ink2)}
+.ih-wf{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}
+.ih-wf .ar{position:relative;height:clamp(180px,26vh,250px);border-bottom:2px solid #e3e7ee}
+.ih-wf .ar i{position:absolute;left:14%;right:14%;border-radius:10px 10px 4px 4px;min-height:6px}
+.ih-wf .c0 i{background:var(--nv)} .ih-wf .c2 i{background:#5d7194}
+.ih-wf .c1 i{background:repeating-linear-gradient(135deg,#eef1f5 0 8px,#dfe4ec 8px 16px);border:2px dashed #b7c0cd}
+.ih-wf .c3 i{background:var(--ih);box-shadow:0 10px 24px -10px var(--ih)}
+.ih-wf .lb{margin-top:12px;font-size:13px;font-weight:800;color:var(--ink3);text-align:center}
+.ih-wf .vl{margin-top:4px;font-size:clamp(17px,1.7vw,22px);font-weight:900;letter-spacing:-.04em;color:var(--ink);text-align:center}
+.ih-wf .c3 .vl{color:var(--ih-d)}
+.ih-cap{margin:16px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.6}
+.ih-big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ih-big2>div{border-radius:16px;padding:16px 18px}
+.ih-big2 .k{font-size:13px;font-weight:800}
+.ih-big2 .v{margin-top:4px;font-size:clamp(22px,2.4vw,30px);font-weight:900;letter-spacing:-.04em}
+.ih-big2 .tx{background:var(--ih-l);color:var(--ih-d)} .ih-big2 .cs{background:var(--gn-l);color:var(--gn)}
+.ih-meter{position:relative;margin:26px 0 8px;height:46px;border-radius:14px;background:#f1f3f6;overflow:hidden;display:flex}
+.ih-meter .m-cs{background:var(--gn);height:100%}
+.ih-meter .m-gap{height:100%;background:repeating-linear-gradient(135deg,#f6c7d9 0 10px,#fbe3ec 10px 20px)}
+.ih-meter-k{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.ih-say{margin-top:18px;border-radius:16px;padding:16px 18px;font-size:clamp(15px,1.4vw,18px);line-height:1.6;font-weight:700;display:flex;gap:12px;align-items:center}
+.ih-say svg{flex:0 0 28px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ih-say.short{background:#fef2f2;color:#991b1b} .ih-say.ok{background:#ecfdf5;color:#065f46}
+.ih-note{margin-top:12px;font-size:12.5px;color:var(--ink3);line-height:1.6}
 
 /* ═══ 일시납·쿠폰 트랙 전용 ═══ */
 :root{--cp:#c07615;--cp-l:#fdf3e3;--cp-d:#8a5310}
@@ -4912,41 +4954,63 @@ h2 em.e{color:var(--edu-d)}
        덱이 세율표를 또 들지 않습니다(5번 · finInherit 한 곳). 안 오면 칸을 세우지 않고 무엇을 채울지 말합니다(1번).
      ★ 세율 · 공제 한도 · 신고 기한 개월 수를 적지 않습니다(2번). 지키는 자 check-ihdeck. -->
 <div class="track off" id="trackH">
+<svg class="ih-sprite" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="ihi-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="ihi-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="ihi-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5v0M18 14.5v0"/></symbol>
+    <symbol id="ihi-family" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><path d="M14 20c0-2.8 1.4-4.6 3-4.6s4 1.8 4 4.6"/></symbol>
+    <symbol id="ihi-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.4"/></symbol>
+    <symbol id="ihi-bank" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10v7M10 10v7M14 10v7M18.5 10v7"/><path d="M3 20h18"/></symbol>
+    <symbol id="ihi-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2"/></symbol>
+    <symbol id="ihi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="ihi-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></symbol>
+    <symbol id="ihi-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></symbol>
+    <symbol id="ihi-pro" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M12 14l-1.5 3 1.5 3 1.5-3z"/></symbol>
+    <symbol id="ihi-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="12" rx="1.5"/><path d="M3.5 13h17M12 9v12"/><path d="M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9s5.5 0 5.5-1.8S14 5 12 9z"/></symbol>
+    <symbol id="ihi-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v0"/></symbol>
+    <symbol id="ihi-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></symbol>
+  </defs>
+</svg>
+
 <section class="pbridge" id="hbr">
   <div class="wrap">
     <div class="sec-head rv">
       <span class="tag gold">이어서</span>
-      <h2>숫자는 여기까지입니다.<br>이제 <em class="g">왜 그렇게 되는지</em> 천천히 짚어 보겠습니다.</h2>
-      <p class="lead">어려운 말은 빼고, <b>그날 가족에게 어떤 일이 차례로 일어나는지</b>만 따라가 보겠습니다.</p>
+      <h2>숫자는 여기까지입니다.<br>이제 <em class="g">왜 그런지</em> 그림으로 짚어 보겠습니다.</h2>
     </div>
-    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="h1"><b>1</b><span>세금은 현금만 받습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h2"><b>2</b><span>그날 이후, 가족에게 일어나는 일</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h3"><b>3</b><span>그날을 위해 따로 떼어 둔 현금</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h4"><b>4</b><span>미리 나누는 일은 일찍 시작할수록 가볍습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h5"><b>5</b><span>오늘은 세 가지만 해 두시면 됩니다</span><i>›</i></button></div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="h1"><b>1</b><span>세금은 현금만 받습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h2"><b>2</b><span>그날 이후, 차례로 오는 일</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h3"><b>3</b><span>떼어 둔 현금이 집을 지킵니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h4"><b>4</b><span>나누기는 일찍 시작할수록 가볍습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h5"><b>5</b><span>오늘 해 둘 세 가지</span><i>›</i></button></div>
     <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
   </div>
 </section>
+
 <section class="pcover" id="coverH"><div class="wrap">
   <div class="cvtxt">
-    <span class="eyebrow">● 상속 · 증여 준비 이야기</span>
+    <span class="eyebrow">● 상속 · 증여 준비</span>
     <h1>&#12300;집 한 채 남겨 주면<br><em>그걸로 됐지</em>&#12301;</h1>
-    <p class="sub">많은 분들이 그렇게 말씀하십니다. 그 마음은 <b style="color:#fff">틀리지 않았습니다.</b><br>
-      오늘은 그 집이 <b style="color:#fff">정말 가족에게 그대로 가는지</b>,
-      고객님 숫자로 그날을 한 번 같이 따라가 보겠습니다.</p>
+    <p class="sub">그 집이 가족에게 <b style="color:#fff">그대로</b> 가려면 무엇이 필요한지,<br><b style="color:#fff">고객님 숫자</b>와 그림으로 한 장씩 보겠습니다.</p>
   </div>
-  <div class="cvart"><svg viewBox="0 0 360 240" role="img" aria-label="집 한 채에서 가족에게 이어지는 길 가운데 세금 고지서가 놓여 있고, 미리 마련한 현금이 그 길을 열어 주는 그림">
-    <g fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2">
-      <path d="M30 120 L78 82 L126 120"/><rect x="42" y="120" width="72" height="58"/><rect x="70" y="146" width="16" height="32"/>
+  <div class="cvart"><svg viewBox="0 0 360 240" role="img" aria-label="왼쪽 집에서 오른쪽 가족으로 이어지는 길 위에 고지서가 있고, 아래 현금이 그 고지서를 대신 막아 주는 그림">
+    <defs><linearGradient id="ihCvG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs>
+    <rect x="8" y="22" width="344" height="196" rx="22" fill="url(#ihCvG)" stroke="#fff" stroke-opacity=".14"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M40 118 L82 84 L124 118"/><path d="M50 112 V160 H114 V112"/><path d="M74 160 V138 H90 V160"/>
     </g>
-    <text x="78" y="204" text-anchor="middle" style="font-size:12px;fill:#fff;fill-opacity:.75">남기실 집</text>
-    <path d="M132 150 C170 150 180 150 214 150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/>
-    <g stroke="currentColor" fill="none" stroke-width="2"><rect x="150" y="104" width="46" height="34" rx="4"/>
-      <line x1="158" y1="116" x2="188" y2="116"/><line x1="158" y1="126" x2="182" y2="126"/></g>
-    <text x="173" y="96" text-anchor="middle" style="font-size:11px;fill:currentColor">고지서</text>
-    <g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="146" y="168" width="54" height="34" rx="6"/><circle cx="173" cy="185" r="9"/></g>
-    <text x="173" y="222" text-anchor="middle" style="font-size:11px;fill:currentColor">미리 마련한 현금</text>
-    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2">
-      <circle cx="262" cy="118" r="11"/><path d="M244 166 C244 144 280 144 280 166"/>
-      <circle cx="304" cy="128" r="9"/><path d="M290 166 C290 150 318 150 318 166"/>
+    <text x="82" y="186" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff;fill-opacity:.85">재산</text>
+    <path d="M132 130 H244" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M240 124 l8 6 -8 6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4"/>
+    <g transform="translate(166 84)"><rect width="44" height="54" rx="6" fill="#fff" fill-opacity=".1" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M10 16h24M10 26h24M10 36h14" stroke="currentColor" stroke-width="2.2"/></g>
+    <text x="188" y="76" text-anchor="middle" style="font-size:11px;font-weight:700;fill:currentColor">고지서</text>
+    <g transform="translate(160 160)"><rect width="56" height="34" rx="7" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="28" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/></g>
+    <path d="M188 158 V142" stroke="currentColor" stroke-width="2.4"/><path d="M182 148 l6 -7 6 7" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <text x="188" y="210" text-anchor="middle" style="font-size:11px;font-weight:700;fill:currentColor">미리 마련한 현금</text>
+    <g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4">
+      <circle cx="276" cy="104" r="11"/><path d="M258 152 C258 130 294 130 294 152"/>
+      <circle cx="316" cy="114" r="9"/><path d="M302 152 C302 136 330 136 330 152"/>
     </g>
-    <text x="282" y="204" text-anchor="middle" style="font-size:12px;fill:#fff;fill-opacity:.75">그대로 사는 가족</text>
+    <text x="296" y="186" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff;fill-opacity:.85">가족</text>
   </svg></div>
   <div class="hstats">
     <div><b>현금으로</b><span>세금은 현금만 받습니다</span></div>
@@ -4955,144 +5019,204 @@ h2 em.e{color:var(--edu-d)}
   </div>
 </div></section>
 
-<!-- 계산 1 · 고객님 숫자로 그날을 -->
+<!-- 계산 1 · 고객님 숫자로 -->
 <section id="hcalc">
-  <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>이야기 하나</b> 고객님 숫자로</span>
-      <h2>먼저, 고객님 숫자로<br><em class="h">그날을 그려 보겠습니다</em></h2>
-      <p class="lead">계산기에 적어 주신 값을 그대로 옮겼습니다. 남기실 재산에서 출발해,
-        가족이 <b>세금으로 내게 될 몫</b>까지 차례로 내려가 보겠습니다.</p>
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch h"><b>숫자 1</b> 고객님 숫자로</span>
+      <h2>재산에서 세금까지,<br><em class="h">네 걸음</em>입니다</h2>
+      <p class="one">계산기에 적어 주신 값을 그대로 옮겼습니다.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico nv"><svg><use href="#ihi-house"/></svg></span>남기실 재산에서 출발</li>
+        <li><span class="ico gy"><svg><use href="#ihi-family"/></svg></span>가족을 위한 공제를 빼고</li>
+        <li><span class="ico wn"><svg><use href="#ihi-bill"/></svg></span>남은 몫에 세금이 붙습니다</li>
+      </ul>
     </div>
-    <div id="ihFlow" class="rv"></div>
+    <div id="ihFlow" class="ihs-fig rv"></div>
   </div>
 </section>
 
 <!-- 계산 2 · 그날 손에 쥐는 현금 -->
 <section id="hcalc2">
-  <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>이야기 둘</b> 그날 손에 쥐는 현금</span>
-      <h2>그날, 가족이 <em class="h">바로 꺼낼 수 있는 현금</em>은<br>얼마나 될까요</h2>
-      <p class="lead">세금은 현금으로 냅니다. 집이나 가게는 팔아야 현금이 되지만,
-        <b>사망보험금</b>은 청구하면 현금으로 나옵니다. 둘을 나란히 놓아 보겠습니다.</p>
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch h"><b>숫자 2</b> 그날의 현금</span>
+      <h2>세금 옆에<br><em class="h">바로 쓸 현금</em>을 놓으면</h2>
+      <p class="one">집과 가게는 팔아야 현금이 됩니다. 사망보험금은 청구하면 <b>현금으로</b> 나옵니다.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico wn"><svg><use href="#ihi-bill"/></svg></span>예상 상속세</li>
+        <li><span class="ico gn"><svg><use href="#ihi-cash"/></svg></span>그날 바로 쓸 현금</li>
+        <li><span class="ico al"><svg><use href="#ihi-alert"/></svg></span>그 차이가 가족의 몫</li>
+      </ul>
     </div>
-    <div id="ihCash" class="rv"></div>
+    <div id="ihCash" class="ihs-fig rv"></div>
   </div>
 </section>
 
 <!-- 계산 3 · 모자라면 -->
 <section id="hcalc3">
   <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>이야기 셋</b> 모자라면</span>
-      <h2>현금이 모자라면,<br>가족은 <em class="h">셋 중 하나를 고르게 됩니다</em></h2>
-      <p id="ihGapLead" class="lead">모자란 만큼은 아래 셋 중 하나로 메우게 됩니다.</p>
+    <div class="ihs-head rv">
+      <span class="ch h"><b>숫자 3</b> 모자라면</span>
+      <h2>모자란 현금은 <em class="h">세 길</em> 중 하나로 메웁니다</h2>
+      <p id="ihGapLead" class="one">모자란 만큼은 아래 셋 중 하나로 메우게 됩니다.</p>
     </div>
-    <div class="ih-road rv">
-      <div class="ih-st"><div class="ic">🏷</div><div class="k">하나</div><div class="v">서둘러 팝니다</div>
-        <div class="d">기한이 있으니 <b>제값을 기다릴 수 없습니다.</b> 사는 사람이 값을 정합니다.</div></div>
-      <div class="ih-st"><div class="ic">🏦</div><div class="k">둘</div><div class="v">빌려서 냅니다</div>
-        <div class="d">세금은 끝나도 <b>대출과 이자</b>가 가족에게 남습니다. 대출은 심사 결과에 따릅니다.</div></div>
-      <div class="ih-st"><div class="ic">🗓</div><div class="k">셋</div><div class="v">나눠서 냅니다</div>
-        <div class="d">허가와 담보가 필요하고, <b>나눠 내는 동안 붙는 이자</b>가 있습니다. 요건은 세무 전문가와 확인합니다.</div></div>
+    <div class="ih-tiles rv">
+      <div class="ih-tile"><span class="big wn"><svg><use href="#ihi-tag"/></svg></span><b>서둘러 팝니다</b><p>기한이 있어 제값을 기다리기 어렵습니다</p><em>재산이 줄어듭니다</em></div>
+      <div class="ih-tile"><span class="big wn"><svg><use href="#ihi-bank"/></svg></span><b>빌려서 냅니다</b><p>세금은 끝나도 대출과 이자가 남습니다</p><em>빚이 남습니다</em></div>
+      <div class="ih-tile"><span class="big wn"><svg><use href="#ihi-cal"/></svg></span><b>나눠서 냅니다</b><p>허가 · 담보가 필요하고 이자가 붙습니다</p><em>부담이 길어집니다</em></div>
     </div>
-    <p class="ih-quote rv">세 길 모두 <b>가족이 남는 몫을 덜어 내는 길</b>입니다. 그래서 다음 이야기가 필요합니다.</p>
+    <p class="ih-foot rv">세 길 모두 <b>가족에게 남는 몫을 덜어 냅니다.</b> 대출은 심사 결과에 따르고, 나눠 내기 요건은 세무 전문가와 확인합니다.</p>
   </div>
 </section>
 
 <!-- 1장 · 세금은 현금만 받습니다 -->
 <section id="h1">
-  <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>1장</b> 먼저 짚을 것</span>
-      <h2>세금은 <em class="h">현금만 받습니다</em></h2>
-      <p class="lead">세금이 얼마인지는 계산하면 나옵니다. 정말 어려운 것은 그 돈을 <b>정해진 기한 안에, 현금으로</b> 내는 일입니다.
-        재산이 숫자로는 넉넉해도, 대부분이 집이나 땅이라면 <b>손에 쥔 현금</b>은 모자랄 수 있습니다.</p>
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch h"><b>1</b> 먼저 짚을 것</span>
+      <h2>세금은<br><em class="h">현금만 받습니다</em></h2>
+      <p class="one">어려운 것은 세금의 크기보다, 그 돈을 <b>기한 안에 현금으로</b> 내는 일입니다.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico nv"><svg><use href="#ihi-house"/></svg></span>집 · 땅 · 가게는 팔아야 현금</li>
+        <li><span class="ico gn"><svg><use href="#ihi-cash"/></svg></span>고지서는 현금을 기다립니다</li>
+      </ul>
     </div>
-    <div class="vs rv">
-      <div class="vs-card"><div class="t">🏠 숫자로 남은 재산</div>
-        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">집 · 땅 · 가게</div>
-        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">값은 크지만 <b>팔아야</b> 현금이 됩니다. 파는 데는 시간이 걸립니다.</p></div>
-      <div class="vs-mid">vs</div>
-      <div class="vs-card win"><div class="t">💳 세금을 내는 돈</div>
-        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">현금</div>
-        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">집 한 채를 <b>쪼개서 낼 수는 없습니다.</b> 고지서는 현금을 기다립니다.</p></div>
-    </div>
+    <figure class="ihs-fig rv"><svg class="ihfig" viewBox="0 0 600 380" role="img" aria-label="남기실 재산 대부분은 집과 땅이고 현금은 작은 몫이라, 고지서로 곧장 가는 것은 현금뿐이고 집은 팔아야 간다는 그림">
+      <text x="110" y="30" text-anchor="middle" class="ft-k">남기실 재산</text>
+      <rect x="50" y="46" width="120" height="236" rx="12" class="f-nv"/>
+      <use href="#ihi-house" x="92" y="122" width="36" height="36" class="f-ic-w"/>
+      <text x="110" y="186" text-anchor="middle" class="ft-w">집 · 땅 · 가게</text>
+      <rect x="50" y="290" width="120" height="46" rx="10" class="f-gn"/>
+      <text x="110" y="319" text-anchor="middle" class="ft-w">현금 · 예금</text>
+      <path d="M176 313 C300 313 330 236 404 222" class="f-ln-gn"/>
+      <path d="M396 214 l12 8 -12 8" class="f-ln-gn"/>
+      <text x="300" y="352" text-anchor="middle" class="ft-gn">바로 냅니다</text>
+      <path d="M176 140 C290 140 320 190 400 200" class="f-ln-dash"/>
+      <g transform="translate(250 96)"><circle r="20" cx="20" cy="20" class="f-soft"/><use href="#ihi-clock" x="8" y="8" width="24" height="24" class="f-ic-nv"/></g>
+      <text x="296" y="122" class="ft-m">팔아야 현금 · 시간이 걸림</text>
+      <g transform="translate(414 132)"><rect width="140" height="176" rx="14" class="f-bill"/>
+        <use href="#ihi-bill" x="52" y="20" width="36" height="36" class="f-ic-wn"/>
+        <text x="70" y="82" text-anchor="middle" class="ft-k">상속세 고지서</text>
+        <rect x="18" y="100" width="104" height="26" rx="13" class="f-pill"/>
+        <text x="70" y="118" text-anchor="middle" class="ft-pill">현금으로</text>
+        <rect x="18" y="134" width="104" height="26" rx="13" class="f-pill"/>
+        <text x="70" y="152" text-anchor="middle" class="ft-pill">기한 안에</text></g>
+    </svg></figure>
   </div>
 </section>
 
 <!-- 2장 · 그날 이후 -->
 <section id="h2">
   <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>2장</b> 그날 이후</span>
-      <h2>그날 이후, <em class="h">가족에게 일어나는 일</em></h2>
-      <p class="lead">슬픔을 추스를 새도 없이 일은 차례로 옵니다. 가족이 함께 살던 집이라면,
-        <b>세금 때문에 그 집을 내놓는 일</b>이 생길 수도 있습니다.</p>
+    <div class="ihs-head rv">
+      <span class="ch h"><b>2</b> 그날 이후</span>
+      <h2>그날 이후, <em class="h">차례로 오는 일</em></h2>
+      <p class="one">슬픔을 추스를 새도 없이, 일은 기한을 따라 옵니다.</p>
     </div>
-    <ol class="ih-time rv">
-      <li><span class="dot">1</span><div><b>고지서가 옵니다</b><p>금액도 정해져 있고, 기한도 정해져 있습니다.</p></div></li>
-      <li><span class="dot">2</span><div><b>현금을 찾습니다</b><p>예금은 금방 찾지만, 집과 가게는 오래 걸립니다.</p></div></li>
-      <li class="on"><span class="dot">3</span><div><b>모자라면 고릅니다</b><p>급매 · 대출 · 나눠 내기. 어느 쪽이든 <b>가족에게 남는 몫이 줄어듭니다.</b></p></div></li>
-    </ol>
+    <figure class="ihs-fig wide rv"><svg class="ihfig" viewBox="0 0 1000 300" role="img" aria-label="그날, 고지서, 현금 찾기, 모자라면 고르기 네 단계가 기한이라는 띠 아래 차례로 놓인 그림">
+      <rect x="290" y="34" width="640" height="34" rx="17" class="f-band"/>
+      <use href="#ihi-clock" x="306" y="39" width="24" height="24" class="f-ic-wn"/>
+      <text x="610" y="57" text-anchor="middle" class="ft-wn">기한 안에 끝내야 하는 구간</text>
+      <line x1="120" y1="150" x2="880" y2="150" class="f-axis"/>
+      <g class="f-node"><circle cx="120" cy="150" r="42" class="f-nd-nv"/><use href="#ihi-family" x="98" y="128" width="44" height="44" class="f-ic-w"/></g>
+      <g class="f-node"><circle cx="373" cy="150" r="42" class="f-nd"/><use href="#ihi-bill" x="351" y="128" width="44" height="44" class="f-ic-wn"/></g>
+      <g class="f-node"><circle cx="626" cy="150" r="42" class="f-nd"/><use href="#ihi-cash" x="604" y="128" width="44" height="44" class="f-ic-gn"/></g>
+      <g class="f-node"><circle cx="880" cy="150" r="42" class="f-nd-wn"/><use href="#ihi-alert" x="858" y="128" width="44" height="44" class="f-ic-w"/></g>
+      <text x="120" y="226" text-anchor="middle" class="ft-h">그날</text>
+      <text x="120" y="254" text-anchor="middle" class="ft-m">가족이 남습니다</text>
+      <text x="373" y="226" text-anchor="middle" class="ft-h">고지서</text>
+      <text x="373" y="254" text-anchor="middle" class="ft-m">금액과 기한이 정해집니다</text>
+      <text x="626" y="226" text-anchor="middle" class="ft-h">현금 찾기</text>
+      <text x="626" y="254" text-anchor="middle" class="ft-m">예금은 금방, 집은 오래</text>
+      <text x="880" y="226" text-anchor="middle" class="ft-h ft-wnh">모자라면 고르기</text>
+      <text x="880" y="254" text-anchor="middle" class="ft-m">급매 · 대출 · 나눠 내기</text>
+    </svg></figure>
   </div>
 </section>
 
 <!-- 3장 · 사망보험금 -->
 <section id="h3">
-  <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>3장</b> 미리 마련하는 현금</span>
-      <h2>그날을 위해 <em class="h">따로 떼어 둔 현금</em></h2>
-      <p class="lead">사망보험금은 청구하면 <b>현금으로</b> 나옵니다. 팔 필요도, 빌릴 필요도 없습니다.
-        이 돈으로 세금을 내면 <b>집도 가게도 그대로</b> 가족에게 갑니다.</p>
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch h"><b>3</b> 미리 마련하는 현금</span>
+      <h2>떼어 둔 현금이<br><em class="h">집을 지킵니다</em></h2>
+      <p class="one">사망보험금은 청구하면 현금으로 나옵니다. 팔 필요도, 빌릴 필요도 없습니다.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico gn"><svg><use href="#ihi-shield"/></svg></span>늘리는 준비가 아니라 지키는 준비</li>
+      </ul>
+      <p class="ih-fine">※ 보험금이 상속재산에 들어가는지는 계약자 · 피보험자 · 수익자와 실제로 보험료를 낸 사람에 따라 갈립니다. 요건 충족 여부는 <b>세무 전문가</b>와 확인하십시오. 보험료 · 가입금액은 <b>심사 결과에 따릅니다.</b></p>
     </div>
-    <div class="ih-two rv">
-      <div class="ih-st"><div class="k">미리 마련하지 않으면</div><div class="v">집을 내놓고 세금을 냅니다</div></div>
-      <div class="ih-st on"><div class="k">미리 마련해 두면</div><div class="v">현금으로 내고, 집은 그대로 남습니다</div></div>
-    </div>
-    <p class="ih-quote rv">재산을 <b>늘리려는</b> 준비가 아닙니다. 이미 가진 것을 <b>지키려는</b> 준비입니다.</p>
-    <p class="ih-note rv">※ 사망보험금이 상속재산에 들어가는지는 <b>계약자 · 피보험자 · 수익자를 누구로 두었는지</b>, <b>보험료를 실제로 누가 냈는지</b>에 따라 갈립니다.
-      이 자리에서 결론을 말씀드리지 않습니다 — <b>요건 충족 여부는 세무 전문가와 확인</b>하십시오. 보험료·가입금액은 <b>심사 결과에 따릅니다.</b></p>
+    <figure class="ihs-fig rv"><svg class="ihfig" viewBox="0 0 600 400" role="img" aria-label="위 줄은 준비 없이 집을 팔아 세금을 내는 길, 아래 줄은 보험금으로 세금을 내고 집은 가족에게 가는 길을 견준 그림">
+      <rect x="14" y="14" width="572" height="170" rx="18" class="f-lane-wn"/>
+      <text x="36" y="46" class="ft-k ft-wnh">준비 없이</text>
+      <g transform="translate(40 76)"><circle cx="34" cy="34" r="34" class="f-nd"/><use href="#ihi-house" x="14" y="14" width="40" height="40" class="f-ic-nv"/></g>
+      <path d="M118 110 H214" class="f-ln-wn"/><path d="M206 102 l10 8 -10 8" class="f-ln-wn"/>
+      <g transform="translate(222 76)"><circle cx="34" cy="34" r="34" class="f-nd"/><use href="#ihi-tag" x="14" y="14" width="40" height="40" class="f-ic-wn"/></g>
+      <path d="M300 110 H396" class="f-ln-wn"/><path d="M388 102 l10 8 -10 8" class="f-ln-wn"/>
+      <g transform="translate(404 76)"><circle cx="34" cy="34" r="34" class="f-nd"/><use href="#ihi-bill" x="14" y="14" width="40" height="40" class="f-ic-wn"/></g>
+      <text x="74" y="170" text-anchor="middle" class="ft-m">집</text><text x="256" y="170" text-anchor="middle" class="ft-m">급히 팖</text><text x="438" y="170" text-anchor="middle" class="ft-m">세금</text>
+      <text x="530" y="116" text-anchor="middle" class="ft-wn">집이 사라짐</text>
+      <rect x="14" y="204" width="572" height="182" rx="18" class="f-lane-gn"/>
+      <text x="36" y="236" class="ft-k ft-gnh">미리 마련해 두면</text>
+      <g transform="translate(40 256)"><circle cx="30" cy="30" r="30" class="f-nd"/><use href="#ihi-shield" x="12" y="12" width="36" height="36" class="f-ic-gn"/></g>
+      <path d="M110 286 H214" class="f-ln-gn"/><path d="M206 278 l10 8 -10 8" class="f-ln-gn"/>
+      <g transform="translate(222 256)"><circle cx="30" cy="30" r="30" class="f-nd"/><use href="#ihi-bill" x="12" y="12" width="36" height="36" class="f-ic-gn"/></g>
+      <text x="70" y="340" text-anchor="middle" class="ft-m">보험금</text><text x="252" y="340" text-anchor="middle" class="ft-m">세금 납부</text>
+      <g transform="translate(340 256)"><circle cx="30" cy="30" r="30" class="f-nd"/><use href="#ihi-house" x="12" y="12" width="36" height="36" class="f-ic-nv"/></g>
+      <path d="M410 286 H462" class="f-ln-gn"/><path d="M454 278 l10 8 -10 8" class="f-ln-gn"/>
+      <g transform="translate(470 256)"><circle cx="30" cy="30" r="30" class="f-nd-gn"/><use href="#ihi-family" x="12" y="12" width="36" height="36" class="f-ic-w"/></g>
+      <text x="370" y="340" text-anchor="middle" class="ft-m">집</text><text x="500" y="340" text-anchor="middle" class="ft-gn">가족에게 그대로</text>
+    </svg></figure>
   </div>
 </section>
 
 <!-- 4장 · 미리 나누기 -->
 <section id="h4">
-  <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>4장</b> 미리 나누기</span>
-      <h2>미리 나누는 일은<br><em class="h">일찍 시작할수록 가볍습니다</em></h2>
-      <p class="lead">살아 계실 때 조금씩 나누어 주는 <b>증여</b>는, 세법이 정한 기간이 지나면 공제가 다시 생깁니다.
-        그래서 <b>일찍 시작할수록 나눌 수 있는 횟수가 늘어납니다.</b></p>
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch h"><b>4</b> 미리 나누기</span>
+      <h2>나누는 일은<br><em class="h">일찍 시작할수록</em> 가볍습니다</h2>
+      <p class="one">증여 공제는 세법이 정한 기간이 지나면 <b>다시 생깁니다.</b> 일찍 시작하면 그 기회를 여러 번 씁니다.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico gn"><svg><use href="#ihi-gift"/></svg></span>여러 번, 조금씩</li>
+        <li><span class="ico nv"><svg><use href="#ihi-list"/></svg></span>이체 기록 · 계약서로 증빙</li>
+      </ul>
+      <p class="ih-fine">※ 공제 금액 · 기간 · 합산 규칙은 세법이 정하고 개정되면 바뀝니다. 실행 전 <b>세무 전문가</b>와 확인하십시오.</p>
     </div>
-    <div class="vs rv">
-      <div class="vs-card"><div class="t">⏳ 늦게 시작하면</div>
-        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">한두 번에 몰아서</div>
-        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">공제를 쓸 기회가 적고, 남은 재산은 그대로 상속으로 넘어갑니다.</p></div>
-      <div class="vs-mid">vs</div>
-      <div class="vs-card win"><div class="t">🌱 일찍 시작하면</div>
-        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">여러 번 나누어서</div>
-        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">다시 생기는 공제를 여러 번 씁니다. 계좌이체 · 계약서 같은 <b>증빙</b>은 꼭 남깁니다.</p></div>
-    </div>
-    <p class="ih-note rv">※ 공제 금액 · 기간 · 합산 규칙은 <b>세법이 정하고 개정되면 바뀝니다.</b> 이 자리에서 숫자를 말씀드리지 않습니다 — 실행 전 <b>세무 전문가와 확인</b>하십시오.</p>
+    <figure class="ihs-fig rv"><svg class="ihfig" viewBox="0 0 600 360" role="img" aria-label="일찍 시작하면 지금부터 그날까지 선물 표시가 여러 번 놓이고, 늦게 시작하면 그날 가까이에 한두 번만 놓이는 그림">
+      <text x="40" y="44" class="ft-k ft-gnh">일찍 시작하면</text>
+      <line x1="40" y1="110" x2="560" y2="110" class="f-axis"/>
+      <g class="f-gift-on">
+        <path d="M64 84 Q126 40 188 84" class="f-arc"/><path d="M188 84 Q250 40 312 84" class="f-arc"/><path d="M312 84 Q374 40 436 84" class="f-arc"/>
+        <circle cx="64" cy="110" r="22" class="f-nd-gn"/><use href="#ihi-gift" x="50" y="96" width="28" height="28" class="f-ic-w"/>
+        <circle cx="188" cy="110" r="22" class="f-nd-gn"/><use href="#ihi-gift" x="174" y="96" width="28" height="28" class="f-ic-w"/>
+        <circle cx="312" cy="110" r="22" class="f-nd-gn"/><use href="#ihi-gift" x="298" y="96" width="28" height="28" class="f-ic-w"/>
+        <circle cx="436" cy="110" r="22" class="f-nd-gn"/><use href="#ihi-gift" x="422" y="96" width="28" height="28" class="f-ic-w"/>
+      </g>
+      <text x="250" y="178" text-anchor="middle" class="ft-gn">공제가 다시 생길 때마다 한 번 더</text>
+      <text x="40" y="226" class="ft-k">늦게 시작하면</text>
+      <line x1="40" y1="290" x2="560" y2="290" class="f-axis"/>
+      <circle cx="470" cy="290" r="22" class="f-nd-gy"/><use href="#ihi-gift" x="456" y="276" width="28" height="28" class="f-ic-w"/>
+      <text x="470" y="250" text-anchor="middle" class="ft-m">한두 번에 몰아서</text>
+      <text x="40" y="150" class="ft-s">지금</text><text x="560" y="150" text-anchor="end" class="ft-s">그날</text>
+      <text x="40" y="330" class="ft-s">지금</text><text x="560" y="330" text-anchor="end" class="ft-s">그날</text>
+    </svg></figure>
   </div>
 </section>
 
 <!-- 5장 · 오늘 해 둘 일 셋 -->
 <section id="h5">
   <div class="wrap">
-    <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>5장</b> 정리</span>
-      <h2>오늘은 <em class="h">세 가지만</em> 해 두시면 됩니다</h2>
-      <p class="lead">한 번에 다 하실 필요는 없습니다. 순서대로 하나씩이면 됩니다.</p>
+    <div class="ihs-head rv">
+      <span class="ch h"><b>5</b> 정리</span>
+      <h2>오늘 해 둘 일은 <em class="h">세 가지</em>입니다</h2>
     </div>
-    <ol class="ih-time rv">
-      <li><span class="dot">1</span><div><b>재산을 한 장에 적습니다</b><p>집 · 예금 · 보험 · 퇴직금 · 빚까지. <b>빠진 재산</b>이 가장 큰 위험입니다.</p></div></li>
-      <li class="on"><span class="dot">2</span><div><b>모자란 현금을 메웁니다</b><p>예상 세금 옆에 <b>그날 바로 쓸 현금</b>을 놓고, 모자란 만큼만 준비합니다.</p></div></li>
-      <li><span class="dot">3</span><div><b>전문가와 확정합니다</b><p>공제 · 증여 · 보험 구성은 <b>세무 전문가 검토</b>로 정합니다.</p></div></li>
-    </ol>
+    <div class="ih-steps rv">
+      <div class="ih-step"><span class="no">1</span><span class="big nv"><svg><use href="#ihi-list"/></svg></span><b>재산을 한 장에</b><p>집 · 예금 · 보험 · 퇴직금 · 빚까지.<br>빠진 재산이 가장 큰 위험입니다.</p></div>
+      <div class="ih-step on"><span class="no">2</span><span class="big gn"><svg><use href="#ihi-cash"/></svg></span><b>모자란 현금 메우기</b><p>예상 세금 옆에 바로 쓸 현금을 놓고,<br>모자란 만큼만 준비합니다.</p></div>
+      <div class="ih-step"><span class="no">3</span><span class="big nv"><svg><use href="#ihi-pro"/></svg></span><b>전문가와 확정</b><p>공제 · 증여 · 보험 구성은<br>세무 전문가 검토로 정합니다.</p></div>
+    </div>
   </div>
 </section>
 </div>
@@ -8889,24 +9013,31 @@ window.__apexC = {
     const f = document.getElementById('ihFlow'), c = document.getElementById('ihCash'), g = document.getElementById('ihGapLead');
     if(!f || !c) return;
     if(!has()){ f.innerHTML = NONE; c.innerHTML = NONE; if(g) g.textContent = '모자란 만큼은 아래 셋 중 하나로 메우게 됩니다.'; return; }
-    const st = (k, v, d, on) => '<div class="ih-st'+(on?' on':'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
-    f.innerHTML = '<div class="ih-flow">' +
-      st('① 남기실 재산', ihMan(IH.total), '적어 주신 총 상속재산') +
-      st('② 가족을 위해 빼 주는 몫(공제)', IH.ded != null ? ihMan(IH.ded) : '—', '이 가족에게 해당되는 공제를 모두 더한 것') +
-      st('③ 세금을 매기는 몫', IH.taxable != null ? ihMan(IH.taxable) : '—', '① 에서 ② 를 뺀 몫') +
-      st('④ 가족이 낼 상속세', ihMan(IH.tax), '상담용 개산 · 세무 전문가 확인 전', true) + '</div>' +
-      '<p class="ih-note">※ 계산기 「상속·증여」 화면의 계산서와 같은 수입니다. 공제 항목과 요건은 그 화면에서 하나씩 보실 수 있습니다.</p>';
+    /* 네 걸음 — 막대 높이는 남기실 재산을 한 칸으로 본 비율(받은 수끼리의 비율일 뿐 · 셈 아님) */
+    const T = IH.total, pc = v => Math.max(0, Math.min(100, v / T * 100)).toFixed(1);
+    const ded = IH.ded != null ? Math.min(IH.ded, T) : null, txb = IH.taxable != null ? Math.max(IH.taxable, 0) : null;
+    const col = (cls, bot, h, lb, vl) => '<div class="'+cls+'"><div class="ar">' + (h != null ? '<i style="bottom:'+bot+'%;height:'+h+'%"></i>' : '') +
+      '</div><div class="lb">'+lb+'</div><div class="vl">'+vl+'</div></div>';
+    f.innerHTML = '<div class="ih-wf">' +
+      col('c0', 0, 100, '① 남기실 재산', ihMan(T)) +
+      col('c1', ded != null ? pc(T - ded) : 0, ded != null ? pc(ded) : null, '② 빼 주는 몫(공제)', ded != null ? '− '+ihMan(ded) : '—') +
+      col('c2', 0, txb != null ? pc(txb) : null, '③ 세금을 매기는 몫', txb != null ? ihMan(txb) : '—') +
+      col('c3', 0, Math.max(+pc(IH.tax), 1.5), '④ 예상 상속세', ihMan(IH.tax)) + '</div>' +
+      '<p class="ih-cap">계산기 「상속·증여」 화면의 계산서와 같은 수입니다 · 상담용 개산이며 세무 전문가 확인 전입니다.</p>';
     const life = IH.life != null ? IH.life : 0, tax = IH.tax, top = Math.max(tax, life, 1);
     const gap = Math.max(tax - life, 0), over = Math.max(life - tax, 0);
-    c.innerHTML = '<div class="ih-bars">' +
-      '<div class="ih-bar"><div class="k"><span>예상 상속세</span><span>'+ihMan(tax)+'</span></div><div class="tr"><i style="width:'+(tax/top*100).toFixed(1)+'%"></i></div></div>' +
-      '<div class="ih-bar cash"><div class="k"><span>그날 바로 쓸 현금 · 사망보험금</span><span>'+(IH.life != null ? ihMan(life) : '안 적음')+'</span></div><div class="tr"><i style="width:'+(life/top*100).toFixed(1)+'%"></i></div></div></div>' +
-      (tax <= 0 ? '<div class="ih-say ok">적어 주신 값으로는 예상 상속세가 없습니다. 재산이 늘거나 공제 요건이 달라지면 바뀝니다.</div>'
-       : gap > 0 ? '<div class="ih-say short">지금 그대로라면 <b>'+ihMan(gap)+'</b>이 모자랍니다. 그 몫은 그날 가족이 집이나 가게에서 마련해야 합니다.</div>'
-       : '<div class="ih-say ok">바로 쓸 현금이 예상 상속세보다 <b>'+ihMan(over)+'</b> 많습니다. 집을 서둘러 팔지 않고 정리할 수 있습니다.</div>') +
+    const ico = id => '<svg><use href="#ihi-'+id+'"/></svg>';
+    c.innerHTML = '<div class="ih-big2"><div class="tx"><div class="k">예상 상속세</div><div class="v">'+ihMan(tax)+'</div></div>' +
+      '<div class="cs"><div class="k">그날 바로 쓸 현금 · 사망보험금</div><div class="v">'+(IH.life != null ? ihMan(life) : '안 적음')+'</div></div></div>' +
+      '<div class="ih-meter"><span class="m-cs" style="width:'+(Math.min(life, top)/top*100).toFixed(1)+'%"></span>' +
+      (gap > 0 ? '<span class="m-gap" style="width:'+(gap/top*100).toFixed(1)+'%"></span>' : '') + '</div>' +
+      '<div class="ih-meter-k"><span>■ 준비된 현금</span><span>'+(gap > 0 ? '▨ 모자란 몫' : '')+'</span></div>' +
+      (tax <= 0 ? '<div class="ih-say ok">'+ico('shield')+'<span>적어 주신 값으로는 예상 상속세가 없습니다. 재산이 늘거나 공제 요건이 달라지면 바뀝니다.</span></div>'
+       : gap > 0 ? '<div class="ih-say short">'+ico('alert')+'<span>지금 그대로라면 <b>'+ihMan(gap)+'</b>이 모자랍니다. 그 몫은 집이나 가게에서 마련해야 합니다.</span></div>'
+       : '<div class="ih-say ok">'+ico('shield')+'<span>바로 쓸 현금이 예상 상속세보다 <b>'+ihMan(over)+'</b> 많습니다. 집을 서둘러 팔지 않아도 됩니다.</span></div>') +
       (IH.life == null ? '<p class="ih-note">※ 사망보험금을 안 적으셔서 0 으로 그렸습니다 — 있으시면 계산기 「사망보험금」 칸을 채워 주세요.</p>' : '');
-    if(g) g.innerHTML = (tax > 0 && gap > 0) ? '지금 그대로라면, 가족은 모자란 <b>'+ihMan(gap)+'</b>을 아래 셋 중 하나로 메우게 됩니다.'
-                                            : '지금은 모자라지 않습니다. 다만 재산이 늘면, 모자란 몫은 아래 셋 중 하나로 메우게 됩니다.';
+    if(g) g.innerHTML = (tax > 0 && gap > 0) ? '지금 그대로라면 모자란 <b>'+ihMan(gap)+'</b>을 아래 셋 중 하나로 메우게 됩니다.'
+                                            : '지금은 모자라지 않습니다. 재산이 늘면, 모자란 몫은 아래 셋 중 하나로 메우게 됩니다.';
   }
   window.__renderH = render;
   window.__apexH = { result: () => (has() ? {track:'상속', total:IH.total, ded:IH.ded, taxable:IH.taxable, tax:IH.tax, life:IH.life} : null),
