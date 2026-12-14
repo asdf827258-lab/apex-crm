@@ -609,7 +609,10 @@ async function boot(page) {
   is(EZ.allBar === EZ.allRows + ' / ' + EZ.allRows,
     '전체에서 <b>세는 숫자와 서는 줄이 같다</b> — ' + EZ.allBar + ' (줄 ' + EZ.allRows + ')');
   is(!EZ.allNote, '전체일 때는 <b>안내줄이 없다</b> — 다 보이는데 설명할 것이 없다');
-  is(EZ.ezRows > 0 && EZ.ezRows < EZ.allRows / 3,
+  /* 2026-12-14 (판 X883) — 「전체의 1/3 아래」 는 메뉴가 99칸이던 때 못 박은 값입니다. 메뉴를 파트마다 묶어 30칸대로 줄이자
+     간편(핵심 11칸)은 그대로인데 이 줄만 울었습니다(30 → 11). 지키려던 것은 「간편으로 바꾸면 <b>눈에 띄게</b> 줄어드나」 라
+     전체의 절반 아래로 잽니다 — 간편이 전체만큼 늘어나면 여전히 웁니다 (CLAUDE.md 8번). */
+  is(EZ.ezRows > 0 && EZ.ezRows < EZ.allRows / 2,
     '간편으로 바꾸면 <b>정말 줄어든다</b> — ' + EZ.allRows + '줄 → ' + EZ.ezRows + '줄');
   is(EZ.ezBar === EZ.ezRows + ' / ' + EZ.allRows,
     '간편에서도 <b>숫자와 줄이 같다</b> — ' + EZ.ezBar);

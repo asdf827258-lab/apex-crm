@@ -368,7 +368,7 @@
   function bwkDockWatch() {
     if (DOCK_IO) { try { DOCK_IO.disconnect(); } catch (e) {} DOCK_IO = null; }
     try { document.body.classList.remove('bwk-resoff'); } catch (e) {}
-    /* 판 X883 — 오른쪽 줄이 따라오면(sticky) 결과 칸은 위로 안 지나가고 <b>그 줄 아래에 잘려</b> 숨습니다.
+    /* 판 X885 — 오른쪽 줄이 따라오면(sticky) 결과 칸은 위로 안 지나가고 <b>그 줄 아래에 잘려</b> 숨습니다.
        그래서 「결과 칸 전체」 대신 <b>월 보험료 숫자 줄</b>(.bwk-prem)이 보이나를 봅니다 — 위로 지나갔든, 줄 안에서 잘렸든
        숫자가 (반쯤 잘려서라도) 안 보이면 아래 결과 띠를 붙입니다. 맨 위(안 내린 때)에는 붙이지 않습니다 — 전과 같습니다. */
     var r = document.querySelector('#bwkRes .bwk-prem') || document.getElementById('bwkRes');
@@ -409,7 +409,7 @@
     '.bwk-whofull{margin:-6px 0 14px}',
     '.bwk-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}',
     '.bwk-side{display:flex;flex-direction:column;gap:14px;min-width:0}',   /* 판 X781 — 붙박이 대신 🧭 · 결과 · 🧰 를 맨 위부터 차례로(아래 결과 띠가 따라옴) */
-    /* 판 X883 — 사장님 말씀 2026-12-14 「오른쪽 메뉴 부터 하단 메뉴는 드래그해서 내리더라도 따라오도록 만들어」.
+    /* 판 X885 — 사장님 말씀 2026-12-14 「오른쪽 메뉴 부터 하단 메뉴는 드래그해서 내리더라도 따라오도록 만들어」.
        왼쪽(계약 적는 칸)을 길게 내려도 오른쪽 줄(🧰 메뉴 → 🧭 → 결과)이 <b>위 띠 바로 밑에 붙어 따라옵니다</b>.
        오른쪽 줄이 화면보다 길면 <b>그 줄 안에서만</b> 내려 봅니다(max-height + 안쪽 스크롤) — 아래 칸이 잘려 못 닿는 일이 없게.
        ● 넓은 화면(두 칸)에서만 — 좁으면 오른쪽 줄이 왼쪽 위로 올라가(display:contents) 따라올 자리가 없습니다.

@@ -17,6 +17,7 @@
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
    ⑨ 🌱 성장 — 메뉴엔 로드맵 한 칸 · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   · 🗂 하루 시작 7칸 → 3칸 · 📇 내 고객 4칸 → 2칸 (판 X883 — 홈 · 내 할 일 · 고객 명단은 그대로)
    ⑪ ⚙️ 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판 · 띠에 줄이 없다 — 죽은 줄 막기 (판 X882)
    ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
    ⑧ 조용하다                                                                                        */
@@ -97,6 +98,12 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* ⚙️ 판 X882 — 매일 여는 나 · 내 캘린더는 그대로 섭니다(keep). old — 판 X882 전부터 숨어 맨 위 단추로 서는 「내 폰에 설치」 */
     { host: 'sys_hub', group: '시스템', n: 5, keep: ['me', 'notice', 'mycal'], old: ['phone_app'], side: ['health', 'terms'],
       find: [['요금제', 'pricing'], ['약관', 'terms'], ['시스템 점검', 'health'], ['설정 · 안내', 'sys_hub']] },
+    /* 🗂 📇 판 X883 — 매일 여는 홈 · 내 할 일 · 고객 명단은 그대로 섭니다(keep). old — 판 X883 전부터 숨은 「윤시현의 두뇌」(자비스로 흡수 · 판 X372) */
+    /* 고지체크(med_disclosure)는 메인 메뉴로 두라는 말씀(2026-11-26 · check-alrilclaim)이 따로 있어 묶지 않고 keep */
+    { host: 'day_hub', group: '하루 시작', n: 4, keep: ['home', 'med_disclosure', 'c600', 'mytodo'], old: ['brain'], side: ['assistant', 'voiceasst'],
+      find: [['AI 비서', 'assistant'], ['음성 비서', 'voiceasst'], ['업적', 'myperf'], ['하루 도구', 'day_hub']] },
+    { host: 'cust_hub', group: '내 고객', n: 3, keep: ['clients'], side: ['keep4', 'rjnews'],
+      find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
@@ -273,6 +280,6 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
 
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 · 계약·청구 · 시스템 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 · 계약·청구 · 시스템 · 하루 시작 · 내 고객 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
