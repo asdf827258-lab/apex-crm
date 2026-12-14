@@ -45,7 +45,7 @@ function run(session, reply) {
 
   /* 1. 카드 자리 */
   const a = run(null, {});
-  /* 판 X928 — 메인 메뉴 🩺 고지체크(med_disclosure) 에서는 카드가 둘 서던 것을 한 장으로 합쳐, 이 단추(gojiOpen)가
+  /* 판 X930 — 메인 메뉴 🩺 고지체크(med_disclosure) 에서는 카드가 둘 서던 것을 한 장으로 합쳐, 이 단추(gojiOpen)가
      apex-alril-claim.js 의 고지체크 카드 <b>안</b>에 섭니다. 어느 파일이 세우나가 아니라 「그 화면에서 누를 수 있나」 를 잽니다 */
   const ALC = fs.readFileSync(__dirname + '/../app/apex-alril-claim.js', 'utf8');
   const onMain = /GOJI_AUTH\s*=\s*'[^']*onclick="gojiOpen\(\)"/.test(ALC) && /id === 'med_disclosure' \? GOJI_AUTH/.test(ALC) && /id="gjo_msg"/.test(ALC);
