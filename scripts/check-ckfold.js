@@ -74,11 +74,11 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     window.gbIsLead = function () { return true; };
     /* 한국 시각을 정해 둡니다: 2026-12 의 요일·날짜를 골라 그 날 kstH 시 */
     const pick = () => { for (let d = 1; d <= 31; d++) { const t = Date.UTC(2026, 11, d, kstH, 5); const x = new Date(t); if ((dow == null || x.getUTCDay() === dow) && (dom == null || d === dom)) return t; } return Date.UTC(2026, 11, 15, kstH, 5); };
-    const fake = pick() - 9 * 3600 * 1000; window.__realNow = window.__realNow || Date.now; Date.now = function () { return fake; };
+    const fake = pick() - 9 * 3600 * 1000; const realNow = Date.now; Date.now = function () { return fake; };
     CK.fold = {}; TH.cat = 'ck_lead'; CK.tab = 'leader'; go('teamhub');
     const ds = Array.from(document.querySelectorAll('#dynPane details.ck-fold[data-k]'));
     const st = {}; ds.forEach(d => { st[d.getAttribute('data-k')] = d.open; });
-    Date.now = window.__realNow;
+    Date.now = realNow;   /* 시계를 되돌려 놓습니다 (check-clockfree [3]) */
     return { st, h: document.getElementById('dynPane').scrollHeight };
   }, [kstH, dow, dom]);
 
