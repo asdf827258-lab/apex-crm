@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow">
+<title>고객 한 장 행동 체크시트 — 수기 A4 · APEX</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- ══ ✅ <b>고객 한 장 행동 체크시트 — 손으로 체크하는 A4</b> (판 X922 · 2026-12-14) ══════════════════════════
+     사장님 말씀 「머지되면 그 다음것도 해줘」 — 앞서 고르실 때 드린 목록의 다음 차례(신입 수기 체크시트).
+     ★ DB 영업 행동 가이드북(db-guide.html)의 행동을 <b>고객 한 명 · 종이 한 장</b>에 칸으로 옮긴 것입니다 —
+       TA 직후부터 소개 · 월목 관리까지 「했다 ☐ · 날짜 ___」 를 손으로 적습니다. 설명은 가이드북 그 장에 있습니다.
+     ★ 칸 글은 아래 DS_SHEET 한 곳에만 있습니다(5번). 숫자 · 기간 · 금액은 적지 않습니다(1번 · 2번).
+     ★ 비어 있는 종이가 기본입니다. 고객 이름 칸은 <b>이니셜</b>로 적으라고 둡니다 — 종이는 책상 위에 남습니다(3번).
+       건강정보(병력)는 이 종이에 적지 않습니다 — 회사 승인 시스템에만(가이드북 10장).
+     ★ A4 한 장 = 210 × 297mm 를 꽉 채웁니다(메모 칸이 남은 높이를 다 먹음). 서버 0 · 저장 0(7번) · tnum 없음(4-1번).
+     재는 자: scripts/check-dbguide.js [8]                                                                -->
+<style>
+:root{color-scheme:light}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#E9ECF0}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;letter-spacing:-.02em;word-break:keep-all}
+.bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:rgba(233,236,240,.95)}
+.bar a,.bar button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #CBD2DB;background:#fff;color:#111;text-decoration:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.bar .pri{background:#191F28;color:#fff;border-color:#191F28}
+.bar small{color:#5B6576;font-size:12.5px;width:100%;text-align:center}
+.wrap{display:flex;justify-content:center;padding:0 0 30px;overflow-x:auto}
+.sheet{flex:none;width:210mm;height:297mm;background:#fff;padding:8mm 8mm 7mm;display:flex;flex-direction:column;gap:2.2mm;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:.6mm solid #111;padding-bottom:1.4mm}
+.hd h1{font-size:15pt;font-weight:900;letter-spacing:-.04em}
+.hd h1 small{font-size:8pt;font-weight:600;color:#555;margin-left:2mm}
+.hd .lg{font-size:7.2pt;color:#333;text-align:right;line-height:1.35}
+.who{display:grid;grid-template-columns:1.1fr 1fr 1.3fr 1fr;border:.35mm solid #111;border-radius:1.5mm;overflow:hidden}
+.who div{display:flex;align-items:center;gap:1.6mm;padding:1.6mm 2mm;font-size:8pt;border-right:.25mm solid #999;min-height:8.5mm}
+.who div:last-child{border-right:0}
+.who b{flex:none;font-weight:800;color:#333}
+.who i{flex:1;border-bottom:.25mm dotted #888;height:4.5mm;font-style:normal}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+.st{border:.35mm solid #111;border-radius:1.5mm;overflow:hidden;break-inside:avoid}
+.st h2{display:flex;align-items:center;gap:1.6mm;background:#111;color:#fff;font-size:8.6pt;font-weight:900;padding:1.1mm 2mm}
+.st h2 em{font-style:normal;background:#fff;color:#111;border-radius:1mm;padding:0 1.2mm;font-size:7.6pt}
+.st h2 small{margin-left:auto;font-size:6.6pt;font-weight:600;opacity:.8}
+.row{display:grid;grid-template-columns:4mm 1fr 15mm;align-items:center;gap:1.4mm;padding:1.55mm 2mm;border-top:.2mm solid #D5D9DF;font-size:8.1pt;line-height:1.25}
+.row:first-of-type{border-top:0}
+.row .bx{width:3.6mm;height:3.6mm;border:.35mm solid #111;border-radius:.6mm}
+.row .dt{height:3.8mm;border-bottom:.25mm solid #888;font-size:5.6pt;color:#999;text-align:right;line-height:3.8mm}
+.row span small{color:#666;font-size:6.6pt}
+.fin{border:.35mm solid #111;border-radius:1.5mm;padding:1.4mm 2mm;display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm;font-size:7pt;line-height:1.25}
+.fin b{grid-column:1/-1;font-size:8pt}
+.fin span{display:flex;gap:1.2mm}
+.fin span:before{content:"";flex:none;width:3.2mm;height:3.2mm;border:.35mm solid #111;border-radius:.6mm;margin-top:.2mm}
+.memo{flex:1;border:.35mm solid #111;border-radius:1.5mm;padding:1.4mm 2mm;display:flex;flex-direction:column;min-height:14mm}
+.memo b{font-size:8pt}
+.memo div{flex:1;background:repeating-linear-gradient(#fff 0 6.2mm,#C9CED6 6.2mm 6.45mm)}
+.ft{display:flex;justify-content:space-between;font-size:6.4pt;color:#555}
+@media print{
+  html,body{background:#fff}
+  .bar{display:none}
+  .wrap{padding:0;display:block}
+  .sheet{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="bar"><a href="db-guide.html">📖 가이드북</a><button class="pri" onclick="window.print()">🖨 A4 인쇄</button><small>고객 한 명에 한 장 · 손으로 ☐ 체크하고 날짜를 적습니다 · 이름은 이니셜로 · 병력은 적지 않습니다</small></div>
+<div class="wrap"><div class="sheet" id="sheet"></div></div>
+<script>
+/* ═══ 칸 글 — 한 곳 (5번). 단계 = 가이드북 그 장 ═══ */
+var DS_SHEET=[
+ {no:'01',t:'TA 직후',ch:'c01',it:['휴대폰 저장 <small>(DB 유형 · 출생연도 · 이름 · 동네)</small>','고객 기록 — 동의 범위 · 약속 · 관심사','디지털 명함 보냄','약속 확인 문자 <small>(날짜 · 요일 · 시간 · 장소)</small>','AP까지 연락 계획 세움']},
+ {no:'02',t:'AP까지 연락',ch:'c02',it:['관심 주제 짧은 안부','약속 · 준비 자료 안내','전날 · 당일 최종 확인 <small>(날씨 · 교통)</small>','연락 선호 · 답장 여부 기록','수신거부 · 연락중단 요청 없음 확인']},
+ {no:'03',t:'AP 준비 · 첫 만남',ch:'c03',it:['동의서 · 질문지 · AP BOOK 챙김','손편지 <small>(이름 + TA에서 들은 한마디)</small>','맞이 · 배웅','회사 · 스토리 자기소개 · 상담 방향','두 번째 만남(PC) 날짜 정함']},
+ {no:'04',t:'AP에서 찾은 것',ch:'c04',it:['휴먼팩트 <small>(가족 · 직업 · 생활 · 걱정)</small>','금융팩트 <small>(보험료 · 기존 보장 · 저축)</small>','니즈 — 고객이 직접 말한 1순위','성향 — 대화에 근거해서만','라포 — 되짚어 확인함']},
+ {no:'05',t:'AP 후 → PC',ch:'c05',it:['AP 직후 문자 <small>(요점 · 1순위 · 준비할 것)</small>','전화 1 — 확인 · PC 일정 복창','보장분석 마침','전화 2 — 진행 공유 · 일정 재확인','PC 전날 — 한 장 요약 · 약속 확인']},
+ {no:'06',t:'PC — 한 장',ch:'c06',it:['AP · 통화 내용 되짚음','보장분석 짧게 <small>(중복 · 빈 곳 · 지킬 것)</small>','한 장 전 · 후 비교 <small>(숫자는 증권 · 설계서)</small>','해지 · 전환 전 점검 <small>(공백 · 환급 · 면책)</small>','고객 뜻 확인 — 그대로 두는 안도 말함']},
+ {no:'07',t:'청약 · 그 뒤',ch:'c07',it:['전자청약 기준 확인 <small>(아니면 서면 검토)</small>','자필서명 · 부본 · 약관 · 중요 설명','청약 직후 기록 <small>(상태 · 서류 · 개시일)</small>','청약 뒤 문자 <small>(심사 결과는 나오면 알림)</small>','증권 전달 · 청구 방법 안내']},
+ {no:'08',t:'소개 · 월목 관리',ch:'c08',it:['소개 — 가치를 느낀 뒤에만 부탁','소개받은 분은 직접 연락 · 동의 확인 후 등록','광고 수신동의 확인 <small>(없으면 안부만)</small>','관리 그룹 정함 <small>(PC 대기 · 상담만 · 가입 · 휴면)</small>','월 안부 · 목 소식 등록']}
+];
+var DS_FIN=['결과 · 다음 일정 알렸다','확인 못 한 것을 사실처럼 안 적었다','다음 연락 날짜 · 범위 적었다','고객 질문에 답할 계획','다 쓴 자료는 회사 절차대로'];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var h='<div class="hd"><h1>고객 한 장 행동 체크시트<small>DB 영업 행동 가이드북 · TA 직후 → 소개</small></h1><div class="lg"><b>APEX YUN PRO</b><br>했으면 ☐ 체크 · 그날 날짜</div></div>';
+h+='<div class="who"><div><b>고객(이니셜)</b><i></i></div><div><b>DB 유형</b><i></i></div><div><b>첫 TA 일시</b><i></i></div><div><b>담당</b><i></i></div></div>';
+h+='<div class="grid">'+DS_SHEET.map(function(s){
+  return '<div class="st"><h2><em>'+s.no+'</em>'+esc(s.t)+'<small>가이드북 '+s.ch.replace('c','')+'장</small></h2>'+
+    s.it.map(function(t){return '<div class="row"><div class="bx"></div><span>'+t+'</span><div class="dt">월 / 일</div></div>'}).join('')+'</div>';
+}).join('')+'</div>';
+h+='<div class="fin"><b>하루 마치기 전 5분</b>'+DS_FIN.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>';
+h+='<div class="memo"><b>메모 — 고객이 한 말 그대로 · 다음 행동</b><div></div></div>';
+h+='<div class="ft"><span>건강정보(병력)는 이 종이에 적지 않습니다 — 회사 승인 시스템에만.</span><span>보험료 · 보장은 보험사 심사 결과에 따릅니다</span></div>';
+document.getElementById('sheet').innerHTML=h;
+</script>
+</body>
+</html>
