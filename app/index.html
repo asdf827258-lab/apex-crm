@@ -16357,6 +16357,9 @@ var TABS=[
       「화법 공부를 진짜 제대로 · 상세히 심화과정까지 빠져들도록」. 몸은 talkbook.html 한 파일 — 단계 표 · 거절 28 · 카톡 · TA 대본 ·
       미끼 걱정 10 을 <b>원래 자리에서 읽어</b> 상담 차례(첫 연락 → 소개)로 엮습니다. 책 장(실전화법서 · 미끼책)은 그 장으로 바로. */
    {id:'talkbook',tk:'고객',icon:'📖',title:'화법 한 권',cnt:'6',ak:'고객 화법 대본 니즈환기 질문 SPIN 거절 카톡 문자 TA AP PC CS 증권 소개 연습 심화 공부',hide:true},
+   /* 🧭 <b>DB 영업 행동 가이드북</b> — 판 X903 · 2026-12-14 사장님 말씀 「(DB영업 세일즈 행동 가이드북 v2 PDF) 이거 내 버전으로 전체 제작해줘」.
+      몸은 db-guide.html 한 파일 — TA 직후부터 소개 · 월목 관리 · 고객 기록 · 준법 · 부록까지, 장마다 「📱 APEX 에서」 로 그 일을 하는 화면에 바로. */
+   {id:'db_guide',tk:'고객',icon:'🧭',title:'DB 영업 행동 가이드북',cnt:'14',ak:'고객 DB 영업 행동 가이드 TA AP PC 청약 소개 손편지 예약 중간관리 월목 고객관리 문자 준법 신입',hide:true},
    {id:'fp_talk',icon:'🗣️',title:'재무설계 실전화법서',cnt:'',ak:'고객',hide:true},
    {id:'mycoach',icon:'🌱',title:'내 코칭',cnt:'',ak:'업무매뉴얼 코칭',hide:true},
    /* 🎤 <b>B·C·D 영업 강의</b> — 2026-10-23 사장님 말씀 「인생은 b와 d 그리고 가운데 c … 리더로써의 실패 … 증명 … 자존감 …
@@ -16666,7 +16669,7 @@ var NAV_WHEN={
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
  cs_deck:'meet', cs_say:'meet', cs_ai:'meet', cs_calc:'meet',  /* 💬 판 X863 — 상담 도구 묶음 넷 */
  sangdam:'meet', kijun:'meet', utphoto:'meet', fp_deck:'meet', fp_talk:'meet', mikki_talk:'meet',
- talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
+ talkbook:'meet', db_guide:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
  cc_hub:'after', day_hub:'today', cust_hub:'today', pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
@@ -22392,7 +22395,7 @@ var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,kee
             org:1,contracts:1,claims:1,
             talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
-            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1,sinip:1};
+            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,edu:1,banner3w:1,sinip:1,db_guide:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
    ★ 여기는 <b>한 번 넣었다 뺐다 다시 넣은</b> 자리입니다. 까닭을 남깁니다.
 
@@ -22885,6 +22888,7 @@ function go(tab){
   /* 🎙 전체 대본 — 같은 파일을 대본 칸으로 띄웁니다 (판 X93 · 5번) */
   else if(tab==='ta_say')dyn.innerHTML=renderTaSayPage();
   else if(tab==='talkbook')dyn.innerHTML=renderTalkBookPage();
+  else if(tab==='db_guide')dyn.innerHTML=renderDbGuidePage();
   else if(tab==='banner3w')dyn.innerHTML=renderBanner3wPage();
   /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
      ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
@@ -23354,8 +23358,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 02:24';
-var APP_BUILD_NOTE='🧭 <b>3W 축하 배너 — 도움말을 새 양식에 맞춤</b>(판 X900 · 사장님 말씀 「사용방법서도 새양식에 맞춰줘」) — 차례 도움말이 사업단·지점 칸과 「사진」 칸 짝 고르기를 알려 주고, 「지금 할 일」 이 짝 안 된 분을 먼저 짚습니다. 바로 앞 판(이미 라이브): 🧭 제안서 넣기 도우미(X904) · 🤝 상담 결과 한 줄(X906) 등.';
+var APP_BUILD='2026-12-15 02:53';
+var APP_BUILD_NOTE='🧭 <b>3W 축하 배너 — 도움말을 새 양식에 맞춤</b>(판 X900 · 사장님 말씀 「사용방법서도 새양식에 맞춰줘」) — 차례 도움말이 사업단·지점 칸과 「사진」 칸 짝 고르기를 알려 주고, 「지금 할 일」 이 짝 안 된 분을 먼저 짚습니다. 바로 앞 판(이미 라이브): 💌 고객에게 보내는 카톡 카드(X925) · 🧭 제안서 넣기 도우미(X904) 등.';
 
 
 
@@ -50638,7 +50642,7 @@ var MAN_MAP=[
      chips:[['crm','🗂️','팀·DB 관리'],['org_hub','🏢','팀 운영'],['recruit','📩','채용 대기열'],['org','🏢','조직도'],['emcenter','🎓','EM 전용 운영센터'],['educal','📅','APEX 교육 캘린더'],['banner3w','🏆','3W 축하 배너'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'메뉴에는 <b>🗂️ 팀·DB 관리</b>(팀 전체 명단 · 배정 — 빽)와 <b>🏢 팀 운영</b> 두 칸만 섭니다(판 X878). 팀 운영을 누르면 갈래 셋(사람 · 교육·브리핑 · 축하·기록)에 여덟 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다 — 열 수 있는 것만 섭니다.<br>조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
-     chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 과정'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['sinip','🎓','신입 4주 교과서'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
+     chips:[['talkbook','📖','화법 한 권'],['db_guide','🧭','DB 영업 행동 가이드북'],['edu','🌱','성장 과정'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['sinip','🎓','신입 4주 교과서'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
      how:'<b>도구 바로 밑</b>에 있습니다. 메뉴에는 <b>🌱 성장 과정</b> 한 칸만 섭니다(판 X871 · X888). 열면 길이 둘입니다 — <b>① 🎓 신입 4주 교과서</b>(육성관리표 44과제 · 지식에서 화법까지 · 관리자와 매주 채점) → <b>② 📈 변액 과정</b>(보험 마스터 아카데미 안 · 금리 · 변액 · 비과세 · 큰 계약 · 강의까지 여덟 걸음). 맨 위에 「지금 할 것 하나」 가 크게 섭니다. 아래 칩의 화면은 맨 아래 접힌 <b>📚 전체 과목</b>에 과목마다 서 있고, 연 화면 맨 위 띠로 같은 과목의 옆 화면 · 성장 과정으로 돌아갑니다. EM 운영센터 · 교육 캘린더는 「조직 관리」 로 옮겼습니다. 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['sys_hub','⚙️','설정 · 안내'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
@@ -77193,6 +77197,19 @@ function renderTalkBookPage(){
       '질문 포인트 · 거절과 답 · 보낼 카톡 · 더 깊게 · 연습. 글은 TA 스크립트 · 거절 28 · 카톡 묶음과 <b>같은 글</b>입니다.</div></div>'+
     '<div class="card"><div class="card-body" style="padding:0">'+
       '<iframe src="talkbook.html" title="화법 한 권" loading="lazy" '+
+        'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
+    '</div></div></div>';
+}
+/* ══ 🧭 <b>DB 영업 행동 가이드북</b> (판 X903) — 몸은 db-guide.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
+   점검 : scripts/check-dbguide.js */
+function renderDbGuidePage(){
+  return osFrameOpen()+'<div class="page-hd">'+
+    '<div class="page-tag">현장 행동 표준</div>'+
+    '<div class="page-title">🧭 DB 영업 행동 가이드북</div>'+
+    '<div class="page-desc">TA 약속 직후부터 AP · PC · 청약 · 소개 · 월목 관리까지 <b>언제 무엇을 할지</b> — 장마다 그대로 복사하는 문구와 '+
+      '그 일을 하는 <b>APEX 화면</b>으로 바로 가는 단추. 🖨 A4 로 뽑으면 장마다 한 쪽에서 시작합니다.</div></div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+
+      '<iframe src="db-guide.html" title="DB 영업 행동 가이드북" loading="lazy" '+
         'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
