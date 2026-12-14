@@ -17,7 +17,8 @@
    [3] 심장 혈전용해는 <b>심장</b> 묶음에만 더한다(뇌에 더하면 두 번 센다) · KB 보장분석의 「혈전용해」 큰 분류도 같은 칸
    [4] 모르는 이름(대동맥류 수술비)은 칸을 지어 고르지 않고 사람에게 맡긴다 (1번)
    [5] 여러 개 한 번에 — 「사장님 말씀 「새로운 제안서 여러개도 받아들일수 있도록 만들어줘」」 · 진짜 파일 고르기 창에 세 개를 넣는다 →
-       1/3 · 2/3 · 3/3 차례로 · 넣으면 다음 · 못 읽은 제안서는 경고 + 「다음 제안서 읽기」 · 건너뛰면 다음 · 끝에 넣은 것 / 건너뛴 것을 이름으로 말한다
+       (판 X894) <b>한 표에 나란히</b> · 못 읽은 것은 「못 읽음」 · 칸 모르는 줄은 주황 칸 · 주황 칸이 남으면 안 넣는다 ·
+       한 번 고르면 같은 이름은 다른 제안서도 풀린다 · 끝에 넣은 것 / 못 읽은 것을 이름으로 말한다
        · 좁은 칸(좌우 입력의 오른쪽)에서도 원문 줄이 짓눌리지 않는다 · 혈전용해 · 스텐트 줄에는 제 풀이(cv-clot)
    [6] 터진 것 0
 
@@ -148,7 +149,7 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
   is(r2.unk.length === 1 && !r2.unk[0].k, '「대동맥류 수술비」 는 칸을 고르지 않고 남긴다 (' + JSON.stringify(r2.unk) + ')');
   is(!('' in r2.on), '칸 없는 줄이 계산에 섞이지 않는다');
 
-  head('[5] 여러 개 한 번에 — 하나씩 차례로');
+  head('[5] 여러 개 한 번에 — 한 표에 나란히 (판 X894)');
   const mk2 = await br.newPage();
   /* ⚠ 파일 이름은 영문으로 — 이 자를 돌리는 Playwright 는 여러 파일을 넣을 때 한글 이름이 섞이면 하나만 넘깁니다(도구의 버릇 · 실제 브라우저는 한글 이름 그대로 여러 개 받습니다) */
   const p2 = path.join(tmp, 'second_proposal.pdf'), p3 = path.join(tmp, 'third_blank.pdf');
@@ -161,26 +162,34 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
   const multi = fc.isMultiple();
   await fc.setFiles([pf, p2, p3]);
   const waitBox = async (re) => { await pg.waitForFunction(r => { const b = document.getElementById('ppBox'); return b && new RegExp(r).test(b.innerText); }, re, { timeout: 60000 }); return pg.evaluate(() => document.getElementById('ppBox').innerText.replace(/\s+/g, ' ')); };
-  const s1 = await waitBox('제안서 1 / 3[\\s\\S]*읽었습니다');
+  /* 판 X894 — 하나씩 넘기던 차례(1/3 → 2/3)가 아니라 <b>한 표에 나란히</b> 섭니다 (사장님 말씀 「파일이 바뀌니까 어려운데」 → 「B+C로」) */
+  await pg.waitForFunction(() => window.PPB && PPB.items.length === 3 && PPB.items.every(x => x.st === 'ok' || x.st === 'err'), null, { timeout: 60000 });
+  const bd = await pg.evaluate(() => { const w = document.getElementById('ppbWrap'), hd = [].map.call(document.querySelectorAll('#ppbWrap thead th.hd'), t => t.innerText.replace(/\s+/g, ' '));
+    return { show: !!w && w.offsetParent !== null || (w && getComputedStyle(w).display !== 'none'), hd: hd, st: PPB.items.map(x => x.st), fix: document.querySelectorAll('#ppbWrap td.fix').length }; });
+  is(bd.show && bd.hd.length === 3, '세 제안서가 <b>한 표에 동시에</b> 선다 — 세로 줄 ' + bd.hd.length + '개');
+  is(/견본 암뇌심/.test(bd.hd[0] || '') && /견본 둘째/.test(bd.hd[1] || '') && /third_blank/.test(bd.hd[2] || '') && /못 읽음/.test(bd.hd[2] || ''), '머리에 상품명 · 못 읽은 것은 파일 이름 + 「못 읽음」 (' + bd.hd.map(h => h.slice(0, 24)).join(' | ') + ')');
+  is(bd.fix >= 2, '칸을 모르는 줄(대동맥류)은 <b>주황 칸</b>으로 — ' + bd.fix + '칸');
+  /* 좁은 칸 — 「한 장 자세히」 는 예전 자세한 화면을 그대로 씁니다 */
+  await pg.evaluate(() => ppbOne(0));
   const lay = await pg.evaluate(() => { const v = document.querySelector('#ppBox .ppv'), r = [].map.call(document.querySelectorAll('#ppBox .ppv .ppt[data-a="rows"] td.raw'), td => Math.round(td.getBoundingClientRect().width));
-    return { w: v ? Math.round(v.getBoundingClientRect().width) : 0, min: r.length ? Math.min.apply(null, r) : 0, n: r.length }; });
+    return { w: v ? Math.round(v.getBoundingClientRect().width) : 0, min: r.length ? Math.min.apply(null, r) : 0, n: r.length, back: /표로 돌아가기/.test(document.getElementById('ppBox').innerText) }; });
   is(lay.n > 0 && lay.min >= Math.min(200, lay.w * 0.5), '좁은 칸(' + lay.w + 'px)에서도 원문 줄이 짓눌리지 않는다 — 가장 좁은 줄 ' + lay.min + 'px (세 글자씩 끊기던 것)');
-  await pg.evaluate(() => ppGo());
-  const s2 = await waitBox('제안서 2 / 3[\\s\\S]*읽었습니다');
-  const skipLbl = await pg.evaluate(() => [].map.call(document.querySelectorAll('#ppBox .ppv button.mini'), b => b.textContent).join('|'));
-  await pg.evaluate(() => ppGo());
-  const s3 = await waitBox('제안서 3 / 3[\\s\\S]*(한 줄도 못 찾았습니다|읽지 못했습니다|열지 못했습니다)');
-  const nextBtn = await pg.evaluate(() => { const b = [].filter.call(document.querySelectorAll('#ppBox button'), x => /끝내기|다음 제안서/.test(x.textContent))[0]; if (b) b.click(); return b ? b.textContent : ''; });
+  is(lay.back, '「한 장 자세히」 에서 「← 표로 돌아가기」');
+  await pg.evaluate(() => ppCancel());
+  const nGo0 = await pg.evaluate(() => { const n = S.after.length; let al = ''; const a0 = window.alert; window.alert = m => { al = m; }; ppbGo(); window.alert = a0; return { n: S.after.length - n, al: al }; });
+  is(nGo0.n === 0 && /넣을/.test(nGo0.al), '주황 칸이 남은 제안서는 <b>넣지 않는다</b> (' + nGo0.al.slice(0, 30) + ')');
+  /* 1번의 주황 칸을 「넣지 않음」 → 같은 이름인 2번도 저절로 풀린다(한 번 고르면 같은 이름은 그 칸으로) */
+  const fx = await pg.evaluate(() => { const L = ppbFixList(); ppbFix(L[0].i, L[0].w); const src = (document.querySelector('.ppb-fx .ln.hl') || {}).textContent || ''; ppbSet('skip'); return { src: src, left: ppbFixList().length }; });
+  is(/대동맥류/.test(fx.src), '고치기 창 왼쪽에 <b>원문 그 줄</b>이 밝게 (' + fx.src.slice(0, 40) + ')');
+  is(fx.left === 0, '한 번 고르면 표에 있는 <b>다른 제안서의 같은 이름</b>도 풀린다 — 남은 주황 칸 ' + fx.left);
+  await pg.evaluate(() => ppbGo());
   const s4 = await waitBox('다 봤습니다');
   const n1 = await pg.evaluate(() => S.after.length), names = await pg.evaluate(() => S.after.map(p => p.nm).join(' / '));
   is(multi, '파일 고르기 창이 <b>여러 개</b>를 받는다');
-  is(/남은 것/.test(s1) && /second_proposal/.test(s1) && /third_blank/.test(s1), '1 / 3 — 맨 위에 「남은 것」 을 이름으로');
-  is(/2 \/ 3/.test(s2) && /건너뛰기/.test(skipLbl), '넣으면 저절로 2 / 3 · 단추는 「건너뛰기 ▶」 (' + skipLbl + ')');
-  is(!!nextBtn, '못 읽은 제안서는 넣지 않고 경고 + 「' + (nextBtn || '단추 없음') + '」');
-  is(/넣은 것 2개/.test(s4) && /건너뛴 것 1개/.test(s4) && /third_blank/.test(s4), '끝에 — 넣은 것 2개 · 건너뛴 것 1개(이름까지) (' + s4.slice(0, 90) + ')');
-  is(n1 - n0 === 2 && /견본 암뇌심/.test(names) && /견본 둘째/.test(names), '③ 추가 보험에 두 계약이 차례로 들어갔다 (' + names + ')');
-  const st5 = await pg.evaluate(() => !window.__PPQ && !window.__PP);
-  is(st5, '다 보면 차례가 비워진다 — 다음에 고를 때 지난 차례가 끼지 않는다');
+  is(/넣은 것 2개/.test(s4) && /못 읽어 안 넣은 것 1개/.test(s4) && /third_blank/.test(s4), '끝에 — 넣은 것 2개 · 못 읽은 것 1개(이름까지) (' + s4.slice(0, 90) + ')');
+  is(n1 - n0 === 2 && /견본 암뇌심/.test(names) && /견본 둘째/.test(names), '③ 추가 보험에 두 계약이 한 번에 들어갔다 (' + names + ')');
+  const st5 = await pg.evaluate(() => !window.PPB && !window.__PP && !document.getElementById('ppbWrap'));
+  is(st5, '다 보면 표가 닫히고 비워진다 — 다음에 고를 때 지난 표가 끼지 않는다');
 
   head('[6] 터진 것');
   is(!errs.length, '페이지 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
