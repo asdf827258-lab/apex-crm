@@ -1210,9 +1210,88 @@
     window.inwPickClose(); window.inwLongClose(); openP(toP(p));
   };
 
+  /* ══ 🗓 이번 주 보낼 한 장 3개 (판 X892) ══
+     사장님 말씀 2026-12-14 「이번 주 한 장 3개」 — 「무엇을 보낼지」 고민하는 시간을 없앤다.
+     📜 오늘 고객에게 보낼 한 장 칸 안에 세 장: 🆕 이번 달 새로 · 🗓 지금 철 · 📅 약관 판 바뀜(없으면 🔁 2주간 안 보낸 갈래).
+     ★ 한 주(월~일) 동안은 같은 세 개 — 팀이 같은 주에 같은 이야기를 한다. 「🔀 다른 3개」 는 이 화면에서만 돌린다(저장 안 함).
+     ★ 고르는 재료는 상품 목록(insight/news.js)뿐 · 이유 글에 숫자 없음 · 큰 숫자는 약관 근거 숫자(maxPick) 그대로. */
+  var WEEK = { off: 0, D: null };
+  /* 철마다 갈래를 차례로 해 본다 — 앞 갈래에 고를 상품이 없으면 다음 갈래(이유 글도 그 갈래 것) */
+  var SEASON = {
+    w: { tag: '🗓 겨울', ks: [['brainheart', '추운 날엔 뇌·심장 이야기가 잘 와닿아요'], ['care', '연말·명절 — 부모님 돌봄 이야기가 잘 와닿는 때예요']] },
+    sp: { tag: '🗓 봄', ks: [['kids', '새 학기 — 아이 보험을 돌아보는 때예요'], ['health', '새 계절 — 내 몸 챙기는 이야기를 꺼내기 좋은 때예요']] },
+    su: { tag: '🗓 여름', ks: [['driver', '휴가철 — 운전·다칠 일 이야기가 잘 와닿아요'], ['health', '새 계절 — 내 몸 챙기는 이야기를 꺼내기 좋은 때예요']] },
+    au: { tag: '🗓 가을', ks: [['cancer', '건강검진 철 — 검진 결과 이야기가 많아지는 때예요'], ['health', '건강검진 철 — 검진 결과 이야기가 많아지는 때예요']] }
+  };
+  function seasonOf(d) { var m = +(('' + d).slice(5, 7)); return m === 12 || m <= 2 ? SEASON.w : m <= 5 ? SEASON.sp : m <= 8 ? SEASON.su : SEASON.au; }
+  function weekMon(d) {
+    var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), wd = (new Date(t).getUTCDay() + 6) % 7;
+    return new Date(t - wd * 86400000).toISOString().slice(0, 10);
+  }
+  function weekNo(d) { var m = weekMon(d); return Math.round(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, +m.slice(8, 10)) / 604800000); }
+  function sentCats() {
+    var o = {}, R = [], i, m;
+    try { R = sentRecent(); } catch (e) { R = []; }
+    for (i = 0; i < R.length; i++) { m = ('' + R[i].t.note).match(/「([^」]+)」/); if (m) o[m[1]] = 1; }
+    return o;
+  }
+  /* 주 번호로 섞어 고른다 — 목록 차례(갈래순)대로 돌면 몇 주 내내 같은 갈래만 나와서 */
+  function hsh(t) { var h = 2166136261, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ (h >>> 16)) >>> 0; }
+  function rot(L, k) { var b = null, bh = 0, i, h; for (i = 0; i < L.length; i++) { h = hsh(L[i].id + '|' + k); if (!b || h < bh) { b = L[i]; bh = h; } } return b; }
+  function weekPicks(D, today, off) {
+    var L = (D && D.list) || [], k = weekNo(today) + (off | 0), used = {}, cats = {}, out = [], S = seasonOf(today), sc = sentCats();
+    function free(p) { return !used[p.id]; }
+    function take(p, tag, why) { if (!p) return; used[p.id] = 1; cats[p.cat] = 1; out.push({ p: p, tag: tag, why: why }); }
+    function pick(c) { var a = c.filter(function (p) { return free(p) && !cats[p.cat]; }); return rot(a.length ? a : c.filter(free), k); }
+    var big = L.filter(function (p) { return p.isNew && maxPick(p.numbers || []); });
+    take(pick(big.length ? big : L.filter(function (p) { return p.isNew; })), '🆕 이번 달 새로', '새로 나온 보장 — 「이번 달 새로 나온 게 있어요」 로 말 걸기 좋아요');
+    var si, sea, seaN, sp = null, sw = '';
+    for (si = 0; si < S.ks.length && !sp; si++) {
+      sea = L.filter(function (p) { return p.kind === S.ks[si][0] && free(p); }); seaN = sea.filter(function (p) { return p.isNew; });
+      sp = pick(seaN.length ? seaN : sea); sw = S.ks[si][1];
+    }
+    take(sp, S.tag, sw);
+    var ver = L.filter(function (p) { return p.ver; });
+    if (pick(ver)) take(pick(ver), '📅 약관 판 바뀜', '이번 달 약관 판이 바뀐 상품 — 「요즘 바뀐 거 있어요?」 로 말 걸기 좋아요');
+    else {
+      var un = L.filter(function (p) { return p.isNew && !sc[p.cat]; });
+      take(pick(un.length ? un : L.filter(function (p) { return p.isNew; })), '🔁 2주간 안 보낸 갈래', '최근 2주 동안 이 갈래로는 아직 안 보냈어요');
+    }
+    return out;
+  }
+  function weekRows(D) {
+    var today = kToday(), W = weekPicks(D, today, WEEK.off);
+    if (!W.length) return '<div class="wem">이번 달 상품 목록이 비어 있어요 — 📦 상품 뉴스로 골라 주세요.</div>';
+    return W.map(function (w) {
+      var mp = maxPick(w.p.numbers || []);
+      return '<button type="button" class="wc" onclick="inwWeekGo(\'' + E(w.p.id) + '\')"><span class="wt">' + E(w.tag) + '</span>' +
+        '<b>' + E(w.p.ic) + ' ' + E(w.p.title) + '</b><small>' + E(w.why) + '</small>' +
+        '<span class="wf">' + E(w.p.cat) + (mp ? ' · <em>' + E(mp.big) + '</em>' : '') + '<i>한 장 ›</i></span></button>';
+    }).join('');
+  }
+  function weekHtml() {
+    var today = kToday();
+    return '<div class="wk"><div class="wh"><b>🗓 이번 주 보낼 한 장 3개</b><span>' + E(kDay(weekMon(today))) + ' 주 · 팀 모두 같은 세 개</span>' +
+      '<button type="button" class="wr" onclick="inwWeekMore()">🔀 다른 3개</button></div>' +
+      '<div class="wl" id="inwWeekL">' + (WEEK.D ? weekRows(WEEK.D) : '<div class="wem">이번 주 세 개를 고르는 중…</div>') + '</div></div>';
+  }
+  function weekKick() {
+    if (WEEK.D) return;
+    prodLoad(function (D) {
+      var l = document.getElementById('inwWeekL');
+      if (!D || !D.list) { if (l) l.innerHTML = '<div class="wem">상품 목록을 부르지 못했어요 — 📦 상품 뉴스로를 눌러 주세요.</div>'; return; }
+      WEEK.D = D; if (l) l.innerHTML = weekRows(D);
+    });
+  }
+  window.inwWeekMore = function () { WEEK.off++; var l = document.getElementById('inwWeekL'); if (l && WEEK.D) l.innerHTML = weekRows(WEEK.D); };
+  window.inwWeekGo = function (id) {
+    var L = (WEEK.D && WEEK.D.list) || [], i;
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = WEEK.D; window.inwLongClose(); openP(toP(L[i])); return; }
+  };
+
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div></div>';
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>';
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1222,13 +1301,21 @@
           '#inwPolBtn .t{flex:1;min-width:220px;font-size:14px}#inwPolBtn .t b{font-size:16px}#inwPolBtn .t span{display:block;color:var(--t-on-3,#D5DEEE);margin-top:2px}#inwPolBtn .t span b{font-size:14px;color:inherit}' +
           '#inwPolBtn button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px;cursor:pointer;background:#FFD43B;color:var(--t-ink,#191F28)}' +
           '#inwPolBtn .bs{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .bs button{flex:1;min-width:130px}#inwPolBtn button.p{background:#fff}' +
+          '#inwPolBtn .wk{flex-basis:100%;margin-top:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
+          '#inwPolBtn .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}#inwPolBtn .wh b{font-size:15px}#inwPolBtn .wh span{flex:1;font-size:13px;color:#fff}' +
+          '#inwPolBtn .wh button.wr{background:rgba(0,0,0,.2);color:#fff;font-size:14px;min-height:44px}' +
+          '#inwPolBtn .wl{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .wem{font-size:14px;color:#fff;padding:8px 0}' +
+          '#inwPolBtn button.wc{flex:1 1 200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:#fff;color:var(--t-ink,#191F28);font-weight:400;line-height:1.45}' +
+          '#inwPolBtn .wc .wt{font-size:12px;font-weight:900;color:#fff;background:#C2410C;border-radius:8px;padding:2px 8px}#inwPolBtn .wc b{font-size:15px;font-weight:900}' +
+          '#inwPolBtn .wc small{font-size:13px;color:var(--t-ink-2,#4E5968)}#inwPolBtn .wc .wf{display:flex;width:100%;gap:6px;font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:2px}' +
+          '#inwPolBtn .wc .wf em{font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}#inwPolBtn .wc .wf i{margin-left:auto;font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}' +
           '.inw-pol-one{min-height:36px}';
         if (document.head && document.head.appendChild) document.head.appendChild(st);
       } catch (e) {}
     }
     if (typeof window.renderTodayCard === 'function') {
       var _rt2 = window.renderTodayCard;
-      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { return polBtnHtml() + h; } catch (e) { return h; } };
+      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { var b = polBtnHtml(); setTimeout(weekKick, 0); return b + h; } catch (e) { return h; } };
     }
     if (typeof window.nlCardBtn === 'function') {
       var _nb = window.nlCardBtn;
@@ -1240,5 +1327,5 @@
   })();
 
   /* 점검용 */
-  window._inw = { LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
