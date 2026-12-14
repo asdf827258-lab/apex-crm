@@ -1703,6 +1703,28 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
   is(/<b>통화 결과 · 만난 분 기록<\/b>/.test(X.els.hv2.innerHTML) && !/class="c6p"/.test(X.els.hv2.innerHTML), '배정 DB 를 못 읽었으면(600클럽을 못 셈) 예전 네 줄 그대로 — 길 안 지움');
   const csrc = SRC.slice(SRC.indexOf('var C6_POS'), SRC.indexOf('function misSay'));
   is(csrc.length > 2000 && !/localStorage|\.from\(|\.rpc\(|\.upsert\(/.test(csrc), '저장 없음 · 서버 안 부름(SNS 는 달력의 mrtLoad 로 읽기만)');
+
+  /* 🏆 판 X884 — 메뉴 「고객관리 [600클럽]」 화면(사장님 말씀 2026-12-14 「조금 더 잘 보일수 있도록 메뉴를 짜주고, 만들어줘」).
+     ★ 재는 것은 「그 화면이 홈과 <b>같은 수</b>를 말하나」 · 「[했어요] 뒤 같이 바뀌나」 — 화면이 새로 세는 자를 들이면 여기서 갈립니다. */
+  X.g.AR.loaded = true; X.g.HOME_V2.paint();
+  const hh = X.els.hv2.innerHTML, mh = hh.match(/<span>🏆 (\d+) \/ (\d+)P · (\d+)명 · 이번 달 (\d+) \/ 600P<\/span>/);
+  is(/onclick="go\('c600'\)">🏆 600클럽 한 화면으로/.test(hh), '(판 X884) 펴 둔 「고객관리 [600클럽]」 맨 아래 — 메뉴의 그 화면으로 가는 단추');
+  X.els.c6pg = { innerHTML: '' }; X.g.HOME_V2.c6PgPaint();
+  const pg = X.els.c6pg.innerHTML;
+  const pq = h2 => [h2.match(/data-ask="오늘600">오늘 <b>(\d+) \/ (\d+)P<\/b>/), h2.match(/data-ask="걸분600">걸 분 <b>(\d+)명<\/b>/), h2.match(/🏆 이번 달 600클럽<\/b><span[^>]*>(\d+) \/ 600P/)];
+  const [q1, q2, q3] = pq(pg);
+  is(!!(mh && q1 && q2 && q3) && q1[1] === mh[1] && q1[2] === mh[2] && q2[1] === mh[3] && q3[1] === mh[4],
+    '(판 X884) 600클럽 화면 머리 = 홈 미션 머리와 같은 수 — 오늘 ' + (q1 && q1[1]) + '/' + (q1 && q1[2]) + 'P · 걸 분 ' + (q2 && q2[1]) + '명 · 이번 달 ' + (q3 && q3[1]) + 'P ← 홈 ' + (mh && mh.slice(1).join(' · ')));
+  is(/class="c6s"/.test(pg) && /class="c6p"/.test(pg) && /class="c6m"/.test(pg) && /🎯 600클럽 맞춤 오늘 걸 분 <b>5명<\/b>/.test(pg),
+    '(판 X884) 홈이 쓰는 칸 그대로 — 오늘 점수 · 자비스 권유(c6s) · 포지션별 걸 분(c6p) · 이번 달(c6m)');
+  is(/onclick="HOME_V2\.mis\(0\)">📋 오늘 걸 분 5명 한 줄씩/.test(pg) && (pg.match(/＋ 권유 밖에서 한 것/g) || []).length === 1 && /onclick="HOME_V2\.c6Ex\(\)"/.test(pg) && /go\('home'\)/.test(pg),
+    '(판 X884) 할 일로 가는 단추 — 한 줄씩 걸기 · 권유 밖 ＋ − (한 개만 · ' + (pg.match(/＋ 권유 밖에서 한 것/g) || []).length + '개) · 오늘 화면으로');
+  X.g.AR.calls.push({ d: td, w: 'me' }); X.g.HOME_V2.paint();
+  const [q1b] = pq(X.els.c6pg.innerHTML), mh2 = X.els.hv2.innerHTML.match(/<span>🏆 (\d+) \/ (\d+)P/);
+  is(!!(q1 && q1b && mh2) && +q1b[1] > +q1[1] && q1b[1] === mh2[1], '(판 X884) 기록이 늘고 paint() 가 돌면 600클럽 화면도 같이 다시 섬 — ' + (q1 && q1[1]) + ' → ' + (q1b && q1b[1]) + 'P (홈 ' + (mh2 && mh2[1]) + 'P)');
+  X.g.AR.loaded = false; X.g.HOME_V2.c6PgPaint();
+  is(/읽는 중/.test(X.els.c6pg.innerHTML) && !/data-ask/.test(X.els.c6pg.innerHTML), '(판 X884) 명단을 아직 못 읽었으면 「읽는 중」 — 숫자를 만들지 않음 (1번)');
+  delete X.els.c6pg; X.g.AR.loaded = true;
 }
 
 console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 고정 · 「지금 이분」 에서 [했어요] (사장님 말씀 2026-12-07)');

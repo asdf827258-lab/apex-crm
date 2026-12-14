@@ -15434,6 +15434,8 @@ function arPaint(){
 function arPaintTail(){
   var m=document.getElementById('ckArMini');
   if(m)m.innerHTML=arMiniHtml(m.getAttribute('data-face')||'me');
+  /* 🏆 판 X884 — 메뉴의 600클럽 화면을 명단을 읽기 전에 열었으면, 다 읽은 이 자리에서 한 번 다시 그립니다(열려 있을 때만 · 서버 안 부름) */
+  try{ if(document.getElementById('c6pg')&&typeof window.c6PgPaint==='function')window.c6PgPaint(); }catch(e6){}
 }
 function renderAiRep(){
   arCss();
@@ -16140,20 +16142,30 @@ var TABS=[
    {id:'home',icon:'🏠',title:'홈',cnt:'',ak:'홈'},
    /* 🩺 고지체크 — 2026-11-26 사장님 「단숨에 고지체크가 메인메뉴가 되고 여기 안에서 예외질환에 맞는 상품까지 찾아서 연계」.
       알릴의무 · 가입 가능한 회사·상품 · 보험금 찾아줌 · 청구 한 건이 이 한 화면(고지체크 진료분석) 안에 있다. 예외질환 인수확인 목록 메뉴는 숨겼다.
-      id 는 그대로 med_disclosure — 찾기 낱말·영업 한 바퀴·점검이 id 로 가리킨다. 권한(ak)도 원래 그대로. */
+      id 는 그대로 med_disclosure — 찾기 낱말·영업 한 바퀴·점검이 id 로 가리킨다. 권한(ak)도 원래 그대로.
+      ★ 판 X883 에서 「🗂 하루 도구」 로 넣었다가 되돌렸다 — 메인 메뉴로 두라는 이 말씀이 따로 있어(check-alrilclaim) 홈 바로 아래 그대로 선다. */
    {id:'med_disclosure',tk:'청구·사후관리',icon:'🩺',title:'알릴의무/보험금찾아줌',cnt:'',ak:'청구·사후관리 고지체크 고지 알릴의무 병력 수술 이력 심사 심평원 진료내역 예외질환 가입 가능 상품 보험금 찾아줌'},
-   {id:'airep',icon:'🧭',title:'TFA 업무관리',cnt:'',ak:'홈'},
+   /* 🏆 판 X884 — 사장님 말씀 (2026-12-14) 「고객관리 [600 클럽] 이 조금 더 잘 보일수 있도록 메뉴를 짜주고, 만들어줘」.
+      홈에서는 「오늘의 미션」 안에 접힌 한 줄이라 메뉴에서 바로 갈 길이 없었습니다 — 홈 바로 밑에 한 칸.
+      몸은 새로 세지 않습니다: 홈이 쓰는 600클럽 칸 넷을 그대로 한 화면에(app/home-v2.js c6PageHtml · 5번). 누구나 봅니다(문 = 홈). */
+   {id:'c600',tk:'홈',icon:'🏆',title:'고객관리 [600클럽]',cnt:'',ak:'홈 600클럽 육백클럽 활동량 점수 오늘 권유 걸 분 이번 달 고객관리'},
+   {id:'airep',icon:'🧭',title:'TFA 업무관리',cnt:'',ak:'홈',hide:true},
    /* ✍️ <b>내 업적 입력</b> — 2026-11-03 사장님 말씀 「crm 메뉴에도 넣어주고」.
       몸은 EM 전용 운영센터의 「내 업적 · 받을 돈」(팀원 모드) — 넣은 업적이 담당 EM 업적 입력에
       바로 들어가고(EM 확인 후 확정), 다음 달 받을 돈이 EM 화면과 같은 계산으로 보입니다.
       설계사 누구나 봅니다(ak 홈 = 홈과 같은 문). 주소는 LINKS 의 EM_SITE 한 곳 (check-emcenter 1번). */
-   {id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'},
+   {id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈',hide:true},
    /* 📋 <b>내 할 일</b> (판 X634) — 2026-11-29 사업단장 말씀 「메뉴에 넣어줘」. 몸은 따로 떨어진 「📋 APEX 할 일」 앱(같은 CRM 아이디 ·
       자기 칸 apex_user_kv 만 보임). 누르면 새 창으로 엽니다(다른 주소라 iframe 은 로그인이 따로 돎) — 막히면 이 화면의 단추로.
       누구나 봅니다(ak 홈 = 홈과 같은 문). 주소는 LINKS 의 TODO_SITE 한 곳. */
    {id:'mytodo',icon:'📋',title:'내 할 일',cnt:'',ak:'홈'},
-   {id:'assistant',icon:'🤖',title:'오늘의 AI 비서',cnt:'',ak:'오늘의 AI 비서'},
-   {id:'voiceasst',icon:'🎙️',title:'음성 비서',cnt:'',ak:'오늘의 AI 비서'},
+   /* 🗂 판 X883 — 하루 시작 7칸 → 4칸 (사장님 말씀 2026-12-13 「다음 파트 메뉴도 단순화해줘」).
+      매일 여는 🏠 홈 · 🩺 고지체크(메인 메뉴로 두라는 말씀 · 2026-11-26) · 📋 내 할 일은 그대로 서고, 나머지 넷(오늘의 AI 비서 · 음성 비서 · 내 업적 입력 · TFA 업무관리)은
+      「🗂 하루 도구」 분류판(HUB_MAP.day_hub) 하나로 묶어 <b>지우지 않고</b> 목록에서만 숨깁니다 — 연 화면 맨 위 형제 띠.
+      메뉴 찾기 · 주소 · 음성 · 자비스는 제 이름 그대로. 문(등급)은 그대로라 각자 열 수 있는 줄만 섭니다(hubRowHtml → osTabAllowed). */
+   {id:'day_hub',tk:'홈',icon:'🗂',title:'하루 도구',cnt:'2',ak:'하루 도구 묶음 고르는 판'},
+   {id:'assistant',icon:'🤖',title:'오늘의 AI 비서',cnt:'',ak:'오늘의 AI 비서',hide:true},
+   {id:'voiceasst',icon:'🎙️',title:'음성 비서',cnt:'',ak:'오늘의 AI 비서',hide:true},
    {id:'brain',icon:'🧠',title:'윤시현의 두뇌',cnt:'',hide:true,ak:'윤시현의 두뇌'}   /* 판 X372 — 자비스로 흡수 · 묻기는 자비스에서 · 이 화면은 찾기 칸 · 자비스 「두뇌 지식」 창에서 엽니다 */
  ]},
  {group:'내 고객',items:[
@@ -16169,13 +16181,16 @@ var TABS=[
       DB 통합 CRM 은 고객 명단이 아니라 <b>팀 배정 · 지역 동선 · 통계</b>를 보는 자리라 「조직 관리」 의 「🗂 팀·DB 관리」 로 옮겼습니다.
       그 안의 「🙋 내 고객」 표는 앱 안에서 열면 이 「👥 고객」 으로 옵니다(db-crm.html goPage). */
    {id:'clients',tk:'고객',icon:'👥',title:'고객',cnt:'',ak:'고객 365일 내 고객 명단'},
+   /* 📇 판 X883 — 내 고객 4칸 → 2칸. 👥 고객(명단)은 그대로 — 매일 여는 곳이라 판 뒤로 숨기지 않습니다.
+      4년 유지관리 · 거절 고객 소식 · 상담카드는 「📇 고객 관리」 분류판(HUB_MAP.cust_hub)으로 · 목록에서만 숨김 · 형제 띠. */
+   {id:'cust_hub',tk:'고객',icon:'📇',title:'고객 관리',cnt:'2',ak:'고객 관리 묶음 고르는 판'},
    /* 📆 <b>4년 유지관리</b> — 2026-10-17 사장님 말씀 「4년 분급제 관리 새로 만들고
       매월 터치하고 몇개월에 한번은 전화로 무엇을 확인하고 전달할지까지」.
       달마다 할 일은 <b>MST_STEPS 한 곳</b>이 압니다 — 고객 365일의 계약 마디와 같은 판입니다 (5번 · 판 X123). */
-   {id:'keep4',tk:'고객',icon:'📆',title:'4년 유지관리',cnt:'48',ak:'고객 4년 분급 유지관리 계약 후 사후관리 매달 터치 석 달 전화 확인 전달 환수'},
+   {id:'keep4',tk:'고객',icon:'📆',title:'4년 유지관리',cnt:'48',ak:'고객 4년 분급 유지관리 계약 후 사후관리 매달 터치 석 달 전화 확인 전달 환수',hide:true},
    /* 📰 거절 고객 소식 — 사장님 말씀 「거절 고객들에게도 보험 점검, 경제뉴스, 연금뉴스등 … 매일」 (판 X129) */
-   {id:'rjnews',tk:'고객',icon:'📰',title:'거절 고객 소식',cnt:'',ak:'고객 거절 소식 뉴스 경제 연금 보험 점검 매일 카톡 문자 그만 받기'},
-   {id:'fact_find',icon:'📝',title:'상담카드·팩트파인딩',cnt:'',ak:'고객'}
+   {id:'rjnews',tk:'고객',icon:'📰',title:'거절 고객 소식',cnt:'',ak:'고객 거절 소식 뉴스 경제 연금 보험 점검 매일 카톡 문자 그만 받기',hide:true},
+   {id:'fact_find',icon:'📝',title:'상담카드·팩트파인딩',cnt:'',ak:'고객',hide:true}
  ]},
  {group:'증권 분석',items:[
    /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
@@ -16407,15 +16422,21 @@ var TABS=[
    {id:'inv_perf',icon:'📐',title:'성과·자산배분',cnt:'',ak:'투자·경제',hide:true}
  ]},
  {group:'계약·청구',items:[
-   {id:'pdel',tk:'계약관리',icon:'📮',title:'증권 전달',cnt:'',ak:'계약관리 증권전달 속지 안내장 담보풀이 보험사연락처 전달화법 사후관리 소개'},
-   {id:'contracts',icon:'📜',title:'계약관리 판단',cnt:'17',ak:'계약관리'},
-   {id:'endorse',icon:'✍️',title:'배서 안내서',cnt:'',ak:'계약관리'},
-   {id:'claims',tk:'청구·사후관리',icon:'🧾',title:'청구·사후관리',cnt:'',ak:'청구·사후관리 보험금 서류'},
-   {id:'med_silbi',tk:'청구·사후관리',icon:'🧮',title:'AI 실비계산기',cnt:'',ak:'청구·사후관리 실손 실비 병원비 얼마'},
-   {id:'med_checkup',icon:'🩺',title:'AI 건강검진',cnt:'',ak:'청구·사후관리'},
+   /* 📮 판 X880 — 계약·청구 7칸 → 1칸 (사장님 말씀 2026-12-13 「다음 파트 메뉴도 단순화해줘」).
+      일곱은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「📮 계약 · 청구」 분류판(HUB_MAP.cc_hub)이 갈래 둘로 세우고,
+      열면 맨 위에 형제 띠(csgBand · 증권 전달 · 자동차사고는 온 화면이라 띠 없음). 메뉴 찾기 · 주소 · 음성은 제 이름 그대로.
+      등급: 분류판 문은 계약관리(basic) — 청구 쪽(pro)은 그 등급인 분께만 줄이 섭니다(hubRowHtml → navItemOf). 등급이 오르면 늘 basic 도 열려 길이 막히는 분이 없습니다.
+      ★ 묶음 칸의 찾기 낱말(ak)은 <b>짧게</b> 둡니다 — 담긴 화면 이름을 다 넣었더니 자비스가 「청구 서류 어떻게 받아?」 에 청구 화면 대신 이 판을 짚었습니다(check-jvguide). 화면 이름 찾기는 숨긴 칸이 제 이름으로 받습니다. */
+   {id:'cc_hub',tk:'계약관리',icon:'📮',title:'계약 · 청구',cnt:'2',ak:'계약 청구 묶음 고르는 판'},
+   {id:'pdel',tk:'계약관리',icon:'📮',title:'증권 전달',cnt:'',ak:'계약관리 증권전달 속지 안내장 담보풀이 보험사연락처 전달화법 사후관리 소개',hide:true},
+   {id:'contracts',icon:'📜',title:'계약관리 판단',cnt:'17',ak:'계약관리',hide:true},
+   {id:'endorse',icon:'✍️',title:'배서 안내서',cnt:'',ak:'계약관리',hide:true},
+   {id:'claims',tk:'청구·사후관리',icon:'🧾',title:'청구·사후관리',cnt:'',ak:'청구·사후관리 보험금 서류',hide:true},
+   {id:'med_silbi',tk:'청구·사후관리',icon:'🧮',title:'AI 실비계산기',cnt:'',ak:'청구·사후관리 실손 실비 병원비 얼마',hide:true},
+   {id:'med_checkup',icon:'🩺',title:'AI 건강검진',cnt:'',ak:'청구·사후관리',hide:true},
    /* 💰 보험금 찾아줌 — 2026-11-26 「🩺 고지체크」 안으로 들어갔다(메뉴에서는 숨김 · 화면은 그대로 열림 · apex-alril-claim.js). */
    {id:'ref_hidden',tk:'청구·사후관리',icon:'💰',title:'보험금 찾아줌',cnt:'',hide:true,ak:'청구·사후관리 보험금 찾아줌 숨은보험금 미청구 잠자는 보험금 시효 실손'},
-   {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리'}
+   {id:'car_fault',icon:'🚗',title:'자동차사고 과실·보상',cnt:'',ak:'청구·사후관리',hide:true}
  ]},
  {group:'자료 조회',items:[
    /* 🔎 찾아보기 — 판 X856 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
@@ -16472,7 +16493,7 @@ var TABS=[
       <b>지우지 않고</b> 목록에서만 숨깁니다 — 연 화면 맨 위에 형제 띠(csgBand). 메뉴 찾기 · 주소 · 음성으로는 제 이름 그대로 열립니다.
       등급 · 역할은 그대로입니다 — 분류판은 그 사람이 열 수 있는 줄만 세웁니다(hubRowHtml → navItemOf). */
    {id:'crm',tk:'DB CRM',icon:'🗂️',title:'팀·DB 관리',cnt:'',ak:'DB CRM 통합 CRM 지역 동선 지역동선 방문 길찾기 배정'},
-   {id:'org_hub',tk:'조직',icon:'🏢',title:'팀 운영',cnt:'3',ak:'조직 팀 운영 조직도 채용 대기열 출근 현황 감사로그 EM 운영센터 교육 캘린더 3W 축하 배너 대표 브리핑'},
+   {id:'org_hub',tk:'조직',icon:'🏢',title:'팀 운영',cnt:'3',ak:'조직 팀 운영 묶음 고르는 판'},
    {id:'recruit',icon:'📩',title:'채용 대기열',cnt:'',ak:'조직',hide:true},
    {id:'org',icon:'🏢',title:'조직도',cnt:'',ak:'조직',hide:true},
    {id:'attend',icon:'🗓️',title:'출근 현황',cnt:'',ak:'DB CRM',hide:true},
@@ -16505,12 +16526,18 @@ var TABS=[
       ★ 이 화면이 <b>생기고 나서야</b> 홈에서 뺐습니다. 앞 세션이 홈의 그
         자리에 「공지가 제 화면을 갖기 전에는 여기서 못 뺀다 — 빼면 옮기는
         것이 아니라 <b>지우는 것</b>」 이라고 적어 두었습니다 (6번).        */
+   /* ⚙️ 판 X882 — 시스템 8칸 → 4칸 (사장님 말씀 2026-12-13 「다음 파트 메뉴도 단순화해줘」).
+      매일 여는 「나」 · 「내 캘린더」 와 제 칸인 「공지사항」 은 그대로 서고, 가끔 여는 다섯(설정 · 요금제 · 약관 · 출발 점검 · 시스템 점검)은
+      「⚙️ 설정 · 안내」 분류판(HUB_MAP.sys_hub) 하나로 묶어 <b>지우지 않고</b> 목록에서만 숨깁니다 — 연 화면 맨 위 형제 띠.
+      메뉴 찾기 · 주소 · 음성은 제 이름 그대로. 문(대표만 · 등급)은 그대로라 각자 열 수 있는 줄만 섭니다(hubRowHtml → navItemOf).
+      공지는 판에 넣지 않습니다 — 「따로 공지사항 칸 들어가면 거기서 관리」(2026-09-30)라 메뉴에 제 칸으로 섭니다(check-ntcpage). */
    {id:'notice',icon:'📢',title:'공지사항',cnt:'',ak:'공지 소식 알림 확인요청 게시'},
-   {id:'settings',icon:'⚙️',title:'설정',cnt:'',ak:'시스템 설정'},
-   {id:'pricing',icon:'💳',title:'요금제·구독',cnt:'',ak:'구독·요금제'},
-   {id:'terms',icon:'📜',title:'약관·개인정보',cnt:'',ak:'구독·요금제'},
-   {id:'ready',icon:'🚦',title:'출발 점검',cnt:'',ak:'홈'},
-   {id:'health',icon:'🩺',title:'시스템 점검',cnt:'',ak:'시스템 점검'},
+   {id:'sys_hub',tk:'구독·요금제',icon:'⚙️',title:'설정 · 안내',cnt:'2',ak:'설정 안내 묶음 고르는 판'},
+   {id:'settings',icon:'⚙️',title:'설정',cnt:'',ak:'시스템 설정',hide:true},
+   {id:'pricing',icon:'💳',title:'요금제·구독',cnt:'',ak:'구독·요금제',hide:true},
+   {id:'terms',icon:'📜',title:'약관·개인정보',cnt:'',ak:'구독·요금제',hide:true},
+   {id:'ready',icon:'🚦',title:'출발 점검',cnt:'',ak:'홈',hide:true},
+   {id:'health',icon:'🩺',title:'시스템 점검',cnt:'',ak:'시스템 점검',hide:true},
    /* 맨 위에 단추로 세워 둔다(renderNav) — 지도와 같은 이유로 여기서는 hide 로
       눈에서만 뺀다. 지운 것이 아니라 찾기·음성·?go=phone_app 으로 그대로 열린다. */
    {id:'phone_app',icon:'📲',title:'내 폰에 설치',cnt:'',hide:true,ak:'홈 폰에 담기 설치 앱 홈화면 추가 pwa'},
@@ -16525,6 +16552,7 @@ var TABS=[
 var TAB_META={
  myperf:{tag:'MY',title:'내 업적 입력',desc:'신계약을 한 번 넣으면 EM · 월간보고 · 리더 화면에 같은 숫자로 섭니다.'},
  mytodo:{tag:'MY',title:'내 할 일',desc:'내 할 일 앱을 새 창으로 엽니다 — 같은 아이디, 내 것만 보여요.'},
+ c600:{tag:'MY',title:'고객관리 [600클럽]',desc:'오늘 점수 · 오늘 권유 · 포지션별 걸 분 · 이번 달 600P — 홈 「오늘의 미션」 과 같은 셈입니다.'},
  emcenter:{tag:'교육시스템EM',title:'EM 전용 운영센터',desc:'아래 단추를 누르면 새 탭으로 열립니다. 주소가 달라 거기서 한 번 더 로그인하십시오.'},
  insight:{tag:'상품전략기',title:'상품전략기 · 월간 상품 인사이트',desc:'보험사 GA 소식지·약관을 달마다 읽어 이번 달 결론 · 추천 순위 · 조합 세트 · 약관 비교를 한 쪽에 모았습니다.'},
  edu:{tag:'성장',title:'성장 과정',desc:'신입 4주 교과서 → 변액 과정, 한 길로 전문가까지 — 지금 할 것 하나 · 📚 전체 과목은 아래에 접어 둠 (판 X885)'},
@@ -16620,7 +16648,7 @@ var NAV_WHEN_G=[
 var NAV_WHEN={
   recruit:'meet',        /* 「채용 대기열」 · 채용 */
  /* 🌅 오늘 — 매일 여는 것 */
- home:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
+ home:'today', c600:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
  /* 🤝 고객 만나기 — 준비하고, 앞에서 쓰는 것 */
  fact_find:'meet', bojang:'meet', bapd:'meet', frmake:'meet', compare:'meet',
@@ -16632,7 +16660,7 @@ var NAV_WHEN={
  talkbook:'meet', ta_script:'meet', saybook:'meet', ta_say:'meet', ta_train:'meet', silson5:'meet', rej_gym:'meet', jiin_grow:'meet', bcd_lec:'meet', sinip:'meet',
  finance:'meet', calc:'meet', brain:'meet',
  /* 📮 계약하고 나서 */
- pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
+ cc_hub:'after', day_hub:'today', cust_hub:'today', pdel:'after', contracts:'after', endorse:'after', claims:'after', keep4:'after',
  med_silbi:'after', med_checkup:'after', med_disclosure:'after', car_fault:'after',
  /* 📣 고객 늘리기 */
  mikki:'grow', content:'grow', news_live:'grow', biz_news:'grow', blog:'grow', threads:'grow',
@@ -16657,7 +16685,7 @@ var NAV_WHEN={
     (메뉴에서도 시스템 묶음에 섭니다). 여기 안 적으면 check-nav 가 웁니다 —
     <b>화면 하나하나가 어느 때 것인지</b> 빠짐없이 적어야 서랍이 셉니다. */
  notice:'run',
- settings:'run', pricing:'run', terms:'run', ready:'run', health:'run',
+ sys_hub:'run', settings:'run', pricing:'run', terms:'run', ready:'run', health:'run',
  phone_app:'run', voice:'run',
  /* 🙋 나 — 알람과 내 숫자. 「내 설정」 쪽이라 여기에 둡니다 (2026-09-25) */
  me:'run'
@@ -17081,7 +17109,26 @@ var HUB_MAP={
   say:'<b>세 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 팀 전체 명단은 메뉴의 <b>🗂️ 팀·DB 관리</b>.',
   g:[{t:'사람',s:'누가 있고 · 누가 오나 · 누가 나왔나',it:[{id:'org',d:'본부 · 지점 · 팀 구성원을 계층으로 한눈에'},{id:'recruit',d:'후보에게 보낼 링크 · 들어온 상담 신청 대기열'},{id:'attend',d:'팀원 월간 출근과 핵심 지표 · 접속만 해도 출근 기록'}]},
      {t:'교육 · 브리핑',s:'팀을 돌리는 하루',it:[{id:'report',d:'오늘 우리 조직이 만든 것과 팀원 소통 상태를 한 장으로'},{id:'educal'},{id:'emcenter',d:'주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 (새 탭)'}]},
-     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'banner3w',d:'사진 · 주수 · 성함 · 소속을 넣으면 축하 배너로 · 사진은 이 기기 안에서만'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]}
+     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'banner3w',d:'사진 · 주수 · 성함 · 소속을 넣으면 축하 배너로 · 사진은 이 기기 안에서만'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]},
+ /* 🗂 📇 판 X883 — 하루 시작 · 내 고객의 묶음. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ day_hub:{band:1,tag:'하루 시작',icon:'🗂',title:'하루 도구',
+  say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 매일 여는 <b>🏠 홈</b> · <b>🩺 고지체크</b> · <b>🏆 600클럽</b> · <b>📋 내 할 일</b>은 메뉴에 그대로.',
+  g:[{t:'AI 에게 묻기',s:'오늘 할 것을 · 말로도',it:[{id:'assistant',d:'오늘 뭘 하면 되는지 AI 가 짚어 준다'},{id:'voiceasst',d:'말로 물어보고 말로 답을 듣는다'}]},
+     {t:'기록',s:'넣고 · 밀린 것을 잡는다',it:[{id:'myperf',d:'신계약을 한 번 넣으면 EM · 월간보고 · 리더 화면에 같은 숫자로 섭니다'},{id:'airep',d:'밀린 일과 빨간 글씨를 잡아 준다'}]}]},
+ cust_hub:{band:1,tag:'내 고객',icon:'📇',title:'고객 관리',
+  say:'<b>두 갈래</b>로 묶었습니다. 명단은 메뉴의 <b>👥 고객</b>에 그대로.',
+  g:[{t:'계약한 분 · 거절한 분',s:'끊기지 않게',it:[{id:'keep4',d:'계약일부터 48개월 — 매달 보낼 말과 석 달마다 전화로 확인·전달할 것을 지금 와 있는 달 하나씩'},{id:'rjnews',d:'거절하신 분께 팔지 않고 매일 바뀌는 소식 한 통 — 그만 받기까지'}]},
+     {t:'만나기 전',s:'물어볼 것',it:[{id:'fact_find',d:'상담 전에 물어볼 것을 정리해 준다'}]}]},
+ /* 📮 판 X880 — 계약·청구의 묶음 하나. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ cc_hub:{band:1,tag:'계약 · 청구',icon:'📮',title:'계약 · 청구',
+  say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다.',
+  g:[{t:'계약하고 나서',s:'증권을 전하고 · 계약을 지킨다',it:[{id:'pdel',d:'증권을 직접 전해 드리는 자리 — 전달 화법과 속지 · 안내장'},{id:'contracts',d:'해지하기 전에 먼저 — 배서 · 감액 · 납입중지 · 부활 등 17종의 뜻과 복구 가능성'},{id:'endorse',d:'유형을 고르고 변경 전 · 후만 넣으면 필요서류 · 고객 안내문'}]},
+     {t:'청구',s:'보험금 · 병원비 · 사고',it:[{id:'claims',d:'지급 자료를 검증등급이 있는 사후관리 실적으로 · 지급액은 보험사 심사가 최종'},{id:'med_silbi',d:'실비가 얼마 나올지 계산'},{id:'med_checkup',d:'건강검진 결과를 읽어 줌'},{id:'car_fault',d:'자동차 사고 과실과 보상을 따져 봄'}]}]},
+ /* ⚙️ 판 X882 — 시스템의 가끔 여는 다섯. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ sys_hub:{band:1,tag:'시스템',icon:'⚙️',title:'설정 · 안내',
+  say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 매일 여는 <b>🙋 나</b> · <b>📅 내 캘린더</b>와 <b>📢 공지사항</b>은 메뉴에 그대로.',
+  g:[{t:'설정 · 점검',s:'앱을 맞추고 · 잘 도는지 본다',it:[{id:'settings',d:'여섯 칸으로 나눈 설정 — 볼 것을 골라 펼칩니다'},{id:'ready',d:'아직 안 된 것만 모아 보여 줍니다'},{id:'health',d:'매일 한 번 자동으로 돌고 · 문제가 있으면 할 일을 같이 적습니다'}]},
+     {t:'요금 · 약속',s:'요금제 · 약관',it:[{id:'pricing',d:'요금제와 구독 상태'},{id:'terms',d:'서비스 이용조건과 개인정보 · 동의 기록'}]}]}
  /* edu 판은 🌱 성장 로드맵(app/apex-grow.js 의 GR_LV · GR_KNOW)으로 옮겼습니다 (판 X409).
     여기 두면 표가 두 벌이 됩니다 (5번). */
 };
@@ -17194,6 +17241,9 @@ function ctCss(){
 function hubRowHtml(x){
   var id=x.id,it=(typeof navItemOf==='function')?navItemOf(id):null;
   if(!it||!it.id)return '';
+  /* 판 X882 — 메뉴 표에는 서도 문이 따로 막힌 화면(출발 점검 · 설정 = 대표만)은 줄을 안 세웁니다.
+     세우면 눌러도 「대표만」 토스트뿐인 죽은 줄이 됩니다. 문을 아는 곳은 osTabAllowed 하나입니다 (5번). */
+  if(typeof osTabAllowed==='function'&&!osTabAllowed(id))return '';
   var d=x.d||ctDesc(id);   /* 판 X863 — 줄이 제 설명을 들고 오면 그것(TAB_META 에 없는 화면) */
   return '<button type="button" class="ct-r" onclick="go(\''+osEsc(id)+'\')" '+
     'aria-label="'+osEsc(ctName(id))+' 열기"'+(d?(' title="'+osEsc(d)+'"'):'')+'>'+
@@ -17270,6 +17320,7 @@ function csgBandHtml(tab){
   var h=csgHostOf(tab);if(!h)return '';
   var M=(h==='edu')?{icon:'🌱',title:'성장 과정'}:HUB_MAP[h],L=(h==='edu')?csgGrowMembers(tab):csgMembers(h),o='',i,it;
   for(i=0;i<L.length;i++){it=(typeof navItemOf==='function')?navItemOf(L[i]):null;if(!it)continue;   /* 등급에 막힌 것은 안 세웁니다 */
+    if(typeof osTabAllowed==='function'&&!osTabAllowed(L[i]))continue;   /* 판 X882 — 대표만 여는 문(출발 점검 · 설정)도 */
     o+='<button type="button" role="tab" class="csg-t'+(L[i]===tab?' on':'')+'" data-tab="'+osEsc(L[i])+'" aria-selected="'+(L[i]===tab?'true':'false')+'" onclick="go(\''+osEsc(L[i])+'\')">'+osEsc((it.icon||'')+' '+(it.title||L[i]))+'</button>';}
   return '<div class="csg-band" role="tablist" data-host="'+osEsc(h)+'"><button type="button" class="csg-home" onclick="'+(h==='edu'?'csgGrowHome(\''+osEsc(tab)+'\')':'go(\''+osEsc(h)+'\')')+'" aria-label="'+osEsc(M.title)+' 묶음으로">'+osEsc(M.icon+' '+M.title)+'</button><span class="csg-sep" aria-hidden="true">›</span>'+o+'</div>';
 }
@@ -22313,12 +22364,12 @@ function osFullMode(on){
    ★ <b>표에 적는 것</b>과 <b>정말 그 색이 되는 것</b>은 다릅니다 (판 X02 에서 데인 자리).
    ⚠ 이 표 <b>안</b>에는 주석을 적지 마십시오 — 자가 쉼표로 끊어 읽어서 주석을
      화면 이름으로 셉니다(제가 그렇게 해서 한 번 울렸습니다 · 8번).          */
-var T_SKIN={myperf:1,mytodo:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
+var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,keep4:1,rjnews:1,news_live:1,mycal:1,me:1,tools:1,
             recruit:1,voiceasst:1,growboard:1,assistant:1,airep:1,brain:1,notice:1,
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
-            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,ref_hidden:1,
+            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,cc_hub:1,sys_hub:1,day_hub:1,cust_hub:1,ref_hidden:1,
             cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
@@ -22892,6 +22943,7 @@ function go(tab){
   else if(tab==='news_live'){dyn.innerHTML=renderNewsLive();if(typeof osNewsLiveAfterRender==='function')osNewsLiveAfterRender();}
   else if(tab.indexOf('biz_')===0){dyn.innerHTML=(typeof renderBiz==='function')?renderBiz(tab):'';if(tab==='biz_news'&&typeof osBizNewsAfterRender==='function')osBizNewsAfterRender();}
   else if(tab==='recruit'){dyn.innerHTML=renderRecruit();if(typeof osRecruitAfterRender==='function')osRecruitAfterRender();}
+  else if(tab==='c600')dyn.innerHTML='<div class="hv2 c6pg" id="c6pg">'+((typeof window.c6PageHtml==='function')?window.c6PageHtml():'<div class="c6pg-wait">600클럽 화면을 읽는 중이에요</div>')+'</div>';   /* 🏆 판 X884 */
   else if(csgHub(tab))dyn.innerHTML=renderHubBoard(tab);   /* 💬 판 X863 — 상담 도구 묶음 넷은 분류판 */
   else dyn.innerHTML=renderToolPage(tab);
   try{csgBand(tab);}catch(e){}   /* 💬 판 X863 — 묶인 화면 맨 위 형제 띠 */
@@ -23288,8 +23340,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-14 09:22';
-var APP_BUILD_NOTE='🌱 <b>성장 과정 — 신입 4주 → 변액 과정 한 길</b>(판 X885 · 사장님 말씀 2026-12-14 「성장로드맵 다 지워버리고, 이거로 하나 만들고 … 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」) — 성장 로드맵(레벨 · 매번 · 고객 앞)을 걷고 <b>① 🎓 신입 4주 교과서 → ② 📈 변액 과정</b> 두 칸과 「지금 할 것 하나」. 변액 과정은 보험 마스터 아카데미 안 <b>#VAR 여덟 걸음</b>(돈의 지도 · 금리 · 변액의 구조 · 확신 · 비과세 · 클로징 · 큰 계약 · 강의) — 있는 덱 · 교재 쪽만 가리킵니다. 교과서 통과 줄과 4주 구성 맨 밑에서 바로 이어지고, 홈 📚 공부의 오늘의 공부도 같은 길을 봅니다. 📚 전체 과목은 맨 아래 접어 남겼습니다. 같이 실린 판: X881 화법 아홉 장 · X874 폰 첫 화면.';
+var APP_BUILD='2026-12-14 11:49';
+var APP_BUILD_NOTE='🌱 <b>성장 과정 — 신입 4주 → 변액 과정 한 길</b>(판 X885 · 사장님 말씀 2026-12-14 「성장로드맵 다 지워버리고, 이거로 하나 만들고 … 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」) — 성장 로드맵(레벨 · 매번 · 고객 앞)을 걷고 <b>① 🎓 신입 4주 교과서 → ② 📈 변액 과정</b> 두 칸과 「지금 할 것 하나」. 변액 과정은 보험 마스터 아카데미 안 <b>#VAR 여덟 걸음</b>(돈의 지도 · 금리 · 변액의 구조 · 확신 · 비과세 · 클로징 · 큰 계약 · 강의) — 있는 덱 · 교재 쪽만 가리킵니다. 교과서 통과 줄과 4주 구성 맨 밑에서 바로 이어지고, 홈 📚 공부의 오늘의 공부도 같은 길을 봅니다. 📚 전체 과목은 맨 아래 접어 남겼습니다. 같이 실린 판: X884 고객관리 [600클럽] 한 칸 · X883 하루 시작 메뉴 단순화 · X881 화법 아홉 장 · X874 폰 첫 화면.';
 
 
 
@@ -50536,11 +50588,11 @@ var MAN_MAP=[
      chips:[['mikki','🎣','미끼 레이더']],
      how:'약관·판매자료를 올려 두면 어느 담보가 남들보다 센지 뽑아 줍니다. 올린 자료는 이 브라우저 안에만 쌓이고 서버로 나가지 않습니다. 사업단장만 보입니다.'},
     {no:2,ic:'🌅',cat:'하루 시작',when:'아침에 켜서 제일 먼저',
-     chips:[['home','🏠','홈'],['airep','🧭','TFA 업무관리'],['assistant','🤖','오늘의 AI 비서'],['voiceasst','🎙️','음성 비서'],['brain','🧠','윤시현의 두뇌']],
-     how:'오늘 할 일과 오늘 터치할 사람을 확인합니다. 홈 화면에는 <b>✅ 팀 할 일</b>이 함께 뜹니다 — 모두가 보고, 확인(체크)은 담당자 본인만 누릅니다. 두뇌는 대표의 지식·강의를 넣어 두고 꺼내 쓰는 곳입니다.'},
+     chips:[['home','🏠','홈'],['med_disclosure','🩺','알릴의무/보험금찾아줌'],['c600','🏆','고객관리 [600클럽]'],['mytodo','📋','내 할 일'],['day_hub','🗂','하루 도구'],['assistant','🤖','오늘의 AI 비서'],['voiceasst','🎙️','음성 비서'],['myperf','✍️','내 업적 입력'],['airep','🧭','TFA 업무관리'],['brain','🧠','윤시현의 두뇌']],
+     how:'메뉴에는 <b>🏠 홈</b> · <b>🩺 알릴의무/보험금찾아줌</b> · <b>🏆 고객관리 [600클럽]</b> · <b>📋 내 할 일</b> · <b>🗂 하루 도구</b> 다섯 칸이 섭니다(판 X883 · X884) — 600클럽은 오늘 점수 · 오늘 권유 · 포지션별 걸 분 · 이번 달을 한 화면에 세우고, 홈 「오늘의 미션」 과 같은 수를 말합니다. 하루 도구를 누르면 AI 비서 · 음성 비서 · 내 업적 입력 · TFA 업무관리가 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 오늘 할 일과 오늘 터치할 사람을 확인합니다. 홈 화면에는 <b>✅ 팀 할 일</b>이 함께 뜹니다 — 모두가 보고, 확인(체크)은 담당자 본인만 누릅니다. 두뇌는 대표의 지식·강의를 넣어 두고 꺼내 쓰는 곳입니다.'},
     {no:3,ic:'🗂',cat:'내 고객',when:'누구를 만나는지 정할 때',
-     chips:[['clients','🗂️','고객 365일'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
-     how:'고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
+     chips:[['clients','🗂️','고객 365일'],['cust_hub','📇','고객 관리'],['keep4','📆','4년 유지관리'],['rjnews','📰','거절 고객 소식'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
+     how:'메뉴에는 <b>👥 고객</b> · <b>📇 고객 관리</b> 두 칸만 섭니다(판 X883) — 고객 관리를 누르면 4년 유지관리 · 거절 고객 소식 · 상담카드가 섭니다. 고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
     {no:4,ic:'🛡',cat:'증권 분석',when:'만나기 전, 혼자 뜯어볼 때',
      chips:[['bojang','📑','전&후 만들기 · AI 리포트'],['frmake','🔀','보장분석 전&후 만들기'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
      how:'증권을 받아서 분석하고 제안서까지 만드는 전 과정입니다. 열 개가 한 칸에 모여 있어 왔다 갔다 하지 않습니다. 부족한 담보가 나오면 한장 보험료 비교로 어느 회사가 그 담보를 제일 싸게 주는지 바로 봅니다.'},
@@ -50551,8 +50603,8 @@ var MAN_MAP=[
      chips:[['inv_econ','🌡️','경제동향 실시간'],['inv_stock','📈','주식관리'],['inv_fund','💠','펀드관리'],['inv_perf','📐','성과·자산배분']],
      how:'메뉴에는 <b>🌡️ 경제동향 실시간</b> 한 칸만 섭니다(판 X879) — 주식관리 · 펀드관리 · 성과·자산배분은 화면 맨 위 탭 줄로 오갑니다. 고객 계좌의 평가손익·수익률을 보고, 목표 도달과 손절선 이탈을 먼저 알려 줍니다. 성과·자산배분에서는 입출금이 섞여도 정확한 수익률(XIRR)과 목표 비중 대비 조정안을 냅니다. <b>주문은 넣지 않습니다</b> — 실제 매매는 토스 앱에서 직접 하시고, 여기서는 근거와 설명 문장을 만듭니다.'},
     {no:7,ic:'📁',cat:'계약·청구',when:'만난 뒤',
-     chips:[['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
-     how:'계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
+     chips:[['cc_hub','📮','계약 · 청구'],['pdel','📮','증권 전달'],['contracts','📜','계약관리 판단'],['endorse','✍️','배서 안내서'],['claims','🧾','청구·사후관리'],['med_silbi','🧮','AI 실비계산기'],['med_checkup','🩺','AI 건강검진'],['car_fault','🚗','자동차사고 과실·보상'],['med_disclosure','🩺','알릴의무/보험금찾아줌']],
+     how:'메뉴에는 <b>📮 계약 · 청구</b> 한 칸만 섭니다(판 X880) — 누르면 갈래 둘(계약하고 나서 · 청구)에 일곱 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 계약을 바꾸고 지키는 것부터 청구까지. 해지 이야기가 나오면 여기 계약관리 판단부터 엽니다.'},
     {no:8,ic:'🔎',cat:'자료 조회',when:'언제든 꺼내 볼 때',
      chips:[['ref_find','🔎','찾아보기 — 전산 · 질병코드 · 수술명 · 심평원']],
      how:'전산 로그인·질병코드·수술명·인수 조회를 한 곳에서 엽니다. 예전에 두 칸으로 흩어져 있던 것을 모았습니다.'},
@@ -50572,8 +50624,8 @@ var MAN_MAP=[
      chips:[['talkbook','📖','화법 한 권'],['edu','🌱','성장 과정'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['sinip','🎓','신입 4주 교과서'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
      how:'<b>도구 바로 밑</b>에 있습니다. 메뉴에는 <b>🌱 성장 과정</b> 한 칸만 섭니다(판 X871 · X885). 열면 길이 둘입니다 — <b>① 🎓 신입 4주 교과서</b>(육성관리표 44과제 · 지식에서 화법까지 · 관리자와 매주 채점) → <b>② 📈 변액 과정</b>(보험 마스터 아카데미 안 · 금리 · 변액 · 비과세 · 큰 계약 · 강의까지 여덟 걸음). 맨 위에 「지금 할 것 하나」 가 크게 섭니다. 아래 칩의 화면은 맨 아래 접힌 <b>📚 전체 과목</b>에 과목마다 서 있고, 연 화면 맨 위 띠로 같은 과목의 옆 화면 · 성장 과정으로 돌아갑니다. EM 운영센터 · 교육 캘린더는 「조직 관리」 로 옮겼습니다. 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
-     chips:[['notice','📢','공지사항'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
-     how:'AI 키 연결·팀 권한·요금제가 여기 있습니다. 설정과 출발 점검은 대표만 씁니다.'}
+     chips:[['notice','📢','공지사항'],['sys_hub','⚙️','설정 · 안내'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
+     how:'메뉴에는 <b>🙋 나</b> · <b>📢 공지사항</b> · <b>⚙️ 설정 · 안내</b> · <b>📅 내 캘린더</b> 네 칸만 섭니다(판 X882) — 설정 · 안내를 누르면 갈래 둘(설정·점검 · 요금·약속)에 다섯 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. AI 키 연결·팀 권한·요금제가 여기 있습니다. 설정과 출발 점검은 대표만 씁니다.'}
 ];
 function manCatN(){return MAN_MAP.length;}
 /* 숫자를 글로 — 「14칸」 보다 「열네 칸」 이 읽힌다 */
