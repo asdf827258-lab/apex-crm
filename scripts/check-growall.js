@@ -33,8 +33,9 @@ ctx.window = ctx; vm.createContext(ctx);
 try { vm.runInContext(G, ctx); } catch (e) { console.log('    ' + e.message); }
 
 console.log('📚 성장 로드맵 「전체 과목」 (판 X644)');
-console.log('\n[1] 넷째 장');
-is(/\['path','🪜 한 길','순서대로 · 교육'\],\['know','🧰 매번','찾아 쓰기'\],\['cust','🤝 고객 앞','같이 보기'\],\['all','📚 전체 과목'/.test(G) && /if\(GR\.tab==='all'\)return h\+grAllHtml\(\);/.test(G), '장 넷 — 한 길 · 매번 · 고객 앞 · 📚 전체 과목');
+console.log('\n[1] 성장 과정 맨 아래 — 접힌 📚 전체 과목 (판 X888 · 한 길 · 매번 · 고객 앞 장은 걷음)');
+is(/<details class="t-card gr-all"/.test(G) && /<summary>📚 전체 과목/.test(G) && /\+grAllHtml\(\)\+'<\/details>'/.test(G), '📚 전체 과목이 성장 과정 맨 아래 접힌 칸으로 선다');
+is(!/var GR_LV=|var GR_KNOW=|var GR_CUST=/.test(G), '옛 로드맵 표(레벨 · 매번 · 고객 앞)가 남지 않음');
 
 console.log('\n[2] 과목 일곱');
 const S = ctx.GR_SUBJ || [];
@@ -58,8 +59,11 @@ is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단�
 is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
 is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
 
-console.log('\n[5] 한 길 Lv.1');
-is((ctx.GR_LV || [])[1] && ctx.GR_LV[1].st.some(s => s.go === 'talkbook'), 'Lv.1 첫 전화 · 첫 상담에 📖 화법 한 권');
+console.log('\n[5] 길 둘 — 🎓 신입 4주 → 📈 변액 과정 (판 X888)');
+const P = ctx.GR_PATH || [];
+is(P.length === 2 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'var' && /grOpen\('acad','VAR'\)/.test(P[1].open),
+   '① 신입 4주 교과서(go sinip) → ② 변액 과정(아카데미 #VAR) ← ' + P.map(x => x.k).join(' → '));
+is(all.indexOf('sinip') >= 0, '신입 4주 교과서는 전체 과목(💬 화법 · 세일즈)에도 그대로 — 띠가 길을 잃지 않음');
 
-console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 공부할 수 있는 것 전부를 과목 일곱으로 한눈에 · 체크는 한 길과 한 자리');
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 성장 과정 = 신입 4주 → 변액 과정 · 공부할 수 있는 것 전부는 맨 아래 과목 일곱으로');
 process.exit(bad ? 1 : 0);
