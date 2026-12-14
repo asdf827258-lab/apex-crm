@@ -26,7 +26,9 @@ var BNB_COLS = [
   {k:'photo',  h:'사진 파일', w:['사진파일','사진','파일','파일명','파일이름','photo','file']},
   {k:'name',   h:'성함',      w:['성함','이름','성명','name']},
   {k:'title',  h:'직함',      w:['직함','직급','직책','title']},
-  {k:'org',    h:'소속',      w:['소속','지점','사업단','org']},
+  {k:'unit',   h:'사업단',    w:['사업단','본부','사업부','unit']},
+  {k:'branch', h:'지점',      w:['지점','지사','팀','branch']},
+  {k:'org',    h:'소속',      w:['소속','org'], tpl:false},   /* 옛 양식(소속 한 칸)도 그대로 읽음 */
   {k:'weeks',  h:'주수',      w:['주수','주차','3w','주','weeks']},
   {k:'theme',  h:'색',        w:['색','색상','테마','theme','color']},
   {k:'layout', h:'배치',      w:['배치','레이아웃','layout']},
@@ -48,7 +50,7 @@ var BNB_WORD = {
 var BNB_DEF = {theme:'navy', layout:'A', mode:'body'};
 var BNB_THEME_KO = {navy:'네이비', wine:'와인', black:'블랙골드', cream:'샴페인'};
 
-var bnb = {rows:null, head:null, map:null, files:[], items:[], busy:false, fname:''};
+var bnb = {rows:null, head:null, map:null, files:[], items:[], busy:false, fname:'', pick:{}, adj:{}};
 
 function bnbEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function bnbNorm(s){ return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, '').toLowerCase(); }
@@ -167,7 +169,9 @@ function bnbItems(){
   bnb.files.forEach(function(f){ byBase[bnbBase(f.name)] = (byBase[bnbBase(f.name)] || []).concat([f]); });
   bnb.rows.forEach(function(r, ri){
     function g(k){ return map[k] == null ? '' : String(r[map[k]] == null ? '' : r[map[k]]).trim(); }
-    var it = {row: ri + 2, name: g('name'), title: g('title'), org: g('org'), why: [], note: [], file: null};
+    /* 소속 = 「소속」 칸이 있으면 그대로, 없으면 사업단 + 지점을 이어서 (판 X897 · 「사업단 소속하고 지점소속까지 적어놓을테니 연동」) */
+    var org = g('org') || [g('unit'), g('branch')].filter(function(v){ return v; }).join(' ');
+    var it = {ri: ri, row: ri + 2, name: g('name'), title: g('title'), org: org, unit: g('unit'), branch: g('branch'), why: [], note: [], file: null, match: ''};
     var wk = (g('weeks').match(/\d+/) || [''])[0];
     it.weeks = wk ? String(parseInt(wk, 10)) : '';
     ['theme', 'layout', 'mode'].forEach(function(k){
@@ -175,20 +179,29 @@ function bnbItems(){
       if (!v && raw) it.note.push(BNB_COLS.filter(function(c){ return c.k === k; })[0].h + ' 「' + raw + '」 을 몰라 기본값으로');
       it[k] = v || BNB_DEF[k];
     });
+    it.modeAuto = !g('mode');          /* 사진 종류를 안 적었으면 사진을 보고 정함(이미 상반신이면 몸을 안 붙임) */
     function num(k, d, lo, hi){ var v = parseFloat(g(k)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
     it.size = num('size', 100, 80, 125); it.dx = num('dx', 0, -120, 120); it.dy = num('dy', 0, -150, 150);
-    /* 사진 짝 — 칸에 적힌 이름이 먼저, 없으면 성함이 든 파일 */
-    var want = g('photo'), cand = [];
-    if (want){
+    if (bnb.adj[ri]){ it.size = bnb.adj[ri].size; it.dx = bnb.adj[ri].dx; it.dy = bnb.adj[ri].dy; }
+    /* 사진 짝 — ① 손으로 고른 것 ② 「사진 파일」 칸 이름 ③ 파일 이름에 성함이 든 것
+       ④ 파일 이름(두 글자 이상)이 성함 칸 안에 든 것(성함 칸에 「김도은 지점장」 처럼 직함이 붙어 있어도) */
+    var want = g('photo'), cand = [], pw = [], nm = bnbNorm(it.name);
+    if (bnb.pick[ri] != null && bnb.files[bnb.pick[ri]]){ cand = [bnb.files[bnb.pick[ri]]]; it.match = 'hand'; }
+    else if (want){
       cand = byBase[bnbBase(want)] || [];
       if (!cand.length) cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(bnbBase(want)) >= 0; });
-      if (!cand.length) it.why.push('사진 「' + want + '」 이 고른 사진 중에 없음');
-    } else if (it.name){
-      cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(bnbNorm(it.name)) >= 0; });
-      if (!cand.length) it.why.push('파일 이름에 「' + it.name + '」 이 든 사진이 없음');
-    } else it.why.push('사진 파일 칸이 비어 있음');
-    if (cand.length > 1) it.why.push('사진이 ' + cand.length + '장 겹침 — 「사진 파일」 칸에 파일 이름을 적어 주세요');
+      if (!cand.length) pw.push('사진 「' + want + '」 이 고른 사진 중에 없음');
+      it.match = 'col';
+    } else if (nm){
+      cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(nm) >= 0; });
+      if (!cand.length) cand = bnb.files.filter(function(f){ var b = bnbBase(f.name); return b.length >= 2 && nm.indexOf(b) >= 0; });
+      if (!cand.length) pw.push('파일 이름에 「' + it.name + '」 이 든 사진이 없음');
+      it.match = 'name';
+    } else pw.push('사진 파일 칸이 비어 있음');
+    if (cand.length > 1) pw.push('사진이 ' + cand.length + '장 겹침');
     else if (cand.length === 1) it.file = cand[0];
+    if (pw.length && bnb.files.length) pw[pw.length - 1] += ' — 맨 앞 「사진」 칸에서 골라 주세요';
+    it.why = it.why.concat(pw);
     if (!it.name) it.why.unshift('성함이 비어 있음');
     if (!it.weeks) it.why.unshift('주수가 비어 있음');
     items.push(it);
@@ -199,21 +212,37 @@ function bnbItems(){
 /* ---------------- 화면 ---------------- */
 function bnbMsg(t, err){ var m = document.getElementById('bnbMsg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
 /* 명단·사진이 바뀔 때만 줄을 새로 세웁니다 — 그리기만 할 때 다시 세우면 만든 판(blob)이 지워집니다 */
-function bnbRebuild(){ bnb.items = bnbItems(); document.getElementById('bnbZip').disabled = true; bnbPaintList(); bnbPaintGrid(); }
+/* 사진 짝을 하나 바꿔도 이미 만든 다른 분들 판은 그대로 둡니다 — 같은 줄 · 같은 사진 · 같은 글이면 물려받음 */
+function bnbSig(it){ return [it.row, it.file ? it.file.name + it.file.size : '', it.weeks, it.name, it.title, it.org, it.theme, it.layout, it.mode, it.modeAuto, it.size, it.dx, it.dy].join('|'); }
+function bnbRebuild(){
+  var old = {}; (bnb.items || []).forEach(function(it){ if (it.blob) old[bnbSig(it)] = it; });
+  bnb.items = bnbItems();
+  bnb.items.forEach(function(it){ var o = old[bnbSig(it)]; if (o){ it.blob = o.blob; it.thumb = o.thumb; } });
+  document.getElementById('bnbZip').disabled = !bnb.items.some(function(it){ return it.blob; });
+  bnbPaintList(); bnbPaintGrid();
+}
 function bnbPaintList(){
   var box = document.getElementById('bnbList');
   if (!bnb.rows){ box.innerHTML = ''; document.getElementById('bnbGo').disabled = true; return; }
-  var miss = BNB_COLS.slice(1, 5).filter(function(c){ return c.k !== 'title' && c.k !== 'org' && bnb.map[c.k] == null; });
+  var miss = BNB_COLS.filter(function(c){ return (c.k === 'name' || c.k === 'weeks') && bnb.map[c.k] == null; });
+  var used = {}; bnb.items.forEach(function(it){ if (it.file) used[bnb.files.indexOf(it.file)] = 1; });
+  var spare = bnb.files.filter(function(f, i){ return !used[i]; }).length;
   var h = '<div class="hint">📋 <b>' + bnbEsc(bnb.fname) + '</b> · ' + bnb.rows.length + '줄 · 사진 ' + bnb.files.length + '장' +
-    (miss.length ? ' · ⚠ 머리글에 <b>' + miss.map(function(c){ return c.h; }).join(' · ') + '</b> 칸이 없습니다' : '') + '</div>';
-  h += '<table class="bl"><tr><th></th><th>줄</th><th>성함</th><th>주수</th><th>상태</th></tr>';
+    (miss.length ? ' · ⚠ 머리글에 <b>' + miss.map(function(c){ return c.h; }).join(' · ') + '</b> 칸이 없습니다' : '') +
+    (spare ? ' · 짝 없는 사진 <b>' + spare + '장</b>' : '') + '</div>';
+  h += '<table class="bl"><tr><th>사진</th><th>줄</th><th>성함 · 소속</th><th>주수</th><th>상태</th></tr>';
   var ok = 0;
   bnb.items.forEach(function(it, i){
     var url = it.file ? (it.file._url || (it.file._url = URL.createObjectURL(it.file))) : '';
     var good = !it.why.length; if (good) ok++;
-    h += '<tr><td>' + (url ? '<img src="' + url + '" alt="">' : '') + '</td><td>' + it.row + '</td><td>' + bnbEsc(it.name || '—') +
+    /* 사진 칸 — 저절로 짝지은 사진이 미리 골라져 있고, 틀리거나 비었으면 여기서 고릅니다 */
+    var sel = '<select class="bnb-pick" data-ri="' + it.ri + '" aria-label="' + bnbEsc((it.name || ('줄 ' + it.row)) + ' 사진') + '"><option value="">— 사진 고르기 —</option>' +
+      bnb.files.map(function(f, fi){ return '<option value="' + fi + '"' + (it.file === f ? ' selected' : '') + '>' + bnbEsc(f.name) + '</option>'; }).join('') + '</select>';
+    var how = it.file ? ({hand:'손으로 고름', col:'「사진 파일」 칸', name:'이름으로 짝'}[it.match] || '') : '';
+    h += '<tr><td>' + (url ? '<img src="' + url + '" alt="">' : '') + (bnb.files.length ? sel : '') + (how ? '<small class="ok">' + how + '</small>' : '') +
+      '</td><td>' + it.row + '</td><td>' + bnbEsc(it.name || '—') + (it.org ? '<br><small>' + bnbEsc(it.org) + '</small>' : '') +
       '</td><td>' + bnbEsc(it.weeks ? it.weeks + '주' : '—') + '</td><td class="' + (good ? 'ok' : 'no') + '">' +
-      (good ? '✓ 만들 수 있음 · ' + BNB_THEME_KO[it.theme] + ' · ' + it.layout + (it.mode === 'asis' ? ' · 상반신' : '') : '✗ ' + bnbEsc(it.why.join(' · '))) +
+      (good ? '✓ 만들 수 있음 · ' + BNB_THEME_KO[it.theme] + ' · ' + it.layout + (it.modeAuto ? ' · 사진 종류 자동' : (it.mode === 'asis' ? ' · 상반신' : '')) : '✗ ' + bnbEsc(it.why.join(' · '))) +
       (it.note.length ? '<br><small>' + bnbEsc(it.note.join(' · ')) + '</small>' : '') + '</td></tr>';
   });
   h += '</table>';
@@ -257,12 +286,12 @@ function bnbGo(){
         var left = '';
         if (n > 1){ var per = (Date.now() - t0)/(n - 1), r = Math.round(per*(todo.length - n + 1)/1000); left = r >= 90 ? ' · 남은 시간 약 ' + Math.round(r/60) + '분' : ' · 남은 시간 약 ' + Math.max(r, 1) + '초'; }
         bnbMsg(n + ' / ' + todo.length + ' — ' + it.name + ' 만드는 중…' + left + (todo.length > 1 ? ' (화면을 켜 두세요)' : '')); bnbPaintGrid();
-        return new Promise(function(r){ setTimeout(r, 20); }).then(function(){ return bnImg(it.file._url || (it.file._url = URL.createObjectURL(it.file))); })
+        return new Promise(function(r){ setTimeout(r, 20); }).then(function(){ return bnImg(it.file._url || (it.file._url = URL.createObjectURL(it.file))).catch(function(){ throw new Error(bnOpenFail(it.file)); }); })
           .then(function(img){
             var cut = bnCutout(img, 14), au = bnAuto(cut);
             if (!au) throw new Error('사진에서 사람을 못 찾음 (배경이 단색인 사진이 잘 됩니다)');
             cut.auto = au;
-            var o = {theme:it.theme, layout:it.layout, mode:it.mode, flip:au.vSide === 'left', size:it.size, dx:it.dx, dy:it.dy,
+            var o = {theme:it.theme, layout:it.layout, mode:it.modeAuto ? (au.half ? 'asis' : 'body') : it.mode, flip:au.vSide === 'left', size:it.size, dx:it.dx, dy:it.dy,
                      weeks:it.weeks, name:it.name, title:it.title, org:it.org};
             return bnRender(o, 1, cut);
           }).then(function(cv){
@@ -332,8 +361,9 @@ function bnbZipAll(){
 /* ---------------- 📄 양식 — 진짜 .xlsx (이 화면이 그대로 다시 읽습니다) ---------------- */
 function bnbXmlEsc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function bnbTemplate(rows){
-  var head = BNB_COLS.map(function(c){ return c.h; });
-  rows = rows || [['홍길동.jpg', '홍길동', '지점장', '온탑사업단 ○○지점', 50, '네이비', 'A', '얼굴 위주', '', '', '']];
+  var head = BNB_COLS.filter(function(c){ return c.tpl !== false; }).map(function(c){ return c.h; });
+  /* 칸 차례: 사진 파일 · 성함 · 직함 · 사업단 · 지점 · 주수 · 색 · 배치 · 사진 종류(비우면 자동) · 크기 · 좌우 · 위아래 */
+  rows = rows || [['홍길동.jpg', '홍길동', '지점장', '온탑사업단', '○○지점', 50, '네이비', 'A', '', '', '', '']];
   function ref(ci, ri){ var s = '', n = ci + 1; while (n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1)/26); } return s + ri; }
   var xr = [head].concat(rows).map(function(r, ri){
     return '<row r="' + (ri + 1) + '">' + r.map(function(v, ci){
@@ -342,7 +372,7 @@ function bnbTemplate(rows){
         : '<c r="' + ref(ci, ri + 1) + '" t="inlineStr"><is><t xml:space="preserve">' + bnbXmlEsc(v) + '</t></is></c>';
     }).join('') + '</row>';
   }).join('');
-  var widths = [16, 10, 9, 22, 7, 10, 6, 11, 7, 7, 7];
+  var widths = [16, 10, 9, 14, 14, 7, 10, 6, 12, 7, 7, 7];
   var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   var f = [
     ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
@@ -387,6 +417,7 @@ function bnbPut(){
   cv.toBlob(function(b){
     it.blob = b; it.err = '';
     var o = bnOpts(); it.size = o.size; it.dx = o.dx; it.dy = o.dy;
+    bnb.adj[it.ri] = {size:o.size, dx:o.dx, dy:o.dy};   /* 손본 크기·위치는 그 줄에 남겨 둔다 — 다른 줄 짝을 바꿔도 이 판이 안 지워지게 */
     bnbPaintGrid(); document.getElementById('bnbZip').disabled = false;
     bnbTab('many'); bnbMsg(it.name + ' — 고친 판으로 바꿔 넣었습니다');
   }, 'image/jpeg', 0.93);
@@ -404,19 +435,25 @@ function bnbInit(){
     var f = this.files && this.files[0]; if (!f) return;
     bnbReadFile(f).then(function(rows){
       if (rows.length < 2) throw new Error('머리글 한 줄과 사람 한 줄은 있어야 합니다');
-      bnb.fname = f.name; bnb.head = rows[0]; bnb.map = bnbMap(rows[0]); bnb.rows = rows.slice(1);
+      bnb.fname = f.name; bnb.head = rows[0]; bnb.map = bnbMap(rows[0]); bnb.rows = rows.slice(1); bnb.pick = {}; bnb.adj = {};
       document.getElementById('bnbXlT').textContent = f.name + ' · ' + bnb.rows.length + '줄';
       bnbRebuild(); bnbMsg('「모두 만들기」 를 누르세요');
     }).catch(function(e){ bnbMsg('명단을 못 읽었습니다: ' + e.message, true); });
   });
   document.getElementById('bnbPh').addEventListener('change', function(){
-    bnb.files = Array.prototype.slice.call(this.files || []);
+    bnb.files = Array.prototype.slice.call(this.files || []); bnb.pick = {}; bnb.adj = {};
     document.getElementById('bnbPhT').textContent = '사진 ' + bnb.files.length + '장';
     bnbRebuild();
   });
   document.getElementById('bnbGo').addEventListener('click', bnbGo);
   document.getElementById('bnbZip').addEventListener('click', bnbZipAll);
   document.getElementById('bnbPut').addEventListener('click', bnbPut);
+  document.getElementById('bnbList').addEventListener('change', function(e){
+    var sel = e.target.closest('select.bnb-pick'); if (!sel) return;
+    var ri = +sel.getAttribute('data-ri');
+    if (sel.value === '') delete bnb.pick[ri]; else bnb.pick[ri] = +sel.value;
+    bnbRebuild(); bnbMsg('사진 짝을 바꿨습니다 — 「모두 만들기」 를 누르면 그 분까지 만듭니다');
+  });
   document.getElementById('bnbGrid').addEventListener('click', function(e){
     var b = e.target.closest('button'), c = e.target.closest('.bcell'); if (!b || !c) return;
     var i = +c.getAttribute('data-i'), it = bnb.items[i];
