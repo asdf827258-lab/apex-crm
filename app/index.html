@@ -16211,12 +16211,19 @@ var TABS=[
       아래로 내려 찾아야 했다. 상담 직전에 그 세 걸음이 길다. 이 줄은 그 자리로
       <b>바로</b> 보낸다. 권한 열쇠(ak)는 실제로 여는 화면인 <b>고객</b> 것을 쓴다 —
       증권 분석 칸에 서 있다고 남의 권한을 쓰면 못 여는 사람에게 단추만 보인다. */
-   {id:'frmake',icon:'🔀',title:'보장분석 전&후 만들기',cnt:'',ak:'고객'},
-   {id:'compare',icon:'📊',title:'제안서 비교',cnt:'',ak:'보장분석'},
+   /* 🛡 판 X887 — 증권 분석 3칸 → 1칸 (사장님 말씀 2026-12-14 「증권 분석 메뉴도 단순화 해줘」).
+      셋은 <b>지우지 않고</b> 목록에서만 숨깁니다 — 「🛡 보장분석」 분류판(HUB_MAP.an_hub)이 갈래 둘로 세우고,
+      제안서 비교 · 보험 해석은 열면 맨 위에 형제 띠(전&후 만들기는 온 화면이라 띠 없음). 메뉴 찾기 · 주소 · 음성 · 간편(EZ_PICK)은 제 이름 그대로.
+      등급: 분류판 문은 보험 해석(basic) — 전&후 · 제안서 비교(pro)는 그 등급인 분께만 줄이 섭니다(hubRowHtml → navItemOf · 판 X880 과 같음).
+      전&후 만들기 <b>안</b>(app/ba.html · ba-pd.js)은 보장분석 갈래 것이라 손대지 않았습니다.
+      ak 첫머리를 「보장분석 」 으로 두면 그 열쇠(pro)로 읽혀 일부러 basic 으로 둔 문과 어긋납니다(check-toolmap [3]) — 그래서 「증권 분석」 으로 엽니다. */
+   {id:'an_hub',tk:'보험 해석',icon:'🛡',title:'보장분석',cnt:'3',ak:'증권 분석 보장분석 전후 전&후 비포 애프터 제안서 비교 보험 해석 가이드 상담 묶음 고르는 판'},
+   {id:'frmake',icon:'🔀',title:'보장분석 전&후 만들기',cnt:'',ak:'고객',hide:true},
+   {id:'compare',icon:'📊',title:'제안서 비교',cnt:'',ak:'보장분석',hide:true},
    {id:'onecmp',tk:'보험료 비교 담보 설계 한장 보험사',icon:'💯',title:'한장 보험료 비교',cnt:'',hide:true,ak:'보험료 비교 담보 설계 한장 보험사 견적 33개 제휴'},
    {id:'ai_prop',icon:'🧾',title:'AI 제안서 생성',cnt:'',hide:true,ak:'보장분석'},
    {id:'katalk',icon:'💬',title:'제안서 카톡설명',cnt:'',hide:true,ak:'보장분석'},
-   {id:'interpret',icon:'🧠',title:'보험 해석',cnt:'',ak:'보험 해석'},
+   {id:'interpret',icon:'🧠',title:'보험 해석',cnt:'',ak:'보험 해석',hide:true},
    {id:'treatpay',tk:'보장분석',icon:'💉',title:'치료비 지급지도',cnt:'',hide:true,ak:'보장분석 암 뇌 심장 진단금 얼마 나오나'},
    {id:'wallets',tk:'8통장 지도',icon:'🗺️',title:'8통장 진단지도',cnt:'8',hide:true,ak:'8통장 지도 빈 공백 진단 보장분석'}
  ]},
@@ -16651,7 +16658,7 @@ var NAV_WHEN={
  home:'today', c600:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
  /* 🤝 고객 만나기 — 준비하고, 앞에서 쓰는 것 */
- fact_find:'meet', bojang:'meet', bapd:'meet', frmake:'meet', compare:'meet',
+ fact_find:'meet', bojang:'meet', bapd:'meet', an_hub:'meet', frmake:'meet', compare:'meet',
  onecmp:'meet', ai_prop:'meet', katalk:'meet', interpret:'meet', treatpay:'meet',
  wallets:'meet', cs_assist:'meet', cs_needs:'meet', ins_asst:'meet', cs_gso:'meet',
  insight:'meet',  /* 🧭 상품전략기 — 상담 앞에서 이번 달 상품을 고르는 자리 */
@@ -17119,6 +17126,11 @@ var HUB_MAP={
   say:'<b>두 갈래</b>로 묶었습니다. 명단은 메뉴의 <b>👥 고객</b>에 그대로.',
   g:[{t:'계약한 분 · 거절한 분',s:'끊기지 않게',it:[{id:'keep4',d:'계약일부터 48개월 — 매달 보낼 말과 석 달마다 전화로 확인·전달할 것을 지금 와 있는 달 하나씩'},{id:'rjnews',d:'거절하신 분께 팔지 않고 매일 바뀌는 소식 한 통 — 그만 받기까지'}]},
      {t:'만나기 전',s:'물어볼 것',it:[{id:'fact_find',d:'상담 전에 물어볼 것을 정리해 준다'}]}]},
+ /* 🛡 판 X887 — 증권 분석의 묶음 하나. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
+ an_hub:{band:1,tag:'증권 분석',icon:'🛡',title:'보장분석',
+  say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다.',
+  g:[{t:'고객 증권 보기',s:'지금 보험과 새 제안을 한 화면에',it:[{id:'frmake',d:'기존 보험과 새 제안을 한 화면에서 만들어 고객 화면으로 넘깁니다 — 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약도 이 안에'}]},
+     {t:'제안서 · 상담 순서',s:'비교하고 · 물어볼 것을 따라간다',it:[{id:'compare',d:'여러 보험사 제안서를 올리면 담보 · 보험료를 한눈에 비교합니다'},{id:'interpret',d:'고객의 첫 목표에 맞춰 무엇을 · 왜 물어야 하는지 단계별로 안내합니다(가이드 상담)'}]}]},
  /* 📮 판 X880 — 계약·청구의 묶음 하나. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
  cc_hub:{band:1,tag:'계약 · 청구',icon:'📮',title:'계약 · 청구',
   say:'<b>두 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다.',
@@ -22369,7 +22381,7 @@ var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,kee
             academy_notion:1,apexmaster:1,bojang:1,bapd:1,branch_coach:1,calc:1,calendar:1,
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
-            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,cc_hub:1,sys_hub:1,day_hub:1,cust_hub:1,ref_hidden:1,
+            mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,cc_hub:1,an_hub:1,sys_hub:1,day_hub:1,cust_hub:1,ref_hidden:1,
             cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
@@ -23340,8 +23352,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-14 12:38';
-var APP_BUILD_NOTE='🌱 <b>성장 과정 — 신입 4주 → 변액 과정 한 길</b>(판 X888 · 사장님 말씀 2026-12-14 「성장로드맵 다 지워버리고, 이거로 하나 만들고 … 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」) — 성장 로드맵(레벨 · 매번 · 고객 앞)을 걷고 <b>① 🎓 신입 4주 교과서 → ② 📈 변액 과정</b> 두 칸과 「지금 할 것 하나」. 변액 과정은 보험 마스터 아카데미 안 <b>#VAR 여덟 걸음</b>(돈의 지도 · 금리 · 변액의 구조 · 확신 · 비과세 · 클로징 · 큰 계약 · 강의) — 있는 덱 · 교재 쪽만 가리킵니다. 교과서 통과 줄과 4주 구성 맨 밑에서 바로 이어지고, 홈 📚 공부의 오늘의 공부도 같은 길을 봅니다. 📚 전체 과목은 맨 아래 접어 남겼습니다. 같이 실린 판: X885 전·후 만들기 오른쪽 줄 · X886 누구에게 보냈어요 · X884 고객관리 [600클럽] 한 칸 · X883 하루 시작 메뉴 단순화 · X881 화법 아홉 장 · X874 폰 첫 화면.';
+var APP_BUILD='2026-12-14 13:15';
+var APP_BUILD_NOTE='🛡 <b>메뉴 「증권 분석」 3칸 → 1칸</b>(판 X887 · 사장님 말씀 2026-12-14 「증권 분석 메뉴도 단순화 해줘」) — 「🛡 보장분석」 한 칸을 누르면 갈래 둘(고객 증권 보기 · 제안서 · 상담 순서)에 <b>전&후 만들기 · 제안서 비교 · 보험 해석</b>이 섭니다. 제안서 비교 · 보험 해석은 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 지운 화면은 없고 메뉴 찾기 · 주소 · 음성은 제 이름 그대로 열립니다. 전&후 만들기 <b>안</b>은 그대로입니다. 등급도 그대로 — 판에는 열 수 있는 줄만 섭니다.';
 
 
 
@@ -50594,8 +50606,8 @@ var MAN_MAP=[
      chips:[['clients','🗂️','고객 365일'],['cust_hub','📇','고객 관리'],['keep4','📆','4년 유지관리'],['rjnews','📰','거절 고객 소식'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
      how:'메뉴에는 <b>👥 고객</b> · <b>📇 고객 관리</b> 두 칸만 섭니다(판 X883) — 고객 관리를 누르면 4년 유지관리 · 거절 고객 소식 · 상담카드가 섭니다. 고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
     {no:4,ic:'🛡',cat:'증권 분석',when:'만나기 전, 혼자 뜯어볼 때',
-     chips:[['bojang','📑','전&후 만들기 · AI 리포트'],['frmake','🔀','보장분석 전&후 만들기'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
-     how:'증권을 받아서 분석하고 제안서까지 만드는 전 과정입니다. 열 개가 한 칸에 모여 있어 왔다 갔다 하지 않습니다. 부족한 담보가 나오면 한장 보험료 비교로 어느 회사가 그 담보를 제일 싸게 주는지 바로 봅니다.'},
+     chips:[['an_hub','🛡','보장분석'],['bojang','📑','전&후 만들기 · AI 리포트'],['frmake','🔀','보장분석 전&후 만들기'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
+     how:'메뉴에는 <b>🛡 보장분석</b> 한 칸만 섭니다(판 X887) — 누르면 갈래 둘(고객 증권 보기 · 제안서 · 상담 순서)에 <b>전&후 만들기 · 제안서 비교 · 보험 해석</b>이 서고, 제안서 비교 · 보험 해석은 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 윤시현의 두뇌 · 제안서 요약 · 카톡 요약은 전&후 만들기 <b>안</b> 위 띠에 있습니다. 메뉴 찾기에서 「제안서 비교」 처럼 제 이름으로 찾아도 그 화면이 바로 섭니다.'},
     {no:5,ic:'💬',cat:'상담 도구',when:'고객 앞에서 쓸 때',
      chips:[['cs_deck','📑','상담자료'],['cs_say','🗣','말하기'],['cs_ai','🤖','AI 에게 묻기'],['cs_calc','🧮','계산기'],['ta_script','☎️','TA 스크립트'],['silson5','📞','30초 TA · 무사고 할인'],['cs_assist','💬','AI 상담 어시스턴트'],['cs_needs','⚡','니즈 시뮬레이터'],['ins_asst','🩺','보험 비서'],['cs_gso','🤖','금소법 AI'],['kijun','📏','보험의 기준 · 셀프 점검'],['utphoto','📸','비대면 상담사진·멘트'],['fp_deck','📊','재무&보장 상담자료'],['dz_guide','🩺','질병 보험가이드'],['mikki_talk','🎣','미끼상품&접촉전략'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']],
      how:'메뉴에는 <b>일곱 칸</b>만 섭니다(판 X863) — 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기는 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구로 바로 넘어갑니다. 옛 이름(TA 스크립트 · 금소법 AI …)으로 찾아도 그대로 열립니다. 혼자 준비하는 것(3번)과 고객 앞에서 쓰는 것(4번)을 나눴습니다. 배우는 자리(교재·강의·훈련)는 바로 아래 <b>🎓 교육</b>으로 모았습니다 — 여기는 고객 앞에서 쥐는 것만 둡니다.'},
