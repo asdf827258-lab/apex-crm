@@ -121,10 +121,19 @@
     lsSet(FAX_KEY, m);
     redraw();
   }
+  /* 「보낼 번호」 — 사장님이 확인한 번호 → 공식 번호. <b>2차 번호는 보낼 번호가 아닙니다</b> —
+     「확인했어요」 를 눌러야 보낼 번호가 됩니다 (1번 · 병력이 엉뚱한 곳으로 가지 않게).
+     side:true(단체 · 재물 · 분할 등 개인 청구용이 아닌 번호)는 고르지 않습니다. */
   function faxFor(co) {
-    var k = keyOf(co.name), mine = myFax(k);
+    var k = keyOf(co.name), mine = myFax(k), i, f;
     if (mine) return { no: mine, for: '사장님이 확인해 적은 번호', trust: '내가 확인', src: '' };
-    return (co.fax && co.fax.length) ? co.fax[0] : null;
+    for (i = 0; i < (co.fax || []).length; i++) { f = co.fax[i]; if (!f.side && f.trust === '공식') return f; }
+    return null;
+  }
+  function okFax(k, no) {
+    var co = coByKey(k); if (!co) return;
+    if (!window.confirm(co.name + ' — ' + no + '\n고객센터나 공식 홈페이지에서 이 번호가 보험금 청구 팩스가 맞는지 확인하셨나요?')) return;
+    var m = lsGet(FAX_KEY, {}); m[k] = no; lsSet(FAX_KEY, m); S.built = {}; redraw();
   }
 
   /* ── 그리기 ── */
@@ -184,13 +193,18 @@
     /* 팩스 — 첫 줄은 「보낼 번호」, 나머지는 용도별 */
     h += '<div class="cls-row"><span class="cls-ic">' + CH.fax.ic + '</span><div class="cls-v">';
     if (fx) {
-      h += '<b>' + esc(fx.no) + '</b>' + tag(fx) + (fx.for ? ' <span class="cls-s">· ' + esc(fx.for) + '</span>' : '') + src(fx);
-      for (i = (myFax(k) ? 0 : 1); i < (co.fax || []).length; i++) {
-        var f = co.fax[i];
-        h += '<div style="margin-top:6px">' + esc(f.no) + tag(f) + (f.for ? ' <span class="cls-s">· ' + esc(f.for) + '</span>' : '') + src(f) + '</div>';
-      }
+      h += '<span class="cls-s">보낼 번호</span> <b>' + esc(fx.no) + '</b>' + tag(fx) + (fx.for ? ' <span class="cls-s">· ' + esc(fx.for) + '</span>' : '') + src(fx);
     } else {
-      h += '<span class="cls-none">팩스번호를 확인하지 못했습니다 — 고객센터에 물어 적어 두시면 계속 씁니다</span>';
+      h += '<span class="cls-none">팩스번호를 확인하지 못했습니다 — 공식으로 확인한 청구 팩스가 없습니다. 고객센터에 물어 「확인한 번호 적기」 로 적어 두시면 계속 씁니다. ' +
+        '회사에 따라 청구 건마다 <b>가상 팩스번호</b>를 고객센터가 내주기도 합니다.</span>';
+    }
+    for (i = 0; i < (co.fax || []).length; i++) {
+      var f = co.fax[i];
+      if (fx && f.no === fx.no) continue;
+      h += '<div style="margin-top:8px">' + esc(f.no) + tag(f) + (f.side ? ' <span class="cls-tag chk">개인 청구용 아님</span>' : '') +
+        (f.for ? ' <span class="cls-s">· ' + esc(f.for) + '</span>' : '') + src(f) +
+        ((!f.side && f.trust !== '공식') ? '<div><button type="button" class="cls-btn g" style="margin-top:6px" onclick="clsOkFax(\'' + esc(k) + '\',\'' + esc(f.no) + '\')">✔ 확인했어요 — 이 번호로 보내기</button></div>' : '') +
+        '</div>';
     }
     h += '<div class="cls-acts" style="margin-top:6px">' +
       (fx ? '<button type="button" class="cls-btn g" onclick="clsCopy(\'' + esc(fx.no) + '\')">번호 복사</button>' : '') +
@@ -208,10 +222,11 @@
     if (co.post) h += '<div class="cls-row"><span class="cls-ic">' + CH.post.ic + '</span><div class="cls-v">' + esc(co.post.addr) + tag(co.post) + src(co.post) + '</div></div>';
     if (co.form) h += '<div class="cls-row"><span class="cls-ic">📄</span><div class="cls-v"><a href="' + esc(co.form.url) + '" target="_blank" rel="noopener"><b>청구서 양식 받기 ↗</b></a>' + tag(co.form) + src(co.form) + '</div></div>';
     else h += '<div class="cls-row"><span class="cls-ic">📄</span><div class="cls-v cls-none">청구서 양식 주소를 확인하지 못했습니다</div></div>';
-    if (co.call) h += '<div class="cls-row"><span class="cls-ic">☎️</span><div class="cls-v"><a href="tel:' + esc(String(co.call.no).replace(/[^0-9]/g, '')) + '"><b>' + esc(co.call.no) + '</b></a> <span class="cls-s">고객센터</span>' + tag(co.call) + src(co.call) + '</div></div>';
+    if (co.call) h += '<div class="cls-row"><span class="cls-ic">☎️</span><div class="cls-v"><a href="tel:' + esc((String(co.call.no).match(/[0-9][0-9-]{6,}/) || [''])[0].replace(/-/g, '')) + '"><b>' + esc(co.call.no) + '</b></a> <span class="cls-s">고객센터</span>' + tag(co.call) + src(co.call) + '</div></div>';
     (co.notes || []).forEach(function (n) {
       h += '<div class="cls-note">ℹ️ ' + esc(n.t) + tag(n) + src(n) + '</div>';
     });
+    if (co.gaps) h += '<details class="cls-note"><summary>🔎 아직 확인 못 한 것 (조사 메모 — 이 안의 번호로 보내지 마세요)</summary><div style="margin-top:6px">' + esc(co.gaps) + '</div></details>';
     return h;
   }
 
@@ -519,6 +534,7 @@
     lsSet(ME_KEY, { tel: t ? t.value.trim() : '', fax: f ? f.value.trim() : '' }); S.built = {};
   };
   window.clsSetFax = setMyFax;
+  window.clsOkFax = okFax;
   window.clsCopy = function (no) { if (typeof copyText === 'function') copyText(no); };
   window.clsAdd = function (inp) {
     var fs = Array.prototype.slice.call(inp.files || []); inp.value = '';

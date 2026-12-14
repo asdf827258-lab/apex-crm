@@ -30,7 +30,7 @@ if (RV === 1) DATA = DATA.replace(/"src":\s*"https?:[^"]+"/, '"src":""');
 if (RV === 2) DATA = DATA.replace(/"trust":\s*"2차"/, '"trust":"공식?"');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
-if (RV === 5) JS = JS.replace('보험사 심사 결과에 따릅니다', '보험사가 지급합니다');
+if (RV === 5) JS = JS.replace(/보험사 심사 결과에 따릅니다/g, '보험사가 정합니다');
 if (RV === 6) JS = JS.replace("var FAX_KEY", "var X_FAX={'삼성생명':'02-000-0000'};\n  var FAX_KEY");
 if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'");
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
@@ -86,7 +86,7 @@ console.log('\n④ 고객센터 번호 — 증권전달과 두 말 안 하나');
 const jgSrc = JG.slice(JG.indexOf('const INS_LIFE=['), JG.indexOf('];', JG.indexOf('const INS_GEN=[')) + 2);
 const jsb = {}; vm.runInNewContext(jgSrc.replace(/const /g, 'var '), jsb);
 const jg = {}; (jsb.INS_LIFE || []).concat(jsb.INS_GEN || []).forEach(r => { jg[key(r[0])] = r[1]; (r[2] || []).forEach(a => { jg[key(a)] = r[1]; }); });
-const digits = s => String(s || '').replace(/[^0-9]/g, '');
+const digits = s => (String(s || '').match(/[0-9][0-9-]{6,}/) || [''])[0].replace(/[^0-9]/g, '');   /* 첫 번호만 — 「1588-9600 / 080-…」 처럼 여럿 적힌 칸 */
 const two = [];
 D.list.forEach(co => {
   if (!co.call) return;
@@ -108,7 +108,8 @@ is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
 is(/window\.confirm\('표지에 고객 실명을 넣을까요/.test(JS), '  실명은 한 번 더 묻는다');
 
 console.log('\n⑦ 지급을 말하지 않는다 (2번)');
-is(/보험사 심사 결과에 따릅니다/.test(JS), '  「보험사 심사 결과에 따릅니다」');
+const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
+is((JSC.match(/보험사 심사 결과에 따릅니다/g) || []).length >= 2, '  화면이 「보험사 심사 결과에 따릅니다」 라고 말한다 (머리 · 보낸 기록)');
 is(!/받으실 수 있|지급됩니다|무조건/.test(JS + DATA), '  「받으실 수 있 · 지급됩니다 · 무조건」 0');
 
 console.log('\n⑧ 자리');
