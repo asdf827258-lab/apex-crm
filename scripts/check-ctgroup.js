@@ -1,6 +1,8 @@
 /* ✍️ 콘텐츠 제작 9칸 → 1칸 · 정책·상품 뉴스 주제 접기 (판 X869) · 📣 광고·유입 8칸 → 1칸 (판 X870) · 🌱 성장 17칸 → 1칸 (판 X871)
    · 🏢 조직 관리 9칸 → 2칸 (판 X878 — 팀·DB 관리는 빽이라 따로 · 나머지 여덟은 「팀 운영」)
    · 🧭 법인 컨설팅 6칸 → 1칸 · 📈 투자·경제 4칸 → 1칸 (판 X879 — 화면에 이미 있는 탭 줄을 묶음으로 씀)
+   · 📮 계약·청구 7칸 → 1칸 (판 X880 — 「계약 · 청구」 분류판)
+   · ⚙️ 시스템 8칸 → 4칸 (판 X882 — 나 · 공지사항 · 내 캘린더는 그대로 · 나머지 다섯은 「설정 · 안내」)
    사장님 말씀 (2026-12-13) 「콘텐츠 메뉴도 단순화 진행해」 · 「광고 유입 메뉴도 단순화 진행해」 · 「다음 파트 메뉴도 단순화 진행해」 · 「조직 관리 메뉴도 단순화 진행해」
    (뜻: 「전체적인 메뉴에 단순화가 필요하다. 각 파트별로」 · 「가장 중요한건 기존에 기능들을 깔끔하게 정리해서 활용하는게 목적」)
 
@@ -15,6 +17,7 @@
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
    ⑨ 🌱 성장 — 메뉴엔 로드맵 한 칸 · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   ⑪ ⚙️ 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판 · 띠에 줄이 없다 — 죽은 줄 막기 (판 X882)
    ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
    ⑧ 조용하다                                                                                        */
 const { chromium } = require('playwright');
@@ -88,6 +91,12 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
     { host: 'org_hub', group: '조직 관리', n: 8, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
       find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
+    /* 📮 판 X880 — 증권 전달 · 자동차사고는 온 화면으로 열려 띠가 안 섭니다(full). old — 판 X880 전부터 숨은 셋: 🔎 찾아보기로 간 둘 · 🩺 고지체크 안으로 간 보험금 찾아줌 */
+    { host: 'cc_hub', group: '계약·청구', n: 7, full: ['pdel', 'car_fault'], old: ['ref_surgery', 'ref_hira', 'ref_hidden'], side: ['contracts', 'claims'],
+      find: [['증권 전달', 'pdel'], ['배서', 'endorse'], ['실비', 'med_silbi'], ['건강검진', 'med_checkup'], ['자동차', 'car_fault'], ['계약 · 청구', 'cc_hub']] },
+    /* ⚙️ 판 X882 — 매일 여는 나 · 내 캘린더는 그대로 섭니다(keep). old — 판 X882 전부터 숨어 맨 위 단추로 서는 「내 폰에 설치」 */
+    { host: 'sys_hub', group: '시스템', n: 5, keep: ['me', 'notice', 'mycal'], old: ['phone_app'], side: ['health', 'terms'],
+      find: [['요금제', 'pricing'], ['약관', 'terms'], ['시스템 점검', 'health'], ['설정 · 안내', 'sys_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
@@ -245,8 +254,25 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     }
   }
 
+  /* ⑪ 판 X882 — 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판에도 띠에도 줄이 안 섭니다.
+     섰으면 눌러도 「대표만」 토스트뿐인 죽은 줄입니다. 대표에게는 섭니다. */
+  const gate = await page.evaluate(async () => {
+    const keep = OS.profile, out = {};
+    const look = async () => { go('sys_hub'); await new Promise(r => setTimeout(r, 300));
+      const hub = Array.from(document.querySelectorAll('#dynPane .ct-r')).map(b => (b.getAttribute('onclick') || '').replace(/^go\('|'\).*$/g, ''));
+      go('health'); await new Promise(r => setTimeout(r, 300));
+      const band = Array.from(document.querySelectorAll('#dynPane .csg-band .csg-t')).map(b => b.getAttribute('data-tab'));
+      return { hub, band }; };
+    OS.profile = { id: 'chk', name: '점검', role: 'member', plan: 'pro', tier: 'pro' }; out.m = await look();
+    OS.profile = keep; out.o = await look();
+    return out;
+  });
+  const dead = gate.m.hub.concat(gate.m.band).filter(id => id === 'ready' || id === 'settings');
+  ok(gate.m.hub.length >= 3 && dead.length === 0, '⑪ 대표가 아니면 ⚙️ 판 · 띠에 출발 점검 · 설정 줄이 없습니다 (판 ' + gate.m.hub.join(' · ') + ' / 띠 ' + gate.m.band.join(' · ') + ')');
+  ok(gate.o.hub.indexOf('ready') >= 0 && gate.o.hub.indexOf('settings') >= 0 && gate.o.band.indexOf('ready') >= 0, '⑪ 대표에게는 판 · 띠에 출발 점검 · 설정이 섭니다 (판 ' + gate.o.hub.join(' · ') + ')');
+
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '콘텐츠 · 광고 · 성장 · 조직 · 법인 · 투자 · 계약·청구 · 시스템 묶음 점검 통과 — 메뉴 한 칸씩 · 묶인 화면 그대로 · 띠로 옆 화면까지 · 뉴스 주제 접기'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

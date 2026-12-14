@@ -2,8 +2,8 @@
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
   "뽑은판": "2026-12-14 00:20",
   "갈래수": 16,
-  "화면수": 128,
-  "메뉴에서는수": 47,
+  "화면수": 130,
+  "메뉴에서는수": 37,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
     {
@@ -435,40 +435,46 @@
       "group": "계약·청구",
       "items": [
         {
+          "id": "cc_hub",
+          "icon": "📮",
+          "title": "계약 · 청구",
+          "hide": false
+        },
+        {
           "id": "pdel",
           "icon": "📮",
           "title": "증권 전달",
-          "hide": false
+          "hide": true
         },
         {
           "id": "contracts",
           "icon": "📜",
           "title": "계약관리 판단",
-          "hide": false
+          "hide": true
         },
         {
           "id": "endorse",
           "icon": "✍️",
           "title": "배서 안내서",
-          "hide": false
+          "hide": true
         },
         {
           "id": "claims",
           "icon": "🧾",
           "title": "청구·사후관리",
-          "hide": false
+          "hide": true
         },
         {
           "id": "med_silbi",
           "icon": "🧮",
           "title": "AI 실비계산기",
-          "hide": false
+          "hide": true
         },
         {
           "id": "med_checkup",
           "icon": "🩺",
           "title": "AI 건강검진",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ref_hidden",
@@ -480,7 +486,7 @@
           "id": "car_fault",
           "icon": "🚗",
           "title": "자동차사고 과실·보상",
-          "hide": false
+          "hide": true
         }
       ]
     },
@@ -789,34 +795,40 @@
           "hide": false
         },
         {
+          "id": "sys_hub",
+          "icon": "⚙️",
+          "title": "설정 · 안내",
+          "hide": false
+        },
+        {
           "id": "settings",
           "icon": "⚙️",
           "title": "설정",
-          "hide": false
+          "hide": true
         },
         {
           "id": "pricing",
           "icon": "💳",
           "title": "요금제·구독",
-          "hide": false
+          "hide": true
         },
         {
           "id": "terms",
           "icon": "📜",
           "title": "약관·개인정보",
-          "hide": false
+          "hide": true
         },
         {
           "id": "ready",
           "icon": "🚦",
           "title": "출발 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "health",
           "icon": "🩺",
           "title": "시스템 점검",
-          "hide": false
+          "hide": true
         },
         {
           "id": "phone_app",
