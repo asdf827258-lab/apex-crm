@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -36,6 +36,8 @@ if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'")
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
 if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
 if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
+if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
 const JSC = JS.replace(/\/\*[\s\S]*?\*\//g, '');   /* 주석 말고 화면에 서는 글에서 */
@@ -185,6 +187,12 @@ is(/x\.cid === cid/.test(SH), '  그 분 것만 — 다른 고객의 보낸 기�
 is(/h\+=clsSentHtml\(c\.id\)/.test(IDX.slice(IDX.indexOf('function clmHtml('), IDX.indexOf('function clmHtml(') + 4000)), '  고객 창 「🧾 청구」 가 그것을 부른다');
 const TC = (JSC.match(/function toClaim\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/clmReady\(\) === 'ok'/.test(TC) && /clmOpen\(''\)/.test(TC) && !/sb\.from|insert\(/.test(TC), '  「🧾 청구 기록에 적기」 는 칸을 열기만 — 서버 규칙이 섰을 때만 열고, 저절로 적지 않는다 (사람이 누른다)');
+
+console.log('\n⑤-5 📮 보완 서류 보내기 (판 X908)');
+const SUPP = (IDX.match(/function clmSupp\(id\)\{[\s\S]*?\n\}/) || [''])[0];
+is(/clsOpenFor\('보완 서류 제출'/.test(SUPP) && !/diagnosis|kcd_code|treatment|surgery/.test(SUPP), '  표지에는 치료받은 날만 — 진단명 · 코드 · 치료를 보험사로 나가는 종이에 저절로 옮기지 않는다 (3번)');
+is(/r\.status==='supplement'&&typeof clsOpenFor==='function'/.test(IDX), '  단추는 「보완 필요」 줄에만 선다');
+is(/S\.memo = S\.pend \|\| ''; S\.pend = '';/.test(JSC), '  보내기 화면은 그 한 줄을 받아 한 번만 쓴다 (다음 고객에게 안 남는다)');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
