@@ -23,12 +23,14 @@ function build() {
   const H = fs.readFileSync(INS, 'utf8');
   const a = H.indexOf('<script id="seed"'), s = H.indexOf('>', a) + 1, e = H.indexOf('</script>', s);
   const D = JSON.parse(H.slice(s, e)), M = D.meta || {}, CUR = M.month_key || '';
+  /* 판 X892 — 이번 달 약관 판이 바뀐 상품(상품전략기 📅 와 같은 묶음) → 「이번 주 보낼 한 장 3개」 의 한 자리 */
+  const VER = new Set([].concat(...(((D.editorial || {}).terms_changes) || []).map(g => g.ids || [])));
   const L = (D.products || []).filter(p => p.customer && p.customer.c_title).map(p => {
     const c = p.customer, k = CAT[p.category] ? p.category : 'etc', isNew = !p.month || p.month >= CUR;
     return { id: p.id, co: p.company || '', nm: p.name || '', cat: CAT[k][0], ic: CAT[k][1], kind: p.category || '',
       title: c.c_title || '', one: c.c_one || '', get: c.c_get || [], not: c.c_not || [], story: c.c_story || null, trust: c.c_trust || '',
       numbers: (c.c_numbers || []).filter(n => n && n.label && n.value && !/소식지/.test(n.label + n.value)).map(n => ({ label: n.label, value: n.value })),
-      isNew, mlabel: M.month || '', month: p.month || CUR };
+      isNew, mlabel: M.month || '', month: p.month || CUR, ...(VER.has(p.id) ? { ver: true } : {}) };
   });
   L.sort((x, y) => (y.isNew - x.isNew) || (x.cat < y.cat ? -1 : x.cat > y.cat ? 1 : 0));
   return '/* 자동으로 만든 파일 — 고치지 마세요. node scripts/make-insight-news.js (판 X868 · 상품전략기 ' + (M.month || '') + ') */\n' +
