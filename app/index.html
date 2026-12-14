@@ -91926,15 +91926,17 @@ function bizFundScore(f){
 function bizFundList(){
   var scored=BIZ_FUNDS.map(function(f){return {f:f,s:bizFundScore(f)};});
   scored.sort(function(a,b){return b.s.score-a.s.score;});
-  var cards=scored.map(function(o){
+  /* ✂ 판 X921 — 12종이 카드로 다 펴져 폰 8.5화면이었습니다. 적합도 맨 위 한 종만 펴 두고 나머지는
+     이름 · 적합도 한 줄로 접습니다. 누르면 폅니다. 지운 종은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint · bzn-fold). */
+  var cards=scored.map(function(o,i){
     var f=o.f,s=o.s;var ch=BIZ_FUND_CHANNEL[f.id]||'direct';var cd=BIZ_PAYOUT[ch]||BIZ_PAYOUT.direct;
-    return '<div class="biz-fund"><div class="biz-fund-top"><div><div class="nm">'+osEsc(f.name)+'</div><div class="org">'+osEsc(f.org)+'</div></div>'+
-      '<span class="biz-badge '+s.cls+'">'+s.label+'</span></div>'+
+    return '<details class="biz-fund bzn-fold bf-fold" data-f="'+osEsc(f.id)+'"'+(i===0?' open':'')+'><summary class="biz-fund-top"><div><div class="nm">'+osEsc(f.name)+'</div><div class="org">'+osEsc(f.org)+'</div></div>'+
+      '<span class="biz-badge '+s.cls+'">'+s.label+'</span><span class="bzn-ed" aria-hidden="true"></span></summary>'+
       '<div class="biz-fund-grid"><div><span>대상</span>'+osEsc(f.target)+'</div><div><span>용도</span>'+osEsc(f.use)+'</div><div><span>한도</span>'+osEsc(f.limit)+'</div><div><span>금리·비용</span>'+osEsc(f.rate)+'</div></div>'+
       '<div class="biz-fund-merit">💡 '+osEsc(f.merit)+'</div>'+
       (s.reasons.length?'<div class="biz-fund-why">'+s.reasons.map(function(r){return '<span>'+osEsc(r)+'</span>';}).join('')+'</div>':'')+
       '<details class="bizpay-det"><summary>💸 신청 → 지급까지 절차 보기 <span class="bizpay-ch">'+osEsc(cd.label)+'</span></summary>'+bizFundPayout(ch)+'</details>'+
-      '<a class="btn btn-ghost" href="'+osEsc(f.url)+'" target="_blank" rel="noopener" style="margin-top:8px">공식사이트 ↗</a></div>';
+      '<a class="btn btn-ghost" href="'+osEsc(f.url)+'" target="_blank" rel="noopener" style="margin-top:8px">공식사이트 ↗</a></details>';
   }).join('');
   return '<div class="rpt-sec"><div class="hd"><span class="n">2</span>적합도순 정책자금·보증 ('+BIZ_FUNDS.length+'종)</div><div class="sub">입력값 기준 적합도 추정입니다. 실제 자격은 기관 심사로 결정됩니다.</div><div class="biz-funds">'+cards+'</div></div>';
 }
@@ -93926,6 +93928,8 @@ function renderBizNews(){
    '.biz-funds{display:flex;flex-direction:column;gap:10px}',
    '.biz-fund{border:1px solid var(--t-line);border-radius:var(--r);padding:14px 16px;background:#fff}',
    '.biz-fund-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}',
+   /* 판 X921 — 접힌 종: 이름 · 적합도가 한 줄 · 오른쪽 끝에 펴기/접기 */
+   'details.bf-fold>summary{align-items:center}details.bf-fold>summary>div:first-child{flex:1;min-width:0}details.bf-fold:not([open]){padding-top:8px;padding-bottom:8px}details.bf-fold[open]>summary{margin-bottom:8px}',
    '.biz-fund .nm{font-size:var(--t4);font-weight:800;color:var(--t-ink)}.biz-fund .org{font-size:var(--t6);color:var(--t-sub);margin-top:2px}',
    '.biz-badge{font-size:var(--t6);font-weight:800;border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}',
    '.biz-badge.hi{background:#DCFCE7;color:var(--t-pos-d)}.biz-badge.mid{background:#FEF9C3;color:var(--t-warn-d)}.biz-badge.lo{background:var(--t-bg);color:var(--t-sub)}',

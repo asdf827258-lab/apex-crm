@@ -11,6 +11,7 @@
    ⑤ 한 번 편 것은 법인↔개인을 바꿔 화면을 다시 그려도 편 채로 있다
    ⑥ 인쇄하면 펴지고, 끝나면 도로 접힌다
    ⑦ 접힌 머리 줄은 44px 이상 · 폰 폭을 옆으로 안 민다
+   ⑨ 정책자금 매칭 — 12종이 카드로 다 펴져 8.5화면이던 것: 적합도 맨 위 한 종만 펴고 나머지는 이름 · 적합도 한 줄
    ⑧ 조용하다                                                                                        */
 const { chromium } = require('playwright');
 const http = require('http');
@@ -138,10 +139,34 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   const sz = await page.evaluate(() => ({ h: document.querySelector('#dynPane details.bz-form>summary').getBoundingClientRect().height, wide: document.documentElement.scrollWidth }));
   ok(sz.h >= 44 && sz.wide <= 392, '⑦ 접힌 머리 줄 ' + Math.round(sz.h) + 'px (44 이상) · 폭 ' + sz.wide + 'px');
 
+  /* ⑨ 정책자금 — 12종이 다 펴져 8.5화면이던 것: 맨 위 한 종만 펴고 나머지는 한 줄 (종 수는 앱의 BIZ_FUNDS 에서 읽습니다 · 5번) */
+  const fu = await page.evaluate(() => {
+    go('biz_fund');
+    const ds = Array.from(document.querySelectorAll('#dynPane details.bf-fold'));
+    const ids = ds.map(d => d.getAttribute('data-f'));
+    const miss = BIZ_FUNDS.filter(f => ids.indexOf(f.id) < 0).map(f => f.name);
+    const open = ds.filter(d => d.open).length, firstOpen = !!ds[0] && ds[0].open;
+    const closedGrid = ds.slice(1).filter(d => d.querySelector('.biz-fund-grid').checkVisibility()).length;
+    const badges = ds.filter(d => d.querySelector('summary .biz-badge') && d.querySelector('summary .biz-badge').checkVisibility()).length;
+    const h = document.getElementById('dynPane').scrollHeight;
+    const last = ds[ds.length - 1]; last.querySelector('summary').click();
+    const lastGrid = last.querySelector('.biz-fund-grid').checkVisibility(); last.open = false;
+    const sum = ds.map(d => d.querySelector('summary').getBoundingClientRect().height).filter(x => x < 44).length;
+    window.dispatchEvent(new Event('beforeprint')); const pOn = ds.filter(d => d.open).length;
+    window.dispatchEvent(new Event('afterprint')); const pAfter = ds.filter(d => d.open).length;
+    return { n: ds.length, want: BIZ_FUNDS.length, miss, open, firstOpen, closedGrid, badges, h, lastGrid, sum, pOn, pAfter };
+  });
+  ok(fu.n === fu.want && fu.miss.length === 0, '⑨ 정책자금 ' + fu.n + '종이 다 있습니다 (자료 ' + fu.want + '종)' + (fu.miss.length ? ' — 빠진 것: ' + fu.miss.join(' · ') : ''));
+  ok(fu.open === 1 && fu.firstOpen && fu.closedGrid === 0, '⑨ 적합도 맨 위 한 종만 펴져 있고 나머지 ' + (fu.n - 1) + '종은 한 줄입니다 (펴진 것 ' + fu.open + ')');
+  ok(fu.badges === fu.n, '⑨ 접혀도 적합도는 줄마다 보입니다 (' + fu.badges + '/' + fu.n + ')');
+  ok(fu.lastGrid, '⑨ 접힌 줄을 누르면 대상 · 용도 · 한도 · 금리가 섭니다');
+  ok(fu.h > 0 && fu.h <= 844 * 4, '⑨ 정책자금 ' + (fu.h / 844).toFixed(1) + '화면 (네 화면 아래 · 전에는 8.5)');
+  ok(fu.sum === 0 && fu.pOn === fu.n && fu.pAfter === 1, '⑨ 줄은 44px 이상 · 인쇄하면 ' + fu.pOn + '/' + fu.n + '종이 펴지고 끝나면 ' + fu.pAfter + '종만 (1)');
+
   /* ⑧ */
   ok(errs.length === base, '⑧ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base).join(' / ') : ''));
 
   await browser.close(); server.close();
-  console.log(fail ? '\n✗ ' + fail + '건' : '\n✓ 사업자 진단 접기 — 모두 통과');
+  console.log(fail ? '\n✗ ' + fail + '건' : '\n✓ 사업자 진단 · 정책자금 접기 — 모두 통과');
   process.exit(fail ? 1 : 0);
 })();
