@@ -988,6 +988,27 @@ h2 em.h{color:var(--ih-d)}
 .ih-say.short{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
 .ih-say.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
 .ih-note{margin-top:14px;font-size:13.5px;color:var(--ink3);line-height:1.7}
+/* 이야기 결 (판 X903 · 사장님 말씀 「조금 더 부드럽고 스토리 그리고 디자인 잘 짜서」) */
+#trackH .ch.h b{margin-right:4px}
+.ih-road{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+@media(max-width:820px){.ih-road{grid-template-columns:1fr}}
+.ih-st .ic{font-size:26px;line-height:1;margin-bottom:10px}
+.ih-road .ih-st .v{font-size:clamp(20px,2.2vw,24px)}
+.ih-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:820px){.ih-two{grid-template-columns:1fr}}
+.ih-two .ih-st .v{font-size:clamp(19px,2.1vw,23px);line-height:1.45}
+.ih-quote{margin-top:22px;padding:16px 20px;border-left:4px solid var(--ih);background:var(--ih-l);
+  border-radius:0 14px 14px 0;font-size:clamp(16px,1.6vw,18px);line-height:1.75;color:var(--ink);font-weight:600}
+.ih-time{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0;max-width:860px}
+.ih-time li{display:flex;gap:16px;align-items:flex-start;position:relative;padding:0 0 22px}
+.ih-time li:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:#eadde4}
+.ih-time .dot{flex:0 0 40px;height:40px;border-radius:50%;background:#fff;border:2px solid #e3cbd7;color:var(--ih-d);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
+.ih-time li.on .dot{background:var(--ih);border-color:var(--ih);color:#fff}
+.ih-time li>div>b{display:block;font-size:clamp(18px,1.9vw,21px);color:var(--ink);letter-spacing:-.03em;margin-top:6px}
+.ih-time p{margin:6px 0 0;font-size:15.5px;line-height:1.75;color:var(--ink2)}
+.ih-time li.on>div>b{color:var(--ih-d)}
+.ih-time p b{color:var(--ink);font-weight:800}
 
 /* ═══ 일시납·쿠폰 트랙 전용 ═══ */
 :root{--cp:#c07615;--cp-l:#fdf3e3;--cp-d:#8a5310}
@@ -4895,122 +4916,126 @@ h2 em.e{color:var(--edu-d)}
   <div class="wrap">
     <div class="sec-head rv">
       <span class="tag gold">이어서</span>
-      <h2>숫자는 보셨습니다.<br>이제 <em class="g">왜 그런지</em> 짚겠습니다.</h2>
-      <p class="lead">상속에서 무엇이 어려운지, 그리고 <b>미리 무엇을 해 둘 수 있는지</b> 짚겠습니다.</p>
+      <h2>숫자는 여기까지입니다.<br>이제 <em class="g">왜 그렇게 되는지</em> 천천히 짚어 보겠습니다.</h2>
+      <p class="lead">어려운 말은 빼고, <b>그날 가족에게 어떤 일이 차례로 일어나는지</b>만 따라가 보겠습니다.</p>
     </div>
-    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="h1"><b>1</b><span>상속세는 「얼마」보다 「무엇으로」가 먼저입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h2"><b>2</b><span>집은 기다려 주지 않습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h3"><b>3</b><span>사망보험금은 팔 필요가 없는 돈입니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h4"><b>4</b><span>미리 나누는 데는 시간이 듭니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h5"><b>5</b><span>오늘 해 둘 일 셋</span><i>›</i></button></div>
+    <div class="pbr-list rv"><button type="button" class="pbr-st" data-pj="h1"><b>1</b><span>세금은 현금만 받습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h2"><b>2</b><span>그날 이후, 가족에게 일어나는 일</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h3"><b>3</b><span>그날을 위해 따로 떼어 둔 현금</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h4"><b>4</b><span>미리 나누는 일은 일찍 시작할수록 가볍습니다</span><i>›</i></button><button type="button" class="pbr-st" data-pj="h5"><b>5</b><span>오늘은 세 가지만 해 두시면 됩니다</span><i>›</i></button></div>
     <p class="pbr-x">눌러서 바로 가셔도 되고, ▶ 로 차례대로 보셔도 됩니다.</p>
   </div>
 </section>
 <section class="pcover" id="coverH"><div class="wrap">
   <div class="cvtxt">
-    <span class="eyebrow">● 상속 · 증여 준비 리포트</span>
-    <h1>&#12300;물려줄 것은 있는데,<br><em>낼 돈은 있습니까</em>&#12301;</h1>
-    <p class="sub">상속은 <b style="color:#fff">무엇을 남기느냐</b>보다
-      <b style="color:#fff">그날 무엇으로 정리하느냐</b>의 일입니다.<br>
-      오늘은 고객님 숫자로 그날을 먼저 그려 보고, 미리 해 둘 수 있는 것을 짚겠습니다.</p>
+    <span class="eyebrow">● 상속 · 증여 준비 이야기</span>
+    <h1>&#12300;집 한 채 남겨 주면<br><em>그걸로 됐지</em>&#12301;</h1>
+    <p class="sub">많은 분들이 그렇게 말씀하십니다. 그 마음은 <b style="color:#fff">틀리지 않았습니다.</b><br>
+      오늘은 그 집이 <b style="color:#fff">정말 가족에게 그대로 가는지</b>,
+      고객님 숫자로 그날을 한 번 같이 따라가 보겠습니다.</p>
   </div>
-  <div class="cvart"><svg viewBox="0 0 360 240" role="img" aria-label="집과 현금이 나란히 있고 세금 고지서가 현금 쪽에서만 지워지는 그림">
-    <g fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2">
-      <path d="M40 130 L100 82 L160 130"/><rect x="54" y="130" width="92" height="70"/><rect x="88" y="160" width="24" height="40"/>
+  <div class="cvart"><svg viewBox="0 0 360 240" role="img" aria-label="집 한 채에서 가족에게 이어지는 길 가운데 세금 고지서가 놓여 있고, 미리 마련한 현금이 그 길을 열어 주는 그림">
+    <g fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2">
+      <path d="M30 120 L78 82 L126 120"/><rect x="42" y="120" width="72" height="58"/><rect x="70" y="146" width="16" height="32"/>
     </g>
-    <text x="100" y="222" text-anchor="middle" style="font-size:12px;fill:#fff;fill-opacity:.7">팔아야 현금</text>
-    <g fill="none" stroke="currentColor" stroke-width="2.2">
-      <rect x="214" y="110" width="104" height="62" rx="8"/><circle cx="266" cy="141" r="16"/>
+    <text x="78" y="204" text-anchor="middle" style="font-size:12px;fill:#fff;fill-opacity:.75">남기실 집</text>
+    <path d="M132 150 C170 150 180 150 214 150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/>
+    <g stroke="currentColor" fill="none" stroke-width="2"><rect x="150" y="104" width="46" height="34" rx="4"/>
+      <line x1="158" y1="116" x2="188" y2="116"/><line x1="158" y1="126" x2="182" y2="126"/></g>
+    <text x="173" y="96" text-anchor="middle" style="font-size:11px;fill:currentColor">고지서</text>
+    <g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="146" y="168" width="54" height="34" rx="6"/><circle cx="173" cy="185" r="9"/></g>
+    <text x="173" y="222" text-anchor="middle" style="font-size:11px;fill:currentColor">미리 마련한 현금</text>
+    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2">
+      <circle cx="262" cy="118" r="11"/><path d="M244 166 C244 144 280 144 280 166"/>
+      <circle cx="304" cy="128" r="9"/><path d="M290 166 C290 150 318 150 318 166"/>
     </g>
-    <text x="266" y="146" text-anchor="middle" style="font-size:13px;fill:currentColor;font-weight:700">₩</text>
-    <text x="266" y="222" text-anchor="middle" style="font-size:12px;fill:currentColor">그날 바로 현금</text>
-    <g stroke="#fff" stroke-opacity=".5" fill="none"><rect x="230" y="34" width="72" height="50" rx="4"/>
-      <line x1="242" y1="50" x2="290" y2="50"/><line x1="242" y1="62" x2="282" y2="62"/></g>
-    <path d="M266 88 L266 104" stroke="currentColor" stroke-width="2" marker-end="url(#ihA)"/>
-    <defs><marker id="ihA" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <text x="282" y="204" text-anchor="middle" style="font-size:12px;fill:#fff;fill-opacity:.75">그대로 사는 가족</text>
   </svg></div>
   <div class="hstats">
-    <div><b>현금으로</b><span>고지서는 현금을 받습니다</span></div>
+    <div><b>현금으로</b><span>세금은 현금만 받습니다</span></div>
     <div><b>기한 안에</b><span>집은 기다려 주지 않습니다</span></div>
-    <div><b>미리 마련</b><span>그날 바로 쓸 현금이 지킵니다</span></div>
+    <div><b>미리 마련</b><span>떼어 둔 현금이 집을 지킵니다</span></div>
   </div>
 </div></section>
 
-<!-- 계산 1 · 고객님 숫자로 — 계산기가 보낸 수를 차례로 -->
+<!-- 계산 1 · 고객님 숫자로 그날을 -->
 <section id="hcalc">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>계산</b> 고객님 숫자로 먼저</span>
-      <h2>남기실 것에서 <em class="h">세금으로 나갈 몫</em>까지</h2>
-      <p class="lead">계산기에 적어 주신 값으로 셈한 <b>상담용 개산</b>입니다. 실제 신고 금액은 세무 전문가 검토로 정해집니다.</p>
+      <span class="ch h"><b>이야기 하나</b> 고객님 숫자로</span>
+      <h2>먼저, 고객님 숫자로<br><em class="h">그날을 그려 보겠습니다</em></h2>
+      <p class="lead">계산기에 적어 주신 값을 그대로 옮겼습니다. 남기실 재산에서 출발해,
+        가족이 <b>세금으로 내게 될 몫</b>까지 차례로 내려가 보겠습니다.</p>
     </div>
     <div id="ihFlow" class="rv"></div>
   </div>
 </section>
 
-<!-- 계산 2 · 낼 돈과 바로 쓸 현금 -->
+<!-- 계산 2 · 그날 손에 쥐는 현금 -->
 <section id="hcalc2">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>계산</b> 그날 바로 쓸 현금</span>
-      <h2>낼 돈 옆에 <em class="h">바로 쓸 현금</em>을 놓아 봅니다</h2>
-      <p class="lead">상속세는 <b>현금으로</b> 냅니다. 집이나 사업체는 팔아야 현금이 됩니다.
-        지금 바로 현금이 되는 것은 적어 주신 <b>사망보험금</b>입니다.</p>
+      <span class="ch h"><b>이야기 둘</b> 그날 손에 쥐는 현금</span>
+      <h2>그날, 가족이 <em class="h">바로 꺼낼 수 있는 현금</em>은<br>얼마나 될까요</h2>
+      <p class="lead">세금은 현금으로 냅니다. 집이나 가게는 팔아야 현금이 되지만,
+        <b>사망보험금</b>은 청구하면 현금으로 나옵니다. 둘을 나란히 놓아 보겠습니다.</p>
     </div>
     <div id="ihCash" class="rv"></div>
   </div>
 </section>
 
-<!-- 계산 3 · 모자라면 생기는 일 -->
+<!-- 계산 3 · 모자라면 -->
 <section id="hcalc3">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>계산</b> 모자라면</span>
-      <h2>현금이 모자라면 <em class="h">길은 셋뿐입니다</em></h2>
+      <span class="ch h"><b>이야기 셋</b> 모자라면</span>
+      <h2>현금이 모자라면,<br>가족은 <em class="h">셋 중 하나를 고르게 됩니다</em></h2>
       <p id="ihGapLead" class="lead">모자란 만큼은 아래 셋 중 하나로 메우게 됩니다.</p>
     </div>
-    <div class="ih-flow rv" style="grid-template-columns:repeat(3,1fr)">
-      <div class="ih-st"><div class="k">① 서둘러 팝니다</div><div class="v" style="font-size:22px">급매</div>
-        <div class="d">기한 안에 팔아야 하니 <b>제값을 기다릴 수 없습니다.</b></div></div>
-      <div class="ih-st"><div class="k">② 빌려서 냅니다</div><div class="v" style="font-size:22px">대출</div>
-        <div class="d">세금을 낸 뒤에 <b>이자가 남습니다.</b> 심사 결과에 따릅니다.</div></div>
-      <div class="ih-st"><div class="k">③ 나눠 냅니다</div><div class="v" style="font-size:22px">연부연납</div>
-        <div class="d">허가와 담보가 필요하고 <b>가산되는 이자</b>가 붙습니다. 요건은 세무 전문가와 확인합니다.</div></div>
+    <div class="ih-road rv">
+      <div class="ih-st"><div class="ic">🏷</div><div class="k">하나</div><div class="v">서둘러 팝니다</div>
+        <div class="d">기한이 있으니 <b>제값을 기다릴 수 없습니다.</b> 사는 사람이 값을 정합니다.</div></div>
+      <div class="ih-st"><div class="ic">🏦</div><div class="k">둘</div><div class="v">빌려서 냅니다</div>
+        <div class="d">세금은 끝나도 <b>대출과 이자</b>가 가족에게 남습니다. 대출은 심사 결과에 따릅니다.</div></div>
+      <div class="ih-st"><div class="ic">🗓</div><div class="k">셋</div><div class="v">나눠서 냅니다</div>
+        <div class="d">허가와 담보가 필요하고, <b>나눠 내는 동안 붙는 이자</b>가 있습니다. 요건은 세무 전문가와 확인합니다.</div></div>
     </div>
+    <p class="ih-quote rv">세 길 모두 <b>가족이 남는 몫을 덜어 내는 길</b>입니다. 그래서 다음 이야기가 필요합니다.</p>
   </div>
 </section>
 
-<!-- 1장 · 「얼마」보다 「무엇으로」 -->
+<!-- 1장 · 세금은 현금만 받습니다 -->
 <section id="h1">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
       <span class="ch h"><b>1장</b> 먼저 짚을 것</span>
-      <h2>상속세는 「얼마」보다<br><em class="h">「무엇으로」</em>가 먼저입니다</h2>
-      <p class="lead">세금이 얼마인지는 계산하면 나옵니다. 어려운 것은 그 돈을 <b>정해진 기한 안에, 현금으로</b> 내는 일입니다.
-        남기신 것이 대부분 집이나 사업체라면, 숫자로는 넉넉해도 <b>손에 쥔 현금</b>은 모자랄 수 있습니다.</p>
+      <h2>세금은 <em class="h">현금만 받습니다</em></h2>
+      <p class="lead">세금이 얼마인지는 계산하면 나옵니다. 정말 어려운 것은 그 돈을 <b>정해진 기한 안에, 현금으로</b> 내는 일입니다.
+        재산이 숫자로는 넉넉해도, 대부분이 집이나 땅이라면 <b>손에 쥔 현금</b>은 모자랄 수 있습니다.</p>
     </div>
     <div class="vs rv">
       <div class="vs-card"><div class="t">🏠 숫자로 남은 재산</div>
-        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">집 · 땅 · 사업체</div>
-        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink2)">값은 크지만 <b>팔아야</b> 현금이 됩니다. 파는 데는 시간이 걸립니다.</p></div>
+        <div class="m" style="font-size:clamp(22px,3.2vw,30px)">집 · 땅 · 가게</div>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">값은 크지만 <b>팔아야</b> 현금이 됩니다. 파는 데는 시간이 걸립니다.</p></div>
       <div class="vs-mid">vs</div>
       <div class="vs-card win"><div class="t">💳 세금을 내는 돈</div>
         <div class="m" style="font-size:clamp(22px,3.2vw,30px)">현금</div>
-        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink2)">고지서는 <b>현금</b>을 받습니다. 집 한 채를 쪼개서 낼 수는 없습니다.</p></div>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">집 한 채를 <b>쪼개서 낼 수는 없습니다.</b> 고지서는 현금을 기다립니다.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 2장 · 집은 기다려 주지 않습니다 -->
+<!-- 2장 · 그날 이후 -->
 <section id="h2">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>2장</b> 그날 일어나는 일</span>
-      <h2>집은 <em class="h">기다려 주지 않습니다</em></h2>
-      <p class="lead">신고와 납부에는 <b>기한</b>이 있습니다. 그 안에 집을 팔려면 사는 사람이 정하는 값에 넘기게 됩니다.
-        가족이 함께 살던 집이라면, <b>세금 때문에 그 집을 내놓는 일</b>이 생깁니다.</p>
+      <span class="ch h"><b>2장</b> 그날 이후</span>
+      <h2>그날 이후, <em class="h">가족에게 일어나는 일</em></h2>
+      <p class="lead">슬픔을 추스를 새도 없이 일은 차례로 옵니다. 가족이 함께 살던 집이라면,
+        <b>세금 때문에 그 집을 내놓는 일</b>이 생길 수도 있습니다.</p>
     </div>
-    <div class="ih-flow rv" style="grid-template-columns:repeat(3,1fr)">
-      <div class="ih-st"><div class="k">처음</div><div class="v" style="font-size:20px">고지서가 옵니다</div><div class="d">금액은 정해져 있고, 기한도 정해져 있습니다.</div></div>
-      <div class="ih-st"><div class="k">그다음</div><div class="v" style="font-size:20px">현금을 찾습니다</div><div class="d">예금은 금방, 집과 사업체는 오래 걸립니다.</div></div>
-      <div class="ih-st on"><div class="k">모자라면</div><div class="v" style="font-size:20px">급매 · 대출 · 나눠 내기</div><div class="d">어느 쪽이든 <b>남는 몫이 줄어듭니다.</b></div></div>
-    </div>
+    <ol class="ih-time rv">
+      <li><span class="dot">1</span><div><b>고지서가 옵니다</b><p>금액도 정해져 있고, 기한도 정해져 있습니다.</p></div></li>
+      <li><span class="dot">2</span><div><b>현금을 찾습니다</b><p>예금은 금방 찾지만, 집과 가게는 오래 걸립니다.</p></div></li>
+      <li class="on"><span class="dot">3</span><div><b>모자라면 고릅니다</b><p>급매 · 대출 · 나눠 내기. 어느 쪽이든 <b>가족에게 남는 몫이 줄어듭니다.</b></p></div></li>
+    </ol>
   </div>
 </section>
 
@@ -5018,12 +5043,16 @@ h2 em.e{color:var(--edu-d)}
 <section id="h3">
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
-      <span class="ch h"><b>3장</b> 미리 준비하는 현금</span>
-      <h2>사망보험금은 <em class="h">팔 필요가 없는 돈</em>입니다</h2>
-      <p class="lead">사망보험금은 청구하면 <b>현금으로</b> 나옵니다. 이 돈으로 세금을 내면 <b>집도 사업체도 그대로</b> 물려줄 수 있습니다.
-        재산을 늘리려고 드는 것이 아니라, <b>이미 가진 것을 지키려고</b> 드는 것입니다.</p>
+      <span class="ch h"><b>3장</b> 미리 마련하는 현금</span>
+      <h2>그날을 위해 <em class="h">따로 떼어 둔 현금</em></h2>
+      <p class="lead">사망보험금은 청구하면 <b>현금으로</b> 나옵니다. 팔 필요도, 빌릴 필요도 없습니다.
+        이 돈으로 세금을 내면 <b>집도 가게도 그대로</b> 가족에게 갑니다.</p>
     </div>
-    <div class="ih-say ok rv" style="margin-top:0">✔ 그날 현금이 있으면 — 집은 가족이 살던 그대로, 사업체는 하던 그대로 남습니다.</div>
+    <div class="ih-two rv">
+      <div class="ih-st"><div class="k">미리 마련하지 않으면</div><div class="v">집을 내놓고 세금을 냅니다</div></div>
+      <div class="ih-st on"><div class="k">미리 마련해 두면</div><div class="v">현금으로 내고, 집은 그대로 남습니다</div></div>
+    </div>
+    <p class="ih-quote rv">재산을 <b>늘리려는</b> 준비가 아닙니다. 이미 가진 것을 <b>지키려는</b> 준비입니다.</p>
     <p class="ih-note rv">※ 사망보험금이 상속재산에 들어가는지는 <b>계약자 · 피보험자 · 수익자를 누구로 두었는지</b>, <b>보험료를 실제로 누가 냈는지</b>에 따라 갈립니다.
       이 자리에서 결론을 말씀드리지 않습니다 — <b>요건 충족 여부는 세무 전문가와 확인</b>하십시오. 보험료·가입금액은 <b>심사 결과에 따릅니다.</b></p>
   </div>
@@ -5034,18 +5063,18 @@ h2 em.e{color:var(--edu-d)}
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
       <span class="ch h"><b>4장</b> 미리 나누기</span>
-      <h2>미리 나누는 데는 <em class="h">시간이 듭니다</em></h2>
-      <p class="lead">살아 계실 때 나누어 주는 <b>증여</b>는 세법이 정한 기간마다 공제가 다시 섭니다.
-        그래서 <b>일찍 시작할수록 나눌 수 있는 횟수가 늘어납니다.</b> 반대로 늦게 시작하면 한 번에 많이 옮기게 됩니다.</p>
+      <h2>미리 나누는 일은<br><em class="h">일찍 시작할수록 가볍습니다</em></h2>
+      <p class="lead">살아 계실 때 조금씩 나누어 주는 <b>증여</b>는, 세법이 정한 기간이 지나면 공제가 다시 생깁니다.
+        그래서 <b>일찍 시작할수록 나눌 수 있는 횟수가 늘어납니다.</b></p>
     </div>
     <div class="vs rv">
       <div class="vs-card"><div class="t">⏳ 늦게 시작하면</div>
         <div class="m" style="font-size:clamp(22px,3.2vw,30px)">한두 번에 몰아서</div>
-        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink2)">공제를 쓸 기회가 적고, 남은 재산은 그대로 상속으로 넘어갑니다.</p></div>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">공제를 쓸 기회가 적고, 남은 재산은 그대로 상속으로 넘어갑니다.</p></div>
       <div class="vs-mid">vs</div>
       <div class="vs-card win"><div class="t">🌱 일찍 시작하면</div>
         <div class="m" style="font-size:clamp(22px,3.2vw,30px)">여러 번 나누어서</div>
-        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink2)">기간마다 다시 서는 공제를 여러 번 씁니다. 증빙(계좌이체 · 계약서)은 꼭 남깁니다.</p></div>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)">다시 생기는 공제를 여러 번 씁니다. 계좌이체 · 계약서 같은 <b>증빙</b>은 꼭 남깁니다.</p></div>
     </div>
     <p class="ih-note rv">※ 공제 금액 · 기간 · 합산 규칙은 <b>세법이 정하고 개정되면 바뀝니다.</b> 이 자리에서 숫자를 말씀드리지 않습니다 — 실행 전 <b>세무 전문가와 확인</b>하십시오.</p>
   </div>
@@ -5056,13 +5085,14 @@ h2 em.e{color:var(--edu-d)}
   <div class="wrap">
     <div class="sec-head rv" style="max-width:860px">
       <span class="ch h"><b>5장</b> 정리</span>
-      <h2>오늘 해 둘 일은 <em class="h">셋</em>입니다</h2>
+      <h2>오늘은 <em class="h">세 가지만</em> 해 두시면 됩니다</h2>
+      <p class="lead">한 번에 다 하실 필요는 없습니다. 순서대로 하나씩이면 됩니다.</p>
     </div>
-    <div class="ih-flow rv" style="grid-template-columns:repeat(3,1fr)">
-      <div class="ih-st"><div class="k">01</div><div class="v" style="font-size:20px">재산을 한 장에</div><div class="d">집 · 예금 · 보험 · 퇴직금 · 빚까지. <b>빠진 재산</b>이 가장 큰 위험입니다.</div></div>
-      <div class="ih-st on"><div class="k">02</div><div class="v" style="font-size:20px">낼 돈을 현금으로</div><div class="d">예상 세금 옆에 <b>그날 바로 쓸 현금</b>을 놓아 모자람을 메웁니다.</div></div>
-      <div class="ih-st"><div class="k">03</div><div class="v" style="font-size:20px">전문가와 확인</div><div class="d">공제 · 증여 · 보험 구성은 <b>세무 전문가 검토</b>로 확정합니다.</div></div>
-    </div>
+    <ol class="ih-time rv">
+      <li><span class="dot">1</span><div><b>재산을 한 장에 적습니다</b><p>집 · 예금 · 보험 · 퇴직금 · 빚까지. <b>빠진 재산</b>이 가장 큰 위험입니다.</p></div></li>
+      <li class="on"><span class="dot">2</span><div><b>모자란 현금을 메웁니다</b><p>예상 세금 옆에 <b>그날 바로 쓸 현금</b>을 놓고, 모자란 만큼만 준비합니다.</p></div></li>
+      <li><span class="dot">3</span><div><b>전문가와 확정합니다</b><p>공제 · 증여 · 보험 구성은 <b>세무 전문가 검토</b>로 정합니다.</p></div></li>
+    </ol>
   </div>
 </section>
 </div>
@@ -8862,9 +8892,9 @@ window.__apexC = {
     const st = (k, v, d, on) => '<div class="ih-st'+(on?' on':'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>';
     f.innerHTML = '<div class="ih-flow">' +
       st('① 남기실 재산', ihMan(IH.total), '적어 주신 총 상속재산') +
-      st('② 빼 주는 몫(공제)', IH.ded != null ? ihMan(IH.ded) : '—', '이 가족에 해당되는 공제 합계') +
+      st('② 가족을 위해 빼 주는 몫(공제)', IH.ded != null ? ihMan(IH.ded) : '—', '이 가족에게 해당되는 공제를 모두 더한 것') +
       st('③ 세금을 매기는 몫', IH.taxable != null ? ihMan(IH.taxable) : '—', '① 에서 ② 를 뺀 몫') +
-      st('④ 예상 상속세', ihMan(IH.tax), '상담용 개산 · 세무 전문가 확인 전', true) + '</div>' +
+      st('④ 가족이 낼 상속세', ihMan(IH.tax), '상담용 개산 · 세무 전문가 확인 전', true) + '</div>' +
       '<p class="ih-note">※ 계산기 「상속·증여」 화면의 계산서와 같은 수입니다. 공제 항목과 요건은 그 화면에서 하나씩 보실 수 있습니다.</p>';
     const life = IH.life != null ? IH.life : 0, tax = IH.tax, top = Math.max(tax, life, 1);
     const gap = Math.max(tax - life, 0), over = Math.max(life - tax, 0);
@@ -8872,11 +8902,11 @@ window.__apexC = {
       '<div class="ih-bar"><div class="k"><span>예상 상속세</span><span>'+ihMan(tax)+'</span></div><div class="tr"><i style="width:'+(tax/top*100).toFixed(1)+'%"></i></div></div>' +
       '<div class="ih-bar cash"><div class="k"><span>그날 바로 쓸 현금 · 사망보험금</span><span>'+(IH.life != null ? ihMan(life) : '안 적음')+'</span></div><div class="tr"><i style="width:'+(life/top*100).toFixed(1)+'%"></i></div></div></div>' +
       (tax <= 0 ? '<div class="ih-say ok">적어 주신 값으로는 예상 상속세가 없습니다. 재산이 늘거나 공제 요건이 달라지면 바뀝니다.</div>'
-       : gap > 0 ? '<div class="ih-say short">지금은 <b>'+ihMan(gap)+'</b>이 모자랍니다. 이 몫은 그날 집이나 사업체에서 만들어야 합니다.</div>'
-       : '<div class="ih-say ok">바로 쓸 현금이 예상 상속세를 <b>'+ihMan(over)+'</b> 넘습니다. 급매 없이 정리할 수 있습니다.</div>') +
+       : gap > 0 ? '<div class="ih-say short">지금 그대로라면 <b>'+ihMan(gap)+'</b>이 모자랍니다. 그 몫은 그날 가족이 집이나 가게에서 마련해야 합니다.</div>'
+       : '<div class="ih-say ok">바로 쓸 현금이 예상 상속세보다 <b>'+ihMan(over)+'</b> 많습니다. 집을 서둘러 팔지 않고 정리할 수 있습니다.</div>') +
       (IH.life == null ? '<p class="ih-note">※ 사망보험금을 안 적으셔서 0 으로 그렸습니다 — 있으시면 계산기 「사망보험금」 칸을 채워 주세요.</p>' : '');
-    if(g) g.innerHTML = (tax > 0 && gap > 0) ? '고객님은 <b>'+ihMan(gap)+'</b>을 아래 셋 중 하나로 메우게 됩니다.'
-                                            : '지금은 모자라지 않지만, 재산이 늘면 아래 셋 중 하나로 메우게 됩니다.';
+    if(g) g.innerHTML = (tax > 0 && gap > 0) ? '지금 그대로라면, 가족은 모자란 <b>'+ihMan(gap)+'</b>을 아래 셋 중 하나로 메우게 됩니다.'
+                                            : '지금은 모자라지 않습니다. 다만 재산이 늘면, 모자란 몫은 아래 셋 중 하나로 메우게 됩니다.';
   }
   window.__renderH = render;
   window.__apexH = { result: () => (has() ? {track:'상속', total:IH.total, ded:IH.ded, taxable:IH.taxable, tax:IH.tax, life:IH.life} : null),
@@ -8988,9 +9018,9 @@ window.__apexC = {
          notes: "<b style=\"margin-top:22px\">갈래 E &mdash; 일시납 &middot; 쿠폰 운용</b>\n      <ul>\n        <li>본 자료는 <b>상담 설명용 참고자료</b>이며 청약서·상품설명서·약관을 대체하지 않습니다.\n          쿠폰지급금·생활자금·해약환급률은 제안서 원본 수치를 그대로 사용했습니다.</li>\n        <li>계산기의 금액은 <b>제안서 기준액(메트 <span data-usd=\"71000\" data-fx=\"c\">$71,000</span> / AIA <span data-usd=\"70700\" data-fx=\"c\">$70,700</span>)을 비례 환산한 참고치</b>입니다.\n          일시납 단일 조건이라 금액 비례는 성립하지만, <b>나이·이율·개시시점이 다르면 곡선 자체가 달라집니다.</b>\n          메트는 보험나이 60세 남자·연금개시 90세, AIA 는 61세 남자·연금개시 71세 기준입니다.</li>\n        <li>메트 이율: 이율확정기간(계약일로부터 20년) 공시이율 <b>5.62%</b>(매월 2회 변동) ·\n          이후 <b>4.85%</b>(매달 1일 변동) · 최저보증 <b>연복리 0.7%</b> (2026-08-16 기준).\n          AIA 이율: 이율확정기간(10년) 공시이율 <b>연복리 5.79%</b> · 이후 <b>3.82%</b> 가정 ·\n          최저보증 확정기간 이내 <b>1.0%</b> / 이후 <b>0.5%</b> (2026-08-19 기준).\n          <b>공시이율은 변동하며 예시는 현재 이율이 계속된다는 가정입니다.</b></li>\n        <li>쿠폰지급금은 <b>원금에서 먼저 지급되는 구조</b>라 지급기간 중 해약환급률이 낮습니다.\n          실제 쿠폰지급금은 <b>쿠폰지급기간의 환산 일수</b>에 따라 달라질 수 있습니다.</li>\n        <li><b>20년차부터 세 쿠폰형의 해약환급금이 같습니다.</b> 15년차까지는 다릅니다.\n          <b>이율확정기간(20년)이 끝나는 시점에 계약자적립액이 한 곳으로 모이도록 설계</b>되어\n          있기 때문입니다(회사 확인분). 쿠폰을 언제 얼마씩 받아 갔든 20년째에는 같은 자리에 섭니다.</li>\n        <li>AIA 해약환급금 = 해지시점 연금계약 적립액 &times; (1 &minus; MVA) &minus; 해약공제액 ·\n          MVA 최대 <b>20%</b>. 생활자금형은 <b>이미 지급된 생활자금에 MVA 를 적용하지 않습니다.</b></li>\n        <li><b>외화보험은 환율 변동에 따라 원금 손실이 발생할 수 있습니다.</b>\n          <b>원화환산납입서비스</b>를 쓰면 납입액이 환율에 따라 변해\n          <b>보험차익 비과세 요건을 충족하지 못할 수 있습니다.</b></li>\n        <li>보험차익 비과세는 <b>일시납·월적립식 저축성보험계약요건 또는 종신형 연금보험계약요건 충족 시</b>에만\n          적용되며 세법 개정에 따라 달라집니다. <b>「쿠폰이라 세금이 없다」는 결론을 쓰지 않습니다.</b>\n          본 자료는 세무 자문이 아니므로 반드시 세무 전문가와 상담하십시오.</li>\n        <li>부동산 비교의 임대수익률·공실률·관리비·세율은 <b>전부 사용자가 입력한 가정값</b>이며,\n          건물값이 그대로라는 전제입니다. <b>양도소득세·취득세·중개보수는 반영하지 않았습니다.</b>\n          임대소득에 따른 <b>건강보험료 변동은 개인마다 달라 금액을 적지 않았습니다.</b></li>\n        <li>사망 시 지급금은 「계약자적립액」·「이미 납입한 보험료(지급된 쿠폰 차감)」·「해약환급금」\n          <b>셋 중 큰 금액</b>입니다. 예금자보호는 해약환급금+기타지급금 합산 <b>1인당 1억원까지</b>(법인 계약 제외).</li>\n        <li><b>중도 해지 시 해약환급금은 납입한 보험료보다 적을 수 있습니다.</b>\n          예시 금액과 환급률은 <b>미래 수익을 보장하지 않습니다.</b></li>\n        <li>본 자료는 개인정보를 수집·저장·전송하지 않습니다. 입력값은 이 브라우저 안에서만 계산에 쓰입니다.</li>\n      </ul>" }
   };
   CLOSING.h = { kick: '마지막 질문',
-       q: '그날,<br><em style="color:#f2b8d2">가족이 집을 내놓지 않아도</em> 되겠습니까?',
-       lead: '세금이 얼마인지는 계산하면 나옵니다. 남는 물음은 <b>그 돈을 무엇으로 내느냐</b>입니다. ' +
-             '집과 사업체는 팔아야 현금이 되고, <b>미리 마련한 현금</b>은 그날 바로 쓸 수 있습니다.',
+       q: '그날,<br><em style="color:#f2b8d2">가족이 그 집에 그대로</em> 살 수 있겠습니까?',
+       lead: '집 한 채 남겨 주면 된다는 마음은 맞습니다. 다만 그 집이 가족에게 <b>그대로</b> 가려면, ' +
+             '세금을 낼 <b>현금</b>이 따로 있어야 합니다. 오늘 본 것은 그 한 가지입니다.',
        way: [['01', '재산을 한 장에 적습니다', '빠진 것이 없어야 숫자가 맞습니다.'],
              ['02', '모자란 현금을 메웁니다', '예상 세금 옆에 그날 바로 쓸 현금을 놓습니다.'],
              ['03', '전문가와 확정합니다', '공제 · 증여 · 보험 구성은 세무 전문가 검토로 정합니다.']],
