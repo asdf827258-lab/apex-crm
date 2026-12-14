@@ -133,7 +133,7 @@ is(/홍길동 · 과제 44 \/ 44 · <b>통과<\/b>/.test(h), '맨 위에 교과�
 is(sum1 && sum1.done === 1 && sum1.of === 8 && sum1.next && sum1.next.k === 'V2' && sum2 && sum2.done === 0,
    '합격 → 요약 1 / 8 · 다음 V2 · 다시 누르면 0 ← ' + JSON.stringify(sum1 && { d: sum1.done, n: sum1.next && sum1.next.k }));
 
-console.log('\n[8] 🗣 걸음마다 이렇게 말해요 (판 X898) — ★ 우리 덱 · 교재 문장 그대로인가');
+console.log('\n[8] 🗣 걸음마다 이렇게 말해요 (판 X902) — ★ 우리 덱 · 교재 문장 그대로인가');
 /* 빈칸 · 문장부호 차이만 지우고 견줍니다 — 「쓸 날 로」(교재가 <b> 로 갈라 둔 빈칸)와 「쓸 날로」 를 같게 봅니다.
    글자 하나라도 다르면 「우리 자료 그대로」 가 거짓말이 됩니다 (1번). */
 const flat = t => String(t || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
