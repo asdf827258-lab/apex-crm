@@ -489,7 +489,7 @@ window.APEX_SB = window.APEX_SB || {
 .uw-path .uw-good{font-size:var(--t6);color:var(--t-pos-d);font-weight:600;line-height:1.5;}
 .uw-path .uw-care{font-size:var(--t6);color:var(--t-warn-d);font-weight:600;line-height:1.5;margin-top:2px;}
 .uw-termsec{margin-top:10px;}
-/* ✂ 판 X906 — 경로 · 질문표 접기 */
+/* ✂ 판 X928 — 경로 · 질문표 접기 */
 details.uw-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px}
 details.uw-fold>summary::-webkit-details-marker{display:none}
 details.uw-path.uw-fold{padding:4px 14px}
@@ -70720,7 +70720,7 @@ var UW_TERMS=[
 function disclosurePathMap(){
   var h='<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">🗺️</span>가입 경로 지도 — 병력이 있어도 길은 있습니다</div>'+
     '<div class="card-desc">병력이 있다고 무조건 거절이 아닙니다. 아래 <b>5가지 심사 경로</b> 중 고객 상황에 맞는 길을 찾습니다. (키 불필요 · 통상 기준이며 최종은 보험사·상품별 상이)</div></div><div class="card-body">';
-  /* ✂ 판 X906 — 다섯 길과 고지 질문표가 늘 다 펴져 폰 2.7화면이었습니다. 길마다 <b>이름 한 줄</b>로 접고(누르면 언제 · ▲ · ▼),
+  /* ✂ 판 X928 — 다섯 길과 고지 질문표가 늘 다 펴져 폰 2.7화면이었습니다. 길마다 <b>이름 한 줄</b>로 접고(누르면 언제 · ▲ · ▼),
      질문표도 한 줄로 접습니다. 「사실대로·빠짐없이」 원칙 글은 접지 않습니다. 지운 글은 없고, 인쇄하면 다 펴집니다(cuwFoldPrint). */
   h+='<div class="uw-paths">'+UW_PATHS.map(function(p){
     return '<details class="uw-path uw-fold" style="border-left:4px solid '+p.color+'">'+
@@ -85931,7 +85931,7 @@ function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
   /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
-     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X906)도 같이 폅니다 (5번) */
+     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X928)도 같이 폅니다 (5번) */
   try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how,details.uw-fold,details.ck-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}

@@ -33,7 +33,7 @@
     }
   };
 
-  /* ✂ 판 X906 — 이 화면에는 「고지체크」 카드가 <b>둘</b> 섰다(PDF 로 여는 것 · 고객 본인인증으로 여는 것). 같은 앱이라
+  /* ✂ 판 X928 — 이 화면에는 「고지체크」 카드가 <b>둘</b> 섰다(PDF 로 여는 것 · 고객 본인인증으로 여는 것). 같은 앱이라
      한 장으로 합쳤다 — 본인인증 단추는 apex-goji-open.js 의 gojiOpen 을 그대로 부른다(여는 법은 거기 한 곳 · 5번).
      [⚠️ 예외질환 인수확인](ref_underwrite) 화면의 카드는 그대로다. */
   var GOJI_AUTH = '<button type="button" class="btn btn-ghost" id="gjo_btn" onclick="gojiOpen()">🔐 고객 본인인증으로 열기</button>';
@@ -51,7 +51,7 @@
       (id === 'med_disclosure' ? '<div id="gjo_msg" style="font-size:var(--t6);color:var(--ink-4);margin:-4px 0 8px"></div>' : '') +
       // 화면을 여는 것만으로 바깥 서버를 부르지 않는다(check-tap44 SRV_HOSTS) — 누를 때만 불러온다
       '<iframe data-alc title="' + p.title + '" hidden ' +
-        /* ✂ 판 X906 — 전에는 style 의 display:block 이 hidden 을 이겨서, 누르기 전에도 <b>빈 상자 80vh</b>(폰 0.8화면)가 섰다.
+        /* ✂ 판 X928 — 전에는 style 의 display:block 이 hidden 을 이겨서, 누르기 전에도 <b>빈 상자 80vh</b>(폰 0.8화면)가 섰다.
            hidden 을 그대로 따르게 display 를 빼고, 누를 때 alcOpen 이 블록으로 세운다. */
         'style="width:100%;height:80vh;border:1px solid var(--ink-7,#E5E8EB);border-radius:12px;background:#fff"></iframe>' +
     '</div></div>';
