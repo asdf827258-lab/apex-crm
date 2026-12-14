@@ -4,7 +4,7 @@
  * 무엇을 언제 누구에게 보낼지는 app/promise-rule.js(MPR) 한 곳에 있습니다 (5번).
  *
  *   8:00   지점장 · 대표   ☀️ 아침 조회 — 팀 숫자 + 놓친 약속 (MPR.pushFor)
- *   8:00   지점장 · 팀장   👥 활동 없는 팀원(판 X725) — 본인 할 일 칸에 팀마다 한 줄(P.activityRun · 규칙 app/activity-rule.js)
+ *   8:00   지점장 · 팀장   👥 활동 없는 팀원(판 X889) — 본인 할 일 칸에 팀마다 한 줄(P.activityRun · 규칙 app/activity-rule.js)
  *                          + 아침 조회에 한 줄(약속이 없어도 이 줄만으로)
  *   8:00   팀원 본인       ☀️ 오늘 챙길 약속 (MPR.memberPush)
  *   12:00 · 17:00 팀원 본인 📋 아직 남은 약속 — 남았을 때만
@@ -25,7 +25,7 @@ exports.handler = async function () {
   /* 몇 초 늦게 깨어나도 그 판으로 봅니다 — 0~29분이면 0분 판, 30~59분이면 30분 판 */
   const k = new Date(Date.now() + 9 * 3600 * 1000);
   const h = k.getUTCHours(), min = k.getUTCMinutes() < 30 ? 0 : 30;
-  /* 👥 활동 없는 팀원(판 X725) — 8:00 판에만 · EM 본인 할 일 칸에 팀마다 한 줄. 알람 열쇠가 없어도 칸에는 넣습니다(먼저 돌림) */
+  /* 👥 활동 없는 팀원(판 X889) — 8:00 판에만 · EM 본인 할 일 칸에 팀마다 한 줄. 알람 열쇠가 없어도 칸에는 넣습니다(먼저 돌림) */
   let a = null;
   if (h === 8 && min === 0) {
     try { a = await P.activityRun({}); }

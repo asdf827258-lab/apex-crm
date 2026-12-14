@@ -100,7 +100,7 @@ const today = () => ymd(kst());
 const nowIso = () => { const d = kst(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const rid = () => Math.random().toString(16).slice(2,10);
 let USER = null, DOC = {todos:[], inbox:[]}, QCAT = '업무지원';
-/* 📅 내 일정(판 X725) — 네이버 「개인 스케줄」 사본 칸(naver-sync 서버 · 또는 PC 카톡 비서가 같은 꼴로 채움). 보여 주기만.
+/* 📅 내 일정(판 X889) — 네이버 「개인 스케줄」 사본 칸(naver-sync 서버 · 또는 PC 카톡 비서가 같은 꼴로 채움). 보여 주기만.
    칸이 없거나 깨졌으면 CAL = null → 아무것도 안 그림(지어내지 않음). 우리가 네이버에 넣은 줄(apexcrm- · biseo-)은 빼서 두 번 안 섬. */
 const CAL_KEY = 'apex_naver_cal_v1';
 let CAL = null;

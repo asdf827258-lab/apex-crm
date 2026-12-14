@@ -417,7 +417,7 @@ async function promisePush(h, opt) {
       }
       if (!L) return;
       let m = R.pushFor(L, nm, today, all ? { all: true, teams: teams } : {});
-      /* 👥 활동 없는 팀원(판 X725) — activityRun 이 센 그대로 한 줄 더함 · 약속이 없어도 이 줄만으로 보냄 */
+      /* 👥 활동 없는 팀원(판 X889) — activityRun 이 센 그대로 한 줄 더함 · 약속이 없어도 이 줄만으로 보냄 */
       const al = opt.act && opt.act[p.id] && A ? A.pushLine(opt.act[p.id]) : '';
       if (al && m) m = Object.assign({}, m, { body: m.body + '\n' + al });
       else if (al) m = { title: '☀️ 아침 조회 · 활동 없는 팀원', body: al, go: '/app/index.html', tag: R.TAG };
@@ -497,7 +497,7 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
-/* ══ 👥 <b>활동 없는 팀원</b> → EM 본인 할 일 칸 (판 X725 · 사업단장 2026-12-04 「EM 한테도 이거 뜨게하고,
+/* ══ 👥 <b>활동 없는 팀원</b> → EM 본인 할 일 칸 (판 X889 · 사업단장 2026-12-04 「EM 한테도 이거 뜨게하고,
    애들 활동량도 체크해서 알릴수 있도록 해」) ═══════════════════════════════════════════════════
    promise-cron 8:00 판이 부릅니다(약속 알림보다 먼저). 세는 규칙은 app/activity-rule.js(ACT) 한 곳.
    ★ 칸에 쓰는 법 — <b>다시 읽고 · 얹고 · 「그 사이 안 바뀌었을 때만」 씁니다</b>(updated_at 이 읽은 그대로인 줄만 PATCH ·
