@@ -4178,6 +4178,18 @@
       '<button type="button" class="btn p" onclick="HOME_V2.close()">다 했어요</button>';
   }
   function c6Ex() { if (!c6Me()) return; c6Plan(); sheet(c6ExHtml()); }
+  /* 📣 판 X893 — 사장님 말씀 2026-12-14 「보낸 한 장 → 600클럽 활동에 저절로 · TA 1P로 저절로」.
+     고객에게 보낼 한 장(apex-insight-news.js)에서 보낸 고객을 적으면 오늘 c600 줄의 ＋ − 칸(x)에 조용히 더함 — 시트를 안 띄움.
+     ★ 같은 열쇠(고객)는 하루 한 번만(o.xs) — 같은 분께 두 번 보내도 1P · 내 화면일 때만 · 오늘 줄을 못 짜면 false(안 셈). */
+  g.c6Act = function (k, d, key) {
+    return T(function () {
+      if (!C6_ACT[k] || !c6Me()) return false;
+      var td = ymdPlus(0), o = c6Ld(td); if (!o) { c6Plan(); o = c6Ld(td); } if (!o) return false;
+      o.xs = o.xs || {}; if (key && o.xs[key]) return 'dup';
+      o.x = o.x || {}; o.x[k] = Math.max(0, (+o.x[k] || 0) + (d || 1)); o.xu = o.xu || {}; o.xu[k] = Date.now(); if (key) o.xs[key] = 1;
+      c6Sv(td, o); paint(); return true;
+    }, false);
+  };
   function c6X(k, d) {
     if (!c6Me() || !C6_ACT[k]) return;
     var td = ymdPlus(0), o = c6Ld(td); if (!o) { c6Plan(); o = c6Ld(td); } if (!o) return;

@@ -667,7 +667,7 @@
       '#inwWho .it .ic{font-size:22px}#inwWho .it .tx{flex:1;min-width:0}#inwWho .it b{display:block;font-size:15px;line-height:1.4}#inwWho .it small{display:block;font-size:13px;color:#4E5968;font-weight:600}#inwWho .it em{font-style:normal;color:#E03131;font-weight:900}#inwWho .it .go{color:#1B64DA;font-size:14px;white-space:nowrap}',
       '#inwPick .em{padding:16px;text-align:center;color:#4E5968}',
       '#inwWho .em{padding:16px;text-align:center;color:#4E5968}',
-      '#inwLong .sent{margin:12px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px}#inwLong .sent .st{font-weight:900;font-size:16px;color:#191F28}#inwLong .sent .st small{display:block;font-weight:600;font-size:14px;color:#4E5968}#inwLong .sent>button{width:100%;margin-top:8px;background:#F76707;color:#fff}#inwLong .sent .sr{font-size:14px;color:#191F28;background:#fff;border:1px solid #F1E3D3;border-radius:10px;padding:8px 10px;margin-top:6px}#inwLong .sent .sr b{color:#E8590C}#inwLong .sent .sh{font-size:13px;color:#4E5968;margin-top:6px}',
+      '#inwLong .sent{margin:12px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px}#inwLong .sent .st{font-weight:900;font-size:16px;color:#191F28}#inwLong .sent .st small{display:block;font-weight:600;font-size:14px;color:#4E5968}#inwLong .sent>button{width:100%;margin-top:8px;background:#F76707;color:#fff}#inwLong .sent .sr{font-size:14px;color:#191F28;background:#fff;border:1px solid #F1E3D3;border-radius:10px;padding:8px 10px;margin-top:6px}#inwLong .sent .sr b{color:#E8590C}#inwLong .sent .sh{font-size:13px;color:#4E5968;margin-top:6px}#inwLong .sent .rb{display:block;width:100%;margin-top:6px;min-height:44px;border:0;border-radius:10px;background:#1A56DB;color:#fff;font-weight:900;font-size:14px;cursor:pointer}#inwWho .it em{font-style:normal;font-weight:900;color:#1A56DB}',
       '#inwWho .it .go{background:#F76707;color:#fff;border-radius:10px;padding:6px 12px}#inwWho .it[disabled]{opacity:.5}',
       '#inwLong .len{display:flex;gap:4px;background:#F2F4F6;border-radius:14px;padding:4px;margin-bottom:10px}#inwLong .len button{flex:1;background:transparent;color:#4E5968}#inwLong .len button.on{background:#fff;color:#1B64DA;box-shadow:0 1px 4px rgba(0,0,0,.12)}'
     ].join('');
@@ -1051,11 +1051,13 @@
     var R = sentRecent(), h = '', i, r, nt;
     for (i = 0; i < R.length && i < 5; i++) {
       r = R[i]; nt = ('' + r.t.note).replace(SENT_TAG + ' — ', '');
+      var ra = repliedAt(r.c.id, r.t);
       h += '<div class="sr"><b>' + E(whoNm(r.c)) + '</b>님 · ' + E(kDay(r.t.at)) + ' · ' + E(nt) +
-        (r.nx && r.nx.due ? (r.nx.due <= kToday() ? ' → <b>오늘 할 일에 떠 있어요</b>' : ' → <b>' + E(kDay(r.nx.due)) + '</b> 한 번 더') : '') + '</div>';
+        (ra ? ' → <b>💬 ' + E(kDay(ra)) + ' 답장 받음</b>' : (r.nx && r.nx.due ? (r.nx.due <= kToday() ? ' → <b>오늘 할 일에 떠 있어요</b>' : ' → <b>' + E(kDay(r.nx.due)) + '</b> 한 번 더') : '')) +
+        (ra ? '' : '<button type="button" class="rb" onclick="inwReplyGo(\'' + E(r.c.id) + '\')">💬 답장 왔어요</button>') + '</div>';
     }
     if (R.length > 5) h += '<div class="sh">그 밖에 ' + (R.length - 5) + '분 더 — 고객 창 접촉 기록에 다 남아 있어요.</div>';
-    if (R.length) h += '<div class="sh">답장이 오면 고객 창 「다음 할 일」 에서 그 줄을 끝내 주세요.</div>';
+    if (R.length) h += '<div class="sh">답장이 오면 「💬 답장 왔어요」 — 오늘 할 일이 「상담 약속 잡기」 로 바뀌어요.</div>';
     return h;
   }
   function sentHtml() {
@@ -1065,9 +1067,13 @@
   }
   function sentRepaint() { var el = document.getElementById('inwSent'); if (el) el.outerHTML = sentHtml(); }
   function whoList() {
-    var M = whoMine(), q = ('' + (WHO.q || '')).replace(/\s+/g, ''), o = [], i;
-    for (i = 0; i < M.length; i++) if (!q || whoNm(M[i]).replace(/\s+/g, '').indexOf(q) >= 0) o.push(M[i]);
+    var M = whoMine(), q = ('' + (WHO.q || '')).replace(/\s+/g, ''), o = [], i, tp = LONG.P ? replyOf(LONG.P).topic : '', RK = {};
+    for (i = 0; i < M.length; i++) if (!q || whoNm(M[i]).replace(/\s+/g, '').indexOf(q) >= 0) { o.push(M[i]); RK[M[i].id] = whoRank(M[i], tp); }
+    WHO.rk = RK;
     o.sort(function (a, b) {
+      var ra = RK[a.id], rb = RK[b.id];
+      if (ra.r !== rb.r) return ra.r - rb.r;          /* ⭐ 판 X893 — 이 갈래 안 보냈고 2주간 연락 없던 분 → 이 갈래 안 보낸 분 → 보낸 분 */
+      if (ra.last !== rb.last) return ra.last < rb.last ? -1 : 1;
       var x = (sentLast(a.id) || {}).at || '', y = (sentLast(b.id) || {}).at || '';
       if (x !== y) return x < y ? -1 : 1;          /* 오래 안 보낸 분부터 — 안 보낸 분이 맨 위 */
       x = whoNm(a); y = whoNm(b); return x < y ? -1 : (x > y ? 1 : 0);
@@ -1082,7 +1088,7 @@
     for (i = 0; i < L.length && i < 60; i++) {
       c = L[i]; t = sentLast(c.id);
       h += '<button class="it" onclick="inwWhoGo(\'' + E(c.id) + '\')"' + (WHO.busy ? ' disabled' : '') + '><span class="ic">👤</span><span class="tx"><b>' + E(whoNm(c)) + '</b>' +
-        '<small>' + (t ? E(kDay(t.at)) + '에 한 장 보냄 · ' + E(('' + t.note).replace(SENT_TAG + ' — ', '')) : '아직 보낸 한 장 없음') + '</small></span>' +
+        '<small>' + (WHO.rk && WHO.rk[c.id] && whoWhy(WHO.rk[c.id]) ? '<em>' + E(whoWhy(WHO.rk[c.id])) + '</em> · ' : '') + (t ? E(kDay(t.at)) + '에 한 장 보냄 · ' + E(('' + t.note).replace(SENT_TAG + ' — ', '')) : '아직 보낸 한 장 없음') + '</small></span>' +
         '<span class="go">' + (WHO.busy === c.id ? '적는 중…' : '적기') + '</span></button>';
     }
     if (L.length > 60) h += '<div class="em">' + (L.length - 60) + '분 더 있어요 — 이름으로 찾아 주세요.</div>';
@@ -1134,9 +1140,10 @@
     nm = whoNm(c); R = sentPatch(id, P); WHO.busy = id;
     var ls = document.getElementById('inwWhoLs'); if (ls) ls.innerHTML = whoRows();
     cmSave(id, R.patch, function () {
-      WHO.busy = ''; window.inwWhoClose(); sentRepaint();
+      WHO.busy = ''; window.inwWhoClose(); sentRepaint(); meRepaint();
       try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
-      toastS(nm + '님께 보낸 걸 적었어요 📌 ' + kDay(R.due) + ' 오늘 할 일에 「한 번 더」 가 ' + (R.moved ? '그 날로 옮겨졌어요' : '떠요'), 5000);
+      var c6 = false; try { c6 = typeof window.c6Act === 'function' ? window.c6Act('ta', 1, 'inw:' + id) : false; } catch (e3) { c6 = false; }   /* 🏆 판 X893 — 600클럽 TA 1P(같은 분 하루 한 번) */
+      toastS(nm + '님께 보낸 걸 적었어요 📌 ' + kDay(R.due) + ' 오늘 할 일에 「한 번 더」 가 ' + (R.moved ? '그 날로 옮겨졌어요' : '떠요') + (c6 === true ? ' · 🏆 600클럽 TA +1P' : ''), 5000);
     }, function () { WHO.busy = ''; var l2 = document.getElementById('inwWhoLs'); if (l2) l2.innerHTML = whoRows(); });
   };
 
@@ -1263,9 +1270,9 @@
     var today = kToday(), W = weekPicks(D, today, WEEK.off);
     if (!W.length) return '<div class="wem">이번 달 상품 목록이 비어 있어요 — 📦 상품 뉴스로 골라 주세요.</div>';
     return W.map(function (w) {
-      var mp = maxPick(w.p.numbers || []);
+      var mp = maxPick(w.p.numbers || []), bc = bestCat();
       return '<button type="button" class="wc" onclick="inwWeekGo(\'' + E(w.p.id) + '\')"><span class="wt">' + E(w.tag) + '</span>' +
-        '<b>' + E(w.p.ic) + ' ' + E(w.p.title) + '</b><small>' + E(w.why) + '</small>' +
+        (bc && bc === w.p.cat ? '<span class="wb">💬 내 한 장 중 답장 잘 와요</span>' : '') + '<b>' + E(w.p.ic) + ' ' + E(w.p.title) + '</b><small>' + E(w.why) + '</small>' +
         '<span class="wf">' + E(w.p.cat) + (mp ? ' · <em>' + E(mp.big) + '</em>' : '') + '<i>한 장 ›</i></span></button>';
     }).join('');
   }
@@ -1291,7 +1298,7 @@
 
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>';
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>' + meHtml();
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1309,6 +1316,23 @@
           '#inwPolBtn .wc .wt{font-size:12px;font-weight:900;color:#fff;background:#C2410C;border-radius:8px;padding:2px 8px}#inwPolBtn .wc b{font-size:15px;font-weight:900}' +
           '#inwPolBtn .wc small{font-size:13px;color:var(--t-ink-2,#4E5968)}#inwPolBtn .wc .wf{display:flex;width:100%;gap:6px;font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:2px}' +
           '#inwPolBtn .wc .wf em{font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}#inwPolBtn .wc .wf i{margin-left:auto;font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}' +
+          '#nwcTabs{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB);box-shadow:0 2px 10px rgba(0,0,0,.05)}' +
+          '#nwcTabs .tt{font-size:15px;font-weight:900;color:var(--t-ink,#191F28);margin-bottom:8px}#nwcTabs .tt small{display:block;font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968)}' +
+          '#nwcTabs .tb{display:flex;gap:6px;flex-wrap:wrap}#nwcTabs .tb button{flex:1 1 140px;min-height:44px;border:0;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;background:var(--t-bg-2,#F5F7F9);color:var(--t-ink,#191F28)}' +
+          '#nwcTabs .tb button.on{background:var(--t-point,#1A56DB);color:#fff}' +
+          '.nwc-me{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB);line-height:1.5}' +
+          '.nwc-me .mh{font-size:15px;font-weight:900;color:var(--t-ink,#191F28)}.nwc-me .mh small{display:block;font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968)}.nwc-me .mh small b{color:var(--t-ink,#191F28)}' +
+          '.nwc-me .mc{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.nwc-me .mc span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--t-bg-2,#F5F7F9);color:var(--t-ink-2,#4E5968)}.nwc-me .mc span.on{background:var(--t-point-l,#EBF3FF);color:var(--t-point-d,#123A96)}' +
+          '.nwc-me .mt{font-size:14px;color:var(--t-ink-2,#4E5968);margin-top:6px}.nwc-me .sr{font-size:14px;color:var(--t-ink,#191F28);background:var(--t-bg-3,#F7F9FA);border-radius:10px;padding:8px 10px;margin-top:6px}.nwc-me .sr b{color:var(--t-point-d,#123A96)}.nwc-me .sh{font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:6px}' +
+          '.nwc-me .rb{display:block;width:100%;margin-top:6px;min-height:44px;border:0;border-radius:10px;background:var(--t-point,#1A56DB);color:#fff;font-weight:900;font-size:14px;cursor:pointer}' +
+          '#inwPolBtn .wc .wb{font-size:12px;font-weight:900;color:var(--t-point-d,#123A96);background:var(--t-point-l,#EBF3FF);border-radius:8px;padding:2px 8px}' +
+          '.nwc-sm{font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968);margin-left:6px}.nwc-cp{font-size:14px;color:var(--t-ink,#191F28);background:var(--t-point-l,#EBF3FF);border-radius:10px;padding:8px 10px;margin:4px 0 8px}.nwc-cp b{color:var(--t-point-d,#123A96)}' +
+          '.nwc-ml{display:flex;flex-direction:column;gap:8px}.nwc-mi{border:1px solid var(--t-line,#E5E8EB);border-radius:12px;padding:10px 12px;background:var(--t-card,#fff)}' +
+          '.nwc-mi .t{font-size:15px;line-height:1.45;color:var(--t-ink,#191F28)}.nwc-mi .tg{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--t-point,#1A56DB);border-radius:8px;padding:1px 8px;margin-right:6px}' +
+          '.nwc-mi .w{font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:4px}.nwc-mi .f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--t-ink-2,#4E5968)}.nwc-mi .f span{flex:1;min-width:120px}' +
+          '.nwc-mi .f button,.nwc-mi .f a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:900;text-decoration:none;cursor:pointer;border:0}.nwc-mi .f button{background:var(--t-point,#1A56DB);color:#fff}.nwc-mi .f a{background:var(--t-bg-2,#F5F7F9);color:var(--t-ink,#191F28)}' +
+          '.nwc-mt{font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:8px}.nwc-go{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;background:var(--t-ink,#191F28);color:#fff;font-size:15px;font-weight:900;cursor:pointer}' +
+          '.fin-float .ff-hub{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#191F28;border:1px solid #E5E8EB;border-radius:999px;font-size:14px;font-weight:800;padding:8px 15px;cursor:pointer;min-height:44px}' +
           '.inw-pol-one{min-height:36px}';
         if (document.head && document.head.appendChild) document.head.appendChild(st);
       } catch (e) {}
@@ -1326,6 +1350,169 @@
     }
   })();
 
+  /* ══ 📰 뉴스·미끼 센터 · 💬 답장 왔어요 · 🏆 600클럽 TA · ⭐ 누구에게 (판 X893) ══
+     사장님 말씀 2026-12-14 「미끼레이더와 정책상품뉴스를 하나로 만들어서 통합적으로 관리할수 있도록 하고, 1번,2번 4번 순서대로 해줘」
+     ① 💬 답장 왔어요 — 📌 보낸 분 줄마다. 누르면 접촉 기록 「💬 답장 — 「주제」」 + 그 주제 「한 번 더」 줄이 「상담 약속 잡기」(오늘)로 바뀜.
+        최근 30일 갈래별 「보낸 n번 · 답장 m번」 · 이번 주 3개에 「💬 답장 잘 와요」 표시(내 기록 기준 · 팀이 같은 세 개는 그대로).
+     ② 🏆 보낸 고객을 적으면 600클럽 TA +1P (사장님 결정 「TA 1P로 저절로」) — home-v2 의 c6Act · 같은 고객 하루 한 번.
+     ④ ⭐ 누구에게 — 고르기 목록 맨 위: 이 갈래를 아직 안 보냈고 2주간 연락 없던 분 → 이 갈래 아직 안 보낸 분 → 보낸 분.
+     📰 한 화면 — 정책·상품 뉴스 맨 위 탭 셋 [📜 오늘 보낼 한 장] [📰 정책·상품 뉴스] [🎣 미끼 레이더] · 미끼 레이더가 모은 뉴스(mikki_news)에서 바로 📜 한 장.
+        미끼 레이더 전체 화면에는 「📰 뉴스·미끼 센터」 단추 — 오가는 길이 하나.
+     ★ 저장은 CRM 고객 기록(cmSave) 한 번 · 새 표 없음 · 미끼 뉴스는 이 기기에 미끼 레이더가 받아 둔 것을 읽기만. */
+  var RE_TAG = '💬 답장';
+  function topicOf(note) { var m = ('' + (note || '')).match(/「([^」]+)」/); return m ? m[1] : ''; }
+  function touchesOf(id) { var m = null; try { m = typeof cmMetaOf === 'function' ? cmMetaOf(id, null) : null; } catch (e) { m = null; } return (m && m.touch) || []; }
+  function repliedAt(id, t) {
+    var L = touchesOf(id), tp = topicOf(t && t.note), i, x;
+    for (i = 0; i < L.length; i++) { x = L[i]; if (x && ('' + (x.note || '')).indexOf(RE_TAG + ' — 「' + tp + '」') === 0 && (x.at || '') >= (t.at || '')) return x.at || ''; }
+    return '';
+  }
+  function replyNote(tp) { return (RE_TAG + ' — 「' + tp + '」 한 장에 답장').slice(0, 140); }
+  function replyWhat(tp) { return ('💬 「' + tp + '」 답장 — 상담 약속 잡기 (💬 대본 ①②)').slice(0, 120); }
+  function replyPatch(id, tp) {
+    var m = cmOf(id), T = (m.touch || []).slice(), at = kToday(), L = (cmNextAll(id) || []).slice(), hit = -1, i, k, patch, key = '📣 「' + tp + '」';
+    T.unshift({ at: at, how: '카톡', note: replyNote(tp) });
+    for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].what).indexOf(key) === 0) hit = i;
+    k = hit >= 0 && L[hit].k && L[hit].k !== 'old' ? L[hit].k : (typeof cmNextKey === 'function' ? cmNextKey() : 'nx' + Date.now());
+    if (hit >= 0) L[hit] = { k: k, what: replyWhat(tp), due: at, at: L[hit].at || at };
+    else L.push({ k: k, what: replyWhat(tp), due: at, at: at });
+    patch = cmNextPatch(id, L); patch.touch = T;
+    return patch;
+  }
+  var REP = { busy: '' };
+  window.inwReplyGo = function (id) {
+    var M, c = null, i, t, tp, nm;
+    if (REP.busy || !crmOk()) return;
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    M = whoMine(); for (i = 0; i < M.length; i++) if (M[i].id === id) c = M[i];
+    if (!c) { toastS('내 고객만 적을 수 있어요.'); return; }
+    t = sentLast(id); if (!t) { toastS('이분께 보낸 한 장 기록이 없어요.'); return; }
+    if (repliedAt(id, t)) { toastS('이미 답장을 적어 두셨어요.'); return; }
+    tp = topicOf(t.note) || '한 장'; nm = whoNm(c); REP.busy = id;
+    cmSave(id, replyPatch(id, tp), function () {
+      REP.busy = ''; sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      toastS(nm + '님 답장 적었어요 💬 오늘 할 일에 「상담 약속 잡기」 가 떠요', 5000);
+    }, function () { REP.busy = ''; });
+  };
+  /* 최근 30일 — 갈래(주제)별 보낸 수 · 답장 수 (내 고객 접촉 기록에서 셈) */
+  function sentStats() {
+    var o = { sent: 0, rep: 0, by: {}, best: '' }, M, from = kPlus(-30), i, j, L, x, nt, tp, b, bk;
+    if (!whoReady()) return o;
+    M = whoMine();
+    for (i = 0; i < M.length; i++) {
+      L = touchesOf(M[i].id);
+      for (j = 0; j < L.length; j++) {
+        x = L[j]; if (!x || (x.at || '') < from) continue; nt = '' + (x.note || ''); tp = topicOf(nt); if (!tp) continue;
+        if (nt.indexOf(SENT_TAG) === 0) { o.sent++; (o.by[tp] = o.by[tp] || { s: 0, r: 0 }).s++; }
+        else if (nt.indexOf(RE_TAG + ' — ') === 0) { o.rep++; (o.by[tp] = o.by[tp] || { s: 0, r: 0 }).r++; }
+      }
+    }
+    for (bk in o.by) if (o.by.hasOwnProperty(bk)) { b = o.by[bk]; if (b.r > 0 && (!o.best || b.r > o.by[o.best].r || (b.r === o.by[o.best].r && b.s < o.by[o.best].s))) o.best = bk; }
+    return o;
+  }
+  function meHtml() {
+    if (!crmOk()) return '';
+    if (!whoReady()) return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장</div><div class="mt">고객 기록을 불러오는 중이에요…</div></div>';
+    var S = sentStats(), ks = Object.keys(S.by).sort(function (a, b) { return (S.by[b].r - S.by[a].r) || (S.by[b].s - S.by[a].s); }).slice(0, 4);
+    return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장 <small>최근 30일 · 보낸 <b>' + S.sent + '</b>번 · 답장 <b>' + S.rep + '</b>번</small></div>' +
+      (ks.length ? '<div class="mc">' + ks.map(function (k) { return '<span' + (k === S.best ? ' class="on"' : '') + '>' + (k === S.best ? '💬 ' : '') + E(k) + ' ' + S.by[k].s + '번 중 답장 ' + S.by[k].r + '</span>'; }).join('') + '</div>' : '') +
+      (sentRows() || '<div class="mt">아직 보낸 한 장이 없어요 — 위에서 한 장을 만들어 보내고 「👤 보낸 고객 적기」 를 눌러 주세요.</div>') + '</div>';
+  }
+  function meRepaint() { var el = document.getElementById('nwcMe'); if (el) el.outerHTML = meHtml(); }
+  var ME_T = { n: 0, tm: 0 };
+  function meKick() {
+    clearTimeout(ME_T.tm); ME_T.n = 0;
+    try { whoKick(); } catch (e) {}
+    (function wait() {
+      if (!document.getElementById('nwcMe')) return;
+      if (whoReady()) { meRepaint(); try { var l = document.getElementById('inwWeekL'); if (l && WEEK.D) l.innerHTML = weekRows(WEEK.D); } catch (e2) {} return; }
+      if (++ME_T.n > 20) return;
+      ME_T.tm = setTimeout(wait, 1000);
+    })();
+  }
+  function bestCat() { try { return whoReady() ? sentStats().best : ''; } catch (e) { return ''; } }
+
+  /* ⭐ 누구에게 — 이 한 장(주제)을 아직 안 보냈고 2주간 연락 없던 분이 맨 위 */
+  function whoRank(c, tp) {
+    var L = touchesOf(c.id), last = '', same = false, i, x;
+    for (i = 0; i < L.length; i++) { x = L[i]; if (!x) continue; if ((x.at || '') > last) last = x.at || ''; if (('' + (x.note || '')).indexOf(SENT_TAG + ' — 「' + tp + '」') === 0) same = true; }
+    return { r: same ? 2 : (!last || last < kPlus(-14) ? 0 : 1), last: last, same: same };
+  }
+  function whoWhy(R) { return R.r === 0 ? '⭐ 추천 · ' + (R.last ? '2주간 연락 없음' : '연락 기록 없음') : R.r === 1 ? '이 갈래 아직 안 보냄' : ''; }
+
+  /* 📰 한 화면 — 탭 셋 + 🎣 미끼 레이더 칸 */
+  var NWC = { tab: 'send' };
+  function mkNews() {
+    var L = []; try { L = JSON.parse(localStorage.getItem('mikki_news') || '[]') || []; } catch (e) { L = []; }
+    return L.filter(function (x) { return x && x.title && (x.tags || []).indexOf('주의') < 0; })
+      .sort(function (a, b) { return (+b.score || 0) - (+a.score || 0); }).slice(0, 5);
+  }
+  function mkConcept() {
+    var o = null; try { o = JSON.parse(localStorage.getItem('mikki_concept') || 'null'); } catch (e) { o = null; }
+    if (!o) return ''; return polStrip(o['컨셉'] || o.concept || o.title || '');
+  }
+  function mkAt() { var v = ''; try { v = JSON.parse(localStorage.getItem('mikki_newsAt') || '""') || ''; } catch (e) { v = ''; } return polStrip(v); }
+  function nwcTabsHtml() {
+    var T = [['send', '📜 오늘 보낼 한 장'], ['news', '📰 정책·상품 뉴스'], ['mikki', '🎣 미끼 레이더']];
+    return '<div id="nwcTabs"><div class="tt">📰 뉴스·미끼 센터 <small>보낼 한 장 · 정책·상품 뉴스 · 미끼 레이더를 한 화면에서</small></div><div class="tb">' +
+      T.map(function (t) { return '<button type="button" class="' + (NWC.tab === t[0] ? 'on' : '') + '" onclick="nwcGo(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  function mikkiHtml() {
+    var L = mkNews(), cp = mkConcept(), at = mkAt();
+    return '<div class="rpt-sec" id="nwcMikki"><div class="hd"><span class="n">🎣</span>미끼 레이더 <span class="nwc-sm">미끼 뉴스 · 신상품 레이더 · 접촉 엔진 · 미끼 설계기</span></div>' +
+      (cp ? '<div class="nwc-cp">🎭 이달의 컨셉 <b>' + E(cp) + '</b></div>' : '') +
+      (L.length ? '<div class="nwc-ml">' + L.map(function (x, i) {
+        var tg = (x.tags || [])[0] || '보험', why = (x.why || [])[0] || '';
+        return '<div class="nwc-mi"><div class="t"><span class="tg">' + E(tg) + '</span><b>' + E(polStrip(x.title)) + '</b></div>' +
+          (why ? '<div class="w">💡 연락 명분 — ' + E(why) + '</div>' : '') +
+          '<div class="f"><span>' + E(polStrip(x.source || '')) + (x.date ? ' · ' + E(polStrip(('' + x.date).slice(0, 16))) : '') + '</span>' +
+          '<button type="button" onclick="inwMikkiOne(' + i + ')">📜 한 장</button>' +
+          (x.link && /^https?:\/\//.test(x.link) ? '<a href="' + E(x.link) + '" target="_blank" rel="noopener">원문 ↗</a>' : '') + '</div></div>';
+      }).join('') + '</div><div class="nwc-mt">미끼 레이더가 이 기기에 받아 둔 뉴스 중 점수 높은 다섯 개' + (at ? ' · 받은 때 ' + E(at) : '') + ' · ⚠ 부정 이슈는 뺐어요</div>'
+        : '<div class="nwc-mt">아직 미끼 레이더가 받아 둔 뉴스가 없어요 — 아래 「🎣 미끼 레이더 열기」 → 뉴스 받기를 누르면 여기에도 떠요.</div>') +
+      '<button type="button" class="nwc-go" onclick="go(\'mikki\')">🎣 미끼 레이더 열기 — 신상품 레이더 · 접촉 엔진 · 미끼 설계기 ›</button></div>';
+  }
+  function polFromMikki(i) {
+    var it = mkNews()[i | 0]; if (!it || !it.title) return null;
+    var t = polStrip(it.title), pts = [{ k: '', d: t }];
+    return { pol: 1, kicker: polStrip((it.tags || [])[0] || '보험 소식'), ic: '📰', hook: polHook(t), pts: pts, cta: '', src: polStrip(it.source || ''), over: polOver(t, pts), tag: '', when: polStrip(('' + (it.date || '')).slice(0, 16)) };
+  }
+  window.inwMikkiOne = function (i) {
+    var D = polFromMikki(i); if (!D) { toastS('그 뉴스를 찾지 못했어요.'); return; }
+    openP({ id: 'pol:m:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
+  };
+  window.nwcGo = function (k) {
+    NWC.tab = k;
+    var id = k === 'news' ? 'nwcNews' : k === 'mikki' ? 'nwcMikki' : 'cnHost', el = document.getElementById(id), bar = document.getElementById('nwcTabs');
+    if (bar) { var bs = bar.querySelectorAll('.tb button'), j; for (j = 0; j < bs.length; j++) bs[j].className = j === ['send', 'news', 'mikki'].indexOf(k) ? 'on' : ''; }
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+  };
+  var LIVE_MK = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스';
+  function hubWrap(h) {
+    if (h.indexOf('<div id="cnHost"') < 0) return h;
+    h = h.replace('<div id="cnHost"', nwcTabsHtml() + '<div id="cnHost"');
+    if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, mikkiHtml() + '<div id="nwcNews"></div>' + LIVE_MK);
+    return h;
+  }
+  function hubFloat() {
+    try {
+      var f = document.querySelector && document.querySelector('#mikkiScreen .fin-float');
+      if (!f || document.getElementById('nwcFloat')) return;
+      var b = document.createElement('button'); b.id = 'nwcFloat'; b.className = 'ff-hub'; b.type = 'button';
+      b.textContent = '📰 뉴스·미끼 센터'; b.onclick = function () { NWC.tab = 'mikki'; go('biz_news'); };
+      var bk = f.querySelector('.ff-back'); if (bk && bk.nextSibling) f.insertBefore(b, bk.nextSibling); else f.appendChild(b);
+    } catch (e) {}
+  }
+  (function () {
+    if (typeof window.renderBizNews === 'function') {
+      var _rb = window.renderBizNews;
+      window.renderBizNews = function () { var h = _rb.apply(this, arguments); try { setTimeout(meKick, 0); return hubWrap(h); } catch (e) { return h; } };
+    }
+    hubFloat();
+    try { if (document.addEventListener) document.addEventListener('DOMContentLoaded', hubFloat); } catch (e) {}
+  })();
+
   /* 점검용 */
-  window._inw = { WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
