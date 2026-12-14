@@ -3247,7 +3247,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261214c"></script>
+<script src="apex-claim-send.js?v=20261214f"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23354,8 +23354,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-14 23:09';
-var APP_BUILD_NOTE='🧭 <b>제안서 넣기 도우미</b>(판 X904 · 사장님 말씀 2026-12-14 「사용하면서 어려울것들을 생각해봐 … 헤메지 않도록 도우미를 만들어줘」) — 표 맨 위 「🧭 지금 할 일」 한 줄 + 걸음 띠 · 누를 칸이 반짝 · 처음 한 번 4걸음 따라하기(❓ 로 다시) · 보험료는 제안서에 찍힌 그대로 <b>원</b>(61,200 → 6만 1,200원 · 예전엔 만원 칸이라 만 배로 들어갔습니다) · 담보 금액 되읽기 · 넣은 뒤 화면 안 카드에서 ① 넣은 것 ② 유지·해지 ③ 전·후 로 · 표를 연 채 떠나면 한 번 묻기 · 같이 나가는 판: 📠 <b>팩스 도착 확인</b>(판 X903 · 사장님 말씀 2026-12-14 「그 다음것 해」) — 보험사로 보내기의 보낸 기록에서 앱으로 바로 보낸 팩스마다 「📠 도착 확인」 · 누를 때 한 번 솔라피에 묻고 <b>솔라피가 돌려준 말 그대로</b> 적습니다(코드 뜻을 지어 풀지 않음) · 보낼 때 접수 번호가 비어 돌아올 수 있던 빈틈(판 X901)도 고쳤습니다 · 팩스 키가 들어가기 전에는 여전히 「아직 안 켜졌습니다」 입니다. 앞 판 X901(청구 팩스 바로 보내기) 위에 얹었습니다. 같이 실려 나가는 판: X896(상담 준비 한 장 · 다른 각도 한 장 · 미끼 레이더 한 곳) · X902(변액 과정 — 걸음마다 「이렇게 말해요」).';
+var APP_BUILD='2026-12-14 23:45';
+var APP_BUILD_NOTE='🧭 <b>제안서 넣기 도우미</b>(판 X904 · 사장님 말씀 2026-12-14 「사용하면서 어려울것들을 생각해봐 … 헤메지 않도록 도우미를 만들어줘」) — 표 맨 위 「🧭 지금 할 일」 한 줄 + 걸음 띠 · 누를 칸이 반짝 · 처음 한 번 4걸음 따라하기(❓ 로 다시) · 보험료는 제안서에 찍힌 그대로 <b>원</b>(61,200 → 6만 1,200원 · 예전엔 만원 칸이라 만 배로 들어갔습니다) · 담보 금액 되읽기 · 넣은 뒤 화면 안 카드에서 ① 넣은 것 ② 유지·해지 ③ 전·후 로 · 표를 연 채 떠나면 한 번 묻기 · 같이 나가는 판: 📮 <b>청구 챙김 알림</b>(판 X910 · 사장님 말씀 2026-12-14 「응 그거부터해」) — 보험사로 보낸 지 7일이 지났는데 결과를 확인 안 한 청구를 오늘 화면 「🛰 자비스가 챙기는 중」 에 「📮 확인할 청구 N건」 으로 · 줄마다 🧾 청구 기록 열기 · ✓ 결과 확인함 · ⏭ 3일 뒤 다시 · 7일은 이 앱이 정한 알림 날짜(보험사 처리 기한 아님) · 서버 호출 없음. 앞 판 X908(보완 서류 바로 보내기) 위에 얹었습니다.';
 
 
 
@@ -85315,6 +85315,14 @@ function clmOpen(id){
   },0);
 }
 function clmClose(){ CLMW.open=false; CLMW.id=''; clmPaint(); }
+/* 📮 판 X908 — 보완 서류 보내기. 표지 「청구 내용」 에는 <b>치료받은 날만</b> 적습니다 —
+   진단명은 표지(보험사로 나가는 종이)에 저절로 옮기지 않습니다. 더 적으실 것은 보내기 화면에서 고치십니다 (3번). */
+function clmSupp(id){
+  var L=clmOf(OSC.current&&OSC.current.id)||[],i,p=null;
+  for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id)){ p=L[i]; break; }
+  if(typeof clsOpenFor!=='function')return;
+  clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));
+}
 function clmPaint(){ var e=document.getElementById('clmHost'); if(e)e.innerHTML=clmHtml(OSC.current); }
 function clmHtml(c){
   if(!c)return '';
@@ -85333,6 +85341,8 @@ function clmHtml(c){
   h+='<div class="t-sub">진단 · 치료 · 상태 · 지급액을 적어 둡니다 — '+
      '<b>담당자인 사장님과 관리자만</b> 봅니다(팀장도 안 봅니다). '+
      (셀수?('적어 둔 청구 <b>'+L.length+'건</b>.'):'아직 <b>못 읽었습니다</b>.')+'</div>';
+  /* 📮 판 X907 — 이 분께 보낸 것(보험사로 보내기의 기록 · 기기 안)을 청구 기록 바로 위에 (apex-claim-send.js 가 그립니다) */
+  try{ if(typeof clsSentHtml==='function')h+=clsSentHtml(c.id); }catch(eS){}
   /* ── 서버 규칙이 안 섰으면 적지 않습니다 ── */
   if(rdy!=='ok'){
     h+='<div class="t-note">🔒 '+(rdy===''
@@ -85362,6 +85372,9 @@ function clmHtml(c){
           :(' · '+Math.round(Number(r.payout_amount)).toLocaleString('ko-KR')+'원'))+'</span></div>'+
         '<div class="r">'+((잠김||rdy!=='ok')?'':
           ('<button type="button" class="t-chip" onclick="clmOpen(\''+osEsc(r.id)+'\')">✏️ 고치기</button>'))+
+          /* 📮 판 X908 — 「보완 필요」 줄에서 바로 보완 서류를 보냅니다 (보내기 화면이 그 분 · 그 줄로 열림) */
+          ((r.status==='supplement'&&typeof clsOpenFor==='function')?
+            ('<button type="button" class="t-chip" onclick="clmSupp(\''+osEsc(r.id)+'\')">📮 보완 서류 보내기</button>'):'')+
         '</div></div>';
     }
   }
