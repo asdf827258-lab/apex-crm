@@ -688,7 +688,7 @@
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
-      staleHtml(P) +
+      npHtml(P) +   /* 📰 판 X927 — 오래됨 알림 + 새 뉴스 모아줘 */
       sentHtml() +
       replyHtml(P) +
       (P._pol ? '' : '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button><button class="g" onclick="inwProdPick()">📦 다른 상품 고르기</button></div>') +
@@ -1753,7 +1753,10 @@
     if (document.getElementById('inwFlowCss')) return;
     var st = document.createElement('style'); st.id = 'inwFlowCss';
     st.textContent = '.inw-sh .wide small,.inw-sh .rs small{display:block;font-size:13px;font-weight:600;margin-top:2px}.inw-sh .rs{display:flex;flex-direction:column;gap:8px;margin-top:6px}.inw-sh .rs button{min-height:56px;text-align:left}' +
-      '#inwLong .old{margin:10px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px;font-size:14px;color:#8A4B00;line-height:1.5}#inwLong .old button{margin-top:8px;width:100%}';
+      '#inwLong .old{margin:10px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px;font-size:14px;color:#8A4B00;line-height:1.5}#inwLong .old button{margin-top:8px;width:100%}' +
+      '#inwLong .np{margin:10px 0 0;border:1px solid #E5E8EB;border-radius:14px;background:#F7F9FA;padding:10px 12px;font-size:14px;color:#333D4B;line-height:1.5}#inwLong .np.old{border:1.5px solid #FFD8A8;background:#FFF9F0;color:#8A4B00}' +
+      '#inwLong .np>button{margin-top:8px;width:100%}#inwLong .np .ne{margin-top:6px;color:#4E5968}#inwLong .np .ni{background:#fff;border:1px solid #EEF0F3;border-radius:10px;padding:8px 10px;margin-top:6px;color:#191F28}' +
+      '#inwLong .np .ni small{display:block;color:#4E5968;font-size:13px}#inwLong .np .ni button{margin-top:6px;width:100%;background:#1A56DB;color:#fff}';
     document.head.appendChild(st);
   }
   function nxFind(id, pre) {
@@ -1912,19 +1915,52 @@
   function newsOld(n) { return !!(n && n.at && n.at < kPlus(-365).slice(0, 7)); }
   function atLabel(a) { var m = /^(\d{4})(?:-(\d\d))?$/.exec(a || ''); return m ? m[1] + '년' + (m[2] ? ' ' + (+m[2]) + '월' : '') : (a || ''); }
   function staleList() { var o = [], k; for (k in NEWS_LB) if (NEWS_LB.hasOwnProperty(k) && newsOld(NEWS[k])) o.push({ k: k, lb: NEWS_LB[k], at: NEWS[k].at }); return o; }
-  function staleHtml(P) {
-    if (!P || P._pol || P.mkNews) return '';
-    var n = NEWS[hookOf(P).k]; if (!newsOld(n)) return '';
-    flowCss();
-    return '<div class="old">⚠ 이 한 장의 📰 실제 뉴스는 <b>' + E(atLabel(n.at)) + '</b> 자료예요 — 1년이 넘었어요. 더 새 기사로 바꾸려면 🎣 모은 소식에서 「🧩 맞는 상품」 을 눌러 보세요.' +
-      '<button class="g" onclick="inwStaleGo()">🎣 새 소식 보러 가기</button></div>';
-  }
   function staleMk() {
     var L = staleList(); if (!L.length) return '';
-    return '<div class="nwc-mt">⚠ 한 장 뉴스 표 중 1년 넘은 자료 — ' + L.map(function (x) { return E(x.lb) + '(' + E(atLabel(x.at)) + ')'; }).join(' · ') + ' · 그 갈래 한 장은 위 소식의 「🧩 맞는 상품」 으로 새 기사를 넣어 보세요.</div>';
+    return '<div class="nwc-mt">⚠ 한 장 뉴스 표 중 1년 넘은 자료 — ' + L.map(function (x) { return E(x.lb) + '(' + E(atLabel(x.at)) + ')'; }).join(' · ') + ' · 그 갈래 한 장을 열면 「📰 새 뉴스 모아줘」 로 요즘 기사를 받아 넣을 수 있어요(위 소식의 「🧩 맞는 상품」 도 돼요).</div>';
   }
   window.inwStaleGo = function () { window.inwLongClose(); NWC.tab = 'mikki'; go('biz_news'); };
 
+  /* 📰 새 뉴스 모아줘 (판 X927) — 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」
+     한 장 창에서 그 갈래 뉴스를 받아 와(CRM 의 nlPullCat → /api/market · config/sources.json 「한장_」 칸 = 구글 뉴스 검색)
+     「이 기사로」 를 누르면 📰 실제 뉴스 자리에 들어감(기사 제목 그대로 · 출처·날짜 · 덧붙인 말에 숫자 없음). ↩ 원래 뉴스로 되돌리기.
+     ★ 이 파일은 서버를 안 부름(부르는 건 index.html 의 nlPullCat) · 고른 기사는 이 한 장에만(저장 안 함). */
+  var NP = { busy: false, list: null, err: '', k: '' };
+  var NEWS_FEED = { cancer: '한장_암', care: '한장_간병', brainheart: '한장_뇌심장', annuity: '한장_연금', life: '한장_종신', driver: '한장_운전자' };
+  NEWS_FEED.health = NEWS_FEED.simple = NEWS_FEED.kids = NEWS_FEED.etc = NEWS_FEED.cancer; NEWS_FEED.dollar = NEWS_FEED.annuity;
+  function npHtml(P) {
+    if (!P || P._pol) return '';
+    var n = NEWS[hookOf(P).k], old = !P.mkNews && newsOld(n), key = P.id || P.title, h;
+    if (NP.k !== key) { NP.list = null; NP.err = ''; NP.k = key; }
+    flowCss();
+    h = '<div class="np' + (old ? ' old' : '') + '"><div class="nt">' + (old ? '⚠ 이 한 장의 📰 실제 뉴스는 <b>' + E(atLabel(n.at)) + '</b> 자료예요 — 1년이 넘었어요.' :
+      P.mkNews ? '📰 실제 뉴스 — 고르신 기사가 들어가 있어요.' : '📰 실제 뉴스를 요즘 기사로 바꿀 수 있어요.') + '</div>' +
+      '<button class="g" onclick="inwNewsPull()"' + (NP.busy ? ' disabled' : '') + '>' + (NP.busy ? '뉴스 모으는 중…' : '📰 새 뉴스 모아줘') + '</button>';
+    if (NP.err) h += '<div class="ne">' + E(NP.err) + '</div>';
+    if (NP.list) h += NP.list.length ? NP.list.map(function (x, i) {
+      return '<div class="ni"><b>' + E(x.t) + '</b><small>' + E([x.s, x.d].filter(function (v) { return !!v; }).join(' · ')) + '</small><button onclick="inwNewsUse(' + i + ')">이 기사로</button></div>';
+    }).join('') : '<div class="ne">이 갈래 새 기사를 못 찾았어요 — 잠시 뒤 다시 눌러 주세요.</div>';
+    if (P.mkNews) h += '<button class="g" onclick="inwNewsBack()">↩ 원래 뉴스로</button>';
+    return h + '</div>';
+  }
+  function npRepaint() { var el = document.querySelector ? document.querySelector('#inwLong .np') : null; if (el) el.outerHTML = npHtml(LONG.P); }
+  window.inwNewsPull = function () {
+    var P = LONG.P; if (!P || NP.busy) return;
+    if (typeof nlPullCat !== 'function') { NP.err = '뉴스 모으기를 못 찾았어요 — 새로고침해 주세요.'; npRepaint(); return; }
+    NP.busy = true; NP.err = ''; NP.k = P.id || P.title; npRepaint();
+    nlPullCat(NEWS_FEED[hookOf(P).k] || '한장_암', function (L, err) {
+      NP.busy = false; NP.err = err || '';
+      NP.list = err ? null : (L || []).filter(function (x) { return x && x.t; }).slice(0, 6);
+      npRepaint();
+    });
+  };
+  window.inwNewsUse = function (i) {
+    var x = NP.list && NP.list[i | 0]; if (!x || !LONG.P) return;
+    LONG.P.mkNews = mkNewsOf({ title: x.t, source: x.s, date: x.d }); NP.list = null; longShow();
+    toastS('📰 그 기사로 바꿨어요 — 한 장을 다시 그렸어요', 3000);
+  };
+  window.inwNewsBack = function () { if (!LONG.P) return; delete LONG.P.mkNews; NP.list = null; longShow(); };
+
   /* 점검용 */
-  window._inw = { FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleHtml: staleHtml, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();

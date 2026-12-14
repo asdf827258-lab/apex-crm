@@ -23354,8 +23354,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 00:15';
-var APP_BUILD_NOTE='🤝 <b>상담 결과 한 줄 · 📈 깔때기 · 🧩 소식→맞는 상품 · 📰 뉴스 오래됨</b>(판 X906 · 사장님 말씀 2026-12-14 「순서대로 다 해줘」) — 약속 날 「🤝 상담 어땠어요?」(✅ 계약 → 🎁 소개 대본 · ⏸ 7일 뒤 다시 · ✋ 90일 뒤 안부 · 600클럽 초회상담·계약체결) · 📌 보낸·답장·약속·계약 네 칸 · 🎣 소식마다 🧩 맞는 상품 한 장 · 1년 넘은 뉴스 표 알림.';
+var APP_BUILD='2026-12-15 00:40';
+var APP_BUILD_NOTE='📰 <b>새 뉴스 모아줘</b>(판 X927 · 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」) — 고객에게 보낼 한 장 창에 「📰 새 뉴스 모아줘」: 그 갈래(암·간병·뇌심장·연금·종신·운전자) 요즘 기사를 받아 와 「이 기사로」 누르면 📰 실제 뉴스 자리에 들어감(제목 그대로 · 출처·날짜) · ↩ 원래 뉴스로 · 1년 넘은 표면 ⚠ 같이.';
 
 
 
@@ -92415,6 +92415,28 @@ function nlPull(done){
     .then(function(){NLIVE.busy=false;nlPaint();
       if(typeof done==='function'){try{done();}catch(e){}}});
 }
+/* 📰 판 X927 — 한 갈래만 받아 오기(고객에게 보낼 한 장 「📰 새 뉴스 모아줘」) · 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」
+   오늘 소식 칸(NLIVE)은 안 건드림 · 칸은 config/sources.json 의 「한장_」 · 날짜는 한국 날짜(YYYY-MM-DD)로 · 새것부터 */
+function nlPullCat(cat,done){
+  var h={'Accept':'application/json'};
+  try{var t=(typeof getAppToken==='function')?getAppToken():'';if(t)h['X-App-Token']=t;}catch(e){}
+  fetch('/api/market?kind=news&cat='+encodeURIComponent(cat),{headers:h})
+    .then(function(r){if(!r.ok)throw new Error('서버가 '+r.status+' 로 답했습니다.');return r.text();})
+    .then(function(x){
+      var j;try{j=JSON.parse(x);}catch(e){throw new Error('서버 창구(/api/market)가 아직 없습니다 — 배포를 확인해 주세요.');}
+      if(j&&j.ok===false)throw new Error(j.message||'서버가 자료를 주지 못했습니다.');
+      var raw=(j&&j.news)||[],L=[],seen={},i,it,ti,d,dt;
+      for(i=0;i<raw.length;i++){
+        it=raw[i];ti=(''+(it.title||'')).replace(/<[^>]+>/g,'').replace(/^\s+|\s+$/g,'');
+        if(!ti||seen[ti.slice(0,28)])continue;seen[ti.slice(0,28)]=1;
+        d='';try{dt=new Date(it.date||'');if(!isNaN(dt.getTime()))d=new Date(dt.getTime()+9*3600000).toISOString().slice(0,10);}catch(e){}
+        L.push({t:ti.slice(0,120),u:/^https?:\/\//.test(''+(it.link||''))?''+it.link:'',s:(''+(it.source||'')).slice(0,40),d:d});
+      }
+      L.sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0);});
+      done(L,'');
+    })
+    ['catch'](function(e){done(null,(e&&e.message)||'가져오지 못했습니다.');});
+}
 /* ══ 오늘 소식을 <b>저절로</b> 받아 온다 — 하루 한 번 ═══════════════
    사장님 말씀 (2026-09-21) — 「오늘 뉴스 받아오는 것도 자동으로 안 되나」.
 
@@ -95532,6 +95554,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261214x906"></script>
+<script src="apex-insight-news.js?v=20261215x927"></script>
 </body>
 </html>
