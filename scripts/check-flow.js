@@ -171,7 +171,7 @@ const B = 'http://127.0.0.1:' + PORT;
   console.log('\n[9] 발표자료가 아픈 곳에 맞는 트랙으로 열리는가');
   /* apexPresent 는 탭 이름이 아니라 트랙 글자를 받는다. 종합 재무설계 탭에서
      apexTrack() 을 쓰면 늘 연금으로만 열린다 — 그래서 여기서 확인한다. */
-  for (const [pain, track] of [['pension', 'w'], ['invest', 't'], ['edufund', 'e'], ['inherit', 'w']]) {
+  for (const [pain, track] of [['pension', 'w'], ['invest', 't'], ['edufund', 'e'], ['inherit', 'h']]  /* 판 X890 — 상속 덱이 생겨 상속·증여는 h */) {
     const url = await fin.evaluate(pn => new Promise(res => {
       window.postMessage({ type: 'apexFinFlow', at: 4, pain: pn }, location.origin);
       setTimeout(() => {

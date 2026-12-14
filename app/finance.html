@@ -10366,7 +10366,7 @@ function renderEduFund(){
    ═══════════════════════════════════════════════════════════ */
 /* finFrame 은 srcdoc 이라 상대경로는 부모(app/index.html) 기준으로 풀린다 */
 var APEX_DECK_URL = '상담자료/통합상담_APEX.html';
-var APEX_TRACK_OF = { invest:'t', edufund:'e', pension:'w', realestate:'c' };
+var APEX_TRACK_OF = { invest:'t', edufund:'e', pension:'w', realestate:'c', inherit:'h' };
                                                 /* 나머지는 전부 ₩연금 트랙 */
 /* ★★ 트랙 이름·언제 쓰나는 <b>../apex-track.js 한 곳</b>에서 옵니다 (판 X333).
    사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로 다
@@ -10434,6 +10434,15 @@ function apexDeckUrl(track){
      잡고 싶을 때가 있고, 그때 계산 탭을 건드리면 뒤 숫자가 전부 흔들린다. */
   q.set('inf', String(apexInf()));
   q.set('track', track || apexTrack());
+  /* 🏛 상속 덱(판 X890)은 세금을 셈하지 않습니다 — 셈은 finInherit <b>한 곳</b>이고(5번), 그 수를 만원으로 실어 보냅니다.
+     총 상속재산이 비면 아무것도 안 보냅니다 — 덱이 「아무 숫자도 만들지 않습니다」 라고 말합니다(1번). */
+  if((track || apexTrack())==='h' && typeof finInherit==='function'){
+    try{ var I=finInherit();
+      if(I.total>0){ q.set('ih_total',String(Math.round(I.total))); q.set('ih_ded',String(Math.round(I.totalDeduct)));
+        q.set('ih_taxable',String(Math.round(I.taxable))); q.set('ih_tax',String(Math.round(I.inheritTax)));
+        if(has('inh_life')) q.set('ih_life',String(Math.round(I.lifeAmt))); }
+    }catch(e){}
+  }
   q.set('cid', 'fin-' + Date.now());
   return APEX_DECK_URL + '?' + q.toString();
 }

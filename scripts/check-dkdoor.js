@@ -4,10 +4,10 @@
    들어갈수 있도록 하자」</b>.
 
    이 자가 지키는 것 (눈에 보이는 결과로 잽니다 — 8번)
-     [1] 덱이 있는 화면(연금 · 투자 컨설팅 · 투자 포트폴리오 · 부동산·대출 · 교육자금)에서
+     [1] 덱이 있는 화면(연금 · 투자 컨설팅 · 투자 포트폴리오 · 부동산·대출 · 교육자금 · 상속·증여 — 판 X890)에서
          화면 맨 위에 그 화면의 덱 문이 <b>보이고</b>, 그 트랙 이름이 적힌다
      [2] 그 문을 누르면 <b>그 트랙</b> 덱이 발표 모드로 열린다 (track=… · present=1)
-     [3] 덱이 없는 화면(대시보드 · 보험 · 상속 …)에는 문이 <b>안 선다</b> — 없는 덱을
+     [3] 덱이 없는 화면(대시보드 · 보험 · 현금흐름 …)에는 문이 <b>안 선다</b> — 없는 덱을
          지어 세우지 않는다 (1번). apexTrack() 은 모르는 화면도 연금으로 돌려주므로 그것을 쓰면 여기서 운다
      [4] 그림을 새로 그려도(연금·교육자금은 innerHTML 을 통째로 갑니다) 문이 안 지워진다
      [5] 메뉴 칸 수는 그대로다 — 메뉴 층을 더 만들지 않았다 (사장님은 이중 메뉴를 싫어하십니다)
@@ -34,8 +34,8 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
 
 /* 누르는 메뉴 칸 — onclick 글로 찾습니다. 걸개는 여기 한 곳 (8번) */
 const WITH = [['연금', "switchTab('pension'"], ['투자 컨설팅', 'goConsult('], ['투자 포트폴리오', "switchTab('invest'"],
-              ['부동산·대출', "switchTab('realestate'"], ['교육자금', "switchTab('edufund'"]];
-const WITHOUT = [['종합 대시보드', "switchTab('dashboard'"], ['보험', "switchTab('insurance'"], ['상속·증여', "switchTab('inherit'"],
+              ['부동산·대출', "switchTab('realestate'"], ['교육자금', "switchTab('edufund'"], ['상속·증여', "switchTab('inherit'"]];
+const WITHOUT = [['종합 대시보드', "switchTab('dashboard'"], ['보험', "switchTab('insurance'"],
                  ['현금흐름', "switchTab('cashflow'"], ['상담 가이드', "switchTab('guide'"]];
 
 (async () => {
