@@ -45,7 +45,11 @@ function run(session, reply) {
 
   /* 1. 카드 자리 */
   const a = run(null, {});
-  is(a.ctx.CUSTOM.length === 2 && a.ctx.CUSTOM.some(c => c.tab === 'ref_underwrite') && a.ctx.CUSTOM.some(c => c.tab === 'med_disclosure'), '카드가 ref_underwrite · med_disclosure(🩺 고지체크) 탭에 선다');
+  /* 판 X906 — 메인 메뉴 🩺 고지체크(med_disclosure) 에서는 카드가 둘 서던 것을 한 장으로 합쳐, 이 단추(gojiOpen)가
+     apex-alril-claim.js 의 고지체크 카드 <b>안</b>에 섭니다. 어느 파일이 세우나가 아니라 「그 화면에서 누를 수 있나」 를 잽니다 */
+  const ALC = fs.readFileSync(__dirname + '/../app/apex-alril-claim.js', 'utf8');
+  const onMain = /GOJI_AUTH\s*=\s*'[^']*onclick="gojiOpen\(\)"/.test(ALC) && /id === 'med_disclosure' \? GOJI_AUTH/.test(ALC) && /id="gjo_msg"/.test(ALC);
+  is(a.ctx.CUSTOM.some(c => c.tab === 'ref_underwrite') && (a.ctx.CUSTOM.some(c => c.tab === 'med_disclosure') || onMain), '카드가 ref_underwrite · med_disclosure(🩺 고지체크) 탭에 선다');
   is(/gojiOpen\(\)/.test(a.ctx.CUSTOM[0].render()), '카드 단추가 gojiOpen 을 부른다');
 
   /* 2·3·4. 정상 — 표로만 연다 */

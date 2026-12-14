@@ -489,6 +489,14 @@ window.APEX_SB = window.APEX_SB || {
 .uw-path .uw-good{font-size:var(--t6);color:var(--t-pos-d);font-weight:600;line-height:1.5;}
 .uw-path .uw-care{font-size:var(--t6);color:var(--t-warn-d);font-weight:600;line-height:1.5;margin-top:2px;}
 .uw-termsec{margin-top:10px;}
+/* ✂ 판 X906 — 경로 · 질문표 접기 */
+details.uw-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px}
+details.uw-fold>summary::-webkit-details-marker{display:none}
+details.uw-path.uw-fold{padding:4px 14px}
+details.uw-path.uw-fold>summary.uw-h{margin-bottom:0}
+details.uw-path.uw-fold[open]{padding-bottom:12px}
+details.uw-path.uw-fold[open]>summary.uw-h{margin-bottom:7px}
+.uw-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-sub,#64748B)}.uw-ed::after{content:"펴기"}details.uw-fold[open]>summary .uw-ed::after{content:"접기"}
 .uw-termsec .uw-tt{font-size:var(--t6);font-weight:800;color:var(--t-ink);margin-bottom:5px;}
 .uw-termsec .uw-note{font-size:var(--t6);color:var(--t-sub);line-height:1.6;margin-bottom:9px;}
 .uw-table{width:100%;border-collapse:collapse;font-size:var(--t6);}
@@ -70688,18 +70696,20 @@ var UW_TERMS=[
 function disclosurePathMap(){
   var h='<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">🗺️</span>가입 경로 지도 — 병력이 있어도 길은 있습니다</div>'+
     '<div class="card-desc">병력이 있다고 무조건 거절이 아닙니다. 아래 <b>5가지 심사 경로</b> 중 고객 상황에 맞는 길을 찾습니다. (키 불필요 · 통상 기준이며 최종은 보험사·상품별 상이)</div></div><div class="card-body">';
+  /* ✂ 판 X906 — 다섯 길과 고지 질문표가 늘 다 펴져 폰 2.7화면이었습니다. 길마다 <b>이름 한 줄</b>로 접고(누르면 언제 · ▲ · ▼),
+     질문표도 한 줄로 접습니다. 「사실대로·빠짐없이」 원칙 글은 접지 않습니다. 지운 글은 없고, 인쇄하면 다 펴집니다(cuwFoldPrint). */
   h+='<div class="uw-paths">'+UW_PATHS.map(function(p){
-    return '<div class="uw-path" style="border-left:4px solid '+p.color+'">'+
-      '<div class="uw-h"><span class="ic">'+p.ic+'</span><span class="nm" style="color:'+p.color+'">'+esc(p.name)+'</span></div>'+
+    return '<details class="uw-path uw-fold" style="border-left:4px solid '+p.color+'">'+
+      '<summary class="uw-h"><span class="ic">'+p.ic+'</span><span class="nm" style="color:'+p.color+'">'+esc(p.name)+'</span><span class="uw-ed" aria-hidden="true"></span></summary>'+
       '<div class="uw-when"><b>언제</b> '+esc(p.when)+'</div>'+
       '<div class="uw-good">▲ '+esc(p.good)+'</div>'+
-      '<div class="uw-care">▼ '+esc(p.care)+'</div></div>';
+      '<div class="uw-care">▼ '+esc(p.care)+'</div></details>';
   }).join('')+'</div>';
-  h+='<div class="uw-termsec"><div class="uw-tt">📌 계약 전 알릴의무(고지) — 통상 질문 기준</div>'+
+  h+='<details class="uw-termsec uw-fold"><summary class="uw-tt">📌 계약 전 알릴의무(고지) — 통상 질문 기준<span class="uw-ed" aria-hidden="true"></span></summary>'+
     '<div class="uw-note">아래는 <b>일반적인 고지 질문 구조</b>입니다. 실제 고지 대상·기간·문구는 <b>청약서 질문</b>이 최종이며 상품마다 다릅니다. 애매하면 <b>고지하고 문의</b>하는 것이 원칙입니다.</div>';
   h+='<table class="uw-table"><thead><tr><th>기간</th><th>통상 고지 대상</th><th>메모</th></tr></thead><tbody>'+
     UW_TERMS.map(function(r){return '<tr><td class="p">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="m">'+esc(r[2])+'</td></tr>';}).join('')+
-    '</tbody></table></div>';
+    '</tbody></table></details>';
   h+='<div class="notice" style="margin-top:12px;font-size:var(--t6);color:var(--ink-4);background:var(--ink-8);border-color:var(--ink-7)">고지는 <b>사실대로·빠짐없이</b>가 원칙입니다. 미고지·축소고지는 계약 해지·보험금 부지급으로 이어질 수 있습니다. 위 경로·기준은 <b>일반적 안내</b>이며, 최종 인수·부담보·할증·고지 대상은 <b>보험사 심사와 청약서·약관</b>이 결정합니다. 아래 <b>AI 알릴의무 필터</b>로 고객의 실제 이력을 넣어 개인별로 판정해 보세요.</div>';
   h+='</div></div>';
   return h;
@@ -85897,8 +85907,8 @@ function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
   /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
-     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905)도 같이 폅니다 (5번) */
-  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how'),function(d){
+     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X906)도 같이 폅니다 (5번) */
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how,details.uw-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
 }

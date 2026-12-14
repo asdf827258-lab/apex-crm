@@ -45,7 +45,10 @@ is(/https:\/\/apex-hb-goji\.netlify\.app\/jinryo\.html/.test(JS), '  고지체�
 is(/CUSTOM\.unshift\(\{ tab: 'med_disclosure'/.test(JS) && /CUSTOM\.unshift\(\{ tab: 'ref_hidden'/.test(JS), '  두 화면 <b>맨 위</b>에 붙는다(CUSTOM.unshift)');
 is(/target="_blank" rel="noopener"/.test(JS), '  「새 창으로 크게 열기」 가 있다');
 is(/<iframe data-alc[^>]*hidden/.test(JS) && !/<iframe src=/.test(JS), '  화면을 열기만 해서는 진료분석을 안 부른다 — 누를 때만(check-tap44 SRV_HOSTS)');
-is(/CUSTOM\.unshift\(\{ tab: 'med_disclosure', render: card \}\)/.test(OPEN), '  고객 본인인증 링크(「🩺 고지체크 열기」)도 고지체크 화면에');
+/* 판 X906 — 카드가 둘 서던 것을 한 장으로 합쳐, 본인인증 단추가 고지체크 카드 <b>안</b>에 섭니다. 어느 파일이 세우나가 아니라
+   「그 화면에 그 길이 있나」 를 잽니다 (8번 · 자는 무엇을 지키는가) */
+is(/GOJI_AUTH\s*=\s*'[^']*onclick="gojiOpen\(\)"/.test(JS) && /id === 'med_disclosure' \? GOJI_AUTH/.test(JS) && /id="gjo_msg"/.test(JS) && /window\.gojiOpen\s*=/.test(OPEN),
+  '  고객 본인인증으로 여는 단추(gojiOpen)도 고지체크 화면에 — 고지체크 카드 안에 한 줄');
 
 console.log('\n③ 지우지 않았나 (6번)');
 is(/gen\('med_disclosure','med_disclosure','📋','알릴의무 필터'/.test(IDX), '  AI 「알릴의무 필터」 그대로');
