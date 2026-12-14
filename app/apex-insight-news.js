@@ -1316,9 +1316,9 @@
           '#inwPolBtn .wc .wt{font-size:12px;font-weight:900;color:#fff;background:#C2410C;border-radius:8px;padding:2px 8px}#inwPolBtn .wc b{font-size:15px;font-weight:900}' +
           '#inwPolBtn .wc small{font-size:13px;color:var(--t-ink-2,#4E5968)}#inwPolBtn .wc .wf{display:flex;width:100%;gap:6px;font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:2px}' +
           '#inwPolBtn .wc .wf em{font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}#inwPolBtn .wc .wf i{margin-left:auto;font-style:normal;font-weight:900;color:var(--t-point,#1A56DB)}' +
-          '#nwcTabs{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB);box-shadow:0 2px 10px rgba(0,0,0,.05)}' +
-          '#nwcTabs .tt{font-size:15px;font-weight:900;color:var(--t-ink,#191F28);margin-bottom:8px}#nwcTabs .tt small{display:block;font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968)}' +
-          '#nwcTabs .tb{display:flex;gap:6px;flex-wrap:wrap}#nwcTabs .tb button{flex:1 1 140px;min-height:44px;border:0;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;background:var(--t-bg-2,#F5F7F9);color:var(--t-ink,#191F28)}' +
+          '#nwcTabs{position:sticky;top:0;z-index:5;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB);box-shadow:0 2px 10px rgba(0,0,0,.05)}' +
+          '#nwcTabs .tb{display:flex;gap:4px}#nwcTabs .tb button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;border:0;border-radius:11px;font-size:14px;font-weight:900;white-space:nowrap;cursor:pointer;background:transparent;color:var(--t-ink,#191F28)}' +
+          '#nwcMikki{display:none}#nwcMikki.on{display:block}' +
           '#nwcTabs .tb button.on{background:var(--t-point,#1A56DB);color:#fff}' +
           '.nwc-me{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB);line-height:1.5}' +
           '.nwc-me .mh{font-size:15px;font-weight:900;color:var(--t-ink,#191F28)}.nwc-me .mh small{display:block;font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968)}.nwc-me .mh small b{color:var(--t-ink,#191F28)}' +
@@ -1413,11 +1413,12 @@
   }
   function meHtml() {
     if (!crmOk()) return '';
-    if (!whoReady()) return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장</div><div class="mt">고객 기록을 불러오는 중이에요…</div></div>';
+    if (!whoReady()) return '<div id="nwcMe"></div>';
     var S = sentStats(), ks = Object.keys(S.by).sort(function (a, b) { return (S.by[b].r - S.by[a].r) || (S.by[b].s - S.by[a].s); }).slice(0, 4);
+    if (!S.sent && !S.rep) return '<div id="nwcMe"></div>';   /* 보낸 게 없으면 칸을 안 세움 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦) */
     return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장 <small>최근 30일 · 보낸 <b>' + S.sent + '</b>번 · 답장 <b>' + S.rep + '</b>번</small></div>' +
       (ks.length ? '<div class="mc">' + ks.map(function (k) { return '<span' + (k === S.best ? ' class="on"' : '') + '>' + (k === S.best ? '💬 ' : '') + E(k) + ' ' + S.by[k].s + '번 중 답장 ' + S.by[k].r + '</span>'; }).join('') + '</div>' : '') +
-      (sentRows() || '<div class="mt">아직 보낸 한 장이 없어요 — 위에서 한 장을 만들어 보내고 「👤 보낸 고객 적기」 를 눌러 주세요.</div>') + '</div>';
+      sentRows() + '</div>';
   }
   function meRepaint() { var el = document.getElementById('nwcMe'); if (el) el.outerHTML = meHtml(); }
   var ME_T = { n: 0, tm: 0 };
@@ -1454,13 +1455,13 @@
   }
   function mkAt() { var v = ''; try { v = JSON.parse(localStorage.getItem('mikki_newsAt') || '""') || ''; } catch (e) { v = ''; } return polStrip(v); }
   function nwcTabsHtml() {
-    var T = [['send', '📜 오늘 보낼 한 장'], ['news', '📰 정책·상품 뉴스'], ['mikki', '🎣 미끼 레이더']];
-    return '<div id="nwcTabs"><div class="tt">📰 뉴스·미끼 센터 <small>보낼 한 장 · 정책·상품 뉴스 · 미끼 레이더를 한 화면에서</small></div><div class="tb">' +
-      T.map(function (t) { return '<button type="button" class="' + (NWC.tab === t[0] ? 'on' : '') + '" onclick="nwcGo(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div></div>';
+    var T = [['send', '📜 보낼 한 장'], ['news', '📰 뉴스'], ['mikki', '🎣 미끼 레이더']];
+    return '<div id="nwcTabs" role="tablist" aria-label="📰 뉴스·미끼 센터 — 보낼 한 장 · 정책·상품 뉴스 · 미끼 레이더"><div class="tb">' +
+      T.map(function (t) { return '<button type="button" role="tab" class="' + (NWC.tab === t[0] ? 'on' : '') + '" onclick="nwcGo(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div></div>';
   }
   function mikkiHtml() {
     var L = mkNews(), cp = mkConcept(), at = mkAt();
-    return '<div class="rpt-sec" id="nwcMikki"><div class="hd"><span class="n">🎣</span>미끼 레이더 <span class="nwc-sm">미끼 뉴스 · 신상품 레이더 · 접촉 엔진 · 미끼 설계기</span></div>' +
+    return '<div class="rpt-sec' + (NWC.tab === 'mikki' ? ' on' : '') + '" id="nwcMikki"><div class="hd"><span class="n">🎣</span>미끼 레이더 <span class="nwc-sm">미끼 뉴스 · 신상품 레이더 · 접촉 엔진 · 미끼 설계기</span></div>' +
       (cp ? '<div class="nwc-cp">🎭 이달의 컨셉 <b>' + E(cp) + '</b></div>' : '') +
       (L.length ? '<div class="nwc-ml">' + L.map(function (x, i) {
         var tg = (x.tags || [])[0] || '보험', why = (x.why || [])[0] || '';
@@ -1486,13 +1487,14 @@
     NWC.tab = k;
     var id = k === 'news' ? 'nwcNews' : k === 'mikki' ? 'nwcMikki' : 'cnHost', el = document.getElementById(id), bar = document.getElementById('nwcTabs');
     if (bar) { var bs = bar.querySelectorAll('.tb button'), j; for (j = 0; j < bs.length; j++) bs[j].className = j === ['send', 'news', 'mikki'].indexOf(k) ? 'on' : ''; }
+    var mk = document.getElementById('nwcMikki'); if (mk) mk.className = 'rpt-sec' + (k === 'mikki' ? ' on' : '');   /* 🎣 칸은 누를 때만 펼침 — 폰 길이 */
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
   };
   var LIVE_MK = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스';
   function hubWrap(h) {
     if (h.indexOf('<div id="cnHost"') < 0) return h;
-    h = h.replace('<div id="cnHost"', nwcTabsHtml() + '<div id="cnHost"');
-    if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, mikkiHtml() + '<div id="nwcNews"></div>' + LIVE_MK);
+    h = h.replace('<div id="cnHost"', nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');
+    if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, '<div id="nwcNews"></div>' + LIVE_MK);
     return h;
   }
   function hubFloat() {

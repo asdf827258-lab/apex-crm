@@ -361,8 +361,9 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
       { title: '실손 비급여 개편', link: 'javascript:alert(1)', source: '머니투데이', date: '2026-12-11', tags: ['제도변경'], score: 60, why: ['누구나 해당돼서 말 걸기 쉬움'] }]);
     store.mikki_concept = JSON.stringify({ month: '12월', 컨셉: '뇌·심장 3종' });
     const hw = I.hubWrap(page);
-    is(/id="nwcTabs"/.test(hw) && (hw.match(/onclick="nwcGo\('/g) || []).length === 3 && /📜 오늘 보낼 한 장/.test(hw) && /📰 정책·상품 뉴스/.test(hw) && /🎣 미끼 레이더/.test(hw), '정책·상품 뉴스 맨 위 탭 셋 — 📜 오늘 보낼 한 장 · 📰 정책·상품 뉴스 · 🎣 미끼 레이더');
-    is(hw.indexOf('id="nwcTabs"') < hw.indexOf('id="cnHost"') && hw.indexOf('id="cnHost"') < hw.indexOf('id="nwcMikki"') && hw.indexOf('id="nwcMikki"') < hw.indexOf('id="nwcNews"') && hw.indexOf('id="nwcNews"') < hw.indexOf('오늘 들어온 뉴스'), '한 화면 차례 — 탭 → 📜 한 장 → 🎣 미끼 레이더 → 📰 뉴스');
+    is(/id="nwcTabs"/.test(hw) && (hw.match(/onclick="nwcGo\('/g) || []).length === 3 && /📜 보낼 한 장/.test(hw) && />📰 뉴스</.test(hw) && /🎣 미끼 레이더/.test(hw), '정책·상품 뉴스 맨 위 탭 셋(한 줄) — 📜 보낼 한 장 · 📰 뉴스 · 🎣 미끼 레이더');
+    is(hw.indexOf('id="nwcTabs"') < hw.indexOf('id="nwcMikki"') && hw.indexOf('id="nwcMikki"') < hw.indexOf('id="cnHost"') && hw.indexOf('id="cnHost"') < hw.indexOf('id="nwcNews"') && hw.indexOf('id="nwcNews"') < hw.indexOf('오늘 들어온 뉴스'), '한 화면 차례 — 탭 → (🎣 누르면 펼침) → 📜 한 장 → 📰 뉴스');
+    is(/class="rpt-sec" id="nwcMikki"/.test(hw) && /#nwcMikki\{display:none\}#nwcMikki\.on\{display:block\}/.test(SRC) && /mk\.className = 'rpt-sec' \+ \(k === 'mikki'/.test(SRC), '🎣 칸은 평소 접힘 · 탭을 누르면 펼침 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦)');
     is(hw.indexOf('<details class="bzn-fold">표</details>') > 0 && hw.indexOf('카드') > 0 && hw.indexOf(LIVE) > 0, '원래 있던 칸은 하나도 안 빠진다(덧붙이기만)');
     const mk = I.mikkiHtml();
     is(/뇌·심장 3종/.test(mk) && (mk.match(/inwMikkiOne\(/g) || []).length === 2 && !/불완전판매/.test(mk), '🎣 미끼 레이더가 모은 뉴스 — 점수 차례 · ⚠ 부정 이슈(주의)는 뺌 · 이달의 컨셉');
