@@ -17,7 +17,10 @@
  *    팩스번호는 바뀝니다 — 사장님이 확인한 번호로 고쳐 두면(apex_cls_fax_v1) 그것이 먼저 섭니다.
  * ★★ 보험사 전산에 <b>바로 접수하는 길은 없습니다</b> — 회사들이 공개 접수 통로를 열어 두지
  *    않았고, 고객 아이디로 대신 로그인하는 것은 하지 않습니다. 그래서 「회사가 받는 길」 로 보냅니다.
- * ★★ 찍은 서류는 <b>이 화면의 기억에만</b> 있습니다 — 저장도 서버도 안 갑니다(진단서 · 영수증은 병력).
+ * ★★ 찍은 서류는 <b>이 화면의 기억에만</b> 있습니다 — 저장하지 않습니다(진단서 · 영수증은 병력).
+ *    ⚠ 예외 하나 — 「📠 바로 팩스 보내기」 를 <b>누르고 한 번 더 확인</b>할 때만 묶음이 우리 서버
+ *    (netlify/functions/claim-fax.js)를 <b>지나</b> 솔라피 팩스로 나갑니다. 서버는 남기지 않습니다.
+ *    사장님이 「그 다음것해」 로 정하신 예외입니다 (판 X901 · 2026-12-14). 그 밖에는 서버 0.
  *    주민등록번호는 표지 어디에도 안 적습니다 (3번 · 서버 호출 0번).
  * ★★ 표지의 고객 이름은 <b>가림이 기본</b>입니다 (3번 · 나가는 자리). 실명은 한 번 더 눌러야 들어갑니다.
  * ★  지급 여부 · 금액을 말하지 않습니다 — 「보험사 심사 결과에 따릅니다」 (2번).
@@ -32,6 +35,7 @@
   var FAX_KEY = 'apex_cls_fax_v1';   /* {회사열쇠: '번호'} — 사장님이 확인해 고친 팩스번호 */
   var LOG_KEY = 'apex_cls_log_v1';   /* [{at, cid, co, ch, docs:[..], pages}] */
   var ME_KEY  = 'apex_cls_me_v1';    /* {tel, fax} — 표지에 적는 설계사 연락처 */
+  var FAX_API = '/api/claim-fax';     /* 바로 팩스 — 누를 때만 부릅니다 (7번) */
   var JSPDF_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 
   /* 보내는 길 — <b>표 하나</b> (5번 · 삼항 사슬로 늘어놓지 않습니다) */
@@ -244,6 +248,8 @@
       '<button type="button" class="cls-btn" onclick="clsBuild(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
       (S.busy === k ? '만드는 중…' : (b ? '📄 묶음 다시 만들기' : '📄 이 회사로 보낼 묶음 만들기')) + '</button>';
     if (b) {
+      if (faxFor(co)) h += '<button type="button" class="cls-btn" onclick="clsFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
+        (S.busy === 'fax:' + k ? '보내는 중…' : '📠 바로 팩스 보내기') + '</button>';
       h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📤 보내기 (팩스앱 · 메일 · 카톡)</button>' +
         '<button type="button" class="cls-btn g" onclick="clsSave(\'' + esc(k) + '\')">⬇ 내려받기</button>';
     }
@@ -252,7 +258,9 @@
       '?subject=' + encodeURIComponent('보험금 청구 서류 송부') + '&body=' + encodeURIComponent('보험금 청구 서류를 보내 드립니다. 첨부를 확인해 주십시오.') + '">✉️ 메일 쓰기</a>';
     h += '</div>';
     if (b) h += '<div class="cls-note">묶음: 표지 1장 + 서류 ' + (b.pages - 1) + '장 = <b>모두 ' + b.pages + '장</b>. ' +
+      (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
       '「보내기」 를 누르면 폰의 팩스 앱(예: 모바일팩스) · 메일 · 카톡으로 그대로 넘어갑니다.</div>';
+    if (b && b.fax) h += '<div class="cls-note">' + esc(b.fax) + '</div>';
     h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
       return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + '로 보냈어요</button>';
     }).join('') + '</div>';
@@ -315,7 +323,7 @@
     return mine.map(function (x) {
       var co = coByKey(x.co);
       return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
-        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span></div>';
+        '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + '</span></div>';
     }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
   }
 
@@ -523,6 +531,49 @@
     setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
   }
 
+  /* ── 📠 바로 팩스 — 미리보기(dryRun) → 한 번 더 확인 → 보냄. 누를 때만 서버를 부릅니다 (7번) ── */
+  function token() { try { return (window.OS && OS.session && OS.session.access_token) || ''; } catch (e) { return ''; } }
+  function b64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).replace(/^data:[^,]*,/, '')); };
+      fr.onerror = function () { rej(new Error('묶음을 읽지 못했습니다')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function call(body) {
+    return fetch(FAX_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, message: '서버 답을 읽지 못했습니다 (' + r.status + ')' }; }); });
+  }
+  function fax(k) {
+    var co = coByKey(k), b = S.built[k], fx = co && faxFor(co);
+    if (!co || !b || !fx || S.busy) return;
+    if (!token()) { say('로그인이 필요합니다'); return; }
+    var pdf = '';
+    S.busy = 'fax:' + k; b.fax = ''; redraw();
+    function end(msg) { S.busy = ''; if (msg != null) b.fax = msg; redraw(); }
+    b64(b.blob).then(function (x) { pdf = x; return call({ to: fx.no, pdf: pdf, co: co.name }); }).then(function (pre) {
+      if (!pre || !pre.ok) {
+        if (pre && pre.off) { end('📠 팩스 바로 보내기가 아직 안 켜졌습니다 — 필요한 것: ' + (pre.need || []).join(' · ') + '. 지금은 「📤 보내기」 로 팩스 앱에 넘겨 주세요.'); return null; }
+        end('📠 보내지 못했습니다 — ' + ((pre && pre.message) || '서버에 닿지 못했습니다') + (pre && pre.detail ? ' (' + pre.detail + ')' : '')); return null;
+      }
+      var ok = window.confirm(co.name + ' 팩스 ' + fx.no + ' 로 ' + (pre.pages || b.pages) + '장을 지금 보냅니다.\n' +
+        (S.real ? '표지에 고객 실명이 들어 있습니다.\n' : '표지의 고객 이름은 가려져 있습니다.\n') +
+        '서류는 우리 서버를 지나기만 하고 남지 않습니다. 보낼까요?');
+      if (!ok) { end(null); return null; }
+      return call({ to: fx.no, pdf: pdf, co: co.name, dryRun: false });
+    }).then(function (r) {
+      if (r === null || r === undefined) return;
+      if (!r.ok) { end('📠 보내지 못했습니다 — ' + (r.message || '') + (r.detail ? ' (' + r.detail + ')' : '')); return; }
+      var L = lsGet(LOG_KEY, []);
+      L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: 'fax', docs: S.files.map(function (f) { return f.label; }), pages: r.pages || b.pages, via: 'app', mid: r.messageId || r.groupId || '' });
+      if (L.length > 300) L = L.slice(-300);
+      lsSet(LOG_KEY, L);
+      end('📠 ' + fx.no + ' 로 보냈습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 팩스가 실제로 닿았는지는 솔라피 발송 내역에서 확인됩니다 — 받았는지는 보험사에 한 번 물어 주세요.');
+      say('팩스를 보냈습니다');
+    }).catch(function (e) { end('📠 보내지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다')); });
+  }
+
   /* ── 누르는 자리 (전역) ── */
   window.clsView = function () { return '<div id="clsHost">' + view() + '</div>'; };
   window.clsToggle = function (k) { var i = S.cos.indexOf(k); if (i >= 0) S.cos.splice(i, 1); else S.cos.push(k); redraw(); };
@@ -558,6 +609,7 @@
   window.clsDrop = function (i) { S.files.splice(i, 1); S.built = {}; redraw(); };
   window.clsBuild = build;
   window.clsShare = share;
+  window.clsFax = fax;
   window.clsSave = save;
   window.clsLogAdd = function (k, ch) {
     var L = lsGet(LOG_KEY, []);
