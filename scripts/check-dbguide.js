@@ -193,6 +193,7 @@ is(/\|\|'○○○ 님'/.test(CDB) && /\|\|'○월 ○일\(○\) ○시'/.test(C
 is(/심사 결과에 따릅니다/.test(CDB) && /\(광고\)/.test(CDB) && /수신거부/.test(CDB), '「심사 결과에 따릅니다」 · (광고) · 수신거부 안내');
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(CDN) && !/tnum/.test(CDN) && !/<img\b/i.test(CDB) && !/\.(png|jpe?g|webp|gif)['"]/i.test(CDB.replace(/'\.png'/, '')), '서버 0 · 저장 0 · tnum · 그림 파일 없음 — 그림은 직접 그린 SVG');
 is(!/이룸|IRUM/i.test(CDB) && !/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(CDB), '남의 사업단 이름 · 전화번호 없음');
+[['app/db-guide.html', PG], ['app/db-guide-art.html', AR], ['app/db-guide-sheet.html', SH], ['app/db-guide-cards.html', CD]].forEach(([f, t]) => is(/<html data-theme="light"/.test(t) && /print-color-adjust:exact/.test(t), f + ' — 밝은 테마 못 박음 · 인쇄 색 그대로 (check-lightmode · check-printall 와 같은 줄)'));
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);
