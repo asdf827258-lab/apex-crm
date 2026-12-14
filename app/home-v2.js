@@ -3154,7 +3154,7 @@
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */
   }
   /* 늘 떠 있는 세 칸 — 시안 .dock (🧭 상품전략 · 💬 화법 · 📚 공부). 가는 곳은 앱 메뉴 그대로:
-     상품전략기(insight) · 미끼상품&접촉전략(mikki_talk · 대본) · 성장 로드맵(edu). 열 수 없는 칸은 안 세웁니다.
+     상품전략기(insight) · 미끼상품&접촉전략(mikki_talk · 대본) · 성장 과정(edu). 열 수 없는 칸은 안 세웁니다.
      ⚠ 오른쪽 아래 🎙·? 단추를 가리지 않게 오른쪽을 비워 둡니다. */
   /* 사장님 말씀 (2026-11-20) 「화법에는 재무설계 실전화법서 등이며, 보험마스터아카데미도 있어」 —
      칸 하나가 화면 하나로 가지 않고 <b>그 갈래 화면을 다 모은 판</b>을 엽니다(시안 openProd 처럼 아래에서 올라옴).
@@ -3291,29 +3291,19 @@
   }
 
   /* 📚 공부 시트 (시안 9차 openStudy · 판 X514) — 오늘의 공부 하나 → 내 길 → 과정.
-     ★ 「오늘의 공부」 = 🌱 성장 로드맵(app/apex-grow.js)의 「지금 할 것 하나」 그대로 — 내 레벨(grState)에서 아직 안 끝낸 첫 걸음(grSteps · grIsOn).
-       여는 문도 그 걸음의 것(now.open) · 끝냈다는 체크는 성장 화면에서(이 시트는 읽기만). 성장 로드맵이 없는 판이면 이 칸만 빠집니다. */
-  function studyNow() {
-    var v = T(function () { return g.grState(); }, null), LV = T(function () { return g.GR_LV; }, null);
-    if (!v || !LV || !LV.length) return null;
-    var lv = Math.max(0, Math.min(+v.lv || 0, LV.length - 1)), s = T(function () { return g.grSteps(lv); }, []) || [], nd = 0, now = null;
-    s.forEach(function (x) { if (T(function () { return g.grIsOn(x, v); }, false)) nd++; else if (!now) now = x; });
-    return { lv: lv, L: LV[lv] || {}, n: s.length, nd: nd, now: now, last: lv >= LV.length - 1 };
-  }
+     ★ 판 X885 — 「오늘의 공부」 = 🌱 성장(app/apex-grow.js)의 grNow() 그대로 — 신입 4주 교과서의 다음 과제,
+       그것을 마치면 📈 변액 과정의 다음 걸음. 진도는 그 화면이 남긴 요약을 읽기만(이 시트는 세지 않음 · 5번).
+       성장 화면이 없는 판이면 이 칸만 빠집니다. */
+  function studyNow() { return T(function () { return g.grNow(); }, null); }
   function studySheet() {
     var N = studyNow(), h = '<h1>📚 공부</h1><div class="sub">오늘 하나만 하면 돼요</div>';
-    if (N && N.now) {
-      var x = N.now;
-      h += '<div class="scard"><div class="k">오늘의 공부 · Lv.' + N.lv + ' 다음 걸음</div><div class="n">' + E((x.ic || '') + ' ' + (x.n || '')) + '</div>' +
-        (x.d ? '<div class="d">' + E(strip(x.d)) + '</div>' : '') +
-        (x.pass ? '<div class="d"><b>합격 기준</b> — ' + E(strip(x.pass)) + '</div>' : '') +
-        (x.done ? '<div class="d"><b>끝 기준</b> — ' + E(strip(x.done)) + '</div>' : '') +
-        (x.open ? '<button type="button" class="btn p" onclick="HOME_V2.close();' + E(x.open) + '">시작하기</button>' : '') + '</div>';
-    } else if (N && N.n) {
-      h += '<div class="scard"><div class="k">Lv.' + N.lv + ' 끝</div><div class="n">' + E(N.L.t || '') + ' 을 다 걸었어요 🎉</div><div class="d">' + (N.last ? '마지막 레벨이에요' : '다음 레벨은 성장 로드맵에서 골라요') + '</div></div>';
+    if (N) {
+      h += '<div class="scard"><div class="k">오늘의 공부 · ' + E(N.done ? '다 걸었어요 🎉' : (N.e + ' ' + N.t)) + '</div><div class="n">' + E(N.n || '') + '</div>' +
+        (N.d ? '<div class="d">' + E(strip(N.d)) + '</div>' : '') +
+        (N.open ? '<button type="button" class="btn p" onclick="HOME_V2.close();' + E(N.open) + '">' + (N.done ? '다시 보기' : '시작하기') + '</button>' : '') + '</div>';
     }
-    if (N && can('edu')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'edu\')"><span class="e">🌱</span><div class="tx"><div class="t1">성장 로드맵 · Lv.' + N.lv + ' ' + E(N.L.t || '') + '</div>' +
-      '<div class="t2">' + E((N.L.s ? N.L.s + ' · ' : '') + N.nd + ' / ' + N.n + ' 걸음') + '</div></div><span class="ar">›</span></button></div>';
+    if (N && can('edu')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'edu\')"><span class="e">🌱</span><div class="tx"><div class="t1">성장 · 신입 4주 → 변액 과정</div>' +
+      '<div class="t2">' + E(N.done ? '두 길을 다 걸었어요' : ((N.i + 1) + '번째 길 · ' + N.t)) + '</div></div><span class="ar">›</span></button></div>';
     var L = dockItems('study').filter(function (it) { return it.id !== 'edu'; }), n = STUDY_ALL ? L.length : 5;
     if (L.length) h += '<h2>과정 <small>' + L.length + '개</small></h2>' + dockRows(L.slice(0, n)) +
       (L.length > 5 ? '<button type="button" class="btn g" onclick="HOME_V2.studyMore()">' + (STUDY_ALL ? '접기' : '더 보기 ' + (L.length - 5) + '개') + '</button>' : '');

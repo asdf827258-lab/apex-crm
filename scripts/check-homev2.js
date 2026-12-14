@@ -516,12 +516,10 @@ console.log('\n[17] 💬 화법 · 🧭 상품전략 · 📚 공부 시트 (판 
     TA_MSG: { MSG: [{ k: 'eve', t: '전날 확인' }, { k: 'thanks', t: '만난 직후 감사' }, { k: 'miss', t: '부재' }], textFor: (k, f, ch) => (k === 'go' ? '' : '[' + k + '] 안녕하세요 ' + f.c + '님 · ' + f.me + ' · ' + ch) },
     HM_TAMSG: Object.assign(X.g.HM_TAMSG, { area: () => '순천' }),
     TAB_META: {},
-    grState: () => ({ lv: 1, done: { 'go:manual': 1 } }),
-    GR_LV: [{ t: '입사 첫 주', s: '길 익히기' }, { t: '첫 달', s: '첫 고객' }],
-    grSteps: lv => [{ k: 'go:manual', ic: '📘', n: '사용 설명서', d: '훑기', open: "grOpen('go','manual')" }, { k: 'cur:c1', cur: 'c1', ic: '🔁', n: '익히기 · 실손', d: '세대별 차이', pass: '30초에 말하면', open: "fpTalkOpen('a1')" }],
-    grIsOn: (x, v) => !!v.done[x.k]
+    /* 판 X885 — 오늘의 공부 = 🌱 성장 과정의 grNow() 하나 (신입 4주 다음 과제 → 변액 과정 다음 걸음) */
+    grNow: () => ({ i: 0, e: '🎓', t: '신입 4주 교과서', n: '13번 · 고객 니즈 질문', d: '홍길동 · 과제 12 / 44 · 보완교육·재평가', open: "grOpen('go','sinip')" })
   });
-  X.g.TABS.push({ group: '상담', items: [{ id: 'ta_script', icon: '📜', title: 'TA 스크립트' }, { id: 'edu', icon: '🌱', title: '성장 로드맵' }, { id: 'academy', icon: '📈', title: '90일 아카데미' }] });
+  X.g.TABS.push({ group: '상담', items: [{ id: 'ta_script', icon: '📜', title: 'TA 스크립트' }, { id: 'edu', icon: '🌱', title: '성장 과정' }, { id: 'academy', icon: '📈', title: '90일 아카데미' }] });
   X.g.HOME_V2.apply(dyn(X));
   const sh = () => (X.els.hv2Sheet || {}).innerHTML || '';
   X.g.HOME_V2.dock('talk'); let t = sh();
@@ -549,13 +547,13 @@ console.log('\n[17] 💬 화법 · 🧭 상품전략 · 📚 공부 시트 (판 
     '상품전략 시트 — 상황별 1위(HM_DOOR_TOP) · 오늘 볼 분(오늘 화면과 같은 자 doorOf) · 이분 한 장 · 그 구실로 문 열기 · 상품전략기');
 
   X.g.HOME_V2.dock('study'); t = sh();
-  is(/📚 공부/.test(t) && /오늘의 공부 · Lv\.1 다음 걸음/.test(t) && /🔁 익히기 · 실손/.test(t) && /합격 기준<\/b> — 30초에 말하면/.test(t) && /HOME_V2\.close\(\);fpTalkOpen\(&#39;a1&#39;\)">시작하기/.test(t),
-    '공부 시트 — 오늘의 공부 = 성장 로드맵 「지금 할 것 하나」(내 레벨에서 안 끝낸 첫 걸음) · 그 걸음의 문으로 시작');
-  is(/go\('edu'\)/.test(t) && /성장 로드맵 · Lv\.1 첫 달/.test(t) && /1 \/ 2 걸음/.test(t) && /과정 <small>/.test(t) && /보험 마스터 아카데미/.test(t) && !/>성장 로드맵<\/div>/.test(t.slice(t.indexOf('과정 <small>'))),
-    '내 길 = 성장 로드맵(레벨 · 걸음 수) · 과정 = 공부 화면들(성장 로드맵은 위에 한 번만)');
-  X.g.grSteps = () => [];
+  is(/📚 공부/.test(t) && /오늘의 공부 · 🎓 신입 4주 교과서/.test(t) && /13번 · 고객 니즈 질문/.test(t) && /과제 12 \/ 44/.test(t) && /HOME_V2\.close\(\);grOpen\(&#39;go&#39;,&#39;sinip&#39;\)">시작하기/.test(t),
+    '공부 시트 — 오늘의 공부 = 🌱 성장 과정 grNow() (신입 4주 다음 과제) · 그 문으로 시작');
+  is(/go\('edu'\)/.test(t) && /성장 · 신입 4주 → 변액 과정/.test(t) && /1번째 길 · 신입 4주 교과서/.test(t) && /과정 <small>/.test(t) && /보험 마스터 아카데미/.test(t) && !/>성장 과정<\/div>/.test(t.slice(t.indexOf('과정 <small>'))),
+    '내 길 = 🌱 성장 과정(몇 번째 길) · 과정 = 공부 화면들(성장 과정은 위에 한 번만)');
+  X.g.grNow = () => null;
   X.g.HOME_V2.dock('study'); t = sh();
-  is(!/오늘의 공부/.test(t) && /과정 <small>/.test(t), '걸음이 없으면 「오늘의 공부」 를 지어내지 않음');
+  is(!/오늘의 공부/.test(t) && /과정 <small>/.test(t), '성장 과정이 답을 못 하면 「오늘의 공부」 를 지어내지 않음');
   X.g.HOME_V2.dockAll('talk'); t = sh();
   is(/곳<\/div>/.test(t) && /재무설계 실전화법서/.test(t), '「모든 화면」 = 예전 목록 그대로');
   is(!/\.(insert|update|upsert|delete|rpc)\(/.test(scW) && !/grTick\(|grSave\(|localStorage\.setItem\('apex_grow/.test(sc), '세 시트는 읽기만 — 성장 체크(grTick)도 안 건드림');

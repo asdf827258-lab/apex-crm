@@ -46,6 +46,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .verdict b.v{font-size:18px;white-space:nowrap}
 .verdict.ok b.v{color:#047857}.verdict b.v{color:#C0262D}
 .verdict .why{font-size:12.5px;line-height:1.55;color:var(--ink)}
+.verdict{flex-wrap:wrap}.verdict .why{flex:1;min-width:0}
+.nextc{flex:1 0 100%;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.7);color:var(--pt);font-weight:800;font-size:14px;text-decoration:none}
+.nextc.on{background:var(--pt);color:#fff}
+.nextc.card{margin-top:12px;background:var(--ptl);border-radius:16px;min-height:52px;line-height:1.45;padding:10px 14px}
 .tabs{display:flex;gap:6px;margin:12px 0 0;padding:8px 0}
 .tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;color:var(--sub);cursor:pointer}
 .tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -209,7 +213,18 @@ function snLoad(){
   try{var o=JSON.parse(localStorage.getItem(SN_LS)||'{}');SN.list=o.list||{};SN.curName=o.cur||'';}catch(e){SN.list={};}
   if(!SN.list[SN.curName]){var k=Object.keys(SN.list);SN.curName=k.length?k[0]:'';}
 }
-function snSaveLocal(){try{localStorage.setItem(SN_LS,JSON.stringify({list:SN.list,cur:SN.curName}));}catch(e){}}
+function snSaveLocal(){try{localStorage.setItem(SN_LS,JSON.stringify({list:SN.list,cur:SN.curName}));}catch(e){}snSumWrite();}
+/* 🌱 앱 성장 과정 · 📈 변액 과정이 읽는 요약 (판 X885) — 판정은 snJudge 한 곳에서만 (5번). 실명은 이 브라우저에만(3번) */
+var SN_SUM='apex_sinip_sum_v1';
+function snSumWrite(){
+  var c=snCur();
+  try{
+    if(!c){localStorage.removeItem(SN_SUM);return;}
+    var j=snJudge(c),nx=null,i;
+    for(i=0;i<SN_TASKS.length;i++)if(!isDone(c,SN_TASKS[i].n)){nx={n:SN_TASKS[i].n,t:SN_TASKS[i].t};break;}
+    localStorage.setItem(SN_SUM,JSON.stringify({name:c.name,done:j.done,of:SN_TASKS.length,pass:j.pass,text:j.text,why:j.why,stage:snStageNow(c),next:nx,at:Date.now()}));
+  }catch(e){}
+}
 function snCur(){return SN.list[SN.curName]||null;}
 function snBlank(name){return {name:name,start:'',mgr:'',kind:'',task:{},comp:{},law:'',week:{},mon:{},fol:{},at:0};}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -319,7 +334,8 @@ function renderTop(){
   if(c){
     var j=snJudge(c);
     h+='<div class="verdict'+(j.pass?' ok':'')+'" data-ask="신입판정"><b class="v">'+esc(j.text)+'</b><div class="why">'+
-      (j.pass?'과제 '+j.done+'/'+SN_RULE.tasks+' · 역량 평균 '+j.avg+' · 최저 '+j.min+' · 준법 '+esc(j.law):esc(j.why.join(' · ')))+'</div></div>';
+      (j.pass?'과제 '+j.done+'/'+SN_RULE.tasks+' · 역량 평균 '+j.avg+' · 최저 '+j.min+' · 준법 '+esc(j.law):esc(j.why.join(' · ')))+'</div>'+
+      (j.pass?'<a class="nextc on" href="보험아카데미/index.html#VAR" data-govar="1">🎉 다음 과정 — 📈 변액 과정 시작하기 ›</a>':'')+'</div>';   /* 통과 전에는 4주 구성 맨 밑에 — 폰 첫 화면의 표를 밀지 않게 */
   }
   el.innerHTML=h;
 }
@@ -410,6 +426,8 @@ function renderPlan(c){
     if(redo.length){var rn=[];for(i=0;i<redo.length;i++)rn.push(redo[i]+'. '+taskOf(redo[i]).t);h+='<div class="redo">🔁 <b>재실습</b> — '+esc(rn.join(' · '))+'</div>';}
     h+='</div>';
   }
+  /* 4주 다음 — 📈 변액 과정 (보험 마스터 아카데미 #VAR · 판 X885) */
+  h+='<a class="nextc card" href="보험아카데미/index.html#VAR" data-govar="1">W5 ~ · 다음 과정 — 📈 변액 과정 (금리 · 변액 · 비과세 · 큰 계약 · 강의까지) ›</a>';
   return h;
 }
 
@@ -544,6 +562,9 @@ function doXls(){
 
 /* ── 누르기 ── */
 /* 인적사항을 펼친 채로 점수를 찍어도 다시 접히지 않게 — toggle 은 거품이 안 올라와 잡기(capture)로 듣습니다 */
+/* 📈 변액 과정으로 — 앱 안이면 앱의 교재 화면(bohumAt)으로, 따로 열었으면 그 주소로 (판 X885) */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-govar]');if(!a)return;
+  try{if(window.parent!==window&&typeof window.parent.bohumAt==='function'){e.preventDefault();window.parent.bohumAt('VAR');}}catch(er){}},true);
 document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='hdw')SN.hdOpen=e.target.open;},true);
 document.addEventListener('click',function(e){
   var b=e.target.closest('button,a');if(!b)return;
@@ -572,7 +593,7 @@ document.addEventListener('change',function(e){
   if(e.target.id==='who'){SN.curName=e.target.value;snSaveLocal();render();return;}
   if(e.target.dataset&&e.target.dataset.text){snSetText(e.target.dataset.text,e.target.value);}
 });
-snLoad();render();svPull();
+snLoad();snSumWrite();render();svPull();
 </script>
 </body>
 </html>
