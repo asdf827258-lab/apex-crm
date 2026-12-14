@@ -140,39 +140,42 @@
   function css() {
     if (document.getElementById('clsCss')) return;
     var st = document.createElement('style'); st.id = 'clsCss';
+    /* 글자색은 <b>색표(--t-*)에서만</b> 꺼냅니다 — 목업 옷(check-hmexact)과 대비 4.5(check-read)를 같이 지킵니다 */
     st.textContent =
       '.cls-box{display:flex;flex-direction:column;gap:14px}' +
-      '.cls-card{background:#fff;border:1px solid var(--t-line,#E5E8EB);border-radius:16px;padding:16px 18px}' +
-      '.cls-h{font-size:17px;font-weight:800;color:var(--t-ink,#191F28);margin:0 0 6px}' +
-      '.cls-s{font-size:15px;color:var(--t-sub,#4E5968);line-height:1.6}' +
-      '.cls-step{display:inline-block;min-width:26px;height:26px;border-radius:13px;background:#3182F6;color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:26px;margin-right:6px}' +
+      '.cls-card{background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:16px 18px}' +
+      '.cls-h{font-size:17px;font-weight:800;color:var(--t-ink);margin:0 0 6px}' +
+      '.cls-s{font-size:15px;color:var(--t-ink-2);line-height:1.6}' +
+      '.cls-step{display:inline-block;min-width:26px;height:26px;border-radius:13px;background:var(--t-point);color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:26px;margin-right:6px}' +
       '.cls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
-      '.cls-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D1D6DB;background:#fff;font-size:15px;font-weight:700;color:#333D4B;cursor:pointer}' +
-      '.cls-chip.on{background:#E8F3FF;border-color:#3182F6;color:#1B64DA}' +
-      '.cls-chip.unk{border-style:dashed;color:#8B95A1}' +
-      '.cls-in{width:100%;min-height:44px;border:1px solid #D1D6DB;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box}' +
-      '.cls-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#3182F6;color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
-      '.cls-btn.g{background:#F2F4F6;color:#333D4B}' +
+      '.cls-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--t-line-3);background:var(--t-card);font-size:15px;font-weight:700;color:var(--t-ink);cursor:pointer}' +
+      '.cls-chip.on{background:var(--t-point-l);border-color:var(--t-point);color:var(--t-point-d)}' +
+      '.cls-chip.unk{border-style:dashed;color:var(--t-sub);display:inline-flex;align-items:center}' +
+      '.cls-in{width:100%;min-height:44px;border:1px solid var(--t-line-3);border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box;color:var(--t-ink)}' +
+      '.cls-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
+      '.cls-btn.g{background:var(--t-bg);color:var(--t-ink)}' +
       '.cls-btn:disabled{opacity:.5}' +
-      '.cls-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #F2F4F6;font-size:15px}' +
+      '.cls-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
       '.cls-row:first-of-type{border-top:0}' +
       '.cls-ic{font-size:20px;width:28px;flex:none;text-align:center}' +
       '.cls-v{flex:1;min-width:0;word-break:break-all}' +
-      '.cls-v b{color:var(--t-ink,#191F28)}' +
-      '.cls-src{font-size:13px;color:#8B95A1}' +
-      '.cls-src a{color:#8B95A1}' +
+      '.cls-v b{color:var(--t-ink)}' +
+      '.cls-v a{color:var(--t-point-d)}' +
+      '.cls-src{font-size:13px;color:var(--t-sub)}' +
+      '.cls-src a{color:var(--t-sub)}' +
       '.cls-tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:1px}' +
-      '.cls-tag.ok{background:#E8F3FF;color:#1B64DA}.cls-tag.chk{background:#FFF4E5;color:#B25E09}.cls-tag.me{background:#E5F8EE;color:#0A7A3E}' +
-      '.cls-none{color:#8B95A1}' +
+      '.cls-tag.ok{background:var(--t-point-l);color:var(--t-point-d)}.cls-tag.chk{background:var(--t-warn-l);color:var(--t-warn-d2)}.cls-tag.me{background:var(--t-pos-l);color:var(--t-pos-d)}' +
+      '.cls-none{color:var(--t-sub)}' +
       '.cls-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
-      '.cls-file{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F2F4F6;font-size:15px}' +
-      '.cls-file img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:#F2F4F6}' +
-      '.cls-file select{min-height:44px;border:1px solid #D1D6DB;border-radius:10px;font-size:15px;padding:0 6px}' +
-      '.cls-note{background:#F9FAFB;border-radius:12px;padding:10px 12px;font-size:15px;color:#4E5968;line-height:1.6;margin-top:8px}' +
-      '.cls-warn{background:#FFF8E6;border-radius:12px;padding:10px 12px;font-size:15px;color:#7A4B00;line-height:1.6}' +
-      '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid #F2F4F6;display:flex;gap:8px;align-items:center}' +
+      '.cls-file{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
+      '.cls-file img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:var(--t-bg)}' +
+      '.cls-file select{min-height:44px;border:1px solid var(--t-line-3);border-radius:10px;font-size:15px;padding:0 6px;color:var(--t-ink)}' +
+      '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
+      '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
+      '.cls-warn{background:var(--t-warn-l);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-warn-d2);line-height:1.6}' +
+      '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;gap:8px;align-items:center;color:var(--t-ink)}' +
       '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
-      '.cls-co-h .n{font-size:18px;font-weight:800;color:#191F28}';
+      '.cls-co-h .n{font-size:18px;font-weight:800;color:var(--t-ink)}';
     document.head.appendChild(st);
   }
 
