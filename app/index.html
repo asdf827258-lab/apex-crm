@@ -28003,7 +28003,7 @@ function osFpTalkAfterRender(){}
    자료를 못 읽으면 <b>화면을 세우지 않는다.</b> 빈 표를 그럴듯하게 세우면
    상담 자리에서 없는 것을 있는 것처럼 말하게 된다.                        */
 var DZ_URL='재무설계/질병보험가이드.html';
-var DZG={ready:false,jump:''};
+var DZG={ready:false,jump:'',q:''};
 
 function dzList(){
   var D=window.DZ_DATA;
@@ -28054,7 +28054,19 @@ function dzGuideCss(){
    '.dz-row .dd{font-size:var(--t6);color:var(--ink-4);margin-top:2px;line-height:1.5}'+
    '.dz-row .dg{font-size:var(--t6);font-weight:800;color:var(--t-point);background:var(--t-ind-l);border-radius:6px;padding:2px 7px;white-space:nowrap}'+
    '.dz-go{font-family:inherit;font-size:var(--t6);font-weight:800;padding:7px 12px;border-radius:9px;border:1px solid var(--ink-7);background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap}'+
-   '.dz-go:hover{border-color:var(--t-point);color:var(--t-point)}';
+   '.dz-go:hover{border-color:var(--t-point);color:var(--t-point)}'+
+   /* ✂ 판 X905 — 묶음 접기 · 찾기 칸 (접는 모양은 정책·상품 뉴스의 bzn-fold 와 같은 결) */
+   'details.dz-fold{border:1px solid var(--ink-7);border-radius:12px;margin-bottom:8px;background:#fff}'+
+   'details.dz-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 13px;font-size:var(--t5);font-weight:800;color:var(--ink-1)}'+
+   'details.dz-fold>summary::-webkit-details-marker{display:none}'+
+   'details.dz-fold>summary b{white-space:nowrap;flex:0 0 auto}'+
+   'details.dz-fold>summary em{font-style:normal;font-weight:700;color:var(--ink-4);font-size:13px;flex:1;min-width:0;line-height:1.4}'+
+   'details.dz-fold>summary .dz-ed{flex:0 0 auto}'+
+   'details.dz-fold>summary .dz-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink-4)}'+
+   'details.dz-fold>summary .dz-ed::after{content:"펴기"}details.dz-fold[open]>summary .dz-ed::after{content:"접기"}'+
+   'details.dz-fold>.dz-in{padding:0 10px 6px}'+
+   '.dz-q{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--ink-7);border-radius:12px;margin:2px 0 10px}'+
+   'details.dz-how{margin-top:10px}details.dz-how>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:800;color:var(--ink-3)}';
   document.head.appendChild(st);
 }
 
@@ -28079,16 +28091,44 @@ function dzGuideBodyHtml(){
      '<span class="badge green">'+L.length+'종</span></div>'+
      '<div class="card-desc">질병마다 <b>원인 · 치료과정 · 그 단계에서 열리는 담보 · 화법</b>이 한 자리에 있습니다. '+
      '담보 이름은 보장분석이 쓰는 이름 그대로라, 증권에서 바로 찾아보실 수 있습니다.</div></div>'+
-     '<div class="card-body">';
+     '<div class="card-body">'+
+     /* ✂ 판 X905 — 40종이 다 펴져 폰 16화면이었습니다. 묶음마다 <b>한 줄로 접고</b>, 위에 <b>찾기 칸</b>을 둡니다.
+        지운 질병은 없습니다 — 찾으면 묶음을 건너 바로 서고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
+     '<input class="dz-q" id="dzQ" type="search" placeholder="병 이름 · 증상으로 찾기 (예: 갑상선)" value="'+osEsc(DZG.q)+'" oninput="dzFind(this.value)">'+
+     '<div id="dzListPane">'+dzListHtml()+'</div>'+
+     '</div></div>';
+  return h;
+}
+/* 찾기 — 이름 · 한 줄 설명 · 묶음 이름에서 찾는다. 빈칸이면 묶음 접기로 돌아간다 */
+function dzHit(d,q){
+  var hay=((d.name||'')+' '+(d.one||'').replace(/<[^>]+>/g,'')+' '+(d.grp||'')).replace(/\s+/g,'').toLowerCase();
+  return hay.indexOf(q)>=0;
+}
+function dzListHtml(){
+  var L=dzList(),D=window.DZ_DATA,q=String(DZG.q||'').replace(/\s+/g,'').toLowerCase(),h='',i,j,rows;
+  if(q){
+    rows=[];
+    for(j=0;j<L.length;j++)if(dzHit(L[j],q))rows.push(L[j]);
+    if(!rows.length)return '<div class="notice">「'+osEsc(DZG.q)+'」 에 맞는 질병이 없습니다 — 다른 낱말로 찾아 보세요. 빈칸으로 두면 묶음이 다시 섭니다.</div>';
+    h+='<div class="dz-gp">🔎 찾은 것 <em>'+rows.length+'종</em></div>';
+    for(j=0;j<rows.length;j++)h+=dzRowHtml(rows[j]);
+    return h;
+  }
   for(i=0;i<D.grp.length;i++){
     rows=[];
     for(j=0;j<L.length;j++)if(L[j].grp===D.grp[i].k)rows.push(L[j]);
     if(!rows.length)continue;
-    h+='<div class="dz-gp">'+D.grp[i].ic+' '+osEsc(D.grp[i].k)+' <em>'+osEsc(D.grp[i].d)+'</em></div>';
+    h+='<details class="dz-fold" data-g="'+osEsc(D.grp[i].k)+'"><summary><b>'+D.grp[i].ic+' '+osEsc(D.grp[i].k)+'</b>'+
+       '<em>'+rows.length+'종 · '+osEsc(D.grp[i].d)+'</em><span class="dz-ed" aria-hidden="true"></span></summary><div class="dz-in">';
     for(j=0;j<rows.length;j++)h+=dzRowHtml(rows[j]);
+    h+='</div></details>';
   }
-  h+='</div></div>';
   return h;
+}
+function dzFind(v){
+  DZG.q=String(v||'');
+  var el=document.getElementById('dzListPane');
+  if(el)el.innerHTML=dzListHtml();
 }
 
 function renderDzGuide(){
@@ -28104,6 +28144,7 @@ function renderDzGuide(){
       '<button class="btn btn-ghost" onclick="go(\'treatpay\')">치료비 지급지도</button>'+
       '<button class="btn btn-ghost" onclick="go(\'fp_talk\')">실전화법서</button>'+
       '<button class="btn btn-ghost" onclick="dzGuideNewTab()">새 탭에서</button></div>'+
+      '<details class="dz-how"><summary>도구 넷은 무엇을 하나요 — 펴서 보기</summary>'+
       '<div class="notice" style="margin-bottom:10px"><b>설계 연습</b> — 질병 하나를 놓고 넣을 담보를 체크하면 '+
       '<b>빠뜨린 자리</b>와 함께 그 설계를 고객에게 설명하는 <b>대본</b>이 나옵니다. 체크가 달라지면 대본도 달라집니다.<br>'+
       '<b>가상설계창</b> — <b>가입설계서 모양</b>으로 담보와 가입금액을 넣으면 ① 이 설계로 그 병이 왔을 때 <b>얼마가 나오는지</b> '+
@@ -28111,7 +28152,7 @@ function renderDzGuide(){
       '「지금 3,000만 → 기준선 5,000만 이상으로」 처럼 짚어 드립니다. '+
       '보험료는 계산하지 않습니다 — 회사·나이·요율이 있어야 나오는 값이라 여기서 만들면 지어내는 것이 됩니다.<br>'+
       '<b>약관 어디를 보나</b> — 「이 담보가 뇌경색도 담나」 같은 질문마다 <b>펴야 할 자리</b>와 자주 틀리는 곳을 적어 두었습니다. '+
-      '목차 이름만 있고 <b>약관 원문은 없습니다.</b></div>'+
+      '목차 이름만 있고 <b>약관 원문은 없습니다.</b></div></details>'+
       '<div class="notice">치료 과정은 <b>일반적인 흐름의 예시</b>이며 실제 치료는 주치의 판단에 따릅니다. '+
       '어떤 담보가 나오는지는 <b>가입한 약관</b>이 정하고, 최종 지급은 <b>보험사 심사 결과에 따릅니다.</b> '+
       '이 화면의 숫자는 출처가 있는 것만 적었습니다 — 확인하지 못한 값은 적지 않았습니다.</div>'+
@@ -85855,8 +85896,9 @@ var CUW_OPEN_KEY='apex_cuw_open_v1';
 function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
-  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869)도 같이 폅니다 (5번) */
-  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold'),function(d){
+  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
+     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905)도 같이 폅니다 (5번) */
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
 }
