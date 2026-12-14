@@ -245,7 +245,7 @@
       (nB ? '<div class="bwk-sum">매달 나가는 돈(납입 중 ' + nB + '건) <b>' + g.fee(sumB) + '</b></div>' : '') + '</section>';
     /* ② 새로 넣을 것 */
     h += '<section class="bwk-card" id="bwkNew"><span class="colh">바꾸면</span><div class="hd"><h3><span class="no">2</span>바꾼 뒤 보험 <em>새로 ' + S.after.length + '건</em></h3>' +
-      '<span class="r"><button class="bwk-b" onclick="ppPick()" title="여러 개를 한 번에 골라도 됩니다 — 하나씩 차례로 읽습니다">📄 제안서 PDF · 사진 (여러 개)</button><button class="bwk-b" onclick="addPol(\'after\')">＋ 손으로</button></span></div>' +
+      '<span class="r"><button class="bwk-b" onclick="ppPick()" title="여러 개를 한 번에 골라도 됩니다 — 한 표에 나란히 섭니다">📄 제안서 PDF · 사진 (여러 개)</button><button class="bwk-b" onclick="addPol(\'after\')">＋ 손으로</button></span></div>' +
       '<p class="hint">제안서를 올리면 회사 · 상품 · 보험료 · 담보를 읽어 표로 띄웁니다 — 틀린 칸은 고쳐서 넣으세요. 여럿이면 <b>순위</b>가 붙습니다.</p>' +
       '<div id="ppBox"></div>' +
       (typeof g.bsgKeepRows === 'function' ? g.bsgKeepRows() : '') +   /* 판 X832 — 남는 계약(유지 · 배서)을 오른쪽에도 — 누르는 곳은 왼쪽 한 곳 */

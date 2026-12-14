@@ -3302,7 +3302,8 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <script src="ba-fill.js?v=1"></script>
 <script src="ba-talk.js?v=1"></script>
 <script src="ba-lite.js?v=1"></script>
-<script src="ba-work.js?v=8"></script>
+<script src="ba-work.js?v=9"></script>
+<script src="ba-ppb.js?v=1"></script>
 <script src="ba-flat.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
@@ -5841,13 +5842,16 @@ function rankFill(k,v,base){
   var gap=t-have;if(gap<=0)return null;
   var add=Math.min(v,gap);return {k:k,f:add/t,have:have,t:t,add:add};
 }
+/* 판 X894 — 담보 한 벌(cov)이 지금 빈 곳을 얼마나 채우나 — 「🥇 제안 순위」 와 여러 제안서 표(ba-ppb.js)가 <b>같은 셈</b>을 씁니다 (5번) */
+function rankScore(cov,base){var parts=[],sc=0,k;
+  for(k in cov)if(cov.hasOwnProperty(k)&&MID[k]){
+    var x=rankFill(k,num(cov[k]),base);if(!x)continue;
+    var pr=rankPri(MID[k]);x.p=pr.p;x.s=x.f*RANK_W[pr.p];sc+=x.s;parts.push(x);}
+  return {sc:sc,parts:parts};}
 function rankProps(){
   var base=rankBase();
   var L=S.after.map(function(p,i){
-    var parts=[],sc=0,k;
-    for(k in p.cov)if(p.cov.hasOwnProperty(k)&&MID[k]){
-      var x=rankFill(k,num(p.cov[k]),base);if(!x)continue;
-      var pr=rankPri(MID[k]);x.p=pr.p;x.s=x.f*RANK_W[pr.p];sc+=x.s;parts.push(x);}
+    var R=rankScore(p.cov,base),parts=R.parts,sc=R.sc;
     /* 판 X410 — 이유는 <b>큰 자리부터</b> 보인다. 채움 비율(s)로만 줄 세우면 유사암 1,000 · 질병 수술비 30만원처럼
        작은 담보가 100% 라서 앞에 서고, 급여 암주요치료비 · 뇌혈관 같은 큰 자리가 「그 밖에」 로 묻혔다(실제 제안서로 확인).
        점수(sc)는 그대로 — 보이는 순서만: 급함 → 기준 있는 담보 → 설계 순서 → 채우는 금액 */
@@ -11269,35 +11273,18 @@ function ppPick(){var f=document.getElementById('ppFile');
   if(!f){f=document.createElement('input');f.type='file';f.id='ppFile';f.accept='application/pdf,.pdf,image/*';f.multiple=true;f.style.display='none';
     f.addEventListener('change',function(){var L=[].slice.call(this.files||[]);this.value='';ppMany(L);});document.body.appendChild(f);}
   f.click();}
-function ppSet(h){var e=document.getElementById('ppBox');if(!e)return;
-  /* 판 X865 — 여러 제안서를 읽는 중이면 맨 위에 「몇 번째인가」 · 읽다 막힌 제안서(경고만 선 자리)에는 다음으로 가는 단추 */
-  var Q=window.__PPQ;
-  if(Q&&h&&/class="note w"/.test(h)&&!/class="ppv"/.test(h))h+='<div class="ppa"><button class="btn" onclick="ppNext(\'skip\')">'+(Q.rest.length?'다음 제안서 읽기 ▶':'끝내기')+'</button></div>';
-  e.innerHTML=(Q?ppQHead():'')+h;ppGoTop();}
-/* ══ 판 X865 — 제안서 여러 개를 한 번에 ══════════════════════════════════════════
-   사장님 말씀 2026-12-13 「새로운 제안서 여러개도 받아들일수 있도록 만들어줘」.
-   여러 개를 고르거나 끌어다 놓으면 <b>하나씩 차례로</b> 읽습니다 — 한 장씩 원문과 맞춰 보고 넣거나 건너뛰면 다음 것.
-   (한꺼번에 확인 없이 넣지 않습니다 — 회사마다 서식이 달라 틀릴 수 있어 사람이 한 번은 봐야 합니다 · 1번) */
-window.__PPQ=null;
+function ppSet(h){var e=document.getElementById('ppBox');if(!e)return;e.innerHTML=h;ppGoTop();}
+/* ══ 판 X865 → X894 — 제안서 여러 개를 한 번에 ══════════════════════════════════════
+   사장님 말씀 2026-12-13 「새로운 제안서 여러개도 받아들일수 있도록 만들어줘」 →
+   2026-12-14 「전후 비교자료 (제안서입력) 하는게 파일이 바뀌니까 어려운데?」 → 고르신 시안 「B+C」.
+   예전(X865)에는 하나씩 차례로 읽어 <b>다음 파일로 넘어가면 앞 파일이 사라졌습니다</b>.
+   이제 둘 이상이면 <b>한 판에 나란히</b>(ba-ppb.js · ppbStart) — 넘기는 일이 없습니다. 하나면 예전 그대로 자세히 봅니다.
+   (확인 없이 넣지 않습니다 — 못 알아본 줄은 주황 칸으로 남아 사람이 고를 때까지 그 제안서는 안 들어갑니다 · 1번) */
 function ppMany(list){
   list=[].slice.call(list||[]).filter(function(f){return !!f;});if(!list.length)return;
-  if(list.length===1){window.__PPQ=null;ppRead(list[0]);return;}
-  window.__PPQ={n:list.length,i:1,rest:list.slice(1),cur:list[0].name||'',done:[],skip:[]};
-  ppRead(list[0]);}
-function ppQHead(){var Q=window.__PPQ;if(!Q)return '';
-  return '<div class="ppq"><span class="ppqn">📚 제안서 '+Q.i+' / '+Q.n+'</span>'+
-    '<span class="ppql">'+(Q.rest.length?'넣거나 건너뛰면 다음 제안서를 읽습니다 · 남은 것 — '+Q.rest.map(function(f){return esc(f.name||'');}).join(' · '):'마지막 제안서입니다')+'</span>'+
-    '<button class="mini" onclick="ppQStop()">모두 그만</button></div>';}
-function ppNext(how){var Q=window.__PPQ;if(!Q)return false;
-  if(how==='go')Q.done.push(Q.cur);else Q.skip.push(Q.cur);
-  window.__PP=null;
-  if(!Q.rest.length){window.__PPQ=null;
-    ppSet('<div class="note i">📚 <b>제안서 '+Q.n+'개를 다 봤습니다</b> — 넣은 것 <b>'+Q.done.length+'개</b>'+(Q.done.length?'('+Q.done.map(esc).join(' · ')+')':'')+
-      (Q.skip.length?' · 건너뛴 것 <b>'+Q.skip.length+'개</b>('+Q.skip.map(esc).join(' · ')+')':'')+' · 넣은 것은 <b>③ 추가 보험</b>에서 언제든 고칠 수 있습니다.</div>');
-    return true;}
-  var f=Q.rest.shift();Q.i++;Q.cur=f.name||'';ppRead(f);return true;}
-function ppQStop(){var Q=window.__PPQ;window.__PPQ=null;window.__PP=null;
-  ppSet(Q&&Q.done.length?'<div class="note i">📚 그만 읽었습니다 — 넣은 제안서 <b>'+Q.done.length+'개</b>('+Q.done.map(esc).join(' · ')+')는 ③ 추가 보험에 그대로 있습니다.</div>':'');}
+  if(typeof ppbOn==='function'&&ppbOn()){ppbAdd(list);return;}   /* 표가 열려 있으면 그 표에 더합니다 */
+  if(list.length===1||typeof ppbStart!=='function'){ppRead(list[0]);return;}
+  ppbStart(list);}
 /* 넣기 단추는 위 머리 띠(.bar · 폰에선 여러 줄) 바로 밑에 붙는다 (판 X437) */
 function ppGoTop(){var g=document.querySelector('.ppgo'),b=document.querySelector('.bar');if(g&&b)g.style.top=b.offsetHeight+'px';}
 window.addEventListener('resize',ppGoTop);
@@ -11331,27 +11318,33 @@ function ppPdfPages(file,max){
       /* 숨겨진 탭에서는 render 가 그리기를 기다리며 멈춘다 — intent:'print' 로 피한다 */
       return pdfWait(pg.render({canvasContext:c.getContext('2d'),viewport:vp,intent:'print'}).promise,15000,'쪽 그리기').then(function(){imgs.push(c);});});});})(i);}
     return chain.then(function(){return imgs;});});});});}
-function ppDone(txt,file,ocr){
-  var P=ppParse(txt,file.name,ocr);P.ocr=!!ocr;
-  if(!P.ok){ppSet('<div class="note w">담보 이름과 금액을 <b>한 줄도 못 찾았습니다.</b> 아무것도 넣지 않았습니다 — <b>「+ 제안 더하기」</b> 로 적어 주세요.</div>');return;}
-  window.__PP={P:P,name:file.name};ppSet(ppPreview());}
-function ppOcrMsg(i,n,what){ppSet('<div class="note i">🔎 <b>'+what+'</b>에서 글자를 읽는 중… '+(n>1?(i+' / '+n+'쪽 · '):'')+'처음 한 번은 글자 사전을 받느라 <b>30초쯤</b> 걸립니다.</div>');}
+/* 판 X894 — 읽기는 <b>여기 한 곳</b> (5번). 한 개(ppRead · 자세히)도 여러 개(ba-ppb.js 표)도 이것을 부릅니다.
+   tick(html) 로 「읽는 중」 을 알리고, 다 읽으면 P(ppParse 결과 · 원문 줄 P.lines 포함)를 돌려줍니다. */
+function ppOcrTxt(i,n,what){return '🔎 <b>'+what+'</b>에서 글자를 읽는 중… '+(n>1?(i+' / '+n+'쪽 · '):'')+'처음 한 번은 글자 사전을 받느라 <b>30초쯤</b> 걸립니다.';}
+function ppLoad(file,tick){
+  tick=tick||function(){};
+  return new Promise(function(res,rej){
+    function done(t,ocr){var P=ppParse(t,file.name,ocr);P.ocr=!!ocr;
+      P.lines=(''+t).split(/\r?\n/).map(function(l){return l.replace(/\s+/g,' ').trim();}).filter(Boolean).slice(0,3000);   /* 원문 옆에 대어 고치기(ba-ppb.js)용 */
+      if(typeof ppbApplyLearn==='function')ppbApplyLearn(P);   /* 지난번 사람이 고른 칸 — 같은 이름이면 그 칸으로 */
+      if(!P.ok){rej(new Error('담보 이름과 금액을 <b>한 줄도 못 찾았습니다.</b>'));return;}
+      res(P);}
+    function fail(what){return function(e){rej(new Error(what+' — '+esc((e&&e.message)||'')));};}
+    var isImg=/^image\//.test(file.type||'')||/\.(png|jpe?g|webp|bmp)$/i.test(file.name||'');
+    if(isImg){tick(ppOcrTxt(1,1,'사진'));
+      ppOcrImgs([file],function(i,n){tick(ppOcrTxt(i,n,'사진'));}).then(function(t){done(t,true);},fail('사진을 읽지 못했습니다'));return;}
+    tick('📄 <b>'+esc(file.name)+'</b> 을(를) 읽는 중…');
+    extractPdfText(file).then(function(txt){
+      if(txt&&txt.replace(/\s/g,'').length>=80){done(txt,false);return;}
+      /* 글자가 없는 PDF(스캔) — 쪽을 그림으로 그려 글자 인식 */
+      tick(ppOcrTxt(0,6,'스캔 PDF'));
+      ppPdfPages(file,6).then(function(imgs){return ppOcrImgs(imgs,function(i,n){tick(ppOcrTxt(i,n,'스캔 PDF'));});})
+        .then(function(t){done(t,true);},fail('스캔 PDF 를 읽지 못했습니다'));
+    },fail('PDF 를 열지 못했습니다'));});}
 function ppRead(file){
   if(!file)return;
-  var isImg=/^image\//.test(file.type||'')||/\.(png|jpe?g|webp|bmp)$/i.test(file.name||'');
-  if(isImg){
-    ppOcrMsg(1,1,'사진');
-    ppOcrImgs([file],function(i,n){ppOcrMsg(i,n,'사진');}).then(function(t){ppDone(t,file,true);},
-      function(e){ppSet('<div class="note w">사진을 읽지 못했습니다 — '+esc((e&&e.message)||'')+' · <b>「+ 제안 더하기」</b> 로 적어 주세요.</div>');});
-    return;}
-  ppSet('<div class="note i">📄 <b>'+esc(file.name)+'</b> 을(를) 읽는 중…</div>');
-  extractPdfText(file).then(function(txt){
-    if(txt&&txt.replace(/\s/g,'').length>=80){ppDone(txt,file,false);return;}
-    /* 글자가 없는 PDF(스캔) — 쪽을 그림으로 그려 글자 인식 */
-    ppOcrMsg(0,6,'스캔 PDF');
-    ppPdfPages(file,6).then(function(imgs){return ppOcrImgs(imgs,function(i,n){ppOcrMsg(i,n,'스캔 PDF');});})
-      .then(function(t){ppDone(t,file,true);},function(e){ppSet('<div class="note w">스캔 PDF 를 읽지 못했습니다 — '+esc((e&&e.message)||'')+' · <b>「+ 제안 더하기」</b> 로 적어 주세요.</div>');});
-  },function(e){ppSet('<div class="note w">PDF 를 열지 못했습니다 — '+esc((e&&e.message)||'')+'</div>');});}
+  ppLoad(file,function(h){ppSet('<div class="note i">'+h+'</div>');}).then(function(P){window.__PP={P:P,name:file.name};ppSet(ppPreview());},
+    function(e){ppSet('<div class="note w">'+e.message+' 아무것도 넣지 않았습니다 — <b>「+ 제안 더하기」</b> 로 적어 주세요.</div>');});}
 /* 표 머리를 못 찾으면(사진 · 「지급금액」 표) — 담보 이름과 금액이 한 줄에 같이 있는 줄만 고른다 */
 function ppLoose(lines){
   var rows=[];
@@ -11379,7 +11372,7 @@ function ppPreview(){
     '<td><input class="amt" value="'+(r.v===null||r.v===undefined?'':(Math.round(r.v*100)/100))+'" inputmode="decimal" oninput="ppAmt(\''+arr+'\','+i+',this.value)"> <i>만원</i></td></tr>';}
   var nExt=P.ext.filter(function(r){return !r.dup;}).length,nOn=P.rows.filter(function(r){return r.on;}).length,nDup=P.rows.filter(function(r){return r.dup;}).length,nUsd=P.rows.concat(P.other).filter(function(r){return r.usd;}).length,nAdd=P.rows.filter(function(r){return r.why==='add';}).length,nTv=P.rows.concat(P.ext).filter(function(r){return r.tv!=null;}).length;
   return '<div class="ppv"><div class="pph">📄 <b>'+esc(X.name)+'</b> — 읽었습니다 · <b>틀린 칸은 여기서 고치고</b> 넣으세요</div>'+
-    '<div class="ppgo"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">'+(window.__PPQ?'건너뛰기 ▶':'취소')+'</button></div>'+
+    '<div class="ppgo"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">'+(X.bi!=null?'← 표로 돌아가기':'취소')+'</button></div>'+
     /* 무엇을 확인해야 하는지 — 세 줄로 먼저 (판 X346) */
     '<div class="ppc"><span class="g">✓ 알아본 담보 <b>'+P.rows.length+'</b>줄 — 체크된 <b>'+nOn+'</b>줄이 들어갑니다</span>'+
       (nDup?'<span class="y">같은 담보 · 조건만 다른 줄 <b>'+nDup+'</b>줄은 <b>큰 금액 하나만</b> 체크해 두었습니다</span>':'')+(nAdd?'<span class="g">따로 붙는 특약 <b>'+nAdd+'</b>줄은 <b>더해서</b> 넣습니다</span>':'')+(nTv?'<span class="y">표 가입금액과 보장내용 지급액이 달라 <b>보장내용</b> 금액으로 읽은 줄 <b>'+nTv+'</b> — 원문을 꼭 보세요</span>':'')+
@@ -11401,7 +11394,7 @@ function ppPreview(){
       '<table class="ppt hidedup" data-a="ext"><tbody>'+P.ext.map(function(r,i){return row(r,i,'ext');}).join('')+'</tbody></table></div>':'')+
     (P.other.length?'<details class="ppo" open><summary>❓ 담보처럼 보이지만 <b>이름을 못 알아본 줄 '+P.other.length+'개</b> — 담보를 골라 체크하면 같이 들어갑니다</summary><table class="ppt" data-a="other"><tbody>'+
       P.other.map(function(r,i){return row(r,i,'other');}).join('')+'</tbody></table></details>':'')+
-    '<div class="ppa"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">'+(window.__PPQ?'건너뛰기 ▶':'취소')+'</button>'+
+    '<div class="ppa"><button class="btn go" onclick="ppGo()">✅ 이대로 ③ 추가 보험에 넣기</button><button class="mini" onclick="ppCancel()">'+(X.bi!=null?'← 표로 돌아가기':'취소')+'</button>'+
      '<span>넣은 뒤에도 <b>③ 추가 보험</b>에서 언제든 고칠 수 있습니다. 회사마다 서식이 달라 <b>틀릴 수 있으니</b> 원문 줄과 꼭 맞춰 보세요.</span></div></div>';}
 /* 판 X606 — 「못 읽은 줄」: 표 안에 금액이 있는데 담보로 못 만든 줄 · 글꼴이 숨긴 글자가 든 줄. 원문 그대로 보이고 넣지 않는다 */
 function ppMissHtml(P){var L=P.miss||[];if(!L.length&&!P.garb)return '';
@@ -11410,29 +11403,34 @@ function ppMissHtml(P){var L=P.miss||[];if(!L.length&&!P.garb)return '';
     '아래 줄은 <b>원문 그대로</b>입니다 — 제안서를 보고 맞는 담보면 <b>「+ 제안 더하기」</b> 또는 <b>③ 추가 보험</b>에서 직접 적어 주세요.'+
     (L.length?'<ol>'+L.map(function(m){return '<li><code>'+esc(m.raw)+'</code><i>'+esc(m.why)+'</i></li>';}).join('')+'</ol>':'')+'</div>';}
 function ppTog(a,i,on){__PP.P[a][i].on=on;var t=document.querySelector('.ppv .ppt[data-a="'+a+'"]');if(t){var tr=t.querySelectorAll('tbody tr')[i];if(tr)tr.className=on?'':'off';}}
-function ppKey(a,i,k){var r=__PP.P[a][i];r.k=k;if(k)r.d=PP_K2D[k]||r.d;if(k&&a!=='rows')r.on=true;ppSet(ppPreview());if(k&&a==='other'){var d=document.querySelector('.ppo');if(d)d.open=true;}}
+function ppKey(a,i,k){var r=__PP.P[a][i];r.k=k;if(a==='other'&&typeof ppbTeach==='function')ppbTeach(r.raw,k);if(k)r.d=PP_K2D[k]||r.d;if(k&&a!=='rows')r.on=true;ppSet(ppPreview());if(k&&a==='other'){var d=document.querySelector('.ppo');if(d)d.open=true;}}
 /* 그 줄이 무엇인지 — 담보사전의 한 줄(w) 그대로. 사전에 없으면 안 적는다(지어내지 않음) */
 function ppExp(r){if(r.d==='similar'&&/치료|수술|방사선|약물/.test((''+r.raw).split(' · ')[0]))return '<small class="ppx">📚 <b>유사암(갑상선암 · 기타피부암 등) 치료비</b> — 진단비가 아니라 <b>치료를 받을 때</b>의 담보입니다(담보사전에는 따로 없음).</small>';var D=ppDict(r.d);if(!D)return '';
   return '<small class="ppx">📚 <b>'+esc(D.n)+'</b> — '+esc(D.w)+(D.c?'<i> 꼭 볼 것: '+esc(D.c)+'</i>':'')+'</small>';}
 function ppAmt(a,i,v){var n=parseFloat(covIn(v));__PP.P[a][i].v=isFinite(n)?n:null;}
-function ppCancel(){if(window.__PPQ&&ppNext('skip'))return;window.__PP=null;ppSet('');}
-function ppGo(){
-  var X=window.__PP;if(!X)return;var P=X.P,cov={},n=0;
-  var ext=[];
+function ppCancel(){var X=window.__PP;window.__PP=null;ppSet('');if(X&&X.bi!=null&&typeof ppbOpen==='function')ppbOpen();}
+/* 판 X894 — 제안서 한 장이 <b>무엇을 넣나</b>는 여기 한 곳에서 셉니다 (5번) — 넣기(ppPush)도, 여러 개 표(ba-ppb.js)의 칸 금액도 이것 */
+function ppCov(P){var cov={},n=0,ext=[];
   P.rows.concat(P.other,P.ext).forEach(function(r){if(!r.on||!r.k||!(r.v>0))return;cov[r.k]=String(Math.round(((parseFloat(cov[r.k])||0)+r.v)*100)/100);n++;});
   P.ext.forEach(function(r){if(!r.on||r.k)return;ext.push({d:r.d,n:(''+r.raw).split(' · ')[0].slice(0,60)+(r.per?' (1회당)':''),raw:r.raw,v:(r.v>0?r.v:null)});});   /* 이름은 제안서 원문 — 「80% 이상」 같은 조건이 사라지지 않게 */
-  if(!n&&!ext.length){alert('넣을 담보가 없습니다 — 체크와 금액을 확인해 주세요.');return;}
+  return {cov:cov,n:n,ext:ext};}
+function ppPush(P,name){var c=ppCov(P);if(!c.n&&!c.ext.length)return null;
   var d=new Date(),st=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
-  var p={id:nid(),co:P.co||'',nm:P.nm||'',term:P.term||'',start:st,years:P.years||'',premMan:P.premMan||'',premMan2:'',act:'keep',kb:false,cov:cov,cov2:{},pp:X.name,ext:ext};
-  S.after.push(p);S.polOpen[p.id]=true;window.__PP=null;save();render();
-  toast('제안서를 ③ 추가 보험에 넣었습니다 — 담보 '+n+'개'+(ext.length?(' · 참고 담보 '+ext.length+'개'):''));
-  if(window.__PPQ)ppNext('go');   /* 판 X865 — 여러 개면 다음 제안서로 */
+  var p={id:nid(),co:P.co||'',nm:P.nm||'',term:P.term||'',start:st,years:P.years||'',premMan:P.premMan||'',premMan2:'',act:'keep',kb:false,cov:c.cov,cov2:{},pp:name,ext:c.ext};
+  S.after.push(p);S.polOpen[p.id]=true;return {p:p,n:c.n,ext:c.ext.length};}
+function ppGo(){
+  var X=window.__PP;if(!X)return;
+  var r=ppPush(X.P,X.name);
+  if(!r){alert('넣을 담보가 없습니다 — 체크와 금액을 확인해 주세요.');return;}
+  window.__PP=null;save();render();
+  toast('제안서를 ③ 추가 보험에 넣었습니다 — 담보 '+r.n+'개'+(r.ext?(' · 참고 담보 '+r.ext+'개'):''));
+  if(X.bi!=null&&typeof ppbDoneOne==='function')ppbDoneOne(X.bi);   /* 판 X894 — 표에서 「하나씩 보기」 로 왔으면 표로 돌아갑니다 */
 }
 function ppHtml(){
   return '<div class="kb pp"><div class="kh"><b>📄 상품 제안서(가입설계서) PDF</b>'+
     '<span style="color:var(--gy);font-weight:700">올리면 회사 · 상품 · 보험료 · 담보를 읽어 표로 띄웁니다 — 틀린 칸은 고쳐서 넣으세요</span>'+
     '<button class="btn" onclick="ppPick()">제안서 · 사진 고르기 (여러 개 한 번에)</button></div><div id="ppBox"></div>'+
-    '<div class="drop" id="ppDrop">여기에 <b>제안서 PDF · 설계서 사진(캡처)</b> 을 <b>여러 개 한꺼번에</b> 끌어다 놓으셔도 됩니다(하나씩 차례로 읽습니다) · 사진 · 스캔은 글자를 <b>짐작해</b> 읽어 틀릴 수 있습니다</div></div>';
+    '<div class="drop" id="ppDrop">여기에 <b>제안서 PDF · 설계서 사진(캡처)</b> 을 <b>여러 개 한꺼번에</b> 끌어다 놓으셔도 됩니다(여러 개면 <b>한 표에 나란히</b> 섭니다) · 사진 · 스캔은 글자를 <b>짐작해</b> 읽어 틀릴 수 있습니다</div></div>';
 }
 document.addEventListener('drop',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('#ppDrop');if(!t)return;
