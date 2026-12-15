@@ -1988,7 +1988,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 .sidebar .input-guide .ig-desc{color:#4B5563}
 </style>
 <style id="psdCss">
-/* 판 X950 · 사장님 카드 「다시 넣기 (지금 11월 모양 위에)」 2026-12-15 — 12-05 연금 한 화면(판 X752)을 11월 판 계산기에 되살림.
+/* 판 X953 · 사장님 카드 「다시 넣기 (지금 11월 모양 위에)」 2026-12-15 — 12-05 연금 한 화면(판 X752)을 11월 판 계산기에 되살림.
    11월 판은 pb-theme.css 를 안 불러 --pb-* 가 없으므로, 연금 화면 안에서만 같은 값을 둡니다(값은 재무설계/pb-theme.css 와 같음 · 다른 화면 색은 안 바뀜). */
 #pension-sim, .psd, .pso{ --pb-card:#FFFFFF; --pb-ink:#14181F; --pb-line:#E6E1D6; --pb-line2:#F1EDE5; --pb-mute:#676D79; --pb-navy:#0E2340; --pb-navy2:#1D3A63; --pb-navyL:#EDF0F5;
   --pb-neg:#A32630; --pb-negF:#C8414B; --pb-negL:#FAECEC; --pb-pos:#1E6B4E; --pb-posF:#2F8F68; --pb-posL:#E9F3EE; --pb-slate:#8C97A8; --pb-sub:#5A616D; --pb-warn:#8A5410; --pb-warnL:#FBF3E4; }
@@ -11272,7 +11272,7 @@ function psSet(k,v){
    값을 지어내지 않는다. 목표가 비어 있으면 막대를 세우지 않고
    <b>무엇을 채워야 하는지</b>를 말한다.                             */
 function psOneHtml(name,target,now,plus,gap,rage,years,basis){
-  /* 판 X950 — 「함께라면」 이 변액 가정(펀드 수익률)으로 선 값이면 그 줄에도 「가정」 이라고 끝까지 밝힙니다(1번).
+  /* 판 X953 — 「함께라면」 이 변액 가정(펀드 수익률)으로 선 값이면 그 줄에도 「가정」 이라고 끝까지 밝힙니다(1번).
      12-05 판은 받는 돈 칸에만 (가정)이 있고 이 칸 문장에는 없었습니다 */
   var bTag=basis?' <small style="color:var(--pb-warn)">('+basis+')</small>':'';
   if(target<=0)
