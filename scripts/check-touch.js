@@ -82,10 +82,10 @@ const STAGES = ['TA', 'AP', 'PC', 'CS'];
   is(S.touchOf('계약완료').length === 0 && S.touchOf('증권전달').length === 0 &&
      S.touchOf('').length === 0 && S.touchOf(null).length === 0,
      '  표에 없는 단계는 <b>빈 배열</b> — 지어내지 않는다 (1번)');
-  /* [1-1] 🪜 판 X858 — 새 뜻으로 읽기: AP = 만남·제안(AP + 표의 PC) · PC = 청약(표의 CS) · 옛 「CS」 도 청약 */
+  /* [1-1] 🪜 판 X950 — 새 뜻으로 읽기: AP = 만남·보장분석(표의 AP) · PC = 제안·청약(표의 PC + CS) · 옛 「CS」 도 같은 칸 */
   const kOf = st => S.touchOf(st).map(x => x.k).join(',');
-  is(kOf('AP') === 'ap-eve,ap-miss,ap-after,pc-sent,pc-think,pc-family' && kOf('PC') === 'cs-prep,cs-wait,cs-done' && kOf('CS') === kOf('PC') && kOf('TA') === 'ta-first,ta-later,ta-kakao',
-     '  새 뜻으로 읽는다 — AP 만남·제안 ' + S.touchOf('AP').length + ' · PC 청약 ' + kOf('PC') + ' · 옛 CS 도 청약');
+  is(kOf('AP') === 'ap-eve,ap-miss,ap-after' && kOf('PC') === 'pc-sent,pc-think,pc-family,cs-prep,cs-wait,cs-done' && kOf('CS') === kOf('PC') && kOf('TA') === 'ta-first,ta-later,ta-kakao',
+     '  새 뜻으로 읽는다 — AP 만남·보장분석 ' + S.touchOf('AP').length + ' · PC 제안·청약 ' + kOf('PC') + ' · 옛 CS 도 같은 칸');
   is(S.touch.AP.length === 3 && S.touch.PC.length === 3, '  표는 안 건드린다 — 같은 글이 두 칸에 두 벌로 서지 않는다');
   const c1 = S.touchOf('TA'); c1.pop();
   is(S.touchOf('TA').length === 3, '  받아 간 쪽이 고쳐도 표는 안 바뀐다 (복사본을 준다)');
@@ -363,10 +363,10 @@ const STAGES = ['TA', 'AP', 'PC', 'CS'];
     host.remove();
     return { before, after, kept, cs, reopen };
   });
-  is(late.before === 0 && late.after === 'cs-prep,cs-wait,cs-done',   /* 🪜 판 X858 — PC = 청약 */
+  is(late.before === 0 && late.after === 'pc-sent,pc-think,pc-family,cs-prep,cs-wait,cs-done',   /* 🪜 판 X950 — PC = 제안 · 청약 */
      '  배정 DB 가 늦게 와도 💬 칸이 <b>다시 선다</b> — 처음 ' + late.before + '칸 → 온 뒤 ' + late.after);
   is(late.kept, '  같은 글이면 손대지 않는다 — 펴 둔 칸이 안 닫힌다');
-  is(late.cs === 'ap-eve,ap-miss,ap-after,pc-sent,pc-think,pc-family' && late.reopen, '  단계가 바뀌면 새 글로 · 펴 둔 것은 편 채로 — ' + late.cs);
+  is(late.cs === 'ap-eve,ap-miss,ap-after' && late.reopen, '  단계가 바뀌면 새 글로 · 펴 둔 것은 편 채로 — ' + late.cs);
   is(/cuwSayPaint\(c\)/.test(body(APP, 'function cuwPaint(')), '  cuwPaint(고객 창을 다시 그리는 한 곳)가 cuwSayPaint 를 부른다');
   /* 📅 진짜 화면에서 — 장소를 적고 글을 고르면 미리 보기가 그 자리에서 바뀌고, 보낼 글이 그것이다 */
   const AP7 = await A.pg.evaluate(() => {
@@ -393,8 +393,8 @@ const STAGES = ['TA', 'AP', 'PC', 'CS'];
      '  「전날 확인」 을 고르면 💬 문자로 열기가 담는 글이 그 글이다 — 적은 장소·날짜 그대로');
   is(!AP7.stored, '  적은 장소는 <b>어디에도 저장하지 않는다</b> (이 기기 저장칸 0곳)');
   const TAB = await A.pg.evaluate(() => {
-    /* 🪜 판 X858 — 「제안을 보여 드린 다음 날(pc-sent)」 은 이제 AP(만남·제안) 칸에서 섭니다 */
-    window.cmCliOf = () => ({ id: 'c1', stage: 'AP' }); CUS.db = { stage: 'AP', source: '', phone: '010-1234-5678' }; CUS.calls = [];
+    /* 🪜 판 X950 — 「제안을 보여 드린 다음 날(pc-sent)」 은 PC(제안·청약) 칸에서 섭니다 */
+    window.cmCliOf = () => ({ id: 'c1', stage: 'PC' }); CUS.db = { stage: 'PC', source: '', phone: '010-1234-5678' }; CUS.calls = [];
     const b = document.createElement('div'); b.innerHTML = cmSayHtml('c1'); document.body.appendChild(b);
     const sit = b.querySelector('.cus-tc-s[data-k="pc-sent"]'); sit.open = true;
     const shown = () => [].filter.call(sit.querySelectorAll('.cus-tc-pane'), e => getComputedStyle(e).display !== 'none').map(e => e.getAttribute('data-p')).join(',');

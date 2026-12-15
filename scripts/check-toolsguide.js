@@ -77,7 +77,7 @@ let h = A.w.tlpBodyHtml();
 const pcItems = BOX[ix('PC')].items;
 const first3 = (h.match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 3).map(s => s.match(/go\('([^']+)'/)[1]);
 is(JSON.stringify(first3) === JSON.stringify(pcItems.slice(0, 3)), '①②③ = 표(BOX) 의 그 칸 앞 셋 — ' + first3.join(' · '));
-is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 관리<\/b>/.test(h) && !/PC 제안|CS 청약/.test(h), '「더 보기」 · 다음 → CS 관리(판 X858 — 청약 다음은 증권 · 소개 · 관리)');
+is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 관리·청구<\/b>/.test(h) && !/AP 만남·제안|CS 청약/.test(h), '「더 보기」 · 다음 → CS 관리·청구(판 X950 — 제안·청약 다음은 증권전달 · 관리 · 청구)');
 is(/<ORIG>$/.test(h) && /^<div class="tg" id="tgCard">/.test(h), '맨 위에 한 칸 + 원래 도구 화면 그대로 아래');
 A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
 const f2 = (A.w.tlpBodyHtml().match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 1).map(s => s.match(/go\('([^']+)'/)[1]);

@@ -119,7 +119,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     const T = { AP: await toolsOf('AP'), PC: await toolsOf('PC'), CS: await toolsOf('CS') };
     const sub = (a, b) => a.length > 0 && a.every(x => b.indexOf(x) >= 0);
     is(sub(box.cheong, T.PC), '[4] PC 칸 = 「청약」 묶음 도구 — ' + box.cheong.join(',') + ' ⊂ ' + T.PC.join(','));
-    is(sub(box.jean, T.AP), '[4] AP 칸에 「제안」 묶음 도구 — ' + box.jean.length + '개');
+    is(sub(box.jean, T.PC), '[4] PC 칸에 「제안」 묶음 도구 — ' + box.jean.length + '개 (판 X950 — PC = 제안 · 청약)');
     is(sub(box.sogae, T.CS) && sub(box.after, T.CS), '[4] CS 칸 = 「소개」(증권전달) 묶음 + 사후관리 — ' + T.CS.join(','));
     is(!box.jean.filter(x => box.cheong.indexOf(x) < 0).some(x => T.PC.indexOf(x) >= 0), '[4] PC(청약) 칸에 제안서 묶음만의 도구가 안 섞임');
     /* [5] 미리 보기 */

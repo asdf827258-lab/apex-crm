@@ -70,19 +70,22 @@ var BOX=[
        표(여기)에만 없어서 카드에서 안 보였습니다 — 두 목록은 뜻이 달라
        쌍둥이가 아닙니다(know 는 「무엇을 가리나」, 여기는 「무엇을 쥐나」). */
   items:['ta_script','cs_assist','sangdam','voiceasst']},
- {when:'AP', sub:'만나서 펴 놓고 · 제안까지', st:['AP'],
+ {when:'AP', sub:'만나서 펴 놓는 자리 — 보장분석', st:['AP'],
   /* ★ frmake(전&후 만들기)도 사장님이 AP 에 못 박으신 것입니다
      🪜 판 X858 — 사장님 말씀 (2026-12-12) 「pc가 청약」: AP 가 <b>만남 · 보장분석 · 제안</b> 까지입니다.
      그래서 옛 「PC(제안서를 들고 다시 묻는 자리)」 줄의 도구가 <b>뒤에</b> 붙습니다 — 한 개도 안 빠집니다(되풀이는 한 번).
      그 줄에서 사장님이 못 박으신 자리(2026-09-18 전&후 · 보장분석 · 제안서 비교 · 2026-10-09 예외질환)는 아래 뒤쪽 그대로입니다. */
-  items:['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find',
-         'bojang','compare','ref_underwrite','onecmp','ai_prop','katalk','finance','interpret','ins_asst']},
- {when:'PC', sub:'청약 — 걸릴 것을 먼저 본다', st:['PC','CS'],
+  /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」. AP 는 <b>만남 · 보장분석</b>까지,
+     제안 도구는 다시 PC 줄로 갑니다(판 X858 전 차례 그대로). 보장분석(bojang)은 AP 에도 둡니다 — 만남 자리에서 펴 놓는 것입니다. */
+  items:['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find','bojang']},
+ {when:'PC', sub:'제안 · 청약 — 걸리는 것을 풀고, 걸릴 것을 먼저 본다', st:['PC','CS'],
   /* 🪜 판 X858 — 사장님 말씀 (2026-12-12) 「pc가 청약」. 옛 「CS」 줄(청약)이 이 줄이 되었습니다.
      st 의 'CS' 는 <b>옛 뜻으로 적힌 배정 줄</b>(팀 DB 의 「CS」 는 모두 계약 전 · 2026-12-12 셈)이 이 도구를 받게 둔 것입니다.
      옛 「PC(제안)」 줄의 도구는 위 AP 줄 뒤로 옮겼습니다 — 사장님이 PC 에 못 박으신 「예외질환」(ref_underwrite)은
      청약 자리에도 원래 있었습니다. */
-  items:['med_disclosure','ref_underwrite','med_checkup','cs_gso']},
+  /* 🪜 판 X950 — 앞 열은 옛 「PC(제안)」 줄 그대로(2026-09-18 전&후 · 보장분석 · 제안서 비교 · 2026-10-09 예외질환), 뒤는 청약 도구 */
+  items:['frmake','bojang','compare','ref_underwrite','onecmp','ai_prop','katalk','finance','interpret','ins_asst',
+         'med_disclosure','med_checkup','cs_gso']},
  {when:'CS · 증권전달 · 소개', sub:'소개가 나오는 유일한 자리', st:['계약완료','증권전달','소개완료'],   /* 🪜 판 X858 — CS = 증권전달 · 소개 · 고객관리 */
   items:['pdel','contracts','endorse']},
  {when:'그 뒤 — 사후관리', sub:'이때 챙기면 다시 옵니다', st:[], k:'after',   /* k — 아래 POS(🪜 단계 띠)가 이 줄을 이름으로 찾습니다 (판 X857) */
@@ -139,9 +142,9 @@ function mineIds(s){
      이 표(posOf · pos)를 읽습니다 — 단계 이름을 화면에 적을 때는 stageLabel 을 부르십시오.                               */
 var POS=[
  {k:'TA', t:'TA', ab:'약속 잡기', s:'약속 잡기',              st:['미접촉','부재','TA'],                box:['TA','미접촉']},
- {k:'AP', t:'AP', ab:'만남·제안', s:'만남 · 보장분석 · 제안',   st:['AP'],                                box:['AP']},
- {k:'PC', t:'PC', ab:'청약', s:'청약',                   st:['PC'],                                box:['PC','CS']},   /* 🪜 판 X858 — 옛 「CS」(청약) 로 손수 보내 둔 도구도 이 칸에 */
- {k:'CS', t:'CS', ab:'고객관리', s:'증권전달 · 소개 · 고객관리',   st:['계약완료','증권전달','소개완료'],        box:['계약완료','증권전달','소개완료'], after:1}
+ {k:'AP', t:'AP', ab:'만남·보장분석', s:'첫 만남 · 보장분석',   st:['AP'],                                box:['AP']},   /* 🪜 판 X950 — 제안은 PC 로 */
+ {k:'PC', t:'PC', ab:'제안·청약', s:'제안 · 청약',             st:['PC'],                                box:['PC','CS']},   /* 🪜 판 X858 — 옛 「CS」(청약) 로 손수 보내 둔 도구도 이 칸에 */
+ {k:'CS', t:'CS', ab:'관리·청구', s:'증권전달 · 관리 · 청구 · 소개',   st:['계약완료','증권전달','소개완료'],        box:['계약완료','증권전달','소개완료'], after:1}
 ];
 /* 단계 값 → 포지션. old = 옛 뜻의 「CS」 를 읽어 옮긴 것(화면이 그렇다고 밝힙니다) */
 function posOf(st,won){
@@ -1457,8 +1460,8 @@ var TOUCH={
     tcR('「그냥 문자로 보내 주세요」','네, 그렇게 하겠습니다. 다만 보장 내용은 글로만 보시면 헷갈리실 수 있어서, 보시고 궁금하신 점이 생기면 그때 짧게라도 설명드리겠습니다.'),
     tcR('「좀 생각해 볼게요」','네, 충분히 생각해 보세요. 정리한 내용만 먼저 보내 드리고, 궁금하실 때 연락 주시면 됩니다.')],
    avoid:'그날 저녁에 「결정하셨어요?」 를 묻지 않습니다 · 들은 개인 사정을 글에 그대로 옮겨 적지 않습니다(문자는 남습니다).',
-   next:'정리한 제안을 보여 드립니다 — 그 뒤는 아래 「제안을 보여 드린 다음 날」 로 이어 갑니다(AP 안).'}],
- /* ⚠ 🪜 판 X858 — 옛 뜻(제안) 글. 아래 NEW_MEANING 이 AP 뒤로 붙입니다 */
+   next:'정리한 제안을 보여 드립니다 — 그 뒤는 PC(제안 · 청약)로 올리고 「제안을 보여 드린 다음 날」 로 이어 갑니다.'}],
+ /* 🪜 판 X950 — 제안 글. PC(제안 · 청약) 칸이 읽습니다(TOUCH_SEE) */
  'PC':[
   {k:'pc-sent',t:'제안을 보여 드린 다음 날',ch:'문자 → 전화',
    when:'설계·제안을 설명하거나 보내 드린 다음 날',
@@ -1484,7 +1487,7 @@ var TOUCH={
     tcR('「보험료가 좀 부담돼요」','네, 충분히 그러실 수 있습니다. 꼭 두셔야 할 보장과 덜어 내셔도 되는 보장을 다시 같이 보겠습니다. 다만 금액은 심사 결과에 따라 달라질 수 있습니다.'),
     tcR('「아직 다 못 봤어요」','괜찮습니다. 천천히 보세요. 보시다가 궁금하신 점이 생기면 그때 연락 주셔도 됩니다.')],
    avoid:'「오늘 안에 결정하셔야 해요」 처럼 서두르게 하는 말 · 없는 마감이나 없는 조건을 만드는 말.',
-   next:'마음에 걸리는 점이 풀리면 서명 날짜를 잡고 <b>PC</b>(청약) 로 올립니다.'},
+   next:'마음에 걸리는 점이 풀리면 서명 날짜를 잡습니다 — 같은 <b>PC</b>(제안 · 청약) 칸 안입니다.'},
   {k:'pc-think',t:'「생각해 볼게요」 하신 분',ch:'문자 → 전화',
    when:'좋다고는 하시는데 결정을 미루시는 분',
    how:'<b>다시 설득하지 않습니다.</b> 생각할 시간을 존중한다고 먼저 말씀드리고, 망설여지시는 이유를 하나만 여쭙습니다 — 보험료인지, 가족과의 상의인지, 지금 가지고 계신 보험 걱정인지. '+
@@ -1531,7 +1534,7 @@ var TOUCH={
     tcR('「배우자가 반대해요」','그러실 수 있습니다. 어떤 점이 걱정되시는지 알면 그 부분을 정확하게 설명드릴 수 있습니다. 직접 여쭤봐도 괜찮을지 한 번 물어봐 주시겠어요?'),
     tcR('「알아서 결정할게요」','네, 존중합니다. 결정하시는 데 필요한 자료가 있으면 언제든 말씀해 주세요.')],
    avoid:'「본인만 정하시면 돼요」 처럼 가족과의 상의를 가볍게 여기는 말 · 가족분 모르게 결정하시도록 권하는 말.',
-   next:'가족분과 함께 들으시고 마음이 정해지면 서명 날짜를 잡고 <b>PC</b>(청약) 로 올립니다.'}],
+   next:'가족분과 함께 들으시고 마음이 정해지면 서명 날짜를 잡습니다 — 같은 <b>PC</b>(제안 · 청약) 칸 안입니다.'}],
  /* ⚠ 🪜 판 X858 — 청약 글(옛 뜻 CS). 아래 NEW_MEANING 이 「PC」 열쇠로 옮깁니다 */
  'CS':[
   {k:'cs-prep',t:'서명 전날',ch:'문자 · 카톡',
@@ -1877,26 +1880,29 @@ var TOUCH={
    ★ 단계 값(ORDER)은 그대로입니다 — 팀 DB 에 적힌 값이라 바꾸면 줄이 사라집니다. 값을 고치는 것은
      사장님이 DB 통합 CRM 의 「단계 일괄 변경」 으로 하십니다(판 X855).
    ★ 합칠 때 같은 것은 한 번만 — 아는 것(know)은 (tab · g · track) 가 같으면, 판단(q)은 다섯까지. */
+/* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」.
+       AP  ← AP                   첫 만남 · 보장분석
+       PC  ← 옛 PC(제안) + 옛 CS(청약)   제안 · 청약 한 자리
+       CS  ← (옛 뜻으로 적힌 배정 줄) PC 와 같은 칸
+     판 X858 은 제안을 AP 뒤에 붙였습니다 — 이제 PC 앞에 둡니다. 글은 여전히 한 자도 안 지웁니다. */
 (function(){
-  var oldPC=MAP.PC, oldCS=MAP.CS, ap=MAP.AP, i, seen={}, k;
-  if(ap&&oldPC){
-    var know=[].concat(ap.know||[]);
-    for(i=0;i<know.length;i++)seen[know[i].tab+'|'+(know[i].track||know[i].g)]=1;
-    for(i=0;i<(oldPC.know||[]).length;i++){
-      var x=oldPC.know[i];
-      /* 발표 덱은 트랙마다 한 줄 — AP 에 이미 있으면 두 번 안 둡니다 */
+  var oldPC=MAP.PC, oldCS=MAP.CS, i, seen={}, k;
+  if(oldPC&&oldCS){
+    var know=[].concat(oldPC.know||[]);
+    for(i=0;i<know.length;i++)seen[know[i].track?(know[i].tab+'|'+know[i].track):(know[i].tab+'|'+know[i].g)]=1;
+    for(i=0;i<(oldCS.know||[]).length;i++){
+      var x=oldCS.know[i];
       k=x.track?(x.tab+'|'+x.track):(x.tab+'|'+x.g);
       if(seen[k])continue; seen[k]=1; know.push(x);
     }
-    var q=[].concat(ap.q||[]);
-    for(i=0;i<(oldPC.q||[]).length&&q.length<5;i++)if(q.indexOf(oldPC.q[i])<0)q.push(oldPC.q[i]);
-    MAP.AP={ch:ap.ch, aim:ap.aim+' · 제안 뒤엔 '+String(oldPC.aim||'').replace(/한다$/,'합니다'),
-            way:ap.way+' · 제안을 보여 드린 뒤엔 '+String(oldPC.way||''), q:q,
-            note:oldPC.note||ap.note, know:know};
+    var q=[].concat(oldPC.q||[]);
+    for(i=0;i<(oldCS.q||[]).length&&q.length<5;i++)if(q.indexOf(oldCS.q[i])<0)q.push(oldCS.q[i]);
+    var merged={ch:oldPC.ch, aim:String(oldPC.aim||'').replace(/한다$/,'하고')+' · 청약 자리에선 '+String(oldCS.aim||''),
+            way:oldPC.way+' · 청약 자리에선 '+String(oldCS.way||''), q:q,
+            note:oldCS.note||oldPC.note, know:know};
+    MAP.PC=merged; MAP.CS=merged;
   }
-  if(oldCS){ MAP.PC=oldCS; MAP.CS=oldCS; }
-  /* TOUCH(상황 글)는 <b>표를 안 건드립니다</b> — 같은 글이 PC · CS 두 칸에 두 벌로 서면 전체 목록(찾기)에 두 번 뜹니다.
-     새 뜻으로 읽는 것은 아래 touchOf 한 자리(TOUCH_SEE)에서 합니다. */
+  /* TOUCH(상황 글)는 <b>표를 안 건드립니다</b> — 새 뜻으로 읽는 것은 아래 touchOf 한 자리(TOUCH_SEE)에서 합니다. */
 })();
 /* 화면에 단계 이름을 적을 때 — 「PC · 청약」 처럼 뜻을 붙여서. 옛 「CS」 는 옛 뜻이라고 밝힙니다 (1번) */
 function stageLabel(st){
@@ -1908,7 +1914,7 @@ function stageLabel(st){
 /* 그 단계의 상황들 — <b>없으면 빈 배열</b> (지어내지 않습니다 · 1번) */
 /* 🪜 판 X858 — 새 뜻으로 읽기: AP 는 AP + 옛 PC(제안 뒤) 상황 · PC(청약)와 옛 「CS」 는 옛 CS(청약) 상황.
    표(TOUCH)는 사장님이 불러 주신 그대로 두고, 읽는 곳이 여기 하나입니다 (5번) */
-var TOUCH_SEE={AP:['AP','PC'], PC:['CS'], CS:['CS']};
+var TOUCH_SEE={AP:['AP'], PC:['PC','CS'], CS:['PC','CS']};   /* 🪜 판 X950 — 제안 뒤 상황(옛 PC)은 PC 칸에서 */
 function touchOf(stage){
   var s=String(stage==null?'':stage), K=TOUCH_SEE[s]||[s], out=[], i;
   for(i=0;i<K.length;i++)if(TOUCH[K[i]])out=out.concat(TOUCH[K[i]]);
@@ -1944,7 +1950,7 @@ var APPT=[
   text:"[🪪 서명 자리 안내]\n고객님, 안녕하세요.\n{나}입니다.\n{일시}에 서명 자리로 뵙기 전에 안내드립니다.\n\n📍 장소 : {장소}\n📱 준비하실 것 : 인증번호를 받으실 휴대폰 하나면 됩니다\n🔒 주민등록번호 같은 개인정보는 제가 받아 적지 않습니다. 고객님이 직접 입력하셔서 개인정보를 보호받으실 수 있도록 도와드리겠습니다.\n\n🏥 최근 병원에 다니신 이력이나 💊 드시는 약이 있으시면 그날 함께 있는 그대로 확인하겠습니다. 나중에 보험금을 받으실 때 고객님을 지켜 드리기 위한 절차입니다.\n✅ 서두르지 않고 충분히 설명드린 뒤에 진행하겠습니다.\n\n{서명}"}
 ];
 /* 약속 자리의 이름 — 단계마다 무엇을 하러 뵙는가 */
-var APPT_WHAT={TA:'보장 점검 상담 (가지고 계신 보험 정리)',AP:'보장 점검 상담 (가지고 계신 보험 정리)',PC:'청약 서명',CS:'청약 서명'};   /* 🪜 판 X858 — PC = 청약 · 옛 「설계 내용 설명」 은 AP(제안까지) 자리라 AP 와 같은 말 */
+var APPT_WHAT={TA:'보장 점검 상담 (가지고 계신 보험 정리)',AP:'보장 점검 상담 (가지고 계신 보험 정리)',PC:'제안 설명 · 청약 서명',CS:'청약 서명'};   /* 🪜 판 X858 — PC = 청약 · 옛 「설계 내용 설명」 은 AP(제안까지) 자리라 AP 와 같은 말 */
 /* 📅 약속 안내 글은 <b>상담 단계 넷에만</b> 섭니다 (판 X275).
    ⚠ 여태는 「표(TOUCH)에 있는 단계면」 내주었습니다. TOUCH 에 TA·AP·PC·CS
      넷뿐일 때는 같은 말이었는데, 판 X275 에서 <b>부재·거절·미접촉</b>을 더하자
