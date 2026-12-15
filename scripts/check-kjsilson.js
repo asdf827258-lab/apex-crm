@@ -28,8 +28,9 @@ const S = box.window.KJ_SILSON || { eras: [] }, E = S.eras || [];
 const nextYm = v => (v % 100 === 12) ? (Math.floor(v / 100) + 1) * 100 + 1 : v + 1;
 
 console.log('\n[1] 세대 넷 · 경계 달');
-is(E.length === 4 && E.map(e => e.g).join() === '1,2,3,4', '  세대 넷 — 1 · 2 · 3 · 4');
-is(E[0] && E[0].from === 0 && E[3] && E[3].to >= 209912 && E.every((e, i) => i === 0 || e.from === nextYm(E[i - 1].to)), '  빈틈없이 이어진다 — 앞 세대 끝 다음 달이 뒤 세대 첫 달');
+is(E.length === 5 && E.map(e => e.g).join() === '1,2,3,4,5', '  세대 다섯 — 1 · 2 · 3 · 4 · 5 (판 X943 · 5세대 2026-05-06 금융위)');
+is(E[3] && E[3].to === 202604 && E[4] && E[4].from === 202605, '  4세대는 끝이 있다 — 5세대가 이어받는다(끝없는 4세대는 낡은 표)');
+is(E[0] && E[0].from === 0 && E[E.length - 1] && E[E.length - 1].to >= 209912 && E.every((e, i) => i === 0 || e.from === nextYm(E[i - 1].to)), '  빈틈없이 이어진다 — 앞 세대 끝 다음 달이 뒤 세대 첫 달');
 is(E[1] && E[1].from === 200910 && E[2] && E[2].from === 201704 && E[3] && E[3].from === 202107, '  표준약관이 바뀐 달에서 갈린다 — 2009년 10월 · 2017년 4월 · 2021년 7월');
 is(E.every(e => ['nick', 'when', 'pay', 'cover', 'prem', 'renew', 'keep'].every(f => String(e[f] || '').length >= 4)), '  세대마다 별명 · 시기 · 내가 내는 몫 · 무엇을 보나 · 보험료 · 갱신 · 이런 분은');
 is(E[2] && /도수/.test(E[2].cover) && /주사/.test(E[2].cover) && /MRI/.test(E[2].cover) && /특약/.test(E[2].cover), '  3세대 — 비급여 3종(도수 · 주사 · MRI)을 특약으로 나눈 세대');
@@ -69,7 +70,7 @@ const srv = http.createServer((q, s) => {
   await p.goto(O + 'kijun-silson.html', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);
 
   console.log('\n[4] 내 실비 가입 달');
-  const cases = [['2005-03', '1'], ['2009-09', '1'], ['2009-10', '2'], ['2017-03', '2'], ['2017-04', '3'], ['2021-06', '3'], ['2021-07', '4'], ['2026-11', '4']];
+  const cases = [['2005-03', '1'], ['2009-09', '1'], ['2009-10', '2'], ['2017-03', '2'], ['2017-04', '3'], ['2021-06', '3'], ['2021-07', '4'], ['2026-04', '4'], ['2026-05', '5'], ['2026-11', '5']];   /* 판 X943 — 2026-11 은 이제 5세대(전엔 4 로 못 박혀 낡은 표를 지켰습니다) */
   const got = [];
   for (const [ym, g] of cases) { await p.fill('[data-join]', ym); got.push([ym, g, await p.getAttribute('.era.on', 'data-era').catch(() => null)]); }
   is(got.every(([, g, o]) => g === o), '  경계 달마다 맞는 세대 — ' + got.map(([y, g, o]) => y + '→' + o).join(' · '));
@@ -79,9 +80,9 @@ const srv = http.createServer((q, s) => {
   is(await p.evaluate(() => { try { return localStorage.length; } catch (e) { return 0; } }) === 0, '  아무것도 기억하지 않는다 (3번)');
 
   console.log('\n[5] 그림 · 닿는 길');
-  is(await p.locator('[data-tl] svg [data-era-g]').count() === 4, '  실비가 걸어온 길 — 세대 넷');
+  is(await p.locator('[data-tl] svg [data-era-g]').count() === E.length, '  실비가 걸어온 길 — 세대 ' + E.length);
   is(await p.locator('[data-bill] svg[data-kjp-bill]').count() === 1 && /<script src="kijun-pics\.js"><\/script>/.test(H), '  병원비 한 막대 — kijun-pics.js 한 벌');
-  is(await p.locator('.era').count() === 4 && await p.locator('[data-covs] .cov').count() === S.cover.length && await p.locator('[data-claim] > div').count() === 3, '  세대 카드 넷 · 보장 · 청구가 선다');
+  is(await p.locator('.era').count() === E.length && await p.locator('[data-covs] .cov').count() === S.cover.length && await p.locator('[data-claim] > div').count() === 3, '  세대 카드 ' + E.length + ' · 보장 · 청구가 선다');
   const IDX = rd('index.html');
   is(/function kjOpenSilson\(\)/.test(IDX) && /onclick="kjOpenSilson\(\)"/.test(IDX), '  앱의 「보험의 기준」 화면에서 닿는다 (kjOpenSilson)');
   is(['kijun-dict.html', 'kijun-care.html', 'kijun-guide.html', 'kijun-sheet.html'].every(f => rd(f).indexOf('href="kijun-silson.html"') >= 0), '  담보 사전 · 진단·치료 지도 · 설계 가이드 · 설계서에서 닿는다');
@@ -98,6 +99,6 @@ const srv = http.createServer((q, s) => {
   is(errs.length === 0, '  자바스크립트 오류 0' + (errs.length ? ' ← ' + errs[0] : ''));
   await b.close(); srv.close();
   console.log('\n──────────────────────────────');
-  console.log(bad ? ('✗ ' + bad + '가지 빨간불') : '✓ 실비 이야기 — 세대 넷이 바뀐 달에서 정확히 갈리고, 금액 · 약속 · 지어낸 날짜 없이.');
+  console.log(bad ? ('✗ ' + bad + '가지 빨간불') : '✓ 실비 이야기 — 세대 다섯이 바뀐 달에서 정확히 갈리고, 금액 · 약속 · 지어낸 날짜 없이.');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
