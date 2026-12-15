@@ -84,8 +84,7 @@
   /* ── 계약 한 줄 ── */
   function polRow(p, sd, i) {
     var isB = sd === 'before', key = p.id || (sd + i);
-    /* 펴면 예전 편집판을 그대로 — 담보 칸을 두 벌로 만들지 않습니다 (5번) */
-    if (g.S.polOpen && g.S.polOpen[key]) return '<div class="bwk-edit">' + g.polHtml(p, sd, i) + '</div>';
+    /* 판 X943 — 고치기는 그 자리에서 펴지 않고 <b>팝업</b>(popHtml)으로 — 편집판은 예전 것(polHtml) 그대로 (5번) */
     var act = isB ? (p.act || 'keep') : 'new';
     var pc = g.payCalc(p, isB ? 'before' : 'after'), pa = isB && act === 'endo' ? g.payCalc(p, 'after') : null;
     var prem = pc.prem === null ? '<span class="mt">월 모름</span>' : ('월 <b>' + g.fee(pc.prem) + '</b>');
@@ -106,7 +105,7 @@
         return '<button class="' + a + (act === a ? ' on' : '') + '" aria-pressed="' + (act === a) + '" onclick="setAct(' + i + ',\'' + a + '\')">' + lb + '</button>'; };
       h += '<div class="bwk-seg" role="group" aria-label="이 계약을 어떻게">' + bt('keep', '유지') + bt('endo', '배서') + bt('cancel', '해지') + '</div>';
     }
-    h += '<div class="ed"><button class="bwk-ic" title="펼쳐서 고치기 — 상품명 · 보험료 · 담보" onclick="polFold(\'' + E(key) + '\')">✏️<span class="lb">고치기</span></button>' +
+    h += '<div class="ed"><button class="bwk-ic" title="팝업으로 고치기 — 상품명 · 보험료 · 담보" onclick="polFold(\'' + E(key) + '\')">✏️<span class="lb">고치기</span></button>' +
       '<button class="bwk-ic del" title="목록에서 빼기" onclick="delPol(\'' + sd + '\',' + i + ')">🗑<span class="lb">빼기</span></button></div>';
     /* 판 X807 — 해지 · 배서를 누르면 <b>빠지는 담보</b>를 그 줄 바로 밑에 (app/ba-cut.js) */
     if (isB && typeof g.bctRow === 'function') h += g.bctRow(p, i);
@@ -193,12 +192,79 @@
       /* 판 X773 — 고객 정보 칸(whoHtml)이 늘 펴져 있으니 이름 · 나이 · 성별을 여기 <b>또</b> 세우지 않습니다(한 화면에 같은 칸 두 벌) */
       '<span class="lg">🧑 ' + (w.name ? E(w.name) + ' 님' : '고객') + (w.age ? ' <small>' + E(w.age) + '세</small>' : '') + '</span>' +
       '<span class="sp"></span>' +
+      /* 판 X943 — 폰에서는 고객 칸(1,900px)이 입력보다 먼저 서서 몇 번을 내려야 제안서에 닿았습니다.
+         폰만 <b>한 줄</b>로 적고, 고치기는 팝업 — 접는 칸이 아니라 누르면 뜨는 창입니다(판 X773 「접는 칸 없이」 를 지킵니다) */
+      '<span class="bwk-whosum">' + whoSum(w) + '</span>' +
+      '<button class="bwk-b bwk-whobtn" onclick="bwkWhoPop()">✏️ 고객 정보</button>' +
       '</div>';
-    h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 */
+    if (!WHO_POP) h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 · 팝업에 떠 있을 때는 한 벌만(같은 칸 두 벌 · 같은 id 두 개) */
     void f; void WHO_OPEN;
     return h;
   }
-  function bwkWho() { WHO_OPEN = true; g.render(); }   /* 판 X773 — 접지 않습니다(예전 부름이 남아 있어도 펴기만) */
+  function bwkWho() { WHO_OPEN = true; g.render(); }
+  /* 판 X943 — 폰 한 줄: 무엇이 적혔는지만 (금액은 man() 한 곳 — 만원을 받습니다 · 4번) */
+  function whoSum(w) {
+    var a = [];
+    if (w.sex) a.push(E(w.sex));
+    if (w.retire) a.push('은퇴 ' + E(w.retire) + '세');
+    var inc = parseFloat(w.incMan), exp = parseFloat(w.expMan);
+    if (inc > 0) a.push('소득 ' + g.man(inc) + '원'); 
+    if (exp > 0) a.push('생활비 ' + g.man(exp) + '원');
+    if (g.S.fam && g.S.fam.length) a.push('가족 ' + g.S.fam.length + '명');
+    return a.length ? a.join(' · ') : '나이 · 소득 · 생활비를 적어 주세요';
+  }
+
+  /* ══ ✏️ 고치기 팝업 (판 X943) ══════════════════════════════════════════
+     사장님 말씀 (2026-12-15) 「기존 보험, 새로운 보험 수정하는 화면은 팝업을 띄워서 수정할수 있도록 만들고」.
+     예전에는 ✏️ 를 누르면 그 줄이 그 자리에서 펴져(편집판 1,000px 남짓) 좌우 두 칸이 위아래로 무너졌습니다.
+     ■ 무엇이 열렸나는 <b>S.polOpen 한 곳</b>이 압니다 — 손으로 새로 넣기(addPol) · 옛 화면의 「고치기」 도 그대로 팝업이 됩니다.
+     ■ 편집판은 예전 것(polHtml) 그대로 — 담보 칸을 두 벌로 만들지 않습니다 (5번).
+     ■ 적는 칸은 그 자리에서 저장(setPol · setCov) — 「다 고쳤어요」 는 닫기일 뿐 잃는 것이 없습니다.
+     ■ 닫으면 열린 것을 <b>전부</b> 닫습니다 — 하나 닫았는데 다음 것이 또 뜨면 끝나지 않는 창이 됩니다. */
+  var WHO_POP = false, POP_SC = { k: '', t: 0 }, POP_LAST = '';
+  function popCur() {
+    var o = g.S.polOpen || {}, r = null;
+    ['before', 'after'].forEach(function (sd) {
+      (g.S[sd] || []).forEach(function (p, i) { var k = p.id || (sd + i); if (!r && o[k]) r = { p: p, sd: sd, i: i, k: k }; });
+    });
+    return r;
+  }
+  function popHtml() {
+    var x = WHO_POP ? null : popCur(), ttl, sub = '', body, k;
+    /* 다시 그리기 직전 — 아직 옛 창이 있으니 보던 자리를 지금 잽니다(굴림 알림을 기다리지 않습니다) */
+    var ob = document.getElementById('bwkPopBd'), op = document.getElementById('bwkPop');
+    if (ob && op && ob.getAttribute('data-ok') === '1') POP_SC = { k: op.getAttribute('data-k'), t: ob.scrollTop };   /* 자리를 되돌리기 전에 또 그리면 0 을 잡지 않게 */
+    if (WHO_POP) { k = 'who'; ttl = '🧑 고객 정보 고치기'; sub = '적는 대로 바로 저장됩니다'; body = g.whoHtml(); }
+    else if (x) {
+      k = x.k; ttl = x.sd === 'before' ? '① 지금 보험 고치기' : '② 바꾼 뒤 보험 고치기';
+      sub = E(x.p.nm || (x.sd === 'before' ? '계약 ' + (x.i + 1) : '새 제안 ' + (x.i + 1))) + (x.p.co ? ' · ' + E(x.p.co) : '');
+      /* 처음 열 때는 담보판도 펴 둡니다 — 고치러 연 창에서 또 「펴기」 를 누르게 하지 않습니다(그 뒤 접으면 접힌 대로) */
+      if (POP_LAST !== x.k) { POP_LAST = x.k; g.S.padOpen = g.S.padOpen || {}; g.S.padOpen[x.sd + x.i] = true; }
+      body = g.polHtml(x.p, x.sd, x.i);
+    } else { POP_LAST = ''; return ''; }
+    return '<div class="bwk-pop" id="bwkPop" data-k="' + E(k) + '" role="dialog" aria-modal="true" aria-label="' + ttl + '" onmousedown="if(event.target===this)bwkPopClose()">' +
+      '<div class="bwk-popbox"><div class="bwk-pophd"><div><b>' + ttl + '</b><small>' + sub + '</small></div>' +
+      '<button class="bwk-popx" onclick="bwkPopClose()" aria-label="닫기">✕</button></div>' +
+      '<div class="bwk-popbd" id="bwkPopBd">' + body + '</div>' +
+      '<div class="bwk-popft"><span>적는 대로 바로 저장되고, 결과도 바로 바뀝니다</span><button class="bwk-popok" onclick="bwkPopClose()">✓ 다 고쳤어요</button></div>' +
+      '</div></div>';
+  }
+  /* 그린 뒤 — 뒤 화면은 안 굴러가게 · 다시 그려도 보던 자리 그대로 */
+  function popAfter() {
+    var pop = document.getElementById('bwkPop'), bd = document.getElementById('bwkPopBd');
+    document.documentElement.classList.toggle('bwk-popon', !!pop);
+    if (!pop || !bd) { POP_SC = { k: '', t: 0 }; return; }
+    var k = pop.getAttribute('data-k');
+    if (POP_SC.k === k) bd.scrollTop = POP_SC.t; else POP_SC = { k: k, t: 0 };
+    bd.setAttribute('data-ok', '1');
+    bd.onscroll = function () { if (bd.isConnected) POP_SC = { k: k, t: bd.scrollTop }; };   /* 떼어 낸 옛 창은 0 으로 굴러 알림을 보냅니다 — 그건 안 받습니다 */
+  }
+  function bwkWhoPop() { WHO_POP = true; g.render(); }
+  function bwkPopClose() {
+    var had = WHO_POP || !!popCur();
+    WHO_POP = false; g.S.polOpen = {};
+    if (had) { g.save(); g.render(); }
+  }   /* 판 X773 — 접지 않습니다(예전 부름이 남아 있어도 펴기만) */
 
   /* ── 처음 — 할 일 셋만 ── */
   function emptyHtml() {
@@ -221,9 +287,9 @@
     var S = g.S;
     /* 판 X781 — 처음(계약 0건)에도 오른쪽 줄이 섭니다: 🧭 이렇게 쓰세요 + 🧰 쓸 수 있는 것 전부 */
     if (!S.before.length && !S.after.length) {
-      setTimeout(bwkDockWatch, 0);
+      setTimeout(bwkDockWatch, 0); setTimeout(popAfter, 0);
       return '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine() + emptyHtml() + '</div>' +
-        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div></div>';   /* 판 X795 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
+        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div>' + popHtml() + '</div>';   /* 판 X795 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
     }
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
@@ -234,8 +300,8 @@
        계약 하나를 펴서 고칠 때(✏️)는 칸이 넓어야 하니 그때만 위아래로 섭니다. */
     /* 판 X937 — 사장님 말씀 (2026-12-15) 「제안서 전후 입력하는 부분을 맨 위로 올려줘 고객정보 밑에」.
        입력(① 지금 · ② 바꾸면 — 제안서 넣는 곳)이 고객 줄 바로 밑, 🟣 전 · 후 한눈에 판은 그 아래로 내립니다. */
-    var opn = false; if (S.polOpen) for (var ok in S.polOpen) if (S.polOpen.hasOwnProperty(ok) && S.polOpen[ok]) opn = true;
-    h += '<div class="bsg-cols' + (opn ? ' one' : '') + '" id="bsgCols">';
+    /* 판 X943 — 고치기가 팝업이라 좌우 두 칸은 무너지지 않습니다(예전에는 펴면 위아래 한 칸으로) */
+    h += '<div class="bsg-cols" id="bsgCols">';
     /* ① 지금 보험 */
     h += '<section class="bwk-card" id="bwkHave"><span class="colh">지금</span><div class="hd"><h3><span class="no">1</span>지금 가진 보험 <em>' + S.before.length + '건</em></h3>' +
       '<span class="r"><button class="bwk-b" onclick="kbPick()">📄 KB PDF</button><button class="bwk-b" onclick="addPol(\'before\')">＋ 손으로</button></span></div>' +
@@ -268,8 +334,8 @@
     h += '<div class="bwk-dock"><div class="v"><span>월 보험료</span><b>' + g.fee(P.monB) + '<i class="to">' + g.fee(P.monA) + '</i></b>' +
       (d ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '−') + g.fee(Math.abs(d)) + '</em>' : '') + '</div>' +
       '<button onclick="baXlGo(0)" aria-label="엑셀 미리보기">📊</button><button class="pri" onclick="go(\'show\')">👤 보여주기</button></div>';
-    setTimeout(bwkDockWatch, 0);
-    return h + '</div>';
+    setTimeout(bwkDockWatch, 0); setTimeout(popAfter, 0);
+    return h + popHtml() + '</div>';   /* 판 X943 — ✏️ 고치기 팝업 */
   }
 
   /* 판 X781 — 단추 목록은 <b>여기 한 곳</b>. 오른쪽 「🧰 메뉴」 가 이 목록을 그립니다 (5번)
@@ -393,7 +459,7 @@
     g.BA_UI = 'pro';
     if (typeof g.bsGo === 'function') g.bsGo(n); else g.render();
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') bwkClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { bwkClose(); if (document.getElementById('bwkPop')) bwkPopClose(); } });   /* 판 X943 — Esc 로 팝업도 닫힘 */
 
   var CSS = [
     'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar,body.bwk-on .bar .bm{display:none!important}',
@@ -442,7 +508,22 @@
     '.bwk-row .ed{display:flex;gap:4px}',
     '.bwk-ic{appearance:none;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--e-sub,#4E5968)}',
     '.bwk-ic.del:hover{border-color:var(--bk-bad);color:var(--bk-bad)}',
-    '.bwk-edit{margin-bottom:8px}',
+    /* 판 X943 — ✏️ 고치기 팝업 · 폰 고객 한 줄 */
+    '.bwk-pop{position:fixed;inset:0;z-index:9000;background:rgba(25,31,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}',
+    '.bwk-popbox{background:#fff;border-radius:18px;width:min(920px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}',
+    '.bwk-pophd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--e-line,#E5E8EB)}.bwk-pophd>div{flex:1;min-width:0}',
+    '.bwk-pophd b{display:block;font-size:18px;color:var(--e-ink,#191F28)}.bwk-pophd small{display:block;font-size:13px;color:var(--e-sub,#4E5968);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.bwk-popx{appearance:none;border:0;background:#F2F4F6;border-radius:12px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer}',
+    '.bwk-popbd{flex:1;overflow:auto;padding:14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    '.bwk-popbd .pol{margin:0;border:0;box-shadow:none}.bwk-popbd .pol>.ph .pcar{display:none}.bwk-popbd .pol>.ph b{pointer-events:none}',
+    '.bwk-popbd .jb-who,body.bwk-on .bwk-popbd .card.jb-who{margin:0;border:0!important;box-shadow:none!important;padding:0;background:none}',
+    '.bwk-popft{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--e-line,#E5E8EB);background:#FAFBFC}.bwk-popft span{flex:1;font-size:13px;color:var(--e-sub,#4E5968)}',
+    '.bwk-popok{appearance:none;border:0;background:var(--bsg-pu,#5025FF);color:#fff;font-weight:700;font-size:15px;border-radius:12px;min-height:46px;padding:0 20px;cursor:pointer}',
+    'html.bwk-popon,html.bwk-popon body{overflow:hidden}',
+    '.bwk-whosum,.bwk-whobtn{display:none}',
+    '@media (max-width:640px){.bwk-whofull{display:none}.bwk-whosum{display:block;flex:1 1 100%;font-size:13px;color:var(--e-sub,#4E5968)}.bwk-whobtn{display:inline-flex;flex:1 1 100%;justify-content:center;min-height:44px}',
+    ' .bwk-pop{padding:0;align-items:stretch}.bwk-popbox{border-radius:0;max-height:none;height:100%;width:100%}.bwk-popft span{display:none}.bwk-popok{flex:1}}',
+    '@media print{.bwk-pop{display:none!important}}',
     '.bwk-none{padding:14px;border:1px dashed var(--e-line,#E5E8EB);border-radius:12px;color:var(--e-sub,#4E5968);font-size:14px}',
     '.bwk-sum{text-align:right;font-size:14px;color:var(--e-sub,#4E5968);margin-top:4px}.bwk-sum b{color:var(--e-ink,#191F28);font-size:16px;margin-left:6px}',
     '.bwk-gapk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}',
@@ -607,6 +688,6 @@
   }
 
   g.bwkUi = bwkUi; g.bwkOn = bwkOn; g.bwkSet = bwkSet; g.bwkPaint = bwkPaint; g.bwkHtml = bwkHtml;
-  g.bwkWho = bwkWho; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo; g.bwkMore = bwkMore;
+  g.bwkWho = bwkWho; g.bwkWhoPop = bwkWhoPop; g.bwkPopClose = bwkPopClose; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo; g.bwkMore = bwkMore;
   bwkCssOn();
 })(window);
