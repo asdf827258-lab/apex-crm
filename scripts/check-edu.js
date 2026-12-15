@@ -168,13 +168,44 @@ const SEED = () => {
       sw: document.documentElement.scrollWidth, iw: innerWidth }); }, 900);
   }));
   is(E.선칸.length === 1 && E.선칸[0] === 'sinip', '  메뉴 「성장」 에 서는 칸은 <b>🎓 신입 4주 교과서 하나</b> ← ' + E.선칸.join(' · '));
-  is(/신입 4주 교과서/.test(E.기둥), '  ☰ 서랍 맨 위 기둥(「나」 바로 밑)에 <b>🎓 신입 4주 교과서</b>가 바로 선다 ← ' + (E.기둥 || '(없음)'));
+  is(/신입 4주 교과서/.test(E.기둥), '  ☰ 서랍 맨 위 기둥(「오늘 하루」 위)에 <b>🎓 신입 4주 교과서</b>가 바로 선다 ← ' + (E.기둥 || '(없음)'));
   is(/신입 4주 교과서/.test(E.제목) && E.틀, '  옛 이름(edu)으로 불러도 <b>교과서가 바로</b> 열린다 ← ' + E.제목);
   is(E.옛화면 === 0 && E.그리개 === 'undefined', '  🌱 성장 과정 화면(지금 할 것 · 길 둘)이 <b>없다</b> (사장님 말씀 「성장과정 그딴거 없이」)');
   is(E.전체 && E.접힘 && E.맨아래, '  📚 전체 과목은 교과서 <b>맨 아래 접혀</b> 있다 — 띠가 이 표로 열넷을 엽니다');
   is(!/undefined|NaN|\[object/.test(E.글), '  화면에 <b>부서진 값</b>이 없다');
   is(E.img === 0, '  <b>그림 파일을 안 받아 온다</b> — img ' + E.img + '개 (9번)');
   is(E.sw <= E.iw, '  폰 폭(' + E.iw + 'px)에서 <b>옆으로 안 밀린다</b> ← ' + E.sw + 'px');
+
+  /* ★ 판 X940 — 「서 있나」 가 아니라 <b>보이나</b>를 잽니다. 판 X939 에는 줄이 DOM 에 서 있어 [4] 가 초록이었는데,
+     라이브 폰(iPhone 13 · 화면 안쪽 664)에서 공지 칸(약 60px)이 서자 서랍 아래 띠(로그인 · 건의함)에 <b>가려</b> 내려야만
+     보였습니다. 공지 칸만큼 키를 세워 두고 서랍을 열어, 그 줄 한가운데를 누르면 <b>그 줄</b>이 받는지 봅니다 (8번). */
+  sec('[4-1] 🎓 교과서 줄이 폰 서랍을 <b>열자마자 보인다</b> — 공지 칸이 서도 아래 띠에 안 가린다 (판 X940)');
+  await pg.setViewportSize({ width: 390, height: 664 });   /* iPhone 13 브라우저 안쪽 높이 — 라이브에서 가린 그 키 */
+  await pg.waitForTimeout(300);
+  const V = await pg.evaluate(() => new Promise(r => {
+    const vp = { w: innerWidth, h: innerHeight };
+    const nt = document.getElementById('osNoticeNav');
+    if (nt) { nt.innerHTML = '<div style="height:80px">공지 자리</div>'; }
+    try { if (typeof navMainPaint === 'function') navMainPaint(); } catch (e) {}
+    const sb = document.querySelector('.sidebar');
+    const 열림전 = sb ? sb.className : '';
+    try { if (typeof toggleNav === 'function' && !(sb && /open/.test(sb.className))) toggleNav(); } catch (e) {}
+    setTimeout(() => {
+      const row = document.querySelector('#navMain [data-go="sinip"]');
+      const host = document.getElementById('navHost'); if (host) host.scrollTop = 0;
+      let 받음 = '', 자리 = null;
+      if (row) {
+        const b = row.getBoundingClientRect(); 자리 = [Math.round(b.top), Math.round(b.bottom)];
+        const el = document.elementFromPoint(Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2));
+        받음 = el ? (row.contains(el) ? 'row' : ((el.id || el.className || el.tagName) + '').slice(0, 40) + ' · ' + (el.textContent || '').trim().slice(0, 16)) : '(없음)';
+      }
+      try { if (typeof toggleNav === 'function') toggleNav(); } catch (e) {}
+      if (nt) nt.innerHTML = '';
+      r({ 받음, 자리, vp, 열림전 });
+    }, 700);
+  }));
+  await pg.setViewportSize({ width: 390, height: 844 });
+  is(V.받음 === 'row', '  서랍을 열고 그 줄을 누르면 <b>교과서 줄</b>이 받는다 (공지 칸 80px · 화면 ' + V.vp.w + '×' + V.vp.h + ') ← ' + V.받음 + (V.자리 ? ' @' + V.자리.join('~') + 'px' : ''));
 
   sec('[5] 교재 장 이름은 <b>교재 원본</b>과 같다 (1번)');
   const 이름표 = {};

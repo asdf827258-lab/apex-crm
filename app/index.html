@@ -16773,9 +16773,9 @@ function navMainIds(){
   var out=[];
   try{
     NAV_TOP.ids.forEach(function(id){ if(!(typeof osTabAllowed==='function'&&!osTabAllowed(id)))out.push(id); });
+    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X940 — 배우기 줄은 「오늘 하루」 위 (그리는 차례와 같게) */
     TB.forEach(function(x){ if(!(typeof tbCan==='function'&&!tbCan(x.id)))out.push(x.id); });
     out.push('me');
-    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X939 — 배우기 줄 */
   }catch(e){}
   return out.filter(function(id){ return typeof navItemOf!=='function'||!!navItemOf(id); });
 }
@@ -18189,7 +18189,7 @@ function navTopGroupHtml(cur){
   });
   return n?('<div class="t-glab">'+osEsc(NAV_TOP.lab)+'</div>'+h):'';
 }
-/* 🎓 판 X939 — 서랍 맨 위 기둥(「나」 바로 밑)에 교과서 한 줄 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
+/* 🎓 판 X939 — 서랍 맨 위 기둥에 교과서 한 줄 — 판 X940 부터 「오늘 하루」 위 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
    이름 · 아이콘은 TABS 에서 읽습니다(navItemOf · 5번). 문은 osTabAllowed 한 곳. 세는 곳(navMainIds)도 이 표 하나를 봅니다. */
 var NAV_LEARN=['sinip'];
 function navLearnIds(){
@@ -18204,6 +18204,10 @@ function navMainHtml(){
   var cur='',i,x,h='';
   try{ if(typeof currentTab==='function')cur=currentTab(); }catch(e){}
   h+=navTopGroupHtml(cur);
+  /* 🎓 판 X940 — 교과서 줄을 「오늘 하루」 <b>위</b>로 올렸습니다. 「나」 밑에 두었더니 라이브 폰
+     (iPhone 13)에서 공지 칸이 서면 서랍 아래 띠(로그인 · 건의함)에 <b>가려</b> 내려야만 보였습니다
+     — 대표 칸이 숨으면 대표가 아닙니다 (사장님 말씀 「복잡하게 숨어있잖아」). */
+  h+=navLearnHtml(cur);
   h+='<div class="t-glab">오늘 하루</div>';
   for(i=0;i<TB.length;i++){
     x=TB[i];
@@ -18213,7 +18217,6 @@ function navMainHtml(){
   /* 「나」 는 TB 에 없습니다 — 아래 띠 다섯째가 <b>달력</b>이기 때문입니다
      (사장님 말씀 「달력은 유지해」). 기둥은 자리가 넉넉해 둘 다 세웁니다. */
   h+=navMainRow('me','🙋','나',cur);
-  h+=navLearnHtml(cur);
   h+='<div class="t-glab">넣기</div>'+
      '<button type="button" class="t-nav" onclick="cregOpen()">'+
        '<span class="e">＋</span>고객 넣기</button>';
@@ -23379,8 +23382,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 10:39';
-var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서가 메뉴 대표 칸</b>(판 X939 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」) — ☰ 서랍 맨 위 기둥(오늘 · 도구 · 콘텐츠 · 달력 · 나 바로 밑)에 <b>🎓 신입 4주 교과서</b> 한 줄이 서고, 도구의 「성장」 칸도 🌱 성장 과정 대신 교과서 하나입니다. 누르면 바로 채점표가 열립니다. 🌱 성장 과정 화면(지금 할 것 · 길 둘)은 걷었습니다 — 옛 주소 · 홈 · 가이드가 성장 과정(edu)을 불러도 교과서로 갑니다. 교과서를 통과하면 📈 변액 과정으로 이어지고(교과서 판정 줄 · 4주 구성 맨 밑), 홈 「📚 공부」 의 오늘의 공부 · 내 길도 교과서를 가리킵니다. 그때그때 찾아 쓰는 📚 전체 과목(화법 · 지식 · 재무 · 리더 열넷)은 교과서 맨 아래에 접혀 있고, 그 화면들 맨 위 띠의 🎓 단추가 교과서로 돌아옵니다. 같이 실려 나가는 판: X938 보내면 청구 이력에 저절로 · 접수 안내 카톡 · X935 월별 청구 현황 한 장 · X927 새 뉴스 모아줘 · X933 지급 결과 이어 쓰기(사례 번호 고침 포함) · X905 · X930 · X931 · X932 긴 화면 넷 접기 · X898 알림톡 저절로 보내기 서버(아직 한 통도 안 갑니다 — 채널 · 틀 번호 · 장부 표가 갖춰져야) · X928 보험 마스터 6권 39쪽 비과세 숫자 빼기 · X920 DB 영업 행동 가이드북 · X925 고객에게 보내는 카톡 카드 · X904 제안서 넣기 도우미 · X906 상담 결과 한 줄 · X900 3W 축하 배너 도움말 · X910 · X911 · X921 청구.';
+var APP_BUILD='2026-12-15 11:05';
+var APP_BUILD_NOTE='🎓 <b>교과서 줄을 서랍 맨 위로</b>(판 X940 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」 뒤따름) — 판 X939 에서 ☰ 서랍 「나」 밑에 세운 🎓 신입 4주 교과서 줄이 라이브 폰(iPhone 13)에서 공지 칸이 서면 서랍 아래 띠(로그인 · 건의함)에 <b>가려</b> 내려야만 보였습니다. 「오늘 하루」 <b>위</b>로 올려 서랍을 열자마자 보이게 했습니다. 점검이 이제 「서 있나」 가 아니라 <b>눌리나</b>(그 줄 한가운데를 누르면 그 줄이 받나)를 잽니다.';
 
 
 
