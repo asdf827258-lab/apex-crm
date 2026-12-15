@@ -2929,7 +2929,7 @@
     st_cm: ['cc_hub', 'pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
     talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
-    study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
+    study: ['sinip', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
     grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_hub', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
     cust: ['clients', 'c600', 'cust_hub', 'crm', 'rjnews', 'home', 'day_hub', 'ckboard', 'myperf', 'mytodo', 'mycal'],
     find: ['ref_find'],   /* 판 X854 — 질병코드 · 수술명 · 심평원 · 보험사 전산 넷이 한 칸 */
@@ -3250,7 +3250,7 @@
   var DOCK = {
     prod:  { e: '🧭', t: '상품전략', h: '이번 달 무엇을 들고 갈지', ids: ['insight', 'mikki_talk', 'mikki'], re: /상품전략|미끼|보험사 전산|상품 비교|보험료비교/ },
     talk:  { e: '💬', t: '화법', h: '전화 · 만남 · 거절 · 재무설계에서 할 말', ids: ['talkbook', 'mikki_talk', 'fp_talk', 'ta_script', 'ta_say', 'rej_gym'], re: /화법|대본|거절|스크립트|멘트|상담자료/ },
-    study: { e: '📚', t: '공부', h: '배우고 익히는 곳', ids: ['bohum', 'edu', 'academy', 'ta_train', 'bcd_lec', 'jiin_grow', 'educal', 'growboard'], re: /아카데미|교육|강의|공부|성장|교재|시험|사전/ }
+    study: { e: '📚', t: '공부', h: '배우고 익히는 곳', ids: ['bohum', 'sinip', 'academy', 'ta_train', 'bcd_lec', 'jiin_grow', 'educal', 'growboard'], re: /아카데미|교육|강의|공부|성장|교재|시험|사전/ }
   };
   function dockItems(k) {
     var D = DOCK[k], out = [], seen = {}, it;
@@ -3378,7 +3378,7 @@
   }
 
   /* 📚 공부 시트 (시안 9차 openStudy · 판 X514) — 오늘의 공부 하나 → 내 길 → 과정.
-     ★ 판 X888 — 「오늘의 공부」 = 🌱 성장(app/apex-grow.js)의 grNow() 그대로 — 신입 4주 교과서의 다음 과제,
+     ★ 판 X888 — 「오늘의 공부」 = app/apex-grow.js 의 grNow() 그대로 (판 X939 — 내 길 = 🎓 신입 4주 교과서 대표 칸) — 신입 4주 교과서의 다음 과제,
        그것을 마치면 📈 변액 과정의 다음 걸음. 진도는 그 화면이 남긴 요약을 읽기만(이 시트는 세지 않음 · 5번).
        성장 화면이 없는 판이면 이 칸만 빠집니다. */
   function studyNow() { return T(function () { return g.grNow(); }, null); }
@@ -3389,9 +3389,9 @@
         (N.d ? '<div class="d">' + E(strip(N.d)) + '</div>' : '') +
         (N.open ? '<button type="button" class="btn p" onclick="HOME_V2.close();' + E(N.open) + '">' + (N.done ? '다시 보기' : '시작하기') + '</button>' : '') + '</div>';
     }
-    if (N && can('edu')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'edu\')"><span class="e">🌱</span><div class="tx"><div class="t1">성장 · 신입 4주 → 변액 과정</div>' +
+    if (N && can('sinip')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'sinip\')"><span class="e">🎓</span><div class="tx"><div class="t1">신입 4주 교과서 → 변액 과정</div>' +
       '<div class="t2">' + E(N.done ? '두 길을 다 걸었어요' : ((N.i + 1) + '번째 길 · ' + N.t)) + '</div></div><span class="ar">›</span></button></div>';
-    var L = dockItems('study').filter(function (it) { return it.id !== 'edu'; }), n = STUDY_ALL ? L.length : 5;
+    var L = dockItems('study').filter(function (it) { return it.id !== 'sinip'; }), n = STUDY_ALL ? L.length : 5;
     if (L.length) h += '<h2>과정 <small>' + L.length + '개</small></h2>' + dockRows(L.slice(0, n)) +
       (L.length > 5 ? '<button type="button" class="btn g" onclick="HOME_V2.studyMore()">' + (STUDY_ALL ? '접기' : '더 보기 ' + (L.length - 5) + '개') + '</button>' : '');
     sheet(h);

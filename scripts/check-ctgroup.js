@@ -16,7 +16,7 @@
    ⑥ 숨긴 칸도 ☰ 메뉴 찾기에 <b>제 이름으로</b> 선다
    ⑦ 정책·상품 뉴스 「전체」 — 주제는 머리 한 줄로 접히고(폰 18화면 → 8화면 아래) 소식은 <b>하나도 안 빠진다</b>
       · 머리는 44px 이상 · 누르면 펴진다 · 갈래 칩을 고르면 펴진 채 · 인쇄 직전엔 다 펴지고 뒤엔 되돌아간다
-   ⑨ 🌱 성장 — 메뉴엔 로드맵 한 칸 · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
+   ⑨ 🌱 성장 — 메뉴엔 🎓 신입 4주 교과서 한 칸(판 X939) · EM 운영센터 · 교육 캘린더는 조직 관리로 · 숨긴 화면은 모두 「전체 과목」 에 · 띠는 같은 과목 형제 · 🌱 단추는 그 과목을 편 채 로드맵으로
    · 🗂 하루 시작 7칸 → 3칸 · 📇 내 고객 4칸 → 2칸 (판 X883 — 홈 · 내 할 일 · 고객 명단은 그대로)
    ⑪ ⚙️ 대표만 여는 문(출발 점검 · 설정)은 대표가 아니면 판 · 띠에 줄이 없다 — 죽은 줄 막기 (판 X882)
    ⑩ 🧭 법인 · 📈 투자 — 메뉴엔 한 칸 · 숨긴 화면은 <b>모두</b> 그 화면 맨 위 탭 줄(.biz-tabs)에 · 탭을 누르면 그 화면 · 메뉴 찾기에도
@@ -216,7 +216,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     return { show: g.items.filter(i => !i.hide).map(i => i.id), orgAll: o.items.map(i => i.id), host: ['emcenter', 'educal'].map(csgHostOf),
       orphan: hid.filter(id => id !== 'helpme' && !inSubj(id)) };   /* helpme 는 판 X871 전부터 숨어 「도와줘」 로 엽니다 */
   });
-  ok(gw.show.length === 1 && gw.show[0] === 'edu', '⑨ 메뉴 「성장」 에 서는 칸 ' + gw.show.length + '개 — ' + gw.show.join(' · '));
+  ok(gw.show.length === 1 && gw.show[0] === 'sinip', '⑨ 메뉴 「성장」 에 서는 칸(판 X939 — 🎓 신입 4주 교과서) ' + gw.show.length + '개 — ' + gw.show.join(' · '));
   /* 판 X878 — 조직 관리도 묶었으니 「메뉴에 선다」 가 아니라 「조직 관리 묶음(팀 운영)으로 가는 길이 있다」 를 봅니다 */
   ok(gw.orgAll.indexOf('emcenter') >= 0 && gw.orgAll.indexOf('educal') >= 0 && gw.host.join() === 'org_hub,org_hub', '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 의 팀 운영 묶음에 섭니다 (' + gw.host.join(' · ') + ')');
   ok(gw.orphan.length === 0, '⑨ 숨긴 성장 화면은 모두 로드맵 「전체 과목」 에 섭니다' + (gw.orphan.length ? ' — 빠진 것: ' + gw.orphan.join(' · ') : ''));
@@ -230,16 +230,16 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       sib: b ? Array.from(b.querySelectorAll('.csg-t')).map(x => x.getAttribute('data-tab')) : [], want,
       onR: o ? Math.round(o.getBoundingClientRect().right) : 9999, vw: window.innerWidth };
   });
-  ok(gb.host === 'edu' && gb.first && gb.on === 'talkbook' && gb.sib.join() === gb.want.join() && gb.onR <= gb.vw,
+  ok(gb.host === 'sinip' && gb.first && gb.on === 'talkbook' && gb.sib.join() === gb.want.join() && gb.onR <= gb.vw,
     '⑨ 화법 한 권 — 맨 위 띠가 같은 과목 형제 ' + gb.sib.length + '칸 (' + gb.sib.join(' · ') + ') · 켜진 것 ' + gb.on + ' · 오른쪽 끝 ' + gb.onR + '/' + gb.vw);
   await tap(page, '#dynPane .csg-band .csg-t[data-tab=rej_gym]'); await page.waitForTimeout(450);
   const g2 = await page.evaluate(() => currentTab());
   ok(g2 === 'rej_gym', '⑨ 띠에서 거절 근육 훈련을 누르면 그 화면 (' + g2 + ')');
   await tap(page, '#dynPane .csg-band .csg-home'); await page.waitForTimeout(500);
-  const g3 = await page.evaluate(() => ({ at: currentTab(), tab: GR.tab, open: Array.from(document.querySelectorAll('#dynPane .gr-subj.on')).map(x => x.textContent.replace(/\s+/g, ' ').slice(0, 30)),
+  const g3 = await page.evaluate(() => ({ at: currentTab(), tab: GR.tab, all: !!document.querySelector('#dynPane details.gr-all[open]'), open: Array.from(document.querySelectorAll('#dynPane .gr-subj.on')).map(x => x.textContent.replace(/\s+/g, ' ').slice(0, 30)),
     rows: Array.from(document.querySelectorAll('#dynPane .gr-subj.on .gr-sb')).map(x => (x.getAttribute('onclick') || '').replace(/^grOpen\('go','|'\).*$/g, '')) }));
-  ok(g3.at === 'edu' && g3.tab === 'all' && g3.open.length === 1 && g3.rows.indexOf('rej_gym') >= 0,
-    '⑨ 띠의 🌱 단추 → 로드맵 「전체 과목」 에서 그 과목이 펴진 채 (' + g3.at + ' · ' + g3.tab + ' · ' + g3.open.join(' / ') + ')');
+  ok(g3.at === 'sinip' && g3.all && g3.open.length === 1 && g3.rows.indexOf('rej_gym') >= 0,
+    '⑨ 띠의 🎓 단추 → 교과서 맨 아래 「전체 과목」 이 열리고 그 과목이 펴진 채 (' + g3.at + ' · ' + g3.tab + ' · ' + g3.open.join(' / ') + ')');
 
   /* ⑩ 🧭 법인 · 📈 투자 (판 X879) — 분류판을 따로 안 만들고 화면에 원래 있던 탭 줄을 묶음으로 씁니다 (5번) */
   for (const T of [{ group: '법인 컨설팅', entry: 'biz_diag', find: [['정책자금', 'biz_fund'], ['퇴직금', 'biz_retire']] },

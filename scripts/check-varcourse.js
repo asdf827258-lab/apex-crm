@@ -111,7 +111,7 @@ const k = (src, re) => (re.exec(src) || [, ''])[1];
 const kSin = k(SIN, /var SN_SUM='([^']+)'/), kVcS = k(VCS, /VC_SINIP = '([^']+)'/), kGrS = k(GROW, /GR_SUM_SINIP='([^']+)'/);
 const kVc = k(VCS, /VC_SUM = '([^']+)'/), kGrV = k(GROW, /GR_SUM_VAR='([^']+)'/);
 is(kSin && kSin === kVcS && kSin === kGrS, '교과서 요약 열쇠가 셋 다 같다 ← ' + [kSin, kVcS, kGrS].join(' · '));
-is(kVc && kVc === kGrV, '변액 과정 요약 열쇠를 🌱 성장 과정이 그대로 읽는다 ← ' + [kVc, kGrV].join(' · '));
+is(kVc && kVc === kGrV, '변액 과정 요약 열쇠를 홈 「📚 공부」 의 grNow(apex-grow.js)가 그대로 읽는다 ← ' + [kVc, kGrV].join(' · '));
 is(/function vcSave\(v\)\{[^\n]*vcSumWrite\(v\);/.test(VCS), '합격을 누를 때마다 요약을 남긴다');
 is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /snLoad\(\);snSumWrite\(\);render\(\)/.test(SIN), '교과서는 열 때 · 저장할 때마다 요약을 남긴다');
 is((SIN.match(/href="보험아카데미\/index\.html#VAR" data-govar="1"/g) || []).length >= 2 && /window\.parent\.bohumAt\('VAR'\)/.test(SIN),

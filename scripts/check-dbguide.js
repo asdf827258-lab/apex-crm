@@ -21,7 +21,7 @@
      [10] 🔎 크게 · 또렷하게 (판 X924) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄
      [11] 💌 카톡 카드 (판 X925) — 여섯 장 · 가이드북 실제 장 · 숫자 · 단정하는 말 없음 · 셋 이하 짧게 · 묻는 말로 끝 · 비우면 ○ · 서버 0 · 저장 0
      [13] 👤 고객 한 분을 따라가기 (판 X945) — 다리 dbgo* 한 곳 · 앱 저장 함수로만 · 이름 가림 · 「▶」 다음 연락 한 줄 · 단계 규칙 · 시뮬레이션 자
-     [12] ▶ 그대로 따라하기 (판 X938) — 한 표(DG_GO) · TA 직후 → 관리 · 걸음마다 할 일 · 언제 · 왜 · 체크 · 실제 장 ·
+     [12] ▶ 그대로 따라하기 (판 X946) — 한 표(DG_GO) · TA 직후 → 관리 · 걸음마다 할 일 · 언제 · 왜 · 체크 · 실제 장 ·
           앱 단추는 실제 화면 · 카드 고리 · 앱 글 열쇠 · 숫자 · 단정 없음 · 걸음 번호만 기억 · 그리는 법은 db-guide-crm.js 한 곳 */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
@@ -163,7 +163,7 @@ if (DG && S && M) Object.keys(DG).forEach(c => DG[c].forEach(it => {
   if (!ok) lost.push(c + ':' + it.join('/'));
 }));
 is(!!S && !!M && !lost.length, '명단의 글이 앱에 다 있다 — 앱에서 지우거나 이름을 바꾸면 여기서 운다' + (!S || !M ? ' — 앱 자료를 못 읽음' : '') + (lost.length ? ' — 없음: ' + lost.join(', ') : ''));
-const CJ = rd('app/db-guide-crm.js');   // CRM 글을 그리는 한 곳 — 가이드북 · 따라하기가 같이 씀 (판 X938)
+const CJ = rd('app/db-guide-crm.js');   // CRM 글을 그리는 한 곳 — 가이드북 · 따라하기가 같이 씀 (판 X946)
 is(/<script src="db-guide-crm\.js"><\/script>/.test(PG) && /window\.DGCRM=/.test(CJ) && !/var R=\{/.test(BODY), '그리는 법은 db-guide-crm.js 한 곳 — 가이드북에 두 벌 없음 (5번)');
 is(/못 찾았어요 — 지어내지 않습니다/.test(CJ) && /앱 자료 파일을 못 읽었어요/.test(BODY), '못 찾으면 못 찾았다고 적음 — 지어내지 않음 (1번)');
 is(/'일시':'○월 ○일\(○\) ○시'/.test(CJ) && CJ.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((CJ.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
@@ -200,7 +200,7 @@ is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|inde
 is(!/이룸|IRUM/i.test(CDB) && !/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(CDB), '남의 사업단 이름 · 전화번호 없음');
 [['app/db-guide.html', PG], ['app/db-guide-art.html', AR], ['app/db-guide-sheet.html', SH], ['app/db-guide-cards.html', CD]].forEach(([f, t]) => is(/<html data-theme="light"/.test(t) && /print-color-adjust:exact/.test(t), f + ' — 밝은 테마 못 박음 · 인쇄 색 그대로 (check-lightmode · check-printall 와 같은 줄)'));
 
-console.log('\n[12] ▶ 그대로 따라하기 (판 X938 · 「이거를 그대로 따라만가면 할수 있도록 만들어줘」)');
+console.log('\n[12] ▶ 그대로 따라하기 (판 X946 · 「이거를 그대로 따라만가면 할수 있도록 만들어줘」)');
 const GO = rd('app/db-guide-go.html');
 const GON = GO.replace(/<!--[\s\S]*?-->/g, '');
 const GOB = GON.replace(/<style>[\s\S]*?<\/style>/g, '');

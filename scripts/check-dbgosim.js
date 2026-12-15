@@ -4,7 +4,7 @@
    사장님 말씀 (2026-12-15) — 「pr올리고 영업프로세스 따라할수 있도록해봐 그리고 한번 시뮬레이션 해봐
    이거로 부족한데」.
 
-   ── 시뮬레이션에서 찾은 것 (판 X938 · 고치기 전) ─────────────────────────
+   ── 시뮬레이션에서 찾은 것 (판 X946 · 고치기 전) ─────────────────────────
    · 따라하기가 <b>고객을 몰랐습니다</b> — 기억하는 것이 「몇 번째 걸음」 하나라, 홍길동을 3걸음
      하고 홍길순을 열면 홍길순도 3걸음이었습니다. 고객이 둘만 돼도 못 씁니다.
    · 「했어요」 를 눌러도 <b>앱에 아무것도 안 남았습니다</b> — 접촉 기록 0줄 · 단계 그대로 · 다음 연락일 없음.
@@ -240,7 +240,7 @@ const SEED = () => {
   console.log('\n[9] 고객 창에서 바로 — 「▶ 이 분 가이드북대로 따라하기」');
   await p.evaluate(() => cusGo({ cli: 'c2', tab: 'talk' })); await W(900);
   await p.evaluate(() => { try { cusTab('talk'); } catch (e) {} }); await W(400);
-  const hasBtn = await p.evaluate(() => { const b = [...document.querySelectorAll('.dbgo-go')].find(x => x.checkVisibility && x.checkVisibility()); if (b) b.click(); return !!b; });
+  const hasBtn = await p.evaluate(() => { const b = [...document.querySelectorAll('.dbgo-go,[data-dbgo]')].find(x => x.checkVisibility && x.checkVisibility()); if (b) b.click(); return !!b; });
   await W(1200);
   const F3 = p.frames().find(f => /db-guide-go\.html\?c=c2/.test(f.url()));
   let v3 = null; if (F3) v3 = await F3.evaluate(() => ({ who: (document.getElementById('who') || {}).innerText || '', h1: (document.querySelector('#view h1') || {}).textContent || '' }));
