@@ -21,7 +21,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 /* ── 되돌림 ── */
 const rv = (a, b) => { if (H.indexOf(a) < 0) { console.log('  ✗ 되돌림 걸개를 못 찾았습니다 — ' + a.slice(0, 60)); process.exit(1); } H = H.replace(a, b); };
 if (RV === 1) rv("if(sum!==total){", "if(false){");
-if (RV === 2) rv("var row={id:'mine-'+Date.now().toString(36),mine:1,", "var row={id:'mine-'+Date.now().toString(36),mine:1,name:(OSC.current&&OSC.current.name)||'',");
+if (RV === 2) rv("var row={id:uidOf('mine-'),mine:1,", "var row={id:uidOf('mine-'),mine:1,name:(OSC.current&&OSC.current.name)||'',");
 if (RV === 3) rv("if(c.mine)return (c.notice&&c.consent)?'B':'D';", "if(c.mine)return 'B';");
 if (RV === 4) rv("if(clmMineOf(r.id)){ toast('이 청구는 이미 사례에 있습니다');", "if(false){ toast('이 청구는 이미 사례에 있습니다');");
 if (RV === 5) rv("var CS=clmCaseList(),MN=clmMineAll().length;", "var CS=CLAIMS_CASES,MN=clmMineAll().length;");
@@ -62,7 +62,7 @@ function run(rows, fields, store) {
       return typeof v === 'boolean' ? { checked: v, value: '' } : { value: v };
     } },
     OSC: { current: { id: 'c1', name: '홍길동' } },
-    CLMW: { mine: rows[0] && rows[0].id },
+    CLMW: { mine: rows[0] && rows[0].id }, uidOf: p => p + Math.random().toString(36).slice(2),
     clmOf: () => rows,
     clmMineClose: () => {}, clmPaint: () => {},
     CLAIMS_CASES: [{ id: 'claim-001', type: 'insurer_payment_notice', insurer: 'KB손해보험', total: 1 }]
