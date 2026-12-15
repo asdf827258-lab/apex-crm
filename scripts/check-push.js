@@ -118,6 +118,15 @@ const bu=x=>Buffer.from(x).toString('base64').replace(/\+/g,'-').replace(/\//g,'
   await CLK.pin(ctx, 14);
   const page=await ctx.newPage();
   const errs=[]; page.on('pageerror',e=>errs.push(String(e).slice(0,140)));
+  /* 🧯 <b>출발 점검(hxAuto)을 이 자의 창에서는 재우고 시작합니다</b> (2026-12-15 · 사장님 말씀 「알람 점검 고쳐」)
+     ★ 왜 — 출발 점검은 켜고 3초 뒤 서버 표 열일곱을 묻고, <b>다 돌아온 뒤</b> hxSave 가
+       osClient() 를 <b>새로</b> 불러 health_checks 에 적습니다. 그 돌아오는 때가 그날그날 다릅니다.
+       아래 [4-4] 는 몇 초 동안 osClient 를 select 만 있는 가짜로 바꿔 둡니다 — 그 사이에
+       돌아오면 hxSave 가 가짜의 .upsert 를 불러 터지고, 「터진 곳이 없다」 가 빨간불이 됐습니다
+       (CI 판 2f756cf 에서 한 번 · 여기서 열두 번에 한 번 · 스택은 hxSave). 알람과 상관없는 헛것입니다 (8번).
+     ★ 날짜 도장을 <b>먼 뒷날</b>로 찍어 두면 hxAutoDue() 가 거짓이라 안 돕니다 — 앱의 날짜 셈을
+       자가 따로 짓지 않습니다 (5번). 출발 점검이 이레에 한 번 도는지는 check-boot [7] 이 잽니다. */
+  await page.addInitScript(()=>{ try{ localStorage.setItem('apex_hx_day','9999-12-31'); }catch(e){} });
   await page.addInitScript(()=>{
     window.__net=[];
     const f=window.fetch;
@@ -126,6 +135,8 @@ const bu=x=>Buffer.from(x).toString('base64').replace(/\+/g,'-').replace(/\//g,'
   await page.goto('http://127.0.0.1:'+PORT+'/app/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(2200);
 
+  is(await page.evaluate(()=>typeof hxAutoDue==='function'&&hxAutoDue()===false),
+     '출발 점검(hxAuto)은 이 창에서 안 돈다 — [4-4] 의 가짜 서버와 엇갈려 헛것을 잡지 않게');
   const SRC=fs.readFileSync(path.join(ROOT,'app/index.html'),'utf8');
   const SW =fs.readFileSync(path.join(ROOT,'app/sw.js'),'utf8');
   const NF =fs.readFileSync(path.join(ROOT,'netlify/functions/push.js'),'utf8');
