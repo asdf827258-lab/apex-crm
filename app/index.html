@@ -489,6 +489,14 @@ window.APEX_SB = window.APEX_SB || {
 .uw-path .uw-good{font-size:var(--t6);color:var(--t-pos-d);font-weight:600;line-height:1.5;}
 .uw-path .uw-care{font-size:var(--t6);color:var(--t-warn-d);font-weight:600;line-height:1.5;margin-top:2px;}
 .uw-termsec{margin-top:10px;}
+/* ✂ 판 X930 — 경로 · 질문표 접기 */
+details.uw-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px}
+details.uw-fold>summary::-webkit-details-marker{display:none}
+details.uw-path.uw-fold{padding:4px 14px}
+details.uw-path.uw-fold>summary.uw-h{margin-bottom:0}
+details.uw-path.uw-fold[open]{padding-bottom:12px}
+details.uw-path.uw-fold[open]>summary.uw-h{margin-bottom:7px}
+.uw-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-sub,#64748B)}.uw-ed::after{content:"펴기"}details.uw-fold[open]>summary .uw-ed::after{content:"접기"}
 .uw-termsec .uw-tt{font-size:var(--t6);font-weight:800;color:var(--t-ink);margin-bottom:5px;}
 .uw-termsec .uw-note{font-size:var(--t6);color:var(--t-sub);line-height:1.6;margin-bottom:9px;}
 .uw-table{width:100%;border-collapse:collapse;font-size:var(--t6);}
@@ -3247,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261214h"></script>
+<script src="apex-claim-send.js?v=20261215a"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23358,7 +23366,7 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 04:10';
+var APP_BUILD='2026-12-15 09:15';
 var APP_BUILD_NOTE='📰 <b>새 뉴스 모아줘</b>(판 X927 · 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」) — 고객에게 보낼 한 장 창에 「📰 새 뉴스 모아줘」: 그 갈래(암·간병·뇌심장·연금·종신·운전자) 요즘 기사를 받아 와 「이 기사로」 누르면 📰 실제 뉴스 자리에 들어감(제목 그대로 · 출처·날짜) · ↩ 원래 뉴스로 · 1년 넘은 표면 ⚠ 같이.';
 
 
@@ -28007,7 +28015,7 @@ function osFpTalkAfterRender(){}
    자료를 못 읽으면 <b>화면을 세우지 않는다.</b> 빈 표를 그럴듯하게 세우면
    상담 자리에서 없는 것을 있는 것처럼 말하게 된다.                        */
 var DZ_URL='재무설계/질병보험가이드.html';
-var DZG={ready:false,jump:''};
+var DZG={ready:false,jump:'',q:''};
 
 function dzList(){
   var D=window.DZ_DATA;
@@ -28058,7 +28066,19 @@ function dzGuideCss(){
    '.dz-row .dd{font-size:var(--t6);color:var(--ink-4);margin-top:2px;line-height:1.5}'+
    '.dz-row .dg{font-size:var(--t6);font-weight:800;color:var(--t-point);background:var(--t-ind-l);border-radius:6px;padding:2px 7px;white-space:nowrap}'+
    '.dz-go{font-family:inherit;font-size:var(--t6);font-weight:800;padding:7px 12px;border-radius:9px;border:1px solid var(--ink-7);background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap}'+
-   '.dz-go:hover{border-color:var(--t-point);color:var(--t-point)}';
+   '.dz-go:hover{border-color:var(--t-point);color:var(--t-point)}'+
+   /* ✂ 판 X905 — 묶음 접기 · 찾기 칸 (접는 모양은 정책·상품 뉴스의 bzn-fold 와 같은 결) */
+   'details.dz-fold{border:1px solid var(--ink-7);border-radius:12px;margin-bottom:8px;background:#fff}'+
+   'details.dz-fold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 13px;font-size:var(--t5);font-weight:800;color:var(--ink-1)}'+
+   'details.dz-fold>summary::-webkit-details-marker{display:none}'+
+   'details.dz-fold>summary b{white-space:nowrap;flex:0 0 auto}'+
+   'details.dz-fold>summary em{font-style:normal;font-weight:700;color:var(--ink-4);font-size:13px;flex:1;min-width:0;line-height:1.4}'+
+   'details.dz-fold>summary .dz-ed{flex:0 0 auto}'+
+   'details.dz-fold>summary .dz-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink-4)}'+
+   'details.dz-fold>summary .dz-ed::after{content:"펴기"}details.dz-fold[open]>summary .dz-ed::after{content:"접기"}'+
+   'details.dz-fold>.dz-in{padding:0 10px 6px}'+
+   '.dz-q{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--ink-7);border-radius:12px;margin:2px 0 10px}'+
+   'details.dz-how{margin-top:10px}details.dz-how>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:800;color:var(--ink-3)}';
   document.head.appendChild(st);
 }
 
@@ -28083,16 +28103,44 @@ function dzGuideBodyHtml(){
      '<span class="badge green">'+L.length+'종</span></div>'+
      '<div class="card-desc">질병마다 <b>원인 · 치료과정 · 그 단계에서 열리는 담보 · 화법</b>이 한 자리에 있습니다. '+
      '담보 이름은 보장분석이 쓰는 이름 그대로라, 증권에서 바로 찾아보실 수 있습니다.</div></div>'+
-     '<div class="card-body">';
+     '<div class="card-body">'+
+     /* ✂ 판 X905 — 40종이 다 펴져 폰 16화면이었습니다. 묶음마다 <b>한 줄로 접고</b>, 위에 <b>찾기 칸</b>을 둡니다.
+        지운 질병은 없습니다 — 찾으면 묶음을 건너 바로 서고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
+     '<input class="dz-q" id="dzQ" type="search" placeholder="병 이름 · 증상으로 찾기 (예: 갑상선)" value="'+osEsc(DZG.q)+'" oninput="dzFind(this.value)">'+
+     '<div id="dzListPane">'+dzListHtml()+'</div>'+
+     '</div></div>';
+  return h;
+}
+/* 찾기 — 이름 · 한 줄 설명 · 묶음 이름에서 찾는다. 빈칸이면 묶음 접기로 돌아간다 */
+function dzHit(d,q){
+  var hay=((d.name||'')+' '+(d.one||'').replace(/<[^>]+>/g,'')+' '+(d.grp||'')).replace(/\s+/g,'').toLowerCase();
+  return hay.indexOf(q)>=0;
+}
+function dzListHtml(){
+  var L=dzList(),D=window.DZ_DATA,q=String(DZG.q||'').replace(/\s+/g,'').toLowerCase(),h='',i,j,rows;
+  if(q){
+    rows=[];
+    for(j=0;j<L.length;j++)if(dzHit(L[j],q))rows.push(L[j]);
+    if(!rows.length)return '<div class="notice">「'+osEsc(DZG.q)+'」 에 맞는 질병이 없습니다 — 다른 낱말로 찾아 보세요. 빈칸으로 두면 묶음이 다시 섭니다.</div>';
+    h+='<div class="dz-gp">🔎 찾은 것 <em>'+rows.length+'종</em></div>';
+    for(j=0;j<rows.length;j++)h+=dzRowHtml(rows[j]);
+    return h;
+  }
   for(i=0;i<D.grp.length;i++){
     rows=[];
     for(j=0;j<L.length;j++)if(L[j].grp===D.grp[i].k)rows.push(L[j]);
     if(!rows.length)continue;
-    h+='<div class="dz-gp">'+D.grp[i].ic+' '+osEsc(D.grp[i].k)+' <em>'+osEsc(D.grp[i].d)+'</em></div>';
+    h+='<details class="dz-fold" data-g="'+osEsc(D.grp[i].k)+'"><summary><b>'+D.grp[i].ic+' '+osEsc(D.grp[i].k)+'</b>'+
+       '<em>'+rows.length+'종 · '+osEsc(D.grp[i].d)+'</em><span class="dz-ed" aria-hidden="true"></span></summary><div class="dz-in">';
     for(j=0;j<rows.length;j++)h+=dzRowHtml(rows[j]);
+    h+='</div></details>';
   }
-  h+='</div></div>';
   return h;
+}
+function dzFind(v){
+  DZG.q=String(v||'');
+  var el=document.getElementById('dzListPane');
+  if(el)el.innerHTML=dzListHtml();
 }
 
 function renderDzGuide(){
@@ -28108,6 +28156,7 @@ function renderDzGuide(){
       '<button class="btn btn-ghost" onclick="go(\'treatpay\')">치료비 지급지도</button>'+
       '<button class="btn btn-ghost" onclick="go(\'fp_talk\')">실전화법서</button>'+
       '<button class="btn btn-ghost" onclick="dzGuideNewTab()">새 탭에서</button></div>'+
+      '<details class="dz-how"><summary>도구 넷은 무엇을 하나요 — 펴서 보기</summary>'+
       '<div class="notice" style="margin-bottom:10px"><b>설계 연습</b> — 질병 하나를 놓고 넣을 담보를 체크하면 '+
       '<b>빠뜨린 자리</b>와 함께 그 설계를 고객에게 설명하는 <b>대본</b>이 나옵니다. 체크가 달라지면 대본도 달라집니다.<br>'+
       '<b>가상설계창</b> — <b>가입설계서 모양</b>으로 담보와 가입금액을 넣으면 ① 이 설계로 그 병이 왔을 때 <b>얼마가 나오는지</b> '+
@@ -28115,7 +28164,7 @@ function renderDzGuide(){
       '「지금 3,000만 → 기준선 5,000만 이상으로」 처럼 짚어 드립니다. '+
       '보험료는 계산하지 않습니다 — 회사·나이·요율이 있어야 나오는 값이라 여기서 만들면 지어내는 것이 됩니다.<br>'+
       '<b>약관 어디를 보나</b> — 「이 담보가 뇌경색도 담나」 같은 질문마다 <b>펴야 할 자리</b>와 자주 틀리는 곳을 적어 두었습니다. '+
-      '목차 이름만 있고 <b>약관 원문은 없습니다.</b></div>'+
+      '목차 이름만 있고 <b>약관 원문은 없습니다.</b></div></details>'+
       '<div class="notice">치료 과정은 <b>일반적인 흐름의 예시</b>이며 실제 치료는 주치의 판단에 따릅니다. '+
       '어떤 담보가 나오는지는 <b>가입한 약관</b>이 정하고, 최종 지급은 <b>보험사 심사 결과에 따릅니다.</b> '+
       '이 화면의 숫자는 출처가 있는 것만 적었습니다 — 확인하지 못한 값은 적지 않았습니다.</div>'+
@@ -49248,8 +49297,10 @@ var CLAIMS_CASES=[
   {id:'claim-034',type:'insurer_payment_notice',insurer:'KB손해보험',total:30000000,items:[['재진단암 진단비',30000000]],lesson:'관해 후 재발·전이 시 재진단암 진단비가 2차로 지급 — 첫 진단비만으론 재발을 못 막는다.'},
   {id:'claim-035',type:'insurer_payment_notice',insurer:'라이나생명',total:1800000,items:[['보철(크라운)치료비',1200000],['충전치료비',600000]],lesson:'치아보험 — 보철·충전 정액이 실제 치과 비용 부담을 덜어준 생활밀착형 사례.'}
 ];
-var CLM_TYPE_LABEL={insurer_payment_notice:'보험사 지급안내',deposit_notice:'입금 알림',contract_change_notice:'계약변경(납입면제)',customer_message:'고객 메시지',customer_thank_you:'고객 감사',advisor_customer_chat:'상담 대화'};
+var CLM_TYPE_LABEL={advisor_record:'내 청구 기록',insurer_payment_notice:'보험사 지급안내',deposit_notice:'입금 알림',contract_change_notice:'계약변경(납입면제)',customer_message:'고객 메시지',customer_thank_you:'고객 감사',advisor_customer_chat:'상담 대화'};
 function clmGrade(c){
+  /* 📚 판 X922 — 내 사례는 <b>보험사 지급안내를 봤고 · 고객이 사례로 쓰는 데 동의했을 때만</b> B. 아니면 교육 전용 D (준법) */
+  if(c.mine)return (c.notice&&c.consent)?'B':'D';
   if(c.status==='duplicate'||c.status==='duplicate_review')return 'X';
   if(c.type==='insurer_payment_notice')return 'B';
   if(c.type==='deposit_notice')return 'C';
@@ -49335,11 +49386,43 @@ function clmDiseaseRef(){
   return '<div class="clm-dref"><div class="clm-dref-hd">💡 질병 → 담보 지급 예시<span>어떤 질병에 어떤 담보가 연결돼 보장받는지 한눈에 (금액은 예시 · 지급 보장 아님)</span></div>'+rows+
     '<button class="btn btn-ghost" style="margin-top:10px" onclick="clmGo(\'scenario\')">🩺 질병별 치료단계·담보 작동 자세히 보기 →</button></div>';
 }
+/* ══ 📚 판 X922 — 내 지급사례 (사장님 말씀 2026-12-14 「지급 결과 이어쓰기부터 해」) ══
+   고객 창 「🧾 청구」 에서 <b>지급 · 감액 지급</b> 으로 적은 줄을 이 라이브러리로 넘깁니다.
+   ★★ 넘기는 것 — 회사 · 지급액(원) · 담보별(적은 것만) · 진단명 · 치료 연월 · 배운 점.
+      ⛔ <b>이름 · 주민번호 · 고객 번호 · 치료한 날(일)은 안 넘깁니다</b> (3번) — 칸이 아예 없습니다.
+   ★★ 등급 — 보험사 지급안내를 확인했고 고객 동의가 있을 때만 B, 아니면 D(교육 전용) (clmGrade).
+   ★ 같은 청구를 두 번 넘기지 않습니다 — 청구 줄 번호(src)로 막습니다 (5-1).
+   ★ 담보별 합이 지급액과 다르면 <b>안 넘깁니다</b> — 어느 쪽이 맞는지 모르는 채 세우지 않습니다 (1번).
+   ★ 「라이브러리에 무엇이 있나」 는 <b>clmCaseList 하나</b>가 답합니다 (5번).
+   apex_ 열쇠라 본인 기기끼리만 이어집니다(apex_user_kv · 본인만).                        */
+var CLM_MINE_KEY='apex_clm_mine_v1';
+function clmMineAll(){ try{ var v=JSON.parse(localStorage.getItem(CLM_MINE_KEY)||'[]'); return (v&&v.length!=null)?v:[]; }catch(e){ return []; } }
+function clmMineSet(L){ try{ localStorage.setItem(CLM_MINE_KEY,JSON.stringify(L)); return true; }catch(e){ return false; } }
+function clmCaseList(){ return clmMineAll().concat(CLAIMS_CASES); }
+function clmMineOf(src){ var L=clmMineAll(),i; for(i=0;i<L.length;i++)if(L[i]&&(''+L[i].src)===(''+src))return L[i]; return null; }
+/* 「담보명 금액」 한 줄씩 — 못 읽은 줄이 있으면 null (지어 읽지 않습니다 · 1번) */
+function clmMineItems(t){
+  var L=(''+(t||'')).split(/\n/),o=[],i,m,x;
+  for(i=0;i<L.length;i++){
+    x=L[i].replace(/^\s+|\s+$/g,''); if(!x)continue;
+    m=x.match(/^(.+?)\s+([0-9][0-9,]*)\s*원?$/);
+    if(!m)return null;
+    o.push([m[1].replace(/\s+$/,''),Number(m[2].replace(/,/g,''))]);   /* 원 그대로 (4번) */
+  }
+  return o;
+}
+function clmMineDel(id){
+  if(!confirm('이 사례를 라이브러리에서 뺄까요? (고객 청구 기록은 그대로 남습니다)'))return;
+  clmMineSet(clmMineAll().filter(function(x){ return x&&x.id!==id; }));
+  var b=$('clmBody'); if(b)b.innerHTML=clmBody();
+  toast('사례를 뺐습니다');
+}
 function clmLibraryView(){
   var grades={A:0,B:0,C:0,D:0,X:0},usable=0,usableSum=0;
-  CLAIMS_CASES.forEach(function(c){var g=clmGrade(c);grades[g]++;if(clmExternalOk(g)){usable++;if(c.total)usableSum+=c.total;}});
+  var CS=clmCaseList(),MN=clmMineAll().length;
+  CS.forEach(function(c){var g=clmGrade(c);grades[g]++;if(clmExternalOk(g)){usable++;if(c.total)usableSum+=c.total;}});
   var h='<div class="clm-sum">'+
-    '<div class="clm-stat"><div class="k">등록 사례</div><div class="v">'+CLAIMS_CASES.length+'</div><div class="s">익명 메타데이터</div></div>'+
+    '<div class="clm-stat"><div class="k">등록 사례</div><div class="v">'+CS.length+'</div><div class="s">익명 메타데이터'+(MN?(' · 📚 내 사례 '+MN):'')+'</div></div>'+
     '<div class="clm-stat"><div class="k">외부 사용 가능(A/B/C)</div><div class="v">'+usable+'</div><div class="s">면책 문구 필수</div></div>'+
     '<div class="clm-stat"><div class="k">검증 사례 확인 지급액</div><div class="v">'+fmt(usableSum)+'<span class="u">원</span></div><div class="s">지급 보장 아님</div></div>'+
     '<div class="clm-stat"><div class="k">교육 전용(D/X)</div><div class="v">'+(grades.D+grades.X)+'</div><div class="s">외부 발송 금지</div></div></div>';
@@ -49347,11 +49430,11 @@ function clmLibraryView(){
   h+=clmDiseaseRef();
   var fs=['전체','A','B','C','D','X'];
   h+='<div class="clm-filters">'+fs.map(function(f){
-    var cnt=f==='전체'?CLAIMS_CASES.length:grades[f];
+    var cnt=f==='전체'?CS.length:grades[f];
     return '<button class="clm-fchip'+(CLM.filter===f?' on':'')+'" onclick="clmSetFilter(\''+f+'\')">'+f+' ('+cnt+')</button>';
   }).join('')+'</div>';
   h+='<div class="clm-cards">';
-  CLAIMS_CASES.forEach(function(c){
+  CS.forEach(function(c){
     var g=clmGrade(c);
     if(CLM.filter!=='전체'&&CLM.filter!==g)return;
     h+=clmCard(c,g);
@@ -49368,6 +49451,8 @@ function clmCard(c,g){
   var h='<div class="clm-card"><div class="ch"><span class="ins">'+osEsc(c.insurer)+'</span>'+
     '<span class="typ">'+osEsc(CLM_TYPE_LABEL[c.type]||c.type)+'</span>'+
     '<span class="clm-grade '+g+'" style="margin-left:auto">'+g+'</span></div>';
+  if(c.mine)h+='<div class="typ" style="margin:2px 0 4px">📚 내 사례'+(c.st==='reduced'?' · 감액 지급':'')+
+    (c.ym?(' · '+osEsc(c.ym)):'')+(c.dx?(' · '+osEsc(c.dx)):'')+'</div>';
   if(c.total)h+='<div class="amt">'+fmt(c.total)+'<span class="u">원</span></div>';
   else if(c.change)h+='<div class="amt" style="font-size:var(--t4)">'+osEsc(c.change)+'</div>';
   if(c.items&&c.items.length){h+='<div class="items">'+c.items.map(function(it){
@@ -49378,17 +49463,18 @@ function clmCard(c,g){
     var csegs=c.items.map(function(it,i){return {value:it[1],color:pal[i%pal.length],tag:''};});
     h+='<div class="viz-wrap" style="margin:2px 0 6px"><div style="font-size:var(--t6);font-weight:800;color:var(--t-sub2);margin-bottom:3px">담보별 지급 구성</div>'+vizStackBar([{label:'',segs:csegs}],{width:520,labelW:2,valW:6,rowH:14,gap:0})+'</div>';
   }
-  h+='<div class="les">'+osEsc(c.lesson)+'</div>';
+  h+='<div class="les">'+osEsc(c.lesson||'배운 점을 아직 안 적었습니다')+'</div>';
   h+='<div class="use '+(ext?'ok':'no')+'">'+(ext?'✓ 면책 문구와 함께 상담 활용 가능':'✕ 교육 전용 — 고객 외부 발송 금지')+'</div>';
   if(CLM.stories[c.id])h+='<div class="clm-story">'+renderMd(CLM.stories[c.id])+'</div>';
   h+='<div class="cacts"><button onclick="clmStory(\''+c.id+'\',this)"'+(CLM.busy[c.id]?' disabled':'')+'>'+
-    (CLM.busy[c.id]?'생성 중…':(CLM.stories[c.id]?'상담 스토리 다시 생성':'AI 상담 스토리 생성'))+'</button></div>';
+    (CLM.busy[c.id]?'생성 중…':(CLM.stories[c.id]?'상담 스토리 다시 생성':'AI 상담 스토리 생성'))+'</button>'+
+    (c.mine?('<button onclick="clmMineDel(\''+osEsc(c.id)+'\')">🗑 사례에서 빼기</button>'):'')+'</div>';
   h+='</div>';
   return h;
 }
 function clmStory(id,btn){
   if(!aiReady()){toast('설정에서 AI 연결(키/프록시)을 먼저 구성하세요');return;}
-  var c=null;for(var i=0;i<CLAIMS_CASES.length;i++){if(CLAIMS_CASES[i].id===id){c=CLAIMS_CASES[i];break;}}
+  var c=null,CS=clmCaseList();for(var i=0;i<CS.length;i++){if(CS[i].id===id){c=CS[i];break;}}
   if(!c)return;
   var g=clmGrade(c);
   CLM.busy[id]=true;if(btn){btn.disabled=true;btn.textContent='생성 중…';}
@@ -52282,7 +52368,7 @@ var CK_LDR={
 /* 「교육매니저 할 일」 은 걷어냈습니다 — 사업단에서 안 쓰는 칸이었습니다.
    교육매니저 <b>역할</b>은 권한 관리에 그대로 있습니다. */
 
-var CK={tab:'today',sync:'',at:'',err:''};
+var CK={tab:'today',sync:'',at:'',err:'',fold:{}};
 var CK_KST=9*3600*1000;
 
 function ckNow(){return new Date(Date.now()+CK_KST);}
@@ -52429,6 +52515,11 @@ function ckCss(){
     /* 판 X871 — 실행 체크판이 성장 묶음(형제 띠)에 들면서 폰 엄지 자를 처음 지났습니다. 바로가기 알약 26px · 줄 39px 를 폰에서만 44px 로 (check-tap44) */
     '@media(max-width:640px){.ck-go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}.ck-it{min-height:44px}}'+
     '.ck-n{font-family:var(--mono,ui-monospace,monospace);font-size:var(--t6);font-weight:800;color:var(--ink-5);margin-left:auto}'+
+    /* 판 X932 — 접는 묶음. 머리 줄 44px · 오른쪽 끝에 펴기/접기 (정책·상품 뉴스 bzn-fold 와 같은 결) */
+    'details.ck-fold>summary{list-style:none;cursor:pointer;min-height:44px}details.ck-fold>summary::-webkit-details-marker{display:none}'+
+    'details.ck-fold:not([open])>summary{border-bottom:0}details.ck-fold:not([open]) .card-desc{display:none}'+
+    '.ck-ed{font-size:13px;font-weight:800;color:var(--t-sub);margin-left:10px;white-space:nowrap}.ck-ed::after{content:"펴기"}details.ck-fold[open] .ck-ed::after{content:"접기"}'+
+    '@media print{.ck-ed{display:none}}'+
     '.ck-flow .ck-st{cursor:pointer;transition:opacity .12s}'+
     '.ck-flow .ck-st:not(.on){opacity:.5}'+
     '.ck-flow .ck-st:not(.on) .k{color:var(--ink-5);border-bottom-color:var(--ink-7)}'+
@@ -53157,12 +53248,30 @@ function ckListHtml(sc,list){
   /* 여섯 개가 넘으면 좌우로 흘린다 — 스크롤을 내리지 않고 한눈에 보게 */
   return (list.length>=6)?('<div class="ck-cols">'+h+'</div>'):h;
 }
-function ckCardHtml(icon,title,desc,sc,list,extra,key){
+function ckCardHtml(icon,title,desc,sc,list,extra,key,fold){
   if(key){CK.cards=CK.cards||[];CK.cards.push({key:key,sc:sc,list:list});}
-  return '<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">'+icon+'</span>'+osEsc(title)+
-    '<span class="ck-n"'+(key?(' id="ckn_'+key+'"'):'')+'>'+ckCount(sc,list)+' / '+list.length+'</span></div>'+
-    (desc?'<div class="card-desc">'+osEsc(desc)+'</div>':'')+'</div>'+
-    '<div class="card-body">'+ckListHtml(sc,list)+(extra||'')+'</div></div>';
+  /* ✂ 판 X932 — fold 를 주면 접는 칸(details)으로 섭니다. 머리 줄(아이콘 · 이름 · 몇/몇)은 접혀도 그대로 보입니다. */
+  var hd='<div class="card-title"><span class="ci">'+icon+'</span>'+osEsc(title)+
+    '<span class="ck-n"'+(key?(' id="ckn_'+key+'"'):'')+'>'+ckCount(sc,list)+' / '+list.length+'</span>'+(fold?'<span class="ck-ed" aria-hidden="true"></span>':'')+'</div>'+
+    (desc?'<div class="card-desc">'+osEsc(desc)+'</div>':'');
+  var body='<div class="card-body">'+ckListHtml(sc,list)+(extra||'')+'</div>';
+  if(fold)return '<details class="card ck-fold" data-k="'+key+'"'+(ckFoldOpen(key)?' open':'')+' ontoggle="CK.fold[\''+key+'\']=this.open"><summary class="card-hd">'+hd+'</summary>'+body+'</details>';
+  return '<div class="card"><div class="card-hd">'+hd+'</div>'+body+'</div>';
+}
+/* 판 X932 — 지점장 체크판의 묶음 여섯이 다 펴져 폰 6.8화면이었습니다. 「지금 할 묶음」 하나만 펴 둡니다.
+   아침(10시 전) · 오전(10~13시) · 오후(13~17시) · 마감(17시부터) · 금요일 묶음은 금요일 · 월 1회는 1~7일.
+   한 번 펴거나 접은 것은 화면을 다시 그려도 그대로 둡니다(CK.fold). 시각은 한국 시각(ckNow)으로 셉니다. */
+function ckFoldOpen(key){
+  CK.fold=CK.fold||{};
+  if(CK.fold.hasOwnProperty(key))return !!CK.fold[key];
+  var d=ckNow(),h=d.getUTCHours();
+  if(key==='la')return h<10;
+  if(key==='lb')return h>=10&&h<13;
+  if(key==='lc')return h>=13&&h<17;
+  if(key==='ld')return h>=17;
+  if(key==='lw')return d.getUTCDay()===5;
+  if(key==='lm')return d.getUTCDate()<=7;
+  return false;
 }
 
 function ckTodayHtml(){
@@ -53278,32 +53387,33 @@ function ckLeaderHtml(){
   /* 아침·오전 / 오후·마감 / 주간·월간 을 좌우로 — 하루 열다섯 칸이 한 화면에 들어와야 한다 */
   return '<div class="ck-h1">① 오늘 내가 할 일</div>'+
     '<div class="ck-2">'+
-    ckCardHtml('☀️','아침 · 출근 시간','20분','day',CK_LDR.a,'','la')+
+    ckCardHtml('☀️','아침 · 출근 시간','20분','day',CK_LDR.a,'','la',1)+
     ckCardHtml('👤','오전 · 사람에게 물어서','전화나 얼굴 보고 아는 것','day',CK_LDR.b,
       '<div class="notice">도와주기로 한 것은 위 <b>오늘 도와줄 것</b> 칸에 바로 적습니다. '+
-      '날짜를 넣으면 달력에 표시되고, 지나면 빨갛게 남습니다.</div>','lb')+
+      '날짜를 넣으면 달력에 표시되고, 지나면 빨갛게 남습니다.</div>','lb',1)+
     '</div>'+
     '<div class="ck-2" style="margin-top:14px">'+
     ckCardHtml('🖥️','오후 · 화면에서','기록이 남았는지','day',CK_LDR.c,
       '<div class="notice">안 되어 있는 게 보이면 <b>그날 안에 끝냅니다.</b> '+
-      '다음 날로 넘기면 그다음 날에도 안 되어 있습니다.</div>','lc')+
+      '다음 날로 넘기면 그다음 날에도 안 되어 있습니다.</div>','lc',1)+
     ckCardHtml('🌙','마감 · 퇴근 전','10분','day',CK_LDR.d,
-      '<div class="notice">여기까지 하면 오늘 달력이 초록색이 됩니다. 하나라도 남으면 노란색입니다.</div>','ld')+
+      '<div class="notice">여기까지 하면 오늘 달력이 초록색이 됩니다. 하나라도 남으면 노란색입니다.</div>','ld',1)+
     '</div>'+
     ckCrmHtml()+
     '<div class="ck-2" style="margin-top:14px">'+
-    ckCardHtml('📅','금요일','30분','week',CK_LDR.week,'','lw')+
-    ckCardHtml('🗓️','월 1회','2시간','month',CK_LDR.month,'','lm')+
+    ckCardHtml('📅','금요일','30분','week',CK_LDR.week,'','lw',1)+
+    ckCardHtml('🗓️','월 1회','2시간','month',CK_LDR.month,'','lm',1)+
     '</div>'+
     '<div class="ck-h1">② 팀을 봅니다</div>'+
     ckTeamHtml()+ckArMiniBox('team')+calCardHtml()+hpCardHtml()+
-    '<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">⚠️</span>하지 않는 것</div></div>'+
+    /* 판 X932 — 늘 같은 글이라 한 번 읽으면 됩니다. 한 줄로 접어 둡니다 (인쇄하면 펴짐). */
+    '<details class="card ck-fold" data-k="lno"'+(ckFoldOpen('lno')?' open':'')+' ontoggle="CK.fold.lno=this.open"><summary class="card-hd"><div class="card-title"><span class="ci">⚠️</span>하지 않는 것 넷<span class="ck-ed" aria-hidden="true"></span></div></summary>'+
     '<div class="card-body"><div style="font-size:var(--t6);color:var(--ink-3);line-height:1.9">'+
     '<b>숫자만 보고 다그치기</b> — 활동이 아니라 회피가 늘어납니다<br>'+
     '<b>대신 상담 나가기</b> — 팀원이 안 큽니다. 동행하되 주도는 팀원이 합니다<br>'+
     '<b>모두에게 같은 말</b> — 신입과 3년차에게 필요한 말이 다릅니다<br>'+
     '<b>부진자만 챙기기</b> — 잘하는 사람이 먼저 나갑니다'+
-    '</div></div></div>';
+    '</div></div></details>';
 }
 
 function ckBodyHtml(){
@@ -70651,18 +70761,20 @@ var UW_TERMS=[
 function disclosurePathMap(){
   var h='<div class="card"><div class="card-hd"><div class="card-title"><span class="ci">🗺️</span>가입 경로 지도 — 병력이 있어도 길은 있습니다</div>'+
     '<div class="card-desc">병력이 있다고 무조건 거절이 아닙니다. 아래 <b>5가지 심사 경로</b> 중 고객 상황에 맞는 길을 찾습니다. (키 불필요 · 통상 기준이며 최종은 보험사·상품별 상이)</div></div><div class="card-body">';
+  /* ✂ 판 X930 — 다섯 길과 고지 질문표가 늘 다 펴져 폰 2.7화면이었습니다. 길마다 <b>이름 한 줄</b>로 접고(누르면 언제 · ▲ · ▼),
+     질문표도 한 줄로 접습니다. 「사실대로·빠짐없이」 원칙 글은 접지 않습니다. 지운 글은 없고, 인쇄하면 다 펴집니다(cuwFoldPrint). */
   h+='<div class="uw-paths">'+UW_PATHS.map(function(p){
-    return '<div class="uw-path" style="border-left:4px solid '+p.color+'">'+
-      '<div class="uw-h"><span class="ic">'+p.ic+'</span><span class="nm" style="color:'+p.color+'">'+esc(p.name)+'</span></div>'+
+    return '<details class="uw-path uw-fold" style="border-left:4px solid '+p.color+'">'+
+      '<summary class="uw-h"><span class="ic">'+p.ic+'</span><span class="nm" style="color:'+p.color+'">'+esc(p.name)+'</span><span class="uw-ed" aria-hidden="true"></span></summary>'+
       '<div class="uw-when"><b>언제</b> '+esc(p.when)+'</div>'+
       '<div class="uw-good">▲ '+esc(p.good)+'</div>'+
-      '<div class="uw-care">▼ '+esc(p.care)+'</div></div>';
+      '<div class="uw-care">▼ '+esc(p.care)+'</div></details>';
   }).join('')+'</div>';
-  h+='<div class="uw-termsec"><div class="uw-tt">📌 계약 전 알릴의무(고지) — 통상 질문 기준</div>'+
+  h+='<details class="uw-termsec uw-fold"><summary class="uw-tt">📌 계약 전 알릴의무(고지) — 통상 질문 기준<span class="uw-ed" aria-hidden="true"></span></summary>'+
     '<div class="uw-note">아래는 <b>일반적인 고지 질문 구조</b>입니다. 실제 고지 대상·기간·문구는 <b>청약서 질문</b>이 최종이며 상품마다 다릅니다. 애매하면 <b>고지하고 문의</b>하는 것이 원칙입니다.</div>';
   h+='<table class="uw-table"><thead><tr><th>기간</th><th>통상 고지 대상</th><th>메모</th></tr></thead><tbody>'+
     UW_TERMS.map(function(r){return '<tr><td class="p">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="m">'+esc(r[2])+'</td></tr>';}).join('')+
-    '</tbody></table></div>';
+    '</tbody></table></details>';
   h+='<div class="notice" style="margin-top:12px;font-size:var(--t6);color:var(--ink-4);background:var(--ink-8);border-color:var(--ink-7)">고지는 <b>사실대로·빠짐없이</b>가 원칙입니다. 미고지·축소고지는 계약 해지·보험금 부지급으로 이어질 수 있습니다. 위 경로·기준은 <b>일반적 안내</b>이며, 최종 인수·부담보·할증·고지 대상은 <b>보험사 심사와 청약서·약관</b>이 결정합니다. 아래 <b>AI 알릴의무 필터</b>로 고객의 실제 이력을 넣어 개인별로 판정해 보세요.</div>';
   h+='</div></div>';
   return h;
@@ -85260,7 +85372,7 @@ function ctrDel(){
      check-cusskin 이 울어 배운 것).
    ★ 이 기기에만 적어 둔 옛 청구 이력(cmClm*)은 <b>안 지웁니다</b>(6번) — 어디
      있는지 서로 가리켜 둡니다 (5번 — 두 곳에 각자 적지 않게).                 */
-var CLMW={cid:'',rows:null,busy:false,err:'',open:false,id:'',busySave:false};
+var CLMW={cid:'',rows:null,busy:false,err:'',open:false,id:'',busySave:false,mine:''};
 /* 상태 — 서버 enum claim_status 그대로. <b>한 곳</b>입니다 (5번) */
 var CLM_ST=[['intake','접수'],['supplement','보완 필요'],['paid','지급'],
             ['reduced','감액 지급'],['denied','부지급'],['reappeal','재심 청구'],['closed','마감']];
@@ -85299,7 +85411,7 @@ function clmLoad(force){
       c=(typeof OSC!=='undefined')&&OSC.current;
   if(!sb||!c)return;
   if(!force&&CLMW.cid===c.id&&(CLMW.rows||CLMW.busy))return;   /* 두 번 안 읽는다 (7번) */
-  CLMW.cid=c.id; CLMW.busy=true; CLMW.rows=null; CLMW.err='';
+  CLMW.cid=c.id; CLMW.busy=true; CLMW.rows=null; CLMW.err=''; CLMW.mine='';   /* 📚 다른 분으로 가면 넘기기 칸을 닫습니다 */
   clmPaint();
   arAll(sb,'claims','id,treated_at,diagnosis,kcd_code,treatment,surgery,admit_type,status,'+
         'payout_amount,reduced_or_denied_reason,premium_waiver',
@@ -85339,6 +85451,59 @@ function clmSupp(id){
   for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id)){ p=L[i]; break; }
   if(typeof clsOpenFor!=='function')return;
   clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));
+}
+/* ══ 📚 판 X922 — 청구 줄 → 지급사례 (위 「내 지급사례」 쪽지를 보십시오) ══ */
+function clmMineCan(r){ return !!r&&(r.status==='paid'||r.status==='reduced')&&r.payout_amount!=null; }
+function clmMineRow(id){ var L=clmOf(OSC.current&&OSC.current.id)||[],i; for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id))return L[i]; return null; }
+function clmMineOpen(id){ CLMW.mine=(''+id); clmPaint(); }
+function clmMineClose(){ CLMW.mine=''; clmPaint(); }
+function clmMineForm(c,L){
+  var r=clmMineRow(CLMW.mine); if(!r||!clmMineCan(r))return '';
+  var cos=[]; try{ cos=(typeof clsSentCos==='function')?clsSentCos(c.id):[]; }catch(e){ cos=[]; }
+  var all=[]; try{ all=((window.CLAIM_DESK&&window.CLAIM_DESK.list)||[]).map(function(x){ return x.name; }); }catch(e2){ all=[]; }
+  var opt=cos.concat(all.filter(function(n){ return cos.indexOf(n)<0; }));
+  return '<div class="t-card" style="margin-top:12px;border:1px solid var(--t-line)">'+
+    '<div class="cuw-ch"><span class="t-lab">📚 지급사례로 넘기기</span></div>'+
+    '<div class="t-sub">지급액 <b>'+Math.round(Number(r.payout_amount)).toLocaleString('ko-KR')+'원</b> · '+osEsc(clmStName(r.status))+
+      (r.diagnosis?(' · '+osEsc(r.diagnosis)):'')+(r.treated_at?(' · '+osEsc((''+r.treated_at).slice(0,7))):'')+'</div>'+
+    '<div class="cus-grid2" style="margin-top:8px">'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">보험사</span><select id="clmm_co">'+
+        '<option value="">고르십시오</option>'+opt.map(function(n){ return '<option value="'+osEsc(n)+'">'+osEsc(n)+'</option>'; }).join('')+
+      '</select></div>'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">담보별 (아는 것만 · 한 줄에 「담보명 금액」)</span>'+
+        '<textarea id="clmm_items" rows="3" placeholder="질병수술비 500000&#10;질병입원일당 300000"></textarea></div>'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">배운 점 (한 줄)</span>'+
+        '<input id="clmm_lesson" type="text" placeholder="예) 수술 하나에 실손 · 수술비 · 입원일당이 각각 나왔다"/></div>'+
+    '</div>'+
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="clmm_notice" type="checkbox"/> 보험사 지급안내(명세서)를 확인했어요</label>'+
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="clmm_consent" type="checkbox"/> 고객님께 사례로 써도 된다는 동의를 받았어요</label>'+
+    '<div class="t-note">⛔ <b>이름 · 주민번호 · 치료한 날(일)은 넘기지 않습니다</b> — 회사 · 금액 · 진단명 · 연월만 갑니다. '+
+      '두 칸을 다 체크해야 상담에 쓸 수 있는 사례(B)가 되고, 아니면 <b>교육 전용(D)</b>입니다. '+
+      '사례는 같은 결과를 보장하지 않습니다 — 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>'+
+    '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'+
+      '<button type="button" class="t-btn sm" style="width:auto;padding:0 16px" onclick="clmMineSave()">📚 사례로 넘기기</button>'+
+      '<button type="button" class="t-btn g sm" style="width:auto;padding:0 16px" onclick="clmMineClose()">그만</button></div></div>';
+}
+function clmMineSave(){
+  var r=clmMineRow(CLMW.mine); if(!r||!clmMineCan(r)){ toast('지급 · 감액 지급으로 적고 지급액이 있는 청구만 넘깁니다'); return; }
+  if(clmMineOf(r.id)){ toast('이 청구는 이미 사례에 있습니다'); clmMineClose(); return; }
+  var v=function(k){ var e=document.getElementById('clmm_'+k); return e?(''+(e.value||'')).replace(/^\s+|\s+$/g,''):''; },
+      ck=function(k){ var e=document.getElementById('clmm_'+k); return !!(e&&e.checked); };
+  var co=v('co'); if(!co){ toast('보험사를 골라 주십시오 — 모르는 회사로 사례를 세우지 않습니다'); return; }
+  var total=Math.round(Number(r.payout_amount)),items=clmMineItems(v('items'));
+  if(items===null){ toast('담보별 칸에 못 읽은 줄이 있습니다 — 「담보명 금액」 꼴로 적어 주십시오',6000); return; }
+  if(items.length){
+    var sum=items.reduce(function(a,x){ return a+x[1]; },0);
+    if(sum!==total){ toast('담보별 합 '+sum.toLocaleString('ko-KR')+'원이 지급액 '+total.toLocaleString('ko-KR')+'원과 다릅니다 — 고쳐 주십시오',7000); return; }
+  }
+  var row={id:'mine-'+Date.now().toString(36),mine:1,src:''+r.id,type:'advisor_record',insurer:co,total:total,
+    st:r.status,dx:r.diagnosis||'',ym:r.treated_at?(''+r.treated_at).slice(0,7):'',
+    lesson:v('lesson'),notice:ck('notice')?1:0,consent:ck('consent')?1:0,at:new Date().toISOString()};
+  if(items.length)row.items=items;
+  var L=clmMineAll(); L.unshift(row);
+  if(!clmMineSet(L)){ toast('이 기기에 담지 못했습니다'); return; }
+  toast('📚 지급사례 라이브러리에 넘겼습니다 ('+clmGrade(row)+'등급)');
+  clmMineClose();
 }
 function clmPaint(){ var e=document.getElementById('clmHost'); if(e)e.innerHTML=clmHtml(OSC.current); }
 function clmHtml(c){
@@ -85392,6 +85557,9 @@ function clmHtml(c){
           /* 📮 판 X908 — 「보완 필요」 줄에서 바로 보완 서류를 보냅니다 (보내기 화면이 그 분 · 그 줄로 열림) */
           ((r.status==='supplement'&&typeof clsOpenFor==='function')?
             ('<button type="button" class="t-chip" onclick="clmSupp(\''+osEsc(r.id)+'\')">📮 보완 서류 보내기</button>'):'')+
+          /* 📚 판 X922 — 지급 · 감액 지급 줄을 지급사례 라이브러리로 (이름 없이) */
+          (clmMineCan(r)?(clmMineOf(r.id)?'<span class="t-chip">📚 사례에 있음</span>':
+            ('<button type="button" class="t-chip" onclick="clmMineOpen(\''+osEsc(r.id)+'\')">📚 지급사례로 넘기기</button>')):'')+
         '</div></div>';
     }
   }
@@ -85406,6 +85574,7 @@ function clmHtml(c){
     h+='<div class="t-note">📱 이 기기에만 적어 둔 옛 청구 이력 <b>'+기기+'건</b>이 '+
        '위 「📅 만기 · 🧾 청구 이력」 칸에 그대로 있습니다 — <b>안 지웠습니다.</b> '+
        '서버에 두시려면 여기에 다시 적어 주십시오(저절로 옮기지 않습니다 — 사장님이 고르실 일입니다).</div>';
+  if(CLMW.mine)h+=clmMineForm(c,L);
   if(!CLMW.open||잠김||rdy!=='ok')return h+'</div>';
   if(L===null)
     return h+'<div class="t-empty">읽은 뒤에 적으시면 <b>두 번 적는 일</b>이 없습니다.</div></div>';
@@ -85885,8 +86054,9 @@ var CUW_OPEN_KEY='apex_cuw_open_v1';
 function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
 function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
-  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869)도 같이 폅니다 (5번) */
-  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold'),function(d){
+  /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
+     질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X930)도 같이 폅니다 (5번) */
+  try{ [].forEach.call(document.querySelectorAll('details.cuw-fold[data-fold],details.bzn-fold,details.dz-fold,details.dz-how,details.uw-fold,details.ck-fold'),function(d){
     if(on){ if(!d.open){ d.setAttribute('data-pr','1'); d.open=true; } }
     else if(d.getAttribute('data-pr')){ d.removeAttribute('data-pr'); d.open=false; } }); }catch(e){}
 }
@@ -91508,6 +91678,7 @@ function bizRecalc(){
   if(el=$('bizInsCalc'))el.innerHTML=bizInsCalc();
   if(el=$('bizRetireCalc'))el.innerHTML=bizRetireCalc();
   if(el=$('bizClientName'))el.textContent=bizClientLabel(bizCur());
+  if(el=document.querySelector('details.bz-form .bz-fc')){ var bf=bizFormFill(BIZ.profile); el.textContent=(BIZ.profile.bizName?BIZ.profile.bizName+' · ':'')+bf.n+'/'+bf.of+'칸'; }
 }
 
 /* ── 상단 바(고객 선택 + 서브내비) ─────────────────────────────────────── */
@@ -91795,10 +91966,24 @@ function renderBiz(tab){
 }
 
 /* ══════════════ 1) 사업자 진단(허브) ══════════════ */
+/* 판 X931 — 사업자 기본 정보가 몇 칸 적혔나 (접힌 줄에 적는 수 · 접을지 정하는 수). 셈하는 곳은 여기 하나입니다. */
+var BZF={open:false};
+function bizFormFill(p){
+  /* 업종·신용은 처음부터 값(제조·보통)이 들어 있어 「적었다」 로 세지 않습니다 — 손으로 적는 칸만 셉니다. */
+  var ks=['bizName','ceoName','ceoAge','foundYear','revenue','profit','ceoSalary','empCount','assets','debt'];
+  if(p&&p.kind==='corp')ks=ks.concat(['garizip','retireReserve']);
+  var n=0; ks.forEach(function(k){ var v=p&&p[k]; if(v!=null&&String(v).trim()!=='')n++; });
+  return {n:n,of:ks.length};
+}
 function renderBizDiag(){
   var p=BIZ.profile;
-  var form='<div class="rpt-sec"><div class="hd"><span class="n">1</span>사업자 기본 정보 <span style="font-size:var(--t6);font-weight:700;color:var(--t-sub2)">(금액 단위: 만원)</span></div>'+
-    '<div class="sub">아는 값만 입력하면 아래 진단과 각 메뉴(정책자금·세금·보험·퇴직금)가 즉시 반영됩니다.</div>'+
+  /* ✂ 판 X931 — 다 적은 뒤에는 입력 칸이 폰 1.5화면을 차지해 진단(2·3)이 아래로 밀렸습니다.
+     세 칸 넘게 적혀 있으면 한 줄(상호 · 몇 칸 적음)로 접고, 누르면 폅니다. 한 번 편 것은 이 화면을
+     다시 그려도(법인↔개인) 편 채로 둡니다(BZF.open). 지운 칸은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint). */
+  var bf=bizFormFill(p), fOpen=BZF.open||bf.n<=3;
+  var form='<details class="rpt-sec bzn-fold bz-form"'+(fOpen?' open':'')+' ontoggle="BZF.open=this.open"><summary class="hd"><span class="n">1</span><b style="white-space:nowrap">사업자 기본 정보</b>'+
+      '<small class="bzn-c bz-fc">'+(p.bizName?osEsc(p.bizName)+' · ':'')+bf.n+'/'+bf.of+'칸</small><span class="bzn-ed" aria-hidden="true"></span></summary>'+
+    '<div class="sub">아는 값만 입력하면 아래 진단과 각 메뉴(정책자금·세금·보험·퇴직금)가 즉시 반영됩니다. <b>금액 단위: 만원</b></div>'+
     bizKindPill()+
     '<div class="biz-form">'+
      bizField('bizName','상호/법인명','','text')+bizField('ceoName','대표자명','','text')+bizField('ceoAge','대표 나이','세')+
@@ -91807,7 +91992,7 @@ function renderBizDiag(){
      bizField('ceoSalary','대표 연봉','만원')+bizField('empCount','직원 수(명부 미사용 시)','명')+bizField('assets','총 자산','만원')+bizField('debt','총 부채','만원')+
      (p.kind==='corp'?bizField('garizip','가지급금','만원')+bizField('retireReserve','퇴직급여충당','만원'):'')+
      bizSelect('credit','신용상태(자가진단)',['우수','보통','주의','미상'])+
-    '</div></div>';
+    '</div></details>';
   var deck='<div class="rpt-sec"><div class="hd"><span class="n">📊</span>상담 진단 슬라이드 (PPT)</div>'+
     '<div class="sub">위 입력값으로 <b>대표님께 바로 보여줄 프레젠테이션</b>을 만듭니다. 전체화면 발표 · PDF(A4 가로) 저장이 됩니다.</div>'+
     '<button class="btn" style="background:linear-gradient(135deg,#4C1D95,#7C3AED);color:#fff;border:none" onclick="bizDeckGen()">📊 상담 슬라이드 생성</button>'+
@@ -91889,15 +92074,17 @@ function bizFundScore(f){
 function bizFundList(){
   var scored=BIZ_FUNDS.map(function(f){return {f:f,s:bizFundScore(f)};});
   scored.sort(function(a,b){return b.s.score-a.s.score;});
-  var cards=scored.map(function(o){
+  /* ✂ 판 X931 — 12종이 카드로 다 펴져 폰 8.5화면이었습니다. 적합도 맨 위 한 종만 펴 두고 나머지는
+     이름 · 적합도 한 줄로 접습니다. 누르면 폅니다. 지운 종은 없고, 인쇄할 때는 다 펴집니다(cuwFoldPrint · bzn-fold). */
+  var cards=scored.map(function(o,i){
     var f=o.f,s=o.s;var ch=BIZ_FUND_CHANNEL[f.id]||'direct';var cd=BIZ_PAYOUT[ch]||BIZ_PAYOUT.direct;
-    return '<div class="biz-fund"><div class="biz-fund-top"><div><div class="nm">'+osEsc(f.name)+'</div><div class="org">'+osEsc(f.org)+'</div></div>'+
-      '<span class="biz-badge '+s.cls+'">'+s.label+'</span></div>'+
+    return '<details class="biz-fund bzn-fold bf-fold" data-f="'+osEsc(f.id)+'"'+(i===0?' open':'')+'><summary class="biz-fund-top"><div><div class="nm">'+osEsc(f.name)+'</div><div class="org">'+osEsc(f.org)+'</div></div>'+
+      '<span class="biz-badge '+s.cls+'">'+s.label+'</span><span class="bzn-ed" aria-hidden="true"></span></summary>'+
       '<div class="biz-fund-grid"><div><span>대상</span>'+osEsc(f.target)+'</div><div><span>용도</span>'+osEsc(f.use)+'</div><div><span>한도</span>'+osEsc(f.limit)+'</div><div><span>금리·비용</span>'+osEsc(f.rate)+'</div></div>'+
       '<div class="biz-fund-merit">💡 '+osEsc(f.merit)+'</div>'+
       (s.reasons.length?'<div class="biz-fund-why">'+s.reasons.map(function(r){return '<span>'+osEsc(r)+'</span>';}).join('')+'</div>':'')+
       '<details class="bizpay-det"><summary>💸 신청 → 지급까지 절차 보기 <span class="bizpay-ch">'+osEsc(cd.label)+'</span></summary>'+bizFundPayout(ch)+'</details>'+
-      '<a class="btn btn-ghost" href="'+osEsc(f.url)+'" target="_blank" rel="noopener" style="margin-top:8px">공식사이트 ↗</a></div>';
+      '<a class="btn btn-ghost" href="'+osEsc(f.url)+'" target="_blank" rel="noopener" style="margin-top:8px">공식사이트 ↗</a></details>';
   }).join('');
   return '<div class="rpt-sec"><div class="hd"><span class="n">2</span>적합도순 정책자금·보증 ('+BIZ_FUNDS.length+'종)</div><div class="sub">입력값 기준 적합도 추정입니다. 실제 자격은 기관 심사로 결정됩니다.</div><div class="biz-funds">'+cards+'</div></div>';
 }
@@ -93889,12 +94076,14 @@ function renderBizNews(){
    '.bzn-c{font-size:var(--t6);font-weight:700;color:var(--t-sub);margin-left:2px}',
    '.bzn-ed{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-sub)}.bzn-ed::after{content:"펴기"}details.bzn-fold[open] .bzn-ed::after{content:"접기"}',
    '@media print{.bzn-ed{display:none}}',
+   'details.bz-form .bz-fc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
    '.biz-tabs button{border:1px solid var(--t-line);background:#fff;border-radius:var(--r-pill);padding:7px 12px;font-size:var(--t6);font-weight:700;color:var(--t-ink);cursor:pointer}',
    '.biz-tabs button.on{background:var(--t-point);border-color:var(--t-point);color:#fff}',
    '.biz-kind{display:flex;gap:8px;margin:4px 0 12px}',
    '.biz-kind button{flex:1;border:1.5px solid var(--t-line);background:#fff;border-radius:var(--r);padding:10px;font-size:var(--t6);font-weight:800;color:var(--t-sub);cursor:pointer}',
    '.biz-kind button.on{background:#EBF3FF;border-color:var(--t-point);color:var(--t-point)}',
-   '.biz-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}',
+   /* 판 X931 — 폰(내용 폭 300px 남짓)에서도 두 줄로 섭니다. 이름이 두 줄로 접혀도 입력 칸은 아래로 맞춥니다. */
+   '.biz-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;align-items:end}',
    '.biz-f label{display:block;font-size:var(--t6);font-weight:700;color:var(--t-ink);margin-bottom:4px}',
    '.biz-f .hint{color:var(--t-sub2);font-weight:600}',
    '.biz-f input,.biz-f select{width:100%;box-sizing:border-box;border:1px solid var(--t-line);border-radius:var(--r-sm);padding:8px 10px;font-size:var(--t6);font-family:inherit;background:#fff}',
@@ -93910,6 +94099,8 @@ function renderBizNews(){
    '.biz-funds{display:flex;flex-direction:column;gap:10px}',
    '.biz-fund{border:1px solid var(--t-line);border-radius:var(--r);padding:14px 16px;background:#fff}',
    '.biz-fund-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}',
+   /* 판 X931 — 접힌 종: 이름 · 적합도가 한 줄 · 오른쪽 끝에 펴기/접기 */
+   'details.bf-fold>summary{align-items:center}details.bf-fold>summary>div:first-child{flex:1;min-width:0}details.bf-fold:not([open]){padding-top:8px;padding-bottom:8px}details.bf-fold[open]>summary{margin-bottom:8px}',
    '.biz-fund .nm{font-size:var(--t4);font-weight:800;color:var(--t-ink)}.biz-fund .org{font-size:var(--t6);color:var(--t-sub);margin-top:2px}',
    '.biz-badge{font-size:var(--t6);font-weight:800;border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}',
    '.biz-badge.hi{background:#DCFCE7;color:var(--t-pos-d)}.biz-badge.mid{background:#FEF9C3;color:var(--t-warn-d)}.biz-badge.lo{background:var(--t-bg);color:var(--t-sub)}',
