@@ -16776,9 +16776,9 @@ function navMainIds(){
   var out=[];
   try{
     NAV_TOP.ids.forEach(function(id){ if(!(typeof osTabAllowed==='function'&&!osTabAllowed(id)))out.push(id); });
+    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X942 — 배우기 줄은 「오늘 하루」 위 (그리는 차례와 같게) */
     TB.forEach(function(x){ if(!(typeof tbCan==='function'&&!tbCan(x.id)))out.push(x.id); });
     out.push('me');
-    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X939 — 배우기 줄 */
   }catch(e){}
   return out.filter(function(id){ return typeof navItemOf!=='function'||!!navItemOf(id); });
 }
@@ -18192,7 +18192,7 @@ function navTopGroupHtml(cur){
   });
   return n?('<div class="t-glab">'+osEsc(NAV_TOP.lab)+'</div>'+h):'';
 }
-/* 🎓 판 X939 — 서랍 맨 위 기둥(「나」 바로 밑)에 교과서 한 줄 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
+/* 🎓 판 X939 — 서랍 맨 위 기둥에 교과서 한 줄 — 판 X942 부터 「오늘 하루」 위 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
    이름 · 아이콘은 TABS 에서 읽습니다(navItemOf · 5번). 문은 osTabAllowed 한 곳. 세는 곳(navMainIds)도 이 표 하나를 봅니다. */
 var NAV_LEARN=['sinip'];
 function navLearnIds(){
@@ -18207,6 +18207,10 @@ function navMainHtml(){
   var cur='',i,x,h='';
   try{ if(typeof currentTab==='function')cur=currentTab(); }catch(e){}
   h+=navTopGroupHtml(cur);
+  /* 🎓 판 X942 — 교과서 줄을 「오늘 하루」 <b>위</b>로 올렸습니다. 「나」 밑에 두었더니 라이브 폰
+     (iPhone 13)에서 공지 칸이 서면 서랍 아래 띠(로그인 · 건의함)에 <b>가려</b> 내려야만 보였습니다
+     — 대표 칸이 숨으면 대표가 아닙니다 (사장님 말씀 「복잡하게 숨어있잖아」). */
+  h+=navLearnHtml(cur);
   h+='<div class="t-glab">오늘 하루</div>';
   for(i=0;i<TB.length;i++){
     x=TB[i];
@@ -18216,7 +18220,6 @@ function navMainHtml(){
   /* 「나」 는 TB 에 없습니다 — 아래 띠 다섯째가 <b>달력</b>이기 때문입니다
      (사장님 말씀 「달력은 유지해」). 기둥은 자리가 넉넉해 둘 다 세웁니다. */
   h+=navMainRow('me','🙋','나',cur);
-  h+=navLearnHtml(cur);
   h+='<div class="t-glab">넣기</div>'+
      '<button type="button" class="t-nav" onclick="cregOpen()">'+
        '<span class="e">＋</span>고객 넣기</button>';
@@ -23382,8 +23385,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 13:45';
-var APP_BUILD_NOTE='👋 <b>첫 시작 · 고객 넣기</b>(판 X943 · 사장님 말씀 2026-12-15 「첫 시작이랑 고객넣기부터 진행해」) — 내 고객이 한 분도 없으면 오늘 맨 위 · 고객 명단에 <b>세 문</b>(엑셀·CSV · 📱 휴대폰 연락처 · 한 분씩). 휴대폰 연락처는 <b>.vcf 파일</b>로, 되는 폰에서는 「연락처에서 고르기」(고르신 분만). 🛡 <b>이미 계약한 분</b>은 넣을 때 표시하면 DB 통합 CRM 에 첫 연락이 아니라 <b>증권전달(CS · 고객관리)</b>로 섭니다 — 계약일은 안 지어 적습니다. · 같이 실려 나가는 판: X935 월별 청구 현황 · 전·후 입력 자리 · X938 청구 이력 저절로 · 고객 접수 안내 카톡 · X939 신입 4주 교과서 메뉴 대표 칸 · X941 청구 알림톡 문구';
+var APP_BUILD='2026-12-15 14:00';
+var APP_BUILD_NOTE='👋 <b>첫 시작 · 고객 넣기</b>(판 X943 · 사장님 말씀 2026-12-15 「첫 시작이랑 고객넣기부터 진행해」) — 내 고객이 한 분도 없으면 오늘 맨 위 · 고객 명단에 <b>세 문</b>(엑셀·CSV · 📱 휴대폰 연락처 · 한 분씩). 휴대폰 연락처는 <b>.vcf 파일</b>로, 되는 폰에서는 「연락처에서 고르기」(고르신 분만). 🛡 <b>이미 계약한 분</b>은 넣을 때 표시하면 DB 통합 CRM 에 첫 연락이 아니라 <b>증권전달(CS · 고객관리)</b>로 섭니다 — 계약일은 안 지어 적습니다. · 같이 실려 나가는 판: X935 월별 청구 현황 · 전·후 입력 자리 · X938 청구 이력 저절로 · 고객 접수 안내 카톡 · X939 신입 4주 교과서 메뉴 대표 칸 · X941 청구 알림톡 문구 · X940 교과서 줄을 서랍 「오늘 하루」 위로';
 
 
 
