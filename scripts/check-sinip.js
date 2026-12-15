@@ -134,7 +134,8 @@ const CH = { 1: 'c-8step', 6: 'c-sys', 12: 'c-ap', 17: 'c-simple', 18: 'c-reg', 
 is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"><span class="tg">과제 ' + n + '<').test(BK)), '보충 교재 — 비어 있던 열 과제마다 제 장(과제 번호가 붙은)이 있다');
 is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
 const TALK = { 5: 'c-t5', 8: 'c-t8', 16: 'c-t16', 26: 'c-t26', 27: 'c-t27', 28: 'c-t28', 36: 'c-t36', 39: 'c-t39' };   /* 🗣 화법 장 (판 X881) — 33 은 c-design 안 c-design-talk */
-is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length + Object.keys(TALK).length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
+const PB = [2, 4, 5, 7, 8, 11, 12, 13, 14, 16, 17, 18, 19, 21, 24, 27, 28, 29, 33, 37, 39, 41, 43, 44];   /* 📐 보강 장 (판 X950) — 신입 눈으로 따라가다 막힌 과제 */
+is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length + Object.keys(TALK).length + PB.length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
 const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
 hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
 const BKP = {}; BK.replace(/data-c6="(\w+)">(\d+)P</g, (_, k, v) => { BKP[k] = +v; });
@@ -177,6 +178,38 @@ const pgCnt = {}; const pgBad = [...talkAll.matchAll(/href="보험아카데미\/
 is(!pgBad.length, '화법 장의 교재 쪽 링크가 모두 그 교재 안의 쪽이다 ← ' + (pgBad.join(' · ') || '모두'));
 const p5 = AP.match(/\{t:'치료는 한 번에 끝나지 않아요',pen:([\d.]+)/);
 is(!!p5 && +p5[1] > 1 && +p5[1] <= 3, '5장 치료 과정 — 다른 장보다 빠르게(사장님 말씀 「5장 치료과정은 조금 더 빠르게」) ← ' + (p5 ? p5[1] + '배' : '없음'));
+
+console.log('\n[17] 📐 보강 스물네 장 — 신입 눈으로 따라가다 막힌 자리 (판 X950)');
+/* 사장님 말씀 2026-12-15 「응 신입눈으로 44과제 따라가봐」 → 24과제가 막혔다(증빙 틀 · 개수 · 지식 한 칸).
+   꼴이 아니라 「장이 서나 · 출처가 있나 · 증빙을 채울 틀(표)이 있나 · 견본이 있나 · 자료 칸이 가리키나 · 말에 숫자를 지어 넣었나」 를 잰다 */
+const pbBad = [];
+PB.forEach(n => { const h = secOf('c-p' + n);
+  if (!h) return pbBad.push(n + ': 장 없음');
+  if (!new RegExp('<span class="tg">과제 ' + n + ' · 보강<').test(h)) pbBad.push(n + ': 과제 번호');
+  if (!/<div class="from">어디서 왔나 · /.test(h)) pbBad.push(n + ': 출처');
+  const frm = (h.split('📋 증빙 틀')[1] || '').split('<h3>')[0];
+  if (!/<table>|<ol|<ul/.test(frm)) pbBad.push(n + ': 증빙 틀(표 · 목록) 없음');
+  if (!/📎 견본/.test(h)) pbBad.push(n + ': 견본 없음');
+  if (!D.M[n].some(m => m.e === '📐' && m.u === 'sinip-book.html#c-p' + n)) pbBad.push(n + ': 자료 칸이 이 장을 안 가리킴'); });
+is(!pbBad.length, '보강 ' + PB.length + '장 — 과제 번호 · 출처 · 증빙 틀 · 견본 · 자료 칸 ← ' + (pbBad.join(' / ') || '모두'));
+const pbAll = PB.map(n => secOf('c-p' + n)).join('');
+const pbSay = (pbAll.match(/<div class="say">[\s\S]*?<\/div>/g) || []).filter(x => moneyRe.test(x.replace(/<[^>]+>/g, '')));
+is(!pbSay.length, '보강 장의 고객에게 하는 말에 보험료 · 한도 · 나이 숫자가 없다(1 · 2번) ← ' + pbSay.slice(0, 2).map(x => x.replace(/<[^>]+>/g, '').slice(0, 40)).join(' | '));
+const pbPg = [...pbAll.matchAll(/href="보험아카데미\/books\/bm\/(\w+)\.html#p(\d+)"/g)].filter(m => {
+  if (!(m[1] in pgCnt)) pgCnt[m[1]] = (rd('app/보험아카데미/books/bm/' + m[1] + '.html').match(/<section class="s[ "]/g) || []).length;
+  return +m[2] < 1 || +m[2] > pgCnt[m[1]]; }).map(m => m[1] + '#p' + m[2]);
+is(!pbPg.length, '보강 장의 교재 쪽 링크가 모두 그 교재 안의 쪽이다 ← ' + (pbPg.join(' · ') || '모두'));
+const p5s = secOf('c-p5');
+is(['고객 이해', '적합성', '중요사항 안내'].every(w => (p5s.match(new RegExp('<th>[^<]*' + w)) || []).length) && /고객 이해<\/b> · <b>적합성<\/b> · <b>중요사항 안내/.test(secOf('c-t5')), '과제 5 — 엑셀 확인 포인트대로 「고객 이해 · 적합성 · 중요사항 안내」 세 칸(묶지 않는다)');
+const p39 = secOf('c-p39').split('📎 견본')[0];
+is((p39.match(/<tr><td class="n">\d<\/td>/g) || []).length === 5, '과제 39 — 가상 고지 사례 다섯');
+/* 사장님 결정 2026-12-15 — 셋 */
+const BM4 = rd('app/보험아카데미/books/bm/BM4.html'), ACAD = ['data2.js', 'cases2.js', 'design.js', 'analysis.js', 'books/bm/BM4.html', 'books/bm/BM9.html'].map(f => rd('app/보험아카데미/' + f)).join('');
+is(/겹치면 하나로/.test(BM4) && !/유리한 중복|좋은 중복|자기부담금 상쇄|정리하지 말고 둔/.test(ACAD + BK), '일배책 두 개 → 하나로 정리 — 교재 · 사례 · 보충 교재 어디에도 「유리한 중복 · 두라」 가 없다');
+const s8 = secOf('c-8step');
+is(/PC\(제안 · 청약\)/.test(s8) && /CS\(관리 · 청구\)/.test(s8), '교과서 단계 기준 — PC(제안 · 청약) → 증권전달 → CS(관리 · 청구)');
+is(D.M[20].some(m => /5대 자금/.test(m.d) && /함축/.test(m.d)) && !/결정 필요/.test(rd('app/sinip-notion.js')), '필수자금 — 교과서는 5대(7대를 함축) · 「결정 필요」 가 남지 않았다');
+is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서가 앱에 없는 17 · 18 · 33 은 요청 자료에 올라 있다');
 
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('\n(브라우저 없음 — 화면 점검은 못 함)'); is(false, 'playwright'); return fin2(); }

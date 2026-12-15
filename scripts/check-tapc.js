@@ -109,20 +109,17 @@ const SEED = `
       '  밀려난 음성 비서가 <b>없어지지 않았다</b> — 칩으로 그대로 섭니다 (6번)');
   }
 
-  /* 🪜 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — 그때 「PC(제안)」 줄은 AP(만남 · 보장분석 · 제안) 뒤로 옮겨 갔고,
-     PC 줄은 청약(옛 CS 줄)입니다. 그래서 「못 박은 앞 셋(2026-09-18) · 예외질환 넷째(2026-10-09)」 는 <b>AP 줄 안의 제안 자리</b>에서 순서 그대로인지 보고,
-     청약(PC) 줄에서는 예외질환이 <b>번호 갈래(앞 셋) 안</b>에 서는지 봅니다 — 걸릴 것을 먼저 보는 자리입니다. */
-  console.log('\n[2] ⚠️ <b>예외질환 — 제안 자리(AP 뒤)의 못 박은 차례 · 청약(PC) 줄 앞 셋 안</b>');
+  /* 🪜 판 X950 · 사장님 말씀 (2026-12-15) 「PC는 제안&청약」 — 제안 줄이 다시 PC 앞입니다(판 X858 전 차례).
+     그래서 사장님이 못 박으신 차례 — 앞 셋(2026-09-18 전&후 · 보장분석 · 제안서 비교) · 예외질환 <b>넷째</b>(2026-10-09) — 를
+     <b>PC 줄</b>에서 그대로인지 봅니다. 넷째는 「칩 한 줄의 첫 자리라 밀지 않아도 바로 보입니다」(그때 말씀 그대로). */
+  console.log('\n[2] ⚠️ <b>예외질환 — PC(제안 · 청약) 줄의 못 박은 차례</b>');
   {
-    const ap = ((stg.match(/\{when:'AP',[\s\S]*?items:\[([^\]]*)\]/) || ['', ''])[1]).split(',').map(s => s.replace(/['\s]/g, '')).filter(Boolean);
     const box = (stg.match(/\{when:'PC',[\s\S]*?items:\[([^\]]*)\]/) || ['', ''])[1];
     const ids = box.split(',').map(s => s.replace(/['\s]/g, '')).filter(Boolean);
-    const i0 = ap.indexOf('bojang');
-    is(ap.indexOf('frmake') >= 0 && i0 > 0 && ap[i0 + 1] === 'compare' && ap[i0 + 2] === 'ref_underwrite',
-      '  제안 자리(AP 뒤)에 못 박으신 차례가 그대로다 — 전&후 · … · 보장분석 · 제안서 비교 · 예외질환 (' + ap.slice(Math.max(0, i0), i0 + 3).join(' · ') + ')');
-    is(ids.indexOf('ref_underwrite') >= 0 && ids.indexOf('ref_underwrite') < 3,
-      '  청약(PC) 묶음에 예외질환 인수확인이 <b>번호 갈래(앞 셋) 안</b>에 있다 — ' + ids.slice(0, 3).join(' · '));
-    is(Z.pc.slice(0, 3).indexOf('ref_underwrite') >= 0, '  오늘 카드도 같은 자리에 준다 — ' + Z.pc.slice(0, 5).join(' · '));
+    is(ids.slice(0, 4).join(',') === 'frmake,bojang,compare,ref_underwrite',
+      '  PC 줄에 못 박으신 차례가 그대로다 — 전&후 · 보장분석 · 제안서 비교 · 예외질환 넷째 (' + ids.slice(0, 4).join(' · ') + ')');
+    is(ids.indexOf('med_disclosure') > 3, '  청약 도구(알릴의무)는 그 뒤에 — 하나도 안 빠짐 (' + ids.slice(4).join(' · ') + ')');
+    is(Z.pc.slice(0, 5).indexOf('ref_underwrite') >= 0, '  오늘 카드도 같은 자리에 준다 — ' + Z.pc.slice(0, 5).join(' · '));
   }
 
   console.log('\n[3] 🧰 <b>오늘 카드에 정말 서나</b> — 세워서 읽습니다');
@@ -149,8 +146,8 @@ const SEED = `
     '  「지금 할 것」 에 TA·PC 줄이 선다 — ' + (R.줄 || []).join(' · ') + (R.X ? (' ⚠ ' + R.X) : ''));
   is(!R.TA.없음 && /TA 스크립트/.test((R.TA.번호 || [])[0] || ''),
     '  TA 줄 <b>갈래 1</b> 이 TA 스크립트다 — 「' + (((R.TA.번호 || [])[0]) || '없음').slice(0, 30) + '」');
-  is(!R.PC.없음 && (R.PC.번호 || []).some(t => /예외질환/.test(t)),
-    '  PC(청약) 줄 <b>번호 갈래</b>에 예외질환이 선다(판 X858) — 「' + (R.PC.번호 || []).join(' / ').slice(0, 60) + '」');
+  is(!R.PC.없음 && (R.PC.번호 || []).concat(R.PC.칩 || []).some(t => /예외질환/.test(t)),
+    '  PC(제안 · 청약) 줄에 예외질환이 선다(번호 갈래 또는 칩 첫 자리 · 판 X950) — 「' + (R.PC.번호 || []).concat(R.PC.칩 || []).join(' / ').slice(0, 90) + '」');
   is(!R.PC.없음 && (R.PC.번호 || []).length === 4,
     '  PC 는 <b>네 갈래</b> 그대로다 — 도구 셋 + 했습니다 (' + ((R.PC.번호 || []).length) + ')');
 
