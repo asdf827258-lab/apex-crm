@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -35,7 +35,8 @@ if (RV === 6) JS = JS.replace("var FAX_KEY", "var X_FAX={'삼성생명':'02-000-
 if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'");
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
 if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
-if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 16) JS = JS.replace("if (!look && typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
 if (RV === 20) JS = JS.replace("      if (seen[key]) continue;\n", "");
@@ -54,6 +55,11 @@ if (RV === 40) JS = JS.replace("    if (G.paid) {\n      R.push(['결과', G.res
 if (RV === 41) JS = JS.replace("if (!resCan(row) || !resultSure(row)) return false;", "if (!resCan(row)) return false;");
 if (RV === 42) JS = JS.replace("R.push(['지급액', G.amt != null ? G.amt.toLocaleString('ko-KR') + '원' : '보험사 안내문으로 확인해 주세요']);", "R.push(['지급액', (G.amt || 0).toLocaleString('ko-KR') + '원']);");
 if (RV === 44) JS = JS.replace("var G = resultLines(row), t = '[' + G.title + ']\\n' + G.hi + '\\n';", "var G = resultLines(row), t = '[' + G.title + ']\\n' + G.hi + ' (' + (row.diagnosis || '') + ')\\n';");
+if (RV === 45) JS = JS.replace("if (BD.busy || (BD.tried && !force)) return;", "if (BD.busy) return;");
+if (RV === 46) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() !== 'ok') { BD.err = 'rule'; return; }", "");
+if (RV === 47) JS = JS.replace("if (r.payout_amount == null || r.payout_amount === '') unk++;\n        else sum", "sum");
+if (RV === 48) JS = JS.replace("    if (BD.real) return n;\n", "    return n;\n");
+if (RV === 49) JS = JS.replace("  var BD_FIRST = ['supplement', 'reappeal', 'intake'];", "  var BD_FIRST = [];");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -133,8 +139,10 @@ is(fetches === 1 && /return fetch\(FAX_API,/.test(JSC) && /var FAX_API = '\/api\
 /* ⚠ 판 X935 — 예외 하나 더: 「🧾 이 달 청구 기록 불러오기」 를 누를 때만 claims 를 한 번 읽습니다(monLoad 안 · 읽기만)
    ⚠ 판 X938 — 예외 하나 더: 보낸 뒤 그 분 청구 이력(claims)에 남깁니다(claimRec 안 · 보낼 때만) */
 const fnOf = (n) => (JSC.match(new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}\\n')) || [''])[0];
-const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec');
-const JSX = JSC.replace(ML0, '').replace(CR0, '');
+const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec'), BL0 = fnOf('bdLoad');
+const JSX = JSC.replace(ML0, '').replace(CR0, '').replace(BL0, '');
+/* ⚠ 판 X947 — 예외 하나 더: 「🗂 전체 청구」 탭을 처음 열 때 한 번 · 다시 읽기는 누를 때만 (bdLoad 안 · 읽기만) */
+is(BL0 && !/\.from\((?!'claims'\))/.test(BL0) && !/\.(insert|update|upsert|delete)\(/.test(BL0) && /BD\.tried && !force/.test(BL0) && /clmReady\(\) !== 'ok'/.test(BL0), '  전체 청구는 claims 읽기만 · 한 번만 · 서버 규칙이 옛 것이면 안 읽는다');
 is(ML0 && CR0 && !/\.from\((?!'claims'\))/.test(ML0 + CR0) && !/\.(insert|update|upsert|delete)\(/.test(ML0) && !/\.(upsert|delete)\(/.test(CR0),
    '  서버 표는 claims 하나 — 월별 현황은 읽기만 · 청구 이력은 넣기 · 잇기만(지우기 0)');
 is(!/XMLHttpRequest|osClient\(\)\.|\.from\(|setInterval/.test(JSX.replace(/osClient\(\)\)/g, '')), '  그 밖의 서버 길 · 되풀이 부름 0 (7번)');
@@ -214,7 +222,7 @@ const SH = (JSC.match(/function sentHtml\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0]
 is(/lsGet\(LOG_KEY/.test(SH) && !/lsSet|fetch|call\(/.test(SH), '  고객 창의 「이 분께 보낸 것」 은 보낸 기록 한 곳을 읽기만 한다 — 다시 적지 않고 서버도 안 부른다 (5번 · 7번)');
 is(/x\.cid === cid/.test(SH), '  그 분 것만 — 다른 고객의 보낸 기록이 섞이지 않는다');
 is(/h\+=clsSentHtml\(c\.id\)/.test(IDX.slice(IDX.indexOf('function clmHtml('), IDX.indexOf('function clmHtml(') + 4000)), '  고객 창 「🧾 청구」 가 그것을 부른다');
-const TC = (JSC.match(/function toClaim\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const TC = (JSC.match(/function toClaim\(cid(?:, look)?\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/clmReady\(\) === 'ok'/.test(TC) && /clmOpen\(''\)/.test(TC) && !/sb\.from|insert\(/.test(TC), '  「🧾 청구 기록에 적기」 는 칸을 열기만 — 서버 규칙이 섰을 때만 열고, 저절로 적지 않는다 (사람이 누른다)');
 
 console.log('\n⑤-5 📮 보완 서류 보내기 (판 X908)');
@@ -413,8 +421,49 @@ console.log('\n⑤-12 💰 지급 결과 안내 (판 X944)');
 }
 is(/'payout_amount,reduced_or_denied_reason,premium_waiver,docs_json'/.test(IDX) && /clsResultCan\(r\)/.test(IDX), '  고객 창 청구 줄에 「💬 결과 안내」 · 보험사는 그 줄의 보낸 기록에서');
 
+console.log('\n⑤-13 🗂 전체 청구 한 판 (판 X947)');
+{
+  const vm = require('vm'); let calls = 0, ready = 'ok';
+  const rows = [
+    { id: 'a', client_id: 'c1', status: 'paid', payout_amount: 800000, updated_at: '2026-12-10', docs_json: { sent: [{ co: 'x' }] } },
+    { id: 'b', client_id: 'c2', status: 'supplement', payout_amount: null, updated_at: '2026-12-01' },
+    { id: 'c', client_id: 'c1', status: 'reduced', payout_amount: null, updated_at: '2026-12-12' },
+    { id: 'd', client_id: 'c3', status: 'intake', updated_at: '2026-12-14' },
+    { id: 'e', client_id: 'c2', status: 'denied', payout_amount: 0, updated_at: '2026-12-13' }];
+  const q = { select() { return q; }, order() { return q; }, limit() { calls++; return { then(f) { f({ data: rows }); } }; } };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+    OS: { profile: { name: '설계사' } }, OSC: { list: [{ id: 'c1', name: '홍길동' }, { id: 'c2', name: '홍길순' }] },
+    CLM_ST: [['intake', '접수'], ['supplement', '보완 필요'], ['paid', '지급'], ['reduced', '감액 지급'], ['denied', '부지급'], ['reappeal', '재심 청구'], ['closed', '마감']],
+    clmReady: () => ready, osClient: () => ({ from: (t) => (t === 'claims' ? q : null) }),
+    osMaskName: (n) => n.charAt(0) + '○○' };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T || {};
+  ready = 'old';
+  const h0 = T.boardView ? T.boardView() : '';
+  is(calls === 0 && /옛 것/.test(h0), '  서버 규칙이 옛 것이면 읽지 않고 그렇다고 말한다 (3번)');
+  ready = 'ok'; T.BD.tried = false; T.BD.err = '';
+  T.boardView(); T.boardView(); T.boardView();
+  is(calls === 1, '  탭을 여러 번 그려도 서버는 한 번만 읽는다 (7번) — 읽은 수 ' + calls);
+  const V = T.bdSum(rows);
+  is(V.n === 5 && V.sum === 800000 && V.unk === 1 && V.cnt.supplement === 1, '  지급액 합은 적힌 줄만 · 감액 금액 모름은 합에 안 넣고 따로 센다 (1번 · null ≠ 0)');
+  const L = T.bdList(rows, 'all').map(r => r.id).join('');
+  is(L === 'bdace', '  보완 필요 → 접수가 위 · 그다음 지급 · 감액 · 부지급 (받은 줄 ' + L + ')');
+  is(T.bdList(rows, 'paid').length === 1, '  칩으로 좁히면 그 상태만');
+  const h1 = T.boardView();
+  is(!/홍길동|홍길순/.test(h1) && /홍○○/.test(h1) && /명단에 없는 고객/.test(h1), '  이름은 가림이 기본 · 명단에 없으면 지어 적지 않는다 (3번)');
+  T.BD.real = true;
+  is(/홍길동/.test(T.boardView()), '  「👁 이름 보기」 를 누르면 벗긴다');
+  T.BD.real = false;
+  is(/금액 모름 1건/.test(h1) && /800,000원/.test(h1) && /심사 결과에 따릅니다/.test(h1), '  화면이 「금액 모름」 · 원 단위 · 「심사 결과에 따릅니다」 를 말한다');
+  is(/clsBoardGo\(/.test(h1) && !/clsDueGo\(/.test(h1), '  줄을 누르면 그 분 청구로 가기만 (새 적기 칸을 안 연다)');
+}
+is(/CLM\.tab==='board'/.test(IDX) && /clsBoard\(\)/.test(IDX), '  청구 화면에 「🗂 전체 청구」 탭');
+
 console.log('\n⑥ 표지 이름은 가림이 기본');
-is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
+is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
 is(/window\.confirm\('표지에 고객 실명을 넣을까요/.test(JS), '  실명은 한 번 더 묻는다');
 
 console.log('\n⑦ 지급을 말하지 않는다 (2번)');
