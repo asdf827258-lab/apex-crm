@@ -1843,7 +1843,7 @@
       onecmp: 'frmake', treatpay: 'frmake', wallets: 'frmake',
       /* 판 X854 — 자료 조회 네 칸은 🔎 찾아보기의 그 탭으로(「칸:탭」 · index.html TAB_SUB 가 탭을 고릅니다) */
       ref_jeonsan: 'ref_find:co', ref_kcd: 'ref_find:kcd', ref_surgery: 'ref_find:surg', ref_hira: 'ref_find:pub',
-      /* 판 X929 — 🌱 성장 과정 화면을 걷고 대표 칸은 🎓 신입 4주 교과서 하나 (홈 · 가이드 · 옛 주소가 edu 를 불러도) */
+      /* 판 X933 — 🌱 성장 과정 화면을 걷고 대표 칸은 🎓 신입 4주 교과서 하나 (홈 · 가이드 · 옛 주소가 edu 를 불러도) */
       edu: 'sinip' };
     /* 옮겨 간 화면 id 만 알려 줍니다(여는 일은 안 함) — 자비스가 걷은 이름 대신 새 화면을 보여 줄 때 씁니다 · 🧠📄💬 는 frmake 안 */
     window.tabMovedTo = function (id) { var mv = window.TAB_MOVED[id]; return mv ? (/^bapd/.test(mv) ? 'frmake' : String(mv).split(':')[0]) : id; };
