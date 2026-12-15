@@ -955,8 +955,8 @@ console.log('\n[25] 🤝 만났어요 (판 X555 · 시안 jMeet · 3차 점검�
      이미 AP 이거나 그 뒤(PC 청약 · 계약)는 단계를 안 건드립니다. 예전엔 그때 뜻 「PC = 제안」 으로 올렸습니다. */
   A = mk(one, [{ id: 'd1', stage: 'TA' }]);
   A.X.g.HOME_V2.met('appt:a1'); let t = A.X.els.hv2Sheet.innerHTML;
-  is(/<h1>🤝 만났어요<\/h1>/.test(t) && /TA → AP\(만남·제안\)/.test(t) && /\(thanks·kakao\)/.test(t) && /metGo\('appt:a1',1\)">AP로 넘기고 감사 카톡 복사/.test(t) && /metGo\('appt:a1',0\)">단계는 그대로/.test(t),
-    '시트 — 단계 TA → AP(만남·제안) · 감사 카톡(TA 스크립트 thanks) · 넘기기 / 그대로 두 단추');
+  is(/<h1>🤝 만났어요<\/h1>/.test(t) && /TA → AP\(만남·보장분석\)/.test(t) && /\(thanks·kakao\)/.test(t) && /metGo\('appt:a1',1\)">AP로 넘기고 감사 카톡 복사/.test(t) && /metGo\('appt:a1',0\)">단계는 그대로/.test(t),
+    '시트 — 단계 TA → AP(만남·보장분석) · 감사 카톡(TA 스크립트 thanks) · 넘기기 / 그대로 두 단추');
   A.X.g.HOME_V2.metGo('appt:a1', 1);
   is(JSON.stringify(A.said) === JSON.stringify([['copy', '고객님, 안녕하세요 (thanks·kakao)'], ['to', 'd1', 'AP'], ['fin', 'appt:a1']]), '넘기기 = 감사 카톡 복사 → 있던 hdbTo(id, \'AP\') → 이분 끝(hmQfin) — ' + JSON.stringify(A.said));
   A = mk(one, [{ id: 'd1', stage: 'TA' }]); A.X.g.HOME_V2.metGo('appt:a1', 0);
@@ -1287,7 +1287,7 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   is(D.taN === 2 && D.taP === 1 && D.ap.length === 2 && D.pc.length === 2 && D.cs.length === 1 && D.won.length === 1,
     '영업활동 — TA = 이번 달 내 통화 2통(지난달 · 남의 것 안 셈) · AP = 이번 달로 잡힌 약속 2 · PC = 청약 중 2(옛 CS 포함 · 남의 PC 안 셈) · CS = 계약 뒤 1 · 계약 = 계약일이 이번 달');
   let h = X.els.hv2.innerHTML;
-  is(/<em>TA<\/em><b>2<\/b><small>이번 달 통화/.test(h) && /<em>AP<\/em><b>2<\/b><small>이번 달 약속/.test(h) && /<em>PC<\/em><b>2<\/b><small>지금 청약 · 계약 1/.test(h) && /<em>CS<\/em><b>1<\/b><small>증권·소개·관리/.test(h) && /📊 11월 영업활동/.test(h),
+  is(/<em>TA<\/em><b>2<\/b><small>이번 달 통화/.test(h) && /<em>AP<\/em><b>2<\/b><small>이번 달 약속/.test(h) && /<em>PC<\/em><b>2<\/b><small>제안·청약 · 계약 1/.test(h) && /<em>CS<\/em><b>1<\/b><small>관리·청구/.test(h) && /📊 11월 영업활동/.test(h),
     '미션 카드 안 📊 11월 영업활동 네 칸 — 「이번 달」 · 「지금」 을 칸마다 적음(지어내지 않음)');
   const a = h.indexOf('class="cms'), b = h.indexOf('class="act"'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
   is(a > 0 && c > a && b > c && h.indexOf('class="c6m"') < 0 && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X708) — ▶ 고객관리 시작 + 바로 밑 지금 이분 → 나머지 미션 → 📊 영업활동 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
@@ -1297,9 +1297,9 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   X.g.HOME_V2.act('ta'); let t = X.els.hv2Sheet.innerHTML;
   is(/📞 11월 TA — 통화 2통/.test(t) && /onclick="HOME_V2\.crm\('x1',''\)"/.test(t) && /이몽룡님/.test(t) && /2통 · 마지막 11\/27 TA완료 · 지금 TA/.test(t) && !/방자/.test(t), 'TA 칸 → 이번 달 건 분 명단 · 이름을 누르면 그분 CRM');
   X.g.HOME_V2.act('cs'); t = X.els.hv2Sheet.innerHTML;
-  is(/CS — 증권 · 소개 · 고객관리 1명/.test(t) && /월매님/.test(t) && !/성춘향님/.test(t), 'CS 칸 → 계약 뒤(증권 · 소개 · 관리) 분 · 청약 중인 분은 없음 (판 X858)');
+  is(/CS — 증권전달 · 관리 · 청구 1명/.test(t) && /월매님/.test(t) && !/성춘향님/.test(t), 'CS 칸 → 계약 뒤(증권전달 · 관리 · 청구) 분 · 청약 중인 분은 없음 (판 X858 · X950)');
   X.g.HOME_V2.act('pc'); t = X.els.hv2Sheet.innerHTML;
-  is(/PC — 지금 청약 중 2명/.test(t) && /홍갑돌님/.test(t) && /성춘향님/.test(t) && /목표 계약금액 30만원/.test(t) && /✓ 계약 11\/20 · 25만원/.test(t) && !/방자/.test(t), 'PC 칸 → 지금 청약 중(옛 뜻 CS 포함) · 목표 계약금액 · 이번 달 계약은 맨 아래 (판 X858)');
+  is(/PC — 지금 제안·청약 중 2명/.test(t) && /홍갑돌님/.test(t) && /성춘향님/.test(t) && /목표 계약금액 30만원/.test(t) && /✓ 계약 11\/20 · 25만원/.test(t) && !/방자/.test(t), 'PC 칸 → 지금 청약 중(옛 뜻 CS 포함) · 목표 계약금액 · 이번 달 계약은 맨 아래 (판 X858)');
   /* 판 X609 — 고객 한 경로 ③: 배정 DB 분 = 앱의 고객 창 하나(cshOpen) · 고객 365일 분 = hmOpen · 줄을 못 읽었으면 예전 길 */
   X.g.cshOpen = (c, id) => log.push(['csh', id]);
   log.length = 0; X.g.HOME_V2.crm('x1', 'db:x1:TA'); X.g.HOME_V2.crm('o1', 'db:o1:PC'); X.g.HOME_V2.crm('', 'touch:c1:'); X.g.HOME_V2.crm('zz', '');
