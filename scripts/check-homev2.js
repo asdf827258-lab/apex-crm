@@ -212,7 +212,8 @@ console.log('\n[6] 서버 · 저장');
 const 부름 = (scP.match(/\.from\('[^']+'\)\.[a-z]+\([^)]*\)/g) || []);
 is(부름.length === 1 && 부름[0] === ".from('dbs').select('id,lat,lng,next_appt_lat,next_appt_lng,next_appt_place')", '서버 표는 좌표 읽기 하나뿐 — ' + 부름.join(' | '));
 is(scP.split(PEX_RPC).length === 2 && !/\.(insert|update|upsert|delete|rpc)\(/.test(scW) && !/supabase\./.test(sc), '서버에 쓰는 것은 「DB · 업적관리」 의 그 문(pipeline_save) 한 곳뿐 (판 X526 · 사장님이 고르신 「같은 서버 문 한 줄」)');
-is((sc.match(/fetch\('([^']+)'/g) || []).join() === "fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) 하나뿐');
+/* 판 X898 — 📣 600클럽 알림톡 칸이 상태를 <b>한 번</b> 묻는 자리(alimtalk · 보내지 않음 · ALIM.asked 로 한 번만 — check-alim 이 잽니다) */
+is((sc.match(/fetch\('([^']+)'/g) || []).sort().join() === "fetch('/.netlify/functions/alimtalk',fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) · 알림톡 상태(alimtalk) 둘뿐');
 const 담기 = (scP.match(/setItem\(([^,]+),/g) || []).map(x => x.replace(/setItem\(|,/g, ''));
 is(담기.length === 10 && 담기.indexOf('C6KK_LS') >= 0 /* 판 X893 — 600클럽 「오늘 보낼 카톡」 보냄 표시(오늘 하루 · 이 기기에만 · 글은 안 담음) */ && 담기.indexOf('LAY_LS') >= 0 && 담기.indexOf('MSG_LS') >= 0 /* 판 X825 — 오늘 꾸미기 · 고친 문구(내 설정 · prefPut 과 같이) */ && 담기.indexOf('c6Key(ds)') >= 0 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 600클럽 오늘 권유 · [했어요] · 오늘 보낸 카톡 표시(판 X893) · ＋ −(판 X768 · 이 기기에만) · 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문)뿐 — ' + 담기.join(', '));
 
@@ -519,7 +520,7 @@ console.log('\n[17] 💬 화법 · 🧭 상품전략 · 📚 공부 시트 (판 
     /* 판 X888 — 오늘의 공부 = 🌱 성장 과정의 grNow() 하나 (신입 4주 다음 과제 → 변액 과정 다음 걸음) */
     grNow: () => ({ i: 0, e: '🎓', t: '신입 4주 교과서', n: '13번 · 고객 니즈 질문', d: '홍길동 · 과제 12 / 44 · 보완교육·재평가', open: "grOpen('go','sinip')" })
   });
-  X.g.TABS.push({ group: '상담', items: [{ id: 'ta_script', icon: '📜', title: 'TA 스크립트' }, { id: 'edu', icon: '🌱', title: '성장 과정' }, { id: 'academy', icon: '📈', title: '90일 아카데미' }] });
+  X.g.TABS.push({ group: '상담', items: [{ id: 'ta_script', icon: '📜', title: 'TA 스크립트' }, { id: 'sinip', icon: '🎓', title: '신입 4주 교과서' }, { id: 'academy', icon: '📈', title: '90일 아카데미' }] });
   X.g.HOME_V2.apply(dyn(X));
   const sh = () => (X.els.hv2Sheet || {}).innerHTML || '';
   X.g.HOME_V2.dock('talk'); let t = sh();
@@ -548,9 +549,9 @@ console.log('\n[17] 💬 화법 · 🧭 상품전략 · 📚 공부 시트 (판 
 
   X.g.HOME_V2.dock('study'); t = sh();
   is(/📚 공부/.test(t) && /오늘의 공부 · 🎓 신입 4주 교과서/.test(t) && /13번 · 고객 니즈 질문/.test(t) && /과제 12 \/ 44/.test(t) && /HOME_V2\.close\(\);grOpen\(&#39;go&#39;,&#39;sinip&#39;\)">시작하기/.test(t),
-    '공부 시트 — 오늘의 공부 = 🌱 성장 과정 grNow() (신입 4주 다음 과제) · 그 문으로 시작');
-  is(/go\('edu'\)/.test(t) && /성장 · 신입 4주 → 변액 과정/.test(t) && /1번째 길 · 신입 4주 교과서/.test(t) && /과정 <small>/.test(t) && /보험 마스터 아카데미/.test(t) && !/>성장 과정<\/div>/.test(t.slice(t.indexOf('과정 <small>'))),
-    '내 길 = 🌱 성장 과정(몇 번째 길) · 과정 = 공부 화면들(성장 과정은 위에 한 번만)');
+    '공부 시트 — 오늘의 공부 = apex-grow.js grNow() (신입 4주 다음 과제) · 그 문으로 시작');
+  is(/go\('sinip'\)/.test(t) && !/go\('edu'\)/.test(t) && /신입 4주 교과서 → 변액 과정/.test(t) && /1번째 길 · 신입 4주 교과서/.test(t) && /과정 <small>/.test(t) && /보험 마스터 아카데미/.test(t) && !/신입 4주 교과서/.test(t.slice(t.indexOf('과정 <small>'))),
+    '내 길 = 🎓 신입 4주 교과서 대표 칸(몇 번째 길 · 판 X939) · 과정 = 공부 화면들(교과서는 위에 한 번만)');
   X.g.grNow = () => null;
   X.g.HOME_V2.dock('study'); t = sh();
   is(!/오늘의 공부/.test(t) && /과정 <small>/.test(t), '성장 과정이 답을 못 하면 「오늘의 공부」 를 지어내지 않음');
@@ -752,7 +753,7 @@ console.log('\n[20] 🤖 AI 7개 → 자비스 하나로 (판 X530 · 시안 ope
   const it = a => ({ id: a[0], icon: a[1], title: a[2], hide: !!a[3] });
   const TABS = [{ group: '하루 시작', items: [{ id: 'home', icon: '🏠', title: '오늘' }, it(AI[1]), it(AI[2]), it(AI[3])] },
     { group: '상담 도구', items: [{ id: 'insight', icon: '🧭', title: '상품전략기' }, it(AI[4]), it(AI[5])] },
-    { group: '성장', items: [{ id: 'edu', icon: '🌱', title: '성장 로드맵' }, it(AI[0]), it(AI[6])] }];
+    { group: '성장', items: [{ id: 'sinip', icon: '🎓', title: '신입 4주 교과서' }, it(AI[0]), it(AI[6])] }];
   const X = box({ apex_home_v2: '1' }, '');
   const went = [];
   Object.assign(X.g, { TABS, navJvCount: () => 113, osTabAllowed: id => id !== 'ins_asst', TAB_META: { assistant: { desc: '오늘 할 일을 AI 가 정리' } }, go: id => went.push(id), meV2Open: () => {} });
@@ -783,7 +784,7 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   const PG = (sc.match(/var PLACE_G = \{([\s\S]*?)\n  \};/) || ['', ''])[1];
   const grp = k => ((PG.match(new RegExp('\\n    ' + k + ': \\[([^\\]]*)\\]')) || ['', ''])[1].match(/'([a-z0-9_]+)'/g) || []).map(x => x.slice(1, -1));
   is(['ta_script', 'ta_say', 'saybook', 'silson5', 'fp_talk', 'rej_gym'].every(id => grp('talk').indexOf(id) >= 0), 'TA 대본 · 전체 대본 · 문자 · 30초 첫 전화 · 화법서 · 거절 연습 = 💬 화법 한 갈래');
-  is(['edu', 'manual', 'bohum', 'academy', 'ta_train', 'academy_notion'].every(id => grp('study').indexOf(id) >= 0), '성장 로드맵 · 매뉴얼 · 보험 기초 · 아카데미 · 신입 TA 연습 = 📚 공부 한 갈래');
+  is(['sinip', 'manual', 'bohum', 'academy', 'ta_train', 'academy_notion'].every(id => grp('study').indexOf(id) >= 0), '신입 4주 교과서 · 매뉴얼 · 보험 기초 · 아카데미 · 신입 TA 연습 = 📚 공부 한 갈래');
   is(['ref_underwrite', 'med_disclosure'].every(id => grp('st_cs').indexOf(id) >= 0), '인수 가능 여부 · 알릴의무 = 영업 한 바퀴 「청약」 한 자리');
   const all = ['st_ta', 'st_ap', 'st_an', 'st_pc', 'st_cs', 'st_cm', 'prod', 'talk', 'study', 'grow', 'cust', 'find', 'money', 'team', 'me', 'ai'].map(grp);
   const flat = [].concat.apply([], all), dup = flat.filter((x, i) => flat.indexOf(x) !== i);
@@ -800,7 +801,7 @@ console.log('\n[21] 🗂 다른 메뉴를 시안 묶음으로 — TA · 교육 �
   const TABS = [
     { group: '하루 시작', items: [{ id: 'home', icon: '🏠', title: '오늘' }, { id: 'assistant', icon: '🤖', title: '오늘의 AI 비서' }] },
     { group: '상담 도구', items: [{ id: 'ta_script', icon: '☎️', title: 'TA 스크립트' }, { id: 'med_disclosure', icon: '🩺', title: '알릴의무' }, { id: 'insight', icon: '🧭', title: '상품전략기' }] },
-    { group: '성장', items: [{ id: 'ta_train', icon: '🎓', title: '신입 TA 연습' }, { id: 'edu', icon: '🌱', title: '성장 로드맵' }, { id: 'rej_gym', icon: '🥊', title: '거절 연습' }] },
+    { group: '성장', items: [{ id: 'ta_train', icon: '🎓', title: '신입 TA 연습' }, { id: 'sinip', icon: '🎓', title: '신입 4주 교과서' }, { id: 'rej_gym', icon: '🥊', title: '거절 연습' }] },
     { group: '조직 관리', items: [{ id: 'recruit', icon: '🧲', title: '채용 대기열' }, { id: 'org', icon: '🏢', title: '조직도' }] },
     { group: '시스템', items: [{ id: 'settings', icon: '⚙️', title: '설정' }, { id: 'ta_script', icon: '☎️', title: 'TA 스크립트' }] }
   ];

@@ -53,7 +53,7 @@
   var DOC_T = ['보험금 청구서', '신분증 사본', '진단서', '진료비 영수증', '진료비 세부내역서',
                '입·퇴원 확인서', '수술 확인서', '통장 사본', '위임장', '가족관계증명서', '기타'];
 
-  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '', ask: [], fco: '', fsel: '', fpg: 0, forms: {} };
+  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '', ask: [], fco: '', fsel: '', fpg: 0, forms: {}, ym: '', mon: {}, tx: '', dx: '', clmId: '', pendClm: '', recMsg: '' };
   /* 📋 판 X911 — 고객에게 서류 부탁하기. 서류가 <b>어디서 나오나</b>는 이 표 하나 (5번).
      ★ 회사마다 · 청구마다 무엇이 필요한지는 <b>자료에 없습니다</b> — 그래서 고르는 것은 설계사이고,
        앱은 고른 것을 묶어 보여 주기만 합니다. 「필요한 서류」 를 지어 미리 골라 두지 않습니다 (1번). */
@@ -115,6 +115,7 @@
     if (!c) return;
     if (S.cid !== String(c.id)) {
       S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
+      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -155,6 +156,16 @@
     /* 글자색은 <b>색표(--t-*)에서만</b> 꺼냅니다 — 목업 옷(check-hmexact)과 대비 4.5(check-read)를 같이 지킵니다 */
     st.textContent =
       '.cls-box{display:flex;flex-direction:column;gap:14px}' +
+      /* 📊 판 X935 월별 현황 */
+      '.cls-mon-k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}' +
+      '.cls-mon-k>div{background:var(--t-bg-3);border-radius:12px;padding:10px 12px}' +
+      '.cls-mon-k span{display:block;font-size:13px;color:var(--t-ink-2)}' +
+      '.cls-mon-k b{font-size:22px;color:var(--t-ink)}' +
+      '.cls-mon-t{margin-top:10px;border-top:1px solid var(--t-line)}' +
+      '.cls-mon-r{display:grid;grid-template-columns:1fr 44px 64px 76px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--t-line);font-size:15px;color:var(--t-ink)}' +
+      '.cls-mon-r>span:not(:first-child){text-align:right}' +
+      '.cls-mon-r.hd{font-size:13px;color:var(--t-ink-2);font-weight:700}' +
+      '.cls-mon-r small{display:block;font-size:13px;color:var(--t-ink-2);font-weight:400}' +
       '.cls-card{background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:16px 18px}' +
       '.cls-h{font-size:17px;font-weight:800;color:var(--t-ink);margin:0 0 6px}' +
       '.cls-s{font-size:15px;color:var(--t-ink-2);line-height:1.6}' +
@@ -356,7 +367,7 @@
       var x = L[i], co = coByKey(x.co);
       return '<div class="cls-log"><span>' + esc(String(x.at).slice(0, 10)) + '</span><b>' + esc(co ? co.name : x.co) + '</b>' +
         '<span class="cls-s">' + esc((CH[x.ch] || {}).t || x.ch) + (x.via === 'app' ? '(앱에서 바로)' : '') + (x.pages ? ' · ' + x.pages + '장' : '') + (x.docs && x.docs.length ? ' · ' + esc(x.docs.join(', ')) : '') + (x.ok ? ' · ✓ 결과 확인함 ' + esc(String(x.ok).slice(5, 10).replace('-', '/')) : '') + '</span>' + stHtml(x, i) +
-        (x.cid ? '<button type="button" class="cls-btn g" onclick="clsToClaim(\'' + esc(x.cid) + '\')">🧾 청구 기록에 적기</button>' : '') + '</div>';
+        (x.cid ? '<button type="button" class="cls-btn g" onclick="clsToClaim(\'' + esc(x.cid) + '\')">' + (x.clm ? '🧾 청구 이력 보기' : '🧾 청구 기록에 적기') + '</button>' : '') + '</div>';
     }).join('') + '<div class="cls-note">접수 · 보완 · 지급은 고객 창 보장 탭의 「🧾 청구」 에 적어 두시면 그 분 이력으로 남습니다. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>';
   }
 
@@ -397,6 +408,9 @@
     h += '<div style="margin-top:10px"><input class="cls-in" id="clsMemo" placeholder="청구 내용 한 줄(선택) — 표지에 적힙니다. 예: 입원 · 수술 청구" value="' + esc(S.memo) + '" oninput="clsMemo(this.value)"></div>';
     h += '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" id="clsMeTel" placeholder="표지에 적을 내 연락처" value="' + esc(me.tel || '') + '" onchange="clsMe()">' +
       '<input class="cls-in" id="clsMeFax" placeholder="회신 받을 내 팩스(선택)" value="' + esc(me.fax || '') + '" onchange="clsMe()"></div>';
+    /* 🧾 판 X938 — 청구 이력에 함께 남길 두 칸 (표지에는 안 나갑니다) */
+    if (c) h += '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" type="date" id="clsTx" title="치료받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">' +
+      '<input class="cls-in" id="clsDx" placeholder="진단명(선택) — 청구 이력에만 · 표지엔 안 나가요" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' + recHtml();
     h += '</div>';
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">2</span>어느 회사로 보내나요</div>' + pickHtml() + '</div>';
@@ -412,8 +426,10 @@
       (S.cos.length ? '<div class="cls-s">회사마다 받는 길이 다릅니다. 묶음을 만들어 그 회사 번호 · 주소로 보내세요.</div>' : '<div class="cls-s">2에서 회사를 고르면 여기에 회사마다 보내는 길이 섭니다.</div>') +
       '</div>';
     S.cos.forEach(function (k) { h += coCard(k); });
+    h += guideHtml();
 
     h += silsonHtml();
+    h += monHtml();
     h += '<div class="cls-card"><div class="cls-h">🗂 보낸 기록' + (c ? ' — 이 분' : '') + '</div>' + logHtml() + '</div>';
     h += '</div>';
     return h;
@@ -602,10 +618,7 @@
     }).then(function (r) {
       if (r === null || r === undefined) return;
       if (!r.ok) { end('📠 보내지 못했습니다 — ' + (r.message || '') + (r.detail ? ' (' + r.detail + ')' : '')); return; }
-      var L = lsGet(LOG_KEY, []);
-      L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: 'fax', docs: S.files.map(function (f) { return f.label; }), pages: r.pages || b.pages, via: 'app', mid: r.messageId || '', gid: r.groupId || '' });
-      if (L.length > 300) L = L.slice(-300);
-      lsSet(LOG_KEY, L);
+      afterSend(k, 'fax', { pages: r.pages || b.pages, via: 'app', mid: r.messageId || '', gid: r.groupId || '' });
       end('📠 ' + fx.no + ' 로 보냈습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 닿았는지는 아래 보낸 기록의 「📠 도착 확인」 을 눌러 보세요 — 보험사가 받아 처리했는지는 보험사에 한 번 물어 주세요.');
       say('팩스를 보냈습니다');
     }).catch(function (e) { end('📠 보내지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다')); });
@@ -791,6 +804,313 @@
     }, 'image/png');
   }
 
+  /* 📊 판 X935 — 월별 청구 현황 한 장 (사장님 말씀 2026-12-15 「머지하고 월별청구 한장해」)
+     ★ 보낸 것은 <b>보낸 기록 한 곳(LOG_KEY)</b>에서 셉니다 — 다시 적지 않습니다 (5번).
+     ★ 「도착」 은 <b>솔라피에 물어본 건수</b>입니다. 답의 뜻(상태 번호)은 확인하지 못해 「닿았다」 로 세지 않습니다 (1번).
+     ★ 보완 · 지급 · 지급액은 서버 청구 기록(claims)에서 — <b>누를 때 한 번만</b> 부르고 그 달 것만 받습니다 (7번).
+       청구 기록에는 회사 칸이 없어 <b>회사별로 나누지 않습니다</b> — 나눈 척하지 않습니다 (1번).
+     ★ 지급액 합은 지급 · 감액 지급 가운데 <b>금액을 적은 것만</b> 더하고, 모르는 것은 「금액 모름 N건」 으로 따로 적습니다 (1번 · null ≠ 0).
+     ★ 고객 이름은 이 한 장 어디에도 없습니다 — 수만 셉니다 (3번). */
+  function ymOf(v) { var d = new Date(v); if (isNaN(d)) return ''; return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1); }
+  function ymMove(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + (m < 9 ? '0' : '') + (m + 1); }
+  function ymCur() { if (!S.ym) S.ym = ymOf(Date.now()); return S.ym; }
+  function monSent(ym) {
+    var L = lsGet(LOG_KEY, []), by = {}, order = [], n = 0;
+    L.forEach(function (x) {
+      if (!x || ymOf(x.at) !== ym) return;
+      n++;
+      if (!by[x.co]) { by[x.co] = { co: x.co, n: 0, ch: {}, asked: 0, ok: 0 }; order.push(x.co); }
+      var b = by[x.co]; b.n++;
+      var c = (x.via === 'app') ? 'appfax' : (x.ch || '?'); b.ch[c] = (b.ch[c] || 0) + 1;
+      if (x.st) b.asked++;
+      if (x.ok) b.ok++;
+    });
+    order.sort(function (a, b) { return by[b].n - by[a].n; });
+    return { n: n, rows: order.map(function (k) { return by[k]; }) };
+  }
+  function stName(v) { try { if (typeof clmStName === 'function') return clmStName(v); } catch (e) {} return String(v || ''); }
+  function stOrder() { try { if (typeof CLM_ST !== 'undefined' && CLM_ST.length) return CLM_ST.map(function (x) { return x[0]; }); } catch (e) {} return []; }
+  function monServer(ym) {
+    var R = S.mon[ym];
+    if (!R || !R.rows) return null;
+    var cnt = {}, paidN = 0, sum = 0, unk = 0;
+    R.rows.forEach(function (r) {
+      cnt[r.status] = (cnt[r.status] || 0) + 1;
+      if (r.status === 'paid' || r.status === 'reduced') {
+        paidN++;
+        if (r.payout_amount == null) unk++; else sum += Math.round(Number(r.payout_amount));   /* 원 그대로 (4번) */
+      }
+    });
+    return { n: R.rows.length, cnt: cnt, paidN: paidN, sum: sum, unk: unk };
+  }
+  function chLabel(c) { return c === 'appfax' ? '📠 앱에서 바로' : (CH[c] ? CH[c].ic + ' ' + CH[c].t : c); }
+  function monHtml() {
+    var ym = ymCur(), A = monSent(ym), R = S.mon[ym], V = monServer(ym);
+    var h = '<div class="cls-card"><div class="cls-h">📊 월별 청구 현황</div>' +
+      '<div class="cls-acts" style="align-items:center"><button class="cls-btn g" onclick="clsMon(-1)">‹ 전달</button>' +
+      '<b style="font-size:18px;padding:0 6px">' + esc(ym.replace('-', '년 ')) + '월</b>' +
+      '<button class="cls-btn g" onclick="clsMon(1)">다음달 ›</button></div>';
+    h += '<div class="cls-mon-k"><div><span>보낸 청구</span><b>' + A.n + '건</b></div>' +
+      '<div><span>보낸 회사</span><b>' + A.rows.length + '곳</b></div>' +
+      '<div><span>보완 필요</span><b>' + (V ? ((V.cnt.supplement || 0) + '건') : '—') + '</b></div>' +
+      '<div><span>지급 · 감액</span><b>' + (V ? (V.paidN + '건') : '—') + '</b></div></div>';
+    if (A.rows.length) {
+      h += '<div class="cls-mon-t"><div class="cls-mon-r hd"><span>회사</span><span>보낸</span><span>도착 물어봄</span><span>결과 확인</span></div>';
+      A.rows.forEach(function (b) {
+        h += '<div class="cls-mon-r"><span><b>' + esc(b.co) + '</b><small>' +
+          Object.keys(b.ch).map(function (c) { return esc(chLabel(c)) + ' ' + b.ch[c]; }).join(' · ') + '</small></span>' +
+          '<span>' + b.n + '</span><span>' + b.asked + '</span><span>' + b.ok + (b.n - b.ok ? ' <small>(아직 ' + (b.n - b.ok) + ')</small>' : '') + '</span></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="cls-s" style="margin-top:8px">이 달에 남긴 보낸 기록이 없습니다.</div>';
+    }
+    h += '<div class="cls-s" style="margin-top:8px">「도착 물어봄」 은 앱에서 보낸 팩스의 도착을 솔라피에 물어본 건수입니다 — 답의 뜻은 보낸 기록에서 그대로 보세요(닿았다고 세지 않습니다). ' +
+      '「결과 확인」 은 오늘 화면의 「✓ 결과 확인함」 을 누른 건수입니다.</div>';
+    /* ── 서버 청구 기록 — 누를 때 한 번 ── */
+    if (!R) {
+      h += '<div class="cls-acts"><button class="cls-btn" onclick="clsMonLoad()">🧾 이 달 청구 기록 불러오기 (보완 · 지급)</button></div>';
+    } else if (R.busy) {
+      h += '<div class="cls-s">청구 기록을 읽는 중…</div>';
+    } else if (R.err) {
+      h += '<div class="cls-warn">청구 기록을 읽지 못했습니다 — ' + esc(R.err) + ' <button class="cls-btn g" onclick="clsMonLoad(1)">다시</button></div>';
+    } else if (V) {
+      var o = stOrder(), keys = o.filter(function (k) { return V.cnt[k]; }).concat(Object.keys(V.cnt).filter(function (k) { return o.indexOf(k) < 0; }));
+      h += '<div class="cls-s" style="margin-top:8px"><b>이 달에 적은 청구 ' + V.n + '건</b>' +
+        (keys.length ? ' — ' + keys.map(function (k) { return esc(stName(k)) + ' ' + V.cnt[k]; }).join(' · ') : '') + '</div>';
+      h += '<div class="cls-s">지급 · 감액 지급액 합 <b>' + V.sum.toLocaleString('ko-KR') + '원</b>' +
+        (V.unk ? ' · <b>금액 모름 ' + V.unk + '건</b>(합에 안 넣었습니다)' : '') + '</div>';
+      h += '<div class="cls-s">청구 기록에는 회사 칸이 없어 <b>회사별로 나누지 않았습니다</b>. 고객 창 「🧾 청구」 에 적은 것만 셉니다(적은 달 기준).</div>';
+    }
+    h += '<div class="cls-acts"><button class="cls-btn g" onclick="clsMonImg()">🖼 한 장으로 저장</button></div>';
+    return h + '</div>';
+  }
+  function monLoad(force) {
+    var ym = ymCur();
+    if (S.mon[ym] && !force && !S.mon[ym].err) return;
+    var sb = (typeof osClient === 'function') ? osClient() : null;
+    if (!sb) { S.mon[ym] = { err: '로그인 뒤에 불러올 수 있습니다' }; redraw(); return; }
+    S.mon[ym] = { busy: 1 }; redraw();
+    /* 기기 시각의 달 경계 → 서버 시각으로 */
+    var from = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toISOString(),
+        to = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 1).toISOString();
+    sb.from('claims').select('status,payout_amount,created_at').gte('created_at', from).lt('created_at', to).limit(2000)
+      .then(function (r) {
+        if (r && r.error) { S.mon[ym] = { err: String(r.error.message || '').slice(0, 80) }; redraw(); return; }
+        S.mon[ym] = { rows: (r && r.data) || [] }; redraw();
+      }, function (e) { S.mon[ym] = { err: (e && e.message) || '네트워크 오류' }; redraw(); });
+  }
+  function monCanvas() {
+    var ym = ymCur(), A = monSent(ym), V = monServer(ym), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var rowsN = Math.max(1, A.rows.length);
+    var H = 420 + 100 + rowsN * 96 + 60 + 200;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('월별 청구 현황', 72, 100);
+    g.fillStyle = '#191F28'; g.font = '800 60px ' + F; g.fillText(ym.replace('-', '년 ') + '월', 72, 180);
+    var K = [['보낸 청구', A.n + '건'], ['보낸 회사', A.rows.length + '곳'], ['보완 필요', V ? (V.cnt.supplement || 0) + '건' : '—'], ['지급 · 감액', V ? V.paidN + '건' : '—']];
+    K.forEach(function (k, i) {
+      var x = 48 + i * 246;
+      g.fillStyle = '#fff'; rr(g, x, 230, 230, 150, 28); g.fill();
+      g.fillStyle = '#6B7684'; g.font = '600 28px ' + F; g.fillText(k[0], x + 26, 284);
+      g.fillStyle = '#191F28'; g.font = '800 48px ' + F; g.fillText(k[1], x + 26, 350);
+    });
+    var y = 420;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, 100 + rowsN * 96, 32); g.fill();
+    g.fillStyle = '#8B95A1'; g.font = '700 28px ' + F;
+    g.fillText('회사', 90, y + 64); g.fillText('보낸', 600, y + 64); g.fillText('도착 물어봄', 700, y + 64); g.fillText('결과 확인', 890, y + 64);
+    y += 64;
+    if (!A.rows.length) { g.fillStyle = '#4E5968'; g.font = '600 34px ' + F; g.fillText('이 달 보낸 기록이 없습니다', 90, y + 80); }
+    A.rows.forEach(function (b) {
+      y += 96;
+      g.fillStyle = '#191F28'; g.font = '800 38px ' + F; g.fillText(b.co, 90, y);
+      g.fillText(String(b.n), 600, y); g.fillText(String(b.asked), 700, y); g.fillText(String(b.ok), 890, y);
+    });
+    y = 420 + 100 + rowsN * 96 + 60;
+    g.fillStyle = '#333D4B'; g.font = '700 32px ' + F;
+    if (V) {
+      g.fillText('이 달에 적은 청구 ' + V.n + '건 · 지급 · 감액 지급액 합 ' + V.sum.toLocaleString('ko-KR') + '원', 72, y + 10);
+      if (V.unk) { g.fillStyle = '#8B95A1'; g.font = '600 28px ' + F; g.fillText('금액 모름 ' + V.unk + '건은 합에 넣지 않았습니다', 72, y + 56); }
+    } else { g.fillText('보완 · 지급은 청구 기록을 불러오면 적힙니다', 72, y + 10); }
+    g.fillStyle = '#8B95A1'; g.font = '500 26px ' + F;
+    g.fillText('※ 도착 물어봄 = 팩스 도착을 솔라피에 물어본 건수 (닿았다는 뜻 아님)', 72, y + 120);
+    return cv;
+  }
+  function monImg() {
+    monCanvas().toBlob(function (blob) {
+      if (!blob) { say('그림을 만들지 못했습니다'); return; }
+      var name = '청구현황_' + ymCur() + '.png', u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+      say('한 장으로 내려받았습니다');
+    }, 'image/png');
+  }
+
+  /* 🧾 판 X938 — 보내면 그 분 청구 이력(claims)에 저절로 · 고객에게 접수 안내 카톡 (사장님 말씀 2026-12-15
+     「청구하면 청구이력 내 고객에게 저장하기까지 되고, 안내 카톡까지 드릴수 있도록 만들어줘」)
+     ★★ 남기는 문은 고객 창 「🧾 청구」 와 <b>같은 문</b>입니다 — 서버 규칙(clmReady)이 섰고 민감정보 동의가 막지 않을 때만 (5번 · 3번).
+        못 남기면 <b>왜 못 남겼는지</b> 말합니다 — 남긴 척하지 않습니다 (1번).
+     ★★ 남기는 칸 — 고객 번호 · 상태(접수) · 치료받은 날 · 진단명(적었을 때만) · 보낸 것(docs_json.sent: 회사 · 길 · 시각 · 서류 이름).
+        ⛔ 이름 · 주민번호 · 서류 그림은 안 올립니다 (3번 · 서버 칸이 없습니다).
+     ★ 한 번 연 청구(같은 분 · 같은 화면)에서 여러 회사로 보내면 <b>한 줄에 이어 적습니다</b> — 회사마다 새 청구를 만들지 않습니다.
+       고객 창에서 「📮 보완 서류 보내기」 로 왔으면 <b>그 청구 줄</b>에 이어 적습니다. 상태는 바꾸지 않습니다(사람이 고칩니다).
+     ★ 접수 안내 카톡은 「고객님」 — 이름 · 진단명을 넣지 않습니다(밖으로 나가는 종이 · 3번). 지급 여부 · 금액은 말하지 않습니다(2번). */
+  function clmGate(cid) {
+    if (!cid) return '고객을 열지 않고 보내서 청구 이력에는 안 남겼습니다';
+    var r = ''; try { r = (typeof clmReady === 'function') ? clmReady() : ''; } catch (e) { r = ''; }
+    if (r !== 'ok') return r === 'old' ? '서버 규칙(준비 SQL 47판)이 서기 전이라 청구 이력에는 안 남겼습니다' :
+      '서버 설정을 아직 못 읽어 청구 이력에는 안 남겼습니다 — 고객 창 「🧾 청구」 에서 적어 주세요';
+    try { if (typeof cnsLocked === 'function' && cnsLocked(cid, 'sensitive')) return '민감정보 동의가 없어 청구 이력에는 안 남겼습니다'; } catch (e2) {}
+    if (typeof osClient !== 'function' || !osClient()) return '서버에 닿지 않아 청구 이력에는 안 남겼습니다';
+    return '';
+  }
+  function claimRec(k, ch, at, docs) {
+    var cid = S.cid, why = clmGate(cid);
+    if (why) return Promise.resolve({ ok: false, why: why });
+    var sb = osClient(), co = coByKey(k), one = { co: co ? co.name : k, ch: ch, at: at, docs: docs || [] };
+    var done = function (id, again) {
+      S.clmId = String(id);
+      try { if (typeof clmLoad === 'function' && OSC.current && String(OSC.current.id) === cid) clmLoad(true); } catch (e) {}
+      return { ok: true, id: S.clmId, again: again };
+    };
+    var fail = function (e) { return { ok: false, why: '청구 이력에 남기지 못했습니다 — ' + String((e && e.message) || '').slice(0, 60) }; };
+    if (S.clmId) {
+      var id = S.clmId;
+      return sb.from('claims').select('docs_json').eq('id', id).maybeSingle().then(function (r) {
+        if (r && r.error) throw new Error(r.error.message);
+        if (!r || !r.data) throw new Error('그 청구 줄을 찾지 못했습니다');
+        var dj = r.data.docs_json;
+        if (!dj || typeof dj !== 'object' || dj.length != null) dj = dj == null ? {} : { before: dj };   /* 있던 것은 버리지 않습니다 */
+        dj.sent = (dj.sent || []).concat([one]);
+        return sb.from('claims').update({ docs_json: dj }).eq('id', id).then(function (u) {
+          if (u && u.error) throw new Error(u.error.message);
+          return done(id, true);
+        });
+      }).catch(fail);
+    }
+    var row = { client_id: cid, status: 'intake', treated_at: S.tx || null, diagnosis: S.dx || null, docs_json: { sent: [one] } };
+    try { if (OS.session && OS.session.user) row.created_by = OS.session.user.id; } catch (e) {}
+    return sb.from('claims').insert(row).select('id').single().then(function (r) {
+      if (r && r.error) throw new Error(r.error.message);
+      return done(r.data.id, false);
+    }).catch(fail);
+  }
+  /* 보낸 기록 한 줄을 남기고 → 청구 이력 → 알림. 보낸 기록을 쓰는 두 자리(바로 팩스 · 「✅ ~로 보냈어요」)가 이것 하나를 부릅니다 (5번) */
+  function afterSend(k, ch, extra) {
+    var L = lsGet(LOG_KEY, []), at = new Date().toISOString(), docs = S.files.map(function (f) { return f.label; });
+    var x = { at: at, cid: S.cid || '', co: k, ch: ch, docs: docs, pages: S.built[k] ? S.built[k].pages : null };
+    for (var p in (extra || {})) x[p] = extra[p];
+    L.push(x);
+    if (L.length > 300) L = L.slice(-300);
+    lsSet(LOG_KEY, L);
+    S.recMsg = '🧾 청구 이력에 남기는 중…'; redraw();
+    return claimRec(k, ch, at, docs).then(function (r) {
+      S.recMsg = r.ok ? ('🧾 ' + (r.again ? '같은 청구 이력에 이어 적었습니다' : '고객 청구 이력에 「접수」 로 남겼습니다') + ' — 고객 창 「🧾 청구」 에서 보실 수 있어요')
+                      : ('⚠ ' + r.why);
+      if (r.ok) {
+        var L2 = lsGet(LOG_KEY, []);
+        for (var i = L2.length - 1; i >= 0; i--) if (L2[i] && L2[i].at === at) { L2[i].clm = r.id; lsSet(LOG_KEY, L2); break; }
+      }
+      redraw();
+      return r;
+    });
+  }
+  function recHtml() {
+    if (!cur()) return '';
+    return '<div class="cls-note">' + (S.recMsg ? esc(S.recMsg) :
+      (S.clmId ? '🧾 보내시면 <b>지금 이어 가는 청구 이력</b>에 이어 적습니다.' :
+        '🧾 보내시면 이 분 <b>청구 이력에 「접수」 로 저절로</b> 남습니다(치료받은 날 · 진단명은 적으신 것만).')) + '</div>';
+  }
+
+  /* 💬 접수 안내 — 오늘 이 분께 보낸 것 */
+  function sameDay(a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
+  function guideLines() {
+    var L = lsGet(LOG_KEY, []), now = Date.now(), rows = [], seen = {};
+    L.forEach(function (x) {
+      if (!x || !S.cid || String(x.cid) !== S.cid || !sameDay(x.at, now)) return;
+      var co = coByKey(x.co), nm = co ? co.name : x.co;
+      if (seen[nm]) return; seen[nm] = 1;
+      rows.push({ co: nm, ch: (CH[x.ch] || {}).t || x.ch, d: (new Date(x.at).getMonth() + 1) + '월 ' + new Date(x.at).getDate() + '일' });
+    });
+    var me = lsGet(ME_KEY, {}), prof = (typeof OS !== 'undefined' && OS.profile) || {};
+    return {
+      rows: rows,
+      title: '보험금 청구, 접수해 드렸어요',
+      hi: '고객님, 서류 챙겨 주셔서 고마워요.',
+      next: ['보험사가 서류를 살펴봐요', '서류가 더 필요하면 제가 먼저 연락드릴게요', '결과가 나오면 같이 확인해요'],
+      ask: '혹시 빠뜨린 영수증이나 서류가 있으실까요?',
+      note: '지급 여부 · 금액은 보험사 심사 결과에 따릅니다.',
+      me: prof.name || '', tel: me.tel || ''
+    };
+  }
+  function guideText() {
+    var G = guideLines(), t = '[' + G.title + ']\n' + G.hi + '\n\n';
+    G.rows.forEach(function (r) { t += '· ' + r.co + ' — ' + r.d + ' ' + r.ch + '로 보냈어요\n'; });
+    t += '\n다음은요\n' + G.next.map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n') + '\n\n' + G.ask + '\n※ ' + G.note;
+    if (G.me || G.tel) t += '\n\n담당 설계사 ' + [G.me, G.tel].filter(Boolean).join(' · ');
+    return t;
+  }
+  function guideHtml() {
+    if (!cur()) return '';
+    var G = guideLines();
+    if (!G.rows.length) return '';
+    return '<div class="cls-card"><div class="cls-h">💬 고객님께 접수 안내 보내기</div>' +
+      '<div class="cls-s">오늘 보낸 <b>' + G.rows.length + '곳</b>(' + G.rows.map(function (r) { return esc(r.co); }).join(' · ') + ')을 세로 한 장으로 알려 드려요. ' +
+      '받는 분은 「고객님」 — 이름 · 진단명은 넣지 않습니다.</div>' +
+      '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsGuideImg()">💬 카톡용 그림</button>' +
+      '<button type="button" class="cls-btn g" onclick="clsGuideCopy()">글로 복사</button></div></div>';
+  }
+  function guideCanvas() {
+    var G = guideLines(), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var H = 300 + (110 + G.rows.length * 78) + 40 + (110 + G.next.length * 78) + 40 + 200 + ((G.me || G.tel) ? 90 : 0);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('보험금 청구 접수 안내', 72, 110);
+    g.fillStyle = '#191F28'; g.font = '800 54px ' + F; g.fillText(G.title, 72, 190);
+    g.fillStyle = '#4E5968'; g.font = '600 38px ' + F; g.fillText(G.hi, 72, 250);
+    var y = 300, h = 110 + G.rows.length * 78;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+    g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText('📮 보낸 곳', 90, y + 68);
+    var yy = y + 68;
+    G.rows.forEach(function (r) {
+      yy += 78;
+      g.fillStyle = '#191F28'; g.font = '700 38px ' + F; g.fillText(r.co, 96, yy);
+      g.fillStyle = '#4E5968'; g.font = '600 34px ' + F; g.fillText(r.d + ' · ' + r.ch, 600, yy);
+    });
+    y += h + 40; h = 110 + G.next.length * 78;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+    g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText('다음은요', 90, y + 68);
+    yy = y + 68;
+    G.next.forEach(function (n, i) {
+      yy += 78;
+      g.fillStyle = '#3182F6'; g.font = '800 36px ' + F; g.fillText(String(i + 1), 100, yy);
+      g.fillStyle = '#333D4B'; g.font = '600 36px ' + F; g.fillText(n, 150, yy);
+    });
+    y += h + 40;
+    g.fillStyle = '#191F28'; g.font = '700 36px ' + F; g.fillText(G.ask, 72, y + 30);
+    g.fillStyle = '#8B95A1'; g.font = '500 28px ' + F; g.fillText('※ ' + G.note, 72, y + 100);
+    if (G.me || G.tel) { g.fillStyle = '#4E5968'; g.font = '700 32px ' + F; g.fillText('담당 설계사 ' + [G.me, G.tel].filter(Boolean).join(' · '), 72, y + 190); }
+    return cv;
+  }
+  function guideImg() {
+    if (!guideLines().rows.length) return;
+    guideCanvas().toBlob(function (blob) {
+      if (!blob) { say('그림을 만들지 못했습니다 — 「글로 복사」 를 써 주세요'); return; }
+      var name = '청구접수_안내.png', f = null;
+      try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: '보험금 청구 접수 안내' }).catch(function () {});
+      } else {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+        say('그림을 내려받았습니다 — 카톡에 붙여 보내 주세요');
+      }
+    }, 'image/png');
+  }
+
   /* 📄 판 X921 — 회사 청구서 양식 채우기 (사장님 말씀 2026-12-14 「머지하고 그 다음것해」 · 남은 B).
      ★ 회사 양식은 <b>이 기기 안(IndexedDB)에만</b> 둡니다 — 서버 · 공개 주소 · 기기 나눔(localStorage 동기화)으로 안 갑니다 (9번).
        그래서 저장소에도 양식 파일을 넣지 않았습니다. 사장님이 회사 양식 PDF 를 한 번 넣으시면 됩니다.
@@ -954,6 +1274,12 @@
   window.clsFax = fax;
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
+  /* 📚 판 X922 — 이 분께 보낸 회사들(보낸 기록 한 곳에서 읽기만 · 5번). 지급사례로 넘길 때 회사 고르기 맨 앞에 */
+  window.clsSentCos = function (cid) {
+    var L = lsGet(LOG_KEY, []), o = [];
+    L.forEach(function (x) { if (x && String(x.cid) === String(cid) && x.co && o.indexOf(x.co) < 0) o.push(x.co); });
+    return o;
+  };
   window.clsForm = function (k) {
     if (S.fco === k) { S.fco = ''; redraw(); return; }
     S.fco = k; S.fsel = ''; S.fpg = 0; redraw();
@@ -977,24 +1303,32 @@
   window.clsDueLater = function (i) { dueMark(i, 'later', new Date(Date.now() + LATER_DAYS * 864e5).toISOString()); say(LATER_DAYS + '일 뒤에 다시 세울게요'); };
   window.clsDueGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid); };
   window.clsToClaim = toClaim;
+  /* 📊 판 X935 — 월별 청구 현황 */
+  window.clsMon = function (n) { S.ym = ymMove(ymCur(), n); redraw(); };
+  window.clsMonLoad = function (force) { monLoad(!!force); };
+  window.clsMonImg = monImg;
+  window.CLS_MON = { sent: monSent, server: monServer, ymOf: ymOf, ymMove: ymMove };
   window.clsSave = save;
   window.clsLogAdd = function (k, ch) {
-    var L = lsGet(LOG_KEY, []);
-    L.push({ at: new Date().toISOString(), cid: S.cid || '', co: k, ch: ch,
-             docs: S.files.map(function (f) { return f.label; }), pages: S.built[k] ? S.built[k].pages : null });
-    if (L.length > 300) L = L.slice(-300);
-    lsSet(LOG_KEY, L);
     say('보낸 기록에 남겼습니다');
-    redraw();
+    afterSend(k, ch);
   };
+  /* 🧾 판 X938 */
+  window.clsRecIn = function () {
+    var t = document.getElementById('clsTx'), d = document.getElementById('clsDx');
+    S.tx = t ? String(t.value || '') : S.tx; S.dx = d ? String(d.value || '').replace(/^\s+|\s+$/g, '').slice(0, 80) : S.dx;
+  };
+  window.clsGuideImg = guideImg;
+  window.clsGuideCopy = function () { if (typeof copyText === 'function') copyText(guideText()); };
   /* 고객 창 「🧾 청구」 에서 부릅니다 — 그 분을 들고 청구 화면의 첫 탭으로 */
   /* memo — (판 X908) 고객 창의 청구 줄에서 「📮 보완 서류 보내기」 로 올 때 표지 「청구 내용」 에 미리 적을 한 줄 */
-  window.clsOpenFor = function (memo) {
+  window.clsOpenFor = function (memo, clmId) {
     S.cid = '';           /* 다음 그리기에서 지금 고객으로 다시 맞춥니다 */
     S.pend = (typeof memo === 'string') ? memo.slice(0, 60) : '';
+    S.pendClm = clmId ? String(clmId) : '';   /* 🧾 판 X938 — 보완 서류는 그 청구 줄에 이어 적습니다 */
     if (typeof CLM !== 'undefined') CLM.tab = 'send';
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();

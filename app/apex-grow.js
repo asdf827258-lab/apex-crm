@@ -12,8 +12,9 @@
    ★ <b>진도를 여기서 세지 않는다</b> (5번) — 교과서는 판정(snJudge)을, 변액 과정은 걸음 수를 저마다
      짧은 요약으로 남기고(apex_sinip_sum_v1 · bohum_var_sum_v1) 여기는 <b>읽기만</b> 합니다.
      한 번도 안 열어 본 기기에는 수를 지어 적지 않고 「아직 시작 전」 이라고 합니다 (1번).
-   ★ 📚 전체 과목(GR_SUBJ)은 <b>남깁니다</b> — 화면 위 같은 과목 띠(csgHostOf)와 메뉴 「성장」 한 칸이
-     이 표로 열넷을 엽니다. 지우면 그 화면들이 길을 잃습니다 (6번). 맨 아래에 접어 둡니다.
+   ★ 📚 전체 과목(GR_SUBJ)은 <b>남깁니다</b> — 화면 위 같은 과목 띠(csgHostOf)가 이 표로 열넷을 엽니다.
+     지우면 그 화면들이 길을 잃습니다 (6번). 판 X939 부터는 🎓 신입 4주 교과서 맨 아래에 접어 둡니다(grAllPane).
+   ★ 판 X939 — 🌱 성장 과정 화면(renderGrow)은 걷었습니다. 메뉴 대표 칸은 🎓 신입 4주 교과서 하나입니다.
    ★ 홈 「📚 공부」 시트의 오늘의 공부도 grNow() <b>하나</b>를 부릅니다 — 같은 물음에 두 답을 두지 않습니다.
    ★ 체크(전체 과목)는 이 브라우저에만 — 서버를 부르지 않습니다 (7번).
    ══════════════════════════════════════════════════════════════════ */
@@ -54,6 +55,7 @@ var GR_SUBJ=[
    ['apexmap','자비스에게 묻기 · 앱 전체 지도']]},
  {e:'💬',t:'화법 · 세일즈',s:'첫 연락부터 소개까지 — 할 말',it:[
    ['talkbook','첫 연락부터 소개까지 — 단계마다 대본 · 니즈환기 · 질문 · 거절 · 카톡 · 연습'],
+   ['db_guide','TA 약속 직후부터 소개까지 — 언제 무엇을 할지 · 복사하는 문구 · A4 가이드북'],
    ['ta_say','화제별 전화 대본 — 여는 말부터 못 정하실 때까지'],
    ['ta_script','통화 5단계 · 롤플레잉 카드 · 평가표'],
    ['ta_train','신입 TA — 무사고 할인 · 보장분석 DB 6단계'],
@@ -62,8 +64,7 @@ var GR_SUBJ=[
    ['mikki_talk','작은 담보로 대화를 여는 책 — 니즈환기 4단계'],
    ['fp_talk','재무설계 실전화법서 서른 장 — SPIN · 비유 · 거절 20 · 60분 대본'],
    ['saybook','상황별로 보낼 문자 · 카톡'],
-   ['jiin_grow','지인 명단으로 걷는 8주'],
-   ['sinip','신입 4주 — 육성관리표 44과제 채점 · 주마다 공부할 자료']]},
+   ['jiin_grow','지인 명단으로 걷는 8주']]},   /* 🎓 신입 4주는 이 목록의 주인(대표 칸)이라 여기 안 적습니다 — 판 X939 */
  {e:'📕',t:'보험 지식',s:'담보 · 약관 · 질병 — 교재 한 권과 찾아보기',acad:['L0','L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','BM7','BM8','BM9'],it:[
    ['bohum','교재 첫 화면 — 성장 경로 · 현장 과제 · 통독'],
    ['dz_guide','질병마다 원인 · 치료 · 그때 열리는 담보 · 화법'],
@@ -119,7 +120,7 @@ function grAllHtml(){
       }).join('')+'</div>':'')+'</div>');
   }
   h+='<div class="t-card"><div class="gr-hd">📚 공부할 수 있는 것 전부<span class="gr-pill">'+dn+' / '+tot+'</span></div>'+
-     '<div class="gr-goal">과목을 누르면 펼쳐져요. 순서대로 걷는 길은 위 <b>① 신입 4주 → ② 변액 과정</b>이고, 여기는 <b>그때그때 찾아 쓰는 것</b>입니다.</div>'+
+     '<div class="gr-goal">과목을 누르면 펼쳐져요. 순서대로 걷는 길은 위 <b>신입 4주 교과서 → 변액 과정</b>이고, 여기는 <b>그때그때 찾아 쓰는 것</b>입니다.</div>'+
      '<div class="gr-allbar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div></div>';
   return h+blocks.join('')+
     '<div class="gr-foot">체크는 이 기기에만 남습니다. 못 여는 화면(등급)은 서지 않습니다. 이번 달 상품은 매달 바뀌니 「끝」 이 아니라 달마다 다시 봅니다.</div>';
@@ -221,31 +222,12 @@ function grCss(){
     '.gr-foot{font-size:var(--t6);color:var(--t-sub);line-height:1.6;margin:12px 0 0;padding:0 16px;word-break:keep-all}';
   document.head.appendChild(st);
 }
-function renderGrow(){
-  grCss();
-  return '<div class="tab-pane on"><div class="page-hd">'+
-    '<div class="page-tag">성장</div>'+
-    '<div class="page-title">🌱 성장 과정</div>'+
-    '<div class="page-desc">신입 4주 교과서 → 변액 과정 — 한 길로 걸어 전문가까지.</div></div>'+
-    '<div id="grHost">'+grInnerHtml()+'</div></div>';
-}
+/* 판 X939 — 🌱 성장 과정 화면은 걷었습니다(사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」).
+   메뉴 대표 칸은 🎓 신입 4주 교과서(index.html renderSinipPage)이고, 📚 전체 과목만 그 맨 아래에 접혀 섭니다.
+   길(GR_PATH)과 grNow() 는 홈 「📚 공부」 시트가 그대로 부릅니다 — 같은 물음에 두 답을 두지 않습니다 (5번). */
+function grAllPane(){ grCss(); return '<div id="grHost">'+grInnerHtml()+'</div>'; }
 function grAfter(){}
 function grPaint(){ var el=document.getElementById('grHost'); if(el)el.innerHTML=grInnerHtml(); }
 function grInnerHtml(){
-  var N=grNow(),h='',i,P,st,pc;
-  h+='<div class="t-card gr-now"><div class="k">지금 할 것 하나'+(N.done?'':' — '+N.e+' '+osEsc(N.t))+'</div>'+
-     '<div class="n">'+osEsc(N.n)+'</div>'+(N.d?'<div class="d">'+osEsc(N.d)+'</div>':'')+
-     '<button type="button" class="gr-b" onclick="'+N.open+'">'+(N.done?'변액 과정 다시 보기':'열기 ›')+'</button></div>';
-  h+='<div class="t-card"><div class="gr-hd">내 성장 길<i>순서대로 — 앞 칸을 마치면 다음 칸. 경력자는 ② 부터 걸어도 됩니다.</i></div><div class="gr-path">';
-  for(i=0;i<GR_PATH.length;i++){
-    P=GR_PATH[i]; st=grStage(P); pc=(st.of?Math.round(st.n/st.of*100):0);
-    h+='<button type="button" class="gr-pst'+(st.ok?' ok':'')+(i===N.i?' here':'')+'" data-gr="'+P.k+'" onclick="'+P.open+'">'+
-       '<span class="no">'+(st.ok?'✓':(i+1))+'</span><span class="tx"><b>'+P.e+' '+osEsc(P.t)+'</b><span>'+osEsc(P.s)+'</span>'+
-       (st.n===null?'':'<span class="bar"><i style="width:'+pc+'%"></i></span>')+
-       '<em>'+osEsc(st.txt)+'</em></span><span class="ar">›</span></button>';
-  }
-  h+='</div></div>';
-  h+='<details class="t-card gr-all"'+(GR.allOpen?' open':'')+' ontoggle="GR.allOpen=this.open"><summary>📚 전체 과목<i>그때그때 찾아 쓰는 것 — 앱 · 화법 · 지식 · 재무 · 리더</i><b>▼</b></summary>'+grAllHtml()+'</details>';
-  h+='<div class="gr-foot">진도는 그 화면이 셉니다 — 교과서의 판정, 변액 과정의 합격을 여기서는 읽기만 합니다. 이 기기에서 연 적이 없으면 「아직 시작 전」 입니다.</div>';
-  return h;
+  return '<details class="t-card gr-all"'+(GR.allOpen?' open':'')+' ontoggle="GR.allOpen=this.open"><summary>📚 전체 과목<i>그때그때 찾아 쓰는 것 — 앱 · 화법 · 지식 · 재무 · 리더</i><b>▼</b></summary>'+grAllHtml()+'</details>';
 }

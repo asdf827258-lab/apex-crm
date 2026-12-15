@@ -11363,7 +11363,7 @@ function ppLoose(lines){
 function ppOpts(sel){
   return '<option value="">— 넣지 않음 —</option>'+STD.map(function(g){return '<optgroup label="'+esc(g.mid)+'">'+
     g.rows.map(function(r){return '<option value="'+r.k+'"'+(r.k===sel?' selected':'')+'>'+esc(SNAME[r.k])+' ('+UNIT_FULL[r.u]+')</option>';}).join('')+'</optgroup>';}).join('');}
-function ppPreview(){
+function ppPreview(){   /* 판 X904 — 월 보험료는 원으로 받고 되읽습니다(만원 칸이면 제안서대로 61200 을 치면 월 6억) */
   var X=window.__PP;if(!X)return '';var P=X.P;
   function inp(f,ph,w){return '<input value="'+esc(P[f]||'')+'" placeholder="'+ph+'" style="width:'+(w||140)+'px" oninput="__PP.P.'+f+'=this.value">';}
   function row(r,i,arr){return '<tr class="'+(r.on?'':'off')+(r.dup?' dupr':'')+'"><td><input type="checkbox"'+(r.on?' checked':'')+' onchange="ppTog(\''+arr+'\','+i+',this.checked)"'+(arr==='ext'?' title="참고 담보로 남기기"':'')+'></td>'+
@@ -11385,7 +11385,7 @@ function ppPreview(){
     (P.ocr?'<div class="note w ppw">🔎 <b>사진(또는 스캔)에서 글자를 짐작해 읽었습니다.</b> 숫자 · 담보 이름이 틀릴 수 있어 <b>하나도 체크하지 않았습니다</b> — 원문과 맞춰 본 줄만 체크해 넣으세요.</div>':'')+
     (nUsd||P.usd?'<div class="note w ppw">💵 <b>달러 상품</b>입니다 — 달러 금액은 칸에 안 넣었습니다. 원화로 바꾼 금액을 직접 적어 주세요.</div>':'')+
     '<div class="ppf"><label>회사 '+inp('co','예) 삼성화재')+'</label><label>상품 '+inp('nm','상품명',260)+'</label>'+
-     '<label>월 보험료 '+inp('premMan','만원',80)+' 만원</label><label>납입 '+inp('years','년',50)+' 년</label><label>만기 '+inp('term','예) 100세만기',100)+'</label></div>'+
+     '<span class="ppwn">'+wonBox('월 보험료 ',P.premMan,'we_pp_prem',"__PP.P.premMan=manOfWon(this.value);wonEchoPut('we_pp_prem',this.value)",'예) 61,200')+'</span><label>납입 '+inp('years','년',50)+' 년</label><label>만기 '+inp('term','예) 100세만기',100)+'</label></div>'+
     /* 같은 담보 · 조건만 다른 줄은 <b>접어 둔다</b> — 다 펴면 표가 세 배로 길어져 고칠 곳이 안 보인다 (판 X346) */
     '<table class="ppt'+(nDup?' hidedup':'')+'" data-a="rows"><thead><tr><th></th><th>제안서 원문 줄</th><th>우리가 알아본 담보 · 담보사전 풀이</th><th>가입금액</th></tr></thead><tbody>'+
      P.rows.map(function(r,i){return row(r,i,'rows');}).join('')+'</tbody></table>'+

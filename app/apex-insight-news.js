@@ -282,11 +282,11 @@
        life    생명보험협회 — 사망 1건당 평균 사망보험금 1,311만 원 vs 가구 연간 지출 4,854만 원(2022년 기준)
        driver  특정범죄가중처벌법 제5조의13 — 어린이보호구역 어린이 상해: 1~15년 징역 또는 벌금 500만~3,000만 원 */
   var NEWS = {
-    cancer: { h: '한 해 새로 암 진단받는 사람 약 28만 8천 명', s: '비싼 비급여 신약 때문에 「암보다 치료비가 더 두렵다」는 환자들이 늘고 있어요.', src: '국가암등록통계(2023년 기준, 2026.1 발표) · 머니투데이 2025.5.30' },
-    care: { h: '간병인 쓰는 집, 한 달 간병비 평균 370만 원', s: '부모님 입원 한 번에 가족 월급이 통째로 나갈 수 있어요.', src: '한국보건사회연구원 자료 · 2025.9 보도' },
-    brainheart: { h: '심근경색 10년 새 49% 늘고, 재발은 119% 급증', s: '한 번 쓰러졌던 분이 다시 쓰러지는 경우가 크게 늘었어요.', src: '질병관리청 자료(2022년 기준) · 머니투데이 2025.9.25' },
-    annuity: { h: '국민연금 평균 월 68만 원, 필요한 생활비는 월 198만 원', s: '연금만으로는 필요한 생활비에 한참 모자라요.', src: '국민연금공단(2025.7) · 국민노후보장패널(한국경제 2025.12.31)' },
-    life: { h: '평균 사망보험금 1,311만 원, 가족 1년 생활비는 4,854만 원', s: '남은 가족의 1년 생활비에 한참 못 미쳐요.', src: '생명보험협회 자료(2022년 기준) 인용 보도' },
+    cancer: { h: '한 해 새로 암 진단받는 사람 약 28만 8천 명', s: '비싼 비급여 신약 때문에 「암보다 치료비가 더 두렵다」는 환자들이 늘고 있어요.', at: '2026-01', src: '국가암등록통계(2023년 기준, 2026.1 발표) · 머니투데이 2025.5.30' },
+    care: { h: '간병인 쓰는 집, 한 달 간병비 평균 370만 원', s: '부모님 입원 한 번에 가족 월급이 통째로 나갈 수 있어요.', at: '2025-09', src: '한국보건사회연구원 자료 · 2025.9 보도' },
+    brainheart: { h: '심근경색 10년 새 49% 늘고, 재발은 119% 급증', s: '한 번 쓰러졌던 분이 다시 쓰러지는 경우가 크게 늘었어요.', at: '2025-09', src: '질병관리청 자료(2022년 기준) · 머니투데이 2025.9.25' },
+    annuity: { h: '국민연금 평균 월 68만 원, 필요한 생활비는 월 198만 원', s: '연금만으로는 필요한 생활비에 한참 모자라요.', at: '2025-12', src: '국민연금공단(2025.7) · 국민노후보장패널(한국경제 2025.12.31)' },
+    life: { h: '평균 사망보험금 1,311만 원, 가족 1년 생활비는 4,854만 원', s: '남은 가족의 1년 생활비에 한참 못 미쳐요.', at: '2022', src: '생명보험협회 자료(2022년 기준) 인용 보도' },
     driver: { h: '스쿨존에서 아이가 다치면 벌금 최대 3,000만 원', s: '징역 1년 이상 15년 이하 또는 벌금 500만~3,000만 원 — 자동차보험만으로는 벌금·형사합의 같은 형사 비용이 해결되지 않아요.', src: '특정범죄가중처벌법 제5조의13(민식이법)' }
   };
   NEWS.dollar = NEWS.annuity; NEWS.health = NEWS.simple = NEWS.kids = NEWS.etc = NEWS.cancer;
@@ -321,7 +321,7 @@
     var tq = trustQ(p), nums = okNums(p), mp = maxPick(nums), hk = hookOf(p);
     return {
       chip: p.isNew ? (p.mlabel ? p.mlabel + ' · ' : '') + '새로 나온 보장' : '보장 소식', kind: hk.k,
-      hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2], news: NEWS[hk.k] || null,
+      hook1: hk.h[0], hook2: hk.h[1], hookSub: hk.h[2], news: p.mkNews || NEWS[hk.k] || null,
       title: p.title || '',
       big: mp, gains: gainRows(nums, mp),
       story: p.story && p.story.text ? { who: ('' + (p.story.who || '')).replace(/^(?:가상\s*사례\s*:|예를\s*들어\s*:?)\s*/, ''), text: shortL(p.story.text, 70) } : null,
@@ -688,6 +688,7 @@
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
+      npHtml(P) +   /* 📰 판 X927 — 오래됨 알림 + 새 뉴스 모아줘 */
       sentHtml() +
       replyHtml(P) +
       (P._pol ? '' : '<div class="acts"><button class="g" onclick="inwLongCaro()">🃏 카드뉴스로 만들기(여러 장)</button><button class="g" onclick="inwProdPick()">📦 다른 상품 고르기</button></div>') +
@@ -1043,7 +1044,7 @@
   function sentRecent() {
     if (!whoReady()) return [];
     var M = whoMine(), o = [], from = kPlus(-14), i, t;
-    for (i = 0; i < M.length; i++) { t = sentLast(M[i].id); if (t && t.at >= from) o.push({ c: M[i], t: t, nx: sentNext(M[i].id) }); }
+    for (i = 0; i < M.length; i++) { t = sentLast(M[i].id); if (t && (t.at >= from || flowOpen(M[i].id))) o.push({ c: M[i], t: t, nx: sentNext(M[i].id) }); }   /* 🤝 판 X906 — 약속·후속이 남은 분은 14일이 지나도 */
     o.sort(function (a, b) { return a.t.at < b.t.at ? 1 : (a.t.at > b.t.at ? -1 : 0); });
     return o;
   }
@@ -1051,6 +1052,7 @@
     var R = sentRecent(), h = '', i, r, nt;
     for (i = 0; i < R.length && i < 5; i++) {
       r = R[i]; nt = ('' + r.t.note).replace(SENT_TAG + ' — ', '');
+      var fx = flowRow(r); if (fx) { h += fx; continue; }   /* 🤝 판 X906 — 약속 · 결과 단계 */
       var ra = repliedAt(r.c.id, r.t);
       h += '<div class="sr"><b>' + E(whoNm(r.c)) + '</b>님 · ' + E(kDay(r.t.at)) + ' · ' + E(nt) +
         (ra ? ' → <b>💬 ' + E(kDay(ra)) + ' 답장 받음</b>' : (r.nx && r.nx.due ? (r.nx.due <= kToday() ? ' → <b>오늘 할 일에 떠 있어요</b>' : ' → <b>' + E(kDay(r.nx.due)) + '</b> 한 번 더') : '')) +
@@ -1333,6 +1335,8 @@
           '.nwc-jump{display:flex;gap:6px;flex-wrap:wrap}.nwc-jump button{flex:1 1 150px;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:var(--t-point-l,#EBF3FF);color:var(--t-point-d,#123A96);font-size:15px;font-weight:900;text-align:left;cursor:pointer}.nwc-jump small{display:block;font-size:12px;font-weight:700;color:var(--t-ink-2,#4E5968)}' +
           '#inwPolBtn .wc .wb{font-size:12px;font-weight:900;color:var(--t-point-d,#123A96);background:var(--t-point-l,#EBF3FF);border-radius:8px;padding:2px 8px}' +
           '.nwc-sm{font-size:13px;font-weight:600;color:var(--t-ink-2,#4E5968);margin-left:6px}.nwc-cp{font-size:14px;color:var(--t-ink,#191F28);background:var(--t-point-l,#EBF3FF);border-radius:10px;padding:8px 10px;margin:4px 0 8px}.nwc-cp b{color:var(--t-point-d,#123A96)}' +
+          '.nwc-mm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.nwc-mm:empty{display:none}.nwc-mm .ml{font-size:13px;font-weight:900;color:var(--t-point-d,#123A96)}' +
+          '.nwc-mm .mp{min-height:44px;padding:6px 12px;border:1px solid var(--t-line,#E5E8EB);border-radius:10px;background:var(--t-point-l,#EBF3FF);color:var(--t-point-d,#123A96);font-size:14px;font-weight:900;text-align:left;cursor:pointer}' +
           '.nwc-ml{display:flex;flex-direction:column;gap:8px}.nwc-mi{border:1px solid var(--t-line,#E5E8EB);border-radius:12px;padding:10px 12px;background:var(--t-card,#fff)}' +
           '.nwc-mi .t{font-size:15px;line-height:1.45;color:var(--t-ink,#191F28)}.nwc-mi .tg{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--t-point,#1A56DB);border-radius:8px;padding:1px 8px;margin-right:6px}' +
           '.nwc-mi .w{font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:4px}.nwc-mi .f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--t-ink-2,#4E5968)}.nwc-mi .f span{flex:1;min-width:120px}' +
@@ -1404,15 +1408,17 @@
   };
   /* 최근 30일 — 갈래(주제)별 보낸 수 · 답장 수 (내 고객 접촉 기록에서 셈) */
   function sentStats() {
-    var o = { sent: 0, rep: 0, by: {}, best: '' }, M, from = kPlus(-30), i, j, L, x, nt, tp, b, bk;
+    var o = { sent: 0, rep: 0, appt: 0, deal: 0, by: {}, best: '' }, M, from = kPlus(-30), i, j, L, x, nt, tp, b, bk, seen = {}, by = function (t) { return (o.by[t] = o.by[t] || { s: 0, r: 0, a: 0, c: 0 }); };
     if (!whoReady()) return o;
     M = whoMine();
     for (i = 0; i < M.length; i++) {
       L = touchesOf(M[i].id);
       for (j = 0; j < L.length; j++) {
         x = L[j]; if (!x || (x.at || '') < from) continue; nt = '' + (x.note || ''); tp = topicOf(nt); if (!tp) continue;
-        if (nt.indexOf(SENT_TAG) === 0) { o.sent++; (o.by[tp] = o.by[tp] || { s: 0, r: 0 }).s++; }
-        else if (nt.indexOf(RE_TAG + ' — ') === 0) { o.rep++; (o.by[tp] = o.by[tp] || { s: 0, r: 0 }).r++; }
+        if (nt.indexOf(SENT_TAG) === 0) { o.sent++; by(tp).s++; }
+        else if (nt.indexOf(RE_TAG + ' — ') === 0) { o.rep++; by(tp).r++; }
+        else if (nt.indexOf('📅 약속 — ') === 0 && !seen['a' + M[i].id + tp]) { seen['a' + M[i].id + tp] = 1; o.appt++; by(tp).a++; }   /* 📈 판 X906 — 약속·계약은 같은 분·같은 갈래 한 번 */
+        else if (nt.indexOf(RS_TAG) === 0 && nt.indexOf('✅') > 0 && !seen['c' + M[i].id + tp]) { seen['c' + M[i].id + tp] = 1; o.deal++; by(tp).c++; }
       }
     }
     for (bk in o.by) if (o.by.hasOwnProperty(bk)) { b = o.by[bk]; if (b.r > 0 && (!o.best || b.r > o.by[o.best].r || (b.r === o.by[o.best].r && b.s < o.by[o.best].s))) o.best = bk; }
@@ -1423,8 +1429,10 @@
     if (!whoReady()) return '<div id="nwcMe"></div>';
     var S = sentStats(), ks = Object.keys(S.by).sort(function (a, b) { return (S.by[b].r - S.by[a].r) || (S.by[b].s - S.by[a].s); }).slice(0, 4);
     if (!S.sent && !S.rep) return '<div id="nwcMe"></div>';   /* 보낸 게 없으면 칸을 안 세움 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦) */
-    return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장 <small>최근 30일 · 보낸 <b>' + S.sent + '</b>번 · 답장 <b>' + S.rep + '</b>번</small></div>' +
-      (ks.length ? '<div class="mc">' + ks.map(function (k) { return '<span' + (k === S.best ? ' class="on"' : '') + '>' + (k === S.best ? '💬 ' : '') + E(k) + ' ' + S.by[k].s + '번 중 답장 ' + S.by[k].r + '</span>'; }).join('') + '</div>' : '') +
+    var hint = funnelHint(S);
+    return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장 <small>최근 30일 · 보낸 <b>' + S.sent + '</b>번 · 답장 <b>' + S.rep + '</b>번 · 약속 <b>' + S.appt + '</b>번 · 계약 <b>' + S.deal + '</b>번</small></div>' +
+      (ks.length ? '<div class="mc">' + ks.map(function (k) { var b = S.by[k]; return '<span' + (k === S.best ? ' class="on"' : '') + '>' + (k === S.best ? '💬 ' : '') + E(k) + ' ' + b.s + '번 중 답장 ' + b.r + (b.a || b.c ? ' · 약속 ' + b.a + ' · 계약 ' + b.c : '') + '</span>'; }).join('') + '</div>' : '') +
+      (hint ? '<div class="mt">📈 ' + E(hint) + '</div>' : '') +
       sentRows() + '</div>';
   }
   function meRepaint() { var el = document.getElementById('nwcMe'); if (el) el.outerHTML = meHtml(); }
@@ -1480,9 +1488,11 @@
           '<div class="f"><span>' + E(polStrip(x.source || '')) + (x.date ? ' · ' + E(polStrip(('' + x.date).slice(0, 16))) : '') + '</span>' +
           '<button type="button" onclick="inwMikkiOne(' + i + ')">📜 한 장</button>' +
           (u ? '<a href="' + E(u) + '" target="_blank" rel="noopener">원문 ↗</a>' : '') +
-          (x.from === 'team' ? '' : '<button type="button" class="pin" onclick="inwMkPin(' + i + ')">📌 팀에 올리기</button>') + '</div></div>';
+          (x.from === 'team' ? '' : '<button type="button" class="pin" onclick="inwMkPin(' + i + ')">📌 팀에 올리기</button>') + '</div>' +
+          '<div class="nwc-mm" id="nwcMm' + i + '">' + (window.INW_PRODUCTS ? mkMatchHtml(x, i, window.INW_PRODUCTS) : '') + '</div></div>';   /* 🧩 판 X906 */
       }).join('') + '</div><div class="nwc-mt">📌 팀이 올린 것 → 🎣 미끼 레이더가 받은 것 → 🌐 오늘 들어온 보험 뉴스 차례 · ⚠ 부정 이슈는 뺐어요 · 「📌 팀에 올리기」 는 누구나 — 팀원 모두에게 떠요</div>'
         : '<div class="nwc-mt">아직 모은 소식이 없어요 — 「🔄 새로 모으기」 를 누르면 오늘 보험 뉴스를 받아 와요.</div>') +
+      staleMk() +
       '<div class="nwc-h3">🆕 이달 신상품</div><div id="nwcMkNew">' + (window.INW_PRODUCTS ? mkNewRows(window.INW_PRODUCTS) : '<div class="nwc-mt">상품 목록을 부르는 중…</div>') + '</div>' +
       '<div class="nwc-h3">🧭 다른 일은 여기서</div><div class="nwc-jump">' +
         '<button type="button" onclick="go(\'insight\')">🧭 상품전략기 <small>신상품 분석 · 약관 · 베스트 · 고객 제시 발췌</small></button>' +
@@ -1629,7 +1639,9 @@
     if (d < kToday()) { toastS('지난 날짜는 적을 수 없어요.'); return; }
     if (PREP.busy || !id || !whoReady() || !mineC(id)) return;
     PREP.busy = id;
-    cmSave(id, apptPatch(id, tp, d), function () {
+    var ap = apptPatch(id, tp, d), T = (cmOf(id).touch || []).slice();
+    T.unshift({ at: kToday(), how: '카톡', note: ('📅 약속 — 「' + tp + '」 ' + kDay(d)).slice(0, 140) }); ap.touch = T;   /* 📈 판 X906 — 깔때기 「약속」 칸이 셈 */
+    cmSave(id, ap, function () {
       PREP.busy = ''; sheetClose('inwPrep'); sentRepaint(); meRepaint();
       try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
       toastS('🤝 ' + kDay(d) + ' 상담 약속을 적었어요 — 그날 오늘 할 일에 떠요', 5000);
@@ -1706,9 +1718,249 @@
       return '<button type="button" class="nwc-np" onclick="inwMkProd(\'' + E(p.id) + '\')"><span>' + E(p.ic || '📦') + ' ' + E(p.title) + '</span><em>' + E(p.cat) + ' · ' + E((mp.pre || '') + ' ' + (mp.big || '')) + '</em></button>'; }).join('')
       : '<div class="nwc-mt">이번 달 새 상품이 아직 없어요.</div>';
   }
-  function mkNewFill() { var el = document.getElementById('nwcMkNew'); if (!el) return; prodLoad(function (D) { var e2 = document.getElementById('nwcMkNew'); if (e2) e2.innerHTML = mkNewRows(D); }); }
+  function mkNewFill() { var el = document.getElementById('nwcMkNew'); if (!el) return; prodLoad(function (D) { var e2 = document.getElementById('nwcMkNew'); if (e2) e2.innerHTML = mkNewRows(D); mkMatchFill(D); }); }
   function mkRepaint() { var el = document.getElementById('nwcMikki'); if (el) { el.outerHTML = mikkiHtml(); mkNewFill(); } }
 
+  /* ══ 🤝 상담 결과 한 줄 · 📈 내 한 장 깔때기 · 🧩 소식 → 맞는 상품 한 장 · 📰 뉴스 오래됨 알림 (판 X906) ══
+     사장님 말씀 2026-12-14 「순서대로 다 해줘」 (① 결과 한 줄 → ② 깔때기 → ③ 소식→상품 → ④ 오래됨)
+     ① 「🤝 상담 약속」 날이 되면 📌 줄에 「🤝 상담 어땠어요?」 — ✅ 계약했어요 · ⏸ 생각해 볼게요 · ✋ 이번엔 안 해요.
+        접촉 기록 한 줄(만남) + 약속 줄을 다음 할 일로 바꿈(cmSave 한 번): ✅ 7일 뒤 「🎁 소개 여쭙기」 · ⏸ 7일 뒤 「다시 여쭙기」 · ✋ 90일 뒤 「☕ 안부 한 번」.
+        🏆 600클럽 — 상담 결과를 적으면 초회상담(cho), 계약이면 계약체결(con)도 저절로(같은 분 하루 한 번은 c6Act 가 막음).
+        소개는 실제로 여쭤보고 「🎁 여쭤봤어요」 를 눌렀을 때만(ref · 접촉 기록 한 줄 + 🎁 할 일 끝냄).
+     ② 📌 내가 보낸 한 장 — 보냄 · 답장 · 약속 · 계약 네 칸 · 갈래마다 가장 많이 끊기는 칸 한 줄(앞 칸이 3번 넘을 때만 · 내 기록만).
+     ③ 🎣 모은 소식 줄마다 제목으로 갈래를 짐작해 「🧩 맞는 상품」 둘 — 누르면 그 기사가 📰 실제 뉴스 자리에 들어간 상품 한 장(기사 제목 그대로).
+     ④ 한 장에 쓰는 실제 뉴스 표(NEWS)에 자료 시점(at) — 1년이 넘으면 한 장 창(만드는 사람만 봄)과 🎣 칸에 「새 기사로 바꿔 보세요」.
+     ★ 새 표·새 저장 길 없음(CRM cmSave) · 새 숫자 없음(깔때기는 내 접촉 기록을 세기만 · 기사 제목은 그대로). */
+  var RS_TAG = '🤝 상담 — ';
+  var RES = {
+    ok: ['✅', '계약했어요', 7, '🎁 「{tp}」 계약 — 소개 여쭙기 (🎁 대본)', '7일 뒤 🎁 소개 여쭙기'],
+    wait: ['⏸', '생각해 볼게요', 7, '⏸ 「{tp}」 생각해 볼게요 — 다시 여쭙기', '7일 뒤 다시 여쭙기'],
+    no: ['✋', '이번엔 안 해요', 90, '☕ 「{tp}」 안부 한 번 — 이번엔 안 하신 분', '90일 뒤 안부 한 번만']
+  };
+  var FOL = {
+    ok: [['① 고마움', '오늘 믿고 맡겨 주셔서 정말 고마워요 😊 앞으로 보험금 받을 일 생기시면 제일 먼저 연락 주세요.'],
+      ['② 이유', '고객님처럼 「몰랐는데 빈 곳이 있었네」 하시는 분이 생각보다 많아요.'],
+      ['③ 떠올리기', '혹시 주변에 요즘 보험 때문에 고민하시는 분, 한 분 떠오르시나요?'],
+      ['④ 부담 덜기', '가입 권유는 안 할게요. 지금 보험이 괜찮은지 같이 한 번 봐 드리기만 해요.'],
+      ['⑤ 다음', '편하실 때 그분께 제 연락처만 전해 주셔도 돼요. 제가 먼저 연락드려도 괜찮을까요?']],
+    wait: [['다시 여쭙기', '지난번 이야기 나눈 「{tp}」, 생각해 보셨어요? 😊 궁금한 게 남았으면 편하게 물어보세요. 한 번 더 같이 볼까요?'],
+      ['부담 덜기', '지금 정하지 않으셔도 괜찮아요. 다만 빈 곳은 아프고 나서야 보이니까, 마음 정해지시면 언제든 말씀 주세요.']],
+    no: [['안부 한 번', '잘 지내셨어요? 😊 지난번엔 시간 내 주셔서 고마웠어요. 그사이 보험 때문에 궁금한 거 생기셨으면 편하게 물어보세요.']]
+  };
+  var FL = { id: '', tp: '', k: '', busy: '', rp: [] };
+  function flowCss() {
+    sheetCss();
+    if (document.getElementById('inwFlowCss')) return;
+    var st = document.createElement('style'); st.id = 'inwFlowCss';
+    st.textContent = '.inw-sh .wide small,.inw-sh .rs small{display:block;font-size:13px;font-weight:600;margin-top:2px}.inw-sh .rs{display:flex;flex-direction:column;gap:8px;margin-top:6px}.inw-sh .rs button{min-height:56px;text-align:left}' +
+      '#inwLong .old{margin:10px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px;font-size:14px;color:#8A4B00;line-height:1.5}#inwLong .old button{margin-top:8px;width:100%}' +
+      '#inwLong .np{margin:10px 0 0;border:1px solid #E5E8EB;border-radius:14px;background:#F7F9FA;padding:10px 12px;font-size:14px;color:#333D4B;line-height:1.5}#inwLong .np.old{border:1.5px solid #FFD8A8;background:#FFF9F0;color:#8A4B00}' +
+      '#inwLong .np>button{margin-top:8px;width:100%}#inwLong .np .ne{margin-top:6px;color:#4E5968}#inwLong .np .ni{background:#fff;border:1px solid #EEF0F3;border-radius:10px;padding:8px 10px;margin-top:6px;color:#191F28}' +
+      '#inwLong .np .ni small{display:block;color:#4E5968;font-size:13px}#inwLong .np .ni button{margin-top:6px;width:100%;background:#1A56DB;color:#fff}';
+    document.head.appendChild(st);
+  }
+  function nxFind(id, pre) {
+    var L = [], i;
+    try { L = cmNextAll(id) || []; } catch (e) { L = []; }
+    for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].what).indexOf(pre) === 0) return L[i];
+    return null;
+  }
+  function apptNext(id) { return nxFind(id, '🤝 「'); }
+  function resLast(id, tp, from) {
+    var L = touchesOf(id), i, x, k;
+    for (i = 0; i < L.length; i++) {
+      x = L[i]; if (!x || (x.at || '') < (from || '')) continue;
+      if (('' + (x.note || '')).indexOf(RS_TAG + '「' + tp + '」') !== 0) continue;
+      for (k in RES) if (RES.hasOwnProperty(k) && ('' + x.note).indexOf(RES[k][0]) > 0) return { k: k, at: x.at || '' };
+    }
+    return null;
+  }
+  function flowOpen(id) { return !!(apptNext(id) || nxFind(id, '🎁 「') || nxFind(id, '⏸ 「')); }
+  function resNote(tp, k) { return (RS_TAG + '「' + tp + '」 ' + RES[k][0] + ' ' + RES[k][1]).slice(0, 140); }
+  function resPatch(id, tp, k) {
+    var m = cmOf(id), T = (m.touch || []).slice(), at = kToday(), L = (cmNextAll(id) || []).slice(), hit = -1, i, kk, nx, p, key = '🤝 「' + tp + '」';
+    T.unshift({ at: at, how: '만남', note: resNote(tp, k) });
+    for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].what).indexOf(key) === 0) hit = i;
+    kk = hit >= 0 && L[hit].k && L[hit].k !== 'old' ? L[hit].k : (typeof cmNextKey === 'function' ? cmNextKey() : 'nx' + Date.now());
+    nx = { k: kk, what: RES[k][3].replace('{tp}', tp).slice(0, 120), due: kPlus(RES[k][2]), at: at };
+    if (hit >= 0) L[hit] = nx; else L.push(nx);
+    p = cmNextPatch(id, L); p.touch = T;
+    return p;
+  }
+  /* 📌 줄 — 약속·결과 단계면 이 줄이 대신 섬(sentRows 가 부름) */
+  function flowRow(r) {
+    var id = r.c.id, tp = topicOf(r.t.note), ap = apptNext(id), rs = resLast(id, tp, r.t.at), nt = ('' + r.t.note).replace(SENT_TAG + ' — ', ''), b = '', st = '';
+    if (rs) {
+      st = ' → <b>' + RES[rs.k][0] + ' ' + E(kDay(rs.at)) + ' ' + E(RES[rs.k][1]) + '</b>';
+      if (rs.k === 'ok' && nxFind(id, '🎁 「' + tp + '」')) b = '<button type="button" class="rb g" onclick="inwFolOpen(\'' + E(id) + '\')">🎁 소개 여쭙기 대본</button>';
+      else if (rs.k === 'wait' && nxFind(id, '⏸ 「' + tp + '」')) b = '<button type="button" class="rb g" onclick="inwFolOpen(\'' + E(id) + '\')">⏸ 다시 여쭙기 대본</button>';
+    } else if (ap && topicOf(ap.what) === tp) {
+      st = ' → <b>🤝 ' + E(kDay(ap.due)) + ' 상담 약속</b>';
+      b = ap.due <= kToday() ? '<button type="button" class="rb" onclick="inwResOpen(\'' + E(id) + '\')">🤝 상담 어땠어요?</button>' :
+        '<button type="button" class="rb g" onclick="inwPrepOpen(\'' + E(id) + '\')">🗂 상담 준비 한 장</button>';
+    } else return '';
+    return '<div class="sr"><b>' + E(whoNm(r.c)) + '</b>님 · ' + E(kDay(r.t.at)) + ' · ' + E(nt) + st + b + '</div>';
+  }
+  function resHtml(c, tp, ap) {
+    var k, h = '';
+    for (k in RES) if (RES.hasOwnProperty(k)) h += '<button type="button" class="' + (k === 'ok' ? 'p' : '') + '" onclick="inwResGo(\'' + k + '\')"' + (FL.busy ? ' disabled' : '') + '>' + RES[k][0] + ' ' + E(RES[k][1]) + '<small>' + E(RES[k][4]) + '</small></button>';
+    return '<div class="hd"><b>🤝 ' + E(whoNm(c)) + '님 상담 어땠어요? — 「' + E(tp) + '」</b><button onclick="inwResClose()">닫기</button></div>' +
+      '<div class="sub">' + E(kDay(ap && ap.due || '')) + ' 상담 — 하나만 눌러 주세요. 접촉 기록에 남고, 다음 할 일이 저절로 잡혀요.</div>' +
+      '<div class="rs">' + h + '</div>' +
+      '<div class="em" style="margin-top:8px">🏆 600클럽 — 초회상담이 저절로 들어가요(계약이면 계약체결도).</div>';
+  }
+  window.inwResOpen = function (id) {
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    var c = mineC(id), ap = apptNext(id), tp = ap ? topicOf(ap.what) : '';
+    if (!c || !tp) { toastS('이분 상담 약속을 못 찾았어요.'); return; }
+    FL.id = id; FL.tp = tp; flowCss(); sheet('inwRes', resHtml(c, tp, ap));
+  };
+  window.inwResClose = function () { sheetClose('inwRes'); };
+  window.inwResGo = function (k) {
+    var id = FL.id, tp = FL.tp, c = mineC(id);
+    if (!RES[k] || FL.busy || !id || !tp || !whoReady() || !c || !apptNext(id)) return;
+    FL.busy = id;
+    cmSave(id, resPatch(id, tp, k), function () {
+      FL.busy = ''; sheetClose('inwRes'); sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      var c6 = false;
+      try { if (typeof window.c6Act === 'function') { c6 = window.c6Act('cho', 1, 'inwcho:' + id); if (k === 'ok') window.c6Act('con', 1, 'inwcon:' + id); } } catch (e3) { c6 = false; }
+      toastS(RES[k][0] + ' ' + whoNm(c) + '님 상담 결과를 적었어요 — ' + RES[k][4] + ' 할 일이 잡혔어요' + (c6 === true ? ' · 🏆 600클럽' : ''), 5000);
+      FL.k = k; folShow(c, tp, k);
+    }, function () { FL.busy = ''; });
+  };
+  function folHtml(c, tp, k) {
+    FL.rp = [];
+    var rows = (FOL[k] || []).map(function (s) {
+      var t = s[1].replace('{tp}', tp); FL.rp.push(t);
+      return '<div class="rr"><div class="rl">' + E(s[0]) + '</div><div class="rt">' + E(t) + '</div><button onclick="inwFolCopy(' + (FL.rp.length - 1) + ')">📋 복사</button></div>';
+    }).join('');
+    var T = { ok: '🎁 소개 여쭙기 — 다섯 마디', wait: '⏸ 다시 여쭙기', no: '☕ 안부 한 번' };
+    return '<div class="hd"><b>' + E(T[k]) + ' — ' + E(whoNm(c)) + '님</b><button onclick="inwFolClose()">닫기</button></div>' +
+      '<div class="sub">' + (k === 'ok' ? '계약 축하드려요 🎉 증권 전해 드릴 때 이렇게 여쭤 보세요. 한 번에 다 말하지 말고 한 마디씩, 물음으로 끝내요.' :
+        k === 'wait' ? E(kDay(kPlus(7))) + '에 오늘 할 일로 떠요. 그때 이렇게 여쭤 보세요.' : '90일 뒤 오늘 할 일에 「안부 한 번」 이 떠요. 그때까지는 연락을 쉬어요.') + '</div>' +
+      '<div class="sc">' + rows + '</div>' +
+      (k === 'ok' ? '<button class="wide p" onclick="inwRefGo()"' + (FL.busy ? ' disabled' : '') + '>🎁 소개 여쭤봤어요 <small>접촉 기록에 남기고 할 일을 끝내요 · 🏆 600클럽 소개 여쭙기</small></button>' : '');
+  }
+  function folShow(c, tp, k) { if (!FOL[k]) return; flowCss(); sheet('inwFol', folHtml(c, tp, k)); }
+  window.inwFolOpen = function (id) {
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    var c = mineC(id), t = sentLast(id), tp = t ? topicOf(t.note) : '', rs = tp ? resLast(id, tp, t.at) : null;
+    if (!c || !rs) { toastS('이분 상담 결과를 못 찾았어요.'); return; }
+    FL.id = id; FL.tp = tp; FL.k = rs.k; folShow(c, tp, rs.k);
+  };
+  window.inwFolClose = function () { sheetClose('inwFol'); };
+  window.inwFolCopy = function (k) { var t = FL.rp[k]; if (t) copyT(t); };
+  function refPatch(id, tp) {
+    var m = cmOf(id), T = (m.touch || []).slice(), L = (cmNextAll(id) || []).filter(function (x) { return !(x && ('' + x.what).indexOf('🎁 「' + tp + '」') === 0); }), p;
+    T.unshift({ at: kToday(), how: '만남', note: ('🎁 소개 여쭤봄 — 「' + tp + '」').slice(0, 140) });
+    p = cmNextPatch(id, L); p.touch = T;
+    return p;
+  }
+  window.inwRefGo = function () {
+    var id = FL.id, tp = FL.tp, c = mineC(id);
+    if (FL.busy || !id || !tp || !whoReady() || !c || !nxFind(id, '🎁 「' + tp + '」')) { if (c && !FL.busy) toastS('이미 적어 두셨어요.'); return; }
+    FL.busy = id;
+    cmSave(id, refPatch(id, tp), function () {
+      FL.busy = ''; sheetClose('inwFol'); sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      var c6 = false; try { c6 = typeof window.c6Act === 'function' ? window.c6Act('ref', 1, 'inwref:' + id) : false; } catch (e3) { c6 = false; }
+      toastS('🎁 ' + whoNm(c) + '님께 소개 여쭤본 걸 적었어요' + (c6 === true ? ' · 🏆 600클럽 소개 여쭙기' : ''), 4000);
+    }, function () { FL.busy = ''; });
+  };
+
+  /* ② 📈 깔때기 — 끊기는 칸 한 줄(앞 칸이 3번 넘을 때만 · 숫자를 지어내지 않음) */
+  function funnelHint(S) {
+    var ks = Object.keys(S.by), i, b, k;
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i]; b = S.by[k];
+      if (b.s >= 3 && !b.r) return '「' + k + '」 한 장은 아직 답장이 없어요 → 🔁 다른 각도 한 장이나 다른 갈래로 바꿔 보세요.';
+      if (b.r >= 3 && !b.a) return '「' + k + '」 답장은 오는데 약속까지 안 가요 → 🗂 상담 준비 한 장의 대본 ①② 를 써 보세요.';
+      if (b.a >= 3 && !b.c) return '「' + k + '」 약속은 잡히는데 계약까지 안 가요 → 상품전략기 「질문 × 상품 표」 로 준비해 보세요.';
+    }
+    return '';
+  }
+
+  /* ③ 🧩 소식 → 맞는 상품 — 기사 제목으로 갈래 짐작(짐작이 안 되면 안 붙임) */
+  var MK_CAT = [['간편·유병자', /간편|유병|고혈압|당뇨|병력/], ['암·치료비', /암|항암|표적|중입자|양성자/], ['간병·치매', /간병|요양|치매|돌봄/],
+    ['뇌·심장', /뇌졸중|뇌혈관|뇌출혈|심장|심근|협심|혈관/], ['운전자·상해', /운전|교통사고|스쿨존|자동차|음주/], ['연금·저축', /연금|노후|은퇴|세액공제/],
+    ['달러보험', /달러|환율|외화/], ['종신·정기', /종신|사망보험|정기보험|유족/], ['어린이·태아', /어린이|태아|자녀|출산|임신/], ['건강·수술', /수술|입원|실손|비급여|건강보험/]];
+  function mkCatOf(t) { t = '' + (t || ''); for (var i = 0; i < MK_CAT.length; i++) if (MK_CAT[i][1].test(t)) return MK_CAT[i][0]; return ''; }
+  function mkMatch(x, D) {
+    var cat = mkCatOf(x && x.title); if (!cat) return [];
+    var L = catProds(D, cat).filter(function (p) { return !!maxPick(p.numbers || []); });
+    return sortBy(L, mkKey(x.title)).slice(0, 2);
+  }
+  function mkMatchHtml(x, i, D) {
+    var L = mkMatch(x, D); if (!L.length) return '';
+    return '<span class="ml">🧩 맞는 상품 · ' + E(L[0].cat) + '</span>' + L.map(function (p) {
+      return '<button type="button" class="mp" onclick="inwMkMatch(' + i + ',\'' + E(p.id) + '\')">' + E(p.ic || '📦') + ' ' + E(p.title) + '</button>'; }).join('');
+  }
+  function mkMatchFill(D) { (MK.list || []).forEach(function (x, i) { var el = document.getElementById('nwcMm' + i); if (el) el.innerHTML = mkMatchHtml(x, i, D); }); }
+  function mkNewsOf(it) {
+    var src = [polStrip(it.source || ''), polStrip(('' + (it.date || '')).slice(0, 16))].filter(function (s) { return !!s; }).join(' · ');
+    return { h: polStrip(it.title).slice(0, 80), s: '이 소식, 내 보험과도 이어져 있을 수 있어요.', src: (src || '뉴스') + ' 보도' };
+  }
+  window.inwMkMatch = function (i, pid) {
+    var it = (MK.list || [])[i | 0]; if (!it) return;
+    prodLoad(function (D) {
+      var L = (D && D.list) || [], j, P;
+      for (j = 0; j < L.length; j++) if (L[j].id === pid) { P = toP(L[j]); P.mkNews = mkNewsOf(it); openP(P); return; }
+      toastS('그 상품을 찾지 못했어요.');
+    });
+  };
+
+  /* ④ 📰 뉴스 오래됨 — 자료 시점이 1년 넘은 표 */
+  var NEWS_LB = { cancer: '암', care: '간병', brainheart: '뇌·심장', annuity: '연금·달러', life: '종신', driver: '운전자' };
+  function newsOld(n) { return !!(n && n.at && n.at < kPlus(-365).slice(0, 7)); }
+  function atLabel(a) { var m = /^(\d{4})(?:-(\d\d))?$/.exec(a || ''); return m ? m[1] + '년' + (m[2] ? ' ' + (+m[2]) + '월' : '') : (a || ''); }
+  function staleList() { var o = [], k; for (k in NEWS_LB) if (NEWS_LB.hasOwnProperty(k) && newsOld(NEWS[k])) o.push({ k: k, lb: NEWS_LB[k], at: NEWS[k].at }); return o; }
+  function staleMk() {
+    var L = staleList(); if (!L.length) return '';
+    return '<div class="nwc-mt">⚠ 한 장 뉴스 표 중 1년 넘은 자료 — ' + L.map(function (x) { return E(x.lb) + '(' + E(atLabel(x.at)) + ')'; }).join(' · ') + ' · 그 갈래 한 장을 열면 「📰 새 뉴스 모아줘」 로 요즘 기사를 받아 넣을 수 있어요(위 소식의 「🧩 맞는 상품」 도 돼요).</div>';
+  }
+  window.inwStaleGo = function () { window.inwLongClose(); NWC.tab = 'mikki'; go('biz_news'); };
+
+  /* 📰 새 뉴스 모아줘 (판 X927) — 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」
+     한 장 창에서 그 갈래 뉴스를 받아 와(CRM 의 nlPullCat → /api/market · config/sources.json 「한장_」 칸 = 구글 뉴스 검색)
+     「이 기사로」 를 누르면 📰 실제 뉴스 자리에 들어감(기사 제목 그대로 · 출처·날짜 · 덧붙인 말에 숫자 없음). ↩ 원래 뉴스로 되돌리기.
+     ★ 이 파일은 서버를 안 부름(부르는 건 index.html 의 nlPullCat) · 고른 기사는 이 한 장에만(저장 안 함). */
+  var NP = { busy: false, list: null, err: '', k: '' };
+  var NEWS_FEED = { cancer: '한장_암', care: '한장_간병', brainheart: '한장_뇌심장', annuity: '한장_연금', life: '한장_종신', driver: '한장_운전자' };
+  NEWS_FEED.health = NEWS_FEED.simple = NEWS_FEED.kids = NEWS_FEED.etc = NEWS_FEED.cancer; NEWS_FEED.dollar = NEWS_FEED.annuity;
+  function npHtml(P) {
+    if (!P || P._pol) return '';
+    var n = NEWS[hookOf(P).k], old = !P.mkNews && newsOld(n), key = P.id || P.title, h;
+    if (NP.k !== key) { NP.list = null; NP.err = ''; NP.k = key; }
+    flowCss();
+    h = '<div class="np' + (old ? ' old' : '') + '"><div class="nt">' + (old ? '⚠ 이 한 장의 📰 실제 뉴스는 <b>' + E(atLabel(n.at)) + '</b> 자료예요 — 1년이 넘었어요.' :
+      P.mkNews ? '📰 실제 뉴스 — 고르신 기사가 들어가 있어요.' : '📰 실제 뉴스를 요즘 기사로 바꿀 수 있어요.') + '</div>' +
+      '<button class="g" onclick="inwNewsPull()"' + (NP.busy ? ' disabled' : '') + '>' + (NP.busy ? '뉴스 모으는 중…' : '📰 새 뉴스 모아줘') + '</button>';
+    if (NP.err) h += '<div class="ne">' + E(NP.err) + '</div>';
+    if (NP.list) h += NP.list.length ? NP.list.map(function (x, i) {
+      return '<div class="ni"><b>' + E(x.t) + '</b><small>' + E([x.s, x.d].filter(function (v) { return !!v; }).join(' · ')) + '</small><button onclick="inwNewsUse(' + i + ')">이 기사로</button></div>';
+    }).join('') : '<div class="ne">이 갈래 새 기사를 못 찾았어요 — 잠시 뒤 다시 눌러 주세요.</div>';
+    if (P.mkNews) h += '<button class="g" onclick="inwNewsBack()">↩ 원래 뉴스로</button>';
+    return h + '</div>';
+  }
+  function npRepaint() { var el = document.querySelector ? document.querySelector('#inwLong .np') : null; if (el) el.outerHTML = npHtml(LONG.P); }
+  window.inwNewsPull = function () {
+    var P = LONG.P; if (!P || NP.busy) return;
+    if (typeof nlPullCat !== 'function') { NP.err = '뉴스 모으기를 못 찾았어요 — 새로고침해 주세요.'; npRepaint(); return; }
+    NP.busy = true; NP.err = ''; NP.k = P.id || P.title; npRepaint();
+    nlPullCat(NEWS_FEED[hookOf(P).k] || '한장_암', function (L, err) {
+      NP.busy = false; NP.err = err || '';
+      NP.list = err ? null : (L || []).filter(function (x) { return x && x.t; }).slice(0, 6);
+      npRepaint();
+    });
+  };
+  window.inwNewsUse = function (i) {
+    var x = NP.list && NP.list[i | 0]; if (!x || !LONG.P) return;
+    LONG.P.mkNews = mkNewsOf({ title: x.t, source: x.s, date: x.d }); NP.list = null; longShow();
+    toastS('📰 그 기사로 바꿨어요 — 한 장을 다시 그렸어요', 3000);
+  };
+  window.inwNewsBack = function () { if (!LONG.P) return; delete LONG.P.mkNews; NP.list = null; longShow(); };
+
   /* 점검용 */
-  window._inw = { MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();

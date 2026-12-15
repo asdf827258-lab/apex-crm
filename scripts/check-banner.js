@@ -30,7 +30,7 @@
      [19] 처음 들어오면 말풍선이 「① 사진 고르기」 부터 뜨고 · 다음 › 으로 차례가 넘어가고 · 다 보면 다시 안 뜨고 ·
           「❓ 사용법」 으로 다시 뜬다 · 여러 명 탭을 처음 열면 그 탭 안내(① 엑셀 양식 받기)가 뜬다
      [20] ★★ 「지금 할 일」 이 차례를 따라간다 — 사진 → 주수 → 성함 → 만들기 → 저장, 금빛 테두리는 늘 한 칸
-   ── 📷 사진이 안 될 때 · 사업단·지점 · 짝 고르기 (판 X897 · 「사진을 넣으니까 안된다 png로 다시 확인 … 사업단 소속하고 지점소속까지 … 연동」)
+   ── 📷 사진이 안 될 때 · 사업단·지점 · 짝 고르기 (판 X897 · 도움말 새 양식 문구 X900 · 「사진을 넣으니까 안된다 png로 다시 확인 … 사업단 소속하고 지점소속까지 … 연동」)
      [21] ★★ 사업단 + 지점 두 칸이 「사업단 지점」 한 줄로 · 옛 양식(소속 한 칸)도 그대로 ·
           이름으로 짝이 안 된 줄은 「사진」 칸에서 골라 짝지으면 만들 수 있게 되고, 이미 만든 다른 분 판은 안 지워진다
      [22] ★★ 이미 상반신인 사진(배경 지운 PNG 등)은 몸을 또 안 붙인다 — 얼굴 위주 사진은 붙인다 ·
@@ -277,6 +277,9 @@ const DRAW = (skin) => {
   is(oldOrg, '옛 양식 「소속」 한 칸도 소속으로 읽는다');
   const before = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, made: bnb.items.filter(it => it.blob).length, opts: document.querySelectorAll('select.bnb-pick').length }));
   is(!before.ok && before.opts === 5, '짝 없는 줄(홍길사)도 「사진」 칸이 선다 — ' + JSON.stringify(before));
+  /* 판 X900 — 「지금 할 일」 이 짝 안 된 분을 먼저 짚는다(새 양식 도움말) · 이미 만든 판이 있으면 ZIP 이 먼저라 그때는 안 짚음 */
+  const nowPick = await pg.evaluate(() => { bnb.items.forEach(it => { it._b = it.blob; it.blob = null; }); bntPaintNext(); const t = document.getElementById('bntNow').textContent; bnb.items.forEach(it => { it.blob = it._b; delete it._b; }); bntPaintNext(); return t; });
+  is(/사진 짝이 안 된 분 1명/.test(nowPick), '「지금 할 일」 이 짝 안 된 분을 먼저 짚는다 — ' + nowPick);
   await pg.selectOption('select.bnb-pick[data-ri="3"]', { label: 'sample.png' });
   await pg.waitForTimeout(300);
   const after = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, how: bnb.items[3].match, made: bnb.items.filter(it => it.blob).length }));

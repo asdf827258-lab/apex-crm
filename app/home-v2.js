@@ -303,6 +303,10 @@
       '.hv2 .c6kk-r .tx b{display:block;font-size:15px}.hv2 .c6kk-r .tx span{display:block;font-size:13px;color:var(--sub2)}.hv2 .c6kk-r.done .tx b{color:var(--sub2)}',
       '#hv2Sheet #c6kkTx{display:block;width:100%;min-height:280px;height:auto;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;line-height:1.55;resize:vertical}',
       '.hv2 .btn.k,#hv2Sheet .btn.k{background:var(--ink);color:#fff}.hv2 .c6kk-all{margin-top:10px;font-size:15px;height:48px}',
+      /* 🤖 판 X898 — 알림톡 칸 · 모자란 것 · 켜기 스위치 · 줄마다 빼기/되돌리기 (색은 이 화면 토큰만) */
+      '.hv2 .c6al-miss{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}.hv2 .c6al-miss li{margin:3px 0}',
+      '.hv2 .c6al-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.hv2 .c6al-row>span{font-size:13px;color:var(--sub);flex:1}',
+      '.hv2 .c6al-sw.on{background:var(--blue-l);color:var(--blue)}.hv2 .c6kk-r.auto .tx span{color:var(--blue)}.hv2 .c6al-back{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--blue);font-size:13px;text-align:left;cursor:pointer}',
       /* 🏆 판 X884 — 메뉴의 600클럽 화면(c6PageHtml) · 칸은 홈 것 그대로, 둘레만 */
       '.hv2.c6pg{background:var(--bg);border-radius:20px;padding:14px 12px 20px;margin:8px auto 24px}.hv2 .c6pg-hd h2{font-size:22px;font-weight:800;margin:2px 2px 4px}.hv2 .c6pg-sub{font-size:14px;color:var(--sub);margin:0 2px 12px}',
       '.hv2 .c6pg-q{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hv2 .c6pg-q span{background:var(--blue-l);color:var(--blue);border-radius:999px;padding:6px 14px;font-size:15px}.hv2 .c6pg-q b{font-weight:800}',
@@ -2925,7 +2929,7 @@
     st_cm: ['cc_hub', 'pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],
     prod: ['insight', 'mikki_talk', 'mikki', 'biz_news'],
     talk: ['talkbook', 'cs_say', 'silson5', 'ta_script', 'ta_say', 'saybook', 'fp_talk', 'rej_gym'],
-    study: ['edu', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
+    study: ['sinip', 'manual', 'apexmaster', 'bohum', 'academy', 'ta_train', 'jiin_grow', 'mycoach', 'bcd_lec', 'academy_notion', 'growboard', 'dz_guide'],
     grow: ['content', 'news_live', 'blog', 'threads', 'insta', 'video', 'calendar', 'simui', 'mkt_hub', 'mkt_meta', 'mkt_volume', 'mkt_combine', 'mkt_landing', 'mkt_card', 'ext_reply', 'ext_thread', 'ext_naver'],
     cust: ['clients', 'c600', 'cust_hub', 'crm', 'rjnews', 'home', 'day_hub', 'ckboard', 'myperf', 'mytodo', 'mycal'],
     find: ['ref_find'],   /* 판 X854 — 질병코드 · 수술명 · 심평원 · 보험사 전산 넷이 한 칸 */
@@ -3246,7 +3250,7 @@
   var DOCK = {
     prod:  { e: '🧭', t: '상품전략', h: '이번 달 무엇을 들고 갈지', ids: ['insight', 'mikki_talk', 'mikki'], re: /상품전략|미끼|보험사 전산|상품 비교|보험료비교/ },
     talk:  { e: '💬', t: '화법', h: '전화 · 만남 · 거절 · 재무설계에서 할 말', ids: ['talkbook', 'mikki_talk', 'fp_talk', 'ta_script', 'ta_say', 'rej_gym'], re: /화법|대본|거절|스크립트|멘트|상담자료/ },
-    study: { e: '📚', t: '공부', h: '배우고 익히는 곳', ids: ['bohum', 'edu', 'academy', 'ta_train', 'bcd_lec', 'jiin_grow', 'educal', 'growboard'], re: /아카데미|교육|강의|공부|성장|교재|시험|사전/ }
+    study: { e: '📚', t: '공부', h: '배우고 익히는 곳', ids: ['bohum', 'sinip', 'academy', 'ta_train', 'bcd_lec', 'jiin_grow', 'educal', 'growboard'], re: /아카데미|교육|강의|공부|성장|교재|시험|사전/ }
   };
   function dockItems(k) {
     var D = DOCK[k], out = [], seen = {}, it;
@@ -3374,7 +3378,7 @@
   }
 
   /* 📚 공부 시트 (시안 9차 openStudy · 판 X514) — 오늘의 공부 하나 → 내 길 → 과정.
-     ★ 판 X888 — 「오늘의 공부」 = 🌱 성장(app/apex-grow.js)의 grNow() 그대로 — 신입 4주 교과서의 다음 과제,
+     ★ 판 X888 — 「오늘의 공부」 = app/apex-grow.js 의 grNow() 그대로 (판 X939 — 내 길 = 🎓 신입 4주 교과서 대표 칸) — 신입 4주 교과서의 다음 과제,
        그것을 마치면 📈 변액 과정의 다음 걸음. 진도는 그 화면이 남긴 요약을 읽기만(이 시트는 세지 않음 · 5번).
        성장 화면이 없는 판이면 이 칸만 빠집니다. */
   function studyNow() { return T(function () { return g.grNow(); }, null); }
@@ -3385,9 +3389,9 @@
         (N.d ? '<div class="d">' + E(strip(N.d)) + '</div>' : '') +
         (N.open ? '<button type="button" class="btn p" onclick="HOME_V2.close();' + E(N.open) + '">' + (N.done ? '다시 보기' : '시작하기') + '</button>' : '') + '</div>';
     }
-    if (N && can('edu')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'edu\')"><span class="e">🌱</span><div class="tx"><div class="t1">성장 · 신입 4주 → 변액 과정</div>' +
+    if (N && can('sinip')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'sinip\')"><span class="e">🎓</span><div class="tx"><div class="t1">신입 4주 교과서 → 변액 과정</div>' +
       '<div class="t2">' + E(N.done ? '두 길을 다 걸었어요' : ((N.i + 1) + '번째 길 · ' + N.t)) + '</div></div><span class="ar">›</span></button></div>';
-    var L = dockItems('study').filter(function (it) { return it.id !== 'edu'; }), n = STUDY_ALL ? L.length : 5;
+    var L = dockItems('study').filter(function (it) { return it.id !== 'sinip'; }), n = STUDY_ALL ? L.length : 5;
     if (L.length) h += '<h2>과정 <small>' + L.length + '개</small></h2>' + dockRows(L.slice(0, n)) +
       (L.length > 5 ? '<button type="button" class="btn g" onclick="HOME_V2.studyMore()">' + (STUDY_ALL ? '접기' : '더 보기 ' + (L.length - 5) + '개') + '</button>' : '');
     sheet(h);
@@ -3736,18 +3740,69 @@
     add(c6Tm(), 'eve', '내일 약속');
     return out;
   }
+  /* ══ 🤖 알림톡 저절로 보내기 칸 (판 X898 · 사장님 말씀 2026-12-14 「알림톡 자동발송 서버도 만들어줘」) ══
+     보내는 것은 서버의 저녁 6시 예약 함수(alimtalk-cron) 하나뿐 — 이 화면은 <b>켜고 끄기 · 고객 빼기 · 지금 어떤가</b>만.
+     ★ 상태는 화면이 열릴 때 <b>한 번만</b> 묻습니다(ALIM.asked · 되풀이 없음 · 7번). 규칙은 scripts/alim-core.js 한 곳.
+     ★ 켜짐 · 뺀 분은 내 설정 한 줄(user_prefs kv.alim · 그 사람만 읽고 씀 · 판 X572 자리) — 서버가 그 칸만 읽어 보냅니다.
+     ★ 서버가 덜 갖춰졌으면 「아직 안 켜졌어요」 와 <b>모자란 것의 이름</b>을 그대로 — 켠 척 · 보낸 척 안 함 (1번). */
+  var ALIM = { asked: false, st: null, fail: false };
+  function c6AlimAsk() {
+    if (ALIM.asked) return; ALIM.asked = true;
+    var tk = T(function () { return g.OS.session.access_token; }, '') || '';
+    try {
+      g.fetch('/.netlify/functions/alimtalk', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tk }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.ok) ALIM.st = j; else ALIM.fail = true; T(function () { c6PgPaint(); return 0; }, 0); },
+              function () { ALIM.fail = true; T(function () { c6PgPaint(); return 0; }, 0); });
+    } catch (e) { ALIM.fail = true; }
+  }
+  function c6AlimPref() {
+    var a = PREF.more.alim; a = (a && typeof a === 'object') ? a : {};
+    return { on: a.on === 1 ? 1 : 0, off: Array.isArray(a.off) ? a.off.slice(0, 500) : [] };
+  }
+  function c6Alim(what, db) {
+    var a = c6AlimPref();
+    if (what === 'on') a.on = a.on ? 0 : 1;
+    else if (what === 'off' && db) { var k = a.off.indexOf(String(db)); if (k >= 0) a.off.splice(k, 1); else a.off.push(String(db)); }
+    prefPut('alim', a);
+    T(function () { c6PgPaint(); return 0; }, 0);
+  }
+  /* 이 줄이 저녁 6시 알림톡으로 저절로 가나 — 다 갖춰졌고 · 켰고 · 내일 약속 줄이고 · 안 뺐을 때만 */
+  function c6AlimAuto(x, a) { return !!(ALIM.st && ALIM.st.ready && a.on && /:eve$/.test(x.key) && a.off.indexOf(String(x.db)) < 0); }
+  function c6AlimHtml(a) {
+    var S = ALIM.st, h = '<div class="c6kk-al">';
+    if (!S && !ALIM.fail) return h + '<b>🤖 알림톡 — 서버에 지금 어떤지 묻는 중이에요</b><span>그동안은 아래에서 직접 보내 주세요.</span></div>';
+    if (!S) return h + '<b>🤖 알림톡 — 서버 상태를 못 읽었어요</b><span>저절로 보내기는 서버가 다 갖춰졌을 때만 나갑니다. 그동안은 아래에서 직접 보내 주세요.</span></div>';
+    var sw = '<button type="button" class="mini ' + (a.on ? 'on' : 'k') + ' c6al-sw" aria-pressed="' + (a.on ? 'true' : 'false') + '" onclick="HOME_V2.c6Alim(\'on\')">' + (a.on ? '켜짐 · 끄기' : '켜기') + '</button>';
+    var n = S.plan && S.plan.go ? S.plan.go.length : null;
+    if (!S.ready) {
+      return h + '<b>🤖 알림톡 — 저절로 보내기는 아직 안 켜졌어요</b>' +
+        '<span>내일 약속이 있는 분께 저녁 ' + E(String(S.hourKst || 18)) + '시에 「내일 약속 안내」 를 저절로 보내는 서버는 섰어요. 아래 <b>' + S.miss.length + '가지</b>가 갖춰지면 그날부터 나갑니다 — 그 전까지는 한 통도 안 가요.</span>' +
+        '<ul class="c6al-miss">' + (S.miss || []).map(function (m) { return '<li>' + E(m) + '</li>'; }).join('') + '</ul>' +
+        '<div class="c6al-row"><span>' + (a.on ? '미리 켜 두셨어요 — 갖춰지면 바로 나가요' : '미리 켜 두실 수 있어요') + '</span>' + sw + '</div></div>';
+    }
+    return h + '<b>🤖 알림톡 — 내일 약속 안내를 저녁 ' + E(String(S.hourKst || 18)) + '시에 저절로</b>' +
+      '<span>' + (a.on ? (n == null ? '켜져 있어요' : '오늘 저녁 <b>' + n + '분</b>께 갑니다') : (n == null ? '꺼져 있어요' : '꺼져 있어요 — 켜면 오늘 저녁 <b>' + n + '분</b>께 갑니다')) +
+      (S.sentToday ? ' · 오늘 ' + S.sentToday + '통 갔어요' : '') + ' · 고객 이름은 안 들어가요(「고객님」) · 빼고 싶은 분은 아래 「빼기」</span>' +
+      '<div class="c6al-row"><span>' + (S.name === false ? '⚠ 내 이름이 비어 있어 안 나가요 — 🙋 나에서 이름을 적어 주세요' : '내 고객 중 내일 약속인 분께만') + '</span>' + sw + '</div></div>';
+  }
   function c6KkHtml() {
-    var L = c6KkList(), sent = c6KkSent();
-    var h = '<div class="c6kk"><div class="c6kk-al"><b>🤖 알림톡 — 저절로 보내기는 아직 안 켜졌어요</b>' +
-      '<span>카카오톡 채널 · 보내는 업체(솔라피) 키 · 틀 검수가 서버에 갖춰지면 약속 확인 같은 <b>안내 글</b>만 저절로 나갑니다. 그 전까지는 아래에서 직접 보내 주세요.</span></div>';
+    var L = c6KkList(), sent = c6KkSent(), a = c6AlimPref();
+    c6AlimAsk();
+    var h = '<div class="c6kk">' + c6AlimHtml(a);
     if (!L) return h + '<div class="c6tl-none">보낼 말 표를 아직 못 읽었어요</div></div>';
     if (!L.length) return h + '<div class="c6tl-none">오늘 · 내일 약속 안내로 보낼 분이 없어요 — 그 밖 상황별 글은 고객 창 「보낼 말」 에 있어요</div></div>';
-    var left = L.filter(function (x) { return !sent[x.key]; }).length;
-    h += '<div class="c6kk-hd">✋ 내가 보내는 것 <b>' + left + ' / ' + L.length + '건</b> 남음</div>';
+    var mine = L.filter(function (x) { return !c6AlimAuto(x, a); });
+    var left = mine.filter(function (x) { return !sent[x.key]; }).length;
+    h += '<div class="c6kk-hd">✋ 내가 보내는 것 <b>' + left + ' / ' + mine.length + '건</b> 남음</div>';
     h += L.map(function (x, i) {
-      var done = !!sent[x.key];
-      return '<div class="c6kk-r' + (done ? ' done' : '') + '"><div class="tx"><b>' + E(nameOf({ t: x.nm }) + '님') + '</b><span>' + E(x.why + ' · ' + x.t) + '</span></div>' +
-        '<button type="button" class="mini ' + (done ? 'ok' : 'k') + '" onclick="HOME_V2.c6Kk(' + i + ')">' + (done ? '✓ 보냄' : '💬 보내기') + '</button></div>';
+      var done = !!sent[x.key], auto = c6AlimAuto(x, a), canAuto = !!(ALIM.st && ALIM.st.ready && a.on && /:eve$/.test(x.key));
+      var btn = auto
+        ? '<button type="button" class="mini b" onclick="HOME_V2.c6Alim(\'off\',\'' + Q(x.db) + '\')">빼기</button>'
+        : '<button type="button" class="mini ' + (done ? 'ok' : 'k') + '" onclick="HOME_V2.c6Kk(' + i + ')">' + (done ? '✓ 보냄' : '💬 보내기') + '</button>';
+      var tag = auto ? ' · 🤖 저녁 알림톡' : (canAuto ? ' · 알림톡에서 뺌' : '');
+      return '<div class="c6kk-r' + (done ? ' done' : '') + (auto ? ' auto' : '') + '"><div class="tx"><b>' + E(nameOf({ t: x.nm }) + '님') + '</b><span>' + E(x.why + ' · ' + x.t + tag) + '</span>' +
+        (canAuto && !auto ? '<button type="button" class="c6al-back" onclick="HOME_V2.c6Alim(\'off\',\'' + Q(x.db) + '\')">알림톡으로 되돌리기</button>' : '') + '</div>' + btn + '</div>';
     }).join('');
     if (left) h += '<button type="button" class="btn k c6kk-all" onclick="HOME_V2.c6KkNext()">💬 한 분씩 차례로 보내기 (' + left + '건)</button>';
     h += '<div class="c6kk-ft">글 속에 고객 이름은 안 들어가요(「고객님」) · 보낸 표시는 이 폰에 오늘만 남아요</div>';
@@ -3766,13 +3821,13 @@
       '<div class="sub" style="margin-top:8px">앱은 글만 채워요 — 보내는 것은 카카오톡에서 직접 누르세요</div></div>');
   }
   function c6KkNext() {
-    var L = c6KkList() || [], sent = c6KkSent(), i;
-    for (i = 0; i < L.length; i++) if (!sent[L[i].key]) { c6KkOpen(i); return; }
+    var L = c6KkList() || [], sent = c6KkSent(), a = c6AlimPref(), i;
+    for (i = 0; i < L.length; i++) if (!sent[L[i].key] && !c6AlimAuto(L[i], a)) { c6KkOpen(i); return; }   /* 저녁 알림톡으로 가는 분은 건너뜀 */
   }
   function c6KkDone(x) {
     c6KkMark(x.key);
     T(function () { c6PgPaint(); return 0; }, 0);
-    var L = c6KkList() || [], sent = c6KkSent(), more = L.some(function (y) { return !sent[y.key]; });
+    var L = c6KkList() || [], sent = c6KkSent(), a = c6AlimPref(), more = L.some(function (y) { return !sent[y.key] && !c6AlimAuto(y, a); });
     if (more) c6KkNext(); else close();
   }
   function c6KkSend(how) {
@@ -4620,7 +4675,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */

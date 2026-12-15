@@ -65,8 +65,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await CLK.pin(ctx, hr);
     /* 자동 점검 브라우저는 예전 화면을 봅니다(home-v2 robot) — 이 기기는 새 화면을 고른 것으로 */
     await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); } catch (e) {} });
+    /* 🤖 판 X898 — 알림톡 상태 함수 대신 답합니다: 아침 판은 「덜 갖춰짐」, 저녁 판은 「다 갖춰짐」 */
+    const ALIM_REPLY = hr === 0
+      ? { ok: true, ready: false, miss: ['카카오톡 채널 번호(config/alimtalk.json pfId · KA01PF…)', '카카오 검수를 통과한 틀 번호(config/alimtalk.json eve.templateId · KA01TP…)'], on: false, name: true, plan: { go: [], skip: [] }, sentToday: null, hourKst: 18 }
+      : { ok: true, ready: true, miss: [], on: false, name: true, plan: { go: [{ db: 'd4', when: '내일 오후 2시' }], skip: [] }, sentToday: 0, hourKst: 18 };
+    let alimHits = 0;
     await ctx.route('**://**', r => {   /* 바깥은 끊습니다(check-netblock) — 견본 서버와 이 통의 파일만 */
       const u = r.request().url();
+      if (/\/\.netlify\/functions\/alimtalk$/.test(u)) { alimHits++; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ALIM_REPLY) }); }
       if (/supabase-js/.test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB });
       if (u.indexOf(BASE) === 0) return r.continue();
       return r.abort();
@@ -122,10 +128,19 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(tx.length > 0 && tx.every(x => x.same), '[4] 글 = 고객 창 「약속 안내 문자」(cusApptText) 그대로 — ' + tx.length + '건');
     is(tx.every(x => !x.nmIn), '[4] 글 속에 고객 이름 없음(「고객님」)');
     /* [6] */
-    is(/아직 안 켜졌/.test(s.al) && !/보냈습니다|자동으로 보냈|발송 완료/.test(s.kkTxt), '[6] 알림톡 — 아직 안 켜졌다고 말하고 보낸 척 안 함');
+    is((am ? /아직 안 켜졌/.test(s.al) : /저녁 18시에 저절로/.test(s.al) && /꺼져 있어요/.test(s.al)) && !/보냈습니다|자동으로 보냈|발송 완료/.test(s.kkTxt), '[6] 알림톡 — ' + (am ? '덜 갖춰졌으면 「아직 안 켜졌다」' : '갖춰져도 켜기 전엔 「꺼져 있어요」') + ' · 보낸 척 안 함');
     /* [7] */
     is(s.small === 0, '[7] 누르는 것 44px 이상' + (s.small ? ' — ' + s.small + '개' : ''));
     is(s.tiny === 0, '[7] 글 13px 이상' + (s.tiny ? ' — ' + s.tiny + '곳' : ''));
+    if (am) {
+      /* [8] 🤖 알림톡 — 덜 갖춰진 판: 모자란 것을 이름으로 · 줄은 모두 직접 보내기 */
+      const k = await page.evaluate(() => { const b = document.querySelector('#c6pg .c6kk'); return { miss: [...b.querySelectorAll('.c6al-miss li')].map(x => x.textContent), auto: b.querySelectorAll('.c6kk-r.auto').length, eve: HOME_V2.c6KkData().filter(x => /:eve$/.test(x.key)).length }; });
+      await page.evaluate(() => HOME_V2.c6Alim('on')); await page.waitForTimeout(300);
+      const k3 = await page.evaluate(() => ({ auto: document.querySelectorAll('#c6pg .c6kk-r.auto').length, al: document.querySelector('#c6pg .c6kk-al').textContent }));
+      is(k.miss.length === 2 && /채널 번호/.test(k.miss[0]) && /틀 번호/.test(k.miss[1]) && k.auto === 0, '[8] 덜 갖춰졌으면 모자란 ' + k.miss.length + '가지를 이름으로 적음');
+      is(k.eve > 0 && k3.auto === 0 && /미리 켜 두셨어요/.test(k3.al) && /한 통도 안 가요/.test(k3.al), '[8] 미리 켜도 갖춰지기 전엔 줄을 알림톡으로 안 돌림(보낸 척 안 함)');
+      await page.evaluate(() => HOME_V2.c6Alim('on'));
+    }
     if (am) {
       /* [5] 반자동 — 보내기 창을 흉내: 처음은 닫기(취소) · 다음은 보냄 */
       await page.evaluate(() => { window.__sh = []; window.__ans = 'no';
@@ -153,6 +168,25 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const any = await page.evaluate(() => ({ ids: HOME_V2.c6NearIds(), card: (document.querySelector('#c6pg .c6gap') || {}).textContent || '' }));
       is(any.ids.length === 0 && s.gap && s.gap.who.length === 0 && /동네가 적힌 분이 없어/.test(any.card), '[3] 약속도 동네도 없으면 「동네 모름」 추천을 근처로 안 세움' + (any.ids.length ? ' — ' + any.ids.join(',') : ''));
     }
+    if (!am) {
+      /* [8] 🤖 알림톡 — 다 갖춰진 판: 켜기 · 내일 약속 줄은 저녁 알림톡으로 · 빼기 · 되돌리기 */
+      await page.evaluate(() => c6PgPaint()); await page.waitForTimeout(200);
+      const k0 = await page.evaluate(() => { const k = document.querySelector('#c6pg .c6kk'); const sw = k.querySelector('.c6al-sw');
+        return { al: k.querySelector('.c6kk-al').textContent, sw: sw ? sw.textContent : '', rows: [...k.querySelectorAll('.c6kk-r')].map(r => r.querySelector('.mini').textContent) }; });
+      is(/저녁 18시에 저절로/.test(k0.al) && /꺼져 있어요 — 켜면 오늘 저녁 1분께/.test(k0.al) && k0.sw === '켜기' && k0.rows.every(t => /보내기|보냄/.test(t)), '[8] 다 갖춰져도 <b>꺼진 것이 기본</b> — 켜기 단추 · 줄은 그대로 직접 보내기 — ' + k0.rows.join(','));
+      await page.evaluate(() => HOME_V2.c6Alim('on')); await page.waitForTimeout(300);
+      const k1 = await page.evaluate(() => { const k = document.querySelector('#c6pg .c6kk'); return { al: k.querySelector('.c6kk-al').textContent, hd: (k.querySelector('.c6kk-hd') || {}).textContent || '',
+        rows: [...k.querySelectorAll('.c6kk-r')].map(r => ({ auto: r.classList.contains('auto'), b: r.querySelector('.mini').textContent, s: r.querySelector('span').textContent })), pref: HOME_V2.c6AlimState().pref }; });
+      is(k1.pref.on === 1 && /오늘 저녁 1분께 갑니다/.test(k1.al) && k1.rows.length && k1.rows.every(r => r.auto && r.b === '빼기' && /🤖 저녁 알림톡/.test(r.s)) && /0 \/ 0건/.test(k1.hd), '[8] 켜면 내일 약속 줄은 「🤖 저녁 알림톡」 · 빼기 — 직접 보낼 것에서 빠짐 — ' + k1.hd.trim());
+      await page.evaluate(() => HOME_V2.c6KkNext()); await page.waitForTimeout(300);
+      is(!(await page.evaluate(() => !!document.querySelector('#hv2Sheet.on #c6kkSh'))), '[8] 「한 분씩 차례로」 는 알림톡으로 가는 분을 건너뜀(두 번 안 감)');
+      await page.evaluate(() => HOME_V2.c6Alim('off', 'd4')); await page.waitForTimeout(300);
+      const k2 = await page.evaluate(() => { const k = document.querySelector('#c6pg .c6kk'), r = k.querySelector('.c6kk-r'); return { b: r.querySelector('.mini').textContent, back: !!r.querySelector('.c6al-back'), s: r.querySelector('span').textContent, off: HOME_V2.c6AlimState().pref.off }; });
+      is(k2.b === '💬 보내기' && k2.back && /알림톡에서 뺌/.test(k2.s) && k2.off.indexOf('d4') >= 0, '[8] 빼면 그분만 직접 보내기로 · 「알림톡으로 되돌리기」 · 내 설정(kv.alim.off)에 담김');
+      s = await shot();
+      is(s.small === 0 && s.tiny === 0, '[8] 알림톡 칸도 누르는 것 44px · 글 13px 이상');
+    }
+    is(alimHits === 1, '[8] 알림톡 상태는 화면이 몇 번 다시 그려져도 <b>한 번만</b> 물음(7번) — ' + alimHits + '번');
     is(hardErr(errs).length === 0, '[7] 콘솔 에러 0건' + (hardErr(errs).length ? ' — ' + hardErr(errs).slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
