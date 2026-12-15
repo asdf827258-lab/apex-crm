@@ -501,10 +501,33 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(lp.news === nw && nw.h === it.title && nw.src === '한국경제 · 2026-12-14 보도' && !/\d/.test(nw.s), '기사 → 📰 실제 뉴스 자리(제목 그대로 · 출처·날짜 · 덧붙인 말에 숫자 없음)');
     is(I.newsOld({ at: '2022' }) && I.newsOld({ at: '2025-11' }) && !I.newsOld({ at: '2025-12' }) && !I.newsOld({ at: '' }) && !I.newsOld(null), '📰 1년 넘었나 — 자료 시점(at)으로만(없으면 안 따짐 · 법 조항 등)');
     is(I.staleList().map(x => x.k).join() === 'care,brainheart,life' && /간병\(2025년 9월\) · 뇌·심장\(2025년 9월\) · 종신\(2022년\)/.test(I.staleMk()), '지금(12-15) 1년 넘은 뉴스 표 = 간병·뇌심장(2025년 9월) · 종신(2022년) — 🎣 칸에 알림');
-    is(/2022년<\/b> 자료예요/.test(I.staleHtml({ kind: 'life', cat: '종신·정기', title: '종신' })) && I.staleHtml({ kind: 'cancer', cat: '암·치료비', title: '암' }) === '' && I.staleHtml({ kind: 'life', cat: '종신·정기', title: '종신', mkNews: nw }) === '', '한 장 창 알림 — 오래된 표를 쓸 때만 · 새 기사를 넣었으면 안 뜸');
+    is(/2022년<\/b> 자료예요/.test(I.npHtml({ kind: 'life', cat: '종신·정기', title: '종신' })) && !/1년이 넘었어요/.test(I.npHtml({ kind: 'cancer', cat: '암·치료비', title: '암' })) && !/1년이 넘었어요/.test(I.npHtml({ kind: 'life', cat: '종신·정기', title: '종신', mkNews: nw })), '한 장 창 알림 — 오래된 표를 쓸 때만 · 새 기사를 넣었으면 안 뜸');
     const fb = SRC.slice(SRC.indexOf('🤝 상담 결과 한 줄 · 📈 내 한 장 깔때기'), SRC.indexOf('/* 점검용 */')).replace(/\/\*[\s\S]*?\*\//g, '');
     is(fb.length > 3000 && (fb.match(/cmSave\(/g) || []).length === 2 && !/from\(|osClient|supabase|setItem|fetch\(/.test(fb), '새 표·새 저장 길 0 — 결과 cmSave 한 번 · 🎁 여쭤봤어요 cmSave 한 번');
     win.document.createElement = _ce;
+  }
+
+  head('⑥++++++++++++++ 📰 새 뉴스 모아줘 (판 X927)');
+  {
+    const I = win._inw, calls = [];
+    is(/📰 새 뉴스 모아줘/.test(I.npHtml({ kind: 'life', cat: '종신·정기', title: '종신' })) && /요즘 기사로 바꿀 수 있어요/.test(I.npHtml({ id: 'k1', kind: 'cancer', cat: '암·치료비', title: '암' })) && I.npHtml({ _pol: {}, title: 'x' }) === '', '한 장 창 — 오래된 표면 ⚠ + 「📰 새 뉴스 모아줘」 · 아니어도 바꿀 수 있음 · 정책 한 장엔 없음');
+    I.LONG.P = { id: 'k2', kind: 'care', cat: '간병·치매', title: '간병' };
+    win.nlPullCat = (cat, done) => { calls.push(cat); done([{ t: '간병비 부담 커져… 요양병원 간병 지원 확대', s: '머니투데이', d: '2026-12-14', u: 'https://example.com/a' }, { t: '간병인 구하기 어렵다', s: '연합뉴스', d: '2026-12-13' }], ''); };
+    win.inwNewsPull();
+    is(calls.join() === '한장_간병' && I.NP.list.length === 2 && /이 기사로/.test(I.npHtml(I.LONG.P)) && /간병비 부담 커져/.test(I.npHtml(I.LONG.P)), '「📰 새 뉴스 모아줘」 — 그 갈래 칸(한장_간병)만 받아 와 고르게 보여 줌');
+    try { win.inwNewsUse(0); } catch (e) {}
+    is(I.LONG.P.mkNews && I.LONG.P.mkNews.h === '간병비 부담 커져… 요양병원 간병 지원 확대' && I.LONG.P.mkNews.src === '머니투데이 · 2026-12-14 보도' && I.NP.list === null && /고르신 기사/.test(I.npHtml(I.LONG.P)) && /원래 뉴스로/.test(I.npHtml(I.LONG.P)), '「이 기사로」 — 📰 실제 뉴스 자리에 그 기사(제목 그대로 · 출처·날짜) · ↩ 원래 뉴스로');
+    try { win.inwNewsBack(); } catch (e) {}
+    is(!I.LONG.P.mkNews, '↩ 원래 뉴스로 — 표의 뉴스로 되돌림');
+    win.nlPullCat = (cat, done) => done(null, '서버가 500 로 답했습니다.');
+    win.inwNewsPull();
+    is(I.NP.list === null && /서버가 500 로 답했습니다/.test(I.npHtml(I.LONG.P)), '못 받아 오면 그 까닭을 그대로');
+    is(I.NEWS_FEED.cancer === '한장_암' && I.NEWS_FEED.health === '한장_암' && I.NEWS_FEED.dollar === '한장_연금' && I.NEWS_FEED.life === '한장_종신', '갈래 → 뉴스 칸(건강·간편·어린이는 암 · 달러는 연금)');
+    const SJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/sources.json'), 'utf8')), MJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/market.json'), 'utf8'));
+    const ks = ['한장_암', '한장_간병', '한장_뇌심장', '한장_연금', '한장_종신', '한장_운전자'];
+    is(ks.every(k => Array.isArray(SJ[k]) && SJ[k].length && SJ[k].every(f => f.gnews === true && /^https:\/\/news\.google\.com\/rss\/search\?q=/.test(f.url))), 'config/sources.json — 갈래 여섯 칸 · 구글 뉴스 검색(gnews: 진짜 언론사 이름)');
+    const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8'), nf = (IX.match(/var NL_FEEDS='([^']*)'/) || [])[1] || '';
+    is(!(MJ.news && MJ.news.categories || []).some(c => /^한장_/.test(c)) && nf && !/한장_/.test(nf) && /function nlPullCat\(cat,done\)/.test(IX) && /fetch\('\/api\/market\?kind=news&cat='\+encodeURIComponent\(cat\)/.test(IX), '오늘 소식(NL_FEEDS)·경제동향(market.json)은 그대로 · 한 갈래 받기는 index.html 의 nlPullCat 한 곳');
   }
 
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
