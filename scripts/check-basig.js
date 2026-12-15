@@ -13,7 +13,7 @@
        뇌심 / 혈전용해/제거/수술/중환자실 (순환계에서 읽어내고)」) · 빈 단계는 「없어요」 · 한 담보를 두 번 세우지 않음 ·
        새로 든 담보는 「새로」 · 적힌 것이 없으면 숫자를 안 만든다
    [6] 입력도 좌우 — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면이 나란히 · 오른쪽에 남는 계약이 서고 해지하면 그 자리에서 빠진다 ·
-       ✏️ 로 펴면 위아래 · 폰은 위아래
+       ✏️ 를 눌러도 좌우 그대로(고치기는 팝업 · 판 X943) · 폰은 위아래
    [7] 빈 곳은 접지 않는다 — 판 X773 「접는 칸 없이 전부다」 그대로(계획에는 접는다고 적었으나 그 말씀이 먼저 섰습니다)
    [8] ⤢ 고객에게 크게 — 같은 숫자 · Esc 로 닫힌다
    [9] 옷 — 회색 바탕 · 보라 강조 · Pretendard (시그널플래너 화면에서 재어 온 값) · 「전은 빨간색, 후는 파란색」
@@ -201,10 +201,12 @@ const head = (t) => console.log('\n' + t);
     setAct(0, 'cancel');
     const k1 = keepN(), w1 = S.before.filter(p => p.act !== 'cancel').length;
     setAct(0, 'keep');
+    /* 판 X943 — 고치기가 팝업이라 ✏️ 를 눌러도 좌우 두 칸이 그대로(예전에는 위아래로 무너졌습니다) */
     const key = S.before[0].id || 'before0'; polFold(key);
-    const one = document.getElementById('bsgCols').classList.contains('one');
-    polFold(key);
-    const back = !document.getElementById('bsgCols').classList.contains('one');
+    const cs = document.getElementById('bsgCols').children;
+    const one = !!document.getElementById('bwkPop') && Math.abs(cs[0].getBoundingClientRect().top - cs[1].getBoundingClientRect().top) < 2;
+    bwkPopClose();
+    const back = !document.getElementById('bwkPop') && Math.abs(cs[0].getBoundingClientRect().top - cs[1].getBoundingClientRect().top) < 2;
     return { side: Math.abs(L.top - R.top) < 2 && L.right <= R.left, want, k0, cut0, k1, w1, one, back,
       leftRows: document.querySelectorAll('#bwkHave .bwk-row').length, nB: S.before.length };
   });
@@ -212,7 +214,7 @@ const head = (t) => console.log('\n' + t);
   is(r6.k0 === r6.want && /해지한 1건/.test(r6.cut0), '오른쪽에 남는 계약 ' + r6.k0 + '건(유지 · 배서) · 「해지한 1건은 … 빠집니다」');
   is(r6.k1 === r6.w1 && r6.k1 === r6.k0 - 1, '왼쪽에서 해지를 누르면 오른쪽에서 그 자리에서 빠진다 (' + r6.k0 + ' → ' + r6.k1 + ')');
   is(r6.leftRows === r6.nB, '누르는 곳은 왼쪽 한 곳 — 유지 · 배서 · 해지 줄 ' + r6.leftRows + '개(오른쪽은 옮겨 적기)');
-  is(r6.one && r6.back, '✏️ 로 펴면 위아래 · 접으면 다시 좌우');
+  is(r6.one && r6.back, '✏️ 를 눌러도 좌우 그대로(고치기는 팝업 · 판 X943) · 닫아도 좌우');
 
   head('[7] 빈 곳은 접지 않는다 (판 X773 「접는 칸 없이 전부」 그대로)');
   const r7 = await pg.evaluate(() => {
