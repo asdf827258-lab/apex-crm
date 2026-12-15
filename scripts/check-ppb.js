@@ -59,7 +59,7 @@ const DC = doc('견본화재 · 견본 셋째 건강보험(무배당)', '48,000'
     await pg.addInitScript(() => { window.BA_STEP_DEFAULT = 0; });
     await pg.goto('http://127.0.0.1:' + port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
     await pg.waitForFunction(() => typeof ppMany === 'function' && typeof ppbStart === 'function', null, { timeout: 60000 });
-    await pg.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); S.after = []; save(); go('edit'); render(); });
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('apex_ppb_tour_v1', '1'); window.confirm = () => true; doSample(); S.after = []; save(); go('edit'); render(); });
     return pg;
   };
   const pick = async (pg, files, how) => {
@@ -108,7 +108,7 @@ const DC = doc('견본화재 · 견본 셋째 건강보험(무배당)', '48,000'
   is(fx.sel === '', '칸은 비워 둔 채 — 앱이 짐작해 고르지 않는다 (고른 값 「' + fx.sel + '」)');
   await pg.evaluate(() => { document.getElementById('ppbK').value = 'heartOp'; ppbSet('row'); });
   const pm = await pg.evaluate(() => { const L = ppbFixList(); if (!L.length) return { n: 0 }; ppbFix(L[0].i, L[0].w);
-    document.getElementById('ppbPm').value = '5.5'; ppbSet('prem'); return { n: L.length, left: ppbFixList().length, cell: [].map.call(document.querySelectorAll('#ppbWrap tbody tr'), tr => tr.innerText).filter(t => /월 보험료/.test(t))[0] || '' }; });
+    document.querySelector('#ppbPmW input').value = '55,000'; ppbSet('prem'); return { n: L.length, left: ppbFixList().length, cell: [].map.call(document.querySelectorAll('#ppbWrap tbody tr'), tr => tr.innerText).filter(t => /월 보험료/.test(t))[0] || '' }; });
   is(pm.n === 1 && pm.left === 0 && /55,000원/.test(pm.cell), '「고르고 다음 주황 칸」 → 보험료 칸으로 · 적으면 주황이 풀린다 (' + (pm.cell || '').replace(/\s+/g, ' ') + ')');
   B = await board(pg);
   is(B && !B.fix.length, '고친 뒤 주황 칸 0');
