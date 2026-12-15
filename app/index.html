@@ -10076,6 +10076,7 @@ function crmLinkSet(dbId,cliId,done,fail){
      번호가 같은 줄(딱 하나) → 없으면 실명이 꼭 같은 줄(딱 하나 · 번호가 어긋나지 않을 때)을 찾아 <b>잇기만</b> 합니다.
    ★ 단계는 <b>미접촉</b>으로 섭니다(개인 고객 158줄이 이미 그렇게 섬) — 고객 창에서 바꿉니다. 지어내지 않습니다(계약일 등). */
 var CRM_ONE_SRC={ref:'소개',kin:'지인','new':'개척',old:'개인'};
+var CRM_ONE_ST={'미접촉':1,'증권전달':1};
 function crmOneSrc(k){ return CRM_ONE_SRC[k]||'개인'; }
 function crmOneDig(v){ return (''+(v||'')).replace(/[^0-9]/g,''); }
 function crmOneNm(v){ return (''+(v||'')).replace(/\s+/g,''); }
@@ -10120,7 +10121,9 @@ function crmOneMake(cid,nm,o,done,rows){
     var hit=crmOneFind(L,nm,o.ph);
     if(hit){ hit._used=1; crmLinkSet(hit.id,cid,function(){ fin(true,'','link'); },function(w){ fin(false,w,''); }); return; }
     var src=crmOneSrc(o.src),now=new Date(),day=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
-    var p={customer_name:nm,phone:o.ph||null,source:src,report_name:src,stage:'미접촉',memo:o.memo||null,
+    /* 🛡 판 X943 — 이미 계약한 분은 CS(증권전달)로. 받는 단계는 <b>CRM_ONE_ST 에 적힌 것만</b> — 아무 글이나 받지 않습니다 */
+    var st0=CRM_ONE_ST[o.stage]?o.stage:'미접촉';
+    var p={customer_name:nm,phone:o.ph||null,source:src,report_name:src,stage:st0,memo:o.memo||null,
            assigned_date:day,assigned_to:me,created_by:me,client_id:cid,updated_at:now.toISOString()};
     sb.from('dbs').insert(p).select('id').then(function(r){
       if(r&&r.error){ fin(false,(''+(r.error.message||'')).slice(0,80),''); return; }
@@ -31406,6 +31409,175 @@ function hdbWhoList(){
 }
 /* 새로 넣기 — id 가 없으면 새 줄 */
 function hdbNew(){ hdbOpen('',''); }
+/* ══ 👋 <b>첫 시작 · 고객 넣기</b> (판 X943 · fst*) ══════════════════════════════
+   사장님 말씀 (2026-12-15) 「첫 시작이랑 고객넣기부터 진행해」 — 「보험설계사 누구나 사용할수 있도록」 의 첫 문.
+   구독 시뮬레이션(판 X601)의 실패 원인 1위가 「첫 7일에 <b>내 고객이 여기 없다</b>」 였습니다.
+   ★ <b>새 저장 길을 안 짓습니다</b> (5번) — 넣는 자리는 그대로 cimp(엑셀·CSV) · creg(한 분씩) · cliMake 입니다.
+     여기서 보탠 것은 셋뿐입니다 —
+       ① 📱 <b>휴대폰 연락처</b> — .vcf 파일(fstVcf)과 폰의 연락처 고르기(fstTelPick · 되는 폰에서만).
+          고르신 분만 읽습니다. 연락처 전체를 몰래 가져오는 길은 없습니다.
+       ② 🛡 <b>이미 계약한 분</b> — 넣을 때 표시하시면 DB 통합 CRM 단계가 첫 연락(미접촉)이 아니라
+          <b>CS · 고객관리(증권전달)</b> 로 섭니다. 계약일은 안 지어 적습니다 (1번).
+       ③ 👋 <b>첫 시작 카드</b> — 내 고객이 <b>한 분도 없다고 확실할 때만</b>(명단 · 배정 DB 둘 다 읽은 뒤)
+          오늘 맨 위와 고객 명단에 섭니다. 못 읽었으면 안 섭니다 (1번 — 「모름」 을 「없음」 으로 읽지 않음).
+   ⚠ 견본 고객(홍길동)으로 한 바퀴 도는 길은 <b>만들지 않았습니다</b> — 견본이 진짜 서버 명단에 섞이면
+     지우는 길까지 따로 지어야 하고, 600클럽 수가 거짓이 됩니다.                                          */
+function fstCss(){
+  if(document.getElementById('fstCss'))return;
+  var st=document.createElement('style');st.id='fstCss';
+  st.textContent=
+   '.fst{margin:0 0 12px;padding:16px 14px;border-radius:var(--r,16px);background:var(--t-card,#fff);border:1px solid var(--t-line)}'+
+   '.fst-t{font-size:var(--t4,17px);font-weight:900;color:var(--t-ink);line-height:1.45}'+
+   '.fst-d{margin-top:5px;font-size:var(--t6,13px);color:var(--t-sub);line-height:1.6}'+
+   '.fst-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}'+
+   '.fst-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:12px;border-radius:var(--r-sm,12px);'+
+     'border:1px solid var(--t-line);background:var(--t-bg-3);text-align:left;cursor:pointer;font:inherit;color:var(--t-ink)}'+
+   '.fst-b .e{font-size:22px;line-height:1}'+
+   '.fst-b b{font-size:var(--t5,15px);font-weight:900}'+
+   '.fst-b em{font-style:normal;font-size:var(--t6,13px);color:var(--t-sub);line-height:1.5}'+
+   '.fst-n{margin-top:10px;font-size:var(--t6,13px);color:var(--t-sub);line-height:1.7}'+
+   '.fst-tel{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:12px;border-radius:var(--r-sm,12px);'+
+     'background:var(--t-bg-3);font-size:var(--t6,13px);color:var(--t-sub);line-height:1.6}'+
+   '.fst-tel b{color:var(--t-ink)}'+
+   '.fst-telb{align-self:flex-start;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-sm,12px);'+
+     'background:var(--t-point);color:var(--t-on-pt,#fff);font:inherit;font-weight:900;cursor:pointer}'+
+   '.cimp-ct{margin-top:11px;padding:10px 12px;border-radius:var(--r-sm,12px);background:var(--t-point-l);border:1px solid var(--t-line)}'+
+   '.cimp-ctn{margin-top:4px;font-size:var(--t6,13px);color:var(--t-ink);line-height:1.6}'+
+   '.cimp-cs{display:inline-block;padding:0 6px;border-radius:6px;background:var(--t-point-l);color:var(--t-point-d);font-size:12px;font-weight:900}'+
+   '.creg-ct{display:flex;gap:8px;align-items:flex-start;min-height:44px;margin:10px 0 2px;padding:10px 12px;border-radius:var(--r-sm,12px);'+
+     'background:var(--t-point-l);font-size:var(--t6,13px);color:var(--t-ink);line-height:1.6;cursor:pointer}'+
+   '.creg-ct i{font-style:normal;color:var(--t-sub)}'+
+   '@media print{.fst{display:none}}';
+  document.head.appendChild(st);
+}
+/* 내 고객이 <b>한 분도 없다고 확실한가</b> — 명단(OSC)과 배정 DB(AR) 를 <b>둘 다 읽은 뒤</b>에만 true (1번) */
+function fstEmpty(){
+  try{
+    var me=(typeof arMyId==='function')?arMyId():null,i;
+    if(!me||typeof OSC==='undefined'||!OSC.loaded)return false;
+    for(i=0;i<(OSC.list||[]).length;i++)if(OSC.list[i]&&(OSC.list[i].advisor_id||'')===me)return false;
+    if(typeof AR==='undefined'||!AR.loaded||!AR.db)return false;
+    for(i=0;i<AR.db.length;i++)if(AR.db[i]&&AR.db[i].who===me)return false;
+    return true;
+  }catch(e){ return false; }
+}
+function fstHtml(where){
+  if(!fstEmpty())return '';
+  fstCss();
+  var b=function(e,t,m,k){ return '<button type="button" class="fst-b" onclick="fstGo(\''+k+'\')"><span class="e">'+e+'</span><b>'+t+'</b><em>'+m+'</em></button>'; };
+  return '<div class="fst" data-fst="'+osEsc(where||'')+'">'+
+    '<div class="fst-t">👋 처음 오셨네요 — <b>내 고객부터 넣어 볼까요?</b></div>'+
+    '<div class="fst-d">고객이 들어오면 오늘 할 일 · 600클럽 · 고객 창이 그분들로 채워집니다. 지금은 아무 숫자도 만들지 않습니다.</div>'+
+    '<div class="fst-g">'+
+      b('📁','엑셀 · CSV','쓰던 CRM 에서 내보낸 파일 · 구글 시트','xls')+
+      b('📱','휴대폰 연락처','고르신 분만 · .vcf 파일','tel')+
+      b('✍️','한 분씩','이름 · 번호만 적어도 됩니다','one')+
+    '</div>'+
+    '<div class="fst-n">🛡 <b>이미 계약한 분</b>은 넣을 때 표시하시면 <b>CS · 고객관리</b>로 바로 섭니다 — 첫 연락 목록에 안 섞입니다. '+
+      '🔒 파일은 이 기기 안에서만 읽고, 주민등록번호는 가져오지 않습니다.</div>'+
+  '</div>';
+}
+window.fstGo=function(k){
+  fstCss();
+  if(k==='one'){ if(typeof cregOpen==='function')cregOpen(); return; }
+  if(typeof cimpOpen==='function')cimpOpen('cli');
+  /* 폰이 연락처 고르기를 알면 <b>같은 누름</b> 안에서 바로 엽니다(브라우저가 사람의 누름 안에서만 열어 줌) */
+  if(k==='tel'&&fstTelOk())fstTelPick();
+};
+/* ── 📱 휴대폰 연락처 ── */
+function fstTelOk(){ try{ return !!(navigator.contacts&&typeof navigator.contacts.select==='function'); }catch(e){ return false; } }
+function fstTelHtml(){
+  fstCss();
+  return '<div class="fst-tel"><b>📱 휴대폰 연락처에서</b>'+
+    (fstTelOk()?('<button type="button" class="fst-telb" onclick="fstTelPick()">연락처에서 고르기</button>'+
+      '<span>고르신 분만 읽습니다 — 연락처 전체를 가져오지 않습니다.</span>'):'')+
+    '<span>연락처 앱의 <b>내보내기</b>로 만든 <b>.vcf</b> 파일을 위 「파일 고르기」 에 넣으셔도 됩니다 — '+
+      '아이폰은 iCloud 웹(icloud.com)의 연락처에서, 안드로이드는 연락처 앱에서 내보냅니다.</span></div>';
+}
+window.fstTelPick=function(){
+  if(!fstTelOk())return;
+  CIMP.err='';
+  navigator.contacts.select(['name','tel'],{multiple:true}).then(function(L){
+    var rows=[['이름','연락처']],i,c,nm;
+    for(i=0;i<(L||[]).length;i++){
+      c=L[i]||{}; nm=(''+((c.name&&c.name[0])||'')).replace(/^\s+|\s+$/g,'');
+      if(nm)rows.push([nm.slice(0,20),fstTel((c.tel&&c.tel[0])||'')]);
+    }
+    if(rows.length<2){ CIMP.err='고르신 연락처가 없습니다.'; cimpPaint(); return; }
+    CIMP.fname='📱 폰 연락처'; CIMP.sheets=[];
+    cimpTake(rows,'📱 고르신 연락처 '+(rows.length-1)+'분입니다.');
+  },function(){ CIMP.err='연락처를 못 열었습니다 — 위 「파일 고르기」 에 .vcf 파일로 넣어 주십시오.'; cimpPaint(); });
+};
+/* +82 10… → 010… (나라 번호를 떼고 앞에 0) · 나머지는 cimpPhone 이 모양을 잡습니다 */
+function fstTel(v){
+  var s=(''+(v||'')).replace(/^\s+|\s+$/g,'');
+  if(/^\+?82/.test(s.replace(/[\s\-()]/g,'')))s='0'+s.replace(/[\s\-()]/g,'').replace(/^\+?82/,'').replace(/^0/,'');
+  return s;
+}
+/* vCard 2.1 의 QUOTED-PRINTABLE(=EA=B9=80…) 풀기 — 안드로이드가 내보낸 옛 파일이 이 꼴입니다 */
+function fstQp(v){
+  try{
+    var b=[],i,c,e,k;
+    for(i=0;i<v.length;i++){
+      c=v.charAt(i);
+      if(c==='='&&/^[0-9A-Fa-f]{2}$/.test(v.substr(i+1,2))){ b.push(parseInt(v.substr(i+1,2),16)); i+=2; continue; }
+      e=unescape(encodeURIComponent(c)); for(k=0;k<e.length;k++)b.push(e.charCodeAt(k));
+    }
+    return new TextDecoder('utf-8').decode(new Uint8Array(b));
+  }catch(x){ return v; }
+}
+/* .vcf → 표 줄 [이름, 연락처, 생년]. 이름 · 휴대폰 · 생일만 읽습니다 — 메모 · 주소는 안 읽습니다(주민번호가 섞일 수 있는 칸) */
+function fstVcf(txt){
+  var lines=(''+txt).replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');
+  var rows=[['이름','연락처','생년']],cur=null,i,l,m,key,pa,val,p,t,y,nm;
+  for(i=0;i<lines.length;i++){
+    l=lines[i];
+    if(/^BEGIN:VCARD/i.test(l)){ cur={fn:'',n:'',tel:'',cell:'',by:''}; continue; }
+    if(/^END:VCARD/i.test(l)){
+      if(cur){ nm=(cur.fn||cur.n).replace(/^\s+|\s+$/g,''); if(nm)rows.push([nm.slice(0,20),cur.cell||cur.tel,cur.by]); }
+      cur=null; continue;
+    }
+    if(!cur)continue;
+    m=l.match(/^(?:[A-Za-z0-9\-]+\.)?([A-Za-z\-]+)((?:;[^:]*)?):(.*)$/); if(!m)continue;
+    key=m[1].toUpperCase(); pa=m[2].toUpperCase(); val=m[3];
+    if(/QUOTED-PRINTABLE/.test(pa)){
+      while(/=$/.test(val)&&i+1<lines.length){ val=val.slice(0,-1)+lines[++i]; }
+      val=fstQp(val);
+    }
+    val=val.replace(/\\,/g,',').replace(/\;/g,';');
+    if(key==='FN')cur.fn=val;
+    else if(key==='N'){ p=val.split(';'); cur.n=((p[0]||'')+(p[1]||'')).replace(/\s+/g,''); }
+    else if(key==='TEL'){ t=fstTel(val); if(/CELL|MOBILE/.test(pa)){ if(!cur.cell)cur.cell=t; } else if(!cur.tel)cur.tel=t; }
+    else if(key==='BDAY'){ y=(val.match(/(19|20)\d\d/)||[''])[0]; cur.by=y; }
+  }
+  return rows;
+}
+/* ── 🛡 이미 계약한 분 → DB 통합 CRM 에 CS(증권전달)로 ──
+   cimpGo 가 넣은 뒤 부릅니다. res 는 가져오기 끝 화면이 그대로 읽는 그 묶음이라 수가 한 곳에서 섭니다 (5번).
+   돌아온 번호의 <b>줄 번호(k)</b>로 사람을 찾습니다 — 차례를 믿지 않습니다 (판 X138). */
+function fstCsPut(res,byK){
+  var L=[],i,x,o;
+  for(i=0;i<((res&&res.put)||[]).length;i++){
+    x=res.put[i]; o=byK[x.k];
+    if(o&&x.id&&cimpIsCt(o))L.push({id:x.id,nm:o.nm,ph:(o.ex&&o.ex.ph)||''});
+  }
+  if(!L.length||typeof crmOneMake!=='function')return;
+  res.csAll=L.length;res.cs=0;res.csFail=0;res.csBusy=true;
+  crmOneRows(function(rows,why){
+    if(!rows){ res.csBusy=false;res.csFail=L.length;res.csWhy=why||'';try{ cimpPaint(); }catch(e0){} return; }
+    var j=0;
+    var next=function(){
+      if(j>=L.length){ res.csBusy=false; try{ if(typeof arLoad==='function')arLoad(true); }catch(e1){} try{ cimpPaint(); }catch(e2){} return; }
+      var y=L[j++];
+      crmOneMake(y.id,y.nm,{ph:y.ph,src:'old',stage:'증권전달',memo:'🛡 넣을 때 「이미 계약한 분」 · 계약일 모름'},function(ok,w){
+        if(ok)res.cs++; else{ res.csFail++; if(!res.csWhy)res.csWhy=w||''; }
+        if(j%5===0)try{ cimpPaint(); }catch(e3){}
+        next();
+      },rows);
+    };
+    next();
+  });
+}
 /* ══ ➕ <b>고객 넣기</b> — 어느 쪽인지 먼저 묻습니다 (판 X133 · creg*) ══
    사장님 말씀 (2026-10-19) — 「등록은 <b>오늘에서 바로</b> 할 수 있도록
    만들자. 그리고 <b>고객 365 / DB 이걸 구분을 잘 못하는 거 같아서</b>」.
@@ -31468,7 +31640,7 @@ function cregClose(){ var e=document.getElementById('cregSheet'); if(e)e.classLi
      배정 DB 는 <b>이미 있는 등록 창</b>(hdbNew)에 이름·번호를 채워 엽니다. 배정 한도를 세는 자는
      그 창 하나라서 거기를 지나야 합니다.
    ★ 실명은 이 기기에만, 서버에는 가린 이름만 (3번) — cliMake 가 그렇게 합니다.             */
-var CREG={step:1,nm:'',ph:'',src:'',ref:'',by:'',gd:'',say:'',busy:false};
+var CREG={step:1,nm:'',ph:'',src:'',ref:'',by:'',gd:'',say:'',ct:false,busy:false};
 var CREG_SRC=[['ref','🙌','소개'],['kin','👋','지인'],['new','🚪','개척'],['old','🪪','이미 내 고객이던 분']];
 function cregSrcName(k){ for(var i=0;i<CREG_SRC.length;i++)if(CREG_SRC[i][0]===k)return CREG_SRC[i][2]; return ''; }
 function cregDigits(v){ return (''+(v||'')).replace(/[^0-9]/g,''); }
@@ -31510,8 +31682,8 @@ function cregHold(){
   if((v=g('cregSay'))!==null)CREG.say=v.slice(0,140);
 }
 function cregOpen(){
-  cregCss();
-  CREG={step:1,nm:'',ph:'',src:'',ref:'',by:'',gd:'',say:'',busy:false};
+  cregCss(); fstCss();
+  CREG={step:1,nm:'',ph:'',src:'',ref:'',by:'',gd:'',say:'',ct:false,busy:false};
   cregPaint();
   var n=document.getElementById('cregNm'); if(n)try{ n.focus(); }catch(e){}
 }
@@ -31568,6 +31740,9 @@ function cregPaint(){
       h+='<button type="button" class="creg-chip'+(CREG.src===CREG_SRC[i][0]?' on':'')+'" onclick="cregHold();CREG.src=(CREG.src===\''+CREG_SRC[i][0]+'\'?\'\':\''+CREG_SRC[i][0]+'\');cregPaint()">'+
          CREG_SRC[i][1]+' '+CREG_SRC[i][2]+'</button>';
     h+='</div>'+
+       /* 🛡 판 X943 — 이미 계약한 분이면 DB 통합 CRM 에 CS(증권전달)로 · 안 누르면 예전처럼 첫 연락(미접촉) */
+       '<label class="creg-ct"><input type="checkbox" id="cregCt"'+(CREG.ct?' checked':'')+' onchange="CREG.ct=this.checked"/>'+
+         '<span>🛡 <b>이미 계약하고 증권까지 드린 분</b> — CS · 고객관리로 섭니다 <i>(안 누르면 첫 연락부터)</i></span></label>'+
        (CREG.src==='ref'?('<label class="creg-l" for="cregRef">누가 소개해 주셨나요 — 고객이면 이어지고, 아니면 가린 이름만 서버로</label>'+
          '<input class="creg-in" id="cregRef" maxlength="20" value="'+osEsc(CREG.ref)+'" placeholder="예: 홍갑돌">'):'')+
        '<div class="creg-2"><div><label class="creg-l" for="cregBy">태어난 해</label>'+
@@ -31638,7 +31813,7 @@ function cregMake(){
     /* cmSave 는 이 기기 칸을 <b>먼저</b> 고치고 서버로 보냅니다 — 창은 기다리지 않고 엽니다.
        서버가 못 받으면 cmSave 가 그렇다고 알립니다. */
     /* 🔗 판 X819 — DB 통합 CRM 에도 같은 분으로(있으면 잇고 없으면 한 줄) · 실명 · 개인 갈래 */
-    if(typeof crmOneMake==='function')crmOneMake(id,CREG.nm,{ph:CREG.ph,src:CREG.src,memo:CREG.say},function(ok,w){
+    if(typeof crmOneMake==='function')crmOneMake(id,CREG.nm,{ph:CREG.ph,src:CREG.src,memo:CREG.say,stage:(CREG.ct?'증권전달':'')},function(ok,w){
       if(!ok)toast('고객 365일엔 넣었는데 DB 통합 CRM 엔 못 올렸습니다 — '+(w||'')+' · 고객 목록 위 「한 번에 맞추기」 로 다시',8000);
       else try{ if(typeof arLoad==='function')arLoad(true); }catch(e5){}
     });
@@ -32118,6 +32293,14 @@ var CIMP_F=[
   {k:'exp',t:'월 고정지출', to:'ex',   man:true, hint:'만원',
    w:['지출','고정지출','생활비','월지출','expense'],
    rd:function(v,u){ return cimpMan(v,u); }},
+  /* 🛡 <b>이미 계약한 분인가</b> (판 X943 · fst* · 사장님 말씀 2026-12-15 「첫 시작이랑 고객넣기부터 진행해」) —
+     다른 CRM 에서 내보낸 명단이면 거의 다 기존 고객입니다. 안 물으면 300명이 전부 「첫 연락」 으로 서서
+     오늘 화면이 쓸모없어집니다. ★ 머리글이 <b>꼭 같을 때만</b> 잡습니다(exact) — 「계약자」 · 「계약금액」 은
+     이 칸이 아닙니다(사람 이름 · 돈). ★ 서버 칸이 아닙니다(CLI_EX 에 없음) — 넣을 때 DB 통합 CRM 단계로만 씁니다.
+     ★ 「아니오 · 미계약 · X」 처럼 <b>아니라고</b> 적힌 것과 비어 있는 것을 가릅니다 (1번). */
+  {k:'ct', t:'계약 여부', to:'ex', cli:true, exact:true, hint:'계약 · O · 가입일',
+   w:['계약','계약여부','계약유무','계약상태','기존계약','보유계약','계약일','계약일자','가입','가입여부','가입유무','가입일','가입일자','체결일','청약일'],
+   rd:function(v){ return cimpCt(v); }},
   {k:'memo',t:'메모',       to:'adds', hint:'첫 상담 전',
    w:['메모','비고','특이사항','참고','note','memo','remark','내용'],
    rd:function(v){ return cimpRrnOut(v); }}
@@ -32195,7 +32378,7 @@ function cimpDestNm(){ return cimpIsDb()?'📁 DB 통합 CRM (배정 DB)':'📇 
    표는 CIMP_F 한 벌이고 여기서 걸러만 냅니다 (5번). */
 function cimpFL(){
   var out=[],i;
-  for(i=0;i<CIMP_F.length;i++){ if(CIMP_F[i].db&&!cimpIsDb())continue; out.push(CIMP_F[i]); }
+  for(i=0;i<CIMP_F.length;i++){ if(CIMP_F[i].db&&!cimpIsDb())continue; if(CIMP_F[i].cli&&cimpIsDb())continue; out.push(CIMP_F[i]); }
   return out;
 }
 function cimpGuess(head){
@@ -32207,7 +32390,7 @@ function cimpGuess(head){
       if(used[j]||cimpLocked(head[j]))continue;
       n=cimpNorm(head[j]); if(!n)continue;
       var hit=false,w;
-      for(w=0;w<f.w.length;w++)if(n.indexOf(cimpNorm(f.w[w]))>=0){hit=true;break;}
+      for(w=0;w<f.w.length;w++)if(f.exact?(n===cimpNorm(f.w[w])):(n.indexOf(cimpNorm(f.w[w]))>=0)){hit=true;break;}
       if(hit){ map[j]=f.k; used[j]=1; break; }
     }
   }
@@ -32259,6 +32442,13 @@ function cimpYear(v){
   }
   return null;
 }
+/* 🛡 계약 칸 — 'y' 계약 · 'n' 아니라고 적힘 · '' 비어 있음(모름). 날짜가 적혀 있어도 계약입니다(가입일 칸) */
+function cimpCt(v){
+  var t=cimpTxt(v).toLowerCase().replace(/\s/g,'');
+  if(!t)return '';
+  if(/^(x|n|no|0|-|―|없음|무|아니오|아니요|아님|미계약|미가입|미체결|해당없음|가망|가망고객|예정|상담중)$/.test(t))return 'n';
+  return 'y';
+}
 function cimpSex(v){
   var s=cimpTxt(v); if(!s)return null;
   if(/^(남|남자|남성|m|male)$/i.test(s))return 'M';
@@ -32288,9 +32478,11 @@ var CIMP={open:false,step:'pick',fname:'',enc:'',bad:0,sheets:[],sheet:0,
              묻는 곳은 <b>cimpDest 하나</b>입니다 — 두 곳에서 각자 세면 읽은 파일은 DB 로,
              넣는 자리는 고객으로 갈라집니다 (5번). */
           dest:'cli',
+          /* 🛡 판 X943 — 이 파일 분들이 <b>모두</b> 이미 계약한 분인가(기본 꺼짐 · 사람이 누름) */
+          ctAll:false,
           sort:null,err:'',note:'',busy:'',at:0,of:0,res:null,_z:null,_ss:null};
 var CIMP_MAX=500;
-var CIMP_OK_EXT=/\.(xlsx|xlsm|csv|tsv|txt)$/i;
+var CIMP_OK_EXT=/\.(xlsx|xlsm|csv|tsv|txt|vcf|vcard)$/i;
 function cimpStamp(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   return '📁 엑셀에서 가져옴 ('+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+')';
@@ -32298,7 +32490,7 @@ function cimpStamp(){
 function cimpReset(){
   CIMP.step='pick';CIMP.fname='';CIMP.enc='';CIMP.bad=0;CIMP.sheets=[];CIMP.sheet=0;
   CIMP.head=[];CIMP.rows=[];CIMP.map={};CIMP.unit={};CIMP.grp=-1;CIMP.off={};
-  CIMP.maybe=false;CIMP.sort=null;CIMP.err='';CIMP.note='';CIMP.busy='';
+  CIMP.maybe=false;CIMP.sort=null;CIMP.err='';CIMP.note='';CIMP.busy='';CIMP.ctAll=false;
   CIMP._names=null;CIMP._namesAt=-1;
   CIMP.at=0;CIMP.of=0;CIMP.res=null;CIMP._z=null;CIMP._ss=null;
   /* ⚠ CIMP.dest 는 <b>안 지웁니다</b> — cimpOpen 이 열 때 정하고, 시트를 바꿔
@@ -32385,6 +32577,7 @@ function cimpShow(j){
   var t;
   if(k==='by')      t=v+'년';
   else if(k==='gd') t=(v==='M'?'남':'여');
+  else if(k==='ct') t=(v==='y'?'계약함 → CS':'아님');
   else if(f.man)    t=(typeof vizWon==='function')?vizWon(v):(v+'만원');
   else              t=''+v;
   return {t:t,raw:(t!==raw)?raw:''};
@@ -32407,6 +32600,14 @@ function cimpOne(r){
   o.g=(CIMP.grp>=0)?(cimpTxt(r[CIMP.grp])||'(빈칸)'):'';
   return o;
 }
+/* 🛡 <b>이분이 이미 계약한 분인가</b> — 묻는 곳은 여기 하나 (판 X943 · 5번). 「모두 계약」 을 누르셨으면
+   계약 칸에 <b>아니라고</b> 적힌 분만 빼고 다, 안 누르셨으면 계약 칸에 계약이라 적힌 분만 */
+function cimpIsCt(o){
+  var c=(o&&o.ex&&o.ex.ct)||'';
+  if(CIMP.ctAll)return c!=='n';
+  return c==='y';
+}
+function cimpCtN(P){ var n=0,i; for(i=0;i<(P||[]).length;i++)if(cimpIsCt(P[i]))n++; return n; }
 /* ── 🗂 <b>분류</b> — 사장님이 시키신 그 자리입니다 ──────────────────
    ★ 이미 계신 분을 <b>아직 못 읽었으면</b> 그렇다고 적고 넣기를 막습니다
      (1번). 안 읽은 것을 「없다」 로 읽으면 같은 분이 한 줄 더 생깁니다. */
@@ -32505,7 +32706,7 @@ function cimpClose(){
   var e=document.getElementById('cimpSheet'); if(e)e.classList.remove('on');
 }
 function cimpOpen(dest){
-  cimpCss(); cimpReset(); CIMP.open=true;
+  cimpCss(); fstCss(); cimpReset(); CIMP.open=true;
   /* 📁 판 X570 — 어디로 넣을지 <b>열 때 정합니다.</b> 안 주시면 예전처럼 내 고객입니다 */
   CIMP.dest=(dest==='db')?'db':'cli';
   if(cimpIsDb())dbimpReset();
@@ -32544,12 +32745,13 @@ function cimpPickHtml(){
     '<div class="cimp-d">이 파일은 <b>이 브라우저 안에서만</b> 읽습니다 — 서버로도, AI 로도 올리지 않습니다.</div>'+
     cimpSay()+
     '<label class="cimp-drop" id="cimpDrop">'+
-      '<input type="file" id="cimpFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt" onchange="cimpFile(this)"/>'+
+      '<input type="file" id="cimpFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.vcf" onchange="cimpFile(this)"/>'+
       '<span class="e">📂</span>'+
       '<b>파일 고르기</b>'+
       '<em>여기로 끌어다 놓으셔도 됩니다</em>'+
-      '<span class="k">엑셀 .xlsx · CSV .csv · 탭 .tsv/.txt</span>'+
+      '<span class="k">엑셀 .xlsx · CSV .csv · 탭 .tsv/.txt · 연락처 .vcf</span>'+
     '</label>'+
+    (cimpIsDb()?'':fstTelHtml())+
     '<div class="cimp-g"><b>구글 드라이브 · 구글 시트에 있으면</b><br/>'+
       '그 시트에서 <b>[파일 → 다운로드 → Microsoft Excel(.xlsx)]</b> 을 누르고, '+
       '내려받은 파일을 여기에 넣으시면 됩니다. '+
@@ -32589,6 +32791,13 @@ function cimpRead(f){
     var d=cimpDec(buf);
     CIMP.enc=d.enc;CIMP.bad=d.bad||0;
     if(!cimpTxt(d.txt)){ CIMP.busy='';CIMP.err='파일에 읽을 글이 없습니다.';cimpPaint();return; }
+    /* 📱 판 X943 — 폰 연락처를 내보낸 <b>.vcf</b> 면 그쪽으로(이름이 아니라 <b>속</b>을 봅니다) */
+    if(/BEGIN:VCARD/i.test(d.txt.slice(0,4000))){
+      var vr=fstVcf(d.txt); CIMP.sheets=[];CIMP.busy='';
+      if(vr.length<2){ CIMP.err='연락처 파일에서 이름을 한 분도 못 읽었습니다.';cimpPaint();return; }
+      cimpTake(vr,'📱 연락처 '+(vr.length-1)+'분을 읽었습니다 — 고객이 아닌 분(가족 · 친구 · 가게)은 다음 화면에서 빼실 수 있게 갈래를 붙이지 않았습니다. 넣기 전에 명단을 꼭 봐 주십시오.');
+      return;
+    }
     var c=cimpCsv(d.txt);
     CIMP.sheets=[];CIMP.busy='';
     cimpTake(c.rows, d.bad>0?('글자가 '+d.bad+'자 깨져 보입니다 — 엑셀에서 「CSV UTF-8」 로 다시 저장하시면 깔끔합니다.'):'');
@@ -32769,6 +32978,22 @@ function cimpSortHtml(){
        ' onchange="cimpMaybeSet(this.checked)"/><span>같은 이름이 계신 '+S.maybe.length+'명도 <b>같이 넣기</b>'+
        ' <i>(다른 분일 수 있어 기본은 안 넣습니다)</i></span></label>';
   }
+  /* 🛡 판 X943 — <b>이미 계약한 분</b>은 DB 통합 CRM 에 <b>CS · 고객관리</b>(증권전달)로 섭니다.
+     안 물으면 기존 고객 300명이 전부 「첫 연락」 으로 서서 오늘 화면이 쓸모없어집니다.
+     ★ 「계약완료」 가 아니라 「증권전달」 인 까닭 — 계약완료는 「증권 미전달 — 급함」 으로 오늘에 섭니다.
+       이미 증권을 받으신 분 300명이 다 급함으로 뜨면 안 됩니다. 계약일은 <b>안 지어 적습니다</b> (1번). */
+  if(!cimpIsDb()&&P.length){
+    var ctCol=false,cj; for(cj in CIMP.map)if(CIMP.map[cj]==='ct')ctCol=true;
+    var ctN=cimpCtN(P);
+    h+='<div class="cimp-ct">'+
+       '<label class="cimp-ck"><input type="checkbox"'+(CIMP.ctAll?' checked':'')+' onchange="cimpCtSet(this.checked)"/><span>'+
+       '🛡 이 파일의 분들은 <b>모두 이미 계약한 분</b>입니다 <i>(증권까지 드린 기존 고객 — 다른 CRM 에서 옮겨 오실 때)</i></span></label>'+
+       '<div class="cimp-ctn" data-ask="계약한분수">'+(ctN
+         ?('<b>'+ctN+'분</b>은 <b>CS · 고객관리</b>로 섭니다 — 첫 연락이 아니라 안부 · 소개 차례로. 나머지 '+(P.length-ctN)+'분은 첫 연락부터.')
+         :(ctCol?'계약 칸에 「계약」 이라 적힌 분이 없습니다 — 모두 첫 연락부터 섭니다.'
+                :'계약 칸이 없어 모두 <b>첫 연락</b>부터 섭니다. 기존 고객이면 위를 눌러 주십시오.'))+
+       '</div></div>';
+  }
   if(S.gl.length){
     h+='<div class="cimp-grp"><b>갈래 — '+osEsc(cimpTxt(CIMP.head[CIMP.grp]))+'</b>';
     for(i=0;i<S.gl.length;i++){
@@ -32823,7 +33048,7 @@ function cimpList(P){
     '<table><tbody>';
   for(i=0;i<n;i++){
     o=P[i];
-    h+='<tr><td class="nm">'+osEsc(o.nm)+'</td>'+
+    h+='<tr><td class="nm">'+osEsc(o.nm)+(cimpIsCt(o)?' <span class="cimp-cs">CS</span>':'')+'</td>'+
        '<td>'+(o.ex.ph?osEsc(o.ex.ph):osNoVal())+'</td>'+
        '<td>'+(o.ex.by?osEsc(''+o.ex.by+'년'):osNoVal())+'</td>'+
        '<td>'+(o.ex.gd==='M'?'남':(o.ex.gd==='F'?'여':osNoVal()))+'</td>'+
@@ -32833,6 +33058,7 @@ function cimpList(P){
   return h;
 }
 window.cimpMaybeSet=function(on){ CIMP.maybe=!!on;cimpPaint(); };
+window.cimpCtSet=function(on){ CIMP.ctAll=!!on;cimpPaint(); };
 window.cimpGrpOff=function(ix,off){
   var S=CIMP.sort,g=(S&&S.gl&&S.gl[ix])||'';
   if(!g)return;
@@ -32872,7 +33098,10 @@ window.cimpGo=function(){
   /* 새로 넣을 분이 없으면 <b>넣기를 아예 안 부릅니다</b> — 부르면 「넣을 분이
      없습니다」 가 돌아와 사장님은 갈래도 안 붙은 줄 아십니다 (1번) */
   if(!P.length){ after({ok:0,fail:0,noid:0,why:'',note:'',ids:[],put:[]}); return; }
+  /* 🛡 판 X943 — 돌아온 번호가 <b>어느 줄</b>의 것인지 알아야 계약한 분을 고릅니다(차례를 믿지 않음 · 판 X138) */
+  var byK={},pi; for(pi=0;pi<P.length;pi++){ P[pi].k=P[pi].i; byK[P[pi].i]=P[pi]; }
   cliMakeMany(P,function(at,of){ CIMP.at=at;CIMP.of=of;cimpPaint(); },function(res){
+    try{ fstCsPut(res,byK); }catch(eCs){}
     /* ★ <b>갈래도 같이 적습니다</b> (판 X394) — 안 적으면 가져오기 화면에서만
        나뉘고 고객 365일에서는 한 글자도 안 보입니다. 한 번에 넣습니다 (7번). */
     try{ if(typeof cmSrcSaveMany==='function')cmSrcSaveMany(res&&res.put,function(why){
@@ -32904,6 +33133,10 @@ function cimpDoneHtml(){
     cimpBucket('🗂','이미 계신 분께 갈래를 붙임',fl,'새로 넣지 않고 갈래만 적었습니다','ok')+
     cimpBucket('⛔','갈래를 못 적음',r.fillFail||0,r.fillWhy||'','bad')+
     cimpBucket('🔢','넣었지만 번호를 못 받음',r.noid,'실명이 이 기기에 안 담겼습니다 — 고객 365일에서 이름을 고쳐 주십시오','warn')+
+    /* 🛡 판 X943 — 이미 계약한 분은 <b>CS · 고객관리</b>로. 하는 중이면 그렇다고(다 끝나기 전엔 수를 안 만듦 · 1번) */
+    (r.csAll?(r.csBusy?cimpBucket('🛡','CS · 고객관리로 올리는 중',r.cs||0,(r.cs||0)+' / '+r.csAll,'ok')
+                      :cimpBucket('🛡','CS · 고객관리로 섬',r.cs||0,'DB 통합 CRM 단계 「증권전달」 — 오늘에 「첫 연락」 으로 안 섭니다','ok')):'')+
+    cimpBucket('⛔','CS 로 못 올림',r.csFail||0,(r.csWhy||'')+' — 고객 창 「단계 ▾」 에서 고쳐 주십시오','bad')+
     '</div>';
   if(r.note)h+='<div class="cimp-note">'+osEsc(r.note)+'</div>';
   if(r.fillNote)h+='<div class="cimp-note">'+osEsc(r.fillNote)+'</div>';
@@ -84269,7 +84502,7 @@ function osRenderList(){
     osSetList(h+'<div class="osc-empty">'+(q
       ?('"'+osEsc(q)+'" 로 찾은 고객이 '+(who?('<b>'+osEsc(who)+'</b> 담당 중에는 '):'')+'없습니다. 실명·초성·연락처 뒷자리·가족 이름·담당자 이름으로도 찾을 수 있습니다.')
       :(who?('<b>'+osEsc(who)+'</b> 이(가) 맡은 고객이 없습니다.')
-          :'아직 등록된 고객이 없습니다. 위 <b>+ 새 고객</b>으로 시작하세요.'))+'</div>');
+          :'아직 등록된 고객이 없습니다. 위 <b>+ 새 고객</b>으로 시작하세요.'))+'</div>'+(q?'':fstHtml('list')));
     return;
   }
   if(q||who)h+='<div class="cm-lab" style="margin:0 0 8px">'+
