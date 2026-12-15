@@ -1023,7 +1023,8 @@
     var h = realBand(CL.nr.length) + T(function () { try { g.cregCss(); } catch (eC) {} return g.crmOneBand(); }, '') + '<div class="list ol">', left = CL.n, shown = 0;
     if (!rows.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
-        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>';
+        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>' +
+        (q ? '' : T(function () { return g.fstHtml('list'); }, ''));   /* 👋 판 X948 — 첫 시작(index.html fst* · 한 분도 없다고 확실할 때만) */
     } else {
       GRP.forEach(function (G) {
         var L = B[G[0]]; if (!L.length || left <= 0) return;
