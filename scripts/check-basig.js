@@ -3,7 +3,7 @@
      「처음에 보장분석 전후 비교자료로 할 때, 좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 보여줄 수 있도록 해줘 만들기에서」
      「전후 입력하는 것도 좌우로 비교되게끔 하고, 글씨, 테마 등은 그대로 복사해서 쓸 수 있도록 해. 우리도 다 보여줄 수 있도록」
 
-   [1] 판이 맨 위에 선다 — 지금 | 바꾸면 두 카드 · 계약 수 · 월 보험료가 premCalc() 와 같다(한 화면 두 답 0 · 5번)
+   [1] 전·후 입력(제안서 넣는 곳)이 고객 줄 바로 밑 · 판은 그 아래 (판 X937 「제안서 전후 입력하는 부분을 맨 위로 올려줘 고객정보 밑에」) — 지금 | 바꾸면 두 카드 · 계약 수 · 월 보험료가 premCalc() 와 같다(한 화면 두 답 0 · 5번)
    [2] 한 줄 말 — 보험료 차이 · 점수가 fitCalc() 와 같다 · 화살표 글자가 그림으로 갈려 비지 않는다
    [3] 8칸 판정 — fitCalc() 등급 그대로(○ 충분 · △ 부족 · ✕ 없음) · 좋아진 칸만 테두리 ·
        소득 · 생활비가 없으면 「충분」 이라 하지 않고 「있음 · 없음」 만(지어내지 않음 · 1번)
@@ -53,17 +53,20 @@ const head = (t) => console.log('\n' + t);
   });
   await pg.waitForTimeout(300);
 
-  head('[1] 판이 맨 위 — 지금 | 바꾸면 두 카드');
+  head('[1] 입력이 고객 줄 바로 밑 · 판은 그 아래 — 지금 | 바꾸면 두 카드');
   const r1 = await pg.evaluate(() => {
     const b = document.getElementById('bsgBoard'), c = document.getElementById('bsgCols');
     if (!b) return { has: false, now: '', aft: '' };
     const P = premCalc(), D = bmkData();
     const card = (k) => { const e = b.querySelector('.bsg-c.' + k); return e ? e.querySelector('.cv').innerText.replace(/\s+/g, ' ') : ''; };
-    return { has: !!b, order: !!(b && c && (b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    const pv = c && c.previousElementSibling;
+    return { has: !!b, order: !!(b && c && (c.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      under: !!(pv && /bwk-who/.test(pv.className + ' ' + (pv.querySelector('.bwk-who') ? 'bwk-who' : ''))), prev: pv ? pv.className : '',
       now: card('now'), aft: card('aft'), monB: fee(P.monB), monA: fee(P.monA), nB: D.nB, nA: D.nA,
       sideBySide: (() => { const a = b.querySelector('.bsg-c.now').getBoundingClientRect(), z = b.querySelector('.bsg-c.aft').getBoundingClientRect(); return Math.abs(a.top - z.top) < 2 && a.right <= z.left; })() };
   });
-  is(r1.has && r1.order, '「전 · 후 한눈에」 판이 입력 칸보다 위에 선다');
+  is(r1.has && r1.order, '전·후 입력 칸(① 지금 · ② 바꾸면 · 제안서)이 「전 · 후 한눈에」 판보다 위에 선다');
+  is(r1.under, '입력 칸이 고객 줄 바로 밑에 선다 (바로 앞: ' + r1.prev + ')');
   if (!r1.has) { console.log('\n✗ 판이 없어 뒤는 재지 않습니다'); await br.close(); srv.close(); process.exit(1); }
   is(r1.sideBySide, '지금 | 바꾸면 두 카드가 좌우로 나란히');
   is(r1.now.indexOf('보험 ' + r1.nB + '건') >= 0 && r1.now.indexOf('월 ' + r1.monB) >= 0, '지금 카드 = 계약 ' + r1.nB + '건 · 월 ' + r1.monB + ' (premCalc 그대로) — 「' + r1.now + '」');
