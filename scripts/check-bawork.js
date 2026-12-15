@@ -113,16 +113,16 @@ srv.listen(PORT, async () => {
   is(/cancel/.test(r3.cls) && /해지/.test(r3.on) && /빠집니다/.test(r3.txt), '줄이 해지로 보이고 글자로도 말한다 — 「' + r3.on + '」');
   await pg.evaluate((i) => setAct(i, 'keep'), r3.i);
 
-  head('[4] ✏️ 고치기 → 예전 편집판 그대로');
+  head('[4] ✏️ 고치기 → 예전 편집판 그대로 (판 X943 부터 팝업 안에)');
   const r4 = await pg.evaluate(() => {
     document.querySelector('#bwkHave .bwk-row .bwk-ic').click();
-    const ed = document.querySelector('#bwkHave .bwk-edit .pol.open');
+    const ed = document.querySelector('#bwkPop .pol.open');
     const has = !!(ed && ed.querySelector('input'));
-    polFold(S.before[0].id);
-    return { has, back: !document.querySelector('#bwkHave .bwk-edit') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
+    bwkPopClose();
+    return { has, back: !document.querySelector('#bwkPop') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
   });
-  is(r4.has, '편집판(.pol.open · 적는 칸)이 그 줄 자리에 펴진다');
-  is(r4.back, '다시 접으면 한 줄로 돌아온다');
+  is(r4.has, '편집판(.pol.open · 적는 칸)이 팝업에 뜬다');
+  is(r4.back, '닫으면 한 줄 그대로 돌아온다');
 
   head('[5] 지운 기능이 없다 — 예전 단추가 하는 일이 작업대 어딘가에');
   const r5 = await pg.evaluate(() => {
@@ -172,7 +172,7 @@ srv.listen(PORT, async () => {
   const r8 = await pp.evaluate(() => {
     const small = [];
     [].forEach.call(document.querySelectorAll('#app .bwk button, #app .bwk select, #app .bwk input'), (x) => {
-      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit')) return;
+      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit, .bwk-pop')) return;
       if (r.height < 44) small.push((x.textContent || x.tagName).trim().slice(0, 12) + ' ' + Math.round(r.height));
     });
     const dk = document.querySelector('.bwk-dock'), ds = dk && getComputedStyle(dk);

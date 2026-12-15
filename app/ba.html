@@ -11416,8 +11416,9 @@ function ppCov(P){var cov={},n=0,ext=[];
   return {cov:cov,n:n,ext:ext};}
 function ppPush(P,name){var c=ppCov(P);if(!c.n&&!c.ext.length)return null;
   var d=new Date(),st=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
+/* 판 X943 — 만들기 화면(작업대)에서는 넣자마자 펴지 않습니다: 고치기가 팝업이라 여러 장을 넣으면 팝업이 저절로 떴습니다. 옛 화면(자세히)은 그대로 폅니다 */
   var p={id:nid(),co:P.co||'',nm:P.nm||'',term:P.term||'',start:st,years:P.years||'',premMan:P.premMan||'',premMan2:'',act:'keep',kb:false,cov:c.cov,cov2:{},pp:name,ext:c.ext};
-  S.after.push(p);S.polOpen[p.id]=true;return {p:p,n:c.n,ext:c.ext.length};}
+  S.after.push(p);if(!(typeof bwkOn==='function'&&bwkOn()))S.polOpen[p.id]=true;return {p:p,n:c.n,ext:c.ext.length};}
 function ppGo(){
   var X=window.__PP;if(!X)return;
   var r=ppPush(X.P,X.name);

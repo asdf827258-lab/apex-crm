@@ -113,7 +113,8 @@ const DOCS = {
         raws: P.rows.concat(P.ext, P.other).map(r => r.raw), ext: P.ext.filter(r => r.on).map(r => ({ d: r.d, v: r.v, raw: r.raw })),
         tv: P.rows.concat(P.ext).filter(r => r.tv != null).map(r => [r.k || r.d, r.tv, r.v]), html,
         added: S.after.length > n0 ? { cov: p.cov, ext: p.ext } : null,
-        tag: (function () { const c = Array.from(document.querySelectorAll('.pol.new')).pop(); return !!c && !!c.querySelector('.tag.pp') && !c.querySelector('.tag.hand'); })() };
+        /* 판 X943 — 만들기 화면은 넣자마자 펴지 않습니다(고치기가 팝업) — 그 계약을 열어 고치는 판에서 표시를 봅니다 */
+        tag: (function () { if (S.after.length > n0) { S.polOpen[p.id] = true; render(); } const c = Array.from(document.querySelectorAll('.pol.new')).pop(); const t = !!c && !!c.querySelector('.tag.pp') && !c.querySelector('.tag.hand'); if (typeof bwkPopClose === 'function') bwkPopClose(); return t; })() };
     }, [B64[k], k + '.pdf']);
   }
 
