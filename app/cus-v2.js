@@ -306,6 +306,8 @@
   /* 단계 여섯 칸 — 시안 그대로. 라이브 단계(APEX_STAGE.order)를 칸에 담습니다.
      ★ 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — AP 가 만남 · 보장분석 · 제안을 다 품습니다.
        그래서 「보장분석」 · 「제안」 두 칸은 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜지고, 청약(PC)부터 「지남」 으로 켜집니다.
+       ★ 판 X950 (2026-12-15 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」) — 칸 뜻은 AP = 첫 만남 · 보장분석, PC = 제안 · 청약.
+         라이브 단계 값은 그대로라 켜지는 칸도 그대로입니다(제안만 따로 된 값은 없습니다).
        청약 칸은 옛 뜻 「CS」(청약 중)로 적힌 분도 받습니다(APEX_STAGE.posOf 와 같은 자) · 관리 칸이 새 CS 입니다 */
   var STG = [
     { t: '첫 전화', ab: 'TA', s: ['미접촉', '부재', 'TA'] },
@@ -1023,7 +1025,8 @@
     var h = realBand(CL.nr.length) + T(function () { try { g.cregCss(); } catch (eC) {} return g.crmOneBand(); }, '') + '<div class="list ol">', left = CL.n, shown = 0;
     if (!rows.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
-        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>';
+        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>' +
+        (q ? '' : T(function () { return g.fstHtml('list'); }, ''));   /* 👋 판 X948 — 첫 시작(index.html fst* · 한 분도 없다고 확실할 때만) */
     } else {
       GRP.forEach(function (G) {
         var L = B[G[0]]; if (!L.length || left <= 0) return;
