@@ -1052,7 +1052,7 @@ body.present .pic .ihs-head h2{font-size:clamp(28px,3vw,44px)}
 .ih-say.short{background:#fef2f2;color:#991b1b} .ih-say.ok{background:#ecfdf5;color:#065f46}
 .ih-note{margin-top:12px;font-size:12.5px;color:var(--ink3);line-height:1.6}
 
-/* 판 X947 · 사장님 말씀 2026-12-15 「이제 전체적으로 그림과, 뉴스, 위기감조성, 사진등 직관적인 비교를 위해 그래프등 도표등도 필요해요~ 발표덱에 있는 모든 내용들이」
+/* 판 X951 · 사장님 말씀 2026-12-15 「이제 전체적으로 그림과, 뉴스, 위기감조성, 사진등 직관적인 비교를 위해 그래프등 도표등도 필요해요~ 발표덱에 있는 모든 내용들이」
    → 상속 덱(판 X945)의 그림 틀을 <b>.pic</b> 한 벌로 모아 다른 덱도 같이 씁니다. 덱마다 다른 것은 강조색 셋(--ih · --ih-l · --ih-d)뿐.
    연금(pw)은 빨강 = 비는 돈 · 남색 = 버는/준비된 돈 · 초록 = 연금. 사진은 남의 것을 쓰지 않고 인쇄에서 뭉개져 그림으로 그립니다(9번). */
 .pic.pw{--ih:#e0464f;--ih-l:#fdeeee;--ih-d:#b3262f}
@@ -1239,7 +1239,7 @@ h2 em.e{color:var(--edu-d)}
 .linkrow a:hover{background:var(--edu-l);border-color:#d9cbf5;color:var(--edu-d)}
 
 
-/* ══ 판 X948 · 시그널플래너 옷 — 사장님 말씀 2026-12-15 「말이 어려우니 비유나, 테마를 시그널플래너 테마로 전체적으로 바꿔줘」
+/* ══ 판 X952 · 시그널플래너 옷 — 사장님 말씀 2026-12-15 「말이 어려우니 비유나, 테마를 시그널플래너 테마로 전체적으로 바꿔줘」
    색 · 글꼴은 보장 전·후 만들기(판 X832 · app/ba-sig.js)에서 <b>시그널플래너 화면을 재어 온 값</b> 그대로입니다 —
    보라 #5025FF · 연보라 #F2EEFF · 회색 바탕 #F2F3F6 · 글씨 #141824 · Pretendard 굵게 · 둥근 흰 카드(24px · 테두리 없음).
    덱마다 따로 있던 강조색(금 · 초록 · 주황 · 자주 · 보라)을 <b>보라 한 벌</b>로 모읍니다. 빨강은 「비는 곳 · 전」 에만 남깁니다.
@@ -1302,7 +1302,7 @@ body{letter-spacing:-.02em}
 </div>
 
 
-<!-- 판 X947 — 그림 글자(아이콘)는 덱 전체가 같이 씁니다. 전에는 상속 칸 안에 있었습니다 -->
+<!-- 판 X951 — 그림 글자(아이콘)는 덱 전체가 같이 씁니다. 전에는 상속 칸 안에 있었습니다 -->
 <svg class="ih-sprite" aria-hidden="true" width="0" height="0" style="position:absolute">
   <defs>
     <symbol id="ihi-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
@@ -5825,13 +5825,13 @@ const NPS = [[100,9,196670],[200,18,247100],[300,27,298540],[400,36,349480],[500
 const BYAGE = [[20,45,789166],[30,45,660000],[40,45,507500],[50,45,349166]];
 (function(){
   const mx = Math.max(...NPS.map(r=>r[2]));
-  /* 판 X947 — 소득 구간별 표를 막대로. 맨 위에 적정생활비 320만원(math 장과 같은 값)을 세워 거리를 눈으로 봅니다 */
+  /* 판 X951 — 소득 구간별 표를 막대로. 맨 위에 적정생활비 320만원(math 장과 같은 값)을 세워 거리를 눈으로 봅니다 */
   const NEED = 3200000;
   const row = (k,v,cls,sub) => `<div class="pw-row ${cls}"><span class="k">${k}${sub?'<small>'+sub+'</small>':''}</span>
       <span class="b"><i style="width:${(v/NEED*100).toFixed(1)}%"></i></span><b class="v">${nf(v)}원</b></div>`;
   document.getElementById('npsBars').innerHTML = row('적정생활비', NEED, 'need', '부부 · 월') +
     NPS.map(r=>row('월 '+r[0]+'만원 소득', r[2], r[0]===590?'top':'', '보험료 월 '+r[1]+'만원')).join('');
-  /* 판 X947 — 가입 연령별 표를 막대로 (같은 BYAGE 한 벌에서 그립니다 · 5번) */
+  /* 판 X951 — 가입 연령별 표를 막대로 (같은 BYAGE 한 벌에서 그립니다 · 5번) */
   const mx2 = Math.max(...BYAGE.map(r=>r[2]));
   document.getElementById('ageBars').innerHTML = BYAGE.map((r,i)=>`
     <div class="pw-col${i===0?' first':''}${i===BYAGE.length-1?' last':''}">
@@ -9600,7 +9600,7 @@ const CPN = { items:null, busy:false, err:'', at:'' };
 const EDU_KW = ['사교육','사교육비','교육비','학원비','등록금','대학등록금','유학','유학비',
   '조기유학','어학연수','학자금','교육급여','아동수당','부모급여','첫만남이용권','출산장려금',
   '양육비','보육료','육아휴직','저출산','학비','입시','환율','원·달러','원달러','고환율','달러'];
-/* 판 X947 — 연금 덱에도 「오늘 기사」 (사장님 말씀 2026-12-15 「그림과, 뉴스, 위기감조성 … 발표덱에 있는 모든 내용들이」). 받는 길은 이 한 벌 */
+/* 판 X951 — 연금 덱에도 「오늘 기사」 (사장님 말씀 2026-12-15 「그림과, 뉴스, 위기감조성 … 발표덱에 있는 모든 내용들이」). 받는 길은 이 한 벌 */
 const PEN_KW = ['국민연금','연금개혁','기금 소진','기금소진','노후','은퇴','노인빈곤','개인연금','퇴직연금','연금저축','노후자금','고령화','초고령'];
 const NWS = {
   pen: { cat:'생활정책,경제',        kw:PEN_KW, st:{ items:null, busy:false, err:'', at:'' },

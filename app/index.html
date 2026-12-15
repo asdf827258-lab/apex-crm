@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261215d"></script>
+<script src="apex-claim-send.js?v=20261215e"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23382,8 +23382,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 17:38';
-var APP_BUILD_NOTE='✏️ <b>보험 고치기를 팝업으로</b>(판 X943 · 사장님 말씀 2026-12-15 「기존 보험, 새로운 보험 수정하는 화면은 팝업을 띄워서 수정할수 있도록 만들고」) — 보장 전·후 만들기에서 ✏️ 고치기 · ＋ 손으로가 화면 위 창으로 뜨고(좌우 두 칸은 그대로), 폰은 고객 정보가 한 줄 + 「✏️ 고객 정보」 창 · 같이 나가는 판: 💰 <b>지급 결과 안내</b>(판 X944 · 사장님 말씀 2026-12-15 「지급 결과 안내 툴도 만들어줘」) — 고객 창 「🧾 청구」 의 지급 · 감액 · 부지급 줄에 「💬 결과 안내」 : 고객님께 보낼 세로 한 장 · 글. 지급액은 그 줄에 적힌 원 단위 그대로, 내보내기 전 「보험사 지급 안내문의 금액과 같나요?」 를 한 번 묻습니다. 부지급은 글로 통보하지 않고 통화 시간을 여쭙니다. 이름 · 진단명은 안 나갑니다. 알림톡 틀 둘(지급 결과 · 통화 요청) 문구도 함께 — 바로 앞 판 X942(교과서 줄)도 들어 있습니다.';
+var APP_BUILD='2026-12-15 18:09';
+var APP_BUILD_NOTE='🗂 <b>전체 청구 한 판</b>(판 X947 · 사장님 말씀 2026-12-15 「전체 청구 한판 만들고 머지해」) — 바로 앞 판 X943(보험 고치기 팝업)도 들어 있습니다. 청구 화면에 「🗂 전체 청구」 탭: 모든 고객의 청구를 상태별 칩(보완 필요 · 재심 · 접수가 위)으로 모으고, 줄을 누르면 그 분 「🧾 청구」 로 갑니다. 서버는 탭을 처음 열 때 한 번만 읽고, 서버 규칙이 옛 것이면 읽지 않습니다. 이름은 가림이 기본(👁 이름 보기). 지급액 합은 적힌 줄만 · 금액 모름은 따로 셉니다.';
 
 
 
@@ -49336,11 +49336,13 @@ function clmSetFilter(f){CLM.filter=f;var b=$('clmBody');if(b)b.innerHTML=clmBod
 function clmBody(){
   var h='<div class="clm-tabs">'+
     '<button class="clm-tab'+(CLM.tab==='send'?' on':'')+'" onclick="clmGo(\'send\')">📮 보험사로 보내기</button>'+
+    '<button class="clm-tab'+(CLM.tab==='board'?' on':'')+'" onclick="clmGo(\'board\')">🗂 전체 청구</button>'+   /* 🗂 판 X947 */
     '<button class="clm-tab'+(CLM.tab==='scenario'?' on':'')+'" onclick="clmGo(\'scenario\')">🩺 질병별 사례(분류·소~대)</button>'+
     '<button class="clm-tab'+(CLM.tab==='library'?' on':'')+'" onclick="clmGo(\'library\')">지급사례 라이브러리</button>'+
     '<button class="clm-tab'+(CLM.tab==='intake'?' on':'')+'" onclick="clmGo(\'intake\')">청구 접수 도우미</button>'+
     '<button class="clm-tab'+(CLM.tab==='guide'?' on':'')+'" onclick="clmGo(\'guide\')">올바른 사용법</button></div>';
   if(CLM.tab==='send')return h+((typeof clsView==='function')?clsView():'<div class="clm-disc">보내기 화면(apex-claim-send.js)을 읽지 못했습니다 — 새로고침해 주세요.</div>');
+  if(CLM.tab==='board')return h+((typeof clsBoard==='function')?clsBoard():'<div class="clm-disc">전체 청구(apex-claim-send.js)를 읽지 못했습니다 — 새로고침해 주세요.</div>');
   if(CLM.tab==='guide')return h+clmGuideView();
   if(CLM.tab==='intake')return h+clmIntakeView();
   if(CLM.tab==='scenario')return h+clmScenarioView();

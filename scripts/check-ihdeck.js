@@ -33,7 +33,7 @@ is(/\[[^\]]*'h'[^\]]*\]\.includes\(trk\)/.test(DK), '덱이 track=h 를 받는�
 is(/APEX_TRACK_OF\s*=\s*\{[^}]*inherit\s*:\s*'h'/.test(FIN), '계산기 상속·증여 화면 → 상속 트랙 (APEX_TRACK_OF)');
 
 console.log('\n[2] 세금 숫자를 적지 않는다');
-/* 판 X947 — 상속 칸에 그림 틀 이름(pic)이 붙어 class 가 늘었습니다. 꼴 대신 id 로 칸 머리를 찾습니다 (8번) */
+/* 판 X951 — 상속 칸에 그림 틀 이름(pic)이 붙어 class 가 늘었습니다. 꼴 대신 id 로 칸 머리를 찾습니다 (8번) */
 const a = DK.search(/<div class="track[^"]*" id="trackH">/), b = DK.indexOf('<section id="faq"', a);
 const H = a > 0 && b > a ? DK.slice(a, b).replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ') : '';
 const nums = (H.match(/\d[\d,.]*\s*(%|퍼센트|개월|년|억|만원|세\b)/g) || []);
