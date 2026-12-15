@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -44,6 +44,10 @@ if (RV === 22) JS = JS.replace("pend: '', ask: [],", "pend: '', ask: ['진단서
 if (RV === 23) JS = JS.replace("hi: '고객님, 보험금 청구를 도와드릴게요.'", "hi: (cur() ? cur().name : '고객') + '님, 보험금 청구를 도와드릴게요.'");
 if (RV === 24) JS = JS.replace("return idbDo('readwrite', function (st) { return st.put(v, k); })", "lsSet('apex_cls_form_' + k, v); return idbDo('readwrite', function (st) { return st.put(v, k); })");
 if (RV === 25) JS = JS.replace("(c && S.real) ? String(c.name || '') : ''", "c ? String(c.name || '') : ''");
+if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
+if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
+if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
+if (RV === 30) JS = JS.replace("    h += monHtml();\n", "    h += monHtml();\n    setInterval(monLoad, 60000);\n");
 if (RV === 26) JS = JS.replace("['ph', '고객 연락처',", "['rrn', '주민번호', function () { return ''; }],\n    ['ph', '고객 연락처',");
 if (RV === 9) JS = JS.replace("if (!ok) { end(null); return null; }", "").replace(/var ok = window\.confirm\(/, 'var ok = true || (');
 if (RV === 8) DATA = DATA.replace(/"name":\s*"메리츠화재"/, '"name":"메리츠"');
@@ -116,7 +120,11 @@ is(!/localStorage\.setItem\([^)]*files|S\.files\)/.test(JS.replace(/S\.files\.ma
 /* ⚠ 판 X901 — 예외 하나: 「📠 바로 팩스 보내기」 를 누를 때만 /api/claim-fax 를 지납니다(사장님 「그 다음것해」) */
 const fetches = (JSC.match(/fetch\(/g) || []).length;
 is(fetches === 1 && /return fetch\(FAX_API,/.test(JSC) && /var FAX_API = '\/api\/claim-fax';/.test(JS), '  서버를 부르는 곳은 「바로 팩스」 한 곳뿐 (/api/claim-fax) — 받은 수 ' + fetches);
-is(!/XMLHttpRequest|osClient\(|\.from\(|setInterval/.test(JSC), '  다른 서버 길 · 되풀이 부름 0 (7번)');
+/* ⚠ 판 X935 — 예외 하나 더: 「🧾 이 달 청구 기록 불러오기」 를 누를 때만 claims 를 한 번 읽습니다(monLoad 안 · 읽기만) */
+const JSX = JSC.replace((JSC.match(/function monLoad\(force\) \{[\s\S]*?\n  \}\n/) || [''])[0], '');
+is((JSC.match(/\.from\(/g) || []).length === 1 && /sb\.from\('claims'\)\.select\(/.test(JSC) && !/\.from\([^)]*\)\s*\.(insert|update|upsert|delete)\(/.test(JSC),
+   '  서버 표는 월별 현황의 claims 읽기 한 곳뿐 · 쓰기 0');
+is(!/XMLHttpRequest|osClient\(|\.from\(|setInterval/.test(JSX), '  그 밖의 서버 길 · 되풀이 부름 0 (7번)');
 const FX = (JSC.match(/function fax\(k\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/window\.confirm\(/.test(FX) && FX.indexOf('window.confirm(') < FX.indexOf('dryRun: false'), '  ★★ 보내기 전에 한 번 더 묻는다 — 미리보기(dryRun) → 확인 → 보냄');
 is(FX.indexOf("call({ to: fx.no, pdf: pdf, co: co.name })") >= 0, '  첫 부름은 미리보기다 (dryRun 을 안 적으면 서버가 미리보기로 받는다)');
@@ -247,6 +255,42 @@ is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기
 is(FF && !/rrn|주민|계좌|acct|birth|생년/i.test(FF), '  채우는 칸에 주민번호 · 계좌 · 생년월일이 없다 (3번)');
 is(/\(c && S\.real\) \? String\(c\.name/.test(FF), '  이름은 「실명 넣기」 를 켰을 때만');
 is((JSC.match(/var FORM_F = \[/g) || []).length === 1 && !/apex_cls_forms/.test(R('app/apex-kv-sync.js')), '  칸 표는 하나 · 양식 서랍은 기기 나눔(apex-kv-sync)이 안 건드린다');
+
+console.log('\n⑤-9 📊 월별 청구 현황 (판 X935)');
+(function () {
+  const vm = require('vm'), store = {};
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } } };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); return; }
+  const M = ctx.CLS_MON;
+  if (!M) { is(false, '  CLS_MON 이 없습니다'); return; }
+  const at = (y, m, d) => new Date(y, m - 1, d, 10).toISOString();
+  store.apex_cls_log_v1 = JSON.stringify([
+    { at: at(2026, 12, 1), cid: 'a', co: '메리츠화재', ch: 'fax', via: 'app', st: { statusCode: '4000' }, ok: at(2026, 12, 9) },
+    { at: at(2026, 12, 5), cid: 'b', co: '메리츠화재', ch: 'email' },
+    { at: at(2026, 12, 7), cid: 'c', co: '삼성화재', ch: 'fax', via: 'app' },
+    { at: at(2026, 11, 30), cid: 'c', co: '삼성화재', ch: 'fax' }]);
+  const A = M.sent('2026-12');
+  const mz = A.rows.filter(r => r.co === '메리츠화재')[0] || {}, ss = A.rows.filter(r => r.co === '삼성화재')[0] || {};
+  is(A.n === 3 && A.rows.length === 2 && mz.n === 2 && ss.n === 1, '  그 달 것만 센다 — 12월 3건 · 2곳 (11월 줄은 빠짐) → ' + A.n + '건');
+  is(mz.asked === 1 && ss.asked === 0, '  「도착 물어봄」 은 솔라피에 물어본 것만 — 앱에서 보냈다고 닿았다고 세지 않는다 (1번)');
+  is(mz.ok === 1 && ss.ok === 0, '  「결과 확인」 은 확인함을 누른 것만');
+  is(M.ymMove('2026-12', 1) === '2027-01' && M.ymMove('2026-01', -1) === '2025-12', '  달 넘기기가 해를 넘는다');
+  /* 서버 셈 — 금액 모름은 합에 안 넣고 따로 센다 */
+  const S = ctx.CLS_T.S; S.mon['2026-12'] = { rows: [{ status: 'paid', payout_amount: 800000 }, { status: 'reduced', payout_amount: 300000 }, { status: 'paid', payout_amount: null }, { status: 'supplement' }, { status: 'denied', payout_amount: 0 }] };
+  const V = M.server('2026-12');
+  is(V && V.n === 5 && V.paidN === 3 && V.sum === 1100000 && V.unk === 1 && V.cnt.supplement === 1, '  지급 · 감액 합은 금액을 적은 것만(1,100,000원) · 금액 모름 1건 따로 · 부지급은 지급에 안 셈 (1번 · null ≠ 0) → ' + JSON.stringify(V));
+})();
+const MH = (JSC.match(/function monHtml\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const ML = (JSC.match(/function monLoad\(force\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const MC = (JSC.match(/function monCanvas\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+is(/onclick="clsMonLoad\(\)"/.test(MH) && !/monLoad\(|osClient|fetch/.test(MH) && !/setInterval|setTimeout\(monLoad/.test(JSC), '  서버 청구 기록은 누를 때만 · 되풀이 부름 없음 (7번)');
+is(/select\('status,payout_amount,created_at'\)/.test(ML) && /gte\('created_at'/.test(ML) && /lt\('created_at'/.test(ML), '  그 달 것만 · 세는 데 쓰는 칸 셋만 받는다 (병명 · 고객 번호 안 받음 · 3번 · 7번)');
+is(/회사 칸이 없어 <b>회사별로 나누지 않았습니다/.test(MH), '  서버 청구는 회사별로 나눈 척하지 않는다고 밝힌다 (1번)');
+is(!/name|curName|cid/.test(MH.replace(/cls-mon-|\.co\b/g, '')) && !/name|curName|cid/.test(MC.replace(/\.co\b/g, '')), '  한 장 · 화면 어디에도 고객 이름이 없다 (3번)');
+is(/닿았다는 뜻 아님/.test(MC) && /닿았다고 세지 않습니다/.test(MH), '  「도착 물어봄」 이 닿았다는 뜻이 아니라고 화면 · 한 장 둘 다 밝힌다');
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
