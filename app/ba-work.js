@@ -238,8 +238,9 @@
     else if (x) {
       k = x.k; ttl = x.sd === 'before' ? '① 지금 보험 고치기' : '② 바꾼 뒤 보험 고치기';
       sub = E(x.p.nm || (x.sd === 'before' ? '계약 ' + (x.i + 1) : '새 제안 ' + (x.i + 1))) + (x.p.co ? ' · ' + E(x.p.co) : '');
-      /* 처음 열 때는 담보판도 펴 둡니다 — 고치러 연 창에서 또 「펴기」 를 누르게 하지 않습니다(그 뒤 접으면 접힌 대로) */
-      if (POP_LAST !== x.k) { POP_LAST = x.k; g.S.padOpen = g.S.padOpen || {}; g.S.padOpen[x.sd + x.i] = true; }
+      /* 담보판은 예전처럼 — 적힌 담보가 있으면 병별 「보장내용」 칩(판 X872)으로 먼저 보이고 「펴기」 로 고칩니다.
+         새로 만든 계약(＋ 손으로)은 addPol 이 이미 펴 둡니다. */
+      POP_LAST = x.k;
       body = g.polHtml(x.p, x.sd, x.i);
     } else { POP_LAST = ''; return ''; }
     return '<div class="bwk-pop" id="bwkPop" data-k="' + E(k) + '" role="dialog" aria-modal="true" aria-label="' + ttl + '" onmousedown="if(event.target===this)bwkPopClose()">' +

@@ -65,7 +65,7 @@ srv.listen(0, async () => {
     const r1 = await pg.evaluate((a) => {
       const pop = document.querySelector(a.P), bd = document.querySelector(a.B), c = document.querySelector(a.C), k = c.children;
       return {
-        inputs: bd ? bd.querySelectorAll('input').length : 0,
+        inputs: bd ? bd.querySelectorAll('input').length : 0, cov: !!(bd && bd.querySelector('.padsum, .pad')),
         name: bd ? !!bd.querySelector('input[value="' + S.before[0].nm + '"]') : false,
         two: k.length > 1 && Math.abs(k[0].getBoundingClientRect().top - k[1].getBoundingClientRect().top) < 4,
         inline: !!document.querySelector('#bwkHave .pol.open, #bwkNew .pol.open'),
@@ -73,12 +73,13 @@ srv.listen(0, async () => {
         top: pop && document.elementFromPoint(innerWidth / 2, innerHeight / 2) && pop.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))
       };
     }, { P: POP, B: BODY, C: COLS });
-    is(r1.inputs >= 20 && r1.name, '창 안에 적는 칸(상품명 · 보험료 · 담보판) — 칸 ' + r1.inputs + '개');
+    is(r1.inputs >= 5 && r1.name && r1.cov, '창 안에 적는 칸(상품명 · 보험료) + 담보(보장내용 칩 또는 담보판) — 칸 ' + r1.inputs + '개');
     is(r1.two && !r1.inline, '뒤의 좌우 두 칸은 무너지지 않고, 그 자리에서 펴진 편집판도 없다');
     is(r1.lock && r1.top, '창이 맨 위에 있고 뒤 화면은 안 굴러간다');
 
     head('[2] 창 안에서 다시 그려도 창 · 보던 자리 그대로');
     /* 굴리자마자(굴림 알림이 오기 전에) 다시 그려도 — 손가락으로 내리다 바로 누르는 때 */
+    await pg.evaluate(() => { S.padOpen['before0'] = true; render(); }); await pg.waitForTimeout(300);   /* 담보판을 펴 창 안이 충분히 길게 */
     await pg.evaluate((B) => { document.querySelector(B).scrollTop = 500; setAct(0, 'endo'); }, BODY); await pg.waitForTimeout(350);
     const r2 = await pg.evaluate((a) => { const bd = document.querySelector(a.B); return { still: !!document.querySelector(a.P), sc: bd ? Math.round(bd.scrollTop) : -1, act: S.before[0].act }; }, { P: POP, B: BODY });
     is(r2.still && r2.act === 'endo', '배서를 눌러도 창은 그대로 — ' + r2.act);
