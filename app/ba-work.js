@@ -230,9 +230,10 @@
     var sumA = 0, nA = 0; S.after.forEach(function (p) { var c = g.payCalc(p, 'after'); if (c.prem !== null) { sumA += c.prem; nA++; } });
     var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine();
     /* 판 X832 — 사장님 말씀 (2026-12-12) 「좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 … 전후 입력하는 것도 좌우로」.
-       맨 위에 🟣 전 · 후 한눈에 판(ba-sig.js), 그 아래 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
+       🟣 전 · 후 한눈에 판(ba-sig.js — 판 X935 부터 입력 밑), 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
        계약 하나를 펴서 고칠 때(✏️)는 칸이 넓어야 하니 그때만 위아래로 섭니다. */
-    if (typeof g.bsgBoard === 'function') h += g.bsgBoard();
+    /* 판 X935 — 사장님 말씀 (2026-12-15) 「제안서 전후 입력하는 부분을 맨 위로 올려줘 고객정보 밑에」.
+       입력(① 지금 · ② 바꾸면 — 제안서 넣는 곳)이 고객 줄 바로 밑, 🟣 전 · 후 한눈에 판은 그 아래로 내립니다. */
     var opn = false; if (S.polOpen) for (var ok in S.polOpen) if (S.polOpen.hasOwnProperty(ok) && S.polOpen[ok]) opn = true;
     h += '<div class="bsg-cols' + (opn ? ' one' : '') + '" id="bsgCols">';
     /* ① 지금 보험 */
@@ -252,6 +253,7 @@
       (S.after.length ? S.after.map(function (p, i) { return polRow(p, 'after', i); }).join('') :
         '<div class="bwk-none">새 보험이 없어도 됩니다 — <b>유지 · 배서 · 해지만 눌러도</b> 전 · 후 비교는 나옵니다.</div>') +
       (nA ? '<div class="bwk-sum">새로 더하는 돈 <b>' + g.fee(sumA) + '</b></div>' : '') + '</section></div>';
+    if (typeof g.bsgBoard === 'function') h += g.bsgBoard();   /* 판 X935 — 입력 밑으로 */
     /* ③ 빈 곳 */
     h += '<section class="bwk-card" id="bwkGap"><div class="hd"><h3><span class="no">3</span>빈 곳 — 바꾼 뒤에도 모자란 담보</h3>' +
       '<span class="r"><button class="bwk-b" onclick="bkGo(\'fit\')">📋 자동 보장분석 자세히</button></span></div>' + gapBox(C) + '</section>';
