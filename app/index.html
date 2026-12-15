@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261215c"></script>
+<script src="apex-claim-send.js?v=20261215e"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -10121,7 +10121,7 @@ function crmOneMake(cid,nm,o,done,rows){
     var hit=crmOneFind(L,nm,o.ph);
     if(hit){ hit._used=1; crmLinkSet(hit.id,cid,function(){ fin(true,'','link'); },function(w){ fin(false,w,''); }); return; }
     var src=crmOneSrc(o.src),now=new Date(),day=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
-    /* 🛡 판 X943 — 이미 계약한 분은 CS(증권전달)로. 받는 단계는 <b>CRM_ONE_ST 에 적힌 것만</b> — 아무 글이나 받지 않습니다 */
+    /* 🛡 판 X948 — 이미 계약한 분은 CS(증권전달)로. 받는 단계는 <b>CRM_ONE_ST 에 적힌 것만</b> — 아무 글이나 받지 않습니다 */
     var st0=CRM_ONE_ST[o.stage]?o.stage:'미접촉';
     var p={customer_name:nm,phone:o.ph||null,source:src,report_name:src,stage:st0,memo:o.memo||null,
            assigned_date:day,assigned_to:me,created_by:me,client_id:cid,updated_at:now.toISOString()};
@@ -23385,8 +23385,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 18:15';
-var APP_BUILD_NOTE='🏷 <b>조직 이름은 우리 조직에만</b>(판 X947 · 사장님 말씀 2026-12-15 「조직이름은 나, 또는 관리자 본인 팀원들만 보이게끔」) — 대표·관리자·본부장과 <b>그분들 팀의 팀원</b>에게는 「윤시현의 두뇌 · 온탑본부 · TFA · EM · 3W」 가 그대로 서고, 그 밖의 분께는 일반 이름(팀 두뇌 · 우리 본부 · 업무관리 · 교육 운영센터 · 주간 축하)이 섭니다. 모를 때는 안 바꿉니다. 직전 판 👋 첫 시작 · 고객 넣기(X943) 위에 얹었습니다.';
+var APP_BUILD='2026-12-15 18:20';
+var APP_BUILD_NOTE='🏷 <b>조직 이름은 우리 조직에만</b>(판 X949 · 사장님 말씀 2026-12-15 「조직이름은 나, 또는 관리자 본인 팀원들만 보이게끔」) — 대표·관리자·본부장과 <b>그분들 팀의 팀원</b>에게는 「윤시현의 두뇌 · 온탑본부 · TFA · EM · 3W」 가 그대로 서고, 그 밖의 분께는 일반 이름(팀 두뇌 · 우리 본부 · 업무관리 · 교육 운영센터 · 주간 축하)이 섭니다. 모를 때는 안 바꿉니다. 👋 첫 시작 · 고객 넣기(X948)도 함께 실립니다 · 앞서 나간 🗂 전체 청구 한 판(X947) · 보험 고치기 팝업(X943)도 들어 있습니다.';
 
 
 
@@ -31425,7 +31425,7 @@ function hdbWhoList(){
 }
 /* 새로 넣기 — id 가 없으면 새 줄 */
 function hdbNew(){ hdbOpen('',''); }
-/* ══ 👋 <b>첫 시작 · 고객 넣기</b> (판 X943 · fst*) ══════════════════════════════
+/* ══ 👋 <b>첫 시작 · 고객 넣기</b> (판 X948 · fst*) ══════════════════════════════
    사장님 말씀 (2026-12-15) 「첫 시작이랑 고객넣기부터 진행해」 — 「보험설계사 누구나 사용할수 있도록」 의 첫 문.
    구독 시뮬레이션(판 X601)의 실패 원인 1위가 「첫 7일에 <b>내 고객이 여기 없다</b>」 였습니다.
    ★ <b>새 저장 길을 안 짓습니다</b> (5번) — 넣는 자리는 그대로 cimp(엑셀·CSV) · creg(한 분씩) · cliMake 입니다.
@@ -31756,7 +31756,7 @@ function cregPaint(){
       h+='<button type="button" class="creg-chip'+(CREG.src===CREG_SRC[i][0]?' on':'')+'" onclick="cregHold();CREG.src=(CREG.src===\''+CREG_SRC[i][0]+'\'?\'\':\''+CREG_SRC[i][0]+'\');cregPaint()">'+
          CREG_SRC[i][1]+' '+CREG_SRC[i][2]+'</button>';
     h+='</div>'+
-       /* 🛡 판 X943 — 이미 계약한 분이면 DB 통합 CRM 에 CS(증권전달)로 · 안 누르면 예전처럼 첫 연락(미접촉) */
+       /* 🛡 판 X948 — 이미 계약한 분이면 DB 통합 CRM 에 CS(증권전달)로 · 안 누르면 예전처럼 첫 연락(미접촉) */
        '<label class="creg-ct"><input type="checkbox" id="cregCt"'+(CREG.ct?' checked':'')+' onchange="CREG.ct=this.checked"/>'+
          '<span>🛡 <b>이미 계약하고 증권까지 드린 분</b> — CS · 고객관리로 섭니다 <i>(안 누르면 첫 연락부터)</i></span></label>'+
        (CREG.src==='ref'?('<label class="creg-l" for="cregRef">누가 소개해 주셨나요 — 고객이면 이어지고, 아니면 가린 이름만 서버로</label>'+
@@ -32309,7 +32309,7 @@ var CIMP_F=[
   {k:'exp',t:'월 고정지출', to:'ex',   man:true, hint:'만원',
    w:['지출','고정지출','생활비','월지출','expense'],
    rd:function(v,u){ return cimpMan(v,u); }},
-  /* 🛡 <b>이미 계약한 분인가</b> (판 X943 · fst* · 사장님 말씀 2026-12-15 「첫 시작이랑 고객넣기부터 진행해」) —
+  /* 🛡 <b>이미 계약한 분인가</b> (판 X948 · fst* · 사장님 말씀 2026-12-15 「첫 시작이랑 고객넣기부터 진행해」) —
      다른 CRM 에서 내보낸 명단이면 거의 다 기존 고객입니다. 안 물으면 300명이 전부 「첫 연락」 으로 서서
      오늘 화면이 쓸모없어집니다. ★ 머리글이 <b>꼭 같을 때만</b> 잡습니다(exact) — 「계약자」 · 「계약금액」 은
      이 칸이 아닙니다(사람 이름 · 돈). ★ 서버 칸이 아닙니다(CLI_EX 에 없음) — 넣을 때 DB 통합 CRM 단계로만 씁니다.
@@ -32494,7 +32494,7 @@ var CIMP={open:false,step:'pick',fname:'',enc:'',bad:0,sheets:[],sheet:0,
              묻는 곳은 <b>cimpDest 하나</b>입니다 — 두 곳에서 각자 세면 읽은 파일은 DB 로,
              넣는 자리는 고객으로 갈라집니다 (5번). */
           dest:'cli',
-          /* 🛡 판 X943 — 이 파일 분들이 <b>모두</b> 이미 계약한 분인가(기본 꺼짐 · 사람이 누름) */
+          /* 🛡 판 X948 — 이 파일 분들이 <b>모두</b> 이미 계약한 분인가(기본 꺼짐 · 사람이 누름) */
           ctAll:false,
           sort:null,err:'',note:'',busy:'',at:0,of:0,res:null,_z:null,_ss:null};
 var CIMP_MAX=500;
@@ -32616,7 +32616,7 @@ function cimpOne(r){
   o.g=(CIMP.grp>=0)?(cimpTxt(r[CIMP.grp])||'(빈칸)'):'';
   return o;
 }
-/* 🛡 <b>이분이 이미 계약한 분인가</b> — 묻는 곳은 여기 하나 (판 X943 · 5번). 「모두 계약」 을 누르셨으면
+/* 🛡 <b>이분이 이미 계약한 분인가</b> — 묻는 곳은 여기 하나 (판 X948 · 5번). 「모두 계약」 을 누르셨으면
    계약 칸에 <b>아니라고</b> 적힌 분만 빼고 다, 안 누르셨으면 계약 칸에 계약이라 적힌 분만 */
 function cimpIsCt(o){
   var c=(o&&o.ex&&o.ex.ct)||'';
@@ -32807,7 +32807,7 @@ function cimpRead(f){
     var d=cimpDec(buf);
     CIMP.enc=d.enc;CIMP.bad=d.bad||0;
     if(!cimpTxt(d.txt)){ CIMP.busy='';CIMP.err='파일에 읽을 글이 없습니다.';cimpPaint();return; }
-    /* 📱 판 X943 — 폰 연락처를 내보낸 <b>.vcf</b> 면 그쪽으로(이름이 아니라 <b>속</b>을 봅니다) */
+    /* 📱 판 X948 — 폰 연락처를 내보낸 <b>.vcf</b> 면 그쪽으로(이름이 아니라 <b>속</b>을 봅니다) */
     if(/BEGIN:VCARD/i.test(d.txt.slice(0,4000))){
       var vr=fstVcf(d.txt); CIMP.sheets=[];CIMP.busy='';
       if(vr.length<2){ CIMP.err='연락처 파일에서 이름을 한 분도 못 읽었습니다.';cimpPaint();return; }
@@ -32994,7 +32994,7 @@ function cimpSortHtml(){
        ' onchange="cimpMaybeSet(this.checked)"/><span>같은 이름이 계신 '+S.maybe.length+'명도 <b>같이 넣기</b>'+
        ' <i>(다른 분일 수 있어 기본은 안 넣습니다)</i></span></label>';
   }
-  /* 🛡 판 X943 — <b>이미 계약한 분</b>은 DB 통합 CRM 에 <b>CS · 고객관리</b>(증권전달)로 섭니다.
+  /* 🛡 판 X948 — <b>이미 계약한 분</b>은 DB 통합 CRM 에 <b>CS · 고객관리</b>(증권전달)로 섭니다.
      안 물으면 기존 고객 300명이 전부 「첫 연락」 으로 서서 오늘 화면이 쓸모없어집니다.
      ★ 「계약완료」 가 아니라 「증권전달」 인 까닭 — 계약완료는 「증권 미전달 — 급함」 으로 오늘에 섭니다.
        이미 증권을 받으신 분 300명이 다 급함으로 뜨면 안 됩니다. 계약일은 <b>안 지어 적습니다</b> (1번). */
@@ -33114,7 +33114,7 @@ window.cimpGo=function(){
   /* 새로 넣을 분이 없으면 <b>넣기를 아예 안 부릅니다</b> — 부르면 「넣을 분이
      없습니다」 가 돌아와 사장님은 갈래도 안 붙은 줄 아십니다 (1번) */
   if(!P.length){ after({ok:0,fail:0,noid:0,why:'',note:'',ids:[],put:[]}); return; }
-  /* 🛡 판 X943 — 돌아온 번호가 <b>어느 줄</b>의 것인지 알아야 계약한 분을 고릅니다(차례를 믿지 않음 · 판 X138) */
+  /* 🛡 판 X948 — 돌아온 번호가 <b>어느 줄</b>의 것인지 알아야 계약한 분을 고릅니다(차례를 믿지 않음 · 판 X138) */
   var byK={},pi; for(pi=0;pi<P.length;pi++){ P[pi].k=P[pi].i; byK[P[pi].i]=P[pi]; }
   cliMakeMany(P,function(at,of){ CIMP.at=at;CIMP.of=of;cimpPaint(); },function(res){
     try{ fstCsPut(res,byK); }catch(eCs){}
@@ -33149,7 +33149,7 @@ function cimpDoneHtml(){
     cimpBucket('🗂','이미 계신 분께 갈래를 붙임',fl,'새로 넣지 않고 갈래만 적었습니다','ok')+
     cimpBucket('⛔','갈래를 못 적음',r.fillFail||0,r.fillWhy||'','bad')+
     cimpBucket('🔢','넣었지만 번호를 못 받음',r.noid,'실명이 이 기기에 안 담겼습니다 — 고객 365일에서 이름을 고쳐 주십시오','warn')+
-    /* 🛡 판 X943 — 이미 계약한 분은 <b>CS · 고객관리</b>로. 하는 중이면 그렇다고(다 끝나기 전엔 수를 안 만듦 · 1번) */
+    /* 🛡 판 X948 — 이미 계약한 분은 <b>CS · 고객관리</b>로. 하는 중이면 그렇다고(다 끝나기 전엔 수를 안 만듦 · 1번) */
     (r.csAll?(r.csBusy?cimpBucket('🛡','CS · 고객관리로 올리는 중',r.cs||0,(r.cs||0)+' / '+r.csAll,'ok')
                       :cimpBucket('🛡','CS · 고객관리로 섬',r.cs||0,'DB 통합 CRM 단계 「증권전달」 — 오늘에 「첫 연락」 으로 안 섭니다','ok')):'')+
     cimpBucket('⛔','CS 로 못 올림',r.csFail||0,(r.csWhy||'')+' — 고객 창 「단계 ▾」 에서 고쳐 주십시오','bad')+
@@ -49548,7 +49548,7 @@ var CLAIMS_CASES=[
 ];
 var CLM_TYPE_LABEL={advisor_record:'내 청구 기록',insurer_payment_notice:'보험사 지급안내',deposit_notice:'입금 알림',contract_change_notice:'계약변경(납입면제)',customer_message:'고객 메시지',customer_thank_you:'고객 감사',advisor_customer_chat:'상담 대화'};
 function clmGrade(c){
-  /* 📚 판 X922 — 내 사례는 <b>보험사 지급안내를 봤고 · 고객이 사례로 쓰는 데 동의했을 때만</b> B. 아니면 교육 전용 D (준법) */
+  /* 📚 판 X933 — 내 사례는 <b>보험사 지급안내를 봤고 · 고객이 사례로 쓰는 데 동의했을 때만</b> B. 아니면 교육 전용 D (준법) */
   if(c.mine)return (c.notice&&c.consent)?'B':'D';
   if(c.status==='duplicate'||c.status==='duplicate_review')return 'X';
   if(c.type==='insurer_payment_notice')return 'B';
@@ -49569,11 +49569,13 @@ function clmSetFilter(f){CLM.filter=f;var b=$('clmBody');if(b)b.innerHTML=clmBod
 function clmBody(){
   var h='<div class="clm-tabs">'+
     '<button class="clm-tab'+(CLM.tab==='send'?' on':'')+'" onclick="clmGo(\'send\')">📮 보험사로 보내기</button>'+
+    '<button class="clm-tab'+(CLM.tab==='board'?' on':'')+'" onclick="clmGo(\'board\')">🗂 전체 청구</button>'+   /* 🗂 판 X947 */
     '<button class="clm-tab'+(CLM.tab==='scenario'?' on':'')+'" onclick="clmGo(\'scenario\')">🩺 질병별 사례(분류·소~대)</button>'+
     '<button class="clm-tab'+(CLM.tab==='library'?' on':'')+'" onclick="clmGo(\'library\')">지급사례 라이브러리</button>'+
     '<button class="clm-tab'+(CLM.tab==='intake'?' on':'')+'" onclick="clmGo(\'intake\')">청구 접수 도우미</button>'+
     '<button class="clm-tab'+(CLM.tab==='guide'?' on':'')+'" onclick="clmGo(\'guide\')">올바른 사용법</button></div>';
   if(CLM.tab==='send')return h+((typeof clsView==='function')?clsView():'<div class="clm-disc">보내기 화면(apex-claim-send.js)을 읽지 못했습니다 — 새로고침해 주세요.</div>');
+  if(CLM.tab==='board')return h+((typeof clsBoard==='function')?clsBoard():'<div class="clm-disc">전체 청구(apex-claim-send.js)를 읽지 못했습니다 — 새로고침해 주세요.</div>');
   if(CLM.tab==='guide')return h+clmGuideView();
   if(CLM.tab==='intake')return h+clmIntakeView();
   if(CLM.tab==='scenario')return h+clmScenarioView();
@@ -49635,7 +49637,7 @@ function clmDiseaseRef(){
   return '<div class="clm-dref"><div class="clm-dref-hd">💡 질병 → 담보 지급 예시<span>어떤 질병에 어떤 담보가 연결돼 보장받는지 한눈에 (금액은 예시 · 지급 보장 아님)</span></div>'+rows+
     '<button class="btn btn-ghost" style="margin-top:10px" onclick="clmGo(\'scenario\')">🩺 질병별 치료단계·담보 작동 자세히 보기 →</button></div>';
 }
-/* ══ 📚 판 X922 — 내 지급사례 (사장님 말씀 2026-12-14 「지급 결과 이어쓰기부터 해」) ══
+/* ══ 📚 판 X933 — 내 지급사례 (사장님 말씀 2026-12-14 「지급 결과 이어쓰기부터 해」) ══
    고객 창 「🧾 청구」 에서 <b>지급 · 감액 지급</b> 으로 적은 줄을 이 라이브러리로 넘깁니다.
    ★★ 넘기는 것 — 회사 · 지급액(원) · 담보별(적은 것만) · 진단명 · 치료 연월 · 배운 점.
       ⛔ <b>이름 · 주민번호 · 고객 번호 · 치료한 날(일)은 안 넘깁니다</b> (3번) — 칸이 아예 없습니다.
@@ -72227,7 +72229,7 @@ function osRoleNorm(r){
 function osIsLead(r){r=osRoleNorm(r);return r==='leader'||r==='branch_manager';}
 function osIsHQ(r){r=osRoleNorm(r);return r==='branch_manager';}
 function osIsEdu(r){r=osRoleNorm(r);return r==='education_manager'||r==='branch_manager';}
-/* ════════ 🏷 조직 이름 — 우리 조직에만 (판 X947) ════════
+/* ════════ 🏷 조직 이름 — 우리 조직에만 (판 X949) ════════
    사장님 말씀 (2026-12-15) 「조직이름은 나, 또는 관리자 본인 팀원들만 보이게끔」.
    앱 안에는 「윤시현의 두뇌 · 온탑본부 · TFA · EM · 3W」 같은 <b>한 조직의 이름</b>이
    200곳 넘게 박혀 있다. 그 자리를 하나씩 고치면 <b>200곳을 두 벌</b>로 두게 된다(5번).
@@ -85785,7 +85787,7 @@ function clmLoad(force){
   CLMW.cid=c.id; CLMW.busy=true; CLMW.rows=null; CLMW.err=''; CLMW.mine='';   /* 📚 다른 분으로 가면 넘기기 칸을 닫습니다 */
   clmPaint();
   arAll(sb,'claims','id,treated_at,diagnosis,kcd_code,treatment,surgery,admit_type,status,'+
-        'payout_amount,reduced_or_denied_reason,premium_waiver',
+        'payout_amount,reduced_or_denied_reason,premium_waiver,docs_json',   /* 💰 판 X944 — 결과 안내의 보험사(보낸 기록) */
         /* ⚠ 못을 <b>둘</b> 박습니다 (arAll 의 쪽 나누기는 자리 수로 셉니다) — treated_at 은
            <b>빌 수 있고 겹칠 수 있어</b> 그 칸 하나만으로 나누면 쪽 사이에서 줄이 샙니다.
            뒤에 id 를 두어 못을 박습니다. 그 줄의 주석이 적어 둔 그대로입니다 (5번). */
@@ -85823,7 +85825,9 @@ function clmSupp(id){
   if(typeof clsOpenFor!=='function')return;
   clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);   /* 🧾 판 X938 — 보낸 것이 그 청구 줄에 이어 적힙니다 */
 }
-/* ══ 📚 판 X922 — 청구 줄 → 지급사례 (위 「내 지급사례」 쪽지를 보십시오) ══ */
+/* ══ 📚 판 X933 — 청구 줄 → 지급사례 (위 「내 지급사례」 쪽지를 보십시오) ══ */
+/* 💰 판 X944 — 그 줄을 찾아 결과 안내로 (apex-claim-send.js) */
+function clmResult(id,mode){ var r=clmMineRow(id); if(r&&typeof clsResult==='function')clsResult(r,mode||'img'); }
 function clmMineCan(r){ return !!r&&(r.status==='paid'||r.status==='reduced')&&r.payout_amount!=null; }
 function clmMineRow(id){ var L=clmOf(OSC.current&&OSC.current.id)||[],i; for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id))return L[i]; return null; }
 function clmMineOpen(id){ CLMW.mine=(''+id); clmPaint(); }
@@ -85928,7 +85932,11 @@ function clmHtml(c){
           /* 📮 판 X908 — 「보완 필요」 줄에서 바로 보완 서류를 보냅니다 (보내기 화면이 그 분 · 그 줄로 열림) */
           ((r.status==='supplement'&&typeof clsOpenFor==='function')?
             ('<button type="button" class="t-chip" onclick="clmSupp(\''+osEsc(r.id)+'\')">📮 보완 서류 보내기</button>'):'')+
-          /* 📚 판 X922 — 지급 · 감액 지급 줄을 지급사례 라이브러리로 (이름 없이) */
+          /* 💰 판 X944 — 지급 · 감액 · 부지급 줄에서 고객님께 결과 안내 (그림 · 글) */
+          ((typeof clsResultCan==='function'&&clsResultCan(r))?
+            ('<button type="button" class="t-chip" onclick="clmResult(\''+osEsc(r.id)+'\')">💬 결과 안내</button>'+
+             '<button type="button" class="t-chip" onclick="clmResult(\''+osEsc(r.id)+'\',\'copy\')">글</button>'):'')+
+          /* 📚 판 X933 — 지급 · 감액 지급 줄을 지급사례 라이브러리로 (이름 없이) */
           (clmMineCan(r)?(clmMineOf(r.id)?'<span class="t-chip">📚 사례에 있음</span>':
             ('<button type="button" class="t-chip" onclick="clmMineOpen(\''+osEsc(r.id)+'\')">📚 지급사례로 넘기기</button>')):'')+
         '</div></div>';

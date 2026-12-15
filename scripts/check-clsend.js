@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -35,7 +35,8 @@ if (RV === 6) JS = JS.replace("var FAX_KEY", "var X_FAX={'삼성생명':'02-000-
 if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'");
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
 if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
-if (RV === 16) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 16) JS = JS.replace("if (!look && typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
 if (RV === 20) JS = JS.replace("      if (seen[key]) continue;\n", "");
@@ -50,6 +51,15 @@ if (RV === 33) JS = JS.replace("    if (S.clmId) {\n      var id = S.clmId;", " 
 if (RV === 34) JS = JS.replace("hi: '고객님, 서류 챙겨 주셔서 고마워요.',", "hi: '고객님, ' + S.dx + ' 서류 챙겨 주셔서 고마워요.',");
 if (RV === 35) JS = JS.replace("rows.push({ co: nm,", "rows.push({ co: nm + ' ' + ((cur() || {}).name || ''),");
 if (RV === 36) JS = JS.replace("S.clmId = S.pendClm || ''; S.pendClm = '';", "S.pendClm = '';");
+if (RV === 40) JS = JS.replace("    if (G.paid) {\n      R.push(['결과', G.res]);", "    if (true) {\n      R.push(['결과', G.res || '부지급']);");
+if (RV === 41) JS = JS.replace("if (!resCan(row) || !resultSure(row)) return false;", "if (!resCan(row)) return false;");
+if (RV === 42) JS = JS.replace("R.push(['지급액', G.amt != null ? G.amt.toLocaleString('ko-KR') + '원' : '보험사 안내문으로 확인해 주세요']);", "R.push(['지급액', (G.amt || 0).toLocaleString('ko-KR') + '원']);");
+if (RV === 44) JS = JS.replace("var G = resultLines(row), t = '[' + G.title + ']\\n' + G.hi + '\\n';", "var G = resultLines(row), t = '[' + G.title + ']\\n' + G.hi + ' (' + (row.diagnosis || '') + ')\\n';");
+if (RV === 45) JS = JS.replace("if (BD.busy || (BD.tried && !force)) return;", "if (BD.busy) return;");
+if (RV === 46) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() !== 'ok') { BD.err = 'rule'; return; }", "");
+if (RV === 47) JS = JS.replace("if (r.payout_amount == null || r.payout_amount === '') unk++;\n        else sum", "sum");
+if (RV === 48) JS = JS.replace("    if (BD.real) return n;\n", "    return n;\n");
+if (RV === 49) JS = JS.replace("  var BD_FIRST = ['supplement', 'reappeal', 'intake'];", "  var BD_FIRST = [];");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -129,8 +139,10 @@ is(fetches === 1 && /return fetch\(FAX_API,/.test(JSC) && /var FAX_API = '\/api\
 /* ⚠ 판 X935 — 예외 하나 더: 「🧾 이 달 청구 기록 불러오기」 를 누를 때만 claims 를 한 번 읽습니다(monLoad 안 · 읽기만)
    ⚠ 판 X938 — 예외 하나 더: 보낸 뒤 그 분 청구 이력(claims)에 남깁니다(claimRec 안 · 보낼 때만) */
 const fnOf = (n) => (JSC.match(new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}\\n')) || [''])[0];
-const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec');
-const JSX = JSC.replace(ML0, '').replace(CR0, '');
+const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec'), BL0 = fnOf('bdLoad');
+const JSX = JSC.replace(ML0, '').replace(CR0, '').replace(BL0, '');
+/* ⚠ 판 X947 — 예외 하나 더: 「🗂 전체 청구」 탭을 처음 열 때 한 번 · 다시 읽기는 누를 때만 (bdLoad 안 · 읽기만) */
+is(BL0 && !/\.from\((?!'claims'\))/.test(BL0) && !/\.(insert|update|upsert|delete)\(/.test(BL0) && /BD\.tried && !force/.test(BL0) && /clmReady\(\) !== 'ok'/.test(BL0), '  전체 청구는 claims 읽기만 · 한 번만 · 서버 규칙이 옛 것이면 안 읽는다');
 is(ML0 && CR0 && !/\.from\((?!'claims'\))/.test(ML0 + CR0) && !/\.(insert|update|upsert|delete)\(/.test(ML0) && !/\.(upsert|delete)\(/.test(CR0),
    '  서버 표는 claims 하나 — 월별 현황은 읽기만 · 청구 이력은 넣기 · 잇기만(지우기 0)');
 is(!/XMLHttpRequest|osClient\(\)\.|\.from\(|setInterval/.test(JSX.replace(/osClient\(\)\)/g, '')), '  그 밖의 서버 길 · 되풀이 부름 0 (7번)');
@@ -210,7 +222,7 @@ const SH = (JSC.match(/function sentHtml\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0]
 is(/lsGet\(LOG_KEY/.test(SH) && !/lsSet|fetch|call\(/.test(SH), '  고객 창의 「이 분께 보낸 것」 은 보낸 기록 한 곳을 읽기만 한다 — 다시 적지 않고 서버도 안 부른다 (5번 · 7번)');
 is(/x\.cid === cid/.test(SH), '  그 분 것만 — 다른 고객의 보낸 기록이 섞이지 않는다');
 is(/h\+=clsSentHtml\(c\.id\)/.test(IDX.slice(IDX.indexOf('function clmHtml('), IDX.indexOf('function clmHtml(') + 4000)), '  고객 창 「🧾 청구」 가 그것을 부른다');
-const TC = (JSC.match(/function toClaim\(cid\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+const TC = (JSC.match(/function toClaim\(cid(?:, look)?\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/clmReady\(\) === 'ok'/.test(TC) && /clmOpen\(''\)/.test(TC) && !/sb\.from|insert\(/.test(TC), '  「🧾 청구 기록에 적기」 는 칸을 열기만 — 서버 규칙이 섰을 때만 열고, 저절로 적지 않는다 (사람이 누른다)');
 
 console.log('\n⑤-5 📮 보완 서류 보내기 (판 X908)');
@@ -362,18 +374,96 @@ console.log('\n⑤-11 📣 청구 알림톡 문구 (판 X941)');
   let AJ = R('config/alimtalk.json');
   if (RV === 37) AJ = AJ.replace('■ 보낸 방법 : #{보낸방법}', '■ 보낸 방법 : #{보낸방법}\\n■ 진단 : #{진단명}');
   if (RV === 38) AJ = AJ.replace(/\\n\\n※ 지급 여부와 금액은 보험사 심사 결과에 따릅니다\./g, '');
+  if (RV === 43) AJ = AJ.replace('청구하신 보험금의 심사 결과가 #{보험사}에서 나왔습니다.', '청구하신 보험금이 #{보험사}에서 부지급되었습니다.');
   if (RV === 39) AJ = AJ.replace(/,\s*"#\{서류\}"/, '');
   let C = null; try { C = JSON.parse(AJ); } catch (e) { C = null; }
-  const TT = C && C.templates ? ['claim', 'claimSupp'].map(k => C.templates[k]) : [];
-  is(TT.length === 2 && TT.every(t => t && t.body), '  틀 둘(접수 안내 · 보완 서류 안내)이 config/alimtalk.json 한 곳에');
+  const TT = C && C.templates ? ['claim', 'claimSupp', 'claimPaid', 'claimCall'].map(k => C.templates[k]) : [];
+  const NOAMT = TT.filter((t, i) => i !== 2);
+  is(TT.length === 4 && TT.every(t => t && t.body), '  틀 넷(접수 안내 · 보완 서류 · 지급 결과 · 통화 요청)이 config/alimtalk.json 한 곳에');
   is(TT.every(t => t && (t.body.match(/#\{[^}]+\}/g) || []).sort().join() === (t.vars || []).slice().sort().join()), '  글 속 변수와 vars 가 꼭 같다 (검수 글과 보내는 글이 어긋나지 않게)');
   is(TT.every(t => t && !/#\{[^}]*(이름|성함|고객|진단|병|금액|원)\}/.test(t.body)), '  ⛔ 이름 · 진단명 · 금액 변수가 없다 — 「고객님」 (3번)');
-  is(TT.every(t => t && /지급 여부와 금액은 보험사 심사 결과에 따릅니다\./.test(t.body) && !/지급됩니다|받으실 수 있|무조건|할인|이벤트/.test(t.body)), '  지급을 말하지 않고 「심사 결과에 따릅니다」 · 광고 말 없음 (2번)');
+  is(TT.slice(0, 2).every(t => t && /지급 여부와 금액은 보험사 심사 결과에 따릅니다\./.test(t.body)) && TT.every(t => t && !/지급됩니다|받으실 수 있|무조건|할인|이벤트/.test(t.body)), '  접수 · 보완은 「심사 결과에 따릅니다」 · 넷 다 광고 말 없음 (2번)');
+  is(NOAMT.every(t => t && !/#\{[^}]*(액|금)\}/.test(t.body)) && TT[2] && /#\{지급액\}/.test(TT[2].body) && /지급 안내문이 기준입니다/.test(TT[2].body), '  금액 변수는 지급 결과 틀 하나에만 · 그 틀은 「보험사 지급 안내문이 기준」 을 밝힌다');
+  is(TT[3] && !/부지급|지급액|#\{결과\}/.test(TT[3].body) && /편하신 시간이 있으실까요\?/.test(TT[3].body), '  통화 요청 틀은 결과 · 금액 · 「부지급」 을 글로 적지 않는다');
   is(TT.every(t => t && t.templateId === '' || /^KA01TP/.test(t.templateId)), '  틀 번호는 비었거나 검수 번호(KA01TP…)');
 }
 
+console.log('\n⑤-12 💰 지급 결과 안내 (판 X944)');
+{
+  const vm = require('vm'), store = {}; let asked = 0, answer = true, copied = '';
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+    OS: { profile: { name: '설계사' } }, OSC: { current: { id: 'c1', name: '홍길동' } },
+    copyText: t => { copied = t; } };
+  ctx.window = ctx; ctx.window.confirm = () => { asked++; return answer; };
+  vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T || {};
+  const base = { diagnosis: '급성 충수염', docs_json: { sent: [{ co: '메리츠화재' }, { co: '메리츠화재' }] } };
+  const P = Object.assign({ status: 'paid', payout_amount: 800000 }, base);
+  const tP = T.resultText ? T.resultText(P) : '';
+  is(/800,000원/.test(tP) && /메리츠화재/.test(tP) && (tP.match(/메리츠화재/g) || []).length === 1, '  지급 — 그 청구 줄의 지급액(원) · 보낸 보험사(한 번)');
+  is(!/홍길동|충수염/.test(tP), '  ⛔ 이름 · 진단명 없음 — 「고객님」 (3번)');
+  const tU = T.resultText ? T.resultText(Object.assign({ status: 'reduced', payout_amount: null }, base)) : '';
+  is(/보험사 안내문으로 확인해 주세요/.test(tU) && !/0원/.test(tU) && /일부 지급/.test(tU), '  금액을 안 적었으면 0원이 아니라 「안내문으로 확인」 (1번 · null ≠ 0)');
+  const tD = T.resultText ? T.resultText(Object.assign({ status: 'denied', payout_amount: 0 }, base)) : '';
+  is(!/부지급|지급액|\d원|결과 :/.test(tD) && /편하신 시간이 있으실까요\?/.test(tD), '  부지급은 글로 통보하지 않고 통화를 여쭙는다');
+  const tN = T.resultText ? T.resultText({ status: 'paid', payout_amount: 1000 }) : '';
+  is(!/보험사 :/.test(tN), '  보낸 기록이 없으면 보험사 줄을 안 세운다 (지어 적지 않음)');
+  answer = false; asked = 0; copied = '';
+  const r1 = T.resultShare ? T.resultShare(P, 'copy') : true;
+  is(asked === 1 && r1 === false && copied === '', '  금액이 나가면 「안내문 금액과 같나요?」 를 묻고, 아니라면 안 만든다');
+  answer = true; asked = 0;
+  const r2 = T.resultShare ? T.resultShare(Object.assign({ status: 'denied' }, base), 'copy') : false;
+  is(asked === 0 && r2 === true, '  금액이 안 나가는 안내는 묻지 않는다');
+  is(T.resultShare && T.resultShare({ status: 'intake' }, 'copy') === false, '  접수 · 보완 줄에서는 결과 안내를 안 만든다');
+}
+is(/'payout_amount,reduced_or_denied_reason,premium_waiver,docs_json'/.test(IDX) && /clsResultCan\(r\)/.test(IDX), '  고객 창 청구 줄에 「💬 결과 안내」 · 보험사는 그 줄의 보낸 기록에서');
+
+console.log('\n⑤-13 🗂 전체 청구 한 판 (판 X947)');
+{
+  const vm = require('vm'); let calls = 0, ready = 'ok';
+  const rows = [
+    { id: 'a', client_id: 'c1', status: 'paid', payout_amount: 800000, updated_at: '2026-12-10', docs_json: { sent: [{ co: 'x' }] } },
+    { id: 'b', client_id: 'c2', status: 'supplement', payout_amount: null, updated_at: '2026-12-01' },
+    { id: 'c', client_id: 'c1', status: 'reduced', payout_amount: null, updated_at: '2026-12-12' },
+    { id: 'd', client_id: 'c3', status: 'intake', updated_at: '2026-12-14' },
+    { id: 'e', client_id: 'c2', status: 'denied', payout_amount: 0, updated_at: '2026-12-13' }];
+  const q = { select() { return q; }, order() { return q; }, limit() { calls++; return { then(f) { f({ data: rows }); } }; } };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+    OS: { profile: { name: '설계사' } }, OSC: { list: [{ id: 'c1', name: '홍길동' }, { id: 'c2', name: '홍길순' }] },
+    CLM_ST: [['intake', '접수'], ['supplement', '보완 필요'], ['paid', '지급'], ['reduced', '감액 지급'], ['denied', '부지급'], ['reappeal', '재심 청구'], ['closed', '마감']],
+    clmReady: () => ready, osClient: () => ({ from: (t) => (t === 'claims' ? q : null) }),
+    osMaskName: (n) => n.charAt(0) + '○○' };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T || {};
+  ready = 'old';
+  const h0 = T.boardView ? T.boardView() : '';
+  is(calls === 0 && /옛 것/.test(h0), '  서버 규칙이 옛 것이면 읽지 않고 그렇다고 말한다 (3번)');
+  ready = 'ok'; T.BD.tried = false; T.BD.err = '';
+  T.boardView(); T.boardView(); T.boardView();
+  is(calls === 1, '  탭을 여러 번 그려도 서버는 한 번만 읽는다 (7번) — 읽은 수 ' + calls);
+  const V = T.bdSum(rows);
+  is(V.n === 5 && V.sum === 800000 && V.unk === 1 && V.cnt.supplement === 1, '  지급액 합은 적힌 줄만 · 감액 금액 모름은 합에 안 넣고 따로 센다 (1번 · null ≠ 0)');
+  const L = T.bdList(rows, 'all').map(r => r.id).join('');
+  is(L === 'bdace', '  보완 필요 → 접수가 위 · 그다음 지급 · 감액 · 부지급 (받은 줄 ' + L + ')');
+  is(T.bdList(rows, 'paid').length === 1, '  칩으로 좁히면 그 상태만');
+  const h1 = T.boardView();
+  is(!/홍길동|홍길순/.test(h1) && /홍○○/.test(h1) && /명단에 없는 고객/.test(h1), '  이름은 가림이 기본 · 명단에 없으면 지어 적지 않는다 (3번)');
+  T.BD.real = true;
+  is(/홍길동/.test(T.boardView()), '  「👁 이름 보기」 를 누르면 벗긴다');
+  T.BD.real = false;
+  is(/금액 모름 1건/.test(h1) && /800,000원/.test(h1) && /심사 결과에 따릅니다/.test(h1), '  화면이 「금액 모름」 · 원 단위 · 「심사 결과에 따릅니다」 를 말한다');
+  is(/clsBoardGo\(/.test(h1) && !/clsDueGo\(/.test(h1), '  줄을 누르면 그 분 청구로 가기만 (새 적기 칸을 안 연다)');
+}
+is(/CLM\.tab==='board'/.test(IDX) && /clsBoard\(\)/.test(IDX), '  청구 화면에 「🗂 전체 청구」 탭');
+
 console.log('\n⑥ 표지 이름은 가림이 기본');
-is(/real: false/.test(JS), '  처음엔 가린 이름(S.real=false)');
+is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
 is(/window\.confirm\('표지에 고객 실명을 넣을까요/.test(JS), '  실명은 한 번 더 묻는다');
 
 console.log('\n⑦ 지급을 말하지 않는다 (2번)');
