@@ -7,6 +7,9 @@
    홈 600클럽 · 화법 · 도구 화면 · 고객 단계 여섯 칸은 옛 뜻이라, <b>한 앱이 두 말</b>을 했습니다 (0-1번).
    칸 뜻은 이제 APEX_STAGE.pos · posOf <b>한 곳</b>이고, 화면은 그것을 읽거나 그 말 그대로 적습니다 (5번).
 
+   ★ 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」. 제안이 AP 에서 PC 로 옮겨 갑니다.
+     이제 옛 뜻은 「AP 만남·제안」 · 「청약 PC」(제안 없이) · 「CS 청약」 입니다. 「PC 제안」 은 새 뜻이라 옛 말에서 뺐습니다.
+
    재는 것 (폰 390×844 · 견본 서버는 check-crmsave 의 것 · 가짜 이름)
      [1] ★★ 뜻 표(posOf) — TA · AP 그대로 · PC = 청약 · 옛 「CS」(계약 전) = PC 칸 · 계약완료 · 증권전달 · 소개완료 = CS
      [2] ★★ 홈 📊 영업활동 PC 시트 = 「청약」 · 이견본(PC) + 박견본(옛 CS) 두 분 / CS 시트 = 증권 · 소개 · 관리 · 두 분
@@ -28,7 +31,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 const head = t => console.log('\n' + t);
 /* 옛 뜻 글 — 「옛 뜻」 이라 밝힌 줄은 뺍니다 */
 /* 판 X873 — 이름이 앞에 오는 꼴(「📄 제안 PC」 · 「✍️ 청약 CS」)도 옛 뜻입니다. 홈 📇 한 장 띠가 그 꼴이라 이 자가 못 봤습니다 */
-const OLD_SAY = /PC\s*[(·:=—-]?\s*제안|CS\s*[(·:=—-]?\s*청약|지금 제안|제안\s?PC\b|청약\s?CS\b/;
+const OLD_SAY = /AP\s*[(·:=—-]?\s*(만남\s*·?\s*)?제안|만남\s?·\s?제안|CS\s*[(·:=—-]?\s*청약|제안\s?AP\b|청약\s?CS\b|(?<![·\s])\s?청약\s?PC\b|지금 청약 중/;   /* 판 X950 새 옛말 */
 const oldIn = t => String(t || '').split('\n').filter(l => OLD_SAY.test(l) && !/옛 뜻|옛 청약|옛 「/.test(l));
 
 /* ── 견본 서버 — check-crmsave.js 의 STUB 을 그대로 떼어 옵니다 ── */
@@ -90,20 +93,20 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     return o;
   });
   is(P['미접촉'] === 'TA' && P['부재'] === 'TA' && P.TA === 'TA' && P.AP === 'AP', 'TA · AP 는 그대로 (미접촉 · 부재 → TA 칸)');
-  is(P.PC === 'PC', 'PC = 청약 칸');
+  is(P.PC === 'PC', 'PC = 제안 · 청약 칸');
   is(P.CS === 'PC(옛)', '옛 뜻 「CS」(계약 전 · 청약 중) → PC 칸 · 옛 뜻이라 밝힘');
   is(P['계약완료+계약'] === 'CS' && P['증권전달+계약'] === 'CS' && P['소개완료+계약'] === 'CS', '계약완료 · 증권전달 · 소개완료 = CS(고객관리)');
-  is(/PC:청약/.test(P.ab) && /CS:고객관리/.test(P.ab) && /AP:만남·제안/.test(P.ab), 'POS 말 — PC 청약 · AP 만남·제안 · CS 고객관리 (' + P.ab + ')');
+  is(/PC:제안·청약/.test(P.ab) && /CS:관리·청구/.test(P.ab) && /AP:만남·보장분석/.test(P.ab), 'POS 말 — AP 만남·보장분석 · PC 제안·청약 · CS 관리·청구 (' + P.ab + ')');
 
   head('[2] 홈 📊 영업활동 시트');
   await page.evaluate(() => HOME_V2.act('pc')); await page.waitForTimeout(300);
   let t = await sheetTxt();
-  is(/PC — 지금 청약 중 2명/.test(t), 'PC 시트 머리 = 「지금 청약 중 2명」 (' + (t.split('\n')[0] || '').slice(0, 40) + ')');
+  is(/PC — 지금 제안·청약 중 2명/.test(t), 'PC 시트 머리 = 「지금 제안·청약 중 2명」 (' + (t.split('\n')[0] || '').slice(0, 40) + ')');
   is(/이견본/.test(t) && /박견본/.test(t) && !/최견본|정견본|김견본/.test(t), 'PC 시트 = PC 이견본 + 옛 CS 박견본 · 계약 뒤 · AP 분은 없음');
   await closeSheet();
   await page.evaluate(() => HOME_V2.act('cs')); await page.waitForTimeout(300);
   t = await sheetTxt();
-  is(/CS — 증권 · 소개 · 고객관리 2명/.test(t), 'CS 시트 머리 = 「증권 · 소개 · 고객관리 2명」');
+  is(/CS — 증권전달 · 관리 · 청구 2명/.test(t), 'CS 시트 머리 = 「증권전달 · 관리 · 청구 2명」');
   is(/최견본/.test(t) && /정견본/.test(t) && !/박견본|이견본/.test(t), 'CS 시트 = 증권전달 최견본 + 소개완료 정견본 · 청약 중인 분은 없음');
   await closeSheet();
 
@@ -111,7 +114,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
   const RI = await page.evaluate(() => { const o = {}; for (let i = 0; i < 8; i++) { try { HOME_V2.stage(i); } catch (e) { break; } const e = document.getElementById('hv2Sheet'), s = e ? e.innerText : ''; o[i] = s.split('\n').slice(0, 30).join('\n'); try { HOME_V2.close(); } catch (e) {} } return o; });
   const iPc = Object.keys(RI).find(k => /청약/.test(RI[k].split('\n').slice(0, 3).join(' ')));
   is(!!iPc && /박견본/.test(RI[iPc]) && /이견본/.test(RI[iPc]), '「청약」 칸 시트에 PC 분과 옛 CS 분이 같이 선다');
-  is(!Object.values(RI).some(s => /^\S*\s*제안\s*$/m.test(s.split('\n').slice(0, 3).join('\n')) && !/만남/.test(s.split('\n').slice(0, 3).join(' '))), '「제안」 만 따로 선 칸이 없다(만남·제안 = AP 한 칸)');
+  is(!Object.values(RI).some(s => /^\S*\s*제안\s*$/m.test(s.split('\n').slice(0, 3).join('\n')) && !/만남/.test(s.split('\n').slice(0, 3).join(' '))), '「제안」 만 따로 선 칸이 없다(제안·청약 = PC 한 칸)');
   Object.values(RI).forEach(s => SEEN.push(s));
 
   head('[4] 고객 창 단계 띠');
@@ -133,10 +136,10 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
   head('[5] 화법 시트 칩');
   await page.evaluate(() => HOME_V2.talk('pc')); await page.waitForTimeout(300);
   const chips = await page.evaluate(() => [...document.querySelectorAll('.tseg button')].map(b => b.innerText.trim()));
-  is(chips.some(c => /청약/.test(c)) && chips.some(c => /만남·제안/.test(c)), '칩에 「만남·제안」 · 「청약」 (' + chips.join(' | ') + ')');
+  is(chips.some(c => /제안·청약/.test(c)) && chips.some(c => /만남·보장분석/.test(c)), '칩에 「만남·보장분석」 · 「제안·청약」 (' + chips.join(' | ') + ')');
   is(!chips.some(c => /📄 제안/.test(c)) && chips.filter(c => /청약/.test(c)).length === 1, '「📄 제안」 칩이 없고 청약 칩은 하나');
   const talkPc = await page.evaluate(() => (window.HOME_V2 && HOME_V2.talk) ? document.querySelector('.tseg button.on') && document.querySelector('.tseg button.on').innerText : '');
-  is(/청약/.test(talkPc || ''), 'pc 칩 = 청약 (' + talkPc + ')');
+  is(/제안·청약/.test(talkPc || ''), 'pc 칩 = 제안·청약 (' + talkPc + ')');
   SEEN.push(await sheetTxt());
   await closeSheet();
 
@@ -169,7 +172,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
   const chBlock = (TB.match(/var CH=\[([\s\S]*?)\n\];/) || [])[1] || '';
   const chs = [...chBlock.matchAll(/\{k:'(\w+)',e:'[^']*',t:'([^']*)'[^\n]*?st:\[([^\]]*)\]/g)].map(m => ({ k: m[1], t: m[2], st: m[3] }));
   const chOf = k => chs.find(c => c.k === k) || {};
-  is(chs.length >= 6 && /^PC — 청약/.test(chOf('cs').t) && /'PC'/.test(chOf('cs').st) && /^CS — 증권전달/.test(chOf('after').t) && /^AP — 제안/.test(chOf('pc').t) && /'AP'/.test(chOf('pc').st),
+  is(chs.length >= 6 && /^PC — 청약/.test(chOf('cs').t) && /'PC'/.test(chOf('cs').st) && /^CS — 증권전달 · 관리 · 청구/.test(chOf('after').t) && /^PC — 제안/.test(chOf('pc').t) && /'PC'/.test(chOf('pc').st),
     '화법 한 권 장 이름 · 목표 열쇠가 새 뜻 — ' + chs.map(c => c.t).join(' · '));
   is(!chs.some(c => OLD_SAY.test(c.t)), '화법 한 권 장 이름에 옛 뜻 글이 없다');
 
