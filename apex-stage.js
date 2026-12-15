@@ -1883,7 +1883,7 @@ var TOUCH={
 /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」.
        AP  ← AP                   첫 만남 · 보장분석
        PC  ← 옛 PC(제안) + 옛 CS(청약)   제안 · 청약 한 자리
-       CS  ← (옛 뜻으로 적힌 배정 줄) PC 와 같은 칸
+       CS  ← 옛 CS(청약) 그대로 — 옛 뜻으로 적힌 배정 줄은 이미 청약 중이라 청약 말만 읽습니다(칸은 PC)
      판 X858 은 제안을 AP 뒤에 붙였습니다 — 이제 PC 앞에 둡니다. 글은 여전히 한 자도 안 지웁니다. */
 (function(){
   var oldPC=MAP.PC, oldCS=MAP.CS, i, seen={}, k;
@@ -1900,7 +1900,7 @@ var TOUCH={
     var merged={ch:oldPC.ch, aim:String(oldPC.aim||'').replace(/한다$/,'하고')+' · 청약 자리에선 '+String(oldCS.aim||''),
             way:oldPC.way+' · 청약 자리에선 '+String(oldCS.way||''), q:q,
             note:oldCS.note||oldPC.note, know:know};
-    MAP.PC=merged; MAP.CS=merged;
+    MAP.PC=merged; MAP.CS=oldCS;   /* 옛 뜻 「CS」 로 적힌 분은 이미 청약 중 — 청약 말만 (자비스 「청약할 때 뭐 챙겨」 도 이 칸) */
   }
   /* TOUCH(상황 글)는 <b>표를 안 건드립니다</b> — 새 뜻으로 읽는 것은 아래 touchOf 한 자리(TOUCH_SEE)에서 합니다. */
 })();
@@ -1914,7 +1914,7 @@ function stageLabel(st){
 /* 그 단계의 상황들 — <b>없으면 빈 배열</b> (지어내지 않습니다 · 1번) */
 /* 🪜 판 X858 — 새 뜻으로 읽기: AP 는 AP + 옛 PC(제안 뒤) 상황 · PC(청약)와 옛 「CS」 는 옛 CS(청약) 상황.
    표(TOUCH)는 사장님이 불러 주신 그대로 두고, 읽는 곳이 여기 하나입니다 (5번) */
-var TOUCH_SEE={AP:['AP'], PC:['PC','CS'], CS:['PC','CS']};   /* 🪜 판 X950 — 제안 뒤 상황(옛 PC)은 PC 칸에서 */
+var TOUCH_SEE={AP:['AP'], PC:['PC','CS'], CS:['CS']};   /* 🪜 판 X950 — 제안 뒤 상황(옛 PC)은 PC 칸에서 */
 function touchOf(stage){
   var s=String(stage==null?'':stage), K=TOUCH_SEE[s]||[s], out=[], i;
   for(i=0;i<K.length;i++)if(TOUCH[K[i]])out=out.concat(TOUCH[K[i]]);

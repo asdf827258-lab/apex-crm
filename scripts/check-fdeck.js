@@ -180,14 +180,14 @@ const 폰 = { width: 390, height: 844 };
   is(K.길, '  트랙으로 가는 자(osDeckGo)가 <b>있다</b>');
   const 다 = 열쇠;
   /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약」: 제안(걸리는 것을 덱으로 푸는 자리)이 다시 PC 안입니다.
-     덱은 AP(펴 놓는 자리) 와 PC(푸는 자리) 에 다섯씩 · 옛 「CS」(청약 중)는 PC 와 같은 칸을 읽습니다. */
+     덱은 AP(펴 놓는 자리) 와 PC(푸는 자리) 에 다섯씩 · 옛 「CS」(이미 청약 중)는 청약 말만 읽습니다. */
   ['AP', 'PC'].forEach(k => {
     const got = K[k] || [];
     const 빠짐 = 다.filter(t => got.indexOf(t) < 0);
     is(빠짐.length === 0, '  <b>' + k + '</b> 에 트랙 ' + got.length + '개 — ' +
        (빠짐.length ? ('빠진 것: ' + 빠짐.join(' ')) : '다 있다 (' + got.join(' ') + ')'));
   });
-  is((K.CS || []).join(' ') === (K.PC || []).join(' '), '  <b>옛 CS</b>(청약 중)는 PC 칸과 같은 트랙을 읽는다 (' + (K.CS || []).join(' ') + ')');
+  is((K.CS || []).length === 0, '  <b>옛 CS</b>(이미 청약 중)에는 트랙을 안 넣었다 — 청약 자리는 설명을 다시 하지 않는 자리입니다');
   ['AP', 'PC'].forEach(k => {
     const h = K[k === 'AP' ? 'apH' : 'pcH'] || '';
     const 줄 = (h.match(/osDeckGo\('[a-z]'\)/g) || []).length;

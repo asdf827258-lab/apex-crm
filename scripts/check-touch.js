@@ -84,8 +84,8 @@ const STAGES = ['TA', 'AP', 'PC', 'CS'];
      '  표에 없는 단계는 <b>빈 배열</b> — 지어내지 않는다 (1번)');
   /* [1-1] 🪜 판 X950 — 새 뜻으로 읽기: AP = 만남·보장분석(표의 AP) · PC = 제안·청약(표의 PC + CS) · 옛 「CS」 도 같은 칸 */
   const kOf = st => S.touchOf(st).map(x => x.k).join(',');
-  is(kOf('AP') === 'ap-eve,ap-miss,ap-after' && kOf('PC') === 'pc-sent,pc-think,pc-family,cs-prep,cs-wait,cs-done' && kOf('CS') === kOf('PC') && kOf('TA') === 'ta-first,ta-later,ta-kakao',
-     '  새 뜻으로 읽는다 — AP 만남·보장분석 ' + S.touchOf('AP').length + ' · PC 제안·청약 ' + kOf('PC') + ' · 옛 CS 도 같은 칸');
+  is(kOf('AP') === 'ap-eve,ap-miss,ap-after' && kOf('PC') === 'pc-sent,pc-think,pc-family,cs-prep,cs-wait,cs-done' && kOf('CS') === 'cs-prep,cs-wait,cs-done' && kOf('TA') === 'ta-first,ta-later,ta-kakao',
+     '  새 뜻으로 읽는다 — AP 만남·보장분석 ' + S.touchOf('AP').length + ' · PC 제안·청약 ' + kOf('PC') + ' · 옛 CS(이미 청약 중)는 청약 글만');
   is(S.touch.AP.length === 3 && S.touch.PC.length === 3, '  표는 안 건드린다 — 같은 글이 두 칸에 두 벌로 서지 않는다');
   const c1 = S.touchOf('TA'); c1.pop();
   is(S.touchOf('TA').length === 3, '  받아 간 쪽이 고쳐도 표는 안 바뀐다 (복사본을 준다)');

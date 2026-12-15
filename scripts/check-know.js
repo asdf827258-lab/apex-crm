@@ -49,9 +49,9 @@ const 말씀 = {
   TA: ['ta_script','brain','onecmp','interpret','cs_assist','ins_asst','utphoto','mikki_talk','biz_news'],
   AP: ['katalk','ins_asst','mikki_talk','ref_underwrite','med_disclosure'],
   /* 🪜 판 X950 · 사장님 말씀 (2026-12-15) 「PC는 제안&청약」 — 그때 「PC(제안)」 자리에 말씀하신 둘(bohum · contracts)과
-     그때 「CS(청약)」 자리에 말씀하신 일곱을 PC 한 칸에서 읽습니다(apex-stage.js NEW_MEANING 한 곳). 단계 값 「CS」 는 옛 뜻 = 청약이라 같은 아홉 */
+     그때 「CS(청약)」 자리에 말씀하신 일곱을 PC 한 칸에서 읽습니다(apex-stage.js NEW_MEANING 한 곳). 단계 값 「CS」 는 옛 뜻 = 청약 중이라 청약 일곱만 */
   PC: ['bohum','contracts','pdel','finance','car_fault','claims','ref_kcd','ref_surgery','ref_hidden'],
-  CS: ['bohum','contracts','pdel','finance','car_fault','claims','ref_kcd','ref_surgery','ref_hidden']
+  CS: ['pdel','finance','car_fault','claims','ref_kcd','ref_surgery','ref_hidden']
 };
 
 (async () => {
