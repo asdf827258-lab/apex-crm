@@ -254,6 +254,7 @@ is(/cmTouchAdd\(cid,note,how/.test(BR) && /hdbTo\(dbid,to\)/.test(BR) && /cusNxA
 is(/if\(cid\)nm=cmName\(/.test(BR) && /else if\(r\)nm=osMaskName\(r\.name/.test(BR), '이름 — 내 고객은 고객 명단과 같은 cmName · 아직 배정 줄이면 osMaskName 으로 가림 (3번)');
 is(/\/\^▶ \/\.test\(L\[i\]\.what/.test(BR) && /L\[k\]\.due=due; L\[k\]\.what=what/.test(BR) && /\(X\.put\|\|cusNxPut\)\(id,d,/.test(IX) && /CUS_NX\.n=0; CUS_NX\.put=null;/.test(IX), '다음 연락 — 「▶ 」 한 줄만 옮김 · 고객이 적은 할 일은 안 건드림 · 다른 자리에서 연 시트는 예전 저장 그대로');
 is(/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && /onclick="dbgoOpen\(\\''\+ids\+'\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(IX) && /if\(dbid\)h\+='<button[^\n]*dbgoOpen\([^\n]*가이드북대로 따라하기 — 첫 통화부터/.test(IX), '들어가는 길 — 예전 고객 창 연락 탭 · 배정 줄 창 「▶ 따라하기」 → 그 분으로 바로');
+is(/data-dbgo="1"[^\n]*onclick="dbgoOpen\(\\'\\',\\''\+osEsc\(r\.id\)\+'\\'\)">▶ 가이드북대로 따라하기 — 첫 통화부터/.test(IX), '배정 DB 고객 창(cusDbHtml · 아직 내 고객이 아닌 분)에도 「▶ 첫 통화부터」 — 영업이 시작되는 자리');
 const CV2 = rd('app/cus-v2.js');
 is(/class="dbgo-go" onclick="dbgoOpen\(\\'' \+ Q\(c\.id\) \+ '\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(CV2), '새 고객 창(cus-v2.js) 「✍️ 기록 한 칸」 밑에도 「▶ 이 분 가이드북대로 따라하기」');
 const goP = (GOB.match(/\bP\.(\w+)\(/g) || []).map(x => x.slice(2, -1));

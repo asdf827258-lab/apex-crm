@@ -84879,7 +84879,8 @@ function cusDbHtml(dbid){
     for(i=0;i<CSH_RES.length;i++)
       h+='<button type="button" class="t-chip" data-res="'+CSH_RES[i][0]+'" onclick="cusDbMark(\''+osEsc(r.id)+'\',\''+CSH_RES[i][0]+'\')">'+
          osEsc(CSH_RES[i][1])+' <b>'+CSH_RES[i][2]+'일 뒤</b></button>';
-    h+='</div></div>';
+    /* ▶ 판 X945 — 배정 DB 를 받은 이 자리에서 가이드북대로 첫 통화부터 (dbgoOpen) */
+    h+='</div><button type="button" class="t-btn sm" data-dbgo="1" style="margin-top:10px;background:var(--t-point-l);color:var(--t-point-d)" onclick="dbgoOpen(\'\',\''+osEsc(r.id)+'\')">▶ 가이드북대로 따라하기 — 첫 통화부터</button></div>';
     h+=cshStageHtml('',r.id);
   }else h+='<div class="t-note">담당자가 따로 있는 분이라 여기서는 <b>보기만</b> 합니다 — 기록 · 단계는 담당자가 남깁니다.</div>';
   /* 없는 칸 — 지어 세우지 않고 말합니다 (1번) */
