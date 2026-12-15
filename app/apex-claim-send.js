@@ -954,6 +954,12 @@
   window.clsFax = fax;
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
+  /* 📚 판 X922 — 이 분께 보낸 회사들(보낸 기록 한 곳에서 읽기만 · 5번). 지급사례로 넘길 때 회사 고르기 맨 앞에 */
+  window.clsSentCos = function (cid) {
+    var L = lsGet(LOG_KEY, []), o = [];
+    L.forEach(function (x) { if (x && String(x.cid) === String(cid) && x.co && o.indexOf(x.co) < 0) o.push(x.co); });
+    return o;
+  };
   window.clsForm = function (k) {
     if (S.fco === k) { S.fco = ''; redraw(); return; }
     S.fco = k; S.fsel = ''; S.fpg = 0; redraw();

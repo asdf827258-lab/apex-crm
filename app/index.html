@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261214h"></script>
+<script src="apex-claim-send.js?v=20261215a"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -16318,7 +16318,7 @@ var TABS=[
     ② 칸 차례를 <b>레벨 차례</b>로 — Lv.0 사용가이드 · 마스터 과정 · 거절 근육 ·
        교재 → Lv.1 90일 아카데미 · 신입 TA · 대본 · 지인 8주 → Lv.2 화법서 →
        Lv.3 내 코칭 → Lv.4 강의 · 운영 (운영 둘은 EM 에게만 섭니다).
-    ③ 맨 위 문이 <b>🎓 신입 4주 교과서</b> — 판 X933 에 🌱 성장 과정 화면을 걷고 교과서를 대표 칸으로 올렸습니다.
+    ③ 맨 위 문이 <b>🎓 신입 4주 교과서</b> — 판 X934 에 🌱 성장 과정 화면을 걷고 교과서를 대표 칸으로 올렸습니다.
        교과서를 통과하면 📈 변액 과정(아카데미 #VAR)으로 이어집니다. 📚 전체 과목은 교과서 맨 아래(apex-grow.js grAllPane).
     ★ 지식은 <b>옮기지 않습니다</b> — 현장에서 쥐는 칸은 제자리에 두고, 지식
       창고가 주제별로 문만 엽니다. 위 「배우는 자리와 쓰는 자리는 다르다」
@@ -16330,7 +16330,7 @@ var TABS=[
       EM 운영센터 · 교육 캘린더는 팀을 꾸리는 일이라 「조직 관리」 로 옮겼습니다(목각 「EM 운영센터 · 교육 캘린더는 팀 운영으로」). */
    /* 🌱 <b>문</b> — 레벨 · 숙지 · 지식을 한 화면에서. 표는 apex-grow.js 의 GR_LV · GR_KNOW 입니다 (5번).
       ⚠ tk 는 옛 ak 그대로 — 찾기 낱말을 늘려도 등급 열쇠가 안 움직이게 (check-toolmap) */
-   /* 🎓 판 X933 — 대표 칸은 <b>신입 4주 교과서</b> 하나 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」).
+   /* 🎓 판 X934 — 대표 칸은 <b>신입 4주 교과서</b> 하나 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」).
       🌱 성장 과정 화면은 걷었습니다 — 옛 이름 edu 는 TAB_MOVED 가 여기로 보냅니다. tk 는 옛 성장 칸 그대로(누가 보는지 안 바뀜 · check-toolmap). */
    {id:'sinip',tk:'교육 자료 교재 강의 훈련 신입 배우기 공부 한자리 모아보기 분류',icon:'🎓',title:'신입 4주 교과서',cnt:'44',ak:'교육 자료 교재 강의 훈련 신입 배우기 공부 한자리 모아보기 분류 성장 과정 로드맵 신입 4주 교과서 변액 과정 입사 경력자 전문가 교육 한 자리 업무매뉴얼 신입 TFA 육성관리표 육성 4주 채점 채점표 과제 44 역량 평가 판정 주간 체크인 교과서 교육생'},
    {id:'manual',icon:'📘',title:'APEX 사용가이드',cnt:'',ak:'업무매뉴얼',hide:true},
@@ -16690,7 +16690,7 @@ var NAV_WHEN={
  /* 📚 찾아보고 배우기 */
  ref_find:'know', ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
  ref_hira:'know', ref_hidden:'know', dz_guide:'know',
- sinip:'know',          /* 🎓 신입 4주 교과서 — 옛 🌱 성장 과정 자리 (판 X379 → X888 → X933) */
+ sinip:'know',          /* 🎓 신입 4주 교과서 — 옛 🌱 성장 과정 자리 (판 X379 → X888 → X934) */
  biz_diag:'know', biz_fund:'know', biz_tax:'know', biz_ins:'know',
  biz_retire:'know', biz_staff:'know',
  inv_stock:'know', inv_fund:'know', inv_perf:'know', inv_econ:'know',
@@ -16775,7 +16775,7 @@ function navMainIds(){
     NAV_TOP.ids.forEach(function(id){ if(!(typeof osTabAllowed==='function'&&!osTabAllowed(id)))out.push(id); });
     TB.forEach(function(x){ if(!(typeof tbCan==='function'&&!tbCan(x.id)))out.push(x.id); });
     out.push('me');
-    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X933 — 배우기 줄 */
+    navLearnIds().forEach(function(id){ out.push(id); });   /* 🎓 판 X934 — 배우기 줄 */
   }catch(e){}
   return out.filter(function(id){ return typeof navItemOf!=='function'||!!navItemOf(id); });
 }
@@ -17329,7 +17329,7 @@ function csgGrowHome(id){
   try{ if(typeof GR==='object'&&typeof GR_SUBJ!=='undefined'){ GR.tab='all'; GR.subj={};
     for(i=0;i<GR_SUBJ.length;i++)for(j=0;j<(GR_SUBJ[i].it||[]).length;j++)if(GR_SUBJ[i].it[j][0]===id)GR.subj[i]=true; } }catch(e){}
   try{ if(typeof GR==='object')GR.allOpen=true; }catch(e){}
-  go('sinip');   /* 판 X933 — 📚 전체 과목은 교과서 맨 아래에 접혀 있습니다 */
+  go('sinip');   /* 판 X934 — 📚 전체 과목은 교과서 맨 아래에 접혀 있습니다 */
 }
 function csgCss(){
   if(document.getElementById('csgCss'))return;
@@ -18189,7 +18189,7 @@ function navTopGroupHtml(cur){
   });
   return n?('<div class="t-glab">'+osEsc(NAV_TOP.lab)+'</div>'+h):'';
 }
-/* 🎓 판 X933 — 서랍 맨 위 기둥(「나」 바로 밑)에 교과서 한 줄 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
+/* 🎓 판 X934 — 서랍 맨 위 기둥(「나」 바로 밑)에 교과서 한 줄 (사장님 말씀 2026-12-14 「복잡하게 숨어있잖아 … 신입 4주 교과서 대표메뉴로 만들어라」).
    이름 · 아이콘은 TABS 에서 읽습니다(navItemOf · 5번). 문은 osTabAllowed 한 곳. 세는 곳(navMainIds)도 이 표 하나를 봅니다. */
 var NAV_LEARN=['sinip'];
 function navLearnIds(){
@@ -22918,7 +22918,7 @@ function go(tab){
     dyn.innerHTML=v2g||(((typeof growV2Back==='function')?growV2Back():'')+renderContentHub()); }
   else if(tab==='rej_gym')dyn.innerHTML=renderRejGymPage();
   else if(tab==='jiin_grow')dyn.innerHTML=renderJiinGrowPage();
-  else if(tab==='sinip'){dyn.innerHTML=renderSinipPage();if(typeof grAfter==='function')grAfter();}   /* 🎓 대표 칸 — 맨 아래 📚 전체 과목(apex-grow.js) · 판 X933 */
+  else if(tab==='sinip'){dyn.innerHTML=renderSinipPage();if(typeof grAfter==='function')grAfter();}   /* 🎓 대표 칸 — 맨 아래 📚 전체 과목(apex-grow.js) · 판 X934 */
   else if(tab==='bcd_lec')dyn.innerHTML=renderBcdLecPage();
   else if(tab==='kijun'){dyn.innerHTML=renderKijunPage();kjAfter();}
   else if(tab==='ta_train')dyn.innerHTML=renderTaTrainPage();
@@ -23379,8 +23379,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-15 09:14';
-var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서가 메뉴 대표 칸</b>(판 X933 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」) — ☰ 서랍 맨 위 기둥(오늘 · 도구 · 콘텐츠 · 달력 · 나 바로 밑)에 <b>🎓 신입 4주 교과서</b> 한 줄이 서고, 도구의 「성장」 칸도 🌱 성장 과정 대신 교과서 하나입니다. 누르면 바로 채점표가 열립니다. 🌱 성장 과정 화면(지금 할 것 · 길 둘)은 걷었습니다 — 옛 주소 · 홈 · 가이드가 성장 과정(edu)을 불러도 교과서로 갑니다. 교과서를 통과하면 📈 변액 과정으로 이어지고(교과서 판정 줄 · 4주 구성 맨 밑), 홈 「📚 공부」 의 오늘의 공부 · 내 길도 교과서를 가리킵니다. 그때그때 찾아 쓰는 📚 전체 과목(화법 · 지식 · 재무 · 리더 열넷)은 교과서 맨 아래에 접혀 있고, 그 화면들 맨 위 띠의 🎓 단추가 교과서로 돌아옵니다. 같이 실려 나가는 판: X905 · X930 · X931 · X932 긴 화면 넷 접기 · X898 알림톡 저절로 보내기 서버(아직 한 통도 안 갑니다 — 채널 · 틀 번호 · 장부 표가 갖춰져야) · X928 보험 마스터 6권 39쪽 비과세 숫자 빼기 · X920 DB 영업 행동 가이드북 · X925 고객에게 보내는 카톡 카드 · X904 제안서 넣기 도우미 · X906 상담 결과 한 줄 · X900 3W 축하 배너 도움말 · X910 · X911 · X921 청구.';
+var APP_BUILD='2026-12-15 09:25';
+var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서가 메뉴 대표 칸</b>(판 X934 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」) — ☰ 서랍 맨 위 기둥(오늘 · 도구 · 콘텐츠 · 달력 · 나 바로 밑)에 <b>🎓 신입 4주 교과서</b> 한 줄이 서고, 도구의 「성장」 칸도 🌱 성장 과정 대신 교과서 하나입니다. 누르면 바로 채점표가 열립니다. 🌱 성장 과정 화면(지금 할 것 · 길 둘)은 걷었습니다 — 옛 주소 · 홈 · 가이드가 성장 과정(edu)을 불러도 교과서로 갑니다. 교과서를 통과하면 📈 변액 과정으로 이어지고(교과서 판정 줄 · 4주 구성 맨 밑), 홈 「📚 공부」 의 오늘의 공부 · 내 길도 교과서를 가리킵니다. 그때그때 찾아 쓰는 📚 전체 과목(화법 · 지식 · 재무 · 리더 열넷)은 교과서 맨 아래에 접혀 있고, 그 화면들 맨 위 띠의 🎓 단추가 교과서로 돌아옵니다. 같이 실려 나가는 판: X933 지급 결과 이어 쓰기 · X905 · X930 · X931 · X932 긴 화면 넷 접기 · X898 알림톡 저절로 보내기 서버(아직 한 통도 안 갑니다 — 채널 · 틀 번호 · 장부 표가 갖춰져야) · X928 보험 마스터 6권 39쪽 비과세 숫자 빼기 · X920 DB 영업 행동 가이드북 · X925 고객에게 보내는 카톡 카드 · X904 제안서 넣기 도우미 · X906 상담 결과 한 줄 · X900 3W 축하 배너 도움말 · X910 · X911 · X921 청구.';
 
 
 
@@ -49310,8 +49310,10 @@ var CLAIMS_CASES=[
   {id:'claim-034',type:'insurer_payment_notice',insurer:'KB손해보험',total:30000000,items:[['재진단암 진단비',30000000]],lesson:'관해 후 재발·전이 시 재진단암 진단비가 2차로 지급 — 첫 진단비만으론 재발을 못 막는다.'},
   {id:'claim-035',type:'insurer_payment_notice',insurer:'라이나생명',total:1800000,items:[['보철(크라운)치료비',1200000],['충전치료비',600000]],lesson:'치아보험 — 보철·충전 정액이 실제 치과 비용 부담을 덜어준 생활밀착형 사례.'}
 ];
-var CLM_TYPE_LABEL={insurer_payment_notice:'보험사 지급안내',deposit_notice:'입금 알림',contract_change_notice:'계약변경(납입면제)',customer_message:'고객 메시지',customer_thank_you:'고객 감사',advisor_customer_chat:'상담 대화'};
+var CLM_TYPE_LABEL={advisor_record:'내 청구 기록',insurer_payment_notice:'보험사 지급안내',deposit_notice:'입금 알림',contract_change_notice:'계약변경(납입면제)',customer_message:'고객 메시지',customer_thank_you:'고객 감사',advisor_customer_chat:'상담 대화'};
 function clmGrade(c){
+  /* 📚 판 X922 — 내 사례는 <b>보험사 지급안내를 봤고 · 고객이 사례로 쓰는 데 동의했을 때만</b> B. 아니면 교육 전용 D (준법) */
+  if(c.mine)return (c.notice&&c.consent)?'B':'D';
   if(c.status==='duplicate'||c.status==='duplicate_review')return 'X';
   if(c.type==='insurer_payment_notice')return 'B';
   if(c.type==='deposit_notice')return 'C';
@@ -49397,11 +49399,43 @@ function clmDiseaseRef(){
   return '<div class="clm-dref"><div class="clm-dref-hd">💡 질병 → 담보 지급 예시<span>어떤 질병에 어떤 담보가 연결돼 보장받는지 한눈에 (금액은 예시 · 지급 보장 아님)</span></div>'+rows+
     '<button class="btn btn-ghost" style="margin-top:10px" onclick="clmGo(\'scenario\')">🩺 질병별 치료단계·담보 작동 자세히 보기 →</button></div>';
 }
+/* ══ 📚 판 X922 — 내 지급사례 (사장님 말씀 2026-12-14 「지급 결과 이어쓰기부터 해」) ══
+   고객 창 「🧾 청구」 에서 <b>지급 · 감액 지급</b> 으로 적은 줄을 이 라이브러리로 넘깁니다.
+   ★★ 넘기는 것 — 회사 · 지급액(원) · 담보별(적은 것만) · 진단명 · 치료 연월 · 배운 점.
+      ⛔ <b>이름 · 주민번호 · 고객 번호 · 치료한 날(일)은 안 넘깁니다</b> (3번) — 칸이 아예 없습니다.
+   ★★ 등급 — 보험사 지급안내를 확인했고 고객 동의가 있을 때만 B, 아니면 D(교육 전용) (clmGrade).
+   ★ 같은 청구를 두 번 넘기지 않습니다 — 청구 줄 번호(src)로 막습니다 (5-1).
+   ★ 담보별 합이 지급액과 다르면 <b>안 넘깁니다</b> — 어느 쪽이 맞는지 모르는 채 세우지 않습니다 (1번).
+   ★ 「라이브러리에 무엇이 있나」 는 <b>clmCaseList 하나</b>가 답합니다 (5번).
+   apex_ 열쇠라 본인 기기끼리만 이어집니다(apex_user_kv · 본인만).                        */
+var CLM_MINE_KEY='apex_clm_mine_v1';
+function clmMineAll(){ try{ var v=JSON.parse(localStorage.getItem(CLM_MINE_KEY)||'[]'); return (v&&v.length!=null)?v:[]; }catch(e){ return []; } }
+function clmMineSet(L){ try{ localStorage.setItem(CLM_MINE_KEY,JSON.stringify(L)); return true; }catch(e){ return false; } }
+function clmCaseList(){ return clmMineAll().concat(CLAIMS_CASES); }
+function clmMineOf(src){ var L=clmMineAll(),i; for(i=0;i<L.length;i++)if(L[i]&&(''+L[i].src)===(''+src))return L[i]; return null; }
+/* 「담보명 금액」 한 줄씩 — 못 읽은 줄이 있으면 null (지어 읽지 않습니다 · 1번) */
+function clmMineItems(t){
+  var L=(''+(t||'')).split(/\n/),o=[],i,m,x;
+  for(i=0;i<L.length;i++){
+    x=L[i].replace(/^\s+|\s+$/g,''); if(!x)continue;
+    m=x.match(/^(.+?)\s+([0-9][0-9,]*)\s*원?$/);
+    if(!m)return null;
+    o.push([m[1].replace(/\s+$/,''),Number(m[2].replace(/,/g,''))]);   /* 원 그대로 (4번) */
+  }
+  return o;
+}
+function clmMineDel(id){
+  if(!confirm('이 사례를 라이브러리에서 뺄까요? (고객 청구 기록은 그대로 남습니다)'))return;
+  clmMineSet(clmMineAll().filter(function(x){ return x&&x.id!==id; }));
+  var b=$('clmBody'); if(b)b.innerHTML=clmBody();
+  toast('사례를 뺐습니다');
+}
 function clmLibraryView(){
   var grades={A:0,B:0,C:0,D:0,X:0},usable=0,usableSum=0;
-  CLAIMS_CASES.forEach(function(c){var g=clmGrade(c);grades[g]++;if(clmExternalOk(g)){usable++;if(c.total)usableSum+=c.total;}});
+  var CS=clmCaseList(),MN=clmMineAll().length;
+  CS.forEach(function(c){var g=clmGrade(c);grades[g]++;if(clmExternalOk(g)){usable++;if(c.total)usableSum+=c.total;}});
   var h='<div class="clm-sum">'+
-    '<div class="clm-stat"><div class="k">등록 사례</div><div class="v">'+CLAIMS_CASES.length+'</div><div class="s">익명 메타데이터</div></div>'+
+    '<div class="clm-stat"><div class="k">등록 사례</div><div class="v">'+CS.length+'</div><div class="s">익명 메타데이터'+(MN?(' · 📚 내 사례 '+MN):'')+'</div></div>'+
     '<div class="clm-stat"><div class="k">외부 사용 가능(A/B/C)</div><div class="v">'+usable+'</div><div class="s">면책 문구 필수</div></div>'+
     '<div class="clm-stat"><div class="k">검증 사례 확인 지급액</div><div class="v">'+fmt(usableSum)+'<span class="u">원</span></div><div class="s">지급 보장 아님</div></div>'+
     '<div class="clm-stat"><div class="k">교육 전용(D/X)</div><div class="v">'+(grades.D+grades.X)+'</div><div class="s">외부 발송 금지</div></div></div>';
@@ -49409,11 +49443,11 @@ function clmLibraryView(){
   h+=clmDiseaseRef();
   var fs=['전체','A','B','C','D','X'];
   h+='<div class="clm-filters">'+fs.map(function(f){
-    var cnt=f==='전체'?CLAIMS_CASES.length:grades[f];
+    var cnt=f==='전체'?CS.length:grades[f];
     return '<button class="clm-fchip'+(CLM.filter===f?' on':'')+'" onclick="clmSetFilter(\''+f+'\')">'+f+' ('+cnt+')</button>';
   }).join('')+'</div>';
   h+='<div class="clm-cards">';
-  CLAIMS_CASES.forEach(function(c){
+  CS.forEach(function(c){
     var g=clmGrade(c);
     if(CLM.filter!=='전체'&&CLM.filter!==g)return;
     h+=clmCard(c,g);
@@ -49430,6 +49464,8 @@ function clmCard(c,g){
   var h='<div class="clm-card"><div class="ch"><span class="ins">'+osEsc(c.insurer)+'</span>'+
     '<span class="typ">'+osEsc(CLM_TYPE_LABEL[c.type]||c.type)+'</span>'+
     '<span class="clm-grade '+g+'" style="margin-left:auto">'+g+'</span></div>';
+  if(c.mine)h+='<div class="typ" style="margin:2px 0 4px">📚 내 사례'+(c.st==='reduced'?' · 감액 지급':'')+
+    (c.ym?(' · '+osEsc(c.ym)):'')+(c.dx?(' · '+osEsc(c.dx)):'')+'</div>';
   if(c.total)h+='<div class="amt">'+fmt(c.total)+'<span class="u">원</span></div>';
   else if(c.change)h+='<div class="amt" style="font-size:var(--t4)">'+osEsc(c.change)+'</div>';
   if(c.items&&c.items.length){h+='<div class="items">'+c.items.map(function(it){
@@ -49440,17 +49476,18 @@ function clmCard(c,g){
     var csegs=c.items.map(function(it,i){return {value:it[1],color:pal[i%pal.length],tag:''};});
     h+='<div class="viz-wrap" style="margin:2px 0 6px"><div style="font-size:var(--t6);font-weight:800;color:var(--t-sub2);margin-bottom:3px">담보별 지급 구성</div>'+vizStackBar([{label:'',segs:csegs}],{width:520,labelW:2,valW:6,rowH:14,gap:0})+'</div>';
   }
-  h+='<div class="les">'+osEsc(c.lesson)+'</div>';
+  h+='<div class="les">'+osEsc(c.lesson||'배운 점을 아직 안 적었습니다')+'</div>';
   h+='<div class="use '+(ext?'ok':'no')+'">'+(ext?'✓ 면책 문구와 함께 상담 활용 가능':'✕ 교육 전용 — 고객 외부 발송 금지')+'</div>';
   if(CLM.stories[c.id])h+='<div class="clm-story">'+renderMd(CLM.stories[c.id])+'</div>';
   h+='<div class="cacts"><button onclick="clmStory(\''+c.id+'\',this)"'+(CLM.busy[c.id]?' disabled':'')+'>'+
-    (CLM.busy[c.id]?'생성 중…':(CLM.stories[c.id]?'상담 스토리 다시 생성':'AI 상담 스토리 생성'))+'</button></div>';
+    (CLM.busy[c.id]?'생성 중…':(CLM.stories[c.id]?'상담 스토리 다시 생성':'AI 상담 스토리 생성'))+'</button>'+
+    (c.mine?('<button onclick="clmMineDel(\''+osEsc(c.id)+'\')">🗑 사례에서 빼기</button>'):'')+'</div>';
   h+='</div>';
   return h;
 }
 function clmStory(id,btn){
   if(!aiReady()){toast('설정에서 AI 연결(키/프록시)을 먼저 구성하세요');return;}
-  var c=null;for(var i=0;i<CLAIMS_CASES.length;i++){if(CLAIMS_CASES[i].id===id){c=CLAIMS_CASES[i];break;}}
+  var c=null,CS=clmCaseList();for(var i=0;i<CS.length;i++){if(CS[i].id===id){c=CS[i];break;}}
   if(!c)return;
   var g=clmGrade(c);
   CLM.busy[id]=true;if(btn){btn.disabled=true;btn.textContent='생성 중…';}
@@ -50705,7 +50742,7 @@ var MAN_MAP=[
      how:'메뉴에는 <b>🗂️ 팀·DB 관리</b>(팀 전체 명단 · 배정 — 빽)와 <b>🏢 팀 운영</b> 두 칸만 섭니다(판 X878). 팀 운영을 누르면 갈래 셋(사람 · 교육·브리핑 · 축하·기록)에 여덟 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다 — 열 수 있는 것만 섭니다.<br>조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
      chips:[['sinip','🎓','신입 4주 교과서'],['talkbook','📖','화법 한 권'],['db_guide','🧭','DB 영업 행동 가이드북'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
-     how:'<b>도구 바로 밑</b>에 있습니다. 메뉴에는 <b>🎓 신입 4주 교과서</b> 한 칸만 섭니다(판 X933) — 누르면 바로 채점표가 열립니다(육성관리표 44과제 · 지식에서 화법까지 · 관리자와 매주 채점). 통과하면 <b>📈 변액 과정</b>(보험 마스터 아카데미 안 · 여덟 걸음)으로 이어집니다. 아래 칩의 화면은 교과서 맨 아래 접힌 <b>📚 전체 과목</b>에 과목마다 서 있고, 연 화면 맨 위 띠로 같은 과목의 옆 화면 · 교과서로 돌아갑니다. EM 운영센터 · 교육 캘린더는 「조직 관리」 로 옮겼습니다. 지금 보고 계신 이 가이드도 여기 있습니다.'},
+     how:'<b>도구 바로 밑</b>에 있습니다. 메뉴에는 <b>🎓 신입 4주 교과서</b> 한 칸만 섭니다(판 X934) — 누르면 바로 채점표가 열립니다(육성관리표 44과제 · 지식에서 화법까지 · 관리자와 매주 채점). 통과하면 <b>📈 변액 과정</b>(보험 마스터 아카데미 안 · 여덟 걸음)으로 이어집니다. 아래 칩의 화면은 교과서 맨 아래 접힌 <b>📚 전체 과목</b>에 과목마다 서 있고, 연 화면 맨 위 띠로 같은 과목의 옆 화면 · 교과서로 돌아갑니다. EM 운영센터 · 교육 캘린더는 「조직 관리」 로 옮겼습니다. 지금 보고 계신 이 가이드도 여기 있습니다.'},
     {no:14,ic:'⚙️',cat:'시스템',when:'거의 안 보지만 필요할 때',
      chips:[['notice','📢','공지사항'],['sys_hub','⚙️','설정 · 안내'],['settings','⚙️','설정'],['pricing','💳','요금제·구독'],['terms','📜','약관·개인정보'],['ready','🚦','출발 점검'],['health','🩺','시스템 점검']],
      how:'메뉴에는 <b>🙋 나</b> · <b>📢 공지사항</b> · <b>⚙️ 설정 · 안내</b> · <b>📅 내 캘린더</b> 네 칸만 섭니다(판 X882) — 설정 · 안내를 누르면 갈래 둘(설정·점검 · 요금·약속)에 다섯 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. AI 키 연결·팀 권한·요금제가 여기 있습니다. 설정과 출발 점검은 대표만 씁니다.'}
@@ -77532,7 +77569,7 @@ function renderSinipPage(){
       '<iframe src="sinip.html" title="신입 4주 교과서" loading="lazy" '+
         'style="width:100%;height:84vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div>'+
-    /* 판 X933 — 대표 칸이 되면서 옛 성장 과정의 📚 전체 과목(그때그때 찾아 쓰는 화법 · 지식 화면들)은 여기 맨 아래에 접혀 섭니다 */
+    /* 판 X934 — 대표 칸이 되면서 옛 성장 과정의 📚 전체 과목(그때그때 찾아 쓰는 화법 · 지식 화면들)은 여기 맨 아래에 접혀 섭니다 */
     ((typeof grAllPane==='function')?grAllPane():'')+
     '</div>';
 }
@@ -85351,7 +85388,7 @@ function ctrDel(){
      check-cusskin 이 울어 배운 것).
    ★ 이 기기에만 적어 둔 옛 청구 이력(cmClm*)은 <b>안 지웁니다</b>(6번) — 어디
      있는지 서로 가리켜 둡니다 (5번 — 두 곳에 각자 적지 않게).                 */
-var CLMW={cid:'',rows:null,busy:false,err:'',open:false,id:'',busySave:false};
+var CLMW={cid:'',rows:null,busy:false,err:'',open:false,id:'',busySave:false,mine:''};
 /* 상태 — 서버 enum claim_status 그대로. <b>한 곳</b>입니다 (5번) */
 var CLM_ST=[['intake','접수'],['supplement','보완 필요'],['paid','지급'],
             ['reduced','감액 지급'],['denied','부지급'],['reappeal','재심 청구'],['closed','마감']];
@@ -85390,7 +85427,7 @@ function clmLoad(force){
       c=(typeof OSC!=='undefined')&&OSC.current;
   if(!sb||!c)return;
   if(!force&&CLMW.cid===c.id&&(CLMW.rows||CLMW.busy))return;   /* 두 번 안 읽는다 (7번) */
-  CLMW.cid=c.id; CLMW.busy=true; CLMW.rows=null; CLMW.err='';
+  CLMW.cid=c.id; CLMW.busy=true; CLMW.rows=null; CLMW.err=''; CLMW.mine='';   /* 📚 다른 분으로 가면 넘기기 칸을 닫습니다 */
   clmPaint();
   arAll(sb,'claims','id,treated_at,diagnosis,kcd_code,treatment,surgery,admit_type,status,'+
         'payout_amount,reduced_or_denied_reason,premium_waiver',
@@ -85430,6 +85467,59 @@ function clmSupp(id){
   for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id)){ p=L[i]; break; }
   if(typeof clsOpenFor!=='function')return;
   clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''));
+}
+/* ══ 📚 판 X922 — 청구 줄 → 지급사례 (위 「내 지급사례」 쪽지를 보십시오) ══ */
+function clmMineCan(r){ return !!r&&(r.status==='paid'||r.status==='reduced')&&r.payout_amount!=null; }
+function clmMineRow(id){ var L=clmOf(OSC.current&&OSC.current.id)||[],i; for(i=0;i<L.length;i++)if((''+L[i].id)===(''+id))return L[i]; return null; }
+function clmMineOpen(id){ CLMW.mine=(''+id); clmPaint(); }
+function clmMineClose(){ CLMW.mine=''; clmPaint(); }
+function clmMineForm(c,L){
+  var r=clmMineRow(CLMW.mine); if(!r||!clmMineCan(r))return '';
+  var cos=[]; try{ cos=(typeof clsSentCos==='function')?clsSentCos(c.id):[]; }catch(e){ cos=[]; }
+  var all=[]; try{ all=((window.CLAIM_DESK&&window.CLAIM_DESK.list)||[]).map(function(x){ return x.name; }); }catch(e2){ all=[]; }
+  var opt=cos.concat(all.filter(function(n){ return cos.indexOf(n)<0; }));
+  return '<div class="t-card" style="margin-top:12px;border:1px solid var(--t-line)">'+
+    '<div class="cuw-ch"><span class="t-lab">📚 지급사례로 넘기기</span></div>'+
+    '<div class="t-sub">지급액 <b>'+Math.round(Number(r.payout_amount)).toLocaleString('ko-KR')+'원</b> · '+osEsc(clmStName(r.status))+
+      (r.diagnosis?(' · '+osEsc(r.diagnosis)):'')+(r.treated_at?(' · '+osEsc((''+r.treated_at).slice(0,7))):'')+'</div>'+
+    '<div class="cus-grid2" style="margin-top:8px">'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">보험사</span><select id="clmm_co">'+
+        '<option value="">고르십시오</option>'+opt.map(function(n){ return '<option value="'+osEsc(n)+'">'+osEsc(n)+'</option>'; }).join('')+
+      '</select></div>'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">담보별 (아는 것만 · 한 줄에 「담보명 금액」)</span>'+
+        '<textarea id="clmm_items" rows="3" placeholder="질병수술비 500000&#10;질병입원일당 300000"></textarea></div>'+
+      '<div class="t-fld" style="grid-column:1/-1"><span class="l">배운 점 (한 줄)</span>'+
+        '<input id="clmm_lesson" type="text" placeholder="예) 수술 하나에 실손 · 수술비 · 입원일당이 각각 나왔다"/></div>'+
+    '</div>'+
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="clmm_notice" type="checkbox"/> 보험사 지급안내(명세서)를 확인했어요</label>'+
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="clmm_consent" type="checkbox"/> 고객님께 사례로 써도 된다는 동의를 받았어요</label>'+
+    '<div class="t-note">⛔ <b>이름 · 주민번호 · 치료한 날(일)은 넘기지 않습니다</b> — 회사 · 금액 · 진단명 · 연월만 갑니다. '+
+      '두 칸을 다 체크해야 상담에 쓸 수 있는 사례(B)가 되고, 아니면 <b>교육 전용(D)</b>입니다. '+
+      '사례는 같은 결과를 보장하지 않습니다 — 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div>'+
+    '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'+
+      '<button type="button" class="t-btn sm" style="width:auto;padding:0 16px" onclick="clmMineSave()">📚 사례로 넘기기</button>'+
+      '<button type="button" class="t-btn g sm" style="width:auto;padding:0 16px" onclick="clmMineClose()">그만</button></div></div>';
+}
+function clmMineSave(){
+  var r=clmMineRow(CLMW.mine); if(!r||!clmMineCan(r)){ toast('지급 · 감액 지급으로 적고 지급액이 있는 청구만 넘깁니다'); return; }
+  if(clmMineOf(r.id)){ toast('이 청구는 이미 사례에 있습니다'); clmMineClose(); return; }
+  var v=function(k){ var e=document.getElementById('clmm_'+k); return e?(''+(e.value||'')).replace(/^\s+|\s+$/g,''):''; },
+      ck=function(k){ var e=document.getElementById('clmm_'+k); return !!(e&&e.checked); };
+  var co=v('co'); if(!co){ toast('보험사를 골라 주십시오 — 모르는 회사로 사례를 세우지 않습니다'); return; }
+  var total=Math.round(Number(r.payout_amount)),items=clmMineItems(v('items'));
+  if(items===null){ toast('담보별 칸에 못 읽은 줄이 있습니다 — 「담보명 금액」 꼴로 적어 주십시오',6000); return; }
+  if(items.length){
+    var sum=items.reduce(function(a,x){ return a+x[1]; },0);
+    if(sum!==total){ toast('담보별 합 '+sum.toLocaleString('ko-KR')+'원이 지급액 '+total.toLocaleString('ko-KR')+'원과 다릅니다 — 고쳐 주십시오',7000); return; }
+  }
+  var row={id:'mine-'+Date.now().toString(36),mine:1,src:''+r.id,type:'advisor_record',insurer:co,total:total,
+    st:r.status,dx:r.diagnosis||'',ym:r.treated_at?(''+r.treated_at).slice(0,7):'',
+    lesson:v('lesson'),notice:ck('notice')?1:0,consent:ck('consent')?1:0,at:new Date().toISOString()};
+  if(items.length)row.items=items;
+  var L=clmMineAll(); L.unshift(row);
+  if(!clmMineSet(L)){ toast('이 기기에 담지 못했습니다'); return; }
+  toast('📚 지급사례 라이브러리에 넘겼습니다 ('+clmGrade(row)+'등급)');
+  clmMineClose();
 }
 function clmPaint(){ var e=document.getElementById('clmHost'); if(e)e.innerHTML=clmHtml(OSC.current); }
 function clmHtml(c){
@@ -85483,6 +85573,9 @@ function clmHtml(c){
           /* 📮 판 X908 — 「보완 필요」 줄에서 바로 보완 서류를 보냅니다 (보내기 화면이 그 분 · 그 줄로 열림) */
           ((r.status==='supplement'&&typeof clsOpenFor==='function')?
             ('<button type="button" class="t-chip" onclick="clmSupp(\''+osEsc(r.id)+'\')">📮 보완 서류 보내기</button>'):'')+
+          /* 📚 판 X922 — 지급 · 감액 지급 줄을 지급사례 라이브러리로 (이름 없이) */
+          (clmMineCan(r)?(clmMineOf(r.id)?'<span class="t-chip">📚 사례에 있음</span>':
+            ('<button type="button" class="t-chip" onclick="clmMineOpen(\''+osEsc(r.id)+'\')">📚 지급사례로 넘기기</button>')):'')+
         '</div></div>';
     }
   }
@@ -85497,6 +85590,7 @@ function clmHtml(c){
     h+='<div class="t-note">📱 이 기기에만 적어 둔 옛 청구 이력 <b>'+기기+'건</b>이 '+
        '위 「📅 만기 · 🧾 청구 이력」 칸에 그대로 있습니다 — <b>안 지웠습니다.</b> '+
        '서버에 두시려면 여기에 다시 적어 주십시오(저절로 옮기지 않습니다 — 사장님이 고르실 일입니다).</div>';
+  if(CLMW.mine)h+=clmMineForm(c,L);
   if(!CLMW.open||잠김||rdy!=='ok')return h+'</div>';
   if(L===null)
     return h+'<div class="t-empty">읽은 뒤에 적으시면 <b>두 번 적는 일</b>이 없습니다.</div></div>';

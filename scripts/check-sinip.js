@@ -103,7 +103,7 @@ is([43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 �
 
 console.log('\n[4] 본체에 붙었나');
 is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
-is(/\{id:'sinip',[^}\n]*title:'신입 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X933)');
+is(/\{id:'sinip',[^}\n]*title:'신입 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X934)');
 is(/else if\(tab==='sinip'\)\{?dyn\.innerHTML=renderSinipPage\(\);/.test(IX) && /<iframe src="sinip\.html"/.test(IX), "go('sinip') 이 sinip.html 을 띄운다");
 is(/var T_SKIN=\{[^}]*\bsinip:1/.test(IX), 'T_SKIN — 다른 교육 화면과 같은 옷');
 is(/\{id:'bohum',icon:'📕',title:'보험 마스터 아카데미'/.test(IX), '「보험 마스터 아카데미」 는 그대로 (건드리지 않음)');
