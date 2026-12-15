@@ -23380,7 +23380,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-15 09:25';
-var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서가 메뉴 대표 칸</b>(판 X934 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」) — ☰ 서랍 맨 위 기둥(오늘 · 도구 · 콘텐츠 · 달력 · 나 바로 밑)에 <b>🎓 신입 4주 교과서</b> 한 줄이 서고, 도구의 「성장」 칸도 🌱 성장 과정 대신 교과서 하나입니다. 누르면 바로 채점표가 열립니다. 🌱 성장 과정 화면(지금 할 것 · 길 둘)은 걷었습니다 — 옛 주소 · 홈 · 가이드가 성장 과정(edu)을 불러도 교과서로 갑니다. 교과서를 통과하면 📈 변액 과정으로 이어지고(교과서 판정 줄 · 4주 구성 맨 밑), 홈 「📚 공부」 의 오늘의 공부 · 내 길도 교과서를 가리킵니다. 그때그때 찾아 쓰는 📚 전체 과목(화법 · 지식 · 재무 · 리더 열넷)은 교과서 맨 아래에 접혀 있고, 그 화면들 맨 위 띠의 🎓 단추가 교과서로 돌아옵니다. 같이 실려 나가는 판: X933 지급 결과 이어 쓰기 · X905 · X930 · X931 · X932 긴 화면 넷 접기 · X898 알림톡 저절로 보내기 서버(아직 한 통도 안 갑니다 — 채널 · 틀 번호 · 장부 표가 갖춰져야) · X928 보험 마스터 6권 39쪽 비과세 숫자 빼기 · X920 DB 영업 행동 가이드북 · X925 고객에게 보내는 카톡 카드 · X904 제안서 넣기 도우미 · X906 상담 결과 한 줄 · X900 3W 축하 배너 도움말 · X910 · X911 · X921 청구.';
+var APP_BUILD_NOTE='🎓 <b>신입 4주 교과서가 메뉴 대표 칸</b>(판 X934 · 사장님 말씀 2026-12-14 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서 대표메뉴로 만들어라」) — ☰ 서랍 맨 위 기둥(오늘 · 도구 · 콘텐츠 · 달력 · 나 바로 밑)에 <b>🎓 신입 4주 교과서</b> 한 줄이 서고, 도구의 「성장」 칸도 🌱 성장 과정 대신 교과서 하나입니다. 누르면 바로 채점표가 열립니다. 🌱 성장 과정 화면(지금 할 것 · 길 둘)은 걷었습니다 — 옛 주소 · 홈 · 가이드가 성장 과정(edu)을 불러도 교과서로 갑니다. 교과서를 통과하면 📈 변액 과정으로 이어지고(교과서 판정 줄 · 4주 구성 맨 밑), 홈 「📚 공부」 의 오늘의 공부 · 내 길도 교과서를 가리킵니다. 그때그때 찾아 쓰는 📚 전체 과목(화법 · 지식 · 재무 · 리더 열넷)은 교과서 맨 아래에 접혀 있고, 그 화면들 맨 위 띠의 🎓 단추가 교과서로 돌아옵니다. 같이 실려 나가는 판: X927 새 뉴스 모아줘 · X933 지급 결과 이어 쓰기 · X905 · X930 · X931 · X932 긴 화면 넷 접기 · X898 알림톡 저절로 보내기 서버(아직 한 통도 안 갑니다 — 채널 · 틀 번호 · 장부 표가 갖춰져야) · X928 보험 마스터 6권 39쪽 비과세 숫자 빼기 · X920 DB 영업 행동 가이드북 · X925 고객에게 보내는 카톡 카드 · X904 제안서 넣기 도우미 · X906 상담 결과 한 줄 · X900 3W 축하 배너 도움말 · X910 · X911 · X921 청구.';
 
 
 
@@ -92635,6 +92635,28 @@ function nlPull(done){
     .then(function(){NLIVE.busy=false;nlPaint();
       if(typeof done==='function'){try{done();}catch(e){}}});
 }
+/* 📰 판 X927 — 한 갈래만 받아 오기(고객에게 보낼 한 장 「📰 새 뉴스 모아줘」) · 사장님 말씀 2026-12-14 「1년 넘은 뉴스 이건, 그냥 뉴스모으기 처럼 하면 뉴스 모아줘, 버튼 만들고」
+   오늘 소식 칸(NLIVE)은 안 건드림 · 칸은 config/sources.json 의 「한장_」 · 날짜는 한국 날짜(YYYY-MM-DD)로 · 새것부터 */
+function nlPullCat(cat,done){
+  var h={'Accept':'application/json'};
+  try{var t=(typeof getAppToken==='function')?getAppToken():'';if(t)h['X-App-Token']=t;}catch(e){}
+  fetch('/api/market?kind=news&cat='+encodeURIComponent(cat),{headers:h})
+    .then(function(r){if(!r.ok)throw new Error('서버가 '+r.status+' 로 답했습니다.');return r.text();})
+    .then(function(x){
+      var j;try{j=JSON.parse(x);}catch(e){throw new Error('서버 창구(/api/market)가 아직 없습니다 — 배포를 확인해 주세요.');}
+      if(j&&j.ok===false)throw new Error(j.message||'서버가 자료를 주지 못했습니다.');
+      var raw=(j&&j.news)||[],L=[],seen={},i,it,ti,d,dt;
+      for(i=0;i<raw.length;i++){
+        it=raw[i];ti=(''+(it.title||'')).replace(/<[^>]+>/g,'').replace(/^\s+|\s+$/g,'');
+        if(!ti||seen[ti.slice(0,28)])continue;seen[ti.slice(0,28)]=1;
+        d='';try{dt=new Date(it.date||'');if(!isNaN(dt.getTime()))d=new Date(dt.getTime()+9*3600000).toISOString().slice(0,10);}catch(e){}
+        L.push({t:ti.slice(0,120),u:/^https?:\/\//.test(''+(it.link||''))?''+it.link:'',s:(''+(it.source||'')).slice(0,40),d:d});
+      }
+      L.sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0);});
+      done(L,'');
+    })
+    ['catch'](function(e){done(null,(e&&e.message)||'가져오지 못했습니다.');});
+}
 /* ══ 오늘 소식을 <b>저절로</b> 받아 온다 — 하루 한 번 ═══════════════
    사장님 말씀 (2026-09-21) — 「오늘 뉴스 받아오는 것도 자동으로 안 되나」.
 
@@ -95756,6 +95778,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261214x906"></script>
+<script src="apex-insight-news.js?v=20261215x927"></script>
 </body>
 </html>
