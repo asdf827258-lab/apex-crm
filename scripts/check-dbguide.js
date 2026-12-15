@@ -19,7 +19,9 @@
          앱 파일 셋(apex-stage · ta-open · ta-msg)을 불러 씀 · 글을 베껴 두지 않음 · 명단(DG_CRM)의 글이 앱에 다 있나
          (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸
      [10] 🔎 크게 · 또렷하게 (판 X924) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄
-     [11] 💌 카톡 카드 (판 X925) — 여섯 장 · 가이드북 실제 장 · 숫자 · 단정하는 말 없음 · 셋 이하 짧게 · 묻는 말로 끝 · 비우면 ○ · 서버 0 · 저장 0 */
+     [11] 💌 카톡 카드 (판 X925) — 여섯 장 · 가이드북 실제 장 · 숫자 · 단정하는 말 없음 · 셋 이하 짧게 · 묻는 말로 끝 · 비우면 ○ · 서버 0 · 저장 0
+     [12] ▶ 그대로 따라하기 (판 X938) — 한 표(DG_GO) · TA 직후 → 관리 · 걸음마다 할 일 · 언제 · 왜 · 체크 · 실제 장 ·
+          앱 단추는 실제 화면 · 카드 고리 · 앱 글 열쇠 · 숫자 · 단정 없음 · 걸음 번호만 기억 · 그리는 법은 db-guide-crm.js 한 곳 */
 const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 let bad = 0;
@@ -160,9 +162,11 @@ if (DG && S && M) Object.keys(DG).forEach(c => DG[c].forEach(it => {
   if (!ok) lost.push(c + ':' + it.join('/'));
 }));
 is(!!S && !!M && !lost.length, '명단의 글이 앱에 다 있다 — 앱에서 지우거나 이름을 바꾸면 여기서 운다' + (!S || !M ? ' — 앱 자료를 못 읽음' : '') + (lost.length ? ' — 없음: ' + lost.join(', ') : ''));
-is(/못 찾았어요 — 지어내지 않습니다/.test(BODY) && /앱 자료 파일을 못 읽었어요/.test(BODY), '못 찾으면 못 찾았다고 적음 — 지어내지 않음 (1번)');
-is(/'일시':'○월 ○일\(○\) ○시'/.test(BODY) && BODY.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((BODY.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
-is(!/\.ch\b[^{]*\{[^}]*\}/.test((PG.match(/\.crm[^{]*\{[^}]*\}/g) || []).join('')) && /class="kd"/.test(BODY) && !/<span class="ch">/.test(BODY), 'CRM 칸 이름표가 장 나눔(.ch)과 안 겹침 — 인쇄가 쪽마다 안 끊김');
+const CJ = rd('app/db-guide-crm.js');   // CRM 글을 그리는 한 곳 — 가이드북 · 따라하기가 같이 씀 (판 X938)
+is(/<script src="db-guide-crm\.js"><\/script>/.test(PG) && /window\.DGCRM=/.test(CJ) && !/var R=\{/.test(BODY), '그리는 법은 db-guide-crm.js 한 곳 — 가이드북에 두 벌 없음 (5번)');
+is(/못 찾았어요 — 지어내지 않습니다/.test(CJ) && /앱 자료 파일을 못 읽었어요/.test(BODY), '못 찾으면 못 찾았다고 적음 — 지어내지 않음 (1번)');
+is(/'일시':'○월 ○일\(○\) ○시'/.test(CJ) && CJ.includes("/\\[고객\\]/g,'○○○'") && !/홍길동|김○○/.test((CJ.match(/var PH=\{[^}]*\}/) || [''])[0]), '이름 · 날짜는 빈 칸(○)으로 — 지어 넣지 않음 (1 · 3번)');
+is(!/\.ch\b[^{]*\{[^}]*\}/.test((PG.match(/\.crm[^{]*\{[^}]*\}/g) || []).join('')) && /class="kd"/.test(CJ) && !/<span class="ch">/.test(CJ), 'CRM 칸 이름표가 장 나눔(.ch)과 안 겹침 — 인쇄가 쪽마다 안 끊김');
 
 console.log('\n[10] 🔎 크게 · 또렷하게 (판 X924 · 「가독성이 떨어져서 조금 더 잘 보이게 해줘」)');
 const CSS = ((PG.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1]).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -194,6 +198,47 @@ is(/심사 결과에 따릅니다/.test(CDB) && /\(광고\)/.test(CDB) && /수�
 is(!/fetch\(|XMLHttpRequest|supabase|sendBeacon|localStorage|sessionStorage|indexedDB/i.test(CDN) && !/tnum/.test(CDN) && !/<img\b/i.test(CDB) && !/\.(png|jpe?g|webp|gif)['"]/i.test(CDB.replace(/'\.png'/, '')), '서버 0 · 저장 0 · tnum · 그림 파일 없음 — 그림은 직접 그린 SVG');
 is(!/이룸|IRUM/i.test(CDB) && !/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/.test(CDB), '남의 사업단 이름 · 전화번호 없음');
 [['app/db-guide.html', PG], ['app/db-guide-art.html', AR], ['app/db-guide-sheet.html', SH], ['app/db-guide-cards.html', CD]].forEach(([f, t]) => is(/<html data-theme="light"/.test(t) && /print-color-adjust:exact/.test(t), f + ' — 밝은 테마 못 박음 · 인쇄 색 그대로 (check-lightmode · check-printall 와 같은 줄)'));
+
+console.log('\n[12] ▶ 그대로 따라하기 (판 X938 · 「이거를 그대로 따라만가면 할수 있도록 만들어줘」)');
+const GO = rd('app/db-guide-go.html');
+const GON = GO.replace(/<!--[\s\S]*?-->/g, '');
+const GOB = GON.replace(/<style>[\s\S]*?<\/style>/g, '');
+is(!!GO && /<a class="btn go" href="db-guide-go\.html"/.test(BODY) && /<a class="gobig" href="db-guide-go\.html"/.test(BODY), 'app/db-guide-go.html 이 있고 가이드북 위 띠 · 표지 큰 단추에서 열림');
+const goSrc = ['../apex-stage.js', '../ta-open.js', '../ta-msg.js', 'db-guide-crm.js'].filter(f => !GOB.includes('<script src="' + f + '"></script>'));
+is(!goSrc.length && !/var R=\{|function tx\(|var PH=/.test(GOB), '앱 글 · 그리는 법은 가이드북과 같은 파일을 씀 — 두 벌 없음 (5번)' + (goSrc.length ? ' — 빠짐: ' + goSrc.join(', ') : ''));
+const goM = GOB.match(/var DG_GO=(\[[\s\S]*?\n\]);/);
+let GOD = null; try { GOD = goM && vm.runInNewContext('(' + goM[1] + ')'); } catch (e) { }
+is(!!GOD && GOD.length >= 15, '걸음이 한 표(DG_GO)에 · ' + (GOD ? GOD.length : 0) + '걸음');
+const goSt = GOD ? [...new Set(GOD.map(g => g.st))] : [];
+is(goSt[0] === 'TA 직후' && goSt[goSt.length - 1] === '관리' && goSt.length >= 7, 'TA 직후에서 시작해 관리까지 이어짐 (' + goSt.join(' → ') + ')');
+const goBad = GOD ? GOD.filter(g => !(g.t && g.when && g.why && g.do && g.do.length && new RegExp('<section class="ch[^"]*" id="' + g.ch + '"').test(BODY))).map(g => g.t || '?') : ['?'];
+is(!goBad.length, '걸음마다 할 일 · 언제 · 왜 · 체크 · 가이드북 실제 장' + (goBad.length ? ' — 빠짐: ' + goBad.join(', ') : ''));
+const goApps = GOD ? [...new Set([].concat(...GOD.map(g => (g.app || []).map(a => a[0]))))] : [];
+const goNoTab = goApps.filter(id => !new RegExp("\\{id:'" + id + "',").test(IX));
+is(goApps.length >= 10 && !goNoTab.length, '「앱에서 바로」 단추가 메뉴 표(TABS)에 실제로 있는 화면 (' + goApps.length + '가지)' + (goNoTab.length ? ' — 없음: ' + goNoTab.join(', ') : ''));
+const goCards = GOD ? GOD.filter(g => g.card).map(g => g.card) : [];
+const goNoCard = goCards.filter(k => !(DC || []).some(d => d.k === k));
+is(goCards.length >= 4 && !goNoCard.length && /id="card-'\+d\.k\+'"/.test(CDB), '💌 카드 고리가 실제 카드로 감' + (goNoCard.length ? ' — 없음: ' + goNoCard.join(', ') : ''));
+const goLost = [];
+if (GOD && S && M) GOD.forEach(g => (g.crm || []).forEach(it => {
+  const [k, a, b] = it; let ok = false;
+  try {
+    if (k === 'stage') { const m = S.of(a); ok = !!(m && m.aim); }
+    else if (k === 'appt') ok = (S.appt || []).some(x => x.k === a && x.text);
+    else if (k === 'msg') ok = (M.MSG || []).some(x => x.k === a) && !!M.textFor(a, {}, 'kakao');
+    else if (k === 'touch') ok = ((S.touch || {})[a] || []).some(x => x.k === b);
+    else if (k === 'say') ok = !!(S.say && S.say[a] && S.say[a].say);
+    else if (k === 'pdel') ok = (S.pdel || []).length > 0;
+  } catch (e) { }
+  if (!ok) goLost.push(g.t + ':' + it.join('/'));
+}));
+is(!!S && !!M && !goLost.length, '보낼 것 · 말할 것 열쇠가 앱 글에 다 있다' + (goLost.length ? ' — 없음: ' + goLost.join(', ') : ''));
+const goTxt = goM ? goM[1] : '';
+is(goTxt.length > 4000 && !/\d+\s*(개월|일 이내|일 안|일\s*(전|뒤|후|간격)|만\s*원|원\b|%|년 이내|부\b)/.test(goTxt) && !/비과세|무조건 됩|100\s*%/.test(goTxt.replace(/「무조건 됩니다」 라고 말하지 않습니다/, '')), '걸음 글에 기간 · 금액 · 수량 숫자 · 단정하는 말 없음 (1 · 2번)');
+is(/대리서명은 금지/.test(goTxt) && /심사 결과에 따릅니다/.test(goTxt) && /\(광고\)/.test(goTxt) && /수신거부/.test(goTxt) && /알릴 의무는 청약 때 고객 본인이/.test(goTxt), '대리서명 금지 · 심사 결과 · (광고) · 수신거부 · 알릴 의무는 고객 본인');
+const goSet = (GOB.match(/localStorage\.setItem\(([^)]*)\)/g) || []);
+is(goSet.length === 1 && /localStorage\.setItem\(DG_GO_KEY,String\(cur\)\)/.test(GOB) && !/<input[^>]*type="(text|tel|search)"|<textarea[^>]*name=/.test(GOB) && !/fetch\(|XMLHttpRequest|supabase|sendBeacon|sessionStorage|indexedDB/i.test(GON) && !/tnum/.test(GON), '기억하는 것은 걸음 번호 하나 — 이름 · 번호를 받지도 담지도 않음 · 서버 0 · tnum 없음 (3 · 7번)');
+is(/<html data-theme="light"/.test(GO) && /print-color-adjust:exact/.test(GO), '밝은 테마 못 박음 · 인쇄 색 그대로');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);

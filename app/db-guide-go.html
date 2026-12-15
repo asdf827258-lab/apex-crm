@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow">
+<title>그대로 따라하기 — DB 영업 행동 가이드북 · APEX YUN PRO</title>
+<!-- ▶ 그대로 따라하기 — 판 X938
+     사장님 말씀 2026-12-15 「이거를 그대로 따라만가면 할수 있도록 만들어줘」
+     가이드북을 읽는 책이 아니라 <b>누르며 따라가는 길</b>로 — 한 화면에 할 일 하나 · 다음 누르면 다음 일.
+     ① 걸음은 DG_GO 한 곳 (5번) · 걸음마다 가이드북 그 장으로 「자세히」
+     ② 보낼 문자 · 말할 것은 앱 글을 그대로 (db-guide-crm.js — 가이드북과 같은 한 곳) · 못 찾으면 못 찾았다고 (1번)
+     ③ 숫자(보험료 · 기간 · 금액) 를 새로 만들지 않음 · 「심사 결과에 따릅니다」 · 대리서명 금지 · (광고) · 수신거부 (1 · 2번)
+     ④ 이 화면이 기억하는 것은 「몇 번째 걸음」 숫자 하나뿐 — 고객 이름 · 번호는 적지도 담지도 않음 (3번) · 서버 0
+     자: scripts/check-dbguide.js [12]                                                                   -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--pt:#3182F6;--ptd:#1B64DA;--ptl:#E8F3FF;--ink:#191F28;--sub:#4E5968;--line:#E5E8EB;--bg:#F2F4F6;--ok:#03B26C;--okl:#E6F8EF;--wa:#F04452;--wal:#FFEEEE}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.72;font-size:16px;word-break:keep-all;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 12px;background:rgba(242,244,246,.95);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.bar b{flex:1 1 auto;white-space:nowrap;font-size:15px}
+.bar a,.bar button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D1D6DB;background:#fff;color:var(--ink);text-decoration:none;font:inherit;font-weight:800;font-size:14.5px;white-space:nowrap;cursor:pointer}
+.prog{height:6px;background:#E5E8EB;border-radius:6px;margin:0 12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pt);border-radius:6px;transition:width .25s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 13px;border-radius:999px;border:0;background:#fff;color:var(--sub);font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.chips button.on{background:var(--ink);color:#fff}
+.chips button.done{color:var(--ok)}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 120px}
+.card{background:#fff;border-radius:24px;padding:22px 20px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:900;color:var(--ptd);background:var(--ptl);border-radius:8px;padding:2px 10px}
+.no{font-size:14px;color:var(--sub);font-weight:700;margin-left:6px}
+h1{margin:10px 0 4px;font-size:27px;line-height:1.3;letter-spacing:-.04em}
+.when{font-size:16.5px;color:var(--sub);font-weight:700}
+.why{margin:12px 0 0;font-size:17px;color:#333D4B}
+h2{font-size:18.5px;margin:22px 0 10px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+h2 small{font-size:14px;color:var(--sub);font-weight:700}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo label{display:flex;gap:12px;align-items:flex-start;background:#F9FAFB;border:1.5px solid var(--line);border-radius:16px;padding:14px 14px;font-size:17px;line-height:1.65;cursor:pointer}
+.todo input{flex:none;width:26px;height:26px;margin:1px 0 0;accent-color:var(--ok)}
+.todo label:has(input:checked){background:var(--okl);border-color:#9FE0C2}
+.todo label:has(input:checked) span{color:#4E5968}
+.todo small{display:block;font-size:15px;color:var(--sub);margin-top:2px}
+.apps{display:flex;flex-wrap:wrap;gap:8px}
+.apps button,.apps a{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--ptl);color:var(--ptd);font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none}
+.apps a.card2{background:#FFF4E5;color:#B25E00}
+.stop{margin-top:16px;background:var(--wal);border-radius:16px;padding:13px 15px;font-size:16px}
+.stop b{color:var(--wa)}
+.more{display:block;margin-top:16px;text-align:center;font-size:15.5px;font-weight:800;color:var(--ptd);text-decoration:none;padding:12px;border-radius:14px;background:var(--bg)}
+/* 📂 앱 글 — db-guide-crm.js 가 그리는 칸 */
+.crm{display:grid;gap:8px}
+.crm details{background:#fff;border:1.5px solid var(--line);border-radius:16px}
+.crm summary{cursor:pointer;list-style:none;padding:13px 14px;font-size:16.5px;font-weight:800;display:flex;gap:8px;align-items:center;min-height:50px}
+.crm summary::-webkit-details-marker{display:none}
+.crm summary:after{content:"›";margin-left:auto;color:#B0B8C1;transform:rotate(90deg);font-size:20px}
+.crm details[open] summary:after{transform:rotate(-90deg)}
+.crm summary .kd{font-size:13px;font-weight:900;color:var(--ptd);background:var(--ptl);border-radius:6px;padding:1px 7px;flex:none}
+.crm .bd{padding:0 14px 14px;font-size:16px}
+.crm .bd p{margin:6px 0;color:#333D4B}
+.crm .bd .tx{position:relative;white-space:pre-line;background:#FFFBE0;border:1px solid #F3E38A;border-radius:14px;padding:14px 14px;margin:8px 0;font-size:16.5px;line-height:1.8}
+.crm .bd .tx b.lb{display:block;font-size:13.5px;color:#8B6D00;white-space:normal;margin-bottom:4px;padding-right:84px}
+.crm .bd .tx .cp{position:absolute;top:8px;right:8px;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.crm .bd .cl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:8px 0;font-size:16px}
+.crm .bd .cl i{font-style:normal;font-weight:900;color:var(--ptd);font-size:14px;white-space:nowrap}
+.crm .bd .cl small{grid-column:2;color:var(--sub);font-size:14.5px}
+.crm .bd .no,.crm p.no{color:var(--wa);font-size:15px;margin-left:0}
+.crm .aim{background:#F7F9FC;border:1.5px solid #DCE6F5;border-radius:16px;padding:13px 14px;font-size:16.5px}
+.crm .aim .st{display:inline-block;font-size:13px;font-weight:900;color:#fff;background:var(--ptd);border-radius:6px;padding:1px 7px;margin-right:6px}
+.crm .aim .w{display:block;color:#333D4B;font-size:15.5px;margin-top:4px}
+.crm .aim .q{display:block;color:var(--sub);font-size:15px;margin-top:4px}
+.crm .miss{font-size:15px;color:var(--sub);background:var(--bg);border-radius:12px;padding:10px 12px}
+/* 아래 고정 — 이전 · 다음 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.nav button{min-height:56px;border-radius:16px;border:0;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
+.nav .pv{flex:0 0 96px;background:var(--bg);color:var(--ink)}
+.nav .nx{flex:1;background:var(--pt);color:#fff}
+.nav .nx.half{background:var(--ink)}
+.nav button:disabled{opacity:.35}
+/* 첫 화면 */
+.start h1{font-size:28px}
+.start .lead{font-size:17.5px;color:#333D4B;margin:8px 0 0}
+.map{display:grid;gap:8px;margin-top:16px}
+.map button{display:flex;align-items:center;gap:12px;text-align:left;min-height:62px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:#F9FAFB;font:inherit;font-size:17px;font-weight:800;color:var(--ink);cursor:pointer}
+.map button i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--pt);color:#fff;font-style:normal;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+.map button small{display:block;font-size:14.5px;font-weight:600;color:var(--sub)}
+.map button.here{border-color:var(--pt);background:var(--ptl)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:620px){.bar b{flex:0 0 auto;font-size:20px}.bar b span{display:none}h1{font-size:24px}}
+@media print{.bar,.nav,.chips,.prog,.toast,.apps,.cp{display:none!important}body{background:#fff}.wrap{padding:0}.card{padding:0}}
+</style>
+</head>
+<body>
+<div class="bar"><b>▶<span> 그대로 따라하기</span></b><button type="button" id="home">🗺 처음 화면</button><a href="db-guide.html">🧭 가이드북</a><a href="db-guide-cards.html">💌 카톡 카드</a><a href="db-guide-sheet.html">✅ 체크시트</a></div>
+<div class="prog"><i id="bar"></i></div>
+<div class="chips" id="chips"></div>
+<div class="wrap"><div class="card" id="view"></div></div>
+<div class="nav"><div class="in"><button type="button" class="pv" id="prev">◀ 이전</button><button type="button" class="nx" id="next">시작하기 ▶</button></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- 앱이 쓰는 그 글을 그대로 (베껴 적지 않음 · 5번) -->
+<script src="../apex-stage.js"></script>
+<script src="../ta-open.js"></script>
+<script src="../ta-msg.js"></script>
+<script src="db-guide-crm.js"></script>
+<script>
+/* ═══ 걸음 — 이 표 한 곳 (5번) ═══════════════════════════════════════════════
+   st  : 큰 갈래(칩)        t : 지금 할 일      when : 언제     why : 왜 (한 줄)
+   do  : 할 일 — [글, 덧말] 체크로 지워 감
+   crm : 앱 글 열쇠 (db-guide-crm.js 와 같은 꼴 — stage · appt · msg · touch · say · pdel)
+   card: 💌 카톡 카드 열쇠     app : [앱 화면 id, 단추 글]     no : 하지 않는 것     ch : 가이드북 그 장
+   ★ 숫자(보험료 · 기간 · 금액) 를 적지 않습니다 — 날짜 간격은 가이드북 그대로 「예시」 라고 밝힙니다(1 · 2번).      */
+var DG_GO=[
+ {st:'TA 직후',t:'고객 등록 + 휴대폰 저장',when:'통화를 끊자마자 — 5분 안에',ch:'c01',
+  why:'약속이 잡힌 순간이 고객관리의 시작입니다. 날짜만 적고 끝내면 다음 연락이 흐려집니다.',
+  do:[['휴대폰에 저장','DB 유형 · 출생연도 · 이름 · 동네 처럼 내가 바로 알아보는 이름으로'],['APEX 고객에 등록','연락 목적 · 동의 범위 · 약속 일시 · 장소'],['고객이 직접 말한 관심사 · 다음 행동 적기','내 짐작이 아니라 고객이 한 말 그대로']],
+  crm:[['stage','TA']],app:[['clients','👥 고객 — 새 고객 등록']],
+  no:'병력 같은 민감한 이야기는 휴대폰 메모에 적지 않습니다 — 회사 승인 시스템에만.'},
+ {st:'TA 직후',t:'디지털 명함 보내기',when:'등록 바로 다음',ch:'c01',
+  why:'모르는 번호는 잊힙니다. 얼굴 · 이름 · 소속이 보이는 최신 명함이면 고객이 저를 쉽게 알아봅니다.',
+  do:[['디지털 명함 열기','얼굴 사진 · 이름 · 소속 · 연락처가 최신인지'],['명함 문자 보내기','아래 문자를 복사해 붙이세요']],
+  crm:[['appt','card']],app:[['mkt_card','🪪 디지털 명함']]},
+ {st:'TA 직후',t:'약속 확인 문자',when:'명함 바로 다음',ch:'c01',
+  why:'날짜 · 시간 · 장소를 글로 남겨 두면 약속이 지켜지는 비율이 올라갑니다.',
+  do:[['확정 안내 문자 보내기','○ 칸(날짜 · 장소)만 바꿔 쓰세요'],['원하시면 💌 카드 한 장 같이','「만나서 같이 볼 것」 만 짧게']],
+  crm:[['appt','set'],['msg','ok']],card:'ta',app:[['katalk','💬 카톡 보내기']],
+  no:'상품 소개 · 혜택 문구를 붙이면 광고성 정보가 됩니다 — (광고) 표기 · 수신거부 안내가 필요해집니다. 약속 안내는 약속만.'},
+ {st:'TA 직후',t:'AP까지 연락 날짜 잡아 두기',when:'오늘 안에',ch:'c02',
+  why:'연락의 목적은 횟수가 아니라 약속이 지켜지는 것과 기대감입니다.',
+  do:[['다음 연락 날짜 적기','가이드북 예시 — AP 며칠 전 짧은 안부 · 이틀 전 확인 · 전날 · 당일 최종 확인. 고객이 원하는 방식에 맞춰 조절'],['일정이 바뀌면 고객 우선','바뀐 일정은 그날 바로 고쳐 적기']],
+  crm:[['appt','move']],app:[['clients','👥 고객 — 다음 연락 날짜'],['c600','📅 고객관리 600클럽']]},
+ {st:'AP 전',t:'짧은 안부 · 준비 안내',when:'AP 며칠 전',ch:'c02',
+  why:'고객이 말한 관심사에 이어지는 한 줄이면 「기억해 주는구나」 가 됩니다.',
+  do:[['준비 안내 문자 보내기','증권 · 보험사 앱 화면 · 보험사 이름 메모 중 하나면 충분'],['답장 여부 적기','연락을 어떤 방식으로 좋아하시는지도']],
+  crm:[['appt','ready']],app:[['clients','👥 고객 — 상담 메모']],
+  no:'답장이 없다고 같은 문자를 되풀이하지 않습니다. 연락 중단 · 수신거부를 받으면 다시 연락하지 않고 그날 바로 적습니다.'},
+ {st:'AP 전',t:'전날 확인',when:'만나기 전날 저녁',ch:'c02',
+  why:'하루 전 한 번 더 — 시간 · 장소가 그대로인지 묻습니다.',
+  do:[['전날 확인 문자 보내기',''],['원하시면 💌 전날 카드',''],['바뀌면 고객 일정에 맞춰 다시 잡기','']],
+  crm:[['appt','eve'],['msg','eve'],['touch','AP','ap-eve']],card:'eve'},
+ {st:'AP 전',t:'당일 아침 — 최종 확인',when:'만나는 날 아침',ch:'c02',
+  why:'날씨 · 교통 · 장소를 반영한 짧은 인사로 마무리합니다.',
+  do:[['당일 아침 문자',''],['출발할 때 한 줄',''],['안 받으시면 — 몰아서 걸지 않기','아래 「안 받으신 분」 대본']],
+  crm:[['appt','day'],['msg','go'],['say','부재']]},
+ {st:'AP 만남',t:'출발 전 가방 챙기기',when:'나가기 전',ch:'c04',
+  why:'상담은 종이 자료가 유리합니다 — 고객의 눈이 화면으로 흩어지지 않습니다.',
+  do:[['개인정보 처리 동의서 · AP 상담 질문지','회사 승인 최신 양식으로 넉넉히'],['AP BOOK','이것 하나가 중심'],['주제별 자료','암·뇌·심장 · 간병·치매 · 실손 · 연금·저축 · 상속·증여 — 회사 승인 최신 자료만'],['명함 · 미리 쓴 손편지 · 볼펜 두 자루 · 메모지',''],['태블릿 · 노트북은 보조로만','']],
+  app:[['sangdam','📚 보장분석 상담자료']]},
+ {st:'AP 만남',t:'첫 만남 — 이 순서대로',when:'만나서',ch:'c03',
+  why:'손편지 한 장과 배웅까지가 상담입니다. 순서를 정해 두면 긴장해도 흐름을 놓치지 않습니다.',
+  do:[['손편지 드리며 인사 · 맞이',''],['회사 소개 · 스토리로 하는 자기소개','외운 말보다 내 이야기'],['오늘 상담 방향 말씀드리기',''],['질문지로 다섯 가지 찾기','휴먼팩트 · 금융팩트 · 니즈 · 성향 · 라포 — 질문 하나 → 답 → 필요하면 자료 한 장'],['두 번째 만남(PC) 예고 · 날짜 정하기','설계에 걸리는 시간을 셈해 고객과 정하기 · 무리하게 서두르지 않기'],['배웅','']],
+  crm:[['stage','AP']],app:[['self_intro','🙋 자기소개 콘텐츠'],['talkbook','📖 화법 한 권 — AP 장']],
+  no:'성향은 실제 대화에 근거해서만 적습니다. 자료는 설득하려는 과장이 아니라 이해를 돕는 근거입니다.'},
+ {st:'AP 뒤',t:'그날 감사 · 요점 문자',when:'만난 날 저녁',ch:'c05',
+  why:'상담 요점 · 고객의 1순위 · PC 에서 준비할 것 — 「내 말을 정확히 기억하는구나」.',
+  do:[['감사 문자 보내기',''],['원하시면 💌 만남 뒤 카드',''],['APEX 에 상담 메모 남기기','고객이 직접 말한 것 위주로']],
+  crm:[['msg','thanks'],['touch','AP','ap-after']],card:'ap',app:[['clients','👥 고객 — 상담 메모']]},
+ {st:'AP 뒤',t:'중간 전화 1 — 빠진 것 확인',when:'AP 와 PC 사이',ch:'c05',
+  why:'빠진 것 · 애매했던 답을 확인하고 끝에 PC 일정을 복창합니다 — 「꼼꼼히 확인하는구나」.',
+  do:[['빠진 것 · 애매했던 답 묻기',''],['끝에 PC 날짜 · 장소 복창','']],
+  no:'확인할 게 없으면 통화를 만들지 않습니다. 알릴 의무는 청약 때 고객 본인이 사실대로 답하는 것입니다 — 설계사가 대신 정리해 주지 않습니다.'},
+ {st:'AP 뒤',t:'전화 2 · 한 장 준비',when:'PC 전',ch:'c05',
+  why:'분석 진행 상황 · PC 에서 보여 드릴 방향 · 일정 재확인 — 「약속대로 준비되고 있구나」.',
+  do:[['보장분석 하기',''],['비포 & 애프터 한 장 만들기','회사 승인 제안자료로'],['분석 진행 상황 짧게 알리기',''],['PC 전날 약속 확인','원하시면 💌 「한 장 준비됐어요」 카드']],
+  crm:[['msg','report']],card:'pc',app:[['an_hub','🔍 보장분석'],['baba','🔁 비포 & 애프터'],['frmake','🛠 전&후 만들기']]},
+ {st:'PC 만남',t:'한 장으로 — 짧고 쉽게',when:'두 번째 만남',ch:'c06',
+  why:'고객이 부탁한 것을 먼저, 한 장으로 보여 드립니다. 가입제안서 · 청약서는 그다음.',
+  do:[['상담 내용 되짚기',''],['중간 전화 내용 대조',''],['보장분석 짧게',''],['의뢰 내용을 한 장으로',''],['가입제안서 · 청약서','설명의무와 고객 서명은 줄이거나 빼지 않습니다']],
+  crm:[['touch','PC','pc-think'],['touch','PC','pc-family']],app:[['baba','🔁 비포 & 애프터'],['katalk','💬 제안서 카톡설명']]},
+ {st:'청약',t:'청약 — 정확하고 안전하게',when:'결정하신 뒤',ch:'c07',
+  why:'고객이 이해하고 동의한 내용으로만 청약합니다.',
+  do:[['모바일 청약이 되는지 먼저','기기 · 본인인증 · 상품 · 계약자/피보험자 관계가 그 보험사 기준에 맞는지'],['복잡한 사례는 서면 먼저 검토','상품 · 보험사별 최신 절차 확인'],['계약자 · 피보험자 · 수익자 확인','다르면 당사자 동의 · 법정대리인 절차'],['보장 · 면책 · 해약환급금 설명','회사 기준대로 모두'],['서명은 본인이 직접','대리서명은 금지']],
+  crm:[['appt','sign'],['touch','CS','cs-prep']],
+  no:'보험료 · 보장은 보험사 심사 결과에 따릅니다 — 「무조건 됩니다」 라고 말하지 않습니다.'},
+ {st:'청약',t:'청약 직후 — 기록 · 감사 · 사후 안내',when:'청약한 날',ch:'c07',
+  why:'청약 뒤의 꾸준한 관리가 진짜 시작입니다.',
+  do:[['실제 확인한 뒤 기록','청약 상태 · 계약 성립 · 초회보험료 · 보완서류 · 책임개시일 · 다음 연락'],['감사 문자','원하시면 💌 청약 뒤 카드'],['사후 안내','증권 받는 법 · 보장 요약 · 청구 방법 · 연락할 곳']],
+  crm:[['msg','signed'],['touch','CS','cs-wait'],['touch','CS','cs-done']],card:'sign',app:[['claims','🧾 청구 · 사후관리']]},
+ {st:'증권 · 소개',t:'증권 전달',when:'증권이 나오면',ch:'c07',
+  why:'증권을 직접 전해 드리며 쓰는 법까지 — 다음 만남의 이유가 됩니다.',
+  do:[['아래 차례대로 말하기',''],['원하시면 💌 증권 카드','']],
+  crm:[['pdel']],card:'pol',app:[['pdel','📦 증권 전달']]},
+ {st:'증권 · 소개',t:'소개는 자연스럽게',when:'가치가 전해진 순간에',ch:'c08',
+  why:'소개가 자연스러운 순간 — AP 를 마칠 때 · PC 한 장이 전해진 뒤 · 보험금 청구를 도운 뒤 · 정기 관리 중.',
+  do:[['그 순간에 한마디','「가족도 되나요?」 를 물으실 때'],['소개받은 분은 동의 확인 후 등록',''],['소개가 없어도 똑같이 대하기','']],
+  crm:[['stage','소개완료'],['say','기고객']],app:[['referral','🤝 소개 요청 메시지'],['mkt_card','🪪 디지털 명함']],
+  no:'소개해 주신 분께 다른 고객의 정보를 말하지 않습니다.'},
+ {st:'관리',t:'월 · 목 — 관계 이어 가기',when:'매주',ch:'c09',
+  why:'월요일은 마음 안부, 목요일은 경제 · 보험 소식. 고객이 동의한 주기로.',
+  do:[['월요일 — 짧은 안부','판매 권유가 섞이면 광고성인지 검토'],['목요일 — 실제 기사 소식','제목 · 언론사 · 날짜 그대로 · 과장하지 않기'],['입원 · 퇴원 소식엔 청구 도움','']],
+  crm:[['touch','입원','hos-out'],['touch','무사고','ns-tell']],app:[['news_live','📰 고객에게 전할 뉴스'],['c600','📅 고객관리 600클럽']],
+  no:'광고 문자는 수신 동의한 분께만 — (광고) 표기 · 무료 수신거부 안내를 넣습니다.'}
+];
+var DG_GO_KEY='apex_dbgo_step';   /* 기억하는 것은 걸음 번호 하나 — 이름 · 번호는 담지 않음 (3번) */
+function $(i){return document.getElementById(i)}
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},1800)}
+function goApp(id){try{if(window.parent&&window.parent!==window&&typeof window.parent.go==='function'){window.parent.go(id);return}}catch(e){}toast('APEX 앱 안에서 열면 바로 그 화면으로 갑니다')}
+var STS=[];DG_GO.forEach(function(g){if(STS.indexOf(g.st)<0)STS.push(g.st)});
+var cur=-1;
+function save(){try{localStorage.setItem(DG_GO_KEY,String(cur))}catch(e){}}
+function load(){var n=-1;try{n=parseInt(localStorage.getItem(DG_GO_KEY),10)}catch(e){}var h=location.hash.match(/^#s(\d+)$/);if(h)n=+h[1]-1;return isNaN(n)?-1:Math.max(-1,Math.min(n,DG_GO.length))}
+function chips(){$('chips').innerHTML=STS.map(function(s){var first=-1,last=-1;DG_GO.forEach(function(g,i){if(g.st===s){if(first<0)first=i;last=i}});
+  var c=(cur>=first&&cur<=last)?'on':(cur>last?'done':'');return '<button type="button" class="'+c+'" data-go="'+first+'">'+(c==='done'?'✓ ':'')+E(s)+'</button>'}).join('')}
+function startView(){
+  var h='<div class="start"><span class="tag">🧭 DB 영업 행동 가이드북</span><h1>그대로 따라하기</h1>'+
+  '<p class="lead">한 화면에 할 일 하나. 하고 나서 <b>「했어요 · 다음」</b> 만 누르면 TA 직후부터 소개 · 관리까지 갑니다. 보낼 문자는 우리 앱 글 그대로 📋 복사.</p>'+
+  '<h2>어디부터 할까요? <small>지금 이 고객이 있는 곳</small></h2><div class="map">';
+  STS.forEach(function(s){var first=-1,n=0;DG_GO.forEach(function(g,i){if(g.st===s){if(first<0)first=i;n++}});
+    h+='<button type="button" data-go="'+first+'"><i>'+(STS.indexOf(s)+1)+'</i><span>'+E(s)+'<small>'+DG_GO.slice(first,first+n).map(function(g){return E(g.t)}).join(' · ')+'</small></span></button>'});
+  h+='</div></div>';return h}
+function stepView(i){
+  var g=DG_GO[i],h='';
+  h+='<span class="tag">'+E(g.st)+'</span><span class="no">'+(i+1)+' / '+DG_GO.length+'</span>';
+  h+='<h1>'+E(g.t)+'</h1><div class="when">⏰ '+E(g.when)+'</div><p class="why">'+E(g.why)+'</p>';
+  h+='<h2>✅ 이렇게 하세요 <small>하나씩 눌러 지워 가세요</small></h2><ul class="todo">'+g.do.map(function(d){return '<li><label><input type="checkbox"><span>'+E(d[0])+(d[1]?'<small>'+E(d[1])+'</small>':'')+'</span></label></li>'}).join('')+'</ul>';
+  if(g.crm&&g.crm.length){var C=window.DGCRM;
+    h+='<h2>📂 보낼 것 · 말할 것 <small>우리 앱 글 그대로</small></h2><div class="crm">'+
+      (C&&C.ok?g.crm.map(function(it){return C.render(it)}).join(''):'<div class="miss">앱 자료 파일을 못 읽었어요 — APEX 앱 안에서 열어 주세요. 지어내지 않습니다.</div>')+'</div>'}
+  if((g.app&&g.app.length)||g.card){h+='<h2>📱 앱에서 바로</h2><div class="apps">'+(g.app||[]).map(function(a){return '<button type="button" data-app="'+E(a[0])+'">'+E(a[1])+'</button>'}).join('')+
+      (g.card?'<a class="card2" href="db-guide-cards.html#card-'+E(g.card)+'">💌 이 단계 카톡 카드</a>':'')+'</div>'}
+  if(g.no)h+='<div class="stop"><b>⛔ 하지 않는 것</b> — '+E(g.no)+'</div>';
+  h+='<a class="more" href="db-guide.html#'+E(g.ch)+'">📖 자세히 — 가이드북 그 장</a>';
+  return h}
+function endView(){return '<div class="start"><span class="tag">🎉 한 바퀴</span><h1>끝까지 오셨어요</h1><p class="lead">소개받은 분은 다시 <b>1번 — TA 직후</b> 부터 시작합니다. 손으로 체크하고 싶으시면 ✅ 체크시트를 한 장 뽑아 두세요.</p>'+
+  '<div class="apps" style="margin-top:14px"><button type="button" data-go="0">▶ 처음부터 다시</button><a href="db-guide-sheet.html">✅ 체크시트</a></div></div>'}
+function show(i){cur=i;save();
+  var v=$('view');
+  v.innerHTML=i<0?startView():(i>=DG_GO.length?endView():stepView(i));
+  var ds=v.querySelectorAll('.crm details');for(var k=0;k<ds.length;k++)if(k<2)ds[k].open=true;
+  $('bar').style.width=(i<0?0:Math.min(100,Math.round((i+1)/DG_GO.length*100)))+'%';
+  $('prev').disabled=i<0;
+  var nx=$('next');nx.disabled=i>=DG_GO.length;nx.classList.remove('half');
+  nx.textContent=i<0?'처음부터 시작 ▶':(i===DG_GO.length-1?'했어요 · 마치기 ✓':'했어요 · 다음 ▶');
+  chips();window.scrollTo(0,0)}
+function upd(){if(cur<0||cur>=DG_GO.length)return;var a=$('view').querySelectorAll('.todo input'),n=0;for(var k=0;k<a.length;k++)if(a[k].checked)n++;
+  var nx=$('next');if(n<a.length){nx.classList.add('half');nx.textContent=(cur===DG_GO.length-1?'마치기':'다음')+' ▶ ('+n+'/'+a.length+')'}else{nx.classList.remove('half');nx.textContent=cur===DG_GO.length-1?'했어요 · 마치기 ✓':'했어요 · 다음 ▶'}}
+function copy(box){var t=window.DGCRM?window.DGCRM.text(box):box.textContent;function ok(){toast('복사했어요 — ○ 칸만 바꿔 쓰세요')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){old()})}else old();
+  function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('길게 눌러 복사하세요')}document.body.removeChild(a)}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+  var g=t.closest('[data-go]');if(g){show(+g.getAttribute('data-go'));return}
+  var a=t.closest('[data-app]');if(a){goApp(a.getAttribute('data-app'));return}
+  if(t.classList.contains('cp')&&t.parentNode.classList.contains('tx')){copy(t.parentNode);return}});
+document.addEventListener('change',function(e){if(e.target&&e.target.type==='checkbox')upd()});
+$('prev').onclick=function(){if(cur>-1)show(cur-1)};
+$('next').onclick=function(){if(cur<DG_GO.length)show(cur+1)};
+$('home').onclick=function(){show(-1)};
+show(load());
+/* 앱 안(틀)에서 열리면 틀을 화면 가운데로 — 위 띠는 앱 머리에, 아래 단추는 앱 탭에 안 가리게 — 아래 「다음」 단추가 늘 보이게 */
+try{if(window.frameElement&&window.frameElement.scrollIntoView)window.frameElement.scrollIntoView({block:'center'})}catch(e){}
+</script>
+</body>
+</html>
