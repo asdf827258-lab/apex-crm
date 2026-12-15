@@ -20,6 +20,7 @@
          (앱에서 지우거나 이름을 바꾸면 여기서 운다) · 못 찾으면 못 찾았다고 · 이름 · 날짜는 ○ 빈 칸
      [10] 🔎 크게 · 또렷하게 (판 X924) — 화면 본문 글씨 16px 안팎 · 옅은 회색을 진하게 · 그림 글씨 12 이상 · 위 띠 제목 한 줄
      [11] 💌 카톡 카드 (판 X925) — 여섯 장 · 가이드북 실제 장 · 숫자 · 단정하는 말 없음 · 셋 이하 짧게 · 묻는 말로 끝 · 비우면 ○ · 서버 0 · 저장 0
+     [13] 👤 고객 한 분을 따라가기 (판 X945) — 다리 dbgo* 한 곳 · 앱 저장 함수로만 · 이름 가림 · 「▶」 다음 연락 한 줄 · 단계 규칙 · 시뮬레이션 자
      [12] ▶ 그대로 따라하기 (판 X938) — 한 표(DG_GO) · TA 직후 → 관리 · 걸음마다 할 일 · 언제 · 왜 · 체크 · 실제 장 ·
           앱 단추는 실제 화면 · 카드 고리 · 앱 글 열쇠 · 숫자 · 단정 없음 · 걸음 번호만 기억 · 그리는 법은 db-guide-crm.js 한 곳 */
 const fs = require('fs'), path = require('path');
@@ -38,7 +39,7 @@ is(!!PG, 'app/db-guide.html 이 있다');
 is(/\{id:'db_guide',tk:'고객',icon:'🧭',title:'DB 영업 행동 가이드북'/.test(IX), '메뉴 표(TABS)에 「🧭 DB 영업 행동 가이드북」');
 is(/db_guide:'meet'/.test(IX) && /db_guide:1[,}]/.test(IX), '언제 쓰는가 = 고객 만나기 · 옷(T_SKIN)');
 is(/else if\(tab==='db_guide'\)dyn\.innerHTML=renderDbGuidePage\(\);/.test(IX) && /function renderDbGuidePage\(\)/.test(IX) &&
-   /<iframe src="db-guide\.html"/.test(IX), '길 · 틀 — db-guide.html 을 띄움(화법 한 권과 같은 틀)');
+   (/<iframe src="db-guide\.html"/.test(IX) || (/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && /return q\?\('db-guide-go\.html\?'\+q\):'db-guide\.html';/.test(IX))), '길 · 틀 — db-guide.html 을 띄움(화법 한 권과 같은 틀 · 판 X945 부터 고객을 골라 오면 따라하기로 바로)');
 is(/\['db_guide','🧭','DB 영업 행동 가이드북'\]/.test(IX), '「배울 때」 칩에 섬');
 is(/u:'db-guide\.html#c00'/.test(SD), '신입 4주 교과서 1주 자료에 섬');
 
@@ -210,7 +211,7 @@ const goM = GOB.match(/var DG_GO=(\[[\s\S]*?\n\]);/);
 let GOD = null; try { GOD = goM && vm.runInNewContext('(' + goM[1] + ')'); } catch (e) { }
 is(!!GOD && GOD.length >= 15, '걸음이 한 표(DG_GO)에 · ' + (GOD ? GOD.length : 0) + '걸음');
 const goSt = GOD ? [...new Set(GOD.map(g => g.st))] : [];
-is(goSt[0] === 'TA 직후' && goSt[goSt.length - 1] === '관리' && goSt.length >= 7, 'TA 직후에서 시작해 관리까지 이어짐 (' + goSt.join(' → ') + ')');
+is(goSt[0] === 'TA 전화' && goSt[1] === 'TA 직후' && goSt[goSt.length - 1] === '관리' && goSt.length >= 8, '첫 통화(TA 전화)에서 시작해 관리까지 이어짐 — 판 X945 (' + goSt.join(' → ') + ')');
 const goBad = GOD ? GOD.filter(g => !(g.t && g.when && g.why && g.do && g.do.length && new RegExp('<section class="ch[^"]*" id="' + g.ch + '"').test(BODY))).map(g => g.t || '?') : ['?'];
 is(!goBad.length, '걸음마다 할 일 · 언제 · 왜 · 체크 · 가이드북 실제 장' + (goBad.length ? ' — 빠짐: ' + goBad.join(', ') : ''));
 const goApps = GOD ? [...new Set([].concat(...GOD.map(g => (g.app || []).map(a => a[0]))))] : [];
@@ -237,8 +238,37 @@ const goTxt = goM ? goM[1] : '';
 is(goTxt.length > 4000 && !/\d+\s*(개월|일 이내|일 안|일\s*(전|뒤|후|간격)|만\s*원|원\b|%|년 이내|부\b)/.test(goTxt) && !/비과세|무조건 됩|100\s*%/.test(goTxt.replace(/「무조건 됩니다」 라고 말하지 않습니다/, '')), '걸음 글에 기간 · 금액 · 수량 숫자 · 단정하는 말 없음 (1 · 2번)');
 is(/대리서명은 금지/.test(goTxt) && /심사 결과에 따릅니다/.test(goTxt) && /\(광고\)/.test(goTxt) && /수신거부/.test(goTxt) && /알릴 의무는 청약 때 고객 본인이/.test(goTxt), '대리서명 금지 · 심사 결과 · (광고) · 수신거부 · 알릴 의무는 고객 본인');
 const goSet = (GOB.match(/localStorage\.setItem\(([^)]*)\)/g) || []);
-is(goSet.length === 1 && /localStorage\.setItem\(DG_GO_KEY,String\(cur\)\)/.test(GOB) && !/<input[^>]*type="(text|tel|search)"|<textarea[^>]*name=/.test(GOB) && !/fetch\(|XMLHttpRequest|supabase|sendBeacon|sessionStorage|indexedDB/i.test(GON) && !/tnum/.test(GON), '기억하는 것은 걸음 번호 하나 — 이름 · 번호를 받지도 담지도 않음 · 서버 0 · tnum 없음 (3 · 7번)');
+/* 판 X945 — 고객을 고르면 고객 번호 열쇠별 {i: 걸음, d: {걸음: 날}} 만 (이름 안 담음). 넣는 자리는 둘 — 걸음 번호 · 고객별 */
+is(goSet.length === 2 && /localStorage\.setItem\(DG_CLI_KEY,JSON\.stringify\(A\)\)/.test(GOB) && /var DG_CLI_KEY='apex_dbgo_cli_v1'/.test(GOB) && /A\[ckey\(\)\]=o/.test(GOB) && !/\bo\.(?!i\b|d\b)\w+\s*=/.test(GOB) && /return o\|\|\{i:-1,d:\{\}\}/.test(GOB), '고객별 걸음은 고객 번호 열쇠에 {i · d} 만 — 다른 칸(이름 등)을 안 넣음 (3번)');
+is(/localStorage\.setItem\(DG_GO_KEY,String\(cur\)\)/.test(GOB) && !/<input[^>]*type="(text|tel|search)"|<textarea[^>]*name=/.test(GOB) && !/fetch\(|XMLHttpRequest|supabase|sendBeacon|sessionStorage|indexedDB/i.test(GON) && !/tnum/.test(GON), '기억하는 것은 걸음 번호 하나 — 이름 · 번호를 받지도 담지도 않음 · 서버 0 · tnum 없음 (3 · 7번)');
 is(/<html data-theme="light"/.test(GO) && /print-color-adjust:exact/.test(GO), '밝은 테마 못 박음 · 인쇄 색 그대로');
+
+console.log('\n[13] 👤 고객 한 분을 따라가기 (판 X945 · 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐」)');
+/* 다리(dbgo*)는 index.html 한 곳 · 안쪽 화면은 그것만 부름 · 저장은 앱의 넷(cmTouchAdd · hdbTo · cusNx 시트 · cshOpen)만 */
+const BRm = IX.match(/\/\* ══ ▶ <b>고객 한 분을 가이드북대로<\/b>[\s\S]*?\nfunction dbgoMine\([^\n]*\n/);
+const BR = BRm ? BRm[0] : '';
+const brFn = ['dbgoSrc', 'dbgoOpen', 'dbgoWho', 'dbgoList', 'dbgoRec', 'dbgoStage', 'dbgoNxPut', 'dbgoNext', 'dbgoCall', 'dbgoCus', 'dbgoMine'];
+const brMiss = brFn.filter(f => (IX.match(new RegExp('\\nfunction ' + f + '\\(', 'g')) || []).length !== 1 || !BR.includes('function ' + f + '('));
+is(!!BR && !brMiss.length, '앱 쪽 다리 ' + brFn.length + '개가 한 자리에 하나씩' + (brMiss.length ? ' — 없음/둘: ' + brMiss.join(', ') : ''));
+is(/cmTouchAdd\(cid,note,how/.test(BR) && /hdbTo\(dbid,to\)/.test(BR) && /cusNxAsk\(cid,''/.test(BR) && /cshOpen\(cid\|\|''/.test(BR) && /olToMine\(dbid\)/.test(BR) && !/\.from\(|\.insert\(|\.update\(/.test(BR), '저장은 앱 함수(접촉 기록 · 단계 · 다음엔 언제 · 결과 창 · 내 고객으로)로만 — 서버를 직접 안 부름 (5번)');
+is(/if\(cid\)nm=cmName\(/.test(BR) && /else if\(r\)nm=osMaskName\(r\.name/.test(BR), '이름 — 내 고객은 고객 명단과 같은 cmName · 아직 배정 줄이면 osMaskName 으로 가림 (3번)');
+is(/\/\^▶ \/\.test\(L\[i\]\.what/.test(BR) && /L\[k\]\.due=due; L\[k\]\.what=what/.test(BR) && /\(X\.put\|\|cusNxPut\)\(id,d,/.test(IX) && /CUS_NX\.n=0; CUS_NX\.put=null;/.test(IX), '다음 연락 — 「▶ 」 한 줄만 옮김 · 고객이 적은 할 일은 안 건드림 · 다른 자리에서 연 시트는 예전 저장 그대로');
+is(/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && /onclick="dbgoOpen\(\\''\+ids\+'\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(IX) && /if\(dbid\)h\+='<button[^\n]*dbgoOpen\([^\n]*가이드북대로 따라하기 — 첫 통화부터/.test(IX), '들어가는 길 — 예전 고객 창 연락 탭 · 배정 줄 창 「▶ 따라하기」 → 그 분으로 바로');
+const CV2 = rd('app/cus-v2.js');
+is(/class="dbgo-go" onclick="dbgoOpen\(\\'' \+ Q\(c\.id\) \+ '\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(CV2), '새 고객 창(cus-v2.js) 「✍️ 기록 한 칸」 밑에도 「▶ 이 분 가이드북대로 따라하기」');
+const goP = (GOB.match(/\bP\.(\w+)\(/g) || []).map(x => x.slice(2, -1));
+const goPbad = [...new Set(goP)].filter(f => !brFn.includes(f));
+is(goP.length >= 8 && !goPbad.length && !/parent\.(?!go\b|dbgoWho\b|dbgo)\w+/.test(GOB.replace(/window\.parent!==window|window\.parent&&/g, '')), '안쪽 화면은 앱 속을 dbgo* 로만 부름' + (goPbad.length ? ' — 딴 것: ' + goPbad.join(', ') : ''));
+const ORD = (S && S.order) || [];
+const HOW = ((IX.match(/var CC_HOW=(\[[^\]]*\])/) || [])[1] || '[]');
+const HOWS = vm.runInNewContext(HOW);
+const recBad = GOD ? GOD.filter(g => g.rec && !(HOWS.includes(g.rec[0]) && g.rec[1])).map(g => g.t) : ['?'];
+const toBad = GOD ? GOD.filter(g => (g.to && !ORD.includes(g.to)) || (g.ask && !ORD.includes(g.ask[0]))).map(g => g.t) : ['?'];
+is(GOD && GOD.filter(g => g.rec).length >= 12 && !recBad.length, '기록하는 걸음 ' + (GOD ? GOD.filter(g => g.rec).length : 0) + '개 — 방법이 앱의 넷(' + HOWS.join('·') + ') 중 하나' + (recBad.length ? ' — 아님: ' + recBad.join(', ') : ''));
+is(!toBad.length && GOD.some(g => g.to === 'AP') && GOD.some(g => g.to === 'PC') && GOD.some(g => g.to === '증권전달') && GOD.some(g => g.ask && g.ask[0] === '계약완료') && !GOD.some(g => g.to === '계약완료' || g.to === '소개완료'), '단계 — AP · PC · 증권전달은 「했어요」 로 · 계약완료 · 소개완료는 확인 단추로만(저절로 안 바뀜)' + (toBad.length ? ' — 없는 단계: ' + toBad.join(', ') : ''));
+is(GOD && GOD.some(g => g.call) && GOD.some(g => g.mine) && GOD.filter(g => g.nx).length >= 8, '첫 통화 결과 적기 · 내 고객으로 · 다음 연락일 여쭙는 걸음 ' + (GOD ? GOD.filter(g => g.nx).length : 0) + '개');
+is(/function plan\(i\)/.test(GOB) && /var A=plan\(i\)/.test(GOB) && /A\.forEach\(function\(a\)\{\s*if\(a\[0\]==='rec'\)/.test(GOB) && /if\(o\.d\[i\]\)A\.push\(\['done'/.test(GOB) && /function ahead\(to\)/.test(GOB), '「했어요」 는 미리 보여 준 것(plan)만 함 · 한 번 남긴 걸음은 다시 안 남김 · 단계는 앞으로만');
+is(/scripts\/check-dbgosim\.js/.test(GO) && fs.existsSync('scripts/check-dbgosim.js'), '시뮬레이션 자(check-dbgosim.js)가 있음');
 
 console.log(bad ? '\n✗ ' + bad + '곳 어긋남' : '\n✓ 모두 맞음');
 process.exit(bad ? 1 : 0);

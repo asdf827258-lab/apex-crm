@@ -6,14 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex,nofollow">
 <title>그대로 따라하기 — DB 영업 행동 가이드북 · APEX YUN PRO</title>
-<!-- ▶ 그대로 따라하기 — 판 X938
+<!-- ▶ 그대로 따라하기 — 판 X938 · 판 X945 고객 한 분을 따라가기
      사장님 말씀 2026-12-15 「이거를 그대로 따라만가면 할수 있도록 만들어줘」
      가이드북을 읽는 책이 아니라 <b>누르며 따라가는 길</b>로 — 한 화면에 할 일 하나 · 다음 누르면 다음 일.
      ① 걸음은 DG_GO 한 곳 (5번) · 걸음마다 가이드북 그 장으로 「자세히」
      ② 보낼 문자 · 말할 것은 앱 글을 그대로 (db-guide-crm.js — 가이드북과 같은 한 곳) · 못 찾으면 못 찾았다고 (1번)
      ③ 숫자(보험료 · 기간 · 금액) 를 새로 만들지 않음 · 「심사 결과에 따릅니다」 · 대리서명 금지 · (광고) · 수신거부 (1 · 2번)
-     ④ 이 화면이 기억하는 것은 「몇 번째 걸음」 숫자 하나뿐 — 고객 이름 · 번호는 적지도 담지도 않음 (3번) · 서버 0
-     자: scripts/check-dbguide.js [12]                                                                   -->
+     ④ 이 화면이 기억하는 것은 「몇 번째 걸음」 숫자뿐 — 고객을 고르면 고객 번호 열쇠별로(⑤) · 이름 · 전화번호는 적지도 담지도 않음 (3번)
+     ⑤ 판 X945 — 사장님 말씀 2026-12-15 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐 · 이거로 부족한데」
+        고객 한 분을 골라 따라갑니다. 「했어요」 가 그분 접촉 기록 · CRM 단계 · 다음 연락일에 남습니다 — 앱 함수(parent.dbgo*)로만.
+        첫 통화(TA 전화) 걸음을 앞에 보탰습니다. 고객별 걸음은 고객 번호 열쇠로만 기억(이름 안 담음 · 3번).
+     자: scripts/check-dbguide.js [12] [13] · 시뮬레이션 scripts/check-dbgosim.js                         -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light;--pt:#3182F6;--ptd:#1B64DA;--ptl:#E8F3FF;--ink:#191F28;--sub:#4E5968;--line:#E5E8EB;--bg:#F2F4F6;--ok:#03B26C;--okl:#E6F8EF;--wa:#F04452;--wal:#FFEEEE}
@@ -74,6 +77,26 @@ h2 small{font-size:14px;color:var(--sub);font-weight:700}
 .crm .aim .w{display:block;color:#333D4B;font-size:15.5px;margin-top:4px}
 .crm .aim .q{display:block;color:var(--sub);font-size:15px;margin-top:4px}
 .crm .miss{font-size:15px;color:var(--sub);background:var(--bg);border-radius:12px;padding:10px 12px}
+/* 👤 고객 한 분 (판 X945) */
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 12px 8px;padding:10px 12px;background:#fff;border:1.5px solid #C9DDFB;border-radius:16px;font-size:15.5px}
+.who .nm{font-weight:900;font-size:17px}
+.who .st,.who .nx{color:var(--sub)}
+.who .nx.late b{color:var(--wa)}
+.who button{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #D1D6DB;background:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.me{margin-top:16px;background:#F3F8FF;border:1.5px solid #C9DDFB;border-radius:18px;padding:14px 14px}
+.me .hd{font-weight:900;font-size:16.5px;color:var(--ptd)}
+.me ul{margin:8px 0 10px;padding:0;list-style:none;display:grid;gap:4px;font-size:16px}
+.me li.x{color:var(--sub)}
+.me li.done{color:var(--ok)}
+.me p{margin:6px 0 10px;color:var(--sub);font-size:15.5px}
+.me .apps button{background:#fff;border:1.5px solid #C9DDFB}
+.apps button.big{min-height:56px;font-size:17px;background:var(--pt);color:#fff}
+.map button em{font-style:normal;font-size:14px;color:var(--ptd);font-weight:900}
+.pick{display:grid;gap:8px;margin-top:14px}
+.pick button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;min-height:62px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:#F9FAFB;font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+.pick button .st{grid-row:1;grid-column:2;font-size:14px;font-weight:900;color:var(--ptd);background:var(--ptl);border-radius:8px;padding:2px 8px;align-self:center}
+.pick button .db{font-size:12.5px;font-weight:900;color:#B25E00;background:#FFF4E5;border-radius:6px;padding:1px 6px;margin-left:6px}
+.pick button small{grid-column:1/3;font-size:14.5px;color:var(--sub)}
 /* 아래 고정 — 이전 · 다음 */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .nav .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
@@ -93,11 +116,12 @@ h2 small{font-size:14px;color:var(--sub);font-weight:700}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(max-width:620px){.bar b{flex:0 0 auto;font-size:20px}.bar b span{display:none}h1{font-size:24px}}
-@media print{.bar,.nav,.chips,.prog,.toast,.apps,.cp{display:none!important}body{background:#fff}.wrap{padding:0}.card{padding:0}}
+@media print{.bar,.nav,.chips,.prog,.toast,.apps,.cp,.who,.me{display:none!important}body{background:#fff}.wrap{padding:0}.card{padding:0}}
 </style>
 </head>
 <body>
 <div class="bar"><b>▶<span> 그대로 따라하기</span></b><button type="button" id="home">🗺 처음 화면</button><a href="db-guide.html">🧭 가이드북</a><a href="db-guide-cards.html">💌 카톡 카드</a><a href="db-guide-sheet.html">✅ 체크시트</a></div>
+<div class="who" id="who" style="display:none"></div>
 <div class="prog"><i id="bar"></i></div>
 <div class="chips" id="chips"></div>
 <div class="wrap"><div class="card" id="view"></div></div>
@@ -115,39 +139,49 @@ h2 small{font-size:14px;color:var(--sub);font-weight:700}
    do  : 할 일 — [글, 덧말] 체크로 지워 감
    crm : 앱 글 열쇠 (db-guide-crm.js 와 같은 꼴 — stage · appt · msg · touch · say · pdel)
    card: 💌 카톡 카드 열쇠     app : [앱 화면 id, 단추 글]     no : 하지 않는 것     ch : 가이드북 그 장
+   ── 고객 한 분을 따라갈 때만 (판 X945 · 앱 안 · parent.dbgo*) ──
+   rec : [방법, 적는 말]  「했어요」 하면 이 분 접촉 기록에 한 줄 (방법은 앱의 CC_HOW 넷 중 하나)
+   to  : 「했어요」 하면 단계를 이리로 (앞으로만 · 이미 앞이면 손대지 않음)
+   ask : [단계, 단추 글]  저절로 안 바꾸고 단추만 — 「계약 성립됐으면」 처럼 확인이 필요한 것
+   nx  : 「했어요」 뒤 다음 연락일을 여쭐 때 까닭 한 줄     call : 통화 결과 적기(결과 다섯)     mine : 아직 배정 줄이면 「내 고객으로」
    ★ 숫자(보험료 · 기간 · 금액) 를 적지 않습니다 — 날짜 간격은 가이드북 그대로 「예시」 라고 밝힙니다(1 · 2번).      */
 var DG_GO=[
+ {st:'TA 전화',t:'첫 통화 — 약속만 잡기',when:'DB 를 받은 그날',ch:'c01',
+  why:'전화로는 날짜만. 설명은 만나서 합니다 — 누구인지 먼저 밝히고, 날짜 두 개를 드려 고르시게 합니다.',
+  do:[['누구인지 · 어디서 연락드리는지 먼저','소속 · 이름 · 고객이 남긴 단서'],['날짜 두 개를 드리고 고르시게','상품 설명은 전화로 하지 않기'],['안 받으시면 몰아서 걸지 않기','아래 「안 받으신 분」 대본 · 짧은 문자 한 통'],['통화가 끝나면 결과 적기','통화됐어요 · 부재 · 거절 · 다음에 — 다음 연락일은 앱 규칙이 정합니다']],
+  crm:[['stage','미접촉'],['say','부재'],['say','거절'],['msg','miss']],app:[['ta_script','📞 TA 대본'],['ta_say','🎙 TA 전체 대본']],call:1,
+  no:'수신거부 · 연락 중단을 말씀하시면 그날 바로 적고 다시 걸지 않습니다.'},
  {st:'TA 직후',t:'고객 등록 + 휴대폰 저장',when:'통화를 끊자마자 — 5분 안에',ch:'c01',
   why:'약속이 잡힌 순간이 고객관리의 시작입니다. 날짜만 적고 끝내면 다음 연락이 흐려집니다.',
   do:[['휴대폰에 저장','DB 유형 · 출생연도 · 이름 · 동네 처럼 내가 바로 알아보는 이름으로'],['APEX 고객에 등록','연락 목적 · 동의 범위 · 약속 일시 · 장소'],['고객이 직접 말한 관심사 · 다음 행동 적기','내 짐작이 아니라 고객이 한 말 그대로']],
-  crm:[['stage','TA']],app:[['clients','👥 고객 — 새 고객 등록']],
+  crm:[['stage','TA']],app:[['clients','👥 고객 — 새 고객 등록']],to:'AP',mine:1,rec:['전화','TA — 약속 잡음'],
   no:'병력 같은 민감한 이야기는 휴대폰 메모에 적지 않습니다 — 회사 승인 시스템에만.'},
  {st:'TA 직후',t:'디지털 명함 보내기',when:'등록 바로 다음',ch:'c01',
   why:'모르는 번호는 잊힙니다. 얼굴 · 이름 · 소속이 보이는 최신 명함이면 고객이 저를 쉽게 알아봅니다.',
   do:[['디지털 명함 열기','얼굴 사진 · 이름 · 소속 · 연락처가 최신인지'],['명함 문자 보내기','아래 문자를 복사해 붙이세요']],
-  crm:[['appt','card']],app:[['mkt_card','🪪 디지털 명함']]},
+  crm:[['appt','card']],app:[['mkt_card','🪪 디지털 명함']],rec:['문자','디지털 명함 보냄']},
  {st:'TA 직후',t:'약속 확인 문자',when:'명함 바로 다음',ch:'c01',
   why:'날짜 · 시간 · 장소를 글로 남겨 두면 약속이 지켜지는 비율이 올라갑니다.',
   do:[['확정 안내 문자 보내기','○ 칸(날짜 · 장소)만 바꿔 쓰세요'],['원하시면 💌 카드 한 장 같이','「만나서 같이 볼 것」 만 짧게']],
-  crm:[['appt','set'],['msg','ok']],card:'ta',app:[['katalk','💬 카톡 보내기']],
+  crm:[['appt','set'],['msg','ok']],card:'ta',app:[['katalk','💬 카톡 보내기']],rec:['문자','약속 확인 문자 보냄'],
   no:'상품 소개 · 혜택 문구를 붙이면 광고성 정보가 됩니다 — (광고) 표기 · 수신거부 안내가 필요해집니다. 약속 안내는 약속만.'},
  {st:'TA 직후',t:'AP까지 연락 날짜 잡아 두기',when:'오늘 안에',ch:'c02',
   why:'연락의 목적은 횟수가 아니라 약속이 지켜지는 것과 기대감입니다.',
   do:[['다음 연락 날짜 적기','가이드북 예시 — AP 며칠 전 짧은 안부 · 이틀 전 확인 · 전날 · 당일 최종 확인. 고객이 원하는 방식에 맞춰 조절'],['일정이 바뀌면 고객 우선','바뀐 일정은 그날 바로 고쳐 적기']],
-  crm:[['appt','move']],app:[['clients','👥 고객 — 다음 연락 날짜'],['c600','📅 고객관리 600클럽']]},
+  crm:[['appt','move']],app:[['clients','👥 고객 — 다음 연락 날짜'],['c600','📅 고객관리 600클럽']],nx:'AP 전 짧은 안부'},
  {st:'AP 전',t:'짧은 안부 · 준비 안내',when:'AP 며칠 전',ch:'c02',
   why:'고객이 말한 관심사에 이어지는 한 줄이면 「기억해 주는구나」 가 됩니다.',
   do:[['준비 안내 문자 보내기','증권 · 보험사 앱 화면 · 보험사 이름 메모 중 하나면 충분'],['답장 여부 적기','연락을 어떤 방식으로 좋아하시는지도']],
-  crm:[['appt','ready']],app:[['clients','👥 고객 — 상담 메모']],
+  crm:[['appt','ready']],app:[['clients','👥 고객 — 상담 메모']],rec:['문자','AP 준비 안내 문자'],nx:'AP 전날 확인',
   no:'답장이 없다고 같은 문자를 되풀이하지 않습니다. 연락 중단 · 수신거부를 받으면 다시 연락하지 않고 그날 바로 적습니다.'},
  {st:'AP 전',t:'전날 확인',when:'만나기 전날 저녁',ch:'c02',
   why:'하루 전 한 번 더 — 시간 · 장소가 그대로인지 묻습니다.',
   do:[['전날 확인 문자 보내기',''],['원하시면 💌 전날 카드',''],['바뀌면 고객 일정에 맞춰 다시 잡기','']],
-  crm:[['appt','eve'],['msg','eve'],['touch','AP','ap-eve']],card:'eve'},
+  crm:[['appt','eve'],['msg','eve'],['touch','AP','ap-eve']],card:'eve',rec:['문자','AP 전날 확인 문자'],nx:'AP 당일 아침 확인'},
  {st:'AP 전',t:'당일 아침 — 최종 확인',when:'만나는 날 아침',ch:'c02',
   why:'날씨 · 교통 · 장소를 반영한 짧은 인사로 마무리합니다.',
   do:[['당일 아침 문자',''],['출발할 때 한 줄',''],['안 받으시면 — 몰아서 걸지 않기','아래 「안 받으신 분」 대본']],
-  crm:[['appt','day'],['msg','go'],['say','부재']]},
+  crm:[['appt','day'],['msg','go'],['say','부재']],rec:['문자','AP 당일 확인 문자']},
  {st:'AP 만남',t:'출발 전 가방 챙기기',when:'나가기 전',ch:'c04',
   why:'상담은 종이 자료가 유리합니다 — 고객의 눈이 화면으로 흩어지지 않습니다.',
   do:[['개인정보 처리 동의서 · AP 상담 질문지','회사 승인 최신 양식으로 넉넉히'],['AP BOOK','이것 하나가 중심'],['주제별 자료','암·뇌·심장 · 간병·치매 · 실손 · 연금·저축 · 상속·증여 — 회사 승인 최신 자료만'],['명함 · 미리 쓴 손편지 · 볼펜 두 자루 · 메모지',''],['태블릿 · 노트북은 보조로만','']],
@@ -155,70 +189,124 @@ var DG_GO=[
  {st:'AP 만남',t:'첫 만남 — 이 순서대로',when:'만나서',ch:'c03',
   why:'손편지 한 장과 배웅까지가 상담입니다. 순서를 정해 두면 긴장해도 흐름을 놓치지 않습니다.',
   do:[['손편지 드리며 인사 · 맞이',''],['회사 소개 · 스토리로 하는 자기소개','외운 말보다 내 이야기'],['오늘 상담 방향 말씀드리기',''],['질문지로 다섯 가지 찾기','휴먼팩트 · 금융팩트 · 니즈 · 성향 · 라포 — 질문 하나 → 답 → 필요하면 자료 한 장'],['두 번째 만남(PC) 예고 · 날짜 정하기','설계에 걸리는 시간을 셈해 고객과 정하기 · 무리하게 서두르지 않기'],['배웅','']],
-  crm:[['stage','AP']],app:[['self_intro','🙋 자기소개 콘텐츠'],['talkbook','📖 화법 한 권 — AP 장']],
+  crm:[['stage','AP']],app:[['self_intro','🙋 자기소개 콘텐츠'],['talkbook','📖 화법 한 권 — AP 장']],to:'AP',rec:['만남','AP 첫 만남'],
   no:'성향은 실제 대화에 근거해서만 적습니다. 자료는 설득하려는 과장이 아니라 이해를 돕는 근거입니다.'},
  {st:'AP 뒤',t:'그날 감사 · 요점 문자',when:'만난 날 저녁',ch:'c05',
   why:'상담 요점 · 고객의 1순위 · PC 에서 준비할 것 — 「내 말을 정확히 기억하는구나」.',
   do:[['감사 문자 보내기',''],['원하시면 💌 만남 뒤 카드',''],['APEX 에 상담 메모 남기기','고객이 직접 말한 것 위주로']],
-  crm:[['msg','thanks'],['touch','AP','ap-after']],card:'ap',app:[['clients','👥 고객 — 상담 메모']]},
+  crm:[['msg','thanks'],['touch','AP','ap-after']],card:'ap',app:[['clients','👥 고객 — 상담 메모']],rec:['문자','AP 감사 · 요점 문자'],nx:'중간 전화'},
  {st:'AP 뒤',t:'중간 전화 1 — 빠진 것 확인',when:'AP 와 PC 사이',ch:'c05',
   why:'빠진 것 · 애매했던 답을 확인하고 끝에 PC 일정을 복창합니다 — 「꼼꼼히 확인하는구나」.',
-  do:[['빠진 것 · 애매했던 답 묻기',''],['끝에 PC 날짜 · 장소 복창','']],
+  do:[['빠진 것 · 애매했던 답 묻기',''],['끝에 PC 날짜 · 장소 복창','']],rec:['전화','중간 전화 — 빠진 것 확인'],nx:'PC 전 한 장 준비 안내',
   no:'확인할 게 없으면 통화를 만들지 않습니다. 알릴 의무는 청약 때 고객 본인이 사실대로 답하는 것입니다 — 설계사가 대신 정리해 주지 않습니다.'},
  {st:'AP 뒤',t:'전화 2 · 한 장 준비',when:'PC 전',ch:'c05',
   why:'분석 진행 상황 · PC 에서 보여 드릴 방향 · 일정 재확인 — 「약속대로 준비되고 있구나」.',
   do:[['보장분석 하기',''],['비포 & 애프터 한 장 만들기','회사 승인 제안자료로'],['분석 진행 상황 짧게 알리기',''],['PC 전날 약속 확인','원하시면 💌 「한 장 준비됐어요」 카드']],
-  crm:[['msg','report']],card:'pc',app:[['an_hub','🔍 보장분석'],['baba','🔁 비포 & 애프터'],['frmake','🛠 전&후 만들기']]},
+  crm:[['msg','report']],card:'pc',app:[['an_hub','🔍 보장분석'],['baba','🔁 비포 & 애프터'],['frmake','🛠 전&후 만들기']],rec:['전화','분석 진행 안내 · PC 일정 확인'],nx:'PC 만남'},
  {st:'PC 만남',t:'한 장으로 — 짧고 쉽게',when:'두 번째 만남',ch:'c06',
   why:'고객이 부탁한 것을 먼저, 한 장으로 보여 드립니다. 가입제안서 · 청약서는 그다음.',
   do:[['상담 내용 되짚기',''],['중간 전화 내용 대조',''],['보장분석 짧게',''],['의뢰 내용을 한 장으로',''],['가입제안서 · 청약서','설명의무와 고객 서명은 줄이거나 빼지 않습니다']],
-  crm:[['touch','PC','pc-think'],['touch','PC','pc-family']],app:[['baba','🔁 비포 & 애프터'],['katalk','💬 제안서 카톡설명']]},
+  crm:[['touch','PC','pc-think'],['touch','PC','pc-family']],app:[['baba','🔁 비포 & 애프터'],['katalk','💬 제안서 카톡설명']],rec:['만남','PC — 한 장 설명'],nx:'청약 날짜'},
  {st:'청약',t:'청약 — 정확하고 안전하게',when:'결정하신 뒤',ch:'c07',
   why:'고객이 이해하고 동의한 내용으로만 청약합니다.',
   do:[['모바일 청약이 되는지 먼저','기기 · 본인인증 · 상품 · 계약자/피보험자 관계가 그 보험사 기준에 맞는지'],['복잡한 사례는 서면 먼저 검토','상품 · 보험사별 최신 절차 확인'],['계약자 · 피보험자 · 수익자 확인','다르면 당사자 동의 · 법정대리인 절차'],['보장 · 면책 · 해약환급금 설명','회사 기준대로 모두'],['서명은 본인이 직접','대리서명은 금지']],
-  crm:[['appt','sign'],['touch','CS','cs-prep']],
+  crm:[['appt','sign'],['touch','CS','cs-prep']],to:'PC',rec:['만남','청약'],
   no:'보험료 · 보장은 보험사 심사 결과에 따릅니다 — 「무조건 됩니다」 라고 말하지 않습니다.'},
  {st:'청약',t:'청약 직후 — 기록 · 감사 · 사후 안내',when:'청약한 날',ch:'c07',
   why:'청약 뒤의 꾸준한 관리가 진짜 시작입니다.',
   do:[['실제 확인한 뒤 기록','청약 상태 · 계약 성립 · 초회보험료 · 보완서류 · 책임개시일 · 다음 연락'],['감사 문자','원하시면 💌 청약 뒤 카드'],['사후 안내','증권 받는 법 · 보장 요약 · 청구 방법 · 연락할 곳']],
-  crm:[['msg','signed'],['touch','CS','cs-wait'],['touch','CS','cs-done']],card:'sign',app:[['claims','🧾 청구 · 사후관리']]},
+  crm:[['msg','signed'],['touch','CS','cs-wait'],['touch','CS','cs-done']],card:'sign',app:[['claims','🧾 청구 · 사후관리']],rec:['문자','청약 감사 · 사후 안내'],ask:['계약완료','계약이 성립됐으면 → 계약완료'],nx:'증권 전달'},
  {st:'증권 · 소개',t:'증권 전달',when:'증권이 나오면',ch:'c07',
   why:'증권을 직접 전해 드리며 쓰는 법까지 — 다음 만남의 이유가 됩니다.',
   do:[['아래 차례대로 말하기',''],['원하시면 💌 증권 카드','']],
-  crm:[['pdel']],card:'pol',app:[['pdel','📦 증권 전달']]},
+  crm:[['pdel']],card:'pol',app:[['pdel','📦 증권 전달']],to:'증권전달',rec:['만남','증권 전달']},
  {st:'증권 · 소개',t:'소개는 자연스럽게',when:'가치가 전해진 순간에',ch:'c08',
   why:'소개가 자연스러운 순간 — AP 를 마칠 때 · PC 한 장이 전해진 뒤 · 보험금 청구를 도운 뒤 · 정기 관리 중.',
   do:[['그 순간에 한마디','「가족도 되나요?」 를 물으실 때'],['소개받은 분은 동의 확인 후 등록',''],['소개가 없어도 똑같이 대하기','']],
-  crm:[['stage','소개완료'],['say','기고객']],app:[['referral','🤝 소개 요청 메시지'],['mkt_card','🪪 디지털 명함']],
+  crm:[['stage','소개완료'],['say','기고객']],app:[['referral','🤝 소개 요청 메시지'],['mkt_card','🪪 디지털 명함']],ask:['소개완료','소개를 받았으면 → 소개완료'],nx:'월 · 목 안부',
   no:'소개해 주신 분께 다른 고객의 정보를 말하지 않습니다.'},
  {st:'관리',t:'월 · 목 — 관계 이어 가기',when:'매주',ch:'c09',
   why:'월요일은 마음 안부, 목요일은 경제 · 보험 소식. 고객이 동의한 주기로.',
   do:[['월요일 — 짧은 안부','판매 권유가 섞이면 광고성인지 검토'],['목요일 — 실제 기사 소식','제목 · 언론사 · 날짜 그대로 · 과장하지 않기'],['입원 · 퇴원 소식엔 청구 도움','']],
-  crm:[['touch','입원','hos-out'],['touch','무사고','ns-tell']],app:[['news_live','📰 고객에게 전할 뉴스'],['c600','📅 고객관리 600클럽']],
+  crm:[['touch','입원','hos-out'],['touch','무사고','ns-tell']],app:[['news_live','📰 고객에게 전할 뉴스'],['c600','📅 고객관리 600클럽']],rec:['카톡','월 · 목 안부'],nx:'다음 안부',
   no:'광고 문자는 수신 동의한 분께만 — (광고) 표기 · 무료 수신거부 안내를 넣습니다.'}
 ];
-var DG_GO_KEY='apex_dbgo_step';   /* 기억하는 것은 걸음 번호 하나 — 이름 · 번호는 담지 않음 (3번) */
+var DG_GO_KEY='apex_dbgo_step';   /* 고객을 안 고르고 볼 때 — 걸음 번호 하나 */
+/* 고객 한 분씩 — {열쇠: {i: 걸음, d: {걸음: 남긴 날}}} · 열쇠는 고객 번호(또는 db:배정 줄 번호) — 이름 · 전화번호는 안 담음 (3번).
+   apex_ 열쇠라 apex-kv-sync 가 본인 칸(apex_user_kv)으로 올려 다른 기기에서도 이어집니다 (판 X945) */
+var DG_CLI_KEY='apex_dbgo_cli_v1';
 function $(i){return document.getElementById(i)}
 function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},1800)}
+function toast(m,ms){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},ms||1800)}
 function goApp(id){try{if(window.parent&&window.parent!==window&&typeof window.parent.go==='function'){window.parent.go(id);return}}catch(e){}toast('APEX 앱 안에서 열면 바로 그 화면으로 갑니다')}
+/* 앱(바깥 창)의 다리 — 앱 속은 parent.dbgo* 로만 만집니다 (index.html 한 곳 · 5번) */
+var P=null;try{if(window.parent&&window.parent!==window&&typeof window.parent.dbgoWho==='function')P=window.parent}catch(e){P=null}
 var STS=[];DG_GO.forEach(function(g){if(STS.indexOf(g.st)<0)STS.push(g.st)});
-var cur=-1;
-function save(){try{localStorage.setItem(DG_GO_KEY,String(cur))}catch(e){}}
-function load(){var n=-1;try{n=parseInt(localStorage.getItem(DG_GO_KEY),10)}catch(e){}var h=location.hash.match(/^#s(\d+)$/);if(h)n=+h[1]-1;return isNaN(n)?-1:Math.max(-1,Math.min(n,DG_GO.length))}
+/* 큰 갈래 ↔ CRM 단계 — 고객을 고르면 「지금 여기쯤」 을 표시만 합니다(저절로 건너뛰지 않음 · 고르는 것은 사람) */
+var ST_HERE={'TA 전화':['미접촉','부재','거절','TA'],'TA 직후':['AP'],'AP 전':['AP'],'AP 만남':['AP'],'AP 뒤':['AP'],'PC 만남':['AP'],'청약':['PC','CS'],'증권 · 소개':['계약완료','증권전달'],'관리':['소개완료']};
+var cur=-1,WHO=null,PICK=false,Q={c:'',db:''};
+(location.search.replace(/^\?/,'').split('&')).forEach(function(kv){var a=kv.split('=');if(a[0]==='c'||a[0]==='db')Q[a[0]]=decodeURIComponent(a[1]||'')});
+function ord(st){try{return window.APEX_STAGE.order.indexOf(st)}catch(e){return -1}}
+function ahead(to){if(!WHO||!to)return false;var a=ord(WHO.stage),b=ord(to);return b>=0&&b>a}
+function ckey(){return WHO?(WHO.cid||('db:'+WHO.dbid)):''}
+function cliAll(){try{return JSON.parse(localStorage.getItem(DG_CLI_KEY)||'{}')||{}}catch(e){return{}}}
+function cliGet(){var A=cliAll(),k=ckey(),o=A[k];
+  /* 배정 줄일 때 걷던 것을 「내 고객으로」 뒤에도 잇습니다 */
+  if(!o&&WHO&&WHO.cid&&WHO.dbid&&A['db:'+WHO.dbid])o=A['db:'+WHO.dbid];
+  return o||{i:-1,d:{}}}
+function cliPut(o){var A=cliAll();A[ckey()]=o;if(WHO&&WHO.cid&&WHO.dbid)delete A['db:'+WHO.dbid];try{localStorage.setItem(DG_CLI_KEY,JSON.stringify(A))}catch(e){}}
+function save(){if(WHO){var o=cliGet();o.i=cur;cliPut(o)}else{try{localStorage.setItem(DG_GO_KEY,String(cur))}catch(e){}}}
+function load(){var n=-1;if(WHO)n=cliGet().i;else{try{n=parseInt(localStorage.getItem(DG_GO_KEY),10)}catch(e){}}
+  var h=location.hash.match(/^#s(\d+)$/);if(h)n=+h[1]-1;return isNaN(n)?-1:Math.max(-1,Math.min(n,DG_GO.length))}
+function who(){if(!P||!WHO)return;try{WHO=P.dbgoWho(WHO.cid,WHO.dbid)}catch(e){}paintWho()}
+function paintWho(){var w=$('who');if(!w)return;if(!WHO){w.innerHTML='';w.style.display='none';return}w.style.display='';
+  w.innerHTML='<span class="nm">👤 '+E(WHO.nm||'고객')+'님</span><span class="st">'+(WHO.stage?('CRM 단계 <b>'+E(WHO.stage)+'</b>'):'단계 모름')+'</span>'+
+    '<span class="nx'+(WHO.next&&WHO.next.late?' late':'')+'">'+(WHO.next?('📅 다음 연락 <b>'+E(WHO.next.day)+'</b>'+(WHO.next.what?' · '+E(WHO.next.what):'')):'📅 다음 연락 <b>안 정함</b>')+'</span>'+
+    '<button type="button" data-pick="1">바꾸기</button>'}
 function chips(){$('chips').innerHTML=STS.map(function(s){var first=-1,last=-1;DG_GO.forEach(function(g,i){if(g.st===s){if(first<0)first=i;last=i}});
   var c=(cur>=first&&cur<=last)?'on':(cur>last?'done':'');return '<button type="button" class="'+c+'" data-go="'+first+'">'+(c==='done'?'✓ ':'')+E(s)+'</button>'}).join('')}
-function startView(){
-  var h='<div class="start"><span class="tag">🧭 DB 영업 행동 가이드북</span><h1>그대로 따라하기</h1>'+
-  '<p class="lead">한 화면에 할 일 하나. 하고 나서 <b>「했어요 · 다음」</b> 만 누르면 TA 직후부터 소개 · 관리까지 갑니다. 보낼 문자는 우리 앱 글 그대로 📋 복사.</p>'+
-  '<h2>어디부터 할까요? <small>지금 이 고객이 있는 곳</small></h2><div class="map">';
+function mapHtml(){var h='<div class="map">';
   STS.forEach(function(s){var first=-1,n=0;DG_GO.forEach(function(g,i){if(g.st===s){if(first<0)first=i;n++}});
-    h+='<button type="button" data-go="'+first+'"><i>'+(STS.indexOf(s)+1)+'</i><span>'+E(s)+'<small>'+DG_GO.slice(first,first+n).map(function(g){return E(g.t)}).join(' · ')+'</small></span></button>'});
-  h+='</div></div>';return h}
+    var here=WHO&&WHO.stage&&(ST_HERE[s]||[]).indexOf(WHO.stage)>=0;
+    h+='<button type="button" data-go="'+first+'"'+(here?' class="here"':'')+'><i>'+(STS.indexOf(s)+1)+'</i><span>'+E(s)+(here?' <em>← CRM 단계 '+E(WHO.stage)+'</em>':'')+'<small>'+DG_GO.slice(first,first+n).map(function(g){return E(g.t)}).join(' · ')+'</small></span></button>'});
+  return h+'</div>'}
+function startView(){
+  if(WHO){var o=cliGet(),h='<div class="start"><span class="tag">👤 고객 한 분 따라가기</span><h1>'+E(WHO.nm||'고객')+'님 — 어디부터 할까요?</h1>'+
+    '<p class="lead">「했어요」 를 누르면 그 걸음이 <b>이 분 접촉 기록</b>에 남고, 단계가 바뀌는 걸음이면 <b>CRM 단계</b>도 같이, 다음 연락일이 필요한 걸음이면 <b>날짜를 여쭙니다</b>.</p>';
+    if(o.i>=0&&o.i<DG_GO.length)h+='<div class="apps" style="margin-top:14px"><button type="button" class="big" data-go="'+o.i+'">▶ 이어서 — '+(o.i+1)+'. '+E(DG_GO[o.i].t)+'</button></div>';
+    h+='<h2>단계 고르기 <small>파란 칸이 지금 CRM 단계 — 고르는 것은 직접</small></h2>'+mapHtml()+'</div>';return h}
+  var h='<div class="start"><span class="tag">🧭 DB 영업 행동 가이드북</span><h1>그대로 따라하기</h1>'+
+  '<p class="lead">한 화면에 할 일 하나. 하고 나서 <b>「했어요 · 다음」</b> 만 누르면 첫 통화부터 소개 · 관리까지 갑니다. 보낼 문자는 우리 앱 글 그대로 📋 복사.</p>';
+  if(P)h+='<div class="apps" style="margin-top:14px"><button type="button" class="big" data-pick="1">👥 고객 한 분 골라 따라가기</button></div><p class="lead" style="font-size:15.5px;color:#4E5968">고객을 고르면 「했어요」 가 그분 기록 · 단계 · 다음 연락일에 그대로 남습니다.</p>';
+  else h+='<p class="lead" style="font-size:15.5px;color:#4E5968">APEX 앱 안에서 열면 고객을 골라 그분 기록에 바로 남기며 따라갈 수 있어요.</p>';
+  h+='<h2>어디부터 할까요? <small>고객 없이 읽어 보기</small></h2>'+mapHtml()+'</div>';return h}
+var PICK_N=40;
+function pickView(){var L=[];try{L=P.dbgoList()||[]}catch(e){L=[]}var A=cliAll();
+  var h='<div class="start"><span class="tag">👥 고객 고르기</span><h1>누구를 따라갈까요?</h1><p class="lead">다음 연락일이 이른 분부터 — 아직 내 고객으로 안 옮긴 배정 DB 는 아래에.</p>';
+  if(!L.length)return h+'<p class="lead">고객 명단이 아직 안 읽혔어요 — 앱에서 👥 고객 화면을 한 번 연 뒤 다시 눌러 주세요. 지어내지 않습니다.</p></div>';
+  h+='<div class="pick">'+L.slice(0,PICK_N).map(function(w){var o=A[w.cid||('db:'+w.dbid)]||(w.dbid?A['db:'+w.dbid]:null);
+    return '<button type="button" data-cli="'+E(w.cid)+'" data-db="'+E(w.dbid)+'"><b>'+E(w.nm||'고객')+'</b>'+(w.cid?'':'<span class="db">배정 DB</span>')+
+      '<span class="st">'+E(w.stage||'단계 모름')+'</span><small>'+(w.next?('📅 '+E(w.next.day)+(w.next.late?' · 지남':'')):'📅 안 정함')+(o&&o.i>=0?(' · ▶ '+Math.min(o.i+1,DG_GO.length)+'/'+DG_GO.length+' 걸음'):'')+'</small></button>'}).join('')+'</div>';
+  if(L.length>PICK_N)h+='<div class="apps" style="margin-top:10px"><button type="button" data-more="1">더 보기 ('+(L.length-PICK_N)+'분)</button></div>';
+  return h+'</div>'}
+/* 이 걸음에서 「했어요」 가 이 분께 하는 일 — 미리 적어 보여 줍니다(몰래 하지 않음) */
+function plan(i){var g=DG_GO[i],o=cliGet(),A=[];if(!WHO)return A;
+  if(g.rec){if(o.d[i])A.push(['done','✍️ 접촉 기록 — '+o.d[i]+' 에 이미 남겼어요']);else if(WHO.canRec)A.push(['rec','✍️ 접촉 기록 한 줄 — '+g.rec[0]+' · 「'+g.rec[1]+'」']);else A.push(['x','✍️ 접촉 기록은 「내 고객으로」 옮긴 뒤에 남아요']);}
+  if(g.to&&ahead(g.to)){if(WHO.canStage)A.push(['to','🪜 CRM 단계 '+(WHO.stage||'?')+' → '+g.to]);else A.push(['x','🪜 단계는 배정 DB 줄과 이어진 분만 바꿀 수 있어요']);}
+  if(g.nx&&WHO.canRec)A.push(['nx','📅 다음 연락일을 여쭙니다 — 「▶ '+g.nx+'」 로 이 분 할 일에']);
+  return A}
+function meHtml(i){var g=DG_GO[i];if(!WHO)return '';var A=plan(i),h='<div class="me"><div class="hd">👤 '+E(WHO.nm||'고객')+'님 — 「했어요」 를 누르면</div>';
+  h+=A.length?('<ul>'+A.map(function(a){return '<li class="'+a[0]+'">'+E(a[1])+'</li>'}).join('')+'</ul>'):'<p>이 걸음은 기록할 것이 없어요 — 다음 걸음으로만 갑니다.</p>';
+  h+='<div class="apps">';
+  if(g.call)h+='<button type="button" data-act="call">📞 통화 결과 적기</button>';
+  if(g.mine&&!WHO.cid&&WHO.dbid)h+='<button type="button" data-act="mine">🪪 내 고객으로 옮기기</button>';
+  if(g.ask&&ahead(g.ask[0])&&WHO.canStage)h+='<button type="button" data-act="ask">🪜 '+E(g.ask[1])+'</button>';
+  h+='<button type="button" data-act="cus">🪪 이 분 고객 창</button></div></div>';return h}
 function stepView(i){
   var g=DG_GO[i],h='';
   h+='<span class="tag">'+E(g.st)+'</span><span class="no">'+(i+1)+' / '+DG_GO.length+'</span>';
   h+='<h1>'+E(g.t)+'</h1><div class="when">⏰ '+E(g.when)+'</div><p class="why">'+E(g.why)+'</p>';
+  h+=meHtml(i);
   h+='<h2>✅ 이렇게 하세요 <small>하나씩 눌러 지워 가세요</small></h2><ul class="todo">'+g.do.map(function(d){return '<li><label><input type="checkbox"><span>'+E(d[0])+(d[1]?'<small>'+E(d[1])+'</small>':'')+'</span></label></li>'}).join('')+'</ul>';
   if(g.crm&&g.crm.length){var C=window.DGCRM;
     h+='<h2>📂 보낼 것 · 말할 것 <small>우리 앱 글 그대로</small></h2><div class="crm">'+
@@ -228,9 +316,9 @@ function stepView(i){
   if(g.no)h+='<div class="stop"><b>⛔ 하지 않는 것</b> — '+E(g.no)+'</div>';
   h+='<a class="more" href="db-guide.html#'+E(g.ch)+'">📖 자세히 — 가이드북 그 장</a>';
   return h}
-function endView(){return '<div class="start"><span class="tag">🎉 한 바퀴</span><h1>끝까지 오셨어요</h1><p class="lead">소개받은 분은 다시 <b>1번 — TA 직후</b> 부터 시작합니다. 손으로 체크하고 싶으시면 ✅ 체크시트를 한 장 뽑아 두세요.</p>'+
-  '<div class="apps" style="margin-top:14px"><button type="button" data-go="0">▶ 처음부터 다시</button><a href="db-guide-sheet.html">✅ 체크시트</a></div></div>'}
-function show(i){cur=i;save();
+function endView(){return '<div class="start"><span class="tag">🎉 한 바퀴</span><h1>'+(WHO?E(WHO.nm||'고객')+'님 — ':'')+'끝까지 오셨어요</h1><p class="lead">소개받은 분은 다시 <b>1번 — 첫 통화</b> 부터 시작합니다. 손으로 체크하고 싶으시면 ✅ 체크시트를 한 장 뽑아 두세요.</p>'+
+  '<div class="apps" style="margin-top:14px"><button type="button" data-go="0">▶ 처음부터 다시</button>'+(P?'<button type="button" data-pick="1">👥 다른 고객</button>':'')+'<a href="db-guide-sheet.html">✅ 체크시트</a></div></div>'}
+function show(i){cur=i;PICK=false;save();
   var v=$('view');
   v.innerHTML=i<0?startView():(i>=DG_GO.length?endView():stepView(i));
   var ds=v.querySelectorAll('.crm details');for(var k=0;k<ds.length;k++)if(k<2)ds[k].open=true;
@@ -238,21 +326,46 @@ function show(i){cur=i;save();
   $('prev').disabled=i<0;
   var nx=$('next');nx.disabled=i>=DG_GO.length;nx.classList.remove('half');
   nx.textContent=i<0?'처음부터 시작 ▶':(i===DG_GO.length-1?'했어요 · 마치기 ✓':'했어요 · 다음 ▶');
-  chips();window.scrollTo(0,0)}
+  chips();paintWho();window.scrollTo(0,0)}
+function showPick(){PICK=true;$('view').innerHTML=pickView();$('prev').disabled=false;$('next').disabled=true;$('next').textContent='고객을 골라 주세요';$('bar').style.width='0%';chips();window.scrollTo(0,0)}
+function choose(cid,db){if(!P)return;try{WHO=P.dbgoWho(cid,db)}catch(e){WHO=null}
+  if(!WHO||!WHO.ok){WHO=null;toast('그 분을 앱에서 못 찾았어요');return}
+  show(load())}
 function upd(){if(cur<0||cur>=DG_GO.length)return;var a=$('view').querySelectorAll('.todo input'),n=0;for(var k=0;k<a.length;k++)if(a[k].checked)n++;
   var nx=$('next');if(n<a.length){nx.classList.add('half');nx.textContent=(cur===DG_GO.length-1?'마치기':'다음')+' ▶ ('+n+'/'+a.length+')'}else{nx.classList.remove('half');nx.textContent=cur===DG_GO.length-1?'했어요 · 마치기 ✓':'했어요 · 다음 ▶'}}
+/* 「했어요」 — 고객을 골랐으면 미리 보여 준 그대로 이 분 기록에 남기고 다음 걸음으로 */
+function done(){var i=cur,g=DG_GO[i];if(!WHO||!P||!g){show(cur+1);return}
+  var A=plan(i),said=[],o=cliGet(),nx=false;
+  A.forEach(function(a){
+    if(a[0]==='rec'){try{if(P.dbgoRec(WHO.cid,g.rec[0],'▶ '+g.rec[1],function(){who()})){o.d[i]=WHO.today;said.push('기록')}}catch(e){}}
+    if(a[0]==='to'){try{if(P.dbgoStage(WHO.dbid,g.to))said.push('단계 '+g.to)}catch(e){}}
+    if(a[0]==='nx')nx=true});
+  cliPut(o);show(i+1);
+  if(said.length)toast(said.join(' · ')+' — 남겼어요',2400);
+  if(nx){try{P.dbgoNext(WHO.cid,g.nx)}catch(e){}}
+  setTimeout(who,900)}
+function act(k){var g=DG_GO[cur];if(!WHO||!P)return;
+  try{if(k==='call')P.dbgoCall(WHO.cid,WHO.dbid);else if(k==='mine')P.dbgoMine(WHO.dbid);else if(k==='ask'&&g&&g.ask)P.dbgoStage(WHO.dbid,g.ask[0]);else if(k==='cus')P.dbgoCus(WHO.cid,WHO.dbid)}catch(e){toast('앱에서 그 일을 못 찾았어요')}
+  setTimeout(function(){who();if(cur>=0&&cur<DG_GO.length&&!PICK){var y=window.scrollY;show(cur);window.scrollTo(0,y)}},900)}
 function copy(box){var t=window.DGCRM?window.DGCRM.text(box):box.textContent;function ok(){toast('복사했어요 — ○ 칸만 바꿔 쓰세요')}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){old()})}else old();
   function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('길게 눌러 복사하세요')}document.body.removeChild(a)}}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+  var c=t.closest('[data-cli]');if(c){choose(c.getAttribute('data-cli'),c.getAttribute('data-db'));return}
+  if(t.closest('[data-pick]')){if(P)showPick();return}
+  if(t.closest('[data-more]')){PICK_N+=60;showPick();return}
   var g=t.closest('[data-go]');if(g){show(+g.getAttribute('data-go'));return}
+  var x=t.closest('[data-act]');if(x){act(x.getAttribute('data-act'));return}
   var a=t.closest('[data-app]');if(a){goApp(a.getAttribute('data-app'));return}
   if(t.classList.contains('cp')&&t.parentNode.classList.contains('tx')){copy(t.parentNode);return}});
 document.addEventListener('change',function(e){if(e.target&&e.target.type==='checkbox')upd()});
-$('prev').onclick=function(){if(cur>-1)show(cur-1)};
-$('next').onclick=function(){if(cur<DG_GO.length)show(cur+1)};
+$('prev').onclick=function(){if(PICK){show(cur);return}if(cur>-1)show(cur-1)};
+$('next').onclick=function(){if(PICK)return;if(cur<0){show(0);return}if(cur<DG_GO.length)done()};
 $('home').onclick=function(){show(-1)};
-show(load());
+/* 앱에서 다른 일을 하고 돌아오면 — 이 분 단계 · 다음 연락일을 다시 읽어 맨 위에 (서버는 안 부름 · 앱이 손에 든 것만) */
+window.addEventListener('focus',who);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)who()});
+if(P&&(Q.c||Q.db))choose(Q.c,Q.db);else show(load());
 /* 앱 안(틀)에서 열리면 틀을 화면 가운데로 — 위 띠는 앱 머리에, 아래 단추는 앱 탭에 안 가리게 — 아래 「다음」 단추가 늘 보이게 */
 try{if(window.frameElement&&window.frameElement.scrollIntoView)window.frameElement.scrollIntoView({block:'center'})}catch(e){}
 </script>
