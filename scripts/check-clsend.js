@@ -89,6 +89,10 @@ if (RV === 78) JS = JS.replace("cmTouchAdd(x.cid, '청구 후 안부 (청구 결
 if (RV === 79) JS = JS.replace("    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');\n", "");
 if (RV === 80) JS = JS.replace("    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);", "");
 if (RV === 81) JS = JS.replace("g.fillText('고객님, 그동안', 72, 190);", "g.fillText(((window.OSC && OSC.list[0]) || {}).name + '님, 그동안', 72, 190);");
+if (RV === 82) JS = JS.replace("    cmNextSave(x.cid, '보장 점검 (청구 후 안부)', due, { ok: function () { careTouch(id); careMark(id, 'chide'); } });", "    cmNextSave(x.cid, '보장 점검 (청구 후 안부)', due); careTouch(id); careMark(id, 'chide');");
+if (RV === 83) JS = JS.replace("    if (!due) { say('날짜를 2026-12-23 처럼 적어 주세요'); return; }", "    if (!due) due = String(v);");
+if (RV === 84) JS = JS.replace("    return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) ? m[1]", "    return true ? m[1]");
+if (RV === 85) JS = JS.replace("    if (v == null) return;\n    var due = careDue(v);", "    var due = careDue(v) || careDue('2099-01-01');");
 if (RV === 66) JS = JS.replace("      if (/^[=+\\-@]/.test(v)) v = \"'\" + v;\n", "");
 if (RV === 67) JS = JS.replace("var row = [stName(r.status), bdName(r.client_id, real),", "var row = [stName(r.status), bdName(r.client_id, true),");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
@@ -653,6 +657,21 @@ console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
   ctx.clsCareOk('b1'); ctx.clsCareOk('g1');   /* b1 은 그림을 꺼냈고 g1 은 아무것도 안 꺼냄 */
   is(touched.length === 2 && touched[0].cid === 'c2' && touched[0].how === '카톡' && touched[1].how === '처리', '  「✓ 연락함」 은 그 분 접촉 기록에 한 줄 — 글 · 그림을 꺼냈으면 카톡, 아니면 처리 (지어내지 않음 · 1번)');
   is(touched.every(t => /^청구 후 안부/.test(t.note) && !/진단|원\b|홍길/.test(t.note)), '  접촉 기록 글에 병명 · 금액 · 이름이 없다 — ' + (touched[0] || {}).note);
+  /* 📅 판 X970 — 점검 약속 적기 */
+  const nx = [], seq = []; let later = null;
+  ctx.cmNextSave = (cid, what, due, cb) => { nx.push({ cid, what, due }); seq.push('next'); later = () => { seq.push('saved'); if (cb && cb.ok) cb.ok(due); }; };
+  ctx.cmTouchAdd = (cid, note, how) => { seq.push('touch'); };
+  const CT = ctx.CLS_T || {};
+  is(CT.careDue && CT.careDue('2026-12-23') === '2026-12-23' && CT.careDue('2026.12.23') === '2026-12-23' && CT.careDue('2026-02-30') === '' && CT.careDue('다음주') === '', '  날짜는 진짜 날짜만 받는다 (2월 30일 · 「다음주」 는 안 받음)');
+  { const o = JSON.parse(store.apex_cls_stale_v1); o.rows.push({ id: 'h1', cid: 'c8', st: 'paid', at: D(100) }); store.apex_cls_stale_v1 = JSON.stringify(o); }
+  ctx.prompt = () => null; ctx.clsCareMeet('h1');
+  is(nx.length === 0 && C.list().some(x => x.id === 'h1'), '  날짜 칸에서 「취소」 하면 아무것도 안 적고 줄도 그대로');
+  ctx.prompt = () => '2026-02-30'; ctx.clsCareMeet('h1');
+  is(nx.length === 0, '  틀린 날짜면 안 적는다');
+  ctx.prompt = () => '2026-12-23'; ctx.clsCareMeet('h1');
+  is(nx.length === 1 && nx[0].cid === 'c8' && nx[0].what === '보장 점검 (청구 후 안부)' && nx[0].due === '2026-12-23' && !/진단|원\b/.test(nx[0].what), '  그분 「다음 할 일」 에 「보장 점검 (청구 후 안부)」 · 적은 날짜로 (병명 · 금액 없음)');
+  const before = seq.join(','); if (later) later();
+  is(before === 'next' && seq.join(',') === 'next,saved,touch' && !C.list().some(x => x.id === 'h1'), '  약속 저장이 끝난 뒤에야 접촉 기록 · 줄은 빠진다 (차례로 저장) — ' + seq.join(','));
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
