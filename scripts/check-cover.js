@@ -99,7 +99,7 @@ const readCovers = page => page.evaluate(() => Object.keys(DECK).map(k => {
   const CV = await readCovers(page);
 
   console.log('\n[1] 트랙마다 표지가 발표 1번 장으로 선다');
-  is(CV.length === 5, '  트랙이 다섯이다 — ' + CV.map(c => c.trk + ':' + c.id).join(' '));
+  is(CV.length === 6, '  트랙이 여섯이다 (판 X890 상속 더함) — ' + CV.map(c => c.trk + ':' + c.id).join(' '));
   CV.forEach(c => is(c.found, '  ' + c.trk + ' 트랙 표지 ' + c.id + ' 가 있다'));
 
   console.log('\n[2] 다섯 장이 한 벌이다 — 모양이 화면마다 다르지 않다');

@@ -66,7 +66,10 @@ const 폰 = { width: 390, height: 844 };
   const TRK = fs.existsSync(path.join(ROOT, 'apex-track.js'))
     ? fs.readFileSync(path.join(ROOT, 'apex-track.js'), 'utf8') : '';
 
-  head('[1] ★ 계산기 머리줄의 <b>▶️ 발표 덱</b> — 폰에서도 보인다');
+  /* 판 X975 — 사장님 카드 「시안 그대로」(2026-12-16): 머리줄 ▶️ 발표 덱 단추는 뺐습니다. 그 자리를 메뉴 위 「컨 설 팅」 칸(판 X962)이
+   맡습니다 — 덱 다섯이 저마다 큰 단추로 서 있어 고르개를 한 번 더 거치지 않습니다. 지키는 것은 그대로 「카테고리를 안 펴도
+   폰 첫 화면에서 발표 덱으로 바로 간다」 입니다. 단추는 「컨 설 팅」 칸의 맨 앞(연금)을 잽니다. */
+  head('[1] ★ 계산기 「컨 설 팅」 칸의 발표 덱 단추 — 폰에서도 보인다');
   for (const vp of [폰, { width: 1440, height: 900 }]) {
     const ctx = await br.newContext({ viewport: vp });
     /* 🔌 바깥을 막습니다 — 점검이 사장님 진짜 서버를 읽지 않습니다 (7번) */
@@ -77,7 +80,7 @@ const 폰 = { width: 390, height: 844 };
     await pg.goto('http://127.0.0.1:' + PORT + '/app/finance.html', { waitUntil: 'load' });
     await pg.waitForTimeout(2200);
     const r = await pg.evaluate(() => {
-      const b = document.getElementById('dkmBtn');
+      const b = document.querySelector('#cslBox .csl-go');
       const cs = b ? getComputedStyle(b) : null, rr = b ? b.getBoundingClientRect() : null;
       const grid = document.querySelector('.top-tab-grid');
       return { 있나:!!b, 보이나: cs ? cs.display !== 'none' : false,
@@ -98,12 +101,13 @@ const 폰 = { width: 390, height: 844 };
     is(r.표, '  ' + 이름 + ' — 트랙 표(apex-track.js)를 읽었다');
     /* 눌러서 고르개가 뜨나 */
     if (r.있나 && r.보이나) {
-      await pg.click('#dkmBtn'); await pg.waitForTimeout(450);
+      await pg.click('#cslBox .csl-go'); await pg.waitForTimeout(450);
       const t = await pg.evaluate(() => {
-        const sh = document.getElementById('apexTrackSheet');
-        return { 뜸:!!sh, 줄: sh ? sh.querySelectorAll('.tk[data-tk]').length : 0 };
+        const f = document.getElementById('apexDeckFrame'), src = f ? f.getAttribute('src') || '' : '';
+        return { src, 칸: document.querySelectorAll('#cslBox .csl-go').length };
       });
-      is(t.뜸 && t.줄 >= 5, '  ' + 이름 + ' — 눌러서 고르개가 뜨고 트랙 <b>' + t.줄 + '개</b>가 선다');
+      is(/[?&]present=1/.test(t.src) && /[?&]track=w\b/.test(t.src) && t.칸 >= 5,
+         '  ' + 이름 + ' — 눌러서 연금 덱이 발표 모드로 열리고, 덱 단추가 <b>' + t.칸 + '개</b> 선다');
     }
     is(errs.length === 0, '  ' + 이름 + ' — 조용하다' + (errs.length ? (' — ' + errs[0]) : ''));
     await ctx.close();
