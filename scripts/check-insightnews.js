@@ -641,7 +641,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(th === '' || (/👥 팀 한 장/.test(th) && !/성춘향|이몽룡|변학도/.test(th)), '👥 팀 — 숫자만 · 고객 이름 없음');
     const HV2 = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8'), CV2 = fs.readFileSync(path.join(ROOT, 'app/cus-v2.js'), 'utf8'), IXH = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     is(/g\.INW_DUE \? g\.INW_DUE\.html\(\)/.test(HV2) && /g\.INW_DUE \? g\.INW_DUE\.n\(\)/.test(HV2) && /g\.INW_DUE && g\.INW_DUE\.mine\(x\.s\)/.test(HV2), '홈 🛰 챙기는 중 — 요약 수 · 시트 묶음 · 같은 할 일이 「직접 적어 둔 일정」 에 두 번 안 섬');
-    is(/g\.INW_CUST \? g\.INW_CUST\.html\(c\.id, 1\)/.test(CV2) && /INW_CUST\.html\(c\.id\)/.test(IXH), '고객 창 — 새 화면(접힌 한 줄) · ↩ 예전 화면(연락 탭) 둘 다');
+    is(/g\.INW_CUST \? g\.INW_CUST\.html\(c\.id, 1\)/.test(CV2) && /INW_CUST\.html\(c\.id,1\)/.test(IXH) && /cuwFold\('inw'/.test(IXH), '고객 창 — 새 화면(🔎 이분 자세히 맨 위) · ↩ 예전 화면(연락 탭 접힌 한 줄) 둘 다 · 첫 화면 누를 것 안 늘림');
     const cb = SRC.slice(SRC.indexOf('🛰 오늘에 — 한 장 흐름 할 일'), SRC.indexOf('/* 점검용 */')).replace(/\/\*[\s\S]*?\*\//g, '');
     is(cb.length > 4000 && (cb.match(/cmSave\(/g) || []).length === 1 && !/from\(|osClient|supabase|setItem|fetch\(/.test(cb), '새 표·새 저장 길 0 — 🎂 축하 cmSave 한 번뿐(4년 관리는 결과 저장에 cd 한 칸)');
     win.document.createElement = _ce; win.document.getElementById = _ge;

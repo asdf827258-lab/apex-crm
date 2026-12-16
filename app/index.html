@@ -86570,7 +86570,7 @@ function osClientDetailHtml(c){
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
     /* 📣 판 X956 — 이분과 주고받은 한 장 · 📆 4년 유지관리 몇 개월째 · 📜 다음 한 장 (몸은 apex-insight-news.js INW_CUST · 저장 없음) */
-    cusSec('talk',(function(){ try{ return (typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id):''; }catch(eIC){ return ''; } })())+
+    cusSec('talk',(function(){ try{ var b=(typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id,1):''; return b?cuwFold('inw','📣 한 장 · 📆 4년 관리','주고받은 한 장 · 몇 개월째 · 다음 한 장',b):''; }catch(eIC){ return ''; } })())+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
