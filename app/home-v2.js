@@ -307,6 +307,13 @@
       '.hv2 .c6al-miss{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}.hv2 .c6al-miss li{margin:3px 0}',
       '.hv2 .c6al-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.hv2 .c6al-row>span{font-size:13px;color:var(--sub);flex:1}',
       '.hv2 .c6al-sw.on{background:var(--blue-l);color:var(--blue)}.hv2 .c6kk-r.auto .tx span{color:var(--blue)}.hv2 .c6al-back{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--blue);font-size:13px;text-align:left;cursor:pointer}',
+      /* 🎓 판 X979 — 600클럽 맨 위 교육 칸 (색은 이 화면 토큰만) */
+      '.hv2 .c6ed{background:#fff;border-radius:16px;padding:12px 14px}.hv2 .c6ed-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.hv2 .c6ed-h b{font-size:16px;font-weight:800}.hv2 .c6ed-h span{font-size:14px;font-weight:800;color:var(--blue)}',
+      '.hv2 .c6ed-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2)}.hv2 .c6ed-r .hm{min-width:52px;font-size:14px;font-weight:800;color:var(--blue)}.hv2 .c6ed-r b{flex:1;min-width:0;font-size:15px;font-weight:700}.hv2 .c6ed-r.done b{color:var(--sub2)}',
+      '.hv2 .c6ed .mini{min-height:44px;padding:0 12px;border-radius:12px;background:var(--line2);font-size:14px;font-weight:800;color:var(--sub);white-space:nowrap}.hv2 .c6ed .mini.b{background:var(--blue);color:#fff}.hv2 .c6ed .mini.ok{background:var(--green-l);color:var(--green)}.hv2 .c6ed .mini.x{min-width:44px;padding:0;background:none}',
+      '.hv2 .c6ed-none{font-size:14px;color:var(--sub);padding:6px 0}.hv2 .c6ed-up{margin-top:8px}.hv2 .c6ed-up small{display:block;font-size:13px;color:var(--sub);font-weight:700}.hv2 .c6ed-up .c6ed-r .hm{min-width:96px;color:var(--sub)}',
+      '.hv2 .c6ed-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.hv2 .c6ed-add input{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;min-width:0}.hv2 .c6ed-add #c6edN{grid-column:1/-1}.hv2 .c6ed-add .mini{grid-column:1/-1}',
+      '.hv2 .c6pg-ed{margin-top:0;margin-bottom:12px}',
       /* 🏆 판 X884 — 메뉴의 600클럽 화면(c6PageHtml) · 칸은 홈 것 그대로, 둘레만 */
       '.hv2.c6pg{background:var(--bg);border-radius:20px;padding:14px 12px 20px;margin:8px auto 24px}.hv2 .c6pg-hd h2{font-size:22px;font-weight:800;margin:2px 2px 4px}.hv2 .c6pg-sub{font-size:14px;color:var(--sub);margin:0 2px 12px}',
       '.hv2 .c6pg-q{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hv2 .c6pg-q span{background:var(--blue-l);color:var(--blue);border-radius:999px;padding:6px 14px;font-size:15px}.hv2 .c6pg-q b{font-weight:800}',
@@ -957,6 +964,8 @@
     if (PL) T(function () { c6Tp(p); return 1; }, 0);   /* 🏆 판 X780 — 팀장 아침 카톡이 읽는 오늘 총점(내 화면 · 권유가 선 뒤에만) */
     var wd = new Date(td + 'T00:00:00Z').getUTCDay(), snsDay = [1, 2, 4, 5].indexOf(wd) >= 0;
     var R = [], rest = goal - p;
+    var EdT = PL && PL.me ? T(function () { return c6EdDay(td); }, []) : [], edLeft = EdT.length - (PL ? PL.ed.length : 0);
+    if (rest > 0 && edLeft > 0) { R.push({ e: '🎓', t: '교육 ' + edLeft + '번 참석', p: edLeft * C6_ACT.edu.p }); rest -= edLeft * C6_ACT.edu.p; }   /* 🎓 판 X979 — 오늘 교육이 있으면 맨 앞 */
     if (PL && rest > 0 && PL.pend.length) { var pp = 0; PL.pend.forEach(function (it) { pp += C6_ACT[it.a].p; }); R.push({ e: '🎯', t: '권유 ' + PL.pend.length + '분', p: pp }); rest -= pp; }
     if (rest > 0 && !sns && snsDay) { R.push({ e: '📣', t: 'SNS 1건', p: C6_PT.sns }); rest -= C6_PT.sns; }
     if (!PL && rest > 0 && left) { var k = Math.min(left, Math.ceil(rest / C6_PT.meet)); R.push({ e: '🤝', t: '약속 ' + k + '곳 만나기', p: k * C6_PT.meet }); rest -= k * C6_PT.meet; }
@@ -1106,6 +1115,7 @@
         : '팀 명단 · 통화 기록을 읽는 중이에요 — 다 읽으면 저절로 섭니다') + '</div>' +
         '<button type="button" class="btn g" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
     }
+    h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X979 — 맨 위 */
     h += '<div class="c6pg-q"><span data-ask="오늘600">오늘 <b>' + D.p + ' / ' + D.goal + 'P</b></span>' +
       (PL ? '<span data-ask="걸분600">걸 분 <b>' + n + '명</b></span>' : '') + '</div>';
     h += T(function () { return c6Html(D); }, '');
@@ -4072,7 +4082,9 @@
     pol: { e: '📄', t: '증권전달', p: 3, how: '잘 받으셨는지 확인' },
     ref: { e: '🎁', t: '소개 여쭙기', p: 2, how: '소개 한 분 여쭙기' },
     myn: { e: '🗣', t: '지점원 면담', p: 5, how: '' },
-    rec: { e: '🧑‍💼', t: '채용미팅', p: 20, how: '' }
+    rec: { e: '🧑‍💼', t: '채용미팅', p: 20, how: '' },
+    /* 🎓 판 X979 — 사장님 결정 (2026-12-16) 「교육 1번 참석 = 10P」 · 교육 일정은 600클럽 화면에서 직접 적음(c6Ed*) */
+    edu: { e: '🎓', t: '교육 참석', p: 10, how: '' }
   };
   var C6_XK = ['ta', 'cho', 'eol', 'dong', 'ref', 'con', 'pol', 'myn', 'rec'];   /* ＋ − 칸 차례 */
   /* 🌈 판 X778 · 사장님 말씀 (2026-12-07) 「600클럽을 다양하게 권유해주고」
@@ -4153,13 +4165,15 @@
     });
     var tp = {}; [l.tp || {}, s.tp || {}].forEach(function (m) { for (var d in m) if (Object.prototype.hasOwnProperty.call(m, d) && m[d] && (!tp[d] || +m[d][1] > +tp[d][1])) tp[d] = m[d]; });
     r.tp = tp;   /* 🏆 판 X780 — 기기마다 나중 것 */
+    var ed = {}; [l.ed || {}, s.ed || {}].forEach(function (m) { for (var q in m) if (Object.prototype.hasOwnProperty.call(m, q) && m[q] && (!ed[q] || +m[q][1] > +ed[q][1])) ed[q] = m[q]; });
+    r.ed = ed;   /* 🎓 판 X979 — 교육 ✓ 는 교육마다 나중에 누른 쪽 */
     r.man = man; r.mu = mu; r.x = x; r.xu = xu; r.ep = +l.ep || 0;   /* 점수는 이 기기가 다시 셈(오늘) — 받은 날만 서버 것 */
     return r;
   }
   /* 같은가 — 사람이 정한 것만 견줌(점수 ep 는 기기마다 다시 세므로 빼야 서로 밀고 당기지 않음) */
   function c6Sig(o) {
     if (!o || !o.plan) return '';
-    return JSON.stringify([o.at, (o.plan || []).map(function (it) { return it.key + (it.dn ? '+' : ''); }), o.opt ? o.opt.key + (o.opt.dn ? '+' : '') : '', o.man || {}, o.mu || {}, o.x || {}, o.xu || {}, o.tp || {}]);
+    return JSON.stringify([o.at, (o.plan || []).map(function (it) { return it.key + (it.dn ? '+' : ''); }), o.opt ? o.opt.key + (o.opt.dn ? '+' : '') : '', o.man || {}, o.mu || {}, o.x || {}, o.xu || {}, o.tp || {}, o.ed || {}]);
   }
   function c6Up(ds) {   /* 0.8초 모아 한 번 */
     if (!c6SyncMe()) return;
@@ -4301,9 +4315,10 @@
       else if (it.a !== 'ta' && !it.opt) pend.push(it);
     });
     C6_XK.forEach(function (k) { ep += (C6_ACT[k].p) * Math.max(0, +o.x[k] || 0); });
+    var edOn = c6EdOn(o, td); ep += C6_ACT.edu.p * edOn.length;   /* 🎓 판 X979 — 오늘 교육 ✓ 하나에 10P */
     if (o.ep !== ep) { o.ep = ep; dirty = true; }
     if (dirty && c6Me()) c6Sv(td, o);
-    var R = { td: td, at: o.at, goal: o.goal || c6Goal(), sns: !!o.sns, tc: o.tc || 0, items: items, extra: extra, ep: ep, pend: pend, x: o.x, me: c6Me() };
+    var R = { td: td, at: o.at, goal: o.goal || c6Goal(), sns: !!o.sns, tc: o.tc || 0, items: items, extra: extra, ep: ep, pend: pend, x: o.x, me: c6Me(), ed: edOn };
     if (C6_PAINT) C6_MEMO = R;
     return R;
   }
@@ -4366,7 +4381,10 @@
      👥 판 X782 · 사장님 말씀 (2026-12-08) 「팀원 화면에서도 넘기게」 — 팀원 화면을 볼 때도 섬. 단, 있던 hdbCan 이 <b>참</b>이라고 할 때만
         (대표 · 관리자 = 모두 · 지점장 = 같은 팀 · 서버도 같은 자 migration_87). hdbCan 을 못 읽으면 팀원 화면엔 안 섬(1번). */
   /* 판 X858 — 넘길 수 있는 칸은 TA · AP · PC(청약) 셋. CS(증권 · 소개 · 관리)는 계약일 · 전달일이 있어야 해 여기서 안 넘김(DB 통합 CRM 창) */
-  var C6_STG = ['TA', 'AP', 'PC'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS'];
+  /* 📜 판 X979 — 사장님 말씀 (2026-12-16) 「600클럽 띄어주는거에서 증권전달 칸이 없었어」 → 넷째 칸 증권전달.
+     증권 전달일이 아직 없으면 바로 안 넘기고 <b>DB 통합 CRM 의 고치기 창</b>(hdbOpen · 날짜 칸)을 엽니다 —
+     날짜 없이 단계만 바꾸면 600클럽 증권 3P 가 안 셈(전달일로 셈) · 새 저장 코드 없음 (5번) */
+  var C6_STG = ['TA', 'AP', 'PC', '증권전달'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS', '계약완료', '증권전달'];
   var C6_TAN = 4, C6_TAALL = false;
   function c6StgHtml(it) {
     if (!it || it.k !== 'db' || !it.id) return '';
@@ -4381,9 +4399,70 @@
   function c6Stg(id, st) {
     if (C6_STG.indexOf(st) < 0) return;
     var r = c6DbRow(id); if (!r || String(r.stage || '') === st || !c6StgCan(r)) return;
+    if (st === '증권전달' && !r.pAt) { try { g.hdbOpen(id, st); } catch (e) {} return; }
     try { g.hdbTo(id, st); } catch (e) { return; }
     paint();
     try { g.setTimeout(paint, 1200); } catch (e2) {}
+  }
+  /* 🎓 판 X979 — 600클럽 맨 위 「교육」 (사장님 말씀 2026-12-16 「교육 일정도 만들어서 교육 점수도 넣어줘야 하는데
+     교육을 맨 위에 올리고 체크할 수 있도록 해줘」 → 고르신 것 「교육 1번 참석 = 10P」 · 「600클럽에서 새로 적기」).
+     ★ 일정 = 이 화면에서 적는 목록 하나(apex_c6edu_v1 · apex_ 라 내 계정의 다른 기기에도 같이 섬 — apex-kv-sync).
+       교육 캘린더(edu-cal.html)와는 따로 둡니다(사장님 고르심).
+     ★ 참석 ✓ = 오늘 권유가 담기는 그날 한 줄(apex_c6_day_ · daily_checks c600)의 ed — 폰 · PC 가 같은 ✓ 를 봄.
+       점수는 C6_ACT.edu 한 곳에서만 · 오늘 총점 · 이번 달에 같이 더해짐(ep).
+     ★ 오늘 교육만 ✓ 가 섭니다 — 지난 날 · 다가올 날은 볼 수만(지난 날 ✓ 를 나중에 넣어 점수를 만들지 않게). 팀원 화면에선 안 섬(내 목록). */
+  var C6_ED_KEY = 'apex_c6edu_v1';
+  function c6EdAll() {
+    var L = T(function () { return JSON.parse(g.localStorage.getItem(C6_ED_KEY) || '[]'); }, []);
+    return Array.isArray(L) ? L.filter(function (e) { return e && e.id && /^\d{4}-\d{2}-\d{2}$/.test(String(e.d || '')) && String(e.t || '').trim(); }) : [];
+  }
+  function c6EdSort(a, b) { return (a.d + (a.tm || '99')) < (b.d + (b.tm || '99')) ? -1 : 1; }
+  function c6EdDay(ds) { return c6EdAll().filter(function (e) { return e.d === ds; }).sort(c6EdSort); }
+  function c6EdOn(o, ds) { var m = (o && o.ed) || {}; return c6EdDay(ds).filter(function (e) { return m[e.id] && +m[e.id][0] === 1; }).map(function (e) { return e.id; }); }
+  function c6EdSv(L) {
+    var cut = ymdPlus(-62);   /* 두 달 지난 것은 치움 — 목록이 쌓이지 않게 */
+    try { g.localStorage.setItem(C6_ED_KEY, JSON.stringify(L.filter(function (e) { return e.d >= cut; }).sort(c6EdSort))); } catch (e) {}
+  }
+  function c6EdAdd() {
+    if (!c6Me()) return;
+    var v = function (id) { return T(function () { return String(g.document.getElementById(id).value || '').trim(); }, ''); };
+    var d = v('c6edD'), tm = v('c6edT'), t = v('c6edN');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !t) { try { g.toast('날짜와 교육 이름을 적어 주세요'); } catch (e) {} return; }
+    var L = c6EdAll(); L.push({ id: 'e' + Date.now().toString(36), d: d, tm: /^\d{2}:\d{2}$/.test(tm) ? tm : '', t: t.slice(0, 60) });
+    c6EdSv(L); paint();
+  }
+  function c6EdDel(id) {
+    if (!c6Me()) return;
+    c6EdSv(c6EdAll().filter(function (e) { return e.id !== id; })); paint();
+  }
+  function c6EdCk(id) {
+    if (!c6Me()) return;
+    var td = ymdPlus(0), ok = c6EdDay(td).some(function (e) { return e.id === id; }); if (!ok) return;
+    var o = c6Ld(td); if (!o || !o.plan) { c6Plan(); o = c6Ld(td); } if (!o || !o.plan) return;
+    o.ed = o.ed || {};
+    var on = !(o.ed[id] && +o.ed[id][0] === 1);
+    o.ed[id] = [on ? 1 : 0, Date.now()];
+    if (on) try { g.toast('🎓 +' + C6_ACT.edu.p + 'P — ' + C6_ACT.edu.t); } catch (e) {}
+    c6Sv(td, o); paint();
+  }
+  function c6EdHtml(P) {
+    if (!c6Me()) return '';
+    var td = ymdPlus(0), on = {}, Td = c6EdDay(td), up = c6EdAll().filter(function (e) { return e.d > td; }).sort(c6EdSort).slice(0, 5);
+    ((P && P.ed) || []).forEach(function (id) { on[id] = 1; });
+    var can = !!(P && P.me), n = 0;
+    var row = function (e, today) {
+      var ck = !!on[e.id]; if (ck) n++;
+      return '<div class="c6ed-r' + (ck ? ' done' : '') + '"><span class="hm">' + E(today ? (e.tm || '—') : c6Md(e.d) + (e.tm ? ' ' + e.tm : '')) + '</span><b>' + E(e.t) + '</b>' +
+        (today && can ? '<button type="button" class="mini' + (ck ? ' ok' : ' b') + '" onclick="HOME_V2.c6EdCk(\'' + Q(e.id) + '\')"' + (ck ? ' aria-pressed="true"' : '') + '>' + (ck ? '✓ 참석' : '참석 ✓') + '</button>' : '') +
+        '<button type="button" class="mini x" aria-label="지우기" onclick="HOME_V2.c6EdDel(\'' + Q(e.id) + '\')">✕</button></div>';
+    };
+    var h = Td.length ? Td.map(function (e) { return row(e, 1); }).join('') : '<div class="c6ed-none">오늘 적힌 교육이 없어요 — 아래에서 넣으면 참석 ✓ 하나에 ' + C6_ACT.edu.p + 'P</div>';
+    var head = '<div class="c6ed-h"><b>🎓 오늘 교육</b><span data-ask="교육600">' + (Td.length ? '참석 ' + n + ' / ' + Td.length + ' · +' + n * C6_ACT.edu.p + 'P' : '참석 1번 ' + C6_ACT.edu.p + 'P') + '</span></div>';
+    if (Td.length && !can) h += '<div class="c6ed-none">팀 명단을 다 읽으면 ✓ 가 섭니다</div>';
+    if (up.length) h += '<div class="c6ed-up"><small>다가오는 교육</small>' + up.map(function (e) { return row(e, 0); }).join('') + '</div>';
+    h += '<div class="c6ed-add"><input id="c6edD" type="date" value="' + td + '" aria-label="교육 날짜"><input id="c6edT" type="time" aria-label="시작 시각">' +
+      '<input id="c6edN" type="text" maxlength="60" placeholder="교육 이름 (예: 손해보험 트렌드)" aria-label="교육 이름"><button type="button" class="mini b" onclick="HOME_V2.c6EdAdd()">＋ 일정 넣기</button></div>';
+    return '<div class="c6ed">' + head + h + '</div>';
   }
   function c6Did(key) {
     if (!c6Me()) return;
@@ -4685,7 +4764,7 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
-    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
+    c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6EdCk: c6EdCk, c6EdAdd: c6EdAdd, c6EdDel: c6EdDel, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
     /* ▶ 판 X708 — 고객관리 시작 · 했어요 → 다음은? · 📞 끝 한 번에(d4 · d5) */
