@@ -1,4 +1,4 @@
-/* 🧩 보장분석 → 상품 추천 (판 X960 · 사장님 말씀 2026-12-16
+/* 🧩 보장분석 → 상품 추천 (판 X962 · 사장님 말씀 2026-12-16
    「고객의 나이를 입력하면 상품 + 약관 발췌 + 타당한 이유까지 한번에 만들고, 고객의 보장분석을 넣으면, 상품 추천프로그램까지 만들어」
    → 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘 그리고 가독성이 떨어져 고객들도 보기 쉽도록 이해하도록 해줘야만해」)
 
@@ -20,7 +20,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const INS = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
 let bad = 0;
 const is = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) bad++; };
-console.log('🧩 보장분석 → 상품 추천 (판 X960)');
+console.log('🧩 보장분석 → 상품 추천 (판 X962)');
 
 console.log('\n[1] 앱 안에서 열린다');
 is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보장분석 추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보장분석 추천」');
