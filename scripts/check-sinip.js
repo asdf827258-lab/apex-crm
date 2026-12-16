@@ -439,6 +439,48 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
       is(sw <= 390, '폰(390px)에서 교육자료 장도 가로로 안 넘친다 ← ' + sw + 'px');
       is(!eErr.length, '교육자료 펼침 오류 없음 ' + eErr.join(' | '));
     }
+
+    console.log('\n[18] 👥 한눈에 — 관리자가 교육생 여럿을 한 표로 (판 X958)');
+    {
+      is((RA => /snJudge\(/.test(RA) && /snStageNow\(/.test(RA) && !/isDone\(|scoreOf\(/.test(RA))(PG.slice(PG.indexOf('function renderAll'), PG.indexOf('function tabBtn'))),
+        '판정 · 지금 단계는 snJudge · snStageNow 한 곳을 부른다 — 한눈에 표가 다시 세지 않는다(5번)');
+      const T = o => { const t = {}; for (const [n, s] of o) t[n] = { s, d: s >= 3 ? '2026-12-01' : '' }; return t; };
+      const all = s => Array.from({ length: 44 }, (_, i) => [i + 1, s]);
+      const COMP = D.C, comp = v => { const o = {}; COMP.forEach(k => { o[k] = { a: 2, b: v }; }); return o; };
+      const d = new Date(); d.setDate(d.getDate() - 45); const old = d.toISOString().slice(0, 10);
+      const L = { list: {
+        '홍길동': { name: '홍길동', start: old, mgr: '홍판서', task: T(all(3).slice(0, 30).concat([[31, 2], [32, 1], [33, 2]])), comp: {}, law: '', week: {}, mon: {}, fol: {}, at: 0 },
+        '홍길순': { name: '홍길순', start: '', mgr: '홍판서', task: T(all(4)), comp: comp(3), law: '적합', week: {}, mon: {}, fol: {}, at: 0 },
+        '임꺽정': { name: '임꺽정', start: '', mgr: '', task: T(all(3).slice(0, 8).concat([[9, 2], [10, 1]])), comp: {}, law: '', week: {}, mon: {}, fol: {}, at: 0 } }, cur: '홍길동' };
+      for (const w of [1100, 390]) {
+        const pq = await b.newPage({ viewport: { width: w, height: 844 } }); const qe = []; pq.on('pageerror', e => qe.push(e.message));
+        await pq.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
+        await pq.addInitScript(l => { localStorage.setItem('apex_sinip_v1', JSON.stringify(l)); }, L);
+        await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip.html'); await pq.waitForTimeout(150);
+        await pq.click('[data-view="all"]'); await pq.waitForTimeout(150);
+        const A = await pq.evaluate(() => {
+          const rows = [...document.querySelectorAll('#xlAll tr[data-allrow]')];
+          return { order: rows.map(r => r.dataset.allrow),
+            same: rows.every(r => { const j = snJudge(SN.list[r.dataset.allrow]); return +r.querySelector('[data-alldone]').dataset.alldone === j.done && r.querySelector('td.jd b').textContent === j.text; }),
+            txt: rows.map(r => r.innerText.replace(/\s+/g, ' ')), sum: (document.querySelector('[data-allsum]') || {}).innerText || '', sw: document.documentElement.scrollWidth };
+        });
+        is(A.order.join(',') === '홍길동,임꺽정,홍길순', w + 'px — 세 분이 다 서고, 4주 지난 미통과 → 미통과 → 통과 차례 ← ' + A.order.join(','));
+        is(A.same, w + 'px — 줄마다 완료 수 · 판정이 그 교육생 채점표의 판정(snJudge)과 같다');
+        is(/교육생 3명/.test(A.sum) && /통과 1/.test(A.sum) && /보완교육·재평가 2/.test(A.sum) && /4주 지났는데 아직 1/.test(A.sum), w + 'px — 머리 줄 셈 ← ' + A.sum.replace(/\s+/g, ' '));
+        if (w > 700) {
+          is(/31번 · 32번 · 33번/.test(A.txt[0]) && /4주 지남/.test(A.txt[0]) && /9번 · 10번/.test(A.txt[1]), '「다시 볼 과제」 = 2점 이하 과제 · 4주 지난 분 표시');
+          is(!/주째/.test(A.txt[1]) && /주째/.test(A.txt[0]), '입사일이 없으면 주차를 지어 적지 않는다(1번) ← ' + A.txt[1].slice(0, 60));
+        } else {
+          is(A.sw <= 390, '폰(390px)에서 한눈에 표가 가로로 안 넘친다 ← ' + A.sw + 'px');
+          is(!/주째/.test(A.txt[1]) && /주째/.test(A.txt[0]), '폰에서도 입사일이 없으면 주차를 지어 적지 않는다(1번) ← ' + A.txt[1].slice(0, 40));
+        }
+        await pq.click('[data-pick="임꺽정"]'); await pq.waitForTimeout(120);
+        const P2 = await pq.evaluate(() => SN.curName + '|' + SN.view + '|' + document.querySelectorAll('#xlTask tr[data-row]').length);
+        is(P2 === '임꺽정|sheet|44', w + 'px — 이름을 누르면 그 교육생 채점표로 ← ' + P2);
+        is(!qe.length, w + 'px — 오류 없음 ' + qe.join(' | '));
+        await pq.close();
+      }
+    }
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
