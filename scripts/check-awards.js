@@ -6,6 +6,8 @@
    2026-12-16 「디자인은 내가 다시 짤거니까 우선 그 다음것들 부터」 — 그래서 이 자는 <b>꼴(색·자리)</b>을
    재지 않습니다. 디자인을 갈아도 울지 않게, <b>무엇이 들어가고 무엇이 안 들어가나</b>만 봅니다 (8번).
    2026-12-16 「너무 복잡하게 되어있는데 더 쉽게」 — 시트 하나(「수상자」 · 한 줄에 한 분) · 세 단계.
+   2026-12-16 (판 X983) 사장님이 APEX 디자인 PPT 를 보내시며 「디자인도 비슷하게 전체 재구성해줘」 — 기본 테마가 APEX.
+   여기서도 색·자리는 안 잽니다. <b>사장님 무대가 실제로 깔리나</b>(그림을 다 받나 · 맨 위 등급은 금빛 · 아래 등급은 남색)만 봅니다.
 
    app/awards.html · app/awards-deck.js 가 정말 그런지 봅니다 — 이름은 견본(홍길동 · ○예시)만 씁니다 (3번).
      [1] 엑셀 한 벌 — xl-mini.js 를 배너와 같이 쓴다 · 두 화면 어디에도 엑셀 읽기가 또 없다 (5번)
@@ -20,12 +22,14 @@
      [5] ★★ 발표자 보기 — 클릭 애니메이션이 없고, 장마다 넘김(페이드)이 있다 (사장님 말씀 2026-11)
      [6] ★★ MVP 소개 영상 — MVP 부문마다 영상 장이 발표 장 바로 앞에 서고, 장이 열리면 저절로 튼다 ·
          그냥 MP4(조각 아님 · moov 가 앞) · H.264 · 소리가 AAC 가 아니면 <b>그렇다고 알린다</b>
-     [7] 테마 다섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다)
+     [7] 테마 여섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다) · ★ 기본은 APEX —
+         사장님 바탕·로고 그림 아홉을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
      [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
    되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
-     엑셀 읽기를 awards.html 에 한 벌 더 → [1]
+     엑셀 읽기를 awards.html 에 한 벌 더 → [1] · 등급 무대를 하나로 고정 → [7] · 기본 테마를 다른 것으로 → [7] ·
+     그림을 페이지 열 때 안 받기 → [8]
 */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -33,7 +37,7 @@ const ROOT = process.cwd(), PORT = 9293;
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const sec = (t) => console.log('\n' + t);
-const MT = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png' };
+const MT = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg' };
 const srv = http.createServer((q, s) => {
   const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(''); return; }
@@ -138,6 +142,10 @@ const SHEETS = [
   const deckPath = path.join(require('os').tmpdir(), 'awd_deck_' + process.pid + '.pptx'); await d2.saveAs(deckPath);
   const madeReqs = reqs.slice(reqBefore);
   const z = unzip(fs.readFileSync(deckPath)), SL = slidesOf(z), ALL = SL.map(s => textOf(s.x)).join(' | ');
+  /* 장의 바탕 그림 — [7] 에서 빛깔을 본다 */
+  const bgOf = (sl) => { const m = sl && sl.x.match(/<p:bg>[\s\S]*?r:embed="(rId\d+)"/); if (!m) return null; const t = (sl.rel.match(new RegExp('Id="' + m[1] + '"[^>]*Target="([^"]+)"')) || [])[1]; const b = t && z['ppt/' + t.replace(/^\.\.\//, '')]; return b ? 'data:image/jpeg;base64,' + b.toString('base64') : null; };
+  const divOf = (t) => SL.find(s => new RegExp('descr="' + t + '"').test(s.x) && !NM.concat('왕관예시').some(n => textOf(s.x).includes(n)));
+  const bgRoyal = bgOf(divOf('ROYAL CLUB')), bgNob = bgOf(divOf('NOBLESS CLUB'));
   fs.unlinkSync(deckPath);
   is(!/빠진주수|글자주수|상없음/.test(ALL), '뺀 줄의 이름은 PPT 어디에도 없다');
   const tierAt = (t) => SL.findIndex(s => new RegExp('descr="' + t + '"').test(s.x));
@@ -190,11 +198,17 @@ const SHEETS = [
   const aac = at('mp4a') >= 0, warned = (r6.warns || []).some(w => /AAC/.test(w));
   is(aac ? !warned : warned, '소리 ' + (aac ? 'AAC — 알릴 것 없음' : (r6.audio || '없음') + ' — 「AAC 로 못 만들었다」 고 알린다'));
 
-  sec('[7] 테마 다섯');
+  sec('[7] 테마 여섯 · 기본 APEX');
   const th = await pg.evaluate(() => AWD.THEME_KEYS.map(k => { const c = AWD.background(AWD.THEMES[k], 'cover', 1), x = document.createElement('canvas'); x.width = 8; x.height = 8; x.getContext('2d').drawImage(c, 0, 0, 8, 8); return Array.from(x.getContext('2d').getImageData(0, 0, 8, 8).data).join(','); }));
-  is(th.length === 5 && new Set(th).size === 5, '테마 다섯 — 바탕이 서로 다르다');
-  const tb = await pg.$$eval('#awdThemes button', bs => bs.map(b => b.getAttribute('data-v')));
-  is(tb.length === 5, '화면에 테마 고르기 다섯 칸');
+  is(th.length === 6 && new Set(th).size === 6, '테마 여섯 — 바탕이 서로 다르다');
+  const tb = await pg.$$eval('#awdThemes button', bs => bs.map(b => b.getAttribute('data-v') + ':' + b.getAttribute('aria-pressed')));
+  is(tb.length === 6 && tb[0] === 'apex:true', '화면에 테마 여섯 칸 · 맨 앞 APEX 가 기본으로 골라져 있다 — ' + tb[0]);
+  const art = await pg.evaluate(async () => ({ miss: await AWD.loadArt(), have: Object.keys(AWD.ART).length }));
+  const artFiles = fs.readdirSync(path.join(ROOT, 'app/awards-art'));
+  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
+  const tone = await pg.evaluate(async (us) => Promise.all(us.map(u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 48; c.height = 27; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 48, 27); const d = x.getImageData(0, 0, 48, 27).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } res({ r: r / (d.length / 4), b: b / (d.length / 4) }); }; im.onerror = () => res(null); im.src = u; }))), [bgRoyal, bgNob]);
+  is(!!tone[0] && tone[0].r > tone[0].b * 1.25, '기본(APEX)으로 만든 PPT — 맨 위 등급(ROYAL) 장은 금빛 실크 (따뜻한 빛 ' + (tone[0] ? Math.round(tone[0].r) + '/' + Math.round(tone[0].b) : '없음') + ')');
+  is(!!tone[1] && tone[1].b > tone[1].r * 1.1, '맨 아래 등급(NOBLESS) 장은 남색 무대 (찬 빛 ' + (tone[1] ? Math.round(tone[1].r) + '/' + Math.round(tone[1].b) : '없음') + ')');
 
   sec('[9] 사진 짝');
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

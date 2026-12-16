@@ -190,7 +190,7 @@ var AWD_TPL_EX = [
   ['MVP','이예시','지점장','온탑사업단','견본지점','',''],
   ['최우수 지점','견본지점','','온탑사업단','','','']
 ];
-var AWD_TIER_RANK = [/nobless/i, /premium/i, /royal/i];   /* 등급 차례를 비우면 이 차례 (낮은 것 → 높은 것) */
+var AWD_TIER_RANK = [/nobless/i, /premium|premier|primear|prime/i, /royal/i];   /* 등급 차례를 비우면 이 차례 (낮은 것 → 높은 것) */
 function awdKindOf(award){
   var a = String(award || '').replace(/\s/g, '');
   if (/^3w/i.test(a)) return 'w3';
@@ -208,7 +208,7 @@ var AWD_EXTRA = [
     {k:'plan', h:'영업 전략', al:['영업전략','전략및각오','영업전략및각오']}, {k:'recruitPlan', h:'도입 전략', al:['도입전략']}]}
 ];
 
-var awd = {sheets:null, files:[], pick:{}, theme:'noir', busy:false, demo:false};
+var awd = {sheets:null, files:[], pick:{}, theme:'apex', busy:false, demo:false};   /* 기본 APEX — 사장님 디자인 (판 X983) */
 
 function awdEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function awdNorm(s){ return String(s == null ? '' : s).normalize('NFC').replace(/[\s·()（）]/g, '').toLowerCase(); }
@@ -387,7 +387,7 @@ function awdThemes(){
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){
       var T = AWD.THEMES[b.getAttribute('data-v')], c = b.querySelector('canvas'), x = c.getContext('2d');
       x.drawImage(AWD.background(T, 'cover', 1), 0, 0, 320, 180);
-      var t = AWD.metalText('AWARDS', {theme:T, size:120, track:0.08}), w = 230, h = t.height * w / t.width;
+      var t = AWD.metalText('AWARDS', {theme:T, stops:T.coverMetal, size:120, track:T.apex ? 0.3 : 0.08, sheen:!T.apex}), w = 230, h = t.height * w / t.width;
       x.drawImage(t, 160 - w / 2, 80 - h / 2, w, h);
     });
   };
@@ -433,7 +433,7 @@ function awdDemoSheets(){   /* 견본 — 점검·처음 보는 분용 (실제 �
 function awdInit(){
   if (/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(navigator.userAgent)) document.getElementById('awdInApp').hidden = false;
   var now = new Date(); document.getElementById('awdYear').value = now.getFullYear(); document.getElementById('awdMonth').value = now.getMonth() + 1;
-  awdThemes();
+  awdThemes(); AWD.loadArt().then(awdThemes);   /* APEX 바탕 그림은 지금 한 번만 받는다 — 만드는 동안엔 요청 0 */
   document.getElementById('awdThemes').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return; awd.theme = b.getAttribute('data-v');
     Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });

@@ -1,7 +1,10 @@
 /* 🏅 시상식 PPT 자동 생성기 (판 X959 · 브라우저) — 쓰는 곳 awards.html · 점검 scripts/check-awards.js
    ★ 디자인(테마 다섯 · 바탕 · 이름판 · 영상 장면)은 이 파일 하나에만 있습니다 — 갈 때 여기만 고치면 됩니다 (5번).
    - 사람만 넣으면 표지 · 목차 · 공지 · 3W · 클럽(등급별) · 사업단 리뷰 · MVP(소개 영상 → 발표) · 마무리 까지 한 벌로 만든다.
-   - 테마 다섯 벌: 서로 아예 다른 무대.
+   - 기본은 ★ APEX (판 X983 · 사장님 디자인 2026-12-16 「디자인도 비슷하게 전체 재구성해줘」) — 사장님이 보내신 PPT 의 바탕·로고를
+     awards-art/ 에 두고 장마다 무대를 고른다: 표지 금빛 반짝임 · 가장 높은 등급 금빛 실크(은빛 글) · 가운데 등급 검은 커튼+금빛 종이가루(금빛 글)
+     · 낮은 등급 남색 실크+위 조명(은빛 글) · MVP 남색 실크 + 사람 · 위 가운데 APEX · 왼쪽 아래 AAA.
+   - 그 밖의 테마 다섯 벌도 그대로 고를 수 있다.
    - 이름·소속은 PowerPoint 에서 고칠 수 있는 글(금빛 그라데이션), 큰 장식 제목만 그림.
    - 사진·명단은 이 기기 안에서만 쓴다 (서버로 안 감).
    - 클릭 애니메이션 없음 — 발표자 보기에서 다음 장이 그대로 보이게, 장 넘김 효과만 쓴다. */
@@ -14,7 +17,18 @@
   var GRAD_NAME = 'C0FFE1', GRAD_SOFT = 'C0FFE2';   // 금빛 그라데이션으로 바꿀 표식 색
 
   /* ───────────── 테마 다섯 벌 ───────────── */
+  var APEX_SILVER = [['#ffffff', 0], ['#f4f4f4', 0.28], ['#a3a3a3', 0.5], ['#dedede', 0.62], ['#ffffff', 0.8], ['#8e8e8e', 1]];
+  var APEX_GOLD = [['#fff6d2', 0], ['#f7d77e', 0.32], ['#d9a640', 0.58], ['#f3cb6c', 0.8], ['#a9741f', 1]];
   var THEMES = {
+    apex: {
+      key: 'apex', apex: true, label: 'APEX', desc: '금빛 실크 · 검은 커튼 · 남색 무대 — 사장님 디자인',
+      dark: true, base: ['#04060c', '#0a1020', '#151b30'],
+      metal: APEX_SILVER, coverMetal: APEX_GOLD,
+      nameGrad: ['FFFFFF', 'E6E8EC', 'A8AEB8', 'F5F6F8'], softGrad: ['E9ECF1', 'C6CCD6', 'A2AAB6', 'DDE1E8'],
+      sub: 'C9CED8', ink: 'EEF1F6', accent: '#dfe3ea', glow: 'rgba(255,232,190,', beam: 'rgba(232,238,255,',
+      plate: { fill: 'rgba(6,8,16,0.62)', edge: 'silver', inner: 'rgba(220,226,236,0.22)' },
+      tableHead: '1B2238', tableRow: '0D1222', tableLine: '4A5675'
+    },
     noir: {
       key: 'noir', label: '블랙 골드', desc: '검은 무대 · 아르데코 금빛 · 영화제 레드카펫',
       dark: true, base: ['#000000', '#0c0a07', '#17120a'],
@@ -61,7 +75,21 @@
       tableHead: '0B3D2C', tableRow: '04241A', tableLine: '5E7F52'
     }
   };
-  var THEME_KEYS = ['noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
+  var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
+
+  /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', apex: 'apex-logo.png', aaa: 'aaa-logo.png' }, artP = null;
+  function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
+    if (artP) return artP;
+    base = base || 'awards-art/';
+    artP = Promise.all(Object.keys(ART_FILES).map(function (k) { return loadImg(base + ART_FILES[k]).then(function (im) { if (im) ART[k] = im; }); }))
+      .then(function () { return Object.keys(ART_FILES).filter(function (k) { return !ART[k]; }); });
+    return artP;
+  }
+  /* 등급 차례(낮은 것 0 → 높은 것) → 무대 — 사장님 그림 그대로: 맨 위 ROYAL 금빛 실크 · 맨 아래 NOBLESSE 남색 · 그 사이 PRIMEAR 검은 커튼 */
+  function tierScene(ti, n) { return ti === n - 1 ? 'gold' : ti === 0 ? 'navySpot' : 'curtain'; }
+  function sceneMetal(T, scene) { return T.apex && /^(curtain|sparkle|black)$/.test(scene || '') ? APEX_GOLD : T.metal; }
+  function tierWord(t) { var w = s(t).replace(/\s*(CLUB|클럽)\s*$/i, ''); return w || s(t); }
 
   /* ───────────── 캔버스 도구 ───────────── */
   function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -298,7 +326,8 @@
   }
 
   /* 테마 바탕 — kind: cover · divider · roster · spot · mvp · table · plain · video */
-  function background(T, kind, seed) {
+  function background(T, kind, seed, scene) {
+    if (T.apex) return apexScene(T, scene || APEX_KIND[kind] || 'black', kind, seed);
     var c = cv(PW, PH), ctx = c.getContext('2d'), w = PW, h = PH;
     var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, T.base[0]); g.addColorStop(0.55, T.base[1]); g.addColorStop(1, T.base[2]);
     if (T.key === 'ivory') { g = ctx.createRadialGradient(w / 2, h * 0.35, 50, w / 2, h / 2, w * 0.75); g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, T.base[1]); g.addColorStop(1, T.base[2]); }
@@ -347,6 +376,84 @@
     return c;
   }
 
+  var APEX_KIND = { cover: 'sparkle', divider: 'sparkle', roster: 'navySpot', spot: 'person', mvp: 'person', table: 'black', plain: 'black', video: 'navySoft' };
+  function coverImg(ctx, im, w, h) { var sc = Math.max(w / im.width, h / im.height), iw = im.width * sc, ih = im.height * sc; ctx.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); }
+  function confetti(ctx, w, h, n, seed, a) {   // 금빛 종이가루 — 위쪽 · 조명 안에 더 많이
+    var r = rnd(seed); ctx.save();
+    for (var i = 0; i < n; i++) {
+      var y = Math.pow(r(), 1.7) * h, x = w / 2 + (r() - 0.5) * w * (0.35 + 0.75 * y / h + r() * 0.4), sz = 3 + r() * 9, rot = r() * Math.PI;
+      var g = ctx.createLinearGradient(-sz, 0, sz, 0); g.addColorStop(0, '#fff1b8'); g.addColorStop(0.5, '#e2b04e'); g.addColorStop(1, '#9a6a1c');
+      ctx.globalAlpha = (a || 1) * (0.35 + r() * 0.65) * (1 - 0.55 * y / h);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, 0.35 + r() * 0.65); ctx.fillStyle = g; ctx.fillRect(-sz / 2, -sz / 3, sz, sz * 0.66); ctx.restore();
+    }
+    ctx.restore();
+  }
+  function topBeam(ctx, w, h, col, a, spread) {   // 위 가운데에서 내려오는 조명 기둥
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createLinearGradient(0, 0, 0, h * 0.95); g.addColorStop(0, col + a + ')'); g.addColorStop(0.55, col + (a * 0.35) + ')'); g.addColorStop(1, col + '0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(w / 2 - 70, -10); ctx.lineTo(w / 2 + 70, -10); ctx.lineTo(w / 2 + w * (spread || 0.2), h); ctx.lineTo(w / 2 - w * (spread || 0.2), h); ctx.closePath(); ctx.fill();
+    glow(ctx, w / 2, 0, 360, col, a * 0.9);
+    ctx.restore();
+  }
+  function apexLogos(ctx, w, h) {
+    if (ART.apex) { var lw = 150, lh = ART.apex.height * lw / ART.apex.width; ctx.drawImage(ART.apex, w / 2 - lw / 2, 6, lw, lh); }
+    if (ART.aaa) { var aw = 150, ah = ART.aaa.height * aw / ART.aaa.width; ctx.drawImage(ART.aaa, 135, h - 50 - ah, aw, ah); }
+  }
+  function apexScene(T, scene, kind, seed) {
+    var c = cv(PW, PH), ctx = c.getContext('2d'), w = PW, h = PH, busy = kind === 'roster' || kind === 'table' || kind === 'plain';
+    var base = scene === 'navySpot' || scene === 'navySoft' ? 'navySoft' : scene === 'person' ? 'navy' : scene;
+    if (ART[base]) coverImg(ctx, ART[base], w, h);
+    else { var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, T.base[0]); g.addColorStop(0.55, T.base[1]); g.addColorStop(1, T.base[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+    if (scene === 'gold') {
+      ctx.save(); ctx.fillStyle = 'rgba(255,248,230,0.06)'; ctx.fillRect(75, 75, w - 150, h - 150);
+      ctx.strokeStyle = 'rgba(255,250,235,0.22)'; ctx.lineWidth = 3; ctx.strokeRect(75, 75, w - 150, h - 150); ctx.restore();
+      vignette(ctx, w, h, 0.32);
+    } else if (scene === 'curtain') {
+      topBeam(ctx, w, h, 'rgba(255,250,240,', busy ? 0.16 : 0.26, 0.17);
+      confetti(ctx, w, h, busy ? 120 : 260, seed || 7, busy ? 0.6 : 1);
+      vignette(ctx, w, h, 0.45);
+    } else if (scene === 'navySpot') {
+      topBeam(ctx, w, h, 'rgba(235,240,255,', busy ? 0.14 : 0.3, 0.12);
+      vignette(ctx, w, h, 0.5);
+    } else if (scene === 'navySoft') {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(w / 2, h * 1.02); ctx.scale(1, 0.5);
+      var bg = ctx.createRadialGradient(0, 0, 0, 0, 0, 420); bg.addColorStop(0, 'rgba(255,220,160,0.28)'); bg.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 420, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      vignette(ctx, w, h, 0.5);
+    } else if (scene === 'person') {
+      ctx.fillStyle = 'rgba(3,5,12,0.32)'; ctx.fillRect(0, 0, w, h);
+      if (ART.spot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(ART.spot, w / 2 - 520, -40, 1040, 1040); ctx.restore(); }
+      else topBeam(ctx, w, h, 'rgba(255,236,200,', 0.3, 0.18);
+      vignette(ctx, w, h, 0.55);
+    } else if (scene === 'black') {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, w, h);
+      if (!busy) topBeam(ctx, w, h, 'rgba(255,236,200,', 0.18, 0.15);
+      vignette(ctx, w, h, 0.55);
+    } else if (scene === 'sparkle') {
+      vignette(ctx, w, h, 0.35);
+    }
+    if (busy && scene !== 'black') { ctx.fillStyle = scene === 'gold' ? 'rgba(20,12,2,0.10)' : 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, w, h); }
+    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · APEX 는 제목 위에 따로 뜬다
+    return c;
+  }
+  /* 사진 — 배경을 지운 PNG 면 무대에 선 모습, 아니면 가장자리를 녹인 사진 */
+  function hasAlpha(im) {
+    var c = cv(40, 40), x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+    var d = x.getImageData(0, 0, 40, 40).data, n = 0; for (var i = 3; i < d.length; i += 4) if (d[i] < 20) n++;
+    return n > 40 * 40 * 0.08;
+  }
+  function cutout(im) {   // 비어 있는 둘레를 잘라 낸 사람
+    var c = cv(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    return trim(c, 2);
+  }
+  function feather(im) {   // 4:5 로 잘라 가장자리를 무대에 녹인다
+    var r = 4 / 5, sw = im.width, sh = im.height, cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }
+    var c = cv(800, 1000), x = c.getContext('2d'); x.drawImage(im, (sw - cw) / 2, 0, cw, ch, 0, 0, 800, 1000);
+    x.globalCompositeOperation = 'destination-in';
+    var g = x.createRadialGradient(400, 430, 190, 400, 450, 430); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.6, 'rgba(0,0,0,0.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 800, 1000);
+    var b = x.createLinearGradient(0, 0, 0, 1000); b.addColorStop(0.68, 'rgba(0,0,0,1)'); b.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = b; x.fillRect(0, 0, 800, 1000);   // 판 전체에 — 일부만 칠하면 나머지가 지워진다
+    return c;
+  }
   function plate(ctx, x, y, w, h, T, big) {     // 이름판
     var r = Math.min(26, h * 0.22);
     ctx.save();
@@ -355,7 +462,8 @@
     ctx.save(); rr(ctx, x, y, w, h, r); ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = metalGrad(ctx, x, y, x + w, y + h, edgeStops(T, T.plate.edge)); ctx.stroke();
     rr(ctx, x + 9, y + 9, w - 18, h - 18, Math.max(4, r - 8)); ctx.lineWidth = 1; ctx.strokeStyle = T.plate.inner; ctx.stroke();
     // 위 가운데 작은 장식
-    if (T.key === 'emerald') crown(ctx, x + w / 2, y - 2, 14, T);
+    if (T.apex) { /* APEX — 장식 없이 은빛 실선만 */ }
+    else if (T.key === 'emerald') crown(ctx, x + w / 2, y - 2, 14, T);
     else { ctx.fillStyle = metalGrad(ctx, x, y - 12, x, y + 12, T.metal); ctx.save(); ctx.translate(x + w / 2, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-8, -8, 16, 16); ctx.restore(); }
     if (T.key === 'sapphire') { var hl = ctx.createLinearGradient(x, y, x, y + h * 0.5); hl.addColorStop(0, 'rgba(255,255,255,0.14)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); rr(ctx, x + 3, y + 3, w - 6, h * 0.5, r); ctx.fillStyle = hl; ctx.fill(); }
     ctx.restore();
@@ -426,7 +534,12 @@
     }
     // 4) 떠오르는 금가루
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    cache.parts.forEach(function (p) {
+    if (T.apex) cache.parts.forEach(function (p) {   // APEX — 금빛 종이가루가 내려온다
+      var life = (t * p.v + p.o) % 1, y = -30 + life * (h + 60), x = p.x + Math.sin(t * p.f + p.o * 9) * 24, a = p.a * seg(t, 0.8, 2.2);
+      if (a <= 0.01) return; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(p.rot + t * p.sp); ctx.scale(1, Math.abs(Math.sin(t * p.f * 2 + p.o * 7)) * 0.8 + 0.2);
+      ctx.fillStyle = p.r > 2 ? '#f3cf74' : '#c9963a'; ctx.fillRect(-p.r * 2, -p.r, p.r * 4, p.r * 2); ctx.restore();
+    });
+    else cache.parts.forEach(function (p) {
       var life = (t * p.v + p.o) % 1, y = h - life * (h + 80), x = p.x + Math.sin(t * p.f + p.o * 9) * 18, a = Math.sin(life * Math.PI) * p.a * seg(t, 0.8, 2.2);
       if (a <= 0.01) return; glow(ctx, x, y, p.r * 5, T.glow, a * 0.4); ctx.fillStyle = T.glow + a + ')'; ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
     });
@@ -478,15 +591,16 @@
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
   function introCache(T, o) {
-    var bgFull = background(T.dark ? T : THEMES.noir, 'video', 21)   /* 밝은 테마도 영상은 어두운 극장 */, bg = cv(VW, VH); bg.getContext('2d').drawImage(bgFull, 0, 0, VW, VH);
+    var bgFull = background(T.dark ? T : THEMES.noir, 'video', 21, T.apex ? 'navySoft' : undefined)   /* 밝은 테마도 영상은 어두운 극장 */, bg = cv(VW, VH); bg.getContext('2d').drawImage(bgFull, 0, 0, VW, VH);
     var r = rnd(99), parts = [];
-    for (var i = 0; i < 90; i++) parts.push({ x: r() * VW, v: 0.05 + r() * 0.1, o: r(), f: 0.5 + r(), a: 0.25 + r() * 0.6, r: 0.8 + r() * 2.2 });
+    for (var i = 0; i < (T.apex ? 140 : 90); i++) parts.push({ x: r() * VW, v: 0.05 + r() * 0.1, o: r(), f: 0.5 + r(), a: 0.25 + r() * 0.6, r: 0.8 + r() * 2.2, rot: r() * 6.3, sp: (r() - 0.5) * 4 });
     var isLatin = /^[\x00-\x7F]+$/.test(o.category || 'MVP');
     var title = metalText(o.category || 'MVP', { theme: T, size: isLatin ? 190 : 150, track: isLatin ? 0.06 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' });
     var ev = plainText([o.year, o.eventEn || 'AWARDS'].filter(Boolean).join(' '), { size: 52, track: 0.32, color: T.dark ? '#f3e6c2' : '#f3e6c2', font: '"Cinzel", serif', weight: 700 });
     var sub = plainText(mvpSub(o.category), { size: 40, track: 0.12, color: '#f3e6c2', font: '"Noto Serif KR", serif', weight: 500 });
     var goes = metalText('AND THE MVP GOES TO', { theme: T, size: 96, track: 0.1, font: '"Cinzel", serif', sheen: false });
     var crownC = cv(110, 90); crown(crownC.getContext('2d'), 55, 52, 34, T);
+    if (T.apex && ART.apex) { crownC = cv(120, 120); crownC.getContext('2d').drawImage(ART.apex, 0, 0, 120, 120); }   // 왕관 대신 APEX
     return { bg: bg, parts: parts, title: title, ev: ev, sub: sub, goes: goes, crown: crownC, tmp: cv(10, 10) };
   }
   function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림
@@ -639,7 +753,44 @@
     slide.addText(text, opt);
   }
 
+  /* ── APEX — 사람 한 분이 무대에 서는 장 (3W · 맨 위 등급 · MVP) ── */
+  function apexPerson(pres, T, D, o) {
+    var sl = pres.addSlide(), c = background(T, o.kind, o.seed, 'person'), im = o.photo, cut = !!(im && hasAlpha(im));
+    bgImg(sl, c);
+    placeCanvas(sl, o.title, PW / 2, im ? 255 : 430, 1720, im ? 165 : 240, o.alt);   // 사진이 있으면 머리 위로 — 주수·부문 글이 얼굴에 안 가린다
+    if (im) {
+      var pc = cut ? cutout(im) : feather(im), hh = cut ? 720 : 640, ww = pc.width * hh / pc.height;
+      if (ww > 960) { ww = 960; hh = pc.height * ww / pc.width; }
+      var top = cut ? PH - hh : 355;
+      img(sl, png(pc), (PW / 2 - ww / 2) * PX, top * PX, ww * PX, hh * PX, nameLine(o.p));
+      var band = cv(PW, 300), bx = band.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 300);   // 이름 밑 어둠 — 사진 위에서도 읽히게
+      bg.addColorStop(0, 'rgba(2,4,10,0)'); bg.addColorStop(0.55, 'rgba(2,4,10,0.6)'); bg.addColorStop(1, 'rgba(2,4,10,0.82)'); bx.fillStyle = bg; bx.fillRect(0, 0, PW, 300);
+      img(sl, png(band), 0, (PH - 300) * PX, SW, 300 * PX, '');
+      txt(sl, nameLine(o.p), { x: 1.5, y: 6.05, w: SW - 3, h: 0.7, size: 36, color: GRAD_NAME, glow: 10 });
+      if (o.line2) txt(sl, o.line2, { x: 1.5, y: 6.72, w: SW - 3, h: 0.4, size: 16, bold: false, color: T.sub });
+    } else {
+      txt(sl, nameLine(o.p), { x: 1.0, y: 4.55, w: SW - 2, h: 1.0, size: 54, color: GRAD_NAME, glow: 10 });
+      if (o.line2) txt(sl, o.line2, { x: 1.5, y: 5.6, w: SW - 3, h: 0.5, size: 20, bold: false, color: T.sub });
+    }
+    if (o.line3) txt(sl, o.line3, { x: 1.5, y: im ? 7.08 : 6.15, w: SW - 3, h: 0.32, size: 13, bold: false, color: T.sub });
+    sl.addNotes(o.notes);
+    return sl;
+  }
+  function apexTitle(T, text, scene, size) {   // 띄어 쓴 은빛(·금빛) 큰 글 — R O Y A L
+    var latin = /^[\x00-\x7F ]+$/.test(text);
+    return metalText(text, { theme: T, stops: sceneMetal(T, scene), size: size || (latin ? 170 : 140), track: latin ? 0.34 : 0.08, font: latin ? '"Cinzel", serif' : '"Noto Serif KR", serif', depth: '#2a2218', edge: 'rgba(70,45,25,0.55)', sheen: false });
+  }
+
   function addCover(pres, T, D) {
+    if (T.apex) {
+      var sa = pres.addSlide(); bgImg(sa, background(T, 'cover', 1, 'sparkle'));
+      placeCanvas(sa, plainText(kick(D, D.monthEn), { size: 44, track: 0.5, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }), PW / 2, 330, 1100, 56, 'event');
+      placeCanvas(sa, metalText('AWARDS', { theme: T, stops: APEX_GOLD, size: 230, track: 0.3, sheen: false, depth: '#2a1c08', edge: 'rgba(70,45,15,0.5)' }), PW / 2, 500, 1600, 280, 'AWARDS');
+      txt(sa, (D.org || '') + ' ' + (D.month ? D.month + '월 ' : '') + '어워즈', { x: 1.5, y: 5.15, w: SW - 3, h: 0.7, size: 30, color: GRAD_NAME, cs: 4 });
+      txt(sa, D.company || '', { x: 1.5, y: 6.1, w: SW - 3, h: 0.4, size: 14, bold: false, color: T.sub, cs: 3 });
+      sa.addNotes('표지 — ' + (D.org || '') + ' ' + (D.month || '') + '월 어워즈');
+      return sa;
+    }
     var sl = pres.addSlide(), c = background(T, 'cover', 1), ctx = c.getContext('2d');
     if (T.key === 'emerald') crown(ctx, PW / 2, 220, 46, T);
     divider(ctx, PW / 2, 880, 330, T);
@@ -666,7 +817,14 @@
     });
     sl.addNotes('목차');
   }
-  function addDivider(pres, T, D, big, small, kicker) {
+  function addDivider(pres, T, D, big, small, kicker, scene) {
+    if (T.apex) {
+      var sa = pres.addSlide(), word = tierWord(big); bgImg(sa, background(T, 'divider', 3 + big.length, scene));
+      placeCanvas(sa, apexTitle(T, word, scene), PW / 2, 540, 1760, 260, big);
+      if (small) txt(sa, small, { x: 1.5, y: 5.35, w: SW - 3, h: 0.6, size: 22, bold: false, cs: 3, color: scene === 'gold' ? '3A2A12' : 'E6E9EF' });
+      sa.addNotes(big + (small ? ' — ' + small : ''));
+      return sa;
+    }
     var sl = pres.addSlide(), c = background(T, 'divider', 3 + big.length), ctx = c.getContext('2d');
     if (T.key === 'emerald') crown(ctx, PW / 2, 300, 40, T);
     divider(ctx, PW / 2, 760, 260, T);
@@ -686,17 +844,23 @@
     sl.addText(items, { x: 2.0, y: 2.65, w: SW - 4, h: 4.2, fontFace: KFONT, fontSize: 20, color: T.ink, valign: 'top', isTextBox: true, fit: 'shrink', margin: 0 });
     sl.addNotes('공지사항');
   }
+  function w3Title(T, p, gold) {
+    var o = { theme: T, stops: gold ? APEX_GOLD : undefined, sheen: !T.apex };
+    var head = metalText('3W', Object.assign({ size: 260, track: 0.02 }, o)), wk = metalText(String(p.weeks || '') + '주', Object.assign({ size: 200, font: '"Noto Serif KR", serif' }, o));
+    var row = cv(head.width + wk.width + 60, Math.max(head.height, wk.height)), rc = row.getContext('2d');
+    rc.drawImage(head, 0, row.height - head.height); rc.drawImage(wk, head.width + 60, row.height - wk.height - head.height * 0.04);
+    return row;
+  }
   function add3W(pres, T, D, p, photoImg) {
+    if (T.apex) return apexPerson(pres, T, D, { kind: 'spot', seed: 30 + (p.weeks || 0), photo: photoImg, p: p, title: w3Title(T, p, true), alt: '3W ' + (p.weeks || '') + '주',
+      line2: orgLine(p), line3: s(p.prize) ? '시상품 · ' + s(p.prize) : '', notes: '3W ' + (p.weeks || '') + '주 — ' + orgLine(p) + ' ' + nameLine(p) });
     var sl = pres.addSlide(), c = background(T, 'spot', 30 + (p.weeks || 0)), ctx = c.getContext('2d');
     var hasPhoto = !!photoImg, cx = hasPhoto ? 1240 : PW / 2;
     if (hasPhoto) { glow(ctx, 560, 560, 420, T.glow, 0.25); portrait(ctx, photoImg, 560, 560, 300, T); }
     divider(ctx, cx, 700, 300, T);
     bgImg(sl, c);
     placeCanvas(sl, plainText('3W AWARD', { size: 36, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), cx, 210, 800, 50, '3W AWARD');
-    var head = metalText('3W', { theme: T, size: 260, track: 0.02 }), wk = metalText(String(p.weeks || '') + '주', { theme: T, size: 200, font: '"Noto Serif KR", serif' });
-    var row = cv(head.width + wk.width + 60, Math.max(head.height, wk.height)), rc = row.getContext('2d');
-    rc.drawImage(head, 0, row.height - head.height); rc.drawImage(wk, head.width + 60, row.height - wk.height - head.height * 0.04);
-    placeCanvas(sl, row, cx, 440, hasPhoto ? 1050 : 1300, 300, '3W ' + (p.weeks || '') + '주');
+    placeCanvas(sl, w3Title(T, p), cx, 440, hasPhoto ? 1050 : 1300, 300, '3W ' + (p.weeks || '') + '주');
     var xIn = (cx * PX) - 4.5;
     txt(sl, nameLine(p), { x: xIn, y: 5.0, w: 9, h: 0.9, size: 44, color: GRAD_NAME, glow: T.dark ? 8 : 0 });
     if (orgLine(p)) txt(sl, orgLine(p), { x: xIn, y: 5.95, w: 9, h: 0.5, size: 20, bold: false, color: T.sub });
@@ -704,10 +868,10 @@
     sl.addNotes('3W ' + (p.weeks || '') + '주 — ' + orgLine(p) + ' ' + nameLine(p));
     return sl;
   }
-  function addRoster(pres, T, D, tier, people, photos, pageNo, pages) {
-    var sl = pres.addSlide(), c = background(T, 'roster', 50 + pageNo), ctx = c.getContext('2d');
+  function addRoster(pres, T, D, tier, people, photos, pageNo, pages, scene) {
+    var sl = pres.addSlide(), c = background(T, 'roster', 50 + pageNo, scene), ctx = c.getContext('2d');
     var g = gridFor(people.length), cols = g[0], rows = g[1];
-    var top = 330, bottom = 990, left = 150, right = PW - 150, gapX = 40, gapY = rows >= 3 ? 34 : 46;
+    var top = 330, bottom = T.apex ? 925 : 990, left = 150,   /* APEX — 왼쪽 아래 AAA 로고 자리를 비운다 */ right = PW - 150, gapX = 40, gapY = rows >= 3 ? 34 : 46;
     var pw = (right - left - gapX * (cols - 1)) / cols, ph = Math.min(220, (bottom - top - gapY * (rows - 1)) / rows);
     var gridH = rows * ph + (rows - 1) * gapY, oy = top + (bottom - top - gridH) / 2;
     var cells = [];
@@ -719,9 +883,10 @@
       cells.push({ x: x, y: y, w: pw, h: ph, photo: !!ph0 });
     });
     bgImg(sl, c);
-    placeCanvas(sl, plainText(evName(D), { size: 30, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 140, 900, 40, evName(D));
     var isLatin = /^[\x00-\x7F ]+$/.test(tier);
-    placeCanvas(sl, metalText(tier, { theme: T, size: isLatin ? 110 : 96, track: isLatin ? 0.08 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 235, 1200, 130, tier);
+    if (T.apex) placeCanvas(sl, apexTitle(T, tierWord(tier), scene, isLatin ? 96 : 84), PW / 2, 228, 1400, 120, tier);
+    else placeCanvas(sl, plainText(evName(D), { size: 30, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 140, 900, 40, evName(D));
+    if (!T.apex) placeCanvas(sl, metalText(tier, { theme: T, size: isLatin ? 110 : 96, track: isLatin ? 0.08 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 235, 1200, 130, tier);
     if (pages > 1) txt(sl, pageNo + ' / ' + pages, { x: SW - 1.6, y: SH - 0.62, w: 1.0, h: 0.3, size: 11, bold: false, color: T.sub, align: 'right' });
     var nameSize = rows === 1 ? 34 : rows === 2 ? 28 : rows === 3 ? 24 : 20;
     people.forEach(function (p, i) {
@@ -735,6 +900,7 @@
     sl.addNotes(tier + (pages > 1 ? ' (' + pageNo + '/' + pages + ')' : '') + ' — ' + people.map(nameLine).join(', '));
   }
   function addSpot(pres, T, D, tier, p, photoImg, k) {   // 최상위 등급은 한 사람씩 무대에
+    if (T.apex) return apexPerson(pres, T, D, { kind: 'spot', seed: 70 + k, photo: photoImg, p: p, title: apexTitle(T, tierWord(tier), 'person', 150), alt: tier, line2: orgLine(p), notes: tier + ' — ' + orgLine(p) + ' ' + nameLine(p) });
     var sl = pres.addSlide(), c = background(T, 'spot', 70 + k), ctx = c.getContext('2d');
     if (photoImg) { glow(ctx, PW / 2, 430, 360, T.glow, 0.3); portrait(ctx, photoImg, PW / 2, 430, 210, T); }
     else { laurel(ctx, PW / 2, 470, 250, T, 1); medal(ctx, PW / 2, 460, 130, T); }
@@ -773,6 +939,11 @@
     sl._awdVideo = true; return sl;
   }
   function addMvp(pres, T, D, m, photoImg, k) {
+    if (T.apex) {
+      var ca = s(m.category) || 'MVP', sa = apexPerson(pres, T, D, { kind: 'mvp', seed: 90 + k, photo: photoImg, p: m, title: apexTitle(T, ca, 'person', 150), alt: ca, line2: orgLine(m), line3: s(m.note),
+        notes: ca + ' — ' + orgLine(m) + ' ' + nameLine(m) + (s(m.note) ? ' · ' + s(m.note) : '') });
+      sa._awdReveal = true; return sa;
+    }
     var sl = pres.addSlide(), c = background(T, 'mvp', 90 + k), ctx = c.getContext('2d');
     beams(ctx, PW, PH, T, 3, 0.18, -10, 0.12);
     laurel(ctx, PW / 2, 530, 235, T, 1);
@@ -787,8 +958,8 @@
     sl._awdReveal = true; return sl;
   }
   function addClosing(pres, T, D) {
-    var sl = pres.addSlide(), c = background(T, 'cover', 99), ctx = c.getContext('2d'); divider(ctx, PW / 2, 700, 300, T); bgImg(sl, c);
-    placeCanvas(sl, metalText('CONGRATULATIONS', { theme: T, size: 150, track: 0.06 }), PW / 2, 470, 1600, 200, 'CONGRATULATIONS');
+    var sl = pres.addSlide(), c = background(T, 'cover', 99, 'sparkle'), ctx = c.getContext('2d'); if (!T.apex) divider(ctx, PW / 2, 700, 300, T); bgImg(sl, c);
+    placeCanvas(sl, metalText('CONGRATULATIONS', { theme: T, stops: T.coverMetal, size: 150, track: T.apex ? 0.14 : 0.06, sheen: !T.apex }), PW / 2, 470, 1700, 200, 'CONGRATULATIONS');
     txt(sl, '수상하신 모든 분께 축하를 드립니다', { x: 1.5, y: 5.1, w: SW - 3, h: 0.6, size: 24, color: GRAD_NAME });
     txt(sl, (D.org || '') + ' ' + (D.year || '') + ' ' + (D.month ? D.month + '월' : ''), { x: 1.5, y: 5.8, w: SW - 3, h: 0.4, size: 14, bold: false, color: T.sub, cs: 3 });
     sl.addNotes('마무리');
@@ -852,9 +1023,10 @@
     opts = opts || {}; var T = THEMES[opts.theme] || THEMES.noir, step = opts.onStep || function () {}, warns = [];
     function warn(m) { if (warns.indexOf(m) < 0) warns.push(m); }
     D = Object.assign({}, D); D.monthEn = D.monthEn || MONTH_EN[+D.month || 0] || '';
+    var artReady = T.apex ? loadArt().then(function (miss) { if (miss.length) warn('APEX 바탕 그림 ' + miss.length + '개를 못 불러와 그 자리는 어두운 바탕으로 대신했습니다 (' + miss.join(', ') + ') — 인터넷이 이어진 상태에서 화면을 다시 열어 주세요'); }) : Promise.resolve();
     var fontsReady = (document.fonts && document.fonts.load) ? Promise.all(['900 40px "Cinzel"', '700 40px "Cinzel"', '900 40px "Noto Serif KR"', '500 40px "Noto Serif KR"'].map(function (f) { return document.fonts.load(f, 'AWARDS 가나다 주'); })).catch(function () {}) : Promise.resolve();
     var all = [].concat(D.w3 || [], D.clubs || [], D.mvps || []);
-    return fontsReady.then(function () { return Promise.all(all.map(function (p) { return loadImg(p.photo); })); }).then(function (imgs) {
+    return Promise.all([artReady, fontsReady]).then(function () { return Promise.all(all.map(function (p) { return loadImg(p.photo); })); }).then(function (imgs) {
       var photoOf = new Map(); all.forEach(function (p, i) { photoOf.set(p, imgs[i]); });
       var videos = [];
       var mvps = (D.mvps || []).filter(function (m) { return s(m.name); });
@@ -887,25 +1059,26 @@
         if (chapters.length > 1) { addIndex(pres, T, D, chapters); mark(); }
         if (notices.length) { addNotice(pres, T, D, notices); mark(); }
         if (w3.length) {
-          addDivider(pres, T, D, '3W', '3W 시상', kick(D, D.monthEn, D.brand)); mark();
+          addDivider(pres, T, D, '3W', '3W 시상', kick(D, D.monthEn, D.brand), 'black'); mark();
           w3.slice().sort(function (a, b) { return (+a.weeks || 0) - (+b.weeks || 0); }).forEach(function (p) { add3W(pres, T, D, p, photoOf.get(p)); mark(); });
         }
         if (clubs.length) {
-          addDivider(pres, T, D, 'AWARDS', null, kick(D, D.monthEn, D.brand)); mark();
+          addDivider(pres, T, D, 'AWARDS', null, kick(D, D.monthEn, D.brand), 'sparkle'); mark();
           var order = (D.tiers && D.tiers.length ? D.tiers.slice() : []);
           clubs.forEach(function (p) { if (order.indexOf(s(p.tier)) < 0) order.push(s(p.tier)); });
           order.forEach(function (tier, ti) {
             var ppl = clubs.filter(function (p) { return s(p.tier) === tier; }); if (!ppl.length) return;
             var top = ti === order.length - 1 && ppl.length <= 6;
-            addDivider(pres, T, D, tier, ppl.length + '분', evName(D)); mark();
+            var sc = tierScene(ti, order.length);
+            addDivider(pres, T, D, tier, ppl.length + '분', evName(D), sc); mark();
             var pages = chunk(ppl, 12);
-            pages.forEach(function (pg, k) { addRoster(pres, T, D, tier, pg, pg.map(function (p) { return photoOf.get(p); }), k + 1, pages.length); mark(); });
+            pages.forEach(function (pg, k) { addRoster(pres, T, D, tier, pg, pg.map(function (p) { return photoOf.get(p); }), k + 1, pages.length, sc); mark(); });
             if (top) ppl.forEach(function (p, k) { addSpot(pres, T, D, tier, p, photoOf.get(p), k); mark({ reveal: true }); });
           });
         }
-        if (reviews.length) { addDivider(pres, T, D, '사업단 리뷰', null, 'BUSINESS REVIEW'); mark(); reviews.forEach(function (r) { addReview(pres, T, D, r); mark(); }); }
+        if (reviews.length) { addDivider(pres, T, D, '사업단 리뷰', null, 'BUSINESS REVIEW', 'black'); mark(); reviews.forEach(function (r) { addReview(pres, T, D, r); mark(); }); }
         if (mvps.length) {
-          addDivider(pres, T, D, 'THE MVP', '올해를 빛낸 주인공', kick(D, evName(D))); mark();
+          addDivider(pres, T, D, 'THE MVP', '올해를 빛낸 주인공', kick(D, evName(D)), 'navySoft'); mark();
           mvps.forEach(function (m, i) {
             if (videos[i]) { addVideo(pres, T, D, videos[i]); mark({ video: true }); }
             addMvp(pres, T, D, m, photoOf.get(m), i); mark({ reveal: true });
@@ -919,5 +1092,5 @@
     });
   }
 
-  G.AWD = { makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR };
+  G.AWD = { loadArt: loadArt, tierScene: tierScene, ART: ART, makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR };
 })(window);
