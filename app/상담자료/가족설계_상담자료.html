@@ -493,6 +493,7 @@ td.no{color:#c9c3dc}
 .rc>div:nth-child(2) .n i{background:#9b94b3}.rc>div:nth-child(3) .n i{background:#4a2bb0}.rc>div:nth-child(4) .n i{background:#e0a100}
 #back{background:#efeafc;color:#4a2bb0;font-weight:800}
 </style>
+<script src="fam-rail.js"></script>
 </head>
 <body>
 <div class="prog"><i id="prog"></i></div>
@@ -1068,6 +1069,13 @@ const NOTE={
  '맺음':[1,'보험은 판매가 아니라 책임입니다.','','마지막 줄은 잠깐 멈춘 뒤 읽습니다.']
 };
 
+/* 판 X991 — 상담 순서(fam-rail.js) — 「여쭐 말」 은 거기 한 곳에서 (5번) */
+const RAIL=Array.isArray(window.FAM_RAIL)?window.FAM_RAIL:[];
+RAIL.forEach(r=>{if(r.t&&r.ask&&NOTE[r.t])NOTE[r.t][2]=r.ask});
+const FROM=(location.search.match(/[?&]from=(\w+)/)||[])[1]||'';
+/* 앱 화면 칸(🧩 보험추천 · 👨‍👩‍👧 가족 한 장)과 맞닿은 장 — 거기서 넘기면 앱으로 돌려준다 (보험추천에서 열었을 때만) */
+const railNb=(t,d)=>{const i=RAIL.findIndex(r=>r.t===t);return i<0?null:RAIL[i+d]||null};
+const toApp=d=>{if(FROM!=='reco')return false;const nb=railNb(slides[cur].dataset.t,d);if(!nb||!nb.app)return false;try{if(parent!==window&&parent.famDeckExit){parent.famDeckExit(d);return true}}catch(e){}return false};
 /* deck */
 const deck=$('deck'),slides=[...deck.children];
 slides.forEach((s,i)=>{const pg=s.querySelector('.pg');if(pg)pg.textContent=String(i+1).padStart(2,'0')+' / '+slides.length});
@@ -1092,10 +1100,10 @@ function ui(){
  $('next').textContent=left>0?'다음 ▶':(cur<slides.length-1?'다음 장 ▶':'끝');
  renderNotes();
 }
-function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui()}
+function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
 function goTo(i,instant){cur=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:cur*deck.clientWidth,behavior:instant?'auto':'smooth'});enter();}
-function next(){const s=slides[cur],n=step.get(s)??0;if(n<builds(s).length){step.set(s,n+1);apply(s);ui()}else if(cur<slides.length-1)goTo(cur+1)}
-function prev(){if(cur>0){const t=slides[cur-1];if(!step.has(t))full(t);goTo(cur-1)}}
+function next(){const s=slides[cur],n=step.get(s)??0;if(n<builds(s).length){step.set(s,n+1);apply(s);ui()}else if(toApp(1))return;else if(cur<slides.length-1)goTo(cur+1)}
+function prev(){if(toApp(-1))return;if(cur>0){const t=slides[cur-1];if(!step.has(t))full(t);goTo(cur-1)}}
 function setLect(on){lect=on;document.body.classList.toggle('lect',on);$('lect').setAttribute('aria-pressed',on);clearInterval(tick);
  if(on){if(!t0)t0=Date.now();renderNotes();tick=setInterval(()=>{const c=$('clk');if(c)c.textContent=mmss(Date.now()-t0)},1000)}}
 function setOpen(on){$('setp').hidden=!on;$('set').setAttribute('aria-pressed',on);if(on)$('nm').focus()}
@@ -1134,12 +1142,13 @@ $('life').addEventListener('input',e=>{S.life=+e.target.value;render()});
 $('loan').addEventListener('input',e=>{S.loan=+e.target.value;render()});
 document.addEventListener('click',e=>{const p=e.target.closest('button[data-pre]');if(!p)return;const o=PRE[p.dataset.pre];if(!o)return;S={...S,...o,bauto:true};render();toast(KH.find(x=>x.k===p.dataset.pre).nm+' 예시로 바꿨습니다 — 소득 · 생활비는 고객님 숫자로')});
 /* 보장분석 상담자료에서 열었으면 돌아가는 단추 */
-if(/[?&]from=main/.test(location.search)){const bk=$('back');bk.hidden=false;bk.addEventListener('click',()=>{try{if(parent!==window&&parent.famDeckClose){parent.famDeckClose();return}}catch(e){}location.href='메인 상담자료.html'})}
+/* 보장분석 상담자료 · 🧩 보험추천에서 덮어 열었으면 돌아가는 단추 */
+if(FROM==='main'||FROM==='reco'){const bk=$('back');bk.hidden=false;bk.textContent=FROM==='reco'?'← 보험추천':'← 보장분석';bk.title=FROM==='reco'?'보험추천으로':'보장분석 상담자료로';bk.addEventListener('click',()=>{try{if(parent!==window&&parent.famDeckClose){parent.famDeckClose();return}}catch(e){}location.href=FROM==='reco'?'../insight-reco.html':'메인 상담자료.html'})}
 $('reset').addEventListener('click',()=>{S={...DEF};oneK=null;oneInc=null;oneLife='mid';render()});
 
 render();fit();ro.observe(deck);
 window.APEX={goTo,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()}};
-let start=0;
+let start=0;{const m=location.search.match(/[?&]t=([^&]+)/);if(m){const t=decodeURIComponent(m[1]),i=slides.findIndex(x=>x.dataset.t===t);if(i>=0)start=i}}
 if(start>=slides.length)start=0;
 for(let i=0;i<start;i++)full(slides[i]);
 requestAnimationFrame(()=>goTo(start,true));

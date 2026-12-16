@@ -664,3 +664,4 @@ web	🎤 계산기 맨 위 「컨 설 팅」 칸 — 발표덱 다섯이 큰 단
 web	🎓 600클럽 맨 위 교육(참석 ✓ 10P) · 단계 줄 증권전달 (판 X979)	node scripts/check-c6edu.js
 web	🏷 조직 이름 — 따로 열리는 화면 일곱 곳까지 우리 조직에만 (판 X984)	node scripts/check-onmpage.js
 web	🏅 시상식 PPT — 엑셀 없이 바로 적기(판 X988 · 상마다 칸 · 저절로 남음) · 기본 APEX 무대(판 X983 · 맨 위 금빛 · 맨 아래 남색 · 그림 아홉 우리 서버) · 사람만 넣으면 한 벌 · 빈 칸은 안 넣고 까닭 · 장 넘김만 · MVP 소개 영상(그냥 MP4 · 저절로 재생) · 테마 다섯 · 서버 0 (판 X989 · 사장님 말씀 2026-12-15 「등급에 맞는 사람만 입력하면 자동으로 어워즈 자료가 완성되는 pptx」)	node scripts/check-awards.js
+web	🧭 상담 레일 — 보험추천에서 가족 설계 상담자료로 이어 넘기기 · A안(넓은 화면 오른쪽 목록) · B안(폰 아래 띠) · 순서는 fam-rail.js 한 곳 (판 X991)	node scripts/check-famrail.js
