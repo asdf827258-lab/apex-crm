@@ -10,6 +10,7 @@
      [5] 고객 화면에는 금액이 한 줄도 없다 — 「고객 제시 불가」 회사 자료 (설계사 화면에는 「고객에게 보여 주지 마세요」)
      [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
+     [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X965 · 열어 보는 것은 check-ctgroup ④)
    node scripts/check-reco.js                       */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -24,8 +25,14 @@ console.log('🧩 보장분석 → 상품 추천 (판 X962)');
 
 console.log('\n[1] 앱 안에서 열린다');
 is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보장분석 추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보장분석 추천」');
-is(/var RECO_URL='insight-reco\.html';/.test(APP) && /function openReco\(\)\{var f=\$\('insightFrame'\)/.test(APP), 'openReco 가 같은 틀(insightFrame)에서 연다 — 한장비교가 돌려보내는 주소가 그대로');
+is(/var RECO_URL='insight-reco\.html';/.test(APP) && /function openReco\(q\)\{var f=\$\('insightFrame'\)/.test(APP), 'openReco 가 같은 틀(insightFrame)에서 연다 — 한장비교가 돌려보내는 주소가 그대로');
 is(/<a class="bk" href="insight\/index\.html">← 상품전략기<\/a>/.test(H), '「← 상품전략기」 로 돌아간다');
+/* 🧩 판 X965 — 「🛡 보장분석」 분류판에도 한 줄 (사장님 말씀 2026-12-16 「보장분석 분류판에 넣어줘」) · 메뉴 줄은 안 늘린다 */
+{ const an = (APP.match(/\n an_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0], tab = (APP.match(/\{id:'reco',[^}]*\}/) || [''])[0];
+  is(/\{id:'reco',d:'/.test(an), '「🛡 보장분석」 분류판(HUB_MAP.an_hub)에 「🧩 상품 추천 · 가족 한 장」 줄');
+  is(/hide:true/.test(tab) && /ak:'상품전략기 /.test(tab), '메뉴 줄은 늘리지 않는다(hide) · 문은 상품전략기와 같은 열쇠');
+  is(/if\(tab==='reco'\)\{[^]*?openReco\('\?from=an'\);[^]*?osFullMode\('insight-mode'\)/.test(APP), "go('reco') 가 같은 틀(insightFrame)에서 연다 — 한장비교 금액이 그대로 들어온다");
+  is(/from=an[\s\S]{0,200}← 보장분석[\s\S]{0,300}parent\.go\('an_hub'\)/.test(H), '보장분석에서 왔으면 「← 보장분석」 으로 돌아간다'); }
 is(/<meta name="robots" content="noindex,nofollow">/.test(H) && /<link rel="stylesheet" href="ui\.css">/.test(H), 'noindex · ui.css');
 
 console.log('\n[6] 상품 표를 베껴 두지 않는다');
@@ -114,7 +121,7 @@ srv.listen(0, async () => {
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (폰 390)');
 
-    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X963)');
+    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964)');
     await p.setViewportSize({ width: 1280, height: 900 });
     const ls0 = await p.evaluate(() => Object.keys(localStorage).sort().join(','));
     await p.click('#vwF'); await p.waitForSelector('#fv .fm.big', { timeout: 5000 });
