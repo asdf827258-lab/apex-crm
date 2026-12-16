@@ -11289,7 +11289,7 @@ function ppMany(list){
   if(list.length===1||typeof ppbStart!=='function'){ppRead(list[0]);return;}
   ppbStart(list);}
 /* 넣기 단추는 위 머리 띠(.bar · 폰에선 여러 줄) 바로 밑에 붙는다 (판 X437) */
-/* 판 X965 — 만들기 화면 맨 위 🧭 따라하기 띠(붙박이)가 있으면 그 밑으로(--bfwh · ba-walk.js) — 띠에 깔리면 안 눌립니다 */
+/* 판 X966 — 만들기 화면 맨 위 🧭 따라하기 띠(붙박이)가 있으면 그 밑으로(--bfwh · ba-walk.js) — 띠에 깔리면 안 눌립니다 */
 function ppGoTop(){var g=document.querySelector('.ppgo'),b=document.querySelector('.bar');if(g&&b)g.style.top='calc('+b.offsetHeight+'px + var(--bfwh,0px))';}
 window.addEventListener('resize',ppGoTop);
 /* ── 판 X346 — 사진 · 스캔 PDF 도 읽는다 (사장님 말씀 「상품 이미지를 넣어서 체크하고」) ─────────────────

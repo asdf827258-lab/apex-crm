@@ -295,7 +295,7 @@
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
     var sumA = 0, nA = 0; S.after.forEach(function (p) { var c = g.payCalc(p, 'after'); if (c.prem !== null) { sumA += c.prem; nA++; } });
-    var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + (typeof g.bfwBand === 'function' ? g.bfwBand() : '') + whoLine();   /* 판 X965 — 🧭 따라하기 띠(ba-walk.js) */
+    var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + (typeof g.bfwBand === 'function' ? g.bfwBand() : '') + whoLine();   /* 판 X966 — 🧭 따라하기 띠(ba-walk.js) */
     /* 판 X832 — 사장님 말씀 (2026-12-12) 「좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 … 전후 입력하는 것도 좌우로」.
        🟣 전 · 후 한눈에 판(ba-sig.js — 판 X937 부터 입력 밑), 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
        계약 하나를 펴서 고칠 때(✏️)는 칸이 넓어야 하니 그때만 위아래로 섭니다. */
@@ -354,7 +354,7 @@
     return [
       ['🧠', '윤시현의 두뇌 · 이 고객 읽기', '고를 것 없이 — 이 고객 상황 · 보험 · 방향 · 화법을 풀어 줍니다', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
       /* 판 X830 — 「빠진 보장 → 보험료 비교」 는 결과 칸 ✂️ 상자의 큰 단추 하나로(따라가기) — 여기 두면 두 벌 */
-      /* 판 X965 — 💬 카톡 정리 · 📱 카톡 한 장 · 📄 A4 보고서 · 📚 최종 보고서 · 🖨 가로 인쇄 · 📊 엑셀을 「📤 고객에게 보내기」 한 창으로(ba-send.js).
+      /* 판 X966 — 💬 카톡 정리 · 📱 카톡 한 장 · 📄 A4 보고서 · 📚 최종 보고서 · 🖨 가로 인쇄 · 📊 엑셀을 「📤 고객에게 보내기」 한 창으로(ba-send.js).
          신입이 「무엇을 보내야 하나」 를 단추 여섯 앞에서 고르지 않게 — 그 창이 <b>언제 쓰는지</b>와 함께 고르게 합니다 */
       ['📤', '고객에게 보내기 — 카톡 · 종이 · 엑셀', '카톡 정리 · 카톡 그림 · A4 보고서 · 최종 보고서 · 가로 인쇄 · 엑셀을 한 창에서', 'bsdOpen()', '고객에게 보내기'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
@@ -372,7 +372,7 @@
       { k: 'doc', h: '📚 자료 · 요약', items: doc },
       { k: 'out', h: '🖨 그 밖에 뽑을 것', items: [
         /* 판 X827 — 엑셀은 하나: 미리보기 안에 「실명으로 다시 보기」 가 있습니다. 가로 인쇄 · 최종 보고서는 결과 칸에서 이리로 */
-        /* 판 X965 — 엑셀 · 가로 인쇄 · 최종 보고서는 「📤 고객에게 보내기」 창으로 옮겼습니다(앞 넷의 둘째 칸) — 여기 또 두면 두 벌 */
+        /* 판 X966 — 엑셀 · 가로 인쇄 · 최종 보고서는 「📤 고객에게 보내기」 창으로 옮겼습니다(앞 넷의 둘째 칸) — 여기 또 두면 두 벌 */
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
         ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
@@ -389,7 +389,7 @@
   }
 
   /* ── 🧭 지금 어디까지 했나 — <b>여기 한 곳</b>에서만 셉니다 (5번 · 「지금 됐나」 를 두 곳에서 따로 세지 않는다) ──
-     판 X965 — 사장님 말씀 (2026-12-16) 「신입 입장에서 사용해도 되게 편리한거지?」 → 「응 해보자」.
+     판 X966 — 사장님 말씀 (2026-12-16) 「신입 입장에서 사용해도 되게 편리한거지?」 → 「응 해보자」.
      오른쪽 「🧭 이렇게 쓰세요」 목록과 위 「따라하기」 띠(ba-walk.js)가 <b>둘 다 이것을</b> 읽습니다.
      ⚠ 예전에는 「유지 · 배서 · 해지를 눌렀나」 를 p.act 가 있나로 봤는데, act 는 처음부터 'keep' 이라
        계약만 넣으면 늘 ✓ 였습니다(신입이 아무것도 안 골라도 「다 했다」). 이제 해지 · 배서가 하나라도 있거나
@@ -613,11 +613,11 @@
     '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X795 — 끝낸 걸음은 한 줄 */
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
     '.bwk-gdn{margin:10px 2px 0;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.5}',
-    /* 판 X965 — 건너뛴 걸음 · 다 한 줄 */
+    /* 판 X966 — 건너뛴 걸음 · 다 한 줄 */
     '.bwk-gd i.sk{font-style:normal;font-size:11px;font-weight:700;color:var(--e-sub,#4E5968);background:#F2F4F6;border-radius:999px;padding:1px 6px;margin-left:4px}.bwk-gdk{font-weight:800;color:var(--e-ink,#191F28)}',
-    /* 판 X965 — 폰 · 태블릿은 오른쪽 줄이 위로 쌓여 지도와 띠가 둘 다 맨 위에 섭니다(같은 것 두 벌) → 띠(🧭 따라하기)만 */
+    /* 판 X966 — 폰 · 태블릿은 오른쪽 줄이 위로 쌓여 지도와 띠가 둘 다 맨 위에 섭니다(같은 것 두 벌) → 띠(🧭 따라하기)만 */
     '@media (max-width:1080px){.bwk-gd{display:none}}',
-    /* 판 X965 — 폰 · 태블릿은 띠가 <b>맨 위</b>(메뉴보다 먼저 — 무엇부터 할지가 먼저). 본문 칸을 풀어 띠만 앞으로 */
+    /* 판 X966 — 폰 · 태블릿은 띠가 <b>맨 위</b>(메뉴보다 먼저 — 무엇부터 할지가 먼저). 본문 칸을 풀어 띠만 앞으로 */
     '@media (max-width:1080px){.bwk-main{display:contents}.bwk-main>.bfw{order:-2}.bwk-main>.bfw-sen{order:-3}}',
     /* 판 X781 → X795 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
     '.bwk-rth{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gc,#4E5968);margin:12px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
