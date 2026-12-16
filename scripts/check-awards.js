@@ -5,11 +5,14 @@
    소개영상을 넣어서 … 테마는 5가지정도로 아예 다르게」
    2026-12-16 「디자인은 내가 다시 짤거니까 우선 그 다음것들 부터」 — 그래서 이 자는 <b>꼴(색·자리)</b>을
    재지 않습니다. 디자인을 갈아도 울지 않게, <b>무엇이 들어가고 무엇이 안 들어가나</b>만 봅니다 (8번).
+   2026-12-16 「너무 복잡하게 되어있는데 더 쉽게」 — 시트 하나(「수상자」 · 한 줄에 한 분) · 세 단계.
 
    app/awards.html · app/awards-deck.js 가 정말 그런지 봅니다 — 이름은 견본(홍길동 · ○예시)만 씁니다 (3번).
      [1] 엑셀 한 벌 — xl-mini.js 를 배너와 같이 쓴다 · 두 화면 어디에도 엑셀 읽기가 또 없다 (5번)
-     [2] 📄 양식이 진짜 .xlsx(시트 여섯)이고, 이 화면이 그대로 다시 읽는다 (왕복) · 예시 줄이 남으면 알린다
-     [3] ★★ 지어내지 않는다 (1번) — 성함 · 등급 · 주수 · 부문이 빠진 줄은 안 넣고 까닭을 적는다 ·
+     [2] 📄 양식이 진짜 .xlsx 이고 <b>적는 시트는 하나</b> · 이 화면이 그대로 다시 읽는다 (왕복) · 예시 줄이 남으면 알린다 ·
+         ★ 쉬움 — 접힌 「더 바꾸기」 밖에 적을 칸은 본부 이름 하나 · 「상」 칸 글자로 3W · 클럽 · MVP 가 저절로 갈린다 ·
+         등급 차례를 안 적어도 NOBLESS → PREMIUM → ROYAL (엑셀에 거꾸로 적어도)
+     [3] ★★ 지어내지 않는다 (1번) — 상 · 성함 · (3W 의) 주수가 빠진 줄은 안 넣고 까닭을 적는다 ·
          주수가 숫자가 아니면 안 넣는다 · 직함이 비면 비운 채로 (「지점장」 을 채우지 않는다) ·
          업적이 비면 업적 글이 안 선다
      [4] 사람이 다 들어간다 — 넣은 이름은 전부 PPT 글에 있고, 뺀 이름은 없다 · 한 장 12분 넘으면 나눠 싣는다 ·
@@ -56,18 +59,19 @@ const textOf = (x) => (x.match(/<a:t>([^<]*)<\/a:t>/g) || []).map(t => t.replace
 
 /* 견본 명단 — 일부러 빠진 칸을 섞었습니다 */
 const NM = ['홍길동','홍길순','김예시','이예시','박예시','최예시','정예시','강예시','조예시','윤예시','장예시','임예시','한예시','오예시'];
+const HEAD = ['상','성함','직함','사업단','지점','3W 주수','사진 파일'];
 const SHEETS = [
-  { name:'기본정보', rows:[['항목','값'],['본부 이름','견본본부'],['영문 이름','SAMPLE'],['회사 · 부제','견본에셋'],['연도','2026'],['월','12'],['등급 차례 (낮은 것부터 쉼표로)','NOBLESS CLUB, ROYAL CLUB']] },
-  { name:'3W', rows:[['성함','직함','사업단','지점','주수','시상품','사진 파일'],
-    ['홍길동','지점장','견본사업단','견본지점','75','','g1.png'],
-    ['빠진주수','지점장','','','','',''],
-    ['글자주수','지점장','','','오십','',''],
-    ['직함없음','','견본사업단','견본지점','50','','']] },
-  { name:'클럽', rows:[['등급','성함','직함','사업단','지점','사진 파일']]
-    .concat(NM.map((n, i) => ['NOBLESS CLUB', n, i % 2 ? 'TFA' : '지점장', '견본사업단', '견본지점', '']))
-    .concat([['', '등급없음', 'TFA', '', '', ''], ['ROYAL CLUB', '왕관예시', '', '', '', ''], ['ROYAL CLUB', '', '지점장', '', '', '']]) },
-  { name:'MVP', rows:[['부문','성함','직함','사업단','지점','한 줄 업적','사진 파일'],
-    ['최우수 지점 MVP','견본지점','','견본사업단','','',''], ['MVP','홍길동','지점장','견본사업단','견본지점','',''], ['','부문없음','','','','','']] },
+  { name:'수상자', rows:[HEAD,
+    ['3W','홍길동','지점장','견본사업단','견본지점','75','g1.png'],
+    ['3W','빠진주수','지점장','','','',''],
+    ['3W','글자주수','지점장','','','오십',''],
+    ['3W','직함없음','','견본사업단','견본지점','50',''],
+    ['ROYAL CLUB','왕관예시','','','','',''],                      /* 맨 위 등급을 먼저 적어도 */
+    ['ROYAL CLUB','','지점장','','','','']]
+    .concat(NM.map((n, i) => ['NOBLESS CLUB', n, i % 2 ? 'TFA' : '지점장', '견본사업단', '견본지점', '', '']))
+    .concat([['', '상없음', 'TFA', '', '', '', ''],
+      ['최우수 지점 MVP','견본지점','','견본사업단','','',''], ['MVP','홍길동','지점장','견본사업단','견본지점','','']]) },
+  { name:'쓰는 법', rows:[['「상」 칸에 적는 것','나오는 장'],['3W','3W 시상']] },
   { name:'공지', rows:[['공지'],['견본 공지 한 줄']] },
   { name:'사업단리뷰', rows:[['사업단','단장','지난달 환산'],['견본사업단','홍길동','']] }
 ];
@@ -104,35 +108,40 @@ const SHEETS = [
   const tplPath = path.join(require('os').tmpdir(), 'awd_tpl_' + process.pid + '.xlsx'); await d1.saveAs(tplPath);
   const tz = unzip(fs.readFileSync(tplPath)), wb = tz['xl/workbook.xml'].toString();
   const names = (wb.match(/<sheet [^>]*name="([^"]*)"/g) || []).map(t => t.match(/name="([^"]*)"/)[1]);
-  is(['기본정보', '3W', '클럽', 'MVP', '공지', '사업단리뷰'].every(n => names.includes(n)), '진짜 .xlsx · 시트 여섯 — ' + names.join(' · '));
+  is(names[0] === '수상자' && names.length <= 2, '진짜 .xlsx · 적는 시트는 하나 — ' + names.join(' · '));
   await pg.setInputFiles('#awdXl', tplPath);
   await pg.waitForFunction(() => window.awd && awd.parsed);
-  const t1 = await pg.evaluate(() => ({ w3: awd.parsed.parts.w3.rows.length, cl: awd.parsed.parts.clubs.rows.length, mv: awd.parsed.parts.mvps.rows.length, sum: document.getElementById('awdSum').textContent, go: document.getElementById('awdGo').disabled }));
-  is(t1.w3 === 1 && t1.cl === 2 && t1.mv === 1 && !t1.go, '받은 양식을 그대로 다시 읽는다 (3W 1 · 클럽 2 · MVP 1)');
+  const t1 = await pg.evaluate(() => ({ w3: awd.parsed.parts.w3.rows.length, cl: awd.parsed.parts.clubs.rows.length, mv: awd.parsed.parts.mvps.rows.length, bad: awd.parsed.rows.filter(r => r.why).length, sum: document.getElementById('awdSum').textContent, go: document.getElementById('awdGo').disabled }));
+  is(t1.w3 === 1 && t1.cl === 2 && t1.mv === 2 && !t1.bad && !t1.go, '받은 양식을 그대로 다시 읽는다 (3W 1 · 클럽 2 · MVP 2 · 뺀 줄 0) — 「상」 칸으로 저절로 갈림');
   is(/예시 줄/.test(t1.sum), '예시 줄(홍길동)이 남아 있으면 알린다');
+  const easy = await pg.evaluate(() => Array.from(document.querySelectorAll('input[type=text],input[type=number]')).filter(e => !e.closest('details')).map(e => e.id));
+  is(easy.length === 1 && easy[0] === 'awdOrg', '★ 쉬움 — 접힌 「더 바꾸기」 밖에 적을 칸은 본부 이름 하나 (' + easy.join(',') + ')');
+  is(await pg.evaluate(() => !document.querySelector('details.more').open), '「더 바꾸기」 는 처음에 접혀 있다');
   fs.unlinkSync(tplPath);
 
   sec('[3] 지어내지 않는다');
   await pg.evaluate((S) => awdLoad(S, '점검 명단'), SHEETS);
-  const P = await pg.evaluate(() => { const o = {}; Object.keys(awd.parsed.parts).forEach(k => { o[k] = awd.parsed.parts[k].rows.map(r => ({ n: r.name || r.unit || r.text, why: r.why })); }); return o; });
+  const P = await pg.evaluate(() => { const o = {}; Object.keys(awd.parsed.parts).forEach(k => { o[k] = awd.parsed.parts[k].rows.map(r => ({ n: r.name || r.unit || r.text, why: r.why })); });
+    o.all = awd.parsed.rows.map(r => ({ n: r.name, why: r.why })); return o; });
   const why = (k, n) => (P[k].find(r => r.n === n) || {}).why;
   is(/주수/.test(why('w3', '빠진주수') || ''), '3W 주수가 비면 안 넣고 까닭을 적는다 — ' + why('w3', '빠진주수'));
   is(/숫자/.test(why('w3', '글자주수') || ''), '3W 주수가 숫자가 아니면 안 넣는다 — ' + why('w3', '글자주수'));
-  is(/등급/.test(why('clubs', '등급없음') || ''), '클럽 등급이 비면 안 넣는다');
+  is(/상/.test(why('all', '상없음') || ''), '「상」 칸이 비면 안 넣는다 (어느 장인지 짐작하지 않는다)');
   is(P.clubs.some(r => !r.n && /성함/.test(r.why || '')), '성함이 비면 안 넣는다');
-  is(/부문/.test(why('mvps', '부문없음') || ''), 'MVP 부문이 비면 안 넣는다');
   const shown = await pg.textContent('#awdList');
-  is(/넣지 않음 — 「?주수/.test(shown), '화면에 「넣지 않음 — 까닭」 이 선다');
+  is(/넣지 않음 — 「?(3W )?주수/.test(shown), '화면에 「넣지 않음 — 까닭」 이 선다');
 
   /* 만들기 — 단추로 (영상 끔 · 빠르게) */
-  await pg.uncheck('#awdVideo');
+  await pg.evaluate(() => { document.getElementById('awdVideo').checked = false; });
   const reqBefore = reqs.length;
   const [d2] = await Promise.all([pg.waitForEvent('download', { timeout: 120000 }), pg.click('#awdGo')]);
   const deckPath = path.join(require('os').tmpdir(), 'awd_deck_' + process.pid + '.pptx'); await d2.saveAs(deckPath);
   const madeReqs = reqs.slice(reqBefore);
   const z = unzip(fs.readFileSync(deckPath)), SL = slidesOf(z), ALL = SL.map(s => textOf(s.x)).join(' | ');
   fs.unlinkSync(deckPath);
-  is(!/빠진주수|글자주수|등급없음|부문없음/.test(ALL), '뺀 줄의 이름은 PPT 어디에도 없다');
+  is(!/빠진주수|글자주수|상없음/.test(ALL), '뺀 줄의 이름은 PPT 어디에도 없다');
+  const tierAt = (t) => SL.findIndex(s => new RegExp('descr="' + t + '"').test(s.x));
+  is(tierAt('NOBLESS CLUB') >= 0 && tierAt('NOBLESS CLUB') < tierAt('ROYAL CLUB'), '등급 차례를 안 적어도 NOBLESS → ROYAL (엑셀엔 ROYAL 을 먼저 적었음)');
   const w3Slide = SL.find(s => /직함없음/.test(textOf(s.x)));
   is(w3Slide && !/직함없음\s*지점장|지점장\s*직함없음/.test(textOf(w3Slide.x)), '직함이 비면 비운 채로 — 「지점장」 을 채우지 않는다');
   const mvpSlide = SL.find(s => /홍길동 지점장/.test(textOf(s.x)) && /MVP/.test(s.x));
@@ -157,7 +166,7 @@ const SHEETS = [
   is(madeReqs.length === 0, '만드는 동안 요청 0 — ' + madeReqs.length + (madeReqs.length ? ' · ' + madeReqs[0].u.slice(0, 60) : ''));
 
   sec('[6] MVP 소개 영상');
-  await pg.check('#awdVideo');
+  await pg.evaluate(() => { document.getElementById('awdVideo').checked = true; });
   const r6 = await pg.evaluate(async () => {
     const D = awdData(); const o = await AWD.build(D, { theme: 'noir', video: true });
     const u8 = new Uint8Array(await o.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
