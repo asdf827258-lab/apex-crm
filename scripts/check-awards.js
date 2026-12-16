@@ -24,7 +24,7 @@
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
      [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
-   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 조각 MP4(녹화 길) → [6] ·
+   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
      엑셀 읽기를 awards.html 에 한 벌 더 → [1]
 */
 const { chromium } = require('playwright');
@@ -170,7 +170,7 @@ const SHEETS = [
   const r6 = await pg.evaluate(async () => {
     const D = awdData(); const o = await AWD.build(D, { theme: 'noir', video: true });
     const u8 = new Uint8Array(await o.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-    return { b64: btoa(s), videos: o.videos, audio: o.videoAudio, how: o.videoHow, warns: o.warns, mvps: D.mvps.length };
+    return { b64: btoa(s), videos: o.videos, audio: o.videoAudio, how: o.videoHow, warns: o.warns, mvps: D.mvps.length, wc: !!(await AWD.wcSupport()) };
   });
   const vz = unzip(Buffer.from(r6.b64, 'base64')), VS = slidesOf(vz);
   const vidIdx = VS.map((s, i) => /<a:videoFile\b/.test(s.x) ? i : -1).filter(i => i >= 0);
@@ -180,7 +180,12 @@ const SHEETS = [
   const mp4n = Object.keys(vz).filter(n => /^ppt\/media\/.*\.mp4$/.test(n));
   const mp4 = mp4n.length ? vz[mp4n[0]] : Buffer.alloc(0);
   const at = (t) => mp4.indexOf(Buffer.from(t));
-  is(mp4n.length === r6.mvps && at('ftyp') >= 0 && at('moov') >= 0 && at('moov') < at('mdat') && at('moof') < 0, '그냥 MP4 — moov 가 앞 · 조각(moof) 아님 (' + r6.how + ')');
+  /* 이 브라우저가 H.264 를 빨리 구울 수 있으면(WebCodecs) 반드시 그 길 · 그냥 MP4.
+     못 구우면(CI 의 Playwright 크롬이 그렇습니다 — 2026-12-16 #1128) 녹화 길로 가되 「조각 MP4 라 안 열릴 수 있다」 고 <b>알려야</b> 합니다.
+     둘 다 받는 것이 아니라 <b>브라우저마다 정해진 하나</b>만 받습니다 — 구울 수 있는데 녹화로 가면 빨간불 (8번) */
+  is(mp4n.length === r6.mvps && at('ftyp') >= 0, 'MP4 가 부문마다 들어 있다');
+  if (r6.wc) is(r6.how === 'webcodecs' && at('moov') >= 0 && at('moov') < at('mdat') && at('moof') < 0, 'H.264 를 구울 수 있는 브라우저 → 그냥 MP4 — moov 가 앞 · 조각(moof) 아님 (' + r6.how + ')');
+  else is(r6.how === 'recorder' && (r6.warns || []).some(w => /조각 MP4/.test(w)), 'H.264 를 못 굽는 브라우저 → 녹화로 대신하고 「조각 MP4 라 안 열릴 수 있다」 고 알린다 (' + r6.how + ')');
   is(at('avc1') >= 0 || at('avcC') >= 0, '그림은 H.264');
   const aac = at('mp4a') >= 0, warned = (r6.warns || []).some(w => /AAC/.test(w));
   is(aac ? !warned : warned, '소리 ' + (aac ? 'AAC — 알릴 것 없음' : (r6.audio || '없음') + ' — 「AAC 로 못 만들었다」 고 알린다'));
