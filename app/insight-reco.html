@@ -120,7 +120,7 @@ details.tg2>summary{cursor:pointer;color:var(--t-point);font-weight:800;min-heig
 .cw1 .nm{font-size:21px;font-weight:800}
 .cw1 .nm small{display:block;font-size:16px;font-weight:500;color:var(--t-sub)}
 .cw1 .st{justify-self:end;font-size:18px;font-weight:800;border-radius:999px;padding:6px 14px;white-space:nowrap}
-.st.ok{background:#e6f6ef;color:var(--t-pos)}.st.lo{background:#fff4e0;color:var(--t-warn)}.st.no{background:#fdecec;color:var(--t-neg)}
+.st.ok{background:var(--t-pos-l);color:var(--t-pos-d)}.st.lo{background:var(--t-warn-l);color:var(--t-warn-d)}.st.no{background:var(--t-neg-l);color:var(--t-neg-d)}  /* 판 X966 뒤 — 연한 바탕 위 글씨는 -d 톤(대비 4.5 · check-coverprint [4]) */
 .cw1 .mt{grid-column:1/-1;height:22px;background:var(--t-bg);border-radius:11px;position:relative;overflow:hidden}
 .cw1 .mt i{position:absolute;top:0;bottom:0;left:0;border-radius:11px}
 .cw1 .mt .now{background:var(--t-ink)}.cw1 .mt .add{background:var(--t-point-l);border:2px dashed var(--t-point)}
@@ -145,6 +145,9 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (max-width:520px){.bar h1{display:none}.vw button{padding:0 12px;font-size:15px}.grid,.facts{grid-template-columns:1fr}.wrap{padding:10px 8px 80px}.box,.card,.cc{padding:16px}.cw1{grid-template-columns:minmax(0,1fr) auto}#cv h2{font-size:24px}.bar h1{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.bar,.key,#pv{display:none!important}body{background:#fff}.cc{break-inside:avoid;border:1px solid var(--t-line)}}
+/* 설계사 보기에서 뽑으면 — 고객용 한 장이 나갑니다. 설계사 화면에는 💰 한장비교 금액(고객 제시 불가)이 있어 종이로는 안 내보냅니다.
+   전에는 #pv 만 숨겨 <b>백지</b>가 나갔습니다 (check-coverprint [3]) */
+#cvPrint{display:none}@media print{#cvPrint{display:block}}
 /* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) */
 .fsw{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .fsw .seg button{font-size:15px}
@@ -241,6 +244,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 </div>
 
 <div id="cv" hidden></div>
+<div id="cvPrint" aria-hidden="true"></div>
 <div id="fv" hidden></div>
 </main>
 <div class="key" id="key" hidden></div>
@@ -590,6 +594,7 @@ function render() {
   $('ocAll').innerHTML = need ? `<div class="r" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1"><b>💰 추천 상품 ${need}개 한장비교 금액</b> — ${got ? `받은 ${got}개 합계 <b style="font-size:20px">월 ${won(tot)}</b>` : '아직 안 받았어요'}${got < need ? ` · 남은 ${need - got}개` : ''}<div class="note">회사 한장비교 숫자 · 설계사용 · 고객에게 보여 주지 마세요</div></div><button class="btn p" id="ocAllGo">${got < need ? '남은 금액 전부 받기' : '전부 다시 받기'}</button></div>` : '';
   $('sum').textContent = summary(R, gaps);
   if (S.view === 'c') $('cv').innerHTML = custView(R, gaps);
+  $('cvPrint').innerHTML = S.view === 'p' ? custView(R, gaps) : '';
   if (S.view === 'f') famRender(); }
 function summary(R, gaps) { const tier = r => r.tier === 4 ? '부모님' : r.tier + '순위';
   const L = [`[보장분석 → 상품 추천] ${S.age}세 ${S.sex === 'M' ? '남' : '여'} · ${ROLES.find(r => r[0] === S.role)[1]} · ${S.uw === 'std' ? '표준체' : '간편'}`, `기준: 상품전략기 ${D ? D.meta.month : ''} · 목표는 교육 기준(예시)`, '', '■ 지금 / 목표'];
