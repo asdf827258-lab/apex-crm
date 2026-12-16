@@ -62,6 +62,20 @@
       body: '오늘 블로그에 쓸 한 줄을 담으실 시간입니다.' }
   ];
 
+  /* ══ 📅 <b>주간 보고서 도착</b> — 한 주에 한 번 (판 X954) ═══════════════
+     사장님 말씀 (2026-12-16) 「주간보고서를 각자 팀원들이 받을수 있도록」.
+     ★ ALM_SLOTS(하루 몇 번)에 <b>안 넣습니다</b> — 그 표는 「매일 그 시각」 이고,
+       이것은 <b>금요일 한 번</b>입니다. 넣으면 「하루 N번」 이 거짓말이 됩니다.
+     ★ 보내는 자리는 scripts/push-core.js wkPush 하나(push-cron 이 매시 부름) —
+       알람을 켜 둔 폰(시각이 하나라도 켜진 폰)에만, 한 폰에 한 번.
+     ★ 글에 <b>숫자를 한 자도 안 적습니다</b> (1번) — 서버는 아무것도 안 셉니다.
+       숫자는 앱을 열면 그 자리에서 셉니다(app/wk-rep.js). 이름도 안 적습니다 (3번).
+     ★ dow 는 한국 시각 요일(0 일 … 5 금) · h 는 한국 시각.                     */
+  var ALM_WEEK = { dow: 5, h: 16, title: '📅 이번 주 보고서가 왔어요',
+    body: '이번 주 전화 · 약속 · 새 고객을 한 장에 모았습니다. 눌러서 돌아보세요.',
+    go: '/app/index.html#wkrep' };
+  function almWeekDue(dow, h) { return dow === ALM_WEEK.dow && h === ALM_WEEK.h; }
+
   function almSlotOf(k) {
     for (var i = 0; i < ALM_SLOTS.length; i++) if (ALM_SLOTS[i].k === k) return ALM_SLOTS[i];
     return null;
@@ -147,6 +161,7 @@
   }
 
   var API = { ALM_SLOTS: ALM_SLOTS, almSlotOf: almSlotOf, almSlotAt: almSlotAt,
+               ALM_WEEK: ALM_WEEK, almWeekDue: almWeekDue,
                almPerfLine: almPerfLine, almPerfWorth: almPerfWorth,
                almPerfTitle: almPerfTitle, almPerfBody: almPerfBody,
                almPerfTodo: almPerfTodo };

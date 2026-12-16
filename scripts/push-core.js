@@ -491,6 +491,38 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
+/* ══ 📅 <b>주간 보고서 도착</b> — 금요일 한 번 (판 X954) ════════════════════
+   사장님 말씀 (2026-12-16) 「주간보고서를 각자 팀원들이 받을수 있도록」.
+   ★ 언제 · 무슨 글은 app/alm-slots.js 의 ALM_WEEK 한 곳 — 여기 또 안 적습니다 (5번).
+   ★ <b>아무것도 안 셉니다</b> (1번) — 「왔어요」 까지만. 숫자는 앱(app/wk-rep.js)이 열 때 셉니다.
+   ★ 알람을 <b>켜 둔 폰에만</b> — 시각이 하나라도 켜진 폰(hours 가 비지 않음 · 옛 칸 hour).
+     모든 알람을 끄신 분은 이것도 안 받습니다 (끈 사람을 깨우지 않음).
+   ★ 한 폰에 한 번(onePerDevice) · 장부는 그 한 판에 <b>한 번</b>만 읽습니다 (7번).
+   ★ 그 요일 그 시각이 아니면 장부를 <b>열지도 않습니다</b> — push-cron 은 매시 돕니다.        */
+async function wkPush(h, opt) {
+  opt = opt || {};
+  let S = null;
+  try { S = require('../app/alm-slots.js'); } catch (e) { S = null; }
+  if (!S || !S.ALM_WEEK || !S.almWeekDue) return { ok: false, reason: 'alm-slots.js 를 못 읽었습니다' };
+  const dow = opt.dow != null ? opt.dow : new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
+  if (!S.almWeekDue(dow, h) && !opt.force) return { ok: true, due: false, sent: 0 };
+  const g = await sb(TABLE + '?select=*&limit=' + MAX_PER_RUN);
+  if (!g.ok || !Array.isArray(g.json)) return { ok: false, due: true, reason: '폰 장부를 못 읽었습니다' };
+  const on = onePerDevice(g.json).filter(r => (Array.isArray(r.hours) ? r.hours.length > 0 : r.hour != null));
+  const W = S.ALM_WEEK, msg = { title: W.title, body: W.body, go: W.go, tag: 'apex-wkrep' };
+  if (opt.dry) return { ok: true, dry: true, due: true, devices: on.length, msg: msg };
+  let sent = 0, gone = 0, failed = 0;
+  for (const row of on) {
+    let r;
+    try { r = await sendOne(row, msg); }
+    catch (e) { failed++; continue; }
+    if (r.ok) { sent++; await touch(row.endpoint, 0); }
+    else if (r.status === 404 || r.status === 410) { gone++; await drop(row.endpoint); }
+    else { failed++; await touch(row.endpoint, (row.fail || 0) + 1); }
+  }
+  return { ok: true, due: true, devices: on.length, sent: sent, gone: gone, failed: failed };
+}
+
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
    hours(새 칸)에 그 시각이 들어 있거나, 아직 준비 SQL 을 안 돌리셔서
    hours 가 비어 있으면 <b>옛 hour 한 칸</b>으로 고릅니다 — 칸이 생기기
@@ -692,7 +724,7 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, wkPush,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
   claudePush, claudeNote, claudeIsDesk
 };

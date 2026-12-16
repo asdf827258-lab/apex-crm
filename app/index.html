@@ -3294,6 +3294,8 @@ body.insight-mode #insightScreen{display:block;}
 <script src="am-v2.js"></script>
 <!-- 📱 폰 확인 한 장 (판 X576) — ?pchk=1 또는 🙋 나(대표만) · 결과는 내 설정 한 줄(user_prefs kv.pchk) -->
 <script src="pchk-v2.js"></script>
+<!-- 📅 주간 보고서 — 팀원마다 자기 것을 받는다(판 X954) · 금요일 알람 #wkrep 은 go() 한 줄이 이 창으로 -->
+<script src="wk-rep.js"></script>
 <script src="hm-door-top.js"></script>
 <!-- 🎬 발표 덱 트랙 표 — 계산기와 <b>같은 한 파일</b>을 봅니다 (판 X333).
      사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로 다
@@ -19165,8 +19167,9 @@ function almReg(cb){
       var m=(e&&e.data)||{};
       if(m.t!=='go')return;
       var t=String(m.tab||'');
+      if(t==='wkrep'&&window.wkrGo){window.wkrGo();return;}
       if(!/^[a-z_]{2,32}$/i.test(t))return;
-      if(typeof go==='function')go(t);
+      if(typeof go==='function')go(t);   /* 📅 판 X954 — 위 wkrep 한 줄: 앱이 열려 있으면 보던 화면 위에 주간 보고서 창만 */
     });
   }catch(e){}
 })();
@@ -23486,8 +23489,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 07:25';
-var APP_BUILD_NOTE='🧩 <b>모듈 켜고 끄기</b>(판 X953 · 사장님 말씀 2026-12-16 「모듈 켜고 끄기 해결해」) — 🙋 나 화면에서 법인 · 투자·경제 · 콘텐츠·광고 · 팀 운영을 켜고 끕니다. 끄면 메뉴에서만 빠지고 찾기 칸에 치면 그대로 열립니다. 이미 쓰시던 분은 다 켜진 채 그대로이고, 새로 가입하신 분은 꺼진 채 시작합니다. 앞서 나간 📄 고객용 한 장(X951) · 🧯 알람 점검 고침(X952)도 들어 있습니다.';
+var APP_BUILD='2026-12-16 09:30';
+var APP_BUILD_NOTE='📅 <b>주간 보고서 · 팀 루틴</b>(판 X954 · 사장님 말씀 2026-12-16 「주간보고서를 각자 팀원들이 받을수 있도록 … 루틴을 분석해서 만들어보자」) — 팀원마다 자기 한 주(출근 · 전화 · 상담 약속 · 새 고객 · 미션 체크, 지난 주와 나란히)를 받고 돌아보기 세 줄을 지점장님께 카톡으로. 금요일 16시 알람 · 오늘 화면 인사 줄 📅 · 🙋 나에서 엽니다. 지점장은 팀원마다 보낼 글 · 팀 전체 한 덩이. 사용가이드에 「④ 팀 루틴」(아침 문화 · 하루 마감 · 주간 보고). 앞 판 X953 모듈 켜고 끄기도 그대로 들어 있습니다.';
 
 
 
@@ -27280,10 +27283,13 @@ function gbCalc(profs,att,calls,cli,rep,chk){
       raw:{att:0,run:0,call:0,cli:0,rep:0,stu:0},sc:{},total:0,last:'',lastAtt:'',days:0,any:false};
     by[p.id]=r;list.push(r);
   });
+  /* 📅 그날 몇 번인지도 남깁니다 — 주간 보고서(wk-rep.js · 판 X954)가 주마다 셉니다. 읽은 것을 버리지 않게만 (5번) */
+  GB.wkDay={att:{},cli:{},rep:{}};
   var bump=function(id,f,when){
     var r=by[id];if(!r)return;
     r.raw[f]++;r.any=true;
-    var d=gbD(when);
+    var d=gbD(when),D=GB.wkDay[f];
+    if(D){var o=(D[id]=D[id]||{});o[d]=(o[d]||0)+1;}
     /* 출근은 활동이 아니다 — 찍고 아무것도 안 하는 사람을 놓치지 않으려면 따로 센다 */
     if(f==='att'){if(d>r.lastAtt)r.lastAtt=d;return;}
     if(d>r.last)r.last=d;
@@ -50831,7 +50837,8 @@ var MAN_EASY={tab:'intro'};
 var MAN_EASY_TABS=[
  {k:'intro',t:'① 윤프로 소개'},
  {k:'steps',t:'② 일곱 걸음'},
- {k:'day',  t:'③ 현장의 하루'}
+ {k:'day',  t:'③ 현장의 하루'},
+ {k:'team', t:'④ 팀 루틴'}
 ];
 /* 일곱 걸음 — 무엇을 누르나 · 자주 막히는 곳 · 바로 여는 단추 */
 var MAN_EASY_STEPS=[
@@ -50842,7 +50849,7 @@ var MAN_EASY_STEPS=[
   go:[['phone_app','📲','내 폰에 설치']]},
  {n:'②',t:'아침 10분 — 홈',w:'매일 아침',
   s:['아래 탭바 「🏠 오늘」 을 엽니다',
-     '<b>아침 미션</b>을 위에서부터 — 오늘의 알림 확인 → 전화 → 카톡 → 고객 보험 보기',
+     '<b>🎯 오늘의 미션</b>을 위에서부터 — 걸 분 → 약속 → 기록 → 내일 자료 → SNS (예전 화면이면 🌅 아침 미션)',
      '할 말은 「📋 복사」 로 그대로 씁니다'],
   x:'아침에는 <b>오늘 만날 분 · 오늘 걸 분</b>만 봅니다. 나머지는 앱이 기억합니다.',
   go:[['home','🏠','홈']]},
@@ -50906,7 +50913,7 @@ function manEasyCall(){
 /* 현장의 하루 — 시각은 <b>예시</b>입니다. 말(say)은 함수로만 꺼냅니다 */
 var MAN_EASY_DAY=[
  {tm:'08:30',w:'출근 전',q:'오늘 누구한테 전화하지?',
-  s:['「🏠 오늘」 → 아침 미션 — 오늘 터치할 분이 차례로 서 있습니다','전화 · 카톡 · 고객 보험 보기를 하나씩 끝냅니다'],
+  s:['「🏠 오늘」 → 🎯 오늘의 미션 — 오늘 걸 분이 가벼운 분부터 차례로 서 있습니다','전화 · 카톡 · 약속 확인을 하나씩 끝냅니다'],
   say:null,tip:'첫 통화 전에 오늘 할 분과 할 말이 정해져 있습니다.',go:[['home','🏠','홈']]},
  {tm:'10:00',w:'DB 고객 첫 전화',q:'첫 마디를 뭐라고 하지?',
   s:['「오늘 터치할 사람」 에서 그 분을 고릅니다','「☎️ 전화를 여는 다섯 마디」 를 보며 겁니다'],
@@ -50997,7 +51004,81 @@ function manEasyDay(){
   }
   return h;
 }
-var MAN_EASY_BODY={intro:manEasyIntro,steps:manEasySteps,day:manEasyDay};
+/* ══ ④ 팀 루틴 — 아침 문화 · 하루 마감 · 주간 보고 (판 X954) ═══════════════
+   사장님 말씀 (2026-12-16) 「이거로 아침문화, 하루 마감, 주간보고서를 어떻게 활용할지 …
+   CRM 사용설명서와 루틴을 분석해서 만들어보자」.
+   ★ 새 기능을 설명하지 않고 <b>이미 있는 자리</b>를 하루 · 한 주 차례로 꿰었습니다 —
+     🎯 오늘의 미션 · ☀️ 팀 아침 점검 · 체크판 CK_ITEMS · 지점장 CK_LDR(a 아침 · d 마감 · week q1~q5) ·
+     🌙 오늘 돌아보기 · 알람 표(alm-slots.js) · 📅 주간 보고서(wk-rep.js).
+   ★ 체크판 칸 이름은 <b>CK_ITEMS · CK_LDR 에서 꺼냅니다</b>(manTeamCk) — 여기 베끼면 체크판을 고칠 때 가이드만 옛말을 합니다 (5번).
+   ★ 시각은 <b>예시</b>입니다 · 알람 시각은 표(ALM_SLOTS · ALM_WEEK)에서 꺼냅니다.
+   ★ 여는 단추 — 화면은 manChip(메뉴에 있는 화면만), 창(아침 점검 · 돌아보기 · 주간 보고서)은 manTeamAct →
+     wkrAct(k) 한 길(wk-rep.js 가 그 창의 함수를 압니다 · 열 수 없으면 단추를 안 세움 · 지점장 것은 지점장에게만). */
+function manTeamCk(grp,id){
+  /* day · week = 팀원 체크판(CK_ITEMS) · 그 밖(a · b · c · d · lweek)은 지점장 표(CK_LDR — lweek 는 그 표의 week) */
+  var L=(grp==='day'||grp==='week')?((typeof CK_ITEMS!=='undefined'&&CK_ITEMS[grp])||[]):((typeof CK_LDR!=='undefined'&&CK_LDR[grp==='lweek'?'week':grp])||[]),i;
+  for(i=0;i<L.length;i++)if(L[i][0]===id)return L[i][1];
+  return '';
+}
+function manTeamAlm(k){
+  var s=(typeof almSlotOf==='function')?almSlotOf(k):null;
+  return s?(s.h+'시 「'+s.t+'」'):'';
+}
+var MAN_TEAM=[
+ {e:'☀️',t:'아침 문화',w:'출근 ~ 첫 통화 전 · 예) 08:30',lead:'숫자를 보고 다그치는 자리가 아니라, <b>오늘 무엇부터 할지</b>를 함께 정하는 15분입니다.',
+  me:function(){ return ['<b>'+osEsc(manTeamCk('day','d1'))+'</b> — 「출근 현황」 에서 한 번',
+    '「🏠 오늘」 → <b>🎯 오늘의 미션</b>을 위에서부터 — 걸 분 · 약속 · 기록 · 내일 자료 · SNS',
+    '첫 통화 시각을 정하고 단톡방에 한 줄 — 「오늘 ○통 · 첫 통화 10시」'+(manTeamAlm('call')?' · '+osEsc(manTeamAlm('call'))+' 알람이 다시 알려 줍니다':'')]; },
+  ld:function(){ return ['<b>☀️ 팀 아침 점검</b>을 엽니다 — 출근 전 · 미션 안 연 분 · 오늘 약속이 한 장에',
+    '「💬 아침 점검 카톡 문구」 복사 → 팀 단톡방 (고객 이름은 안 들어갑니다)',
+    '미팅 15분 — 숫자 3분 → 오늘 약속 있는 사람 컨셉 5분 → 거절 하나 같이 연습 5분 → 응원 한마디 2분',
+    '지점장 체크리스트 아침 칸 — '+osEsc([manTeamCk('a','a3'),manTeamCk('a','a2')].filter(Boolean).join(' · '))]; },
+  act:[{k:'am',lb:'☀️ 팀 아침 점검 열기',ld:1}],go:[['home','🏠','오늘'],['attend','🕘','출근 현황']]},
+ {e:'🌙',t:'하루 마감',w:'퇴근 전 · 예) 17:30',lead:'오늘 넣은 기록이 <b>금요일 주간 보고서의 숫자</b>가 됩니다. 안 넣은 통화는 보고서에서 빠집니다.',
+  me:function(){ return ['<b>'+osEsc(manTeamCk('day','d6'))+'</b> — 끊은 통화마다 결과 하나(상담 · 부재 · 거절 …)',
+    '<b>🌙 오늘 돌아보기</b> — 오늘 닿은 분 · 끝낸 분을 확인합니다',
+    '<b>'+osEsc(manTeamCk('day','d9'))+'</b> — 내일 만날 분 자료를 오늘 준비'+(manTeamAlm('tmr')?' · '+osEsc(manTeamAlm('tmr'))+' 알람을 켜 두면 밤에 한 번 더':'')]; },
+  ld:function(){ return ['지점장 체크리스트 마감 칸 — '+osEsc([manTeamCk('d','b4'),manTeamCk('d','e1'),manTeamCk('d','e2')].filter(Boolean).join(' · ')),
+    '「📊 우리 팀 한눈에」 → <b>오늘 활동 0</b> 칸을 눌러 그 분께 전화 한 통 — 내일 아침이면 늦습니다'+(manTeamAlm('perf')?' · '+osEsc(manTeamAlm('perf'))+' 알람으로 업적도 한 번':'')]; },
+  act:[{k:'night',lb:'🌙 오늘 돌아보기 열기'}],go:[['crm','📋','DB 통합 CRM']]},
+ {e:'📅',t:'주간 보고',w:'금요일 · '+(typeof ALM_WEEK!=='undefined'?ALM_WEEK.h+'시 알람':'오후'),lead:'숫자는 <b>앱이 셉니다</b>. 사람은 돌아보기 세 줄만 적습니다. 팀원은 <b>각자 자기 보고서를 받고</b>, 지점장은 한 분씩 답장합니다.',
+  me:function(){ return ['폰 알람 「📅 이번 주 보고서가 왔어요」 를 누릅니다 — 알람을 꺼 두셨으면 오늘 화면 인사 줄 <b>📅</b> (빨간 점)',
+    '출근 · 전화 · 상담 약속 · 새 고객 · 만든 자료 · 미션 체크를 <b>지난 주와 나란히</b> 봅니다',
+    '돌아보기 세 줄 — 👍 잘된 것 · 🧱 막힌 것 · 🎯 다음 주 하나',
+    '「💬 지점장님께 카톡으로 보내기」 — '+osEsc(manTeamCk('week','w5'))]; },
+  ld:function(){ return ['📅 → <b>👥 팀원</b> — 팀원마다 보고서를 열고 「💬 보낼 글」 로 <b>한 분씩</b> 답장 (각자 받습니다)',
+    '「📤 팀 전체 한 덩이」 → 대표 보고 · 단톡방 — '+osEsc(manTeamCk('lweek','q1')),
+    '보고서 맨 아래 「⚠ 2주 연속 약속 0건」 — '+osEsc(manTeamCk('lweek','q3')),
+    osEsc(manTeamCk('lweek','q4'))+' — 월요일 아침 미팅 첫 마디로']; },
+  act:[{k:'wk',lb:'📅 주간 보고서 열기'}],go:[['growboard','📈','성장판']]}
+];
+function manTeamAct(L){
+  var h='',i,a,ld=(typeof hwhoCan==='function')?hwhoCan():false;
+  for(i=0;i<(L||[]).length;i++){
+    a=L[i]; if(a.ld&&!ld)continue;
+    if(typeof WKREP==='undefined'||!WKREP.can(a.k))continue;
+    h+='<button type="button" onclick="wkrAct(\''+a.k+'\')" style="display:inline-flex;align-items:center;gap:5px;margin:3px 6px 3px 0;padding:8px 13px;min-height:40px;font-size:var(--t6);font-weight:800;color:#fff;background:var(--t-point);border:0;border-radius:20px;cursor:pointer;font-family:inherit">'+esc(a.lb)+'</button>';
+  }
+  return h;
+}
+function manEasyTeam(){
+  var h='<div style="font-size:var(--t6);color:var(--t-sub);margin-bottom:9px;line-height:1.6">팀이 매일 · 매주 같은 박자로 움직이는 법입니다. <b>시각은 예시</b>이고, 칸 이름은 체크판 그대로 꺼내 씁니다.</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px;text-align:center;font-size:var(--t6)">'+
+    [['월','지난 주 보고 읽기 · 목표 하나'],['화','아침 · 마감'],['수','아침 · 마감'],['목','아침 · 마감'],['금','16시 보고서 → 답장']].map(function(x,i){
+      return '<div style="background:'+(i===4||i===0?'var(--t-point)':'var(--t-bg)')+';color:'+(i===4||i===0?'#fff':'var(--t-ink)')+';border-radius:12px;padding:8px 4px"><b>'+x[0]+'</b><div style="font-size:12px;line-height:1.35;margin-top:2px">'+x[1]+'</div></div>';
+    }).join('')+'</div>',i,x;
+  for(i=0;i<MAN_TEAM.length;i++){
+    x=MAN_TEAM[i];
+    h+='<div style="border:1px solid var(--t-line);border-radius:14px;padding:13px 15px;margin-bottom:9px;background:var(--t-card)">'+
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--t4)">'+x.e+'</b><b style="font-size:var(--t5);color:var(--t-ink)">'+x.t+'</b><span style="font-size:var(--t6);color:var(--t-sub2);margin-left:auto">'+osEsc(x.w)+'</span></div>'+
+      '<div style="font-size:var(--t6);color:var(--t-point);background:var(--t-point-l);border-radius:10px;padding:8px 11px;line-height:1.55;margin-top:8px">💡 '+x.lead+'</div>'+
+      '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin-top:10px">🙋 팀원</div>'+manUL(x.me())+
+      '<div style="font-size:var(--t6);font-weight:800;color:var(--t-ink);margin-top:4px">🧭 지점장</div>'+manUL(x.ld())+
+      '<div style="margin-top:8px">'+manTeamAct(x.act)+'</div>'+manEasyGo(x.go)+'</div>';
+  }
+  return h+'<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.6">✋ 지키는 것 — 숫자로 다그치지 않습니다 · 「오늘 무엇을 해 볼까」 를 묻습니다 · 고객 이름은 단톡방에 올리지 않습니다.</div>';
+}
+var MAN_EASY_BODY={intro:manEasyIntro,steps:manEasySteps,day:manEasyDay,team:manEasyTeam};
 function manEasyInner(){
   var t=MAN_EASY_BODY[MAN_EASY.tab]?MAN_EASY.tab:'intro',h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px">',i,k;
   for(i=0;i<MAN_EASY_TABS.length;i++){
@@ -69091,7 +69172,8 @@ function bootTab(){
     var m=(location.search||'').match(/[?&]go=([a-z_]{2,32})/i);
     if(m)return m[1];
   }catch(e){}
-  try{var h=(location.hash||'').replace(/^#/,'');if(h&&/^[a-z_]{2,32}$/i.test(h))return h;}catch(e){}
+  /* 📅 판 X954 — 금요일 알람 #wkrep 은 화면이 아니라 오늘 + 그 위 주간 보고서 창(wk-rep.js wkrGo) */
+  try{var h=(location.hash||'').replace(/^#/,'');if(h&&/^[a-z_]{2,32}$/i.test(h))return (h==='wkrep'&&window.wkrGo)?window.wkrGo():h;}catch(e){}
   try{var t=localStorage.getItem('apex_last_tab');if(t&&/^[a-z_]{2,32}$/i.test(t))return t;}catch(e){}
   return currentTab()||'home';
 }
