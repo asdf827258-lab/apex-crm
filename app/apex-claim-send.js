@@ -748,6 +748,9 @@
      ★ 받는 칸은 번호 · 고객 번호 · 상태 · 고친 때 넷 — 진단명 · 금액 · 이름은 안 받습니다(이 칸은 기기끼리 이어지는 apex_ 열쇠 · 3번).
      ⚠ STALE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 기한이 아닙니다 (1번). */
   var STALE_KEY = 'apex_cls_stale_v1', STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7, STB = { busy: false };
+  /* 📞 판 X965 — 청구 후 안부. 같은 하루 한 번 읽기(staleWake)에서 끝난 청구도 같이 받습니다 — 서버를 더 안 부릅니다 (7번).
+     접수(intake)도 받는 까닭: 아직 진행 중인 청구가 있는 분께는 안부를 안 세우려고 */
+  var CARE_ST = ['paid', 'reduced', 'denied', 'closed'], READ_ST = STALE_ST.concat(['intake'], CARE_ST);
   function dayKey(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function staleWake() {
     var o = lsGet(STALE_KEY, {}) || {}, today = dayKey();
@@ -765,7 +768,7 @@
       lsSet(STALE_KEY, o2);
       if (rows && rows.length && document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
     };
-    sb.from('claims').select('id,client_id,status,updated_at').in('status', STALE_ST).limit(500)
+    sb.from('claims').select('id,client_id,status,updated_at').in('status', READ_ST).limit(500)
       .then(function (r) { if (r && r.error) done(null, String(r.error.message || '').slice(0, 80)); else done((r && r.data) || []); },
             function (e) { done(null, (e && e.message) || '네트워크 오류'); });
   }
@@ -781,6 +784,71 @@
       out.push({ srv: 1, id: x.id, cid: x.cid, stc: x.st, at: x.at, d: d });
     });
     return out;
+  }
+  /* 📞 판 X965 — 청구 후 안부 (사장님 말씀 2026-12-16 「보험금청구 기록이, 내 고객 정보안에 남아서, 이걸 읽어내서 3개월뒤 보험추천부터 안부 연락까지」).
+     고객 창 「🧾 청구」 에 지급 · 감액 · 부지급 · 종결로 적은 청구가 <b>석 달(90일)</b> 지나면 오늘 화면에 「📞 청구 후 안부」 로 섭니다.
+     ★ 날짜는 <b>청구 기록을 마지막으로 고친 날</b>부터 셉니다 — 결과가 나온 날을 따로 적는 칸이 없어서입니다. 화면에 그렇게 적습니다 (1번).
+     ★ 한 분에 한 줄 — 그분의 가장 최근 청구로. 그 뒤에 새 청구가 진행 중(접수 · 보완 · 재심)이면 안 세웁니다.
+     ★ 150일이 넘도록 못 챙긴 것은 내려놓습니다(언제까지나 쌓이지 않게).
+     ★ 안부 글에는 이름 · 병명 · 금액이 없습니다 — 「고객님」 (밖으로 나가는 글 · 3번).
+     ★ 「보험 추천」 은 앱이 상품을 고르지 않습니다 — <b>보장 점검을 같이 해 볼지 묻는 말</b>까지만 하고, 고객 창 「보장」 칸으로 갑니다.
+       가입 · 보험료는 「심사 결과에 따릅니다」 를 글에 적습니다 (2번). */
+  var CARE_DAYS = 90, CARE_TILL = 150, CARE_LATER = 14, CARE_OPEN = ['intake', 'supplement', 'reappeal'];
+  function careList() {
+    var o = lsGet(STALE_KEY, {}) || {}, now = Date.now(), hide = o.chide || {}, later = o.clater || {}, last = {}, open = {}, out = [];
+    (o.rows || []).forEach(function (x) {
+      if (!x || !x.id || !x.cid) return;
+      var t = Date.parse(x.at); if (isNaN(t)) return;
+      if (CARE_OPEN.indexOf(x.st) >= 0) { open[x.cid] = Math.max(open[x.cid] || 0, t); return; }
+      if (CARE_ST.indexOf(x.st) < 0) return;
+      if (!last[x.cid] || Date.parse(last[x.cid].at) < t) last[x.cid] = x;
+    });
+    Object.keys(last).forEach(function (cid) {
+      var x = last[cid], t = Date.parse(x.at), d = Math.floor((now - t) / 864e5);
+      if (d < CARE_DAYS || d > CARE_TILL) return;
+      if (open[cid] && open[cid] > t) return;           /* 그 뒤에 새 청구가 진행 중 */
+      if (hide[x.id] && hide[x.id] === x.at) return;      /* 연락함 — 그 뒤 청구가 고쳐지면 다시 셉니다 */
+      if (later[x.id] && Date.parse(later[x.id]) > now) return;
+      out.push({ id: x.id, cid: cid, st: x.st, at: x.at, d: d });
+    });
+    return out.sort(function (a, b) { return b.d - a.d; });
+  }
+  function careMark(id, k) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    o[k] = o[k] || {};
+    o[k][id] = k === 'chide' ? x.at : new Date(Date.now() + CARE_LATER * 864e5).toISOString();
+    lsSet(STALE_KEY, o);
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+    else if (document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
+  }
+  function careText(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var t = '[안부 인사]\n고객님, 안녕하세요' + (pn ? ' — 담당 설계사 ' + pn + '입니다' : '') + '.\n' +
+      '보험금 청구가 정리된 지 석 달쯤 지났네요.\n그동안 몸은 좀 괜찮으세요?\n';
+    if (st === 'reduced' || st === 'denied') t += '\n지난번 결과에 궁금한 점이 남아 계시면 편하게 물어봐 주세요.\n';
+    t += '\n혹시 치료가 이어지고 있거나 새로 다니시는 병원이 있으신가요?\n그러시면 더 청구할 수 있는 것이 있는지 같이 봐 드릴게요.\n' +
+      '\n이번 일을 겪으시면서 지금 보장이 넉넉한지 궁금하셨다면,\n편하실 때 한 번 같이 점검해 봐도 좋을까요?\n' +
+      '\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';
+    if (pn || me.tel) t += '\n\n담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · ');
+    return t;
+  }
+  function careHtml() {
+    var C = careList();
+    if (!C.length) return '';
+    css();
+    return '<h2>📞 청구 후 안부 <small>' + C.length + '분</small></h2><div class="cls-due">' +
+      C.slice(0, 20).map(function (x) {
+        return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.st)) + '</b>' +
+          '<div class="cls-s">청구 결과 「' + esc(stName(x.st)) + '」 · 정리한 지 ' + x.d + '일 — 안부 · 보장 점검을 여쭐 때예요</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 안부 글 복사</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareGo(\'' + esc(x.cid) + '\')">🛡 보장 · 청구 보기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareOk(\'' + esc(x.id) + '\')">✓ 연락함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareLater(\'' + esc(x.id) + '\')">⏭ 2주 뒤 다시</button></div></div>';
+      }).join('') +
+      '<div class="cls-s" style="padding:8px 4px 0">석 달(' + CARE_DAYS + '일)은 <b>이 앱이 정한 안부 날짜</b>이고, <b>청구 기록을 마지막으로 고친 날</b>부터 셉니다. ' +
+      '앱은 상품을 고르지 않습니다 — 보장 점검은 「🛡 보장 · 청구 보기」 에서 함께 보세요.</div></div>';
   }
   function staleMark(id, k) {
     var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
@@ -1275,17 +1343,49 @@
       return (rk(a.status) - rk(b.status)) || (String(b.updated_at || '') < String(a.updated_at || '') ? -1 : String(b.updated_at || '') > String(a.updated_at || '') ? 1 : 0);
     });
   }
-  function bdName(cid) {
+  function bdName(cid, real) {
+    if (real == null) real = BD.real;
     var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
     for (i = 0; i < L.length; i++) if (String(L[i].id) === String(cid)) { n = L[i].name || ''; break; }
     if (!n) return '명단에 없는 고객';
-    if (BD.real) return n;
+    if (real) return n;
     return (typeof osMaskName === 'function') ? osMaskName(n) : n.charAt(0) + '○○';
   }
   function bdCos(r) {
     var seen = {}, o = [];
     (((r.docs_json || {}).sent) || []).forEach(function (x) { if (x && x.co && !seen[x.co]) { seen[x.co] = 1; var c = coByKey(x.co); o.push(c ? c.name : x.co); } });
     return o;
+  }
+  /* ⬇ 판 X964 — 청구 기록 엑셀(CSV) 내려받기 (사장님 말씀 2026-12-16 「그 다음것 해」 · 앞서 고른 것 B)
+     ★ 이미 받아 둔 줄(BD.rows)만 씁니다 — 서버를 또 부르지 않습니다 (7번). 칩으로 좁혔으면 보이는 것만.
+     ★ 이름은 가림이 기본 · 진단명 칸도 없습니다. 「👁 이름 보기」 를 켰을 때만 실명 · 진단명이 들어가고,
+       그때는 「기기 밖으로 나갈 수 있는 파일」 이라고 한 번 더 묻습니다 (3번 · 내보내기는 가림이 기본).
+     ★ 지급액은 적힌 줄만 원 단위 숫자로 · 안 적었으면 「모름」 — 0 으로 적지 않습니다 (1번).
+     ★ = + - @ 로 시작하는 칸은 앞에 ' 를 붙여 엑셀이 식으로 읽지 않게 합니다. */
+  function bdCsv(rows, st, real) {
+    var cell = function (v) {
+      v = v == null ? '' : String(v);
+      if (/^[=+\-@]/.test(v)) v = "'" + v;
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    var head = ['상태', '고객', '치료일', '보낸 보험사', '지급액(원)', '고친 날'].concat(real ? ['진단명'] : []);
+    var out = [head.map(cell).join(',')];
+    bdList(rows, st).forEach(function (r) {
+      var pay = (r.status === 'paid' || r.status === 'reduced') ? ((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0)) : '';
+      var row = [stName(r.status), bdName(r.client_id, real), r.treated_at ? String(r.treated_at).slice(0, 10) : '', bdCos(r).join(' · '), pay, r.updated_at ? String(r.updated_at).slice(0, 10) : ''];
+      if (real) row.push(r.diagnosis || '');
+      out.push(row.map(cell).join(','));
+    });
+    return out.join('\r\n');
+  }
+  function bdExport() {
+    if (!BD.rows || !BD.rows.length) return false;
+    var real = !!BD.real;
+    if (real && !window.confirm('실명과 진단명이 든 파일입니다. 내려받은 파일은 이 앱 밖(메일 · 카톡 · 다른 기기)으로 나갈 수 있습니다.\n그래도 실명으로 내려받을까요? (아니오를 누르면 아무것도 내려받지 않습니다 — 「🙈 이름 가리기」 로 바꾸면 가린 파일이 나갑니다)')) return false;
+    var csv = bdCsv(BD.rows, BD.st, real), d = new Date();
+    var nm = '청구기록_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + (BD.st !== 'all' ? '_' + stName(BD.st) : '') + (real ? '_실명' : '') + '.csv';
+    if (typeof osCsvDown === 'function') return osCsvDown(nm, csv);
+    return false;
   }
   function boardView() {
     css();
@@ -1304,7 +1404,8 @@
         .map(function (k) { return chip(k, stName(k), V.cnt[k]); }).join('') + '</div>';
     if (V.cnt.paid || V.cnt.reduced) h += '<div class="cls-s" style="margin-top:6px">지급 · 감액 ' + ((V.cnt.paid || 0) + (V.cnt.reduced || 0)) + '건 — 적힌 지급액 합 <b>' + V.sum.toLocaleString('ko-KR') + '원</b>' + (V.unk ? ' · 금액 모름 ' + V.unk + '건(합에 안 넣음)' : '') + '</div>';
     h += '<div class="cls-acts" style="margin-top:8px"><button type="button" class="cls-btn g" onclick="clsBoardReal()">' + (BD.real ? '🙈 이름 가리기' : '👁 이름 보기') + '</button>' +
-      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button></div>';
+      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button>' +
+      (V.n ? '<button type="button" class="cls-btn g" onclick="clsBoardCsv()">⬇ 엑셀로 내려받기' + (BD.real ? ' (실명)' : '') + '</button>' : '') + '</div>';
     if (!V.n) return h + '<div class="cls-s" style="margin-top:10px">아직 적힌 청구가 없습니다 — 보험사로 보내면 그 분 청구 이력에 저절로 남고, 여기에 모입니다.</div></div>';
     h += '<div class="cls-bd">' + L.slice(0, 200).map(function (r) {
       var cos = bdCos(r), amt = (r.status === 'paid' || r.status === 'reduced') ? (r.payout_amount == null || r.payout_amount === '' ? ' · 금액 모름' : ' · ' + Number(r.payout_amount).toLocaleString('ko-KR') + '원') : '';
@@ -1603,6 +1704,15 @@
   window.clsAskImg = askImg;
   window.clsAskCopy = function () { if (typeof copyText === 'function') copyText(askText()); };
   window.CLS_DUE = { list: dueList, n: function () { staleWake(); return dueList().length; }, html: dueHtml, days: DUE_DAYS, stale: STALE_DAYS, wake: staleWake };
+  /* 📞 판 X965 — 청구 후 안부. 세는 자는 careList 하나 · 읽기는 CLS_DUE 와 같은 staleWake (5번 · 7번) */
+  window.CLS_CARE = { list: careList, n: function () { staleWake(); return careList().length; }, html: careHtml, text: careText, days: CARE_DAYS };
+  window.clsCareCopy = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (x && typeof copyText === 'function') copyText(careText(x.st));
+  };
+  window.clsCareGo = function (cid) { toClaim(cid, true); };
+  window.clsCareOk = function (id) { careMark(id, 'chide'); };
+  window.clsCareLater = function (id) { careMark(id, 'clater'); };
   /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
   window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
   window.clsStaleOk = function (id) { staleMark(id, 'hide'); };
@@ -1635,6 +1745,7 @@
   window.clsBoardLoad = function () { bdLoad(true); redraw(); };
   window.clsBoardSt = function (k) { BD.st = k; redraw(); };
   window.clsBoardGo = function (cid) { toClaim(cid, true); };
+  window.clsBoardCsv = function () { return bdExport(); };   /* ⬇ 판 X964 */
   window.clsBoardReal = function () { BD.real = !BD.real; redraw(); };
   window.clsGuideCopy = function () { if (typeof copyText === 'function') copyText(guideText()); };
   /* 고객 창 「🧾 청구」 에서 부릅니다 — 그 분을 들고 청구 화면의 첫 탭으로 */
@@ -1647,5 +1758,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
