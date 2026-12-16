@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ══════════════════════════════════════════════════════════════════
-     🧩 보장분석 → 상품 추천 (판 X962)
+     🧩 보장분석 → 상품 추천 (판 X985)
      사장님 말씀 2026-12-16 「고객의 나이를 입력하면 상품 + 약관 발췌 + 타당한 이유까지 한번에 만들고,
      고객의 보장분석을 넣으면, 상품 추천프로그램까지 만들어」 → 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘
      그리고 가독성이 떨어져 고객들도 보기 쉽도록 이해하도록 해줘야만해」
@@ -120,7 +120,7 @@ details.tg2>summary{cursor:pointer;color:var(--t-point);font-weight:800;min-heig
 .cw1 .nm{font-size:21px;font-weight:800}
 .cw1 .nm small{display:block;font-size:16px;font-weight:500;color:var(--t-sub)}
 .cw1 .st{justify-self:end;font-size:18px;font-weight:800;border-radius:999px;padding:6px 14px;white-space:nowrap}
-.st.ok{background:var(--t-pos-l);color:var(--t-pos-d)}.st.lo{background:var(--t-warn-l);color:var(--t-warn-d)}.st.no{background:var(--t-neg-l);color:var(--t-neg-d)}  /* 판 X966 뒤 — 연한 바탕 위 글씨는 -d 톤(대비 4.5 · check-coverprint [4]) */
+.st.ok{background:var(--t-pos-l);color:var(--t-pos-d)}.st.lo{background:var(--t-warn-l);color:var(--t-warn-d)}.st.no{background:var(--t-neg-l);color:var(--t-neg-d)}  /* 판 X986 뒤 — 연한 바탕 위 글씨는 -d 톤(대비 4.5 · check-coverprint [4]) */
 .cw1 .mt{grid-column:1/-1;height:22px;background:var(--t-bg);border-radius:11px;position:relative;overflow:hidden}
 .cw1 .mt i{position:absolute;top:0;bottom:0;left:0;border-radius:11px}
 .cw1 .mt .now{background:var(--t-ink)}.cw1 .mt .add{background:var(--t-point-l);border:2px dashed var(--t-point)}
@@ -163,7 +163,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 /* 설계사 보기에서 뽑으면 — 고객용 한 장이 나갑니다. 설계사 화면에는 💰 한장비교 금액(고객 제시 불가)이 있어 종이로는 안 내보냅니다.
    전에는 #pv 만 숨겨 <b>백지</b>가 나갔습니다 (check-coverprint [3]) */
 #cvPrint{display:none}@media print{#cvPrint{display:block}}
-/* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) */
+/* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X986) */
 .fsw{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .fsw .seg button{font-size:15px}
 .fcust{display:flex;gap:8px;align-items:center;font-weight:800;font-size:15px;min-height:44px;cursor:pointer}.fcust input{width:22px;height:22px}
@@ -654,7 +654,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (d.on != null) S.lines[+d.on].on = t.checked; else if (d.g != null) { S.lines[+d.g].g = t.value; S.lines[+d.g].n = false; }
   else if (d.lv != null) S.lines[+d.lv].v = Math.max(0, +t.value || 0); else if (d.e) S.edit[d.e] = Math.max(0, +t.value || 0);
   else if (d.t) { const [r, k] = d.t.split('|'); TG[r][k][0] = Math.max(0, +t.value || 0); saveTg(); } else return; render(); });
-/* ══ 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) ══════════════════════════════════
+/* ══ 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X986) ══════════════════════════════════
    사장님 말씀 2026-12-16 「설계 전후 비교자료를 가상으로 잡아보는거야 이거로 … 전체적인 가족 보험한장으로,
    가장을 지키는것들 기존에 내용들을 잘 풀어가보고 싶어」
    · 위의 추천 엔진(rows · chosen · near)을 사람마다 그대로 돌린다 — 따로 셈하지 않는다 (5번)

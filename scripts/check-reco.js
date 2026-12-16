@@ -1,4 +1,4 @@
-/* 🧩 보장분석 → 상품 추천 (판 X962 · 사장님 말씀 2026-12-16
+/* 🧩 보장분석 → 상품 추천 (판 X985 · 사장님 말씀 2026-12-16
    「고객의 나이를 입력하면 상품 + 약관 발췌 + 타당한 이유까지 한번에 만들고, 고객의 보장분석을 넣으면, 상품 추천프로그램까지 만들어」
    → 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘 그리고 가독성이 떨어져 고객들도 보기 쉽도록 이해하도록 해줘야만해」)
 
@@ -10,7 +10,7 @@
      [5] 고객 화면에는 금액이 한 줄도 없다 — 「고객 제시 불가」 회사 자료 (설계사 화면에는 「고객에게 보여 주지 마세요」)
      [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
-     [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X967 · 열어 보는 것은 check-ctgroup ④)
+     [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X986) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X967 · 열어 보는 것은 check-ctgroup ④)
      [9] 오늘 약속 옆 「🧩 보험추천」 (판 X972) — 나이를 모르면 짐작하지 않고 나이 칸부터
    node scripts/check-reco.js                       */
 'use strict';
@@ -22,7 +22,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const INS = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
 let bad = 0;
 const is = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) bad++; };
-console.log('🧩 보장분석 → 상품 추천 (판 X962)');
+console.log('🧩 보장분석 → 상품 추천 (판 X985)');
 
 console.log('\n[1] 앱 안에서 열린다');
 is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보험추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보험추천」');
@@ -140,7 +140,7 @@ srv.listen(0, async () => {
     const mh = await p.evaluate(() => document.getElementById('cv').getBoundingClientRect().height);
     is(mh <= 3200, `★★ 폰에서도 짧다 — ${Math.round(mh)}px (3,200 아래 · 손대기 전 7,229)`);
 
-    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966)');
+    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X986)');
     await p.setViewportSize({ width: 1280, height: 900 });
     const ls0 = await p.evaluate(() => Object.keys(localStorage).sort().join(','));
     await p.click('#vwF'); await p.waitForSelector('#fv .fm.big', { timeout: 5000 });
