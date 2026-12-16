@@ -145,7 +145,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (max-width:520px){.bar h1{display:none}.vw button{padding:0 12px;font-size:15px}.grid,.facts{grid-template-columns:1fr}.wrap{padding:10px 8px 80px}.box,.card,.cc{padding:16px}.cw1{grid-template-columns:minmax(0,1fr) auto}#cv h2{font-size:24px}.bar h1{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.bar,.key,#pv{display:none!important}body{background:#fff}.cc{break-inside:avoid;border:1px solid var(--t-line)}}
-/* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964) */
+/* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) */
 .fsw{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .fsw .seg button{font-size:15px}
 .fcust{display:flex;gap:8px;align-items:center;font-weight:800;font-size:15px;min-height:44px;cursor:pointer}.fcust input{width:22px;height:22px}
@@ -621,7 +621,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (d.on != null) S.lines[+d.on].on = t.checked; else if (d.g != null) { S.lines[+d.g].g = t.value; S.lines[+d.g].n = false; }
   else if (d.lv != null) S.lines[+d.lv].v = Math.max(0, +t.value || 0); else if (d.e) S.edit[d.e] = Math.max(0, +t.value || 0);
   else if (d.t) { const [r, k] = d.t.split('|'); TG[r][k][0] = Math.max(0, +t.value || 0); saveTg(); } else return; render(); });
-/* ══ 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964) ══════════════════════════════════
+/* ══ 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) ══════════════════════════════════
    사장님 말씀 2026-12-16 「설계 전후 비교자료를 가상으로 잡아보는거야 이거로 … 전체적인 가족 보험한장으로,
    가장을 지키는것들 기존에 내용들을 잘 풀어가보고 싶어」
    · 위의 추천 엔진(rows · chosen · near)을 사람마다 그대로 돌린다 — 따로 셈하지 않는다 (5번)

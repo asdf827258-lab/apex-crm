@@ -10,7 +10,7 @@
      [5] 고객 화면에는 금액이 한 줄도 없다 — 「고객 제시 불가」 회사 자료 (설계사 화면에는 「고객에게 보여 주지 마세요」)
      [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
-     [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X965 · 열어 보는 것은 check-ctgroup ④)
+     [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X965 · 열어 보는 것은 check-ctgroup ④)
    node scripts/check-reco.js                       */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -121,7 +121,7 @@ srv.listen(0, async () => {
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (폰 390)');
 
-    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X964)');
+    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966)');
     await p.setViewportSize({ width: 1280, height: 900 });
     const ls0 = await p.evaluate(() => Object.keys(localStorage).sort().join(','));
     await p.click('#vwF'); await p.waitForSelector('#fv .fm.big', { timeout: 5000 });

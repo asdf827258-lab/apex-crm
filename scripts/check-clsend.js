@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -58,7 +58,7 @@ if (RV === 44) JS = JS.replace("var G = resultLines(row), t = '[' + G.title + ']
 if (RV === 45) JS = JS.replace("if (BD.busy || (BD.tried && !force)) return;", "if (BD.busy) return;");
 if (RV === 46) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() !== 'ok') { BD.err = 'rule'; return; }", "");
 if (RV === 47) JS = JS.replace("if (r.payout_amount == null || r.payout_amount === '') unk++;\n        else sum", "sum");
-if (RV === 48) JS = JS.replace("    if (BD.real) return n;\n", "    return n;\n");
+if (RV === 48) JS = JS.replace("    if (real) return n;\n", "    return n;\n");
 if (RV === 49) JS = JS.replace("  var BD_FIRST = ['supplement', 'reappeal', 'intake'];", "  var BD_FIRST = [];");
 if (RV === 51) JS = JS.replace("if (STB.busy || o.day === today) return;", "if (STB.busy) return;");
 if (RV === 52) JS = JS.replace("    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;\n    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;", "    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;");
@@ -72,6 +72,11 @@ if (RV === 59) JS = JS.replace("var no = testNo() || testSet();", "var no = (fax
 if (RV === 60) JS = JS.replace("say('시험 팩스를 보냈습니다');", "say('시험 팩스를 보냈습니다'); afterSend(k, 'fax', { via: 'app' });");
 if (RV === 61) JS = JS.replace("    if (test) { g.fillStyle = '#F04452';", "    if (false) { g.fillStyle = '#F04452';");
 if (RV === 62) JS = JS.replace("if (n.length < 8 || n.length > 12) { say(", "if (!n) { say(");
+if (RV === 63) JS = JS.replace("      if (real) row.push(r.diagnosis || '');", "      row.push(r.diagnosis || '');");
+if (RV === 64) JS = JS.replace("    if (real && !window.confirm(", "    if (false && !window.confirm(");
+if (RV === 65) JS = JS.replace("((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0))", "String(Number(r.payout_amount) || 0)");
+if (RV === 66) JS = JS.replace("      if (/^[=+\\-@]/.test(v)) v = \"'\" + v;\n", "");
+if (RV === 67) JS = JS.replace("var row = [stName(r.status), bdName(r.client_id, real),", "var row = [stName(r.status), bdName(r.client_id, true),");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -537,6 +542,39 @@ console.log('\n⑤-15 🧪 내 팩스로 시험 보내기 (판 X960)');
   is(!store.apex_cls_testfax_v1, '  이상한 번호(숫자 8자리 미만)는 안 받는다');
   ans = '0504-418-0366'; ctx.clsTestSet();
   is(JSON.parse(store.apex_cls_testfax_v1 || '""') === '0504-418-0366', '  내 시험 번호를 이 기기에 적어 둔다');
+}
+
+console.log('\n⑤-16 ⬇ 청구 기록 엑셀 (판 X964)');
+{
+  const vm = require('vm'); let asked = 0, ans = true, got = null;
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+    OSC: { list: [{ id: 'c1', name: '홍길동' }] },
+    clmStName: v => ({ supplement: '보완 필요', paid: '지급', reduced: '감액 지급', intake: '접수' })[v] || v,
+    osMaskName: n => n.charAt(0) + '○○', osCsvDown: (n, c) => { got = { n, c }; return true; } };
+  ctx.window = ctx; ctx.confirm = () => { asked++; return ans; }; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T || {};
+  const rows = [
+    { id: 'a', client_id: 'c1', status: 'paid', payout_amount: 800000, diagnosis: '=급성 충수염', treated_at: '2026-12-03', updated_at: '2026-12-10T01:00:00Z', docs_json: { sent: [{ co: '메리츠화재' }] } },
+    { id: 'b', client_id: 'c1', status: 'reduced', payout_amount: null, diagnosis: '골절, 손목', updated_at: '2026-12-12' },
+    { id: 'c', client_id: 'c9', status: 'supplement', updated_at: '2026-12-01' }];
+  const m = T.bdCsv ? T.bdCsv(rows, 'all', false) : '';
+  is(m && !/홍길동|충수염|골절|진단명/.test(m) && /홍○○/.test(m), '  가린 파일 — 실명 · 진단명 칸이 없다 (3번)');
+  is(/모름/.test(m) && /,800000,/.test(m) && !/,0,/.test(m), '  지급액은 적힌 줄만 원 숫자 · 안 적었으면 「모름」 (1번 · null ≠ 0)');
+  is(m.split('\r\n').length === 4 && /^상태,고객,치료일,보낸 보험사,지급액\(원\),고친 날$/.test(m.split('\r\n')[0]) && /명단에 없는 고객/.test(m), '  머리줄 + 세 줄 · 명단에 없으면 지어 적지 않는다');
+  const r = T.bdCsv ? T.bdCsv(rows, 'all', true) : '';
+  is(/홍길동/.test(r) && /,'=급성 충수염/.test(r) && /"골절, 손목"/.test(r), '  실명 파일 — 실명 · 진단명 · = 로 시작하는 칸은 식으로 안 읽히게 · 쉼표 칸은 따옴표로');
+  is(T.bdCsv && T.bdCsv(rows, 'paid', false).split('\r\n').length === 2, '  칩으로 좁혔으면 보이는 것만');
+  T.BD.rows = rows; T.BD.st = 'all'; T.BD.real = false; asked = 0; got = null;
+  ctx.clsBoardCsv();
+  is(asked === 0 && got && !/홍길동/.test(got.c) && !/_실명/.test(got.n), '  가린 파일은 묻지 않고 내려받는다');
+  T.BD.real = true; ans = false; got = null; ctx.clsBoardCsv();
+  is(asked === 1 && got === null, '  실명 파일은 한 번 더 묻고, 아니오면 아무것도 안 내려받는다');
+  ans = true; ctx.clsBoardCsv();
+  is(got && /_실명\.csv$/.test(got.n) && /홍길동/.test(got.c), '  예를 누르면 실명 파일 · 파일 이름에 「실명」');
+  is(!/osClient|\.from\(|fetch/.test(fnOf('bdCsv') + fnOf('bdExport')), '  서버를 또 부르지 않는다 — 받아 둔 줄만 (7번)');
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
