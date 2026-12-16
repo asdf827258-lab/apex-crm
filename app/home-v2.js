@@ -2061,6 +2061,9 @@
     /* 📮 판 X910 — 청구 챙김(보낸 지 며칠 지난 청구). 세는 자는 apex-claim-send.js 의 CLS_DUE 하나 — 시트 줄과 같은 자 (5번) */
     var cd = T(function () { return g.CLS_DUE ? g.CLS_DUE.n() : 0; }, 0);
     if (cd) S.push('📮 확인할 청구 ' + cd + '건');
+    /* 📞 판 X965 — 청구 후 안부(정리한 지 석 달). 세는 자는 apex-claim-send.js 의 CLS_CARE 하나 (5번) */
+    var cc = T(function () { return g.CLS_CARE ? g.CLS_CARE.n() : 0; }, 0);
+    if (cc) S.push('📞 청구 후 안부 ' + cc + '분');
     /* 📣 판 X956 — 한 장 흐름(한 번 더 · 상담 · 소개 · 안부). 세는 자는 apex-insight-news.js 의 INW_DUE 하나 (5번) */
     var idn = T(function () { return g.INW_DUE ? g.INW_DUE.n() : 0; }, 0);
     if (idn) S.push('📣 한 장 ' + idn + '분');
@@ -2201,6 +2204,7 @@
     });
     if (Kf.length) h += '<div class="jvdone">✓ 오늘 마치거나 넘긴 ' + Kf.length + '곳은 내일 다시 확인해요(단계를 바꾼 분은 다시 안 서요)</div>';
     h += T(function () { return g.CLS_DUE ? g.CLS_DUE.html() : ''; }, '');   /* 📮 판 X910 — 확인할 청구 (몸은 apex-claim-send.js) */
+    h += T(function () { return g.CLS_CARE ? g.CLS_CARE.html() : ''; }, '');   /* 📞 판 X965 — 청구 후 안부 (몸은 apex-claim-send.js) */
     h += T(function () { return g.INW_DUE ? g.INW_DUE.html() : ''; }, '');   /* 📣 판 X956 — 한 장 흐름 오늘 할 것 (몸은 apex-insight-news.js) */
     h += T(function () { return g.MY_PROMISE ? g.MY_PROMISE.html() : ''; }, '');   /* 💬 판 X577 — 내가 한 약속 · 카톡 붙여넣기 (몸은 my-promise.js) */
     /* ⏳ 판 X596 — <b>밀린 것</b>을 「앞으로」 위에 따로 세웁니다. 지난 것을 2주 목록에

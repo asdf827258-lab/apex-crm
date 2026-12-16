@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -64,7 +64,7 @@ if (RV === 51) JS = JS.replace("if (STB.busy || o.day === today) return;", "if (
 if (RV === 52) JS = JS.replace("    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;\n    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;", "    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;");
 if (RV === 53) JS = JS.replace("if (hide[x.id] && hide[x.id] === x.at) return;", "if (hide[x.id]) return;");
 if (RV === 54) JS = JS.replace("STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7", "STALE_ST = ['supplement', 'reappeal', 'paid'], STALE_DAYS = 7");
-if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', STALE_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', STALE_ST)");
+if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', READ_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', READ_ST)");
 if (RV === 56) JS = JS.replace("      o2.day = today; o2.err = err || '';", "      if (!err) o2.day = today; o2.err = err || '';");
 if (RV === 57) JS = JS.replace("      if (rows) o2.rows = rows.map(", "      o2.rows = (rows || []).map(");
 if (RV === 58) JS = JS.replace("      if (!ok) { end(null); return null; }\n      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });", "      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });");
@@ -75,6 +75,14 @@ if (RV === 62) JS = JS.replace("if (n.length < 8 || n.length > 12) { say(", "if 
 if (RV === 63) JS = JS.replace("      if (real) row.push(r.diagnosis || '');", "      row.push(r.diagnosis || '');");
 if (RV === 64) JS = JS.replace("    if (real && !window.confirm(", "    if (false && !window.confirm(");
 if (RV === 65) JS = JS.replace("((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0))", "String(Number(r.payout_amount) || 0)");
+if (RV === 68) JS = JS.replace("      if (d < CARE_DAYS || d > CARE_TILL) return;\n", "      if (d > CARE_TILL) return;\n");
+if (RV === 69) JS = JS.replace("      if (open[cid] && open[cid] > t) return;", "");
+if (RV === 70) JS = JS.replace("      if (!last[x.cid] || Date.parse(last[x.cid].at) < t) last[x.cid] = x;", "      last[x.cid + x.id] = x;");
+if (RV === 71) JS = JS.replace("      if (hide[x.id] && hide[x.id] === x.at) return;      /* 연락함", "      /* 연락함");
+if (RV === 72) JS = JS.replace("    var t = '[안부 인사]\\n고객님, 안녕하세요'", "    var t = '[안부 인사]\\n' + ((window.OSC && OSC.list[0]) || {}).name + '님, 안녕하세요'");
+if (RV === 73) JS = JS.replace("      '\\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';", "      '';");
+if (RV === 74) JS = JS.replace("n: function () { staleWake(); return careList().length; }", "n: function () { return careList().length; }");
+if (RV === 75) JS = JS.replace("window.clsCareGo = function (cid) { toClaim(cid, true); };", "window.clsCareGo = function (cid) { toClaim(cid); };");
 if (RV === 66) JS = JS.replace("      if (/^[=+\\-@]/.test(v)) v = \"'\" + v;\n", "");
 if (RV === 67) JS = JS.replace("var row = [stName(r.status), bdName(r.client_id, real),", "var row = [stName(r.status), bdName(r.client_id, true),");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
@@ -575,6 +583,55 @@ console.log('\n⑤-16 ⬇ 청구 기록 엑셀 (판 X964)');
   ans = true; ctx.clsBoardCsv();
   is(got && /_실명\.csv$/.test(got.n) && /홍길동/.test(got.c), '  예를 누르면 실명 파일 · 파일 이름에 「실명」');
   is(!/osClient|\.from\(|fetch/.test(fnOf('bdCsv') + fnOf('bdExport')), '  서버를 또 부르지 않는다 — 받아 둔 줄만 (7번)');
+}
+
+console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
+{
+  const vm = require('vm'), store = {}; let calls = 0, inSt = null, copied = '', went = null, NOW = Date.now();
+  const D = n => new Date(NOW - n * 864e5).toISOString();
+  const srv = [
+    { id: 'a1', client_id: 'c1', status: 'paid', updated_at: D(95) },        /* 선다 */
+    { id: 'a0', client_id: 'c1', status: 'paid', updated_at: D(140) },       /* 같은 분 옛 것 — 한 줄만 */
+    { id: 'b1', client_id: 'c2', status: 'denied', updated_at: D(100) },     /* 선다 */
+    { id: 'c1', client_id: 'c3', status: 'paid', updated_at: D(30) },        /* 아직 석 달 안 됨 */
+    { id: 'd1', client_id: 'c4', status: 'paid', updated_at: D(200) },       /* 너무 지남 */
+    { id: 'e1', client_id: 'c5', status: 'paid', updated_at: D(120) },
+    { id: 'e2', client_id: 'c5', status: 'intake', updated_at: D(10) },      /* 그 뒤 새 청구 진행 중 */
+    { id: 'f1', client_id: 'c6', status: 'supplement', updated_at: D(100) }];/* 끝난 청구가 아님 */
+  const q = { select() { return q; }, in(k, v) { inSt = v; return q; }, limit() { calls++; return { then(f) { f({ data: srv }); } }; } };
+  class FD extends Date { constructor(...a) { if (!a.length) super(NOW); else super(...a); } static now() { return NOW; } }
+  const ctx = { console, Date: FD, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise,
+    setTimeout: (f) => { f(); return 0; },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, hidden: false },
+    OSC: { list: [{ id: 'c1', name: '홍길동' }, { id: 'c2', name: '홍길순' }] }, OS: { profile: { name: '윤설계' } },
+    clmStName: v => ({ paid: '지급', denied: '부지급', supplement: '보완 필요', intake: '접수' })[v] || v,
+    clmReady: () => 'ok', osClient: () => ({ from: t => (t === 'claims' ? q : null) }),
+    copyText: t => { copied = t; }, cusGo: o => { went = o; }, clmOpen: () => { went = 'NEW'; } };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const C = ctx.CLS_CARE || { n() { return -1; }, list() { return []; }, html() { return ''; }, text() { return ''; } };
+  const n1 = C.n(); ctx.CLS_DUE && ctx.CLS_DUE.n(); C.n();
+  is(calls === 1, '  안부도 「오래 멈춘 청구」 와 같은 하루 한 번 읽기 — 서버를 더 안 부른다 (7번) — 읽은 수 ' + calls);
+  is(Array.isArray(inSt) && ['paid', 'reduced', 'denied', 'closed', 'intake', 'supplement', 'reappeal'].every(x => inSt.indexOf(x) >= 0), '  끝난 청구(지급 · 감액 · 부지급 · 종결)와 진행 중인 것을 같이 받는다');
+  const L = C.list().map(x => x.id).join(',');
+  is(L === 'b1,a1' && n1 === 2, '  정리한 지 90~150일 · 한 분에 한 줄 · 뒤에 새 청구가 진행 중이면 안 선다 (받은 ' + L + ')');
+  const H = C.html();
+  is(/📞 청구 후 안부 <small>2분/.test(H) && /홍길동님 · 지급/.test(H) && /95일/.test(H) && /마지막으로 고친 날/.test(H) && /상품을 고르지 않습니다/.test(H), '  줄이 「누구 · 결과 · 며칠」 을 말하고, 날짜를 무엇으로 세는지 · 앱이 상품을 안 고른다고 밝힌다 (1번)');
+  const T1 = C.text('paid'), T2 = C.text('denied');
+  is(/^\[안부 인사\]\n고객님/.test(T1) && !/홍길|원\b|만원|진단/.test(T1) && /\?/.test(T1), '  안부 글은 「고객님」 · 이름 · 금액 · 병명 없음 · 묻는 말 (3번)');
+  is(/보험사 심사 결과에 따릅니다/.test(T1) && /점검해 봐도 좋을까요\?/.test(T1) && !/추천|가입하세요|보장됩니다/.test(T1), '  보장 점검은 묻기까지만 · 「심사 결과에 따릅니다」 를 뺀 적이 없다 (2번)');
+  is(/궁금한 점이 남아/.test(T2) && !/궁금한 점이 남아/.test(T1), '  부지급 · 감액이면 「궁금한 점」 한 줄을 더한다');
+  ctx.clsCareCopy('a1');
+  is(copied === C.text('paid'), '  「💬 안부 글 복사」 는 그 글을 복사한다');
+  ctx.clsCareGo('c1');
+  is(went && went.cli === 'c1' && went.tab === 'cov', '  「🛡 보장 · 청구 보기」 는 그 분 고객 창 「보장」 칸으로 — 새 적기 칸은 안 연다');
+  ctx.clsCareOk('a1');
+  is(C.list().map(x => x.id).join(',') === 'b1', '  「✓ 연락함」 을 누르면 빠진다');
+  ctx.clsCareLater('b1');
+  is(C.list().length === 0, '  「⏭ 2주 뒤 다시」 를 누르면 그동안 숨는다');
+  NOW += 15 * 864e5;
+  is(C.list().map(x => x.id).join(',') === 'b1', '  2주가 지나면 다시 선다 (연락함은 그대로 빠져 있음)');
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
