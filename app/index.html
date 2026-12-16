@@ -23486,8 +23486,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 10:04';
-var APP_BUILD_NOTE='👥 <b>신입 교과서 「한눈에」 — 교육생 여럿을 한 표로</b>(판 X958 · 사장님 말씀 2026-12-15 「그 다음것 해」 → 관리자 한 장) — 교과서 위 탭 「👥 한눈에」: 교육생마다 과제 n/44 · 판정(통과 / 보완교육·재평가) · 역량 · 준법 · 4주 지남 · 다시 볼 과제(2점 이하). 미통과·4주 지난 분이 맨 위. 이름을 누르면 그 교육생 채점표로. 입사일이 없으면 주차를 지어 적지 않습니다. 관리자는 앱 안에서 로그인하면 팀 교육생이 모입니다. ── 같이 실려 나가는 판: X957 ⏳ 오래 멈춘 청구를 오늘 화면에 · X954 소개받았어요 · 이번 주 3개 기사 · 안부 한 장 · 지난주 돌아보기 · X953 모듈 켜고 끄기.';
+var APP_BUILD='2026-12-16 10:05';
+var APP_BUILD_NOTE='📆 <b>오늘에 한 장 · 4년 관리 잇기 · 고객 창 이력 · 🎂 축하 · ⚡📖 판 비교 · 👥 팀</b>(판 X956 · 사장님 말씀 2026-12-16 「머지해주고, 이걸 오늘에다가 활용할수 있도록 만들어」 · 「응 순서대로 다 해주고, 가장 중요한건 오늘과 더불어서 고객관리를 디테일하게 4년동안 꾸준한 관리가 필요해요」) — 홈 🛰 자비스가 챙기는 중에 「📣 한 장 — 오늘 할 것」(한 번 더·상담·소개·안부·생일·가입 주년, 줄마다 끝내는 단추) · ✅ 계약하면 계약일을 적어 📆 4년 유지관리(48개월)에 바로 · 고객 창에 「📣 이분과 주고받은 한 장」+4년 몇 개월째+📜 다음 한 장 · 🎂 생일·🎉 가입 1~4주년 축하 한 장(권유 없음) · 짧게/길게 답장 비교 · 팀장 👥 팀 한 장(숫자만)';
 
 
 
@@ -86569,6 +86569,8 @@ function osClientDetailHtml(c){
     cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
+    /* 📣 판 X956 — 이분과 주고받은 한 장 · 📆 4년 유지관리 몇 개월째 · 📜 다음 한 장 (몸은 apex-insight-news.js INW_CUST · 저장 없음) */
+    cusSec('talk',(function(){ try{ var b=(typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id,1):''; return b?cuwFold('inw','📣 한 장 · 📆 4년 관리','주고받은 한 장 · 몇 개월째 · 다음 한 장',b):''; }catch(eIC){ return ''; } })())+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
@@ -96242,6 +96244,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x954"></script>
+<script src="apex-insight-news.js?v=20261216x956"></script>
 </body>
 </html>
