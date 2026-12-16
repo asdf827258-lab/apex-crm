@@ -119,6 +119,8 @@
       '.cv2 .sit-h b{font-size:15px;color:var(--blue)}',
       '.cv2 .sit-h button{height:44px;padding:0 6px;font-size:14px;font-weight:700;color:var(--sub2)}',
       '.cv2 .sit-care{display:inline-block;font-size:20px;font-weight:800;margin-top:2px}',
+      '.cv2 .sit-mod{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.45;color:var(--ink)}',
+      '.cv2 .sit-mod button{flex:none;margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:800}',
       '.cv2 .sit-w{font-size:16px;line-height:1.5;margin-top:6px;color:var(--ink)}',
       '.cv2 .sit-empty{display:block;width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--sub2);text-align:left;line-height:1.45}',
       '.cv2 .sit-n{display:flex;gap:10px;align-items:baseline;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:14px;min-height:44px}',
@@ -388,7 +390,7 @@
   function sitHtml(c) {
     var m = meta(c.id), nx = nextTxt(c);
     return '<div class="sit"><div class="sit-h"><b>지금 상황</b><button type="button" onclick="cusV2Care()">' + (m.care ? '바꾸기' : '고르기') + '</button></div>' +
-      (m.care ? '<div class="sit-care">' + E(m.care) + '</div>' : '<button type="button" class="sit-empty" onclick="cusV2Care()">결혼·출산·이사 같은 일이 상담의 문을 엽니다 — 골라 주세요</button>') +
+      (m.care ? '<div class="sit-care">' + E(m.care) + '</div>' + modHint(m.care) : '<button type="button" class="sit-empty" onclick="cusV2Care()">결혼·출산·이사 같은 일이 상담의 문을 엽니다 — 골라 주세요</button>') +
       (m.worry ? '<div class="sit-w">「' + E(m.worry) + '」</div>' : '<button type="button" class="sit-empty" onclick="cusV2Worry()">무엇을 제일 걱정하신다고 하셨나요? — 그 한마디가 다음 통화 첫 문장이 됩니다</button>') +
       '<button type="button" class="sit-n" onclick="cusTab(\'talk\')' + (nx ? '' : ';cuwNxOpen()') + '"><span>다음 할 일</span><b>' + (nx ? E(nx) : '아직 안 잡았어요 — 잡기 ›') + '</b></button></div>';
   }
@@ -409,6 +411,24 @@
     '부모님 일': [{ tab: 'frmake' }],
     '은퇴 준비': [{ tab: 'finance', track: 'w' }, { tab: 'finance', track: 'c' }]
   };
+  /* 🏢 판 X978 — 사장님 고른 안 (2026-12-16 「다음 파트」 → 「사업자 고객 → 법인 모듈」).
+     지금 상황이 「개업 · 사업」 인 분은 위 CARE_APP 이 이미 「사업자 진단」 을 권합니다. 그런데 🏢 법인 모듈(index MOD_LIST · 판 X953)을
+     꺼 두면 메뉴에 그 갈래가 안 서서, 설계사는 그런 일이 앱에 있는 줄 모릅니다. 그래서 <b>꺼져 있을 때만</b> 이 자리에 켜기 한 줄을 세웁니다.
+     ★ 상황 → 모듈 표는 여기 한 곳 (5번). 모듈 이름 · 설명은 MOD_LIST 에서 읽고, 켜고 끄기는 modSet 하나로(새로 저장하지 않음).
+     ★ 켜졌는지 모르면(modOn 이 없으면) 아무것도 안 세웁니다 — 모름을 「꺼짐」 으로 단정해 조르지 않습니다 (1번). */
+  var CARE_MOD = { '개업 · 사업': 'biz' };
+  function modHint(care) {
+    var k = CARE_MOD[care]; if (!k) return '';
+    if (T(function () { return typeof g.modOn !== 'function' || g.modOn(k); }, true)) return '';
+    var m = (T(function () { return g.MOD_LIST; }, []) || []).filter(function (x) { return x.k === k; })[0];
+    if (!m) return '';
+    return '<div class="sit-mod" data-mod-hint="' + k + '"><span>' + m.e + ' <b>' + E(m.t) + '</b> 일이 꺼져 있어요 — 켜면 ' + E(m.d) + '이 메뉴에 섭니다</span>' +
+      '<button type="button" onclick="cusV2ModOn(\'' + k + '\')">켜기</button></div>';
+  }
+  function modOnNow(k) {
+    T(function () { g.modSet(k, true); }, null);
+    paint();
+  }
   /* ➕ 판 X558 — 사장님 말씀 (2026-11-25) 「상황에 추천하는 메뉴 두개 정도 있는데 내가 추가할수 있도록 해줘 다른 사람은 손 못대게」.
      위 CARE_APP(기본 한두 개)는 그대로 두고, 사장님이 정한 <b>차례 전체</b>(기본도 그 안에서 자리를 옮길 수 있음 · 더한 것)를 먼저 세웁니다.
      사장님 말씀 「맨위에 세개 가장 추천하는것을 오늘에서 클릭 안하고 뜰수 있도록」 — 이 차례의 앞 셋이 오늘 카드에 바로 서고, 나머지는 「모두 보기」.
@@ -1120,6 +1140,7 @@
   g.cusV2Say = function (ch) { say('', ch); };
   g.cusV2Close = close;
   g.cusV2Care = careSheet;
+  g.cusV2ModOn = modOnNow;   /* 🏢 판 X978 */
   g.cusV2CarePut = carePut;
   g.cusV2Worry = worrySheet;
   g.cusV2WorryPut = worryPut;
