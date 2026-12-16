@@ -440,7 +440,7 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
       is(!eErr.length, '교육자료 펼침 오류 없음 ' + eErr.join(' | '));
     }
 
-    console.log('\n[18] 👥 한눈에 — 관리자가 교육생 여럿을 한 표로 (판 X956)');
+    console.log('\n[18] 👥 한눈에 — 관리자가 교육생 여럿을 한 표로 (판 X957)');
     {
       is((RA => /snJudge\(/.test(RA) && /snStageNow\(/.test(RA) && !/isDone\(|scoreOf\(/.test(RA))(PG.slice(PG.indexOf('function renderAll'), PG.indexOf('function tabBtn'))),
         '판정 · 지금 단계는 snJudge · snStageNow 한 곳을 부른다 — 한눈에 표가 다시 세지 않는다(5번)');
