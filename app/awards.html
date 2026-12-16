@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>🏆 시상식 PPT 만들기 · APEX</title>
 <!-- ══════════════════════════════════════════════════════════════════
-     awards.html — 🏆 <b>시상식 PPT 만들기</b> (판 X984)
+     awards.html — 🏆 <b>시상식 PPT 만들기</b> (판 X984 · 바로 적기 판 X988 → awards-type.js)
 
      사장님 말씀 (2026-12-15) — 「각자 업적에 맞는, 등급에 맞는 사람만 입력하면
      자동으로 어워즈 자료가 완성되는 pptx 버전으로 자동화 되는 시상식 자료 …
@@ -103,35 +103,60 @@
   details.more[open] summary::before{content:'▾'}
   details.more summary small{font-weight:400;font-size:12px}
   details.more[open] summary{margin-bottom:10px}
+  .awt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .awt-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
+  .awt-tabs button[aria-pressed=true]{background:#fff;color:var(--gold2);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .awt-g{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:#fff}
+  .awt-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .awt-h .awt-a{flex:1;min-height:40px;font-weight:700;color:var(--gold2);background:#fbf6ea}
+  .awt-n{font-size:13px;color:var(--sub);white-space:nowrap}
+  .awt-x{flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--sub);font-size:15px;cursor:pointer}
+  .awt-t{display:block;width:100%;min-height:64px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
+  .awt-t:focus{outline:2px solid var(--gold);outline-offset:0}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>🏆 <b>시상식 PPT</b> 만들기</h1>
-  <p>엑셀에 <b>수상자만</b> 한 줄씩 적어 넣으면 PowerPoint 한 벌이 나옵니다. 엑셀·사진은 <b>이 기기 안에서만</b> 씁니다.</p>
+  <p>상마다 <b>수상자 이름만</b> 적으면 PowerPoint 한 벌이 나옵니다. 명단·사진은 <b>이 기기 안에서만</b> 씁니다.</p>
 </header>
 <div class="inapp" id="awdInApp" hidden>카카오톡·인스타 같은 앱 안 브라우저에서는 파일 저장이 막히는 일이 많습니다 — 크롬·사파리·엣지에서 열어 주세요.</div>
 <main>
   <section class="col">
     <div class="card">
-      <h2><em>1</em> 양식 받기</h2>
-      <p class="hint">한 줄에 한 분 — <b>상 · 성함</b> 만 적으면 됩니다. 3W 는 <b>주수</b>도 적습니다.<br>
-        <span class="eg">상 칸 예시 : <b>3W</b> · <b>NOBLESS CLUB</b> · <b>ROYAL CLUB</b> · <b>MVP</b> · <b>최우수 지점</b></span></p>
-      <button class="btn sub" id="awdTpl" type="button">📄 엑셀 양식 받기</button>
-      <button class="btn sub" id="awdDemo" type="button">👀 예시로 먼저 보기</button>
-    </div>
-
-    <div class="card">
-      <h2><em>2</em> 채운 엑셀 넣기</h2>
-      <div class="drop" id="awdXlDrop" role="button" tabindex="0"><div>📊</div><div><b id="awdXlT">엑셀 넣기</b><small>받은 양식에 적은 .xlsx</small></div></div>
-      <input type="file" id="awdXl" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-      <div class="drop" id="awdPhDrop" role="button" tabindex="0"><div>🖼</div><div><b id="awdPhT">사진 넣기 (없어도 됩니다)</b><small>여러 장 한꺼번에 · 파일 이름에 성함이 있으면 저절로 짝</small></div></div>
+      <h2><em>1</em> 수상자 적기</h2>
+      <div class="awt-tabs" id="awtTabs" role="group" aria-label="적는 길">
+        <button type="button" data-m="type" aria-pressed="true">✍️ 바로 적기</button>
+        <button type="button" data-m="xl" aria-pressed="false">📊 엑셀로 넣기</button>
+      </div>
+      <div id="awtType">
+        <p class="hint">상마다 <b>한 줄에 한 분</b> — 카톡·엑셀에서 그대로 붙여 넣어도 됩니다. 적은 것은 이 기기에 <b>저절로 남아</b> 다음 달엔 고칠 줄만 고치면 됩니다.<br>
+          <span class="eg">예: <b>홍길동 50 지점장 견본지점</b> (3W 는 숫자가 주수) · 「…사업단」 은 사업단, 「…지점」 은 지점으로 알아서 들어갑니다</span></p>
+        <div id="awtBox"></div>
+        <div class="row2">
+          <button class="btn sub" id="awtAddClub" type="button">＋ 클럽 등급</button>
+          <button class="btn sub" id="awtAddMvp" type="button">＋ MVP 부문</button>
+        </div>
+        <div class="row2">
+          <button class="btn sub" id="awtDemo" type="button">👀 예시로 채워 보기</button>
+          <button class="btn sub" id="awtClear" type="button">🧹 모두 지우기</button>
+        </div>
+      </div>
+      <div id="awdXlBox" hidden>
+        <p class="hint">한 줄에 한 분 — <b>상 · 성함</b> 만 적으면 됩니다. 3W 는 <b>주수</b>도 적습니다.<br>
+          <span class="eg">상 칸 예시 : <b>3W</b> · <b>NOBLESS CLUB</b> · <b>ROYAL CLUB</b> · <b>MVP</b> · <b>최우수 지점</b></span></p>
+        <button class="btn sub" id="awdTpl" type="button">📄 엑셀 양식 받기</button>
+        <button class="btn sub" id="awdDemo" type="button">👀 예시로 먼저 보기</button>
+        <div class="drop" id="awdXlDrop" role="button" tabindex="0" style="margin-top:10px"><div>📊</div><div><b id="awdXlT">엑셀 넣기</b><small>받은 양식에 적은 .xlsx</small></div></div>
+        <input type="file" id="awdXl" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      </div>
+      <div class="drop" id="awdPhDrop" role="button" tabindex="0" style="margin-top:12px"><div>🖼</div><div><b id="awdPhT">사진 넣기 (없어도 됩니다)</b><small>여러 장 한꺼번에 · 파일 이름에 성함이 있으면 저절로 짝 · 배경 지운 PNG 가 가장 예쁩니다</small></div></div>
       <input type="file" id="awdPh" accept="image/*" multiple hidden>
     </div>
 
     <div class="card">
-      <h2><em>3</em> 만들기</h2>
+      <h2><em>2</em> 만들기</h2>
       <label class="f"><span>본부 이름 (표지에 나옵니다)</span><input type="text" id="awdOrg" placeholder="예: 온탑본부"></label>
       <div class="themes" id="awdThemes"></div>
       <button class="btn main" id="awdGo" type="button" disabled>🏆 PPT 만들기</button>
@@ -157,7 +182,7 @@
     <div class="card">
       <h2>읽은 명단</h2>
       <div id="awdSum"></div>
-      <div id="awdList"><p class="empty">엑셀을 넣으면 여기에 누가 어느 상으로 들어가는지, 어느 줄을 왜 뺐는지 나옵니다.</p></div>
+      <div id="awdList"><p class="empty">왼쪽 칸에 이름을 적으면 여기에 누가 어느 상으로 들어가는지 바로 나옵니다.</p></div>
     </div>
   </section>
 </main>
@@ -165,6 +190,7 @@
 <script src="vendor/pptxgen-4.0.1.bundle.js"></script>
 <script src="vendor/mp4-muxer-5.2.2.js"></script>
 <script src="awards-deck.js"></script>
+<script src="awards-type.js"></script>
 <script>
 'use strict';
 /* ---------------- 칸 표 — 무엇을 읽는지 <b>이 표 하나가</b> 답합니다 (5번) ----------------
@@ -293,9 +319,11 @@ function awdParse(sheets){
 }
 
 /* ---------------- 사진 짝 — 「사진 파일」 칸 → 파일 이름 속 성함 → 손으로 ---------------- */
+/* 사진 고른 것의 열쇠 — 줄 번호가 아니라 상·성함 (바로 적기에서 줄이 밀려도 안 풀림) */
+function awdKey(it){ return it.src + ':' + awdNorm(it.award || it.unit) + ':' + awdNorm(it.name) + ':' + (it.name ? '' : it.row); }
 function awdBase(fn){ return awdNorm(String(fn).replace(/\.[a-z0-9]{2,5}$/i, '')); }
 function awdPhotoFor(it){
-  var key = it.src + ':' + it.row;
+  var key = awdKey(it);
   if (awd.pick[key] != null) return awd.pick[key] < 0 ? {i:-1, how:'none'} : {i: awd.pick[key], how:'pick'};
   if (!awd.files.length) return {i:-1, how:'nofile'};
   if (it.file){
@@ -329,18 +357,18 @@ function awdPaint(){
     (cats.length ? '<p class="note">MVP 부문 — ' + cats.map(function(c){ return '<span class="tier">' + awdEsc(c) + '</span>'; }).join(' ') + (document.getElementById('awdVideo').checked ? ' <small>(부문마다 소개 영상)</small>' : '') + '</p>' : '') +
     (ex || rv ? '<p class="note">따로 넣은 시트 — ' + [ex ? '공지 ' + ex + '줄' : '', rv ? '사업단 리뷰 ' + rv + '곳' : ''].filter(Boolean).join(' · ') + '</p>' : '') +
     (!awd.demo && P.rows.some(function(r){ return /^(홍길[동순]|[김이박]예시)$/.test(r.name || ''); })
-      ? '<p class="note" style="color:#b03a2e">⚠ 양식의 예시 줄(홍길동 · 홍길순 · ○예시)이 남아 있습니다 — 그대로 두면 PPT 에 들어갑니다. 지우고 다시 넣어 주세요.</p>' : '');
+      ? '<p class="note" style="color:#b03a2e">⚠ 예시 이름(홍길동 · 홍길순 · ○예시)이 들어 있습니다 — 그대로 두면 PPT 에 들어갑니다. ' + (awd.where ? '실제 이름으로 바꿔 적어 주세요.' : '지우고 다시 넣어 주세요.') + '</p>' : '');
   var opts = '<option value="">— 사진 고르기</option><option value="-1">사진 없이</option>' + awd.files.map(function(f, i){ return '<option value="' + i + '">' + awdEsc(f.name) + '</option>'; }).join('');
   var order = bad.concat(P.rows.filter(function(r){ return !r.why; }));   /* 뺀 줄을 맨 위에 */
   var hasPh = awd.files.length > 0;
   box.innerHTML = '<table class="bl"><tr>' + (hasPh ? '<th class="ph">사진</th>' : '') + '<th>상</th><th>누구</th></tr>' + order.map(function(r){
-    var k = r.src + ':' + r.row, ph = awdPhotoFor(r);
+    var k = awdKey(r), ph = awdPhotoFor(r);
     var cell = '<td class="ph">' + (ph.i >= 0 ? '<img alt="" src="' + awdUrl(ph.i) + '">' : '') +
       (awd.files.length && !r.why && (ph.how === 'miss' || ph.how === 'dup' || ph.how === 'pick' || ph.how === 'none')
         ? '<select data-k="' + k + '">' + opts.replace('value="' + (awd.pick[k] != null ? awd.pick[k] : '') + '"', '$& selected') + '</select>' : '') + '</td>';
     var who = '<b>' + awdEsc(r.name) + '</b> ' + awdEsc(r.title) + (r.kind === 'w3' && !r.why ? ' · ' + awdEsc(r.weeks) + '주' : '') +
       ' <small>' + awdEsc([r.unit, r.branch].filter(Boolean).join(' ')) + '</small>';
-    var st = r.why ? '<span class="no">' + r.row + '번째 줄 넣지 않음 — ' + awdEsc(r.why) + '</span>' : '';
+    var st = r.why ? '<span class="no">' + awdEsc(awd.where && awd.where[r.row] || r.row + '번째 줄') + ' 넣지 않음 — ' + awdEsc(r.why) + '</span>' : '';
     if (!r.why && awd.files.length){
       if (ph.how === 'dup') st = '<span class="no">성함이 든 사진이 둘 이상 — 골라 주세요</span>';
       else if (ph.how === 'miss') st = '<small>사진 없음 — 별 메달로</small>';
@@ -417,7 +445,8 @@ function awdGo(){
 
 /* ---------------- 엑셀 넣기 ---------------- */
 function awdLoad(sheets, label, demo){
-  awd.demo = !!demo; awd.sheets = sheets; awd.parsed = awdParse(sheets); awd.pick = {};
+  if (!awd.where) awd.pick = {};   /* 바로 적기는 칠 때마다 다시 읽으므로 고른 사진을 지키고, 엑셀·예시는 새로 */
+  awd.demo = !!demo; awd.sheets = sheets; awd.parsed = awdParse(sheets);
   document.getElementById('awdXlT').textContent = label;
   awdPaint();
   if (!document.getElementById('awdGo').disabled) awdMsg('명단을 확인하고 「PPT 만들기」 를 누르세요');
@@ -469,6 +498,7 @@ function awdInit(){
   document.getElementById('awdGo').addEventListener('click', awdGo);
 }
 awdInit();
+awtInit();
 </script>
 </body>
 </html>

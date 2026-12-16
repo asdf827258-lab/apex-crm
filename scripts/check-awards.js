@@ -25,6 +25,7 @@
      [7] 테마 여섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다) · ★ 기본은 APEX —
          사장님 바탕·로고 그림 아홉을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
+     [11] ✍️ 바로 적기 (판 X988 「프로그램으로 편안하게」) — 한 줄 가르기 · 칸 → 명단 · 주수 빠진 줄은 「어느 칸 몇 번째 줄」 · 고른 사진이 안 풀림 · 다시 열면 그대로
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
      [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
    되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
@@ -108,6 +109,8 @@ const SHEETS = [
 
   sec('[2] 양식 왕복');
   is(await pg.isDisabled('#awdGo'), '처음엔 만들기 단추가 꺼져 있다');
+  is(await pg.isVisible('#awtBox') && !(await pg.isVisible('#awdTpl')), '★ 처음 길은 「바로 적기」 — 엑셀 칸은 탭 뒤에 (판 X988)');
+  await pg.click('#awtTabs [data-m=xl]');
   const [d1] = await Promise.all([pg.waitForEvent('download'), pg.click('#awdTpl')]);
   const tplPath = path.join(require('os').tmpdir(), 'awd_tpl_' + process.pid + '.xlsx'); await d1.saveAs(tplPath);
   const tz = unzip(fs.readFileSync(tplPath)), wb = tz['xl/workbook.xml'].toString();
@@ -117,8 +120,8 @@ const SHEETS = [
   await pg.waitForFunction(() => window.awd && awd.parsed);
   const t1 = await pg.evaluate(() => ({ w3: awd.parsed.parts.w3.rows.length, cl: awd.parsed.parts.clubs.rows.length, mv: awd.parsed.parts.mvps.rows.length, bad: awd.parsed.rows.filter(r => r.why).length, sum: document.getElementById('awdSum').textContent, go: document.getElementById('awdGo').disabled }));
   is(t1.w3 === 1 && t1.cl === 2 && t1.mv === 2 && !t1.bad && !t1.go, '받은 양식을 그대로 다시 읽는다 (3W 1 · 클럽 2 · MVP 2 · 뺀 줄 0) — 「상」 칸으로 저절로 갈림');
-  is(/예시 줄/.test(t1.sum), '예시 줄(홍길동)이 남아 있으면 알린다');
-  const easy = await pg.evaluate(() => Array.from(document.querySelectorAll('input[type=text],input[type=number]')).filter(e => !e.closest('details')).map(e => e.id));
+  is(/예시 이름/.test(t1.sum), '예시 줄(홍길동)이 남아 있으면 알린다');
+  const easy = await pg.evaluate(() => Array.from(document.querySelectorAll('input[type=text],input[type=number]')).filter(e => !e.closest('details') && !e.closest('#awtBox')).map(e => e.id));
   is(easy.length === 1 && easy[0] === 'awdOrg', '★ 쉬움 — 접힌 「더 바꾸기」 밖에 적을 칸은 본부 이름 하나 (' + easy.join(',') + ')');
   is(await pg.evaluate(() => !document.querySelector('details.more').open), '「더 바꾸기」 는 처음에 접혀 있다');
   fs.unlinkSync(tplPath);
@@ -224,6 +227,38 @@ const SHEETS = [
   is(m9.name === 'name' && m9.dataPhoto, '파일 이름 속 성함으로 짝 → PPT 로 넘어간다');
   is(m9.dup === 'dup' && m9.noPhoto, '성함이 든 사진이 둘이면 고르지 않는다');
   is(m9.miss === 'miss' && m9.sel > 0, '짝 없으면 고르는 칸이 선다');
+
+  sec('[11] ✍️ 엑셀 없이 바로 적기 (판 X988)');
+  const L = await pg.evaluate(() => [awtLine('홍길동 50 지점장 견본사업단 견본지점', true), awtLine('홍길순\tTFA\t견본지점', false), awtLine('50주 김예시', true)]);
+  is(L[0].name === '홍길동' && L[0].weeks === '50' && L[0].title === '지점장' && L[0].unit === '견본사업단' && L[0].branch === '견본지점', '한 줄을 성함 · 주수 · 직함 · 사업단 · 지점으로 가른다 — ' + JSON.stringify(L[0]));
+  is(L[1].name === '홍길순' && L[1].title === 'TFA' && L[1].branch === '견본지점', '엑셀에서 붙여 넣은 줄(탭)도 읽는다');
+  is(L[2].name === '김예시' && L[2].weeks === '50', '「50주」 가 앞에 와도 주수 · 성함은 뒤');
+  await pg.click('#awtTabs [data-m=type]');
+  await pg.evaluate(() => { awt.groups = AWT_START.map(g => ({ award: g.award, text: '' })); awtPaint(); });
+  const ta = (i) => '#awtBox .awt-g[data-i="' + i + '"] .awt-t';
+  await pg.fill(ta(0), '홍길동 50 지점장 견본지점\n주수없음 지점장');
+  await pg.fill(ta(1), '홍길순 TFA 견본지점\n김예시 TFA 견본지점');
+  await pg.fill(ta(3), '이예시 지점장 견본사업단 견본지점');
+  await pg.fill(ta(5), '박예시 지점장');
+  await pg.waitForFunction(() => awd.parsed && awd.parsed.rows.length === 6);
+  const T = await pg.evaluate(() => { const ok = k => awd.parsed.parts[k].rows.filter(r => !r.why); const D = awdData();
+    return { w3: ok('w3').length, cl: ok('clubs').length, mv: ok('mvps').length, tiers: D.tiers, roy: (D.clubs.find(p => p.name === '이예시') || {}).unit, go: document.getElementById('awdGo').disabled, list: document.getElementById('awdList').textContent }; });
+  is(T.w3 === 1 && T.cl === 3 && T.mv === 1 && !T.go, '칸에 적은 그대로 명단이 선다 (3W 1 · 클럽 3 · MVP 1) · 만들기 단추가 켜진다');
+  is(T.tiers.join('>') === 'NOBLESS CLUB>ROYAL CLUB' && T.roy === '견본사업단', '비운 등급(PREMIUM)은 장을 안 세우고 · 사업단이 PPT 로 넘어간다 — ' + T.tiers.join('>'));
+  is(/「3W」 칸 2번째 줄 넣지 않음 — 「3W 주수」/.test(T.list), '주수가 빠진 줄은 넣지 않고 「어느 칸 몇 번째 줄」 인지 말한다 (지어내지 않음 · 1번)');
+  await pg.setInputFiles('#awdPh', [{ name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
+  await pg.waitForFunction(() => document.querySelectorAll('#awdList select[data-k]').length > 0);
+  await pg.evaluate(() => { const s = Array.from(document.querySelectorAll('#awdList select[data-k]')).find(x => /박예시/.test(x.getAttribute('data-k'))); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await pg.fill(ta(2), '정예시 지점장 견본지점');
+  await pg.waitForFunction(() => awd.parsed && awd.parsed.rows.length === 7);
+  is(await pg.evaluate(() => !!(awdData().mvps.find(p => p.name === '박예시') || {}).photo), '골라 준 사진이 더 적어도 안 풀린다 (줄 번호가 아니라 상 · 성함으로 기억)');
+  await pg.fill('#awdOrg', '견본본부');
+  await pg.waitForTimeout(400);
+  await pg.reload(); await pg.waitForFunction(() => window.awt && awt.groups && window.awd && awd.parsed, null, { timeout: 8000 }).catch(() => {});   /* 안 남으면 명단이 안 선다 — 터지지 말고 아래에서 운다 */
+  const R = await pg.evaluate(() => ({ t: document.querySelector('#awtBox .awt-g[data-i="1"] .awt-t').value, org: document.getElementById('awdOrg').value, n: awd.parsed ? awd.parsed.rows.length : 0 }));
+  is(/홍길순/.test(R.t) && R.org === '견본본부' && R.n === 7, '적은 것이 이 기기에 남는다 — 다시 열면 그대로 (다음 달엔 고칠 줄만)');
+  is(!errs.length, '바로 적기 중 화면 오류 0' + (errs.length ? ' — ' + errs[0] : ''));
+  await pg.evaluate(() => localStorage.removeItem('apex_awards_draft_v1'));
 
   sec('[10] 도구 메뉴');
   const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
