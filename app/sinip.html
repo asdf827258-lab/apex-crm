@@ -82,6 +82,19 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .xl td.dt.ok{color:#047857;font-weight:800}
 .xl tr.stg td{background:#E8EEF7;font-weight:800;font-size:13px;padding:7px 8px;color:#1F2937}
 .xl tr.stg td small{font-weight:700;color:var(--sub);margin-left:6px}
+/* 👥 한눈에 — 관리자가 교육생 여럿을 한 표로 (판 X951) */
+.allsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.allsum span{padding:6px 10px;border-radius:999px;background:#F2F4F6;font-size:13px;font-weight:800;color:#4E5968}
+.allsum span.ok{background:#ECFDF5;color:#047857}.allsum span.no{background:#FEF2F2;color:#B91C1C}
+.xl.all td{padding:6px 8px;font-size:13px;line-height:1.4}
+.xl.all td.nm{padding:0}
+.xl.all .bar{height:6px;border-radius:3px;background:#E5E8EB;margin-top:4px;overflow:hidden}
+.xl.all .bar i{display:block;height:100%;background:var(--pt)}
+.xl.all td.jd b{display:block;font-size:12.5px}
+.xl.all td.jd.ok b{color:#047857}.xl.all td.jd.no b{color:#B91C1C}
+.xl.all td.jd small{display:block;color:var(--sub);font-size:11.5px}
+.xl.all .late{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:6px;background:#FEF2F2;color:#B91C1C;font-size:11px;font-weight:800}
+.xl.all td.re{font-size:12px;color:#B45309}
 .xl tr.stg td .cnt{float:right;font-weight:800;color:var(--pt)}
 .xl th.w-no{width:34px}.xl th.w-v{width:46px}.xl th.w-ev{width:26%}.xl th.w-dt{width:92px}.xl th.w-kd{width:58px}
 @media(max-width:700px){.xl .dsk{display:none}}
@@ -343,12 +356,46 @@ function render(){
   var app=document.getElementById('app'),c=snCur();
   var h='<div class="top" id="topBox"></div>';
   h+='<div class="tabs" role="tablist">'+
-     tabBtn('sheet','📋 채점표')+tabBtn('plan','📅 4주 구성')+tabBtn('rec','📝 기록')+'</div>';
-  if(!c)h+='<div class="card empty">교육생을 먼저 넣으세요 — 위 <b>＋ 교육생</b>.<br>점검 · 견본에는 「홍길동」 을 씁니다.</div>';
+     tabBtn('sheet','📋 채점표')+tabBtn('plan','📅 4주 구성')+tabBtn('rec','📝 기록')+tabBtn('all','👥 한눈에')+'</div>';
+  if(SN.view==='all')h+=renderAll();
+  else if(!c)h+='<div class="card empty">교육생을 먼저 넣으세요 — 위 <b>＋ 교육생</b>.<br>점검 · 견본에는 「홍길동」 을 씁니다.</div>';
   else if(SN.view==='plan')h+=renderPlan(c);
   else if(SN.view==='rec')h+=renderRec(c);
   else h+=renderSheet(c);
   app.innerHTML=h;renderTop();
+}
+/* ── 👥 한눈에 — 교육생 여럿을 한 표로 (판 X951 · 사장님 「그 다음것 해」 → 관리자 한 장).
+      서버 규칙(sinip_card sc_r)이 이미 본부장 · 지점장 · 교육매니저에게 팀 교육생 카드를 내줍니다 — 여기서는 받아 온 SN.list 를
+      <b>세우기만</b> 합니다. 판정은 snJudge, 지금 단계는 snStageNow 한 곳을 부릅니다(다시 세지 않음 · 5번).
+      입사일이 없으면 주차를 지어 적지 않습니다(1번). ── */
+function snWeekOf(c){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((c&&c.start)||'');if(!m)return null;
+  var d0=new Date(+m[1],+m[2]-1,+m[3]),d1=new Date(today().replace(/-/g,'/'));
+  var days=Math.floor((d1-d0)/86400000);return days<0?0:Math.floor(days/7)+1;
+}
+function snRetry(c){var o=[],i,n;for(i=0;i<SN_TASKS.length;i++){n=SN_TASKS[i].n;var s=scoreOf(c,n);if(s>0&&s<SN_SCORE.done)o.push(n);}return o;}
+function renderAll(){
+  var keys=Object.keys(SN.list);
+  if(!keys.length)return '<div class="card empty">교육생이 아직 없습니다 — 위 <b>＋ 교육생</b>.<br>관리자는 앱 안에서 로그인하면 팀 교육생이 여기에 모입니다.</div>';
+  var rows=keys.map(function(k){var c=SN.list[k],j=snJudge(c),w=snWeekOf(c);return {k:k,c:c,j:j,w:w,late:!j.pass&&w!==null&&w>4,re:snRetry(c)};});
+  rows.sort(function(a,b){ if(a.j.pass!==b.j.pass)return a.j.pass?1:-1; if(a.late!==b.late)return a.late?-1:1; return a.j.done-b.j.done; });
+  var ok=0,late=0,i;for(i=0;i<rows.length;i++){if(rows[i].j.pass)ok++;if(rows[i].late)late++;}
+  var nar=xlNarrow(),N=SN_RULE.tasks;
+  var h='<div class="card"><h2>👥 교육생 한눈에</h2><div class="allsum" data-allsum="1"><span>교육생 '+rows.length+'명</span><span class="ok">'+esc(SN_RULE.pass)+' '+ok+'</span><span class="no">'+esc(SN_RULE.fail)+' '+(rows.length-ok)+'</span>'+(late?'<span class="no">4주 지났는데 아직 '+late+'</span>':'')+'</div>'+
+    '<table class="xl all" id="xlAll"><colgroup><col style="width:'+(nar?'34%':'18%')+'"><col style="width:'+(nar?'33%':'20%')+'">'+(nar?'':'<col style="width:10%"><col style="width:16%">')+'<col style="width:'+(nar?'33%':'18%')+'">'+(nar?'':'<col>')+'</colgroup>'+
+    '<thead><tr><th>교육생</th><th>과제</th>'+(nar?'':'<th>입사</th><th>지금 단계</th>')+'<th>판정</th>'+(nar?'':'<th>다시 볼 과제</th>')+'</tr></thead><tbody>';
+  for(i=0;i<rows.length;i++){
+    var r=rows[i],c=r.c,j=r.j,pct=Math.round(j.done/N*100);
+    var wk=r.w===null?'—':r.w+'주째',meta=[];
+    if(nar)meta.push(r.w===null?'입사일 아직':wk); meta.push(c.mgr?'관리 '+c.mgr:'관리자 아직');
+    h+='<tr data-allrow="'+esc(r.k)+'"><td class="nm"><button type="button" data-pick="'+esc(r.k)+'">'+esc(r.k)+'<small>'+esc(meta.join(' · '))+'</small></button></td>'+
+      '<td><b data-alldone="'+j.done+'">'+j.done+'/'+N+'</b><div class="bar"><i style="width:'+pct+'%"></i></div>'+(nar&&r.re.length?'<small style="color:#B45309">다시 볼 '+r.re.length+'</small>':'')+'</td>'+
+      (nar?'':'<td>'+esc(wk)+(r.late?'<br><span class="late">4주 지남</span>':'')+'</td><td>'+esc(snStageNow(c))+'</td>')+
+      '<td class="jd '+(j.pass?'ok':'no')+'"><b>'+esc(j.text)+'</b>'+(nar&&r.late?'<span class="late">4주 지남</span>':'')+'<small>'+(j.avg===null?'역량 아직':'역량 '+j.avg)+' · 준법 '+esc(j.law||'아직')+'</small></td>'+
+      (nar?'':'<td class="re">'+(r.re.length?r.re.slice(0,8).map(function(n){return n+'번';}).join(' · ')+(r.re.length>8?' 외 '+(r.re.length-8):''):'—')+'</td>')+'</tr>';
+  }
+  h+='</tbody></table><p style="margin:8px 0 0;font-size:12.5px;color:var(--sub);line-height:1.5">이름을 누르면 그 교육생 채점표로 갑니다 · 판정은 「'+esc(SN_RULE.pass)+'」 기준(과제 '+N+' · 역량 평균 '+SN_RULE.avg+'↑ · 최저 '+SN_RULE.min+'↑ · 준법 '+esc(SN_RULE.law)+') 그대로 · 2점 이하 과제가 「다시 볼 과제」 입니다.</p></div>';
+  return h;
 }
 function tabBtn(id,t){return '<button type="button" role="tab" data-view="'+id+'" class="'+(SN.view===id?'on':'')+'" aria-selected="'+(SN.view===id)+'">'+t+'</button>';}
 
@@ -575,6 +622,7 @@ document.addEventListener('click',function(e){
   if(d.cb!==undefined&&d.v){snSetComp(SN_COMP[+d.cb],'b',+d.v);return;}
   if(d.law){snSetLaw(d.law);return;}
   if(d.view){SN.view=d.view;render();window.scrollTo(0,0);return;}
+  if(d.pick){if(SN.list[d.pick]){SN.curName=d.pick;SN.view='sheet';snSaveLocal();render();window.scrollTo(0,0);}return;}
   if(d.open){openTask(+d.open);return;}
   if(d.jump){var el=document.getElementById('stg'+d.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(d.tog){SN.open[d.tog]=!SN.open[d.tog];var f=b.parentNode;f.classList.toggle('open',!!SN.open[d.tog]);return;}

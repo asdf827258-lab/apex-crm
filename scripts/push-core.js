@@ -491,7 +491,7 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
-/* ══ 📅 <b>주간 보고서 도착</b> — 금요일 한 번 (판 X954) ════════════════════
+/* ══ 📅 <b>주간 보고서 도착</b> — 금요일 한 번 (판 X974) ════════════════════
    사장님 말씀 (2026-12-16) 「주간보고서를 각자 팀원들이 받을수 있도록」.
    ★ 언제 · 무슨 글은 app/alm-slots.js 의 ALM_WEEK 한 곳 — 여기 또 안 적습니다 (5번).
    ★ <b>아무것도 안 셉니다</b> (1번) — 「왔어요」 까지만. 숫자는 앱(app/wk-rep.js)이 열 때 셉니다.

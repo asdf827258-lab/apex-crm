@@ -132,7 +132,9 @@ const 요일로 = d => `(function(){
     return { tag: tag ? tag.textContent.trim() : '', tb: tb || '' };
   });
   is(!/^[A-Za-z]+$/.test(D.tag), '  꼬리표가 <b>영문만</b>이 아니다 — ' + D.tag);
-  is(D.tag === D.tb, '  꼬리표가 <b>아래 띠 이름과 같다</b> — ' + D.tag + ' / ' + D.tb);
+  /* 판 X955 — 콘텐츠가 🧰 도구 칸 아래로 들었습니다(사장님 결정 「오늘·고객·도구·배움·달력」). 꼬리표는
+     「도구 · 콘텐츠」 — <b>띠 이름으로 시작</b>해야 합니다. 띠 이름이 빠지면 그대로 웁니다. */
+  is(!!D.tb && D.tag.indexOf(D.tb) === 0, '  꼬리표가 <b>아래 띠 이름으로 시작한다</b> — ' + D.tag + ' / ' + D.tb);
 
   console.log('\n[6] 조용히 터지지 않았나');
   is(errs.length === 0, '  터진 곳이 없다' + (errs.length ? (' ← ' + errs.slice(0, 2).join(' | ')) : ''));

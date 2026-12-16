@@ -21,7 +21,7 @@
 
 var GR_KEY='apex_grow_v1';
 var GR={subj:{}};
-var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1';
+var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1', GR_SUM_RM='bohum_rm_sum_v1';
 
 /* 교재(보험 마스터 아카데미) 장 이름 — 📚 전체 과목의 「보험 지식」 이 부릅니다. check-edu 가 교재 원본과 맞대 봅니다. */
 var GR_ACAD={
@@ -152,7 +152,8 @@ function grOpen(k,v){
 /* ── 🛤 길 — 이 표 한 곳 (5번). 진도는 그 화면이 남긴 요약에서 ── */
 var GR_PATH=[
  {k:'sinip',e:'🎓',t:'신입 4주 교과서',s:'육성관리표 44과제 — 지식에서 화법까지 · 관리자와 매주 채점',sum:GR_SUM_SINIP,open:"grOpen('go','sinip')"},
- {k:'var',  e:'📈',t:'변액 과정',     s:'보험 마스터 아카데미 — 금리 · 변액 · 비과세 · 큰 계약 · 강의까지',sum:GR_SUM_VAR,open:"grOpen('acad','VAR')"}
+ {k:'var',  e:'📈',t:'변액 과정',     s:'보험 마스터 아카데미 — 금리 · 변액 · 비과세 · 큰 계약 · 강의까지',sum:GR_SUM_VAR,open:"grOpen('acad','VAR')"},
+ {k:'rm',   e:'🛡️',t:'리스크 매니저 과정',s:'보험 마스터 8 · 9권 — 인생 선 · 나이마다 · 은퇴 뒤 · 비과세 · 상속 · 여섯 가족 · 가르치기',sum:GR_SUM_RM,open:"grOpen('acad','RM')"}   /* 판 X963 */
 ];
 function grSum(key){ try{ var o=JSON.parse(localStorage.getItem(key)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
 /* 한 칸의 지금 — {n:한 것, of:전부, ok:다 했나, next:다음 이름, txt:한 줄}. 모르면 n=null */
@@ -174,7 +175,7 @@ function grNow(){
             n:st.next?st.next:(st.n===null?P.t+' 열고 시작하기':P.t+' 이어서 하기'),
             d:st.txt,open:P.open};
   }
-  return {i:GR_PATH.length,done:true,e:'🎤',t:'두 길을 다 걸었습니다',n:'이제 팀 앞에서 가르치는 사람입니다',d:'',open:"grOpen('acad','VAR')"};
+  return {i:GR_PATH.length,done:true,e:'🛡️',t:'세 길을 다 걸었습니다',n:'이제 한 가정의 평생을 맡는 리스크 매니저입니다',d:'',open:"grOpen('acad','RM')"};
 }
 
 /* ── 그리기 ── */

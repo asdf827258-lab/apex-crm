@@ -278,6 +278,8 @@
     if (b) {
       if (faxFor(co)) h += '<button type="button" class="cls-btn" onclick="clsFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
         (S.busy === 'fax:' + k ? '보내는 중…' : '📠 바로 팩스 보내기') + '</button>';
+      h += '<button type="button" class="cls-btn g" onclick="clsTestFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
+        (S.busy === 'test:' + k ? '보내는 중…' : '🧪 내 팩스로 시험 보내기') + '</button>';
       h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📤 보내기 (팩스앱 · 메일 · 카톡)</button>' +
         '<button type="button" class="cls-btn g" onclick="clsSave(\'' + esc(k) + '\')">⬇ 내려받기</button>';
     }
@@ -289,6 +291,10 @@
       (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
       '「보내기」 를 누르면 폰의 팩스 앱(예: 모바일팩스) · 메일 · 카톡으로 그대로 넘어갑니다.</div>';
     if (b && b.fax) h += '<div class="cls-note">' + esc(b.fax) + '</div>';
+    if (b) h += '<div class="cls-note">🧪 시험 번호: ' + (testNo() ? '<b>' + esc(testNo()) + '</b>' : '아직 없음') +
+      ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSet()">' + (testNo() ? '고치기' : '적기') + '</button> — 보험사 번호는 그대로 두고 이 번호로만 보냅니다. 보낸 기록 · 청구 이력에는 안 남습니다.' +
+      (b.test ? '<br>' + esc(b.test.msg) + (b.test.st ? '<br>' + esc(b.test.st) : '') +
+        ((b.test.mid || b.test.gid) ? ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSt(\'' + esc(k) + '\')">' + (S.busy === 'tst:' + k ? '묻는 중…' : '📠 도착 확인') + '</button>' : '') : '') + '</div>';
     h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
       return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + '로 보냈어요</button>';
     }).join('') + '</div>';
@@ -491,13 +497,15 @@
   }
 
   /* ── 표지 — 캔버스에 그립니다(폰 글꼴로 한글이 그대로 섭니다) ── */
-  function cover(co, pagesTotal) {
+  function cover(co, pagesTotal, test) {
     var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var g = cv.getContext('2d'), c = cur(), me = lsGet(ME_KEY, {}), fx = faxFor(co);
+    var g = cv.getContext('2d'), c = cur(), me = lsGet(ME_KEY, {}), fx = test ? { no: test } : faxFor(co);
     var F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#191F28'; g.font = '800 64px ' + F; g.fillText('보험금 청구 서류 송부', 100, 170);
     g.fillStyle = '#3182F6'; g.fillRect(100, 200, 1040, 6);
+    /* 🧪 판 X960 — 시험 발송이면 맨 위에 크게 찍습니다. 받은 사람이 보험사 접수로 착각하지 않게 */
+    if (test) { g.fillStyle = '#F04452'; g.fillRect(0, 0, W, 84); g.fillStyle = '#fff'; g.font = '800 42px ' + F; g.fillText('🧪 시험 발송 — 보험사로 가지 않습니다', 60, 58); }
     var y = 300;
     function row(k, v) {
       g.fillStyle = '#6B7684'; g.font = '700 34px ' + F; g.fillText(k, 100, y);
@@ -508,7 +516,7 @@
       y += 92;
     }
     var d = new Date(), ymd = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
-    row('받는 곳', co.name + ' 보험금 청구 담당');
+    row('받는 곳', test ? '시험 발송 — 내 팩스 (' + co.name + '에는 안 감)' : co.name + ' 보험금 청구 담당');
     row('받는 팩스', fx ? fx.no : '');
     var pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
     row('보내는 사람', pn ? pn + ' (담당 설계사)' : '');
@@ -547,20 +555,26 @@
     return _jspdf;
   }
 
-  function build(k) {
-    var co = coByKey(k); if (!co || S.busy) return;
-    S.busy = k; redraw();
+  /* 묶음 PDF 를 짓는 곳은 이것 하나 — 보내기 · 시험 보내기가 같이 부릅니다 (5번) */
+  function makePdf(co, test) {
     var pages = 1; S.files.forEach(function (f) { pages += f.pages; });
-    ensureJsPdf().then(function (JsPDF) {
+    return ensureJsPdf().then(function (JsPDF) {
       var doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
       function put(img, first) {
         if (!first) doc.addPage('a4', 'p');
         var pw = 210, ph = 297, r = Math.min(pw / img.w, ph / img.h), w = img.w * r, h = img.h * r;
         doc.addImage(img.url, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
       }
-      put(cover(co, pages), true);
+      put(cover(co, pages, test), true);
       S.files.forEach(function (f) { f.imgs.forEach(function (im) { put(im, false); }); });
-      var blob = doc.output('blob');
+      return { blob: doc.output('blob'), pages: pages };
+    });
+  }
+  function build(k) {
+    var co = coByKey(k); if (!co || S.busy) return;
+    S.busy = k; redraw();
+    makePdf(co).then(function (P) {
+      var blob = P.blob, pages = P.pages;
       var d = new Date(), stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
       S.built[k] = { blob: blob, name: '보험금청구_' + co.name + '_' + stamp + '.pdf', pages: pages };
       S.busy = ''; redraw();
@@ -641,6 +655,56 @@
     }).catch(function (e) { put({ err: '묻지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
   }
 
+  /* 🧪 판 X960 — 내 팩스로 시험 보내기 (사장님 말씀 2026-12-16 「응 시험보내기 단추만들고 머지해」)
+     보험사 번호를 건드리지 않고, <b>내 팩스 번호</b>로 같은 묶음을 보내 봅니다.
+     ★ 표지 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 를 찍고, 받는 곳 · 받는 팩스도 내 번호로 적습니다.
+     ★ 보낸 기록(apex_cls_log_v1) · 청구 이력(claims)에 <b>안 남깁니다</b> — 청구가 아니므로 챙김 알림 · 월별 현황에 안 섭니다.
+     ★ 보내기와 같은 길(미리보기 → 한 번 더 묻기 → 보냄 · 관리자 · 대표만 · 서버 함수 그대로)을 탑니다. */
+  var TEST_KEY = 'apex_cls_testfax_v1';
+  function testNo() { var v = String(lsGet(TEST_KEY, '') || ''); return v.replace(/[^0-9]/g, '').length >= 8 ? v : ''; }
+  function testSet() {
+    var v = window.prompt('시험으로 받을 <내 팩스 번호>를 적어 주세요 (보험사 번호가 아니라 본인이 받을 수 있는 번호).', testNo() || '');
+    if (v == null) return '';
+    v = String(v).trim();
+    var n = v.replace(/[^0-9]/g, '');
+    if (n.length < 8 || n.length > 12) { say('팩스 번호가 올바르지 않습니다 — 숫자 8~12자리'); return ''; }
+    lsSet(TEST_KEY, v); redraw(); return v;
+  }
+  function testFax(k) {
+    var co = coByKey(k), b = S.built[k];
+    if (!co || !b || S.busy) return;
+    var no = testNo() || testSet();
+    if (!no) return;
+    if (!token()) { say('로그인이 필요합니다'); return; }
+    var pdf = '';
+    S.busy = 'test:' + k; b.test = null; redraw();
+    function end(t) { S.busy = ''; if (t) b.test = t; redraw(); }
+    makePdf(co, no).then(function (P) { return b64(P.blob); }).then(function (x) { pdf = x; return call({ to: no, pdf: pdf, co: co.name + ' · 시험' }); }).then(function (pre) {
+      if (!pre || !pre.ok) {
+        if (pre && pre.off) { end({ msg: '🧪 팩스 바로 보내기가 아직 안 켜졌습니다 — 필요한 것: ' + (pre.need || []).join(' · ') }); return null; }
+        end({ msg: '🧪 보내지 못했습니다 — ' + ((pre && pre.message) || '서버에 닿지 못했습니다') + (pre && pre.detail ? ' (' + pre.detail + ')' : '') }); return null;
+      }
+      var ok = window.confirm('🧪 시험 발송입니다 — 보험사(' + co.name + ')가 아니라 내 팩스 ' + no + ' 로 ' + (pre.pages || b.pages) + '장을 보냅니다.\n' +
+        '표지 맨 위에 「시험 발송 — 보험사로 가지 않습니다」 가 찍힙니다. 솔라피 팩스 요금이 듭니다. 보낼까요?');
+      if (!ok) { end(null); return null; }
+      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });
+    }).then(function (r) {
+      if (r === null || r === undefined) return;
+      if (!r.ok) { end({ msg: '🧪 보내지 못했습니다 — ' + (r.message || '') + (r.detail ? ' (' + r.detail + ')' : '') }); return; }
+      end({ msg: '🧪 ' + no + ' 로 시험 발송했습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 팩스가 왔는지 보시고, 아래 「도착 확인」 으로 솔라피 답도 보세요.', mid: r.messageId || '', gid: r.groupId || '' });
+      say('시험 팩스를 보냈습니다');
+    }).catch(function (e) { end({ msg: '🧪 보내지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
+  }
+  function testSt(k) {
+    var b = S.built[k]; if (!b || !b.test || (!b.test.mid && !b.test.gid) || S.busy) return;
+    S.busy = 'tst:' + k; redraw();
+    call({ ask: 'status', messageId: b.test.mid || '', groupId: b.test.gid || '' }).then(function (r) {
+      b.test.st = (!r || !r.ok) ? '묻지 못했습니다 — ' + ((r && r.message) || '서버에 닿지 못했습니다') :
+        (r.found === false ? '솔라피에서 아직 못 찾았습니다' : '솔라피 답: ' + [r.status, r.statusCode, r.reason].filter(Boolean).join(' · '));
+      S.busy = ''; redraw();
+    }).catch(function (e) { b.test.st = '묻지 못했습니다 — ' + ((e && e.message) || ''); S.busy = ''; redraw(); });
+  }
+
   /* 🧾 판 X907 — 고객 창 「🧾 청구」 에 <b>이 분께 보낸 것</b>을 세웁니다.
      보낸 기록은 한 곳(apex_cls_log_v1)뿐이고, 여기서 읽어 그리기만 합니다 — 다시 적지 않습니다 (5번).
      서버를 안 부릅니다 — 「📠 도착 확인」 은 누를 때만 (7번). */
@@ -676,6 +740,193 @@
      ★ 같은 분 · 같은 회사로 여러 번 보냈으면 <b>마지막 것 하나</b>만 셉니다 — 보완으로 다시 보낸 것이 두 줄로 서지 않게.
      ⚠ DUE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 화면에도 그렇게 적습니다 (2번 · 1번). */
   var DUE_DAYS = 7, LATER_DAYS = 3;
+  /* ⏳ 판 X957 — 오래 멈춘 청구 (사장님 말씀 2026-12-16 「오래 멈춘 청구 오늘화면에 띄우고 머지해」)
+     청구 기록(claims)에 「보완 필요」 · 「재심 청구」 로 적힌 채 STALE_DAYS 일 넘게 안 바뀐 것도 같은 「확인할 청구」 에 섭니다.
+     ★ 여태 이 칸은 <b>이 기기에서 보낸 기록</b>만 셌습니다 — 서버에 「보완 필요」 로 적은 건은 놓쳤습니다.
+     ★ 서버는 <b>하루에 한 번</b>만 읽습니다(날짜 도장 · STALE_KEY). 실패해도 그날은 다시 안 부릅니다 —
+       홈을 그릴 때마다 부르지 않게 (7번). 화면이 뒤에 가 있거나 서버 규칙이 옛 것이면 안 읽고 도장도 안 찍습니다.
+     ★ 받는 칸은 번호 · 고객 번호 · 상태 · 고친 때 넷 — 진단명 · 금액 · 이름은 안 받습니다(이 칸은 기기끼리 이어지는 apex_ 열쇠 · 3번).
+     ⚠ STALE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 기한이 아닙니다 (1번). */
+  var STALE_KEY = 'apex_cls_stale_v1', STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7, STB = { busy: false };
+  /* 📞 판 X965 — 청구 후 안부. 같은 하루 한 번 읽기(staleWake)에서 끝난 청구도 같이 받습니다 — 서버를 더 안 부릅니다 (7번).
+     접수(intake)도 받는 까닭: 아직 진행 중인 청구가 있는 분께는 안부를 안 세우려고 */
+  var CARE_ST = ['paid', 'reduced', 'denied', 'closed'], READ_ST = STALE_ST.concat(['intake'], CARE_ST);
+  function dayKey(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function staleWake() {
+    var o = lsGet(STALE_KEY, {}) || {}, today = dayKey();
+    if (STB.busy || o.day === today) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;
+    var sb = (typeof osClient === 'function') ? osClient() : null;
+    if (!sb) return;
+    STB.busy = true;
+    var done = function (rows, err) {
+      STB.busy = false;
+      var o2 = lsGet(STALE_KEY, {}) || {};
+      o2.day = today; o2.err = err || '';
+      if (rows) o2.rows = rows.map(function (x) { return { id: x.id, cid: x.client_id, st: x.status, at: x.updated_at, done: x.done || '' }; });
+      lsSet(STALE_KEY, o2);
+      if (rows && rows.length && document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
+    };
+    sb.from('claims').select('id,client_id,status,updated_at,done:docs_json->>done_at').in('status', READ_ST).limit(500)
+      .then(function (r) { if (r && r.error) done(null, String(r.error.message || '').slice(0, 80)); else done((r && r.data) || []); },
+            function (e) { done(null, (e && e.message) || '네트워크 오류'); });
+  }
+  function staleList() {
+    var o = lsGet(STALE_KEY, {}) || {}, now = Date.now(), hide = o.hide || {}, later = o.later || {}, out = [];
+    (o.rows || []).forEach(function (x) {
+      if (!x || !x.id || STALE_ST.indexOf(x.st) < 0) return;
+      var t = Date.parse(x.at); if (isNaN(t)) return;
+      var d = Math.floor((now - t) / 864e5);
+      if (d < STALE_DAYS) return;
+      if (hide[x.id] && hide[x.id] === x.at) return;      /* 그 뒤로 고쳐졌으면 다시 섭니다 */
+      if (later[x.id] && Date.parse(later[x.id]) > now) return;
+      out.push({ srv: 1, id: x.id, cid: x.cid, stc: x.st, at: x.at, d: d });
+    });
+    return out;
+  }
+  /* 📞 판 X965 — 청구 후 안부 (사장님 말씀 2026-12-16 「보험금청구 기록이, 내 고객 정보안에 남아서, 이걸 읽어내서 3개월뒤 보험추천부터 안부 연락까지」).
+     고객 창 「🧾 청구」 에 지급 · 감액 · 부지급 · 종결로 적은 청구가 <b>석 달(90일)</b> 지나면 오늘 화면에 「📞 청구 후 안부」 로 섭니다.
+     ★ 날짜는 <b>청구 기록을 마지막으로 고친 날</b>부터 셉니다 — 결과가 나온 날을 따로 적는 칸이 없어서입니다. 화면에 그렇게 적습니다 (1번).
+     ★ 한 분에 한 줄 — 그분의 가장 최근 청구로. 그 뒤에 새 청구가 진행 중(접수 · 보완 · 재심)이면 안 세웁니다.
+     ★ 150일이 넘도록 못 챙긴 것은 내려놓습니다(언제까지나 쌓이지 않게).
+     ★ 안부 글에는 이름 · 병명 · 금액이 없습니다 — 「고객님」 (밖으로 나가는 글 · 3번).
+     ★ 「보험 추천」 은 앱이 상품을 고르지 않습니다 — <b>보장 점검을 같이 해 볼지 묻는 말</b>까지만 하고, 고객 창 「보장」 칸으로 갑니다.
+       가입 · 보험료는 「심사 결과에 따릅니다」 를 글에 적습니다 (2번). */
+  var CARE_DAYS = 90, CARE_TILL = 150, CARE_LATER = 14, CARE_OPEN = ['intake', 'supplement', 'reappeal'];
+  function careList() {
+    var o = lsGet(STALE_KEY, {}) || {}, now = Date.now(), hide = o.chide || {}, later = o.clater || {}, last = {}, open = {}, out = [];
+    (o.rows || []).forEach(function (x) {
+      if (!x || !x.id || !x.cid) return;
+      var t = Date.parse(x.at); if (isNaN(t)) return;
+      if (CARE_OPEN.indexOf(x.st) >= 0) { open[x.cid] = Math.max(open[x.cid] || 0, t); return; }
+      if (CARE_ST.indexOf(x.st) < 0) return;
+      if (!last[x.cid] || careT(last[x.cid]) < careT(x)) last[x.cid] = x;
+    });
+    Object.keys(last).forEach(function (cid) {
+      var x = last[cid], t = careT(x), d = Math.floor((now - t) / 864e5);
+      if (d < CARE_DAYS || d > CARE_TILL) return;
+      if (open[cid] && open[cid] > t) return;           /* 그 뒤에 새 청구가 진행 중 */
+      if (hide[x.id] && hide[x.id] === x.at) return;      /* 연락함 — 그 뒤 청구가 고쳐지면 다시 셉니다 */
+      if (later[x.id] && Date.parse(later[x.id]) > now) return;
+      out.push({ id: x.id, cid: cid, st: x.st, at: x.at, d: d, by: careDone(x) ? 'done' : 'at' });
+    });
+    return out.sort(function (a, b) { return b.d - a.d; });
+  }
+  /* 결과를 적은 날이 있으면 그 날 · 없으면(X973 전에 적은 청구) 고친 날 — 둘 중 무엇으로 셌는지 줄에 밝힙니다 (1번) */
+  function careDone(x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.done || '') ? x.done : ''; }
+  function careT(x) { var d = careDone(x); if (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); } return Date.parse(x.at); }
+  function careMark(id, k) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    o[k] = o[k] || {};
+    o[k][id] = k === 'chide' ? x.at : new Date(Date.now() + CARE_LATER * 864e5).toISOString();
+    lsSet(STALE_KEY, o);
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+    else if (document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
+  }
+  function careText(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var t = '[안부 인사]\n고객님, 안녕하세요' + (pn ? ' — 담당 설계사 ' + pn + '입니다' : '') + '.\n' +
+      '보험금 청구가 정리된 지 석 달쯤 지났네요.\n그동안 몸은 좀 괜찮으세요?\n';
+    if (st === 'reduced' || st === 'denied') t += '\n지난번 결과에 궁금한 점이 남아 계시면 편하게 물어봐 주세요.\n';
+    t += '\n혹시 치료가 이어지고 있거나 새로 다니시는 병원이 있으신가요?\n그러시면 더 청구할 수 있는 것이 있는지 같이 봐 드릴게요.\n' +
+      '\n이번 일을 겪으시면서 지금 보장이 넉넉한지 궁금하셨다면,\n편하실 때 한 번 같이 점검해 봐도 좋을까요?\n' +
+      '\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';
+    if (pn || me.tel) t += '\n\n담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · ');
+    return t;
+  }
+  /* 🖼 판 X968 — 안부 카톡 그림 (세로 한 장). 답을 다 주지 않고 <b>같이 짚어 볼 것</b>만 묻습니다 — 만나서 보려고.
+     ★ 이름 · 병명 · 금액 없음(3번) · 「심사 결과에 따릅니다」(2번). 글(careText)과 같은 물음을 씁니다 (5번). */
+  function careAsk(st) {
+    var L = ['치료가 아직 이어지고 있으신가요?', '더 청구할 수 있는 건 없을까요?', '이번 일 뒤에, 지금 보장은 넉넉할까요?'];
+    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');
+    return L;
+  }
+  function careCanvas(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var Q = careAsk(st), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var H = 340 + 110 + Q.length * 84 + 40 + 230 + ((pn || me.tel) ? 90 : 0);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('안부 인사', 72, 110);
+    g.fillStyle = '#191F28'; g.font = '800 54px ' + F; g.fillText('고객님, 그동안', 72, 190); g.fillText('몸은 좀 괜찮으세요?', 72, 260);
+    g.fillStyle = '#4E5968'; g.font = '600 36px ' + F; g.fillText('보험금 청구가 정리된 지 석 달쯤 지났어요.', 72, 320);
+    var y = 340, h = 110 + Q.length * 84;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+    g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText('한 번 같이 짚어 볼 것', 90, y + 70);
+    var yy = y + 70;
+    Q.forEach(function (q) {
+      yy += 84;
+      g.strokeStyle = '#3182F6'; g.lineWidth = 4; rr(g, 96, yy - 36, 40, 40, 10); g.stroke();
+      g.fillStyle = '#333D4B'; g.font = '600 38px ' + F; g.fillText(q, 158, yy);
+    });
+    y += h + 40;
+    g.fillStyle = '#191F28'; g.font = '700 38px ' + F; g.fillText('편하실 때 잠깐 같이 봐 드려도 될까요?', 72, y + 40);
+    g.fillStyle = '#8B95A1'; g.font = '500 28px ' + F;
+    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);
+    if (pn || me.tel) { g.fillStyle = '#4E5968'; g.font = '700 32px ' + F; g.fillText('담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · '), 72, y + 210); }
+    return cv;
+  }
+  /* ✓ 연락함 → 그분 「요약 · 연락」 접촉 기록에도 한 줄 (판 X968). 병명 · 금액은 안 적습니다(3번).
+     「어떻게」 는 지어내지 않습니다 — 이 창에서 글 · 그림을 꺼냈으면 「카톡」, 아니면 「처리」 (1번) */
+  var CARE_USED = {};
+  function careTouch(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x || typeof cmTouchAdd !== 'function') return;
+    try { cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)', CARE_USED[id] ? '카톡' : '처리'); } catch (e) {}
+  }
+  /* 📅 판 X970 — 안부에 「만나서 봐 주세요」 라고 하시면 그 자리에서 보장 점검 약속을 그분 「다음 할 일」 에 적습니다.
+     ★ 날짜는 설계사가 적습니다 — 칸에 넣어 두는 일주일 뒤는 고치라고 둔 것입니다(앱이 약속을 정하지 않음 · 1번).
+     ★ 저장은 차례로 — 약속(cmNextSave)이 끝난 뒤에 접촉 기록(careTouch)을 남깁니다. 둘을 한꺼번에 저장하면
+       뒤의 것이 앞의 것을 덮을 수 있습니다(cmTouchAdd 머리글 · 2026-09-28). */
+  function careDue(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').replace(/\s+/g, '').replace(/[./]/g, '-'));
+    if (!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+  function careMeet(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    if (typeof cmNextSave !== 'function') { say('고객 「다음 할 일」 을 적는 곳을 찾지 못했습니다'); return; }
+    var w = new Date(Date.now() + 7 * 864e5), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var v = window.prompt('보장 점검 약속 날짜를 적어 주세요 (예: 2026-12-23)\n— 그분 「다음 할 일」 에 「보장 점검 (청구 후 안부)」 로 들어갑니다',
+      w.getFullYear() + '-' + p2(w.getMonth() + 1) + '-' + p2(w.getDate()));
+    if (v == null) return;
+    var due = careDue(v);
+    if (!due) { say('날짜를 2026-12-23 처럼 적어 주세요'); return; }
+    cmNextSave(x.cid, '보장 점검 (청구 후 안부)', due, { ok: function () { careTouch(id); careMark(id, 'chide'); } });
+  }
+  function careHtml() {
+    var C = careList();
+    if (!C.length) return '';
+    css();
+    return '<h2>📞 청구 후 안부 <small>' + C.length + '분</small></h2><div class="cls-due">' +
+      C.slice(0, 20).map(function (x) {
+        return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.st)) + '</b>' +
+          '<div class="cls-s">청구 결과 「' + esc(stName(x.st)) + '」 · ' + (x.by === 'done' ? '결과를 적은 지 ' : '기록을 고친 지 ') + x.d + '일 — 안부 · 보장 점검을 여쭐 때예요</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsCareImg(\'' + esc(x.id) + '\')">🖼 안부 카톡 그림</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 글로 복사</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareMeet(\'' + esc(x.id) + '\')">📅 점검 약속 적기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareGo(\'' + esc(x.cid) + '\')">🛡 보장 · 청구 보기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareOk(\'' + esc(x.id) + '\')">✓ 연락함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareLater(\'' + esc(x.id) + '\')">⏭ 2주 뒤 다시</button></div></div>';
+      }).join('') +
+      '<div class="cls-s" style="padding:8px 4px 0">석 달(' + CARE_DAYS + '일)은 <b>이 앱이 정한 안부 날짜</b>이고, <b>결과를 적은 날</b>부터 셉니다(그 날이 없는 옛 기록은 마지막으로 고친 날부터). ' +
+      '앱은 상품을 고르지 않습니다 — 보장 점검은 「🛡 보장 · 청구 보기」 에서 함께 보세요.</div></div>';
+  }
+  function staleMark(id, k) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    o[k] = o[k] || {};
+    o[k][id] = k === 'hide' ? x.at : new Date(Date.now() + LATER_DAYS * 864e5).toISOString();
+    lsSet(STALE_KEY, o);
+    redraw();
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+  }
   function dueList() {
     var L = lsGet(LOG_KEY, []), now = Date.now(), seen = {}, out = [];
     for (var i = L.length - 1; i >= 0; i--) {
@@ -692,7 +943,7 @@
       if (x.later && Date.parse(x.later) > now) continue;
       out.push({ i: i, cid: x.cid, co: x.co, at: x.at, ch: x.ch, d: d, st: x.st || null });
     }
-    return out;
+    return out.concat(staleList());
   }
   function cliName(cid) {
     var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
@@ -705,8 +956,14 @@
     var D = dueList();
     if (!D.length) return '';
     css();
-    return '<h2>📮 확인할 청구 <small>' + D.length + '건 · 보낸 지 ' + DUE_DAYS + '일 넘음</small></h2><div class="cls-due">' +
+    return '<h2>📮 확인할 청구 <small>' + D.length + '건</small></h2><div class="cls-due">' +
       D.slice(0, 20).map(function (x) {
+        if (x.srv) return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.stc)) + '</b>' +
+          '<div class="cls-s">청구 기록에 「' + esc(stName(x.stc)) + '」 로 적은 채 ' + x.d + '일째 그대로</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsStaleGo(\'' + esc(x.cid) + '\')">🧾 청구 기록 열기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsStaleOk(\'' + esc(x.id) + '\')">✓ 확인함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsStaleLater(\'' + esc(x.id) + '\')">⏭ ' + LATER_DAYS + '일 뒤 다시</button></div></div>';
         var co = coByKey(x.co), st = x.st && !x.st.err && x.st.found !== false ? ' · 솔라피 답 ' + [x.st.status, x.st.statusCode].filter(Boolean).join(' ') : '';
         return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(co ? co.name : x.co) + '</b>' +
           '<div class="cls-s">' + esc(String(x.at).slice(5, 10).replace('-', '/')) + ' ' + esc((CH[x.ch] || {}).t || x.ch) + '로 보냄 · ' + x.d + '일 지남' + esc(st) + '</div>' +
@@ -715,7 +972,7 @@
             '<button type="button" class="cls-btn g" onclick="clsDueOk(' + x.i + ')">✓ 결과 확인함</button>' +
             '<button type="button" class="cls-btn g" onclick="clsDueLater(' + x.i + ')">⏭ ' + LATER_DAYS + '일 뒤 다시</button></div></div>';
       }).join('') +
-      '<div class="cls-s" style="padding:8px 4px 0">보낸 지 ' + DUE_DAYS + '일은 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 보험사에 진행을 물어보시고, 지급 · 보완 · 부지급은 청구 기록에 적어 두세요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
+      '<div class="cls-s" style="padding:8px 4px 0">보낸 지 ' + DUE_DAYS + '일 · 보완 필요 · 재심으로 적은 지 ' + STALE_DAYS + '일은 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 보험사에 진행을 물어보시고, 지급 · 보완 · 부지급은 청구 기록에 적어 두세요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
   }
   function dueMark(i, k, v) {
     var L = lsGet(LOG_KEY, []);
@@ -791,12 +1048,16 @@
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function askImg() {
     if (!S.ask.length) return;
-    askCanvas().toBlob(function (blob) {
+    shareCanvas(askCanvas(), '청구서류_안내.png', '보험금 청구 서류 안내');
+  }
+  /* 그림 한 장을 카톡으로 — 폰은 공유 창, 컴퓨터는 내려받기. 서류 부탁 · 청구 후 안부가 같이 부릅니다 (5번) */
+  function shareCanvas(cv, name, title) {
+    cv.toBlob(function (blob) {
       if (!blob) { say('그림을 만들지 못했습니다 — 「글로 복사」 를 써 주세요'); return; }
-      var name = '청구서류_안내.png', f = null;
+      var f = null;
       try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
       if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: '보험금 청구 서류 안내' }).catch(function () {});
+        navigator.share({ files: [f], title: title }).catch(function () {});
       } else {
         var u = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = u; a.download = name; document.body.appendChild(a); a.click();
@@ -967,6 +1228,30 @@
     if (typeof osClient !== 'function' || !osClient()) return '서버에 닿지 않아 청구 이력에는 안 남겼습니다';
     return '';
   }
+  function djOf(dj) { if (!dj || typeof dj !== 'object' || dj.length != null) dj = dj == null ? {} : { before: dj }; return dj; }   /* 있던 것은 버리지 않습니다 */
+  /* 📌 판 X973 — 결과를 적은 날(docs_json.done_at). 청구 후 안부(careList)가 이 날부터 90일을 셉니다.
+     지금까지는 고친 날(updated_at)로 셌는데, 정리한 뒤 메모만 고쳐도 석 달이 처음부터 다시 셌습니다.
+     ★ 「진행 중 → 끝남(지급 · 감액 · 부지급 · 종결)」 으로 바뀔 때만 찍습니다. 끝난 것끼리 바뀌면(지급 → 종결) 처음 날을 지킵니다.
+       다시 진행 중으로 돌리면 지웁니다 — 다음에 끝날 때 새로 찍습니다.
+     ★ 다른 칸(sent · 보낸 기록)은 서버에서 <b>새로 읽어</b> 그대로 둡니다 — 화면에 들고 있던 옛 것으로 덮지 않습니다(claimRec 과 같은 꼴).
+     ★ 찍는 것은 고객 창에서 「고쳐 적기」 를 누를 때 한 번뿐입니다 (7번). */
+  function isFin(st) { return CARE_ST.indexOf(st) >= 0; }
+  function doneStamp(id, st, oldSt) {
+    var fin = isFin(st), was = isFin(oldSt);
+    if (!id || fin === was) return Promise.resolve(false);
+    var sb = (typeof osClient === 'function') ? osClient() : null;
+    if (!sb) return Promise.resolve(false);
+    return sb.from('claims').select('docs_json').eq('id', id).maybeSingle().then(function (r) {
+      if (r && r.error) throw new Error(r.error.message);
+      if (!r || !r.data) return false;
+      var dj = djOf(r.data.docs_json);
+      if (fin) dj.done_at = dayKey(); else delete dj.done_at;
+      return sb.from('claims').update({ docs_json: dj }).eq('id', id).then(function (u) {
+        if (u && u.error) throw new Error(u.error.message);
+        return true;
+      });
+    }).catch(function (e) { say('결과 날짜를 남기지 못했습니다 — ' + String((e && e.message) || '').slice(0, 60)); return false; });
+  }
   function claimRec(k, ch, at, docs) {
     var cid = S.cid, why = clmGate(cid);
     if (why) return Promise.resolve({ ok: false, why: why });
@@ -982,8 +1267,7 @@
       return sb.from('claims').select('docs_json').eq('id', id).maybeSingle().then(function (r) {
         if (r && r.error) throw new Error(r.error.message);
         if (!r || !r.data) throw new Error('그 청구 줄을 찾지 못했습니다');
-        var dj = r.data.docs_json;
-        if (!dj || typeof dj !== 'object' || dj.length != null) dj = dj == null ? {} : { before: dj };   /* 있던 것은 버리지 않습니다 */
+        var dj = djOf(r.data.docs_json);
         dj.sent = (dj.sent || []).concat([one]);
         return sb.from('claims').update({ docs_json: dj }).eq('id', id).then(function (u) {
           if (u && u.error) throw new Error(u.error.message);
@@ -1154,17 +1438,49 @@
       return (rk(a.status) - rk(b.status)) || (String(b.updated_at || '') < String(a.updated_at || '') ? -1 : String(b.updated_at || '') > String(a.updated_at || '') ? 1 : 0);
     });
   }
-  function bdName(cid) {
+  function bdName(cid, real) {
+    if (real == null) real = BD.real;
     var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
     for (i = 0; i < L.length; i++) if (String(L[i].id) === String(cid)) { n = L[i].name || ''; break; }
     if (!n) return '명단에 없는 고객';
-    if (BD.real) return n;
+    if (real) return n;
     return (typeof osMaskName === 'function') ? osMaskName(n) : n.charAt(0) + '○○';
   }
   function bdCos(r) {
     var seen = {}, o = [];
     (((r.docs_json || {}).sent) || []).forEach(function (x) { if (x && x.co && !seen[x.co]) { seen[x.co] = 1; var c = coByKey(x.co); o.push(c ? c.name : x.co); } });
     return o;
+  }
+  /* ⬇ 판 X964 — 청구 기록 엑셀(CSV) 내려받기 (사장님 말씀 2026-12-16 「그 다음것 해」 · 앞서 고른 것 B)
+     ★ 이미 받아 둔 줄(BD.rows)만 씁니다 — 서버를 또 부르지 않습니다 (7번). 칩으로 좁혔으면 보이는 것만.
+     ★ 이름은 가림이 기본 · 진단명 칸도 없습니다. 「👁 이름 보기」 를 켰을 때만 실명 · 진단명이 들어가고,
+       그때는 「기기 밖으로 나갈 수 있는 파일」 이라고 한 번 더 묻습니다 (3번 · 내보내기는 가림이 기본).
+     ★ 지급액은 적힌 줄만 원 단위 숫자로 · 안 적었으면 「모름」 — 0 으로 적지 않습니다 (1번).
+     ★ = + - @ 로 시작하는 칸은 앞에 ' 를 붙여 엑셀이 식으로 읽지 않게 합니다. */
+  function bdCsv(rows, st, real) {
+    var cell = function (v) {
+      v = v == null ? '' : String(v);
+      if (/^[=+\-@]/.test(v)) v = "'" + v;
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    var head = ['상태', '고객', '치료일', '보낸 보험사', '지급액(원)', '고친 날'].concat(real ? ['진단명'] : []);
+    var out = [head.map(cell).join(',')];
+    bdList(rows, st).forEach(function (r) {
+      var pay = (r.status === 'paid' || r.status === 'reduced') ? ((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0)) : '';
+      var row = [stName(r.status), bdName(r.client_id, real), r.treated_at ? String(r.treated_at).slice(0, 10) : '', bdCos(r).join(' · '), pay, r.updated_at ? String(r.updated_at).slice(0, 10) : ''];
+      if (real) row.push(r.diagnosis || '');
+      out.push(row.map(cell).join(','));
+    });
+    return out.join('\r\n');
+  }
+  function bdExport() {
+    if (!BD.rows || !BD.rows.length) return false;
+    var real = !!BD.real;
+    if (real && !window.confirm('실명과 진단명이 든 파일입니다. 내려받은 파일은 이 앱 밖(메일 · 카톡 · 다른 기기)으로 나갈 수 있습니다.\n그래도 실명으로 내려받을까요? (아니오를 누르면 아무것도 내려받지 않습니다 — 「🙈 이름 가리기」 로 바꾸면 가린 파일이 나갑니다)')) return false;
+    var csv = bdCsv(BD.rows, BD.st, real), d = new Date();
+    var nm = '청구기록_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + (BD.st !== 'all' ? '_' + stName(BD.st) : '') + (real ? '_실명' : '') + '.csv';
+    if (typeof osCsvDown === 'function') return osCsvDown(nm, csv);
+    return false;
   }
   function boardView() {
     css();
@@ -1183,7 +1499,8 @@
         .map(function (k) { return chip(k, stName(k), V.cnt[k]); }).join('') + '</div>';
     if (V.cnt.paid || V.cnt.reduced) h += '<div class="cls-s" style="margin-top:6px">지급 · 감액 ' + ((V.cnt.paid || 0) + (V.cnt.reduced || 0)) + '건 — 적힌 지급액 합 <b>' + V.sum.toLocaleString('ko-KR') + '원</b>' + (V.unk ? ' · 금액 모름 ' + V.unk + '건(합에 안 넣음)' : '') + '</div>';
     h += '<div class="cls-acts" style="margin-top:8px"><button type="button" class="cls-btn g" onclick="clsBoardReal()">' + (BD.real ? '🙈 이름 가리기' : '👁 이름 보기') + '</button>' +
-      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button></div>';
+      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button>' +
+      (V.n ? '<button type="button" class="cls-btn g" onclick="clsBoardCsv()">⬇ 엑셀로 내려받기' + (BD.real ? ' (실명)' : '') + '</button>' : '') + '</div>';
     if (!V.n) return h + '<div class="cls-s" style="margin-top:10px">아직 적힌 청구가 없습니다 — 보험사로 보내면 그 분 청구 이력에 저절로 남고, 여기에 모입니다.</div></div>';
     h += '<div class="cls-bd">' + L.slice(0, 200).map(function (r) {
       var cos = bdCos(r), amt = (r.status === 'paid' || r.status === 'reduced') ? (r.payout_amount == null || r.payout_amount === '' ? ' · 금액 모름' : ' · ' + Number(r.payout_amount).toLocaleString('ko-KR') + '원') : '';
@@ -1454,6 +1771,7 @@
   window.clsBuild = build;
   window.clsShare = share;
   window.clsFax = fax;
+  window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
   /* 📚 판 X922 — 이 분께 보낸 회사들(보낸 기록 한 곳에서 읽기만 · 5번). 지급사례로 넘길 때 회사 고르기 맨 앞에 */
@@ -1480,7 +1798,28 @@
   window.clsAsk = function (d) { var i = S.ask.indexOf(d); if (i >= 0) S.ask.splice(i, 1); else S.ask.push(d); redraw(); };
   window.clsAskImg = askImg;
   window.clsAskCopy = function () { if (typeof copyText === 'function') copyText(askText()); };
-  window.CLS_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, days: DUE_DAYS };
+  window.CLS_DUE = { list: dueList, n: function () { staleWake(); return dueList().length; }, html: dueHtml, days: DUE_DAYS, stale: STALE_DAYS, wake: staleWake };
+  /* 📞 판 X965 — 청구 후 안부. 세는 자는 careList 하나 · 읽기는 CLS_DUE 와 같은 staleWake (5번 · 7번) */
+  window.CLS_CARE = { list: careList, n: function () { staleWake(); return careList().length; }, html: careHtml, text: careText, days: CARE_DAYS, isFin: isFin, today: function () { return dayKey(); } };
+  window.clsDoneStamp = doneStamp;
+  window.clsCareCopy = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (x && typeof copyText === 'function') { CARE_USED[id] = 1; copyText(careText(x.st)); }
+  };
+  window.clsCareImg = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    CARE_USED[id] = 1;
+    shareCanvas(careCanvas(x.st), '안부_인사.png', '안부 인사');
+  };
+  window.clsCareGo = function (cid) { toClaim(cid, true); };
+  window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };
+  window.clsCareMeet = careMeet;
+  window.clsCareLater = function (id) { careMark(id, 'clater'); };
+  /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
+  window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
+  window.clsStaleOk = function (id) { staleMark(id, 'hide'); };
+  window.clsStaleLater = function (id) { staleMark(id, 'later'); };
   window.clsDueOk = function (i) { dueMark(i, 'ok', new Date().toISOString()); say('확인함으로 적었습니다'); };
   window.clsDueLater = function (i) { dueMark(i, 'later', new Date(Date.now() + LATER_DAYS * 864e5).toISOString()); say(LATER_DAYS + '일 뒤에 다시 세울게요'); };
   window.clsDueGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid); };
@@ -1509,6 +1848,7 @@
   window.clsBoardLoad = function () { bdLoad(true); redraw(); };
   window.clsBoardSt = function (k) { BD.st = k; redraw(); };
   window.clsBoardGo = function (cid) { toClaim(cid, true); };
+  window.clsBoardCsv = function () { return bdExport(); };   /* ⬇ 판 X964 */
   window.clsBoardReal = function () { BD.real = !BD.real; redraw(); };
   window.clsGuideCopy = function () { if (typeof copyText === 'function') copyText(guideText()); };
   /* 고객 창 「🧾 청구」 에서 부릅니다 — 그 분을 들고 청구 화면의 첫 탭으로 */
@@ -1521,5 +1861,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();

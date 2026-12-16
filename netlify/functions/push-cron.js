@@ -62,7 +62,7 @@ exports.handler = async function () {
     else if (r.status === 404 || r.status === 410) { gone++; await P.drop(row.endpoint); }
     else { failed++; await P.touch(row.endpoint, (row.fail || 0) + 1); }
   }
-  /* 📅 금요일 한 번 — 주간 보고서 도착 (판 X954 · 언제 · 무슨 글은 alm-slots.js ALM_WEEK).
+  /* 📅 금요일 한 번 — 주간 보고서 도착 (판 X974 · 언제 · 무슨 글은 alm-slots.js ALM_WEEK).
      그 시각이 아니면 장부를 열지도 않고 돌아옵니다. 실패해도 위 알람에는 안 번집니다. */
   let wk;
   try { wk = await P.wkPush(h); } catch (eW) { wk = { ok: false, reason: String(eW && eW.message || eW).slice(0, 120) }; }
