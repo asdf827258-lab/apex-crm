@@ -151,13 +151,13 @@ const head = (t) => console.log('\n' + t);
   const m7 = await pg.evaluate(() => {
     const t = [].map.call(document.querySelectorAll('#bwkRail [onclick]'), b => (b.getAttribute('onclick') || '') + '|' + b.textContent).join('\n');
     const rail = [].map.call(document.querySelectorAll('#bwkRail [onclick]'), b => b.getAttribute('onclick') || '').join('\n');
-    /* 판 X964 — 💬 카톡 정리는 🧰 메뉴의 「📤 고객에게 보내기」 창(ba-send.js · BSD) 안으로 — 메뉴는 그 창을 엽니다 */
+    /* 판 X965 — 💬 카톡 정리는 🧰 메뉴의 「📤 고객에게 보내기」 창(ba-send.js · BSD) 안으로 — 메뉴는 그 창을 엽니다 */
     const send = /bsdOpen\(\)/.test(rail) && typeof BSD !== 'undefined' ? BSD.map(g => g.items.map(x => x[3]).join('\n')).join('\n') : '';
     return { t, rail: rail + '\n' + send, off: BK_SHELF.filter(x => x.off).map(x => x.k) };
   });
   is(/baParentGo\('utphoto'\)\|[^\n]*비대면 상담자료/.test(m7.t), '📸 비대면 상담자료가 🧰 메뉴(상담 자료)에 선다');
   is(m7.off.indexOf('brain') >= 0 && m7.off.indexOf('age') >= 0 && !/bkGo\('(brain|age)'\)/.test(m7.t + m7.rail), '두뇌 · 말하기 · 연령대별 기준은 메뉴에서 걷었다 — 🧠 두뇌 하나로');
-  is(/btkOpen\(\)/.test(m7.rail) && /bltOpen\(\)/.test(m7.rail) && !/bkOpen\(\)|baqOpen\(\)/.test(m7.rail), '내보내기 — 💬 카톡 정리(판 X964 부터 📤 고객에게 보내기 창 안) · 🎬 간단 PPT (카톡판 그림 · 질문으로 보기 대신)');
+  is(/btkOpen\(\)/.test(m7.rail) && /bltOpen\(\)/.test(m7.rail) && !/bkOpen\(\)|baqOpen\(\)/.test(m7.rail), '내보내기 — 💬 카톡 정리(판 X965 부터 📤 고객에게 보내기 창 안) · 🎬 간단 PPT (카톡판 그림 · 질문으로 보기 대신)');
   await pg.close();
 
   head('[8] 🧠 윤시현의 두뇌 — 고를 것 없이 이 고객을 읽는다 (판 X827)');

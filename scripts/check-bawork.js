@@ -133,7 +133,7 @@ srv.listen(PORT, async () => {
     const seen = {};
     const grab = () => [].forEach.call(document.querySelectorAll('#app .bwk [onclick], #bwkSh [onclick]'), (x) => { seen[call(x.getAttribute('onclick'))] = 1; });
     grab(); bwkSheet('more'); grab(); bwkSheet('doc'); grab(); bwkClose();
-    /* 판 X964 — 카톡 정리 · 최종 보고서 · 가로 인쇄 · 엑셀은 「📤 고객에게 보내기」 창 안 — 그 창도 작업대의 한 자리로 셉니다 */
+    /* 판 X965 — 카톡 정리 · 최종 보고서 · 가로 인쇄 · 엑셀은 「📤 고객에게 보내기」 창 안 — 그 창도 작업대의 한 자리로 셉니다 */
     if (typeof bsdOpen === 'function') { bsdOpen(); [].forEach.call(document.querySelectorAll('#bsd [onclick]'), (x) => { (x.getAttribute('onclick') || '').replace(/^bsdClose\(\);/, '').split(';').forEach((c) => { seen[call(c)] = 1; }); }); bsdClose(); }
     /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 실명 엑셀은 엑셀 미리보기 안의 「실명으로 다시 보기」 로 — 같은 일이라 하나로 셉니다 */
     const SAME = { 'baXlGo(1)': 'baXlGo(0)' };
@@ -240,7 +240,7 @@ srv.listen(PORT, async () => {
   is(g1.bar > 0 && g1.sm >= g1.bar && g1.smT >= g1.bar, '그 자리로 가면 제목이 위 도구 띠(' + g1.bar + 'px) <b>밑에</b> 선다 — 띄움 ' + g1.sm + ' · ' + g1.smT + 'px');
   await pk.close();
   const g2 = await pp.evaluate(() => { localStorage.clear(); S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
-    /* 판 X964 — 폰은 오른쪽 지도(🧭 목록) 대신 맨 위 「🧭 따라하기」 띠 하나(ba-walk.js) — 그 띠가 메뉴보다 위 */
+    /* 판 X965 — 폰은 오른쪽 지도(🧭 목록) 대신 맨 위 「🧭 따라하기」 띠 하나(ba-walk.js) — 그 띠가 메뉴보다 위 */
     return { gy: Math.round(document.getElementById('bfwBand').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
       ry: Math.round(document.getElementById('bwkRail').getBoundingClientRect().y),
       rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: !!document.getElementById('bwkDoc'),
@@ -278,7 +278,7 @@ srv.listen(PORT, async () => {
   /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
   /* 판 X830 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
   is(m1.top.length === 4 && m1.topVis === 4 && m1.nVis === 5 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 넷 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
-  /* 판 X964 — 사장님 말씀 2026-12-16 「신입 입장에서 … 편리한거지?」 → 「응 해보자」: 💬 카톡 정리 자리에 「📤 고객에게 보내기」(카톡 정리 · A4 · 최종 보고서 · 엑셀 … 한 창) */
+  /* 판 X965 — 사장님 말씀 2026-12-16 「신입 입장에서 … 편리한거지?」 → 「응 해보자」: 💬 카톡 정리 자리에 「📤 고객에게 보내기」(카톡 정리 · A4 · 최종 보고서 · 엑셀 … 한 창) */
   is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /bsdOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
     '넷 = 🧠 두뇌 · 📤 고객에게 보내기 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
   is(m1.sideDup.length === 0 && m1.side >= 20, '★ 오른쪽 줄 통째(메뉴 + 결과 칸 ' + m1.side + '개) — 같은 일 단추 두 번 0 ' + (m1.sideDup.length ? '⟨' + m1.sideDup.join(' · ') + '⟩' : '') + ' (엑셀 미리보기 · 실명 엑셀도 하나로 셉니다)');
@@ -293,7 +293,7 @@ srv.listen(PORT, async () => {
     return { y: Math.round(r.top), wy: Math.round(wy), by: Math.round(document.getElementById('bfwBand').getBoundingClientRect().top), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  /* 판 X964 — 폰 맨 위는 「🧭 따라하기」 띠(지금 할 일 하나), 🧰 메뉴는 바로 그 밑 — 둘 다 고객 칸보다 위 · 첫 화면 안 */
+  /* 판 X965 — 폰 맨 위는 「🧭 따라하기」 띠(지금 할 일 하나), 🧰 메뉴는 바로 그 밑 — 둘 다 고객 칸보다 위 · 첫 화면 안 */
   is(m2.by < m2.y && m2.y < m2.wy && m2.y < 600 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧭 따라하기 띠 → 🧰 메뉴(첫 화면 안) · 자주 쓰는 넷이 두 칸씩 · 옆으로 안 밀린다 (띠 ' + m2.by + ' · 메뉴 ' + m2.y + ')');
 
   head('[9] 터진 것 · 바깥');

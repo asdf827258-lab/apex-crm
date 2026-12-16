@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const BTN = '#bsgBoard .bsg-one', BOX = '#brp', A4 = '#brpA4';   /* 걸개는 여기 한 곳 */
-/* 판 X964 — 판 머리 단추는 「📤 고객에게 보내기」 창(ba-send.js)을 엽니다. A4 보고서는 그 창 안의 한 줄 */
+/* 판 X965 — 판 머리 단추는 「📤 고객에게 보내기」 창(ba-send.js)을 엽니다. A4 보고서는 그 창 안의 한 줄 */
 const PICK = '#bsd .bsd-b[onclick*="brpTab(\'a4\')"]';
 const srv = http.createServer((q, s) => {
   const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));

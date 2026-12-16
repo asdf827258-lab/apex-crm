@@ -206,7 +206,7 @@
       '<div class="bsg-hd"><h3>전 · 후 한눈에</h3><span class="sub">지금 보험과 바꾼 뒤를 나란히</span>' +
       (big ? '<button class="bsg-x" onclick="bsgBigClose()" aria-label="닫기">✕</button>' :
         /* 판 X951 — 이 판 그대로 고객용 한 장(A4 · 카톡 그림)으로 — ba-rep.js */
-        /* 판 X964 — 보내는 것은 「📤 고객에게 보내기」 한 창(ba-send.js) — A4 · 카톡 한 장도 그 안에 */
+        /* 판 X965 — 보내는 것은 「📤 고객에게 보내기」 한 창(ba-send.js) — A4 · 카톡 한 장도 그 안에 */
         (typeof g.bsdOpen === 'function' ? '<button class="bsg-one" onclick="bsdOpen()">📤 고객에게 보내기</button>' : (typeof g.brpOpen === 'function' ? '<button class="bsg-one" onclick="brpOpen()">📄 A4 · 카톡 한 장</button>' : '')) +
         '<button class="bsg-big" onclick="bsgBig()">⤢ 고객에게 크게</button>') + '</div>' +
       '<div class="bsg-pair">' + card('now', '지금', D.nB, P.monB, F.score, F.grade) +
