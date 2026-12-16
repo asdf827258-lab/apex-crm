@@ -102,7 +102,7 @@ is(/요건 충족 시/.test(foot) && /심사 결과에 따릅니다/.test(foot) 
 
 console.log('\n[5] 교재에 붙었다');
 is(/<script src="varcourse\.js[^"]*"><\/script>/.test(HTML), '교재(index.html)가 varcourse.js 를 싣는다');
-is(/else if\(window\.vcIsRoute && vcIsRoute\(id\)\)\{ v\.innerHTML = vcView\(id\); \}/.test(HTML), '라우터가 #VAR · #RM 을 그 과정으로 그린다(판 X960 — 과정 표 한 벌)');
+is(/else if\(window\.vcIsRoute && vcIsRoute\(id\)\)\{ v\.innerHTML = vcView\(id\); \}/.test(HTML), '라우터가 #VAR · #RM 을 그 과정으로 그린다(판 X963 — 과정 표 한 벌)');
 is(/vcNavHtml\(\)/.test(HTML), '왼쪽 메뉴에 「변액 과정」 한 줄');
 is(/data-bktab=\\?"VAR\\?"/.test(BJS) && /vcIsRoute\(location\.hash\.replace\('#',''\)\)\) tab = location\.hash\.replace\('#',''\)/.test(BJS), '맨 위 탭 줄에 [📈 변액 과정] · #VAR 이면 그 탭이 켜진다');
 

@@ -60,7 +60,7 @@ is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단�
 is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
 is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
 
-console.log('\n[5] 길 셋 — 🎓 신입 4주 → 📈 변액 과정 → 🛡️ 리스크 매니저 과정 (판 X888 · X960)');
+console.log('\n[5] 길 셋 — 🎓 신입 4주 → 📈 변액 과정 → 🛡️ 리스크 매니저 과정 (판 X888 · X963)');
 const P = ctx.GR_PATH || [];
 is(P.length === 3 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'var' && /grOpen\('acad','VAR'\)/.test(P[1].open)
    && P[2].k === 'rm' && /grOpen\('acad','RM'\)/.test(P[2].open),

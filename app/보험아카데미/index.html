@@ -581,8 +581,8 @@ td:first-child{font-weight:600;color:var(--ink)}
 <script src="practice.js?v=20260828a"></script>
 <script src="books.js?v=20261205a"></script>
 <script src="finbooks.js?v=20261209a"></script>
-<script src="varcourse.js?v=20261216a"></script>   <!-- 📈 변액 과정 #VAR (판 X888) · 과정 표 VC_COURSES (판 X960) -->
-<script src="rmcourse.js?v=20261216a"></script>   <!-- 🛡️ 리스크 매니저 과정 #RM — 변액 다음 (판 X960) -->
+<script src="varcourse.js?v=20261216a"></script>   <!-- 📈 변액 과정 #VAR (판 X888) · 과정 표 VC_COURSES (판 X963) -->
+<script src="rmcourse.js?v=20261216a"></script>   <!-- 🛡️ 리스크 매니저 과정 #RM — 변액 다음 (판 X963) -->
 <script src="host-link.js?v=20260827j"></script>
 <script>
 (function(){
@@ -642,7 +642,7 @@ function buildNav(){
   document.getElementById('nav').innerHTML =
     '<a href="#BMHOME" data-id="BMHOME" title="'+esc(BM_GROW[0].title)+'"><span class="lv">⛰️</span><span class="tx"><b>내 진도</b><br>'+
     '<span style="font-size:11.5px;color:var(--ink3)">아홉 권 · 어디까지 올라왔나</span></span></a>'+
-    (typeof window.vcNavHtml === 'function' ? vcNavHtml() + (window.VC_COURSES && VC_COURSES.RM ? vcNavHtml('RM') : '') : '')+   /* 📈 변액 과정 · 🛡️ 리스크 매니저 과정 — varcourse.js · rmcourse.js (판 X888 · X960) */
+    (typeof window.vcNavHtml === 'function' ? vcNavHtml() + (window.VC_COURSES && VC_COURSES.RM ? vcNavHtml('RM') : '') : '')+   /* 📈 변액 과정 · 🛡️ 리스크 매니저 과정 — varcourse.js · rmcourse.js (판 X888 · X963) */
     '<div class="navsep">보험 마스터</div>'+
     bmo.map(function(k){ var b = B[k], p = bmPct(k);
       var gt = BM_GROW.filter(function(g){ return g.id===k; })[0];
@@ -2616,7 +2616,7 @@ function route(){
       if(ok){ stepDone(1); stepDone(2); setMsg('ok','이미 연결돼 있습니다. 팀원 점수가 자동으로 모입니다.'); }
       else setMsg('no','아직 서버가 설정되지 않았습니다 — '+esc(SYNC.state.msg));
     }); }
-  else if(window.vcIsRoute && vcIsRoute(id)){ v.innerHTML = vcView(id); }   /* 📈 변액 · 🛡️ 리스크 매니저 과정 — varcourse.js 한 벌 (판 X888 · X960) */
+  else if(window.vcIsRoute && vcIsRoute(id)){ v.innerHTML = vcView(id); }   /* 📈 변액 · 🛡️ 리스크 매니저 과정 — varcourse.js 한 벌 (판 X888 · X963) */
   else if(window.fmIsRoute && fmIsRoute(id)){ v.innerHTML = fmView(id); }   /* 🎓 재무 마스터 덱 선반 · 덱 — finbooks.js (판 X809) */
   else if(window.BOOKS && BOOKS[bkSplit(id).k]){ v.innerHTML = bkView(id); }   /* 실전 교과서 네 권 TA · AP · PC · CS + 보험 마스터 여섯 권 BM1~BM6 — books.js (판 X737) */
   else { location.replace('#BMHOME'); return; }

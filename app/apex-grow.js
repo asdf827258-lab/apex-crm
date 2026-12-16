@@ -153,7 +153,7 @@ function grOpen(k,v){
 var GR_PATH=[
  {k:'sinip',e:'🎓',t:'신입 4주 교과서',s:'육성관리표 44과제 — 지식에서 화법까지 · 관리자와 매주 채점',sum:GR_SUM_SINIP,open:"grOpen('go','sinip')"},
  {k:'var',  e:'📈',t:'변액 과정',     s:'보험 마스터 아카데미 — 금리 · 변액 · 비과세 · 큰 계약 · 강의까지',sum:GR_SUM_VAR,open:"grOpen('acad','VAR')"},
- {k:'rm',   e:'🛡️',t:'리스크 매니저 과정',s:'보험 마스터 8 · 9권 — 인생 선 · 나이마다 · 은퇴 뒤 · 비과세 · 상속 · 여섯 가족 · 가르치기',sum:GR_SUM_RM,open:"grOpen('acad','RM')"}   /* 판 X960 */
+ {k:'rm',   e:'🛡️',t:'리스크 매니저 과정',s:'보험 마스터 8 · 9권 — 인생 선 · 나이마다 · 은퇴 뒤 · 비과세 · 상속 · 여섯 가족 · 가르치기',sum:GR_SUM_RM,open:"grOpen('acad','RM')"}   /* 판 X963 */
 ];
 function grSum(key){ try{ var o=JSON.parse(localStorage.getItem(key)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
 /* 한 칸의 지금 — {n:한 것, of:전부, ok:다 했나, next:다음 이름, txt:한 줄}. 모르면 n=null */
