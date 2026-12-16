@@ -144,7 +144,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (max-width:860px){.grid{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr}.cv1{grid-template-columns:64px minmax(0,1fr) 110px}.cv1 .mm{grid-column:2/-1}.cc .two{grid-template-columns:1fr}}
 @media (max-width:520px){.bar h1{display:none}.vw button{padding:0 12px;font-size:15px}.grid,.facts{grid-template-columns:1fr}.wrap{padding:10px 8px 80px}.box,.card,.cc{padding:16px}.cw1{grid-template-columns:minmax(0,1fr) auto}#cv h2{font-size:24px}.bar h1{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* 판 X988 — 고객과 함께 보기, 짧게: 한 줄 셈 · 칸 칩 · 상품 카드(설명은 접기) */
+/* 판 X990 — 고객과 함께 보기, 짧게: 한 줄 셈 · 칸 칩 · 상품 카드(설명은 접기) */
 .csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
 .csum div{border-radius:var(--t-r-sm);padding:12px 14px;font-size:17px;font-weight:800;color:var(--t-sub);background:var(--t-bg)}
 .csum b{display:block;font-size:34px;line-height:1.1;letter-spacing:-1px}
@@ -553,7 +553,7 @@ function card(r) { const L = cands(r), T = TIER[r.tier];
 
 /* ── 고객과 함께 보기 — 쉬운 말 · 크게 · 💰 금액 없음 ── */
 function custView(R, gaps) { const g = k => GK[k];
-  /* 판 X988 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」: 막대 여덟 줄 → 한 줄 셈 + 칸 칩 · 칸마다 카드 → 상품마다 카드 한 장(설명은 접기) */
+  /* 판 X990 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」: 막대 여덟 줄 → 한 줄 셈 + 칸 칩 · 칸마다 카드 → 상품마다 카드 한 장(설명은 접기) */
   const st = r => { const u = g(r.k).u; const pct = u === 'y' ? (r.cur ? 1 : 0) : r.cur / r.tgt;
     return pct >= 1 ? ['ok', '충분해요', '✔'] : pct > 0 ? ['lo', '조금 모자라요', '△'] : ['no', '비어 있어요', '○']; };
   const n = { ok: 0, lo: 0, no: 0 }; R.forEach(r => n[st(r)[0]]++);
@@ -570,7 +570,7 @@ function custView(R, gaps) { const g = k => GK[k];
     const head = own ? (c.t || p.nm) : g(r.k).cn + ', 이 보험으로 채워요';
     const one = (own ? (c.one || p.why) : '') || get[0] || p.why;
     const nums = own ? c.nums : [];
-    /* 카드에는 첫 문장만 — 나머지는 접힌 칸으로 (판 X988 「짧고 간결하게」) */
+    /* 카드에는 첫 문장만 — 나머지는 접힌 칸으로 (판 X990 「짧고 간결하게」) */
     const m1 = String(one).match(/^.+?[요다]\.(?=\s|$)/), short = m1 ? m1[0] : String(one), rest = short.length > 55 ? String(one) : String(one).slice(short.length).trim();   /* 두 줄에서 잘릴 만큼 길면 접힌 칸에 온 글을 — 잘린 채로 사라지지 않게 */
     const get2 = get.filter(x => String(x).trim() !== String(one).trim());   /* 카드 글과 같은 줄은 접힌 칸에 또 안 적습니다 */
     const more = rest || get2.length || not.length || nums.length;
@@ -588,7 +588,7 @@ function custView(R, gaps) { const g = k => GK[k];
     <div class="cw ccards">${cards || '<div class="cc"><h3>비어 있는 칸이 없어요</h3><div class="one">지금 보장을 잘 지키시면 돼요. 갱신 시점과 만기만 함께 챙겨 드릴게요.</div></div>'}</div>
     <div class="cfoot">보험료와 보장은 <b>심사 결과와 약관에 따릅니다.</b> 월 보험료는 가입설계서로, 지금 보장은 증권으로 한 번 더 확인해 드릴게요.</div>`; }
 
-/* 뽑을 때는 접힌 설명도 펴서 — 종이에서 「언제 받고 · 안 나오나」 가 빠지지 않게 (판 X988) */
+/* 뽑을 때는 접힌 설명도 펴서 — 종이에서 「언제 받고 · 안 나오나」 가 빠지지 않게 (판 X990) */
 addEventListener('beforeprint', () => document.querySelectorAll('.cmore').forEach(d => { d.open = true; }));
 /* ── 그리기 ── */
 function render() {
