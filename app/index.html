@@ -1923,6 +1923,9 @@ body.jv-dock:not(.apexmap-mode) #osVaFab{display:none}
 #hmStack .tz-hc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
 #hmStack .tz-hc>.t,#hmStack .tz-hc>.m{grid-column:1}
 #hmStack .tz-hc>.go{grid-column:2;grid-row:1/span 2;margin-top:0;width:auto;padding:0 14px;white-space:nowrap}
+/* 🧩 판 X968 — 오늘 약속에 단추가 둘(자료 열기 · 🧩 보험추천)이면 오른쪽에 위아래로 — 겹치지 않게 */
+#hmStack .tz-hc>.go:not(:only-of-type){grid-row:1;height:44px}
+#hmStack .tz-hc>.go~.go{grid-row:2;margin-top:6px}
 /* 걸음 이름표가 접이 윗금 위로 나오게 — 접이가 넘침을 자르면 이름표 윗반이 잘립니다(찍어 보고 알았습니다) */
 #hmStack>.hm-fold[data-way]{overflow:visible}
 #hmStack .hm-fold{margin:0;border-radius:0;box-shadow:none}
@@ -3173,7 +3176,7 @@ body.insight-mode #insightScreen{display:block;}
   <iframe id="insightFrame" class="fin-frame" title="월간 상품 인사이트"></iframe>
   <div class="fin-float">
     <button class="ff-back" onclick="exitInsight()">← 워크스페이스</button>
-    <button class="ff-back" onclick="openReco()" title="보장분석을 넣으면 빈칸마다 상품 추천">🧩 보장분석 추천</button>
+    <button class="ff-back" onclick="openReco()" title="보장분석이나 나이를 넣으면 빈칸마다 보험 추천">🧩 보험추천</button>
     <button class="ff-ico" onclick="reloadInsight()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="openInsightNewTab()" title="새 탭에서 열기">↗</button>
   </div>
@@ -16237,7 +16240,7 @@ var TABS=[
       메뉴 줄은 늘리지 않고(hide) 「🛡 보장분석」 분류판(HUB_MAP.an_hub)의 한 줄로 섭니다 — 보장분석 → 빈칸 → 추천 순서.
       몸은 상품전략기와 같은 틀(insightFrame)의 app/insight-reco.html 이라 한장비교 금액이 그대로 들어옵니다.
       문(등급)은 상품 자료를 보는 상품전략기와 같은 열쇠(ak 첫머리 「상품전략기」 · check-toolmap [3]). */
-   {id:'reco',tk:'상품전략기',icon:'🧩',title:'상품 추천 · 가족 한 장',cnt:'',hide:true,ak:'상품전략기 보장분석 상품 추천 빈칸 가족 한 장 설계 전후 가장 한장비교 금액 고객과 함께 보기'},
+   {id:'reco',tk:'상품전략기',icon:'🧩',title:'보험추천 · 가족 한 장',cnt:'',hide:true,ak:'상품전략기 보험추천 보장분석 상품 추천 빈칸 가족 한 장 설계 전후 가장 한장비교 금액 고객과 함께 보기'},
    {id:'compare',icon:'📊',title:'제안서 비교',cnt:'',ak:'보장분석',hide:true},
    {id:'onecmp',tk:'보험료 비교 담보 설계 한장 보험사',icon:'💯',title:'한장 보험료 비교',cnt:'',hide:true,ak:'보험료 비교 담보 설계 한장 보험사 견적 33개 제휴'},
    {id:'ai_prop',icon:'🧾',title:'AI 제안서 생성',cnt:'',hide:true,ak:'보장분석'},
@@ -22938,7 +22941,7 @@ function go(tab){
     return;
   }
   if(tab==='reco'){   /* 🧩 판 X967 — 보장분석 분류판에서 · 상품전략기와 같은 틀 */
-    openReco('?from=an');
+    openReco('?from='+(RECO_FROM||'an')); RECO_FROM='';
     osFullMode('insight-mode');
     navMark('an_hub');
     if(window.innerWidth<=880){$('sidebar').classList.remove('open');$('scrim').classList.remove('on');}
@@ -23500,8 +23503,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 14:00';
-var APP_BUILD_NOTE='🧩 <b>상품 추천 · 가족 한 장을 「🛡 보장분석」 분류판에</b>(판 X967 · 사장님 말씀 2026-12-16 「보장분석 분류판에 넣어줘」 · X965 는 다른 판이 먼저 써서 밀었습니다) — 메뉴 「🛡 보장분석」 → 셋째 갈래 「빈칸 → 상품 추천」. 메뉴 줄은 그대로 · 한장비교 금액도 그대로 들어오고 「← 보장분석」 으로 돌아옵니다. 같이 실린 것: 👨‍👩‍👧 판 X966 가족 한 장 · 설계 전후(가상 가족 셋 · 지금/설계 후 · 가장이 아프면 생활비 몇 달 · 1·2·3순위 예산 안 · 자녀 입원비) · 🧩 판 X962 보장분석 → 상품 추천을 앱 안으로 · 판 X960(내 팩스로 시험 보내기) · 판 X964(청구 기록 엑셀로 내려받기). · 같이 실려 나가는 판: 📞 청구 후 안부(판 X965 · #1134) · 🖼 안부 카톡 그림(판 X968 · #1136) · 설계사 보기에서 뽑으면 고객용 한 장이 나갑니다(한장비교 금액은 종이로 안 나감)';
+var APP_BUILD='2026-12-16 14:20';
+var APP_BUILD_NOTE='🧩 <b>오늘 약속 옆 「보험추천」</b>(판 X968 · 사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」) — 홈 오늘 약속 카드에 「자료 열기」 아래 「🧩 보험추천」. 누르면 보험추천이 열리고 <b>나이부터</b> 여쭙니다(배정 DB 에 나이 칸이 없어 짐작하지 않습니다). 메뉴·화면 이름도 「보험추천」 으로.';
 
 
 
@@ -24056,6 +24059,11 @@ function exitInsight(){go('home');}
    몸은 app/insight-reco.html 한 쪽 · 상품 자료는 상품전략기 seed 를 그때그때 읽는다(5번). 메뉴 칸은 늘리지 않는다. */
 var RECO_URL='insight-reco.html';
 function openReco(q){var f=$('insightFrame');if(!f)return;f.src=RECO_URL+(q||'');f._mounted=true;}
+/* 🧩 판 X968 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」).
+   어디서 왔는지만 넘깁니다 — 이름 · 연락처는 안 넘깁니다(3번). 배정 DB 에는 나이 칸이 없어 나이도 안 넘기고,
+   그 쪽이 「나이만 넣어 주세요」 로 엽니다 — 모르는 나이를 짐작해 채우지 않습니다(1번). */
+var RECO_FROM='';
+function hmRecoGo(){RECO_FROM='home';go('reco');}
 
 /* ════════ 증권 전달 (앱 폴더에 번들: app/증권전달/index.html) ════════
    계약이 성립된 뒤 증권을 고객에게 전하는 자리에서 쓰는 한 벌.
@@ -43135,7 +43143,10 @@ function hmTossAppt(){
     /* 🙈 배정 DB 약속(appt)의 이름은 <b>홈에 그릴 때</b> 가립니다 (판 X359 · 3번).
        달력 자료 자체는 그대로 둡니다 — 자비스 「홍길동 약속 언제야」 가 이름으로 찾습니다. */
     return hmTossCard((hm||'오늘')+' 약속', osEsc(hmFullNm(L[i].t)||'고객')+'님',
-      (''+(L[i].s||'')).slice(8), '자료 열기','go(\'clients\')',true);
+      (''+(L[i].s||'')).slice(8), '자료 열기','go(\'clients\')',true)
+      /* 🧩 판 X968 — 만나기 전에 빈칸부터 (사장님 말씀 「오늘 만날 분 옆 빈칸 버튼 … 보험추천」) · 문이 막힌 분께는 안 세웁니다 */
+      .replace(/<\/div>$/,(typeof osTabAllowed!=='function'||osTabAllowed('reco'))?
+        '<button type="button" class="go" onclick="hmRecoGo()" aria-label="오늘 만날 분 보험추천 — 빈칸마다 상품">🧩 보험추천</button></div>':'</div>');
   }
   /* ⚠ <b>달력을 못 읽었으면 「없다」고 말하지 않습니다</b> (1번) —
      못 읽은 것과 없는 것은 다릅니다.                                   */

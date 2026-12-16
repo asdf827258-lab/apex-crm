@@ -3,7 +3,7 @@
    → 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘 그리고 가독성이 떨어져 고객들도 보기 쉽도록 이해하도록 해줘야만해」)
 
    지키는 것 — 눈에 보이는 결과로 잽니다 (8번)
-     [1] 앱 안에서 열린다 — 상품전략기 틀의 「🧩 보장분석 추천」 단추 → app/insight-reco.html, 그 쪽에서 「← 상품전략기」
+     [1] 앱 안에서 열린다 — 상품전략기 틀의 「🧩 보험추천」 단추 → app/insight-reco.html, 그 쪽에서 「← 상품전략기」
      [2] 나이만 넣어도 빈칸마다 카드가 선다 — 상품 · 이유 · 약관 원문(쪽) · 여쭐 말
      [3] 보장분석 글을 넣으면 있는 것은 빼고 빈칸만 — 「유사암 제외」 는 넣고 유사암은 빼고, 뇌졸중은 「좁은 진단」, 실손을 알아본다
      [4] 💰 한장비교 금액이 들어온다 — 한장비교 주소에서 온 것만 · 주소에 이름 · 생년월일 칸이 없다 · ret 은 우리 앱
@@ -11,6 +11,7 @@
      [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
      [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X967 · 열어 보는 것은 check-ctgroup ④)
+     [9] 오늘 약속 옆 「🧩 보험추천」 (판 X968) — 나이를 모르면 짐작하지 않고 나이 칸부터
    node scripts/check-reco.js                       */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -24,15 +25,19 @@ const is = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) bad++
 console.log('🧩 보장분석 → 상품 추천 (판 X962)');
 
 console.log('\n[1] 앱 안에서 열린다');
-is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보장분석 추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보장분석 추천」');
+is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보험추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보험추천」');
 is(/var RECO_URL='insight-reco\.html';/.test(APP) && /function openReco\(q\)\{var f=\$\('insightFrame'\)/.test(APP), 'openReco 가 같은 틀(insightFrame)에서 연다 — 한장비교가 돌려보내는 주소가 그대로');
 is(/<a class="bk" href="insight\/index\.html">← 상품전략기<\/a>/.test(H), '「← 상품전략기」 로 돌아간다');
 /* 🧩 판 X967 — 「🛡 보장분석」 분류판에도 한 줄 (사장님 말씀 2026-12-16 「보장분석 분류판에 넣어줘」) · 메뉴 줄은 안 늘린다 */
 { const an = (APP.match(/\n an_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0], tab = (APP.match(/\{id:'reco',[^}]*\}/) || [''])[0];
-  is(/\{id:'reco',d:'/.test(an), '「🛡 보장분석」 분류판(HUB_MAP.an_hub)에 「🧩 상품 추천 · 가족 한 장」 줄');
+  is(/\{id:'reco',d:'/.test(an), '「🛡 보장분석」 분류판(HUB_MAP.an_hub)에 「🧩 보험추천 · 가족 한 장」 줄');
   is(/hide:true/.test(tab) && /ak:'상품전략기 /.test(tab), '메뉴 줄은 늘리지 않는다(hide) · 문은 상품전략기와 같은 열쇠');
-  is(/if\(tab==='reco'\)\{[^]*?openReco\('\?from=an'\);[^]*?osFullMode\('insight-mode'\)/.test(APP), "go('reco') 가 같은 틀(insightFrame)에서 연다 — 한장비교 금액이 그대로 들어온다");
-  is(/from=an[\s\S]{0,200}← 보장분석[\s\S]{0,300}parent\.go\('an_hub'\)/.test(H), '보장분석에서 왔으면 「← 보장분석」 으로 돌아간다'); }
+  is(/if\(tab==='reco'\)\{[^]*?openReco\('\?from='\+\(RECO_FROM\|\|'an'\)\);[^]*?osFullMode\('insight-mode'\)/.test(APP), "go('reco') 가 같은 틀(insightFrame)에서 연다 — 한장비교 금액이 그대로 들어온다");
+  /* 🧩 판 X968 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」) */
+  const appt = (APP.match(/function hmTossAppt\(\)\{[\s\S]*?\n\}/) || [''])[0];
+  is(/onclick="hmRecoGo\(\)"[^>]*>🧩 보험추천<\/button>/.test(appt) && /osTabAllowed\('reco'\)/.test(appt), '오늘 약속 카드에 「🧩 보험추천」 — 문이 막힌 분께는 안 선다');
+  is(/function hmRecoGo\(\)\{RECO_FROM='home';go\('reco'\);\}/.test(APP), '보험추천은 어디서 왔는지(home)만 넘긴다 — 이름 · 연락처 · 나이를 주소에 안 싣는다');
+  is(/to = fr === 'home' \? 'home' : 'an_hub'[\s\S]{0,200}'← 보장분석'[\s\S]{0,300}parent\.go\(to\)/.test(H), '보장분석에서 왔으면 「← 보장분석」 으로 돌아간다'); }
 is(/<meta name="robots" content="noindex,nofollow">/.test(H) && /<link rel="stylesheet" href="ui\.css">/.test(H), 'noindex · ui.css');
 
 console.log('\n[6] 상품 표를 베껴 두지 않는다');
@@ -148,6 +153,15 @@ srv.listen(0, async () => {
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '가족 한 장 — 옆으로 밀리지 않는다 (1280)');
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '가족 한 장 — 옆으로 밀리지 않는다 (폰 390)');
+
+    console.log('\n[9] 🧩 오늘 약속에서 — 나이부터 (판 X968)');
+    await p.setViewportSize({ width: 390, height: 800 });
+    await p.goto(`http://localhost:${port}/insight-reco.html?from=home`); await p.waitForTimeout(1200);
+    is((await p.textContent('.bar a.bk')).trim() === '← 오늘', '「← 오늘」 로 돌아간다');
+    is(await p.isVisible('#ageHint') && !(await p.$$('.card')).length, '나이를 모르면 추천을 세우지 않는다 — 40세로 짐작하지 않는다');
+    await p.fill('#age', '42'); await p.waitForTimeout(300);
+    is((await p.$$('.card')).length >= 6 && !(await p.isVisible('#ageHint')), '나이를 넣으면 빈칸마다 카드가 선다');
+    is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '폰 390 — 옆으로 밀리지 않는다');
     is(!errs.length, '스크립트 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
   } catch (e) { is(false, '브라우저 시험이 멈췄다 — ' + e.message); }
   await b.close(); srv.close();
