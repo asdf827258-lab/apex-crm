@@ -5,7 +5,7 @@ FD=S+'scratchpad/sb/fonts/package/dist/public/static/'
 B=lambda s: ImageFont.truetype(FD+'Pretendard-ExtraBold.otf',s)
 M=lambda s: ImageFont.truetype(FD+'Pretendard-SemiBold.otf',s)
 GOLD=(232,196,120)
-LOGO=Image.open('/home/user/apex-crm/docs/블로그글/로고/윤시보그_로고_C_낙관형.png').convert('RGBA')
+LOGO=Image.open('/home/user/apex-crm/docs/블로그글/로고/윤시보그_로고_메탈판.png').convert('RGBA')
 OUT=S+'scratchpad/nm/사진/'; os.makedirs(OUT,exist_ok=True)
 def mosaic(im,box,k=28):
     r=im.crop(box); w,h=r.size
