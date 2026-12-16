@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -58,15 +58,39 @@ if (RV === 44) JS = JS.replace("var G = resultLines(row), t = '[' + G.title + ']
 if (RV === 45) JS = JS.replace("if (BD.busy || (BD.tried && !force)) return;", "if (BD.busy) return;");
 if (RV === 46) JS = JS.replace("if (typeof clmReady === 'function' && clmReady() !== 'ok') { BD.err = 'rule'; return; }", "");
 if (RV === 47) JS = JS.replace("if (r.payout_amount == null || r.payout_amount === '') unk++;\n        else sum", "sum");
-if (RV === 48) JS = JS.replace("    if (BD.real) return n;\n", "    return n;\n");
+if (RV === 48) JS = JS.replace("    if (real) return n;\n", "    return n;\n");
 if (RV === 49) JS = JS.replace("  var BD_FIRST = ['supplement', 'reappeal', 'intake'];", "  var BD_FIRST = [];");
 if (RV === 51) JS = JS.replace("if (STB.busy || o.day === today) return;", "if (STB.busy) return;");
 if (RV === 52) JS = JS.replace("    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;\n    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;", "    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;");
 if (RV === 53) JS = JS.replace("if (hide[x.id] && hide[x.id] === x.at) return;", "if (hide[x.id]) return;");
 if (RV === 54) JS = JS.replace("STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7", "STALE_ST = ['supplement', 'reappeal', 'paid'], STALE_DAYS = 7");
-if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', STALE_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', STALE_ST)");
+if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', READ_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', READ_ST)");
 if (RV === 56) JS = JS.replace("      o2.day = today; o2.err = err || '';", "      if (!err) o2.day = today; o2.err = err || '';");
 if (RV === 57) JS = JS.replace("      if (rows) o2.rows = rows.map(", "      o2.rows = (rows || []).map(");
+if (RV === 58) JS = JS.replace("      if (!ok) { end(null); return null; }\n      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });", "      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });");
+if (RV === 59) JS = JS.replace("var no = testNo() || testSet();", "var no = (faxFor(co) || {}).no || testNo() || testSet();");
+if (RV === 60) JS = JS.replace("say('시험 팩스를 보냈습니다');", "say('시험 팩스를 보냈습니다'); afterSend(k, 'fax', { via: 'app' });");
+if (RV === 61) JS = JS.replace("    if (test) { g.fillStyle = '#F04452';", "    if (false) { g.fillStyle = '#F04452';");
+if (RV === 62) JS = JS.replace("if (n.length < 8 || n.length > 12) { say(", "if (!n) { say(");
+if (RV === 63) JS = JS.replace("      if (real) row.push(r.diagnosis || '');", "      row.push(r.diagnosis || '');");
+if (RV === 64) JS = JS.replace("    if (real && !window.confirm(", "    if (false && !window.confirm(");
+if (RV === 65) JS = JS.replace("((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0))", "String(Number(r.payout_amount) || 0)");
+if (RV === 68) JS = JS.replace("      if (d < CARE_DAYS || d > CARE_TILL) return;\n", "      if (d > CARE_TILL) return;\n");
+if (RV === 69) JS = JS.replace("      if (open[cid] && open[cid] > t) return;", "");
+if (RV === 70) JS = JS.replace("      if (!last[x.cid] || Date.parse(last[x.cid].at) < t) last[x.cid] = x;", "      last[x.cid + x.id] = x;");
+if (RV === 71) JS = JS.replace("      if (hide[x.id] && hide[x.id] === x.at) return;      /* 연락함", "      /* 연락함");
+if (RV === 72) JS = JS.replace("    var t = '[안부 인사]\\n고객님, 안녕하세요'", "    var t = '[안부 인사]\\n' + ((window.OSC && OSC.list[0]) || {}).name + '님, 안녕하세요'");
+if (RV === 73) JS = JS.replace("      '\\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';", "      '';");
+if (RV === 74) JS = JS.replace("n: function () { staleWake(); return careList().length; }", "n: function () { return careList().length; }");
+if (RV === 75) JS = JS.replace("window.clsCareGo = function (cid) { toClaim(cid, true); };", "window.clsCareGo = function (cid) { toClaim(cid); };");
+if (RV === 76) JS = JS.replace("window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };", "window.clsCareOk = function (id) { careMark(id, 'chide'); };");
+if (RV === 77) JS = JS.replace("CARE_USED[id] ? '카톡' : '처리'", "'카톡'");
+if (RV === 78) JS = JS.replace("cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)'", "cmTouchAdd(x.cid, '청구 후 안부 · ' + x.st + ' · ' + (x.dx || '진단명')");
+if (RV === 79) JS = JS.replace("    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');\n", "");
+if (RV === 80) JS = JS.replace("    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);", "");
+if (RV === 81) JS = JS.replace("g.fillText('고객님, 그동안', 72, 190);", "g.fillText(((window.OSC && OSC.list[0]) || {}).name + '님, 그동안', 72, 190);");
+if (RV === 66) JS = JS.replace("      if (/^[=+\\-@]/.test(v)) v = \"'\" + v;\n", "");
+if (RV === 67) JS = JS.replace("var row = [stName(r.status), bdName(r.client_id, real),", "var row = [stName(r.status), bdName(r.client_id, true),");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -510,6 +534,125 @@ console.log('\n⑤-14 ⏳ 오래 멈춘 청구 (판 X957)');
   NOW += 864e5; fail = true; C.n(); C.n();
   is(calls === 2 && JSON.parse(store.apex_cls_stale_v1).err === 'boom', '  다음 날에는 다시 읽는다 · 실패해도 그날은 다시 안 부른다');
   is(C.list().some(x => x.id === 's1'), '  읽기에 실패하면 어제 받은 것을 그대로 둔다 (지우지 않음)');
+}
+
+console.log('\n⑤-15 🧪 내 팩스로 시험 보내기 (판 X960)');
+{
+  const TF = fnOf('testFax'), CV = fnOf('cover'), MP = fnOf('makePdf'), BU = fnOf('build');
+  is(TF && TF.indexOf('window.confirm(') > 0 && TF.indexOf('window.confirm(') < TF.indexOf('if (!ok) { end(null); return null; }') && TF.indexOf('if (!ok) { end(null); return null; }') < TF.indexOf('dryRun: false') && /call\(\{ to: no, pdf: pdf, co: co\.name \+ ' · 시험' \}\)/.test(TF),
+     '  미리보기 → 한 번 더 묻기 → 보냄 — 보내기와 같은 길');
+  is(/var no = testNo\(\) \|\| testSet\(\);/.test(TF) && !/faxFor/.test(TF), '  받는 번호는 내 시험 번호뿐 — 보험사 번호(faxFor)로 안 간다');
+  is(!/afterSend|claimRec|LOG_KEY|lsSet/.test(TF), '  보낸 기록 · 청구 이력에 안 남긴다 — 청구가 아니므로 챙김 · 월별에 안 선다');
+  is(/makePdf\(co, no\)/.test(TF) && /put\(cover\(co, pages, test\), true\)/.test(MP) && /makePdf\(co\)/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험이 같이 부른다 (5번)');
+  is(/if \(test\) \{[^}]*시험 발송 — 보험사로 가지 않습니다/.test(CV) && /fx = test \? \{ no: test \} : faxFor\(co\)/.test(CV) && /row\('받는 곳', test \?/.test(CV), '  시험 표지는 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 · 받는 곳 · 받는 팩스도 내 번호');
+  is(/clsTestFax\(/.test(fnOf('coCard')) && !/if \(faxFor\(co\)\) h \+= '<button type="button" class="cls-btn g" onclick="clsTestFax/.test(fnOf('coCard')), '  시험 단추는 회사에 팩스 번호가 없어도 선다 (삼성화재처럼)');
+  const vm = require('vm'), store = {}; let ans = null;
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } }, toast() {} };
+  ctx.window = ctx; ctx.prompt = () => ans; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  ans = '02-12'; ctx.clsTestSet();
+  is(!store.apex_cls_testfax_v1, '  이상한 번호(숫자 8자리 미만)는 안 받는다');
+  ans = '0504-418-0366'; ctx.clsTestSet();
+  is(JSON.parse(store.apex_cls_testfax_v1 || '""') === '0504-418-0366', '  내 시험 번호를 이 기기에 적어 둔다');
+}
+
+console.log('\n⑤-16 ⬇ 청구 기록 엑셀 (판 X964)');
+{
+  const vm = require('vm'); let asked = 0, ans = true, got = null;
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+    OSC: { list: [{ id: 'c1', name: '홍길동' }] },
+    clmStName: v => ({ supplement: '보완 필요', paid: '지급', reduced: '감액 지급', intake: '접수' })[v] || v,
+    osMaskName: n => n.charAt(0) + '○○', osCsvDown: (n, c) => { got = { n, c }; return true; } };
+  ctx.window = ctx; ctx.confirm = () => { asked++; return ans; }; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T || {};
+  const rows = [
+    { id: 'a', client_id: 'c1', status: 'paid', payout_amount: 800000, diagnosis: '=급성 충수염', treated_at: '2026-12-03', updated_at: '2026-12-10T01:00:00Z', docs_json: { sent: [{ co: '메리츠화재' }] } },
+    { id: 'b', client_id: 'c1', status: 'reduced', payout_amount: null, diagnosis: '골절, 손목', updated_at: '2026-12-12' },
+    { id: 'c', client_id: 'c9', status: 'supplement', updated_at: '2026-12-01' }];
+  const m = T.bdCsv ? T.bdCsv(rows, 'all', false) : '';
+  is(m && !/홍길동|충수염|골절|진단명/.test(m) && /홍○○/.test(m), '  가린 파일 — 실명 · 진단명 칸이 없다 (3번)');
+  is(/모름/.test(m) && /,800000,/.test(m) && !/,0,/.test(m), '  지급액은 적힌 줄만 원 숫자 · 안 적었으면 「모름」 (1번 · null ≠ 0)');
+  is(m.split('\r\n').length === 4 && /^상태,고객,치료일,보낸 보험사,지급액\(원\),고친 날$/.test(m.split('\r\n')[0]) && /명단에 없는 고객/.test(m), '  머리줄 + 세 줄 · 명단에 없으면 지어 적지 않는다');
+  const r = T.bdCsv ? T.bdCsv(rows, 'all', true) : '';
+  is(/홍길동/.test(r) && /,'=급성 충수염/.test(r) && /"골절, 손목"/.test(r), '  실명 파일 — 실명 · 진단명 · = 로 시작하는 칸은 식으로 안 읽히게 · 쉼표 칸은 따옴표로');
+  is(T.bdCsv && T.bdCsv(rows, 'paid', false).split('\r\n').length === 2, '  칩으로 좁혔으면 보이는 것만');
+  T.BD.rows = rows; T.BD.st = 'all'; T.BD.real = false; asked = 0; got = null;
+  ctx.clsBoardCsv();
+  is(asked === 0 && got && !/홍길동/.test(got.c) && !/_실명/.test(got.n), '  가린 파일은 묻지 않고 내려받는다');
+  T.BD.real = true; ans = false; got = null; ctx.clsBoardCsv();
+  is(asked === 1 && got === null, '  실명 파일은 한 번 더 묻고, 아니오면 아무것도 안 내려받는다');
+  ans = true; ctx.clsBoardCsv();
+  is(got && /_실명\.csv$/.test(got.n) && /홍길동/.test(got.c), '  예를 누르면 실명 파일 · 파일 이름에 「실명」');
+  is(!/osClient|\.from\(|fetch/.test(fnOf('bdCsv') + fnOf('bdExport')), '  서버를 또 부르지 않는다 — 받아 둔 줄만 (7번)');
+}
+
+console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
+{
+  const vm = require('vm'), store = {}; let calls = 0, inSt = null, copied = '', went = null, NOW = Date.now();
+  const D = n => new Date(NOW - n * 864e5).toISOString();
+  const srv = [
+    { id: 'a1', client_id: 'c1', status: 'paid', updated_at: D(95) },        /* 선다 */
+    { id: 'a0', client_id: 'c1', status: 'paid', updated_at: D(140) },       /* 같은 분 옛 것 — 한 줄만 */
+    { id: 'b1', client_id: 'c2', status: 'denied', updated_at: D(100) },     /* 선다 */
+    { id: 'c1', client_id: 'c3', status: 'paid', updated_at: D(30) },        /* 아직 석 달 안 됨 */
+    { id: 'd1', client_id: 'c4', status: 'paid', updated_at: D(200) },       /* 너무 지남 */
+    { id: 'e1', client_id: 'c5', status: 'paid', updated_at: D(120) },
+    { id: 'e2', client_id: 'c5', status: 'intake', updated_at: D(10) },      /* 그 뒤 새 청구 진행 중 */
+    { id: 'f1', client_id: 'c6', status: 'supplement', updated_at: D(100) }];/* 끝난 청구가 아님 */
+  const q = { select() { return q; }, in(k, v) { inSt = v; return q; }, limit() { calls++; return { then(f) { f({ data: srv }); } }; } };
+  class FD extends Date { constructor(...a) { if (!a.length) super(NOW); else super(...a); } static now() { return NOW; } }
+  const ctx = { console, Date: FD, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise,
+    setTimeout: (f) => { f(); return 0; },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, hidden: false },
+    OSC: { list: [{ id: 'c1', name: '홍길동' }, { id: 'c2', name: '홍길순' }] }, OS: { profile: { name: '윤설계' } },
+    clmStName: v => ({ paid: '지급', denied: '부지급', supplement: '보완 필요', intake: '접수' })[v] || v,
+    clmReady: () => 'ok', osClient: () => ({ from: t => (t === 'claims' ? q : null) }),
+    copyText: t => { copied = t; }, cusGo: o => { went = o; }, clmOpen: () => { went = 'NEW'; } };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const C = ctx.CLS_CARE || { n() { return -1; }, list() { return []; }, html() { return ''; }, text() { return ''; } };
+  const n1 = C.n(); ctx.CLS_DUE && ctx.CLS_DUE.n(); C.n();
+  is(calls === 1, '  안부도 「오래 멈춘 청구」 와 같은 하루 한 번 읽기 — 서버를 더 안 부른다 (7번) — 읽은 수 ' + calls);
+  is(Array.isArray(inSt) && ['paid', 'reduced', 'denied', 'closed', 'intake', 'supplement', 'reappeal'].every(x => inSt.indexOf(x) >= 0), '  끝난 청구(지급 · 감액 · 부지급 · 종결)와 진행 중인 것을 같이 받는다');
+  const L = C.list().map(x => x.id).join(',');
+  is(L === 'b1,a1' && n1 === 2, '  정리한 지 90~150일 · 한 분에 한 줄 · 뒤에 새 청구가 진행 중이면 안 선다 (받은 ' + L + ')');
+  const H = C.html();
+  is(/📞 청구 후 안부 <small>2분/.test(H) && /홍길동님 · 지급/.test(H) && /95일/.test(H) && /마지막으로 고친 날/.test(H) && /상품을 고르지 않습니다/.test(H), '  줄이 「누구 · 결과 · 며칠」 을 말하고, 날짜를 무엇으로 세는지 · 앱이 상품을 안 고른다고 밝힌다 (1번)');
+  const T1 = C.text('paid'), T2 = C.text('denied');
+  is(/^\[안부 인사\]\n고객님/.test(T1) && !/홍길|원\b|만원|진단/.test(T1) && /\?/.test(T1), '  안부 글은 「고객님」 · 이름 · 금액 · 병명 없음 · 묻는 말 (3번)');
+  is(/보험사 심사 결과에 따릅니다/.test(T1) && /점검해 봐도 좋을까요\?/.test(T1) && !/추천|가입하세요|보장됩니다/.test(T1), '  보장 점검은 묻기까지만 · 「심사 결과에 따릅니다」 를 뺀 적이 없다 (2번)');
+  is(/궁금한 점이 남아/.test(T2) && !/궁금한 점이 남아/.test(T1), '  부지급 · 감액이면 「궁금한 점」 한 줄을 더한다');
+  ctx.clsCareCopy('a1');
+  is(copied === C.text('paid'), '  「💬 안부 글 복사」 는 그 글을 복사한다');
+  ctx.clsCareGo('c1');
+  is(went && went.cli === 'c1' && went.tab === 'cov', '  「🛡 보장 · 청구 보기」 는 그 분 고객 창 「보장」 칸으로 — 새 적기 칸은 안 연다');
+  ctx.clsCareOk('a1');
+  is(C.list().map(x => x.id).join(',') === 'b1', '  「✓ 연락함」 을 누르면 빠진다');
+  ctx.clsCareLater('b1');
+  is(C.list().length === 0, '  「⏭ 2주 뒤 다시」 를 누르면 그동안 숨는다');
+  NOW += 15 * 864e5;
+  is(C.list().map(x => x.id).join(',') === 'b1', '  2주가 지나면 다시 선다 (연락함은 그대로 빠져 있음)');
+  /* 🖼 판 X968 — 안부 카톡 그림 · ✓ 연락함 → 접촉 기록 */
+  const texts = [], touched = [];
+  const g2 = { fillStyle: '', strokeStyle: '', lineWidth: 0, font: '', fillRect() {}, fillText(t) { texts.push(t); }, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {}, fill() {}, stroke() {} };
+  ctx.document.createElement = (t) => (t === 'canvas' ? { getContext: () => g2, toBlob(f) { f(null); } } : {});
+  ctx.toast = () => {}; ctx.cmTouchAdd = (cid, note, how) => touched.push({ cid, note, how });
+  NOW -= 15 * 864e5;
+  store.apex_cls_stale_v1 = JSON.stringify(Object.assign(JSON.parse(store.apex_cls_stale_v1), { chide: {}, clater: {} }));
+  ctx.clsCareImg('b1');
+  const IT = texts.join('|');
+  is(/^안부 인사\|고객님, 그동안\|몸은 좀 괜찮으세요\?/.test(IT) && !/홍길|만원|진단/.test(IT), '  그림은 세로 한 장 · 「고객님」 · 이름 · 금액 · 병명 없음 (3번)');
+  is(/한 번 같이 짚어 볼 것/.test(IT) && /지난번 결과, 궁금한 점은/.test(IT) && /잠깐 같이 봐 드려도 될까요\?/.test(IT) && /보험사 심사 결과에 따릅니다/.test(IT), '  답을 다 주지 않고 짚어 볼 것만 묻는다 · 부지급이면 「지난번 결과」 · 「심사 결과에 따릅니다」 (2번)');
+  { const o = JSON.parse(store.apex_cls_stale_v1); o.rows.push({ id: 'g1', cid: 'c7', st: 'closed', at: D(100) }); store.apex_cls_stale_v1 = JSON.stringify(o); }
+  ctx.clsCareOk('b1'); ctx.clsCareOk('g1');   /* b1 은 그림을 꺼냈고 g1 은 아무것도 안 꺼냄 */
+  is(touched.length === 2 && touched[0].cid === 'c2' && touched[0].how === '카톡' && touched[1].how === '처리', '  「✓ 연락함」 은 그 분 접촉 기록에 한 줄 — 글 · 그림을 꺼냈으면 카톡, 아니면 처리 (지어내지 않음 · 1번)');
+  is(touched.every(t => /^청구 후 안부/.test(t.note) && !/진단|원\b|홍길/.test(t.note)), '  접촉 기록 글에 병명 · 금액 · 이름이 없다 — ' + (touched[0] || {}).note);
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');

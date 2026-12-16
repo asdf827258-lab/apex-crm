@@ -828,14 +828,17 @@
   function inner(c) {
     var hd = part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c);
     if (CV.tab === 'edit') return topHtml() + hd + tabsHtml() + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
-    var deep = part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
+    /* 📣 판 X956 — 「🔎 이분 자세히」 맨 위에 📆 4년 유지관리 몇 개월째 · 주고받은 한 장 · 📜 다음 한 장(몸은 apex-insight-news.js INW_CUST · 저장 없음).
+       첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
+    var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
+    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다.
        첫 화면이 아니라 「📂 더 보기」 맨 위 — 첫 화면 눈금(누를 것 12 · check-onepage)을 안 늘리려고 */
     var go1 = typeof g.dbgoOpen === 'function' ? '<button type="button" class="li" data-dbgo="1" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')"><div class="tile">▶</div><div class="tx"><div class="t1">이 분 가이드북대로 따라하기</div><div class="t2">한 걸음씩 · 했어요 누르면 기록 · 단계 · 다음 연락이 남아요</div></div><span class="ar">›</span></button>' : '';
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + go1 + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
-      foldHtml('deep', '🔎 이분 자세히', '단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
+      foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }
   function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }
