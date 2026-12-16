@@ -133,6 +133,8 @@ srv.listen(PORT, async () => {
     const seen = {};
     const grab = () => [].forEach.call(document.querySelectorAll('#app .bwk [onclick], #bwkSh [onclick]'), (x) => { seen[call(x.getAttribute('onclick'))] = 1; });
     grab(); bwkSheet('more'); grab(); bwkSheet('doc'); grab(); bwkClose();
+    /* 판 X966 — 카톡 정리 · 최종 보고서 · 가로 인쇄 · 엑셀은 「📤 고객에게 보내기」 창 안 — 그 창도 작업대의 한 자리로 셉니다 */
+    if (typeof bsdOpen === 'function') { bsdOpen(); [].forEach.call(document.querySelectorAll('#bsd [onclick]'), (x) => { (x.getAttribute('onclick') || '').replace(/^bsdClose\(\);/, '').split(';').forEach((c) => { seen[call(c)] = 1; }); }); bsdClose(); }
     /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 실명 엑셀은 엑셀 미리보기 안의 「실명으로 다시 보기」 로 — 같은 일이라 하나로 셉니다 */
     const SAME = { 'baXlGo(1)': 'baXlGo(0)' };
     const uniq = old.filter((v, i, a) => a.indexOf(v) === i && SKIP.indexOf(v) < 0);
@@ -238,12 +240,13 @@ srv.listen(PORT, async () => {
   is(g1.bar > 0 && g1.sm >= g1.bar && g1.smT >= g1.bar, '그 자리로 가면 제목이 위 도구 띠(' + g1.bar + 'px) <b>밑에</b> 선다 — 띄움 ' + g1.sm + ' · ' + g1.smT + 'px');
   await pk.close();
   const g2 = await pp.evaluate(() => { localStorage.clear(); S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
-    return { gy: Math.round(document.getElementById('bwkGuide').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
+    /* 판 X966 — 폰은 오른쪽 지도(🧭 목록) 대신 맨 위 「🧭 따라하기」 띠 하나(ba-walk.js) — 그 띠가 메뉴보다 위 */
+    return { gy: Math.round(document.getElementById('bfwBand').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
       ry: Math.round(document.getElementById('bwkRail').getBoundingClientRect().y),
       rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: !!document.getElementById('bwkDoc'),
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
+  is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 따라하기 띠 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
 
   head('[8-7] 🧰 메뉴 — 자주 쓰는 여섯 + 「더 보기」 (판 X795 → X818 · 2026-12-11 「메뉴가 너무 복잡해 !」)');
   /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 처음부터 스무 가지를 다 펼치거나 · 앞 여섯을 뒤 묶음에 또 세우면 아래 줄이 웁니다 */
@@ -275,8 +278,9 @@ srv.listen(PORT, async () => {
   /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
   /* 판 X830 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
   is(m1.top.length === 4 && m1.topVis === 4 && m1.nVis === 5 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 넷 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
-  is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
-    '넷 = 🧠 두뇌 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  /* 판 X966 — 사장님 말씀 2026-12-16 「신입 입장에서 … 편리한거지?」 → 「응 해보자」: 💬 카톡 정리 자리에 「📤 고객에게 보내기」(카톡 정리 · A4 · 최종 보고서 · 엑셀 … 한 창) */
+  is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /bsdOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
+    '넷 = 🧠 두뇌 · 📤 고객에게 보내기 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
   is(m1.sideDup.length === 0 && m1.side >= 20, '★ 오른쪽 줄 통째(메뉴 + 결과 칸 ' + m1.side + '개) — 같은 일 단추 두 번 0 ' + (m1.sideDup.length ? '⟨' + m1.sideDup.join(' · ') + '⟩' : '') + ' (엑셀 미리보기 · 실명 엑셀도 하나로 셉니다)');
   is(m1.resBtns.length <= 3 && m1.resBtns.some((c) => /go\('show'\)/.test(c)) && m1.resBtns.some((c) => /baSaveToClient/.test(c)), '결과 칸에는 숫자 · 빠지는 담보 · 👤 보여주기 · 💾 고객 365일에 담기만 (' + m1.resBtns.join(' / ') + ')');
   is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');
@@ -286,10 +290,11 @@ srv.listen(PORT, async () => {
   await pl.close();
   const m2 = await pp.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
     const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), wy = document.querySelector('.bwk-who').getBoundingClientRect().top;
-    return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
+    return { y: Math.round(r.top), wy: Math.round(wy), by: Math.round(document.getElementById('bfwBand').getBoundingClientRect().top), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 다섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
+  /* 판 X966 — 폰 맨 위는 「🧭 따라하기」 띠(지금 할 일 하나), 🧰 메뉴는 바로 그 밑 — 둘 다 고객 칸보다 위 · 첫 화면 안 */
+  is(m2.by < m2.y && m2.y < m2.wy && m2.y < 600 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧭 따라하기 띠 → 🧰 메뉴(첫 화면 안) · 자주 쓰는 넷이 두 칸씩 · 옆으로 안 밀린다 (띠 ' + m2.by + ' · 메뉴 ' + m2.y + ')');
 
   head('[9] 터진 것 · 바깥');
   if (errs.length) errs.slice(0, 4).forEach((e) => console.log('      · ' + e));
