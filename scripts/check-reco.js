@@ -11,7 +11,7 @@
      [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
      [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X967 · 열어 보는 것은 check-ctgroup ④)
-     [9] 오늘 약속 옆 「🧩 보험추천」 (판 X968) — 나이를 모르면 짐작하지 않고 나이 칸부터
+     [9] 오늘 약속 옆 「🧩 보험추천」 (판 X970) — 나이를 모르면 짐작하지 않고 나이 칸부터
    node scripts/check-reco.js                       */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -33,7 +33,7 @@ is(/<a class="bk" href="insight\/index\.html">← 상품전략기<\/a>/.test(H),
   is(/\{id:'reco',d:'/.test(an), '「🛡 보장분석」 분류판(HUB_MAP.an_hub)에 「🧩 보험추천 · 가족 한 장」 줄');
   is(/hide:true/.test(tab) && /ak:'상품전략기 /.test(tab), '메뉴 줄은 늘리지 않는다(hide) · 문은 상품전략기와 같은 열쇠');
   is(/if\(tab==='reco'\)\{[^]*?openReco\('\?from='\+\(RECO_FROM\|\|'an'\)\);[^]*?osFullMode\('insight-mode'\)/.test(APP), "go('reco') 가 같은 틀(insightFrame)에서 연다 — 한장비교 금액이 그대로 들어온다");
-  /* 🧩 판 X968 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」) */
+  /* 🧩 판 X970 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」) */
   const appt = (APP.match(/function hmTossAppt\(\)\{[\s\S]*?\n\}/) || [''])[0];
   is(/onclick="hmRecoGo\(\)"[^>]*>🧩 보험추천<\/button>/.test(appt) && /osTabAllowed\('reco'\)/.test(appt), '오늘 약속 카드에 「🧩 보험추천」 — 문이 막힌 분께는 안 선다');
   is(/function hmRecoGo\(\)\{RECO_FROM='home';go\('reco'\);\}/.test(APP), '보험추천은 어디서 왔는지(home)만 넘긴다 — 이름 · 연락처 · 나이를 주소에 안 싣는다');
@@ -122,9 +122,23 @@ srv.listen(0, async () => {
     is(fs1 >= 22, `고객 카드 제목 ${fs1}px — 크게`);
     const tags = await p.$$eval('#cv .cc', a => a.map(x => [x.querySelector('.tag') && x.querySelector('.tag').textContent, x.querySelector('h3').textContent]));
     is(tags.length > 0 && tags.every(([t, h]) => t), '고객 카드마다 칸 이름(쉬운 말)');
+    /* 판 X971 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」 — 손대기 전 PC 4,854px · 폰 7,229px */
+    const cs = await p.evaluate(() => { const cv = document.getElementById('cv');
+      const names = [...cv.querySelectorAll('.cc .pr')].map(e => e.textContent.trim());
+      return { h: cv.getBoundingClientRect().height, chips: cv.querySelectorAll('.cchip').length, rows: APEX_RECO && APEX_RECO.rows ? APEX_RECO.rows().length : -1,
+        sum: cv.querySelectorAll('.csum b').length, names, dup: names.length - new Set(names).size,
+        bars: cv.querySelectorAll('.cw1').length, clamp: [...cv.querySelectorAll('.ccards .cc>.one')].every(e => e.scrollHeight <= e.clientHeight + 2 || /clamp|-webkit-box/.test(getComputedStyle(e).display)),
+        more: cv.querySelectorAll('.cc details.cmore').length }; });
+    is(cs.h <= 2200, `★★ 고객 보기가 짧다 — PC ${Math.round(cs.h)}px (2,200 아래 · 손대기 전 4,854)`);
+    is(cs.sum === 3 && cs.bars === 0, '한 줄 셈(비어 있어요 · 조금 모자라요 · 충분해요) — 막대 여덟 줄 대신');
+    is(cs.chips > 0 && (cs.rows < 0 || cs.chips === cs.rows), `칸마다 칩 하나 — ${cs.chips}칸`);
+    is(cs.dup === 0 && cs.names.length > 0, `★ 같은 상품 카드가 두 번 안 선다 — 상품 ${cs.names.length}장 (여러 칸은 한 장에 칸 이름을 모음)`);
+    is(cs.more > 0, '긴 설명(받는 때 · 안 나오는 때)은 접힌 칸에 — 지우지 않고 접었다');
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (1280)');
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (폰 390)');
+    const mh = await p.evaluate(() => document.getElementById('cv').getBoundingClientRect().height);
+    is(mh <= 3200, `★★ 폰에서도 짧다 — ${Math.round(mh)}px (3,200 아래 · 손대기 전 7,229)`);
 
     console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X966)');
     await p.setViewportSize({ width: 1280, height: 900 });
@@ -154,7 +168,7 @@ srv.listen(0, async () => {
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '가족 한 장 — 옆으로 밀리지 않는다 (폰 390)');
 
-    console.log('\n[9] 🧩 오늘 약속에서 — 나이부터 (판 X968)');
+    console.log('\n[9] 🧩 오늘 약속에서 — 나이부터 (판 X970)');
     await p.setViewportSize({ width: 390, height: 800 });
     await p.goto(`http://localhost:${port}/insight-reco.html?from=home`); await p.waitForTimeout(1200);
     is((await p.textContent('.bar a.bk')).trim() === '← 오늘', '「← 오늘」 로 돌아간다');

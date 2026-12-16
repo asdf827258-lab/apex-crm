@@ -144,6 +144,21 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (max-width:860px){.grid{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr}.cv1{grid-template-columns:64px minmax(0,1fr) 110px}.cv1 .mm{grid-column:2/-1}.cc .two{grid-template-columns:1fr}}
 @media (max-width:520px){.bar h1{display:none}.vw button{padding:0 12px;font-size:15px}.grid,.facts{grid-template-columns:1fr}.wrap{padding:10px 8px 80px}.box,.card,.cc{padding:16px}.cw1{grid-template-columns:minmax(0,1fr) auto}#cv h2{font-size:24px}.bar h1{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 판 X971 — 고객과 함께 보기, 짧게: 한 줄 셈 · 칸 칩 · 상품 카드(설명은 접기) */
+.csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.csum div{border-radius:var(--t-r-sm);padding:12px 14px;font-size:17px;font-weight:800;color:var(--t-sub);background:var(--t-bg)}
+.csum b{display:block;font-size:34px;line-height:1.1;letter-spacing:-1px}
+.csum .no b{color:var(--t-neg-d)}.csum .lo b{color:var(--t-warn-d)}.csum .ok b{color:var(--t-pos-d)}
+.cchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cchip{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;border-radius:var(--t-r-sm);padding:8px 12px;font-size:17px;font-weight:800;line-height:1.3}
+.cchip .ic{font-size:18px;width:20px;text-align:center;flex:none}.cchip .t{flex:1;min-width:0}.cchip .w{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cchip.ok{background:var(--t-pos-l);color:var(--t-pos-d)}.cchip.lo{background:var(--t-warn-l);color:var(--t-warn-d)}.cchip.no{background:var(--t-neg-l);color:var(--t-neg-d)}
+.ccards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ccards .cc .two{grid-template-columns:1fr}.ccards .cc h3{font-size:23px}.ccards .cc>.one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ccards .cc .tag{margin:0 4px 4px 0}
+.cmore{margin-top:10px}.cmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:17px;font-weight:800;color:var(--t-point)}
+@media (max-width:860px){.cchips{grid-template-columns:repeat(2,minmax(0,1fr))}.ccards{grid-template-columns:1fr}}
+@media (max-width:520px){.csum div{font-size:14px;padding:10px}.csum b{font-size:28px}.cchip{font-size:16px}}
+@media print{.cmore>summary{display:none}}
 @media print{.bar,.key,#pv{display:none!important}body{background:#fff}.cc{break-inside:avoid;border:1px solid var(--t-line)}}
 /* 설계사 보기에서 뽑으면 — 고객용 한 장이 나갑니다. 설계사 화면에는 💰 한장비교 금액(고객 제시 불가)이 있어 종이로는 안 내보냅니다.
    전에는 #pv 만 숨겨 <b>백지</b>가 나갔습니다 (check-coverprint [3]) */
@@ -538,34 +553,43 @@ function card(r) { const L = cands(r), T = TIER[r.tier];
 
 /* ── 고객과 함께 보기 — 쉬운 말 · 크게 · 💰 금액 없음 ── */
 function custView(R, gaps) { const g = k => GK[k];
+  /* 판 X971 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」: 막대 여덟 줄 → 한 줄 셈 + 칸 칩 · 칸마다 카드 → 상품마다 카드 한 장(설명은 접기) */
   const st = r => { const u = g(r.k).u; const pct = u === 'y' ? (r.cur ? 1 : 0) : r.cur / r.tgt;
-    return pct >= 1 ? ['ok', '충분해요'] : pct > 0 ? ['lo', '조금 모자라요'] : ['no', '비어 있어요']; };
-  const bars = R.map(r => { const u = g(r.k).u, pct = u === 'y' ? (r.cur ? 100 : 0) : Math.min(100, r.cur / r.tgt * 100), [c, w] = st(r);
-    return `<div class="cw1"><div class="nm">${esc(g(r.k).cn)}<small>${esc(g(r.k).cs)}</small></div><div class="st ${c}">${w}</div>
-      <div class="mt" aria-label="${esc(g(r.k).cn)} ${w}"><i class="add" style="width:100%"></i><i class="now" style="width:${pct}%"></i></div></div>`; }).join('');
-  const seen = new Set();
-  const cards = gaps.map(r => { const p = chosen(r); if (!p) return ''; const again = seen.has(p.id); seen.add(p.id); let c = p.cu;
-    if (again) return `<div class="cc"><span class="tag">${esc(g(r.k).cn)}</span><h3>위와 같은 보험 하나로 함께 채워요</h3><div class="one">${esc(p.co)} ${esc(p.nm)}</div></div>`;
+    return pct >= 1 ? ['ok', '충분해요', '✔'] : pct > 0 ? ['lo', '조금 모자라요', '△'] : ['no', '비어 있어요', '○']; };
+  const n = { ok: 0, lo: 0, no: 0 }; R.forEach(r => n[st(r)[0]]++);
+  const chips = R.map(r => { const [c, w, ic] = st(r); return `<div class="cchip ${c}" title="${esc(g(r.k).cs)}"><span class="ic" aria-hidden="true">${ic}</span><span class="t">${esc(g(r.k).cn)}</span><span class="w">${w}</span></div>`; }).join('');
+  /* 한 상품이 여러 칸을 채우면 카드 한 장에 칸 이름을 모읍니다 — 같은 상품 카드가 두 번 서지 않게 */
+  const grp = []; const by = {};
+  gaps.forEach(r => { const p = chosen(r); if (!p) return; if (by[p.id]) { by[p.id].rs.push(r); return; } by[p.id] = { p, rs: [r] }; grp.push(by[p.id]); });
+  const cards = grp.map(({ p, rs }) => { const r = rs[0]; let c = p.cu;
     /* 고객 글이 이 칸 이야기가 아니면(예: 뇌·심 상품 글로 암 치료 칸을 채울 때) 그 칸에 맞는 줄만 골라 세운다 — 칸 이름과 글이 어긋나면 고객이 헷갈린다 */
     const re = g(r.k).re, fit = t => re.test(String(t).replace(/\s/g, '')) || re.test(String(t)), noWon = t => !/\d\s*원/.test(t);
     const own = fit(c.t + c.one);
     const get = own ? c.get : c.get.filter(fit).concat(p.kf.filter(t => fit(t) && noWon(t))).slice(0, 3);
     const not = own ? c.not : c.not.filter(fit).slice(0, 2);
     const head = own ? (c.t || p.nm) : g(r.k).cn + ', 이 보험으로 채워요';
-    const one = own ? (c.one || p.why) : (get[0] ? '' : p.why);
-    c = { t: head, one, get, not, nums: own ? c.nums : [] };
-    return `<div class="cc"><span class="tag">${esc(g(r.k).cn)}</span><h3>${esc(c.t)}</h3>${c.one ? `<div class="one">${esc(c.one)}</div>` : ''}
-      <div class="two">${c.get.length ? `<div class="gt"><b>이럴 때 받아요</b><ul>${c.get.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-        ${c.not.length ? `<div class="nt"><b>이럴 땐 안 나와요</b><ul>${c.not.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
-      ${c.nums.length ? `<div class="nums">${c.nums.map(x => `<div>${esc(x.label)}<b>${esc(x.value)}</b></div>`).join('')}</div>` : ''}
-      <div class="pr">${esc(p.co)} · ${esc(p.nm)}</div></div>`; }).join('');
-  return `<section class="box"><h2>지금 보장, 한눈에</h2><p class="lead">진한 칸이 지금 가지고 계신 만큼, 점선 칸이 채우면 되는 만큼이에요.</p>
-    <div class="cw">${bars}</div><div class="leg"><span><i style="background:var(--t-ink)"></i>지금 있어요</span><span><i style="background:var(--t-point-l);border:2px dashed var(--t-point)"></i>채우면 되는 만큼</span></div>
+    const one = (own ? (c.one || p.why) : '') || get[0] || p.why;
+    const nums = own ? c.nums : [];
+    /* 카드에는 첫 문장만 — 나머지는 접힌 칸으로 (판 X971 「짧고 간결하게」) */
+    const m1 = String(one).match(/^.+?[요다]\.(?=\s|$)/), short = m1 ? m1[0] : String(one), rest = short.length > 55 ? String(one) : String(one).slice(short.length).trim();   /* 두 줄에서 잘릴 만큼 길면 접힌 칸에 온 글을 — 잘린 채로 사라지지 않게 */
+    const get2 = get.filter(x => String(x).trim() !== String(one).trim());   /* 카드 글과 같은 줄은 접힌 칸에 또 안 적습니다 */
+    const more = rest || get2.length || not.length || nums.length;
+    return `<div class="cc">${rs.map(x => `<span class="tag">${esc(g(x.k).cn)}</span>`).join(' ')}<h3>${esc(head)}</h3><div class="one">${esc(short)}</div>
+      <div class="pr">${esc(p.co)} · ${esc(p.nm)}</div>
+      ${more ? `<details class="cmore"><summary>언제 받고, 언제 안 나오나요</summary>
+      ${rest ? `<div class="one" style="margin-top:6px">${esc(rest)}</div>` : ''}<div class="two">${get2.length ? `<div class="gt"><b>이럴 때 받아요</b><ul>${get2.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${not.length ? `<div class="nt"><b>이럴 땐 안 나와요</b><ul>${not.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
+      ${nums.length ? `<div class="nums">${nums.map(x => `<div>${esc(x.label)}<b>${esc(x.value)}</b></div>`).join('')}</div>` : ''}</details>` : ''}</div>`; }).join('');
+  return `<section class="box"><h2>지금 보장, 한눈에</h2>
+    <div class="csum"><div class="no"><b>${n.no}</b>비어 있어요</div><div class="lo"><b>${n.lo}</b>조금 모자라요</div><div class="ok"><b>${n.ok}</b>충분해요</div></div>
+    <div class="cchips">${chips}</div>
     ${S.silson === false && S.lines.length ? '<div class="cfoot"><b>실손(실비)이 안 보여요</b> — 병원비 기본이라 가장 먼저 확인해 드릴게요.</div>' : ''}</section>
-    <h2 style="margin:24px 4px 10px">비어 있는 칸, 이렇게 채워요</h2>
-    <div class="cw">${cards || '<div class="cc"><h3>비어 있는 칸이 없어요</h3><div class="one">지금 보장을 잘 지키시면 돼요. 갱신 시점과 만기만 함께 챙겨 드릴게요.</div></div>'}</div>
-    <div class="cfoot">· 월 보험료는 가입설계서로 정확하게 안내드려요.<br>· 보험료와 보장은 <b>심사 결과와 약관에 따릅니다.</b><br>· 지금 보장은 보장분석을 바탕으로 정리한 것이라, 증권으로 한 번 더 확인해 드릴게요.</div>`; }
+    <h2 style="margin:22px 4px 10px">비어 있는 칸, 이렇게 채워요</h2>
+    <div class="cw ccards">${cards || '<div class="cc"><h3>비어 있는 칸이 없어요</h3><div class="one">지금 보장을 잘 지키시면 돼요. 갱신 시점과 만기만 함께 챙겨 드릴게요.</div></div>'}</div>
+    <div class="cfoot">보험료와 보장은 <b>심사 결과와 약관에 따릅니다.</b> 월 보험료는 가입설계서로, 지금 보장은 증권으로 한 번 더 확인해 드릴게요.</div>`; }
 
+/* 뽑을 때는 접힌 설명도 펴서 — 종이에서 「언제 받고 · 안 나오나」 가 빠지지 않게 (판 X971) */
+addEventListener('beforeprint', () => document.querySelectorAll('.cmore').forEach(d => { d.open = true; }));
 /* ── 그리기 ── */
 function render() {
   $('role').innerHTML = ROLES.map(r => `<button data-v="${r[0]}" class="${S.role === r[0] ? 'on' : ''}">${r[1]}</button>`).join('');
@@ -791,7 +815,7 @@ fetch(SEED_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(
   $('mon').textContent = D.meta.month + '판'; render();
 }).catch(() => { $('cards').innerHTML = '<div class="none">상품전략기 자료를 읽지 못했습니다 — 새로고침해 주세요.</div>'; });
 /* 보장분석 분류판에서 왔으면 「← 보장분석」 (판 X967) — 앱 안이면 앱의 go 로 돌아간다 */
-/* 오늘 약속에서 왔으면 「← 오늘」 (판 X968) — 나이를 모르니 나이 칸부터 · 짐작해 채우지 않는다 */
+/* 오늘 약속에서 왔으면 「← 오늘」 (판 X970) — 나이를 모르니 나이 칸부터 · 짐작해 채우지 않는다 */
 { const fr = (location.search.match(/[?&]from=(an|home)\b/) || [])[1];
   if (fr) { const bk = document.querySelector('.bar a.bk'), to = fr === 'home' ? 'home' : 'an_hub'; bk.textContent = fr === 'home' ? '← 오늘' : '← 보장분석';
     bk.addEventListener('click', e => { try { if (parent !== window && typeof parent.go === 'function') { e.preventDefault(); parent.go(to); } } catch (er) {} }); }
