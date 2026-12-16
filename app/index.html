@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261215e"></script>
+<script src="apex-claim-send.js?v=20261216a"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -16638,7 +16638,106 @@ function navTone(h,s,y){
 function navVisGroups(){
   var g=(typeof visibleTabs==='function')?visibleTabs():TABS,vis=[],i;
   for(i=0;i<g.length;i++)if(!g[i].hide)vis.push(g[i]);   /* 한 칸에 모은 것은 메뉴에 두 번 안 세운다 */
+  /* 🧩 끈 모듈은 <b>세워 두지만 않는다</b> — 찾을 때는 언제나 전부에서 찾는다 (판 X953) */
+  if(!(typeof NAV_Q!=='undefined'&&NAV_Q))vis=modKeep(vis);
   return vis;
+}
+/* ════════ 🧩 모듈 켜고 끄기 (판 X953 · mod*) ════════
+   사장님 말씀 (2026-12-16) 「모듈 켜고 끄기 해결해」 — B안 「🙋 나 · 모듈」 의 그 칸.
+   법인 · 투자 · 콘텐츠·광고 · 팀 운영은 <b>쓰는 사람만</b> 씁니다. 안 쓰는 분 메뉴에
+   늘 서 있으면 「어디서 시작하지?」 가 됩니다. 그래서 <b>나</b> 화면에서 끄고 켭니다.
+
+   · 표는 <b>MOD_LIST 하나</b> — 메뉴 · 간편 · 나 화면이 다 이것을 본다 (5번). 손수 꽂아 둔
+     가로 띠 즐겨찾기는 사람이 고른 것이라 그대로 둔다.
+   · 끄면 <b>메뉴에서 세우지만 않는다.</b> 찾기 · 음성 · 주소 · 다른 화면의 단추로는 그대로
+     열린다. 지금 그 화면에 있으면 그 칸은 세워 둔다(길을 잃지 않게).
+   · 기본: <b>이미 쓰시던 분은 다 켜짐</b>(바뀌는 것 없음). 이 판 뒤에 <b>새로 가입한 분</b>은
+     꺼진 채로 시작하고 필요할 때 켭니다. 가입일을 모르면 켜짐(1번 — 모름을 꺼짐으로 단정 않기).
+   · 고른 것은 apex_mod_v1 — 사람마다 서버(apex_user_kv)로 따라가 노트북에서도 같다.
+   · 권한·등급은 그대로다 — 켠다고 못 여는 화면이 열리지 않는다(visibleTabs 가 먼저). */
+var MOD_KEY='apex_mod_v1';
+var MOD_NEW_FROM='2026-12-16';
+var MOD_LIST=[
+  {k:'biz', e:'🏢',t:'법인',       g:['법인 컨설팅'],         d:'사업자 진단 · 정책자금 · 법인 세금 · 퇴직금'},
+  {k:'inv', e:'📈',t:'투자·경제',   g:['투자·경제'],           d:'경제동향 · 주식 · 펀드'},
+  {k:'cnt', e:'✍️',t:'콘텐츠·광고', g:['콘텐츠 제작','광고·유입'], d:'블로그 · 카드뉴스 · 광고 · 유입'},
+  {k:'team',e:'👥',t:'팀 운영',     g:['조직 관리'],           d:'팀·DB 관리 · 팀 운영 — 지점장 이상'}
+];
+function modOf(group){
+  for(var i=0;i<MOD_LIST.length;i++)if(MOD_LIST[i].g.indexOf(group)>=0)return MOD_LIST[i];
+  return null;
+}
+function modSaved(){
+  try{var v=JSON.parse(localStorage.getItem(MOD_KEY)||'null');return (v&&typeof v==='object')?v:null;}catch(e){return null;}
+}
+/* 기본값 — 새로 가입한 분만 꺼진 채 시작 */
+function modDefault(){
+  var c=(typeof OS!=='undefined'&&OS.profile)?OS.profile.created_at:'';   /* 앱이 처음 그려질 때는 OS 가 아직 없다 */
+  if(!c)return true;
+  return (''+c).slice(0,10)<MOD_NEW_FROM;
+}
+function modOn(k){
+  var v=modSaved();
+  if(v&&Object.prototype.hasOwnProperty.call(v,k))return !!v[k];
+  return modDefault();
+}
+function modSet(k,on){
+  var v=modSaved()||{};
+  MOD_LIST.forEach(function(m){if(!Object.prototype.hasOwnProperty.call(v,m.k))v[m.k]=modOn(m.k);});
+  v[k]=!!on;
+  try{localStorage.setItem(MOD_KEY,JSON.stringify(v));}catch(e){}
+  try{renderNav();}catch(e){}
+  var h=document.getElementById('modHost');if(h)h.innerHTML=modBodyHtml();
+  var m=null;MOD_LIST.forEach(function(x){if(x.k===k)m=x;});
+  if(typeof toast==='function'&&m)toast(m.e+' '+m.t+(on?' 켰습니다 — 메뉴에 섭니다.':' 껐습니다 — 메뉴에서 빠집니다. 찾기 칸에 치면 그대로 열립니다.'));
+}
+/* 메뉴에서 뺄 칸 — 지금 열린 화면이 든 칸은 남긴다 */
+function modKeep(groups){
+  var cur=(typeof currentTab==='function')?currentTab():'';
+  return groups.filter(function(g){
+    var m=modOf(g.group);if(!m||modOn(m.k))return true;
+    return (g.items||[]).some(function(it){return it.id===cur;});
+  });
+}
+function modItemOff(tabId){
+  for(var i=0;i<TABS.length;i++){var it=TABS[i].items||[];
+    for(var j=0;j<it.length;j++)if(it[j].id===tabId){var m=modOf(TABS[i].group);return !!(m&&!modOn(m.k));}}
+  return false;
+}
+function modCss(){
+  if(document.getElementById('modCss'))return;
+  var st=document.createElement('style');st.id='modCss';
+  st.textContent=
+   '.mod-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px dashed var(--ink-7)}'+
+   '.mod-r:first-child{border-top:0}'+
+   '.mod-e{flex:0 0 auto;font-size:22px}'+
+   '.mod-tx{flex:1 1 auto;min-width:0}'+
+   '.mod-t{font-size:var(--t5);font-weight:900;color:var(--ink-1)}'+
+   '.mod-d{font-size:13px;color:var(--ink-4);line-height:1.5}'+
+   '.mod-sw{flex:0 0 auto;min-width:64px;min-height:44px;border-radius:22px;border:1px solid var(--t-line);'+
+     'background:var(--t-bg-3);color:var(--ink-3);font-weight:900;font-size:13px;cursor:pointer}'+
+   '.mod-sw.on{background:var(--primary);border-color:transparent;color:#fff}'+
+   '.mod-n{margin-top:8px;font-size:13px;color:var(--ink-4);line-height:1.6}';
+  document.head.appendChild(st);
+}
+function modBodyHtml(){
+  var h='',n=0;
+  MOD_LIST.forEach(function(m){
+    var on=modOn(m.k);if(on)n++;
+    h+='<div class="mod-r" data-mod="'+m.k+'"><span class="mod-e">'+m.e+'</span>'+
+      '<div class="mod-tx"><div class="mod-t">'+m.t+'</div><div class="mod-d">'+m.d+'</div></div>'+
+      '<button type="button" class="mod-sw'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" '+
+        'onclick="modSet(\''+m.k+'\','+(on?'false':'true')+')">'+(on?'켜짐':'꺼짐')+'</button></div>';
+  });
+  return h+'<div class="mod-n" data-ask="켠모듈수">'+MOD_LIST.length+'개 중 <b>'+n+'개</b> 켜짐 · '+
+    '끈 것도 메뉴 찾기 칸에 치면 그대로 열립니다. 권한·등급은 그대로입니다.</div>';
+}
+function modCardHtml(){
+  modCss();
+  return '<div class="card" style="margin-top:12px"><div class="card-hd"><div class="card-title">'+
+    '<span class="ci">🧩</span>쓰는 일만 메뉴에</div>'+
+    '<div class="card-desc">안 쓰는 일은 꺼 두면 메뉴가 짧아집니다.</div></div>'+
+    '<div class="card-body" id="modHost">'+modBodyHtml()+'</div></div>';
 }
 /* ══ <b>간편 버전</b> — 메뉴가 너무 많다 ═══════════════════════════
    사장님 말씀 — 「간편 버전도 만들어서 TFA업무관리 / 홈 / 보장분석
@@ -16763,7 +16862,7 @@ function ezGroups(){
   var cur=(typeof currentTab==='function')?currentTab():'',main=navMainIds();
   for(i=0;i<g.length;i++)for(j=0;j<g[i].items.length;j++){
     it=g[i].items[j];
-    if(EZ_PICK.indexOf(it.id)>=0||(it.id===cur&&main.indexOf(cur)<0))by[it.id]=it;
+    if((EZ_PICK.indexOf(it.id)>=0&&!modItemOff(it.id))||(it.id===cur&&main.indexOf(cur)<0))by[it.id]=it;
   }
   /* 차례는 <b>EZ_PICK 차례</b> 그대로 — 지금 화면은 맨 끝에 */
   EZ_PICK.forEach(function(id){ if(by[id]){ items.push(by[id]); delete by[id]; } });
@@ -20229,6 +20328,8 @@ function renderMe(){
        있었습니다. 세는 자는 <b>고객 365일 것을 그대로</b> 씁니다 (5번). */
     /* ✍️ <b>셋째</b> — 목각의 세 번째 숫자입니다 (판 X89 · 말씀 X06) */
     mnuTodayHtml()+mnuCareHtml()+mnuLineHtml()+
+    /* 🧩 모듈 켜고 끄기 (판 X953) */
+    modCardHtml()+
     /* 알람 — <b>같은 카드</b>입니다 */
     '<div class="alm-host"></div>'+
     '<div class="card" style="margin-top:12px"><div class="card-hd"><div class="card-title">'+
@@ -23385,8 +23486,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 06:47';
-var APP_BUILD_NOTE='👤 <b>고객 한 분을 가이드북대로</b>(판 X945 · 사장님 말씀 2026-12-15 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐 · 이거로 부족한데」) — 고객 창 「▶ 이 분 가이드북대로 따라하기」 를 누르면 그 분으로 따라하기가 열리고, 「했어요」 가 <b>그 분 접촉 기록 · CRM 단계 · 다음 연락일</b>에 그대로 남습니다(미리 보여 준 것만 · 계약완료 · 소개완료는 확인 단추로만). 첫 통화(TA 전화) 걸음을 앞에 보탰고, 고객마다 걸음을 따로 기억합니다(이름 안 담음). 홍길동 한 분을 첫 통화부터 끝까지 걷는 시뮬레이션 자를 붙였습니다. ＋ 같이 실려 나감: ▶ 그대로 따라하기(판 X946 · 옛 X938) · 라이브에 먼저 나간 📐 신입 교과서 보강 · 🪜 단계 뜻(판 X950)';
+var APP_BUILD='2026-12-16 10:32';
+var APP_BUILD_NOTE='👤 <b>고객 한 분을 가이드북대로</b>(판 X945 · 사장님 말씀 2026-12-15 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐 · 이거로 부족한데」) — 고객 창 「▶ 이 분 가이드북대로 따라하기」 를 누르면 그 분으로 따라하기가 열리고, 「했어요」 가 <b>그 분 접촉 기록 · CRM 단계 · 다음 연락일</b>에 그대로 남습니다(미리 보여 준 것만 · 계약완료 · 소개완료는 확인 단추로만). 첫 통화(TA 전화) 걸음을 앞에 보탰고, 고객마다 걸음을 따로 기억합니다(이름 안 담음). 홍길동 한 분을 첫 통화부터 끝까지 걷는 시뮬레이션 자를 붙였습니다. ＋ 같이 실려 나감: ▶ 그대로 따라하기(판 X946 · 옛 X938) · 라이브에 먼저 나간 ⏳ 오래 멈춘 청구를 오늘 화면에(판 X957) 등';
 
 
 
@@ -73659,7 +73760,7 @@ function osLoadProfile(){
      열린 채 멈춘다 — 데이터베이스만 죽어도 그렇게 된다(2026-08-28). 시간
      제한을 걸어 아래 osProfileApply 의 「못 받았습니다」 길로 반드시 떨군다. */
   var what='내 정보 읽기'+(OS_PROF_RETRY?' ('+(OS_PROF_RETRY+1)+'번째)':'');
-  osWait(sb.from('profiles').select('id,name,role,active,team_id,plan,plan_until,status,workspace').eq('id',uid).single(),
+  osWait(sb.from('profiles').select('id,name,role,active,team_id,plan,plan_until,status,workspace,created_at').eq('id',uid).single(),
          what,function(){osLoadProfile();},osProfMs()).then(function(r){
     if(r&&r.error&&!r.error.timeout){
       /* 새 컬럼이 없는 경우를 대비한 하위호환 재시도 */
@@ -96213,6 +96314,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261215x927"></script>
+<script src="apex-insight-news.js?v=20261216x954"></script>
 </body>
 </html>
