@@ -225,7 +225,7 @@ var EXTERNAL = ['supabase', 'PENSION', 'APEX_REPORT', 'html2canvas', 'PptxGenJS'
        빨간 채로 있어 모두의 PR 이 같이 빨개지므로 한 줄만 보탭니다 — 홈
        세션의 코드는 한 글자도 안 건드렸습니다 (11번). */
   'HOME_V2',
-  /* 🏷 판 X976 — app/apex-onm.js 가 window.APEX_ONM 으로 답니다(조직 이름 낱말 목록 한 곳). 본체의 자리는 전부 window.APEX_ONM 으로 먼저 막음 */
+  /* 🏷 판 X980 — app/apex-onm.js 가 window.APEX_ONM 으로 답니다(조직 이름 낱말 목록 한 곳). 본체의 자리는 전부 window.APEX_ONM 으로 먼저 막음 */
   'APEX_ONM',
   /* 👥 cus-v2.js — 판 X720 「이어서 연락」 줄(CUS_V2.baTouch). 그 파일 끝에서 g.CUS_V2 로 답니다.
      쓰는 자리가 window.CUS_V2 && 로 막혀 있어 진짜 버그가 아닙니다 — main 이 이것으로 빨간불이었습니다. */

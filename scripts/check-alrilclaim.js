@@ -32,7 +32,7 @@ tabsSrc.slice(0, tabsSrc.indexOf('\n];') > 0 ? tabsSrc.indexOf('\n];') : 200000)
 const where = id => { for (const G of groups) { const k = G.ids.findIndex(x => x.id === id); if (k >= 0) return { G, k, t: G.ids[k].t, hide: G.ids[k].hide }; } return null; };
 const A = where('med_disclosure'), B = where('ref_hidden'), U = where('ref_underwrite');
 is(!!A && A.t === '알릴의무/보험금찾아줌', '  med_disclosure 메뉴 이름 = 「알릴의무/보험금찾아줌」 (' + (A && A.t) + ')');
-/* ★ 판 X977 — 사장님이 「메인 메뉴」 결정(2026-11-26)을 바꾸셨다 (2026-12-16 「하루 시작 더 줄이기」 →
+/* ★ 판 X981 — 사장님이 「메인 메뉴」 결정(2026-11-26)을 바꾸셨다 (2026-12-16 「하루 시작 더 줄이기」 →
    메뉴 목록에서 빼고 고객 창 단계 도구 · 하루 도구 판에서 열기). 그래서 「메인 메뉴인가」 대신 <b>가는 길이 남았나</b>를 잽니다 (8번). */
 is(!!A && A.G.g === '하루 시작' && A.hide, '  메뉴 목록에서는 숨김 — 「하루 시작」 갈래 안에 id 는 남음 (' + (A && A.G.g + ' hide=' + A.hide) + ')');
 const DAYHUB = (IDX.match(/\n day_hub:\{[\s\S]*?\]\}\]\},/) || [''])[0];

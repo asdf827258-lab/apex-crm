@@ -411,7 +411,7 @@
     '부모님 일': [{ tab: 'frmake' }],
     '은퇴 준비': [{ tab: 'finance', track: 'w' }, { tab: 'finance', track: 'c' }]
   };
-  /* 🏢 판 X978 — 사장님 고른 안 (2026-12-16 「다음 파트」 → 「사업자 고객 → 법인 모듈」).
+  /* 🏢 판 X982 — 사장님 고른 안 (2026-12-16 「다음 파트」 → 「사업자 고객 → 법인 모듈」).
      지금 상황이 「개업 · 사업」 인 분은 위 CARE_APP 이 이미 「사업자 진단」 을 권합니다. 그런데 🏢 법인 모듈(index MOD_LIST · 판 X953)을
      꺼 두면 메뉴에 그 갈래가 안 서서, 설계사는 그런 일이 앱에 있는 줄 모릅니다. 그래서 <b>꺼져 있을 때만</b> 이 자리에 켜기 한 줄을 세웁니다.
      ★ 상황 → 모듈 표는 여기 한 곳 (5번). 모듈 이름 · 설명은 MOD_LIST 에서 읽고, 켜고 끄기는 modSet 하나로(새로 저장하지 않음).
@@ -1140,7 +1140,7 @@
   g.cusV2Say = function (ch) { say('', ch); };
   g.cusV2Close = close;
   g.cusV2Care = careSheet;
-  g.cusV2ModOn = modOnNow;   /* 🏢 판 X978 */
+  g.cusV2ModOn = modOnNow;   /* 🏢 판 X982 */
   g.cusV2CarePut = carePut;
   g.cusV2Worry = worrySheet;
   g.cusV2WorryPut = worryPut;

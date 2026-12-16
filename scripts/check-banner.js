@@ -144,7 +144,7 @@ const DRAW = (skin) => {
   sec('[5] ★★ 사진이 서버로 안 나간다');
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
-  /* 🏷 판 X976 — apex-onm.js(조직 이름을 우리 조직에만 · 글만 바꾸고 아무것도 안 보냄)는 같은 폴더의 재료로 셈 */
+  /* 🏷 판 X980 — apex-onm.js(조직 이름을 우리 조직에만 · 글만 바꾸고 아무것도 안 보냄)는 같은 폴더의 재료로 셈 */
   const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
