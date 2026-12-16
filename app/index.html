@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261216c"></script>
+<script src="apex-claim-send.js?v=20261216g"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23486,8 +23486,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 12:20';
-var APP_BUILD_NOTE='▤ <b>계산기 컨설팅 밑 메뉴를 세 단계로</b>(판 X965 · 사장님 말씀 2026-12-16 「컨설팅 밑에 작은 메뉴들 이걸 효율적으로 활용 &amp; 고객이 이해를 하고 싶어」 → 카드 「시안 그대로」) — ① 지금 우리 집 · ② 목표별 준비 · ③ 오늘 정리, 칸 이름은 고객 말로 바꾸고 칸마다 고객이 묻는 말 한 줄을 달았습니다. 투자 두 칸은 한 칸, 상담 가이드는 머리줄로, 겹치던 발표 덱 단추 둘은 뺐습니다. 같이 실려 나가는 것: 계산기 맨 위 「컨 설 팅」 칸(판 X962 · 발표덱 다섯 큰 단추 · 연금 시뮬레이션 칸 뺌), 발표덱 다섯의 「왜」 장 그림 · 해요체 말 다듬기 · 시그널 보라 옷(판 X959 · X961 · X966), 상속 덱(판 X890 · X923), 계산기 화면마다 덱 문(판 X889). 그 전 판 X957 오래 멈춘 청구 · X958 신입 교과서 「한눈에」 · X956 오늘에 한 장·4년 관리 잇기 · X960 내 팩스로 시험 보내기 · X964 청구 기록 엑셀 내려받기도 들어 있습니다.';
+var APP_BUILD='2026-12-16 17:10';
+var APP_BUILD_NOTE='▤ <b>계산기 컨설팅 밑 메뉴를 세 단계로</b>(판 X975 · 사장님 말씀 2026-12-16 「컨설팅 밑에 작은 메뉴들 이걸 효율적으로 활용 &amp; 고객이 이해를 하고 싶어」 → 카드 「시안 그대로」) — ① 지금 우리 집 · ② 목표별 준비 · ③ 오늘 정리, 칸 이름은 고객 말로 바꾸고 칸마다 고객이 묻는 말 한 줄을 달았습니다. 투자 두 칸은 한 칸, 상담 가이드는 머리줄로, 겹치던 발표 덱 단추 둘은 뺐습니다. 같이 실려 나가는 것: 계산기 맨 위 「컨 설 팅」 칸(판 X962 · 발표덱 다섯 큰 단추 · 연금 시뮬레이션 칸 뺌), 발표덱 다섯의 「왜」 장 그림 · 해요체 말 다듬기 · 시그널 보라 옷(판 X959 · X974 · X966), 상속 덱(판 X890 · X923), 계산기 화면마다 덱 문(판 X889). 그 전 판 X957 오래 멈춘 청구 · X958 신입 교과서 「한눈에」 · X956 오늘에 한 장·4년 관리 잇기 · X960 내 팩스로 시험 보내기 · X964 청구 기록 엑셀 내려받기 · 그 뒤 main 판(X961 · X965~X973)도 들어 있습니다.';
 
 
 
@@ -86119,12 +86119,18 @@ function clmSave(){
   for(k in row)if(k!=='client_id'&&k!=='status'&&row[k]!=null&&row[k]!==''){ any=true; break; }
   if(!any){ toast('적으신 칸이 없습니다 — 진단명이나 치료받은 날만이라도 적어 주십시오'); return; }
   try{ if(OS.session&&OS.session.user)row.created_by=OS.session.user.id; }catch(e1){}
+  /* 📌 판 X973 — 결과를 적은 날. 새로 적는 줄이 처음부터 끝난 상태면 오늘을 함께 넣고,
+     고쳐 적는 줄은 저장이 끝난 뒤 clsDoneStamp 가 서버에서 새로 읽어 붙입니다(보낸 기록을 덮지 않게). 몸은 apex-claim-send.js (5번) */
+  var id0=CLMW.id,old0=null,i0;
+  for(i0=0;id0&&i0<(CLMW.rows||[]).length;i0++)if(''+CLMW.rows[i0].id===''+id0){ old0=CLMW.rows[i0].status||null; break; }
+  if(!id0&&window.CLS_CARE&&window.CLS_CARE.isFin(row.status))row.docs_json={done_at:window.CLS_CARE.today()};
   CLMW.busySave=true;
   var q=CLMW.id?sb.from('claims').update(row).eq('id',CLMW.id):sb.from('claims').insert(row);
   q.then(function(r){
     CLMW.busySave=false;
     if(r&&r.error){ toast('청구를 적지 못했습니다 — '+(''+(r.error.message||'')).slice(0,60),6000); return; }
     toast(CLMW.id?'청구를 고쳐 적었습니다':'청구를 적어 넣었습니다');
+    try{ if(id0&&typeof clsDoneStamp==='function')clsDoneStamp(id0,row.status,old0); }catch(e4){}
     try{ if(typeof osAudit==='function')osAudit(CLMW.id?'update':'create','claim',c.id,{}); }catch(e){}
     CLMW.open=false; CLMW.id='';
     try{ clmLoad(true); }catch(e2){}        /* 읽는 자는 하나 (5번·7번) */
@@ -96244,6 +96250,8 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x956"></script>
+<script src="apex-insight-news.js?v=20261216x961"></script>
+<!-- 🧩 판 X961 — 이분께 맞는 설계 · 🏠 보험 배치도 (고객 창 → 빈 곳 → 맞는 상품 → 약관 근거 · 상담 전략 · 이렇게 물으면 · 지금 vs 추천). 보장은 풀리포트 frMaster 읽기만 -->
+<script src="apex-coverplan.js?v=20261216x961"></script>
 </body>
 </html>

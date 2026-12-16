@@ -748,6 +748,9 @@
      ★ 받는 칸은 번호 · 고객 번호 · 상태 · 고친 때 넷 — 진단명 · 금액 · 이름은 안 받습니다(이 칸은 기기끼리 이어지는 apex_ 열쇠 · 3번).
      ⚠ STALE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 기한이 아닙니다 (1번). */
   var STALE_KEY = 'apex_cls_stale_v1', STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7, STB = { busy: false };
+  /* 📞 판 X965 — 청구 후 안부. 같은 하루 한 번 읽기(staleWake)에서 끝난 청구도 같이 받습니다 — 서버를 더 안 부릅니다 (7번).
+     접수(intake)도 받는 까닭: 아직 진행 중인 청구가 있는 분께는 안부를 안 세우려고 */
+  var CARE_ST = ['paid', 'reduced', 'denied', 'closed'], READ_ST = STALE_ST.concat(['intake'], CARE_ST);
   function dayKey(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function staleWake() {
     var o = lsGet(STALE_KEY, {}) || {}, today = dayKey();
@@ -761,11 +764,11 @@
       STB.busy = false;
       var o2 = lsGet(STALE_KEY, {}) || {};
       o2.day = today; o2.err = err || '';
-      if (rows) o2.rows = rows.map(function (x) { return { id: x.id, cid: x.client_id, st: x.status, at: x.updated_at }; });
+      if (rows) o2.rows = rows.map(function (x) { return { id: x.id, cid: x.client_id, st: x.status, at: x.updated_at, done: x.done || '' }; });
       lsSet(STALE_KEY, o2);
       if (rows && rows.length && document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
     };
-    sb.from('claims').select('id,client_id,status,updated_at').in('status', STALE_ST).limit(500)
+    sb.from('claims').select('id,client_id,status,updated_at,done:docs_json->>done_at').in('status', READ_ST).limit(500)
       .then(function (r) { if (r && r.error) done(null, String(r.error.message || '').slice(0, 80)); else done((r && r.data) || []); },
             function (e) { done(null, (e && e.message) || '네트워크 오류'); });
   }
@@ -781,6 +784,139 @@
       out.push({ srv: 1, id: x.id, cid: x.cid, stc: x.st, at: x.at, d: d });
     });
     return out;
+  }
+  /* 📞 판 X965 — 청구 후 안부 (사장님 말씀 2026-12-16 「보험금청구 기록이, 내 고객 정보안에 남아서, 이걸 읽어내서 3개월뒤 보험추천부터 안부 연락까지」).
+     고객 창 「🧾 청구」 에 지급 · 감액 · 부지급 · 종결로 적은 청구가 <b>석 달(90일)</b> 지나면 오늘 화면에 「📞 청구 후 안부」 로 섭니다.
+     ★ 날짜는 <b>청구 기록을 마지막으로 고친 날</b>부터 셉니다 — 결과가 나온 날을 따로 적는 칸이 없어서입니다. 화면에 그렇게 적습니다 (1번).
+     ★ 한 분에 한 줄 — 그분의 가장 최근 청구로. 그 뒤에 새 청구가 진행 중(접수 · 보완 · 재심)이면 안 세웁니다.
+     ★ 150일이 넘도록 못 챙긴 것은 내려놓습니다(언제까지나 쌓이지 않게).
+     ★ 안부 글에는 이름 · 병명 · 금액이 없습니다 — 「고객님」 (밖으로 나가는 글 · 3번).
+     ★ 「보험 추천」 은 앱이 상품을 고르지 않습니다 — <b>보장 점검을 같이 해 볼지 묻는 말</b>까지만 하고, 고객 창 「보장」 칸으로 갑니다.
+       가입 · 보험료는 「심사 결과에 따릅니다」 를 글에 적습니다 (2번). */
+  var CARE_DAYS = 90, CARE_TILL = 150, CARE_LATER = 14, CARE_OPEN = ['intake', 'supplement', 'reappeal'];
+  function careList() {
+    var o = lsGet(STALE_KEY, {}) || {}, now = Date.now(), hide = o.chide || {}, later = o.clater || {}, last = {}, open = {}, out = [];
+    (o.rows || []).forEach(function (x) {
+      if (!x || !x.id || !x.cid) return;
+      var t = Date.parse(x.at); if (isNaN(t)) return;
+      if (CARE_OPEN.indexOf(x.st) >= 0) { open[x.cid] = Math.max(open[x.cid] || 0, t); return; }
+      if (CARE_ST.indexOf(x.st) < 0) return;
+      if (!last[x.cid] || careT(last[x.cid]) < careT(x)) last[x.cid] = x;
+    });
+    Object.keys(last).forEach(function (cid) {
+      var x = last[cid], t = careT(x), d = Math.floor((now - t) / 864e5);
+      if (d < CARE_DAYS || d > CARE_TILL) return;
+      if (open[cid] && open[cid] > t) return;           /* 그 뒤에 새 청구가 진행 중 */
+      if (hide[x.id] && hide[x.id] === x.at) return;      /* 연락함 — 그 뒤 청구가 고쳐지면 다시 셉니다 */
+      if (later[x.id] && Date.parse(later[x.id]) > now) return;
+      out.push({ id: x.id, cid: cid, st: x.st, at: x.at, d: d, by: careDone(x) ? 'done' : 'at' });
+    });
+    return out.sort(function (a, b) { return b.d - a.d; });
+  }
+  /* 결과를 적은 날이 있으면 그 날 · 없으면(X973 전에 적은 청구) 고친 날 — 둘 중 무엇으로 셌는지 줄에 밝힙니다 (1번) */
+  function careDone(x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.done || '') ? x.done : ''; }
+  function careT(x) { var d = careDone(x); if (d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); } return Date.parse(x.at); }
+  function careMark(id, k) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    o[k] = o[k] || {};
+    o[k][id] = k === 'chide' ? x.at : new Date(Date.now() + CARE_LATER * 864e5).toISOString();
+    lsSet(STALE_KEY, o);
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+    else if (document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
+  }
+  function careText(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var t = '[안부 인사]\n고객님, 안녕하세요' + (pn ? ' — 담당 설계사 ' + pn + '입니다' : '') + '.\n' +
+      '보험금 청구가 정리된 지 석 달쯤 지났네요.\n그동안 몸은 좀 괜찮으세요?\n';
+    if (st === 'reduced' || st === 'denied') t += '\n지난번 결과에 궁금한 점이 남아 계시면 편하게 물어봐 주세요.\n';
+    t += '\n혹시 치료가 이어지고 있거나 새로 다니시는 병원이 있으신가요?\n그러시면 더 청구할 수 있는 것이 있는지 같이 봐 드릴게요.\n' +
+      '\n이번 일을 겪으시면서 지금 보장이 넉넉한지 궁금하셨다면,\n편하실 때 한 번 같이 점검해 봐도 좋을까요?\n' +
+      '\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';
+    if (pn || me.tel) t += '\n\n담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · ');
+    return t;
+  }
+  /* 🖼 판 X968 — 안부 카톡 그림 (세로 한 장). 답을 다 주지 않고 <b>같이 짚어 볼 것</b>만 묻습니다 — 만나서 보려고.
+     ★ 이름 · 병명 · 금액 없음(3번) · 「심사 결과에 따릅니다」(2번). 글(careText)과 같은 물음을 씁니다 (5번). */
+  function careAsk(st) {
+    var L = ['치료가 아직 이어지고 있으신가요?', '더 청구할 수 있는 건 없을까요?', '이번 일 뒤에, 지금 보장은 넉넉할까요?'];
+    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');
+    return L;
+  }
+  function careCanvas(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var Q = careAsk(st), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var H = 340 + 110 + Q.length * 84 + 40 + 230 + ((pn || me.tel) ? 90 : 0);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('안부 인사', 72, 110);
+    g.fillStyle = '#191F28'; g.font = '800 54px ' + F; g.fillText('고객님, 그동안', 72, 190); g.fillText('몸은 좀 괜찮으세요?', 72, 260);
+    g.fillStyle = '#4E5968'; g.font = '600 36px ' + F; g.fillText('보험금 청구가 정리된 지 석 달쯤 지났어요.', 72, 320);
+    var y = 340, h = 110 + Q.length * 84;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+    g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText('한 번 같이 짚어 볼 것', 90, y + 70);
+    var yy = y + 70;
+    Q.forEach(function (q) {
+      yy += 84;
+      g.strokeStyle = '#3182F6'; g.lineWidth = 4; rr(g, 96, yy - 36, 40, 40, 10); g.stroke();
+      g.fillStyle = '#333D4B'; g.font = '600 38px ' + F; g.fillText(q, 158, yy);
+    });
+    y += h + 40;
+    g.fillStyle = '#191F28'; g.font = '700 38px ' + F; g.fillText('편하실 때 잠깐 같이 봐 드려도 될까요?', 72, y + 40);
+    g.fillStyle = '#8B95A1'; g.font = '500 28px ' + F;
+    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);
+    if (pn || me.tel) { g.fillStyle = '#4E5968'; g.font = '700 32px ' + F; g.fillText('담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · '), 72, y + 210); }
+    return cv;
+  }
+  /* ✓ 연락함 → 그분 「요약 · 연락」 접촉 기록에도 한 줄 (판 X968). 병명 · 금액은 안 적습니다(3번).
+     「어떻게」 는 지어내지 않습니다 — 이 창에서 글 · 그림을 꺼냈으면 「카톡」, 아니면 「처리」 (1번) */
+  var CARE_USED = {};
+  function careTouch(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x || typeof cmTouchAdd !== 'function') return;
+    try { cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)', CARE_USED[id] ? '카톡' : '처리'); } catch (e) {}
+  }
+  /* 📅 판 X970 — 안부에 「만나서 봐 주세요」 라고 하시면 그 자리에서 보장 점검 약속을 그분 「다음 할 일」 에 적습니다.
+     ★ 날짜는 설계사가 적습니다 — 칸에 넣어 두는 일주일 뒤는 고치라고 둔 것입니다(앱이 약속을 정하지 않음 · 1번).
+     ★ 저장은 차례로 — 약속(cmNextSave)이 끝난 뒤에 접촉 기록(careTouch)을 남깁니다. 둘을 한꺼번에 저장하면
+       뒤의 것이 앞의 것을 덮을 수 있습니다(cmTouchAdd 머리글 · 2026-09-28). */
+  function careDue(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').replace(/\s+/g, '').replace(/[./]/g, '-'));
+    if (!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+  function careMeet(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    if (typeof cmNextSave !== 'function') { say('고객 「다음 할 일」 을 적는 곳을 찾지 못했습니다'); return; }
+    var w = new Date(Date.now() + 7 * 864e5), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var v = window.prompt('보장 점검 약속 날짜를 적어 주세요 (예: 2026-12-23)\n— 그분 「다음 할 일」 에 「보장 점검 (청구 후 안부)」 로 들어갑니다',
+      w.getFullYear() + '-' + p2(w.getMonth() + 1) + '-' + p2(w.getDate()));
+    if (v == null) return;
+    var due = careDue(v);
+    if (!due) { say('날짜를 2026-12-23 처럼 적어 주세요'); return; }
+    cmNextSave(x.cid, '보장 점검 (청구 후 안부)', due, { ok: function () { careTouch(id); careMark(id, 'chide'); } });
+  }
+  function careHtml() {
+    var C = careList();
+    if (!C.length) return '';
+    css();
+    return '<h2>📞 청구 후 안부 <small>' + C.length + '분</small></h2><div class="cls-due">' +
+      C.slice(0, 20).map(function (x) {
+        return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.st)) + '</b>' +
+          '<div class="cls-s">청구 결과 「' + esc(stName(x.st)) + '」 · ' + (x.by === 'done' ? '결과를 적은 지 ' : '기록을 고친 지 ') + x.d + '일 — 안부 · 보장 점검을 여쭐 때예요</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsCareImg(\'' + esc(x.id) + '\')">🖼 안부 카톡 그림</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 글로 복사</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareMeet(\'' + esc(x.id) + '\')">📅 점검 약속 적기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareGo(\'' + esc(x.cid) + '\')">🛡 보장 · 청구 보기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareOk(\'' + esc(x.id) + '\')">✓ 연락함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareLater(\'' + esc(x.id) + '\')">⏭ 2주 뒤 다시</button></div></div>';
+      }).join('') +
+      '<div class="cls-s" style="padding:8px 4px 0">석 달(' + CARE_DAYS + '일)은 <b>이 앱이 정한 안부 날짜</b>이고, <b>결과를 적은 날</b>부터 셉니다(그 날이 없는 옛 기록은 마지막으로 고친 날부터). ' +
+      '앱은 상품을 고르지 않습니다 — 보장 점검은 「🛡 보장 · 청구 보기」 에서 함께 보세요.</div></div>';
   }
   function staleMark(id, k) {
     var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
@@ -912,12 +1048,16 @@
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function askImg() {
     if (!S.ask.length) return;
-    askCanvas().toBlob(function (blob) {
+    shareCanvas(askCanvas(), '청구서류_안내.png', '보험금 청구 서류 안내');
+  }
+  /* 그림 한 장을 카톡으로 — 폰은 공유 창, 컴퓨터는 내려받기. 서류 부탁 · 청구 후 안부가 같이 부릅니다 (5번) */
+  function shareCanvas(cv, name, title) {
+    cv.toBlob(function (blob) {
       if (!blob) { say('그림을 만들지 못했습니다 — 「글로 복사」 를 써 주세요'); return; }
-      var name = '청구서류_안내.png', f = null;
+      var f = null;
       try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
       if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: '보험금 청구 서류 안내' }).catch(function () {});
+        navigator.share({ files: [f], title: title }).catch(function () {});
       } else {
         var u = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = u; a.download = name; document.body.appendChild(a); a.click();
@@ -1088,6 +1228,30 @@
     if (typeof osClient !== 'function' || !osClient()) return '서버에 닿지 않아 청구 이력에는 안 남겼습니다';
     return '';
   }
+  function djOf(dj) { if (!dj || typeof dj !== 'object' || dj.length != null) dj = dj == null ? {} : { before: dj }; return dj; }   /* 있던 것은 버리지 않습니다 */
+  /* 📌 판 X973 — 결과를 적은 날(docs_json.done_at). 청구 후 안부(careList)가 이 날부터 90일을 셉니다.
+     지금까지는 고친 날(updated_at)로 셌는데, 정리한 뒤 메모만 고쳐도 석 달이 처음부터 다시 셌습니다.
+     ★ 「진행 중 → 끝남(지급 · 감액 · 부지급 · 종결)」 으로 바뀔 때만 찍습니다. 끝난 것끼리 바뀌면(지급 → 종결) 처음 날을 지킵니다.
+       다시 진행 중으로 돌리면 지웁니다 — 다음에 끝날 때 새로 찍습니다.
+     ★ 다른 칸(sent · 보낸 기록)은 서버에서 <b>새로 읽어</b> 그대로 둡니다 — 화면에 들고 있던 옛 것으로 덮지 않습니다(claimRec 과 같은 꼴).
+     ★ 찍는 것은 고객 창에서 「고쳐 적기」 를 누를 때 한 번뿐입니다 (7번). */
+  function isFin(st) { return CARE_ST.indexOf(st) >= 0; }
+  function doneStamp(id, st, oldSt) {
+    var fin = isFin(st), was = isFin(oldSt);
+    if (!id || fin === was) return Promise.resolve(false);
+    var sb = (typeof osClient === 'function') ? osClient() : null;
+    if (!sb) return Promise.resolve(false);
+    return sb.from('claims').select('docs_json').eq('id', id).maybeSingle().then(function (r) {
+      if (r && r.error) throw new Error(r.error.message);
+      if (!r || !r.data) return false;
+      var dj = djOf(r.data.docs_json);
+      if (fin) dj.done_at = dayKey(); else delete dj.done_at;
+      return sb.from('claims').update({ docs_json: dj }).eq('id', id).then(function (u) {
+        if (u && u.error) throw new Error(u.error.message);
+        return true;
+      });
+    }).catch(function (e) { say('결과 날짜를 남기지 못했습니다 — ' + String((e && e.message) || '').slice(0, 60)); return false; });
+  }
   function claimRec(k, ch, at, docs) {
     var cid = S.cid, why = clmGate(cid);
     if (why) return Promise.resolve({ ok: false, why: why });
@@ -1103,8 +1267,7 @@
       return sb.from('claims').select('docs_json').eq('id', id).maybeSingle().then(function (r) {
         if (r && r.error) throw new Error(r.error.message);
         if (!r || !r.data) throw new Error('그 청구 줄을 찾지 못했습니다');
-        var dj = r.data.docs_json;
-        if (!dj || typeof dj !== 'object' || dj.length != null) dj = dj == null ? {} : { before: dj };   /* 있던 것은 버리지 않습니다 */
+        var dj = djOf(r.data.docs_json);
         dj.sent = (dj.sent || []).concat([one]);
         return sb.from('claims').update({ docs_json: dj }).eq('id', id).then(function (u) {
           if (u && u.error) throw new Error(u.error.message);
@@ -1636,6 +1799,23 @@
   window.clsAskImg = askImg;
   window.clsAskCopy = function () { if (typeof copyText === 'function') copyText(askText()); };
   window.CLS_DUE = { list: dueList, n: function () { staleWake(); return dueList().length; }, html: dueHtml, days: DUE_DAYS, stale: STALE_DAYS, wake: staleWake };
+  /* 📞 판 X965 — 청구 후 안부. 세는 자는 careList 하나 · 읽기는 CLS_DUE 와 같은 staleWake (5번 · 7번) */
+  window.CLS_CARE = { list: careList, n: function () { staleWake(); return careList().length; }, html: careHtml, text: careText, days: CARE_DAYS, isFin: isFin, today: function () { return dayKey(); } };
+  window.clsDoneStamp = doneStamp;
+  window.clsCareCopy = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (x && typeof copyText === 'function') { CARE_USED[id] = 1; copyText(careText(x.st)); }
+  };
+  window.clsCareImg = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    CARE_USED[id] = 1;
+    shareCanvas(careCanvas(x.st), '안부_인사.png', '안부 인사');
+  };
+  window.clsCareGo = function (cid) { toClaim(cid, true); };
+  window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };
+  window.clsCareMeet = careMeet;
+  window.clsCareLater = function (id) { careMark(id, 'clater'); };
   /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
   window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
   window.clsStaleOk = function (id) { staleMark(id, 'hide'); };
@@ -1681,5 +1861,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();

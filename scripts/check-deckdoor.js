@@ -67,7 +67,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await p.waitForTimeout(4000);
 
   /* ── [1] 메뉴에 문이 선다 ──────────────────────────────────────── */
-  /* 판 X965 — 사장님 카드 「시안 그대로」(2026-12-16): 메뉴 칸 「▶️ 발표 덱」 은 뺐습니다. 그 문을 메뉴 바로 위
+  /* 판 X975 — 사장님 카드 「시안 그대로」(2026-12-16): 메뉴 칸 「▶️ 발표 덱」 은 뺐습니다. 그 문을 메뉴 바로 위
      「컨 설 팅」 칸(판 X962 · 사장님 말씀 「발표덱을 각자 5개를 나누어서 맨 위에 띄어줘」)이 맡습니다.
      지키는 것은 그대로 — <b>종합보고서 메뉴 자리에서 덱으로 바로 가는 문이 보인다</b> 입니다. */
   console.log('\n[1] ▶️ <b>종합보고서 메뉴 자리에 덱으로 가는 문</b>이 선다');
@@ -117,7 +117,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   /* ── [3] 메뉴 칸이 트랙 이름을 또 적지 않는다 (5번) ───────────── */
   console.log('\n[3] 🧷 <b>트랙 이름을 두 곳에 두지 않는다</b> (5번)');
   const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
-  const 문줄 = (src.match(/<section class="csl-box"[\s\S]*?<\/section>/) || [''])[0];   /* 판 X965 — 문은 「컨 설 팅」 칸 */
+  const 문줄 = (src.match(/<section class="csl-box"[\s\S]*?<\/section>/) || [''])[0];   /* 판 X975 — 문은 「컨 설 팅」 칸 */
   const 베낌 = m.표 ? Object.keys(m.표).filter(k => 문줄.indexOf(m.표[k]) >= 0) : [];
   is(베낌.length === 0, '  ★ 메뉴 칸이 트랙 이름을 <b>안 베낀다</b> — 베낀 것 '
      + (베낌.length ? 베낌.map(k => m.표[k]).join(' · ') : '0개')
@@ -126,7 +126,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   /* ── [4] 고르면 그 트랙이 발표 모드로 열린다 ───────────────────── */
   console.log('\n[4] ▶ 고르면 <b>그 트랙의 덱</b>이 발표 모드로 열린다');
   await p.evaluate(() => { try { apexClosePick(); } catch (e) {} });
-  const d = await p.$('#cslBox [data-csl="d"]');   /* 판 X965 — 「컨 설 팅」 칸의 달러 단추 */
+  const d = await p.$('#cslBox [data-csl="d"]');   /* 판 X975 — 「컨 설 팅」 칸의 달러 단추 */
   is(!!d, '  <b>$ 달러</b> 칸을 누를 수 있다');
   if (d) { await d.click(); await p.waitForTimeout(1800); }
   const deck = await p.evaluate(() => {

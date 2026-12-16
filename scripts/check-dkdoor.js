@@ -34,7 +34,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
 
 /* 누르는 메뉴 칸 — onclick 글로 찾습니다. 걸개는 여기 한 곳 (8번) */
 /* 판 X962 (2026-12-16 사장님 「연금시뮬레이션은 빼도 될거 같아」) — 연금 탭은 메뉴에서 빠지고 위 「컨설팅」 칸이 연금 덱을 엽니다 */
-/* 판 X965 — 세 단계 메뉴(카드 「시안 그대로」): 투자 두 칸이 한 칸 「투자」 로, 상담 가이드는 머리줄로 갔습니다 */
+/* 판 X975 — 세 단계 메뉴(카드 「시안 그대로」): 투자 두 칸이 한 칸 「투자」 로, 상담 가이드는 머리줄로 갔습니다 */
 const WITH = [['투자', "switchTab('invest'"],
               ['부동산·대출', "switchTab('realestate'"], ['교육자금', "switchTab('edufund'"], ['상속·증여', "switchTab('inherit'"]];
 const WITHOUT = [['종합 대시보드', "switchTab('dashboard'"], ['보험', "switchTab('insurance'"],
