@@ -798,7 +798,8 @@
       '<input class="r1in" id="cv2Note" maxlength="140" placeholder="들은 말 한 줄 — 통화하면서 바로">' +
       '<div class="r1c">' + R.map(function (r) {
         return '<button type="button" data-res="' + E(r[0]) + '" onclick="cusV2Res(\'' + Q(r[0]) + '\')">' + E(r[1]) + '<small>' + r[2] + '일 뒤</small></button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '</div>';
   }
   function rec(key) {
     var c = cur(); if (!c) return;
@@ -831,7 +832,10 @@
        첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
     var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
     var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
-    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
+    /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다.
+       첫 화면이 아니라 「📂 더 보기」 맨 위 — 첫 화면 눈금(누를 것 12 · check-onepage)을 안 늘리려고 */
+    var go1 = typeof g.dbgoOpen === 'function' ? '<button type="button" class="li" data-dbgo="1" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')"><div class="tile">▶</div><div class="tx"><div class="t1">이 분 가이드북대로 따라하기</div><div class="t2">한 걸음씩 · 했어요 누르면 기록 · 단계 · 다음 연락이 남아요</div></div><span class="ar">›</span></button>' : '';
+    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + go1 + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
       foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +

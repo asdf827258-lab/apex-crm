@@ -23486,8 +23486,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 13:28';
-var APP_BUILD_NOTE='📒 <b>신입 교과서 과제 14 — 질문 목적 넷</b>(판 X969 · 사장님 말씀 2026-12-16 「그 다음것 해」) — 보강 장에 노션 「재무설계 질문」 의 상황파악 · 문제인식 · 시사 · 해결 질문을 원문 그대로. 「열린 · 확인」 기준은 자료에 없어 관리자가 정하도록 남김. ★ 같이 실려 나가는 판 — X968 안부 카톡 그림 · X965 청구 후 안부 · X964 청구 기록 엑셀로 내려받기 · 그 앞 판들.';
+var APP_BUILD='2026-12-16 14:38';
+var APP_BUILD_NOTE='👤 <b>고객 한 분을 가이드북대로</b>(판 X945 · 사장님 말씀 2026-12-15 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐 · 이거로 부족한데」) — 고객 창 「▶ 이 분 가이드북대로 따라하기」 를 누르면 그 분으로 따라하기가 열리고, 「했어요」 가 <b>그 분 접촉 기록 · CRM 단계 · 다음 연락일</b>에 그대로 남습니다(미리 보여 준 것만 · 계약완료 · 소개완료는 확인 단추로만). 첫 통화(TA 전화) 걸음을 앞에 보탰고, 고객마다 걸음을 따로 기억합니다(이름 안 담음). 홍길동 한 분을 첫 통화부터 끝까지 걷는 시뮬레이션 자를 붙였습니다. ＋ 같이 실려 나감: ▶ 그대로 따라하기(판 X946 · 옛 X938) · 라이브에 먼저 나간 📒 신입 교과서 과제 14(판 X969) 등';
 
 
 
@@ -77790,12 +77790,80 @@ function renderDbGuidePage(){
     '<div class="page-tag">현장 행동 표준</div>'+
     '<div class="page-title">🧭 DB 영업 행동 가이드북</div>'+
     '<div class="page-desc">TA 약속 직후부터 AP · PC · 청약 · 소개 · 월목 관리까지 <b>언제 무엇을 할지</b> — 장마다 그대로 복사하는 문구와 '+
-      '그 일을 하는 <b>APEX 화면</b>으로 바로 가는 단추. 🖨 A4 로 뽑으면 장마다 한 쪽에서 시작합니다.</div></div>'+
+      '그 일을 하는 <b>APEX 화면</b>으로 바로 가는 단추. 표지의 <b>▶ 그대로 따라하기</b>를 누르면 한 화면에 할 일 하나씩 따라갑니다.</div></div>'+
     '<div class="card"><div class="card-body" style="padding:0">'+
-      '<iframe src="db-guide.html" title="DB 영업 행동 가이드북" loading="lazy" '+
+      '<iframe src="'+dbgoSrc()+'" title="DB 영업 행동 가이드북" loading="lazy" '+
         'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
+/* ══ ▶ <b>고객 한 분을 가이드북대로</b> (판 X945 · dbgo*) ══════════════════════════════
+   사장님 말씀 2026-12-15 「영업프로세스 따라할수 있도록해봐 · 한번 시뮬레이션 해봐 · 이거로 부족한데」.
+   시뮬레이션에서 찾은 것 — 따라하기(db-guide-go.html)가 <b>고객을 몰랐습니다.</b> 기억하는 것이 「몇 번째 걸음」
+   하나라 고객이 둘이면 서로 덮었고, 「했어요」 를 눌러도 <b>접촉 기록 · 단계 · 다음 연락일이 하나도 안 남았습니다</b>.
+   그래서 안쪽 화면이 고객 기록을 읽고 쓰는 <b>다리</b>를 여기 둡니다. 저장은 새로 짜지 않고 이미 있는 넷을 부릅니다 (5번) —
+     접촉 기록 cmTouchAdd · 단계 hdbTo(권한 · 계약 날짜는 거기서) · 다음 연락 cusNxAsk · 통화 결과 cshOpen.
+   ★ 안쪽 화면은 앱 속을 직접 만지지 않고 이 dbgo* 만 부릅니다 — 앱이 바뀌어도 고칠 곳이 여기 하나입니다.
+   ★ 이름은 고객 명단과 같은 cmName · 아직 내 고객이 아닌 배정 줄은 osMaskName 으로 가립니다 (3번).
+   자: scripts/check-dbguide.js [13] · 시뮬레이션 scripts/check-dbgosim.js */
+var DBGO={q:''};
+function dbgoSrc(){ var q=DBGO.q; DBGO.q=''; return q?('db-guide-go.html?'+q):'db-guide.html'; }
+function dbgoOpen(cid,dbid){
+  DBGO.q='c='+encodeURIComponent(cid||'')+'&db='+encodeURIComponent(dbid||'');
+  try{ if(typeof cusClose==='function')cusClose(); }catch(e){}
+  try{ if(typeof cshClose==='function')cshClose(); }catch(e2){}
+  go('db_guide');
+}
+function dbgoRowOf(cid,dbid){
+  var d=dbid||''; if(!d&&cid){ try{ d=(typeof olDbOf==='function')?olDbOf(cid):''; }catch(e){ d=''; } }
+  var r=null; try{ r=(d&&typeof hdbRow==='function')?hdbRow(d):null; }catch(e2){ r=null; }
+  return {dbid:d,row:r};
+}
+/* 이 분 지금 — 안쪽 화면이 맨 위에 세웁니다. 모르는 것은 빈 글(지어 넣지 않음 · 1번) */
+function dbgoWho(cid,dbid){
+  var x=dbgoRowOf(cid,dbid),r=x.row,c=null,nm='',st='',nx=null;
+  /* 배정 줄로 왔는데 그새 「내 고객으로」 이어졌으면 그 고객으로 — 잇는 칸으로만 찾습니다(이름으로 안 찾음 · 1번) */
+  if(!cid&&r){ try{ cid=(typeof cshCusOf==='function')?cshCusOf('',x.dbid):''; }catch(e0){ cid=''; } }
+  try{ c=(cid&&typeof cmCliOf==='function')?cmCliOf(cid):null; }catch(e){ c=null; }
+  if(cid)nm=cmName({id:cid,name_masked:(c&&c.name_masked)||''});
+  else if(r)nm=osMaskName(r.name||'');
+  st=(r&&r.stage)||((c&&(c.stage||c.tk))||'');
+  try{ nx=(cid&&typeof cmNextTop==='function')?cmNextTop(cid):null; }catch(e3){ nx=null; }
+  return {ok:!!(cid||r),cid:cid||'',dbid:x.dbid,nm:nm||'',stage:st,
+          next:nx&&nx.due?{what:nx.what||'',due:nx.due,day:cusNxDay(nx.due),late:nx.due<cmToday()}:null,
+          canRec:!!cid,canStage:!!(r&&hdbCan(r)),today:cmToday()};
+}
+/* 고를 분들 — 내 고객(다음 연락일 이른 순) · 그다음 아직 내 고객이 아닌 내 배정 줄 */
+function dbgoList(){
+  var out=[],seen={},i,c,w,me=(typeof arMyId==='function')?arMyId():'',L=(typeof OSC!=='undefined'&&OSC.list)||[],D=(typeof AR!=='undefined'&&AR.db)||[];
+  for(i=0;i<L.length&&out.length<300;i++){ c=L[i]; if(!c||!c.id)continue;
+    if(me&&c.advisor_id&&c.advisor_id!==me)continue;
+    w=dbgoWho(''+c.id,''); if(w.dbid)seen[w.dbid]=1; out.push(w); }
+  out.sort(function(a,b){ var x=(a.next&&a.next.due)||'9999',y=(b.next&&b.next.due)||'9999'; return x<y?-1:(x>y?1:0); });
+  for(i=0;i<D.length&&out.length<400;i++){ var r=D[i]; if(!r||seen[''+r.id])continue;
+    if(me&&r.who!==me)continue;
+    try{ if(typeof crmLinkOf==='function'&&crmLinkOf(r))continue; }catch(e){}
+    out.push(dbgoWho('',''+r.id)); }
+  return out;
+}
+function dbgoRec(cid,how,note,ok){ if(!cid)return false; cmTouchAdd(cid,note,how,null,{ok:function(){ if(ok)ok(); }}); return true; }
+function dbgoStage(dbid,to){ if(!dbid||!to)return false; hdbTo(dbid,to); return true; }
+/* 다음 연락 — 앱의 「다음엔 언제?」 시트를 그대로 띄우고, 저장만 「▶ 다음 걸음」 한 줄로.
+   ★ 따라하기가 만든 줄(「▶ 」 로 시작)이 있으면 그 줄을 새 걸음 · 새 날로 <b>옮기고</b>, 없으면 한 줄 보탭니다.
+     고객이 직접 적은 할 일(「보장분석 자료 전화」 등)은 날짜도 이름도 안 건드립니다 — 쌓이지도 안 섞이지도 않게. */
+function dbgoNxPut(what){
+  return function(id,due,ok){
+    var L=cmNextAll(id).slice(),i,k=-1;
+    for(i=0;i<L.length;i++)if(/^▶ /.test(L[i].what||'')){ k=i; break; }
+    if(k>=0){ L[k].due=due; L[k].what=what; if(!L[k].k||L[k].k==='old')L[k].k=cmNextKey(); }
+    else L.push({k:cmNextKey(),what:what,due:due,at:cmToday()});
+    cmSave(id,cmNextPatch(id,L),function(){ try{ if(typeof cmDetailPaint==='function')cmDetailPaint(id); }catch(e){} if(ok)ok(due); });
+    return true;
+  };
+}
+function dbgoNext(cid,nx){ if(!cid||!nx)return false; cusNxAsk(cid,'','다음 걸음 — '+nx); CUS_NX.put=dbgoNxPut(('▶ '+nx).slice(0,120)); return true; }
+function dbgoCall(cid,dbid){ cshOpen(cid||'',dbid||''); }
+function dbgoCus(cid,dbid){ if(cid&&typeof cusGo==='function'){ cusGo({cli:cid,tab:'talk'}); return; } cshOpen('',dbid||''); }
+function dbgoMine(dbid){ if(dbid&&typeof olToMine==='function'){ olToMine(dbid); return true; } return false; }
 /* ══ 🏆 <b>3W 축하 배너</b> (판 X681) — 몸은 banner.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
    ★ allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
    점검 : scripts/check-banner.js */
@@ -82168,6 +82236,8 @@ function cshHtml(id){
   h+='<div class="t-lab">🧾 지금 이 분 상황</div>'+
      '<div class="t-big">여기서 바로 고칩니다<small>전화하면서 알게 된 것을 그 자리에서 적습니다. 딴 화면으로 안 보냅니다.</small></div>';
   h+=cshStageHtml(id,dbid);
+  /* ▶ 판 X945 — 아직 내 고객이 아닌 배정 줄도 첫 통화부터 따라갑니다 */
+  if(dbid)h+='<button type="button" class="t-btn sm" data-dbgo="1" style="margin:-4px 0 16px" onclick="dbgoOpen(\''+osEsc(id||'')+'\',\''+osEsc(dbid)+'\')">▶ 가이드북대로 따라하기 — 첫 통화부터</button>';
   /* ★ 이야기·가족·보낼 말은 <b>고객 한 사람</b>에 붙는 칸입니다. 새 판부터 이 창은 거의 언제나
      <b>고객 번호가 없는 배정 줄</b>에서 열려(고객이면 고객 창 연락 탭), 그 칸에 적으면 담을 곳이
      없었습니다(빈 번호로 저장). 번호가 있을 때만 세웁니다 — 화면 점검 2026-10-23 에서 찾음 */
@@ -82325,7 +82395,7 @@ function cusNxPut(id,due,ok){
 /* 묻는 시트 — def 는 먼저 골라 둘 날(빈 글이면 아무것도 안 골라 둠), why 는 그 까닭 한 줄 */
 function cusNxAsk(id,def,why){
   if(!id)return;
-  CUS_NX.id=''+id; CUS_NX.def=def||''; CUS_NX.sel=def||''; CUS_NX.why=why||''; CUS_NX.n=0;
+  CUS_NX.id=''+id; CUS_NX.def=def||''; CUS_NX.sel=def||''; CUS_NX.why=why||''; CUS_NX.n=0; CUS_NX.put=null;
   cusNxPaint();
 }
 /* 결과 없이 적은 기록(카톡 · 만남) 뒤 — 잡혀 있는 날이 있으면 그 날, 없으면 <b>단계 기다림 일수</b>(tdoWait ·
@@ -82377,7 +82447,8 @@ function cusNxOk(){
   cusNxShut();
   /* 먼저 골라 둔 날 그대로면 이미 저장돼 있습니다 — 또 저장하지 않습니다 (7번) */
   if(d===X.def&&cusNxOf(id)===d){ toast(nm+'님 다음 연락 — '+cusNxDay(d)); return; }
-  cusNxPut(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); });
+  /* ▶ 판 X945 — 따라하기가 부른 시트면 그쪽 저장(dbgoNxPut · 「▶ 다음 걸음」 한 줄만 옮김)으로 — 고객이 적은 할 일은 안 건드림 */
+  (X.put||cusNxPut)(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); });
 }
 /* 닫기 — 날짜가 이미 있으면 그대로 닫고, <b>없으면 한 번 더</b> 묻습니다 */
 function cusNxClose(){
@@ -85263,7 +85334,8 @@ function cusDbHtml(dbid){
     for(i=0;i<CSH_RES.length;i++)
       h+='<button type="button" class="t-chip" data-res="'+CSH_RES[i][0]+'" onclick="cusDbMark(\''+osEsc(r.id)+'\',\''+CSH_RES[i][0]+'\')">'+
          osEsc(CSH_RES[i][1])+' <b>'+CSH_RES[i][2]+'일 뒤</b></button>';
-    h+='</div></div>';
+    /* ▶ 판 X945 — 배정 DB 를 받은 이 자리에서 가이드북대로 첫 통화부터 (dbgoOpen) */
+    h+='</div><button type="button" class="t-btn sm" data-dbgo="1" style="margin-top:10px;background:var(--t-point-l);color:var(--t-point-d)" onclick="dbgoOpen(\'\',\''+osEsc(r.id)+'\')">▶ 가이드북대로 따라하기 — 첫 통화부터</button></div>';
     h+=cshStageHtml('',r.id);
   }else h+='<div class="t-note">담당자가 따로 있는 분이라 여기서는 <b>보기만</b> 합니다 — 기록 · 단계는 담당자가 남깁니다.</div>';
   /* 없는 칸 — 지어 세우지 않고 말합니다 (1번) */
