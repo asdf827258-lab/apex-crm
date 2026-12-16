@@ -278,6 +278,8 @@
     if (b) {
       if (faxFor(co)) h += '<button type="button" class="cls-btn" onclick="clsFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
         (S.busy === 'fax:' + k ? '보내는 중…' : '📠 바로 팩스 보내기') + '</button>';
+      h += '<button type="button" class="cls-btn g" onclick="clsTestFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
+        (S.busy === 'test:' + k ? '보내는 중…' : '🧪 내 팩스로 시험 보내기') + '</button>';
       h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📤 보내기 (팩스앱 · 메일 · 카톡)</button>' +
         '<button type="button" class="cls-btn g" onclick="clsSave(\'' + esc(k) + '\')">⬇ 내려받기</button>';
     }
@@ -289,6 +291,10 @@
       (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
       '「보내기」 를 누르면 폰의 팩스 앱(예: 모바일팩스) · 메일 · 카톡으로 그대로 넘어갑니다.</div>';
     if (b && b.fax) h += '<div class="cls-note">' + esc(b.fax) + '</div>';
+    if (b) h += '<div class="cls-note">🧪 시험 번호: ' + (testNo() ? '<b>' + esc(testNo()) + '</b>' : '아직 없음') +
+      ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSet()">' + (testNo() ? '고치기' : '적기') + '</button> — 보험사 번호는 그대로 두고 이 번호로만 보냅니다. 보낸 기록 · 청구 이력에는 안 남습니다.' +
+      (b.test ? '<br>' + esc(b.test.msg) + (b.test.st ? '<br>' + esc(b.test.st) : '') +
+        ((b.test.mid || b.test.gid) ? ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSt(\'' + esc(k) + '\')">' + (S.busy === 'tst:' + k ? '묻는 중…' : '📠 도착 확인') + '</button>' : '') : '') + '</div>';
     h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
       return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + '로 보냈어요</button>';
     }).join('') + '</div>';
@@ -491,13 +497,15 @@
   }
 
   /* ── 표지 — 캔버스에 그립니다(폰 글꼴로 한글이 그대로 섭니다) ── */
-  function cover(co, pagesTotal) {
+  function cover(co, pagesTotal, test) {
     var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var g = cv.getContext('2d'), c = cur(), me = lsGet(ME_KEY, {}), fx = faxFor(co);
+    var g = cv.getContext('2d'), c = cur(), me = lsGet(ME_KEY, {}), fx = test ? { no: test } : faxFor(co);
     var F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#191F28'; g.font = '800 64px ' + F; g.fillText('보험금 청구 서류 송부', 100, 170);
     g.fillStyle = '#3182F6'; g.fillRect(100, 200, 1040, 6);
+    /* 🧪 판 X960 — 시험 발송이면 맨 위에 크게 찍습니다. 받은 사람이 보험사 접수로 착각하지 않게 */
+    if (test) { g.fillStyle = '#F04452'; g.fillRect(0, 0, W, 84); g.fillStyle = '#fff'; g.font = '800 42px ' + F; g.fillText('🧪 시험 발송 — 보험사로 가지 않습니다', 60, 58); }
     var y = 300;
     function row(k, v) {
       g.fillStyle = '#6B7684'; g.font = '700 34px ' + F; g.fillText(k, 100, y);
@@ -508,7 +516,7 @@
       y += 92;
     }
     var d = new Date(), ymd = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
-    row('받는 곳', co.name + ' 보험금 청구 담당');
+    row('받는 곳', test ? '시험 발송 — 내 팩스 (' + co.name + '에는 안 감)' : co.name + ' 보험금 청구 담당');
     row('받는 팩스', fx ? fx.no : '');
     var pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
     row('보내는 사람', pn ? pn + ' (담당 설계사)' : '');
@@ -547,20 +555,26 @@
     return _jspdf;
   }
 
-  function build(k) {
-    var co = coByKey(k); if (!co || S.busy) return;
-    S.busy = k; redraw();
+  /* 묶음 PDF 를 짓는 곳은 이것 하나 — 보내기 · 시험 보내기가 같이 부릅니다 (5번) */
+  function makePdf(co, test) {
     var pages = 1; S.files.forEach(function (f) { pages += f.pages; });
-    ensureJsPdf().then(function (JsPDF) {
+    return ensureJsPdf().then(function (JsPDF) {
       var doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
       function put(img, first) {
         if (!first) doc.addPage('a4', 'p');
         var pw = 210, ph = 297, r = Math.min(pw / img.w, ph / img.h), w = img.w * r, h = img.h * r;
         doc.addImage(img.url, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
       }
-      put(cover(co, pages), true);
+      put(cover(co, pages, test), true);
       S.files.forEach(function (f) { f.imgs.forEach(function (im) { put(im, false); }); });
-      var blob = doc.output('blob');
+      return { blob: doc.output('blob'), pages: pages };
+    });
+  }
+  function build(k) {
+    var co = coByKey(k); if (!co || S.busy) return;
+    S.busy = k; redraw();
+    makePdf(co).then(function (P) {
+      var blob = P.blob, pages = P.pages;
       var d = new Date(), stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
       S.built[k] = { blob: blob, name: '보험금청구_' + co.name + '_' + stamp + '.pdf', pages: pages };
       S.busy = ''; redraw();
@@ -639,6 +653,56 @@
       if (!r || !r.ok) { put({ err: '묻지 못했습니다 — ' + ((r && r.message) || '서버에 닿지 못했습니다') + (r && r.detail ? ' (' + r.detail + ')' : '') }); return; }
       put({ found: r.found !== false, status: r.status || '', statusCode: r.statusCode || '', reason: r.reason || '' });
     }).catch(function (e) { put({ err: '묻지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
+  }
+
+  /* 🧪 판 X960 — 내 팩스로 시험 보내기 (사장님 말씀 2026-12-16 「응 시험보내기 단추만들고 머지해」)
+     보험사 번호를 건드리지 않고, <b>내 팩스 번호</b>로 같은 묶음을 보내 봅니다.
+     ★ 표지 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 를 찍고, 받는 곳 · 받는 팩스도 내 번호로 적습니다.
+     ★ 보낸 기록(apex_cls_log_v1) · 청구 이력(claims)에 <b>안 남깁니다</b> — 청구가 아니므로 챙김 알림 · 월별 현황에 안 섭니다.
+     ★ 보내기와 같은 길(미리보기 → 한 번 더 묻기 → 보냄 · 관리자 · 대표만 · 서버 함수 그대로)을 탑니다. */
+  var TEST_KEY = 'apex_cls_testfax_v1';
+  function testNo() { var v = String(lsGet(TEST_KEY, '') || ''); return v.replace(/[^0-9]/g, '').length >= 8 ? v : ''; }
+  function testSet() {
+    var v = window.prompt('시험으로 받을 <내 팩스 번호>를 적어 주세요 (보험사 번호가 아니라 본인이 받을 수 있는 번호).', testNo() || '');
+    if (v == null) return '';
+    v = String(v).trim();
+    var n = v.replace(/[^0-9]/g, '');
+    if (n.length < 8 || n.length > 12) { say('팩스 번호가 올바르지 않습니다 — 숫자 8~12자리'); return ''; }
+    lsSet(TEST_KEY, v); redraw(); return v;
+  }
+  function testFax(k) {
+    var co = coByKey(k), b = S.built[k];
+    if (!co || !b || S.busy) return;
+    var no = testNo() || testSet();
+    if (!no) return;
+    if (!token()) { say('로그인이 필요합니다'); return; }
+    var pdf = '';
+    S.busy = 'test:' + k; b.test = null; redraw();
+    function end(t) { S.busy = ''; if (t) b.test = t; redraw(); }
+    makePdf(co, no).then(function (P) { return b64(P.blob); }).then(function (x) { pdf = x; return call({ to: no, pdf: pdf, co: co.name + ' · 시험' }); }).then(function (pre) {
+      if (!pre || !pre.ok) {
+        if (pre && pre.off) { end({ msg: '🧪 팩스 바로 보내기가 아직 안 켜졌습니다 — 필요한 것: ' + (pre.need || []).join(' · ') }); return null; }
+        end({ msg: '🧪 보내지 못했습니다 — ' + ((pre && pre.message) || '서버에 닿지 못했습니다') + (pre && pre.detail ? ' (' + pre.detail + ')' : '') }); return null;
+      }
+      var ok = window.confirm('🧪 시험 발송입니다 — 보험사(' + co.name + ')가 아니라 내 팩스 ' + no + ' 로 ' + (pre.pages || b.pages) + '장을 보냅니다.\n' +
+        '표지 맨 위에 「시험 발송 — 보험사로 가지 않습니다」 가 찍힙니다. 솔라피 팩스 요금이 듭니다. 보낼까요?');
+      if (!ok) { end(null); return null; }
+      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });
+    }).then(function (r) {
+      if (r === null || r === undefined) return;
+      if (!r.ok) { end({ msg: '🧪 보내지 못했습니다 — ' + (r.message || '') + (r.detail ? ' (' + r.detail + ')' : '') }); return; }
+      end({ msg: '🧪 ' + no + ' 로 시험 발송했습니다(접수 번호 ' + (r.messageId || r.groupId || '—') + '). 팩스가 왔는지 보시고, 아래 「도착 확인」 으로 솔라피 답도 보세요.', mid: r.messageId || '', gid: r.groupId || '' });
+      say('시험 팩스를 보냈습니다');
+    }).catch(function (e) { end({ msg: '🧪 보내지 못했습니다 — ' + ((e && e.message) || '서버에 닿지 못했습니다') }); });
+  }
+  function testSt(k) {
+    var b = S.built[k]; if (!b || !b.test || (!b.test.mid && !b.test.gid) || S.busy) return;
+    S.busy = 'tst:' + k; redraw();
+    call({ ask: 'status', messageId: b.test.mid || '', groupId: b.test.gid || '' }).then(function (r) {
+      b.test.st = (!r || !r.ok) ? '묻지 못했습니다 — ' + ((r && r.message) || '서버에 닿지 못했습니다') :
+        (r.found === false ? '솔라피에서 아직 못 찾았습니다' : '솔라피 답: ' + [r.status, r.statusCode, r.reason].filter(Boolean).join(' · '));
+      S.busy = ''; redraw();
+    }).catch(function (e) { b.test.st = '묻지 못했습니다 — ' + ((e && e.message) || ''); S.busy = ''; redraw(); });
   }
 
   /* 🧾 판 X907 — 고객 창 「🧾 청구」 에 <b>이 분께 보낸 것</b>을 세웁니다.
@@ -1511,6 +1575,7 @@
   window.clsBuild = build;
   window.clsShare = share;
   window.clsFax = fax;
+  window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
   window.clsFaxCheck = faxCheck;
   window.clsSentHtml = sentHtml;
   /* 📚 판 X922 — 이 분께 보낸 회사들(보낸 기록 한 곳에서 읽기만 · 5번). 지급사례로 넘길 때 회사 고르기 맨 앞에 */
