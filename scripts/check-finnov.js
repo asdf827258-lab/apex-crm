@@ -26,7 +26,9 @@ const g = S.indexOf('<div class="top-tab-grid">');
 const grid = g >= 0 ? S.slice(g, S.indexOf('</div>\n  </div>', g)) : '';
 const tabs = (grid.match(/<button class="report-tab[^"]*" onclick="([^"]+)"/g) || [])
   .map(b => { const m = /switchTab\('(\w+)'/.exec(b); return m ? m[1] : (/goConsult/.test(b) ? 'consult' : /apexPickTrack/.test(b) ? 'deck' : '?'); });
-const WANT = ['dashboard', 'cashflow', 'pension', 'consult', 'invest', 'insurance', 'factcheck', 'realestate', 'edufund', 'inherit', 'guide', 'total', 'deck'];
+/* 판 X962 — 사장님 말씀 (2026-12-16) 「연금시뮬레이션은 빼도 될거 같아, 발표덱으로 하나로 만들거라서」 → 연금 칸만 빠지고
+   열두 칸. 연금은 메뉴 위 「컨 설 팅」 칸의 연금 발표덱 단추가 엽니다(check-cslbox). */
+const WANT = ['dashboard', 'cashflow', 'consult', 'invest', 'insurance', 'factcheck', 'realestate', 'edufund', 'inherit', 'guide', 'total', 'deck'];
 is(g >= 0, '위 가로 메뉴 칸(top-tab-grid)이 있다');
 is(tabs.join(',') === WANT.join(','), '칸 차례 = 11월 판 — ' + tabs.join(','));
 is(/id="tab-insurance"/.test(S), '🛡️ 보험 대시보드 화면이 11월처럼 다시 선다');

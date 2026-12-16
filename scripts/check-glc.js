@@ -82,7 +82,9 @@ const head = (t) => console.log('\n' + t);
   is(g2.why === g2.want && /쌓인 비상금 3,000만/.test(g2.why), '쌓인 비상금 3,000만을 적으면 비상금 카드가 같이 바뀐다 — ' + g2.why);
 
   head('라. 「자세히 보기」 는 그 칸을 셈한 탭으로');
-  const TAB = { cash: 'cashflow', emerg: 'factcheck', fam: 'insurance', me: 'insurance', debt: 'realestate', retire: 'pension' };
+  /* 판 X962 — 사장님 말씀 (2026-12-16) 「연금시뮬레이션은 빼도 될거 같아, 발표덱으로 하나로」 → 연금 탭이 메뉴에서 빠져
+     노후 칸은 <b>연금 발표덱(track=w)</b>을 엽니다. 다섯 칸은 그대로 제 탭으로. */
+  const TAB = { cash: 'cashflow', emerg: 'factcheck', fam: 'insurance', me: 'insurance', debt: 'realestate' };
   const wrong = [];
   for (const k of Object.keys(TAB)) {
     await pg.evaluate(() => glcOpen());
@@ -90,7 +92,14 @@ const head = (t) => console.log('\n' + t);
     const r = await pg.evaluate((t) => ({ pane: (document.querySelector('.tab-pane.on') || {}).id, btn: !!document.querySelector('.report-tab.on[onclick*="\'' + t + '\'"]'), ov: !!document.getElementById('glcOv') }), TAB[k]);
     if (r.pane !== 'tab-' + TAB[k] || !r.btn || r.ov) wrong.push(k + '→' + r.pane);
   }
-  is(!wrong.length, '여섯 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
+  is(!wrong.length, '다섯 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
+  await pg.evaluate(() => glcOpen());
+  const rt = await pg.evaluate(() => new Promise(res => { let got = null; const om = window.apexOpenModal;
+    window.apexOpenModal = u => { got = u; };
+    document.querySelector('#glcOv .glc-i[data-k="retire"] .glc-go').click();
+    setTimeout(() => { window.apexOpenModal = om; res({ url: got || '', pane: (document.querySelector('.tab-pane.on') || {}).id }); }, 300); }));
+  is(/[?&]track=w\b/.test(rt.url) && rt.pane !== 'tab-pension', '노후 칸 「자세히 보기」 는 연금 발표덱(track=w)을 연다 — ' + (rt.url ? rt.url.slice(0, 60) : '안 열림') + ' · ' + rt.pane);
+  await pg.evaluate(() => { try { apexCloseModal(); } catch (e) {} const o = document.getElementById('glcOv'); if (o) o.remove(); });
 
   head('마. 여는 문 셋');
   const doors = await pg.evaluate(() => {
