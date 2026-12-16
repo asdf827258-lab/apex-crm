@@ -62,7 +62,7 @@ function run(rows, fields, store) {
       return typeof v === 'boolean' ? { checked: v, value: '' } : { value: v };
     } },
     OSC: { current: { id: 'c1', name: '홍길동' } },
-    CLMW: { mine: rows[0] && rows[0].id }, uidOf: p => p + Math.random().toString(36).slice(2),
+    CLMW: { mine: rows[0] && rows[0].id }, uidOf: (() => { let n = 0; return p => p + 'u' + (++n); })(), /* ★ 고정 id — Math.random() 끝이 우연히 「c1」 이면 아래 「c1"」 검사가 헛것을 잡았습니다(2026-12-16 CI · PR #1124) */
     clmOf: () => rows,
     clmMineClose: () => {}, clmPaint: () => {},
     CLAIMS_CASES: [{ id: 'claim-001', type: 'insurer_payment_notice', insurer: 'KB손해보험', total: 1 }]

@@ -122,7 +122,7 @@ srv.listen(0, async () => {
     is(fs1 >= 22, `고객 카드 제목 ${fs1}px — 크게`);
     const tags = await p.$$eval('#cv .cc', a => a.map(x => [x.querySelector('.tag') && x.querySelector('.tag').textContent, x.querySelector('h3').textContent]));
     is(tags.length > 0 && tags.every(([t, h]) => t), '고객 카드마다 칸 이름(쉬운 말)');
-    /* 판 X971 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」 — 손대기 전 PC 4,854px · 폰 7,229px */
+    /* 판 X988 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」 — 손대기 전 PC 4,854px · 폰 7,229px */
     const cs = await p.evaluate(() => { const cv = document.getElementById('cv');
       const names = [...cv.querySelectorAll('.cc .pr')].map(e => e.textContent.trim());
       return { h: cv.getBoundingClientRect().height, chips: cv.querySelectorAll('.cchip').length, rows: APEX_RECO && APEX_RECO.rows ? APEX_RECO.rows().length : -1,
