@@ -83,6 +83,12 @@ if (RV === 72) JS = JS.replace("    var t = '[안부 인사]\\n고객님, 안녕
 if (RV === 73) JS = JS.replace("      '\\n※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.';", "      '';");
 if (RV === 74) JS = JS.replace("n: function () { staleWake(); return careList().length; }", "n: function () { return careList().length; }");
 if (RV === 75) JS = JS.replace("window.clsCareGo = function (cid) { toClaim(cid, true); };", "window.clsCareGo = function (cid) { toClaim(cid); };");
+if (RV === 76) JS = JS.replace("window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };", "window.clsCareOk = function (id) { careMark(id, 'chide'); };");
+if (RV === 77) JS = JS.replace("CARE_USED[id] ? '카톡' : '처리'", "'카톡'");
+if (RV === 78) JS = JS.replace("cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)'", "cmTouchAdd(x.cid, '청구 후 안부 · ' + x.st + ' · ' + (x.dx || '진단명')");
+if (RV === 79) JS = JS.replace("    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');\n", "");
+if (RV === 80) JS = JS.replace("    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);", "");
+if (RV === 81) JS = JS.replace("g.fillText('고객님, 그동안', 72, 190);", "g.fillText(((window.OSC && OSC.list[0]) || {}).name + '님, 그동안', 72, 190);");
 if (RV === 66) JS = JS.replace("      if (/^[=+\\-@]/.test(v)) v = \"'\" + v;\n", "");
 if (RV === 67) JS = JS.replace("var row = [stName(r.status), bdName(r.client_id, real),", "var row = [stName(r.status), bdName(r.client_id, true),");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
@@ -632,6 +638,21 @@ console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
   is(C.list().length === 0, '  「⏭ 2주 뒤 다시」 를 누르면 그동안 숨는다');
   NOW += 15 * 864e5;
   is(C.list().map(x => x.id).join(',') === 'b1', '  2주가 지나면 다시 선다 (연락함은 그대로 빠져 있음)');
+  /* 🖼 판 X968 — 안부 카톡 그림 · ✓ 연락함 → 접촉 기록 */
+  const texts = [], touched = [];
+  const g2 = { fillStyle: '', strokeStyle: '', lineWidth: 0, font: '', fillRect() {}, fillText(t) { texts.push(t); }, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {}, fill() {}, stroke() {} };
+  ctx.document.createElement = (t) => (t === 'canvas' ? { getContext: () => g2, toBlob(f) { f(null); } } : {});
+  ctx.toast = () => {}; ctx.cmTouchAdd = (cid, note, how) => touched.push({ cid, note, how });
+  NOW -= 15 * 864e5;
+  store.apex_cls_stale_v1 = JSON.stringify(Object.assign(JSON.parse(store.apex_cls_stale_v1), { chide: {}, clater: {} }));
+  ctx.clsCareImg('b1');
+  const IT = texts.join('|');
+  is(/^안부 인사\|고객님, 그동안\|몸은 좀 괜찮으세요\?/.test(IT) && !/홍길|만원|진단/.test(IT), '  그림은 세로 한 장 · 「고객님」 · 이름 · 금액 · 병명 없음 (3번)');
+  is(/한 번 같이 짚어 볼 것/.test(IT) && /지난번 결과, 궁금한 점은/.test(IT) && /잠깐 같이 봐 드려도 될까요\?/.test(IT) && /보험사 심사 결과에 따릅니다/.test(IT), '  답을 다 주지 않고 짚어 볼 것만 묻는다 · 부지급이면 「지난번 결과」 · 「심사 결과에 따릅니다」 (2번)');
+  { const o = JSON.parse(store.apex_cls_stale_v1); o.rows.push({ id: 'g1', cid: 'c7', st: 'closed', at: D(100) }); store.apex_cls_stale_v1 = JSON.stringify(o); }
+  ctx.clsCareOk('b1'); ctx.clsCareOk('g1');   /* b1 은 그림을 꺼냈고 g1 은 아무것도 안 꺼냄 */
+  is(touched.length === 2 && touched[0].cid === 'c2' && touched[0].how === '카톡' && touched[1].how === '처리', '  「✓ 연락함」 은 그 분 접촉 기록에 한 줄 — 글 · 그림을 꺼냈으면 카톡, 아니면 처리 (지어내지 않음 · 1번)');
+  is(touched.every(t => /^청구 후 안부/.test(t.note) && !/진단|원\b|홍길/.test(t.note)), '  접촉 기록 글에 병명 · 금액 · 이름이 없다 — ' + (touched[0] || {}).note);
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
