@@ -833,6 +833,47 @@
     if (pn || me.tel) t += '\n\n담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · ');
     return t;
   }
+  /* 🖼 판 X968 — 안부 카톡 그림 (세로 한 장). 답을 다 주지 않고 <b>같이 짚어 볼 것</b>만 묻습니다 — 만나서 보려고.
+     ★ 이름 · 병명 · 금액 없음(3번) · 「심사 결과에 따릅니다」(2번). 글(careText)과 같은 물음을 씁니다 (5번). */
+  function careAsk(st) {
+    var L = ['치료가 아직 이어지고 있으신가요?', '더 청구할 수 있는 건 없을까요?', '이번 일 뒤에, 지금 보장은 넉넉할까요?'];
+    if (st === 'reduced' || st === 'denied') L.unshift('지난번 결과, 궁금한 점은 없으세요?');
+    return L;
+  }
+  function careCanvas(st) {
+    var me = lsGet(ME_KEY, {}), pn = (window.OS && window.OS.profile && window.OS.profile.name) || '';
+    var Q = careAsk(st), W = 1080, F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var H = 340 + 110 + Q.length * 84 + 40 + 230 + ((pn || me.tel) ? 90 : 0);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3182F6'; g.font = '800 34px ' + F; g.fillText('안부 인사', 72, 110);
+    g.fillStyle = '#191F28'; g.font = '800 54px ' + F; g.fillText('고객님, 그동안', 72, 190); g.fillText('몸은 좀 괜찮으세요?', 72, 260);
+    g.fillStyle = '#4E5968'; g.font = '600 36px ' + F; g.fillText('보험금 청구가 정리된 지 석 달쯤 지났어요.', 72, 320);
+    var y = 340, h = 110 + Q.length * 84;
+    g.fillStyle = '#fff'; rr(g, 48, y, W - 96, h, 32); g.fill();
+    g.fillStyle = '#191F28'; g.font = '800 40px ' + F; g.fillText('한 번 같이 짚어 볼 것', 90, y + 70);
+    var yy = y + 70;
+    Q.forEach(function (q) {
+      yy += 84;
+      g.strokeStyle = '#3182F6'; g.lineWidth = 4; rr(g, 96, yy - 36, 40, 40, 10); g.stroke();
+      g.fillStyle = '#333D4B'; g.font = '600 38px ' + F; g.fillText(q, 158, yy);
+    });
+    y += h + 40;
+    g.fillStyle = '#191F28'; g.font = '700 38px ' + F; g.fillText('편하실 때 잠깐 같이 봐 드려도 될까요?', 72, y + 40);
+    g.fillStyle = '#8B95A1'; g.font = '500 28px ' + F;
+    g.fillText('※ 추가 청구 · 가입 가능 여부와 보험료는 보험사 심사 결과에 따릅니다.', 72, y + 120);
+    if (pn || me.tel) { g.fillStyle = '#4E5968'; g.font = '700 32px ' + F; g.fillText('담당 설계사 ' + [pn, me.tel].filter(Boolean).join(' · '), 72, y + 210); }
+    return cv;
+  }
+  /* ✓ 연락함 → 그분 「요약 · 연락」 접촉 기록에도 한 줄 (판 X968). 병명 · 금액은 안 적습니다(3번).
+     「어떻게」 는 지어내지 않습니다 — 이 창에서 글 · 그림을 꺼냈으면 「카톡」, 아니면 「처리」 (1번) */
+  var CARE_USED = {};
+  function careTouch(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x || typeof cmTouchAdd !== 'function') return;
+    try { cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)', CARE_USED[id] ? '카톡' : '처리'); } catch (e) {}
+  }
   function careHtml() {
     var C = careList();
     if (!C.length) return '';
@@ -842,7 +883,8 @@
         return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.st)) + '</b>' +
           '<div class="cls-s">청구 결과 「' + esc(stName(x.st)) + '」 · 정리한 지 ' + x.d + '일 — 안부 · 보장 점검을 여쭐 때예요</div>' +
           '<div class="cls-acts" style="margin-top:8px">' +
-            '<button type="button" class="cls-btn" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 안부 글 복사</button>' +
+            '<button type="button" class="cls-btn" onclick="clsCareImg(\'' + esc(x.id) + '\')">🖼 안부 카톡 그림</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 글로 복사</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareGo(\'' + esc(x.cid) + '\')">🛡 보장 · 청구 보기</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareOk(\'' + esc(x.id) + '\')">✓ 연락함</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareLater(\'' + esc(x.id) + '\')">⏭ 2주 뒤 다시</button></div></div>';
@@ -980,12 +1022,16 @@
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function askImg() {
     if (!S.ask.length) return;
-    askCanvas().toBlob(function (blob) {
+    shareCanvas(askCanvas(), '청구서류_안내.png', '보험금 청구 서류 안내');
+  }
+  /* 그림 한 장을 카톡으로 — 폰은 공유 창, 컴퓨터는 내려받기. 서류 부탁 · 청구 후 안부가 같이 부릅니다 (5번) */
+  function shareCanvas(cv, name, title) {
+    cv.toBlob(function (blob) {
       if (!blob) { say('그림을 만들지 못했습니다 — 「글로 복사」 를 써 주세요'); return; }
-      var name = '청구서류_안내.png', f = null;
+      var f = null;
       try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
       if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: '보험금 청구 서류 안내' }).catch(function () {});
+        navigator.share({ files: [f], title: title }).catch(function () {});
       } else {
         var u = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = u; a.download = name; document.body.appendChild(a); a.click();
@@ -1708,10 +1754,16 @@
   window.CLS_CARE = { list: careList, n: function () { staleWake(); return careList().length; }, html: careHtml, text: careText, days: CARE_DAYS };
   window.clsCareCopy = function (id) {
     var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
-    if (x && typeof copyText === 'function') copyText(careText(x.st));
+    if (x && typeof copyText === 'function') { CARE_USED[id] = 1; copyText(careText(x.st)); }
+  };
+  window.clsCareImg = function (id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    CARE_USED[id] = 1;
+    shareCanvas(careCanvas(x.st), '안부_인사.png', '안부 인사');
   };
   window.clsCareGo = function (cid) { toClaim(cid, true); };
-  window.clsCareOk = function (id) { careMark(id, 'chide'); };
+  window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };
   window.clsCareLater = function (id) { careMark(id, 'clater'); };
   /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
   window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
@@ -1758,5 +1810,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
