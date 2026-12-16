@@ -676,6 +676,57 @@
      ★ 같은 분 · 같은 회사로 여러 번 보냈으면 <b>마지막 것 하나</b>만 셉니다 — 보완으로 다시 보낸 것이 두 줄로 서지 않게.
      ⚠ DUE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 화면에도 그렇게 적습니다 (2번 · 1번). */
   var DUE_DAYS = 7, LATER_DAYS = 3;
+  /* ⏳ 판 X957 — 오래 멈춘 청구 (사장님 말씀 2026-12-16 「오래 멈춘 청구 오늘화면에 띄우고 머지해」)
+     청구 기록(claims)에 「보완 필요」 · 「재심 청구」 로 적힌 채 STALE_DAYS 일 넘게 안 바뀐 것도 같은 「확인할 청구」 에 섭니다.
+     ★ 여태 이 칸은 <b>이 기기에서 보낸 기록</b>만 셌습니다 — 서버에 「보완 필요」 로 적은 건은 놓쳤습니다.
+     ★ 서버는 <b>하루에 한 번</b>만 읽습니다(날짜 도장 · STALE_KEY). 실패해도 그날은 다시 안 부릅니다 —
+       홈을 그릴 때마다 부르지 않게 (7번). 화면이 뒤에 가 있거나 서버 규칙이 옛 것이면 안 읽고 도장도 안 찍습니다.
+     ★ 받는 칸은 번호 · 고객 번호 · 상태 · 고친 때 넷 — 진단명 · 금액 · 이름은 안 받습니다(이 칸은 기기끼리 이어지는 apex_ 열쇠 · 3번).
+     ⚠ STALE_DAYS 는 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 기한이 아닙니다 (1번). */
+  var STALE_KEY = 'apex_cls_stale_v1', STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7, STB = { busy: false };
+  function dayKey(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function staleWake() {
+    var o = lsGet(STALE_KEY, {}) || {}, today = dayKey();
+    if (STB.busy || o.day === today) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;
+    var sb = (typeof osClient === 'function') ? osClient() : null;
+    if (!sb) return;
+    STB.busy = true;
+    var done = function (rows, err) {
+      STB.busy = false;
+      var o2 = lsGet(STALE_KEY, {}) || {};
+      o2.day = today; o2.err = err || '';
+      if (rows) o2.rows = rows.map(function (x) { return { id: x.id, cid: x.client_id, st: x.status, at: x.updated_at }; });
+      lsSet(STALE_KEY, o2);
+      if (rows && rows.length && document.getElementById('hv2') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint();
+    };
+    sb.from('claims').select('id,client_id,status,updated_at').in('status', STALE_ST).limit(500)
+      .then(function (r) { if (r && r.error) done(null, String(r.error.message || '').slice(0, 80)); else done((r && r.data) || []); },
+            function (e) { done(null, (e && e.message) || '네트워크 오류'); });
+  }
+  function staleList() {
+    var o = lsGet(STALE_KEY, {}) || {}, now = Date.now(), hide = o.hide || {}, later = o.later || {}, out = [];
+    (o.rows || []).forEach(function (x) {
+      if (!x || !x.id || STALE_ST.indexOf(x.st) < 0) return;
+      var t = Date.parse(x.at); if (isNaN(t)) return;
+      var d = Math.floor((now - t) / 864e5);
+      if (d < STALE_DAYS) return;
+      if (hide[x.id] && hide[x.id] === x.at) return;      /* 그 뒤로 고쳐졌으면 다시 섭니다 */
+      if (later[x.id] && Date.parse(later[x.id]) > now) return;
+      out.push({ srv: 1, id: x.id, cid: x.cid, stc: x.st, at: x.at, d: d });
+    });
+    return out;
+  }
+  function staleMark(id, k) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    o[k] = o[k] || {};
+    o[k][id] = k === 'hide' ? x.at : new Date(Date.now() + LATER_DAYS * 864e5).toISOString();
+    lsSet(STALE_KEY, o);
+    redraw();
+    if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv();
+  }
   function dueList() {
     var L = lsGet(LOG_KEY, []), now = Date.now(), seen = {}, out = [];
     for (var i = L.length - 1; i >= 0; i--) {
@@ -692,7 +743,7 @@
       if (x.later && Date.parse(x.later) > now) continue;
       out.push({ i: i, cid: x.cid, co: x.co, at: x.at, ch: x.ch, d: d, st: x.st || null });
     }
-    return out;
+    return out.concat(staleList());
   }
   function cliName(cid) {
     var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
@@ -705,8 +756,14 @@
     var D = dueList();
     if (!D.length) return '';
     css();
-    return '<h2>📮 확인할 청구 <small>' + D.length + '건 · 보낸 지 ' + DUE_DAYS + '일 넘음</small></h2><div class="cls-due">' +
+    return '<h2>📮 확인할 청구 <small>' + D.length + '건</small></h2><div class="cls-due">' +
       D.slice(0, 20).map(function (x) {
+        if (x.srv) return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(stName(x.stc)) + '</b>' +
+          '<div class="cls-s">청구 기록에 「' + esc(stName(x.stc)) + '」 로 적은 채 ' + x.d + '일째 그대로</div>' +
+          '<div class="cls-acts" style="margin-top:8px">' +
+            '<button type="button" class="cls-btn" onclick="clsStaleGo(\'' + esc(x.cid) + '\')">🧾 청구 기록 열기</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsStaleOk(\'' + esc(x.id) + '\')">✓ 확인함</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsStaleLater(\'' + esc(x.id) + '\')">⏭ ' + LATER_DAYS + '일 뒤 다시</button></div></div>';
         var co = coByKey(x.co), st = x.st && !x.st.err && x.st.found !== false ? ' · 솔라피 답 ' + [x.st.status, x.st.statusCode].filter(Boolean).join(' ') : '';
         return '<div class="cls-due-r"><b>' + esc(cliName(x.cid)) + '님 · ' + esc(co ? co.name : x.co) + '</b>' +
           '<div class="cls-s">' + esc(String(x.at).slice(5, 10).replace('-', '/')) + ' ' + esc((CH[x.ch] || {}).t || x.ch) + '로 보냄 · ' + x.d + '일 지남' + esc(st) + '</div>' +
@@ -715,7 +772,7 @@
             '<button type="button" class="cls-btn g" onclick="clsDueOk(' + x.i + ')">✓ 결과 확인함</button>' +
             '<button type="button" class="cls-btn g" onclick="clsDueLater(' + x.i + ')">⏭ ' + LATER_DAYS + '일 뒤 다시</button></div></div>';
       }).join('') +
-      '<div class="cls-s" style="padding:8px 4px 0">보낸 지 ' + DUE_DAYS + '일은 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 보험사에 진행을 물어보시고, 지급 · 보완 · 부지급은 청구 기록에 적어 두세요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
+      '<div class="cls-s" style="padding:8px 4px 0">보낸 지 ' + DUE_DAYS + '일 · 보완 필요 · 재심으로 적은 지 ' + STALE_DAYS + '일은 <b>이 앱이 정한 알림 날짜</b>입니다 — 보험사 처리 기한이 아닙니다. 보험사에 진행을 물어보시고, 지급 · 보완 · 부지급은 청구 기록에 적어 두세요. 지급 여부 · 금액은 보험사 심사 결과에 따릅니다.</div></div>';
   }
   function dueMark(i, k, v) {
     var L = lsGet(LOG_KEY, []);
@@ -1480,7 +1537,11 @@
   window.clsAsk = function (d) { var i = S.ask.indexOf(d); if (i >= 0) S.ask.splice(i, 1); else S.ask.push(d); redraw(); };
   window.clsAskImg = askImg;
   window.clsAskCopy = function () { if (typeof copyText === 'function') copyText(askText()); };
-  window.CLS_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, days: DUE_DAYS };
+  window.CLS_DUE = { list: dueList, n: function () { staleWake(); return dueList().length; }, html: dueHtml, days: DUE_DAYS, stale: STALE_DAYS, wake: staleWake };
+  /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
+  window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
+  window.clsStaleOk = function (id) { staleMark(id, 'hide'); };
+  window.clsStaleLater = function (id) { staleMark(id, 'later'); };
   window.clsDueOk = function (i) { dueMark(i, 'ok', new Date().toISOString()); say('확인함으로 적었습니다'); };
   window.clsDueLater = function (i) { dueMark(i, 'later', new Date(Date.now() + LATER_DAYS * 864e5).toISOString()); say(LATER_DAYS + '일 뒤에 다시 세울게요'); };
   window.clsDueGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid); };
