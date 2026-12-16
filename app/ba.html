@@ -3298,12 +3298,14 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=3"></script>
 <script src="ba-cut.js?v=7"></script>
-<script src="ba-sig.js?v=2"></script>
+<script src="ba-sig.js?v=3"></script>
 <script src="ba-fill.js?v=1"></script>
 <script src="ba-talk.js?v=1"></script>
 <script src="ba-rep.js?v=1"></script>
+<script src="ba-send.js?v=1"></script>
+<script src="ba-walk.js?v=1"></script>
 <script src="ba-lite.js?v=1"></script>
-<script src="ba-work.js?v=9"></script>
+<script src="ba-work.js?v=10"></script>
 <script src="ba-ppb.js?v=1"></script>
 <script src="ba-flat.js?v=1"></script>
 <script>
@@ -11287,7 +11289,8 @@ function ppMany(list){
   if(list.length===1||typeof ppbStart!=='function'){ppRead(list[0]);return;}
   ppbStart(list);}
 /* 넣기 단추는 위 머리 띠(.bar · 폰에선 여러 줄) 바로 밑에 붙는다 (판 X437) */
-function ppGoTop(){var g=document.querySelector('.ppgo'),b=document.querySelector('.bar');if(g&&b)g.style.top=b.offsetHeight+'px';}
+/* 판 X966 — 만들기 화면 맨 위 🧭 따라하기 띠(붙박이)가 있으면 그 밑으로(--bfwh · ba-walk.js) — 띠에 깔리면 안 눌립니다 */
+function ppGoTop(){var g=document.querySelector('.ppgo'),b=document.querySelector('.bar');if(g&&b)g.style.top='calc('+b.offsetHeight+'px + var(--bfwh,0px))';}
 window.addEventListener('resize',ppGoTop);
 /* ── 판 X346 — 사진 · 스캔 PDF 도 읽는다 (사장님 말씀 「상품 이미지를 넣어서 체크하고」) ─────────────────
    글자가 없는 파일(설계서 사진 · 캡처 · 스캔 PDF)은 <b>글자 인식(OCR · tesseract.js 한국어)</b> 으로 글자를 짐작한다.
