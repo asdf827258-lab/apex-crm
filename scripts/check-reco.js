@@ -1,0 +1,120 @@
+/* 🧩 보장분석 → 상품 추천 (판 X960 · 사장님 말씀 2026-12-16
+   「고객의 나이를 입력하면 상품 + 약관 발췌 + 타당한 이유까지 한번에 만들고, 고객의 보장분석을 넣으면, 상품 추천프로그램까지 만들어」
+   → 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘 그리고 가독성이 떨어져 고객들도 보기 쉽도록 이해하도록 해줘야만해」)
+
+   지키는 것 — 눈에 보이는 결과로 잽니다 (8번)
+     [1] 앱 안에서 열린다 — 상품전략기 틀의 「🧩 보장분석 추천」 단추 → app/insight-reco.html, 그 쪽에서 「← 상품전략기」
+     [2] 나이만 넣어도 빈칸마다 카드가 선다 — 상품 · 이유 · 약관 원문(쪽) · 여쭐 말
+     [3] 보장분석 글을 넣으면 있는 것은 빼고 빈칸만 — 「유사암 제외」 는 넣고 유사암은 빼고, 뇌졸중은 「좁은 진단」, 실손을 알아본다
+     [4] 💰 한장비교 금액이 들어온다 — 한장비교 주소에서 온 것만 · 주소에 이름 · 생년월일 칸이 없다 · ret 은 우리 앱
+     [5] 고객 화면에는 금액이 한 줄도 없다 — 「고객 제시 불가」 회사 자료 (설계사 화면에는 「고객에게 보여 주지 마세요」)
+     [6] 상품 자료는 상품전략기 seed 를 읽는다 — 베껴 둔 상품 표가 없다 (5번) · 한장비교 조건은 상품전략기 ocPlan 과 같은 답
+     [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
+   node scripts/check-reco.js                       */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+const FILE = process.env.RECO_FILE || path.join(ROOT, 'app/insight-reco.html');
+const H = fs.readFileSync(FILE, 'utf8');
+const APP = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+const INS = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
+let bad = 0;
+const is = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) bad++; };
+console.log('🧩 보장분석 → 상품 추천 (판 X960)');
+
+console.log('\n[1] 앱 안에서 열린다');
+is(/<button class="ff-back" onclick="openReco\(\)"[^>]*>🧩 보장분석 추천<\/button>/.test(APP), '상품전략기 틀 아래 띠에 「🧩 보장분석 추천」');
+is(/var RECO_URL='insight-reco\.html';/.test(APP) && /function openReco\(\)\{var f=\$\('insightFrame'\)/.test(APP), 'openReco 가 같은 틀(insightFrame)에서 연다 — 한장비교가 돌려보내는 주소가 그대로');
+is(/<a class="bk" href="insight\/index\.html">← 상품전략기<\/a>/.test(H), '「← 상품전략기」 로 돌아간다');
+is(/<meta name="robots" content="noindex,nofollow">/.test(H) && /<link rel="stylesheet" href="ui\.css">/.test(H), 'noindex · ui.css');
+
+console.log('\n[6] 상품 표를 베껴 두지 않는다');
+const js = (H.match(/<script>([\s\S]*?)<\/script>/) || ['', ''])[1];
+is(/const SEED_URL = 'insight\/index\.html';/.test(js) && /<script id="seed" type="application\\\/json">/.test(js), 'seed 는 상품전략기(insight/index.html)에서 그때그때 읽는다');
+is(!/"why_good"|"talk_flow"|"premium_example"/.test(H), '쪽 안에 상품 자료(JSON)를 붙여 두지 않았다');
+/* 한장비교 조건 — 상품전략기 ocPlan 과 같은 답인가 (상품 전부) */
+const seed = JSON.parse((INS.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/) || [])[1] || '{"products":[]}');
+const insSrc = (INS.match(/function ocType\(p\) \{[\s\S]*?\n\}\nfunction ocPlan\(p\) \{[\s\S]*?\n\}\n/) || [''])[0];
+is(!!insSrc, '상품전략기에 ocType · ocPlan 이 있다');
+const ctx = { D: seed }; vm.createContext(ctx);
+try { vm.runInContext(insSrc + ';this.insPlan=ocPlan;', ctx); } catch (e) { is(false, '상품전략기 ocPlan 을 못 돌렸다 — ' + e.message); }
+const recoSrc = (js.match(/function coType\(c\) \{[^\n]*\n/) || [''])[0] + (js.match(/function ocPlan\(p\) \{[\s\S]*?\n  return \{ kind, ptype, term[^\n]*\n/) || [''])[0];
+const ctx2 = { D: seed }; vm.createContext(ctx2);
+try { vm.runInContext(recoSrc + ';this.recoPlan=p=>ocPlan({raw:p});', ctx2); } catch (e) { is(false, '이 쪽 ocPlan 을 못 돌렸다 — ' + e.message); }
+let diff = [];
+if (ctx.insPlan && ctx2.recoPlan) for (const p of seed.products) { const a = ctx.insPlan(p), b = ctx2.recoPlan(p);
+  const ka = a ? a.kind + '|' + a.ptype + '|' + a.term : '', kb = b ? b.kind + '|' + b.ptype + '|' + b.term : '';
+  if (ka !== kb) diff.push(p.id + ' ' + ka + ' ≠ ' + kb); }
+is(ctx.insPlan && ctx2.recoPlan && !diff.length, `한장비교 조건(손보/생보 · 유형 · 기간)이 상품전략기와 같다 — ${seed.products.length}개 ${diff.length ? '· 어긋남 ' + diff.slice(0, 3).join(' / ') : ''}`);
+
+console.log('\n[7] 서버를 안 부른다');
+const fetches = js.match(/fetch\(/g) || [];
+is(fetches.length === 1 && /fetch\(SEED_URL\)/.test(js), 'fetch 는 seed 한 번뿐');
+is(!/supabase|setInterval\(/.test(js), '서버 부름 · 되풀이 없음');
+is(!/localStorage\.setItem\([^)]*(lines|txt|pdf)/i.test(js), '보장분석 글 · PDF 는 저장하지 않는다');
+
+/* ── 브라우저로 — 눈에 보이는 결과 ── */
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]);
+  const f = u === '/insight-reco.html' ? FILE : path.join(ROOT, 'app', u);
+  fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(b); }); });
+srv.listen(0, async () => {
+  const port = srv.address().port; let chromium;
+  try { ({ chromium } = require('playwright')); } catch (e) { is(false, 'playwright 없음'); srv.close(); process.exit(1); }
+  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const seen = [];
+  /* 바깥은 막는다 — 우리 쪽과 가짜 한장비교만 (check-netblock) */
+  await c.route('**://**', r => { const h = new URL(r.request().url()).hostname;
+    if (h === 'localhost' || h === '127.0.0.1' || h === 'apex-hb-onecompare.netlify.app') return r.fallback(); return r.abort(); });
+  await c.route('https://apex-hb-onecompare.netlify.app/**', r => { const u = new URL(r.request().url()); seen.push(u);
+    r.fulfill({ contentType: 'text/html', body: `<script>window.opener.postMessage({type:'apexOcResult',rid:${JSON.stringify(u.searchParams.get('rid'))},pt:'시험 플랜',n:7,A:{mine:{co:'시험',t:43210,miss:0,rk:2},best:{co:'가나다',t:9870,miss:0,rk:1}}},${JSON.stringify(u.searchParams.get('ret') || '*')})</script>` }); });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  try {
+    await p.goto(`http://localhost:${port}/insight-reco.html`); await p.waitForSelector('.card', { timeout: 20000 });
+    console.log('\n[2] 나이만 넣어도 빈칸마다 카드');
+    const cards = await p.$$eval('.card', a => a.map(x => ({ pn: x.querySelector('.pn').textContent, why: !!x.querySelector('.why b'), say: !!x.querySelector('.say'), q: x.querySelectorAll('.q .w').length, oc: !!x.querySelector('[data-oc]') })));
+    is(cards.length >= 6, `카드 ${cards.length}장 (40세 남 가장 · 보장분석 없음)`);
+    is(cards.every(x => x.why && x.say), '카드마다 「빈칸 · 이유」 와 「이렇게 여쭙니다」');
+    is(cards.filter(x => x.q > 0).length >= cards.length - 1, '약관 원문 줄에 쪽 · 조항이 붙는다');
+    is(/오튼튼/.test(cards[0].pn), '1순위 첫 칸(항암 · 방사선)은 팀 우선 — 흥국 오튼튼');
+
+    console.log('\n[3] 보장분석 — 있는 것은 빼고');
+    await p.click('#src [data-v=txt]');
+    await p.fill('#txt', '홍길동 800101-1234567\n암진단비(유사암제외) 2,000만원 12,300원\n유사암진단비 400만원\n뇌졸중진단비 1,000만원\n질병수술비 30만원\n상해수술비 30만원\n질병입원의료비(실손) 5,000만원\n간병인사용일당 10만원');
+    await p.click('#parse'); await p.waitForTimeout(200);
+    const lines = await p.$$eval('#lines tr', a => a.map(x => x.cells[1].textContent));
+    is(lines.some(t => /유사암제외/.test(t)) && !lines.some(t => /^유사암진단비/.test(t)), '「유사암 제외」 는 넣고 유사암은 뺀다');
+    is(!lines.some(t => /상해수술/.test(t)) && !lines.join('').includes('1234567'), '상해수술은 빼고 · 주민번호는 안 보인다');
+    is(lines.some(t => /뇌졸중/.test(t) && /좁은 진단/.test(t)), '뇌졸중은 「좁은 진단」');
+    is(/실손\(실비\)이 보장분석에 있습니다/.test(await p.textContent('#silson')), '실손을 알아본다');
+    const gap = await p.$$eval('.cv1', a => a.map(x => x.textContent.replace(/\s+/g, ' ')));
+    is(gap.some(t => /암 진단비/.test(t) && /6,000만 빔/.test(t)), '암 진단비 8천 중 2천 있음 → 6,000만 빔');
+
+    console.log('\n[4] 💰 한장비교 금액');
+    await p.click('#ocAllGo'); await p.waitForFunction(() => /받은 \d+개 합계/.test(document.getElementById('ocAll').textContent), null, { timeout: 30000 });
+    const u = seen[0];
+    is(!!u && u.searchParams.get('from') === 'insight' && /^reco\|/.test(u.searchParams.get('rid')) && u.searchParams.get('ret') === `http://localhost:${port}`, '조건 · rid(reco|…) · ret(우리 앱 주소)를 싣는다');
+    is(!!u && ![...u.searchParams.keys()].some(k => /name|birth|nm|rrn|cust/.test(k)) && !/홍길동|800101/.test(u.href), '주소에 이름 · 생년월일 · 주민번호가 없다');
+    is(/월 43,210원/.test(await p.textContent('#cards')), '받은 금액이 카드에 선다');
+    await p.evaluate(() => window.postMessage({ type: 'apexOcResult', rid: 'reco|x', A: { mine: { t: 1 } } }, '*'));
+    await p.waitForTimeout(200);
+    is(!(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('apexRecoOc') || '{}')).includes('reco|x'))), '한장비교 주소가 아닌 곳에서 온 금액은 안 받는다');
+    is(/고객에게 보여 주지 마세요/.test(await p.textContent('#ocAll')), '설계사 화면에 「고객에게 보여 주지 마세요」');
+
+    console.log('\n[5] 고객과 함께 보기');
+    await p.click('#vwC'); await p.waitForTimeout(200);
+    const cv = await p.textContent('#cv');
+    is(!/\d[\d,]*원/.test(cv.replace(/\d[\d,]*만원/g, '')) && !/한장비교|43,210/.test(cv), '고객 화면에 월 보험료 · 한장비교 금액이 없다');
+    is(/지금 보장, 한눈에/.test(cv) && /비어 있는 칸, 이렇게 채워요/.test(cv) && /심사 결과와 약관에 따릅니다/.test(cv), '쉬운 말 두 덩어리 + 「심사 결과와 약관에 따릅니다」');
+    const fs1 = await p.$eval('#cv .cc h3', e => parseFloat(getComputedStyle(e).fontSize));
+    is(fs1 >= 22, `고객 카드 제목 ${fs1}px — 크게`);
+    const tags = await p.$$eval('#cv .cc', a => a.map(x => [x.querySelector('.tag') && x.querySelector('.tag').textContent, x.querySelector('h3').textContent]));
+    is(tags.length > 0 && tags.every(([t, h]) => t), '고객 카드마다 칸 이름(쉬운 말)');
+    is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (1280)');
+    await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
+    is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (폰 390)');
+    is(!errs.length, '스크립트 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
+  } catch (e) { is(false, '브라우저 시험이 멈췄다 — ' + e.message); }
+  await b.close(); srv.close();
+  console.log(bad ? `\n✗ ${bad}개 어긋남` : '\n✓ 모두 통과'); process.exit(bad ? 1 : 0);
+});

@@ -3173,6 +3173,7 @@ body.insight-mode #insightScreen{display:block;}
   <iframe id="insightFrame" class="fin-frame" title="월간 상품 인사이트"></iframe>
   <div class="fin-float">
     <button class="ff-back" onclick="exitInsight()">← 워크스페이스</button>
+    <button class="ff-back" onclick="openReco()" title="보장분석을 넣으면 빈칸마다 상품 추천">🧩 보장분석 추천</button>
     <button class="ff-ico" onclick="reloadInsight()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="openInsightNewTab()" title="새 탭에서 열기">↗</button>
   </div>
@@ -23486,8 +23487,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 10:05';
-var APP_BUILD_NOTE='📆 <b>오늘에 한 장 · 4년 관리 잇기 · 고객 창 이력 · 🎂 축하 · ⚡📖 판 비교 · 👥 팀</b>(판 X956 · 사장님 말씀 2026-12-16 「머지해주고, 이걸 오늘에다가 활용할수 있도록 만들어」 · 「응 순서대로 다 해주고, 가장 중요한건 오늘과 더불어서 고객관리를 디테일하게 4년동안 꾸준한 관리가 필요해요」) — 홈 🛰 자비스가 챙기는 중에 「📣 한 장 — 오늘 할 것」(한 번 더·상담·소개·안부·생일·가입 주년, 줄마다 끝내는 단추) · ✅ 계약하면 계약일을 적어 📆 4년 유지관리(48개월)에 바로 · 고객 창에 「📣 이분과 주고받은 한 장」+4년 몇 개월째+📜 다음 한 장 · 🎂 생일·🎉 가입 1~4주년 축하 한 장(권유 없음) · 짧게/길게 답장 비교 · 팀장 👥 팀 한 장(숫자만)';
+var APP_BUILD='2026-12-16 11:40';
+var APP_BUILD_NOTE='🧩 <b>보장분석 → 상품 추천 — 앱 안에서, 한장비교 금액까지</b>(판 X960 · 사장님 말씀 2026-12-16 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘 … 고객들도 보기 쉽도록」) — 상품전략기 아래 띠 「🧩 보장분석 추천」: 나이 · 역할만 넣어도 빈칸마다 상품 카드(팀 우선 순서 · 이유 · 약관 원문 줄 · 여쭐 말). 보장분석 PDF · 글을 넣으면 있는 것은 빼고 빈칸만. 💰 한장비교 금액을 카드로 받음(설계사 화면만). 「고객과 함께 보기」 는 쉬운 말 · 큰 글씨 · 금액 없음. 판 X956 도 함께 실려 있습니다.';
 
 
 
@@ -24037,6 +24038,11 @@ function mountInsight(){
 function reloadInsight(){var f=$('insightFrame');if(f){f._mounted=false;f.src='about:blank';setTimeout(mountInsight,30);toast('상품 인사이트 새로고침');}}
 function openInsightNewTab(){var w=window.open(INSIGHT_URL,'_blank','noopener');if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');}
 function exitInsight(){go('home');}
+/* 🧩 보장분석 → 상품 추천 (판 X960 · 사장님 말씀 2026-12-16 「APEX 앱 안으로 옮겨서 한장비교 금액도 받게 해줘」)
+   같은 틀(insightFrame) 안에서 연다 — 한장비교가 금액을 돌려보내는 곳(우리 앱 주소)이 그대로라 금액이 들어온다.
+   몸은 app/insight-reco.html 한 쪽 · 상품 자료는 상품전략기 seed 를 그때그때 읽는다(5번). 메뉴 칸은 늘리지 않는다. */
+var RECO_URL='insight-reco.html';
+function openReco(){var f=$('insightFrame');if(!f)return;f.src=RECO_URL;f._mounted=true;}
 
 /* ════════ 증권 전달 (앱 폴더에 번들: app/증권전달/index.html) ════════
    계약이 성립된 뒤 증권을 고객에게 전하는 자리에서 쓰는 한 벌.
