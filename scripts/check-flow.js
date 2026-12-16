@@ -107,16 +107,23 @@ const B = 'http://127.0.0.1:' + PORT;
   is((await fin.textContent('.flw-count')).trim() === '1 / 5', '1 / 5 로 시작한다');
   is(await fin.isDisabled('#flowPrev'), '첫 단계에서 「이전」이 눌리지 않는다');
   const seen = [];
+  let penDeck = null;
   for (let i = 0; i < 4; i++) {
     await fin.click('#flowNext'); await fin.waitForTimeout(650);
     seen.push((await fin.textContent('.flw-t')).trim());
+    /* 판 X962 — 연금 시뮬레이션 칸을 빼고(사장님 말씀 2026-12-16 「발표덱으로 하나로」) 연금 단계는 연금 발표덱을 엽니다.
+       설계사가 덱을 닫으면 그 자리에서 다음 단계로 갑니다. */
+    const src = await fin.evaluate(() => { const f = document.getElementById('apexDeckFrame'); return f ? f.getAttribute('src') : ''; });
+    if (src) { penDeck = src; await fin.evaluate(() => { try { apexCloseModal(); } catch (e) {} }); await fin.waitForTimeout(300); }
   }
+  if (sent.pain === 'pension') is(/[?&]track=w\b/.test(penDeck || ''), '연금 단계는 연금 발표덱을 연다 — ' + (penDeck ? 'track=w' : '안 열림'));
   is(seen.length === 4, '네 단계가 순서대로 열린다 — ' + seen.join(' → '));
   is((await fin.textContent('.flw-count')).trim() === '5 / 5', '5 / 5 에 도착한다');
   is(await fin.isVisible('#tab-total.on'), '마지막이 종합 재무설계 탭이다');
 
   console.log('\n[5] 아픈 곳을 바꾸면 그 탭으로 옮기는가');
   await fin.click('#flowPrev'); await fin.waitForTimeout(500);
+  await fin.evaluate(() => { try { apexCloseModal(); } catch (e) {} });   /* 판 X962 — 연금 단계로 돌아오면 연금 덱이 열려서 닫고 고릅니다 */
   is(await fin.isVisible('#flowPain'), '4단계에서 아픈 곳을 고르는 칸이 나온다');
   await fin.selectOption('#flowPain', 'edufund'); await fin.waitForTimeout(800);
   is(await fin.isVisible('#tab-edufund.on'), '교육자금으로 고르니 그 탭이 열린다');
@@ -171,7 +178,7 @@ const B = 'http://127.0.0.1:' + PORT;
   console.log('\n[9] 발표자료가 아픈 곳에 맞는 트랙으로 열리는가');
   /* apexPresent 는 탭 이름이 아니라 트랙 글자를 받는다. 종합 재무설계 탭에서
      apexTrack() 을 쓰면 늘 연금으로만 열린다 — 그래서 여기서 확인한다. */
-  for (const [pain, track] of [['pension', 'w'], ['invest', 't'], ['edufund', 'e'], ['inherit', 'w']]) {
+  for (const [pain, track] of [['pension', 'w'], ['invest', 't'], ['edufund', 'e'], ['inherit', 'h']]  /* 판 X890 — 상속 덱이 생겨 상속·증여는 h */) {
     const url = await fin.evaluate(pn => new Promise(res => {
       window.postMessage({ type: 'apexFinFlow', at: 4, pain: pn }, location.origin);
       setTimeout(() => {

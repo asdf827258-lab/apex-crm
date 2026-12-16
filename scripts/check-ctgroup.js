@@ -90,7 +90,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       find: [['메타 광고', 'mkt_meta'], ['랜딩', 'mkt_landing'], ['검색량', 'mkt_volume'], ['디지털 명함', 'mkt_card'], ['대량등록', 'ext_naver'], ['광고 · 유입', 'mkt_hub']] },
     /* 🏢 판 X878 — 팀·DB 관리(crm)는 빽이라 메뉴에 <b>같이</b> 섭니다(keep). 교육 캘린더는 온 화면으로 열려 띠가 안 섭니다(full · 상담자료 · 재무설계 계산기와 같음) */
     /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
-    /* 🏅 판 X959 — 🏅 시상식 PPT 가 팀 운영(축하 · 기록)에 하나 늘어 8 → 9 */
+    /* 🏅 판 X984 — 🏅 시상식 PPT 가 팀 운영(축하 · 기록)에 하나 늘어 8 → 9 */
     { host: 'org_hub', group: '조직 관리', n: 9, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
       find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['시상식 PPT', 'awards_ppt'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
     /* 📮 판 X880 — 증권 전달 · 자동차사고는 온 화면으로 열려 띠가 안 섭니다(full). old — 판 X880 전부터 숨은 셋: 🔎 찾아보기로 간 둘 · 🩺 고지체크 안으로 간 보험금 찾아줌 */
