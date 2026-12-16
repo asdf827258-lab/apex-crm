@@ -105,7 +105,7 @@ button.red{background:#fee2e2;color:#991b1b}
     <button id="b_clear" class="red">원고·설정 비우기</button>
   </div>
   <div id="out" class="msg"></div>
-  <div class="hint" style="margin-top:6px">zip 안 — 0_순서.txt · 1_붙여넣기 · 2_보고치기 · 3_미리보기 · 원고.txt · 사진/ (1080px 규격 · 이름표 · 로고 · 모자이크). 네이버 글쓰기 → 붙여넣기 → «사진» 단추로 같은 번호 파일 → 태그 → «예약».</div>
+  <div class="hint" style="margin-top:6px">zip 안 — 0_순서.txt · 1_붙여넣기 · 2_보고치기 · 3_미리보기 · 원고.txt · 사진/ (모두 1080×1080 정사각 — 카드마다 바꿀 수 있음 · 이름표 · 로고 · 모자이크). 네이버 글쓰기 → 붙여넣기 → «사진» 단추로 같은 번호 파일 → 태그 → «예약».</div>
 </section>
 
 </main>
@@ -618,7 +618,7 @@ if(typeof module!=='undefined') module.exports=KIT;
     function fin(){ if(--left) return; slot.forEach(function(p){ if(p){ p.logo=PH.length!==0; if(PH.length===0) p.shape='sq'; PH.push(p); } }); draw(); }
     fs.forEach(function(f,i){
       var url=URL.createObjectURL(f), im=new Image();
-      im.onload=function(){ var r=im.width/im.height; slot[i]={img:im,file:f.name,shape:r>0.85&&r<1.18?'sq':(r>1?'ls':'pt'),crop:0,main:'',sub:'',logo:true,boxes:[]}; fin(); };
+      im.onload=function(){ slot[i]={img:im,file:f.name,shape:'sq',crop:0,main:'',sub:'',logo:true,boxes:[]}; fin(); };
       im.onerror=fin;
       im.src=url; });
   }
