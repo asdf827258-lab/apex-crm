@@ -3255,7 +3255,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261216f"></script>
+<script src="apex-claim-send.js?v=20261216g"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23486,8 +23486,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 14:52';
-var APP_BUILD_NOTE='🧭 <b>신입 따라하기 띠 · 📤 고객에게 보내기 한 창</b>(판 X966 · 사장님 말씀 2026-12-16 「신입 입장에서 사용해도 되게 편리한거지?」 → 「응 해보자」) — 보장 전·후 만들기 맨 위에 「지금 할 일」 하나(다섯 걸음 · 내려도 따라옴 · 그 자리에서 누를 단추 · 👉 그 자리로) · 카톡 정리 · 카톡 그림 · A4 · 최종 보고서 · 가로 인쇄 · 엑셀을 「📤 고객에게 보내기」 한 창으로(언제 쓰는지 · ★ 많이 씀) · 같이 나가는 판: 📅 <b>청구 후 안부 → 점검 약속 적기</b>(판 X970 · 사장님 말씀 2026-12-16 「그 다음것해」) — 오늘 화면 「📞 청구 후 안부」 줄에 「📅 점검 약속 적기」: 고객이 만나서 봐 달라 하시면 날짜를 적어 그분 「다음 할 일」 에 「보장 점검 (청구 후 안부)」 로 넣습니다(날짜는 설계사가 적음 · 칸의 일주일 뒤는 고치라고 둔 것). 저장이 끝난 뒤 접촉 기록 한 줄 · 안부 줄은 빠짐. 같이 실려 나가는 판: X968 🖼 안부 카톡 그림 · ✓ 연락함 → 접촉 기록 · X969 📒 신입 교과서 과제 14(질문 목적 넷).';
+var APP_BUILD='2026-12-16 15:45';
+var APP_BUILD_NOTE='🧭 <b>신입 따라하기 띠 · 📤 고객에게 보내기 한 창</b>(판 X966 · 사장님 말씀 2026-12-16 「신입 입장에서 사용해도 되게 편리한거지?」 → 「응 해보자」) — 보장 전·후 만들기 맨 위에 「지금 할 일」 하나(다섯 걸음 · 내려도 따라옴 · 그 자리에서 누를 단추 · 👉 그 자리로) · 카톡 정리 · 카톡 그림 · A4 · 최종 보고서 · 가로 인쇄 · 엑셀을 「📤 고객에게 보내기」 한 창으로(언제 쓰는지 · ★ 많이 씀) · 같이 나가는 판: 📌 <b>청구 후 안부 — 결과를 적은 날부터 셉니다</b>(판 X973 · 사장님 말씀 2026-12-16 「그 다음것 해」) — 고객 창 「🧾 청구」 에서 상태를 지급 · 감액 · 부지급 · 종결로 바꿔 「고쳐 적기」 하면 그 날을 결과 날짜로 남깁니다(보낸 기록은 서버에서 새로 읽어 그대로 둠 · 재심으로 돌리면 지움). 「📞 청구 후 안부」 의 석 달은 이 날부터 셉니다 — 정리 뒤 메모를 고쳐도 다시 시작되지 않습니다. 이 날이 없는 옛 기록은 고친 날부터 세고, 줄마다 무엇으로 셌는지 밝힙니다. 앞 판 X970 📅 점검 약속 적기도 들어 있습니다.';
 
 
 
@@ -86119,12 +86119,18 @@ function clmSave(){
   for(k in row)if(k!=='client_id'&&k!=='status'&&row[k]!=null&&row[k]!==''){ any=true; break; }
   if(!any){ toast('적으신 칸이 없습니다 — 진단명이나 치료받은 날만이라도 적어 주십시오'); return; }
   try{ if(OS.session&&OS.session.user)row.created_by=OS.session.user.id; }catch(e1){}
+  /* 📌 판 X973 — 결과를 적은 날. 새로 적는 줄이 처음부터 끝난 상태면 오늘을 함께 넣고,
+     고쳐 적는 줄은 저장이 끝난 뒤 clsDoneStamp 가 서버에서 새로 읽어 붙입니다(보낸 기록을 덮지 않게). 몸은 apex-claim-send.js (5번) */
+  var id0=CLMW.id,old0=null,i0;
+  for(i0=0;id0&&i0<(CLMW.rows||[]).length;i0++)if(''+CLMW.rows[i0].id===''+id0){ old0=CLMW.rows[i0].status||null; break; }
+  if(!id0&&window.CLS_CARE&&window.CLS_CARE.isFin(row.status))row.docs_json={done_at:window.CLS_CARE.today()};
   CLMW.busySave=true;
   var q=CLMW.id?sb.from('claims').update(row).eq('id',CLMW.id):sb.from('claims').insert(row);
   q.then(function(r){
     CLMW.busySave=false;
     if(r&&r.error){ toast('청구를 적지 못했습니다 — '+(''+(r.error.message||'')).slice(0,60),6000); return; }
     toast(CLMW.id?'청구를 고쳐 적었습니다':'청구를 적어 넣었습니다');
+    try{ if(id0&&typeof clsDoneStamp==='function')clsDoneStamp(id0,row.status,old0); }catch(e4){}
     try{ if(typeof osAudit==='function')osAudit(CLMW.id?'update':'create','claim',c.id,{}); }catch(e){}
     CLMW.open=false; CLMW.id='';
     try{ clmLoad(true); }catch(e2){}        /* 읽는 자는 하나 (5번·7번) */
