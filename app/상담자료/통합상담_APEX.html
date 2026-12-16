@@ -1083,6 +1083,12 @@ body.present .pic .ihs-head h2{font-size:clamp(28px,3vw,44px)}
 /* 발표에서 쪽 제목은 56px 이상 (check-deck5 [7]) — 상속 덱은 그 자의 갈래 밖이라 작게 두었지만, 연금은 안입니다 */
 body.present .pic.pw .ihs-t h2{font-size:clamp(44px,4vw,60px);line-height:1.16}
 body.present .pic.pw .ihs{grid-template-columns:minmax(0,6fr) minmax(0,7fr)}
+/* 판 X956 · 달러 · 투자 · 교육 · 쿠폰 덱 「왜」 장 — 시그널 보라 한 벌 (빨강은 비는 곳 · 위험에만) */
+.pic.pv{--ih:#5025FF;--ih-l:#F2EEFF;--ih-d:#3D12E6}
+.ch.pv{color:var(--ih-d);background:var(--ih-l)} h2 em.pv{color:#5025FF}
+.pic.pv .ft-wn{fill:#b3262f} .pic.pv .wn{background:#fdeeee;color:#b3262f}
+body.present .pic.pv .ihs-t h2{font-size:clamp(44px,4vw,60px);line-height:1.16}
+body.present .pic.pv .ihs{grid-template-columns:minmax(0,6fr) minmax(0,7fr)}
 .pic .cpnews{box-shadow:0 24px 60px -34px rgba(31,47,77,.38);border-radius:24px}
 /* ═══ 일시납·쿠폰 트랙 전용 ═══ */
 :root{--cp:#c07615;--cp-l:#fdf3e3;--cp-d:#8a5310}
@@ -2208,160 +2214,113 @@ body{letter-spacing:-.02em}
     <div><b>57.8%</b><span>세계가 쌓아 둔 돈 중 달러입니다 · IMF COFER 2024</span></div>
   </div>
 </div></section>
-<section id="c1">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="ch"><b>1장</b> 통화 집중</span>
-      <h2>자산을 나누라고 배웠지만,<br><em>통화는 나눈 적</em>이 없습니다.</h2>
-      <p class="lead">주식은 종목을 나누고, 부동산은 지역을 나누고, 펀드는 섹터를 나눕니다.
-        그런데 그 모든 자산이 <b>단 하나의 통화</b>로 표시되어 있습니다.
-        원화가 흔들리면, 내가 아무리 잘 나눠놓은 자산도 <b>동시에</b> 흔들립니다.
-        이건 분산이 아니라 <b>같은 배에 전부 실은 것</b>입니다.</p>
+<section id="c1" class="pic pv">
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch pv"><b>1</b> 한 바구니</span>
+      <h2>자산은 나눴는데<br><em class="pv">돈의 종류는 하나</em>예요</h2>
+      <p class="one">주식, 집, 연금을 잘 나눠 놓아도 <b>전부 원화</b>예요. 원화 값이 떨어지면 한꺼번에 흔들려요. 바구니는 여러 개인데 <b>모두 한 배에 실은</b> 셈이에요.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico nv"><svg><use href="#ihi-house"/></svg></span>예금 · 집 · 연금 — 100% 원화</li>
+        <li><span class="ico wn"><svg><use href="#ihi-tag"/></svg></span>기름값 · 식료품 · 유학비 — 값은 달러로 정해져요</li>
+      </ul>
+      <p class="ih-fine">원화가 약해지면 수입 물가가 올라요. 기름, 밀, 커피, 약값을 전부 달러로 사 오니까요. 그때 <b>달러 자산이 있으면 같이 올라 메워 주고</b>, 원화만 있으면 생활비만 올라요.</p>
     </div>
-    <div class="grid g3 rv">
-      <div class="stat"><div class="k">내 예금</div><div class="v">100<small>% 원화</small></div>
-        <div class="d">원화 가치가 떨어지면 그대로 구매력이 줄어듭니다.</div></div>
-      <div class="stat"><div class="k">내 집 · 내 연금</div><div class="v">100<small>% 원화</small></div>
-        <div class="d">국내 부동산도, 국민연금도 전부 원화로 받습니다.</div></div>
-      <div class="stat acc"><div class="k">그런데 내 지출은?</div><div class="v">달러 <small>연동</small></div>
-        <div class="d">기름값·식료품·해외여행·유학비·수입 의료기기 &mdash; <b>가격은 달러로 정해집니다.</b></div></div>
-    </div>
-    <div class="card rv" style="margin-top:20px">
-      <p style="font-size:16px;line-height:1.8;color:var(--ink2)">
-        원화가 약해지면 <b style="color:var(--ink)">수입 물가가 오릅니다.</b> 기름, 밀, 커피, 반도체 장비, 약값 &mdash;
-        전부 달러로 사옵니다. 즉 <b style="color:var(--ink)">환율 상승은 곧 내 생활비 상승</b>입니다.<br><br>
-        <b style="color:var(--usd-d);font-size:17px">달러 자산을 가진 사람은 그때 자산이 같이 올라 상쇄되고,
-        원화만 가진 사람은 생활비만 오릅니다.</b> 이게 통화 분산의 전부입니다.</p>
-    </div>
+    <figure class="ihs-fig rv"><svg class="ihfig" viewBox="0 0 640 400" role="img" aria-label="예금 집 연금이 모두 원화라는 한 배에 실려 있고, 기름 식료품 유학비 약값은 달러로 값이 정해진다는 그림">
+      <text x="160" y="34" text-anchor="middle" class="ft-m">내가 가진 것</text>
+      <g transform="translate(40 52)">
+        <rect width="240" height="56" rx="14" fill="#eef1f6"/><use href="#ihi-bank" x="16" y="14" width="28" height="28" class="f-ic-nv"/><text x="56" y="35" class="ft-k">예금</text><text x="224" y="35" text-anchor="end" class="ft-m">원화 100%</text>
+        <rect y="68" width="240" height="56" rx="14" fill="#eef1f6"/><use href="#ihi-house" x="16" y="82" width="28" height="28" class="f-ic-nv"/><text x="56" y="103" class="ft-k">집</text><text x="224" y="103" text-anchor="end" class="ft-m">원화 100%</text>
+        <rect y="136" width="240" height="56" rx="14" fill="#eef1f6"/><use href="#ihi-cal" x="16" y="150" width="28" height="28" class="f-ic-nv"/><text x="56" y="171" class="ft-k">연금</text><text x="224" y="171" text-anchor="end" class="ft-m">원화 100%</text>
+      </g>
+      <path d="M26 262 H294 L268 318 H52 Z" fill="#5025FF"/>
+      <text x="160" y="296" text-anchor="middle" class="ft-w">한 배 — 원화</text>
+      <path d="M14 334 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="#c9cfe0" stroke-width="3"/>
+      <text x="480" y="34" text-anchor="middle" class="ft-m">내가 쓰는 것</text>
+      <g transform="translate(360 52)">
+        <rect width="240" height="44" rx="22" fill="#fdeeee"/><text x="20" y="28" class="ft-k">기름값</text><text x="222" y="28" text-anchor="end" class="ft-wn">$ 값</text>
+        <rect y="56" width="240" height="44" rx="22" fill="#fdeeee"/><text x="20" y="84" class="ft-k">밀 · 커피 · 식료품</text><text x="222" y="84" text-anchor="end" class="ft-wn">$ 값</text>
+        <rect y="112" width="240" height="44" rx="22" fill="#fdeeee"/><text x="20" y="140" class="ft-k">유학비 · 해외여행</text><text x="222" y="140" text-anchor="end" class="ft-wn">$ 값</text>
+        <rect y="168" width="240" height="44" rx="22" fill="#fdeeee"/><text x="20" y="196" class="ft-k">수입 약 · 의료기기</text><text x="222" y="196" text-anchor="end" class="ft-wn">$ 값</text>
+      </g>
+      <rect x="360" y="290" width="240" height="72" rx="16" fill="#F2EEFF"/>
+      <text x="480" y="320" text-anchor="middle" class="ft-k">환율이 오르면</text>
+      <text x="480" y="345" text-anchor="middle" class="ft-wn">생활비도 같이 올라요</text>
+    </svg></figure>
   </div>
 </section>
-<section id="c2" style="background:#fff">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="ch"><b>2장</b> 위기의 반복</span>
-      <h2>위기는 <em>주기적으로</em> 옵니다.<br>그때마다 원화는 약해졌습니다.</h2>
-      <p class="lead">한국 경제가 나빠서가 아닙니다. 위기가 오면 전 세계 돈이
-        <b>안전자산인 달러로 몰립니다.</b> 신흥국 통화는 그때 팔립니다. 원화도 그중 하나입니다.
-        구조가 그렇기 때문에, 다음 위기에도 같은 일이 반복됩니다.</p>
+<section id="c2" class="pic pv">
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch pv"><b>2</b> 위기 때마다</span>
+      <h2>위기가 오면<br><em class="pv">달러 값이 뛰어요</em></h2>
+      <p class="one">한국 경제가 나빠서가 아니에요. 위기가 오면 세계의 돈이 <b>가장 안전한 달러로 몰리고</b>, 원화 같은 돈은 팔려요. 그래서 다음 위기에도 같은 일이 생겨요.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico wn"><svg><use href="#ihi-alert"/></svg></span>원화만 있으면 — 주가 · 집값 · 물가가 한꺼번에 불리</li>
+        <li><span class="ico gn"><svg><use href="#ihi-shield"/></svg></span>달러가 있으면 — 원화로 바꾼 값이 올라 방어막이 돼요</li>
+      </ul>
     </div>
-    <div class="card rv">
-      <div style="font-size:13px;font-weight:800;color:var(--ink3);margin-bottom:20px">
-        위기 국면의 원/달러 환율 고점 (종가 기준)</div>
+    <figure class="ihs-fig rv"><div class="pw-fig-k">위기 때 원/달러 환율 고점 (종가 기준)</div>
       <div class="crisis" id="crisisBars"></div>
-      <p class="hint" style="margin-top:20px">
-        평상시 환율이 어떻든, <b>위기가 오면 달러는 비싸집니다.</b>
-        달러 자산은 그 순간 원화로 환산한 가치가 올라갑니다 &mdash; 내 자산이 가장 필요한 바로 그때.</p>
-    </div>
-    <div class="grid g2 rv" style="margin-top:16px">
-      <div class="card">
-        <div style="font-size:13px;font-weight:800;color:var(--red);margin-bottom:8px">원화 자산만 있는 경우</div>
-        <div style="font-size:18px;font-weight:800;letter-spacing:-.04em">위기 = 자산도 ↓, 환율도 불리</div>
-        <p style="margin-top:10px;font-size:14.5px;color:var(--ink2);line-height:1.7">
-          주가 하락, 부동산 침체, 물가 상승이 <b>동시에</b> 옵니다.
-          방어할 수단이 하나도 없습니다.</p>
-      </div>
-      <div class="card" style="background:linear-gradient(150deg,#effaf5,#dcf2e8);border:1.5px solid #bce3d2">
-        <div style="font-size:13px;font-weight:800;color:var(--usd-d);margin-bottom:8px">달러 자산을 함께 가진 경우</div>
-        <div style="font-size:18px;font-weight:800;letter-spacing:-.04em;color:var(--usd-d)">위기 = 달러 자산이 방어막</div>
-        <p style="margin-top:10px;font-size:14.5px;color:var(--ink2);line-height:1.7">
-          원화 자산이 흔들릴 때 <b>달러 자산의 원화 환산액은 올라갑니다.</b>
-          이게 보험이고, 이게 분산입니다.</p>
-      </div>
-    </div>
+      <p class="ih-fine">평소 환율이 얼마든, 위기가 오면 달러는 비싸져요. <b>돈이 가장 필요한 그때</b> 달러 자산의 원화 값이 올라가요.</p>
+    </figure>
   </div>
 </section>
-<section id="ckey">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="ch"><b>2-B장</b> 기축통화</span>
-      <h2>왜 하필 <em class="u">달러</em>입니까?<br>숫자를 보면 답이 나옵니다.</h2>
-      <p class="lead">「달러가 좋다」는 건 느낌이 아닙니다.
-        <b>세계가 실제로 그 돈으로 거래하고, 그 돈으로 저축</b>하고 있습니다.
-        그리고 <b>원화는 그 목록에 사실상 없습니다.</b></p>
+<section id="ckey" class="pic pv">
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch pv"><b>2-B</b> 왜 달러인가</span>
+      <h2>왜 하필<br><em class="pv">달러</em>일까요</h2>
+      <p class="one">느낌이 아니라 숫자예요. 세계가 <b>실제로 달러로 거래하고, 달러로 비상금을 모아 둬요</b>. 원화는 국제 시장에서 거의 쓰이지 않아요.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico wn"><svg><use href="#ihi-alert"/></svg></span>위기 땐 세계가 달러를 사려고 줄을 서요</li>
+        <li><span class="ico gn"><svg><use href="#ihi-key"/></svg></span>달러를 갖는다는 건 그 줄의 반대편에 서는 거예요</li>
+      </ul>
+      <p class="ih-fine">출처: IMF COFER 기준 세계 외환보유액 통화 비중(2024년 57.8%) · SWIFT 국제결제 통화 비중 · 원화 국제결제 비중은 언론 보도 인용. <b>수치는 시점에 따라 바뀌어요.</b> 위안화 비중이 커지는 흐름도 함께 봐야 해요(무역금융 내 위안화 비중 2024년 초 2% → 2026년 초 8%).</p>
     </div>
-
-    <div class="grid g3 rv">
-      <div class="stat acc">
-        <div class="k">세계 외환보유액 중 달러</div>
-        <div class="v">57.8<small>%</small></div>
-        <div class="d">각국 중앙은행이 <b>비상금으로 쟁여두는 돈</b>의 절반 이상이 달러입니다.
-          2000년 71%에서 내려왔지만 <b>여전히 압도적 1위</b>입니다.</div>
+    <figure class="ihs-fig rv"><div class="pw-fig-k">세계가 쓰는 돈 — 비중</div>
+      <div class="pw-rows" role="img" aria-label="세계 외환보유액 중 달러 57.8퍼센트, 국제결제 중 달러 약 40퍼센트, 국제결제 중 원화 0.1퍼센트를 나란히 놓은 막대">
+        <div class="pw-row need"><div class="k">외환보유액 중 달러<small>나라들의 비상금</small></div><div class="b"><i style="width:57.8%"></i></div><div class="v">57.8%</div></div>
+        <div class="pw-row"><div class="k">국제결제 중 달러<small>10건 중 4건</small></div><div class="b"><i style="width:40%"></i></div><div class="v">약 40%</div></div>
+        <div class="pw-row top"><div class="k">국제결제 중 원화<small>거의 안 쓰여요</small></div><div class="b"><i style="width:0.6%"></i></div><div class="v">0.1%</div></div>
       </div>
-      <div class="stat">
-        <div class="k">국제결제(SWIFT) 중 달러</div>
-        <div class="v">약 40<small>%</small></div>
-        <div class="d">나라와 나라가 돈을 주고받을 때 <b>10건 중 4건</b>이 달러입니다.
-          원유·곡물·장비 가격표가 달러로 붙는 이유입니다.</div>
-      </div>
-      <div class="stat" style="background:var(--red-l);border-color:#ffd0d4">
-        <div class="k">국제결제 중 <b>원화</b></div>
-        <div class="v" style="color:var(--red)">0.1<small>%</small></div>
-        <div class="d">우리 돈은 <b>국제 시장에서 거의 안 쓰입니다.</b>
-          한국은 기축통화국이 아니고, <b>달러를 못 구하면 금융위기로 직결</b>됩니다.</div>
-      </div>
-    </div>
-
-    <div class="card rv" style="margin-top:20px;background:var(--navy);color:#fff;border-color:transparent">
-      <div style="font-size:13px;font-weight:800;color:#7ee0b4;margin-bottom:12px">그래서 이런 일이 생깁니다</div>
-      <p style="font-size:16.5px;line-height:1.85;color:#b9c6d8">
-        위기가 오면 전 세계가 <b style="color:#fff">달러를 사려고 줄을 섭니다.</b>
-        기축통화가 아닌 나라의 돈은 그때 <b style="color:#ff9aa4">팔립니다.</b><br><br>
-        1997년에도, 2008년에도, 2026년에도 같은 일이 반복됐습니다.<br>
-        <b style="color:#fff">한국 경제가 나빠서가 아니라, 원화가 기축통화가 아니어서</b>입니다.<br><br>
-        <b style="color:#7ee0b4">구조가 바뀌지 않는 한, 다음에도 같은 일이 일어납니다.</b>
-        달러를 갖는다는 건 그 구조의 <b style="color:#fff">반대편에 서는 것</b>입니다.</p>
-    </div>
-
-    <p class="hint rv" style="margin-top:14px">
-      출처: IMF COFER 기준 세계 외환보유액 통화 비중(2024년 57.8%) · SWIFT 국제결제 통화 비중 ·
-      원화 국제결제 비중은 언론 보도 인용. <b>수치는 시점에 따라 변동합니다.</b>
-      위안화 등 다른 통화의 비중이 커지는 추세도 함께 보아야 합니다
-      (무역금융 내 위안화 비중 2024년 초 2% → 2026년 초 8%).</p>
+      <p class="ih-fine">원유 · 곡물 · 장비 가격표가 달러로 붙는 이유예요. 한국은 기축통화국이 아니라, 달러를 못 구하면 바로 금융위기로 이어져요.</p>
+    </figure>
   </div>
 </section>
-<section id="c3">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="ch"><b>3장</b> 관점의 전환</span>
-      <h2>달러는 <em>투자가 아니라 보험</em>입니다.</h2>
-      <p class="lead">「환율 오를 것 같아요?」라는 질문부터 틀렸습니다.
-        환율을 <b>맞히려고</b> 달러를 사는 게 아닙니다.
-        <b>맞힐 수 없기 때문에</b> 나눠 갖는 겁니다.
-        화재보험 들면서 「불날 것 같아요?」라고 묻지는 않으십니다.</p>
+<section id="c3" class="pic pv">
+  <div class="wrap ihs">
+    <div class="ihs-t rv">
+      <span class="ch pv"><b>3</b> 생각 바꾸기</span>
+      <h2>달러는 투자보다<br><em class="pv">보험에 가까워요</em></h2>
+      <p class="one">불이 날 것 같아서 화재보험 드는 분은 없죠. 환율도 아무도 못 맞혀요. 그래서 <b>맞히려 하지 않고, 매달 조금씩 나눠서</b> 사 두는 거예요.</p>
+      <ul class="ihs-pts">
+        <li><span class="ico gn"><svg><use href="#ihi-cal"/></svg></span>5년 월납이면 60번에 나눠 바꿔요 — 평균 환율로 사게 돼요</li>
+        <li><span class="ico gn"><svg><use href="#ihi-clock"/></svg></span>받을 때도 나눠서 받으면 환율이 또 한 번 나뉘어요</li>
+        <li><span class="ico nv"><svg><use href="#ihi-cash"/></svg></span>기다리는 동안에도 이율이 붙어요 — 달러 예금과 달라요</li>
+      </ul>
     </div>
-    <div class="grid g2 rv">
-      <div class="card">
-        <div style="font-size:12.5px;font-weight:800;color:var(--ink3);margin-bottom:10px">이렇게 생각하면 실패합니다</div>
-        <div style="font-size:19px;font-weight:800;letter-spacing:-.04em;color:var(--red)">"환율 쌀 때 사서 비쌀 때 팔자"</div>
-        <p style="margin-top:12px;font-size:14.5px;color:var(--ink2);line-height:1.75">
-          타이밍을 맞혀야 성공하는 방식입니다. 그런데 환율은 전문가도 못 맞힙니다.
-          결국 <b>비쌀 때 사고 쌀 때 파는</b> 결과가 됩니다.</p>
-      </div>
-      <div class="card" style="background:var(--navy);color:#fff;border-color:transparent">
-        <div style="font-size:12.5px;font-weight:800;color:#8fa3bd;margin-bottom:10px">이렇게 생각하면 성공합니다</div>
-        <div style="font-size:19px;font-weight:800;letter-spacing:-.04em;color:#7ee0b4">"매달 조금씩, 오래 나눠서 산다"</div>
-        <p style="margin-top:12px;font-size:14.5px;color:#b3c2d4;line-height:1.75">
-          월납 달러보험은 <b style="color:#fff">5년간 60번에 나눠</b> 삽니다.
-          자동으로 평균 환율에 사게 됩니다 &mdash; 타이밍을 맞힐 필요가 없어집니다.</p>
-      </div>
-    </div>
-    <div class="grid g3 rv" style="margin-top:16px">
-      <div class="stat"><div class="k">분할 매수 효과</div><div class="v">60<small>회 분할</small></div>
-        <div class="d">5년납 월납이면 60번에 나눠 환전합니다. 고점 매수 위험이 자연히 줄어듭니다.</div></div>
-      <div class="stat"><div class="k">환전 시점 선택권</div><div class="v">평생</div>
-        <div class="d">받을 때도 한 번에 안 바꿔도 됩니다. 연금·인출로 <b>나눠서 받으면</b> 수령 환율도 분산됩니다.</div></div>
-      <div class="stat usd"><div class="k">보유 비용</div><div class="v">0<small>원</small></div>
-        <div class="d">달러 예금과 달리 <b>이율이 붙으면서</b> 기다립니다. 환율을 기다리는 비용이 마이너스가 아닙니다.</div></div>
-    </div>
+    <figure class="ihs-fig rv"><svg class="ihfig" viewBox="0 0 640 400" role="img" aria-label="오르내리는 환율 선 위에 매달 한 번씩 60개의 점을 찍어, 한 번에 사면 꼭대기에서 살 수 있지만 나눠 사면 평균 언저리에서 사게 된다는 예시 그림">
+      <text x="40" y="34" class="ft-m">환율 (예시 그림 · 실제 환율 아님)</text>
+      <polyline points="40.0,200.0 49.2,180.9 58.4,164.0 67.6,150.9 76.8,142.9 86.0,140.1 95.2,141.9 104.4,147.1 113.6,153.7 122.8,159.9 132.0,164.0 141.2,164.9 150.4,162.5 159.6,157.2 168.8,150.3 178.0,143.6 187.2,139.1 196.4,138.4 205.6,142.6 214.8,152.2 224.0,166.5 233.2,184.3 242.4,203.6 251.6,222.2 260.8,238.2 270.0,249.8 279.2,256.3 288.4,257.8 297.6,255.0 306.8,249.5 316.0,243.1 325.2,237.8 334.4,235.0 343.6,235.6 352.8,239.4 362.0,245.8 371.2,253.1 380.4,259.7 389.6,263.4 398.8,262.9 408.0,257.2 417.2,246.1 426.4,230.6 435.6,212.2 444.8,192.9 454.0,174.9 463.2,160.1 472.4,149.9 481.6,144.9 490.8,144.7 500.0,148.3 509.2,154.0 518.4,159.8 527.6,164.1 536.8,165.5 546.0,163.5 555.2,158.3 564.4,151.1 573.6,143.4 582.8,137.2 592.0,134.4" fill="none" stroke="#c9cfe0" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="40.0" cy="200.0" r="3.2" fill="#5025FF"/><circle cx="49.2" cy="180.9" r="3.2" fill="#5025FF"/><circle cx="58.4" cy="164.0" r="3.2" fill="#5025FF"/><circle cx="67.6" cy="150.9" r="3.2" fill="#5025FF"/><circle cx="76.8" cy="142.9" r="3.2" fill="#5025FF"/><circle cx="86.0" cy="140.1" r="3.2" fill="#5025FF"/><circle cx="95.2" cy="141.9" r="3.2" fill="#5025FF"/><circle cx="104.4" cy="147.1" r="3.2" fill="#5025FF"/><circle cx="113.6" cy="153.7" r="3.2" fill="#5025FF"/><circle cx="122.8" cy="159.9" r="3.2" fill="#5025FF"/><circle cx="132.0" cy="164.0" r="3.2" fill="#5025FF"/><circle cx="141.2" cy="164.9" r="3.2" fill="#5025FF"/><circle cx="150.4" cy="162.5" r="3.2" fill="#5025FF"/><circle cx="159.6" cy="157.2" r="3.2" fill="#5025FF"/><circle cx="168.8" cy="150.3" r="3.2" fill="#5025FF"/><circle cx="178.0" cy="143.6" r="3.2" fill="#5025FF"/><circle cx="187.2" cy="139.1" r="3.2" fill="#5025FF"/><circle cx="196.4" cy="138.4" r="3.2" fill="#5025FF"/><circle cx="205.6" cy="142.6" r="3.2" fill="#5025FF"/><circle cx="214.8" cy="152.2" r="3.2" fill="#5025FF"/><circle cx="224.0" cy="166.5" r="3.2" fill="#5025FF"/><circle cx="233.2" cy="184.3" r="3.2" fill="#5025FF"/><circle cx="242.4" cy="203.6" r="3.2" fill="#5025FF"/><circle cx="251.6" cy="222.2" r="3.2" fill="#5025FF"/><circle cx="260.8" cy="238.2" r="3.2" fill="#5025FF"/><circle cx="270.0" cy="249.8" r="3.2" fill="#5025FF"/><circle cx="279.2" cy="256.3" r="3.2" fill="#5025FF"/><circle cx="288.4" cy="257.8" r="3.2" fill="#5025FF"/><circle cx="297.6" cy="255.0" r="3.2" fill="#5025FF"/><circle cx="306.8" cy="249.5" r="3.2" fill="#5025FF"/><circle cx="316.0" cy="243.1" r="3.2" fill="#5025FF"/><circle cx="325.2" cy="237.8" r="3.2" fill="#5025FF"/><circle cx="334.4" cy="235.0" r="3.2" fill="#5025FF"/><circle cx="343.6" cy="235.6" r="3.2" fill="#5025FF"/><circle cx="352.8" cy="239.4" r="3.2" fill="#5025FF"/><circle cx="362.0" cy="245.8" r="3.2" fill="#5025FF"/><circle cx="371.2" cy="253.1" r="3.2" fill="#5025FF"/><circle cx="380.4" cy="259.7" r="3.2" fill="#5025FF"/><circle cx="389.6" cy="263.4" r="3.2" fill="#5025FF"/><circle cx="398.8" cy="262.9" r="3.2" fill="#5025FF"/><circle cx="408.0" cy="257.2" r="3.2" fill="#5025FF"/><circle cx="417.2" cy="246.1" r="3.2" fill="#5025FF"/><circle cx="426.4" cy="230.6" r="3.2" fill="#5025FF"/><circle cx="435.6" cy="212.2" r="3.2" fill="#5025FF"/><circle cx="444.8" cy="192.9" r="3.2" fill="#5025FF"/><circle cx="454.0" cy="174.9" r="3.2" fill="#5025FF"/><circle cx="463.2" cy="160.1" r="3.2" fill="#5025FF"/><circle cx="472.4" cy="149.9" r="3.2" fill="#5025FF"/><circle cx="481.6" cy="144.9" r="3.2" fill="#5025FF"/><circle cx="490.8" cy="144.7" r="3.2" fill="#5025FF"/><circle cx="500.0" cy="148.3" r="3.2" fill="#5025FF"/><circle cx="509.2" cy="154.0" r="3.2" fill="#5025FF"/><circle cx="518.4" cy="159.8" r="3.2" fill="#5025FF"/><circle cx="527.6" cy="164.1" r="3.2" fill="#5025FF"/><circle cx="536.8" cy="165.5" r="3.2" fill="#5025FF"/><circle cx="546.0" cy="163.5" r="3.2" fill="#5025FF"/><circle cx="555.2" cy="158.3" r="3.2" fill="#5025FF"/><circle cx="564.4" cy="151.1" r="3.2" fill="#5025FF"/><circle cx="573.6" cy="143.4" r="3.2" fill="#5025FF"/><circle cx="582.8" cy="137.2" r="3.2" fill="#5025FF"/>
+      <line x1="40" y1="188.6" x2="600" y2="188.6" stroke="#5025FF" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <rect x="430" y="198.6" width="170" height="34" rx="17" fill="#F2EEFF"/><text x="515" y="220.6" text-anchor="middle" class="ft-k" style="fill:#3D12E6">나눠 사면 — 평균</text>
+      <circle cx="196.4" cy="138.4" r="11" fill="none" stroke="#e0464f" stroke-width="3"/>
+      <rect x="116.4" y="86.4" width="160" height="34" rx="17" fill="#fdeeee"/><text x="196.4" y="108.4" text-anchor="middle" class="ft-wn">한 번에 사면 — 꼭대기?</text>
+      <line x1="40" y1="330" x2="600" y2="330" class="f-axis"/>
+      <text x="40" y="356" class="ft-s">1회차</text><text x="600" y="356" text-anchor="end" class="ft-s">60회차 (5년)</text>
+      <text x="320" y="388" text-anchor="middle" class="ft-m">점 하나 = 한 달에 한 번 바꾸는 날</text>
+    </svg></figure>
   </div>
 </section>
 <section id="c4" style="background:#fff">
   <div class="wrap">
     <div class="sec-head rv">
       <span class="ch"><b>4장</b> 수단의 선택</span>
-      <h2>그런데 <em>달러 예금</em>은<br>답이 아닙니다.</h2>
-      <p class="lead">달러가 필요하다는 데 동의하셨다면, 다음은 「어디에 담을 것인가」입니다.
-        달러 예금·달러 ETF·달러 보험은 전부 다른 물건입니다.</p>
+      <h2>달러를 <em>어디에 담느냐</em>가<br>다음 문제예요</h2>
+      <p class="lead">달러 예금, 달러 ETF, 달러 보험은 이름은 비슷해도 <b>전혀 다른 물건</b>이에요.
+        잠깐 둘 돈인지, 10년 넘게 둘 돈인지에 따라 맞는 그릇이 달라요.</p>
     </div>
     <div class="tw rv">
       <table class="t own">
