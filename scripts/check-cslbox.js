@@ -10,6 +10,7 @@
      [2] 다섯 단추가 저마다 <b>다른 트랙</b>(연금 w · 달러 d · 투자 t · 교육 e · 쿠폰 c)의 덱을 발표 모드로 연다
          — 트랙 이름은 APEX_TRACK.name 한 곳에서 읽어 단추 글과 견줍니다(5번). 여기 또 적지 않습니다.
      [3] 메뉴에 「연금 시뮬레이션」 칸이 <b>없다</b> — 그리고 연금으로 가던 옛길(switchTab('pension'))은 연금 덱을 연다
+     [4] 판 X965 — 그 밑 메뉴가 세 단계로 서고, 칸마다 고객 말 한 줄(물음)이 보이고, 칸 이름이 안 잘린다
    ★ 되돌려 보았습니다 (8번) — 컨설팅 칸을 지우면 [1] · [2] 가, 연금 칸을 되살리면 [3] 이 웁니다.
    ⚠ 바깥을 한 번도 안 부릅니다. ⚠ 덱 속은 안 봅니다(check-calcfirst · check-trackc 의 몫). */
 
@@ -105,6 +106,23 @@ const WANT = ['w', 'd', 't', 'e', 'c'];
     const old = await p.evaluate(() => { let u = ''; const om = window.apexOpenModal; window.apexOpenModal = x => { u = x; };
       try { switchTab('pension'); } catch (e) {} window.apexOpenModal = om; return u; });
     is(/[?&]track=w\b/.test(old), "옛길 switchTab('pension') 은 연금 덱을 연다 — " + (old ? 'track=w' : '안 열림'));
+    /* [4] 판 X965 — 컨설팅 밑 메뉴가 세 단계로 서고, 칸마다 고객 말 한 줄이 보이고, 이름이 안 잘린다
+       (사장님 말씀 2026-12-16 「컨설팅 밑에 작은 메뉴들 이걸 효율적으로 활용 & 고객이 이해를 하고 싶어」 → 카드 「시안 그대로」).
+       폰은 메뉴가 「📂 …」 단추 안에 접혀 있어 펴고 잽니다. */
+    await p.evaluate(() => { try { if (typeof tbmSet === 'function') tbmSet(false); } catch (e) {} });
+    await p.waitForTimeout(300);
+    const mm = await p.evaluate(() => {
+      const vis = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
+      const grid = document.querySelector('.top-tab-grid');
+      const heads = grid ? [...grid.querySelectorAll('[role="group"]')].filter(vis).map(g => (g.getAttribute('aria-label') || '')) : [];
+      const tabs = grid ? [...grid.querySelectorAll('.report-tab')].filter(vis) : [];
+      const sub = tabs.filter(t => { const x = t.querySelector('.rt-sub'); return x && vis(x) && (x.textContent || '').trim().length >= 6; }).length;
+      const cut = tabs.filter(t => { const x = t.querySelector('.rt-title'); return x && (x.scrollWidth > x.clientWidth + 1 || /…|\.\.\./.test(x.innerText)); }).map(t => (t.querySelector('.rt-title') || {}).innerText || '');
+      return { heads, n: tabs.length, sub, cut };
+    });
+    is(mm.heads.length === 3 && /1단계/.test(mm.heads[0]) && /3단계/.test(mm.heads[2]), '메뉴가 세 단계로 선다 — ' + mm.heads.join(' · '));
+    is(mm.n >= 9 && mm.sub === mm.n, '칸마다 고객이 묻는 말 한 줄이 보인다 — ' + mm.sub + ' / ' + mm.n);
+    is(mm.cut.length === 0, '칸 이름이 잘리지 않는다 — ' + (mm.cut.length ? mm.cut.join(', ') : '0'));
     is(errs.length === 0, '페이지 에러 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }

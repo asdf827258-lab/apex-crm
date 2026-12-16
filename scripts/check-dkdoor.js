@@ -4,7 +4,7 @@
    들어갈수 있도록 하자」</b>.
 
    이 자가 지키는 것 (눈에 보이는 결과로 잽니다 — 8번)
-     [1] 덱이 있는 화면(투자 컨설팅 · 투자 포트폴리오 · 부동산·대출 · 교육자금 · 상속·증여 — 판 X890)에서
+     [1] 덱이 있는 화면(투자 · 부동산·대출 · 교육자금 · 상속·증여 — 판 X890)에서
          화면 맨 위에 그 화면의 덱 문이 <b>보이고</b>, 그 트랙 이름이 적힌다
      [2] 그 문을 누르면 <b>그 트랙</b> 덱이 발표 모드로 열린다 (track=… · present=1)
      [3] 덱이 없는 화면(대시보드 · 보험 · 현금흐름 …)에는 문이 <b>안 선다</b> — 없는 덱을
@@ -34,10 +34,11 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
 
 /* 누르는 메뉴 칸 — onclick 글로 찾습니다. 걸개는 여기 한 곳 (8번) */
 /* 판 X962 (2026-12-16 사장님 「연금시뮬레이션은 빼도 될거 같아」) — 연금 탭은 메뉴에서 빠지고 위 「컨설팅」 칸이 연금 덱을 엽니다 */
-const WITH = [['투자 컨설팅', 'goConsult('], ['투자 포트폴리오', "switchTab('invest'"],
+/* 판 X965 — 세 단계 메뉴(카드 「시안 그대로」): 투자 두 칸이 한 칸 「투자」 로, 상담 가이드는 머리줄로 갔습니다 */
+const WITH = [['투자', "switchTab('invest'"],
               ['부동산·대출', "switchTab('realestate'"], ['교육자금', "switchTab('edufund'"], ['상속·증여', "switchTab('inherit'"]];
 const WITHOUT = [['종합 대시보드', "switchTab('dashboard'"], ['보험', "switchTab('insurance'"],
-                 ['현금흐름', "switchTab('cashflow'"], ['상담 가이드', "switchTab('guide'"]];
+                 ['현금흐름', "switchTab('cashflow'"], ['팩트체크', "switchTab('factcheck'"]];
 
 (async () => {
   await new Promise(r => srv.listen(0, r));

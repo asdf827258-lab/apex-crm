@@ -67,49 +67,35 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   await p.waitForTimeout(4000);
 
   /* ── [1] 메뉴에 문이 선다 ──────────────────────────────────────── */
-  console.log('\n[1] ▶️ <b>종합보고서 메뉴에 덱으로 가는 칸</b>이 선다');
+  /* 판 X965 — 사장님 카드 「시안 그대로」(2026-12-16): 메뉴 칸 「▶️ 발표 덱」 은 뺐습니다. 그 문을 메뉴 바로 위
+     「컨 설 팅」 칸(판 X962 · 사장님 말씀 「발표덱을 각자 5개를 나누어서 맨 위에 띄어줘」)이 맡습니다.
+     지키는 것은 그대로 — <b>종합보고서 메뉴 자리에서 덱으로 바로 가는 문이 보인다</b> 입니다. */
+  console.log('\n[1] ▶️ <b>종합보고서 메뉴 자리에 덱으로 가는 문</b>이 선다');
   const m = await p.evaluate(() => {
     const 보이나 = (e) => {
       const r = e.getBoundingClientRect();
       return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden';
     };
-    const door = document.querySelector('.report-tab[onclick*="apexPickTrack"]');
+    const top = document.querySelector('.report-topbar');
+    const doors = top ? [...top.querySelectorAll('button')].filter(e => /apexPresent\(|apexPickTrack\(/.test(e.getAttribute('onclick') || '')).filter(보이나) : [];
     const 모든단추 = [...document.querySelectorAll('button,a')].filter(보이나);
     return {
-      문: !!door, 보임: door ? 보이나(door) : false,
-      글: door ? (door.innerText || '').replace(/\s+/g, ' ').trim() : '',
-      높이: door ? Math.round(door.getBoundingClientRect().height) : 0,
-      /* 옆 칸들의 높이 — 새로 단 칸이 <b>이방인</b>이 아닌지 봅니다 */
-      옆: [...document.querySelectorAll('.report-tab')]
-            .filter(e => !/apexPickTrack/.test(e.getAttribute('onclick') || ''))
-            .map(e => Math.round(e.getBoundingClientRect().height)),
-      칸수: document.querySelectorAll('.report-tab').length,
+      문: doors.length, 글: doors.map(e => (e.innerText || '').replace(/\s+/g, ' ').trim()).join(' / '),
+      높이: doors.length ? Math.min.apply(null, doors.map(e => Math.round(e.getBoundingClientRect().height))) : 0,
       /* 덱으로 가는 길이 <b>첫 화면에 몇 개</b>인가 — 0 이면 사라진 것입니다 */
       길: 모든단추.filter(e => /apexPickTrack|apexPresent/.test(e.getAttribute('onclick') || '')).length,
       표: (typeof APEX_TRACK_NAME !== 'undefined') ? APEX_TRACK_NAME : null
     };
   });
-  is(m.문 && m.보임, '  ★★ 메뉴에 <b>▶️ 발표 덱</b> 칸이 선다 — 「' + (m.글 || '(없음)') + '」');
+  is(m.문 >= 5, '  ★★ 메뉴 자리에 <b>발표 덱 문</b>이 선다 — ' + m.문 + '개 「' + (m.글 || '(없음)') + '」');
   is(m.길 >= 1, '  ★★ 첫 화면에서 덱으로 가는 길이 <b>' + m.길 + '개</b>다 '
      + '(판 X205 뒤에는 0개였습니다 — 그것이 「사라졌다」 입니다)');
-  /* ⚠ <b>44px 을 여기서 안 묻습니다</b> — 재어 보니 메뉴 칸 열셋이 <b>다
-     34px</b> 입니다(새로 단 것만 그런 것이 아닙니다). 제 칸 하나에만 44px 을
-     요구하면 「손가락이 닿나」 를 묻는 척하면서 <b>옆 열둘은 눈감는</b> 자가
-     됩니다 — 헛것입니다 (8번). 메뉴 전체를 44px 로 올릴지는 사장님 판단이고,
-     그때는 열셋을 함께 올려야 합니다(폰에서 메뉴가 그만큼 길어집니다 ·
-     판 X218 이 거기서 잘리던 것을 막 고친 자리입니다).
-     ★ 여기서 묻는 것은 <b>「새로 단 칸이 옆과 같은 결인가」</b> 입니다. */
-  const 옆 = m.옆 || [];
-  is(옆.length > 0 && 옆.every(h => h === m.높이),
-     '  ★ 새 칸이 <b>옆 칸과 같은 결</b>이다 — ' + m.높이 + 'px · 옆 '
-     + (옆.length ? Math.min.apply(null, 옆) + '~' + Math.max.apply(null, 옆) + 'px' : '(없음)'));
-  /* 판 X962 — 사장님 말씀 (2026-12-16) 「연금시뮬레이션은 빼도 될거 같아」 로 연금 칸이 사장님 뜻으로 빠져 열하나 + 발표 덱 = 열둘 */
-  is(m.칸수 >= 12, '  ★ 메뉴 칸이 <b>' + m.칸수 + '개</b> — 열하나(연금 칸은 사장님 말씀으로 뺌)가 그대로 있고 발표 덱 칸이 늘었다 (6번)');
+  is(m.높이 >= 44, '  ★ 문이 손가락에 닿는다 — 가장 작은 것 ' + m.높이 + 'px (44px 이상)');
 
   /* ── [2] 트랙 다섯이 다 선다 ───────────────────────────────────── */
   console.log('\n[2] 🎛 눌렀을 때 <b>트랙 다섯</b>이 다 선다');
-  const door = await p.$('.report-tab[onclick*="apexPickTrack"]');
-  if (door) { await door.click(); await p.waitForTimeout(900); }
+  /* 고르기 판(apexPickTrack)은 「함께 점검 상담」 끝 장 등 옛 길이 그대로 엽니다 — 상속(h)까지 여섯이 다 서는지 봅니다 */
+  await p.evaluate(() => { try { apexPickTrack(); } catch (e) {} }); await p.waitForTimeout(900);
   const pick = await p.evaluate(() => {
     const sh = document.getElementById('apexTrackSheet');
     return { 판: !!sh,
@@ -131,7 +117,7 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
   /* ── [3] 메뉴 칸이 트랙 이름을 또 적지 않는다 (5번) ───────────── */
   console.log('\n[3] 🧷 <b>트랙 이름을 두 곳에 두지 않는다</b> (5번)');
   const src = fs.readFileSync(path.join(ROOT, 'app/finance.html'), 'utf8');
-  const 문줄 = (src.match(/<button class="report-tab" onclick="apexPickTrack\(\)"[^>]*>.*?<\/button>/) || [''])[0];
+  const 문줄 = (src.match(/<section class="csl-box"[\s\S]*?<\/section>/) || [''])[0];   /* 판 X965 — 문은 「컨 설 팅」 칸 */
   const 베낌 = m.표 ? Object.keys(m.표).filter(k => 문줄.indexOf(m.표[k]) >= 0) : [];
   is(베낌.length === 0, '  ★ 메뉴 칸이 트랙 이름을 <b>안 베낀다</b> — 베낀 것 '
      + (베낌.length ? 베낌.map(k => m.표[k]).join(' · ') : '0개')
@@ -139,7 +125,8 @@ const is = (ok, msg) => { if (!ok) bad++; console.log('  ' + (ok ? '✓' : '✗'
 
   /* ── [4] 고르면 그 트랙이 발표 모드로 열린다 ───────────────────── */
   console.log('\n[4] ▶ 고르면 <b>그 트랙의 덱</b>이 발표 모드로 열린다');
-  const d = await p.$('#apexTrackSheet [data-tk="d"]');
+  await p.evaluate(() => { try { apexClosePick(); } catch (e) {} });
+  const d = await p.$('#cslBox [data-csl="d"]');   /* 판 X965 — 「컨 설 팅」 칸의 달러 단추 */
   is(!!d, '  <b>$ 달러</b> 칸을 누를 수 있다');
   if (d) { await d.click(); await p.waitForTimeout(1800); }
   const deck = await p.evaluate(() => {

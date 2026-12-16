@@ -21,14 +21,17 @@ const S = fs.readFileSync(F, 'utf8');
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 
-console.log('[1] 위 가로 메뉴 칸 — 11월의 열세 칸(▶️ 발표 덱 포함)');
-const g = S.indexOf('<div class="top-tab-grid">');
+console.log('[1] 위 가로 메뉴 칸 — 세 단계 아홉 칸 (판 X965)');
+const g = S.search(/<div class="top-tab-grid[ "]/);   /* 판 X965 — 세 단계 묶음은 class="top-tab-grid mm" */
 const grid = g >= 0 ? S.slice(g, S.indexOf('</div>\n  </div>', g)) : '';
 const tabs = (grid.match(/<button class="report-tab[^"]*" onclick="([^"]+)"/g) || [])
   .map(b => { const m = /switchTab\('(\w+)'/.exec(b); return m ? m[1] : (/goConsult/.test(b) ? 'consult' : /apexPickTrack/.test(b) ? 'deck' : '?'); });
 /* 판 X962 — 사장님 말씀 (2026-12-16) 「연금시뮬레이션은 빼도 될거 같아, 발표덱으로 하나로 만들거라서」 → 연금 칸만 빠지고
    열두 칸. 연금은 메뉴 위 「컨 설 팅」 칸의 연금 발표덱 단추가 엽니다(check-cslbox). */
-const WANT = ['dashboard', 'cashflow', 'consult', 'invest', 'insurance', 'factcheck', 'realestate', 'edufund', 'inherit', 'guide', 'total', 'deck'];
+/* 판 X965 — 사장님 말씀 (2026-12-16) 「컨설팅 밑에 작은 메뉴들 이걸 효율적으로 활용 & 고객이 이해를 하고 싶어」 → 카드 「시안 그대로」:
+   세 단계(지금 우리 집 → 목표별 준비 → 오늘 정리) 아홉 칸. 투자 두 칸은 한 칸(같은 화면), 상담 가이드는 머리줄 「상담가이드 보기」,
+   발표 덱 칸은 위 「컨 설 팅」 칸과 같아서 뺌. */
+const WANT = ['dashboard', 'cashflow', 'factcheck', 'insurance', 'invest', 'realestate', 'edufund', 'inherit', 'total'];
 is(g >= 0, '위 가로 메뉴 칸(top-tab-grid)이 있다');
 is(tabs.join(',') === WANT.join(','), '칸 차례 = 11월 판 — ' + tabs.join(','));
 is(/id="tab-insurance"/.test(S), '🛡️ 보험 대시보드 화면이 11월처럼 다시 선다');
@@ -39,8 +42,9 @@ for (const [re, nm] of [[/FIN_STEPS|finStepsBuild|fst-grp/, 'STEP 묶음 메뉴'
   is(!re.test(S), nm + ' 없음');
 
 console.log('[3] 발표 덱도 11월처럼 계산기 안에 있다');
-is(/id="dkmBtn"/.test(S), '머리줄 ▶️ 발표 덱 단추');
-is(/report-tab"[^>]*onclick="apexPickTrack\(\)/.test(S), '메뉴 칸 ▶️ 발표 덱');
+/* 판 X965 — 머리줄 단추 · 메뉴 칸 대신 「컨 설 팅」 칸(판 X962)이 덱 다섯으로 바로 갑니다 · 눈에 보이나는 check-cslbox 가 봅니다 */
+is(/id="cslBox"/.test(S) && (S.match(/class="csl-go"[^>]*onclick="apexPresent\('[wdtec]'\)"/g) || []).length === 5, '메뉴 위 「컨 설 팅」 칸 — 발표 덱 다섯 단추');
+is(!/id="dkmBtn"/.test(S) && !/report-tab"[^>]*onclick="apexPickTrack\(\)/.test(S), '같은 곳으로 가는 단추가 겹치지 않는다(머리줄 · 메뉴 칸 발표 덱 없음)');
 is(/wk-door-deck/.test(S), '함께 점검 끝 장 「발표 덱으로 이어 보기」');
 
 console.log('[4] 본체 오늘 화면이 부르는 길도 그대로');
