@@ -244,7 +244,7 @@ const SEED = () => {
   const VC = fs.readFileSync(path.join(ROOT, 'app', '보험아카데미', 'varcourse.js'), 'utf8');
   is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /var j=snJudge\(c\)/.test(SIN.slice(SIN.indexOf('function snSumWrite'))),
      '  교과서는 저장할 때마다 <b>판정(snJudge) 그대로</b> 요약을 남긴다');
-  is(/function vcSave\(v\)\{[^\n]*vcSumWrite\(v\);/.test(VC), '  변액 과정은 합격을 누를 때마다 요약을 남긴다');
+  is(/function vcSave\(v[^)]*\)\{[^\n]*vcSumWrite\(v\b/.test(VC), '  변액 과정은 합격을 누를 때마다 요약을 남긴다');
   is(!/SN_RULE|SN_TASKS|VC_STEPS|>= ?3\b/.test(GROW), '  apex-grow.js 는 과제 수 · 판정 기준 · 걸음 표를 <b>따로 들고 있지 않다</b>');
 
   sec('[9] <b>등급 문</b> — 못 여는 칸은 안 그린다 (1번)');
