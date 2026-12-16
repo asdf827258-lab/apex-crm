@@ -131,7 +131,10 @@ const 계산칸 = ['eRes', 'eMonBox', 'eWhenBox', 'eSplit', 'eFee'];
   const 왜 = await pg.evaluate(() => {
     const s = document.getElementById('ewhy');
     if (!s) return { 없음: true };
-    return { 칸: s.querySelectorAll('.card').length,
+    /* 판 X974 — 「왜」 장을 그림 두 칸(.ihs)으로 다시 짜면서 까닭 셋이 카드가 아니라 점 목록(.ihs-pts li)으로 섭니다.
+       지키는 것은 꼴이 아니라 「까닭이 세 가지로 선다」 라서 둘 중 많은 쪽을 셉니다 (8번 · 2026-12-03 교훈) */
+    const 점 = [...s.querySelectorAll('.ihs-pts li')].filter(x => (x.textContent || '').trim().length >= 8).length;
+    return { 칸: Math.max(s.querySelectorAll('.card').length, 점),
              글: (s.textContent || '').replace(/\s+/g, ' ').trim().length };
   });
   is(!왜.없음 && 왜.칸 >= 3, '  까닭이 <b>세 가지</b>로 선다 — 칸 ' + (왜.칸 || 0) + '개');

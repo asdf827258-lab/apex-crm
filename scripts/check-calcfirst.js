@@ -4,7 +4,7 @@
    뒤에 고객을 이해시킬수 있도록 강의자료 다시 다듬어줘」
 
    이 자가 지키는 것 (발표 차례 DECK 한 곳에서 읽습니다 — 5번)
-     [1] 다섯 갈래 모두 표지 바로 뒤가 그 갈래의 계산 장이다 (CALC 표가 가리키는 장 · 교육자금은 ecalc2)
+     [1] 여섯 갈래 모두 표지 바로 뒤가 그 갈래의 계산 장이다 (CALC 표가 가리키는 장 · 교육자금은 ecalc2)
      [2] 계산 장이 강의 장보다 다 앞이다 — 계산 장 무리 뒤에 이음 장(?br)이 서고, 강의는 그 뒤
      [3] 이음 장의 목차 단추가 가리키는 장이 다 그 갈래 차례 안에, 이음 장보다 뒤에 있다 (눌러서 갈 곳이 있다)
      [4] 이음 장은 발표에서만 선다 — 스크롤 화면에는 안 선다
@@ -19,16 +19,16 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 
 const dk = S.slice(S.indexOf('const DECK = {'), S.indexOf('function presList'));
 const deck = {};
-for (const k of 'wdtec') { const m = new RegExp('\\n\\s*' + k + ':\\[([^\\]]*)\\]').exec(dk); deck[k] = m ? (m[1].match(/'(\w+)'/g) || []).map(s => s.slice(1, -1)) : []; }
+for (const k of 'wdtech') { const m = new RegExp('\\n\\s*' + k + ':\\[([^\\]]*)\\]').exec(dk); deck[k] = m ? (m[1].match(/'(\w+)'/g) || []).map(s => s.slice(1, -1)) : []; }
 /* 갈래마다 「계산 장」 무리 — 이름으로 가려 냅니다. 걸개는 여기 한 곳 (8번) */
-const CALCRE = { w: /^(calc\w*|how)$/, d: /^dcalc\w*$/, t: /^(tgrow\w*|tfund\w*)$/, e: /^ecalc\w*$/, c: /^cpcalc\w*$/ };
-const NAME = { w: '₩연금', d: '달러', t: '투자', e: '교육자금', c: '쿠폰' };
+const CALCRE = { w: /^(calc\w*|how)$/, d: /^dcalc\w*$/, t: /^(tgrow\w*|tfund\w*)$/, e: /^ecalc\w*$/, c: /^cpcalc\w*$/, h: /^hcalc\w*$/ };
+const NAME = { w: '₩연금', d: '달러', t: '투자', e: '교육자금', c: '쿠폰', h: '상속' };
 
 console.log('[1] 표지 바로 뒤가 계산 장');
-for (const k of 'wdtec') is(deck[k].length > 2 && CALCRE[k].test(deck[k][1]), NAME[k] + ' — 2번째 장 ' + deck[k][1]);
+for (const k of 'wdtech') is(deck[k].length > 2 && CALCRE[k].test(deck[k][1]), NAME[k] + ' — 2번째 장 ' + deck[k][1]);
 
 console.log('[2] 계산 장 무리 → 이음 장 → 강의');
-for (const k of 'wdtec') {
+for (const k of 'wdtech') {
   const L = deck[k], br = L.indexOf(k + 'br');
   const calcAt = L.map((id, i) => CALCRE[k].test(id) ? i : -1).filter(i => i >= 0);
   const lastCalc = Math.max.apply(null, calcAt);
@@ -38,7 +38,7 @@ for (const k of 'wdtec') {
 }
 
 console.log('[3] 이음 장 목차가 갈 곳이 있다');
-for (const k of 'wdtec') {
+for (const k of 'wdtech') {
   const m = new RegExp('<section class="pbridge" id="' + k + 'br">([\\s\\S]*?)</section>').exec(S);
   const to = m ? (m[1].match(/data-pj="(\w+)"/g) || []).map(s => s.slice(9, -1)) : [];
   const br = deck[k].indexOf(k + 'br');
@@ -57,4 +57,4 @@ is(leak.length === 0, staff.join(' · ') + ' 없음' + (leak.length ? ' — 들�
 
 console.log('\n' + '─'.repeat(30));
 if (bad) { console.log('✗ ' + bad + '가지 빨간불 — 발표 덱에서 계산이 맨 앞이 아닙니다'); process.exit(1); }
-console.log('✓ 다섯 갈래 모두 계산이 맨 앞, 강의는 그 뒤입니다');
+console.log('✓ 여섯 갈래 모두 계산이 맨 앞, 강의는 그 뒤입니다');
