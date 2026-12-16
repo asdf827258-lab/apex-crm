@@ -387,8 +387,8 @@ function renderAll(){
   for(i=0;i<rows.length;i++){
     var r=rows[i],c=r.c,j=r.j,pct=Math.round(j.done/N*100);
     var wk=r.w===null?'—':r.w+'주째',meta=[];
-    if(nar&&r.w!==null)meta.push(wk); if(c.mgr)meta.push('관리 '+c.mgr);
-    h+='<tr data-allrow="'+esc(r.k)+'"><td class="nm"><button type="button" data-pick="'+esc(r.k)+'">'+esc(r.k)+'<small>'+esc(meta.join(' · ')||(nar?'입사일 · 관리자 아직':'관리자 아직'))+'</small></button></td>'+
+    if(nar)meta.push(r.w===null?'입사일 아직':wk); meta.push(c.mgr?'관리 '+c.mgr:'관리자 아직');
+    h+='<tr data-allrow="'+esc(r.k)+'"><td class="nm"><button type="button" data-pick="'+esc(r.k)+'">'+esc(r.k)+'<small>'+esc(meta.join(' · '))+'</small></button></td>'+
       '<td><b data-alldone="'+j.done+'">'+j.done+'/'+N+'</b><div class="bar"><i style="width:'+pct+'%"></i></div>'+(nar&&r.re.length?'<small style="color:#B45309">다시 볼 '+r.re.length+'</small>':'')+'</td>'+
       (nar?'':'<td>'+esc(wk)+(r.late?'<br><span class="late">4주 지남</span>':'')+'</td><td>'+esc(snStageNow(c))+'</td>')+
       '<td class="jd '+(j.pass?'ok':'no')+'"><b>'+esc(j.text)+'</b>'+(nar&&r.late?'<span class="late">4주 지남</span>':'')+'<small>'+(j.avg===null?'역량 아직':'역량 '+j.avg)+' · 준법 '+esc(j.law||'아직')+'</small></td>'+
