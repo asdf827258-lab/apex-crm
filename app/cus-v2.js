@@ -830,7 +830,9 @@
     var deep = part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
-    return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
+    /* 📣 판 X956 — 「📣 한 장 · 📆 4년 관리」 접힌 한 줄(주고받은 한 장 · 4년 유지관리 몇 개월째 · 📜 다음 한 장). 몸은 apex-insight-news.js INW_CUST · 저장 없음 */
+    var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? foldHtml('inw', '📣 한 장 · 📆 4년 관리', '주고받은 한 장 · 몇 개월째 · 다음 한 장', b) : ''; }, '');
+    return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) + inw +
       foldHtml('deep', '🔎 이분 자세히', '단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }

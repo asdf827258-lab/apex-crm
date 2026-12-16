@@ -723,7 +723,7 @@
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
   window.inwLen = function (m) {
-    LONG.mode = m === 'long' ? 'long' : 'short';
+    LONG.mode = m === 'long' ? 'long' : 'short'; LONG.userSet = true;
     try { localStorage.setItem(LEN_KEY, LONG.mode); } catch (e) {}
     longShow(); if (picCan()) window.inwPicGen(false);
   };
@@ -733,6 +733,7 @@
   };
   function openP(P) {
     LONG.P = P;
+    try { var vp = LONG.userSet ? '' : verPick(); if (vp) LONG.mode = vp; } catch (eV) {}   /* ⚡📖 판 X956 — 답장이 더 잘 오는 판으로(직접 고르면 그대로) */
     var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
@@ -1024,7 +1025,7 @@
   function kPlus(n) { return new Date(new Date(kToday() + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10); }
   function kDay(d) { var m = /^\d{4}-(\d\d)-(\d\d)$/.exec(d || ''); return m ? (+m[1]) + '월 ' + (+m[2]) + '일' : (d || ''); }
   function sentKey(P) { return '📣 「' + replyOf(P).topic + '」'; }
-  function sentNote(P) { return (SENT_TAG + ' — 「' + replyOf(P).topic + '」 ' + (P && P._pol ? '오늘의 한 장' : '고객 소식') + ' 보냄').slice(0, 140); }
+  function sentNote(P) { return (SENT_TAG + ' — 「' + replyOf(P).topic + '」 ' + (P && P._pol ? '오늘의 한 장' : '고객 소식') + ' 보냄 · ' + (LONG.mode === 'long' ? '📖 길게' : '⚡ 짧게')).slice(0, 140); }   /* ⚡📖 판 X956 */
   function sentWhat(P) { return (sentKey(P) + ' 한 장 — 답 없으면 한 번 더 (💬 대본 ④)').slice(0, 120); }
   /* 이분께 마지막으로 보낸 한 장 — touch 는 새 것이 맨 앞(cmTouchAdd 가 unshift) */
   function sentLast(id) {
@@ -1069,7 +1070,7 @@
     return '<div class="sent" id="inwSent"><div class="st">📌 누구에게 보냈어요?<small>보낸 분을 적어 두면 <b>3일 뒤</b> 오늘 할 일에 「한 번 더」 가 떠요</small></div>' +
       '<button onclick="inwWhoOpen()">👤 보낸 고객 적기</button>' + sentRows() + '</div>';
   }
-  function sentRepaint() { var el = document.getElementById('inwSent'); if (el) el.outerHTML = sentHtml(); }
+  function sentRepaint() { var el = document.getElementById('inwSent'); if (el) el.outerHTML = sentHtml(); homeRe(); }   /* 🛰 판 X956 — 오늘 시트도 */
   function whoList() {
     var M = whoMine(), q = ('' + (WHO.q || '')).replace(/\s+/g, ''), o = [], i, tp = LONG.P ? replyOf(LONG.P).topic : '', RK = {};
     for (i = 0; i < M.length; i++) if (!q || whoNm(M[i]).replace(/\s+/g, '').indexOf(q) >= 0) { o.push(M[i]); RK[M[i].id] = whoRank(M[i], tp); }
@@ -1302,7 +1303,7 @@
 
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>' + meHtml();
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 */
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1315,6 +1316,7 @@
           '#inwPolBtn .wk{flex-basis:100%;margin-top:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
           '#inwPolBtn .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}#inwPolBtn .wh b{font-size:15px}#inwPolBtn .wh span{flex:1;font-size:13px;color:#fff}' +
           '#inwPolBtn .wh button.wr{background:rgba(0,0,0,.2);color:#fff;font-size:14px;min-height:44px}' +
+          '.nwc-team{margin:10px 0 0;border:1px solid #E5E8EB;border-radius:14px;background:#fff;padding:10px 12px;font-size:14px;color:#191F28}.nwc-team summary{font-weight:800;cursor:pointer}.nwc-team .tr{padding:4px 0;border-bottom:1px solid #EEF0F3;color:#333D4B}.nwc-team .tn{color:#4E5968;font-size:13px;padding-top:6px}' +
           '#inwPolBtn .wy{flex-basis:100%;font-size:14px;font-weight:700;color:#fff;line-height:1.5;margin:0 0 4px}#inwPolBtn .wl{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .wem{font-size:14px;color:#fff;padding:8px 0}' +
           '#inwPolBtn button.wc{flex:1 1 200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:#fff;color:var(--t-ink,#191F28);font-weight:400;line-height:1.45}' +
           '#inwPolBtn .wc .wt{font-size:12px;font-weight:900;color:#fff;background:#C2410C;border-radius:8px;padding:2px 8px}#inwPolBtn .wc b{font-size:15px;font-weight:900}' +
@@ -1407,11 +1409,11 @@
     }, function () { REP.busy = ''; });
   };
   /* 최근 30일 — 갈래(주제)별 보낸 수 · 답장 수 (내 고객 접촉 기록에서 셈) */
-  function sentStats(from, to) {   /* 🗓 판 X954 — 기간을 받음(없으면 최근 30일) · 지난주 돌아보기도 같은 셈 */
+  function sentStats(from, to, MM) {   /* 🗓 판 X954 — 기간을 받음(없으면 최근 30일) · 지난주 돌아보기도 같은 셈 */
     var o = { sent: 0, rep: 0, appt: 0, deal: 0, by: {}, best: '' }, M, i, j, L, x, nt, tp, b, bk, seen = {}, by = function (t) { return (o.by[t] = o.by[t] || { s: 0, r: 0, a: 0, c: 0 }); };
     if (!whoReady()) return o;
     from = from || kPlus(-30); to = to || '9999-12-31';
-    M = whoMine();
+    M = MM || whoMine();   /* 👥 판 X956 — 팀원 한 사람 고객만 셀 때 */
     for (i = 0; i < M.length; i++) {
       L = touchesOf(M[i].id);
       for (j = 0; j < L.length; j++) {
@@ -1434,6 +1436,7 @@
     return '<div class="nwc-me" id="nwcMe"><div class="mh">📌 내가 보낸 한 장 <small>최근 30일 · 보낸 <b>' + S.sent + '</b>번 · 답장 <b>' + S.rep + '</b>번 · 약속 <b>' + S.appt + '</b>번 · 계약 <b>' + S.deal + '</b>번</small></div>' +
       (ks.length ? '<div class="mc">' + ks.map(function (k) { var b = S.by[k]; return '<span' + (k === S.best ? ' class="on"' : '') + '>' + (k === S.best ? '💬 ' : '') + E(k) + ' ' + b.s + '번 중 답장 ' + b.r + (b.a || b.c ? ' · 약속 ' + b.a + ' · 계약 ' + b.c : '') + '</span>'; }).join('') + '</div>' : '') +
       (hint ? '<div class="mt">📈 ' + E(hint) + '</div>' : '') +
+      (verLine() ? '<div class="mt">' + E(verLine()) + '</div>' : '') +   /* ⚡📖 판 X956 */
       sentRows() + '</div>';
   }
   function meRepaint() { var el = document.getElementById('nwcMe'); if (el) el.outerHTML = meHtml(); }
@@ -1786,6 +1789,7 @@
     nx = { k: kk, what: RES[k][3].replace('{tp}', tp).slice(0, 120), due: kPlus(RES[k][2]), at: at };
     if (hit >= 0) L[hit] = nx; else L.push(nx);
     p = cmNextPatch(id, L); p.touch = T;
+    if (k === 'ok' && !(m && m.cd)) p.cd = at;   /* 📆 판 X956 — 계약일이 비었으면 오늘로 → 📆 4년 유지관리(48개월)에 바로 */
     return p;
   }
   /* 📌 줄 — 약속·결과 단계면 이 줄이 대신 섬(sentRows 가 부름) */
@@ -1823,12 +1827,13 @@
     var id = FL.id, tp = FL.tp, c = mineC(id);
     if (!RES[k] || FL.busy || !id || !tp || !whoReady() || !c || !apptNext(id)) return;
     FL.busy = id;
+    var cdNew = k === 'ok' && !(cmOf(id) || {}).cd;
     cmSave(id, resPatch(id, tp, k), function () {
       FL.busy = ''; sheetClose('inwRes'); sentRepaint(); meRepaint();
       try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
       var c6 = false;
       try { if (typeof window.c6Act === 'function') { c6 = window.c6Act('cho', 1, 'inwcho:' + id); if (k === 'ok') window.c6Act('con', 1, 'inwcon:' + id); } } catch (e3) { c6 = false; }
-      toastS(RES[k][0] + ' ' + whoNm(c) + '님 상담 결과를 적었어요 — ' + RES[k][4] + ' 할 일이 잡혔어요' + (c6 === true ? ' · 🏆 600클럽' : ''), 5000);
+      toastS(RES[k][0] + ' ' + whoNm(c) + '님 상담 결과를 적었어요 — ' + RES[k][4] + ' 할 일이 잡혔어요' + (cdNew ? ' · 📆 4년 유지관리 시작' : '') + (c6 === true ? ' · 🏆 600클럽' : ''), 5000);
       FL.k = k; folShow(c, tp, k);
     }, function () { FL.busy = ''; });
   };
@@ -2106,6 +2111,219 @@
     var t = lastWeekLine(today);
     return t ? '<div class="wy">' + E(t) + '</div>' : '';
   }
+
+  /* ══ 🛰 오늘에 — 한 장 흐름 할 일 (판 X956) ══════════════════════════════════
+     사장님 말씀 2026-12-16 「머지해주고, 이걸 오늘에다가 활용할수 있도록 만들어」
+     홈 「🛰 자비스가 챙기는 중」 시트에 「📣 한 장 — 오늘 할 것」 한 묶음(청구 CLS_DUE 와 같은 꼴 · home-v2.js 두 줄).
+     오늘(또는 지난) 날짜인 한 장 할 일만 — 📣 한 번 더 · 🤝 상담 약속 · 🎁 소개 여쭙기 · ⏸ 다시 여쭙기 · ☕ 안부 한 번.
+     줄마다 <b>그 자리에서 끝내는 단추</b>(이미 있는 창을 그대로 엶) — 새 셈 · 새 저장 없음.
+     ★ 같은 할 일이 「직접 적어 둔 일정 · 밀린 것」 에도 서면 두 줄이 되므로 home-v2 가 INW_DUE.mine(글) 으로 거름. */
+  var DUE_K = [['📣 「', 'more', '📣', '한 번 더'], ['🤝 「', 'appt', '🤝', '상담 약속'], ['🎁 「', 'ref', '🎁', '소개 여쭙기'], ['⏸ 「', 'wait', '⏸', '다시 여쭙기'], ['☕ 「', 'hello', '☕', '안부 한 번']];
+  function dueKind(what) { var w = '' + (what || ''), i; for (i = 0; i < DUE_K.length; i++) if (w.indexOf(DUE_K[i][0]) === 0) return DUE_K[i]; return null; }
+  function dueList() {
+    try { whoKick(); } catch (e) {}
+    if (!whoReady()) return [];
+    var M = whoMine(), td = kToday(), out = [], i, j, L, x, k;
+    for (i = 0; i < M.length; i++) {
+      try { L = cmNextAll(M[i].id) || []; } catch (e2) { L = []; }
+      for (j = 0; j < L.length; j++) {
+        x = L[j]; k = x && dueKind(x.what);
+        if (!k || !x.due || x.due > td) continue;
+        out.push({ id: M[i].id, nm: whoNm(M[i]), k: k[1], e: k[2], lab: k[3], tp: topicOf(x.what), due: x.due, late: x.due < td });
+      }
+      cgOf(M[i].id, td).forEach(function (q) { out.push({ id: M[i].id, nm: whoNm(M[i]), k: q.k, e: q.k === 'bd' ? '🎂' : '🎉', lab: q.k === 'bd' ? '생일' : '가입 ' + q.n + '주년', tp: '', due: td, late: false }); });   /* 🎂🎉 판 X956 */
+    }
+    out.sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
+    return out;
+  }
+  function dueBtns(x) {
+    var q = '\'' + E(x.id) + '\'', b = function (cls, fn, t) { return '<button type="button" class="' + cls + '" onclick="' + fn + '(' + q + ')">' + t + '</button>'; };
+    if (x.k === 'more') return b('p', 'inwReplyGo', '💬 답장 왔어요') + b('g', 'inwAngleGo', '🔁 다른 각도 한 장');
+    if (x.k === 'appt') return b('p', 'inwResOpen', '🤝 상담 어땠어요?') + b('g', 'inwPrepOpen', '🗂 상담 준비 한 장');
+    if (x.k === 'ref') return b('p', 'inwFolOpen', '🎁 소개 여쭙기 대본') + b('g', 'inwIntroOpen', '👤 소개받았어요');
+    if (x.k === 'wait') return b('p', 'inwFolOpen', '⏸ 다시 여쭙기 대본');
+    if (x.k === 'hello') return b('p', 'inwHelloOpen', '☕ 안부 한 장');
+    if (x.k === 'bd' || x.k === 'anni') return b('p', 'inwCongOpen', x.k === 'bd' ? '🎂 축하 한 장' : '🎉 감사 한 장');
+    return '';
+  }
+  function dueCss() {
+    if (document.getElementById('inwDueCss')) return;
+    var st = document.createElement('style'); st.id = 'inwDueCss';
+    st.textContent = '.inw-due-r{background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:12px;margin-top:8px;color:#191F28;font-size:15px;line-height:1.45}' +
+      '.inw-due-r .s{font-size:13px;color:#4E5968;margin-top:2px}.inw-due-r .s.l{color:#B42318;font-weight:700}' +
+      '.inw-due-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.inw-due .inw-due-b button,#hv2Sheet .inw-due .inw-due-b button{flex:1 1 130px;min-height:44px;border-radius:12px;border:1px solid #E5E8EB;font-weight:800;font-size:14px;cursor:pointer;background:#F2F4F6;color:#191F28;justify-content:center}' +
+      '.inw-due .inw-due-b button.p,#hv2Sheet .inw-due .inw-due-b button.p{background:#1A56DB;border-color:#1A56DB;color:#fff}.inw-due-n{font-size:13px;color:#4E5968;padding:8px 4px 0}';
+    document.head.appendChild(st);
+  }
+  function dueHtml() {
+    var D = dueList();
+    if (!D.length) return '';
+    dueCss();
+    return '<h2>📣 한 장 — 오늘 할 것 <small>' + D.length + '분 · 보낸 한 장에서 이어지는 일</small></h2><div class="inw-due">' +
+      D.slice(0, 20).map(function (x) {
+        return '<div class="inw-due-r"><b>' + E(x.e + ' ' + x.nm) + '님 · ' + E(x.lab) + '</b>' +
+          '<div class="s' + (x.late ? ' l' : '') + '">' + (x.tp ? '「' + E(x.tp) + '」 · ' : '권유 없이 축하만 · ') + (x.late ? E(kDay(x.due)) + '부터 밀렸어요' : '오늘') + '</div>' +
+          '<div class="inw-due-b">' + dueBtns(x) + '</div></div>';
+      }).join('') +
+      (D.length > 20 ? '<div class="inw-due-n">그 밖에 ' + (D.length - 20) + '분 더 — 정책·상품 뉴스 📌 칸에 다 있어요.</div>' : '') +
+      '<div class="inw-due-n">눌러서 끝내면 이 줄에서 빠져요 · 고객 창 「다음 할 일」 과 같은 기록이에요.</div></div>';
+  }
+  function homeRe() { try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {} }
+  window.INW_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, mine: function (what) { return !!dueKind(what); } };
+
+  /* ══ 📆 4년 관리로 잇기 · 👤 고객 창 한 장 이력 · 🎂 생일·가입 주년 · ⚡📖 짧게 vs 길게 · 👥 팀 한 장 (판 X956) ══════
+     사장님 말씀 2026-12-16 「응 순서대로 다 해주고, 가장 중요한건 오늘과 더불어서 고객관리를 디테일하게 4년동안 꾸준한 관리가 필요해요」
+     ★ 4년 관리는 <b>이미 있는 「📆 4년 유지관리」(keep4 · MST_STEPS 48개월 · 오늘의 「계약 마디」)</b>를 그대로 씀 — 새로 안 만듦.
+       「✅ 계약했어요」 를 누를 때 그분 계약일(cd)이 비어 있으면 오늘로 적어 4년 관리에 바로 올라탐(같은 cmSave 한 번).
+     ① 👤 고객 창 「📞 쌓인 접촉 기록」 위 — 이분과 주고받은 한 장(보냄·답장·약속·상담·소개·안부·축하) · 📆 4년 관리 몇 개월째 · 📜 다음에 보낼 한 장
+     ② 🎂 생일(고객 창에 적힌 생일만) · 🎉 가입 1~4주년(계약일 기준) — 오늘 「📣 한 장」 묶음에 · 권유 없는 축하 한 장 · 보냈어요(cmSave 한 번)
+     ③ ⚡📖 보낸 기록에 짧게/길게를 같이 적고, 📌 칸에 판별 답장 수 · 둘 다 3번 넘으면 답장이 더 잘 오는 판으로 한 장을 엶(직접 고르면 그대로)
+     ④ 👥 팀장(지점장·대표) — 팀원별 보낸·답장·약속·계약 수만(고객 이름 없음 · 접어 둠) */
+  var CG = { id: '', k: '', n: 0, busy: '' };
+  function verOf(note) { return /📖 길게/.test(note) ? 'l' : (/⚡ 짧게/.test(note) ? 's' : ''); }
+  function verStats(M) {
+    var o = { s: { s: 0, r: 0 }, l: { s: 0, r: 0 } }, from = kPlus(-60), i, j, L, x, nt, rep, v;
+    if (!whoReady()) return o;
+    M = M || whoMine();
+    for (i = 0; i < M.length; i++) {
+      L = touchesOf(M[i].id); rep = false;
+      for (j = 0; j < L.length; j++) {
+        x = L[j]; if (!x || (x.at || '') < from) continue; nt = '' + (x.note || '');
+        if (nt.indexOf(RE_TAG + ' — ') === 0) rep = true;
+        else if (nt.indexOf(SENT_TAG) === 0) { v = verOf(nt); if (v) { o[v].s++; if (rep) o[v].r++; } rep = false; }
+      }
+    }
+    return o;
+  }
+  function verPick(o) {
+    o = o || verStats(); if (o.s.s < 3 || o.l.s < 3) return '';
+    var a = o.s.r / o.s.s, b = o.l.r / o.l.s;
+    return a > b ? 'short' : (b > a ? 'long' : '');
+  }
+  function verLine() {
+    var o = verStats(), p = verPick(o);
+    if (!o.s.s && !o.l.s) return '';
+    return '⚡ 짧게 ' + o.s.s + '번 중 답장 ' + o.s.r + ' · 📖 길게 ' + o.l.s + '번 중 답장 ' + o.l.r + (p ? ' → 「' + (p === 'long' ? '길게' : '짧게') + '」 가 답장이 더 잘 와요 — 한 장을 그 판으로 열어요' : '');
+  }
+  /* 🎂 · 🎉 — 오늘이 생일(MM-DD)이거나 가입 n주년(1~4)인 분 */
+  function cgAdd(cd, n) {
+    var p = ('' + (cd || '')).split('-'); if (p.length !== 3) return '';
+    var t = new Date(Date.UTC(+p[0], +p[1] - 1 + n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    t.setUTCDate(Math.min(+p[2], last)); return t.toISOString().slice(0, 10);
+  }
+  function cgOf(id, td) {
+    var m = null, o = [], n; td = td || kToday();
+    try { m = typeof cmMetaOf === 'function' ? cmMetaOf(id, null) : null; } catch (e) { m = null; }
+    if (!m) return o;
+    if (m.bd && ('' + m.bd) === td.slice(5)) o.push({ k: 'bd', n: 0 });
+    if (m.cd) for (n = 1; n <= 4; n++) if (cgAdd(m.cd, n * 12) === td) o.push({ k: 'anni', n: n });
+    return o.filter(function (x) { return !cgDone(id, x, td); });
+  }
+  function cgTag(x) { return x.k === 'bd' ? '🎂 생일 축하' : '🎉 가입 ' + x.n + '주년 축하'; }
+  function cgDone(id, x, td) { var L = touchesOf(id), i; for (i = 0; i < L.length; i++) if (L[i] && L[i].at === td && ('' + L[i].note).indexOf(cgTag(x)) === 0) return true; return false; }
+  function cgLines(c, x) {
+    var nm = whoNm(c);
+    return x.k === 'bd' ? [nm + '님, 생일 정말 축하드려요 🎂', '오늘 하루는 좋아하시는 것 하시면서 편하게 보내세요.', '늘 건강하시고, 궁금한 거 생기면 언제든 편하게 연락 주세요 😊'] :
+      [nm + '님, 오늘이 저와 인연 맺은 지 ' + x.n + '년 되는 날이에요 🎉', '그동안 믿고 맡겨 주셔서 정말 고마워요.', '보험금 받을 일 생기시면 저한테 제일 먼저 연락 주세요. 서류부터 같이 챙겨 드릴게요 😊'];
+  }
+  function cgHtml(c, x) {
+    var L = cgLines(c, x); FL.rp = [L.join('\n\n')].concat(L);
+    return '<div class="hd"><b>' + (x.k === 'bd' ? '🎂 ' + E(whoNm(c)) + '님 생일' : '🎉 ' + E(whoNm(c)) + '님 가입 ' + x.n + '주년') + '</b><button onclick="inwCongClose()">닫기</button></div>' +
+      '<div class="sub">권유 없이 축하만 전해요. 상품 · 보험료 이야기는 넣지 않았어요.</div>' +
+      '<div class="sc">' + L.map(function (t, i) { return '<div class="rr"><div class="rt">' + E(t) + '</div><button onclick="inwFolCopy(' + (i + 1) + ')">📋 복사</button></div>'; }).join('') +
+      '<button class="wide" onclick="inwFolCopy(0)">📋 세 줄 한 번에 복사</button></div>' +
+      '<button class="wide p" onclick="inwCongGo()"' + (CG.busy ? ' disabled' : '') + '>' + (x.k === 'bd' ? '🎂' : '🎉') + ' 축하 보냈어요 <small>접촉 기록에 남겨요 · 오늘 줄에서 빠져요</small></button>';
+  }
+  window.inwCongOpen = function (id) {
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    var c = mineC(id), X = c ? cgOf(id) : [];
+    if (!c || !X.length) { toastS('오늘 축하할 날을 못 찾았어요.'); return; }
+    CG.id = id; CG.k = X[0].k; CG.n = X[0].n; flowCss(); sheet('inwCong', cgHtml(c, X[0]));
+  };
+  window.inwCongClose = function () { sheetClose('inwCong'); };
+  window.inwCongGo = function () {
+    var id = CG.id, c = mineC(id), x = { k: CG.k, n: CG.n }, m, T;
+    if (CG.busy || !id || !c || !whoReady() || cgDone(id, x, kToday())) return;
+    m = cmOf(id); T = (m.touch || []).slice(); T.unshift({ at: kToday(), how: '카톡', note: (cgTag(x) + ' — 권유 없이 축하만').slice(0, 140) });
+    CG.busy = id;
+    cmSave(id, { touch: T }, function () {
+      CG.busy = ''; sheetClose('inwCong'); sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      toastS(cgTag(x) + ' — ' + whoNm(c) + '님 접촉 기록에 적었어요', 3500);
+    }, function () { CG.busy = ''; });
+  };
+  /* 👤 고객 창 — 이분과 주고받은 한 장 · 4년 관리 · 다음 한 장 */
+  var CU_TAGS = [SENT_TAG, RE_TAG + ' — ', '📅 약속 — ', RS_TAG, '🎁 ', '☕ 안부', '🎂 ', '🎉 '];
+  function cuRows(id) {
+    var L = touchesOf(id), o = [], i, j, nt;
+    for (i = 0; i < L.length && o.length < 8; i++) {
+      nt = '' + (L[i] && L[i].note || '');
+      for (j = 0; j < CU_TAGS.length; j++) if (nt.indexOf(CU_TAGS[j]) === 0) { o.push(L[i]); break; }
+    }
+    return o;
+  }
+  function cuSentCats(id) { var L = touchesOf(id), o = {}, i, t; for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].note).indexOf(SENT_TAG) === 0) { t = topicOf(L[i].note); if (t) o[t] = 1; } return o; }
+  function cuK4(id) {
+    var m = null, r = null;
+    try { m = typeof cmOf === 'function' ? cmOf(id) : null; } catch (e) { m = null; }
+    if (!m || !m.cd) return '';
+    try { r = typeof mstOf === 'function' ? mstOf({ id: id }) : null; } catch (e2) { r = null; }
+    var mo = 0, p = ('' + m.cd).split('-'), t = kToday().split('-');
+    if (p.length === 3) mo = (+t[0] - +p[0]) * 12 + (+t[1] - +p[1]) - (+t[2] < +p[2] ? 1 : 0);
+    var s = '📆 <b>4년 유지관리</b> — ' + E(('' + m.cd).slice(0, 4) + '년 ' + kDay(m.cd)) + ' 계약 · ' + (mo >= 48 ? '48개월을 다 챙겼어요' : (mo < 0 ? '0' : mo) + '개월째 / 48');
+    if (r && r.due && r.due.step) s += ' · <b>' + r.due.step.m + '개월 마디</b>가 기다려요';
+    else if (r && r.next && r.next.step) s += ' · 다음 ' + r.next.step.m + '개월 마디 ' + E(kDay(r.next.at));
+    return '<div class="cu-k4">' + s + '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>';
+  }
+  function cuHtml(id, bare) {
+    if (!crmOk() || !id) return '';
+    custCss();
+    var R = cuRows(id), k4 = cuK4(id), sc = Object.keys(cuSentCats(id));
+    return (bare ? '' : '<div class="t-lab" style="margin-top:22px">📣 이분과 주고받은 한 장</div>') + '<div class="inw-cu">' + k4 +
+      (R.length ? R.map(function (x) { return '<div class="cu-r"><span>' + E(kDay(x.at)) + '</span>' + E(('' + x.note).slice(0, 80)) + '</div>'; }).join('') :
+        '<div class="cu-e">아직 이분께 보낸 한 장이 없어요.</div>') +
+      '<button type="button" class="cu-go" onclick="inwNextOne(\'' + E(id) + '\')">📜 다음에 보낼 한 장' + (sc.length ? '<small>보낸 갈래(' + E(sc.join(' · ')) + ') 말고 새 갈래부터</small>' : '<small>이번 달 새 상품부터</small>') + '</button></div>';
+  }
+  function custCss() {
+    if (document.getElementById('inwCuCss')) return;
+    var st = document.createElement('style'); st.id = 'inwCuCss';
+    st.textContent = '.inw-cu{background:#F7F9FA;border:1px solid #E5E8EB;border-radius:14px;padding:10px 12px;margin-top:6px;font-size:14px;color:#191F28;line-height:1.5}' +
+      '.inw-cu .cu-k4{background:#fff;border:1px solid #D6E4FB;border-radius:12px;padding:8px 10px;margin-bottom:6px;color:#191F28}.inw-cu .cu-k4 button{display:block;width:100%;margin-top:6px;min-height:40px;border:0;border-radius:10px;background:#E8F0FE;color:#1A56DB;font-weight:800;font-size:14px;cursor:pointer}' +
+      '.inw-cu .cu-r{padding:4px 0;border-bottom:1px solid #EEF0F3;color:#333D4B}.inw-cu .cu-r span{display:inline-block;min-width:64px;color:#4E5968;font-weight:700}.inw-cu .cu-e{color:#4E5968;padding:4px 0}' +
+      '.inw-cu .cu-go{display:block;width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#1A56DB;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.inw-cu .cu-go small{display:block;font-size:12px;font-weight:600}';
+    document.head.appendChild(st);
+  }
+  window.inwNextOne = function (id) {
+    var sc = cuSentCats(id), c = null, M, i;
+    try { M = (typeof OSC !== 'undefined' && OSC.list) || []; for (i = 0; i < M.length; i++) if (M[i].id === id) c = M[i]; } catch (e) {}
+    prodLoad(function (D) {
+      var L = (D && D.list) || [], A;
+      if (!L.length) { toastS('상품 목록을 부르지 못했어요.'); return; }
+      A = L.filter(function (p) { return p.isNew && !sc[p.cat] && maxPick(p.numbers || []); });
+      if (!A.length) A = L.filter(function (p) { return !sc[p.cat]; });
+      if (!A.length) A = L.filter(function (p) { return p.isNew; });
+      if (!A.length) A = L;
+      PICK.D = D; openP(toP(A[0])); npAuto(LONG.P);
+      if (c) toastS('📜 ' + whoNm(c) + '님께 보낼 한 장이에요 — 보낸 뒤 「👤 보낸 고객 적기」 에서 ' + whoNm(c) + '님을 눌러 주세요', 5000);
+    });
+  };
+  window.INW_CUST = { html: cuHtml };
+  /* 👥 팀장 — 팀원별 숫자만(30일) */
+  function teamRows() {
+    if (typeof hwhoCan !== 'function' || !hwhoCan() || !whoReady()) return [];
+    var all = (typeof OSC !== 'undefined' && OSC.list) || [], by = {}, k, out = [], S, i;
+    for (i = 0; i < all.length; i++) if (all[i] && all[i].id && all[i].advisor_id) (by[all[i].advisor_id] = by[all[i].advisor_id] || []).push(all[i]);
+    for (k in by) if (by.hasOwnProperty(k)) { S = sentStats(null, null, by[k]); if (S.sent) out.push({ id: k, nm: typeof hwhoName === 'function' ? hwhoName(k) : '팀원', S: S }); }
+    out.sort(function (a, b) { return (b.S.rep - a.S.rep) || (b.S.sent - a.S.sent); });
+    return out;
+  }
+  function teamHtml() {
+    var R = teamRows(); if (R.length < 2) return '';
+    var t = { s: 0, r: 0, a: 0, c: 0 }; R.forEach(function (x) { t.s += x.S.sent; t.r += x.S.rep; t.a += x.S.appt; t.c += x.S.deal; });
+    return '<details class="nwc-team"><summary>👥 팀 한 장 · 최근 30일 — 보낸 ' + t.s + ' · 답장 ' + t.r + ' · 약속 ' + t.a + ' · 계약 ' + t.c + '</summary>' +
+      R.map(function (x) { return '<div class="tr"><b>' + E(x.nm) + '</b> 보낸 ' + x.S.sent + ' · 답장 ' + x.S.rep + ' · 약속 ' + x.S.appt + ' · 계약 ' + x.S.deal + '</div>'; }).join('') +
+      '<div class="tn">숫자만 보여요 — 고객 이름은 안 보여요.</div></details>';
+  }
   /* 점검용 */
-  window._inw = { IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
