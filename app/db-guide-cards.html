@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow">
+<title>고객에게 보내는 카톡 카드 — APEX YUN PRO</title>
+<!-- 💌 고객에게 보내는 카톡 세로 카드 — 판 X925
+     사장님 말씀 2026-12-14 「머지되면 그 다음것도 해줘」 (가이드북 → 삽화판 → 체크시트 → CRM 자료 → 크게 다음)
+     가이드북 단계마다 한 장 — 약속 확인 · 전날 · 만난 뒤 · 한 장 준비 · 청약 뒤 · 증권 전달.
+     ① 답을 다 주지 않는다 — 「만나서 같이 볼 것」 만 짧게 (길면 안 만나고 싶어진다)
+     ② 다정하게 · 묻는 말을 섞는다 · 단정하지 않는다
+     ③ 이름 · 날짜는 지어 넣지 않는다 — 비우면 ○ 칸 그대로 (1번) · 실명은 이 화면에만, 저장 안 함 (3번)
+     ④ 숫자(보험료 · 기간 · 금액) 없음 — 보험료 · 보장은 「심사 결과에 따릅니다」 (1 · 2번)
+     ⑤ 그림은 이 화면이 직접 그리는 SVG (9번) · 서버 0 · 저장 0
+     자: scripts/check-dbguide.js [11]                                                              -->
+<style>
+:root{color-scheme:light;--pt:#3182F6;--ptd:#1B64DA;--ptl:#E8F3FF;--ink:#191F28;--sub:#4E5968;--line:#E5E8EB;--bg:#F2F4F6}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.7;word-break:keep-all;font-size:16px}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 12px;background:rgba(242,244,246,.94);backdrop-filter:blur(6px);overflow-x:auto}
+.bar b{flex:1 1 auto;white-space:nowrap;font-size:15px}
+.bar a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D1D6DB;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:14.5px;white-space:nowrap}
+.wrap{max-width:860px;margin:0 auto;padding:12px 12px 70px}
+.intro{background:#fff;border-radius:20px;padding:18px 18px 16px}
+.intro h1{margin:0 0 6px;font-size:23px;letter-spacing:-.04em}
+.intro p{margin:4px 0;color:var(--sub);font-size:16px}
+.fill{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fill label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:800;color:var(--sub)}
+.fill input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);min-height:46px;padding:0 12px;border:1px solid #D1D6DB;border-radius:12px;background:#F9FAFB}
+.note{margin-top:10px;font-size:14.5px;color:var(--sub);background:var(--ptl);border-radius:12px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:#fff;border-radius:20px;padding:12px}
+.card .st{font-size:14px;font-weight:900;color:var(--ptd)}
+.card .when{font-size:14.5px;color:var(--sub);margin:2px 0 8px}
+.card svg{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 1px 0 var(--line)}
+.card .row{display:flex;gap:6px;margin-top:10px}
+.card button{flex:1;min-height:46px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--ptl);color:var(--ptd)}
+.card button.pri{background:var(--ink);color:#fff}
+.card .say{margin-top:8px;font-size:15px;background:#FFFBE0;border:1px solid #F3E38A;border-radius:12px;padding:10px 12px;white-space:pre-line}
+.card .say b{display:block;font-size:13px;color:#8B6D00}
+.foot{margin-top:16px;font-size:14px;color:var(--sub);text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:560px){.fill{grid-template-columns:1fr}}
+@media print{.bar,.fill,.row,.toast,.note{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="bar"><b>💌 고객에게 보내는 카톡 카드</b><a href="db-guide.html">🧭 가이드북</a><a href="db-guide-sheet.html">✅ 체크시트</a></div>
+<div class="wrap">
+<div class="intro">
+  <h1>단계마다 한 장 — 세로 카드</h1>
+  <p>문자 옆에 한 장 붙여 보내는 카드입니다. <b>답은 다 주지 않고</b> 「만나서 같이 볼 것」 만 짧게 담았어요.</p>
+  <div class="fill">
+    <label>고객 호칭<input id="f-cu" placeholder="예: 홍길동 님 (비우면 ○○○ 님)" autocomplete="off"></label>
+    <label>내 소속 · 이름<input id="f-me" placeholder="예: APEX 홍길동 (비우면 ○○)" autocomplete="off"></label>
+    <label>만나는 날<input id="f-day" placeholder="예: 12월 20일(토) 오후 3시" autocomplete="off"></label>
+    <label>만나는 곳<input id="f-at" placeholder="예: ○○역 카페" autocomplete="off"></label>
+  </div>
+  <div class="note">적은 이름 · 날짜는 <b>이 화면에만</b> 있고 어디에도 저장되지 않습니다. 비워 두면 ○ 칸 그대로 나갑니다 — 지어 넣지 않아요.</div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="foot">보험료 · 보장은 보험사 심사 결과에 따릅니다 · 광고성 정보를 붙여 보낼 때는 (광고) 표기와 수신거부 안내를 함께 넣으세요</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* 카드 글은 이 표 한 곳 (5번). 숫자(보험료 · 기간 · 금액) 를 넣지 않습니다. */
+var DC_CARD=[
+ {k:'ta',st:'01 · TA 직후',when:'통화 끝나고 바로 — 약속 확인 문자와 함께',ch:'c01',c:'#3182F6',ic:'cal',
+  hd:['만나 뵙는 날,','함께 볼 것'],day:true,
+  pts:['지금 보험이 어디까지 지켜 주는지','겹치거나 비어 있는 곳은 없는지','가족에게도 맞는지'],
+  ask:'증권이 없어도 괜찮아요 — 보험사 이름만 알려 주실 수 있을까요?',
+  say:'{cu}, 시간 내주셔서 감사해요 😊\n만나서 같이 볼 것만 한 장에 담아 보내 드려요.\n혹시 그날 꼭 물어보고 싶으신 게 있으실까요?'},
+ {k:'eve',st:'02 · 만나기 전날',when:'전날 저녁 — 날짜 · 장소 한 번 더',ch:'c02',c:'#03B26C',ic:'bag',
+  hd:['내일 뵙겠습니다','편하게 오세요'],day:true,
+  pts:['보험 증권이나 보험사 앱 화면','보험사 이름만 적어 둔 메모도 좋아요','함께 정하실 가족이 계시면 같이'],
+  ask:'혹시 시간이 바뀌셨으면 편하게 말씀해 주실래요?',
+  say:'{cu}, 내일 뵙기 전에 한 장 보내 드려요 🙂\n준비가 어려우시면 그냥 오셔도 괜찮습니다.\n시간은 그대로 괜찮으실까요?'},
+ {k:'ap',st:'03 · 첫 만남 뒤',when:'만난 날 저녁 — 감사 인사',ch:'c05',c:'#FE9800',ic:'heart',
+  hd:['오늘 들려주신 이야기','잊지 않고 정리할게요'],
+  pts:['말씀하신 걱정 — 하나씩 짚어 볼게요','지금 보험에서 지킬 것 · 보완할 것','다음에 한 장으로 보여 드릴게요'],
+  ask:'오늘 이야기 중에 더 궁금하셨던 게 있으셨나요?',
+  say:'{cu}, 오늘 시간 내주셔서 정말 감사했어요 🙏\n들려주신 이야기 꼼꼼히 정리해서 한 장으로 보여 드릴게요.\n혹시 그사이 떠오르시는 게 있으면 편하게 말씀 주세요.'},
+ {k:'pc',st:'04 · 한 장 준비됐을 때',when:'두 번째 만남 약속 — 한 장이 준비됐다는 소식',ch:'c06',c:'#7B61FF',ic:'doc',
+  hd:['{cu}만을 위한','한 장이 준비됐어요'],day:true,
+  pts:['지금 그대로 두면 어떤지','바꾸면 무엇이 달라지는지','결정은 천천히 — 같이 보고 정하셔요'],
+  ask:'가족분과 같이 보시면 더 좋을까요?',
+  say:'{cu}, 말씀드린 한 장이 준비됐어요 📋\n만나서 같이 보고 편하게 정하시면 돼요.\n가족분과 같이 보시는 게 편하실까요?'},
+ {k:'sign',st:'05 · 청약 뒤',when:'청약 직후 — 다음에 무슨 일이 있는지',ch:'c07',c:'#1B64DA',ic:'check',
+  hd:['함께해 주셔서','감사합니다'],
+  pts:['보험사에서 확인 연락이 갈 수 있어요','심사 결과가 나오면 바로 알려 드릴게요','증권이 나오면 직접 전해 드릴게요'],
+  ask:'확인 전화에서 헷갈리시는 게 있으면 언제든 물어봐 주실래요?',
+  say:'{cu}, 믿고 맡겨 주셔서 감사합니다 🙏\n보험료 · 보장은 보험사 심사 결과에 따르고, 결과가 나오면 바로 알려 드릴게요.\n그사이 궁금하신 건 편하게 물어봐 주세요.'},
+ {k:'pol',st:'06 · 증권 전달 · 소개',when:'증권 전해 드릴 때 — 이렇게 쓰세요 · 소개 한마디',ch:'c08',c:'#F04452',ic:'gift',
+  hd:['증권, 같이','확인해요'],day:true,
+  pts:['청구할 일이 생기면 저에게 먼저','주소 · 연락처가 바뀌면 알려 주세요','주변에 보장 점검이 필요한 분이 계시면'],
+  ask:'혹시 함께 점검받으시면 좋을 분이 떠오르실까요?',
+  say:'{cu}, 증권 전해 드리면서 쓰는 법 한 장 같이 드릴게요 📄\n청구할 일이 생기면 저에게 먼저 연락 주세요.\n주변에 보장 점검이 필요하신 분이 계시면 편하게 소개해 주셔도 좋아요.'}
+];
+function $(i){return document.getElementById(i)}
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function V(){var cu=$('f-cu').value.replace(/^\s+|\s+$/g,''),me=$('f-me').value.replace(/^\s+|\s+$/g,'');
+  return {cu:cu||'○○○ 님',me:me||'○○',day:$('f-day').value.replace(/^\s+|\s+$/g,'')||'○월 ○일(○) ○시',at:$('f-at').value.replace(/^\s+|\s+$/g,'')||'○○'}}
+function F(t,v){return String(t).replace(/\{(cu|me|day|at)\}/g,function(m,k){return v[k]})}
+/* 아이콘 — 직접 그림 */
+var IC={
+ cal:function(c){return '<rect x="-46" y="-40" width="92" height="84" rx="16" fill="#fff"/><rect x="-46" y="-40" width="92" height="26" rx="13" fill="'+c+'"/><rect x="-46" y="-24" width="92" height="10" fill="'+c+'"/><rect x="-26" y="-52" width="10" height="24" rx="5" fill="#191F28"/><rect x="16" y="-52" width="10" height="24" rx="5" fill="#191F28"/><circle cx="-20" cy="10" r="7" fill="'+c+'"/><circle cx="4" cy="10" r="7" fill="#D1D6DB"/><circle cx="28" cy="10" r="7" fill="#D1D6DB"/><circle cx="-20" cy="30" r="7" fill="#D1D6DB"/>'},
+ bag:function(c){return '<rect x="-50" y="-26" width="100" height="70" rx="14" fill="'+c+'"/><rect x="-20" y="-46" width="40" height="26" rx="8" fill="none" stroke="#191F28" stroke-width="8"/><rect x="-50" y="0" width="100" height="8" fill="#fff" opacity=".5"/><rect x="-8" y="-4" width="16" height="16" rx="3" fill="#FFF6B0"/>'},
+ heart:function(c){return '<path d="M0 40C-60 0-46-46-14-40C-4-38 0-30 0-26C0-30 4-38 14-40C46-46 60 0 0 40Z" fill="'+c+'"/><circle cx="-20" cy="-22" r="7" fill="#fff" opacity=".6"/>'},
+ doc:function(c){return '<rect x="-40" y="-50" width="80" height="100" rx="12" fill="#fff" stroke="'+c+'" stroke-width="6"/><rect x="-26" y="-30" width="52" height="8" rx="4" fill="'+c+'"/><rect x="-26" y="-12" width="40" height="7" rx="3.5" fill="#D1D6DB"/><rect x="-26" y="4" width="46" height="7" rx="3.5" fill="#D1D6DB"/><rect x="-26" y="20" width="30" height="7" rx="3.5" fill="#D1D6DB"/>'},
+ check:function(c){return '<circle r="48" fill="'+c+'"/><path d="M-22 0l14 15 30-30" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'},
+ gift:function(c){return '<rect x="-46" y="-14" width="92" height="58" rx="10" fill="'+c+'"/><rect x="-52" y="-32" width="104" height="24" rx="8" fill="'+c+'"/><rect x="-7" y="-32" width="14" height="76" fill="#fff" opacity=".8"/><path d="M0-32C-30-62-50-34 0-32C50-34 30-62 0-32Z" fill="none" stroke="#191F28" stroke-width="6"/>'}
+};
+function svgCard(d,v){
+  var W=1080,H=1920,c=d.c,o=[],y;
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">');
+  o.push('<rect width="'+W+'" height="'+H+'" fill="#F2F4F6"/>');
+  o.push('<rect x="60" y="60" width="960" height="1800" rx="56" fill="#fff"/>');
+  o.push('<rect x="60" y="60" width="960" height="560" rx="56" fill="'+c+'" opacity=".12"/><rect x="60" y="560" width="960" height="60" fill="#fff"/>');
+  o.push('<text x="130" y="190" font-size="40" font-weight="800" fill="'+c+'">'+E(v.me)+'</text>');
+  o.push('<g transform="translate(880 190) scale(1.3)">'+IC[d.ic](c)+'</g>');
+  y=400;d.hd.forEach(function(l){o.push('<text x="130" y="'+y+'" font-size="80" font-weight="900" fill="#191F28" letter-spacing="-3">'+E(F(l,v))+'</text>');y+=104});
+  y=660;
+  if(d.day){
+    o.push('<rect x="130" y="'+y+'" width="820" height="180" rx="32" fill="#F9FAFB" stroke="#E5E8EB" stroke-width="3"/>');
+    o.push('<text x="180" y="'+(y+74)+'" font-size="46" font-weight="800" fill="#191F28">📅 '+E(v.day)+'</text>');
+    o.push('<text x="180" y="'+(y+138)+'" font-size="46" font-weight="800" fill="#191F28">📍 '+E(v.at)+'</text>');
+    y+=230;
+  }
+  o.push('<text x="130" y="'+(y+30)+'" font-size="42" font-weight="900" fill="'+c+'">만나서 같이 볼 것</text>');y+=72;
+  d.pts.forEach(function(p,i){
+    var L=wrap(F(p,v),14);
+    o.push('<circle cx="166" cy="'+(y+44)+'" r="36" fill="'+c+'"/><text x="166" y="'+(y+59)+'" font-size="42" font-weight="900" fill="#fff" text-anchor="middle">'+(i+1)+'</text>');
+    L.forEach(function(t,j){o.push('<text x="236" y="'+(y+62+j*62)+'" font-size="50" font-weight="700" fill="#191F28">'+E(t)+'</text>')});
+    y+=48+L.length*62});
+  var A=wrap(F(d.ask,v),17),ah=60+A.length*56;
+  y=Math.min(Math.max(y+40,1380),1750-ah);
+  o.push('<rect x="130" y="'+y+'" width="820" height="'+ah+'" rx="32" fill="'+c+'"/>');
+  A.forEach(function(t,j){o.push('<text x="540" y="'+(y+72+j*56)+'" font-size="42" font-weight="800" fill="#fff" text-anchor="middle">'+E(t)+'</text>')});
+  o.push('<text x="540" y="1810" font-size="30" fill="#8B95A1" text-anchor="middle">보험료 · 보장은 보험사 심사 결과에 따릅니다</text>');
+  o.push('</svg>');return o.join('');
+}
+/* 한 줄이 길면 띄어쓰기에서 나눔 — 카드 밖으로 안 나가게 */
+function wrap(t,n){var w=String(t).split(' '),L=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>n){L.push(c);c=x}else c=c?c+' '+x:x});if(c)L.push(c);return L}
+function draw(){var v=V(),h='';DC_CARD.forEach(function(d,i){
+  h+='<div class="card"><div class="st">'+E(d.st)+'</div><div class="when">'+E(d.when)+' · <a href="db-guide.html#'+d.ch+'">가이드북 그 장</a></div>'+svgCard(d,v)+
+     '<div class="say"><b>같이 보낼 문자</b>'+E(F(d.say,v))+'</div>'+
+     '<div class="row"><button type="button" data-i="'+i+'" data-a="txt">📋 문자 복사</button><button type="button" class="pri" data-i="'+i+'" data-a="png">🖼 이미지 저장</button></div></div>'});
+  $('grid').innerHTML=h}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},1800)}
+function copy(t){function ok(){toast('복사했어요 — ○ 칸만 바꿔 쓰세요')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){old(t)})}else old(t);
+  function old(x){var a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('길게 눌러 복사하세요')}document.body.removeChild(a)}}
+function png(d){var s=svgCard(d,V()),img=new Image(),u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+  img.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1920;var x=cv.getContext('2d');x.drawImage(img,0,0);
+    try{var a=document.createElement('a');a.download='APEX_카드_'+d.k+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);toast('이미지를 저장했어요')}catch(e){toast('저장이 막혔어요 — 카드를 길게 눌러 저장하세요')}};
+  img.onerror=function(){toast('저장이 막혔어요 — 카드를 길게 눌러 저장하세요')};img.src=u}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;var d=DC_CARD[+b.getAttribute('data-i')];
+  if(b.getAttribute('data-a')==='txt')copy(F(d.say,V()));else png(d)});
+['f-cu','f-me','f-day','f-at'].forEach(function(i){$(i).addEventListener('input',draw)});
+draw();
+</script>
+</body>
+</html>

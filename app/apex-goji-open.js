@@ -57,7 +57,8 @@
   function register() {
     if (typeof CUSTOM === 'undefined') return false;
     CUSTOM.unshift({ tab: 'ref_underwrite', render: card });
-    CUSTOM.unshift({ tab: 'med_disclosure', render: card });   // 2026-11-26 고지체크가 메인 메뉴 — 고객 링크(본인인증)도 여기서
+    /* 2026-11-26 고지체크가 메인 메뉴 — 고객 본인인증으로 여는 단추는 판 X906 부터 그 화면의 고지체크 카드
+       (apex-alril-claim.js) 안에 한 줄로 섭니다. 카드가 둘 서던 것을 하나로 — 여는 법(gojiOpen)은 여기 그대로. */
     return true;
   }
   if (!register()) document.addEventListener('DOMContentLoaded', register);

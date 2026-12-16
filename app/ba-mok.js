@@ -11,7 +11,7 @@
 
    ── ① 🪵 목각 테마 ─────────────────────────────────────────────────
    ★ 목각 = 본체 「오늘」 이 입은 옷(app/ui.css 의 --t-*) — 회백 판(#F2F4F6) 위 흰 카드,
-     파랑 하나(#1A56DB), 글씨 #191F28. <b>색을 새로 지어내지 않았습니다</b> (1번):
+     파랑 하나(#5025FF), 글씨 #191F28. <b>색을 새로 지어내지 않았습니다</b> (1번):
      파랑·잉크·선·판은 ui.css 의 --t-* 그대로, 나머지 몇은 이 화면 .show 가 이미 쓰는 값입니다.
    ★ 규칙을 새로 쓰지 않고 <b>토큰(--e-*)만 갈아 끼웁니다</b> — 이 화면은 색을 전부
      --e-* 로 받으므로, html.bmk 한 곳에서 값을 바꾸면 1,000곳이 따라옵니다 (5번).
@@ -62,10 +62,10 @@
   var CSS = [
     /* ── 토큰만 갈아 끼웁니다 — 값의 출처는 머리글 ① ── */
     'html.bmk{',
-    ' --e-ora:#1A56DB;--e-ora-p:#123A96;--e-ora-l:#93C5FD;--e-ora-ll:#BFDBFE;--e-ora-d:#1A56DB;',
+    ' --e-ora:#5025FF;--e-ora-p:#3D12E6;--e-ora-l:#C7B2FF;--e-ora-ll:#DDD3FF;--e-ora-d:#5025FF;',
     ' --e-ink:#191F28;--e-ink2:#4E5968;--e-sub:#4E5968;--e-mute:#6B7684;',
     ' --e-bg:#F2F4F6;--e-panel:#E5E8EB;--e-line:#E5E8EB;--e-line2:#E5E8EB;--e-card:#FFFFFF;',
-    ' --e-soft:#F9FAFB;--e-navy2:#123A96;--e-tint:#EBF3FF;--e-tint2:#F8FAFC;',
+    ' --e-soft:#F9FAFB;--e-navy2:#3D12E6;--e-tint:#F2EEFF;--e-tint2:#F8FAFC;',
     /* 칸 띠(jb-*)의 「조용한」 회색 — 토스판 시안(=목각)의 --t-sub 그대로. 일곱 띠는 여전히 서로 다릅니다 */
  ' --t-sub:#6B7684;--t-sub2:#8B95A1;',
     ' --sf:\'Pretendard Variable\',Pretendard,-apple-system,\'Malgun Gothic\',sans-serif;',
@@ -79,17 +79,17 @@
     ' html.bmk .bg{background-image:none;background-color:#F9FAFB;border-color:#EEF0F3;box-shadow:none}',
     ' html.bmk input,html.bmk select,html.bmk textarea,html.bmk .f input,html.bmk .f select,html.bmk .st input{',
     '   background-image:none;background-color:#FFFFFF;border-color:#B0B8C1;box-shadow:none}',
-    ' html.bmk .f input:focus,html.bmk .f select:focus,html.bmk .st input:focus{border-color:#1A56DB;box-shadow:0 0 0 3px #EBF3FF}',
+    ' html.bmk .f input:focus,html.bmk .f select:focus,html.bmk .st input:focus{border-color:#5025FF;box-shadow:0 0 0 3px #F2EEFF}',
     ' html.bmk .tab,html.bmk .mini,html.bmk .btn.g,html.bmk .btn.xlb,html.bmk .btn.d,html.bmk .btn.n{',
     '   background-image:none;background-color:#FFFFFF;border-color:#E5E8EB;box-shadow:none}',
     ' html.bmk .btn,html.bmk .tab.on,html.bmk .mini.on,html.bmk .mini.go,html.bmk .card>h2 .n{',
     '   background-image:none;box-shadow:none}',
-    ' html.bmk .btn:not(.g):not(.xlb):not(.d):not(.n){background-color:#1A56DB;border-color:#1A56DB}',
+    ' html.bmk .btn:not(.g):not(.xlb):not(.d):not(.n){background-color:#5025FF;border-color:#5025FF}',
     ' html.bmk .btn:active,html.bmk .tab:active,html.bmk .mini:active{background-image:none;box-shadow:none;filter:brightness(.96)}',
-    /* 머리띠 — 「오늘」 아침 보고의 남색→파랑 (흰 글 대비 #123A96 11.0 · #1A56DB 6.4) */
-    ' html.bmk .bar{background-color:#123A96;background-image:linear-gradient(120deg,#123A96 0%,#1A56DB 100%);box-shadow:0 2px 10px -6px rgba(0,0,0,.25)}',
+    /* 머리띠 — 「오늘」 아침 보고의 남색→파랑 (흰 글 대비 #3D12E6 11.0 · #5025FF 6.4) */
+    ' html.bmk .bar{background-color:#3D12E6;background-image:linear-gradient(120deg,#3D12E6 0%,#5025FF 100%);box-shadow:0 2px 10px -6px rgba(0,0,0,.25)}',
     ' html.bmk .bar .tab{background-color:rgba(0,0,0,.18);background-image:none;border-color:rgba(255,255,255,.34);box-shadow:none;color:#fff}',
-    ' html.bmk .bar .tab.on,html.bmk .bar .mini.on{background:#fff;border-color:#fff;color:#123A96;box-shadow:0 1px 4px rgba(0,0,0,.2)}',
+    ' html.bmk .bar .tab.on,html.bmk .bar .mini.on{background:#fff;border-color:#fff;color:#3D12E6;box-shadow:0 1px 4px rgba(0,0,0,.2)}',
     ' html.bmk .bar2{background-image:none;background-color:#FFFFFF;box-shadow:inset 0 -1px 0 #E5E8EB}',
     ' html.bmk .card::before{box-shadow:none}',
     '}',
@@ -107,12 +107,12 @@
     '.bmk-b{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #E5E8EB;background:#fff;color:#191F28;',
     ' font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:inherit}',
     '.bmk-b:hover{background:#F9FAFB}',
-    '.bmk-b.pri{background:#1A56DB;border-color:#1A56DB;color:#fff}',
-    '.bmk-b.pri:hover{background:#123A96}',
+    '.bmk-b.pri{background:#5025FF;border-color:#5025FF;color:#fff}',
+    '.bmk-b.pri:hover{background:#3D12E6}',
     /* 숫자 칸 — 「오늘」 의 「고객 N분」 칸과 같은 결 */
     '.bmk-kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px}',
     '.bmk-kpi .k{background:#F9FAFB;border-radius:14px;padding:12px 14px;min-width:0}',
-    '.bmk-kpi .k b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#1A56DB;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.bmk-kpi .k b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#5025FF;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.bmk-kpi .k b.ink{color:#191F28}.bmk-kpi .k b.neg{color:#B42318}.bmk-kpi .k b.pos{color:#065F46}',
     '.bmk-kpi .k .lb{display:block;font-size:13px;color:#4E5968;font-weight:600;margin-top:2px}',
     '.bmk-kpi .k .sm{display:block;font-size:13px;color:#4E5968;margin-top:1px}',
@@ -135,17 +135,17 @@
     '.bmk-t td.n small{display:block;font-size:13px;font-weight:500;color:#4E5968}',
     '.bmk-t td.b{color:#4E5968}',
     '.bmk-t td.a{font-weight:800;color:#191F28}',
-    '.bmk-t td.d.up{color:#1A56DB;font-weight:800}.bmk-t td.d.dn{color:#B42318;font-weight:800}',
+    '.bmk-t td.d.up{color:#5025FF;font-weight:800}.bmk-t td.d.dn{color:#B42318;font-weight:800}',
     '.bmk-t td.x{text-align:center}',
     '.bmk-t tr.bmk-gp td{background:#F2F4F6;color:#191F28;font-weight:800;text-align:left;font-size:14px;padding:8px 12px}',
     '.bmk-t tr.bmk-gp td em{font-style:normal;font-weight:600;color:#4E5968;font-size:13px;margin-left:6px}',
-    '.bmk-t tr.bmk-pm td{background:#EBF3FF;font-weight:800;border-bottom:0}',
+    '.bmk-t tr.bmk-pm td{background:#F2EEFF;font-weight:800;border-bottom:0}',
     '.bmk-t tr:hover td:not([colspan]){background:#FAFBFC}',
     '.bmk-t .mt{color:#6B7684;font-weight:500}',
     '.bmk-t .hand{display:inline-block;margin-left:4px;font-size:12px;font-weight:700;color:#8A5A12;background:#FBF3E4;border-radius:6px;padding:0 5px}',
     /* 결과 알약 — 글자 + 색 (색만으로 나르지 않습니다) */
     '.bmk-p{display:inline-block;min-width:66px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:800;text-align:center}',
-    '.bmk-p.up{background:#EBF3FF;color:#1A56DB}.bmk-p.nw{background:#EAF4EF;color:#065F46}',
+    '.bmk-p.up{background:#F2EEFF;color:#5025FF}.bmk-p.nw{background:#EAF4EF;color:#065F46}',
     '.bmk-p.dn,.bmk-p.go{background:#FBEFED;color:#B42318}.bmk-p.sm{background:#F2F4F6;color:#4E5968}',
     '.bmk-p.no{background:#fff;color:#6B7684;border:1px dashed #D1D6DB}',
     '.bmk-foot{font-size:13px;color:#4E5968;margin:10px 2px 0;line-height:1.6}',
@@ -522,6 +522,7 @@
   g.bmkCmpCard = bmkCmpCard; g.bmkCmpHtml = bmkCmpHtml; g.bmkCmpF = bmkCmpF; g.bmkCmpOpen = bmkCmpOpen; g.bmkClose = bmkClose;
   g.bmkXlOpen = bmkXlOpen; g.bmkXlTab = bmkXlTab; g.bmkXlZoom = bmkXlZoom; g.bmkXlDown = bmkXlDown;
   g.bmkData = bmkData;
+  g.bmkAmt = amt; g.BMK_PL = PL;   /* 판 X832 — 전 · 후 좌우 판(ba-sig.js)이 금액 글 · 상태 이름을 이 한 곳에서 빌립니다 (5번) */
 
   bmkCssOn();
   bmkThemeApply();

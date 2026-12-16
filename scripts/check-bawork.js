@@ -113,16 +113,16 @@ srv.listen(PORT, async () => {
   is(/cancel/.test(r3.cls) && /해지/.test(r3.on) && /빠집니다/.test(r3.txt), '줄이 해지로 보이고 글자로도 말한다 — 「' + r3.on + '」');
   await pg.evaluate((i) => setAct(i, 'keep'), r3.i);
 
-  head('[4] ✏️ 고치기 → 예전 편집판 그대로');
+  head('[4] ✏️ 고치기 → 예전 편집판 그대로 (판 X943 부터 팝업 안에)');
   const r4 = await pg.evaluate(() => {
     document.querySelector('#bwkHave .bwk-row .bwk-ic').click();
-    const ed = document.querySelector('#bwkHave .bwk-edit .pol.open');
+    const ed = document.querySelector('#bwkPop .pol.open');
     const has = !!(ed && ed.querySelector('input'));
-    polFold(S.before[0].id);
-    return { has, back: !document.querySelector('#bwkHave .bwk-edit') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
+    bwkPopClose();
+    return { has, back: !document.querySelector('#bwkPop') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
   });
-  is(r4.has, '편집판(.pol.open · 적는 칸)이 그 줄 자리에 펴진다');
-  is(r4.back, '다시 접으면 한 줄로 돌아온다');
+  is(r4.has, '편집판(.pol.open · 적는 칸)이 팝업에 뜬다');
+  is(r4.back, '닫으면 한 줄 그대로 돌아온다');
 
   head('[5] 지운 기능이 없다 — 예전 단추가 하는 일이 작업대 어딘가에');
   const r5 = await pg.evaluate(() => {
@@ -172,7 +172,7 @@ srv.listen(PORT, async () => {
   const r8 = await pp.evaluate(() => {
     const small = [];
     [].forEach.call(document.querySelectorAll('#app .bwk button, #app .bwk select, #app .bwk input'), (x) => {
-      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit')) return;
+      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit, .bwk-pop')) return;
       if (r.height < 44) small.push((x.textContent || x.tagName).trim().slice(0, 12) + ' ' + Math.round(r.height));
     });
     const dk = document.querySelector('.bwk-dock'), ds = dk && getComputedStyle(dk);
@@ -273,9 +273,10 @@ srv.listen(PORT, async () => {
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
   /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
-  is(m1.top.length === 5 && m1.topVis === 5 && m1.nVis === 6 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 다섯 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
-  is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
-    '다섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  /* 판 X830 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
+  is(m1.top.length === 4 && m1.topVis === 4 && m1.nVis === 5 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 넷 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
+  is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
+    '넷 = 🧠 두뇌 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
   is(m1.sideDup.length === 0 && m1.side >= 20, '★ 오른쪽 줄 통째(메뉴 + 결과 칸 ' + m1.side + '개) — 같은 일 단추 두 번 0 ' + (m1.sideDup.length ? '⟨' + m1.sideDup.join(' · ') + '⟩' : '') + ' (엑셀 미리보기 · 실명 엑셀도 하나로 셉니다)');
   is(m1.resBtns.length <= 3 && m1.resBtns.some((c) => /go\('show'\)/.test(c)) && m1.resBtns.some((c) => /baSaveToClient/.test(c)), '결과 칸에는 숫자 · 빠지는 담보 · 👤 보여주기 · 💾 고객 365일에 담기만 (' + m1.resBtns.join(' / ') + ')');
   is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');

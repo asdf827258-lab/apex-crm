@@ -304,14 +304,18 @@
   function dbRow() { return T(function () { return g.CUS.db; }, null); }
   function stageOf() { var d = dbRow(); return (d && d.stage) ? String(d.stage) : ''; }
   /* 단계 여섯 칸 — 시안 그대로. 라이브 단계(APEX_STAGE.order)를 칸에 담습니다.
-     「보장분석」 은 라이브에 따로 된 단계가 없어(AP 안에서 함) 「지금」 으로는 안 켜지고, 제안(PC)부터 「지남」 으로 켜집니다 */
+     ★ 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — AP 가 만남 · 보장분석 · 제안을 다 품습니다.
+       그래서 「보장분석」 · 「제안」 두 칸은 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜지고, 청약(PC)부터 「지남」 으로 켜집니다.
+       ★ 판 X950 (2026-12-15 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」) — 칸 뜻은 AP = 첫 만남 · 보장분석, PC = 제안 · 청약.
+         라이브 단계 값은 그대로라 켜지는 칸도 그대로입니다(제안만 따로 된 값은 없습니다).
+       청약 칸은 옛 뜻 「CS」(청약 중)로 적힌 분도 받습니다(APEX_STAGE.posOf 와 같은 자) · 관리 칸이 새 CS 입니다 */
   var STG = [
     { t: '첫 전화', ab: 'TA', s: ['미접촉', '부재', 'TA'] },
     { t: '첫 만남', ab: 'AP', s: ['AP'] },
     { t: '보장분석', ab: '', s: [] },
-    { t: '제안', ab: 'PC', s: ['PC'] },
-    { t: '청약', ab: 'CS', s: ['CS'] },
-    { t: '관리', ab: '', s: ['계약완료', '증권전달', '소개완료'] }
+    { t: '제안', ab: '', s: [] },
+    { t: '청약', ab: 'PC', s: ['PC', 'CS'] },
+    { t: '관리', ab: 'CS', s: ['계약완료', '증권전달', '소개완료'] }
   ];
   function stgI(st) { for (var i = 0; i < STG.length; i++) if (STG[i].s.indexOf(st) >= 0) return i; return -1; }
   function ageNum(id) { var b = base(id); var a = T(function () { return g.oscAge(b.by); }, null); a = parseInt(a, 10); return isNaN(a) ? null : a; }
@@ -365,10 +369,10 @@
       return '<button type="button" class="' + (ci < 0 ? '' : (k < ci ? 'past' : (k === ci ? 'cur' : ''))) + '" onclick="cuwSheet(\'stage\')">' + x.t + (x.ab ? '<small>' + x.ab + '</small>' : '') + '</button>';
     }).join('') + '</div>' + wonBtn();
   }
-  /* ✓ 계약됐어요 — 청약(CS) 단계일 때만 · 오늘 화면의 그 시트(HOME_V2.won · 판 X526 시안 openClose) */
+  /* ✓ 계약됐어요 — 청약(PC · 옛 뜻 CS) 단계일 때만 · 오늘 화면의 그 시트(HOME_V2.won · 판 X526 시안 openClose) */
   function wonBtn() {
     var d = dbRow();
-    if (!d || !d.id || stageOf() !== 'CS' || !T(function () { return typeof g.HOME_V2.won === 'function'; }, false)) return '';
+    if (!d || !d.id || !/^(PC|CS)$/.test(stageOf()) || !T(function () { return typeof g.HOME_V2.won === 'function'; }, false)) return '';
     return '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(d.id) + '\')">✓ 계약됐어요</button>';
   }
   /* 다음 할 일 — 요약 「지금 할 일」(cuwNowHtml)과 같은 차례: 오늘 약속 → 기한 지난 할 일 → 가까운 할 일 → 다음 약속 */
@@ -418,8 +422,8 @@
     return (L && L.push ? L : []).filter(function (t) { return typeof t === 'string' && t; }).map(function (t) { return { tab: t, mine: 1 }; });
   }
   var AGE_CAT = { '2030': 'hospital', '4050': 'cancer3', '60': 'care' };
-  /* STG 여섯 칸과 같은 차례 (보장분석 칸은 AP 것을 씀) */
-  var STAGE_KO = ['TA', 'AP', 'AP', 'PC', 'CS', '계약완료'];
+  /* STG 여섯 칸과 같은 차례 (보장분석 · 제안 칸은 AP 것을 씀 · 판 X858) */
+  var STAGE_KO = ['TA', 'AP', 'AP', 'AP', 'PC', '계약완료'];
   var OBJ_BY = [['think', 'many'], ['family', 'money'], ['family', 'money'], ['think', 'money'], ['money', 'family'], ['agent', 'think']];
   function catPick(c) {
     var M = T(function () { return g.MK_TALK.CATS; }, null); if (!M) return null;
@@ -537,8 +541,8 @@
       if (ci === 1) return (ad && ad < t) ? 'thanks' : 'meet';
       return 'call';
     }
-    if (ci === 3) return 'later';
-    if (ci === 4) return 'signed';
+    if (ci === 3) return 'later';    /* 제안 칸 — 판 X858 부터 라이브 단계가 없어(AP 안) 여기로는 안 옴 · 보류 카톡은 여정 줄에서 고름 */
+    if (ci === 4) return 'signed';   /* 청약(PC · 옛 뜻 CS) */
     if (ci === 5) return st === '계약완료' ? 'pdel' : 'done';
     return null;
   }
@@ -813,6 +817,8 @@
   /* 「연락 기록 전체」 — 요약 탭 밑의 연락 칸(할 일 · 기록 전체)을 펴고 그리로 내려갑니다(cv2-talk) */
   function talk() {
     var w = el('cusWin'); if (w) w.classList.add('cv2-talk');
+    /* ✂ 판 X847 — 「🧵 한 줄기」 는 접힌 한 줄(cuwFold)이라 「연락 기록 전체」 를 누르면 펴 줍니다 */
+    T(function () { var f = w.querySelector('details[data-fold="tl"]'); if (f) f.open = true; return 1; }, 0);
     T(function () { var tk = w.querySelector('[data-cus-tab~="talk"]'); if (tk) tk.scrollIntoView({ block: 'start' }); return 1; }, 0);
   }
   /* 판 X748 — 첫 화면의 ✍️ 단추 · 「＋ 기록 남기기」 는 기록 한 칸이 맡지만, 결과 없이 적는 기록(카톡 · 만남)
@@ -821,11 +827,14 @@
   function inner(c) {
     var hd = part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c);
     if (CV.tab === 'edit') return topHtml() + hd + tabsHtml() + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
-    var deep = part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
+    /* 📣 판 X956 — 「🔎 이분 자세히」 맨 위에 📆 4년 유지관리 몇 개월째 · 주고받은 한 장 · 📜 다음 한 장(몸은 apex-insight-news.js INW_CUST · 저장 없음).
+       첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
+    var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
+    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
-      foldHtml('deep', '🔎 이분 자세히', '단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
+      foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }
   function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }
@@ -1019,7 +1028,8 @@
     var h = realBand(CL.nr.length) + T(function () { try { g.cregCss(); } catch (eC) {} return g.crmOneBand(); }, '') + '<div class="list ol">', left = CL.n, shown = 0;
     if (!rows.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
-        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>';
+        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>' +
+        (q ? '' : T(function () { return g.fstHtml('list'); }, ''));   /* 👋 판 X948 — 첫 시작(index.html fst* · 한 분도 없다고 확실할 때만) */
     } else {
       GRP.forEach(function (G) {
         var L = B[G[0]]; if (!L.length || left <= 0) return;

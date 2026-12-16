@@ -22,6 +22,19 @@
      [14] 모두 만들기 → 만든 수만큼 ZIP 에 들고, 파일 이름이 「3W_주수주_성함.jpg」 · 다 그린 뒤에도 결과가 안 지워진다
      [15] ✏️ 고치기 → 한 명 화면으로 그 줄 값이 그대로 오고, 고친 판을 목록에 바꿔 넣는다
      [16] ★★ 여러 명도 서버로 안 나간다
+   ── 몇 명이든 · 어디서든 (판 X840 · 「프로그램 몇명이든 어디서든 작동이 되는지가 중요해」)
+     [17] ★★ 열둘을 연달아 만들어도 한 장도 빈 그림이 아니다 (아이폰 사파리는 버린 그림판도 한도에 세어
+          넘으면 에러 없이 빈 그림 — 그래서 다 쓴 그림판을 비웁니다) · 남은 시간을 말한다
+     [18] 카카오톡 안 브라우저면 「다른 브라우저로 열기」 가 서고, 보통 브라우저면 안 선다
+   ── 🧭 차례대로 도움말 (판 X845 · 「여기 들어가면, 차례대로 도움말로 띄워서 뭐부터 해야하는지 알려주면돼」)
+     [19] 처음 들어오면 말풍선이 「① 사진 고르기」 부터 뜨고 · 다음 › 으로 차례가 넘어가고 · 다 보면 다시 안 뜨고 ·
+          「❓ 사용법」 으로 다시 뜬다 · 여러 명 탭을 처음 열면 그 탭 안내(① 엑셀 양식 받기)가 뜬다
+     [20] ★★ 「지금 할 일」 이 차례를 따라간다 — 사진 → 주수 → 성함 → 만들기 → 저장, 금빛 테두리는 늘 한 칸
+   ── 📷 사진이 안 될 때 · 사업단·지점 · 짝 고르기 (판 X897 · 도움말 새 양식 문구 X900 · 「사진을 넣으니까 안된다 png로 다시 확인 … 사업단 소속하고 지점소속까지 … 연동」)
+     [21] ★★ 사업단 + 지점 두 칸이 「사업단 지점」 한 줄로 · 옛 양식(소속 한 칸)도 그대로 ·
+          이름으로 짝이 안 된 줄은 「사진」 칸에서 골라 짝지으면 만들 수 있게 되고, 이미 만든 다른 분 판은 안 지워진다
+     [22] ★★ 이미 상반신인 사진(배경 지운 PNG 등)은 몸을 또 안 붙인다 — 얼굴 위주 사진은 붙인다 ·
+          흰 배경에서 머리가 사진 맨 위에 닿아도 머리 위에 흰 네모가 안 남는다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -77,6 +90,8 @@ const DRAW = (skin) => {
     if (q.url().startsWith('http://127.0.0.1:' + PORT)) return rt.continue();
     return rt.abort();                       /* 바깥(글꼴 CDN) 은 막아도 돌아야 한다 */
   });
+  /* 말풍선 안내는 [19] 에서 따로 잽니다 — 여기서는 이미 본 기기로 시작 (안내가 단추를 가리지 않게) */
+  await pg.addInitScript(() => { try { localStorage.setItem('apex_banner_tour_v1', '{"one":1,"many":1}'); } catch (e) {} });
   await pg.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
   const b64 = await pg.evaluate(DRAW, SKIN);
   const buf = Buffer.from(b64, 'base64');
@@ -129,7 +144,7 @@ const DRAW = (skin) => {
   sec('[5] ★★ 사진이 서버로 안 나간다');
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -181,7 +196,12 @@ const DRAW = (skin) => {
   sec('[10] 도구 메뉴');
   const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   const grp = (IX.match(/\{group:'조직 관리',items:\[[\s\S]*?\n \]\}/) || [''])[0];
-  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && !/id:'banner3w'[^}]*hide:true/.test(grp), '🏢 조직 관리 묶음에 「3W 축하 배너」 (숨김 아님)');
+  /* 판 X878 — 조직 관리를 「팀 운영」 분류판으로 묶었습니다. 지킬 것은 「메뉴 목록에 선다」 가 아니라 <b>메뉴에서 가는 길이 있다</b>입니다 (8번):
+     목록에 그대로 서 있거나, 숨겼다면 그 묶음(HUB_MAP 의 band 분류판)이 같은 갈래에 <b>숨지 않고</b> 서 있어야 합니다 */
+  const bnHid = /id:'banner3w'[^}]*hide:true/.test(grp);
+  const bnHub = (IX.match(/\n (\w+):\{band:1[\s\S]*?\n (?=\w+:\{|\};)/g) || []).map(b => b.match(/^\n (\w+)/)[1] + '|' + /\{id:'banner3w'/.test(b)).filter(x => /\|true$/.test(x)).map(x => x.split('|')[0]);
+  const bnHubShown = bnHub.some(h => new RegExp("\\{id:'" + h + "'(?![^}]*hide:true)[^}]*\\}").test(grp));
+  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && (!bnHid || bnHubShown), '🏢 조직 관리에서 「3W 축하 배너」 로 가는 길 — ' + (bnHid ? '묶음 ' + (bnHub.join(' · ') || '없음') + (bnHubShown ? ' 이 메뉴에 섭니다' : ' 이 메뉴에 안 섭니다') : '목록에 바로 섭니다'));
   is(/\bbanner3w:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
   is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX), '누르면 renderBanner3wPage 로 열린다');
   const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
@@ -191,16 +211,17 @@ const DRAW = (skin) => {
   sec('[11] 📄 양식 왕복');
   await pg.click('#tabs button[data-v=many]');
   const ROWS = [
-    ['sample.png', '홍길동', '지점장', '온탑사업단 견본지점', 200, '네이비', 'A', '얼굴 위주'],
-    ['', '홍길순', '', '', '120주', '와인', 'b', ''],
-    ['a1', '홍길삼', '팀장', '', '', '', '', ''],
-    ['', '홍길사', '', '', 30, '', '', ''],
-    ['sample', '홍길오', '', '견본지점', 70, '보라', '두줄', '상반신']];
+    /* 칸 차례: 사진 파일 · 성함 · 직함 · 사업단 · 지점 · 주수 · 색 · 배치 · 사진 종류 */
+    ['sample.png', '홍길동', '지점장', '온탑사업단', '견본지점', 200, '네이비', 'A', '얼굴 위주'],
+    ['', '홍길순', '', '', '', '120주', '와인', 'b', ''],
+    ['a1', '홍길삼', '팀장', '', '', '', '', '', ''],
+    ['', '홍길사', '', '', '', 30, '', '', ''],
+    ['sample', '홍길오', '', '', '견본지점', 70, '보라', '두줄', '상반신']];
   const xl = await pg.evaluate(async (rows) => Array.from(new Uint8Array(await bnbTemplate(rows).arrayBuffer())), ROWS);
   const xlBuf = Buffer.from(xl);
   is(xlBuf[0] === 0x50 && xlBuf[1] === 0x4B, '양식은 zip 묶음(.xlsx)이다');
   const back = await pg.evaluate(async (a) => bnbXlsx(new Uint8Array(a).buffer), xl);
-  is(back.length === 6 && back[0][0] === '사진 파일' && back[0][4] === '주수' && back[1][1] === '홍길동' && back[1][4] === '200',
+  is(back.length === 6 && back[0][0] === '사진 파일' && back[0][3] === '사업단' && back[0][4] === '지점' && back[0][5] === '주수' && back[1][1] === '홍길동' && back[1][5] === '200',
      '이 화면이 다시 읽으면 머리글·값이 그대로 — ' + JSON.stringify(back[1]));
   const csvRows = await pg.evaluate(() => bnbCsv('\uFEFF성함,주수,사진 파일\r\n"홍길동",50,"a.jpg"\r\n'));
   is(csvRows[0][0] === '성함' && csvRows[1][1] === '50', 'CSV(BOM · 따옴표)도 읽는다');
@@ -248,11 +269,139 @@ const DRAW = (skin) => {
   await pg.waitForFunction(() => /바꿔 넣었/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 10000 });
   is(await pg.evaluate(() => bnb.items[1].size === 110 && !!bnb.items[1].blob), '목록의 그 줄이 고친 판으로 (크기 110%)');
 
+  sec('[21] ★★ 사업단 + 지점 · 사진 짝 고르기');
+  await pg.click('#tabs button[data-v=many]'); await pg.waitForTimeout(200);
+  const orgs = await pg.evaluate(() => bnb.items.map(it => it.org));
+  is(orgs[0] === '온탑사업단 견본지점' && orgs[4] === '견본지점', '사업단 + 지점이 한 줄로 — ' + JSON.stringify(orgs));
+  const oldOrg = await pg.evaluate(() => { const m = bnbMap(['성함', '소속', '주수']); return m.org === 1 && m.unit == null; });
+  is(oldOrg, '옛 양식 「소속」 한 칸도 소속으로 읽는다');
+  const before = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, made: bnb.items.filter(it => it.blob).length, opts: document.querySelectorAll('select.bnb-pick').length }));
+  is(!before.ok && before.opts === 5, '짝 없는 줄(홍길사)도 「사진」 칸이 선다 — ' + JSON.stringify(before));
+  /* 판 X900 — 「지금 할 일」 이 짝 안 된 분을 먼저 짚는다(새 양식 도움말) · 이미 만든 판이 있으면 ZIP 이 먼저라 그때는 안 짚음 */
+  const nowPick = await pg.evaluate(() => { bnb.items.forEach(it => { it._b = it.blob; it.blob = null; }); bntPaintNext(); const t = document.getElementById('bntNow').textContent; bnb.items.forEach(it => { it.blob = it._b; delete it._b; }); bntPaintNext(); return t; });
+  is(/사진 짝이 안 된 분 1명/.test(nowPick), '「지금 할 일」 이 짝 안 된 분을 먼저 짚는다 — ' + nowPick);
+  await pg.selectOption('select.bnb-pick[data-ri="3"]', { label: 'sample.png' });
+  await pg.waitForTimeout(300);
+  const after = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, how: bnb.items[3].match, made: bnb.items.filter(it => it.blob).length }));
+  is(after.ok && after.how === 'hand', '사진을 고르면 그 줄이 「만들 수 있음 · 손으로 고름」 — ' + JSON.stringify(after));
+  is(after.made === before.made && after.made >= 3, '이미 만든 다른 분 판은 그대로 (' + before.made + ' → ' + after.made + ')');
+  await pg.click('#tabs button[data-v=one]'); await pg.waitForTimeout(200);
+
+  sec('[22] ★★ 이미 상반신 · 흰 배경 윗머리');
+  const ph = await pg.evaluate(async () => {
+    async function mk(draw, w, h, png){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
+      const im = new Image(); await new Promise(r => { im.onload = r; im.src = c.toDataURL('image/png'); }); return im; }
+    /* ① 배경 지운 상반신 PNG — 머리 작고 몸이 길게 */
+    const half = await mk(x => { x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 160, 120, 150, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 190, 85, 110, 0, 0, 7); x.fill();
+      x.fillStyle = '#23212a'; x.beginPath(); x.moveTo(40, 1300); x.lineTo(60, 420); x.quadraticCurveTo(300, 330, 540, 420); x.lineTo(560, 1300); x.fill(); }, 600, 1300);
+    const ch = bnCutout(half, 14), ah = bnAuto(ch);
+    /* ② 얼굴 위주 사진(회색 바탕) */
+    const close = await mk(x => { x.fillStyle = '#c4c4cc'; x.fillRect(0, 0, 600, 900); x.fillStyle = '#23212a'; x.fillRect(0, 700, 600, 200);
+      x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 380, 220, 270, 0, 0, 7); x.fill(); x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 430, 150, 190, 0, 0, 7); x.fill(); }, 600, 900);
+    const ac = bnAuto(bnCutout(close, 14));
+    /* ③ 흰 배경 · 머리가 맨 위에 닿음 */
+    const white = await mk(x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 1000); x.fillStyle = '#4a2c1e'; x.beginPath(); x.ellipse(300, 120, 150, 180, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 170, 100, 130, 0, 0, 7); x.fill(); x.fillStyle = '#23212a'; x.fillRect(80, 330, 440, 670); }, 600, 1000);
+    const cw = bnCutout(white, 14), w = cw.w, aAt = (X, Y) => cw.a[Math.round(Y*cw.h/1000)*w + Math.round(X*w/600)];
+    return { halfAuto: !!(ah && ah.half), closeAuto: !!(ac && ac.half), bgTopLeft: aAt(60, 4), bgTopRight: aAt(540, 4), hairTop: aAt(300, 4) };
+  });
+  is(ph.halfAuto === true, '배경 지운 상반신 PNG → 「이미 상반신」 으로 알아본다');
+  is(ph.closeAuto === false, '얼굴 위주 사진 → 몸을 붙인다(상반신 아님)');
+  is(ph.bgTopLeft < 0.5 && ph.bgTopRight < 0.5 && ph.hairTop > 0.5, '흰 배경 맨 윗줄 — 바탕은 지우고 머리는 남긴다 ' + JSON.stringify(ph));
+  await pg.setInputFiles('#file', { name: 'half.png', mimeType: 'image/png', buffer: Buffer.from(await pg.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 1300; const x = c.getContext('2d');
+    x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 160, 120, 150, 0, 0, 7); x.fill(); x.fillStyle = 'rgb(236,206,190)'; x.beginPath(); x.ellipse(300, 190, 85, 110, 0, 0, 7); x.fill();
+    x.fillStyle = '#23212a'; x.beginPath(); x.moveTo(40, 1300); x.lineTo(60, 420); x.quadraticCurveTo(300, 330, 540, 420); x.lineTo(560, 1300); x.fill();
+    return c.toDataURL('image/png').split(',')[1]; }), 'base64') });
+  await pg.waitForFunction(() => /상반신/.test(document.getElementById('msg').textContent), null, { timeout: 30000 }).catch(() => {});
+  const md = await pg.evaluate(() => ({ mode: bnState.mode, chip: document.querySelector('#modes [aria-pressed=true]').getAttribute('data-v'), msg: document.getElementById('msg').textContent }));
+  is(md.mode === 'asis' && md.chip === 'asis' && /이미 상반신/.test(md.msg), '한 명 화면 — 상반신 PNG 를 넣으면 「이미 상반신」 이 저절로 골라지고 그렇다고 말한다 — ' + md.msg.slice(0, 60));
+  await pg.click('#modes button[data-v=body]'); await pg.waitForTimeout(400);
+  is(await pg.evaluate(() => bnState.mode === 'body' && bnState.modeUser === true), '직접 「얼굴 위주」 를 누르면 그대로 따른다');
+
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
-  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner\/)/.test(r.u));
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
+
+  sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
+  const many = []; for (let i = 0; i < 12; i++) many.push(['sample.png', '홍길' + i, '지점장', '', '견본지점', 10 + i, ['네이비','와인','블랙골드','샴페인'][i % 4], i % 2 ? 'B' : 'A', '']);
+  const xl12 = await pg.evaluate(async (r) => Array.from(new Uint8Array(await bnbTemplate(r).arrayBuffer())), many);
+  await pg.click('#tabs button[data-v=many]');
+  await pg.setInputFiles('#bnbXl', { name: '열둘.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(xl12) });
+  await pg.setInputFiles('#bnbPh', [{ name: 'sample.png', mimeType: 'image/png', buffer: buf }]);
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12, null, { timeout: 20000 });
+  const msgs = new Set();
+  await pg.exposeFunction('__bnMsgSeen', (t) => msgs.add(t));
+  await pg.evaluate(() => { const m = document.getElementById('bnbMsg'); new MutationObserver(() => window.__bnMsgSeen(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });
+  await pg.click('#bnbGo');
+  await pg.waitForFunction(() => /완성|멈췄/.test(document.getElementById('bnbMsg').textContent), null, { timeout: 300000 });
+  const res12 = await pg.evaluate(async () => {
+    let made = 0, blank = 0;
+    for (const it of bnb.items){
+      if (!it.blob) continue; made++;
+      const bm = await createImageBitmap(it.blob), c = document.createElement('canvas'); c.width = 50; c.height = 150;
+      const x = c.getContext('2d'); x.drawImage(bm, 0, 0, 50, 150);
+      const a = x.getImageData(25, 20, 1, 1).data, b = x.getImageData(25, 110, 1, 1).data;   /* 위 3W 자리 · 아래 사람 자리 */
+      if (a[0] + a[1] + a[2] < 6 || (b[0] === a[0] && b[1] === a[1] && b[2] === a[2])) blank++;
+    }
+    return { made, blank };
+  });
+  is(res12.made === 12 && res12.blank === 0, '열둘 모두 그려졌고 빈 그림 0 — ' + JSON.stringify(res12));
+  is([...msgs].some(t => /남은 시간 약/.test(t)), '만드는 동안 남은 시간을 말한다 — ' + ([...msgs].find(t => /남은 시간/.test(t)) || '없음'));
+
+  sec('[18] 카카오톡 안 브라우저');
+  is(await pg.$eval('#inapp', e => e.hidden), '보통 브라우저에서는 안내가 안 선다');
+  const kctx = await br.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 KAKAOTALK 10.4.5' });
+  const kp = await kctx.newPage();
+  await kp.route('**://**', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + PORT) ? rt.continue() : rt.abort());
+  await kp.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
+  const kin = await kp.evaluate(() => ({ shown: !document.getElementById('inapp').hidden, href: document.getElementById('inappGo').getAttribute('href') }));
+  is(kin.shown && /^kakaotalk:\/\/web\/openExternal\?url=http/.test(kin.href), '카카오톡이면 안내 + 바깥 브라우저 주소 — ' + kin.href.slice(0, 60));
+  await kctx.close();
+
+  sec('[19] 🧭 차례대로 도움말');
+  const tctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  const tp = await tctx.newPage();
+  const terr = []; tp.on('pageerror', e => terr.push(e.message));
+  await tp.route('**://**', (rt) => rt.request().url().startsWith('http://127.0.0.1:' + PORT) ? rt.continue() : rt.abort());
+  await tp.goto('http://127.0.0.1:' + PORT + '/app/banner.html');
+  await tp.waitForSelector('#bntTip', { timeout: 8000 }).catch(() => {});
+  const tip1 = await tp.$eval('#bntTip', e => e.innerText).catch(() => '');
+  is(/1 \/ 8/.test(tip1) && /사진 고르기/.test(tip1), '처음 들어오면 말풍선 — 「1 / 8 · ① 사진 고르기」 — ' + tip1.split('\n').slice(0, 2).join(' '));
+  const inView = await tp.evaluate(() => { const r = document.getElementById('bntTip').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+  is(inView, '폰 화면(390) 안에 말풍선이 다 들어온다');
+  await tp.click('#bntTip button[data-a=next]');
+  is(/주수/.test(await tp.$eval('#bntTip', e => e.innerText)), '「다음 ›」 → ② 주수');
+  for (let i = 0; i < 7; i++) await tp.click('#bntTip button[data-a=next]');
+  is(!(await tp.$('#bntTip')), '끝까지 넘기면 닫힌다');
+  await tp.reload(); await tp.waitForTimeout(900);
+  is(!(await tp.$('#bntTip')), '한 번 본 기기에는 다시 저절로 안 뜬다');
+  await tp.click('#bntHelp'); await tp.waitForSelector('#bntTip', { timeout: 4000 }).catch(() => {});
+  is(/사진 고르기/.test(await tp.$eval('#bntTip', e => e.innerText).catch(() => '')), '「❓ 사용법」 으로 다시 뜬다');
+  await tp.click('#bntTip button[data-a=stop]');
+  await tp.click('#tabs button[data-v=many]'); await tp.waitForSelector('#bntTip', { timeout: 4000 }).catch(() => {});
+  is(/엑셀 양식 받기/.test(await tp.$eval('#bntTip', e => e.innerText).catch(() => '')), '여러 명 탭을 처음 열면 그 탭 안내 — ① 엑셀 양식 받기');
+  await tp.click('#bntTip button[data-a=stop]');
+  await tp.click('#tabs button[data-v=one]'); await tp.waitForTimeout(250);
+
+  sec('[20] ★★ 지금 할 일이 차례를 따라간다');
+  const now = async () => tp.evaluate(() => ({ t: document.getElementById('bntNow').textContent, hl: Array.from(document.querySelectorAll('.bnt-next')).map(e => e.id) }));
+  let n0 = await now(); is(/사진/.test(n0.t) && n0.hl.join() === 'drop', '처음 — 사진 · 테두리는 사진 칸 하나 — ' + JSON.stringify(n0));
+  await tp.setInputFiles('#file', { name: 'sample.png', mimeType: 'image/png', buffer: buf }); await tp.waitForTimeout(700);
+  n0 = await now(); is(/주수/.test(n0.t) && n0.hl.join() === 'weeks', '사진 고르면 — 주수 — ' + JSON.stringify(n0));
+  await tp.fill('#weeks', '50'); await tp.waitForTimeout(200);
+  n0 = await now(); is(/성함/.test(n0.t) && n0.hl.join() === 'name', '주수 적으면 — 성함 — ' + JSON.stringify(n0));
+  await tp.fill('#name', '홍길동');
+  await tp.waitForFunction(() => !document.getElementById('make').disabled, null, { timeout: 60000 }); await tp.waitForTimeout(300);
+  n0 = await now(); is(/배너 만들기/.test(n0.t) && n0.hl.join() === 'make', '성함 적으면 — 만들기 — ' + JSON.stringify(n0));
+  await tp.click('#make');
+  await tp.waitForFunction(() => /완성/.test(document.getElementById('msg').textContent), null, { timeout: 120000 }); await tp.waitForTimeout(300);
+  n0 = await now(); is(/저장|보내/.test(n0.t) && n0.hl.join() === 'share', '만들고 나면 — 저장·보내기 — ' + JSON.stringify(n0));
+  is(terr.length === 0, '도움말 화면 오류 0 — ' + terr.join(' | '));
+  await tctx.close();
 
   sec('[화면 오류]');
   is(errs.length === 0, '오류 0 — ' + errs.join(' | '));

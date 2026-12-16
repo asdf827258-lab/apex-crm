@@ -112,25 +112,26 @@ const head = (t) => console.log('\n' + t);
     /* 한 묶음을 통째로 뺀다 — 그 묶음의 담보를 다 ☐ */
     const drop = BCT_NEED.find(d => d.ks.some(k => X.keys[k] > 0));
     drop.ks.forEach(k => { if (X.keys[k] > 0) document.querySelector('#bctSum .bct-sr input[aria-label^="' + bctNm(k) + ' "]').click(); });
+    /* 판 X830 — 따라가기: ② 「이 n가지로 비교할게요」 → ③ 「한장비교 창 열기」 */
     const btn = document.querySelector('#bctSum .bct-go'), bt = btn ? btn.textContent : '';
-    const a = S.who.age; S.who.age = ''; btn.click(); const noAge = got.length; S.who.age = a;
-    document.querySelector('#bctSum .bct-go').click();
+    const a = S.who.age; S.who.age = ''; bctOc('pick'); const noAge = got.length; S.who.age = a;
+    btn.click(); const b3 = document.querySelector('#bctSum .bct-go'), bt3 = b3 ? b3.textContent : ''; b3.click();
     bctPickAll('none'); const goNone = !!document.querySelector('#bctSum .bct-go');
     bctPickAll('lost');
-    return { allSig, drop: drop.key, u: got[0] ? got[0][0] : '', noAge, bt, goNone, nm: got[0] ? got[0][1] : '' };
+    return { allSig, drop: drop.key, u: got[0] ? got[0][0] : '', noAge, bt, bt3, goNone, nm: got[0] ? got[0][1] : '' };
   });
   const needs = decodeURIComponent((r4.u.match(/needs=([^&]*)/) || [])[1] || '');
   is(r4.noAge === 0, '나이가 없으면 안 연다 — 보험료를 지어내지 않는다 (1번)');
   is(r4.allSig.indexOf(r4.drop + ':') >= 0 && needs && needs.indexOf(r4.drop + ':') < 0 && /rid=ba%7Cpick%7C/.test(r4.u),
     '★ ☐ 로 뺀 묶음(' + r4.drop + ')은 주소에 <b>없다</b> — 고른 것만 보낸다 (needs ' + needs + ')');
-  is(/고른 \d+가지로 한장 보험료 비교/.test(r4.bt) && r4.nm === 'apexBaOc', '단추에 고른 수가 적히고 · 같은 한 창(apexBaOc)으로 연다');
+  is(/이 \d+가지로 비교할게요/.test(r4.bt) && /한장비교 창 열기/.test(r4.bt3) && r4.nm === 'apexBaOc', '단추에 고른 수가 적히고(「이 n가지로 비교할게요」 → 「한장비교 창 열기」) · 같은 한 창(apexBaOc)으로 연다');
   is(!/%ED%99%8D|홍길동|name=/.test(r4.u), '주소에 고객 이름이 없다 (3번)');
   is(!r4.goNone, '하나도 안 고르면 비교 단추가 안 선다 — 빈 비교를 열지 않는다');
 
   head('[5] 저장 — 고른 것 · 돌아온 금액이 새로고침 뒤에도');
   const rid = await pg.evaluate(() => {
     const X = bctAll(), k = X.ks.find(k => bctMap(k) && bctState(k, X.C) !== 'o');
-    bctPickSet(k, false); window.__k = k;
+    bctPickSet(k, false); window.__k = k; bctFlowOk();
     const got = []; window.open = (u, n) => { got.push(u); return {}; }; bctOc('pick');
     return JSON.parse(localStorage.getItem(BCT_LS)).pick.ask.rid;
   });
@@ -152,19 +153,19 @@ const head = (t) => console.log('\n' + t);
   const r6 = await pg.evaluate(() => {
     bctSumClose(); render();
     const box = !!document.querySelector('.bct-box [onclick="bctSumOpen()"]');
-    const mb = document.querySelector('#bwkRail_top button:nth-child(2)'), menu = mb ? mb.getAttribute('onclick') || '' : '';
+    const menu = [].map.call(document.querySelectorAll('#bwkRail button[onclick]'), b => b.getAttribute('onclick')).filter(c => /bctSumOpen/.test(c)).join(' / ');
     bctSumOpen(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     const esc = getComputedStyle(document.getElementById('bctSum')).display;
     const css = [].map.call(document.querySelectorAll('style'), s => s.textContent).join('\n');
     return { box, menu, esc, pr: /@media print\{[^}]*#bctSum[^}]*display:none/.test(css), noprint: document.getElementById('bctSum').classList.contains('noprint') };
   });
-  /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 결과 칸 단추를 걷고 🧰 메뉴 한 자리만 */
-  is(!r6.box, '결과 칸 ✂️ 상자에 같은 단추를 또 세우지 않는다 — 들어가는 길은 🧰 메뉴 한 자리');
-  is(/bctSumOpen\(\)/.test(r6.menu), '🧰 메뉴 맨 앞 다섯 안에 — 두 번째 칸 (' + r6.menu + ')');
+  /* 판 X830 — 「빠진 보험으로 보험료 비교하기 눌러서 그대로 따라갈수 있도록」: 들어가는 길은 결과 칸 ✂️ 상자의 큰 단추 하나(메뉴엔 두 벌 안 둠) */
+  is(r6.box, '★ 결과 칸 ✂️ 상자에 「💯 빠진 보장으로 보험료 비교 — 따라가기」 단추');
+  is(!r6.menu, '🧰 메뉴에는 같은 단추를 또 두지 않는다 — 한 자리 (' + (r6.menu || '없음') + ')');
   is(r6.esc === 'none', 'Esc 로 닫힌다');
   is(r6.pr && r6.noprint, '인쇄 · PDF 에는 안 나온다');
 
-  head('[7] 🧰 메뉴 — 처음엔 다섯 + 「더 보기」');
+  head('[7] 🧰 메뉴 — 처음엔 넷 + 「더 보기」');
   const r7 = await pg.evaluate(() => {
     window.scrollTo(0, 0);
     const seen = (b) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
@@ -172,7 +173,7 @@ const head = (t) => console.log('\n' + t);
     bwkMore(true); const all = [].filter.call(document.querySelectorAll('#bwkRail button[onclick^="bwkClose"]'), seen).length; bwkMore(false);
     return { vis, all };
   });
-  is(r7.vis === 6, '★ 처음 보이는 메뉴 단추 6개(다섯 + 더 보기 · 판 X827) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
+  is(r7.vis === 5, '★ 처음 보이는 메뉴 단추 5개(넷 + 더 보기 · 판 X830) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
   is(r7.all >= 20, '「더 보기」 를 누르면 나머지가 다 선다 — 지운 기능 없음 (' + r7.all + '가지)');
 
   head('[8] 터진 것');
@@ -180,6 +181,6 @@ const head = (t) => console.log('\n' + t);
   is(errs.length === 0, '터진 것 0');
 
   await br.close(); srv.close();
-  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 빠진 보장 한눈에 — 골라서 한장 보험료 비교 · 메뉴는 다섯 + 더 보기');
+  console.log(bad ? ('\n✗ ' + bad + '가지가 어긋났습니다') : '\n✓ 빠진 보장 한눈에 — 골라서 한장 보험료 비교 · 메뉴는 넷 + 더 보기');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
