@@ -145,13 +145,58 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (max-width:520px){.bar h1{display:none}.vw button{padding:0 12px;font-size:15px}.grid,.facts{grid-template-columns:1fr}.wrap{padding:10px 8px 80px}.box,.card,.cc{padding:16px}.cw1{grid-template-columns:minmax(0,1fr) auto}#cv h2{font-size:24px}.bar h1{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.bar,.key,#pv{display:none!important}body{background:#fff}.cc{break-inside:avoid;border:1px solid var(--t-line)}}
+/* 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X963) */
+.fsw{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fsw .seg button{font-size:15px}
+.fcust{display:flex;gap:8px;align-items:center;font-weight:800;font-size:15px;min-height:44px;cursor:pointer}.fcust input{width:22px;height:22px}
+.ftiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ft{background:var(--t-bg);border-radius:var(--t-r-sm);padding:12px 14px}
+.ft .k{font-size:14px;color:var(--t-sub);font-weight:800}.ft .v{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.3;margin-top:2px}.ft .s{font-size:13px;color:var(--t-sub)}
+.ft.pt{background:var(--t-point-l)}.ft.pt .v{color:var(--t-point)}.ft.warn .v{color:var(--t-warn)}
+.fg{margin-top:16px;border:2px solid var(--t-ink);border-radius:var(--t-r);padding:14px 16px}
+.fgt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:18px}.fgt span{font-size:14px;color:var(--t-sub)}
+.fgb{position:relative;height:30px;background:var(--t-bg);border-radius:10px;margin:12px 0 6px;overflow:visible}
+.fgb i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.fgb i.a{background:var(--t-point)}.fgb i.b{background:var(--t-ink);z-index:1}
+.fgb em{position:absolute;top:-6px;bottom:-6px;border-left:3px dashed var(--t-neg);font-style:normal;font-size:13px;font-weight:800;color:var(--t-neg);padding-left:4px;line-height:1;z-index:2}
+.fgv{display:flex;gap:18px;font-size:17px}.fgv b{font-size:22px}.fgv .to b{color:var(--t-point)}
+.fmap{display:grid;gap:14px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.frow.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fm{background:var(--t-bg);border-radius:var(--t-r);padding:14px 16px}
+.fm.big{background:var(--t-card);border:3px solid var(--t-ink)}
+.fh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.fh b{font-size:20px}.fh span{color:var(--t-sub);font-size:15px}
+.fm.big .fh b{font-size:24px}
+.fl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:15px}
+.fn{font-weight:700}.fv{font-size:14px;color:var(--t-sub);text-align:right;white-space:nowrap}.fv b{color:var(--t-point)}
+.fb{position:relative;height:14px;background:var(--t-card);border-radius:7px;overflow:hidden;border:1px solid var(--t-line)}
+.fm.big .fb{background:var(--t-bg)}
+.fb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.fb i.af{background:var(--t-point)}.fb i.bf{background:var(--t-ink);z-index:1}
+.frisk{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.fr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:var(--t-r-sm);padding:12px 14px;background:var(--t-bg)}
+.fr .i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:var(--t-neg)}
+.fr.ok .i{background:var(--t-pos)}.fr small{display:block;color:var(--t-sub);font-size:14px}.fr .st{font-weight:800;font-size:16px;color:var(--t-neg)}.fr.ok .st{color:var(--t-pos)}
+.fp{margin-top:12px}.fph{font-weight:800;color:var(--c);border-bottom:3px solid var(--c);padding-bottom:4px;margin-bottom:6px}
+.fpi{display:grid;grid-template-columns:110px minmax(0,1.3fr) minmax(0,1.5fr) 110px 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--t-line);font-size:15px}
+.fpi .who{font-weight:800}.fpi .what small{display:block;color:var(--t-sub);font-size:13px}.fpi .pp{color:var(--t-sub)}.fpi .pw{font-weight:800;text-align:right}
+.fpi .fs{text-align:center;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--t-point-l);color:var(--t-point)}
+.fpi .pw small{display:block;font-weight:500;font-size:12px;color:var(--t-warn)}.fpi .fs.ask{background:#fff4e5;color:var(--t-warn)}
+.fpi.nx{opacity:.55}.fpi.nx .fs{background:var(--t-bg);color:var(--t-sub)}
+.fflow{margin:0;padding-left:24px;display:grid;gap:8px}.fflow li{font-size:17px}.fflow b{display:inline-block;min-width:96px;color:var(--t-point);margin-right:8px}
+.fprep>summary{cursor:pointer;font-weight:800;color:var(--t-point);min-height:44px;display:flex;align-items:center}
+.ftab{border-collapse:collapse;font-size:14px}.ftab th,.ftab td{padding:4px;border-bottom:1px solid var(--t-line);text-align:left;vertical-align:middle}
+.ftab th small{display:block;font-weight:500;color:var(--t-sub)}.ftab input{width:78px;font-size:14px;padding:4px 6px;min-height:36px}.ftab select{width:auto;font-size:14px;padding:4px 6px}
+@media (max-width:760px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}.frow.two{grid-template-columns:minmax(0,1fr)}
+  .fpi{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.fpi .what,.fpi .pp{grid-column:1/-1}}
+@media print{.bar,.fprep,.fsw .seg,.key{display:none!important}.box{break-inside:avoid}body{background:#fff}}
 </style>
 </head>
 <body>
 <div class="bar"><div class="in">
   <a class="bk" href="insight/index.html">← 상품전략기</a>
   <h1>보장분석 → 상품 추천</h1>
-  <div class="vw" role="tablist"><button id="vwP" class="on" role="tab">설계사 보기</button><button id="vwC" role="tab">고객과 함께 보기</button></div>
+  <div class="vw" role="tablist"><button id="vwP" class="on" role="tab">설계사 보기</button><button id="vwC" role="tab">고객과 함께 보기</button><button id="vwF" role="tab">👨‍👩‍👧 가족 한 장</button></div>
 </div></div>
 
 <main class="wrap">
@@ -196,6 +241,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 </div>
 
 <div id="cv" hidden></div>
+<div id="fv" hidden></div>
 </main>
 <div class="key" id="key" hidden></div>
 
@@ -219,6 +265,7 @@ const G = [
   { k: 'heart', nm: '허혈성 심장 진단비', cn: '심장 진단 때 목돈', cs: '급성심근경색보다 넓은 이름', u: 'm', re: /허혈|심근경색|심장|[235]대\s*(질병|진단)|통합\s*2대/, nd: 'heart' },
   { k: 'circ', nm: '순환계 치료비', cn: '뇌 · 심장 치료받을 때마다', cs: '검사 · 시술 · 중환자실', u: 'm', re: /순환계|순통치|순주치/, nd: 'circ' },
   { k: 'surg', nm: '질병 · N대 수술비 (큰 것 1건)', cn: '수술받을 때', cs: '병으로 받는 수술', u: 'm', re: /\d+\s*대\s*(질병)?\s*수술|종\s*수술|질병\s*수술|수술비/, nd: 'surgery' },
+  { k: 'hosp', nm: '입원비 (자녀 · 30세 만기)', cn: '아이 입원할 때', cs: '입원 하루마다', u: 'd', re: /입원\s*일당|입원비|질병\s*입원|상해\s*입원/ },
   { k: 'ltc', nm: '장기요양 · 치매', cn: '요양 · 치매 돌봄', cs: '집에서 · 시설에서', u: 'y', re: /장기요양|치매|재가|요양\s*등급/, nd: 'care' }];
 const GK = Object.fromEntries(G.map(g => [g.k, g]));
 const ROLES = [['earn', '가장 · 싱글'], ['sp2', '맞벌이 배우자'], ['sp1', '주부 배우자'], ['kid', '자녀'], ['par', '부모님 60대+']];
@@ -227,7 +274,7 @@ const TDEF = {
   earn: { ctreat: [10000, 1], cnon: [2000, 1], cdiag: [8000, 1], care: [15, 1], brain: [2000, 2], heart: [2000, 2], circ: [1000, 2], surg: [1000, 2] },
   sp2: { ctreat: [10000, 1], cnon: [2000, 1], cdiag: [5000, 1], care: [15, 1], brain: [1000, 3], heart: [1000, 3], circ: [1000, 3], surg: [1000, 3] },
   sp1: { ctreat: [10000, 1], cnon: [2000, 1], cdiag: [3000, 1], care: [15, 1], brain: [1000, 3], heart: [1000, 3], surg: [1000, 3] },
-  kid: { kids: [1, 1], cdiag: [3000, 1], brain: [1000, 1], heart: [1000, 1], surg: [500, 1] },
+  kid: { kids: [1, 1], hosp: [3, 1], cdiag: [3000, 1], brain: [1000, 1], heart: [1000, 1], surg: [500, 1] },
   par: { care: [10, 4], ltc: [1, 4], cnon: [5000, 4], circ: [5000, 4], brain: [1000, 4], heart: [1000, 4] } };
 const TIER = { 1: ['1순위 · 치료비와 곁', 'var(--t-warn)', 't1'], 2: ['2순위 · 가장의 소득', 'var(--t-point)', 't2'], 3: ['3순위 · 배우자 완성', 'var(--t-pos)', 't3'], 4: ['부모님', 'var(--t-ink)', 't4'] };
 /* 팀 우선 상품 — 「경제활동기 우선순위」(흥국 항암·방사선 → 하이클래스 → KB 간병인 → 갱신 암진단 5천 → 손보 진단·수술·순환계) · 부모님 · 자녀 */
@@ -280,6 +327,7 @@ function cls(t) { const s = t.replace(/\s/g, '');
   if (/유사암|소액암|갑상선암|제자리암|경계성|기타피부암/.test(s) && !/(유사암|소액암)제외|항암|방사선|비급여/.test(s)) return null;
   if (/상해수술|골절|화상|후유장해|사망|배상|운전|벌금|변호사|교통사고/.test(s)) return null;
   if (/간병인/.test(s)) return { g: 'care' };
+  if (/입원일당|입원비/.test(s) && !/간병|암|뇌|심/.test(s)) return { g: 'hosp' };
   if (/장기요양|치매/.test(s)) return { g: 'ltc' };
   if (/비급여.*암|암.*비급여/.test(s)) return { g: 'cnon' };
   if (/항암|방사선|암주요치료|암통합치료|표적/.test(s)) return { g: 'ctreat' };
@@ -298,7 +346,7 @@ function amt(t, g) { const L = []; let m;
     else if (m[4]) L.push(+m[4].replace(/,/g, '') * ({ 천만: 1000, 백만: 100, 만: 1 }[m[5]]));
     else if (m[6]) L.push(+m[6].replace(/,/g, '') / 10000); }
   if (!L.length) return null;
-  if (g === 'care') { const d = L.filter(v => v > 0 && v <= 50); return d.length ? d[0] : null; }
+  if (g === 'care' || g === 'hosp') { const d = L.filter(v => v > 0 && v <= 50); return d.length ? d[0] : null; }
   return Math.max(...L); }
 function readText(raw) { const out = [], seen = new Set(); let sil = false;
   for (let ln of clean(raw).split(/\n/)) { ln = ln.replace(/\s+/g, ' ').trim(); if (ln.length < 3 || ln.length > 220) continue;
@@ -541,7 +589,8 @@ function render() {
   gaps.forEach(r => { const p = chosen(r); if (!p || seen.has(p.id) || !ocPlan(p)) return; seen.add(p.id); need++; const x = ocRec(p, r); if (x && x.A && x.A.mine) { tot += x.A.mine.t; got++; } });
   $('ocAll').innerHTML = need ? `<div class="r" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1"><b>💰 추천 상품 ${need}개 한장비교 금액</b> — ${got ? `받은 ${got}개 합계 <b style="font-size:20px">월 ${won(tot)}</b>` : '아직 안 받았어요'}${got < need ? ` · 남은 ${need - got}개` : ''}<div class="note">회사 한장비교 숫자 · 설계사용 · 고객에게 보여 주지 마세요</div></div><button class="btn p" id="ocAllGo">${got < need ? '남은 금액 전부 받기' : '전부 다시 받기'}</button></div>` : '';
   $('sum').textContent = summary(R, gaps);
-  if (S.view === 'c') $('cv').innerHTML = custView(R, gaps); }
+  if (S.view === 'c') $('cv').innerHTML = custView(R, gaps);
+  if (S.view === 'f') famRender(); }
 function summary(R, gaps) { const tier = r => r.tier === 4 ? '부모님' : r.tier + '순위';
   const L = [`[보장분석 → 상품 추천] ${S.age}세 ${S.sex === 'M' ? '남' : '여'} · ${ROLES.find(r => r[0] === S.role)[1]} · ${S.uw === 'std' ? '표준체' : '간편'}`, `기준: 상품전략기 ${D ? D.meta.month : ''} · 목표는 교육 기준(예시)`, '', '■ 지금 / 목표'];
   R.forEach(r => L.push(`- ${GK[r.k].nm}: ${unit(r.k, r.cur)} / ${unit(r.k, r.tgt)}${r.gap ? '  → 빈칸 ' + (GK[r.k].u === 'y' ? '준비 필요' : unit(r.k, r.gap)) : '  (충분)'}`));
@@ -550,11 +599,11 @@ function summary(R, gaps) { const tier = r => r.tier === 4 ? '부모님' : r.tie
     const n = near(p), x = ocRec(p, r);
     L.push(`- [${tier(r)}] ${GK[r.k].nm}: ${p.co} ${p.nm}${x && x.A && x.A.mine ? ` · 한장비교 월 ${won(x.A.mine.t)}` : n ? ` · 소식지 예시 ${n[0]}세 ${n[1] === 'M' ? '남' : '여'} ${won(n[2])}${n[4] ? ' (가까운 나이)' : ''}` : ' · 보험료 설계서'}`); });
   L.push('', '※ 설계사용 메모 · 보험료는 예시 · 실제는 가입설계서와 심사 결과, 약관에 따릅니다.'); return L.join('\n'); }
-function setView(v) { S.view = v; $('vwP').classList.toggle('on', v === 'p'); $('vwC').classList.toggle('on', v === 'c'); $('pv').hidden = v !== 'p'; $('cv').hidden = v !== 'c'; render(); scrollTo(0, 0); }
+function setView(v) { S.view = v; $('vwP').classList.toggle('on', v === 'p'); $('vwC').classList.toggle('on', v === 'c'); $('vwF').classList.toggle('on', v === 'f'); $('pv').hidden = v !== 'p'; $('cv').hidden = v !== 'c'; $('fv').hidden = v !== 'f'; render(); scrollTo(0, 0); }
 
 /* ── 이벤트 ── */
 $('age').addEventListener('input', e => { const a = Math.max(0, Math.min(85, Math.round(+e.target.value || 0))); S.age = a; if (!S.roleSet) S.role = roleOf(a); S.pick = {}; render(); });
-$('vwP').addEventListener('click', () => setView('p')); $('vwC').addEventListener('click', () => setView('c'));
+$('vwP').addEventListener('click', () => setView('p')); $('vwC').addEventListener('click', () => setView('c')); $('vwF').addEventListener('click', () => setView('f'));
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const par = b.parentElement && b.parentElement.id;
   if (par === 'sex') { S.sex = b.dataset.v; S.pick = {}; render(); }
   else if (par === 'role') { S.role = b.dataset.v; S.roleSet = true; S.pick = {}; S.edit = {}; render(); }
@@ -572,6 +621,154 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
   if (d.on != null) S.lines[+d.on].on = t.checked; else if (d.g != null) { S.lines[+d.g].g = t.value; S.lines[+d.g].n = false; }
   else if (d.lv != null) S.lines[+d.lv].v = Math.max(0, +t.value || 0); else if (d.e) S.edit[d.e] = Math.max(0, +t.value || 0);
   else if (d.t) { const [r, k] = d.t.split('|'); TG[r][k][0] = Math.max(0, +t.value || 0); saveTg(); } else return; render(); });
+/* ══ 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X963) ══════════════════════════════════
+   사장님 말씀 2026-12-16 「설계 전후 비교자료를 가상으로 잡아보는거야 이거로 … 전체적인 가족 보험한장으로,
+   가장을 지키는것들 기존에 내용들을 잘 풀어가보고 싶어」
+   · 위의 추천 엔진(rows · chosen · near)을 사람마다 그대로 돌린다 — 따로 셈하지 않는다 (5번)
+   · 예산 안에서 1순위(치료비와 곁) → 2순위(가장의 소득) → 3순위(배우자) 순서로 채운다. 넘치면 「다음에」
+   · 가족 · 지금 보장은 이 화면 기억에만 둔다(저장 · 전송 없음 · 이름 칸 없음 · 3번)
+   · 보험료는 소식지 예시(같은 성별 10살 안)만 더한다 — 없으면 「설계서로」 · 고객 앞에서는 숨긴다 (1번) */
+const FK = ['ctreat', 'cnon', 'cdiag', 'brain', 'heart', 'circ', 'care', 'surg', 'kids', 'hosp', 'ltc'];
+const FROLE = { earn: '가장', sp2: '배우자 (맞벌이)', sp1: '배우자 (주부)', kid: '자녀', par: '부모님' };
+const FPRE = {
+  a: { nm: '외벌이 · 40대 · 자녀 둘 · 종신 위주', inc: 500, inc2: 0, live: 300, loan: 80, now: 28, bud: 45,
+    why: '종신보험 하나에 특약을 붙여 둔 집 — 사망은 크지만 아플 때 들어오는 돈이 얇습니다.',
+    M: [{ role: 'earn', age: 42, sex: 'M', cur: { cdiag: 2000, surg: 30 }, nar: { brain: 1000, heart: 1000 } },
+        { role: 'sp1', age: 40, sex: 'F', cur: { cdiag: 1000, surg: 30 } },
+        { role: 'kid', age: 10, sex: 'F', cur: { kids: 1, cdiag: 1000 } }, { role: 'kid', age: 7, sex: 'M', cur: { kids: 1, cdiag: 1000 } },
+        { role: 'par', age: 68, sex: 'M', cur: {} }] },
+  b: { nm: '맞벌이 · 30대 · 아이 하나 · 실손만', inc: 350, inc2: 300, live: 400, loan: 120, now: 12, bud: 52,
+    why: '실손 하나씩만 있는 집 — 병원비 기본은 되지만 목돈 · 반복 치료 · 소득 공백은 비어 있습니다.',
+    M: [{ role: 'earn', age: 35, sex: 'M', cur: {} }, { role: 'sp2', age: 33, sex: 'F', cur: {} }, { role: 'kid', age: 3, sex: 'M', cur: {} }] },
+  c: { nm: '50대 가장 · 갱신 보험료가 오르는 중', inc: 600, inc2: 0, live: 350, loan: 50, now: 38, bud: 58,
+    why: '갱신형으로 진단비는 갖췄지만 치료비 · 간병이 비고, 보험료가 오르고 있습니다.',
+    M: [{ role: 'earn', age: 54, sex: 'M', cur: { cdiag: 3000, brain: 2000, heart: 2000, surg: 500 } },
+        { role: 'sp1', age: 52, sex: 'F', cur: { cdiag: 2000, surg: 300 } }, { role: 'par', age: 80, sex: 'F', cur: {} }] } };
+const F = { pre: 'a', phase: 'after', cust: false, inc: 0, inc2: 0, live: 0, loan: 0, now: 0, bud: 0, M: [] };
+function famLoad(k) { const p = FPRE[k]; F.pre = k; Object.assign(F, { inc: p.inc, inc2: p.inc2, live: p.live, loan: p.loan, now: p.now, bud: p.bud });
+  F.M = p.M.map(m => ({ role: m.role, age: m.age, sex: m.sex, cur: { ...m.cur }, nar: { ...(m.nar || {}) } })); }
+famLoad('a');
+const fGap = () => F.live + F.loan;                       // 가장이 쉬면 매달 비는 돈 (생활비 + 대출 — 아파도 상환은 멈추지 않는다)
+const fNeed = () => Math.min(15000, Math.max(TG.earn.cdiag[0], Math.ceil(fGap() * 12 / 1000) * 1000));   // 가장 진단 목돈 목표 = 1년치 이상
+/* 한 사람 — 위 엔진을 그 사람 조건으로 돌린다 (S 를 잠깐 바꿨다 되돌림) */
+function famRun(m) { const keep = { age: S.age, sex: S.sex, role: S.role, lines: S.lines, edit: S.edit, pick: S.pick, uw: S.uw }, t0 = TG.earn.cdiag[0];
+  Object.assign(S, { age: m.age, sex: m.sex, role: m.role, lines: [], edit: { ...m.cur }, pick: {}, uw: 'std' });
+  if (m.role === 'earn') TG.earn.cdiag[0] = fNeed();
+  try { return rows().map(r => { const p = r.gap > 0 ? chosen(r) : null, n = p ? near(p) : null;
+      return { ...r, nar: m.nar[r.k] || 0, p, w: n && n[4] < 100 ? n[2] : null, wa: n && n[4] < 100 ? n[0] : null, far: !!(n && n[4] > 10 && n[4] < 100) }; }); }
+  finally { Object.assign(S, keep); TG.earn.cdiag[0] = t0; } }
+/* 가족 전체 — 예산 안에서 순위대로 채운다 */
+function famPlan() {
+  const order = { earn: 0, sp2: 1, sp1: 1, kid: 2, par: 3 };
+  const men = F.M.map((m, i) => ({ m, i, R: famRun(m) }));
+  const items = [];
+  men.forEach(x => x.R.forEach(r => { if (!(r.gap > 0)) return;
+    if (!r.p && x.m.role === 'kid') r.p = { id: 'kid-rider-' + r.k, co: '지금 어린이 보험', nm: r.k === 'hosp' ? '30세 만기 입원비 특약으로' : '특약으로 더하기', rider: 1 };   // 자녀는 메인 하나에 특약으로 — 빠뜨리지 않는다
+    if (!r.p) r.p = { id: 'ask-' + r.k, co: '한장비교', nm: '회사별로 찾기', ask: 1 };
+    items.push({ x, r, t: r.tier, o: order[x.m.role] }); }));
+  items.sort((a, b) => a.t - b.t || a.o - b.o || a.x.i - b.x.i);
+  const room = Math.max(0, F.bud - F.now) * 10000; let add = 0, addPar = 0, unk = 0;
+  const paid = {};   // 한 사람 · 한 상품은 한 번만 낸다
+  items.forEach(it => { const key = it.x.i + '|' + it.r.p.id, first = !paid[key], cost = first ? (it.r.w || 0) : 0;
+    if (!first) { it.in = paid[key].in; it.dup = true; return; }
+    if (it.x.m.role === 'par') { it.in = true; it.par = true; addPar += cost; if (!it.r.w) unk++; paid[key] = it; return; }   // 부모님은 따로 낸다
+    const must = it.x.m.role === 'earn' && (it.t === 1 || it.r.k === 'cdiag');   // 가장의 치료비 · 곁 · 1년 생활비는 예산을 넘어도 먼저
+    if (!it.r.w && !must && !it.r.p.rider) { it.in = false; it.ask = true; paid[key] = it; return; }   // 보험료를 모르면 예산에 넣지 않고 「설계서로」
+    it.in = must || add + cost <= room; it.over = must && add + cost > room;
+    if (it.in) { add += cost; if (!it.r.w) unk++; } paid[key] = it; });
+  men.forEach(x => { x.A = {}; x.R.forEach(r => { const it = items.find(y => y.x === x && y.r === r); x.A[r.k] = it && it.in ? r.tgt : r.cur; }); });
+  return { men, items, add: Math.round(add / 10000 * 10) / 10, addPar: Math.round(addPar / 10000 * 10) / 10, unk, room: room / 10000 }; }
+const fPct = (r, v) => GK[r.k].u === 'y' ? (v ? 100 : 0) : Math.min(100, (v || 0) / r.tgt * 100);
+function famRisks(P) { const E = P.men.find(x => x.m.role === 'earn'), ad = P.men.filter(x => /earn|sp/.test(x.m.role)), K = P.men.filter(x => x.m.role === 'kid'), Pa = P.men.filter(x => x.m.role === 'par');
+  const ok = (L, k, ph) => L.length && L.every(x => { const r = x.R.find(y => y.k === k); return !r || (ph === 'b' ? r.cur : x.A[k]) >= r.tgt; });
+  const mon = ph => E ? Math.floor((ph === 'b' ? (E.R.find(r => r.k === 'cdiag') || {}).cur || 0 : E.A.cdiag || 0) / Math.max(1, fGap())) : 0;
+  const L = [];
+  if (E) L.push(['가장이 아프면 1년 생활비', `생활비 + 대출 매달 ${fm(fGap())}`, mon('b') >= 12, mon('a') >= 12, `${mon('b')}개월`, `${mon('a')}개월`]);
+  if (ad.length) L.push(['암 치료가 길어져도', '항암약물 · 방사선 받을 때마다', ok(ad, 'ctreat', 'b'), ok(ad, 'ctreat', 'a')]);
+  if (ad.length) L.push(['비싼 비급여 치료', '표적 · 면역 · 로봇수술', ok(ad, 'cnon', 'b'), ok(ad, 'cnon', 'a')]);
+  if (E) L.push(['뇌 · 심장 (넓은 이름)', '뇌졸중 · 급성심근경색보다 넓게', ok([E], 'brain', 'b') && ok([E], 'heart', 'b'), ok([E], 'brain', 'a') && ok([E], 'heart', 'a')]);
+  if (ad.length) L.push(['곁을 지킬 사람', '간병인 쓴 날마다', ok(ad, 'care', 'b'), ok(ad, 'care', 'a')]);
+  if (K.length) L.push(['아이가 아플 때', '어린이 종합 · 진단', ok(K, 'kids', 'b') && ok(K, 'cdiag', 'b'), ok(K, 'kids', 'a') && ok(K, 'cdiag', 'a')]);
+  if (Pa.length) L.push(['부모님 돌봄', '간병인 · 장기요양', ok(Pa, 'care', 'b') && ok(Pa, 'ltc', 'b'), ok(Pa, 'care', 'a') && ok(Pa, 'ltc', 'a')]);
+  return { L, mon }; }
+function famCard(x, ph) { const m = x.m, big = m.role === 'earn';
+  const R = x.R.filter(r => FK.includes(r.k)).slice(0, big ? 8 : 6);
+  const lines = R.map(r => { const b = fPct(r, r.cur), a = fPct(r, x.A[r.k]), g = GK[r.k], fill = ph === 'after' && x.A[r.k] > r.cur;
+    return `<div class="fl"><div class="fn">${esc(g.cn)}${r.nar ? `<span class="nar"> · 좁은 진단 ${esc(fm(r.nar))}</span>` : ''}</div>
+      <div class="fb" role="img" aria-label="${esc(g.cn)} 지금 ${esc(unit(r.k, r.cur))}${fill ? ' → ' + esc(unit(r.k, x.A[r.k])) : ''}"><i class="af" style="width:${ph === 'after' ? a : b}%"></i><i class="bf" style="width:${b}%"></i></div>
+      <div class="fv">${esc(unit(r.k, r.cur))}${fill ? ` <b>→ ${esc(unit(r.k, x.A[r.k]))}</b>` : ''}</div></div>`; }).join('');
+  return `<div class="fm${big ? ' big' : ''}"><div class="fh"><b>${esc(FROLE[m.role])}</b><span>${m.age}세 ${m.sex === 'M' ? '남' : '여'}</span></div>${lines || '<div class="note">이 나이 · 역할의 칸이 없습니다</div>'}</div>`; }
+function famView() { const P = famPlan(), ph = F.phase, C = F.cust, RK = famRisks(P);
+  const inc = F.inc + F.inc2, prem = { b: F.now, a: Math.round((F.now + P.add) * 10) / 10 };
+  const save = v => Math.round((inc - F.live - F.loan - v) * 10) / 10;
+  const E = P.men.find(x => x.m.role === 'earn');
+  const mb = RK.mon('b'), ma = RK.mon('a'), mx = Math.max(24, ma, mb);
+  const tile = (k, v, s, cl) => `<div class="ft ${cl || ''}"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+  const premTxt = C ? (ph === 'after' ? '설계서로 안내' : `월 ${fm(prem.b)}`) : (ph === 'after' ? `월 ${fm(prem.b)} → <b>${fm(prem.a)}</b>` : `월 ${fm(prem.b)}`);
+  const saveTxt = C && ph === 'after' ? '설계서로 안내' : `월 ${fm(save(ph === 'after' ? prem.a : prem.b))}`;
+  const rowOf = rl => P.men.filter(x => rl.includes(x.m.role)).map(x => famCard(x, ph)).join('');
+  const parents = rowOf(['par']), kids = rowOf(['kid']);
+  const risk = RK.L.map(r => { const v = ph === 'after' ? r[3] : r[2];
+    return `<div class="fr ${v ? 'ok' : 'no'}"><div class="i">${v ? '✔' : '!'}</div><div><b>${esc(r[0])}</b><small>${esc(r[1])}</small></div><div class="st">${r[4] ? esc(ph === 'after' ? r[5] : r[4]) : v ? '막아요' : '비어 있어요'}</div></div>`; }).join('');
+  /* 설계사 — 무엇을 왜 넣었나 (순위 · 예산) */
+  const tierNm = { 1: '1순위 · 치료비와 곁', 2: '2순위 · 가장의 소득', 3: '3순위 · 배우자 완성', 4: '부모님 (따로)' };
+  const plan = [1, 2, 3, 4].map(t => { const rg = {}, L = [];
+    P.items.filter(it => it.t === t && !it.dup).forEach(it => { if (it.r.p.rider) { if (rg[it.x.i]) { rg[it.x.i].more.push(it); return; } it.more = []; rg[it.x.i] = it; } L.push(it); });   // 자녀 특약은 한 줄로
+    if (!L.length) return '';
+    return `<div class="fp"><div class="fph" style="--c:${TIER[t][1]}">${tierNm[t]}</div>${L.map(it => `<div class="fpi ${it.in ? '' : 'nx'}">
+      <span class="who">${esc(FROLE[it.x.m.role])}${it.x.m.role === 'kid' ? ' ' + it.x.m.age + '세' : ''}</span>
+      <span class="what">${it.more && it.more.length ? `${esc([it, ...it.more].map(y => GK[y.r.k].cn).join(' · '))} <small>메인 하나에 특약으로 — 따로 들지 않아요</small>` : `${esc(GK[it.r.k].cn)} <small>${esc(unit(it.r.k, it.r.cur))} → ${esc(unit(it.r.k, it.r.tgt))}</small>`}</span>
+      <span class="pp">${esc(it.r.p.co)} ${esc(it.r.p.nm)}</span>
+      ${C ? '' : `<span class="pw">${it.r.w ? '월 ' + won(it.r.w) + (it.r.far ? `<small>${it.r.wa}세 예시</small>` : '') : '설계서로'}</span>`}
+      <span class="fs ${it.ask ? 'ask' : ''}">${it.ask ? '설계서로' : it.in ? (it.over ? '예산 넘어도 먼저' : '넣음') : '다음에'}</span></div>`).join('')}</div>`; }).join('');
+  const nx = P.items.filter(it => !it.in && !it.dup && !it.ask).length, ask = P.items.filter(it => it.ask && !it.dup).length, far = P.items.filter(it => it.in && !it.dup && it.r.far).length;
+  /* 상담 흐름 — 질문으로 끌고 간다 */
+  const flow = [['돈의 틀', '한 달에 들어오는 돈, 나가는 돈, 남는 돈 — 대략 얼마쯤이세요?'],
+    ['가장이 쉬면', `만약 1년 쉬시게 되면, 매달 ${fm(fGap())}은 어디서 나올까요?`],
+    ['지금 배치도', '지금 보험이 이렇게 놓여 있어요. 어디가 제일 비어 보이세요?'],
+    ['1순위부터', '치료비와 곁부터 채우고, 가장의 소득을 지키는 순서로 가 볼까요?'],
+    ['예산 안에서', `처음 말씀하신 월 ${fm(F.bud)} 안에서 먼저 할 것과 다음에 할 것을 나눴어요. 괜찮으세요?`],
+    ['노후로 잇기', '경제활동기가 끝나면 갱신형은 줄이고, 그 돈을 노후 월급으로 옮기면 어떨까요?']];
+  return `<section class="box fhead"><div class="fsw">
+      <div class="seg" id="fPre">${Object.entries(FPRE).map(([k, p]) => `<button data-fp="${k}" class="${F.pre === k ? 'on' : ''}">${esc(p.nm)}</button>`).join('')}</div>
+      <div class="vw"><button data-ph="before" class="${ph === 'before' ? 'on' : ''}">지금</button><button data-ph="after" class="${ph === 'after' ? 'on' : ''}">설계 후</button></div>
+      <label class="fcust"><input type="checkbox" id="fCust"${C ? ' checked' : ''}> 고객 앞에서 (보험료 · 화법 숨김)</label></div>
+    <p class="lead" style="margin:10px 0 0">🧪 <b>가상 가족</b> — ${esc(FPRE[F.pre].why)} 숫자는 모두 예시입니다.</p></section>
+  <section class="box"><div class="ftiles">
+    ${tile('월 소득', fm(inc), F.inc2 ? `가장 ${fm(F.inc)} · 배우자 ${fm(F.inc2)}` : '가장 외벌이')}
+    ${tile('생활비', fm(F.live), '대출 상환 빼고')}${tile('고정 대출', fm(F.loan), '아파도 멈추지 않는 돈')}
+    ${tile('보험료', premTxt, C ? '' : `예산 월 ${fm(F.bud)}`, ph === 'after' && !C && prem.a > F.bud ? 'warn' : '')}
+    ${tile('저축 여력', saveTxt, '노후 · 목돈으로', 'pt')}</div>
+    ${E ? `<div class="fg"><div class="fgt"><b>가장이 아프면 생활비 몇 달을 버티나</b><span>진단 목돈 ÷ 매달 ${fm(fGap())}</span></div>
+      <div class="fgb"><i class="b" style="width:${mb / mx * 100}%"></i><i class="a" style="width:${(ph === 'after' ? ma : mb) / mx * 100}%"></i><em style="left:${12 / mx * 100}%">1년</em></div>
+      <div class="fgv"><span>지금 <b>${mb}개월</b></span>${ph === 'after' ? `<span class="to">설계 후 <b>${ma}개월</b></span>` : ''}</div></div>` : ''}</section>
+  <section class="box"><h2>우리 가족 보장 배치도</h2><p class="lead">진한 막대가 지금, ${ph === 'after' ? '<b style="color:var(--t-point)">파란 막대가 설계 후</b>' : '「설계 후」를 누르면 채워지는 만큼'}이에요.</p>
+    <div class="fmap">${parents ? `<div class="frow">${parents}</div>` : ''}<div class="frow two">${rowOf(['earn', 'sp1', 'sp2'])}</div>${kids ? `<div class="frow">${kids}</div>` : ''}</div></section>
+  <section class="box"><h2>막을 수 있나요?</h2><div class="frisk">${risk}</div></section>
+  <section class="box"><h2>${C ? '이렇게 채워요' : '설계 전후 — 무엇을, 왜, 어떤 순서로'}</h2>
+    ${C ? '' : `<p class="lead">예산 월 ${fm(F.bud)} − 지금 ${fm(F.now)} = <b>더 쓸 수 있는 돈 월 ${fm(P.room)}</b> · 더한 보험료 월 ${fm(P.add)}${P.unk ? ` · 보험료 모르는 ${P.unk}개는 합계에서 뺌` : ''}${far ? ` · 나이가 10살 넘게 먼 예시 ${far}개(실제는 다를 수 있어요)` : ''}${ask ? ` · 보험료를 몰라 예산에 안 넣은 ${ask}개 → 설계서로` : ''}${P.addPar ? ` · 부모님은 따로 월 ${fm(P.addPar)}` : ''}${nx ? ` · <b>다음에 ${nx}개</b>` : ''}</p>`}
+    ${plan}<div class="note">보험료는 상품전략기 소식지 예시(같은 성별 · 10살 안)를 더한 것 · 나이로 다시 계산하지 않았습니다 · 실제는 가입설계서와 <b>심사 결과와 약관에 따릅니다.</b></div></section>
+  ${C ? '' : `<section class="box"><h2>상담 흐름 — 이 순서로 여쭙니다</h2><ol class="fflow">${flow.map(f => `<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join('')}</ol></section>
+  <details class="box fprep"><summary>🧪 가족 · 지금 보장 고치기 (실제 고객으로 바꿀 때)</summary>
+    <div class="grid" style="margin-top:12px">${[['inc', '가장 소득'], ['inc2', '배우자 소득'], ['live', '생활비 (대출 빼고)'], ['loan', '고정 대출 (월)'], ['now', '지금 보험료 (월)'], ['bud', '보험 예산 (월)']].map(([k, n]) => `<label><span class="lb">${n} · 만원</span><input type="number" data-fm="${k}" value="${F[k]}"></label>`).join('')}</div>
+    <div class="scr" style="margin-top:12px"><table class="ftab"><tr><th>누구</th><th>나이</th>${FK.map(k => `<th>${esc(GK[k].cn)}<small>${GK[k].u === 'd' ? '만/일' : GK[k].u === 'y' ? '있음 1' : '만원'}</small></th>`).join('')}<th></th></tr>
+      ${F.M.map((m, i) => `<tr><td><select data-mr="${i}">${Object.entries(FROLE).map(([k, n]) => `<option value="${k}"${m.role === k ? ' selected' : ''}>${n}</option>`).join('')}</select></td>
+        <td><input type="number" data-ma="${i}" value="${m.age}"></td>${FK.map(k => `<td><input type="number" data-mc="${i}|${k}" value="${m.cur[k] || 0}"></td>`).join('')}
+        <td><button class="btn" data-mx="${i}" aria-label="빼기">빼기</button></td></tr>`).join('')}</table></div>
+    <div class="r" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="fAdd">+ 가족 한 명</button><button class="btn" id="fFrom">1~3단계에서 읽은 보장분석을 가장에 넣기</button></div>
+    <div class="note">이 칸은 이 화면 기억에만 있습니다 — 저장하지도 보내지도 않습니다. 이름은 적지 않습니다.</div></details>`}`; }
+function famRender() { $('fv').innerHTML = famView(); }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !$('fv').contains(b)) return;
+  if (b.dataset.fp) { famLoad(b.dataset.fp); famRender(); }
+  else if (b.dataset.ph) { F.phase = b.dataset.ph; famRender(); }
+  else if (b.dataset.mx != null) { F.M.splice(+b.dataset.mx, 1); famRender(); }
+  else if (b.id === 'fAdd') { F.M.push({ role: 'kid', age: 5, sex: 'M', cur: {}, nar: {} }); famRender(); }
+  else if (b.id === 'fFrom') { const E = F.M.find(m => m.role === 'earn'); if (!E) return; const { c, nar } = current(); E.cur = { ...c }; E.nar = { ...nar }; E.age = S.age; E.sex = S.sex; famRender(); } });
+document.addEventListener('change', e => { const t = e.target; if (!$('fv').contains(t)) return; const d = t.dataset, v = Math.max(0, +t.value || 0);
+  if (t.id === 'fCust') F.cust = t.checked;
+  else if (d.fm) F[d.fm] = v; else if (d.mr != null) F.M[+d.mr].role = t.value; else if (d.ma != null) F.M[+d.ma].age = Math.min(85, Math.round(v));
+  else if (d.mc) { const [i, k] = d.mc.split('|'); F.M[+i].cur[k] = v; } else return; famRender(); });
+
 const drop = $('drop'), file = $('file');
 drop.addEventListener('click', () => file.click()); drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('ov'); }); drop.addEventListener('dragleave', () => drop.classList.remove('ov'));
@@ -584,7 +781,8 @@ fetch(SEED_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(
   D = JSON.parse(m[1]); P = D.products.filter(p => /^(cancer|health|brainheart|simple|care|kids)$/.test(p.category)).map(shape);
   $('mon').textContent = D.meta.month + '판'; render();
 }).catch(() => { $('cards').innerHTML = '<div class="none">상품전략기 자료를 읽지 못했습니다 — 새로고침해 주세요.</div>'; });
-window.APEX_RECO = { S, rows, cands, readText, render, ocPlan: p => ocPlan(p), shape, setView };
+window.APEX_RECO = { S, rows, cands, readText, render, ocPlan: p => ocPlan(p), shape, setView, F, famPlan, famLoad };
+if (/[?&]view=f\b/.test(location.search)) setView('f');
 }
 </script>
 </body>

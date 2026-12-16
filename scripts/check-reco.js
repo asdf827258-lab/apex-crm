@@ -113,6 +113,34 @@ srv.listen(0, async () => {
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (1280)');
     await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '옆으로 밀리지 않는다 (폰 390)');
+
+    console.log('\n[8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X963)');
+    await p.setViewportSize({ width: 1280, height: 900 });
+    const ls0 = await p.evaluate(() => Object.keys(localStorage).sort().join(','));
+    await p.click('#vwF'); await p.waitForSelector('#fv .fm.big', { timeout: 5000 });
+    const fam = async pre => { await p.click(`[data-fp=${pre}]`); await p.waitForTimeout(150); return p.evaluate(() => { const P = APEX_RECO.famPlan(), F = APEX_RECO.F;
+      const gap = F.live + F.loan, E = P.men.find(x => x.m.role === 'earn'), cd = E.R.find(r => r.k === 'cdiag');
+      return { b: Math.floor(cd.cur / gap), a: Math.floor(E.A.cdiag / gap), add: P.add, room: P.room, over: P.items.some(i => i.over),
+        kidsHosp: P.men.filter(x => x.m.role === 'kid').every(x => { const r = x.R.find(y => y.k === 'hosp'); return r && (r.cur >= r.tgt || P.items.some(i => i.x === x && i.r === r && i.in)); }),
+        kids: P.men.filter(x => x.m.role === 'kid').length, firstBig: document.querySelector('#fv .frow.two .fm').classList.contains('big') }; }); };
+    const A = await fam('a'), Bf = await fam('b'), Cf = await fam('c');
+    is(A.firstBig, '가장 칸이 부부 줄 맨 앞 · 굵게(가장을 먼저)');
+    is([A, Bf, Cf].every(x => x.a >= 12 && x.a > x.b), `가장이 아프면 생활비 — 세 가족 모두 설계 후 1년 이상 (${[A, Bf, Cf].map(x => x.b + '→' + x.a + '개월').join(' · ')})`);
+    is([A, Bf, Cf].every(x => x.add <= x.room + 1e-9 || x.over), '예산을 넘으면 「가장 먼저」 표시가 붙은 것뿐 — 나머지는 「다음에」');
+    is(A.kids === 2 && Bf.kids === 1 && A.kidsHosp && Bf.kidsHosp, '자녀 입원비가 빠지지 않는다 — 아이마다');
+    await p.click('[data-fp=a]'); await p.click('[data-ph=before]'); await p.waitForTimeout(100);
+    is(!(await p.$$eval('#fv .fv b', a => a.length)), '「지금」 에서는 설계 후 숫자가 안 보인다');
+    await p.click('[data-ph=after]'); await p.waitForTimeout(100);
+    is((await p.$$eval('#fv .fv b', a => a.length)) > 5, '「설계 후」 에서 채워지는 칸이 보인다');
+    await p.check('#fCust'); await p.waitForTimeout(100);
+    const ft = await p.textContent('#fv');
+    is(!/\d[\d,]*원/.test(ft) && !/상담 흐름|여쭙니다/.test(ft), '고객 앞에서 — 보험료(원) · 화법이 안 보인다');
+    await p.uncheck('#fCust'); await p.waitForTimeout(100);
+    await p.click('.fprep>summary'); await p.fill('[data-fm=live]', '310'); await p.dispatchEvent('[data-fm=live]', 'change');
+    is((await p.evaluate(() => Object.keys(localStorage).sort().join(','))) === ls0, '가족 · 지금 보장은 저장하지 않는다(이 화면 기억에만)');
+    is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '가족 한 장 — 옆으로 밀리지 않는다 (1280)');
+    await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
+    is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '가족 한 장 — 옆으로 밀리지 않는다 (폰 390)');
     is(!errs.length, '스크립트 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
   } catch (e) { is(false, '브라우저 시험이 멈췄다 — ' + e.message); }
   await b.close(); srv.close();
