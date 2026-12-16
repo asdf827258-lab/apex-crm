@@ -874,6 +874,28 @@
     if (!x || typeof cmTouchAdd !== 'function') return;
     try { cmTouchAdd(x.cid, '청구 후 안부 (청구 결과 「' + stName(x.st) + '」 · 석 달)', CARE_USED[id] ? '카톡' : '처리'); } catch (e) {}
   }
+  /* 📅 판 X970 — 안부에 「만나서 봐 주세요」 라고 하시면 그 자리에서 보장 점검 약속을 그분 「다음 할 일」 에 적습니다.
+     ★ 날짜는 설계사가 적습니다 — 칸에 넣어 두는 일주일 뒤는 고치라고 둔 것입니다(앱이 약속을 정하지 않음 · 1번).
+     ★ 저장은 차례로 — 약속(cmNextSave)이 끝난 뒤에 접촉 기록(careTouch)을 남깁니다. 둘을 한꺼번에 저장하면
+       뒤의 것이 앞의 것을 덮을 수 있습니다(cmTouchAdd 머리글 · 2026-09-28). */
+  function careDue(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').replace(/\s+/g, '').replace(/[./]/g, '-'));
+    if (!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+  function careMeet(id) {
+    var o = lsGet(STALE_KEY, {}) || {}, x = (o.rows || []).filter(function (r) { return r.id === id; })[0];
+    if (!x) return;
+    if (typeof cmNextSave !== 'function') { say('고객 「다음 할 일」 을 적는 곳을 찾지 못했습니다'); return; }
+    var w = new Date(Date.now() + 7 * 864e5), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var v = window.prompt('보장 점검 약속 날짜를 적어 주세요 (예: 2026-12-23)\n— 그분 「다음 할 일」 에 「보장 점검 (청구 후 안부)」 로 들어갑니다',
+      w.getFullYear() + '-' + p2(w.getMonth() + 1) + '-' + p2(w.getDate()));
+    if (v == null) return;
+    var due = careDue(v);
+    if (!due) { say('날짜를 2026-12-23 처럼 적어 주세요'); return; }
+    cmNextSave(x.cid, '보장 점검 (청구 후 안부)', due, { ok: function () { careTouch(id); careMark(id, 'chide'); } });
+  }
   function careHtml() {
     var C = careList();
     if (!C.length) return '';
@@ -885,6 +907,7 @@
           '<div class="cls-acts" style="margin-top:8px">' +
             '<button type="button" class="cls-btn" onclick="clsCareImg(\'' + esc(x.id) + '\')">🖼 안부 카톡 그림</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareCopy(\'' + esc(x.id) + '\')">💬 글로 복사</button>' +
+            '<button type="button" class="cls-btn g" onclick="clsCareMeet(\'' + esc(x.id) + '\')">📅 점검 약속 적기</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareGo(\'' + esc(x.cid) + '\')">🛡 보장 · 청구 보기</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareOk(\'' + esc(x.id) + '\')">✓ 연락함</button>' +
             '<button type="button" class="cls-btn g" onclick="clsCareLater(\'' + esc(x.id) + '\')">⏭ 2주 뒤 다시</button></div></div>';
@@ -1764,6 +1787,7 @@
   };
   window.clsCareGo = function (cid) { toClaim(cid, true); };
   window.clsCareOk = function (id) { careTouch(id); careMark(id, 'chide'); };
+  window.clsCareMeet = careMeet;
   window.clsCareLater = function (id) { careMark(id, 'clater'); };
   /* ⏳ 판 X957 — 오래 멈춘 청구 줄의 단추 */
   window.clsStaleGo = function (cid) { try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.close) HOME_V2.close(); } catch (e) {} toClaim(cid, true); };
@@ -1810,5 +1834,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
