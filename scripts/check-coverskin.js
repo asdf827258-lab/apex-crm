@@ -93,7 +93,7 @@ const 짝 = {
   mikki: 'MIKKI_URL', car_fault: 'CARFAULT_URL', mikki_talk: 'MKTALK_URL',
   sangdam: 'SANGDAM_URL', educal: 'EDUCAL_URL', pdel: 'PDEL_URL', insight: 'INSIGHT_URL',
   bohum: 'BOHUM_URL', frmake: 'BA_URL',
-  reco: 'RECO_URL',   /* 판 X962 · X965 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
+  reco: 'RECO_URL',   /* 판 X962 · X967 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
 };
 /* 메뉴에 적힌 한국말 이름 */
 const 이름표 = {};

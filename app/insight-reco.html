@@ -786,7 +786,7 @@ fetch(SEED_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(
   D = JSON.parse(m[1]); P = D.products.filter(p => /^(cancer|health|brainheart|simple|care|kids)$/.test(p.category)).map(shape);
   $('mon').textContent = D.meta.month + '판'; render();
 }).catch(() => { $('cards').innerHTML = '<div class="none">상품전략기 자료를 읽지 못했습니다 — 새로고침해 주세요.</div>'; });
-/* 보장분석 분류판에서 왔으면 「← 보장분석」 (판 X965) — 앱 안이면 앱의 go 로 돌아간다 */
+/* 보장분석 분류판에서 왔으면 「← 보장분석」 (판 X967) — 앱 안이면 앱의 go 로 돌아간다 */
 if (/[?&]from=an\b/.test(location.search)) { const bk = document.querySelector('.bar a.bk'); bk.textContent = '← 보장분석';
   bk.addEventListener('click', e => { try { if (parent !== window && typeof parent.go === 'function') { e.preventDefault(); parent.go('an_hub'); } } catch (er) {} }); }
 window.APEX_RECO = { S, rows, cands, readText, render, ocPlan: p => ocPlan(p), shape, setView, F, famPlan, famLoad };

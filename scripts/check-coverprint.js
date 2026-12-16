@@ -97,7 +97,7 @@ const 짝 = {
   mikki: 'MIKKI_URL', car_fault: 'CARFAULT_URL', mikki_talk: 'MKTALK_URL',
   sangdam: 'SANGDAM_URL', educal: 'EDUCAL_URL', pdel: 'PDEL_URL', insight: 'INSIGHT_URL',
   bohum: 'BOHUM_URL', frmake: 'BA_URL',
-  reco: 'RECO_URL',   /* 판 X962 · X965 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
+  reco: 'RECO_URL',   /* 판 X962 · X967 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
 };
 const 이름표 = { finance: '📊 재무설계 계산기', crm: '🗄️ DB 통합 CRM', apexmap: '🤖 APEX 자비스',
   onecmp: '💯 한장 보험료 비교', mikki: '🎣 미끼 레이더', car_fault: '🚗 자동차사고 과실',
