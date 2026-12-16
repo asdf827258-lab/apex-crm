@@ -3264,6 +3264,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-bohum-bridge.js?v=20260827j"></script>
 <!-- 이 기기에만 있던 기록(교육 진도 · 4년 유지관리 · 하루 한 장 · 교육 캘린더 …)을 서버로 — 폰과 PC 가 같게 (2026-11-03) -->
 <script src="apex-kv-sync.js?v=20261130a"></script>
+<script src="apex-onm.js"></script>
 <!-- 업적 한 벌 — 월간보고 실적 두 칸은 ✍️ 내 업적 입력(EM 업적)에서 서버가 셈 · 손으로 안 침 (판 X303 · 2026-11-03) -->
 <script src="apex-perf-link.js?v=20261103a"></script>
 <!-- 일정 한 벌 — EM 운영센터 본부 · 팀 일정(em_events)을 내 캘린더에 🏢 로 · 내 캘린더를 열 때만 받음 (판 X304 · 2026-11-03) -->
@@ -23495,8 +23496,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 10:23';
-var APP_BUILD_NOTE='🎓 <b>600클럽 맨 위 교육 · 단계 줄 증권전달</b>(판 X959 · 사장님 말씀 2026-12-16) — 600클럽 화면 맨 위에 「🎓 오늘 교육」 이 섭니다. 날짜 · 시각 · 이름으로 교육 일정을 적고, 오늘 교육마다 참석 ✓ 하나에 10P — 오늘 점수 · 이번 달에 같이 더해집니다. 오늘 권유의 단계 줄에 증권전달 칸이 생겼습니다(전달일이 없으면 날짜 창이 먼저 열립니다).';
+var APP_BUILD='2026-12-16 11:28';
+var APP_BUILD_NOTE='🎓 <b>600클럽 맨 위 교육 · 단계 줄 증권전달</b>(판 X961 · 사장님 말씀 2026-12-16) — 600클럽 화면 맨 위에 「🎓 오늘 교육」 이 섭니다. 날짜 · 시각 · 이름으로 교육 일정을 적고, 오늘 교육마다 참석 ✓ 하나에 10P — 오늘 점수 · 이번 달에 같이 더해집니다. 오늘 권유의 단계 줄에 증권전달 칸이 생겼습니다(전달일이 없으면 날짜 창이 먼저 열립니다). 🏷 판 X960 — 조직 이름을 따로 열리는 화면 일곱 곳(지도 · 교육 캘린더 · 신입 교과서 · 신입 교재 · 하루 · 축하 배너 · 팀)에서도 우리 조직에만 보이게.';
 
 
 
@@ -72343,7 +72344,7 @@ function osIsEdu(r){r=osRoleNorm(r);return r==='education_manager'||r==='branch_
    사장님 말씀 (2026-12-15) 「조직이름은 나, 또는 관리자 본인 팀원들만 보이게끔」.
    앱 안에는 「윤시현의 두뇌 · 온탑본부 · TFA · EM · 3W」 같은 <b>한 조직의 이름</b>이
    200곳 넘게 박혀 있다. 그 자리를 하나씩 고치면 <b>200곳을 두 벌</b>로 두게 된다(5번).
-   그래서 <b>글은 그대로 두고</b>, 화면에 찍히는 순간 <b>한 곳</b>(ONM_WORDS)에서 바꾼다.
+   그래서 <b>글은 그대로 두고</b>, 화면에 찍히는 순간 <b>한 곳</b>(app/apex-onm.js · 판 X960)에서 바꾼다.
 
    「우리 조직」 = ① 대표·관리자·본부장·마스터 본인 ② 그분들이 든 <b>팀의 팀원</b>
    (team_members · profiles.team_id 양쪽 — 두 곳에 나뉘어 적혀 있다).
@@ -72353,25 +72354,8 @@ function osIsEdu(r){r=osRoleNorm(r);return r==='education_manager'||r==='branch_
    ⚠ 이것은 <b>보이는 이름</b>을 가리는 것이지 비밀이 아니다 — 글은 코드에 그대로 있다. */
 var ONM={st:null,uid:'',obs:null,busy:0};
 var ONM_ROLES={owner:1,admin:1,master:1,branch_manager:1};
-var ONM_WORDS=[
-  [/[가-힣A-Za-z]*에셋 온탑본부 윤시현 사업단/g,'우리 사업단'],
-  [/[가-힣A-Za-z]*에셋 온탑본부/g,'우리 본부'],
-  [/온탑본부/g,'우리 본부'],
-  [/윤시현의 ?두뇌/g,'팀 두뇌'],
-  [/윤시현 사업단/g,'우리 사업단'],
-  [/윤시현 AI CORE/g,'AI CORE'],
-  [/윤시현식/g,'현장식'],
-  [/윤시현/g,'대표'],
-  [/신입 TFA 육성/g,'신입 육성'],
-  [/TFA ?업무관리/g,'업무관리'],
-  [/TFA ?스케줄/g,'업무 스케줄'],
-  [/(^|[^A-Za-z])TFA(?![A-Za-z])/g,'$1업무관리'],
-  [/3W 축하/g,'주간 축하'],
-  [/(^|[^A-Za-z0-9])3W(?![A-Za-z0-9])/g,'$1주간'],
-  [/EM 운영센터/g,'교육 운영센터'],
-  [/(^|[^A-Za-z])EM(?![A-Za-z])/g,'$1교육담당']
-];
-var ONM_ANY=/윤시현|온탑본부|TFA|3W|EM/;
+/* 🏷 판 X960 — 바꿀 낱말 목록은 app/apex-onm.js <b>한 곳</b>(따로 열리는 화면도 같은 것을 씀 · 5번). 못 읽었으면 안 바꿈(모름 = 그대로) */
+var ONM_ANY=(window.APEX_ONM&&APEX_ONM.any)||/(?!)/;
 function onmKey(){return 'apex_onm_'+((OS.profile&&OS.profile.id)||'');}
 /* true 우리 조직 · false 아님 · null 모름 */
 function onmOurs(){
@@ -72381,34 +72365,12 @@ function onmOurs(){
   try{var v=localStorage.getItem(onmKey());if(v==='1')return true;if(v==='0')return false;}catch(e){}
   return null;
 }
-function onmSay(t){
-  if(t==null||!ONM_ANY.test(t))return t;
-  for(var i=0;i<ONM_WORDS.length;i++)t=t.replace(ONM_WORDS[i][0],ONM_WORDS[i][1]);
-  return t;
-}
-var ONM_SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:0,CODE:0,NOSCRIPT:1};
-function onmNode(el){
-  if(!el)return;
-  if(el.nodeType===3){
-    var pa=el.parentNode;if(!pa||ONM_SKIP[pa.nodeName]||(pa.closest&&pa.closest('[contenteditable="true"],[data-onm="keep"]')))return;
-    var t=el.nodeValue;if(ONM_ANY.test(t)){var n=onmSay(t);if(n!==t)el.nodeValue=n;}
-    return;
-  }
-  if(el.nodeType!==1||ONM_SKIP[el.nodeName])return;
-  if(el.getAttribute&&el.getAttribute('data-onm')==='keep')return;
-  ['title','placeholder','aria-label'].forEach(function(a){
-    var v=el.getAttribute&&el.getAttribute(a);if(v&&ONM_ANY.test(v))el.setAttribute(a,onmSay(v));
-  });
-  var tw=document.createTreeWalker(el,5 /* 글자|요소 */,null,false),c;
-  while((c=tw.nextNode())){
-    if(c.nodeType===3)onmNode(c);
-    else if(ONM_SKIP[c.nodeName]||(c.getAttribute&&c.getAttribute('data-onm')==='keep')){/* 그 안은 건너뛴다 */}
-    else ['title','placeholder','aria-label'].forEach(function(a){var v=c.getAttribute(a);if(v&&ONM_ANY.test(v))c.setAttribute(a,onmSay(v));});
-  }
-}
+function onmSay(t){return window.APEX_ONM?APEX_ONM.say(t):t;}
+function onmNode(el){if(window.APEX_ONM)APEX_ONM.node(el);}
 /* 바꾸기를 켜고 끈다 — 「아님」 일 때만 켠다 */
 function onmApply(){
   var on=onmOurs()===false;
+  if(window.APEX_ONM)APEX_ONM.put(onmOurs());   /* 판 X960 — 따로 열리는 화면이 읽는 이 기기의 판정(onm_now · 모르면 지움) */
   if(on){
     if(document.title&&ONM_ANY.test(document.title))document.title=onmSay(document.title);
     onmNode(document.body);
