@@ -100,12 +100,15 @@ const SEED = () => {
   await pg.waitForFunction(() => typeof go === 'function', { timeout: 60000 });
   await pg.evaluate(SEED);
 
-  sec('[1] 아래 띠 <b>콘텐츠</b> 칸 — 이 화면으로 오고, 와서 켜진다');
+  /* ⚠ 2026-12-16 (판 X955) — 사장님 결정 「오늘·고객·도구·배움·달력」. 콘텐츠는 끌 수 있는 모듈이 되어(X953)
+     띠에서 내려와 <b>🧰 도구 칸</b>이 켭니다. 지키려던 뜻은 그대로 — 이 화면으로 오면 <b>띠 한 칸이 「지금 여기」</b> 를 말한다. */
+  sec('[1] 콘텐츠 화면 — 오면 아래 띠 <b>도구</b> 칸이 켜진다');
   const 띠 = await pg.evaluate(() => {
-    const t = (typeof TB !== 'undefined') ? TB.filter(x => x.t === '콘텐츠')[0] : null;
-    return { id: t ? t.id : '(없음)', pin: t ? (t.pin || []) : [] };
+    const id = (typeof tbOnOf === 'function') ? tbOnOf('content') : '';
+    const t = (typeof TB !== 'undefined') ? TB.filter(x => x.id === id)[0] : null;
+    return { id: id || '(없음)', t: t ? t.t : '' };
   });
-  is(띠.id === 'content', '띠의 콘텐츠 칸이 <b>content</b> 로 간다 ← ' + 띠.id);
+  is(띠.id === 'tools' && 띠.t === '도구', '콘텐츠 화면에서 켜지는 띠 칸이 <b>도구</b>다 ← ' + 띠.id + ' ' + 띠.t);
   const B = await pg.evaluate(() => new Promise(r => {
     tbGo('content');
     setTimeout(() => {
@@ -125,7 +128,7 @@ const SEED = () => {
           img: document.querySelectorAll('#dynPane img').length });
     }, 900);
   }));
-  is(/콘텐츠/.test(B.켜짐), '  띠 칸이 <b>켜진다</b> — 「지금 여기」 를 말한다 ← ' + B.켜짐);
+  is(/도구/.test(B.켜짐), '  띠 칸이 <b>켜진다</b> — 「지금 여기」 를 말한다 ← ' + B.켜짐);
   is(/콘텐츠 제작/.test(B.제목), '  화면이 선다 ← ' + B.제목);
 
   sec('[2] <b>분류해서 한 번에</b> — 갈래 셋 · 줄 여덟 · 폰 한 화면');
