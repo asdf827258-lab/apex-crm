@@ -23487,7 +23487,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-16 10:32';
-var APP_BUILD_NOTE='🎤 <b>재무설계 계산기 맨 위 「컨 설 팅」 칸</b>(판 X962 · 사장님 말씀 2026-12-16 「발표덱을 각자 5개를 나누어서 맨 위에 띄어줘, 큰 테두리는 컨 설 팅 으로」) — 연금 · 달러 · 투자·세금 · 교육자금 · 일시납 쿠폰 발표덱이 큰 단추 다섯으로 바로 열리고, 메뉴의 연금 시뮬레이션 칸은 뺐습니다(연금으로 가던 길은 연금 덱으로). 같이 실려 나가는 것: 발표덱 다섯의 「왜」 장 그림 · 해요체 말 다듬기 · 시그널 보라 옷(판 X959~X961), 상속 덱(판 X890 · X923), 계산기 화면마다 덱 문(판 X889). 그 전 판 X957 오래 멈춘 청구 · X958 신입 교과서 「한눈에」 도 들어 있습니다.';
+var APP_BUILD_NOTE='🎤 <b>재무설계 계산기 맨 위 「컨 설 팅」 칸</b>(판 X962 · 사장님 말씀 2026-12-16 「발표덱을 각자 5개를 나누어서 맨 위에 띄어줘, 큰 테두리는 컨 설 팅 으로」) — 연금 · 달러 · 투자·세금 · 교육자금 · 일시납 쿠폰 발표덱이 큰 단추 다섯으로 바로 열리고, 메뉴의 연금 시뮬레이션 칸은 뺐습니다(연금으로 가던 길은 연금 덱으로). 같이 실려 나가는 것: 발표덱 다섯의 「왜」 장 그림 · 해요체 말 다듬기 · 시그널 보라 옷(판 X959~X961), 상속 덱(판 X890 · X923), 계산기 화면마다 덱 문(판 X889). 그 전 판 X957 오래 멈춘 청구 · X958 신입 교과서 「한눈에」 · X956 오늘에 한 장·4년 관리 잇기도 들어 있습니다.';
 
 
 
@@ -86569,6 +86569,8 @@ function osClientDetailHtml(c){
     cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
+    /* 📣 판 X956 — 이분과 주고받은 한 장 · 📆 4년 유지관리 몇 개월째 · 📜 다음 한 장 (몸은 apex-insight-news.js INW_CUST · 저장 없음) */
+    cusSec('talk',(function(){ try{ var b=(typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id,1):''; return b?cuwFold('inw','📣 한 장 · 📆 4년 관리','주고받은 한 장 · 몇 개월째 · 다음 한 장',b):''; }catch(eIC){ return ''; } })())+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
@@ -96242,6 +96244,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x954"></script>
+<script src="apex-insight-news.js?v=20261216x956"></script>
 </body>
 </html>
