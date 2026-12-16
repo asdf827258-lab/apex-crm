@@ -2282,7 +2282,7 @@
     return (bare ? '' : '<div class="t-lab" style="margin-top:22px">📣 이분과 주고받은 한 장</div>') + '<div class="inw-cu">' + k4 +
       (R.length ? R.map(function (x) { return '<div class="cu-r"><span>' + E(kDay(x.at)) + '</span>' + E(('' + x.note).slice(0, 80)) + '</div>'; }).join('') :
         '<div class="cu-e">아직 이분께 보낸 한 장이 없어요.</div>') +
-      (typeof cvpOpen === 'function' ? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen(\'' + E(id) + '\')">🧩 이분께 맞는 설계 · 🏠 보험 배치도<small>빈 곳 → 맞는 상품 → 약관 근거 · 상담 전략</small></button>' : '') +   /* 🧩 판 X961 */
+      (typeof cvpOpen === 'function' ? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 보기<small>빈 방 · 채울 상품 · 할 말</small></button>' : '') +   /* 🧩 판 X961 */
       '<button type="button" class="cu-go" onclick="inwNextOne(\'' + E(id) + '\')">📜 다음에 보낼 한 장' + (sc.length ? '<small>보낸 갈래(' + E(sc.join(' · ')) + ') 말고 새 갈래부터</small>' : '<small>이번 달 새 상품부터</small>') + '</button></div>';
   }
   function custCss() {

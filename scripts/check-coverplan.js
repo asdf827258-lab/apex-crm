@@ -16,7 +16,7 @@ head('⓪ 싣는 줄 · 입구');
 is((IX.match(/<script src="apex-coverplan\.js\?v=[^"]+"><\/script>/g) || []).length === 1, 'index.html 이 apex-coverplan.js 를 한 번 싣는다');
 is(IX.indexOf('apex-insight-news.js?v=') > 0 && IX.indexOf('apex-insight-news.js?v=') < IX.indexOf('apex-coverplan.js?v='), '한 장 부품(INW_API) 다음에 싣는다');
 is(/window\.INW_API = \{ prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto/.test(INW), 'apex-insight-news.js 가 부품을 INW_API 로 내준다(상품 목록 · 최대 얼마 · 한 장 창은 한 곳)');
-is(/typeof cvpOpen === 'function' \? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen\(/.test(INW), '입구 — 고객 창 「📣 한 장 · 📆 4년 관리」 칸 안(첫 화면 단추 수 안 늘림)');
+is(/typeof cvpOpen === 'function' \? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen\(/.test(INW) && /🏠 보험 집 보기/.test(INW), '입구 — 고객 창 「📣 한 장 · 📆 4년 관리」 칸 안 「🏠 보험 집 보기」(첫 화면 단추 수 안 늘림)');
 
 head('① 배치도 — 방 · 빈 방');
 const win = { document: { getElementById: () => null, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } }, navigator: {}, setTimeout: () => 0, clearTimeout() {} };
@@ -26,7 +26,7 @@ vm.runInContext(SRC, win);
 const C = win._cvp;
 is(!!C && typeof win.cvpOpen === 'function', 'cvpOpen · _cvp 가 있다');
 const rooms = [].concat(...C.FLOORS.map(f => f.rooms));
-is(rooms.length === Object.keys(C.ROOM).length && rooms.every(k => C.ROOM[k]), '층 6개(기초~5층) · 방 ' + rooms.length + '개가 빠짐없이');
+is(C.FLOORS.length === 5 && rooms.length === Object.keys(C.ROOM).length && rooms.every(k => C.ROOM[k]), '층 5개(1~5층) · 방 ' + rooms.length + '개가 빠짐없이');
 const M = [
   { cat: 'CANCER', pur: 'DIAGNOSIS', std: '일반암 진단비', bWon: 30000000 },
   { cat: 'CANCER', pur: 'DIAGNOSIS', std: '유사암 진단비', bWon: 6000000 },
@@ -39,32 +39,32 @@ const RM = C.roomsOf(M);
 is(RM.cancer.st === 'have' && RM.cancer.L.length === 2, '암 진단 방 — 담보 2개');
 is(RM.brain.st === 'gap', '제안(isNew) 담보는 「지금」 에 안 셈 — 뇌 방은 빈 방');
 is(RM.heart.st === 'gap', '손으로 적고 금액이 없는 줄은 「지금」 에 안 셈');
-is(RM.silson.st === 'have' && RM.pension.st === 'unk' && RM.nps.st === 'unk', '노후 연금 · 국민연금은 「모름」(비었다고 하지 않음)');
+is(RM.silson.st === 'have' && !C.ROOM.pension && !C.ROOM.nps, '방은 「있어요 / 비어 있어요」 둘뿐 — 모르는 방(연금 · 국민연금)은 그리지 않음');
 const G = C.gapsOf(RM);
-is(G[0] === 'brain' && G.indexOf('heart') > 0 && G.indexOf('silson') < 0 && G.indexOf('pension') < 0, '빈 방 순서 — 큰 병부터 · 실손은 권하지 않음 (' + G.join(',') + ')');
+is(G[0] === 'brain' && G.indexOf('heart') > 0 && G.indexOf('silson') < 0, '빈 방 순서 — 큰 병부터 · 실손은 권하지 않음 (' + G.join(',') + ')');
 is(C.won(30000000) === '3,000만원' && C.won(100000000) === '1억원' && C.won(null) === '금액 모름', '금액 글씨 — 하나하나만(합치지 않음)');
 
-head('② 담은 상품 · 상담 전략');
+head('② 방 하나 → 상품 하나 · 할 말');
 global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'app/insight/news.js'), 'utf8')); eval(fs.readFileSync(path.join(ROOT, 'app/insight/terms.js'), 'utf8'));
 const D = global.window.INW_PRODUCTS, TM = global.window.INW_TERMS;
 win.INW_TERMS = TM; win.INW_API = { maxPick: () => null };
 const bh = C.prodsFor('brainheart', D);
 is(bh.length > 0 && bh.every(p => p.kind === 'brainheart') && C.prodsFor('', D).length === 0, '방 갈래 → 그 갈래 상품만 (뇌·심장 ' + bh.length + '개) · 갈래 없는 방은 0');
-C.CP.pick = {};
-const P = C.picks(RM, D);
-is(P.length >= 1 && P.length <= 3 && P.every(x => x.auto && G.indexOf(x.room) >= 0), '안 담았으면 빈 방마다 맨 위 하나(셋까지) — ' + P.length + '개');
-const st = C.stratText(P);
-is(/첫 질문/.test(st) && /원문: 「/.test(st) && !/소식지/.test(st), '상담 전략 글 — 첫 질문 · 원문 「」 · 소식지 말 없음');
-C.CP.pick = {}; C.CP.pick[bh[0].id] = 'brain';
-is(C.picks(RM, D).length === 1 && C.picks(RM, D)[0].p.id === bh[0].id, '담은 상품이 있으면 그것만');
+C.CP.room = 'brain'; C.CP.alt = 0;
+const p1 = C.pickOne(D); C.CP.alt = 1; const p2 = C.pickOne(D);
+is(p1 && p1.id === bh[0].id && (bh.length < 2 || p2.id === bh[1].id), '카드는 상품 하나 · 「다른 상품 보기 ›」 로 다음 것');
+C.CP.room = 'silson'; is(C.pickOne(D) === null, '실손 방은 상품을 권하지 않음');
+const tl = C.talkLines(p1);
+is(tl.length >= 2 && tl.length <= 4 && /이렇게 물어보세요/.test(tl[0][0]) && !/소식지/.test(JSON.stringify(tl)), '🗣 할 말 — 네 줄 이내(물어보기 · 숫자 · 꼭 말할 것 · 거절 하나) · 소식지 말 없음');
 
-head('③ 이렇게 물으면 — 담은 상품 원문 안에서만');
-is(C.ASK.length >= 8 && C.ASK.every(a => a[0] && Object.prototype.toString.call(a[1]) === '[object RegExp]'), '자주 묻는 질문 ' + C.ASK.length + '개');
-is(/발췌한 원문에는 이 말이 없어요 — 「보장 안 함」 이라는 뜻이 아니에요/.test(SRC), '못 찾으면 「보장 안 함」 이 아니라고 말한다');
+head('③ 단순하게 — 10대도 60대도');
+is(!/cvpTab|cvpPick|cvpAsk|stratHtml|askHtml|baHtml/.test(SRC), '탭 · 여러 개 담기 · 질문 칩 · 비교표 없음 — 한 화면');
+is((SRC.match(/class="cvp-go/g) || []).length <= 3 && /📜 고객에게 보내기/.test(SRC) && /🗣 상담할 때 할 말/.test(SRC), '큰 단추는 「고객에게 보내기」 · 「상담할 때 할 말」 (+ 보험 넣으러 가기)');
+is(/font-size:18px;font-weight:800/.test(SRC) && /\.cvp-rm\{[^}]*font-size:16px/.test(SRC) && /min-height:52px/.test(SRC), '큰 글씨(안내 18px · 방 16px) · 큰 단추(52px 이상)');
+is(/빈 방이 <em>/.test(SRC) && /노란 방을 눌러 보세요/.test(SRC), '맨 위 한 줄 — 「빈 방이 n곳 있어요. 노란 방을 눌러 보세요.」');
 
-head('④ 지금 vs 추천 · 정직');
-is(/해지하고 새로 가입하면 보험료 인상 · 보장 제한 같은 불이익/.test(SRC), '해지·새 가입 불이익 안내 한 줄');
-is(/설계사 준비용이에요 — 고객에게 그대로 보내지 마세요/.test(SRC), '상담 전략은 설계사 준비용이라고 적는다');
+head('④ 정직');
+is(/금액이 충분한지는 따로 봐요/.test(SRC) && /보험료는 설계서로/.test(SRC), '「비어 있어요」 뜻 · 금액 충분 여부는 따로 · 보험료는 설계서');
 
 head('⑤ 저장 0 · 서버 0 · AI 0 · 합치지 않음');
 const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
