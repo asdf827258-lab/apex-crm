@@ -1275,17 +1275,49 @@
       return (rk(a.status) - rk(b.status)) || (String(b.updated_at || '') < String(a.updated_at || '') ? -1 : String(b.updated_at || '') > String(a.updated_at || '') ? 1 : 0);
     });
   }
-  function bdName(cid) {
+  function bdName(cid, real) {
+    if (real == null) real = BD.real;
     var L = (typeof OSC !== 'undefined' && OSC.list) || [], i, n = '';
     for (i = 0; i < L.length; i++) if (String(L[i].id) === String(cid)) { n = L[i].name || ''; break; }
     if (!n) return '명단에 없는 고객';
-    if (BD.real) return n;
+    if (real) return n;
     return (typeof osMaskName === 'function') ? osMaskName(n) : n.charAt(0) + '○○';
   }
   function bdCos(r) {
     var seen = {}, o = [];
     (((r.docs_json || {}).sent) || []).forEach(function (x) { if (x && x.co && !seen[x.co]) { seen[x.co] = 1; var c = coByKey(x.co); o.push(c ? c.name : x.co); } });
     return o;
+  }
+  /* ⬇ 판 X964 — 청구 기록 엑셀(CSV) 내려받기 (사장님 말씀 2026-12-16 「그 다음것 해」 · 앞서 고른 것 B)
+     ★ 이미 받아 둔 줄(BD.rows)만 씁니다 — 서버를 또 부르지 않습니다 (7번). 칩으로 좁혔으면 보이는 것만.
+     ★ 이름은 가림이 기본 · 진단명 칸도 없습니다. 「👁 이름 보기」 를 켰을 때만 실명 · 진단명이 들어가고,
+       그때는 「기기 밖으로 나갈 수 있는 파일」 이라고 한 번 더 묻습니다 (3번 · 내보내기는 가림이 기본).
+     ★ 지급액은 적힌 줄만 원 단위 숫자로 · 안 적었으면 「모름」 — 0 으로 적지 않습니다 (1번).
+     ★ = + - @ 로 시작하는 칸은 앞에 ' 를 붙여 엑셀이 식으로 읽지 않게 합니다. */
+  function bdCsv(rows, st, real) {
+    var cell = function (v) {
+      v = v == null ? '' : String(v);
+      if (/^[=+\-@]/.test(v)) v = "'" + v;
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    var head = ['상태', '고객', '치료일', '보낸 보험사', '지급액(원)', '고친 날'].concat(real ? ['진단명'] : []);
+    var out = [head.map(cell).join(',')];
+    bdList(rows, st).forEach(function (r) {
+      var pay = (r.status === 'paid' || r.status === 'reduced') ? ((r.payout_amount == null || r.payout_amount === '') ? '모름' : String(Number(r.payout_amount) || 0)) : '';
+      var row = [stName(r.status), bdName(r.client_id, real), r.treated_at ? String(r.treated_at).slice(0, 10) : '', bdCos(r).join(' · '), pay, r.updated_at ? String(r.updated_at).slice(0, 10) : ''];
+      if (real) row.push(r.diagnosis || '');
+      out.push(row.map(cell).join(','));
+    });
+    return out.join('\r\n');
+  }
+  function bdExport() {
+    if (!BD.rows || !BD.rows.length) return false;
+    var real = !!BD.real;
+    if (real && !window.confirm('실명과 진단명이 든 파일입니다. 내려받은 파일은 이 앱 밖(메일 · 카톡 · 다른 기기)으로 나갈 수 있습니다.\n그래도 실명으로 내려받을까요? (아니오를 누르면 아무것도 내려받지 않습니다 — 「🙈 이름 가리기」 로 바꾸면 가린 파일이 나갑니다)')) return false;
+    var csv = bdCsv(BD.rows, BD.st, real), d = new Date();
+    var nm = '청구기록_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + (BD.st !== 'all' ? '_' + stName(BD.st) : '') + (real ? '_실명' : '') + '.csv';
+    if (typeof osCsvDown === 'function') return osCsvDown(nm, csv);
+    return false;
   }
   function boardView() {
     css();
@@ -1304,7 +1336,8 @@
         .map(function (k) { return chip(k, stName(k), V.cnt[k]); }).join('') + '</div>';
     if (V.cnt.paid || V.cnt.reduced) h += '<div class="cls-s" style="margin-top:6px">지급 · 감액 ' + ((V.cnt.paid || 0) + (V.cnt.reduced || 0)) + '건 — 적힌 지급액 합 <b>' + V.sum.toLocaleString('ko-KR') + '원</b>' + (V.unk ? ' · 금액 모름 ' + V.unk + '건(합에 안 넣음)' : '') + '</div>';
     h += '<div class="cls-acts" style="margin-top:8px"><button type="button" class="cls-btn g" onclick="clsBoardReal()">' + (BD.real ? '🙈 이름 가리기' : '👁 이름 보기') + '</button>' +
-      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button></div>';
+      '<button type="button" class="cls-btn g" onclick="clsBoardLoad()">🔄 다시 불러오기</button>' +
+      (V.n ? '<button type="button" class="cls-btn g" onclick="clsBoardCsv()">⬇ 엑셀로 내려받기' + (BD.real ? ' (실명)' : '') + '</button>' : '') + '</div>';
     if (!V.n) return h + '<div class="cls-s" style="margin-top:10px">아직 적힌 청구가 없습니다 — 보험사로 보내면 그 분 청구 이력에 저절로 남고, 여기에 모입니다.</div></div>';
     h += '<div class="cls-bd">' + L.slice(0, 200).map(function (r) {
       var cos = bdCos(r), amt = (r.status === 'paid' || r.status === 'reduced') ? (r.payout_amount == null || r.payout_amount === '' ? ' · 금액 모름' : ' · ' + Number(r.payout_amount).toLocaleString('ko-KR') + '원') : '';
@@ -1635,6 +1668,7 @@
   window.clsBoardLoad = function () { bdLoad(true); redraw(); };
   window.clsBoardSt = function (k) { BD.st = k; redraw(); };
   window.clsBoardGo = function (cid) { toClaim(cid, true); };
+  window.clsBoardCsv = function () { return bdExport(); };   /* ⬇ 판 X964 */
   window.clsBoardReal = function () { BD.real = !BD.real; redraw(); };
   window.clsGuideCopy = function () { if (typeof copyText === 'function') copyText(guideText()); };
   /* 고객 창 「🧾 청구」 에서 부릅니다 — 그 분을 들고 청구 화면의 첫 탭으로 */
@@ -1647,5 +1681,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
