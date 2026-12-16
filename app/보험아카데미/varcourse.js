@@ -106,12 +106,22 @@ var VC_TALK = {
            '지금 바구니, 마음에 맞으세요? 너무 오르내려서 불편하진 않으셨어요?' ],
     tip: '넷째 질문이 이 교재 전체의 결론이에요 — 계약서보다 다음 약속을 먼저 받아요.' }
 };
+/* ── 과정 표 — 변액(VAR) · 리스크 매니저(RM, rmcourse.js) 가 같은 그리기 한 벌을 씁니다 (5번 · 판 X960) ──
+   걸음 · 화법 · 열쇠 · 머리글만 과정마다 다르고, 칸을 그리는 법 · 합격 누르기 · 요약 남기기는 여기 한 곳입니다.
+   인자 없이 부르면 변액 과정입니다 — 원래 부르던 자리(check-varcourse · 성장 화면)가 그대로 돕니다. */
+var VC_COURSES = {
+  VAR: { id: 'VAR', key: VC_KEY, sum: VC_SUM, steps: VC_STEPS, talk: VC_TALK,
+    kick: '신입 4주 다음 · 여덟 걸음', h: '📈 변액 과정', ico: '📈', lv: '변액', nav: '변액 과정', navSub: '신입 4주 다음',
+    sub: '돈의 지도 → 금리 → 변액의 구조 → 확신 → 비과세 → 클로징 → 큰 계약 → 강의',
+    end: '여덟 걸음을 다 걸었습니다 — 이제 팀 앞에서 가르치는 사람입니다', gate: function(){ return vcSinipLine(); }, next: 'RM' }
+};
+function vcC(C){ return (C && C.steps) ? C : (VC_COURSES[C] || VC_COURSES.VAR); }
 function vcSrcName(x){
   if(x.fm){ var d = (typeof window.fmOf === 'function') ? fmOf(x.fm) : null; return d ? '「' + d.t + '」 ' + x.s + '장' : ''; }
   var b = window.BOOKS && BOOKS[x.bm]; return b ? b.no + ' ' + x.p + '쪽' : '';
 }
-function vcTalkHtml(s, open){
-  var T = VC_TALK[s.k]; if(!T) return '';
+function vcTalkHtml(s, open, C){
+  var T = vcC(C).talk[s.k]; if(!T) return '';
   function li(a){ return (a || []).map(function(x){ return '<li>' + vcEsc(x) + '</li>'; }).join(''); }
   var n = (T.say || []).length + (T.ask || []).length + (T.obj || []).length + (T.no || []).length;
   var h = '<details class="vc-talk"' + (open ? ' open' : '') + '><summary>🗣 이렇게 말해요 <i>' + n + '줄 · 우리 자료 그대로</i></summary>';
@@ -127,18 +137,18 @@ function vcTalkHtml(s, open){
 }
 function vcEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function vcRd(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
-function vcState(){ var v = vcRd(VC_KEY) || {}; v.done = v.done || {}; return v; }
+function vcState(C){ var v = vcRd(vcC(C).key) || {}; v.done = v.done || {}; return v; }
 function vcToday(){ var d = new Date(); function p(n){ return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
-function vcNext(v){ for(var i = 0; i < VC_STEPS.length; i++) if(!v.done[VC_STEPS[i].k]) return VC_STEPS[i]; return null; }
-function vcDoneN(v){ var n = 0; VC_STEPS.forEach(function(s){ if(v.done[s.k]) n++; }); return n; }
+function vcNext(v, C){ var S = vcC(C).steps; for(var i = 0; i < S.length; i++) if(!v.done[S[i].k]) return S[i]; return null; }
+function vcDoneN(v, C){ var n = 0; vcC(C).steps.forEach(function(s){ if(v.done[s.k]) n++; }); return n; }
 /* 앱 🌱 성장 화면이 읽는 요약 — 걸음 수 · 다음 걸음 이름을 여기 한 곳에서만 (5번) */
-function vcSumWrite(v){
-  var nx = vcNext(v);
-  try{ localStorage.setItem(VC_SUM, JSON.stringify({ done: vcDoneN(v), of: VC_STEPS.length,
+function vcSumWrite(v, C){
+  C = vcC(C); var nx = vcNext(v, C);
+  try{ localStorage.setItem(C.sum, JSON.stringify({ done: vcDoneN(v, C), of: C.steps.length,
     next: nx ? { k: nx.k, t: nx.ico + ' ' + nx.t } : null, at: Date.now() })); }catch(e){}
 }
-function vcSave(v){ try{ localStorage.setItem(VC_KEY, JSON.stringify(v)); }catch(e){} vcSumWrite(v); }
-function vcIsRoute(id){ return id === 'VAR'; }
+function vcSave(v, C){ try{ localStorage.setItem(vcC(C).key, JSON.stringify(v)); }catch(e){} vcSumWrite(v, C); }
+function vcIsRoute(id){ return !!(id && VC_COURSES.hasOwnProperty(id)); }
 
 /* 볼 것 한 줄 — 덱은 #FM-키, 교재는 #BMn-쪽. 이름은 그 자리(FM_DECKS · 덱 제목)에서 꺼냅니다 */
 function vcSee(x){
@@ -160,47 +170,59 @@ function vcSinipLine(){
   return '<div class="vc-gate' + (s.pass ? ' ok' : '') + '"><b>🎓 신입 4주 교과서</b> — ' + vcEsc(s.name || '') + ' · 과제 ' + (+s.done || 0) + ' / ' + (+s.of || 0) +
     ' · <b>' + vcEsc(s.text || '') + '</b>' + (s.pass ? ' — 이제 이 길입니다.' : ' — 교과서와 같이 걸어도 됩니다.') + '</div>';
 }
-function vcView(){
-  var v = vcState(), nx = vcNext(v), n = vcDoneN(v), N = VC_STEPS.length;
-  vcSumWrite(v);
-  var rows = VC_STEPS.map(function(s, i){
+/* 앞 과정이 남긴 요약을 읽기만 — 막지 않습니다. 다음 과정 칸은 그 과정 표의 머리글에서 꺼냅니다 */
+function vcPrevLine(id){
+  var P = VC_COURSES[id]; if(!P) return '';
+  var s = vcRd(P.sum), all = s && s.of && s.done >= s.of;
+  return '<div class="vc-gate' + (all ? ' ok' : '') + '"><b>' + vcEsc(P.h) + '</b> — ' +
+    (s ? (+s.done || 0) + ' / ' + (+s.of || 0) + ' 합격' + (all ? ' — 이제 이 길입니다.' : ' — 같이 걸어도 됩니다.') : '아직 이 기기에서 연 적이 없습니다. 경력자는 바로 여기서 걸어도 됩니다.') + '</div>';
+}
+function vcNextCard(C){
+  var N = C.next && VC_COURSES[C.next]; if(!N) return '';
+  return '<a class="vc-next" href="#' + N.id + '"><b>다음 과정 — ' + vcEsc(N.h) + '</b><span>' + vcEsc(N.sub) + '</span></a>';
+}
+function vcView(C){
+  C = vcC(C);
+  var v = vcState(C), nx = vcNext(v, C), n = vcDoneN(v, C), N = C.steps.length;
+  vcSumWrite(v, C);
+  var rows = C.steps.map(function(s, i){
     var d = v.done[s.k], here = nx && nx.k === s.k;
     return '<div class="vc-st' + (d ? ' done' : '') + (here ? ' here' : '') + '" id="vc-' + s.k + '">' +
       '<div class="vc-h"><span class="vc-no">' + (d ? '✓' : (i + 1)) + '</span><span class="vc-tt"><b>' + s.ico + ' ' + vcEsc(s.t) + '</b>' +
         (d ? '<i>합격 · ' + vcEsc(d) + '</i>' : (here ? '<i>지금 여기</i>' : '')) + '</span></div>' +
       '<div class="vc-goal"><b>목표</b> ' + vcEsc(s.goal) + '</div>' +
       '<div class="vc-sees">' + s.see.map(vcSee).join('') + '</div>' +
-      vcTalkHtml(s, here) +
+      vcTalkHtml(s, here, C) +
       '<div class="vc-pass"><b>합격</b> ' + vcEsc(s.pass) + '</div>' +
-      '<button type="button" class="vc-btn' + (d ? ' on' : '') + '" data-vcpass="' + s.k + '">' + (d ? '✓ 합격 — 다시 누르면 지움' : '합격했어요') + '</button>' +
+      '<button type="button" class="vc-btn' + (d ? ' on' : '') + '" data-vcpass="' + s.k + '" data-vcc="' + C.id + '">' + (d ? '✓ 합격 — 다시 누르면 지움' : '합격했어요') + '</button>' +
     '</div>';
   }).join('');
-  return '<div class="bk vc">' +
-    '<div class="bk-hd"><div class="bk-k">신입 4주 다음 · 여덟 걸음</div>' +
-      '<h2>📈 변액 과정</h2><p class="bk-sub">돈의 지도 → 금리 → 변액의 구조 → 확신 → 비과세 → 클로징 → 큰 계약 → 강의</p>' +
-      '<p class="bk-goal"><b>' + n + ' / ' + N + ' 합격</b> ' + (nx ? '· 다음은 ' + nx.ico + ' ' + vcEsc(nx.t) : '· 여덟 걸음을 다 걸었습니다 — 이제 팀 앞에서 가르치는 사람입니다') + '</p>' +
+  return '<div class="bk vc" data-vcc="' + C.id + '">' +
+    '<div class="bk-hd"><div class="bk-k">' + vcEsc(C.kick) + '</div>' +
+      '<h2>' + vcEsc(C.h) + '</h2><p class="bk-sub">' + vcEsc(C.sub) + '</p>' +
+      '<p class="bk-goal"><b>' + n + ' / ' + N + ' 합격</b> ' + (nx ? '· 다음은 ' + nx.ico + ' ' + vcEsc(nx.t) : '· ' + vcEsc(C.end)) + '</p>' +
       '<div class="vc-bar"><i style="width:' + Math.round(n / N * 100) + '%"></i></div></div>' +
-    vcSinipLine() + rows +
+    C.gate() + rows + vcNextCard(C) +
     '<div class="foot">합격은 스스로 누르고 이 기기에만 남습니다. 세금은 요건 충족 시의 이야기이며 판단은 세무 전문가와 같이 합니다. ' +
       '보험료 · 보장은 심사 결과에 따릅니다. 변액은 원금이 보장되지 않습니다.</div>' +
   '</div>';
 }
-function vcPass(k){
-  var v = vcState();
+function vcPass(k, id){
+  var C = vcC(id), v = vcState(C);
   if(v.done[k]) delete v.done[k]; else v.done[k] = vcToday();
-  vcSave(v);
-  var host = document.querySelector('.bk.vc'); if(host && host.parentNode) host.outerHTML = vcView();
+  vcSave(v, C);
+  var host = document.querySelector('.bk.vc[data-vcc="' + C.id + '"]'); if(host && host.parentNode) host.outerHTML = vcView(C);
 }
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('[data-vcpass]') : null;
   if(!t) return;
-  e.preventDefault(); vcPass(t.dataset.vcpass);
+  e.preventDefault(); vcPass(t.dataset.vcpass, t.dataset.vcc);
 });
-/* 왼쪽 메뉴 — 보험 마스터 묶음 끝, 심화3 재무 마스터 앞에 한 줄 */
-function vcNavHtml(){
-  var v = vcState();
-  return '<a href="#VAR" data-id="VAR" title="신입 4주 다음 · 변액 과정 여덟 걸음"><span class="lv">변액</span>' +
-    '<span class="tx">변액 과정<br><span style="font-size:11.5px;color:var(--ink3)">신입 4주 다음 · ' + vcDoneN(v) + ' / ' + VC_STEPS.length + ' 합격</span></span></a>';
+/* 왼쪽 메뉴 — 과정마다 한 줄 */
+function vcNavHtml(id){
+  var C = vcC(id), v = vcState(C);
+  return '<a href="#' + C.id + '" data-id="' + C.id + '" title="' + vcEsc(C.navSub + ' · ' + C.nav) + '"><span class="lv">' + vcEsc(C.lv) + '</span>' +
+    '<span class="tx">' + vcEsc(C.nav) + '<br><span style="font-size:11.5px;color:var(--ink3)">' + vcEsc(C.navSub) + ' · ' + vcDoneN(v, C) + ' / ' + C.steps.length + ' 합격</span></span></a>';
 }
 
 (function(){
@@ -229,7 +251,9 @@ function vcNavHtml(){
   '.vc-a,.vc-o{margin:0 0 4px;font-size:15px;color:#191f28;line-height:1.6;word-break:keep-all}' +
   '.vc-x{color:#b42318}.vc-o{color:#0b6b3f;font-weight:600}' +
   '.vc-tip{margin:4px 14px 6px;font-size:14px;color:#4e5968;line-height:1.55;word-break:keep-all}' +
-  '.vc-src{margin:0 14px 12px;font-size:13px;color:#4e5968;line-height:1.5}';
+  '.vc-src{margin:0 14px 12px;font-size:13px;color:#4e5968;line-height:1.5}' +
+  '.vc-next{display:flex;flex-direction:column;gap:4px;margin:14px 0;padding:14px 16px;border-radius:16px;background:#e8f3ff;text-decoration:none;min-height:44px}' +
+  '.vc-next b{font-size:16px;font-weight:800;color:#1747d6}.vc-next span{font-size:13.5px;color:#333d4b;line-height:1.5;word-break:keep-all}';
   var s = document.createElement('style'); s.id = 'vcCss'; s.textContent = css;
   (document.head || document.documentElement).appendChild(s);
 })();

@@ -60,10 +60,11 @@ is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단�
 is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
 is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
 
-console.log('\n[5] 길 둘 — 🎓 신입 4주 → 📈 변액 과정 (판 X888)');
+console.log('\n[5] 길 셋 — 🎓 신입 4주 → 📈 변액 과정 → 🛡️ 리스크 매니저 과정 (판 X888 · X960)');
 const P = ctx.GR_PATH || [];
-is(P.length === 2 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'var' && /grOpen\('acad','VAR'\)/.test(P[1].open),
-   '① 신입 4주 교과서(go sinip) → ② 변액 과정(아카데미 #VAR) ← ' + P.map(x => x.k).join(' → '));
+is(P.length === 3 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'var' && /grOpen\('acad','VAR'\)/.test(P[1].open)
+   && P[2].k === 'rm' && /grOpen\('acad','RM'\)/.test(P[2].open),
+   '① 신입 4주 교과서(go sinip) → ② 변액 과정(아카데미 #VAR) → ③ 리스크 매니저 과정(#RM) ← ' + P.map(x => x.k).join(' → '));
 is(all.indexOf('sinip') < 0 && /'sinip':'';\}/.test(IX.match(/function csgHostOf[^\n]*/)[0] || ''), '신입 4주 교과서는 전체 과목의 <b>주인</b> — 목록에 또 안 서고, 숨긴 형제 화면의 띠가 교과서로 돌아간다');
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 🎓 신입 4주 교과서가 대표 칸 · 공부할 수 있는 것 전부는 그 맨 아래 과목 일곱으로');
