@@ -2282,6 +2282,7 @@
     return (bare ? '' : '<div class="t-lab" style="margin-top:22px">📣 이분과 주고받은 한 장</div>') + '<div class="inw-cu">' + k4 +
       (R.length ? R.map(function (x) { return '<div class="cu-r"><span>' + E(kDay(x.at)) + '</span>' + E(('' + x.note).slice(0, 80)) + '</div>'; }).join('') :
         '<div class="cu-e">아직 이분께 보낸 한 장이 없어요.</div>') +
+      (typeof cvpOpen === 'function' ? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 보기<small>빈 방 · 채울 상품 · 할 말</small></button>' : '') +   /* 🧩 판 X961 */
       '<button type="button" class="cu-go" onclick="inwNextOne(\'' + E(id) + '\')">📜 다음에 보낼 한 장' + (sc.length ? '<small>보낸 갈래(' + E(sc.join(' · ')) + ') 말고 새 갈래부터</small>' : '<small>이번 달 새 상품부터</small>') + '</button></div>';
   }
   function custCss() {
@@ -2290,7 +2291,7 @@
     st.textContent = '.inw-cu{background:#F7F9FA;border:1px solid #E5E8EB;border-radius:14px;padding:10px 12px;margin-top:6px;font-size:14px;color:#191F28;line-height:1.5}' +
       '.inw-cu .cu-k4{background:#fff;border:1px solid #D6E4FB;border-radius:12px;padding:8px 10px;margin-bottom:6px;color:#191F28}.inw-cu .cu-k4 button{display:block;width:100%;margin-top:6px;min-height:40px;border:0;border-radius:10px;background:#E8F0FE;color:#1A56DB;font-weight:800;font-size:14px;cursor:pointer}' +
       '.inw-cu .cu-r{padding:4px 0;border-bottom:1px solid #EEF0F3;color:#333D4B}.inw-cu .cu-r span{display:inline-block;min-width:64px;color:#4E5968;font-weight:700}.inw-cu .cu-e{color:#4E5968;padding:4px 0}' +
-      '.inw-cu .cu-go{display:block;width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#1A56DB;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.inw-cu .cu-go small{display:block;font-size:12px;font-weight:600}';
+      '.inw-cu .cu-go{display:block;width:100%;margin-top:8px;min-height:48px;border:0;border-radius:12px;background:#1A56DB;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.inw-cu .cu-go.cu-cvp{background:#191F28}.inw-cu .cu-go small{display:block;font-size:12px;font-weight:600}';
     document.head.appendChild(st);
   }
   window.inwNextOne = function (id) {
@@ -2325,5 +2326,7 @@
       '<div class="tn">숫자만 보여요 — 고객 이름은 안 보여요.</div></details>';
   }
   /* 점검용 */
+  /* 🧩 판 X961 — 「이분께 맞는 설계 · 보험 배치도」(apex-coverplan.js)가 빌려 쓰는 부품 — 한 장 창 · 상품 목록 · 「최대 얼마」 는 여기 하나 (5번) */
+  window.INW_API = { prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
   window._inw = { CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
