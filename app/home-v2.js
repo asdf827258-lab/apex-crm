@@ -307,7 +307,7 @@
       '.hv2 .c6al-miss{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}.hv2 .c6al-miss li{margin:3px 0}',
       '.hv2 .c6al-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.hv2 .c6al-row>span{font-size:13px;color:var(--sub);flex:1}',
       '.hv2 .c6al-sw.on{background:var(--blue-l);color:var(--blue)}.hv2 .c6kk-r.auto .tx span{color:var(--blue)}.hv2 .c6al-back{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--blue);font-size:13px;text-align:left;cursor:pointer}',
-      /* 🎓 판 X961 — 600클럽 맨 위 교육 칸 (색은 이 화면 토큰만) */
+      /* 🎓 판 X964 — 600클럽 맨 위 교육 칸 (색은 이 화면 토큰만) */
       '.hv2 .c6ed{background:#fff;border-radius:16px;padding:12px 14px}.hv2 .c6ed-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.hv2 .c6ed-h b{font-size:16px;font-weight:800}.hv2 .c6ed-h span{font-size:14px;font-weight:800;color:var(--blue)}',
       '.hv2 .c6ed-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2)}.hv2 .c6ed-r .hm{min-width:52px;font-size:14px;font-weight:800;color:var(--blue)}.hv2 .c6ed-r b{flex:1;min-width:0;font-size:15px;font-weight:700}.hv2 .c6ed-r.done b{color:var(--sub2)}',
       '.hv2 .c6ed .mini{min-height:44px;padding:0 12px;border-radius:12px;background:var(--line2);font-size:14px;font-weight:800;color:var(--sub);white-space:nowrap}.hv2 .c6ed .mini.b{background:var(--blue);color:#fff}.hv2 .c6ed .mini.ok{background:var(--green-l);color:var(--green)}.hv2 .c6ed .mini.x{min-width:44px;padding:0;background:none}',
@@ -965,7 +965,7 @@
     var wd = new Date(td + 'T00:00:00Z').getUTCDay(), snsDay = [1, 2, 4, 5].indexOf(wd) >= 0;
     var R = [], rest = goal - p;
     var EdT = PL && PL.me ? T(function () { return c6EdDay(td); }, []) : [], edLeft = EdT.length - (PL ? PL.ed.length : 0);
-    if (rest > 0 && edLeft > 0) { R.push({ e: '🎓', t: '교육 ' + edLeft + '번 참석', p: edLeft * C6_ACT.edu.p }); rest -= edLeft * C6_ACT.edu.p; }   /* 🎓 판 X961 — 오늘 교육이 있으면 맨 앞 */
+    if (rest > 0 && edLeft > 0) { R.push({ e: '🎓', t: '교육 ' + edLeft + '번 참석', p: edLeft * C6_ACT.edu.p }); rest -= edLeft * C6_ACT.edu.p; }   /* 🎓 판 X964 — 오늘 교육이 있으면 맨 앞 */
     if (PL && rest > 0 && PL.pend.length) { var pp = 0; PL.pend.forEach(function (it) { pp += C6_ACT[it.a].p; }); R.push({ e: '🎯', t: '권유 ' + PL.pend.length + '분', p: pp }); rest -= pp; }
     if (rest > 0 && !sns && snsDay) { R.push({ e: '📣', t: 'SNS 1건', p: C6_PT.sns }); rest -= C6_PT.sns; }
     if (!PL && rest > 0 && left) { var k = Math.min(left, Math.ceil(rest / C6_PT.meet)); R.push({ e: '🤝', t: '약속 ' + k + '곳 만나기', p: k * C6_PT.meet }); rest -= k * C6_PT.meet; }
@@ -1115,7 +1115,7 @@
         : '팀 명단 · 통화 기록을 읽는 중이에요 — 다 읽으면 저절로 섭니다') + '</div>' +
         '<button type="button" class="btn g" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
     }
-    h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X961 — 맨 위 */
+    h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X964 — 맨 위 */
     h += '<div class="c6pg-q"><span data-ask="오늘600">오늘 <b>' + D.p + ' / ' + D.goal + 'P</b></span>' +
       (PL ? '<span data-ask="걸분600">걸 분 <b>' + n + '명</b></span>' : '') + '</div>';
     h += T(function () { return c6Html(D); }, '');
@@ -1904,6 +1904,7 @@
       var ds = ymdPlus(n);
       (T(function () { return g.mcalDay(I, ds); }, []) || []).forEach(function (x) {
         if (!x || (x.k !== 'next' && x.k !== 'appt')) return;
+        if (x.k === 'next' && T(function () { return g.INW_DUE && g.INW_DUE.mine(x.s); }, false)) return;   /* 📣 판 X956 — 한 장 흐름 할 일은 위 「📣 한 장」 한 곳에 (두 줄 금지 · 5번) */
         if (x.k === 'appt' && n < 2) return;               /* 위에서 이미 세었습니다 (5번) */
         /* ★ 이름을 적는 곳은 <b>nameOf 하나</b>입니다 (5번). 여태 약속 줄만 hmFullNm 을
            바로 불러 <b>🙈 이름 가리기를 안 따랐습니다</b> — 가리기를 켠 폰에서 이 줄만
@@ -2070,6 +2071,9 @@
     /* 📮 판 X910 — 청구 챙김(보낸 지 며칠 지난 청구). 세는 자는 apex-claim-send.js 의 CLS_DUE 하나 — 시트 줄과 같은 자 (5번) */
     var cd = T(function () { return g.CLS_DUE ? g.CLS_DUE.n() : 0; }, 0);
     if (cd) S.push('📮 확인할 청구 ' + cd + '건');
+    /* 📣 판 X956 — 한 장 흐름(한 번 더 · 상담 · 소개 · 안부). 세는 자는 apex-insight-news.js 의 INW_DUE 하나 (5번) */
+    var idn = T(function () { return g.INW_DUE ? g.INW_DUE.n() : 0; }, 0);
+    if (idn) S.push('📣 한 장 ' + idn + '분');
     return '<button type="button" class="jv" onclick="HOME_V2.jv()"><span class="jv-i">🛰</span><span class="jv-t"><b>자비스가 챙기는 중</b>' +
       (gt ? '<em class="jv-gap' + (Gp.st === 'wait' ? ' w' : '') + '">' + E(gt) + '</em>' : '') + '<small>' + S.join(' · ') + '</small></span><span class="ar">›</span></button>';
   }
@@ -2207,6 +2211,7 @@
     });
     if (Kf.length) h += '<div class="jvdone">✓ 오늘 마치거나 넘긴 ' + Kf.length + '곳은 내일 다시 확인해요(단계를 바꾼 분은 다시 안 서요)</div>';
     h += T(function () { return g.CLS_DUE ? g.CLS_DUE.html() : ''; }, '');   /* 📮 판 X910 — 확인할 청구 (몸은 apex-claim-send.js) */
+    h += T(function () { return g.INW_DUE ? g.INW_DUE.html() : ''; }, '');   /* 📣 판 X956 — 한 장 흐름 오늘 할 것 (몸은 apex-insight-news.js) */
     h += T(function () { return g.MY_PROMISE ? g.MY_PROMISE.html() : ''; }, '');   /* 💬 판 X577 — 내가 한 약속 · 카톡 붙여넣기 (몸은 my-promise.js) */
     /* ⏳ 판 X596 — <b>밀린 것</b>을 「앞으로」 위에 따로 세웁니다. 지난 것을 2주 목록에
        섞으면 가장 급한 줄이 맨 아래로 묻힙니다. 날짜는 <b>원래 날</b>을 적습니다 —
@@ -4074,7 +4079,7 @@
     ref: { e: '🎁', t: '소개 여쭙기', p: 2, how: '소개 한 분 여쭙기' },
     myn: { e: '🗣', t: '지점원 면담', p: 5, how: '' },
     rec: { e: '🧑‍💼', t: '채용미팅', p: 20, how: '' },
-    /* 🎓 판 X961 — 사장님 결정 (2026-12-16) 「교육 1번 참석 = 10P」 · 교육 일정은 600클럽 화면에서 직접 적음(c6Ed*) */
+    /* 🎓 판 X964 — 사장님 결정 (2026-12-16) 「교육 1번 참석 = 10P」 · 교육 일정은 600클럽 화면에서 직접 적음(c6Ed*) */
     edu: { e: '🎓', t: '교육 참석', p: 10, how: '' }
   };
   var C6_XK = ['ta', 'cho', 'eol', 'dong', 'ref', 'con', 'pol', 'myn', 'rec'];   /* ＋ − 칸 차례 */
@@ -4157,7 +4162,7 @@
     var tp = {}; [l.tp || {}, s.tp || {}].forEach(function (m) { for (var d in m) if (Object.prototype.hasOwnProperty.call(m, d) && m[d] && (!tp[d] || +m[d][1] > +tp[d][1])) tp[d] = m[d]; });
     r.tp = tp;   /* 🏆 판 X780 — 기기마다 나중 것 */
     var ed = {}; [l.ed || {}, s.ed || {}].forEach(function (m) { for (var q in m) if (Object.prototype.hasOwnProperty.call(m, q) && m[q] && (!ed[q] || +m[q][1] > +ed[q][1])) ed[q] = m[q]; });
-    r.ed = ed;   /* 🎓 판 X961 — 교육 ✓ 는 교육마다 나중에 누른 쪽 */
+    r.ed = ed;   /* 🎓 판 X964 — 교육 ✓ 는 교육마다 나중에 누른 쪽 */
     r.man = man; r.mu = mu; r.x = x; r.xu = xu; r.ep = +l.ep || 0;   /* 점수는 이 기기가 다시 셈(오늘) — 받은 날만 서버 것 */
     return r;
   }
@@ -4306,7 +4311,7 @@
       else if (it.a !== 'ta' && !it.opt) pend.push(it);
     });
     C6_XK.forEach(function (k) { ep += (C6_ACT[k].p) * Math.max(0, +o.x[k] || 0); });
-    var edOn = c6EdOn(o, td); ep += C6_ACT.edu.p * edOn.length;   /* 🎓 판 X961 — 오늘 교육 ✓ 하나에 10P */
+    var edOn = c6EdOn(o, td); ep += C6_ACT.edu.p * edOn.length;   /* 🎓 판 X964 — 오늘 교육 ✓ 하나에 10P */
     if (o.ep !== ep) { o.ep = ep; dirty = true; }
     if (dirty && c6Me()) c6Sv(td, o);
     var R = { td: td, at: o.at, goal: o.goal || c6Goal(), sns: !!o.sns, tc: o.tc || 0, items: items, extra: extra, ep: ep, pend: pend, x: o.x, me: c6Me(), ed: edOn };
@@ -4372,7 +4377,7 @@
      👥 판 X782 · 사장님 말씀 (2026-12-08) 「팀원 화면에서도 넘기게」 — 팀원 화면을 볼 때도 섬. 단, 있던 hdbCan 이 <b>참</b>이라고 할 때만
         (대표 · 관리자 = 모두 · 지점장 = 같은 팀 · 서버도 같은 자 migration_87). hdbCan 을 못 읽으면 팀원 화면엔 안 섬(1번). */
   /* 판 X858 — 넘길 수 있는 칸은 TA · AP · PC(청약) 셋. CS(증권 · 소개 · 관리)는 계약일 · 전달일이 있어야 해 여기서 안 넘김(DB 통합 CRM 창) */
-  /* 📜 판 X961 — 사장님 말씀 (2026-12-16) 「600클럽 띄어주는거에서 증권전달 칸이 없었어」 → 넷째 칸 증권전달.
+  /* 📜 판 X964 — 사장님 말씀 (2026-12-16) 「600클럽 띄어주는거에서 증권전달 칸이 없었어」 → 넷째 칸 증권전달.
      증권 전달일이 아직 없으면 바로 안 넘기고 <b>DB 통합 CRM 의 고치기 창</b>(hdbOpen · 날짜 칸)을 엽니다 —
      날짜 없이 단계만 바꾸면 600클럽 증권 3P 가 안 셈(전달일로 셈) · 새 저장 코드 없음 (5번) */
   var C6_STG = ['TA', 'AP', 'PC', '증권전달'], C6_STG_OK = ['미접촉', '부재', '거절', 'TA', 'AP', 'PC', 'CS', '계약완료', '증권전달'];
@@ -4395,7 +4400,7 @@
     paint();
     try { g.setTimeout(paint, 1200); } catch (e2) {}
   }
-  /* 🎓 판 X961 — 600클럽 맨 위 「교육」 (사장님 말씀 2026-12-16 「교육 일정도 만들어서 교육 점수도 넣어줘야 하는데
+  /* 🎓 판 X964 — 600클럽 맨 위 「교육」 (사장님 말씀 2026-12-16 「교육 일정도 만들어서 교육 점수도 넣어줘야 하는데
      교육을 맨 위에 올리고 체크할 수 있도록 해줘」 → 고르신 것 「교육 1번 참석 = 10P」 · 「600클럽에서 새로 적기」).
      ★ 일정 = 이 화면에서 적는 목록 하나(apex_c6edu_v1 · apex_ 라 내 계정의 다른 기기에도 같이 섬 — apex-kv-sync).
        교육 캘린더(edu-cal.html)와는 따로 둡니다(사장님 고르심).

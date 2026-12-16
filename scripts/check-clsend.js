@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -67,6 +67,11 @@ if (RV === 54) JS = JS.replace("STALE_ST = ['supplement', 'reappeal'], STALE_DAY
 if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', STALE_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', STALE_ST)");
 if (RV === 56) JS = JS.replace("      o2.day = today; o2.err = err || '';", "      if (!err) o2.day = today; o2.err = err || '';");
 if (RV === 57) JS = JS.replace("      if (rows) o2.rows = rows.map(", "      o2.rows = (rows || []).map(");
+if (RV === 58) JS = JS.replace("      if (!ok) { end(null); return null; }\n      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });", "      return call({ to: no, pdf: pdf, co: co.name + ' · 시험', dryRun: false });");
+if (RV === 59) JS = JS.replace("var no = testNo() || testSet();", "var no = (faxFor(co) || {}).no || testNo() || testSet();");
+if (RV === 60) JS = JS.replace("say('시험 팩스를 보냈습니다');", "say('시험 팩스를 보냈습니다'); afterSend(k, 'fax', { via: 'app' });");
+if (RV === 61) JS = JS.replace("    if (test) { g.fillStyle = '#F04452';", "    if (false) { g.fillStyle = '#F04452';");
+if (RV === 62) JS = JS.replace("if (n.length < 8 || n.length > 12) { say(", "if (!n) { say(");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -510,6 +515,28 @@ console.log('\n⑤-14 ⏳ 오래 멈춘 청구 (판 X957)');
   NOW += 864e5; fail = true; C.n(); C.n();
   is(calls === 2 && JSON.parse(store.apex_cls_stale_v1).err === 'boom', '  다음 날에는 다시 읽는다 · 실패해도 그날은 다시 안 부른다');
   is(C.list().some(x => x.id === 's1'), '  읽기에 실패하면 어제 받은 것을 그대로 둔다 (지우지 않음)');
+}
+
+console.log('\n⑤-15 🧪 내 팩스로 시험 보내기 (판 X960)');
+{
+  const TF = fnOf('testFax'), CV = fnOf('cover'), MP = fnOf('makePdf'), BU = fnOf('build');
+  is(TF && TF.indexOf('window.confirm(') > 0 && TF.indexOf('window.confirm(') < TF.indexOf('if (!ok) { end(null); return null; }') && TF.indexOf('if (!ok) { end(null); return null; }') < TF.indexOf('dryRun: false') && /call\(\{ to: no, pdf: pdf, co: co\.name \+ ' · 시험' \}\)/.test(TF),
+     '  미리보기 → 한 번 더 묻기 → 보냄 — 보내기와 같은 길');
+  is(/var no = testNo\(\) \|\| testSet\(\);/.test(TF) && !/faxFor/.test(TF), '  받는 번호는 내 시험 번호뿐 — 보험사 번호(faxFor)로 안 간다');
+  is(!/afterSend|claimRec|LOG_KEY|lsSet/.test(TF), '  보낸 기록 · 청구 이력에 안 남긴다 — 청구가 아니므로 챙김 · 월별에 안 선다');
+  is(/makePdf\(co, no\)/.test(TF) && /put\(cover\(co, pages, test\), true\)/.test(MP) && /makePdf\(co\)/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험이 같이 부른다 (5번)');
+  is(/if \(test\) \{[^}]*시험 발송 — 보험사로 가지 않습니다/.test(CV) && /fx = test \? \{ no: test \} : faxFor\(co\)/.test(CV) && /row\('받는 곳', test \?/.test(CV), '  시험 표지는 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 · 받는 곳 · 받는 팩스도 내 번호');
+  is(/clsTestFax\(/.test(fnOf('coCard')) && !/if \(faxFor\(co\)\) h \+= '<button type="button" class="cls-btn g" onclick="clsTestFax/.test(fnOf('coCard')), '  시험 단추는 회사에 팩스 번호가 없어도 선다 (삼성화재처럼)');
+  const vm = require('vm'), store = {}; let ans = null;
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } }, toast() {} };
+  ctx.window = ctx; ctx.prompt = () => ans; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  ans = '02-12'; ctx.clsTestSet();
+  is(!store.apex_cls_testfax_v1, '  이상한 번호(숫자 8자리 미만)는 안 받는다');
+  ans = '0504-418-0366'; ctx.clsTestSet();
+  is(JSON.parse(store.apex_cls_testfax_v1 || '""') === '0504-418-0366', '  내 시험 번호를 이 기기에 적어 둔다');
 }
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
