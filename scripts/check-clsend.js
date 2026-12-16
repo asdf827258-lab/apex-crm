@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -60,6 +60,13 @@ if (RV === 46) JS = JS.replace("if (typeof clmReady === 'function' && clmReady()
 if (RV === 47) JS = JS.replace("if (r.payout_amount == null || r.payout_amount === '') unk++;\n        else sum", "sum");
 if (RV === 48) JS = JS.replace("    if (BD.real) return n;\n", "    return n;\n");
 if (RV === 49) JS = JS.replace("  var BD_FIRST = ['supplement', 'reappeal', 'intake'];", "  var BD_FIRST = [];");
+if (RV === 51) JS = JS.replace("if (STB.busy || o.day === today) return;", "if (STB.busy) return;");
+if (RV === 52) JS = JS.replace("    if (typeof clmReady !== 'function' || clmReady() !== 'ok') return;\n    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;", "    var sb = (typeof osClient === 'function') ? osClient() : null;\n    if (!sb) return;\n    STB.busy = true;");
+if (RV === 53) JS = JS.replace("if (hide[x.id] && hide[x.id] === x.at) return;", "if (hide[x.id]) return;");
+if (RV === 54) JS = JS.replace("STALE_ST = ['supplement', 'reappeal'], STALE_DAYS = 7", "STALE_ST = ['supplement', 'reappeal', 'paid'], STALE_DAYS = 7");
+if (RV === 55) JS = JS.replace("select('id,client_id,status,updated_at').in('status', STALE_ST)", "select('id,client_id,status,diagnosis,updated_at').in('status', STALE_ST)");
+if (RV === 56) JS = JS.replace("      o2.day = today; o2.err = err || '';", "      if (!err) o2.day = today; o2.err = err || '';");
+if (RV === 57) JS = JS.replace("      if (rows) o2.rows = rows.map(", "      o2.rows = (rows || []).map(");
 if (RV === 27) JS = JS.replace("if (r.payout_amount == null) unk++; else sum +=", "sum += Number(r.payout_amount) || 0; if (false) unk++; else sum +=");
 if (RV === 28) JS = JS.replace("if (x.st) b.asked++;", "if (x.st || x.via === 'app') b.asked++;");
 if (RV === 29) JS = JS.replace("sb.from('claims').select('status,payout_amount,created_at')", "sb.from('claims').select('*')");
@@ -139,8 +146,10 @@ is(fetches === 1 && /return fetch\(FAX_API,/.test(JSC) && /var FAX_API = '\/api\
 /* ⚠ 판 X935 — 예외 하나 더: 「🧾 이 달 청구 기록 불러오기」 를 누를 때만 claims 를 한 번 읽습니다(monLoad 안 · 읽기만)
    ⚠ 판 X938 — 예외 하나 더: 보낸 뒤 그 분 청구 이력(claims)에 남깁니다(claimRec 안 · 보낼 때만) */
 const fnOf = (n) => (JSC.match(new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}\\n')) || [''])[0];
-const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec'), BL0 = fnOf('bdLoad');
-const JSX = JSC.replace(ML0, '').replace(CR0, '').replace(BL0, '');
+const ML0 = fnOf('monLoad'), CR0 = fnOf('claimRec'), BL0 = fnOf('bdLoad'), SW0 = fnOf('staleWake');
+const JSX = JSC.replace(ML0, '').replace(CR0, '').replace(BL0, '').replace(SW0, '');
+/* ⚠ 판 X957 — 예외 하나 더: 오래 멈춘 청구를 하루 한 번 읽습니다 (staleWake 안 · 읽기만 · 날짜 도장) */
+is(SW0 && !/\.from\((?!'claims'\))/.test(SW0) && !/\.(insert|update|upsert|delete)\(/.test(SW0) && /o\.day === today/.test(SW0) && /clmReady\(\) !== 'ok'/.test(SW0) && /document\.hidden/.test(SW0), '  오래 멈춘 청구는 claims 읽기만 · 하루 한 번 · 화면이 뒤에 있거나 서버 규칙이 옛 것이면 안 읽는다');
 /* ⚠ 판 X947 — 예외 하나 더: 「🗂 전체 청구」 탭을 처음 열 때 한 번 · 다시 읽기는 누를 때만 (bdLoad 안 · 읽기만) */
 is(BL0 && !/\.from\((?!'claims'\))/.test(BL0) && !/\.(insert|update|upsert|delete)\(/.test(BL0) && /BD\.tried && !force/.test(BL0) && /clmReady\(\) !== 'ok'/.test(BL0), '  전체 청구는 claims 읽기만 · 한 번만 · 서버 규칙이 옛 것이면 안 읽는다');
 is(ML0 && CR0 && !/\.from\((?!'claims'\))/.test(ML0 + CR0) && !/\.(insert|update|upsert|delete)\(/.test(ML0) && !/\.(upsert|delete)\(/.test(CR0),
@@ -461,6 +470,47 @@ console.log('\n⑤-13 🗂 전체 청구 한 판 (판 X947)');
   is(/clsBoardGo\(/.test(h1) && !/clsDueGo\(/.test(h1), '  줄을 누르면 그 분 청구로 가기만 (새 적기 칸을 안 연다)');
 }
 is(/CLM\.tab==='board'/.test(IDX) && /clsBoard\(\)/.test(IDX), '  청구 화면에 「🗂 전체 청구」 탭');
+
+console.log('\n⑤-14 ⏳ 오래 멈춘 청구 (판 X957)');
+{
+  const vm = require('vm'), store = {}; let calls = 0, ready = 'ok', hidden = false, fail = false, sel = '', NOW = Date.now();
+  const D = n => new Date(NOW - n * 864e5).toISOString();
+  const srv = [
+    { id: 's1', client_id: 'c1', status: 'supplement', updated_at: D(9) },
+    { id: 's2', client_id: 'c2', status: 'reappeal', updated_at: D(8) },
+    { id: 's3', client_id: 'c3', status: 'supplement', updated_at: D(2) },
+    { id: 's4', client_id: 'c4', status: 'paid', updated_at: D(30) }];
+  const q = { select(x) { sel = x; return q; }, in() { return q; }, limit() { calls++; return { then(f, g) { if (fail) f({ error: { message: 'boom' } }); else f({ data: srv }); } }; } };
+  class FD extends Date { constructor(...a) { if (!a.length) super(NOW); else super(...a); } static now() { return NOW; } }
+  const ctx = { console, Date: FD, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, get hidden() { return hidden; } },
+    OSC: { list: [{ id: 'c1', name: '홍길동' }] },
+    CLM_ST: [['intake', '접수'], ['supplement', '보완 필요'], ['paid', '지급'], ['reappeal', '재심 청구']],
+    clmStName: v => ({ supplement: '보완 필요', reappeal: '재심 청구', paid: '지급' })[v] || v,
+    clmReady: () => ready, osClient: () => ({ from: t => (t === 'claims' ? q : null) }) };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const C = ctx.CLS_DUE || { n() { return -1; }, list() { return []; }, html() { return ''; } };
+  ready = 'old'; C.n(); hidden = true; ready = 'ok'; C.n(); hidden = false;
+  is(calls === 0 && !store.apex_cls_stale_v1, '  서버 규칙이 옛 것이거나 화면이 뒤에 있으면 안 읽고 도장도 안 찍는다');
+  const n1 = C.n(); C.n(); C.n();
+  is(calls === 1, '  홈을 여러 번 그려도 하루 한 번만 읽는다 (7번) — 읽은 수 ' + calls);
+  is(!/diagnosis|payout|name/.test(sel) && /updated_at/.test(sel), '  받는 칸에 진단명 · 금액 · 이름이 없다 (3번) — ' + sel);
+  const L = C.list().filter(x => x.srv).map(x => x.id).join(',');
+  is(L === 's1,s2' && n1 === 2, '  보완 필요 · 재심만 · 7일 넘은 것만 센다 (받은 ' + L + ')');
+  const H = C.html();
+  is(/홍길동님 · 보완 필요/.test(H) && /9일째 그대로/.test(H) && /clsStaleGo\(/.test(H) && !/clsDueGo\('c1'/.test(H), '  줄이 「누구 · 상태 · 며칠째」 를 말하고, 열기는 보기만(새 적기 칸 안 엶)');
+  ctx.clsStaleOk('s1');
+  is(C.list().filter(x => x.srv).map(x => x.id).join(',') === 's2', '  「✓ 확인함」 을 누르면 빠진다');
+  const o = JSON.parse(store.apex_cls_stale_v1); o.rows[0].at = D(8); store.apex_cls_stale_v1 = JSON.stringify(o);
+  is(C.list().some(x => x.id === 's1'), '  그 뒤 청구가 고쳐졌는데도 그대로면 다시 선다 (확인함은 그때의 고친 때에만)');
+  ctx.clsStaleLater('s2');
+  is(!C.list().some(x => x.id === 's2'), '  「⏭ 3일 뒤 다시」 를 누르면 그동안 숨는다');
+  NOW += 864e5; fail = true; C.n(); C.n();
+  is(calls === 2 && JSON.parse(store.apex_cls_stale_v1).err === 'boom', '  다음 날에는 다시 읽는다 · 실패해도 그날은 다시 안 부른다');
+  is(C.list().some(x => x.id === 's1'), '  읽기에 실패하면 어제 받은 것을 그대로 둔다 (지우지 않음)');
+}
 
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
