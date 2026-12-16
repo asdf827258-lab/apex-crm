@@ -1173,6 +1173,8 @@ a { color: inherit; text-decoration: none; }
   font-family: inherit; font-size: var(--t6,13px); font-weight: 900; cursor: pointer;
   background: #0F172A; color: #FFD66B; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #1B2740; }
+.fez-btn { background: #1B64DA; color: #fff; box-shadow: 0 6px 16px rgba(27,100,218,.28); }
+.fez-btn:hover { background: #1550B8; }
 @media print { .dkm-btn { display: none !important; } }
 .tbm-btn { display: none; }
 @media screen and (max-width: 980px) {
@@ -1545,6 +1547,8 @@ input.fin-lock{background:rgba(49,130,246,.10)!important}
 <script src="pension-engine.js"></script>
 <script src="apex_report_icons.js"></script>
 <script src="apex_report_engine.js"></script>
+<!-- 🌅 쉬운 계산 — 목적 고르기 → 질문 하나씩 → 결론 먼저 (판 X975 · fez*) · 셈은 finReady 한 곳 -->
+<script src="fin-easy.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════
    나이대 표 — 보험·재무 상담의 나이대 문구는 <b>여기 한 곳</b>에만 둡니다 (판 X206)
@@ -1864,7 +1868,7 @@ function finEmptyPaint(){
   var pane=document.querySelector('.tab-pane'); if(!pane||!pane.parentNode) return;
   if(!document.getElementById('finEmptyCard')){
     var c=document.createElement('div'); c.id='finEmptyCard';
-    c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
+    c.innerHTML=(window.FEZ?window.FEZ.doorHtml():'')+'<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
       '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
       '<div class="fe-b"><button type="button" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
       '<button type="button" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
@@ -2304,6 +2308,8 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
              것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
            ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
              두 벌로 만들지 않습니다 (5번). -->
+      <!-- 🌅 쉬운 계산 — 숫자가 다 찬 뒤에도 문을 다시 열 자리 (판 X975 · fin-easy.js) -->
+      <button type="button" class="dkm-btn fez-btn" id="fezBtn" onclick="fezOpen()" title="쉬운 계산 — 목적을 고르면 그 칸만">🌅 쉬운 계산</button>
       <button type="button" class="dkm-btn" id="dkmBtn" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로">▶️ 발표 덱</button>
     </div>
     <div class="top-tab-grid">
