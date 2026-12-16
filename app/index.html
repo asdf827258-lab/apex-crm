@@ -1923,7 +1923,7 @@ body.jv-dock:not(.apexmap-mode) #osVaFab{display:none}
 #hmStack .tz-hc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
 #hmStack .tz-hc>.t,#hmStack .tz-hc>.m{grid-column:1}
 #hmStack .tz-hc>.go{grid-column:2;grid-row:1/span 2;margin-top:0;width:auto;padding:0 14px;white-space:nowrap}
-/* 🧩 판 X970 — 오늘 약속에 단추가 둘(자료 열기 · 🧩 보험추천)이면 오른쪽에 위아래로 — 겹치지 않게 */
+/* 🧩 판 X972 — 오늘 약속에 단추가 둘(자료 열기 · 🧩 보험추천)이면 오른쪽에 위아래로 — 겹치지 않게 */
 #hmStack .tz-hc>.go:not(:only-of-type){grid-row:1;height:44px}
 #hmStack .tz-hc>.go~.go{grid-row:2;margin-top:6px}
 /* 걸음 이름표가 접이 윗금 위로 나오게 — 접이가 넘침을 자르면 이름표 윗반이 잘립니다(찍어 보고 알았습니다) */
@@ -3259,7 +3259,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261216e"></script>
+<script src="apex-claim-send.js?v=20261216f"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -23503,8 +23503,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 15:00';
-var APP_BUILD_NOTE='🧩 <b>오늘 약속 옆 「보험추천」 · 고객과 함께 보기를 짧게</b>(판 X970 · X971 · 사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천」 · 「고객과 함께보기부터 짧고 간결하게」) — 홈 오늘 약속 카드에 「자료 열기」 아래 「🧩 보험추천」(나이부터 여쭙니다 — 배정 DB 에 나이 칸이 없어 짐작하지 않습니다). 고객과 함께 보기는 막대 여덟 줄 대신 한 줄 셈과 칸 칩, 상품마다 카드 한 장 · 설명은 접기 — PC 4,854 → 1,302px · 폰 7,229 → 2,406px. · 같이 실려 나가는 판: 🧩 보장분석 → 상품 추천 · 👨‍👩‍👧 가족 한 장 · 「🛡 보장분석」 분류판 줄(판 X962 · X966 · X967) · 📞 청구 후 안부(판 X965 · #1134) · 🖼 안부 카톡 그림(판 X968 · #1136) · 📒 신입 교과서 과제 14(판 X969 · #1137)';
+var APP_BUILD='2026-12-16 15:20';
+var APP_BUILD_NOTE='🧩 <b>오늘 약속 옆 「보험추천」 · 고객과 함께 보기를 짧게</b>(판 X972 · X971 · 사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천」 · 「고객과 함께보기부터 짧고 간결하게」) — 홈 오늘 약속 카드에 「자료 열기」 아래 「🧩 보험추천」(나이부터 여쭙니다 — 배정 DB 에 나이 칸이 없어 짐작하지 않습니다). 고객과 함께 보기는 막대 여덟 줄 대신 한 줄 셈과 칸 칩, 상품마다 카드 한 장 · 설명은 접기 — PC 4,854 → 1,302px · 폰 7,229 → 2,406px. · 같이 실려 나가는 판: 🧩 보장분석 → 상품 추천 · 👨‍👩‍👧 가족 한 장 · 「🛡 보장분석」 분류판 줄(판 X962 · X966 · X967) · 📞 청구 후 안부(판 X965 · #1134) · 🖼 안부 카톡 그림(판 X968 · #1136) · 📒 신입 교과서 과제 14(판 X969 · #1137) · 📅 청구 후 안부 → 점검 약속 적기(판 X970 · #1138)';
 
 
 
@@ -24059,7 +24059,7 @@ function exitInsight(){go('home');}
    몸은 app/insight-reco.html 한 쪽 · 상품 자료는 상품전략기 seed 를 그때그때 읽는다(5번). 메뉴 칸은 늘리지 않는다. */
 var RECO_URL='insight-reco.html';
 function openReco(q){var f=$('insightFrame');if(!f)return;f.src=RECO_URL+(q||'');f._mounted=true;}
-/* 🧩 판 X970 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」).
+/* 🧩 판 X972 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」).
    어디서 왔는지만 넘깁니다 — 이름 · 연락처는 안 넘깁니다(3번). 배정 DB 에는 나이 칸이 없어 나이도 안 넘기고,
    그 쪽이 「나이만 넣어 주세요」 로 엽니다 — 모르는 나이를 짐작해 채우지 않습니다(1번). */
 var RECO_FROM='';
@@ -43144,7 +43144,7 @@ function hmTossAppt(){
        달력 자료 자체는 그대로 둡니다 — 자비스 「홍길동 약속 언제야」 가 이름으로 찾습니다. */
     return hmTossCard((hm||'오늘')+' 약속', osEsc(hmFullNm(L[i].t)||'고객')+'님',
       (''+(L[i].s||'')).slice(8), '자료 열기','go(\'clients\')',true)
-      /* 🧩 판 X970 — 만나기 전에 빈칸부터 (사장님 말씀 「오늘 만날 분 옆 빈칸 버튼 … 보험추천」) · 문이 막힌 분께는 안 세웁니다 */
+      /* 🧩 판 X972 — 만나기 전에 빈칸부터 (사장님 말씀 「오늘 만날 분 옆 빈칸 버튼 … 보험추천」) · 문이 막힌 분께는 안 세웁니다 */
       .replace(/<\/div>$/,(typeof osTabAllowed!=='function'||osTabAllowed('reco'))?
         '<button type="button" class="go" onclick="hmRecoGo()" aria-label="오늘 만날 분 보험추천 — 빈칸마다 상품">🧩 보험추천</button></div>':'</div>');
   }

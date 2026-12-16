@@ -815,7 +815,7 @@ fetch(SEED_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(
   $('mon').textContent = D.meta.month + '판'; render();
 }).catch(() => { $('cards').innerHTML = '<div class="none">상품전략기 자료를 읽지 못했습니다 — 새로고침해 주세요.</div>'; });
 /* 보장분석 분류판에서 왔으면 「← 보장분석」 (판 X967) — 앱 안이면 앱의 go 로 돌아간다 */
-/* 오늘 약속에서 왔으면 「← 오늘」 (판 X970) — 나이를 모르니 나이 칸부터 · 짐작해 채우지 않는다 */
+/* 오늘 약속에서 왔으면 「← 오늘」 (판 X972) — 나이를 모르니 나이 칸부터 · 짐작해 채우지 않는다 */
 { const fr = (location.search.match(/[?&]from=(an|home)\b/) || [])[1];
   if (fr) { const bk = document.querySelector('.bar a.bk'), to = fr === 'home' ? 'home' : 'an_hub'; bk.textContent = fr === 'home' ? '← 오늘' : '← 보장분석';
     bk.addEventListener('click', e => { try { if (parent !== window && typeof parent.go === 'function') { e.preventDefault(); parent.go(to); } } catch (er) {} }); }
