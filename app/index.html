@@ -86299,8 +86299,6 @@ function cuwComposeHtml(c){
     '<button type="button" class="t-btn sm" onclick="cuwLog(\''+ids+'\')">남기기'+
       (r?(' · 다음 연락 '+osEsc(cshDayPlus(r[2]))):'')+'</button>'+
     (cuwDbId(c.id)?'':'<div class="t-note">배정 DB 줄과 안 이어진 분이라 <b>단계 · 통화 기록은 안 남고</b>, 접촉 기록과 다음 날만 남습니다.</div>')+
-    /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩 (dbgoOpen · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다) */
-    '<button type="button" class="t-btn sm" data-dbgo="1" style="margin-top:8px;background:var(--t-point-l);color:var(--t-point-d)" onclick="dbgoOpen(\''+ids+'\',\'\')">▶ 이 분 가이드북대로 따라하기</button>'+
     '</div>';
   return h;
 }

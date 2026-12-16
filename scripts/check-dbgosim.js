@@ -240,11 +240,12 @@ const SEED = () => {
   console.log('\n[9] 고객 창에서 바로 — 「▶ 이 분 가이드북대로 따라하기」');
   await p.evaluate(() => cusGo({ cli: 'c2', tab: 'talk' })); await W(900);
   await p.evaluate(() => { try { cusTab('talk'); } catch (e) {} }); await W(400);
+  await p.evaluate(() => { const d = document.querySelector('#cusWin details[data-fd="more"]'); if (d) d.open = true; }); await W(300);   /* 「📂 더 보기」 맨 위에 있습니다 */
   const hasBtn = await p.evaluate(() => { const b = [...document.querySelectorAll('.dbgo-go,[data-dbgo]')].find(x => x.checkVisibility && x.checkVisibility()); if (b) b.click(); return !!b; });
   await W(1200);
   const F3 = p.frames().find(f => /db-guide-go\.html\?c=c2/.test(f.url()));
   let v3 = null; if (F3) v3 = await F3.evaluate(() => ({ who: (document.getElementById('who') || {}).innerText || '', h1: (document.querySelector('#view h1') || {}).textContent || '' }));
-  is(hasBtn && !!F3 && /홍길순|홍\*순/.test(v3.who) && /AP/.test(v3.who), '홍길순 고객 창 연락 탭의 단추 → 따라하기가 그 분으로 바로 열림 — ' + (v3 ? v3.who.replace(/\s+/g, ' ') : '안 열림'));
+  is(hasBtn && !!F3 && /홍길순|홍\*순/.test(v3.who) && /AP/.test(v3.who), '홍길순 고객 창 「📂 더 보기」 의 단추 → 따라하기가 그 분으로 바로 열림 — ' + (v3 ? v3.who.replace(/\s+/g, ' ') : '안 열림'));
 
   console.log('\n[10] 조용히 터진 곳');
   is(!errs.length, '페이지 오류 0' + (errs.length ? ' — ' + errs.join(' | ') : ''));

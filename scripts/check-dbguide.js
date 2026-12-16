@@ -253,10 +253,10 @@ is(!!BR && !brMiss.length, '앱 쪽 다리 ' + brFn.length + '개가 한 자리�
 is(/cmTouchAdd\(cid,note,how/.test(BR) && /hdbTo\(dbid,to\)/.test(BR) && /cusNxAsk\(cid,''/.test(BR) && /cshOpen\(cid\|\|''/.test(BR) && /olToMine\(dbid\)/.test(BR) && !/\.from\(|\.insert\(|\.update\(/.test(BR), '저장은 앱 함수(접촉 기록 · 단계 · 다음엔 언제 · 결과 창 · 내 고객으로)로만 — 서버를 직접 안 부름 (5번)');
 is(/if\(cid\)nm=cmName\(/.test(BR) && /else if\(r\)nm=osMaskName\(r\.name/.test(BR), '이름 — 내 고객은 고객 명단과 같은 cmName · 아직 배정 줄이면 osMaskName 으로 가림 (3번)');
 is(/\/\^▶ \/\.test\(L\[i\]\.what/.test(BR) && /L\[k\]\.due=due; L\[k\]\.what=what/.test(BR) && /\(X\.put\|\|cusNxPut\)\(id,d,/.test(IX) && /CUS_NX\.n=0; CUS_NX\.put=null;/.test(IX), '다음 연락 — 「▶ 」 한 줄만 옮김 · 고객이 적은 할 일은 안 건드림 · 다른 자리에서 연 시트는 예전 저장 그대로');
-is(/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && /onclick="dbgoOpen\(\\''\+ids\+'\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(IX) && /if\(dbid\)h\+='<button[^\n]*dbgoOpen\([^\n]*가이드북대로 따라하기 — 첫 통화부터/.test(IX), '들어가는 길 — 예전 고객 창 연락 탭 · 배정 줄 창 「▶ 따라하기」 → 그 분으로 바로');
+is(/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && !/onclick="dbgoOpen\(\\''\+ids\+'\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(IX) && /if\(dbid\)h\+='<button[^\n]*dbgoOpen\([^\n]*가이드북대로 따라하기 — 첫 통화부터/.test(IX), '들어가는 길 — 예전 고객 창 연락 탭 · 배정 줄 창 「▶ 따라하기」 → 그 분으로 바로');
 is(/data-dbgo="1"[^\n]*onclick="dbgoOpen\(\\'\\',\\''\+osEsc\(r\.id\)\+'\\'\)">▶ 가이드북대로 따라하기 — 첫 통화부터/.test(IX), '배정 DB 고객 창(cusDbHtml · 아직 내 고객이 아닌 분)에도 「▶ 첫 통화부터」 — 영업이 시작되는 자리');
 const CV2 = rd('app/cus-v2.js');
-is(/class="dbgo-go" onclick="dbgoOpen\(\\'' \+ Q\(c\.id\) \+ '\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(CV2), '새 고객 창(cus-v2.js) 「✍️ 기록 한 칸」 밑에도 「▶ 이 분 가이드북대로 따라하기」');
+is(/var go1 = [^\n]*data-dbgo="1" onclick="dbgoOpen\(\\'' \+ Q\(c\.id\) \+ '\\',\\'\\'\)">[^\n]*이 분 가이드북대로 따라하기/.test(CV2) && /'<div class="list">' \+ go1 \+ LOGLI/.test(CV2) && !/rec1[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*dbgoOpen/.test(CV2), '새 고객 창(cus-v2.js) — 「▶ 이 분 가이드북대로 따라하기」 는 「📂 더 보기」 맨 위(첫 화면 눈금 check-onepage 를 안 늘림) · 첫 화면 기록 한 칸 · 예전 기록 칸에는 없음');
 const goP = (GOB.match(/\bP\.(\w+)\(/g) || []).map(x => x.slice(2, -1));
 const goPbad = [...new Set(goP)].filter(f => !brFn.includes(f));
 is(goP.length >= 8 && !goPbad.length && !/parent\.(?!go\b|dbgoWho\b|dbgo)\w+/.test(GOB.replace(/window\.parent!==window|window\.parent&&/g, '')), '안쪽 화면은 앱 속을 dbgo* 로만 부름' + (goPbad.length ? ' — 딴 것: ' + goPbad.join(', ') : ''));

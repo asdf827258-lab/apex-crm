@@ -150,7 +150,6 @@
       /* 🪪 판 X748 — 첫 화면 한 장: 기록 한 칸 · 접힌 줄 · 요약 밑 연락 칸은 「연락 기록 전체」 를 누를 때만 */
       '#cusWin.cv2-on[data-tab="sum"][data-sheet=""]:not(.cv2-talk) [data-cus-tab~="talk"]:not([data-cus-tab~="sum"]){display:none!important}',
       '.cv2 .rec1{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px}',
-      '.cv2 .rec1 .dbgo-go{display:block;width:100%;margin-top:10px;min-height:44px;border:0;border-radius:12px;background:#E8F3FF;color:#1B64DA;font:inherit;font-weight:800;font-size:15px;cursor:pointer}',
       '.cv2 .sec1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
       '.cv2 .sec1 b{font-size:16px;font-weight:800;flex:none}',
       '.cv2 .sec1 small{font-size:13px;color:var(--sub2);text-align:right}',
@@ -800,8 +799,6 @@
       '<div class="r1c">' + R.map(function (r) {
         return '<button type="button" data-res="' + E(r[0]) + '" onclick="cusV2Res(\'' + Q(r[0]) + '\')">' + E(r[1]) + '<small>' + r[2] + '일 뒤</small></button>';
       }).join('') + '</div>' +
-      /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다 */
-      (typeof g.dbgoOpen === 'function' ? '<button type="button" class="dbgo-go" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')">▶ 이 분 가이드북대로 따라하기</button>' : '') +
       '</div>';
   }
   function rec(key) {
@@ -832,7 +829,10 @@
     var hd = part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c);
     if (CV.tab === 'edit') return topHtml() + hd + tabsHtml() + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
     var deep = part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
-    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
+    /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다.
+       첫 화면이 아니라 「📂 더 보기」 맨 위 — 첫 화면 눈금(누를 것 12 · check-onepage)을 안 늘리려고 */
+    var go1 = typeof g.dbgoOpen === 'function' ? '<button type="button" class="li" data-dbgo="1" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')"><div class="tile">▶</div><div class="tx"><div class="t1">이 분 가이드북대로 따라하기</div><div class="t2">한 걸음씩 · 했어요 누르면 기록 · 단계 · 다음 연락이 남아요</div></div><span class="ar">›</span></button>' : '';
+    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + go1 + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
       foldHtml('deep', '🔎 이분 자세히', '단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
