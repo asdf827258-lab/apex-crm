@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-coverplan.js — 🧩 이분께 맞는 설계 · 🏠 보험 배치도 (판 X960)
+/* check-coverplan.js — 🧩 이분께 맞는 설계 · 🏠 보험 배치도 (판 X961)
    app/apex-coverplan.js 를 브라우저 없이 vm 으로 돌려 봅니다.
    ① 풀리포트 담보(cat·pur) → 방 · 빈 방   ② 담은 상품 · 상담 전략   ③ 질문은 담은 상품 원문 안에서만
    ④ 지금 vs 추천   ⑤ 저장 0 · 서버 0 · callAI 0 · 금액 안 합침   ⑥ terms.js — 쪽 확인된 원문 · 200자 · 소식지 없음 */

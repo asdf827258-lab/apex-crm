@@ -16,7 +16,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const INS = path.join(ROOT, 'app/insight/index.html'), OUT = path.join(ROOT, 'app/insight/news.js'), OUT2 = path.join(ROOT, 'app/insight/terms.js');
-/* 🧩 판 X960 — 「이분께 맞는 설계」 가 쓰는 약관 근거 · 거절 대답은 <b>따로 한 파일</b>(terms.js) — 그 창을 열 때만 싣는다.
+/* 🧩 판 X961 — 「이분께 맞는 설계」 가 쓰는 약관 근거 · 거절 대답은 <b>따로 한 파일</b>(terms.js) — 그 창을 열 때만 싣는다.
    상품마다 지급 조건 다섯(언제부터 · 어디서 · 얼마·몇 번 · 갱신 · 안 주는 경우) 중 <b>쪽까지 확인된(vf.ok) 원문</b>만, 원문은 200자까지.
    상품전략기에 이미 나가 있는 발췌 그대로다 — 원수사 약관 PDF 를 옮기지 않는다. */
 const TERM_KEYS = ['언제부터', '어디서', '얼마·몇 번', '갱신', '안 주는 경우'];
@@ -37,7 +37,7 @@ function buildTerms() {
     if (tm.some(r => /소식지/.test(r.join(' ')))) tm.splice(0, tm.length, ...tm.filter(r => !/소식지/.test(r.join(' '))));   /* 소식지는 고객 제시 금지 — 남은 말이 있으면 그 줄을 뺀다 */
     if (tm.length || ob.length) T[p.id] = { tm, ob };
   });
-  return '/* 자동으로 만든 파일 — 고치지 마세요. node scripts/make-insight-news.js (판 X960 · 상품전략기 ' + (M.month || '') + ' 약관 근거) */\n' +
+  return '/* 자동으로 만든 파일 — 고치지 마세요. node scripts/make-insight-news.js (판 X961 · 상품전략기 ' + (M.month || '') + ' 약관 근거) */\n' +
     'window.INW_TERMS = ' + JSON.stringify(T) + ';\n';
 }
 function build() {
