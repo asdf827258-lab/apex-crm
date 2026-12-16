@@ -23490,8 +23490,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 10:49';
-var APP_BUILD_NOTE='🏅 <b>시상식 PPT 만들기</b>(판 X959 · 사장님 말씀 2026-12-15 「등급에 맞는 사람만 입력하면 자동으로 어워즈 자료가 완성되는 pptx … mvp 대상이전엔 영화시상식처럼 소개영상 … 테마는 5가지」) — 도구 → 🏢 팀 운영 → 축하 · 기록 → 🏅 시상식 PPT. 엑셀 <b>한 장(「수상자」 · 한 줄에 한 분 — 상 · 성함, 3W 는 주수까지)</b>에 적어 넣고 사진을 고르면(없어도 됨) 「상」 칸 글자로 3W · 클럽 · MVP 가 저절로 갈려 표지 · 목차 · 3W · 클럽 등급(한 장 12분까지 · 넘으면 고르게 나눔) · 사업단 리뷰 · MVP(부문마다 12초 영화식 소개 영상이 저절로 재생 → 발표 장) · 마무리까지 .pptx 한 벌. 테마 다섯(블랙골드 · 사파이어 · 와인벨벳 · 아이보리펄 · 에메랄드). 상 · 성함 · (3W 의) 주수가 빈 줄은 넣지 않고 까닭을 적습니다. 클릭 애니메이션 없음(장 넘김만). 엑셀·사진·PPT 는 이 기기 안에서만. 소리가 AAC 로 안 들어가는 브라우저면 그렇다고 알립니다. ★ 같이 실려 나감: 판 X958 「신입 교과서 「한눈에」 — 교육생 여럿을 한 표로」(이미 main · #1126).';
+var APP_BUILD='2026-12-16 10:53';
+var APP_BUILD_NOTE='🏅 <b>시상식 PPT 만들기</b>(판 X959 · 사장님 말씀 2026-12-15 「등급에 맞는 사람만 입력하면 자동으로 어워즈 자료가 완성되는 pptx … mvp 대상이전엔 영화시상식처럼 소개영상 … 테마는 5가지」) — 도구 → 🏢 팀 운영 → 축하 · 기록 → 🏅 시상식 PPT. 엑셀 <b>한 장(「수상자」 · 한 줄에 한 분 — 상 · 성함, 3W 는 주수까지)</b>에 적어 넣고 사진을 고르면(없어도 됨) 「상」 칸 글자로 3W · 클럽 · MVP 가 저절로 갈려 표지 · 목차 · 3W · 클럽 등급(한 장 12분까지 · 넘으면 고르게 나눔) · 사업단 리뷰 · MVP(부문마다 12초 영화식 소개 영상이 저절로 재생 → 발표 장) · 마무리까지 .pptx 한 벌. 테마 다섯(블랙골드 · 사파이어 · 와인벨벳 · 아이보리펄 · 에메랄드). 상 · 성함 · (3W 의) 주수가 빈 줄은 넣지 않고 까닭을 적습니다. 클릭 애니메이션 없음(장 넘김만). 엑셀·사진·PPT 는 이 기기 안에서만. 소리가 AAC 로 안 들어가는 브라우저면 그렇다고 알립니다. ★ 같이 실려 나감: 판 X958 「신입 교과서 「한눈에」 — 교육생 여럿을 한 표로」(이미 main · #1126) · 판 X956 「오늘에 한 장 · 4년 관리 잇기 · 고객 창 이력」(이미 main · #1125).';
 
 
 
@@ -86587,6 +86587,8 @@ function osClientDetailHtml(c){
     cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
+    /* 📣 판 X956 — 이분과 주고받은 한 장 · 📆 4년 유지관리 몇 개월째 · 📜 다음 한 장 (몸은 apex-insight-news.js INW_CUST · 저장 없음) */
+    cusSec('talk',(function(){ try{ var b=(typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id,1):''; return b?cuwFold('inw','📣 한 장 · 📆 4년 관리','주고받은 한 장 · 몇 개월째 · 다음 한 장',b):''; }catch(eIC){ return ''; } })())+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
@@ -96260,6 +96262,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x954"></script>
+<script src="apex-insight-news.js?v=20261216x956"></script>
 </body>
 </html>
