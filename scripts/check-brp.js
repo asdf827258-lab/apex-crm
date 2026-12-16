@@ -21,6 +21,8 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const BTN = '#bsgBoard .bsg-one', BOX = '#brp', A4 = '#brpA4';   /* 걸개는 여기 한 곳 */
+/* 판 X964 — 판 머리 단추는 「📤 고객에게 보내기」 창(ba-send.js)을 엽니다. A4 보고서는 그 창 안의 한 줄 */
+const PICK = '#bsd .bsd-b[onclick*="brpTab(\'a4\')"]';
 const srv = http.createServer((q, s) => {
   const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (p.indexOf(ROOT) !== 0) { s.writeHead(403); s.end(''); return; }
@@ -50,7 +52,7 @@ srv.listen(0, async () => {
     const pg = await open(1280, 900);
     const hasBtn = await pg.evaluate((B) => { const x = document.querySelector(B); if (!x) return false; x.scrollIntoView({ block: 'center' }); return x.getBoundingClientRect().height >= 40; }, BTN);
     is(hasBtn, '「전 · 후 한눈에」 판 머리에 「📄 A4 · 카톡 한 장」 단추(40px 이상)');
-    await pg.click(BTN); await pg.waitForTimeout(400);
+    await pg.click(BTN); await pg.waitForTimeout(300); await pg.click(PICK); await pg.waitForTimeout(400);
     const r1 = await pg.evaluate((a) => {
       const box = document.querySelector(a.BOX), s = document.querySelector(a.A4);
       const h2 = s ? [].map.call(s.querySelectorAll('.brp-s h2'), (h) => h.childNodes[1] ? h.childNodes[1].textContent : h.textContent) : [];
@@ -129,7 +131,7 @@ srv.listen(0, async () => {
 
     head('[7] 폰(390px)');
     const ph = await open(390, 844);
-    await ph.evaluate((B) => document.querySelector(B).click(), BTN); await ph.waitForTimeout(400);
+    await ph.evaluate((A) => { document.querySelector(A.B).click(); document.querySelector(A.P).click(); }, { B: BTN, P: PICK }); await ph.waitForTimeout(400);
     const r8 = await ph.evaluate((A) => { const s = document.querySelector(A); return { wide: document.documentElement.scrollWidth > innerWidth + 2, sw: s.scrollWidth <= s.clientWidth + 2 }; }, A4);
     is(!r8.wide && r8.sw, '폰에서 옆으로 안 넘친다');
     await ph.close();
