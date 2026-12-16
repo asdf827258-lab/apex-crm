@@ -11385,9 +11385,33 @@ ${JSON.stringify(insurances.map(i => ({
             <button onclick="toggleHamMenu(false);setTimeout(()=>switchSection(2),50);">📄 결과 보고서</button>
             <button onclick="toggleHamMenu(false);setTimeout(()=>switchSection(1),50);">📊 상담으로</button>
             <button onclick="toggleHamMenu(false);setTimeout(openChapter3Ppt,50);" style="grid-column:1/-1;background:linear-gradient(135deg,#22c55e,#14b8a6);border:none;color:#fff;font-weight:800;">🎬 CHAPTER 3 발표용 PPT 열기</button>
+            <button id="famDeckBtn" onclick="toggleHamMenu(false);setTimeout(famDeckOpen,50);" style="grid-column:1/-1;background:linear-gradient(135deg,#4a2bb0,#2f8fd8);border:none;color:#fff;font-weight:800;">👨‍👩‍👧 가족 설계 상담 — 생활비 · 돈의 길</button>
           </div>
         </div>`;
     }
+
+    /* 판 X974 — 👨‍👩‍👧 가족 설계 상담자료를 <b>이 덱 위에 덮어</b> 연다.
+       자리를 옮기면(location) 여기 올려 둔 증권 · 보장분석이 날아간다 — 덮었다 걷으면 그대로 남는다.
+       닫기는 그 화면의 「← 보장분석」 단추가 famDeckClose 를 부른다. */
+    const FAM_DECK_URL = '가족설계_상담자료.html?from=main';
+    function famDeckOpen() {
+      let o = document.getElementById('famDeck');
+      if (!o) {
+        o = document.createElement('div');
+        o.id = 'famDeck';
+        /* 덱 띠(apex-deck.js · 2147483000)보다 위 — 아래면 띠가 넘기기 단추를 가로챈다 */
+        o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#fff';
+        o.innerHTML = '<iframe src="' + FAM_DECK_URL + '" title="가족 설계 상담자료" style="width:100%;height:100%;border:0;display:block"></iframe>';
+        document.body.appendChild(o);
+      }
+      o.style.display = 'block';
+      try { o.querySelector('iframe').focus(); } catch (e) {}
+    }
+    function famDeckClose() {
+      const o = document.getElementById('famDeck');
+      if (o) o.style.display = 'none';
+    }
+    window.famDeckOpen = famDeckOpen; window.famDeckClose = famDeckClose;
 
     function toggleHamMenu(force) {
       const btn = document.getElementById('hamBtn');
