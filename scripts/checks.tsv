@@ -653,3 +653,4 @@ web	👋 첫 시작 · 고객 넣기 (판 X948 · 사장님 말씀 2026-12-15 �
 web	🏷 조직 이름 — 우리 조직에만 (판 X949)	node scripts/check-onm.js
 web	📄 고객용 한 장 — A4 보고서 · 카톡 그림 (판 X951 · 사장님 말씀 2026-12-15 「응 1번 부터해」) — 판과 같은 답 · 두 쪽 · 이름 기본 고객님 · 카톡은 핵심만	node scripts/check-brp.js
 web	🧩 모듈 켜고 끄기 — 끈 일은 메뉴에서만 빠지고 찾으면 그대로 (판 X953)	node scripts/check-mod.js
+web	🎓 600클럽 맨 위 교육(참석 ✓ 10P) · 단계 줄 증권전달 (판 X959)	node scripts/check-c6edu.js
