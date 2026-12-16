@@ -1273,7 +1273,7 @@
   function weekRows(D) {
     var today = kToday(), W = weekPicks(D, today, WEEK.off);
     if (!W.length) return '<div class="wem">이번 달 상품 목록이 비어 있어요 — 📦 상품 뉴스로 골라 주세요.</div>';
-    return W.map(function (w) {
+    return lastWeekHtml(today) + W.map(function (w) {
       var mp = maxPick(w.p.numbers || []), bc = bestCat();
       return '<button type="button" class="wc" onclick="inwWeekGo(\'' + E(w.p.id) + '\')"><span class="wt">' + E(w.tag) + '</span>' +
         (bc && bc === w.p.cat ? '<span class="wb">💬 내 한 장 중 답장 잘 와요</span>' : '') + '<b>' + E(w.p.ic) + ' ' + E(w.p.title) + '</b><small>' + E(w.why) + '</small>' +
@@ -1297,7 +1297,7 @@
   window.inwWeekMore = function () { WEEK.off++; var l = document.getElementById('inwWeekL'); if (l && WEEK.D) l.innerHTML = weekRows(WEEK.D); };
   window.inwWeekGo = function (id) {
     var L = (WEEK.D && WEEK.D.list) || [], i;
-    for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = WEEK.D; window.inwLongClose(); openP(toP(L[i])); return; }
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = WEEK.D; window.inwLongClose(); openP(toP(L[i])); npAuto(LONG.P); return; }   /* ⚡ 판 X954 — 요즘 기사 미리 */
   };
 
   function polBtnHtml() {
@@ -1315,7 +1315,7 @@
           '#inwPolBtn .wk{flex-basis:100%;margin-top:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
           '#inwPolBtn .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}#inwPolBtn .wh b{font-size:15px}#inwPolBtn .wh span{flex:1;font-size:13px;color:#fff}' +
           '#inwPolBtn .wh button.wr{background:rgba(0,0,0,.2);color:#fff;font-size:14px;min-height:44px}' +
-          '#inwPolBtn .wl{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .wem{font-size:14px;color:#fff;padding:8px 0}' +
+          '#inwPolBtn .wy{flex-basis:100%;font-size:14px;font-weight:700;color:#fff;line-height:1.5;margin:0 0 4px}#inwPolBtn .wl{display:flex;gap:8px;flex-wrap:wrap}#inwPolBtn .wem{font-size:14px;color:#fff;padding:8px 0}' +
           '#inwPolBtn button.wc{flex:1 1 200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:#fff;color:var(--t-ink,#191F28);font-weight:400;line-height:1.45}' +
           '#inwPolBtn .wc .wt{font-size:12px;font-weight:900;color:#fff;background:#C2410C;border-radius:8px;padding:2px 8px}#inwPolBtn .wc b{font-size:15px;font-weight:900}' +
           '#inwPolBtn .wc small{font-size:13px;color:var(--t-ink-2,#4E5968)}#inwPolBtn .wc .wf{display:flex;width:100%;gap:6px;font-size:13px;color:var(--t-ink-2,#4E5968);margin-top:2px}' +
@@ -1407,14 +1407,15 @@
     }, function () { REP.busy = ''; });
   };
   /* 최근 30일 — 갈래(주제)별 보낸 수 · 답장 수 (내 고객 접촉 기록에서 셈) */
-  function sentStats() {
-    var o = { sent: 0, rep: 0, appt: 0, deal: 0, by: {}, best: '' }, M, from = kPlus(-30), i, j, L, x, nt, tp, b, bk, seen = {}, by = function (t) { return (o.by[t] = o.by[t] || { s: 0, r: 0, a: 0, c: 0 }); };
+  function sentStats(from, to) {   /* 🗓 판 X954 — 기간을 받음(없으면 최근 30일) · 지난주 돌아보기도 같은 셈 */
+    var o = { sent: 0, rep: 0, appt: 0, deal: 0, by: {}, best: '' }, M, i, j, L, x, nt, tp, b, bk, seen = {}, by = function (t) { return (o.by[t] = o.by[t] || { s: 0, r: 0, a: 0, c: 0 }); };
     if (!whoReady()) return o;
+    from = from || kPlus(-30); to = to || '9999-12-31';
     M = whoMine();
     for (i = 0; i < M.length; i++) {
       L = touchesOf(M[i].id);
       for (j = 0; j < L.length; j++) {
-        x = L[j]; if (!x || (x.at || '') < from) continue; nt = '' + (x.note || ''); tp = topicOf(nt); if (!tp) continue;
+        x = L[j]; if (!x || (x.at || '') < from || (x.at || '') > to) continue; nt = '' + (x.note || ''); tp = topicOf(nt); if (!tp) continue;
         if (nt.indexOf(SENT_TAG) === 0) { o.sent++; by(tp).s++; }
         else if (nt.indexOf(RE_TAG + ' — ') === 0) { o.rep++; by(tp).r++; }
         else if (nt.indexOf('📅 약속 — ') === 0 && !seen['a' + M[i].id + tp]) { seen['a' + M[i].id + tp] = 1; o.appt++; by(tp).a++; }   /* 📈 판 X906 — 약속·계약은 같은 분·같은 갈래 한 번 */
@@ -1775,7 +1776,7 @@
     }
     return null;
   }
-  function flowOpen(id) { return !!(apptNext(id) || nxFind(id, '🎁 「') || nxFind(id, '⏸ 「')); }
+  function flowOpen(id) { var h = nxFind(id, '☕ 「'); return !!(apptNext(id) || nxFind(id, '🎁 「') || nxFind(id, '⏸ 「') || (h && h.due && h.due <= kToday())); }   /* ☕ 판 X954 — 안부 날이 되면 다시 줄에 */
   function resNote(tp, k) { return (RS_TAG + '「' + tp + '」 ' + RES[k][0] + ' ' + RES[k][1]).slice(0, 140); }
   function resPatch(id, tp, k) {
     var m = cmOf(id), T = (m.touch || []).slice(), at = kToday(), L = (cmNextAll(id) || []).slice(), hit = -1, i, kk, nx, p, key = '🤝 「' + tp + '」';
@@ -1793,6 +1794,8 @@
     if (rs) {
       st = ' → <b>' + RES[rs.k][0] + ' ' + E(kDay(rs.at)) + ' ' + E(RES[rs.k][1]) + '</b>';
       if (rs.k === 'ok' && nxFind(id, '🎁 「' + tp + '」')) b = '<button type="button" class="rb g" onclick="inwFolOpen(\'' + E(id) + '\')">🎁 소개 여쭙기 대본</button>';
+      else if (rs.k === 'ok') b = '<button type="button" class="rb" onclick="inwIntroOpen(\'' + E(id) + '\')">👤 소개받았어요</button>';   /* 🎁 판 X954 */
+      else if (rs.k === 'no' && helloDue(id, tp)) b = '<button type="button" class="rb" onclick="inwHelloOpen(\'' + E(id) + '\')">☕ 안부 한 장</button>';   /* ☕ 판 X954 */
       else if (rs.k === 'wait' && nxFind(id, '⏸ 「' + tp + '」')) b = '<button type="button" class="rb g" onclick="inwFolOpen(\'' + E(id) + '\')">⏸ 다시 여쭙기 대본</button>';
     } else if (ap && topicOf(ap.what) === tp) {
       st = ' → <b>🤝 ' + E(kDay(ap.due)) + ' 상담 약속</b>';
@@ -1840,7 +1843,8 @@
       '<div class="sub">' + (k === 'ok' ? '계약 축하드려요 🎉 증권 전해 드릴 때 이렇게 여쭤 보세요. 한 번에 다 말하지 말고 한 마디씩, 물음으로 끝내요.' :
         k === 'wait' ? E(kDay(kPlus(7))) + '에 오늘 할 일로 떠요. 그때 이렇게 여쭤 보세요.' : '90일 뒤 오늘 할 일에 「안부 한 번」 이 떠요. 그때까지는 연락을 쉬어요.') + '</div>' +
       '<div class="sc">' + rows + '</div>' +
-      (k === 'ok' ? '<button class="wide p" onclick="inwRefGo()"' + (FL.busy ? ' disabled' : '') + '>🎁 소개 여쭤봤어요 <small>접촉 기록에 남기고 할 일을 끝내요 · 🏆 600클럽 소개 여쭙기</small></button>' : '');
+      (k === 'ok' ? '<button class="wide p" onclick="inwRefGo()"' + (FL.busy ? ' disabled' : '') + '>🎁 소개 여쭤봤어요 <small>접촉 기록에 남기고 할 일을 끝내요 · 🏆 600클럽 소개 여쭙기</small></button>' +
+        '<button class="wide" onclick="inwIntroOpen(\'' + E(c.id) + '\')">👤 소개받았어요 <small>소개받은 분 이름 → 고객으로 넣기 · 첫 한 장</small></button>' : '');   /* 🎁 판 X954 */
   }
   function folShow(c, tp, k) { if (!FOL[k]) return; flowCss(); sheet('inwFol', folHtml(c, tp, k)); }
   window.inwFolOpen = function (id) {
@@ -1934,7 +1938,7 @@
     if (NP.k !== key) { NP.list = null; NP.err = ''; NP.k = key; }
     flowCss();
     h = '<div class="np' + (old ? ' old' : '') + '"><div class="nt">' + (old ? '⚠ 이 한 장의 📰 실제 뉴스는 <b>' + E(atLabel(n.at)) + '</b> 자료예요 — 1년이 넘었어요.' :
-      P.mkNews ? '📰 실제 뉴스 — 고르신 기사가 들어가 있어요.' : '📰 실제 뉴스를 요즘 기사로 바꿀 수 있어요.') + '</div>' +
+      P.mkNews ? (P.mkAuto ? '📰 이번 주 한 장이라 <b>요즘 기사</b>를 미리 넣어 뒀어요.' : '📰 실제 뉴스 — 고르신 기사가 들어가 있어요.') : '📰 실제 뉴스를 요즘 기사로 바꿀 수 있어요.') + '</div>' +
       '<button class="g" onclick="inwNewsPull()"' + (NP.busy ? ' disabled' : '') + '>' + (NP.busy ? '뉴스 모으는 중…' : '📰 새 뉴스 모아줘') + '</button>';
     if (NP.err) h += '<div class="ne">' + E(NP.err) + '</div>';
     if (NP.list) h += NP.list.length ? NP.list.map(function (x, i) {
@@ -1956,11 +1960,152 @@
   };
   window.inwNewsUse = function (i) {
     var x = NP.list && NP.list[i | 0]; if (!x || !LONG.P) return;
-    LONG.P.mkNews = mkNewsOf({ title: x.t, source: x.s, date: x.d }); NP.list = null; longShow();
+    LONG.P.mkNews = mkNewsOf({ title: x.t, source: x.s, date: x.d }); delete LONG.P.mkAuto; NP.list = null; longShow();
     toastS('📰 그 기사로 바꿨어요 — 한 장을 다시 그렸어요', 3000);
   };
-  window.inwNewsBack = function () { if (!LONG.P) return; delete LONG.P.mkNews; NP.list = null; longShow(); };
+  window.inwNewsBack = function () { if (!LONG.P) return; delete LONG.P.mkNews; delete LONG.P.mkAuto; NP.list = null; longShow(); };
 
+
+  /* ══ 🎁 소개받았어요 · ⚡ 이번 주 3개 요즘 기사 · ☕ 안부 한 장 · 🗓 지난주 돌아보기 (판 X954) ══════════
+     사장님 말씀 2026-12-16 「응 1번부터 4번까지 띄워줘」
+     ① 🎁 계약하신 분 줄·소개 대본에 「👤 소개받았어요」 → 이름 → 그분(소개해 주신 분) 접촉 기록 한 줄(cmSave 한 번)
+        → ➕ 고객으로 넣기(CRM 「고객 넣기」 창을 이름·「소개」·소개자까지 채워 엶 — 새 저장 코드 없음) · 📜 첫 한 장 · 첫 인사 한 줄
+        ★ 첫 인사엔 소개해 주신 분의 보험 이야기를 안 넣음(그분 정보)
+     ② ⚡ 이번 주 3개 카드를 누르면 그 갈래 요즘 기사(30일 안)를 📰 자리에 미리 — 못 받으면 표 그대로 · ↩ 원래 뉴스로
+     ③ ☕ 「이번엔 안 해요」 분 안부 날 — 권유 없는 계절 안부 한 장(숫자 없음) · 📋 복사 · 「☕ 안부 보냈어요」(cmSave 한 번)
+     ④ 🗓 월요일 — 이번 주 3개 위에 지난주(월~일) 보낸·답장·약속·계약 한 줄 + 다음 한 마디(내 기록만) */
+  var IN = { id: '', tp: '', nm: '', busy: '' };
+  var HELLO_SEA = {
+    w: '요즘 많이 추워졌죠? 감기 조심하시고 따뜻하게 지내세요 😊',
+    sp: '환절기라 아침저녁으로 쌀쌀하죠? 건강 잘 챙기고 계시죠 😊',
+    su: '더위에 지치지는 않으셨어요? 물 자주 드시고 건강 잘 챙기세요 😊',
+    au: '날이 많이 선선해졌어요. 건강하게 잘 지내고 계시죠? 😊'
+  };
+  var HELLO_TIP = '병원 다녀오시면 영수증이랑 진료비 세부내역서는 버리지 말고 모아 두세요. 나중에 보험금 청구할 때 쓸 수 있어요.';
+  var HELLO_END = '궁금한 거 생기면 편하게 물어보세요. 언제든 괜찮아요.';
+  function helloSea(d) { var m = +(('' + d).slice(5, 7)); return m === 12 || m <= 2 ? 'w' : m <= 5 ? 'sp' : m <= 8 ? 'su' : 'au'; }
+  function helloLines(c, d) { return ['안녕하세요 ' + whoNm(c) + '님, ' + HELLO_SEA[helloSea(d || kToday())], HELLO_TIP, HELLO_END]; }
+  function helloDue(id, tp) { var h = nxFind(id, '☕ 「' + tp + '」'); return !!(h && h.due && h.due <= kToday()); }
+  function introGreet(nm, by) { return '안녕하세요 ' + nm + '님 😊 ' + by + '님 소개로 연락드려요. 가입 권유보다는, 지금 갖고 계신 보험이 괜찮은지 같이 한 번 봐 드리려고요. 편하실 때 잠깐 이야기 나눠도 될까요?'; }
+  function introPatch(id, tp, nm) {
+    var m = cmOf(id), T = (m.touch || []).slice();
+    T.unshift({ at: kToday(), how: '만남', note: ('🎁 소개받음 — ' + nm + '님 (「' + tp + '」 계약하신 분)').slice(0, 140) });
+    return { touch: T };
+  }
+  function helloPatch(id, tp) {
+    var m = cmOf(id), T = (m.touch || []).slice(), L = (cmNextAll(id) || []).filter(function (x) { return !(x && ('' + x.what).indexOf('☕ 「' + tp + '」') === 0); }), p;
+    T.unshift({ at: kToday(), how: '카톡', note: ('☕ 안부 — 「' + tp + '」 권유 없이 안부만').slice(0, 140) });
+    p = cmNextPatch(id, L); p.touch = T;
+    return p;
+  }
+  function introHtml(c, tp) {
+    return '<div class="hd"><b>👤 ' + E(whoNm(c)) + '님이 소개해 주셨어요</b><button onclick="inwIntroClose()">닫기</button></div>' +
+      '<div class="sub">소개받은 분 이름을 적어 주세요. ' + E(whoNm(c)) + '님 접촉 기록에 「🎁 소개받음」 이 남고, 바로 고객으로 넣을 수 있어요.</div>' +
+      '<div class="dt"><input id="inwIntroNm" type="text" maxlength="20" placeholder="예: 성춘향" autocomplete="off"><button class="p" onclick="inwIntroGo()"' + (IN.busy ? ' disabled' : '') + '>적기</button></div>';
+  }
+  function introNextHtml(c, tp, nm) {
+    var g = introGreet(nm, whoNm(c)); FL.rp = [g];
+    return '<div class="hd"><b>🎁 ' + E(nm) + '님 — 이제 이렇게</b><button onclick="inwIntroClose()">닫기</button></div>' +
+      '<div class="sub">' + E(whoNm(c)) + '님 접촉 기록에 적었어요. 아래 차례로 해 보세요.</div>' +
+      '<button class="wide p" onclick="inwIntroAdd()">➕ ' + E(nm) + '님 고객으로 넣기 <small>고객 넣기 창이 이름 · 「소개」 · 소개해 주신 분까지 채워서 열려요</small></button>' +
+      '<div class="sc"><div class="st">💬 첫 인사 한 줄</div><div class="rr"><div class="rt">' + E(g) + '</div><button onclick="inwFolCopy(0)">📋 복사</button></div>' +
+      '<div class="em" style="margin-top:6px">소개해 주신 분의 보험 이야기는 꺼내지 않아요 — 그분 정보예요.</div></div>' +
+      '<button class="wide" onclick="inwIntroOne()">📜 ' + E(nm) + '님께 보낼 첫 한 장 <small>「' + E(tp) + '」 갈래 한 장부터 — 다른 상품으로 바꿀 수 있어요</small></button>';
+  }
+  window.inwIntroOpen = function (id) {
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    var c = mineC(id), t = sentLast(id), tp = t ? topicOf(t.note) : '';
+    if (!c || !tp) { toastS('이분 기록을 못 찾았어요.'); return; }
+    sheetClose('inwFol'); IN.id = id; IN.tp = tp; IN.nm = ''; flowCss(); sheet('inwIntro', introHtml(c, tp));
+    try { var n = document.getElementById('inwIntroNm'); if (n) n.focus(); } catch (e) {}
+  };
+  window.inwIntroClose = function () { sheetClose('inwIntro'); };
+  window.inwIntroGo = function () {
+    var id = IN.id, tp = IN.tp, c = mineC(id), el = document.getElementById('inwIntroNm'), nm = el ? ('' + el.value).replace(/^\s+|\s+$/g, '').slice(0, 20) : '';
+    if (!nm) { toastS('소개받은 분 이름을 적어 주세요.'); return; }
+    if (IN.busy || !id || !tp || !c || !whoReady()) return;
+    IN.busy = id;
+    cmSave(id, introPatch(id, tp, nm), function () {
+      IN.busy = ''; IN.nm = nm; sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      sheet('inwIntro', introNextHtml(c, tp, nm));
+      toastS('🎁 ' + whoNm(c) + '님 접촉 기록에 「' + nm + '님 소개」 를 적었어요', 3500);
+    }, function () { IN.busy = ''; });
+  };
+  window.inwIntroAdd = function () {
+    var c = mineC(IN.id), nm = IN.nm;
+    if (!nm || !c) return;
+    if (typeof cregOpen !== 'function' || typeof cregStep !== 'function' || typeof CREG === 'undefined') { toastS('고객 넣기 창을 아직 못 읽었어요 — 새로고침해 주세요.'); return; }
+    sheetClose('inwIntro');
+    cregOpen();
+    var n = document.getElementById('cregNm'); if (n) n.value = nm;
+    CREG.src = 'ref'; CREG.ref = ('' + whoNm(c)).slice(0, 20);
+    cregStep(3);
+  };
+  window.inwIntroOne = function () {
+    var tp = IN.tp;
+    sheetClose('inwIntro');
+    prodLoad(function (D) {
+      var L = catProds(D, tp).filter(function (p) { return p.isNew; }), A = L.length ? L : catProds(D, tp);
+      if (!A.length) { window.inwProdPick(); return; }
+      A = A.slice().sort(function (a, b) { return (maxPick(b.numbers || []) ? 1 : 0) - (maxPick(a.numbers || []) ? 1 : 0); });
+      PICK.D = D; openP(toP(A[0])); npAuto(LONG.P);
+    });
+  };
+  function helloHtml(c, tp) {
+    var L = helloLines(c, kToday()); FL.rp = [L.join('\n\n')].concat(L);
+    return '<div class="hd"><b>☕ ' + E(whoNm(c)) + '님 안부 한 장</b><button onclick="inwHelloClose()">닫기</button></div>' +
+      '<div class="sub">「이번엔 안 해요」 하신 지 90일 — 권유 없이 안부만 전해요. 숫자 · 상품 이야기는 넣지 않았어요.</div>' +
+      '<div class="sc">' + L.map(function (t, i) { return '<div class="rr"><div class="rt">' + E(t) + '</div><button onclick="inwFolCopy(' + (i + 1) + ')">📋 복사</button></div>'; }).join('') +
+      '<button class="wide" onclick="inwFolCopy(0)">📋 세 줄 한 번에 복사</button></div>' +
+      '<button class="wide p" onclick="inwHelloGo()"' + (IN.busy ? ' disabled' : '') + '>☕ 안부 보냈어요 <small>접촉 기록에 남기고 할 일을 끝내요</small></button>';
+  }
+  window.inwHelloOpen = function (id) {
+    if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
+    var c = mineC(id), t = sentLast(id), tp = t ? topicOf(t.note) : '';
+    if (!c || !tp || !helloDue(id, tp)) { toastS('이분 안부 날을 못 찾았어요.'); return; }
+    IN.id = id; IN.tp = tp; flowCss(); sheet('inwHello', helloHtml(c, tp));
+  };
+  window.inwHelloClose = function () { sheetClose('inwHello'); };
+  window.inwHelloGo = function () {
+    var id = IN.id, tp = IN.tp, c = mineC(id);
+    if (IN.busy || !id || !tp || !c || !whoReady() || !helloDue(id, tp)) return;
+    IN.busy = id;
+    cmSave(id, helloPatch(id, tp), function () {
+      IN.busy = ''; sheetClose('inwHello'); sentRepaint(); meRepaint();
+      try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {}
+      toastS('☕ ' + whoNm(c) + '님께 안부 전한 걸 적었어요', 3500);
+    }, function () { IN.busy = ''; });
+  };
+  /* ⚡ 이번 주 3개 — 요즘 기사(30일 안) 첫 건을 미리(이미 고른 기사가 있으면 안 바꿈) */
+  function npAuto(P) {
+    if (!P || P._pol || P.mkNews || typeof nlPullCat !== 'function') return;
+    var feed = NEWS_FEED[hookOf(P).k] || '한장_암', from = kPlus(-30);
+    nlPullCat(feed, function (L, err) {
+      if (err || !L || LONG.P !== P || P.mkNews) return;
+      var x = null, i;
+      for (i = 0; i < L.length; i++) if (L[i] && L[i].t && L[i].d && L[i].d >= from) { x = L[i]; break; }
+      if (!x) return;
+      P.mkNews = mkNewsOf({ title: x.t, source: x.s, date: x.d }); P.mkAuto = 1; NP.list = null;
+      try { longShow(); } catch (e) {}
+      toastS('📰 요즘 기사를 미리 넣어 뒀어요 — ↩ 원래 뉴스로 되돌릴 수 있어요', 3500);
+    });
+  }
+  /* 🗓 월요일 — 지난주(월~일) 내 기록 한 줄 */
+  function lastWeekLine(today) {
+    if (!whoReady()) return '';
+    var mon = weekMon(today), from = new Date(Date.parse(mon + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10),
+      to = new Date(Date.parse(mon + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10), S = sentStats(from, to), nx;
+    if (!S.sent) nx = '지난주엔 보낸 한 장이 없어요 → 아래 세 개 중 하나로 시작해 보세요.';
+    else if (S.best) nx = '답장이 온 「' + S.best + '」 갈래를 이번 주에도 한 번 더 보내 보세요.';
+    else nx = '지난주엔 답장이 없었어요 → 이번 주는 다른 갈래로 바꿔 보세요.';
+    return '🗓 지난주 돌아보기 — 보낸 ' + S.sent + ' · 답장 ' + S.rep + ' · 약속 ' + S.appt + ' · 계약 ' + S.deal + ' → ' + nx;
+  }
+  function lastWeekHtml(today) {
+    if (weekMon(today) !== today) return '';   /* 월요일에만 */
+    var t = lastWeekLine(today);
+    return t ? '<div class="wy">' + E(t) + '</div>' : '';
+  }
   /* 점검용 */
-  window._inw = { NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
