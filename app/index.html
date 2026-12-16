@@ -23495,8 +23495,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 10:14';
-var APP_BUILD_NOTE='🌱 <b>아래 탭 — 오늘 · 고객 · 도구 · 배움 · 달력</b>(판 X955 · 사장님 결정 2026-12-16) — 「콘텐츠」 칸 자리에 🌱 배움(신입 4주 교과서)이 섭니다. 콘텐츠는 🧰 도구 안에 있고, 메뉴 · 찾기로도 그대로 열립니다. 달력 칸은 그대로입니다. — 같이 실려 나가는 판: X957(⏳ 오래 멈춘 청구를 오늘 화면에) · X954(🎁 소개받았어요 · 요즘 기사 · 안부 한 장 · 지난주 돌아보기).';
+var APP_BUILD='2026-12-16 10:52';
+var APP_BUILD_NOTE='🌱 <b>아래 탭 — 오늘 · 고객 · 도구 · 배움 · 달력</b>(판 X955 · 사장님 결정 2026-12-16) — 「콘텐츠」 칸 자리에 🌱 배움(신입 4주 교과서)이 섭니다. 콘텐츠는 🧰 도구 안에 있고, 메뉴 · 찾기로도 그대로 열립니다. 달력 칸은 그대로입니다. — 같이 실려 나가는 판: X956(📆 오늘에 한 장 · 4년 유지관리) · X958(👥 신입 교과서 한눈에) · X957(⏳ 오래 멈춘 청구를 오늘 화면에) · X954(🎁 소개받았어요 · 요즘 기사 · 안부 한 장 · 지난주 돌아보기).';
 
 
 
@@ -86578,6 +86578,8 @@ function osClientDetailHtml(c){
     cusSec('talk','<div id="cusBand">'+cusBandHtml(c,1)+'</div>')+
     cusSec('talk','<div id="cuwCompose">'+cuwComposeHtml(c)+'</div>')+
     cusSec('talk','<div id="cuwNext">'+cuwNextHtml(c)+'</div>')+
+    /* 📣 판 X956 — 이분과 주고받은 한 장 · 📆 4년 유지관리 몇 개월째 · 📜 다음 한 장 (몸은 apex-insight-news.js INW_CUST · 저장 없음) */
+    cusSec('talk',(function(){ try{ var b=(typeof INW_CUST==='object'&&INW_CUST&&INW_CUST.html)?INW_CUST.html(c.id,1):''; return b?cuwFold('inw','📣 한 장 · 📆 4년 관리','주고받은 한 장 · 몇 개월째 · 다음 한 장',b):''; }catch(eIC){ return ''; } })())+
     /* 「지금 할 일」 칸 — 할 일이 없으면 「❓ 여쭙겠습니다」(빈칸 하나 묻기 · 266px)가 서는 자리라 기록 · 약속 밑으로 */
     cusSec('sum','<div id="cuwNow">'+cuwNowHtml(c)+'</div>')+
     cusSec('sum',cuwFold('sum','🔎 한눈에','계약 · 사는 곳 · 어디서 왔나 · 만난 횟수','<div id="cusCard">'+cusAppCardHtml(c)+'</div>'))+
@@ -96252,6 +96254,6 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x954"></script>
+<script src="apex-insight-news.js?v=20261216x956"></script>
 </body>
 </html>
