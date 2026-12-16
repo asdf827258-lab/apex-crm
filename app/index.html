@@ -17080,11 +17080,16 @@ var TB=[
       「☰ 메뉴 전체」 로 엽니다. 길을 지우지 않았습니다 (1번).
     ★ w 는 그대로 둡니다 — 그 갈래 화면에 서 있으면 이 칸이 켜져
       「이건 도구에 있습니다」 를 가리킵니다. pin 으로 제 화면도 켭니다. */
- {id:'tools',   e:'🧰',t:'도구',  w:['meet','after','know','run'],pin:['tools']},
+ {id:'tools',   e:'🧰',t:'도구',  w:['meet','after','know','run','grow'],pin:['tools','content']},
  /* ✍️ 콘텐츠 — 사장님 말씀 2026-10-13 「콘텐츠 들어가면 한번에 보이게」.
     여태 이 칸은 news_live(고객에게 전할 뉴스) <b>한 화면</b>으로 갔습니다.
     이제 <b>허브</b>로 갑니다 — 셋이 한 자리에 섭니다 (판 X99). */
- {id:'content',e:'✍️',t:'콘텐츠',w:['grow'],pin:['content']},
+ /* 🌱 판 X955 — 「콘텐츠」 칸 자리에 <b>배움</b> (사장님 결정 2026-12-16 「오늘·고객·도구·배움·달력」).
+    콘텐츠는 이제 <b>끌 수 있는 모듈</b>이라(판 X953) 모두의 아래 띠에 늘 세울 칸이 아닙니다 — 🧰 도구 칸이
+    콘텐츠 허브와 「고객 늘리기」 갈래를 켜고(위 w · pin), 메뉴 · 찾기 · 주소로는 그대로 열립니다.
+    배움은 신입 4주 교과서로 갑니다 — 대표 칸으로 정하신 화면입니다(판 X939). grp: 메뉴의 「성장」 묶음 화면
+    어디에 서 있어도 이 칸이 켜집니다. 달력 칸은 그대로입니다(사장님 「달력은 유지해」). */
+ {id:'sinip',  e:'🌱',t:'배움',  grp:['성장'],pin:['sinip']},
  {id:'mycal',   e:'📅',t:'달력',  pin:['mycal']}
 ];
 /* ── <b>지금 어느 칸이 켜지나</b> — 한 곳만 답한다 (5번) ─────────────
@@ -17106,6 +17111,10 @@ function tbOnOf(tab){
   if(!tab)return '';
   var i,w;
   for(i=0;i<TB.length;i++)if(TB[i].pin&&TB[i].pin.indexOf(tab)>=0)return TB[i].id;
+  /* 🌱 묶음으로 켜는 칸 — 메뉴 표(TABS)가 「이 화면은 어느 묶음인가」 를 이미 안다 (5번) */
+  var gi,gj,gn='';
+  for(gi=0;gi<TABS.length&&!gn;gi++)for(gj=0;gj<(TABS[gi].items||[]).length;gj++)if(TABS[gi].items[gj].id===tab){gn=TABS[gi].group;break;}
+  if(gn)for(i=0;i<TB.length;i++)if(TB[i].grp&&TB[i].grp.indexOf(gn)>=0)return TB[i].id;
   w=(typeof NAV_WHEN!=='undefined')?NAV_WHEN[tab]:'';
   if(!w)return '';        /* 모르면 <b>모른다</b> — 아무 칸도 안 켠다 (1번) */
   for(i=0;i<TB.length;i++)if(TB[i].w&&TB[i].w.indexOf(w)>=0)return TB[i].id;
@@ -23486,8 +23495,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-16 07:25';
-var APP_BUILD_NOTE='🧩 <b>모듈 켜고 끄기</b>(판 X953 · 사장님 말씀 2026-12-16 「모듈 켜고 끄기 해결해」) — 🙋 나 화면에서 법인 · 투자·경제 · 콘텐츠·광고 · 팀 운영을 켜고 끕니다. 끄면 메뉴에서만 빠지고 찾기 칸에 치면 그대로 열립니다. 이미 쓰시던 분은 다 켜진 채 그대로이고, 새로 가입하신 분은 꺼진 채 시작합니다. 앞서 나간 📄 고객용 한 장(X951) · 🧯 알람 점검 고침(X952)도 들어 있습니다.';
+var APP_BUILD='2026-12-16 09:40';
+var APP_BUILD_NOTE='🌱 <b>아래 탭 — 오늘 · 고객 · 도구 · 배움 · 달력</b>(판 X955 · 사장님 결정 2026-12-16) — 「콘텐츠」 칸 자리에 🌱 배움(신입 4주 교과서)이 섭니다. 콘텐츠는 🧰 도구 안에 있고, 메뉴 · 찾기로도 그대로 열립니다. 달력 칸은 그대로입니다.';
 
 
 
@@ -93583,7 +93592,8 @@ function renderNewsLive(){
   return '<div class="tab-pane on">'+
     /* 꼬리표는 <b>한글</b>로 — 다른 화면은 「나」 · 「고객」 인데 여기만
        영문이었습니다. 아래 띠의 이름(TB)과도 같은 말이어야 합니다. */
-    '<div class="page-hd"><div class="page-tag">콘텐츠</div>'+
+    /* 판 X955 — 콘텐츠가 🧰 도구 칸 아래로 들어가 꼬리표 앞머리를 띠 이름(도구)으로 (check-nlrhy) */
+    '<div class="page-hd"><div class="page-tag">도구 · 콘텐츠</div>'+
     '<div class="page-title">📰 고객에게 전할 뉴스</div>'+
     /* ⚠ <b>칸 이름을 글자로 박지 않습니다</b> (5번). 2026-10-24 까지 여기에
        「보험 · 경제 · 부동산 · 세금 · 지원금·혜택 <b>다섯 칸</b>」 이라고

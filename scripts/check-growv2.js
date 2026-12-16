@@ -89,8 +89,9 @@ is(/GB\.callDay=\{\};calls\.forEach\(function\(c\)\{var k=c\.created_by,d=gbD\(c
 
 console.log('\n[3] 아래 탭 띠는 그대로');
 const TBs = IX.slice(IX.indexOf('var TB=['), IX.indexOf('function tbOnOf('));
-is((TBs.match(/\{id:'/g) || []).length === 5 && /\{id:'content',e:'✍️',t:'콘텐츠',w:\['grow'\],pin:\['content'\]\}/.test(TBs) && !/team|grow-v2|알리기/.test(TBs),
-  '다섯 칸(오늘 · 고객 · 도구 · 콘텐츠 · 달력) · 「콘텐츠」 이름 그대로 — 「팀」 칸을 안 더함');
+/* 판 X955 — 사장님 결정 (2026-12-16) 「오늘·고객·도구·배움·달력」 — 콘텐츠 칸 자리에 배움. 콘텐츠는 도구 칸이 켭니다 */
+is((TBs.match(/\{id:'/g) || []).length === 5 && /t:'배움'/.test(TBs) && /pin:\['tools','content'\]/.test(TBs) && !/team|grow-v2|알리기/.test(TBs),
+  '다섯 칸(오늘 · 고객 · 도구 · 배움 · 달력) · 콘텐츠는 도구 칸이 켬 — 「팀」 칸을 안 더함');
 
 console.log('\n[4] 알리기 — 시안 rGrow 차례');
 {
