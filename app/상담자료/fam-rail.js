@@ -29,7 +29,7 @@ window.FAM_STORY = [
   { ph: 'PC', app: 'reco',                       nm: '🧩 지금 보장 한눈에',     ask: '빨간 칸 중에 제일 마음 쓰이는 칸이 어디세요?' },
   { ph: 'PC', app: 'fam',                        nm: '👨‍👩‍👧 가족 한 장 · 설계 전후', ask: '이렇게 채우면 몇 달을 버티는지, 같이 눌러 보실래요?' },
   { ph: 'PC', main: 's3', sec: 'III · 내 보험 점검',                           nm: '현황 파악 · 누가 관리하나' },
-  { ph: 'PC', main: 's8', sec: 'III · 내 보험 점검',                           nm: '내 보험 점검 · AI 보장분석' },
+  { ph: 'PC', main: 's8', sec: 'III · 내 보험 점검',                           nm: '우리의 분석은 왜 다른가',  ask: '지금 보험이 진단받는 날 말고, 치료받는 동안에도 나오는지 확인해 보신 적 있으세요?' },
   { ph: 'PC', main: 's9', sec: 'III · 내 보험 점검',                           nm: '증권 올리기' },
   { ph: 'PC', main: 's10', sec: 'III · 내 보험 점검', need: 'result',         nm: '보장분석 결과' },
   { ph: 'PC', main: 's11', sec: 'III · 내 보험 점검',                          nm: '갱신형 · 기(起)' },
