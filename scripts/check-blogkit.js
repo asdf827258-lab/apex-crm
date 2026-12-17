@@ -80,4 +80,18 @@ ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(html),'바깥으로 보내는 자�
 const pr=KIT.prompterHtml(doc,names,Object.assign({whenText:'12월 11일(금) 오전 7:30'},opt));
 ok(/addEventListener\("copy"/.test(pr),'보고치기판이 복사를 막는다');
 ok(/«장소» → 술벗상회/.test(pr) && /12월 11일\(금\) 오전 7:30/.test(pr),'마지막 칸에 장소·예약');
+// ⑦ 독자가 묻고 사장님이 답한다 (2026-12-17) — 질문은 뽑되 답은 지어내지 않는다
+{
+  const g=fs.readFileSync(path.join(ROOT,'docs/블로그글/원고_곡성휴게소갑쭈새.txt'),'utf8'), go={place:'곡성휴게소',kw:'곡성휴게소'};
+  const qs=KIT.askReader(KIT.parse(g),go), open=qs.filter(q=>!q.has).map(q=>q.id);
+  ok(open.indexOf('taste')>=0,'★ 간판 글 「매콤달콤한 양념」 을 사장님 맛 평가로 착각하지 않는다 — 맛 질문이 선다');
+  ok(open.indexOf('dir')>=0 && open.indexOf('park')<0,'휴게소 글에는 휴게소 질문(방향)을, 맛집 질문(주차)은 안 묻는다');
+  const same=KIT.addAnswers(g,[{bq:'맛은 어때요?',a:'  '}],go);
+  ok(same===g,'★ 답을 비우면 원고가 한 글자도 안 바뀐다 (지어내지 않는다)');
+  const g2=KIT.addAnswers(g,[{bq:'맛은 어때요?',a:'홍길동 답 한 줄'}],go);
+  ok(g2.indexOf('**Q. 맛은 어때요?**\nA. 홍길동 답 한 줄')>=0 && g2.indexOf('홍길동 답 한 줄')<g2.indexOf('✔ 오늘의'),'답은 내 말 그대로 Q&A 맨 끝(정리 앞)에 들어간다');
+  ok(KIT.askReader(KIT.parse(g2),go).find(q=>q.id==='taste').has,'답한 질문은 다음에 「넘겨도 돼요」 로 내려간다');
+  const h=KIT.addAnswers('[제목] 가\n\n주차 [[확인 필요: 주차]]\n',[{hole:'[[확인 필요: 주차]]',a:'건물 뒤 무료'}],{});
+  ok(h.indexOf('주차 건물 뒤 무료')>=0 && h.indexOf('[[')<0,'원고 빈칸 [[…]] 은 그 자리를 답으로 바꾼다');
+}
 console.log(bad?`\n❌ blog-kit ${bad}곳`:'\n✅ blog-kit 다 지킴'); process.exit(bad?1:0);
