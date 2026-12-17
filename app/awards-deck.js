@@ -78,7 +78,7 @@
   var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
 
   /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
-  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', apex: 'apex-logo.png', aaa: 'aaa-logo.png' }, artP = null;
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png' }   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
   function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
     if (artP) return artP;
     base = base || 'awards-art/';
@@ -396,7 +396,6 @@
     ctx.restore();
   }
   function apexLogos(ctx, w, h) {
-    if (ART.apex) { var lw = 150, lh = ART.apex.height * lw / ART.apex.width; ctx.drawImage(ART.apex, w / 2 - lw / 2, 6, lw, lh); }
     if (ART.aaa) { var aw = 150, ah = ART.aaa.height * aw / ART.aaa.width; ctx.drawImage(ART.aaa, 135, h - 50 - ah, aw, ah); }
   }
   function apexScene(T, scene, kind, seed) {
@@ -432,7 +431,7 @@
       vignette(ctx, w, h, 0.35);
     }
     if (busy && scene !== 'black') { ctx.fillStyle = scene === 'gold' ? 'rgba(20,12,2,0.10)' : 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, w, h); }
-    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · APEX 는 제목 위에 따로 뜬다
+    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 왕관만 뜬다
     return c;
   }
   /* 사진 — 배경을 지운 PNG 면 무대에 선 모습, 아니면 가장자리를 녹인 사진 */
@@ -600,7 +599,6 @@
     var sub = plainText(mvpSub(o.category), { size: 40, track: 0.12, color: '#f3e6c2', font: '"Noto Serif KR", serif', weight: 500 });
     var goes = metalText('AND THE MVP GOES TO', { theme: T, size: 96, track: 0.1, font: '"Cinzel", serif', sheen: false });
     var crownC = cv(110, 90); crown(crownC.getContext('2d'), 55, 52, 34, T);
-    if (T.apex && ART.apex) { crownC = cv(120, 120); crownC.getContext('2d').drawImage(ART.apex, 0, 0, 120, 120); }   // 왕관 대신 APEX
     return { bg: bg, parts: parts, title: title, ev: ev, sub: sub, goes: goes, crown: crownC, tmp: cv(10, 10) };
   }
   function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림
@@ -753,6 +751,50 @@
     slide.addText(text, opt);
   }
 
+  /* ── 새긴 이름 (판 X993 · 사장님 말씀 2026-12-16 「이토록 고급스러움에 이름이 자연스럽게 박힐수 있도록 · 글씨 크기와 폰트」) ──
+     이름이 맑은 고딕 흰 글자로 떠 있어 무대와 따로 놀았습니다. 제목(R O Y A L)과 <b>같은 명조 · 같은 금속</b>으로 새깁니다.
+     · 성함은 굵게 크게, 직함은 반 크기로 옆에, 소속은 더 작게 띄어 아래 — 크기 차례가 한 곳(NAME_K)에 있습니다 (5번)
+     · PowerPoint 는 글꼴을 싣지 못해 고객 PC 에 명조가 없으면 고딕으로 바뀝니다 — 그래서 그림으로 새기고,
+       이름은 대체 글(alt)과 발표자 메모에 그대로 남깁니다. 고칠 땐 앱에서 고쳐 다시 만들면 됩니다(몇 초).
+     · 2배로 그려 반으로 놓습니다 — 큰 화면에서도 글자 끝이 안 뭉개집니다. */
+  var NAME_K = { title: 0.5, org: 0.38, gap: 0.1, line: 0.32 };
+  var SERIF = '"Noto Serif KR", "Nanum Myeongjo", serif';
+  function nameStops(T, scene) { return T.apex ? sceneMetal(T, scene === 'person' ? 'navy' : scene) : T.metal; }
+  function engrave(T, text, size, weight, track, stops) {
+    return metalText(text, { theme: T, stops: stops, size: size, weight: weight, track: track, font: SERIF, sheen: false,
+      depth: T.dark ? '#120e08' : '#6b4a12', edge: T.dark ? 'rgba(255,250,235,0.32)' : 'rgba(90,60,10,0.3)' });
+  }
+  function nameArt(T, p, o) {   // → {c, k} · o.size = 성함 글자 높이(px, 1920 바탕 기준)
+    var k = 2, size = o.size * k, stops = o.stops || T.metal;
+    var nm = engrave(T, s(p.name), size, 900, 0.05, stops);
+    var tt = s(p.title) && o.title !== false ? engrave(T, s(p.title), size * NAME_K.title, 700, 0.12, stops) : null;
+    var og = o.org && orgLine(p) ? plainText(orgLine(p), { size: size * NAME_K.org, weight: 500, track: 0.2, font: SERIF, color: o.orgColor || (T.dark ? '#d8ccb0' : '#6e5a3c') }) : null;
+    var gap = size * NAME_K.gap, rowW = nm.width + (tt ? gap + tt.width : 0), rowH = nm.height;
+    var lineGap = size * NAME_K.line * 0.5, W = Math.max(rowW, og ? og.width : 0), H = rowH + (og ? lineGap + og.height : 0);
+    var c = cv(Math.ceil(W), Math.ceil(H)), x = c.getContext('2d'), left = o.align === 'left';
+    var rx = left ? 0 : (W - rowW) / 2;
+    x.drawImage(nm, rx, 0);
+    if (tt) x.drawImage(tt, rx + nm.width + gap, rowH - tt.height - size * 0.06);   // 직함은 성함 아랫줄에 맞춰
+    if (og) x.drawImage(og, left ? size * 0.12 : (W - og.width) / 2, rowH + lineGap);
+    return { c: c, k: k };
+  }
+  function placeName(slide, art, box, align, alt) {   // box = {x, y, w, h} px — 넘치면 줄이고, 가운데(세로) 맞춤
+    var sc = Math.min(1 / art.k, box.w / art.c.width, box.h / art.c.height), w = art.c.width * sc, h = art.c.height * sc;
+    var x = align === 'left' ? box.x : box.x + (box.w - w) / 2, y = box.y + (box.h - h) / 2;
+    img(slide, png(art.c), x * PX, y * PX, w * PX, h * PX, alt); return { w: w, h: h };
+  }
+  function serifLine(slide, text, box, o) {   // 작은 명조 한 줄 (소속 · 부제 · 꼬리글)
+    if (!s(text)) return;
+    var c = plainText(s(text), { size: (o.size || 30) * 2, weight: o.weight || 500, track: o.track == null ? 0.18 : o.track, font: SERIF, color: o.color || '#d8ccb0' });
+    placeName(slide, { c: c, k: 2 }, box, o.align, s(text));
+  }
+  function serifReady() {   // 명조가 정말 왔나 — 글꼴 규칙이 아예 없으면 fonts.check 가 「있다」 고 답하므로 폭으로 잰다
+    var m = cv(10, 10).getContext('2d'), t = '홍길동 지점장 어워즈';
+    m.font = '900 40px monospace'; var a = m.measureText(t).width;
+    m.font = '900 40px "Noto Serif KR", monospace'; return Math.abs(m.measureText(t).width - a) > 0.5;
+  }
+  function nameAlt(p) { return [nameLine(p), orgLine(p)].filter(Boolean).join(' · '); }
+
   /* ── APEX — 사람 한 분이 무대에 서는 장 (3W · 맨 위 등급 · MVP) ── */
   function apexPerson(pres, T, D, o) {
     var sl = pres.addSlide(), c = background(T, o.kind, o.seed, 'person'), im = o.photo, cut = !!(im && hasAlpha(im));
@@ -766,13 +808,11 @@
       var band = cv(PW, 300), bx = band.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 300);   // 이름 밑 어둠 — 사진 위에서도 읽히게
       bg.addColorStop(0, 'rgba(2,4,10,0)'); bg.addColorStop(0.55, 'rgba(2,4,10,0.6)'); bg.addColorStop(1, 'rgba(2,4,10,0.82)'); bx.fillStyle = bg; bx.fillRect(0, 0, PW, 300);
       img(sl, png(band), 0, (PH - 300) * PX, SW, 300 * PX, '');
-      txt(sl, nameLine(o.p), { x: 1.5, y: 6.05, w: SW - 3, h: 0.7, size: 36, color: GRAD_NAME, glow: 10 });
-      if (o.line2) txt(sl, o.line2, { x: 1.5, y: 6.72, w: SW - 3, h: 0.4, size: 16, bold: false, color: T.sub });
+      placeName(sl, nameArt(T, o.p, { size: 84, stops: nameStops(T, 'person'), org: true }), { x: 160, y: 850, w: PW - 320, h: 165 }, 'center', nameAlt(o.p));
     } else {
-      txt(sl, nameLine(o.p), { x: 1.0, y: 4.55, w: SW - 2, h: 1.0, size: 54, color: GRAD_NAME, glow: 10 });
-      if (o.line2) txt(sl, o.line2, { x: 1.5, y: 5.6, w: SW - 3, h: 0.5, size: 20, bold: false, color: T.sub });
+      placeName(sl, nameArt(T, o.p, { size: 120, stops: nameStops(T, 'person'), org: true }), { x: 120, y: 600, w: PW - 240, h: 250 }, 'center', nameAlt(o.p));
     }
-    if (o.line3) txt(sl, o.line3, { x: 1.5, y: im ? 7.08 : 6.15, w: SW - 3, h: 0.32, size: 13, bold: false, color: T.sub });
+    if (o.line3) serifLine(sl, o.line3, { x: 200, y: im ? 1020 : 880, w: PW - 400, h: 40 }, { size: 22, color: '#c9c2b2' });
     sl.addNotes(o.notes);
     return sl;
   }
@@ -786,8 +826,8 @@
       var sa = pres.addSlide(); bgImg(sa, background(T, 'cover', 1, 'sparkle'));
       placeCanvas(sa, plainText(kick(D, D.monthEn), { size: 44, track: 0.5, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }), PW / 2, 330, 1100, 56, 'event');
       placeCanvas(sa, metalText('AWARDS', { theme: T, stops: APEX_GOLD, size: 230, track: 0.3, sheen: false, depth: '#2a1c08', edge: 'rgba(70,45,15,0.5)' }), PW / 2, 500, 1600, 280, 'AWARDS');
-      txt(sa, (D.org || '') + ' ' + (D.month ? D.month + '월 ' : '') + '어워즈', { x: 1.5, y: 5.15, w: SW - 3, h: 0.7, size: 30, color: GRAD_NAME, cs: 4 });
-      txt(sa, D.company || '', { x: 1.5, y: 6.1, w: SW - 3, h: 0.4, size: 14, bold: false, color: T.sub, cs: 3 });
+      placeName(sa, { c: engrave(T, (D.org || '') + ' ' + (D.month ? D.month + '월 ' : '') + '어워즈', 112, 700, 0.22, APEX_SILVER), k: 2 }, { x: 200, y: 720, w: PW - 400, h: 110 }, 'center', (D.org || '') + ' 어워즈');
+      serifLine(sa, D.company, { x: 200, y: 850, w: PW - 400, h: 44 }, { size: 22, track: 0.3, color: '#d9cba6' });
       sa.addNotes('표지 — ' + (D.org || '') + ' ' + (D.month || '') + '월 어워즈');
       return sa;
     }
@@ -812,7 +852,7 @@
     chapters.forEach(function (ch, i) {
       var y = y0 + i * gap;
       txt(sl, ('0' + (i + 1)).slice(-2), { x: 6.3, y: y, w: 1.0, h: 0.7, size: 34, color: GRAD_NAME, font: 'Cambria', align: 'left' });
-      txt(sl, ch, { x: 7.4, y: y, w: 5.0, h: 0.7, size: 22, color: T.ink, align: 'left' });
+      serifLine(sl, ch, { x: 7.4 / PX, y: y / PX, w: 5.0 / PX, h: 0.7 / PX }, { size: 32, align: 'left', track: 0.08, weight: 700, color: T.dark ? '#ebe5d6' : '#3b2e1c' });
       sl.addShape('line', { x: 6.3, y: y + 0.78, w: 5.6, h: 0, line: { color: T.tableLine, width: 0.75 } });
     });
     sl.addNotes('목차');
@@ -821,7 +861,7 @@
     if (T.apex) {
       var sa = pres.addSlide(), word = tierWord(big); bgImg(sa, background(T, 'divider', 3 + big.length, scene));
       placeCanvas(sa, apexTitle(T, word, scene), PW / 2, 540, 1760, 260, big);
-      if (small) txt(sa, small, { x: 1.5, y: 5.35, w: SW - 3, h: 0.6, size: 22, bold: false, cs: 3, color: scene === 'gold' ? '3A2A12' : 'E6E9EF' });
+      if (small) serifLine(sa, small, { x: 200, y: 760, w: PW - 400, h: 60 }, { size: 34, track: 0.3, color: scene === 'gold' ? '#3a2a12' : '#e6e3da' });
       sa.addNotes(big + (small ? ' — ' + small : ''));
       return sa;
     }
@@ -862,9 +902,8 @@
     placeCanvas(sl, plainText('3W AWARD', { size: 36, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), cx, 210, 800, 50, '3W AWARD');
     placeCanvas(sl, w3Title(T, p), cx, 440, hasPhoto ? 1050 : 1300, 300, '3W ' + (p.weeks || '') + '주');
     var xIn = (cx * PX) - 4.5;
-    txt(sl, nameLine(p), { x: xIn, y: 5.0, w: 9, h: 0.9, size: 44, color: GRAD_NAME, glow: T.dark ? 8 : 0 });
-    if (orgLine(p)) txt(sl, orgLine(p), { x: xIn, y: 5.95, w: 9, h: 0.5, size: 20, bold: false, color: T.sub });
-    if (s(p.prize)) txt(sl, '시상품 · ' + s(p.prize), { x: xIn, y: 6.45, w: 9, h: 0.4, size: 14, bold: false, color: T.sub });
+    placeName(sl, nameArt(T, p, { size: 96, org: true }), { x: cx - 640, y: 720, w: 1280, h: 200 }, 'center', nameAlt(p));
+    if (s(p.prize)) serifLine(sl, '시상품 · ' + s(p.prize), { x: cx - 640, y: 935, w: 1280, h: 40 }, { size: 22, color: T.dark ? '#cfc4ab' : '#6e5a3c' });
     sl.addNotes('3W ' + (p.weeks || '') + '주 — ' + orgLine(p) + ' ' + nameLine(p));
     return sl;
   }
@@ -888,14 +927,11 @@
     else placeCanvas(sl, plainText(evName(D), { size: 30, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 140, 900, 40, evName(D));
     if (!T.apex) placeCanvas(sl, metalText(tier, { theme: T, size: isLatin ? 110 : 96, track: isLatin ? 0.08 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 235, 1200, 130, tier);
     if (pages > 1) txt(sl, pageNo + ' / ' + pages, { x: SW - 1.6, y: SH - 0.62, w: 1.0, h: 0.3, size: 11, bold: false, color: T.sub, align: 'right' });
-    var nameSize = rows === 1 ? 34 : rows === 2 ? 28 : rows === 3 ? 24 : 20;
+    var nameSize = rows === 1 ? 80 : rows === 2 ? 66 : rows === 3 ? 54 : 46;   // 성함 글자 높이(px) — 줄이 많을수록 작게
     people.forEach(function (p, i) {
-      var b = cells[i], tx = b.photo ? b.x + b.h * 1.0 : b.x + 24, tw = b.photo ? b.w - b.h * 1.0 - 20 : b.w - 48;
-      var align = b.photo ? 'left' : 'center', hasOrg = !!orgLine(p);
-      var nameH = b.h * (hasOrg ? 0.46 : 0.7), ny = b.y + b.h * (hasOrg ? 0.16 : 0.15);
-      txt(sl, [{ text: s(p.name), options: { fontSize: nameSize, color: GRAD_NAME, bold: true } }, { text: s(p.title) ? '  ' + s(p.title) : '', options: { fontSize: Math.round(nameSize * 0.62), color: GRAD_SOFT, bold: true } }],
-        { x: tx * PX, y: ny * PX, w: tw * PX, h: nameH * PX, size: nameSize, align: align, color: GRAD_NAME });
-      if (hasOrg) txt(sl, orgLine(p), { x: tx * PX, y: (b.y + b.h * 0.62) * PX, w: tw * PX, h: b.h * 0.24 * PX, size: Math.max(11, Math.round(nameSize * 0.48)), bold: false, color: T.sub, align: align });
+      var b = cells[i], tx = b.photo ? b.x + b.h * 1.0 : b.x + 30, tw = b.photo ? b.w - b.h * 1.0 - 24 : b.w - 60;
+      var align = b.photo ? 'left' : 'center';
+      placeName(sl, nameArt(T, p, { size: nameSize, stops: nameStops(T, scene), org: true, align: align }), { x: tx, y: b.y + b.h * 0.12, w: tw, h: b.h * 0.76 }, align, nameAlt(p));
     });
     sl.addNotes(tier + (pages > 1 ? ' (' + pageNo + '/' + pages + ')' : '') + ' — ' + people.map(nameLine).join(', '));
   }
@@ -907,8 +943,7 @@
     divider(ctx, PW / 2, 770, 280, T);
     bgImg(sl, c);
     placeCanvas(sl, plainText(tier, { size: 34, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 150, 1000, 50, tier);
-    txt(sl, nameLine(p), { x: 1.5, y: 5.55, w: SW - 3, h: 0.9, size: 46, color: GRAD_NAME });
-    if (orgLine(p)) txt(sl, orgLine(p), { x: 1.5, y: 6.45, w: SW - 3, h: 0.45, size: 20, bold: false, color: T.sub });
+    placeName(sl, nameArt(T, p, { size: 100, org: true }), { x: 200, y: 790, w: PW - 400, h: 210 }, 'center', nameAlt(p));
     sl.addNotes(tier + ' — ' + orgLine(p) + ' ' + nameLine(p));
     return sl;
   }
@@ -951,17 +986,16 @@
     bgImg(sl, c);
     var cat = s(m.category) || 'MVP', isLatin = /^[\x00-\x7F ]+$/.test(cat);
     placeCanvas(sl, metalText(cat, { theme: T, size: 120, track: isLatin ? 0.08 : 0.03, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 175, 1300, 150, cat);
-    txt(sl, nameLine(m), { x: 1.0, y: 5.45, w: SW - 2, h: 1.0, size: 54, color: GRAD_NAME, glow: T.dark ? 10 : 0 });
-    if (orgLine(m)) txt(sl, orgLine(m), { x: 1.5, y: 6.4, w: SW - 3, h: 0.45, size: 20, bold: false, color: T.sub });
-    if (s(m.note)) txt(sl, s(m.note), { x: 1.5, y: 6.85, w: SW - 3, h: 0.35, size: 14, bold: false, color: T.sub });
+    placeName(sl, nameArt(T, m, { size: 110, org: true }), { x: 160, y: 775, w: PW - 320, h: 210 }, 'center', nameAlt(m));
+    if (s(m.note)) serifLine(sl, s(m.note), { x: 200, y: 990, w: PW - 400, h: 40 }, { size: 22, color: T.dark ? '#cfc4ab' : '#6e5a3c' });
     sl.addNotes(cat + ' — ' + orgLine(m) + ' ' + nameLine(m) + (s(m.note) ? ' · ' + s(m.note) : ''));
     sl._awdReveal = true; return sl;
   }
   function addClosing(pres, T, D) {
     var sl = pres.addSlide(), c = background(T, 'cover', 99, 'sparkle'), ctx = c.getContext('2d'); if (!T.apex) divider(ctx, PW / 2, 700, 300, T); bgImg(sl, c);
     placeCanvas(sl, metalText('CONGRATULATIONS', { theme: T, stops: T.coverMetal, size: 150, track: T.apex ? 0.14 : 0.06, sheen: !T.apex }), PW / 2, 470, 1700, 200, 'CONGRATULATIONS');
-    txt(sl, '수상하신 모든 분께 축하를 드립니다', { x: 1.5, y: 5.1, w: SW - 3, h: 0.6, size: 24, color: GRAD_NAME });
-    txt(sl, (D.org || '') + ' ' + (D.year || '') + ' ' + (D.month ? D.month + '월' : ''), { x: 1.5, y: 5.8, w: SW - 3, h: 0.4, size: 14, bold: false, color: T.sub, cs: 3 });
+    placeName(sl, { c: engrave(T, '수상하신 모든 분께 축하를 드립니다', 84, 700, 0.12, T.apex ? APEX_SILVER : T.metal), k: 2 }, { x: 200, y: 720, w: PW - 400, h: 90 }, 'center', '수상하신 모든 분께 축하를 드립니다');
+    serifLine(sl, [D.org, D.year, D.month ? D.month + '월' : ''].map(s).filter(Boolean).join('  ·  '), { x: 200, y: 830, w: PW - 400, h: 44 }, { size: 22, track: 0.3, color: T.dark ? '#d9cba6' : '#6e5a3c' });
     sl.addNotes('마무리');
   }
 
@@ -1024,8 +1058,12 @@
     function warn(m) { if (warns.indexOf(m) < 0) warns.push(m); }
     D = Object.assign({}, D); D.monthEn = D.monthEn || MONTH_EN[+D.month || 0] || '';
     var artReady = T.apex ? loadArt().then(function (miss) { if (miss.length) warn('APEX 바탕 그림 ' + miss.length + '개를 못 불러와 그 자리는 어두운 바탕으로 대신했습니다 (' + miss.join(', ') + ') — 인터넷이 이어진 상태에서 화면을 다시 열어 주세요'); }) : Promise.resolve();
-    var fontsReady = (document.fonts && document.fonts.load) ? Promise.all(['900 40px "Cinzel"', '700 40px "Cinzel"', '900 40px "Noto Serif KR"', '500 40px "Noto Serif KR"'].map(function (f) { return document.fonts.load(f, 'AWARDS 가나다 주'); })).catch(function () {}) : Promise.resolve();
     var all = [].concat(D.w3 || [], D.clubs || [], D.mvps || []);
+    /* 명조는 글자 묶음마다 따로 내려오므로 <b>실제로 쓸 글자</b>로 부른다 — 안 그러면 처음 보는 성씨만 고딕으로 빠진다 */
+    var used = 'AWARDS 가나다 주 수상하신 모든 분께 축하를 드립니다 어워즈 월 ' + [D.org, D.company].concat(all.map(function (p) { return [p.name, p.title, p.unit, p.branch, p.tier, p.category, p.note, p.prize].join(' '); })).join(' ');
+    var fontsReady = (document.fonts && document.fonts.load) ? Promise.all(['900 40px "Cinzel"', '700 40px "Cinzel"', '900 40px "Noto Serif KR"', '700 40px "Noto Serif KR"', '500 40px "Noto Serif KR"'].map(function (f) { return document.fonts.load(f, used); })).then(function () {
+      if (!serifReady()) warn('명조 글꼴(Noto Serif KR)을 못 받아 이름이 기본 글꼴로 새겨졌습니다 — 인터넷이 이어진 상태에서 다시 만들어 주세요');
+    }).catch(function () {}) : Promise.resolve();
     return Promise.all([artReady, fontsReady]).then(function () { return Promise.all(all.map(function (p) { return loadImg(p.photo); })); }).then(function (imgs) {
       var photoOf = new Map(); all.forEach(function (p, i) { photoOf.set(p, imgs[i]); });
       var videos = [];
@@ -1092,5 +1130,5 @@
     });
   }
 
-  G.AWD = { loadArt: loadArt, tierScene: tierScene, ART: ART, makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR };
+  G.AWD = { serifReady: serifReady, loadArt: loadArt, tierScene: tierScene, ART: ART, makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR };
 })(window);
