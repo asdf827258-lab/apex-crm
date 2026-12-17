@@ -826,6 +826,7 @@ body.fb-off .coach,body.fb-off .heart,body.fb-off .timing{display:none!important
           <div class="seg" id="viewSeg">
             <button class="on" data-v="five">5단계 연속 대본</button>
             <button data-v="trend">화제 대본</button>
+            <button data-v="combo">찾아줌+할인 8단계 · 이관/DB</button>
           </div>
           <div class="row noprint">
             <button class="btn gray sm" id="copyScript">멘트 복사</button>
@@ -1023,6 +1024,7 @@ body.fb-off .coach,body.fb-off .heart,body.fb-off .timing{display:none!important
 <script src="ta-open.js"></script>
 <script src="ta-msg.js"></script>
 <script src="ta-best.js"></script>
+<script src="ta-combo.js"></script><!-- ☎️ 찾아줌 + 할인 8단계 · 이관/DB (판 X1006) -->
 <script src="apex-stage.js"></script>
 <script>
 /* DB 종류 · 주제 · 나이대 — 이 화면이 원래 들고 있던 자리(DB_SOURCES) 그대로 여기 한 곳.
@@ -1305,12 +1307,16 @@ function renderTrendRow(){
   if(age>TR.stale){ stl.className='tstale show'; stl.textContent='⚠ 화제 기준일('+TR.asOf+')에서 '+age+'일 지났습니다 — ta-trend.js 를 새 기사로 바꿔 주세요.'; }
   else { stl.className='tstale'; stl.textContent=''; }
 }
+function comboCtx(){ return {m:S.cm==='ig'?'ig':'db', age:S.age, c:fv('c'), me:fv('me'), src:DB().src, when:fv('date','얼마 전')}; }
+if(window.TA_COMBO){ TA_COMBO.css(); TA_COMBO.hook=function(m){ S.cm=m; persist(); renderCall(); }; }
 function renderCall(){
   renderTrendRow();
   var db=DB(), T=TH();
   $('scriptHd').innerHTML = '<b style="color:var(--g900)">'+esc(db.label)+'</b> · '+esc(T.name)+' · '+AG().name+' · CRM 유입 사유 「'+esc(db.crm)+'」';
   if(S.view==='crm') S.view='five';
-  $('script').innerHTML = S.view==='trend' ? buildTrend() : buildFive();
+  /* ☎️ 찾아줌 + 할인 8단계 (판 X1006) — 글은 ta-combo.js 한 곳, 여기는 고른 것만 건넵니다 */
+  if(S.view==='combo' && !window.TA_COMBO) S.view='five';
+  $('script').innerHTML = S.view==='trend' ? buildTrend() : S.view==='combo' ? TA_COMBO.build(comboCtx()) : buildFive();
   Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button'), function(b){ b.classList.toggle('on', b.dataset.v===S.view); });
 }
 
@@ -1678,6 +1684,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeShee
 function buildPrint(){
   /* 🗂 DB 종류 한눈표만 (판 X482) — 대본 없이 한 장 */
   if(PRINT_MODE==='db'){ $('printSheet').innerHTML = printDbs(true); return; }
+  if(PRINT_MODE==='combo' && window.TA_COMBO){ $('printSheet').innerHTML = TA_COMBO.print(comboCtx()); return; }
   var db=DB(), T=TH(), A=AG(), cn=fv('c'), area=fv('area','○○'), meN=fv('me');
   var date=fv('date','얼마 전'), verb = db.theme==='fire' ? '남겨 주셔서' : '신청해 주셔서';
   var tm=(S.f.tm||'').trim(), office=(S.f.office||'').trim(), dong=(S.f.dong||'').trim()||'○○동';
@@ -1834,6 +1841,7 @@ function printChooser(){
     '<div class="pch">'
     + '<button class="pchb on" type="button" data-act="printgo" data-mode="book"><b>📘 정리본 — 멘트 → 거절처리 → DB 한눈표</b><span>A4 4장 · ① 멘트 ② 베스트 반론 5 ③ 거절 '+allObj().length+'가지 한눈표 ④ 별지 DB 종류</span></button>'
     + '<button class="pchb" type="button" data-act="printgo" data-mode="db"><b>🗂 DB 종류 한눈표만</b><span>A4 1장 · DB '+D.DBS.length+'종을 주제별로 · 접수처 첫 마디 · 잘 나오는 거절</span></button>'
+    + (window.TA_COMBO ? '<button class="pchb" type="button" data-act="printgo" data-mode="combo"><b>☎️ 찾아줌 + 할인 8단계 — 큰 글씨</b><span>A4 약 4장 · 🔁 이관 고객 · 📋 보장분석 신청 DB 두 벌 · 첫마디 반응</span></button>' : '')
     + '<button class="pchb" type="button" data-act="printgo" data-mode="short"><b>📄 짧게 — 대본 + 거절 한눈표</b><span>A4 2장 · 거절 전부를 첫 마디·반문 한마디로</span></button>'
     + '<button class="pchb" type="button" data-act="printgo" data-mode="full"><b>📚 거절 자세히까지</b><span>약 30쪽 · 속마음·4단 멘트·재반응·평가 전부</span></button>'
     + '</div>');
