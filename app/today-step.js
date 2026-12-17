@@ -216,11 +216,16 @@
       '<div class="bt" style="margin-top:8px"><button type="button" class="pri" onclick="TSTEP.send(1)"' + (S.sending ? ' disabled' : '') + '>보내기</button><button type="button" class="no" onclick="TSTEP.send(-1)">닫기</button></div>';
     return h + '<div class="mu">CRM 첫 화면 이 카드에 떠요 · 고객에게는 안 가요</div></div>';
   }
+  /* 📊 판 X1018 — 팀 관리판(team-board.js)으로 가는 단추 하나 · 단장님 · 지점장 · 팀장만 */
+  function boardBtn() {
+    if (!T(function () { return g.TBD.can(); }, false)) return '';
+    return '<button type="button" class="go no" style="width:100%;margin-top:12px;text-align:center" onclick="TBD.open()">📊 팀 관리판 — 팀원 한눈에 · 한마디 · 칭찬</button>';
+  }
   function inner() {
     var now = Date.now(), d = new Date(now + KST);
     var q = quote(now, T(function () { return g.TSTEP_QUOTES.list; }, []));
     return '<div class="th"><b>☀ 오늘의 한 걸음</b><span>' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일</span></div>' +
-      (q ? '<div class="qt">' + E(q) + '</div>' : '') + rqHtml() + ladHtml(now) + leadHtml();
+      (q ? '<div class="qt">' + E(q) + '</div>' : '') + rqHtml() + ladHtml(now) + leadHtml() + boardBtn();
   }
   function html() {
     var p = prof(); if (!p || !p.id) return '';
