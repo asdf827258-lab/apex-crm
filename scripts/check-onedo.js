@@ -135,6 +135,7 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
       건: 글(r.querySelector('.mis-n')),
       말: 글(r.querySelector('.mis-j')) }));
     O.머리 = 글(document.querySelector('#hv2 .mis .mis-h span'));
+    O.카드 = await (async () => { HOME_V2.mis(0); await new Promise((r) => setTimeout(r, 400)); const sh = document.getElementById('hv2Sheet'); const n = sh ? Array.from(sh.querySelectorAll('.jvr')).filter(보임).length : -1; HOME_V2.close(); await new Promise((r) => setTimeout(r, 260)); return n; })();   /* 판 X1007 — 「📋 오늘 걸 분 한 줄씩 보기」 시트에 실제로 선 분 수 */
     /* ── [2] 챙기는 중에 누가 남았나 ── */
     HOME_V2.jv(); await new Promise((r) => setTimeout(r, 620));
     const s2 = 시트();
@@ -153,6 +154,7 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
       return { 글: t,
                오늘: parseInt((t.match(/오늘 차례 (\d+)명/) || [0, -1])[1], 10),
                앞당김: parseInt((t.match(/앞당긴 (\d+)명/) || [0, 0])[1], 10),
+               전체: parseInt((t.match(/오늘 걸 분 (\d+)명/) || [0, -1])[1], 10),
                이름: l && 보임(l) ? (글(l).match(/님/g) || []).length : 0 };
     })();
     HOME_V2.close(); await new Promise((r) => setTimeout(r, 260));
@@ -192,7 +194,8 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
      딱지는 임자 뺀 수를 세고 있었습니다 (1번 · 5번). */
   const 건 = (R.딱지 || []).map((x) => parseInt(String(x.건).replace(/[^0-9]/g, ''), 10) || 0);
   /* 🏆 판 X733 — 머리는 「🏆 오늘 점수 · 오늘 걸 분 N명」(600클럽 맞춤 · 앞당긴 분 포함). 앞당길 계획이 없으면 = ▶ 딱지 */
-  const 합 = 건.reduce((a, b) => a + b, 0), 머리수 = parseInt((String(R.머리).match(/· (\d+)명/) || [0, 0])[1], 10) || 0;
+  const 합 = 건.reduce((a, b) => a + b, 0), 머리수 = parseInt((String(R.머리).match(/· (\d+)명/) || [0, 0])[1], 10) || (R.c6 && R.c6.전체 >= 0 ? R.c6.전체 : 0);
+  /* 판 X1007 — 미션 머리엔 수를 또 안 적습니다(같은 수가 네 곳이던 자리 · 0-1번). 「오늘 걸 분 N명」 은 600클럽 칸 한 곳 — 그 수로 잽니다 */
   /* ⚠⚠ 판 X736 (2026-12-05) — 이 줄이 <b>CI 를 빨갛게 세웠는데 앱이 아니라 자가 틀렸습니다</b> (8번).
      원래 물음은 「머리의 N명 = 줄 딱지의 합」 이었고 판 X599 에서는 맞았습니다. 그런데 판 X733
      (사장님 말씀 「오늘 걸 ㅇㅇ명 600클럽 활동에 맞게 분배해서 여유있게」)이 머리를 <b>600클럽 맞춤
@@ -206,8 +209,14 @@ const HV = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
        ② 오늘 차례 + 앞당긴 = 머리   (머리의 수가 어디서 왔는지 화면이 말하나 · 0-1번)
        ③ 앞당긴 수만큼 <b>이름이 실제로 서나</b> (수만 적고 사람이 없으면 못 거십니다 · 1번)
      ⚠ 600클럽 칸이 없으면(아직 안 쓰시면) 옛 물음 그대로 머리 = 딱지 합입니다. */
-  if (!R.c6 || R.c6.오늘 < 0) {
-    is(합 === 머리수, '  머리의 「N명」 = 줄 딱지의 합 — ' + 머리수 + ' vs ' + 건.join('+') + ' = ' + 합);
+  /* ⚠ 판 X1007 — 600클럽을 쓰면 미션 머리 · 600클럽 줄에 <b>수를 또 안 적습니다</b>(같은 수가 네 곳이던 자리 · 0-1번).
+     그러면 「딱지 합」 이 0 이라 옛 물음이 헛것으로 웁니다(8번). 지키려던 것은 「화면에 적힌 걸 분 수 = 실제로 선 분」 —
+     600클럽 칸의 「오늘 걸 분 N명」 = 「📋 오늘 걸 분 한 줄씩 보기」 시트에 실제로 선 분 수로 잽니다. */
+  if (R.c6 && R.c6.전체 >= 0 && !/· \d+명/.test(String(R.머리))) {
+    is(R.c6.전체 === R.카드 && R.카드 > 0,
+      '  600클럽 칸의 「오늘 걸 분 ' + R.c6.전체 + '명」 = 「📋 오늘 걸 분 한 줄씩 보기」 에 실제로 선 분 ' + R.카드 + '명 (판 X1007 — 수는 그 칸 한 곳)');
+  } else if (!R.c6 || R.c6.오늘 < 0) {
+    is(합 === 머리수, '  머리의 「N명」 = 줄 딱지의 합 — ' + 머리수 + ' vs ' + 건.join('+') + ' = ' + 합 + (R.c6 ? ' · 600클럽 칸 「' + String(R.c6.글).slice(0, 80) + '」' : ''));
   } else {
     const c6 = R.c6;
     is(c6.오늘 === 합,
