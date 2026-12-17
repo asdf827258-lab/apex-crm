@@ -210,6 +210,13 @@ const Q14 = { '상황파악 질문': '고객이 현재 처해 있는 배경, 정
 const q14Bad = Object.keys(Q14).filter(k => !new RegExp('<td><b>' + k + '</b></td><td>' + Q14[k] + '</td>').test(p14));
 is(/data-q14="노션4"/.test(p14) && !q14Bad.length, '과제 14 — 질문 목적 넷이 노션 원문 그대로 한 줄씩 ← ' + (q14Bad.join(' · ') || '넷 다'));
 is(!/비과세|과세/.test(p14t.split('어디서 왔나 · 노션 「재무설계 질문」')[0].split('질문은 목적으로 넷')[1] || 'x') && /재무설계 질문/.test(p14t), '과제 14 — 세금 결론(비과세) 예문은 옮기지 않았다(2번)');
+/* 판 X971 — 과제 41 : 보케어 매뉴얼 「보험금 청구 V2」 순서대로 · 원본 그림은 안 올림 · 주민번호 예시 숫자 없음 */
+const bc = secOf('c-bocare'), bct = bc.replace(/<[^>]+>/g, '');
+const BCSTEP = ['[보상관리] → [보험금청구]', '최대 3개 보험사 동시청구 가능', '[단체실손보험] 체크', '계좌정보 입력', '[청구서류 파일 첨부(클릭)]', '[청구하기]', '[서명요청 알림톡 발송]'];
+const bcMiss = BCSTEP.filter(w => bct.indexOf(w) < 0);
+is(/data-bocare="폰"/.test(bc) && (bc.match(/<ol class="steps" id="bcSteps">([\s\S]*?)<\/ol>/) || ['', ''])[1].split('<li>').length - 1 === 6 && !bcMiss.length, '과제 41 — 폰 청구가 매뉴얼 차례대로 여섯 묶음 ← ' + (bcMiss.join(' · ') || '다 있음'));
+is(['가상 FAX번호 필요, 보험사에 문의', '상단 [단체실손보험] 체크', '모바일 청구 링크로 청구'].every(w => bct.indexOf(w) >= 0) && /청구 5분 이내에만 취소 가능/.test(bct) && /보상담당자가 배정이 안 된 경우 접수가 되지 않습니다/.test(bct), '과제 41 — 별 셋 · 전송취소 · 「전송완료 ≠ 접수」 가 매뉴얼 글 그대로');
+is(!/\d{6}\s*-\s*\d{7}|\d{6}-\d{7}/.test(bc) && !/<img/.test(bc) && !/우리 자료에 없는 것 — 보케어/.test(bc) && !D.N.some(x => x.n.indexOf(41) >= 0), '과제 41 — 주민번호 꼴 숫자 · 매뉴얼 그림 없음 · 「캡처 주세요」 요청이 내려갔다');
 /* 사장님 결정 2026-12-15 — 셋 */
 const BM4 = rd('app/보험아카데미/books/bm/BM4.html'), ACAD = ['data2.js', 'cases2.js', 'design.js', 'analysis.js', 'books/bm/BM4.html', 'books/bm/BM9.html'].map(f => rd('app/보험아카데미/' + f)).join('');
 is(/겹치면 하나로/.test(BM4) && !/유리한 중복|좋은 중복|자기부담금 상쇄|정리하지 말고 둔/.test(ACAD + BK), '일배책 두 개 → 하나로 정리 — 교재 · 사례 · 보충 교재 어디에도 「유리한 중복 · 두라」 가 없다');
