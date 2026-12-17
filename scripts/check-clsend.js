@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -65,6 +65,14 @@ if (RV === 116) JS = JS.replace("form: presetCo(k) ? 'preset' :", "form: co.form
 if (RV === 117) JS = JS.replace("(r.sec.length ? ' — 후보 ' + r.sec.map(function (f) { return f.no; }).join(', ') + ' (확인 필요)' : ' — 번호 없음')", "(r.sec.length ? ' — 팩스 ' + r.sec.map(function (f) { return f.no; }).join(', ') : ' — 번호 없음')");
 if (RV === 118) JS = JS.replace("var R = coList().map(rdOf).filter(rdNeedFax), out = [", "var R = coList().map(rdOf).filter(rdNeedFax).filter(function (r) { return r.g !== 'life'; }), out = [OSC.current.name, ");
 if (RV === 119) JS = JS.replace("    h += rdHtml();   /* 📋 판 X1005 — 회사별 준비 현황 */\n", "");
+if (RV === 120) JS = JS.replace("if (d.length === 11) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)][i];", "if (d.length === 11) return [d.slice(0, 3), d.slice(3, 6), d.slice(6)][i];");
+if (RV === 121) JS = JS.replace("    if (k === 'rrn2') return String(v).slice(0, 1) + '******';", "");
+if (RV === 122) JS = JS.replace("return (S.real && !fx) ? pinfo().rrn.slice(6, 7) : '';", "return S.real ? pinfo().rrn.slice(6, 7) : '';");
+if (RV === 123) JS = JS.replace("return m[i];\n    if (d.length === 11)", "return m[i];\n    if (d.length > 6) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)][i];\n    if (d.length === 11)");
+if (RV === 124) JS = JS.replace("lib.getDocument({ data: buf, cMapUrl: PDF_CMAP, cMapPacked: true, standardFontDataUrl: PDF_FONTS })", "lib.getDocument({ data: buf })");
+if (RV === 125) JS = JS.replace("g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width", "g.fillText(ch.charAt(ci), (m.x) * cv.width");
+if (RV === 126) JS = JS.replace("['tm0', '치료일 · 월(두 칸)', function () { var v = dpart(S.tx, 1); return v ? ('0' + v).slice(-2) : ''; }]", "['tm0', '치료일 · 월(두 칸)', function () { return dpart(S.tx, 1); }]");
+if (RV === 127) JS = JS.replace("if (a[6]) m.c = a[6]; ", "");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -356,8 +364,8 @@ is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기
   const fxK = ent.filter(e => /!fx/.test(e[1])).map(e => e[0]).sort().join(',');
   const bl = ((JSC.match(/var FX_BLANK = \[([^\]]*)\]/) || [])[1] || '').replace(/[' ]/g, '').split(',').sort().join(',');
   is(fxK === bl && /rrn/.test(bl) && /acct/.test(bl), '  바로 팩스에서 빈칸인 칸 = FX_BLANK 표 (' + bl + ') — 주민번호 · 계좌가 들어 있다 (사장님 결정 「팩스는 빈칸으로」)');
-  const pii = ent.filter(e => /^(nm|rrn|rrn1|rrn2|birth|addr|email|bank|acct|holder)$/.test(e[0]));
-  is(pii.length === 10 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 열(주민번호 앞 · 뒷자리 포함)은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
+  const pii = ent.filter(e => /^(nm|rrn|rrn1|rrn2|rrng|birth|addr|email|bank|acct|holder)$/.test(e[0]));
+  is(pii.length === 11 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 열(주민번호 앞 · 뒷자리 포함)은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
 }
 is(/\(c && S\.real\) \? String\(c\.name/.test(FF), '  이름은 「실명 넣기」 를 켰을 때만');
 is((JSC.match(/var FORM_F = \[/g) || []).length === 1 && !/apex_cls_forms/.test(R('app/apex-kv-sync.js')), '  칸 표는 하나 · 양식 서랍은 기기 나눔(apex-kv-sync)이 안 건드린다');
@@ -399,7 +407,8 @@ is(!/name|curName|cid/.test(MH.replace(/cls-mon-|\.co\b/g, '')) && !/name|curNam
 is(/닿았다는 뜻 아님/.test(MC) && /닿았다고 세지 않습니다/.test(MH), '  「도착 물어봄」 이 닿았다는 뜻이 아니라고 화면 · 한 장 둘 다 밝힌다');
 
 console.log('\n⑤-10 🧾 보내면 청구 이력에 · 💬 접수 안내 (판 X938)');
-const X973 = [];   /* 판 X973 — 결과 날짜 찍기는 서버를 기다리므로 끝에서 함께 기다립니다 */
+const X973 = [];
+const X1025 = [];   /* 판 X973 — 결과 날짜 찍기는 서버를 기다리므로 끝에서 함께 기다립니다 */
 const X938 = (async function () {
   const vm = require('vm'), store = {}, calls = [];
   let gate = 'ok', locked = false, dj = null;
@@ -924,6 +933,69 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
   }
   is(/h \+= rdHtml\(\);/.test(fnOf('view')), '  청구 화면 2(회사 고르기) 바로 밑에 선다');
 }
+console.log('\n⑤-21 📐 생명보험 양식 칸 — 연락처 세 칸 · 주민번호 뒷자리 첫 글자 (판 X1019)');
+{
+  const store = {}, cu = { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ getContext: () => ({}) }) },
+    OSC: cu, confirm: () => true, cmRrnOf: () => '9001011234567' };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T;
+  if (T && T.fVal) {
+    const ph = n => { cu.current.phone = n; return [T.fVal('ph1'), T.fVal('ph2'), T.fVal('ph3')].join('|'); };
+    is(ph('010-1234-5678') === '010|1234|5678' && ph('01012345678') === '010|1234|5678' && ph('0212345678') === '02|1234|5678' && ph('0311234567') === '031|123|4567',
+       '  연락처를 양식의 「-  -」 세 칸으로 나눈다 (010 · 02 · 지역번호)');
+    is(ph('12345') === '||' && ph('') === '||' && ph('+82 10 1234 5678') === '||', '  나눌 수 없는 번호는 세 칸 다 빈칸 — 짐작해 나누지 않는다 (1번)');
+    cu.current.phone = '010-1234-5678';
+    T.S.real = true;
+    is(T.fVal('rrng') === '1' && T.fVal('rrng', true) === '', '  주민번호 뒷자리 첫 글자 칸 — 종이에는 한 글자 · 바로 팩스에서는 빈칸');
+    is(T.fShow('rrn2') === '1******' && T.fShow('rrn1') === '900101', '  화면 미리보기에서 뒷자리는 가린다 (3번)');
+    T.S.real = false;
+    is(T.fVal('rrng') === '' && T.fVal('rrn2') === '', '  「실명 · 인적사항 넣기」 를 안 켜면 둘 다 빈칸');
+  } else is(false, '  CLS_T 를 못 찾았습니다');
+  const pc = { window: {} }; vm.runInNewContext(R('app/claim-form-presets.js'), pc);
+  const P = pc.window.CLAIM_FORM_PRESET || {}, life = Object.keys(P).filter(h => P[h].g === 'life');
+  /* 실손 간소화 · 사고연금 칸은 그 청구일 때만 적는 칸 — 일반 청구에서 진단명을 거기 넣으면 원하지 않은 청구가 됩니다 */
+  is(life.length >= 13, '  생명보험 양식 ' + life.length + '곳 칸 자리');
+}
+console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 칸 (판 X1025)');
+{
+  /* 하나생명 · 푸본현대 · 삼성화재 양식은 한글 글꼴을 안 넣은 PDF 라, 글자표(CMap)를 안 주면 칸 이름이 통째로 빠진 빈 표가 그려져 팩스로 나갑니다 */
+  const RP = fnOf('readPdf'), ver = (IDX.match(/pdf\.js\/(\d+\.\d+\.\d+)\/pdf\.min\.js/) || [])[1];
+  is(/cMapUrl: PDF_CMAP, cMapPacked: true/.test(RP), '  청구 화면의 PDF 읽기가 글자표(CMap)를 넘긴다 — 한글 글꼴 없는 양식도 칸 이름이 그려진다');
+  const cm = (JSC.match(/PDF_CMAP = '([^']+)'/) || [])[1] || '';
+  is(!!ver && cm.indexOf('pdfjs-dist@' + ver + '/cmaps/') > 0 && !/cdnjs/.test(cm), '  글자표는 본체 pdf.js 와 같은 판(' + ver + ') — cdnjs 는 .bcmap 을 안 내줘 jsdelivr');
+  const store = {}, calls = [];
+  const ctx2d = { drawImage() {}, fillRect() {}, fillText(t, x, y) { calls.push([t, Math.round(x), Math.round(y)]); }, set font(v) {}, set textAlign(v) {}, set fillStyle(v) {}, set textBaseline(v) {} };
+  class Img { set src(v) { this.naturalWidth = 1000; this.naturalHeight = 1400; setImmediate(() => this.onload && this.onload()); } }
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0, Image: Img,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ getContext: () => ctx2d, toDataURL: () => 'data:x' }) },
+    OSC: { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } }, confirm: () => true, cmRrnOf: () => '9001011234567' };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T;
+  if (T && T.formPaint) {
+    T.S.real = true; T.S.tx = '2026-03-05';
+    is(T.fVal('tm0') === '03' && T.fVal('td0') === '05' && T.fVal('tmm') === '3', '  두 칸 월 · 일은 「03 · 05」 — 한 칸짜리 양식은 그대로 「3」');
+    const f = T.presetF({ f: [['rrn1', .5, .5, 0, 0, 1, .03], ['nm', .1, .2, 0]] });
+    is(f[0].c === .03 && f[1].c === undefined, '  자리 표의 일곱째 수 = 한 글자씩 칸 사이');
+    X1025.push(T.formPaint({ pages: ['data:x'] }, { f: f }, false, null).then(() => {
+      const r = calls.filter(c => c[2] === 700 && c[1] >= 500 && c[1] < 700);
+      is(r.map(c => c[0]).join('') === '900101' && r.every((c, i) => c[1] === 500 + i * 30), '  주민번호 앞자리가 네모 칸마다 한 글자씩 — 900101 이 30px 간격으로 (' + r.map(c => c[1]).join(',') + ')');
+      is(calls.some(c => c[0] === '홍길동' && c[1] === 100), '  보통 칸은 그대로 한 줄');
+    }).catch(e => is(false, '  양식을 못 그렸습니다 — ' + e.message)));
+  } else is(false, '  CLS_T 를 못 찾았습니다');
+  const pc = { window: {} }; vm.runInNewContext(R('app/claim-form-presets.js'), pc);
+  const P = pc.window.CLAIM_FORM_PRESET || {}, ibk = Object.keys(P).filter(h => P[h].co === 'IBK연금보험').map(h => P[h])[0];
+  /* IBK 에서 받은 양식은 사망보험금 신청서 — 받는 분이 고객(피보험자) 본인이 아니라 상속인입니다. 고객 이름 · 계좌를 적으면 틀린 청구가 됩니다 */
+  is(!!ibk && ibk.f.every(a => /^w(yy|y2|mm|dd|m0|d0)$/.test(a[0])), '  IBK 사망보험금 신청서에는 날짜만 — 고객 이름 · 주민번호 · 계좌를 안 적는다');
+  const n = Object.keys(P).length, life = Object.keys(P).filter(h => P[h].g === 'life').length;
+  is(n >= 20 && life >= 17, '  맞춘 양식 ' + n + '곳 (생명 ' + life + ')');
+}
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
 is(/window\.confirm\('청구서 · 표지에 고객 실명과 인적사항/.test(JS), '  실명 · 인적사항은 한 번 더 묻는다');
@@ -938,7 +1010,7 @@ is(/clmGo\(\\'send\\'\)">📮 보험사로 보내기/.test(IDX) && /CLM\.tab==='
 is(/onclick="clsOpenFor\(\)">📮 보험사로 보내기/.test(IDX), '  고객 창 「🧾 청구」 에 「📮 보험사로 보내기」');
 is(/intent: 'print'/.test(JS) && /pdfWait/.test(JS), '  PDF 는 intent:print · 시간 제한(4-1)');
 
-Promise.all([fnDone, X938].concat(X973)).then(() => {
+Promise.all([fnDone, X938].concat(X973, X1025)).then(() => {
   console.log(bad ? '\n✗ ' + bad + '곳 틀림' : '\n✓ 보험사로 청구 보내기 — 모두 맞음');
   process.exit(bad ? 1 : 0);
 }, (e) => { console.log('  ✗ 서버 함수를 돌리지 못했습니다 — ' + e.message); process.exit(1); });

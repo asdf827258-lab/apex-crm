@@ -30,7 +30,7 @@ var BCT_LS = 'apex_ba_oc_v1';   /* apex_ — 본인만 보는 서버 칸(apex_us
 /* 한장비교 담보 묶음(needs) ← 이 화면 담보 — 묶음 안에서는 <b>가장 큰 금액</b> 하나(겹쳐 보는 담보라 더하지 않음) */
 var BCT_NEED = [
   { key: 'cancer_diag',   t: '암 진단비',        ks: ['cancer', 'cancerI'] },
-  { key: 'cancer_main',   t: '암 치료비',        ks: ['cantx', 'target', 'immuno', 'antican', 'anticanD'] },
+  { key: 'cancer_main',   t: '암 치료비',        ks: ['cantx', 'cantxG', 'target', 'immuno', 'antican', 'anticanD'] },
   { key: 'cancer_nonpay', t: '비급여 암 치료비', ks: ['cantxN'] },
   { key: 'brain',         t: '뇌혈관',           ks: ['brain', 'stroke', 'brainh', 'braini'] },
   { key: 'heart',         t: '심장',             ks: ['heartA', 'heart', 'mi'] },

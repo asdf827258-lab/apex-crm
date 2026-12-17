@@ -3259,8 +3259,8 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="claim-form-presets.js?v=20261217c"></script>
-<script src="apex-claim-send.js?v=20261217d"></script>
+<script src="claim-form-presets.js?v=20261218b"></script>
+<script src="apex-claim-send.js?v=20261218b"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -18192,11 +18192,14 @@ function tnPaint(){
     h+='<button type="button" class="tn-more" onclick="navSlimTools()">🧰 메뉴 전체</button>';
   else
     h+='<button type="button" class="tn-more" onclick="toggleNav()">☰ 메뉴 전체</button>';
+  /* 👁 판 X1004 — 오늘 화면 「보기」 한 단추 (hmViewBtnSync 가 세울지 정합니다) */
+  try{ if(typeof hmViewBtnHtml==='function')h+=hmViewBtnHtml(); }catch(eV){}
   bar.innerHTML=h;
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNs){}
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
   try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(eN1s){}
   try{ if(typeof hmShortApply==='function')hmShortApply(); }catch(eSa){}
+  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}
   /* 새로 그린 단추에 지금 화면 강조를 다시 입힌다 — 강조를 아는 곳은 한 곳뿐이다 */
   if(typeof navMark==='function'&&typeof currentTab==='function'){try{navMark(currentTab());}catch(e){}}
   try{tnEdges();}catch(e){}
@@ -22850,6 +22853,7 @@ function go(tab){
        맞춰지고 있었는데 제 것만 빠져 있었습니다. 묻는 것은 같은 물음입니다(오늘 화면인가). */
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
   try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(eN1s){}
+  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}   /* 👁 판 X1004 — 위 둘 뒤에(그 둘이 세운 것을 접음) */
   /* 🧑 <b>상담 중인 그 분</b>의 이름을 이미 있는 칸에 넣는 일은 csFillNm
      <b>한 곳</b>이 합니다 (5번). 화면이 서는 길이 셋이라(돌려주는 것 ·
      아래 else if · 틀) 여기서 한 번만 걸어 두고 그 자가 기다립니다.
@@ -23522,7 +23526,7 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-17 16:34';
+var APP_BUILD='2026-12-18 01:56';
 var APP_BUILD_NOTE='☎️ <b>TA 스크립트 — 찾아줌 + 할인 8단계 · 이관/DB</b>(판 X1006 · 사장님 말씀 2026-12-17 「ta 스크립트 자료 하나로 — CRM 으로 해」) — TA 스크립트 대본 보기에 세 번째 단추. 📋 보장분석 신청 DB / 🔁 이관 고객을 골라 여덟 단계를 컴퓨터에서는 두 칸으로 한눈에, 인쇄는 큰 글씨로 두 벌. 앞 판 X1005(보험사 청구 회사별 준비 현황)도 들어 있습니다.';
 
 
@@ -34965,6 +34969,35 @@ function hmNw1BtnSync(){
   var b=document.getElementById('hmNw1Btn'); if(!b)return;
   var tab=(typeof currentTab==='function')?currentTab():'';
   b.style.display=(tab==='home')?'':'none';
+}
+/* 👁 <b>보기</b> 한 단추 — 판 X1004 · 사장님 말씀 (2026-12-17) 「메뉴가 오늘에서 너무 복잡해」 → 목각 오늘_메뉴정리.
+   새 오늘 화면(HOME_V2)에서는 띠의 🗜 짧게 · 🖼 오늘 뉴스 · 🧰 메뉴 전체 를 접고 「👁 보기」 하나만 세웁니다.
+   ★ <b>지우지 않습니다</b> — 🗜 · 🖼 는 보기 시트(HOME_V2.view) 안으로, 메뉴 전체는 아래 🧰 도구 탭과 같은 화면이라 그쪽으로 (6번).
+   ★ 🙈 이름 가리기는 <b>그대로 띠에</b> — 고객 앞에서 한 번에 눌러야 하는 단추 (판 X399).
+   ★ 예전 오늘 화면 · 다른 화면에서는 띠가 예전 그대로입니다. 「오늘 화면인가」 는 currentTab 한 곳에 묻습니다 (5번). */
+function hmViewOn(){
+  var tab=(typeof currentTab==='function')?currentTab():'';
+  var H=window.HOME_V2;
+  try{ return tab==='home'&&!!(H&&H.on&&H.on()&&H.view); }catch(e){ return false; }
+}
+function hmViewBtnHtml(){
+  return '<button type="button" class="tn-nm" id="hmViewBtn" onclick="HOME_V2.view()" title="이 폰에서 오늘 화면을 어떻게 볼지 — 짧게 · 글씨 크게 · 오늘 뉴스 · 예전 화면">👁 보기</button>';
+}
+function hmViewBtnSync(){
+  var on=hmViewOn(),b=document.getElementById('hmViewBtn'),bar=document.getElementById('tnFav'),L,i;
+  if(b)b.style.display=on?'':'none';
+  if(!bar)return;
+  /* ⚠ 화면을 옮길 때 띠는 <b>아직 홈일 때</b> 한 번 그려집니다(go → tnPaint) — 그때 접은 것을 다른 화면에서 <b>되살려야</b>
+     합니다. 안 되살리면 달력 · 고객 화면에서 「메뉴 전체」 가 사라졌습니다(재어 보고 고쳤습니다 · 6번). */
+  L=bar.querySelectorAll('.tn-more');
+  for(i=0;i<L.length;i++)L[i].style.display=on?'none':'';
+  if(!on){
+    try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(e1){}
+    try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(e2){}
+    return;
+  }
+  L=bar.querySelectorAll('#hmShortBtn,#hmNw1Btn');
+  for(i=0;i<L.length;i++)L[i].style.display='none';
 }
 function hmNmHidden(){ try{ return localStorage.getItem('apex_hm_hidenm')==='1'; }catch(e){ return false; } }
 function hmNmBtnHtml(){
@@ -96367,8 +96400,8 @@ try{osNoticeLoad();}catch(e){}
 <script src="fp-one.js?v=20261202b"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
-<script src="apex-insight-news.js?v=20261216x961"></script>
+<script src="apex-insight-news.js?v=20261218x1016"></script>
 <!-- 🧩 판 X961 — 이분께 맞는 설계 · 🏠 보험 배치도 (고객 창 → 빈 곳 → 맞는 상품 → 약관 근거 · 상담 전략 · 이렇게 물으면 · 지금 vs 추천). 보장은 풀리포트 frMaster 읽기만 -->
-<script src="apex-coverplan.js?v=20261216x961"></script>
+<script src="apex-coverplan.js?v=20261218x1016"></script>
 </body>
 </html>
