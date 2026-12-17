@@ -11374,7 +11374,7 @@ function ppLoose(lines){
     if(name.length<2||name.length>80)return;
     rows.push({raw:L.slice(0,90),name:name,v:last.v,usd:null,tbl:/\d\s*년\s*납|\d\s*세\s*만기|\d\s*년\s*\/\s*\d|종신/.test(L.slice(last.i))});});
   return rows;}
-function ppOpts(sel){   /* 판 X1013 — 이름만으로 범위가 안 보이는 칸(rng)은 고르는 칸에도 범위를 적는다: 「암주요치료비 · 급여 · 비급여 둘 다」 */
+function ppOpts(sel){   /* 판 X1014 — 이름만으로 범위가 안 보이는 칸(rng)은 고르는 칸에도 범위를 적는다: 「암주요치료비 · 급여 · 비급여 둘 다」 */
   return '<option value="">— 넣지 않음 —</option>'+STD.map(function(g){return '<optgroup label="'+esc(g.mid)+'">'+
     g.rows.map(function(r){return '<option value="'+r.k+'"'+(r.k===sel?' selected':'')+'>'+esc(SNAME[r.k])+(r.rng?' · '+r.rng:'')+' ('+UNIT_FULL[r.u]+')</option>';}).join('')+'</optgroup>';}).join('');}
 function ppPreview(){   /* 판 X904 — 월 보험료는 원으로 받고 되읽습니다(만원 칸이면 제안서대로 61200 을 치면 월 6억) */
