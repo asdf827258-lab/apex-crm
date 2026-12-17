@@ -704,21 +704,24 @@
       slots.map(function (s) { return '<button class="g" onclick="inwPicPick(\'' + s + '\')">📷 ' + N[s] + (have[s] ? ' 바꾸기' : ' 올리기') + '</button>'; }).join('') + '</div></div>';
   }
   function longName() { var d = new Date(); return (LONG.P && LONG.P._pol ? '오늘의한장_' : '고객소식_') + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
-  window.inwLongSave = function () {
-    if (!LONG.c) return;
-    if (typeof cnDownload === 'function') { cnDownload(LONG.c, longName()); return; }
-    var a = document.createElement('a'); a.href = LONG.url; a.download = longName() + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
-  };
-  window.inwLongShare = function () {
-    if (!LONG.c || !navigator.share) return;
-    LONG.c.toBlob(function (b) {
+  /* 그림 저장 · 카톡 보내기 — 한 장 · 🏠 보험 집 사진(판 X1010) 같이 쓰는 한 곳 */
+  function cvSave(c, nm) {
+    if (!c) return;
+    if (typeof cnDownload === 'function') { cnDownload(c, nm); return; }
+    var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = nm + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
+  }
+  function cvShare(c, nm, done) {
+    if (!c || !navigator.share) return;
+    c.toBlob(function (b) {
       try {
-        var f = new File([b], longName() + '.png', { type: 'image/png' });
-        if (navigator.canShare && !navigator.canShare({ files: [f] })) { window.inwLongSave(); return; }
-        navigator.share({ files: [f] })['catch'](function () {});
-      } catch (e) { window.inwLongSave(); }
+        var f = new File([b], nm + '.png', { type: 'image/png' });
+        if (navigator.canShare && !navigator.canShare({ files: [f] })) { cvSave(c, nm); if (done) done(); return; }
+        navigator.share({ files: [f] }).then(function () { if (done) done(); })['catch'](function () {});
+      } catch (e) { cvSave(c, nm); if (done) done(); }
     }, 'image/png');
-  };
+  }
+  window.inwLongSave = function () { cvSave(LONG.c, longName()); };
+  window.inwLongShare = function () { cvShare(LONG.c, longName()); };
   window.inwLongClose = function () { window.inwWhoClose(); var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
@@ -1013,6 +1016,7 @@
      ★ 같은 주제를 같은 분께 또 보내면 「한 번 더」 줄을 하나 더 쌓지 않고 날짜만 옮긴다. */
   var WHO = { q: '', busy: '', tries: 0, tm: 0 };
   var SENT_TAG = '📣 한 장';
+  var HOUSE_TAG = '🏠 보험 집';   /* 판 X1010 — 보험 집 사진 보낸 기록 꼬리 */
   function crmOk() { return typeof cmSave === 'function' && typeof cmOf === 'function' && typeof cmNextAll === 'function' && typeof cmNextPatch === 'function'; }
   function whoReady() { return crmOk() && typeof CM !== 'undefined' && !!CM.loaded && typeof OSC !== 'undefined' && !!OSC.loaded && !OSC.busy; }
   function whoMine() {
@@ -2353,7 +2357,7 @@
     }, function () { CG.busy = ''; });
   };
   /* 👤 고객 창 — 이분과 주고받은 한 장 · 4년 관리 · 다음 한 장 */
-  var CU_TAGS = [SENT_TAG, RE_TAG + ' — ', '📅 약속 — ', RS_TAG, '🎁 ', '☕ 안부', '🎂 ', '🎉 '];
+  var CU_TAGS = [SENT_TAG, RE_TAG + ' — ', '📅 약속 — ', RS_TAG, '🎁 ', '☕ 안부', '🎂 ', '🎉 ', HOUSE_TAG];   /* 🏠 판 X1010 */
   function cuRows(id) {
     var L = touchesOf(id), o = [], i, j, nt;
     for (i = 0; i < L.length && o.length < 8; i++) {
@@ -2427,6 +2431,14 @@
   }
   /* 점검용 */
   /* 🧩 판 X961 — 「이분께 맞는 설계 · 보험 배치도」(apex-coverplan.js)가 빌려 쓰는 부품 — 한 장 창 · 상품 목록 · 「최대 얼마」 는 여기 하나 (5번) */
-  window.INW_API = { prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
+  /* 🏠 판 X1010 — 보험 집 사진을 저장·보내면 그 고객 접촉 기록에 한 줄(하루 한 번 · 빈 방 수만 · 상품·금액 없음) */
+  function houseSent(id, n) {
+    var c = mineC(id); if (!c || !whoReady()) return;
+    var m = cmOf(id), T = (m.touch || []).slice(), td = kToday(), i;
+    for (i = 0; i < T.length; i++) if (T[i] && T[i].at === td && ('' + T[i].note).indexOf(HOUSE_TAG) === 0) return;
+    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' : '방이 다 채워짐')).slice(0, 140) });
+    cmSave(id, { touch: T }, function () { try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {} toastS('🏠 ' + whoNm(c) + '님 접촉 기록에 「보험 집 사진 보냄」 을 적었어요', 3500); }, function () {});
+  }
+  window.INW_API = { pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
   window._inw = { cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
