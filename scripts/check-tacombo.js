@@ -33,7 +33,9 @@ is(!/받으실 돈, 덜 내실 돈 두 가지/.test(html), '① ta-script.html �
 const X = { c: '홍길동', me: '김설계', src: 'GA통합센터에', when: '지난 10일', age: '50' };
 const ig = C.steps(Object.assign({ m: 'ig' }, X)), db = C.steps(Object.assign({ m: 'db' }, X));
 is(ig.length === 8 && db.length === 8, '② 이관 · DB 둘 다 여덟 단계다 (이관 ' + ig.length + ' · DB ' + db.length + ')');
-is(/담당이 바뀌어/.test(ig[0].say.join(' ')), '② 이관 1단계가 「담당이 바뀌어」 를 말한다');
+is(/이어서 맡게/.test(ig[0].say.concat(ig[0].then||[]).join(' ')), '② 이관 1단계가 「이어서 맡게 됐다」 를 말한다');
+is(/두 가지/.test(ig[0].then.join(' ')) && /두 가지/.test(db[0].then.join(' ')) && /뉴스 보셨습니까/.test(db[1].say[0]), '② 첫 10초 훅 — 1단계에 「두 가지」 · 2단계가 「뉴스 보셨습니까?」 쉬운 질문 (사장님 말씀 「처음에 몰입도가 낮아서 고객이 거절할거 같아」)');
+is(!/또 보험 바꾸라는 건가 싶으시잖아요|혹시 고객님도 그러셨습니까/.test(db.concat(ig).map(s => (s.say || []).join(' ')).join(' ')), '② 여는 말이 고객 입에 거절을 먼저 넣지 않는다(「바꾸라는 건가 싶으시죠?」 로 열지 않음)');
 is(/GA통합센터에/.test((db[0].then || []).join(' ')) && /지난 10일/.test((db[0].then || []).join(' ')), '② DB 1단계에 고른 DB 의 신청 경로 · 신청일이 들어간다');
 is(/홍길동/.test(ig[0].say[0]) && /김설계/.test(ig[0].say[0]), '② 고객명 · 내 이름이 대본에 들어간다');
 const ages = ['20', '30', '40', '50', '60', '70'];
