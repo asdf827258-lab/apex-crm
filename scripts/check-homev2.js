@@ -637,6 +637,29 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
   const jl = X.g.HOME_V2 && SRC.indexOf("'오늘 끊기기 쉬운 자리 ' + n + '곳'") > 0 && SRC.indexOf("S.push('직접 적어 둔 일정 ' + J.P.length + '개')") > 0 && SRC.indexOf("S.join(' · ')") > 0;   /* 판 X676 — 이어 붙이던 것을 S 한 줄로(같은 문구 · 같은 차례) */
   is(jl, '오늘 화면 자비스 한 줄 — 「오늘 끊기기 쉬운 자리 n곳 · 직접 적어 둔 일정 m개」(판 X730 · 이번 주 계획과 안 부딪치게)');
 
+  console.log('\n[X997] 📄 증권 전달 D+ — 계약일부터 며칠째 · 오늘 할 일이 저절로 (사장님 말씀 「D+ 할 일 자동부터 진행해」)');
+  /* 판 X997 — 단계 표(polSteps)는 apex-stage.js <b>한 곳</b>에만 둡니다. 여기는 진짜 표를 빌려 와 잽니다(5번).
+     D+30 · D+90 은 이미 계약 마디(MST_FIXED 1개월 첫 확인 · 3개월 빠져나가는 날)가 맡아 <b>또 세우지 않습니다</b>. */
+  {
+    const PS = STG_REAL.polStep, ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const w = n => { const r = PS(ago(n)); return r && r.dl + ':' + r.w + (r.late ? '!' : ''); };
+    is(typeof PS === 'function' && w(0) === 'D+0:약속' && w(2) === 'D+2:약속' && w(3) === 'D+3:전달' && w(7) === 'D+7:전달' && w(8) === 'D+8:넘김!' && w(40) === 'D+40:넘김!',
+      'APEX_STAGE.polStep — D+0~2 약속 · D+3~7 전달 · D+8 부터 넘김(빨강)');
+    is(PS('') === null && PS('엉터리') === null && PS(ago(-3)) === null,
+      '계약일이 없거나 · 못 읽거나 · 앞날이면 <b>모른다</b>(null) — D+0 으로 지어 적지 않는다 (1번)');
+    const row = X.g.AR.db.filter(r => r.id === 'd4')[0], keep = row.cAt;
+    X.g.APEX_STAGE.polStep = PS;
+    row.cAt = ago(10); X.g.HOME_V2.jv(); let tp = sh();
+    is(/<span class="jvw on late">D\+10<\/span> 홍판서님 계약완료<small>7일 넘김 — 오늘 전달 약속부터/.test(tp) && /hmRtPerson\('d4'\)">💬 카톡 보내기/.test(tp) && /hdbOpen\('d4','증권전달'\)">✓ 전달했어요/.test(tp) && /\.jvw\.late\{[^}]*color:#F04452/.test(SRC),
+      'D+10 — 「D+10」 빨간 꼬리 · 오늘 할 일 · 💬 카톡 + ✓ 전달했어요');
+    row.cAt = ago(1); X.g.HOME_V2.jv(); tp = sh();
+    is(/<span class="jvw on">D\+1<\/span> 홍판서님 계약완료<small>3일 안에 전달 약속/.test(tp) && /hmRtPerson\('d4'\)/.test(tp), 'D+1 — 「3일 안에 전달 약속」 · 카톡부터');
+    row.cAt = ago(5); X.g.HOME_V2.jv(); tp = sh();
+    is(/<span class="jvw on">D\+5<\/span> 홍판서님 계약완료<small>7일 안에 얼굴 보고 전달/.test(tp) && !/hmRtPerson\('d4'\)/.test(tp), 'D+5 — 「7일 안에 얼굴 보고 전달」(이때는 카톡 말고 전달하기)');
+    is(!/D\+30|D\+90/.test(STG_REAL.polSteps.map(x => x.t).join(' ')) && /1개월|빠져나가는 날/.test(IX), 'D+30 · D+90 은 계약 마디가 이미 맡는다 — 여기 또 세우지 않음 (5번)');
+    row.cAt = keep; delete X.g.APEX_STAGE.polStep; X.g.HOME_V2.jv(); t = sh();
+  }
+
   console.log('\n[31] ✅ 챙기는 중 — 갈래 · 완료 (판 X584 · 사장님 말씀 「30명 정리하는데 깔끔하게 · 완료 처리 · 매일 스케줄 관리」)');
   /* 판 X599 — 갈래 넷 중 둘(약속 확인 · 약속 지남)이 미션으로 갔습니다 */
   const pos = ['📄 증권 전달', '🙌 소개 요청', '직접 적어 둔 일정'].map(k => t.indexOf(k));
