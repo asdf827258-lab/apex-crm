@@ -584,6 +584,10 @@
       /* 이번 주 */
       '.hv2 .wkc{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px}',
       '.hv2 .wkd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}',
+      '.hv2 .wkt{display:flex;gap:6px;margin:0 0 10px}.hv2 .wkt button{flex:1;min-height:44px;border-radius:12px;background:#F2F4F7;font-size:15px;font-weight:800;color:var(--sub)}.hv2 .wkt button.on{background:var(--ink);color:#fff}',
+      '.hv2 .tl.nv .x{color:var(--ink)}.hv2 .tl .wkb{font-style:normal;font-size:15px}',
+      '.hv2 .wkm-d{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;font-size:15px;font-weight:800}.hv2 .wkm-d small{font-size:13px;color:var(--sub2);font-weight:700}',
+      '.hv2 .wka{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF4E5;font-size:15px;font-weight:700;color:var(--ink);line-height:1.4;min-height:44px}.hv2 .wka.on{background:#EAF6EE}.hv2 .wka.s{background:none;padding:4px 2px;min-height:0;font-size:13px;font-weight:600;color:var(--sub2)}',
       '.hv2 .wkd button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border-radius:12px;font-size:13px;color:var(--sub2);text-align:center}',
       '.hv2 .wkd button b{font-size:15px;color:var(--ink)}',
       '.hv2 .wkd button i{width:5px;height:5px;border-radius:50%;background:transparent}',
@@ -2887,7 +2891,8 @@
   }
   /* 이번 주 — 날을 누르면 그날 일정 · 오늘이면 동선 */
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  var WK_IT = null;   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
+  var WK_IT = null;
+  var WK_MON = false;   /* 📅 판 X1013 — 「12월」 단추(이 달 남은 날 한 줄씩) · 화면이 떠 있는 동안만 */   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
   /* 🗓 판 X720 — <b>이번 주 · 이번 달 연락 계획을 미리 깔아 둡니다</b> (사장님 말씀 2026-12-03 「이번주에서, 왜 자꾸 월간 스케줄
      주간스케줄 정리가 미리 안되어있냐고 / 미리 먼저 해주고, 앞에서 정리하면 새로운 스케줄을 매일 아침마다 정리하는 방식으로」).
      ★ 계획은 <b>달력과 같은 한 곳</b>(cal-plan.js CAL_PLAN.plan · 판 X645 — 단계 규칙대로 다음 연락 날 · 하루 n분 · 안 닿으면 다시).
@@ -2918,10 +2923,11 @@
     var day = function (k) { return (T(function () { return g.mcalDay(itP, k); }, []) || []).filter(function (z) { return z && z.k !== 'rt'; }); };
     var wk0 = ymd(mon), wk6 = ymd(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6)), td = ymd(d), ym = td.slice(0, 7);
     var PW = wkPlanN(itP, function (k) { return k >= td && k >= wk0 && k <= wk6; }), PM = wkPlanN(itP, function (k) { return k >= td && k.slice(0, 7) === ym; });
-    var h = '<div class="wkc" id="hv2Week">' +
-      (PM.n + PM.a ? '<div class="wkp">🗓 <b>연락 계획 미리 깔아 뒀어요</b> — 이번 주 ' + (PW.n + PW.a) + '분 · 이번 달 남은 ' + (PM.n + PM.a) + '분' +
-        '<span>☀️ 매일 아침 어제 연락 결과(단계 · 연락일)대로 다시 짜요 — 누를 것 없음</span></div>' : '') +
-      '<div class="wkd">', selKey = '';
+    var h = '<div class="wkc" id="hv2Week">' + wkTabs(WK_MON ? 'mon' : SEL == null ? 'td' : 'wk', +td.slice(5, 7)) +
+      (WK_MON ? '' : PM.n + PM.a ? '<div class="wkp">🗓 <b>연락 계획 미리 깔아 뒀어요</b> — 이번 주 ' + (PW.n + PW.a) + '분 · 이번 달 남은 ' + (PM.n + PM.a) + '분' +
+        '<span>☀️ 매일 아침 어제 연락 결과(단계 · 연락일)대로 다시 짜요 — 누를 것 없음</span></div>' : '');
+    if (WK_MON) return h + wkMonHtml(itP, td) + wkAlmNote() + wkFoot();
+    h += '<div class="wkd">'; var selKey = '';
     for (i = 0; i < 7; i++) {
       var dd = new Date(mon); dd.setDate(mon.getDate() + i);
       var k = ymd(dd), L = day(k), ap = L.some(function (z) { return z.k === 'appt'; });
@@ -2932,15 +2938,11 @@
     }
     h += '</div>';
     var SL0 = day(selKey), PL = selKey >= td ? SL0.filter(function (z) { return z.k === 'plan'; }) : [];
-    var SL = SL0.filter(function (z) { return z.k !== 'plan'; }), KO = { appt: '약속', next: '할 일', bd: '생일', touch: '연락', sig: '구실', madi: '마디' };
+    var SL = SL0.filter(function (z) { return z.k !== 'plan'; });
     /* 시안처럼 몇 줄만 — 약속이 먼저, 그 밖은 셋까지(나머지는 「외 N건」 · 달력 크게에서 다 봄) */
-    SL = SL.slice().sort(function (a, b) { return (a.k === 'appt' ? 0 : 1) - (b.k === 'appt' ? 0 : 1); });
-    var SHOW = 3;
-    h += SL.length ? SL.slice(0, SHOW).map(function (z) {
-      var s = String(z.s || ''), tm = (s.match(/^\d{1,2}:\d{2}/) || [''])[0];
-      var nm = z.t ? nameOf({ t: z.t }) + '님' : '';
-      return '<div class="tl"><span class="t">' + E(tm || KO[z.k] || '일정') + '</span><span class="x">' + E([nm, s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '')].filter(Boolean).join(' · ')) + '</span></div>';
-    }).join('') + (SL.length > SHOW ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">외 ' + (SL.length - SHOW) + '건 — 달력 크게에서</span></div>' : '')
+    SL = wkSort(SL);
+    var SHOW = 4;   /* 판 X1013 — 🟢 네이버 · ✏️ 내 일정이 같이 서서 셋 → 넷 */
+    h += SL.length ? SL.slice(0, SHOW).map(function (z) { return wkLine(z, selKey, td); }).join('') + (SL.length > SHOW ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">외 ' + (SL.length - SHOW) + '건 — 달력 크게에서</span></div>' : '')
       : (PL.length ? '' : '<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>');
     if (PL.length) {
       var p1 = PL.filter(function (z) { return !z.again; }).length, p2 = PL.length - p1;
@@ -2959,7 +2961,58 @@
         }).join('');
       }
     }
-    return h + '<div class="row2"><button type="button" class="btn g sm" onclick="HOME_V2.sched()">＋ 일정</button><button type="button" class="btn g sm" onclick="go(\'mycal\')">📅 달력 크게</button></div></div>';
+    return h + wkAlmNote() + wkFoot();
+  }
+  /* 📅 판 X1013 — 사장님 말씀 2026-12-17 「이번주 이건 월간 스케줄을 네이버캘린더에 모두 연동시켜서 각자 할일들을 알람을 미리 계속 띄어줘야만해」
+     ★ 새 달력 없음 — 「내 캘린더」 원본(mcalItems · naver-cal.js 가 🟢 네이버 줄을 이미 감싸 넣음) 그대로. 단추 셋(오늘 · 이번 주 · 그 달)은 보는 범위만 바꿈.
+     ★ 🔔 = 시각이 있고 아직 안 지난 일정 — 폰 알람이 서버에 담겼을 때만(almServerOn() === true) 달음. 모르면 안 달고, 꺼져 있으면 켜는 길을 한 줄로 (1번 · 6번).
+       30분 전 알람을 보내는 곳: 약속 = promise-rule · 🟢 네이버 = app/naver-rule.js(팀원은 제목에 이름이 든 줄만) */
+  var WK_KO = { appt: '약속', next: '할 일', bd: '생일', touch: '연락', sig: '구실', madi: '마디', nv: '네이버', my: '내 일정' };
+  var WK_ALM = { appt: 1, nv: 1 };   /* 서버가 30분 전에 울리는 종류(약속 · 네이버) — 나머지는 안 단다(울린다고 거짓말 안 함) */
+  function wkTabs(cur, mo) {
+    var b = function (k, t, go) { return '<button type="button" class="' + (cur === k ? 'on' : '') + '" onclick="' + go + '">' + t + '</button>'; };
+    return '<div class="wkt">' + b('td', '오늘', 'HOME_V2.wkGo(\'td\')') + b('wk', '이번 주', 'HOME_V2.wkGo(\'wk\')') + b('mon', mo + '월', 'HOME_V2.wkGo(\'mon\')') + '</div>';
+  }
+  function wkSort(L) {
+    var hm = function (z) { var m = String(z.s || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 9999; };
+    return L.slice().sort(function (a, b) { return ((a.k === 'appt' ? 0 : 1) - (b.k === 'appt' ? 0 : 1)) || (hm(a) - hm(b)); });
+  }
+  function wkBell(z, day, td) {
+    if (!WK_ALM[z.k] || T(function () { return g.almServerOn(); }, null) !== true) return '';
+    var m = String(z.s || '').match(/^(\d{1,2}):(\d{2})/); if (!m || day < td) return '';
+    if (day === td) { var nm0 = c6Min(c6Now()); if (nm0 != null && (+m[1]) * 60 + (+m[2]) <= nm0) return ''; }   /* 지금 시각 = 600클럽 시간표와 같은 자(c6Now · 한국 시각) */
+    return ' <i class="wkb" title="30분 전에 폰 알람">🔔</i>';
+  }
+  function wkLine(z, day, td) {
+    var s = String(z.s || ''), tm = (s.match(/^\d{1,2}:\d{2}/) || [''])[0];
+    var nm = z.k === 'nv' ? '🟢 ' + String(z.t || '') : z.k === 'my' ? String(z.t || '') : z.t ? nameOf({ t: z.t }) + '님' : '';
+    var rest = s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '').replace(/^네이버( · 종일)?$/, '');
+    return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '"><span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
+  }
+  /* 그 달 남은 날 — 날마다 한 줄 머리 + 일정 셋까지 · 여덟 날까지(나머지는 달력 크게) */
+  function wkMonHtml(it, td) {
+    var ym = td.slice(0, 7), W = '일월화수목금토', days = Object.keys(it || {}).filter(function (k) { return k >= td && k.slice(0, 7) === ym; }).sort(), h = '', shown = 0, more = 0;
+    days.forEach(function (k) {
+      var L = wkSort((T(function () { return g.mcalDay(it, k); }, []) || []).filter(function (z) { return z && z.k !== 'rt' && z.k !== 'plan'; }));
+      if (!L.length) return;
+      if (shown >= 8) { more++; return; }
+      shown++;
+      var d = new Date(k + 'T00:00:00');
+      h += '<div class="wkm-d">' + (+k.slice(5, 7)) + '/' + (+k.slice(8, 10)) + ' (' + W.charAt(d.getDay()) + ')' + (k === td ? ' · 오늘' : '') + '<small>' + L.length + '건</small></div>' +
+        L.slice(0, 3).map(function (z) { return wkLine(z, k, td); }).join('') + (L.length > 3 ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">외 ' + (L.length - 3) + '건</span></div>' : '');
+    });
+    if (!shown) return '<div class="tl" style="color:var(--sub2)">이 달 남은 날엔 적힌 일정이 없어요</div>';
+    return h + (more ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">일정 있는 날 ' + more + '일 더 — 달력 크게에서</span></div>' : '');
+  }
+  function wkAlmNote() {
+    var on = T(function () { return g.almServerOn(); }, null);
+    var nv = T(function () { return g.NAVER_CAL.status(); }, '') || '';
+    var a = on === false ? '<button type="button" class="wka" onclick="go(\'mycal\')">🔕 폰 알람이 꺼져 있어요 — 켜면 약속 · 네이버 일정 30분 전에 울려요 ›</button>' :
+      on === true ? '<div class="wka on">🔔 약속 · 🟢 네이버 일정은 30분 전 · 아침 8시에 폰으로 알려 드려요</div>' : '';
+    return a + (nv ? '<div class="wka s">' + E(nv) + '</div>' : '');
+  }
+  function wkFoot() {
+    return '<div class="row2"><button type="button" class="btn g sm" onclick="HOME_V2.sched()">＋ 일정</button><button type="button" class="btn g sm" onclick="go(\'mycal\')">📅 달력 크게</button></div></div>';
   }
   /* 영업 한 바퀴 — 배정 DB 단계별 몇 분(arStageN) · 오늘 볼 분이 있는 칸은 빨간 점 */
   /* 판 X950 — 만남·보장분석 = AP · 제안·청약 = PC(옛 「CS」 로 적힌 분 포함) · 관리·청구 = CS(계약완료 · 증권전달 · 소개완료) */
@@ -5196,7 +5249,8 @@
     ch: function (c) { CH = c; try { g.HM_TAMSG.setCh(c); } catch (e) {} paint(); },
     next: function (i) { var r = el('hv2Rail'); if (!r || !r.children.length) return; var n = r.children[(i + 1) % r.children.length]; r.scrollTo({ left: n.offsetLeft - r.offsetLeft, behavior: 'smooth' }); },
     dots: dots,
-    day: function (i) { SEL = i; paint(); },
+    day: function (i) { SEL = i; WK_MON = false; paint(); },
+    wkGo: function (m) { WK_MON = m === 'mon'; if (m === 'td') SEL = null; else if (m === 'wk' && SEL == null) SEL = (new Date().getDay() + 6) % 7; paint(); },
     night: function () { var h = T(function () { return g.hmNightHtml(); }, ''); sheet('<h1>🌙 오늘 돌아보기</h1><div class="sub">' + E(strip(T(function () { return g.hmNightSub(); }, ''))) + '</div><div style="margin-top:12px">' + (h || '<div class="say">아직 적을 것이 없어요</div>') + '</div>' +
       '<h2>✏️ 내일 다듬을 한 가지</h2><div class="sub">하나 고르면 내일 아침 자비스가 「어제 돌아보기」 에서 먼저 말해요</div><div id="hv2Tune">' + tuneRows(1) + '</div>'); },
     menu: function () { MOPEN = !MOPEN; paint(); },

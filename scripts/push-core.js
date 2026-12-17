@@ -491,6 +491,39 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
+/* ══ 🟢 <b>네이버 일정</b> 알람 (판 X1013 · 사장님 말씀 2026-12-17 「각자 할일들을 알람을 미리 계속 띄어줘야만해」) ══
+   네이버 줄이 적힌 칸(apex_naver_cal_v1)의 주인 <b>본인 폰에만</b> — 사장님은 사장님 네이버 전부, 팀원은 이름이 든 줄만
+   (팀원 몫은 naver-run.js 가 나눠 적음). 아침 8시 「오늘 네이버 일정」 + 시각 있는 일정 30분 전 ⏰.
+   ★ 무엇을 언제 보낼지는 app/naver-rule.js(NVR) 한 곳. 칸이 깨졌으면 그 사람은 건너뜀(bad · 1번).
+   ★ 부르는 곳은 netlify/functions/promise-cron.js(30분마다). */
+async function naverPush(h, opt) {
+  opt = opt || {};
+  let V = null;
+  try { V = require('../app/naver-rule.js'); } catch (e) { V = null; }
+  if (!V) return { ok: false, reason: 'naver-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const slot = (h === V.SLOT_H && min === 0) || !!opt.force;
+  const today = opt.today || V.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;
+  const q = await sb('apex_user_kv?k=eq.' + encodeURIComponent(V.KEY) + '&select=user_id,v&limit=2000');
+  if (!q.ok || !Array.isArray(q.json)) return { ok: false, reason: '네이버 칸을 못 읽었습니다 — ' + String(q.text || '').slice(0, 120) };
+  const out = new Map();
+  let bad = 0, slotN = 0, soonN = 0;
+  for (const r of q.json) {
+    const d = V.parse(r.v);
+    if (!d || !r.user_id) { bad++; continue; }
+    const L = [];
+    if (slot) { const m = V.slotPush(d.items, V.SLOT_H, today, d.src === 'team'); if (m) { slotN++; L.push(m); } }
+    const s = V.soonPush(d.items, today, nowMin); if (s) { soonN++; L.push(s); }
+    if (L.length) out.set(r.user_id, L);
+  }
+  if (opt.dry) return { ok: true, dry: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, out: out };
+  if (!out.size) return { ok: true, people: 0, sent: 0, kv: q.json.length, bad: bad, slot: slot };
+  const dl = await deliver(out);
+  if (!dl.ok) return dl;
+  return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
+}
+
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
    hours(새 칸)에 그 시각이 들어 있거나, 아직 준비 SQL 을 안 돌리셔서
    hours 가 비어 있으면 <b>옛 hour 한 칸</b>으로 고릅니다 — 칸이 생기기
@@ -692,7 +725,7 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, naverPush,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
   claudePush, claudeNote, claudeIsDesk
 };

@@ -81,6 +81,33 @@ async function markDone(owner, ids) {
   return n;
 }
 
+/* 👥 팀원 몫 (판 X1013 · 사장님 고름 2026-12-17 「제목에 이름 들면 그 팀원」) — 사장님 네이버 줄 가운데
+   팀원 이름이 든 줄만 <b>그 팀원 본인 칸</b>(apex_user_kv · 같은 이름 apex_naver_cal_v1 · src:'team')에 적습니다.
+   ★ 누가 누구 것인지는 app/naver-rule.js(NVR.split) 한 곳.
+   ★ 팀원이 따로 적어 둔 칸(src 가 team 이 아닌 것)은 안 덮습니다. 오늘 몫이 없어진 팀원은 빈 목록으로 비웁니다(지난 줄이 남지 않게).
+   ★ 못 하면 사장님 동기화는 그대로 — 까닭만 report.errs 에 (1번). */
+async function shareTeam(owner, items) {
+  let V = null; try { V = require('../app/naver-rule.js'); } catch (e) { V = null; }
+  if (!V) return { ok: false, reason: 'naver-rule.js 를 못 읽었어요' };
+  const [pp, kv] = await Promise.all([
+    sb('profiles?select=id,name,active&limit=2000'),
+    sb('apex_user_kv?k=eq.' + N.KV_ITEMS + '&select=user_id,v&limit=2000')
+  ]);
+  if (!pp.ok || !Array.isArray(pp.json) || !kv.ok || !Array.isArray(kv.json)) return { ok: false, reason: '팀 명단을 못 읽었어요' };
+  const S = V.split(items, pp.json, owner), had = {}, mineOwn = {};
+  kv.json.forEach(r => { if (!r || r.user_id === owner) return; const d = V.parse(r.v); if (d && d.src === 'team') had[r.user_id] = 1; else mineOwn[r.user_id] = 1; });
+  const at = new Date().toISOString();
+  let put = 0, cleared = 0, kept = 0;
+  const ids = Object.keys(S.mine).concat(Object.keys(had)).filter((x, i, a) => a.indexOf(x) === i);
+  for (const id of ids) {
+    if (mineOwn[id]) { kept++; continue; }
+    const L = S.mine[id] || [];
+    await kvPut(id, N.KV_ITEMS, { at: at, ok: true, src: 'team', items: L });
+    if (L.length) put++; else cleared++;
+  }
+  return { ok: true, members: put, cleared: cleared, kept: kept, dup: S.dup.length };
+}
+
 /* mode: 'full'(30분 판) · 'todo'(할 일 앱 저장 직후 — 받기 없이 할 일만) */
 async function runSync(mode, started, fetchFn) {
   const c = cfg(), bad = notReady(c);
@@ -123,6 +150,7 @@ async function runSync(mode, started, fetchFn) {
     out.report.doneBackN = doneBack;
     await kvPut(owner, N.KV_STATE, out.state);
     if (mode !== 'todo') await kvPut(owner, N.KV_ITEMS, { at: new Date().toISOString(), ok: true, items: out.items, report: out.report });
+    if (mode !== 'todo') { try { out.report.team = await shareTeam(owner, out.items); } catch (e) { out.report.errs.push('팀원 몫을 못 적었어요'); } }
     return Object.assign({ ok: true, mode: mode, todos: todos == null ? '못 읽음' : todos.length, ms: Date.now() - started }, out.report);
   } catch (e) {
     const msg = String((e && e.message) || e).slice(0, 160);
@@ -132,4 +160,4 @@ async function runSync(mode, started, fetchFn) {
   }
 }
 
-module.exports = { runSync, cfg, notReady, todosOf, markDone, TODO_KEY };
+module.exports = { runSync, cfg, notReady, todosOf, markDone, shareTeam, TODO_KEY };
