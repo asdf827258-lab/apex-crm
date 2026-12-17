@@ -181,8 +181,9 @@ is(/try\{ if\(window\.HOME_V2&&HOME_V2\.paint\)HOME_V2\.paint\(\); \}catch/.test
   && (ixc.match(/HOME_V2\.paint\(/g) || []).length === 2,
   'hmPaint · hmShortApply 두 곳 · 둘 다 try 안 (데이터가 늦게 와도 · 짧게 눌러도 새 화면이 따라옴)');
 is((ixc.match(/HOME_V2\.chip\(/g) || []).length === 1 && /try\{ v2=\(window\.HOME_V2&&HOME_V2\.chip\)\?HOME_V2\.chip\(\):''; \}catch/.test(ixc), '인사 줄 단추 한 곳 · try 안');
-is((ixc.match(/HOME_V2/g) || []).length <= 15 && (ixc.match(/HOME_V2\.prefPut\(/g) || []).length === 1 && /cmLSSet\('apex_cli_real_'\+cmWho\(\),o\);\n  try\{ if\(window\.HOME_V2&&typeof HOME_V2\.prefPut==='function'\)HOME_V2\.prefPut\('real',o\); \}catch\(e\)\{\}/.test(IX.split('\r\n').join('\n').replace(/\n  \/\*[^\n]*\*\//g, '')),
-  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) + 짧게 보기 한 곳(hmShortApply · 판 X597) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
+is((ixc.match(/HOME_V2/g) || []).length <= 17 &&   /* 판 X1003 — +2 = 👁 보기 단추 두 자리(hmViewOn · hmViewBtnHtml) */
+  /function hmViewOn\(\)\{[\s\S]*?var H=window\.HOME_V2;/.test(IX) && /onclick="HOME_V2\.view\(\)"/.test(IX) && (ixc.match(/HOME_V2\.prefPut\(/g) || []).length === 1 && /cmLSSet\('apex_cli_real_'\+cmWho\(\),o\);\n  try\{ if\(window\.HOME_V2&&typeof HOME_V2\.prefPut==='function'\)HOME_V2\.prefPut\('real',o\); \}catch\(e\)\{\}/.test(IX.split('\r\n').join('\n').replace(/\n  \/\*[^\n]*\*\//g, '')),
+  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) + 짧게 보기 한 곳(hmShortApply · 판 X597) + 👁 보기 두 곳(판 X1003) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
 
 console.log('\n[4] 칸 차례 = 시안 rHome');
 const H = (sc.match(/function html\(\) \{[\s\S]*?\n  \}/) || [''])[0];
@@ -270,7 +271,8 @@ B = box({ apex_home_v2: '1' }, '', {});
 B.g.HOME_V2.apply(dyn(B));
 h = B.els.hv2.innerHTML;
 is(h.indexOf('class="steps5"') < 0 && h.indexOf('>기록<') < 0, '판 X819 — 다섯 걸음(연락 · 만남 · 정리 · 관리 · 알리기) 칸은 걷음 — 📊 영업활동 · 600클럽과 겹침');
-is(/class="dock"/.test(h) && /HOME_V2\.dock\('prod'\)/.test(h) && /HOME_V2\.dock\('talk'\)/.test(h) && /HOME_V2\.dock\('study'\)/.test(h), '아래 떠 있는 세 칸 — 상품전략 · 화법 · 공부 (누르면 그 갈래 판)');
+/* ✂ 판 X1003 — 떠 있는 세 칸은 거뒀습니다(아래 🧰 도구 · 🌱 배움 탭과 같은 곳 · 목각 오늘_메뉴정리 ②). 판(시트)은 그대로 HOME_V2.dock 으로 열립니다 */
+is(!/class="dock"/.test(h) && typeof B.g.HOME_V2.dock === 'function', '판 X1003 — 떠 있는 세 칸(상품전략 · 화법 · 공부)은 오늘에 안 섬 · 그 갈래 판(HOME_V2.dock)은 그대로');
 B.g.HOME_V2.dock('talk');
 let sh = (B.els.hv2Sheet || {}).innerHTML || '';
 is(/재무설계 실전화법서/.test(sh) && /미끼상품&amp;접촉전략|미끼상품&접촉전략/.test(sh) && /거절 근육 훈련/.test(sh) && sh.indexOf('보험 마스터') < 0, '💬 화법 판 — 재무설계 실전화법서 · 미끼상품&접촉전략 · 거절 근육 훈련 (사장님 말씀)');
@@ -384,7 +386,7 @@ console.log('\n[13] 시안과 나란히 보고 고친 것 (판 X511)');
   B = box({ apex_home_v2: '1' }, '', {});
   B.g.HOME_V2.apply(dyn(B));
   h = B.els.hv2.innerHTML;
-  is(!/시험\)|시안 9차 디자인|class="src"/.test(h) && /class="dock"/.test(h), '맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인」 설명 줄이 없다(시안에 없음) · 아래 세 칸은 그대로');
+  is(!/시험\)|시안 9차 디자인|class="src"/.test(h) && !/class="dock"/.test(h), '맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인」 설명 줄이 없다(시안에 없음) · 떠 있는 세 칸도 없다(판 X1003)');
   B = box({ apex_home_v2: '1' }, '', { rows: many.slice(0, 3) });
   B.g.HOME_V2.apply(dyn(B));
   is(((B.els.hv2.innerHTML.match(/id="hv2Dots">([\s\S]*?)<\/div>/) || ['', ''])[1].match(/<i /g) || []).length === 3, '카드가 여덟 장 아래면 점도 그 수만큼');
@@ -872,24 +874,30 @@ console.log('\n[22] 🧰 오늘 카드 「이분께 맞는 도구」 (판 X532 �
   const c0 = card(0), c1 = card(1), c2 = card(2), c3 = card(3);
   /* 🙋 판 X709 — 「이분께 맞는 도구」 는 지웠습니다(사장님 말씀 2026-12-03 「이분께 맞는 도구는 지우고, 고객에게 뭐가 필요할까요??
      해서 TA- AP- PC -CS- 항상 나누어서」). 네 칸이 늘 서고, 이분 단계 칸이 먼저 켜집니다. */
-  is(!/🧰 이분께 맞는 도구/.test(h) && /class="qtools qneed" id="hv2Need0" data-key="touch:c1:"><div class="lb">🙋 고객에게 뭐가 필요할까요\?<\/div>/.test(c0),
-    '고객 카드 — 「🧰 이분께 맞는 도구」 대신 「🙋 고객에게 뭐가 필요할까요?」');
-  is(['TA', 'AP', 'PC', 'CS'].every(k => new RegExp("HOME_V2\\.need\\(0,'" + k + "'\\)\"><b>" + k + '</b>').test(c0)) && /class="on" onclick="HOME_V2\.need\(0,'AP'\)"/.test(c0) && /AP — 약속을 지키고 다음 자리를 잡는다/.test(c0),
-    '네 칸 TA · AP · PC · CS 늘 섬 · 그분 배정 줄 단계(AP) 칸이 켜짐 · 칸 목표 한 줄(APEX_STAGE.aimText)');
-  is((c0.match(/<button type="button" onclick="go\('/g) || []).length === 3 && /go\('finance'\)/.test(c0) && !/go\('fp_deck'\)/.test(c0) && /needAll\('AP'\)">📋 AP 메뉴 4개 · ✏️ 내 맞게 고치기/.test(c0),
-    '그 칸 메뉴 앞 셋만 바로(열 수 없는 상담 덱은 빠짐) · 나머지는 「모두 · 내 맞게 고치기」');
-  is(/class="on" onclick="HOME_V2\.need\(1,'AP'\)"/.test(c1) && /class="on" onclick="HOME_V2\.need\(2,'TA'\)"/.test(c2), '배정 DB 카드는 그 줄 단계 · 단계를 모르면 TA 칸부터');
+  /* ✂ 판 X1003 — 네 칸을 늘 세우던 것을 <b>이분 단계 한 줄</b>로(목각 오늘_메뉴정리 ③ · 한 화면에 단계 글자 줄이 셋이었음).
+     지키는 것은 그대로 — 이분 단계 메뉴가 저절로 서고 · 다른 단계는 한 번 더 눌러 그 카드 안에서만 바뀌고 · 메뉴 배치는 한 자리. */
+  is(!/🧰 이분께 맞는 도구/.test(h) && /class="qtools qneed" id="hv2Need0" data-key="touch:c1:"><div class="lb nst">🤝 <b>AP<\/b>/.test(c0) && !/class="nchip"/.test(h),
+    '고객 카드 — 「🧰 이분께 맞는 도구」 대신 이분 단계 한 줄(판 X1003 · 네 칸 줄은 안 섬)');
+  is(/<b>AP<\/b> 만남·보장분석 — 이분께 지금 쓸 것/.test(c0) && /class="naim">약속을 지키고 다음 자리를 잡는다/.test(c0) && /HOME_V2\.needPick\(0\)">다른 단계 도구 ›/.test(c0) && !/↩ 이분 단계/.test(c0),
+    '그분 배정 줄 단계(AP)가 저절로 · 칸 목표 한 줄(APEX_STAGE.aimText) · 「다른 단계 도구 ›」');
+  is((c0.match(/<button type="button" onclick="go\('/g) || []).length === 3 && /go\('finance'\)/.test(c0) && !/go\('fp_deck'\)/.test(c0) && /needAll\('AP'\)">📋 메뉴 4개 · ✏️ 고치기/.test(c0),
+    '그 칸 메뉴 앞 셋만 바로(열 수 없는 상담 덱은 빠짐) · 나머지는 「메뉴 n개 · 고치기」');
+  is(/nst">🤝 <b>AP<\/b>/.test(c1) && /nst">☎️ <b>TA<\/b>/.test(c2), '배정 DB 카드는 그 줄 단계 · 단계를 모르면 TA 칸부터');
   is(!/qneed/.test(c3), '내 일정 카드엔 안 섬');
-  X.els.hv2Need0 = { getAttribute: () => 'touch:c1:', innerHTML: '' }; X.g.HOME_V2.need(0, 'PC');
-  is(/class="on" onclick="HOME_V2\.need\(0,'PC'\)"/.test(X.els.hv2Need0.innerHTML) && /go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML), '칸을 누르면 그 카드 안만 그 단계 메뉴로(저장 없음) — PC(청약) = 청약 칸 메뉴');
+  X.els.hv2Need0 = { getAttribute: () => 'touch:c1:', innerHTML: '' };
+  X.g.HOME_V2.needPick(0); const np = (X.els.hv2Sheet || {}).innerHTML || '';
+  is(['TA', 'AP', 'PC', 'CS'].every(k => np.indexOf("HOME_V2.close();HOME_V2.need(0,'" + k + "')") >= 0) && /AP · 만남·보장분석 \(이분 단계\)/.test(np),
+    '「다른 단계 도구 ›」 시트 — 네 단계가 다 있고(길은 그대로) · 이분 단계 표시');
+  X.g.HOME_V2.need(0, 'PC');
+  is(/nst">✍️ <b>PC<\/b>/.test(X.els.hv2Need0.innerHTML) && /go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML) && /HOME_V2\.need\(0,'AP'\)">↩ 이분 단계\(AP\)/.test(X.els.hv2Need0.innerHTML), '고르면 그 카드 안만 그 단계 메뉴로(저장 없음) — PC(청약) = 청약 칸 메뉴 · ↩ 이분 단계로 돌아오는 길');
   X.g.HOME_V2.need(0, 'CS');   /* 판 X858 — CS 는 단계 값 「CS」(옛 청약) 가 아니라 계약 뒤 칸 · 글도 그 칸 것 */
-  is(/class="on" onclick="HOME_V2\.need\(0,'CS'\)"/.test(X.els.hv2Need0.innerHTML) && /go\('bojang'\)/.test(X.els.hv2Need0.innerHTML) && !/go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML) && /CS — 증권을 직접 전할 자리를 잡는다/.test(X.els.hv2Need0.innerHTML),
+  is(/nst">🎁 <b>CS<\/b>/.test(X.els.hv2Need0.innerHTML) && /go\('bojang'\)/.test(X.els.hv2Need0.innerHTML) && !/go\('med_disclosure'\)/.test(X.els.hv2Need0.innerHTML) && /class="naim">증권을 직접 전할 자리를 잡는다/.test(X.els.hv2Need0.innerHTML),
     'CS(고객관리) 칸 = 계약 뒤 칸 메뉴 · 그 칸 목표 — 옛 뜻(청약) 표를 안 읽음 (판 X858)');
   X.g.HOME_V2.needAll('AP'); const ns = X.els.hv2Sheet.innerHTML;
   is((ns.match(/class="li" onclick="HOME_V2\.close\(\);go\('/g) || []).length === 4 && /HOME_V2\.needEdit\(2\)">✏️ AP 칸 메뉴 내 맞게 고치기/.test(ns), '모두 보기 — 그 칸 메뉴 전부 · 「내 맞게 고치기」 는 도구 화면 그 칸(✏️ 판 X641 배치 그대로)');
   X.g.TOOLS_GUIDE = { path: () => [{ i: 7, b: { st: ['AP'] } }], items: () => [{ id: 'bojang', icon: '🔍', title: '보장분석' }] };
   X.g.HOME_V2.paint(); const h9 = X.els.hv2.innerHTML; const c9 = h9.slice(h9.indexOf('data-i="0"'), h9.indexOf('data-i="1"'));
-  is(/go\('bojang'\)/.test(c9) && !/go\('finance'\)/.test(c9) && /AP 메뉴 1개/.test(c9), '도구 화면 배치(TOOLS_GUIDE.items)가 있으면 그것을 그대로 — 「내가 맞게 분류」 는 한 자리');
+  is(/go\('bojang'\)/.test(c9) && !/go\('finance'\)/.test(c9) && /needAll\('AP'\)">📋 메뉴 1개/.test(c9), '도구 화면 배치(TOOLS_GUIDE.items)가 있으면 그것을 그대로 — 「내가 맞게 분류」 는 한 자리');
   delete X.g.TOOLS_GUIDE;
   is(!/qtools/.test(c3), '내 일정 카드엔 안 섬');
   const ts = sc.slice(sc.indexOf('  function toolsOf('), sc.indexOf('  function askHtml('));
@@ -1281,7 +1289,7 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
     && 왼.indexOf('layCol(LY.L') > 0 && 왼.indexOf('LY.R') < 0
     && 차례(오른, ['layCol(LY.R', 'eveHtml'])   /* 판 X825 — 칸은 오늘 꾸미기(LAY_DEF 기본 = 왼 mis · 오른 mon jv insc week route) · 판 X819 steps · road · menu 는 숨긴 칸 */
     && /var LAY_DEF = \{ L: \['mis'\], R: \['mon', 'jv', 'insc', 'week', 'route'\]/.test(SRC)
-    && /'<\/div><\/div>' \+\n\s*dockHtml\(\) \+ jvbHtml\(\);$/.test(RET),
+    && /'<\/div><\/div>' \+\n\s*jvbHtml\(\);/.test(RET) && RET.indexOf('dockHtml()') < 0,   /* 판 X1003 — 떠 있는 바 거둠 */
     'PC 두 줄(판 X592) — 인사까지 위 한 줄 · 왼쪽 = 🎯 미션 카드 · 오른쪽 = 목표 · 다섯 걸음 · 챙기는 중(옮길 수 있음) → 🧭 상품전략 ~ ☰ 다른 메뉴');
   is(/@media\(min-width:1101px\)\{\.hv2\{max-width:1180px\}\.hv2 \.hv2-g\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(SRC), '1101px 이상에서만 두 줄 · 그 밑은 예전처럼 한 줄(560px)');
 }
