@@ -252,7 +252,12 @@ B.g.HOME_V2.apply(dyn(B));
 let h = B.els.hv2.innerHTML;
 is(/홍판서님, 오늘 <b>2분<\/b> 남았어요/.test(h), '인사 — 남은 분 수(hmLeft)');
 is(/42 \/ 150만 · <em>이대로면 18만 모자라요<\/em>/.test(h), '목표 — 실적 42 · 목표 150 · 예상 90만원 → 18만 모자라요 (만원 단위)');
-is(/🙋 이분 상황 · 도와드릴 것/.test(h) && /실손보험 점검/.test(h) && /📜 TA 스크립트 바로/.test(h) && /약속 잡음/.test(h), '첫 전화(미접촉) 카드 — 상황 · 도와드릴 것 · TA 스크립트 바로 · 통화 결과 넷');
+{ /* 판 X1012 — 카드엔 「🙋 … 도와드릴 것 ›」 한 줄(qhelp) · 누르면 한 판(helpSheet)에 예전 상자 글 그대로 · 📜 TA 스크립트 바로 는 도구 줄 맨 앞 */
+  const hk = (h.match(/HOME_V2\.help\('([^']+)'\)/) || [])[1] || '';
+  if (hk) B.g.HOME_V2.help(hk); const hs = (B.els.hv2Sheet || {}).innerHTML || '';
+  is(/class="qhelp"[^>]*>🙋 [\s\S]{0,200}?<span>도와드릴 것 ›<\/span>/.test(h) && /🙋 이분 상황 · 도와드릴 것/.test(hs) && /실손보험 점검/.test(hs) && /📜 TA 스크립트 바로/.test(hs) &&
+     /class="tpre" onclick="HOME_V2\.ta\([^)]*\)"><i>📜<\/i><span>TA 스크립트 바로<\/span>/.test(h) && /약속 잡음/.test(h),
+    '첫 전화(미접촉) 카드 — 상황은 한 줄(누르면 도와드릴 것 한 판) · TA 스크립트 바로(도구 줄 맨 앞) · 통화 결과 넷 (판 X1012)'); }
 is(/💬 안부 카톡/.test(h) && /고객님, 안녕하세요 \(m1·kakao\)/.test(h) && /복사하고 보냈어요/.test(h), '연락할 분 카드 — TA 카톡 글(HM_TAMSG.text) · 복사하고 보냈어요');
 { /* 판 X1007 — 카드에선 「🧭 권할 것 ›」 칩 하나 · 상품전략(걱정 → 그 상황 / 모르면 1위)은 누르면 뜨는 한 판에 */
   const ks = (h.match(/HOME_V2\.recPick\('([^']+)'\)/g) || []).map(x => x.replace(/^HOME_V2\.recPick\('|'\)$/g, ''));
@@ -614,8 +619,8 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
   is(said.some(x => x[0] === 'local' && x[1] === 'd2' && /"stage":"계약완료"/.test(x[2]) && /"contract":250000/.test(x[2])) && said.some(x => x[0] === 'row') && X.g.CUS.db.stage === '계약완료' && said.some(x => x[0] === 'cus'),
     '그 뒤 손에 든 줄(hdbLocal) · 다시 읽기(hmPexRow) · 열린 고객 화면(CUS.db · cusV2Paint)까지');
   const SC = SRC.slice(SRC.indexOf('  function cardHtml('), SRC.indexOf('  var ROAD_KEY'));
-  is(/x\.k === 'db' && \/\^\(AP\|PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) && x\.id \? '<div class="qamt">' \+ amtChip\(x\.id\)/.test(SC) && /\/\^\(PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) && x\.id\) h \+= '<button type="button" class="btn ok" onclick="HOME_V2\.won/.test(SC),
-    '오늘 카드 — 만남 · 제안 · 청약 분은 이름 밑 제 줄 금액 칸(없으면 「💰 목표 계약금액 ?」 · 판 X591) · 청약 분(PC · 옛 뜻 CS · 판 X858)은 「✓ 계약됐어요」');
+  is(/x\.k === 'db' && \/\^\(AP\|PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) && x\.id \? '<div class="qamt' \+ \(\/\^\(PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) \? ' two' : ''\) \+ '">' \+ amtChip\(x\.id\) \+ \(\/\^\(PC\|CS\)\$\/\.test\(String\(x\.tk \|\| ''\)\) \? '<button type="button" class="btn ok" onclick="HOME_V2\.won/.test(SC),
+    '오늘 카드 — 만남 · 제안 · 청약 분은 이름 밑 제 줄 금액 칸(없으면 「💰 목표 계약금액 ?」 · 판 X591) · 청약 분(PC · 옛 뜻 CS · 판 X858)은 「✓ 계약됐어요」 — 판 X1012 부터 금액 옆 한 줄');
   X.g.HOME_V2.goal(); t = sh();
   is(/💰 목표 계약금액 안 적힌 1분 — 홍갑돌님부터 적기/.test(t) && /HOME_V2\.amt\('d3'\)/.test(t), '목표 시트 — 「목표 계약금액 안 적힌 n분 — 누구부터」(내 것 · 만남 · 제안 · 청약 중)');
 
@@ -1144,7 +1149,7 @@ console.log('\n[29] 🧭 카드 맨 아래 「권할 것」 (판 X568 · 3차 �
   X.g.HOME_V2.recPick('touch:c1:'); const rp = (X.els.hv2Sheet || {}).innerHTML || '';
   is(/class="rc" onclick="HOME_V2\.recPick\('touch:c1:'\)">🧭 권할 것 ›</.test(card(0)) && !/이분 자세히<\/button>/.test(card(0)) && /HOME_V2\.rec\('touch:c1:'\)">.*이분께 권할 것/.test(rp),
     '고객 카드 맨 아래 칩 = 「🧭 권할 것 ›」 — 누르면 한 판에 상품전략기 · 이분께 권할 것(HOME_V2.rec) (판 X1007)');
-  is(/class="rc" onclick="HOME_V2\.crm\('d9','db:d9:TA'\)">이분 자세히</.test(card(1)), '배정 DB 카드 「이분 자세히」 는 이름과 같은 길(HOME_V2.crm → 그분 고객 창 · 판 X762) — 예전 그분 카드(hmOpen) 아님');
+  is(/class="rc dt" aria-label="이분 자세히" onclick="HOME_V2\.crm\('d9','db:d9:TA'\)">이분 자세히</.test(card(1)), '배정 DB 카드 「이분 자세히」 는 이름과 같은 길(HOME_V2.crm → 그분 고객 창 · 판 X762) — 예전 그분 카드(hmOpen) 아님');
   is(/<span class="nm" role="button" onclick="HOME_V2\.crm\('','touch:c1:'\)">홍길동님<\/span>/.test(card(0)), '이름을 누르면 HOME_V2.crm — 배정 DB 분은 그분 CRM 고치기 창 · 고객 365일 분은 예전처럼 그분 카드(판 X592)');
   X.g.setTimeout = fn => fn();
   X.g.HOME_V2.rec('touch:c1:');
@@ -2032,6 +2037,27 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
   h = A.els.hv2.innerHTML;
   is((h.match(/고객 정보 정리 안 됨/g) || []).length <= 1, '⚠ 고객 정보 정리는 한 곳(자비스)만 — 600클럽 줄 · 단계 칩 · 말풍선에 또 안 적음');
   is((h.match(/\d+ \/ 30P/g) || []).length <= 1 && !/class="mis-bar"/.test(h), '600클럽 오늘 점수는 한 곳 — 미션 머리 · 막대에 또 안 적음');
+}
+
+/* ── [X1012] 🗜 「지금 이분」 카드 마저 줄이기 (사장님 「다음 파트는 뭐 진행해?」 → 「오늘 카드 마저 줄이기」 → 목각 docs/mokgak/오늘_카드줄이기.html 「응」 2026-12-17)
+   빼는 단추는 없다 — 자리만 옮긴다. 키(px)는 check-phonefit 처럼 브라우저로 재야 해서 여기선 「무엇이 어디 섰나」 만 본다 */
+console.log('\n[X1012] 🗜 「지금 이분」 카드 마저 줄이기 — 빼는 단추 없이 한 줄로');
+{
+  const B = box({ apex_home_v2: '1' }, '', { goal: true });
+  B.g.HOME_V2.apply(dyn(B)); const h = B.els.hv2.innerHTML;
+  const cards = h.split('<div class="qc" data-i="').slice(1);
+  const call = cards.find(c => /class="qres"/.test(c)) || '', msg = cards.find(c => /class="qmsg one/.test(c)) || '';
+  is(cards.length > 0 && cards.every(c => (c.match(/class="qbtns/g) || []).length === 1 && !/class="qchips"/.test(c) && /HOME_V2\.next\(/.test(c) && /오늘은 뒤로/.test(c) && /권할 것/.test(c)),
+    '아래 두 줄(🧭 권할 것 · 이분 자세히 / 다음 · 오늘은 뒤로) → 한 줄(qbtns 하나 · qchips 없음) — 네 단추 다 그대로');
+  is(!!call && /class="qhelp"/.test(call) && !/class="qmsg help"/.test(call) && !/class="qta"/.test(call) && (call.match(/TA 스크립트 바로/g) || []).length === 1,
+    '첫 통화 카드 — 🙋 상황 상자는 한 줄(누르면 한 판) · 📜 TA 스크립트 바로 는 도구 줄 한 곳(두 번 안 섬)');
+  is(!!msg && /<i class="le"[^>]*>💬<\/i>/.test(msg) && /class="ed" onclick="HOME_V2\.msgEd\(/.test(msg) && /<div class="lb">/.test(msg),
+    '💬 멘트는 한 줄 미리보기 — 갈래 그림(le) · ✏️ 고치기(다음부터 이 문구로 · 판 X825) 그대로 · 펴면 갈래 이름(lb)까지');
+  const nd = (msg.match(/<div class="tc">[\s\S]*?<\/div>/) || [''])[0];
+  is(/class="tmore"/.test(nd) && /needAll\(/.test(nd), '도구는 한 줄 알약(tc) — 맨 끝 「📋 메뉴 N개 ›」 · 「다른 단계 ›」 도 그 줄 안');
+  const c0 = SRC.indexOf('/* 🗜 판 X1012'), css = SRC.slice(c0, SRC.indexOf('\n    ].join', c0) > 0 ? SRC.indexOf('\n    ].join', c0) : c0 + 8000);
+  is(/\.qneed \.tc\{display:flex;[^}]*overflow-x:auto/.test(css) && /\.qneed \.tc button\{[^}]*min-height:44px/.test(css) && /\.qres button\{[^}]*min-height:52px/.test(css),
+    '알약 · 통화 결과 단추는 누르는 자리 44px 아래로 안 내림(check-tap44 와 같은 뜻)');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 오늘 화면은 옛 홈을 안 깨고 시안 차례로 섭니다');
