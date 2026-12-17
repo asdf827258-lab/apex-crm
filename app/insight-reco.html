@@ -869,7 +869,7 @@ const DECK_URL = '상담자료/가족설계_상담자료.html?from=reco';
 const deckNo = i => RAIL.slice(0, i + 1).filter(r => r.t).length;
 const railLab = i => { const r = RAIL[i]; return r ? (r.t ? deckNo(i) + ' ' : '') + r.nm : ''; };
 const deckOpen = () => $('famDeck').style.display === 'block';
-/* 판 X993 — 앱(index.html) 안에서 열리면 앱이 이 틀 위에 띄워 둔 것들이 있다 — 폰에서 「← 앞 장 · 다음 장」 을 통째로 덮었다
+/* 판 X1000 — 앱(index.html) 안에서 열리면 앱이 이 틀 위에 띄워 둔 것들이 있다 — 폰에서 「← 앞 장 · 다음 장」 을 통째로 덮었다
    (2026-12-17 설계사 동선 시험). 걸개는 여기 한 곳 (8번): 넓은 띠는 아래를, 동그란 단추는 오른쪽을 비킨다 */
 const RL_HOST = { bottom: ['.fin-float', '#tabBar'], side: ['#osVaFab', '#osGuideFab'] };
 function railSafe() {

@@ -123,6 +123,15 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 .apfr,.aprib{z-index:-1}
 /* 표지는 사진이 장 전체를 덮으므로 리본을 <b>위로</b> 올립니다 */
 .cover-sheet .apfr,.cover-sheet .aprib{z-index:3}
+/* 🖨 집 프린터는 종이 가장자리 3~4mm 를 못 찍습니다 — 귀퉁이 리본이 0mm 에서 시작하면
+     <b>끝이 잘려 나옵니다</b>(판 X992 · 사장님 「테두리에 짤리는 부분들이 많아서」).
+     종이에서만 리본을 4mm 안으로 들입니다. 글은 틀(7mm) 안이라 원래 안전합니다. */
+@media print{
+  .aprib.ap-tl{top:4mm;left:4mm}
+  .aprib.ap-tr{top:4mm;right:4mm}
+  .aprib.ap-bl{bottom:4mm;left:4mm}
+  .aprib.ap-br{bottom:4mm;right:4mm}
+}
 
 /* ══ 속지·안내장 <b>글씨 사다리</b> — 한 곳에서만 정합니다 (판 X361) ══
    사장님 말씀 2026-11-06 「글씨를 키우고」.
@@ -188,6 +197,8 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
      견본에서 비어 보이는 자리는 <b>그 고객의 종이에서 채워집니다.</b>
      여기를 글씨로 메우면 계약이 둘만 돼도 장이 넘칩니다. */
 #s16{--ss-h2:37px;--ss-h3:25px;--ss-lead:23.5px;--ss-lab:22.5px;--ss-body:22px;--ss-sm:18.5px}
+/* 가족간병(판 X992)은 간병인 장보다 줄이 둘 많아 한 단계 작게 — 청구 안내(s3)와 같은 사다리 */
+#s20{--ss-h2:36px;--ss-h3:24px;--ss-lead:22px;--ss-lab:21.5px;--ss-body:20.5px;--ss-sm:17.5px}
 #s3{--ss-h2:36px;--ss-h3:24px;--ss-lead:22px;--ss-lab:21.5px;--ss-body:20.5px;--ss-sm:17.5px}
 #s13{--ss-h2:36px;--ss-h3:23px;--ss-lead:21px;--ss-lab:20.5px;--ss-body:19.5px;--ss-sm:17px}
 #s4{--ss-h2:35px;--ss-h3:22.5px;--ss-lead:20.5px;--ss-lab:20px;--ss-body:19px;--ss-sm:16.5px}
@@ -232,9 +243,10 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 /* 📑 표지 차례 — 가운데가 비어 있던 자리입니다 (판 X369).
    <b>켜져 있는 장에서 제목을 그대로 읽어</b> 세웁니다. 손으로 적으면 장을
    끄고 켤 때마다 거짓말이 됩니다 (5번 · 1번). */
-.cv-toc{margin-top:7px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px}
+/* 차례가 14장이 되며(판 X992 · 가족간병) 한 줄 늘어 표지 바닥 여유가 40px 로 줄었습니다 — 위아래 틈을 3px 씩 덜어 45px 눈금을 지킵니다 */
+.cv-toc{margin-top:4px;border-top:1px solid rgba(255,255,255,.18);padding-top:4px}
 .cv-toc .h{font-size:var(--ss-sm,11px);font-weight:800;letter-spacing:.14em;color:var(--gold-l)}
-.cv-toc .ls{display:grid;grid-template-columns:1fr 1fr;gap:1px 20px;margin-top:7px;max-width:158mm}
+.cv-toc .ls{display:grid;grid-template-columns:1fr 1fr;gap:1px 20px;margin-top:4px;max-width:158mm}
 .cv-toc .ls div{display:flex;gap:7px;align-items:baseline;font-size:var(--ss-sm,12.5px);
   color:rgba(255,255,255,.88);line-height:1.38}
 .cv-toc .ls i{font-style:normal;font-size:var(--ss-sm,11px);font-weight:800;color:var(--gold);
@@ -382,14 +394,15 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
    ★ 두 칸으로 나누면 글이 좁아져 <b>석 줄씩</b> 접히고, 칸마다 줄 수가 달라
      밑이 들쑥날쑥 빕니다. 한 줄로 펴면 거의 <b>한 줄에 끝나고</b> 왼쪽 이름이
      세로로 가지런히 섭니다 — 어른들이 <b>제 경우를 눈으로 찾는</b> 장입니다 (1번). */
-#s12 .jgtip,#s16 .jgtip,#s19 .jgtip{grid-template-columns:1fr;gap:0;margin-top:7px}
-#s12 .jgtip-r,#s16 .jgtip-r,#s19 .jgtip-r{padding:3px 0 3px 18px}
+#s12 .jgtip,#s16 .jgtip,#s19 .jgtip,#s20 .jgtip{grid-template-columns:1fr;gap:0;margin-top:7px}
+#s12 .jgtip-r,#s16 .jgtip-r,#s19 .jgtip-r,#s20 .jgtip-r{padding:3px 0 3px 18px}
 #s12 .jgtip-r .lb{width:7.2em;letter-spacing:-.045em}
 /* 이름표 너비는 그 장에서 <b>가장 긴 이름</b>에 맞춥니다 — 넓게 두면 글이
    좁아지고, 좁게 두면 이름이 접힙니다 (판 X621) */
 #s16 .jgtip-r .lb{width:5.2em}
 #s19 .jgtip-r .lb{width:5.2em}
-#s16 .jgtip-r p,#s19 .jgtip-r p{word-break:keep-all}
+#s20 .jgtip-r .lb{width:5.2em}
+#s16 .jgtip-r p,#s19 .jgtip-r p,#s20 .jgtip-r p{word-break:keep-all}
 /* 가족 칸은 <b>○ 만 하시면 되는 칸</b>이 둘 — 머리글을 두 줄로 씁니다 */
 .famtbl .hd .two{font-weight:700;opacity:.85;display:block;font-size:.84em;letter-spacing:-.03em}
 /* ★ 낱말이 <b>가운데서 잘리지</b> 않게 — 「수술명 · 수/술한 날짜」 처럼 접히면
@@ -524,6 +537,9 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 .lt-list .h{font-size:var(--ss-lab,12px);font-weight:800;color:var(--gold-d);letter-spacing:-.02em}
 .lt-list ol{margin-top:8px;padding-left:16px}
 .lt-list li{font-size:var(--ss-body,12.5px);color:var(--g800);line-height:1.5;margin-bottom:1px}
+/* ✍ 추신은 손글씨 꼴 — 사장님 「글씨 말투가 사람이 쓴 편지처럼」(판 X994) */
+/* 글꼴이 안 오면 본문 꼴로 — 손글씨 대신 cursive 를 받으면 키가 커져 장이 넘칩니다 */
+.lt-contact .v.lt-ps{font-family:'Nanum Pen Script','Pretendard Variable',Pretendard,sans-serif;font-size:1.75em;line-height:1;font-weight:400;letter-spacing:.01em;white-space:nowrap}
 .lt-sign{margin-top:11px;padding-top:11px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:flex-end}
 .lt-sign .d{font-size:var(--ss-sm,12px);color:var(--g600)}
 .lt-sign .s{text-align:right;font-size:var(--ss-sm,12px);color:var(--g600);line-height:1.7}
@@ -723,26 +739,26 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
   body{background:#fff}
   .panel,.stage-hd{display:none!important}
   .app{display:block}
-  .stage{padding:0;overflow:visible}
-  /* 뒤가 아니라 앞에서 끊는다 — 뒤에서 끊으면 마지막에 빈 쪽이 딸려 나온다 */
-  .sheet{box-shadow:none;margin:0;width:auto;min-height:0;padding:0;
-         page-break-before:always;break-before:page;page-break-after:auto;break-after:auto}
+  /* ★ !important — 종이 폭(794px)이 아래 「@media (max-width:1200px){.stage{padding:20px 10px 60px}}」 에도
+     걸려 위 20px 이 첫 장을 밀어 꼬리가 둘째 쪽으로 넘어가고, 아래 60px 이 빈 쪽 하나를 더 만들었습니다 (판 X992). */
+  .stage{padding:0!important;overflow:visible}
+  /* 🖨 <b>종이 = 화면</b> (판 X992 · 사장님 말씀 2026-12-17 「증권전달 인쇄 잘되었으면」)
+     ★★ 여태는 쪽 여백 10mm 를 두고 장의 안쪽 여백을 <b>0</b> 으로 지웠습니다. 그런데 테두리 틀
+       (.apfr)은 장 가장자리에서 <b>7mm 안쪽</b>에 그려지므로, 글이 틀 <b>밖까지</b> 나가고
+       틀의 오른쪽 선이 <b>글자 위를 가로질렀습니다</b>(16쪽 전부). 장이 짧으면 틀이 쪽 중간에서
+       끊겼고, 첫 장 「담당 설계사」 는 폭이 좁아져 「설계 / 사」 로 쪼개졌습니다.
+     ★ 장은 화면에서 이미 <b>A4 한 장(210×297mm · 1123px)</b> 으로 짜여 있고 16장 모두 딱 맞습니다.
+       그래서 쪽 여백을 0 으로 두고 장을 <b>화면 그대로</b>(같은 폭 · 같은 안쪽 여백) 한 쪽에 놓습니다.
+       틀은 종이 가장자리에서 7mm, 글은 17mm 안쪽에 섭니다 — 가정용 프린터가 못 찍는 가장자리(4~5mm)
+       밖입니다. 옛 「277mm 상자에 맞추던」 덧대기(표지 · 붙이는 한 장)는 이제 필요 없어 걷었습니다.
+     뒤가 아니라 앞에서 끊는다 — 뒤에서 끊으면 마지막에 빈 쪽이 딸려 나온다 */
+  @page{size:A4;margin:0}
+  .sheet{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;
+         page-break-before:always;break-before:page;page-break-after:auto;break-after:auto;
+         page-break-inside:avoid;break-inside:avoid}
   .sheet.firstsheet{page-break-before:avoid;break-before:avoid}
   .cover-sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  /* ⚠ 인쇄 쪽 상자는 297mm 에서 위아래 여백을 뺀 만큼입니다. 14mm 씩이면
-     269mm(1017px) 인데, 장은 화면에서 1123px 로 짜여 있어 <b>106px 이 모자랍니다</b>.
-     A+ 테마를 입히며 그 모자람이 드러나 표지와 붙이는 한 장이 두 쪽으로 쪼개졌습니다.
-     여백을 10mm 로 줄여 상자를 277mm(1047px)로 넓힙니다 — 틀이 7mm 안쪽에 있어
-     종이 가장자리에서 17mm 라, A+ 자료와 같은 꼴입니다 (판 X377 · 4-1번). */
-  @page{size:A4;margin:10mm}
-  .cover-sheet .cv-in{padding:10mm 6mm}
-  /* 🧲 붙이는 한 장 — 화면에서는 A4(1123px) 에 맞춰 두었지만, 인쇄는 위아래
-     14mm 여백을 뺀 <b>269mm</b> 안에 들어가야 합니다. 그 차이 때문에 법정
-     꼬리글이 <b>다음 쪽으로 혼자 넘어가</b> 15쪽이 되었습니다 (판 X376).
-     ⚠ 눈으로는 못 봅니다 — 진짜 PDF 로 뽑아 쪽을 세어야 보입니다 (4-1번). */
-  #s18 .mgin{padding:8mm 11mm 6mm}
-  #s18 .apfr{inset:4mm}
 }
 .stage-hd{max-width:210mm;margin:0 auto 14px;font-size:12px;color:var(--g600);display:flex;justify-content:space-between;align-items:center}
 .stage-hd b{color:var(--g800)}
@@ -1191,6 +1207,19 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 }
 @media (max-width:1200px){ #view-print .panel{height:auto} }
 @media (max-width:760px){ .topnav{padding:0 10px} .topnav .brand{margin-right:8px} .topnav .hint{display:none} }
+/* 📱 <b>폰에서 위 띠 글자가 한 글자씩 세로로 쪼개졌습니다</b> (판 X992 · 사장님 말씀 2026-12-17 「테두리에 짤리는 부분들이 많아서」) —
+   단추가 줄어들어 「전략 매뉴얼」 이 「전/략/매/…」 로 섰습니다. 글은 한 줄로 두고 띠를 <b>옆으로 밀어</b> 봅니다. */
+@media screen and (max-width:760px){
+  .topnav{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav button,.topnav .brand{flex:0 0 auto;white-space:nowrap}
+  .topnav button{padding:0 11px}
+}
+/* 📱 <b>폰에서 A4 장이 화면보다 넓어 오른쪽이 테두리째 잘렸습니다</b> (판 X992) — 장은 794px(210mm),
+   폰은 390px 안팎입니다. 장을 <b>통째로 줄여</b>(zoom) 폭에 맞춥니다 — 글이 다시 흐르지 않으니 A4 의 짜임새가
+   그대로이고, 줄인 값은 sheetFit() <b>한 곳</b>이 잽니다 (5번). ⚠ 화면에서만 — 종이는 언제나 A4 그대로입니다. */
+@media screen{ #view-print .sheet{zoom:var(--sheet-fit,1)} }
+@media print{ #view-print .sheet{zoom:1!important} }
 
 
 /* ── 계약 종류 배지 · 추가 정보 줄 ── */
@@ -1360,16 +1389,18 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 .tellist h4{font-size:var(--ss-lab,11px);font-weight:800;color:var(--navy2);letter-spacing:.04em;
   border-bottom:none;margin:0 0 4px}
 .tellist h4:nth-of-type(2){margin-top:9px}
-.tellist .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+/* ★ auto — 그냥 1fr 은 「글 최소 폭」 밑으로 안 줄어 세 칸이 739px 로 벌어져 테두리(673px 안쪽) 밖으로
+   번호 여섯이 나갔습니다 (판 X992 · check-pdelprint [1]). 칸 사이도 14 → 8px 로 좁힙니다 */
+.tellist .grid3{display:grid;grid-template-columns:repeat(3,auto);gap:0 8px}
 /* A+ 자료의 표처럼 — <b>한 줄 걸러 파스텔</b>이라 눈이 줄을 안 놓칩니다 (판 X377) */
-.tellist .it{display:flex;align-items:baseline;gap:6px;padding:1px 7px;border-bottom:1px solid var(--line2);
+.tellist .it{display:flex;align-items:baseline;gap:3px;padding:1px 3px;border-bottom:1px solid var(--line2);
   font-size:var(--ss-body,11px);line-height:1.35;border-radius:4px}
 .tellist .grid3 .it:nth-child(2n){background:var(--ap-r1)}
 .tellist h4{background:var(--gold-l);border-radius:999px;padding:4px 14px;text-align:center}
 .tellist .it:last-child{border-bottom:none}
 .tellist .grid3 .it:nth-last-child(-n+1){border-bottom:none}
-.tellist .it .n{flex:1;color:var(--g800);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tellist .it .t{font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.tellist .it .n{flex:1;color:var(--g800);font-weight:600;letter-spacing:-.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tellist .it .t{font-weight:800;color:var(--ink);letter-spacing:-.04em;white-space:nowrap}
 .tellist .it.on{background:var(--cream)}
 .tellist .it.on .n,.tellist .it.on .t{color:var(--navy2)}
 
@@ -1470,7 +1501,7 @@ body{letter-spacing:-.02em}
 .iv-role{font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--g700)}
 .iv-sig{margin-top:9px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
 .iv-sig b{font-family:'Nanum Pen Script',cursive;font-size:62px;font-weight:400;letter-spacing:.01em;
-  color:var(--navy2);line-height:1;border-bottom:2.5px solid var(--navy2);padding:0 10px 2px}
+  color:var(--navy2);line-height:1;border-bottom:2.5px solid var(--navy2);padding:0 10px 2px;word-break:keep-all}
 .iv-sig span{font-size:21px;font-weight:700;color:var(--g700);letter-spacing:-.04em}
 .iv-q{font-size:30px;font-weight:900;letter-spacing:-.055em;line-height:1.3;margin-top:16px;color:var(--ink)}
 .iv-q em{font-style:normal;color:var(--navy)}
@@ -2906,7 +2937,7 @@ body{letter-spacing:-.02em}
         <div class="who" id="v_cvwho">홍길동 고객님의</div>
         <h1>보험증권<br><em>보관 안내서</em></h1>
         <div class="cv-rule"></div>
-        <div class="lead">계약과, 아프실 때 하실 일이 이 한 권에 들어 있습니다.<br>어디에 두셨는지만 기억해 주세요.</div>
+        <div class="lead">계약과, 아프실 때 하실 일을 이 한 권에 담았어요.<br>어디에 두셨는지만 기억해 주세요.</div>
         <div class="cv-toc">
           <div class="h" id="v_cvtoch">이 안에 들어 있는 것</div>
           <div class="ls" id="v_cvtoc"></div>
@@ -2934,9 +2965,9 @@ body{letter-spacing:-.02em}
       <div class="lt-body">
         <div class="to" id="v_ltto">홍길동 고객님께</div>
         <p id="v_ltopen"></p>
-        <p>증권을 다 읽으실 필요는 없습니다. 제가 따로 만든 <strong>보관 안내서</strong>에
+        <p>증권은 다 안 읽으셔도 돼요. <strong>보관 안내서</strong>에
           <strong>가입하신 계약</strong>, <strong>아프실 때 하실 일</strong>, <strong>챙기실 서류</strong>를
-          쉬운 말로 적어 두었습니다.</p>
+          쉬운 말로 적어 두었거든요.</p>
 
         <div class="lt-list">
           <div class="h">받으시면 이 세 가지만 확인해 주세요</div>
@@ -2947,7 +2978,7 @@ body{letter-spacing:-.02em}
           </ol>
         </div>
 
-        <p>다른 데가 있으면 <strong>바로 알려 주세요.</strong> 지금 고쳐 두는 것이 나중에 가장 중요합니다.</p>
+        <p>다른 데가 있으면 <strong>바로 알려 주세요.</strong> 지금 고쳐 두면 나중에 편해요.</p>
         <p id="v_ltclose"></p>
       </div>
 
@@ -2959,7 +2990,7 @@ body{letter-spacing:-.02em}
       <div class="lt-contact">
         <div><div class="k">전화</div><div class="v" id="v_ltphone">010-0000-0000</div></div>
         <div><div class="k">카카오톡</div><div class="v" id="v_ltkakao">-</div></div>
-        <div><div class="k">언제든</div><div class="v">병원 다녀오시면 연락 주세요</div></div>
+        <div><div class="k">언제든</div><div class="v lt-ps">작은 일이라도 먼저 전화 주세요</div></div>
       </div>
 
       <div class="sh-foot" id="v_foot5" style="margin-top:10px"></div>
@@ -2998,9 +3029,9 @@ body{letter-spacing:-.02em}
 
     <div class="promise">
       <div class="h">관리 약속</div>
-      <div class="pr"><div class="n">01</div><div class="t"><b>석 달에 한 번, 제가 먼저 연락드립니다</b><p>병원 다녀오신 일과 못 받으신 보험금이 없는지 여쭙습니다.</p></div></div>
-      <div class="pr"><div class="n">02</div><div class="t"><b>병원 이야기는 언제든 먼저 받겠습니다</b><p>애매할 때 물어보시라고 있는 사람입니다. 사진 한 장이면 됩니다.</p></div></div>
-      <div class="pr"><div class="n">03</div><div class="t"><b>안 바꿔도 될 땐 그렇게 말씀드립니다</b><p>점검과 권유는 다릅니다. 그 선을 지키겠습니다.</p></div></div>
+      <div class="pr"><div class="n">01</div><div class="t"><b>석 달에 한 번, 제가 먼저 연락드립니다</b><p>병원 다녀오신 일은 없는지, 못 받으신 보험금은 없는지 여쭐게요.</p></div></div>
+      <div class="pr"><div class="n">02</div><div class="t"><b>병원 이야기는 언제든 먼저 받겠습니다</b><p>애매할 때 물어보시라고 제가 있는 거예요. 사진 한 장이면 돼요.</p></div></div>
+      <div class="pr"><div class="n">03</div><div class="t"><b>안 바꿔도 될 땐 그렇게 말씀드립니다</b><p>점검과 권유는 다릅니다. 그 선은 꼭 지키겠습니다.</p></div></div>
     </div>
 
     <div class="memo">
@@ -3026,7 +3057,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">📝</i> 오늘 함께 본 것</div><h2>오늘 이것까지 확인해 드렸습니다</h2></div>
     </div>
-    <p class="sh-lead">증권을 건네 드리는 것으로 끝내지 않았습니다. <b>오늘 이 자리에서 함께 본 것</b>을 적어 둡니다 — 나중에 「그때 뭘 봤더라」 하실 때 펴 보시면 됩니다.</p>
+    <p class="sh-lead">증권만 건네 드리고 끝내고 싶지 않았어요. <b>오늘 이 자리에서 함께 본 것</b>을 적어 둡니다 — 나중에 「그때 뭘 봤더라?」 싶으실 때 펴 보시면 됩니다.</p>
 
     <div id="v_oklist"></div>
 
@@ -3047,12 +3078,12 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">📋</i> 가입하신 계약</div><h2>가입하신 계약, 한 장으로</h2></div>
     </div>
-    <p class="sh-lead">증권을 다 읽지 않으셔도 됩니다. 이 표만 보시면 됩니다. 자세한 조건은 증권과 약관이 기준입니다.</p>
+    <p class="sh-lead">두꺼운 증권, 다 읽으시기 힘드시지요? <b>이 표만 보셔도 충분해요.</b> 자세한 조건은 증권과 약관이 기준입니다.</p>
 
     <div id="v_contracts"></div>
     <div class="callout">
       <b>보험료가 빠져나가는 날에 통장 잔액을 맞춰 주세요.</b> 두 번 이상 밀리면 <b>보장이 멈출 수 있습니다</b> —
-      어려운 말로 「실효」라고 합니다. 통장·주소·전화번호가 바뀌면 바로 알려 주세요. 제가 처리해 드립니다.
+      어려운 말로 「실효」라고 합니다. 통장·주소·전화번호가 바뀌면 바로 알려 주세요. 제가 처리해 드릴게요.
     </div>
     <div class="sh-foot" id="v_foot1"></div>
   </div>
@@ -3067,29 +3098,29 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">🩺</i> 아프실 때</div><h2>아프실 때, 이렇게만 하세요</h2></div>
     </div>
-    <p class="sh-lead">서류부터 찾지 마세요. <b>하실 일은 이 세 가지가 전부</b>입니다.</p>
+    <p class="sh-lead">고객님, 아프실 땐 서류부터 찾지 마세요. <b>이 세 가지면 충분해요.</b></p>
 
     <div class="steps3">
-      <div class="st"><div class="n">1</div><div class="h">전화 한 통</div><div class="p">병원에 다녀오셨으면 <b>먼저 저에게 전화</b>. 무엇을 챙기실지 알려 드립니다.</div></div>
-      <div class="st"><div class="n">2</div><div class="h">서류는 병원에서</div><div class="p">끝나는 날 <b>원무과에서 한 번에</b>. 원무과는 <b>서류를 떼어 주는 창구</b>입니다.</div></div>
-      <div class="st"><div class="n">3</div><div class="h">사진으로 보내기</div><div class="p"><b>사진 찍어 카카오톡으로</b>. 빠진 것을 보고 접수까지 해 드립니다.</div></div>
+      <div class="st"><div class="n">1</div><div class="h">전화 한 통</div><div class="p">병원에 다녀오시면 <b>먼저 저에게 전화</b> 주세요. 챙기실 것을 알려 드릴게요.</div></div>
+      <div class="st"><div class="n">2</div><div class="h">서류는 병원에서</div><div class="p">끝나는 날 <b>원무과에서 한 번에</b> 떼세요. <b>서류 떼어 주는 창구</b>예요.</div></div>
+      <div class="st"><div class="n">3</div><div class="h">사진으로 보내기</div><div class="p"><b>사진 찍어 카톡으로</b> 보내 주세요. 접수까지 제가 해 드릴게요.</div></div>
     </div>
 
     <div class="subhead">보내시는 길은 세 가지 <span class="mini">— 위 ③번을 하시는 방법입니다</span></div>
     <div class="ways">
       <div class="way best"><div class="n"><i class="tf">📷</i></div><b>저에게 사진 한 장</b>
-        <p>가장 빠릅니다. 나오는지 보고 접수까지 해 드립니다.</p></div>
+        <p>제일 빨라요. 나오는지 보고 접수까지 해 드릴게요.</p></div>
       <div class="way"><div class="n"><i class="tf">📱</i></div><b>보험사 앱</b>
-        <p>금액이 작으면 사진만 올리고 끝나기도 합니다.</p></div>
+        <p>금액이 작으면 사진만 올리고 끝나기도 해요.</p></div>
       <div class="way"><div class="n"><i class="tf">☎️</i></div><b>고객센터 전화</b>
-        <p>맨 뒷장에 번호가 있습니다. 보내실 곳을 알려 줍니다.</p></div>
+        <p>맨 뒷장에 번호가 있어요. 보내실 곳을 알려 줄 거예요.</p></div>
     </div>
 
 
     <div class="saybox">
       <div class="lb">이것만 기억해 주세요</div>
       <p>“<b>병원 다녀왔습니다.</b>” 한마디면 됩니다.</p>
-      <div class="sub">그다음은 제가 합니다 — 서류를 알아보고, 접수하고, 어떻게 되는지 알려 드립니다.
+      <div class="sub">그다음은 제가 할게요 — 서류를 알아보고, 접수하고, 어떻게 되는지 알려 드릴게요.
         <b>하실 일은 알려 주시는 것과 사진 보내 주시는 것, 둘뿐입니다.</b><br>★ <b>입원하시게 되면 다음 장을 꼭 먼저 보세요</b> — 간병인은 부르시기 전에요.</div>
     </div>
     <div class="sh-foot" id="v_foot2"></div>
@@ -3115,7 +3146,7 @@ body{letter-spacing:-.02em}
     <div class="saybox">
       <div class="lb">입원이 정해지면 이 한마디만</div>
       <p>“<b>입원하게 됐습니다.</b>”</p>
-      <div class="sub">그다음은 제가 합니다.</div>
+      <div class="sub">그다음은 제가 챙길게요.</div>
     </div>
 
     <div class="nowstop">
@@ -3130,13 +3161,13 @@ body{letter-spacing:-.02em}
     <div class="subhead">이럴 때 전화 주세요 <span class="mini">— 넷 다 「미리」입니다</span></div>
     <div class="jgtip">
       <div class="jgtip-r"><div class="lb">입원 전</div>
-        <p>날짜가 정해진 <b>그날</b> 주세요.</p></div>
+        <p>날짜가 정해지면 <b>그날</b> 전화 주세요.</p></div>
       <div class="jgtip-r"><div class="lb">알아보기</div>
-        <p><b>부르시기 전에</b> 한 번만 물어봐 주세요.</p></div>
+        <p><b>부르시기 전에</b> 저한테 한 번만 물어봐 주세요.</p></div>
       <div class="jgtip-r"><div class="lb">가족 간병</div>
-        <p>가족이 보기로 하셨어도 <b>미리</b> 주세요.</p></div>
+        <p>가족이 보기로 하셨어도 <b>미리</b> 알려 주세요.</p></div>
       <div class="jgtip-r"><div class="lb">요양병원</div>
-        <p><b>따로 보는 계약</b>이 많습니다. 옮기시기 전에요.</p></div>
+        <p><b>따로 보는 계약</b>이 많아요. 옮기시기 전에 꼭요.</p></div>
     </div>
 
     <div class="callout">
@@ -3168,7 +3199,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">👨‍👩‍👧</i> 소중한 가족</div><h2>이제 가족을 한 번 보시죠</h2></div>
     </div>
-    <p class="sh-lead">고객님 보험은 오늘 정리됐습니다. <b>남은 분들이 계십니다.</b></p>
+    <p class="sh-lead">고객님 보험은 오늘 잘 정리됐어요. <b>그런데 댁에 챙길 분들이 더 계시지요?</b></p>
 
     <div class="subhead">가족을 적어 주세요 <span class="mini">— 아시는 만큼만, 빈 칸은 두셔도 됩니다</span></div>
     <div class="famtbl">
@@ -3190,11 +3221,63 @@ body{letter-spacing:-.02em}
 
     <div class="callout">
       <b>하실 일은 둘뿐입니다</b> — 위 칸에 적어 주시는 것, 그리고 “<b>누가 언제 어디가 아팠다</b>” 한마디.
-      나머지는 제가 알아보고 말씀드립니다. <b>점검과 권유는 다릅니다</b> — 그 선을 지키겠습니다.
+      나머지는 제가 알아보고 말씀드릴게요. <b>점검과 권유는 다릅니다</b> — 그 선은 꼭 지키겠습니다.
     </div>
     <div class="warnstrip"><b>가족 간병이 되는지는 그 계약의 담보에 따라 다릅니다</b> — 제가 확인해 말씀드리겠습니다.
       나오는지와 금액은 <b>약관과 보험회사의 심사 결과</b>에 따릅니다.</div>
     <div class="sh-foot" id="v_foot19"></div>
+  </div>
+  <!-- S20 가족이 간병하실 때 (판 X992)
+       사장님 말씀 2026-12-17 「증권전달 인쇄 잘되었으면 하고, 가족간병 안내도 넣어줘」
+       ★ s16(간병인) · s19(가족 점검) 이 「가족 간병」 을 한 줄씩만 말했습니다. 그 한 줄을 <b>한 장으로</b> 폅니다.
+       ⚠ <b>숫자를 적지 않습니다</b> — 하루 얼마 · 며칠 · 몇 살 · 어떤 자격이 있어야 하는지는 <b>계약마다</b> 다르고
+         약관에 있습니다. 외운 값을 종이에 적으면 고객이 그것을 사실로 믿습니다 (1번).
+       ⚠ 상품 이름 · 보험료 · 다른 회사 비교를 적지 않습니다 — 적으면 <b>광고물</b>이 되어 심의를 받아야 합니다 (s19 와 같은 선).
+       ⚠ 주민등록번호를 받지 않습니다 — 이름과 관계만 적으시게 합니다 (3번). -->
+  <div class="sheet" data-kind="ins" id="s20">
+    <div class="jg-hero" data-ph="s20">
+      <div class="jg-hero-fam"><svg class="jgfam" viewBox="0 0 92 54" width="86" height="50" aria-hidden="true" focusable="false"><path class="r" d="M6 30 L46 7 L86 30"/><circle class="p" cx="30" cy="33" r="4.6"/><path class="p" d="M22.6 50 v-6.2 a7.4 7.4 0 0 1 14.8 0 V50"/><circle class="p" cx="62" cy="33" r="4.6"/><path class="p" d="M54.6 50 v-6.2 a7.4 7.4 0 0 1 14.8 0 V50"/><circle class="p" cx="46" cy="39.5" r="3.4"/><path class="p" d="M40.8 50 v-4.2 a5.2 5.2 0 0 1 10.4 0 V50"/></svg></div>
+      <div class="jg-hero-scrim"></div>
+      <div class="sh-top">
+      <div class="l"><div class="mk">A</div><div class="nm">APEX 사업단</div></div>
+      <div class="r"></div>
+    </div>
+      <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">🤝</i> 가족 간병</div><h2>가족이 간병하실 때, 이렇게 하세요</h2></div>
+    </div>
+    <div class="saybox">
+      <div class="lb">간병하실 분이 정해지면 이 한마디만</div>
+      <p>“<b>가족이 간병하기로 했습니다.</b>”</p>
+      <div class="sub">그 계약이 되는지부터 제가 먼저 볼게요.</div>
+    </div>
+
+    <div class="nowstop">
+      <div class="ic"><i class="tf">⚠️</i></div>
+      <div>
+        <b>가족 간병이 되는지는 계약마다 다릅니다</b>
+        <p><b>가족이 보시면 안 되는 계약</b>도, <b>미리 등재해야</b> 하는 계약도 있습니다.
+           <b>요양병원 · 집</b>에서의 간병은 따로 보는 계약이 많습니다.</p>
+      </div>
+    </div>
+
+    <div class="subhead">순서는 넷입니다 <span class="mini">— 위에서 아래로 · 제가 같이 합니다</span></div>
+    <div class="jgtip">
+      <div class="jgtip-r"><div class="lb">미리 연락</div>
+        <p>간병을 <b>시작하시기 전에</b> 꼭 전화 주세요.</p></div>
+      <div class="jgtip-r"><div class="lb">계약 확인</div>
+        <p>가족 간병이 되는 계약인지 <b>제가 약관으로</b> 볼게요.</p></div>
+      <div class="jgtip-r"><div class="lb">등재</div>
+        <p><b>미리 등재</b>가 필요하면 그 절차도 같이 해요.</p></div>
+      <div class="jgtip-r"><div class="lb">서류</div>
+        <p>그 보험회사가 <b>묻는 서류만</b> 골라 알려 드릴게요.</p></div>
+    </div>
+
+
+    <div class="callout">
+      <b>간병하실 가족의 이름과 관계</b>만 앞 장 표에 적어 두세요. ★ <b>주민등록번호는 안 주셔도 됩니다.</b>
+    </div>
+
+    <div class="warnstrip"><b>가족 간병이 되는지 · 얼마인지</b>는 계약마다 다르고, 지급은 <b>약관과 보험회사의 심사 결과</b>에 따릅니다.</div>
+    <div class="sh-foot" id="v_foot20"></div>
   </div>
   <!-- S12 상황별 필요서류 (판 X361) -->
   <div class="sheet" data-kind="ins" id="s12">
@@ -3207,7 +3290,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">📄</i> 챙기실 서류</div><h2>병원에서 챙기실 서류</h2></div>
     </div>
-    <p class="sh-lead">끝나는 날 <b>한 번에</b> 떼 주세요. 이 장을 그대로 보여 주셔도 됩니다.</p>
+    <p class="sh-lead">치료가 끝나는 날 <b>한 번에</b> 떼 주세요. 이 장을 그대로 보여 주셔도 돼요.</p>
 
     <div class="docsit">
       <div class="ds all">
@@ -3245,7 +3328,7 @@ body{letter-spacing:-.02em}
 
     <div class="callout">
       <b>이 목록은 대개 이렇다는 것이고, 보험사와 상품마다 다릅니다.</b> 가시기 전에 <b>한 번만 알려 주세요</b> —
-      두 번 가시지 않게 확인해 드립니다. 나오는지와 금액은 <b>약관과 보험회사의 심사 결과</b>에 따릅니다.
+      두 번 걸음 하시지 않게 확인해 드릴게요. 나오는지와 금액은 <b>약관과 보험회사의 심사 결과</b>에 따릅니다.
     </div>
     <div class="sh-foot" id="v_foot12"></div>
   </div>
@@ -3264,7 +3347,7 @@ body{letter-spacing:-.02em}
     <div class="saybox">
       <div class="lb">원무과에서 이렇게만 말씀하세요</div>
       <p>“<b>보험 청구용으로 서류 떼러 왔습니다.</b>”</p>
-      <div class="sub">원무과는 <b>서류를 떼어 주는 창구</b>입니다. 서류는 앞 장을 보여 주세요.</div>
+      <div class="sub">원무과는 <b>서류를 떼어 주는 창구</b>예요. 서류는 앞 장을 보여 주세요.</div>
     </div>
 
     <div class="subhead">떼시면서 봐 주실 것 <span class="mini">— 떼어 주신 종이를 그 자리에서 한 번만</span></div>
@@ -3290,10 +3373,10 @@ body{letter-spacing:-.02em}
       <div class="jgtip-r"><div class="lb">밝은 곳</div>
         <p>그림자 없는 <b>밝은 곳</b>에서요. 번지면 다시 찍어야 합니다.</p></div>
       <div class="jgtip-r"><div class="lb">보낼 곳</div>
-        <p><b>카카오톡으로 저에게</b>. 접수까지 해 드립니다.</p></div>
+        <p><b>카카오톡으로 저에게</b>. 접수까지 해 드릴게요.</p></div>
     </div>
 
-    <div class="warnstrip"><b>헷갈리시면 가시기 전에 한 번만 주세요.</b> 그 계약에 맞는 서류를 확인해 드립니다.</div>
+    <div class="warnstrip"><b>헷갈리시면 가시기 전에 한 번만 전화 주세요.</b> 그 계약에 맞는 서류를 확인해 드립니다.</div>
     <div class="sh-foot" id="v_foot14"></div>
   </div>
   <!-- S13 자주 놓치시는 청구 (판 X361) -->
@@ -3307,7 +3390,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">💡</i> 놓치기 쉬운 것</div><h2>이런 것도 청구가 됩니다</h2></div>
     </div>
-    <p class="sh-lead">「보험이랑 상관없겠지」 하고 넘기시는 것들입니다. <b>해당되시면 말씀만 주세요.</b></p>
+    <p class="sh-lead">「이건 보험이랑 상관없겠지」 하고 넘기기 쉬운 것들이에요. <b>혹시 해당되시면 말씀만 주세요.</b></p>
 
 
     <div class="miss">
@@ -3340,13 +3423,13 @@ body{letter-spacing:-.02em}
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">📞</i> 알려 주셔야 할 때</div><h2>이럴 땐 꼭 연락 주세요</h2></div>
     </div>
     <div class="calls">
-      <div class="call"><div class="ic">1</div><div class="tx"><b>병원에 다녀오셨을 때</b><p>입원·수술뿐 아니라 통원·검사도요. 나오는지 봐 드립니다.</p></div></div>
+      <div class="call"><div class="ic">1</div><div class="tx"><b>병원에 다녀오셨을 때</b><p>입원·수술뿐 아니라 통원·검사도요. 나오는지 제가 봐 드릴게요.</p></div></div>
       <div class="call"><div class="ic">2</div><div class="tx"><b>직업이나 하시는 일이 바뀌었을 때</b><p>안 알리시면 보험금이 깎일 수 있습니다.</p></div></div>
       <div class="call"><div class="ic">3</div><div class="tx"><b>주소 · 연락처 · 통장이 바뀌면</b><p>이체가 밀리면 <b>보장이 멈출 수 있습니다</b>.</p></div></div>
       <div class="call"><div class="ic">4</div><div class="tx"><b>결혼 · 출산 · 이혼이 있을 때</b><p><b>보험금 받으실 분</b>을 다시 정해야 합니다.</p></div></div>
-      <div class="call"><div class="ic">5</div><div class="tx"><b>보험료 내기가 부담스러워지셨을 때</b><p>해지 말고 먼저 주세요. 줄이거나 멈추는 길이 있습니다.</p></div></div>
+      <div class="call"><div class="ic">5</div><div class="tx"><b>보험료 내기가 부담스러워지셨을 때</b><p>해지하시기 전에 먼저 전화 주세요. 줄이거나 멈추는 길이 있어요.</p></div></div>
       <div class="call"><div class="ic">6</div><div class="tx"><b>다른 데서 보험을 정리하라는 말을 들으셨을 때</b><p>손해가 없는지만 같이 보시죠.</p></div></div>
-      <div class="call"><div class="ic">7</div><div class="tx"><b>증권을 잃어버리셨을 때</b><p>다시 받으실 수 있습니다. 말씀만 주세요.</p></div></div>
+      <div class="call"><div class="ic">7</div><div class="tx"><b>증권을 잃어버리셨을 때</b><p>다시 받으실 수 있어요. 말씀만 주세요.</p></div></div>
       <div class="call"><div class="ic">8</div><div class="tx"><b>해외에 오래 나가 계시게 될 때</b><p>보장 범위가 달라질 수 있습니다.</p></div></div>
     </div>
 
@@ -3367,7 +3450,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">📖</i> 어려운 말</div><h2>증권에 적힌 어려운 말, 풀어 드립니다</h2></div>
     </div>
-    <p class="sh-lead" id="v_glead">증권에는 보험사가 쓰는 말이 그대로 적혀 있습니다. 뜻만 아시면 됩니다.</p>
+    <p class="sh-lead" id="v_glead">증권 말이 참 어렵지요? 보험사가 쓰는 말이 그대로 적혀 있어서 그래요. 뜻만 아시면 됩니다.</p>
 
 
     <div class="terms" id="v_terms"></div>
@@ -3389,7 +3472,7 @@ body{letter-spacing:-.02em}
     </div>
       <div class="jg-hero-tx"><div class="eyebrow"><i class="tf">☎️</i> 보험사</div><h2>보험사 연락처</h2></div>
     </div>
-    <p class="sh-lead">저에게 주시는 것이 가장 빠릅니다. <b>직접 보고 싶으실 때</b> 쓰세요.</p>
+    <p class="sh-lead">제게 먼저 연락 주시는 게 가장 빨라요. <b>직접 걸어 보고 싶으실 때</b> 쓰세요.</p>
 
 
     <div class="mytel">
@@ -3416,7 +3499,7 @@ body{letter-spacing:-.02em}
         <h2>아프시면, 저에게 <b>먼저</b> 전화 주세요</h2>
         <svg class="mgwave" viewBox="0 0 92 9" aria-hidden="true"><path d="M2 6 Q 10 1 19 6 T 36 6 T 53 6 T 70 6 T 90 5"
           fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg>
-        <p>혼자 알아보지 않으셔도 됩니다. <b>먼저 연락 주시면 제가 빠르게 도와드리겠습니다.</b></p>
+        <p>혼자 알아보지 않으셔도 돼요. <b>먼저 연락 주시면 제가 얼른 도와드릴게요.</b></p>
       </div>
 
       <div class="mgtel">
@@ -3696,8 +3779,8 @@ body{letter-spacing:-.02em}
 <script>
 
 const KEY='apex_policy_delivery_v1';
-const DEF_OPEN='저를 믿고 맡겨 주셔서 감사드립니다. 계약이 잘 마무리되어 보험증권을 전해 드립니다.';
-const DEF_CLOSE='보험은 가입하는 날보다 쓰는 날이 중요합니다. 그날 헤매지 않으시도록 제가 챙기겠습니다.';
+const DEF_OPEN='이것저것 따져 보시느라 마음 많이 쓰셨지요? 믿고 맡겨 주셔서 정말 감사합니다. 이렇게 보험증권을 전해 드립니다.';
+const DEF_CLOSE='보험은 가입하는 날보다 쓰는 날이 더 중요하더라고요. 그날 헤매지 않으시도록 끝까지 챙기겠습니다.';
 
 const F=['f_client','f_hon','f_date','f_agent','f_role','f_phone','f_kakao','f_org','f_reg','f_agency','f_open','f_close',
   'f_uid','f_intro','f_pts',
@@ -4027,7 +4110,7 @@ function render(){
   const foot = `본 안내물은 이미 체결된 보험계약의 유지·관리를 돕기 위한 자료이며, 보험 가입을 권유하는 광고물이 아닙니다. `
     + `보장의 구체적 내용과 보험금 지급 여부·금액은 <b>보험약관 및 보험회사의 심사 결과</b>에 따릅니다. `
     + `${esc(org)}${agency?' (등록번호 '+esc(agency)+')':''} · 설계사 ${esc(agent)}${reg?' (손·생명보험협회 등록번호 '+esc(reg)+')':''}`;
-  ['v_foot0','v_foot1','v_foot2','v_foot3','v_foot4','v_foot5','v_foot10','v_foot11','v_foot12','v_foot13','v_foot14','v_foot15','v_foot16','v_foot18','v_foot19'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=foot;});
+  ['v_foot0','v_foot1','v_foot2','v_foot3','v_foot4','v_foot5','v_foot10','v_foot11','v_foot12','v_foot13','v_foot14','v_foot15','v_foot16','v_foot18','v_foot19','v_foot20'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=foot;});
 
   const foot2 = `<b>이 장은 고객 배포용 안내물이 아니라 1:1 상담 설명용 참고자료입니다.</b> `
     + `앞의 증권 보관 안내서와 함께 인쇄해 배포하지 마십시오. `
@@ -4784,8 +4867,8 @@ function renderTerms(){
   const n=list.filter(t=>t.on).length;
   const lead=document.getElementById('v_glead');
   if(lead) lead.innerHTML = (n
-      ? `증권에 적힌 말 가운데 <b>${n}가지</b>를 찾아 <b class="mark-on">색 표시</b>해 두었습니다. `
-      : `증권에는 보험사가 쓰는 말이 그대로 적혀 있습니다. `)
+      ? `고객님 증권에 적힌 말 가운데 <b>${n}가지</b>를 찾아 <b class="mark-on">색 표시</b>해 두었어요. `
+      : `증권 말이 참 어렵지요? 보험사가 쓰는 말이 그대로 적혀 있어서 그래요. `)
     + `뜻만 아시면 됩니다. 갈래가 무엇인지는 아래 줄마다 적어 두었습니다.`;
 
   // 갈래별로 묶어서 순서대로 (갈래 안에서는 증권에 있는 말이 앞)
@@ -5013,9 +5096,10 @@ var JGQ = {
   s12:'책상 서류 정리 따뜻한 빛',     s14:'서류 건네주는 손 창구',
   s13:'돋보기로 서류 보는 손',
   s4 :'전화 통화 미소 창가',          s10:'책 읽는 손 따뜻한 조명',
-  s11:'전화기 상담 데스크',           s19:'삼대 가족 손 맞잡은'
+  s11:'전화기 상담 데스크',           s19:'삼대 가족 손 맞잡은',
+  s20:'어르신 곁 간병하는 가족 손'
 };
-function jgphIds(){ return ['s1','s5','s15','s2','s3','s16','s19','s12','s14','s13','s4','s10','s11']; }
+function jgphIds(){ return ['s1','s5','s15','s2','s3','s16','s19','s20','s12','s14','s13','s4','s10','s11']; }
 function jgphName(id){
   var e=document.getElementById(id); if(!e) return id;
   var h=e.querySelector('h2'); return h?h.textContent.trim().slice(0,16):'표지';
@@ -5153,7 +5237,7 @@ function buildChips(){
      여기 칩 순서가 다르면 어느 것이 몇 번째인지 아무도 모릅니다 (5번).
      ⚠ 예전에는 s10 이 <b>두 번</b> 적혀 있었습니다(같은 값이라 티가 안 났습니다). */
   const names={s0:'내소개',s1:'표지',s6:'안내장',s5:'담당자',s2:'계약요약',s3:'청구안내',
-               s15:'오늘확인',s16:'간병인',s19:'가족점검',s12:'필요서류',s14:'떼는요령',s13:'놓치는청구',s4:'연락안내',s10:'담보풀이',s11:'연락처',
+               s15:'오늘확인',s16:'간병인',s19:'가족점검',s20:'가족간병',s12:'필요서류',s14:'떼는요령',s13:'놓치는청구',s4:'연락안내',s10:'담보풀이',s11:'연락처',
                s18:'붙이는한장',
                s7:'연금점검',s17:'연금사다리',s9:'국민연금',s8:'저축비교'};
   const off={s7:1,s8:1,s9:1,s17:1};
@@ -5828,10 +5912,22 @@ function lTeachDay(n){
 }
 
 /* ══ 화면 전환 · 인쇄 대상 ══ */
+/* 📱 장 맞추기 — 무대 폭이 A4(794px)보다 좁으면 그 비율만큼 장을 줄입니다 (판 X992).
+   넓으면 1 — 컴퓨터 화면은 한 톨도 안 바뀝니다. 인쇄는 @media print 가 1 로 되돌립니다. */
+function sheetFit(){
+  const st=document.querySelector('#view-print .stage'); if(!st) return;
+  const cs=getComputedStyle(st);
+  const room=st.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);
+  const A4=793.7;   /* 210mm @96dpi */
+  const k=room>0 && room<A4 ? Math.max(0.3, Math.floor(room/A4*1000)/1000) : 1;
+  st.style.setProperty('--sheet-fit', String(k));
+}
+window.addEventListener('resize',sheetFit);
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===id));
   document.querySelectorAll('.topnav button[data-v]').forEach(b=>b.classList.toggle('on', b.dataset.v===id));
   try{localStorage.setItem('apex_delivery_view', id);}catch(e){}
+  try{ sheetFit(); }catch(e){}
   window.scrollTo(0,0);
 }
 /* 인쇄할 때는 지금 보고 있는 쪽만 나가게 한다 */
