@@ -59,9 +59,20 @@ is(tl.length >= 2 && tl.length <= 4 && /이렇게 물어보세요/.test(tl[0][0]
 
 head('③ 단순하게 — 10대도 60대도');
 is(!/cvpTab|cvpPick|cvpAsk|stratHtml|askHtml|baHtml/.test(SRC), '탭 · 여러 개 담기 · 질문 칩 · 비교표 없음 — 한 화면');
-is((SRC.match(/class="cvp-go/g) || []).length <= 3 && /📜 고객에게 보내기/.test(SRC) && /🗣 상담할 때 할 말/.test(SRC), '큰 단추는 「고객에게 보내기」 · 「상담할 때 할 말」 (+ 보험 넣으러 가기)');
+is((SRC.replace(/  function showHtml[\s\S]*?\n  \}\n/, '').match(/class="cvp-go/g) || []).length <= 3 && /📜 고객에게 보내기/.test(SRC) && /🗣 상담할 때 할 말/.test(SRC), '큰 단추는 「고객에게 보내기」 · 「상담할 때 할 말」 (+ 보험 넣으러 가기)');
 is(/font-size:18px;font-weight:800/.test(SRC) && /\.cvp-rm\{[^}]*font-size:16px/.test(SRC) && /min-height:52px/.test(SRC), '큰 글씨(안내 18px · 방 16px) · 큰 단추(52px 이상)');
 is(/빈 방이 <em>/.test(SRC) && /노란 방을 눌러 보세요/.test(SRC), '맨 위 한 줄 — 「빈 방이 n곳 있어요. 노란 방을 눌러 보세요.」');
+
+head('③+ 👀 고객에게 보여 주기 (판 X1009)');
+{
+  const sh = SRC.slice(SRC.indexOf('  function showHtml('), SRC.indexOf('  function cardHtml('));
+  const sr = SRC.slice(SRC.indexOf('  function showRoom('), SRC.indexOf('  function showHtml('));
+  is(typeof win.cvpShow === 'function' && /onclick="cvpShow\(\)">👀 고객에게 보여 주기/.test(SRC), '보험 집 창에 「👀 고객에게 보여 주기」 · cvpShow 로 켜고 끔');
+  is(!/<button/.test(sr) && /비어 있어요/.test(sr) && /있어요/.test(sr), '보여 주기 방은 누르는 단추가 아니라 글자만 — 있어요 / 비어 있어요');
+  is((sh.match(/<button/g) || []).length === 1 && /↩ 돌아가기/.test(sh) && !/cvpOne|won\(|bWon|title|\.std|\.raw/.test(sh + sr), '보여 주기 화면 — 상품 · 금액 · 담보 이름 없음 · 단추는 「↩ 돌아가기」 하나');
+  is(/빈 방, 같이 채워 볼까요\?/.test(sh) && /if \(CP\.show\) return showHtml\(RM, G\);/.test(SRC) && /CP\.show = false;/.test(SRC), '빈 방이 있으면 「빈 방, 같이 채워 볼까요?」 · 다른 고객 창을 열면 보여 주기는 꺼짐');
+  is(/#cvpSheet \.cvp-sw-h \.cvp-rm\{[^}]*font-size:20px/.test(SRC) && /\.cvp-sw-t\{[^}]*font-size:24px/.test(SRC), '보여 주기는 더 크게(방 20px · 제목 24px)');
+}
 
 head('④ 정직');
 is(/금액이 충분한지는 따로 봐요/.test(SRC) && /보험료는 설계서로/.test(SRC), '「비어 있어요」 뜻 · 금액 충분 여부는 따로 · 보험료는 설계서');

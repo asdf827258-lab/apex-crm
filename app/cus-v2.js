@@ -774,6 +774,8 @@
   var CV = { tab: 'look' };
   function schedGo(c) { return g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()'; }
   function nextBand(c, one) {
+    /* 📱 판 X1009 — 첫 화면(one)에서는 「이분께 지금 할 것」 하나 — 한 장 할 일(오늘·밀린 것) 또는 4년 관리 연락할 개월. 단추 하나 (몸은 apex-insight-news.js cuNowBand) */
+    if (one) { var nb = T(function () { return g.INW_DUE && g.INW_DUE.band ? g.INW_DUE.band(c.id) : ''; }, ''); if (nb) return nb; }
     var t = T(function () { return nextTxt(c); }, '') || '';
     /* 판 X748 — 첫 화면 한 장(one)에서는 「📅 일정 잡기」 · 「✍️ 기록」 을 안 세웁니다(바로 위 📅 · 바로 밑 기록 한 칸과 같은 일). 오늘 약속의 💬 확인 카톡만 */
     if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
