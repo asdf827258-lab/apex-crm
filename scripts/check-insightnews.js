@@ -130,7 +130,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(I.chkCut('짧은 줄') === '짧은 줄' && !/\([^)]*$/.test(I.chkCut(lg)), '긴 줄은 마디 앞에서 — 괄호 속에서 안 끊음');
     is(/가상 사례예요\. 실제로 받는 금액은 가입 내용에 따라 달라요/.test(SRC) && /꼭 알아 두세요/.test(SRC), '「예를 들어」 는 가상 사례 · 「꼭 알아 두세요」 를 빼지 않음');
     is(/보내는 사람/.test(SRC) && /meName\(\)/.test(SRC.slice(SRC.indexOf('function longPaint'))), '맨 아래 보내는 사람 = 내 사진 · 이름 · 한마디(이 기기에만)');
-    is(/꾹 눌러 저장/.test(SRC) && /function \(\) \{\s*if \(!LONG\.c\) return;\s*if \(typeof cnDownload === 'function'\)/.test(SRC) && /navigator\.share\(\{ files: \[f\] \}\)/.test(SRC), '⬇ 저장(CRM cnDownload) · 📤 공유 · 카톡 안에선 「꾹 눌러 저장」');
+    is(/꾹 눌러 저장/.test(SRC) && /function cvSave\(c, nm\) \{\s*if \(!c\) return;\s*if \(typeof cnDownload === 'function'\)/.test(SRC) && /navigator\.share\(\{ files: \[f\] \}\)/.test(SRC), '⬇ 저장(CRM cnDownload) · 📤 공유 · 카톡 안에선 「꾹 눌러 저장」');
     is(/LF = ' Pretendard, /.test(SRC), '캔버스 글꼴 줄이 맞는 모양(「800 68px Pretendard, …」)');
     is(/#inwLong button\{min-height:44px/.test(SRC) && /#inwLong \.me input\{min-height:44px/.test(SRC), '단추·입력칸 44px');
   }
@@ -702,6 +702,13 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/if \(one\) \{ var nb = T\(function \(\) \{ return g\.INW_DUE && g\.INW_DUE\.band \? g\.INW_DUE\.band\(c\.id\) : ''; \}, ''\); if \(nb\) return nb; \}/.test(nbS), '📱 새 고객 창 첫 화면(one)의 「다음 할 일」 띠가 INW_DUE.band 를 먼저 부름(없으면 원래 띠)');
     const bd = SRC.slice(SRC.indexOf('  function cuNowBand(id) {'), SRC.indexOf('  window.INW_DUE.band = cuNowBand;'));
     is(bd.length > 200 && !/cmSave|localStorage|fetch\(/.test(bd) && (bd.match(/<button/g) || []).length === 2, '띠 — 새 저장 없음 · 단추는 경우마다 하나(한 장 할 일 / 4년 관리)');
+  }
+  head('⑥+++++++++++++++++++ 📤 보험 집 사진 — 저장·보내기 한 곳 · 보낸 기록 (판 X1010)');
+  {
+    is(/function cvSave\(c, nm\)/.test(SRC) && /window\.inwLongSave = function \(\) \{ cvSave\(LONG\.c, longName\(\)\); \};/.test(SRC) && /window\.inwLongShare = function \(\) \{ cvShare\(LONG\.c, longName\(\)\); \};/.test(SRC), '저장 · 카톡 보내기는 한 곳(cvSave · cvShare) — 한 장과 보험 집 사진이 같이 씀');
+    const hs = SRC.slice(SRC.indexOf('  function houseSent(id, n) {'), SRC.indexOf('  window.INW_API = {'));
+    is(/T\[i\]\.at === td && \('' \+ T\[i\]\.note\)\.indexOf\(HOUSE_TAG\) === 0\) return;/.test(hs) && /cmSave\(id, \{ touch: T \}/.test(hs) && /빈 방 ' \+ n \+ '곳/.test(hs) && !/won|bWon|title/.test(hs), '🏠 보낸 기록 — 하루 한 번 · 빈 방 수만 · 저장은 cmSave(새 저장 길 없음)');
+    is(/var CU_TAGS = \[[^\]]*HOUSE_TAG\]/.test(SRC) && /pic: \{ LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg/.test(SRC), '고객 창 「주고받은 한 장」 에 🏠 줄도 보임 · 그리기 도구는 INW_API.pic 으로 빌려 줌');
   }
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
