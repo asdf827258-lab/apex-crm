@@ -3065,6 +3065,8 @@ body.insight-mode #insightScreen{display:block;}
     <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X787)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄<span class="ff-t"> 제안서 요약</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬<span class="ff-t"> 카톡 요약</span></button>
+    <!-- 🪪 판 X822 — 그분 한 장에서 들어왔을 때만 섭니다 (baBackBtn) -->
+    <button class="ff-add" id="baBackCus" onclick="baBackCus()" hidden style="display:none">← 고객 님께로</button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
     <button class="ff-ico" onclick="baReload()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="baNewTab()" title="새 탭에서 열기">↗</button>
@@ -14747,6 +14749,14 @@ function olToMine(dbId){
     crmLinkSet(dbId,id,function(){
       toast((msk||osMaskName(name))+' 님을 내 고객으로 옮겼습니다 — 줄은 하나입니다');
       try{ osLoadClients(); }catch(e2){}
+      /* 🪪 판 X822 — ★ <b>옮겼으면 그분 한 장을 엽니다.</b> 사장님 말씀
+         「고객 이 칸에서 <b>한번에 다 해결</b>되도록 … 안 된다면 db crm 들어가서
+         <b>하나로 된 고객창</b>을 띄울 수 있도록」. 여태는 쪽지만 뜨고 얇은 창에
+         그대로 남아, 네 탭(정보 · 보장 · 서류)을 보려면 <b>명단으로 나가 다시
+         찾아</b> 들어가야 했습니다.
+         ★ 여는 길은 <b>cusGo 하나</b>입니다 — 명단에 아직 없으면 그 자가 한 줄
+           받아 엽니다 (5번 · 새 길을 안 만듭니다). */
+      try{ cusGo({cli:id,tab:'sum'}); }catch(e3){}
     });
   });
 }
@@ -23170,7 +23180,7 @@ function openFinanceNewTab(){
    화면은 <b>app/ba.html</b> 한 파일이다. 이 파일에서 고치지 않는다.
    저장은 이쪽이 한다 — 안쪽은 <b>자료 한 덩이</b>만 넘긴다.
    그래야 안쪽이 서버·로그인·마스킹을 몰라도 된다.                    */
-var BA_URL='ba.html', BA={cid:'',name:'',rid:null,busy:false};
+var BA_URL='ba.html', BA={cid:'',name:'',rid:null,busy:false,back:''};
 function mountBa(){
   var f=$('baFrame'); if(!f||f._mounted)return;
   f.removeAttribute('srcdoc');
@@ -23188,6 +23198,13 @@ function exitBa(){
   /* 틀은 그대로 둔다 — 다음에 <b>즉시</b> 뜬다. 적어 두신 것도 안 사라진다 */
   if(typeof baSubClose==='function')baSubClose();   /* 안에서 연 📑·🧠 도 닫는다 (판 X556) */
   $('baScreen').classList.remove('on');
+  /* 🏠 <b>여기는 언제나 홈입니다</b> — 사장님 말씀 2026-11-14 「워크스페이스
+     누르면, <b>우리 홈 화면으로 돌아오도록</b> 만들어 오류걸리더라」. 예전에
+     「그 전 화면」 으로 보냈다가 자비스↔CRM 을 오가면 홈에 못 닿았습니다.
+     ⚠ 2026-12-07 에 이 줄을 그분에게로 돌리려다 멈췄습니다 — <b>오늘 말씀으로
+       지난 말씀을 덮지 않습니다</b> (1번). 그분에게로 가는 길은 <b>단추를
+       하나 더</b> 세워서 냈습니다(baBackCus · 판 X822). */
+  BA.back='';
   go('home');
 }
 /* 판 X807 — 전·후 만들기 안 🧰 메뉴에서 본 앱의 다른 화면(📸 비대면 상담자료 …)으로 갈 때.
@@ -23198,13 +23215,44 @@ function baGoOut(tab){
   go(tab);
   toast('「보장분석 전·후 만들기」 로 돌아오시면 적어 두신 그대로 있습니다',3500);
 }
+/* 🪪 판 X822 — ★★ <b>그분께로 돌아가는 길</b>(사장님 말씀 2026-12-07 「고객 이
+   칸에서 <b>한번에 다 해결</b>되도록」). 고객 한 장에서 「📝 보장분석
+   자료만들기」 로 들어오셨을 때만 섭니다 — 메뉴로 바로 오셨으면 돌아갈
+   자리가 없어 <b>단추도 안 섭니다</b>(없는 길을 세우지 않습니다 · 1번).
+   ★ 「← 워크스페이스」 는 <b>한 글자도 안 건드렸습니다</b> — 그 단추는 사장님이
+     홈으로 가라고 하신 자리입니다 (6번 · 길을 안 지웁니다).
+   ★ 여는 길은 <b>cusGo 하나</b>입니다 (5번). */
+function baBackCus(){
+  var bk=BA.back; if(!bk)return;
+  if(typeof baSubClose==='function')baSubClose();
+  var sc=$('baScreen'); if(sc)sc.classList.remove('on');
+  BA.back='';
+  try{ cusGo({cli:bk,tab:'cov'}); }catch(e){ go('home'); }
+}
+/* 그 단추는 <b>열 때마다</b> 섰다 사라집니다 — 들고 온 분이 있을 때만 */
+function baBackBtn(){
+  var e=$('baBackCus'); if(!e)return;
+  var nm=(BA.back&&BA.name)?BA.name:'';
+  /* ⚠ hidden 만으로는 안 숨습니다 — .ff-add 의 display 가 이깁니다.
+     자가 그 자리를 잡아 주었습니다 (8번). 둘 다 겁니다. */
+  e.hidden=!BA.back;
+  e.style.display=BA.back?'':'none';
+  if(BA.back)e.textContent='← '+(nm||'고객')+' 님께로';
+}
 function openBa(){
   /* 고객을 보던 중이면 <b>그 고객 자료</b>를 들고 연다 */
   try{ if(typeof OSC!=='undefined'&&OSC.current){BA.cid=OSC.current.id;BA.name=(OSC.current.name_masked||'');} }catch(e){}
+  /* 🪪 판 X822 — <b>그분 한 장에서 들어왔는가</b>를 적어 둔다(나올 때 그리로).
+     ⚠ OSC.current 만 보면 안 된다 — 아까 보다 닫은 분이 거기 남아 있어,
+       메뉴로 들어오셨는데 엉뚱한 분에게 떨어집니다. <b>그 창이 지금 떠
+       있을 때만</b> 적습니다 (1번). */
+  BA.back='';
+  try{ if(document.getElementById('cusWin')&&typeof OSC!=='undefined'&&OSC.current)BA.back=OSC.current.id; }catch(eB){}
   /* <b>화면을 먼저</b> 띄운다 — 싣기를 기다렸다 띄우면 아무 일도 안 난 것처럼 보인다 */
   var sc=$('baScreen'); if(sc)sc.classList.add('on');
   try{ if(window.innerWidth<=880){$('sidebar').classList.remove('open');$('scrim').classList.remove('on');} }catch(e){}
   try{ if(window.history&&history.replaceState)history.replaceState(null,'','#frmake'); }catch(e){}
+  try{ baBackBtn(); }catch(eB2){}
   mountBa();
 }
 /* 주소(#frmake)로 바로 들어오거나 새로고침해도 <b>그 화면</b>이 뜬다 */
@@ -23526,8 +23574,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-18 03:22';
-var APP_BUILD_NOTE='🎓 <b>과정 이름 「정착 4주」 로</b>(판 X1028 · 사장님 말씀 2026-12-17 「정착 4주로 바꾸기」) — 메뉴 · 교과서 · 보충 교재 · A4 · 홈 · 성장 길 · 아카데미 다음 과정 칸 · 지도까지 한 이름. 이름은 한 곳(sinip-data.js)에 두고, 원본 엑셀 이름은 출처라 그대로입니다. ★ 같이 실려 나가는 판 — X1029 시상식 PPT 로고 · X1026 고객에게 보낼 뉴스 · 그 앞 판들.';
+var APP_BUILD='2026-12-18 07:10';
+var APP_BUILD_NOTE='📁 <b>엑셀로 넣기가 안 들어가던 것을 고쳤습니다</b>(판 X1032 · 사장님 말씀 2026-12-17 「새로운 설계사들이 고객관리를 편하게 하기위해 <b>엑셀로 넣기 했는데 안 들어가져서</b> … 고객 창에서 db통합crm까지 모두 관리 되는지 <b>창 전환없이 마무리</b> 되는지 파악해서 해결해줘」). ◾ ⚠ <b>까닭</b> — 나눈 결과를 한 번 짓고 다시 안 지어, 고객 명단이 <b>아직 오는 중</b>에 나누면 「이미 계신 분을 못 읽었다」 가 그대로 굳고 <b>넣기 단추가 영영 꺼진 채</b>였습니다. 화면은 「잠시 뒤 다시 눌러 주십시오」 라고 하는데 <b>다시 눌러도 안 됐습니다.</b> ◾ <b>새 설계사가 꼭 걸리는 자리</b>였습니다 — 고객이 0명이라 고객 365일을 한 번도 안 열고 바로 엑셀로 들어오시고, 그때 명단은 아직 오는 중입니다. 이제 명단이 오면 <b>스스로 살아납니다</b>. ◾ ⚠ 엑셀 점검 <b>열 가지가 모두 초록</b>인데도 안 됐습니다 — 그 자들이 서버를 전부 흉내 내고 진짜 길을 한 번도 안 거쳤기 때문입니다. 이제 <b>늦게 오는 명단</b>까지 재는 자를 달았습니다. ◾ <b>창 전환</b> — 고객 한 장의 「✏️ CRM 칸 고치기」 는 DB 통합 CRM 을 <b>그 자리에 덮어</b> 열고 고객 창은 뒤에 그대로입니다(이미 그렇게 되어 있었고 자 여섯이 지킵니다). 남은 틈은 <b>엑셀로 넣은 분</b> — 한 분씩 넣기만 DB 통합 CRM 에 같이 올라, 엑셀로 넣은 분은 CRM 에 없어 그 단추가 안 섰습니다. 넣기 <b>끝 화면</b>에 「🔗 DB 통합 CRM 에 아직 없는 내 고객 N명 · <b>한 번에 맞추기</b>」 를 세웠습니다. ◾ ⚠ <b>자동으로 안 올립니다</b> — 500줄을 말없이 올리면 넣자마자 서버를 500번 부릅니다. 고르시는 것은 사장님입니다. · <b>같이 나갑니다</b> — 시상식 PPT 로고(판 X1029).';
 
 
 
@@ -32801,8 +32849,28 @@ function cimpSort(){
 }
 /* <b>넣을 분을 세는 자리도 하나</b>입니다 (5번) — 단추에 적는 수와 실제로
    들어가는 줄이 따로 세면 「9명 넣기」 를 눌러 11명이 들어갑니다.        */
+/* ══ 📁 <b>지금 나눈 것</b> — 묻는 곳은 여기 하나입니다 (5번) ═══════════
+   ★★ 사장님 말씀 2026-12-17 「새로운 설계사들이 … <b>엑셀로 넣기 했는데 안 들어가져서</b>」.
+     재어 보니 이것이었습니다 — 나눈 결과(CIMP.sort)는 <b>한 번 짓고 다시 안 지었습니다.</b>
+     고객 명단이 아직 오는 중에 나누면 「이미 계신 분을 못 읽었다」 가 <b>그대로 굳어</b>,
+     뒤늦게 명단이 와도 넣기 단추가 <b>영영 꺼진 채</b>였습니다. 화면은 「잠시 뒤 다시
+     눌러 주십시오」 라고 하는데 <b>다시 눌러도 살아나지 않습니다</b> — 고치라고 적어 둔
+     말이 거짓이 되는 자리입니다 (1번).
+   ★ <b>새 설계사가 꼭 걸립니다</b> — 고객이 0명이라 고객 365일을 한 번도 안 열고
+     바로 엑셀로 들어오시고, 그때 명단은 아직 오는 중입니다.
+   ★ 고치는 법은 <b>다시 묻는 것</b> 하나입니다 — 못 읽었다고 굳은 뒤에 명단이 왔으면
+     그때 <b>다시 나눕니다</b>. 나누는 자(cimpSort)는 한 글자도 안 건드립니다 (5번).  */
+function cimpSortNow(){
+  var S=CIMP.sort;
+  if(S&&S.have&&!S.have.loaded){
+    var H=null;
+    try{ H=cimpHaveIx(); }catch(e){ H=null; }
+    if(H&&H.loaded)S=CIMP.sort=cimpSort();
+  }
+  return S||(CIMP.sort=cimpSort());
+}
 function cimpPickList(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),out=[],i,o;
+  var S=cimpSortNow(),out=[],i,o;
   for(i=0;i<S.ok.length;i++){ o=S.ok[i]; if(o.g&&CIMP.off[o.g])continue; out.push(o); }
   if(CIMP.maybe)for(i=0;i<S.maybe.length;i++){ o=S.maybe[i]; if(o.g&&CIMP.off[o.g])continue; out.push(o); }
   return out;
@@ -32821,7 +32889,7 @@ function cimpPickList(){
    ★ 세는 곳은 여기 하나입니다 — 화면에 적는 수와 실제로 적히는 줄이
      따로 세면 「3명」 이라 해 놓고 5명이 바뀝니다 (5번).             */
 function cimpFill(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),put=[],keep=0,i,o,m;
+  var S=cimpSortNow(),put=[],keep=0,i,o,m;
   for(i=0;i<S.dupHave.length;i++){
     o=S.dupHave[i];
     if(!o||!o.have||!o.have.id||!o.g)continue;
@@ -33123,7 +33191,7 @@ function cimpBucket(e,t,n,why,cls){
     '<span class="m"><b>'+t+'</b> <i>'+n+'명</i>'+(why?('<span class="w">'+why+'</span>'):'')+'</span></div>';
 }
 function cimpSortHtml(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),P=cimpPickList(),i,g,h;
+  var S=cimpSortNow(),P=cimpPickList(),i,g,h;
   h='<div class="cimp-t">🗂 <b>분류</b> — 모두 '+S.all.length+'줄</div>'+
     '<div class="cimp-d">'+osEsc(CIMP.fname)+'</div>'+cimpSay();
   if(!S.have.loaded){
@@ -33241,7 +33309,7 @@ window.cimpGo=function(){
   /* 🗂 <b>이미 계신 분에게 갈래만</b> 붙이러 오셨을 수도 있습니다 (판 X398) */
   var FI=cimpFill(),fill=(CIMP.fill&&FI.put.length)?FI.put:[];
   if(!P.length&&!fill.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
-  if(!(CIMP.sort&&CIMP.sort.have.loaded)){ CIMP.err='이미 계신 분 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오.';cimpPaint();return; }
+  if(!(cimpSortNow().have.loaded)){ CIMP.err='이미 계신 분 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오.';cimpPaint();return; }
   if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
   if(CIMP.busy)return;
   /* 갈래 붙이기가 끝나야 화면이 맞습니다 — 두 길이 같은 끝으로 모입니다 (5번) */
@@ -33290,6 +33358,16 @@ function cimpDoneHtml(){
     (r.ok?('<b>'+r.ok+'명</b>을 내 고객으로 넣었습니다')
          :('이미 계신 <b>'+fl+'분</b>에게 갈래를 붙였습니다'))+'</div>';
   h+='<div class="cimp-d">고객 365일 에서 바로 보입니다.</div>';
+  /* 🔗 판 X1032 — ★★ <b>여기서 끝나게 합니다.</b> 사장님 말씀 2026-12-17
+     「고객 창에서 db통합crm까지 모두 관리 되는지 <b>창 전환없이 마무리</b> 되는지」.
+     엑셀로 넣은 분은 <b>고객 365일에만</b> 서고 DB 통합 CRM 에는 없었습니다
+     (한 분씩 넣기만 crmOneMake 를 거칩니다 · 판 X819). 그러면 그 분들은 고객 창에서
+     「✏️ CRM 칸 고치기」 가 아예 안 서고, 창을 바꿔 DB 통합 CRM 으로 가셔야 했습니다.
+     ★ 올리는 길은 <b>이미 있는 그 띄</b>(crmOneBand · 「한 번에 맞추기」) 하나입니다 —
+       고객 명단 맨 위에 서는 바로 그것입니다(cus-v2.js). 여기서 <b>부르기만</b> 합니다 (5번).
+     ★ 서버는 <b>누르셨을 때만</b> 불립니다 — 엑셀 500줄을 못마때 올리면
+       넣자마자 500번을 부릅니다 (7번). 고르시는 것은 사장님입니다. */
+  try{ if(typeof crmOneBand==='function'){ var _b1=crmOneBand(); if(_b1){ try{ cregCss(); }catch(eC1){} h+=_b1; } } }catch(eB1){}
   h+='<div class="cimp-bks">'+
     cimpBucket('✅','넣었습니다',r.ok,'','ok')+
     cimpBucket('🙈','이름이 없어 안 넣음',S.noName.length,'','no')+
@@ -33958,7 +34036,7 @@ window.dbimpGo=function(){
   var P=cimpPickList(),i,r,rows=[],pick=[],noWho=0,cantWho=0,noWhoNm={},me=null;
   try{ me=(typeof arMyId==='function')?arMyId():null; }catch(e){ me=null; }
   if(!P.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
-  if(!(CIMP.sort&&CIMP.sort.have.loaded)){
+  if(!(cimpSortNow().have.loaded)){
     CIMP.err='배정 DB 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오. 모른 채로 넣으면 같은 분이 한 줄 더 생깁니다.';
     cimpPaint();return; }
   if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
@@ -84638,12 +84716,16 @@ function osLoadClients(){
      뼈대가 영영 돌고, 화면은 고장난 줄도 모른 채 기다립니다 (1번). */
   var oops=function(e){
     OSC.busy=false;OSC.loaded=true;OSC.err=(e&&e.message)||'네트워크 오류';
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi2){}
     try{holdCss();}catch(e5){}
     try{osSetList(holdSayOr('fail',{what:'고객 목록',why:OSC.err,again:'OSC.loaded=false;osLoadClients()'}));}catch(e6){}
     try{if(typeof hmPaint==='function')hmPaint();}catch(e7){}
   };
   var done=function(rows){
     OSC.busy=false;OSC.loaded=true;OSC.err='';
+    /* 📁 넣기 화면이 열려 있으면 <b>같이 다시 그립니다</b> — 안 그리면
+       명단이 왔는지 누르기 전까지 모릅니다. 닫혀 있으면 그대로 돌아갑니다 (판 X1032) */
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi){}
     /* 설계사에게는 <b>자기 고객만</b> 남긴다 — 여기 한 곳에서 (3번·5번) */
     OSC.list=osMineOnly(rows||[]);
     /* 켜면 언제나 내 고객부터 보인다. 팀 전체는 위 담당자 줄에서 「전체」 를 눌러야 나온다.
@@ -84685,6 +84767,7 @@ function osLoadClients(){
        적고 끝이라, 사장님이 하실 수 있는 일이 새로고침밖에 없었습니다 (8번). */
     OSC.busy=false;OSC.loaded=true;OSC.err=(r.error.message||'네트워크 오류');
     try{holdCss();}catch(e3){}
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi3){}
     osSetList(holdSayOr('fail',{what:'고객 목록',why:OSC.err,again:'osQDrop("clients");OSC.loaded=false;osLoadClients()'}));
     try{if(typeof hmPaint==='function')hmPaint();}catch(e4){}
   },oops);
