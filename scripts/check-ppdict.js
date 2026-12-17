@@ -218,6 +218,10 @@ const NAMES = [
     cvw: (ppDict('cv-tx') || {}).w || '' }; });
   is(V.rows === 2 && V.ext === 2 && V.other === 1, '칸 있는 담보 ' + V.rows + ' · 참고 담보 ' + V.ext + ' · 못 알아본 줄 ' + V.other + ' (2 · 2 · 1)');
   is(V.exp.length >= 4 && V.cvw && V.exp.some(t => t.indexOf(V.cvw) >= 0), '줄마다 담보사전 풀이가 붙는다 — 사전 문장 그대로 (「' + (V.exp[0] || '').slice(0, 40) + '…」)');
+  /* 판 X1014 — 고르는 칸에서도 암 주요치료비의 범위가 보이는가 (이름만 「암주요치료비」 면 급여만인지 둘 다인지 모른다) */
+  const OPT = await pg.evaluate(() => { var o = {}; document.querySelectorAll('.ppv select option').forEach(x => { if (/^cantx/.test(x.value)) o[x.value] = x.textContent; }); return o; });
+  is(/둘 다/.test(OPT.cantx || '') && /급여만/.test(OPT.cantxG || '') && !/비급여/.test(OPT.cantxG || '') && /비급여만/.test(OPT.cantxN || ''),
+    '고르는 칸에 범위 — ' + ['cantx', 'cantxG', 'cantxN'].map(k => '「' + (OPT[k] || '없음') + '」').join(' · '));
   const before = await pg.evaluate(() => S.after.length);
   /* 판 X861 — 견본 새 계약에도 순환계 주요치료비가 있어, 넣기 <b>전</b> 값을 재 두고 늘어난 만큼만 봅니다 */
   const cv0 = await pg.evaluate(() => calc().a.cvTx || 0);
