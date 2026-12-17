@@ -83,7 +83,7 @@ console.log('[8] 왼쪽 입력은 흰 바탕 (판 X876 · 「흰색배경으로 
 { const head = S.slice(0, S.indexOf('</head>'));
   const bg = [...head.matchAll(/(^|[},\s])\.sidebar\s*\{([^}]*)\}/g)].map(m => (/background:\s*([^;}]+)/.exec(m[2]) || [])[1]).filter(Boolean);
   is(bg.length && /^#fff(fff)?$/i.test(bg[bg.length - 1].trim()), '.sidebar 바탕 마지막 값 = ' + (bg[bg.length - 1] || '없음'));
-  is(/\.sidebar \.sf textarea\{[^}]*color:#(?:111827|141824)!important/.test(head), '글자색이 줄 안에 흰색으로 박힌 특이사항 칸도 검은 글씨로 덮는다');
+  is(/\.sidebar \.sf textarea\{[^}]*color:#(?:111827|141824|191F28)!important/.test(head), '글자색이 줄 안에 흰색으로 박힌 특이사항 칸도 검은 글씨로 덮는다');
   is(/\.sidebar \.sf input,\.sidebar \.sf select[^{]*\{[^}]*background:#FFFFFF/.test(head), '입력칸도 흰 칸'); }
 console.log('\n' + '─'.repeat(30));
 if (bad) { console.log('✗ ' + bad + '가지 빨간불 — 팩트파인딩 큰 틀이 흐트러졌습니다'); process.exit(1); }
