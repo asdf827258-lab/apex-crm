@@ -1,4 +1,4 @@
-/* 판 X987 · X1009 — 👨‍👩‍👧 가족 설계 상담자료가 보장분석 상담자료 안에서 제대로 서는가.
+/* 판 X987 · X1012 — 👨‍👩‍👧 가족 설계 상담자료가 보장분석 상담자료 안에서 제대로 서는가.
 
    사장님 말씀 (2026-12-16) 「고객의 상황별로, 생활비로 가족 아까 피피티 만들었던걸 다듬어서
    상담자료로 HTML 로 만들거야. 내 보장분석 상담자료 메뉴에 있고, 자연스럽게 내가 원하는 방향으로
@@ -12,11 +12,14 @@
      [5] 아무것도 저장하지 않는다 — 이름 · 생활비를 바꿔도 저장칸이 그대로
      [6] 「← 보장분석」 으로 걷으면 보장분석 덱이 그대로 남아 있다
      [7] 장마다 「심사 결과 · 약관」 꼬리글이 있다 (1 · 2번)
-   판 X1009 — 사장님 말씀 (2026-12-17) 「표지는 프라이빗뱅킹, 본문은 리서치리포트로 전부맞춰줘 … 니즈환기와, 전문성,
+   판 X1012 — 사장님 말씀 (2026-12-17) 「표지는 프라이빗뱅킹, 본문은 리서치리포트로 전부맞춰줘 … 니즈환기와, 전문성,
    연금까지 터치해서 그 무엇도 나에게 맡기도록 … 보장분석 상담자료의 멋스러운 표지와 합쳐서 … 우리가 왜다른지 합쳐서」
      [8] 옷 두 벌 — 표지 · 맺음은 밤색 판(그러데이션) · 본문은 흰 종이 · 제목은 명조 · 장마다 갈래 머리글 · 옛 색 이름 0
      [9] 표지 설계사 소개 — 보장분석 상담자료의 소개가 그대로 넘어온다 · 비어 있으면 지어내지 않고 「내 소개」 로 안내
-     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문) */
+     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문)
+   사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
+     [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
+          (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도) */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -33,8 +36,8 @@ const DECK = 'app/상담자료/가족설계_상담자료.html';
 const MAIN = '/app/' + encodeURIComponent('상담자료') + '/' + encodeURIComponent('메인 상담자료.html');
 /* 흐름의 걸개 — 장 제목(data-t) 차례. 이름을 바꾸면 여기 한 곳만 고칩니다 (8번) */
 const FLOW = ['표지', '보험이란', '두 사람 이야기', '평생을 한 장으로', '우리 집 돈의 길',
-  '가장이 멈추면', '보장 배치도', '우리가 왜 다른가', '노후까지', '맡기시면', '맺음'];
-/* 판 X1009 — 옛 옷의 색 이름. 본문에 다시 나오면 그 자리는 옷을 안 따라간다 */
+  '가장이 멈추면', '우리가 왜 다른가', '보장 배치도', '노후까지', '맡기시면', '맺음'];
+/* 판 X1012 — 옛 옷의 색 이름. 본문에 다시 나오면 그 자리는 옷을 안 따라간다 */
 const OLD_HEX = ['#4a2bb0', '#ff6a3d', '#24155f', '#ffb39b', '#2f8fd8', '#e0a100', '#1e9e7a'];
 
 const fail = [];
@@ -175,6 +178,40 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
   ok(nw.dq === 3, '맡기시면 — 세 가지만 여쭙는다');
+
+  /* ══ [11] 한 줄 이야기 ══ */
+  console.log('\n[11] 한 줄 이야기 — 보장분석 ↔ 가족 설계');
+  const sp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  sp.on('pageerror', e => errs.push('이야기: ' + e.message));
+  await sp.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+  await sp.goto('http://127.0.0.1:' + PORT + MAIN, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await sp.waitForFunction(() => Array.isArray(window.FAM_MAIN) && typeof famDeckOpen === 'function', null, { timeout: 30000 }); await sp.waitForTimeout(800);
+  const where = async () => {
+    await sp.waitForTimeout(700);
+    const open = await sp.evaluate(() => { const o = document.getElementById('famDeck'); return !!o && getComputedStyle(o).display !== 'none'; });
+    if (!open) return 'main:' + await sp.evaluate(() => slides[cur].id);
+    const f = await (await sp.$('#famDeck iframe')).contentFrame();
+    await f.waitForFunction(() => window.APEX && APEX.count > 0, null, { timeout: 30000 }); await sp.waitForTimeout(500);
+    return 'deck:' + await f.evaluate(() => { const t = document.getElementById('ttl').textContent; for (let i = 0; i < APEX.count; i++) if (t.indexOf(' · ' + APEX.title(i)) >= 0) return APEX.title(i); return '?'; });
+  };
+  const deckDo = async fn => { const h = await sp.$('#famDeck iframe'); if (!h) return; await (await h.contentFrame()).evaluate(fn); };
+  await sp.evaluate(() => goToId('s1')); await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:보험이란', '보장분석 표지에서 「다음」 → 가족 설계 「보험이란」');
+  await deckDo(() => APEX.prev());
+  ok(await where() === 'main:s1', '「보험이란」 에서 「이전」 → 보장분석 표지로 돌아온다');
+  await sp.evaluate(() => goToId('s1b')); await sp.evaluate(() => changeSlide(-1));
+  ok(await where() === 'deck:가장이 멈추면', '「우리가 하는 일」 에서 「이전」 → 「가장이 멈추면」');
+  await deckDo(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '가장이 멈추면') { APEX.full(i); } APEX.next(); });
+  ok(await where() === 'main:s1b', '「가장이 멈추면」 다 채우고 「다음」 → 「우리가 하는 일」');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:우리가 왜 다른가', '「우리가 하는 일」 → 「우리가 왜 다른가」');
+  await deckDo(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '우리가 왜 다른가') APEX.full(i); APEX.next(); });
+  ok(await where() === 'main:s5', '「우리가 왜 다른가」 → 지급 사례(s5)');
+  await sp.evaluate(() => { goToId('s13'); changeSlide(1); });
+  ok(await where() === 'deck:보장 배치도', '갱신형 전결(s13) → 「보장 배치도」');
+  await sp.evaluate(() => { famDeckClose(); goToId('s2'); changeSlide(1); });
+  ok(await where() === 'main:s3', '이야기 밖의 장은 예전처럼 한 장씩 (s2 → s3)');
+  await sp.close();
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();

@@ -11394,16 +11394,24 @@ ${JSON.stringify(insurances.map(i => ({
        자리를 옮기면(location) 여기 올려 둔 증권 · 보장분석이 날아간다 — 덮었다 걷으면 그대로 남는다.
        닫기는 그 화면의 「← 보장분석」 단추가 famDeckClose 를 부른다. */
     const FAM_DECK_URL = '가족설계_상담자료.html?from=main';
-    function famDeckOpen() {
+    /* 판 X1012 — 한 줄 이야기: t 를 주면 그 장을 펴고 덮는다 (whole = 뒤로 들어오면 다 채운 채) */
+    function famDeckOpen(t, whole) {
       let o = document.getElementById('famDeck');
+      const q = (typeof t === 'string' && t) ? '&t=' + encodeURIComponent(t) + (whole ? '&whole=1' : '') : '';
+      if (o && q) {
+        const f = o.querySelector('iframe'); let w = null, hit = false;
+        try { w = f.contentWindow; } catch (e) {}
+        if (w && w.APEX) for (let k = 0; k < w.APEX.count; k++) if (w.APEX.title(k) === t) { w.APEX.goTo(k, true); if (whole) w.APEX.full(k); hit = true; break; }
+        if (!hit) f.src = FAM_DECK_URL + q;
+      }
       if (!o) {
         o = document.createElement('div');
         o.id = 'famDeck';
         /* 덱 띠(apex-deck.js · 2147483000)보다 위 — 아래면 띠가 넘기기 단추를 가로챈다 */
         o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#fff';
-        o.innerHTML = '<iframe src="' + FAM_DECK_URL + '" title="가족 설계 상담자료" style="width:100%;height:100%;border:0;display:block"></iframe>';
+        o.innerHTML = '<iframe src="' + FAM_DECK_URL + q + '" title="가족 설계 상담자료" style="width:100%;height:100%;border:0;display:block"></iframe>';
         document.body.appendChild(o);
-        /* 판 X1009 — 가족 설계 표지에도 이 덱 표지와 같은 설계사 소개를 (앱 「내 소개」 → 여기 profileData → 저기) */
+        /* 판 X1012 — 가족 설계 표지에도 이 덱 표지와 같은 설계사 소개를 (앱 「내 소개」 → 여기 profileData → 저기) */
         o.querySelector('iframe').addEventListener('load', famDeckIntro);
       }
       o.style.display = 'block';
@@ -11419,7 +11427,19 @@ ${JSON.stringify(insurances.map(i => ({
       const o = document.getElementById('famDeck');
       if (o) o.style.display = 'none';
     }
-    window.famDeckOpen = famDeckOpen; window.famDeckClose = famDeckClose;
+    /* 가족 설계 장에서 넘기다 앞뒤가 이 덱의 장이면 — 덮개를 걷고 그 장으로 */
+    function famDeckToMain(id) { famDeckClose(); goToId(id); }
+    /* 이 덱의 장이 이야기(fam-rail.js · FAM_MAIN)에 있으면 「다음 · 이전」 은 그 줄을 따른다.
+       이야기 밖의 장(점들 · ☰ 로 바로 간 장)은 예전처럼 한 장씩 (헛것을 막지 않는다 — 8번) */
+    function famStoryStep(dir) {
+      const M = window.FAM_MAIN; if (!Array.isArray(M) || !slides[cur]) return false;
+      const i = M.findIndex(r => r.main === slides[cur].id), nb = i < 0 ? null : M[i + dir];
+      if (!nb) return false;
+      if (nb.main) { goToId(nb.main); return true; }
+      if (nb.t) { famDeckOpen(nb.t, dir < 0); return true; }
+      return false;
+    }
+    window.famDeckOpen = famDeckOpen; window.famDeckClose = famDeckClose; window.famDeckToMain = famDeckToMain;
 
     function toggleHamMenu(force) {
       const btn = document.getElementById('hamBtn');
@@ -14822,6 +14842,7 @@ ${JSON.stringify(insurances.map(i => ({
     /* 열 때 한 번 — 표지의 들어오는 움직임이 끝난 뒤에 잽니다 */
     window.addEventListener('DOMContentLoaded', function () { setTimeout(msFitAll, 700); });
     function changeSlide(dir) {
+      if (famStoryStep(dir)) return;
       const n = (cur + dir + total) % total;
       goTo(n);
     }
@@ -15082,6 +15103,7 @@ ${JSON.stringify(insurances.map(i => ({
   try { if (window.parent && window.parent !== window) window.parent.postMessage({ t: 'apex:ready' }, location.origin); } catch (e) {}
 })();
 </script>
+  <script src="fam-rail.js"></script>
   <script src="apex-deck.js"></script>
 </body>
 
