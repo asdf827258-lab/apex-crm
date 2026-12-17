@@ -270,7 +270,7 @@
       '.hv2 .stm-r button.ok{background:var(--green-l)}.hv2 .stm-r button.ok em{color:var(--green)}',
       '.hv2 .stm-r button.late em{color:var(--warn)}',
       '.hv2 .stm-aim{font-size:13px;line-height:1.65;color:var(--sub);padding:9px 4px 2px}',
-      /* 📊 판 X1013 — 단계 다섯 칸 밑 12월 줄(같은 차례) */
+      /* 📊 판 X1015 — 단계 다섯 칸 밑 12월 줄(같은 차례) */
       '.hv2 .stm .act{margin:6px 0 2px;padding-top:10px}.hv2 .act-r.act5{grid-template-columns:repeat(5,1fr);gap:5px}.hv2 .act-r.act5 button{min-height:70px;padding:6px 1px}.hv2 .act-r.act5 small{font-size:12.5px;word-break:keep-all}',
       '.hv2 .stm-aim b{color:var(--ink);font-weight:800}',
       /* 🧭 판 X1002 — 단계 칸 → 도구 흐름 */
@@ -1478,11 +1478,11 @@
       (T(function () { return !!g.TOOLS_GUIDE.col; }, false) ? '<button type="button" class="stm-fl" onclick="tgFocus(\'' + Q((f && f.fl) || '') + '\')">🧭 단계마다 여는 메뉴 · 도구에서 흐름으로 <i>›</i></button>' : '') +   /* 🧭 판 X1002 */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
-  /* 📊 판 X1013 — 사장님 말씀 (2026-12-17) 「단계별과 12월 영업활동을 매칭해서 한번에 보이게」.
+  /* 📊 판 X1015 — 사장님 말씀 (2026-12-17) 「단계별과 12월 영업활동을 매칭해서 한번에 보이게」.
      ★ 단계 다섯 칸(오늘 챙길 분) 바로 밑에 <b>같은 다섯 칸 · 같은 차례</b>로 이번 달 영업활동 — 위 = 오늘, 아래 = 12월.
      ★ 세는 자는 그대로 actData 하나(TA 통화 · AP 약속 · PC 제안·청약 · CS 관리·청구) + 증권 전달은 전달일이 이번 달인 분(pdel).
      ★ 누르면 그 명단(actSheet) — 예전 「📊 영업활동」 네 칸과 같은 길. 따로 서던 네 칸(actHtml)은 이 줄로 들어옴(빼지 않음 · 사장님 「영업활동 네칸은 빼지마」). */
-  function stmMonHtml() {   /* 📊 판 X1013 — 단계 표 바로 밑에 그 달 영업활동 다섯 칸(옛 actHtml 모양 그대로 · 증권 전달 한 칸 보탬) — 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」 */
+  function stmMonHtml() {   /* 📊 판 X1015 — 단계 표 바로 밑에 그 달 영업활동 다섯 칸(옛 actHtml 모양 그대로 · 증권 전달 한 칸 보탬) — 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」 */
     var D = actData(); if (!D) return '';
     var t = function (k, lab, n, sm) { return '<button type="button" onclick="HOME_V2.act(\'' + k + '\')"><em>' + lab + '</em><b>' + n + '</b><small>' + sm + '</small></button>'; };
     return '<div class="act"><div class="act-h"><b>📊 ' + (+D.ym.slice(5)) + '월 영업활동</b><span>누르면 명단 · 이름은 CRM</span></div><div class="act-r act5">' +
@@ -1535,7 +1535,7 @@
     return { ym: ym, by: by, ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
       ap: db.filter(function (r) { return r.appt && String(r.appt).slice(0, 7) === ym; }).sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; }),
       pc: db.filter(function (r) { return pk(r) === 'PC'; }), cs: db.filter(function (r) { return pk(r) === 'CS'; }), won: db.filter(function (r) { return String(r.cAt || '').slice(0, 7) === ym; }),
-      /* 📜 판 X1013 — 12월 증권 전달 = 증권 전달일(pAt · policy_sent_at)이 이번 달인 분. 적힌 날짜만 셈 — 날짜가 없으면 안 셈(지어내지 않음 · 1번) */
+      /* 📜 판 X1015 — 12월 증권 전달 = 증권 전달일(pAt · policy_sent_at)이 이번 달인 분. 적힌 날짜만 셈 — 날짜가 없으면 안 셈(지어내지 않음 · 1번) */
       pdel: db.filter(function (r) { return String(r.pAt || '').slice(0, 7) === ym; }) };
   }
   function actHtml() {
@@ -1787,7 +1787,7 @@
     MIS_PL = PL;
     /* 🏆 판 X814 — 사장님 말씀 (2026-12-11) 구상안 3번 「600클럽 네 곳을 한 줄로」 진행: 점수는 <b>이 머리 한 줄</b>에만(오늘 · 걸 분 · 이번 달).
        「고객관리 [600클럽]」 줄은 할 일(권유)만 · 맞춤 걸 분(.c6p) · 이번 달(.c6m) 칸은 그 줄을 펴면 안에 섬(c6Fold). */
-    /* 🏆 판 X1013 — 사장님 말씀 (2026-12-17) 「오늘의 미션이 애매해, 고객관리랑 오늘의 미션을 합쳐 … 오늘의 미션이 고객관리 600클럽이 될거니까」.
+    /* 🏆 판 X1015 — 사장님 말씀 (2026-12-17) 「오늘의 미션이 애매해, 고객관리랑 오늘의 미션을 합쳐 … 오늘의 미션이 고객관리 600클럽이 될거니까」.
        ★ 600클럽을 읽은 판은 카드 머리가 곧 「🏆 고객관리 [600클럽] · 오늘 점수」 — 「🎯 오늘의 미션」 이름은 안 세움(같은 카드에 두 이름이 서서 애매했음).
        ★ 머리를 누르면 펴지는 것(오늘 권유 · 맞춤 걸 분 · 이번 달 · 크게 보기)은 그대로 · 자리만 맨 위로. 못 읽는 판은 예전 「🎯 오늘의 미션 n / 5」 그대로(길 안 지움). */
     var CM = C6 ? MIS.filter(function (m) { return m.j === 'call'; })[0] : null, CMi = CM ? MIS.indexOf(CM) : -1;
@@ -1832,7 +1832,7 @@
     }).join('');
     /* 🏆 판 X733 의 이번 달 600클럽 칸은 판 X814 부터 「고객관리 [600클럽]」 을 펴면 그 안에(cmsHtml) */
     /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
-    if (!CM) h += part(actHtml);   /* 📊 판 X1013 — 600클럽 판은 영업활동이 단계 표 아래 줄(stmMonHtml)로 들어감 */
+    if (!CM) h += part(actHtml);   /* 📊 판 X1015 — 600클럽 판은 영업활동이 단계 표 아래 줄(stmMonHtml)로 들어감 */
     MIS_ALL = all;
     /* 🛰 판 X668 — 사장님 고름 (2026-12-01) 「챙기는 중 → 미션 안으로」(12차 시안 거둠 중 하나만).
        따로 서던 한 칸을 미션 카드 <b>맨 아래</b>로 — 칸 안 모양 · 누르면 여는 시트는 그대로이고 자리만 옮깁니다.
@@ -1858,7 +1858,7 @@
     var D = T(function () { return c6Data(); }, null), P = D ? T(function () { return c6Plan(); }, null) : null;
     if (D && P) {
       var sub = D.p >= D.goal ? '오늘 ' + D.goal + 'P 달성 🎉' : (D.R.map(function (r) { return r.t; }).join(' · ') || '오늘 권유') + ' · 펴면 이번 달 · 걸 분';
-      /* 🏆 판 X1013 — 머리(only='head' · 카드 맨 위)와 「지금 이분」(only='rail' · 단계 표 밑)을 나눠 세움 · 「📋 오늘 걸 분 한 줄씩 보기」 는 뺌
+      /* 🏆 판 X1015 — 머리(only='head' · 카드 맨 위)와 「지금 이분」(only='rail' · 단계 표 밑)을 나눠 세움 · 「📋 오늘 걸 분 한 줄씩 보기」 는 뺌
          (사장님 「오늘 걸 분 한줄씩 보기는 필요없어」 — 같은 분들을 「지금 이분」 이 넘겨 보여 줌 · 단계 칸을 누르면 그 단계만 · 시트 HOME_V2.mis(0) 는 그대로) */
       if (only === 'rail') return on ? '<div class="cms c6f on c6rail"><div class="mis-now">' + railHtml(L) + '</div></div>' : '';
       return '<div class="cms c6f' + (on ? ' on' : '') + (st.done ? ' done' : '') + (C6_OPEN ? ' open' : '') + '">' +
@@ -2814,7 +2814,68 @@
       '<div class="list" style="margin-top:12px">' +
       '<button type="button" class="li" onclick="HOME_V2.close();hmDoorGo(\'' + Q(D.cat) + '\',\'' + D.band + '\')"><span class="e">🧭</span><div class="tx"><div class="t1">' + E(D.lab) + ' — 상품전략기</div><div class="t2">' + E(D.prod) + '</div></div><span class="ar">›</span></button>' +
       (cliOf(x) ? '<button type="button" class="li" onclick="HOME_V2.close();HOME_V2.rec(\'' + k + '\')"><span class="e">🎯</span><div class="tx"><div class="t1">이분께 권할 것 — 무엇을 · 어떻게</div><div class="t2">고객 화면 「이분께 권할 것」</div></div><span class="ar">›</span></button>' : '') +
+      (D.cat ? '<button type="button" class="li" onclick="HOME_V2.recPic(\'' + k + '\')"><span class="e">🖼</span><div class="tx"><div class="t1">고객에게 보낼 그림 한 장 — ' + E(D.lab) + '</div><div class="t2">확인할 것 셋 · 상품 이름 없이 · 저장하거나 카톡으로</div></div><span class="ar">›</span></button>'
+        : '<div class="sub" style="margin-top:10px">🖼 그림 한 장은 이분 걱정(상황)을 알아야 만들어요 — 지금은 「이번 달 1위」 칸이라 그림은 안 만들어요(지어내지 않음)</div>') +
       '</div>');
+  }
+  /* 🖼 판 X1015 — 권할 것 → <b>고객에게 보낼 그림 한 장</b> (사장님 말씀 2026-12-17 「상품전략기가 오늘에 미치는건 고객의 상황에 맞게 안내와 이미지까지 한번에 갈수 있도록 이어서 해줘」).
+     ★ 글은 상품전략기 그 상황 칸(MK_TALK.CATS[cat]) 그대로 — 던지는 한마디(hook) · 확인할 담보 셋(dambo) · 빈자리 한 줄(gap). 새 글 · 숫자 없음 (1번).
+     ★ 보험사 · 상품 이름 · 금액 없음. 「가입은 심사 결과에 따릅니다」 를 뺄 수 없게 그림 안에 (2번). 이름은 가림(나가는 자리 · 3번).
+     ★ 그리기 · 저장 · 카톡 보내기는 🏠 보험 집 사진(판 X1010)과 같은 도구(INW_API.pic · cvSave · cvShare) — 새로 안 만듦 (5번).
+     ★ 상황을 모르면(이번 달 1위) 그림을 안 만듦 — 위 시트에서 그렇게 말함. */
+  var RP = { c: null, nm: '' };
+  function recPicMask(n) { n = String(n || ''); return T(function () { return g.osMaskName(n); }, '') || (n ? n.charAt(0) + '○' + (n.length > 2 ? n.slice(2) : '') : ''); }
+  function recPicPaint(x, dry, C, who, K) {
+    var LW = K.LW, P = K.LP, W = LW - P * 2, LC = K.LC, LF = K.LF, y = 96;
+    if (!dry) { x.textBaseline = 'top'; x.textAlign = 'left'; x.fillStyle = LC.sub; x.font = '700 36px' + LF; x.fillText((who ? who + '님께 · ' : '') + '한 번 같이 볼까요?', P, y); }
+    y += 64;
+    y += K.txt(x, dry, C.label + ', 지금 준비돼 있나요?', P, y, W, '900 64px', LC.ink, 84) + 36;
+    y += K.txt(x, dry, '「' + strip(C.hook) + '」', P, y, W, '600 38px', LC.body, 58) + 52;
+    if (!dry) { x.fillStyle = LC.blue; x.font = '900 40px' + LF; x.fillText('✔ 확인해 볼 것 셋', P, y); }
+    y += 72;
+    (C.dambo || []).slice(0, 3).forEach(function (d, i) {
+      var bh = 118;
+      if (!dry) {
+        K.rr(x, P, y, W, bh, 28, LC.line); K.rr(x, P + 3, y + 3, W - 6, bh - 6, 26, '#FFFFFF');
+        K.rr(x, P + 28, y + 29, 60, 60, 16, LC.blueBg);
+        x.fillStyle = LC.blue; x.font = '900 36px' + LF; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), P + 58, y + 60);
+        x.textAlign = 'left'; x.fillStyle = LC.ink; x.font = '800 40px' + LF; x.fillText(strip(d), P + 116, y + 44);
+        x.fillStyle = LC.sub; x.font = '600 30px' + LF; x.textAlign = 'right'; x.fillText('있나요?', P + W - 36, y + 46); x.textAlign = 'left'; x.textBaseline = 'top';
+      }
+      y += bh + 18;
+    });
+    y += 24;
+    if (C.gap) y += K.txt(x, dry, strip(C.gap), P, y, W, '600 34px', LC.amber, 52) + 40;
+    y += K.txt(x, dry, '※ 있는지 · 얼마인지는 가입하신 증권마다 달라요. 같이 봐 드릴게요. 가입은 심사 결과에 따릅니다.', P, y, W, '500 28px', LC.sub, 42) + 48;
+    y = K.cta(x, dry, y);
+    return K.me(x, dry, y);
+  }
+  function recPic(key) {
+    var x = rowOf(key); if (!x) return;
+    var D = doorOf(x), C = D.cat ? T(function () { return g.MK_TALK.CATS[D.cat]; }, null) : null;
+    var A = g.INW_API, K = A && A.pic;
+    if (!C || !(C.dambo || []).length) { try { g.toast('이분 걱정(상황)을 몰라 그림을 못 만들어요'); } catch (e) {} return; }
+    if (!K) { try { g.toast('그림 도구를 아직 못 읽었어요 — 잠시 뒤 다시'); } catch (e) {} return; }
+    var who = recPicMask(nameOf(x));
+    var draw = function () {
+      var c = g.document.createElement('canvas'), cx = c.getContext('2d');
+      c.width = K.LW; c.height = 10; var H = Math.ceil(recPicPaint(cx, true, C, who, K));
+      c.height = H; cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, K.LW, H); recPicPaint(cx, false, C, who, K);
+      var d = new Date(); RP.c = c; RP.nm = '권할것_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+      sheet('<div class="sub">' + E(nameOf(x)) + '님 · ' + E(D.lab) + '</div><h1>🖼 고객에게 보낼 그림 한 장</h1>' +
+        '<div class="row2" style="margin-top:12px"><button type="button" class="btn g" onclick="HOME_V2.recPicGo(0)">⬇️ 저장</button>' +
+        (g.navigator && g.navigator.share ? '<button type="button" class="btn p" onclick="HOME_V2.recPicGo(1)">💬 카톡으로 보내기</button>' : '') + '</div>' +
+        '<img alt="고객에게 보낼 그림" src="' + c.toDataURL('image/png') + '" style="display:block;width:100%;border:1px solid var(--line2);border-radius:14px;margin-top:12px">' +
+        '<div class="sub" style="margin-top:10px">상품 · 회사 · 금액 없이 「확인해 볼 것」 만 들어가요. 이름은 가려서 넣어요. 맨 아래 내 사진 · 이름은 「고객에게 보낼 한 장」 창에서 바꿔요.</div>' +
+        '<button type="button" class="btn g" style="margin-top:10px" onclick="HOME_V2.recPick(\'' + Q(key) + '\')">← 권할 것으로</button>');
+    };
+    var go2 = function () { K.loadMe(function () { try { draw(); } catch (e) { try { g.toast('그림을 못 그렸어요 — ' + (e && e.message || e)); } catch (e2) {} } }); };
+    if (g.document.fonts && g.document.fonts.load) Promise.all([g.document.fonts.load('900 64px Pretendard'), g.document.fonts.load('500 30px Pretendard')]).then(go2, go2);
+    else go2();
+  }
+  function recPicGo(share) {
+    var A = g.INW_API; if (!A || !RP.c) return;
+    if (share) A.cvShare(RP.c, RP.nm); else A.cvSave(RP.c, RP.nm);
   }
   function prodSend(key) {
     var x = rowOf(key); if (!x) return;
@@ -2892,7 +2953,7 @@
   /* 이번 주 — 날을 누르면 그날 일정 · 오늘이면 동선 */
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var WK_IT = null;
-  var WK_MON = false;   /* 📅 판 X1013 — 「12월」 단추(이 달 남은 날 한 줄씩) · 화면이 떠 있는 동안만 */   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
+  var WK_MON = false;   /* 📅 판 X1015 — 「12월」 단추(이 달 남은 날 한 줄씩) · 화면이 떠 있는 동안만 */   /* 판 X658 — 이번 주 칸이 읽은 달력(접힌 줄 요약이 같은 것을 씀) */
   /* 🗓 판 X720 — <b>이번 주 · 이번 달 연락 계획을 미리 깔아 둡니다</b> (사장님 말씀 2026-12-03 「이번주에서, 왜 자꾸 월간 스케줄
      주간스케줄 정리가 미리 안되어있냐고 / 미리 먼저 해주고, 앞에서 정리하면 새로운 스케줄을 매일 아침마다 정리하는 방식으로」).
      ★ 계획은 <b>달력과 같은 한 곳</b>(cal-plan.js CAL_PLAN.plan · 판 X645 — 단계 규칙대로 다음 연락 날 · 하루 n분 · 안 닿으면 다시).
@@ -2941,7 +3002,7 @@
     var SL = SL0.filter(function (z) { return z.k !== 'plan'; });
     /* 시안처럼 몇 줄만 — 약속이 먼저, 그 밖은 셋까지(나머지는 「외 N건」 · 달력 크게에서 다 봄) */
     SL = wkSort(SL);
-    var SHOW = 4;   /* 판 X1013 — 🟢 네이버 · ✏️ 내 일정이 같이 서서 셋 → 넷 */
+    var SHOW = 4;   /* 판 X1015 — 🟢 네이버 · ✏️ 내 일정이 같이 서서 셋 → 넷 */
     h += SL.length ? SL.slice(0, SHOW).map(function (z) { return wkLine(z, selKey, td); }).join('') + (SL.length > SHOW ? '<div class="tl" style="color:var(--sub2)"><span class="t"></span><span class="x">외 ' + (SL.length - SHOW) + '건 — 달력 크게에서</span></div>' : '')
       : (PL.length ? '' : '<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>');
     if (PL.length) {
@@ -2963,7 +3024,7 @@
     }
     return h + wkAlmNote() + wkFoot();
   }
-  /* 📅 판 X1013 — 사장님 말씀 2026-12-17 「이번주 이건 월간 스케줄을 네이버캘린더에 모두 연동시켜서 각자 할일들을 알람을 미리 계속 띄어줘야만해」
+  /* 📅 판 X1015 — 사장님 말씀 2026-12-17 「이번주 이건 월간 스케줄을 네이버캘린더에 모두 연동시켜서 각자 할일들을 알람을 미리 계속 띄어줘야만해」
      ★ 새 달력 없음 — 「내 캘린더」 원본(mcalItems · naver-cal.js 가 🟢 네이버 줄을 이미 감싸 넣음) 그대로. 단추 셋(오늘 · 이번 주 · 그 달)은 보는 범위만 바꿈.
      ★ 🔔 = 시각이 있고 아직 안 지난 일정 — 폰 알람이 서버에 담겼을 때만(almServerOn() === true) 달음. 모르면 안 달고, 꺼져 있으면 켜는 길을 한 줄로 (1번 · 6번).
        30분 전 알람을 보내는 곳: 약속 = promise-rule · 🟢 네이버 = app/naver-rule.js(팀원은 제목에 이름이 든 줄만) */
@@ -5250,6 +5311,8 @@
     next: function (i) { var r = el('hv2Rail'); if (!r || !r.children.length) return; var n = r.children[(i + 1) % r.children.length]; r.scrollTo({ left: n.offsetLeft - r.offsetLeft, behavior: 'smooth' }); },
     dots: dots,
     day: function (i) { SEL = i; WK_MON = false; paint(); },
+    recPic: function (k) { recPic(k); },
+    recPicGo: function (s) { recPicGo(s); },
     wkGo: function (m) { WK_MON = m === 'mon'; if (m === 'td') SEL = null; else if (m === 'wk' && SEL == null) SEL = (new Date().getDay() + 6) % 7; paint(); },
     night: function () { var h = T(function () { return g.hmNightHtml(); }, ''); sheet('<h1>🌙 오늘 돌아보기</h1><div class="sub">' + E(strip(T(function () { return g.hmNightSub(); }, ''))) + '</div><div style="margin-top:12px">' + (h || '<div class="say">아직 적을 것이 없어요</div>') + '</div>' +
       '<h2>✏️ 내일 다듬을 한 가지</h2><div class="sub">하나 고르면 내일 아침 자비스가 「어제 돌아보기」 에서 먼저 말해요</div><div id="hv2Tune">' + tuneRows(1) + '</div>'); },

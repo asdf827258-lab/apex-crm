@@ -491,7 +491,7 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
-/* ══ 🟢 <b>네이버 일정</b> 알람 (판 X1013 · 사장님 말씀 2026-12-17 「각자 할일들을 알람을 미리 계속 띄어줘야만해」) ══
+/* ══ 🟢 <b>네이버 일정</b> 알람 (판 X1015 · 사장님 말씀 2026-12-17 「각자 할일들을 알람을 미리 계속 띄어줘야만해」) ══
    네이버 줄이 적힌 칸(apex_naver_cal_v1)의 주인 <b>본인 폰에만</b> — 사장님은 사장님 네이버 전부, 팀원은 이름이 든 줄만
    (팀원 몫은 naver-run.js 가 나눠 적음). 아침 8시 「오늘 네이버 일정」 + 시각 있는 일정 30분 전 ⏰.
    ★ 무엇을 언제 보낼지는 app/naver-rule.js(NVR) 한 곳. 칸이 깨졌으면 그 사람은 건너뜀(bad · 1번).
