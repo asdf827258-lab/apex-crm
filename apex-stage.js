@@ -77,7 +77,9 @@ var BOX=[
      그 줄에서 사장님이 못 박으신 자리(2026-09-18 전&후 · 보장분석 · 제안서 비교 · 2026-10-09 예외질환)는 아래 뒤쪽 그대로입니다. */
   /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」. AP 는 <b>만남 · 보장분석</b>까지,
      제안 도구는 다시 PC 줄로 갑니다(판 X858 전 차례 그대로). 보장분석(bojang)은 AP 에도 둡니다 — 만남 자리에서 펴 놓는 것입니다. */
-  items:['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find','bojang']},
+  /* 🧭 판 X1001 — 사장님 말씀 (2026-12-17) 「흐름 별로 정리해서 … 도구 들어가면 바로 확인할 수 있도록」: 보장분석 다음 자리에
+     🧩 보험추천 · 가족 한 장(가족 설계 상담자료 · 상담 레일이 거기서 열림)을 <b>더합니다</b> — 앞 셋(①②③)은 그대로 */
+  items:['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find','bojang','reco']},
  {when:'PC', sub:'제안 · 청약 — 걸리는 것을 풀고, 걸릴 것을 먼저 본다', st:['PC','CS'],
   /* 🪜 판 X858 — 사장님 말씀 (2026-12-12) 「pc가 청약」. 옛 「CS」 줄(청약)이 이 줄이 되었습니다.
      st 의 'CS' 는 <b>옛 뜻으로 적힌 배정 줄</b>(팀 DB 의 「CS」 는 모두 계약 전 · 2026-12-12 셈)이 이 도구를 받게 둔 것입니다.
@@ -388,6 +390,7 @@ var TOOL={
  mikki_talk:{e:'🎣',t:'미끼상품&접촉전략'},
  news_live :{e:'🌐',t:'고객에게 전할 뉴스'},
  sangdam   :{e:'📋',t:'보장분석 상담자료'},
+ reco      :{e:'🧩',t:'보험추천 · 가족 한 장'},   /* 🧭 판 X1001 — AP 줄에 더함 · 메뉴(TABS) 이름과 같은 글자 */
  fp_talk   :{e:'🗣️',t:'재무설계 실전화법서'},
  frmake    :{e:'🔀',t:'보장분석 전&후 만들기'},
  /* ══ 🔄 <b>비포&애프터(baba)는 이제 이 표에 없다</b> ═════════════════
@@ -2089,6 +2092,12 @@ function taSay(src){
    어디선가는 「&lt;b&gt;」 가 그대로 찍힌다 */
 function plain(s){ return String(s==null?'':s).replace(/<[^>]*>/g,''); }
 
+/* 판 X997 — 증권 전달 D+ 표 (polStep 이 this 없이 읽도록 밖에 둡니다 · 뜻은 아래 polSteps 쪽지) */
+var POL_STEPS=[
+    {to:2,  w:'약속', t:'3일 안에 전달 약속 — 「증권 나왔습니다」 카톡부터'},
+    {to:7,  w:'전달', t:'7일 안에 얼굴 보고 전달'},
+    {to:1e9,w:'넘김', t:'7일 넘김 — 오늘 전달 약속부터', late:1}
+  ];
 g.APEX_STAGE={
   order:ORDER,
   go:GO,
@@ -2167,6 +2176,26 @@ g.APEX_STAGE={
   needs:function(s){
     return { won:(s==='계약완료'||s==='증권전달'||s==='소개완료'),
              pol:(s==='증권전달'||s==='소개완료') };
+  },
+  /* 📜 <b>증권전달 D+ 할 일</b> — 판 X997 · 사장님 말씀 (2026-12-17) 「D+ 할 일 자동부터 진행해」.
+     『보험증권 전달 전략』 02 · 타이밍(증권 도착 당일 카톡 → D+3 약속 → D+7 대면)을 <b>표 하나</b>로 둡니다 (5번).
+     ★ <b>계약일부터</b> 셉니다 — 증권 「도착일」 칸은 없습니다. 지어 세지 않고 그렇게 적습니다 (1번).
+       계약일이 비면 null — 「며칠째인지 몰라요」 를 부르는 쪽이 적습니다.
+     ★ D+30(첫 보험료) · D+90(석 달 확인)은 여기 안 둡니다 — 이미 <b>계약 마디</b>(index.html MST_FIXED
+       1개월 「증권 전달 · 첫 확인」 · 3개월 「빠져나가는 날 확인」)가 그 일을 합니다. 두 곳에 두면 같은 분께
+       같은 날 두 번 연락하게 됩니다 (5번).
+     ★ 지금 읽는 곳은 홈 「🛰 자비스가 챙기는 중」 의 📄 증권 전달 줄 하나입니다. 다른 화면에 D+ 를 세울 때도
+       새 표를 만들지 말고 polStep 을 부르십시오 (5번). */
+  polSteps:POL_STEPS,
+  polStep:function(cAt){
+    var at=String(cAt||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(at))return null;
+    var t=new Date(),p=at.split('-');   /* 이 기기의 날짜로 셉니다 — UTC 로 세면 아침 9시 전에 하루 늦습니다 */
+    var d=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(+p[0],p[1]-1,+p[2]))/86400000);
+    if(!(d>=0))return null;   /* 앞날 계약일은 세지 않습니다 */
+    var L=POL_STEPS,i;
+    for(i=0;i<L.length;i++)if(d<=L[i].to)return {d:d,dl:'D+'+d,w:L[i].w,t:L[i].t,late:!!L[i].late};
+    return null;
   },
   /* 다음 단계 — <b>차례 안에 있는 것만</b> 돌려준다 */
   next:function(s){ var t=GO[s]||''; return (ORDER.indexOf(t)>=0)?t:''; },
