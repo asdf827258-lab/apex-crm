@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════════
-   check-sinip.js — 🎓 신입 4주 교과서 (판 X838)
+   check-sinip.js — 🎓 정착 4주 교과서 (판 X838)
    사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
    채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
 
@@ -102,8 +102,8 @@ is(D.N.length >= 1 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n =
 is([43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(43 300클럽 기준)은 요청 목록에 있다');
 
 console.log('\n[4] 본체에 붙었나');
-is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
-is(/\{id:'sinip',[^}\n]*title:'신입 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X939)');
+is(/\{id:'sinip',[^}]*title:'정착 4주 교과서'/.test(IX), 'TABS 에 정착 4주 교과서');
+is(/\{id:'sinip',[^}\n]*title:'정착 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X939)');
 is(/else if\(tab==='sinip'\)\{?dyn\.innerHTML=renderSinipPage\(\);/.test(IX) && /<iframe src="sinip\.html"/.test(IX), "go('sinip') 이 sinip.html 을 띄운다");
 is(/var T_SKIN=\{[^}]*\bsinip:1/.test(IX), 'T_SKIN — 다른 교육 화면과 같은 옷');
 is(/\{id:'bohum',icon:'📕',title:'보험 마스터 아카데미'/.test(IX), '「보험 마스터 아카데미」 는 그대로 (건드리지 않음)');
@@ -506,4 +506,4 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
-function fin2() { console.log(bad ? '\n✗ 신입 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 신입 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }
+function fin2() { console.log(bad ? '\n✗ 정착 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 정착 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }
