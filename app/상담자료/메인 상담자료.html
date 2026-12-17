@@ -3103,6 +3103,62 @@
     @media print{ #famSayBtn, #famSayBox{ display:none !important; } }
     /* 아래 띠(apex-deck.js) — 밤 남색 한 가지 */
     #apexDeckBar{ background:var(--rr-ink) !important; }
+
+    /* ═══ 판 X1025 — 우리의 분석은 왜 다른가 (#s8) ═══ */
+    #s8 .anw{ max-width:1240px; }
+    #s8 .anw-h{ font-size:clamp(38px,4.6vw,62px) !important; }
+    #s8 .anw-sub{ margin-top:10px; font-size:24px; color:var(--rr-mute); }
+    #s8 .anw-sub b{ color:var(--rr-acc); }
+    #s8 .anw-grid{ position:relative; margin-top:26px; border-top:2px solid var(--rr-ink); }
+    #s8 .anw-row{ display:grid; grid-template-columns:230px repeat(5,1fr); align-items:center; border-bottom:1px solid var(--rr-line); }
+    #s8 .anw-row > div{ padding:12px 10px; text-align:center; }
+    #s8 .anw-lab{ text-align:left !important; font-size:18px; font-weight:700; color:var(--rr-ink); }
+    #s8 .anw-st .c{ font-size:21px; font-weight:800; color:var(--rr-ink); }
+    #s8 .anw-st .c b{ color:var(--rr-acc); }
+    #s8 .anw-cost .c{ font-size:20px; color:var(--rr-mute); }
+    #s8 .anw-cost .c i{ font-style:normal; font-size:16px; }
+    #s8 .anw-b .c b{ font-size:28px; color:#6b7686; }
+    #s8 .anw-b .c.z b{ color:#c2c9d3; }
+    #s8 .anw-a{ background:#f7f2ea; }
+    #s8 .anw-a .anw-lab{ color:var(--rr-acc); }
+    #s8 .anw-a .c b{ display:block; font-size:32px; color:var(--rr-acc); font-family:var(--rr-serif); }
+    #s8 .anw-a .c.z b{ font-size:20px; color:var(--rr-mute); font-family:inherit; }
+    #s8 .anw-a .c small{ display:block; margin-top:4px; font-size:14px; color:var(--rr-mute); }
+    #s8 .anw-a .c small em{ font-style:normal; color:var(--rr-acc); font-weight:700; }
+    #s8 .anw-line{ position:absolute; left:230px; right:0; top:-2px; height:4px; }
+    #s8 .anw-line i{ display:block; height:100%; background:var(--rr-acc); transform-origin:left; }
+    #s8 .anw-sum{ display:flex; justify-content:center; align-items:baseline; gap:22px; margin-top:22px; font-size:22px; color:var(--rr-ink); }
+    #s8 .anw-sum b{ font-family:var(--rr-serif); font-size:34px; }
+    #s8 .anw-tb{ color:#6b7686; } #s8 .anw-ta{ color:var(--rr-acc); font-size:44px !important; }
+    #s8 .anw-arr{ color:var(--rr-gold); font-size:30px; }
+    #s8 .anw-msg{ margin-top:14px; text-align:center; font-family:var(--rr-serif); font-size:34px; font-weight:700; color:var(--rr-ink); }
+    #s8 .anw-msg b{ color:var(--rr-acc); }
+    #s8 .anw-foot{ margin-top:14px; text-align:center; font-size:13px; color:var(--rr-mute); }
+    /* 움직임 — 켜진 쪽에서만, 화면에서만. 인쇄 · 꺼진 쪽은 전부 선 채로 (check-deckprint) */
+    @media screen and (prefers-reduced-motion:no-preference){
+      #s8.active .anw-line i{ animation:anwLine 4s .6s ease-out both; }
+      #s8.active .anw-b .c, #s8.active .anw-a .c, #s8.active .anw-sum, #s8.active .anw-msg{ animation:anwIn .5s ease-out both; }
+      #s8.active .anw-b .c{ animation-delay:.5s; }
+      #s8.active .anw-a .c:nth-child(2){ animation-delay:1.2s; } #s8.active .anw-a .c:nth-child(3){ animation-delay:2s; }
+      #s8.active .anw-a .c:nth-child(4){ animation-delay:2.8s; } #s8.active .anw-a .c:nth-child(5){ animation-delay:3.6s; }
+      #s8.active .anw-a .c:nth-child(6){ animation-delay:4.4s; }
+      #s8.active .anw-sum{ animation-delay:5.2s; } #s8.active .anw-msg{ animation-delay:6s; }
+    }
+    @media (max-width:760px){
+      #s8 .anw-sub{ font-size:17px; }
+      #s8 .anw-row{ grid-template-columns:repeat(5,1fr); }
+      #s8 .anw-row > div{ padding:6px 2px; }
+      #s8 .anw-lab{ grid-column:1/-1; padding:10px 2px 0 !important; font-size:14px; }
+      #s8 .anw-st .anw-lab{ display:none; }
+      #s8 .anw-st .c{ font-size:13px; } #s8 .anw-cost .c, #s8 .anw-cost .c i{ font-size:12px; }
+      #s8 .anw-b .c b{ font-size:15px; } #s8 .anw-a .c b{ font-size:17px; } #s8 .anw-a .c.z b{ font-size:12px; }
+      #s8 .anw-a .c small{ font-size:10.5px; }
+      #s8 .anw-line{ left:0; }
+      #s8 .anw-sum{ flex-wrap:wrap; gap:6px 12px; font-size:15px; } #s8 .anw-sum b{ font-size:22px; } #s8 .anw-ta{ font-size:28px !important; }
+      #s8 .anw-msg{ font-size:22px; } #s8 .anw-foot{ font-size:11px; }
+    }
+    @keyframes anwLine{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+    @keyframes anwIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
   </style>
 </head>
 
@@ -4525,31 +4581,26 @@
 
     <!-- CHAPTER 2 표지 -->
     <div class="slide" id="s8">
-      <div class="slide-bg">
-        <div class="grid-bg"></div>
-        <div class="orb" style="top:-100px;right:-80px;width:500px;height:500px;background:#a855f7;opacity:.15;border-radius:50%;filter:blur(80px);"></div>
-        <div class="orb" style="bottom:-100px;left:-80px;width:400px;height:400px;background:#a855f7;opacity:.1;border-radius:50%;filter:blur(80px);"></div>
-      </div>
-      <div class="slide-content chapter-cover">
-        <div class="animate-up opacity-0 delay-1">
-          <span class="ch-tag" style="background:rgba(168,85,247,.15);color:#c4b5fd;border:1px solid rgba(168,85,247,.3);">CHAPTER 2</span>
-        </div>
+      <!-- 판 X1025 — 「AI 점검」 표지 → 「우리의 분석은 왜 다른가」 (2026-12-17 사장님 말씀)
+           숫자는 ba-report.html 견본(홍길동 님 · 45세 · 폐암 3기 예시)의 stageCalc 그대로다 — 「지금(전)」 · 「조정 후(후)」.
+           ★ 여기 숫자를 고치려면 보고서 쪽 견본을 고친다. check-famdeck [17] 이 두 곳을 견준다 (5번 — 같은 것을 두 곳에). -->
+      <div class="slide-bg"></div>
+      <div class="slide-content anw">
+        <div class="animate-up opacity-0 delay-1"><span class="slide-label">우리의 분석</span></div>
         <div class="animate-up opacity-0 delay-2">
-          <div class="ch-title"><span class="gradient-text">내 보험 상태</span> 점검<br>AI 가 3분 안에 분석해 드립니다</div>
+          <div class="slide-title anw-h">우리의 분석은 <span class="gradient-text">왜 다른가</span></div>
+          <div class="anw-sub">진단 한 번이 아니라, 치료 <b>한 바퀴</b>를 봅니다</div>
         </div>
-        <div class="animate-up opacity-0 delay-3">
-          <div class="ch-desc">증권 사진 한 장이면 끝 — 회사·특약·청구 가능액·갱신 여부까지 자동 분석. 가입자 70%가 모르는 청구 가능 항목을 빠짐없이 짚어드립니다.</div>
+        <div class="anw-grid">
+          <div class="anw-line"><i></i></div>
+          <div class="anw-row anw-st"><div class="anw-lab"></div><div class="c"><b>①</b> 진단</div><div class="c"><b>②</b> 항암약물</div><div class="c"><b>③</b> 수술</div><div class="c"><b>④</b> 방사선</div><div class="c"><b>⑤</b> 유지 · 추적</div></div>
+          <div class="anw-row anw-cost"><div class="anw-lab">치료에 든 돈</div><div class="c" data-st="0" data-v=""><i>급여 · 5%</i></div><div class="c" data-st="1" data-v="1680">1,680만</div><div class="c" data-st="2" data-v="1000">1,000만</div><div class="c" data-st="3" data-v=""><i>급여 · 5%</i></div><div class="c" data-st="4" data-v="5460">5,460만</div></div>
+          <div class="anw-row anw-b"><div class="anw-lab">진단비만 보는 분석</div><div class="c" data-st="0" data-v="2000"><b>2,000만</b></div><div class="c z" data-st="1" data-v="0"><b>0</b></div><div class="c" data-st="2" data-v="21"><b>21만</b></div><div class="c z" data-st="3" data-v="0"><b>0</b></div><div class="c z" data-st="4" data-v="0"><b>0</b></div></div>
+          <div class="anw-row anw-a"><div class="anw-lab">치료 한 바퀴를 보는 분석</div><div class="c" data-st="0" data-v="5000"><b>5,000만</b><small>암 진단비</small></div><div class="c" data-st="1" data-v="4000"><b>4,000만</b><small>주요치료비 · 급여+비급여</small></div><div class="c" data-st="2" data-v="21"><b>21만</b><small><em>로봇수술비 · 빈칸</em></small></div><div class="c z" data-st="3" data-v="0"><b>②에서 이미</b><small>같은 해 1번</small></div><div class="c" data-st="4" data-v="4000"><b>4,000만</b><small>해가 바뀌면 다시</small></div></div>
         </div>
-        <div class="animate-up opacity-0 delay-4">
-          <div class="ch-sections">
-            <span class="ch-section-pill">📎 진료기록·증권 통합 업로드</span>
-            <span class="ch-section-pill">🔍 내 보험 상태 점검 + 받을 돈 추정</span>
-            <span class="ch-section-pill">📊 포트폴리오 분석</span>
-          </div>
-        </div>
-        <div class="animate-up opacity-0 delay-5">
-          <div class="ch-hint">→ 다음 슬라이드부터 시작</div>
-        </div>
+        <div class="anw-sum"><span>진단비만 보면 <b class="anw-tb" data-v="2021">2,021만</b></span><span class="anw-arr">→</span><span>한 바퀴를 보면 <b class="anw-ta" data-v="13021">1억 3,021만</b></span></div>
+        <div class="anw-msg">모든 치료의 <b>한순간도</b> 놓치지 않도록</div>
+        <div class="anw-foot">45세 · 폐암 3기 <b>예시</b> — 보장분석 전·후 보고서 견본에서 발췌 · 든 돈은 면역항암(급여 기준 밖일 때) · 로봇수술(비급여) 예시값 · 빈칸도 숨기지 않습니다 · 지급은 약관 · 심사 결과에 따릅니다</div>
       </div>
     </div>
 
@@ -11397,7 +11448,7 @@ ${JSON.stringify(insurances.map(i => ({
       { idx: 4,  chap: 'CH 1',  title: '실효 부활 사례' },
       { idx: 5,  chap: 'CH 1',  title: '토탈 케어 서비스' },
       { idx: 6,  chap: 'CH 1',  title: '컨설턴트 프로필' },
-      { idx: 7,  chap: 'CH 2',  title: 'Chapter 2 인트로' },
+      { idx: 7,  chap: 'CH 2',  title: '🧭 우리의 분석은 왜 다른가' },
       { idx: 8,  chap: 'CH 2',  title: '🔍 내 보험 상태 바로 알기' },
       { idx: 9,  chap: 'CH 2',  title: '📊 보장 분석표' },
       { idx: 10, chap: 'CH 3',  title: 'Chapter 3 인트로' },
@@ -11613,7 +11664,7 @@ ${JSON.stringify(insurances.map(i => ({
       s5: [3, '① 말 한마디가 4,000만 원을 만든 이야기예요.<br>② 같은 병, 같은 보험인데도 병원에서 어떻게 말씀하셨는지, 서류를 어떻게 챙기셨는지에 따라 받는 돈이 달라져요.<br>③ (사례 카드를 하나 열며) 이건 실제로 받아 드린 알림이에요. 이름이랑 계좌는 가렸어요.<br>④ 위에 적힌 건 그동안 받아 드린 합계예요. 자랑하려는 게 아니라, 아프실 때 제가 옆에 있으면 이런 일이 생긴다는 걸 보여 드리고 싶어서요.', '카드 하나만 열어 보여 드립니다. 「누구나 이만큼 받는다」 로 들리지 않게 — 지급은 약관 · 심사 결과에 따릅니다. 개인정보 가림을 열기 전에 한 번 더 봅니다.'],
       s6: [3, '① 보험만 드리는 게 아니에요. 필요하실 때 이런 도움도 같이 드려요.<br>· <b>헬스케어</b> — 24시간 건강상담, 병원 · 의사 안내, 큰 병원 진료예약 대행, 간호사 동행 같은 거예요.<br>· <b>개인사업자 · 법인</b> — 요즘은 직장인분들도 절세나 노후 자금을 많이 궁금해하세요.<br>· <b>교통사고</b> — 보험사는 내 편만은 아니에요. 처음부터 같이 챙겨요.<br>· <b>손해사정사 협력</b> — 보험금 다툼이 생기면 전문가와 함께해요.<br>② 이 중에 요즘 제일 궁금하신 게 있으세요? (고르신 칸만 열어요)', '다 열지 말고 고객이 고른 한 칸만 엽니다. 헬스케어 서비스는 상품 · 회원 등급마다 다르니 안내서로 확인. 세제 혜택은 요건 충족 시에만 — 판단은 세무 전문가와 함께.'],
       s3: [3, '① 이제 고객님 보험을 볼게요. 먼저 하나만 여쭤볼게요. 이 보험들, <b>누가 관리하고 있나요?</b><br>② 어떤 경로로 가입하셨어요? 지인 소개, 전화, 홈쇼핑, 인터넷… (같이 체크)<br>③ 청구를 대신 챙겨 주는 분이 있으세요? 병원 서류가 뭔지 알려 주는 분은요?<br>④ 지금 담당자분께 전화하면 바로 연결되세요?<br>⑤ 말 한마디 때문에 큰돈을 받기도 하고, 아예 못 받기도 해요. 그래서 <b>관리하는 사람</b>이 중요해요.', '체크만 받고 판단하지 않습니다 — 전 담당자를 깎아내리지 않습니다. 숨은 보험금 통계는 열면 출처까지 읽어 드립니다.'],
-      s8: [1, '① 이제 고객님 보험을 같이 점검해 볼게요.<br>② 증권 사진이나 진료기록만 주시면 AI가 금방 정리해 줘요. 어느 회사, 어떤 특약, 갱신형인지, 받을 수 있는 돈이 있는지까지요.<br>③ 혹시 증권 사진 갖고 계세요? 아까 미리 주셨으면 지금 읽고 있어요.<br>④ 사진 한 장이면 돼요. 정리가 다 되면 같이 한 건씩 볼게요.', '아래 📎 띠의 상태를 먼저 봅니다. AI 결과는 참고용 — 최종은 약관 · 보험사 기준입니다.'],
+      s8: [2, '① (가만히 두세요 — 위 줄이 저절로 한 칸씩 채워집니다) 보통 보험 분석은 「암 걸리면 얼마 나와요?」 하나만 봐요. 진단비 한 칸이요.<br>② 그런데 암은 진단으로 끝나지 않아요. 항암약물, 수술, 방사선, 그리고 해를 넘겨 유지 치료까지 — 이렇게 한 바퀴를 돌아요. 위에 회색 줄이 「진단비만 보는 분석」이에요. 첫 칸 말고는 거의 비어 있죠.<br>③ 저희는 이 다섯 칸을 하나씩 다 봐요. 진단 때 얼마, 항암 때 얼마, 해가 바뀌면 또 얼마. 같은 분 보험을 이렇게 다시 짜면 2천만 원 남짓이던 게 1억 3천만 원까지 이어져요.<br>④ 그리고 빈칸도 숨기지 않아요. 수술 칸 보시면 아직 비어 있죠 — 이런 자리를 고객님과 같이 보면서 「여기는 채울까요, 둘까요?」 여쭤봐요.<br>⑤ 그래서 저희 일은 가입이 아니라, <b>치료의 한순간도 놓치지 않도록</b> 곁에 있는 거예요. 이제 고객님 보험도 이렇게 한 바퀴로 봐 드릴게요.', '숫자는 보장분석 전·후 보고서 견본(45세 · 폐암 3기 예시) 그대로입니다 — 「예시」 라고 꼭 말합니다. 지급은 약관 · 심사 결과에 따릅니다. 다음 장에서 증권을 받습니다.'],
       s9: [3, '① 여기에 올리면 돼요. 진료기록은 심평원 사이트에서 받으실 수 있어요.<br>② 진료기록이랑 증권을 같이 올리면, 청구할 수 있는 돈까지 찾아봐요.<br>③ 새 보험을 생각하시면 꼭 여쭤봐야 하는 게 있어요. 최근에 병원 다니신 것, 입원 · 수술하신 것, 큰 병 진단받으신 것이요. 이건 보험사에 <b>알려야 할 의무</b>가 있어요.<br>④ 드시는 약 있으세요? 혈압, 당뇨, 고지혈 약이요.', '알릴 기간은 상품마다 다를 수 있으니 청약서 질문 그대로 여쭙니다. 주민번호는 화면에 넣지 않습니다.'],
       s10: [3, '① AI가 읽은 결과예요. 고객님 보험이 어디에 몰려 있는지 동그라미 그래프로 보여요.<br>② 아래 목록은 보험 한 건씩이에요. 눌러서 같이 확인하고, 틀린 건 바로 고칠게요.<br>③ 세 가지만 같이 볼게요. 하나, 보험료가 더 안 오르게 되어 있나요? 둘, 치료비가 반복해서 나오나요? 셋, 진단비는 충분한가요?', '⚠ 표시는 AI 확신도가 낮은 칸 — 같이 검토합니다. 결과는 참고용이고 최종은 약관 · 보험사 기준입니다.'],
       s11: [2, '① 지금 가입하신 보험, 80세까지 지켜 드릴 수 있을까요?<br>② 갱신형은 처음엔 싸요. 그런데 몇 년마다 보험료가 다시 정해져서, 나이 들수록 크게 오를 수 있어요.<br>③ 젊을 때 몇만 원이던 게 나이 들어 몇 배가 되면, 정작 제일 필요한 노후에 보험료가 부담돼서 해지하게 돼요.<br>④ 그래서 평생 갈 보장은 보험료가 안 오르는 비갱신으로, 일하는 동안만 크게 필요한 건 갱신형으로 나눠요.', '화면 금액은 예시입니다 — 실제 갱신 보험료는 상품 · 나이 · 손해율에 따라 다릅니다.'],
