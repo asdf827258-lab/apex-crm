@@ -3368,10 +3368,10 @@ var STD=[
   {k:'canLiv', n:'암 생활비 (진단 뒤 매달)',s:'암 생활비',u:'M',std:0,syn:['암생활비','암생활자금','암생활']},
   {k:'radIM',  n:'세기조절 방사선 치료비 (IMRT · 토모)',s:'세기조절 방사선',u:'L',std:0,syn:['세기조절','IMRT','토모테라피']},
   {k:'robotS', n:'암 로봇수술비 (다빈치 등)',s:'암 로봇수술',u:'L',std:0,syn:['로봇수술','다빈치']},
-  {k:'cantxN', n:'비급여 암 주요치료비 (비급여만)',s:'비급여 암주요치료비',u:'L',std:0,
+  {k:'cantxN', n:'비급여 암 주요치료비 (비급여만)',s:'비급여 암주요치료비',rng:'비급여만',u:'L',std:0,
    syn:['비급여암주요치료비','암주요치료비(비급여','비급여암주요','본인부담포함)암주요치료비','비급여(전액본인부담']},
-  {k:'cantxG', n:'급여 암 주요치료비 (급여만)',s:'급여 암주요치료비',u:'L',std:0,syn:['암주요치료비(급여)','암주요치료비(급여,','급여암주요치료비'],not:['비급여']},
-  {k:'cantx',  n:'암 주요치료비 (급여 · 비급여 모두)',s:'암주요치료비',u:'L',std:3000,syn:['암주요치료비','주요치료비','암특정치료비'],not:['비급여','순환계','뇌혈관','심혈관','심장']},
+  {k:'cantxG', n:'급여 암 주요치료비 (급여만)',s:'급여 암주요치료비',rng:'급여만',u:'L',std:0,syn:['암주요치료비(급여)','암주요치료비(급여,','급여암주요치료비'],not:['비급여']},
+  {k:'cantx',  n:'암 주요치료비 (급여 · 비급여 모두)',s:'암주요치료비',rng:'급여 · 비급여 둘 다',u:'L',std:3000,syn:['암주요치료비','주요치료비','암특정치료비'],not:['비급여','순환계','뇌혈관','심혈관','심장']},
   {k:'target', n:'표적항암 약물허가 치료비',u:'L',std:3000,syn:['표적항암','표적항암약물','표적치료']},
   {k:'immuno', n:'면역항암 치료비',u:'L',std:3000,syn:['면역항암','면역치료','키트루다','옵디보']},
   {k:'antican',n:'항암방사선 치료비',u:'L',std:1000,syn:['항암방사선','방사선치료'],not:['표적','약물']},
@@ -11374,9 +11374,9 @@ function ppLoose(lines){
     if(name.length<2||name.length>80)return;
     rows.push({raw:L.slice(0,90),name:name,v:last.v,usd:null,tbl:/\d\s*년\s*납|\d\s*세\s*만기|\d\s*년\s*\/\s*\d|종신/.test(L.slice(last.i))});});
   return rows;}
-function ppOpts(sel){
+function ppOpts(sel){   /* 판 X1013 — 이름만으로 범위가 안 보이는 칸(rng)은 고르는 칸에도 범위를 적는다: 「암주요치료비 · 급여 · 비급여 둘 다」 */
   return '<option value="">— 넣지 않음 —</option>'+STD.map(function(g){return '<optgroup label="'+esc(g.mid)+'">'+
-    g.rows.map(function(r){return '<option value="'+r.k+'"'+(r.k===sel?' selected':'')+'>'+esc(SNAME[r.k])+' ('+UNIT_FULL[r.u]+')</option>';}).join('')+'</optgroup>';}).join('');}
+    g.rows.map(function(r){return '<option value="'+r.k+'"'+(r.k===sel?' selected':'')+'>'+esc(SNAME[r.k])+(r.rng?' · '+r.rng:'')+' ('+UNIT_FULL[r.u]+')</option>';}).join('')+'</optgroup>';}).join('');}
 function ppPreview(){   /* 판 X904 — 월 보험료는 원으로 받고 되읽습니다(만원 칸이면 제안서대로 61200 을 치면 월 6억) */
   var X=window.__PP;if(!X)return '';var P=X.P;
   function inp(f,ph,w){return '<input value="'+esc(P[f]||'')+'" placeholder="'+ph+'" style="width:'+(w||140)+'px" oninput="__PP.P.'+f+'=this.value">';}
