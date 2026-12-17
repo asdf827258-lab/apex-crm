@@ -669,6 +669,7 @@
       '#inwWho .em{padding:16px;text-align:center;color:#4E5968}',
       '#inwLong .sent{margin:12px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px}#inwLong .sent .st{font-weight:900;font-size:16px;color:#191F28}#inwLong .sent .st small{display:block;font-weight:600;font-size:14px;color:#4E5968}#inwLong .sent>button{width:100%;margin-top:8px;background:#F76707;color:#fff}#inwLong .sent .sr{font-size:14px;color:#191F28;background:#fff;border:1px solid #F1E3D3;border-radius:10px;padding:8px 10px;margin-top:6px}#inwLong .sent .sr b{color:#E8590C}#inwLong .sent .sh{font-size:13px;color:#4E5968;margin-top:6px}#inwLong .sent .rb{display:block;width:100%;margin-top:6px;min-height:44px;border:0;border-radius:10px;background:#1A56DB;color:#fff;font-weight:900;font-size:14px;cursor:pointer}#inwLong .sent .rb.g{background:#F2F4F6;color:#191F28}#inwWho .it em{font-style:normal;font-weight:900;color:#1A56DB}',
       '#inwWho .it .go{background:#F76707;color:#fff;border-radius:10px;padding:6px 12px}#inwWho .it[disabled]{opacity:.5}',
+      '#inwLong .msg{background:#F7F8FA;border-radius:14px;padding:10px;margin-bottom:10px}#inwLong .msg .len{margin:8px 0}#inwLong .msg textarea{width:100%;box-sizing:border-box;border:1.5px solid #B9D1F5;border-radius:12px;padding:10px;font-size:15px;line-height:1.55;font-family:inherit;resize:vertical}#inwLong .msg .acts{margin:6px 0 0}',
       '#inwLong .len{display:flex;gap:4px;background:#F2F4F6;border-radius:14px;padding:4px;margin-bottom:10px}#inwLong .len button{flex:1;background:transparent;color:#4E5968}#inwLong .len button.on{background:#fff;color:#1B64DA;box-shadow:0 1px 4px rgba(0,0,0,.12)}'
     ].join('');
     document.head.appendChild(s);
@@ -686,6 +687,7 @@
       '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
       picBar() +
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
+      msgHtml(P) +   /* 💬 판 X1019 — 카톡 문구 셋 고르기 */
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
       npHtml(P) +   /* 📰 판 X927 — 오래됨 알림 + 새 뉴스 모아줘 */
@@ -695,6 +697,39 @@
       '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
+  /* ══ 💬 카톡 문구 셋 — 짧게 · 물어보며 · 만나자고 (판 X1019) ══
+     사장님 말씀 2026-12-17 「이미지 + 카톡 문구까지 맞추어서 … 내가 어떤 글을 선택할수 있도록」.
+     ★ 다정하게 · 묻는 말을 섞어서 · 결론(「비과세입니다」 · 「받으실 수 있어요」) 없이 · 숫자 없이 · 고객 이름 없이(「고객님」).
+     고른 말투는 이 기기에 기억 · 고친 글은 이 한 장에만. */
+  var MSG_KEY = 'apex_inw_tone';
+  var MSG = { tone: '', edit: {} };
+  function msgTopic(P) {
+    if (P && P._pol) { var k = polStrip(P._pol.kicker || ''); return /^(오늘의|정책) 소식$|^보험 소식$/.test(k) || !k ? polStrip((P._pol.hook || [])[0] || P.title || '이번') : k; }
+    var c = polStrip((P && P.cat) || ''); return c ? c + ' 보장' : '보장';
+  }
+  var MSG_TONES = [['short', '💬 짧게'], ['ask', '🙋 물어보며'], ['meet', '☕ 만나자고']];
+  function msgText(P, tone) {
+    var T = '「' + msgTopic(P) + '」';
+    if (tone === 'short') return '고객님, 오늘 ' + T + ' 소식이 있어서 한 장으로 정리해 봤어요.\n시간 되실 때 한번 보세요 :)';
+    if (tone === 'meet') return '고객님, 한 번 챙겨 보시면 좋을 ' + T + ' 소식이라 보내 드려요.\n다음에 잠깐 차 한잔하면서 고객님 것도 같이 봐 드릴까요?';
+    return '고객님, 잘 지내셨어요?\n오늘 ' + T + ' 소식이 나와서 생각나 보내 드려요.\n혹시 이 부분 한 번 챙겨 보셨을까요?\n사람마다 달라서요, 궁금하시면 편하게 물어봐 주세요.';
+  }
+  function msgTone() { if (!MSG.tone) { try { MSG.tone = localStorage.getItem(MSG_KEY) || ''; } catch (e) {} } return /^(short|ask|meet)$/.test(MSG.tone) ? MSG.tone : 'ask'; }
+  function msgId(P) { return (P && (P.id || P.title)) + '|' + msgTone(); }
+  function msgNow() { var P = LONG.P; if (!P) return ''; var k = msgId(P); return MSG.edit.hasOwnProperty(k) ? MSG.edit[k] : msgText(P, msgTone()); }
+  function msgHtml(P) {
+    var t = msgTone();
+    return '<div class="msg" id="inwMsg"><b>💬 카톡 문구 고르기</b><div style="font-size:15px;color:#4E5968">고른 문구는 「카톡으로 보내기」 때 같이 복사돼요</div>' +
+      '<div class="len">' + MSG_TONES.map(function (x) { return '<button class="' + (t === x[0] ? 'on' : '') + '" onclick="inwMsgTone(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<textarea id="inwMsgT" rows="5" oninput="inwMsgEdit(this.value)">' + E(msgNow()) + '</textarea>' +
+      '<div class="acts"><button class="g" onclick="inwMsgCopy()">📋 문구 복사</button></div></div>';
+  }
+  window.inwMsgTone = function (k) {
+    MSG.tone = k; try { localStorage.setItem(MSG_KEY, k); } catch (e) {}
+    var el = document.getElementById('inwMsg'); if (el && LONG.P) el.outerHTML = msgHtml(LONG.P);
+  };
+  window.inwMsgEdit = function (v) { if (LONG.P) MSG.edit[msgId(LONG.P)] = '' + v; };
+  window.inwMsgCopy = function () { var t = msgNow(); if (t) copyT(t); };
   function picBar() {
     var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '표지', story: '사례' };
     var slots = slotsOf(P);
@@ -721,7 +756,7 @@
     }, 'image/png');
   }
   window.inwLongSave = function () { cvSave(LONG.c, longName()); };
-  window.inwLongShare = function () { cvShare(LONG.c, longName()); };
+  window.inwLongShare = function () { var t = msgNow(); if (t) { copyT(t); } cvShare(LONG.c, longName()); };   /* 💬 판 X1019 — 문구도 같이 복사(카톡에서 그림 아래 붙여 넣기) */
   window.inwLongClose = function () { window.inwWhoClose(); var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
@@ -1526,7 +1561,7 @@
   var LIVE_MK = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스';
   function hubWrap(h) {
     if (h.indexOf('<div id="cnHost"') < 0) return h;
-    h = h.replace('<div id="cnHost"', nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');
+    h = h.replace('<div id="cnHost"', nwsDoor() + nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');   /* ⭐ 판 X1019 — 추천 먼저 */
     if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, '<div id="nwcNews"></div>' + LIVE_MK);
     return h;
   }
@@ -1546,6 +1581,165 @@
     }
     hubFloat();
     try { if (document.addEventListener) document.addEventListener('DOMContentLoaded', hubFloat); } catch (e) {}
+  })();
+
+  /* ══ 📰 고객에게 보낼 뉴스 — ⭐ 추천 먼저 · 그다음 고르기 (판 X1019) ══
+     사장님 말씀 2026-12-17 「뉴스 고객에게 보내는건 정책상품 뉴스, 금리 좋은 뉴스. 오늘의 뉴스 / 이미지 + 카톡 문구까지 맞추어서 정리하고
+     내가 어떤 글을 선택할수 있도록 글과 이미지에 대한 메뉴를 만들어서 선택해서 보낼수 있도록해」
+     → 「우리가 가진 시스템으로 고객들을 터치하는데 있어서 고민 하지 않도록 먼저 추천 띄우고 그 다음에 고를수 있도록 하자!
+        상품전략기에 뉴스부터 정책상품 뉴스까지 다 만들 수 있으니까」
+     ★ 새로 만드는 것은 「고르는 창」 하나 — 글은 이미 받아 둔 것(📰 고객에게 전할 뉴스 NLIVE · 📌 팀에 올린 소식 · 대표가 올린 소식 ·
+       오늘의 카드뉴스 · 상품전략기 상품), 그림 · 저장 · 카톡 · 보낸 기록은 📜 한 장 창(openP) 그대로 (5번).
+     ★ 기사 제목 · 언론사 · 날짜는 그대로 옮기고 본문은 옮기지 않는다 · 숫자를 만들지 않는다 (1번 · 9번).
+     ★ ⭐ 추천은 까닭을 말한다(오늘 나온 기사 · 팀에 올린 소식 · 답장이 잘 온 갈래 · 이번 주 아직 안 보낸 주제). */
+  var NWS = { tab: '', busy: 0, L: null };
+  var NWS_TABS = [['pol', '📜 정책·상품'], ['rate', '💰 금리'], ['today', '🌐 오늘의 뉴스']];
+  var NWS_RATE = /금리|예금|적금|저축|ISA|IRP|연금저축|파킹|특판|이자|채권/;
+  var NWS_GOOD = /특판|최고|우대|높은|절세|혜택|비과세|세액공제|더 받|올려/;
+  /* 주제(=보낸 기록의 「갈래」) — 제목에 든 낱말 하나. 없으면 갈래 이름 */
+  var NWS_TOPIC = ['ISA', 'IRP', '연금저축', '퇴직연금', '국민연금', '기초연금', '연금', '실손', '간병', '치매', '암', '건강보험', '자동차보험', '운전자', '예금', '적금', '금리', '세금', '연말정산', '상속', '증여', '부동산', '전세', '대출', '지원금', '정책자금', '소상공인', '출산', '청년'];
+  function nwsTopic(t, dflt) { var i; t = '' + (t || ''); for (i = 0; i < NWS_TOPIC.length; i++) if (t.indexOf(NWS_TOPIC[i]) >= 0) return NWS_TOPIC[i]; return dflt; }
+  function nwsToks(t) { return polStrip(t).replace(/[^가-힣A-Za-z0-9%.]+/g, ' ').split(' ').filter(function (w) { return w.length >= 2; }); }
+  /* 같은 일을 여러 언론사가 쓴 것 — 두 글자 넘는 낱말이 60% 넘게 겹치면 한 줄 */
+  function nwsSame(a, b) {
+    var A = nwsToks(a), B = nwsToks(b), n = 0, i; if (!A.length || !B.length) return false;
+    for (i = 0; i < A.length; i++) if (B.indexOf(A[i]) >= 0) n++;
+    return n / Math.min(A.length, B.length) >= 0.6;
+  }
+  function nwsDay(d) {   /* 기사 날짜 → 「12. 17」 · 못 읽으면 적지 않음 (9번) */
+    var t = Date.parse(d || ''); if (!isFinite(t)) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '. ' + (+m[3]) : ''; }
+    var k = new Date(t + 9 * 3600000); return (k.getUTCMonth() + 1) + '. ' + k.getUTCDate();
+  }
+  function nwsIsToday(d) { var t = Date.parse(d || ''); if (!isFinite(t)) return ('' + (d || '')).slice(0, 10) === kToday(); return new Date(t + 9 * 3600000).toISOString().slice(0, 10) === kToday(); }
+  function nwsLive() {
+    var L = []; try { if (typeof NLIVE !== 'undefined' && NLIVE.items && NLIVE.items.push) L = NLIVE.items; } catch (e) { L = []; }
+    if (!L.length) { try { if (typeof nlLoad === 'function') { nlLoad(); L = NLIVE.items || []; } } catch (e2) { L = []; } }
+    return L.filter(function (x) { return x && x.t; });
+  }
+  function nwsTabOf(x) {
+    var c = x.cats || [];
+    if (NWS_RATE.test(x.t) && (c.indexOf('save') >= 0 || c.indexOf('econ') >= 0 || c.indexOf('tax') >= 0)) return 'rate';
+    if (c.indexOf('help') >= 0 || c.indexOf('fund') >= 0 || c.indexOf('tax') >= 0) return 'pol';
+    return 'today';
+  }
+  function nwsBest() { var b = ''; try { b = bestCat(); } catch (e) { b = ''; } return b; }
+  /* 지난 7일 내가 보낸 주제 (내 고객 접촉 기록) */
+  function nwsSentWeek() { var o = {}, S; try { S = sentStats(kPlus(-7)); Object.keys(S.by).forEach(function (k) { if (S.by[k].s) o[k] = 1; }); } catch (e) {} return o; }
+  function nwsBuild(opt) {   /* opt.sent — 점검이 「이번 주 보낸 주제」 를 바꿔 볼 때만 */
+    var out = { pol: [], rate: [], today: [] }, all = [], add, best = nwsBest(), sentW = (opt && opt.sent) || nwsSentWeek();
+    add = function (x) {
+      var i; for (i = 0; i < all.length; i++) if (nwsSame(all[i].title, x.title)) { all[i].more++; return; }
+      x.more = 0; all.push(x); out[x.tab].push(x);
+    };
+    mkPicks().forEach(function (x) { if (x && x.t) add({ tab: 'pol', title: polStrip(x.t), link: x.u || '', source: polStrip(x.src || ''), date: x.d || '', from: 'team', by: polStrip(x.by || '') }); });
+    nwsLive().forEach(function (x) { add({ tab: nwsTabOf(x), title: polStrip(x.t), link: x.u || '', source: polStrip(x.s || ''), date: x.d || '', from: 'live' }); });
+    all.forEach(function (x) {
+      var dflt = x.tab === 'rate' ? '금리' : x.tab === 'pol' ? '정책 소식' : '오늘의 소식', why = [], sc = 0;
+      x.topic = nwsTopic(x.title, dflt);
+      if (x.from === 'team') { sc += 3; why.push('📌 팀에 올린 소식' + (x.by ? '(' + x.by + ')' : '')); }
+      if (nwsIsToday(x.date)) { sc += 2; why.push('오늘 나온 기사'); }
+      if (x.tab === 'rate' && NWS_GOOD.test(x.title)) { sc += 2; why.push('고객께 반가운 금리 · 절세 소식'); }
+      if (best && x.topic === best) { sc += 2; why.push('답장이 잘 오는 「' + best + '」'); }
+      if (x.more) { sc += 1; why.push(x.more + 1 + '곳에서 다룬 일'); }
+      if (sentW[x.topic]) { sc -= 4; why.push('이번 주 「' + x.topic + '」 이미 보냄'); }
+      else why.push('이번 주 아직 안 보낸 주제');
+      x.sc = sc; x.why = why;
+    });
+    ['pol', 'rate', 'today'].forEach(function (k) { out[k].sort(function (a, b) { return b.sc - a.sc; }); out[k] = out[k].slice(0, 12); });
+    out.rec = all.slice().sort(function (a, b) { return b.sc - a.sc; })[0] || null;
+    return out;
+  }
+  function nwsPol(x) {
+    var t = polStrip(x.title).replace(/^(\s*[\[【][^\]】]{1,20}[\]】])+\s*/, '') || polStrip(x.title), pts = [{ k: '', d: polStrip(x.title) }];   /* 「[속보]」 · 「[자산관리와 절세]」 머리표는 표지 큰 글에서만 뺌 — 아래 줄엔 기사 제목 그대로 */
+    return { pol: 1, kicker: x.topic, ic: '📰', hook: polHook(t), pts: pts, cta: '', src: x.source, over: polOver(t, pts), tag: '', when: nwsDay(x.date) };
+  }
+  function nwsWho(tp) {   /* ⭐ 이 주제로 먼저 연락할 분 — 아직 안 보냈고 2주간 연락 없던 분 수 (이름은 다음 창에서) */
+    if (!whoReady()) return -1;
+    var M = whoMine(), n = 0, i; for (i = 0; i < M.length; i++) if (whoRank(M[i], tp).r === 0) n++;
+    return n;
+  }
+  function nwsRow(x, i) {
+    return '<button class="it" onclick="inwNwsGo(\'' + x.tab + '\',' + i + ')"><span class="ic">' + (x.from === 'team' ? '📌' : x.tab === 'rate' ? '💰' : x.tab === 'pol' ? '📜' : '📰') + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
+      '<small>' + E([x.source, nwsDay(x.date)].filter(Boolean).join(' · ')) + (x.more ? ' · 같은 일 ' + (x.more + 1) + '곳' : '') + '</small></span><span class="go">한 장 ›</span></button>';
+  }
+  function nwsHtml() {
+    var D = NWS.L, rec = D.rec, tab = NWS.tab || (rec ? rec.tab : 'pol'), L = D[tab] || [], n, cn = !!polFromCN(), ex = 0;
+    try { ex = (typeof bizNewsExtra === 'function' ? bizNewsExtra() : []).length; } catch (e) { ex = 0; }
+    var h = '<div class="box"><div class="hd"><b>📰 고객에게 보낼 뉴스</b><button class="g" onclick="inwNwsClose()">닫기</button></div>' +
+      '<div class="sub">① ⭐ 추천 → 그대로 보내도 되고, 아래에서 ② 글을 고르면 ③ 그림 · ④ 카톡 문구 · ⑤ 보낼 분까지 한 창에서 이어져요.</div>';
+    if (rec) {
+      n = nwsWho(rec.topic);
+      h += '<div class="rec"><div class="rl">⭐ 오늘은 이걸 보내 보세요</div><b>' + E(rec.title) + '</b>' +
+        '<small>' + E([rec.source, nwsDay(rec.date)].filter(Boolean).join(' · ')) + '</small>' +
+        '<div class="rw">💡 ' + E(rec.why.join(' · ')) + '</div>' +
+        (n > 0 ? '<div class="rw">👥 「' + E(rec.topic) + '」 아직 안 보냈고 2주간 연락 없던 분 <b>' + n + '분</b> — 다음 창 ⭐ 맨 위에 떠요</div>' : n === 0 ? '<div class="rw">👥 이 주제는 연락 드린 지 얼마 안 된 분들뿐이에요 — 보낸 분 적기에서 골라 주세요</div>' : '') +
+        '<button class="big" onclick="inwNwsRec()">📜 이걸로 한 장 만들기 ›</button></div>';
+    } else h += '<div class="em">아직 받아 둔 뉴스가 없어요.</div>';
+    h += '<div class="chips">' + NWS_TABS.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="inwNwsTab(\'' + t[0] + '\')">' + t[1] + ' ' + (D[t[0]] || []).length + '</button>'; }).join('') + '</div><div class="ls">';
+    if (tab === 'pol') {   /* 상품전략기 · 오늘의 카드뉴스 · 대표가 올린 소식도 여기서 — 만드는 곳은 그대로 */
+      h += '<button class="it" onclick="inwNwsProd()"><span class="ic">📦</span><span class="tx"><b>상품전략기 상품으로 한 장</b><small>암 · 간병 · 치매 · 운전자 … 이번 달 상품에서 고르기</small></span><span class="go">고르기 ›</span></button>';
+      if (cn) h += '<button class="it" onclick="inwNwsCN()"><span class="ic">📜</span><span class="tx"><b>오늘의 카드뉴스 주제로 한 장</b><small>정책·상품 뉴스 화면에 떠 있는 주제</small></span><span class="go">한 장 ›</span></button>';
+      for (var j = 0; j < ex && j < 5; j++) { var X = null; try { X = bizNewsExtra()[j]; } catch (e3) { X = null; } if (X && X.title) h += '<button class="it" onclick="inwNwsEx(' + j + ')"><span class="ic">🗞</span><span class="tx"><b>' + E(polStrip(X.title)) + '</b><small>대표가 올린 소식' + (X.date ? ' · ' + E(polStrip(X.date)) : '') + '</small></span><span class="go">한 장 ›</span></button>'; }
+    }
+    h += L.length ? L.map(nwsRow).join('') : '<div class="em">' + (tab === 'rate' ? '오늘 받아 둔 금리 · 저축 기사가 없어요.' : '여기에 받아 둔 기사가 없어요.') + '</div>';
+    h += '</div><button class="wide" onclick="inwNwsPull()"' + (NWS.busy ? ' disabled' : '') + '>' + (NWS.busy ? '⏳ 새 뉴스 모으는 중…' : '🔄 새 뉴스 모으기') + '</button>' +
+      '<div class="ft">기사 제목 · 언론사 · 날짜만 그대로 옮겨요(본문 없음). 숫자 · 시행일은 원문에서 한 번 확인하고 보내 주세요.</div></div>';
+    return h;
+  }
+  function nwsCss() {
+    if (document.getElementById('inwNwsCss')) return; longCss();
+    var s = document.createElement('style'); s.id = 'inwNwsCss';
+    s.textContent = '#inwNws{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:rgba(15,23,42,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+      '#inwNws .box{background:#fff;max-width:560px;width:100%;margin:16px;border-radius:20px;padding:16px;box-sizing:border-box;font-size:15px;line-height:1.5;color:#191F28}' +
+      '#inwNws .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#inwNws .hd b{flex:1;font-size:17px}#inwNws .sub{font-size:15px;color:#4E5968;margin-bottom:10px}' +
+      '#inwNws button{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:800;cursor:pointer;background:#F2F4F6;color:#191F28;font-size:15px}' +
+      '#inwNws .rec{border:2px solid #3182F6;background:#F5F9FF;border-radius:16px;padding:12px 14px;margin-bottom:12px}#inwNws .rec .rl{font-weight:900;color:#1B64DA;margin-bottom:4px}' +
+      '#inwNws .rec>b{display:block;font-size:16px;line-height:1.4}#inwNws .rec>small,#inwNws .it small{display:block;font-size:15px;color:#4E5968;font-weight:600}' +
+      '#inwNws .rw{font-size:15px;color:#333D4B;margin-top:4px}#inwNws button.big{width:100%;margin-top:10px;background:#3182F6;color:#fff;font-size:16px}' +
+      '#inwNws .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#inwNws .chips button{flex:1}#inwNws .chips button.on{background:#1B64DA;color:#fff}' +
+      '#inwNws .ls{display:flex;flex-direction:column;gap:6px}#inwNws .it{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid #E5E8EB;padding:10px 12px;min-height:56px}' +
+      '#inwNws .it .ic{font-size:22px}#inwNws .it .tx{flex:1;min-width:0}#inwNws .it b{display:block;font-size:15px;line-height:1.4}#inwNws .it .go{color:#1B64DA;white-space:nowrap}' +
+      '#inwNws .em{padding:14px;text-align:center;color:#4E5968}#inwNws button.wide{width:100%;margin-top:10px}#inwNws button[disabled]{opacity:.5}#inwNws .ft{font-size:15px;color:#4E5968;margin-top:8px}';
+    document.head.appendChild(s);
+  }
+  function nwsShow() {
+    nwsCss(); NWS.L = nwsBuild();
+    var el = document.getElementById('inwNws');
+    if (!el) { el = document.createElement('div'); el.id = 'inwNws'; el.onclick = function (e) { if (e.target === el) window.inwNwsClose(); }; document.body.appendChild(el); }
+    el.innerHTML = nwsHtml();
+  }
+  window.inwNwsOpen = function (tab) {
+    NWS.tab = tab || '';
+    try { whoKick(); } catch (e) {}
+    nwsShow();
+    if (!nwsLive().length && !NWS.busy) window.inwNwsPull();   /* 비어 있을 때만 한 번 모은다 (7번) */
+  };
+  window.inwNwsClose = function () { var el = document.getElementById('inwNws'); if (el) el.parentNode.removeChild(el); };
+  window.inwNwsTab = function (k) { NWS.tab = k; nwsShow(); };
+  window.inwNwsPull = function () {
+    if (typeof nlPull !== 'function') { toastS('뉴스 모으기를 못 찾았어요 — 새로고침해 주세요.'); return; }
+    NWS.busy = 1; if (document.getElementById('inwNws')) nwsShow();
+    nlPull(function () { NWS.busy = 0; if (document.getElementById('inwNws')) nwsShow(); });
+  };
+  function nwsOpenOne(x) { var D = nwsPol(x); window.inwNwsClose(); openP({ id: 'pol:n:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D }); }
+  window.inwNwsGo = function (tab, i) { var x = ((NWS.L || {})[tab] || [])[i | 0]; if (!x) { toastS('그 뉴스를 찾지 못했어요.'); return; } nwsOpenOne(x); };
+  window.inwNwsRec = function () { var x = NWS.L && NWS.L.rec; if (!x) return; nwsOpenOne(x); };
+  window.inwNwsProd = function () { window.inwNwsClose(); window.inwProdPick(); };
+  window.inwNwsCN = function () { window.inwNwsClose(); window.inwPolOpen(); };
+  window.inwNwsEx = function (i) { window.inwNwsClose(); window.inwPolExtra(i); };
+  /* 문 — 📰 고객에게 전할 뉴스 · 정책·상품 뉴스 맨 위 (같은 단추 한 벌) */
+  function nwsDoor() {   /* 한 줄 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦) · 색은 목각 안 색(check-mokgak) */
+    return '<button type="button" id="inwNwsDoor" onclick="inwNwsOpen()" style="display:block;width:100%;min-height:48px;margin:6px 0 8px;border:2px solid #3182F6;background:#F5F9FF;border-radius:14px;padding:6px 14px;text-align:left;cursor:pointer;font-size:16px;font-weight:900;color:#191F28">' +
+      '⭐ 오늘 보낼 뉴스 — 추천 보기 ›</button>';
+  }
+  (function () {
+    if (typeof window.renderNewsLive === 'function') {
+      var _rn = window.renderNewsLive;
+      window.renderNewsLive = function () {
+        var h = _rn.apply(this, arguments);
+        try { var k = h.indexOf('<div class="page-desc">'), e = k >= 0 ? h.indexOf('</div></div>', k) : -1; return e >= 0 ? h.slice(0, e + 12) + nwsDoor() + h.slice(e + 12) : h; } catch (e2) { return h; }
+      };
+    }
   })();
 
   /* ══ 🗂 상담 준비 한 장 · 🔁 다른 각도 한 장 · 🎣 미끼 레이더 한 곳 (판 X896) ══
@@ -2472,6 +2666,6 @@
     }
     return null;
   }
-  window.INW_API = { lastHouse: lastHouse, kDay: kDay, pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
+  window.INW_API = { lastHouse: lastHouse, kDay: kDay, pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss, nwsBuild: nwsBuild };
   window._inw = { doneToday: doneToday, lastHouse: lastHouse, cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
