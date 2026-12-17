@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · 증권전달 한 장 — 얻는 것 · 노하우 · 방향</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 사장님 말씀 (2026-12-17) 「증권전달 이렇게 하면 얻게 될 이익과 방향성 그리고 한장으로 증권전달 노하우 요약 정리해봐」
+   ★ 새로 지어낸 노하우가 아닙니다 — 앱 안 『보험증권 전달 전략』(app/증권전달 · 전략 매뉴얼 01~12장)을 한 장으로 줄인 것입니다.
+   ★ 숫자는 매뉴얼에 적힌 「목표」 뿐이고, 목표라고 밝힙니다. 법정 기간(일·개월)은 적지 않습니다 — 상품·채널마다 달라 약관 기준으로 확인합니다.
+   ★ 설계사용입니다 — 고객에게 주지 않습니다. */
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Pretendard Variable',sans-serif;background:#eef1f6;color:#191f28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:296mm;margin:16px auto;background:#fff;padding:11mm 11mm 9mm;display:flex;flex-direction:column;gap:9px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+@media print{body{background:#fff}.pg{margin:0;box-shadow:none}}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b64da;padding-bottom:8px}
+.hd .k{font-size:11px;font-weight:800;letter-spacing:.14em;color:#1b64da}
+.hd h1{font-size:25px;font-weight:800;letter-spacing:-.04em;margin-top:2px}
+.hd h1 em{font-style:normal;color:#1b64da}
+.hd .r{text-align:right;font-size:10.5px;color:#6b7684;line-height:1.5}
+.lead{font-size:13px;line-height:1.55;color:#333d4b;background:#f2f6fd;border-radius:10px;padding:8px 12px}
+.lead b{color:#1b64da}
+h2{font-size:14.5px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+h2 .n{width:20px;height:20px;border-radius:6px;background:#1b64da;color:#fff;font-size:11.5px;display:grid;place-items:center}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.c{border:1px solid #e5e8eb;border-radius:10px;padding:8px 9px}
+.c b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;margin-bottom:2px}
+.c p{font-size:11.2px;line-height:1.45;color:#4e5968}
+.c .i{font-size:16px}
+.no{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:2px}
+.no div{background:#fff5f5;border-radius:8px;padding:6px 8px;font-size:10.8px;line-height:1.4;color:#4e5968}
+.no div b{color:#d22030;font-weight:800}
+.steps{display:grid;grid-template-columns:1fr;gap:5px}
+.st{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:start;border-left:3px solid #1b64da;background:#f9fafb;border-radius:0 8px 8px 0;padding:6px 10px}
+.st .w{font-size:12px;font-weight:800;color:#1b64da;line-height:1.35}
+.st .w small{display:block;font-size:10.5px;color:#8b95a1;font-weight:600}
+.st p{font-size:11.6px;line-height:1.5;color:#333d4b}
+.st p b{color:#191f28}
+.st q{display:block;quotes:none;font-size:11.2px;color:#1b64da;margin-top:1px}
+.flow{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.flow span{font-size:10.8px;background:#e8f0fe;color:#1957c2;border-radius:99px;padding:2px 8px;font-weight:700}
+.flow i{font-style:normal;color:#b0b8c1;font-size:10.8px;align-self:center}
+.one{background:#1b64da;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5}
+.one b{font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{border-bottom:1px solid #eef0f3;padding:4px 5px;text-align:left;line-height:1.35}
+th{color:#6b7684;font-weight:700;font-size:10.5px}
+td b{color:#1b64da}
+.dir li{font-size:11.2px;line-height:1.45;color:#333d4b;margin:0 0 4px 16px}
+.dir li b{color:#191f28}
+.tag{font-size:9.5px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.tag.on{background:#e7f8ee;color:#0e8a4a}.tag.off{background:#fff4e5;color:#c26a00}
+.ft{margin-top:auto;font-size:10px;line-height:1.5;color:#8b95a1;border-top:1px solid #eef0f3;padding-top:6px}
+</style></head><body>
+<div class="pg">
+
+  <div class="hd">
+    <div><div class="k">APEX 사업단 · 설계사용</div>
+      <h1>증권전달 한 장 — <em>계약의 끝이 아니라, 관리의 시작</em></h1></div>
+    <div class="r">『보험증권 전달 전략』 매뉴얼 요약<br>2026. 12. 17. · 고객 배포 금지</div>
+  </div>
+
+  <div class="lead">고객은 서명한 다음 날부터 <b>「내가 잘한 걸까」</b>를 생각합니다. 증권전달은 그 불안이 가장 클 때 찾아가는 자리 —
+    <b>파는 자리가 아니라, 판 것을 확정 짓는 자리</b>입니다.</div>
+
+  <h2><span class="n">1</span>이렇게 하면 얻는 것</h2>
+  <div class="g4">
+    <div class="c"><span class="i">🔒</span><b>계약이 굳습니다</b><p>철회·해지가 흔들리는 시기에 얼굴을 보면 해지 충동이 거의 사라집니다.</p></div>
+    <div class="c"><span class="i">🤝</span><b>소개가 열립니다</b><p>소개가 가장 많이 나오는 자리는 계약 자리가 아니라 증권전달 자리입니다.</p></div>
+    <div class="c"><span class="i">👨‍👩‍👧</span><b>가족으로 넓어집니다</b><p>증권을 같이 보면 배우자·자녀·부모 이야기가 나옵니다 — 수익자에서 가족으로.</p></div>
+    <div class="c"><span class="i">📈</span><b>유지·미청구 발굴</b><p>13회차까지 끄는 힘은 「아는 사람」이라는 감각. 청구 리허설에서 지난 미청구가 나옵니다.</p></div>
+  </div>
+  <div class="no">
+    <div><b>안 만나면</b> — 증권이 봉투째 서랍행. 뭘 가입했는지 본인도 모릅니다.</div>
+    <div><b>안 만나면</b> — 궁금한 건 다른 설계사에게 묻고, 거기서 계약이 흔들립니다.</div>
+    <div><b>안 만나면</b> — 청구를 못 해 「넣어 봐야 못 받더라」 — 소개가 끝납니다.</div>
+    <div><b>안 만나면</b> — 연락이 끊겨 2년 뒤 리모델링 대상, 다른 사람이 가져갑니다.</div>
+  </div>
+
+  <h2><span class="n">2</span>노하우 — 이 순서 그대로</h2>
+  <div class="steps">
+    <div class="st"><div class="w">도착 당일<small>카톡 한 통</small></div>
+      <p><b>「증권 나왔습니다」를 내가 먼저.</b> 3일 안에 약속, 7일 안에 대면 완료가 목표 — 완벽한 자료보다 속도가 먼저입니다.</p></div>
+    <div class="st"><div class="w">전화 30초<small>용건 먼저</small></div>
+      <p>안부로 끌지 말고 용건부터. 차별화는 한 줄만 — 전화에선 「아프실 때」 한 줄이 가장 잘 먹힙니다.
+        <q>“우편으로 보내 드려도 되는데, 저는 갖다 드리면서 하나만 알려 드리려고요.”</q></p></div>
+    <div class="st"><div class="w">대면이 원칙<small>예외는 기록</small></div>
+      <p><b>A 대면</b>(속지·안내장·파일) · <b>B 발송+영상통화</b> · <b>C 전자증권+통화</b>. B·C 는 CRM 에 사유를 남기고 다음 대면 날짜를 잡습니다 — 예외가 기본값이 되면 유지율이 내려갑니다.</p></div>
+    <div class="st"><div class="w">30분 자리<small>순서가 핵심</small></div>
+      <p>시간은 말하지 않습니다(「30분만」은 「30분이나」로 들림). 증권 말고 <b>속지 첫 장</b>부터 폅니다.
+        <span class="flow"><span>① 내 소개·약속</span><i>→</i><span>② 계약 5개 고객이 읽기</span><i>→</i><span>③ 세 줄 요약</span><i>→</i><span>④ 청구 리허설</span><i>→</i><span>⑤ 가족 장에 볼펜</span><i>→</i><span>⑥ 다음 날짜</span></span></p></div>
+    <div class="st"><div class="w">하지 말 것<small>한 문장에 무너짐</small></div>
+      <p>새 상품 제안 · 증권만 두고 나오기(배달) · 약관 용어로 읽기 · 「무조건 나옵니다」 · 다른 설계사 계약 깎기.</p></div>
+    <div class="st"><div class="w">돌아와서<small>당일 안에</small></div>
+      <p>CRM 완료 · 들은 이야기 메모 · 다음 점검일 등록(일정 파일 전송) · 감사 문자 한 통.</p></div>
+  </div>
+  <div class="one">★ <b>아홉 개도 많다면, 청구 리허설 하나만.</b> 내 번호를 저장하게 하고, 병원 다녀오면 찍을 서류 셋(진단서·영수증·세부내역서)을 속지로 짚어 드립니다.
+    증권만 두고 온 자리와 같이 해 본 자리는 1년 뒤 완전히 다릅니다.</div>
+
+  <div class="two">
+    <div>
+      <h2><span class="n">3</span>무엇으로 재나 <span style="font-size:10.5px;color:#8b95a1;font-weight:600">매뉴얼의 목표</span></h2>
+      <table>
+        <tr><th>지표</th><th>목표</th><th>모자라면</th></tr>
+        <tr><td>증권전달률</td><td><b>7일 내 100%</b></td><td>계약완료로 7일 넘게 머문 건</td></tr>
+        <tr><td>대면 전달 비율</td><td><b>A등급 80%↑</b></td><td>B·C 사유를 읽으면 대개 습관</td></tr>
+        <tr><td>30일 내 소개</td><td><b>계약당 0.5명</b></td><td>가족 파트를 건너뛰는 중</td></tr>
+        <tr><td>미청구 발굴</td><td><b>10건당 2~3건</b></td><td>청구 리허설을 안 하는 중</td></tr>
+        <tr><td>13회차 유지율</td><td><b>조직 목표치</b></td><td>A·C 등급으로 갈라 보면 드러남</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2><span class="n">4</span>방향 — 앱에서 이렇게 잇습니다</h2>
+      <ul class="dir">
+        <li><b>600클럽 「증권전달」 칸</b>에서 전달할 분이 보입니다 <span class="tag on">있음</span></li>
+        <li><b>속지·안내장 17장</b> — 편지 말투 · 가족간병 · 폰·인쇄 그대로 <span class="tag on">있음</span></li>
+        <li><b>다음 점검일 3·6·9·12개월</b>을 고객 캘린더로 <span class="tag on">있음</span></li>
+        <li><b>알림톡</b> — 채널·검수된 글 틀 번호를 받으면 켜집니다 <span class="tag off">채널 대기</span></li>
+        <li><b>도착일 하나로 D+3·D+7·D+30·D+90 할 일</b>이 600클럽에 저절로 뜨기 <span class="tag off">제안</span></li>
+        <li><b>증권전달률(7일 내)</b> 한 줄을 오늘 화면 맨 위에 <span class="tag off">제안</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ft">준법 — 속지·안내장은 기존 계약의 유지·관리 안내 자료입니다(권유·수익률·타사 비교 문구 금지). 지급 여부는 약관과 보험회사의 심사 결과에 따릅니다.
+    「대신 청구해 드립니다」가 아니라 「청구를 도와드립니다」. 철회·품질보증 기간은 상품·채널마다 달라 「약관 기준으로 확인해 드리겠습니다」를 붙입니다.
+    주민등록번호 전체는 어떤 인쇄물에도 넣지 않습니다.</div>
+</div>
+</body></html>
