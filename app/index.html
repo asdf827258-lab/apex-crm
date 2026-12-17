@@ -3259,7 +3259,8 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="apex-claim-send.js?v=20261217a"></script>
+<script src="claim-form-presets.js?v=20261217c"></script>
+<script src="apex-claim-send.js?v=20261217c"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -18191,7 +18192,7 @@ function tnPaint(){
     h+='<button type="button" class="tn-more" onclick="navSlimTools()">🧰 메뉴 전체</button>';
   else
     h+='<button type="button" class="tn-more" onclick="toggleNav()">☰ 메뉴 전체</button>';
-  /* 👁 판 X1003 — 오늘 화면 「보기」 한 단추 (hmViewBtnSync 가 세울지 정합니다) */
+  /* 👁 판 X1004 — 오늘 화면 「보기」 한 단추 (hmViewBtnSync 가 세울지 정합니다) */
   try{ if(typeof hmViewBtnHtml==='function')h+=hmViewBtnHtml(); }catch(eV){}
   bar.innerHTML=h;
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNs){}
@@ -22852,7 +22853,7 @@ function go(tab){
        맞춰지고 있었는데 제 것만 빠져 있었습니다. 묻는 것은 같은 물음입니다(오늘 화면인가). */
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
   try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(eN1s){}
-  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}   /* 👁 판 X1003 — 위 둘 뒤에(그 둘이 세운 것을 접음) */
+  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}   /* 👁 판 X1004 — 위 둘 뒤에(그 둘이 세운 것을 접음) */
   /* 🧑 <b>상담 중인 그 분</b>의 이름을 이미 있는 칸에 넣는 일은 csFillNm
      <b>한 곳</b>이 합니다 (5번). 화면이 서는 길이 셋이라(돌려주는 것 ·
      아래 else if · 틀) 여기서 한 번만 걸어 두고 그 자가 기다립니다.
@@ -23525,8 +23526,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-17 15:40';
-var APP_BUILD_NOTE='👁 <b>오늘 화면 메뉴 정리</b>(판 X1003 · 사장님 말씀 2026-12-17 「메뉴가 오늘에서 너무 복잡해」) — 맨 위 단추를 「🙈 이름 가리기 · 👁 보기」 둘로(짧게 · 글씨 크게 · 오늘 뉴스 · 예전 화면은 보기 시트 안) · 떠 있는 바(상품전략 · 화법 · 공부)는 아래 도구 · 배움 탭으로 · 고객 카드의 TA·AP·PC·CS 네 칸은 이분 단계 한 줄 + 「다른 단계 도구 ›」. 빼는 기능 없음 — 옮기기만.';
+var APP_BUILD='2026-12-17 16:10';
+var APP_BUILD_NOTE='👁 <b>오늘 화면 메뉴 정리</b>(판 X1004 · 사장님 말씀 2026-12-17 「메뉴가 오늘에서 너무 복잡해」) — 맨 위 단추를 「🙈 이름 가리기 · 👁 보기」 둘로(짧게 · 글씨 크게 · 오늘 뉴스 · 예전 화면은 보기 시트 안) · 떠 있는 바(상품전략 · 화법 · 공부)는 아래 도구 · 배움 탭으로 · 고객 카드의 TA·AP·PC·CS 네 칸은 이분 단계 한 줄 + 「다른 단계 도구 ›」. 빼는 기능 없음 — 옮기기만. (같이 실림: 판 X1003 보험사 청구서 칸 자리 — 📐 보험사 청구서 칸 자리 맞춰 두기(판 X1003 · 사장님 말씀 2026-12-17 「8곳 칸 자리 맞추…)';
 
 
 
@@ -34969,7 +34970,7 @@ function hmNw1BtnSync(){
   var tab=(typeof currentTab==='function')?currentTab():'';
   b.style.display=(tab==='home')?'':'none';
 }
-/* 👁 <b>보기</b> 한 단추 — 판 X1003 · 사장님 말씀 (2026-12-17) 「메뉴가 오늘에서 너무 복잡해」 → 목각 오늘_메뉴정리.
+/* 👁 <b>보기</b> 한 단추 — 판 X1004 · 사장님 말씀 (2026-12-17) 「메뉴가 오늘에서 너무 복잡해」 → 목각 오늘_메뉴정리.
    새 오늘 화면(HOME_V2)에서는 띠의 🗜 짧게 · 🖼 오늘 뉴스 · 🧰 메뉴 전체 를 접고 「👁 보기」 하나만 세웁니다.
    ★ <b>지우지 않습니다</b> — 🗜 · 🖼 는 보기 시트(HOME_V2.view) 안으로, 메뉴 전체는 아래 🧰 도구 탭과 같은 화면이라 그쪽으로 (6번).
    ★ 🙈 이름 가리기는 <b>그대로 띠에</b> — 고객 앞에서 한 번에 눌러야 하는 단추 (판 X399).

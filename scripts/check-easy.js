@@ -134,7 +134,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     const 키 = () => Math.round((el('dynPane') || { scrollHeight: 0 }).scrollHeight);
     const 옆 = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const 짧은단추 = () => el('hmShortBtn');
-    /* 👁 판 X1003 — 「🔎 글씨 크게」 는 날짜 줄에서 <b>👁 보기 시트</b> 안으로 옮겼습니다(목각 오늘_메뉴정리 ①).
+    /* 👁 판 X1004 — 「🔎 글씨 크게」 는 날짜 줄에서 <b>👁 보기 시트</b> 안으로 옮겼습니다(목각 오늘_메뉴정리 ①).
        지키는 것은 그대로 — <b>사람이 찾아 누를 수 있고 · 누르면 정말 커지고 · 이름이 돌아갈 길을 말하나</b>.
        그래서 맨 위 띠의 「👁 보기」 를 <b>실제로 눌러</b> 시트를 열고, 그 안의 줄을 누릅니다. */
     const 보기열기 = () => { const v = el('hmViewBtn'); if (v && 보임(v)) v.click(); else { const t = Array.from(document.querySelectorAll('#hv2 .top button')).filter((b) => /보기/.test(b.textContent || ''))[0]; if (t) t.click(); }
@@ -244,7 +244,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   }
 
   head('[5] ★★ <b>「🔎 글씨 크게」가 정말 크게 하나</b>');
-  is(R.큰단추있나, '  「🔎 글씨 크게」 가 맨 위 「👁 보기」 시트에 선다 (판 X1003)');
+  is(R.큰단추있나, '  「🔎 글씨 크게」 가 맨 위 「👁 보기」 시트에 선다 (판 X1004)');
   if (!B || !B.잼 || !P || !P.잼) { is(false, '  못 잼'); }
   else {
     is(B.몸, '  누르면 몸에 이름이 붙는다 (body.hv2-big)');
