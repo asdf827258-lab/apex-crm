@@ -22,7 +22,7 @@
   'use strict';
   if (!g || typeof g.tlpBodyHtml !== 'function') return;          /* 도구 화면이 없는 판 — 아무것도 안 함 */
   var O = g.tlpBodyHtml;
-  var S = { pick: -1, more: false, edit: false, ask: false, q: '', newOwn: false };   /* 이 화면에서만(저장 안 함) */
+  var S = { pick: -1, more: false, edit: false, ask: false, q: '', newOwn: false, focus: -1 };   /* 이 화면에서만(저장 안 함) */
   var FOLD = 'apex_tg_fold';
   /* 🧭 판 X1001 — 사장님 말씀 (2026-12-17) 「상황별로 사용할수 있도록 흐름 별로 정리해서 … TA부터 -CS까지 … 그 순서대로 메뉴들을 밑에 내려서
      도구 들어가면 바로 확인할 수 있도록」. 기본은 <b>한눈에</b>(길 칸이 차례로 서고 칸마다 메뉴가 <b>전부</b> 아래로) —
@@ -191,6 +191,7 @@
       '.tg-fi .e{flex:none;font-size:15px}.tg-fi .n{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--t-ink);line-height:1.3;word-break:keep-all}' +
       '.tg-fi.top{border-color:var(--t-point)}.tg-fi:hover{border-color:var(--t-point)}' +
       '.tg-ce{min-height:40px;margin-top:4px;border:0;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--t-point);cursor:pointer}' +
+      '.tg-col.fo{animation:tgfo .8s ease 3}@keyframes tgfo{50%{box-shadow:0 0 0 5px var(--t-point-l),0 0 0 7px var(--t-point)}}' +
       '.tg-pk{margin-top:8px;padding:10px;border:1px solid var(--t-line);border-radius:var(--t-r-sm);background:var(--t-bg-3)}' +
       '.tg-pk .tg-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}' +
       '@container (max-width:760px){.tg-flow{grid-template-columns:1fr;gap:10px}' +
@@ -220,7 +221,7 @@
     h += '<div class="tg-flow" style="--tgn:' + Math.max(1, P.length) + '">';
     P.forEach(function (x, k) {
       var st = x.b.st[0], aim = T(function () { return g.APEX_STAGE.aimText(st); }, '') || x.b.sub || '', L = items(x.b), now = x.i === R.i;
-      h += '<section class="tg-col' + (now ? ' now' : '') + '" data-tg-col="' + esc(label(x.b)) + '">' +
+      h += '<section class="tg-col' + (now ? ' now' : '') + (x.i === S.focus ? ' fo' : '') + '" data-tg-col="' + esc(label(x.b)) + '">' +
         '<div class="tg-ch"><span class="no">' + (k + 1) + '</span><b>' + esc(label(x.b)) + '</b><span class="c">' + (C.n[x.i] || 0) + '분</span>' +
         (now ? '<span class="nw">👉 지금</span>' : '') + '</div>' +
         '<div class="tg-cs">' + esc(aim) + '</div><div class="tg-cl">';
@@ -364,8 +365,24 @@
       var p = g.document.querySelector('#tgCard .tg-path'), b = p && p.querySelector('.tg-st.on');
       if (p && b) p.scrollLeft = Math.max(0, b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2);
     });
+    /* 🧭 판 X1002 — 오늘 화면에서 「흐름 전체 보기」 로 왔으면 그 칸을 화면 가운데로 · 한 번만(다시 그리면 안 움직임) */
+    T(function () {
+      if (S.focus < 0) return;
+      var c = g.document.querySelector('#tgCard .tg-col.fo');
+      if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+      S.focus = -1;
+    });
   }
   function repaint() { T(function () { g.tlpPaint(); }); }
+  /* 🧭 판 X1002 — 사장님 말씀 (2026-12-17) 「머지되면 오늘 화면에도 연결흐름 만들어줘」.
+     오늘 화면이 흐름 칸을 물을 때는 <b>여기 한 곳</b>에 묻습니다(5번) — 칸 이름 · 메뉴 차례 · 🙈 · 내 배치가 도구 화면과 같음.
+     col(단계 값) = { i, label, items } · tgFocus(단계 값) = 도구로 가서 그 칸을 보여 줌(한 칸씩 판이면 그 칸을 고름) */
+  function col(s) { var i = idxOfStage(s), b = i >= 0 ? boxes()[i] : null; return b ? { i: i, label: label(b), items: items(b) } : null; }
+  g.tgFocus = function (s) {
+    var i = s ? idxOfStage(s) : -1;
+    S.focus = i; S.pick = i; S.more = false; S.edit = false; S.ask = false; S.q = '';
+    T(function () { g.go('tools'); });
+  };
   g.tgPick = function (i) { S.pick = +i; S.more = false; S.edit = false; S.ask = false; S.q = ''; repaint(); };
   g.tgMore = function () { S.more = !S.more; repaint(); };
   g.tgView = function (one) { T(function () { if (one) g.localStorage.setItem(VIEW, 'one'); else g.localStorage.removeItem(VIEW); }); S.pick = -1; S.more = false; S.edit = false; repaint(); };
@@ -409,5 +426,5 @@
     if (x.b && x.b.own) { m.own = m.own.filter(function (o) { return o.k !== x.b.own; }); delete m.box['own:' + x.b.own]; save(m); }
     S.ask = false; S.edit = false; S.pick = -1; repaint();
   };
-  g.TOOLS_GUIDE = { flow: flow, oneMode: oneMode, on: on, show: show, tally: tally, rec: rec, items: items, rawIds: rawIds, path: path, side: side, card: card, my: my, keyOf: keyOf, boxes: boxes, S: S };
+  g.TOOLS_GUIDE = { col: col, flow: flow, oneMode: oneMode, on: on, show: show, tally: tally, rec: rec, items: items, rawIds: rawIds, path: path, side: side, card: card, my: my, keyOf: keyOf, boxes: boxes, S: S };
 })(typeof window !== 'undefined' ? window : this);
