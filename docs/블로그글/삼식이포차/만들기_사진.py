@@ -80,15 +80,54 @@ P=[('02_외관',49,0,(0,0,1500,1500),[],None,False),
    ('15_소주',66,0,(0,200,1500,1700),[],None,False),
    ('16_양념에_밥',67,0,(0,150,1500,1650),[],None,False),
    ('17_화장실',52,0,(0,200,1500,1700),[],None,False)]
-CAP={'02':'조례동 밤 골목','03':'창문 차림판','04':'꽃게탕·찜 · 장어구이','05':'가게 안','06':'꽃게 수조','07':'오늘의 메뉴','08':'기본 반찬',
-     '09':'김가루','10':'술 냉장고','13':'장어구이','14':'다섯이서 한 상','15':'소주','16':'양념에 밥','17':'화장실'}
+# 사진 위 포인트 글 — 사장님 말씀 2026-12-17 「사진 위에 포인트로 글도 써줘 다른것들도 더 몰입되게」
+# 글은 원고에 있는 말만. 큰 글(명조 900) + 작은 글(Pretendard) · 아래 어둡게 · 로고는 오른쪽 위로 옮김.
+PT={'02':('파란 간판이 보이면 도착','순천 조례동 · 삼식이 포차'),
+    '03':('창문 가득 메뉴','테라 · 테라라이트 · 켈리 4,000원 할인 안내'),
+    '04':('대표 메뉴는 셋','꽃게탕·찜 · 장어구이 · 꼴뚜기무침'),
+    '05':('칸막이 부스 자리','체크무늬 바닥 · 별 모양 조명'),
+    '06':('수조 가득 꽃게','꽃게탕·찜이 대표 메뉴'),
+    '07':('오늘의 메뉴','숫자는 만원 단위 · 테이블 최대 3시간'),
+    '08':('앉자마자 깔리는 반찬','무 · 해초무침 · 어묵볶음 · 김가루'),
+    '09':('김가루 한 그릇','이게 나중에 큰일을 해요'),
+    '10':('소주가 칸마다 꽉','다섯이서 17병의 출발점'),
+    '11':('첫 메뉴, 닭도리탕','3.5만원 · 큼직한 닭이랑 감자'),
+    '12':('두 번째, 장어구이','3.5만원 · 마늘 편 · 고추 수북'),
+    '13':('양념이 반질반질','장어구이 가까이'),
+    '14':('다섯이서 차린 한 상','쌈 채소 · 장어구이 · 닭도리탕'),
+    '15':('그리고, 17병','하얗게 서리 낀 채로 나와요'),
+    '16':('마무리는 양념에 밥','김가루 한 그릇이 여기서 큰일'),
+    '17':('화장실은 가게 안','문 잠겨 있으면 사용 중')}
+C48=S+'c48/'
+SER={k:v for k,v in (l.split('\t') for l in open(C48+'ttf/nsk9.map',encoding='utf-8').read().split('\n') if l)}
+_sf={}
+def SF(ch,size):
+    q=SER.get(ch); k=(q,size)
+    if k not in _sf: _sf[k]=ImageFont.truetype(q,size) if q else B(int(size*0.9))
+    return _sf[k]
+def point(im,no,big,small):
+    b=im.convert('RGBA'); gh=430; g=Image.new('L',(1,gh))
+    for y in range(gh): g.putpixel((0,y),int(225*(y/(gh-1))**1.6))
+    b.paste(Image.new('RGBA',(W,gh),(8,7,6,255)),(0,W-gh),g.resize((W,gh)))
+    d=ImageDraw.Draw(b)
+    d.rectangle((22,22,W-23,W-23),outline=(232,196,120,130),width=2)
+    fn=ORB(26); d.text((60,W-238),no,font=fn,fill=GOLD); d.line((104,W-224,164,W-224),fill=GOLD,width=2)
+    size=80; ws=lambda t,z:sum(z*0.3 if c==' ' else d.textlength(c,font=SF(c,z)) for c in t)
+    while ws(big,size)>W-120: size-=4
+    x=56; y=W-196
+    for c in big:
+        if c==' ': x+=size*0.3; continue
+        f=SF(c,size); d.text((x+2,y+3),c,font=f,fill=(0,0,0,150)); d.text((x,y),c,font=f,fill=(248,244,236)); x+=d.textlength(c,font=f)
+    d.text((60,W-86),small,font=M(32),fill=(232,222,206))
+    return b.convert('RGB')
+def logo(im):
+    b=im.convert('RGBA'); b.alpha_composite(LOGO.resize((130,130),Image.LANCZOS),(W-130-40,40)); return b.convert('RGB')
 for name,n,rot,box,ms,lab,menu in P:
     im=Image.open(f'{SRC}{n}.jpg').convert('RGB')
     if rot: im=im.rotate(rot,expand=True)
     for m in ms: mosaic(im,m,20)
     im=cinema(square(tone(im,menu),box,fit=(box[2]-box[0]!=box[3]-box[1])),menu)
-    if lab: label(im,*lab)
-    no=name[:2]; im=frame(im,no,CAP.get(no)); im=logo(im)
+    no=name[:2]; im=point(im,no,*PT[no]); im=logo(im)
     im.save(OUT+name+'.jpg',quality=92)
 fs=sorted(f for f in os.listdir(OUT) if f.endswith('.jpg'))
 c=Image.new('RGB',(1500,1500),'white')
