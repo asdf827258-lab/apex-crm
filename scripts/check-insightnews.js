@@ -701,14 +701,51 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     const nbS = CV2.slice(CV2.indexOf('  function nextBand(c, one) {'), CV2.indexOf('  function tabsHtml()'));
     is(/if \(one\) \{ var nb = T\(function \(\) \{ return g\.INW_DUE && g\.INW_DUE\.band \? g\.INW_DUE\.band\(c\.id\) : ''; \}, ''\); if \(nb\) return nb; \}/.test(nbS), '📱 새 고객 창 첫 화면(one)의 「다음 할 일」 띠가 INW_DUE.band 를 먼저 부름(없으면 원래 띠)');
     const bd = SRC.slice(SRC.indexOf('  function cuNowBand(id) {'), SRC.indexOf('  window.INW_DUE.band = cuNowBand;'));
-    is(bd.length > 200 && !/cmSave|localStorage|fetch\(/.test(bd) && (bd.match(/<button/g) || []).length === 2, '띠 — 새 저장 없음 · 단추는 경우마다 하나(한 장 할 일 / 4년 관리)');
+    is(bd.length > 200 && !/cmSave|localStorage|fetch\(/.test(bd) && (bd.match(/<button/g) || []).length === 3 && /cvpOpen\(/.test(bd) && /go\(\\'keep4\\'\)/.test(bd), '띠 — 새 저장 없음 · 단추는 경우마다 하나(한 장 할 일 / 4년 관리: 보험 집 사진을 보낸 분은 🏠 다시 보기, 아니면 📆 4년 관리)');
   }
   head('⑥+++++++++++++++++++ 📤 보험 집 사진 — 저장·보내기 한 곳 · 보낸 기록 (판 X1010)');
   {
     is(/function cvSave\(c, nm\)/.test(SRC) && /window\.inwLongSave = function \(\) \{ cvSave\(LONG\.c, longName\(\)\); \};/.test(SRC) && /window\.inwLongShare = function \(\) \{ cvShare\(LONG\.c, longName\(\)\); \};/.test(SRC), '저장 · 카톡 보내기는 한 곳(cvSave · cvShare) — 한 장과 보험 집 사진이 같이 씀');
-    const hs = SRC.slice(SRC.indexOf('  function houseSent(id, n) {'), SRC.indexOf('  window.INW_API = {'));
+    const hs = SRC.slice(SRC.indexOf('  function houseSent(id, n, names) {'), SRC.indexOf('  window.INW_API = {'));
     is(/T\[i\]\.at === td && \('' \+ T\[i\]\.note\)\.indexOf\(HOUSE_TAG\) === 0\) return;/.test(hs) && /cmSave\(id, \{ touch: T \}/.test(hs) && /빈 방 ' \+ n \+ '곳/.test(hs) && !/won|bWon|title/.test(hs), '🏠 보낸 기록 — 하루 한 번 · 빈 방 수만 · 저장은 cmSave(새 저장 길 없음)');
     is(/var CU_TAGS = \[[^\]]*HOUSE_TAG\]/.test(SRC) && /pic: \{ LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg/.test(SRC), '고객 창 「주고받은 한 장」 에 🏠 줄도 보임 · 그리기 도구는 INW_API.pic 으로 빌려 줌');
+  }
+  head('⑥++++++++++++++++++++ 🏠 그사이 바뀐 것 · 🎉 오늘 n분 끝냈어요 (판 X1016)');
+  {
+    const I = win._inw, META = win.__T.META;
+    const _ce = win.document.createElement, _ge = win.document.getElementById;
+    win.document.createElement = () => ({ style: {} });
+    win.document.getElementById = id => (id === 'inwOneCss' ? null : _ge(id));
+    META.c3 = META.c3 || {}; const keepT = META.c3.touch, keepN = META.c3.nx;
+    META.c3.touch = [{ at: '2026-12-01', how: '카톡', note: '🏠 보험 집 — 사진 보냄 · 빈 방 3곳: 간병 · 요양 / 뇌 / 심장' }, { at: '2026-11-01', how: '카톡', note: '🏠 보험 집 — 사진 보냄 · 빈 방 5곳' }];
+    const lh = I.lastHouse('c3');
+    is(lh && lh.at === '2026-12-01' && lh.n === 3 && lh.names.join('|') === '간병 · 요양|뇌|심장', '🏠 가장 최근 보험 집 사진 줄 → 날짜 · 빈 방 수 · 빈 방 이름');
+    META.c3.touch = [{ at: '2026-11-01', how: '카톡', note: '🏠 보험 집 — 사진 보냄 · 빈 방 5곳' }];
+    is(I.lastHouse('c3').n === 5 && I.lastHouse('c3').names === null && I.lastHouse('zz') === null, '옛 줄(이름 없음)도 읽음 · 없으면 null');
+    is(/: ' \+ names\.join\(' \/ '\)/.test(SRC), '보낼 때 빈 방 이름을 「 / 」 로 이어 적음(다음에 견줌)');
+    /* 🎉 오늘 끝낸 분 */
+    META.c3.nx = []; META.c3.touch = [{ at: '2026-12-15', how: '카톡', note: '☕ 안부 — 「암」 권유 없이 안부만' }];
+    const dn = I.doneToday();
+    is(dn >= 1, '🎉 오늘 한 장 흐름 기록이 있는 분을 셈(한 분은 한 번) — ' + dn);
+    const none = I.dueList().length === 0 ? win.INW_DUE.one() : '(할 일 있음)';
+    is(none === '(할 일 있음)' || (/오늘 할 일 다 했어요 🎉/.test(none) && /오늘 \d+분 챙겼어요/.test(none) && !/<button/.test(none)), '할 일을 다 끝냈으면 「오늘 할 일 다 했어요 🎉 · 오늘 n분 챙겼어요」(단추 없음)');
+    META.c3.nx = [{ k: 'z1', what: '📣 「간병·치매」 한 장 — 답 없으면 한 번 더 (💬 대본 ④)', due: '2026-12-10', at: '2026-12-07' }];
+    const h = win.INW_DUE.one();
+    is(/오늘 \d+분 끝냈어요 👏/.test(h) && /남은 일 \d+개/.test(h), '할 일이 남았으면 머리에 「오늘 n분 끝냈어요 👏 · 남은 일 n개」');
+    const dt = SRC.slice(SRC.indexOf('  function doneToday() {'), SRC.indexOf('  function todayOneHtml() {'));
+    is(dt.length > 200 && !/cmSave|setItem|fetch\(/.test(dt), '셈만 함 — 새 저장 없음');
+    META.c3.touch = keepT || []; META.c3.nx = keepN || [];
+    win.document.createElement = _ce; win.document.getElementById = _ge;
+  }
+  head('⑥+++++++++++++++++++++ 📖 상품전략기 — 이 상품에 나오는 어려운 말 (판 X1016)');
+  {
+    const IX = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
+    const ez = IX.slice(IX.indexOf('const EZW = ['), IX.indexOf('function openP(id) {'));
+    is(ez.length > 500 && /h \+= ezHTML\(p\);/.test(IX) && IX.indexOf('h += ezHTML(p);') > IX.indexOf('지급기준 <small>줄을 누르면 약관 원문</small>'), '상품 자세히 — 지급기준 바로 밑에 접힌 「📖 이 상품에 나오는 어려운 말」');
+    const ezw = (ez.slice(0, ez.indexOf('];')).match(/'[^']*'/g) || []).join(' ');
+    is(ezw.length > 300 && !/\d/.test(ezw), '풀이에 숫자 없음(기간·비율은 약관에서 확인)');
+    is(/정확한 기간·금액은 지급기준 줄을 눌러 약관에서 확인하세요/.test(ez) && /slice\(0, 6\)/.test(ez), '많아도 여섯 개 · 약관 확인으로 이어 줌');
+    is(fs.readFileSync(path.join(ROOT, 'app/insight/2026-12.html'), 'utf8') === IX, '이번 달 보관본(2026-12.html)도 같은 글');
   }
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
