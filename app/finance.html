@@ -12,7 +12,8 @@
      scripts/check-lightmode.js -->
 <meta name="color-scheme" content="light"/>
 <title>VIP 재무설계 현금흐름표 · APEX YUN PRO</title>
-<!-- 글씨는 Pretendard 한 가지 — Inter 는 판 X956 시그널 옷에서 뺐습니다(숫자까지 한 글꼴) -->
+<!-- 글씨는 Pretendard 한 가지 — Inter 는 판 X1016 시그널 옷에서 뺐습니다(숫자까지 한 글꼴) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet"/>
 <!-- 🎨 토스판 한 벌 — 토큰과 .t- 클래스는 app/ui.css <b>한 곳</b>에만 있습니다 (CLAUDE.md 5번) -->
 <link rel="stylesheet" href="ui.css">
@@ -86,7 +87,7 @@
   --shadow-blue:0 4px 16px rgba(26,86,219,.18);
 
   /* ── 타이포그래피 ── */
-  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* ── 트랜지션 ── */
   --ease: cubic-bezier(.4,0,.2,1);
@@ -1078,33 +1079,33 @@ a { color: inherit; text-decoration: none; }
 }
 /* 📽 컨설팅 큰 테두리 — 발표덱 다섯 (판 X962) */
 .csl-box{margin:12px 0 14px;border:2px solid #5025FF;border-radius:22px;padding:14px 16px 16px;background:#F2EEFF}
-.csl-h{font-size:18px;font-weight:800;letter-spacing:.5em;color:#3D12E6;margin:0 0 12px 4px}
+.csl-h{font-size:18px;font-weight:800;letter-spacing:.5em;color:#5025FF;margin:0 0 12px 4px}
 .csl-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.csl-go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:12px 16px;border:0;border-radius:16px;background:#5025FF;color:#fff;cursor:pointer;text-align:left;box-shadow:0 10px 24px -14px rgba(80,37,255,.7);font-family:inherit}
-.csl-go:hover{background:#3D12E6}
+.csl-go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:12px 16px;border:0;border-radius:16px;background:#5025FF;color:#FFFFFF;cursor:pointer;text-align:left;box-shadow:0 10px 24px -14px rgba(80,37,255,.7);font-family:inherit}
+.csl-go:hover{background:#5025FF}
 .csl-go .csl-i{font-size:20px;line-height:1}
 .csl-go b{font-size:18px;font-weight:800;letter-spacing:-.02em}
-.csl-go small{font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+.csl-go small{font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
 @media(max-width:900px){.csl-row{grid-template-columns:repeat(2,minmax(0,1fr))}.csl-row .csl-go:last-child{grid-column:span 2}}
 /* ▤ 판 X975 — 컨설팅 밑 메뉴 세 단계 (.top-tab-grid.mm) · 색은 컨설팅 칸과 같은 보라 */
 .top-tab-grid.mm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.top-tab-grid.mm .mm-g{background:#fff;border:1px solid #E4E1F5;border-radius:18px;padding:12px}
+.top-tab-grid.mm .mm-g{background:#FFFFFF;border:1px solid #F2EEFF;border-radius:18px;padding:12px}
 .top-tab-grid.mm .mm-end{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 14px}
 .top-tab-grid.mm .mm-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 2px 10px}
 .top-tab-grid.mm .mm-end .mm-gh{margin:0}
-.top-tab-grid.mm .mm-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5025FF;color:#fff;font-weight:800;font-size:14px}
+.top-tab-grid.mm .mm-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5025FF;color:#FFFFFF;font-weight:800;font-size:14px}
 .top-tab-grid.mm .mm-gt{font-weight:800;font-size:17px;color:#141824}
 .top-tab-grid.mm .mm-gs{font-size:14px;color:#646979}
 .top-tab-grid.mm .mm-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .top-tab-grid.mm .mm-end .mm-row{grid-template-columns:minmax(0,340px);flex:0 0 340px}
-.top-tab-grid.mm .report-tab{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:3px 6px;text-align:left;min-height:76px;height:auto;padding:10px 12px;border-radius:14px;background:#F6F5FB;border:0;box-shadow:none;width:auto}
+.top-tab-grid.mm .report-tab{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:3px 6px;text-align:left;min-height:76px;height:auto;padding:10px 12px;border-radius:14px;background:#F2EEFF;border:0;box-shadow:none;width:auto}
 .top-tab-grid.mm .report-tab .rt-ico{font-size:17px;line-height:1;margin:0;width:auto;height:auto;background:none}
 .top-tab-grid.mm .report-tab .rt-title{font-size:16px;font-weight:800;color:#141824;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
 .top-tab-grid.mm .report-tab .rt-sub{display:block;grid-column:1/-1;font-size:14px;line-height:1.35;color:#646979;white-space:normal}
-.top-tab-grid.mm .report-tab:hover{background:#EEEAFE}
+.top-tab-grid.mm .report-tab:hover{background:#F2EEFF}
 .top-tab-grid.mm .report-tab.on{background:#141824}
-.top-tab-grid.mm .report-tab.on .rt-title{color:#fff}
-.top-tab-grid.mm .report-tab.on .rt-sub{color:#C9CBD6}
+.top-tab-grid.mm .report-tab.on .rt-title{color:#FFFFFF}
+.top-tab-grid.mm .report-tab.on .rt-sub{color:#E8EAEE}
 @media(max-width:1380px){.top-tab-grid.mm{grid-template-columns:1fr;gap:8px}
   .top-tab-grid.mm .mm-g,.top-tab-grid.mm .mm-end{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px}
   .top-tab-grid.mm .mm-gh{margin:0;gap:2px 8px}
@@ -1210,19 +1211,19 @@ body.tbm-shut .top-tab-grid.mm{display:none}
 @media print { .dkm-btn { display: none !important; } }
 /* ▶ 메뉴마다 그 화면의 덱 문 (판 X889 · dkDoorPaint) — 흰 바탕 · 남색 단추 · 금색 글자 */
 .dkd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  margin: 0 0 16px; padding: 12px 14px; background: #fff;
-  border: 1px solid #E3E7EC; border-left: 4px solid #C8A25B; border-radius: 14px; }
+  margin: 0 0 16px; padding: 12px 14px; background: #FFFFFF;
+  border: 1px solid #E8EAEE; border-left: 4px solid #A34B08; border-radius: 14px; }
 .dkd[hidden] { display: none !important; }
 .dkd-t { flex: 1 1 220px; min-width: 0; }
-.dkd-h { font-size: var(--t5,14px); font-weight: 900; color: #0F172A; }
-.dkd-s { font-size: var(--t6,13px); color: #6B7688; margin-top: 2px; line-height: 1.5; }
+.dkd-h { font-size: var(--t5,14px); font-weight: 800; color: #141824; }
+.dkd-s { font-size: var(--t6,13px); color: #5F6573; margin-top: 2px; line-height: 1.5; }
 .dkd-go { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px; cursor: pointer;
-  font-family: inherit; font-size: var(--t5,14px); font-weight: 900; background: #0F172A; color: #FFD66B;
+  font-family: inherit; font-size: var(--t5,14px); font-weight: 800; background: #141824; color: #FFF4E5;
   box-shadow: 0 6px 16px rgba(15,23,42,.22); }
-.dkd-go:hover { background: #1B2740; }
-.dkd-alt { min-height: 44px; padding: 10px 14px; border: 1px solid #D1D6DB; border-radius: 999px;
+.dkd-go:hover { background: #141824; }
+.dkd-alt { min-height: 44px; padding: 10px 14px; border: 1px solid #E8EAEE; border-radius: 999px;
   cursor: pointer; font-family: inherit; font-size: var(--t6,13px); font-weight: 800;
-  background: #fff; color: #42506A; }
+  background: #FFFFFF; color: #5F6573; }
 @media print { .dkd { display: none !important; } }
 .tbm-btn { display: none; }
 @media screen and (max-width: 980px) {
@@ -12833,7 +12834,7 @@ function foldWatch(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',foldWatch);
 else foldWatch();
 </script>
-<!-- ══ 🟣 시그널 옷 — 계산기 한 벌 (판 X956) ═══════════════════════════════════
+<!-- ══ 🟣 시그널 옷 — 계산기 한 벌 (판 X1016) ═══════════════════════════════════
      사장님 말씀 (2026-12-16) 「재무설계계산기도 테마 글씨체 만들어서 해주고, 어떻게 하면 효과적으로 할수 있을지 분석먼저」
      → 카드 「계산기 새 옷을 어느 쪽으로 입힐까요?」 에서 「A · 시그널 보라 (발표덱과 같게)」.
 
@@ -12851,19 +12852,19 @@ else foldWatch();
      ⚠ 이 블록은 문서 맨 끝에 둡니다 — 앞의 style 묶음 열세 곳보다 뒤에 와야 이깁니다. -->
 <style id="finSigCss">
 :root{
-  --sg-pur:#5025FF; --sg-pur-d:#3D17D9; --sg-pur-l:#F2EEFF;
+  --sg-pur:#5025FF; --sg-pur-d:#5025FF; --sg-pur-l:#F2EEFF;
   --sg-ink:#141824; --sg-sub:#5F6573; --sg-mute:#646979; --sg-line:#E8EAEE; --sg-bg:#F2F3F6; --sg-card:#FFFFFF;
   --sg-red:#C8261B; --sg-yel:#A34B08; --sg-grn:#047857; --sg-blu:#1B64DA;
   --sg-f1:28px; --sg-f2:22px; --sg-f3:18px; --sg-f4:15px; --sg-f5:13px;
   /* 옛 이름은 그대로 두고 값만 시그널 표를 가리킵니다 — 부르는 자리 1,614곳이 같이 따라옵니다 */
-  --primary:var(--sg-pur); --primary-hover:var(--sg-pur-d); --primary-light:var(--sg-pur-l); --primary-pale:#F7F5FF;
+  --primary:var(--sg-pur); --primary-hover:var(--sg-pur-d); --primary-light:var(--sg-pur-l); --primary-pale:#F2EEFF;
   --t-ink:var(--sg-ink); --t-sub:var(--sg-sub); --t-line:var(--sg-line); --t-bg:var(--sg-bg); --t-card:var(--sg-card);
-  --ink-2:var(--sg-ink); --ink-3:var(--sg-sub); --ink-6:#D5D8DE; --ink-8:var(--sg-bg);
+  --ink-2:var(--sg-ink); --ink-3:var(--sg-sub); --ink-6:#E8EAEE; --ink-8:var(--sg-bg);
   --up:var(--sg-red); --neg:var(--sg-red); --down:var(--sg-blu); --pos:var(--sg-grn); --warn:var(--sg-yel); --pur:var(--sg-pur);
   --fq-must:var(--sg-red); --fq-choice:var(--sg-yel); --fq-save:var(--sg-grn);
   --shadow-xs:none; --shadow-sm:none; --shadow:none; --shadow-blue:none;
   --r:14px; --r-md:20px; --r-lg:24px;
-  --font:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;   /* 글꼴을 못 받아도 한글이 깨지지 않게 — 맥·윈도·안드로이드 한글 글꼴 순서 (사장님 말씀 2026-12-17 「글씨 안 깨지게」) */
 }
 html body{font-family:var(--font);color:var(--sg-ink);letter-spacing:-.02em;background:var(--sg-bg)}
 body .app,body .main{background:var(--sg-bg)}
@@ -12872,14 +12873,16 @@ body button,body input,body select,body textarea{font-family:inherit}
 /* ── 왼쪽 입력 기둥 — 흰 바탕은 그대로(2026-12-13 말씀), 칸만 둥글고 조용하게 ── */
 body .sidebar{background:var(--sg-card);border-right:0;box-shadow:none}
 body .sb-logo{font-weight:800;letter-spacing:-.04em}
-body .sb-section{border:0;border-radius:20px;box-shadow:none;background:#F7F8FA}
+body .sb-section{border:0;border-radius:20px;box-shadow:none;background:#F2F3F6}
 body .sb-body input,body .sb-body select{color:var(--sg-ink);border-radius:12px;border:1px solid var(--sg-line);background:var(--sg-card);font-size:var(--sg-f4)}
 body .sb-body input:focus,body .sb-body select:focus{border-color:var(--sg-pur);box-shadow:0 0 0 3px var(--sg-pur-l);outline:0}
-body .gen-btn{background:var(--sg-pur);color:#fff;border:0;border-radius:14px;box-shadow:none;font-weight:800}
+body .gen-btn{background:var(--sg-pur);color:#FFFFFF;border:0;border-radius:14px;box-shadow:none;font-weight:800}
 body .gen-btn.wk-btn{background:var(--sg-pur-l);color:var(--sg-pur)}
 
 /* ── 위 머리 · 가로 탭 ── */
 body .report-topbar{background:var(--sg-bg);border:0;box-shadow:none}
+/* 머리(컨설팅 칸 + 메뉴 세 단계)가 컴퓨터 520px · 폰 630px 로 커져, 위에 붙어 있으면 화면 대부분을 덮고 폰에서는 「한눈에 결과」 단추가 그 밑에 가렸습니다 — 붙지 않고 같이 내려갑니다 */
+body .report-topbar{position:static}
 body .report-kicker,body .sec-tag,body .card-tag{color:var(--sg-mute);font-size:var(--sg-f5);font-weight:700;letter-spacing:.04em}
 body .report-title,body .sec-title{font-size:var(--sg-f2);font-weight:800;letter-spacing:-.04em;color:var(--sg-ink)}
 body .top-tab-grid{gap:8px}
@@ -12887,10 +12890,10 @@ body .report-tab{background:var(--sg-card);border:0;border-radius:14px;box-shado
 body .report-tab .rt-title{font-weight:700;color:var(--sg-sub)}
 body .report-tab:hover{background:var(--sg-pur-l)}
 body .report-tab.on,body .report-tab.on:hover{background:var(--sg-pur);box-shadow:none}
-body .report-tab.on .rt-title,body .report-tab.on .rt-sub{color:#fff}
+body .report-tab.on .rt-title,body .report-tab.on .rt-sub{color:#FFFFFF}
 body .ultimate-print-btn,body .report-action-row button,body .sec-hd button{background:var(--sg-pur-l);color:var(--sg-pur);border:0;border-radius:12px;box-shadow:none;font-weight:800}
-body .report-safe-btn.dark{background:var(--sg-pur);color:#fff;border:0;border-radius:12px}
-body .dkm-btn{background:var(--sg-pur);color:#fff;border-radius:14px;box-shadow:none}
+body .report-safe-btn.dark{background:var(--sg-pur);color:#FFFFFF;border:0;border-radius:12px}
+body .dkm-btn{background:var(--sg-pur);color:#FFFFFF;border-radius:14px;box-shadow:none}
 
 /* ── 칸 — 둥근 흰 카드 · 테두리 없음 ── */
 body .card,body .print-guide-card{background:var(--sg-card);border:0;border-radius:24px;box-shadow:none}
