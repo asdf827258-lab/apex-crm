@@ -186,29 +186,29 @@
          글씨 15px · 누르는 자리 44px 은 안 내림(check-phonefit · check-tap44) · 빼는 단추 없음 */
       '.hv2 .qc{padding:14px 14px 12px}.hv2 .qc .qwhy{margin-top:8px}.hv2 .qc .qwhy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.hv2 .qc .qtop{gap:8px}.hv2 .qc .qtop .nm{flex:0 1 auto;min-width:4em}',
-      '.hv2 .qc .qamt.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.hv2 .qc .qamt.two .amt{display:flex;align-items:center;justify-content:center;margin:0;height:44px;min-height:44px;line-height:1.2;padding:0 8px;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;text-align:center;font-size:14px;letter-spacing:-.3px}.hv2 .qc .qamt.two .btn.ok{margin:0!important;height:44px;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}',
-      '.hv2 .qc .qhelp{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin-top:2px;padding:0 2px;font-size:14px;font-weight:600;color:var(--sub);text-align:left}.hv2 .qc .qhelp b{font-weight:800;color:var(--ink)}.hv2 .qc .qhelp span{margin-left:auto;flex:none;color:var(--blue);font-weight:800}',
-      '.hv2 .qc .qsit{margin-top:2px;padding:0 0 0 2px;background:none;min-height:44px}.hv2 .qc .qsit .k{font-size:0}.hv2 .qc .qsit .k:before{content:"📍";font-size:15px}.hv2 .qc .qsit button{height:44px}',
+      '.hv2 .qc .qamt.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.hv2 .qc .qamt.two .amt{display:flex;align-items:center;justify-content:center;margin:0;height:44px;min-height:44px;line-height:1.2;padding:0 8px;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;text-align:center;font-size:15px;letter-spacing:-.3px}.hv2 .qc .qamt.two .btn.ok{margin:0!important;height:44px;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}',
+      '.hv2 .qc .qhelp{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin-top:2px;padding:0 2px;font-size:15px;font-weight:600;color:var(--sub);text-align:left}.hv2 .qc .qhelp b{font-weight:800;color:var(--ink)}.hv2 .qc .qhelp span{margin-left:auto;flex:none;color:var(--blue);font-weight:800}',
+      '.hv2 .qc .qsit{margin-top:2px;padding:0 0 0 2px;background:none;min-height:44px}.hv2 .qc .qsit .k{position:relative;flex:none;width:22px;overflow:hidden;white-space:nowrap;text-indent:-999px;font-size:15px}.hv2 .qc .qsit .k:before{content:"📍";position:absolute;left:0;top:50%;transform:translateY(-50%);text-indent:0}.hv2 .qc .qsit button{height:44px}',
       '.hv2 .qc .c6x{flex-wrap:nowrap;margin-top:8px;padding:4px 4px 4px 12px}.hv2 .qc .c6x-e{display:none}.hv2 .qc .c6x-t{flex-direction:row;align-items:baseline;gap:6px;overflow:hidden}.hv2 .qc .c6x-t b{flex:none;font-size:15px}.hv2 .qc .c6x-t small{flex:1;min-width:0}',
       '.hv2 .qc .qmsg.one:not(.open){display:flex;align-items:center;gap:0;margin-top:8px;padding:4px 2px 4px 12px;min-height:52px}',
       /* 폰 폭에선 갈래 이름은 그림(💬)만 — 글을 한 자라도 더 보이게 · 누르면(전체 보기) 갈래 이름까지 다 섬 */
       '.hv2 .qc .qmsg.one .le{display:none;font-style:normal}.hv2 .qc .qmsg.one:not(.open) .le{display:block;flex:none;margin-right:6px;font-size:16px}.hv2 .qc .qmsg.one:not(.open) .lb{display:none}',
       '.hv2 .qc .qmsg.one:not(.open) .tx{flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}',
-      '.hv2 .qc .qmsg.one:not(.open) .more{width:30px!important}.hv2 .qc .qmsg.one:not(.open) .tx{cursor:pointer}',
-      '.hv2 .qc .qmsg.one:not(.open) .more,.hv2 .qc .qmsg.one:not(.open) .ed,.hv2 .qc .qmsg.one:not(.open) .cp{position:static;flex:none;width:40px;height:44px;margin:0;padding:0;font-size:0;background:none}',
-      '.hv2 .qc .qmsg.one:not(.open) .more:after{content:"▾";font-size:18px;font-weight:800;color:var(--sub)}.hv2 .qc .qmsg.one:not(.open) .ed:after{content:"✏️";font-size:16px}.hv2 .qc .qmsg.one:not(.open) .cp:after{content:"📋";font-size:16px}',
+      '.hv2 .qc .qmsg.one:not(.open) .more{width:30px!important}',
+      '.hv2 .qc .qmsg.one:not(.open) .more,.hv2 .qc .qmsg.one:not(.open) .ed,.hv2 .qc .qmsg.one:not(.open) .cp{position:relative;inset:auto;flex:none;width:40px;height:44px;margin:0;padding:0;font-size:15px;overflow:hidden;white-space:nowrap;text-indent:-999px;background:none}',
+      '.hv2 .qc .qmsg.one:not(.open) .more:after,.hv2 .qc .qmsg.one:not(.open) .ed:after,.hv2 .qc .qmsg.one:not(.open) .cp:after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-indent:0}.hv2 .qc .qmsg.one:not(.open) .more:after{content:"▾";font-size:18px;font-weight:800;color:var(--sub)}.hv2 .qc .qmsg.one:not(.open) .ed:after{content:"✏️";font-size:16px}.hv2 .qc .qmsg.one:not(.open) .cp:after{content:"📋";font-size:16px}',
       '.hv2 .qc .qmsg.one.v2 .cp,.hv2 .qc .qmsg.one.v2:not(.open) .cp{display:none}.hv2 .qc .qmsg.one.open .lb{padding-right:150px}',
       '.hv2 .qc .qsend{margin-top:8px}',
-      '.hv2 .qc .qneed{margin-top:10px}.hv2 .qc .qneed .nst{min-height:0;font-size:13px}',
+      '.hv2 .qc .qneed{margin-top:10px}.hv2 .qc .qneed .nst{min-height:0}',
       '.hv2 .qc .qneed .tc{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hv2 .qc .qneed .tc::-webkit-scrollbar{display:none}',
-      '.hv2 .qc .qneed .tc button{flex:none;flex-direction:row;gap:4px;min-height:44px;min-width:0;padding:0 12px;border-radius:999px;font-size:14px;white-space:nowrap}.hv2 .qc .qneed .tc button i{font-size:15px}.hv2 .qc .qneed .tc button span{display:inline;-webkit-line-clamp:unset}',
-      '.hv2 .qc .qneed .tc .tpre{background:var(--ink);color:#fff}.hv2 .qc .qneed .tc .nback{margin:0;font-size:14px;font-weight:800;color:var(--blue);background:none;padding:0 8px}',
-      '.hv2 .qc .fl{margin:8px 2px 4px}.hv2 .qc .qres{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qres button{min-height:52px;padding:2px 2px;font-size:14px;line-height:1.25;word-break:keep-all}',
+      '.hv2 .qc .qneed .tc button{flex:none;flex-direction:row;gap:4px;min-height:44px;min-width:0;padding:0 12px;border-radius:999px;font-size:15px;white-space:nowrap}.hv2 .qc .qneed .tc button i{font-size:15px}.hv2 .qc .qneed .tc button span{display:inline;-webkit-line-clamp:unset}',
+      '.hv2 .qc .qneed .tc .tpre{background:var(--ink);color:#fff}.hv2 .qc .qneed .tc .nback{margin:0;font-size:15px;font-weight:800;color:var(--blue);background:none;padding:0 8px}',
+      '.hv2 .qc .fl{margin:8px 2px 4px}.hv2 .qc .qres{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qres button{min-height:52px;padding:2px 2px;font-size:15px;line-height:1.25;word-break:keep-all}',
       '.hv2 .qc .btn.ok{margin-top:8px!important}',
-      '.hv2 .qc .qbtns{grid-template-columns:1.25fr 1fr 1.1fr}.hv2 .qc .qbtns.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qbtns button{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .qc .qbtns .rc{color:var(--blue);font-weight:800}',
+      '.hv2 .qc .qbtns{grid-template-columns:1.1fr .8fr 1.15fr}.hv2 .qc .qbtns.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qbtns button{min-width:0;padding:0 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .qc .qbtns .rc{color:var(--blue);font-weight:800}',
       /* 네 단추 줄 — 폰 폭(카드 안 ≈ 274px)에 맞게 보이는 글만 짧게(읽는 글 · 단추 이름은 그대로 「이분 자세히」 · 「오늘은 뒤로」) */
-      '.hv2 .qc .qbtns.n4{grid-template-columns:1.35fr 1.05fr 1fr .8fr;gap:5px}.hv2 .qc .qbtns.n4 button{padding:0 2px;text-overflow:clip}.hv2 .qc .qbtns.n4 .rc:not(.dt),.hv2 .qc .qbtns.n4 .dt,.hv2 .qc .qbtns.n4 .sk{font-size:0}',
-      '.hv2 .qc .qbtns.n4 .rc:not(.dt):after{content:"🧭 권할 것";font-size:14px}.hv2 .qc .qbtns.n4 .dt:after{content:"자세히";font-size:14px}.hv2 .qc .qbtns.n4 .sk:after{content:"뒤로";font-size:14px}',
+      '.hv2 .qc .qbtns.n4{grid-template-columns:1.35fr 1.05fr 1fr .8fr;gap:5px}.hv2 .qc .qbtns.n4 button{padding:0 2px;text-overflow:clip}.hv2 .qc .qbtns .rc:not(.dt),.hv2 .qc .qbtns.n4 .dt,.hv2 .qc .qbtns.n4 .sk{position:relative;overflow:hidden;white-space:nowrap;text-indent:-999px}',
+      '.hv2 .qc .qbtns .rc:not(.dt):after,.hv2 .qc .qbtns.n4 .dt:after,.hv2 .qc .qbtns.n4 .sk:after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-indent:0;font-size:15px}.hv2 .qc .qbtns .rc:not(.dt):after{content:"🧭 권할 것"}.hv2 .qc .qbtns.n4 .dt:after{content:"자세히";font-size:15px}.hv2 .qc .qbtns.n4 .sk:after{content:"뒤로";font-size:15px}',
       '.hv2 .qc .qres{grid-template-columns:1fr 1.3fr 1fr .9fr}',
       /* 판 X1007 — 점수 알약은 사람 수 딱지(.mis-n)와 <b>다른 이름</b>: 같은 옷 이름이면 「몇 건」 을 세는 자리가 30P 를 30건으로 읽음 (5번) */
       '.hv2 .c6f-p{flex:none;margin-left:auto;padding:3px 9px;border-radius:999px;background:var(--blue-l);color:var(--blue);font-size:13px;font-weight:800;white-space:nowrap}.hv2 .c6f-p.ok{color:var(--green)}',
@@ -2513,7 +2513,7 @@
         var tt = msgTitle(k);
         var edt = !!(MSG_ONE[key + '|' + k + '|' + CH] != null || msgTpl()[k + '|' + CH]);   /* 판 X825 — 고친 글이면 머리에 「고친 글」 */
         if (MSG_ED === key + '|' + k) h += msgEdHtml(key, k, x);
-        else h += '<div class="qmsg one' + (g.MSG_V2 ? ' v2' : '') + '"><i class="le" aria-hidden="true">' + E(String(lab).split(' ')[0]) + '</i><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + (edt ? ' · <b class="edk">고친 글</b>' : '') + '</div><div class="tx"' + (longMsg(t) ? ' onclick="HOME_V2.msgAll(this.parentNode.querySelector(\'.more\'))"' : '') + '>' + E(t) + '</div>' +
+        else h += '<div class="qmsg one' + (g.MSG_V2 ? ' v2' : '') + '"><i class="le" aria-hidden="true">' + E(String(lab).split(' ')[0]) + '</i><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + (edt ? ' · <b class="edk">고친 글</b>' : '') + '</div><div class="tx">' + E(t) + '</div>' +
           (longMsg(t) ? '<button type="button" class="more" onclick="HOME_V2.msgAll(this)">전체 보기 ▾</button>' : '') +
           '<button type="button" class="ed" onclick="HOME_V2.msgEd(\'' + key + '\',\'' + Q(k) + '\')">✏️ 고치기</button>' +
           '<button type="button" class="cp" onclick="HOME_V2.copy(\'' + key + '\',\'' + Q(k) + '\')">복사</button></div>';
