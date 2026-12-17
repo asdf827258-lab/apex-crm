@@ -1334,7 +1334,8 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
   is(/<em>TA<\/em><b>2<\/b><small>이번 달 통화/.test(h) && /<em>AP<\/em><b>2<\/b><small>이번 달 약속/.test(h) && /<em>PC<\/em><b>2<\/b><small>제안·청약 · 계약 1/.test(h) && /<em>CS<\/em><b>1<\/b><small>관리·청구/.test(h) && /📊 11월 영업활동/.test(h),
     '미션 카드 안 📊 11월 영업활동 네 칸 — 「이번 달」 · 「지금」 을 칸마다 적음(지어내지 않음)');
   const a = h.indexOf('class="cms'), b = h.indexOf('class="act"'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
-  is(a > 0 && c > a && b > c && h.indexOf('class="c6m"') < 0 && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X708) — ▶ 고객관리 시작 + 바로 밑 지금 이분 → 나머지 미션 → 📊 영업활동 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
+  /* 판 X1013 — 차례가 바뀜: 🏆 600클럽 머리 → 📋 단계 표 → 📊 그 달 영업활동(단계 표 바로 밑 · 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」) → 지금 이분 */
+  is(a > 0 && b > a && c > b && h.indexOf('class="stm-r"') < b && h.indexOf('class="c6m"') < 0 && h.indexOf('<div class="mis') < a && h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X1013) — 🏆 600클럽 머리 → 단계 표 → 바로 밑 📊 영업활동 → 지금 이분 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
   is(!/class="eve"/.test(h), '🌙 돌아보기 — 미션이 남았으면 안 섬(판 X667)');
   { const Y = mk({ ck: { d4: 1, d5: 1, d6: 1, d8: 1, d9: 1, d10: 1 } }); Y.g.hmSteps = () => []; Y.g.HOME_V2.paint(); const hy = Y.els.hv2.innerHTML;
     is(/class="mis-ok">[^<]*<\/div><button type="button" class="eve"/.test(hy) && hy.split('class="eve"').length === 2, '🌙 미션을 다 끝내면 돌아보기가 「미션 완료」 바로 밑 그 자리에 한 번 ← ' + (hy.split('class="eve"').length - 1) + '번'); }
@@ -1439,7 +1440,7 @@ console.log('\n[X668] 🛰 챙기는 중은 미션 카드 안 맨 아래 (사장
   const jvAt = h.indexOf('class="jv"');
   is(/class="mis"/.test(h) && (h.match(/class="jv"/g) || []).length === 1 && jvAt > h.indexOf('class="yrv') && h.indexOf('class="yrv') >= 0 && jvAt < h.indexOf('class="mis"'),
     '챙기는 중이 <b>한 번만</b> · 맨 위 🤖 어제 돌아보기 카드 맨 아래(판 X1007 — 자비스 칸 하나)');
-  is(h.indexOf('class="act') > 0 && h.indexOf('class="act') > h.indexOf('class="mis-now"') && (cut < 0 || h.indexOf('class="act') < cut), '📊 영업활동 네 칸은 미션 카드 안 그대로(빼지 않음 · 판 X708 부터 지금 이분은 ▶ 고객관리 시작 밑)');
+  is(h.indexOf('class="act') > 0 && h.indexOf('class="act') > h.indexOf('class="stm-r"') && h.indexOf('class="act') < h.indexOf('class="mis-now"') && (cut < 0 || h.indexOf('class="act') < cut), '📊 영업활동 칸은 미션 카드 안 그대로(빼지 않음 · 판 X1013 부터 단계 표 바로 밑 · 지금 이분 위)');
   is(/\(part\(yrvHtml\) \|\| layMb\(part\(jvHtml\)\)\)/.test(SRC),
     '어제 돌아보기를 못 세우는 판이면 🛰 챙기는 중이 혼자라도 섬 — 길은 안 지움 (판 X1007)');
 }
@@ -1629,7 +1630,7 @@ console.log('\n[X708] ▶ 고객관리 시작 · 했어요 → 다음은? · �
   is(D.R.map(r => r.t + ':' + r.p).join(',') === '권유 1분:3,SNS 1건:5,통화 12통:12', '권유 = 기고객 홍순자님 얼찍 3P(판 X768) → 금요일이라 SNS 1건(5P) → 나머지 통화 12통 ← ' + D.R.map(r => r.t).join(','));
   X.g.OS.profile.role = 'branch_manager'; is(X.g.HOME_V2.c6().goal === 40, '지점장 하루 목표 40P(800P ÷ 20일)'); X.g.OS.profile.role = '';
   /* 🏆 판 X772 — 사장님 말씀 「고객관리 시작에서 고객관리[600클럽] 해서 접어두고 오늘 권유 이게 600클럽 상황에 맞게 띄어줘 · 밑에 오늘권유 칸은 없애고」 */
-  is(/<div class="cms c6f on"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.c6Fold\(\)" aria-expanded="false"><span class="mis-c">🏆<\/span><span class="mis-t"><b>고객관리 \[600클럽\]<\/b><small class="c6f-s">권유 1분 · SNS 1건 · 통화 12통 · 펴면 이번 달 · 걸 분<\/small>/.test(h) && /class="c6f-p">10 \/ 30P<\/span><span class="c6f-ar">⌄<\/span>/.test(h) && !/class="c6r"/.test(h),
+  is(/<div class="cms c6f( on)?"><button type="button" class="mis-r cms-b" onclick="HOME_V2\.c6Fold\(\)" aria-expanded="false"><span class="mis-c">🏆<\/span><span class="mis-t"><b>고객관리 \[600클럽\]<\/b><small class="c6f-s">권유 1분 · SNS 1건 · 통화 12통 · 펴면 이번 달 · 걸 분<\/small>/.test(h) && /class="c6f-p">10 \/ 30P<\/span><span class="c6f-ar">⌄<\/span>/.test(h) && !/class="c6r"/.test(h),
     '🏆 고객관리 [600클럽] — 📞 줄 자리 · 할 일(권유) 한 줄 · 오늘 점수는 이 줄 오른쪽 한 곳(판 X1007 — 미션 머리에서 옮김) · 처음엔 접힘(오늘 권유는 안 펴짐)');
   X.g.HOME_V2.c6Fold(); const hf = X.els.hv2.innerHTML;
   is(/aria-expanded="true"/.test(hf) && hf.indexOf('class="c6r"') > hf.indexOf('class="mis-r cms-b"') && hf.indexOf('class="c6r"') < hf.indexOf('class="mis-now"') && /<span class="c6f-ar">⌃<\/span>/.test(hf) && !/🎯 오늘 권유 — 한 분에 하나씩/.test(hf),
@@ -1637,8 +1638,9 @@ console.log('\n[X708] ▶ 고객관리 시작 · 했어요 → 다음은? · �
   is(hf.indexOf('class="c6m"') > hf.indexOf('class="c6r"') && hf.indexOf('class="c6m"') < hf.indexOf('class="mis-now"') && hf.indexOf('class="c6m"') < hf.indexOf('class="act"'),
     '(판 X814) 펴면 권유 밑에 🏆 이번 달 600클럽 칸 — 따로 서던 자리(지금 이분 밑)엔 없음');
   X.g.HOME_V2.c6Fold(); is(!/class="c6r"/.test(X.els.hv2.innerHTML), '다시 누르면 접힘');
-  const cm = h.slice(h.indexOf('class="cms'), h.indexOf('class="mis-r"', h.indexOf('class="cms') + 40));
-  is(/class="mis-now"><div class="qhd"><b>지금 이분<\/b>/.test(cm) && /id="hv2Rail"/.test(cm) && /HOME_V2\.mis\(0\)">📋 오늘 걸 분/.test(cm), '지금 이분 카드가 단추 바로 밑(한 덩이 · 늘 펴 둠) · 맨 아래 「오늘 걸 분 · 600클럽」 시트 길');
+  /* 판 X1013 — 「지금 이분」 은 단계 표 · 영업활동 밑 한 덩이(c6rail) · 「📋 오늘 걸 분 한 줄씩 보기」 는 뺌(사장님 말씀 2026-12-17 「오늘 걸 분 한줄씩 보기는 필요없어」) */
+  const cm = h.slice(h.indexOf('class="cms c6f on c6rail"'), h.indexOf('class="mis-r"', h.indexOf('class="cms c6f on c6rail"') + 40));
+  is(h.indexOf('class="cms c6f on c6rail"') > h.indexOf('class="act"') && /class="mis-now"><div class="qhd"><b>지금 이분<\/b>/.test(cm) && /id="hv2Rail"/.test(cm) && !/한 줄씩 보기|오늘 걸 분 \d+명 한 줄씩/.test(h) && /go\('c600'\)|HOME_V2\.c6Fold\(\)/.test(h), '지금 이분 카드가 영업활동 밑(한 덩이 · 늘 펴 둠) · 「오늘 걸 분 한 줄씩 보기」 는 없음(판 X1013) · 600클럽 길은 🏆 머리 줄');
   is(!/전화 10통|카톡 10건/.test(h), '오늘 화면에 「전화 10통 · 카톡 10건」 글이 없다');
   X.g.HOME_V2.mis(0); let t = X.els.hv2Sheet.innerHTML;
   is(/class="c6s"/.test(t) && /🏆 오늘 600클럽 활동량/.test(t) && /10 \/ 30P/.test(t) && !/전화 10통|카톡 10건/.test(t) && /HOME_V2\.misAll\(0,0\)">✓ 오늘 고객관리 끝/.test(t),
