@@ -9,6 +9,7 @@
      · insight-reco.html(🧩 보험추천)은 A안 레일 · B안 띠를 FAM_RAIL 로 그립니다
    t    = 가족 설계 덱의 장 이름(data-t) — 덱 장 차례와 똑같아야 합니다 (check-famrail 이 견줍니다)
    main = 보장분석 상담자료의 장 id — 거기서 열었을 때만 (FAM_MAIN)
+   need = 'result' — 증권을 읽은 결과가 화면에 서야 그 장이 섭니다. 아직이면 「다음 · 이전」 이 건너뜁니다 (판 X1013)
    app  = 'reco'(🧩 보험추천 · 고객과 함께 보기) · 'fam'(👨‍👩‍👧 가족 한 장) — 보험추천에서 열었을 때만 (FAM_RAIL)
    in   = 'reco' 이면 보험추천에서만 (보장분석 상담자료에는 그 덱의 표지가 따로 있습니다)
    ph   = 상담 단계 (TA 약속 → AP 먼저 보기 → PC 보장 → CS 이어가기)               */
@@ -29,7 +30,7 @@ window.FAM_STORY = [
   { ph: 'PC', main: 's3',                           nm: '현황 파악 · 누가 관리하나' },
   { ph: 'PC', main: 's8',                           nm: '내 보험 점검 · AI 보장분석' },
   { ph: 'PC', main: 's9',                           nm: '증권 올리기' },
-  { ph: 'PC', main: 's10',                          nm: '보장분석 결과' },
+  { ph: 'PC', main: 's10', need: 'result',         nm: '보장분석 결과' },
   { ph: 'PC', main: 's11',                          nm: '갱신형 · 기(起)' },
   { ph: 'PC', main: 's12',                          nm: '갱신형 · 승(承)' },
   { ph: 'PC', main: 's13',                          nm: '갱신형 · 전결(轉結)' },

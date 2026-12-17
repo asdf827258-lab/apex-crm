@@ -19,7 +19,10 @@
      [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문)
    사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
      [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
-          (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도) */
+          (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
+   사장님 말씀 (2026-12-17) 「보장분석 장이 보험을 넣어야하니까, 도중에 끊기는데, 그 부분이 매끄럽게 이어지도록」 (판 X1013)
+     [12] 받아 두기 띠 — 이야기 첫머리부터 📎 띠가 서고(가족 설계 덮개 위에서도), 읽는 동안 ⏳, 결과가 서면 ✓ 결과 보기.
+          결과가 아직 없으면 「다음」 이 빈 결과 장(s10)을 건너뛰고, 결과가 서면 들른다 */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -211,6 +214,28 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(await where() === 'deck:보장 배치도', '갱신형 전결(s13) → 「보장 배치도」');
   await sp.evaluate(() => { famDeckClose(); goToId('s2'); changeSlide(1); });
   ok(await where() === 'main:s3', '이야기 밖의 장은 예전처럼 한 장씩 (s2 → s3)');
+
+  /* ══ [12] 받아 두기 띠 — 증권 올리기에서 이야기가 끊기지 않게 ══ */
+  console.log('\n[12] 받아 두기 띠 · 빈 결과 장 건너뛰기');
+  const dock = () => sp.evaluate(() => { const d = document.getElementById('famDock'); if (!d || getComputedStyle(d).display === 'none') return ''; const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight ? d.innerText.replace(/\s+/g, ' ') : ''; /* fixed 는 offsetParent 가 늘 null — 눈에 보이는 크기로 잰다 */ });
+  await sp.evaluate(() => { famDeckClose(); goToId('s1'); }); await sp.waitForTimeout(500);
+  ok(/먼저 받아 두기/.test(await dock()), '보장분석 표지부터 📎 「먼저 받아 두기」 띠가 보인다');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:보험이란' && /먼저 받아 두기/.test(await dock()), '가족 설계 장(덮개) 위에서도 같은 띠가 보인다');
+  await sp.evaluate(() => { famDeckClose(); goToId('s9'); }); await sp.waitForTimeout(400);
+  ok(await dock() === '', '증권 올리기 장(s9)에서는 띠가 비킨다 — 그 장에 올리는 단추가 있다');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'main:s11', '결과가 없으면 「다음」 이 빈 결과 장을 건너뛴다 (s9 → s11)');
+  await sp.evaluate(() => { goToId('s11'); changeSlide(-1); });
+  ok(await where() === 'main:s9', '「이전」 도 빈 결과 장을 건너뛴다 (s11 → s9)');
+  await sp.evaluate(() => { goToId('s3'); _s9AbortCtrl = new AbortController(); famDockSync(); }); await sp.waitForTimeout(300);
+  ok(/읽는 중/.test(await dock()), '읽는 동안에는 ⏳ 「읽는 중 — 이야기는 그대로」');
+  await sp.evaluate(() => { _s9AbortCtrl = null; _s9Cumulative.uploads = 1; document.getElementById('sec-summary').classList.remove('hidden'); }); await sp.waitForTimeout(1400);
+  ok(/다 읽었습니다/.test(await dock()), '다 읽으면 띠가 저절로 ✓ 「결과 보기」 로 바뀐다 (따로 누르지 않아도)');
+  await sp.evaluate(() => document.getElementById('famDock').click());
+  ok(await where() === 'main:s10', '띠를 누르면 보장분석 결과 장으로 간다');
+  await sp.evaluate(() => { goToId('s9'); changeSlide(1); });
+  ok(await where() === 'main:s10', '결과가 서면 「다음」 은 결과 장에 들른다 (s9 → s10)');
   await sp.close();
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
