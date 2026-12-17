@@ -1,4 +1,4 @@
-/* 🎓 <b>정착 4주 — 과정 이름이 한 가지로 서나</b> — 판 X1024
+/* 🎓 <b>정착 4주 — 과정 이름이 한 가지로 서나</b> — 판 X1026
    사장님 말씀 (2026-12-17) 「아니야. 우선 냅두고, 신입 4주 보다는, 정착4주 어때?」 → 「정착 4주로 바꾸기」.
 
    지키는 것 —
@@ -14,7 +14,7 @@ let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const rd = f => fs.readFileSync(path.join(APP, f), 'utf8');
 
-console.log('🎓 정착 4주 — 과정 이름이 한 가지로 서나 (판 X1024)');
+console.log('🎓 정착 4주 — 과정 이름이 한 가지로 서나 (판 X1026)');
 const box = {}; vm.createContext(box); vm.runInContext(rd('sinip-data.js'), box);
 const NAME = box.SN_NAME || '';
 is(/^\S+ 4주$/.test(NAME), '[1] 이름 한 곳 — sinip-data.js SN_NAME = 「' + NAME + '」');
