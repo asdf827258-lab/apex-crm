@@ -3106,32 +3106,35 @@
 
     /* ═══ 판 X1026 — 우리의 분석은 왜 다른가 (#s8) ═══ */
     #s8 .anw{ max-width:1240px; }
-    #s8 .anw-h{ font-size:clamp(38px,4.6vw,62px) !important; }
-    #s8 .anw-sub{ margin-top:10px; font-size:24px; color:var(--rr-mute); }
+    #s8 .anw-h{ font-size:clamp(34px,3.8vw,52px) !important; }
+    #s8 .anw-pic{ height:96px; margin:0 auto 8px; border-radius:10px; overflow:hidden; background:#eef3f8; }
+    #s8 .anw-pic:empty{ display:none; }
+    #s8 .anw-pic svg{ display:block; width:100%; height:100%; }
+    #s8 .anw-sub{ margin-top:6px; font-size:22px; color:var(--rr-mute); }
     #s8 .anw-sub b{ color:var(--rr-acc); }
     #s8 .anw-grid{ position:relative; margin-top:26px; border-top:2px solid var(--rr-ink); }
     #s8 .anw-row{ display:grid; grid-template-columns:230px repeat(var(--n,5),1fr); align-items:center; border-bottom:1px solid var(--rr-line); }
-    #s8 .anw-row > div{ padding:12px 10px; text-align:center; }
+    #s8 .anw-row > div{ padding:8px 10px; text-align:center; }
     #s8 .anw-lab{ text-align:left !important; font-size:18px; font-weight:700; color:var(--rr-ink); }
     #s8 .anw-st .c{ font-size:21px; font-weight:800; color:var(--rr-ink); }
     #s8 .anw-st .c b{ color:var(--rr-acc); }
     #s8 .anw-cost .c{ font-size:20px; color:var(--rr-mute); }
     #s8 .anw-cost .c i{ font-style:normal; font-size:16px; }
-    #s8 .anw-b .c b{ font-size:28px; color:#6b7686; }
+    #s8 .anw-b .c b{ font-size:24px; color:#6b7686; }
     #s8 .anw-b .c.z b{ color:#c2c9d3; }
     #s8 .anw-a{ background:#f7f2ea; }
     #s8 .anw-a .anw-lab{ color:var(--rr-acc); }
-    #s8 .anw-a .c b{ display:block; font-size:32px; color:var(--rr-acc); font-family:var(--rr-serif); }
+    #s8 .anw-a .c b{ display:block; font-size:28px; color:var(--rr-acc); font-family:var(--rr-serif); }
     #s8 .anw-a .c.z b{ font-size:20px; color:var(--rr-mute); font-family:inherit; }
     #s8 .anw-a .c small{ display:block; margin-top:4px; font-size:14px; color:var(--rr-mute); }
     #s8 .anw-a .c small em{ font-style:normal; color:var(--rr-acc); font-weight:700; }
     #s8 .anw-line{ position:absolute; left:230px; right:0; top:-2px; height:4px; }
     #s8 .anw-line i{ display:block; height:100%; background:var(--rr-acc); transform-origin:left; }
     #s8 .anw-sum{ display:flex; justify-content:center; align-items:baseline; gap:22px; margin-top:12px; font-size:22px; color:var(--rr-ink); }
-    #s8 .anw-sum b{ font-family:var(--rr-serif); font-size:34px; }
-    #s8 .anw-tb{ color:#6b7686; } #s8 .anw-ta{ color:var(--rr-acc); font-size:44px !important; }
+    #s8 .anw-sum b{ font-family:var(--rr-serif); font-size:30px; }
+    #s8 .anw-tb{ color:#6b7686; } #s8 .anw-ta{ color:var(--rr-acc); font-size:40px !important; }
     #s8 .anw-arr{ color:var(--rr-gold); font-size:30px; }
-    #s8 .anw-msg{ margin-top:6px; text-align:center; font-family:var(--rr-serif); font-size:34px; font-weight:700; color:var(--rr-ink); }
+    #s8 .anw-msg{ margin-top:4px; text-align:center; font-family:var(--rr-serif); font-size:30px; font-weight:700; color:var(--rr-ink); }
     #s8 .anw-msg b{ color:var(--rr-acc); }
     #s8 .anw-foot{ margin-top:8px; text-align:center; font-size:13px; color:var(--rr-mute); }
     /* 움직임 — 켜진 쪽에서만, 화면에서만. 인쇄 · 꺼진 쪽은 전부 선 채로 (check-deckprint) */
@@ -3155,7 +3158,7 @@
       #s8 .anw-row > div{ padding:6px 2px; }
       #s8 .anw-lab{ grid-column:1/-1; padding:10px 2px 0 !important; font-size:14px; }
       #s8 .anw-st .anw-lab{ display:none; }
-      #s8 .anw-st .c{ font-size:13px; } #s8 .anw-cost .c, #s8 .anw-cost .c i{ font-size:12px; }
+      #s8 .anw-st .c{ font-size:13px; } #s8 .anw-pic{ height:46px; border-radius:6px; margin-bottom:4px; } #s8 .anw-cost .c, #s8 .anw-cost .c i{ font-size:12px; }
       #s8 .anw-b .c b{ font-size:15px; } #s8 .anw-a .c b{ font-size:17px; } #s8 .anw-a .c.z b{ font-size:12px; }
       #s8 .anw-a .c small{ font-size:10.5px; }
       #s8 .anw-line{ left:0; }
@@ -4632,10 +4635,11 @@
     };
     function anwMan(v) { return v >= 10000 ? Math.floor(v / 10000) + '억' + (v % 10000 ? ' ' + (v % 10000).toLocaleString('en-US') + '만' : '') : v ? v.toLocaleString('en-US') + '만' : '0'; }
     function anwShow(key) {
-      var J = ANW_J[key] || ANW_J.cancer, n = J.st.length, NUM = '①②③④⑤⑥';
+      key = ANW_J[key] ? key : 'cancer'; anwKey = key;
+      var J = ANW_J[key], n = J.st.length, NUM = '①②③④⑤⑥';
       var row = function (cls, lab, f) { return '<div class="anw-row ' + cls + '" style="--n:' + n + '"><div class="anw-lab">' + lab + '</div>' + J.st.map(f).join('') + '</div>'; };
       document.getElementById('anwGrid').innerHTML = '<div class="anw-line"><i></i></div>' +
-        row('anw-st', '', function (s, i) { return '<div class="c"><b>' + NUM[i] + '</b> ' + s.k + '</div>'; }) +
+        row('anw-st', '', function (s, i) { var sc = window.ANW_SCN && ANW_SCN.st[key] ? ANW_SCN.st[key][i] : ''; return '<div class="c">' + '<div class="anw-pic" data-sc="' + sc + '">' + (sc && ANW_SCN.sc[sc] ? ANW_SCN.sc[sc] : '') + '</div><b>' + NUM[i] + '</b> ' + s.k + '</div>'; }) +
         row('anw-cost', '치료에 든 돈', function (s, i) { return '<div class="c" data-st="' + i + '" data-v="' + (s.cost === null ? '' : s.cost) + '">' + (s.cost === null ? '<i>' + J.nul + '</i>' : anwMan(s.cost)) + '</div>'; }) +
         row('anw-b', '진단비만 보는 분석', function (s, i) { return '<div class="c' + (s.b ? '' : ' z') + '" data-st="' + i + '" data-v="' + s.b + '"><b>' + anwMan(s.b) + '</b></div>'; }) +
         row('anw-a', '치료 한 바퀴를 보는 분석', function (s, i) { return '<div class="c' + (s.a ? '' : ' z') + '" data-st="' + i + '" data-v="' + s.a + '"><b>' + (s.a ? anwMan(s.a) : (s.zt || '0')) + '</b><small>' + s.sm + '</small></div>'; });
@@ -4645,7 +4649,25 @@
       [].forEach.call(document.querySelectorAll('#anwTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === key); });
       var sum = document.getElementById('anwSum'); sum.style.animation = 'none'; void sum.offsetWidth; sum.style.animation = '';
     }
+    var anwKey = 'cancer';
+    /* 치료 과정 그림 — 보고서 그림을 뽑아 둔 파일(anw-scenes.js · scripts/anw-scenes.js 가 씀). 400KB 라 덱을 열 때 받지 않고
+       이 장에 들어올 때(또는 한가할 때) 한 번만 받는다. 못 받으면 그림 칸만 비고 표는 그대로 선다. */
+    var anwLoading = false;
+    function anwLoad() {
+      if (window.ANW_SCN || anwLoading) return; anwLoading = true;
+      var sc = document.createElement('script'); sc.src = 'anw-scenes.js';
+      sc.onload = function () {
+        if (!window.ANW_SCN) return;
+        var d = document.createElement('div'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        d.innerHTML = '<svg width="0" height="0" aria-hidden="true"><defs>' + ANW_SCN.defs + '</defs></svg>';
+        document.getElementById('s8').appendChild(d); anwShow(anwKey);
+      };
+      sc.onerror = function () { anwLoading = false; };
+      document.head.appendChild(sc);
+    }
+    window.anwLoad = anwLoad;
     anwShow('cancer');
+    setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(anwLoad); }, 4000);
     document.getElementById('anwTabs').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-k]'); if (!b) return; e.stopPropagation(); anwShow(b.getAttribute('data-k'));
     });
@@ -15020,6 +15042,7 @@ ${JSON.stringify(insurances.map(i => ({
       if (n !== 9) resetS8();
       if (n === 15) refreshClientSummary();
       if (typeof famDockSync === 'function') famDockSync();   /* 판 X1020 — 이야기 띠 */
+      if (slides[n] && slides[n].id === 's8' && typeof anwLoad === 'function') anwLoad();   /* 판 X1026 — 치료 과정 그림은 이 장에서 받는다 */
       if (typeof famSaySync === 'function') famSaySync();   /* 판 X1024 — 화법 대본 */
       if (typeof rrKick === 'function') rrKick();             /* 판 X1021 — 머리글은 이야기 갈래 */
       /* 📏 판 X486 — 맞추는 일은 <b>여기서 하지 않습니다.</b> 열 때·창 크기가

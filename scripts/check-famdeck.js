@@ -376,7 +376,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   }
 
   /* ══ [17] 우리의 분석은 왜 다른가 ══ */
-  console.log('\n[17] 우리의 분석은 왜 다른가 — 암 · 뇌 · 심장 치료 한 바퀴 · 보고서 견본과 같은 숫자');
+  console.log('\n[17] 우리의 분석은 왜 다른가 — 암 · 뇌 · 심장 치료 한 바퀴 · 그림 · 보고서 견본과 같은 숫자');
   {
     const KINDS = ['cancer', 'brain', 'heart'];   /* 걸개 — 보고서 J 의 열쇠 이름 (8번) */
     const rp = await browser.newPage();
@@ -403,6 +403,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
         tb: +(document.querySelector('#s8 .anw-tb') || { dataset: {} }).dataset.v, tbT: ((document.querySelector('#s8 .anw-tb') || {}).textContent || '').trim(),
         ta: +(document.querySelector('#s8 .anw-ta') || { dataset: {} }).dataset.v, taT: ((document.querySelector('#s8 .anw-ta') || {}).textContent || '').trim(),
         shown: [op('.anw-a .c:last-child'), op('.anw-sum'), op('.anw-msg')], cur: slides[cur].id,
+        pics: q('.anw-st .anw-pic').map(e => { const g = e.querySelector('svg'), r = e.getBoundingClientRect(); return (e.dataset.sc || '') + ':' + (g && r.height > 30 && g.innerHTML.length > 5000 ? 'on' : 'off'); }),
         rail: (window.FAM_MAIN.find(r => r.main === 's8') || {}).nm || '' };
     });
     const man = v => v >= 10000 ? Math.floor(v / 10000) + '억' + (v % 10000 ? ' ' + (v % 10000).toLocaleString('en-US') + '만' : '') : v ? v.toLocaleString('en-US') + '만' : '0';
@@ -433,9 +434,14 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
       const sb = R.reduce((x, r) => x + r.b, 0), sa = R.reduce((x, r) => x + r.a, 0);
       if (!(sl.tb === sb && sl.ta === sa && sl.tbT === man(sb) && sl.taT === man(sa))) bad.push(k + ' 합계 ' + sl.tbT + '→' + sl.taT + ' / 보고서 ' + man(sb) + '→' + man(sa));
       if (!/예시/.test(sl.all) || !/심사/.test(sl.all)) bad.push(k + ' 「예시」 · 「심사」 없음');
+      if (sl.pics.length !== R.length || sl.pics.some(x => !/:on$/.test(x))) bad.push(k + ' 치료 과정 그림 ' + sl.pics.join(','));
     }
-    ok(bad.length === 0, '암 · 뇌 · 심장 칸마다 · 합계까지 보고서 견본 계산과 같다 (' + tabs.join(' / ') + ')' + (bad.length ? ' — ' + bad.join(' / ') : ''));
+    ok(bad.length === 0, '암 · 뇌 · 심장 칸마다 · 합계 · 치료 과정 그림까지 보고서 견본과 같다 (' + tabs.join(' / ') + ')' + (bad.length ? ' — ' + bad.join(' / ') : ''));
     await wp.close();
+    /* 그림 파일은 보고서에서 뽑은 그대로인가 — 손으로 고쳤거나 보고서 그림이 바뀌었는데 안 다시 뽑았으면 운다 */
+    const SC = require(path.join(ROOT, 'scripts', 'anw-scenes.js'));
+    const fresh = await SC.build(), have = fs.existsSync(SC.OUT) ? fs.readFileSync(SC.OUT, 'utf8') : '';
+    ok(fresh === have, '치료 과정 그림 파일이 보고서(ba-report.html)에서 새로 뽑은 것과 같다' + (fresh === have ? '' : ' — node scripts/anw-scenes.js 로 다시 뽑으십시오'));
   }
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
