@@ -687,7 +687,7 @@
       '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
       picBar() +
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
-      msgHtml(P) +   /* 💬 판 X1019 — 카톡 문구 셋 고르기 */
+      msgHtml(P) +   /* 💬 판 X1020 — 카톡 문구 셋 고르기 */
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
       npHtml(P) +   /* 📰 판 X927 — 오래됨 알림 + 새 뉴스 모아줘 */
@@ -697,7 +697,7 @@
       '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
-  /* ══ 💬 카톡 문구 셋 — 짧게 · 물어보며 · 만나자고 (판 X1019) ══
+  /* ══ 💬 카톡 문구 셋 — 짧게 · 물어보며 · 만나자고 (판 X1020) ══
      사장님 말씀 2026-12-17 「이미지 + 카톡 문구까지 맞추어서 … 내가 어떤 글을 선택할수 있도록」.
      ★ 다정하게 · 묻는 말을 섞어서 · 결론(「비과세입니다」 · 「받으실 수 있어요」) 없이 · 숫자 없이 · 고객 이름 없이(「고객님」).
      고른 말투는 이 기기에 기억 · 고친 글은 이 한 장에만. */
@@ -756,7 +756,7 @@
     }, 'image/png');
   }
   window.inwLongSave = function () { cvSave(LONG.c, longName()); };
-  window.inwLongShare = function () { var t = msgNow(); if (t) { copyT(t); } cvShare(LONG.c, longName()); };   /* 💬 판 X1019 — 문구도 같이 복사(카톡에서 그림 아래 붙여 넣기) */
+  window.inwLongShare = function () { var t = msgNow(); if (t) { copyT(t); } cvShare(LONG.c, longName()); };   /* 💬 판 X1020 — 문구도 같이 복사(카톡에서 그림 아래 붙여 넣기) */
   window.inwLongClose = function () { window.inwWhoClose(); var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
@@ -1561,7 +1561,7 @@
   var LIVE_MK = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스';
   function hubWrap(h) {
     if (h.indexOf('<div id="cnHost"') < 0) return h;
-    h = h.replace('<div id="cnHost"', nwsDoor() + nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');   /* ⭐ 판 X1019 — 추천 먼저 */
+    h = h.replace('<div id="cnHost"', nwsDoor() + nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');   /* ⭐ 판 X1020 — 추천 먼저 */
     if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, '<div id="nwcNews"></div>' + LIVE_MK);
     return h;
   }
@@ -1583,7 +1583,7 @@
     try { if (document.addEventListener) document.addEventListener('DOMContentLoaded', hubFloat); } catch (e) {}
   })();
 
-  /* ══ 📰 고객에게 보낼 뉴스 — ⭐ 추천 먼저 · 그다음 고르기 (판 X1019) ══
+  /* ══ 📰 고객에게 보낼 뉴스 — ⭐ 추천 먼저 · 그다음 고르기 (판 X1020) ══
      사장님 말씀 2026-12-17 「뉴스 고객에게 보내는건 정책상품 뉴스, 금리 좋은 뉴스. 오늘의 뉴스 / 이미지 + 카톡 문구까지 맞추어서 정리하고
      내가 어떤 글을 선택할수 있도록 글과 이미지에 대한 메뉴를 만들어서 선택해서 보낼수 있도록해」
      → 「우리가 가진 시스템으로 고객들을 터치하는데 있어서 고민 하지 않도록 먼저 추천 띄우고 그 다음에 고를수 있도록 하자!
