@@ -77,6 +77,29 @@ td small{display:block;color:#8B95A1;font-size:12.5px}
 .ask{background:#FFF8E6;border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.6;color:#6B4E00}
 .ask b{color:#191F28}
 .ft{font-size:12.5px;color:#8B95A1;margin-top:16px;line-height:1.6}
+.bars{margin-top:6px}
+.lg{display:flex;gap:16px;font-size:13px;color:#4E5968;margin-bottom:10px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.br{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid #F2F4F6}
+.br .l{font-size:14px;font-weight:700;line-height:1.35}
+.br .l small{display:block;font-size:12px;color:#8B95A1;font-weight:500}
+.br .v{display:flex;flex-direction:column;gap:3px}
+.br .v div{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4E5968}
+.br .v span{height:14px;border-radius:0 4px 4px 0;display:inline-block}
+.br .v .b0{background:#B0B8C1}.br .v .b1{background:#3182F6}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.tot div{background:#F9FAFB;border-radius:14px;padding:10px 16px}
+.tot small{display:block;font-size:12.5px;color:#8B95A1;font-weight:600}
+.tot b{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:14px}
+.qc{width:330px;margin:0 auto;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:12px;font-size:12.5px}
+.qc .r{border-radius:10px;padding:7px 9px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.qc .r em{font-style:normal;font-size:11px;color:#8B95A1;white-space:nowrap}
+.qc .big{background:#FFEBEE}
+.qc .sm{background:#F2F4F6}
+.qc .bl{background:#E8F3FF;color:#1B64DA;font-weight:700}
+.qc .t{font-weight:800;font-size:14px}
+@media (max-width:860px){.cards2{grid-template-columns:1fr}.br{grid-template-columns:1fr}}
 @media (max-width:860px){.phones,.src{grid-template-columns:1fr}.loop{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
 
@@ -180,6 +203,41 @@ td small{display:block;color:#8B95A1;font-size:12.5px}
     <div><b>🤝 어제 만난 분 · 기록</b>달력의 어제 약속 + 고객 마지막 연락일</div>
     <div><b>⚠ 먼저 정리할 것</b>자비스가 이미 세는 「고객 정보 빈칸」 — 네 곳에서 한 곳으로</div>
     <div><b>✏️ 다듬을 한 가지</b>어제 가장 모자란 항목 하나(규칙으로 고름) · 퇴근 때 직접 고른 것이 있으면 그것이 먼저</div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>④ 키를 많이 먹는 칸 — 재어 보고 줄이기</h2>
+  <div class="h2s">폰 390 · 견본 고객 6분 · 지금 앱(PR #1153 판)을 띄워 칸마다 높이를 쟀습니다. 「정리 후」 는 아래 카드 그림대로 만들 때의 <b>목표(어림)</b>입니다</div>
+  <div class="lg"><span><i style="background:#B0B8C1"></i>지금 (잰 값)</span><span><i style="background:#3182F6"></i>정리 후 (목표)</span></div>
+  <div class="bars"><div class="br" title="👥 지금 이분 카드 한 장 — 지금 1005px → 정리 후 430px"><div class="l">👥 지금 이분 카드 한 장<small>옆으로 넘기는 카드라 가장 긴 장이 키</small></div><div class="v"><div><span class="b0" style="width:78.0%"></span>1005px</div><div><span class="b1" style="width:33.4%"></span>430px</div></div></div><div class="br" title="🏆 600클럽 · 미션 머리 · 지금 할 일 — 지금 271px → 정리 후 150px"><div class="l">🏆 600클럽 · 미션 머리 · 지금 할 일<small>점수가 세 번</small></div><div class="v"><div><span class="b0" style="width:21.0%"></span>271px</div><div><span class="b1" style="width:11.6%"></span>150px</div></div></div><div class="br" title="📋 단계별 다섯 칸 — 지금 175px → 정리 후 110px"><div class="l">📋 단계별 다섯 칸<small>설명 줄 · 정보 빈칸 줄 포함</small></div><div class="v"><div><span class="b0" style="width:13.6%"></span>175px</div><div><span class="b1" style="width:8.5%"></span>110px</div></div></div><div class="br" title="📊 12월 영업활동 네 칸 — 지금 142px → 정리 후 90px"><div class="l">📊 12월 영업활동 네 칸<small>칸은 그대로 · 설명 줄만 뺌</small></div><div class="v"><div><span class="b0" style="width:11.0%"></span>142px</div><div><span class="b1" style="width:7.0%"></span>90px</div></div></div><div class="br" title="🛰 자비스가 챙기는 중 — 지금 107px → 정리 후 없음"><div class="l">🛰 자비스가 챙기는 중<small>→ 맨 위 자비스 카드로</small></div><div class="v"><div><span class="b0" style="width:8.3%"></span>107px</div><div><span class="b1" style="width:0.0%"></span>없음 (합침)</div></div></div><div class="br" title="🤖 떠 있는 자비스 말풍선 — 지금 131px → 정리 후 56px"><div class="l">🤖 떠 있는 자비스 말풍선<small>화면을 가림</small></div><div class="v"><div><span class="b0" style="width:10.2%"></span>131px</div><div><span class="b1" style="width:4.3%"></span>56px</div></div></div><div class="br" title="👥 팀 명단 못 읽음 안내 — 지금 88px → 정리 후 44px"><div class="l">👥 팀 명단 못 읽음 안내<small>팀원이 아니면 안 섬 · 지점장은 한 줄</small></div><div class="v"><div><span class="b0" style="width:6.8%"></span>88px</div><div><span class="b1" style="width:3.4%"></span>44px</div></div></div><div class="br" title="📆 이번 주 · 🗺 오늘 어디로? — 지금 118px → 정리 후 59px"><div class="l">📆 이번 주 · 🗺 오늘 어디로?<small>접힌 칸 둘 → 하나</small></div><div class="v"><div><span class="b0" style="width:9.2%"></span>118px</div><div><span class="b1" style="width:4.6%"></span>59px</div></div></div></div>
+  <div class="tot">
+    <div><small>오늘 화면 전체 (지금 · 잰 값)</small><b>약 2,150px</b></div>
+    <div><small>정리 후 (목표 · 어제 돌아보기 접힘)</small><b style="color:#1B64DA">약 1,150px</b></div>
+    <div><small>폰 한 화면</small><b>844px</b></div>
+  </div>
+  <div class="cards2">
+    <div><div class="col"><h3 style="font-size:16px">지금 고객 카드 <span class="tag b">약 1,005px</span></h3></div>
+      <div class="qc"><div class="t">홍○○님 · 연락할 분</div><div class="mut">🆕 아직 한 번도 연락 안 하셨습니다 — 등록 107일째</div>
+        <div class="r sm">🏆 600클럽 · 🎯 오늘 권유 · 얼찍 3P · [했어요]<em>96px</em></div>
+        <div class="r big">💬 안부 카톡 미리보기 (여섯 줄) · ✏️ 고치기 · 복사<em>209px</em></div>
+        <div class="r big">카톡 | 문자 고르기<em>44px</em></div>
+        <div class="r big">💬 카톡처럼 보고 보내기<em>52px</em></div>
+        <div class="r big">복사하고 보냈어요<em>44px</em></div>
+        <div class="r sm">📍 지금 상황 · 몰라요 · 고르기<em>64px</em></div>
+        <div class="r sm">☎️ TA — 이분께 지금 쓸 것 · 목표 · 도구 셋 · 메뉴 · 다른 단계<em>166px</em></div>
+        <div class="r sm">다음 → · 오늘은 뒤로<em>44px</em></div>
+        <div class="r big">🧭 이번 달 1위 상품전략기 › · 🧭 권할 것<em>76px</em></div>
+      </div></div>
+    <div><div class="col"><h3 style="font-size:16px">정리 후 고객 카드 <span class="tag a">목표 약 430px</span></h3></div>
+      <div class="qc"><div class="t">홍○○님 · 연락할 분</div><div class="mut">🆕 아직 한 번도 연락 안 하셨습니다 — 등록 107일째</div>
+        <div class="r sm">🏆 권유 3P · 받을 보험금 같이 보기<em>[했어요] 한 줄</em></div>
+        <div class="r bl">💬 안부 카톡 「고객님, 안녕하세요 😊 혹시 그사이…」 ›<em>두 줄 · 누르면 보내기 화면</em></div>
+        <div class="r sm">☎️ TA 스크립트 · 💬 AI 상담 · 📋 보장분석<em>도구 한 줄</em></div>
+        <div class="r sm">📍 상황 고르기 · 🧭 권할 것 · 다른 단계 ›<em>작은 칩 한 줄</em></div>
+        <div class="r sm">다음 → · 오늘은 뒤로<em>그대로</em></div>
+      </div>
+      <div class="mut" style="text-align:center;margin-top:8px">카톡 · 문자 고르기 · 고치기 · 복사하고 보냈어요는 <b>보내기 화면 안</b>으로 옮깁니다 — 빼는 것 없음</div></div>
   </div>
 </div>
 
