@@ -20,7 +20,7 @@ var BAQ_SRC={
   brain:'<출처 : 건강보험심사평가원_뇌혈관질환(I60~I69) 117만 1,534명 · 뇌졸중(I60~I64) 63만 4,177명 진료인원_2022년 (코메디닷컴 2023-09-16)>',
   heart:'<출처 : 건강보험심사평가원_허혈성 심장질환 진료인원 구성 — 협심증 68.4% · 만성 허혈 20.5% · 급성심근경색 10.2%_2011~2015년 심사자료 (토요경제 2016-09-28)>'
 };
-var BAQ_TX=['target','immuno','cantx','cantxN','antican','anticanD','proton','radIM','robotS','canSurg','canLiv'];
+var BAQ_TX=['target','immuno','cantx','cantxG','cantxN','antican','anticanD','proton','radIM','robotS','canSurg','canLiv'];
 var BAQ_SURG=['brainS','heartOp','circS','stent','brainTx','heartTx','cvTx'];
 var BAQ_CARE=['nurUD','ltcF','ltcD','dem2','nurNS'];
 var BAQ_BRAIN_ANY=['brain','circD','stroke','brainh','braini'];
