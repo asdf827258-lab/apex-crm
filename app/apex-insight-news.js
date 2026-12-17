@@ -773,6 +773,7 @@
     LONG.P = P;
     try { var vp = LONG.userSet ? '' : verPick(); if (vp) LONG.mode = vp; } catch (eV) {}   /* ⚡📖 판 X956 — 답장이 더 잘 오는 판으로(직접 고르면 그대로) */
     var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
+    LONG.forCid = LONG.nextCid || ''; LONG.nextCid = '';   /* 📌 판 X1027 — 이분께 열었으면 「이분께 보냈어요」 한 번에 */
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
   }
@@ -1107,6 +1108,7 @@
   function sentHtml() {
     if (!crmOk()) return '';
     return '<div class="sent" id="inwSent"><div class="st">📌 누구에게 보냈어요?<small>보낸 분을 적어 두면 <b>3일 뒤</b> 오늘 할 일에 「한 번 더」 가 떠요</small></div>' +
+      (LONG.forCid && nwsNm(LONG.forCid) ? '<button onclick="inwWhoGo(\'' + E(LONG.forCid) + '\')">📌 ' + E(nwsNm(LONG.forCid)) + '님께 보냈어요</button>' : '') +
       '<button onclick="inwWhoOpen()">👤 보낸 고객 적기</button>' + sentRows() + '</div>';
   }
   function sentRepaint() { var el = document.getElementById('inwSent'); if (el) el.outerHTML = sentHtml(); homeRe(); }   /* 🛰 판 X956 — 오늘 시트도 */
@@ -1320,21 +1322,7 @@
         '<span class="wf">' + E(w.p.cat) + (mp ? ' · <em>' + E(mp.big) + '</em>' : '') + '<i>한 장 ›</i></span></button>';
     }).join('');
   }
-  function weekHtml() {
-    var today = kToday();
-    return '<div class="wk"><div class="wh"><b>🗓 이번 주 보낼 한 장 3개</b><span>' + E(kDay(weekMon(today))) + ' 주 · 팀 모두 같은 세 개</span>' +
-      '<button type="button" class="wr" onclick="inwWeekMore()">🔀 다른 3개</button></div>' +
-      '<div class="wl" id="inwWeekL">' + (WEEK.D ? weekRows(WEEK.D) : '<div class="wem">이번 주 세 개를 고르는 중…</div>') + '</div></div>';
-  }
-  function weekKick() {
-    if (WEEK.D) return;
-    prodLoad(function (D) {
-      var l = document.getElementById('inwWeekL');
-      if (!D || !D.list) { if (l) l.innerHTML = '<div class="wem">상품 목록을 부르지 못했어요 — 📦 상품 뉴스로를 눌러 주세요.</div>'; return; }
-      WEEK.D = D; if (l) l.innerHTML = weekRows(D);
-    });
-  }
-  window.inwWeekMore = function () { WEEK.off++; var l = document.getElementById('inwWeekL'); if (l && WEEK.D) l.innerHTML = weekRows(WEEK.D); };
+  window.inwWeekMore = function () { WEEK.off++; if (document.getElementById('inwNws')) nwsShow(); };   /* 🔀 다른 3개 — ⭐ 창 「📦 상품」 에서 (이 화면에서만 · 저장 안 함) */
   window.inwWeekGo = function (id) {
     var L = (WEEK.D && WEEK.D.list) || [], i;
     for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = WEEK.D; window.inwLongClose(); openP(toP(L[i])); npAuto(LONG.P); return; }   /* ⚡ 판 X954 — 요즘 기사 미리 */
@@ -1342,7 +1330,7 @@
 
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 */
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 · 🗓 이번 주 3개는 판 X1027 부터 ⭐ 창 「📦 상품」 안(weekPicks 그 자 그대로 · 문 하나) */
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1390,7 +1378,7 @@
     }
     if (typeof window.renderTodayCard === 'function') {
       var _rt2 = window.renderTodayCard;
-      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { var b = polBtnHtml(); setTimeout(weekKick, 0); return b + h; } catch (e) { return h; } };
+      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { var b = polBtnHtml(); return b + h; } catch (e) { return h; } };
     }
     if (typeof window.nlCardBtn === 'function') {
       var _nb = window.nlCardBtn;
@@ -1592,8 +1580,42 @@
        오늘의 카드뉴스 · 상품전략기 상품), 그림 · 저장 · 카톡 · 보낸 기록은 📜 한 장 창(openP) 그대로 (5번).
      ★ 기사 제목 · 언론사 · 날짜는 그대로 옮기고 본문은 옮기지 않는다 · 숫자를 만들지 않는다 (1번 · 9번).
      ★ ⭐ 추천은 까닭을 말한다(오늘 나온 기사 · 팀에 올린 소식 · 답장이 잘 온 갈래 · 이번 주 아직 안 보낸 주제). */
-  var NWS = { tab: '', busy: 0, L: null };
-  var NWS_TABS = [['pol', '📜 정책·상품'], ['rate', '💰 금리'], ['today', '🌐 오늘의 뉴스']];
+  var NWS = { tab: '', busy: 0, L: null, cid: '', care: '', pick: '', D: null };
+  var NWS_TABS = [['prod', '📦 상품'], ['pol', '📜 정책'], ['rate', '💰 금리'], ['today', '🌐 오늘']];   /* 📦 판 X1027 — 상품전략기 상품도 같은 창 */
+  /* 📍 판 X1027 — 사장님 말씀 2026-12-17 「뉴스를 정책상품뉴스/상품전략기/등 내가 다른데서도 요청했는데, 그거 부터 확인해봐.
+     그 부분의 뉴스만들기와 추천을 띄우고, 상황에맞는 다른 뉴스 전달할것들도 선택할 수 있도록」
+     상황(고객 「📍 지금 상황」 CM_CARE 이름 그대로) → 상품전략기 갈래(insight/news.js 의 cat 이름 그대로) · 기사 제목 낱말.
+     ★ 이 표는 여기 한 곳 — 고르는 자도 nwsBuild 한 곳(오늘 · 고객 한 장 · 상품전략기 · 정책·상품 뉴스 · 고객에게 전할 뉴스가 다 이 창을 연다 · 5번).
+     ★ 맞는 게 없으면 없다고 적는다(지어내지 않음 · 1번). */
+  var NWS_CARE = {
+    '결혼 준비': { p: ['종신·정기', '암·치료비'], w: /결혼|신혼|혼인|예비부부|신혼부부/ },
+    '출산 · 육아': { p: ['어린이·태아'], w: /출산|육아|아동|부모급여|임신|태아|어린이|아이/ },
+    '이직 · 퇴사': { p: ['건강·수술', '연금·저축'], w: /퇴직|실업|이직|퇴사|IRP|고용보험|구직/ },
+    '이사 · 내 집': { p: ['종신·정기'], w: /주택|전세|월세|주담대|청약|부동산|집값|이사/ },
+    '개업 · 사업': { p: ['운전자·상해'], w: /소상공인|자영업|사업자|창업|노란우산|정책자금|법인|중소기업/ },
+    '자녀 진학': { p: ['어린이·태아'], w: /교육비|학자금|입시|대학|학교|자녀|수능/ },
+    '건강 문제': { p: ['간편·유병자', '건강·수술', '암·치료비', '뇌·심장'], w: /건강|암|치료|의료|실손|병원|수술|질병|진료/ },
+    '부모님 일': { p: ['간병·치매'], w: /간병|치매|요양|상속|증여|부모|노인|돌봄|장기요양/ },
+    '은퇴 준비': { p: ['연금·저축', '달러보험'], w: /연금|은퇴|노후|ISA|IRP|퇴직/ }
+  };
+  function nwsCares() {   /* 칩 이름은 고객 「지금 상황」 목록(CM_CARE) 그대로 — 그 목록에 없는 이름은 안 세움 */
+    var L = []; try { L = (typeof CM_CARE !== 'undefined' && CM_CARE.filter) ? CM_CARE : []; } catch (e) { L = []; }
+    return L.filter(function (k) { return k && NWS_CARE[k]; });
+  }
+  function nwsCareOf(cid) { var c = ''; try { c = cid && typeof cmOf === 'function' ? (cmOf(cid).care || '') : ''; } catch (e) { c = ''; } return NWS_CARE[c] ? c : ''; }
+  function nwsFitOf(cid) {   /* 관심 갈래 — 고객 카드 「📰 오늘 소식」 이 쓰던 그 자(ccNewsCat) 그대로 · 못 읽으면 빈 글 */
+    var k = ''; try { k = cid && typeof ccNewsCat === 'function' ? (ccNewsCat(cid) || '') : ''; } catch (e) { k = ''; }
+    var t = ''; try { t = k && typeof APEX_FIT !== 'undefined' && APEX_FIT.catOf ? ((APEX_FIT.catOf(k) || {}).t || '') : ''; } catch (e2) { t = ''; }
+    return { k: k, t: t };
+  }
+  function nwsSentTo(cid) {   /* 이분께 보낸 한 장 주제 — 고객 접촉 기록(📣 한 장 줄)에서 */
+    var o = {}, m = null, L, i, x;
+    try { m = cid && typeof cmMetaOf === 'function' ? cmMetaOf(cid, null) : null; } catch (e) { m = null; }
+    L = (m && m.touch) || [];
+    for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].note).indexOf(SENT_TAG) === 0) { x = ('' + L[i].note).match(/「([^」]+)」/); if (x) o[x[1]] = 1; }
+    return o;
+  }
+  function nwsCareHit(care, x) { var C = NWS_CARE[care]; if (!C) return false; return x.tab === 'prod' ? C.p.indexOf(x.cat) >= 0 : C.w.test(x.title); }
   var NWS_RATE = /금리|예금|적금|저축|ISA|IRP|연금저축|파킹|특판|이자|채권/;
   var NWS_GOOD = /특판|최고|우대|높은|절세|혜택|비과세|세액공제|더 받|올려/;
   /* 주제(=보낸 기록의 「갈래」) — 제목에 든 낱말 하나. 없으면 갈래 이름 */
@@ -1625,29 +1647,52 @@
   function nwsBest() { var b = ''; try { b = bestCat(); } catch (e) { b = ''; } return b; }
   /* 지난 7일 내가 보낸 주제 (내 고객 접촉 기록) */
   function nwsSentWeek() { var o = {}, S; try { S = sentStats(kPlus(-7)); Object.keys(S.by).forEach(function (k) { if (S.by[k].s) o[k] = 1; }); } catch (e) {} return o; }
-  function nwsBuild(opt) {   /* opt.sent — 점검이 「이번 주 보낸 주제」 를 바꿔 볼 때만 */
-    var out = { pol: [], rate: [], today: [] }, all = [], add, best = nwsBest(), sentW = (opt && opt.sent) || nwsSentWeek();
+  function nwsBuild(opt) {   /* opt.sent — 점검이 「이번 주 보낸 주제」 를 바꿔 볼 때만 · opt.cid — 이분께(오늘 카드 · 고객 한 장에서 열 때) · opt.D — 상품 목록 */
+    opt = opt || {};
+    var out = { prod: [], pol: [], rate: [], today: [] }, all = [], add, best = nwsBest(), sentW = opt.sent || nwsSentWeek();
+    var cid = opt.cid || '', care = cid ? nwsCareOf(cid) : '', fit = cid ? nwsFitOf(cid) : { k: '', t: '' }, sentC = cid ? nwsSentTo(cid) : {};
     add = function (x) {
-      var i; for (i = 0; i < all.length; i++) if (nwsSame(all[i].title, x.title)) { all[i].more++; return; }
+      var i; if (x.tab !== 'prod') for (i = 0; i < all.length; i++) if (all[i].tab !== 'prod' && nwsSame(all[i].title, x.title)) { all[i].more++; return; }
       x.more = 0; all.push(x); out[x.tab].push(x);
     };
-    mkPicks().forEach(function (x) { if (x && x.t) add({ tab: 'pol', title: polStrip(x.t), link: x.u || '', source: polStrip(x.src || ''), date: x.d || '', from: 'team', by: polStrip(x.by || '') }); });
-    nwsLive().forEach(function (x) { add({ tab: nwsTabOf(x), title: polStrip(x.t), link: x.u || '', source: polStrip(x.s || ''), date: x.d || '', from: 'live' }); });
+    mkPicks().forEach(function (x) { if (x && x.t) add({ tab: 'pol', title: polStrip(x.t), link: x.u || '', source: polStrip(x.src || ''), date: x.d || '', from: 'team', by: polStrip(x.by || ''), cats: [] }); });
+    nwsLive().forEach(function (x) { add({ tab: nwsTabOf(x), title: polStrip(x.t), link: x.u || '', source: polStrip(x.s || ''), date: x.d || '', from: 'live', cats: x.cats || [] }); });
+    /* 📦 상품전략기 — 🗓 이번 주 3개(weekPicks · 판 X892 그 자 그대로) 먼저, 그다음 이분 상황에 맞는 것, 그다음 이번 달 새 상품 */
+    var D = opt.D || null, W = [], wk = {};
+    try { W = D && D.list ? weekPicks(D, kToday(), WEEK.off) : []; } catch (eW) { W = []; }
+    W.forEach(function (w) { wk[w.p.id] = w; });
+    ((D && D.list) || []).forEach(function (p) {
+      if (!p || !p.id) return;
+      if (!wk[p.id] && !p.isNew && !(care && NWS_CARE[care].p.indexOf(p.cat) >= 0)) return;   /* 목록이 144개라 — 다 보기는 「상품 전부 보기」 */
+      add({ tab: 'prod', title: p.title, pid: p.id, cat: p.cat, co: p.co || '', ic: p.ic || '📦', isNew: !!p.isNew, week: wk[p.id] ? wk[p.id].tag : '', from: 'prod', cats: [] });
+    });
     all.forEach(function (x) {
       var dflt = x.tab === 'rate' ? '금리' : x.tab === 'pol' ? '정책 소식' : '오늘의 소식', why = [], sc = 0;
-      x.topic = nwsTopic(x.title, dflt);
+      x.topic = x.tab === 'prod' ? x.cat : nwsTopic(x.title, dflt);
       if (x.from === 'team') { sc += 3; why.push('📌 팀에 올린 소식' + (x.by ? '(' + x.by + ')' : '')); }
-      if (nwsIsToday(x.date)) { sc += 2; why.push('오늘 나온 기사'); }
+      if (x.week) { sc += 3; why.push('🗓 이번 주 3개 — ' + x.week); }
+      if (x.tab !== 'prod' && nwsIsToday(x.date)) { sc += 2; why.push('오늘 나온 기사'); }
       if (x.tab === 'rate' && NWS_GOOD.test(x.title)) { sc += 2; why.push('고객께 반가운 금리 · 절세 소식'); }
       if (best && x.topic === best) { sc += 2; why.push('답장이 잘 오는 「' + best + '」'); }
       if (x.more) { sc += 1; why.push(x.more + 1 + '곳에서 다룬 일'); }
-      if (sentW[x.topic]) { sc -= 4; why.push('이번 주 「' + x.topic + '」 이미 보냄'); }
+      if (care && nwsCareHit(care, x)) { sc += 5; why.push('상황 「' + care + '」 과 맞음'); }
+      if (fit.k && (x.cats || []).indexOf(fit.k) >= 0) { sc += 2; why.push('관심 「' + (fit.t || fit.k) + '」 과 맞음'); }
+      if (cid) {
+        if (sentC[x.topic]) { sc -= 5; why.push('이분께 「' + x.topic + '」 이미 보냄'); }
+        else why.push('이분께 아직 안 보낸 주제');
+      } else if (sentW[x.topic]) { sc -= 4; why.push('이번 주 「' + x.topic + '」 이미 보냄'); }
       else why.push('이번 주 아직 안 보낸 주제');
-      x.sc = sc; x.why = why;
+      x.sc = sc; x.why = why; x.care = care && nwsCareHit(care, x) ? care : '';
     });
-    ['pol', 'rate', 'today'].forEach(function (k) { out[k].sort(function (a, b) { return b.sc - a.sc; }); out[k] = out[k].slice(0, 12); });
-    out.rec = all.slice().sort(function (a, b) { return b.sc - a.sc; })[0] || null;
+    ['prod', 'pol', 'rate', 'today'].forEach(function (k) { out[k].sort(function (a, b) { return b.sc - a.sc; }); out[k] = out[k].slice(0, 12); });
+    /* ⭐ 하나 — 고객 없이 열면 기사에서만(오늘 화면 한 줄과 같은 답 · 상품 목록을 다 읽기 전후로 바뀌지 않게) · 이분께 열면 상품도 */
+    out.rec = all.filter(function (x) { return cid || x.tab !== 'prod'; }).sort(function (a, b) { return b.sc - a.sc; })[0] || null;
+    out.all = all; out.cid = cid; out.care = care; out.fit = fit;
     return out;
+  }
+  /* 📍 상황 칩을 누르면 — 네 갈래를 가로질러 그 상황에 맞는 것만(상품 먼저) */
+  function nwsCareList(D, care) {
+    return (D.all || []).filter(function (x) { return nwsCareHit(care, x); }).sort(function (a, b) { return (a.tab === 'prod' ? 0 : 1) - (b.tab === 'prod' ? 0 : 1) || b.sc - a.sc; }).slice(0, 12);
   }
   function nwsPol(x) {
     var t = polStrip(x.title).replace(/^(\s*[\[【][^\]】]{1,20}[\]】])+\s*/, '') || polStrip(x.title), pts = [{ k: '', d: polStrip(x.title) }];   /* 「[속보]」 · 「[자산관리와 절세]」 머리표는 표지 큰 글에서만 뺌 — 아래 줄엔 기사 제목 그대로 */
@@ -1659,31 +1704,45 @@
     return n;
   }
   function nwsRow(x, i) {
-    return '<button class="it" onclick="inwNwsGo(\'' + x.tab + '\',' + i + ')"><span class="ic">' + (x.from === 'team' ? '📌' : x.tab === 'rate' ? '💰' : x.tab === 'pol' ? '📜' : '📰') + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
+    if (x.tab === 'prod') return '<button class="it" onclick="inwNwsP(\'' + E(x.pid) + '\')"><span class="ic">' + E(x.ic) + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
+      '<small>' + E([x.cat, x.co].filter(Boolean).join(' · ')) + (x.week ? ' · ' + E(x.week) : x.isNew ? ' · 🆕 이번 달' : '') + '</small></span><span class="go">한 장 ›</span></button>';
+    return '<button class="it" onclick="inwNwsA(' + i + ')"><span class="ic">' + (x.from === 'team' ? '📌' : x.tab === 'rate' ? '💰' : x.tab === 'pol' ? '📜' : '📰') + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
       '<small>' + E([x.source, nwsDay(x.date)].filter(Boolean).join(' · ')) + (x.more ? ' · 같은 일 ' + (x.more + 1) + '곳' : '') + '</small></span><span class="go">한 장 ›</span></button>';
   }
+  function nwsNm(cid) { var c = null; try { c = mineC(cid); } catch (e) { c = null; } return c ? whoNm(c) : ''; }
   function nwsHtml() {
-    var D = NWS.L, rec = D.rec, tab = NWS.tab || (rec ? rec.tab : 'pol'), L = D[tab] || [], n, cn = !!polFromCN(), ex = 0;
+    var D = NWS.L, rec = D.rec, pick = NWS.pick, tab = pick ? '' : (NWS.tab || (rec ? rec.tab : 'pol')), L = pick ? nwsCareList(D, pick) : (D[tab] || []), n, cn = !!polFromCN(), ex = 0, nm = D.cid ? nwsNm(D.cid) : '';
     try { ex = (typeof bizNewsExtra === 'function' ? bizNewsExtra() : []).length; } catch (e) { ex = 0; }
-    var h = '<div class="box"><div class="hd"><b>📰 고객에게 보낼 뉴스</b><button class="g" onclick="inwNwsClose()">닫기</button></div>' +
-      '<div class="sub">① ⭐ 추천 → 그대로 보내도 되고, 아래에서 ② 글을 고르면 ③ 그림 · ④ 카톡 문구 · ⑤ 보낼 분까지 한 창에서 이어져요.</div>';
+    var h = '<div class="box"><div class="hd"><b>' + (D.cid ? '⭐ ' + E(nm || '이분') + '님께 보낼 뉴스' : '📰 고객에게 보낼 뉴스') + '</b><button class="g" onclick="inwNwsClose()">닫기</button></div>' +
+      (D.cid ? '<div class="sit">📍 지금 상황 <b>' + E(D.care || '몰라요') + '</b>' + (D.fit.t ? ' · 관심 <b>' + E(D.fit.t) + '</b>' : '') + (D.care ? '' : ' — 고객 화면 「지금 상황」 을 고르시면 거기 맞춰 골라 드려요') + '</div>' :
+        '<div class="sub">① ⭐ 추천 → 그대로 보내도 되고, 아래에서 ② 글을 고르면 ③ 그림 · ④ 카톡 문구 · ⑤ 보낼 분까지 한 창에서 이어져요.</div>');
     if (rec) {
-      n = nwsWho(rec.topic);
-      h += '<div class="rec"><div class="rl">⭐ 오늘은 이걸 보내 보세요</div><b>' + E(rec.title) + '</b>' +
-        '<small>' + E([rec.source, nwsDay(rec.date)].filter(Boolean).join(' · ')) + '</small>' +
+      n = D.cid ? -1 : nwsWho(rec.topic);
+      h += '<div class="rec"><div class="rl">⭐ ' + (D.cid ? '이분께는 이걸 보내 보세요' : '오늘은 이걸 보내 보세요') + (rec.tab === 'prod' ? ' — 📦 상품' : '') + '</div><b>' + E(rec.title) + '</b>' +
+        '<small>' + E(rec.tab === 'prod' ? [rec.cat, rec.co].filter(Boolean).join(' · ') : [rec.source, nwsDay(rec.date)].filter(Boolean).join(' · ')) + '</small>' +
         '<div class="rw">💡 ' + E(rec.why.join(' · ')) + '</div>' +
         (n > 0 ? '<div class="rw">👥 「' + E(rec.topic) + '」 아직 안 보냈고 2주간 연락 없던 분 <b>' + n + '분</b> — 다음 창 ⭐ 맨 위에 떠요</div>' : n === 0 ? '<div class="rw">👥 이 주제는 연락 드린 지 얼마 안 된 분들뿐이에요 — 보낸 분 적기에서 골라 주세요</div>' : '') +
         '<button class="big" onclick="inwNwsRec()">📜 이걸로 한 장 만들기 ›</button></div>';
     } else h += '<div class="em">아직 받아 둔 뉴스가 없어요.</div>';
-    h += '<div class="chips">' + NWS_TABS.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="inwNwsTab(\'' + t[0] + '\')">' + t[1] + ' ' + (D[t[0]] || []).length + '</button>'; }).join('') + '</div><div class="ls">';
-    if (tab === 'pol') {   /* 상품전략기 · 오늘의 카드뉴스 · 대표가 올린 소식도 여기서 — 만드는 곳은 그대로 */
-      h += '<button class="it" onclick="inwNwsProd()"><span class="ic">📦</span><span class="tx"><b>상품전략기 상품으로 한 장</b><small>암 · 간병 · 치매 · 운전자 … 이번 달 상품에서 고르기</small></span><span class="go">고르기 ›</span></button>';
+    h += '<div class="chips">' + NWS_TABS.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="inwNwsTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';   /* 폰 한 줄에 넷 — 수는 안 적음 */
+    var CR = nwsCares();
+    if (CR.length) h += '<div class="cl">📍 상황으로 고르기</div><div class="cares">' + CR.map(function (k) { return '<button class="' + (pick === k ? 'on' : '') + '" onclick="inwNwsCare(\'' + E(k) + '\')">' + E(k) + '</button>'; }).join('') + '</div>';
+    h += '<div class="ls">';
+    if (tab === 'prod') {
+      if (!NWS.D) h += '<div class="em">상품전략기 상품 목록을 읽는 중…</div>';
+      else h += '<div class="cl">📦 상품전략기 ' + E(NWS.D.month || '') + ' — 🗓 이번 주 3개 먼저 (팀 모두 같은 세 개) <button type="button" class="wr" onclick="inwWeekMore()">🔀 다른 3개</button></div>' + lastWeekHtml(kToday());
+    }
+    if (tab === 'pol') {   /* 오늘의 카드뉴스 · 대표가 올린 소식도 여기서 — 만드는 곳은 그대로 */
       if (cn) h += '<button class="it" onclick="inwNwsCN()"><span class="ic">📜</span><span class="tx"><b>오늘의 카드뉴스 주제로 한 장</b><small>정책·상품 뉴스 화면에 떠 있는 주제</small></span><span class="go">한 장 ›</span></button>';
       for (var j = 0; j < ex && j < 5; j++) { var X = null; try { X = bizNewsExtra()[j]; } catch (e3) { X = null; } if (X && X.title) h += '<button class="it" onclick="inwNwsEx(' + j + ')"><span class="ic">🗞</span><span class="tx"><b>' + E(polStrip(X.title)) + '</b><small>대표가 올린 소식' + (X.date ? ' · ' + E(polStrip(X.date)) : '') + '</small></span><span class="go">한 장 ›</span></button>'; }
     }
-    h += L.length ? L.map(nwsRow).join('') : '<div class="em">' + (tab === 'rate' ? '오늘 받아 둔 금리 · 저축 기사가 없어요.' : '여기에 받아 둔 기사가 없어요.') + '</div>';
+    if (pick) h += L.length ? '' : '<div class="em">「' + E(pick) + '」 에 맞는 상품 · 기사가 오늘은 없어요.' + (NWS.D ? '' : ' (상품 목록을 읽는 중…)') + '</div>';
+    if (L.length) h += L.map(function (x) { return nwsRow(x, D.all.indexOf(x)); }).join('');
+    else if (!pick && tab !== 'prod') h += '<div class="em">' + (tab === 'rate' ? '오늘 받아 둔 금리 · 저축 기사가 없어요.' : '여기에 받아 둔 기사가 없어요.') + '</div>';
+    if (tab === 'prod' && NWS.D) h += '<button class="it" onclick="inwNwsProd()"><span class="ic">📦</span><span class="tx"><b>상품 ' + ((NWS.D.list || []).length) + '개 전부 보기</b><small>암 · 간병 · 치매 · 운전자 … 찾아서 고르기</small></span><span class="go">고르기 ›</span></button>';
+    if (tab === 'today' && typeof window.hmNw1Open === 'function') h += '<button class="it" onclick="inwNwsNw1()"><span class="ic">🖼</span><span class="tx"><b>오늘의 뉴스 한 장 (이미지)</b><small>오늘 받아 둔 소식 여러 개를 한 장으로 — SNS에 올리기</small></span><span class="go">만들기 ›</span></button>';
     h += '</div><button class="wide" onclick="inwNwsPull()"' + (NWS.busy ? ' disabled' : '') + '>' + (NWS.busy ? '⏳ 새 뉴스 모으는 중…' : '🔄 새 뉴스 모으기') + '</button>' +
-      '<div class="ft">기사 제목 · 언론사 · 날짜만 그대로 옮겨요(본문 없음). 숫자 · 시행일은 원문에서 한 번 확인하고 보내 주세요.</div></div>';
+      '<div class="ft">기사 제목 · 언론사 · 날짜만 그대로 옮겨요(본문 없음). 숫자 · 시행일은 원문에서 한 번 확인하고 보내 주세요. 상품은 상품전략기 고객 화면 글(약관 근거) 그대로예요.</div></div>';
     return h;
   }
   function nwsCss() {
@@ -1696,33 +1755,47 @@
       '#inwNws .rec{border:2px solid #3182F6;background:#F5F9FF;border-radius:16px;padding:12px 14px;margin-bottom:12px}#inwNws .rec .rl{font-weight:900;color:#1B64DA;margin-bottom:4px}' +
       '#inwNws .rec>b{display:block;font-size:16px;line-height:1.4}#inwNws .rec>small,#inwNws .it small{display:block;font-size:15px;color:#4E5968;font-weight:600}' +
       '#inwNws .rw{font-size:15px;color:#333D4B;margin-top:4px}#inwNws button.big{width:100%;margin-top:10px;background:#3182F6;color:#fff;font-size:16px}' +
-      '#inwNws .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#inwNws .chips button{flex:1}#inwNws .chips button.on{background:#1B64DA;color:#fff}' +
+      '#inwNws .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#inwNws .chips button{flex:1;padding:0 4px;white-space:nowrap;font-size:15px}#inwNws .chips button.on{background:#1B64DA;color:#fff}' +
       '#inwNws .ls{display:flex;flex-direction:column;gap:6px}#inwNws .it{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid #E5E8EB;padding:10px 12px;min-height:56px}' +
       '#inwNws .it .ic{font-size:22px}#inwNws .it .tx{flex:1;min-width:0}#inwNws .it b{display:block;font-size:15px;line-height:1.4}#inwNws .it .go{color:#1B64DA;white-space:nowrap}' +
+      '#inwNws .wy{background:#F2F4F6;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:700}#inwNws .sit{background:#FFF8E6;border-radius:12px;padding:8px 12px;margin-bottom:10px}#inwNws .cl{font-size:15px;font-weight:800;color:#4E5968;margin:2px 0 6px}' +
+      '#inwNws .cares{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#inwNws .cares button{border-radius:999px;padding:0 12px}#inwNws .cares button.on{background:#1B64DA;color:#fff}' +
       '#inwNws .em{padding:14px;text-align:center;color:#4E5968}#inwNws button.wide{width:100%;margin-top:10px}#inwNws button[disabled]{opacity:.5}#inwNws .ft{font-size:15px;color:#4E5968;margin-top:8px}';
     document.head.appendChild(s);
   }
   function nwsShow() {
-    nwsCss(); NWS.L = nwsBuild();
+    nwsCss(); NWS.L = nwsBuild({ cid: NWS.cid, D: NWS.D });
     var el = document.getElementById('inwNws');
     if (!el) { el = document.createElement('div'); el.id = 'inwNws'; el.onclick = function (e) { if (e.target === el) window.inwNwsClose(); }; document.body.appendChild(el); }
     el.innerHTML = nwsHtml();
   }
-  window.inwNwsOpen = function (tab) {
-    NWS.tab = tab || '';
+  window.inwNwsOpen = function (tab, cid) {   /* cid — 오늘 고객 카드 · 고객 한 장에서 「이분께」 */
+    NWS.tab = tab || ''; NWS.cid = cid || ''; NWS.pick = '';
     try { whoKick(); } catch (e) {}
     nwsShow();
+    if (!NWS.D) prodLoad(function (D) { if (D && D.list) { NWS.D = D; WEEK.D = WEEK.D || D; if (document.getElementById('inwNws')) nwsShow(); } });   /* 상품 목록은 앱 안 파일 — 서버 안 부름 */
     if (!nwsLive().length && !NWS.busy) window.inwNwsPull();   /* 비어 있을 때만 한 번 모은다 (7번) */
   };
+  window.inwNwsCare = function (k) { NWS.pick = NWS.pick === k ? '' : (NWS_CARE[k] ? k : ''); nwsShow(); };
+  window.inwNwsNw1 = function () { window.inwNwsClose(); try { window.hmNw1Open(); } catch (e) {} };
   window.inwNwsClose = function () { var el = document.getElementById('inwNws'); if (el) el.parentNode.removeChild(el); };
-  window.inwNwsTab = function (k) { NWS.tab = k; nwsShow(); };
+  window.inwNwsTab = function (k) { NWS.tab = k; NWS.pick = ''; nwsShow(); };
   window.inwNwsPull = function () {
     if (typeof nlPull !== 'function') { toastS('뉴스 모으기를 못 찾았어요 — 새로고침해 주세요.'); return; }
     NWS.busy = 1; if (document.getElementById('inwNws')) nwsShow();
     nlPull(function () { NWS.busy = 0; if (document.getElementById('inwNws')) nwsShow(); });
   };
-  function nwsOpenOne(x) { var D = nwsPol(x); window.inwNwsClose(); openP({ id: 'pol:n:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D }); }
+  function nwsOpenOne(x) {
+    if (x.tab === 'prod') { window.inwNwsP(x.pid); return; }
+    var D = nwsPol(x); LONG.nextCid = NWS.cid; window.inwNwsClose(); openP({ id: 'pol:n:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
+  }
+  window.inwNwsP = function (id) {   /* 상품 한 장 — 🗓 이번 주 3개를 누를 때(inwWeekGo)와 같은 길 */
+    var L = (NWS.D && NWS.D.list) || [], i;
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = NWS.D; LONG.nextCid = NWS.cid; window.inwNwsClose(); openP(toP(L[i])); npAuto(LONG.P); return; }
+    toastS('그 상품을 찾지 못했어요.');
+  };
   window.inwNwsGo = function (tab, i) { var x = ((NWS.L || {})[tab] || [])[i | 0]; if (!x) { toastS('그 뉴스를 찾지 못했어요.'); return; } nwsOpenOne(x); };
+  window.inwNwsA = function (i) { var x = ((NWS.L || {}).all || [])[i | 0]; if (!x) { toastS('그 뉴스를 찾지 못했어요.'); return; } nwsOpenOne(x); };
   window.inwNwsRec = function () { var x = NWS.L && NWS.L.rec; if (!x) return; nwsOpenOne(x); };
   window.inwNwsProd = function () { window.inwNwsClose(); window.inwProdPick(); };
   window.inwNwsCN = function () { window.inwNwsClose(); window.inwPolOpen(); };
@@ -1732,6 +1805,25 @@
     return '<button type="button" id="inwNwsDoor" onclick="inwNwsOpen()" style="display:block;width:100%;min-height:48px;margin:6px 0 8px;border:2px solid #3182F6;background:#F5F9FF;border-radius:14px;padding:6px 14px;text-align:left;cursor:pointer;font-size:16px;font-weight:900;color:#191F28">' +
       '⭐ 오늘 보낼 뉴스 — 추천 보기 ›</button>';
   }
+  /* 🏠 오늘 · 👤 고객 한 장에 서는 한 줄 (판 X1027) — ⭐ 는 위 nwsBuild 한 곳의 답 그대로(오늘 화면과 창이 다른 기사를 말하지 않게 · 5번).
+     오늘 화면은 자주 다시 그려서 — 같은 날 · 같은 기사 수 · 1분 안이면 지난 답을 다시 씀 */
+  var NWS_MEMO = { k: '', at: 0, rec: null };
+  function nwsRecNow() {
+    var k = kToday() + '|' + nwsLive().length + '|' + mkPicks().length, now = Date.now();
+    if (NWS_MEMO.k === k && now - NWS_MEMO.at < 60000) return NWS_MEMO.rec;
+    var r = null; try { r = nwsBuild({}).rec; } catch (e) { r = null; }
+    NWS_MEMO = { k: k, at: now, rec: r }; return r;
+  }
+  window.INW_NWS = {
+    line: function (cls) {   /* 600클럽 카드 안 한 줄 — ⭐ 제목이 그대로 보임 */
+      var r = nwsRecNow();
+      return '<button type="button" class="' + (cls || 'qnews') + '" id="inwNwsLine" onclick="inwNwsOpen()"><b>⭐ 오늘 보낼 뉴스</b><span>' + E(r ? r.title : '추천 보기') + '</span><i>›</i></button>';
+    },
+    who: function (cid, cls) {   /* 이분께 — 오늘 고객 카드 · 고객 한 장 */
+      if (!cid) return '';
+      return '<button type="button" class="' + (cls || 'qnews') + '" onclick="inwNwsOpen(\'\',\'' + E(cid) + '\')"><b>📰 이분께 보낼 뉴스</b><span>상황에 맞게 추천 · 고르기</span><i>›</i></button>';
+    }
+  };
   (function () {
     if (typeof window.renderNewsLive === 'function') {
       var _rn = window.renderNewsLive;
@@ -2667,5 +2759,5 @@
     return null;
   }
   window.INW_API = { lastHouse: lastHouse, kDay: kDay, pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss, nwsBuild: nwsBuild };
-  window._inw = { doneToday: doneToday, lastHouse: lastHouse, cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { doneToday: doneToday, lastHouse: lastHouse, cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();

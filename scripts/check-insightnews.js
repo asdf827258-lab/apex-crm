@@ -324,8 +324,9 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     const w3 = {}; vm.runInNewContext(NJ, { window: w3 });
     const D = w3.INW_PRODUCTS, L = D.list;
     const bt = I.polBtnHtml();
-    is(/🗓 이번 주 보낼 한 장 3개/.test(bt) && /inwWeekMore\(\)/.test(bt) && /id="inwWeekL"/.test(bt), '📜 오늘 고객에게 보낼 한 장 칸 안에 「🗓 이번 주 보낼 한 장 3개」 · 🔀 다른 3개');
-    is(/setTimeout\(weekKick, 0\)/.test(SRC), '정책·상품 뉴스를 열면 상품 목록을 불러 세 개를 채운다');
+    /* 판 X1027 — 「문 하나」: 🗓 이번 주 3개는 ⭐ 창 「📦 상품」 안으로 옮겼다(같은 자 weekPicks 그대로) — 정책·상품 뉴스 칸엔 따로 안 섬 */
+    is(!/🗓 이번 주 보낼 한 장 3개/.test(bt) && /weekPicks\(D, kToday\(\), WEEK\.off\)/.test(SRC) && /🔀 다른 3개/.test(SRC) && /lastWeekHtml\(kToday\(\)\)/.test(SRC), '🗓 이번 주 3개 — ⭐ 창 📦 상품 안에서(같은 자 weekPicks · 🔀 다른 3개 · 월요일 지난주 돌아보기) · 정책·상품 칸에 두 번 안 섬');
+    is(/prodLoad\(function \(D\) \{ if \(D && D\.list\) \{ NWS\.D = D;/.test(SRC), '⭐ 창을 열면 상품 목록을 불러 세 개를 채운다');
     is(L.filter(p => p.ver).length > 0 && L.filter(p => p.ver).every(p => p.isNew !== undefined), 'news.js 에 이번 달 약관 판 바뀐 상품 표시(ver) ' + L.filter(p => p.ver).length + '개 — 상품전략기 📅 와 같은 묶음');
     const days = ['2026-12-14', '2026-12-15', '2026-12-20'];
     const sig = d => I.weekPicks(D, d, 0).map(w => w.p.id).join();
