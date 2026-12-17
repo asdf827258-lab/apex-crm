@@ -18191,11 +18191,14 @@ function tnPaint(){
     h+='<button type="button" class="tn-more" onclick="navSlimTools()">🧰 메뉴 전체</button>';
   else
     h+='<button type="button" class="tn-more" onclick="toggleNav()">☰ 메뉴 전체</button>';
+  /* 👁 판 X1003 — 오늘 화면 「보기」 한 단추 (hmViewBtnSync 가 세울지 정합니다) */
+  try{ if(typeof hmViewBtnHtml==='function')h+=hmViewBtnHtml(); }catch(eV){}
   bar.innerHTML=h;
   try{ if(typeof hmNmBtnSync==='function')hmNmBtnSync(); }catch(eNs){}
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
   try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(eN1s){}
   try{ if(typeof hmShortApply==='function')hmShortApply(); }catch(eSa){}
+  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}
   /* 새로 그린 단추에 지금 화면 강조를 다시 입힌다 — 강조를 아는 곳은 한 곳뿐이다 */
   if(typeof navMark==='function'&&typeof currentTab==='function'){try{navMark(currentTab());}catch(e){}}
   try{tnEdges();}catch(e){}
@@ -22849,6 +22852,7 @@ function go(tab){
        맞춰지고 있었는데 제 것만 빠져 있었습니다. 묻는 것은 같은 물음입니다(오늘 화면인가). */
   try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(eSs){}
   try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(eN1s){}
+  try{ if(typeof hmViewBtnSync==='function')hmViewBtnSync(); }catch(eVs){}   /* 👁 판 X1003 — 위 둘 뒤에(그 둘이 세운 것을 접음) */
   /* 🧑 <b>상담 중인 그 분</b>의 이름을 이미 있는 칸에 넣는 일은 csFillNm
      <b>한 곳</b>이 합니다 (5번). 화면이 서는 길이 셋이라(돌려주는 것 ·
      아래 else if · 틀) 여기서 한 번만 걸어 두고 그 자가 기다립니다.
@@ -34964,6 +34968,34 @@ function hmNw1BtnSync(){
   var b=document.getElementById('hmNw1Btn'); if(!b)return;
   var tab=(typeof currentTab==='function')?currentTab():'';
   b.style.display=(tab==='home')?'':'none';
+}
+/* 👁 <b>보기</b> 한 단추 — 판 X1003 · 사장님 말씀 (2026-12-17) 「메뉴가 오늘에서 너무 복잡해」 → 목각 오늘_메뉴정리.
+   새 오늘 화면(HOME_V2)에서는 띠의 🗜 짧게 · 🖼 오늘 뉴스 · 🧰 메뉴 전체 를 접고 「👁 보기」 하나만 세웁니다.
+   ★ <b>지우지 않습니다</b> — 🗜 · 🖼 는 보기 시트(HOME_V2.view) 안으로, 메뉴 전체는 아래 🧰 도구 탭과 같은 화면이라 그쪽으로 (6번).
+   ★ 🙈 이름 가리기는 <b>그대로 띠에</b> — 고객 앞에서 한 번에 눌러야 하는 단추 (판 X399).
+   ★ 예전 오늘 화면 · 다른 화면에서는 띠가 예전 그대로입니다. 「오늘 화면인가」 는 currentTab 한 곳에 묻습니다 (5번). */
+function hmViewOn(){
+  var tab=(typeof currentTab==='function')?currentTab():'';
+  try{ return tab==='home'&&!!(window.HOME_V2&&HOME_V2.on&&HOME_V2.on()&&HOME_V2.view); }catch(e){ return false; }
+}
+function hmViewBtnHtml(){
+  return '<button type="button" class="tn-nm" id="hmViewBtn" onclick="HOME_V2.view()" title="이 폰에서 오늘 화면을 어떻게 볼지 — 짧게 · 글씨 크게 · 오늘 뉴스 · 예전 화면">👁 보기</button>';
+}
+function hmViewBtnSync(){
+  var on=hmViewOn(),b=document.getElementById('hmViewBtn'),bar=document.getElementById('tnFav'),L,i;
+  if(b)b.style.display=on?'':'none';
+  if(!bar)return;
+  /* ⚠ 화면을 옮길 때 띠는 <b>아직 홈일 때</b> 한 번 그려집니다(go → tnPaint) — 그때 접은 것을 다른 화면에서 <b>되살려야</b>
+     합니다. 안 되살리면 달력 · 고객 화면에서 「메뉴 전체」 가 사라졌습니다(재어 보고 고쳤습니다 · 6번). */
+  L=bar.querySelectorAll('.tn-more');
+  for(i=0;i<L.length;i++)L[i].style.display=on?'none':'';
+  if(!on){
+    try{ if(typeof hmShortBtnSync==='function')hmShortBtnSync(); }catch(e1){}
+    try{ if(typeof hmNw1BtnSync==='function')hmNw1BtnSync(); }catch(e2){}
+    return;
+  }
+  L=bar.querySelectorAll('#hmShortBtn,#hmNw1Btn');
+  for(i=0;i<L.length;i++)L[i].style.display='none';
 }
 function hmNmHidden(){ try{ return localStorage.getItem('apex_hm_hidenm')==='1'; }catch(e){ return false; } }
 function hmNmBtnHtml(){

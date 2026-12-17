@@ -231,6 +231,10 @@
       '.hv2 .qneed .nchip button{min-height:48px;border-radius:12px;background:#F2F4F6;display:flex;flex-direction:column;align-items:center;justify-content:center}',
       '.hv2 .qneed .nchip button b{font-size:15px;font-weight:800;color:var(--ink)}.hv2 .qneed .nchip button small{font-size:12px;color:var(--sub2);font-weight:600}',
       '.hv2 .qneed .nchip button.on{background:var(--blue)}.hv2 .qneed .nchip button.on b,.hv2 .qneed .nchip button.on small{color:#fff}',
+      '.hv2 .qneed .nst{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;color:var(--blue)}',
+      '.hv2 .qneed .nback{margin-left:auto;font-size:13px;font-weight:700;color:var(--sub);min-height:32px;padding:0 4px}',
+      '.hv2 .qneed .nfoot{display:grid;grid-template-columns:1fr auto;gap:6px}',
+      '.hv2 .qneed .nfoot .nother{color:var(--blue);white-space:nowrap;padding:0 12px}',
       '.hv2 .qneed .naim{font-size:14px;color:var(--sub);font-weight:600;margin:2px 2px 8px;line-height:1.4}',
       '.hv2 .qpsay{margin-top:10px;background:#FFF8E6;border-radius:14px;padding:12px 14px}',
       '.hv2 .qpsay .lb{font-size:13px;font-weight:700;color:#8A6A2F}.hv2 .qpsay .pp{font-size:15px;font-weight:700;margin-top:4px}',
@@ -785,8 +789,25 @@
   function topHtml() {
     return '<div class="top"><span class="day">' + E(dayLabel()) + '</span><div class="r">' +
       (nmUp() ? '' : '<button type="button" class="nmbtn" onclick="HOME_V2.nm()">' + (hidden() ? '👁 이름 보기' : '🙈 이름 가리기') + '</button>') +
-      '<button type="button" class="nmbtn" onclick="HOME_V2.big()">' + (bigOn() ? '🔎 글씨 작게' : '🔎 글씨 크게') + '</button>' +
-      '<button type="button" class="nmbtn bk" onclick="HOME_V2.use(false)">↩ 예전 화면</button></div></div>';
+      (viewUp() ? '' : '<button type="button" class="nmbtn" onclick="HOME_V2.view()">👁 보기</button>') + '</div></div>';
+  }
+  /* 👁 판 X1003 — <b>보기 시트</b> (사장님 말씀 2026-12-17 「메뉴가 오늘에서 너무 복잡해」 · 목각 docs/mokgak/오늘_메뉴정리.html ①).
+     맨 위 띠 · 날짜 줄에 흩어져 있던 「이 폰에서 어떻게 볼지」 단추 넷(🗜 짧게 · 🔎 글씨 크게 · 🖼 오늘 뉴스 · ↩ 예전 화면)을 한 시트로 모읍니다.
+     ★ 지우지 않고 옮겼습니다 — 누르면 하는 일은 예전 그 함수 그대로(hmShortToggle · bigSet · hmNw1Open · use) (6번).
+     ★ 🙈 이름 가리기는 <b>맨 위 띠에 그대로</b> — 고객 앞에서 한 번에 (판 X399). 띠가 안 세우는 판이면 날짜 줄(nmUp).
+     ★ 띠에 「👁 보기」 가 서 있으면(index.html hmViewBtnSync) 날짜 줄에는 또 안 세웁니다 — 같은 단추 둘(판 X598 에서 데인 자리 · 5번). */
+  function viewUp() { return T(function () { return !!g.hmViewOn(); }, false); }
+  function viewSheet() {
+    var sh = shortOn(), bg = bigOn();
+    var row = function (e, t, sub, js) {
+      return '<button type="button" class="li" onclick="' + js + '"><span class="e">' + e + '</span><div class="tx"><div class="t1">' + t + '</div><div class="t2">' + sub + '</div></div><span class="ar">›</span></button>';
+    };
+    sheet('<h1>👁 보기</h1><div class="sub">이 폰에서만 바뀌어요 · 다시 누르면 돌아와요</div><div class="list" style="margin-top:12px">' +
+      row('🗜', sh ? '다 보기' : '짧게 보기', sh ? '지금 짧게 보는 중 — 누르면 다 펴져요' : '오늘 할 일만 남기고 접어요', 'HOME_V2.close();hmShortToggle()') +
+      row('🔎', bg ? '글씨 작게' : '글씨 크게', bg ? '지금 큰 글씨 — 누르면 원래대로' : '글씨 · 단추를 크게', 'HOME_V2.close();HOME_V2.big()') +
+      (typeof g.hmNw1Open === 'function' ? row('🖼', '오늘 뉴스 한 장', '받아 둔 소식을 이미지 한 장으로', 'HOME_V2.close();hmNw1Open()') : '') +
+      row('↩', '예전 화면', '예전 오늘 화면으로 — 언제든 다시 새 화면', 'HOME_V2.close();HOME_V2.use(false)') +
+      '</div>');
   }
   /* 👥 팀원 화면 그대로 보기 — 시안 who-strip(동그라미 한 줄 · 목표 고리).
      누가 내 팀인지·오늘 몇 건인지는 hwhoList 한 곳, 고르는 것은 hwhoSet 한 곳(옛 고르개와 같은 자 · 5번).
@@ -2617,13 +2638,30 @@
     }
     return { i: -1, L: [] };
   }
+  /* ✂ 판 X1003 — 네 칸(TA · AP · PC · CS)을 늘 세우던 것을 <b>이분 단계 한 줄</b>로 (목각 오늘_메뉴정리 ③).
+     재어 보니 한 화면에 단계 글자 줄이 <b>세 번</b>(📋 단계별 다섯 칸 · 카드 안 네 칸 · 📊 영업활동 네 칸) 서 있었습니다.
+     카드 안 것은 이분 단계가 이미 정해져 있어 고를 일이 드뭅니다 → 이분 단계가 저절로 서고, 다른 칸은 「다른 단계 도구 ›」 시트에서.
+     ★ 길은 그대로 — 시트에서 고르면 예전처럼 그 카드 안에서만 바뀝니다(HOME_V2.need · 저장 없음).
+     ★ 메뉴 배치 · 고치기는 예전 그대로(needBox · needAll · 도구 화면 「지금 할 일」). */
+  var NEED_E = { TA: '☎️', AP: '🤝', PC: '✍️', CS: '🎁' };
   function needInner(x, i, st) {
-    var N = needBox(st), aim = strip(T(function () { return g.APEX_STAGE.aimText(needSt(st)); }, '') || '');
-    return '<div class="lb">🙋 고객에게 뭐가 필요할까요?</div><div class="nchip">' + NEED.map(function (n) {
-      return '<button type="button" class="' + (n[0] === st ? 'on' : '') + '" onclick="HOME_V2.need(' + i + ',\'' + n[0] + '\')"><b>' + n[0] + '</b><small>' + n[1] + '</small></button>';
-    }).join('') + '</div>' + (aim ? '<div class="naim">' + E(st) + ' — ' + E(aim) + '</div>' : '') +
+    var N = needBox(st), aim = strip(T(function () { return g.APEX_STAGE.aimText(needSt(st)); }, '') || ''), own = needStOf(x);
+    var nm = (NEED.filter(function (n) { return n[0] === st; })[0] || ['', ''])[1];
+    return '<div class="lb nst">' + (NEED_E[st] || '🙋') + ' <b>' + E(st) + '</b> ' + E(nm) + ' — 이분께 지금 쓸 것' +
+      (st !== own ? '<button type="button" class="nback" onclick="HOME_V2.need(' + i + ',\'' + own + '\')">↩ 이분 단계(' + own + ')</button>' : '') + '</div>' +
+      (aim ? '<div class="naim">' + E(aim) + '</div>' : '') +
       (N.L.length ? '<div class="tc">' + N.L.slice(0, 3).map(function (a) { return '<button type="button" onclick="go(\'' + Q(a.id) + '\')"><i>' + E(a.icon) + '</i><span>' + E(strip(a.title)) + '</span></button>'; }).join('') + '</div>' : '<div class="naim">이 칸에 넣은 메뉴가 없어요</div>') +
-      '<button type="button" class="tmore" onclick="HOME_V2.needAll(\'' + st + '\')">📋 ' + st + ' 메뉴 ' + N.L.length + '개 · ✏️ 내 맞게 고치기 ›</button>';
+      '<div class="nfoot"><button type="button" class="tmore" onclick="HOME_V2.needAll(\'' + st + '\')">📋 메뉴 ' + N.L.length + '개 · ✏️ 고치기 ›</button>' +
+      '<button type="button" class="tmore nother" onclick="HOME_V2.needPick(' + i + ')">다른 단계 도구 ›</button></div>';
+  }
+  function needPick(i) {
+    var b = el('hv2Need' + i); if (!b) return;
+    var x = rowOf(b.getAttribute('data-key') || ''); if (!x) return;
+    var own = needStOf(x);
+    sheet('<div class="sub">' + E(nameOf(x)) + '님 · 지금 ' + E(own) + ' 단계</div><h1>🙋 다른 단계 도구</h1><div class="sub">고르면 이 카드 안에서만 바뀌어요</div>' +
+      '<div class="list" style="margin-top:12px">' + NEED.map(function (n) {
+        return '<button type="button" class="li" onclick="HOME_V2.close();HOME_V2.need(' + i + ',\'' + n[0] + '\')"><span class="e">' + NEED_E[n[0]] + '</span><div class="tx"><div class="t1">' + n[0] + ' · ' + E(n[1]) + (n[0] === own ? ' (이분 단계)' : '') + '</div></div><span class="ar">›</span></button>';
+      }).join('') + '</div>');
   }
   function needHtml(x, i) {
     if (!x || x.k === 'my') return '';
@@ -3301,7 +3339,7 @@
        남은 셋(🧭 상품전략 · 📆 이번 주 · 🗺 오늘 어디로?)은 <b>처음엔 접힘</b> + 오른쪽 「펼치기 ▾」 단추(fold). */
       '</div><div class="hv2-c">' + layCol(LY.R, L, sh) +
       (sh ? '' : (MIS_ALL === null ? eveHtml(L) : '') + '<button type="button" class="hv2-my" onclick="HOME_V2.my()">✏️ 오늘 꾸미기 <small>칸 순서 · 왼쪽/오른쪽 · 숨기기</small></button>') + '</div></div>' +
-      dockHtml() + jvbHtml();
+      jvbHtml();   /* 판 X1003 — 떠 있는 바(dockHtml · 🧭 상품전략 · 💬 화법 · 📚 공부)는 거둠: 아래 🧰 도구 · 🌱 배움 탭과 같은 곳(목각 ②). 함수 · 시트는 그대로(HOME_V2.dock) */
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */
   }
@@ -4824,7 +4862,7 @@
       var x = rowOf(b.getAttribute('data-key') || ''); if (!x) return;
       b.innerHTML = needInner(x, i, st); dots();
     },
-    needAll: needAll,
+    needAll: needAll, needPick: needPick, view: viewSheet,
     needEdit: function (bi) {
       close();
       try { g.tbGo('tools'); } catch (e) { try { g.go('tools'); } catch (e2) {} }
