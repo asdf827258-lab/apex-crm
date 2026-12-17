@@ -3048,6 +3048,55 @@
     .tab-empathy .te-case small{ display:block; padding:8px 13px; font-size:11px; color:var(--muted); }
     @media(max-width:860px){ .tab-empathy{ grid-template-columns:1fr; } .news-clip{ grid-template-columns:76px 1fr; } .tab-empathy .te-case img{ height:240px; } }
   </style>
+  <!-- 판 X1014 — 톤 한 벌: 가족 설계 상담자료와 같은 옷 (사장님 말씀 2026-12-17 「톤을 전부 맞춰서 정리해줘야지!」)
+       본문 = 리서치 리포트(흰 종이 · 네이비 · 붉은 한 점 · 명조 제목) · 표지 · 챕터 표지 = 프라이빗 뱅킹(밤 남색 · 금선).
+       색은 이 한 곳(--rr-*)에서 정합니다. 초록 · 빨강 · 노랑처럼 뜻을 가진 색(좋다 · 모자라다 · 주의)은 건드리지 않습니다. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap">
+  <style id="rrSkin">
+    :root{ --rr-ink:#0b1f3a; --rr-brand:#0b2c5f; --rr-acc:#b4232c; --rr-mute:#4a5568; --rr-soft:#f4f6f9; --rr-line:#d8dee8;
+      --rr-deep:#0e1f3d; --rr-ondk:#c9d4e6; --rr-hi:#e9cf98; --rr-gold:#c8ad74;
+      --rr-serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;
+      --primary:var(--rr-brand); --primary-strong:var(--rr-ink); --primary-soft:#eef2f8; --accent:var(--rr-acc); --gold:#a8854a; --purple:var(--rr-brand);
+      --text:var(--rr-ink); --line:var(--rr-line);
+      --insu-navy:var(--rr-brand); --insu-blue:var(--rr-brand); --insu-ink:var(--rr-ink); --insu-gray:var(--rr-mute); --insu-soft:var(--rr-soft); }
+    #presentation .slide{ background:#fff; }
+    #presentation .slide .slide-bg .orb, #presentation .slide .slide-bg .grid-bg{ display:none !important; }
+    /* 제목은 명조 · 네이비, 강조는 붉은 한 점 */
+    #presentation .slide-title, #presentation .ch-title{ font-family:var(--rr-serif) !important; font-weight:700 !important; letter-spacing:-.02em !important; color:var(--rr-ink) !important; }
+    #presentation .gradient-text{ background:none !important; -webkit-text-fill-color:var(--rr-acc) !important; color:var(--rr-acc) !important; }
+    #presentation .slide-sub{ color:var(--rr-mute) !important; }
+    /* 장 머리글 — 「II · 왜 저희인가 · 우리가 하는 일」 (붉은 선 + 붉은 글) */
+    #presentation .slide-label{ display:inline-flex !important; align-items:center; gap:10px; background:none !important; border:0 !important; padding:0 !important;
+      color:var(--rr-acc) !important; -webkit-text-fill-color:var(--rr-acc) !important; font-weight:700 !important; letter-spacing:.14em !important; }
+    #presentation .slide-label::before{ content:""; width:28px; height:1.5px; background:currentColor; flex:none; }
+    /* 표지 · 챕터 표지 → 프라이빗 뱅킹 */
+    #presentation #s1, #presentation .slide:has(.chapter-cover){ background:radial-gradient(120% 90% at 78% 0%,#1b3a6b 0%,var(--rr-deep) 55%,#0a172e 100%) !important; }
+    #presentation #s1 .slide-bg, #presentation .slide:has(.chapter-cover) .slide-bg{ opacity:0 !important; }
+    #presentation #s1 .slide-title, #presentation .slide:has(.chapter-cover) .ch-title, #presentation .slide:has(.chapter-cover) .slide-title{ color:#fff !important; -webkit-text-fill-color:#fff !important; }
+    #presentation #s1 .gradient-text, #presentation .slide:has(.chapter-cover) .gradient-text{ -webkit-text-fill-color:var(--rr-hi) !important; color:var(--rr-hi) !important; }
+    #presentation #s1 .slide-sub, #presentation .slide:has(.chapter-cover) .ch-desc, #presentation .slide:has(.chapter-cover) .slide-sub{ color:var(--rr-ondk) !important; }
+    #presentation .slide:has(.chapter-cover) .ch-desc strong{ color:var(--rr-hi) !important; }
+    #presentation #s1 .slide-label, #presentation .slide:has(.chapter-cover) .slide-label{ color:var(--rr-gold) !important; -webkit-text-fill-color:var(--rr-gold) !important; }
+    #presentation .slide:has(.chapter-cover) .ch-tag, #presentation .slide:has(.chapter-cover) .ch-section-pill{ background:transparent !important; color:var(--rr-gold) !important; border:1px solid rgba(200,173,116,.55) !important; letter-spacing:.24em !important; }
+    #presentation #s1 .apex-word{ color:#fff !important; -webkit-text-fill-color:#fff !important; }
+    #presentation #s1 .apex-tag{ color:var(--rr-gold) !important; border-color:rgba(200,173,116,.55) !important; background:transparent !important; }
+    #presentation #s1 .apex-mark path:first-child{ fill:var(--rr-gold); }
+    #presentation #s1 .s1-hero-name{ color:#fff !important; font-family:var(--rr-serif) !important; }
+    #presentation #s1 .s1-hero-title{ color:var(--rr-ondk) !important; }
+    #presentation #s1 .s1-hero-photo{ border:2px solid var(--rr-gold) !important; background:rgba(255,255,255,.06) !important; }
+    #presentation #s1 .s1-hero-edit{ background:transparent !important; color:var(--rr-ondk) !important; border:1px solid rgba(201,212,230,.4) !important; }
+    #presentation #s1 [class*="badge"], #presentation #s1 [class*="chip"], #presentation #s1 [class*="pill"]{ background:transparent !important; color:var(--rr-hi) !important; -webkit-text-fill-color:var(--rr-hi) !important; border:1px solid rgba(200,173,116,.5) !important; }
+    /* 칸 번호 · 넘기라는 말 — 네이비 바탕 위 흰 글, 밤 바탕 위 옅은 글 */
+    #presentation .step-card-num{ color:#fff !important; }
+    #presentation #s1 .s1-start-hint, #presentation .slide:has(.chapter-cover) .ch-hint{ color:var(--rr-ondk) !important; }
+    /* 위 상담 · 결과 보고서 탭 — 네이비 한 가지 */
+    #tabSection1.active, #tabSection2.active{ background:var(--rr-brand) !important; color:#fff !important; box-shadow:none !important; }
+    /* 받아 두기 띠 — 밤 표지 위에서도 테두리로 선다 */
+    #famDock{ border:1px solid rgba(200,173,116,.55); }
+    @media print{ #famDock{ display:none !important; } }   /* 화면용 띠 — 종이마다 따라 찍히지 않게 */
+    /* 아래 띠(apex-deck.js) — 밤 남색 한 가지 */
+    #apexDeckBar{ background:var(--rr-ink) !important; }
+  </style>
 </head>
 
 <body>
@@ -11501,6 +11550,46 @@ ${JSON.stringify(insurances.map(i => ({
       if (st === 'reading' && !famDockTimer) famDockTimer = setInterval(famDockSync, 1000);
       if (st !== 'reading' && famDockTimer) { clearInterval(famDockTimer); famDockTimer = null; }
     }
+    /* ═══ 판 X1014 — 톤 한 벌 (가족 설계 상담자료와 같은 옷) ═══
+       CSS(#rrSkin)가 이름 붙은 칸을 입히고, 여기는 장 안에 박아 둔 파랑 · 보라 · 주황만 네이비 · 붉은 한 점으로 바꾼다.
+       초록 · 빨강 · 노랑(좋다 · 모자라다 · 주의)은 뜻이 있어 그대로 둔다. 나중에 그려지는 결과 칸도 같은 자를 지난다. */
+    const RR_TONE = [
+      [/#(1a73e8|3182f6|1b64da|2563eb|1d4ed8|4285f4|3b82f6|1a3585|20408f|182f6e|1e40af|0ea5e9|0284c7)\b/gi, '#0b2c5f'],
+      [/#(60a5fa|93c5fd|8fbaff|9fc3ff|bfdbfe|7dd3fc)\b/gi, '#8aa3c7'],
+      [/#(a855f7|8a4bff|7c3aed|9333ea|6366f1|8b5cf6|c084fc|4f46e5|a78bfa)\b/gi, '#0b2c5f'],
+      [/#(ff6b35|f97316|ea580c|ff6a3d|fb923c)\b/gi, '#b4232c'],
+      [/rgba\(\s*(26,\s*115,\s*232|59,\s*130,\s*246|37,\s*99,\s*235|96,\s*165,\s*250|49,\s*130,\s*246|168,\s*85,\s*247|139,\s*92,\s*246|124,\s*58,\s*237|99,\s*102,\s*241|14,\s*165,\s*233)\s*,/gi, 'rgba(11,44,95,'],
+      [/rgba\(\s*(255,\s*107,\s*53|249,\s*115,\s*22)\s*,/gi, 'rgba(180,35,44,']
+    ];
+    /* 어두운 사진 위 글(지급 사례 카드)은 원래 색이 밝아서 읽힌다 — 네이비로 바꾸면 묻힌다. 그런 자리는 여기 한 줄에 */
+    const RR_KEEP = '.s5-evi';
+    function rrTone(root) {
+      const box = root || document.getElementById('presentation'); if (!box) return;
+      const els = box.querySelectorAll('[style]');
+      for (let k = 0; k < els.length; k++) {
+        if (els[k].closest(RR_KEEP)) continue;
+        const a = els[k].getAttribute('style'); let b = a;
+        for (let j = 0; j < RR_TONE.length; j++) b = b.replace(RR_TONE[j][0], RR_TONE[j][1]);
+        if (b !== a) els[k].setAttribute('style', b);
+      }
+    }
+    /* 장 머리글은 이야기 갈래(fam-rail.js 의 sec)를 앞에 — 「Chapter 0 · 우리가 하는 일」 → 「II · 왜 저희인가 · 우리가 하는 일」 */
+    function rrKick() {
+      (window.FAM_MAIN || []).forEach(r => {
+        if (!r.main || !r.sec) return;
+        const lab = document.querySelector('#' + r.main + ' .slide-label'); if (!lab) return;
+        const now = (lab.textContent || '').trim(); if (now.indexOf(r.sec) === 0) return;
+        /* 「Chapter 0 · 」 같은 옛 번호만 떼고 뒷말은 그대로 (설정에서 고친 머리글도 그 말을 살린다) */
+        const tail = /^chapter\s*\d+\s*·/i.test(now) ? now.split('·').slice(1).join('·').trim() : now;
+        lab.textContent = r.sec + (tail ? ' · ' + tail : '');
+      });
+    }
+    let rrT = null;
+    document.addEventListener('DOMContentLoaded', () => {
+      rrKick(); rrTone();
+      const box = document.getElementById('presentation');
+      if (box && window.MutationObserver) new MutationObserver(() => { clearTimeout(rrT); rrT = setTimeout(() => rrTone(), 120); }).observe(box, { childList: true, subtree: true });
+    });
     document.addEventListener('DOMContentLoaded', () => {
       const inp = document.getElementById('s9-medical-input');
       if (inp) inp.addEventListener('change', () => setTimeout(famDockSync, 60));
@@ -14783,6 +14872,7 @@ ${JSON.stringify(insurances.map(i => ({
       if (n !== 9) resetS8();
       if (n === 15) refreshClientSummary();
       if (typeof famDockSync === 'function') famDockSync();   /* 판 X1013 — 이야기 띠 */
+      if (typeof rrKick === 'function') rrKick();             /* 판 X1014 — 머리글은 이야기 갈래 */
       /* 📏 판 X486 — 맞추는 일은 <b>여기서 하지 않습니다.</b> 열 때·창 크기가
          바뀔 때 msFitAll 이 모든 쪽을 한 번 재어 두므로 이 쪽은 이미 맞춰져
          있습니다. 여기서 한 번 더 불러도 <b>해롭지는 않습니다</b>(값이 같게

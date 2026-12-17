@@ -22,7 +22,10 @@
           (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
    사장님 말씀 (2026-12-17) 「보장분석 장이 보험을 넣어야하니까, 도중에 끊기는데, 그 부분이 매끄럽게 이어지도록」 (판 X1013)
      [12] 받아 두기 띠 — 이야기 첫머리부터 📎 띠가 서고(가족 설계 덮개 위에서도), 읽는 동안 ⏳, 결과가 서면 ✓ 결과 보기.
-          결과가 아직 없으면 「다음」 이 빈 결과 장(s10)을 건너뛰고, 결과가 서면 들른다 */
+          결과가 아직 없으면 「다음」 이 빈 결과 장(s10)을 건너뛰고, 결과가 서면 들른다
+   사장님 말씀 (2026-12-17) 「톤을 전부 맞춰서 정리해줘야지!」 (판 X1014)
+     [13] 톤 한 벌 — 보장분석 장도 가족 설계 장과 같은 옷: 제목 명조 · 네이비, 강조 붉은 한 점, 표지 · 챕터 표지는 밤 남색,
+          머리글은 이야기 갈래(II · 왜 저희인가 · III · 내 보험 점검), 장에 박힌 파랑 · 보라는 0 (어두운 사진 위 글은 원래 색) */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -237,6 +240,35 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   await sp.evaluate(() => { goToId('s9'); changeSlide(1); });
   ok(await where() === 'main:s10', '결과가 서면 「다음」 은 결과 장에 들른다 (s9 → s10)');
   await sp.close();
+
+  /* ══ [13] 톤 한 벌 ══ */
+  console.log('\n[13] 톤 한 벌 — 보장분석 장도 같은 옷');
+  const tp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  tp.on('pageerror', e => errs.push('톤: ' + e.message));
+  await tp.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+  await tp.goto('http://127.0.0.1:' + PORT + MAIN, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await tp.waitForFunction(() => typeof goToId === 'function' && Array.isArray(window.FAM_MAIN), null, { timeout: 30000 }); await tp.waitForTimeout(1200);
+  const tone = await tp.evaluate(() => {
+    const cs = (sel, pe) => { const e = document.querySelector(sel); return e ? getComputedStyle(e, pe || null) : null; };
+    const t = cs('#s3 .slide-title'), g = cs('#s3 .gradient-text');
+    const story = ['s1b', 's3', 's5', 's6', 's8', 's9', 's11', 's12', 's13'];
+    const BLUE = /#(1a73e8|3182f6|a855f7|8a4bff|2563eb)\b|rgba\(\s*(26,\s*115,\s*232|168,\s*85,\s*247)\s*,/i;
+    let left = 0, kept = 0;
+    story.forEach(id => document.querySelectorAll('#' + id + ' [style]').forEach(e => { if (BLUE.test(e.getAttribute('style'))) { if (e.closest('.s5-evi')) kept++; else left++; } }));
+    return {
+      serif: t ? /serif/i.test(t.fontFamily) && /Serif KR|Myeongjo|Myungjo/i.test(t.fontFamily) : false,
+      ink: t ? t.color : '', acc: g ? (g.webkitTextFillColor || g.color) : '',
+      cover: (cs('#s1') || {}).backgroundImage || '', chap: (cs('#s8') || {}).backgroundImage || '',
+      k1: (document.querySelector('#s1b .slide-label') || {}).textContent || '', k3: (document.querySelector('#s3 .slide-label') || {}).textContent || '',
+      left, kept };
+  });
+  ok(tone.serif && tone.ink === 'rgb(11, 31, 58)', '보장분석 본문 제목이 명조 · 네이비 (' + tone.ink + ')');
+  ok(tone.acc === 'rgb(180, 35, 44)', '제목의 강조는 붉은 한 점 (' + tone.acc + ')');
+  ok(/radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
+  ok(/II · 왜 저희인가/.test(tone.k1) && /III · 내 보험 점검/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
+  ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');
+  ok(tone.kept > 0, '어두운 사진 위 글(지급 사례)은 원래 색을 지킨다 — 네이비로 묻히지 않게');
+  await tp.close();
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();
