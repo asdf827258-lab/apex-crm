@@ -25,7 +25,11 @@
           결과가 아직 없으면 「다음」 이 빈 결과 장(s10)을 건너뛰고, 결과가 서면 들른다
    사장님 말씀 (2026-12-17) 「톤을 전부 맞춰서 정리해줘야지!」 (판 X1017)
      [13] 톤 한 벌 — 보장분석 장도 가족 설계 장과 같은 옷: 제목 명조 · 네이비, 강조 붉은 한 점, 표지 · 챕터 표지는 밤 남색,
-          머리글은 이야기 갈래(II · 왜 저희인가 · III · 내 보험 점검), 장에 박힌 파랑 · 보라는 0 (어두운 사진 위 글은 원래 색) */
+          머리글은 이야기 갈래(II · 왜 저희인가 · III · 내 보험 점검), 장에 박힌 파랑 · 보라는 0 (어두운 사진 위 글은 원래 색)
+   사장님 말씀 (2026-12-17) 「제대로 된 치료비+진단비가 내 노후의 퇴직금으로 … 1억원이 3억원으로 … 내 연금을 치료비에 안쓰니
+   그것마저도 성공이다 … 애니메이션 … 대본까지」 (판 X1018)
+     [14] 치료비가 지키는 노후 — 여섯 박자로 하나씩 선다 · ⑤ 에서 1억이 2.93억까지 올라간다 · 두 갈래 숫자가 같은 셈 ·
+          「예시 · 보장되지 않습니다 · 약관」 을 끝까지 밝힌다 · 화법에 대본이 있다 */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -42,7 +46,7 @@ const DECK = 'app/상담자료/가족설계_상담자료.html';
 const MAIN = '/app/' + encodeURIComponent('상담자료') + '/' + encodeURIComponent('메인 상담자료.html');
 /* 흐름의 걸개 — 장 제목(data-t) 차례. 이름을 바꾸면 여기 한 곳만 고칩니다 (8번) */
 const FLOW = ['표지', '보험이란', '두 사람 이야기', '평생을 한 장으로', '우리 집 돈의 길',
-  '가장이 멈추면', '우리가 왜 다른가', '보장 배치도', '노후까지', '맡기시면', '맺음'];
+  '가장이 멈추면', '우리가 왜 다른가', '보장 배치도', '치료비가 지키는 노후', '노후까지', '맡기시면', '맺음'];
 /* 판 X1015 — 옛 옷의 색 이름. 본문에 다시 나오면 그 자리는 옷을 안 따라간다 */
 const OLD_HEX = ['#4a2bb0', '#ff6a3d', '#24155f', '#ffb39b', '#2f8fd8', '#e0a100', '#1e9e7a'];
 
@@ -83,11 +87,13 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   /* ══ [2] 흐름 ══ */
   console.log('\n[2] 첫 PPT 흐름 + 돈의 길');
   const titles = await fr.evaluate(() => Array.from({ length: APEX.count }, (_, i) => APEX.title(i)));
-  ok(titles.length >= 10 && titles.length <= 15, '15장 이내 — ' + titles.length + '장');
+  /* 판 X1018 — 「맺음」 뒤는 부록(비슷한 가족은)이라 이야기 장 수에 안 셉니다 */
+  const story = titles.slice(0, titles.indexOf('맺음') + 1);
+  ok(story.length >= 10 && story.length <= 15, '15장 이내 — ' + story.length + '장' + (titles.length > story.length ? ' (+ 부록 ' + (titles.length - story.length) + ')' : ''));
   let last = -1, order = true;
   FLOW.forEach(t => { const i = titles.indexOf(t); if (i <= last) { order = false; console.log('    ✗ 차례가 어긋남: ' + t + ' (' + i + ')'); } last = i; });
   ok(order, '먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 → … → 맺음');
-  ok(titles[0] === '표지' && titles[titles.length - 1] === '맺음', '표지로 열고 맺음으로 닫는다');
+  ok(titles[0] === '표지' && story[story.length - 1] === '맺음' && titles.slice(story.length).every(t => t === '상황별 한 장 로드맵'), '표지로 열고 맺음으로 닫는다 (뒤는 부록만)');
 
   /* ══ [3] 월급날 순서 ══ */
   console.log('\n[3] 월급날 돈이 가는 순서');
@@ -269,6 +275,38 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');
   ok(tone.kept > 0, '어두운 사진 위 글(지급 사례)은 원래 색을 지킨다 — 네이비로 묻히지 않게');
   await tp.close();
+
+  /* ══ [14] 치료비가 지키는 노후 ══ */
+  console.log('\n[14] 치료비가 지키는 노후 — 여섯 박자 · 1억 → 2.93억');
+  const mp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  mp.on('pageerror', e => errs.push('노후 퇴직금: ' + e.message));
+  await mp.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+  await mp.goto('http://127.0.0.1:' + PORT + '/' + DECK.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'domcontentloaded' });
+  await mp.waitForFunction(() => window.APEX && APEX.count > 0);
+  const mi = await mp.evaluate(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '치료비가 지키는 노후') { APEX.goTo(i); return i; } return -1; });
+  ok(mi >= 0, '「치료비가 지키는 노후」 장이 있다');
+  if (mi >= 0) {
+    await mp.waitForTimeout(400);
+    const beats = [];
+    const cnt = () => mp.evaluate(i => { const c = document.querySelectorAll('.cv')[i]; return { n: c.querySelectorAll('.b').length, on: c.querySelectorAll('.b.on').length }; }, mi);
+    beats.push(await cnt());
+    for (let k = 0; k < 6; k++) { await mp.evaluate(() => APEX.next()); await mp.waitForTimeout(250); beats.push(await cnt()); }
+    ok(beats[0].n === 6 && beats.map(b => b.on).join(',') === '0,1,2,3,4,5,6', '여섯 박자로 하나씩 선다 (' + beats.map(b => b.on).join('→') + ' / ' + beats[0].n + ')');
+    await mp.waitForTimeout(2000);
+    const mv = await mp.evaluate(() => {
+      const g = document.querySelector('#mgGro .mgbar i'), gh = document.querySelector('.mgbar.ghost i');
+      const w = e => e ? e.getBoundingClientRect().width : 0, full = e => e ? e.parentElement.getBoundingClientRect().width : 1;
+      return { cnt: document.getElementById('mgCnt').textContent, lost: document.getElementById('mgLost').textContent,
+        won: document.getElementById('mgWon').textContent, gro: w(g) / full(g), ghost: w(gh) / full(gh),
+        note: document.getElementById('mgNote').textContent };
+    });
+    ok(mv.cnt === '2.93억' && mv.lost === '2.93억', '⑤ 에서 1억이 2.93억까지 · 못 막은 쪽도 같은 셈 (' + mv.cnt + ' / ' + mv.lost + ')');
+    ok(mv.gro > 0.97 && Math.abs(mv.ghost - 1 / 2.93) < 0.03, '막대 — 불어난 노후는 끝까지, 지금 1억은 그 1/2.93 (' + mv.gro.toFixed(2) + ' / ' + mv.ghost.toFixed(2) + ')');
+    ok(/예시/.test(mv.note) && /보장되지 않습니다/.test(mv.note) && /약관/.test(mv.note) && /심사/.test(mv.note), '예시 · 보장되지 않음 · 약관 · 심사를 끝까지 밝힌다');
+    const nt = await mp.evaluate(i => { const n = APEX.note(i); return n ? [].concat(n).join(' ') : ''; }, mi);
+    ok(nt.length > 300 && /2\.93/.test(nt) && /보장되지 않/.test(nt), '화법에 대본이 있다 — 박자마다 할 말 (' + nt.length + '자)');
+  }
+  await mp.close();
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();

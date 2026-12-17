@@ -603,6 +603,43 @@ td.no{color:#c9c3dc}
 .ent .dq .no{font-family:var(--serif);font-size:34px;grid-row:span 2}
 .ent .dq h3{font-size:21px!important;margin:0}.ent .dq p{font-size:16px!important;margin-top:4px!important}
 .ent .dh{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--brand);margin-bottom:12px}
+/* ═══ 판 X1018 — 치료비가 지키는 노후 (사장님 말씀 2026-12-17 「제대로 된 치료비+진단비가 내 노후의 퇴직금으로」) ═══ */
+.mg{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;margin-top:22px}
+.mgc{background:var(--ink);color:#fff;border-radius:var(--rad);padding:26px 26px 22px;display:flex;flex-direction:column;justify-content:center}
+.mgc em{font-style:normal;font-size:16px;letter-spacing:.16em;color:var(--hi)}
+.mgc .big{font-family:var(--serif);font-size:40px;font-weight:700;margin:6px 0 12px;line-height:1.2}
+.mgc .big b{color:var(--hi)}
+.mgc p{font-size:17px;line-height:1.55;color:var(--ondk)}
+.mgr{display:grid;gap:16px}
+.mgrow{border:1px solid var(--line);border-radius:var(--rad);padding:16px 22px 18px;background:#fff}
+.mgrow.no{border-left:4px solid var(--acc)}.mgrow.yes{border-left:4px solid var(--brand)}
+.mgrow .hd{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.mgrow.no .hd{color:var(--acc)}
+.mgfl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:19px}
+.mgfl span{padding:7px 14px;border-radius:var(--rad);background:var(--soft,#f4f6f9)}
+.mgfl .ar{background:none;padding:0;color:#8a94a6;font-size:22px}
+.mgfl .pot b,.mgfl .ins b{font-family:var(--serif);font-size:22px}
+.mgrow.no .mgfl .pot{background:#fbeced;color:var(--acc)}
+.mgrow.yes .mgfl .ins{background:var(--brand);color:#fff}
+.mgrow.yes .mgfl .keep{background:#fff;border:1.5px solid var(--brand);color:var(--brand);font-weight:800}
+.mgyr{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:18px;margin-top:12px}
+.mgbar{position:relative;height:34px;border-radius:var(--rad);background:#eef1f5;overflow:hidden}
+.mgbar i{position:absolute;left:0;top:0;bottom:0;width:var(--w0,34%);background:var(--brand);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.mgbar .now{position:absolute;top:0;bottom:0;left:var(--w0,34%);border-left:2px dashed #fff;z-index:1}
+.mgbar.ghost{background:repeating-linear-gradient(135deg,#fbeced 0 10px,#fff 10px 20px);border:1.5px dashed var(--acc)}
+.mgbar.ghost i{background:var(--acc);opacity:.85}
+.js .mgyr.gro .mgbar i{width:var(--w0,34%)}
+.js .mgyr.gro.on .mgbar i,.mgyr.gro .mgbar i{width:100%}
+.js .mgyr.gro:not(.on) .mgbar i{width:var(--w0,34%)}
+.mglab{display:flex;flex-direction:column;gap:2px}
+.mglab>span{font-size:15px;color:#5b6678}
+.mglab b{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15}
+.mgrow.no .mglab b{color:var(--acc);text-decoration:line-through;text-decoration-thickness:2px}
+.mgrow.yes .mglab b{color:var(--brand)}
+.mgrow.yes .mglab b small{font-family:inherit;font-size:16px;color:#a8854a;margin-left:6px}
+.mgok{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:18px;padding:18px 24px;border-radius:var(--rad);background:var(--deep);color:#fff}
+.mgok h3{font-size:18px;color:var(--hi);margin:0 0 4px}.mgok p{font-size:17px;color:var(--ondk);margin:0}
+.mgok strong{grid-column:1/-1;font-family:var(--serif);font-size:24px;font-weight:700;border-top:1px solid rgba(200,173,116,.45);padding-top:12px}
 </style>
 <script src="fam-rail.js"></script>
 </head>
@@ -745,11 +782,30 @@ td.no{color:#c9c3dc}
  <div class="ft"><span id="totNote"></span><span class="pg"></span></div>
 </div></section>
 
-<section class="slide" data-t="상황별 한 장 로드맵"><div class="cv cs1">
- <div class="oh"><h2>우리 집은 어떤 가족일까요</h2><div class="oc" id="oc"></div></div>
- <div class="pt" id="opt"></div>
- <div id="obody"></div>
- <div class="ft"><span>비슷한 가족의 예시 · 예시 단가 — 보험료와 보장은 심사 결과와 약관에 따릅니다</span><span class="pg"></span></div>
+<section class="slide" data-t="치료비가 지키는 노후"><div class="cv">
+ <div class="kick">V · 노후까지 · 치료비가 지키는 노후</div>
+ <h2>제대로 된 진단비 · 치료비는, 내 노후의 퇴직금입니다</h2>
+ <div class="mg">
+  <div class="mgc b"><em>아프면</em><div class="big">치료비 · 생활비<br><b id="mgWon">1억</b></div><p>건강보험(급여)으로 치료를 받아도<br>치료비와 쉬는 동안의 생활비는 나갑니다</p></div>
+  <div class="mgr">
+   <div class="mgrow no">
+    <div class="b"><div class="hd">① 보험으로 못 막으면</div>
+     <div class="mgfl"><span class="pot">내 노후자금 <b id="mgWonA">1억</b></span><span class="ar">→</span><span>치료비로 나갑니다</span></div></div>
+    <div class="mgyr b"><div class="mgbar ghost"><i></i></div><div class="mglab"><span id="mgAgeA">20년 뒤</span><b id="mgLost">2.93억</b></div></div>
+   </div>
+   <div class="mgrow yes">
+    <div class="b"><div class="hd">② 진단비 · 치료비가 제대로 있으면</div>
+     <div class="mgfl"><span class="ins">보험금 <b id="mgWonB">1억</b></span><span class="ar">→</span><span>치료비는 보험이</span><span class="keep">내 노후자금은 그대로</span></div></div>
+    <div class="mgyr gro b" id="mgGro"><div class="mgbar"><i></i><span class="now"></span></div><div class="mglab"><span id="mgAgeB">20년 뒤</span><b><span id="mgCnt">2.93억</span><small id="mgX">2.93배</small></b></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="mgok b">
+  <div><h3>일하는 동안 아프면</h3><p>치료비는 보험이 내고, 노후자금은 그대로 불어납니다</p></div>
+  <div><h3>노후에 아프면</h3><p>100세까지 이어지는 보장이 치료비를 내고, 연금은 생활비로 그대로</p></div>
+  <strong>어느 쪽이든, 내 연금은 치료비로 나가지 않습니다 — 그래서 성공입니다</strong>
+ </div>
+ <div class="ft"><span id="mgNote"></span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide" data-t="노후까지"><div class="cv">
@@ -795,6 +851,12 @@ td.no{color:#c9c3dc}
  <p class="b"><span class="nmv"></span> 님의 가족을 <span class="a">지켜 드리고 싶습니다.</span></p>
  <div class="sig b"><b id="clName">담당 컨설턴트</b><span id="clTitle"></span><span id="clPhone"></span></div>
 </div><div class="ft"><span>아프실 때 제일 먼저 생각나는 사람이 저였으면 합니다 · 보험료와 보장은 심사 결과와 약관에 따릅니다</span><span class="pg"></span></div></div></section>
+<section class="slide" data-t="상황별 한 장 로드맵"><div class="cv cs1">
+ <div class="oh"><h2>우리 집은 어떤 가족일까요</h2><div class="oc" id="oc"></div></div>
+ <div class="pt" id="opt"></div>
+ <div id="obody"></div>
+ <div class="ft"><span>비슷한 가족의 예시 · 예시 단가 — 보험료와 보장은 심사 결과와 약관에 따릅니다</span><span class="pg"></span></div>
+</div></section>
 
 </main>
 <div class="setp" id="setp" hidden><div class="in" role="dialog" aria-label="고객 정보">
@@ -1060,6 +1122,20 @@ function renderTP(){
 /* 갱신형을 줄이는 그때 연금으로 옮길 수 있는 돈 — 셈은 여기 하나 (5번) */
 const restMon=()=>hhInc()-(+S.life)-(+S.loan||0)-PL.used; /* 저축 여력 — 돈의 길 · 배치도 · 노후까지가 같이 부른다 */
 function penMon(){const r6=PL.M[0].items.find(r=>r.k==='a6'&&r.on);return PL.left+(r6?r6.v:0)}
+/* 판 X1018 — 치료비가 지키는 노후. 숫자는 사장님 예시 그대로 한 곳에: 받는 돈 1억 · 20년 뒤 2.93배.
+   2.93배가 「연 몇 % 로 굴렸을 때」인지 셈해서 아래 줄에 밝힌다 — 예시는 예시라고 끝까지 (1번). 수익은 보장이 아니다. */
+const MG={won:10000,yrs:20,x:2.93};
+const eok=v=>(Math.round(v/100)/100).toFixed(2).replace(/\.?0+$/,'')+'억';
+function renderMg(){
+ const a=AGEN(),to=a+MG.yrs,r=(Math.pow(MG.x,1/MG.yrs)-1)*100,end=MG.won*MG.x;
+ ['mgWon','mgWonA','mgWonB'].forEach(id=>$(id).textContent=eok(MG.won));
+ $('mgAgeA').textContent=MG.yrs+'년 뒤 ('+to+'세) — 사라지는 노후';$('mgAgeB').textContent=MG.yrs+'년 뒤 ('+to+'세) — 그대로 불어난 노후';
+ $('mgLost').textContent=eok(end);$('mgCnt').textContent=eok(end);$('mgX').textContent=MG.x+'배';
+ document.querySelectorAll('.mg .mgbar').forEach(b=>b.style.setProperty('--w0',(100/MG.x).toFixed(1)+'%'));
+ $('mgNote').textContent='예시: '+eok(MG.won)+'을 '+MG.yrs+'년 동안 연 약 '+r.toFixed(1)+'% 복리로 굴리면 '+MG.x+'배 — 실제 수익은 상품 · 시장에 따라 다르고 보장되지 않습니다 · 보험금은 약관 · 심사 결과에 따릅니다';
+}
+/* ⑤ 박자에 숫자가 1억 → 2.93억으로 올라간다 (막대와 함께). 다 채운 채로 들어오면 끝 숫자 그대로 */
+{const g=$('mgGro');let raf=0;if(g&&window.MutationObserver)new MutationObserver(()=>{if(!g.classList.contains('on'))return;cancelAnimationFrame(raf);const t0=performance.now(),a=MG.won,z=MG.won*MG.x;const f=t=>{const k=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-k,3);$('mgCnt').textContent=eok(a+(z-a)*e);if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}).observe(g,{attributes:true,attributeFilter:['class']})}
 function renderPen(){const r=restMon();$('penNow').textContent=r>0?'월 '+man(r):'0만';$('penNowP').textContent=r>0?'노후 월급 자리부터 먼저 떼어 둡니다':'지금은 남는 돈이 없어요 — 대출 · 생활비부터 정리합니다';$('penAge').textContent=(AGEN()<65?'65세 즈음':'지금')+' · 갱신형을 줄이면';$('penMv').textContent='+ 월 '+man(penMon())}
 function renderDW(){
  const me=PL.M[0],a=AGEN(),L=[];
@@ -1213,6 +1289,7 @@ const NOTE={
  '상황별 한 장 로드맵':[3,'비슷한 가족은 1 · 2 · 3순위로 이렇게 담습니다. 1순위는 모두의 치료비 · 곁, 2순위는 가장의 소득, 3순위는 배우자.','우리 집이랑 비슷한 가족은 어느 쪽 같으세요?','「지금 고객」으로 먼저 보여 주고, 비슷한 상황을 눌러 비교합니다. 「이 상황으로 계산」은 앞 장 숫자까지 바꾸니 상담 중에는 조심해서.'],
  '한 달에 얼마, 누구에게':[3,'누구에게 얼마를 두는지가 설계예요. 가장에게 가장 많이 둡니다.','한 달 이 정도면 괜찮으실까요?','부담된다고 하시면 빼지 말고 금액을 낮춥니다.'],
  '우리가 왜 다른가':[3,'보험료는 같아도, 받는 날 옆에 누가 있느냐가 달라요.','','표를 한 줄씩 엽니다. 다른 회사 · 설계사를 깎아내리지 않고 「흔히 겪는 일」 로만 말합니다. 통계는 출처까지 읽어 드립니다. 헬스케어 서비스는 상품 안내서로 확인.'],
+ '치료비가 지키는 노후':[3,'① <b>치료비</b> — 아프면 치료비도 들고, 쉬는 동안 생활비도 들어요. 예를 들어 1억이 필요하다고 해 볼게요. 건강보험으로 치료를 받으셔도 이 돈은 생겨요.<br>② <b>못 막으면</b> — 보험으로 못 막으면, 이 1억은 어디서 나올까요? 대부분 모아 두신 노후 자금에서 나와요.<br>③ <b>20년 뒤</b> — 그런데 잃는 건 1억이 아니에요. 그 1억을 20년 그대로 두셨으면 약 3억이 됐을 돈이에요. 1억이 아니라, 노후 3억이 같이 나가는 거예요.<br>④ <b>제대로 있으면</b> — 진단비, 그리고 항암약물 · 방사선 치료비가 제대로 있으면 치료비는 보험이 내요. 모아 두신 1억은 손도 안 대셔도 돼요.<br>⑤ <b>불어남</b> — 그 1억은 20년 동안 그대로 불어나요. 1억이 약 3억이 되는 거예요. 그래서 제대로 된 진단비 · 치료비를 저는 <b>노후의 퇴직금</b>이라고 말씀드려요.<br>⑥ <b>성공</b> — 일하는 동안 아프시면 노후 자금을 지키고, 노후에 아프시면 100세까지 가는 보장이 치료비를 내요. 연금은 생활비로 그대로 쓰시고요. 어느 쪽이든 내 연금은 치료비로 안 나가요. 그래서 이 설계는 어느 쪽이든 성공이에요.','모아 두신 돈이나 연금을 아프실 때 꺼내 쓰셔야 한다면, 어떤 마음이 드실 것 같으세요?','③에서 잠깐 멈춥니다(사라지는 3억). ⑤에서 숫자가 올라가는 것을 같이 봅니다. 2.93배는 <b>예시</b> — 「연 5.5% 정도로 20년 굴렸을 때」라고 꼭 말하고, 수익은 보장되지 않는다 · 보험금은 약관 · 심사 결과에 따른다고 덧붙입니다. 「급여로 치료해도 나온다」는 가입한 담보 약관대로라고 말합니다.'],
  '노후까지':[2,'보장이 가벼워지는 날, 그 돈이 연금으로 이어져요.','','세금은 「요건 충족 시」 — 판단은 세무 전문가. 연금 수령액은 설계서 숫자로 다음 만남에.'],
  '맡기시면':[3,'이제부터 챙기는 건 제 일이에요.','','왼쪽 순서를 먼저 짚고, 오른쪽 세 질문으로 답을 받습니다. 답을 들으면 고객 정보에서 숫자를 바로 고칩니다.'],
  '맺음':[1,'보험은 판매가 아니라 책임입니다.','','마지막 줄은 잠깐 멈춘 뒤 읽습니다.']
@@ -1251,8 +1328,8 @@ const deck=$('deck'),slides=[...deck.children];
 /* 보고서 머리글 — 장마다 어느 갈래인가. 장 이름이 바뀌면 여기 한 곳만 (5번) */
 const SEC={'보험이란':'I · 먼저 봅니다','두 사람 이야기':'I · 먼저 봅니다','평생을 한 장으로':'I · 먼저 봅니다','우리 집 돈의 길':'I · 먼저 봅니다','가장이 멈추면':'I · 먼저 봅니다',
  '우리가 왜 다른가':'II · 왜 저희인가',
- '보장 배치도':'IV · 가족 설계','아프면 이렇게 들어옵니다':'IV · 가족 설계','가장은 크게, 평생은 두 겹으로':'IV · 가족 설계','한 달에 얼마, 누구에게':'IV · 가족 설계','상황별 한 장 로드맵':'IV · 가족 설계',
- '노후까지':'V · 노후까지','맡기시면':'V · 맡기시면'};
+ '보장 배치도':'IV · 가족 설계','아프면 이렇게 들어옵니다':'IV · 가족 설계','가장은 크게, 평생은 두 겹으로':'IV · 가족 설계','한 달에 얼마, 누구에게':'IV · 가족 설계','상황별 한 장 로드맵':'부록 · 비슷한 가족은',
+ '치료비가 지키는 노후':'V · 노후까지','노후까지':'V · 노후까지','맡기시면':'V · 맡기시면'};
 /* III · 내 보험 점검은 이 덱에 없다 — 보장분석 상담자료(AI 보장분석) · 🧩 보험추천 칸이 맡는다 (fam-rail.js) */
 slides.forEach(s=>{const c=s.querySelector('.cv');if(!c)return;c.dataset.rh=c.classList.contains('dk')?'APEX  ·  PRIVATE CONSULTING':'FAMILY PROTECTION REPORT   ·   가족 보장 설계 보고서';c.dataset.sec=SEC[s.dataset.t]||''});
 slides.forEach((s,i)=>{const pg=s.querySelector('.pg');if(pg)pg.textContent=String(i+1).padStart(2,'0')+' / '+slides.length});
@@ -1287,7 +1364,7 @@ function setLect(on){lect=on;document.body.classList.toggle('lect',on);$('lect')
 function setOpen(on){$('setp').hidden=!on;$('set').setAttribute('aria-pressed',on);if(on)$('nm').focus()}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('이 화면에서는 전체 화면이 막혀 있습니다')}}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
-function render(){if(S.bauto)S.bud=autoBud();PL=plan();chips();renderName();renderRoad();renderStop();renderMap();renderTP();renderDW();renderTot();renderOne();renderDQ();renderPen();$('lfAge').textContent='지금 '+AGEN()+'세 → 일을 놓는 나이';step.forEach((v,sl)=>apply(sl));}
+function render(){if(S.bauto)S.bud=autoBud();PL=plan();chips();renderName();renderRoad();renderStop();renderMap();renderTP();renderDW();renderTot();renderOne();renderDQ();renderPen();renderMg();$('lfAge').textContent='지금 '+AGEN()+'세 → 일을 놓는 나이';step.forEach((v,sl)=>apply(sl));}
 
 /* 덮개가 걷혀(너비 0) 있는 동안의 스크롤은 세지 않는다 — 0 으로 나누면 지금 장을 잃는다 (판 X1015) */
 let sct;deck.addEventListener('scroll',()=>{clearTimeout(sct);sct=setTimeout(()=>{if(!deck.clientWidth)return;const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){if(i<cur&&!step.has(slides[i]))full(slides[i]);cur=i;enter()}},90)});
