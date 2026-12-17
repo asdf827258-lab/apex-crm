@@ -151,6 +151,11 @@
       '.hv2 .mis-bar{height:6px;border-radius:3px;background:var(--line2);margin:10px 4px 6px;overflow:hidden}.hv2 .mis-bar i{display:block;height:100%;background:var(--blue);border-radius:3px}',
       '.hv2 .mis.all .mis-bar i{background:var(--green)}',
       '.hv2 .mis-ok{font-size:15px;font-weight:800;color:var(--green);padding:4px 4px 6px}',
+      /* 🧭 판 X998 — 지금 할 일 한 줄 (하루 세 번 여는 법) */
+      '.hv2 .now1{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 8px;padding:12px 14px;border:0;border-radius:14px;background:#EEF4FF;text-align:left;font:inherit;color:var(--ink,#191F28);cursor:pointer}',
+      '.hv2 .now1 .now1-t{flex:1;min-width:0}.hv2 .now1 .now1-s{display:block;font-size:15px;font-weight:800;color:var(--blue)}.hv2 .now1 .now1-t b{display:block;font-size:17px;font-weight:800;margin-top:2px}',
+      '.hv2 .now1 .now1-t small{display:block;font-size:15px;color:var(--sub2,#6B7684);margin-top:2px}.hv2 .now1 .ar{flex:none;font-size:18px;color:var(--blue)}',
+      '.hv2 .now1.ok{background:#E8F7EF}.hv2 .now1.ok .now1-s,.hv2 .now1.ok .ar{color:var(--green)}',
       '.hv2 .mis-r{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;text-align:left}',
       '.hv2 .mis-r+.mis-r{border-top:1px solid var(--line2)}',
       '.hv2 .mis-c{flex:none;width:36px;height:36px;border-radius:18px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}',
@@ -1629,6 +1634,27 @@
   /* 🎯 판 X592 — 사장님 말씀 「오늘의 미션과 지금 이분을 합쳐서 효율적인 방안을 만들자」:
      한 카드 = 미션 다섯 줄 → 📊 이번 달 영업활동(TA · AP · PC · CS) → 「지금 이분」 카드(옆으로 넘김).
      지금 할 미션이 📞 · 🤝 면 사람 카드가 바로 밑에 서니 세 줄 순서는 안 세움(시트엔 그대로) · ✍️ 🩺 📣 는 세 줄 순서. */
+  /* 🧭 판 X998 — 「지금 할 일 한 줄」 (사장님 말씀 2026-12-17 「오늘에서 더 효율적으로 관리하고 싶은데 너라면 설계사들을 어떻게 가르칠거니」 → A + C).
+     가르치는 것은 메뉴가 아니라 <b>하루 세 번 여는 법</b> 하나입니다 — ☀️ 아침 5분 · 🤝 만남 사이 · 🌙 퇴근 5분.
+     ★ 때마다 볼 미션은 이 표 <b>한 곳</b>에 둡니다(5번). 끝났나는 새로 세지 않고 misState 그대로 · 말은 misSay 그대로.
+     ★ 시각은 이 기기의 시계 · 그때 미션을 다 끝냈으면 「다음 때」 를 알려 줍니다 · 하루를 다 끝냈으면 안 섭니다(밑 「오늘 미션 완료」 가 그 자리). */
+  var NOW_SLOT = [
+    { to: 11, e: '☀️', t: '아침 5분', mi: [0, 1], next: '낮에는 만난 분 기록' },
+    { to: 18, e: '🤝', t: '만남 사이', mi: [1, 2], next: '퇴근 전 5분 — 기록 · 내일 준비' },
+    { to: 24, e: '🌙', t: '퇴근 5분', mi: [2, 3, 4], next: '' }
+  ];
+  function nowSlot(hr) { for (var i = 0; i < NOW_SLOT.length; i++) if (hr < NOW_SLOT[i].to) return NOW_SLOT[i]; return NOW_SLOT[NOW_SLOT.length - 1]; }
+  function nowHtml(S) {
+    var sl = nowSlot(new Date().getHours()), k = -1;
+    sl.mi.forEach(function (i) { if (k < 0 && S[i] && !S[i].done) k = i; });
+    if (k < 0) {
+      if (!sl.next) return '';
+      return '<div class="now1 ok"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + '</span><b>✓ 지금 할 일은 끝났어요</b><small>' + E('다음: ' + sl.next) + '</small></span></div>';
+    }
+    var m = MIS[k], say = T(function () { return misSay(m); }, null);
+    return '<button type="button" class="now1" onclick="HOME_V2.mis(' + k + ')"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + ' · 지금 할 일</span>' +
+      '<b>' + m.e + ' ' + E(m.t) + '</b><small>' + E(say && say.t ? say.t : S[k].sub) + '</small></span><span class="ar">›</span></button>';
+  }
   var MIS_JV = false;  /* 판 X668 — 🛰 챙기는 중을 미션 카드 안에 세웠나(세웠으면 오른쪽에 또 안 세움) */
   var MIS_PL = null;    /* 판 X733 — 이번 그리기의 600클럽 맞춤 오늘 걸 분(c6Pool) — cmsHtml 이 같은 것을 씀 */
   var MIS_ALL = null;   /* 판 X667 — 이번 그리기에서 미션을 다 끝냈나(misHtml 이 셈 · 미션을 못 세우는 판이면 null) */
@@ -1649,6 +1675,7 @@
       (C6 ? '🏆 ' + C6.p + ' / ' + C6.goal + 'P' + (PL && PL.rows.length ? ' · ' + PL.rows.length + '명' : '') + (MO ? ' · 이번 달 ' + MO.p + ' / ' + MO.goal + 'P' : '') : n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '')) + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + (C6 ? Math.min(100, Math.round(C6.p / C6.goal * 100)) : Math.round(n / MIS.length * 100)) + '%"></i></div>';
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
+    if (!all) h += part(function () { return nowHtml(S); });   /* 🧭 판 X998 — 지금 할 일 한 줄 */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
        나눕니다 — 위 「n / 5」 는 <b>오늘 미션을 몇 칸 끝냈나</b>, 이 칸은
