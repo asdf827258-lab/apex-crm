@@ -2067,7 +2067,11 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     out.askClean = !/맛없다/.test(ua) && !/라스트오더/.test(ua) && /글 뼈대/.test(ua);
 
     /* ⑤ 사진 — 자리를 시키고, 세고, 끼우고, 안 고르면 뺀다 */
-    out.ask10 = /열 자리 이상/.test(ua);                    /* 일반·고객 갈래는 열 자리 */
+    /* ⚠ 전에는 「<b>열 자리 이상</b>」 이라고 글자를 못 박아 두었다. 판 X828 에서 카드
+         수를 세고 <b>모자란 만큼만</b> 청하게 바꾸자 이 자가 울었다 — 앱이 아니라 자가
+         틀린 것이다. 지키려던 것은 글자가 아니라 <b>「몇 자리인지 수를 말해 주는가」</b>
+         이고, 그 수는 picAsk 하나가 안다 (8번 · 5번). */
+    out.ask10 = new RegExp(picAsk('ask') + '자리').test(ua) && picAsk('ask') >= 2;
     out.name  = /사진1」 처럼 적으면/.test(ua);
     out.noLazy= /사진으로 때울 수 있다고 <b>글을 줄이지 않는다<\/b>/.test(userPrompt(S.rows[i]));
     S.rows[i].kind = 'place';
@@ -2103,14 +2107,19 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  ★ 인사·아이스브레이킹을 <b>한 줄로</b> 묶었다 — 안 묶으면 「무른 도입은 실패」 와 부딪힌다');
   is(wb.askClean, '  보험 글 주문서에는 <b>맛·라스트오더가 안 실린다</b> — 없는 단계를 억지로 안 준다 (8번)');
   is(wb.ask10 && wb.name && wb.noLazy,
-     '  사진을 <b>열 자리 이상</b> 시키고, 이름을 「사진1」 로 적지 말라고, 사진으로 글을 줄이지 말라고 시킨다');
+     '  사진 자리를 <b>몇 자리인지 수로</b> 시키고, 이름을 「사진1」 로 적지 말라고, 사진으로 글을 줄이지 말라고 시킨다');
   is(wb.slots.length === 2 && wb.slots[0] === '가게 외부 간판',
      '  <b>[사진: …] 자리를 읽어 낸다</b> (' + wb.slots.join(' / ') + ')');
   is(wb.goneAll === 2 && wb.gone1 === 1,
      '  안 고르신 자리를 <b>빠질 자리로 센다</b> — 하나 고르면 하나로 줄어든다');
   is(wb.screenBox === 1 && wb.pasteBox === 0 && wb.pasteImg === 1,
      '  ★★ 화면에는 빈 자리가 서고, <b>붙여넣기에는 고른 사진만</b> 간다 — 「넣으세요」 가 네이버에 붙으면 안 된다');
-  is(wb.w === 1280, '  사진을 <b>긴 변 ' + wb.w + 'px</b> 으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
+  /* ⚠ 전에는 <b>1280 이라는 숫자를 못 박아</b> 두었다. 사장님이 2026-12-16 에 1080
+       정사각으로 정하시자 이 자가 울었다 — <b>앱이 아니라 자가 틀린</b> 것이다 (8번).
+       지키려던 것은 숫자가 아니라 <b>「폰 사진을 그대로 담지 않는가」</b> 다.
+       실제로 몇으로 담기는지는 <b>[35] 가 잽니다</b> — 여기서 또 재지 않는다 (5번). */
+  is(wb.w > 0 && wb.w <= 1600,
+     '  사진을 <b>' + wb.w + 'px 테두리 안</b>으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
 
   console.log('\n[31] 핵심 낱말을 <b>세어만</b> 주나 (판 X698 · 사장님 확인 2026-12-03 「키워드도 맞아」)');
   const kw = await page.evaluate(async () => {
@@ -2327,6 +2336,238 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(ttl.hand,  '  올리기 전 손검사 — 맞춤법·유사도는 <b>「우리는 못 합니다」</b> 라고 적는다 (1번)');
   is(ttl.once,  '  ★ 글자수를 <b>두 번 세지 않는다</b> — ⏱ 칸을 가리킨다 (5번)');
   is(ttl.step,  '  제목 단계가 <b>걸음표에 서 있다</b>');
+
+  /* ══════════════════════════════════════════════════════════════════
+     [34] 그림 열 장 — 세미나 심화 「사진 10장 이상」 (판 X828)
+     ★ 카드도 그림이다. 카드 수를 세고 <b>모자란 만큼만</b> 사진을 청한다.
+     ══════════════════════════════════════════════════════════════════ */
+  console.log('\n[34] 그림 열 장 — 카드 + 사진 (판 X828)');
+  const pic = await page.evaluate(async () => {
+    const out = {}, bare = t => String(t).replace(/<\/?b>/g, '');
+    localStorage.clear(); S.comply = null; await comply(); S.mix = '둘 다'; S.perweek = 7; plan();
+    /* ① 갈래마다 <b>카드 + 사진이 열 장에 닿는다</b> */
+    out.all10 = Object.keys(KINDS).every(k => ((KINDS[k].art || []).length + picAsk(k)) >= PIC_WANT);
+    /* ② 카드가 많아도 <b>사진 바닥은 둔다</b> — 카드만으로는 「사람이 보이는 글」 이 안 된다 */
+    out.floor = Object.keys(KINDS).every(k => picAsk(k) >= 2);
+    /* ③ 다녀온 곳은 사진이 글의 본체라 <b>바닥이 높다</b> */
+    out.place5 = picAsk('place') >= 5;
+    /* ④ 카드가 아홉인 갈래는 <b>열 자리를 또 청하지 않는다</b> — 매일 열 장을 찍게 하면 안 된다 */
+    out.notDouble = picAsk('ask') <= 4;
+    /* ⑤ 주문서가 <b>그 수를 그대로</b> 말하고 카드 수까지 밝힌다 */
+    const i = todayAt();
+    S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'실손보험 청구 일부지급', src:'상담에서 받은 질문' };
+    const u = bare(userPrompt(S.rows[i]));
+    out.said = new RegExp(picAsk('ask') + '자리').test(u) && /그림 10장이 되게 한 수다/.test(u);
+    /* ⑥ picOf 는 <b>붙여넣기에 실제로 박히는 것</b>만 센다 */
+    const body = '## 본문\n글입니다.\n[사진: 지급내역서 첫 장]\n[사진: 상담 책상에 펼친 증권]\n' +
+      '| 구분 | 실손 | 정액 |\n| --- | --- | --- |\n| 주는 때 | 쓴 만큼 | 진단되면 |\n\n' +
+      '> 지급내역서 한 장이면 어디서 깎였는지 혼자 보실 수 있습니다.\n\n' +
+      '## 혼자서도 지금 해 보실 수 있는 것\n- 지급내역서를 받아 봅니다\n- 자기부담금 줄을 찾습니다\n\n';
+    const cards = ['대표 이미지','질문 카드','8통장 구조도','실손과 정액','비교표 카드',
+                   '한 문장 카드','체크 카드','자주 묻는 것 카드','이 글에서 다루는 것'];
+    S.rows[i].out = '## 제목 후보 5개\n- 실손보험 청구 일부지급 이유\n\n' + body +
+      cards.map(c => '[이미지: ' + c + ' | alt: ' + c + ']').join('\n') +
+      '\n\n## 이 글이 딛고 선 것\n상담에서 받은 질문\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    /* ⚠ 카드 수를 <b>9 로 못 박지 않는다</b> — 어떤 카드가 그려지는지는 글 내용에 달려
+       있어(표가 없으면 비교표 카드도 없다) 못 박으면 견본을 손댈 때마다 헛 빨간불이
+       뜬다. <b>그려지는 카드</b>와 견준다 (8번). */
+    const drawn = Object.keys(artDry(i)).length;
+    const v0 = picOf(i);
+    out.cards9 = drawn >= 4 && v0.card === drawn && v0.photo === 0 && v0.slot === 2 && v0.total === drawn;
+    /* ⑦ <b>자리표시가 없는 카드는 안 센다</b> — 글에 없는 그림을 셌다고 하면 거짓이다.
+       그려지는 카드 하나를 골라 그 자리만 뺀다 */
+    const one = Object.keys(artDry(i))[0];
+    const keep = S.rows[i].out;
+    S.rows[i].out = keep.split('[이미지: ' + one + ' | alt: ' + one + ']\n').join('');
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    out.orphanNo = picOf(i).card === drawn - 1;
+    S.rows[i].out = keep;
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    /* ⑧ 사진을 고르면 <b>딱 한 장씩 오른다</b> */
+    PHOTOS['지급내역서 첫 장'] = { u:'data:image/jpeg;base64,AA', n:'a.jpg' };
+    const v1 = picOf(i);
+    out.rose = v1.photo === 1 && v1.total === v0.total + 1;
+    /* ⑨ 열 장을 채우면 화면이 <b>채웠다</b>고 한다 — 자리를 열 곳 두고 다 고른다 */
+    const slots = []; for (let n = 1; n <= PIC_WANT; n++) slots.push('[사진: 자리 ' + n + ']');
+    S.rows[i].out = keep.replace('## 본문\n', '## 본문\n' + slots.join('\n') + '\n');
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    for (let n = 1; n <= PIC_WANT; n++) PHOTOS['자리 ' + n] = { u:'data:image/jpeg;base64,AA', n:'a.jpg' };
+    const v2 = picOf(i);
+    await show(i);
+    const seen = document.getElementById('view').innerText;
+    out.ok10  = v2.total >= PIC_WANT && new RegExp('그림 ' + v2.total + '장').test(seen) &&
+                /기준 10장을 채웠습니다/.test(seen);
+    for (let n = 1; n <= PIC_WANT; n++) delete PHOTOS['자리 ' + n];
+    /* ⑨ ★ <b>카드로는 「사람이 보이는 글」 이 안 된다</b>고 적는다 (1번) */
+    out.honest = /사람이 보이는 글/.test(seen) && /사장님이 찍으신 사진뿐/.test(seen);
+    /* ⑩ <b>막지 않는다</b> — 복사 단추는 그대로 선다 */
+    out.notBlock = !!document.getElementById('cpBtn') && /막지는 않습니다/.test(seen);
+    delete PHOTOS['지급내역서 첫 장'];
+    /* ⑪ ★★ <b>세는 자가 하나다</b> — phGone 이 md2html 의 셈을 읽는다.
+         자리표시 꼴을 바꿔도 둘이 <b>같이</b> 따라와야 한다 (5번) */
+    const md = '## 본문\n글.\n[이미지: 비교표 카드 | alt: 표]\n[사진: 간판]\n[이미지: 없는 카드 | alt: 없음]\n';
+    const pngs = { '비교표 카드':'data:image/png;base64,BB' };
+    const t = {}, paste = md2html(md, true, pngs, t);
+    out.one = t.card === 1 && t.photo === 0 && t.slot === 1 &&
+              phGone(md, pngs).join('|') === t.gone.join('|') &&
+              t.gone.indexOf('없는 카드') >= 0 && t.gone.indexOf('간판') >= 0;
+    /* ⑫ ★★ <b>꼴이 어긋난 자리표시가 글자로 네이버에 안 박힌다</b> —
+         「🖼️ 여기에 넣으세요」 가 고객 글에 붙던 그 자리와 같은 꼴이다 (판 X651) */
+    const bad = '## 본문\n글.\n[이미지: 비교표 카드 | 가로로 넓게]\n';
+    const tb = {}, pasteBad = md2html(bad, true, pngs, tb);
+    out.netPaste  = !/\[이미지|\[사진/.test(pasteBad) && tb.gone.length === 1;
+    out.netScreen = /자리표시 꼴이 어긋났습니다/.test(md2html(bad, false, pngs, {}));
+    out.noRaw     = !/\[이미지|\[사진/.test(paste);
+    return out;
+  });
+  is(pic.all10,    '  갈래마다 <b>카드 + 사진이 열 장</b>에 닿는다');
+  is(pic.floor && pic.place5,
+     '  ★ 카드가 많아도 <b>사진 바닥은 둔다</b> — 다녀온 곳은 사진이 글의 본체라 더 높다');
+  is(pic.notDouble,'  ★★ 카드 아홉 장 위에 <b>사진 열 장을 또 청하지 않는다</b> — 매일 열 장을 찍게 하면 안 된다');
+  is(pic.said,     '  주문서가 <b>그 수를 그대로</b> 말하고 카드 수까지 밝힌다');
+  is(pic.cards9,   '  picOf 가 <b>붙여넣기에 실제로 박히는 것</b>만 센다 (카드 9 · 사진 0 · 자리 2)');
+  is(pic.orphanNo, '  ★ <b>자리표시가 없는 카드는 안 센다</b> — 글에 없는 그림을 셌다고 하면 거짓이다 (1번)');
+  is(pic.rose && pic.ok10,
+     '  사진을 고르면 <b>수가 오르고</b> 열 장에 닿는다');
+  is(pic.honest,   '  ★★ <b>「카드로는 사람이 보이는 글이 안 된다」</b> 고 적는다 — 카드는 어느 글에나 똑같이 선다 (1번)');
+  is(pic.notBlock, '  <b>막지 않는다</b> — 복사 단추는 그대로 선다');
+  is(pic.one,      '  ★★ <b>세는 자가 하나다</b> — phGone 이 md2html 의 셈을 읽는다 (5번)');
+  /* ⑬ ★★ 사진을 고르면 <b>③ 칸까지 따라 바뀐다.</b> 손으로 재어 보고서야 찾았다 —
+         photoPick 은 paint() 만 불렀고 paint() 는 view 를 안 건드려, 사진을 세 장
+         고르셔도 화면은 「0/3장 고르셨습니다」 그대로였다. 화면이 거짓을 말하면
+         사장님은 사진이 안 들어간 줄 아신다 (1번 · 판 X696 부터 있던 것). */
+  const live = await page.evaluate(async () => {
+    const out = {};
+    const i = todayAt();
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    S.rows[i].out = '## 제목 후보 5개\n- 광주 상무지구 칼국수 맛집\n\n' +
+      '## 본문\n점심에 줄이 길었습니다.\n[사진: 가게 외부 간판]\n' +
+      '면이 굵어 씹는 맛이 있었습니다.\n\n## 이 글이 딛고 선 것\n다녀온 곳\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]);
+    await show(i);
+    const txt = () => document.getElementById('view').innerText;
+    out.before = /0\/1장 고르셨습니다/.test(txt());
+    /* 진짜 파일을 input 에 넣고 <b>진짜 photoPick</b> 을 부른다 */
+    const cv = document.createElement('canvas'); cv.width = 40; cv.height = 30;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#b08c6e'; cx.fillRect(0, 0, 40, 30);
+    const blob = await (await fetch(cv.toDataURL('image/jpeg', 0.9))).blob();
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'a.jpg', { type:'image/jpeg' }));
+    const el = document.getElementById('phFile');
+    out.hasInput = !!el;
+    /* ⚠ 여기서 picPaint 를 <b>대신 불러 주면 안 된다</b> — photoPick 이 안 그려도
+         내 점검이 그려 버려 되돌림이 무효가 된다. 실제로 그래서 안 울었다 (8번). */
+    if (el) { el.files = dt.files; await photoPick(i); }
+    out.after  = /1장 다 고르셨습니다/.test(txt());
+    out.gauge  = /그림 \d+장/.test(txt());
+    out.chosen = Object.keys(PHOTOS).length === 1;
+    /* 지우면 <b>되돌아간다</b> — 한쪽만 고치면 그것도 거짓이다 */
+    await photoClear();
+    out.back = /0\/1장 고르셨습니다/.test(txt()) && Object.keys(PHOTOS).length === 0;
+    return out;
+  });
+  is(live.hasInput && live.before && live.chosen && live.after,
+     '  ★★ 사진을 고르면 <b>③ 칸까지 따라 바뀐다</b> — 화면이 「0장」 이라 하면서 사진이 들어가면 거짓이다 (1번)');
+  is(live.gauge && live.back,
+     '  지우면 <b>되돌아간다</b> — 눈금도 사진 칸도 같이');
+
+  is(pic.netPaste && pic.netScreen && pic.noRaw,
+     '  ★★ <b>꼴이 어긋난 자리표시가 글자로 네이버에 안 박힌다</b> — 화면에는 무엇이 어긋났는지 적는다');
+
+  /* ══════════════════════════════════════════════════════════════════
+     [35] 사진 1080×1080 정사각 (판 X974 · 사장님 결정 2026-12-16)
+     ⛔ 로고는 <b>안 넣습니다</b> — 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」
+     ══════════════════════════════════════════════════════════════════ */
+  console.log('\n[35] 사진 1080×1080 정사각 · 로고 없음 (판 X974)');
+  const sq = await page.evaluate(async () => {
+    const out = {};
+    /* 견본 사진을 만든다 — 네 귀퉁이를 다른 색으로 칠해 무엇이 남았는지 잰다 */
+    /* ★ 왼쪽 끝 7%에 <b>초록 띠</b>를 칠한다. 가운데를 자르면 그 띠는 <b>사라지고</b>,
+       늘려 붙이면 <b>그대로 남는다</b> — 둘을 가르는 자리다. 처음에는 이 띠가 없어서
+       「늘려 붙이기」 로 되돌려도 자가 안 울었다(가로세로가 1080 으로 같아서) · 8번 */
+    const mk = (W, H, fill) => new Promise(res => {
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d');
+      x.fillStyle = fill || '#3366cc'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#22bb44'; x.fillRect(0, 0, Math.max(1, Math.round(W * 0.07)), H);
+      cv.toBlob(bl => res(new File([bl], 'a.jpg', { type:'image/jpeg' })), 'image/jpeg', 0.95);
+    });
+    const px = u => new Promise(res => {       /* 다 그린 사진의 한 점 색을 읽는다 */
+      const im = new Image();
+      im.onload = () => { const cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+        res({ w:im.width, h:im.height, g:g });
+      };
+      im.src = u;
+    });
+    /* ① 가로·세로·정사각이 모두 <b>1080 정사각</b>으로 담긴다 */
+    const wide = await photoShrink(await mk(3000, 2000));
+    const tall = await photoShrink(await mk(2000, 3000));
+    const even = await photoShrink(await mk(2000, 2000));
+    out.square = [wide, tall, even].every(r => r && r.w === PHOTO_W && r.h === PHOTO_W);
+    out.want1080 = PHOTO_W === 1080;
+    /* ② 얼마나 잘렸는지 <b>세어서 돌려준다</b> */
+    out.cut = wide.cut === 33 && tall.cut === 33 && even.cut === 0;
+    /* ③ ★ <b>작은 사진은 안 늘린다</b> — 늘리면 뭉개진 그림이 올라간다 (1번) */
+    const small = await photoShrink(await mk(800, 600));
+    out.noBlow = small && small.w === 600 && small.h === 600;
+    /* ④ ★★ ⛔ <b>사진에 아무것도 덧그리지 않는다</b> — 로고를 넣으면 오른쪽 아래
+         귀퉁이 색이 바뀐다. 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」 */
+    const img = await px(even.u);
+    const corner = img.g.getImageData(img.w - 60, img.h - 60, 1, 1).data;
+    const middle = img.g.getImageData(img.w >> 1, img.h >> 1, 1, 1).data;
+    const near = (a, b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]) < 24;
+    out.noLogo = near(corner, middle) && near(corner, [0x33, 0x66, 0xcc]);
+    /* ★★ <b>자른 것인가 늘린 것인가</b> — 가로 사진의 왼쪽 끝 초록 띠가 사라져야 한다 */
+    const wi = await px(wide.u);
+    const left = wi.g.getImageData(4, wi.h >> 1, 1, 1).data;
+    out.cropped = !near(left, [0x22, 0xbb, 0x44]) && near(left, [0x33, 0x66, 0xcc]);
+    /* ⑤ 화면이 <b>얼마나 잘렸는지</b> 적고, 안 잘린 것에는 안 적는다 (8번 헛것 금지) */
+    const i = todayAt();
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    S.rows[i].out = '## 제목 후보 5개\n- 광주 상무지구 칼국수 맛집\n\n' +
+      '## 본문\n점심에 줄이 길었습니다.\n[사진: 가게 외부 간판]\n면이 굵었습니다.\n' +
+      '[사진: 반찬]\n\n## 이 글이 딛고 선 것\n다녀온 곳\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]);
+    PHOTOS['가게 외부 간판'] = wide;   /* 33% 잘린 것 */
+    PHOTOS['반찬'] = even;             /* 안 잘린 것 */
+    await show(i);
+    const seen = document.getElementById('view').innerText;
+    out.said   = /33% 잘림/.test(seen);
+    out.quiet  = (seen.match(/% 잘림/g) || []).length === 1;   /* 안 잘린 쪽엔 안 적는다 */
+    out.howto  = /가운데를 자릅니다/.test(seen) && /실제로 올라갈 모습/.test(seen);
+    /* ⑥ ★ 작은 그림이 <b>붙여넣기에 가는 그 사진 그대로</b>다 (5번) */
+    /* ⚠ view 전체에서 찾으면 <b>본문 미리보기</b>의 같은 사진이 걸려, 작은 그림을
+       지워도 자가 안 운다. 실제로 그랬다 — <b>사진 칸 안</b>에서만 센다 (8번). */
+    const box = [].slice.call(document.querySelectorAll('.note'))
+      .filter(e => (e.innerText || '').indexOf('📷') === 0)[0];
+    out.hasBox  = !!box;
+    const imgs  = box ? [].slice.call(box.querySelectorAll('img')) : [];
+    out.sameImg = imgs.length === 2 &&
+                  imgs.some(e => e.getAttribute('src') === wide.u) &&
+                  imgs.some(e => e.getAttribute('src') === even.u);
+    const paste = md2html(packText(i), true, {}, {});
+    out.pasteSame = paste.indexOf(wide.u) >= 0;
+    out.kb = Math.round(paste.length / 1024) < 2048;   /* 클립보드가 안 터진다 */
+    Object.keys(PHOTOS).forEach(k => delete PHOTOS[k]);
+    return out;
+  });
+  is(sq.want1080 && sq.square,
+     '  ★★ 가로·세로·정사각이 모두 <b>1080×1080 정사각</b>으로 담긴다 (사장님 결정 2026-12-16)');
+  is(sq.cut,      '  얼마나 잘렸는지 <b>세어서 돌려준다</b> (가로 3:2 → 33%)');
+  is(sq.cropped,  '  ★★ <b>늘려 붙이지 않고 가운데를 자른다</b> — 늘리면 사람이 홀쭉해져 나간다');
+  is(sq.noBlow,   '  ★ <b>작은 사진은 안 늘린다</b> — 늘리면 뭉개진 그림이 올라간다 (1번)');
+  is(sq.noLogo,   '  ★★ ⛔ 사진에 <b>아무것도 덧그리지 않는다</b> — 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」');
+  is(sq.said && sq.howto,
+     '  ★★ <b>무엇이 잘리는지 화면이 말한다</b> — 말없이 자르면 올리고 나서 아신다 (1번)');
+  is(sq.quiet,    '  ★ <b>안 잘린 사진에는 안 적는다</b> — 헛것을 안 잡는다 (8번)');
+  is(sq.hasBox && sq.sameImg && sq.pasteSame && sq.kb,
+     '  ★ 작은 그림이 <b>붙여넣기에 가는 그 사진 그대로</b>다 — 화면과 클립보드가 다를 수 없다 (5번)');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
