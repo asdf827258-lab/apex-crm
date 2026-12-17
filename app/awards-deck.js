@@ -78,7 +78,7 @@
   var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
 
   /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
-  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png', ontop: 'ontop-logo.png' }   /* ONTOP 로고 — 위 가운데 (판 X1027 · 사장님 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」) */   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png', ontop: 'ontop-logo.png' }   /* ONTOP 로고 — 위 가운데 (판 X1029 · 사장님 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」) */   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
   function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
     if (artP) return artP;
     base = base || 'awards-art/';

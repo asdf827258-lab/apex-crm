@@ -96,7 +96,7 @@ const SHEETS = [
   is(!dupB.length, 'banner-batch.js 에도 없다' + (dupB.length ? ' — ' + dupB.join(',') : ''));
   const DK = fs.readFileSync(path.join(ROOT, 'app/awards-deck.js'), 'utf8');
   is(!/apex-logo|ART\.apex\b/.test(DK) && !fs.existsSync(path.join(ROOT, 'app/awards-art/apex-logo.png')), 'APEX 로고는 어느 장에도 안 들어간다 (판 X995 · 「에이팩스 로고 빼줘」)');
-  is(/ontop:\s*'ontop-logo\.png'/.test(DK) && fs.existsSync(path.join(ROOT, 'app/awards-art/ontop-logo.png')) && /function apexLogos[\s\S]{0,200}ontopLogo\(/.test(DK) && /T\.apex && ART\.ontop\) crownC = ontopLogo/.test(DK), 'ONTOP 로고가 장마다 위 가운데 · MVP 영상에 들어간다 (판 X1027 · 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」)');
+  is(/ontop:\s*'ontop-logo\.png'/.test(DK) && fs.existsSync(path.join(ROOT, 'app/awards-art/ontop-logo.png')) && /function apexLogos[\s\S]{0,200}ontopLogo\(/.test(DK) && /T\.apex && ART\.ontop\) crownC = ontopLogo/.test(DK), 'ONTOP 로고가 장마다 위 가운데 · MVP 영상에 들어간다 (판 X1029 · 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」)');
   is(/vendor\/pptxgen-[\d.]+\.bundle\.js/.test(AH) && /vendor\/mp4-muxer-[\d.]+\.js/.test(AH), 'PPT · MP4 셈틀은 우리 서버에서 (app/vendor · CDN 이 막혀도 돈다)');
 
   await new Promise(r => srv.listen(PORT, r));
@@ -219,7 +219,7 @@ const SHEETS = [
   is(tb.length === 6 && tb[0] === 'apex:true', '화면에 테마 여섯 칸 · 맨 앞 APEX 가 기본으로 골라져 있다 — ' + tb[0]);
   const art = await pg.evaluate(async () => ({ miss: await AWD.loadArt(), have: Object.keys(AWD.ART).length }));
   const artFiles = fs.readdirSync(path.join(ROOT, 'app/awards-art'));
-  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을(APEX 로고는 판 X995 에서 빼고 ONTOP 로고를 판 X1027 에 넣음) 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
+  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을(APEX 로고는 판 X995 에서 빼고 ONTOP 로고를 판 X1029 에 넣음) 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
   const tone = await pg.evaluate(async (us) => Promise.all(us.map(u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 48; c.height = 27; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 48, 27); const d = x.getImageData(0, 0, 48, 27).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } res({ r: r / (d.length / 4), b: b / (d.length / 4) }); }; im.onerror = () => res(null); im.src = u; }))), [bgRoyal, bgNob]);
   is(!!tone[0] && tone[0].r > tone[0].b * 1.25, '기본(APEX)으로 만든 PPT — 맨 위 등급(ROYAL) 장은 금빛 실크 (따뜻한 빛 ' + (tone[0] ? Math.round(tone[0].r) + '/' + Math.round(tone[0].b) : '없음') + ')');
   is(!!tone[1] && tone[1].b > tone[1].r * 1.1, '맨 아래 등급(NOBLESS) 장은 남색 무대 (찬 빛 ' + (tone[1] ? Math.round(tone[1].r) + '/' + Math.round(tone[1].b) : '없음') + ')');
