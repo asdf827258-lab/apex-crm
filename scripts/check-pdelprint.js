@@ -16,11 +16,16 @@
      [3] ★  뽑은 PDF 의 글을 다시 읽을 수 있다 — 보험사 번호의 숫자가 살아 있다 (4-1번)
      [4] ★★ 가족간병 장(s20)이 서고, 조건부로 말하고, <b>숫자를 지어 적지 않는다</b> (1번 · 2번)
      [5] ★  s20 이 s19 바로 뒤 — s16 의 「다음 장」 이 s19 를 가리키므로 사이에 끼지 않는다
+     [6] ★★ 폰(390px)에서 장이 <b>화면 오른쪽으로 잘리지 않는다</b> · 위 띠 글자가 한 줄로 선다
+            — 사장님 「증권전달 테두리에 짤리는 부분들이 많아서」(같은 날). 종이 폭 794px 를
+            폰에 그대로 세워 오른쪽 절반이 잘렸고, 위 띠 단추가 한 글자씩 세로로 꺾였습니다.
 
    ⚠ 되돌려 보았습니다 (8번) —
      · 인쇄 .sheet 에 padding:0 을 되살리면 → [1] 이 웁니다 (테두리 넘는 글 수백 곳)
      · .stage 의 !important 를 빼면 → [2] 가 웁니다 (17장 → 19쪽)
-     · s20 에 「하루 5만원」 을 적으면 → [4] 가 웁니다                                       */
+     · s20 에 「하루 5만원」 을 적으면 → [4] 가 웁니다
+     · sheetFit() 을 빈 함수로 두면 → [6] 이 웁니다 (장 오른쪽 끝이 화면 밖)
+     · 위 띠 단추의 white-space:nowrap 을 빼면 → [6] 이 웁니다 (단추 6개가 세로로 꺾임)                                       */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
@@ -145,6 +150,35 @@ const src = fs.readFileSync(FILE, 'utf8');
   const i16 = 차례.indexOf('s16'), i19 = 차례.indexOf('s19'), i20 = 차례.indexOf('s20');
   ok(i19 === i16 + 1, 's19(가족 점검)가 s16(간병인) 바로 뒤 — 「다음 장에 적어 주시면」 이 참이다');
   ok(i20 === i19 + 1, 's20(가족간병)이 s19 바로 뒤 — 「앞 장 표에」 가 참이다');
+
+  console.log('[6] 폰 화면 — 장이 화면 안에 · 위 띠가 한 줄');
+  {
+    const q = await br.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    q.on('pageerror', e => 터짐.push('폰: ' + String(e).slice(0, 140)));
+    await q.route('**://**', r => (/^http:\/\/127\.0\.0\.1:/.test(r.request().url()) ? r.continue() : r.abort()));
+    await q.goto('http://127.0.0.1:' + PORT + '/' + encodeURI('증권전달/index.html'), { waitUntil: 'load' });
+    await q.waitForTimeout(700);
+    await q.evaluate(() => showView('view-print'));
+    await q.waitForTimeout(200);
+    const r6 = await q.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const 밖 = [...document.querySelectorAll('#view-print .sheet:not(.off)')]
+        .filter(s => { const b = s.getBoundingClientRect(); return b.right > vw + 1 || b.left < -1; }).map(s => s.id);
+      const 꺾임 = [...document.querySelectorAll('.topnav button')]
+        /* 단추 높이는 52px 로 묶여 있어 꺾여도 키가 안 큽니다 — <b>글자 줄 수</b>로 잽니다 */
+        .filter(b => { if (!b.offsetParent) return false; const g = document.createRange(); g.selectNodeContents(b);
+          return new Set([...g.getClientRects()].map(x => Math.round(x.top))).size > 1; }).map(b => b.textContent.trim());
+      return { vw, 밖, 꺾임, 문서폭: document.documentElement.scrollWidth };
+    });
+    ok(r6.밖.length === 0, '폰 화면 밖으로 잘린 장 ' + r6.밖.length + (r6.밖.length ? ' ← ' + r6.밖.slice(0, 4).join(', ') : ''));
+    ok(r6.문서폭 <= r6.vw + 1, '폰에서 옆으로 밀리는 폭 없음 (문서 ' + r6.문서폭 + ' / 화면 ' + r6.vw + ')');
+    ok(r6.꺾임.length === 0, '위 띠 단추가 세로로 꺾인 것 ' + r6.꺾임.length + (r6.꺾임.length ? ' ← ' + r6.꺾임.join(', ') : ''));
+    /* 폰에서 맞춘 줄임이 종이에는 안 따라간다 — 인쇄 꼴에서 장은 다시 A4 그대로 */
+    await q.emulateMedia({ media: 'print' });
+    const 폭 = await q.evaluate(() => Math.round(document.querySelector('#s16').getBoundingClientRect().width));
+    ok(폭 >= 790 && 폭 <= 798, '폰에서 눌러도 종이는 A4 폭 그대로 (' + 폭 + 'px)');
+    await q.close();
+  }
 
   console.log('[끝] 조용한가');
   ok(터짐.length === 0, '터진 자리 ' + 터짐.length + (터짐.length ? ' ← ' + 터짐[0] : ''));
