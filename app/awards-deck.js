@@ -78,7 +78,7 @@
   var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
 
   /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
-  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png' }   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png', ontop: 'ontop-logo.png' }   /* ONTOP 로고 — 위 가운데 (판 X1029 · 사장님 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」) */   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
   function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
     if (artP) return artP;
     base = base || 'awards-art/';
@@ -395,7 +395,22 @@
     glow(ctx, w / 2, 0, 360, col, a * 0.9);
     ctx.restore();
   }
-  function apexLogos(ctx, w, h) {
+  function ontopLogo(w) {   // 금빛 ONTOP 로고 — 너비 w 에 맞춘 캔버스 (금빛 실크 위에서도 묻히지 않게 그림자를 깐다)
+    if (!ART.ontop) return null;
+    var lh = Math.round(ART.ontop.height * w / ART.ontop.width), pad = 24, c = cv(w + pad * 2, lh + pad * 2), x = c.getContext('2d');
+    x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 14; x.shadowOffsetY = 3;
+    x.drawImage(ART.ontop, pad, pad, w, lh);
+    return c;
+  }
+  function apexLogos(ctx, w, h, scene, busy) {
+    var on = ontopLogo(busy ? 150 : 220);   // 명단 장은 제목이 위로 붙어 서므로 작게
+    if (on) {
+      if (scene === 'gold') {   // 금빛 실크 위 — 로고 뒤에 어두운 빛을 깔아 금이 금에 묻히지 않게 (테두리 선도 그 자리만 가라앉는다)
+        var g = ctx.createRadialGradient(w / 2, 100, 10, w / 2, 100, 230); g.addColorStop(0, 'rgba(30,18,4,0.55)'); g.addColorStop(1, 'rgba(30,18,4,0)');
+        ctx.save(); ctx.fillStyle = g; ctx.fillRect(w / 2 - 260, 0, 520, 260); ctx.restore();
+      }
+      ctx.drawImage(on, w / 2 - on.width / 2, busy ? 4 : 14);
+    }
     if (ART.aaa) { var aw = 150, ah = ART.aaa.height * aw / ART.aaa.width; ctx.drawImage(ART.aaa, 135, h - 50 - ah, aw, ah); }
   }
   function apexScene(T, scene, kind, seed) {
@@ -431,7 +446,7 @@
       vignette(ctx, w, h, 0.35);
     }
     if (busy && scene !== 'black') { ctx.fillStyle = scene === 'gold' ? 'rgba(20,12,2,0.10)' : 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, w, h); }
-    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 왕관만 뜬다
+    if (kind !== 'video') apexLogos(ctx, w, h, scene, busy);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 ONTOP 로고가 따로 뜬다
     return c;
   }
   /* 사진 — 배경을 지운 PNG 면 무대에 선 모습, 아니면 가장자리를 녹인 사진 */
@@ -599,6 +614,7 @@
     var sub = plainText(mvpSub(o.category), { size: 40, track: 0.12, color: '#f3e6c2', font: '"Noto Serif KR", serif', weight: 500 });
     var goes = metalText('AND THE MVP GOES TO', { theme: T, size: 96, track: 0.1, font: '"Cinzel", serif', sheen: false });
     var crownC = cv(110, 90); crown(crownC.getContext('2d'), 55, 52, 34, T);
+    if (T.apex && ART.ontop) crownC = ontopLogo(200);   // 영상에는 왕관 대신 ONTOP 로고
     return { bg: bg, parts: parts, title: title, ev: ev, sub: sub, goes: goes, crown: crownC, tmp: cv(10, 10) };
   }
   function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림
