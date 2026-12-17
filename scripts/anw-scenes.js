@@ -1,4 +1,4 @@
-/* 🧭 「우리의 분석은 왜 다른가」 장에 띄울 치료 과정 그림을 뽑는다 (판 X1026)
+/* 🧭 「우리의 분석은 왜 다른가」 장에 띄울 치료 과정 그림을 뽑는다 (판 X1029)
 
    사장님 말씀 2026-12-17 「치료과정 이미지도 우리 띄우잖아 이걸 한장으로 만들어 피로도 낮추게」
 
@@ -46,7 +46,7 @@ async function build() {
     const fix = t => ids.reduce((x, id) => x.split('id="' + id + '"').join('id="anw' + id + '"')
       .split('url(#' + id + ')').join('url(#anw' + id + ')').split('href="#' + id + '"').join('href="#anw' + id + '"'), t);
     const sc = {}; Object.keys(r.sc).forEach(k => { sc[k] = fix(r.sc[k]); });
-    return '/* 🧭 자동으로 뽑은 파일입니다 — 손으로 고치지 마십시오. node scripts/anw-scenes.js (판 X1026)\n' +
+    return '/* 🧭 자동으로 뽑은 파일입니다 — 손으로 고치지 마십시오. node scripts/anw-scenes.js (판 X1029)\n' +
       '   보장분석 전·후 보고서(ba-report.html)의 치료 과정 그림 그대로입니다. */\n' +
       'window.ANW_SCN = ' + JSON.stringify({ st: r.st, defs: fix(r.defs), sc }) + ';\n';
   } finally { await b.close(); srv.close(); }
