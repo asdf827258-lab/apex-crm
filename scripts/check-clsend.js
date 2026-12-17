@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -65,6 +65,10 @@ if (RV === 116) JS = JS.replace("form: presetCo(k) ? 'preset' :", "form: co.form
 if (RV === 117) JS = JS.replace("(r.sec.length ? ' — 후보 ' + r.sec.map(function (f) { return f.no; }).join(', ') + ' (확인 필요)' : ' — 번호 없음')", "(r.sec.length ? ' — 팩스 ' + r.sec.map(function (f) { return f.no; }).join(', ') : ' — 번호 없음')");
 if (RV === 118) JS = JS.replace("var R = coList().map(rdOf).filter(rdNeedFax), out = [", "var R = coList().map(rdOf).filter(rdNeedFax).filter(function (r) { return r.g !== 'life'; }), out = [OSC.current.name, ");
 if (RV === 119) JS = JS.replace("    h += rdHtml();   /* 📋 판 X1005 — 회사별 준비 현황 */\n", "");
+if (RV === 120) JS = JS.replace("if (d.length === 11) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)][i];", "if (d.length === 11) return [d.slice(0, 3), d.slice(3, 6), d.slice(6)][i];");
+if (RV === 121) JS = JS.replace("    if (k === 'rrn2') return String(v).slice(0, 1) + '******';", "");
+if (RV === 122) JS = JS.replace("return (S.real && !fx) ? pinfo().rrn.slice(6, 7) : '';", "return S.real ? pinfo().rrn.slice(6, 7) : '';");
+if (RV === 123) JS = JS.replace("return m[i];\n    if (d.length === 11)", "return m[i];\n    if (d.length > 6) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)][i];\n    if (d.length === 11)");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -356,8 +360,8 @@ is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기
   const fxK = ent.filter(e => /!fx/.test(e[1])).map(e => e[0]).sort().join(',');
   const bl = ((JSC.match(/var FX_BLANK = \[([^\]]*)\]/) || [])[1] || '').replace(/[' ]/g, '').split(',').sort().join(',');
   is(fxK === bl && /rrn/.test(bl) && /acct/.test(bl), '  바로 팩스에서 빈칸인 칸 = FX_BLANK 표 (' + bl + ') — 주민번호 · 계좌가 들어 있다 (사장님 결정 「팩스는 빈칸으로」)');
-  const pii = ent.filter(e => /^(nm|rrn|rrn1|rrn2|birth|addr|email|bank|acct|holder)$/.test(e[0]));
-  is(pii.length === 10 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 열(주민번호 앞 · 뒷자리 포함)은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
+  const pii = ent.filter(e => /^(nm|rrn|rrn1|rrn2|rrng|birth|addr|email|bank|acct|holder)$/.test(e[0]));
+  is(pii.length === 11 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 열(주민번호 앞 · 뒷자리 포함)은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
 }
 is(/\(c && S\.real\) \? String\(c\.name/.test(FF), '  이름은 「실명 넣기」 를 켰을 때만');
 is((JSC.match(/var FORM_F = \[/g) || []).length === 1 && !/apex_cls_forms/.test(R('app/apex-kv-sync.js')), '  칸 표는 하나 · 양식 서랍은 기기 나눔(apex-kv-sync)이 안 건드린다');
@@ -923,6 +927,34 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
     is(/<details/.test(html) && /팩스 번호 필요 <b>\d+곳<\/b>/.test(html) && /clsSetFax\(/.test(html) && /clsRdCopy\(\)/.test(html), '  현황 판 — 접이 머리에 수 · 「확인한 번호 적기」 · 「복사」 가 선다');
   }
   is(/h \+= rdHtml\(\);/.test(fnOf('view')), '  청구 화면 2(회사 고르기) 바로 밑에 선다');
+}
+console.log('\n⑤-21 📐 생명보험 양식 칸 — 연락처 세 칸 · 주민번호 뒷자리 첫 글자 (판 X1019)');
+{
+  const store = {}, cu = { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ getContext: () => ({}) }) },
+    OSC: cu, confirm: () => true, cmRrnOf: () => '9001011234567' };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T;
+  if (T && T.fVal) {
+    const ph = n => { cu.current.phone = n; return [T.fVal('ph1'), T.fVal('ph2'), T.fVal('ph3')].join('|'); };
+    is(ph('010-1234-5678') === '010|1234|5678' && ph('01012345678') === '010|1234|5678' && ph('0212345678') === '02|1234|5678' && ph('0311234567') === '031|123|4567',
+       '  연락처를 양식의 「-  -」 세 칸으로 나눈다 (010 · 02 · 지역번호)');
+    is(ph('12345') === '||' && ph('') === '||' && ph('+82 10 1234 5678') === '||', '  나눌 수 없는 번호는 세 칸 다 빈칸 — 짐작해 나누지 않는다 (1번)');
+    cu.current.phone = '010-1234-5678';
+    T.S.real = true;
+    is(T.fVal('rrng') === '1' && T.fVal('rrng', true) === '', '  주민번호 뒷자리 첫 글자 칸 — 종이에는 한 글자 · 바로 팩스에서는 빈칸');
+    is(T.fShow('rrn2') === '1******' && T.fShow('rrn1') === '900101', '  화면 미리보기에서 뒷자리는 가린다 (3번)');
+    T.S.real = false;
+    is(T.fVal('rrng') === '' && T.fVal('rrn2') === '', '  「실명 · 인적사항 넣기」 를 안 켜면 둘 다 빈칸');
+  } else is(false, '  CLS_T 를 못 찾았습니다');
+  const pc = { window: {} }; vm.runInNewContext(R('app/claim-form-presets.js'), pc);
+  const P = pc.window.CLAIM_FORM_PRESET || {}, life = Object.keys(P).filter(h => P[h].g === 'life');
+  /* 실손 간소화 · 사고연금 칸은 그 청구일 때만 적는 칸 — 일반 청구에서 진단명을 거기 넣으면 원하지 않은 청구가 됩니다 */
+  is(life.length >= 13, '  생명보험 양식 ' + life.length + '곳 칸 자리');
 }
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
