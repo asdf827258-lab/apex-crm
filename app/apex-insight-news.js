@@ -2170,10 +2170,10 @@
   }
   function homeRe() {
     try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {}
-    try { if (document.getElementById('inwOne') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint(); } catch (e2) {}   /* 👆 판 X1000 — 끝내면 오늘 카드가 다음 분으로 */
+    try { if (document.getElementById('inwOne') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint(); } catch (e2) {}   /* 👆 판 X1008 — 끝내면 오늘 카드가 다음 분으로 */
   }
   window.INW_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, mine: function (what) { return !!dueKind(what); } };
-  /* ══ 👆 오늘 한 분씩 (판 X1000) ═══════════════════════════════════════════
+  /* ══ 👆 오늘 한 분씩 (판 X1008) ═══════════════════════════════════════════
      사장님 말씀 2026-12-17 「오늘 한 분씩부터」 · 앞서 「너무 복잡해질까봐 … 10대도 60대도 누구나 할수 있도록」.
      「오늘」 🎯 미션 카드 안(지금 할 일 한 줄 밑)에 <b>카드 한 장 · 한 분</b>:
        「홍길동님께 한 번 더 연락할 날이에요」 + 큰 단추 하나 + (작게) 다른 일 하나 · 다음 분 ›.

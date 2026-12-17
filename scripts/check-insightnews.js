@@ -647,7 +647,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     win.document.createElement = _ce; win.document.getElementById = _ge;
   }
 
-  head('⑥+++++++++++++++++ 👆 오늘 한 분씩 (판 X1000)');
+  head('⑥+++++++++++++++++ 👆 오늘 한 분씩 (판 X1008)');
   {
     const I = win._inw, META = win.__T.META;
     const _ce = win.document.createElement, _ge = win.document.getElementById;
@@ -671,7 +671,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     ['more', 'appt', 'ref', 'wait', 'hello', 'bd', 'anni'].forEach(k => { const m = I.oneMain({ k: k }); is(m && /^inw[A-Z]\w+$/.test(m[0]) && typeof win[m[0]] === 'function', '「' + k + '」 큰 단추가 이미 있는 창을 엶 — ' + (m && m[0])); });
     const all = ['more', 'appt', 'ref', 'wait', 'hello', 'bd', 'anni'].map(k => say(k).t + say(k).s).join(' ');
     is(!/담보|갱신|면책|만원|보험료|%/.test(all), '카드 글에 어려운 말 · 금액 없음');
-    const ob = SRC.slice(SRC.indexOf('👆 오늘 한 분씩 (판 X1000)'), SRC.indexOf('window.INW_DUE.one = todayOneHtml')).replace(/\/\*[\s\S]*?\*\//g, '');
+    const ob = SRC.slice(SRC.indexOf('👆 오늘 한 분씩 (판 X1008)'), SRC.indexOf('window.INW_DUE.one = todayOneHtml')).replace(/\/\*[\s\S]*?\*\//g, '');
     is(ob.length > 1500 && !/cmSave\(|from\(|osClient|supabase|setItem|fetch\(/.test(ob), '새 저장 0 — 넘기기는 이 화면 동안만');
     const HV2b = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     is(/g\.INW_DUE && g\.INW_DUE\.one \? g\.INW_DUE\.one\(\)/.test(HV2b) && HV2b.indexOf('INW_DUE.one') > HV2b.indexOf('return nowHtml(S)'), '오늘 🎯 미션 카드 — 지금 할 일 한 줄 바로 밑');
