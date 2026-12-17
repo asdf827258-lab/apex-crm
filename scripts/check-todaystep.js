@@ -78,7 +78,11 @@ const PROF = [
   { id: 'u-d', name: '셀프검증계정', role: 'member', active: true },
   { id: 'u-e', name: '홍대표', role: 'admin', active: true }
 ];
-const MEM = R.teamOf(PROF, ME);
+const TM = [{ team_id: 't1', member_id: ME }, { team_id: 't1', member_id: 'u-a' }, { team_id: 't1', member_id: 'u-b' }, { team_id: 't1', member_id: 'u-c' }, { team_id: 't1', member_id: 'u-d' }, { team_id: 't1', member_id: 'u-e' },
+  { team_id: 't2', member_id: 'u-f' }];
+PROF.push({ id: 'u-f', name: '홍옆팀', role: 'member', active: true });
+const MEM = R.teamOf(PROF, ME, TM);
+is(!MEM.some(m => m.id === 'u-f'), '★ 다른 팀(소속표 t2) 사람은 안 섬 — profiles.team_id 가 아니라 team_members 로 가름');
 is(MEM.map(m => m.id).join() === 'u-b,u-a' || MEM.map(m => m.id).sort().join() === 'u-a,u-b', '팀원 = 본인 · 쉬는 사람 · 시험 계정 · 대표 빼고 둘 — ' + MEM.map(m => m.name).join(','));
 const S = R.leadSum([
   { to_user: 'u-a', status: 'done' }, { to_user: 'u-b', status: 'open' }, { to_user: 'u-b', status: 'rejected' },
@@ -94,7 +98,7 @@ function fakeWin(role) {
   const rows = {
     apex_todo_requests_open: [{ id: 'r1', from_name: '윤단장', text: '오늘 한 분만 더 <b>연락</b>', kind: 'nudge', created_at: '' }],
     calls: [{ call_at: new Date().toISOString() }],
-    profiles: PROF,
+    profiles: PROF, team_members: TM,
     nudge: [{ to_user: 'u-a', status: 'done' }]
   };
   function q(tbl) {
@@ -185,7 +189,7 @@ async function run(role) {
   is(!/localStorage|sessionStorage/.test(code), '이 기기에 새로 담는 것 없음');
   is(!/\.delete\(|\.upsert\(/.test(code), '지우기 · 덮어쓰기 없음');
   const froms = (code.match(/from\('([a-z_]+)'\)/g) || []).map(s => s.slice(6, -2));
-  is(froms.every(t => ['apex_todo_requests', 'calls', 'profiles'].indexOf(t) >= 0), '읽는 표 = apex_todo_requests · calls · profiles (+ 목표는 기존 PF) — ' + Array.from(new Set(froms)).join(','));
+  is(froms.every(t => ['apex_todo_requests', 'calls', 'profiles', 'team_members'].indexOf(t) >= 0), '읽는 표 = apex_todo_requests · calls · profiles · team_members (+ 목표는 기존 PF) — ' + Array.from(new Set(froms)).join(','));
   is(/\.update\(\{ status: st, reply: reply \}\)/.test(code), '고치는 것은 status · reply 뿐');
   is(/S\.at && Date\.now\(\) - S\.at < 60000/.test(code), '서버는 1분에 한 번만');
 
@@ -196,8 +200,10 @@ async function run(role) {
   is(new Date(M1.weekStartMs(NOW) + KST).toISOString().slice(0, 10) !== '2026-12-14', '주 시작을 일요일로 바꾸면 [2] 가 잡음');
   const M2 = mut('call3: 3', 'call3: 1');
   is(M2.ladder([{ call_at: iso('2026-12-18T09:00:00') }], {}, NOW).cur !== 1, '통화 3을 1로 줄이면 [2] 가 잡음');
-  const M3 = mut("p.id !== me && p.active !== false && ['admin', 'owner'].indexOf(p.role) < 0 && SKIP_NAMES.indexOf(p.name) < 0", 'true');
-  is(M3.teamOf(PROF, ME).length !== 2, '팀 거름을 빼면 [3] 이 잡음');
+  const M4 = mut('if (r && mine[r.team_id]) ids[r.member_id] = 1;', 'if (r) ids[r.member_id] = 1;');
+  is(M4.teamOf(PROF, ME, TM).some(m => m.id === 'u-f'), '팀 가름을 풀면(모든 팀) [3] 이 잡음');
+  const M3 = mut("ids[p.id] && p.id !== me && p.active !== false && ['admin', 'owner'].indexOf(p.role) < 0 && SKIP_NAMES.indexOf(p.name) < 0", 'true');
+  is(M3.teamOf(PROF, ME, TM).length !== 2, '팀 거름을 빼면 [3] 이 잡음');
 
   console.log(bad ? '\n✗ ' + bad + '곳이 어긋났습니다' : '\n✓ 오늘의 한 걸음 — 다 맞습니다');
   process.exit(bad ? 1 : 0);

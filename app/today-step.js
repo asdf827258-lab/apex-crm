@@ -18,7 +18,7 @@
         calls(created_by = 나: call_at · appointment_at) · monthly_perf(PF.mine — 「이번 달 목표」 칸이 읽는 그 줄 그대로).
         아직 안 된 첫 칸 하나만 「오늘 한 걸음」 으로 크게 · 지난 칸 ✓ · 앞 칸 흐리게 · 다 채우면 축하 한 줄.
      ④ 지점장 · 팀장(role leader · branch_manager)만 — 우리 팀 오늘 한마디(kind 'nudge' · 오늘 보낸 것):
-        보냄 n · ✅ n · 🙏 n · 아직 n + 이름 · 우리 팀원(같은 team_id)에게 한마디 보내기.
+        보냄 n · ✅ n · 🙏 n · 아직 n + 이름 · 우리 팀원(팀 소속표 team_members 로 같은 팀)에게 한마디 보내기.
 
    ── 지킬 것 ──
      · 새 표 · 새 저장 자리 없음 — apex_todo_requests 하나만 읽고 씀(나머지는 읽기만). localStorage 도 안 씀.
@@ -102,9 +102,14 @@
     o.names.sort(function (a, b) { var R = { open: 0, rejected: 1, done: 2 }; return (R[a.st] - R[b.st]) || String(a.nm).localeCompare(String(b.nm)); });
     return o;
   }
-  function teamOf(profiles, me) {
+  /* 우리 팀 = 팀 소속표(team_members)에서 나와 같은 팀 — CRM 팀원 실적 권한(is_my_teammate)과 같은 갈림.
+     ⚠ profiles.team_id 는 소속표와 많이 다릅니다(예: 소속표 건우TEAM 인 팀장이 직원 정보로는 「APEX 직할」) — 그걸 쓰면 남의 팀이 섭니다. */
+  function teamOf(profiles, me, tm) {
+    var mine = {}, ids = {};
+    (tm || []).forEach(function (r) { if (r && r.member_id === me) mine[r.team_id] = 1; });
+    (tm || []).forEach(function (r) { if (r && mine[r.team_id]) ids[r.member_id] = 1; });
     return (profiles || []).filter(function (p) {
-      return p && p.id !== me && p.active !== false && ['admin', 'owner'].indexOf(p.role) < 0 && SKIP_NAMES.indexOf(p.name) < 0;
+      return p && ids[p.id] && p.id !== me && p.active !== false && ['admin', 'owner'].indexOf(p.role) < 0 && SKIP_NAMES.indexOf(p.name) < 0;
     }).map(function (p) { return { id: p.id, name: p.name || '' }; })
       .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
   }
@@ -118,7 +123,7 @@
   function T(fn, d) { try { var v = fn(); return v == null ? d : v; } catch (e) { return d; } }
   function sb() { return T(function () { return g.osClient(); }, null); }
   function prof() { return T(function () { return g.OS.profile; }, null); }
-  function isLead(p) { return !!(p && LEADS.indexOf(p.role) >= 0 && p.team_id); }
+  function isLead(p) { return !!(p && LEADS.indexOf(p.role) >= 0); }
 
   function css() {
     var d = g.document; if (d.getElementById('tstepCss')) return;
@@ -235,14 +240,15 @@
       c.from('calls').select('call_at,appointment_at').eq('created_by', p.id).or('call_at.gte.' + w0 + ',appointment_at.gte.' + w0).limit(2000)
     ];
     if (isLead(p)) {
-      jobs.push(c.from('profiles').select('id,name,role,active').eq('team_id', p.team_id));
+      jobs.push(c.from('profiles').select('id,name,role,active'));
+      jobs.push(c.from('team_members').select('team_id,member_id'));
       jobs.push(c.from('apex_todo_requests').select('to_user,status,created_at').eq('kind', 'nudge').gte('created_at', d0).limit(500));
     }
     Promise.all(jobs).then(function (r) {
       S.busy = false;
       S.reqs = (r[0] && !r[0].error && r[0].data) || [];
       if (r[1] && !r[1].error) { S.calls = r[1].data || []; S.err = ''; } else S.err = (r[1] && r[1].error && r[1].error.message) || 'x';
-      if (r[2]) S.lead = { mem: teamOf((r[2] && r[2].data) || [], p.id), rows: (r[3] && r[3].data) || [] };
+      if (r[2]) S.lead = { mem: teamOf((r[2] && r[2].data) || [], p.id, (r[3] && r[3].data) || []), rows: (r[4] && r[4].data) || [] };
       paint();
     }, function () { S.busy = false; S.err = 'x'; paint(); });
     /* 사다리 ⑤⑥ — 「이번 달 목표」 칸과 같은 PF. 아직 안 읽었으면 그 읽기를 한 번 부르고, 다 읽으면 다시 그림 */
