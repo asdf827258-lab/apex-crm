@@ -603,7 +603,7 @@ td.no{color:#c9c3dc}
 .ent .dq .no{font-family:var(--serif);font-size:34px;grid-row:span 2}
 .ent .dq h3{font-size:21px!important;margin:0}.ent .dq p{font-size:16px!important;margin-top:4px!important}
 .ent .dh{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--brand);margin-bottom:12px}
-/* ═══ 판 X1021 — 치료비가 지키는 노후 (사장님 말씀 2026-12-17 「제대로 된 치료비+진단비가 내 노후의 퇴직금으로」) ═══ */
+/* ═══ 판 X1022 — 치료비가 지키는 노후 (사장님 말씀 2026-12-17 「제대로 된 치료비+진단비가 내 노후의 퇴직금으로」) ═══ */
 .mg{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;margin-top:22px}
 .mgc{background:var(--ink);color:#fff;border-radius:var(--rad);padding:26px 26px 22px;display:flex;flex-direction:column;justify-content:center}
 .mgc em{font-style:normal;font-size:16px;letter-spacing:.16em;color:var(--hi)}
@@ -641,7 +641,7 @@ td.no{color:#c9c3dc}
 .mgok h3{font-size:18px;color:var(--hi);margin:0 0 4px}.mgok p{font-size:17px;color:var(--ondk);margin:0}
 .mgok strong{grid-column:1/-1;font-family:var(--serif);font-size:24px;font-weight:700;border-top:1px solid rgba(200,173,116,.45);padding-top:12px}
 
-/* 판 X1022 — 쉬운 보기: 60대도 20대도 한눈에. 화면엔 큰 말 · 숫자만, 풀어 말할 것은 「화법」 대본으로 */
+/* 판 X1023 — 쉬운 보기: 60대도 20대도 한눈에. 화면엔 큰 말 · 숫자만, 풀어 말할 것은 「화법」 대본으로 */
 .rk .bad b,.rk .ok b{font-size:22px;margin:0}
 .ph .ez1{font-size:28px;font-weight:800;line-height:1.35;margin:22px 0 0;color:#fff}
 .wg b{font-size:30px}
@@ -1141,7 +1141,7 @@ function renderTP(){
 /* 갱신형을 줄이는 그때 연금으로 옮길 수 있는 돈 — 셈은 여기 하나 (5번) */
 const restMon=()=>hhInc()-(+S.life)-(+S.loan||0)-PL.used; /* 저축 여력 — 돈의 길 · 배치도 · 노후까지가 같이 부른다 */
 function penMon(){const r6=PL.M[0].items.find(r=>r.k==='a6'&&r.on);return PL.left+(r6?r6.v:0)}
-/* 판 X1021 — 치료비가 지키는 노후. 숫자는 사장님 예시 그대로 한 곳에: 받는 돈 1억 · 20년 뒤 2.93배.
+/* 판 X1022 — 치료비가 지키는 노후. 숫자는 사장님 예시 그대로 한 곳에: 받는 돈 1억 · 20년 뒤 2.93배.
    2.93배가 「연 몇 % 로 굴렸을 때」인지 셈해서 아래 줄에 밝힌다 — 예시는 예시라고 끝까지 (1번). 수익은 보장이 아니다. */
 const MG={won:10000,yrs:20,x:2.93};
 const eok=v=>(Math.round(v/100)/100).toFixed(2).replace(/\.?0+$/,'')+'억';

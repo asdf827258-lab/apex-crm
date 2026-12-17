@@ -125,7 +125,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   ok(b0.bar.bottom >= 843 && b0.bar.height < 200, '띠가 화면 아래에 붙는다 (' + Math.round(b0.bar.height) + 'px)');
   ok(/여쭐 말/.test(b0.ask), '띠에 여쭐 말이 한 줄');
   await m.locator('#rlCnt').click(); await m.waitForTimeout(200);
-  ok(await m.evaluate(() => !document.getElementById('rlsheet').hidden && document.querySelectorAll('#rlsheet .rli').length === window.FAM_RAIL.length), '▾ 를 누르면 순서 대장 칸 수만큼 목록이 펼쳐진다');   /* 판 X1021 — 칸 수는 대장에서 (8번)
+  ok(await m.evaluate(() => !document.getElementById('rlsheet').hidden && document.querySelectorAll('#rlsheet .rli').length === window.FAM_RAIL.length), '▾ 를 누르면 순서 대장 칸 수만큼 목록이 펼쳐진다');   /* 판 X1022 — 칸 수는 대장에서 (8번)
   await m.locator('#rlsheet .rli').nth(0).click(); await m.waitForTimeout(300);
   ok(await deckShown(m), '목록에서 고르면 그 장이 열린다 (표지)');
   await m.evaluate(() => { document.getElementById('famDeck').style.display = 'none'; APEX_RECO.setView('c'); scrollTo(0, 1e6); }); await m.waitForTimeout(300);
