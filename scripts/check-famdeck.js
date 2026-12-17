@@ -1,4 +1,4 @@
-/* 판 X987 — 👨‍👩‍👧 가족 설계 상담자료가 보장분석 상담자료 안에서 제대로 서는가.
+/* 판 X987 · X1009 — 👨‍👩‍👧 가족 설계 상담자료가 보장분석 상담자료 안에서 제대로 서는가.
 
    사장님 말씀 (2026-12-16) 「고객의 상황별로, 생활비로 가족 아까 피피티 만들었던걸 다듬어서
    상담자료로 HTML 로 만들거야. 내 보장분석 상담자료 메뉴에 있고, 자연스럽게 내가 원하는 방향으로
@@ -11,7 +11,12 @@
      [4] 상황 고르기가 숫자를 바꾼다 (50대 가장 → 가장 나이 50)
      [5] 아무것도 저장하지 않는다 — 이름 · 생활비를 바꿔도 저장칸이 그대로
      [6] 「← 보장분석」 으로 걷으면 보장분석 덱이 그대로 남아 있다
-     [7] 장마다 「심사 결과 · 약관」 꼬리글이 있다 (1 · 2번)                     */
+     [7] 장마다 「심사 결과 · 약관」 꼬리글이 있다 (1 · 2번)
+   판 X1009 — 사장님 말씀 (2026-12-17) 「표지는 프라이빗뱅킹, 본문은 리서치리포트로 전부맞춰줘 … 니즈환기와, 전문성,
+   연금까지 터치해서 그 무엇도 나에게 맡기도록 … 보장분석 상담자료의 멋스러운 표지와 합쳐서 … 우리가 왜다른지 합쳐서」
+     [8] 옷 두 벌 — 표지 · 맺음은 밤색 판(그러데이션) · 본문은 흰 종이 · 제목은 명조 · 장마다 갈래 머리글 · 옛 색 이름 0
+     [9] 표지 설계사 소개 — 보장분석 상담자료의 소개가 그대로 넘어온다 · 비어 있으면 지어내지 않고 「내 소개」 로 안내
+     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문) */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -27,8 +32,10 @@ const srv = http.createServer((req, res) => {
 const DECK = 'app/상담자료/가족설계_상담자료.html';
 const MAIN = '/app/' + encodeURIComponent('상담자료') + '/' + encodeURIComponent('메인 상담자료.html');
 /* 흐름의 걸개 — 장 제목(data-t) 차례. 이름을 바꾸면 여기 한 곳만 고칩니다 (8번) */
-const FLOW = ['표지', '오늘은 이렇게', '보험이란', '두 사람 이야기', '평생을 한 장으로', '우리 집 돈의 길',
-  '가장이 멈추면', '보장 배치도', '시간도 보장', '맺음'];
+const FLOW = ['표지', '보험이란', '두 사람 이야기', '평생을 한 장으로', '우리 집 돈의 길',
+  '가장이 멈추면', '보장 배치도', '우리가 왜 다른가', '노후까지', '맡기시면', '맺음'];
+/* 판 X1009 — 옛 옷의 색 이름. 본문에 다시 나오면 그 자리는 옷을 안 따라간다 */
+const OLD_HEX = ['#4a2bb0', '#ff6a3d', '#24155f', '#ffb39b', '#2f8fd8', '#e0a100', '#1e9e7a'];
 
 const fail = [];
 const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
@@ -52,7 +59,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
 
   /* ══ [1] 메뉴에서 열린다 ══ */
   console.log('\n[1] 보장분석 상담자료 ☰ 메뉴에서');
-  await page.evaluate(() => { window.__famMark = 'still-here'; toggleHamMenu(true); });
+  await page.evaluate(() => { window.__famMark = 'still-here'; profileData.name = '김설계'; profileData.title = '수석 컨설턴트'; toggleHamMenu(true); });
   const btn = page.locator('#hamPanel button', { hasText: '가족 설계 상담' });
   ok(await btn.count() === 1, '☰ 메뉴에 「가족 설계 상담」 단추가 하나 선다');
   await btn.click();
@@ -121,6 +128,53 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const all = await fr.evaluate(() => document.getElementById('deck').textContent);
   ok(/심사 결과/.test(all) && /약관에 따릅니다/.test(all), '「심사 결과 · 약관에 따릅니다」 가 있다');
   ok(/예시/.test(all), '숫자가 예시라고 밝힌다 (1번)');
+
+  /* ══ [8] 옷 ══ */
+  console.log('\n[8] 옷 — 표지는 프라이빗 뱅킹, 본문은 리서치 리포트');
+  ok(OLD_HEX.every(h => src.toLowerCase().indexOf(h) < 0), '옛 색 이름이 남지 않았다 — ' + OLD_HEX.filter(h => src.toLowerCase().indexOf(h) >= 0).join(' '));
+  const sk = await fr.evaluate(() => {
+    const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return document.querySelectorAll('.cv')[i]; };
+    const cs = e => getComputedStyle(e), cov = at('표지'), end = at('맺음'), body = at('보장 배치도');
+    const bodies = [...document.querySelectorAll('.cv:not(.dk)')];
+    return { cov: cs(cov).backgroundImage, end: cs(end).backgroundImage, h1: cs(cov.querySelector('h1')).fontFamily,
+      bg: cs(body).backgroundColor, h2: cs(body.querySelector('h2')).fontFamily,
+      sec: bodies.filter(c => !c.dataset.sec).length, rh: getComputedStyle(body, '::before').content };
+  });
+  ok(/gradient/.test(sk.cov) && /gradient/.test(sk.end), '표지 · 맺음이 밤색 판이다');
+  ok(/Serif|Myeongjo|명조/i.test(sk.h1) && /Serif|Myeongjo/i.test(sk.h2), '제목은 명조 — ' + sk.h2.split(',')[0]);
+  ok(sk.bg === 'rgb(255, 255, 255)', '본문은 흰 종이 — ' + sk.bg);
+  ok(sk.sec === 0 && /REPORT/.test(sk.rh), '본문 장마다 보고서 머리글 · 갈래가 선다');
+
+  /* ══ [9] 표지 소개 ══ */
+  console.log('\n[9] 표지 — 설계사 소개');
+  const cv1 = await fr.evaluate(() => ({ n: document.getElementById('cvName').textContent, t: document.getElementById('cvTitle').textContent,
+    g: document.getElementById('cvGuide').hidden, e: document.getElementById('clName').textContent }));
+  ok(cv1.n === '김설계' && /수석/.test(cv1.t), '보장분석 상담자료의 소개가 표지에 — ' + cv1.n + ' · ' + cv1.t);
+  ok(cv1.e === '김설계', '맺음에도 같은 이름');
+  ok(cv1.g, '소개가 있으면 「내 소개」 안내는 숨는다');
+  const solo = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await solo.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+  await solo.goto('http://127.0.0.1:' + PORT + '/' + DECK.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'domcontentloaded' });
+  await solo.waitForFunction(() => window.APEX && APEX.count > 0);
+  const cv0 = await solo.evaluate(() => ({ n: document.getElementById('cvName').textContent, g: document.getElementById('cvGuide').hidden,
+    img: document.getElementById('cvPhoto').hidden }));
+  ok(cv0.n === '담당 컨설턴트' && !cv0.g && cv0.img, '소개가 없으면 이름을 지어내지 않고 「내 소개」 로 안내한다');
+  await solo.close();
+
+  /* ══ [10] 새 세 장 ══ */
+  console.log('\n[10] 왜 다른가 · 노후까지 · 맡기시면');
+  const nw = await fr.evaluate(() => {
+    const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return document.querySelectorAll('.cv')[i]; };
+    const w = at('우리가 왜 다른가'), p = at('노후까지'), m = at('맡기시면');
+    const n4 = document.querySelectorAll('#rc .n')[3], rc4 = n4 ? [...n4.childNodes].filter(x => x.nodeName !== 'I').map(x => x.textContent).join('') : '';
+    return { rows: w.querySelectorAll('tbody tr').length, src: /머니투데이/.test(w.textContent), pt: p.textContent,
+      now: document.getElementById('penNow').textContent, rc4, dq: m.querySelectorAll('#dq>div').length };
+  });
+  ok(nw.rows >= 5 && nw.src, '왜 다른가 — 다섯 줄 · 통계는 출처까지 (' + nw.rows + '줄)');
+  ok(/요건 충족 시/.test(nw.pt) && /세무 전문가/.test(nw.pt) && !/\d+\s*만원\s*까지|\d+세\s*이상/.test(nw.pt), '노후까지 — 세금은 요건 충족 시 · 한도 · 나이 숫자를 안 적는다 (2번)');
+  const num = t => (t.match(/[\d.,]+만/) || [''])[0];
+  ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
+  ok(nw.dq === 3, '맡기시면 — 세 가지만 여쭙는다');
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();

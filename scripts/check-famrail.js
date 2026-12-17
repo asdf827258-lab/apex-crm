@@ -114,9 +114,11 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   await m.waitForFunction(() => window.APEX_RECO && document.querySelector('#rlb .cnt'));
   await m.evaluate(() => APEX_RECO.setView('c')); await m.waitForTimeout(200);
   const b0 = await m.evaluate(() => ({ a: getComputedStyle(document.getElementById('rla')).display, cnt: document.getElementById('rlCnt').textContent,
-    bar: document.getElementById('rlb').getBoundingClientRect(), ask: (document.querySelector('#rlb .rlask') || {}).textContent || '' }));
+    bar: document.getElementById('rlb').getBoundingClientRect(), ask: (document.querySelector('#rlb .rlask') || {}).textContent || '',
+    /* 판 X1009 — 「몇 번째 / 몇 개」 는 순서 대장(fam-rail.js)에서 셉니다 — 숫자를 못 박으면 장을 고칠 때마다 웁니다 (8번) */
+    want: (window.FAM_RAIL.findIndex(r => r.app === 'reco') + 1) + '/' + window.FAM_RAIL.length }));
   ok(b0.a === 'none', '폰에는 오른쪽 목록이 없다');
-  ok(/상담자료 8\/17/.test(b0.cnt), '아래 띠에 「상담자료 8/17」 — ' + b0.cnt);
+  ok(b0.want.length > 2 && b0.cnt.indexOf('상담자료 ' + b0.want) >= 0, '아래 띠에 「상담자료 ' + b0.want + '」 (보험추천 칸의 차례) — ' + b0.cnt);
   ok(b0.bar.bottom >= 843 && b0.bar.height < 200, '띠가 화면 아래에 붙는다 (' + Math.round(b0.bar.height) + 'px)');
   ok(/여쭐 말/.test(b0.ask), '띠에 여쭐 말이 한 줄');
   await m.locator('#rlCnt').click(); await m.waitForTimeout(200);
