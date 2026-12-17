@@ -647,6 +647,38 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     win.document.createElement = _ce; win.document.getElementById = _ge;
   }
 
+  head('⑥+++++++++++++++++ 👆 오늘 한 분씩 (판 X1008)');
+  {
+    const I = win._inw, META = win.__T.META;
+    const _ce = win.document.createElement, _ge = win.document.getElementById;
+    win.document.createElement = () => ({ style: {} });
+    win.document.getElementById = id => (id === 'inwOneCss' ? null : _ge(id));
+    is(typeof win.INW_DUE.one === 'function' && typeof win.inwOneNext === 'function', '👆 INW_DUE.one — 오늘 화면이 부르는 한 곳');
+    META.c3 = META.c3 || {}; const keep = META.c3.nx;
+    META.c3.nx = [];
+    const none = I.dueList().length === 0 ? win.INW_DUE.one() : '';
+    is(I.dueList().length > 0 || none === '', '할 일이 없으면 카드 안 섬(빈 칸 없음)');
+    META.c3.nx = [{ k: 'z1', what: '📣 「간병·치매」 한 장 — 답 없으면 한 번 더 (💬 대본 ④)', due: '2026-12-10', at: '2026-12-07' }];
+    const D = I.dueList(); I.ONE.i = D.findIndex(x => x.id === 'c3');
+    const h = win.INW_DUE.one();
+    is(/👆 오늘 한 분씩/.test(h) && /남은 일 \d+개/.test(h) && /님께 한 번 더 연락할 날이에요/.test(h) && /「간병·치매」 한 장에 아직 답이 없어요/.test(h) && /부터 밀렸어요/.test(h), '카드 — 「○○님께 한 번 더 연락할 날이에요」 · 무슨 한 장 · 밀린 날');
+    is((h.match(/class="go"/g) || []).length === 1 && /class="go" onclick="inwAngleGo\('c3'\)"/.test(h) && /inwReplyGo\('c3'\)/.test(h), '큰 단추는 하나(🔁 다른 한 장) · 작게 💬 답장 왔어요');
+    const nBtn = (h.match(/<button/g) || []).length;
+    is(nBtn <= 3, '단추는 셋 이하(큰 것 하나 · 작은 것 둘) — 지금 ' + nBtn);
+    const say = k => I.oneSay({ k: k, nm: '홍길동', tp: '암', lab: '가입 2주년', due: '2026-12-10', late: false });
+    is(/상담 날/.test(say('appt').t) && /소개를 여쭐/.test(say('ref').t) && /다시 여쭐/.test(say('wait').t) && /안부/.test(say('hello').t) && /생일/.test(say('bd').t) && /2주년/.test(say('anni').t), '갈래마다 쉬운 한 문장');
+    is(I.oneMain({ k: 'appt', late: false })[0] === 'inwPrepOpen' && I.oneMain({ k: 'appt', late: true })[0] === 'inwResOpen' && I.oneAlt({ k: 'appt', late: false })[0] === 'inwResOpen', '상담 — 그날은 준비 먼저 · 지난 날이면 결과 먼저');
+    ['more', 'appt', 'ref', 'wait', 'hello', 'bd', 'anni'].forEach(k => { const m = I.oneMain({ k: k }); is(m && /^inw[A-Z]\w+$/.test(m[0]) && typeof win[m[0]] === 'function', '「' + k + '」 큰 단추가 이미 있는 창을 엶 — ' + (m && m[0])); });
+    const all = ['more', 'appt', 'ref', 'wait', 'hello', 'bd', 'anni'].map(k => say(k).t + say(k).s).join(' ');
+    is(!/담보|갱신|면책|만원|보험료|%/.test(all), '카드 글에 어려운 말 · 금액 없음');
+    const ob = SRC.slice(SRC.indexOf('👆 오늘 한 분씩 (판 X1008)'), SRC.indexOf('window.INW_DUE.one = todayOneHtml')).replace(/\/\*[\s\S]*?\*\//g, '');
+    is(ob.length > 1500 && !/cmSave\(|from\(|osClient|supabase|setItem|fetch\(/.test(ob), '새 저장 0 — 넘기기는 이 화면 동안만');
+    const HV2b = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
+    is(/g\.INW_DUE && g\.INW_DUE\.one \? g\.INW_DUE\.one\(\)/.test(HV2b) && HV2b.indexOf('INW_DUE.one') > HV2b.indexOf('return nowHtml(S)'), '오늘 🎯 미션 카드 — 지금 할 일 한 줄 바로 밑');
+    META.c3.nx = keep || [];
+    win.document.createElement = _ce; win.document.getElementById = _ge;
+  }
+
   head('⑦ 걷은 것 (사장님 결정 — 고객 1:1 직접 전달용)');
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/준법감시필|대리점등록번호|설계사등록번호|광고심의기준|oneHtml|lawHtml/.test(code), '한 장 판 · 심의 문구 · 필수안내 장 코드가 없다');
