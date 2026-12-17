@@ -217,7 +217,7 @@ const bcMiss = BCSTEP.filter(w => bct.indexOf(w) < 0);
 is(/data-bocare="폰"/.test(bc) && (bc.match(/<ol class="steps" id="bcSteps">([\s\S]*?)<\/ol>/) || ['', ''])[1].split('<li>').length - 1 === 6 && !bcMiss.length, '과제 41 — 폰 청구가 매뉴얼 차례대로 여섯 묶음 ← ' + (bcMiss.join(' · ') || '다 있음'));
 is(['가상 FAX번호 필요, 보험사에 문의', '상단 [단체실손보험] 체크', '모바일 청구 링크로 청구'].every(w => bct.indexOf(w) >= 0) && /청구 5분 이내에만 취소 가능/.test(bct) && /보상담당자가 배정이 안 된 경우 접수가 되지 않습니다/.test(bct), '과제 41 — 별 셋 · 전송취소 · 「전송완료 ≠ 접수」 가 매뉴얼 글 그대로');
 is(!/\d{6}\s*-\s*\d{7}|\d{6}-\d{7}/.test(bc) && !/<img/.test(bc) && !/우리 자료에 없는 것 — 보케어/.test(bc) && !D.N.some(x => x.n.indexOf(41) >= 0), '과제 41 — 주민번호 꼴 숫자 · 매뉴얼 그림 없음 · 「캡처 주세요」 요청이 내려갔다');
-/* 판 X1009 — 과제 33 : 어느 회사 설계창이든 일곱 칸 · 회사별 단추 이름은 지어 적지 않음(1번) */
+/* 판 X1010 — 과제 33 : 어느 회사 설계창이든 일곱 칸 · 회사별 단추 이름은 지어 적지 않음(1번) */
 const p33 = secOf('c-p33'), p33t = p33.replace(/<[^>]+>/g, '');
 const DS7 = ['사람', '직업', '상품 · 고지 유형', '기간', '담보', '계산', '저장 · 출력'];
 const ds = [...((p33.match(/<ol class="steps" id="dsMap">([\s\S]*?)<\/ol>/) || ['', ''])[1].matchAll(/<b class="h">([^<]+)<\/b>/g))].map(m => m[1]);
