@@ -189,7 +189,10 @@ async function boot(page) {
     var notFound = [];
     want.forEach(function (it) {
       NAV_Q = it.title; renderNav();
-      var ok = !!document.querySelector('#navHost .tab-btn[data-tab="' + it.id + '"]');
+      /* 판 X854 — 옮겨 간 칸(TAB_MOVED)은 제 이름으로 치면 <b>옮겨 간 자리</b>가 섭니다(같은 것이 두 줄로 안 서게).
+         그 자리가 서면 찾은 것입니다 — 지우지 않았습니다. 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻습니다 */
+      var to = (typeof tabMovedTo === 'function') ? tabMovedTo(it.id) : it.id;
+      var ok = !!document.querySelector('#navHost .tab-btn[data-tab="' + to + '"]');
       if (!ok) notFound.push(it.id);
     });
     NAV_Q = ''; renderNav();
@@ -372,6 +375,7 @@ async function boot(page) {
     return { n: els.length, shortest: Math.round(shortest), shortName: shortName, hidden: hidden,
       seen: [].slice.call(document.querySelectorAll('#navHost .nav-group-items .tab-btn'))
               .filter(function (b) { return visH(b) > 0; }).length,
+      all: document.querySelectorAll('#navHost .nav-group-items .tab-btn').length,
       /* 접는 장치가 <b>코드에도</b> 안 남아 있어야 한다 — 죽은 판이 돌면 안 된다 (5번) */
       hasToggle: typeof window.navToggle === 'function',
       hasAllSet: typeof window.navAllSet === 'function',
@@ -388,7 +392,9 @@ async function boot(page) {
      '가장 짧은 칸도 <b>속이 보인다</b> — 「' + alwaysOpen.shortName + '」 ' + alwaysOpen.shortest + 'px');
   is(alwaysOpen.hidden === 0,
      '눈에 안 보이는 메뉴 단추가 <b>없다</b>' + (alwaysOpen.hidden ? ' ← ' + alwaysOpen.hidden + '개' : ''));
-  is(alwaysOpen.seen >= 60, '메뉴가 다 보인다 (' + alwaysOpen.seen + '개)');
+  /* 판 X878 — 「60개 넘게」 로 박아 두었더니 메뉴를 묶어 줄일 때마다 헛울었습니다(8번 · 수를 박지 않는다).
+     지킬 것은 「선 단추가 <b>전부</b> 보인다」 — 그리고 서랍이 비어 아무것도 안 재는 일만 막습니다 */
+  is(alwaysOpen.all >= 20 && alwaysOpen.seen === alwaysOpen.all, '메뉴가 다 보인다 (' + alwaysOpen.seen + '/' + alwaysOpen.all + '개)');
 
   /* ── 4) 접는 장치는 <b>한 벌뿐</b>이다 ── */
   console.log('\n[4] 접는 장치는 <b>한 벌뿐</b>이다 (navGrp*)');
@@ -417,15 +423,15 @@ async function boot(page) {
   console.log('\n[5] 다른 데서 건너뛴 화면도 메뉴에서 바로 보인다');
   const jump = await page.evaluate(new Function(`
     var visH=${VIS_H};
-    /* 판 X553 — AI 보장분석(bojang)은 전&후 만들기 안으로 들어가 목록에서 숨었다. 같은 칸의 제안서 비교로 잰다 */ go('compare');
-    var b = document.querySelector('#navHost .tab-btn[data-tab="compare"]');
+    /* 판 X553 — AI 보장분석(bojang)은 전&후 만들기 안으로 들어가 목록에서 숨었다. 판 X887 — 제안서 비교도 「🛡 보장분석」 묶음으로 들어가 숨었다. 같은 칸의 그 묶음으로 잰다 */ go('an_hub');
+    var b = document.querySelector('#navHost .tab-btn[data-tab="an_hub"]');
     var g = b ? b.parentElement : null;
     while (g && !(g.classList && g.classList.contains('nav-group'))) g = g.parentElement;
     return { marked: !!(b && b.classList.contains('on')), h: b ? visH(b) : 0,
              group: g ? ((g.querySelector('.ngl-t') || {}).textContent || '') : '' };
   `));
   await page.waitForTimeout(350);
-  is(jump.marked === true, 'go(\'compare\') 하면 그 메뉴에 눌린 표시가 붙는다');
+  is(jump.marked === true, 'go(\'an_hub\') 하면 그 메뉴에 눌린 표시가 붙는다');
   is(jump.h > 10,
      '그 메뉴가 <b>그냥 눈에 보인다</b> — 「' + jump.group + '」 칸 안 (' + Math.round(jump.h) + 'px)');
 
@@ -603,7 +609,10 @@ async function boot(page) {
   is(EZ.allBar === EZ.allRows + ' / ' + EZ.allRows,
     '전체에서 <b>세는 숫자와 서는 줄이 같다</b> — ' + EZ.allBar + ' (줄 ' + EZ.allRows + ')');
   is(!EZ.allNote, '전체일 때는 <b>안내줄이 없다</b> — 다 보이는데 설명할 것이 없다');
-  is(EZ.ezRows > 0 && EZ.ezRows < EZ.allRows / 3,
+  /* 2026-12-14 (판 X883) — 「전체의 1/3 아래」 는 메뉴가 99칸이던 때 못 박은 값입니다. 메뉴를 파트마다 묶어 30칸대로 줄이자
+     간편(핵심 11칸)은 그대로인데 이 줄만 울었습니다(30 → 11). 지키려던 것은 「간편으로 바꾸면 <b>눈에 띄게</b> 줄어드나」 라
+     전체의 절반 아래로 잽니다 — 간편이 전체만큼 늘어나면 여전히 웁니다 (CLAUDE.md 8번). */
+  is(EZ.ezRows > 0 && EZ.ezRows < EZ.allRows / 2,
     '간편으로 바꾸면 <b>정말 줄어든다</b> — ' + EZ.allRows + '줄 → ' + EZ.ezRows + '줄');
   is(EZ.ezBar === EZ.ezRows + ' / ' + EZ.allRows,
     '간편에서도 <b>숫자와 줄이 같다</b> — ' + EZ.ezBar);

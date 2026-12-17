@@ -118,15 +118,23 @@ const 계산칸 = ['eRes', 'eMonBox', 'eWhenBox', 'eSplit', 'eFee'];
      ★ 그래서 <b>말씀이 더해지면 자도 같이 바뀝니다</b> (판 X377 에서 색 판정을
        뒤집은 것과 같은 자리). 다만 느슨해지지 않게 <b>셋이 다 앞에 있나</b>를
        봅니다 — 하나라도 뒤로 밀리면 웁니다. */
+  /* ⚠⚠ <b>자를 또 고쳤습니다</b> (판 X866). 사장님 말씀 (2026-12-13) 「발표덱에서 계산하는게 뒤에 있는게
+     그게 맨 앞으로 나오게 하고, 뒤에 고객을 이해시킬수 있도록 강의자료 다시 다듬어줘」 — 이제 표지 뒤는
+     <b>계산 장</b>이고(check-calcfirst), 강의는 이음 장(ebr) 뒤에서 시작합니다.
+     ★ 지키려던 뜻 「왜 해야 하는지가 <b>강의 맨 앞</b>에 온다」 는 그대로 봅니다 — 이음 장 바로 뒤 세 쪽. */
   const 왜쪽 = ['eprob', 'enews', 'ewhy'];
-  const 늦은것 = 왜쪽.filter((id, i) => D.차례.indexOf(id) !== i + 1);
+  const 강의앞 = D.차례.indexOf('ebr');
+  const 늦은것 = 왜쪽.filter((id, i) => 강의앞 < 0 || D.차례.indexOf(id) !== 강의앞 + 1 + i);
   is(늦은것.length === 0,
-     '표지 뒤 세 쪽이 <b>' + 왜쪽.join(' → ') + '</b> 다 — 지금 ' +
-     D.차례.slice(1, 4).join(' → ') + (늦은것.length ? ('  ← 어긋남 ' + 늦은것.join(' ')) : ''));
+     '강의 맨 앞(이음 장 뒤) 세 쪽이 <b>' + 왜쪽.join(' → ') + '</b> 다 — 지금 ' +
+     D.차례.slice(강의앞 + 1, 강의앞 + 4).join(' → ') + (늦은것.length ? ('  ← 어긋남 ' + 늦은것.join(' ')) : ''));
   const 왜 = await pg.evaluate(() => {
     const s = document.getElementById('ewhy');
     if (!s) return { 없음: true };
-    return { 칸: s.querySelectorAll('.card').length,
+    /* 판 X974 — 「왜」 장을 그림 두 칸(.ihs)으로 다시 짜면서 까닭 셋이 카드가 아니라 점 목록(.ihs-pts li)으로 섭니다.
+       지키는 것은 꼴이 아니라 「까닭이 세 가지로 선다」 라서 둘 중 많은 쪽을 셉니다 (8번 · 2026-12-03 교훈) */
+    const 점 = [...s.querySelectorAll('.ihs-pts li')].filter(x => (x.textContent || '').trim().length >= 8).length;
+    return { 칸: Math.max(s.querySelectorAll('.card').length, 점),
              글: (s.textContent || '').replace(/\s+/g, ' ').trim().length };
   });
   is(!왜.없음 && 왜.칸 >= 3, '  까닭이 <b>세 가지</b>로 선다 — 칸 ' + (왜.칸 || 0) + '개');
@@ -219,10 +227,12 @@ const 계산칸 = ['eRes', 'eMonBox', 'eWhenBox', 'eSplit', 'eFee'];
      <b>왜 돈이 모자란지</b>를 먼저 듣지 못했습니다. 문제를 앞에 둡니다.
      ★★ 숫자를 <b>지어내지 않았나</b>를 봅니다 (1번 · 9번) — 출처와 날짜가
        그 쪽에 적혀 있고, 「참여 학생 기준」 과 「전체 학생 기준」 을 섞지 않나. */
-  is(D.차례.indexOf('eprob') === 1,
-     '차례 둘째가 <b>eprob(문제)</b> 이다 — 지금 ' + (D.차례[1] || '(없음)'));
-  is(D.차례.indexOf('enews') === 2,
-     '차례 셋째가 <b>enews(오늘 기사)</b> 이다 — 지금 ' + (D.차례[2] || '(없음)'));
+  /* 판 X866 — 표지 뒤는 계산 장이 되어(사장님 말씀 「계산하는게 … 맨 앞으로」) 강의는 이음 장(ebr) 뒤에서 시작합니다 */
+  const 강의0 = D.차례.indexOf('ebr');
+  is(강의0 > 0 && D.차례.indexOf('eprob') === 강의0 + 1,
+     '강의 첫 쪽이 <b>eprob(문제)</b> 이다 — 지금 ' + (D.차례[강의0 + 1] || '(없음)'));
+  is(강의0 > 0 && D.차례.indexOf('enews') === 강의0 + 2,
+     '강의 둘째 쪽이 <b>enews(오늘 기사)</b> 이다 — 지금 ' + (D.차례[강의0 + 2] || '(없음)'));
   const 문제 = await pg.evaluate(() => {
     const e = document.getElementById('eprob');
     const t = e ? (e.innerText || '').replace(/\s+/g, ' ') : '';

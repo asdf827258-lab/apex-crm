@@ -1,0 +1,251 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 오늘 화면 흐름 정리 — 어제에서 시작하는 하루</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 사장님 말씀 (2026-12-17) 「내가 말한건 이런 부분이 아닌데, 중복되는 부분들이 있는지 그리고, 오늘 메뉴가 더 깔끔하게
+   따라갈수 있도록 하는거고, 자비스가 알려주는데 어제 리뷰부터 시작할수 있도록 하는거지 매일매일 어제를 보고 다듬을 수 있도록」
+   ★ 목각입니다 — 앱은 아직 안 바꿨습니다. 그림 속 숫자 · 이름은 견본입니다(홍○○).
+   ★ 재어 본 것: 폰 390 · 오늘 화면 한 장(견본 고객 6분)에서 같은 물음에 답하는 칸을 셌습니다. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Pretendard Variable',sans-serif;background:#F2F4F6;color:#191F28;padding:28px 18px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.k{font-size:12px;font-weight:800;letter-spacing:.14em;color:#3182F6}
+h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:4px 0 6px}
+h1 em{font-style:normal;color:#3182F6}
+.lead{font-size:16px;line-height:1.65;color:#4E5968;margin-bottom:20px}
+.lead b{color:#191F28}
+.sec{background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:18px}
+.sec h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.sec .h2s{font-size:14px;color:#8B95A1;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F2F4F6;vertical-align:top;line-height:1.5}
+th{font-size:13px;color:#8B95A1;font-weight:700}
+td .x{display:inline-block;min-width:34px;text-align:center;font-weight:800;color:#F04452;background:#FFEBEE;border-radius:8px;padding:1px 6px;margin-right:6px}
+td.to{color:#1B64DA;font-weight:700}
+td small{display:block;color:#8B95A1;font-size:12.5px}
+
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:18px}
+.col h3{font-size:18px;font-weight:800;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.tag.b{background:#FFEBEE;color:#F04452}.tag.a{background:#E8F3FF;color:#1B64DA}
+.ph{width:360px;margin:0 auto;background:#F9FAFB;border:10px solid #191F28;border-radius:38px;overflow:hidden;font-size:13px}
+.scr{padding:10px 0 12px}
+.card{background:#fff;border-radius:16px;margin:0 10px 9px;padding:11px 12px;position:relative}
+.card .h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.card .h span{color:#3182F6;font-size:12px}
+.mut{color:#8B95A1;font-size:12px;margin-top:3px}
+.dup{outline:2.5px dashed #F04452;outline-offset:1px;border-radius:7px;padding:0 3px}
+.n{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:9px;background:#F04452;color:#fff;font-size:10.5px;font-weight:800;padding:0 4px;margin-left:3px;vertical-align:1px}
+.hello{padding:4px 14px 8px;font-size:18px;font-weight:800;letter-spacing:-.03em}
+.hello em{font-style:normal;color:#3182F6}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:7px}
+.st div{background:#F2F4F6;border-radius:8px;text-align:center;padding:4px 0;font-size:10.5px;font-weight:700;color:#4E5968}
+.st div b{display:block;font-size:14px;color:#191F28}
+.st.f4{grid-template-columns:repeat(4,1fr)}
+.lst{margin-top:6px}
+.lst div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #F2F4F6;font-size:12.5px}
+.lst div:first-child{border-top:0}
+.lst b{font-weight:800}
+.ok{color:#0B8A4E}.no{color:#F04452}
+.btn{display:block;text-align:center;background:#3182F6;color:#fff;border-radius:11px;padding:9px 0;font-weight:800;margin-top:8px;font-size:13px}
+.btn.g{background:#F2F4F6;color:#191F28}
+.dots{display:flex;gap:4px;align-items:center;font-size:11px;color:#8B95A1;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#E5E8EB;display:inline-block}
+.dots i.f{background:#3182F6}.dots i.h{background:linear-gradient(90deg,#3182F6 50%,#E5E8EB 50%)}
+.jv{border:2px solid #3182F6}
+.jv .hd{display:flex;align-items:center;gap:8px}
+.jv .hd .a{width:30px;height:30px;border-radius:50%;background:#E8F3FF;display:grid;place-items:center;font-size:17px}
+.jv .hd b{font-size:15px}
+.jv .hd small{display:block;color:#8B95A1;font-size:11.5px;font-weight:600}
+.fix{background:#FFF8E6;border-radius:10px;padding:8px 10px;margin-top:7px;font-size:12.5px;line-height:1.5}
+.fix b{color:#B45309}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#191F28;color:#fff;font-size:11px;font-weight:800;margin-right:6px}
+.fold{display:flex;justify-content:space-between;background:#fff;border-radius:14px;margin:0 10px 8px;padding:10px 12px;font-weight:700}
+.fold span{color:#3182F6;font-size:12px}
+.cap{text-align:center;font-size:13px;color:#8B95A1;margin-top:8px}
+
+.loop{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
+.loop div{background:#F9FAFB;border-radius:14px;padding:12px;font-size:13.5px;line-height:1.5;color:#4E5968}
+.loop div b{display:block;color:#191F28;font-size:15px;margin-bottom:2px}
+.loop div.j{background:#E8F3FF}
+.src{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.src div{background:#F9FAFB;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#4E5968}
+.src div b{display:block;color:#191F28;font-size:14.5px}
+.ask{background:#FFF8E6;border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.6;color:#6B4E00}
+.ask b{color:#191F28}
+.ft{font-size:12.5px;color:#8B95A1;margin-top:16px;line-height:1.6}
+.bars{margin-top:6px}
+.lg{display:flex;gap:16px;font-size:13px;color:#4E5968;margin-bottom:10px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.br{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid #F2F4F6}
+.br .l{font-size:14px;font-weight:700;line-height:1.35}
+.br .l small{display:block;font-size:12px;color:#8B95A1;font-weight:500}
+.br .v{display:flex;flex-direction:column;gap:3px}
+.br .v div{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4E5968}
+.br .v span{height:14px;border-radius:0 4px 4px 0;display:inline-block}
+.br .v .b0{background:#B0B8C1}.br .v .b1{background:#3182F6}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.tot div{background:#F9FAFB;border-radius:14px;padding:10px 16px}
+.tot small{display:block;font-size:12.5px;color:#8B95A1;font-weight:600}
+.tot b{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:14px}
+.qc{width:330px;margin:0 auto;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:12px;font-size:12.5px}
+.qc .r{border-radius:10px;padding:7px 9px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.qc .r em{font-style:normal;font-size:11px;color:#8B95A1;white-space:nowrap}
+.qc .big{background:#FFEBEE}
+.qc .sm{background:#F2F4F6}
+.qc .bl{background:#E8F3FF;color:#1B64DA;font-weight:700}
+.qc .t{font-weight:800;font-size:14px}
+@media (max-width:860px){.cards2{grid-template-columns:1fr}.br{grid-template-columns:1fr}}
+@media (max-width:860px){.phones,.src{grid-template-columns:1fr}.loop{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+
+<div class="k">APEX 목각 · 오늘 화면</div>
+<h1>어제에서 시작하는 하루 — <em>같은 말은 한 번만</em></h1>
+<p class="lead">오늘 화면 한 장에 <b>같은 물음에 답하는 칸이 여러 개</b> 있었습니다. 「오늘 몇 분?」 이 다섯 군데, 「고객 정보 빈칸」 경고가 네 군데에 섰습니다.
+  정리 후에는 <b>위에서 아래로 한 줄</b>로 따라갑니다. 맨 위 <b>🤖 자비스가 어제를 먼저 보여 주고</b>, 오늘 다듬을 한 가지를 정해 줍니다.
+  퇴근할 때 🌙 돌아보기에 남긴 것이 <b>다음 날 아침 자비스의 첫 마디</b>가 됩니다.</p>
+
+<div class="sec">
+  <h2>① 겹치는 곳 — 같은 말이 몇 번 서나</h2>
+  <div class="h2s">폰 390 · 견본 고객 6분 · 오늘 화면을 처음부터 끝까지 내려 보며 셌습니다</div>
+  <table>
+    <tr><th style="width:26%">같은 물음</th><th style="width:40%">지금 서 있는 곳</th><th>정리 후 — 한 곳</th></tr>
+    <tr><td><span class="x">5번</span><b>오늘 몇 분?</b></td><td>인사 「오늘 6분」 · 미션 머리 「6명」 · 600클럽 칸 「6분」 · 지금 이분 「0/6」 · 「오늘 걸 분 6명 한 줄씩」</td><td class="to">인사 한 줄 「오늘 6분」<small>나머지는 수를 빼고 「몇 번째」만</small></td></tr>
+    <tr><td><span class="x">4번</span><b>고객 정보 빈칸</b></td><td>단계별 「정보 빈칸 2분」 · 600클럽 「⚠ 정보 빈칸」 · 챙기는 중 「⚠ 정리 안 됨 2명」 · 자비스 말풍선 「⚠ 전화번호 없음 2명」</td><td class="to">🤖 자비스 어제 돌아보기 안 「오늘 먼저 정리할 것」<small>한 번 보고 고치면 끝</small></td></tr>
+    <tr><td><span class="x">4번</span><b>600클럽 점수</b></td><td>미션 머리 「0/30P · 이번 달 0/600P」 · 지금 할 일 「30P 중 0P」 · 600클럽 칸 「권유 3분 · SNS · 통화 14통」 · 「600클럽 활동량 ›」</td><td class="to">🏆 600클럽 칸 하나<small>미션 머리에서는 점수를 뺌</small></td></tr>
+    <tr><td><span class="x">3번</span><b>자비스</b></td><td>인사 옆 🤖 · 「🛰 자비스가 챙기는 중」 카드 · 떠 있는 말풍선</td><td class="to">맨 위 🤖 자비스 카드 하나(어제 → 오늘 챙길 것)<small>말풍선은 칸을 따라 한 줄만</small></td></tr>
+    <tr><td><span class="x">3번</span><b>오늘 일정 · 동선</b></td><td>📆 이번 주 · 🗺 오늘 어디로? · 600클럽 안 시간표</td><td class="to">📅 오늘 일정 · 동선 한 칸</td></tr>
+    <tr><td><span class="x">3번</span><b>단계 글자 줄</b></td><td>단계별 다섯 칸 · 카드 안 TA·AP·PC·CS · 12월 영업활동 네 칸</td><td class="to">단계별(오늘 사람) · 영업활동(이번 달) 둘<small>영업활동 네 칸은 그대로 — 아래 「내 활동」 으로</small></td></tr>
+    <tr><td><span class="x">3번</span><b>이분께 권할 것</b></td><td>카드 안 「상품전략기 ›」 · 「🎁 이분께 권할 것」 · 「🧭 권할 것」</td><td class="to">카드 안 「🧭 권할 것」 한 줄<small>이번 달 전체는 아래 접힌 칸</small></td></tr>
+  </table>
+</div>
+
+<div class="phones">
+  <div class="col">
+    <h3>지금 <span class="tag b">같은 말 여러 번</span></h3>
+    <div class="ph"><div class="scr">
+      <div class="hello">홍길동님, 오늘 <span class="dup"><em>6분</em><span class="n">1</span></span> 남았어요 <span class="dup">🤖<span class="n">3</span></span></div>
+      <div class="card"><div class="h">🎯 오늘의 미션<span class="dup">🏆 0/30P · 6명<span class="n">1</span><span class="n">4</span></span></div>
+        <div class="mut">☀️ 지금 할 일 · 📞 고객관리 시작 — <span class="dup">30P 중 0P<span class="n">4</span></span></div>
+        <div class="st"><div>TA<b>2</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>증권<b>0</b></div><div>CS<b>0</b></div></div>
+        <div class="mut"><span class="dup">⚠ 정보 빈칸 2분<span class="n">2</span></span></div>
+      </div>
+      <div class="card"><div class="h">🏆 고객관리 [600클럽]<span class="dup">6분<span class="n">1</span></span></div>
+        <div class="mut"><span class="dup">권유 3분 · SNS 1건 · 통화 14통<span class="n">4</span></span> · <span class="dup">⚠ 정보 빈칸<span class="n">2</span></span></div></div>
+      <div class="card"><div class="h">지금 이분<span class="dup">0 / 6<span class="n">1</span></span></div>
+        <div class="mut">홍○○님 · <span class="dup">TA AP PC CS<span class="n">단</span></span> · <span class="dup">상품전략기 › · 🎁 권할 것 · 🧭 권할 것<span class="n">권</span></span></div></div>
+      <div class="card"><div class="h">📊 12월 영업활동</div><div class="st f4"><div>TA<b>0</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>CS<b>0</b></div></div></div>
+      <div class="card"><div class="h"><span style="color:#191F28">🛰 자비스가 챙기는 중</span><span class="dup">🛰<span class="n">3</span></span></div><div class="mut"><span class="dup">⚠ 고객 정보 정리 안 됨 2명<span class="n">2</span></span></div></div>
+      <div class="fold">🧭 이번 달 상품전략<span>펼치기 ▾</span></div>
+      <div class="fold"><span style="color:#191F28" class="dup">📆 이번 주<span class="n">일</span></span><span>펼치기 ▾</span></div>
+      <div class="fold"><span style="color:#191F28" class="dup">🗺 오늘 어디로?<span class="n">일</span></span><span>펼치기 ▾</span></div>
+      <div class="card" style="background:#EEF4FF"><div class="mut" style="color:#1B64DA;font-weight:700">🤖 자비스 말풍선 — <span class="dup">⚠ 전화번호 없음 2명<span class="n">2</span></span></div></div>
+    </div></div>
+    <div class="cap">빨간 번호가 같은 물음입니다 · 1 오늘 몇 분 · 2 정보 빈칸 · 3 자비스 · 4 600클럽 점수</div>
+  </div>
+
+  <div class="col">
+    <h3>정리 후 <span class="tag a">위에서 아래로 한 줄</span></h3>
+    <div class="ph"><div class="scr">
+      <div class="hello">홍길동님, 오늘 <em>6분</em>이에요</div>
+      <div class="card jv">
+        <div class="hd"><span class="a">🤖</span><div><b><span class="step">1</span>어제 돌아보기</b><small>자비스 · 12월 16일(화) · 아침에 처음 열 때 펼쳐져요</small></div></div>
+        <div class="lst">
+          <div><span>🏆 600클럽</span><b>18P / 30P</b></div>
+          <div><span>　권유 · SNS · 통화</span><span><b class="no">2/3</b> · <b class="ok">✓</b> · <b class="no">9/14</b></span></div>
+          <div><span>🎯 미션</span><span><b>3/5</b> — 기록 · SNS 못 함</span></div>
+          <div><span>🤝 어제 만난 분 2명</span><span class="no"><b>기록 안 함 1명 ›</b></span></div>
+          <div><span>↩ 어제 못 한 분 2명</span><span class="ok"><b>오늘 걸 분에 먼저 넣었어요</b></span></div>
+        </div>
+        <div class="fix">✏️ <b>오늘 다듬을 한 가지</b> — 권유가 1분 모자랐어요. 오늘은 아침에 권유부터 해 볼까요?<br>⚠ 먼저 정리할 것: 전화번호 없는 분 2명 ›</div>
+        <div class="dots">지난 7일 <i class="f"></i><i class="f"></i><i></i><i class="f"></i><i class="h"></i><i class="f"></i><i class="h"></i></div>
+        <span class="btn">✓ 봤어요 — 오늘 시작</span>
+      </div>
+      <div class="card"><div class="h"><span style="color:#191F28"><span class="step">2</span>🎯 지금 할 일</span><span>☀️ 아침 5분</span></div>
+        <div class="mut" style="font-size:13px;color:#191F28;font-weight:700">🤝 권유 먼저 — 어제 다듬기로 고른 것</div>
+        <div class="st"><div>TA<b>2</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>증권<b>0</b></div><div>CS<b>0</b></div></div></div>
+      <div class="card"><div class="h"><span style="color:#191F28"><span class="step">3</span>🏆 600클럽</span><span>0P / 30P</span></div><div class="mut">권유 0/3 · SNS 0/1 · 통화 0/14 · ↩ 어제 못 한 분 2명 맨 앞</div></div>
+      <div class="card"><div class="h"><span style="color:#191F28"><span class="step">4</span>👥 지금 이분</span><span>1번째</span></div><div class="mut">홍○○님 · ☎️ TA — 이분께 지금 쓸 것 · 🧭 권할 것 ›</div></div>
+      <div class="fold"><span style="color:#191F28"><span class="step">5</span>📅 오늘 일정 · 동선</span><span>펼치기 ▾</span></div>
+      <div class="card"><div class="h"><span style="color:#191F28"><span class="step">6</span>📊 내 활동 · 12월</span><span>목표 정하기 ›</span></div><div class="st f4"><div>TA<b>0</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>CS<b>0</b></div></div></div>
+      <div class="card" style="background:#1B2A4A;color:#fff"><div class="h"><span><span class="step" style="background:#fff;color:#1B2A4A">7</span>🌙 오늘 돌아보기</span><span style="color:#9EC5FF">퇴근 5분</span></div>
+        <div class="mut" style="color:#C9D6EE">한 것 · 못 한 것을 보고 내일 다듬을 한 가지를 고르면 → 내일 아침 자비스 첫 마디</div></div>
+      <div class="fold">🧭 이번 달 상품전략<span>펼치기 ▾</span></div>
+    </div></div>
+    <div class="cap">숫자는 견본입니다 · 「✓ 봤어요」 를 누르면 1번은 한 줄로 접힙니다</div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>② 매일 도는 한 바퀴 — 어제 → 오늘 → 내일</h2>
+  <div class="h2s">퇴근 때 고른 「내일 다듬을 한 가지」 가 다음 날 아침 자비스 첫 마디로 돌아옵니다</div>
+  <div class="loop">
+    <div class="j"><b>🤖 아침 · 어제 돌아보기</b>어제 점수 · 못 한 것 · 기록 안 한 분 · 오늘 다듬을 한 가지</div>
+    <div><b>🎯 지금 할 일</b>다듬을 한 가지가 첫 할 일로 섭니다</div>
+    <div><b>🏆 600클럽</b>어제 못 한 분이 맨 앞</div>
+    <div><b>👥 지금 이분</b>한 분씩 · 그분 단계 도구</div>
+    <div><b>📅 일정 · 동선</b>오늘 만날 곳 한 칸</div>
+    <div class="j"><b>🌙 퇴근 · 오늘 돌아보기</b>내일 다듬을 한 가지 고르기 → 내일 아침으로</div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>③ 자비스가 어제를 어디서 읽나 — 이미 쌓이고 있는 것만</h2>
+  <div class="h2s">새로 세는 곳을 만들지 않습니다. 기록이 없는 날은 「어제 기록이 없어요 — 오늘부터 쌓여요」 라고만 적습니다(숫자를 만들지 않음)</div>
+  <div class="src">
+    <div><b>🏆 600클럽 어제 점수 · 항목</b>날짜마다 저장되는 600클럽 기록(이 기기 + 계정 · 40일)</div>
+    <div><b>🎯 어제 미션 · 체크</b>체크판의 그날 칸(날짜별로 이미 저장됨)</div>
+    <div><b>↩ 어제 못 한 분</b>600클럽이 이미 오늘로 넘기는 그 명단</div>
+    <div><b>🤝 어제 만난 분 · 기록</b>달력의 어제 약속 + 고객 마지막 연락일</div>
+    <div><b>⚠ 먼저 정리할 것</b>자비스가 이미 세는 「고객 정보 빈칸」 — 네 곳에서 한 곳으로</div>
+    <div><b>✏️ 다듬을 한 가지</b>어제 가장 모자란 항목 하나(규칙으로 고름) · 퇴근 때 직접 고른 것이 있으면 그것이 먼저</div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>④ 키를 많이 먹는 칸 — 재어 보고 줄이기</h2>
+  <div class="h2s">폰 390 · 견본 고객 6분 · 지금 앱(PR #1153 판)을 띄워 칸마다 높이를 쟀습니다. 「정리 후」 는 아래 카드 그림대로 만들 때의 <b>목표(어림)</b>입니다</div>
+  <div class="lg"><span><i style="background:#B0B8C1"></i>지금 (잰 값)</span><span><i style="background:#3182F6"></i>정리 후 (목표)</span></div>
+  <div class="bars"><div class="br" title="👥 지금 이분 카드 한 장 — 지금 1005px → 정리 후 430px"><div class="l">👥 지금 이분 카드 한 장<small>옆으로 넘기는 카드라 가장 긴 장이 키</small></div><div class="v"><div><span class="b0" style="width:78.0%"></span>1005px</div><div><span class="b1" style="width:33.4%"></span>430px</div></div></div><div class="br" title="🏆 600클럽 · 미션 머리 · 지금 할 일 — 지금 271px → 정리 후 150px"><div class="l">🏆 600클럽 · 미션 머리 · 지금 할 일<small>점수가 세 번</small></div><div class="v"><div><span class="b0" style="width:21.0%"></span>271px</div><div><span class="b1" style="width:11.6%"></span>150px</div></div></div><div class="br" title="📋 단계별 다섯 칸 — 지금 175px → 정리 후 110px"><div class="l">📋 단계별 다섯 칸<small>설명 줄 · 정보 빈칸 줄 포함</small></div><div class="v"><div><span class="b0" style="width:13.6%"></span>175px</div><div><span class="b1" style="width:8.5%"></span>110px</div></div></div><div class="br" title="📊 12월 영업활동 네 칸 — 지금 142px → 정리 후 90px"><div class="l">📊 12월 영업활동 네 칸<small>칸은 그대로 · 설명 줄만 뺌</small></div><div class="v"><div><span class="b0" style="width:11.0%"></span>142px</div><div><span class="b1" style="width:7.0%"></span>90px</div></div></div><div class="br" title="🛰 자비스가 챙기는 중 — 지금 107px → 정리 후 없음"><div class="l">🛰 자비스가 챙기는 중<small>→ 맨 위 자비스 카드로</small></div><div class="v"><div><span class="b0" style="width:8.3%"></span>107px</div><div><span class="b1" style="width:0.0%"></span>없음 (합침)</div></div></div><div class="br" title="🤖 떠 있는 자비스 말풍선 — 지금 131px → 정리 후 56px"><div class="l">🤖 떠 있는 자비스 말풍선<small>화면을 가림</small></div><div class="v"><div><span class="b0" style="width:10.2%"></span>131px</div><div><span class="b1" style="width:4.3%"></span>56px</div></div></div><div class="br" title="👥 팀 명단 못 읽음 안내 — 지금 88px → 정리 후 44px"><div class="l">👥 팀 명단 못 읽음 안내<small>팀원이 아니면 안 섬 · 지점장은 한 줄</small></div><div class="v"><div><span class="b0" style="width:6.8%"></span>88px</div><div><span class="b1" style="width:3.4%"></span>44px</div></div></div><div class="br" title="📆 이번 주 · 🗺 오늘 어디로? — 지금 118px → 정리 후 59px"><div class="l">📆 이번 주 · 🗺 오늘 어디로?<small>접힌 칸 둘 → 하나</small></div><div class="v"><div><span class="b0" style="width:9.2%"></span>118px</div><div><span class="b1" style="width:4.6%"></span>59px</div></div></div></div>
+  <div class="tot">
+    <div><small>오늘 화면 전체 (지금 · 잰 값)</small><b>약 2,150px</b></div>
+    <div><small>정리 후 (목표 · 어제 돌아보기 접힘)</small><b style="color:#1B64DA">약 1,150px</b></div>
+    <div><small>폰 한 화면</small><b>844px</b></div>
+  </div>
+  <div class="cards2">
+    <div><div class="col"><h3 style="font-size:16px">지금 고객 카드 <span class="tag b">약 1,005px</span></h3></div>
+      <div class="qc"><div class="t">홍○○님 · 연락할 분</div><div class="mut">🆕 아직 한 번도 연락 안 하셨습니다 — 등록 107일째</div>
+        <div class="r sm">🏆 600클럽 · 🎯 오늘 권유 · 얼찍 3P · [했어요]<em>96px</em></div>
+        <div class="r big">💬 안부 카톡 미리보기 (여섯 줄) · ✏️ 고치기 · 복사<em>209px</em></div>
+        <div class="r big">카톡 | 문자 고르기<em>44px</em></div>
+        <div class="r big">💬 카톡처럼 보고 보내기<em>52px</em></div>
+        <div class="r big">복사하고 보냈어요<em>44px</em></div>
+        <div class="r sm">📍 지금 상황 · 몰라요 · 고르기<em>64px</em></div>
+        <div class="r sm">☎️ TA — 이분께 지금 쓸 것 · 목표 · 도구 셋 · 메뉴 · 다른 단계<em>166px</em></div>
+        <div class="r sm">다음 → · 오늘은 뒤로<em>44px</em></div>
+        <div class="r big">🧭 이번 달 1위 상품전략기 › · 🧭 권할 것<em>76px</em></div>
+      </div></div>
+    <div><div class="col"><h3 style="font-size:16px">정리 후 고객 카드 <span class="tag a">목표 약 430px</span></h3></div>
+      <div class="qc"><div class="t">홍○○님 · 연락할 분</div><div class="mut">🆕 아직 한 번도 연락 안 하셨습니다 — 등록 107일째</div>
+        <div class="r sm">🏆 권유 3P · 받을 보험금 같이 보기<em>[했어요] 한 줄</em></div>
+        <div class="r bl">💬 안부 카톡 「고객님, 안녕하세요 😊 혹시 그사이…」 ›<em>두 줄 · 누르면 보내기 화면</em></div>
+        <div class="r sm">☎️ TA 스크립트 · 💬 AI 상담 · 📋 보장분석<em>도구 한 줄</em></div>
+        <div class="r sm">📍 상황 고르기 · 🧭 권할 것 · 다른 단계 ›<em>작은 칩 한 줄</em></div>
+        <div class="r sm">다음 → · 오늘은 뒤로<em>그대로</em></div>
+      </div>
+      <div class="mut" style="text-align:center;margin-top:8px">카톡 · 문자 고르기 · 고치기 · 복사하고 보냈어요는 <b>보내기 화면 안</b>으로 옮깁니다 — 빼는 것 없음</div></div>
+  </div>
+</div>
+
+<div class="ask">
+  <b>먼저 만든 「👁 보기 · 떠 있는 바 거두기」(PR #1153)</b>는 이 목각과 따로입니다. 맨 위 단추를 줄인 것이라 겹치지는 않습니다.
+  남겨 두고 이 정리를 이어서 할지, 접고 이 목각대로만 할지 정해 주세요.
+</div>
+
+<p class="ft">목각입니다 — 앱은 아직 안 바꿨습니다. 견본 숫자(18P · 3/5 등)는 그림을 위한 것이고, 앱에서는 저장된 기록만 씁니다.
+  만들 때 재는 법: 한 화면에서 「오늘 몇 분 · 정보 빈칸 · 600클럽 점수」 가 <b>한 번씩만</b> 서는지 세는 자(data-ask)를 두고, 어제 기록을 넣은 날 · 없는 날 두 경우로 자비스 첫 카드를 봅니다.</p>
+</div></body></html>

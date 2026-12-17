@@ -119,6 +119,8 @@
       '.cv2 .sit-h b{font-size:15px;color:var(--blue)}',
       '.cv2 .sit-h button{height:44px;padding:0 6px;font-size:14px;font-weight:700;color:var(--sub2)}',
       '.cv2 .sit-care{display:inline-block;font-size:20px;font-weight:800;margin-top:2px}',
+      '.cv2 .sit-mod{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.45;color:var(--ink)}',
+      '.cv2 .sit-mod button{flex:none;margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:800}',
       '.cv2 .sit-w{font-size:16px;line-height:1.5;margin-top:6px;color:var(--ink)}',
       '.cv2 .sit-empty{display:block;width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--sub2);text-align:left;line-height:1.45}',
       '.cv2 .sit-n{display:flex;gap:10px;align-items:baseline;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:14px;min-height:44px}',
@@ -304,14 +306,18 @@
   function dbRow() { return T(function () { return g.CUS.db; }, null); }
   function stageOf() { var d = dbRow(); return (d && d.stage) ? String(d.stage) : ''; }
   /* 단계 여섯 칸 — 시안 그대로. 라이브 단계(APEX_STAGE.order)를 칸에 담습니다.
-     「보장분석」 은 라이브에 따로 된 단계가 없어(AP 안에서 함) 「지금」 으로는 안 켜지고, 제안(PC)부터 「지남」 으로 켜집니다 */
+     ★ 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — AP 가 만남 · 보장분석 · 제안을 다 품습니다.
+       그래서 「보장분석」 · 「제안」 두 칸은 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜지고, 청약(PC)부터 「지남」 으로 켜집니다.
+       ★ 판 X950 (2026-12-15 「PC는 제안&청약 -> 증권전달 -> CS(관리,청구)」) — 칸 뜻은 AP = 첫 만남 · 보장분석, PC = 제안 · 청약.
+         라이브 단계 값은 그대로라 켜지는 칸도 그대로입니다(제안만 따로 된 값은 없습니다).
+       청약 칸은 옛 뜻 「CS」(청약 중)로 적힌 분도 받습니다(APEX_STAGE.posOf 와 같은 자) · 관리 칸이 새 CS 입니다 */
   var STG = [
     { t: '첫 전화', ab: 'TA', s: ['미접촉', '부재', 'TA'] },
     { t: '첫 만남', ab: 'AP', s: ['AP'] },
     { t: '보장분석', ab: '', s: [] },
-    { t: '제안', ab: 'PC', s: ['PC'] },
-    { t: '청약', ab: 'CS', s: ['CS'] },
-    { t: '관리', ab: '', s: ['계약완료', '증권전달', '소개완료'] }
+    { t: '제안', ab: '', s: [] },
+    { t: '청약', ab: 'PC', s: ['PC', 'CS'] },
+    { t: '관리', ab: 'CS', s: ['계약완료', '증권전달', '소개완료'] }
   ];
   function stgI(st) { for (var i = 0; i < STG.length; i++) if (STG[i].s.indexOf(st) >= 0) return i; return -1; }
   function ageNum(id) { var b = base(id); var a = T(function () { return g.oscAge(b.by); }, null); a = parseInt(a, 10); return isNaN(a) ? null : a; }
@@ -365,10 +371,10 @@
       return '<button type="button" class="' + (ci < 0 ? '' : (k < ci ? 'past' : (k === ci ? 'cur' : ''))) + '" onclick="cuwSheet(\'stage\')">' + x.t + (x.ab ? '<small>' + x.ab + '</small>' : '') + '</button>';
     }).join('') + '</div>' + wonBtn();
   }
-  /* ✓ 계약됐어요 — 청약(CS) 단계일 때만 · 오늘 화면의 그 시트(HOME_V2.won · 판 X526 시안 openClose) */
+  /* ✓ 계약됐어요 — 청약(PC · 옛 뜻 CS) 단계일 때만 · 오늘 화면의 그 시트(HOME_V2.won · 판 X526 시안 openClose) */
   function wonBtn() {
     var d = dbRow();
-    if (!d || !d.id || stageOf() !== 'CS' || !T(function () { return typeof g.HOME_V2.won === 'function'; }, false)) return '';
+    if (!d || !d.id || !/^(PC|CS)$/.test(stageOf()) || !T(function () { return typeof g.HOME_V2.won === 'function'; }, false)) return '';
     return '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(d.id) + '\')">✓ 계약됐어요</button>';
   }
   /* 다음 할 일 — 요약 「지금 할 일」(cuwNowHtml)과 같은 차례: 오늘 약속 → 기한 지난 할 일 → 가까운 할 일 → 다음 약속 */
@@ -384,7 +390,7 @@
   function sitHtml(c) {
     var m = meta(c.id), nx = nextTxt(c);
     return '<div class="sit"><div class="sit-h"><b>지금 상황</b><button type="button" onclick="cusV2Care()">' + (m.care ? '바꾸기' : '고르기') + '</button></div>' +
-      (m.care ? '<div class="sit-care">' + E(m.care) + '</div>' : '<button type="button" class="sit-empty" onclick="cusV2Care()">결혼·출산·이사 같은 일이 상담의 문을 엽니다 — 골라 주세요</button>') +
+      (m.care ? '<div class="sit-care">' + E(m.care) + '</div>' + modHint(m.care) : '<button type="button" class="sit-empty" onclick="cusV2Care()">결혼·출산·이사 같은 일이 상담의 문을 엽니다 — 골라 주세요</button>') +
       (m.worry ? '<div class="sit-w">「' + E(m.worry) + '」</div>' : '<button type="button" class="sit-empty" onclick="cusV2Worry()">무엇을 제일 걱정하신다고 하셨나요? — 그 한마디가 다음 통화 첫 문장이 됩니다</button>') +
       '<button type="button" class="sit-n" onclick="cusTab(\'talk\')' + (nx ? '' : ';cuwNxOpen()') + '"><span>다음 할 일</span><b>' + (nx ? E(nx) : '아직 안 잡았어요 — 잡기 ›') + '</b></button></div>';
   }
@@ -405,6 +411,24 @@
     '부모님 일': [{ tab: 'frmake' }],
     '은퇴 준비': [{ tab: 'finance', track: 'w' }, { tab: 'finance', track: 'c' }]
   };
+  /* 🏢 판 X982 — 사장님 고른 안 (2026-12-16 「다음 파트」 → 「사업자 고객 → 법인 모듈」).
+     지금 상황이 「개업 · 사업」 인 분은 위 CARE_APP 이 이미 「사업자 진단」 을 권합니다. 그런데 🏢 법인 모듈(index MOD_LIST · 판 X953)을
+     꺼 두면 메뉴에 그 갈래가 안 서서, 설계사는 그런 일이 앱에 있는 줄 모릅니다. 그래서 <b>꺼져 있을 때만</b> 이 자리에 켜기 한 줄을 세웁니다.
+     ★ 상황 → 모듈 표는 여기 한 곳 (5번). 모듈 이름 · 설명은 MOD_LIST 에서 읽고, 켜고 끄기는 modSet 하나로(새로 저장하지 않음).
+     ★ 켜졌는지 모르면(modOn 이 없으면) 아무것도 안 세웁니다 — 모름을 「꺼짐」 으로 단정해 조르지 않습니다 (1번). */
+  var CARE_MOD = { '개업 · 사업': 'biz' };
+  function modHint(care) {
+    var k = CARE_MOD[care]; if (!k) return '';
+    if (T(function () { return typeof g.modOn !== 'function' || g.modOn(k); }, true)) return '';
+    var m = (T(function () { return g.MOD_LIST; }, []) || []).filter(function (x) { return x.k === k; })[0];
+    if (!m) return '';
+    return '<div class="sit-mod" data-mod-hint="' + k + '"><span>' + m.e + ' <b>' + E(m.t) + '</b> 일이 꺼져 있어요 — 켜면 ' + E(m.d) + '이 메뉴에 섭니다</span>' +
+      '<button type="button" onclick="cusV2ModOn(\'' + k + '\')">켜기</button></div>';
+  }
+  function modOnNow(k) {
+    T(function () { g.modSet(k, true); }, null);
+    paint();
+  }
   /* ➕ 판 X558 — 사장님 말씀 (2026-11-25) 「상황에 추천하는 메뉴 두개 정도 있는데 내가 추가할수 있도록 해줘 다른 사람은 손 못대게」.
      위 CARE_APP(기본 한두 개)는 그대로 두고, 사장님이 정한 <b>차례 전체</b>(기본도 그 안에서 자리를 옮길 수 있음 · 더한 것)를 먼저 세웁니다.
      사장님 말씀 「맨위에 세개 가장 추천하는것을 오늘에서 클릭 안하고 뜰수 있도록」 — 이 차례의 앞 셋이 오늘 카드에 바로 서고, 나머지는 「모두 보기」.
@@ -418,8 +442,8 @@
     return (L && L.push ? L : []).filter(function (t) { return typeof t === 'string' && t; }).map(function (t) { return { tab: t, mine: 1 }; });
   }
   var AGE_CAT = { '2030': 'hospital', '4050': 'cancer3', '60': 'care' };
-  /* STG 여섯 칸과 같은 차례 (보장분석 칸은 AP 것을 씀) */
-  var STAGE_KO = ['TA', 'AP', 'AP', 'PC', 'CS', '계약완료'];
+  /* STG 여섯 칸과 같은 차례 (보장분석 · 제안 칸은 AP 것을 씀 · 판 X858) */
+  var STAGE_KO = ['TA', 'AP', 'AP', 'AP', 'PC', '계약완료'];
   var OBJ_BY = [['think', 'many'], ['family', 'money'], ['family', 'money'], ['think', 'money'], ['money', 'family'], ['agent', 'think']];
   function catPick(c) {
     var M = T(function () { return g.MK_TALK.CATS; }, null); if (!M) return null;
@@ -537,8 +561,8 @@
       if (ci === 1) return (ad && ad < t) ? 'thanks' : 'meet';
       return 'call';
     }
-    if (ci === 3) return 'later';
-    if (ci === 4) return 'signed';
+    if (ci === 3) return 'later';    /* 제안 칸 — 판 X858 부터 라이브 단계가 없어(AP 안) 여기로는 안 옴 · 보류 카톡은 여정 줄에서 고름 */
+    if (ci === 4) return 'signed';   /* 청약(PC · 옛 뜻 CS) */
     if (ci === 5) return st === '계약완료' ? 'pdel' : 'done';
     return null;
   }
@@ -750,6 +774,8 @@
   var CV = { tab: 'look' };
   function schedGo(c) { return g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()'; }
   function nextBand(c, one) {
+    /* 📱 판 X1009 — 첫 화면(one)에서는 「이분께 지금 할 것」 하나 — 한 장 할 일(오늘·밀린 것) 또는 4년 관리 연락할 개월. 단추 하나 (몸은 apex-insight-news.js cuNowBand) */
+    if (one) { var nb = T(function () { return g.INW_DUE && g.INW_DUE.band ? g.INW_DUE.band(c.id) : ''; }, ''); if (nb) return nb; }
     var t = T(function () { return nextTxt(c); }, '') || '';
     /* 판 X748 — 첫 화면 한 장(one)에서는 「📅 일정 잡기」 · 「✍️ 기록」 을 안 세웁니다(바로 위 📅 · 바로 밑 기록 한 칸과 같은 일). 오늘 약속의 💬 확인 카톡만 */
     if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
@@ -813,6 +839,8 @@
   /* 「연락 기록 전체」 — 요약 탭 밑의 연락 칸(할 일 · 기록 전체)을 펴고 그리로 내려갑니다(cv2-talk) */
   function talk() {
     var w = el('cusWin'); if (w) w.classList.add('cv2-talk');
+    /* ✂ 판 X847 — 「🧵 한 줄기」 는 접힌 한 줄(cuwFold)이라 「연락 기록 전체」 를 누르면 펴 줍니다 */
+    T(function () { var f = w.querySelector('details[data-fold="tl"]'); if (f) f.open = true; return 1; }, 0);
     T(function () { var tk = w.querySelector('[data-cus-tab~="talk"]'); if (tk) tk.scrollIntoView({ block: 'start' }); return 1; }, 0);
   }
   /* 판 X748 — 첫 화면의 ✍️ 단추 · 「＋ 기록 남기기」 는 기록 한 칸이 맡지만, 결과 없이 적는 기록(카톡 · 만남)
@@ -821,11 +849,14 @@
   function inner(c) {
     var hd = part(whoHtml, c) + part(qaHtml, c) + part(nextBand, c);
     if (CV.tab === 'edit') return topHtml() + hd + tabsHtml() + part(editHtml, c) + part(moreHtml, c) + part(srcHtml, c);
-    var deep = part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
+    /* 📣 판 X956 — 「🔎 이분 자세히」 맨 위에 📆 4년 유지관리 몇 개월째 · 주고받은 한 장 · 📜 다음 한 장(몸은 apex-insight-news.js INW_CUST · 저장 없음).
+       첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
+    var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
+    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
-      foldHtml('deep', '🔎 이분 자세히', '단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
+      foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }
   function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }
@@ -1019,7 +1050,8 @@
     var h = realBand(CL.nr.length) + T(function () { try { g.cregCss(); } catch (eC) {} return g.crmOneBand(); }, '') + '<div class="list ol">', left = CL.n, shown = 0;
     if (!rows.length) {
       h += '<div class="none">' + (q ? '「' + E(q) + '」 로 찾는 분이 없어요. 초성 · 연락처 뒷자리 · 가족 이름으로도 찾을 수 있어요.' :
-        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>';
+        '아직 고객이 없어요. 아래 「＋ 고객 넣기」 로 시작해요.') + '</div>' +
+        (q ? '' : T(function () { return g.fstHtml('list'); }, ''));   /* 👋 판 X948 — 첫 시작(index.html fst* · 한 분도 없다고 확실할 때만) */
     } else {
       GRP.forEach(function (G) {
         var L = B[G[0]]; if (!L.length || left <= 0) return;
@@ -1110,6 +1142,7 @@
   g.cusV2Say = function (ch) { say('', ch); };
   g.cusV2Close = close;
   g.cusV2Care = careSheet;
+  g.cusV2ModOn = modOnNow;   /* 🏢 판 X982 */
   g.cusV2CarePut = carePut;
   g.cusV2Worry = worrySheet;
   g.cusV2WorryPut = worryPut;

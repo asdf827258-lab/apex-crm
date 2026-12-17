@@ -113,16 +113,16 @@ srv.listen(PORT, async () => {
   is(/cancel/.test(r3.cls) && /해지/.test(r3.on) && /빠집니다/.test(r3.txt), '줄이 해지로 보이고 글자로도 말한다 — 「' + r3.on + '」');
   await pg.evaluate((i) => setAct(i, 'keep'), r3.i);
 
-  head('[4] ✏️ 고치기 → 예전 편집판 그대로');
+  head('[4] ✏️ 고치기 → 예전 편집판 그대로 (판 X943 부터 팝업 안에)');
   const r4 = await pg.evaluate(() => {
     document.querySelector('#bwkHave .bwk-row .bwk-ic').click();
-    const ed = document.querySelector('#bwkHave .bwk-edit .pol.open');
+    const ed = document.querySelector('#bwkPop .pol.open');
     const has = !!(ed && ed.querySelector('input'));
-    polFold(S.before[0].id);
-    return { has, back: !document.querySelector('#bwkHave .bwk-edit') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
+    bwkPopClose();
+    return { has, back: !document.querySelector('#bwkPop') && document.querySelectorAll('#bwkHave .bwk-row').length === S.before.length };
   });
-  is(r4.has, '편집판(.pol.open · 적는 칸)이 그 줄 자리에 펴진다');
-  is(r4.back, '다시 접으면 한 줄로 돌아온다');
+  is(r4.has, '편집판(.pol.open · 적는 칸)이 팝업에 뜬다');
+  is(r4.back, '닫으면 한 줄 그대로 돌아온다');
 
   head('[5] 지운 기능이 없다 — 예전 단추가 하는 일이 작업대 어딘가에');
   const r5 = await pg.evaluate(() => {
@@ -133,8 +133,12 @@ srv.listen(PORT, async () => {
     const seen = {};
     const grab = () => [].forEach.call(document.querySelectorAll('#app .bwk [onclick], #bwkSh [onclick]'), (x) => { seen[call(x.getAttribute('onclick'))] = 1; });
     grab(); bwkSheet('more'); grab(); bwkSheet('doc'); grab(); bwkClose();
+    /* 판 X966 — 카톡 정리 · 최종 보고서 · 가로 인쇄 · 엑셀은 「📤 고객에게 보내기」 창 안 — 그 창도 작업대의 한 자리로 셉니다 */
+    if (typeof bsdOpen === 'function') { bsdOpen(); [].forEach.call(document.querySelectorAll('#bsd [onclick]'), (x) => { (x.getAttribute('onclick') || '').replace(/^bsdClose\(\);/, '').split(';').forEach((c) => { seen[call(c)] = 1; }); }); bsdClose(); }
+    /* 판 X827 — 「오른쪽 메뉴에서 중복되는것은 삭제」: 실명 엑셀은 엑셀 미리보기 안의 「실명으로 다시 보기」 로 — 같은 일이라 하나로 셉니다 */
+    const SAME = { 'baXlGo(1)': 'baXlGo(0)' };
     const uniq = old.filter((v, i, a) => a.indexOf(v) === i && SKIP.indexOf(v) < 0);
-    return { n: uniq.length, miss: uniq.filter((v) => !seen[v]) };
+    return { n: uniq.length, miss: uniq.filter((v) => !seen[v] && !(SAME[v] && seen[SAME[v]])) };
   });
   /* 판 X807 — 🧠 두뇌 · 말하기 · 👥 연령대별 기준을 🧠 윤시현의 두뇌 하나로 걷어(BK_SHELF off) 예전 단추가 둘 줄었다.
      이 줄이 지키는 것은 「자가 정말 무엇을 셌나」 이므로 문턱만 내린다 — 0 이나 몇 개면 여전히 운다 */
@@ -170,7 +174,7 @@ srv.listen(PORT, async () => {
   const r8 = await pp.evaluate(() => {
     const small = [];
     [].forEach.call(document.querySelectorAll('#app .bwk button, #app .bwk select, #app .bwk input'), (x) => {
-      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit')) return;
+      const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bwk-edit, .bwk-pop')) return;
       if (r.height < 44) small.push((x.textContent || x.tagName).trim().slice(0, 12) + ' ' + Math.round(r.height));
     });
     const dk = document.querySelector('.bwk-dock'), ds = dk && getComputedStyle(dk);
@@ -236,12 +240,13 @@ srv.listen(PORT, async () => {
   is(g1.bar > 0 && g1.sm >= g1.bar && g1.smT >= g1.bar, '그 자리로 가면 제목이 위 도구 띠(' + g1.bar + 'px) <b>밑에</b> 선다 — 띄움 ' + g1.sm + ' · ' + g1.smT + 'px');
   await pk.close();
   const g2 = await pp.evaluate(() => { localStorage.clear(); S.before = []; S.after = []; save(); render(); window.scrollTo(0, 0);
-    return { gy: Math.round(document.getElementById('bwkGuide').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
+    /* 판 X966 — 폰은 오른쪽 지도(🧭 목록) 대신 맨 위 「🧭 따라하기」 띠 하나(ba-walk.js) — 그 띠가 메뉴보다 위 */
+    return { gy: Math.round(document.getElementById('bfwBand').getBoundingClientRect().y), wy: Math.round(document.querySelector('.bwk-who').getBoundingClientRect().y),
       ry: Math.round(document.getElementById('bwkRail').getBoundingClientRect().y),
       rail: getComputedStyle(document.getElementById('bwkRail')).display, tail: !!document.getElementById('bwkDoc'),
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
+  is(g2.gy < g2.ry && g2.ry < g2.wy && g2.rail !== 'none' && !g2.tail && g2.sw <= g2.cw + 1, '폰 · 처음 — 🧭 따라하기 띠 → 🧰 메뉴가 고객 칸보다 <b>위</b> · 맨 밑 ④ ⑤ 없음 · 옆으로 안 밀린다 (🧭 ' + g2.gy + ' · 🧰 ' + g2.ry + ' · 고객 ' + g2.wy + ')');
 
   head('[8-7] 🧰 메뉴 — 자주 쓰는 여섯 + 「더 보기」 (판 X795 → X818 · 2026-12-11 「메뉴가 너무 복잡해 !」)');
   /* 되돌림 — 메뉴를 결과 칸 밑으로 내리거나 · 처음부터 스무 가지를 다 펼치거나 · 앞 여섯을 뒤 묶음에 또 세우면 아래 줄이 웁니다 */
@@ -260,25 +265,36 @@ srv.listen(PORT, async () => {
     const cols = getComputedStyle(rl2.querySelector('.bwk-rtg')).gridTemplateColumns.split(' ').length;
     const hues = [].map.call(rl2.querySelectorAll('.bwk-rtg'), (g) => { const q = getComputedStyle(g.querySelector('button')); return q.borderLeftColor + '|' + q.backgroundColor; });
     const openVis = all.filter(seen).length;
+    /* 판 X827 — 오른쪽 줄(🧰 메뉴 + 결과 칸)을 통째로: 같은 일을 하는 단추가 두 번 서지 않는다 */
+    const side = [].map.call(document.querySelectorAll('#bwkRail button[onclick], #bwkRes button[onclick]'), (b) => (b.getAttribute('onclick') || '').replace(/^bwkClose\(\);/, '').replace(/\((0|1)\)$/, '()'));
+    const sideDup = side.filter((c, i) => side.indexOf(c) !== i);
+    const resBtns = [].map.call(document.querySelectorAll('#bwkRes button[onclick]'), (b) => b.getAttribute('onclick'));
     bwkMore(false);
     return { hues, x: Math.round(r.x), mx: Math.round(mn.right), y: Math.round(r.top), vh: innerHeight, nVis: vis.length, out: out.length, top, topVis, openVis,
       n: calls.length, above: r.top < gd.top && r.top < res.top, heads, cols, dup: calls.filter((c, i) => calls.indexOf(c) !== i),
-      shut: !document.getElementById('bwkRailRest').offsetHeight };
+      shut: !document.getElementById('bwkRailRest').offsetHeight, side: side.length, sideDup, resBtns };
   });
   is(m1.x > m1.mx && m1.y < 120 && m1.above, '계약을 넣은 뒤 · 노트북(1280) — 🧰 메뉴가 <b>오른쪽 맨 위</b> (🧭 · 결과 칸보다 위 · y ' + m1.y + ')');
-  is(m1.top.length === 6 && m1.topVis === 6 && m1.nVis === 7 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 여섯 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
-  is(/bapd:brain/.test(m1.top[0]) && /bctSumOpen\(\)/.test(m1.top[1]) && m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /btkOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
-    '여섯 = 🧠 두뇌 · 📋 빠진 보장 한눈에 · ▶ 보여주기 · 💬 카톡 정리 · 🎬 간단 PPT · 📸 비대면 — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」 — ▶ 보여주기는 결과 칸의 큰 단추 하나라 앞은 <b>다섯</b> */
+  /* 판 X830 — 📋 빠진 보장은 결과 칸 ✂️ 상자의 따라가기 단추 하나로 — 앞은 <b>넷</b> */
+  is(m1.top.length === 4 && m1.topVis === 4 && m1.nVis === 5 && m1.out === 0, '★ 처음엔 <b>자주 쓰는 넷 + 「더 보기」</b> 하나만 보인다 — 보이는 단추 ' + m1.nVis + ' · 밖으로 나간 것 ' + m1.out);
+  /* 판 X966 — 사장님 말씀 2026-12-16 「신입 입장에서 … 편리한거지?」 → 「응 해보자」: 💬 카톡 정리 자리에 「📤 고객에게 보내기」(카톡 정리 · A4 · 최종 보고서 · 엑셀 … 한 창) */
+  is(/bapd:brain/.test(m1.top[0]) && !m1.top.some((c) => /bctSumOpen/.test(c)) && !m1.top.some((c) => /go\('show'\)/.test(c)) && m1.top.some((c) => /bsdOpen\(\)/.test(c)) && m1.top.some((c) => /bltOpen\(\)/.test(c)) && m1.top.some((c) => /utphoto/.test(c)),
+    '넷 = 🧠 두뇌 · 📤 고객에게 보내기 · 🎬 간단 PPT · 📸 비대면 (📋 빠진 보장은 ✂️ 상자 하나) — ' + m1.top.map((c) => c.slice(0, 18)).join(' / '));
+  is(m1.sideDup.length === 0 && m1.side >= 20, '★ 오른쪽 줄 통째(메뉴 + 결과 칸 ' + m1.side + '개) — 같은 일 단추 두 번 0 ' + (m1.sideDup.length ? '⟨' + m1.sideDup.join(' · ') + '⟩' : '') + ' (엑셀 미리보기 · 실명 엑셀도 하나로 셉니다)');
+  is(m1.resBtns.length <= 3 && m1.resBtns.some((c) => /go\('show'\)/.test(c)) && m1.resBtns.some((c) => /baSaveToClient/.test(c)), '결과 칸에는 숫자 · 빠지는 담보 · 👤 보여주기 · 💾 고객 365일에 담기만 (' + m1.resBtns.join(' / ') + ')');
   is(m1.shut && m1.n >= 20 && m1.openVis === m1.n, '「더 보기」 를 누르면 나머지가 서고(지운 기능 없음 · 모두 ' + m1.n + '가지) 다시 누르면 접힌다');
-  is(m1.cols === 3 && m1.heads.length === 4 && new Set(m1.hues).size === 4, '더 보기 안 — 작은 칸 세 개씩 · 묶음 넷이 색이 다 다르다 (' + m1.heads.join(' / ') + ')');
+  /* 판 X826 — 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 토스 한 벌: 묶음 넷도 <b>한 색</b>(흰 칸 · 파랑). 예전(판 X795)엔 넷이 다 달랐습니다 */
+  is(m1.cols === 3 && m1.heads.length === 4 && new Set(m1.hues).size === 1, '더 보기 안 — 작은 칸 세 개씩 · 묶음 넷 · 색은 <b>한 벌</b> (' + m1.heads.join(' / ') + ' · ' + new Set(m1.hues).size + '가지 색)');
   is(m1.dup.length === 0, '같은 부름 두 번 0 — 앞 여섯을 뒤에 또 세우지 않는다 (5번) ' + (m1.dup.length ? '⟨' + m1.dup.join(' · ') + '⟩' : ''));
   await pl.close();
   const m2 = await pp.evaluate(() => { localStorage.clear(); window.confirm = () => true; doSample(); window.scrollTo(0, 0);
     const rl = document.getElementById('bwkRail'), r = rl.getBoundingClientRect(), wy = document.querySelector('.bwk-who').getBoundingClientRect().top;
-    return { y: Math.round(r.top), wy: Math.round(wy), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
+    return { y: Math.round(r.top), wy: Math.round(wy), by: Math.round(document.getElementById('bfwBand').getBoundingClientRect().top), cols: getComputedStyle(rl.querySelector('.bwk-rtop')).gridTemplateColumns.split(' ').length,
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  is(m2.y < m2.wy && m2.y < 120 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧰 메뉴가 맨 위 · 자주 쓰는 여섯이 두 칸씩 · 옆으로 안 밀린다 (y ' + m2.y + ')');
+  /* 판 X966 — 폰 맨 위는 「🧭 따라하기」 띠(지금 할 일 하나), 🧰 메뉴는 바로 그 밑 — 둘 다 고객 칸보다 위 · 첫 화면 안 */
+  is(m2.by < m2.y && m2.y < m2.wy && m2.y < 600 && m2.cols === 2 && m2.sw <= m2.cw + 1, '폰 · 계약 넣은 뒤 — 🧭 따라하기 띠 → 🧰 메뉴(첫 화면 안) · 자주 쓰는 넷이 두 칸씩 · 옆으로 안 밀린다 (띠 ' + m2.by + ' · 메뉴 ' + m2.y + ')');
   head('[11] 🙋 <b>말풍선은 여기서도 선다</b> — 사장님 말씀 2026-12-11');
   /* ★★ 「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」.
      재어 보니 말풍선은 예전 네 걸음 · 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기에서

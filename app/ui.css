@@ -550,6 +550,14 @@
    카드와 같은 색이라 글자만 남습니다 — 누를 수 있는 줄 모릅니다. 카드 안에서는
    목업이 칩에 쓰는 그 토큰(--t-bg-2)을 씁니다. 색은 여기 한 곳에만 둡니다. */
 .t-card .t-chip{background:var(--t-bg-2)}
+/* 🪜 단계 바로잡기 (판 X891) — 빠른 창과 고객 창 <b>두 곳</b>에 서는 칸이라 여기 한 곳에 둡니다.
+   고른 칩은 진하게, 지금 단계는 테두리로(고른 것과 지금 것이 한눈에 갈라지게) */
+.cstg .t-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cstg .t-chip.on{background:var(--t-ink);color:var(--t-card)}
+.cstg .t-chip.cur{box-shadow:inset 0 0 0 2px var(--t-ink);color:var(--t-ink)}
+.cstg .t-chip.cur.on{color:var(--t-card)}
+.cstg .cstg-go{width:100%;min-height:48px;font-size:15px;background:var(--t-ink);color:var(--t-card)}
+.cstg .cstg-go[disabled]{background:var(--t-bg-2);color:var(--t-sub);cursor:default}
 /* 「여기에 적기」 로 데려간 칸을 잠깐 짚어 준다 — 데려다 놓고 말을 안 하면
    어느 칸인지 모릅니다. 색은 여기 있는 토큰만 씁니다(한 곳에만 둔다). */
 .cqa-hi{outline:2px solid var(--t-point);outline-offset:2px}

@@ -1,0 +1,237 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 메뉴 파트별 단순화 — ① 보험사 전산부터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   목각 — 메뉴 파트별 단순화 · 2026-12-12
+   사장님 말씀 「보험사 전산부터해서, 이걸 전체적인 메뉴에 단순화가 필요하다. 각 파트별로」.
+   ★ 위 표의 숫자는 <b>잰 것</b>입니다 — 2026-12-12 main 을 폰 폭 390px 로 띄워 보이는 99칸을 하나씩 열고
+     높이 · 누를 것(단추·링크) 수를 셌습니다(이 세션의 임시 자 · scan.js 와 같은 방식). 아래 MEAS 가 그 값입니다.
+   ★ 보험사 전산 목록은 <b>앱 LINKS 그대로</b> 옮겼습니다(JS 아래 JEON) — 주소를 지어 적지 않습니다.
+   ★ 앱이 아닙니다. 고른 파트부터 한 판씩 앱에 넣습니다.
+   ══════════════════════════════════════════════════════════════ */
+:root{color-scheme:light;--ink:#191F28;--sub:#8B95A1;--sub2:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;
+  --point:#3182F6;--point-l:#E8F3FF;--pos:#059669;--pos-l:#ECFDF5;--warn:#D97706;--warn-l:#FFF7ED;--neg:#DC2626;--neg-l:#FEF2F2;--pur:#7C3AED;--pur-l:#F5F3FF;
+  --font:'Pretendard','Malgun Gothic',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:#fff;color:var(--ink)}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 28px 80px}
+h1{font-size:25px;font-weight:800;letter-spacing:-.025em}
+h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:34px 0 12px}
+.lead{margin-top:8px;font-size:14px;color:var(--sub2);line-height:1.6}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.kpi div{flex:1;min-width:150px;background:#F7F9FA;border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.03em}.kpi span{font-size:12.5px;color:var(--sub2);font-weight:600}
+.kpi b small{font-size:15px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:700;font-size:12px;background:#F7F9FA}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.first td{background:var(--point-l)}
+.bars{display:inline-block;height:8px;border-radius:4px;background:var(--point);vertical-align:middle;margin-right:6px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:800;background:var(--point-l);color:var(--point);white-space:nowrap}
+.chip.g{background:var(--pos-l);color:var(--pos)}.chip.w{background:var(--warn-l);color:var(--warn)}.chip.m{background:#F2F4F6;color:var(--sub2)}.chip.n{background:var(--neg-l);color:var(--neg)}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.side{flex:1;min-width:300px}
+.box{background:#F7F9FA;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.box h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.box p,.box li{margin-top:7px;font-size:13.5px;color:var(--sub2);line-height:1.65;font-weight:500}
+.box ul,.box ol{padding-left:18px}.box b{color:var(--ink)}
+.box.q{background:#191F28}.box.q h3,.box.q b{color:#fff}.box.q p,.box.q li{color:#C9D1DA}
+/* 폰 */
+.phone{position:relative;width:390px;flex:0 0 390px;height:820px;background:#0B0D10;border-radius:44px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+.scr{width:370px;height:800px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:700}
+.body{flex:1;overflow:auto;padding:0 14px 18px}.body::-webkit-scrollbar{width:0}
+.cap{font-size:13px;font-weight:800;color:var(--sub2);margin:0 0 8px;text-align:center}
+.ttl{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:4px 2px 10px}
+.seg{display:flex;background:#E5E8EB;border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;height:34px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--sub2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{background:#fff;border-radius:14px;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;margin-bottom:10px}
+.search input{border:0;outline:0;font:inherit;font-size:14px;flex:1;background:none}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+.card h4{font-size:14.5px;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.card h4 small{font-size:11.5px;color:var(--sub);font-weight:600}
+.fav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fav a,.fav button{background:#F7F9FA;border-radius:14px;padding:12px 6px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.3;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fav a i{font-style:normal;width:30px;height:30px;border-radius:10px;background:var(--point);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.fav button{color:var(--sub);border:1.5px dashed #D1D6DB;background:#fff}
+.co{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #F2F4F6}
+.co:first-of-type{border-top:0}
+.co .nm{flex:1;font-size:14px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.co .st{width:22px;height:22px;font-size:15px;color:#D1D6DB}.co .st.on{color:#F5B400}
+.go{height:32px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.go.p{background:var(--point);color:#fff}.go.l{background:#F2F4F6;color:var(--sub2)}.go.x{background:#F7F9FA;color:#C4CAD0}
+.pub{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pub a{height:34px;padding:0 12px;border-radius:10px;background:#F2F4F6;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center}
+.note{font-size:11.5px;color:var(--sub);line-height:1.6;margin:8px 2px 0}
+.tabs{flex:0 0 70px;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:12px}
+.tabs span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#B0B8C1}
+.tabs span i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.55}.tabs span.on{color:var(--ink)}.tabs span.on i{filter:none;opacity:1}
+/* 전 */
+.old .lc{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.old .lc b{font-size:13px;display:block}.old .lc small{font-size:11px;color:var(--sub);display:block;margin:3px 0 7px;line-height:1.45}
+.old .lc span{display:inline-block;background:#EEF2F6;border-radius:7px;font-size:11px;font-weight:700;padding:5px 7px;margin:0 3px 4px 0}
+.old .lc span.dup{background:var(--neg-l);color:var(--neg)}
+.toast{position:absolute;left:14px;right:14px;top:50px;pointer-events:none;background:#191F28;color:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;font-weight:600;line-height:1.5;z-index:6}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:80%;overflow:auto}
+.sheet h3{font-size:18px;font-weight:800}
+.sheet .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sheet .pick button{height:36px;padding:0 12px;border-radius:10px;background:#F2F4F6;font-size:13px;font-weight:700}
+.sheet .pick button.on{background:var(--point);color:#fff}
+</style></head>
+<body><div class="wrap">
+<h1>메뉴 파트별 단순화 — ① 보험사 전산부터</h1>
+<p class="lead">지금 보이는 메뉴 99칸을 폰(390px)으로 하나씩 열어 <b>길이 · 누를 것</b>을 쟀습니다. 파트마다 「몇 칸 → 몇 칸」 과 어떻게 줄일지 한 줄씩 적었고,
+첫 번째 <b>보험사 전산</b>은 전·후 목각까지 그렸습니다. 고르시면 그 파트부터 한 판씩 앱에 넣습니다.</p>
+<div class="kpi" id="kpi"></div>
+
+<h2>파트별 — 지금 · 제안</h2>
+<div id="ptable"></div>
+
+<h2>① 보험사 전산 — 전 · 후</h2>
+<div class="stage">
+  <div><div class="cap" id="oldcap">지금 (앱 그대로)</div><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body old" id="old"></div></div></div></div>
+  <div><div class="cap">바꾼 뒤 — 🔎 찾아보기 (누르면 움직입니다)</div><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body" id="pbody"></div>
+    <div class="tabs"><span><i>🏠</i>오늘</span><span><i>👥</i>고객</span><span class="on"><i>🧰</i>도구</span><span><i>🌱</i>배움</span><span><i>🙋</i>나</span></div><div id="over"></div></div></div></div>
+  <div class="side" id="side"></div>
+</div>
+</div>
+<script>
+var MEAS=[["보험전략실", "mikki", "미끼 레이더", 0, 0], ["하루 시작", "home", "홈", 2646, 43], ["하루 시작", "med_disclosure", "알릴의무/보험금찾아줌", 4066, 4], ["하루 시작", "airep", "TFA 업무관리", 1554, 14], ["하루 시작", "myperf", "내 업적 입력", 410, 1], ["하루 시작", "mytodo", "내 할 일", 441, 2], ["하루 시작", "assistant", "오늘의 AI 비서", 857, 0], ["하루 시작", "voiceasst", "음성 비서", 4985, 8], ["내 고객", "clients", "고객", 1584, 30], ["내 고객", "keep4", "4년 유지관리", 587, 1], ["내 고객", "rjnews", "거절 고객 소식", 1260, 7], ["내 고객", "fact_find", "상담카드·팩트파인딩", 3422, 13], ["증권 분석", "frmake", "보장분석 전&후 만들기", 3422, 13], ["증권 분석", "compare", "제안서 비교", 1282, 10], ["증권 분석", "interpret", "보험 해석", 792, 5], ["상담 도구", "insight", "상품전략기", 0, 0], ["상담 도구", "cs_assist", "AI 상담 어시스턴트", 2880, 9], ["상담 도구", "cs_needs", "니즈 시뮬레이터", 2084, 77], ["상담 도구", "ins_asst", "보험 비서", 1162, 10], ["상담 도구", "cs_gso", "금소법 AI", 373, 1], ["상담 도구", "sangdam", "보장분석 상담자료", 0, 0], ["상담 도구", "kijun", "보험의 기준 · 셀프 점검", 1203, 9], ["상담 도구", "utphoto", "비대면 상담사진·멘트", 267, 2], ["상담 도구", "fp_deck", "재무&보장 상담자료", 3087, 16], ["상담 도구", "dz_guide", "질병 보험가이드", 13550, 48], ["상담 도구", "ta_script", "TA 스크립트", 892, 0], ["상담 도구", "saybook", "보낼 말 모음", 3485, 36], ["상담 도구", "silson5", "30초 TA · 무사고 할인", 971, 1], ["상담 도구", "finance", "재무설계 계산기", 0, 0], ["상담 도구", "calc", "실무 계산기", 3522, 12], ["성장", "edu", "성장 로드맵", 1544, 21], ["성장", "manual", "APEX 사용가이드", 5959, 66], ["성장", "apexmaster", "APEX 마스터 과정", 3953, 28], ["성장", "rej_gym", "거절 근육 훈련", 913, 0], ["성장", "bohum", "보험 마스터 아카데미", 0, 0], ["성장", "academy", "90일 아카데미", 2179, 22], ["성장", "ta_train", "신입 TA 교육", 892, 0], ["성장", "ta_say", "TA 전체 대본", 913, 0], ["성장", "jiin_grow", "지인 8주 성장 프로그램", 954, 0], ["성장", "talkbook", "화법 한 권", 951, 0], ["성장", "fp_talk", "재무설계 실전화법서", 3131, 35], ["성장", "mycoach", "내 코칭", 1054, 1], ["성장", "bcd_lec", "B·C·D 영업 강의", 975, 0], ["성장", "emcenter", "EM 전용 운영센터", 410, 1], ["성장", "educal", "APEX 교육 캘린더", 0, 0], ["성장", "academy_notion", "APEX ACADEMY | 노션", 967, 5], ["투자·경제", "inv_stock", "주식관리", 2349, 15], ["투자·경제", "inv_fund", "펀드관리", 3567, 19], ["투자·경제", "inv_perf", "성과·자산배분", 2954, 13], ["투자·경제", "inv_econ", "경제동향 실시간", 1731, 9], ["계약·청구", "pdel", "증권 전달", 0, 0], ["계약·청구", "contracts", "계약관리 판단", 2160, 25], ["계약·청구", "endorse", "배서 안내서", 2935, 11], ["계약·청구", "claims", "청구·사후관리", 13725, 46], ["계약·청구", "med_silbi", "AI 실비계산기", 534, 4], ["계약·청구", "med_checkup", "AI 건강검진", 540, 1], ["계약·청구", "car_fault", "자동차사고 과실·보상", 0, 0], ["자료 조회", "ref_jeonsan", "보험사 전산", 2837, 76], ["자료 조회", "ref_kcd", "질병코드·특약", 810, 2], ["자료 조회", "ref_surgery", "수술명 검색", 346, 1], ["자료 조회", "ref_hira", "건강보험심사평가원", 344, 1], ["법인 컨설팅", "biz_diag", "사업자 진단", 3239, 20], ["법인 컨설팅", "biz_fund", "정책자금", 6929, 27], ["법인 컨설팅", "biz_tax", "세금컨설팅", 3153, 15], ["법인 컨설팅", "biz_ins", "보험 솔루션", 2761, 15], ["법인 컨설팅", "biz_retire", "퇴직금 관리", 2308, 14], ["법인 컨설팅", "biz_staff", "직원관리", 1415, 14], ["콘텐츠 제작", "content", "콘텐츠 제작", 1141, 8], ["콘텐츠 제작", "news_live", "고객에게 전할 뉴스", 1743, 15], ["콘텐츠 제작", "biz_news", "정책·상품 뉴스", 15382, 76], ["콘텐츠 제작", "blog", "블로그", 3016, 1], ["콘텐츠 제작", "threads", "Threads", 1689, 10], ["콘텐츠 제작", "insta", "인스타그램", 1408, 24], ["콘텐츠 제작", "video", "유튜브&릴스", 1719, 11], ["콘텐츠 제작", "calendar", "콘텐츠 캘린더", 599, 4], ["콘텐츠 제작", "simui", "외부글 심의필터", 420, 1], ["광고·유입", "mkt_meta", "메타 광고 가이드", 1120, 7], ["광고·유입", "mkt_volume", "키워드 검색량", 1088, 3], ["광고·유입", "mkt_combine", "키워드 조합기", 619, 1], ["광고·유입", "mkt_landing", "리드 랜딩페이지", 2184, 10], ["광고·유입", "mkt_card", "디지털 명함", 825, 3], ["광고·유입", "ext_reply", "소상공인 AI 답글", 664, 9], ["광고·유입", "ext_thread", "스레드 반자동발행", 911, 5], ["광고·유입", "ext_naver", "네이버 광고 대량등록기", 1410, 2], ["조직 관리", "crm", "팀·DB 관리", 0, 0], ["조직 관리", "recruit", "채용 대기열", 5581, 32], ["조직 관리", "org", "조직도", 1812, 14], ["조직 관리", "attend", "출근 현황", 827, 3], ["조직 관리", "audit", "감사로그", 590, 10], ["조직 관리", "banner3w", "3W 축하 배너", 1001, 0], ["조직 관리", "report", "대표 브리핑", 961, 5], ["시스템", "me", "나 — 알람 · 내 숫자", 2572, 13], ["시스템", "notice", "공지사항", 1195, 5], ["시스템", "settings", "설정", 1419, 12], ["시스템", "pricing", "요금제·구독", 5069, 11], ["시스템", "terms", "약관·개인정보", 4060, 5], ["시스템", "ready", "출발 점검", 4764, 27], ["시스템", "health", "시스템 점검", 5448, 34], ["시스템", "mycal", "내 캘린더", 1114, 21]];
+var JEON=[{"ic":"🖥️","t":"통합 보험 전산 · 사이버창구 (설계사 로그인)","L":[["🏢 설계사닷컴 · 통합 전산 홈페이지 바로가기","http://xn--989an19aika.com/"]]},{"ic":"🔐","t":"생명보험사 전산 · 설계사 로그인 (회사별 바로가기)","L":[["삼성생명","https://ga.samsunglife.com"],["한화생명","https://hmp.hanwhalife.com/online/ga"],["교보생명","https://ga.kyobo.com"],["신한라이프","https://ga.shinhanlife.co.kr"],["NH농협생명","https://sfa.nhlife.co.kr:8443/"],["미래에셋생명","http://www.loveageplan.com"],["동양생명","http://1004.myangel.co.kr"],["흥국생명","https://sales.heungkuklife.co.kr/"],["KB라이프","https://sfa.kblife.co.kr/"],["메트라이프","http://metplus.metlife.co.kr"],["푸본현대생명","https://ez.fubonhyundai.com/"],["DB생명","http://etopia.idblife.com"],["iM라이프(구 DGB)","https://fgs.dgbfnlife.com:8443"],["AIA생명","https://imap.aia.co.kr"],["라이나생명","https://ga.lina.co.kr"],["처브라이프","http://esmart.chubblife.co.kr"],["ABL생명","http://ga.abllife.co.kr"],["KDB생명","http://kss.kdblife.co.kr"],["하나생명","https://ga.hanalife.co.kr"],["BNP파리바카디프","http://ga.cardif.co.kr"],["IBK연금보험","https://sf.ibki.co.kr/"]]},{"ic":"🔑","t":"손해보험사 전산 · 설계사 로그인 (회사별 바로가기)","L":[["삼성화재","https://erp.samsungfire.com"],["현대해상","https://sp.hi.co.kr"],["DB손해보험","https://www.mdbins.com"],["KB손해보험","https://nsales.kbinsure.co.kr/"],["메리츠화재","http://sales.meritzfire.com"],["한화손해보험","http://portal.hwgeneralins.com"],["NH농협손해보험","https://ss.nhfire.co.kr/"],["흥국화재","https://sales.heungkukfire.co.kr/"],["롯데손해보험","http://lottero.lotteins.co.kr"],["예별손해보험(구 MG)","https://mganet.mggeneralins.com"],["AIG손해보험","https://sso.aig.co.kr/gaLogin/gaLogin.jsp"],["하나손해보험","https://sfa.saleshana.com/index.html"],["라이나손해보험","https://ga.linagi.com/"]]},{"ic":"🏛️","t":"공제·유사보험 전산 (회사별 바로가기)","L":[["우체국보험","https://epostlife.go.kr/LNLNDM10DM.do"],["수협공제","https://www.suhyup-bank.com/"],["신협공제","https://openbank.cu.co.kr/?sub=6000"],["MG새마을금고공제","https://insure.kfcc.co.kr/"],["더케이(교직원공제)","https://www.ktcu.or.kr/MH/MH-P010M01.do"]]},{"ic":"📇","t":"공용 채널 · 협회 · 조회","L":[["생명보험협회","https://www.klia.or.kr"],["손해보험협회","https://www.knia.or.kr"],["보험다모아","https://www.e-insmarket.or.kr"],["내보험찾아줌","https://cont.insure.or.kr"],["건강보험심사평가원","https://www.hira.or.kr"],["홈택스","https://hometax.go.kr"],["KOICD 질병분류","https://www.koicd.kr"]]},{"ic":"🧬","t":"생명보험사 (참고 · 공식 홈페이지)","L":[["삼성생명","https://www.samsunglife.com"],["한화생명","https://www.hanwhalife.com"],["교보생명","https://www.kyobo.com"],["신한라이프","https://www.shinhanlife.co.kr"],["NH농협생명","https://www.nhlife.co.kr"],["미래에셋생명","https://life.miraeasset.com"],["동양생명","https://www.myangel.co.kr"],["흥국생명","https://www.heungkuklife.co.kr"],["KB라이프","https://www.kblife.co.kr"],["메트라이프","https://www.metlife.co.kr"],["푸본현대생명","https://www.fubonhyundai.com"],["DB생명","https://www.idblife.com"],["iM라이프","https://www.imlifeins.co.kr"],["AIA생명","https://www.aia.co.kr"],["라이나생명","https://www.lina.co.kr"],["처브라이프","https://chubblife.co.kr"]]},{"ic":"🛡️","t":"손해보험사 (참고 · 공식 홈페이지)","L":[["삼성화재","https://www.samsungfire.com"],["현대해상","https://www.hi.co.kr"],["DB손해보험","https://www.idbins.com"],["KB손해보험","https://www.kbinsure.co.kr"],["메리츠화재","https://www.meritzfire.com"],["한화손해보험","https://www.hwgeneralins.com"],["NH농협손해보험","https://www.nhfire.co.kr"],["흥국화재","https://www.heungkukfire.co.kr"],["롯데손해보험","https://www.lotteins.co.kr"],["MG손해보험","https://www.mggeneralins.com"],["AXA손해보험","https://www.axa.co.kr"],["하나손해보험","https://www.hanainsure.co.kr"],["캐롯손해보험","https://www.carrotins.com"]]}];
+var SCREEN=844; /* 폰 한 화면 높이(390×844) */
+
+/* ── 파트별 제안 — 묶음 이름은 지금 앱 TABS 그대로 ── */
+var PARTS=[
+ {g:'자료 조회',to:1,first:1,how:'4칸 → <b>🔎 찾아보기</b> 한 칸(탭: 보험사 · 질병코드 · 수술명 · 공용 조회). 보험사 전산의 <b>두 번 적힌 회사 29곳</b>을 한 줄로 · ⭐ 자주 쓰는 회사 맨 위.'},
+ {g:'상담 도구',to:7,how:'15칸 → 7. 상담자료 덱 셋(보장분석 · 재무&보장 · 보험의 기준) → <b>상담자료</b> 1 · 대본 셋(TA 스크립트 · 보낼 말 · 30초 TA) → <b>말하기</b> 1 · AI 넷(상담 어시스턴트 · 니즈 · 보험 비서 · 금소법) → <b>AI 에게 묻기</b> 1 · 계산기 둘 → 1.'},
+ {g:'성장',to:1,how:'16칸 → <b>🌱 성장 로드맵</b> 한 문. 나머지는 그 안 레벨 차례로(지금 로드맵이 이미 그 꼴). EM 운영센터 · 교육 캘린더는 팀 운영으로.'},
+ {g:'하루 시작',to:2,how:'7칸 → <b>오늘</b> + <b>내 할 일</b>. AI 비서 · 음성 비서는 오늘 아래 물어보기 칸 하나로 · 알릴의무는 도구로 · TFA · 내 업적은 팀 운영 / 나로.'},
+ {g:'계약·청구',to:2,how:'7칸 → 2. 증권 전달 · 계약관리 판단 · 배서는 <b>고객 창 CS</b> 단계 도구로 · 청구 · 실비 · 건강검진 · 자동차는 <b>청구</b> 한 칸(탭).'},
+ {g:'콘텐츠 제작',to:1,how:'9칸 → <b>콘텐츠 만들기</b> 1(블로그 · Threads · 인스타 · 유튜브는 안의 탭) · 뉴스 둘은 그 안 「소재」 · 심의필터는 만들기 마지막 걸음.'},
+ {g:'광고·유입',to:1,how:'8칸 → <b>광고 · 유입</b> 1(탭). 바깥 사이트로 보내는 것 넷(스레드 반자동 · 네이버 대량등록 · 검색량 · 소상공인 답글)은 링크 줄로.'},
+ {g:'시스템',to:2,how:'8칸 → <b>나</b> + <b>설정</b>. 출발 점검 · 시스템 점검 · 약관은 설정 안으로 · 공지 · 캘린더 · 요금제는 나 안으로.'},
+ {g:'법인 컨설팅',to:1,how:'6칸 → <b>법인</b> 1(탭) · 모듈로 켜는 분만.'},
+ {g:'조직 관리',to:2,how:'7칸 → <b>팀 · DB 관리</b> + <b>팀 브리핑</b>. 조직도 · 출근 · 감사로그 · 채용 · 축하 배너는 그 안 탭 · 팀장만.'},
+ {g:'투자·경제',to:1,how:'4칸 → <b>투자</b> 1(탭) · 모듈로 켜는 분만.'},
+ {g:'내 고객',to:1,how:'4칸 → <b>고객</b> 1. 4년 유지관리 · 거절 고객 소식은 명단 거르기로 · 상담카드는 고객 창 AP 단계 도구로.'},
+ {g:'증권 분석',to:1,how:'3칸 → <b>보장분석</b> 1(전&후 안에 제안서 비교 · 보험 해석 탭). 고객 창 AP 단계에서도 열림.'},
+ {g:'보험전략실',to:1,how:'그대로 — 본사 전용(미끼 레이더).'}
+];
+function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function sum(g,k){return MEAS.filter(function(r){return r[0]===g;}).reduce(function(a,r){return a+r[k];},0);}
+function cnt(g){return MEAS.filter(function(r){return r[0]===g;}).length;}
+
+(function table(){
+  var tot=MEAS.length,toT=PARTS.reduce(function(a,p){return a+p.to;},0),H=MEAS.reduce(function(a,r){return a+r[3];},0),B=MEAS.reduce(function(a,r){return a+r[4];},0);
+  document.getElementById('kpi').innerHTML='<div><b>'+tot+' <small>→ '+toT+'</small></b><span>메뉴 칸 (보이는 것)</span></div><div><b>'+Math.round(H/SCREEN)+'</b><span>다 펴면 폰 몇 화면인가</span></div><div><b>'+B.toLocaleString()+'</b><span>누를 것(단추 · 링크) 합</span></div><div><b>14</b><span>파트 — 위에서부터 차례로</span></div>';
+  var max=0;PARTS.forEach(function(p){max=Math.max(max,sum(p.g,3));});
+  var h='<table><tr><th>차례</th><th>파트</th><th class="n">칸</th><th class="n">폰 화면</th><th class="n">누를 것</th><th>어떻게 줄이나</th><th class="n">→ 칸</th></tr>';
+  PARTS.forEach(function(p,i){var hh=sum(p.g,3);
+    h+='<tr class="'+(p.first?'first':'')+'"><td>'+(p.first?'<span class="chip">① 지금</span>':'<span class="chip m">'+(i+1)+'</span>')+'</td><td style="white-space:nowrap"><b>'+E(p.g)+'</b></td><td class="n">'+cnt(p.g)+'</td><td class="n"><span class="bars" style="width:'+Math.round(hh/max*60)+'px"></span>'+(hh/SCREEN).toFixed(1)+'</td><td class="n">'+sum(p.g,4)+'</td><td>'+p.how+'</td><td class="n"><b>'+p.to+'</b></td></tr>';});
+  h+='</table><p class="note">차례는 사장님 말씀대로 보험사 전산(자료 조회)을 맨 앞에 두고, 나머지는 <b>폰에서 긴 순서</b>입니다. 「폰 화면」 = 그 파트 화면을 다 펴서 이은 길이 ÷ 폰 한 화면. 칸을 줄여도 <b>지우는 화면은 없습니다</b> — 서랍에 서는 자리만 바뀌고 주소 · 찾기 · 음성으로는 그대로 열립니다(CLAUDE.md 6번).</p>';
+  document.getElementById('ptable').innerHTML=h;
+})();
+
+/* ── 보험사 전산 — 지금 ── */
+(function old(){
+  var homeNames={};JEON[5].L.concat(JEON[6].L).forEach(function(x){homeNames[x[0]]=1;});
+  var loginNames={};JEON[1].L.concat(JEON[2].L).forEach(function(x){loginNames[x[0]]=1;});
+  var h='<div class="ttl" style="font-size:19px">🏢 보험사 전산</div>';
+  JEON.forEach(function(c,ci){
+    h+='<div class="lc"><b>'+c.ic+' '+E(c.t)+'</b><small>'+c.L.length+'개</small>';
+    c.L.forEach(function(x){var dup=(ci===1||ci===2)?homeNames[x[0]]:(ci>=5?loginNames[x[0]]:0);if(ci===4&&/내보험찾아줌|건강보험심사평가원/.test(x[0]))dup=1;
+      h+='<span class="'+(dup?'dup':'')+'">'+E(x[0])+' ↗</span>';});
+    h+='</div>';});
+  h+='<div class="note"><span class="chip n">빨강</span> = 이 화면이나 다른 메뉴에 <b>한 번 더</b> 있는 것</div>';
+  document.getElementById('old').innerHTML=h;
+  document.getElementById('oldcap').textContent='지금 (앱 그대로 · 폰 '+(MEAS.filter(function(r){return r[1]==="ref_jeonsan";})[0][3]/SCREEN).toFixed(1)+'화면)';
+})();
+
+/* ── 바꾼 뒤 ── */
+var CO=[]; /* {n, kind, login, home} — 앱 LINKS 를 회사 이름으로 한 줄씩 */
+(function(){
+  var idx={};
+  function put(n,kind,key,u){var k=n.replace(/\(.*\)/,'').trim();if(!idx[k]){idx[k]={n:n,kind:kind,login:'',home:''};CO.push(idx[k]);}idx[k][key]=u;if(key==='login')idx[k].n=n;}
+  JEON[1].L.forEach(function(x){put(x[0],'생명','login',x[1]);});
+  JEON[2].L.forEach(function(x){put(x[0],'손해','login',x[1]);});
+  JEON[3].L.forEach(function(x){put(x[0],'공제','login',x[1]);});
+  JEON[5].L.forEach(function(x){put(x[0],'생명','home',x[1]);});
+  JEON[6].L.forEach(function(x){put(x[0],'손해','home',x[1]);});
+})();
+var S={tab:'보험사',kind:'생명',q:'',fav:['삼성생명','한화생명','메트라이프','삼성화재','현대해상','DB손해보험'],toast:'',sheet:false};
+function favOf(n){return S.fav.indexOf(n)>=0;}
+function coRow(c){
+  return '<div class="co"><button class="st'+(favOf(c.n)?' on':'')+'" data-act="star" data-n="'+E(c.n)+'" aria-label="자주 쓰는 회사">★</button><div class="nm">'+E(c.n)+'</div>'+
+    (c.login?'<a class="go p" href="'+E(c.login)+'" target="_blank" rel="noopener">전산 ↗</a>':'<span class="go x">전산 없음</span>')+
+    (c.home?'<a class="go l" href="'+E(c.home)+'" target="_blank" rel="noopener">홈페이지</a>':'')+'</div>';
+}
+function vJeon(){
+  var h='<div class="search">🔍<input id="q" placeholder="회사 이름 — 「메트」 「현대」" value="'+E(S.q)+'"></div>';
+  if(!S.q){
+    h+='<div class="card"><h4>⭐ 자주 쓰는 회사 <small>누르면 바로 전산</small></h4><div class="fav">';
+    S.fav.forEach(function(n){var c=CO.filter(function(x){return x.n===n;})[0];if(!c)return;
+      h+='<a href="'+E(c.login||c.home)+'" target="_blank" rel="noopener"><i>'+E(n.slice(0,1))+'</i>'+E(n)+'</a>';});
+    h+='<button data-act="favs">＋ 고르기</button></div></div>';
+    var T=JEON[0].L[0];
+    h+='<div class="card"><div class="co"><div class="nm">🖥️ 통합 전산 · 설계사닷컴</div><a class="go p" href="'+E(T[1])+'" target="_blank" rel="noopener">열기 ↗</a></div></div>';
+  }
+  var list=CO.filter(function(c){return S.q?c.n.indexOf(S.q)>=0:c.kind===S.kind;});
+  h+='<div class="card">';
+  if(!S.q){h+='<div class="seg" style="margin-bottom:6px">';['생명','손해','공제'].forEach(function(k){var n=CO.filter(function(c){return c.kind===k;}).length;h+='<button data-act="kind" data-k="'+k+'" class="'+(S.kind===k?'on':'')+'">'+k+' '+n+'</button>';});h+='</div>';}
+  list.forEach(function(c){h+=coRow(c);});
+  if(!list.length)h+='<div class="note">「'+E(S.q)+'」 회사가 목록에 없습니다.</div>';
+  h+='</div>';
+  if(!S.q)h+='<div class="note">회사 한 줄에 <b>전산</b> · <b>홈페이지</b> 둘. 지금 화면에 두 번 적힌 회사가 한 번만 섭니다. ★ 를 누르면 맨 위로 올라갑니다(이 기기에 기억).</div>';
+  return h;
+}
+function vPub(){
+  var h='<div class="card"><h4>공용 조회 <small>협회 · 공시 · 조회</small></h4><div class="pub">';
+  JEON[4].L.forEach(function(x){h+='<a href="'+E(x[1])+'" target="_blank" rel="noopener">'+E(x[0])+' ↗</a>';});
+  return h+'</div><div class="note">지금 따로 선 메뉴 「건강보험심사평가원」 과 숨은 「보험금 찾아줌」 이 여기 한 줄로 들어옵니다.</div></div>';
+}
+function vKcd(){return '<div class="card"><h4>📕 질병코드 · 특약</h4><div class="search" style="background:#F7F9FA;margin-top:10px">🔍<input placeholder="병명 · 코드 — 「갑상선」 「C73」"></div><div class="note">지금 「질병코드·특약」 화면 그대로 이 탭에 섭니다(폰 1화면).</div></div>';}
+function vSur(){return '<div class="card"><h4>🔪 수술명 검색</h4><div class="search" style="background:#F7F9FA;margin-top:10px">🔍<input placeholder="수술 이름 — 「복강경」"></div><div class="note">지금 「수술명 검색」 화면 그대로(폰 반 화면).</div></div>';}
+function render(){
+  var h='<div class="ttl">🔎 찾아보기</div><div class="seg">';
+  [['보험사','🏢 보험사'],['질병','📕 질병코드'],['수술','🔪 수술명'],['공용','🔗 공용']].forEach(function(t){h+='<button data-act="tab" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>';});
+  h+='</div>'+(S.tab==='보험사'?vJeon():S.tab==='질병'?vKcd():S.tab==='수술'?vSur():vPub());
+  var b=document.getElementById('pbody'),y=b.scrollTop;b.innerHTML=h;b.scrollTop=y;
+  var o='';
+  if(S.sheet){o+='<div class="dim" data-act="close"><div class="sheet"><h3>자주 쓰는 회사 고르기</h3><div class="note">내가 일하는 회사만 고르세요 — 처음 한 번. 6~9곳이 한 화면에 들어갑니다.</div><div class="pick">';
+    CO.forEach(function(c){if(c.kind==='공제'&&!c.login)return;o+='<button data-act="star" data-n="'+E(c.n)+'" class="'+(favOf(c.n)?'on':'')+'">'+E(c.n)+'</button>';});
+    o+='</div><button data-act="close" style="margin-top:14px;width:100%;height:48px;border-radius:14px;background:var(--point);color:#fff;font-weight:800">다 골랐어요</button></div></div>';}
+  if(S.toast)o+='<div class="toast">'+E(S.toast)+'</div>';
+  document.getElementById('over').innerHTML=o;
+  var q=document.getElementById('q');if(q){q.oninput=function(){S.q=q.value.trim();render();var n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length);};}
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');if(!a)return;
+  if(a.classList.contains('dim')&&e.target!==a)return; /* 시트 안 빈 곳을 누른 것 — 닫지 않음 */var act=a.getAttribute('data-act');S.toast='';
+  if(act==='tab')S.tab=a.getAttribute('data-t');
+  else if(act==='kind')S.kind=a.getAttribute('data-k');
+  else if(act==='star'){var n=a.getAttribute('data-n'),i=S.fav.indexOf(n);if(i>=0)S.fav.splice(i,1);else S.fav.push(n);if(!S.sheet)S.toast=n+(i>=0?' — 자주 쓰는 회사에서 뺐어요':' — 맨 위에 올렸어요');}
+  else if(act==='favs')S.sheet=true;
+  else if(act==='close')S.sheet=false;
+  render();
+});
+(function side(){
+  var dupN=JEON[5].L.length+JEON[6].L.length, homeOnly=CO.filter(function(c){return !c.login&&c.home;}).map(function(c){return c.n;});
+  var all=JEON.reduce(function(a,c){return a+c.L.length;},0);
+  document.getElementById('side').innerHTML=
+   '<div class="box"><h3>지금 — 잰 것</h3><ul><li>폰에서 <b>'+(MEAS.filter(function(r){return r[1]==='ref_jeonsan';})[0][3]/SCREEN).toFixed(1)+'화면</b> · 누를 것 <b>'+all+'개</b> · 카드 일곱.</li><li>같은 회사가 <b>두 번</b> — 「전산」 카드와 「공식 홈페이지」 카드에 '+dupN+'줄. 찾는 회사가 어느 카드에 있는지 매번 훑어야 합니다.</li><li>「공용 채널」 의 <b>심평원 · 내보험찾아줌</b>은 따로 선 메뉴(건강보험심사평가원 · 숨은 보험금 찾아줌)와 겹칩니다.</li><li>「자료 조회」 묶음의 나머지 셋(질병코드 · 수술명 · 심평원)은 <b>폰 1화면도 안 되는</b> 작은 화면인데 메뉴 칸을 하나씩 씁니다.</li></ul></div>'+
+   '<div class="box"><h3>바꾼 뒤</h3><ol><li>메뉴 <b>4칸 → 1칸</b> 「🔎 찾아보기」 — 위 탭 넷.</li><li><b>⭐ 자주 쓰는 회사</b> 맨 위 — 처음 한 번 고르면 다음부터 한 번에 전산(이 기기에 기억 · 서버 안 부름).</li><li><b>회사 한 줄</b>에 [전산] [홈페이지] — 두 번 적힌 줄이 사라집니다. 생명 · 손해 · 공제 탭과 이름 찾기.</li><li>통합 전산(설계사닷컴)은 한 줄로 맨 위.</li></ol></div>'+
+   '<div class="box q"><h3>⚠ 확인할 것 — 지어내지 않으려고 비워 둔 곳</h3><ul><li><b>홈페이지만 있고 전산 주소가 없는 회사</b>: '+homeOnly.map(E).join(' · ')+'. 「전산 없음」 으로 두었습니다 — 주소를 아시면 알려 주세요.</li><li>손해보험 전산엔 <b>「예별손해보험(구 MG)」</b>, 홈페이지엔 <b>「MG손해보험」</b> — 같은 회사로 합쳐도 될지 여쭙니다(지금 그림은 따로 둠).</li><li>회사 주소는 앱 지금 목록 그대로입니다. 넣기 전에 주소가 살아 있는지 한 번 열어 재겠습니다.</li></ul></div>'+
+   '<div class="box"><h3>다음 차례</h3><p>표의 ② <b>상담 도구 15 → 7</b>. 이것을 승인하시면 ①을 앱에 넣으면서 ② 목각을 그립니다.</p></div>';
+})();
+render();
+</script>
+</body></html>

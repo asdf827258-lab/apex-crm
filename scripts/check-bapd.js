@@ -238,10 +238,11 @@ console.log('\n[10] 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬
   is(r0.type === '공백발견형' && /얼마 내세요/.test(r0.anchor) && r0.miss.length && /\d/.test(r0.line) === false, '아무것도 없으면 숫자를 지어내지 않고 「지금 매달 보험에 얼마 내세요?」 부터 — ' + r0.anchor);
   Q.S.ff.worry = ['간병 · 요양']; Q.S.ff.note = '맞벌이';
   const ft = Q.ffText(o);
-  is(/45세 남/.test(ft) && /지금 보험: 3건/.test(ft) && /간병 · 요양 F/.test(ft) && /걱정 · 돈 계획: 간병 · 요양/.test(ft) && !/홍길동/.test(ft), 'AI · 요약 · 카톡에 같이 가는 팩트 — 이름은 없다(3번)');
+  is(/45세 남/.test(ft) && /지금 보험: 3건/.test(ft) && /간병 · 요양 F/.test(ft) && /걱정 · 돈 계획[^\n]*간병 · 요양/.test(ft) && !/홍길동/.test(ft), 'AI · 요약 · 카톡에 같이 가는 팩트 — 이름은 없다(3번)');
   /* 세 화면 · 띠 */
   Q.S.view = 'brain'; const pb = Q.page();
-  is(/🧭 상담 방향 잡기/.test(pb) && /전·후 만들기에서 읽은 것/.test(pb) && /👂 고객이 한 말/.test(pb) && !/bapdGo/.test(pb), '🧠 두뇌 — 읽은 팩트 · 걱정 · 건강 · 상황 · 고객이 한 말 · 「상담 방향 잡기」');
+  /* 판 X827 — 「선택없이 이 고객의 상황과 보험을 풀어줘야지」: 칩 · 「방향 잡기」 단추 대신 한 장에 읽어 둔다 (이 화면의 자는 check-bacut [8]) */
+  is(/이 고객을 읽었습니다/.test(pb) && /이 고객은/.test(pb) && /아직 모르는 것/.test(pb) && /고객이 직접 한 말/.test(pb) && !/bapdChip\('(job|worry|health|sit)'/.test(pb) && !/bapdGo/.test(pb), '🧠 두뇌 — 고를 것 없이 읽은 팩트 · 모르는 것은 묻기 · 고객이 한 말은 적어 두는 칸');
   Q.S.dirR = r1; Q.S.dirA = null;
   const pd = Q.dirOut();
   is(/재배치형/.test(pd) && /처음 물을 말/.test(pd) && /bapdSw\('bapd:sum'\)/.test(pd) && /bapdSw\('bapd:kakao'\)/.test(pd), '방향 카드 → 📄 제안서 요약 · 💬 카톡으로 바로 넘어가는 단추');

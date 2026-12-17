@@ -22,6 +22,7 @@
      [13] ★★ 판 X515 — 고객 탭 목록(시안 rCust · rList): 담당자 · 찾기는 예전 그대로 거친 줄 · 단계 칩 · 한 줄 칸 · 넣기 · 예전 화면 길
      [15] ★★ 판 X585 — ✏️ 실명 한 번에 적기: 가린 이름만 있는 분만 띠 · 시트 · 저장은 있던 cmRealSet 만(배정 DB · 실명 있는 분 · 빈 칸은 안 건드림)
      [16] ★★ 판 X585 — 👤 배정 DB 의 실명을 자동으로: cmName = 실명표 → 이어진 줄(client_id) → 같은 담당자 · 같은 모양 딱 한 분. 둘이 다르면 안 씀 · 서버 더 안 부름
+     [17] ★★ 판 X982 — 지금 상황 「개업 · 사업」 + 🏢 법인 모듈 꺼짐 → 켜기 한 줄(MOD_LIST · modSet 만) · 켜짐 · 모름 · 다른 상황엔 안 섬
      [10] ★ 이분 여정 — 「지금」 칸을 단계 · 약속 날로 세고, 보낸 날은 지어 붙이지 않는다 · 보낼 말 · 자세히 시트
    ═══════════════════════════════════════════════════════════════ */
 'use strict';
@@ -179,7 +180,10 @@ B = box({}); h = paint(B);
 is(/<button type="button" class="past"[^>]*>첫 전화/.test(h) && /<button type="button" class="cur"[^>]*>첫 만남/.test(h) && /<button type="button" class=""[^>]*>보장분석</.test(h),
   '단계 여섯 칸(시안 그대로) — AP 면 첫 전화 지남 · 첫 만남 지금 · 보장분석은 아직');
 B = box({}, { stage: 'PC' }); let hp = paint(B);
-is(/class="past"[^>]*>보장분석/.test(hp) && /class="cur"[^>]*>제안/.test(hp), '제안(PC)이면 보장분석 칸은 「지남」 — 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜짐');
+/* 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약」 — AP 가 만남 · 보장분석 · 제안을 다 품어, PC(청약)면 그 셋이 「지남」 · 청약이 「지금」 */
+is(/class="past"[^>]*>보장분석/.test(hp) && /class="past"[^>]*>제안/.test(hp) && /class="cur"[^>]*>청약<small>PC/.test(hp), '청약(PC)이면 보장분석 · 제안 칸은 「지남」 — 라이브에 따로 된 단계가 없어 「지금」 으로는 안 켜짐');
+{ const ho = paint(box({}, { stage: 'CS' })), hd = paint(box({}, { stage: '증권전달' }));
+  is(/class="cur"[^>]*>청약<small>PC/.test(ho) && /class="cur"[^>]*>관리<small>CS/.test(hd), '옛 뜻 「CS」(청약 중)는 청약(PC) 칸 · 증권전달은 관리(CS) 칸이 「지금」'); }
 B = box({}); h = paint(B);
 is(B.win.classList.contains('cv2-on'), '창에 새 화면 표(cv2-on)가 붙는다');
 is(/간병·노후 — 간병인 · 치매/.test(h) && B.g.CUS_V2.catPick(B.g.OSC.current).why === '걱정 한마디' && !/\(걱정 한마디\)/.test(h) && /cusV2Rec\(\)">자세히</.test(h),
@@ -232,8 +236,8 @@ is(/기한 지남 · 보장분석 결과 전화/.test(h), '다음 할 일 — �
 console.log('\n[10] 이분 여정 · 보낼 말 · 자세히');
 const J = (st, appt) => { const b = box({}, { stage: st, appt }); return b.g.CUS_V2.jNow(b.g.OSC.current); };
 is(J('미접촉') === 'call' && J('TA', '2026-11-25T05:00:00Z') === 'ok' && J('AP', '2026-11-21T05:00:00Z') === 'eve' && J('AP', '2026-11-20T05:00:00Z') === 'go' &&
-   J('AP', '2026-11-18T05:00:00Z') === 'thanks' && J('AP') === 'meet' && J('PC') === 'later' && J('CS') === 'signed' && J('계약완료') === 'pdel' && J('증권전달') === 'done' && J('거절') === null,
-  '「지금」 칸 — 첫 전화 · 약속 멀면 예약 확인 · 내일 전날 확인 · 오늘 당일 출발 · 지났으면 감사 · PC 보류 · CS 계약 감사 · 계약완료 증권 전달 · 거절은 없음');
+   J('AP', '2026-11-18T05:00:00Z') === 'thanks' && J('AP') === 'meet' && J('PC') === 'signed' && J('CS') === 'signed' && J('계약완료') === 'pdel' && J('증권전달') === 'done' && J('거절') === null,
+  '「지금」 칸 — 첫 전화 · 약속 멀면 예약 확인 · 내일 전날 확인 · 오늘 당일 출발 · 지났으면 감사 · 청약(PC · 옛 뜻 CS) 계약 감사 · 계약완료 증권 전달 · 거절은 없음 (판 X858)');
 B = box({}, { stage: 'AP', appt: '2026-11-21T05:00:00Z' }); h = paint(B);
 const jr = h.slice(h.indexOf('<b>이분 여정</b>'), h.indexOf('<b>아는 것</b>'));
 is(h.indexOf('class="recc"') < h.indexOf('<b>이분 여정</b>') && h.indexOf('<b>이분 여정</b>') < h.indexOf('<b>아는 것</b>') && (jr.match(/class="jr-r /g) || []).length === 10,
@@ -541,6 +545,25 @@ console.log('\n[X720] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장�
     '고객 창 보장 탭 단추 이름 「보장분석 전&후 만들기」 → 「📝 보장분석 자료만들기」 · 이어서 연락 줄은 cus-v2 한 곳');
   const bs = SRC.slice(SRC.indexOf('function baTouch'), SRC.indexOf('/* 고객 화면 칸 — 오늘 보낼 만한 글'));
   is(bs.length > 50 && !/localStorage|\.from\(|\.rpc\(/.test(bs), '저장 없음 · 서버 안 부름');
+}
+
+console.log('\n[17] 🏢 판 X982 — 지금 상황 「개업 · 사업」 인데 법인 모듈이 꺼져 있으면 켜기 한 줄 (사장님 고른 안 2026-12-16 「사업자 고객 → 법인 모듈」)');
+{
+  const MODS = [{ k: 'biz', e: '🏢', t: '법인', g: ['법인 컨설팅'], d: '사업자 진단 · 정책자금 · 법인 세금 · 퇴직금' }];
+  const biz = { care: '개업 · 사업', worry: '', fam: '', touch: [] };
+  const mk = (meta, on) => { const X = box({}, { meta }); X.g.MOD_LIST = MODS; X.g.__set = [];
+    if (on !== undefined) { X.g.modOn = k => (k === 'biz' ? on : true); X.g.modSet = (k, v) => { X.g.__set.push([k, v]); on = v; }; }
+    return X; };
+  let X = mk(biz, false), hh = paint(X);
+  is(/data-mod-hint="biz"/.test(hh) && /🏢 <b>법인<\/b> 일이 꺼져 있어요/.test(hh) && /사업자 진단 · 정책자금/.test(hh) && /cusV2ModOn\('biz'\)/.test(hh),
+    '★ 개업 · 사업 + 법인 꺼짐 → 「🏢 법인 일이 꺼져 있어요 … 켜기」 한 줄 (이름 · 설명은 MOD_LIST 에서)');
+  X.g.cusV2ModOn('biz'); X.flush();
+  is(X.g.__set.length === 1 && X.g.__set[0][0] === 'biz' && X.g.__set[0][1] === true && !/data-mod-hint/.test(X.els.cv2Box.innerHTML),
+    '★ 켜기 → 있던 modSet(biz, true) 하나만 부르고, 다시 그리면 그 줄이 사라진다');
+  is(!/data-mod-hint/.test(paint(mk(biz, true))), '법인이 이미 켜져 있으면 안 섭니다');
+  is(!/data-mod-hint/.test(paint(mk(biz))), '켜졌는지 모르면(modOn 없음) 안 섭니다 — 모름을 꺼짐으로 단정해 조르지 않음 (1번)');
+  is(!/data-mod-hint/.test(paint(mk({ care: '결혼 준비', worry: '', fam: '', touch: [] }, false))), '다른 상황이면 법인이 꺼져 있어도 안 섭니다');
+  is(/\.cv2 \.sit-mod button\{[^}]*min-height:44px/.test(SRC), '켜기 단추는 44px');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 고객 화면은 예전 고객 창을 안 깨고 시안 차례로 섭니다');

@@ -79,6 +79,9 @@ const CARD = () => {
   await new Promise(r => srv.listen(PORT, r));
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  /* ✂ 판 X847 — 「한눈에」 는 고객 창에서 한 줄로 접힌 채 섭니다(cuwFold). 이 자는 <b>적힌 것이 참인가</b>를 재므로
+     편 기기로 엽니다(apex_cuw_open_v1 — 사람이 「펴기」 를 한 번 누른 것과 같습니다) */
+  await ctx.addInitScript(() => { try { localStorage.setItem('apex_cuw_open_v1', '{"sum":1}'); } catch (e) {} });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push('' + (e && e.message)));
   await p.goto('http://127.0.0.1:' + PORT + '/app/index.html', { waitUntil: 'domcontentloaded' });
