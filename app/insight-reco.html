@@ -210,7 +210,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media print{.bar,.fprep,.fsw .seg,.key{display:none!important}.box{break-inside:avoid}body{background:#fff}}
 /* 🧭 상담 레일 (판 X991) — A안: 넓은 화면 오른쪽 목록 · B안: 좁은 화면 아래 띠 · 순서는 상담자료/fam-rail.js 한 곳 */
 .rl{display:none}body.rlon .rl{display:block}
-.rla{position:fixed;top:68px;right:12px;bottom:12px;width:300px;z-index:19;background:var(--t-card);border:1px solid var(--t-line);border-radius:18px;padding:14px 12px 12px;overflow:auto}
+.rla{position:fixed;top:68px;right:12px;bottom:calc(12px + var(--rlsafe,0px));width:300px;z-index:19;background:var(--t-card);border:1px solid var(--t-line);border-radius:18px;padding:14px 12px 12px;overflow:auto}
 .rla h3{margin:0 4px 8px;font-size:16px}
 .rlph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .rlph span{font-size:12px;font-weight:800;text-align:center;padding:6px 2px;border-radius:8px;background:var(--t-bg);color:var(--t-sub)}
@@ -227,16 +227,16 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 .rlnav button{min-height:48px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;padding:4px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .rlnav button.nx{background:var(--t-point);color:var(--t-point-on);border-color:var(--t-point);text-align:right}
 .rlnav button:disabled{opacity:.45;cursor:default}.rlnav small{display:block;font-size:11px;font-weight:600;opacity:.85}
-.rlb{position:fixed;left:0;right:0;bottom:0;z-index:19;background:var(--t-card);border-top:1px solid var(--t-line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.rlb{position:fixed;left:0;right:var(--rlright,0px);bottom:var(--rlsafe,0px);z-index:19;background:var(--t-card);border-top:1px solid var(--t-line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .rlb .top{display:flex;gap:8px;align-items:center;max-width:760px;margin:0 auto}.rlb .rlask,.rlb .rlnav{max-width:760px;margin-left:auto;margin-right:auto}
 .rlb .cnt{border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink);border-radius:999px;padding:4px 12px;min-height:40px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;flex:none}
 .rlbar{flex:1;display:flex;gap:2px}.rlbar i{flex:1;height:6px;border-radius:3px;background:var(--t-line)}.rlbar i.dn{background:var(--t-point-l)}.rlbar i.on{background:var(--t-point)}
 .rlb .rlask{margin:6px auto;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlb .rlask b{display:inline;margin-right:6px}
-.rlsheet{position:fixed;left:8px;right:8px;bottom:150px;max-width:520px;margin:0 auto;max-height:60vh;overflow:auto;z-index:21;background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.rlsheet{position:fixed;left:8px;right:8px;bottom:calc(150px + var(--rlsafe,0px));max-width:520px;margin:0 auto;max-height:60vh;overflow:auto;z-index:21;background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
 #railT[aria-pressed="true"]{background:var(--t-point-l);color:var(--t-point-d)}
-#famDeck{position:fixed;inset:0;z-index:40;background:#fff;display:none}#famDeck iframe{width:100%;height:100%;border:0;display:block}
+#famDeck{position:fixed;inset:0;bottom:calc(var(--rlsafe,0px) + var(--rlbh,0px));z-index:40;background:#fff;display:none}#famDeck iframe{width:100%;height:100%;border:0;display:block}
 @media (min-width:1280px){body.rlon{padding-right:324px}body.rlon .rlb,body.rlon .rlsheet{display:none!important}body.rlon #famDeck{right:324px}}
-@media (max-width:1279px){body.rlon .rla{display:none}body.rlon .wrap{padding-bottom:170px}body.rlon .key{bottom:160px}}
+@media (max-width:1279px){body.rlon .rla{display:none}body.rlon .wrap{padding-bottom:calc(170px + var(--rlsafe,0px))}body.rlon .key{bottom:calc(160px + var(--rlsafe,0px))}}
 @media print{.rl,.rlsheet,#famDeck,#railT{display:none!important}body.rlon{padding:0!important}}
 </style>
 </head>
@@ -869,6 +869,22 @@ const DECK_URL = '상담자료/가족설계_상담자료.html?from=reco';
 const deckNo = i => RAIL.slice(0, i + 1).filter(r => r.t).length;
 const railLab = i => { const r = RAIL[i]; return r ? (r.t ? deckNo(i) + ' ' : '') + r.nm : ''; };
 const deckOpen = () => $('famDeck').style.display === 'block';
+/* 판 X993 — 앱(index.html) 안에서 열리면 앱이 이 틀 위에 띄워 둔 것들이 있다 — 폰에서 「← 앞 장 · 다음 장」 을 통째로 덮었다
+   (2026-12-17 설계사 동선 시험). 걸개는 여기 한 곳 (8번): 넓은 띠는 아래를, 동그란 단추는 오른쪽을 비킨다 */
+const RL_HOST = { bottom: ['.fin-float', '#tabBar'], side: ['#osVaFab', '#osGuideFab'] };
+function railSafe() {
+  let fe = null, pd = null; try { fe = window.frameElement; pd = parent.document; } catch (e) {}
+  let b = 0, r = 0;
+  if (fe && pd) {
+    const F = fe.getBoundingClientRect(), shown = el => { if (!el) return null; const s = parent.getComputedStyle(el), q = el.getBoundingClientRect();
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 && q.width > 0 && q.height > 0 && q.right > F.left && q.left < F.right && q.bottom > F.top && q.top < F.bottom ? q : null; };
+    const all = sel => Array.from(pd.querySelectorAll(sel)).map(shown).filter(Boolean);
+    RL_HOST.bottom.forEach(sel => all(sel).forEach(q => { if (q.top > F.top + F.height / 2) b = Math.max(b, F.bottom - q.top + 4); }));
+    RL_HOST.side.forEach(sel => all(sel).forEach(q => { if (q.bottom > F.bottom - b - 170 && q.top < F.bottom - b) r = Math.max(r, F.right - q.left + 6); }));
+  }
+  /* 폰에서 덱이 덮여도 아래 띠(n/17 · 여쭐 말 · 앞뒤)는 그 아래에 남는다 — 넓은 화면 A안처럼 순서가 늘 보인다 */
+  const rb = $('rlb'), bh = rb && getComputedStyle(rb).display !== 'none' ? rb.offsetHeight : 0;
+  const d = document.documentElement.style; d.setProperty('--rlsafe', Math.round(b) + 'px'); d.setProperty('--rlright', Math.round(r) + 'px'); d.setProperty('--rlbh', bh + 'px'); }
 function railRender() {
   if (!RAIL.length) return;
   const cur = RAIL[RAIL_AT], phs = ['TA', 'AP', 'PC', 'CS'], pi = phs.indexOf(cur.ph);
@@ -877,21 +893,22 @@ function railRender() {
     if (r.ph !== ph) { ph = r.ph; list += `<div class="rlg">${ph} · ${esc(RPH[ph] || '')}</div>`; }
     list += `<button type="button" class="rli${i < RAIL_AT ? ' dn' : ''}${i === RAIL_AT ? ' on' : ''}" data-rl="${i}"${i === RAIL_AT ? ' aria-current="step"' : ''}><span class="mk">${i < RAIL_AT ? '✓' : i === RAIL_AT ? '●' : '○'}</span><span class="no">${r.t ? deckNo(i) : ''}</span><span>${esc(r.nm)}</span>${r.app ? '<span class="ap">앱 화면</span>' : ''}</button>`; });
   const pv = RAIL[RAIL_AT - 1], nx = RAIL[RAIL_AT + 1];
-  const nav = `<div class="rlnav"><button type="button" data-rlgo="-1"${pv ? '' : ' disabled'}><small>← 앞 장</small>${pv ? esc(railLab(RAIL_AT - 1)) : '처음'}</button><button type="button" class="nx" data-rlgo="1"${nx ? '' : ' disabled'}><small>다음 장 →</small>${nx ? esc(railLab(RAIL_AT + 1)) : '끝'}</button></div>`;
+  const fill = deckOpen() && !!cur.t && RAIL_LEFT > 0;
+  const nav = `<div class="rlnav"><button type="button" data-rlgo="-1"${pv ? '' : ' disabled'}><small>← 앞 장</small>${pv ? esc(railLab(RAIL_AT - 1)) : '처음'}</button>${fill ? `<button type="button" class="nx" data-rlgo="1"><small>다음 ▶</small>그림 채우기 · ${RAIL_LEFT}번 남음</button>` : `<button type="button" class="nx" data-rlgo="1"${nx ? '' : ' disabled'}><small>다음 장 →</small>${nx ? esc(railLab(RAIL_AT + 1)) : '끝'}</button>`}</div>`;
   const ask = cur.ask ? `<div class="rlask"><b>여쭐 말</b>「${esc(cur.ask)}」</div>` : '';
   $('rla').innerHTML = `<h3>🧭 상담 순서 — 이어가기</h3><div class="rlph">${phs.map((p, k) => `<span class="${k === pi ? 'on' : k < pi ? 'dn' : ''}" title="${esc(p === 'TA' ? RPH.TA || '' : RPH[p] || '')}">${k < pi ? '✓ ' : ''}${p}</span>`).join('')}</div>${ask}${nav}${list}<p class="note" style="font-size:12px;margin:10px 6px 0">위에서부터 차례로 누르면 됩니다. 「앱 화면」 칸은 이 화면에서 고객 숫자로 그려집니다.</p>`;
   $('rlb').innerHTML = `<div class="top"><button type="button" class="cnt" id="rlCnt" aria-expanded="${!$('rlsheet').hidden}">상담자료 ${RAIL_AT + 1}/${RAIL.length} ▾</button><div class="rlbar" aria-hidden="true">${RAIL.map((r, i) => `<i class="${i < RAIL_AT ? 'dn' : i === RAIL_AT ? 'on' : ''}"></i>`).join('')}</div></div>${ask}${nav}`;
-  $('rlsheet').innerHTML = list; }
-function railDeck(t) {
+  $('rlsheet').innerHTML = list; railSafe(); }
+function railDeck(t, whole) {
   const fr = $('famFrame'); $('famDeck').style.display = 'block';
   let w = null; try { w = fr.contentWindow; } catch (e) {}
-  if (fr.dataset.ok && w && w.APEX) { for (let k = 0; k < w.APEX.count; k++) if (w.APEX.title(k) === t) { w.APEX.goTo(k, true); break; } }
-  else { fr.dataset.ok = ''; fr.onload = () => { fr.dataset.ok = '1'; }; fr.src = DECK_URL + '&t=' + encodeURIComponent(t); }
+  if (fr.dataset.ok && w && w.APEX) { for (let k = 0; k < w.APEX.count; k++) if (w.APEX.title(k) === t) { w.APEX.goTo(k, true); if (whole) w.APEX.full(k); break; } }
+  else { fr.dataset.ok = ''; fr.onload = () => { fr.dataset.ok = '1'; }; fr.src = DECK_URL + '&t=' + encodeURIComponent(t) + (whole ? '&whole=1' : ''); }
   try { fr.focus(); } catch (e) {} }
-function railGo(i) {
+function railGo(i, whole) {
   const r = RAIL[i]; if (!r) return; RAIL_AT = i; $('rlsheet').hidden = true;
   if (r.app) { famDeckClose(); const v = r.app === 'fam' ? 'f' : (S.view === 'f' ? 'c' : S.view); if (S.view !== v) setView(v); }
-  else railDeck(r.t);
+  else railDeck(r.t, whole);
   railRender(); }
 /* 앱 화면을 직접 바꾸면(탭) 그 앱 칸이 「지금」 이다 — 덱이 덮여 있을 때는 덱 장이 「지금」 */
 function railOnView(v) { if (deckOpen()) return; const i = RAIL.findIndex(x => x.app === (v === 'f' ? 'fam' : 'reco')); if (i >= 0 && i !== RAIL_AT) { RAIL_AT = i; railRender(); } }
@@ -900,9 +917,17 @@ function famDeckClose() { $('famDeck').style.display = 'none'; }
 window.famDeckClose = famDeckClose;
 window.famDeckAt = t => { const i = RAIL.findIndex(r => r.t === t); if (i >= 0 && i !== RAIL_AT) { RAIL_AT = i; railRender(); } };
 window.famDeckExit = d => railGo(RAIL_AT + d);
+/* 덱이 덮여 있으면 앞 · 뒤는 덱의 것을 그대로 부른다 — 그림이 한 칸씩 차오르고, 다 차면 다음 장 · 앱 칸으로 (5번: 넘기는 법은 덱 한 곳) */
+let RAIL_LEFT = 0;
+window.famDeckStep = n => { if (n !== RAIL_LEFT) { RAIL_LEFT = n; railRender(); } };
+function railStep(d) {
+  let w = null; try { w = $('famFrame').contentWindow; } catch (e) {}
+  if (deckOpen() && RAIL[RAIL_AT] && RAIL[RAIL_AT].t && w && w.APEX && w.APEX.next) { d > 0 ? w.APEX.next() : w.APEX.prev(); return; }
+  railGo(RAIL_AT + d); }
+addEventListener('resize', railSafe); setTimeout(railSafe, 400); setTimeout(railSafe, 1500);
 document.addEventListener('click', e => { const b = e.target.closest('[data-rl],[data-rlgo],#rlCnt,#railT'); if (!b) return;
-  if (b.dataset.rl != null) railGo(+b.dataset.rl);
-  else if (b.dataset.rlgo) railGo(RAIL_AT + (+b.dataset.rlgo));
+  if (b.dataset.rl != null) railGo(+b.dataset.rl, true);
+  else if (b.dataset.rlgo) railStep(+b.dataset.rlgo);
   else if (b.id === 'rlCnt') { $('rlsheet').hidden = !$('rlsheet').hidden; railRender(); }
   else if (b.id === 'railT') { const on = document.body.classList.toggle('rlon'); b.setAttribute('aria-pressed', on); if (!on) $('rlsheet').hidden = true; } });
 if (RAIL.length) { document.body.classList.add('rlon'); $('railT').setAttribute('aria-pressed', 'true'); railRender(); } else $('railT').hidden = true;

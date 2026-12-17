@@ -8,7 +8,12 @@
          덱이 덮여도 목록이 가려지지 않는다
      [3] 덱 안에서 앱 칸과 맞닿은 장을 넘기면 다시 보험추천으로 돌아온다 (앞 · 뒤 둘 다)
      [4] B안(폰): 아래 띠가 서고(n/17) · 목록이 펼쳐지고 · 띠가 마지막 내용을 가리지 않는다
-     [5] 저장 0 · 인쇄에 안 찍힌다                                                        */
+     [5] 저장 0 · 인쇄에 안 찍힌다
+     [6] 판 X993 · 앱(index.html) 안에서 — 설계사 동선 시험(2026-12-17)에서 본 자리
+         · 폰: 앱이 띄운 아래 단추 줄(← 워크스페이스 · 🧩 보험추천 · 자료 넣기)이 「← 앞 장 · 다음 장」 을 덮지 않는다
+           덱을 열어도 아래 띠가 덱 밑에 남는다
+         · 덱 장에서 레일의 「다음」 은 그림을 한 칸씩 채운 뒤 넘어간다 (빈 그림을 건너뛰지 않는다)
+         · 넓은 화면: 목록에서 바로 고른 장은 다 채운 채로 선다                                */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8874;
@@ -122,6 +127,57 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   const lastOk = await m.evaluate(() => { const bar = document.getElementById('rlb').getBoundingClientRect().top; const els = Array.from(document.querySelectorAll('#cv *')).filter(e => e.getBoundingClientRect().height > 0 && (!e.checkVisibility || e.checkVisibility())); const last = els.reduce((a, e) => Math.max(a, e.getBoundingClientRect().bottom), 0); return last <= bar + 1; });
   ok(lastOk, '맨 아래까지 내려도 띠가 마지막 내용을 가리지 않는다');
   await m.close();
+
+  /* ══ [6] 앱 안에서 ══ — 로그인·서버는 smoke.js 의 가짜를 그대로 빌린다 (두 벌 두지 않는다 · 5번) */
+  console.log('\n[6] 앱(index.html) 안에서 — 폰 · 넓은 화면');
+  const STUB = eval(fs.readFileSync(path.join(ROOT, 'scripts/smoke.js'), 'utf8').match(/const STUB = (`[^`]*`);/)[1]);
+  const inApp = async vp => {
+    const pg = await browser.newPage({ viewport: vp }); pg.on('pageerror', e => errs.push('앱: ' + e.message)); await block(pg);
+    await pg.addInitScript(STUB);
+    await pg.goto('http://127.0.0.1:' + PORT + '/app/index.html#home', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await pg.waitForFunction(() => typeof go === 'function', null, { timeout: 60000 }); await pg.waitForTimeout(1500);
+    await pg.evaluate(() => { document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide,#arBriefOvl').forEach(x => x.remove());
+      OS.profile = { id: 'smoke', name: '점검', role: 'owner', plan: 'vip' }; OS.session = { user: { id: 'smoke' } }; window.toast = function () {};
+      setInterval(() => { document.querySelectorAll('#arBriefOvl,#mcPop').forEach(o => o.remove()); }, 200);   /* 「오늘 아침 보고」 · 달력 알림은 늦게 뜬다 — 사람은 닫고 간다 */
+      RECO_FROM = 'home'; go('reco'); });
+    const fr = await (await pg.waitForSelector('#insightFrame')).contentFrame();
+    await fr.waitForFunction(() => window.APEX_RECO && document.querySelector('.rl'), null, { timeout: 30000 }); await pg.waitForTimeout(1800);
+    return { pg, fr };
+  };
+  /* 단추 한가운데를 눌렀을 때 실제로 닿는 것이 보험추천 틀인가 — 앱이 띄운 것이 덮으면 그것이 잡힌다 */
+  const hit = async (pg, fr, sel) => { const bx = await (await fr.$(sel)).boundingBox(); if (!bx) return 'no box';
+    const pts = [[.5, .5], [.15, .2], [.85, .2], [.15, .85], [.85, .85]].map(([u, v]) => [bx.x + bx.width * u, bx.y + bx.height * v]);
+    return pg.evaluate(P => { for (const [x, y] of P) { const e = document.elementFromPoint(x, y); if (!e || e.id !== 'insightFrame') return e ? (e.id || e.className || e.tagName) + '' : 'none'; } return 'insightFrame'; }, pts); };
+  const ttl = df => df.evaluate(() => document.getElementById('ttl').innerText);
+  {
+    const { pg, fr } = await inApp({ width: 390, height: 844 });
+    const h1 = await hit(pg, fr, '#rlb .nx'), h0 = await hit(pg, fr, '#rlb [data-rlgo="-1"]');
+    ok(h1 === 'insightFrame' && h0 === 'insightFrame', '폰: 「다음 장 · 앞 장」 을 어디를 눌러도 그 단추에 닿는다 — 앱이 띄운 단추 줄 · 동그란 단추가 안 덮는다 (' + h1 + ' · ' + h0 + ')');
+    /* 띠 전체가 앱이 띄운 아래 줄(떠 있는 단추 줄 · 아래 탭)과 한 줄도 안 겹치나 — 걸개는 이 한 곳 (8번) */
+    const clash = await pg.evaluate(() => { const F = document.getElementById('insightFrame'), fb = F.getBoundingClientRect();
+      const bar = F.contentDocument.getElementById('rlb').getBoundingClientRect(), bot = fb.top + bar.bottom;
+      const tops = Array.from(document.querySelectorAll('.fin-float,#tabBar')).filter(e => { const q = e.getBoundingClientRect(), st = getComputedStyle(e);
+        return st.display !== 'none' && st.visibility !== 'hidden' && q.height > 0 && q.top < innerHeight; }).map(e => e.getBoundingClientRect().top);
+      return tops.length ? Math.round(bot - Math.min(...tops)) : -999; });
+    ok(clash !== -999 && clash <= 0, '폰: 아래 띠가 앱의 아래 단추 줄과 겹치지 않는다 (겹친 높이 ' + clash + 'px)');
+    await fr.evaluate(() => APEX_RECO.railGo(11)); await pg.waitForTimeout(400);
+    const df = await frameOf(fr); await pg.waitForTimeout(1200);
+    const g = await fr.evaluate(() => ({ deck: document.getElementById('famDeck').getBoundingClientRect().bottom, bar: document.getElementById('rlb').getBoundingClientRect().top }));
+    ok(g.deck <= g.bar + 1 && await hit(pg, fr, '#rlb .nx') === 'insightFrame', '폰: 덱을 열어도 아래 띠가 덱 밑에 남고 눌린다');
+    const t0 = await ttl(df); await fr.evaluate(() => document.querySelector('#rlb .nx').click()); await pg.waitForTimeout(600); const t1 = await ttl(df);   /* 덮였는지는 위에서 따로 잰다 — 여기서는 「다음」 이 하는 일만 */
+    const n0 = +((t0.match(/남은 애니메이션 (\d+)/) || [])[1] || 0), n1 = +((t1.match(/남은 애니메이션 (\d+)/) || [])[1] || 0);
+    ok(n0 > 0 && n1 === n0 - 1 && /10 \/ 15/.test(t1), '덱 장에서 「다음」 은 그림을 한 칸 채운다 — 빈 그림을 건너뛰지 않는다 (' + n0 + ' → ' + n1 + ')');
+    ok(/그림 채우기/.test(await fr.locator('#rlb .nx').innerText()), '남은 그림이 있으면 단추가 「그림 채우기」 라고 말한다');
+    await pg.close();
+  }
+  {
+    const { pg, fr } = await inApp({ width: 1440, height: 900 });
+    await fr.locator('#rla [data-rl="11"]').click(); await pg.waitForTimeout(400);
+    const df = await frameOf(fr); await pg.waitForTimeout(1200);
+    const t = await ttl(df);
+    ok(/10 \/ 15/.test(t) && !/남은 애니메이션/.test(t), '넓은 화면: 목록에서 고른 장은 다 채운 채로 선다 — ' + t.replace(/\s+/g, ' '));
+    await pg.close();
+  }
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();
