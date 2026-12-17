@@ -692,7 +692,7 @@
   }
   /* 바로 팩스에서 무엇이 빈칸이고 무엇이 그대로 가나 — 숨기지 않고 말합니다 (1번) */
   function faxWarn(k) {
-    var t = '앱에서 채운 청구서의 ' + FX_BLANK.filter(function (k) { return !/^rrn\d$/.test(k); }).map(fName).join(' · ') + ' 칸은 빈칸으로 나갑니다(주민번호는 앞 · 뒷자리 칸까지).\n', seen = [];
+    var t = '앱에서 채운 청구서의 ' + FX_BLANK.filter(function (k) { return !/^rrn[0-9a-z]$/.test(k); }).map(fName).join(' · ') + ' 칸은 빈칸으로 나갑니다(주민번호는 앞 · 뒷자리 칸까지).\n', seen = [];
     S.files.forEach(function (f) { if (mine(f, k) && !f.made && /신분증|통장|청구서/.test(f.label) && seen.indexOf(f.label) < 0) seen.push(f.label); });
     if (seen.length) t += '⚠ 찍어 넣은 ' + seen.join(' · ') + '에 적힌 번호는 그대로 나갑니다(우리 서버를 지납니다). 싫으시면 「📤 보내기」 로 폰 팩스 앱 · 메일로 보내 주세요.\n';
     return t;
@@ -1709,8 +1709,14 @@
     ['rrn', '주민등록번호', function (fx) { return (S.real && !fx) ? rrnFmt(pinfo().rrn) : ''; }],
     ['rrn1', '주민번호 앞자리', function (fx) { return (S.real && !fx) ? pinfo().rrn.slice(0, 6) : ''; }],
     ['rrn2', '주민번호 뒷자리', function (fx) { return (S.real && !fx) ? pinfo().rrn.slice(6) : ''; }],
+    /* 📐 판 X1019 — 양식이 「- 　*****」 처럼 뒷자리 첫 글자만 받는 곳 */
+    ['rrng', '주민번호 뒷자리 첫 글자', function (fx) { return (S.real && !fx) ? pinfo().rrn.slice(6, 7) : ''; }],
     ['birth', '생년월일', function () { return S.real ? pinfo().birth : ''; }],
     ['ph', '고객 연락처', function () { var c = cur(); return (c && c.phone) ? String(c.phone) : ''; }],
+    /* 📐 판 X1019 — 양식에 「-  -」 가 찍혀 있는 연락처 칸. 나눌 수 없는 번호는 안 적습니다 (1번) */
+    ['ph1', '연락처 앞', function () { return phPart(0); }],
+    ['ph2', '연락처 가운데', function () { return phPart(1); }],
+    ['ph3', '연락처 끝', function () { return phPart(2); }],
     ['addr', '주소', function () { return S.real ? pinfo().addr : ''; }],
     ['email', '이메일', function () { return S.real ? pinfo().email : ''; }],
     ['bank', '은행', function (fx) { var a = pinfo().acct; return (S.real && !fx && a) ? a.bank : ''; }],
@@ -1733,13 +1739,21 @@
     ['me', '설계사 · 연락처', function () { var pn = (window.OS && window.OS.profile && window.OS.profile.name) || '', me = lsGet(ME_KEY, {}); return [pn, me.tel || ''].filter(Boolean).join(' '); }],
     ['sign', '고객 서명', function () { return S.sign ? '✍ 서명' : ''; }]
   ];
-  var FX_BLANK = ['rrn', 'rrn1', 'rrn2', 'bank', 'acct', 'holder'];   /* 바로 팩스에서 빈칸이 되는 칸 — 화면 말 · 자가 이 표를 같이 봅니다 (5번) */
+  function phPart(i) {
+    var c = cur(), v = c && c.phone ? String(c.phone) : '', d = v.replace(/\D/g, ''), m = v.split('-');
+    if (m.length === 3 && m.every(function (x) { return /^\d+$/.test(x); })) return m[i];
+    if (d.length === 11) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)][i];
+    if (d.length === 10) return (/^02/.test(d) ? [d.slice(0, 2), d.slice(2, 6), d.slice(6)] : [d.slice(0, 3), d.slice(3, 6), d.slice(6)])[i];
+    return '';
+  }
+  var FX_BLANK = ['rrn', 'rrn1', 'rrn2', 'rrng', 'bank', 'acct', 'holder'];   /* 바로 팩스에서 빈칸이 되는 칸 — 화면 말 · 자가 이 표를 같이 봅니다 (5번) */
   function fVal(k, fx) { for (var i = 0; i < FORM_F.length; i++) if (FORM_F[i][0] === k) return FORM_F[i][2](!!fx); return ''; }
   /* 화면에 보일 때는 가립니다 — 종이에만 다 적힙니다 (3번) */
   function fShow(k) {
     var v = fVal(k);
     if (!v) return '';
     if (k === 'rrn') return rrnMask(pinfo().rrn);
+    if (k === 'rrn2') return String(v).slice(0, 1) + '******';   /* 📐 판 X1019 — 뒷자리도 화면에서는 가립니다 (3번) */
     if (k === 'acct') { var d = String(v).replace(/[^0-9]/g, ''); return '끝 ' + d.slice(-4); }
     return v;
   }
