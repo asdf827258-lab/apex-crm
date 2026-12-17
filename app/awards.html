@@ -434,7 +434,7 @@ function awdGo(){
   return AWD.build(D, {theme: theme, video: document.getElementById('awdVideo').checked, onStep: function(m, f){
     if (m) last = m; if (f != null) bar.firstChild.style.width = Math.round(f * 100) + '%'; awdMsg(last + (f != null ? ' · ' + Math.round(f * 100) + '%' : ''));
   }}).then(function(r){
-    var name = [D.org || '시상식', D.month ? D.month + '월' : '', '어워즈', AWD.THEMES[theme].label.replace(/\s/g, '')].filter(Boolean).join('_') + '.pptx';
+    var name = [D.org || '시상식', D.month ? D.month + '월' : '', '어워즈', AWD.THEMES[theme].apex ? '' : AWD.THEMES[theme].label.replace(/\s/g, '')]   /* 기본 테마는 파일 이름에 APEX 를 안 붙인다 (판 X995) */.filter(Boolean).join('_') + '.pptx';
     bnbDown(r.blob, name); awd.last = r;
     awdMsg('완성 — ' + r.slides + '장' + (r.videos ? ' · 소개 영상 ' + r.videos + '편' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + '초 · 「' + name + '」 저장');
     wl.innerHTML = (r.warns || []).map(function(w){ return '<li>⚠ ' + awdEsc(w) + '</li>'; }).join('');

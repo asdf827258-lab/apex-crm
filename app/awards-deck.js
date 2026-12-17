@@ -78,7 +78,7 @@
   var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
 
   /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
-  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', apex: 'apex-logo.png', aaa: 'aaa-logo.png' }, artP = null;
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png' }   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
   function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
     if (artP) return artP;
     base = base || 'awards-art/';
@@ -396,7 +396,6 @@
     ctx.restore();
   }
   function apexLogos(ctx, w, h) {
-    if (ART.apex) { var lw = 150, lh = ART.apex.height * lw / ART.apex.width; ctx.drawImage(ART.apex, w / 2 - lw / 2, 6, lw, lh); }
     if (ART.aaa) { var aw = 150, ah = ART.aaa.height * aw / ART.aaa.width; ctx.drawImage(ART.aaa, 135, h - 50 - ah, aw, ah); }
   }
   function apexScene(T, scene, kind, seed) {
@@ -432,7 +431,7 @@
       vignette(ctx, w, h, 0.35);
     }
     if (busy && scene !== 'black') { ctx.fillStyle = scene === 'gold' ? 'rgba(20,12,2,0.10)' : 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, w, h); }
-    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · APEX 는 제목 위에 따로 뜬다
+    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 왕관만 뜬다
     return c;
   }
   /* 사진 — 배경을 지운 PNG 면 무대에 선 모습, 아니면 가장자리를 녹인 사진 */
@@ -600,7 +599,6 @@
     var sub = plainText(mvpSub(o.category), { size: 40, track: 0.12, color: '#f3e6c2', font: '"Noto Serif KR", serif', weight: 500 });
     var goes = metalText('AND THE MVP GOES TO', { theme: T, size: 96, track: 0.1, font: '"Cinzel", serif', sheen: false });
     var crownC = cv(110, 90); crown(crownC.getContext('2d'), 55, 52, 34, T);
-    if (T.apex && ART.apex) { crownC = cv(120, 120); crownC.getContext('2d').drawImage(ART.apex, 0, 0, 120, 120); }   // 왕관 대신 APEX
     return { bg: bg, parts: parts, title: title, ev: ev, sub: sub, goes: goes, crown: crownC, tmp: cv(10, 10) };
   }
   function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림

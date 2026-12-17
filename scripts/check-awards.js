@@ -23,7 +23,7 @@
      [6] ★★ MVP 소개 영상 — MVP 부문마다 영상 장이 발표 장 바로 앞에 서고, 장이 열리면 저절로 튼다 ·
          그냥 MP4(조각 아님 · moov 가 앞) · H.264 · 소리가 AAC 가 아니면 <b>그렇다고 알린다</b>
      [7] 테마 여섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다) · ★ 기본은 APEX —
-         사장님 바탕·로고 그림 아홉을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
+         사장님 바탕·로고 그림 여덟을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [11] ✍️ 바로 적기 (판 X988 「프로그램으로 편안하게」) — 한 줄 가르기 · 칸 → 명단 · 주수 빠진 줄은 「어느 칸 몇 번째 줄」 · 고른 사진이 안 풀림 · 다시 열면 그대로
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
@@ -94,6 +94,8 @@ const SHEETS = [
   const dupB = READERS.filter(f => new RegExp('function ' + f + '\\(|' + (f === 'DecompressionStream' ? 'new DecompressionStream' : '\\bfunction\\s+' + f + '\\b')).test(BB));
   is(!dupA.length, 'awards.html 에 엑셀 읽기가 또 없다' + (dupA.length ? ' — ' + dupA.join(',') : ''));
   is(!dupB.length, 'banner-batch.js 에도 없다' + (dupB.length ? ' — ' + dupB.join(',') : ''));
+  const DK = fs.readFileSync(path.join(ROOT, 'app/awards-deck.js'), 'utf8');
+  is(!/apex-logo|ART\.apex\b/.test(DK) && !fs.existsSync(path.join(ROOT, 'app/awards-art/apex-logo.png')), 'APEX 로고는 어느 장에도 안 들어간다 (판 X995 · 「에이팩스 로고 빼줘」)');
   is(/vendor\/pptxgen-[\d.]+\.bundle\.js/.test(AH) && /vendor\/mp4-muxer-[\d.]+\.js/.test(AH), 'PPT · MP4 셈틀은 우리 서버에서 (app/vendor · CDN 이 막혀도 돈다)');
 
   await new Promise(r => srv.listen(PORT, r));
@@ -216,7 +218,7 @@ const SHEETS = [
   is(tb.length === 6 && tb[0] === 'apex:true', '화면에 테마 여섯 칸 · 맨 앞 APEX 가 기본으로 골라져 있다 — ' + tb[0]);
   const art = await pg.evaluate(async () => ({ miss: await AWD.loadArt(), have: Object.keys(AWD.ART).length }));
   const artFiles = fs.readdirSync(path.join(ROOT, 'app/awards-art'));
-  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
+  is(art.miss.length === 0 && art.have === 8 && artFiles.length === 8, 'APEX 바탕·로고 그림 여덟을(APEX 로고는 판 X995 에서 뺌) 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
   const tone = await pg.evaluate(async (us) => Promise.all(us.map(u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 48; c.height = 27; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 48, 27); const d = x.getImageData(0, 0, 48, 27).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } res({ r: r / (d.length / 4), b: b / (d.length / 4) }); }; im.onerror = () => res(null); im.src = u; }))), [bgRoyal, bgNob]);
   is(!!tone[0] && tone[0].r > tone[0].b * 1.25, '기본(APEX)으로 만든 PPT — 맨 위 등급(ROYAL) 장은 금빛 실크 (따뜻한 빛 ' + (tone[0] ? Math.round(tone[0].r) + '/' + Math.round(tone[0].b) : '없음') + ')');
   is(!!tone[1] && tone[1].b > tone[1].r * 1.1, '맨 아래 등급(NOBLESS) 장은 남색 무대 (찬 빛 ' + (tone[1] ? Math.round(tone[1].r) + '/' + Math.round(tone[1].b) : '없음') + ')');
