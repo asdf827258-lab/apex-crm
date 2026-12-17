@@ -1,4 +1,4 @@
-/* migration_92 — 받은 한마디(apex_todo_requests) 지점장 보기 = 팀 소속표(team_members)도 (판 X1017)
+/* migration_92 — 받은 한마디(apex_todo_requests) 지점장 보기 = 팀 소속표(team_members)도 (판 X1018)
 
    왜: apex_req_i_lead 는 profiles.team_id 로만 「우리 팀」 을 갈랐습니다. 그런데 팀 소속표(team_members)와
        크게 다릅니다(2026-12-18 기준: 소속표 건우TEAM · 상빈TEAM · 세빈TEAM · 현준TEAM 은 직원 정보 team_id 가 0명,
