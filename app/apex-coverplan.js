@@ -42,7 +42,7 @@
     silson:  { t: '실손', kind: '', why: '실손은 바꾸기 전에 꼭 세대부터 비교해요', test: function (m) { return m.cat === 'SILSON'; } }
   };
   var GAP_ORDER = ['cancer', 'brain', 'heart', 'care', 'ctreat', 'surg', 'hosp', 'death'];
-  var CP = { id: '', room: '', alt: 0, talk: false, tries: 0, timer: null };
+  var CP = { id: '', room: '', alt: 0, talk: false, show: false, tries: 0, timer: null };
 
   /* 풀리포트가 이 고객 것을 다 불러왔나 — 아니면 null(모름 · 「없음」 이 아님) */
   function frReady(id) {
@@ -128,7 +128,12 @@
       '#cvpSheet .cvp-alt{display:block;margin:8px auto 0;background:none;border:0;color:#1A56DB;font-size:15px;font-weight:800;cursor:pointer;min-height:40px}' +
       '#cvpSheet .cvp-talk{background:#F7F9FA;border-radius:14px;padding:12px;margin-top:10px}#cvpSheet .cvp-talk .r{font-size:16px;line-height:1.55;color:#191F28;padding:8px 0;border-top:1px solid #E5E8EB}' +
       '#cvpSheet .cvp-talk .r:first-child{border-top:0}#cvpSheet .cvp-talk .r b{display:block;font-size:14px;color:#4E5968}' +
-      '#cvpSheet .cvp-note{font-size:13px;color:#4E5968;line-height:1.5;margin-top:12px}';
+      '#cvpSheet .cvp-note{font-size:13px;color:#4E5968;line-height:1.5;margin-top:12px}' +
+      /* 👀 판 X1009 — 고객에게 보여 주기(폰을 돌려 보여 줌): 집만 크게 · 있어요/비어 있어요만 */
+      '#cvpSheet .cvp-show{display:block;margin:0 0 6px;background:none;border:0;color:#1A56DB;font-size:15px;font-weight:800;cursor:pointer;min-height:40px;padding:0}' +
+      '#cvpSheet.cvp-sw .box{max-width:640px}#cvpSheet .cvp-sw-t{font-size:24px;font-weight:900;color:#191F28;text-align:center;line-height:1.4;margin:6px 0 12px}#cvpSheet .cvp-sw-t em{font-style:normal;color:#B45309}' +
+      '#cvpSheet .cvp-sw-h .cvp-rm{cursor:default;min-height:72px;font-size:20px}#cvpSheet .cvp-sw-h .cvp-rm small{font-size:16px}#cvpSheet .cvp-sw-h .cvp-fl .no{width:56px;font-size:18px}' +
+      '#cvpSheet .cvp-sw-b{font-size:20px;font-weight:800;text-align:center;color:#191F28;margin:16px 0 4px;line-height:1.45}';
     g.document.head.appendChild(st);
   }
   function nmOf(id) { return T(function () { var c = (g.OSC.list || []).filter(function (x) { return x.id === id; })[0]; return g.cmName(c); }, '') || '고객'; }
@@ -137,11 +142,22 @@
     return '<button type="button" class="cvp-rm' + (gap ? ' gap' : '') + (CP.room === k ? ' on' : '') + '" onclick="cvpRoom(\'' + k + '\')">' +
       (gap ? '' : '✓ ') + E(ROOM[k].t) + '<small>' + (gap ? '비어 있어요' : '있어요') + '</small></button>';
   }
-  function houseHtml(RM) {
+  function houseHtml(RM, show) {
     return '<div class="cvp-roof"></div>' + FLOORS.map(function (F) {
       return '<div class="cvp-fl"><div class="no" style="background:' + F.c + '">' + F.f + '층</div><div class="cvp-rms">' +
-        F.rooms.map(function (k) { return roomBtn(k, RM[k]); }).join('') + '</div></div>';
+        F.rooms.map(function (k) { return show ? showRoom(k, RM[k]) : roomBtn(k, RM[k]); }).join('') + '</div></div>';
     }).join('');
+  }
+  /* 👀 판 X1009 — 보여 주기 방: 누르는 단추가 아니라 글자만(상품 · 금액 · 회사 이름 없음) */
+  function showRoom(k, R) {
+    var gap = R.st === 'gap';
+    return '<div class="cvp-rm' + (gap ? ' gap' : '') + '">' + (gap ? '' : '✓ ') + E(ROOM[k].t) + '<small>' + (gap ? '비어 있어요' : '있어요') + '</small></div>';
+  }
+  function showHtml(RM, G) {
+    return '<div class="cvp-sw-t">' + E(nmOf(CP.id)) + '님 보험 집이에요' + (G.length ? '<br>빈 방이 <em>' + G.length + '곳</em> 있어요' : '<br>방이 다 채워져 있어요 👍') + '</div>' +
+      '<div class="cvp-sw-h">' + houseHtml(RM, 1) + '</div>' +
+      (G.length ? '<div class="cvp-sw-b">빈 방, 같이 채워 볼까요?</div>' : '') +
+      '<button type="button" class="cvp-go s" onclick="cvpShow()">↩ 돌아가기</button>';
   }
   function cardHtml(RM, D) {
     var k = CP.room, r = ROOM[k]; if (!r) return '';
@@ -173,7 +189,9 @@
     if (!D || !g.INW_TERMS) return hd + '<div class="cvp-say">불러오는 중이에요…</div>';
     var RM = roomsOf(M), G = gapsOf(RM);
     if (!CP.room) CP.room = G[0] || '';
+    if (CP.show) return showHtml(RM, G);
     return hd + '<div class="cvp-say">' + (G.length ? '빈 방이 <em>' + G.length + '곳</em> 있어요.<br>노란 방을 눌러 보세요.' : '방이 다 채워져 있어요 👍<br>방을 누르면 더 볼 수 있어요.') + '</div>' +
+      '<button type="button" class="cvp-show" onclick="cvpShow()">👀 고객에게 보여 주기 — 집만 크게</button>' +
       houseHtml(RM) + cardHtml(RM, D) +
       '<div class="cvp-note">「비어 있어요」 = 넣은 증권에 그 보장이 없다는 뜻이에요(다른 증권이 있으면 더 넣어 주세요). 금액이 충분한지는 따로 봐요. 보험료는 설계서로 확인해요.</div>';
   }
@@ -181,7 +199,7 @@
     var a = A(); if (!a || !CP.id) return;
     a.flowCss(); css();
     var el = a.sheet('cvpSheet', bodyHtml());
-    if (el) el.onclick = function (e) { if (e.target === el) g.cvpClose(); };
+    if (el) { el.onclick = function (e) { if (e.target === el) { if (CP.show) g.cvpShow(); else g.cvpClose(); } }; el.classList.toggle('cvp-sw', !!CP.show); }
   }
   function wait() {
     clearTimeout(CP.timer);
@@ -192,6 +210,7 @@
     var a = A();
     if (!a) { toast2('잠시 뒤 다시 눌러 주세요.'); return; }
     if (CP.id !== id) { CP.room = ''; CP.alt = 0; CP.talk = false; }
+    CP.show = false;
     CP.id = id; CP.tries = 0;
     /* 풀리포트가 다른 고객 것이면 이 고객 것으로(고객 창을 연 고객일 때만 — frLoad 는 OSC.current 를 읽음) */
     T(function () { if (g.FR.cid !== id && g.OSC.current && g.OSC.current.id === id && !g.FR.busy) g.frLoad(); return 1; }, 0);
@@ -202,6 +221,7 @@
   g.cvpRoom = function (k) { CP.room = k; CP.alt = 0; CP.talk = false; paint(); };
   g.cvpAlt = function () { CP.alt++; CP.talk = false; paint(); };
   g.cvpTalk = function () { CP.talk = !CP.talk; paint(); };
+  g.cvpShow = function () { CP.show = !CP.show; paint(); var b = T(function () { return g.document.querySelector('#cvpSheet .box'); }, null); if (b) b.scrollTop = 0; };   /* 👀 판 X1009 */
   g.cvpOne = function (pid) {
     var a = A(), p = byId(g.INW_PRODUCTS, pid); if (!a || !p) return;
     g.cvpClose(); a.openP(a.toP(p)); T(function () { a.npAuto(a.LONG().P); return 1; }, 0);
