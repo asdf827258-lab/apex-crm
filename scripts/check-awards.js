@@ -60,7 +60,9 @@ function unzip(buf) {
 }
 const slidesOf = (z) => Object.keys(z).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
   .sort((a, b) => +a.match(/(\d+)\.xml/)[1] - +b.match(/(\d+)\.xml/)[1]).map(n => ({ n, x: z[n].toString('utf8'), rel: (z[n.replace('slides/', 'slides/_rels/') + '.rels'] || '').toString() }));
-const textOf = (x) => (x.match(/<a:t>([^<]*)<\/a:t>/g) || []).map(t => t.replace(/<\/?a:t>/g, '')).join(' ');
+const runsOf = (x) => (x.match(/<a:t>([^<]*)<\/a:t>/g) || []).map(t => t.replace(/<\/?a:t>/g, '')).join(' ');
+/* 판 X993 — 이름은 명조 금속 그림으로 새기고 대체 글(descr)에 남긴다 → 「글」 은 글 + 대체 글 */
+const textOf = (x) => runsOf(x) + ' ' + (x.match(/descr="([^"]*)"/g) || []).map(t => t.slice(7, -1)).join(' ');
 
 /* 견본 명단 — 일부러 빠진 칸을 섞었습니다 */
 const NM = ['홍길동','홍길순','김예시','이예시','박예시','최예시','정예시','강예시','조예시','윤예시','장예시','임예시','한예시','오예시'];
@@ -143,6 +145,7 @@ const SHEETS = [
   const reqBefore = reqs.length;
   const [d2] = await Promise.all([pg.waitForEvent('download', { timeout: 120000 }), pg.click('#awdGo')]);
   const deckPath = path.join(require('os').tmpdir(), 'awd_deck_' + process.pid + '.pptx'); await d2.saveAs(deckPath);
+  await pg.waitForTimeout(300); const warnTxt = await pg.textContent('#awdWarns');
   const madeReqs = reqs.slice(reqBefore);
   const z = unzip(fs.readFileSync(deckPath)), SL = slidesOf(z), ALL = SL.map(s => textOf(s.x)).join(' | ');
   /* 장의 바탕 그림 — [7] 에서 빛깔을 본다 */
@@ -160,14 +163,19 @@ const SHEETS = [
   is(/환산 —/.test(ALL), '사업단 리뷰 — 모르는 숫자는 「—」 (0 으로 채우지 않는다)');
 
   sec('[4] 사람이 다 들어간다');
-  is(NM.every(n => ALL.includes(n)) && ALL.includes('왕관예시') && ALL.includes('견본지점'), '넣은 이름 ' + (NM.length + 2) + '개가 전부 PPT 글에 있다 (그림 아님 · 고칠 수 있음)');
+  is(NM.every(n => ALL.includes(n)) && ALL.includes('왕관예시') && ALL.includes('견본지점'), '넣은 이름 ' + (NM.length + 2) + '개가 전부 PPT 에 있다 (새긴 그림의 대체 글 · 발표자 메모)');
   const nob = SL.filter(s => (s.x.match(/descr="NOBLESS CLUB"/g) || []).length && NM.some(n => textOf(s.x).includes(n)));
   const per = nob.map(s => NM.filter(n => textOf(s.x).includes(n)).length);
   is(nob.length === 2 && per.every(c => c <= 12) && per.reduce((a, b) => a + b, 0) === NM.length, 'NOBLESS 14분 → 두 장에 고르게 (' + per.join(' + ') + ') · 한 장 12분 넘지 않음');
   is(SL.some(s => /descr="ROYAL CLUB"/.test(s.x) && /왕관예시/.test(textOf(s.x))), '맨 위 등급(ROYAL)도 선다');
   is(/견본 공지 한 줄/.test(ALL), '공지 시트가 들어간다');
-  is(SL.some(s => /gradFill/.test(s.x) && /홍길동/.test(textOf(s.x))), '이름 글은 금빛 그라데이션 (표식 색이 남지 않음)');
+  const eng = SL.filter(s => /descr="홍길순 TFA · /.test(s.x));
+  is(eng.length > 0 && eng.every(s => !/홍길순/.test(runsOf(s.x))), '★ 이름은 무대와 같은 명조 금속 그림으로 새긴다 — 맑은 고딕 글로 떠 있지 않다 (판 X993)');
+  is(NM.every(n => SL.some(s => new RegExp('descr="' + n + '[^"]*"').test(s.x))), '새긴 이름마다 대체 글에 「성함 직함 · 소속」 이 남는다 (읽어 주기 · 찾기)');
   is(!SL.some(s => /C0FFE[12]/.test(s.x)), '표식 색(C0FFE1·C0FFE2)이 하나도 안 남았다');
+
+  const sr = await pg.evaluate(() => AWD.serifReady());
+  is(sr || /명조/.test(warnTxt), '명조를 못 받으면 그렇다고 알린다 (조용히 고딕으로 새기지 않는다) — ' + (sr ? '받음' : '못 받음 · 알림'));
 
   sec('[5] 발표자 보기 — 클릭 애니메이션 없음 · 넘김만');
   is(SL.every(s => /<p:transition\b[^>]*>[\s\S]*?<\/p:transition>/.test(s.x)), '장마다 넘김(페이드)이 있다 — ' + SL.length + '장');
