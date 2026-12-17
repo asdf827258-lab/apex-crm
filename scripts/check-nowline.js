@@ -65,7 +65,8 @@ const SHOT = process.env.NOWLINE_SHOT || '';
         O.small = Array.from(el.querySelectorAll('*')).filter((x) => x.childElementCount === 0 && x.textContent.trim())
           .map((x) => parseFloat(getComputedStyle(x).fontSize)).filter((f) => f < 15).length;
         const r = el.getBoundingClientRect(); O.w = r.width; O.right = r.right; O.vw = document.documentElement.clientWidth;
-        O.below = el.compareDocumentPosition(document.querySelector('.hv2 .mis-bar')) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
+        const hd = document.querySelector('.hv2 .mis-bar') || document.querySelector('.hv2 .mis-h');   /* 판 X1007 — 600클럽을 쓰면 막대 대신 머리 한 줄(점수는 🏆 줄 한 곳) */
+        O.below = hd && (el.compareDocumentPosition(hd) & Node.DOCUMENT_POSITION_PRECEDING) ? 1 : 0;
         if (O.btn) { el.click(); await new Promise((r) => setTimeout(r, 500));
           const sh = document.getElementById('hv2Sheet'); O.sheet = sh ? sh.innerText.replace(/\s+/g, ' ').slice(0, 160) : ''; O.sheetOn = !!(sh && getComputedStyle(sh).display !== 'none' && sh.innerText.trim()); }
       }
@@ -78,7 +79,7 @@ const SHOT = process.env.NOWLINE_SHOT || '';
   console.log('\n[1] ☀️ 09:00 — 아침 5분');
   const A = await at('09:00', []);
   is(A.has && /☀️ 아침 5분/.test(A.txt) && /아침 5분 · 지금 할 일 (📞 고객관리 시작|🤝 오늘 약속)/.test(A.txt), '아침 — 「☀️ 아침 5분 · 지금 할 일 · ①/②」 ← ' + A.txt.slice(0, 90));
-  is(A.below === 1, '오늘의 미션 머리(진행 막대) 밑에 선다');
+  is(A.below === 1, '오늘의 미션 머리(진행 막대 · 600클럽이면 머리 줄) 밑에 선다');
   console.log('\n[3] 누르면 그 미션의 시트');
   is(A.btn && /HOME_V2\.mis\([01]\)/.test(A.oc) && A.sheetOn, '단추 하나 → 그 미션 시트가 열린다 ← ' + (A.sheet || '').slice(0, 60));
   console.log('\n[2] 🤝 14:00 · 🌙 20:00');
