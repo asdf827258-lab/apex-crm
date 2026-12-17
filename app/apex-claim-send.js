@@ -544,10 +544,13 @@
     g.drawImage(src, 0, 0, cv.width, cv.height);
     return { url: cv.toDataURL('image/jpeg', 0.82), w: cv.width, h: cv.height };
   }
+  /* 📐 판 X1025 — 한글 글자를 양식 안에 안 넣은 PDF(하나생명 · 푸본현대 · 삼성화재 …)는 글자표(CMap)가 있어야 그려집니다.
+     없으면 칸 이름이 통째로 빠진 빈 표가 팩스로 나갑니다. 같은 판(3.11.174)의 것을 씁니다 — cdnjs 는 .bcmap 을 안 내줘 jsdelivr 에서 받습니다. */
+  var PDF_CMAP = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', PDF_FONTS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/';
   function readPdf(file) {
     if (typeof ensurePdfJs !== 'function') return Promise.reject(new Error('PDF 읽는 도구가 없습니다'));
     return ensurePdfJs().then(function (lib) {
-      return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; });
+      return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf, cMapUrl: PDF_CMAP, cMapPacked: true, standardFontDataUrl: PDF_FONTS }).promise; });
     }).then(function (doc) {
       var out = [], n = Math.min(doc.numPages, 30), chain = Promise.resolve();
       for (var p = 1; p <= n; p++) (function (p) {
@@ -1728,6 +1731,9 @@
     ['ty2', '치료일 · 년(두 자리)', function () { return dpart(S.tx, 0).slice(2); }],
     ['tmm', '치료일 · 월', function () { return dpart(S.tx, 1); }],
     ['tdd', '치료일 · 일', function () { return dpart(S.tx, 2); }],
+    /* 📐 판 X1025 — 월 · 일을 두 칸에 한 글자씩 적는 양식(흥국생명) — 3월은 「03」 */
+    ['tm0', '치료일 · 월(두 칸)', function () { var v = dpart(S.tx, 1); return v ? ('0' + v).slice(-2) : ''; }],
+    ['td0', '치료일 · 일(두 칸)', function () { var v = dpart(S.tx, 2); return v ? ('0' + v).slice(-2) : ''; }],
     ['dx', '진단명 · 사고 내용', function () { return S.dx || ''; }],
     ['hosp', '병원', function () { return S.hosp || ''; }],
     ['memo', '청구 내용', function () { return S.memo || ''; }],
@@ -1736,6 +1742,8 @@
     ['wy2', '작성일 · 년(두 자리)', function () { return dpart(cmDay(), 0).slice(2); }],
     ['wmm', '작성일 · 월', function () { return dpart(cmDay(), 1); }],
     ['wdd', '작성일 · 일', function () { return dpart(cmDay(), 2); }],
+    ['wm0', '작성일 · 월(두 칸)', function () { var v = dpart(cmDay(), 1); return v ? ('0' + v).slice(-2) : ''; }],
+    ['wd0', '작성일 · 일(두 칸)', function () { var v = dpart(cmDay(), 2); return v ? ('0' + v).slice(-2) : ''; }],
     ['me', '설계사 · 연락처', function () { var pn = (window.OS && window.OS.profile && window.OS.profile.name) || '', me = lsGet(ME_KEY, {}); return [pn, me.tel || ''].filter(Boolean).join(' '); }],
     ['sign', '고객 서명', function () { return S.sign ? '✍ 서명' : ''; }]
   ];
@@ -1937,7 +1945,7 @@
   /* 📐 판 X1003 — 맞춰 둔 칸 자리(claim-form-presets.js). 열쇠는 양식 PDF 의 SHA-256 — 판이 바뀌면 안 붙습니다 (1번) */
   function presets() { return window.CLAIM_FORM_PRESET || {}; }
   function presetCo(k) { var P = presets(), h; for (h in P) if (P.hasOwnProperty(h) && keyOf(P[h].co) === k) return P[h]; return null; }
-  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; return m; }); }
+  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; if (a[6]) m.c = a[6]; return m; }); }
   function sha256(buf) {
     try { if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(''); } catch (e) { return Promise.resolve(''); }
     return crypto.subtle.digest('SHA-256', buf).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }, function () { return ''; });
@@ -2028,6 +2036,8 @@
               if (m.k === 'sign') { if (sg) { var w = cv.width * 0.1, h = w * sg.naturalHeight / sg.naturalWidth; g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h); } return; }
               var v = fVal(m.k, fx); if (!v) return;
               g.font = '600 ' + Math.round(cv.width * 0.018 * (m.s || 1)) + 'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+              /* 📐 판 X1025 — 한 글자씩 네모 칸(하나생명 · 흥국생명 …) — m.c = 칸 사이(쪽 폭 대비) · m.x = 첫 칸 가운데 */
+              if (m.c) { var ch = String(v).replace(/[^0-9A-Za-z가-힣]/g, ''); g.textAlign = 'center'; for (var ci = 0; ci < ch.length; ci++) g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width, m.y * cv.height); g.textAlign = 'left'; return; }
               g.fillText(v, m.x * cv.width, m.y * cv.height);
             });
             imgs.push({ url: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height }); res();
