@@ -132,19 +132,19 @@ const SEED = () => {
   console.log('\n[4] ✏️ 오늘 꾸미기');
   const cols = () => p.evaluate(() => [...document.querySelectorAll('#hv2 .hv2-g > .hv2-c')].map(c => [...c.children].map(e => e.getAttribute('data-f') || (e.querySelector('[data-f]') ? e.querySelector('[data-f]').getAttribute('data-f') : '') || (e.className || '').toString().split(' ')[0])));
   const c0 = await cols();
-  is(c0.length === 2 && c0[0][0] === 'mis' && c0[1].indexOf('insc') >= 0 && c0[1].indexOf('week') > c0[1].indexOf('insc') && c0[1].indexOf('route') > c0[1].indexOf('week') && c0[1][c0[1].length - 1] === 'hv2-my',
-    '  안 고쳤으면 옛 차례 — 왼쪽 미션 · 오른쪽 … 상품전략 → 이번 주 → 오늘 어디로? → 「✏️ 오늘 꾸미기」 — ' + JSON.stringify(c0));
+  is(c0.length === 2 && c0[0][0] === 'mis' && c0[1].indexOf('insc') >= 0 && c0[1].indexOf('plan') >= 0 && c0[1].indexOf('plan') < c0[1].indexOf('insc') && c0[1].indexOf('week') < 0 && c0[1].indexOf('route') < 0 && c0[1][c0[1].length - 1] === 'hv2-my',
+    '  안 고쳤으면 처음 차례 — 왼쪽 미션 · 오른쪽 … 📅 오늘 일정 · 동선(판 X1007 — 이번 주 + 오늘 어디로? 하나) → 상품전략 → 「✏️ 오늘 꾸미기」 — ' + JSON.stringify(c0));
   await p.click('#hv2 .hv2-my'); await p.waitForTimeout(300);
   const s4 = await p.evaluate(() => [...document.querySelectorAll('#hv2Sheet .myr')].map(r => r.querySelector('.mnm').textContent + '|' + [...r.querySelectorAll('button')].map(b => b.textContent).join(',')));
   const misRow = s4.find(r => /오늘의 미션/.test(r)) || '';
-  is(s4.length === 9, '  칸 아홉이 다 목록에 — ' + s4.length);
+  is(s4.length === 7, '  칸 일곱이 다 목록에(판 X1007 — 이번 주 · 오늘 어디로? 가 한 칸 · 자비스는 맨 위 어제 돌아보기로) — ' + s4.length);
   is(/🔒 늘 보임/.test(misRow) && !/숨기기/.test(misRow), '  🎯 미션 · 📊 영업활동 — 🔒 숨기기 단추 없음(사장님 말씀 「영업활동 네칸은 빼지마」)');
   is(s4.filter(r => /＋ 보이기/.test(r)).length === 3, '  숨긴 칸 셋(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴) — 「＋ 보이기」');
-  await p.evaluate(() => { HOME_V2.myOff('mis'); HOME_V2.myCol('week'); HOME_V2.myMv('route', -1); HOME_V2.myOff('road'); HOME_V2.myOff('insc'); });
+  await p.evaluate(() => { HOME_V2.myOff('mis'); HOME_V2.myCol('plan'); HOME_V2.myMv('insc', -1); HOME_V2.myOff('road'); HOME_V2.myOff('insc'); });
   await p.waitForTimeout(400);
   const c4 = await cols(), L4 = await p.evaluate(() => HOME_V2.myGet()), ls4 = await p.evaluate(() => JSON.parse(localStorage.getItem('apex_hv2_lay1') || 'null'));
   is(L4.L[0] === 'mis' && L4.off.indexOf('mis') < 0, '  미션은 숨기기를 눌러도 그대로');
-  is(c4[0].indexOf('week') > 0 && c4[1].indexOf('week') < 0, '  이번 주 → 왼쪽 칸으로 — ' + JSON.stringify(c4[0]));
+  is(c4[0].indexOf('plan') > 0 && c4[1].indexOf('plan') < 0, '  📅 오늘 일정 · 동선 → 왼쪽 칸으로 — ' + JSON.stringify(c4[0]));
   is(c4[1].indexOf('insc') < 0 && L4.off.indexOf('insc') >= 0, '  상품전략 숨기기 → 화면에서 빠짐');
   is(c4[1].indexOf('road') >= 0, '  내 고객 한눈에 「＋ 보이기」 → 오른쪽에 섬');
   is(!!ls4 && JSON.stringify(ls4) === JSON.stringify(L4) && JSON.stringify(await p.evaluate(() => HOME_V2.prefGet('hv2_lay'))) === JSON.stringify(L4), '  이 기기 + 계정 한 줄(prefPut hv2_lay)에 같이 담김');
@@ -160,8 +160,8 @@ const SEED = () => {
   await p.waitForTimeout(500);
   const L5 = await p.evaluate(() => HOME_V2.myGet());
   const all5 = L5.L.concat(L5.R, L5.off);
-  is(L5.L[0] === 'mis' && all5.filter(k => k === 'mis').length === 1 && all5.filter(k => k === 'week').length === 1 && all5.indexOf('zzz') < 0 && all5.length === 9,
-     '  모르는 칸은 버리고 · 겹친 칸은 한 번 · 빠진 칸은 제자리 · 미션은 왼쪽 맨 위 — ' + JSON.stringify(L5));
+  is(L5.L[0] === 'mis' && all5.filter(k => k === 'mis').length === 1 && all5.filter(k => k === 'plan').length === 1 && all5.indexOf('week') < 0 && all5.indexOf('zzz') < 0 && all5.length === 7,
+     '  모르는 칸은 버리고 · 겹친 칸은 한 번 · 빠진 칸은 제자리 · 미션은 왼쪽 맨 위 · 예전에 담아 둔 「이번 주」 는 📅 오늘 일정 · 동선 으로(판 X1007) — ' + JSON.stringify(L5));
   await p.evaluate(() => { localStorage.removeItem('apex_hv2_lay1'); go('home'); });
 
   console.log('\n[6] 서버 · 에러');

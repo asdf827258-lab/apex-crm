@@ -1099,6 +1099,7 @@ function ui(){
  $('all').style.display=left>0?'':'none';
  $('next').textContent=left>0?'다음 ▶':(cur<slides.length-1?'다음 장 ▶':'끝');
  renderNotes();
+ if(FROM==='reco'){try{parent.famDeckStep&&parent.famDeckStep(left)}catch(e){}}
 }
 function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
 function goTo(i,instant){cur=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:cur*deck.clientWidth,behavior:instant?'auto':'smooth'});enter();}
@@ -1147,10 +1148,11 @@ if(FROM==='main'||FROM==='reco'){const bk=$('back');bk.hidden=false;bk.textConte
 $('reset').addEventListener('click',()=>{S={...DEF};oneK=null;oneInc=null;oneLife='mid';render()});
 
 render();fit();ro.observe(deck);
-window.APEX={goTo,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()}};
+window.APEX={goTo,next,prev,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()}};
 let start=0;{const m=location.search.match(/[?&]t=([^&]+)/);if(m){const t=decodeURIComponent(m[1]),i=slides.findIndex(x=>x.dataset.t===t);if(i>=0)start=i}}
 if(start>=slides.length)start=0;
-for(let i=0;i<start;i++)full(slides[i]);
+/* 보험추천 상담 순서 목록에서 바로 고른 장은 다 채운 채로 (whole=1) — 다음 · 이전으로 들어온 장은 한 칸씩 */
+for(let i=0;i<start+(/[?&]whole=1/.test(location.search)?1:0);i++)full(slides[i]);
 requestAnimationFrame(()=>goTo(start,true));
 
 }
