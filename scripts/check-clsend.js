@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -59,6 +59,12 @@ if (RV === 110) JS = JS.replace("if (t.f.length && !t.pre && !window.confirm(", 
 if (RV === 111) JS = JS.replace("g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h)", "g.drawImage(sg, m.x * cv.width, m.y * cv.height, w, h)");
 if (RV === 112) JS = JS.replace("['rrn1', '주민번호 앞자리', function (fx) { return (S.real && !fx)", "['rrn1', '주민번호 앞자리', function (fx) { return (S.real)");
 if (RV === 114) JS = JS.replace("S.benSame = true;", "");
+/* 📋 판 X1005 — 회사별 준비 현황 */
+if (RV === 115) JS = JS.replace("fax: fx ? (fx.trust === '내가 확인' ? 'mine' : 'ok') : (sec.length ? 'check' : 'none'),", "fax: fx ? 'ok' : (sec.length ? 'check' : 'ok'),");
+if (RV === 116) JS = JS.replace("form: presetCo(k) ? 'preset' :", "form: co.form ? 'preset' :");
+if (RV === 117) JS = JS.replace("(r.sec.length ? ' — 후보 ' + r.sec.map(function (f) { return f.no; }).join(', ') + ' (확인 필요)' : ' — 번호 없음')", "(r.sec.length ? ' — 팩스 ' + r.sec.map(function (f) { return f.no; }).join(', ') : ' — 번호 없음')");
+if (RV === 118) JS = JS.replace("var R = coList().map(rdOf).filter(rdNeedFax), out = [", "var R = coList().map(rdOf).filter(rdNeedFax).filter(function (r) { return r.g !== 'life'; }), out = [OSC.current.name, ");
+if (RV === 119) JS = JS.replace("    h += rdHtml();   /* 📋 판 X1005 — 회사별 준비 현황 */\n", "");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -829,6 +835,8 @@ console.log('\n⑤-19 📐 맞춰 둔 칸 자리 — 양식을 넣으면 그 회
     const p = P[h];
     if (!/^[0-9a-f]{64}$/.test(h)) bad1.push(h.slice(0, 12) + ' 열쇠');
     if (names.indexOf(p.co) < 0) bad1.push(p.co + ' 회사 이름');
+    const dc = ((dw.window.CLAIM_DESK || {}).list || []).filter(c => c.name === p.co)[0];
+    if (!dc || dc.g !== p.g) bad1.push(p.co + ' 갈래(g)');
     (p.f || []).forEach(a => {
       const ok = Array.isArray(a) && FK.indexOf(a[0]) >= 0 && a.slice(1).every(v => typeof v === 'number') &&
         a[1] > 0 && a[1] < 1 && a[2] > 0 && a[2] < 1 && (a[3] | 0) === a[3] && (a[4] == null || a[4] === 0 || a[4] === 1) && (a[5] == null || (a[5] >= .5 && a[5] <= 1.2));
@@ -882,6 +890,39 @@ console.log('\n⑤-19 📐 맞춰 둔 칸 자리 — 양식을 넣으면 그 회
   }
   is(/S\.benSame = true;/.test(fnOf('syncCustomer')) && /benSame: true/.test(JS), '  「받는 분 = 본인」 은 고객을 바꾸면 처음(본인)으로 돌아간다');
   is(/presetApply\(k, hash\)/.test(fnOf('formLoad')) && /then\(sha256,/.test(fnOf('formLoad')) && /sha: hash/.test(fnOf('formLoad')), '  양식을 넣으면 지문을 재고 자리를 찾아 본다');
+}
+console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요한 곳을 따로 (판 X1005)');
+{
+  const store = {};
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ getContext: () => ({}) }) },
+    OSC: { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } }, confirm: () => true };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app/claim-form-presets.js'), 'utf8'), ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T, L = (ctx.CLAIM_DESK || {}).list || [];
+  if (T && T.rdOf && L.length) {
+    const R = L.map(T.rdOf);
+    const off = L.filter(c => (c.fax || []).some(f => !f.side && f.trust === '공식')).map(c => c.name);
+    const need = R.filter(r => r.fax === 'check' || r.fax === 'none').map(r => r.co.name);
+    is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
+    const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
+    is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
+    const P = ctx.CLAIM_FORM_PRESET || {}, pc = Object.keys(P).map(h => P[h].co);
+    is(R.filter(r => r.form === 'preset').map(r => r.co.name).sort().join() === pc.slice().sort().join(), '  「칸 자리 맞춰 둠」 은 자리 파일에 있는 회사와 꼭 같다 (' + pc.length + '곳)');
+    const txt = T.rdText();
+    const nums = (txt.match(/\d{2,4}-\d{3,4}-\d{4}/g) || []);
+    const known = JSON.stringify(L);
+    is(nums.length > 0 && nums.every(n => known.indexOf(n) >= 0), '  복사 목록의 번호는 모두 회사 자료에 있는 번호 — 지어 적지 않는다 (1번) · ' + nums.length + '개');
+    is(need.every(n => txt.indexOf(n) >= 0) && !/홍길동|010-1234/.test(txt), '  복사 목록에 필요한 곳이 다 있고, 고객 이름 · 번호는 한 글자도 없다 (3번)');
+    is(/후보 .*확인 필요/.test(txt) && /번호 없음/.test(txt), '  후보 번호는 「확인 필요」, 모르는 곳은 「번호 없음」 이라고 적는다');
+    const k0 = T.keyOf(need[0]), m = {}; m[k0] = '02-0000-0000'; store.apex_cls_fax_v1 = JSON.stringify(m);
+    is(T.rdOf(L.filter(c => c.name === need[0])[0]).fax === 'mine', '  「확인한 번호 적기」 로 적으면 그 곳은 「팩스 번호 필요」 에서 빠진다');
+    const html = T.rdHtml();
+    is(/<details/.test(html) && /팩스 번호 필요 <b>\d+곳<\/b>/.test(html) && /clsSetFax\(/.test(html) && /clsRdCopy\(\)/.test(html), '  현황 판 — 접이 머리에 수 · 「확인한 번호 적기」 · 「복사」 가 선다');
+  }
+  is(/h \+= rdHtml\(\);/.test(fnOf('view')), '  청구 화면 2(회사 고르기) 바로 밑에 선다');
 }
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
