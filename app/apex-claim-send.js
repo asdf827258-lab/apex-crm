@@ -189,6 +189,8 @@
       '.cls-v b{color:var(--t-ink)}' +
       '.cls-v a{color:var(--t-point-d)}' +
       '.cls-src{font-size:13px;color:var(--t-sub)}' +
+      '.cls-rd-g{margin-top:14px;font-size:16px;font-weight:800;color:var(--t-ink)}' +
+      '.cls-rd-row{padding:10px 0;border-top:1px solid var(--t-line-3)}' +
       '.cls-src a{color:var(--t-sub)}' +
       '.cls-tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:1px}' +
       '.cls-tag.ok{background:var(--t-point-l);color:var(--t-point-d)}.cls-tag.chk{background:var(--t-warn-l);color:var(--t-warn-d2)}.cls-tag.me{background:var(--t-pos-l);color:var(--t-pos-d)}' +
@@ -324,6 +326,68 @@
     return h;
   }
 
+  /* 📋 판 X1005 — 회사별 준비 현황 (사장님 말씀 2026-12-17 「생명보험 까지 전부 접수해서 마무리해 팩스번호가 필요한곳들은 따로 전부 표기해두고」)
+     새로 세지 않습니다 — 회사 자료(CLAIM_DESK) · 보낼 번호(faxFor) · 맞춰 둔 자리(presetCo) · 손으로 놓은 자리(tplGet)를 그대로 읽습니다 (5번).
+     번호를 지어 적지 않습니다 — 모르는 곳은 「번호 없음」 으로 둡니다 (1번) */
+  var RD_G = [['life', '생명보험'], ['nl', '손해보험'], ['coop', '공제']];
+  var RD_FAX = { ok: '📠 보낼 번호 있음', mine: '📠 내가 확인한 번호', check: '📠 후보만 — 확인 필요', none: '📠 팩스 번호 없음' };
+  var RD_FORM = { preset: '📄 칸 자리 맞춰 둠', hand: '📄 손으로 놓은 자리', link: '📄 양식 주소만 — 자리 필요', none: '📄 양식 못 찾음' };
+  function rdOf(co) {
+    var k = keyOf(co.name), fx = faxFor(co), t = tplGet(k);
+    var sec = (co.fax || []).filter(function (f) { return !f.side && f.trust !== '공식'; });
+    return { k: k, co: co, g: co.g, sec: sec,
+      fax: fx ? (fx.trust === '내가 확인' ? 'mine' : 'ok') : (sec.length ? 'check' : 'none'),
+      form: presetCo(k) ? 'preset' : (t.f.length ? 'hand' : (co.form ? 'link' : 'none')),
+      ways: [co.app ? '앱' : '', co.web ? '홈페이지' : '', list(co.email).length ? '이메일' : '', co.post ? '우편' : ''].filter(Boolean) };
+  }
+  function rdNeedFax(r) { return r.fax === 'check' || r.fax === 'none'; }
+  function rdNeedForm(r) { return r.form === 'link' || r.form === 'none'; }
+  function rdRow(r) {
+    var co = r.co, h = '<div class="cls-rd-row"><b>' + esc(co.name) + '</b>' +
+      '<div class="cls-s">' + RD_FAX[r.fax] + ' · ' + RD_FORM[r.form] + (r.ways.length ? ' · 받는 길: ' + esc(r.ways.join(' · ')) : '') +
+      (co.call && co.call.no ? ' · 고객센터 <b>' + esc(co.call.no) + '</b>' : '') + '</div>';
+    if (rdNeedFax(r)) {
+      r.sec.forEach(function (f) {
+        h += '<div class="cls-s">후보 <b>' + esc(f.no) + '</b><span class="cls-tag chk">한 번 더 확인</span>' + (f.for ? ' · ' + esc(String(f.for).slice(0, 70)) : '') + '</div>' +
+          '<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsOkFax(\'' + esc(r.k) + '\',\'' + esc(f.no) + '\')">✔ 확인했어요 — 이 번호로 보내기</button></div>';
+      });
+      h += '<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsSetFax(\'' + esc(r.k) + '\')">확인한 번호 적기</button></div>';
+    }
+    return h + '</div>';
+  }
+  function rdHtml() {
+    var R = coList().map(rdOf), tab = S.rdTab || 'fax';
+    var nf = R.filter(rdNeedFax).length, nm = R.filter(rdNeedForm).length;
+    var h = '<details class="cls-card" id="clsRd"' + (S.rdOpen ? ' open' : '') + ' ontoggle="clsRdOpen(this.open)">' +
+      '<summary class="cls-h" style="cursor:pointer;min-height:44px">📋 회사별 준비 현황 — 팩스 번호 필요 <b>' + nf + '곳</b> · 양식 자리 필요 <b>' + nm + '곳</b></summary>' +
+      '<div class="cls-s">팩스 번호가 없는 곳은 그 회사 <b>앱 · 홈페이지</b>로 접수하거나, 고객센터에 물어 <b>확인한 번호 적기</b>로 적어 두시면 다음부터 바로 팩스로 갑니다. ' +
+      '양식 자리가 필요한 곳은 그 회사 청구서 PDF 를 4의 회사 카드에 넣고 칸을 한 번 놓아 주세요. 번호는 지어 적지 않습니다.</div>' +
+      '<div class="cls-chips" style="margin-top:8px">' +
+      [['fax', '📠 팩스 번호 필요 ' + nf], ['form', '📄 양식 자리 필요 ' + nm], ['all', '전체 ' + R.length]].map(function (t) {
+        return '<button type="button" class="cls-chip' + (tab === t[0] ? ' on' : '') + '" onclick="clsRdTab(\'' + t[0] + '\')">' + t[1] + '</button>';
+      }).join('') +
+      '<button type="button" class="cls-chip" onclick="clsRdCopy()">📋 팩스 번호 필요한 곳 복사</button></div>';
+    RD_G.forEach(function (g) {
+      var rows = R.filter(function (r) { return r.g === g[0] && (tab === 'all' || (tab === 'fax' ? rdNeedFax(r) : rdNeedForm(r))); });
+      if (!rows.length) return;
+      h += '<div class="cls-rd-g">' + g[1] + ' <span class="cls-s">' + rows.length + '곳</span></div>' + rows.map(rdRow).join('');
+    });
+    return h + '</details>';
+  }
+  /* 전화로 물어볼 때 손에 들 목록 — 회사 · 고객센터 · 후보 번호. 고객 정보는 한 글자도 안 들어갑니다 (3번) */
+  function rdText() {
+    var R = coList().map(rdOf).filter(rdNeedFax), out = ['팩스 번호가 필요한 보험사 ' + R.length + '곳 (APEX 청구 자료 ' + ((D() || {}).checked || '') + ' 기준)'];
+    RD_G.forEach(function (g) {
+      var rows = R.filter(function (r) { return r.g === g[0]; }); if (!rows.length) return;
+      out.push('', '[' + g[1] + ' ' + rows.length + '곳]');
+      rows.forEach(function (r) {
+        out.push('· ' + r.co.name + (r.co.call && r.co.call.no ? ' — 고객센터 ' + r.co.call.no : '') +
+          (r.sec.length ? ' — 후보 ' + r.sec.map(function (f) { return f.no; }).join(', ') + ' (확인 필요)' : ' — 번호 없음') +
+          (r.ways.length ? ' — 받는 길: ' + r.ways.join('·') : ''));
+      });
+    });
+    return out.join('\n');
+  }
   function pickHtml() {
     var c = cur(), cc = c ? contractCos(c) : null, h = '';
     if (cc && cc.length) {
@@ -429,6 +493,7 @@
     h += '</div>';
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">2</span>어느 회사로 보내나요</div>' + pickHtml() + '</div>';
+    h += rdHtml();   /* 📋 판 X1005 — 회사별 준비 현황 */
 
     h += askHtml();
 
@@ -2010,6 +2075,9 @@
   window.clsSetFax = setMyFax;
   window.clsOkFax = okFax;
   window.clsCopy = function (no) { if (typeof copyText === 'function') copyText(no); };
+  window.clsRdOpen = function (o) { S.rdOpen = !!o; };
+  window.clsRdTab = function (t) { S.rdTab = t; S.rdOpen = true; redraw(); };
+  window.clsRdCopy = function () { if (typeof copyText === 'function') copyText(rdText()); say('팩스 번호가 필요한 곳 목록을 복사했습니다'); };
   window.clsAdd = function (inp) {
     var fs = Array.prototype.slice.call(inp.files || []); inp.value = '';
     if (!fs.length) return;
@@ -2127,5 +2195,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();

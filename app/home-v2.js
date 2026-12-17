@@ -212,6 +212,15 @@
       '.hv2 .stm-r button.late em{color:var(--warn)}',
       '.hv2 .stm-aim{font-size:13px;line-height:1.65;color:var(--sub);padding:9px 4px 2px}',
       '.hv2 .stm-aim b{color:var(--ink);font-weight:800}',
+      /* 🧭 판 X1002 — 단계 칸 → 도구 흐름 */
+      '.hv2 .stm-fl{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:8px;padding:0 12px;border:1px dashed var(--line);border-radius:12px;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--blue,#3182F6);text-align:left;cursor:pointer}',
+      '.hv2 .stm-fl i{margin-left:auto;font-style:normal}',
+      '.hv2 .sfl-r{display:flex;flex-direction:column;gap:6px}',
+      '.hv2 .sfl-r button{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);font-family:inherit;text-align:left;cursor:pointer}',
+      '.hv2 .sfl-r .k{flex:0 0 22px;height:22px;border-radius:50%;background:var(--blue,#3182F6);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}',
+      '.hv2 .sfl-r .n{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}',
+      '.hv2 .sfl-all{display:flex;align-items:center;width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:0;border-radius:12px;background:var(--bg);font-family:inherit;font-size:14px;font-weight:800;color:var(--blue,#3182F6);cursor:pointer}',
+      '.hv2 .sfl-all i{margin-left:auto;font-style:normal}',
       /* 밀려 있던 분 · 그 동네에서 더 만날 분 — 같은 꼴, 빛깔만 다름 */
       '.hv2 .stm-x{display:inline-block;margin-left:7px;padding:3px 8px;border-radius:10px;background:var(--blue-l);font-size:12px;font-weight:800;color:var(--blue)}',
       '.hv2 .stmL{margin-top:11px;border-radius:12px;padding:10px 12px;background:var(--warn-l)}',
@@ -1268,17 +1277,18 @@
        그대로 있고, 고른 미션은 「✕ 전체」 로 언제든 풉니다.                   */
   var STM_AP_GOAL = 1;              /* 사장님 말씀 「AP- 1건」 — 하루 목표. 여기 한 곳 */
   var STM = [
-    { k: 'ta', e: '☎️', t: 'TA', st: ['미접촉', 'TA', '부재'],
+    /* 🧭 판 X1002 — fl = 도구 「상담 흐름」 의 어느 칸인가(단계 값 · 칸과 메뉴는 TOOLS_GUIDE.col 이 한 곳에서 답함) */
+    { k: 'ta', e: '☎️', t: 'TA', st: ['미접촉', 'TA', '부재'], fl: 'TA',
       goal: function () { return T(function () { return g.msN(); }, 0) || 0; },
       aim: '전화로 <b>만날 날짜</b>만 잡고 끊습니다' },
-    { k: 'ap', e: '🤝', t: 'AP', st: ['AP'], near: 1,
+    { k: 'ap', e: '🤝', t: 'AP', st: ['AP'], near: 1, fl: 'AP',
       goal: function () { return STM_AP_GOAL; },
       aim: '만나서 펴 놓고 <b>다음 자리</b>를 잡습니다 · 제안 뒤엔 <b>걸리는 것 한 가지</b>를 받아 냅니다' },
-    { k: 'pc', e: '📝', t: 'PC', st: ['PC', 'CS'],
+    { k: 'pc', e: '📝', t: 'PC', st: ['PC', 'CS'], fl: 'PC',
       aim: '<b>청약</b> 서류와 <b>날짜</b>를 잡습니다' },
-    { k: 'pdel', e: '📜', t: '증권전달', st: ['증권전달'], all: 1,
+    { k: 'pdel', e: '📜', t: '증권전달', st: ['증권전달'], all: 1, fl: '증권전달',
       aim: '잘 받으셨는지 확인하고 <b>소개 한 분</b>을 여쭙습니다' },
-    { k: 'cs', e: '✍️', t: 'CS', st: ['소개완료', '기고객'],
+    { k: 'cs', e: '✍️', t: 'CS', st: ['소개완료', '기고객'], fl: '소개완료',
       aim: '<b>고객관리</b> — 소개해 주신 분께 어떻게 됐는지 알려 드리고 · 기고객은 <b>안부</b>부터' }
   ];
   var STM_F = '';                   /* 지금 고른 미션 — 「지금 이분」 을 그 단계로만 좁힙니다 */
@@ -1400,6 +1410,7 @@
       (tot ? '다섯 단계 ' + tot + '분 · 칸을 누르면 그분들 한눈에' : '이 다섯 단계에 오늘 챙길 분은 없어요') +
       (gT ? ' · <b style="color:#F04452">정보 빈칸 ' + gT + '분</b>' : '') + '</span></div>' +
       '<div class="stm-r">' + h + '</div>' +
+      (T(function () { return !!g.TOOLS_GUIDE.col; }, false) ? '<button type="button" class="stm-fl" onclick="tgFocus(\'' + Q((f && f.fl) || '') + '\')">🧭 단계마다 여는 메뉴 · 도구에서 흐름으로 <i>›</i></button>' : '') +   /* 🧭 판 X1002 */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
   /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
@@ -3181,6 +3192,18 @@
     });
     return out;
   }
+  /* 🧭 판 X1002 — 사장님 말씀 (2026-12-17) 「머지되면 오늘 화면에도 연결흐름 만들어줘」: 단계 칸을 누르면 그분들 위에
+     <b>그 단계에서 여는 메뉴 셋</b>(①②③ — 도구 「상담 흐름」 의 그 칸 앞 셋) + 「도구에서 흐름 전체 보기」.
+     칸과 메뉴는 TOOLS_GUIDE.col 한 곳에서 받습니다 — 여기서 다시 고르지 않습니다(5번). 못 받으면 안 섬. */
+  function stmFlowHtml(m) {
+    var c = m && m.fl ? T(function () { return g.TOOLS_GUIDE.col(m.fl); }, null) : null;
+    if (!c || !c.items || !c.items.length) return '';
+    return '<div class="spl sfl"><div class="lb">🧭 ' + E(c.label) + ' — 이 단계에서 여는 메뉴</div><div class="sfl-r">' +
+      c.items.slice(0, 3).map(function (it, k) {
+        return '<button type="button" onclick="HOME_V2.close();go(\'' + Q(it.id) + '\')"><span class="k">' + (k + 1) + '</span><span class="e">' + it.icon + '</span><span class="n">' + E(it.title) + '</span></button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="sfl-all" onclick="HOME_V2.close();tgFocus(\'' + Q(m.fl) + '\')">🧭 도구에서 흐름 전체 보기 · 이 칸 메뉴 ' + c.items.length + '개 <i>›</i></button></div>';
+  }
   function stmPopHtml(k) {
     var m = stmOf(k); if (!m) return '';
     var L = T(function () { return g.hmLeft(); }, { list: [] }) || { list: [] };
@@ -3195,6 +3218,7 @@
       '<div class="sub">' + m.aim + '</div>' +
       '<div class="spn"><span><b>' + left.length + '</b>남은 분</span><span class="ok"><b>' + done.length + '</b>마친 분</span>' +
       (m.all ? '<span class="late"><b>' + off.length + '</b>밀린 분</span>' : '') + (gp.length ? '<span class="gp"><b>' + gp.length + '</b>정보 빈칸</span>' : '') + '</div>';
+    h += T(function () { return stmFlowHtml(m); }, '');   /* 🧭 판 X1002 — 이 단계에서 여는 메뉴 · 흐름 전체로 */
     h += '<div class="spl"><div class="lb">📞 오늘 남은 분 ' + left.length + '</div>' +
       (left.length ? left.map(function (x) { return row(x, 0); }).join('') : '<div class="spe">오늘 목록에서는 다 챙겼어요 👍</div>') + '</div>';
     h += '<div class="spl"><div class="lb">✅ 오늘 마친 분 ' + done.length + '</div>' +
