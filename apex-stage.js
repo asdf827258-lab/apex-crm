@@ -2089,6 +2089,12 @@ function taSay(src){
    어디선가는 「&lt;b&gt;」 가 그대로 찍힌다 */
 function plain(s){ return String(s==null?'':s).replace(/<[^>]*>/g,''); }
 
+/* 판 X997 — 증권 전달 D+ 표 (polStep 이 this 없이 읽도록 밖에 둡니다 · 뜻은 아래 polSteps 쪽지) */
+var POL_STEPS=[
+    {to:2,  w:'약속', t:'3일 안에 전달 약속 — 「증권 나왔습니다」 카톡부터'},
+    {to:7,  w:'전달', t:'7일 안에 얼굴 보고 전달'},
+    {to:1e9,w:'넘김', t:'7일 넘김 — 오늘 전달 약속부터', late:1}
+  ];
 g.APEX_STAGE={
   order:ORDER,
   go:GO,
@@ -2167,6 +2173,26 @@ g.APEX_STAGE={
   needs:function(s){
     return { won:(s==='계약완료'||s==='증권전달'||s==='소개완료'),
              pol:(s==='증권전달'||s==='소개완료') };
+  },
+  /* 📜 <b>증권전달 D+ 할 일</b> — 판 X997 · 사장님 말씀 (2026-12-17) 「D+ 할 일 자동부터 진행해」.
+     『보험증권 전달 전략』 02 · 타이밍(증권 도착 당일 카톡 → D+3 약속 → D+7 대면)을 <b>표 하나</b>로 둡니다 (5번).
+     ★ <b>계약일부터</b> 셉니다 — 증권 「도착일」 칸은 없습니다. 지어 세지 않고 그렇게 적습니다 (1번).
+       계약일이 비면 null — 「며칠째인지 몰라요」 를 부르는 쪽이 적습니다.
+     ★ D+30(첫 보험료) · D+90(석 달 확인)은 여기 안 둡니다 — 이미 <b>계약 마디</b>(index.html MST_FIXED
+       1개월 「증권 전달 · 첫 확인」 · 3개월 「빠져나가는 날 확인」)가 그 일을 합니다. 두 곳에 두면 같은 분께
+       같은 날 두 번 연락하게 됩니다 (5번).
+     ★ 지금 읽는 곳은 홈 「🛰 자비스가 챙기는 중」 의 📄 증권 전달 줄 하나입니다. 다른 화면에 D+ 를 세울 때도
+       새 표를 만들지 말고 polStep 을 부르십시오 (5번). */
+  polSteps:POL_STEPS,
+  polStep:function(cAt){
+    var at=String(cAt||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(at))return null;
+    var t=new Date(),p=at.split('-');   /* 이 기기의 날짜로 셉니다 — UTC 로 세면 아침 9시 전에 하루 늦습니다 */
+    var d=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(+p[0],p[1]-1,+p[2]))/86400000);
+    if(!(d>=0))return null;   /* 앞날 계약일은 세지 않습니다 */
+    var L=POL_STEPS,i;
+    for(i=0;i<L.length;i++)if(d<=L[i].to)return {d:d,dl:'D+'+d,w:L[i].w,t:L[i].t,late:!!L[i].late};
+    return null;
   },
   /* 다음 단계 — <b>차례 안에 있는 것만</b> 돌려준다 */
   next:function(s){ var t=GO[s]||''; return (ORDER.indexOf(t)>=0)?t:''; },

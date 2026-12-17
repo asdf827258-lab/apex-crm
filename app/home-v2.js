@@ -588,6 +588,7 @@
       '#hv2Sheet .chipr{display:flex;gap:6px;flex-wrap:wrap}',
       '#hv2Sheet .jvw{flex:none;min-width:58px;height:28px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--line2);color:var(--sub2)}',
       '#hv2Sheet .jvw.on{background:var(--warn-l);color:var(--warn)}',
+      '#hv2Sheet .jvw.late{background:#FFEBEE;color:#F04452}',   /* 📜 판 X997 — 증권 7일 넘김 */
       '#hv2Sheet .jvgap{background:#FFF0F1;border:1.5px solid #FFC9CE;border-radius:16px;padding:12px 4px 8px;margin:12px 0 4px}',
       '#hv2Sheet .jvgap>b{display:block;padding:0 12px;font-size:16px;font-weight:800;color:#D22030}',
       '#hv2Sheet .jvgap>p{margin:4px 12px 6px;font-size:14px;color:var(--sub);line-height:1.55}',
@@ -1883,8 +1884,22 @@
       var ad = r.appt ? String(r.appt).slice(0, 10) : '', hm = r.appt ? String(r.appt).slice(11, 16) : '';
       if (ad === tm) add({ id: r.id, g: 'appt', w: '노쇼', t: nm(r) + ' 내일' + (hm ? ' ' + hm : '') + ' 약속 — 전날 확인 카톡' }, dn.indexOf('노쇼:' + r.id) >= 0);
       else if (ad === td) add({ id: r.id, g: 'appt', w: '오늘', t: nm(r) + (hm ? ' ' + hm : '') + ' 약속 — 출발할 때 카톡' }, dn.indexOf('오늘:' + r.id) >= 0);
-      if (r.stage === '계약완료') add({ id: r.id, g: 'pol', w: '증권', t: nm(r) + ' 계약완료 — 증권 전달이 남았어요' }, dn.indexOf('증권:' + r.id) >= 0);
+      /* 📜 판 X997 — <b>며칠째인지와 그날 할 일</b>을 같이 적습니다(D+3 약속 · D+7 전달 · 넘김). 표는 APEX_STAGE.polSteps 한 곳 (5번).
+         계약일부터 셉니다 — 도착일 칸은 없습니다. 계약일이 비면 「며칠째인지 몰라요」 라고 적습니다 (1번).
+         ⏭ 넘김 열쇠는 그대로 「증권:id」 — w 를 D+N 으로 바꿔도 넘긴 것이 되살아나지 않습니다. */
+      if (r.stage === '계약완료') {
+        var ps = T(function () { return g.APEX_STAGE.polStep(r.cAt); }, null);
+        add({ id: r.id, g: 'pol', w: ps ? ps.dl : '증권', ps: ps,
+              t: nm(r) + ' 계약완료 — ' + (ps ? ps.t : '증권 전달이 남았어요 (계약일이 없어 며칠째인지 몰라요)') }, dn.indexOf('증권:' + r.id) >= 0);
+      }
     });
+    /* 📜 판 X997 — 증권 줄은 <b>오래 기다린 분부터</b>(D+ 큰 것 위 · 계약일 없는 분 맨 아래). 다른 갈래 차례는 그대로 */
+    (function () {
+      var P2 = L.filter(function (x) { return x.g === 'pol'; });
+      if (P2.length < 2) return;
+      P2.sort(function (a, b) { return (b.ps ? b.ps.d : -1) - (a.ps ? a.ps.d : -1); });
+      var k = 0; L = L.map(function (x) { return x.g === 'pol' ? P2[k++] : x; });
+    })();
     (T(function () { return g.arApptPast(w); }, []) || []).forEach(function (r) {
       add({ id: r.id, g: 'late', w: '약속 지남', st: String(r.stage || ''), t: nm(r) + ' ' + String(r.appt || '').slice(5, 10).replace('-', '/') + ' 약속 지남 — 만났으면 감사, 못 만났으면 다시 약속' }, lsk.indexOf(r.id) >= 0);
     });
@@ -2155,7 +2170,7 @@
       '<button type="button" class="btn p" style="margin-top:14px" onclick="HOME_V2.ai()">다 골랐어요 — 자비스로</button>');
   }
   var JVG = [['appt', '📌 약속 확인', '내일 · 오늘 약속 — 카톡 한 통'], ['late', '⏰ 약속 지남', '만났으면 다음 단계 · 못 만났으면 다시 약속'],
-    ['pol', '📄 증권 전달', '계약완료 — 증권을 전해 드릴 차례'], ['ref', '🙌 소개 요청', '증권 전해 드린 분 — 소개 여쭐 차례']];
+    ['pol', '📄 증권 전달', '계약일부터 D+3 안에 약속 · D+7 안에 전달'], ['ref', '🙌 소개 요청', '증권 전해 드린 분 — 소개 여쭐 차례']];
   var JVO = { more: {}, late: '' };
   /* 🎯 판 X599 — <b>어느 시트에서 눌렀는지</b> 기억합니다. 챙기는 중의 줄을 미션 시트에서도
      쓰게 되자, 미션에서 「⏭ 오늘 넘김」 을 눌러도 jvDo 가 늘 <b>챙기는 중</b>을 다시 그려
@@ -2164,8 +2179,10 @@
   function jvBtns(x) {
     var r = T(function () { return g.hdbRow(x.id); }, null), can = !!(r && T(function () { return g.hdbCan(r); }, false)), id = Q(x.id), b = [];
     var B = function (cls, on, t) { return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' onclick="' + on + '">' + t + '</button>'; };
+    /* 💬 카톡 단추는 한 벌 — 약속 확인 · 증권 약속(판 X997)이 같이 씁니다 (5번) */
+    var KT = function () { return B('p', 'HOME_V2.close();hmRtPerson(\'' + id + '\')', '💬 카톡 보내기'); };
     if (x.g === 'appt') {
-      b.push(B('p', 'HOME_V2.close();hmRtPerson(\'' + id + '\')', '💬 카톡 보내기'));
+      b.push(KT());
       b.push(B('y', 'HOME_V2.jvDo(\'done\',\'' + Q(x.w) + ':' + id + '\')', '✓ 했어요'));
     } else if (x.g === 'late') {
       if (can && x.st === 'AP') b.push(B('y', 'HOME_V2.jvDo(\'met\',\'' + id + '\')', '🤝 만났어요'));
@@ -2173,6 +2190,7 @@
       b.push(B('', 'HOME_V2.jvDo(\'lateskip\',\'' + id + '\')', '⏭ 오늘 넘김'));
       if (can) b.push(B('', 'HOME_V2.jvDo(\'end\',\'' + id + '\')', '✖ 거절로 정리'));
     } else if (x.g === 'pol') {
+      if (x.ps && x.ps.w !== '전달') b.push(KT());   /* 판 X997 — 약속 잡을 때(D+0~2) · 넘겼을 때(D+8~) 「증권 나왔습니다」 */
       if (can) b.push(B('y', 'HOME_V2.close();hdbOpen(\'' + id + '\',\'증권전달\')', '✓ 전달했어요'));
       b.push(B('', 'HOME_V2.jvDo(\'done\',\'증권:' + id + '\')', '⏭ 오늘 넘김'));
     } else if (x.g === 'ref') {
@@ -2186,7 +2204,7 @@
   function jvRow(x) {
     var t = String(x.t || ''), i = t.indexOf(' — ');
     var head = i > 0 ? t.slice(0, i) : t, tail = i > 0 ? t.slice(i + 3) : '';
-    return '<div class="jvr"><button type="button" class="jvr-n" onclick="HOME_V2.crm(\'' + Q(x.id) + '\',\'\')"><span class="jvw on">' + E(x.w) + '</span> ' + E(head) + (tail ? '<small>' + E(tail) + '</small>' : '') + '</button>' + jvBtns(x) + '</div>';
+    return '<div class="jvr"><button type="button" class="jvr-n" onclick="HOME_V2.crm(\'' + Q(x.id) + '\',\'\')"><span class="jvw on' + (x.ps && x.ps.late ? ' late' : '') + '">' + E(x.w) + '</span> ' + E(head) + (tail ? '<small>' + E(tail) + '</small>' : '') + '</button>' + jvBtns(x) + '</div>';
   }
   function jvSheet() {
     jvFresh();
