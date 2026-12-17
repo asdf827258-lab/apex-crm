@@ -72,6 +72,20 @@
     {h:'병원 안 감 + 2022년 이후 없음',say:'그럼 가장 좋은 소식입니다. 없으면 없는 대로, 가지신 보험이 모두 살아 있는지 한 장으로 정리만 해 드리겠습니다.',note:'만날 이유 = 한 장 정리. 새 보험 이야기는 고객이 먼저 물으실 때만.'}
   ];
 
+  /* 단계마다 자주 나오는 거절 — 글은 apex-stage.js 공통 거절 스물여덟 그대로, 여기는 열쇠만 (5번).
+     누르면 ☎️ TA 스크립트의 거절 쪽지가 열립니다(속마음 · 첫 한마디 · 이어서 · 멈출 때) */
+  var STEP_OB={db:[['where','forgot','busy'],['switch','join'],['real','claimonly'],['scam'],['think'],['mustmeet','phone','nojoin'],['meet','family','money'],['idnum','addr']],
+               ig:[['busy','agent'],['switch','join'],['real','claimonly'],['scam'],['think'],['mustmeet','phone','nojoin'],['meet','family','money'],['idnum','addr']]};
+
+  /* ⚡ 바로 본론 — 「그래서 뭔데요?」 · 「본론만요」 하실 때 세 줄로 바로 약속까지 */
+  function direct(x){
+    var ig=x.m==='ig', me=esc(x.me||'○○○');
+    return [ig ? '에이플러스에셋 '+me+'입니다. 고객님 보험 담당이 바뀌어서 이어서 챙겨 드리게 됐습니다.'
+               : esc(x.src||'보장분석 접수센터에')+' 보장분석 상담 남겨 주셔서 연락드린 에이플러스에셋 '+me+'입니다.',
+      '본론만 말씀드리겠습니다. <b>못 받으신 보험금</b>이 있는지, 지금 보험료에 <b>무사고 할인</b>이 붙는지 — 이 두 가지를 찾아 드리려는 겁니다.',
+      '만나 뵈면 덜 내실 방법, 멈춘 보험까지 같이 점검해서 나란히 보여 드리겠습니다. 이번 주 목요일 오후랑 토요일 오전 중에 <b>어느 쪽이 편하십니까?</b>'];
+  }
+
   /* 이관 고객에게만 나오는 말 — 공통 거절 스물여덟(apex-stage.js)에 없는 것만 둡니다 (5번) */
   var IG_OBJ=[
     {q:'「전 담당자는 왜 바뀌었어요?」',one:'궁금하셨을 겁니다.',say:'자세한 사정은 제가 말씀드리기 조심스럽습니다. 그래도 고객님 보험은 그대로 이어지고, 이제 제가 책임지고 챙겨 드리겠습니다.',warn:'전 담당자 사정을 짐작하거나 험담하지 않습니다.'},
@@ -90,17 +104,22 @@
 
   /* ── 화면: 여덟 단계를 한눈에 (컴퓨터 두 칸 · 폰 한 칸) ── */
   function ln(who, arr, cl){ return (arr||[]).map(function(s){ return '<p class="cb-l'+(cl?' '+cl:'')+'"><b>'+who+'</b><span>'+s+'</span></p>'; }).join(''); }
-  function stepHtml(s, i){
-    return '<section class="cb-s'+(s.star?' star':'')+'"><div class="cb-h"><i>'+(i+1)+'</i><b>'+(s.star?'⭐ ':'')+s.t+'</b><small>'+s.sec+'</small></div>'
+  function obChips(keys){ var have=window.TA_COMBO&&window.TA_COMBO.obTitle; return keys.map(function(k){ var t=have?window.TA_COMBO.obTitle('k_'+k):''; return t?'<button type="button" class="cb-ob" data-ob="k_'+k+'">🛡 '+esc(t)+'</button>':''; }).join(''); }
+  function stepHtml(s, i, m){
+    var ch=obChips((STEP_OB[m]||STEP_OB.db)[i]||[]);
+    return '<section class="cb-s'+(s.star?' star':'')+'" id="cb-s'+(i+1)+'"><div class="cb-h"><i>'+(i+1)+'</i><b>'+(s.star?'⭐ ':'')+s.t+'</b><small>'+s.sec+'</small></div>'
       + ln('나', s.say) + (s.wait?'<p class="cb-w">⏸ '+s.wait+'</p>':'') + (s.cust?ln('고객',[esc(s.cust)],'c'):'') + ln('나', s.then)
-      + (s.tip?'<p class="cb-t">'+s.tip+'</p>':'') + (s.warn?'<p class="cb-x">⚠ '+s.warn+'</p>':'') + '</section>';
+      + (s.tip?'<p class="cb-t">'+s.tip+'</p>':'') + (s.warn?'<p class="cb-x">⚠ '+s.warn+'</p>':'') + (ch?'<div class="cb-obs"><span>이 단계 거절</span>'+ch+'</div>':'') + '</section>';
   }
   function build(x){
     var ig=x.m==='ig';
     var h='<div class="cb">'
       + '<div class="cb-top"><div class="seg cb-mode"><button type="button" data-cbm="db" class="'+(ig?'':'on')+'">📋 보장분석 신청 DB</button><button type="button" data-cbm="ig" class="'+(ig?'on':'')+'">🔁 이관 고객</button></div>'
+      + '<div class="cb-jump"><button type="button" class="cb-objbtn" data-cbo="1">🛡 거절 나왔어요</button><button type="button" class="cb-go" data-cbj="0">⚡ 바로 본론</button>'
+      + steps(x).map(function(s,i){ return '<button type="button" data-cbj="'+(i+1)+'">'+(i+1)+' '+esc(String(s.t).replace(/<[^>]+>/g,'').split(/ — | · /)[0].replace(/^[①②] /,''))+'</button>'; }).join('')+'</div>'
       + '<p class="cb-lead"><b>받을 돈은 찾아 드리고, 낼 돈은 줄여 드립니다.</b> 목표는 만날 날짜 하나. 굵은 글씨가 꼭 할 말, ⏸ 는 멈추는 곳입니다.</p></div>'
-      + '<div class="cb-g">'+steps(x).map(stepHtml).join('')+'</div>'
+      + '<section class="cb-d" id="cb-s0"><div class="cb-h"><i>⚡</i><b>바로 본론 — 「그래서 뭔데요?」 · 「본론만요」 하실 때</b></div>'+ln('나', direct(x))+'<p class="cb-t">이 세 줄 뒤 날짜를 받으면 바로 ⑧ 확정으로. 「바빠요」면 다시 걸 시간만 받습니다.</p></section>'
+      + '<div class="cb-g">'+steps(x).map(function(s,i){ return stepHtml(s,i,x.m); }).join('')+'</div>'
       + '<details class="cb-more" open><summary>첫마디 반응이 다르면 — '+(ig?'🔁 이관 고객':'📋 보장분석 신청 DB')+'</summary><div class="cb-g2">'
       + first(x).map(function(f){ return '<div class="cb-c"><b>'+f.r+'</b>'+ln('나', f.say)+'<p class="cb-n">→ '+f.next+'</p>'+(f.warn?'<p class="cb-x">⚠ '+f.warn+'</p>':'')+'</div>'; }).join('')+'</div></details>'
       + '<details class="cb-more"><summary>3·4단계 답에 따라 — 병원 × 2022년 이후 가입</summary><div class="cb-g2">'
@@ -147,6 +166,11 @@
    + '.cb-g2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}'
    + '.cb-c{border:1px solid var(--g100);border-radius:12px;padding:10px 12px;background:var(--g50)}.cb-c>b{display:block;font-size:15px;margin-bottom:6px;color:var(--g900)}'
    + '.cb-r{margin-top:14px;background:var(--blue-ll);border-radius:14px;padding:12px 14px}.cb-r>b{display:block;color:var(--blue-d);margin-bottom:4px;font-size:15px}.cb-r p{margin:2px 0;font-size:13px;color:var(--g800)}'
+   + '.cb-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cb-jump button{border:1px solid var(--g200);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--g700);cursor:pointer}'
+   + '.cb-jump .cb-objbtn{background:var(--red);border-color:var(--red);color:#fff;font-size:14px}.cb-jump .cb-go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:14px}'
+   + '.cb-s,.cb-d{scroll-margin-top:150px}.cb-d{background:var(--blue-ll);border:2px solid var(--blue);border-radius:14px;padding:12px 14px;margin:0 0 12px}.cb-d .cb-h i{background:var(--blue-d)}'
+   + '.cb-obs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--g200)}.cb-obs span{font-size:13px;font-weight:800;color:var(--g500);margin-right:2px}'
+   + '.cb-ob{border:0;background:var(--red-l);color:#c0242f;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer}'
    + '.cb-src{margin:10px 0 0;font-size:13px;color:var(--g500)}'
    + '@media screen and (min-width:1100px){.cb-g{grid-template-columns:1fr 1fr;align-items:start}.cb-g2{grid-template-columns:1fr 1fr}.cb-l{font-size:14.5px;line-height:1.5}}'
    + '#printSheet .cpw{font-size:13px}'
@@ -172,8 +196,13 @@
 
   /* 고객 칩(DB · 이관)을 누르면 ta-script.html 이 걸어 둔 hook 이 다시 그립니다 */
   if(typeof document!=='undefined' && document.addEventListener){
-    document.addEventListener('click', function(e){ var b=e.target && e.target.closest && e.target.closest('[data-cbm]'); if(b && window.TA_COMBO.hook) window.TA_COMBO.hook(b.getAttribute('data-cbm')); });
+    document.addEventListener('click', function(e){
+      var t=e.target && e.target.closest ? e.target : null; if(!t) return;
+      var b=t.closest('[data-cbm]'); if(b && window.TA_COMBO.hook){ window.TA_COMBO.hook(b.getAttribute('data-cbm')); return; }
+      b=t.closest('[data-cbj]'); if(b){ var el=document.getElementById('cb-s'+b.getAttribute('data-cbj')); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+      b=t.closest('[data-cbo]'); if(b && window.TA_COMBO.objOpen){ window.TA_COMBO.objOpen(); }
+    });
   }
 
-  window.TA_COMBO={ steps:steps, first:first, MX:MX, IG_OBJ:IG_OBJ, RULES:RULES, build:build, print:print, css:css, hook:null };
+  window.TA_COMBO={ steps:steps, first:first, MX:MX, IG_OBJ:IG_OBJ, RULES:RULES, build:build, print:print, css:css, direct:direct, STEP_OB:STEP_OB, hook:null, objOpen:null, obTitle:null };
 })();

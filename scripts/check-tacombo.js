@@ -45,6 +45,7 @@ for (const m of ['ig', 'db']) for (const a of ages) {
   const y = Object.assign({}, X, { m, age: a });
   C.steps(y).forEach(s => spoken.push(...(s.say || []), ...(s.then || []), s.cust || ''));
   C.first(y).forEach(f => spoken.push(...f.say));
+  spoken.push(...C.direct(y));
 }
 C.MX.forEach(x => spoken.push(x.say)); C.IG_OBJ.forEach(o => spoken.push(o.one, o.say));
 const said = spoken.join('\n');
@@ -71,6 +72,16 @@ const sb = { window: {} }; sb.window = sb;
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'apex-stage.js'), 'utf8'), sb);
 const titles = sb.APEX_STAGE.objList().map(o => String(o.title || '').replace(/\s/g, ''));
 is(C.IG_OBJ.every(o => !titles.includes(o.q.replace(/[「」\s]/g, ''))), '⑥ 이관에만 나오는 말이 공통 거절 제목과 겹치지 않는다 (' + C.IG_OBJ.length + '가지)');
+
+/* ⑦ 바로 본론 · 거절 창 (판 X1006 · 사장님 말씀 「앞에 이렇게 길면 … 바로 본론으로 딱 갈수 있도록 · 거절처리 창은 어디있어」) */
+const keys = new Set(sb.APEX_STAGE.objList().map(o => o.key));
+const sk = [].concat(...['db', 'ig'].map(m => [].concat(...C.STEP_OB[m])));
+is(C.STEP_OB.db.length === 8 && C.STEP_OB.ig.length === 8 && sk.every(k => keys.has(k)), '⑦ 단계마다 거절 칩이 있고 모두 공통 거절 스물여덟의 열쇠다 (' + [...new Set(sk)].length + '가지 · 글은 다시 안 적음)');
+const B = C.build(Object.assign({ m: 'db' }, X));
+is(/data-cbo="1"[^>]*>🛡 거절 나왔어요/.test(B) && /TA_COMBO\.objOpen=function\(\)\{ objPicker\(\); \}/.test(html), '⑦ 맨 위 「🛡 거절 나왔어요」 가 거절 쪽지(objPicker)를 연다');
+is(/id="cb-s0"/.test(B) && B.indexOf('id="cb-s0"') < B.indexOf('id="cb-s1"') && C.direct(Object.assign({ m: 'ig' }, X)).length === 3, '⑦ ⚡ 바로 본론 세 줄이 1단계보다 먼저 선다');
+is((B.match(/data-cbj="\d"/g) || []).length === 9, '⑦ 바로 가기 단추가 본론 + 여덟 단계로 아홉');
+is(/S\.view==='combo' \? 'none'/.test(html) && /if\(S\.view==='combo'\)\{ S\.infoOpen=false;/.test(html), '⑦ 8단계를 고르면 상담 정보 · 첫 화제 줄이 접혀 대본이 바로 선다');
 
 console.log(bad ? '✗ ' + bad + '곳이 어긋났습니다' : '✓ 찾아줌 + 할인 8단계 · 이관/DB 가 섭니다');
 process.exit(bad ? 1 : 0);

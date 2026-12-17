@@ -1308,7 +1308,7 @@ function renderTrendRow(){
   else { stl.className='tstale'; stl.textContent=''; }
 }
 function comboCtx(){ return {m:S.cm==='ig'?'ig':'db', age:S.age, c:fv('c'), me:fv('me'), src:DB().src, when:fv('date','얼마 전')}; }
-if(window.TA_COMBO){ TA_COMBO.css(); TA_COMBO.hook=function(m){ S.cm=m; persist(); renderCall(); }; }
+if(window.TA_COMBO){ TA_COMBO.css(); TA_COMBO.hook=function(m){ S.cm=m; persist(); renderCall(); }; TA_COMBO.objOpen=function(){ objPicker(); }; TA_COMBO.obTitle=function(id){ var o=objById(id); return o?o.title:''; }; }
 function renderCall(){
   renderTrendRow();
   var db=DB(), T=TH();
@@ -1316,6 +1316,8 @@ function renderCall(){
   if(S.view==='crm') S.view='five';
   /* ☎️ 찾아줌 + 할인 8단계 (판 X1006) — 글은 ta-combo.js 한 곳, 여기는 고른 것만 건넵니다 */
   if(S.view==='combo' && !window.TA_COMBO) S.view='five';
+  /* 8단계에는 첫 화제 · DB 머리줄이 안 쓰입니다 — 접어서 대본이 바로 섭니다 (판 X1006 · 「바로 본론으로 딱 갈수 있도록」) */
+  ['trendTabs','trendStale','trendBody','scriptHd'].forEach(function(id){ var el=$(id); if(el) el.style.display = S.view==='combo' ? 'none' : ''; });
   $('script').innerHTML = S.view==='trend' ? buildTrend() : S.view==='combo' ? TA_COMBO.build(comboCtx()) : buildFive();
   Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button'), function(b){ b.classList.toggle('on', b.dataset.v===S.view); });
 }
@@ -1628,7 +1630,7 @@ $('pkInfo').onclick=function(){ S.infoOpen=true; persist(); renderInfo(); go('ca
 $('qbar').addEventListener('click', function(e){ var b=e.target.closest('[data-qb]'); if(!b) return; var k=b.dataset.qb;
   if(k==='gain') openSheet('이득 · 공감 한눈에', gainPanel(false)); else if(k==='obj') objPicker(); else showObj(MAP.abuse); });
 $('dim').onclick=closeSheet; $('shX').onclick=closeSheet;
-$('viewSeg').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; S.view=b.dataset.v; persist(); renderCall(); });
+$('viewSeg').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; S.view=b.dataset.v; if(S.view==='combo'){ S.infoOpen=false; renderInfo(); } persist(); renderCall(); if(S.view==='combo') $('sayPanel').scrollIntoView({behavior:'smooth',block:'start'}); });
 $('chSeg').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; S.ch=b.dataset.v; persist(); renderMsg(); });
 $('copyMsg').onclick=function(){ copy($('bubble').textContent, this); };
 $('copyScript').onclick=function(){
