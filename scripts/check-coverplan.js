@@ -84,7 +84,7 @@ head('③++ 📤 보험 집 사진 한 장 (판 X1010)');
   is((ps.match(/<button/g) || []).length === 3 && /a\.cvSave|cvpPicSave/.test(SRC) && /a\.cvShare\(PIC\.c/.test(SRC) && /a\.houseSent\(CP\.id, PIC\.n, PIC\.names\)/.test(SRC), '사진 창 — 닫기 · 저장 · 카톡(있을 때) · 누르면 보낸 기록 한 줄(houseSent)');
 }
 
-head('③+++ 🏠 그사이 바뀐 것 (판 X1013)');
+head('③+++ 🏠 그사이 바뀐 것 (판 X1014)');
 {
   const sn = SRC.slice(SRC.indexOf('  function sinceHtml(G) {'), SRC.indexOf('  function bodyHtml() {'));
   is(sn.length > 300 && /채워진 방/.test(sn) && /새로 빈 방/.test(sn) && /아직 빈 방/.test(sn) && /보낸 사진과 같아요/.test(sn) && !/won\(|bWon|\.std/.test(sn), '지난번 보낸 사진과 견줌 — 채워진 방 · 새로 빈 방 · 아직 빈 방 수(방 이름만 · 금액 없음)');

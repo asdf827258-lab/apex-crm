@@ -710,7 +710,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     is(/T\[i\]\.at === td && \('' \+ T\[i\]\.note\)\.indexOf\(HOUSE_TAG\) === 0\) return;/.test(hs) && /cmSave\(id, \{ touch: T \}/.test(hs) && /빈 방 ' \+ n \+ '곳/.test(hs) && !/won|bWon|title/.test(hs), '🏠 보낸 기록 — 하루 한 번 · 빈 방 수만 · 저장은 cmSave(새 저장 길 없음)');
     is(/var CU_TAGS = \[[^\]]*HOUSE_TAG\]/.test(SRC) && /pic: \{ LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg/.test(SRC), '고객 창 「주고받은 한 장」 에 🏠 줄도 보임 · 그리기 도구는 INW_API.pic 으로 빌려 줌');
   }
-  head('⑥++++++++++++++++++++ 🏠 그사이 바뀐 것 · 🎉 오늘 n분 끝냈어요 (판 X1013)');
+  head('⑥++++++++++++++++++++ 🏠 그사이 바뀐 것 · 🎉 오늘 n분 끝냈어요 (판 X1014)');
   {
     const I = win._inw, META = win.__T.META;
     const _ce = win.document.createElement, _ge = win.document.getElementById;
@@ -737,7 +737,7 @@ is(!!I && typeof win.inwOpen === 'function' && typeof win.inwMeAdd === 'function
     META.c3.touch = keepT || []; META.c3.nx = keepN || [];
     win.document.createElement = _ce; win.document.getElementById = _ge;
   }
-  head('⑥+++++++++++++++++++++ 📖 상품전략기 — 이 상품에 나오는 어려운 말 (판 X1013)');
+  head('⑥+++++++++++++++++++++ 📖 상품전략기 — 이 상품에 나오는 어려운 말 (판 X1014)');
   {
     const IX = fs.readFileSync(path.join(ROOT, 'app/insight/index.html'), 'utf8');
     const ez = IX.slice(IX.indexOf('const EZW = ['), IX.indexOf('function openP(id) {'));
