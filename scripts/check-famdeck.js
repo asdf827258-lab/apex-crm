@@ -32,7 +32,10 @@
           「예시 · 보장되지 않습니다 · 약관」 을 끝까지 밝힌다 · 화법에 대본이 있다
    사장님 말씀 (2026-12-17) 「60대 할아버지도 보고 좋다고 느끼고 20대도 좋다고 느끼려면 직관적이고 텍스트가 너무 많지 않도록해
    대본에 자세히 써주고」 (판 X1019)
-     [15] 쉬운 보기 — 이야기 장마다 화면 글은 짧게(꼬리글 빼고 GLYPH 자 이하), 풀어 말할 것은 화법 대본에(DETAIL 자 이상) */
+     [15] 쉬운 보기 — 이야기 장마다 화면 글은 짧게(꼬리글 빼고 GLYPH 자 이하), 풀어 말할 것은 화법 대본에(DETAIL 자 이상)
+   사장님 말씀 (2026-12-17) 「보장분석 장도 같은 방식으로 줄여줘」 (판 X1020)
+     [16] 보장분석 쪽 이야기 장에도 「화법」 — 이야기 장마다 대본이 있고 단추가 서며, 누르면 말할 것 · 여쭐 것 · 진행이 뜬다.
+          이야기 밖 장에는 안 선다 · 풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -335,6 +338,38 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const thin = rows.slice(0, rows.findIndex(r => r.t === '맺음')).filter(r => r.t !== '표지' && r.say < DETAIL);
     ok(thin.length === 0, '풀어 말할 것은 화법 대본에 — 장마다 ' + DETAIL + '자 이상' + (thin.length ? ' — 얇은 장: ' + thin.map(r => r.t + ' ' + r.say).join(' / ') : ''));
     await ep.close();
+  }
+
+  /* ══ [16] 보장분석 쪽도 쉬운 보기 ══ */
+  console.log('\n[16] 보장분석 쪽 이야기 장 — 화법 대본 · 풀이 줄 빼기');
+  {
+    const SAY_MIN = 120;   /* 걸개는 여기 한 곳 (8번) */
+    const mp2 = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    mp2.on('pageerror', e => errs.push('보장분석 화법: ' + e.message));
+    await mp2.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+    await mp2.goto('http://127.0.0.1:' + PORT + MAIN, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await mp2.waitForFunction(() => Array.isArray(window.FAM_MAIN) && typeof goToId === 'function', null, { timeout: 30000 }); await mp2.waitForTimeout(800);
+    const ids = await mp2.evaluate(() => window.FAM_MAIN.filter(r => r.main).map(r => r.main));
+    const thin = [], noBtn = [];
+    for (const id of ids) {
+      await mp2.evaluate(id => goToId(id), id); await mp2.waitForTimeout(250);
+      const r = await mp2.evaluate(() => { const b = document.getElementById('famSayBtn');
+        return { btn: !!b && getComputedStyle(b).display !== 'none', len: (window.FAM_SAY && FAM_SAY[slides[cur].id] ? FAM_SAY[slides[cur].id][1] : '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length }; });
+      if (r.len < SAY_MIN) thin.push(id + ' ' + r.len); if (!r.btn) noBtn.push(id);
+    }
+    ok(ids.length >= 8 && thin.length === 0, '보장분석 이야기 장마다 대본 ' + SAY_MIN + '자 이상 (' + ids.length + '장)' + (thin.length ? ' — 얇은 장: ' + thin.join(' / ') : ''));
+    ok(noBtn.length === 0, '이야기 장마다 「화법」 단추가 선다' + (noBtn.length ? ' — 없는 장: ' + noBtn.join(' ') : ''));
+    await mp2.evaluate(() => goToId('s3')); await mp2.waitForTimeout(250);
+    await mp2.click('#famSayBtn'); await mp2.waitForTimeout(250);
+    const bx = await mp2.evaluate(() => { const b = document.getElementById('famSayBox'); return { on: !!b && getComputedStyle(b).display !== 'none', t: b ? b.innerText : '',
+      ask: (window.FAM_MAIN.find(r => r.main === 's3') || {}).ask || '' }; });
+    ok(bx.on && /말할 것/.test(bx.t) && /진행/.test(bx.t) && (!bx.ask || bx.t.indexOf(bx.ask) >= 0), '누르면 말할 것 · 여쭐 것 · 진행이 뜬다 (여쭐 말은 순서표 한 곳에서)');
+    const out = await mp2.evaluate(() => { const ins = new Set(window.FAM_MAIN.map(r => r.main)); const s = [...slides].find(x => x.id && !ins.has(x.id)); return s ? s.id : ''; });
+    await mp2.evaluate(id => goToId(id), out); await mp2.waitForTimeout(250);
+    ok(!!out && await mp2.evaluate(() => getComputedStyle(document.getElementById('famSayBtn')).display === 'none' && getComputedStyle(document.getElementById('famSayBox')).display === 'none'), '이야기 밖 장(' + out + ')에는 단추도 대본도 안 선다');
+    const hid = await mp2.evaluate(() => ['#s8 .ch-desc', '#s11 .ch-desc', '#s13 .nc-excerpt', '#s13 .ez-hint', '#s5 .ez-hint'].map(q => { const e = document.querySelector(q); return q + ':' + (e ? getComputedStyle(e).display : 'missing'); }));
+    ok(hid.every(x => /:none$/.test(x)), '풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 — ' + hid.filter(x => !/:none$/.test(x)).join(' '));
+    await mp2.close();
   }
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
