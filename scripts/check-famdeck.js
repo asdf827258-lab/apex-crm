@@ -29,7 +29,10 @@
    사장님 말씀 (2026-12-17) 「제대로 된 치료비+진단비가 내 노후의 퇴직금으로 … 1억원이 3억원으로 … 내 연금을 치료비에 안쓰니
    그것마저도 성공이다 … 애니메이션 … 대본까지」 (판 X1018)
      [14] 치료비가 지키는 노후 — 여섯 박자로 하나씩 선다 · ⑤ 에서 1억이 2.93억까지 올라간다 · 두 갈래 숫자가 같은 셈 ·
-          「예시 · 보장되지 않습니다 · 약관」 을 끝까지 밝힌다 · 화법에 대본이 있다 */
+          「예시 · 보장되지 않습니다 · 약관」 을 끝까지 밝힌다 · 화법에 대본이 있다
+   사장님 말씀 (2026-12-17) 「60대 할아버지도 보고 좋다고 느끼고 20대도 좋다고 느끼려면 직관적이고 텍스트가 너무 많지 않도록해
+   대본에 자세히 써주고」 (판 X1019)
+     [15] 쉬운 보기 — 이야기 장마다 화면 글은 짧게(꼬리글 빼고 GLYPH 자 이하), 풀어 말할 것은 화법 대본에(DETAIL 자 이상) */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -307,6 +310,32 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     ok(nt.length > 300 && /2\.93/.test(nt) && /보장되지 않/.test(nt), '화법에 대본이 있다 — 박자마다 할 말 (' + nt.length + '자)');
   }
   await mp.close();
+
+  /* ══ [15] 쉬운 보기 ══ */
+  console.log('\n[15] 쉬운 보기 — 화면 글은 짧게, 대본은 자세히');
+  {
+    const GLYPH = 330, DETAIL = 140;   /* 걸개는 여기 한 곳 (8번) */
+    const ep = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+    ep.on('pageerror', e => errs.push('쉬운 보기: ' + e.message));
+    await ep.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+    await ep.goto('http://127.0.0.1:' + PORT + '/' + DECK.split('/').map(encodeURIComponent).join('/'), { waitUntil: 'domcontentloaded' });
+    await ep.waitForFunction(() => window.APEX && APEX.count > 0); await ep.waitForTimeout(600);
+    const rows = [];
+    const n = await ep.evaluate(() => APEX.count);
+    for (let i = 0; i < n; i++) {
+      await ep.evaluate(i => { APEX.goTo(i); APEX.full(i); }, i); await ep.waitForTimeout(150);
+      rows.push(await ep.evaluate(i => { const c = document.querySelectorAll('.cv')[i], t = APEX.title(i), nt = APEX.note(i) || [];
+        const ft = [...c.querySelectorAll('.ft')].map(e => e.innerText).join('');
+        return { t, scr: c.innerText.replace(/\s+/g, '').length - ft.replace(/\s+/g, '').length,
+          say: String(nt[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length }; }, i));
+    }
+    const story = rows.slice(0, rows.findIndex(r => r.t === '맺음') + 1).filter(r => r.t !== '표지' && r.t !== '맺음' && r.t !== '보장 배치도');   /* 배치도는 「한 장으로 크게」 그리라 하신 가족 전체 지도라 뺀다 */
+    const loud = story.filter(r => r.scr > GLYPH);
+    ok(story.length >= 10 && loud.length === 0, '이야기 장의 화면 글은 ' + GLYPH + '자 이하' + (loud.length ? ' — 넘친 장: ' + loud.map(r => r.t + ' ' + r.scr).join(' / ') : ' (가장 긴 장 ' + Math.max(...story.map(r => r.scr)) + '자)'));
+    const thin = rows.slice(0, rows.findIndex(r => r.t === '맺음')).filter(r => r.t !== '표지' && r.say < DETAIL);
+    ok(thin.length === 0, '풀어 말할 것은 화법 대본에 — 장마다 ' + DETAIL + '자 이상' + (thin.length ? ' — 얇은 장: ' + thin.map(r => r.t + ' ' + r.say).join(' / ') : ''));
+    await ep.close();
+  }
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   await browser.close(); srv.close();
