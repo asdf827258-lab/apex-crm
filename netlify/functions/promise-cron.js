@@ -7,6 +7,7 @@
  *   8:00   팀원 본인       ☀️ 오늘 챙길 약속 (MPR.memberPush)
  *   12:00 · 17:00 팀원 본인 📋 아직 남은 약속 — 남았을 때만
  *   매 판  팀원 본인       ⏰ 시각 있는 약속 30분 전 (MPR.soonPush)
+ *   🟢 네이버 일정(판 X1015) — 네이버 칸 주인 본인(팀원은 이름이 든 줄만): 8시 오늘 일정 · 30분 전 (P.naverPush · app/naver-rule.js)
  *   📋 내 할 일(판 X614) — 「APEX 할 일」 앱 칸이 있는 사람 본인: 8시 오늘 할 일 · 12·17시 남은 것 ·
  *      시각 있는 일 30분 전 (P.todoPush · 규칙은 app/todo-rule.js TDR · 지점장·대표 보고에는 안 넣음)
  *
@@ -32,6 +33,10 @@ exports.handler = async function () {
   /* 📋 내 할 일(판 X614) — 약속이 실패해도 따로 돕니다. 본인 폰에만 · 규칙은 app/todo-rule.js */
   try { t = await P.todoPush(h, { min: min }); }
   catch (e) { t = { ok: false, reason: String((e && e.message) || e).slice(0, 120) }; }
+  /* 🟢 네이버 일정(판 X1015) — 본인 폰에만 · 8시 오늘 일정 + 30분 전 · 규칙은 app/naver-rule.js */
+  let n;
+  try { n = await P.naverPush(h, { min: min }); }
+  catch (e) { n = { ok: false, reason: String((e && e.message) || e).slice(0, 120) }; }
   return { statusCode: 200, headers: P.JSON_HEAD,
-    body: JSON.stringify(Object.assign({ kstHour: h, min: min }, r, { todo: t })) };
+    body: JSON.stringify(Object.assign({ kstHour: h, min: min }, r, { todo: t, naver: n })) };
 };

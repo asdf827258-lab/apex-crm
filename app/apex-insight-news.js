@@ -2226,6 +2226,7 @@
     var st = document.createElement('style'); st.id = 'inwOneCss';
     st.textContent = '#hv2 .inw-one,.inw-one{background:#fff;border:2px solid #1A56DB;border-radius:18px;padding:16px;margin:10px 0;color:#191F28;text-align:left}' +
       '.inw-one .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:#4E5968}.inw-one .hd b{color:#1A56DB;font-size:16px}' +
+      '.inw-one .hd em{font-style:normal;color:#166534;font-weight:800}.inw-one.done{border-color:#16A34A;background:#F1FBF4}' +   /* 🎉 판 X1016 */
       '.inw-one .nm{font-size:20px;font-weight:800;line-height:1.4;margin-top:8px;word-break:keep-all}' +
       '.inw-one .s{font-size:16px;color:#4E5968;margin-top:4px;line-height:1.45;word-break:keep-all}.inw-one .s.l{color:#B42318;font-weight:700}' +
       '#hv2 .inw-one button.go,.inw-one button.go{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center}' +
@@ -2235,14 +2236,33 @@
       '#hv2 .inw-one .ft button,.inw-one .ft button{flex:1 1 0;min-height:46px;border:1px solid #E5E8EB;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:15px;font-weight:700;cursor:pointer;text-align:center}';
     document.head.appendChild(st);
   }
+  /* 🎉 판 X1016 ③ — 오늘 끝낸 분 수: 내 고객 중 오늘 날짜로 한 장 흐름 기록(CU_TAGS — 보냄 · 답장 · 상담 · 소개 · 안부 · 축하 · 보험 집)이 남은 분(한 분은 한 번). 새 저장 없음. */
+  function doneToday() {
+    var M = whoMine(), td = kToday(), n = 0, i, j, k, L, nt, hit;
+    for (i = 0; i < M.length; i++) {
+      L = touchesOf(M[i].id); hit = false;
+      for (j = 0; j < L.length && !hit; j++) {
+        if (!L[j] || L[j].at !== td) continue;
+        nt = '' + (L[j].note || '');
+        for (k = 0; k < CU_TAGS.length; k++) if (nt.indexOf(CU_TAGS[k]) === 0) { hit = true; break; }
+      }
+      if (hit) n++;
+    }
+    return n;
+  }
   function todayOneHtml() {
-    var D = dueList();
-    if (!D.length) return '';
+    var D = dueList(), dn = 0;
+    try { dn = doneToday(); } catch (eD) { dn = 0; }
+    if (!D.length) {
+      if (!dn) return '';
+      oneCss();
+      return '<div class="inw-one done" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b></div><div class="nm">오늘 할 일 다 했어요 🎉</div><div class="s">오늘 ' + dn + '분 챙겼어요. 수고 많으셨어요!</div></div>';
+    }
     if (ONE.i >= D.length || ONE.i < 0) ONE.i = 0;
     var x = D[ONE.i], w = oneSay(x), m = oneMain(x), a = oneAlt(x), q = '\'' + E(x.id) + '\'';
     if (!m) return '';
     oneCss();
-    return '<div class="inw-one" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b><span>남은 일 ' + D.length + '개</span></div>' +
+    return '<div class="inw-one" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b><span>' + (dn ? '<em>오늘 ' + dn + '분 끝냈어요 👏</em> · ' : '') + '남은 일 ' + D.length + '개</span></div>' +
       '<div class="nm">' + E(w.t) + '</div>' + (w.s ? '<div class="s' + (x.late ? ' l' : '') + '">' + E(w.s) + '</div>' : '') +
       '<button type="button" class="go" onclick="' + m[0] + '(' + q + ')">' + m[1] + '</button>' +
       ((a || D.length > 1) ? '<div class="ft">' + (a ? '<button type="button" onclick="' + a[0] + '(' + q + ')">' + a[1] + '</button>' : '') +
@@ -2268,8 +2288,10 @@
         '<button type="button" onclick="' + m[0] + '(\'' + E(id) + '\')">' + E(m[1]) + '</button></div>';
     }
     try { m4 = typeof cmOf === 'function' ? cmOf(id) : null; r = m4 && m4.cd && typeof mstOf === 'function' ? mstOf({ id: id }) : null; } catch (e) { r = null; }
-    if (r && r.due && r.due.step) return '<div class="nxb inw-nb"><span class="e">📆</span><span class="t"><small>지금 할 것</small><b>계약 ' + r.due.step.m + '개월째 — 연락할 때예요</b><small>4년 관리 화면에서 할 말을 볼 수 있어요</small></span>' +
-      '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>';
+    var lh = lastHouse(id);   /* 🏠 판 X1016 ② — 전에 보험 집 사진을 보냈으면 「그사이 바뀐 것」 보기가 할 말 */
+    if (r && r.due && r.due.step) return '<div class="nxb inw-nb"><span class="e">📆</span><span class="t"><small>지금 할 것</small><b>계약 ' + r.due.step.m + '개월째 — 연락할 때예요</b><small>' +
+      (lh && typeof cvpOpen === 'function' ? E(kDay(lh.at)) + ' 보낸 보험 집 사진' + (lh.n ? '(빈 방 ' + lh.n + '곳)' : '') + ' — 그사이 바뀐 곳을 봐요' : '4년 관리 화면에서 할 말을 볼 수 있어요') + '</small></span>' +
+      (lh && typeof cvpOpen === 'function' ? '<button type="button" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 다시 보기</button></div>' : '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>');
     return '';
   }
   window.INW_DUE.band = cuNowBand;
@@ -2432,13 +2454,24 @@
   /* 점검용 */
   /* 🧩 판 X961 — 「이분께 맞는 설계 · 보험 배치도」(apex-coverplan.js)가 빌려 쓰는 부품 — 한 장 창 · 상품 목록 · 「최대 얼마」 는 여기 하나 (5번) */
   /* 🏠 판 X1010 — 보험 집 사진을 저장·보내면 그 고객 접촉 기록에 한 줄(하루 한 번 · 빈 방 수만 · 상품·금액 없음) */
-  function houseSent(id, n) {
+  function houseSent(id, n, names) {
     var c = mineC(id); if (!c || !whoReady()) return;
     var m = cmOf(id), T = (m.touch || []).slice(), td = kToday(), i;
     for (i = 0; i < T.length; i++) if (T[i] && T[i].at === td && ('' + T[i].note).indexOf(HOUSE_TAG) === 0) return;
-    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' : '방이 다 채워짐')).slice(0, 140) });
+    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' + (names && names.length ? ': ' + names.join(' / ') : '') : '방이 다 채워짐')).slice(0, 140) });   /* 판 X1016 — 빈 방 이름도(다음에 「그사이 바뀐 것」 비교) */
     cmSave(id, { touch: T }, function () { try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {} toastS('🏠 ' + whoNm(c) + '님 접촉 기록에 「보험 집 사진 보냄」 을 적었어요', 3500); }, function () {});
   }
-  window.INW_API = { pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
-  window._inw = { cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  /* 🏠 판 X1016 ② — 가장 최근 「보험 집 사진 보냄」 줄 → { at, n, names } (빈 방 이름은 판 X1016 부터 적힘 · 옛 줄은 names 없음) */
+  function lastHouse(id) {
+    var L = touchesOf(id), i, nt, m;
+    for (i = 0; i < L.length; i++) {
+      nt = '' + (L[i] && L[i].note || '');
+      if (nt.indexOf(HOUSE_TAG + ' — 사진 보냄') !== 0) continue;
+      m = nt.match(/빈 방 (\d+)곳(?:: (.*))?$/);
+      return { at: L[i].at, n: m ? +m[1] : 0, names: m && m[2] ? m[2].split(' / ') : null };
+    }
+    return null;
+  }
+  window.INW_API = { lastHouse: lastHouse, kDay: kDay, pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
+  window._inw = { doneToday: doneToday, lastHouse: lastHouse, cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
