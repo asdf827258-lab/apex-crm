@@ -2168,8 +2168,81 @@
       (D.length > 20 ? '<div class="inw-due-n">그 밖에 ' + (D.length - 20) + '분 더 — 정책·상품 뉴스 📌 칸에 다 있어요.</div>' : '') +
       '<div class="inw-due-n">눌러서 끝내면 이 줄에서 빠져요 · 고객 창 「다음 할 일」 과 같은 기록이에요.</div></div>';
   }
-  function homeRe() { try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {} }
+  function homeRe() {
+    try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {}
+    try { if (document.getElementById('inwOne') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint(); } catch (e2) {}   /* 👆 판 X1000 — 끝내면 오늘 카드가 다음 분으로 */
+  }
   window.INW_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, mine: function (what) { return !!dueKind(what); } };
+  /* ══ 👆 오늘 한 분씩 (판 X1000) ═══════════════════════════════════════════
+     사장님 말씀 2026-12-17 「오늘 한 분씩부터」 · 앞서 「너무 복잡해질까봐 … 10대도 60대도 누구나 할수 있도록」.
+     「오늘」 🎯 미션 카드 안(지금 할 일 한 줄 밑)에 <b>카드 한 장 · 한 분</b>:
+       「홍길동님께 한 번 더 연락할 날이에요」 + 큰 단추 하나 + (작게) 다른 일 하나 · 다음 분 ›.
+     ★ 목록은 dueList 그대로(새 셈 없음) · 단추는 이미 있는 창(dueBtns 와 같은 함수) — 새 저장 없음.
+     ★ 「다음 분 ›」 은 이 화면 동안만 넘김(저장 안 함). 끝내면 기록이 바뀌어 저절로 빠지고 다음 분이 섬(homeRe).
+     ★ 🛰 챙기는 중 시트의 「📣 한 장 — 오늘 할 것」 은 그대로 — 다 보고 싶을 때. */
+  var ONE = { i: 0 };
+  function oneSay(x) {
+    var nm = (x && x.nm) || '고객', tp = x && x.tp ? '「' + x.tp + '」 ' : '', late = x && x.late ? kDay(x.due) + '부터 밀렸어요 · ' : '';
+    var t = '', s = '';
+    if (x.k === 'more') { t = nm + '님께 한 번 더 연락할 날이에요'; s = tp + '한 장에 아직 답이 없어요'; }
+    else if (x.k === 'appt') { t = nm + '님 상담 날이에요'; s = x.late ? '상담 어땠는지 하나만 눌러 주세요' : '만나기 전에 준비 한 장을 봐요'; }
+    else if (x.k === 'ref') { t = nm + '님께 소개를 여쭐 날이에요'; s = '대본 그대로 읽으면 돼요'; }
+    else if (x.k === 'wait') { t = nm + '님께 다시 여쭐 날이에요'; s = '「생각해 볼게요」 하신 지 일주일이에요'; }
+    else if (x.k === 'hello') { t = nm + '님께 안부 전할 날이에요'; s = '권유 없이 안부만 전해요'; }
+    else if (x.k === 'bd') { t = '오늘 ' + nm + '님 생일이에요 🎂'; s = '축하만 전해요'; }
+    else if (x.k === 'anni') { t = nm + '님 ' + (x.lab || '가입 주년') + '이에요 🎉'; s = '고마운 마음만 전해요'; }
+    else { t = nm + '님 · ' + (x.lab || ''); s = ''; }
+    return { t: t, s: late + s };
+  }
+  /* 큰 단추 하나 · 작은 다른 일 하나 — [함수 이름, 글] */
+  function oneMain(x) {
+    if (x.k === 'more') return ['inwAngleGo', '🔁 다른 한 장 보내기'];
+    if (x.k === 'appt') return x.late ? ['inwResOpen', '🤝 상담 어땠어요?'] : ['inwPrepOpen', '🗂 상담 준비 보기'];
+    if (x.k === 'ref') return ['inwFolOpen', '🎁 소개 여쭙기 대본'];
+    if (x.k === 'wait') return ['inwFolOpen', '⏸ 다시 여쭙기 대본'];
+    if (x.k === 'hello') return ['inwHelloOpen', '☕ 안부 한 장'];
+    if (x.k === 'bd') return ['inwCongOpen', '🎂 축하 한 장'];
+    if (x.k === 'anni') return ['inwCongOpen', '🎉 감사 한 장'];
+    return null;
+  }
+  function oneAlt(x) {
+    if (x.k === 'more') return ['inwReplyGo', '💬 답장 왔어요'];
+    if (x.k === 'appt') return x.late ? ['inwPrepOpen', '🗂 준비 한 장'] : ['inwResOpen', '🤝 상담 끝났어요'];
+    if (x.k === 'ref') return ['inwIntroOpen', '👤 소개받았어요'];
+    return null;
+  }
+  function oneCss() {
+    if (document.getElementById('inwOneCss')) return;
+    var st = document.createElement('style'); st.id = 'inwOneCss';
+    st.textContent = '#hv2 .inw-one,.inw-one{background:#fff;border:2px solid #1A56DB;border-radius:18px;padding:16px;margin:10px 0;color:#191F28;text-align:left}' +
+      '.inw-one .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:#4E5968}.inw-one .hd b{color:#1A56DB;font-size:16px}' +
+      '.inw-one .nm{font-size:20px;font-weight:800;line-height:1.4;margin-top:8px;word-break:keep-all}' +
+      '.inw-one .s{font-size:16px;color:#4E5968;margin-top:4px;line-height:1.45;word-break:keep-all}.inw-one .s.l{color:#B42318;font-weight:700}' +
+      '#hv2 .inw-one button.go,.inw-one button.go{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center}' +
+      '.inw-one .ft{display:flex;gap:8px;margin-top:8px}' +
+      '#hv2 .inw-one .ft button,.inw-one .ft button{flex:1 1 0;min-height:46px;border:1px solid #E5E8EB;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:15px;font-weight:700;cursor:pointer;text-align:center}';
+    document.head.appendChild(st);
+  }
+  function todayOneHtml() {
+    var D = dueList();
+    if (!D.length) return '';
+    if (ONE.i >= D.length || ONE.i < 0) ONE.i = 0;
+    var x = D[ONE.i], w = oneSay(x), m = oneMain(x), a = oneAlt(x), q = '\'' + E(x.id) + '\'';
+    if (!m) return '';
+    oneCss();
+    return '<div class="inw-one" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b><span>남은 일 ' + D.length + '개</span></div>' +
+      '<div class="nm">' + E(w.t) + '</div>' + (w.s ? '<div class="s' + (x.late ? ' l' : '') + '">' + E(w.s) + '</div>' : '') +
+      '<button type="button" class="go" onclick="' + m[0] + '(' + q + ')">' + m[1] + '</button>' +
+      ((a || D.length > 1) ? '<div class="ft">' + (a ? '<button type="button" onclick="' + a[0] + '(' + q + ')">' + a[1] + '</button>' : '') +
+        (D.length > 1 ? '<button type="button" onclick="inwOneNext()">다음 분 ›</button>' : '') + '</div>' : '') + '</div>';
+  }
+  window.inwOneNext = function () {
+    ONE.i++;
+    try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.paint) { HOME_V2.paint(); return; } } catch (e) {}
+    var el = document.getElementById('inwOne'); if (el) el.outerHTML = todayOneHtml();
+  };
+  window.INW_DUE.one = todayOneHtml;
+
 
   /* ══ 📆 4년 관리로 잇기 · 👤 고객 창 한 장 이력 · 🎂 생일·가입 주년 · ⚡📖 짧게 vs 길게 · 👥 팀 한 장 (판 X956) ══════
      사장님 말씀 2026-12-16 「응 순서대로 다 해주고, 가장 중요한건 오늘과 더불어서 고객관리를 디테일하게 4년동안 꾸준한 관리가 필요해요」
@@ -2328,5 +2401,5 @@
   /* 점검용 */
   /* 🧩 판 X961 — 「이분께 맞는 설계 · 보험 배치도」(apex-coverplan.js)가 빌려 쓰는 부품 — 한 장 창 · 상품 목록 · 「최대 얼마」 는 여기 하나 (5번) */
   window.INW_API = { prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
-  window._inw = { CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  window._inw = { CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();
