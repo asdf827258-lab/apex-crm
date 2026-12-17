@@ -544,7 +544,7 @@
     g.drawImage(src, 0, 0, cv.width, cv.height);
     return { url: cv.toDataURL('image/jpeg', 0.82), w: cv.width, h: cv.height };
   }
-  /* 📐 판 X1024 — 한글 글자를 양식 안에 안 넣은 PDF(하나생명 · 푸본현대 · 삼성화재 …)는 글자표(CMap)가 있어야 그려집니다.
+  /* 📐 판 X1025 — 한글 글자를 양식 안에 안 넣은 PDF(하나생명 · 푸본현대 · 삼성화재 …)는 글자표(CMap)가 있어야 그려집니다.
      없으면 칸 이름이 통째로 빠진 빈 표가 팩스로 나갑니다. 같은 판(3.11.174)의 것을 씁니다 — cdnjs 는 .bcmap 을 안 내줘 jsdelivr 에서 받습니다. */
   var PDF_CMAP = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', PDF_FONTS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/';
   function readPdf(file) {
@@ -1731,7 +1731,7 @@
     ['ty2', '치료일 · 년(두 자리)', function () { return dpart(S.tx, 0).slice(2); }],
     ['tmm', '치료일 · 월', function () { return dpart(S.tx, 1); }],
     ['tdd', '치료일 · 일', function () { return dpart(S.tx, 2); }],
-    /* 📐 판 X1024 — 월 · 일을 두 칸에 한 글자씩 적는 양식(흥국생명) — 3월은 「03」 */
+    /* 📐 판 X1025 — 월 · 일을 두 칸에 한 글자씩 적는 양식(흥국생명) — 3월은 「03」 */
     ['tm0', '치료일 · 월(두 칸)', function () { var v = dpart(S.tx, 1); return v ? ('0' + v).slice(-2) : ''; }],
     ['td0', '치료일 · 일(두 칸)', function () { var v = dpart(S.tx, 2); return v ? ('0' + v).slice(-2) : ''; }],
     ['dx', '진단명 · 사고 내용', function () { return S.dx || ''; }],
@@ -2036,7 +2036,7 @@
               if (m.k === 'sign') { if (sg) { var w = cv.width * 0.1, h = w * sg.naturalHeight / sg.naturalWidth; g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h); } return; }
               var v = fVal(m.k, fx); if (!v) return;
               g.font = '600 ' + Math.round(cv.width * 0.018 * (m.s || 1)) + 'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-              /* 📐 판 X1024 — 한 글자씩 네모 칸(하나생명 · 흥국생명 …) — m.c = 칸 사이(쪽 폭 대비) · m.x = 첫 칸 가운데 */
+              /* 📐 판 X1025 — 한 글자씩 네모 칸(하나생명 · 흥국생명 …) — m.c = 칸 사이(쪽 폭 대비) · m.x = 첫 칸 가운데 */
               if (m.c) { var ch = String(v).replace(/[^0-9A-Za-z가-힣]/g, ''); g.textAlign = 'center'; for (var ci = 0; ci < ch.length; ci++) g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width, m.y * cv.height); g.textAlign = 'left'; return; }
               g.fillText(v, m.x * cv.width, m.y * cv.height);
             });
