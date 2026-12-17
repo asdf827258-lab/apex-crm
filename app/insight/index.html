@@ -1697,6 +1697,31 @@ function renderAllList() {
 }
 
 /* ───────── 상품 한 장 ───────── */
+/* ───────── 📖 이 상품에 나오는 어려운 말 (판 X1013 · 사장님 말씀 2026-12-17 「순서대로 다 해줘」 ④ — 10대도 60대도)
+   약관 글은 그대로 두고(근거가 흐려지면 안 됨), 이 상품 글에 실제로 나오는 말만 골라 한 줄 풀이를 붙인다.
+   ★ 풀이에 숫자 없음 — 기간·비율은 상품마다 달라서 「약관에서 확인」 으로만. ───────── */
+const EZW = [
+  ['감액', '가입하고 얼마 안 됐을 때는 정한 금액보다 적게 주는 것 — 기간·비율은 약관에서 확인'],
+  ['면책', '가입하고 처음 정해진 기간에는 그 일이 생겨도 주지 않는 것'],
+  ['비갱신', '처음 정한 보험료가 끝까지 그대로인 것'],
+  ['갱신형', '정해진 때마다 보험료를 다시 정하는 것 — 나이가 들면 오를 수 있어요'],
+  ['납입면제', '약관에 정한 큰일이 생기면 남은 보험료를 안 내도 되는 것'],
+  ['무해지', '내는 동안 그만두면 돌려받는 돈이 없는 대신 보험료가 싼 것'],
+  ['저해지', '내는 동안 그만두면 돌려받는 돈이 적은 대신 보험료가 싼 것'],
+  ['해지환급', '중간에 그만두면 돌려받는 돈'],
+  ['부담보', '특정 부위·병은 정해진 기간 보장하지 않기로 하고 가입하는 것'],
+  ['간편심사', '병력 질문을 줄여 가입을 쉽게 한 것 — 보험료는 더 비쌀 수 있어요'],
+  ['유사암', '갑상선암·제자리암처럼 약관에서 따로 정한 암 — 일반암과 금액이 다를 수 있어요'],
+  ['표적항암', '암세포만 골라 공격하는 약으로 하는 치료'],
+  ['산정특례', '중증 병으로 등록되면 건강보험 본인 부담이 줄어드는 제도'],
+  ['진단비', '병으로 확진받으면 한 번에 받는 목돈'],
+  ['담보', '보험이 약속한 보장 하나하나(예: 암 진단비)']
+];
+function ezHTML(p) {
+  let s = ''; try { s = JSON.stringify(p); } catch (e) { return ''; }
+  const L = EZW.filter(w => w[0] === '갱신형' ? /(^|[^비])갱신형/.test(s) : s.indexOf(w[0]) >= 0).slice(0, 6);   /* 「비갱신형」 안의 갱신형은 안 셈 */
+  return L.length ? `<details class="fold"><summary>📖 이 상품에 나오는 어려운 말 ${L.length}개</summary><div class="in">${L.map(w => `<div class="cl"><div class="t">${w[0]}</div><div class="n">${w[1]}</div></div>`).join('')}<div class="note">상품마다 조건이 달라요 — 정확한 기간·금액은 지급기준 줄을 눌러 약관에서 확인하세요.</div></div></details>` : '';
+}
 function openP(id) {
   const p = byId(id); if (!p) return;
   const c = catOf(p), pl = p.plus || {}, ez = pl.easy || {}, cu = p.customer, t = p.terms;
@@ -1712,6 +1737,7 @@ function openP(id) {
   if (!isCur(p)) h += `<div class="trust lo"><b>!</b><div>${monLabel(p.month)} 소식지에 나온 상품이에요. 지금도 판매 중인지, 조건이 바뀌지 않았는지 확인하고 권하세요.</div></div>`;
   if (T) h += `<div class="tm-mob">${srcPanel(p)}</div>${tmSec(p, '유리')}${tmSec(p, '주의')}`;
   h += `<div class="card"><div class="ct">지급기준 <small>줄을 누르면 약관 원문</small></div>${payHTML(p)}</div>`;
+  h += ezHTML(p);   /* 📖 판 X1013 */
   h += ocCardHTML(p);
   if (ez.analogy || (ez.how_pays || []).length) h += `<div class="card"><div class="ct">쉽게 이해하기</div>${ez.analogy ? `<div class="ln" style="margin:0 0 10px;font-size:15px">${esc(ez.analogy)}</div>` : ''}<ul class="steps">${(ez.how_pays || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   if ((p.talk_flow || []).length) h += `<div class="card"><div class="ct">고객에게 이렇게 물어보세요</div><ul class="say">${p.talk_flow.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${cu && cu.c_trust ? `<div class="note">약관을 근거로 말할 때: “${esc(cu.c_trust)}”</div>` : ''}</div>`;

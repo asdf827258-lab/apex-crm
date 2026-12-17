@@ -81,7 +81,14 @@ head('③++ 📤 보험 집 사진 한 장 (판 X1010)');
   is(typeof win.cvpPic === 'function' && typeof win.cvpPicSave === 'function' && typeof win.cvpPicShare === 'function' && /onclick="cvpPic\(\)">📤 사진 한 장으로 카톡 보내기/.test(SRC), '보험 집 창에 「📤 사진 한 장으로 카톡 보내기」 — 저장 · 카톡 보내기');
   is(hp.length > 500 && /비어 있어요/.test(hp) && /있어요/.test(hp) && /빈 방, 같이 채워 볼까요\?/.test(hp) && !/won\(|bWon|\.std|\.raw|title|cvpOne|prodsFor|pickOne/.test(hp), '사진 — 방 이름 · 있어요/비어 있어요만(상품 · 금액 · 담보 이름 없음)');
   is(/K\.cta\(x, dry, y\)/.test(hp) && /K\.me\(x, dry, y\)/.test(hp) && /금액이 충분한지는 따로 봐 드려요/.test(hp), '아래는 한 장과 같은 본인인증 상자 · 내 사진·이름 · 「금액 충분 여부는 따로」 한 줄');
-  is((ps.match(/<button/g) || []).length === 3 && /a\.cvSave|cvpPicSave/.test(SRC) && /a\.cvShare\(PIC\.c/.test(SRC) && /a\.houseSent\(CP\.id, PIC\.n\)/.test(SRC), '사진 창 — 닫기 · 저장 · 카톡(있을 때) · 누르면 보낸 기록 한 줄(houseSent)');
+  is((ps.match(/<button/g) || []).length === 3 && /a\.cvSave|cvpPicSave/.test(SRC) && /a\.cvShare\(PIC\.c/.test(SRC) && /a\.houseSent\(CP\.id, PIC\.n, PIC\.names\)/.test(SRC), '사진 창 — 닫기 · 저장 · 카톡(있을 때) · 누르면 보낸 기록 한 줄(houseSent)');
+}
+
+head('③+++ 🏠 그사이 바뀐 것 (판 X1013)');
+{
+  const sn = SRC.slice(SRC.indexOf('  function sinceHtml(G) {'), SRC.indexOf('  function bodyHtml() {'));
+  is(sn.length > 300 && /채워진 방/.test(sn) && /새로 빈 방/.test(sn) && /아직 빈 방/.test(sn) && /보낸 사진과 같아요/.test(sn) && !/won\(|bWon|\.std/.test(sn), '지난번 보낸 사진과 견줌 — 채워진 방 · 새로 빈 방 · 아직 빈 방 수(방 이름만 · 금액 없음)');
+  is(/sinceHtml\(G\) \+/.test(SRC) && /PIC\.names = G\.map\(function \(k\) \{ return ROOM\[k\]\.t; \}\)/.test(SRC), '보험 집 창 맨 위에 한 줄 · 사진 보낼 때 빈 방 이름을 기록에 넘김');
 }
 
 head('④ 정직');
