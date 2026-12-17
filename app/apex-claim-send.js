@@ -208,7 +208,7 @@
       '.cls-log{font-size:15px;padding:8px 0;border-top:1px solid var(--t-line-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--t-ink)}' +
       '.cls-co-h{display:flex;align-items:center;gap:8px;justify-content:space-between}' +
       '.cls-co-h .n{font-size:18px;font-weight:800;color:var(--t-ink)}' +
-      /* 👤 판 X998 청구서에 들어갈 것 · 앱에 올리기 · 서명 */
+      /* 👤 판 X999 청구서에 들어갈 것 · 앱에 올리기 · 서명 */
       '.cls-pi{margin-top:10px;border-top:1px solid var(--t-line-2)}.cls-pi-r{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
       '.cls-pi-r .l{width:96px;flex:none;color:var(--t-ink-2);font-size:14px}.cls-pi-r .v{flex:1;min-width:0;word-break:break-all}.cls-pi-r .v i{color:var(--t-sub);font-style:normal}' +
       '.cls-up{margin-top:12px;padding:12px;border-radius:12px;background:var(--t-bg-3)}.cls-up .cls-h{font-size:16px}' +
@@ -303,7 +303,7 @@
       ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSet()">' + (testNo() ? '고치기' : '적기') + '</button> — 보험사 번호는 그대로 두고 이 번호로만 보냅니다. 보낸 기록 · 청구 이력에는 안 남습니다.' +
       (b.test ? '<br>' + esc(b.test.msg) + (b.test.st ? '<br>' + esc(b.test.st) : '') +
         ((b.test.mid || b.test.gid) ? ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSt(\'' + esc(k) + '\')">' + (S.busy === 'tst:' + k ? '묻는 중…' : '📠 도착 확인') + '</button>' : '') : '') + '</div>';
-    h += upHtml(k, co);   /* 👤 판 X998 — 앱 · 홈페이지에 올릴 사진 + 앱이 묻는 칸 */
+    h += upHtml(k, co);   /* 👤 판 X999 — 앱 · 홈페이지에 올릴 사진 + 앱이 묻는 칸 */
     h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
       return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + '로 보냈어요</button>';
     }).join('') + '</div>';
@@ -425,7 +425,7 @@
     h += '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" id="clsMeTel" placeholder="표지에 적을 내 연락처" value="' + esc(me.tel || '') + '" onchange="clsMe()">' +
       '<input class="cls-in" id="clsMeFax" placeholder="회신 받을 내 팩스(선택)" value="' + esc(me.fax || '') + '" onchange="clsMe()"></div>';
     /* 🧾 판 X938 — 청구 이력에 함께 남길 두 칸 (표지에는 안 나갑니다) */
-    if (c) h += pinfoHtml() + recHtml();   /* 👤 판 X998 — 고객 창에서 불러온 청구서 값 + 치료일 · 병원 · 진단명 */
+    if (c) h += pinfoHtml() + recHtml();   /* 👤 판 X999 — 고객 창에서 불러온 청구서 값 + 치료일 · 병원 · 진단명 */
     h += '</div>';
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">2</span>어느 회사로 보내나요</div>' + pickHtml() + '</div>';
@@ -531,7 +531,7 @@
     row('연락처', me.tel || '');
     if (me.fax) row('회신 팩스', me.fax);
     row('피보험자', c ? curName(c) : '');
-    row('생년월일', S.real ? pinfo().birth : '');   /* 👤 판 X998 — 주민번호 앞자리에서. 주민번호 자체는 표지에 안 적습니다 */
+    row('생년월일', S.real ? pinfo().birth : '');   /* 👤 판 X999 — 주민번호 앞자리에서. 주민번호 자체는 표지에 안 적습니다 */
     row('청구 내용', S.memo || '');
     row('보낸 날', ymd);
     row('모두', pagesTotal + '장 (이 표지 포함)');
@@ -565,7 +565,7 @@
   }
 
   /* 묶음 PDF 를 짓는 곳은 이것 하나 — 보내기 · 시험 보내기가 같이 부릅니다 (5번) */
-  /* 👤 판 X998 — fx(바로 팩스 · 우리 서버를 지남)이면 앱에서 채운 청구서는 빈칸 판(faxImgs)으로.
+  /* 👤 판 X999 — fx(바로 팩스 · 우리 서버를 지남)이면 앱에서 채운 청구서는 빈칸 판(faxImgs)으로.
      「이 회사에만」 넣은 서류(f.co)는 그 회사 묶음에만 들어갑니다 */
   function makePdf(co, test, fx) {
     var k = keyOf(co.name), F = S.files.filter(function (f) { return mine(f, k); });
@@ -1634,7 +1634,7 @@
        그래서 저장소에도 양식 파일을 넣지 않았습니다. 사장님이 회사 양식 PDF 를 한 번 넣으시면 됩니다.
      ★ 칸 자리(어디에 무엇을 적나)만 apex_cls_tpl_v1 에 남깁니다 — 숫자(0~1 자리)뿐이라 본인 기기끼리 나눠도 됩니다.
      ★ 채우는 칸은 FORM_F 표 하나 (5번). 서명 칸에는 <b>고객이 직접</b> 한 서명만 놓습니다.
-     👤 판 X998 — 고객 창에 담아 둔 <b>주민번호 · 주소 · 이메일 · 계좌</b>를 불러와 채웁니다(pinfo · 아래).
+     👤 판 X999 — 고객 창에 담아 둔 <b>주민번호 · 주소 · 이메일 · 계좌</b>를 불러와 채웁니다(pinfo · 아래).
        ★ 사람을 알아보는 값(이름 · 주민번호 · 생년월일 · 주소 · 이메일 · 계좌)은 「실명 · 인적사항 넣기」 를 켰을 때만 (스위치 하나 · 3번).
        ★ 칸마다 fx(바로 팩스 — 우리 서버를 지남)를 받습니다. fx 이면 <b>주민번호 · 계좌 칸은 빈칸</b>
          (사장님 결정 2026-12-17 「팩스는 빈칸으로」). 폰에서 만드는 PDF · 사진에는 들어갑니다 — 이 기기에서 보험사로 바로 갑니다. */
@@ -1668,7 +1668,7 @@
     return v;
   }
 
-  /* 👤 판 X998 — 청구서에 들어갈 것 (사장님 말씀 2026-12-17 「응 그렇게 해 그리고 청구가 실제로 되는지가 중요한데
+  /* 👤 판 X999 — 청구서에 들어갈 것 (사장님 말씀 2026-12-17 「응 그렇게 해 그리고 청구가 실제로 되는지가 중요한데
      기능만 계속 만들지 말고 내용이 각 보험사에 올릴수 있도록 해서 만들어」)
      ★ 이 파일은 값을 <b>따로 담지 않습니다</b>. 묻는 곳은 하나씩 — 주민번호 cmRrnOf(금고) · 주소 · 이메일 cinOf · 계좌 cinAcctOf (5번).
      ★ 「없음」 과 「잠겨 있음」 을 가릅니다 — 금고가 잠겼으면 비어 있다고 하지 않습니다 (1번).
@@ -2011,7 +2011,7 @@
   window.clsFormTap = formTap;
   window.clsFormDel = function (k, i) { var t = tplGet(k); t.f.splice(i, 1); tplSet(k, t); redraw(); };
   window.clsFormOut = formOut;
-  /* 👤 판 X998 */
+  /* 👤 판 X999 */
   window.clsSign = signOpen;
   window.clsPhotos = photos;
   window.clsUpCopy = function (k) { var v = upVal(k); if (v && typeof copyText === 'function') copyText(v); };

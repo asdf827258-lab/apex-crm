@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X998 👤 청구서에 들어갈 것 📌 결과 날짜 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -36,7 +36,7 @@ if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'")
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
 if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
 if (RV === 16) JS = JS.replace("if (!look && typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
-/* 👤 판 X998 — 청구서에 들어갈 것 · 바로 팩스 빈칸 · 회사마다 올릴 꼴 */
+/* 👤 판 X999 — 청구서에 들어갈 것 · 바로 팩스 빈칸 · 회사마다 올릴 꼴 */
 if (RV === 93) JS = JS.replace("makePdf(co, '', true).then(function (P) { return b64(P.blob); })", "makePdf(co, '').then(function (P) { return b64(P.blob); })");
 if (RV === 94) JS = JS.replace("((fx && f.faxImgs) || f.imgs).forEach", "f.imgs.forEach");
 if (RV === 95) JS = JS.replace("return (S.real && !fx) ? rrnFmt(pinfo().rrn) : '';", "return S.real ? rrnFmt(pinfo().rrn) : '';");
@@ -211,7 +211,7 @@ const FX = (JSC.match(/function fax\(k\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/window\.confirm\(/.test(FX) && FX.indexOf('window.confirm(') < FX.indexOf('dryRun: false'), '  ★★ 보내기 전에 한 번 더 묻는다 — 미리보기(dryRun) → 확인 → 보냄');
 is(FX.indexOf("call({ to: fx.no, pdf: pdf, co: co.name })") >= 0, '  첫 부름은 미리보기다 (dryRun 을 안 적으면 서버가 미리보기로 받는다)');
 is(/pre\.off/.test(FX) && /아직 안 켜졌습니다/.test(FX), '  안 켜졌으면 「아직 안 켜졌습니다」 와 필요한 것을 말한다 — 보낸 척 안 한다 (1번)');
-/* 👤 판 X998 — 주민번호를 「받는」 칸은 여전히 없습니다. 이제는 고객 창에 담아 둔 것을 <b>불러와</b> 양식에만 적습니다 */
+/* 👤 판 X999 — 주민번호를 「받는」 칸은 여전히 없습니다. 이제는 고객 창에 담아 둔 것을 <b>불러와</b> 양식에만 적습니다 */
 is(!/<input[^>]*(rrn|주민)/i.test(JS) && !/apex_cli_rrn_|vltOf\(|VLT\./.test(JS) && /cmRrnOf\(id\)/.test(fnOf('pinfo')), '  주민번호를 받는 칸이 없다 · 꺼내는 곳은 cmRrnOf 하나 (금고 · 5번)');
 is(!/rrnFmt|rrnMask|pinfo\(\)\.rrn/.test(fnOf('cover')), '  표지에는 주민번호를 안 적는다 (생년월일만 · 실명 스위치를 켰을 때)');
 is(/주민등록번호는 표지에 안 적습니다/.test(JS), '  화면이 「주민등록번호는 표지에 안 적습니다」 라고 말한다');
@@ -336,7 +336,7 @@ const FF = (JSC.match(/var FORM_F = \[[\s\S]*?\n  \];/) || [''])[0];
 const FT = (JSC.match(/function formTap\(ev, k\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/idbDo\('readwrite', function \(st\) \{ return st\.put\(v, k\); \}\)/.test(FL) && !/lsSet|localStorage|fetch|call\(/.test(FL), '  회사 양식은 이 기기 서랍(IndexedDB)에만 — 서버 · localStorage(기기 나눔)로 안 간다 (9번)');
 is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기는 것은 칸 자리(k · x · y · 쪽)뿐');
-/* 👤 판 X998 — 칸이 늘었습니다. 대신 「바로 팩스」 에서 빈칸이 되는 칸이 표(FX_BLANK)와 맞는지 봅니다 */
+/* 👤 판 X999 — 칸이 늘었습니다. 대신 「바로 팩스」 에서 빈칸이 되는 칸이 표(FX_BLANK)와 맞는지 봅니다 */
 {
   const ent = FF.split('\n    [').slice(1).map(x => [(x.match(/^'([a-z]+)'/) || [])[1], x]);
   const fxK = ent.filter(e => /!fx/.test(e[1])).map(e => e[0]).sort().join(',');
@@ -739,7 +739,7 @@ console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
   X973.push(Promise.all(P));
 }
 
-console.log('\n⑤-18 👤 청구서에 들어갈 것 — 고객 창에서 불러와 회사마다 올릴 꼴로 (판 X998)');
+console.log('\n⑤-18 👤 청구서에 들어갈 것 — 고객 창에서 불러와 회사마다 올릴 꼴로 (판 X999)');
 {
   const vm = require('vm'), store = {};
   let rrn = '9001011234567', vOn = false, vOpen = true, uidNo = false, adds = [];
