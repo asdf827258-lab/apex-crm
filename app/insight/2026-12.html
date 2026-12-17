@@ -1697,7 +1697,7 @@ function renderAllList() {
 }
 
 /* ───────── 상품 한 장 ───────── */
-/* ───────── 📖 이 상품에 나오는 어려운 말 (판 X1014 · 사장님 말씀 2026-12-17 「순서대로 다 해줘」 ④ — 10대도 60대도)
+/* ───────── 📖 이 상품에 나오는 어려운 말 (판 X1016 · 사장님 말씀 2026-12-17 「순서대로 다 해줘」 ④ — 10대도 60대도)
    약관 글은 그대로 두고(근거가 흐려지면 안 됨), 이 상품 글에 실제로 나오는 말만 골라 한 줄 풀이를 붙인다.
    ★ 풀이에 숫자 없음 — 기간·비율은 상품마다 달라서 「약관에서 확인」 으로만. ───────── */
 const EZW = [
@@ -1737,7 +1737,7 @@ function openP(id) {
   if (!isCur(p)) h += `<div class="trust lo"><b>!</b><div>${monLabel(p.month)} 소식지에 나온 상품이에요. 지금도 판매 중인지, 조건이 바뀌지 않았는지 확인하고 권하세요.</div></div>`;
   if (T) h += `<div class="tm-mob">${srcPanel(p)}</div>${tmSec(p, '유리')}${tmSec(p, '주의')}`;
   h += `<div class="card"><div class="ct">지급기준 <small>줄을 누르면 약관 원문</small></div>${payHTML(p)}</div>`;
-  h += ezHTML(p);   /* 📖 판 X1014 */
+  h += ezHTML(p);   /* 📖 판 X1016 */
   h += ocCardHTML(p);
   if (ez.analogy || (ez.how_pays || []).length) h += `<div class="card"><div class="ct">쉽게 이해하기</div>${ez.analogy ? `<div class="ln" style="margin:0 0 10px;font-size:15px">${esc(ez.analogy)}</div>` : ''}<ul class="steps">${(ez.how_pays || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   if ((p.talk_flow || []).length) h += `<div class="card"><div class="ct">고객에게 이렇게 물어보세요</div><ul class="say">${p.talk_flow.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${cu && cu.c_trust ? `<div class="note">약관을 근거로 말할 때: “${esc(cu.c_trust)}”</div>` : ''}</div>`;

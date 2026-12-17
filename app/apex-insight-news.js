@@ -2226,7 +2226,7 @@
     var st = document.createElement('style'); st.id = 'inwOneCss';
     st.textContent = '#hv2 .inw-one,.inw-one{background:#fff;border:2px solid #1A56DB;border-radius:18px;padding:16px;margin:10px 0;color:#191F28;text-align:left}' +
       '.inw-one .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:#4E5968}.inw-one .hd b{color:#1A56DB;font-size:16px}' +
-      '.inw-one .hd em{font-style:normal;color:#166534;font-weight:800}.inw-one.done{border-color:#16A34A;background:#F1FBF4}' +   /* 🎉 판 X1014 */
+      '.inw-one .hd em{font-style:normal;color:#166534;font-weight:800}.inw-one.done{border-color:#16A34A;background:#F1FBF4}' +   /* 🎉 판 X1016 */
       '.inw-one .nm{font-size:20px;font-weight:800;line-height:1.4;margin-top:8px;word-break:keep-all}' +
       '.inw-one .s{font-size:16px;color:#4E5968;margin-top:4px;line-height:1.45;word-break:keep-all}.inw-one .s.l{color:#B42318;font-weight:700}' +
       '#hv2 .inw-one button.go,.inw-one button.go{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center}' +
@@ -2236,7 +2236,7 @@
       '#hv2 .inw-one .ft button,.inw-one .ft button{flex:1 1 0;min-height:46px;border:1px solid #E5E8EB;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:15px;font-weight:700;cursor:pointer;text-align:center}';
     document.head.appendChild(st);
   }
-  /* 🎉 판 X1014 ③ — 오늘 끝낸 분 수: 내 고객 중 오늘 날짜로 한 장 흐름 기록(CU_TAGS — 보냄 · 답장 · 상담 · 소개 · 안부 · 축하 · 보험 집)이 남은 분(한 분은 한 번). 새 저장 없음. */
+  /* 🎉 판 X1016 ③ — 오늘 끝낸 분 수: 내 고객 중 오늘 날짜로 한 장 흐름 기록(CU_TAGS — 보냄 · 답장 · 상담 · 소개 · 안부 · 축하 · 보험 집)이 남은 분(한 분은 한 번). 새 저장 없음. */
   function doneToday() {
     var M = whoMine(), td = kToday(), n = 0, i, j, k, L, nt, hit;
     for (i = 0; i < M.length; i++) {
@@ -2288,7 +2288,7 @@
         '<button type="button" onclick="' + m[0] + '(\'' + E(id) + '\')">' + E(m[1]) + '</button></div>';
     }
     try { m4 = typeof cmOf === 'function' ? cmOf(id) : null; r = m4 && m4.cd && typeof mstOf === 'function' ? mstOf({ id: id }) : null; } catch (e) { r = null; }
-    var lh = lastHouse(id);   /* 🏠 판 X1014 ② — 전에 보험 집 사진을 보냈으면 「그사이 바뀐 것」 보기가 할 말 */
+    var lh = lastHouse(id);   /* 🏠 판 X1016 ② — 전에 보험 집 사진을 보냈으면 「그사이 바뀐 것」 보기가 할 말 */
     if (r && r.due && r.due.step) return '<div class="nxb inw-nb"><span class="e">📆</span><span class="t"><small>지금 할 것</small><b>계약 ' + r.due.step.m + '개월째 — 연락할 때예요</b><small>' +
       (lh && typeof cvpOpen === 'function' ? E(kDay(lh.at)) + ' 보낸 보험 집 사진' + (lh.n ? '(빈 방 ' + lh.n + '곳)' : '') + ' — 그사이 바뀐 곳을 봐요' : '4년 관리 화면에서 할 말을 볼 수 있어요') + '</small></span>' +
       (lh && typeof cvpOpen === 'function' ? '<button type="button" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 다시 보기</button></div>' : '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>');
@@ -2458,10 +2458,10 @@
     var c = mineC(id); if (!c || !whoReady()) return;
     var m = cmOf(id), T = (m.touch || []).slice(), td = kToday(), i;
     for (i = 0; i < T.length; i++) if (T[i] && T[i].at === td && ('' + T[i].note).indexOf(HOUSE_TAG) === 0) return;
-    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' + (names && names.length ? ': ' + names.join(' / ') : '') : '방이 다 채워짐')).slice(0, 140) });   /* 판 X1014 — 빈 방 이름도(다음에 「그사이 바뀐 것」 비교) */
+    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' + (names && names.length ? ': ' + names.join(' / ') : '') : '방이 다 채워짐')).slice(0, 140) });   /* 판 X1016 — 빈 방 이름도(다음에 「그사이 바뀐 것」 비교) */
     cmSave(id, { touch: T }, function () { try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {} toastS('🏠 ' + whoNm(c) + '님 접촉 기록에 「보험 집 사진 보냄」 을 적었어요', 3500); }, function () {});
   }
-  /* 🏠 판 X1014 ② — 가장 최근 「보험 집 사진 보냄」 줄 → { at, n, names } (빈 방 이름은 판 X1014 부터 적힘 · 옛 줄은 names 없음) */
+  /* 🏠 판 X1016 ② — 가장 최근 「보험 집 사진 보냄」 줄 → { at, n, names } (빈 방 이름은 판 X1016 부터 적힘 · 옛 줄은 names 없음) */
   function lastHouse(id) {
     var L = touchesOf(id), i, nt, m;
     for (i = 0; i < L.length; i++) {
