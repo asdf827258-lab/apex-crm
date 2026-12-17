@@ -19,13 +19,18 @@
      [6] ★★ 폰(390px)에서 장이 <b>화면 오른쪽으로 잘리지 않는다</b> · 위 띠 글자가 한 줄로 선다
             — 사장님 「증권전달 테두리에 짤리는 부분들이 많아서」(같은 날). 종이 폭 794px 를
             폰에 그대로 세워 오른쪽 절반이 잘렸고, 위 띠 단추가 한 글자씩 세로로 꺾였습니다.
+     [7] ★  말투가 <b>사람이 쓴 편지</b>처럼 — 사장님 「글씨 말투가 사람이 쓴 편지처럼 알려주도록」
+            (판 X994). 장마다 첫 줄(.sh-lead)이 고객께 말을 겁니다 — 「~요」 로 맺는 장이 절반 넘고,
+            묻는 말(?)이 셋 넘고, 편지 장에 손글씨 한 줄이 섭니다. 예전 지시문투(「~하세요. ~가 전부입니다」
+            · 「저에게 전화.」 처럼 끊긴 말)가 되살아나면 웁니다.
 
    ⚠ 되돌려 보았습니다 (8번) —
      · 인쇄 .sheet 에 padding:0 을 되살리면 → [1] 이 웁니다 (테두리 넘는 글 수백 곳)
      · .stage 의 !important 를 빼면 → [2] 가 웁니다 (17장 → 19쪽)
      · s20 에 「하루 5만원」 을 적으면 → [4] 가 웁니다
      · sheetFit() 을 빈 함수로 두면 → [6] 이 웁니다 (장 오른쪽 끝이 화면 밖)
-     · 위 띠 단추의 white-space:nowrap 을 빼면 → [6] 이 웁니다 (단추 6개가 세로로 꺾임)                                       */
+     · 위 띠 단추의 white-space:nowrap 을 빼면 → [6] 이 웁니다 (단추 6개가 세로로 꺾임)
+     · 첫 줄의 물음표를 다 지우면 → [7] 이 웁니다 · 손글씨 꼴을 빼면 → [7] 이 웁니다                                       */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
@@ -150,6 +155,28 @@ const src = fs.readFileSync(FILE, 'utf8');
   const i16 = 차례.indexOf('s16'), i19 = 차례.indexOf('s19'), i20 = 차례.indexOf('s20');
   ok(i19 === i16 + 1, 's19(가족 점검)가 s16(간병인) 바로 뒤 — 「다음 장에 적어 주시면」 이 참이다');
   ok(i20 === i19 + 1, 's20(가족간병)이 s19 바로 뒤 — 「앞 장 표에」 가 참이다');
+
+  console.log('[7] 말투 — 사람이 쓴 편지처럼');
+  {
+    await p.emulateMedia({ media: 'screen' });
+    const r7 = await p.evaluate(() => {
+      const 첫줄 = [...document.querySelectorAll('#view-print .sheet:not(.off) .sh-lead')].map(e => e.innerText.trim());
+      /* 「~세요」 는 시키는 말이라 세지 않습니다 — 「~해요 · ~돼요 · ~어요」 처럼 말을 거는 끝만 */
+      const 요 = 첫줄.filter(t => /(?<!세)요[.?!]/.test(t)).length;
+      const 물음 = [...document.querySelectorAll('#view-print .sheet:not(.off)')]
+        .map(s => (s.querySelector('.sh-lead,.lt-body') || {}).innerText || '').filter(t => /\?/.test(t)).length;
+      const 글 = [...document.querySelectorAll('#view-print .sheet:not(.off)')].map(s => s.innerText).join('\n');
+      const 끊김 = (글.match(/먼저 저에게 전화\.|카카오톡으로\.|하실 일은 이 세 가지가 전부/g) || []);
+      const ps = document.querySelector('#s6 .lt-ps');
+      const 손 = ps ? /Nanum Pen/.test(getComputedStyle(ps).fontFamily) && ps.innerText.trim().length > 4 : false;
+      return { 첫줄수: 첫줄.length, 요, 물음, 끊김, 손 };
+    });
+    ok(r7.첫줄수 >= 8 && r7.요 * 2 > r7.첫줄수, '장 첫 줄 ' + r7.첫줄수 + '개 중 「~요」 로 말을 거는 것 ' + r7.요 + '개 (절반 넘게)');
+    ok(r7.물음 >= 3, '고객께 묻는 말(?)로 여는 장 ' + r7.물음 + '개 (셋 넘게)');
+    ok(r7.끊김.length === 0, '끊긴 지시문투 ' + r7.끊김.length + (r7.끊김.length ? ' ← ' + r7.끊김.join(', ') : ''));
+    ok(r7.손, '편지 장(s6)에 손글씨 한 줄이 선다');
+    await p.emulateMedia({ media: 'print' });
+  }
 
   console.log('[6] 폰 화면 — 장이 화면 안에 · 위 띠가 한 줄');
   {
