@@ -82,7 +82,11 @@ ok(/addEventListener\("copy"/.test(pr),'보고치기판이 복사를 막는다')
 ok(/«장소» → 술벗상회/.test(pr) && /12월 11일\(금\) 오전 7:30/.test(pr),'마지막 칸에 장소·예약');
 // ⑦ 독자가 묻고 사장님이 답한다 (2026-12-17) — 질문은 뽑되 답은 지어내지 않는다
 {
-  const g=fs.readFileSync(path.join(ROOT,'docs/블로그글/원고_곡성휴게소갑쭈새.txt'),'utf8'), go={place:'곡성휴게소',kw:'곡성휴게소'};
+  /* 사장님 답(맛 · 방향)을 넣기 전 원고로 잰다 — 간판 글만 남은 상태 */
+  const g=fs.readFileSync(path.join(ROOT,'docs/블로그글/원고_곡성휴게소갑쭈새.txt'),'utf8')
+    .replace('**Q. 맛은 어때요?**\nA. **매콤하고 맛있었어요.**\n\n','').replace('**Q. 어느 방향이에요?**\nA. 천안 방향 곡성휴게소예요.\n','')
+    .replace(', 매콤하고 맛있었어요',''), go={place:'곡성휴게소',kw:'곡성휴게소'};
+  ok(g.indexOf('맛있었어요')<0 && g.indexOf('매콤달콤')>0,'(잴 원고: 사장님 맛 답은 빠지고 간판 글만 남았다)');
   const qs=KIT.askReader(KIT.parse(g),go), open=qs.filter(q=>!q.has).map(q=>q.id);
   ok(open.indexOf('taste')>=0,'★ 간판 글 「매콤달콤한 양념」 을 사장님 맛 평가로 착각하지 않는다 — 맛 질문이 선다');
   ok(open.indexOf('dir')>=0 && open.indexOf('park')<0,'휴게소 글에는 휴게소 질문(방향)을, 맛집 질문(주차)은 안 묻는다');
@@ -93,5 +97,19 @@ ok(/«장소» → 술벗상회/.test(pr) && /12월 11일\(금\) 오전 7:30/.te
   ok(KIT.askReader(KIT.parse(g2),go).find(q=>q.id==='taste').has,'답한 질문은 다음에 「넘겨도 돼요」 로 내려간다');
   const h=KIT.addAnswers('[제목] 가\n\n주차 [[확인 필요: 주차]]\n',[{hole:'[[확인 필요: 주차]]',a:'건물 뒤 무료'}],{});
   ok(h.indexOf('주차 건물 뒤 무료')>=0 && h.indexOf('[[')<0,'원고 빈칸 [[…]] 은 그 자리를 답으로 바꾼다');
+}
+// ⑧ 여러분 · 아이스브레이킹 (2026-12-17 「여러분 이라는 호칭으로 … 처음에 내가 경험했던것들로 아이스브레이킹」)
+{
+  const g=fs.readFileSync(path.join(ROOT,'docs/블로그글/원고_곡성휴게소갑쭈새.txt'),'utf8'), go={place:'곡성휴게소',kw:'곡성휴게소'};
+  const c=x=>KIT.check(KIT.parse(x),go).find(r=>r.name==='여러분 · 첫머리');
+  ok(c(g).lv==='ok','곡성휴게소 첫머리가 「여러분」 으로 말을 건다');
+  const noYou=g.replace('여러분도 고속도로 타면','고속도로 타면');
+  ok(c(noYou).lv==='warn','★ 첫머리에서 「여러분」 을 빼면 ⚠ 가 선다');
+  const bare='[제목] 가\n나\n\n안녕하세요, 하루를 조금씩 쌓는 윤시보그입니다 :)\n\n[사진 01]\n';
+  const q=KIT.askReader(KIT.parse(bare),{}).find(x=>x.id==='ice');
+  ok(q && !q.has,'첫머리에 내 이야기가 없으면 「어디 가던 길이었어요?」 를 묻는다');
+  ok(KIT.askReader(KIT.parse(g),go).find(x=>x.id==='ice').has,'이미 「저는 이날 …」 로 시작하면 넘긴다');
+  const b2=KIT.addAnswers(bare,[{at:'open',a:'홍길동 이야기 한 줄'}],{});
+  ok(/윤시보그입니다 :\)\n\n홍길동 이야기 한 줄\n\n\[사진 01\]/.test(b2),'답은 인사 바로 다음 첫 문단으로 들어간다');
 }
 console.log(bad?`\n❌ blog-kit ${bad}곳`:'\n✅ blog-kit 다 지킴'); process.exit(bad?1:0);

@@ -400,6 +400,9 @@ var KIT = (function(){
     var hl=(body.match(/==(.+?)==/g)||[]).length; add(hl?'ok':'warn','형광펜', hl?hl+'곳':'형광펜 표시(==…==)가 없습니다');
     var geo=doc.blocks.some(function(b){return b.k==='table';}), qa=(body.match(/\*\*Q\./g)||[]).length;
     add(geo&&qa>=2?'ok':'warn','표·Q&A (GEO)', (geo?'표 있음':'표 없음')+' · Q&A '+qa+'짝');
+    /* 호칭 — 읽는 사람은 「여러분」 (사장님 말씀 2026-12-17 「여러분 이라는 호칭으로 보는 사람들을 부르고」) */
+    var op=openPart(doc); add(/여러분/.test(op)?'ok':'warn','여러분 · 첫머리',/여러분/.test(op)?'첫머리에서 「여러분」 으로 말을 겁니다':'첫머리(인사 뒤 세 문단)에 「여러분」 이 없습니다 — 내가 겪은 일 한두 줄 → 「여러분도 …?」');
+    if(/이웃님|당신/.test(body)) add('warn','호칭','「이웃님·당신」 대신 「여러분」');
     if(/서이추·공감·댓글/.test(body)) add('ok','마무리 문장','「서이추·공감·댓글」 한 줄 있음'); else add('warn','마무리 문장','「오늘 내용이 유익하셨다면 서이추·공감·댓글 부탁드립니다.」 가 없습니다');
     return R;
   }
@@ -410,6 +413,7 @@ var KIT = (function(){
      질문은 공장이 뽑고, 답은 사장님 말 그대로 넣는다 — 공장은 답을 지어내지 않는다 (CLAUDE.md 1번).
      has: 원고에 비슷한 말이 이미 있으면 「넘겨도 돼요」 로 아래에 둔다(지우지는 않는다 — 간판 글을 사장님 맛 평가로 착각할 수 있어서). */
   var ASK=[
+    {id:'ice',   g:'food rest cafe', at:'open', q:'이 날 무슨 일로, 어디 가던 길이었어요? 들르기 전에 있었던 일 한두 줄 — 글 첫머리 아이스브레이킹이 돼요.', bq:'', has:/^(저는|제가|이날|그날|오늘은 제가)/m},
     {id:'taste', g:'food rest', q:'그래서 맛은 어땠어요? 맵기·단맛·짠맛 — 한마디로요.', bq:'맛은 어때요?', has:/(맛은|맛이|한 입|먹어 보니)[^\n]{0,24}(매콤|매워|맵|달달|달콤|짭짤|고소|담백|감칠|쫄깃|칼칼|얼큰|새콤|불맛)/},
     {id:'best',  g:'food rest cafe', q:'딱 하나만 시킨다면 뭘 시켜요?', bq:'처음 가면 뭘 시켜요?', has:/추천해요|추천드려요|추천합니다|강추/},
     {id:'amount',g:'food rest', q:'양은 어때요? 몇 명이 먹으면 딱 맞아요?', bq:'양은 어때요?', has:/푸짐|넉넉|배불|양이 (많|적|딱|넉)/},
@@ -428,6 +432,10 @@ var KIT = (function(){
     {id:'sorry', g:'food rest cafe', q:'아쉬웠던 건 없었어요? 솔직한 한 줄이 오히려 믿음을 줘요.', bq:'아쉬운 점은 없었어요?', has:/아쉬/},
     {id:'again', g:'food rest cafe', q:'또 갈 거예요? 간다면 다음엔 뭐 먹을 거예요?', bq:'또 갈 거예요?', has:/다시 갈|또 갈|재방문|다음엔/}
   ];
+  /* 첫머리 — 인사 뒤 처음 세 문단 (아이스브레이킹 · 여러분 호칭을 여기서 본다) */
+  function openPart(doc){ var ps=doc.blocks.filter(function(b){return b.k==='p';}).map(function(b){return b.lines.join('\n');});
+    var i=0; while(i<ps.length && ps[i].indexOf('윤시보그입니다')<0) i++; if(i>=ps.length) i=-1;
+    return ps.slice(i+1,i+4).join('\n').replace(/^[^\n]*윤시보그입니다[^\n]*\n?/,'') + '\n' + (i>=0?ps[i].split('\n').slice(1).join('\n'):''); }
   function kindOf(doc,opt){ var t=(doc.title||'')+' '+(opt&&opt.place||'')+' '+(opt&&opt.kw||''); return /휴게소/.test(t)?'rest':/카페|커피|디저트|베이커리/.test(t)?'cafe':'food'; }
   function askReader(doc,opt){
     var body=bodyText(doc).replace(/\*\*|==/g,''), kind=kindOf(doc,opt), out=[];
@@ -435,7 +443,8 @@ var KIT = (function(){
     var asked=body.match(/Q\.\s*([^\n]+)/g)||[];
     ASK.forEach(function(a){ if(a.g.indexOf(kind)<0) return;
       var dupQ=asked.some(function(x){ return x.indexOf(a.bq.slice(0,4))>=0; });
-      out.push({id:a.id,q:a.q,bq:a.bq,has:dupQ||a.has.test(body)}); });
+      var hay=a.at==='open'?openPart(doc):body;
+      out.push({id:a.id,q:a.q,bq:a.bq,at:a.at,has:(a.bq&&dupQ)||a.has.test(hay)}); });
     return out.filter(function(x){return !x.has;}).concat(out.filter(function(x){return x.has;}));
   }
   /* 답을 원고에 — 빈칸은 그 자리를 답으로 바꾸고, 나머지는 Q&A 맨 끝에 「**Q. …**」 + 「A. 사장님 말」 로 붙인다 */
@@ -443,6 +452,9 @@ var KIT = (function(){
     text=String(text||''); var qa=[];
     answers.forEach(function(a){ var v=String(a.a||'').trim(); if(!v) return;
       if(a.hole){ text=text.split(a.hole).join(v); return; }
+      if(a.at==='open'){ var T=text.split('\n'), g=-1; for(var x=0;x<T.length;x++) if(T[x].indexOf('윤시보그입니다')>=0){ g=x; break; }
+        if(g<0){ for(x=0;x<T.length;x++) if(/^\[제목\]/.test(T[x])){ g=x+1; break; } }
+        T.splice(g+1,0,'',v,''); text=T.join('\n').replace(/\n{3,}/g,'\n\n'); return; }
       var L=v.split(/\n+/); qa.push('**Q. '+a.bq+'**\nA. '+L.join('\n')); });
     if(!qa.length) return text;
     var L=text.replace(/\r/g,'').split('\n'), last=-1;
@@ -729,12 +741,12 @@ if(typeof module!=='undefined') module.exports=KIT;
     var box=$('asks'); box.innerHTML='';
     if(!ASKS.length){ box.innerHTML='<div class="hint">원고를 넣고 「🙋 독자 질문 뽑기」 를 누르세요.</div>'; return; }
     ASKS.forEach(function(a,i){ var d=document.createElement('div'); d.className='ask'+(a.has?' has':'');
-      d.innerHTML='<b>🙋 '+KIT.esc(a.q)+'</b><textarea data-i="'+i+'" placeholder="내 말로 한두 줄 (비우면 넘어감)"></textarea>'+(a.has?'<div class="why">원고에 비슷한 말이 이미 있어요 — 넘겨도 돼요</div>':(a.bq?'<div class="why">원고에는 「Q. '+KIT.esc(a.bq)+'」 로 들어갑니다</div>':'<div class="why">빈칸 자리에 그대로 들어갑니다</div>'));
+      d.innerHTML='<b>🙋 '+KIT.esc(a.q)+'</b><textarea data-i="'+i+'" placeholder="내 말로 한두 줄 (비우면 넘어감)"></textarea>'+(a.has?'<div class="why">원고에 비슷한 말이 이미 있어요 — 넘겨도 돼요</div>':(a.at==='open'?'<div class="why">인사 바로 다음 첫 문단으로 들어갑니다 — 그다음 「여러분도 …?」 로 말을 걸어 보세요</div>':a.bq?'<div class="why">원고에는 「Q. '+KIT.esc(a.bq)+'」 로 들어갑니다</div>':'<div class="why">빈칸 자리에 그대로 들어갑니다</div>'));
       box.appendChild(d); });
   }
   $('b_ask').addEventListener('click',function(){ ASKS=KIT.askReader(KIT.parse($('f_text').value),opt()); paintAsks(); });
   $('b_ans').addEventListener('click',function(){
-    var ans=[]; document.querySelectorAll('#asks textarea').forEach(function(t){ var a=ASKS[+t.dataset.i]; if(a&&t.value.trim()) ans.push({hole:a.hole,bq:a.bq,a:t.value}); });
+    var ans=[]; document.querySelectorAll('#asks textarea').forEach(function(t){ var a=ASKS[+t.dataset.i]; if(a&&t.value.trim()) ans.push({hole:a.hole,bq:a.bq,at:a.at,a:t.value}); });
     if(!ans.length){ alert('답을 하나라도 적어 주세요.'); return; }
     fillText(KIT.addAnswers($('f_text').value,ans,opt()));
     ASKS=KIT.askReader(KIT.parse($('f_text').value),opt()); paintAsks();
