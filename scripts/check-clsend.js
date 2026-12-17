@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 📌 결과 날짜 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -36,6 +36,21 @@ if (RV === 7) IDX = IDX.replace("var CLM={tab:'send'", "var CLM={tab:'library'")
 if (RV === 14) JS = JS.replace("'솔라피 답: ' + esc(", "(t.statusCode === '4000' ? '✅ 수신완료 · ' : '') + '솔라피 답: ' + esc(");
 if (RV === 15) JS = JS.replace("L.forEach(function (x, i) { if (x.cid === cid) idx.push(i); });", "L.forEach(function (x, i) { idx.push(i); });");
 if (RV === 16) JS = JS.replace("if (!look && typeof clmReady === 'function' && clmReady() === 'ok' && typeof clmOpen === 'function') clmOpen('');", "if (typeof clmOpen === 'function') clmOpen('');");
+/* 👤 판 X999 — 청구서에 들어갈 것 · 바로 팩스 빈칸 · 회사마다 올릴 꼴 */
+if (RV === 93) JS = JS.replace("makePdf(co, '', true).then(function (P) { return b64(P.blob); })", "makePdf(co, '').then(function (P) { return b64(P.blob); })");
+if (RV === 94) JS = JS.replace("((fx && f.faxImgs) || f.imgs).forEach", "f.imgs.forEach");
+if (RV === 95) JS = JS.replace("return (S.real && !fx) ? rrnFmt(pinfo().rrn) : '';", "return S.real ? rrnFmt(pinfo().rrn) : '';");
+if (RV === 96) JS = JS.replace("return (S.real && !fx && a) ? a.no : '';", "return (!fx && a) ? a.no : '';");
+if (RV === 97) JS = JS.replace("function mine(f, k) { return !f.co || f.co === k; }", "function mine(f, k) { return true; }");
+if (RV === 98) JS = JS.replace("if (k === 'rrn') return rrnMask(pinfo().rrn);", "if (k === 'rrn') return rrnFmt(pinfo().rrn);");
+if (RV === 99) JS = JS.replace("S.sign = cv.toDataURL('image/png');", "S.sign = cv.toDataURL('image/png'); lsSet('apex_cls_sign', S.sign);");
+if (RV === 100) JS = JS.replace("o.rrnLocked = !r && !o.uidNo &&", "o.rrnLocked = false &&");
+if (RV === 101) JS = JS.replace("o.uidNo = typeof cnsLocked === 'function' && cnsLocked(id, 'uid');", "o.uidNo = false;");
+if (RV === 102) JS = JS.replace("'표지의 고객 이름은 가려져 있습니다.\\n') + faxWarn(k) +", "'표지의 고객 이름은 가려져 있습니다.\\n') +");
+if (RV === 103) JS = JS.replace("S.hosp = ''; S.sign = '';", "S.hosp = '';");
+if (RV === 104) JS = JS.replace("o.rrn = r.length === 13 ? r : '';", "o.rrn = r;");
+if (RV === 105) JS = JS.replace("makePdf(co, no, true)", "makePdf(co, no)");
+if (RV === 106) JS = JS.replace("row('생년월일', S.real ? pinfo().birth : '');", "row('생년월일', S.real ? rrnFmt(pinfo().rrn) : '');");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -196,7 +211,9 @@ const FX = (JSC.match(/function fax\(k\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/window\.confirm\(/.test(FX) && FX.indexOf('window.confirm(') < FX.indexOf('dryRun: false'), '  ★★ 보내기 전에 한 번 더 묻는다 — 미리보기(dryRun) → 확인 → 보냄');
 is(FX.indexOf("call({ to: fx.no, pdf: pdf, co: co.name })") >= 0, '  첫 부름은 미리보기다 (dryRun 을 안 적으면 서버가 미리보기로 받는다)');
 is(/pre\.off/.test(FX) && /아직 안 켜졌습니다/.test(FX), '  안 켜졌으면 「아직 안 켜졌습니다」 와 필요한 것을 말한다 — 보낸 척 안 한다 (1번)');
-is(!/rrn|주민등록번호'|주민번호 칸/i.test(JS.replace(/주민등록번호는 표지에 안 적습니다|주민등록번호는 표지 어디에도 안 적습니다/g, '')), '  주민번호를 받는 칸이 없다');
+/* 👤 판 X999 — 주민번호를 「받는」 칸은 여전히 없습니다. 이제는 고객 창에 담아 둔 것을 <b>불러와</b> 양식에만 적습니다 */
+is(!/<input[^>]*(rrn|주민)/i.test(JS) && !/apex_cli_rrn_|vltOf\(|VLT\./.test(JS) && /cmRrnOf\(id\)/.test(fnOf('pinfo')), '  주민번호를 받는 칸이 없다 · 꺼내는 곳은 cmRrnOf 하나 (금고 · 5번)');
+is(!/rrnFmt|rrnMask|pinfo\(\)\.rrn/.test(fnOf('cover')), '  표지에는 주민번호를 안 적는다 (생년월일만 · 실명 스위치를 켰을 때)');
 is(/주민등록번호는 표지에 안 적습니다/.test(JS), '  화면이 「주민등록번호는 표지에 안 적습니다」 라고 말한다');
 is(!/name|diagnosis|kcd/.test((JS.match(/L\.push\(\{[^}]*\}/) || [''])[0].replace(/name:/g, 'X')), '  보낸 기록에 이름 · 병명이 없다');
 
@@ -319,7 +336,15 @@ const FF = (JSC.match(/var FORM_F = \[[\s\S]*?\n  \];/) || [''])[0];
 const FT = (JSC.match(/function formTap\(ev, k\) \{[\s\S]*?\n  \}\n/) || [''])[0];
 is(/idbDo\('readwrite', function \(st\) \{ return st\.put\(v, k\); \}\)/.test(FL) && !/lsSet|localStorage|fetch|call\(/.test(FL), '  회사 양식은 이 기기 서랍(IndexedDB)에만 — 서버 · localStorage(기기 나눔)로 안 간다 (9번)');
 is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기는 것은 칸 자리(k · x · y · 쪽)뿐');
-is(FF && !/rrn|주민|계좌|acct|birth|생년/i.test(FF), '  채우는 칸에 주민번호 · 계좌 · 생년월일이 없다 (3번)');
+/* 👤 판 X999 — 칸이 늘었습니다. 대신 「바로 팩스」 에서 빈칸이 되는 칸이 표(FX_BLANK)와 맞는지 봅니다 */
+{
+  const ent = FF.split('\n    [').slice(1).map(x => [(x.match(/^'([a-z]+)'/) || [])[1], x]);
+  const fxK = ent.filter(e => /!fx/.test(e[1])).map(e => e[0]).sort().join(',');
+  const bl = ((JSC.match(/var FX_BLANK = \[([^\]]*)\]/) || [])[1] || '').replace(/[' ]/g, '').split(',').sort().join(',');
+  is(fxK === bl && /rrn/.test(bl) && /acct/.test(bl), '  바로 팩스에서 빈칸인 칸 = FX_BLANK 표 (' + bl + ') — 주민번호 · 계좌가 들어 있다 (사장님 결정 「팩스는 빈칸으로」)');
+  const pii = ent.filter(e => /^(nm|rrn|birth|addr|email|bank|acct|holder)$/.test(e[0]));
+  is(pii.length === 8 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 여덟은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
+}
 is(/\(c && S\.real\) \? String\(c\.name/.test(FF), '  이름은 「실명 넣기」 를 켰을 때만');
 is((JSC.match(/var FORM_F = \[/g) || []).length === 1 && !/apex_cls_forms/.test(R('app/apex-kv-sync.js')), '  칸 표는 하나 · 양식 서랍은 기기 나눔(apex-kv-sync)이 안 건드린다');
 
@@ -557,7 +582,7 @@ console.log('\n⑤-15 🧪 내 팩스로 시험 보내기 (판 X960)');
      '  미리보기 → 한 번 더 묻기 → 보냄 — 보내기와 같은 길');
   is(/var no = testNo\(\) \|\| testSet\(\);/.test(TF) && !/faxFor/.test(TF), '  받는 번호는 내 시험 번호뿐 — 보험사 번호(faxFor)로 안 간다');
   is(!/afterSend|claimRec|LOG_KEY|lsSet/.test(TF), '  보낸 기록 · 청구 이력에 안 남긴다 — 청구가 아니므로 챙김 · 월별에 안 선다');
-  is(/makePdf\(co, no\)/.test(TF) && /put\(cover\(co, pages, test\), true\)/.test(MP) && /makePdf\(co\)/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험이 같이 부른다 (5번)');
+  is(/makePdf\(co, no, true\)/.test(TF) && /makePdf\(co, '', true\)/.test(fnOf('fax')) && /put\(cover\(co, pages, test, F\), true\)/.test(MP) && /makePdf\(co\)\.then/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험(바로 팩스판) · 내려받기(폰판)가 같이 부른다 (5번)');
   is(/if \(test\) \{[^}]*시험 발송 — 보험사로 가지 않습니다/.test(CV) && /fx = test \? \{ no: test \} : faxFor\(co\)/.test(CV) && /row\('받는 곳', test \?/.test(CV), '  시험 표지는 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 · 받는 곳 · 받는 팩스도 내 번호');
   is(/clsTestFax\(/.test(fnOf('coCard')) && !/if \(faxFor\(co\)\) h \+= '<button type="button" class="cls-btn g" onclick="clsTestFax/.test(fnOf('coCard')), '  시험 단추는 회사에 팩스 번호가 없어도 선다 (삼성화재처럼)');
   const vm = require('vm'), store = {}; let ans = null;
@@ -714,9 +739,74 @@ console.log('\n⑤-17 📞 청구 후 안부 (판 X965)');
   X973.push(Promise.all(P));
 }
 
+console.log('\n⑤-18 👤 청구서에 들어갈 것 — 고객 창에서 불러와 회사마다 올릴 꼴로 (판 X999)');
+{
+  const vm = require('vm'), store = {};
+  let rrn = '9001011234567', vOn = false, vOpen = true, uidNo = false, adds = [];
+  const fakeG = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === 'measureText' ? () => ({ width: 0 }) : () => {})), set: (t, k, v) => { t[k] = v; return true; } });
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ width: 0, height: 0, getContext: () => fakeG, toDataURL: () => 'data:cover' }) },
+    OSC: { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } },
+    cmRrnOf: () => (vOn && !vOpen ? '' : rrn), vltOn: () => vOn, vltOpen: () => vOpen,
+    cinOf: () => ({ addr: '서울시 중구 세종대로 1', email: 'hong@example.com' }),
+    cinAcctOf: () => (vOn && !vOpen ? { locked: true } : { bank: '국민은행', no: '123-456-7890', holder: '' }),
+    cnsLocked: (id, k) => uidNo && k === 'uid' };
+  ctx.window = ctx;
+  ctx.jspdf = { jsPDF: function () { this.addPage = () => {}; this.addImage = u => adds.push(u); this.output = () => 'blob'; } };
+  vm.createContext(ctx);
+  try { vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T, S = T && T.S;
+  if (T && S) {
+    S.real = false;
+    is(T.fVal('rrn') === '' && T.fVal('nm') === '' && T.fVal('acct') === '' && T.fVal('addr') === '', '  스위치를 안 켜면 이름 · 주민번호 · 계좌 · 주소가 안 들어간다 (3번)');
+    S.real = true; S.tx = '2026-12-10'; S.dx = '손목 골절'; S.hosp = '홍길동정형외과';
+    is(T.fVal('rrn', false) === '900101-1234567' && T.fVal('acct', false) === '123-456-7890' && T.fVal('bank', false) === '국민은행' && T.fVal('holder', false) === '홍길동',
+       '  ★ 켜면 고객 창에 담아 둔 주민번호 · 계좌를 불러와 적는다 (예금주가 비면 본인) → ' + T.fVal('rrn', false) + ' · ' + T.fVal('acct', false));
+    is(T.fVal('rrn', true) === '' && T.fVal('acct', true) === '' && T.fVal('bank', true) === '' && T.fVal('holder', true) === '', '  ★★ 바로 팩스판에는 주민번호 · 계좌가 빈칸 (사장님 결정 「팩스는 빈칸으로」)');
+    is(T.fVal('birth') === '1990. 1. 1.' && T.fVal('addr', true) === '서울시 중구 세종대로 1' && T.fVal('tx') === '2026. 12. 10.' && T.fVal('hosp') === '홍길동정형외과', '  생년월일(주민번호에서) · 주소 · 치료일 · 병원이 적힌다');
+    is(T.fShow('rrn') === '900101-1******' && T.fShow('acct') === '끝 7890', '  화면에는 가려 보인다 — 주민번호 뒷자리 · 계좌는 끝 네 자리 (3번)');
+    vOn = true; vOpen = false;
+    const P1 = T.pinfo();
+    is(P1.rrnLocked === true && P1.acctLocked === true && P1.rrn === '' && T.pinfoMiss(P1).indexOf('주민번호') >= 0 && /잠겨 있음/.test(T.S && JS), '  금고가 잠기면 「잠겨 있음」 — 없다고 하지 않는다 (1번)');
+    vOn = false; vOpen = true; uidNo = true;
+    is(T.fVal('rrn', false) === '' && T.pinfo().rrnLocked === false, '  고유식별 동의가 없다고 아는 분은 주민번호를 안 쓴다');
+    uidNo = false;
+    rrn = '90010112345';
+    is(T.fVal('rrn', false) === '' && T.fVal('birth') === '', '  열세 자리가 아니면 적지 않는다 — 지어 맞추지 않는다 (1번)');
+    rrn = '9001011234567';
+    S.files = [{ label: '진단서', imgs: [{ url: 'data:dx', w: 1, h: 1 }], pages: 1 },
+               { label: '신분증 사본', imgs: [{ url: 'data:id', w: 1, h: 1 }], pages: 1 },
+               { label: '보험금 청구서', imgs: [{ url: 'data:full', w: 1, h: 1 }], faxImgs: [{ url: 'data:blank', w: 1, h: 1 }], pages: 1, made: 1, co: '삼성화재' }];
+    const ph1 = T.photoList('삼성화재'), ph2 = T.photoList('현대해상');
+    is(ph1.length === 3 && ph2.length === 2 && ph1.every(x => /\.jpg$/.test(x.name)) && !ph1.some(x => x.url === 'data:cover') && ph1.some(x => x.url === 'data:full'),
+       '  📷 앱에 올릴 사진 — 서류만 한 장씩(표지 없이) · 그 회사 청구서는 그 회사에만 → ' + ph1.length + ' / ' + ph2.length);
+    const w = T.faxWarn('삼성화재');
+    is(/주민등록번호 · 은행 · 계좌번호 · 예금주 칸은 빈칸/.test(w) && /신분증 사본/.test(w) && !/보험금 청구서에 적힌/.test(w), '  바로 팩스 전에 무엇이 빈칸이고 무엇이 그대로 가나 말한다 — 찍어 넣은 신분증은 그대로 간다고 (1번)');
+    const co = ctx.CLAIM_DESK ? null : { name: '삼성화재' };
+    adds = [];
+    T.makePdf({ name: '삼성화재' }, '', true).then(() => {
+      const fxAdds = adds.slice(); adds = [];
+      return T.makePdf({ name: '삼성화재' }).then(() => {
+        const phAdds = adds.slice(); adds = [];
+        return T.makePdf({ name: '현대해상' }).then(() => {
+          is(fxAdds.indexOf('data:blank') > 0 && fxAdds.indexOf('data:full') < 0 && phAdds.indexOf('data:full') > 0 && phAdds.indexOf('data:blank') < 0,
+             '  ★★ 바로 팩스 묶음은 빈칸판 · 폰 묶음(보내기 · 내려받기)은 다 적힌 판');
+          is(adds.indexOf('data:full') < 0 && adds.indexOf('data:blank') < 0 && adds.indexOf('data:dx') > 0, '  다른 회사 묶음에는 그 회사 청구서가 안 들어간다');
+        });
+      });
+    }).catch(e => is(false, '  묶음을 못 만들었습니다 — ' + e.message));
+  }
+  is(!/lsSet\([^)]*sign|setItem\([^)]*sign/i.test(JS) && /S\.sign = '';/.test(fnOf('syncCustomer')) && /고객님이 직접/.test(fnOf('signOpen')) && /대신 서명하면 안 됩니다/.test(fnOf('signOpen')),
+     '  ✍ 서명은 고객이 직접 · 이 화면 기억에만(저장 0) · 다른 고객으로 가면 지운다 (3번)');
+  is(/faxWarn\(k\)/.test(fnOf('fax')), '  바로 팩스 확인 창에 그 말이 들어간다');
+  is(/upHtml\(k, co\)/.test(fnOf('coCard')) && /고객 본인 인증/.test(fnOf('upHtml')) && /끝 ' \+ String\(v\)/.test(fnOf('upHtml')), '  회사 카드에 「📱 앱으로 올리기」 — 본인 인증이라는 말 · 계좌는 끝 네 자리만 보인다');
+  is(/pinfoHtml\(\)/.test(fnOf('view')) && /clsCusDoc\(\)/.test(fnOf('pinfoHtml')) && /지어 채우지 않습니다/.test(fnOf('pinfoHtml')), '  1에 「🧾 청구서에 들어갈 것」 — 빈 칸은 빈칸이라 말하고 고객 창으로 가는 길');
+}
+
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
-is(/window\.confirm\('표지에 고객 실명을 넣을까요/.test(JS), '  실명은 한 번 더 묻는다');
+is(/window\.confirm\('청구서 · 표지에 고객 실명과 인적사항/.test(JS), '  실명 · 인적사항은 한 번 더 묻는다');
 
 console.log('\n⑦ 지급을 말하지 않는다 (2번)');
 is((JSC.match(/보험사 심사 결과에 따릅니다/g) || []).length >= 2, '  화면이 「보험사 심사 결과에 따릅니다」 라고 말한다 (머리 · 보낸 기록)');
