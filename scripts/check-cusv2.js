@@ -22,6 +22,7 @@
      [13] ★★ 판 X515 — 고객 탭 목록(시안 rCust · rList): 담당자 · 찾기는 예전 그대로 거친 줄 · 단계 칩 · 한 줄 칸 · 넣기 · 예전 화면 길
      [15] ★★ 판 X585 — ✏️ 실명 한 번에 적기: 가린 이름만 있는 분만 띠 · 시트 · 저장은 있던 cmRealSet 만(배정 DB · 실명 있는 분 · 빈 칸은 안 건드림)
      [16] ★★ 판 X585 — 👤 배정 DB 의 실명을 자동으로: cmName = 실명표 → 이어진 줄(client_id) → 같은 담당자 · 같은 모양 딱 한 분. 둘이 다르면 안 씀 · 서버 더 안 부름
+     [17] ★★ 판 X982 — 지금 상황 「개업 · 사업」 + 🏢 법인 모듈 꺼짐 → 켜기 한 줄(MOD_LIST · modSet 만) · 켜짐 · 모름 · 다른 상황엔 안 섬
      [10] ★ 이분 여정 — 「지금」 칸을 단계 · 약속 날로 세고, 보낸 날은 지어 붙이지 않는다 · 보낼 말 · 자세히 시트
    ═══════════════════════════════════════════════════════════════ */
 'use strict';
@@ -544,6 +545,25 @@ console.log('\n[X720] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장�
     '고객 창 보장 탭 단추 이름 「보장분석 전&후 만들기」 → 「📝 보장분석 자료만들기」 · 이어서 연락 줄은 cus-v2 한 곳');
   const bs = SRC.slice(SRC.indexOf('function baTouch'), SRC.indexOf('/* 고객 화면 칸 — 오늘 보낼 만한 글'));
   is(bs.length > 50 && !/localStorage|\.from\(|\.rpc\(/.test(bs), '저장 없음 · 서버 안 부름');
+}
+
+console.log('\n[17] 🏢 판 X982 — 지금 상황 「개업 · 사업」 인데 법인 모듈이 꺼져 있으면 켜기 한 줄 (사장님 고른 안 2026-12-16 「사업자 고객 → 법인 모듈」)');
+{
+  const MODS = [{ k: 'biz', e: '🏢', t: '법인', g: ['법인 컨설팅'], d: '사업자 진단 · 정책자금 · 법인 세금 · 퇴직금' }];
+  const biz = { care: '개업 · 사업', worry: '', fam: '', touch: [] };
+  const mk = (meta, on) => { const X = box({}, { meta }); X.g.MOD_LIST = MODS; X.g.__set = [];
+    if (on !== undefined) { X.g.modOn = k => (k === 'biz' ? on : true); X.g.modSet = (k, v) => { X.g.__set.push([k, v]); on = v; }; }
+    return X; };
+  let X = mk(biz, false), hh = paint(X);
+  is(/data-mod-hint="biz"/.test(hh) && /🏢 <b>법인<\/b> 일이 꺼져 있어요/.test(hh) && /사업자 진단 · 정책자금/.test(hh) && /cusV2ModOn\('biz'\)/.test(hh),
+    '★ 개업 · 사업 + 법인 꺼짐 → 「🏢 법인 일이 꺼져 있어요 … 켜기」 한 줄 (이름 · 설명은 MOD_LIST 에서)');
+  X.g.cusV2ModOn('biz'); X.flush();
+  is(X.g.__set.length === 1 && X.g.__set[0][0] === 'biz' && X.g.__set[0][1] === true && !/data-mod-hint/.test(X.els.cv2Box.innerHTML),
+    '★ 켜기 → 있던 modSet(biz, true) 하나만 부르고, 다시 그리면 그 줄이 사라진다');
+  is(!/data-mod-hint/.test(paint(mk(biz, true))), '법인이 이미 켜져 있으면 안 섭니다');
+  is(!/data-mod-hint/.test(paint(mk(biz))), '켜졌는지 모르면(modOn 없음) 안 섭니다 — 모름을 꺼짐으로 단정해 조르지 않음 (1번)');
+  is(!/data-mod-hint/.test(paint(mk({ care: '결혼 준비', worry: '', fam: '', touch: [] }, false))), '다른 상황이면 법인이 꺼져 있어도 안 섭니다');
+  is(/\.cv2 \.sit-mod button\{[^}]*min-height:44px/.test(SRC), '켜기 단추는 44px');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 고객 화면은 예전 고객 창을 안 깨고 시안 차례로 섭니다');

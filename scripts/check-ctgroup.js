@@ -90,8 +90,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       find: [['메타 광고', 'mkt_meta'], ['랜딩', 'mkt_landing'], ['검색량', 'mkt_volume'], ['디지털 명함', 'mkt_card'], ['대량등록', 'ext_naver'], ['광고 · 유입', 'mkt_hub']] },
     /* 🏢 판 X878 — 팀·DB 관리(crm)는 빽이라 메뉴에 <b>같이</b> 섭니다(keep). 교육 캘린더는 온 화면으로 열려 띠가 안 섭니다(full · 상담자료 · 재무설계 계산기와 같음) */
     /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
-    { host: 'org_hub', group: '조직 관리', n: 8, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
-      find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
+    /* 🏅 판 X989 — 🏅 시상식 PPT 가 팀 운영(축하 · 기록)에 하나 늘어 8 → 9 */
+    { host: 'org_hub', group: '조직 관리', n: 9, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
+      find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['시상식 PPT', 'awards_ppt'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
     /* 📮 판 X880 — 증권 전달 · 자동차사고는 온 화면으로 열려 띠가 안 섭니다(full). old — 판 X880 전부터 숨은 셋: 🔎 찾아보기로 간 둘 · 🩺 고지체크 안으로 간 보험금 찾아줌 */
     { host: 'cc_hub', group: '계약·청구', n: 7, full: ['pdel', 'car_fault'], old: ['ref_surgery', 'ref_hira', 'ref_hidden'], side: ['contracts', 'claims'],
       find: [['증권 전달', 'pdel'], ['배서', 'endorse'], ['실비', 'med_silbi'], ['건강검진', 'med_checkup'], ['자동차', 'car_fault'], ['계약 · 청구', 'cc_hub']] },
@@ -99,13 +100,15 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     { host: 'sys_hub', group: '시스템', n: 5, keep: ['me', 'notice', 'mycal'], old: ['phone_app'], side: ['health', 'terms'],
       find: [['요금제', 'pricing'], ['약관', 'terms'], ['시스템 점검', 'health'], ['설정 · 안내', 'sys_hub']] },
     /* 🗂 📇 판 X883 — 매일 여는 홈 · 내 할 일 · 고객 명단은 그대로 섭니다(keep). old — 판 X883 전부터 숨은 「윤시현의 두뇌」(자비스로 흡수 · 판 X372) */
-    /* 고지체크(med_disclosure)는 메인 메뉴로 두라는 말씀(2026-11-26 · check-alrilclaim)이 따로 있어 묶지 않고 keep */
-    { host: 'day_hub', group: '하루 시작', n: 4, keep: ['home', 'med_disclosure', 'c600', 'mytodo'], old: ['brain'], side: ['assistant', 'voiceasst'],
+    /* 고지체크(med_disclosure)는 메인 메뉴로 두라는 말씀(2026-11-26)이 있어 keep 이었다가, 판 X981 에 사장님이 바꾸셔서
+       (2026-12-16 「하루 시작 더 줄이기」) 이 판에 묶습니다 — 고객 창 PC 단계 도구에서도 열립니다(check-alrilclaim) */
+    { host: 'day_hub', group: '하루 시작', n: 5, keep: ['home', 'c600', 'mytodo'], old: ['brain'], side: ['assistant', 'voiceasst'],
       find: [['AI 비서', 'assistant'], ['음성 비서', 'voiceasst'], ['업적', 'myperf'], ['하루 도구', 'day_hub']] },
     { host: 'cust_hub', group: '내 고객', n: 3, keep: ['clients'], side: ['keep4', 'rjnews'],
       find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
     /* 🛡 판 X887 — 전&후 만들기는 온 화면(app/ba.html)으로 열려 띠가 안 섭니다(full). old — 판 X787 · X553 에 전&후 만들기 안으로 들어가 숨은 일곱 */
-    { host: 'an_hub', group: '증권 분석', n: 3, full: ['frmake'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets'], side: ['compare', 'interpret'],
+    /* 🧩 판 X967 — 상품 추천 · 가족 한 장(reco)도 상품전략기 틀로 열리는 온 화면이라 띠가 안 섭니다(full) */
+    { host: 'an_hub', group: '증권 분석', n: 4, full: ['frmake', 'reco'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets'], side: ['compare', 'interpret'],
       find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['전&후', 'frmake'], ['증권 분석', 'an_hub']] },
   ];
   for (const H of HUBS) {

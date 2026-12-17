@@ -134,7 +134,13 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     const 키 = () => Math.round((el('dynPane') || { scrollHeight: 0 }).scrollHeight);
     const 옆 = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const 짧은단추 = () => el('hmShortBtn');
-    const 큰단추 = () => Array.from(document.querySelectorAll('#hv2 .top button')).filter((b) => /글씨/.test(b.textContent || ''))[0];
+    /* 👁 판 X1004 — 「🔎 글씨 크게」 는 날짜 줄에서 <b>👁 보기 시트</b> 안으로 옮겼습니다(목각 오늘_메뉴정리 ①).
+       지키는 것은 그대로 — <b>사람이 찾아 누를 수 있고 · 누르면 정말 커지고 · 이름이 돌아갈 길을 말하나</b>.
+       그래서 맨 위 띠의 「👁 보기」 를 <b>실제로 눌러</b> 시트를 열고, 그 안의 줄을 누릅니다. */
+    const 보기열기 = () => { const v = el('hmViewBtn'); if (v && 보임(v)) v.click(); else { const t = Array.from(document.querySelectorAll('#hv2 .top button')).filter((b) => /보기/.test(b.textContent || ''))[0]; if (t) t.click(); }
+      return Array.from(document.querySelectorAll('#hv2Sheet .li')).filter((b) => /글씨/.test(b.textContent || ''))[0]; };
+    const 큰단추 = () => { const b = 보기열기(); if (!b) { try { HOME_V2.close(); } catch (e) {} } return b; };
+    const 큰글읽기 = () => { const b = 보기열기(); const t = b ? ((b.querySelector('.t1') || b).textContent || '').trim() : '없음'; try { HOME_V2.close(); } catch (e) {} return t; };
     const 글머리 = (b) => b ? (b.textContent || '').trim() : '없음';
 
     /* 🙈 <b>오늘 화면이 위 띠에 이미 선 단추를 또 세우나</b> (판 X598 · 5번)
@@ -152,8 +158,8 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 
     /* ── 처음 ── */
     O.처음 = { 칸: 선칸(), 키: 키(), 옆: 옆(), 잼: 잼('hv2'),
-      짧은글: 글머리(짧은단추()), 큰글: 글머리(큰단추()), 띠: 띠() };
-    O.짧은단추있나 = !!짧은단추(); O.큰단추있나 = !!큰단추();
+      짧은글: 글머리(짧은단추()), 큰글: 큰글읽기(), 띠: 띠() };
+    O.짧은단추있나 = !!짧은단추(); O.큰단추있나 = 큰글읽기() !== '없음';
     O.남은것처음 = { 지금할것: !!el('hv2').querySelector('.mis-h,.qrail'),
       다섯걸음: !!el('hv2').querySelector('.steps5'), 챙기는중: !!el('hv2').querySelector('.jv') };
 
@@ -176,7 +182,8 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     /* ── [5~8] 🔎 큰 글씨 — <b>실제 단추를 누릅니다</b> ── */
     if (큰단추()) 큰단추().click();
     await new Promise((r) => setTimeout(r, 700));
-    O.크게 = { 잼: 잼('hv2'), 옆: 옆(), 띠: 띠(), 큰글: 글머리(큰단추()),
+    await new Promise((r) => setTimeout(r, 300));
+    O.크게 = { 잼: 잼('hv2'), 옆: 옆(), 띠: 띠(), 큰글: 큰글읽기(),
       몸: document.body.className.indexOf('hv2-big') >= 0 };
     /* 시트도 — 아침 미션 첫 장 */
     try { HOME_V2.mis(0); } catch (e) { O.misErr = String(e).slice(0, 70); }
@@ -189,7 +196,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     await new Promise((r) => setTimeout(r, 500));
     if (큰단추()) 큰단추().click();
     await new Promise((r) => setTimeout(r, 700));
-    O.크게되돌림 = { 잼: 잼('hv2'), 큰글: 글머리(큰단추()), 몸: document.body.className.indexOf('hv2-big') >= 0 };
+    O.크게되돌림 = { 잼: 잼('hv2'), 큰글: 큰글읽기(), 몸: document.body.className.indexOf('hv2-big') >= 0 };
 
     /* ── [9] 이 기기에 담긴 칸 ── */
     O.담긴칸 = Object.keys(localStorage).filter((k) => /short|big/i.test(k)).sort();
@@ -237,7 +244,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   }
 
   head('[5] ★★ <b>「🔎 글씨 크게」가 정말 크게 하나</b>');
-  is(R.큰단추있나, '  「🔎 글씨 크게」 단추가 맨 위에 선다');
+  is(R.큰단추있나, '  「🔎 글씨 크게」 가 맨 위 「👁 보기」 시트에 선다 (판 X1004)');
   if (!B || !B.잼 || !P || !P.잼) { is(false, '  못 잼'); }
   else {
     is(B.몸, '  누르면 몸에 이름이 붙는다 (body.hv2-big)');

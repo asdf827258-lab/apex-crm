@@ -97,13 +97,13 @@
      ★ 단계는 담보 열쇠(STD 의 k)로만 가릅니다 — 이름을 다시 읽어 짐작하지 않습니다.
      ★ 순환계 담보(circD · circT · circS · icuC · cvTx)는 뇌 · 심장 둘 다에 열리므로 「뇌 · 심장」 한 탭에서 읽습니다.
      ★ 혈전용해 · 색전제거 치료비(circT)는 한 담보가 둘 다 줍니다 — 「혈전용해」 단계에 한 번만 세우고 이름이 그것을 말합니다(두 번 세우면 두 번 받는 줄 압니다).
-     ★ 주요치료비(급여 cantx · 비급여 cantxN)는 수술 · 약물 · 방사선 어느 것을 받아도 나오는 담보라 <b>제 단계</b>에 각각 한 줄씩 둡니다.
+     ★ 주요치료비(둘 다 cantx · 급여만 cantxG · 비급여만 cantxN — 판 X1011)는 수술 · 약물 · 방사선 어느 것을 받아도 나오는 담보라 <b>제 단계</b>에 각각 한 줄씩 둡니다.
      ★ 단계에 적힌 담보가 없으면 「지금도 바꾼 뒤도 없음」 이라고 그대로 말합니다 — 빈 단계가 곧 빈 곳입니다(숫자는 만들지 않습니다). */
   var TABS = [
     { k: 'daily', t: '일상에서', gp: ['실손의료비', '수술비', '골절 · 화상', '배상 · 운전자'] },
     { k: 'cancer', t: '암 치료', st: [
       ['진단', '', ['cancer', 'cancerI', 'cancerH', 'cancerR', 'cancerM']],
-      ['주요치료비', '수술 · 약물 · 방사선 어느 것을 받아도 — 급여 · 비급여 따로', ['cantx', 'cantxN']],
+      ['주요치료비', '수술 · 약물 · 방사선 어느 것을 받아도 — 그냥 「암주요치료비」 는 급여 · 비급여 둘 다, 「비급여」 가 적힌 것은 비급여만', ['cantx', 'cantxG', 'cantxN']],
       ['약물', '항암약물 · 표적 · 면역', ['anticanD', 'target', 'immuno']],
       ['수술', '', ['canSurg', 'robotS']],
       ['방사선', '', ['antican', 'radIM', 'proton']],
@@ -206,7 +206,8 @@
       '<div class="bsg-hd"><h3>전 · 후 한눈에</h3><span class="sub">지금 보험과 바꾼 뒤를 나란히</span>' +
       (big ? '<button class="bsg-x" onclick="bsgBigClose()" aria-label="닫기">✕</button>' :
         /* 판 X951 — 이 판 그대로 고객용 한 장(A4 · 카톡 그림)으로 — ba-rep.js */
-        (typeof g.brpOpen === 'function' ? '<button class="bsg-one" onclick="brpOpen()">📄 A4 · 카톡 한 장</button>' : '') +
+        /* 판 X966 — 보내는 것은 「📤 고객에게 보내기」 한 창(ba-send.js) — A4 · 카톡 한 장도 그 안에 */
+        (typeof g.bsdOpen === 'function' ? '<button class="bsg-one" onclick="bsdOpen()">📤 고객에게 보내기</button>' : (typeof g.brpOpen === 'function' ? '<button class="bsg-one" onclick="brpOpen()">📄 A4 · 카톡 한 장</button>' : '')) +
         '<button class="bsg-big" onclick="bsgBig()">⤢ 고객에게 크게</button>') + '</div>' +
       '<div class="bsg-pair">' + card('now', '지금', D.nB, P.monB, F.score, F.grade) +
       '<div class="bsg-mid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +

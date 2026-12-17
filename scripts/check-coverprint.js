@@ -97,12 +97,13 @@ const 짝 = {
   mikki: 'MIKKI_URL', car_fault: 'CARFAULT_URL', mikki_talk: 'MKTALK_URL',
   sangdam: 'SANGDAM_URL', educal: 'EDUCAL_URL', pdel: 'PDEL_URL', insight: 'INSIGHT_URL',
   bohum: 'BOHUM_URL', frmake: 'BA_URL',
+  reco: 'RECO_URL',   /* 판 X985 · X967 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
 };
 const 이름표 = { finance: '📊 재무설계 계산기', crm: '🗄️ DB 통합 CRM', apexmap: '🤖 APEX 자비스',
   onecmp: '💯 한장 보험료 비교', mikki: '🎣 미끼 레이더', car_fault: '🚗 자동차사고 과실',
   mikki_talk: '📘 미끼상품 접촉전략', sangdam: '📋 메인 상담자료', educal: '🗓 교육 캘린더',
   pdel: '📄 증권전달', insight: '📈 월간 인사이트', bohum: '📕 보험아카데미',
-  frmake: '📑 보장분석 전·후' };
+  frmake: '📑 보장분석 전·후', reco: '🧩 보험추천' };
 
 /* ⚠ 바깥 사이트는 우리 파일이 아니라 못 고칩니다 — 까닭을 적어 둡니다 (8번) */
 const 바깥 = { onecmp: '바깥 사이트(apex-hb-onecompare)라 우리 파일이 아닙니다' };

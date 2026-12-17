@@ -1076,6 +1076,43 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; gap: 7px;
   box-shadow: var(--shadow-xs);
 }
+/* 📽 컨설팅 큰 테두리 — 발표덱 다섯 (판 X962) */
+.csl-box{margin:12px 0 14px;border:2px solid #5025FF;border-radius:22px;padding:14px 16px 16px;background:#F2EEFF}
+.csl-h{font-size:18px;font-weight:800;letter-spacing:.5em;color:#3D12E6;margin:0 0 12px 4px}
+.csl-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.csl-go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:12px 16px;border:0;border-radius:16px;background:#5025FF;color:#fff;cursor:pointer;text-align:left;box-shadow:0 10px 24px -14px rgba(80,37,255,.7);font-family:inherit}
+.csl-go:hover{background:#3D12E6}
+.csl-go .csl-i{font-size:20px;line-height:1}
+.csl-go b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.csl-go small{font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+@media(max-width:900px){.csl-row{grid-template-columns:repeat(2,minmax(0,1fr))}.csl-row .csl-go:last-child{grid-column:span 2}}
+/* ▤ 판 X975 — 컨설팅 밑 메뉴 세 단계 (.top-tab-grid.mm) · 색은 컨설팅 칸과 같은 보라 */
+.top-tab-grid.mm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.top-tab-grid.mm .mm-g{background:#fff;border:1px solid #E4E1F5;border-radius:18px;padding:12px}
+.top-tab-grid.mm .mm-end{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 14px}
+.top-tab-grid.mm .mm-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 2px 10px}
+.top-tab-grid.mm .mm-end .mm-gh{margin:0}
+.top-tab-grid.mm .mm-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5025FF;color:#fff;font-weight:800;font-size:14px}
+.top-tab-grid.mm .mm-gt{font-weight:800;font-size:17px;color:#141824}
+.top-tab-grid.mm .mm-gs{font-size:14px;color:#646979}
+.top-tab-grid.mm .mm-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.top-tab-grid.mm .mm-end .mm-row{grid-template-columns:minmax(0,340px);flex:0 0 340px}
+.top-tab-grid.mm .report-tab{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:3px 6px;text-align:left;min-height:76px;height:auto;padding:10px 12px;border-radius:14px;background:#F6F5FB;border:0;box-shadow:none;width:auto}
+.top-tab-grid.mm .report-tab .rt-ico{font-size:17px;line-height:1;margin:0;width:auto;height:auto;background:none}
+.top-tab-grid.mm .report-tab .rt-title{font-size:16px;font-weight:800;color:#141824;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
+.top-tab-grid.mm .report-tab .rt-sub{display:block;grid-column:1/-1;font-size:14px;line-height:1.35;color:#646979;white-space:normal}
+.top-tab-grid.mm .report-tab:hover{background:#EEEAFE}
+.top-tab-grid.mm .report-tab.on{background:#141824}
+.top-tab-grid.mm .report-tab.on .rt-title{color:#fff}
+.top-tab-grid.mm .report-tab.on .rt-sub{color:#C9CBD6}
+@media(max-width:1380px){.top-tab-grid.mm{grid-template-columns:1fr;gap:8px}
+  .top-tab-grid.mm .mm-g,.top-tab-grid.mm .mm-end{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px}
+  .top-tab-grid.mm .mm-gh{margin:0;gap:2px 8px}
+  .top-tab-grid.mm .mm-gs{flex-basis:100%;font-size:13.5px}
+  .top-tab-grid.mm .mm-end .mm-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .top-tab-grid.mm .report-tab{min-height:64px;padding:8px 12px}}
+@media(max-width:900px){.top-tab-grid.mm .mm-g,.top-tab-grid.mm .mm-end{display:block;padding:12px}.top-tab-grid.mm .mm-gh,.top-tab-grid.mm .mm-end .mm-gh{margin:0 2px 10px}.top-tab-grid.mm .mm-row,.top-tab-grid.mm .mm-end .mm-row{grid-template-columns:repeat(2,minmax(0,1fr))}.top-tab-grid.mm .report-tab .rt-title{white-space:normal}}
+body.tbm-shut .top-tab-grid.mm{display:none}
 .report-tab:hover {
   transform: translateY(-1px);
   border-color: #EAF3FF;
@@ -1171,6 +1208,22 @@ a { color: inherit; text-decoration: none; }
   background: #141824; color: #FFF4E5; box-shadow: 0 6px 16px rgba(15,23,42,.26); }
 .dkm-btn:hover { background: #141824; }
 @media print { .dkm-btn { display: none !important; } }
+/* ▶ 메뉴마다 그 화면의 덱 문 (판 X889 · dkDoorPaint) — 흰 바탕 · 남색 단추 · 금색 글자 */
+.dkd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 12px 14px; background: #fff;
+  border: 1px solid #E3E7EC; border-left: 4px solid #C8A25B; border-radius: 14px; }
+.dkd[hidden] { display: none !important; }
+.dkd-t { flex: 1 1 220px; min-width: 0; }
+.dkd-h { font-size: var(--t5,14px); font-weight: 900; color: #0F172A; }
+.dkd-s { font-size: var(--t6,13px); color: #6B7688; margin-top: 2px; line-height: 1.5; }
+.dkd-go { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  font-family: inherit; font-size: var(--t5,14px); font-weight: 900; background: #0F172A; color: #FFD66B;
+  box-shadow: 0 6px 16px rgba(15,23,42,.22); }
+.dkd-go:hover { background: #1B2740; }
+.dkd-alt { min-height: 44px; padding: 10px 14px; border: 1px solid #D1D6DB; border-radius: 999px;
+  cursor: pointer; font-family: inherit; font-size: var(--t6,13px); font-weight: 800;
+  background: #fff; color: #42506A; }
+@media print { .dkd { display: none !important; } }
 .tbm-btn { display: none; }
 @media screen and (max-width: 980px) {
   body.tbm-shut .top-tab-grid { display: none; }
@@ -2301,34 +2354,64 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
              것입니다 (6번 · 판 X205 에서 한 것과 같습니다).
            ★ 누르면 가는 곳은 <b>apexPickTrack 하나</b>입니다 — 여는 자를
              두 벌로 만들지 않습니다 (5번). -->
-      <button type="button" class="dkm-btn" id="dkmBtn" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로">▶️ 발표 덱</button>
+      <!-- 판 X975 — 머리줄 ▶ 발표 덱 단추는 뺐습니다: 폰에서도 바로 아래 「컨 설 팅」 칸이 보여 덱 다섯으로 바로 갑니다 -->
     </div>
-    <div class="top-tab-grid">
-      <button class="report-tab on" onclick="switchTab('dashboard',this)"><div class="rt-ico">📊</div><div class="rt-title">종합 대시보드</div><div class="rt-sub">핵심 요약</div></button>
-      <button class="report-tab" onclick="switchTab('cashflow',this)" title="현금흐름 분석 — 소득·지출"><div class="rt-ico">💰</div><div class="rt-title">현금흐름 분석</div><div class="rt-sub">소득·지출</div></button>
-      <button class="report-tab" onclick="switchTab('pension',this)" title="연금 시뮬레이션 — 건보료·국민연금"><div class="rt-ico">🏦</div><div class="rt-title">연금 시뮬레이션</div><div class="rt-sub">건보료·국민연금</div></button>
-      <button class="report-tab" onclick="goConsult(this)" title="투자 컨설팅 — 급여별 포트폴리오"><div class="rt-ico">🧭</div><div class="rt-title">투자 컨설팅</div><div class="rt-sub">급여별 포트폴리오</div></button>
-      <button class="report-tab" onclick="switchTab('invest',this)" title="투자 포트폴리오 — ETF·변액"><div class="rt-ico">📈</div><div class="rt-title">투자 포트폴리오</div><div class="rt-sub">ETF·변액</div></button>
-      <button class="report-tab" onclick="switchTab('insurance',this)" title="보험 대시보드 — 암·뇌·심·간병"><div class="rt-ico">🛡️</div><div class="rt-title">보험 대시보드</div><div class="rt-sub">암·뇌·심·간병</div></button>
-      <button class="report-tab" onclick="switchTab('factcheck',this)" title="팩트체크 — 3대 점검"><div class="rt-ico">✅</div><div class="rt-title">팩트체크</div><div class="rt-sub">3대 점검</div></button>
-      <button class="report-tab" onclick="switchTab('realestate',this)" title="부동산·대출 — 은행원 관점"><div class="rt-ico">🏠</div><div class="rt-title">부동산·대출</div><div class="rt-sub">은행원 관점</div></button>
-      <button class="report-tab" onclick="switchTab('edufund',this)" title="교육자금 — 국가 지원금"><div class="rt-ico">🎓</div><div class="rt-title">교육자금</div><div class="rt-sub">국가 지원금</div></button>
-      <button class="report-tab" onclick="switchTab('inherit',this)" title="상속·증여 — 세무사 관점"><div class="rt-ico">🏛️</div><div class="rt-title">상속·증여</div><div class="rt-sub">세무사 관점</div></button>
-      <button class="report-tab" onclick="switchTab('guide',this)" title="상담 가이드 — 계약 전환"><div class="rt-ico">🧭</div><div class="rt-title">상담 가이드</div><div class="rt-sub">계약 전환</div></button>
-      <button class="report-tab" onclick="switchTab('total',this)" title="종합 재무설계 — 한 장 정리·저장"><div class="rt-ico">🧾</div><div class="rt-title">종합 재무설계</div><div class="rt-sub">한 장 정리·저장</div></button>
-      <!-- ▶ 발표 덱 — 사장님 말씀 2026-10-28 「연금부터, 달러, 발표모드로 계산기
-           만들어 놓은게 다 사라졌어 복구하고 종합보고서 메뉴에 넣어놔」.
-           ★ 덱도 트랙 다섯(₩ 연금 · $ 달러 · 📈 투자·세금 · 🎓 교육자금 ·
-             🏢 일시납·쿠폰)도 <b>한 번도 안 사라졌습니다</b> — 판 X205 에서
-             우하단 단추를 빼면서 들어가는 길이 「🧭 함께 점검 상담」 을 끝까지
-             걸어야 나오는 자리 하나만 남았습니다. 재어 보니 첫 화면에 보이는
-             단추 23개 중 덱으로 가는 것이 <b>0개</b>였습니다.
-           ★ 그 길은 <b>그대로 둡니다</b> — 문을 하나 더 다는 것입니다 (6번).
-           ★ 트랙 이름은 APEX_TRACK_NAME <b>한 곳</b>에서 옵니다 — 여기 또
-             적지 않습니다 (5번). 고르기 판이 그것을 읽습니다. -->
-      <button class="report-tab" onclick="apexPickTrack()" title="발표 덱 — 연금·달러·투자·교육·쿠폰 트랙을 오늘 숫자 그대로"><div class="rt-ico">▶️</div><div class="rt-title">발표 덱</div><div class="rt-sub">연금·달러·세금…</div></button>
+    <!-- 📽 컨설팅 (판 X962 · 사장님 말씀 2026-12-16 「연금시뮬레이션은 빼도 될거 같아, 발표덱으로 하나로 만들거라서
+         발표덱 -> 연금,달러컨설팅으로 버튼 크게 띄어줘」 → 「발표덱을 각자 5개를 나누어서 맨 위에 띄어줘, 큰 테두리는
+         컨 설 팅 으로 만들고 그 밑에 보이게끔」). 메뉴의 「연금 시뮬레이션」 칸은 뺐습니다 — 연금 계산은 발표덱 안에 있습니다.
+         ★ 여는 자는 apexPresent 하나 · 이름은 APEX_TRACK_NAME 한 곳 (5번) · 폰에서도 접히지 않습니다. -->
+    <section class="csl-box" id="cslBox" aria-label="컨설팅 — 발표덱 다섯">
+      <div class="csl-h">컨 설 팅</div>
+      <div class="csl-row">
+        <button type="button" class="csl-go" data-csl="w" onclick="apexPresent('w')"><span class="csl-i">₩</span><b>연금 컨설팅</b><small>바로 발표</small></button>
+        <button type="button" class="csl-go" data-csl="d" onclick="apexPresent('d')"><span class="csl-i">$</span><b>달러 컨설팅</b><small>바로 발표</small></button>
+        <button type="button" class="csl-go" data-csl="t" onclick="apexPresent('t')"><span class="csl-i">📈</span><b>투자 · 세금</b><small>바로 발표</small></button>
+        <button type="button" class="csl-go" data-csl="e" onclick="apexPresent('e')"><span class="csl-i">🎓</span><b>교육자금</b><small>바로 발표</small></button>
+        <button type="button" class="csl-go" data-csl="c" onclick="apexPresent('c')"><span class="csl-i">🏢</span><b>일시납 쿠폰</b><small>바로 발표</small></button>
+      </div>
+    </section>
+    <!-- ▤ 판 X975 · 사장님 말씀 (2026-12-16) 「그 밑에 하단 메뉴들 컨설팅 밑에 작은 메뉴들 이걸 효율적으로 활용 &amp; 고객이 이해를 하고 싶어」
+         → 카드 「시안 그대로」. 열두 칸을 <b>세 단계</b>(지금 우리 집 → 목표별 준비 → 오늘 정리)로 묶고, 이름은 고객 말로,
+         칸마다 고객이 묻는 말 한 줄(rt-sub). 투자 두 칸(투자 컨설팅 · 투자 포트폴리오)은 한 칸 — 같은 화면의 다른 쪽이었습니다
+         (goConsult = invest + 「balance」 쪽). 상담 가이드는 설계사용이라 머리줄 「상담가이드 보기」 로만, 발표 덱 칸은 위 「컨 설 팅」 칸과
+         같아서 뺐습니다. ★ 칸은 여전히 .report-tab · switchTab 그대로라 켜짐 표시 · 폰 접기(tbm) · 덱 문이 다 그대로 돕니다. -->
+    <div class="top-tab-grid mm">
+      <div class="mm-g" role="group" aria-label="1단계 · 지금 우리 집">
+        <div class="mm-gh"><span class="mm-n">1</span><span class="mm-gt">지금 우리 집</span><span class="mm-gs">먼저 같이 봐요</span></div>
+        <div class="mm-row">
+          <button class="report-tab" onclick="switchTab('dashboard',this)" title="한눈에 보기 — 종합 대시보드"><div class="rt-ico">📊</div><div class="rt-title">한눈에 보기</div><div class="rt-sub">우리 집 돈, 한 장으로 보면?</div></button>
+          <button class="report-tab" onclick="switchTab('cashflow',this)" title="돈의 흐름 — 현금흐름 분석 · 소득·지출"><div class="rt-ico">💰</div><div class="rt-title">돈의 흐름</div><div class="rt-sub">매달 어디로 나가요?</div></button>
+          <button class="report-tab" onclick="switchTab('factcheck',this)" title="빈 곳 점검 — 팩트체크 3대 점검"><div class="rt-ico">✅</div><div class="rt-title">빈 곳 점검</div><div class="rt-sub">비상금·보험·노후, 빈 데 있나요?</div></button>
+          <button class="report-tab" onclick="switchTab('insurance',this)" title="보장 점검 — 보험 대시보드 · 암·뇌·심·간병"><div class="rt-ico">🛡️</div><div class="rt-title">보장 점검</div><div class="rt-sub">아프면 얼마나 받아요?</div></button>
+        </div>
+      </div>
+      <div class="mm-g" role="group" aria-label="2단계 · 목표별 준비">
+        <div class="mm-gh"><span class="mm-n">2</span><span class="mm-gt">목표별 준비</span><span class="mm-gs">걱정하는 것 하나만 깊게</span></div>
+        <div class="mm-row">
+          <button class="report-tab" onclick="switchTab('invest',this)" title="투자 — 급여별 포트폴리오 · ETF·변액"><div class="rt-ico">📈</div><div class="rt-title">투자</div><div class="rt-sub">목돈, 어떻게 굴려요?</div></button>
+          <button class="report-tab" onclick="switchTab('realestate',this)" title="집 · 대출 — 부동산·대출 · 은행원 관점"><div class="rt-ico">🏠</div><div class="rt-title">집 · 대출</div><div class="rt-sub">대출, 어디까지 괜찮아요?</div></button>
+          <button class="report-tab" onclick="switchTab('edufund',this)" title="아이 교육비 — 교육자금 · 국가 지원금"><div class="rt-ico">🎓</div><div class="rt-title">아이 교육비</div><div class="rt-sub">학비, 지금부터 얼마씩?</div></button>
+          <button class="report-tab" onclick="switchTab('inherit',this)" title="물려주기 — 상속·증여 · 세무사 관점"><div class="rt-ico">🏛️</div><div class="rt-title">물려주기</div><div class="rt-sub">상속·증여, 무엇을 준비해요?</div></button>
+        </div>
+      </div>
+      <div class="mm-g mm-end" role="group" aria-label="3단계 · 오늘 정리">
+        <div class="mm-gh"><span class="mm-n">3</span><span class="mm-gt">오늘 정리</span><span class="mm-gs">한 장으로 닫고 저장</span></div>
+        <div class="mm-row">
+          <button class="report-tab" onclick="switchTab('total',this)" title="한 장 정리 — 종합 재무설계 · 한 장 정리·저장"><div class="rt-ico">🧾</div><div class="rt-title">한 장 정리</div><div class="rt-sub">오늘 이야기, 한 장으로</div></button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- ▶ <b>메뉴마다 그 주제 발표덱으로 바로</b> (판 X889)
+       사장님 말씀 (2026-12-14) 「이제 발표덱을 각각의 계산기 메뉴로 만들어서 들어갈수 있도록 하자」.
+       ★ 메뉴 층을 하나 더 만들지 않습니다(사장님은 이중 메뉴를 싫어하십니다) — 지금 보는
+         계산기 화면 맨 위에 <b>그 화면의 덱 문 하나</b>만 섭니다. 칸 안(tab-pane)에 두지 않은 까닭은
+         연금·교육자금 칸이 그릴 때마다 innerHTML 을 통째로 갈아 문이 지워지기 때문입니다.
+       ★ 어느 화면이 어느 덱인지는 <b>APEX_TRACK_OF 한 곳</b>에서 읽습니다 (5번). 덱이 없는 화면
+         (상속·보험 …)에는 <b>문을 세우지 않습니다</b> — 없는 덱을 지어 세우지 않습니다 (1번).
+       ★ 여는 자는 apexPresent 하나입니다. 지키는 자 check-dkdoor. -->
+  <div class="dkd" id="dkDoor" hidden></div>
 
   <!-- 1. 종합 대시보드 -->
   <div class="tab-pane on" id="tab-dashboard">
@@ -10337,7 +10420,7 @@ function renderEduFund(){
    ═══════════════════════════════════════════════════════════ */
 /* finFrame 은 srcdoc 이라 상대경로는 부모(app/index.html) 기준으로 풀린다 */
 var APEX_DECK_URL = '상담자료/통합상담_APEX.html';
-var APEX_TRACK_OF = { invest:'t', edufund:'e', pension:'w', realestate:'c' };
+var APEX_TRACK_OF = { invest:'t', edufund:'e', pension:'w', realestate:'c', inherit:'h' };
                                                 /* 나머지는 전부 ₩연금 트랙 */
 /* ★★ 트랙 이름·언제 쓰나는 <b>../apex-track.js 한 곳</b>에서 옵니다 (판 X333).
    사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로 다
@@ -10405,6 +10488,15 @@ function apexDeckUrl(track){
      잡고 싶을 때가 있고, 그때 계산 탭을 건드리면 뒤 숫자가 전부 흔들린다. */
   q.set('inf', String(apexInf()));
   q.set('track', track || apexTrack());
+  /* 🏛 상속 덱(판 X890)은 세금을 셈하지 않습니다 — 셈은 finInherit <b>한 곳</b>이고(5번), 그 수를 만원으로 실어 보냅니다.
+     총 상속재산이 비면 아무것도 안 보냅니다 — 덱이 「아무 숫자도 만들지 않습니다」 라고 말합니다(1번). */
+  if((track || apexTrack())==='h' && typeof finInherit==='function'){
+    try{ var I=finInherit();
+      if(I.total>0){ q.set('ih_total',String(Math.round(I.total))); q.set('ih_ded',String(Math.round(I.totalDeduct)));
+        q.set('ih_taxable',String(Math.round(I.taxable))); q.set('ih_tax',String(Math.round(I.inheritTax)));
+        if(has('inh_life')) q.set('ih_life',String(Math.round(I.lifeAmt))); }
+    }catch(e){}
+  }
   q.set('cid', 'fin-' + Date.now());
   return APEX_DECK_URL + '?' + q.toString();
 }
@@ -10467,6 +10559,29 @@ function apexCloseModal(){
   if(w && w.parentNode) w.parentNode.removeChild(w);
   document.body.style.overflow='';
   document.removeEventListener('keydown', apexEsc);
+}
+/* ▶ 지금 보는 계산기 화면의 덱 문 (판 X889) — 화면 → 덱은 APEX_TRACK_OF 한 곳에서 (5번).
+   apexTrack() 은 모르는 화면도 연금으로 돌려주므로 여기서는 <b>쓰지 않습니다</b> —
+   덱이 없는 화면에 연금 문이 서면 거짓말입니다 (1번). */
+function dkDoorPaint(){
+  var d=document.getElementById('dkDoor'); if(!d) return;
+  var k=APEX_TRACK_OF[apexCurrentTab()];
+  var nm=k && APEX_TRACK_NAME[k];
+  if(!nm){ d.hidden=true; d.innerHTML=''; d.removeAttribute('data-tk'); return; }
+  if(d.getAttribute('data-tk')===k && !d.hidden) return;
+  d.setAttribute('data-tk',k);
+  d.innerHTML=
+    '<div class="dkd-t"><div class="dkd-h">▶ 이 화면 발표덱 · '+nm+'</div>'+
+    '<div class="dkd-s">계산 장부터 오늘 숫자 그대로 열고, 뒤에서 「이제 왜 그런지」 를 이어 봅니다'+
+      (APEX_TRACK_WHEN[k]?' · '+APEX_TRACK_WHEN[k]:'')+'</div></div>'+
+    '<button type="button" class="dkd-go" data-dkd="go">▶ '+nm+' 발표덱 열기</button>'+
+    '<button type="button" class="dkd-alt" data-dkd="alt">다른 트랙</button>';
+  d.hidden=false;
+  d.onclick=function(e){
+    var b=e.target.closest?e.target.closest('[data-dkd]'):null; if(!b) return;
+    if(b.getAttribute('data-dkd')==='go') apexPresent(d.getAttribute('data-tk'));
+    else apexPickTrack();
+  };
 }
 function apexPaintBtn(){
   var b = document.getElementById('apexPresentBtn');
@@ -10577,9 +10692,14 @@ function apexWrapSwitchTab(){
   var cur = window.switchTab;
   if(typeof cur !== 'function' || cur.__apex) return;
   var wrapped = function(tab, btn){
+    /* 판 X962 — 연금 시뮬레이션 칸은 메뉴에서 뺐습니다(사장님 말씀 2026-12-16 「발표덱으로 하나로 만들거라서」).
+       연금으로 가던 모든 길(한눈에 · 상담 순서 · 다른 화면의 「연금 보기」)은 <b>여기 한 곳</b>에서 연금 발표덱으로 돌립니다 (5번).
+       switchTab 은 통째로 여러 번 덮이므로 본디 함수가 아니라 이 감싸개에 둡니다. */
+    if(tab === 'pension' && typeof apexPresent === 'function'){ apexPresent('w'); return; }
     var r = cur.apply(this, arguments);
     try{ if(tab === 'edufund') renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); }
     try{ apexPaintBtn(); }catch(e){}
+    try{ dkDoorPaint(); }catch(e){}
     return r;
   };
   wrapped.__apex = true;
@@ -10614,6 +10734,7 @@ function apexWrapSwitchTab(){
     /* 판 X205 — 우하단 「발표」 단추와 「발표 물가상승률」 칸은 두지 않습니다. 발표는 「함께 점검 상담」 정리 장의
        「발표 덱으로 이어 보기」 한 곳에서 열고, 물가상승률은 그 고르기 판 안에서 고릅니다(발표 세 벌 → 한 곳). */
     apexPaintBtn();
+    dkDoorPaint();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
@@ -10649,7 +10770,7 @@ var FLOW = { on:false, i:0, pain:'pension' };
 
 /* ④ 자리에 올 수 있는 것들 — 고객이 말한 통증 그대로 */
 var PAIN = [
-  { id:'pension',    tab:'pension',    t:'🏦 연금 시뮬레이션', why:'노후가 막막하다' },
+  { id:'pension',    tab:'pension',    t:'🏦 연금 발표덱',     why:'노후가 막막하다' },
   { id:'invest',     tab:'invest',     t:'📈 투자 포트폴리오', why:'목돈을 굴리고 싶다' },
   { id:'edufund',    tab:'edufund',    t:'🎓 교육자금',        why:'애들 학비가 걱정' },
   { id:'insurance',  tab:'insurance',  t:'🛡️ 보험 대시보드',   why:'병원비·간병이 두렵다' },

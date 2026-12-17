@@ -102,9 +102,9 @@ is(/요건 충족 시/.test(foot) && /심사 결과에 따릅니다/.test(foot) 
 
 console.log('\n[5] 교재에 붙었다');
 is(/<script src="varcourse\.js[^"]*"><\/script>/.test(HTML), '교재(index.html)가 varcourse.js 를 싣는다');
-is(/else if\(window\.vcIsRoute && vcIsRoute\(id\)\)\{ v\.innerHTML = vcView\(\); \}/.test(HTML), '라우터가 #VAR 를 변액 과정으로 그린다');
+is(/else if\(window\.vcIsRoute && vcIsRoute\(id\)\)\{ v\.innerHTML = vcView\(id\); \}/.test(HTML), '라우터가 #VAR · #RM 을 그 과정으로 그린다(판 X963 — 과정 표 한 벌)');
 is(/vcNavHtml\(\)/.test(HTML), '왼쪽 메뉴에 「변액 과정」 한 줄');
-is(/data-bktab=\\?"VAR\\?"/.test(BJS) && /vcIsRoute\(location\.hash\.replace\('#',''\)\)\) tab = 'VAR'/.test(BJS), '맨 위 탭 줄에 [📈 변액 과정] · #VAR 이면 그 탭이 켜진다');
+is(/data-bktab=\\?"VAR\\?"/.test(BJS) && /vcIsRoute\(location\.hash\.replace\('#',''\)\)\) tab = location\.hash\.replace\('#',''\)/.test(BJS), '맨 위 탭 줄에 [📈 변액 과정] · #VAR 이면 그 탭이 켜진다');
 
 console.log('\n[6] ★ 이어진다 — 요약 열쇠 하나');
 const k = (src, re) => (re.exec(src) || [, ''])[1];
@@ -112,7 +112,7 @@ const kSin = k(SIN, /var SN_SUM='([^']+)'/), kVcS = k(VCS, /VC_SINIP = '([^']+)'
 const kVc = k(VCS, /VC_SUM = '([^']+)'/), kGrV = k(GROW, /GR_SUM_VAR='([^']+)'/);
 is(kSin && kSin === kVcS && kSin === kGrS, '교과서 요약 열쇠가 셋 다 같다 ← ' + [kSin, kVcS, kGrS].join(' · '));
 is(kVc && kVc === kGrV, '변액 과정 요약 열쇠를 홈 「📚 공부」 의 grNow(apex-grow.js)가 그대로 읽는다 ← ' + [kVc, kGrV].join(' · '));
-is(/function vcSave\(v\)\{[^\n]*vcSumWrite\(v\);/.test(VCS), '합격을 누를 때마다 요약을 남긴다');
+is(/function vcSave\(v[^)]*\)\{[^\n]*vcSumWrite\(v\b/.test(VCS), '합격을 누를 때마다 요약을 남긴다');
 is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /snLoad\(\);snSumWrite\(\);render\(\)/.test(SIN), '교과서는 열 때 · 저장할 때마다 요약을 남긴다');
 is((SIN.match(/href="보험아카데미\/index\.html#VAR" data-govar="1"/g) || []).length >= 2 && /window\.parent\.bohumAt\('VAR'\)/.test(SIN),
    '교과서 → 변액 과정 길 — 통과 줄 · 4주 구성 맨 밑(앱 안이면 앱 교재 화면으로)');

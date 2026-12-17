@@ -305,7 +305,7 @@ var COV={
  a:{cancer:5000,cancer2:600,target:2000,cantx:2000,cantxN:2000,brain:2000,stroke:2000,mi:3000,heart:2000,
     brainS:3000,heartOp:3000,surgN:1000,surgL:50,surgA:80,inpD:3,nurUD:15,ltcF:50,dem2:2000,disabA:7000}
 };
-var NM={cancer:'일반암 진단비',canSurg:'암 수술비',cantx:'암 주요치료비(급여)',cantxN:'비급여 암 주요치료비',
+var NM={cancer:'일반암 진단비',canSurg:'암 수술비',cantx:'암 주요치료비',cantxN:'비급여 암 주요치료비',
  immuno:'면역항암 치료비',target:'표적항암 치료비',inpD:'질병 입원일당',cancerR:'재진단암 진단비',cancerM:'전이암 진단비',
  stroke:'뇌졸중 진단비',brain:'뇌혈관질환 진단비',brainS:'뇌혈관 수술비',icu:'중환자실 입원일당',nurUD:'간병인 사용일당',
  disabD:'질병 후유장해',ltcF:'장기요양 급여(매달)',mi:'급성심근경색 진단비',heart:'허혈성심장질환 진단비',
@@ -326,7 +326,7 @@ var J={
    what:['<b>로봇</b> 위절제술 (예시)','입원 10일 — 회복 · 식사 시작','로봇수술은 <b>비급여</b> — 산정특례 5%가 안 붙음'],
    cost:[{n:'로봇수술 (비급여)',v:1000,note:'예시값 · 상급종합병원 650만~1,350만원',s:'robot'},
          {n:'수술 · 입원 (급여)',v:null,note:'산정특례 5% · 병원마다 다름',s:'nhis'}],
-   pay:[{k:'canSurg',m:'once',how:'암 수술 1회'},{k:'cantx',m:'once',how:'1년차 · 급여 수술 (연 1회)'},
+   pay:[{k:'canSurg',m:'once',how:'암 수술 1회'},{k:'cantx',m:'once',how:'1년차 · 수술 (연 1회 · 급여든 비급여든)'},
         {k:'cantxN',m:'once',how:'1년차 · 비급여 로봇수술 (연 1회)'},{k:'inpD',m:'day',n:10,how:'하루 × 10일'}],
    pins:[{at:[7.9,5.4,4.6],t:'로봇수술 · 비급여',r:0},{at:[4.4,5.6,2.4],t:'입원 10일',r:3}],q:'로봇 위절제술 수술 과정'},
   {ex:["5월 · 검사 결과에 따라 <b>면역항암제</b> 결정 (예시)", "3주마다 외래 주사실 — 2~3시간 맞고 그날 귀가", "급여 기준 밖이면 1회 약 420만원", "해가 바뀌면 <b>암 주요치료비(연 1회)</b> 다시 청구"],k:'면역항암',dur:'1년 · 3주마다',sc:'chemo',
@@ -1245,7 +1245,7 @@ const WHY={
       pxT(x+46,352,(i+1)+'. '+s.k,{fs:13});}).join('')+
     '<rect x="380" y="40" width="12" height="12" fill="#3B4A6B"/>'+pxT(398,51,'든 돈',{fs:12,a:'start'})+'<rect x="450" y="40" width="12" height="12" fill="#A7B1BF"/>'+pxT(468,51,'지금',{fs:12,a:'start'})+'<rect x="510" y="40" width="12" height="12" fill="'+PXC.bl+'"/>'+pxT(528,51,'조정 후',{fs:12,a:'start'})},
   {c:'홍길동 님 — 지금은 <b>진단비 하나</b>뿐이고, 조정 후에는 해마다 받는 <b>주요치료비(급여 · 비급여)</b>가 더해집니다. 다만 <b>면역항암 칸</b>은 아직 비어 있습니다.',
-   s:wyHead(60)+wyRow(100,'일반암 진단비',COV.b.cancer,COV.a.cancer,'진단 시 1회')+wyRow(160,'암 주요치료비(급여)',COV.b.cantx,COV.a.cantx,'연 1회 · 해마다')+
+   s:wyHead(60)+wyRow(100,'일반암 진단비',COV.b.cancer,COV.a.cancer,'진단 시 1회')+wyRow(160,'암 주요치료비',COV.b.cantx,COV.a.cantx,'연 1회 · 해마다')+
     wyRow(220,'비급여 암 주요치료비',COV.b.cantxN,COV.a.cantxN,'연 1회 · 로봇수술 · 신약')+wyRow(280,'면역항암 치료비',COV.b.immuno,COV.a.immuno,'비급여면 1회 약 420만원')}];}},
  care:{t:'돌봄 — 왜 「매달 나오는 돈」 이 필요한가',steps:function(){return [
   {c:'장기요양 등급을 받아도 공단은 <b>한도 안에서만</b> 냅니다. 본인 15% · 한도 밖 100% · 식비 등은 <b>매달</b> 나갑니다.',

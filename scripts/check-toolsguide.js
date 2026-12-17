@@ -9,7 +9,11 @@
      [4] 그 칸 메뉴 셋(①②③) = 표의 차례 · 등급에 막힌 것 · 🙈 뺀 것은 안 섬 · 다음 칸 길
      [5] 안 서는 때 — 자동 점검 브라우저 · 찾는 중 · ✏️ 메뉴 정리 중 · 접으면 한 줄
      [6] 서버 직접 호출 없음 · 담는 곳은 이 기기(apex_tg_fold · apex_tg_my_<나>) + 내 계정 한 줄(tg_my)뿐
-     [7] ✏️ 메뉴 배치 (판 X641) — 차례 바꾸기 · 빼기 · 찾아 더하기 · 처음대로(두 번) · ＋ 내 상황 칸 · 다른 기기에서 더 새로 고친 것이 이김 · 안 바꾼 칸은 표 그대로 */
+     [7] ✏️ 메뉴 배치 (판 X641) — 차례 바꾸기 · 빼기 · 찾아 더하기 · 처음대로(두 번) · ＋ 내 상황 칸 · 다른 기기에서 더 새로 고친 것이 이김 · 안 바꾼 칸은 표 그대로
+     [8] 🧭 흐름 한눈에 (판 X1001) — 사장님 말씀 (2026-12-17) 「TA부터 -CS까지 … 그 순서대로 메뉴들을 밑에 내려서 도구 들어가면 바로 확인할 수 있도록」
+         기본이 흐름 판 · 길 칸이 차례대로 다 섬 · 칸마다 그 칸 메뉴가 <b>전부</b>(더 보기 없음) · 지금 칸 하나만 👉 · AP 에 🧩 보험추천 ·
+         그 밖에 칸을 누르면 그 메뉴가 펴짐 · 칸마다 ✏️ → 고친 뒤 흐름으로 돌아옴 · 「한 칸씩」 은 이 기기에 기억
+     [4]·[7] 은 「한 칸씩」 판을 잽니다(apex_tg_view=one). */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -26,7 +30,7 @@ is(tags.length === 1 && iMy > 0 && iTag > iMy && iTag < IX.lastIndexOf('</body>'
 const TODAY = '2026-12-01';
 function mk(o) {
   o = o || {};
-  const store = {}, put = [], w = {
+  const store = o.one ? { apex_tg_view: 'one' } : {}, put = [], w = {
     TLP_Q: '', painted: 0, navigator: { webdriver: !!o.robot },
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     osEsc: s => String(s), tlpPaint: () => { w.painted++; }, setTimeout: () => 0,
@@ -71,18 +75,18 @@ A = mk({ rows: [] });
 const r0 = A.w.TOOLS_GUIDE.rec(A.w.TOOLS_GUIDE.tally());
 is(r0.i === ix('미접촉') && /고객을 넣으면/.test(r0.why), '고객이 없으면 첫 연락 칸 · 「고객을 넣으면 골라 드려요」(없는 숫자를 지어내지 않음)');
 
-head('[4] 그 칸 메뉴 · 다음 길');
-A = mk({ rows: BASE });
+head('[4] 그 칸 메뉴 · 다음 길 (한 칸씩)');
+A = mk({ rows: BASE, one: 1 });
 let h = A.w.tlpBodyHtml();
 const pcItems = BOX[ix('PC')].items;
 const first3 = (h.match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 3).map(s => s.match(/go\('([^']+)'/)[1]);
 is(JSON.stringify(first3) === JSON.stringify(pcItems.slice(0, 3)), '①②③ = 표(BOX) 의 그 칸 앞 셋 — ' + first3.join(' · '));
 is(/tgMore\(\)/.test(h) && /class="tg-next" onclick="tgPick\(\d+\)"><span>다음 → <b>CS 관리·청구<\/b>/.test(h) && !/AP 만남·제안|CS 청약/.test(h), '「더 보기」 · 다음 → CS 관리·청구(판 X950 — 제안·청약 다음은 증권전달 · 관리 · 청구)');
 is(/<ORIG>$/.test(h) && /^<div class="tg" id="tgCard">/.test(h), '맨 위에 한 칸 + 원래 도구 화면 그대로 아래');
-A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
+A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]], one: 1 });
 const f2 = (A.w.tlpBodyHtml().match(/onclick="go\('([^']+)'\)"/g) || []).slice(0, 1).map(s => s.match(/go\('([^']+)'/)[1]);
 is(f2[0] === pcItems[2], '🙈 뺀 메뉴 · 등급에 막힌 메뉴는 안 섬(다음 것이 ①로)');
-A = mk({ rows: BASE });
+A = mk({ rows: BASE, one: 1 });
 A.w.tgPick(ix('계약완료'));
 h = A.w.tlpBodyHtml();
 is(/✋ 고르신 칸/.test(h) && /tgPick\(-1\)/.test(h) && A.w.painted === 1, '다른 칸을 누르면 그 칸 · 「추천 칸으로」 돌아가는 길');
@@ -100,10 +104,10 @@ A.w.tgFold(false); is(!('apex_tg_fold' in A.store) && /tgCard/.test(A.w.tlpBodyH
 head('[6] 담는 곳');
 is(!/sb\.|\.from\(|\.rpc\(|fetch\(/.test(JS), '서버 직접 호출 없음');
 is((JS.match(/prefPut\('([^']+)'/g) || []).join() === "prefPut('tg_my'" && /apex_tg_my_/.test(JS) && /apex_tg_fold/.test(JS), '이 기기(apex_tg_fold · apex_tg_my_<나>) + 내 계정 한 줄(tg_my)뿐 — tlp-my 와 같은 자리');
-is(/min-height:44px/.test(JS) && /\.tg-row\{[^}]*min-height:52px/.test(JS) && /\.tg-ib\{[^}]*min-width:44px;min-height:44px/.test(JS), '누르는 칸은 44px 이상(폰 손가락)');
+is(/\.tg-fi\{[^}]*min-height:44px/.test(JS) && /\.tg-row\{[^}]*min-height:52px/.test(JS) && /\.tg-ib\{[^}]*min-width:44px;min-height:44px/.test(JS), '누르는 칸은 44px 이상(폰 손가락)');
 
 head('[7] ✏️ 메뉴 배치');
-A = mk({ rows: BASE });
+A = mk({ rows: BASE, one: 1 });
 const TA = ix('TA'), taBase = BOX[TA].items.slice();
 A.w.tgPick(TA); A.w.tgEdit();
 h = A.w.tlpBodyHtml();
@@ -137,6 +141,43 @@ A.w.tgOwnDel(); A.w.tgOwnDel();
 is(!A.w.TOOLS_GUIDE.my().own.length && !A.w.TOOLS_GUIDE.my().box['own:' + own[0].k], '내 칸 지우기(두 번) — 칸과 그 배치가 같이 사라짐');
 A = mk({ rows: BASE, acc: { box: { 'st:TA': ['zz_tool'] }, own: [], at: Date.now() + 1000 } });
 is(A.w.TOOLS_GUIDE.items(BOX[TA]).map(x => x.id).join() === 'zz_tool' && /zz_tool/.test(A.store.apex_tg_my_me || ''), '다른 기기에서 더 새로 고친 배치가 이김(받아서 이 기기에도 둠)');
+
+head('[8] 🧭 흐름 한눈에 (판 X1001)');
+{
+  /* 칸 하나 = <section …>…</section> · 그 안의 go('…') 차례가 그 칸 메뉴 */
+  const cols = html => (html.match(/<section class="tg-col[^"]*" data-tg-col="[^"]*">[\s\S]*?<\/section>/g) || [])
+    .map(x => ({ name: x.match(/data-tg-col="([^"]*)"/)[1], now: /class="tg-col now"/.test(x) || /👉 지금/.test(x),
+      ids: (x.match(/go\('([^']+)'\)/g) || []).map(y => y.match(/go\('([^']+)'/)[1]) }));
+  A = mk({ rows: BASE });
+  const G8 = A.w.TOOLS_GUIDE, P8 = G8.path();
+  let h8 = A.w.tlpBodyHtml(), K = cols(h8);
+  is(/^<div class="tg tg-fl" id="tgCard">/.test(h8) && /<ORIG>$/.test(h8), '들어가면 바로 흐름 판(기본) — 원래 도구 화면은 그대로 아래');
+  is(K.length === P8.length && K.length >= 5 && K.map(c => c.name).join('›') === P8.map(x => ({ '미접촉': '첫 연락', 'TA': 'TA 약속', 'AP': 'AP 만남·보장분석', 'PC': 'PC 제안·청약', '계약완료': 'CS 관리·청구' })[x.b.st[0]]).join('›'),
+    '길 칸이 차례대로 다 섬 — ' + K.map(c => c.name).join(' › '));
+  is(K.every((c, k) => JSON.stringify(c.ids) === JSON.stringify(G8.items(P8[k].b).map(x => x.id))) && K[2].ids.length >= 10 && !/tgMore\(\)/.test(h8),
+    '칸마다 그 칸 메뉴가 전부 아래로(「더 보기」 없음) — ' + K.map(c => c.ids.length).join(' · ') + '개');
+  is(K.filter(c => c.now).length === 1 && K[P8.findIndex(x => x.i === G8.rec(G8.tally()).i)].now, '👉 지금 — 추천 칸 하나만(오늘 약속 → 계약에 가까운 칸)');
+  is(K.find(c => /^AP/.test(c.name)).ids.indexOf('reco') >= 0, 'AP 칸에 🧩 보험추천 · 가족 한 장');
+  A = mk({ rows: BASE, hide: [pcItems[0]], locked: [pcItems[1]] });
+  const pc8 = cols(A.w.tlpBodyHtml()).find(c => /^PC/.test(c.name)).ids;
+  is(pc8.indexOf(pcItems[0]) < 0 && pc8.indexOf(pcItems[1]) < 0 && pc8[0] === pcItems[2], '🙈 뺀 메뉴 · 등급에 막힌 메뉴는 흐름 판에도 안 섬');
+  A = mk({ rows: BASE });
+  const sd = A.w.TOOLS_GUIDE.side()[0];
+  A.w.tgPick(sd.i); h8 = A.w.tlpBodyHtml();
+  const pk = (h8.match(/<div class="tg-pk">[\s\S]*$/) || [''])[0];
+  is(/class="tg tg-fl"/.test(h8) && JSON.stringify((pk.match(/go\('([^']+)'\)/g) || []).map(y => y.match(/go\('([^']+)'/)[1])) === JSON.stringify(A.w.TOOLS_GUIDE.items(sd.b).map(x => x.id)),
+    '「그 밖에」 칸을 누르면 흐름 판 아래에 그 칸 메뉴가 펴짐');
+  A.w.tgPick(-1); is(!/class="tg-pk"/.test(A.w.tlpBodyHtml()), '한 번 더 누르면 접힘');
+  const ta8 = P8.find(x => x.b.st[0] === 'TA').i;
+  A.w.tgEditAt(ta8); h8 = A.w.tlpBodyHtml();
+  is(/class="tg-ed"/.test(h8) && A.w.TOOLS_GUIDE.S.pick === ta8, '칸마다 ✏️ — 그 칸 메뉴 배치가 열림');
+  A.w.tgMv(BOX[ta8].items[1], -1); A.w.tgEditDone(); h8 = A.w.tlpBodyHtml();
+  is(/class="tg tg-fl"/.test(h8) && cols(h8).find(c => /^TA/.test(c.name)).ids[0] === BOX[ta8].items[1], '「다 했어요」 → 흐름 판으로 돌아오고 바꾼 차례가 그 칸에 섬');
+  A.w.tgView(1); h8 = A.w.tlpBodyHtml();
+  is(A.store.apex_tg_view === 'one' && /^<div class="tg" id="tgCard">/.test(h8) && /tgView\(0\)/.test(h8), '「한 칸씩」 — 예전 판 · 이 기기에 기억 · 「한눈에」 로 돌아가는 단추');
+  A.w.tgView(0);
+  is(!('apex_tg_view' in A.store) && /class="tg tg-fl"/.test(A.w.tlpBodyHtml()), '「한눈에」 — 다시 흐름 판');
+}
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 상황 → 메뉴 셋 → 다음 길 · 칸마다 내 배치 · 내 상황 칸 · 표는 apex-stage 한 곳');
 process.exit(bad ? 1 : 0);

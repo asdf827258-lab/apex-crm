@@ -203,6 +203,28 @@ const p5s = secOf('c-p5');
 is(['고객 이해', '적합성', '중요사항 안내'].every(w => (p5s.match(new RegExp('<th>[^<]*' + w)) || []).length) && /고객 이해<\/b> · <b>적합성<\/b> · <b>중요사항 안내/.test(secOf('c-t5')), '과제 5 — 엑셀 확인 포인트대로 「고객 이해 · 적합성 · 중요사항 안내」 세 칸(묶지 않는다)');
 const p39 = secOf('c-p39').split('📎 견본')[0];
 is((p39.match(/<tr><td class="n">\d<\/td>/g) || []).length === 5, '과제 39 — 가상 고지 사례 다섯');
+/* 판 X969 — 과제 14 : 질문 목적 넷(노션 「재무설계 질문」) 을 원문 그대로 · 세금 결론 줄은 안 옮김 */
+const p14 = secOf('c-p14'), p14t = p14.replace(/<[^>]+>/g, '');
+const Q14 = { '상황파악 질문': '고객이 현재 처해 있는 배경, 정황, 사실, 정보 등을 수집하기 위한 질문', '문제인식 질문': '고객이 현재 안고 있는 어려움, 문제 등을 고객 자신이 스스로 인식하게끔 하는 질문',
+  '시사 질문': '고객문제로 인해 발생 파급되는 결과에 대한 심각성 중요성 등을 고객 스스로 인지하게끔 하는 질문', '해결 질문': '고객으로 하여금 해결책의 효용가치, 이득 등을 느끼게 하여 fp의 해결안 제안에 동의를 구하는 질문' };
+const q14Bad = Object.keys(Q14).filter(k => !new RegExp('<td><b>' + k + '</b></td><td>' + Q14[k] + '</td>').test(p14));
+is(/data-q14="노션4"/.test(p14) && !q14Bad.length, '과제 14 — 질문 목적 넷이 노션 원문 그대로 한 줄씩 ← ' + (q14Bad.join(' · ') || '넷 다'));
+is(!/비과세|과세/.test(p14t.split('어디서 왔나 · 노션 「재무설계 질문」')[0].split('질문은 목적으로 넷')[1] || 'x') && /재무설계 질문/.test(p14t), '과제 14 — 세금 결론(비과세) 예문은 옮기지 않았다(2번)');
+/* 판 X971 — 과제 41 : 보케어 매뉴얼 「보험금 청구 V2」 순서대로 · 원본 그림은 안 올림 · 주민번호 예시 숫자 없음 */
+const bc = secOf('c-bocare'), bct = bc.replace(/<[^>]+>/g, '');
+const BCSTEP = ['[보상관리] → [보험금청구]', '최대 3개 보험사 동시청구 가능', '[단체실손보험] 체크', '계좌정보 입력', '[청구서류 파일 첨부(클릭)]', '[청구하기]', '[서명요청 알림톡 발송]'];
+const bcMiss = BCSTEP.filter(w => bct.indexOf(w) < 0);
+is(/data-bocare="폰"/.test(bc) && (bc.match(/<ol class="steps" id="bcSteps">([\s\S]*?)<\/ol>/) || ['', ''])[1].split('<li>').length - 1 === 6 && !bcMiss.length, '과제 41 — 폰 청구가 매뉴얼 차례대로 여섯 묶음 ← ' + (bcMiss.join(' · ') || '다 있음'));
+is(['가상 FAX번호 필요, 보험사에 문의', '상단 [단체실손보험] 체크', '모바일 청구 링크로 청구'].every(w => bct.indexOf(w) >= 0) && /청구 5분 이내에만 취소 가능/.test(bct) && /보상담당자가 배정이 안 된 경우 접수가 되지 않습니다/.test(bct), '과제 41 — 별 셋 · 전송취소 · 「전송완료 ≠ 접수」 가 매뉴얼 글 그대로');
+is(!/\d{6}\s*-\s*\d{7}|\d{6}-\d{7}/.test(bc) && !/<img/.test(bc) && !/우리 자료에 없는 것 — 보케어/.test(bc) && !D.N.some(x => x.n.indexOf(41) >= 0), '과제 41 — 주민번호 꼴 숫자 · 매뉴얼 그림 없음 · 「캡처 주세요」 요청이 내려갔다');
+/* 판 X1013 — 과제 33 : 어느 회사 설계창이든 일곱 칸 · 회사별 단추 이름은 지어 적지 않음(1번) */
+const p33 = secOf('c-p33'), p33t = p33.replace(/<[^>]+>/g, '');
+const DS7 = ['사람', '직업', '상품 · 고지 유형', '기간', '담보', '계산', '저장 · 출력'];
+const ds = [...((p33.match(/<ol class="steps" id="dsMap">([\s\S]*?)<\/ol>/) || ['', ''])[1].matchAll(/<b class="h">([^<]+)<\/b>/g))].map(m => m[1]);
+is(/data-design="지도"/.test(p33) && ds.join('|') === DS7.join('|'), '과제 33 — 어느 회사 설계창이든 같은 일곱 칸이 차례대로 ← ' + ds.join(' · '));
+const dsNote = (p33.match(/<table id="dsNote">([\s\S]*?)<\/table>/) || ['', ''])[1];
+is(/<th>회사<\/th>/.test(dsNote) && (dsNote.match(/<tr><td><\/td>/g) || []).length >= 3 && /dsStuck/.test(p33), '과제 33 — 「막힐 때」 표 · 「내 회사 노트」 빈 줄(교육생이 채우는 증빙)');
+is(/지어 적게 되기 때문입니다/.test(p33t) && !/(삼성|한화|교보|흥국|DB|KB|현대|메리츠|롯데|NH|라이나|AIA|신한|동양|미래에셋|ABL|하나손해|하나생명|농협)/.test(p33t.split('🧭 어느 회사 설계창이든')[1] || 'x') && !/\d+\s*(세|만원|원|%)/.test((p33t.split('🧭 어느 회사 설계창이든')[1] || '').replace(/100세 만기/g, '').replace(/월 10만원 예산 설계/g, '')), '과제 33 — 회사 이름 · 단추 경로 · 나이 · 금액을 지어 적지 않았다(「100세 만기」 · 「월 10만원 예산 설계」 장 이름은 빼고 잼)');
 /* 사장님 결정 2026-12-15 — 셋 */
 const BM4 = rd('app/보험아카데미/books/bm/BM4.html'), ACAD = ['data2.js', 'cases2.js', 'design.js', 'analysis.js', 'books/bm/BM4.html', 'books/bm/BM9.html'].map(f => rd('app/보험아카데미/' + f)).join('');
 is(/겹치면 하나로/.test(BM4) && !/유리한 중복|좋은 중복|자기부담금 상쇄|정리하지 말고 둔/.test(ACAD + BK), '일배책 두 개 → 하나로 정리 — 교재 · 사례 · 보충 교재 어디에도 「유리한 중복 · 두라」 가 없다');
@@ -438,6 +460,48 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
       is(okN === ek.length, '교육자료가 있는 과제마다 그 덩이가 빠짐없이 선다 ← ' + okN + '/' + ek.length);
       is(sw <= 390, '폰(390px)에서 교육자료 장도 가로로 안 넘친다 ← ' + sw + 'px');
       is(!eErr.length, '교육자료 펼침 오류 없음 ' + eErr.join(' | '));
+    }
+
+    console.log('\n[18] 👥 한눈에 — 관리자가 교육생 여럿을 한 표로 (판 X958)');
+    {
+      is((RA => /snJudge\(/.test(RA) && /snStageNow\(/.test(RA) && !/isDone\(|scoreOf\(/.test(RA))(PG.slice(PG.indexOf('function renderAll'), PG.indexOf('function tabBtn'))),
+        '판정 · 지금 단계는 snJudge · snStageNow 한 곳을 부른다 — 한눈에 표가 다시 세지 않는다(5번)');
+      const T = o => { const t = {}; for (const [n, s] of o) t[n] = { s, d: s >= 3 ? '2026-12-01' : '' }; return t; };
+      const all = s => Array.from({ length: 44 }, (_, i) => [i + 1, s]);
+      const COMP = D.C, comp = v => { const o = {}; COMP.forEach(k => { o[k] = { a: 2, b: v }; }); return o; };
+      const d = new Date(); d.setDate(d.getDate() - 45); const old = d.toISOString().slice(0, 10);
+      const L = { list: {
+        '홍길동': { name: '홍길동', start: old, mgr: '홍판서', task: T(all(3).slice(0, 30).concat([[31, 2], [32, 1], [33, 2]])), comp: {}, law: '', week: {}, mon: {}, fol: {}, at: 0 },
+        '홍길순': { name: '홍길순', start: '', mgr: '홍판서', task: T(all(4)), comp: comp(3), law: '적합', week: {}, mon: {}, fol: {}, at: 0 },
+        '임꺽정': { name: '임꺽정', start: '', mgr: '', task: T(all(3).slice(0, 8).concat([[9, 2], [10, 1]])), comp: {}, law: '', week: {}, mon: {}, fol: {}, at: 0 } }, cur: '홍길동' };
+      for (const w of [1100, 390]) {
+        const pq = await b.newPage({ viewport: { width: w, height: 844 } }); const qe = []; pq.on('pageerror', e => qe.push(e.message));
+        await pq.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0 ? r.continue() : r.abort());
+        await pq.addInitScript(l => { localStorage.setItem('apex_sinip_v1', JSON.stringify(l)); }, L);
+        await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip.html'); await pq.waitForTimeout(150);
+        await pq.click('[data-view="all"]'); await pq.waitForTimeout(150);
+        const A = await pq.evaluate(() => {
+          const rows = [...document.querySelectorAll('#xlAll tr[data-allrow]')];
+          return { order: rows.map(r => r.dataset.allrow),
+            same: rows.every(r => { const j = snJudge(SN.list[r.dataset.allrow]); return +r.querySelector('[data-alldone]').dataset.alldone === j.done && r.querySelector('td.jd b').textContent === j.text; }),
+            txt: rows.map(r => r.innerText.replace(/\s+/g, ' ')), sum: (document.querySelector('[data-allsum]') || {}).innerText || '', sw: document.documentElement.scrollWidth };
+        });
+        is(A.order.join(',') === '홍길동,임꺽정,홍길순', w + 'px — 세 분이 다 서고, 4주 지난 미통과 → 미통과 → 통과 차례 ← ' + A.order.join(','));
+        is(A.same, w + 'px — 줄마다 완료 수 · 판정이 그 교육생 채점표의 판정(snJudge)과 같다');
+        is(/교육생 3명/.test(A.sum) && /통과 1/.test(A.sum) && /보완교육·재평가 2/.test(A.sum) && /4주 지났는데 아직 1/.test(A.sum), w + 'px — 머리 줄 셈 ← ' + A.sum.replace(/\s+/g, ' '));
+        if (w > 700) {
+          is(/31번 · 32번 · 33번/.test(A.txt[0]) && /4주 지남/.test(A.txt[0]) && /9번 · 10번/.test(A.txt[1]), '「다시 볼 과제」 = 2점 이하 과제 · 4주 지난 분 표시');
+          is(!/주째/.test(A.txt[1]) && /주째/.test(A.txt[0]), '입사일이 없으면 주차를 지어 적지 않는다(1번) ← ' + A.txt[1].slice(0, 60));
+        } else {
+          is(A.sw <= 390, '폰(390px)에서 한눈에 표가 가로로 안 넘친다 ← ' + A.sw + 'px');
+          is(!/주째/.test(A.txt[1]) && /주째/.test(A.txt[0]), '폰에서도 입사일이 없으면 주차를 지어 적지 않는다(1번) ← ' + A.txt[1].slice(0, 40));
+        }
+        await pq.click('[data-pick="임꺽정"]'); await pq.waitForTimeout(120);
+        const P2 = await pq.evaluate(() => SN.curName + '|' + SN.view + '|' + document.querySelectorAll('#xlTask tr[data-row]').length);
+        is(P2 === '임꺽정|sheet|44', w + 'px — 이름을 누르면 그 교육생 채점표로 ← ' + P2);
+        is(!qe.length, w + 'px — 오류 없음 ' + qe.join(' | '));
+        await pq.close();
+      }
     }
   } finally { await b.close(); srv.close(); }
   fin2();
