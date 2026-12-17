@@ -40,6 +40,11 @@ const NAMES = [
   ['암치료비(연간1회)', 'cantx', 'cancer-tx'],
   ['암 주요치료비 — 한도이연형', 'cantx', 'cancer-tx'],
   ['비급여암주요치료비', 'cantxN', 'nonpay'],
+  /* 판 X1011 — 이름이 범위를 말한다: 그냥 암주요치료비 = 급여 · 비급여 둘 다(cantx) · 「(급여)」 = 급여만(cantxG) · 「비급여」 = 비급여만(cantxN) */
+  ['암주요치료비(급여)', 'cantxG', 'cancer-tx'],
+  ['암주요치료비(급여,연간1회한)', 'cantxG', 'cancer-tx'],
+  ['급여 암주요치료비(수술·약물·방사선)', 'cantxG', 'cancer-tx'],
+  ['암주요치료비(수술·항암약물·방사선)(연간1회한)', 'cantx', 'cancer-tx'],
   ['암주요치료비(비급여)(연간1회한)', 'cantxN', 'nonpay'],
   ['비급여(전액본인부담 포함) 암 통합치료비Plus(종합병원)(맞춤고지)', 'cantxN', 'nonpay'],
   ['암 통합치료비II(비급여(전액본인부담 포함))(건강가입)', 'cantxN', 'nonpay'],
@@ -166,7 +171,7 @@ const NAMES = [
   const wrong = R.filter(r => r[1] !== r[3] || (r[2] && r[2] !== r[4]));
   wrong.forEach(r => console.log('      ✗ 「' + r[0] + '」 → ' + (r[3] || '칸 없음') + ' / ' + (r[4] || '사전 없음') + '  (맞는 것: ' + (r[1] || '칸 없음') + ' / ' + (r[2] || '—') + ')'));
   is(wrong.length === 0, '이름 ' + NAMES.length + '줄 중 ' + (NAMES.length - wrong.length) + '줄이 맞는 칸 · 사전으로 간다');
-  const req = ['cantx', 'cantxN', 'canLiv', 'cvTx', 'bhLiv'];
+  const req = ['cantx', 'cantxG', 'cantxN', 'canLiv', 'cvTx', 'bhLiv'];
   is(req.every(k => R.some(r => r[3] === k)), '사장님이 짚으신 암 치료비 · 비급여 암주요치료비 · 암 생활비 · 순환계 치료비 · 순환계 생활비가 다 있다');
 
   head('[2] 사전 id 는 담보사전에 있는 것뿐 — 지어내지 않는다');

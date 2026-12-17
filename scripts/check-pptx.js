@@ -39,7 +39,7 @@ const head = (t) => console.log('\n' + t);
 /* 이 자의 정답 — [이름, 칸, 탭:단계] */
 const C = 'circ', K = 'cancer';
 const NAMES = [
-  ['암주요치료비(급여)', 'cantx', K + ':주요치료비'], ['비급여암주요치료비', 'cantxN', K + ':주요치료비'],
+  ['암주요치료비(급여)', 'cantxG', K + ':주요치료비'], ['비급여암주요치료비', 'cantxN', K + ':주요치료비'],
   ['암주요치료비Ⅱ(비급여,전액본인부담포함)', 'cantxN', K + ':주요치료비'], ['항암약물치료비', 'anticanD', K + ':약물'],
   ['표적항암약물허가치료비', 'target', K + ':약물'], ['면역항암약물허가치료비', 'immuno', K + ':약물'],
   ['암수술비(유사암제외)', 'canSurg', K + ':수술'], ['다빈치로봇암수술비(갑상선암및전립선암제외)', 'robotS', K + ':수술'],
@@ -123,12 +123,12 @@ const DOC = '<!doctype html><html lang="ko"><meta charset="utf-8"><body style="f
     };
     return { on, cov, unk, circ: tab('circ'), can: tab('cancer') };
   }, B64);
-  const want2 = { cantx: 2000, cantxN: 3000, anticanD: 1000, antican: 500, canSurg: 600, cvTx: 1000, brainT: 700, heartT: 800, stent: 1500, heartOp: 2500, icuC: 30 };
+  const want2 = { cantxG: 2000, cantxN: 3000, anticanD: 1000, antican: 500, canSurg: 600, cvTx: 1000, brainT: 700, heartT: 800, stent: 1500, heartOp: 2500, icuC: 30 };
   const badOn = Object.keys(want2).filter(k => r2.on[k] !== want2[k]);
   is(!badOn.length, '제안서 열한 줄이 제 칸 · 제 금액으로 골라진다' + (badOn.length ? ' — 어긋남 ' + badOn.map(k => k + '=' + r2.on[k] + '(정답 ' + want2[k] + ')').join(', ') : ''));
   const badCov = Object.keys(want2).filter(k => +r2.cov[k] !== want2[k]);
   is(!badCov.length, '넣으면 새 계약에 그대로 들어간다' + (badCov.length ? ' — ' + badCov.map(k => k + '=' + r2.cov[k]).join(', ') : ''));
-  const ST = { cantx: [K, '주요치료비'], cantxN: [K, '주요치료비'], anticanD: [K, '약물'], antican: [K, '방사선'], canSurg: [K, '수술'],
+  const ST = { cantxG: [K, '주요치료비'], cantxN: [K, '주요치료비'], anticanD: [K, '약물'], antican: [K, '방사선'], canSurg: [K, '수술'],
     cvTx: [C, '주요치료비'], brainT: [C, '혈전용해'], heartT: [C, '혈전용해'], stent: [C, '혈전제거 · 혈관중재'], heartOp: [C, '수술'], icuC: [C, '중환자실'] };
   const badSt = Object.keys(ST).filter(k => { const t = ST[k][0] === C ? r2.circ : r2.can, r = t[k]; return !r || r.st !== ST[k][1] || !r.nw; });
   is(!badSt.length, '★ 전 · 후 판 「암 치료」 · 「뇌 · 심장」 탭에 제 단계로 「새로」 선다' + (badSt.length ? ' — 어긋남 ' + badSt.map(k => { const t = ST[k][0] === C ? r2.circ : r2.can; return k + '→' + (t[k] ? t[k].st : '없음'); }).join(', ') : ''));

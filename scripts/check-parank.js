@@ -122,19 +122,19 @@ const head = (t) => console.log('\n' + t);
     localStorage.clear(); doSample(); S.rankOpen = true;
     const K = n => Object.keys(SNAME).find(k => SNAME[k] === n);
     /* 실제 KB 제안서와 같은 꼴 — 유사암 · 질병 수술비(작은 것, 100% 채움)가 앞에 놓여 있다 */
-    const cov = {}; cov[K('유사암')] = '1000'; cov[K('질병 수술비')] = '30'; cov[K('일반암')] = '5000'; cov[K('급여 암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
+    const cov = {}; cov[K('유사암')] = '1000'; cov[K('질병 수술비')] = '30'; cov[K('일반암')] = '5000'; cov[K('암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
     S.after = [{ id: 'big', co: 'K손보', nm: '넓은 플랜', premMan: '25', cov, ext: [] },
                { id: 'cheap', co: 'M손보', nm: '알뜰 플랜', premMan: '1', cov: { cancer2: '1000' }, ext: [] }];
     save(); go('edit');
     const L = rankProps(), big = L.find(x => x.p.id === 'big');
-    const keys = { 유사암: K('유사암'), 질병수술비: K('질병 수술비'), 일반암: K('일반암'), 급여: K('급여 암주요치료비'), 뇌혈관: K('뇌혈관질환 진단') };
+    const keys = { 유사암: K('유사암'), 질병수술비: K('질병 수술비'), 일반암: K('일반암'), 급여: K('암주요치료비'), 뇌혈관: K('뇌혈관질환 진단') };
     return { keys, first2: big.parts.slice(0, 2).map(x => SNAME[x.k]), allK: big.parts.map(x => SNAME[x.k] + ':' + x.p + ':' + x.add),
       order: L.map(x => x.p.id + ':' + x.rank), eff: L.map(x => x.p.id + ':' + (x.eff || 0).toFixed(2) + ':' + x.effN), top: L.effTop && L.effTop.p.id,
       html: document.getElementById('baRank').innerText };
   });
   is(Object.values(R.keys).every(Boolean), '담보 이름표 다섯 개를 찾았다 — ' + JSON.stringify(R.keys));
   is(!R.first2.includes('유사암') && !R.first2.includes('질병 수술비'), '1순위 이유 앞 두 줄이 유사암 · 질병 수술비가 아니다 — 「' + R.first2.join(' · ') + '」 (전부: ' + R.allK.join(' / ') + ')');
-  is(R.first2.every(n => /일반암|급여 암주요치료비|뇌혈관/.test(n)), '큰 자리(일반암 · 급여 암주요치료비 · 뇌혈관)가 앞에 선다');
+  is(R.first2.every(n => /일반암|암주요치료비|뇌혈관/.test(n)), '큰 자리(일반암 · 암주요치료비 · 뇌혈관)가 앞에 선다');
   is(R.order[0] === 'big:1', '순위는 그대로 — 넓게 채우는 쪽이 1순위 (' + R.order.join(' / ') + ')');
   is(R.top === 'cheap' && /보험료 대비/.test(R.html) && /1만원당/.test(R.html), '💰 보험료 대비로는 2순위 알뜰 플랜이 앞이라고 적는다 — ' + R.eff.join(' / '));
   is(/알뜰 플랜.* 쪽이 1만원당 가장 많이 채웁니다/.test(R.html) && /채움 점수 = 채우는 비율 × 급함/.test(R.html), '안내 문장 · 점수 풀이가 화면에 있다');
@@ -147,7 +147,7 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => {
     localStorage.clear(); S = blank(); doSample(); S.rankOpen = true; S.rankEd = {};
     const K = n => Object.keys(SNAME).find(k => SNAME[k] === n);
-    const cov = {}; cov[K('일반암')] = '5000'; cov[K('급여 암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
+    const cov = {}; cov[K('일반암')] = '5000'; cov[K('암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
     S.after = [{ id: 'big', co: 'K손보', nm: '넓은 플랜', premMan: '25', cov, ext: [] },
                { id: 'cheap', co: 'M손보', nm: '알뜰 플랜', premMan: '1', cov: { cancer2: '1000' }, ext: [] }];
     save(); go('edit');
