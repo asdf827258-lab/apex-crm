@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -51,6 +51,14 @@ if (RV === 103) JS = JS.replace("S.hosp = ''; S.sign = '';", "S.hosp = '';");
 if (RV === 104) JS = JS.replace("o.rrn = r.length === 13 ? r : '';", "o.rrn = r;");
 if (RV === 105) JS = JS.replace("makePdf(co, no, true)", "makePdf(co, no)");
 if (RV === 106) JS = JS.replace("row('생년월일', S.real ? pinfo().birth : '');", "row('생년월일', S.real ? rrnFmt(pinfo().rrn) : '');");
+/* 📐 판 X1003 — 맞춰 둔 칸 자리 */
+if (RV === 107) JS = JS.replace("if (keyOf(p.co) !== k) {", "if (false) {");
+if (RV === 108) JS = JS.replace("var p = hash && presets()[hash], co = coByKey(k);", "var p = presetCo(k), co = coByKey(k);");
+if (RV === 109) JS = JS.replace("if (m.b && !S.benSame) return;", "");
+if (RV === 110) JS = JS.replace("if (t.f.length && !t.pre && !window.confirm(", "if (false && !window.confirm(");
+if (RV === 111) JS = JS.replace("g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h)", "g.drawImage(sg, m.x * cv.width, m.y * cv.height, w, h)");
+if (RV === 112) JS = JS.replace("['rrn1', '주민번호 앞자리', function (fx) { return (S.real && !fx)", "['rrn1', '주민번호 앞자리', function (fx) { return (S.real)");
+if (RV === 114) JS = JS.replace("S.benSame = true;", "");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -338,12 +346,12 @@ is(/idbDo\('readwrite', function \(st\) \{ return st\.put\(v, k\); \}\)/.test(FL
 is(/\{ k: S\.fsel, x: [^,]+, y: [^,]+, pg: S\.fpg \|\| 0 \}/.test(FT), '  남기는 것은 칸 자리(k · x · y · 쪽)뿐');
 /* 👤 판 X999 — 칸이 늘었습니다. 대신 「바로 팩스」 에서 빈칸이 되는 칸이 표(FX_BLANK)와 맞는지 봅니다 */
 {
-  const ent = FF.split('\n    [').slice(1).map(x => [(x.match(/^'([a-z]+)'/) || [])[1], x]);
+  const ent = FF.split('\n    [').slice(1).map(x => [(x.match(/^'([a-z0-9]+)'/) || [])[1], x]);
   const fxK = ent.filter(e => /!fx/.test(e[1])).map(e => e[0]).sort().join(',');
   const bl = ((JSC.match(/var FX_BLANK = \[([^\]]*)\]/) || [])[1] || '').replace(/[' ]/g, '').split(',').sort().join(',');
   is(fxK === bl && /rrn/.test(bl) && /acct/.test(bl), '  바로 팩스에서 빈칸인 칸 = FX_BLANK 표 (' + bl + ') — 주민번호 · 계좌가 들어 있다 (사장님 결정 「팩스는 빈칸으로」)');
-  const pii = ent.filter(e => /^(nm|rrn|birth|addr|email|bank|acct|holder)$/.test(e[0]));
-  is(pii.length === 8 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 여덟은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
+  const pii = ent.filter(e => /^(nm|rrn|rrn1|rrn2|birth|addr|email|bank|acct|holder)$/.test(e[0]));
+  is(pii.length === 10 && pii.every(e => /S\.real/.test(e[1])), '  사람을 알아보는 칸 열(주민번호 앞 · 뒷자리 포함)은 모두 「실명 · 인적사항 넣기」 를 켰을 때만');
 }
 is(/\(c && S\.real\) \? String\(c\.name/.test(FF), '  이름은 「실명 넣기」 를 켰을 때만');
 is((JSC.match(/var FORM_F = \[/g) || []).length === 1 && !/apex_cls_forms/.test(R('app/apex-kv-sync.js')), '  칸 표는 하나 · 양식 서랍은 기기 나눔(apex-kv-sync)이 안 건드린다');
@@ -804,6 +812,77 @@ console.log('\n⑤-18 👤 청구서에 들어갈 것 — 고객 창에서 불�
   is(/pinfoHtml\(\)/.test(fnOf('view')) && /clsCusDoc\(\)/.test(fnOf('pinfoHtml')) && /지어 채우지 않습니다/.test(fnOf('pinfoHtml')), '  1에 「🧾 청구서에 들어갈 것」 — 빈 칸은 빈칸이라 말하고 고객 창으로 가는 길');
 }
 
+console.log('\n⑤-19 📐 맞춰 둔 칸 자리 — 양식을 넣으면 그 회사 · 그 판에만 저절로 (판 X1003)');
+{
+  /* 자리 파일 — 숫자뿐이어야 합니다. 양식 그림 · 글 · 주소가 섞이면 회사 양식이 저장소에 들어간 것 (9번) */
+  let PRE = R('app/claim-form-presets.js');
+  if (RV === 113) PRE = PRE.replace("f: [", "img: 'data:image/png;base64,iVBORw0KGgo', f: [");
+  const vm = require('vm'), pc = { window: {} };
+  try { vm.runInNewContext(PRE, pc); } catch (e) { is(false, '  자리 파일을 못 읽었습니다 — ' + e.message); }
+  const P = pc.window.CLAIM_FORM_PRESET || {};
+  const keys = Object.keys(P);
+  const FK = (FF.match(/\n    \['([a-z0-9]+)'/g) || []).map(x => x.replace(/[\n \['"]/g, ''));
+  const dw = { window: {} }; try { vm.runInNewContext(DATA, dw); } catch (e) {}
+  const names = ((dw.window.CLAIM_DESK || {}).list || []).map(c => c.name);
+  const bad1 = [];
+  keys.forEach(h => {
+    const p = P[h];
+    if (!/^[0-9a-f]{64}$/.test(h)) bad1.push(h.slice(0, 12) + ' 열쇠');
+    if (names.indexOf(p.co) < 0) bad1.push(p.co + ' 회사 이름');
+    (p.f || []).forEach(a => {
+      const ok = Array.isArray(a) && FK.indexOf(a[0]) >= 0 && a.slice(1).every(v => typeof v === 'number') &&
+        a[1] > 0 && a[1] < 1 && a[2] > 0 && a[2] < 1 && (a[3] | 0) === a[3] && (a[4] == null || a[4] === 0 || a[4] === 1) && (a[5] == null || (a[5] >= .5 && a[5] <= 1.2));
+      if (!ok) bad1.push(p.co + ' ' + JSON.stringify(a));
+    });
+  });
+  is(keys.length >= 7 && !bad1.length, '  맞춰 둔 자리 ' + keys.length + '곳 — 칸 이름 · 0~1 사이 숫자 · 회사 이름이 자료와 같다' + (bad1.length ? ' ✗ ' + bad1.slice(0, 3).join(' / ') : ''));
+  is(!/data:|https?:|base64|[A-Za-z0-9+/]{120,}/.test(PRE.replace(/\/\*[\s\S]*?\*\//g, '')), '  자리 파일에 양식 그림 · 글 · 주소가 없다 — 칸 자리 숫자뿐 (9번)');
+  is(/claim-form-presets\.js\?v=[^"]+"><\/script>\s*<script src="apex-claim-send\.js/.test(IDX), '  자리 파일은 청구 화면보다 먼저 싣는다');
+
+  /* 돌려 봅니다 — 맞는 회사 · 맞는 판에만, 손으로 놓은 자리는 묻고, 수익자 줄은 본인일 때만 */
+  const store = {}, fills = [], draws = [];
+  let ok = true;
+  const fakeG = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === 'fillText' ? (v, x, y) => fills.push([v, x, y]) : k === 'drawImage' ? (im, x, y, w, h) => draws.push([im, x, y, w, h]) : k === 'measureText' ? () => ({ width: 0 }) : () => {})), set: (t, k, v) => { t[k] = v; return true; } });
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: () => null, head: { appendChild() {} }, createElement: () => ({ width: 0, height: 0, getContext: () => fakeG, toDataURL: () => 'data:x' }) },
+    Image: function () { const o = this; Object.defineProperty(o, 'src', { set() { o.naturalWidth = 1000; o.naturalHeight = 1000; o.onload(); } }); },
+    OSC: { current: { id: 'c1', name: '홍길동', phone: '010-1234-5678' } },
+    cmRrnOf: () => '9001011234567', vltOn: () => false, vltOpen: () => true,
+    cinOf: () => ({ addr: '서울시 중구 세종대로 1', email: '' }), cinAcctOf: () => ({ bank: '국민은행', no: '123-456-7890', holder: '' }), cnsLocked: () => false,
+    confirm: () => ok };
+  ctx.window = ctx;
+  const H1 = 'a'.repeat(64), H2 = 'b'.repeat(64);
+  ctx.CLAIM_FORM_PRESET = { [H1]: { co: '삼성생명', at: '2026-12-17', f: [['nm', .2, .1, 0], ['holder', .3, .5, 0, 1, .8], ['sign', .5, .9, 0, 1]] } };
+  vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T, S = T && T.S;
+  if (T && T.presetApply) {
+    is(T.presetApply('삼성생명', H2) === false && !T.tplGet('삼성생명').f.length, '  ★ 판이 다른 양식(지문이 다름)에는 자리를 안 얹는다 — 옛 자리를 새 판에 찍지 않는다 (1번)');
+    is(T.presetApply('신한라이프', H1) === false && !T.tplGet('신한라이프').f.length, '  ★ 다른 회사 칸에 넣은 양식에는 자리를 안 얹는다');
+    const r1 = T.presetApply('삼성생명', H1), t1 = T.tplGet('삼성생명');
+    is(r1 === true && t1.f.length === 3 && t1.pre === H1.slice(0, 12) && t1.f[1].b === 1 && t1.f[1].s === .8 && !t1.f[0].b, '  맞는 회사 · 맞는 판이면 자리 셋이 그대로 얹힌다 (수익자 표시 · 글씨 크기까지)');
+    T.tplSet('신한라이프', { f: [{ k: 'nm', x: .1, y: .1, pg: 0 }] });
+    ctx.CLAIM_FORM_PRESET[H2] = { co: '신한라이프', at: '2026-12-17', f: [['ph', .4, .4, 0]] };
+    ok = false;
+    is(T.presetApply('신한라이프', H2) === false && T.tplGet('신한라이프').f[0].k === 'nm', '  손으로 놓은 자리가 있으면 묻고, 「아니오」 면 그대로 둔다');
+    ok = true;
+    S.real = true; S.benSame = false;
+    const sg = { naturalWidth: 200, naturalHeight: 50 };
+    T.formPaint({ pages: ['p'] }, t1, false, sg).then(() => {
+      const f1 = fills.map(x => x[0]); const d1 = draws.length;
+      fills.length = 0; draws.length = 0; S.benSame = true;
+      return T.formPaint({ pages: ['p'] }, t1, false, sg).then(() => {
+        is(f1.join() === '홍길동' && d1 === 1 && fills.length === 2 && draws.filter(d => d[0] === sg).length === 1,
+           '  ★ 수익자 줄은 「받는 분 = 피보험자 본인」 일 때만 — 끄면 수익자 칸 · 수익자 서명이 비어 나간다 → ' + f1.length + '칸 / ' + fills.length + '칸');
+        const s = draws.filter(d => d[0] === sg)[0];
+        is(s && Math.abs(s[1] + s[3] / 2 - 500) < 1 && Math.abs(s[2] + s[4] / 2 - 900) < 1, '  서명은 놓은 자리 한가운데에 선다');
+      });
+    }).catch(e => is(false, '  양식을 못 채웠습니다 — ' + e.message));
+  }
+  is(/S\.benSame = true;/.test(fnOf('syncCustomer')) && /benSame: true/.test(JS), '  「받는 분 = 본인」 은 고객을 바꾸면 처음(본인)으로 돌아간다');
+  is(/presetApply\(k, hash\)/.test(fnOf('formLoad')) && /then\(sha256,/.test(fnOf('formLoad')) && /sha: hash/.test(fnOf('formLoad')), '  양식을 넣으면 지문을 재고 자리를 찾아 본다');
+}
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
 is(/window\.confirm\('청구서 · 표지에 고객 실명과 인적사항/.test(JS), '  실명 · 인적사항은 한 번 더 묻는다');
