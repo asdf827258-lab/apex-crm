@@ -2114,7 +2114,12 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
      '  안 고르신 자리를 <b>빠질 자리로 센다</b> — 하나 고르면 하나로 줄어든다');
   is(wb.screenBox === 1 && wb.pasteBox === 0 && wb.pasteImg === 1,
      '  ★★ 화면에는 빈 자리가 서고, <b>붙여넣기에는 고른 사진만</b> 간다 — 「넣으세요」 가 네이버에 붙으면 안 된다');
-  is(wb.w === 1280, '  사진을 <b>긴 변 ' + wb.w + 'px</b> 으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
+  /* ⚠ 전에는 <b>1280 이라는 숫자를 못 박아</b> 두었다. 사장님이 2026-12-16 에 1080
+       정사각으로 정하시자 이 자가 울었다 — <b>앱이 아니라 자가 틀린</b> 것이다 (8번).
+       지키려던 것은 숫자가 아니라 <b>「폰 사진을 그대로 담지 않는가」</b> 다.
+       실제로 몇으로 담기는지는 <b>[35] 가 잽니다</b> — 여기서 또 재지 않는다 (5번). */
+  is(wb.w > 0 && wb.w <= 1600,
+     '  사진을 <b>' + wb.w + 'px 테두리 안</b>으로 줄인다 — 폰 사진 그대로면 클립보드가 터진다');
 
   console.log('\n[31] 핵심 낱말을 <b>세어만</b> 주나 (판 X698 · 사장님 확인 2026-12-03 「키워드도 맞아」)');
   const kw = await page.evaluate(async () => {
@@ -2471,6 +2476,98 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
 
   is(pic.netPaste && pic.netScreen && pic.noRaw,
      '  ★★ <b>꼴이 어긋난 자리표시가 글자로 네이버에 안 박힌다</b> — 화면에는 무엇이 어긋났는지 적는다');
+
+  /* ══════════════════════════════════════════════════════════════════
+     [35] 사진 1080×1080 정사각 (판 X974 · 사장님 결정 2026-12-16)
+     ⛔ 로고는 <b>안 넣습니다</b> — 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」
+     ══════════════════════════════════════════════════════════════════ */
+  console.log('\n[35] 사진 1080×1080 정사각 · 로고 없음 (판 X974)');
+  const sq = await page.evaluate(async () => {
+    const out = {};
+    /* 견본 사진을 만든다 — 네 귀퉁이를 다른 색으로 칠해 무엇이 남았는지 잰다 */
+    /* ★ 왼쪽 끝 7%에 <b>초록 띠</b>를 칠한다. 가운데를 자르면 그 띠는 <b>사라지고</b>,
+       늘려 붙이면 <b>그대로 남는다</b> — 둘을 가르는 자리다. 처음에는 이 띠가 없어서
+       「늘려 붙이기」 로 되돌려도 자가 안 울었다(가로세로가 1080 으로 같아서) · 8번 */
+    const mk = (W, H, fill) => new Promise(res => {
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d');
+      x.fillStyle = fill || '#3366cc'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#22bb44'; x.fillRect(0, 0, Math.max(1, Math.round(W * 0.07)), H);
+      cv.toBlob(bl => res(new File([bl], 'a.jpg', { type:'image/jpeg' })), 'image/jpeg', 0.95);
+    });
+    const px = u => new Promise(res => {       /* 다 그린 사진의 한 점 색을 읽는다 */
+      const im = new Image();
+      im.onload = () => { const cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+        res({ w:im.width, h:im.height, g:g });
+      };
+      im.src = u;
+    });
+    /* ① 가로·세로·정사각이 모두 <b>1080 정사각</b>으로 담긴다 */
+    const wide = await photoShrink(await mk(3000, 2000));
+    const tall = await photoShrink(await mk(2000, 3000));
+    const even = await photoShrink(await mk(2000, 2000));
+    out.square = [wide, tall, even].every(r => r && r.w === PHOTO_W && r.h === PHOTO_W);
+    out.want1080 = PHOTO_W === 1080;
+    /* ② 얼마나 잘렸는지 <b>세어서 돌려준다</b> */
+    out.cut = wide.cut === 33 && tall.cut === 33 && even.cut === 0;
+    /* ③ ★ <b>작은 사진은 안 늘린다</b> — 늘리면 뭉개진 그림이 올라간다 (1번) */
+    const small = await photoShrink(await mk(800, 600));
+    out.noBlow = small && small.w === 600 && small.h === 600;
+    /* ④ ★★ ⛔ <b>사진에 아무것도 덧그리지 않는다</b> — 로고를 넣으면 오른쪽 아래
+         귀퉁이 색이 바뀐다. 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」 */
+    const img = await px(even.u);
+    const corner = img.g.getImageData(img.w - 60, img.h - 60, 1, 1).data;
+    const middle = img.g.getImageData(img.w >> 1, img.h >> 1, 1, 1).data;
+    const near = (a, b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]) < 24;
+    out.noLogo = near(corner, middle) && near(corner, [0x33, 0x66, 0xcc]);
+    /* ★★ <b>자른 것인가 늘린 것인가</b> — 가로 사진의 왼쪽 끝 초록 띠가 사라져야 한다 */
+    const wi = await px(wide.u);
+    const left = wi.g.getImageData(4, wi.h >> 1, 1, 1).data;
+    out.cropped = !near(left, [0x22, 0xbb, 0x44]) && near(left, [0x33, 0x66, 0xcc]);
+    /* ⑤ 화면이 <b>얼마나 잘렸는지</b> 적고, 안 잘린 것에는 안 적는다 (8번 헛것 금지) */
+    const i = todayAt();
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    S.rows[i].out = '## 제목 후보 5개\n- 광주 상무지구 칼국수 맛집\n\n' +
+      '## 본문\n점심에 줄이 길었습니다.\n[사진: 가게 외부 간판]\n면이 굵었습니다.\n' +
+      '[사진: 반찬]\n\n## 이 글이 딛고 선 것\n다녀온 곳\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'place', S.rows[i]);
+    PHOTOS['가게 외부 간판'] = wide;   /* 33% 잘린 것 */
+    PHOTOS['반찬'] = even;             /* 안 잘린 것 */
+    await show(i);
+    const seen = document.getElementById('view').innerText;
+    out.said   = /33% 잘림/.test(seen);
+    out.quiet  = (seen.match(/% 잘림/g) || []).length === 1;   /* 안 잘린 쪽엔 안 적는다 */
+    out.howto  = /가운데를 자릅니다/.test(seen) && /실제로 올라갈 모습/.test(seen);
+    /* ⑥ ★ 작은 그림이 <b>붙여넣기에 가는 그 사진 그대로</b>다 (5번) */
+    /* ⚠ view 전체에서 찾으면 <b>본문 미리보기</b>의 같은 사진이 걸려, 작은 그림을
+       지워도 자가 안 운다. 실제로 그랬다 — <b>사진 칸 안</b>에서만 센다 (8번). */
+    const box = [].slice.call(document.querySelectorAll('.note'))
+      .filter(e => (e.innerText || '').indexOf('📷') === 0)[0];
+    out.hasBox  = !!box;
+    const imgs  = box ? [].slice.call(box.querySelectorAll('img')) : [];
+    out.sameImg = imgs.length === 2 &&
+                  imgs.some(e => e.getAttribute('src') === wide.u) &&
+                  imgs.some(e => e.getAttribute('src') === even.u);
+    const paste = md2html(packText(i), true, {}, {});
+    out.pasteSame = paste.indexOf(wide.u) >= 0;
+    out.kb = Math.round(paste.length / 1024) < 2048;   /* 클립보드가 안 터진다 */
+    Object.keys(PHOTOS).forEach(k => delete PHOTOS[k]);
+    return out;
+  });
+  is(sq.want1080 && sq.square,
+     '  ★★ 가로·세로·정사각이 모두 <b>1080×1080 정사각</b>으로 담긴다 (사장님 결정 2026-12-16)');
+  is(sq.cut,      '  얼마나 잘렸는지 <b>세어서 돌려준다</b> (가로 3:2 → 33%)');
+  is(sq.cropped,  '  ★★ <b>늘려 붙이지 않고 가운데를 자른다</b> — 늘리면 사람이 홀쭉해져 나간다');
+  is(sq.noBlow,   '  ★ <b>작은 사진은 안 늘린다</b> — 늘리면 뭉개진 그림이 올라간다 (1번)');
+  is(sq.noLogo,   '  ★★ ⛔ 사진에 <b>아무것도 덧그리지 않는다</b> — 사장님 말씀 2026-12-17 「이 로고는 여기에 쓰진 않을거야」');
+  is(sq.said && sq.howto,
+     '  ★★ <b>무엇이 잘리는지 화면이 말한다</b> — 말없이 자르면 올리고 나서 아신다 (1번)');
+  is(sq.quiet,    '  ★ <b>안 잘린 사진에는 안 적는다</b> — 헛것을 안 잡는다 (8번)');
+  is(sq.hasBox && sq.sameImg && sq.pasteSame && sq.kb,
+     '  ★ 작은 그림이 <b>붙여넣기에 가는 그 사진 그대로</b>다 — 화면과 클립보드가 다를 수 없다 (5번)');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
