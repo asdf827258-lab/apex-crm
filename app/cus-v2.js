@@ -854,7 +854,7 @@
     /* 📣 판 X956 — 「🔎 이분 자세히」 맨 위에 📆 4년 유지관리 몇 개월째 · 주고받은 한 장 · 📜 다음 한 장(몸은 apex-insight-news.js INW_CUST · 저장 없음).
        첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
     var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
-    /* 📰 판 X1027 — 보낸 뒤 흐름(위 📣) 앞에 「보낼 것」 한 줄 — 이분 상황 · 관심으로 ⭐ 창(몸은 apex-insight-news.js INW_NWS.who) */
+    /* 📰 판 X1030 — 보낸 뒤 흐름(위 📣) 앞에 「보낼 것」 한 줄 — 이분 상황 · 관심으로 ⭐ 창(몸은 apex-insight-news.js INW_NWS.who) */
     inw = T(function () { return g.INW_NWS ? g.INW_NWS.who(c.id, 'nwsw') : ''; }, '') + inw;
     var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');

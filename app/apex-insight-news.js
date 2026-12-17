@@ -773,7 +773,7 @@
     LONG.P = P;
     try { var vp = LONG.userSet ? '' : verPick(); if (vp) LONG.mode = vp; } catch (eV) {}   /* ⚡📖 판 X956 — 답장이 더 잘 오는 판으로(직접 고르면 그대로) */
     var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
-    LONG.forCid = LONG.nextCid || ''; LONG.nextCid = '';   /* 📌 판 X1027 — 이분께 열었으면 「이분께 보냈어요」 한 번에 */
+    LONG.forCid = LONG.nextCid || ''; LONG.nextCid = '';   /* 📌 판 X1030 — 이분께 열었으면 「이분께 보냈어요」 한 번에 */
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
   }
@@ -1330,7 +1330,7 @@
 
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 · 🗓 이번 주 3개는 판 X1027 부터 ⭐ 창 「📦 상품」 안(weekPicks 그 자 그대로 · 문 하나) */
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 · 🗓 이번 주 3개는 판 X1030 부터 ⭐ 창 「📦 상품」 안(weekPicks 그 자 그대로 · 문 하나) */
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1581,8 +1581,8 @@
      ★ 기사 제목 · 언론사 · 날짜는 그대로 옮기고 본문은 옮기지 않는다 · 숫자를 만들지 않는다 (1번 · 9번).
      ★ ⭐ 추천은 까닭을 말한다(오늘 나온 기사 · 팀에 올린 소식 · 답장이 잘 온 갈래 · 이번 주 아직 안 보낸 주제). */
   var NWS = { tab: '', busy: 0, L: null, cid: '', care: '', pick: '', D: null };
-  var NWS_TABS = [['prod', '📦 상품'], ['pol', '📜 정책'], ['rate', '💰 금리'], ['today', '🌐 오늘']];   /* 📦 판 X1027 — 상품전략기 상품도 같은 창 */
-  /* 📍 판 X1027 — 사장님 말씀 2026-12-17 「뉴스를 정책상품뉴스/상품전략기/등 내가 다른데서도 요청했는데, 그거 부터 확인해봐.
+  var NWS_TABS = [['prod', '📦 상품'], ['pol', '📜 정책'], ['rate', '💰 금리'], ['today', '🌐 오늘']];   /* 📦 판 X1030 — 상품전략기 상품도 같은 창 */
+  /* 📍 판 X1030 — 사장님 말씀 2026-12-17 「뉴스를 정책상품뉴스/상품전략기/등 내가 다른데서도 요청했는데, 그거 부터 확인해봐.
      그 부분의 뉴스만들기와 추천을 띄우고, 상황에맞는 다른 뉴스 전달할것들도 선택할 수 있도록」
      상황(고객 「📍 지금 상황」 CM_CARE 이름 그대로) → 상품전략기 갈래(insight/news.js 의 cat 이름 그대로) · 기사 제목 낱말.
      ★ 이 표는 여기 한 곳 — 고르는 자도 nwsBuild 한 곳(오늘 · 고객 한 장 · 상품전략기 · 정책·상품 뉴스 · 고객에게 전할 뉴스가 다 이 창을 연다 · 5번).
@@ -1805,7 +1805,7 @@
     return '<button type="button" id="inwNwsDoor" onclick="inwNwsOpen()" style="display:block;width:100%;min-height:48px;margin:6px 0 8px;border:2px solid #3182F6;background:#F5F9FF;border-radius:14px;padding:6px 14px;text-align:left;cursor:pointer;font-size:16px;font-weight:900;color:#191F28">' +
       '⭐ 오늘 보낼 뉴스 — 추천 보기 ›</button>';
   }
-  /* 🏠 오늘 · 👤 고객 한 장에 서는 한 줄 (판 X1027) — ⭐ 는 위 nwsBuild 한 곳의 답 그대로(오늘 화면과 창이 다른 기사를 말하지 않게 · 5번).
+  /* 🏠 오늘 · 👤 고객 한 장에 서는 한 줄 (판 X1030) — ⭐ 는 위 nwsBuild 한 곳의 답 그대로(오늘 화면과 창이 다른 기사를 말하지 않게 · 5번).
      오늘 화면은 자주 다시 그려서 — 같은 날 · 같은 기사 수 · 1분 안이면 지난 답을 다시 씀 */
   var NWS_MEMO = { k: '', at: 0, rec: null };
   function nwsRecNow() {

@@ -1796,7 +1796,7 @@
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>');
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (!all) h += part(function () { return nowHtml(S); });   /* 🧭 판 X998 — 지금 할 일 한 줄 */
-    h += part(function () { return g.INW_NWS ? g.INW_NWS.line() : ''; });   /* ⭐ 판 X1027 — 오늘 보낼 뉴스 한 줄(몸은 apex-insight-news.js · 고르는 자 nwsBuild 하나) */
+    h += part(function () { return g.INW_NWS ? g.INW_NWS.line() : ''; });   /* ⭐ 판 X1030 — 오늘 보낼 뉴스 한 줄(몸은 apex-insight-news.js · 고르는 자 nwsBuild 하나) */
     h += part(function () { return g.INW_DUE && g.INW_DUE.one ? g.INW_DUE.one() : ''; });   /* 👆 판 X1008 — 오늘 한 분씩(한 장 흐름 할 일을 카드 한 장 · 큰 단추 하나로 · 몸은 apex-insight-news.js todayOneHtml) */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
@@ -2591,7 +2591,7 @@
   function cliOf(x) { return (x && x.id && x.k !== 'db' && x.k !== 'my') ? x.id : ''; }
   function newsHtml(x) {
     var id = cliOf(x); if (!id) return '';
-    /* 📰 판 X1027 — 복사만 하던 줄 → 이분께 맞춘 ⭐ 창(상황 · 관심 갈래로 추천 + 상황 칩으로 고르기 → 한 장 → 카톡 문구 → 📌 이분께 보냈어요).
+    /* 📰 판 X1030 — 복사만 하던 줄 → 이분께 맞춘 ⭐ 창(상황 · 관심 갈래로 추천 + 상황 칩으로 고르기 → 한 장 → 카톡 문구 → 📌 이분께 보냈어요).
        고르는 자는 ⭐ 창 nwsBuild 하나 — ccNewsIdx 로 따로 고르지 않음(같은 날 다른 기사를 권하지 않게 · 5번) */
     if (g.INW_NWS) return T(function () { return g.INW_NWS.who(id); }, '');
     var i = T(function () { return g.ccNewsIdx(id); }, -1); if (!(i >= 0)) return '';

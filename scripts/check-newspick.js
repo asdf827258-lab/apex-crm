@@ -73,7 +73,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) fa
     window.inwNwsTab('rate'); await w(200); o.rate = document.getElementById('inwNws').querySelector('.ls').innerText;
     window.inwNwsTab('today'); await w(200); o.today = document.getElementById('inwNws').querySelector('.ls').innerText;
     window.inwNwsTab('pol'); await w(200); o.pol = document.getElementById('inwNws').querySelector('.ls').innerText;
-    window.inwNwsTab('prod'); await w(200); o.polProd = !!document.querySelector('#inwNws [onclick="inwNwsProd()"]');   /* 판 X1027 — 상품전략기 길은 📦 상품 갈래로 옮김 */
+    window.inwNwsTab('prod'); await w(200); o.polProd = !!document.querySelector('#inwNws [onclick="inwNwsProd()"]');   /* 판 X1030 — 상품전략기 길은 📦 상품 갈래로 옮김 */
     /* ④ 이번 주 이미 보낸 주제는 밀린다 — 보낸 기록 셈(sentStats)을 「ISA 보냄」 으로 바꿔 봄 */
     return o;
   }, { seed: SEED, nl: NL });
@@ -82,7 +82,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) fa
   is(R.door1 && R.door2, '📰 고객에게 전할 뉴스 · 정책·상품 뉴스 맨 위에 「⭐ 오늘 보낼 뉴스 추천」 문');
   is(/⭐ 오늘은 이걸 보내 보세요/.test(R.rec) && /ISA/.test(R.rec) && /💡 .*오늘 나온 기사/.test(R.rec), '창 맨 위 ⭐ 추천 한 건 + 💡 까닭 (오늘 나온 반가운 ISA 기사가 1등)');
   is(R.recTop, '⭐ 추천이 갈래 고르기보다 위');
-  is(R.tabs.length === 4 && /상품/.test(R.tabs[0]) && /정책/.test(R.tabs[1]) && /금리/.test(R.tabs[2]) && /오늘/.test(R.tabs[3]), '갈래 넷 — 📦 상품 · 📜 정책 · 💰 금리 · 🌐 오늘 (판 X1027 · ' + R.tabs.join(' / ') + ')');
+  is(R.tabs.length === 4 && /상품/.test(R.tabs[0]) && /정책/.test(R.tabs[1]) && /금리/.test(R.tabs[2]) && /오늘/.test(R.tabs[3]), '갈래 넷 — 📦 상품 · 📜 정책 · 💰 금리 · 🌐 오늘 (판 X1030 · ' + R.tabs.join(' / ') + ')');
 
   console.log('\n③ 같은 일 한 줄 · 날짜 지어내지 않기 · 갈래 나누기');
   is(/같은 일 2곳/.test(R.rate) && (R.rate.match(/ECB/g) || []).length === 1, 'ECB 기사 둘(한국경제 · SBS) → 한 줄 「같은 일 2곳」');
