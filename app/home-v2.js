@@ -182,6 +182,34 @@
       '.hv2 .qc .qmsg .more{height:32px}.hv2 .qsend .btn.sm{font-size:15px;white-space:nowrap}',
       '.hv2 .qchips .rc{flex:none;min-height:44px;padding:0 12px;border-radius:12px;background:var(--bg);font-size:15px;font-weight:800;color:var(--blue)}',
       '.hv2 .c6x .c6x-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .c6x .c6x-l{font-style:normal;font-weight:800;color:var(--blue)}',
+      /* 🗜 판 X1012 — 「지금 이분」 카드 마저 줄이기(목각 docs/mokgak/오늘_카드줄이기.html) — 한 화면에 한 분.
+         글씨 15px · 누르는 자리 44px 은 안 내림(check-phonefit · check-tap44) · 빼는 단추 없음 */
+      '.hv2 .qc{padding:14px 14px 12px}.hv2 .qc .qwhy{margin-top:8px}.hv2 .qc .qwhy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.hv2 .qc .qtop{gap:8px}.hv2 .qc .qtop .nm{flex:0 1 auto;min-width:4em}',
+      '.hv2 .qc .qamt.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.hv2 .qc .qamt.two .amt{display:flex;align-items:center;justify-content:center;margin:0;height:44px;min-height:44px;line-height:1.2;padding:0 8px;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;text-align:center;font-size:15px;letter-spacing:-.3px}.hv2 .qc .qamt.two .btn.ok{margin:0!important;height:44px;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}',
+      '.hv2 .qc .qhelp{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin-top:2px;padding:0 2px;font-size:15px;font-weight:600;color:var(--sub);text-align:left}.hv2 .qc .qhelp b{font-weight:800;color:var(--ink)}.hv2 .qc .qhelp span{margin-left:auto;flex:none;color:var(--blue);font-weight:800}',
+      '.hv2 .qc .qsit{margin-top:2px;padding:0 0 0 2px;background:none;min-height:44px}.hv2 .qc .qsit .k{position:relative;flex:none;width:22px;overflow:hidden;white-space:nowrap;text-indent:-999px;font-size:15px}.hv2 .qc .qsit .k:before{content:"📍";position:absolute;left:0;top:50%;transform:translateY(-50%);text-indent:0}.hv2 .qc .qsit button{height:44px}',
+      '.hv2 .qc .c6x{flex-wrap:nowrap;margin-top:8px;padding:4px 4px 4px 12px}.hv2 .qc .c6x-e{display:none}.hv2 .qc .c6x-t{flex-direction:row;align-items:baseline;gap:6px;overflow:hidden}.hv2 .qc .c6x-t b{flex:none;font-size:15px}.hv2 .qc .c6x-t small{flex:1;min-width:0}',
+      '.hv2 .qc .qmsg.one:not(.open){display:flex;align-items:center;gap:0;margin-top:8px;padding:4px 2px 4px 12px;min-height:52px}',
+      /* 폰 폭에선 갈래 이름은 그림(💬)만 — 글을 한 자라도 더 보이게 · 누르면(전체 보기) 갈래 이름까지 다 섬 */
+      '.hv2 .qc .qmsg.one .le{display:none;font-style:normal}.hv2 .qc .qmsg.one:not(.open) .le{display:block;flex:none;margin-right:6px;font-size:16px}.hv2 .qc .qmsg.one:not(.open) .lb{display:none}',
+      '.hv2 .qc .qmsg.one:not(.open) .tx{flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}',
+      '.hv2 .qc .qmsg.one:not(.open) .more{width:30px!important}',
+      '.hv2 .qc .qmsg.one:not(.open) .more,.hv2 .qc .qmsg.one:not(.open) .ed,.hv2 .qc .qmsg.one:not(.open) .cp{position:relative;inset:auto;flex:none;width:40px;height:44px;margin:0;padding:0;font-size:15px;overflow:hidden;white-space:nowrap;text-indent:-999px;background:none}',
+      '.hv2 .qc .qmsg.one:not(.open) .more:after,.hv2 .qc .qmsg.one:not(.open) .ed:after,.hv2 .qc .qmsg.one:not(.open) .cp:after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-indent:0}.hv2 .qc .qmsg.one:not(.open) .more:after{content:"▾";font-size:18px;font-weight:800;color:var(--sub)}.hv2 .qc .qmsg.one:not(.open) .ed:after{content:"✏️";font-size:16px}.hv2 .qc .qmsg.one:not(.open) .cp:after{content:"📋";font-size:16px}',
+      '.hv2 .qc .qmsg.one.v2 .cp,.hv2 .qc .qmsg.one.v2:not(.open) .cp{display:none}.hv2 .qc .qmsg.one.open .lb{padding-right:150px}',
+      '.hv2 .qc .qsend{margin-top:8px}',
+      '.hv2 .qc .qneed{margin-top:10px}.hv2 .qc .qneed .nst{min-height:0}',
+      '.hv2 .qc .qneed .tc{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hv2 .qc .qneed .tc::-webkit-scrollbar{display:none}',
+      '.hv2 .qc .qneed .tc button{flex:none;flex-direction:row;gap:4px;min-height:44px;min-width:0;padding:0 12px;border-radius:999px;font-size:15px;white-space:nowrap}.hv2 .qc .qneed .tc button i{font-size:15px}.hv2 .qc .qneed .tc button span{display:inline;-webkit-line-clamp:unset}',
+      '.hv2 .qc .qneed .tc .tpre{background:var(--ink);color:#fff}.hv2 .qc .qneed .tc .nback{margin:0;font-size:15px;font-weight:800;color:var(--blue);background:none;padding:0 8px}',
+      '.hv2 .qc .fl{margin:8px 2px 4px}.hv2 .qc .qres{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qres button{min-height:52px;padding:2px 2px;font-size:15px;line-height:1.25;word-break:keep-all}',
+      '.hv2 .qc .btn.ok{margin-top:8px!important}',
+      '.hv2 .qc .qbtns{grid-template-columns:1.1fr .8fr 1.15fr}.hv2 .qc .qbtns.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.hv2 .qc .qbtns button{min-width:0;padding:0 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv2 .qc .qbtns .rc{color:var(--blue);font-weight:800}',
+      /* 네 단추 줄 — 폰 폭(카드 안 ≈ 274px)에 맞게 보이는 글만 짧게(읽는 글 · 단추 이름은 그대로 「이분 자세히」 · 「오늘은 뒤로」) */
+      '.hv2 .qc .qbtns.n4{grid-template-columns:1.35fr 1.05fr 1fr .8fr;gap:5px}.hv2 .qc .qbtns.n4 button{padding:0 2px;text-overflow:clip}.hv2 .qc .qbtns .rc:not(.dt),.hv2 .qc .qbtns.n4 .dt,.hv2 .qc .qbtns.n4 .sk{position:relative;overflow:hidden;white-space:nowrap;text-indent:-999px}',
+      '.hv2 .qc .qbtns .rc:not(.dt):after,.hv2 .qc .qbtns.n4 .dt:after,.hv2 .qc .qbtns.n4 .sk:after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-indent:0;font-size:15px}.hv2 .qc .qbtns .rc:not(.dt):after{content:"🧭 권할 것"}.hv2 .qc .qbtns.n4 .dt:after{content:"자세히";font-size:15px}.hv2 .qc .qbtns.n4 .sk:after{content:"뒤로";font-size:15px}',
+      '.hv2 .qc .qres{grid-template-columns:1fr 1.3fr 1fr .9fr}',
       /* 판 X1007 — 점수 알약은 사람 수 딱지(.mis-n)와 <b>다른 이름</b>: 같은 옷 이름이면 「몇 건」 을 세는 자리가 30P 를 30건으로 읽음 (5번) */
       '.hv2 .c6f-p{flex:none;margin-left:auto;padding:3px 9px;border-radius:999px;background:var(--blue-l);color:var(--blue);font-size:13px;font-weight:800;white-space:nowrap}.hv2 .c6f-p.ok{color:var(--green)}',
       '.hv2 .yrv-tl{display:block;width:100%;text-align:left;border:0;background:#FFF8E6;color:#B45309;font:inherit;font-size:15px;border-radius:10px;padding:8px 10px;margin-top:6px;min-height:44px}',
@@ -2441,8 +2469,11 @@
   function cardHtml(x, i) {
     var key = Q(x.key), nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
     var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
-    var h = '<div class="qc" data-i="' + i + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt">' + amtChip(x.id) + '</div>' : '');
+    var h = '<div class="qc" data-i="' + i + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
+    /* 🗜 판 X1012 — 🙋 이분 상황(첫 통화)은 「왜 지금」 밑 한 줄 · 누르면 도와드릴 것이 다 뜨는 판(helpSheet) · 📍 지금 상황도 이 자리 */
+    if (isCall(x)) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
+    h += sitHtml(x);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
@@ -2471,12 +2502,8 @@
        이름과 <b>같은 길</b>(nmGo → HOME_V2.crm) — 배정 줄이면 그분 고객 창(번호 · 📞 걸기 · ✏️ 고치기가 맨 위),
        고객 365일 분 · 배정 줄을 못 읽었으면 crm() 이 예전 그분 카드(hmOpen)로. 새 저장 코드 없음. */
     if (isCall(x)) {
-      var P = taDb(x), gain = (P.th && P.th.gain) || [];
-      h += '<div class="qmsg help"><div class="lb">🙋 이분 상황 · 도와드릴 것</div><div class="hp-s">' +
-        (P.db ? E(P.db.src) + (P.th && P.th.kw ? ' <b>' + E(strip(P.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요' + (P.src ? ' (' + E(P.src) + ')' : '')) + '</div>' +
-        (gain.length ? '<ol>' + gain.slice(0, 4).map(function (t) { return '<li>' + E(strip(t)) + '</li>'; }).join('') + '</ol>' : '') + '</div>';
-      h += '<div class="qta"><button type="button" onclick="HOME_V2.ta(\'' + key + '\')">📜 TA 스크립트 바로</button><button type="button" onclick="go(\'ta_script\')">대본 한 장</button></div>';
-      h += callBtn + '<div class="fl">끊고 나서 결과 하나만 — 카톡·다음 연락이 바로</div>' +
+      /* 🗜 판 X1012 — 🙋 상황 상자는 위 한 줄(qhelp → helpSheet) · 📜 TA 스크립트 바로 는 아래 도구 줄 맨 앞(대본 한 장과 한 줄) */
+      h += callBtn + '<div class="fl">끊고 나서 — 결과 하나만</div>' +
         '<div class="qres"><button type="button" class="ok" onclick="HOME_V2.res(\'' + key + '\',\'ok\')">🤝 약속 잡음</button><button type="button" onclick="HOME_V2.res(\'' + key + '\',\'hold\')">🤔 생각해 볼게요</button>' +
         '<button type="button" onclick="HOME_V2.res(\'' + key + '\',\'miss\')">📵 안 받음</button><button type="button" onclick="HOME_V2.res(\'' + key + '\',\'soft\')">🙅 거절</button></div>';
     } else {
@@ -2486,7 +2513,7 @@
         var tt = msgTitle(k);
         var edt = !!(MSG_ONE[key + '|' + k + '|' + CH] != null || msgTpl()[k + '|' + CH]);   /* 판 X825 — 고친 글이면 머리에 「고친 글」 */
         if (MSG_ED === key + '|' + k) h += msgEdHtml(key, k, x);
-        else h += '<div class="qmsg"><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + (edt ? ' · <b class="edk">고친 글</b>' : '') + '</div><div class="tx">' + E(t) + '</div>' +
+        else h += '<div class="qmsg one' + (g.MSG_V2 ? ' v2' : '') + '"><i class="le" aria-hidden="true">' + E(String(lab).split(' ')[0]) + '</i><div class="lb">' + E(lab) + (tt ? ' · ' + E(tt) : '') + (edt ? ' · <b class="edk">고친 글</b>' : '') + '</div><div class="tx">' + E(t) + '</div>' +
           (longMsg(t) ? '<button type="button" class="more" onclick="HOME_V2.msgAll(this)">전체 보기 ▾</button>' : '') +
           '<button type="button" class="ed" onclick="HOME_V2.msgEd(\'' + key + '\',\'' + Q(k) + '\')">✏️ 고치기</button>' +
           '<button type="button" class="cp" onclick="HOME_V2.copy(\'' + key + '\',\'' + Q(k) + '\')">복사</button></div>';
@@ -2503,14 +2530,14 @@
       }
     }
     h += newsHtml(x) + askHtml(x) + needHtml(x, i);   /* 📍 상황은 아래 칩 줄로(판 X1007) */   /* 판 X709 — 「이분께 맞는 도구」 대신 */
-    if (x.k === 'db' && /^(PC|CS)$/.test(String(x.tk || '')) && x.id) h += '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>';
     if (metRow(x)) h += '<button type="button" class="btn ok" onclick="HOME_V2.met(\'' + key + '\')">🤝 만났어요</button>';
     /* 🤖 판 X1007 — 카드 줄이기(목각 ④): 「📍 지금 상황」 · 「🧭 상품전략기」 · 「🎁 이분께 권할 것」 · 「🧭 권할 것」 네 칸 →
        칩 한 줄 — 📍 상황 · 🧭 권할 것 › (누르면 recPick 한 판에 🎁 멘트 · 상품전략기 · 이분께 권할 것이 다 섬 — 잃는 길 없음). */
-    h += '<div class="qchips">' + sitHtml(x) +
-      '<button type="button" class="rc" onclick="HOME_V2.recPick(\'' + key + '\')">🧭 권할 것 ›</button>' +
-      (cliOf(x) ? '' : '<button type="button" class="rc" onclick="' + nmGo(x) + '">이분 자세히</button>') + '</div>';
-    h += '<div class="qbtns"><button type="button" onclick="HOME_V2.next(' + i + ')">다음 →</button><button type="button" onclick="hmSkip(\'' + key + '\')">오늘은 뒤로</button></div>';
+    /* 🗜 판 X1012 — 아래 두 줄(🧭 권할 것 · 이분 자세히 / 다음 · 오늘은 뒤로)을 한 줄로 · 📍 지금 상황은 「왜 지금」 밑으로 옮김 */
+    var cl = cliOf(x);
+    h += '<div class="qbtns' + (cl ? '' : ' n4') + '"><button type="button" class="rc" onclick="HOME_V2.recPick(\'' + key + '\')">🧭 권할 것 ›</button>' +
+      (cl ? '' : '<button type="button" class="rc dt" aria-label="이분 자세히" onclick="' + nmGo(x) + '">이분 자세히</button>') +
+      '<button type="button" onclick="HOME_V2.next(' + i + ')">다음 →</button><button type="button" class="sk" aria-label="오늘은 뒤로" onclick="hmSkip(\'' + key + '\')">오늘은 뒤로</button></div>';
     return h + '</div>';
   }
   /* 🧭 권할 것 (판 X568 · 3차 점검표 ⑪ · 시안 9차 qCard 맨 아래 「권할 것」 · 사장님 말씀 「그 다음거 진행해」 2026-11-26).
@@ -2558,6 +2585,16 @@
     var c = T(function () { return g.cmOf(id).care; }, '') || '';
     return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
       '<button type="button" onclick="HOME_V2.sit(\'' + Q(x.key) + '\')">' + (c ? '바꾸기' : '고르기') + '</button></div>';
+  }
+  /* 🙋 판 X1012 — 첫 통화 카드의 「이분 상황 · 도와드릴 것」 상자를 누르면 뜨는 한 판으로(카드엔 한 줄) — 글은 예전 상자 그대로 */
+  function helpSheet(key) {
+    var x = rowOf(key); if (!x) return;
+    var P = taDb(x), gain = (P.th && P.th.gain) || [];
+    sheet('<div class="sub">' + E(nameOf(x)) + '님</div><h1>🙋 이분 상황 · 도와드릴 것</h1>' +
+      '<div class="qmsg help"><div class="hp-s">' +
+        (P.db ? E(P.db.src) + (P.th && P.th.kw ? ' <b>' + E(strip(P.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요' + (P.src ? ' (' + E(P.src) + ')' : '')) + '</div>' +
+        (gain.length ? '<ol>' + gain.slice(0, 4).map(function (t) { return '<li>' + E(strip(t)) + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
+      '<div class="qta"><button type="button" onclick="HOME_V2.close();HOME_V2.ta(\'' + Q(key) + '\')">📜 TA 스크립트 바로</button><button type="button" onclick="HOME_V2.close();go(\'ta_script\')">대본 한 장</button></div>');
   }
   function sitSheet(key) {
     var x = rowOf(key), id = cliOf(x); if (!id) return;
@@ -2696,11 +2733,13 @@
     var nm = (NEED.filter(function (n) { return n[0] === st; })[0] || ['', ''])[1];
     /* 🤖 판 X1007 — 카드 줄이기: 「다른 단계 ›」 는 머리 줄 오른쪽 · 「📋 메뉴 N개」 는 도구 셋 옆 넷째 칸 · 단계 목표(aim)는 머리 줄 title(누르면 판에) */
     var allB = '<button type="button" class="tmore" onclick="HOME_V2.needAll(\'' + st + '\')"><i>📋</i><span>메뉴 ' + N.L.length + '개 ›</span></button>';   /* ✏️ 고치기는 그 판 안(needAll) */
-    return '<div class="lb nst"' + (aim ? ' title="' + E(aim) + '"' : '') + '><span>' + (NEED_E[st] || '🙋') + ' <b>' + E(st) + '</b> ' + E(nm) + ' — 이분께 쓸 것</span>' +
-      (st !== own ? '<button type="button" class="nback" onclick="HOME_V2.need(' + i + ',\'' + own + '\')">↩ 이분 단계(' + own + ')</button>'
-        : '<button type="button" class="nback nother" onclick="HOME_V2.needPick(' + i + ')">다른 단계 ›</button>') + '</div>' +
-      (N.L.length ? '<div class="tc">' + N.L.slice(0, 3).map(function (a) { return '<button type="button" onclick="go(\'' + Q(a.id) + '\')"><i>' + E(a.icon) + '</i><span>' + E(strip(a.title)) + '</span></button>'; }).join('') + allB + '</div>'
-        : '<div class="naim">이 칸에 넣은 메뉴가 없어요</div><div class="tc">' + allB + '</div>');
+    /* 🗜 판 X1012 — 도구는 한 줄 알약(옆으로 밀면 더) · 「다른 단계 ›」 도 그 줄 끝 · 첫 통화면 맨 앞에 📜 TA 스크립트 바로(이분 맞춤 · 예전 qta 와 같은 길) */
+    var sw = st !== own ? '<button type="button" class="nback" onclick="HOME_V2.need(' + i + ',\'' + own + '\')">↩ 이분 단계(' + own + ')</button>'
+        : '<button type="button" class="nback nother" onclick="HOME_V2.needPick(' + i + ')">다른 단계 ›</button>';
+    var pre = isCall(x) && st === own ? '<button type="button" class="tpre" onclick="HOME_V2.ta(\'' + Q(x.key) + '\')"><i>📜</i><span>TA 스크립트 바로</span></button>' : '';
+    return '<div class="lb nst"' + (aim ? ' title="' + E(aim) + '"' : '') + '><span>' + (NEED_E[st] || '🙋') + ' <b>' + E(st) + '</b> ' + E(nm) + ' — 이분께 쓸 것</span></div>' +
+      (N.L.length ? '<div class="tc">' + pre + N.L.slice(0, 3).map(function (a) { return '<button type="button" onclick="go(\'' + Q(a.id) + '\')"><i>' + E(a.icon) + '</i><span>' + E(strip(a.title)) + '</span></button>'; }).join('') + allB + sw + '</div>'
+        : '<div class="naim">이 칸에 넣은 메뉴가 없어요</div><div class="tc">' + pre + allB + sw + '</div>');
   }
   function needPick(i) {
     var b = el('hv2Need' + i); if (!b) return;
@@ -5034,7 +5073,7 @@
     ai: aiSheet,
     aiAdd: aiAddSheet,
     met: metSheet, metGo: metGo,
-    sit: sitSheet, sitPut: sitPut, tools: toolsSheet, rec: recGo,
+    sit: sitSheet, sitPut: sitPut, help: helpSheet, tools: toolsSheet, rec: recGo,
     careEdit: function (care) { careEditSheet(care == null ? '' : care); },
     careTo: function (i) { CE.care = careList()[i] || CE.care; CE.q = ''; careEditSheet(); },
     careQ: function (v) { CE.q = String(v || ''); var b = el('hv2CareL'); if (b) b.innerHTML = carePick(); },
