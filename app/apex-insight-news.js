@@ -2226,6 +2226,7 @@
       '.inw-one .s{font-size:16px;color:#4E5968;margin-top:4px;line-height:1.45;word-break:keep-all}.inw-one .s.l{color:#B42318;font-weight:700}' +
       '#hv2 .inw-one button.go,.inw-one button.go{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center}' +
       '.inw-one .ft{display:flex;gap:8px;margin-top:8px}' +
+      '.cv2 .nxb.inw-nb{flex-wrap:wrap}.cv2 .nxb.inw-nb button{flex:1 1 100%;width:100%;margin:6px 0 0;min-height:52px;font-size:17px;justify-content:center}' +
       '.inw-nb .t small+small{font-weight:600;color:#4E5968;font-size:13px;margin-top:2px}.inw-nb .t small.l{color:#B42318;font-weight:700}' +   /* 📱 판 X1009 고객 창 띠 */
       '#hv2 .inw-one .ft button,.inw-one .ft button{flex:1 1 0;min-height:46px;border:1px solid #E5E8EB;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:15px;font-weight:700;cursor:pointer;text-align:center}';
     document.head.appendChild(st);
