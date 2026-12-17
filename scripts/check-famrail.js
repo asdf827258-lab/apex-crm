@@ -90,7 +90,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   ok(!(await deckShown(p)) && await p.evaluate(() => APEX_RECO.S.view) === 'f', '배치도에서 「앞」 → 덱이 걷히고 👨‍👩‍👧 가족 한 장으로');
   await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '가장이 멈추면'); APEX_RECO.railGo(r); }); await p.waitForTimeout(500);
   ok(await deckShown(p), '레일에서 덱 장을 누르면 다시 덮인다');
-  /* 판 X1012 — 니즈 다음은 「왜 저희인가」, 그다음이 내 보험 점검(🧩 보험추천) — 지나온 장을 적어 둔다 */
+  /* 판 X1015 — 니즈 다음은 「왜 저희인가」, 그다음이 내 보험 점검(🧩 보험추천) — 지나온 장을 적어 둔다 */
   const seen = [];
   for (let k = 0; k < 14 && await deckShown(p); k++) { seen.push(await f.evaluate(() => document.getElementById('ttl').textContent)); await f.evaluate(() => document.getElementById('next').click()); await p.waitForTimeout(250); }
   ok(seen.some(t => /우리가 왜 다른가/.test(t)), '「가장이 1년 쉬면」 다음은 「우리가 왜 다른가」 (A 니즈 먼저)');
@@ -118,7 +118,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   await m.evaluate(() => APEX_RECO.setView('c')); await m.waitForTimeout(200);
   const b0 = await m.evaluate(() => ({ a: getComputedStyle(document.getElementById('rla')).display, cnt: document.getElementById('rlCnt').textContent,
     bar: document.getElementById('rlb').getBoundingClientRect(), ask: (document.querySelector('#rlb .rlask') || {}).textContent || '',
-    /* 판 X1012 — 「몇 번째 / 몇 개」 는 순서 대장(fam-rail.js)에서 셉니다 — 숫자를 못 박으면 장을 고칠 때마다 웁니다 (8번) */
+    /* 판 X1015 — 「몇 번째 / 몇 개」 는 순서 대장(fam-rail.js)에서 셉니다 — 숫자를 못 박으면 장을 고칠 때마다 웁니다 (8번) */
     want: (window.FAM_RAIL.findIndex(r => r.app === 'reco') + 1) + '/' + window.FAM_RAIL.length }));
   ok(b0.a === 'none', '폰에는 오른쪽 목록이 없다');
   ok(b0.want.length > 2 && b0.cnt.indexOf('상담자료 ' + b0.want) >= 0, '아래 띠에 「상담자료 ' + b0.want + '」 (보험추천 칸의 차례) — ' + b0.cnt);

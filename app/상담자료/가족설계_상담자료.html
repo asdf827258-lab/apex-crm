@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!-- 판 X987 · 👨‍👩‍👧 가족 설계 상담자료 (고객 앞 · 16:9 · 15장)
      보장분석 상담자료(메인 상담자료.html) ☰ 메뉴 → 「가족 설계 상담」 으로 그 덱 위에 덮어 엽니다.
-     판 X1012 — 옷 두 벌: 표지 · 맺음은 프라이빗 뱅킹(.cv.dk), 본문은 리서치 리포트. 색은 :root 의 자리 이름(--c1 …)으로만.
+     판 X1015 — 옷 두 벌: 표지 · 맺음은 프라이빗 뱅킹(.cv.dk), 본문은 리서치 리포트. 색은 :root 의 자리 이름(--c1 …)으로만.
            표지 · 맺음의 설계사 소개는 앱 「내 설정 → 내 소개」 하나에서 (보장분석 상담자료 표지와 같은 곳 · prof()).
-     흐름(A 니즈 먼저 · 판 X1012): 표지 → I 먼저 봅니다(보험이란 · 두 사람 · 두 개의 월급 · 돈의 순서 · 가장이 멈추면)
+     흐름(A 니즈 먼저 · 판 X1015): 표지 → I 먼저 봅니다(보험이란 · 두 사람 · 두 개의 월급 · 돈의 순서 · 가장이 멈추면)
            → II 왜 저희인가 → III 내 보험 점검(이 덱 밖: 보장분석 상담자료 AI 보장분석 · 🧩 보험추천) → IV 가족 설계 → V 노후까지 · 맡기시면 → 맺음
            보장분석 상담자료 위에서 열리면 두 덱이 한 줄 이야기로 오갑니다 — 순서는 fam-rail.js(FAM_STORY) 하나
      ⛔ 아무것도 저장하지 않습니다 (브라우저 저장칸 0 · 서버 0) — 고객 이름 · 숫자는 열려 있는 동안만 (CLAUDE.md 3번)
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;900&display=swap">
 <style>
 :root{color-scheme:light;--page:#e6e9ee;--barbg:#fff;--barink:#0b1f3a;--barline:#d9e1ea;--barmute:#5b6b80;
- /* 리서치 리포트 — 흰 종이 · 네이비 · 붉은 한 점 (판 X1012) */
+ /* 리서치 리포트 — 흰 종이 · 네이비 · 붉은 한 점 (판 X1015) */
  --ink:#0b1f3a;--mute:#5b6b80;--soft:#f3f6fa;--line:#d9e1ea;--card:#fff;--brand:#0b2c5f;--acc:#b4232c;--rule:#0b2c5f;--rad:4px;
  --c1:#0b2c5f;--c2:#3f6fa8;--c3:#a67c2e;--c3d:#7d5d1f;--c3t:#f7f0e1;--c4:#b4232c;--c4d:#8e1b22;--c4l:#e8a9ad;--c4t:#fbeeee;
  --c5:#2f6b55;--c5d:#1f4d3c;--c5t:#eaf3ee;--c6:#6f6a9e;--c7:#8a94a3;--c8:#5f6b7a;--deep:#0e1f3d;--ondk:#c9d4e6;--hi:#e9cf98;
@@ -500,7 +500,7 @@ td.no{color:#c9c3dc}
 .rc>div:nth-child(2) .n i{background:var(--c7)}.rc>div:nth-child(3) .n i{background:var(--c1)}.rc>div:nth-child(4) .n i{background:var(--c3)}
 #back{background:var(--soft);color:var(--c1);font-weight:800}
 
-/* ═══ 판 X1012 — 옷 두 벌: 표지 · 맺음은 프라이빗 뱅킹, 본문은 리서치 리포트 ═══
+/* ═══ 판 X1015 — 옷 두 벌: 표지 · 맺음은 프라이빗 뱅킹, 본문은 리서치 리포트 ═══
    색은 위 :root 의 자리 이름(--c1 …)으로만 씁니다 — 그림 · 막대도 옷을 따라옵니다 (5번) */
 .cv{padding:84px 88px 0}
 .cv::before{content:attr(data-rh);position:absolute;left:88px;right:88px;top:30px;font-size:13px;letter-spacing:.18em;font-weight:800;padding-bottom:10px;color:var(--brand);border-bottom:2px solid var(--brand);white-space:pre}
@@ -1224,11 +1224,11 @@ RAIL.forEach(r=>{if(r.t&&r.ask&&NOTE[r.t])NOTE[r.t][2]=r.ask});
 const FROM=(location.search.match(/[?&]from=(\w+)/)||[])[1]||'';
 /* 앱 화면 칸(🧩 보험추천 · 👨‍👩‍👧 가족 한 장)과 맞닿은 장 — 거기서 넘기면 앱으로 돌려준다 (보험추천에서 열었을 때만) */
 const railNb=(t,d)=>{const i=RAIL.findIndex(r=>r.t===t);return i<0?null:RAIL[i+d]||null};
-/* 판 X1012 — 보장분석 상담자료 위에서 열렸을 때: 앞뒤가 그 덱의 장(main)이면 덮개를 걷고 그 장으로 (한 줄 이야기) */
+/* 판 X1015 — 보장분석 상담자료 위에서 열렸을 때: 앞뒤가 그 덱의 장(main)이면 덮개를 걷고 그 장으로 (한 줄 이야기) */
 const MAINS=Array.isArray(window.FAM_MAIN)?window.FAM_MAIN:[];
 const toMain=d=>{if(FROM!=='main')return false;const i=MAINS.findIndex(r=>r.t===slides[cur].dataset.t),nb=i<0?null:MAINS[i+d];if(!nb||!nb.main)return false;try{if(parent!==window&&parent.famDeckToMain){parent.famDeckToMain(nb.main,d);return true}}catch(e){}return false};
 const toApp=d=>{if(FROM!=='reco')return false;const nb=railNb(slides[cur].dataset.t,d);if(!nb||!nb.app)return false;try{if(parent!==window&&parent.famDeckExit){parent.famDeckExit(d);return true}}catch(e){}return false};
-/* 판 X1012 — 표지 · 맺음의 설계사 소개. 아는 곳은 앱의 「내 소개」(advGet) 하나입니다 —
+/* 판 X1015 — 표지 · 맺음의 설계사 소개. 아는 곳은 앱의 「내 소개」(advGet) 하나입니다 —
    앱 안에서 열리면 거기서 바로 읽고, 보장분석 상담자료 위에 덮여 열리면 그 덱이 apex:intro 로 넘겨 줍니다.
    비어 있으면 지어내지 않고 「내 소개」 로 안내합니다 (1번). 어디에도 저장하지 않습니다 (3번). */
 function prof(o){
@@ -1289,7 +1289,7 @@ async function fullscreen(){try{if(document.fullscreenElement)await document.exi
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
 function render(){if(S.bauto)S.bud=autoBud();PL=plan();chips();renderName();renderRoad();renderStop();renderMap();renderTP();renderDW();renderTot();renderOne();renderDQ();renderPen();$('lfAge').textContent='지금 '+AGEN()+'세 → 일을 놓는 나이';step.forEach((v,sl)=>apply(sl));}
 
-/* 덮개가 걷혀(너비 0) 있는 동안의 스크롤은 세지 않는다 — 0 으로 나누면 지금 장을 잃는다 (판 X1012) */
+/* 덮개가 걷혀(너비 0) 있는 동안의 스크롤은 세지 않는다 — 0 으로 나누면 지금 장을 잃는다 (판 X1015) */
 let sct;deck.addEventListener('scroll',()=>{clearTimeout(sct);sct=setTimeout(()=>{if(!deck.clientWidth)return;const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){if(i<cur&&!step.has(slides[i]))full(slides[i]);cur=i;enter()}},90)});
 $('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
 $('all').addEventListener('click',()=>{full(slides[cur]);ui()});
