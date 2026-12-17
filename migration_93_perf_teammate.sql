@@ -1,4 +1,4 @@
-/* migration_93 — 팀장(leader)이 우리 팀원 이번 달 실적(monthly_perf)을 읽게 (판 X1027 · 📊 팀 관리판)
+/* migration_93 — 팀장(leader)이 우리 팀원 이번 달 실적(monthly_perf)을 읽게 (판 X1028 · 📊 팀 관리판)
 
    왜: can_see_perf 의 팀장 조건은 teams.leader_id = 나 인데, 2026-12-18 기준 teams.leader_id 가 <b>모두 비어</b> 있습니다.
        그래서 팀장 계정으로 monthly_perf 를 읽으면 0줄입니다(이동엽 계정으로 시험 · 되돌림).
