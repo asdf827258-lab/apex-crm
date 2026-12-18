@@ -13,7 +13,7 @@
      [D] ◀ ▶ · ← → 키로 「N번째」 가 바뀜
      [C] 🎣 꺼낼 한 줄 = HM_DOOR.line 그대로 · 🏆 「소식지 기준」
      [E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄
-     [B] 고객 창 — 결과 단추 다음 「💬 보낼 말」(카톡으로 보내기 · 복사 · 다른 글 고르기) · 같은 글이 두 번 안 섬
+     [B] 고객 창 — 결과 단추 다음 「💬 보낼 말」 · 단추는 「💬 카톡으로 보내기」 하나(고쳐 쓰기 · 다른 글 · 복사는 보내기 화면 안) · 같은 글이 두 번 안 섬
      [J] 「📅 약속 잡혔어요」 → 오늘 화면의 그 일정 넣기 판(HOME_V2.sched · 그분이 골라진 채)
      [A] 「✓ 봤어요」 뒤엔 인사 줄 「🤖 어제 ›」 하나 · 누르면 다시 폄
      [글씨] 새로 세운 칸(체크 칩 · 단계 칸 · 일정 · 언제·어디 · 🎣)에 13px 아래 글씨 0
@@ -134,7 +134,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
         afterRes: (() => { const r = [...document.querySelectorAll('[data-res], .cv2 .r1c button')].filter(b => !/약속 잡혔어요/.test(b.textContent))[0]; return !r || !!(r.compareDocumentPosition(s) & 4); })() } : null; });
     if (E1.none) is(false, '[E] 카드에 「💬 이 말로 보내기」 단추가 없음 ← ' + E1.btns);
     else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /카드에서 넘어옴/.test(B1.tx), '[E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
-    is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사/.test(B1.tx) && /다른 글 고르기/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳(카톡으로 보내기 · 복사 · 다른 글 고르기)');
+    is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사도 여기서/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳 · 단추 「💬 카톡으로 보내기」(고쳐 쓰기 · 다른 글 · 복사는 그 안)');
+    /* 그 단추가 정말 보내기 화면을 열고, 거기 맨 앞이 그 글인가 — 「복사」 · 「다른 글」 을 따로 안 둔 대신 */
+    const B2k = await Q(() => { const k = document.querySelector('#cv2Send .kk'); if (k) k.click(); return !!k; });
+    await page.waitForTimeout(500);
+    const B2 = !B2k ? null : await Q(() => {
+      const sh = document.querySelector('#mv2Sheet'); return sh ? { open: sh.classList.contains('on'), tx: sh.innerText.replace(/\s+/g, ' ') } : { open: false }; });
+    is(!!B2 && B2.open && /복사/.test(B2.tx) && !/님님/.test(B2.tx) && (!E1.t || B2.tx.indexOf(E1.t.slice(0, 12)) >= 0), '[B] 「💬 카톡으로 보내기」 → 보내기 화면(MSG_V2) · 맨 앞이 그 글 · 복사는 거기서 · 「님님」 없음 ← ' + (B2 ? B2.tx.slice(0, 80) : '없음'));
+    await Q(() => { try { MSG_V2.close(); } catch (e) {} });
 
     /* [J] */
     const J = await Q(() => { const b = [...document.querySelectorAll('.cv2 button.ap')].find(x => /약속 잡혔어요/.test(x.textContent)); if (!b) return { none: 1 };

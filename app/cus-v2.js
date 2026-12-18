@@ -164,11 +164,13 @@
       '.cv2.cv2db{padding:0;max-width:none;margin:0 0 16px}',
       '.cv2.cv2db .r1c{display:block;margin-bottom:10px}',
       '.cv2.cv2db .r1c button.ap{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}',
-      '.cv2 .snd{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px}',
-      '.cv2 .snd .bub{margin-top:8px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:#FEE500;color:#191F28;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:keep-all}',
-      '.cv2 .snd .snb{display:flex;gap:8px;margin-top:10px}',
+      '.cv2 .snd{background:#fff;border-radius:20px;padding:12px 16px 14px;margin-top:10px}',
+      '.cv2 .snd .bub{margin-top:8px;padding:10px 14px;border-radius:4px 16px 16px 16px;background:#FEE500;color:#191F28;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all}',
+      '.cv2 .snd .bub span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}',
+      '.cv2 .snd .snb{display:flex;gap:8px;margin-top:8px}',
       '.cv2 .snd .snb button{min-height:50px;border-radius:14px;font-size:15.5px;font-weight:800;flex:0 0 96px;background:#F2F4F6;color:#4E5968}',
-      '.cv2 .snd .snb button.kk{flex:1;background:#FEE500;color:#191F28}',
+      '.cv2 .snd .snb button.kk{flex:1;background:#FEE500;color:#191F28;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}',
+      '.cv2 .snd .snb button.kk small{font-size:13px;font-weight:600;color:#5c4b00}',
       '.cv2 .snd .oth{display:block;width:100%;margin-top:8px;text-align:left;font-size:14px;font-weight:800;color:var(--blue);min-height:40px;background:none}',
       '.cv2 .snd .oth small{font-size:13px;font-weight:600;color:var(--sub2,#8B95A1)}',
       '.cv2 .fd{background:#fff;border-radius:var(--r);margin-top:10px}',
@@ -180,6 +182,8 @@
       '.cv2 .fd[open]>summary .ar{transform:rotate(90deg)}',
       '.cv2 .fd .fdb{padding:0 2px 12px}',
       '.cv2 .qa4.q3{grid-template-columns:repeat(3,1fr)}',
+      '.cv2 .qa4.q1{grid-template-columns:1fr}',
+      '.cv2 .qa4.q1{margin-top:10px}.cv2 .qa4.q1 button,.cv2 .qa4.q1 a{flex-direction:row;gap:8px;min-height:48px}.cv2 .qa4.q1 span{font-size:15px}',
       '.cv2 .vtop.in{margin:14px 0 0;justify-content:center}',
       '.cv2 .more{width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--sub2);text-align:center;border-top:1px solid var(--line2)}',
       /* 아는 것 */
@@ -281,6 +285,8 @@
       '.cv2 .nxb .e{flex:none;font-size:22px}.cv2 .nxb .t{flex:1;min-width:0}',
       '.cv2 .nxb .t small{display:block;font-size:12px;font-weight:800;color:#B7791F}.cv2 .nxb .t b{display:block;font-size:16px;font-weight:800;line-height:1.35}',
       '.cv2 .nxb button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:800;text-align:center}',
+      /* 판 X1058 — 첫 화면에서 「아직 잡힌 게 없어요」 는 한 줄로 (잡기는 결과 칸 「📅 약속 잡혔어요」) */
+      '.cv2 .nxb.n1{padding:8px 16px;margin:8px 0 4px}.cv2 .nxb.n1 .e{font-size:18px}.cv2 .nxb.n1 .t small{display:inline;margin-right:6px}.cv2 .nxb.n1 .t b{display:inline;font-size:15px}',
       '.cv2 .nxb.none{background:var(--line2)}.cv2 .nxb.none .t small{color:var(--sub3)}.cv2 .nxb.none button{background:#fff;color:var(--ink)}',
       '.cv2 .tb2{display:flex;gap:22px;margin:14px 2px 4px;border-bottom:1px solid var(--line)}',
       '.cv2 .tb2 button{height:44px;font-size:16px;font-weight:700;color:var(--sub3);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center}',
@@ -370,12 +376,13 @@
   function qaHtml(c, one) {
     /* 번호 — 고객 기본 칸 → 연락처 표(ccTelOf) → 배정 줄. 「연락할 분」 카드(79539행)와 같은 차례 */
     var ph = base(c.id).ph || T(function () { return g.ccTelOf(c.id); }, '') || T(function () { return g.CUS.db.phone; }, '') || '';
-    return '<div class="qa4' + (one ? ' q3' : '') + '">' +
+    return '<div class="qa4' + (one ? ' q1' : '') + '">' +
       (ph ? '<a href="tel:' + E(ph) + '">📞<span>전화</span></a>' : '<button type="button" onclick="cuwSheet(\'base\')">📞<span>번호 넣기</span></button>') +
       /* 💬 — 문자 앱 바로(ccSms) 대신 보내기 화면(카톡 · 문자 고름). 보내기 화면이 없으면 예전 문자 */
-      '<button type="button" onclick="' + (g.MSG_V2 ? 'cusV2Say()' : 'ccSms(\'' + Q(c.id) + '\')') + '">💬<span>카톡·문자</span></button>' +
+      /* 🧭 판 X1058 — 한 장(one)에서는 💬 · 📅 도 위에 또 두지 않습니다: 결과 바로 밑 「💬 보낼 말」(B) · 「📅 약속 잡혔어요」(J) 가 같은 일을 합니다 (5번) */
+      (one ? '' : '<button type="button" onclick="' + (g.MSG_V2 ? 'cusV2Say()' : 'ccSms(\'' + Q(c.id) + '\')') + '">💬<span>카톡·문자</span></button>') +
       /* 📅 — 오늘 화면과 같은 「일정 넣기」 시트(이분이 골라진 채 · 날짜 단추 · 폰 달력). 없으면 예전 「다음 할 일 잡기」 */
-      '<button type="button" onclick="' + (g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()') + '">📅<span>일정</span></button>' +
+      (one ? '' : '<button type="button" onclick="' + (g.HOME_V2 && g.HOME_V2.sched ? 'HOME_V2.sched({cid:\'' + Q(c.id) + '\'})' : 'cusTab(\'talk\');cuwNxOpen()') + '">📅<span>일정</span></button>') +
       /* 판 X748 — 첫 화면 한 장(one)에서는 ✍️ 를 안 세웁니다: 바로 밑 「기록 한 칸」 이 같은 일을 합니다 */
       (one ? '' : '<button type="button" onclick="cusV2Log()">✍️<span>기록</span></button>') + '</div>';
   }
@@ -744,12 +751,13 @@
       '<button type="button" class="li" onclick="cusTab(\'cov\')"><div class="tile">📂</div><div class="tx"><div class="t1">받아 둔 증권 · 보장분석</div>' +
       '<div class="t2">' + (n ? '계약 · 청구 · 보장분석 자료' : '증권을 넣으면 빈 곳을 찾아 줘요') + '</div></div><span class="ar">›</span></button></div>';
   }
-  function logHtml(c) {
+  function logHtml(c, nTop) {
     var m = meta(c.id), L = T(function () { return g.cusLog(g.CUS.calls || [], m.touch || []); }, null);
     if (!L) L = (m.touch || []).map(function (x) { return { src: 'touch', kind: x.how || '접촉', note: x.note || '', at: x.at || '' }; });
     var HE = T(function () { return g.CC_HOWE; }, {}) || {};
-    return '<div class="sec"><b>기록</b><small>' + L.length + '개</small></div><div class="list">' +
-      (L.length ? L.slice(0, 3).map(function (r) {
+    var nt = nTop || 3;
+    return '<div class="sec"><b>기록</b><small>' + L.length + '개' + (L.length > nt ? ' · 최근 ' + (nt === 1 ? '하나' : nt + '개') + ' — 다 보기는 📂 더 보기' : '') + '</small></div><div class="list">' +
+      (L.length ? L.slice(0, nt).map(function (r) {
         return '<div class="li"><div class="tile">' + (r.src === 'call' ? '📞' : (HE[r.kind] || '🤝')) + '</div><div class="tx"><div class="t1 wr">' +
           E(r.kind + (r.note ? ' — ' + r.note : '')) + '</div><div class="t2">' + E(String(r.at || '').slice(0, 10)) + '</div></div></div>';
       }).join('') : '<div class="li"><div class="tx"><div class="t2">아직 기록이 없어요</div></div></div>') +
@@ -782,7 +790,7 @@
     if (one) { var nb = T(function () { return g.INW_DUE && g.INW_DUE.band ? g.INW_DUE.band(c.id) : ''; }, ''); if (nb) return nb; }
     var t = T(function () { return nextTxt(c); }, '') || '';
     /* 판 X748 — 첫 화면 한 장(one)에서는 「📅 일정 잡기」 · 「✍️ 기록」 을 안 세웁니다(바로 위 📅 · 바로 밑 기록 한 칸과 같은 일). 오늘 약속의 💬 확인 카톡만 */
-    if (!t) return '<div class="nxb none"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
+    if (!t) return '<div class="nxb none' + (one ? ' n1' : '') + '"><span class="e">🗓</span><span class="t"><small>다음 할 일</small><b>아직 잡힌 게 없어요</b></span>' +
       (one ? '' : '<button type="button" onclick="' + schedGo(c) + '">📅 일정 잡기</button>') + '</div>';
     var td = /^오늘 .* 약속/.test(t);
     if (one && !td) return '<div class="nxb"><span class="e">📌</span><span class="t"><small>다음 할 일</small><b>' + E(t) + '</b></span></div>';
@@ -847,9 +855,10 @@
     var L = sendItems(c), it = L[0]; if (!it) return '';
     var tx = String(T(function () { return it.text('kakao'); }, '') || '');
     return '<div class="snd" id="cv2Send"><div class="sec1"><b>💬 보낼 말</b><small>' + E(it.lb) + '</small></div>' +
-      '<div class="bub">' + E(tx.length > 140 ? tx.slice(0, 140) + '…' : tx) + '</div>' +
-      '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기</button><button type="button" onclick="cusV2SendCopy()">📋 복사</button></div>' +
-      '<button type="button" class="oth" onclick="cusV2Other()">다른 글 고르기 › <small>보낼 글 ' + L.length + ' · 뉴스 한 장 · 약속 안내</small></button></div>';
+      /* 말풍선은 두 줄까지 — 빈 줄은 접고 · 다 보는 것은 보내기 화면에서 (첫 화면 한 장 · check-onepage) */
+      '<div class="bub"><span>' + E(tx.replace(/\n\s*\n+/g, '\n')) + '</span></div>' +
+      /* 단추 하나 — 「📋 복사」 · 「다른 글 고르기」 는 따로 안 둡니다: 보내기 화면(MSG_V2)이 고쳐 쓰기 · 다른 글 · 복사를 다 합니다 (5번 · 같은 일 두 단추) */
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기<small>고쳐 쓰기 · 다른 글 ' + L.length + '개 · 복사도 여기서</small></button></div></div>';
   }
   function sendGo(ch) {
     var c = cur(); if (!c || !g.MSG_V2) return;
@@ -857,14 +866,6 @@
       onSent: function (it, chn) {
         try { g.cmTouchAdd(c.id, (it && it.k ? 'TA 카톡 · ' : '안부 · ') + strip(it ? it.lb : '').replace(/^\S+\s/, ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
       } });
-  }
-  function sendCopy() {
-    var c = cur(); if (!c) return;
-    var it = sendItems(c)[0], tx = it ? String(T(function () { return it.text('kakao'); }, '') || '') : '';
-    if (tx && typeof g.copyText === 'function') g.copyText(tx);
-  }
-  function other() {
-    sendGo('kakao');   /* 보내기 화면에서 글 목록을 고른다 — 맨 앞이 지금 보이는 그 글 */
   }
   /* 🧭 판 X1058 — B · E · J 를 <b>배정 DB 창</b>(index.html cusDbHtml · CRM 에만 있는 분)에도. 오늘 카드의 대부분이 이 분들입니다.
      ★ 글은 있던 것만 — 카드에서 넘어온 🎣 한 줄(HV2_PASS) · 그 단계 첫 마디(APEX_STAGE.script). 없으면 칸을 안 세움(지어내지 않음 · 1번).
@@ -885,16 +886,15 @@
     var ap = typeof g.crmSoloOpen === 'function' ? '<div class="r1c"><button type="button" class="ap" onclick="crmSoloOpen(\'' + Q(r.id) + '\',\'call\')">📅 약속 잡혔어요<small>언제 · 몇 시 — 통화 기록에</small></button></div>' : '';
     if (!tx && !ap) return '';
     return '<div class="cv2 cv2db">' + ap + (tx ? '<div class="snd" id="cv2Send"><div class="sec1"><b>💬 보낼 말</b><small>' + E(it.lb) + '</small></div>' +
-      '<div class="bub">' + E(tx.length > 140 ? tx.slice(0, 140) + '…' : tx) + '</div>' +
-      '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기</button><button type="button" onclick="cusV2DbSend(1)">📋 복사</button></div>' +
-      (L.length > 1 ? '<button type="button" class="oth" onclick="cusV2DbSend()">다른 글 고르기 › <small>보낼 글 ' + L.length + '</small></button>'
-        : typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
+      '<div class="bub"><span>' + E(tx.replace(/\n\s*\n+/g, '\n')) + '</span></div>' +
+      /* 고객 창과 같은 꼴 — 단추 하나(보내기 화면이 고쳐 쓰기 · 다른 글 · 복사). 글이 하나뿐이면 「💬 보낼 말 모음」 으로 가는 줄만 */
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>고쳐 쓰기 · ' + (L.length > 1 ? '다른 글 ' + L.length + '개 · ' : '') + '복사도 여기서</small></button></div>' +
+      (L.length < 2 && typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
   }
-  function dbSend(copy) {
+  function dbSend() {
     var r = DBS; if (!r) return;
     var L = dbItems(r);
-    if (copy) { var tx = L[0] ? String(T(function () { return L[0].text('kakao'); }, '') || '') : ''; if (tx && typeof g.copyText === 'function') g.copyText(tx); return; }
-    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객') + '님', tel: r.phone || '', title: '💬 보낼 말', ch: 'kakao', items: L });
+    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객'), tel: r.phone || '', title: '💬 보낼 말', ch: 'kakao', items: L });
   }
   /* J — 📅 약속 잡혔어요: 오늘 화면의 그 「일정 넣기」 판(이분이 골라진 채 · 오늘/내일/모레 · 시각) — 넣으면 앱 달력 · 오늘 「📅 오늘 일정 · 동선」 에 섬 */
   function appt() {
@@ -914,7 +914,8 @@
     if (p0 != null) try { g.setTimeout(function () { var N = T(function () { return g.c6Info().now; }, null); if (N && N.p > p0 && typeof g.toast === 'function') g.toast('🏆 600클럽 +' + (N.p - p0) + 'P — 오늘 ' + N.p + ' / ' + N.goal + 'P'); }, 1500); } catch (e2) {}
   }
   /* 최근 셋 — 기록 칸(logHtml)을 그대로 쓰되 「＋ 기록 남기기」 는 위 기록 한 칸이 맡습니다 */
-  function log3Html(c) { return part(logHtml, c).replace(/<button type="button" class="more" onclick="cusV2Log\(\)">＋ 기록 남기기<\/button>/, ''); }
+  /* 🧭 판 X1058 — 첫 화면에는 최근 하나만: 결과 칸 밑 「💬 보낼 말」 이 들어와 한 장(check-onepage 950px)을 지키려고. 나머지는 📂 더 보기 › 연락 기록 전체 그대로 */
+  function log3Html(c) { return T(function () { return logHtml(c, 1); }, '').replace(/<button type="button" class="more" onclick="cusV2Log\(\)">＋ 기록 남기기<\/button>/, ''); }
   function foldHtml(k, t, s, body) {
     return '<details class="fd" data-fd="' + k + '"><summary><b>' + t + '</b><small>' + s + '</small><span class="ar">›</span></summary><div class="fdb">' + body + '</div></details>';
   }
@@ -1242,8 +1243,6 @@
   g.cusV2Tab = tabGo;
   g.cusV2Res = rec;       /* 판 X748 — 첫 화면 기록 한 칸 */
   g.cusV2Send = function () { sendGo('kakao'); };   /* 🧭 판 X1058 — B 💬 보낼 말 */
-  g.cusV2SendCopy = sendCopy;
-  g.cusV2Other = other;
   g.cusV2DbSendHtml = dbSendHtml;   /* 🧭 판 X1058 — 배정 DB 창(cusDbHtml)이 부름 */
   g.cusV2DbSend = dbSend;
   g.cusV2Appt = appt;     /* J 📅 약속 잡혔어요 */

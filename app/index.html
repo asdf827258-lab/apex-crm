@@ -23542,8 +23542,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-19 10:15';
-var APP_BUILD_NOTE='📞 <b>흥국생명 · 하나생명 가상 팩스 안내</b>(판 X1057 · 사장님 말씀 2026-12-18 「가상 팩스 안내 넣기」) — 두 회사는 고정 팩스번호 없이 고객센터에서 청구할 때마다 가상 팩스번호를 받습니다. 청구 화면 회사 카드에 「📞 가상 팩스번호 받기 — 흥국생명 1588-2288 → 9 → 3 → 2 · 하나생명 1577-1112 → 4」 가 서고, 번호를 누르면 바로 전화가 걸립니다. 받은 번호를 「받은 가상 번호 적기」 로 적으면 <b>이번 청구만</b> 그 번호로 보냅니다(폰 팩스앱 복사 · 바로 팩스) — 청구마다 다를 수 있어 저장하지 않습니다.';
+var APP_BUILD='2026-12-19 10:30';
+var APP_BUILD_NOTE='🧭 <b>오늘 한 화면</b> — 단계 칸에 오늘 · 이번 달 두 수 · 📅 오늘 일정·동선 한 칸 · 카드에 📍 동네 · ⏰ 시각 · 🎣 꺼낼 한 줄 → 「💬 이 말로 보내기」 가 고객 창 · 배정 DB 창 「💬 보낼 말」 맨 위로 · 📅 약속 잡혔어요 · ◀ ▶ (판 X1058) · 같이 실림: 팩스 · 가상 팩스 안내(판 X1055~X1057)';
 
 
 
@@ -85105,6 +85105,7 @@ function cusOverCss(){
     /* ⏭ 판 X843 — 창 맨 아래에 붙는 「오늘 N분 중 K번째 · 이분 끝 · 다음 분」 띠(cusQ*) */
     '#cusOver .cusq{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));'+
       'background:var(--t-card);border-top:1px solid var(--t-line);box-shadow:0 -6px 18px rgba(15,23,42,.08)}'+
+    '#cusOver .cusq-t{flex:1 1 100%;font-size:15px;font-weight:700;color:var(--t-ink);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#cusOver .cusq-t b{color:var(--t-point)}'+
     '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
     '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
     '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
@@ -85206,7 +85207,7 @@ function cusQBarHtml(){
   if(!Q||!Q.all)return '';
   var cur=cusQCur(),open=cur&&!hmIsDone(cur.key)&&!hmQdone(cur.key),nx=cusQNext(open?cur.key:'');
   var nm=function(x){ var t=''; try{ t=hmFullNm(x.t||''); }catch(e){ t=x.t||''; } return osEsc(t||'다음 분'); };
-  var h='<div class="cusq" id="cusQ">';
+  var h='<div class="cusq" id="cusQ">'+cusQTodoHtml();
   h+=Q.n?('<span class="cusq-n" data-ask="오늘몇분">오늘 볼 분 <b>'+Q.all+'분</b> 중 <b>'+(Q.done+1)+'번째</b></span>')
         :('<span class="cusq-n">오늘 <b>'+Q.all+'분</b>을 다 보셨습니다 🎉</span>');
   if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
@@ -85277,9 +85278,17 @@ function cusTodoHtml(){
   var cur=null; try{ cur=cusQCur(); }catch(e){ cur=null; }
   if(!cur||!cur.s)return '';
   /* 몇 번째인지는 맨 아래 띠(cusQBarHtml)가 이미 적습니다 — 여기 또 적으면 한 창이 같은 수를 두 번 말합니다 (5번 · check-onesay) */
+  /* 🧭 판 X1058 — 오늘 차례의 할 일 한 줄은 <b>맨 아래 띠(cusQBarHtml) 첫 줄</b>로 — 위에 서면 폰에서 145px 를 먹어
+     「✍ 기록 한 칸」 · 「📌 다음 할 일」 이 첫 화면 밖으로 밀렸습니다(check-cuwfold). 할 일 → 「✅ 이분 끝」 이 한 띠에 붙어 읽힙니다.
+     ★ PC 관리 차례(위)는 단추(컨셉 · 목표업적 · 계약됐어요)가 있어 그대로 맨 위. */
+  return '';
+}
+function cusQTodoHtml(){
+  if(typeof cusQPcIdx==='function'&&cusQPcIdx()>=0)return '';
+  var cur=null; try{ cur=cusQCur(); }catch(e){ cur=null; }
+  if(!cur||!cur.s)return '';
   var lab=(cur.k==='appt')?'🤝 오늘 약속':'📋 오늘 할 일';
-  return '<div class="cust" id="cusTodo"><div class="cust-h">'+lab+'</div>'+
-    '<div class="cust-t">'+osEsc(String(cur.s).replace(/<[^>]*>/g,''))+'<small>결과는 아래에서 한 번만 적어요 — 끝나면 맨 아래 「이분 끝 · 다음 분」</small></div></div>';
+  return '<div class="cusq-t" id="cusQT"><b>'+lab+'</b> — '+osEsc(String(cur.s).replace(/<[^>]*>/g,''))+'</div>';
 }
 /* 「다음엔 언제?」 를 고른 뒤 — 차례 목록 안이면 다음 분으로 */
 function cusQNow(){

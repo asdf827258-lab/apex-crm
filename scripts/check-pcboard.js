@@ -7,7 +7,7 @@
      → 목각 docs/mokgak/단계월별_PC컨셉.html · docs/mokgak/고객창_할일모드.html 「응 목각대로 하고, 디자인은 다듬고」.
 
    진짜 앱(app/index.html · home-v2.js · cus-v2.js)을 견본 서버(check-crmsave 의 것 · 가짜 이름 다섯 분)로 띄워 <b>눌러서</b> 잽니다.
-     [1] 단계 표 — 줄머리 「오늘」 · 「N월」 이 한 번씩 · 칸은 줄마다 다섯(TA · AP · PC · 증권전달 · CS) · 같은 차례
+     [1] 단계 표 — 다섯 칸(TA · AP · PC · 증권전달 · CS) · 칸마다 「N월 n」 = 그 달 영업활동 (판 X1058 부터 칸 안)
      [2] ★ 표 바로 밑 📝 PC 띠 — 「PC N분」 의 N 이 12월 영업활동 PC 칸과 같은 자(actData().pc) · 목표업적 합 · 컨셉 a/N
      [3] ★ PC 띠를 누르면 PC 한 판 — 「지금 PC 전부」 줄 수 = N · 줄마다 🎯 컨셉 · 💰 목표업적 단추
      [4] ★★ 컨셉 칩 + 목표업적 만원 → 저장 → 서버 문 pipeline_save 하나에 {concept, expect_premium(원)} · 손의 줄도 바뀜 · 띠 글도 바뀜
@@ -86,18 +86,18 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForTimeout(300);
     const pcN = await page.evaluate(() => HOME_V2.actData().pc.length);
 
-    /* [1] */
+    /* [1] 🧭 판 X1058 — 사장님 고름 「B · 카드 다섯 · 두 층」 을 한 줄로: 칸 하나에 오늘 수 · 그 밑 「N월 n」(따로 서던 이번 달 줄은 칸 안으로) */
     const T1 = await page.evaluate(() => {
       const s = document.querySelector('.hv2 .stm'); if (!s) return null;
-      const r1 = s.querySelector('.stm-r'), r2 = s.querySelector('.act-r.act5');
-      return { l1: r1 && (r1.querySelector('.lgd') || {}).textContent, l2: r2 && (r2.querySelector('.lgd') || {}).textContent,
-        n1: r1 ? r1.querySelectorAll('button').length : 0, n2: r2 ? r2.querySelectorAll('button').length : 0,
-        o1: r1 ? [...r1.querySelectorAll('button')].map(b => (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1]).join(',') : '',
-        o2: r2 ? [...r2.querySelectorAll('button')].map(b => (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1]).join(',') : '',
-        grid: r1 ? getComputedStyle(r1).gridTemplateColumns.split(' ').length : 0 };
+      const r1 = s.querySelector('.stm-r'), bs = r1 ? [...r1.querySelectorAll('button')] : [];
+      const D = HOME_V2.actData(), M = { ta: D.taN, ap: D.ap.length, pc: D.pc.length, pdel: D.pdel.length, cs: D.cs.length };
+      return { n1: bs.length, o1: bs.map(b => (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1]).join(','),
+        mo: bs.map(b => ((b.querySelector('small.mo') || {}).textContent || '').replace(/\s+/g, ' ')),
+        same: bs.every(b => { const k = (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1], m = ((b.querySelector('small.mo') || {}).textContent || '').match(/(\d+)월 (\d+)/); return m && +m[2] === M[k]; }),
+        act: !!s.querySelector('.act-r'), grid: r1 ? getComputedStyle(r1).gridTemplateColumns.split(' ').length : 0 };
     });
-    is(T1 && T1.l1 === '오늘' && /^\d+월$/.test(T1.l2 || '') && T1.n1 === 5 && T1.n2 === 5 && T1.o1 === 'ta,ap,pc,pdel,cs' && T1.o2 === 'ta,ap,pc,pdel,cs' && T1.grid === 6,
-      '[1] 단계 표 — 줄머리 오늘 · 월 한 번씩 · 다섯 칸 같은 차례 ← ' + JSON.stringify(T1));
+    is(T1 && T1.n1 === 5 && T1.o1 === 'ta,ap,pc,pdel,cs' && T1.same && !T1.act && T1.grid === 5,
+      '[1] 단계 표 — 다섯 칸 같은 차례 · 칸마다 「N월 n」 = 그 달 영업활동(actData 같은 자) · 따로 줄 없음 ← ' + JSON.stringify(T1));
 
     /* [2] */
     const bar = await page.evaluate(() => { const b = document.querySelector('.hv2 .stm .pcbar'); return b ? b.innerText.replace(/\s+/g, ' ') : ''; });
@@ -139,7 +139,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForTimeout(300);
     await page.evaluate(() => { const b = [...document.querySelectorAll('#hv2Sheet .btn.p')].find(x => /차례로 보기/.test(x.textContent)); if (b) b.click(); });
     await page.waitForTimeout(900);
-    const S6 = async () => page.evaluate(() => { const t = document.getElementById('cusTodo'), q = document.getElementById('cusQ');
+    const S6 = async () => page.evaluate(() => { const t = document.getElementById('cusTodo') || document.getElementById('cusQT'), q = document.getElementById('cusQ');   /* 판 X1058 — 오늘 차례의 할 일 한 줄은 맨 아래 띠 첫 줄(cusQT) */
       return { t: t ? t.innerText.replace(/\s+/g, ' ') : '', q: q ? q.innerText.replace(/\s+/g, ' ') : '', who: OSC.view === 'dbwin' ? 'db:' + CUS_WIN.db : 'cli:' + (OSC.current && OSC.current.id),
         inWin: !!(t && t.closest('#cusOver')), won: t ? !!t.querySelector('button.won') : false }; });
     const a6 = await S6();

@@ -90,7 +90,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const w = r.children[0].offsetWidth + 10, i = Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w || 1))));
       const c = r.children[i], k = c.getAttribute('data-k');
       return { n: r.children.length, i, k, nm: (c.querySelector('.nm') || {}).textContent || '', dk: c.classList.contains('dk'),
-        bad: r.querySelectorAll(BAD).length, door: r.querySelectorAll('.qc .hm-door').length,
+        bad: r.querySelectorAll(BAD).length, door: [...r.querySelectorAll('.qc')].filter(c => c.querySelector('.hm-door, .qdoor')).length,
         same: !!(window.CUS_OVER && CUS_OVER.on && cusQIs(hmStepOf(k))), dock: !!document.querySelector('#cusOver.dock.on'),
         win: (document.getElementById('cusOverBox') || {}).innerText || '' };
     }, BAD);
@@ -110,7 +110,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       /* [5] */
       /* 사람처럼 — 카드 줄을 눌러 잡고(진짜 마우스 눌림) 옆으로 넘김. 다시 그릴 때 앱이 되살리는 scroll 과 다른 점이 「손이 닿았나」 입니다 */
       const RB = await page.evaluate(() => { try { osGuideClose(); } catch (e) {} ['osGuideOvl', 'owOvl'].forEach(id => { const o = document.getElementById(id); if (o) o.remove(); });   /* 처음 한 번 뜨는 안내 덮개 */
-        const r = document.getElementById('hv2Rail'); r.scrollIntoView({ block: 'center' }); const q = r.children[0].querySelector('.qgo').getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; });   /* 눌러도 아무 일 없는 자리(「오른쪽 창에서 이어서」 글) */
+        const r = document.getElementById('hv2Rail'); r.scrollIntoView({ block: 'center' }); const q = (r.children[0].querySelector('.qgo') || r.children[0].querySelector('.qwhy')).getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; });   /* 눌러도 아무 일 없는 자리(「오른쪽 창에서 이어서」 글) */
       await page.mouse.move(RB.x, RB.y); await page.mouse.down(); await page.mouse.up();
       await page.evaluate(() => { const r = document.getElementById('hv2Rail'); r.scrollLeft = 2 * (r.children[0].offsetWidth + 10); });
       await page.waitForTimeout(1800);
