@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -28,6 +28,7 @@ const JG = R('app/증권전달/index.html');
 /* 되돌림 — 자가 정말 우는지 */
 if (RV === 1) DATA = DATA.replace(/"src":\s*"https?:[^"]+"/, '"src":""');
 if (RV === 2) DATA = DATA.replace(/"trust":\s*"2차"/, '"trust":"공식?"');
+if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
 if (RV === 5) JS = JS.replace(/보험사 심사 결과에 따릅니다/g, '보험사가 정합니다');
@@ -919,6 +920,9 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
     const R = L.map(T.rdOf);
     const off = L.filter(c => (c.fax || []).some(f => !f.side && f.trust === '공식')).map(c => c.name);
     const need = R.filter(r => r.fax === 'check' || r.fax === 'none').map(r => r.co.name);
+    /* 📠 판 X1055 — 사장님이 받아 주신 회사 청구서 1쪽에 찍힌 팩스 — 그 회사 양식이 출처라 보낼 번호 */
+    is(['현대해상', '롯데손해보험'].every(n => { const c = L.filter(x => x.name === n)[0], f = c && T.faxFor(c); return !!f && f.trust === '공식' && /청구서[^]{0,30}1쪽/.test(f.for) && /^https:\/\//.test(f.src); }) &&
+       ['현대해상', '롯데손해보험'].every(n => off.indexOf(n) >= 0), '  현대해상 · 롯데손해보험 — 회사 청구서에 찍힌 팩스가 보낼 번호 (출처 · 「청구서 1쪽」 이 붙어 있다)');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
@@ -997,6 +1001,8 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
   if (RV === 132) PRE2 = PRE2.replace("co: '메리츠화재', g: 'nl'", "co: '메리츠', g: 'nl'");
   if (RV === 134) PRE2 = PRE2.replace("co: 'KB손해보험', g: 'nl'", "co: 'KB손보', g: 'nl'");
   if (RV === 135) PRE2 = PRE2.replace("['rrn1', .6024, .2085, 0, 0, 1, .0261]", "['rrn1', .6024, .2085, 0, 0, 1]");
+  if (RV === 136) PRE2 = PRE2.replace("co: '한화손해보험', g: 'nl'", "co: '한화손보', g: 'nl'");
+  if (RV === 137) PRE2 = PRE2.replace("['acct', .541, .7194, 0, 1, 1, .0286]", "['acct', .541, .7194, 0, 1]");
   if (RV === 133) PRE2 = PRE2.replace("['acct', .1539, .7685, 0, 1, 1, .0399]", "['acct', .1539, .7685, 0, 1]");
   if (RV === 128) PRE2 = PRE2.replace("{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [", "{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [['tyy', .315, .195, 0], ");
   const pc = { window: {} }; vm.runInNewContext(PRE2, pc);
@@ -1028,6 +1034,15 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
     '  AXA · KB · NH농협손해보험 — 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
   is(!!kb && !!nh && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0'].every(k => kb.f.some(a => a[0] === k && a[6] > .03) && nh.f.some(a => a[0] === k && a[6] > .02)),
     '  KB · NH농협손해보험은 숫자를 칸마다 한 글자씩');
+  /* 📐 판 X1053 — 받아 주신 현대해상 · 흥국화재 · 롯데손해보험 · 한화손해보험. 롯데는 글자 없는 그림 양식이라 칸을 그림에서 쟀습니다 */
+  const four = ['현대해상', '흥국화재', '롯데손해보험', '한화손해보험'].map(c => byCo(c)[0]);
+  is(four.every(p => !!p && p.g === 'nl' && p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'nm') && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign')),
+    '  현대해상 · 흥국화재 · 롯데손해보험 · 한화손해보험 — 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  const [hd, , lt, hw] = four;
+  is(!!hd && !!lt && !!hw && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3'].every(k => [hd, lt, hw].every(p => p.f.some(a => a[0] === k && a[6] > .02 && a[6] < .05))),
+    '  현대해상 · 롯데 · 한화 — 주민번호 · 연락처를 칸마다 한 글자씩');
+  is(!!lt && !!hw && [lt, hw].every(p => p.f.some(a => a[0] === 'acct' && a[6] > .02)) && ['tyy', 'tm0', 'td0'].every(k => [lt, hw].every(p => p.f.some(a => a[0] === k && a[6] > .02))),
+    '  롯데 · 한화 — 계좌번호 · 사고일도 네모 칸마다 한 글자씩 (칸에 걸쳐 한 줄로 쓰지 않는다)');
 }
 console.log('\n⑤-23 📱 폰 팩스 앱으로 보내기 — 번호 복사 · 보낸 뒤 기록 (판 X1037)');
 {
