@@ -531,7 +531,7 @@
       '.hv2 .qrail::-webkit-scrollbar{display:none}',
       '.hv2 .qc{flex:none;width:calc(100% - 28px);scroll-snap-align:start;background:#fff;border-radius:22px;padding:18px}',
       '.hv2 .qc:only-child{width:100%}',
-      /* 📇 판 X1044 — 넓은 화면 카드: 누르는 칸은 오른쪽 창 한 곳 · 600클럽 「했어요」 도 창의 기록 한 칸이 대신 */
+      /* 📇 판 X1059 — 넓은 화면 카드: 누르는 칸은 오른쪽 창 한 곳 · 600클럽 「했어요」 도 창의 기록 한 칸이 대신 */
       '.hv2 .qc.dk .c6x-b{display:none}',
       '.hv2 .qc.dk .hm-door{margin:10px 0 0}',
       '.hv2 .qc.dk .qgo{display:block;margin-top:10px;font-size:13px;font-weight:700;color:var(--sub2);text-align:center}',
@@ -2688,11 +2688,11 @@
     if (isCall(x) && !dk) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
     h += sitHtml(x);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
-    /* 📇 판 X1044 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
+    /* 📇 판 X1059 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
     /* 🧭 판 X1058 — 폰도 같은 짧은 카드(목각 오늘_눌러보기): 🎣 한 줄(C) + 큰 단추 하나(E · 첫 통화면 📞) + ✍ 결과만.
        결과 · 보낼 말 · 다음 분은 누르면 뜨는 고객 창(폰 = 아래에서 올라오는 판 cusOver · 넓은 화면 = 오른쪽 창)에서 — 고객 창이 없는 판만 예전 긴 카드 */
     if (dk || typeof g.cusOverTry === 'function') {
-      /* 넓은 화면은 카드에 누르는 칸을 안 둡니다(판 X1044 · check-todaysync) — 📞 · 🩺 단추는 오른쪽 창에. 폰만 카드에서 바로 */
+      /* 넓은 화면은 카드에 누르는 칸을 안 둡니다(판 X1059 · check-todaysync) — 📞 · 🩺 단추는 오른쪽 창에. 폰만 카드에서 바로 */
       var tel0 = (!dk && isCall(x)) ? T(function () { return g.hmTelOf(x); }, '') : '';
       var b1 = tel0 ? '<a class="go" href="tel:' + E(String(tel0).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
         : '<button type="button" class="go" onclick="HOME_V2.pass(\'' + key + '\')">💬 이 말로 보내기</button>';
@@ -3085,7 +3085,7 @@
     var ans = T(function () { return g.cqaAnsHtml(id, a); }, '') || '';
     return '<div class="qask" onclick="HOME_V2.askAfter()"><div class="q">🙋 ' + E(strip(a.q.ask)) + '</div>' + ans + '</div>';
   }
-  /* 📇 판 X1044 — 사장님 말씀 (2026-12-18) 「오늘 고객을 클릭하면 오른쪽에 바로 고객의 현상황 로드맵이 같이 뜨게」 →
+  /* 📇 판 X1059 — 사장님 말씀 (2026-12-18) 「오늘 고객을 클릭하면 오른쪽에 바로 고객의 현상황 로드맵이 같이 뜨게」 →
      「아니야 왼쪽은 지금 그대로인데,, 지금 만났어요 뭐 클릭하는거 다 없애고 상품전략기 내용 붙이고, 오른쪽에 고객 내용들어가면
        어디까지 진행되었는지로 바로 같이 연동되도록」.
      넓은 화면(오른쪽 고객 창 칸이 서는 곳 · 1280 이상)에서 —
@@ -3212,7 +3212,7 @@
   }
   function doorHtml(x) {
     var D = doorLine(x); if (!D) return '';
-    /* 판 X1044 의 HM_DOOR.html 자리 — 같은 hm-door.js(pick · line · prods)에서 고른 한 줄 · check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셉니다 */
+    /* 판 X1059 의 HM_DOOR.html 자리 — 같은 hm-door.js(pick · line · prods)에서 고른 한 줄 · check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셉니다 */
     return '<div class="qdoor">🎣 <b>꺼낼 한 줄</b>' + (D.t ? ' — “' + E(D.t) + '”' + (D.top ? ' <i>걱정을 몰라 이번 달 1위로 여는 말</i>' : '') : ' — 걱정을 아직 몰라요 · 이번 달 1위로 여는 말') +
       '<small><span>🏆 ' + E(D.prod) + ' · 이번 달 1위 (소식지 기준)</span><button type="button" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
   }
@@ -5729,7 +5729,7 @@
     var c = r.children[i]; if (c && c.offsetHeight) r.style.height = (c.offsetHeight + 4) + 'px';
     var nth = el('hv2Nth'); if (nth) nth.textContent = String(i + 1);   /* 🤖 판 X1007 — 몇 번째 */
     jvbAt(i);
-    qlSync(i, byHand === 1);   /* 📇 판 X1044 — 보는 카드 → 오른쪽 창 */
+    qlSync(i, byHand === 1);   /* 📇 판 X1059 — 보는 카드 → 오른쪽 창 */
   }
   g.HOME_V2 = API;
   /* 옛 홈 단추가 부르는 이름 — 점(.) 없는 함수여야 check-hmclick 이 「부르는 함수가 있다」 고 읽습니다 */
