@@ -199,6 +199,20 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
   ok(nw.dq === 3, '맡기시면 — 세 가지만 여쭙는다');
+  /* 판 X1060 — 클로징 두 장 : 맡기시면 = 세 질문 + 세 걸음(고르시는 분은 고객) · 맺음 = 책임 + 「언제」 를 묻는 약속 · 망설임 대답은 대본에 */
+  const cl = await fr.evaluate(() => {
+    const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
+    const im = at('맡기시면'), ie = at('맺음'), cv = i => document.querySelectorAll('.cv')[i];
+    APEX.goTo(ie, true); APEX.full(ie);
+    const ch = [...cv(ie).querySelectorAll('.pact span')].map(e => ({ t: e.textContent, bg: getComputedStyle(e).backgroundColor }));
+    return { step: [...cv(im).querySelectorAll('.cstep li')].map(e => e.innerText.replace(/\s+/g, ' ')),
+      ch, nm: [].concat(APEX.note(im) || []).join(' '), ne: [].concat(APEX.note(ie) || []).join(' ') };
+  });
+  ok(cl.step.length === 3 && /권하지 않/.test(cl.step[0]) && /설계안 세 개/.test(cl.step[1]) && /고객님/.test(cl.step[2]), '맡기시면 — 오늘은 권하지 않음 → 설계안 세 개 → 고르시는 분은 고객님 (' + cl.step.length + '걸음)');
+  const chips = cl.ch.slice(1);
+  ok(cl.ch.length === 3 && /언제/.test(cl.ch[0].t) && chips.every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.ch.map(c => c.t).join(' / ') + ')');
+  ok(/생각해 볼게요/.test(cl.ne) && /부담/.test(cl.ne) && /충분/.test(cl.ne) && /상의/.test(cl.ne) && /이번 주가 편하세요/.test(cl.ne), '맺음 대본 — 망설임 네 가지에 다정한 대답 · 약속은 고르게 묻는다');
+  ok(/생활비랑 대출/.test(cl.nm) && /부담되세요/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 질문 하나에 답 하나 · 심사 결과에 따른다');
 
   /* ══ [11] 한 줄 이야기 ══ */
   console.log('\n[11] 한 줄 이야기 — 보장분석 ↔ 가족 설계');
