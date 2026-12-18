@@ -136,7 +136,8 @@
   function jobs(w, gp) {
     var o = [];
     if (w && w.ap.length) o.push({ t: w.ap.length === 1 ? '오늘 ' + w.ap[0].t + ' 약속 1곳(' + w.ap[0].nm + '님)' : '오늘 약속 ' + w.ap.length + '곳(' + few(w.ap, 't') + ')',
-      p: '오늘 ' + w.ap[0].t + (w.ap.length > 1 ? ' 등 약속 ' + w.ap.length + '곳' : ' 약속 1곳'), why: '오늘 날짜로 잡힌 약속' });
+      p: '오늘 ' + w.ap[0].t + (w.ap.length > 1 ? ' 등 약속 ' + w.ap.length + '곳' : ' 약속 1곳'), why: '오늘 날짜로 잡힌 약속',
+      k: w.ap[0].t + (w.ap.length > 1 ? ' 등 약속 ' + w.ap.length + '곳' : ' 약속') + ' 잘 다녀오기' });
     if (w && w.nores.length) o.push({ t: '약속했는데 결과 안 적은 ' + w.nores.length + '건(' + few(w.nores) + ')', p: '약속했는데 결과 안 적은 ' + w.nores.length + '건',
       why: '약속 날 ' + md(Date.parse(w.nores[0].d + 'T12:00:00+09:00')) + (w.nores.length > 1 ? '부터' : '') + ' 지남 · 그 뒤 통화 기록 없음' });
     if (w && w.fresh.length) o.push({ t: '배정 DB 안 건 분 ' + w.fresh.length + '분(' + few(w.fresh) + ') 첫 통화', p: '배정 DB 안 건 분 ' + w.fresh.length + '분 첫 통화',
@@ -195,6 +196,23 @@
     var J = jobs(ctx.w, ctx.gp).slice(0, 2), out = J.concat(it).slice(0, 3);
     if (call && !out.some(function (x) { return /^👉 지점장/.test(x.t); })) out[out.length - 1] = it.filter(function (x) { return /^👉 지점장/.test(x.t); })[0];
     return { cheer: c, todo: out.map(function (x) { return x.t; }), items: out, call: call, st: st };
+  }
+  /* 📋 판 X1038 ＋ 사장님 말씀 (2026-12-18) 「카톡 문구 복사 단추 달고 머지해줘」 — 그 팀원 1:1 카톡에 붙일 글(복사만 · 저장 · 서버 없음)
+     · 부르는 이름 = 성 뺀 이름 + 님(세 글자 이상일 때 · 두 글자면 그대로)
+     · 보통: 💛 격려 한 줄 + 할 일 최대 둘(이름 없는 쪽 p · 약속은 「14:00 약속 잘 다녀오기」) + 「막히면 편하게 말해 줘요 😊」
+     · 🙋 도움 요청 · 💤 30일 넘게 쉰 분: 숫자 없이 한 줄(전화 먼저)
+     ★ 고객 이름은 가린 것도 안 넣음(시각 · 건수만) · 「지점장이 먼저 전화」 처럼 팀장에게 하는 말은 안 넣음 */
+  function callName(nm) { var a = String(nm || '').replace(/\s+/g, '').replace(/님$/, '').split(''); return (a.length >= 3 ? a.slice(1).join('') : a.join('')) + '님'; }
+  function kakaoText(nm, sy, opt) {
+    opt = opt || {}; var n = callName(nm);
+    if (opt.help) return n + ', 도움 요청 봤어요. 오늘 몇 시에 5분 통화 괜찮아요? 같이 풀어 봐요 🙂';
+    if (opt.far || (sy && sy.call)) return n + ', 요즘 어떻게 지내요? 오늘 몇 시에 5분 통화 괜찮아요? 얼굴 보고 편하게 이야기해요 🙂';
+    if (!sy) return n + ', 오늘도 응원해요 💛 막히면 편하게 말해 줘요 😊';
+    var L = (sy.items || []).filter(function (x) { return !/^👉/.test(x.t); }).slice(0, 2).map(function (x) { return x.k || x.p; });
+    var o = [n + ' 💛 ' + sy.cheer];
+    if (L.length) { o.push('오늘은 딱 ' + (L.length === 1 ? '한 가지만요 —' : '두 가지만요 —')); L.forEach(function (t, i) { o.push(['①', '②'][i] + ' ' + t); }); }
+    o.push('막히면 편하게 말해 줘요 😊');
+    return o.join('\n');
   }
   /* 보내는 글 — 이름 없는 쪽(p)만 담음 · 「☐ 할 일 (왜)」 */
   function nudgeText(sy) { return sy ? (sy.cheer + '\n' + (sy.items || sy.todo.map(function (t) { return { p: t }; })).map(function (x) { return '☐ ' + x.p + (x.why ? ' (' + x.why + ')' : ''); }).join('\n')).slice(0, 400) : ''; }
@@ -269,7 +287,7 @@
     }
     return '무엇을 울릴지 모릅니다';
   }
-  var RULE = { canNudge: canNudge, helpTo: helpTo, pushNudge: pushNudge, pushHelp: pushHelp, careBad: careBad, CARE_BOSS: CARE_BOSS, CARE_LEAD: CARE_LEAD, CARE_WIN: CARE_WIN, GO_MINE: GO_MINE, goHelp: goHelp,
+  var RULE = { kakaoText: kakaoText, callName: callName, canNudge: canNudge, helpTo: helpTo, pushNudge: pushNudge, pushHelp: pushHelp, careBad: careBad, CARE_BOSS: CARE_BOSS, CARE_LEAD: CARE_LEAD, CARE_WIN: CARE_WIN, GO_MINE: GO_MINE, goHelp: goHelp,
     stat: stat, states: states, chipOf: chipOf, say: say, mask: mask, work: work, jobs: jobs, tpOf: tpOf, c6Month: c6Month, nudgeText: nudgeText, praiseText: praiseText, teamSum: teamSum, rank: rank, ST: ST, ST_ORDER: ST_ORDER, dayStart: dayStart, weekStart: weekStart, kDay: kDay, md: md, ymOf: ymOf };
   if (typeof module !== 'undefined' && module.exports && !g.document) { module.exports = RULE; return; }
 

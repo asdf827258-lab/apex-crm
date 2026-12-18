@@ -136,7 +136,8 @@
       '.am2 .hlp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#FFF7E6;border:1px solid #FFE1A8;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:800;color:#8A5300}',
       '.am2 .hlp button{font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #FFD27A;background:#fff;color:#8A5300;cursor:pointer}',
       '.am2 .hlp1{background:#FFF7E6;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;color:#8A5300;margin:0 0 8px}',
-      '.am2 .mc.hl{box-shadow:0 0 0 3px #FFC94D}'
+      '.am2 .mc.hl{box-shadow:0 0 0 3px #FFC94D}',
+      '.am2 .act button,.am2 .act a{white-space:nowrap}'
     ];
     var s = d.createElement('style'); s.id = 'amV2Css'; s.textContent = C.join('\n');
     (d.head || d.documentElement).appendChild(s);
@@ -425,14 +426,18 @@
       oldLine(t);
     var tel = c && c.tel ? '<a href="tel:' + E(String(c.tel).replace(/[^0-9+]/g, '')) + '"' + (sy && sy.call ? ' class="p"' : '') + '>📞 직접 전화</a>' : '<span class="dis" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#8B95A1">📞 번호 없음(조직도)</span>';
     var took = '<button type="button" class="' + (ck ? 'on' : '') + '" onclick="amV2Took(\'' + Q(t.id) + '\')">' + (ck ? '✓ 챙겼어요' : '✓ 챙겼어요') + '</button>';
+    /* 📋 판 X1038 — 단추 차례: 💬 이 글 보내기(CRM 알람) · 📋 카톡 문구 복사 · ✓ 챙겼어요 · 🎉/📞
+       🙋 도움 요청 · 30일 넘게 쉰 분은 📞 직접 전화가 첫 단추 · 카톡 복사는 그 옆 */
+    var kak = '<button type="button" onclick="amV2Kakao(\'' + Q(t.id) + '\')">📋 카톡 문구 복사</button>';
+    var first = help || (sy && sy.call);
     if (nd) {
       var stx = nd.status === 'done' ? '✅ 했어요' : nd.reply === '도와주세요' ? '🙋 도와주세요' : nd.status === 'rejected' ? '🙏 바빠요' : '⏳ 아직';
-      h += '<div class="sent">💬 오늘 한마디 보냄 · ' + stx + '</div><div class="act">' + took + (sy && sy.st.indexOf('rest') >= 0 ? tel : '') + '</div>';
+      h += '<div class="sent">💬 오늘 한마디 보냄 · ' + stx + '</div><div class="act">' + (first ? tel + kak + took : kak + took + (sy && sy.st.indexOf('rest') >= 0 ? tel : '')) + '</div>';
     } else {
       var sendB = sy ? '<button type="button" class="' + (sy.call ? '' : 'p') + '" onclick="amV2Send(\'' + Q(t.id) + '\')">💬 이 글 보내기</button>' : '';
       var praise = '<button type="button" onclick="amV2Praise(\'' + Q(t.id) + '\')">🎉 칭찬</button>';
       var rest = sy && sy.st.indexOf('rest') >= 0;
-      h += '<div class="act">' + (sy && sy.call ? tel + took : sendB + took + (rest ? tel : praise)) + '</div>';
+      h += '<div class="act">' + (first ? tel + kak + took : sendB + kak + took + (rest ? tel : praise)) + '</div>';
     }
     return h + '</div>';
   }
@@ -520,6 +525,19 @@
     T(function () { b.scrollIntoView({ block: 'center' }); return 0; }, 0);
     return true;
   }
+  /* 📋 판 X1038 — 그 팀원 1:1 카톡 글을 복사만(보내기는 사람이 · 저장 · 서버 없음) · 글은 team-care.js kakaoText 한 곳 */
+  function kakaoOf(id) {
+    var t = findT(id), C = TC(); if (!t || !C || !inScope(id)) return '';
+    var c = null; withCare(inTm(team(), tmOf(t)), tmOf(t)).forEach(function (x) { if (x.t.id === id) c = x.c; });
+    var nd = c && c.nudge, help = !!(nd && nd.status === 'open' && nd.reply === '도와주세요');
+    return C.rule.kakaoText(t.nm, c && c.say, { help: help });
+  }
+  function kakao(id) {
+    var tx = kakaoOf(id); if (!tx) return;
+    var ok = function () { try { g.toast('복사했어요 — 카톡에 붙여 넣어 주세요'); } catch (e) {} };
+    try { if (g.navigator.clipboard && g.navigator.clipboard.writeText) { g.navigator.clipboard.writeText(tx).then(ok, function () { try { g.copyText(tx); } catch (e2) {} }); return; } } catch (e) {}
+    try { if (typeof g.copyText === 'function') g.copyText(tx); } catch (e3) {}
+  }
   function took(id) { if (!inScope(id)) return; try { g.ckToggle('day', 'care_' + id); } catch (e) {} repaint(); }
   function copy() {
     var t = msgText(scoped(team()));
@@ -541,4 +559,6 @@
   g.amV2Praise = praise;
   g.amV2Took = took;
   g.amV2Help = help;
+  g.amV2Kakao = kakao;
+  g.AM_V2.kakaoOf = kakaoOf;
 })(window);

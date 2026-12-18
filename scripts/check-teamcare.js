@@ -16,6 +16,8 @@
      [8] ★★ 자세히 — 실제 일감(오늘 약속 · 결과 안 적은 약속 · 안 건 배정 DB · 빈칸) · 고객 이름 가운데 가림 · 보내는 글엔 이름 없음 · 할 일마다 「왜」 · 14일 막대 · 이번 달 600클럽
      [9] ★★★ 알람 규칙 — 한마디는 그분 팀장 · 지점장 · 대표만 울림 · 🙋 는 그 팀 팀장 · 지점장에게만(대표 · 관리자 · 마스터 ✗) · 10분 안 · 알람 글에 고객 이름 0
      [10] ★★★ 서버 — 가짜 Supabase 로 push?a=care 를 실제로 돌림: 남의 팀원 ✗ · 받는 폰이 맞는 사람 · 대표 폰 0 · 🙋 도움 요청 줄 → 그 카드 · 되돌림
+     [11] ★★ 📋 카톡 문구 복사 (사장님 「카톡 문구 복사 단추 달고 머지해줘」) — 성 뺀 이름 + 님 · 할 일 최대 둘 · 고객 이름 0(가린 것도) ·
+          🙋 · 💤 30일 넘은 분은 숫자 0 한 줄 · 단추 차례(💬 · 📋 · ✓ · 🎉/📞, 🙋 · 쉰 분은 📞 먼저) · 복사만(서버 0) · 되돌림
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -337,6 +339,32 @@ async function careServer(coreSrc) {
   const CR3 = rd('scripts/push-core.js').replace("if (!C.canNudge(uid, row.to_user, prof, t.json)) return", "if (false) return");
   const srvN = await careServer(CR3);
   is(CR3 !== rd('scripts/push-core.js') && srvN.n2.ok, '되돌림 — 팀장 확인을 빼면 [10] 「남의 팀 팀장 ✗」 가 잡음');
+
+  head('[11] 📋 카톡 문구 복사');
+  const k8 = R.kakaoText('홍혜인', y8), nod = x => !/\d/.test(String(x).replace('5분 통화', ''));   /* 「5분 통화」 는 사장님 예시 그대로 — 그 밖의 숫자(통화 수 · 건수) 0 */
+  is(k8.split('\n')[0].indexOf('혜인님 💛 이번 주 12통') === 0 && /\n오늘은 딱 두 가지만요 —\n① 14:00 약속 잘 다녀오기\n② 약속했는데 결과 안 적은 1건\n막히면 편하게 말해 줘요 😊$/.test(k8), '보통 — 성 뺀 이름 + 님 · 💛 격려 · 할 일 둘 · 맺음말 ←\n' + k8);
+  is(!/\*|홍길동|홍말순|홍을돌|고객/.test(k8) && (k8.match(/^[①②③]/gm) || []).length === 2, '★★ 고객 이름 0(가린 것도) · 할 일 최대 둘');
+  const kh = R.kakaoText('홍수현', r8, { help: true }), kf = R.kakaoText('홍수현', r8);
+  is(kh === '수현님, 도움 요청 봤어요. 오늘 몇 시에 5분 통화 괜찮아요? 같이 풀어 봐요 🙂' && nod(kh), '★★ 🙋 도움 요청 — 숫자 없는 한 줄(「5분 통화」 말고)');
+  is(nod(kf) && !/지점장/.test(kf) && kf.split('\n').length === 1 && /^수현님, /.test(kf), '★★ 💤 30일 넘게 쉰 분 — 숫자 0 · 「지점장이 먼저 전화」 같은 팀장 몫 말 없음 · 한 줄');
+  is(R.callName('홍동') === '홍동님' && R.callName('홍길동님') === '길동님', '두 글자 이름은 그대로 · 「님」 두 번 안 붙음');
+  const W11 = world({ role: 'leader', ar: AR8 }); W11.g.amV2Open(); await tick();
+  const c11 = (H(W11).split('class="mc"').filter(b => b.indexOf('>홍길동</button>') >= 0)[0] || '');
+  const ix = k => c11.indexOf(k);
+  is(ix('💬 이 글 보내기') > 0 && ix('💬 이 글 보내기') < ix('📋 카톡 문구 복사') && ix('📋 카톡 문구 복사') < ix('✓ 챙겼어요') && ix('✓ 챙겼어요') < ix('🎉 칭찬'), '단추 차례 — 💬 이 글 보내기 · 📋 카톡 문구 복사 · ✓ 챙겼어요 · 🎉 칭찬');
+  const c11h = (H(AMh).split('class="mc').filter(b => b.indexOf('>홍길순</button>') >= 0)[0] || '');
+  is(c11h.indexOf('📞') >= 0 && c11h.indexOf('📞', c11h.indexOf('class="act"')) < c11h.indexOf('📋 카톡 문구 복사') && c11h.indexOf('📋 카톡 문구 복사') < c11h.indexOf('✓ 챙겼어요'), '🙋 · 쉰 분 카드 — 📞 가 첫 단추 · 카톡 복사는 그 옆');
+  const kw = W8.g.AM_V2.kakaoOf('u1'), kh2 = AMh.g.AM_V2.kakaoOf('u2');
+  is(/^길동님 💛/.test(kw) && /① 14:00 약속 잘 다녀오기/.test(kw) && !/\*|홍말순|홍을돌/.test(kw), '화면 단추가 만드는 글 — 실제 일감은 시각 · 건수만 ←\n' + kw);
+  is(/^길순님, 도움 요청 봤어요/.test(kh2) && nod(kh2), '🙋 누른 분 단추 — 도움 요청 한 줄(숫자 0)');
+  is(W8.g.AM_V2.kakaoOf('b1') === '', '우리 팀 아닌 분 글은 안 만듦');
+  const n0 = W8.said.length; W8.g.amV2Kakao('u1'); await tick();
+  is(W8.said.length === n0, '복사만 — 서버 0 · 저장 0');
+  is(/\.act button,\.am2 \.act a\{white-space:nowrap\}/.test(AM) && /\.am2 \.act\{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap\}/.test(AM), '폰 — 단추가 넘치면 두 줄로(flex-wrap) · 단추 글자는 안 잘림(nowrap)');
+  const KM = mut('return x.k || x.p; });', 'return x.t; });');
+  is(/\*/.test(KM.kakaoText('홍혜인', y8)), '되돌림 — 화면 글(가린 이름)을 넣으면 「고객 이름 0」 이 잡음');
+  const KM2 = mut("if (opt.help) return n + ', 도움 요청 봤어요.", "if (false) return n + ', 도움 요청 봤어요.");
+  is(!nod(KM2.kakaoText('홍수현', R.say(s8, {}), { help: true })), '되돌림 — 🙋 한 줄을 빼면 「숫자 0」 이 잡음');
   console.log(bad ? '\n✗ ' + bad + '곳이 어긋났습니다' : '\n✓ 누적 숫자 · 격려 · 오늘 할 일 · 팀별 정리 — 다 맞습니다');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
