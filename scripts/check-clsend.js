@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 📐 NH · 미래에셋 · 한화· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -73,6 +73,9 @@ if (RV === 124) JS = JS.replace("lib.getDocument({ data: buf, cMapUrl: PDF_CMAP,
 if (RV === 125) JS = JS.replace("g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width", "g.fillText(ch.charAt(ci), (m.x) * cv.width");
 if (RV === 126) JS = JS.replace("['tm0', '치료일 · 월(두 칸)', function () { var v = dpart(S.tx, 1); return v ? ('0' + v).slice(-2) : ''; }]", "['tm0', '치료일 · 월(두 칸)', function () { return dpart(S.tx, 1); }]");
 if (RV === 127) JS = JS.replace("if (a[6]) m.c = a[6]; ", "");
+if (RV === 129) JS = JS.replace("cp = fx ? copyNo(fx.no) : false;", "cp = false;");
+if (RV === 130) JS = JS.replace("var co = coByKey(k), fx = co ? faxFor(co) : null,", "var co = coByKey(k), fx = co ? (faxFor(co) || (co.fax || [])[0]) : null,");
+if (RV === 131) JS = JS.replace("navigator.share({ files: [f], title: b.name }).then(function () { b.shared = 1; redraw(); })", "navigator.share({ files: [f], title: b.name }).then(function () {})");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -409,6 +412,7 @@ is(/닿았다는 뜻 아님/.test(MC) && /닿았다고 세지 않습니다/.test
 console.log('\n⑤-10 🧾 보내면 청구 이력에 · 💬 접수 안내 (판 X938)');
 const X973 = [];
 const X1025 = [];   /* 판 X973 — 결과 날짜 찍기는 서버를 기다리므로 끝에서 함께 기다립니다 */
+const X1037 = [];   /* 판 X1037 — 공유가 끝난 뒤를 끝에서 함께 기다립니다 */
 const X938 = (async function () {
   const vm = require('vm'), store = {}, calls = [];
   let gate = 'ok', locked = false, dj = null;
@@ -1002,6 +1006,38 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
   const n = Object.keys(P).length, life = Object.keys(P).filter(h => P[h].g === 'life').length;
   is(n >= 23 && life >= 20, '  맞춘 양식 ' + n + '곳 (생명 ' + life + ')');
 }
+console.log('\n⑤-23 📱 폰 팩스 앱으로 보내기 — 번호 복사 · 보낸 뒤 기록 (판 X1037)');
+{
+  /* 솔라피 없이 폰 팩스 앱(문자로 나감)으로 보내는 길이 기본 — 받는 번호를 손으로 치다 틀리면 남의 팩스로 서류가 갑니다.
+     확인된 번호만 복사하고(2차는 안 넣음 · 1번), 보낸 뒤 「✅ 팩스로 보냈어요」 를 누르게 해 청구 이력에 남깁니다 */
+  const copied = [], shared = [], store = {}, host = { innerHTML: '' };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: id => (id === 'clsHost' ? host : null), head: { appendChild() {} }, createElement: () => ({}) },
+    File: class { constructor(b, n, o) { this.name = n; this.type = o.type; } }, Blob: class {},
+    navigator: { clipboard: { writeText: d => { copied.push(d); return Promise.resolve(); } }, canShare: () => true, share: o => { shared.push(o); return Promise.resolve(); } },
+    toast: () => {}, confirm: () => true };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T, share = ctx.clsShare;
+  if (T && share) {
+    const L = ctx.CLAIM_DESK.list, off = L.filter(c => T.faxFor(c))[0], sec = L.filter(c => (c.fax || []).length && !T.faxFor(c))[0];
+    const kOff = T.keyOf(off.name), kSec = T.keyOf(sec.name);
+    T.S.built[kOff] = { blob: {}, name: 'a.pdf', pages: 3 }; T.S.built[kSec] = { blob: {}, name: 'b.pdf', pages: 3 };
+    share(kOff);
+    is(copied.length === 1 && copied[0] === String(T.faxFor(off).no).replace(/\D/g, ''), '  ' + off.name + ' — 공유 창을 열기 전에 확인된 팩스 번호를 숫자만 복사 (' + copied.join(',') + ')');
+    is(shared.length === 1 && /pdf/.test(shared[0].files[0].type), '  묶음 PDF 를 폰 공유 창(팩스 앱)으로 넘긴다');
+    share(kSec);
+    is(copied.length === 1, '  ' + sec.name + ' — 2차 번호(' + sec.fax[0].no + ')는 복사하지 않는다');
+    X1037.push(Promise.resolve().then(() => 0).then(() => {
+      is(T.S.built[kOff].shared === 1, '  공유가 끝나면 그 묶음에 「보냈을 수 있음」 표시');
+      const v = T.S.built[kOff];
+      T.S.cos = [kOff]; const H = (typeof T.view === 'function') ? T.view() : host.innerHTML;
+      is(/폰 팩스 앱으로 보내셨으면[^]*「✅ 팩스로 보냈어요」/.test(H) && /clsLogAdd\('[^']+','fax'\)/.test(H) && v.shared === 1, '  보낸 뒤 「✅ 팩스로 보냈어요」 를 누르라는 줄이 선다 — 그래야 청구 이력에 남는다');
+    }));
+  } else is(false, '  CLS_T · clsShare 를 못 찾았습니다');
+  is(/📱 폰 팩스앱으로 보내기 \(무료/.test(JSC) && !/📤 보내기/.test(JSC), '  단추 이름이 「📱 폰 팩스앱으로 보내기」 — 옛 「📤 보내기」 를 가리키는 말이 안 남았다');
+}
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
 is(/window\.confirm\('청구서 · 표지에 고객 실명과 인적사항/.test(JS), '  실명 · 인적사항은 한 번 더 묻는다');
@@ -1016,7 +1052,7 @@ is(/clmGo\(\\'send\\'\)">📮 보험사로 보내기/.test(IDX) && /CLM\.tab==='
 is(/onclick="clsOpenFor\(\)">📮 보험사로 보내기/.test(IDX), '  고객 창 「🧾 청구」 에 「📮 보험사로 보내기」');
 is(/intent: 'print'/.test(JS) && /pdfWait/.test(JS), '  PDF 는 intent:print · 시간 제한(4-1)');
 
-Promise.all([fnDone, X938].concat(X973, X1025)).then(() => {
+Promise.all([fnDone, X938].concat(X973, X1025, X1037)).then(() => {
   console.log(bad ? '\n✗ ' + bad + '곳 틀림' : '\n✓ 보험사로 청구 보내기 — 모두 맞음');
   process.exit(bad ? 1 : 0);
 }, (e) => { console.log('  ✗ 서버 함수를 돌리지 못했습니다 — ' + e.message); process.exit(1); });
