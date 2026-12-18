@@ -1412,7 +1412,7 @@ console.log('\n[X658] 🗂 접힌 줄 · 🗺 동네를 고르면 다섯 분 + �
   ];
   X = box({ apex_home_v2: '1' }, '', { rows: RW });
   X.g.HOME_V2.apply(dyn(X)); h = X.els.hv2.innerHTML;
-  const 카드차례 = (h.match(/<div class="qc" data-i="\d+">[\s\S]*?class="nm"[^>]*>([^<]+)님/g) || []).map(x => x.replace(/[\s\S]*>([^<]+)님$/, '$1'));
+  const 카드차례 = (h.match(/<div class="qc[^"]*" data-i="\d+"[^>]*>[\s\S]*?class="nm"[^>]*>([^<]+)님/g) || []).map(x => x.replace(/[\s\S]*>([^<]+)님$/, '$1'));
   is(카드차례.join(',') === '홍갑돌,홍철호,홍길순,홍길동,홍말순',
     '지금 이분 — 카톡 한 통(안부) → 아는 분(TA) → 처음 거는 분(미접촉 · 부재) · 같은 무게 안은 원래 차례 ← ' + 카드차례.join(','));
   is(/가벼운 분부터 · 옆으로 넘겨요/.test(h), '머리에 「가벼운 분부터」 — 왜 이 차례인지 한 마디');

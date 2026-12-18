@@ -500,19 +500,10 @@
       '.hv2 .qrail::-webkit-scrollbar{display:none}',
       '.hv2 .qc{flex:none;width:calc(100% - 28px);scroll-snap-align:start;background:#fff;border-radius:22px;padding:18px}',
       '.hv2 .qc:only-child{width:100%}',
-      /* 📇 판 X1044 — 오늘 볼 분 명단 (넓은 화면) */
-      '.hv2 .qlist{display:flex;flex-direction:column;gap:6px}',
-      '.hv2 .ql-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:2px solid transparent;border-radius:16px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}',
-      '.hv2 .ql-r:hover{border-color:var(--blue-l)}',
-      '.hv2 .ql-r.on{border-color:var(--blue);background:var(--blue-l)}',
-      '.hv2 .ql-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
-      '.hv2 .ql-m b{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.hv2 .ql-m b i{font-style:normal;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-l);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}',
-      '.hv2 .ql-m small{font-size:14px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.hv2 .ql-s{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:42%}',
-      '.hv2 .ql-s em{font-style:normal;font-size:13px;font-weight:700;color:#0a7a46;background:#e7f7ee;border-radius:8px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
-      '.hv2 .ql-s em.d{color:#7a4b00;background:#fff4dc}',
-      '.hv2 .ql-g{flex:none;font-size:20px;color:var(--sub2)}',
+      /* 📇 판 X1044 — 넓은 화면 카드: 누르는 칸은 오른쪽 창 한 곳 · 600클럽 「했어요」 도 창의 기록 한 칸이 대신 */
+      '.hv2 .qc.dk .c6x-b{display:none}',
+      '.hv2 .qc.dk .hm-door{margin:10px 0 0}',
+      '.hv2 .qc.dk .qgo{display:block;margin-top:10px;font-size:13px;font-weight:700;color:var(--sub2);text-align:center}',
       /* ⚠ 판 X510 — 마지막 카드는 「끝에 맞춰」 멈춥니다. 시안처럼 카드 폭이 「100% - 28px」 라 마지막 카드의 왼쪽 끝은
            스크롤 끝보다 멀어 멈출 자리가 없었고, 넘기면 두 번째 카드로 튕겨 돌아왔습니다(라이브에서 넘겨 보고 찾음). */
       '.hv2 .qc:last-child:not(:only-child){scroll-snap-align:end}',
@@ -2627,12 +2618,15 @@
   function cardHtml(x, i) {
     var key = Q(x.key), nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
     var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
-    var h = '<div class="qc" data-i="' + i + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
+    var dk = qlOn();
+    var h = '<div class="qc' + (dk ? ' dk' : '') + '" data-i="' + i + '" data-k="' + E(x.key) + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (!dk && x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
     /* 🗜 판 X1012 — 🙋 이분 상황(첫 통화)은 「왜 지금」 밑 한 줄 · 누르면 도와드릴 것이 다 뜨는 판(helpSheet) · 📍 지금 상황도 이 자리 */
-    if (isCall(x)) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
+    if (isCall(x) && !dk) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
     h += sitHtml(x);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
+    /* 📇 판 X1044 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
+    if (dk) return h + T(function () { return g.HM_DOOR.html(x); }, '') + '<span class="qgo">오른쪽 창에서 이어서 — 결과 · 보낼 글 · 다음 분</span></div>';
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
        (사장님 말씀 2026-12-07 「오늘 연락할 사람이 두 곳 … 하나로 만들어서 … 오늘에서 뜨도록」).
@@ -3028,37 +3022,60 @@
     var ans = T(function () { return g.cqaAnsHtml(id, a); }, '') || '';
     return '<div class="qask" onclick="HOME_V2.askAfter()"><div class="q">🙋 ' + E(strip(a.q.ask)) + '</div>' + ans + '</div>';
   }
-  /* 📇 판 X1044 — 오늘 볼 분 명단 (넓은 화면). 칸이 서는 자는 index 의 cusSideFit 하나 — 그 자는 #hv2 가 서야 참이라
-     처음 그릴 때는 같은 문턱(1280)만 봅니다. 문턱을 넘나들면 qlFit 이 다시 그립니다. */
-  var QL_W = null;
+  /* 📇 판 X1044 — 사장님 말씀 (2026-12-18) 「오늘 고객을 클릭하면 오른쪽에 바로 고객의 현상황 로드맵이 같이 뜨게」 →
+     「아니야 왼쪽은 지금 그대로인데,, 지금 만났어요 뭐 클릭하는거 다 없애고 상품전략기 내용 붙이고, 오른쪽에 고객 내용들어가면
+       어디까지 진행되었는지로 바로 같이 연동되도록」.
+     넓은 화면(오른쪽 고객 창 칸이 서는 곳 · 1280 이상)에서 —
+       ① 왼쪽 「지금 이분」 카드는 그대로 옆으로 넘기되, 누르는 칸(결과 · 보낼 글 · 만났어요 · 단계 도구 · 다음)은 걷고
+          <b>상품전략기 내용</b>(HM_DOOR.html 그대로 — 꺼낼 한 줄 · 담보 · 이번 달 상품)을 붙입니다. 누르는 일은 오른쪽 창 한 곳 (5번).
+       ② 보고 있는 카드가 바뀌면 <b>오른쪽 창이 그분으로 따라갑니다</b> — 그 창 맨 위 띠 · 단계 띠가 「어디까지 왔나」 를 보입니다.
+          여는 길은 이름과 같은 crmGo 하나. 창에서 「이분 끝 · 다음 분」 으로 넘어가면 왼쪽 카드도 그분으로 넘어갑니다.
+       ★ 「지금 어느 분인가」 는 고객 창이 아는 한 곳(cusQIs · cusQCur) — 여기서 따로 기억하지 않습니다 (5번).
+     폰(칸이 없는 곳)과 1280 아래는 예전 카드 그대로 — 거기는 오른쪽 창이 없어 단추를 걷으면 할 길이 없습니다 (6번). */
+  var QL_W = null, QL_T = 0, QL_GO = 0, QL_H = 0, QL_AUTO = 0;   /* QL_AUTO — 저절로 여는 것은 처음 한 번(✕ 로 닫으면 넘길 때까지 닫힌 채) */   /* QL_H — 손이 카드 줄에 닿은 때(휠 · 손가락 · 누름 · 키) */   /* QL_GO — 방금 넘겨서 창을 바꾸라 한 때(창이 바뀌는 동안 다시 그려도 카드를 되돌리지 않게) */
   function qlOn() { return g.innerWidth >= 1280 && typeof g.cusSideFit === 'function'; }
   function qlFit() { var w = qlOn(); if (QL_W !== null && w !== QL_W) { QL_W = w; try { paint(); } catch (e) {} } QL_W = w; }
-  function qlIdOf(x) { return x && (x.k === 'db' || x.k === 'appt') ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : ''; }
-  function qlistHtml(list) {
-    if (QL_W === null) {
-      QL_W = qlOn();
-      try { g.addEventListener('resize', function () { g.clearTimeout(qlistHtml.t); qlistHtml.t = g.setTimeout(qlFit, 160); }); } catch (e0) {}
-    }
-    return '<div class="qlist" id="hv2List">' + list.map(function (x) {
-      var nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
-      var why = String(T(function () { return g.hmWhy(x); }, '') || E(x.s || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      var a = T(function () { return c6ActOf(x); }, ''), A = a ? C6_ACT[a] : null;
-      var D = T(function () { return doorOf(x); }, null);
-      return '<button type="button" class="ql-r' + (qlIs(x) ? ' on' : '') + '" data-k="' + E(x.key) + '" onclick="HOME_V2.qpick(\'' + Q(x.key) + '\')">' +
-        '<span class="av">' + E(nm.charAt(0)) + '</span>' +
-        '<span class="ql-m"><b>' + E(nm) + '님' + (stg ? ' <i>' + E(stg) + '</i>' : '') + '</b><small>' + why + '</small></span>' +
-        '<span class="ql-s">' + (A ? '<em>' + A.e + ' ' + E(A.t) + ' ' + A.p + 'P</em>' : '') +
-        (D && D.cat ? '<em class="d">🧭 ' + E(D.lab) + '</em>' : '') + '</span><span class="ql-g">›</span></button>';
-    }).join('') + '</div>';
+  function qlInit() {
+    if (QL_W !== null) return;
+    QL_W = qlOn();
+    try { g.addEventListener('resize', function () { g.clearTimeout(qlInit.t); qlInit.t = g.setTimeout(qlFit, 160); }); } catch (e0) {}
   }
-  /* 「지금 어느 분인가」 는 고객 창이 아는 한 곳(cusQCur) — 여기서 따로 기억하지 않습니다 (5번) */
-  /* 같은 분이 두 줄(배정 줄 · 고객 365일 줄 — 이어진 분)이면 두 줄 다 불이 켜집니다 — 묻는 자는 cusQIs 하나.
-     창 안 「이분 끝 · 다음 분」 은 오늘을 다시 그리므로(hmQfin) 불도 그때 따라갑니다 */
+  function qlIdOf(x) { return x && (x.k === 'db' || x.k === 'appt') ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : ''; }
   function qlIs(x) { return !!x && T(function () { return g.CUS_OVER.on; }, false) && !!T(function () { return g.cusQIs(x); }, false); }
-  function qlMark(key) { var L = el('hv2List'); if (L) [].forEach.call(L.children, function (n) { n.classList.toggle('on', n.getAttribute('data-k') === key); }); }
-  function qpick(key) {
-    qlMark(key);
-    var x = rowOf(key); crmGo(qlIdOf(x), key);
+  /* 보는 카드 → 오른쪽 창. 넘기는 동안 여러 번 부르지 않게 잠깐 기다렸다 한 번.
+     넘겨서(byHand) 온 때만 떠 있는 창을 바꿉니다 — 다시 그리기만 한 때는 창이 비었을 때만 엽니다
+     (오른쪽에서 찾아 연 다른 분을 다시 그릴 때마다 빼앗지 않게) */
+  function qh() { QL_H = Date.now(); }
+  function qlSync(i, byHand) {
+    if (!qlOn()) return;
+    /* 다시 그릴 때 앱이 넘긴 자리를 되살려도 scroll 이 납니다 — 손이 닿은 뒤 잠깐 안의 scroll 만 「넘김」 으로 셉니다 */
+    if (byHand && Date.now() - QL_H > 2500) byHand = false;
+    if (!byHand && T(function () { return g.CUS_OVER.on; }, false)) { QL_AUTO = 1; return; }
+    if (!byHand && QL_AUTO) return;
+    g.clearTimeout(QL_T);
+    QL_T = g.setTimeout(function () {
+      var r = el('hv2Rail'), c = r && r.children[i], key = c && c.getAttribute('data-k'); if (!key) return;
+      var x = rowOf(key); if (!x || qlIs(x)) return;
+      QL_GO = Date.now(); QL_AUTO = 1;
+      crmGo(qlIdOf(x), key);
+    }, 350);
+  }
+  /* 다시 그린 뒤 — 창에 이미 오늘 분이 떠 있으면 왼쪽 카드를 그분으로(창이 「다음 분」 으로 넘긴 때) · 아니면 첫 카드를 창에 */
+  function qlAfter() {
+    QL_H = 0;   /* 다시 그린 뒤 되살린 자리의 scroll 은 손이 아님 — 앞서 넘긴 손을 여기서 지웁니다 */
+    if (!qlOn()) return;
+    g.setTimeout(function () {
+      var r = el('hv2Rail'); if (!r || !r.children.length) return;
+      if (Date.now() - QL_GO < 2500) return;
+      for (var k = 0; k < r.children.length; k++) {
+        if (qlIs(rowOf(r.children[k].getAttribute('data-k')))) {
+          var w = r.children[0].offsetWidth + 10;
+          if (Math.round(r.scrollLeft / (w || 1)) !== k) r.scrollLeft = k * w; else dots();
+          return;
+        }
+      }
+      var w0 = r.children[0].offsetWidth + 10; qlSync(Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w0 || 1)))), false);
+    }, 300);
   }
   function railHtml(L) {
     var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
@@ -3079,7 +3096,7 @@
       (fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
             '<button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
-          : (list.length ? (qlOn() ? '오늘 ' + list.length + '분 · 누르면 오른쪽에 그분 로드맵' : '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '')) : '')) + '</span></div>';
+          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '') + (qlOn() ? ' · 오른쪽에 그분 창' : '') : '')) + '</span></div>';
     if (!list.length) {
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
         (fm ? E(fm.t) + ' 는 오늘 목록에서 다 챙겼어요' : '오늘 볼 분을 다 챙겼어요') + '</div>';
@@ -3088,17 +3105,11 @@
       if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
       return h;
     }
-    /* 📇 판 X1044 — 사장님 말씀 (2026-12-18) 「오늘 고객을 클릭하면 오른쪽에 바로 고객의 현상황 로드맵이 같이 뜨게 …
-       지금 오른쪽은 갖추고 있고, 그걸 맞추어서 같이 띄우자」 · 「중복적인 칸이 있는건 별로고 한명한명 따라가는게 아니라」.
-       넓은 화면(오른쪽 고객 창 칸이 서는 곳)에서는 카드 대신 <b>오늘 볼 분 명단</b> — 줄을 누르면 오른쪽에 그분 창(로드맵 ·
-       보낼 글 · 뉴스 · 단계 길 · 결과 한 번)이 뜹니다. 카드에 있던 것은 전부 그 창에 있어 왼쪽에 또 세우지 않습니다 (5번).
-       ★ 여는 길은 이름과 같은 하나(crmGo) — 새로 짓지 않습니다. 폰(칸이 없는 곳)은 예전 카드 그대로. */
-    if (qlOn()) { h += qlistHtml(list); }
-    else
-    h += '<div class="qrail" id="hv2Rail" onscroll="HOME_V2.dots()">' + list.map(cardHtml).join('') + '</div>';
+    if (qlOn()) qlInit();
+    h += '<div class="qrail" id="hv2Rail" onscroll="HOME_V2.dots(1)" onwheel="HOME_V2.qh()" ontouchstart="HOME_V2.qh()" onpointerdown="HOME_V2.qh()" onkeydown="HOME_V2.qh()">' + list.map(cardHtml).join('') + '</div>';
     /* 점은 시안처럼 여덟 개까지 — 카드가 많으면(팀원 화면은 100장 넘음) 점 하나가 여러 장을 맡습니다.
        ⚠ 판 X511 전에는 카드 수만큼 점을 세워, 147장이면 점 147개(1,600px 넘는 줄)가 섰습니다. */
-    if (list.length > 1 && !qlOn()) {
+    if (list.length > 1) {
       var nd = Math.min(DOT_MAX, list.length), dh = '';
       for (var di = 0; di < nd; di++) dh += '<i class="' + (di === 0 ? 'on' : '') + '"></i>';
       h += '<div class="dots" id="hv2Dots">' + dh + '</div>';
@@ -5164,7 +5175,8 @@
     C6_PAINT = false; C6_MEMO = null;
     var r2 = el('hv2Rail'); if (r2 && l) r2.scrollLeft = l;
     dots();
-    try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}   /* 📇 판 X824 — 넓은 화면이면 오른쪽에 고객 창 칸(index.html cusSide*) · 자리가 모자라면 오늘을 한 줄로 */
+    try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}
+    qlAfter();   /* 📇 판 X824 — 넓은 화면이면 오른쪽에 고객 창 칸(index.html cusSide*) · 자리가 모자라면 오늘을 한 줄로 */
     try { bal(); } catch (e2) {}
   }
   /* ⚖️ 판 X592 — 사장님 말씀 「좌우 칸 대칭 맞추고」. 넓은 화면(두 칸)에서만:
@@ -5395,7 +5407,7 @@
     jvbOff: function () { JVB.off = true; var b = el('hv2Jvb'); if (b && b.parentNode) b.parentNode.removeChild(b); },
     misSay: function (i) { return MIS[i] ? misSay(MIS[i]) : null; }, misPlan: function (i) { return MIS[i] ? misPlan(MIS[i]) : []; },
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
-    crm: crmGo, qpick: qpick, act: actSheet, actData: actData, bal: bal,
+    crm: crmGo, qh: qh, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
     c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6EdCk: c6EdCk, c6EdAdd: c6EdAdd, c6EdDel: c6EdDel, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
@@ -5503,7 +5515,7 @@
   /* 카드 i 번째(0부터) → 점 몇 번째. 카드가 점보다 많으면 고르게 나눠 맡깁니다(첫 장 = 첫 점, 끝 장 = 끝 점) */
   var DOT_MAX = 8;
   function dotOf(i, n) { return n <= DOT_MAX ? i : Math.round(i * (DOT_MAX - 1) / (n - 1)); }
-  function dots() {
+  function dots(byHand) {
     var r = el('hv2Rail'); if (!r || !r.children.length) return;
     var w = r.children[0].offsetWidth + 10, i = Math.round(r.scrollLeft / (w || 1)), d = el('hv2Dots');
     i = Math.max(0, Math.min(r.children.length - 1, i));
@@ -5513,6 +5525,7 @@
     var c = r.children[i]; if (c && c.offsetHeight) r.style.height = (c.offsetHeight + 4) + 'px';
     var nth = el('hv2Nth'); if (nth) nth.textContent = String(i + 1);   /* 🤖 판 X1007 — 몇 번째 */
     jvbAt(i);
+    qlSync(i, byHand === 1);   /* 📇 판 X1044 — 보는 카드 → 오른쪽 창 */
   }
   g.HOME_V2 = API;
   /* 옛 홈 단추가 부르는 이름 — 점(.) 없는 함수여야 check-hmclick 이 「부르는 함수가 있다」 고 읽습니다 */
