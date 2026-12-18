@@ -259,12 +259,13 @@
       /* 📋 단계별 미션 다섯 칸 (판 X665) — 옷은 바로 위 .act-r 과 같은 꼴, 칸만 넷 → 다섯 */
       '.hv2 .stm{margin:4px 0 2px;padding:11px 4px 2px;border-top:1px solid var(--line2)}',
       '.hv2 .stm-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 8px;gap:8px}',
-      '.hv2 .stm-h b{font-size:16px;font-weight:800}.hv2 .stm-h span{font-size:13px;color:var(--sub2);text-align:right}',
+      '.hv2 .stm-h b{font-size:16px;font-weight:800;white-space:nowrap}.hv2 .stm-h span{font-size:13px;color:var(--sub2);text-align:right}',
       '.hv2 .stm-r{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}',
       '.hv2 .stm-r button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;padding:7px 2px;border-radius:14px;background:#F7F9FC;text-align:center}',
       '.hv2 .stm-r em{font-style:normal;font-size:12px;font-weight:800;color:var(--blue);line-height:1.25}',
       '.hv2 .stm-r b{font-size:21px;font-weight:800;line-height:1.15}',
       '.hv2 .stm-r b i{font-style:normal;font-size:12px;font-weight:700;color:var(--sub2)}',
+      '.hv2 .stm-r.stm1 em{font-size:13px}.hv2 .stm-r.stm1 b i{font-size:13px}.hv2 .stm-r.stm1 small.mo{margin-top:3px;padding-top:3px;border-top:1px dashed #D1D6DB;color:var(--sub,#4E5968);font-weight:700}.hv2 .stm-r.stm1 small.mo b{font-size:14px}',
       '.hv2 .stm-r small{font-size:11px;color:var(--sub2);line-height:1.3}',
       '.hv2 .stm-r button.on{background:var(--blue-l);box-shadow:inset 0 0 0 1.5px var(--blue)}',
       '.hv2 .stm-r button.ok{background:var(--green-l)}.hv2 .stm-r button.ok em{color:var(--green)}',
@@ -284,6 +285,7 @@
       '.hv2 .stm .stm-r em{font-size:13px}.hv2 .stm .stm-r b{font-size:28px;line-height:1.1}.hv2 .stm .stm-r small{font-size:12.5px;word-break:keep-all}',
       '.hv2 .stm .stm-r button.ok{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green)}.hv2 .stm .stm-r button.ok b{color:var(--green)}',
       '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
+      '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
       '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
       '.hv2 .stm .act-r.act5 button{min-height:64px;background:#F7F9FC}.hv2 .stm .act-r.act5 em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
       '.hv2 .stm .act-r.act5 button{position:relative}.hv2 .stm .act-r.act5 b{font-size:21px}.hv2 .stm .act-r.act5 small{font-size:12px}',
@@ -494,6 +496,35 @@
       '.hv2 .qhd{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}',
       '.hv2 .qhd b{font-size:18px;font-weight:800}',
       '.hv2 .qhd span{font-size:13px;color:var(--sub2);font-weight:600}',
+      /* 🧭 판 X1055 — 오늘 한 화면: ◀▶ · 600클럽 한 줄 · 📅 일정 · 동선 · 언제·어디 · 🎣 한 줄 · 단추 둘 (글씨는 13px 아래로 안 내림) */
+      '.hv2 .qnv{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}',
+      '.hv2 .qnv button{width:40px;height:36px;border:1px solid var(--line,#E5E8EB);border-radius:10px;background:#fff;color:var(--ink,#191F28);font-size:14px;font-weight:800;cursor:pointer}',
+      '.hv2 .c6ck{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}',
+      '.hv2 .c6ck>span,.hv2 .c6ck>button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;background:#F2F4F6;color:var(--sub,#4E5968);font:inherit;font-size:13.5px;font-weight:700;border:0}',
+      '.hv2 .c6ck>span.y{background:#E8F3FF;color:#1B64DA}.hv2 .c6ck b{color:inherit;font-weight:900}',
+      '.hv2 .c6ck>button{background:#FFF4E5;color:#B25E09;cursor:pointer}.hv2 .c6ck small{font-size:13px;font-weight:600}',
+      '.hv2 .tlx{margin:12px 0 4px;padding:12px;border:1px solid var(--line,#E5E8EB);border-radius:16px;background:#fff}',
+      '.hv2 .tlx-h{display:flex;align-items:center;gap:6px}.hv2 .tlx-h b{font-size:15.5px;font-weight:800;margin-right:auto;white-space:nowrap}',
+      '.hv2 .tlx-h span{font-size:13px;color:var(--sub2);font-weight:700}',
+      '.hv2 .tlx-h button{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:0 10px;border:1px solid var(--line,#E5E8EB);border-radius:999px;background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:var(--ink,#191F28);cursor:pointer}',
+      '.hv2 .tlx-h button.on{background:#191F28;border-color:#191F28;color:#fff}',
+      '.hv2 .tlx-r{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.hv2 .tlx-r::-webkit-scrollbar{display:none}',
+      '.hv2 .tlx-r button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line,#E5E8EB);background:#F9FAFB;font:inherit;font-size:14px;font-weight:800;color:var(--ink,#191F28);cursor:pointer;text-align:left}',
+      '.hv2 .tlx-r button small{font-size:13px;font-weight:600;color:var(--sub2)}',
+      '.hv2 .tlx-r button.ap{background:#E8F3FF;border-color:#C9E2FF;color:#1B64DA}',
+      '.hv2 .tlx-r button.gp{background:#E6F9F1;border-color:#B5EBD3;color:#0A8F5A;border-style:dashed}.hv2 .tlx-r button.gp.on{border-style:solid;background:#0A8F5A;color:#fff}.hv2 .tlx-r button.gp.on small{color:#fff}',
+      '.hv2 .tlx-e{margin-top:8px;font-size:13.5px;color:var(--sub2)}.hv2 .tlx-w{margin-top:10px}',
+      '.hv2 .qwhere{margin:6px 0 2px;font-size:13.5px;font-weight:700;color:var(--sub,#4E5968)}',
+      '.hv2 .qwhere button{border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
+      '.hv2 .qdoor{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF8E6;font-size:14.5px;line-height:1.5;color:var(--ink,#191F28);font-weight:600}',
+      '.hv2 .qdoor small{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--sub2);font-weight:600}.hv2 .qdoor small span{flex:1;min-width:0}',
+      '.hv2 .qdoor small button{flex:0 0 auto;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
+      '.hv2 .qdoor i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--sub2,#6B7684)}',
+      '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
+      '.hv2 .qb2 .go,.hv2 .qb2 .gr{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;border:0}',
+      '.hv2 .qb2 .go{flex:1;background:var(--blue,#3182F6);color:#fff}.hv2 .qb2 .gr{flex:0 0 112px;background:#F2F4F6;color:var(--sub,#4E5968)}',
+      '.hv2 .qsk{display:block;margin:8px auto 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--sub2);cursor:pointer;min-height:32px}',
+      '.hv2 .hello .yb{min-height:36px;padding:0 12px;border:1px solid var(--line,#E5E8EB);border-radius:999px;background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:var(--ink,#191F28);cursor:pointer;margin-right:4px}',
       /* 시안 그대로 flex-start — 라이브는 카드 길이가 분마다 많이 달라(첫 전화 카드가 김) 줄 높이를
          <b>지금 보는 카드</b>에 맞춥니다(dots 가 넘길 때마다 맞춤) — 짧은 카드 밑에 큰 빈칸이 안 생깁니다 */
       '.hv2 .qrail{display:flex;align-items:flex-start;gap:10px;transition:height .2s;overflow-y:hidden;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 4px}',
@@ -1013,7 +1044,9 @@
     var meB = typeof g.meV2Open === 'function' ? '<button type="button" class="mebtn" onclick="meV2Open()" aria-label="나 — 알람 · 공지 · 설정">🙋</button>' : '';
     /* 🤖 자비스 — 시안 오른쪽 위 「자비스에게 말로 묻기」(openJarvis · 판 X530). 🙋 나 옆에 */
     var jvB = can('apexmap') ? '<button type="button" class="mebtn" onclick="HOME_V2.ai()" aria-label="자비스에게 묻기 · AI 도우미">🤖</button>' : '';
-    return '<div class="hello"><span>' + E(nm) + '님, ' + (n ? '오늘 <b>' + n + '분</b> 남았어요' : '오늘 할 일 끝! 🎉') + '</span><span class="hb">' + jvB + meB + '</span></div>';
+    /* 🧭 판 X1055 — A 「봤어요」 를 누른 날은 어제 돌아보기가 인사 줄 단추 하나(🤖 어제 nP ›) — 누르면 다시 펴짐(yrvOpen) */
+    var yb = T(function () { if (!yrvSeen()) return ''; var gp = /class="jv-gap"/.test(part(jvHtml)); return '<button type="button" class="yrv-o yb" onclick="HOME_V2.yrvOpen()" title="' + E(yrvSum()) + '">🤖 어제' + (gp ? ' <b style="color:#F04452">⚠</b>' : '') + ' ›</button>'; }, '');
+    return '<div class="hello"><span>' + E(nm) + '님, ' + (n ? '오늘 <b>' + n + '분</b> 남았어요' : '오늘 할 일 끝! 🎉') + '</span><span class="hb">' + yb + jvB + meB + '</span></div>';
   }
   /* 이번 달 목표 — monthly_perf(목표·실적, 만원) + 진행 중 예상(pexSum, 원 → 만원) */
   function monHtml() {
@@ -1098,6 +1131,21 @@
     if (rest > 0) { R.push({ e: '📞', t: '통화 ' + rest + '통', p: rest * C6_PT.ta }); rest = 0; }
     return { n: n, met: met, left: left, con: con, pol: pol, sns: sns, p: p, ep: ep, goal: goal, R: R,
       bits: [['📞', '통화', n, C6_PT.ta], ['🤝', '만남', met, C6_PT.meet], ['✍️', '계약', con, C6_PT.con], ['📄', '증권전달', pol, C6_PT.pol], ['📣', 'SNS', sns, C6_PT.sns]] };
+  }
+  /* 🧭 판 X1055 — F <b>600클럽 오늘 한 것</b> 한 줄 — 수는 c6Data 가 이미 센 그것(D.bits · 새로 안 셈) · 🎓 교육은 오늘 일정이 있으면 누르면 참석 ✓(c6EdCk 그대로).
+     목표 수(「/14」 같은)는 적지 않습니다 — 하루 목표는 점수(30P) 한 곳이고, 무엇을 얼마나는 펴면 나오는 자비스 권유가 말함 (0-1번). */
+  function c6CkHtml(D) {
+    if (!D || !D.bits) return '';
+    var h = D.bits.filter(function (b) { return b[1] !== '계약' || b[2]; }).map(function (b) {
+      return '<span class="' + (b[2] ? 'y' : '') + '">' + b[0] + ' ' + E(b[1]) + ' <b>' + (b[1] === 'SNS' ? (b[2] ? '✓' : '—') : b[2]) + '</b></span>';
+    }).join('');
+    var td = ymdPlus(0), Ed = T(function () { return c6EdDay(td); }, []) || [], P = T(function () { return c6Plan(); }, null), on = (P && P.ed) || [];
+    if (Ed.length) {
+      var nx = Ed.filter(function (e) { return on.indexOf(e.id) < 0; })[0];
+      h += nx ? '<button type="button" onclick="HOME_V2.c6EdCk(\'' + Q(nx.id) + '\')">🎓 교육 ☐ <small>' + E(String(nx.t || nx.nm || '').slice(0, 10)) + '</small></button>'
+        : '<span class="y">🎓 교육 <b>✓</b></span>';
+    }
+    return '<div class="c6ck">' + h + '</div>';
   }
   function c6Say(D) {
     if (!D) return '';
@@ -1477,6 +1525,10 @@
     /* 배정 줄을 아직 못 읽었으면 <b>아무 칸도 안 세웁니다</b> — 0 은 「없다」 가 아니라 「모른다」 입니다 (1번) */
     if (!T(function () { return g.AR.loaded; }, false)) return '';
     var tot = 0, gT = 0;
+    /* 🧭 판 X1055 — F 칸 하나에 <b>오늘 · 이번 달 두 숫자</b>(사장님 고름 2026-12-17 「B · 카드 다섯 · 두 층」 · 목각 오늘_한화면) — 따로 서던 이번 달 줄(stmMonHtml)을 칸 안으로.
+       이번 달 수는 그 줄과 같은 자 actData 하나(TA 통화 · AP 약속 · PC 제안·청약 · 증권 전달 · CS 관리·청구) · 명단은 좁힌 머리의 「📊 N월 명단」(actSheet 그대로) */
+    var AD = T(function () { return actData(); }, null), mo = AD ? (+AD.ym.slice(5)) + '월' : '';
+    var monN = function (k) { return !AD ? null : k === 'ta' ? AD.taN : k === 'ap' ? AD.ap.length : k === 'pc' ? AD.pc.length : k === 'pdel' ? AD.pdel.length : k === 'cs' ? AD.cs.length : null; };
     var h = STM.map(function (m) {
       var c = stmRows(m, L).length, o = stmOff(m, L).length, gl = m.goal ? m.goal() : 0, num = c + o;
       var gp = stmGap(m.k).length;   /* 판 X683 — 그 단계 빈칸 수(사람 수 · 세는 자는 jvGaps) */
@@ -1485,10 +1537,12 @@
       if (STM_F === m.k) cls.push('on');
       if (gl && c >= gl) cls.push('ok');
       if (o) cls.push('late');
-      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stmPop(\'' + m.k + '\')">' +   /* 📋 판 X825 — 누르면 그 단계 분들 한 판(남은 · 마친 · 밀린) */
+      /* 🧭 판 X1055 — F 누르면 「지금 이분」 이 그 단계 분들만(다시 누르면 전체) · 한 판(남은 · 마친 · 밀린)은 좁힌 머리의 「📋 한눈에」 (판 X825 stmPop 그대로) */
+      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
         '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
-        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +
+        '<small>' + (o ? '<b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +
+        (monN(m.k) != null ? '<small class="mo">' + mo + ' <b>' + monN(m.k) + '</b></small>' : '') +
         '</button>';   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
     }).join('');
     var f = STM_F ? stmOf(STM_F) : null;
@@ -1498,24 +1552,12 @@
     return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
       /* 🤖 판 X1007 — 합계 「N분」 · 「정보 빈칸 N분」 은 뺌(사람 수는 인사 한 줄, 빈칸은 어제 돌아보기 🛰 줄 한 곳 · 목각 ①).
          ★ 칸마다 수는 그대로 서므로 <b>그 수가 무엇인지</b>는 남깁니다 — 「다섯 단계 · 오늘 챙길 분」 (0-1번 · check-stmis) */
-      (tot ? '다섯 단계 · 오늘 챙길 분 — 칸을 누르면 한눈에' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
+      (tot ? '다섯 단계 · 오늘 챙길 분 · 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
       /* 📋 판 X1039 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
-      '<div class="stm-r"><span class="lgd">오늘</span>' + h + '</div>' + T(function () { return stmMonHtml(); }, '') + T(function () { return pcBarHtml(); }, '') +
+      '<div class="stm-r stm1">' + h + '</div>' + T(function () { return pcBarHtml(); }, '') +
       (T(function () { return !!g.TOOLS_GUIDE.col; }, false) ? '<button type="button" class="stm-fl" onclick="tgFocus(\'' + Q((f && f.fl) || '') + '\')">🧭 단계마다 여는 메뉴 · 도구에서 흐름으로 <i>›</i></button>' : '') +   /* 🧭 판 X1002 */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
-  /* 📊 판 X1015 — 사장님 말씀 (2026-12-17) 「단계별과 12월 영업활동을 매칭해서 한번에 보이게」.
-     ★ 단계 다섯 칸(오늘 챙길 분) 바로 밑에 <b>같은 다섯 칸 · 같은 차례</b>로 이번 달 영업활동 — 위 = 오늘, 아래 = 12월.
-     ★ 세는 자는 그대로 actData 하나(TA 통화 · AP 약속 · PC 제안·청약 · CS 관리·청구) + 증권 전달은 전달일이 이번 달인 분(pdel).
-     ★ 누르면 그 명단(actSheet) — 예전 「📊 영업활동」 네 칸과 같은 길. 따로 서던 네 칸(actHtml)은 이 줄로 들어옴(빼지 않음 · 사장님 「영업활동 네칸은 빼지마」). */
-  function stmMonHtml() {   /* 📊 판 X1015 — 단계 표 바로 밑에 그 달 영업활동 다섯 칸(옛 actHtml 모양 그대로 · 증권 전달 한 칸 보탬) — 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」 */
-    var D = actData(); if (!D) return '';
-    var t = function (k, lab, n, sm) { return '<button type="button" onclick="HOME_V2.act(\'' + k + '\')"><em>' + lab + '</em><b>' + n + '</b><small>' + sm + '</small></button>'; };
-    return '<div class="act"><div class="act-h"><b>📊 ' + (+D.ym.slice(5)) + '월 영업활동</b><span>누르면 명단 · 이름은 CRM</span></div><div class="act-r act5"><span class="lgd">' + (+D.ym.slice(5)) + '월</span>' +
-      t('ta', 'TA', D.taN, '이번 달 통화') + t('ap', 'AP', D.ap.length, '이번 달 약속') + t('pc', 'PC', D.pc.length, '제안·청약' + (D.won.length ? ' · 계약 ' + D.won.length : '')) +
-      t('pdel', '증권', D.pdel.length, '이번 달 전달') + t('cs', 'CS', D.cs.length, '관리·청구') + '</div></div>';
-  }
-
   /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
   function stmOffHtml(m, off) {
     var SHOW = 12, w = T(function () { return g.tdoWait(m.st[0]); }, 0);
@@ -1887,7 +1929,8 @@
     var m = MIS[k], say = T(function () { return misSay(m); }, null);
     /* 🤖 판 X1007 — 「30P 중 0P」 는 600클럽 줄 한 곳 · 여기는 <b>오늘 다듬을 한 가지</b>(어제 돌아보기 · 🌙 에서 고른 것)를 같이 적음 */
     var tu = T(function () { var o = tuneMine(), D = o ? null : yrvDay(ymdPlus(-1)), a = o || yrvTune(D); return a ? tuneOf(a.k) : null; }, null);
-    if (m.j === 'call' && T(function () { return c6Data(); }, null)) say = { t: tu ? '✏️ 오늘 다듬을 것 — ' + tu[1] + ' ' + tu[2] : '아래 「지금 이분」 카드부터 — 600클럽 권유 차례' };
+    /* 🧭 판 X1055 — 📞 고객관리 차례면 바로 밑이 그 카드 — 「아래 카드부터」 한 줄은 안 세움(다듬을 것을 고른 날만 그 한 줄) */
+    if (m.j === 'call' && T(function () { return c6Data(); }, null)) { if (!tu) return ''; say = { t: '✏️ 오늘 다듬을 것 — ' + tu[1] + ' ' + tu[2] }; }
     else if (tu && say && say.t) say = { t: '✏️ ' + tu[2] + ' · ' + say.t };
     return '<button type="button" class="now1" onclick="HOME_V2.mis(' + k + ')"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + ' · 지금 할 일</span>' +
       '<b>' + m.e + ' ' + E(m.t) + '</b><small>' + E(say && say.t ? say.t : S[k].sub) + '</small></span><span class="ar">›</span></button>';
@@ -1915,14 +1958,16 @@
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>');
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (!all) h += part(function () { return nowHtml(S); });   /* 🧭 판 X998 — 지금 할 일 한 줄 */
-    h += part(function () { return g.INW_NWS ? g.INW_NWS.line() : ''; });   /* ⭐ 판 X1030 — 오늘 보낼 뉴스 한 줄(몸은 apex-insight-news.js · 고르는 자 nwsBuild 하나) */
-    h += part(function () { return g.INW_DUE && g.INW_DUE.one ? g.INW_DUE.one() : ''; });   /* 👆 판 X1008 — 오늘 한 분씩(한 장 흐름 할 일을 카드 한 장 · 큰 단추 하나로 · 몸은 apex-insight-news.js todayOneHtml) */
+    /* 🧭 판 X1055 — ⭐ 보낼 뉴스 · 👆 오늘 한 분씩 두 줄은 「지금 이분」 카드 <b>밑</b>으로 옮김(빼지 않음) — 600클럽 · 단계 · 일정 · 카드가 한눈에 이어지게(목각 오늘_한화면) */
+    var tail = part(function () { return g.INW_NWS ? g.INW_NWS.line() : ''; }) +   /* ⭐ 판 X1030 — 오늘 보낼 뉴스 한 줄(몸은 apex-insight-news.js · 고르는 자 nwsBuild 하나) */
+      part(function () { return g.INW_DUE && g.INW_DUE.one ? g.INW_DUE.one() : ''; });   /* 👆 판 X1008 — 오늘 한 분씩(한 장 흐름 할 일을 카드 한 장 · 큰 단추 하나로 · 몸은 apex-insight-news.js todayOneHtml) */
     if (all) h += '<div class="mis-ok">오늘 미션 완료 🎉 수고 많으셨어요</div>' + part(function () { return eveHtml(L); });
     /* 📋 판 X665 — 단계별 다섯 칸. 미션 다섯 칸(행동)과 <b>다른 물음</b>이라 이름을
        나눕니다 — 위 「n / 5」 는 <b>오늘 미션을 몇 칸 끝냈나</b>, 이 칸은
        <b>어느 단계에 몇 분이 있나</b> 입니다. 한 이름을 둘에 쓰면 사장님이
        같은 물음에 두 답을 보십니다 (0-1번). */
     h += part(function () { return stmHtml(L); });
+    var tl = part(tlHtml); if (tl) { TL_ON = true; h += tl; }   /* 🧭 판 X1055 — G 📅 오늘 일정 · 동선 한 칸(단계 표와 카드 사이) */
     var cur = -1; S.forEach(function (x, k) { if (cur < 0 && !x.done) cur = k; });
     /* 🎯 판 X599 — <b>지금 할 미션은 줄을 펼쳐 그 자리에서 끝냅니다.</b>
        예전에는 「자비스가 짠 순서」 를 폈는데 그 단추가 거의 다 <b>다른 화면으로 보내는 것</b>
@@ -1952,7 +1997,8 @@
     }).join('');
     /* 🏆 판 X733 의 이번 달 600클럽 칸은 판 X814 부터 「고객관리 [600클럽]」 을 펴면 그 안에(cmsHtml) */
     /* 📊 영업활동 네 칸은 미션 카드 안 그대로 — 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」 */
-    if (!CM) h += part(actHtml);   /* 📊 판 X1015 — 600클럽 판은 영업활동이 단계 표 아래 줄(stmMonHtml)로 들어감 */
+    if (!CM) h += part(actHtml);   /* 📊 판 X1015 · 🧭 X1055 — 600클럽 판은 그 달 영업활동이 단계 칸마다 「N월 n」 으로 들어감(stmHtml) */
+    h += tail;
     MIS_ALL = all;
     /* 🛰 판 X668 — 사장님 고름 (2026-12-01) 「챙기는 중 → 미션 안으로」(12차 시안 거둠 중 하나만).
        따로 서던 한 칸을 미션 카드 <b>맨 아래</b>로 — 칸 안 모양 · 누르면 여는 시트는 그대로이고 자리만 옮깁니다.
@@ -1986,6 +2032,7 @@
         '<span class="mis-t"><b>고객관리 [600클럽]</b><small class="c6f-s">' + E(st.done ? '오늘 고객관리 끝 👏' : sub) + '</small>' +
         '</span>' +   /* 🤖 판 X1007 — 정보 빈칸 경고 · 「n분」 딱지는 뺌(빈칸은 어제 돌아보기 · 사람 수는 인사 한 줄) */
         '<span class="c6f-p' + (D.p >= D.goal ? ' ok' : '') + '">' + D.p + ' / ' + D.goal + 'P</span><span class="c6f-ar">' + (C6_OPEN ? '⌃' : '⌄') + '</span></button>' +
+        T(function () { return c6CkHtml(D); }, '') +   /* 🧭 판 X1055 — F 오늘 한 것 한 줄(펴지 않아도 보임) */
         (C6_OPEN ? T(function () { return c6RecHtml(); }, '') + T(function () { return c6PoolHtml(MIS_PL); }, '') + part(c6MonHtml) +
           '<button type="button" class="cms-more c6f-pg" onclick="go(\'c600\')">🏆 600클럽 한 화면으로 크게 보기 ›</button>' : '') +   /* 판 X884 — 메뉴의 그 화면 */
         (on && only !== 'head' ? '<div class="mis-now">' + railHtml(L) + '</div>' : '') +
@@ -2620,13 +2667,23 @@
     var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
     var dk = qlOn();
     var h = '<div class="qc' + (dk ? ' dk' : '') + '" data-i="' + i + '" data-k="' + E(x.key) + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + '</div>' + (!dk && x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
+    h += T(function () { return whereHtml(x, why); }, '');   /* 🧭 판 X1055 — H 언제 · 어디(「왜 지금」 이 이미 말한 것은 빼고) */
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
     /* 🗜 판 X1012 — 🙋 이분 상황(첫 통화)은 「왜 지금」 밑 한 줄 · 누르면 도와드릴 것이 다 뜨는 판(helpSheet) · 📍 지금 상황도 이 자리 */
     if (isCall(x) && !dk) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
     h += sitHtml(x);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
     /* 📇 판 X1044 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
-    if (dk) return h + T(function () { return g.HM_DOOR.html(x); }, '') + '<span class="qgo">오른쪽 창에서 이어서 — 결과 · 보낼 글 · 다음 분</span></div>';
+    /* 🧭 판 X1055 — 폰도 같은 짧은 카드(목각 오늘_눌러보기): 🎣 한 줄(C) + 큰 단추 하나(E · 첫 통화면 📞) + ✍ 결과만.
+       결과 · 보낼 말 · 다음 분은 누르면 뜨는 고객 창(폰 = 아래에서 올라오는 판 cusOver · 넓은 화면 = 오른쪽 창)에서 — 고객 창이 없는 판만 예전 긴 카드 */
+    if (dk || typeof g.cusOverTry === 'function') {
+      var tel0 = isCall(x) ? T(function () { return g.hmTelOf(x); }, '') : '';
+      var b1 = tel0 ? '<a class="go" href="tel:' + E(String(tel0).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
+        : '<button type="button" class="go" onclick="HOME_V2.pass(\'' + key + '\')">💬 이 말로 보내기</button>';
+      return h + T(function () { return doorHtml(x); }, '') +
+        '<div class="qb2">' + b1 + '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button></div>' +
+        (dk ? '' : '<button type="button" class="qsk" onclick="hmSkip(\'' + key + '\')">오늘은 뒤로</button>') + '</div>';
+    }
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
        (사장님 말씀 2026-12-07 「오늘 연락할 사람이 두 곳 … 하나로 만들어서 … 오늘에서 뜨도록」).
@@ -3077,6 +3134,95 @@
       var w0 = r.children[0].offsetWidth + 10; qlSync(Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w0 || 1)))), false);
     }, 300);
   }
+  /* ══ 🧭 판 X1055 — <b>오늘 한 화면</b> (사장님 말씀 2026-12-18 「이 흐름대로 만들기」 · 목각 docs/mokgak/오늘_눌러보기.html · 오늘_폰PC_점검.html) ══
+     ★ 새 셈 · 새 저장이 없습니다 — 일정은 「내 캘린더」 원본(mcalItems · mcalDay · 🟢 네이버가 이미 섞여 옴), 약속은 hmRtAppts,
+       가는 김에 들를 분은 hmRtNear, 거리는 오늘 동선과 같은 자(GEO · legs · 길찾기 · 아니면 「(어림)」), 꺼낼 한 줄은 HM_DOOR 한 곳.
+     ★ G 📅 오늘 일정 · 동선 한 칸 = 시간 줄 + 빈 시간 → 근처 분 + 🗺 지도(있던 동선 판 HOME_V2.route) + 📆 이번 주(있던 weekHtml 을 그 자리에서 폄).
+       예전 「📅 오늘 일정 · 동선」 접힌 칸(plan · 이번 주 · 오늘 어디로?)은 이 칸이 서면 안 세움 — 같은 것이 두 곳에 서지 않게 (5번).
+     ★ H 카드 맨 위 「📍 동네 · 약속에서 N km · ⏰ 시각」 — 동네를 모르면 지어내지 않고 「📍 동네 적기 ›」 (1번).
+     ★ I 약속이 있는 날은 카드 차례 = 약속 → 그 동네 가는 김에 → 다음 약속 → 나머지(연락). 없는 날은 예전 🌱 가벼운 분부터 그대로. */
+  var TL_ON = false, TL_WK = false, NEAR_F = false;
+  function hmMin(s) { var m = String(s || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function tlItems() {
+    var it = T(function () { return g.mcalItems(); }, null); if (!it) return null;
+    WK_IT = it;
+    var L = (T(function () { return g.mcalDay(it, ymd(new Date())); }, []) || []).filter(function (z) { return z && (z.k === 'appt' || z.k === 'nv' || z.k === 'my') && hmMin(z.s) != null; });
+    return L.sort(function (a, b) { return hmMin(a.s) - hmMin(b.s); });
+  }
+  function tlNearRows() { return (T(function () { return g.hmRtAppts(); }, []) || []).length ? (T(function () { return g.hmRtNear(); }, []) || []) : []; }
+  function tlHtml() {
+    var L = tlItems(); if (!L) return '';
+    var A = T(function () { return g.hmRtAppts(); }, []) || [], near = tlNearRows(), R = route();
+    var idOf = function (z) { if (z.k !== 'appt') return ''; var hm = String(z.s || '').slice(0, 5), m = A.filter(function (a) { return a.nm === String(z.t || '') && (!a.hm || a.hm === hm); }); return m.length === 1 ? m[0].id : ''; };
+    var rgOf = function (z) { var id = idOf(z), a = id ? A.filter(function (x) { return x.id === id; })[0] : null; return a && a.rg ? a.rg : ''; };
+    var ev = '', gapDone = false;
+    L.forEach(function (z, i) {
+      if (i && !gapDone && near.length) {
+        var gp = hmMin(z.s) - hmMin(L[i - 1].s);
+        if (gp >= 120) { gapDone = true; ev += '<button type="button" class="gp' + (NEAR_F ? ' on' : '') + '" onclick="HOME_V2.tlNear()">빈 ' + Math.floor(gp / 60) + '시간<small>근처 ' + near.length + '분 ›</small></button>'; }
+      }
+      var id = idOf(z), rg = rgOf(z), nm = z.k === 'nv' ? '🟢 ' + String(z.t || '') : z.k === 'my' ? String(z.t || '') : nameOf({ t: z.t }) + '님';
+      ev += '<button type="button" class="' + (z.k === 'appt' ? 'ap' : 'ot') + '"' + (id ? ' onclick="HOME_V2.crm(\'' + Q(id) + '\',\'\')"' : ' onclick="HOME_V2.tlWeek()"') + '>' +
+        E(String(z.s || '').slice(0, 5)) + ' ' + E(z.k === 'appt' ? '약속' : WK_KO[z.k] || '일정') + '<small>' + E(rg ? '📍 ' + rg : nm) + '</small></button>';
+    });
+    if (!gapDone && near.length) ev += '<button type="button" class="gp' + (NEAR_F ? ' on' : '') + '" onclick="HOME_V2.tlNear()">가는 김에<small>근처 ' + near.length + '분 ›</small></button>';
+    var sub = L.length ? '' : '<div class="tlx-e">오늘 시각이 잡힌 일정이 없어요 — 🗺 지도에서 동네를 고르면 하루를 묶어 드려요</div>';
+    return '<div class="tlx" id="hv2Tl"><div class="tlx-h"><b>📅 오늘 일정 · 동선</b>' +
+      (R.km != null ? '<span>' + E(kmTxt(R.km, R.real)) + '</span>' : '') +
+      '<button type="button" onclick="HOME_V2.route()">🗺 지도 ›</button><button type="button" class="' + (TL_WK ? 'on' : '') + '" onclick="HOME_V2.tlWeek()">📆 이번 주 ' + (TL_WK ? '▴' : '›') + '</button></div>' +
+      (ev ? '<div class="tlx-r">' + ev + '</div>' : '') + sub + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
+  }
+  /* H — 언제 · 어디 한 줄. 동네 = 배정 줄(region · dong) · 거리 = 오늘 첫 약속 자리에서(같은 자 legs) · 약속이면 그 시각 */
+  function whereHtml(x, why) {
+    var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || x.db || '') : '';
+    if (!id && cliOf(x)) id = T(function () { return g.olDbOf(x.id); }, '') || '';
+    var r = id ? T(function () { return g.hdbRow(id); }, null) : null;
+    var M = (!r && x && x.k === 'appt') ? metRow(x) : null; if (M) { id = M.id; r = T(function () { return g.hdbRow(id); }, null); }
+    var rg = r ? [r.region, r.dong].filter(Boolean).join(' ') : '';
+    var bits = [], tm = x && x.k === 'appt' ? (String(x.s || '').match(/^\d{1,2}:\d{2}/) || [''])[0] : '';
+    if (tm) bits.push('⏰ ' + tm + ' 약속');
+    var A = T(function () { return g.hmRtAppts(); }, []) || [];
+    if (rg && id && A.length && A[0].id !== id) {
+      var p0 = ptOf(GEO[A[0].id]), p1 = ptOf(GEO[id]);
+      if (!GEO[id] && !GEO_OFF) geoLoad([id]);
+      if (p0 && p1) { var Lg = legs([p0, p1]); bits.push('약속에서 ' + kmTxt(Lg.km, Lg.real)); }
+    }
+    var w0 = strip(why || '');
+    if (tm && w0.indexOf(tm) >= 0) bits = bits.filter(function (b) { return b.indexOf(tm) < 0; });   /* 「왜 지금」 이 이미 시각을 말하면 또 안 적음 */
+    var rgIn = rg && w0.indexOf(rg) >= 0;
+    if (rgIn && !bits.length) return '';
+    return '<div class="qwhere">' + (rg ? (rgIn ? '' : '📍 ' + E(rg)) : '<button type="button" onclick="' + nmGo(x) + '">📍 동네 적기 ›</button>') + (bits.length ? (rg && rgIn ? '' : ' · ') + E(bits.join(' · ')) : '') + '</div>';
+  }
+  /* C — 🧭 상품전략 한 줄(꺼낼 한 줄 + 이번 달 1위) · 「더 보기」 = 상품전략기 그 걱정으로(hmDoorGo) — 말은 HM_DOOR 한 곳 */
+  var PASS = {};   /* E — 카드의 「💬 이 말로 보내기」 가 고객 창 「💬 보낼 말」 로 넘기는 한 줄(이 화면이 떠 있는 동안만 · 저장 없음) */
+  function doorLine(x) {
+    var P = T(function () { return g.HM_DOOR.pick(x); }, null); if (!P) return null;
+    var t = P.by === 'none' ? '' : (T(function () { return g.HM_DOOR.line(P); }, '') || ''), top = false;
+    /* 걱정을 모르면 — 「이번 달 1위」(HM_DOOR_TOP.top) 가 맨 앞에 선 갈래의 여는 말(MK_TALK 에 적힌 그 글 · 새로 안 지음 · 1번) */
+    if (!t) T(function () { var TP = g.HM_DOOR_TOP, id = TP.top.id; for (var c in TP.cats) if (TP.cats[c][0] && TP.cats[c][0].id === id) { t = g.HM_DOOR.line({ cat: c, band: P.band }) || ''; top = !!t; break; } return 1; }, 0);
+    var D = doorOf(x);
+    return { t: t, top: top, cat: P.by === 'none' ? '' : (P.cat || ''), band: D.band, lab: D.lab, prod: D.prod };
+  }
+  function doorHtml(x) {
+    var D = doorLine(x); if (!D) return '';
+    return '<div class="qdoor">🎣 <b>꺼낼 한 줄</b>' + (D.t ? ' — “' + E(D.t) + '”' + (D.top ? ' <i>걱정을 몰라 이번 달 1위로 여는 말</i>' : '') : ' — 걱정을 아직 몰라요 · 이번 달 1위로 여는 말') +
+      '<small><span>🏆 ' + E(D.prod) + ' · 이번 달 1위 (소식지 기준)</span><button type="button" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
+  }
+  /* I — 약속이 있는 날의 카드 차례 */
+  function routeOrd(list) {
+    var A = T(function () { return g.hmRtAppts(); }, []) || []; if (!A.length || list.length < 2) return null;
+    var near = tlNearRows(), nrg = {}, used = {}, out = [];
+    near.forEach(function (n) { if (n && n.id) nrg[n.id] = T(function () { return g.hmRtKey(n.sub || ''); }, n.sub || ''); });
+    var idOf = function (x) { return x.k === 'db' ? x.id : x.k === 'appt' ? (x.id || x.db || (metRow(x) || {}).id || '') : ''; };
+    A.forEach(function (a) {
+      var ak = T(function () { return g.hmRtKey(a.rg || ''); }, a.rg || '');
+      list.forEach(function (x, i) { if (!used[i] && idOf(x) === a.id) { used[i] = 1; out.push(x); } });
+      list.forEach(function (x, i) { var id = idOf(x); if (!used[i] && id && nrg[id] && nrg[id] === ak) { used[i] = 1; out.push(x); } });
+    });
+    if (!out.length) return null;
+    list.forEach(function (x, i) { if (!used[i]) out.push(x); });
+    return out;
+  }
   function railHtml(L) {
     var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
     /* 📋 판 X665 — <b>미션 이름을 누르면 그 단계 분들만</b> 섭니다 (사장님 말씀
@@ -3092,12 +3238,22 @@
       gpL = T(function () { return stmGap(fm.k); }, []) || [];   /* 판 X683 — 그 단계 고객 정보 빈칸 */
       list = lightOrd(T(function () { return stmRows(fm, L); }, []) || []);
     }
+    /* 🧭 판 X1055 — G 「빈 시간 · 근처 N분」 을 누르면 그 분들만(가는 김에) · I 약속 있는 날은 동선 차례 */
+    var nf = null, ro = null;
+    if (!fm && NEAR_F) {
+      var nid = {}; tlNearRows().forEach(function (n) { if (n && n.id) nid[n.id] = 1; });
+      nf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && nid[x.id || x.db || '']; });
+    }
+    if (nf) list = nf; else if (!fm) { ro = T(function () { return routeOrd(list); }, null); if (ro) list = ro; }
+    var nav = list.length > 1 ? '<span class="qnv"><button type="button" aria-label="앞 분" onclick="HOME_V2.prev()">◀</button><button type="button" aria-label="다음 분" onclick="HOME_V2.nextNow()">▶</button></span>' : '';
     var h = '<div class="qhd"><b>지금 이분</b><span>' +
-      (fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
-            '<button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
+      (nf ? '🟢 빈 시간 · 근처 ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.tlNear()">✕ 전체</button>' :
+       fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
+            '<button type="button" class="stm-x" onclick="HOME_V2.stmPop(\'' + fm.k + '\')">📋 한눈에</button><button type="button" class="stm-x" onclick="HOME_V2.act(\'' + fm.k + '\')">📊 이번 달 명단</button><button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
-          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '') + (qlOn() ? ' · 오른쪽에 그분 창' : '') : '')) + '</span></div>';
+          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? (ro ? ' · 동선 차례' : ' · 가벼운 분부터') : '') + (qlOn() ? ' · 오른쪽에 그분 창' : '') : '')) + nav + '</span></div>';
     if (!list.length) {
+      if (nf) return h + '<div class="qempty"><b>🟢</b>근처 분이 오늘 목록엔 없어요 — 🗺 지도에서 그 동네 분들을 보세요</div>';
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
         (fm ? E(fm.t) + ' 는 오늘 목록에서 다 챙겼어요' : '오늘 볼 분을 다 챙겼어요') + '</div>';
       if (fm && gpL.length) h += T(function () { return stmGapHtml(fm, gpL); }, '');
@@ -3497,15 +3653,17 @@
     if (!any) return '';   /* 일주일 다 비었으면 빈 점 일곱은 안 세움 */
     return '<div class="yrv-d"><span>지난 7일</span>' + h + '<small>● 목표 · ◐ 조금</small></div>';
   }
+  function yrvSeen() { return T(function () { return g.localStorage.getItem(YRV_LS); }, '') === ymdPlus(0) && !YRV_OPEN; }
+  function yrvSum() { var D = T(function () { return yrvDay(ymdPlus(-1)); }, null); return !D ? '어제 …' : !D.any ? '어제 기록 없음' : '어제 ' + D.p + 'P'; }   /* 「N / 30P」 꼴은 오늘 점수(🏆 줄) 한 곳만 (판 X1007 · 5번) */
   function yrvHtml() {
     var yd = ymdPlus(-1), td = ymdPlus(0), D = T(function () { return yrvDay(yd); }, null);
     var tm = tuneMine(), tn = tm ? { k: tm.k, why: tm.d === td ? '오늘 고른 것' : '어제 퇴근할 때 고른 것' } : yrvTune(D), TU = tn ? tuneOf(tn.k) : null;
-    var seen = T(function () { return g.localStorage.getItem(YRV_LS); }, '') === td && !YRV_OPEN;
+    var seen = yrvSeen();
     var jv = part(jvHtml);   /* 🛰 챙기는 중은 이 카드 맨 아래 한 줄(오른쪽 칸 표에서 뺌 · LAY_OLD) */
     var head = '<div class="yrv-h"><span class="yrv-a">🤖</span><span class="yrv-t"><b>어제 돌아보기</b><small>자비스 · ' + E(yrvMd(yd)) + '</small></span>';
-    var sum = !D ? '읽는 중…' : !D.any ? '기록 없음' : '어제 ' + D.p + 'P';   /* 「N / 30P」 꼴은 오늘 점수(🏆 줄) 한 곳만 — 같은 꼴 둘이면 어느 게 오늘인지 헷갈림 (판 X1007 · 5번) */
-    if (seen) return '<div class="yrv min">' + head + '<button type="button" class="yrv-o" onclick="HOME_V2.yrvOpen()">' + E(sum) + ' ›</button></div>' +
-      (TU ? '<button type="button" class="yrv-tl" onclick="HOME_V2.tune()">✏️ 오늘 다듬을 것 <b>' + TU[1] + ' ' + E(TU[2]) + '</b></button>' : '') + jv + '</div>';
+    /* 🧭 판 X1055 — A 봤으면 「🤖 어제 nP ›」 는 인사 줄 단추(helloHtml) · 여기는 🛰 챙기는 중 한 줄만(없으면 아무것도 안 섬).
+       ✏️ 오늘 다듬을 것은 「지금 할 일」 한 줄(nowHtml)이 이미 말함 · 🛰 챙기는 중은 단추를 눌러 펴면 그 안에(빈칸이 있으면 단추에 ⚠) — 같은 말을 두 곳에 안 세움 (5번) */
+    if (seen) return '';
     var h = '<div class="yrv">' + head + '</div>';
     if (!D) h += '<div class="yrv-e">어제 기록을 읽는 중이에요</div>';
     else if (!D.any) h += '<div class="yrv-e">어제 기록이 없어요 — 오늘부터 쌓여요</div>';
@@ -3833,7 +3991,7 @@
     if (sh) return '';
     if (k === 'mon') return layMb(monHtml());
     if (k === 'insc') return fold('insc', inscHtml());
-    if (k === 'plan') return fold('plan', fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)));
+    if (k === 'plan') return TL_ON ? '' : fold('plan', fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)));   /* 🧭 판 X1055 — 미션 카드에 📅 오늘 일정 · 동선(tlHtml)이 섰으면 안 세움(같은 것 두 곳 X) */
     if (k === 'steps') return layMb(fold('steps', T(stepsHtml, '')));
     if (k === 'road') return fold('road', T(roadHtml, ''));
     if (k === 'menu') return T(menuHtml, '');
@@ -3860,6 +4018,7 @@
   function myEdit(fn) { var o = layGet(); fn(o); laySet(o); paint(); sheet(myHtml()); }
 
   function html() {
+    TL_ON = false;
     jvFresh();                                   /* ⚡ 이번 그리기는 처음부터 — jvData · misItems (7번) */
     T(function () { return g.hmStepsFresh(); }, 0);   /* ⚡ 오늘 할 일도 — 판 X600 (7번) */
     var L = T(function () { return g.hmLeft(); }, { list: [], all: 0 });
@@ -3885,7 +4044,7 @@
     var sh = shortOn(), LY = layGet();
     return topHtml() + T(function () { return g.fstHtml('home'); }, '') +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
       (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
-      (part(yrvHtml) || layMb(part(jvHtml))) +   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위 · 봤으면 한 줄) */
+      (part(yrvHtml) || (yrvSeen() ? '' : layMb(part(jvHtml)))) +   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위) · 🧭 판 X1055 봤으면 인사 줄 「🤖 어제 ›」 단추 하나(챙기는 중도 그 안) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
       /* ✂ 판 X819 — 사장님 말씀 (2026-12-11) 「4번은 … 뺄후보 3개 빼고, 3개는 펼치기 버튼을 제대로 만든뒤」.
        뺀 셋 = 👣 다섯 걸음(📊 영업활동 · 600클럽과 겹침) · 📇 내 고객 한눈에(고객관리 명단과 겹침) · ☰ 다른 메뉴(🧰 도구 한 곳과 겹침).
@@ -5173,6 +5332,7 @@
     try { box.innerHTML = html(); }
     catch (e) { C6_PAINT = false; C6_MEMO = null; fallback(e); return; }
     C6_PAINT = false; C6_MEMO = null;
+    if (RAIL_TO && Date.now() - RAIL_TO.at < 1500) l = RAIL_TO.l;   /* 🧭 판 X1055 — ◀ ▶ 로 넘기던 중이면 그 목적지(멈춘 반쯤 자리 → 스냅이 앞 카드로 되돌리던 것) */
     var r2 = el('hv2Rail'); if (r2 && l) r2.scrollLeft = l;
     dots();
     try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}
@@ -5494,6 +5654,20 @@
     sent: function (key, k) { API.copy(key, k); try { g.hmQfin(key); } catch (e) {} },
     ch: function (c) { CH = c; try { g.HM_TAMSG.setCh(c); } catch (e) {} paint(); },
     next: function (i) { var r = el('hv2Rail'); if (!r || !r.children.length) return; var n = r.children[(i + 1) % r.children.length]; r.scrollTo({ left: n.offsetLeft - r.offsetLeft, behavior: 'smooth' }); },
+    /* 🧭 판 X1055 — D ◀ ▶ (· PC ← → 키) · 지금 보는 카드에서 한 장씩 — 넘기면 오른쪽 창도 따라감(dots → qlSync) */
+    nextNow: function () { railStep(1); },
+    prev: function () { railStep(-1); },
+    tlNear: function () { NEAR_F = !NEAR_F; STM_F = ''; paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
+    tlWeek: function () { TL_WK = !TL_WK; paint(); },
+    /* E — 「💬 이 말로 보내기」: 이 카드의 🎣 한 줄을 고객 창 「💬 보낼 말」 맨 위로 넘기고 그분 창을 엶(넓은 화면이면 오른쪽 창 그대로) */
+    pass: function (key) {
+      var x = rowOf(key); if (!x) return;
+      var D = doorLine(x), t = D && D.t ? D.t : '';
+      var id = x.k === 'db' || x.k === 'appt' ? (x.id || x.db || (metRow(x) || {}).id || '') : '', cid = cliOf(x);
+      if (t) { PASS.t = t; PASS.db = id; PASS.cid = cid; g.HV2_PASS = PASS; }
+      crmGo(x.k === 'db' || x.k === 'appt' ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : '', x.key || '');   /* 이름을 누른 것과 같은 길(nmGo · crmGo) — 고객 창 · 배정 DB 창 둘 다 그 글을 「💬 보낼 말」 맨 위에 */
+      try { g.setTimeout(function () { T(function () { var b = el('cv2Send'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 1; }, 0); }, 700); } catch (e) {}
+    },
     dots: dots,
     day: function (i) { SEL = i; WK_MON = false; paint(); },
     recPic: function (k) { recPic(k); },
@@ -5514,6 +5688,25 @@
   };
   /* 카드 i 번째(0부터) → 점 몇 번째. 카드가 점보다 많으면 고르게 나눠 맡깁니다(첫 장 = 첫 점, 끝 장 = 끝 점) */
   var DOT_MAX = 8;
+  var RAIL_TO = null;
+  function railStep(d) {
+    var r = el('hv2Rail'); if (!r || !r.children.length) return;
+    var w = r.children[0].offsetWidth + 10, i = Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w || 1))));
+    var n = r.children[(i + d + r.children.length) % r.children.length];
+    QL_H = Date.now();   /* 손으로 넘긴 것 — 오른쪽 창이 따라감(qh 와 같은 자) */
+    RAIL_TO = { l: n.offsetLeft - r.offsetLeft, at: Date.now() };   /* 넘기는 사이 다시 그려져도(거리 · 좌표가 늦게 옴) 가던 자리로 — paint 가 읽음 */
+    r.scrollTo({ left: RAIL_TO.l, behavior: 'smooth' });
+  }
+  /* PC ← → — 오늘 화면이고 글 칸에 쓰는 중이 아닐 때만 */
+  try {
+    g.document.addEventListener('keydown', function (e) {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target, tg = t && t.tagName ? t.tagName.toUpperCase() : '';
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return;
+      if (!el('hv2Rail') || !el('hv2Rail').offsetParent || T(function () { return g.CUS_OVER.on && !g.CUS_SIDE.on; }, false)) return;
+      railStep(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault();
+    });
+  } catch (eK) {}
   function dotOf(i, n) { return n <= DOT_MAX ? i : Math.round(i * (DOT_MAX - 1) / (n - 1)); }
   function dots(byHand) {
     var r = el('hv2Rail'); if (!r || !r.children.length) return;

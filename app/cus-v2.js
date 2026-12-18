@@ -159,6 +159,18 @@
       '.cv2 .r1c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}',
       '.cv2 .r1c button{min-height:52px;border-radius:12px;background:var(--blue-l);color:var(--blue);font-size:15px;font-weight:800;text-align:center;line-height:1.2;padding:4px 2px}',
       '.cv2 .r1c button small{display:block;font-size:13px;font-weight:600;opacity:.8}',
+      /* 🧭 판 X1055 — J 📅 약속 잡혔어요 · B 💬 보낼 말(결과 바로 밑) */
+      '.cv2 .r1c button.ap{background:#191F28;color:#fff}',
+      '.cv2.cv2db{padding:0;max-width:none;margin:0 0 16px}',
+      '.cv2.cv2db .r1c{display:block;margin-bottom:10px}',
+      '.cv2.cv2db .r1c button.ap{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+      '.cv2 .snd{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px}',
+      '.cv2 .snd .bub{margin-top:8px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:#FEE500;color:#191F28;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:keep-all}',
+      '.cv2 .snd .snb{display:flex;gap:8px;margin-top:10px}',
+      '.cv2 .snd .snb button{min-height:50px;border-radius:14px;font-size:15.5px;font-weight:800;flex:0 0 96px;background:#F2F4F6;color:#4E5968}',
+      '.cv2 .snd .snb button.kk{flex:1;background:#FEE500;color:#191F28}',
+      '.cv2 .snd .oth{display:block;width:100%;margin-top:8px;text-align:left;font-size:14px;font-weight:800;color:var(--blue);min-height:40px;background:none}',
+      '.cv2 .snd .oth small{font-size:13px;font-weight:600;color:var(--sub2,#8B95A1)}',
       '.cv2 .fd{background:#fff;border-radius:var(--r);margin-top:10px}',
       '.cv2 .fd>summary{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 16px;cursor:pointer;list-style:none}',
       '.cv2 .fd>summary::-webkit-details-marker{display:none}',
@@ -629,16 +641,6 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + b.join('') + '</div>';
   }
   /* 고객 화면 칸 — 오늘 보낼 만한 글 한 통을 카톡 말풍선으로 미리 · 누르면 보내기 화면 */
-  function sayHtml(c) {
-    if (!g.MSG_V2) return '';
-    var L = sayItems(c), it = L[0]; if (!it) return '';
-    var tx = String(T(function () { return it.text('kakao'); }, '') || '');
-    return '<div class="sec"><b>안부 카톡 · 문자</b><small>' + L.length + '가지 글</small></div>' +
-      '<button type="button" class="sayc" onclick="cusV2Say()"><span class="lb">' + E(it.lb) + '</span>' +
-      '<span class="bub">' + E(tx.length > 90 ? tx.slice(0, 90) + '…' : tx) + '</span>' +
-      '<span class="go">💬 카톡 · ✉️ 문자로 보내기 ›</span></button>';
-  }
-
   /* 시트 — 시안 .sheet/.dim 그대로(#cv2Sheet 아래로만) */
   function sheet(inner) {
     var d = g.document, dim = el('cv2Dim'), sh = el('cv2Sheet');
@@ -820,9 +822,84 @@
     if (!R.length) return '';
     return '<div class="rec1"><div class="sec1"><b>✍️ 기록 한 칸</b><small>누르면 「다음엔 언제?」</small></div>' +
       '<input class="r1in" id="cv2Note" maxlength="140" placeholder="들은 말 한 줄 — 통화하면서 바로">' +
-      '<div class="r1c">' + R.map(function (r) {
+      '<div class="r1c">' + (T(function () { return typeof g.HOME_V2.sched === 'function'; }, false) ? '<button type="button" class="ap" onclick="cusV2Appt()">📅 약속 잡혔어요<small>언제 · 몇 시</small></button>' : '') +
+      R.map(function (r) {
         return '<button type="button" data-res="' + E(r[0]) + '" onclick="cusV2Res(\'' + Q(r[0]) + '\')">' + E(r[1]) + '<small>' + r[2] + '일 뒤</small></button>';
       }).join('') + '</div></div>';
+  }
+  /* 🧭 판 X1055 — B <b>💬 보낼 말</b>을 결과 바로 밑에(사장님 말씀 2026-12-18 「이 흐름대로 만들기」 · 목각 오늘_눌러보기).
+     ★ 글은 있던 sayItems 한 곳(이분께 맞춘 글 · 여정 오늘 칸 TA 글 · 안부) — 오늘 카드에서 「💬 이 말로 보내기」 를 눌러 왔으면
+       그 카드의 🎣 한 줄(HM_DOOR · HV2_PASS)을 맨 위에 「🎣 카드에서 넘어옴」 으로. 보내기 화면은 MSG_V2 하나(「보냈어요」 = 접촉 기록 한 줄).
+     ★ 「다른 글 고르기」 = 같은 보내기 화면의 글 목록 + 📰 이분께 맞는 뉴스(🔎 이분 자세히 맨 위 그 칸)를 폄. 새 저장 없음. */
+  function passOf(c) {
+    var P = g.HV2_PASS, d = dbRow();
+    if (!P || !P.t) return '';
+    if ((P.cid && P.cid === c.id) || (P.db && d && d.id === P.db)) return P.t;
+    return '';
+  }
+  function sendItems(c) {
+    var L = sayItems(c), t = passOf(c);
+    if (t) L.unshift({ lb: '🎣 카드에서 넘어옴', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return t; } });
+    return L;
+  }
+  function sendHtml(c) {
+    if (!g.MSG_V2) return '';
+    var L = sendItems(c), it = L[0]; if (!it) return '';
+    var tx = String(T(function () { return it.text('kakao'); }, '') || '');
+    return '<div class="snd" id="cv2Send"><div class="sec1"><b>💬 보낼 말</b><small>' + E(it.lb) + '</small></div>' +
+      '<div class="bub">' + E(tx.length > 140 ? tx.slice(0, 140) + '…' : tx) + '</div>' +
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기</button><button type="button" onclick="cusV2SendCopy()">📋 복사</button></div>' +
+      '<button type="button" class="oth" onclick="cusV2Other()">다른 글 고르기 › <small>보낼 글 ' + L.length + ' · 뉴스 한 장 · 약속 안내</small></button></div>';
+  }
+  function sendGo(ch) {
+    var c = cur(); if (!c || !g.MSG_V2) return;
+    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말', ch: ch || 'kakao', items: sendItems(c),
+      onSent: function (it, chn) {
+        try { g.cmTouchAdd(c.id, (it && it.k ? 'TA 카톡 · ' : '안부 · ') + strip(it ? it.lb : '').replace(/^\S+\s/, ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
+      } });
+  }
+  function sendCopy() {
+    var c = cur(); if (!c) return;
+    var it = sendItems(c)[0], tx = it ? String(T(function () { return it.text('kakao'); }, '') || '') : '';
+    if (tx && typeof g.copyText === 'function') g.copyText(tx);
+  }
+  function other() {
+    sendGo('kakao');   /* 보내기 화면에서 글 목록을 고른다 — 맨 앞이 지금 보이는 그 글 */
+  }
+  /* 🧭 판 X1055 — B · E · J 를 <b>배정 DB 창</b>(index.html cusDbHtml · CRM 에만 있는 분)에도. 오늘 카드의 대부분이 이 분들입니다.
+     ★ 글은 있던 것만 — 카드에서 넘어온 🎣 한 줄(HV2_PASS) · 그 단계 첫 마디(APEX_STAGE.script). 없으면 칸을 안 세움(지어내지 않음 · 1번).
+     ★ 약속은 고객 일정(schedOpen · 고객 명단용)이 아니라 그 줄의 통화 기록 약속 칸 — 있던 crmSoloOpen(id,'call') 하나 (5번). 서버 안 부름 · 새 저장 없음. */
+  var DBS = null;
+  function dbItems(r) {
+    var out = [], P = g.HV2_PASS;
+    if (P && P.t && P.db && P.db === r.id) out.push({ lb: '🎣 카드에서 넘어옴', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return P.t; } });
+    var S = T(function () { return g.APEX_STAGE.script(r.stage, r.source); }, null);
+    if (S && S.say) out.push({ lb: '📜 ' + (S.t || (r.stage + ' 첫 마디')), note: 'TA 스크립트 · 이분 단계', text: function () { return S.say; } });
+    return out;
+  }
+  function dbSendHtml(r) {
+    if (!r || !r.id) return '';
+    try { css(); } catch (e0) {}
+    var L = g.MSG_V2 ? dbItems(r) : [], it = L[0], tx = it ? String(T(function () { return it.text('kakao'); }, '') || '') : '';
+    DBS = r;
+    var ap = typeof g.crmSoloOpen === 'function' ? '<div class="r1c"><button type="button" class="ap" onclick="crmSoloOpen(\'' + Q(r.id) + '\',\'call\')">📅 약속 잡혔어요<small>언제 · 몇 시 — 통화 기록에</small></button></div>' : '';
+    if (!tx && !ap) return '';
+    return '<div class="cv2 cv2db">' + ap + (tx ? '<div class="snd" id="cv2Send"><div class="sec1"><b>💬 보낼 말</b><small>' + E(it.lb) + '</small></div>' +
+      '<div class="bub">' + E(tx.length > 140 ? tx.slice(0, 140) + '…' : tx) + '</div>' +
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기</button><button type="button" onclick="cusV2DbSend(1)">📋 복사</button></div>' +
+      (L.length > 1 ? '<button type="button" class="oth" onclick="cusV2DbSend()">다른 글 고르기 › <small>보낼 글 ' + L.length + '</small></button>'
+        : typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
+  }
+  function dbSend(copy) {
+    var r = DBS; if (!r) return;
+    var L = dbItems(r);
+    if (copy) { var tx = L[0] ? String(T(function () { return L[0].text('kakao'); }, '') || '') : ''; if (tx && typeof g.copyText === 'function') g.copyText(tx); return; }
+    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객') + '님', tel: r.phone || '', title: '💬 보낼 말', ch: 'kakao', items: L });
+  }
+  /* J — 📅 약속 잡혔어요: 오늘 화면의 그 「일정 넣기」 판(이분이 골라진 채 · 오늘/내일/모레 · 시각) — 넣으면 앱 달력 · 오늘 「📅 오늘 일정 · 동선」 에 섬 */
+  function appt() {
+    var c = cur(); if (!c) return;
+    try { g.HOME_V2.sched({ cid: c.id }); } catch (e) {}
   }
   function rec(key) {
     var c = cur(); if (!c) return;
@@ -830,8 +907,11 @@
     var v = (el('cv2Note') || {}).value || '', n = el('cuwNote');
     if (n) n.value = v;
     T(function () { g.CUW.how = g.CUW.how || '전화'; return 1; }, 0);
+    /* 🧭 판 X1055 — 결과를 누르면 600클럽이 저절로 셈(통화 · 만남은 기록에서) — 실제로 오른 만큼만 알려 드림(c6Info 같은 자 · 안 올랐으면 말 안 함) */
+    var p0 = T(function () { return g.c6Info().now.p; }, null);
     if (typeof g.cuwRes === 'function') g.cuwRes(c.id, key);
     var e = el('cv2Note'); if (e) e.value = '';
+    if (p0 != null) try { g.setTimeout(function () { var N = T(function () { return g.c6Info().now; }, null); if (N && N.p > p0 && typeof g.toast === 'function') g.toast('🏆 600클럽 +' + (N.p - p0) + 'P — 오늘 ' + N.p + ' / ' + N.goal + 'P'); }, 1500); } catch (e2) {}
   }
   /* 최근 셋 — 기록 칸(logHtml)을 그대로 쓰되 「＋ 기록 남기기」 는 위 기록 한 칸이 맡습니다 */
   function log3Html(c) { return part(logHtml, c).replace(/<button type="button" class="more" onclick="cusV2Log\(\)">＋ 기록 남기기<\/button>/, ''); }
@@ -856,10 +936,11 @@
     var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
     /* 📰 판 X1030 — 보낸 뒤 흐름(위 📣) 앞에 「보낼 것」 한 줄 — 이분 상황 · 관심으로 ⭐ 창(몸은 apex-insight-news.js INW_NWS.who) */
     inw = T(function () { return g.INW_NWS ? g.INW_NWS.who(c.id, 'nwsw') : ''; }, '') + inw;
-    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
+    /* 🧭 판 X1055 — 안부 카톡 · 문자(sayHtml)는 첫 화면 「💬 보낼 말」(sendHtml)로 올라감 — 접힌 칸에 같은 글이 또 서지 않게 (5번) */
+    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
-    return '<div class="one">' + hd + part(rec1Html, c) + log3Html(c) +
+    return '<div class="one">' + hd + part(rec1Html, c) + part(sendHtml, c) + log3Html(c) +
       foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }
@@ -1160,6 +1241,12 @@
   g.cusV2ListNext = clNext;
   g.cusV2Tab = tabGo;
   g.cusV2Res = rec;       /* 판 X748 — 첫 화면 기록 한 칸 */
+  g.cusV2Send = function () { sendGo('kakao'); };   /* 🧭 판 X1055 — B 💬 보낼 말 */
+  g.cusV2SendCopy = sendCopy;
+  g.cusV2Other = other;
+  g.cusV2DbSendHtml = dbSendHtml;   /* 🧭 판 X1055 — 배정 DB 창(cusDbHtml)이 부름 */
+  g.cusV2DbSend = dbSend;
+  g.cusV2Appt = appt;     /* J 📅 약속 잡혔어요 */
   g.cusV2Talk = talk;    /* 판 X748 — 연락 기록 전체 펴기 */
   g.cusV2Split = split;
   g.cusV2ListMore = listMore;
