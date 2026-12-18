@@ -181,9 +181,10 @@ is(/try\{ if\(window\.HOME_V2&&HOME_V2\.paint\)HOME_V2\.paint\(\); \}catch/.test
   && (ixc.match(/HOME_V2\.paint\(/g) || []).length === 2,
   'hmPaint · hmShortApply 두 곳 · 둘 다 try 안 (데이터가 늦게 와도 · 짧게 눌러도 새 화면이 따라옴)');
 is((ixc.match(/HOME_V2\.chip\(/g) || []).length === 1 && /try\{ v2=\(window\.HOME_V2&&HOME_V2\.chip\)\?HOME_V2\.chip\(\):''; \}catch/.test(ixc), '인사 줄 단추 한 곳 · try 안');
-is((ixc.match(/HOME_V2/g) || []).length <= 17 &&   /* 판 X1004 — +2 = 👁 보기 단추 두 자리(hmViewOn · hmViewBtnHtml) */
+is((ixc.match(/HOME_V2/g) || []).length <= 18 &&   /* 판 X1004 — +2 = 👁 보기 단추 두 자리(hmViewOn · hmViewBtnHtml) · 판 X1036 — +1 = 📋 할 일 띠 한 자리(cusTodoGo · var H=window.HOME_V2) */
+  /function cusTodoGo\(k,id\)\{ try\{ var H=window\.HOME_V2;/.test(IX) &&
   /function hmViewOn\(\)\{[\s\S]*?var H=window\.HOME_V2;/.test(IX) && /onclick="HOME_V2\.view\(\)"/.test(IX) && (ixc.match(/HOME_V2\.prefPut\(/g) || []).length === 1 && /cmLSSet\('apex_cli_real_'\+cmWho\(\),o\);\n  try\{ if\(window\.HOME_V2&&typeof HOME_V2\.prefPut==='function'\)HOME_V2\.prefPut\('real',o\); \}catch\(e\)\{\}/.test(IX.split('\r\n').join('\n').replace(/\n  \/\*[^\n]*\*\//g, '')),
-  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) + 짧게 보기 한 곳(hmShortApply · 판 X597) + 👁 보기 두 곳(판 X1004) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
+  'index.html 안 HOME_V2 는 그 네 자리 + 실명 적는 한 곳(cmRealSet → prefPut · 판 X584) + 짧게 보기 한 곳(hmShortApply · 판 X597) + 👁 보기 두 곳(판 X1004) + 📋 할 일 띠 한 곳(판 X1036) — ' + (ixc.match(/HOME_V2/g) || []).length + '번');
 
 console.log('\n[4] 칸 차례 = 시안 rHome');
 const H = (sc.match(/function html\(\) \{[\s\S]*?\n  \}/) || [''])[0];

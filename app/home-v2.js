@@ -276,6 +276,27 @@
       /* 🧭 판 X1002 — 단계 칸 → 도구 흐름 */
       '.hv2 .stm-fl{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:8px;padding:0 12px;border:1px dashed var(--line);border-radius:12px;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--blue,#3182F6);text-align:left;cursor:pointer}',
       '.hv2 .stm-fl i{margin-left:auto;font-style:normal}',
+      /* 📋 판 X1036 — B′ 단계별 · 12월 한 판 (목각 docs/mokgak/단계월별_PC컨셉.html · 사장님 「우선 B인데 조금 더 다듬고」).
+         칸 모양 · 칸 이름은 그대로(.stm-r 오늘 · .act-r.act5 12월 — 점검들이 보는 자리) · 줄머리 「오늘」 「12월」 을 한 번만 왼쪽에, 숫자를 키움 */
+      '.hv2 .stm .stm-r,.hv2 .stm .act-r.act5{grid-template-columns:40px repeat(5,1fr)}',
+      '.hv2 .stm .lgd{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub2);writing-mode:horizontal-tb;word-break:keep-all;text-align:center;line-height:1.2}',
+      '.hv2 .stm .stm-r button{min-height:86px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px var(--line2)}',
+      '.hv2 .stm .stm-r em{font-size:13px}.hv2 .stm .stm-r b{font-size:28px;line-height:1.1}.hv2 .stm .stm-r small{font-size:12.5px;word-break:keep-all}',
+      '.hv2 .stm .stm-r button.ok{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green)}.hv2 .stm .stm-r button.ok b{color:var(--green)}',
+      '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
+      '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
+      '.hv2 .stm .act-r.act5 button{min-height:64px;background:#F7F9FC}.hv2 .stm .act-r.act5 em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
+      '.hv2 .stm .act-r.act5 button{position:relative}.hv2 .stm .act-r.act5 b{font-size:21px}.hv2 .stm .act-r.act5 small{font-size:12px}',
+      /* 📝 PC 띠 — 표 바로 밑 한 줄(누르면 PC 한 판) */
+      '.hv2 .pcbar{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:8px 14px;border-radius:14px;background:var(--blue-l);text-align:left;font-family:inherit;cursor:pointer;border:0}',
+      '.hv2 .pcbar b{font-size:16px;font-weight:800;color:var(--blue)}.hv2 .pcbar span{flex:1;font-size:14.5px;color:var(--ink);line-height:1.45;word-break:keep-all}.hv2 .pcbar span i{font-style:normal;color:var(--warn);font-weight:800}.hv2 .pcbar .ar{flex:none;font-size:18px;color:var(--blue)}',
+      /* PC 한 판 시트 */
+      '#hv2Sheet .pcq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}#hv2Sheet .pcq div{padding:10px 6px;border-radius:12px;background:#F7F9FC;text-align:center}#hv2Sheet .pcq b{display:block;font-size:20px;font-weight:800}#hv2Sheet .pcq small{font-size:13px;color:var(--sub2)}',
+      '#hv2Sheet .pctab{display:flex;gap:6px;margin-top:12px}#hv2Sheet .pctab button{flex:1;min-height:44px;border-radius:12px;background:#F7F9FC;font-family:inherit;font-size:15px;font-weight:800;color:var(--sub)}#hv2Sheet .pctab button.on{background:var(--blue);color:#fff}',
+      '#hv2Sheet .pcrow{padding:12px 2px;border-bottom:1px solid var(--line2)}#hv2Sheet .pcrow .nm{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;font-family:inherit;font-size:17px;font-weight:800;background:none;border:0;cursor:pointer}#hv2Sheet .pcrow .nm small{font-size:13.5px;font-weight:600;color:var(--sub2)}#hv2Sheet .pcrow .nm i{margin-left:auto;font-style:normal;color:var(--blue)}',
+      '#hv2Sheet .pcrow .fx{display:flex;flex-wrap:wrap;gap:6px}#hv2Sheet .pcrow .fx button{min-height:44px;padding:0 13px;border-radius:22px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}#hv2Sheet .pcrow .fx button.miss{border-style:dashed;color:var(--warn)}',
+      '#hv2Sheet .cfchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#hv2Sheet .cfchips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:700}#hv2Sheet .cfchips button.on{background:var(--blue);border-color:var(--blue);color:#fff}',
+      '#hv2Sheet .cfin{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:16px}',
       '.hv2 .sfl-r{display:flex;flex-direction:column;gap:6px}',
       '.hv2 .sfl-r button{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);font-family:inherit;text-align:left;cursor:pointer}',
       '.hv2 .sfl-r .k{flex:0 0 22px;height:22px;border-radius:50%;background:var(--blue,#3182F6);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}',
@@ -1474,7 +1495,8 @@
       /* 🤖 판 X1007 — 합계 「N분」 · 「정보 빈칸 N분」 은 뺌(사람 수는 인사 한 줄, 빈칸은 어제 돌아보기 🛰 줄 한 곳 · 목각 ①).
          ★ 칸마다 수는 그대로 서므로 <b>그 수가 무엇인지</b>는 남깁니다 — 「다섯 단계 · 오늘 챙길 분」 (0-1번 · check-stmis) */
       (tot ? '다섯 단계 · 오늘 챙길 분 — 칸을 누르면 한눈에' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
-      '<div class="stm-r">' + h + '</div>' + T(function () { return stmMonHtml(); }, '') +
+      /* 📋 판 X1036 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
+      '<div class="stm-r"><span class="lgd">오늘</span>' + h + '</div>' + T(function () { return stmMonHtml(); }, '') + T(function () { return pcBarHtml(); }, '') +
       (T(function () { return !!g.TOOLS_GUIDE.col; }, false) ? '<button type="button" class="stm-fl" onclick="tgFocus(\'' + Q((f && f.fl) || '') + '\')">🧭 단계마다 여는 메뉴 · 도구에서 흐름으로 <i>›</i></button>' : '') +   /* 🧭 판 X1002 */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
@@ -1485,7 +1507,7 @@
   function stmMonHtml() {   /* 📊 판 X1015 — 단계 표 바로 밑에 그 달 영업활동 다섯 칸(옛 actHtml 모양 그대로 · 증권 전달 한 칸 보탬) — 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」 */
     var D = actData(); if (!D) return '';
     var t = function (k, lab, n, sm) { return '<button type="button" onclick="HOME_V2.act(\'' + k + '\')"><em>' + lab + '</em><b>' + n + '</b><small>' + sm + '</small></button>'; };
-    return '<div class="act"><div class="act-h"><b>📊 ' + (+D.ym.slice(5)) + '월 영업활동</b><span>누르면 명단 · 이름은 CRM</span></div><div class="act-r act5">' +
+    return '<div class="act"><div class="act-h"><b>📊 ' + (+D.ym.slice(5)) + '월 영업활동</b><span>누르면 명단 · 이름은 CRM</span></div><div class="act-r act5"><span class="lgd">' + (+D.ym.slice(5)) + '월</span>' +
       t('ta', 'TA', D.taN, '이번 달 통화') + t('ap', 'AP', D.ap.length, '이번 달 약속') + t('pc', 'PC', D.pc.length, '제안·청약' + (D.won.length ? ' · 계약 ' + D.won.length : '')) +
       t('pdel', '증권', D.pdel.length, '이번 달 전달') + t('cs', 'CS', D.cs.length, '관리·청구') + '</div></div>';
   }
@@ -1574,6 +1596,99 @@
       }).join('') + '</div>' + (R.length > SHOW ? '<div class="sub" style="margin-top:8px">외 ' + (R.length - SHOW) + '명 — DB 통합 CRM 에서 다 봐요</div>' : '')
         : '<div class="say" style="margin-top:12px">아직 없어요</div>') +
       '<button type="button" class="btn g" style="margin-top:12px" onclick="HOME_V2.close();go(\'crm\')">DB 통합 CRM 열기</button>');
+  }
+  /* ══ 📝 <b>PC 띠 · PC 한 판 · 컨셉 · 목표업적</b> — 판 X1036 ══════════════════════════════════════
+     사장님 말씀 (2026-12-18) 「PC 누르면, 컨셉 + 목표업적 입력하는 칸을 단계별과 월별 영업활동 같이 만들어서 같이 터치하고 관리할 수 있도록」
+       → 「우선 B인데 조금 더 다듬고 PC는 누르면 고객 누르면 어떻게 되는지 재구성해줘」 → 목각 docs/mokgak/단계월별_PC컨셉.html 「응 목각대로 하고」.
+     ★ <b>PC 분은 새로 세지 않습니다</b> — actData().pc(APEX_STAGE.posOf 가 PC 라고 답한 분 · 12월 영업활동 PC 칸과 같은 자) · 오늘 분은 stmRows(PC) 그대로.
+     ★ 목표업적 = 있던 「목표 계약금액」 칸(expect_premium · 원) · 컨셉 = 배정 줄 새 칸 dbs.concept(migration_92 · 40자). 저장은 pexSave 한 곳(pipeline_save).
+       서버에 칸이 아직 없으면(AR.noConcept · 줄의 concept 가 undefined) 컨셉 칸을 <b>안 세웁니다</b> — 적어도 안 남는 칸을 세우면 거짓말입니다 (1번).
+     ★ 이름을 누르면 할 일 띠(cusQPcStart · index.html) — PC 관리 1/N, 컨셉 · 목표업적 · ✓ 계약됐어요 · 다음 PC 분. */
+  var PC_CF = ['보장 정리', '치료비 통장', '간병', '연금 · 노후', '저축 · 목돈', '달러', '상속 · 증여'], PC_TAB = 'today', PC_ED = { id: '', cf: '', back: 0 };
+  function pcData() {
+    var D = actData(); if (!D) return null;
+    var L = T(function () { return g.hmLeft(); }, null), m = stmOf('pc'), on = {};
+    (T(function () { return stmRows(m, L); }, []) || []).forEach(function (x) { if (x && x.id) on[x.id] = 1; });
+    var all = D.pc.slice(), sum = 0, cfN = 0, cfOk = false;
+    all.forEach(function (r) { sum += manOf(r.expect); if (r.concept !== undefined) cfOk = true; if (r.concept) cfN++; });
+    var wonS = 0; D.won.forEach(function (r) { wonS += manOf(r.contract); });
+    return { D: D, all: all, today: all.filter(function (r) { return on[r.id]; }), sum: sum, cfN: cfN, cfOk: cfOk, won: D.won, wonS: wonS, mo: (+D.ym.slice(5)) + '월' };
+  }
+  function pcBarHtml() {
+    var P = pcData(); if (!P || (!P.all.length && !P.won.length)) return '';
+    var miss = P.all.filter(function (r) { return !manOf(r.expect) || (P.cfOk && !r.concept); }).length;
+    return '<button type="button" class="pcbar" onclick="HOME_V2.pcBoard()"><b>📝 PC ' + P.all.length + '분</b><span>' +
+      '목표업적 ' + (P.sum ? P.sum + '만' : '안 적힘') + (P.cfOk ? ' · 컨셉 ' + P.cfN + '/' + P.all.length : '') +
+      ' · ' + P.mo + ' 계약 ' + P.won.length + '건' + (P.wonS ? ' ' + P.wonS + '만' : '') +
+      (miss ? ' · <i>채울 분 ' + miss + '</i>' : '') + '</span><span class="ar">›</span></button>';
+  }
+  function pcRowHtml(r, P) {
+    var man = manOf(r.expect), id = Q(r.id), md = function (d) { d = String(d || ''); return d.length >= 10 ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : ''; };
+    return '<div class="pcrow"><button type="button" class="nm" onclick="HOME_V2.pcGo(\'' + id + '\')">' + E(nameOf({ t: r.name || '' })) + '님 <small>' +
+      E([r.appt ? '약속 ' + md(r.appt) : '', r.region || ''].filter(Boolean).join(' · ')) + '</small><i>고객 창 ›</i></button>' +
+      '<div class="fx">' + (r.concept === undefined ? '' : '<button type="button" class="' + (r.concept ? '' : 'miss') + '" onclick="HOME_V2.pcEdit(\'' + id + '\')">' + (r.concept ? '🎯 ' + E(r.concept) : '🎯 컨셉 ＋') + '</button>') +
+      '<button type="button" class="' + (man ? '' : 'miss') + '" onclick="HOME_V2.pcEdit(\'' + id + '\')">' + (man ? '💰 목표 ' + man + '만' : '💰 목표업적 ＋') + '</button></div></div>';
+  }
+  function pcBoard(tab) {
+    var P = pcData(); if (!P) { try { g.toast('배정 줄을 아직 못 읽었어요 — 잠시 뒤 다시'); } catch (e) {} return; }
+    if (tab) PC_TAB = tab === 'mon' ? 'mon' : 'today';
+    var L = PC_TAB === 'mon' ? P.all : P.today;
+    var md = function (d) { d = String(d || ''); return d.length >= 10 ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : ''; };
+    sheet('<h1>📝 PC 한 판 — 청약</h1><div class="sub">청약 서류와 날짜를 잡는 분들 · 컨셉과 목표업적을 여기서 바로 적어요</div>' +
+      '<div class="pcq"><div><b>' + P.all.length + '분</b><small>지금 PC</small></div><div><b>' + (P.sum ? P.sum + '만' : '—') + '</b><small>목표업적 합</small></div>' +
+      '<div><b>' + P.won.length + '건' + '</b><small>' + P.mo + ' 계약' + (P.wonS ? ' ' + P.wonS + '만' : '') + '</small></div></div>' +
+      '<div class="pctab"><button type="button" class="' + (PC_TAB === 'today' ? 'on' : '') + '" onclick="HOME_V2.pcBoard(\'today\')">오늘 ' + P.today.length + '분</button>' +
+      '<button type="button" class="' + (PC_TAB === 'mon' ? 'on' : '') + '" onclick="HOME_V2.pcBoard(\'mon\')">지금 PC 전부 ' + P.all.length + '분</button></div>' +
+      (L.length ? L.map(function (r) { return pcRowHtml(r, P); }).join('') +
+        '<button type="button" class="btn p" style="margin-top:12px" onclick="HOME_V2.pcRun()">▶ 이 ' + L.length + '분 차례로 보기</button>'
+        : '<div class="say" style="margin-top:12px">' + (PC_TAB === 'today' ? '오늘 챙길 PC 분은 없어요 — 「지금 PC 전부」 에서 보세요' : '지금 PC 단계인 분이 없어요') + '</div>') +
+      (PC_TAB === 'mon' && P.won.length ? '<div class="sub" style="margin-top:14px">✓ ' + P.mo + ' 계약 ' + P.won.length + '건</div>' + P.won.map(function (r) {
+        return '<div class="pcrow"><button type="button" class="nm" onclick="HOME_V2.crm(\'' + Q(r.id) + '\',\'\')">' + E(nameOf({ t: r.name || '' })) + '님 <small>계약 ' + md(r.cAt) + (manOf(r.contract) ? ' · ' + manOf(r.contract) + '만' : '') + '</small><i>›</i></button></div>';
+      }).join('') : '') +
+      '<button type="button" class="btn g" onclick="HOME_V2.close()">닫기</button>');
+  }
+  function pcList() { var P = pcData(); if (!P) return []; return (PC_TAB === 'mon' ? P.all : P.today).map(function (r) { return r.id; }); }
+  function pcTodo() { var m = stmOf('pc'); return m ? String(m.aim).replace(/<[^>]*>/g, '') : ''; }
+  function pcRun() { var ids = pcList(); close(); try { g.cusQPcStart(ids, pcTodo()); } catch (e) {} }
+  /* 이름 하나 — 그분부터 그 탭 차례로(앞분들은 이미 보셨을 수 있어 그분부터) */
+  function pcGo(id) {
+    var ids = pcList(), i = ids.indexOf(String(id)); close();
+    if (i < 0) ids = [String(id)]; else ids = ids.slice(i);
+    try { g.cusQPcStart(ids, pcTodo()); } catch (e) { crmGo(id, ''); }
+  }
+  function pcEdit(id, fromWin) {
+    var r = dbr(id); if (!r) { try { g.toast('그분 줄을 아직 못 읽었어요 — 잠시 뒤 다시'); } catch (e) {} return; }
+    PC_ED = { id: String(id), cf: r.concept || '', back: fromWin ? 0 : 1 };
+    var cfOn = r.concept !== undefined, man = manOf(r.expect);
+    sheet('<h1>' + E(nameOf({ t: r.name || '' })) + '님 — 컨셉 · 목표업적</h1><div class="sub">DB · 업적관리 · EM 상담 보드와 같은 줄에 적혀요</div>' +
+      (cfOn ? '<h2>🎯 컨셉</h2><div class="cfchips" id="hv2Cf">' + PC_CF.map(function (c) {
+        return '<button type="button" class="' + (PC_ED.cf === c ? 'on' : '') + '" onclick="HOME_V2.pcCf(this,\'' + Q(c) + '\')">' + E(c) + '</button>';
+      }).join('') + '</div><input class="cfin" id="hv2CfIn" maxlength="40" placeholder="✏️ 직접 — 40자까지" value="' + E(PC_CF.indexOf(PC_ED.cf) < 0 ? PC_ED.cf : '') + '" oninput="HOME_V2.pcCf(null,this.value)">'
+        : '<div class="say">컨셉 칸이 아직 서버에 없어요 — 목표업적만 적어요</div>') +
+      '<h2>💰 목표업적 (월 보험료)</h2><label class="numin"><input id="hv2Num" type="number" inputmode="numeric" min="0" value="' + (man || '') + '" placeholder="0"><span>만원</span></label>' +
+      '<div class="chipr" style="margin-top:6px">' + PEX_Q.concat([50]).map(function (q) { return '<button type="button" onclick="HOME_V2.numQ(' + q + ')">' + q + '<small>만원</small></button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn p" onclick="HOME_V2.pcPut()">저장</button><button type="button" class="btn g" onclick="' + (PC_ED.back ? 'HOME_V2.pcBoard()' : 'HOME_V2.close()') + '">' + (PC_ED.back ? '← PC 한 판' : '닫기') + '</button>');
+  }
+  function pcCf(b, v) {
+    v = String(v || '').slice(0, 40); PC_ED.cf = v;
+    var box = el('hv2Cf'); if (box) [].forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+    if (b) { var i = el('hv2CfIn'); if (i) i.value = ''; }
+  }
+  function pcPut() {
+    var id = PC_ED.id, r = dbr(id); if (!r) return;
+    var v = numVal(), patch = {}, loc = {}, back = PC_ED.back;
+    if (r.concept !== undefined && PC_ED.cf !== (r.concept || '')) { patch.concept = PC_ED.cf; loc.concept = PC_ED.cf; }
+    if (v && v !== manOf(r.expect)) { patch.expect_premium = String(toWon(v)); loc.expect = toWon(v); }
+    if (!Object.keys(patch).length) { if (back) pcBoard(); else close(); return; }
+    pexSave(id, patch, function () {
+      try { g.hdbLocal(id, loc); } catch (e) {}
+      if (loc.expect) { try { g.hmPexPut(id, loc.expect); } catch (e1) {} }
+      cusSync(id, patch);
+      try { g.toast('저장했어요' + (patch.concept !== undefined ? ' · 컨셉 「' + (patch.concept || '비움') + '」' : '') + (v && loc.expect ? ' · 목표업적 ' + v + '만원' : '')); } catch (e2) {}
+      paint();
+      try { var t = g.document.getElementById('cusTodo'); if (t && typeof g.cusTodoHtml === 'function') t.outerHTML = g.cusTodoHtml(); } catch (e3) {}
+      if (back) pcBoard();
+    });
   }
   /* 🎯🛰 <b>미션과 챙기는 중을 한 줄로</b> (판 X599 · 사장님 말씀 2026-11-28
        「자비스가 챙기는중 이 오늘의 미션하고 비슷한데, 이걸 <b>하나로 오늘 할일을
@@ -3232,6 +3347,7 @@
       cusSync(id, { stage: '계약완료', contract_premium: won });
       try { g.toast('🎉 계약완료로 옮기고 계약 업적 ' + v + '만원을 적었어요 · 다음은 증권 전달이에요'); } catch (e2) {}
       paint();
+      try { var t = g.document.getElementById('cusTodo'); if (t && typeof g.cusTodoHtml === 'function') t.outerHTML = g.cusTodoHtml(); } catch (e3) {}   /* 📋 판 X1036 — 할 일 띠의 ✓ 계약됐어요 */
     });
   }
   function goalVal(id) { var i = el(id); return Math.max(0, Math.round(+((i && i.value) || 0) || 0)); }
@@ -5278,6 +5394,7 @@
     aiDel: function (id) { aiMineSet(aiMine().filter(function (x) { return x !== id; })); aiSheet(); },
     aiUp: function (id) { var L = aiMine(), i = L.indexOf(id); if (i > 0) { L.splice(i, 1); L.splice(i - 1, 0, id); aiMineSet(L); } aiSheet(); },
     amt: amtSheet, won: wonSheet, amtPut: amtPut, wonPut: wonPut,
+    pcBoard: pcBoard, pcEdit: pcEdit, pcCf: pcCf, pcPut: pcPut, pcRun: pcRun, pcGo: pcGo,   /* 📝 판 X1036 */
     numQ: function (q) { var i = el('hv2Num'); if (i) i.value = q; },
     ta: function (key) { try { g.HM_TAMSG.openTa(key); } catch (e) { try { g.go('ta_script'); } catch (e2) {} } },
     res: function (key, k) {

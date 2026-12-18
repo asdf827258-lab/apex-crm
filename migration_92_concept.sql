@@ -1,4 +1,4 @@
-/* migration_92_concept.sql — 배정 DB 줄에 「컨셉」 칸 하나 (판 X1035)
+/* migration_92_concept.sql — 배정 DB 줄에 「컨셉」 칸 하나 (판 X1036)
 
    사장님 말씀 (2026-12-18) 「PC 누르면, 컨셉 + 목표업적 입력하는 칸을 … 같이 터치하고 관리할 수 있도록」
    → 「컨셉」 을 어디에 적을까요? 에 「배정 DB에 칸 새로 (추천)」 을 고르셨습니다.
@@ -57,5 +57,5 @@ begin
 end
 $function$;
 
-revoke all on function public.pipeline_save(uuid, jsonb) from public;
+revoke all on function public.pipeline_save(uuid, jsonb) from public, anon;
 grant execute on function public.pipeline_save(uuid, jsonb) to authenticated;
