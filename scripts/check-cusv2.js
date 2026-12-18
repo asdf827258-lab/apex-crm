@@ -158,7 +158,7 @@ is(sets.length === 1 && /setItem\(KEY,/.test(sets[0]), '저장은 이 기기 고
   const sv = sc.match(/cmSave\([^)]*\)/g) || [];
   is(!/cshMark|hdbTo|cmNextSave/.test(sc) && sv.length === 2 && /cmSave\(id, \{ care: v \}/.test(sc) && /cmSave\(id, \{ worry: v \}/.test(sc) &&
      (sc.match(/cmTouchAdd\(/g) || []).length === 3 && /function cmTouchAdd\(/.test(IX) && /function cmSave\(/.test(IX),
-    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd 세 곳(판 X1055 💬 보낼 말 하나 더) (새 저장 코드 없음)');
+    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd 세 곳(판 X1058 💬 보낼 말 하나 더) (새 저장 코드 없음)');
 }
 
 console.log('\n[8] 옷은 .cv2 아래 · 요약 탭에서만 감춘다');
@@ -256,7 +256,7 @@ is(B.g.said.some(x => x[0] === 'touch' && x[1] === 'c1' && x[2] === 'TA 카톡 �
 h = paint(B);
 is(/<b>💬 보낼 말<\/b>/.test(h) && /onclick="cusV2Send\(\)"/.test(h) && /class="bub">\[ccMsg\]/.test(h) && h.indexOf('<b>💬 보낼 말</b>') < h.indexOf('<b>아는 것</b>') &&
    (h.match(/class="bub">\[ccMsg\]/g) || []).length === 1,
-  '고객 화면 「💬 보낼 말」 칸(판 X1055 · 옛 「안부 카톡 · 문자」) — 이분께 맞춘 글을 카톡 말풍선으로 미리 · 누르면 보내기 화면 · 아는 것 앞 · 같은 글이 두 번 안 섬');
+  '고객 화면 「💬 보낼 말」 칸(판 X1058 · 옛 「안부 카톡 · 문자」) — 이분께 맞춘 글을 카톡 말풍선으로 미리 · 누르면 보내기 화면 · 아는 것 앞 · 같은 글이 두 번 안 섬');
 { const n0 = B.g.__msgLog.length; B.g.cusV2Send(); const o2 = B.g.__msgLog[n0];
   is(o2 && o2.items[0] && /ccMsg/.test(o2.items[0].text('kakao')), '「💬 카톡으로 보내기」 → 보내기 화면(MSG_V2) · 맨 앞이 미리 보인 그 글'); }
 is(/onclick="cusV2Say\(\)">💬<span>카톡·문자<\/span>/.test(h), '💬 단추는 보내기 화면(카톡 · 문자 고름)');
