@@ -500,6 +500,19 @@
       '.hv2 .qrail::-webkit-scrollbar{display:none}',
       '.hv2 .qc{flex:none;width:calc(100% - 28px);scroll-snap-align:start;background:#fff;border-radius:22px;padding:18px}',
       '.hv2 .qc:only-child{width:100%}',
+      /* 📇 판 X1044 — 오늘 볼 분 명단 (넓은 화면) */
+      '.hv2 .qlist{display:flex;flex-direction:column;gap:6px}',
+      '.hv2 .ql-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:2px solid transparent;border-radius:16px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}',
+      '.hv2 .ql-r:hover{border-color:var(--blue-l)}',
+      '.hv2 .ql-r.on{border-color:var(--blue);background:var(--blue-l)}',
+      '.hv2 .ql-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+      '.hv2 .ql-m b{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.hv2 .ql-m b i{font-style:normal;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-l);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}',
+      '.hv2 .ql-m small{font-size:14px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.hv2 .ql-s{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:42%}',
+      '.hv2 .ql-s em{font-style:normal;font-size:13px;font-weight:700;color:#0a7a46;background:#e7f7ee;border-radius:8px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+      '.hv2 .ql-s em.d{color:#7a4b00;background:#fff4dc}',
+      '.hv2 .ql-g{flex:none;font-size:20px;color:var(--sub2)}',
       /* ⚠ 판 X510 — 마지막 카드는 「끝에 맞춰」 멈춥니다. 시안처럼 카드 폭이 「100% - 28px」 라 마지막 카드의 왼쪽 끝은
            스크롤 끝보다 멀어 멈출 자리가 없었고, 넘기면 두 번째 카드로 튕겨 돌아왔습니다(라이브에서 넘겨 보고 찾음). */
       '.hv2 .qc:last-child:not(:only-child){scroll-snap-align:end}',
@@ -3015,6 +3028,38 @@
     var ans = T(function () { return g.cqaAnsHtml(id, a); }, '') || '';
     return '<div class="qask" onclick="HOME_V2.askAfter()"><div class="q">🙋 ' + E(strip(a.q.ask)) + '</div>' + ans + '</div>';
   }
+  /* 📇 판 X1044 — 오늘 볼 분 명단 (넓은 화면). 칸이 서는 자는 index 의 cusSideFit 하나 — 그 자는 #hv2 가 서야 참이라
+     처음 그릴 때는 같은 문턱(1280)만 봅니다. 문턱을 넘나들면 qlFit 이 다시 그립니다. */
+  var QL_W = null;
+  function qlOn() { return g.innerWidth >= 1280 && typeof g.cusSideFit === 'function'; }
+  function qlFit() { var w = qlOn(); if (QL_W !== null && w !== QL_W) { QL_W = w; try { paint(); } catch (e) {} } QL_W = w; }
+  function qlIdOf(x) { return x && (x.k === 'db' || x.k === 'appt') ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : ''; }
+  function qlistHtml(list) {
+    if (QL_W === null) {
+      QL_W = qlOn();
+      try { g.addEventListener('resize', function () { g.clearTimeout(qlistHtml.t); qlistHtml.t = g.setTimeout(qlFit, 160); }); } catch (e0) {}
+    }
+    return '<div class="qlist" id="hv2List">' + list.map(function (x) {
+      var nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
+      var why = String(T(function () { return g.hmWhy(x); }, '') || E(x.s || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      var a = T(function () { return c6ActOf(x); }, ''), A = a ? C6_ACT[a] : null;
+      var D = T(function () { return doorOf(x); }, null);
+      return '<button type="button" class="ql-r' + (qlIs(x) ? ' on' : '') + '" data-k="' + E(x.key) + '" onclick="HOME_V2.qpick(\'' + Q(x.key) + '\')">' +
+        '<span class="av">' + E(nm.charAt(0)) + '</span>' +
+        '<span class="ql-m"><b>' + E(nm) + '님' + (stg ? ' <i>' + E(stg) + '</i>' : '') + '</b><small>' + why + '</small></span>' +
+        '<span class="ql-s">' + (A ? '<em>' + A.e + ' ' + E(A.t) + ' ' + A.p + 'P</em>' : '') +
+        (D && D.cat ? '<em class="d">🧭 ' + E(D.lab) + '</em>' : '') + '</span><span class="ql-g">›</span></button>';
+    }).join('') + '</div>';
+  }
+  /* 「지금 어느 분인가」 는 고객 창이 아는 한 곳(cusQCur) — 여기서 따로 기억하지 않습니다 (5번) */
+  /* 같은 분이 두 줄(배정 줄 · 고객 365일 줄 — 이어진 분)이면 두 줄 다 불이 켜집니다 — 묻는 자는 cusQIs 하나.
+     창 안 「이분 끝 · 다음 분」 은 오늘을 다시 그리므로(hmQfin) 불도 그때 따라갑니다 */
+  function qlIs(x) { return !!x && T(function () { return g.CUS_OVER.on; }, false) && !!T(function () { return g.cusQIs(x); }, false); }
+  function qlMark(key) { var L = el('hv2List'); if (L) [].forEach.call(L.children, function (n) { n.classList.toggle('on', n.getAttribute('data-k') === key); }); }
+  function qpick(key) {
+    qlMark(key);
+    var x = rowOf(key); crmGo(qlIdOf(x), key);
+  }
   function railHtml(L) {
     var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
     /* 📋 판 X665 — <b>미션 이름을 누르면 그 단계 분들만</b> 섭니다 (사장님 말씀
@@ -3034,7 +3079,7 @@
       (fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
             '<button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
-          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '') : '')) + '</span></div>';
+          : (list.length ? (qlOn() ? '오늘 ' + list.length + '분 · 누르면 오른쪽에 그분 로드맵' : '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? ' · 가벼운 분부터 · 옆으로 넘겨요' : '')) : '')) + '</span></div>';
     if (!list.length) {
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
         (fm ? E(fm.t) + ' 는 오늘 목록에서 다 챙겼어요' : '오늘 볼 분을 다 챙겼어요') + '</div>';
@@ -3043,10 +3088,17 @@
       if (fm && fm.near) h += T(function () { return stmNearHtml(stmSeen(L)); }, '');
       return h;
     }
+    /* 📇 판 X1044 — 사장님 말씀 (2026-12-18) 「오늘 고객을 클릭하면 오른쪽에 바로 고객의 현상황 로드맵이 같이 뜨게 …
+       지금 오른쪽은 갖추고 있고, 그걸 맞추어서 같이 띄우자」 · 「중복적인 칸이 있는건 별로고 한명한명 따라가는게 아니라」.
+       넓은 화면(오른쪽 고객 창 칸이 서는 곳)에서는 카드 대신 <b>오늘 볼 분 명단</b> — 줄을 누르면 오른쪽에 그분 창(로드맵 ·
+       보낼 글 · 뉴스 · 단계 길 · 결과 한 번)이 뜹니다. 카드에 있던 것은 전부 그 창에 있어 왼쪽에 또 세우지 않습니다 (5번).
+       ★ 여는 길은 이름과 같은 하나(crmGo) — 새로 짓지 않습니다. 폰(칸이 없는 곳)은 예전 카드 그대로. */
+    if (qlOn()) { h += qlistHtml(list); }
+    else
     h += '<div class="qrail" id="hv2Rail" onscroll="HOME_V2.dots()">' + list.map(cardHtml).join('') + '</div>';
     /* 점은 시안처럼 여덟 개까지 — 카드가 많으면(팀원 화면은 100장 넘음) 점 하나가 여러 장을 맡습니다.
        ⚠ 판 X511 전에는 카드 수만큼 점을 세워, 147장이면 점 147개(1,600px 넘는 줄)가 섰습니다. */
-    if (list.length > 1) {
+    if (list.length > 1 && !qlOn()) {
       var nd = Math.min(DOT_MAX, list.length), dh = '';
       for (var di = 0; di < nd; di++) dh += '<i class="' + (di === 0 ? 'on' : '') + '"></i>';
       h += '<div class="dots" id="hv2Dots">' + dh + '</div>';
@@ -5343,7 +5395,7 @@
     jvbOff: function () { JVB.off = true; var b = el('hv2Jvb'); if (b && b.parentNode) b.parentNode.removeChild(b); },
     misSay: function (i) { return MIS[i] ? misSay(MIS[i]) : null; }, misPlan: function (i) { return MIS[i] ? misPlan(MIS[i]) : []; },
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
-    crm: crmGo, act: actSheet, actData: actData, bal: bal,
+    crm: crmGo, qpick: qpick, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
     c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6EdCk: c6EdCk, c6EdAdd: c6EdAdd, c6EdDel: c6EdDel, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
