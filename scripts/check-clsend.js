@@ -994,6 +994,8 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
     }).catch(e => is(false, '  양식을 못 그렸습니다 — ' + e.message)));
   } else is(false, '  CLS_T 를 못 찾았습니다');
   let PRE2 = R('app/claim-form-presets.js');
+  if (RV === 132) PRE2 = PRE2.replace("co: '메리츠화재', g: 'nl'", "co: '메리츠', g: 'nl'");
+  if (RV === 133) PRE2 = PRE2.replace("['acct', .1539, .7685, 0, 1, 1, .0399]", "['acct', .1539, .7685, 0, 1]");
   if (RV === 128) PRE2 = PRE2.replace("{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [", "{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [['tyy', .315, .195, 0], ");
   const pc = { window: {} }; vm.runInNewContext(PRE2, pc);
   const P = pc.window.CLAIM_FORM_PRESET || {}, ibk = Object.keys(P).filter(h => P[h].co === 'IBK연금보험').map(h => P[h])[0];
@@ -1005,6 +1007,15 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
   is(onlyAcc.every(c => Object.keys(P).some(h => P[h].co === c)) && !leak.length, '  「재해 때만」 사고 칸이 있는 양식(' + onlyAcc.join(' · ') + ')은 사고일 · 장소 · 경위를 비운다' + (leak.length ? ' — 적힌 곳: ' + leak.join(',') : ''));
   const n = Object.keys(P).length, life = Object.keys(P).filter(h => P[h].g === 'life').length;
   is(n >= 23 && life >= 20, '  맞춘 양식 ' + n + '곳 (생명 ' + life + ')');
+  /* 📐 판 X1041 — 손해보험 · 공제 다섯 곳. 회사 공식 자료실에서 받은 판의 지문으로만 붙습니다 */
+  const nl5 = ['메리츠화재', '하나손해보험', 'AIG손해보험', '수협공제', '신협공제'], KF = (T && T.FORM_F || []).map(f => f[0]);
+  const got5 = nl5.map(c => Object.keys(P).map(h => P[h]).filter(p => p.co === c)[0]);
+  is(got5.every(Boolean), '  손해보험 · 공제 ' + nl5.length + '곳 칸 자리 — ' + nl5.filter((c, i) => !got5[i]).join(' · ') + (got5.every(Boolean) ? '모두 있음' : ' 없음'));
+  is(got5.every(p => !p || (p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'nm') && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign'))),
+    '  다섯 곳 모두 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  const mz = got5[0];
+  is(!!mz && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0', 'acct'].every(k => mz.f.some(a => a[0] === k && a[6] > .03 && a[6] < .05)), '  메리츠화재는 숫자를 점선 칸마다 한 글자씩 (칸 사이 0.04 안팎)');
+  is(Object.keys(P).filter(h => P[h].g === 'coop').length >= 2 && got5.slice(3).every(p => !p || p.g === 'coop'), '  수협 · 신협은 「공제」 갈래');
 }
 console.log('\n⑤-23 📱 폰 팩스 앱으로 보내기 — 번호 복사 · 보낸 뒤 기록 (판 X1037)');
 {
