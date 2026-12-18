@@ -65,6 +65,8 @@
   .chk{display:flex;align-items:flex-start;gap:10px;min-height:44px;font-size:15px;margin:6px 0 12px;cursor:pointer}
   .chk input{width:22px;height:22px;accent-color:var(--gold);margin-top:2px;flex:none}
   .chk small{display:block;color:var(--sub);font-size:12px}
+  .fxh{margin:16px 0 4px;font-weight:700;font-size:15px}
+  .fxh small{display:block;font-weight:400;color:var(--sub);font-size:12px}
   .bar{height:10px;border-radius:6px;background:#efe8da;overflow:hidden;margin:10px 0 4px}
   .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d6b46e,#a87a2d);transition:width .2s}
   .msg{min-height:22px;font-size:14px;color:var(--gold2);text-align:center;font-weight:600}
@@ -172,9 +174,15 @@
         <label class="f"><span>영문 이름 (장식 글 · 비우면 AWARDS 만)</span><input type="text" id="awdBrand" placeholder="예: ONTOP"></label>
         <label class="f"><span>표지 아래 작은 글</span><input type="text" id="awdCompany" placeholder="예: ○○에셋 온탑본부"></label>
         <label class="f"><span>클럽 등급 차례 — 낮은 것부터 쉼표로 (비우면 저절로)</span><input type="text" id="awdTiers" placeholder="예: NOBLESS CLUB, PREMIUM CLUB, ROYAL CLUB"></label>
-        <label class="chk"><input type="checkbox" id="awdVideo" checked><span>MVP 앞에 <b>영화식 소개 영상</b> 넣기<small>부문마다 12초 · 장이 열리면 저절로 재생 · 소리 있음</small></span></label>
+        <p class="fxh">✨ 시상식 효과 <small>다 켜 두면 가장 화려합니다 · 끄면 그만큼 빨리 · 가볍게</small></p>
+        <label class="chk"><input type="checkbox" id="awdFxOpen" checked><span><b>오프닝 영상</b> — 표지 앞<small>9초 · 빛줄기 → 로고 → 「쿵」 AWARDS · 금가루 폭발 · 소리 있음</small></span></label>
+        <label class="chk"><input type="checkbox" id="awdFxTier" checked><span><b>등급 입장 영상</b> — 등급마다<small>5초 · 서치라이트 → 번쩍 → 등급 이름 · 소리 있음</small></span></label>
+        <label class="chk"><input type="checkbox" id="awdVideo" checked><span>MVP 앞에 <b>영화식 소개 영상</b><small>부문마다 12초 · 북소리 → 「AND THE MVP GOES TO…」 · 소리 있음</small></span></label>
+        <label class="chk"><input type="checkbox" id="awdFxClose" checked><span><b>마무리 불꽃놀이</b> — 마지막 장 뒤에서 계속<small>10초를 이음매 없이 되풀이 · 소리 없음</small></span></label>
+        <label class="chk"><input type="checkbox" id="awdFxAnim" checked><span><b>이름이 하나씩 떠오르기</b><small>장이 열리면 제목이 다가오고 이름이 차례로 떠오릅니다 · 누르지 않아도 저절로</small></span></label>
+        <label class="chk"><input type="checkbox" id="awdFxTrans" checked><span><b>화려한 장 넘김</b><small>표지 · 마무리는 「프레스티지」, 등급 표지는 「커튼」, 발표 장은 「번쩍」</small></span></label>
       </details>
-      <p class="note">만드는 동안 화면을 켜 두세요. 이름·소속은 PowerPoint 에서 바로 고칠 수 있는 글입니다.</p>
+      <p class="note">만드는 동안 화면을 켜 두세요. 영상·효과는 「더 바꾸기」 에서 하나씩 끌 수 있습니다. 이름을 고칠 땐 여기서 고쳐 다시 만드시면 됩니다 (몇 초~1분).</p>
     </div>
   </section>
 
@@ -431,12 +439,13 @@ function awdGo(){
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ awdLock = l; }).catch(function(){}); } catch (e) {}
   var D = awdData(), theme = awd.theme, t0 = Date.now(), last = '';
   awdMsg('만드는 중…');
-  return AWD.build(D, {theme: theme, video: document.getElementById('awdVideo').checked, onStep: function(m, f){
+  function on(id){ return document.getElementById(id).checked; }
+  return AWD.build(D, {theme: theme, video: on('awdVideo'), fx: {open: on('awdFxOpen'), tier: on('awdFxTier'), close: on('awdFxClose'), anim: on('awdFxAnim'), trans: on('awdFxTrans')}, onStep: function(m, f){
     if (m) last = m; if (f != null) bar.firstChild.style.width = Math.round(f * 100) + '%'; awdMsg(last + (f != null ? ' · ' + Math.round(f * 100) + '%' : ''));
   }}).then(function(r){
     var name = [D.org || '시상식', D.month ? D.month + '월' : '', '어워즈', AWD.THEMES[theme].apex ? '' : AWD.THEMES[theme].label.replace(/\s/g, '')]   /* 기본 테마는 파일 이름에 APEX 를 안 붙인다 (판 X995) */.filter(Boolean).join('_') + '.pptx';
     bnbDown(r.blob, name); awd.last = r;
-    awdMsg('완성 — ' + r.slides + '장' + (r.videos ? ' · 소개 영상 ' + r.videos + '편' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + '초 · 「' + name + '」 저장');
+    awdMsg('완성 — ' + r.slides + '장' + (r.clips ? ' · 영상 ' + r.clips + '편' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + '초 · 「' + name + '」 저장');
     wl.innerHTML = (r.warns || []).map(function(w){ return '<li>⚠ ' + awdEsc(w) + '</li>'; }).join('');
     return r;
   }).catch(function(e){ awdMsg('못 만들었습니다: ' + (e && e.message || e), true); })
