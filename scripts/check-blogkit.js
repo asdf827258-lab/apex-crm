@@ -112,4 +112,20 @@ ok(/«장소» → 술벗상회/.test(pr) && /12월 11일\(금\) 오전 7:30/.te
   const b2=KIT.addAnswers(bare,[{at:'open',a:'홍길동 이야기 한 줄'}],{});
   ok(/윤시보그입니다 :\)\n\n홍길동 이야기 한 줄\n\n\[사진 01\]/.test(b2),'답은 인사 바로 다음 첫 문단으로 들어간다');
 }
+// ⑨ 사진 위 포인트 글 (2026-12-17 「사진 위에 포인트로 글도 써줘」 · 12-18 「사진 전부 다 해줘야지」)
+{
+  const t=fs.readFileSync(path.join(ROOT,'docs/블로그글/원고_삼식이포차.txt'),'utf8'), d=KIT.parse(t), P=KIT.photoPoints(d);
+  ok(P.length===d.photos.length,'사진 자리마다 포인트 글 한 벌 ('+P.length+'/'+d.photos.length+')');
+  ok(P.slice(1).every(q=>q.big && q.big.length<=18),'★ 큰 글은 다 서고 18자 안쪽 — '+P.filter(q=>!q.big||q.big.length>18).map(q=>q.n+':'+q.big).join(' / '));
+  ok(P.every(q=>!/\*\*|==|[\uD83C-\uDBFF]/.test(q.big+q.small)),'★ 굵게·형광펜 표시와 이모지는 사진에 안 찍힌다');
+  ok(P.every(q=>!q.small || q.small.indexOf(q.big)<0),'작은 글이 큰 글을 되풀이하지 않는다');
+  const body=KIT.bodyText(d).replace(/\*\*|==/g,'').replace(/[「」]/g,'');
+  ok(P.every(q=>q.big.split(' ').every(w=>body.indexOf(w.replace(/[,.]$/,''))>=0)),'★ 포인트 글은 원고에 있는 말만 (지어내지 않는다)');
+  ok(/장어구이/.test(P[11].big) && /닭도리탕/.test(P[10].big),'12번 = 장어구이 · 11번 = 닭도리탕 — 사진 바로 다음 문단을 읽는다');
+  const th=KIT.thumbText(d,{});
+  ok(th.tag==='순천 조례동 맛집' && /17병/.test(th.l2),'썸네일 글 = 제목 「키워드ㅣ…, …」 → 띠 · 두 줄 ('+JSON.stringify(th)+')');
+  const ui=html.slice(html.indexOf('<!-- ───────────── 화면'));
+  ok(/id="b_pts"/.test(html) && /KIT\.photoPoints/.test(ui),'✨ 사진 전부 채우기 단추가 원고에서 읽는다');
+  ok(/yunsiborg_me_v1/.test(ui) && !/yunsiborg_me_v1/.test(saveFn),'내 사진은 따로 이 브라우저에만 — 글 저장(save)엔 안 섞인다');
+}
 console.log(bad?`\n❌ blog-kit ${bad}곳`:'\n✅ blog-kit 다 지킴'); process.exit(bad?1:0);
