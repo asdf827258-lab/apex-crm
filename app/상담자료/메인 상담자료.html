@@ -3110,6 +3110,8 @@
     #s8 .anw-pic{ height:96px; margin:0 auto 8px; border-radius:10px; overflow:hidden; background:#eef3f8; }
     #s8 .anw-pic:empty{ display:none; }
     #s8 .anw-pic svg{ display:block; width:100%; height:100%; }
+    /* 판 X1032 — 그림 안 글자는 숨깁니다: 썸네일 폭(90px 남짓)에선 못 읽고, 그림 밖으로 삐져나와 인쇄에서 쪽 밖(800px)이 됐습니다(check-coverprint). 단계 이름은 그림 아래 칸에 따로 섭니다 */
+    #s8 .anw-pic svg text{ display:none; }
     #s8 .anw-sub{ margin-top:6px; font-size:22px; color:var(--rr-mute); }
     #s8 .anw-sub b{ color:var(--rr-acc); }
     #s8 .anw-grid{ position:relative; margin-top:26px; border-top:2px solid var(--rr-ink); }
