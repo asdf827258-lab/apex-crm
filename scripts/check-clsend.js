@@ -922,7 +922,7 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
-    const P = ctx.CLAIM_FORM_PRESET || {}, pc = Object.keys(P).map(h => P[h].co);
+    const P = ctx.CLAIM_FORM_PRESET || {}, pc = Array.from(new Set(Object.keys(P).map(h => P[h].co)));   /* 판 X1052 — 한 회사에 판이 둘(AIG · DB)이어도 회사로는 하나 */
     is(R.filter(r => r.form === 'preset').map(r => r.co.name).sort().join() === pc.slice().sort().join(), '  「칸 자리 맞춰 둠」 은 자리 파일에 있는 회사와 꼭 같다 (' + pc.length + '곳)');
     const txt = T.rdText();
     const nums = (txt.match(/\d{2,4}-\d{3,4}-\d{4}/g) || []);
@@ -995,6 +995,8 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
   } else is(false, '  CLS_T 를 못 찾았습니다');
   let PRE2 = R('app/claim-form-presets.js');
   if (RV === 132) PRE2 = PRE2.replace("co: '메리츠화재', g: 'nl'", "co: '메리츠', g: 'nl'");
+  if (RV === 134) PRE2 = PRE2.replace("co: 'KB손해보험', g: 'nl'", "co: 'KB손보', g: 'nl'");
+  if (RV === 135) PRE2 = PRE2.replace("['rrn1', .6024, .2085, 0, 0, 1, .0261]", "['rrn1', .6024, .2085, 0, 0, 1]");
   if (RV === 133) PRE2 = PRE2.replace("['acct', .1539, .7685, 0, 1, 1, .0399]", "['acct', .1539, .7685, 0, 1]");
   if (RV === 128) PRE2 = PRE2.replace("{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [", "{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [['tyy', .315, .195, 0], ");
   const pc = { window: {} }; vm.runInNewContext(PRE2, pc);
@@ -1016,6 +1018,16 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
   const mz = got5[0];
   is(!!mz && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0', 'acct'].every(k => mz.f.some(a => a[0] === k && a[6] > .03 && a[6] < .05)), '  메리츠화재는 숫자를 점선 칸마다 한 글자씩 (칸 사이 0.04 안팎)');
   is(Object.keys(P).filter(h => P[h].g === 'coop').length >= 2 && got5.slice(3).every(p => !p || p.g === 'coop'), '  수협 · 신협은 「공제」 갈래');
+  /* 📐 판 X1052 — 사장님이 받아 주신 손해보험 다섯. AIG · DB 는 지문이 다른 판이 하나씩 더 — 첫 장이 같아 같은 자리 */
+  const byCo = c => Object.keys(P).map(h => P[h]).filter(p => p.co === c);
+  const same = (a, b) => !!a && !!b && JSON.stringify(a.f) === JSON.stringify(b.f);
+  is(byCo('AIG손해보험').length >= 2 && same(byCo('AIG손해보험')[0], byCo('AIG손해보험')[1]) && byCo('DB손해보험').length >= 2 && same(byCo('DB손해보험')[0], byCo('DB손해보험')[1]),
+    '  AIG · DB — 받아 주신 판(지문 다름)도 붙고, 첫 장이 같아 자리가 같다');
+  const kb = byCo('KB손해보험')[0], nh = byCo('NH농협손해보험')[0], axa = byCo('AXA손해보험')[0];
+  is(!!axa && !!kb && !!nh && [axa, kb, nh].every(p => p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign')),
+    '  AXA · KB · NH농협손해보험 — 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  is(!!kb && !!nh && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0'].every(k => kb.f.some(a => a[0] === k && a[6] > .03) && nh.f.some(a => a[0] === k && a[6] > .02)),
+    '  KB · NH농협손해보험은 숫자를 칸마다 한 글자씩');
 }
 console.log('\n⑤-23 📱 폰 팩스 앱으로 보내기 — 번호 복사 · 보낸 뒤 기록 (판 X1037)');
 {
