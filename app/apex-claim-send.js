@@ -289,7 +289,7 @@
         (S.busy === 'fax:' + k ? '보내는 중…' : '📠 바로 팩스 보내기') + '</button>';
       h += '<button type="button" class="cls-btn g" onclick="clsTestFax(\'' + esc(k) + '\')"' + (S.busy ? ' disabled' : '') + '>' +
         (S.busy === 'test:' + k ? '보내는 중…' : '🧪 내 팩스로 시험 보내기') + '</button>';
-      h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📤 보내기 (팩스앱 · 메일 · 카톡)</button>' +
+      h += '<button type="button" class="cls-btn" onclick="clsShare(\'' + esc(k) + '\')">📱 폰 팩스앱으로 보내기 (무료 · 메일 · 카톡도)</button>' +
         '<button type="button" class="cls-btn g" onclick="clsSave(\'' + esc(k) + '\')">⬇ 내려받기</button>';
     }
     var em = list(co.email)[0];
@@ -297,9 +297,11 @@
       '?subject=' + encodeURIComponent('보험금 청구 서류 송부') + '&body=' + encodeURIComponent('보험금 청구 서류를 보내 드립니다. 첨부를 확인해 주십시오.') + '">✉️ 메일 쓰기</a>';
     h += '</div>';
     if (b) h += '<div class="cls-note">묶음: 표지 1장 + 서류 ' + (b.pages - 1) + '장 = <b>모두 ' + b.pages + '장</b>. ' +
-      (faxFor(co) ? '「📠 바로 팩스」 는 앱에서 채운 청구서의 주민번호 · 계좌 칸을 빈칸으로 보냅니다(우리 서버를 지나므로). 「📤 보내기」 · 「⬇ 내려받기」 묶음에는 들어 있습니다. ' : '') +
+      (faxFor(co) ? '「📠 바로 팩스」 는 앱에서 채운 청구서의 주민번호 · 계좌 칸을 빈칸으로 보냅니다(우리 서버를 지나므로). 「📱 폰 팩스앱」 · 「⬇ 내려받기」 묶음에는 들어 있습니다. ' : '') +
       (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
-      '「보내기」 를 누르면 폰의 팩스 앱(예: 모바일팩스) · 메일 · 카톡으로 그대로 넘어갑니다.</div>';
+      '「📱 폰 팩스앱으로 보내기」 를 누르면 ' + (faxFor(co) ? '팩스 번호 <b>' + esc(faxFor(co).no) + '</b> 가 복사되고 ' : '') +
+      '폰의 팩스 앱(예: 모바일팩스 — 문자로 나가 문자 무제한 요금제면 사실상 무료) · 메일 · 카톡으로 그대로 넘어갑니다. 처음 한 번은 🧪 시험 번호로 보내 보세요.</div>';
+    if (b && b.shared) h += '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff">📱 폰 팩스 앱으로 보내셨으면 아래 <b>「✅ 팩스로 보냈어요」</b> 를 눌러 주세요 — 그래야 그 고객 청구 이력에 남고 오늘 화면이 챙깁니다.</div>';
     if (b && b.fax) h += '<div class="cls-note">' + esc(b.fax) + '</div>';
     if (b) h += '<div class="cls-note">🧪 시험 번호: ' + (testNo() ? '<b>' + esc(testNo()) + '</b>' : '아직 없음') +
       ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSet()">' + (testNo() ? '고치기' : '적기') + '</button> — 보험사 번호는 그대로 두고 이 번호로만 보냅니다. 보낸 기록 · 청구 이력에는 안 남습니다.' +
@@ -661,12 +663,24 @@
       say('묶음을 만들었습니다 — ' + pages + '장');
     }).catch(function (e) { S.busy = ''; redraw(); say((e && e.message) || '묶음을 만들지 못했습니다', 7000); });
   }
+  /* 📱 판 X1037 — 폰 팩스 앱 길(무료 · 사장님 말씀 2026-12-18 「폰 팩스 앱으로 하면 더 좋겠네」).
+     공유 창을 열기 전에 받는 번호를 클립보드에 — 팩스 앱에서 붙여 넣기만 하시게.
+     확인된 번호(faxFor)만 복사합니다. 2차 번호는 안 넣습니다 (1번). */
+  function copyNo(no) {
+    var d = String(no || '').replace(/[^0-9]/g, '');
+    if (!d || !navigator.clipboard || !navigator.clipboard.writeText) return false;
+    navigator.clipboard.writeText(d).catch(function () {});
+    return d;
+  }
   function share(k) {
     var b = S.built[k]; if (!b) return;
+    var co = coByKey(k), fx = co ? faxFor(co) : null, cp = fx ? copyNo(fx.no) : false;
+    if (cp) say('📋 팩스 번호 ' + fx.no + ' 를 복사했어요 — 팩스 앱 받는 번호 칸에 붙여 넣으세요', 7000);
     var f = null;
     try { f = new File([b.blob], b.name, { type: 'application/pdf' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: b.name }).catch(function (e) { if (!e || e.name !== 'AbortError') save(k); });
+      navigator.share({ files: [f], title: b.name }).then(function () { b.shared = 1; redraw(); })
+        .catch(function (e) { if (!e || e.name !== 'AbortError') save(k); });
     } else {
       say('이 기기는 바로 보내기를 못 합니다 — 내려받아 팩스 · 메일로 보내 주세요', 6000);
       save(k);
@@ -697,7 +711,7 @@
   function faxWarn(k) {
     var t = '앱에서 채운 청구서의 ' + FX_BLANK.filter(function (k) { return !/^rrn[0-9a-z]$/.test(k); }).map(fName).join(' · ') + ' 칸은 빈칸으로 나갑니다(주민번호는 앞 · 뒷자리 칸까지).\n', seen = [];
     S.files.forEach(function (f) { if (mine(f, k) && !f.made && /신분증|통장|청구서/.test(f.label) && seen.indexOf(f.label) < 0) seen.push(f.label); });
-    if (seen.length) t += '⚠ 찍어 넣은 ' + seen.join(' · ') + '에 적힌 번호는 그대로 나갑니다(우리 서버를 지납니다). 싫으시면 「📤 보내기」 로 폰 팩스 앱 · 메일로 보내 주세요.\n';
+    if (seen.length) t += '⚠ 찍어 넣은 ' + seen.join(' · ') + '에 적힌 번호는 그대로 나갑니다(우리 서버를 지납니다). 싫으시면 「📱 폰 팩스앱으로 보내기」 로 폰 팩스 앱 · 메일로 보내 주세요.\n';
     return t;
   }
   function fax(k) {
@@ -709,7 +723,7 @@
     function end(msg) { S.busy = ''; if (msg != null) b.fax = msg; redraw(); }
     makePdf(co, '', true).then(function (P) { return b64(P.blob); }).then(function (x) { pdf = x; return call({ to: fx.no, pdf: pdf, co: co.name }); }).then(function (pre) {
       if (!pre || !pre.ok) {
-        if (pre && pre.off) { end('📠 팩스 바로 보내기가 아직 안 켜졌습니다 — 필요한 것: ' + (pre.need || []).join(' · ') + '. 지금은 「📤 보내기」 로 팩스 앱에 넘겨 주세요.'); return null; }
+        if (pre && pre.off) { end('📠 팩스 바로 보내기가 아직 안 켜졌습니다 — 필요한 것: ' + (pre.need || []).join(' · ') + '. 지금은 「📱 폰 팩스앱으로 보내기」 로 팩스 앱에 넘겨 주세요.'); return null; }
         end('📠 보내지 못했습니다 — ' + ((pre && pre.message) || '서버에 닿지 못했습니다') + (pre && pre.detail ? ' (' + pre.detail + ')' : '')); return null;
       }
       var ok = window.confirm(co.name + ' 팩스 ' + fx.no + ' 로 ' + (pre.pages || b.pages) + '장을 지금 보냅니다.\n' +
@@ -2219,5 +2233,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
