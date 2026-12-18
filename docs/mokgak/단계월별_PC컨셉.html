@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목각 — 단계별 · 월별 영업활동 한 표 + PC 컨셉 · 목표업적</title>
+<style>
+/* 사장님 말씀 (2026-12-18) 「단계별 밑에 월별 영업활동도 같이 전체적으로 보면서 체크 좋은데 어떻게 하면 크기나 가독성을 더 올릴까
+   … PC 누르면, 컨셉 + 목표업적 입력하는 칸을 단계별과 월별 영업활동 같이 만들어서 같이 터치하고 관리할 수 있도록」 */
+:root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--mute:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--card:#fff;--blue:#3182F6;--blue2:#E8F3FF;--red:#F04452;--red2:#FFEEEE;--grn:#03B26C;--grn2:#E8F7EF;--org:#FF8A00;--org2:#FFF4E6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#E9ECEF;color:var(--ink);padding:28px 24px 40px;letter-spacing:-.02em}
+h1{font-size:26px;font-weight:800}.h1s{color:var(--sub);font-size:15px;margin:6px 0 22px;line-height:1.6}
+h2{font-size:19px;font-weight:800;margin:26px 0 6px}.h2s{color:var(--sub);font-size:14px;margin-bottom:14px;line-height:1.6}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.col{width:360px}
+.cap{font-size:15px;font-weight:800;margin-bottom:4px}.cap small{font-weight:600;color:var(--mute);margin-left:4px}
+.cap .rec{background:var(--blue);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.capd{font-size:13px;color:var(--sub);line-height:1.55;min-height:58px;margin-bottom:8px}
+.ph{background:var(--bg);border-radius:26px;border:6px solid #1f2329;overflow:hidden;height:660px;display:flex;flex-direction:column}
+.bar{background:#fff;padding:12px 14px;font-size:15px;font-weight:800;border-bottom:1px solid var(--line)}
+.sc{padding:10px;overflow:hidden;flex:1}
+.crd{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.hd b{font-size:17px;font-weight:800}.hd span{font-size:13px;color:var(--mute)}
+.meta{font-size:13px;color:var(--mute)}
+/* 지금 */
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.g5 div{background:#F7F9FC;border-radius:12px;padding:7px 2px;text-align:center;min-height:74px}
+.g5 em{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--blue)}
+.g5 b{display:block;font-size:21px;font-weight:800}.g5 small{display:block;font-size:11px;color:var(--mute);line-height:1.3}
+.sml{font-size:12px;font-weight:800;margin:10px 2px 6px}
+/* A — 줄 표 */
+.tb{width:100%;border-collapse:separate;border-spacing:0}
+.tb th{font-size:13px;color:var(--mute);font-weight:700;text-align:right;padding:0 6px 8px}
+.tb th:first-child{text-align:left}
+.tb td{padding:0 6px;height:58px;border-top:1px solid var(--line);text-align:right;font-size:20px;font-weight:800}
+.tb td:first-child{text-align:left;font-size:16px}
+.tb td small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.tb td.lt{color:var(--red)}
+.tb tr.pc td{background:var(--blue2)}.tb tr.pc td:first-child{border-radius:12px 0 0 12px}.tb tr.pc td:last-child{border-radius:0 12px 12px 0}
+.tb .ar{color:var(--mute);font-size:18px;width:18px;padding:0}
+.tb .k{font-weight:800}.tb .k i{font-style:normal;margin-right:4px}
+.pcl{font-size:13px;color:var(--blue);font-weight:700;margin-top:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
+.foot b{font-size:16px}
+.mbar{height:8px;background:#E5E8EB;border-radius:9px;margin-top:6px;overflow:hidden}.mbar i{display:block;height:8px;background:var(--blue);border-radius:9px}
+/* B — 카드 다섯 */
+.c5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.c5 div{background:#F7F9FC;border-radius:14px;padding:8px 2px 9px;text-align:center}
+.c5 div.pc{background:var(--blue2);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.c5 em{display:block;font-style:normal;font-size:14px;font-weight:800;color:var(--blue)}
+.c5 .t{font-size:11px;color:var(--mute);margin-top:6px}.c5 b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.c5 .m{font-size:18px;color:var(--sub)}
+/* 시트 */
+.sh{background:#fff;border-radius:20px 20px 0 0;padding:16px 14px;margin:0 -10px;min-height:100%}
+.sh h3{font-size:19px;font-weight:800}.sh .sub{font-size:13px;color:var(--mute);margin:4px 0 12px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tot div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--sub)}.tot b{display:block;font-size:17px;color:var(--ink)}
+.tab{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:10px}
+.tab span{flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:14px;font-weight:800;color:var(--mute)}.tab span.on{background:#fff;color:var(--ink)}
+.li{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.li .t1{display:flex;justify-content:space-between;font-size:16px;font-weight:800}
+.li .t1 span{font-size:13px;color:var(--mute);font-weight:600}
+.li .two{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-top:8px}
+.li .f{background:var(--bg);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:800;min-height:44px}
+.li .f small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.li .f.miss{background:var(--org2);color:var(--org)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips span{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:14px;font-weight:800}.chips span.on{background:var(--blue);color:#fff}
+.lab{font-size:13px;font-weight:800;color:var(--sub)}
+.inp{background:var(--bg);border-radius:10px;padding:12px;font-size:15px;font-weight:800;margin:6px 0 4px;display:flex;justify-content:space-between}
+.inp span{color:var(--mute);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;margin-top:12px}
+table.k{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:16px;overflow:hidden;font-size:14px;max-width:1500px}
+table.k th,table.k td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.55}
+table.k th{background:#F7F8FA;font-size:13px;color:var(--sub)}table.k tr:last-child td{border-bottom:0}
+.ask{background:var(--org2);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;max-width:1500px;margin-top:12px}
+</style></head><body>
+
+<h1>📊 단계별 · 월별 영업활동 한 표 + 📝 PC 컨셉 · 목표업적</h1>
+<p class="h1s">지금은 <b>단계별(오늘)</b> 다섯 칸과 <b>12월 영업활동</b> 다섯 칸이 위아래 두 줄로 따로 서 있고, 글씨가 11~13px 입니다.
+두 줄을 <b>한 표</b>로 합쳐 같은 단계를 한 줄에서 보게 하고, <b>PC 를 누르면 컨셉 · 목표업적을 그 자리에서 적게</b> 합니다.<br>
+숫자는 그림용 예시입니다. 세는 자는 지금 그대로(단계별 = 오늘 챙길 분 · 12월 = actData)입니다.</p>
+
+<h2>1. 표 — 지금과 두 안</h2>
+<div class="row">
+
+  <div class="col">
+    <p class="cap">지금</p>
+    <p class="capd">같은 단계가 위아래로 떨어져 있어 <b>눈이 두 번</b> 오갑니다. 작은 글씨 11px · 「오늘 3분」 「이번 달 약속」 같은 설명이 칸마다 붙어 빽빽합니다.</p>
+    <div class="ph"><div class="bar">오늘</div><div class="sc">
+      <div class="crd">
+        <div class="hd"><b>📋 단계별</b><span>오늘 챙길 분</span></div>
+        <div class="g5"><div><em>☎️ TA</em><b>8</b><small>오늘 8분</small></div><div><em>🤝 AP</em><b>2</b><small>오늘 2분</small></div><div><em>📝 PC</em><b>3</b><small>오늘 3분</small></div><div><em>📜 증권전달</em><b>1</b><small>밀린 1</small></div><div><em>✍️ CS</em><b>4</b><small>오늘 4분</small></div></div>
+        <p class="sml">📊 12월 영업활동 <span class="meta">누르면 명단</span></p>
+        <div class="g5"><div><em>TA</em><b>42</b><small>이번 달 통화</small></div><div><em>AP</em><b>9</b><small>이번 달 약속</small></div><div><em>PC</em><b>6</b><small>제안·청약 · 계약 2</small></div><div><em>증권</em><b>2</b><small>이번 달 전달</small></div><div><em>CS</em><b>11</b><small>관리·청구</small></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <p class="cap">A · 줄 표 <span class="rec">추천</span></p>
+    <p class="capd">단계 하나 = <b>한 줄</b> · 칸은 <b>오늘 | 12월</b> 둘. 글씨 16~20px · 한 줄 58px 라 손가락으로 누르기 좋습니다. PC 줄만 파랗게 — <b>컨셉 · 목표업적 한 줄</b>이 그 밑에 섭니다.</p>
+    <div class="ph"><div class="bar">오늘</div><div class="sc">
+      <div class="crd">
+        <div class="hd"><b>📊 단계별 영업활동</b><span>줄을 누르면 그 분들</span></div>
+        <table class="tb">
+          <tr><th>단계</th><th>오늘</th><th>12월</th><th></th></tr>
+          <tr><td class="k"><i>☎️</i>TA</td><td>8</td><td>42<small>통화</small></td><td class="ar">›</td></tr>
+          <tr><td class="k"><i>🤝</i>AP</td><td>2</td><td>9<small>약속</small></td><td class="ar">›</td></tr>
+          <tr class="pc"><td class="k"><i>📝</i>PC<div class="pcl">컨셉 4/6 · 목표 120만</div></td><td>3</td><td>6<small>계약 2</small></td><td class="ar">›</td></tr>
+          <tr><td class="k"><i>📜</i>증권전달</td><td class="lt">1<small>밀림</small></td><td>2<small>전달</small></td><td class="ar">›</td></tr>
+          <tr><td class="k"><i>✍️</i>CS</td><td>4</td><td>11<small>관리</small></td><td class="ar">›</td></tr>
+        </table>
+        <div class="foot"><span>🎯 12월 목표</span><span><b>60</b> / 300만 · 계약 2건</span></div>
+        <div class="mbar"><i style="width:20%"></i></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <p class="cap">B · 카드 다섯 · 두 층</p>
+    <p class="capd">지금 모양(다섯 칸) 그대로 칸 하나에 <b>오늘 · 12월</b> 두 숫자. 설명 글을 빼서 숫자가 커집니다. 화면은 짧지만 <b>무엇을 센 수인지</b>는 위 머리글에만 남습니다.</p>
+    <div class="ph"><div class="bar">오늘</div><div class="sc">
+      <div class="crd">
+        <div class="hd"><b>📊 단계별 영업활동</b><span>위 오늘 · 아래 12월</span></div>
+        <div class="c5">
+          <div><em>TA</em><p class="t">오늘</p><b>8</b><p class="t">12월</p><b class="m">42</b></div>
+          <div><em>AP</em><p class="t">오늘</p><b>2</b><p class="t">12월</p><b class="m">9</b></div>
+          <div class="pc"><em>PC</em><p class="t">오늘</p><b>3</b><p class="t">12월</p><b class="m">6</b></div>
+          <div><em>증권</em><p class="t">오늘</p><b style="color:var(--red)">1</b><p class="t">12월</p><b class="m">2</b></div>
+          <div><em>CS</em><p class="t">오늘</p><b>4</b><p class="t">12월</p><b class="m">11</b></div>
+        </div>
+        <div class="foot"><span>📝 PC 컨셉 4/6 · 목표 120만</span><span style="color:var(--blue)">적기 ›</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<h2>2. PC 를 누르면 — 컨셉 · 목표업적을 한 판에서</h2>
+<p class="h2s">오늘 챙길 PC 분과 12월 PC · 계약을 <b>한 판</b>에 같이 세우고, 분마다 <b>컨셉 · 목표업적</b> 두 칸을 눌러 바로 적습니다.</p>
+<div class="row">
+  <div class="col">
+    <p class="cap">PC 한 판</p>
+    <p class="capd">맨 위에 합계 셋. 탭 둘 — <b>오늘 3분 · 12월 6분</b>(같은 판 · 같은 칸). 안 적은 칸은 주황으로 「적기」.</p>
+    <div class="ph"><div class="bar">📝 PC — 제안 · 청약</div><div class="sc"><div class="sh">
+      <div class="tot"><div><b>6분</b>PC 중</div><div><b>120만</b>목표업적 합</div><div><b>2건 · 60만</b>12월 계약</div></div>
+      <div class="tab"><span class="on">오늘 3분</span><span>12월 6분</span></div>
+      <div class="li"><div class="t1">홍길동님 <span>약속 12/20 · 강남</span></div>
+        <div class="two"><div class="f"><small>컨셉</small>치료비 통장</div><div class="f"><small>목표업적</small>30만원</div></div></div>
+      <div class="li"><div class="t1">홍길순님 <span>청약 서류 대기</span></div>
+        <div class="two"><div class="f"><small>컨셉</small>연금 · 노후</div><div class="f miss"><small>목표업적</small>적기 ＋</div></div></div>
+      <div class="li"><div class="t1">홍견본님 <span>제안 12/16</span></div>
+        <div class="two"><div class="f miss"><small>컨셉</small>적기 ＋</div><div class="f"><small>목표업적</small>20만원</div></div></div>
+      <p class="meta" style="text-align:center;margin-top:6px">이름을 누르면 그분 고객 창</p>
+    </div></div></div>
+  </div>
+
+  <div class="col">
+    <p class="cap">칸을 누르면 — 한 번에 둘 다</p>
+    <p class="capd">컨셉은 <b>골라서</b>(직접 적기도 됨), 목표업적은 만원으로. 저장하면 PC 줄의 「컨셉 4/6 · 목표 120만」 이 바로 바뀝니다.</p>
+    <div class="ph"><div class="bar">📝 PC — 제안 · 청약</div><div class="sc" style="display:flex;flex-direction:column;justify-content:flex-end"><div class="sh" style="min-height:0">
+      <h3>홍길순님 — 컨셉 · 목표업적</h3><p class="sub">이분께 무엇으로 · 얼마를 목표로 제안하나요</p>
+      <p class="lab">컨셉</p>
+      <div class="chips"><span>보장 정리</span><span>치료비 통장</span><span>간병</span><span class="on">연금 · 노후</span><span>저축 · 목돈</span><span>달러</span><span>상속 · 증여</span><span>✏️ 직접</span></div>
+      <p class="lab">목표업적 (월 보험료)</p>
+      <div class="inp">30 <span>만원</span></div>
+      <div class="chips"><span>5</span><span>10</span><span>20</span><span class="on">30</span><span>50</span></div>
+      <span class="btn">저장</span>
+    </div></div></div>
+  </div>
+
+  <div class="col">
+    <p class="cap">12월 탭</p>
+    <p class="capd">같은 판에서 탭만 바꾸면 <b>12월 PC 전부</b> · 맨 아래에 <b>12월 계약</b>(계약일 · 계약 보험료). 계약된 분은 컨셉이 그대로 남아 「무슨 컨셉으로 됐나」 를 봅니다.</p>
+    <div class="ph"><div class="bar">📝 PC — 제안 · 청약</div><div class="sc"><div class="sh">
+      <div class="tot"><div><b>6분</b>PC 중</div><div><b>120만</b>목표업적 합</div><div><b>2건 · 60만</b>12월 계약</div></div>
+      <div class="tab"><span>오늘 3분</span><span class="on">12월 6분</span></div>
+      <div class="li"><div class="t1">홍길동님 <span>치료비 통장</span></div><div class="meta">목표업적 30만 · 약속 12/20</div></div>
+      <div class="li"><div class="t1">홍길순님 <span>연금 · 노후</span></div><div class="meta">목표업적 30만 · 청약 서류 대기</div></div>
+      <div class="li"><div class="t1">홍견본님 <span style="color:var(--org)">컨셉 적기</span></div><div class="meta">목표업적 20만 · 제안 12/16</div></div>
+      <p class="lab" style="margin:12px 2px 6px">✓ 12월 계약 2건</p>
+      <div class="li" style="background:var(--grn2);border-color:var(--grn2)"><div class="t1">홍가람님 <span>보장 정리</span></div><div class="meta">계약 12/9 · 35만원</div></div>
+    </div></div></div>
+  </div>
+</div>
+
+<h2>3. 지키는 것</h2>
+<table class="k">
+<tr><th style="width:190px">무엇</th><th>어떻게</th></tr>
+<tr><td><b>세는 자</b></td><td>새로 세지 않습니다 — 오늘 = 단계별(stmRows · 오늘 챙길 분), 12월 = 영업활동(actData). 「12월 영업활동 잘 카운팅」 하는 그 자 그대로라 숫자가 안 바뀝니다.</td></tr>
+<tr><td><b>목표업적</b></td><td>이미 있는 <b>「목표 계약금액」</b> 칸(expect_premium · DB · 업적관리 · EM 상담 보드와 같은 칸)에 적습니다. 새 칸 아님 · 만원으로 치고 원으로 저장(toWon 한 곳).</td></tr>
+<tr><td><b>12월 목표</b></td><td>표 아래 한 줄은 이미 있는 「이번 달 목표」(monthly_perf) — 누르면 지금 목표 시트. 따로 세우던 「📅 이번 달 목표」 칸과 겹치면 그쪽을 이 줄로 합칩니다.</td></tr>
+<tr><td><b>컨셉</b></td><td>지금 앱에 <b>적을 칸이 없습니다</b> — 아래 「여쭤볼 것」.</td></tr>
+<tr><td><b>누르면</b></td><td>TA · AP · 증권전달 · CS 줄은 지금처럼 그 분들 한 판(오늘 · 12월 탭 둘). PC 만 컨셉 · 목표업적 칸이 더 섭니다.</td></tr>
+<tr><td><b>글씨 · 누르는 자리</b></td><td>15px 아래 글씨 없음 · 누르는 자리 44px 이상(check-phonefit · check-tap44).</td></tr>
+</table>
+<div class="ask"><b>❓ 여쭤볼 것 — 컨셉을 어디에 적을까요</b><br>
+① <b>배정 DB 줄에 「컨셉」 칸을 새로</b> — 팀장 · 지점장도 DB · 업적관리에서 같이 봅니다. 서버 표에 칸 하나를 더하는 일이라 사장님 허락이 필요합니다.<br>
+② <b>내 폰 · 내 서버 칸(본인만)</b> — 서버 표는 안 건드립니다. 대신 팀장은 못 봅니다.</div>
+</body></html>
