@@ -53,7 +53,7 @@
   var DOC_T = ['보험금 청구서', '신분증 사본', '진단서', '진료비 영수증', '진료비 세부내역서',
                '입·퇴원 확인서', '수술 확인서', '통장 사본', '위임장', '가족관계증명서', '기타'];
 
-  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '', ask: [], fco: '', fsel: '', fpg: 0, forms: {}, ym: '', mon: {}, tx: '', dx: '', hosp: '', sign: '', benSame: true, clmId: '', pendClm: '', recMsg: '' };
+  var S = { cid: '', cos: [], q: '', files: [], real: false, memo: '', built: {}, busy: '', pend: '', ask: [], fco: '', fsel: '', fpg: 0, forms: {}, ym: '', mon: {}, tx: '', dx: '', hosp: '', sign: '', benSame: true, clmId: '', pendClm: '', recMsg: '', vfax: {} };
   /* 📋 판 X911 — 고객에게 서류 부탁하기. 서류가 <b>어디서 나오나</b>는 이 표 하나 (5번).
      ★ 회사마다 · 청구마다 무엇이 필요한지는 <b>자료에 없습니다</b> — 그래서 고르는 것은 설계사이고,
        앱은 고른 것을 묶어 보여 주기만 합니다. 「필요한 서류」 를 지어 미리 골라 두지 않습니다 (1번). */
@@ -114,7 +114,7 @@
     var c = cur();
     if (!c) return;
     if (S.cid !== String(c.id)) {
-      S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
+      S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.vfax = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
       S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
@@ -138,10 +138,23 @@
      「확인했어요」 를 눌러야 보낼 번호가 됩니다 (1번 · 병력이 엉뚱한 곳으로 가지 않게).
      side:true(단체 · 재물 · 분할 등 개인 청구용이 아닌 번호)는 고르지 않습니다. */
   function faxFor(co) {
-    var k = keyOf(co.name), mine = myFax(k), i, f;
+    var k = keyOf(co.name), mine = myFax(k), i, f, vf = S.vfax && S.vfax[k];
+    /* 📞 판 X1057 — 고객센터 ARS 로 받은 가상 팩스번호 — 이 청구에서만(저장 안 함 · 청구마다 다를 수 있음) */
+    if (vf) return { no: vf, for: '이번 청구만 — 고객센터에서 받은 가상 팩스번호', trust: '이번 청구', src: '' };
     if (mine) return { no: mine, for: '사장님이 확인해 적은 번호', trust: '내가 확인', src: '' };
     for (i = 0; i < (co.fax || []).length; i++) { f = co.fax[i]; if (!f.side && f.trust === '공식') return f; }
     return null;
+  }
+  function setVfax(k) {
+    var co = coByKey(k); if (!co) return;
+    var v = window.prompt(co.name + ' — 고객센터(' + (co.vfax ? co.vfax.tel + ' → ' + co.vfax.keys : 'ARS') + ')에서 받은 가상 팩스번호를 적어 주세요.\n이번 청구에만 씁니다 · 비우면 지웁니다', (S.vfax && S.vfax[k]) || '');
+    if (v === null) return;
+    v = String(v).replace(/[^0-9\-]/g, '');
+    var d = v.replace(/-/g, '');
+    if (v && !/^0\d{8,11}$/.test(d)) { say('팩스번호 꼴이 아닙니다 — 0 으로 시작하는 숫자 9~12자리를 적어 주세요'); return; }
+    S.vfax = S.vfax || {};
+    if (v) S.vfax[k] = v; else delete S.vfax[k];
+    S.built = {}; redraw();
   }
   function okFax(k, no) {
     var co = coByKey(k); if (!co) return;
@@ -223,6 +236,7 @@
   function tag(x) {
     if (!x) return '';
     if (x.trust === '내가 확인') return '<span class="cls-tag me">내가 확인</span>';
+    if (x.trust === '이번 청구') return '<span class="cls-tag me">이번 청구만</span>';
     if (x.trust === '공식') return '<span class="cls-tag ok">공식</span>';
     return '<span class="cls-tag chk">한 번 더 확인</span>';
   }
@@ -238,10 +252,13 @@
     h += '<div class="cls-row"><span class="cls-ic">' + CH.fax.ic + '</span><div class="cls-v">';
     if (fx) {
       h += '<span class="cls-s">보낼 번호</span> <b>' + esc(fx.no) + '</b>' + tag(fx) + (fx.for ? ' <span class="cls-s">· ' + esc(fx.for) + '</span>' : '') + src(fx);
+    } else if (co.vfax) {
+      h += '<span class="cls-none">고정 팩스번호가 없습니다 — 이 회사는 고객센터에서 <b>가상 팩스번호</b>를 받아 보냅니다(아래).</span>';
     } else {
       h += '<span class="cls-none">팩스번호를 확인하지 못했습니다 — 공식으로 확인한 청구 팩스가 없습니다. 고객센터에 물어 「확인한 번호 적기」 로 적어 두시면 계속 씁니다. ' +
         '회사에 따라 청구 건마다 <b>가상 팩스번호</b>를 고객센터가 내주기도 합니다.</span>';
     }
+    h += vfaxHtml(co, k);
     for (i = 0; i < (co.fax || []).length; i++) {
       var f = co.fax[i];
       if (fx && f.no === fx.no) continue;
@@ -334,11 +351,20 @@
   var RD_G = [['life', '생명보험'], ['nl', '손해보험'], ['coop', '공제']];
   var RD_FAX = { ok: '📠 보낼 번호 있음', mine: '📠 내가 확인한 번호', check: '📠 후보만 — 확인 필요', none: '📠 팩스 번호 없음' };
   var RD_FORM = { preset: '📄 칸 자리 맞춰 둠', hand: '📄 손으로 놓은 자리', link: '📄 양식 주소만 — 자리 필요', none: '📄 양식 못 찾음' };
+  /* 📞 판 X1057 — 가상 팩스(콜센터 ARS) 안내 — 회사 양식에 적힌 대로만 (1번) */
+  function vfaxHtml(co, k) {
+    var v = co.vfax; if (!v) return '';
+    var mine = S.vfax && S.vfax[k];
+    return '<div class="cls-vfax" style="margin-top:8px">📞 <b>가상 팩스번호 받기</b> — <a href="tel:' + esc(String(v.tel).replace(/\D/g, '')) + '"><b>' + esc(v.tel) + '</b></a> 에 걸어 <b>' + esc(v.keys) + '</b>' +
+      tag(v) + (v.for ? ' <span class="cls-s">· ' + esc(v.for) + '</span>' : '') + src(v) +
+      '<div class="cls-s">받은 번호를 적으면 <b>이번 청구만</b> 그 번호로 보냅니다(저장하지 않습니다 — 청구마다 다를 수 있습니다).</div>' +
+      '<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsVfax(\'' + esc(k) + '\')">' + (mine ? '가상 번호 고치기 (' + esc(mine) + ')' : '받은 가상 번호 적기') + '</button></div></div>';
+  }
   function rdOf(co) {
     var k = keyOf(co.name), fx = faxFor(co), t = tplGet(k);
     var sec = (co.fax || []).filter(function (f) { return !f.side && f.trust !== '공식'; });
     return { k: k, co: co, g: co.g, sec: sec,
-      fax: fx ? (fx.trust === '내가 확인' ? 'mine' : 'ok') : (sec.length ? 'check' : 'none'),
+      fax: fx ? ((fx.trust === '내가 확인' || fx.trust === '이번 청구') ? 'mine' : 'ok') : (sec.length ? 'check' : 'none'),
       form: presetCo(k) ? 'preset' : (t.f.length ? 'hand' : (co.form ? 'link' : 'none')),
       ways: [co.app ? '앱' : '', co.web ? '홈페이지' : '', list(co.email).length ? '이메일' : '', co.post ? '우편' : ''].filter(Boolean) };
   }
@@ -353,6 +379,7 @@
         h += '<div class="cls-s">후보 <b>' + esc(f.no) + '</b><span class="cls-tag chk">한 번 더 확인</span>' + (f.for ? ' · ' + esc(String(f.for).slice(0, 70)) : '') + '</div>' +
           '<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsOkFax(\'' + esc(r.k) + '\',\'' + esc(f.no) + '\')">✔ 확인했어요 — 이 번호로 보내기</button></div>';
       });
+      if (co.vfax) h += '<div class="cls-s">📞 가상 팩스: <b>' + esc(co.vfax.tel) + '</b> → ' + esc(co.vfax.keys) + ' (청구할 때 받아 적기)</div>';
       h += '<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsSetFax(\'' + esc(r.k) + '\')">확인한 번호 적기</button></div>';
     }
     return h + '</div>';
@@ -2112,6 +2139,7 @@
   };
   window.clsSetFax = setMyFax;
   window.clsOkFax = okFax;
+  window.clsVfax = setVfax;
   window.clsCopy = function (no) { if (typeof copyText === 'function') copyText(no); };
   window.clsRdOpen = function (o) { S.rdOpen = !!o; };
   window.clsRdTab = function (t) { S.rdTab = t; S.rdOpen = true; redraw(); };
