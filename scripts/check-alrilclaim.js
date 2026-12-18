@@ -50,8 +50,11 @@ is(/med_disclosure:\s*\{\s*hash:\s*'goji'/.test(JS), '  고지체크 → jinryo.
 is(/ref_hidden:\s*\{\s*hash:\s*'claim'/.test(JS), '  보험금 찾아줌 → jinryo.html#claim');
 is(/https:\/\/apex-hb-goji\.netlify\.app\/jinryo\.html/.test(JS), '  고지체크 진료분석(한 곳)을 연다 — 앱에 복사본을 두지 않는다');
 is(/CUSTOM\.unshift\(\{ tab: 'med_disclosure'/.test(JS) && /CUSTOM\.unshift\(\{ tab: 'ref_hidden'/.test(JS), '  두 화면 <b>맨 위</b>에 붙는다(CUSTOM.unshift)');
-is(/target="_blank" rel="noopener"/.test(JS), '  「새 창으로 크게 열기」 가 있다');
-is(/<iframe data-alc[^>]*hidden/.test(JS) && !/<iframe src=/.test(JS), '  화면을 열기만 해서는 진료분석을 안 부른다 — 누를 때만(check-tap44 SRV_HOSTS)');
+is(/target="_blank" rel="noopener"/.test(JS), '  「새 창으로 크게」 가 있다');
+/* ▶ 판 X1027 — 사장님 「알릴의무/보험금 찾아줌 하면, 바로 들어가지도록 해 어디 안 거치고」 → 이제는 <b>바로</b> 섭니다.
+   (전에는 「누를 때만」 을 쟀습니다 — 그 결정을 사장님이 바꾸셨고) */
+is(/<iframe data-alc[^>]*src="' \+ src \+ '"/.test(JS) && !/<iframe data-alc[^>]*hidden/.test(JS) && !/alcOpen/.test(JS), '  메뉴를 누르면 진료분석이 <b>바로</b> 선다 — 「이 화면 안에서 열기」 를 한 번 더 누르지 않는다');
+is(/ASK_BTN\s*=\s*'[^']*gojiOpen\(\\'ask\.html\\'\)[^']*상품찾아줌/.test(JS) && /GOJI_AUTH \+ ASK_BTN/.test(JS), '  🔎 상품찾아줌 단추 — CRM 로그인을 이어 고지체크 ask.html 을 엶(판 X1027)');
 /* 판 X930 — 카드가 둘 서던 것을 한 장으로 합쳐, 본인인증 단추가 고지체크 카드 <b>안</b>에 섭니다. 어느 파일이 세우나가 아니라
    「그 화면에 그 길이 있나」 를 잽니다 (8번 · 자는 무엇을 지키는가) */
 is(/GOJI_AUTH\s*=\s*'[^']*onclick="gojiOpen\(\)"/.test(JS) && /id === 'med_disclosure' \? GOJI_AUTH/.test(JS) && /id="gjo_msg"/.test(JS) && /window\.gojiOpen\s*=/.test(OPEN),
