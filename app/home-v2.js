@@ -3702,6 +3702,7 @@
     var sh = shortOn(), LY = layGet();
     return topHtml() + T(function () { return g.fstHtml('home'); }, '') +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
       (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
+      T(function () { return g.TSTEP ? g.TSTEP.html() : ''; }, '') +   /* ☀ 판 X1032 — 오늘의 한 걸음(today-step.js · 한 줄 · 받은 한마디 · 업적 사다리 · 지점장 팀 한마디) */
       (part(yrvHtml) || layMb(part(jvHtml))) +   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위 · 봤으면 한 줄) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
       /* ✂ 판 X819 — 사장님 말씀 (2026-12-11) 「4번은 … 뺄후보 3개 빼고, 3개는 펼치기 버튼을 제대로 만든뒤」.
