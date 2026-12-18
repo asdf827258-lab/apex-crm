@@ -3260,7 +3260,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
-<script src="claim-form-presets.js?v=20261218d"></script>
+<script src="claim-form-presets.js?v=20261219b"></script>
 <script src="apex-claim-send.js?v=20261218c"></script>
 <script src="질병가이드-코드.js"></script>
 
@@ -16490,6 +16490,9 @@ var TABS=[
  ]},
  {group:'자료 조회',items:[
    /* 🔎 찾아보기 — 판 X856 · 아래 넷을 한 칸으로 모았다(메뉴에서만 숨김 · 화면은 그대로 열림 · 등급 열쇠 tk 는 그대로) */
+   /* 💰 판 X1051 — 사장님 2026-12-18 「em센터의 수수료와 시책도 물어보면 찾을 수 있도록 따로 메뉴에 구성해줘」 · 열람 = CRM 로그인한 팀원 모두(읽기만).
+      몸은 app/apex-fee-find.js(EM센터 수수료표 · 이달 시책을 Supabase fee_lookup 으로). 누구나 봅니다(tk 홈 = 홈과 같은 문). 자비스도 같은 것으로 답합니다. */
+   {id:'fee_find',tk:'홈',icon:'💰',title:'수수료·시책 찾기',cnt:'',ak:'홈 수수료 시책 시상 익월 수수료율 EM센터'},
    {id:'ref_find',tk:'보험 레퍼런스',icon:'🔎',title:'찾아보기',cnt:'',ak:'보험 레퍼런스 자료 조회 협회 홈택스'},   /* 질병코드 · 수술명 · 전산 · 심평원 낱말은 옮겨 온 네 칸이 navMovedWords 로 넘겨 줍니다 — 여기 또 적으면 자비스가 좁은 이름 대신 이 칸을 집습니다 */
    {id:'ref_jeonsan',tk:'보험 레퍼런스',icon:'🏢',title:'보험사 전산',cnt:'',hide:true,ak:'보험 레퍼런스'},
    {id:'ref_underwrite',tk:'보험 레퍼런스',icon:'⚠️',title:'예외질환 인수확인',cnt:'',hide:true,ak:'보험 레퍼런스 유병자 인수 거절 병력'},
@@ -16604,6 +16607,7 @@ var TABS=[
 ];
 var TAB_META={
  myperf:{tag:'MY',title:'내 업적 입력',desc:'신계약을 한 번 넣으면 EM · 월간보고 · 리더 화면에 같은 숫자로 섭니다.'},
+ fee_find:{tag:'EM',title:'수수료·시책 찾기',desc:'EM센터 수수료표와 이번 달 시책을 회사·상품으로 찾아요 — 설계사 내부용.'},
  mytodo:{tag:'MY',title:'내 할 일',desc:'내 할 일 앱을 새 창으로 엽니다 — 같은 아이디, 내 것만 보여요.'},
  c600:{tag:'MY',title:'고객관리 [600클럽]',desc:'오늘 점수 · 오늘 권유 · 포지션별 걸 분 · 이번 달 600P — 홈 「오늘의 미션」 과 같은 셈입니다.'},
  emcenter:{tag:'교육시스템EM',title:'EM 전용 운영센터',desc:'아래 단추를 누르면 새 탭으로 열립니다. 주소가 달라 거기서 한 번 더 로그인하십시오.'},
@@ -16819,7 +16823,7 @@ var NAV_WHEN={
  mkt_hub:'grow', mkt_meta:'grow', mkt_volume:'grow', mkt_combine:'grow', mkt_landing:'grow',
  mkt_card:'grow', ext_reply:'grow', ext_thread:'grow', ext_naver:'grow',
  /* 📚 찾아보고 배우기 */
- ref_find:'know', ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
+ fee_find:'know', ref_find:'know', ref_jeonsan:'know', ref_underwrite:'know', ref_kcd:'know', ref_surgery:'know',
  ref_hira:'know', ref_hidden:'know', dz_guide:'know',
  sinip:'know',          /* 🎓 정착 4주 교과서 — 옛 🌱 성장 과정 자리 (판 X379 → X888 → X939) */
  biz_diag:'know', biz_fund:'know', biz_tax:'know', biz_ins:'know',
@@ -22559,7 +22563,7 @@ var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,kee
             compare:1,cs_assist:1,cs_gso:1,cs_needs:1,ext_naver:1,ext_reply:1,ext_thread:1,
             fp_deck:1,health:1,helpme:1,ins_asst:1,insta:1,katalk:1,med_checkup:1,med_silbi:1,
             mkt_card:1,mkt_combine:1,mkt_landing:1,mkt_meta:1,mkt_volume:1,mkt_hub:1,org_hub:1,cc_hub:1,an_hub:1,sys_hub:1,day_hub:1,cust_hub:1,ref_hidden:1,
-            cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
+            cs_deck:1,cs_say:1,cs_ai:1,cs_calc:1,fee_find:1,ref_find:1,ref_hira:1,ref_jeonsan:1,ref_kcd:1,ref_surgery:1,ref_underwrite:1,simui:1,terms:1,
             threads:1,video:1,voice:1,
             interpret:1,blog:1,attend:1,audit:1,report:1,hq:1,academy:1,
             biz_diag:1,biz_tax:1,biz_ins:1,biz_retire:1,biz_staff:1,daily:1,
@@ -23538,8 +23542,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-19 01:10';
-var APP_BUILD_NOTE='📇 <b>오늘 카드와 오른쪽 고객 창이 같이 갑니다</b>(판 X1044 · 사장님 말씀 2026-12-18 「왼쪽은 지금 그대로인데 … 만났어요 뭐 클릭하는거 다 없애고 상품전략기 내용 붙이고, 오른쪽에 고객 내용들어가면 어디까지 진행되었는지로 바로 같이 연동되도록」) — 컴퓨터(넓은 화면)에서 「지금 이분」 카드는 그대로 넘기되 누르는 칸은 걷고 🧭 상품전략기 내용(꺼낼 한 줄 · 담보 · 이번 달 상품)을 붙였습니다. 열면 첫 분이, 카드를 넘기면 그분이 오른쪽 창(오늘 할 일 · 단계 · 기록 한 칸)에 바로 뜹니다. 폰은 예전 카드 그대로. 같이 실린 판: X1039(📋 단계별 · 12월 한 판 · PC 관리 · 고객 창 할 일 띠) · main 의 X1043(🤖 캐릭터 도우미)도 들어 있습니다.';
+var APP_BUILD='2026-12-19 10:00';
+var APP_BUILD_NOTE='🔗 <b>수수료·시책 찾기를 주소로 바로 열어도</b> 화면이 바로 나와요(판 X1054) · 📐 <b>받아 주신 손해보험 청구서 넷 — 현대해상 · 흥국화재 · 롯데손해보험 · 한화손해보험</b>(판 X1053 · 사장님 말씀 2026-12-18 「자 니가 원한거 다 넣었어 이제 해결해」) — 청구 화면 회사 카드에 그 회사 청구서 PDF 를 넣으면 이름 · 주민번호 · 연락처 · 사고일 · 경위 · 병원 · 계좌 · 작성일 · 서명이 저절로 채워집니다. 현대해상 · 롯데 · 한화는 주민번호 · 연락처(롯데 · 한화는 계좌 · 사고일도)를 칸마다 한 글자씩. 롯데는 글자 없는 그림 양식이라 칸을 그림에서 쟀습니다. 손해보험 15곳 중 13곳 — 남은 곳은 예별 · 캐롯. 양식 파일은 저장소에 없습니다 — 칸 자리 숫자만.';
 
 
 
@@ -26123,7 +26127,7 @@ var VA_ALIAS={
  '계산기':'finance','재무설계계산기':'finance','재무계산기':'finance','실무계산기':'calc',
  '제안서':'ai_prop','비교':'compare','카톡':'katalk',
  '청구':'claims','사후관리':'claims','실비':'med_silbi','실비계산기':'med_silbi',
- '건강검진':'med_checkup','알릴의무':'med_disclosure','고지':'med_disclosure','고지체크':'med_disclosure','예외질환':'med_disclosure',
+ '건강검진':'med_checkup','알릴의무':'med_disclosure','상품찾아줌':'med_disclosure','수수료':'fee_find','시책':'fee_find','고지':'med_disclosure','고지체크':'med_disclosure','예외질환':'med_disclosure',
  '인수':'ref_underwrite','인수기준':'ref_underwrite','전산':'ref_find',
  '코칭':'branch_coach','팀코칭':'branch_coach','내코칭':'mycoach',
  '조직도':'org','조직':'org','매뉴얼':'manual','업무매뉴얼':'manual',
@@ -96501,7 +96505,9 @@ try{osNoticeLoad();}catch(e){}
 <script src="apex-aplus-disease.js?v=20261126a"></script>
 <script src="ba-pd.js"></script>
 <script src="apex-goji-open.js?v=20261126a"></script>
+<script src="apex-oc-login.js?v=20261218"></script>
 <script src="apex-alril-claim.js?v=20261126b"></script>
+<script src="apex-fee-find.js?v=20261219"></script>
 <script src="apex-cn-themes.js?v=20261104a"></script>
 <script src="insight-inbox.js?v=20261109a"></script>
 <script src="apex-grow.js?v=20261117b"></script>
