@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -29,6 +29,7 @@ const JG = R('app/증권전달/index.html');
 if (RV === 1) DATA = DATA.replace(/"src":\s*"https?:[^"]+"/, '"src":""');
 if (RV === 2) DATA = DATA.replace(/"trust":\s*"2차"/, '"trust":"공식?"');
 if (RV === 139) DATA = DATA.replace('"no": "02-2270-1577",', '"no": "02-2270-1577", "trust0": 1,').replace(/("no": "02-2270-1577"[^}]*"trust": )"2차"/, '$1"공식"');
+if (RV === 140) JS = JS.replace("if (vf) return {", "if (false) return {");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
@@ -176,7 +177,7 @@ const one = (co, k, x) => {
 (D.list.concat(D.silson24 ? [D.silson24] : [])).forEach(co => {
   (co.fax || []).forEach(f => { one(co, 'fax', f); if (!/^(0\d{1,3}|1\d{3}|050\d?)-?\d{3,4}-?\d{4}$|^1\d{3}-\d{4}$/.test(String(f.no).trim())) badFax.push(co.name + ' ' + f.no); });
   (co.email || []).forEach(e => one(co, 'email', e));
-  ['app', 'web', 'kakao', 'post', 'form', 'call'].forEach(k => one(co, k, co[k]));
+  ['app', 'web', 'kakao', 'post', 'form', 'call', 'vfax'].forEach(k => one(co, k, co[k]));
   ['web', 'form'].forEach(k => { if (co[k] && !/^https?:\/\//.test(co[k].url || '')) badUrl.push(co.name + '.' + k); });
   (co.notes || []).forEach(n => one(co, 'note', n));
 });
@@ -934,6 +935,24 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
       '  IBK연금보험 — 사망보험금 신청서에 찍힌 팩스는 「확인 전」 (보낼 번호로 안 쓴다)');
     is(['흥국생명', '하나생명'].every(n => !T.faxFor(coN(n)) && coN(n).fax.some(f => /^⚠/.test(f.for) && /가상|1588-2288/.test(f.for))),
       '  흥국 · 하나생명 — 새 양식이 가상 팩스(ARS)라 옛 고정 번호에 ⚠ 가 붙고 보낼 번호가 아니다');
+    /* 📞 판 X1057 — 가상 팩스(ARS) 안내 · 받은 번호는 이번 청구에만 (저장하지 않음 — 청구마다 다를 수 있음) */
+    is(['흥국생명', '하나생명'].every(n => { const v = coN(n).vfax; return !!v && /^1\d{3}-\d{4}$/.test(v.tel) && /번/.test(v.keys) && v.trust === '공식'; }),
+      '  흥국 · 하나생명 — 가상 팩스 받는 길(콜센터 번호 → 누를 번호)이 양식 출처와 함께 있다');
+    if (typeof ctx.clsVfax === 'function' && T.view) {
+      const kH = T.keyOf('흥국생명');
+      T.view(); T.S.cos = [kH]; let H0 = T.view();   /* 처음 그릴 때 고객을 맞추며 고른 회사를 비우므로 한 번 그린 뒤 고른다 */
+      is(/가상 팩스번호 받기/.test(H0) && /href="tel:15882288"/.test(H0) && /9번 → 3번 → 2번/.test(H0) && /받은 가상 번호 적기/.test(H0), '  흥국생명 카드에 「📞 가상 팩스번호 받기 — 1588-2288 → 9 → 3 → 2」 와 적는 단추');
+      const ls0 = JSON.stringify(store);
+      ctx.prompt = () => '12345'; ctx.clsVfax(kH);
+      is(!T.faxFor(coN('흥국생명')), '  팩스번호 꼴이 아니면 받지 않는다');
+      ctx.prompt = () => '0505-123-4567'; ctx.clsVfax(kH);
+      const fv = T.faxFor(coN('흥국생명'));
+      is(!!fv && fv.no === '0505-123-4567' && fv.trust === '이번 청구' && T.rdOf(coN('흥국생명')).fax === 'mine', '  받은 가상 번호가 이번 청구의 보낼 번호가 된다');
+      is(JSON.stringify(store) === ls0, '  가상 번호는 기기에 저장하지 않는다 (청구마다 다를 수 있음)');
+      is(/S\.vfax = \{\}/.test(fnOf('syncCustomer')), '  고객을 바꾸면 가상 번호를 비운다');
+      ctx.prompt = () => ''; ctx.clsVfax(kH);
+      is(!T.faxFor(coN('흥국생명')), '  비우면 지워진다');
+    } else is(false, '  clsVfax 를 못 찾았습니다');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
