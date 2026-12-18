@@ -70,20 +70,18 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   await page.evaluate(() => go('med_disclosure'));
   await page.waitForTimeout(600);
 
-  const h = await page.evaluate(() => document.getElementById('dynPane').scrollHeight);
-  ok(h > 0 && h <= 844 * 2.5, '① 폰에서 ' + (h / 844).toFixed(1) + '화면 (두 화면 반 아래 · 전에는 4.8화면)');
+  /* 판 X1027 — 진료분석이 바로 서므로(틀 하나가 한 화면 가까이) 그 틀을 <b>빼고</b> 잽니다 — 재는 것은 「둘레 글이 길어지지 않았나」 */
+  const h = await page.evaluate(() => { const f = document.querySelector('#dynPane iframe[data-alc]'); return document.getElementById('dynPane').scrollHeight - (f ? f.getBoundingClientRect().height : 0); });
+  ok(h > 0 && h <= 844 * 2.5, '① 폰에서 ' + (h / 844).toFixed(1) + '화면 (진료분석 틀 빼고 · 두 화면 반 아래 · 전에는 4.8화면)');
 
-  /* ② 빈 상자 */
+  /* ② 바로 들어가기 — 판 X1027 사장님 「알릴의무/보험금 찾아줌 하면, 바로 들어가지도록 해 어디 안 거치고」
+     (전에는 「누르기 전에는 빈 상자가 안 선다」 를 쟀습니다 — X930. 이제는 메뉴를 누르면 진료분석이 바로 섭니다) */
   const fr = await page.evaluate(() => {
     const f = document.querySelector('#dynPane iframe[data-alc]'); if (!f) return null;
-    const before = f.checkVisibility(), src0 = f.getAttribute('src') || '';
-    const b = Array.from(document.querySelectorAll('#dynPane button')).find(x => /이 화면 안에서 열기/.test(x.textContent));
-    if (b) b.click();
-    const r = { before, src0, after: f.checkVisibility(), h: Math.round(f.getBoundingClientRect().height), src: !!f.getAttribute('src') };
-    f.hidden = true; f.style.display = ''; if (b) b.hidden = false; return r;
+    return { vis: f.checkVisibility(), src: f.getAttribute('src') || '', h: Math.round(f.getBoundingClientRect().height),
+      again: Array.from(document.querySelectorAll('#dynPane button')).some(x => /이 화면 안에서 열기/.test(x.textContent)) };
   });
-  ok(!!fr && !fr.before && !fr.src0, '② 누르기 전에는 빈 상자가 안 서고 바깥도 안 부릅니다');
-  ok(!!fr && fr.after && fr.h > 300 && fr.src, '② 「이 화면 안에서 열기」 를 누르면 그때 섭니다 (' + (fr && fr.h) + 'px)');
+  ok(!!fr && fr.vis && /jinryo\.html#goji$/.test(fr.src) && fr.h > 300 && !fr.again, '② 메뉴를 누르면 진료분석이 바로 섭니다 (' + (fr && fr.h) + 'px · 한 번 더 누르는 단추 없음)');
 
   /* ③ 고지체크 카드 한 장 · 본인인증 단추 */
   const gc = await page.evaluate(() => {
