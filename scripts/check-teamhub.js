@@ -205,7 +205,7 @@ window.supabase={createClient:function(){
     return { t, host: (typeof csgHostOf === 'function') ? csgHostOf(t) : '', inSubj };
   }), ['mycoach', 'academy']);
   way.forEach(w => ok(nav.indexOf(w.t) >= 0 || (w.host === 'sinip' && nav.indexOf('sinip') >= 0 && w.inSubj),
-    w.t + ' 을 열 길이 있다 — ' + (nav.indexOf(w.t) >= 0 ? '사이드바' : ('🎓 신입 4주 교과서 맨 아래 전체 과목 · 띠 ' + (w.host || '없음') + (w.inSubj ? '' : ' · 과목 표에 없음')))));
+    w.t + ' 을 열 길이 있다 — ' + (nav.indexOf(w.t) >= 0 ? '사이드바' : ('🎓 정착 4주 교과서 맨 아래 전체 과목 · 띠 ' + (w.host || '없음') + (w.inSubj ? '' : ' · 과목 표에 없음')))));
   const still = await page.evaluate(() =>
     ['ckboard', 'mycoach', 'academy', 'growboard'].map(t => t + ':' + osTabAllowed(t)));
   ok(still.every(x => /:true$/.test(x)), '사라졌어도 여전히 열 수 있다 — ' + still.join(' '));

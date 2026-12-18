@@ -47,9 +47,9 @@ function bkTabsHtml(){
   var h = '<button type="button" class="bk-tab" data-bktab="HOME"><b><i class="bk-ico">📕 </i><span class="bk-long">보험 </span>마스터</b><span>1~7권 · 심화 · 내 진도</span></button>';
   BOOK_ORDER.forEach(function(k){ var b = BOOKS[k];
     h += '<button type="button" class="bk-tab" data-bktab="'+k+'"><b><i class="bk-ico">'+b.ico+' </i>'+k+'</b><span>'+bkEsc(b.role)+'</span></button>'; });
-  /* 📈 변액 과정 — 판 X888 · 신입 4주 다음 길(varcourse.js) */
+  /* 📈 변액 과정 — 판 X888 · 정착 4주 다음 길(varcourse.js) */
   if(typeof window.vcView === 'function')
-    h += '<button type="button" class="bk-tab" data-bktab="VAR"><b><i class="bk-ico">📈 </i>변액 과정</b><span>신입 4주 다음</span></button>';
+    h += '<button type="button" class="bk-tab" data-bktab="VAR"><b><i class="bk-ico">📈 </i>변액 과정</b><span>정착 4주 다음</span></button>';
   /* 🛡️ 리스크 매니저 과정 — 판 X963 · 변액 다음 길(rmcourse.js) */
   if(window.VC_COURSES && VC_COURSES.RM)
     h += '<button type="button" class="bk-tab" data-bktab="RM"><b><i class="bk-ico">🛡️ </i>리스크 매니저</b><span>변액 다음</span></button>';

@@ -35,7 +35,10 @@
      [15] 쉬운 보기 — 이야기 장마다 화면 글은 짧게(꼬리글 빼고 GLYPH 자 이하), 풀어 말할 것은 화법 대본에(DETAIL 자 이상)
    사장님 말씀 (2026-12-17) 「보장분석 장도 같은 방식으로 줄여줘」 (판 X1024)
      [16] 보장분석 쪽 이야기 장에도 「화법」 — 이야기 장마다 대본이 있고 단추가 서며, 누르면 말할 것 · 여쭐 것 · 진행이 뜬다.
-          이야기 밖 장에는 안 선다 · 풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 */
+          이야기 밖 장에는 안 선다 · 풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다
+     [17] 판 X1031 — 「AI 점검」 자리에 「우리의 분석은 왜 다른가」. 암 · 뇌 · 심장 세 갈래, 치료 단계마다
+          「진단비만 보는 분석」 과 「한 바퀴를 보는 분석」 이 서고, 숫자는 보장분석 전·후 보고서(ba-report.html) 견본의
+          계산(stageCalc)과 <b>같다</b> — 두 곳에 있는 숫자가 어긋나면 운다 (5번). 「예시」 · 「심사」 · 「한순간도」 가 선다 */
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), PORT = 8873;
@@ -270,7 +273,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     return {
       serif: t ? /serif/i.test(t.fontFamily) && /Serif KR|Myeongjo|Myungjo/i.test(t.fontFamily) : false,
       ink: t ? t.color : '', acc: g ? (g.webkitTextFillColor || g.color) : '',
-      cover: (cs('#s1') || {}).backgroundImage || '', chap: (cs('#s8') || {}).backgroundImage || '',
+      cover: (cs('#s1') || {}).backgroundImage || '', chap: (cs('#s11') || {}).backgroundImage || '',
       k1: (document.querySelector('#s1b .slide-label') || {}).textContent || '', k3: (document.querySelector('#s3 .slide-label') || {}).textContent || '',
       left, kept };
   });
@@ -367,9 +370,78 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const out = await mp2.evaluate(() => { const ins = new Set(window.FAM_MAIN.map(r => r.main)); const s = [...slides].find(x => x.id && !ins.has(x.id)); return s ? s.id : ''; });
     await mp2.evaluate(id => goToId(id), out); await mp2.waitForTimeout(250);
     ok(!!out && await mp2.evaluate(() => getComputedStyle(document.getElementById('famSayBtn')).display === 'none' && getComputedStyle(document.getElementById('famSayBox')).display === 'none'), '이야기 밖 장(' + out + ')에는 단추도 대본도 안 선다');
-    const hid = await mp2.evaluate(() => ['#s8 .ch-desc', '#s11 .ch-desc', '#s13 .nc-excerpt', '#s13 .ez-hint', '#s5 .ez-hint'].map(q => { const e = document.querySelector(q); return q + ':' + (e ? getComputedStyle(e).display : 'missing'); }));
+    const hid = await mp2.evaluate(() => ['#s11 .ch-desc', '#s13 .nc-excerpt', '#s13 .ez-hint', '#s5 .ez-hint'].map(q => { const e = document.querySelector(q); return q + ':' + (e ? getComputedStyle(e).display : 'missing'); }));
     ok(hid.every(x => /:none$/.test(x)), '풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 — ' + hid.filter(x => !/:none$/.test(x)).join(' '));
     await mp2.close();
+  }
+
+  /* ══ [17] 우리의 분석은 왜 다른가 ══ */
+  console.log('\n[17] 우리의 분석은 왜 다른가 — 암 · 뇌 · 심장 치료 한 바퀴 · 그림 · 보고서 견본과 같은 숫자');
+  {
+    const KINDS = ['cancer', 'brain', 'heart'];   /* 걸개 — 보고서 J 의 열쇠 이름 (8번) */
+    const rp = await browser.newPage();
+    rp.on('pageerror', () => {});
+    await rp.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+    await rp.goto('http://127.0.0.1:' + PORT + '/app/ba-report.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await rp.waitForFunction(() => typeof stageCalc === 'function' && typeof J === 'object' && J.cancer && J.cancer.st.length, null, { timeout: 30000 });
+    const rep = await rp.evaluate(K => { const o = {}; K.forEach(k => { o[k] = J[k] ? J[k].st.map(s => { const c = stageCalc(s); return { k: s.k, b: c.b, a: c.a, cost: c.costKnown ? c.cost : null }; }) : []; }); return o; }, KINDS);
+    await rp.close();
+    const wp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    wp.on('pageerror', e => errs.push('왜 다른가: ' + e.message));
+    await wp.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
+    await wp.goto('http://127.0.0.1:' + PORT + MAIN, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await wp.waitForFunction(() => Array.isArray(window.FAM_MAIN) && typeof goToId === 'function', null, { timeout: 30000 }); await wp.waitForTimeout(600);
+    await wp.evaluate(() => goToId('s8')); await wp.waitForTimeout(7500);
+    const read = () => wp.evaluate(() => {
+      const q = s => [...document.querySelectorAll('#s8 ' + s)];
+      const num = e => (e.dataset.v === '' ? null : +e.dataset.v);
+      const op = s => { const e = document.querySelector('#s8 ' + s); return e ? +getComputedStyle(e).opacity : -1; };
+      return { title: (document.querySelector('#s8 .slide-title') || {}).textContent || '', all: document.querySelector('#s8').innerText,
+        st: q('.anw-st .c').map(e => e.textContent.trim()),
+        b: q('.anw-b .c').map(e => ({ v: num(e), t: e.innerText.trim() })), a: q('.anw-a .c').map(e => ({ v: num(e), t: (e.querySelector('b') || e).innerText.trim() })),
+        cost: q('.anw-cost .c').map(e => ({ v: num(e), t: e.innerText.trim() })),
+        tb: +(document.querySelector('#s8 .anw-tb') || { dataset: {} }).dataset.v, tbT: ((document.querySelector('#s8 .anw-tb') || {}).textContent || '').trim(),
+        ta: +(document.querySelector('#s8 .anw-ta') || { dataset: {} }).dataset.v, taT: ((document.querySelector('#s8 .anw-ta') || {}).textContent || '').trim(),
+        shown: [op('.anw-a .c:last-child'), op('.anw-sum'), op('.anw-msg')], cur: slides[cur].id,
+        pics: q('.anw-st .anw-pic').map(e => { const g = e.querySelector('svg'), r = e.getBoundingClientRect(); return (e.dataset.sc || '') + ':' + (g && r.height > 30 && g.innerHTML.length > 5000 ? 'on' : 'off'); }),
+        rail: (window.FAM_MAIN.find(r => r.main === 's8') || {}).nm || '' };
+    });
+    const man = v => v >= 10000 ? Math.floor(v / 10000) + '억' + (v % 10000 ? ' ' + (v % 10000).toLocaleString('en-US') + '만' : '') : v ? v.toLocaleString('en-US') + '만' : '0';
+    let sl = await read();
+    ok(/왜 다른가/.test(sl.title) && !/AI 가 3분/.test(sl.all), '「AI 점검」 자리에 「우리의 분석은 왜 다른가」 (' + sl.title.trim() + ')');
+    ok(sl.rail === '우리의 분석은 왜 다른가', '이야기 순서표도 같은 이름 (' + sl.rail + ')');
+    ok(sl.shown.every(v => v === 1), '다 채워지면 마지막 칸 · 합계 · 한 줄이 선다 (' + sl.shown.join(',') + ')');
+    ok(/한순간도/.test(sl.all) && /예시/.test(sl.all) && /심사/.test(sl.all) && /빈칸/.test(sl.all), '「한순간도」 · 「예시」 · 「심사」 · 빈칸을 숨기지 않는다는 말이 선다');
+    const bad = [], tabs = [];
+    for (const k of KINDS) {
+      const has = await wp.evaluate(k => { const b = document.querySelector('#anwTabs button[data-k="' + k + '"]'); if (b) b.click(); return !!b; }, k);
+      if (!has) { bad.push(k + ' 단추 없음'); continue; }
+      await wp.waitForTimeout(300); sl = await read();
+      const R = rep[k] || [];
+      tabs.push(k + ' ' + R.length + '칸 ' + sl.tbT + '→' + sl.taT);
+      if (!R.length || sl.st.length !== R.length || sl.b.length !== R.length || sl.a.length !== R.length || sl.cost.length !== R.length) bad.push(k + ' 칸 수 ' + sl.st.length + '≠' + R.length);
+      if (sl.cur !== 's8') bad.push(k + ' 단추를 누르니 장이 넘어감(' + sl.cur + ')');
+      R.forEach((r, i) => {
+        const b = sl.b[i] || {}, a = sl.a[i] || {}, c = sl.cost[i] || {};
+        if (b.v !== r.b) bad.push(k + ' ' + r.k + ' 진단비만 ' + b.v + '≠' + r.b);
+        if (a.v !== r.a) bad.push(k + ' ' + r.k + ' 한 바퀴 ' + a.v + '≠' + r.a);
+        if (c.v !== r.cost) bad.push(k + ' ' + r.k + ' 든 돈 ' + c.v + '≠' + r.cost);
+        if (b.v > 0 && b.t !== man(b.v)) bad.push(k + ' ' + r.k + ' 글 ' + b.t);
+        if (a.v > 0 && a.t !== man(a.v)) bad.push(k + ' ' + r.k + ' 글 ' + a.t);
+        if (c.v !== null && c.t !== man(c.v)) bad.push(k + ' ' + r.k + ' 든 돈 글 ' + c.t);
+        if (c.v === null && /^0|만$/.test(c.t)) bad.push(k + ' ' + r.k + ' 모르는 값을 숫자로 ' + c.t);
+      });
+      const sb = R.reduce((x, r) => x + r.b, 0), sa = R.reduce((x, r) => x + r.a, 0);
+      if (!(sl.tb === sb && sl.ta === sa && sl.tbT === man(sb) && sl.taT === man(sa))) bad.push(k + ' 합계 ' + sl.tbT + '→' + sl.taT + ' / 보고서 ' + man(sb) + '→' + man(sa));
+      if (!/예시/.test(sl.all) || !/심사/.test(sl.all)) bad.push(k + ' 「예시」 · 「심사」 없음');
+      if (sl.pics.length !== R.length || sl.pics.some(x => !/:on$/.test(x))) bad.push(k + ' 치료 과정 그림 ' + sl.pics.join(','));
+    }
+    ok(bad.length === 0, '암 · 뇌 · 심장 칸마다 · 합계 · 치료 과정 그림까지 보고서 견본과 같다 (' + tabs.join(' / ') + ')' + (bad.length ? ' — ' + bad.join(' / ') : ''));
+    await wp.close();
+    /* 그림 파일은 보고서에서 뽑은 그대로인가 — 손으로 고쳤거나 보고서 그림이 바뀌었는데 안 다시 뽑았으면 운다 */
+    const SC = require(path.join(ROOT, 'scripts', 'anw-scenes.js'));
+    const fresh = await SC.build(), have = fs.existsSync(SC.OUT) ? fs.readFileSync(SC.OUT, 'utf8') : '';
+    ok(fresh === have, '치료 과정 그림 파일이 보고서(ba-report.html)에서 새로 뽑은 것과 같다' + (fresh === have ? '' : ' — node scripts/anw-scenes.js 로 다시 뽑으십시오'));
   }
 
   ok(errs.length === 0, '스크립트 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));

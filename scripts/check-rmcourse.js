@@ -1,7 +1,7 @@
 /* 🛡️ <b>리스크 매니저 과정 — 변액 다음 길이 서나</b> — 판 X963
 
    사장님 말씀 (2026-12-15) 「그 다음것 해」 — 다음 할 일 ③ 「변액 다음 과정 — 보험 마스터 아카데미에 있는 교재만 엮어서」.
-   신입 4주 → 📈 변액 과정(#VAR) → 🛡️ 리스크 매니저 과정(#RM). 걸음은 app/보험아카데미/rmcourse.js 의 RM_STEPS 한 곳,
+   정착 4주 → 📈 변액 과정(#VAR) → 🛡️ 리스크 매니저 과정(#RM). 걸음은 app/보험아카데미/rmcourse.js 의 RM_STEPS 한 곳,
    그리는 법은 varcourse.js 의 과정 표(VC_COURSES) 한 벌입니다.
 
    여기서 재는 것 (브라우저 안 띄움 — 그 파일들을 그대로 돌립니다 · 몇 초)
@@ -111,7 +111,7 @@ const k = (src, re) => (re.exec(src) || [, ''])[1];
 const kRm = k(RMS, /RM_SUM = '([^']+)'/), kGr = k(GROW, /GR_SUM_RM='([^']+)'/), kVar = k(VCS, /VC_SUM = '([^']+)'/), kRmK = k(RMS, /RM_KEY = '([^']+)'/);
 is(kRm && kRm === kGr && kRm !== kVar, '🌱 길이 읽는 열쇠 = 리스크 매니저 과정이 남기는 열쇠 · 변액 것과 다르다 ← ' + [kRm, kGr].join(' · '));
 const path3 = /var GR_PATH=\[[\s\S]*?\{k:'sinip'[\s\S]*?\{k:'var'[\s\S]*?\{k:'rm'[^\n]*grOpen\('acad','RM'\)/.test(GROW);
-is(path3, '🌱 길 셋째 칸 — 신입 4주 → 변액 → 리스크 매니저(#RM)');
+is(path3, '🌱 길 셋째 칸 — 정착 4주 → 변액 → 리스크 매니저(#RM)');
 is(KV.indexOf("'" + kRmK + "'") > 0 && KV.indexOf("'" + kRm + "'") > 0, '합격 기록 · 요약이 기기 사이로 간다(apex-kv-sync) — 노트북에서 열면 처음부터가 되지 않게');
 
 console.log('\n[6] ★ 그리는 법은 한 벌 (5번)');
