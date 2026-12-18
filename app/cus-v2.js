@@ -263,6 +263,8 @@
       '.cv2 .door2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}',
       /* 판 X608 — 고객 한 경로 ② 고객 창 머리: 이름 옆 단계 · 다음 할 일 띠 · 한눈에 / 고치기 · PC 명단 나란히 */
       '.cv2 .who .nm .chip{margin-left:6px;padding:1px 7px;font-size:12px;font-weight:800;vertical-align:3px}',
+      '.cv2 .nwsw{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;padding:10px 14px;border-radius:14px;border:2px solid #3182F6;background:#F5F9FF;font-size:15px;text-align:left;cursor:pointer;color:#191F28}',
+      '.cv2 .nwsw b{flex:none;font-weight:900}.cv2 .nwsw span{flex:1;min-width:0;color:#4E5968;font-weight:600}.cv2 .nwsw i{font-style:normal;font-weight:900;color:#1B64DA}',
       '.cv2 .nxb{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FFF6E5}',
       '.cv2 .nxb .e{flex:none;font-size:22px}.cv2 .nxb .t{flex:1;min-width:0}',
       '.cv2 .nxb .t small{display:block;font-size:12px;font-weight:800;color:#B7791F}.cv2 .nxb .t b{display:block;font-size:16px;font-weight:800;line-height:1.35}',
@@ -852,6 +854,8 @@
     /* 📣 판 X956 — 「🔎 이분 자세히」 맨 위에 📆 4년 유지관리 몇 개월째 · 주고받은 한 장 · 📜 다음 한 장(몸은 apex-insight-news.js INW_CUST · 저장 없음).
        첫 화면 누를 것 12개 눈금(판 X748 check-onepage)을 안 넘기려고 접힌 칸 안에 둡니다. */
     var inw = T(function () { var b = g.INW_CUST ? g.INW_CUST.html(c.id, 1) : ''; return b ? '<div class="sec"><b>📣 한 장 · 📆 4년 관리</b><small>주고받은 한 장 · 몇 개월째</small></div>' + b : ''; }, '');
+    /* 📰 판 X1030 — 보낸 뒤 흐름(위 📣) 앞에 「보낼 것」 한 줄 — 이분 상황 · 관심으로 ⭐ 창(몸은 apex-insight-news.js INW_NWS.who) */
+    inw = T(function () { return g.INW_NWS ? g.INW_NWS.who(c.id, 'nwsw') : ''; }, '') + inw;
     var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(sayHtml, c) + part(knowHtml, c) + part(insHtml, c);
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
