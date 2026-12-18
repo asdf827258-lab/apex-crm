@@ -125,7 +125,18 @@
       '.am2 .act button,.am2 .act a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:14px;font-weight:700;border:1px solid #D1D6DB;border-radius:10px;padding:0 12px;background:#fff;color:#333D4B;cursor:pointer;text-decoration:none}',
       '.am2 .act .p{background:#3182F6;border-color:#3182F6;color:#fff}.am2 .act .on{background:#E8F7EE;border-color:#0F9D58;color:#0F9D58}.am2 .act .dis{color:#8B95A1;border-style:dashed}',
       '.am2 .sent{font-size:13px;font-weight:700;color:#1A56DB;margin-top:8px}',
-      '.am2 .more{text-align:center;font-size:13px;color:var(--sub2);padding:10px;border:1px dashed #D1D6DB;border-radius:12px;margin-bottom:10px}'
+      '.am2 .more{text-align:center;font-size:13px;color:var(--sub2);padding:10px;border:1px dashed #D1D6DB;border-radius:12px;margin-bottom:10px}',
+      /* 💛 판 X1034 ＋ 사장님 말씀 「조금만 더 디테일하고」 — 14일 막대 · 600클럽 · 할 일 「왜」 · 🙋 도움 요청(빨갛지 않게) */
+      '.am2 .todo small{font-size:13px;color:#6B7684}',
+      '.am2 .flow{display:flex;align-items:flex-end;gap:10px;margin:0 0 8px}.am2 .flow .bl{flex:1;min-width:0}',
+      '.am2 .flow .bl span{display:block;font-size:13px;color:var(--sub2);margin-bottom:3px}',
+      '.am2 .bars{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;align-items:end;height:26px}',
+      '.am2 .bars i{display:block;background:#C9DDFB;border-radius:2px 2px 0 0;min-height:2px}.am2 .bars i.z{background:#EEF0F3}.am2 .bars i.t{background:#3182F6}',
+      '.am2 .flow .c6{flex:0 0 auto;font-size:13px;color:var(--sub2);text-align:right;line-height:1.35}.am2 .flow .c6 b{display:block;font-size:15px;color:var(--ink)}',
+      '.am2 .hlp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#FFF7E6;border:1px solid #FFE1A8;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:800;color:#8A5300}',
+      '.am2 .hlp button{font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #FFD27A;background:#fff;color:#8A5300;cursor:pointer}',
+      '.am2 .hlp1{background:#FFF7E6;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;color:#8A5300;margin:0 0 8px}',
+      '.am2 .mc.hl{box-shadow:0 0 0 3px #FFC94D}'
     ];
     var s = d.createElement('style'); s.id = 'amV2Css'; s.textContent = C.join('\n');
     (d.head || d.documentElement).appendChild(s);
@@ -362,7 +373,7 @@
     var L = M.map(function (t) { var c = careOf(t, {}); if (c && c.s.mc > top) top = c.s.mc; return { t: t, c: c }; });
     var tops = L.filter(function (x) { return x.c && top && x.c.s.mc === top; }).length;
     return L.map(function (x) {
-      if (C && x.c) x.c = careOf(x.t, { lead: lead, best: !!top && x.c.s.mc === top && tops === 1 });
+      if (C && x.c) x.c = careOf(x.t, { lead: lead, best: !!top && x.c.s.mc === top && tops === 1, gp: x.t.gp ? x.t.gp.n : 0 });
       return x;
     });
   }
@@ -388,17 +399,27 @@
     return '<div class="old"><span>' + at + '</span><span>' + mi + '</span>' + (ap ? '<span>' + ap + '</span>' : '') + '<span>📞 오늘 ' + (t.call == null ? '…' : t.call + '통') + '</span>' + c6Span(t) +
       (t.zero ? '<em>오늘 활동 0</em>' : '') + (t.gp && t.gp.n ? '<em class="gp">⚠ 고객 정보 빈칸 ' + t.gp.n + '분 — ' + t.gp.c.map(function (x) { return x.e + ' ' + E(x.t) + ' ' + x.n; }).join(' · ') + '</em>' : '') + '</div>';
   }
+  /* 📊 최근 14일 통화 막대(맨 오른쪽 = 오늘) · 🏆 이번 달 600클럽(그분 폰이 적은 날 총점 더하기 · 못 읽음 「…」) */
+  function flowHtml(s, c) {
+    var d = s.d14, mx = d ? Math.max.apply(null, d.concat([1])) : 1, n = d ? d.reduce(function (a, b) { return a + b; }, 0) : null;
+    var bars = d ? d.map(function (v, i) { return '<i class="' + (v ? (i === 13 ? 't' : '') : 'z') + '" style="height:' + (v ? Math.max(12, Math.round(v / mx * 100)) : 8) + '%"></i>'; }).join('') : '';
+    var c6 = c && c.c6, c6t = !c6 ? '…' : c6.d ? c6.p + 'P' : '기록 없음';
+    return '<div class="flow"><div class="bl"><span>최근 14일 통화 ' + N(n, '통') + '</span>' + (d ? '<div class="bars" aria-label="최근 14일 하루 통화 ' + E(d.join(',')) + '">' + bars + '</div>' : '<div class="bars"></div>') + '</div>' +
+      '<div class="c6">🏆 이번 달 600클럽<b>' + c6t + '</b>' + (c6 && c6.d ? '기록 ' + c6.d + '일' : '') + '</div></div>';
+  }
   function cardHtml(x) {
     var t = x.t, c = x.c, s = c ? c.s : {}, R = T(function () { return TC().rule; }, null), row = gbRow(t.id);
     var chips = R && c ? R.states(s).map(function (k) { var o = R.chipOf(k, s); return '<span class="chip ' + o.c + '">' + o.e + ' ' + E(o.t) + '</span>'; }).join('') : '';
     var arrow = s.wk == null || s.avg3 == null ? '' : s.wk > s.avg3 ? '<i class="g">▲ 3주 평균 ' + s.avg3 + '통</i>' : s.wk < s.avg3 ? '<i class="rd">▼ 3주 평균 ' + s.avg3 + '통</i>' : '<i>3주 평균 ' + s.avg3 + '통</i>';
     var lastSub = s.last != null ? '<i class="' + (s.lastDays > 14 ? 'rd' : '') + '">' + R.md(s.last) + '</i>' : '';
     var sy = c && c.say, nd = c && c.nudge, ck = !!T(function () { return g.ckLoad('day')['care_' + t.id]; }, false);
-    var h = '<div class="mc"><div class="mh"><button type="button" class="nm" onclick="amV2Member(\'' + Q(t.id) + '\')">' + E(t.nm) + '</button>' +
+    var help = !!(nd && nd.status === 'open' && nd.reply === '도와주세요');
+    var h = '<div class="mc' + (help ? ' hl' : '') + '" id="amc_' + E(t.id) + '">' + (help ? '<div class="hlp1">🙋 오늘 도움을 요청했어요 — 전화나 만나서 같이 봐 주세요</div>' : '') + '<div class="mh"><button type="button" class="nm" onclick="amV2Member(\'' + Q(t.id) + '\')">' + E(t.nm) + '</button>' +
       '<span class="rl">' + E(ROLE[row && row.role] || '팀원') + (s.join != null ? ' · ' + s.join + '일째' : '') + '</span><span class="chs">' + chips + '</span></div>' +
       '<div class="nums"><div>이번 주 통화<b>' + N(s.wk, '통') + '</b>' + arrow + '</div><div>28일 약속<b>' + N(s.ap28, '건') + '</b></div>' +
         '<div>이번 달 계약<b>' + N(s.mc, '건') + '</b>' + (s.cum != null ? '<i>누적 ' + s.cum + '건</i>' : '') + '</div><div>마지막 통화<b>' + lastTx(s) + '</b>' + lastSub + '</div></div>' +
-      (sy ? '<div class="cheer">💛 ' + E(sy.cheer) + '</div><div class="todo">' + sy.todo.map(function (d) { return '<div>' + E(d) + '</div>'; }).join('') + '</div>' : '') +
+      flowHtml(s, c) +
+      (sy ? '<div class="cheer">💛 ' + E(sy.cheer) + '</div><div class="todo">' + (sy.items || []).map(function (d) { return '<div>' + E(d.t) + (d.why ? ' <small>(' + E(d.why) + ')</small>' : '') + '</div>'; }).join('') + '</div>' : '') +
       oldLine(t);
     var tel = c && c.tel ? '<a href="tel:' + E(String(c.tel).replace(/[^0-9+]/g, '')) + '"' + (sy && sy.call ? ' class="p"' : '') + '>📞 직접 전화</a>' : '<span class="dis" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#8B95A1">📞 번호 없음(조직도)</span>';
     var took = '<button type="button" class="' + (ck ? 'on' : '') + '" onclick="amV2Took(\'' + Q(t.id) + '\')">' + (ck ? '✓ 챙겼어요' : '✓ 챙겼어요') + '</button>';
@@ -436,6 +457,8 @@
     var ks = teamsOf(A);
     if (S.want && ready()) { S.want = false; var mk = myTm(); if (mk && ks.length > 1 && ks.indexOf(mk) >= 0) S.tm = mk; }   /* 🏠 판 X812 — 처음엔 내 팀부터 */
     var L0 = scoped(A), nmT = tmName(L0), c = counts(L0), multi = ks.length > 1;
+    var HP = T(function () { return TC().helps(A.map(function (t) { return t.id; })); }, []) || [];
+    var hlp = HP.length ? '<div class="hlp">🙋 도움 요청 ' + HP.length + '명' + HP.map(function (id) { var t = findT(id); return '<button type="button" onclick="amV2Help(\'' + Q(id) + '\')">' + E(t ? t.nm : '팀원') + ' ›</button>'; }).join('') + '</div>' : '';
     var tiles = multi ? '<div class="tc brs">' + ks.map(function (k) { return tileHtml(k, A); }).join('') + '</div>' : '';
     var body;
     if (multi && !S.tm) body = '<div class="more">지점 칸을 누르면 그 팀원 카드가 펼쳐져요 · 아래 카톡 문구와 체크리스트는 전체 기준이에요</div>';
@@ -444,7 +467,7 @@
       body = bandHtml(k0, W, c) + W.map(cardHtml).join('');
     }
     return '<h1>☀️ ' + (nmT ? E(nmT) + ' ' : '팀 ') + '아침 점검</h1><div class="lead">' + E(dayLabel()) + ' · ' + (multi ? A.length : L0.length) + '명 · ' +
-      (multi ? '지점을 누르면 그 팀원 카드가 펼쳐져요' : '누적 숫자 · 격려 · 오늘 할 일') + '</div>' + tiles + body +
+      (multi ? '지점을 누르면 그 팀원 카드가 펼쳐져요' : '누적 숫자 · 격려 · 오늘 할 일') + '</div>' + hlp + tiles + body +
       '<div class="foot">숫자 = CRM 통화 기록(이번 주 · 지난 3주 · 28일 약속) · 이번 달 실적 · 입사일 — 격려와 할 일은 그 숫자로만 골라요(지어내지 않음 · 「…」 = 못 읽음). 「💬 이 글 보내기」 는 그분 오늘의 미션 맨 위에 떠요(하루 한 번 · 고객에게는 안 가요)</div>' +
       '<h2>💬 아침 점검 카톡 문구</h2><div class="msg">' + E(msgText(L0)) + '</div>' +
       '<button type="button" class="btn p" onclick="amV2Copy()">📋 ' + (nmT ? E(nmT) + ' 문구 복사 — ' + E(nmT) + ' 단톡방에' : '문구 복사 — 팀 단톡방에') + ' 붙여넣기</button>' +
@@ -484,6 +507,17 @@
     var c = careOf(t, {}), i = rosterIds().indexOf(id);
     C.send(id, C.rule.praiseText(c ? c.s : null, i), inScope, function () { repaint(); }); repaint();
   }
+  /* 🙋 판 X1034 — 도움 요청 줄 · 알람(?tc=help.<id>)을 누르면 그분 팀을 펴고 그 카드로. 카드가 그려졌으면 true */
+  function isOpen() { var sh = el('hv2Sheet'); return !!(sh && sh.classList.contains('on') && sh.querySelector('.am2[data-am]')); }
+  function help(id) {
+    if (!T(function () { return g.hwhoCan(); }, false)) return false;
+    var t = findT(id); if (!isOpen()) open(); if (!t) return false;
+    S.want = false; if (teamsOf(team()).length > 1) S.tm = tmOf(t);
+    repaint(1);
+    var b = T(function () { return g.document.getElementById('amc_' + id); }, null); if (!b) return false;
+    T(function () { b.scrollIntoView({ block: 'center' }); return 0; }, 0);
+    return true;
+  }
   function took(id) { if (!inScope(id)) return; try { g.ckToggle('day', 'care_' + id); } catch (e) {} repaint(); }
   function copy() {
     var t = msgText(scoped(team()));
@@ -504,4 +538,5 @@
   g.amV2Send = send;
   g.amV2Praise = praise;
   g.amV2Took = took;
+  g.amV2Help = help;
 })(window);

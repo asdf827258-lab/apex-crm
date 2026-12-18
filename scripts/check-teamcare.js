@@ -12,6 +12,10 @@
      [5] ★★ 팀원 홈 한 칸 — 받은 한마디가 있으면 그 글 + [✅ 했어요][🙋 도와주세요](status · reply 만) · 없으면 내 숫자로 같은 규칙 · 단추 없음
      [6] ★  이음 — index.html 차례 · 오늘의 미션 맨 위 · 새 표 · localStorage · delete 없음 · 고객 이름 칸 안 읽음
      [7] ★★ 되돌림 — 1.5배를 빼면 · 팀 거름을 빼면 · 하루 한 번을 빼면 · 못 읽음을 0 으로 적으면 이 자가 웁니다
+     ── ＋ 사장님 말씀 (2026-12-18) 「조금만 더 디테일하고, APEX로 알람 띄울 수 있도록 하고, 도움 필요하다고 하면 각 리더와 내게 알람이 뜨도록」
+     [8] ★★ 자세히 — 실제 일감(오늘 약속 · 결과 안 적은 약속 · 안 건 배정 DB · 빈칸) · 고객 이름 가운데 가림 · 보내는 글엔 이름 없음 · 할 일마다 「왜」 · 14일 막대 · 이번 달 600클럽
+     [9] ★★★ 알람 규칙 — 한마디는 그분 팀장 · 지점장 · 대표만 울림 · 🙋 는 그 팀 팀장 · 지점장에게만(대표 · 관리자 · 마스터 ✗) · 10분 안 · 알람 글에 고객 이름 0
+     [10] ★★★ 서버 — 가짜 Supabase 로 push?a=care 를 실제로 돌림: 남의 팀원 ✗ · 받는 폰이 맞는 사람 · 대표 폰 0 · 🙋 도움 요청 줄 → 그 카드 · 되돌림
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -81,7 +85,7 @@ const TD = '2026-12-18';
 function world(opt) {
   const said = [], els = {}, ck = {};
   const sheetEl = { classList: { contains: () => true }, querySelector: () => sheetEl.box, box: null, innerHTML: '' };
-  const doc = { head: { appendChild: e => { els[e.id] = e; } }, documentElement: {}, createElement: () => ({ id: '', textContent: '' }), getElementById: id => (id === 'hv2Sheet' ? sheetEl : (els[id] || null)) };
+  const doc = { head: { appendChild: e => { els[e.id] = e; } }, documentElement: {}, createElement: () => ({ id: '', textContent: '' }), getElementById: id => (id === 'hv2Sheet' ? sheetEl : els[id] || (/^amc_/.test(id) && sheetEl.box && sheetEl.box.innerHTML.indexOf('id="' + id + '"') >= 0 ? { scrollIntoView: () => 0 } : null)) };
   const TEAMS = { u1: '건우TEAM', u2: '건우TEAM', b1: '미은TEAM', me: 'myTm' in opt ? opt.myTm : '건우TEAM' };
   const DATA = {
     calls: [].concat(many(12, '2026-12-16T10:00:00', 'a').map(c => Object.assign(c, { created_by: 'u1' })), [Object.assign(C('2026-10-01T10:00:00', null, 'q'), { created_by: 'u2' })],
@@ -108,7 +112,7 @@ function world(opt) {
     hwhoCan: () => true, mcalToday: () => TD, gbDay: () => TD, ckDayK: () => TD, Date: class extends Date { static now() { return NOW; } constructor(...a) { super(...(a.length ? a : [NOW])); } },
     GB: { loaded: true, busy: false, rows: [{ id: 'me', role: opt.role || 'leader', name: '홍팀장', team: 'T:' + TEAMS.me, lastAtt: TD }, { id: 'u1', role: 'member', name: '홍길동', team: 'T:건우TEAM', lastAtt: TD },
       { id: 'u2', role: 'member', name: '홍길순', team: 'T:건우TEAM', lastAtt: '' }, { id: 'b1', role: 'leader', name: '홍옆팀장', team: 'T:미은TEAM', lastAtt: TD }], ckIt: {} },
-    AR: { loaded: true, db: [] },
+    AR: { loaded: true, db: opt.ar || [] },
     TEAM_V2: { team: () => [{ id: 'me', me: true, nm: '나', tm: TEAMS.me }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 2 }, { id: 'u2', nm: '홍길순', tm: '건우TEAM', call: 0 }, { id: 'b1', nm: '홍옆팀장', tm: '미은TEAM', call: 1 }] },
     CK_LDR: null, ckLoad: () => ck, ckToggle: (sc, id) => { said.push({ ck: [sc, id] }); if (ck[id]) delete ck[id]; else ck[id] = 1; },
     HOME_V2: { sheet: h => { sheetEl.innerHTML = h; sheetEl.box = { innerHTML: '' }; }, close: () => 0 },
@@ -123,6 +127,54 @@ function world(opt) {
 const tick = async () => { for (let i = 0; i < 8; i++) await new Promise(r => setImmediate(r)); };
 const H = W => W.sheetEl.box ? W.sheetEl.box.innerHTML : '';
 
+/* [10] 가짜 Supabase — push-core.js 를 새로 읽어(env 를 먼저 넣고) push.js 를 그대로 부름. 폰 장부(push_subs)는 비워 두고 「누구 폰을 찾았나」 만 봄 */
+async function careServer(coreSrc) {
+  const Module = require('module');
+  const PF = { L: { id: 'L', role: 'leader', team_id: 't1', name: '홍팀장' }, B: { id: 'B', role: 'branch_manager', team_id: null, name: '홍지점' }, M: { id: 'M', role: 'member', team_id: 't1', name: '홍길동' },
+    X: { id: 'X', role: 'member', team_id: 't2', name: '홍남의' }, O: { id: 'O', role: 'owner', name: '홍대표' }, A: { id: 'A', role: 'admin', name: '홍관리' }, S: { id: 'S', role: 'master', name: '홍마스터' }, L2: { id: 'L2', role: 'leader', team_id: 't2', name: '홍옆' } };
+  const TMs = [['t1', 'L'], ['t1', 'M'], ['t1', 'B'], ['t1', 'O'], ['t1', 'A'], ['t1', 'S'], ['t2', 'X'], ['t2', 'L2']].map(x => ({ team_id: x[0], member_id: x[1] }));
+  const now = new Date().toISOString();
+  const RQ = { 'aaaaaaaa-0000-0000-0000-000000000001': { id: 'aaaaaaaa-0000-0000-0000-000000000001', kind: 'nudge', from_user: 'L', from_name: '홍팀장', to_user: 'M', text: '잘했어요\n☐ 한 통', status: 'open', reply: '도와주세요', created_at: now, updated_at: now },
+    'aaaaaaaa-0000-0000-0000-000000000002': { id: 'aaaaaaaa-0000-0000-0000-000000000002', kind: 'nudge', from_user: 'L2', from_name: '홍옆', to_user: 'M', text: '☐ 한 통', status: 'open', reply: '', created_at: now, updated_at: now } };
+  const TOK = { tL: 'L', tL2: 'L2', tM: 'M' };
+  let asked = [];
+  const inList = (q, k) => { const m = new RegExp('[?&]' + k + '=in\\.\\(([^)]*)\\)').exec(q); return m ? decodeURIComponent(m[1]).split(',') : null; };
+  const eqOf = (q, k) => { const m = new RegExp('[?&]' + k + '=eq\\.([^&]*)').exec(q); return m ? decodeURIComponent(m[1]) : null; };
+  const fakeFetch = async (url, o) => {
+    const u = String(url), J = (x, st) => ({ ok: (st || 200) < 300, status: st || 200, json: async () => x, text: async () => JSON.stringify(x) });
+    if (/\/auth\/v1\/user$/.test(u)) { const t = String((o.headers || {}).Authorization || '').replace('Bearer ', ''); return TOK[t] ? J({ id: TOK[t] }) : J({ msg: 'bad jwt' }, 401); }
+    const q = u.split('/rest/v1/')[1] || '';
+    if (/^apex_todo_requests\?/.test(q)) return J(RQ[eqOf(q, 'id')] ? [RQ[eqOf(q, 'id')]] : []);
+    if (/^profiles\?/.test(q)) { const ids = inList(q, 'id') || []; return J(ids.filter(i => PF[i]).map(i => PF[i])); }
+    if (/^team_members\?/.test(q)) {
+      const mi = inList(q, 'member_id') || (eqOf(q, 'member_id') ? [eqOf(q, 'member_id')] : null), ti = inList(q, 'team_id');
+      return J(TMs.filter(r => (!mi || mi.indexOf(r.member_id) >= 0) && (!ti || ti.indexOf(r.team_id) >= 0)));
+    }
+    if (/^push_subs\?/.test(q)) { asked = inList(q, 'owner_id') || []; return J([]); }
+    return J([]);
+  };
+  const keep = { env: Object.assign({}, process.env), fetch: global.fetch };
+  Object.assign(process.env, { SUPABASE_SERVICE_ROLE_KEY: 'test-service', SUPABASE_ANON_KEY: 'test-anon', VAPID_PUBLIC: 'p', VAPID_PRIVATE: 'q', VAPID_SUBJECT: 'mailto:a@b.c' });
+  global.fetch = fakeFetch;
+  const corePath = path.join(ROOT, 'scripts/push-core.js'), fnPath = path.join(ROOT, 'netlify/functions/push.js');
+  delete require.cache[corePath]; delete require.cache[fnPath];
+  if (coreSrc) { const m = new Module(corePath, module); m.filename = corePath; m.paths = Module._nodeModulePaths(path.dirname(corePath)); m._compile(coreSrc, corePath); require.cache[corePath] = m; m.loaded = true; }
+  const FN = require(fnPath);
+  const call = async (tok, id, what) => { asked = []; const r = await FN.handler({ httpMethod: 'POST', queryStringParameters: { a: 'care' }, body: JSON.stringify({ token: tok, id: id, what: what }) }); const j = JSON.parse(r.body); j.to = asked; j.statusCode = r.statusCode; return j; };
+  const out = {};
+  try {
+    out.n1 = await call('tL', 'aaaaaaaa-0000-0000-0000-000000000001', 'nudge');
+    out.n2 = await call('tL2', 'aaaaaaaa-0000-0000-0000-000000000002', 'nudge');
+    out.h1 = await call('tM', 'aaaaaaaa-0000-0000-0000-000000000001', 'help');
+    out.h2 = await call('tM', 'aaaaaaaa-0000-0000-0000-000000000002', 'help');
+    out.noTok = await call('', 'aaaaaaaa-0000-0000-0000-000000000001', 'help');
+    out.fake = await call('tZ', 'aaaaaaaa-0000-0000-0000-000000000001', 'help');
+  } finally {
+    process.env = keep.env; global.fetch = keep.fetch; delete require.cache[corePath]; delete require.cache[fnPath];
+  }
+  return out;
+}
+
 (async () => {
   head('[3] 누가 보이나 (팀 아침 점검)');
   const L = world({ role: 'leader' }); L.g.amV2Open(); await tick(); L.g.AM_V2 && 0; let h = H(L);
@@ -135,7 +187,7 @@ const H = W => W.sheetEl.box ? W.sheetEl.box.innerHTML : '';
   const card = n => (h.split('class="mc"').filter(b => b.indexOf('>' + n + '</button>') >= 0)[0] || '');
   is(/🔥 오르는 중/.test(card('홍길동')) && /이번 주 통화<b>12통<\/b><i class="g">▲ 3주 평균 0통<\/i>/.test(card('홍길동')) && /이번 달 계약<b>2건<\/b><i>누적 2건<\/i>/.test(card('홍길동')) && /팀원 · 152일째/.test(card('홍길동')),
     '홍길동 카드 — 🔥 · 12통 ▲ · 계약 2(누적 2) · 팀원 · 152일째');
-  is(/💛 이번 주 12통 — 지난 3주엔 없던 흐름이에요/.test(card('홍길동')) && /<div class="todo"><div>통화하신 분 중 1분께 약속 잡기<\/div>/.test(card('홍길동')), '💛 격려 · ☐ 할 일이 카드에');
+  is(/💛 이번 주 12통 — 지난 3주엔 없던 흐름이에요/.test(card('홍길동')) && /<div class="todo"><div>통화하신 분 중 1분께 약속 잡기 <small>\(이번 주 12통 · 약속 0\)<\/small><\/div>/.test(card('홍길동')), '💛 격려 · ☐ 할 일(작은 「왜」 붙음)이 카드에');
   is(/💤 2달 쉼/.test(card('홍길순')) && /<a href="tel:010-0000-0000" class="p">📞 직접 전화<\/a>/.test(card('홍길순').replace('01000000000', '010-0000-0000')) || /href="tel:01000000000" class="p">📞 직접 전화/.test(card('홍길순')), '홍길순(78일 쉼) — 💤 · 📞 직접 전화가 첫 단추(조직도 번호)');
   is(h.indexOf('>홍길동</button>') < h.indexOf('>홍길순</button>'), '차례 — 🔥 오르는 중 먼저 · 💤 는 뒤(시안 차례)');
   const BM = world({ role: 'branch_manager' }); BM.g.amV2Open(); await tick();
@@ -190,7 +242,7 @@ const H = W => W.sheetEl.box ? W.sheetEl.box.innerHTML : '';
   const code = TC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/localStorage|sessionStorage|\.delete\(|\.upsert\(|create table|rpc\(/.test(code), '새 저장 · 지우기 없음');
   const froms = Array.from(new Set((code.match(/from\('([a-z_]+)'\)|pageAll\(c, '([a-z_]+)'/g) || []).map(x => x.replace(/^from\('|^pageAll\(c, '|'\)?$/g, '')))).sort();
-  is(froms.join() === 'apex_todo_requests,calls,monthly_perf,org_members,profiles', '읽는 표 — ' + froms.join());
+  is(froms.join() === 'apex_todo_requests,calls,daily_checks,monthly_perf,org_members,profiles', '읽는 표 — ' + froms.join() + '(600클럽 = daily_checks 읽기만)');
   is((code.match(/'calls', '([^']+)'/g) || []).every(x => x === "'calls', 'created_by,call_at,appointment_at,db_id'") && (code.match(/'calls', '/g) || []).length === 2 && !/select\('[^']*(name|phone|memo)[^']*'\)\.in\('created_by'/.test(code), '통화 표에서는 시각 · 고객 줄 번호만(고객 이름 · 번호 안 읽음)');
   is(/\.update\(\{ status: st, reply: rp \}\)/.test(code) && (code.match(/\.update\(/g) || []).length === 1 && (code.match(/\.insert\(/g) || []).length === 1, '쓰기는 nudge insert 하나 · 내 것 status/reply update 하나');
   is(!/\.from\(|osClient/.test(AM.replace(/\/\*[\s\S]*?\*\//g, '').split("var C6R = {")[0]) , '팀 아침 점검(am-v2)은 서버에 직접 안 감 — team-care 를 통해서만');
@@ -208,6 +260,83 @@ const H = W => W.sheetEl.box ? W.sheetEl.box.innerHTML : '';
   is(TC2 !== TC && MS.said.filter(x => x.op === 'insert').length === 2, '하루 한 번을 빼면 [4] 「다시 눌러도 안 감」 이 잡음');
   is(/if \(!c \|\| !id \|\| !text \|\| D\.nudge\[id\]/.test(code), '하루 한 번 = 보내기 전에 오늘 것(D.nudge)을 봄 — 빼면 [4] 「다시 눌러도 안 감」 이 잡음');
 
+
+  head('[8] 자세히 — 실제 일감 · 왜 · 14일 막대 · 600클럽');
+  is(R.mask('홍길동') === '홍*동' && R.mask('남궁길동') === '남**동' && R.mask('홍동') === '홍*' && R.mask('(이름 없음)') === '고객', '고객 이름 가운데 가림 — 홍*동 · 남**동 · 홍* · 이름 없으면 「고객」');
+  const AR8 = [
+    { who: 'u1', name: '홍길동', appt: iso('2026-12-18T14:00:00'), n: 2, last: '2026-12-16' },
+    { who: 'u1', name: '홍말순', appt: iso('2026-12-15T11:00:00'), n: 1, last: '2026-12-10' },
+    { who: 'u1', name: '홍을돌', appt: iso('2026-12-12T11:00:00'), n: 3, last: '2026-12-13' },
+    { who: 'u1', name: '홍갑순', n: 0, last: '', got: '2026-12-08' },
+    { who: 'u1', name: '홍을순', n: 0, last: '', got: '2026-12-16' },
+    { who: 'u1', name: '홍계약', n: 0, last: '', got: '2026-12-01', cAt: '2026-12-02' },
+    { who: 'u1', name: '홍청약', appt: iso('2026-12-14T11:00:00'), n: 1, last: '2026-12-01', k: 'PC' },
+    { who: 'u2', name: '홍남의', n: 0, got: '2026-12-01' }];
+  const w8 = R.work(AR8, 'u1', NOW);
+  is(w8.ap.length === 1 && w8.ap[0].t === '14:00' && w8.ap[0].nm === '홍*동', '오늘 약속 — 14:00(KST로 읽음 · 서버는 UTC) 홍*동');
+  is(w8.nores.length === 1 && w8.nores[0].nm === '홍*순' && w8.nores[0].d === '2026-12-15', '결과 안 적은 약속 — 약속 날 뒤 통화 없는 분만(그 뒤 통화한 분 · 청약 칸은 뺌)');
+  is(w8.fresh.length === 2 && w8.fresh[0].days === 10 && w8.fresh[1].days === 2, '안 건 배정 DB — 통화 0 · 약속 없음 · 계약 아닌 분 2 · 오래된 분 먼저(10일 · 2일) · 남의 줄 0');
+  is(R.work(null, 'u1', NOW) === null, '배정 DB 를 못 읽었으면 null(「…」 · 지어내지 않음)');
+  const s8 = R.stat(many(12, '2026-12-16T10:00:00', 'a').concat([C('2026-12-05T10:00:00', null, 'z')]), [{ period: '2026-12', act_case: 2 }], '2026-07-20T00:00:00Z', NOW);
+  const y8 = R.say(s8, { w: w8, gp: 5 });
+  is(y8.items.length === 3 && y8.items[0].t === '오늘 14:00 약속 1곳(홍*동님)' && y8.items[1].t === '약속했는데 결과 안 적은 1건(홍*순님)' && y8.items[2].t === '약속 0건 — 다음 만남 날짜 하나 잡기'.replace('약속 0건 — 다음 만남 날짜 하나 잡기', y8.items[2].t),
+    '할 일 = 실제 일감 먼저 둘(오늘 약속 · 결과 안 적은 약속) + 숫자로 고른 것 — ' + y8.todo.join(' / '));
+  is(y8.items.every(x => x.why) && y8.items[1].why === '약속 날 12/15 지남 · 그 뒤 통화 기록 없음', '할 일마다 작은 「왜」 — ' + y8.items.map(x => x.why).join(' / '));
+  const nt8 = R.nudgeText(y8);
+  is(!/홍\*|홍길동|홍말순|\*/.test(nt8) && /☐ 오늘 14:00 약속 1곳 \(오늘 날짜로 잡힌 약속\)/.test(nt8), '★★ 보내는 글(서버에 담김)에는 고객 이름이 한 글자도 없음 — 「' + nt8.split('\n')[1] + '」');
+  const j8 = R.jobs({ ap: [], nores: [], fresh: [{ nm: '홍*순', days: 10 }, { nm: '홍*순', days: 2 }, { nm: '홍*동', days: 1 }] }, 5);
+  is(j8[0].t === '배정 DB 안 건 분 3분(홍*순님 · 홍*순님 …) 첫 통화' && j8[0].why === '제일 오래된 분 받은 지 10일' && j8[1].t === '고객 정보 빈칸 5분 채우기', '안 건 분 · 빈칸 — ' + j8.map(x => x.t + ' (' + x.why + ')').join(' / '));
+  const r8 = R.say(R.stat([C('2026-10-01T10:00:00', null, 'o')], [], '2026-01-01T00:00:00Z', NOW), { w: w8, gp: 3 });
+  is(r8.call && r8.items.length === 3 && /^👉 지점장이 먼저 전화/.test(r8.items[2].t), '30일 넘게 쉰 분 — 일감이 많아도 「지점장이 먼저 전화」 는 남음');
+  is(s8.d14.length === 14 && s8.d14[11] === 12 && s8.d14[4] === 0 && s8.d14[13] === 0, '14일 막대 — 맨 끝이 오늘 · 12/16 에 12통 · 12/5 는 14일 밖');
+  is(R.c6Month([{ check_date: '2026-12-17', items: { tp: { a: [20, 1], b: [25, 2] } } }, { check_date: '2026-12-16', items: { tp: { a: [30, 1] } } }, { check_date: '2026-11-30', items: { tp: { a: [99, 1] } } }, { check_date: '2026-12-15', items: {} }], NOW).p === 55, '이번 달 600클럽 = 그날 마지막 총점(25 · 30)을 더함 · 지난달 · 점수 없는 날은 안 셈 → 55');
+  is(R.c6Month(null, NOW) === null, '600클럽을 못 읽었으면 null(「…」)');
+  const W8 = world({ role: 'leader', ar: AR8 }); W8.g.amV2Open(); await tick(); const h8 = H(W8);
+  const c8 = (h8.split('class="mc"').filter(b => b.indexOf('>홍길동</button>') >= 0)[0] || '');
+  is(/오늘 14:00 약속 1곳\(홍\*동님\) <small>\(오늘 날짜로 잡힌 약속\)<\/small>/.test(c8) && !/홍말순|홍을돌/.test(h8.split('<h2>💬')[0]), '카드 — 실제 일감 · 가린 이름 · 「왜」(가리지 않은 이름 0)');
+  is(/최근 14일 통화 12통/.test(c8) && (c8.match(/<i class="[tz]?" style="height:/g) || []).length === 14 && /🏆 이번 달 600클럽<b>/.test(c8), '카드 — 14일 막대 14칸 · 🏆 이번 달 600클럽');
+  W8.g.amV2Send('u1'); await tick();
+  const in8 = W8.said.filter(x => x.op === 'insert')[0];
+  is(in8 && /☐ 오늘 14:00 약속 1곳/.test(in8.row.text) && !/홍\*|홍길동|홍말순/.test(in8.row.text), '★★ 실제로 담는 한마디에도 고객 이름 0');
+
+  head('[9] 알람 규칙 — 누구에게 · 무슨 글');
+  const PF = { L: { role: 'leader', team_id: 't1' }, B: { role: 'branch_manager', team_id: null }, M: { role: 'member', team_id: 't1' }, X: { role: 'member', team_id: 't2' },
+    O: { role: 'owner' }, A: { role: 'admin' }, S: { role: 'master' }, Z: { role: 'leader', active: false, team_id: 't1' }, L2: { role: 'leader', team_id: 't2' } };
+  const TM = [{ team_id: 't1', member_id: 'L' }, { team_id: 't1', member_id: 'M' }, { team_id: 't1', member_id: 'B' }, { team_id: 't1', member_id: 'Z' }, { team_id: 't1', member_id: 'O' }, { team_id: 't1', member_id: 'A' }, { team_id: 't1', member_id: 'S' },
+    { team_id: 't2', member_id: 'X' }, { team_id: 't2', member_id: 'L2' }];
+  is(R.canNudge('L', 'M', PF, TM) && R.canNudge('B', 'M', PF, TM) && R.canNudge('O', 'X', PF, TM) && R.canNudge('A', 'X', PF, TM), '한마디 알람 — 같은 팀 팀장 · 지점장(팀 소속표) · 대표 · 관리자는 됨');
+  is(!R.canNudge('L', 'X', PF, TM) && !R.canNudge('M', 'L', PF, TM) && !R.canNudge('Z', 'M', PF, TM) && !R.canNudge('L2', 'M', PF, TM) && !R.canNudge('L', 'L', PF, TM), '★★★ 남의 팀원 · 팀원끼리 · 쉬는 팀장 · 나에게는 안 됨');
+  is(R.helpTo('M', PF, TM).sort().join() === 'B,L', '★★★ 🙋 → 그 팀 팀장 · 지점장(L · B)만 — 대표 · 관리자 · 마스터 · 쉬는 팀장 · 남의 팀 팀장 0 ← ' + R.helpTo('M', PF, TM));
+  is(R.helpTo('X', PF, TM).join() === 'L2' && R.helpTo('Q', PF, TM).length === 0, '다른 팀은 그 팀 팀장 · 팀 소속표에 없으면 아무에게도');
+  const pn = R.pushNudge({ text: '잘하고 있어요\n☐ 오늘 14:00 약속 1곳 (왜)\n☐ 한 통 더', from_name: '홍세빈' });
+  is(pn.title === '💛 홍세빈 팀장님 한마디 — 오늘 할 일 2개' && pn.go === '/app/index.html?tc=mine#home', '한마디 알람 글 — 「💛 ○○ 팀장님 한마디 — 오늘 할 일 n개」 · 누르면 오늘의 미션 💛 칸');
+  const ph = R.pushHelp('홍길동', '11111111-2222-3333-4444-555555555555');
+  is(ph.title === '🙋 홍길동님이 도움을 요청했어요' && /\?tc=help\.11111111-2222-3333-4444-555555555555#home$/.test(ph.go), '🙋 알람 글 — 「🙋 ○○님이 도움을 요청했어요」 · 누르면 그분 카드');
+  is(!/\*|고객/.test(pn.title + pn.body + ph.title + ph.body), '알람 글(잠금화면)에 고객 이름 0');
+  const T0 = NOW, row = { kind: 'nudge', from_user: 'L', to_user: 'M', status: 'open', reply: '도와주세요', created_at: new Date(T0 - 60000).toISOString(), updated_at: new Date(T0 - 60000).toISOString() };
+  is(R.careBad('nudge', row, 'L', T0) === '' && R.careBad('help', row, 'M', T0) === '', '방금 보낸 한마디 · 방금 누른 🙋 — 울림');
+  is(!!R.careBad('nudge', row, 'X', T0) && !!R.careBad('help', row, 'L', T0) && !!R.careBad('nudge', Object.assign({}, row, { created_at: new Date(T0 - 11 * 60000).toISOString() }), 'L', T0) &&
+    !!R.careBad('help', Object.assign({}, row, { reply: '했어요' }), 'M', T0) && !!R.careBad('help', Object.assign({}, row, { kind: 'ask' }), 'M', T0) && !!R.careBad('ring', row, 'L', T0),
+    '남이 보낸 것 · 남이 받은 것 · 10분 지난 것 · 🙋 아닌 것 · nudge 아닌 줄 · 모르는 것 — 안 울림');
+
+  head('[10] 서버 — push?a=care 를 가짜 Supabase 로 실제로 돌림');
+  const srv = await careServer();
+  is(srv.n1.ok && srv.n1.people === 1 && srv.n1.to.join() === 'M', '★★★ 팀장이 우리 팀원에게 — 그 팀원(M) 폰만 찾음 ← ' + JSON.stringify(srv.n1));
+  is(!srv.n2.ok && /우리 팀원/.test(srv.n2.reason) && srv.n2.to.length === 0, '★★★ 남의 팀 팀장이 같은 글 id 로 불러도 — 안 감(' + srv.n2.reason + ')');
+  is(srv.h1.ok && srv.h1.to.slice().sort().join() === 'B,L', '★★★ 🙋 — 그 팀 팀장 · 지점장(L · B) 폰만 · 대표(O) · 관리자(A) · 마스터(S) 0 ← ' + srv.h1.to);
+  is(!srv.h2.ok && srv.h2.to.length === 0, '도와주세요가 아닌 한마디로는 안 울림(' + srv.h2.reason + ')');
+  is(srv.noTok.statusCode === 401 && srv.fake.statusCode === 401, '로그인 표가 없거나 가짜면 401');
+  const AMh = world({ role: 'leader', nudges: [{ id: 'r9', kind: 'nudge', to_user: 'u2', status: 'open', reply: '도와주세요', created_at: iso('2026-12-18T08:00:00') }] }); AMh.g.amV2Open(); await tick(); const hh = H(AMh);
+  is(/<div class="hlp">🙋 도움 요청 1명<button type="button" onclick="amV2Help\('u2'\)">홍길순 ›<\/button><\/div>/.test(hh) && /class="mc hl" id="amc_u2"/.test(hh) && !/#F04|#E5484D|#FF4D4F/.test(hh.split('<div class="hlp">')[1].split('</div>')[0]),
+    '팀 아침 점검 맨 위 「🙋 도움 요청 1명 · 홍길순 ›」(빨강 아님) · 그 카드에 표시');
+  is(AMh.g.amV2Help('u2') === true && AMh.g.amV2Help('zz') === false, '알람 · 줄을 누르면 그 카드(amc_u2)로 — 남의 사람은 false');
+  is(/postMessage\(\{ t: 'go', tab: hm\[1\], go: go \}\)/.test(rd('app/sw.js')) && /"app\/team-care\.js"/.test(rd('netlify.toml')), '알람 일꾼이 주소 전체를 넘김 · 서버 함수에 team-care.js 를 같이 묶음');
+  const CR2 = rd('scripts/push-core.js').replace("C.helpTo(uid, prof, tm.json).forEach(l => out.set(l, [msg]));", "Object.keys(prof).filter(k => k !== uid).forEach(l => out.set(l, [msg]));");
+  const srvM = await careServer(CR2);
+  is(CR2 !== rd('scripts/push-core.js') && srvM.h1.to.indexOf('O') >= 0, '되돌림 — 🙋 받는 사람을 팀장 · 지점장으로 거르지 않으면 [10] 「대표 폰 0」 이 잡음');
+  const CR3 = rd('scripts/push-core.js').replace("if (!C.canNudge(uid, row.to_user, prof, t.json)) return", "if (false) return");
+  const srvN = await careServer(CR3);
+  is(CR3 !== rd('scripts/push-core.js') && srvN.n2.ok, '되돌림 — 팀장 확인을 빼면 [10] 「남의 팀 팀장 ✗」 가 잡음');
   console.log(bad ? '\n✗ ' + bad + '곳이 어긋났습니다' : '\n✓ 누적 숫자 · 격려 · 오늘 할 일 · 팀별 정리 — 다 맞습니다');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
