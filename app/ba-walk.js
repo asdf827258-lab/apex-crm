@@ -69,7 +69,7 @@
       '<p class="bfw-say">' + say + '</p><div class="bfw-acts">' + acts + '</div>' + ask(n) + '</div>';
   }
 
-  /* 🤖 캐릭터 도우미 — 걸음마다 사용가이드에서 찾을 물음 둘 + 적어서 묻기 (판 X1042).
+  /* 🤖 캐릭터 도우미 — 걸음마다 사용가이드에서 찾을 물음 둘 + 적어서 묻기 (판 X1043).
      물음은 ba.html 의 BM_ASK 한 표, 줄 꼴은 bmAskHtml 하나를 부릅니다 (5번) — 여기서 새로 짓지 않습니다.
      앱 밖에서 열어 자비스가 없으면 bmAskHtml 이 빈 글을 돌려 줄이 안 섭니다 */
   function ask(n) {
