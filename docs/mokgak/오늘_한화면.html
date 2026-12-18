@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html data-theme="light" lang="ko"><head><meta charset="utf-8"/><meta name="color-scheme" content="light"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>목각 — 오늘 한 화면 (PC) · 카드 + 오른쪽 창 A~E</title>
+<title>목각 — 오늘 한 화면 (PC) · 카드 + 오른쪽 창 + 단계·600클럽 + 일정·지도</title>
 <style>
 :root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--sub2:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--blue-d:#1B64DA;--blue-l:#E8F3FF;--red:#F04452;--red-l:#FFEEEE;--green:#12B886;--green-l:#E6FCF5;--warn:#E8590C;--warn-l:#FFF4E6}
 *{box-sizing:border-box}body{margin:0;background:#DDE2E8;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);padding:24px}
@@ -34,6 +34,29 @@ h1{font-size:26px;margin:0 0 4px}.lead{font-size:15px;color:var(--sub);margin:0 
 .dots{display:flex;justify-content:center;gap:5px;margin:10px 0 0}.dots i{width:7px;height:7px;border-radius:50%;background:#B7C6DE}.dots i.on{width:22px;border-radius:5px;background:var(--blue)}
 .below{margin:12px 0 0;background:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--sub);display:flex;justify-content:space-between}
 .below b{color:var(--ink)}
+/* F 단계 + 600클럽 한 판 */
+.pan{background:#fff;border-radius:16px;padding:10px 12px;margin:0 0 10px}
+.pan .r1{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.pan .r1 .t{font-weight:900;font-size:14.5px;white-space:nowrap}
+.pan .pbar{flex:1;height:8px;border-radius:5px;background:#EDF1F6;overflow:hidden}.pan .pbar i{display:block;height:100%;width:10%;min-width:14px;background:var(--blue)}
+.pan .ck{display:flex;gap:6px;margin:7px 0 0}.pan .ck span{flex:1;background:#F7F9FC;border-radius:9px;padding:5px 0;text-align:center;font-size:13px;font-weight:700}.pan .ck b{color:var(--blue-d)}
+.pan .st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:7px 0 0}
+.pan .st div{border-radius:10px;background:#F7F9FC;padding:5px 0;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.3}
+.pan .st div b{display:block;font-size:17px;color:var(--ink)}.pan .st div.on{background:var(--blue-l);outline:2px solid var(--blue)}
+/* G 오늘 시간줄 + 지도 */
+.tl{background:#fff;border-radius:16px;padding:10px 12px;margin:0 0 10px;display:grid;grid-template-columns:1fr 112px;gap:10px}
+.tl .h{font-size:14.5px;font-weight:900;margin:0 0 6px;display:flex;justify-content:space-between}.tl .h span{font-size:12.5px;color:var(--sub2);font-weight:600}
+.axis{position:relative;height:58px;border-radius:10px;background:#F7F9FC}
+.axis .hr{position:absolute;top:2px;font-size:10.5px;color:var(--sub2)}
+.axis .ev{position:absolute;top:16px;height:38px;border-radius:9px;font-size:11px;letter-spacing:-.3px;line-height:1.3;padding:3px 6px;overflow:hidden;white-space:nowrap}
+.axis .ap{background:var(--blue);color:#fff;font-weight:800}
+.axis .gp{background:var(--green-l);border:1.5px dashed var(--green);color:#087F5B;font-weight:800}
+.axis .ct{background:#fff;border:1.5px solid var(--line);color:var(--sub);font-weight:700}
+.axis .now{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.map{border-radius:12px;background:#EEF3EA;position:relative;overflow:hidden;height:90px}
+.map .cap{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:800;color:var(--blue-d);background:#fffc;border-radius:6px;padding:1px 5px}
+.when{font-size:14px;font-weight:800;color:var(--blue-d);margin:8px 0 0;background:var(--blue-l);border-radius:10px;padding:6px 10px}
+.when span{color:var(--sub);font-weight:600}
 /* 오른쪽 창 */
 .win{background:#fff;border-left:2px solid var(--blue);position:relative;overflow:hidden;display:flex;flex-direction:column}
 .todo{background:var(--blue-l);padding:12px 18px;font-size:14.5px;line-height:1.5}.todo .h{color:var(--blue-d);font-weight:900;font-size:15px}
@@ -65,7 +88,7 @@ h1{font-size:26px;margin:0 0 4px}.lead{font-size:15px;color:var(--sub);margin:0 
 .foot b{color:var(--ink)}
 </style></head><body>
 <h1>목각 — 오늘 한 화면 (PC 1440 × 900)</h1>
-<p class="lead">열자마자 <b>왼쪽 카드 · 오른쪽 그분 창</b>이 한 화면에. 카드에서 꺼낸 한 줄이 오른쪽 <b>보낼 말</b>로 바로 넘어가고, 결과 → 보낼 말 → 다음 분이 스크롤 없이 이어집니다. 휴대폰은 지금 그대로입니다.</p>
+<p class="lead">열자마자 <b>단계 · 600클럽 오늘 할 일 · 오늘 일정과 지도 · 지금 이분 카드 · 오른쪽 그분 창</b>이 한 화면에. 카드에서 꺼낸 한 줄이 오른쪽 <b>보낼 말</b>로 바로 넘어가고, 결과 → 보낼 말 → 다음 분이 스크롤 없이 이어집니다. 휴대폰은 지금 그대로입니다.</p>
 
 <div class="pc" id="pc">
   <div class="nav">
@@ -74,68 +97,92 @@ h1{font-size:26px;margin:0 0 4px}.lead{font-size:15px;color:var(--sub);margin:0 
   </div>
 
   <div class="mid">
-    <div class="hello">홍길동님, 오늘 <b>4분</b> 남았어요</div>
-    <div class="yrv1" data-mk="A"><span>🤖 <b>어제 돌아보기</b> — 통화 3 · 만남 1 · 다듬을 것 1</span><span style="color:var(--blue-d);font-weight:800">펴기 ›</span></div>
+    <div class="hello" style="display:flex;justify-content:space-between;align-items:center"><span>홍길동님, 오늘 <b>4분</b> 남았어요</span><span class="yrv1" data-mk="A" style="margin:0;padding:7px 12px;font-size:13.5px;font-weight:600">🤖 어제 돌아보기 <b style="color:var(--blue-d)">펴기 ›</b></span></div>
 
-    <div class="rail" data-mk="A">
-      <div class="rhd"><div><span class="t">지금 이분</span> <span class="s">1 / 4 · 오른쪽에 그분 창</span></div><div class="nv" data-mk="D"><span>◀</span><span>▶</span></div></div>
-      <div class="card">
-        <div class="nm"><div class="av">홍</div><span class="n">홍길동님</span><span class="pill">연락할 분 · TA</span></div>
-        <div class="why">🆕 <b>아직 한 번도</b> 연락 안 하셨습니다 — 등록 36일째</div>
-        <div class="c6">🏆 600클럽 <b>3P</b> · 🎯 오늘 권유 차례</div>
-        <div class="door" data-mk="C">
-          <div class="l">🎣 <b>꺼낼 한 줄</b> — 요즘 병원 다녀오실 일은 없으셨어요? 이번 달 새로 나온 보장이 있어서요.</div>
-          <div class="p"><span>🏆 이번 달 1위 상품 (소식지 기준)</span><span class="more">더 보기 ›</span></div>
-        </div>
-        <div class="sendbtn" data-mk="E"><span class="go">💬 이 말로 보내기 →</span><span class="cp">📋 복사</span></div>
+    <div class="pan" data-mk="F">
+      <div class="r1"><span class="t">🏆 600클럽 오늘</span><span class="pbar"><i></i></span><b style="color:var(--blue-d)">3 / 30P</b></div>
+      <div class="ck"><span>📞 통화 <b>1</b>/14</span><span>🎯 권유 <b>0</b>/3</span><span>📱 SNS <b>0</b>/1</span><span>📚 교육 ☐</span></div>
+      <div class="st">
+        <div class="on">☎️ TA<b>1<small style="font-size:11px;color:var(--sub2)"> /10</small></b>12월 4</div>
+        <div>🤝 AP<b>1</b>12월 2</div>
+        <div>📝 PC<b>0</b>12월 1</div>
+        <div>📜 증권전달<b>0</b>12월 0</div>
+        <div>✍ CS<b>0</b>12월 3</div>
       </div>
-      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
     </div>
 
-    <div class="below"><span>🏆 <b>고객관리 [600클럽]</b> — 권유 3분 · SNS 1건 · 통화 14통</span><span>0 / 30P ⌄</span></div>
-    <div class="below" style="display:block"><b>📋 단계별 · 12월</b>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 0;text-align:center;font-size:13px">
-        <div style="background:#F7F9FC;border-radius:10px;padding:8px">☎️ TA<br><b style="font-size:18px">0</b> / 12월 —</div>
-        <div style="background:#F7F9FC;border-radius:10px;padding:8px">🤝 AP<br><b style="font-size:18px">0</b> / 12월 —</div>
-        <div style="background:#F7F9FC;border-radius:10px;padding:8px">📝 PC<br><b style="font-size:18px">2</b> / 12월 —</div>
-        <div style="background:#F7F9FC;border-radius:10px;padding:8px">📜 증권전달<br><b style="font-size:18px">0</b> / 12월 —</div>
-        <div style="background:#F7F9FC;border-radius:10px;padding:8px">✍ CS<br><b style="font-size:18px">0</b> / 12월 —</div>
-      </div></div>
+    <div class="tl" data-mk="G">
+      <div>
+        <div class="h">📅 오늘 일정 · 동선 <span>네이버 + 앱 · 30분 전 알림</span></div>
+        <div class="axis">
+          <span class="hr" style="left:2%">9</span><span class="hr" style="left:22%">11</span><span class="hr" style="left:42%">13</span><span class="hr" style="left:62%">15</span><span class="hr" style="left:82%">17</span>
+          <div class="ev ap" style="left:7%;width:17%">10:00 약속<br>📍 순천</div>
+          <div class="ev gp" style="left:25%;width:26%">빈 2시간<br>근처 2분 ›</div>
+          <div class="ev ap" style="left:51%;width:17%">14:00 약속<br>📍 여수</div>
+          <div class="ev ct" style="left:68%;width:30%">연락 3분<br>지금 이분 차례</div>
+          <div class="now" style="left:18%"></div>
+        </div>
+      </div>
+      <div class="map"><svg width="112" height="90" viewBox="0 0 132 90" preserveAspectRatio="none"><path d="M0 60 Q40 40 70 55 T132 35" stroke="#CFE0C8" stroke-width="10" fill="none"/><path d="M20 70 L48 42 L66 50 L104 22" stroke="#3182F6" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+        <g font-family="sans-serif" font-weight="900" font-size="10" text-anchor="middle"><circle cx="20" cy="70" r="9" fill="#3182F6"/><text x="20" y="74" fill="#fff">1</text><circle cx="48" cy="42" r="8" fill="#12B886"/><text x="48" y="46" fill="#fff">2</text><circle cx="66" cy="50" r="8" fill="#12B886"/><text x="66" y="54" fill="#fff">3</text><circle cx="104" cy="22" r="9" fill="#3182F6"/><text x="104" y="26" fill="#fff">4</text></g></svg>
+        <span class="cap">🗺 지도 크게 ›</span></div>
+    </div>
+
+    <div class="rail" data-mk="I" style="padding:10px 12px 8px">
+      <div class="rhd" style="margin:0 4px 8px"><div><span class="t" style="font-size:17px">지금 이분</span> <span class="s">2 / 5 · 동선 차례 · 오른쪽에 그분 창</span></div><div class="nv" data-mk="D"><span>◀</span><span>▶</span></div></div>
+      <div class="card" style="padding:12px 16px">
+        <div class="nm"><div class="av">홍</div><span class="n">홍길동님</span><span class="pill">가는 김에 · AP</span></div>
+        <div class="when" data-mk="H">📍 순천 · 김견본님 약속에서 <b>1.2km</b> <span>(어림)</span> · 11:00 빈 시간에</div>
+        <div class="door" data-mk="C" style="margin:8px 0 0;padding:9px 12px">
+          <div class="l">🎣 <b>꺼낼 한 줄</b> — 근처 왔다가 들렀어요. 지난번 보장 정리한 것, 5분만 보여 드려도 될까요?</div>
+          <div class="p"><span>🏆 이번 달 1위 상품 (소식지 기준)</span><span class="more">더 보기 ›</span></div>
+        </div>
+        <div class="sendbtn" data-mk="E" style="margin:8px 0 0"><span class="go">💬 이 말로 보내기 →</span><span class="cp">📋 복사</span></div>
+      </div>
+    </div>
   </div>
 
   <div class="win">
-    <div class="todo"><div class="h">📋 오늘 할 일</div>약속 잡기 단계입니다 — 결과 한 번 누르고, 보낼 말 보내고, 다음 분</div>
-    <div class="wh"><div><span class="n">홍길동</span><small>나이 모름 · 담당 홍길동 · 등록 36일째</small></div><span class="pill" style="background:#191F28;color:#fff">TA ▾</span></div>
-    <div class="stg"><span class="on">TA 약속</span><span>AP 만남</span><span>PC 청약</span><span>CS 관리</span></div>
+    <div class="todo"><div class="h">📋 오늘 할 일</div>만남 단계 · 11:00 빈 시간에 들를 분 — 결과 한 번, 보낼 말, 다음 분</div>
+    <div class="wh"><div><span class="n">홍길동</span><small>📍 순천 · 지난 연락 12/12 통화 · 담당 홍길동</small></div><span class="pill" style="background:#191F28;color:#fff">AP ▾</span></div>
+    <div class="stg"><span>TA 약속</span><span class="on">AP 만남</span><span>PC 청약</span><span>CS 관리</span></div>
     <div class="sec" data-mk="B"><div class="h">📞 어떻게 됐나요 — 한 번만</div>
-      <div class="chips"><span>통화됐어요 <b>3일</b></span><span>부재 <b>1일</b></span><span>거절 <b>30일</b></span><span>만났어요 <b>3일</b></span><span>다음에 <b>7일</b></span></div></div>
+      <div class="chips"><span style="background:var(--blue);color:#fff">📅 약속 잡혔어요</span><span>통화됐어요 <b>3일</b></span><span>부재 <b>1일</b></span><span>거절 <b>30일</b></span><span>다음에 <b>7일</b></span></div>
+      <div data-mk="J" style="margin:8px 0 0;background:var(--blue-l);border-radius:10px;padding:8px 10px;font-size:13.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <b>언제?</b><span style="background:#fff;border-radius:8px;padding:4px 9px;font-weight:800">12/20 (토)</span><span style="background:#fff;border-radius:8px;padding:4px 9px;font-weight:800">14:00</span><b>어디?</b><span style="background:#fff;border-radius:8px;padding:4px 9px;font-weight:800">📍 순천 · 고객 집</span>
+        <span style="margin-left:auto;background:var(--blue);color:#fff;border-radius:8px;padding:5px 10px;font-weight:900">달력 · 동선에 넣기</span></div></div>
     <div class="sec msg" data-mk="B"><span class="from">🎣 카드에서 넘어온 한 줄</span>
       <div class="h" style="margin:0 0 6px">💬 보낼 말</div>
-      <div class="tx">홍길동님, 안녕하세요 🙂 요즘 병원 다녀오실 일은 없으셨어요? 이번 달 새로 나온 보장이 있어서, 한번 짚어 드리고 싶어서요. 편하실 때 5분만 통화 괜찮으실까요?</div>
+      <div class="tx">홍길동님, 안녕하세요 🙂 오늘 순천 쪽에 왔다가 생각나서요. 지난번 보장 정리해 둔 것, 근처 들러서 5분만 보여 드려도 괜찮으실까요?</div>
       <div class="bt"><span class="k">💬 카톡으로 보내기</span><span class="c">📋 복사</span></div>
       <div class="alt">다른 글 고르기 ›  ✉️ 보낼 글 3 · 📰 뉴스 한 장 · 📅 약속 안내</div></div>
     <div class="fold">▸ 다음 할 일 · 한눈에 · 한 줄기 · 보험 집 — 접어 둠 (누르면 펴짐)</div>
-    <div class="bar"><span style="background:none;color:var(--sub);padding:0;font-weight:600">오늘 볼 분 4분 중 1번째</span><span>✅ 이분 끝 · 다음 분 ›</span></div>
+    <div class="bar"><span style="background:none;color:var(--sub);padding:0;font-weight:600">오늘 5분 중 2번째 · 다음은 14:00 박견본</span><span>✅ 이분 끝 · 다음 분 ›</span></div>
   </div>
 
   <div id="mk" style="position:absolute;left:0;top:0;width:0;height:0"></div>
 </div>
 
 <div class="key">
-  <div class="k"><div class="t"><i>A</i>첫 화면에 카드</div>PC 에서 「지금 이분」 을 인사 바로 밑으로. 어제 돌아보기는 한 줄로 접힘(펴기 ›).<br><span class="n">카드 1,135px → 약 120px</span></div>
-  <div class="k"><div class="t"><i>B</i>결과 밑에 보낼 말</div>오른쪽 창 순서: 오늘 할 일 → 어떻게 됐나요 → 💬 보낼 말 → 다음 분. 나머지는 접어 둠.<br><span class="n">보낼 말 약 1,420px → 첫 화면</span></div>
-  <div class="k"><div class="t"><i>C</i>상품전략 한 줄</div>카드의 상품전략 칸을 「꺼낼 한 줄 + 이번 달 1위」 한 줄로. 담보 칩 · 3위까지는 「더 보기」.<br><span class="n">186px → 약 90px</span></div>
-  <div class="k"><div class="t"><i>D</i>◀ ▶ 로 넘기기</div>마우스로는 옆 밀기가 어렵습니다. ◀ ▶ 단추와 ← → 키. 넘기면 오른쪽 창도 같이.<br><span class="n">PC 에서만</span></div>
-  <div class="k"><div class="t"><i>E</i>이 말로 보내기</div>카드의 🎣 한 줄을 한 번 누르면 오른쪽 💬 보낼 말 칸에 들어감. 복사 · 붙여넣기 없음.<br><span class="n">2번 → 1번</span></div>
+  <div class="k"><div class="t"><i>A</i>어제 돌아보기 한 단추</div>인사 줄 오른쪽 작은 단추로. 눌러야 펴짐.<br><span class="n">255px → 0px</span></div>
+  <div class="k"><div class="t"><i>F</i>단계 + 600클럽 한 판</div>600클럽 오늘 점수 · 통화/권유/SNS/교육 체크 · 단계 다섯 칸(오늘 · 12월)을 한 카드에. 단계 칸을 누르면 아래 카드가 그 단계 분만.<br><span class="n">따로 두 칸 → 한 칸 · 첫 화면</span></div>
+  <div class="k"><div class="t"><i>G</i>일정 + 지도 한 칸</div>오늘 시간 줄(네이버 + 앱 약속) 옆에 작은 지도. 빈 시간에는 「근처 N분 들르기」. 약속을 누르면 오른쪽에 그분 창.<br><span class="n">접힌 칸 안 접힌 칸 2개 → 펴진 한 칸</span></div>
+  <div class="k"><div class="t"><i>H</i>카드에 언제 · 어디</div>지금 이분 카드 맨 위에 「📍 동네 · 약속에서 몇 km · 몇 시 빈 시간에」 한 줄.<br><span class="n">거리는 지역 동선과 같은 자 · 어림이면 (어림)</span></div>
+  <div class="k"><div class="t"><i>I</i>카드 차례 = 동선 차례</div>약속 있는 날은 넘기는 차례가 「약속 → 가는 김에 → 다음 약속 → 연락」. 넘기기만 하면 움직이는 길 그대로.<br><span class="n">약속 없는 날은 지금 차례</span></div>
+  <div class="k"><div class="t"><i>B</i>결과 밑에 보낼 말</div>오른쪽 창: 오늘 할 일 → 어떻게 됐나요 → 💬 보낼 말 → 다음 분. 나머지는 접음.<br><span class="n">보낼 말 약 1,420px → 첫 화면</span></div>
+  <div class="k"><div class="t"><i>J</i>약속 잡혔어요 → 달력 · 동선</div>결과에서 「📅 약속 잡혔어요」 → 날짜 · 시각 · 장소 한 번에 → 앱 달력 · 오늘 시간 줄 · 지도 · 30분 전 알림까지.<br><span class="n">달력 따로 열기 → 0번</span></div>
+  <div class="k"><div class="t"><i>C</i>상품전략 한 줄</div>카드의 상품전략 칸을 「꺼낼 한 줄 + 이번 달 1위」로. 나머지는 「더 보기」.<br><span class="n">186px → 약 90px</span></div>
+  <div class="k"><div class="t"><i>D</i>◀ ▶ 로 넘기기</div>PC 에서 ◀ ▶ 단추와 ← → 키. 넘기면 오른쪽 창도 같이.<br><span class="n">PC 에서만</span></div>
+  <div class="k"><div class="t"><i>E</i>이 말로 보내기</div>카드의 🎣 한 줄을 한 번 누르면 오른쪽 💬 보낼 말 칸으로.<br><span class="n">2번 → 1번</span></div>
 </div>
 <div class="foot">
-  <b>겹침도 같이 줄입니다</b> — 지금 오른쪽 창 도구 띠에 🎣 미끼상품&접촉전략 · 🎣 미끼 레이더 · 📰 정책·상품 뉴스 · 🌐 고객에게 전할 뉴스, 그리고 아래 「📜 다음에 보낼 한 장」 이 카드의 상품전략 칸과 같은 이야기를 합니다.
+  <b>겹침도 같이 줄입니다</b> — ① 지금 10:00 약속이 「📆 이번 주」 와 「🗺 오늘 어디로?」 두 곳에 따로 섭니다 → G 한 곳. 「📆 이번 주 · 12월」 큰 달력은 아래 탭 📅 달력에만. ② 지금 오른쪽 창 도구 띠에 🎣 미끼상품&접촉전략 · 🎣 미끼 레이더 · 📰 정책·상품 뉴스 · 🌐 고객에게 전할 뉴스, 그리고 아래 「📜 다음에 보낼 한 장」 이 카드의 상품전략 칸과 같은 이야기를 합니다.
   카드가 「꺼낼 말」, 오른쪽이 「보낼 말」 하나만 맡고, 나머지는 보낼 말의 <b>「다른 글 고르기 ›」</b> 안으로 들어갑니다.
   · 휴대폰(390px)과 1280px 아래 화면은 <b>지금 그대로</b>입니다. · 견본 문구 · 이름은 홍길동입니다.
 </div>
 <script>
 (function(){var pc=document.getElementById('pc'),mk=document.getElementById('mk'),R=pc.getBoundingClientRect(),done={};
- var side={A:'r',B:'l',C:'l',D:'t',E:'l'};
+ var side={A:'r',B:'l',C:'l',D:'t',E:'l',F:'l',G:'l',H:'l',I:'l',J:'l'};
  [].forEach.call(document.querySelectorAll('[data-mk]'),function(e){var k=e.getAttribute('data-mk'),r=e.getBoundingClientRect(),x=r.left-R.left,y=r.top-R.top;
   var g=document.createElement('div');g.className='ring';g.style.cssText='left:'+(x-5)+'px;top:'+(y-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px';mk.appendChild(g);
   if(done[k])return;done[k]=1;var d=document.createElement('div');d.className='bd';d.textContent=k;
