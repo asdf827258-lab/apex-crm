@@ -29,8 +29,6 @@ const STAGES = [['ta', 'TA'], ['ap', 'AP'], ['pc', 'PC'], ['pdel', '증권전달
 async function boot(browser, vp, errs) {
   const ctx = await browser.newContext({ viewport: vp });
   await ctx.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
-  /* 🧭 판 X1043 — 사람 기기의 기본은 오늘 내비(한 장씩) · 이 자가 재는 것은 전체 화면이라 「오늘 전체 보기」 를 고른 기기로 둠 (내비는 check-todaynav) */
-  await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_nav', 'all'); } catch (e) {} });
   await ctx.route('**://**', r => (/^https?:\/\/127\.0\.0\.1[:/]/.test(r.request().url()) ? r.continue() : r.abort()));
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(vp.width + ': ' + e.message.split('\n')[0]));

@@ -23538,8 +23538,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-18 22:30';
-var APP_BUILD_NOTE='🧭 <b>오늘 내비 — 따라만 가면 하루가 끝나는 화면</b>(판 X1043 · 사장님 말씀 2026-12-18 「고민없이 따라만 가면 하루가 마무리 되도록 … 누구나 할 수 있고 따르는게 가장 중요해」) — 오늘 화면이 왼쪽 「오늘 길」(☀️ 어제 돌아보기 → 🎯 오늘 목표 → 한 분씩 → 💬 약속 인사 카톡 → 🌙 마감)과 가운데 <b>지금 할 일 한 장 · 큰 단추 하나</b>로 섭니다. 결과를 한 번 누르면 다음 분이 저절로 뜨고, 약속 30분 전이면 맨 위에 ⏰ 띠가 끼어듭니다. 단계 표 · 일정 · 상품전략 · 600클럽 자세히는 맨 아래 「☰ 오늘 전체 보기」 에 그대로 있습니다(다시 「🧭 오늘 내비로」 한 번). ※ 같이 실려 나가는 판: X1039 📋 단계별 · 12월 한 판 · PC 관리(컨셉 · 목표업적) · 고객 창 할 일 띠 · X1040 🏅 300클럽 교과서 · X1041 📐 손해보험 · 공제 청구서 다섯 곳.';
+var APP_BUILD='2026-12-18 16:50';
+var APP_BUILD_NOTE='📐 <b>손해보험 · 공제 청구서 다섯 곳 칸 자리</b>(판 X1041 · 사장님 말씀 2026-12-18 「그 다음것 해」) — 메리츠화재(장기 · 숫자는 점선 칸마다 한 글자씩) · 하나손해보험(상해 · 질병) · AIG손해보험 · 수협공제 · 신협공제의 공식 청구서 PDF 를 넣으면 이름 · 주민번호 · 연락처 · 사고일 · 경위 · 병원 · 진단명 · 계좌 · 작성일 · 서명이 저절로 들어갑니다. 맞춘 양식 28곳(생명 20 · 손해 6 · 공제 2). 사고장소 · 실손 병명 · 계약자 칸은 비웁니다.';
 
 
 
@@ -31142,16 +31142,15 @@ function hmSkipHtml(r){
    ★ 「오늘 관리 d/a명」(hmMsCare)은 <b>다른 물음</b>이라 그대로 둡니다 —
      그쪽은 「눌렀나」 가 아니라 <b>전화·카톡 기록이 남았나</b> 를 셉니다. */
 function hmLeft(){
-  var S=[],L=[],Q=[],i,x,done=0;
+  var S=[],L=[],i,x,done=0;
   try{ S=hmSteps(); }catch(e){ S=[]; }
   for(i=0;i<S.length;i++){
     x=S[i];
     if(!(HM_ACT[x.k]&&HM_ACT[x.k].ba))continue;      /* 사람인 줄만 (5번) */
-    if(hmIsDone(x.key)||hmQdone(x.key)){ done++; Q.push({x:x,dn:1}); continue; }
-    L.push(x); Q.push({x:x,dn:0});
+    if(hmIsDone(x.key)||hmQdone(x.key)){ done++; continue; }
+    L.push(x);
   }
-  /* 🧭 판 X1043 — seq: 끝낸 분까지 오늘 차례 그대로(오늘 내비 「오늘 길」 이 읽음 · 같은 거름을 두 곳에 두지 않으려고 여기서 · 5번) */
-  return {list:L,n:L.length,done:done,all:L.length+done,seq:Q};
+  return {list:L,n:L.length,done:done,all:L.length+done};
 }
 function hmNext(){
   var L=hmSteps(),i;
@@ -85284,7 +85283,7 @@ function cusQAfter(){ var k=cusQNow(); if(k==='pc')cusQPcNext(); else if(k==='to
 var CUS_SIDE={on:false,css:'',w:0,q:'',ro:null,rt:0,tries:0};
 function cusSideFit(){
   var t=''; try{ t=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ t=''; }
-  return window.innerWidth>=1280&&t==='home'&&!!document.getElementById('hv2')&&!document.querySelector('#hv2.hv2-nav');   /* 🧭 판 X1043 — 오늘 내비는 한 화면에 할 일 하나 · 오른쪽 고객 창 칸을 안 세움(「이분 자세히」 로 열면 덮개로) */
+  return window.innerWidth>=1280&&t==='home'&&!!document.getElementById('hv2');
 }
 function cusSideCss(){
   if(document.getElementById('cusSideCss'))return;
