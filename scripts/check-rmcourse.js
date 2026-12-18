@@ -12,7 +12,7 @@
      [5] 붙었다 — 교재가 싣는다(varcourse 다음) · 왼쪽 메뉴 · 맨 위 탭 · 🌱 길(GR_PATH) 셋째 · 기기 사이 열쇠
      [6] ★ 그리는 법은 한 벌 — rmcourse.js 는 칸을 그리지 않는다(5번)
      [7] 그려 보면 — 여덟 칸 · 볼 것 칩 · 부서진 값 없음 · 합격이 RM 요약만 올린다(변액 요약은 그대로) ·
-         맨 위에 변액 과정 진도를 읽어 보여 준다 · 변액 과정 끝에 「다음 과정 — 리스크 매니저」 문
+         맨 위에 변액 과정 진도를 읽어 보여 준다 · 두 과정 끝에 「전문가 2주로 돌아가기」 문 (판 X1037)
 
    ⚠ 되돌림: 쪽 번호를 권 밖으로 · 화법 한 글자 바꾸기 · 숫자 쪽 칩 걸기 · 탭 한 줄 지우기 · 열쇠를 변액 것과 같게 — 다 웁니다. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -37,6 +37,7 @@ try {
   box.BOOKS = JSON.parse(/var BOOKS = (\{.*?\});\n/s.exec(BJS)[1]);
   vm.runInContext(VCS.replace(/\(function\(\)\{\s*var css[\s\S]*$/, ''), box);
   vm.runInContext(RMS, box);
+  vm.runInContext(rd('app/보험아카데미/excourse.js'), box);   /* 판 X1037 — 변액 · 리스크 매니저의 끝 문이 🎓 전문가 2주로 */
 } catch (e) { ran = false; console.log('    ' + e.message); }
 const S = box.RM_STEPS || [], TK = box.RM_TALK || {}, C = (box.VC_COURSES || {}).RM;
 const NUM = /\d[\d,.]*\s*(세\b|세 |개월|년|만\s*원|만\b|억|%|원\b)/g;
@@ -110,8 +111,10 @@ is(/data-bktab=\\?"RM\\?"/.test(BJS), '맨 위 탭 줄에 [🛡️ 리스크 매
 const k = (src, re) => (re.exec(src) || [, ''])[1];
 const kRm = k(RMS, /RM_SUM = '([^']+)'/), kGr = k(GROW, /GR_SUM_RM='([^']+)'/), kVar = k(VCS, /VC_SUM = '([^']+)'/), kRmK = k(RMS, /RM_KEY = '([^']+)'/);
 is(kRm && kRm === kGr && kRm !== kVar, '🌱 길이 읽는 열쇠 = 리스크 매니저 과정이 남기는 열쇠 · 변액 것과 다르다 ← ' + [kRm, kGr].join(' · '));
-const path3 = /var GR_PATH=\[[\s\S]*?\{k:'sinip'[\s\S]*?\{k:'var'[\s\S]*?\{k:'rm'[^\n]*grOpen\('acad','RM'\)/.test(GROW);
-is(path3, '🌱 길 셋째 칸 — 정착 4주 → 변액 → 리스크 매니저(#RM)');
+/* 판 X1037 — 길은 정착 4주 → 🎓 전문가 2주 한 길. 리스크 매니저는 그 8일차를 더 깊게: 8일차 칸에서 들어오고, 끝에서 전문가 2주로 돌아간다 */
+const EXS = rd('app/보험아카데미/excourse.js');
+const path2 = /var GR_PATH=\[[\s\S]*?\{k:'sinip'[\s\S]*?\{k:'ex'[^\n]*grOpen\('acad','EX'\)/.test(GROW) && /\{ k: 'D8'[\s\S]*?\{ go: 'RM' \}/.test(EXS) && /next: 'EX', nextLab: '전문가 2주로 돌아가기'/.test(RMS);
+is(path2, '🌱 길 — 정착 4주 → 전문가 2주(#EX) · 리스크 매니저는 그 8일차 칸에서 들어오고 끝에서 돌아간다 (판 X1037)');
 is(KV.indexOf("'" + kRmK + "'") > 0 && KV.indexOf("'" + kRm + "'") > 0, '합격 기록 · 요약이 기기 사이로 간다(apex-kv-sync) — 노트북에서 열면 처음부터가 되지 않게');
 
 console.log('\n[6] ★ 그리는 법은 한 벌 (5번)');
@@ -133,7 +136,8 @@ is((h.match(/class="vc-st/g) || []).length === 8 && chips >= 30, '여덟 칸 · 
 is(/data-vcc="RM"/.test(h) && /🛡️ 리스크 매니저 과정/.test(h) && !/undefined|NaN|\[object/.test(h + hv), '리스크 매니저 머리글 · 부서진 값이 없다');
 is(/📈 변액 과정<\/b> — 8 \/ 8 합격 — 이제 이 길입니다/.test(h), '맨 위에 변액 과정 진도를 읽어 보여 준다(변액 과정이 남긴 그대로)');
 is(s1 && s1.done === 1 && s1.of === 8 && s1.next && s1.next.k === 'R2' && sv && sv.done === 8, '합격 → RM 요약만 1 / 8 · 다음 R2 — 변액 요약은 그대로 ← ' + JSON.stringify(s1 && { d: s1.done, n: s1.next && s1.next.k }));
-is(/<a class="vc-next" href="#RM"><b>다음 과정 — 🛡️ 리스크 매니저 과정/.test(hv) && (hv.match(/class="vc-st/g) || []).length === 8, '변액 과정 끝에 「다음 과정 — 리스크 매니저」 문 (변액 여덟 칸은 그대로)');
+is(/<a class="vc-next" href="#EX"><b>전문가 2주로 돌아가기 — 🎓 전문가 2주/.test(hv) && /<a class="vc-next" href="#EX"><b>전문가 2주로 돌아가기 — 🎓 전문가 2주/.test(h) && (hv.match(/class="vc-st/g) || []).length === 8,
+   '변액 · 리스크 매니저 끝에 「전문가 2주로 돌아가기」 문 (판 X1037 · 변액 여덟 칸은 그대로)');
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 변액 다음 — 리스크 매니저 과정 여덟 걸음이 교재 안에 서고, 쪽은 8 · 9권에 있는 것만 가리킵니다');
 process.exit(bad ? 1 : 0);

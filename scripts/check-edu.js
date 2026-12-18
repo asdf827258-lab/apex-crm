@@ -218,25 +218,25 @@ const SEED = () => {
   is(Object.keys(이름표).length >= 11 && 어긋남.length === 0,
      '  교재 장 이름 ' + Object.keys(이름표).length + '개가 <b>교재 원본</b>과 같다' + (어긋남.length ? ' ← ' + 어긋남.join(', ') : ''));
 
-  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 변액 과정 · 모르면 모른다고');
+  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 🎓 전문가 2주(판 X1037) · 모르면 모른다고');
   const S = await pg.evaluate(() => {
     const 서버전 = window.__sbCalls;
-    ['apex_sinip_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
     const a = grNow();
     localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 12, of: 44, pass: false, text: '보완교육·재평가', next: { n: 13, t: '고객 니즈 질문' } }));
     const b = grNow();
     localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 44, of: 44, pass: true, text: '통과', next: null }));
-    localStorage.setItem('bohum_var_sum_v1', JSON.stringify({ done: 3, of: 8, next: { k: 'V4', t: '💪 파는 사람의 확신' } }));
+    localStorage.setItem('apex_sinip_ex_sum_v1', JSON.stringify({ name: '홍길동', done: 3, of: 10, pass: false, text: '진행 중', next: { k: 'D4', t: '🛏️ 4일차 · 4권 — 입원 · 간병과 생활 담보' } }));
     const c = grNow();
     let 연곳 = ''; const 옛 = window.bohumAt; window.bohumAt = h => { 연곳 = h; };
     try { (new Function(c.open))(); } catch (e) {} window.bohumAt = 옛;
-    ['apex_sinip_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
     return { a, b, c, 연곳, 서버: window.__sbCalls - 서버전 };
   });
   is(/시작/.test(S.a.n) && /아직 시작 전/.test(S.a.d) && !/\d+ \/ \d+/.test(S.a.d), '  한 번도 안 연 기기 — 수를 <b>지어 적지 않고</b> 「아직 시작 전」 ← ' + S.a.n);
   is(/13번 · 고객 니즈 질문/.test(S.b.n) && /12 \/ 44/.test(S.b.d) && S.b.i === 0, '  교과서 중이면 <b>교과서가 남긴 다음 과제</b> ← ' + S.b.n);
-  is(/파는 사람의 확신/.test(S.c.n) && /3 \/ 8/.test(S.c.d) && S.c.i === 1, '  교과서를 통과하면 <b>변액 과정의 다음 걸음</b> ← ' + S.c.n);
-  is(S.연곳 === 'VAR', '  그 문은 보험 마스터 아카데미의 <b>변액 과정(#VAR)</b>으로 ← ' + (S.연곳 || '(안 감)'));
+  is(/4일차 · 4권/.test(S.c.n) && /3 \/ 10/.test(S.c.d) && S.c.i === 1, '  교과서를 통과하면 <b>전문가 2주의 다음 날</b> ← ' + S.c.n);
+  is(S.연곳 === 'EX', '  그 문은 보험 마스터 아카데미의 <b>전문가 2주(#EX)</b>로 ← ' + (S.연곳 || '(안 감)'));
   is(S.서버 === 0, '  서버를 안 부른다 — ' + S.서버 + '번 (7번)');
 
   sec('[7] ★ 진도를 <b>여기서 세지 않는다</b> — 그 화면이 남긴 요약을 읽기만 (5번)');

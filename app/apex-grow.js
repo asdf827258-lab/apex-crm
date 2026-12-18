@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════
-   🌱 <b>성장</b> — 정착 4주 → 변액 과정, 한 길 (판 X888 · 옛 성장 로드맵 X409 → X475 를 걷음)
+   🌱 <b>성장</b> — 정착 4주 → 전문가 2주, 한 길 (판 X1037 · 처음 X888 · 옛 성장 로드맵 X409 → X475 를 걷음)
 
    사장님 말씀 (2026-12-14) — 「성장로드맵 다 지워버리고, 이거로 하나 만들고 싶은데, 그리고 이걸
    이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」.
@@ -21,7 +21,7 @@
 
 var GR_KEY='apex_grow_v1';
 var GR={subj:{}};
-var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1', GR_SUM_RM='bohum_rm_sum_v1';
+var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1', GR_SUM_RM='bohum_rm_sum_v1', GR_SUM_EX='apex_sinip_ex_sum_v1';   /* EX — 판 X1037 · 쓰는 곳은 sinip.html 한 곳 */
 
 /* 교재(보험 마스터 아카데미) 장 이름 — 📚 전체 과목의 「보험 지식」 이 부릅니다. check-edu 가 교재 원본과 맞대 봅니다. */
 var GR_ACAD={
@@ -120,7 +120,7 @@ function grAllHtml(){
       }).join('')+'</div>':'')+'</div>');
   }
   h+='<div class="t-card"><div class="gr-hd">📚 공부할 수 있는 것 전부<span class="gr-pill">'+dn+' / '+tot+'</span></div>'+
-     '<div class="gr-goal">과목을 누르면 펼쳐져요. 순서대로 걷는 길은 위 <b>정착 4주 교과서 → 변액 과정</b>이고, 여기는 <b>그때그때 찾아 쓰는 것</b>입니다.</div>'+
+     '<div class="gr-goal">과목을 누르면 펼쳐져요. 순서대로 걷는 길은 위 <b>정착 4주 교과서 → 전문가 2주</b>이고, 여기는 <b>그때그때 찾아 쓰는 것</b>입니다.</div>'+
      '<div class="gr-allbar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div></div>';
   return h+blocks.join('')+
     '<div class="gr-foot">체크는 이 기기에만 남습니다. 못 여는 화면(등급)은 서지 않습니다. 이번 달 상품은 매달 바뀌니 「끝」 이 아니라 달마다 다시 봅니다.</div>';
@@ -152,8 +152,7 @@ function grOpen(k,v){
 /* ── 🛤 길 — 이 표 한 곳 (5번). 진도는 그 화면이 남긴 요약에서 ── */
 var GR_PATH=[
  {k:'sinip',e:'🎓',t:'정착 4주 교과서',s:'육성관리표 44과제 — 지식에서 화법까지 · 관리자와 매주 채점',sum:GR_SUM_SINIP,open:"grOpen('go','sinip')"},
- {k:'var',  e:'📈',t:'변액 과정',     s:'보험 마스터 아카데미 — 금리 · 변액 · 비과세 · 큰 계약 · 강의까지',sum:GR_SUM_VAR,open:"grOpen('acad','VAR')"},
- {k:'rm',   e:'🛡️',t:'리스크 매니저 과정',s:'보험 마스터 8 · 9권 — 인생 선 · 나이마다 · 은퇴 뒤 · 비과세 · 상속 · 여섯 가족 · 가르치기',sum:GR_SUM_RM,open:"grOpen('acad','RM')"}   /* 판 X963 */
+ {k:'ex',   e:'🎓',t:'전문가 2주',     s:'보험 마스터 1~9권을 열흘에 — 보장 전문가 · 재무 전문가 · 종합 모의상담 · 수료',sum:GR_SUM_EX,open:"grOpen('acad','EX')"}   /* 판 X1037 — 한 길. 📈 변액 · 🛡️ 리스크 매니저는 그 7 · 8일차를 더 깊게(아카데미 탭 · 전체 과목) */
 ];
 function grSum(key){ try{ var o=JSON.parse(localStorage.getItem(key)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
 /* 한 칸의 지금 — {n:한 것, of:전부, ok:다 했나, next:다음 이름, txt:한 줄}. 모르면 n=null */
@@ -175,7 +174,7 @@ function grNow(){
             n:st.next?st.next:(st.n===null?P.t+' 열고 시작하기':P.t+' 이어서 하기'),
             d:st.txt,open:P.open};
   }
-  return {i:GR_PATH.length,done:true,e:'🛡️',t:'세 길을 다 걸었습니다',n:'이제 한 가정의 평생을 맡는 리스크 매니저입니다',d:'',open:"grOpen('acad','RM')"};
+  return {i:GR_PATH.length,done:true,e:'🎓',t:'전문가 2주 수료',n:'정착 4주 · 전문가 2주를 다 마쳤습니다 — 더 깊게는 📈 변액 · 🛡️ 리스크 매니저',d:'',open:"grOpen('acad','VAR')"};
 }
 
 /* ── 그리기 ── */
