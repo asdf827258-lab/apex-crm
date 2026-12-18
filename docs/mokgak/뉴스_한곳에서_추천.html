@@ -1,0 +1,165 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 📰 뉴스 — 어디서 열어도 ⭐ 추천 먼저 · 상황 보고 고르기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F2F4F6;font-family:Pretendard,-apple-system,sans-serif;color:#191F28;font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:21px;margin:40px 0 10px;padding-top:18px;border-top:2px solid #E5E8EB}
+.lead{color:#4E5968;margin:0 0 14px}
+.note{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;border:1px solid #E5E8EB}
+.note b{color:#3182F6}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.ph{width:360px;background:#fff;border-radius:28px;border:8px solid #191F28;overflow:hidden;flex:none}
+.ph .bar{background:#191F28;color:#fff;font-size:12px;padding:4px 14px;display:flex;justify-content:space-between}
+.ph .in{padding:14px}
+.cap{font-size:14px;color:#4E5968;margin:8px 4px 0;max-width:360px}
+.cap b{color:#191F28}
+.ttl{font-size:19px;font-weight:800;margin:2px 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs span{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:#F2F4F6;font-weight:700;font-size:15px}
+.tabs span.on{background:#3182F6;color:#fff}
+.step{display:flex;gap:4px;margin:0 0 10px;font-size:13px}
+.step i{font-style:normal;flex:1;text-align:center;padding:5px 0;border-radius:8px;background:#F2F4F6;color:#8B95A1}
+.step i.on{background:#E8F3FF;color:#1B64DA;font-weight:800}
+.art{border:1px solid #E5E8EB;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.art.on{border:2px solid #3182F6;background:#F5F9FF}
+.art .t{font-weight:700;font-size:15px}
+.art .m{font-size:13px;color:#8B95A1;margin-top:3px}
+.art .w{font-size:14px;color:#1B64DA;margin-top:4px}
+.pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0 10px}
+.th{border:2px solid #E5E8EB;border-radius:10px;overflow:hidden;font-size:11px;text-align:center}
+.th.on{border-color:#3182F6}
+.th .im{height:120px;padding:6px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:#fff;font-weight:800;line-height:1.25}
+.th .lb{padding:5px 2px;font-size:13px;font-weight:700;background:#fff;color:#191F28}
+.im.a{background:linear-gradient(180deg,#5B6B80 0,#1E2A3A 100%)}
+.im.b{background:#fff;color:#191F28;justify-content:flex-start;border-bottom:1px solid #E5E8EB}
+.im.c{background:#3182F6}
+.msg{border:1px solid #E5E8EB;border-radius:12px;padding:10px 12px;margin-bottom:7px;font-size:14px;white-space:pre-line}
+.msg.on{border:2px solid #3182F6;background:#F5F9FF}
+.msg .k{display:block;font-size:12.5px;font-weight:800;color:#1B64DA;margin-bottom:3px;white-space:normal}
+.btns{display:flex;gap:6px;margin-top:8px}
+.btns span{flex:1;text-align:center;padding:12px 4px;border-radius:12px;background:#F2F4F6;font-weight:700;font-size:15px}
+.btns span.p{background:#FEE500;color:#191F28}
+.btns span.b{background:#3182F6;color:#fff}
+.who{font-size:14px;border-top:1px solid #E5E8EB;margin-top:10px;padding-top:8px;color:#4E5968}
+.who b{color:#191F28}
+/* 고객이 받는 그림 — 세로 1080×1350 의 줄인 꼴 */
+.card{width:300px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.12);flex:none;background:#fff}
+.card .hero{height:210px;background:linear-gradient(180deg,#6B7B90 0,#26344A 100%);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.card .hero small{font-size:11px;opacity:.85}
+.card .hero b{font-size:22px;line-height:1.25}
+.card .hero b em{font-style:normal;color:#FFD43B}
+.card .bd{padding:12px 14px;font-size:13px}
+.card .bd .q{font-weight:800;margin-bottom:6px}
+.card .bd li{margin:3px 0}
+.card .src{font-size:11px;color:#8B95A1;margin-top:8px;border-top:1px solid #E5E8EB;padding-top:6px}
+.card .me{background:#F2F4F6;padding:9px 14px;font-size:12px;display:flex;gap:8px;align-items:center}
+.card .me i{width:30px;height:30px;border-radius:50%;background:#C9D2DC;display:block;flex:none}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{border-bottom:1px solid #E5E8EB;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#F9FAFB;font-size:13px;color:#4E5968}
+td.tx{white-space:pre-line;font-size:13.5px;line-height:1.6}
+td.tx.new{background:#F5F9FF}
+.k2{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;background:#E8F3FF;color:#1B64DA;font-weight:700}
+.warn{background:#FFF4E5;border:1px solid #FFD8A8;border-radius:12px;padding:12px 14px;margin:10px 0}
+.ok{color:#0CA678;font-weight:700}.ng{color:#F04452;font-weight:700}
+.nv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nv .c{background:#fff;border-radius:12px;padding:12px 14px;border:1px solid #E5E8EB;font-size:14px}
+.nv code{background:#F2F4F6;border-radius:6px;padding:1px 6px;font-size:14px}
+
+.tb{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px}
+.tb th,.tb td{border-bottom:1px solid #E5E8EB;padding:9px 8px;text-align:left;vertical-align:top}
+.tb th{background:#F9FAFB;font-size:13px;color:#4E5968}
+.ok{color:#0A7A3E}.no{color:#D22030;font-weight:700}.half{color:#B25E00}
+.m2{font-size:13px;font-weight:800;color:#4E5968;margin:4px 0 6px}
+.more{font-size:14px;color:#3182F6;font-weight:700;text-align:right;padding:4px}
+.sit{background:#FFF8E6;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chips span{padding:7px 10px;border-radius:999px;background:#F2F4F6;font-size:13px;font-weight:700}
+.chips span.on{background:#3182F6;color:#fff}
+.door{border:2px solid #3182F6;background:#F5F9FF;border-radius:14px;padding:12px 14px;font-weight:900;margin:6px 0 10px}
+</style></head><body>
+<div class="wrap">
+<h1>📰 뉴스 — 어디서 열어도 ⭐ 추천 먼저, 그다음 상황 보고 고르기</h1>
+<p class="lead">사장님 말씀 (2026-12-17) 「뉴스를 정책상품뉴스/상품전략기/등 내가 다른데서도 요청했는데, 그거 부터 확인해봐. 그 부분의 뉴스만들기와 추천을 띄우고, 상황에맞는 다른 뉴스 전달할것들도 선택할 수 있도록」<br>
+★ 목각입니다 — 앱은 아직 안 바꿨습니다. 기사 제목·언론사는 앱이 2026-12-17에 실제로 받아 둔 기사에서, 상품은 상품전략기 12월 목록에서 그대로 옮겼습니다. 고객 이름은 견본(홍길동)입니다.</p>
+
+<h2>① 확인 — 뉴스를 만들라고 하신 자리 여섯 곳</h2>
+<table class="tb">
+<tr><th>자리</th><th>그때 말씀</th><th>만들기</th><th>⭐ 추천</th><th>상황 보고 고르기</th><th>고칠 것</th></tr>
+<tr><td>🧭 상품전략기 「📣 고객뉴스」</td><td>X774 · X834 · X868</td><td class="ok">✅ 한 장 · 카드뉴스 · 내 사진</td><td class="no">✗ 상품 144개를 하나씩 눌러야</td><td class="no">✗</td><td>맨 위에 <b>⭐ 이번 달 보낼 상품 뉴스</b> 문 하나</td></tr>
+<tr><td>📰 정책·상품 뉴스</td><td>X862 · X868 · X892 · X1026</td><td class="ok">✅ 정책·상품 한 장</td><td class="half">⚠ 두 개 — ⭐ 추천 문(X1026) 와 🗓 이번 주 3개(X892) 가 따로</td><td class="half">⚠ 갈래 셋만</td><td>🗓 3개를 ⭐ 창 「📦 상품」 안으로 — <b>문 하나</b></td></tr>
+<tr><td>🌐 고객에게 전할 뉴스</td><td>X927 · X1026</td><td class="ok">✅ 기사 → 한 장</td><td class="ok">✅ ⭐ 문</td><td class="half">⚠ 갈래 셋만</td><td>같은 ⭐ 창 (상황 고르기만 더함)</td></tr>
+<tr><td>🏠 오늘 — 고객 카드 「📰 오늘 소식」</td><td>X529</td><td class="no">✗ 글 <b>복사만</b> (한 장·문구 없음)</td><td class="half">⚠ 따로 고르는 자(ccNewsIdx)</td><td class="no">✗</td><td>누르면 <b>이분께 맞춘</b> ⭐ 창</td></tr>
+<tr><td>🏠 오늘 — 「🖼 오늘 뉴스 한 장」</td><td>X464 · X956</td><td class="ok">✅ 이미지 한 장</td><td class="half">⚠ 또 따로 고르는 자(hmIgPool)</td><td class="no">✗</td><td>⚙ 보기 설정 안에 숨어 있음 → 600클럽 카드 한 줄 <b>⭐ 오늘 보낼 뉴스</b></td></tr>
+<tr><td>👤 고객 한 장 (이분 자세히)</td><td>X956</td><td class="half">⚠ 보낸 <b>뒤</b> 흐름만</td><td class="no">✗</td><td class="no">✗</td><td>「📰 이분께 보낼 뉴스」 → 이분 상황으로 ⭐ 창</td></tr>
+<tr><td>🎣 미끼 레이더</td><td>X895 · X896</td><td class="ok">✅ 📜 한 장</td><td class="ok">✅ 팀 📌 이 ⭐ 점수에 이미 들어감</td><td>—</td><td>그대로</td></tr>
+</table>
+<div class="note">⚠ <b>고르는 자가 넷</b>입니다 — ⭐ 추천(nwsBuild) · 🗓 이번 주 3개 · 고객 카드 📰 · 🖼 오늘 한 장. 그래서 같은 날 화면마다 <b>다른 기사</b>를 권할 수 있습니다(CLAUDE.md 5번 「같은 것을 두 곳에 두지 않는다」).<br>
+→ <b>묻는 곳을 ⭐ 하나로</b> 모읍니다. 🗓 이번 주 3개는 ⭐ 창 「📦 상품」 갈래가 <b>그대로 불러</b> 쓰고(새로 안 셈), 고객 카드 📰 는 ⭐ 창을 그분 상황으로 엽니다. 🖼 오늘 한 장은 이미지 만드는 길로만 남깁니다.</div>
+
+<h2>② ⭐ 창 하나 — 어디서 열든 같은 창</h2>
+<div class="row">
+<div><div class="ph"><div class="bar"><span>9:41</span><span>⭐ 오늘 보낼 뉴스</span></div><div class="in">
+<div class="ttl">⭐ 오늘 보낼 뉴스</div>
+<div class="art on"><div class="m">⭐ 오늘 추천 — 💰 금리</div><div class="t">"연말까지 넣으면 최대 148만 5,000원 절세"...연금저축·IRP 활용법</div><div class="m">KBC광주방송 · 12월 17일</div><div class="w">💡 오늘 기사 · 금리·절세 좋은 소식 · 이번 주 아직 안 보낸 주제</div></div>
+<div class="btns"><span class="b">📜 이걸로 한 장</span><span>다른 것 고르기</span></div>
+<div class="tabs" style="margin-top:12px"><span class="on">📦 상품</span><span>📜 정책</span><span>💰 금리</span><span>🌐 오늘</span></div>
+<div class="m2">📦 이번 달 상품전략기에서 — 🗓 이번 주 3개</div>
+<div class="art"><div class="t">🤝 집에서 돌봄 받는 달마다 나오는 간병보험</div><div class="m">DB생명 · 간병·치매 · 🆕 이번 달</div></div>
+<div class="art"><div class="t">🫶 병력이 있어도 간편하게 드는 암·뇌심장 건강보험</div><div class="m">AIG손해보험 · 간편·유병자</div></div>
+<div class="more">상품 144개 전부 보기 ›</div>
+</div></div>
+<p class="cap"><b>갈래가 넷</b>이 됩니다 — 📦 상품(상품전략기) 이 들어옵니다. 맨 위 ⭐ 하나는 넷을 다 보고 고릅니다. 누르면 지금처럼 📜 한 장 → 💬 카톡 문구 셋 → 📤 카톡.</p></div>
+
+<div><div class="ph"><div class="bar"><span>9:41</span><span>⭐ 홍길동님께 보낼 뉴스</span></div><div class="in">
+<div class="ttl">⭐ 홍길동님께 보낼 뉴스</div>
+<div class="sit">📍 지금 상황 <b>부모님 일</b> · 관심 <b>보험</b></div>
+<div class="art on"><div class="m">⭐ 이분께 추천 — 📦 상품</div><div class="t">🤝 집에서 요양 서비스를 받으면 매달 나오는 간병보험</div><div class="m">한화생명 · 간병·치매</div><div class="w">💡 상황 「부모님 일」 과 맞음 · 이분께 아직 안 보낸 주제</div></div>
+<div class="btns"><span class="b">📜 이걸로 한 장</span><span>다른 것 고르기</span></div>
+<div class="m2" style="margin-top:12px">📍 다른 상황으로 고르기</div>
+<div class="chips"><span>결혼 준비</span><span>출산·육아</span><span>이직·퇴사</span><span>이사·내 집</span><span>개업·사업</span><span>자녀 진학</span><span>건강 문제</span><span class="on">부모님 일</span><span>은퇴 준비</span></div>
+<div class="art"><div class="t">🤝 치매 치료비는 해마다, 요양원 비용은 달마다 나오는 보험</div><div class="m">동양생명 · 간병·치매</div></div>
+<div class="who">보내고 나면 <b>📌 홍길동님께 보냈어요</b> 가 저절로 적힙니다 — 이분 이력 · 600클럽 TA +1P</div>
+</div></div>
+<p class="cap"><b>고객에게서 열면</b>(오늘 카드 📰 · 고객 한 장) 그분 「📍 지금 상황」 · 관심 갈래가 맨 위로 옵니다. <b>상황 칩</b>을 누르면 그 상황에 맞는 상품·기사로 바뀝니다. 상황을 모르는 분은 칩만 서고 ⭐ 는 오늘 추천 그대로 — 짐작해 붙이지 않습니다.</p></div>
+</div>
+
+<h2>③ 문 — 여섯 곳 모두 같은 창으로</h2>
+<div class="row">
+<div><div class="ph"><div class="bar"><span>9:41</span><span>🧭 상품전략기</span></div><div class="in">
+<div class="ttl">🧭 12월 상품전략기</div>
+<div class="door">⭐ 이번 달 보낼 상품 뉴스 — 추천 보기 ›</div>
+<div class="art"><div class="t">🤝 당신곁에 치매간병보험</div><div class="m">DB생명 · <u>📣 고객뉴스</u> (그대로)</div></div>
+<div class="art"><div class="t">🫶 3N5플러스 간편건강보험2604</div><div class="m">AIG손해보험 · <u>📣 고객뉴스</u> (그대로)</div></div>
+</div></div><p class="cap">맨 위 한 줄만 더합니다. 상품마다 있는 📣 고객뉴스 단추는 그대로.</p></div>
+
+<div><div class="ph"><div class="bar"><span>9:41</span><span>🏠 오늘</span></div><div class="in">
+<div class="ttl">🏆 오늘 600클럽</div>
+<div class="door">⭐ 오늘 보낼 뉴스 — 연금저축·IRP 절세 ›</div>
+<div class="art"><div class="t">홍길동 · CS · 증권전달 D+3</div><div class="m">📰 이분께 보낼 뉴스 ›  <s>(복사만 하던 「오늘 소식」)</s></div></div>
+</div></div><p class="cap">600클럽 카드 안 <b>한 줄</b> — ⭐ 제목이 그대로 보입니다. 고객 카드의 📰 는 <b>그분께 맞춘 창</b>으로. ⚙ 안에 숨은 「🖼 오늘 뉴스 한 장」 은 ⭐ 창 🌐 갈래 맨 아래로 옮겨 찾기 쉽게.</p></div>
+
+<div><div class="ph"><div class="bar"><span>9:41</span><span>👤 홍길동님</span></div><div class="in">
+<div class="ttl">👤 홍길동님 자세히</div>
+<div class="art"><div class="t">📍 지금 상황 · 부모님 일</div></div>
+<div class="door">📰 이분께 보낼 뉴스 — 추천 보기 ›</div>
+<div class="art"><div class="m">📌 12월 3일 「간병」 한 장 보냄 · 🔁 한 번 더 날 12월 6일</div></div>
+</div></div><p class="cap">보낸 <b>뒤</b> 흐름(이미 있음) 위에 보낼 <b>것</b> 한 줄.</p></div>
+</div>
+
+<h2>④ 이렇게 지킵니다</h2>
+<div class="note">
+• <b>고르는 곳은 ⭐ 하나</b> — 여섯 문이 다 같은 창 · 같은 추천. 🗓 이번 주 3개는 그 창 📦 갈래 안으로(따로 안 셈).<br>
+• <b>상황 → 상품 갈래</b> 표는 한 곳에만 둡니다. 「부모님 일 → 간병·치매」 처럼 <b>상품전략기 갈래 이름 그대로</b> 잇고, 기사는 제목 낱말로만 고릅니다 — 맞는 게 없으면 「이 상황 기사는 오늘 없어요」 라고 적습니다(지어내지 않음).<br>
+• <b>이분 이름은 문구에 안 들어갑니다</b> — 「고객님」 그대로(3번). 숫자·결론 없는 문구 셋 그대로.<br>
+• 서버를 더 부르지 않습니다 — 받아 둔 기사·상품 목록만 씁니다(7번).<br>
+• 점검: 여섯 문이 다 같은 창을 여나 · 이분 상황이 맨 위로 오나 · 상황 모르면 짐작 안 하나 · 🗓 3개와 ⭐ 📦 가 같은 것인가.
+</div>
+</div>
+</body></html>
