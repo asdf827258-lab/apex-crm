@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8"/><meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>목각 — 오른쪽 고객 창 로드맵 · 지금 이분 겹침 정리 (판 X1036 계획)</title>
+<style>
+:root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--sub2:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--blue-l:#E8F3FF;--red:#F04452;--red-l:#FFEEEE;--green:#12B886;--green-l:#E6FCF5;--warn:#E8590C;--warn-l:#FFF4E6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);padding:28px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:34px 0 10px}.lead{font-size:16px;color:var(--sub);line-height:1.6;margin:0 0 6px}
+.row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.scr{background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.06);padding:14px;width:560px}
+.scr.r{width:440px;background:#FAFBFC;border:2px solid var(--blue)}
+.cap{font-size:14px;font-weight:800;color:var(--sub2);margin:0 0 8px}
+.c{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:7px 0;background:#fff;font-size:15px;line-height:1.5}
+.c b{font-weight:800}.c small{display:block;color:var(--sub2);font-size:13px}
+.dup{border:2px solid var(--red);background:var(--red-l);position:relative}
+.dup:after{content:attr(data-n);position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.ok{border:2px solid var(--green);background:var(--green-l)}
+.band{background:var(--blue-l);border-radius:14px;padding:12px;margin-bottom:8px}.band b{color:var(--blue)}
+.road{border-left:4px solid var(--blue);padding-left:12px;margin:8px 0}
+.road div{padding:7px 0;font-size:15px}.road div i{font-style:normal;color:var(--sub2);font-size:13px}
+.slim{display:flex;align-items:center;gap:8px;border:2px dashed var(--blue);border-radius:14px;padding:12px;background:#fff;font-size:15px}
+.slim .go{margin-left:auto;background:var(--blue);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+.pill{display:inline-block;padding:5px 10px;border-radius:16px;background:#F2F4F6;font-size:13px;font-weight:700;margin:2px}
+.btm{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px}
+.btm span{background:var(--blue);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800}
+table{border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;width:100%;max-width:1040px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.5}th{background:#F7F9FC;font-weight:800}
+.opt{background:#fff;border-radius:16px;padding:16px;width:330px;border:2px solid var(--line)}.opt.rec{border-color:var(--blue)}
+.opt h3{margin:0 0 6px;font-size:18px}.opt p{margin:4px 0;font-size:14.5px;line-height:1.55;color:var(--sub)}
+</style></head><body>
+<h1>오른쪽 고객 창 로드맵 · 「지금 이분」 겹침 정리</h1>
+<p class="lead">사장님 말씀 (2026-12-18) 「고객 창에도 다음뉴스부터 해야할 로드맵이 오른쪽에 있어서 너무 기쁘다. 그게 지금 이분하고 겹쳐서 어떻게 그 부분은 더 효율적으로 할지도 계획해」</p>
+<p class="lead">넓은 화면(1280px 이상)에서 오늘 이름을 누르면 오른쪽에 고객 창이 섭니다. 그때 <b>같은 분</b>이 왼쪽 「지금 이분」 카드와 오른쪽 창에 동시에 서서, 아래 빨간 일곱 칸이 두 벌로 보입니다(견본 계정으로 찍어 센 것).</p>
+
+<h2>① 지금 — 같은 분이 두 곳에</h2>
+<div class="row">
+ <div class="scr"><p class="cap">왼쪽 · 오늘 「지금 이분」 카드</p>
+  <div class="c"><b>이견본님</b> · 연락할 분 <small>아직 한 번도 연락 안 하셨습니다 — 등록 36일째</small></div>
+  <div class="c dup" data-n="1">📍 지금 상황 — 몰라요 · 고르기</div>
+  <div class="c dup" data-n="2">💬 보낼 문구 — 복사 · 보고 보내기 · 보냈어요</div>
+  <div class="c dup" data-n="3">📰 이분께 보낼 뉴스 — 추천 · 고르기</div>
+  <div class="c dup" data-n="4">🙋 다음에 무엇을 — 내일 전화 · 이번 주 만남 · 다음 주 카톡</div>
+  <div class="c dup" data-n="5">결과 — 🤝 약속 잡음 · 🤔 생각 · 📵 안 받음 · 🙅 거절</div>
+  <div class="c dup" data-n="6">🧭 권할 것 · ✍️ 이 단계에 쓸 도구</div>
+  <div class="c dup" data-n="7">다음 → · 오늘은 뒤로</div>
+ </div>
+ <div class="scr r"><p class="cap">오른쪽 · 고객 창 (같은 분)</p>
+  <div class="c">이견본님 · 📞 전화 · 💬 카톡 · 📅 일정</div>
+  <div class="c dup" data-n="5">✍️ 기록 한 칸 — 통화됐어요 · 부재 · 거절 · 만났어요 · 다음에</div>
+  <div class="c">🔎 이분 자세히 (접힘) ▾</div>
+  <div class="road">
+   <div class="dup c" data-n="3">📰 이분께 보낼 뉴스 <i>— 로드맵 첫 칸</i></div>
+   <div>📣 한 장 · 📆 4년 관리 <i>— 주고받은 한 장 · 몇 개월째</i></div>
+   <div>📜 다음에 보낼 한 장 <i>— 이번 달 새 상품부터</i></div>
+   <div>🧭 단계 길 TA → AP → 보장분석 → 제안 → PC → CS</div>
+   <div class="dup c" data-n="1">지금 상황 · 걱정 한마디</div>
+   <div class="dup c" data-n="4">다음 할 일 — 잡기</div>
+   <div class="dup c" data-n="6">🧭 권할 것 · 막히면</div>
+   <div class="dup c" data-n="2">이분 여정 · 안부 카톡 8가지 글</div>
+  </div>
+  <div class="btm">오늘 볼 분 3분 중 1번째 <span class="dup" data-n="7" style="position:relative">✅ 이분 끝 · 다음 분 ›</span></div>
+ </div>
+</div>
+
+<h2>② 고르실 것 — 어느 쪽을 「일하는 자리」 로</h2>
+<div class="row">
+ <div class="opt rec"><h3>A · 오른쪽 창이 일터 (추천)</h3>
+  <p>넓은 화면에서 오른쪽 창이 그분이면, 왼쪽 카드는 <b>한 줄로 접힙니다</b> — 「👉 오른쪽에서 정리 중 · 이견본님」.</p>
+  <p>로드맵(보낼 뉴스 → 한 장 → 4년 관리 → 단계 길)은 넓은 화면에서 <b>펴 둡니다</b>. 결과 단추는 창 안 한 곳.</p>
+  <p>「다음 →」 을 누르면 왼쪽 카드도 오른쪽 창도 <b>같이</b> 다음 분으로.</p></div>
+ <div class="opt"><h3>B · 왼쪽 카드가 일터</h3>
+  <p>카드는 그대로. 오늘에서 연 창은 겹치는 일곱 칸을 <b>감추고</b> 기록 · 정보 · 고치기만.</p>
+  <p>⚠ 사장님이 좋아하신 오른쪽 로드맵도 같이 숨습니다.</p></div>
+ <div class="opt"><h3>C · 둘 다 두고 이름만 맞춤</h3>
+  <p>칸 이름 · 결과 단추 말을 같게 맞추기만. 두 벌은 그대로 남습니다.</p>
+  <p>⚠ 고칠 것은 적지만 겹침이 안 풀립니다.</p></div>
+</div>
+
+<h2>③ A안을 그리면</h2>
+<div class="row">
+ <div class="scr"><p class="cap">왼쪽 · 오늘 (넓은 화면)</p>
+  <div class="c">📋 단계별 · 12월 표 · 📝 PC 띠 (그대로)</div>
+  <div class="slim">👉 <b>이견본님</b> — 오른쪽 창에서 정리 중<span class="go">다음 분 →</span></div>
+  <div class="c" style="opacity:.6">다음 분들 — 홍길순님 · 김견본님 (한 줄씩)</div>
+  <p class="lead" style="font-size:14px">카드에 있던 일곱 칸은 오른쪽 창 한 곳으로. 폰(좁은 화면)은 지금 그대로 — 창이 카드를 덮어서 두 벌이 한 번에 보이지 않습니다.</p>
+ </div>
+ <div class="scr r"><p class="cap">오른쪽 · 고객 창 = 일터</p>
+  <div class="band"><b>📋 오늘 할 일</b><br>아직 한 번도 연락 안 하셨습니다 — 등록 36일째</div>
+  <div class="c">이견본님 · 📞 전화 · 💬 카톡 · 📅 일정</div>
+  <div class="c ok"><b>🗺 이분 로드맵</b> (넓은 화면은 펴 둠)
+   <div class="road"><div>① 📰 오늘 보낼 뉴스 ⭐ <i>추천 하나 먼저</i></div><div>② 📜 다음 한 장 → 📆 4년 관리 몇 개월째</div><div>③ 🧭 단계 길 — 지금 <b>TA</b> · 권할 것 · 막히면</div><div>④ 💬 보낼 글 · 📍 지금 상황</div></div></div>
+  <div class="c ok"><b>✍️ 결과 한 번</b> — 통화됐어요 · 부재 · 거절 · 만났어요 · 다음에 <small>누르면 「다음엔 언제?」 → 「정하고 다음 분 →」</small></div>
+  <div class="c">📂 더 보기 — 기록 전체 · 보장 · 서류 · 고치기</div>
+  <div class="btm">오늘 볼 분 3분 중 1번째 <span>✅ 이분 끝 · 다음 분 ›</span></div>
+ </div>
+</div>
+
+<h2>④ 칸마다 어디에 남나 (A안)</h2>
+<table>
+<tr><th>#</th><th>칸</th><th>지금</th><th>A안 뒤</th><th>세는 자 · 저장</th></tr>
+<tr><td>1</td><td>📍 지금 상황</td><td>카드 + 창</td><td>창 로드맵 ④</td><td>같은 칸 그대로(CM 메타)</td></tr>
+<tr><td>2</td><td>💬 보낼 글</td><td>카드 문구 + 창 8가지 글</td><td>창 로드맵 ④ — 카드의 「오늘 문구」 를 맨 위에</td><td>TA_MSG 한 곳</td></tr>
+<tr><td>3</td><td>📰 보낼 뉴스</td><td>카드 + 창</td><td>창 로드맵 ①</td><td>INW_NWS.who 한 곳</td></tr>
+<tr><td>4</td><td>🙋 다음에 무엇을</td><td>카드 + 창</td><td>창 「결과 한 번」 → 다음엔 언제?</td><td>cusNx* 한 곳</td></tr>
+<tr><td>5</td><td>결과 단추</td><td>카드 4개 + 창 5개 (말이 다름)</td><td>창 5개 한 벌</td><td>CSH_RES 한 곳</td></tr>
+<tr><td>6</td><td>🧭 권할 것 · 단계 도구</td><td>카드 + 창</td><td>창 로드맵 ③</td><td>APEX_STAGE · 상품전략기 그대로</td></tr>
+<tr><td>7</td><td>다음 → / 이분 끝</td><td>카드 + 창 맨 아래</td><td>창 맨 아래 한 곳 · 왼쪽 한 줄의 「다음 분 →」 은 같은 함수</td><td>hmQfin · cusQ* 한 곳</td></tr>
+</table>
+<p class="lead" style="margin-top:12px">⛔ 지우는 함수 없음 · 새로 세는 자 없음 · 서버 부름 0 — 보이는 자리만 옮깁니다. 폰은 바뀌지 않습니다.</p>
+</body></html>
