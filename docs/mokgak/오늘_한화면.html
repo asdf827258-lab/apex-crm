@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8"/><meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>목각 — 오늘 한 화면 (PC) · 카드 + 오른쪽 창 A~E</title>
+<style>
+:root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--sub2:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--blue-d:#1B64DA;--blue-l:#E8F3FF;--red:#F04452;--red-l:#FFEEEE;--green:#12B886;--green-l:#E6FCF5;--warn:#E8590C;--warn-l:#FFF4E6}
+*{box-sizing:border-box}body{margin:0;background:#DDE2E8;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);padding:24px}
+h1{font-size:26px;margin:0 0 4px}.lead{font-size:15px;color:var(--sub);margin:0 0 16px;line-height:1.6}
+/* 화면 틀 1440 × 900 */
+.pc{width:1440px;height:900px;background:var(--bg);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:240px 1fr 600px;box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative}
+.nav{background:#fff;border-right:1px solid var(--line);padding:18px 14px;font-size:15px}
+.nav .lg{font-weight:900;font-size:17px;margin:0 0 16px}.nav .lg b{color:var(--blue)}
+.nav .it{padding:10px 12px;border-radius:10px;margin:2px 0;color:var(--sub)}.nav .it.on{background:var(--blue-l);color:var(--blue-d);font-weight:800}
+.mid{padding:18px 22px;overflow:hidden}
+.hello{font-size:24px;font-weight:900;margin:2px 0 12px}.hello b{color:var(--blue)}
+.yrv1{background:#fff;border-radius:14px;padding:11px 16px;font-size:15px;color:var(--sub);display:flex;justify-content:space-between;margin:0 0 12px}
+.yrv1 b{color:var(--ink)}
+.rail{background:#EAF1FD;border-radius:20px;padding:14px 14px 10px}
+.rhd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}
+.rhd .t{font-size:19px;font-weight:900}.rhd .s{font-size:13px;color:var(--sub)}
+.nv{display:flex;gap:6px}.nv span{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;font-weight:900;color:var(--blue-d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.05);border:2px solid var(--blue)}
+.nm{display:flex;align-items:center;gap:10px}.av{width:38px;height:38px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);display:grid;place-items:center;font-weight:900}
+.nm .n{font-size:21px;font-weight:900}.pill{font-size:13px;font-weight:800;background:var(--blue-l);color:var(--blue-d);padding:4px 10px;border-radius:999px}
+.why{font-size:15px;margin:10px 0 6px}.why b{font-weight:900}
+.c6{font-size:13.5px;background:#F7F9FC;border-radius:10px;padding:7px 10px;color:var(--sub)}.c6 b{color:var(--blue-d)}
+.door{margin:10px 0 0;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.door .l{font-size:15px;line-height:1.55}.door .l b{font-weight:900}
+.door .p{font-size:13.5px;color:var(--sub);margin:6px 0 0;display:flex;justify-content:space-between;align-items:center}
+.door .more{color:var(--blue-d);font-weight:800}
+.sendbtn{margin:10px 0 0;display:flex;gap:8px}
+.sendbtn span{flex:1;text-align:center;border-radius:12px;padding:11px;font-weight:900;font-size:15px}
+.sendbtn .go{background:var(--blue);color:#fff}.sendbtn .cp{background:#F2F4F6;color:var(--sub);flex:0 0 96px}
+.dots{display:flex;justify-content:center;gap:5px;margin:10px 0 0}.dots i{width:7px;height:7px;border-radius:50%;background:#B7C6DE}.dots i.on{width:22px;border-radius:5px;background:var(--blue)}
+.below{margin:12px 0 0;background:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--sub);display:flex;justify-content:space-between}
+.below b{color:var(--ink)}
+/* 오른쪽 창 */
+.win{background:#fff;border-left:2px solid var(--blue);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.todo{background:var(--blue-l);padding:12px 18px;font-size:14.5px;line-height:1.5}.todo .h{color:var(--blue-d);font-weight:900;font-size:15px}
+.wh{padding:12px 18px 8px;display:flex;justify-content:space-between;align-items:center}
+.wh .n{font-size:20px;font-weight:900}.wh small{display:block;color:var(--sub2);font-size:12.5px;font-weight:500}
+.stg{display:flex;gap:6px;padding:0 18px}.stg span{flex:1;text-align:center;border-radius:10px;background:#F2F4F6;padding:7px 0;font-size:13px;color:var(--sub);font-weight:800}.stg span.on{background:var(--blue);color:#fff}
+.sec{margin:10px 18px 0;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.sec .h{font-size:15px;font-weight:900;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#F2F4F6;border-radius:10px;padding:7px 11px;font-size:14px;font-weight:700}.chips span b{color:var(--blue-d)}
+.msg{background:#FFFBEA;border:2px solid #F5C451}
+.msg .from{font-size:12.5px;font-weight:800;color:var(--warn);background:var(--warn-l);display:inline-block;padding:2px 8px;border-radius:6px;margin:0 0 6px}
+.msg .tx{background:#fff;border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.55;border:1px solid var(--line)}
+.msg .bt{display:flex;gap:6px;margin:8px 0 0}.msg .bt span{flex:1;text-align:center;border-radius:10px;padding:9px;font-weight:900;font-size:14px}
+.msg .bt .k{background:#FEE500}.msg .bt .c{background:#F2F4F6}
+.msg .alt{font-size:13px;color:var(--sub);margin:7px 0 0}
+.fold{margin:10px 18px 0;font-size:13.5px;color:var(--sub2);border-top:1px dashed var(--line);padding:9px 0 0}
+.bar{margin-top:auto;border-top:1px solid var(--line);padding:11px 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px;background:#fff}
+.bar span{background:var(--blue);color:#fff;font-weight:900;border-radius:12px;padding:10px 16px}
+/* 표시 */
+.bd{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:900 18px/34px sans-serif;text-align:center;box-shadow:0 2px 8px rgba(240,68,82,.5);z-index:5}
+.ring{position:absolute;border:3px dashed var(--red);border-radius:16px;z-index:4;pointer-events:none}
+.arrow{position:absolute;z-index:5;color:var(--red);font:900 15px sans-serif;background:#fff;border:2px solid var(--red);border-radius:999px;padding:4px 12px;white-space:nowrap}
+/* 설명 */
+.key{width:1440px;margin:18px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.k{background:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}
+.k .t{font-weight:900;font-size:15.5px;margin:0 0 4px}.k .t i{font-style:normal;display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;text-align:center;line-height:24px;margin-right:6px;font-size:13px}
+.k .n{color:var(--blue-d);font-weight:800}
+.foot{width:1440px;margin:12px 0 0;background:#fff;border-radius:14px;padding:12px 16px;font-size:14px;color:var(--sub);line-height:1.6}
+.foot b{color:var(--ink)}
+</style></head><body>
+<h1>목각 — 오늘 한 화면 (PC 1440 × 900)</h1>
+<p class="lead">열자마자 <b>왼쪽 카드 · 오른쪽 그분 창</b>이 한 화면에. 카드에서 꺼낸 한 줄이 오른쪽 <b>보낼 말</b>로 바로 넘어가고, 결과 → 보낼 말 → 다음 분이 스크롤 없이 이어집니다. 휴대폰은 지금 그대로입니다.</p>
+
+<div class="pc" id="pc">
+  <div class="nav">
+    <div class="lg">APEX <b>YUN PRO</b></div>
+    <div class="it on">🏠 오늘</div><div class="it">📇 고객</div><div class="it">🧰 도구</div><div class="it">🌱 배움</div><div class="it">📅 달력</div>
+  </div>
+
+  <div class="mid">
+    <div class="hello">홍길동님, 오늘 <b>4분</b> 남았어요</div>
+    <div class="yrv1" data-mk="A"><span>🤖 <b>어제 돌아보기</b> — 통화 3 · 만남 1 · 다듬을 것 1</span><span style="color:var(--blue-d);font-weight:800">펴기 ›</span></div>
+
+    <div class="rail" data-mk="A">
+      <div class="rhd"><div><span class="t">지금 이분</span> <span class="s">1 / 4 · 오른쪽에 그분 창</span></div><div class="nv" data-mk="D"><span>◀</span><span>▶</span></div></div>
+      <div class="card">
+        <div class="nm"><div class="av">홍</div><span class="n">홍길동님</span><span class="pill">연락할 분 · TA</span></div>
+        <div class="why">🆕 <b>아직 한 번도</b> 연락 안 하셨습니다 — 등록 36일째</div>
+        <div class="c6">🏆 600클럽 <b>3P</b> · 🎯 오늘 권유 차례</div>
+        <div class="door" data-mk="C">
+          <div class="l">🎣 <b>꺼낼 한 줄</b> — 요즘 병원 다녀오실 일은 없으셨어요? 이번 달 새로 나온 보장이 있어서요.</div>
+          <div class="p"><span>🏆 이번 달 1위 상품 (소식지 기준)</span><span class="more">더 보기 ›</span></div>
+        </div>
+        <div class="sendbtn" data-mk="E"><span class="go">💬 이 말로 보내기 →</span><span class="cp">📋 복사</span></div>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="below"><span>🏆 <b>고객관리 [600클럽]</b> — 권유 3분 · SNS 1건 · 통화 14통</span><span>0 / 30P ⌄</span></div>
+    <div class="below" style="display:block"><b>📋 단계별 · 12월</b>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 0;text-align:center;font-size:13px">
+        <div style="background:#F7F9FC;border-radius:10px;padding:8px">☎️ TA<br><b style="font-size:18px">0</b> / 12월 —</div>
+        <div style="background:#F7F9FC;border-radius:10px;padding:8px">🤝 AP<br><b style="font-size:18px">0</b> / 12월 —</div>
+        <div style="background:#F7F9FC;border-radius:10px;padding:8px">📝 PC<br><b style="font-size:18px">2</b> / 12월 —</div>
+        <div style="background:#F7F9FC;border-radius:10px;padding:8px">📜 증권전달<br><b style="font-size:18px">0</b> / 12월 —</div>
+        <div style="background:#F7F9FC;border-radius:10px;padding:8px">✍ CS<br><b style="font-size:18px">0</b> / 12월 —</div>
+      </div></div>
+  </div>
+
+  <div class="win">
+    <div class="todo"><div class="h">📋 오늘 할 일</div>약속 잡기 단계입니다 — 결과 한 번 누르고, 보낼 말 보내고, 다음 분</div>
+    <div class="wh"><div><span class="n">홍길동</span><small>나이 모름 · 담당 홍길동 · 등록 36일째</small></div><span class="pill" style="background:#191F28;color:#fff">TA ▾</span></div>
+    <div class="stg"><span class="on">TA 약속</span><span>AP 만남</span><span>PC 청약</span><span>CS 관리</span></div>
+    <div class="sec" data-mk="B"><div class="h">📞 어떻게 됐나요 — 한 번만</div>
+      <div class="chips"><span>통화됐어요 <b>3일</b></span><span>부재 <b>1일</b></span><span>거절 <b>30일</b></span><span>만났어요 <b>3일</b></span><span>다음에 <b>7일</b></span></div></div>
+    <div class="sec msg" data-mk="B"><span class="from">🎣 카드에서 넘어온 한 줄</span>
+      <div class="h" style="margin:0 0 6px">💬 보낼 말</div>
+      <div class="tx">홍길동님, 안녕하세요 🙂 요즘 병원 다녀오실 일은 없으셨어요? 이번 달 새로 나온 보장이 있어서, 한번 짚어 드리고 싶어서요. 편하실 때 5분만 통화 괜찮으실까요?</div>
+      <div class="bt"><span class="k">💬 카톡으로 보내기</span><span class="c">📋 복사</span></div>
+      <div class="alt">다른 글 고르기 ›  ✉️ 보낼 글 3 · 📰 뉴스 한 장 · 📅 약속 안내</div></div>
+    <div class="fold">▸ 다음 할 일 · 한눈에 · 한 줄기 · 보험 집 — 접어 둠 (누르면 펴짐)</div>
+    <div class="bar"><span style="background:none;color:var(--sub);padding:0;font-weight:600">오늘 볼 분 4분 중 1번째</span><span>✅ 이분 끝 · 다음 분 ›</span></div>
+  </div>
+
+  <div id="mk" style="position:absolute;left:0;top:0;width:0;height:0"></div>
+</div>
+
+<div class="key">
+  <div class="k"><div class="t"><i>A</i>첫 화면에 카드</div>PC 에서 「지금 이분」 을 인사 바로 밑으로. 어제 돌아보기는 한 줄로 접힘(펴기 ›).<br><span class="n">카드 1,135px → 약 120px</span></div>
+  <div class="k"><div class="t"><i>B</i>결과 밑에 보낼 말</div>오른쪽 창 순서: 오늘 할 일 → 어떻게 됐나요 → 💬 보낼 말 → 다음 분. 나머지는 접어 둠.<br><span class="n">보낼 말 약 1,420px → 첫 화면</span></div>
+  <div class="k"><div class="t"><i>C</i>상품전략 한 줄</div>카드의 상품전략 칸을 「꺼낼 한 줄 + 이번 달 1위」 한 줄로. 담보 칩 · 3위까지는 「더 보기」.<br><span class="n">186px → 약 90px</span></div>
+  <div class="k"><div class="t"><i>D</i>◀ ▶ 로 넘기기</div>마우스로는 옆 밀기가 어렵습니다. ◀ ▶ 단추와 ← → 키. 넘기면 오른쪽 창도 같이.<br><span class="n">PC 에서만</span></div>
+  <div class="k"><div class="t"><i>E</i>이 말로 보내기</div>카드의 🎣 한 줄을 한 번 누르면 오른쪽 💬 보낼 말 칸에 들어감. 복사 · 붙여넣기 없음.<br><span class="n">2번 → 1번</span></div>
+</div>
+<div class="foot">
+  <b>겹침도 같이 줄입니다</b> — 지금 오른쪽 창 도구 띠에 🎣 미끼상품&접촉전략 · 🎣 미끼 레이더 · 📰 정책·상품 뉴스 · 🌐 고객에게 전할 뉴스, 그리고 아래 「📜 다음에 보낼 한 장」 이 카드의 상품전략 칸과 같은 이야기를 합니다.
+  카드가 「꺼낼 말」, 오른쪽이 「보낼 말」 하나만 맡고, 나머지는 보낼 말의 <b>「다른 글 고르기 ›」</b> 안으로 들어갑니다.
+  · 휴대폰(390px)과 1280px 아래 화면은 <b>지금 그대로</b>입니다. · 견본 문구 · 이름은 홍길동입니다.
+</div>
+<script>
+(function(){var pc=document.getElementById('pc'),mk=document.getElementById('mk'),R=pc.getBoundingClientRect(),done={};
+ var side={A:'r',B:'l',C:'l',D:'t',E:'l'};
+ [].forEach.call(document.querySelectorAll('[data-mk]'),function(e){var k=e.getAttribute('data-mk'),r=e.getBoundingClientRect(),x=r.left-R.left,y=r.top-R.top;
+  var g=document.createElement('div');g.className='ring';g.style.cssText='left:'+(x-5)+'px;top:'+(y-5)+'px;width:'+(r.width+10)+'px;height:'+(r.height+10)+'px';mk.appendChild(g);
+  if(done[k])return;done[k]=1;var d=document.createElement('div');d.className='bd';d.textContent=k;
+  var s=side[k];d.style.left=(s==='l'?x-44:s==='t'?x-44:x+r.width-14)+'px';d.style.top=(s==='t'?y:y-14)+'px';mk.appendChild(d);});
+ var sb=document.querySelector('.sendbtn').getBoundingClientRect(),ms=document.querySelector('.msg').getBoundingClientRect();
+ var a=document.createElement('div');a.className='arrow';a.textContent='E · 한 번 누르면 → 오른쪽 💬 보낼 말';
+ a.style.left=(sb.right-R.left-250)+'px';a.style.top=(sb.bottom-R.top+14)+'px';mk.appendChild(a);
+ var ln=document.createElement('div');var x1=sb.right-R.left+4,x2=ms.left-R.left-6,y1=sb.top-R.top+sb.height/2;
+ ln.style.cssText='position:absolute;z-index:4;left:'+x1+'px;top:'+y1+'px;width:'+(x2-x1)+'px;border-top:3px dashed #F04452';mk.appendChild(ln);
+})();
+</script>
+</body></html>
