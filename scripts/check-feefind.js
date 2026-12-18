@@ -89,6 +89,9 @@ is(W.CUSTOM.length === 1 && W.CUSTOM[0].tab === 'fee_find' && rpcCalls === 0, ' 
   is(/ASK_BTN = '<button type="button" class="btn btn-primary"[^']*gojiOpen\(\\'ask\.html\\'\)[^']*🔎 상품찾아줌/.test(ALC), '  알릴의무/보험금찾아줌 위 주 단추 · 여는 법 gojiOpen 한 곳');
   is(/window\.askOpen = function \(\) \{ if \(typeof window\.gojiOpen === 'function'\) window\.gojiOpen\('ask\.html'\)/.test(JS), '  수수료·시책 화면 · 자비스에서도 같은 길(askOpen → gojiOpen)');
 
+  console.log('\n⑥ 주소로 바로 열기 (판 X1054)');
+  is(/lastTab === 'fee_find' && typeof go === 'function'\) go\('fee_find'\)/.test(JS), '  ?go=fee_find 로 바로 열어도 붙는 순간 다시 그림 — 「곧 추가됩니다」 안 뜸');
+
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n✓ 전부 통과');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -199,6 +199,9 @@
   function register() {
     if (typeof CUSTOM === 'undefined') return false;
     CUSTOM.unshift({ tab: 'fee_find', render: card });
+    /* 판 X1054 — 주소로 바로 열면(?go=fee_find · #fee_find) 본체 go(bootTab()) 가 이 파일보다 먼저 화면을 그려
+       「이 도구는 곧 추가됩니다」 가 떴다. 붙는 순간 지금 화면이 이 칸이면 한 번 다시 그린다. */
+    try { if (typeof lastTab !== 'undefined' && lastTab === 'fee_find' && typeof go === 'function') go('fee_find'); } catch (e) {}
     return true;
   }
   if (!register()) document.addEventListener('DOMContentLoaded', register);
