@@ -3261,7 +3261,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261214a"></script>
 <script src="claim-form-presets.js?v=20261218c"></script>
-<script src="apex-claim-send.js?v=20261218b"></script>
+<script src="apex-claim-send.js?v=20261218c"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -9700,7 +9700,7 @@ function arLoad(force){
        ★ 그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noDong 으로 적어 둡니다 —
          그때 홈은 동네를 <b>안 여쭙니다</b>(담을 곳이 없습니다 · 1번). */
     AR.noDong=false;
-    /* 📝 <b>컨셉(concept)</b> — migration_92 를 돌린 서버에만 있습니다(판 X1036 · 사장님 말씀 2026-12-18
+    /* 📝 <b>컨셉(concept)</b> — migration_92 를 돌린 서버에만 있습니다(판 X1039 · 사장님 말씀 2026-12-18
        「PC 누르면, 컨셉 + 목표업적 입력하는 칸」 → 「배정 DB에 칸 새로」). 부르는 횟수는 그대로 — 칸만 하나 늘렸습니다 (7번).
        그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noConcept 로 적어 둡니다 — 그때 PC 한 판은 컨셉을 <b>안 여쭙니다</b>(1번). */
     AR.noConcept=false;
@@ -10740,7 +10740,7 @@ function arDbCalc(dbs,calls){
          ⚠ 칸을 못 읽은 서버에서는 undefined 입니다 — 0 으로 바꾸지 않습니다.
            0 으로 바꾸면 「한 건도 없다」 가 되어 버립니다 (1번).         */
       expect:x.expect_premium,contract:x.contract_premium,
-      /* 📝 컨셉 — 못 읽은 서버(AR.noConcept)면 undefined · 안 적혔으면 빈 글. 짐작해 채우지 않습니다 (1번 · 판 X1036) */
+      /* 📝 컨셉 — 못 읽은 서버(AR.noConcept)면 undefined · 안 적혔으면 빈 글. 짐작해 채우지 않습니다 (1번 · 판 X1039) */
       concept:x.concept==null?(AR.noConcept?undefined:''):(''+x.concept),
       closed:(''+(x.closed_reason||'')).trim(),
       cAt:(''+(x.contracted_at||'')).slice(0,10),
@@ -23538,8 +23538,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-18 11:55';
-var APP_BUILD_NOTE='🎬 <b>발표 덱 넷 마무리 — 달러 · 투자 · 교육 · 쿠폰</b>(판 X1034 · 사장님 말씀 2026-12-18 「덱 세 개 마무리」) — 네 덱 모든 쪽 제목 · 첫 문장을 말하듯 해요체로 · 글뿐이던 다섯 쪽(갈아타는 날 · 끝까지 가기 · 펀드 숫자 · 단기납 설계 · 나눠 담기)을 직접 그린 그림 쪽으로 · 그림 숫자는 덱에 있던 제안서 값만 · 결론 쪽 한도 숫자 뺌. 같이 실린 판: X1033 📐 청구서 양식 3곳(NH농협생명 · 미래에셋생명 · 한화생명).';
+var APP_BUILD='2026-12-18 15:25';
+var APP_BUILD_NOTE='📋 <b>단계별 · 12월 한 판 · PC 관리 · 고객 창 할 일 띠</b>(판 X1039 · 사장님 말씀 2026-12-18 「단계별 밑에 월별 영업활동도 같이 … PC 누르면 컨셉 + 목표업적」) — 오늘 화면 단계 칸 바로 밑에 같은 칸 차례로 12월 수가 서고, 📝 PC 띠를 누르면 PC 한 판(컨셉 · 목표업적 적기 · ▶ 차례로 보기)이 뜹니다. 고객 창 맨 위 할 일 띠에서 결과를 한 번 적고 「다음엔 언제?」 를 정하면 저장이 끝난 뒤 다음 분 창으로 넘어갑니다. 컨셉은 배정 DB 새 칸(migration_92)에 담깁니다. ※ 같이 실려 나가는 판: X1036 📠 팩스 켜는 법 · X1037 📱 폰 팩스 앱으로 청구 보내기.';
 
 
 
@@ -82424,7 +82424,7 @@ function cusNxHtml(){
     h+='<button type="button" class="t-chip'+(on?' on':'')+'" data-nx="'+d+'" aria-pressed="'+(on?'true':'false')+'" onclick="cusNxPick(\''+d+'\')">'+
        CUS_NX_D[i][0]+' <b>'+osEsc(cusNxDay(d))+'</b></button>';
   }
-  /* 📋 판 X1036 — 오늘 관리 · PC 관리 차례 안이면 「정하고 다음 분 →」 (할 일 띠 · cusQAfter) */
+  /* 📋 판 X1039 — 오늘 관리 · PC 관리 차례 안이면 「정하고 다음 분 →」 (할 일 띠 · cusQAfter) */
   var qn=(typeof cusQNow==='function')?cusQNow():'';
   h+='</div><div class="t-fld" style="margin-top:10px"><span class="l">날짜 고르기</span>'+
      '<input type="date" id="cusNxDate" min="'+cmToday()+'" value="'+osEsc(X.sel)+'" onchange="cusNxPick(this.value)"></div>'+
@@ -82451,7 +82451,7 @@ function cusNxOk(go){
   var X=CUS_NX,id=X.id,d=X.sel,nm=(typeof cshNm==='function')?cshNm(id):'고객';
   if(!id||!d)return;
   cusNxShut();
-  /* 📋 판 X1036 — 차례 안이면 <b>저장이 끝난 뒤</b> 다음 분 창으로. 먼저 넘기면 저장 뒤 다시 그리기(cmDetailPaint)가
+  /* 📋 판 X1039 — 차례 안이면 <b>저장이 끝난 뒤</b> 다음 분 창으로. 먼저 넘기면 저장 뒤 다시 그리기(cmDetailPaint)가
      지난 분 칸을 다음 분 창에 그립니다 */
   var nx=function(){ if(go&&typeof cusQAfter==='function')cusQAfter(); };
   /* 먼저 골라 둔 날 그대로면 이미 저장돼 있습니다 — 또 저장하지 않습니다 (7번) */
@@ -85086,7 +85086,7 @@ function cusOverCss(){
     '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
     '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
     '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
-    /* 📋 판 X1036 — 창 맨 위 「할 일 띠」(cusTodo*) — 오늘 관리 · PC 관리 */
+    /* 📋 판 X1039 — 창 맨 위 「할 일 띠」(cusTodo*) — 오늘 관리 · PC 관리 */
     '#cusOver .cust{position:relative;padding:12px 64px 12px 16px;background:var(--t-point-l);border-bottom:1px solid var(--t-line);box-shadow:0 6px 16px rgba(15,23,42,.06)}'+
     '#cusOver .cust-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--t-point)}#cusOver .cust-h span{margin-left:auto;font-size:15px;color:var(--t-sub);font-weight:700}'+
     '#cusOver .cust-t{margin-top:4px;font-size:17px;font-weight:800;color:var(--t-ink);line-height:1.45}#cusOver .cust-t small{display:block;font-size:15px;font-weight:600;color:var(--t-sub)}'+
@@ -85172,7 +85172,7 @@ function cusQNext(skip){
   return null;
 }
 function cusQBarHtml(){
-  /* 📋 판 X1036 — PC 관리 차례면 「다음 PC 분」 띠 */
+  /* 📋 판 X1039 — PC 관리 차례면 「다음 PC 분」 띠 */
   var pi=(typeof cusQPcIdx==='function')?cusQPcIdx():-1;
   if(pi>=0){
     var nid=CUS_QM.ids[pi+1],nr=nid?cusQPcRow(nid):null,nn=nr?(function(){ try{ return hmFullNm(nr.name||''); }catch(e){ return nr.name||''; } })():'';
@@ -85207,7 +85207,7 @@ function cusQFin(){
   hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
   if(nx)cusQOpen(nx); else { try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){} }
 }
-/* ══ 📋 <b>할 일 띠</b> — 고객 창 맨 위 (판 X1036 · cusTodo* · cusQPc*) ══════════════════════════════
+/* ══ 📋 <b>할 일 띠</b> — 고객 창 맨 위 (판 X1039 · cusTodo* · cusQPc*) ══════════════════════════════
    사장님 말씀 (2026-12-18) 「PC 누르면 컨셉 + 목표업적 입력하는 칸을 … 같이 터치하고 관리」 · 「우선 B인데 … PC는 누르면 고객 누르면
    어떻게 되는지 재구성해줘」 → 목각 docs/mokgak/단계월별_PC컨셉.html · 고객창_할일모드.html 「응 목각대로 하고」.
    ★ <b>새로 세지 않습니다</b> (5번) — 오늘 관리는 위 cusQ* 그대로(누가 · 몇 번째 = hmLeft · 지금 분 = cusQCur · 할 일 한 줄 = 그 줄의 s).

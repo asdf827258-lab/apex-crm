@@ -276,7 +276,7 @@
       /* 🧭 판 X1002 — 단계 칸 → 도구 흐름 */
       '.hv2 .stm-fl{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:8px;padding:0 12px;border:1px dashed var(--line);border-radius:12px;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--blue,#3182F6);text-align:left;cursor:pointer}',
       '.hv2 .stm-fl i{margin-left:auto;font-style:normal}',
-      /* 📋 판 X1036 — B′ 단계별 · 12월 한 판 (목각 docs/mokgak/단계월별_PC컨셉.html · 사장님 「우선 B인데 조금 더 다듬고」).
+      /* 📋 판 X1039 — B′ 단계별 · 12월 한 판 (목각 docs/mokgak/단계월별_PC컨셉.html · 사장님 「우선 B인데 조금 더 다듬고」).
          칸 모양 · 칸 이름은 그대로(.stm-r 오늘 · .act-r.act5 12월 — 점검들이 보는 자리) · 줄머리 「오늘」 「12월」 을 한 번만 왼쪽에, 숫자를 키움 */
       '.hv2 .stm .stm-r,.hv2 .stm .act-r.act5{grid-template-columns:40px repeat(5,1fr)}',
       '.hv2 .stm .lgd{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub2);writing-mode:horizontal-tb;word-break:keep-all;text-align:center;line-height:1.2}',
@@ -1495,7 +1495,7 @@
       /* 🤖 판 X1007 — 합계 「N분」 · 「정보 빈칸 N분」 은 뺌(사람 수는 인사 한 줄, 빈칸은 어제 돌아보기 🛰 줄 한 곳 · 목각 ①).
          ★ 칸마다 수는 그대로 서므로 <b>그 수가 무엇인지</b>는 남깁니다 — 「다섯 단계 · 오늘 챙길 분」 (0-1번 · check-stmis) */
       (tot ? '다섯 단계 · 오늘 챙길 분 — 칸을 누르면 한눈에' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span></div>' +
-      /* 📋 판 X1036 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
+      /* 📋 판 X1039 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
       '<div class="stm-r"><span class="lgd">오늘</span>' + h + '</div>' + T(function () { return stmMonHtml(); }, '') + T(function () { return pcBarHtml(); }, '') +
       (T(function () { return !!g.TOOLS_GUIDE.col; }, false) ? '<button type="button" class="stm-fl" onclick="tgFocus(\'' + Q((f && f.fl) || '') + '\')">🧭 단계마다 여는 메뉴 · 도구에서 흐름으로 <i>›</i></button>' : '') +   /* 🧭 판 X1002 */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
@@ -1597,7 +1597,7 @@
         : '<div class="say" style="margin-top:12px">아직 없어요</div>') +
       '<button type="button" class="btn g" style="margin-top:12px" onclick="HOME_V2.close();go(\'crm\')">DB 통합 CRM 열기</button>');
   }
-  /* ══ 📝 <b>PC 띠 · PC 한 판 · 컨셉 · 목표업적</b> — 판 X1036 ══════════════════════════════════════
+  /* ══ 📝 <b>PC 띠 · PC 한 판 · 컨셉 · 목표업적</b> — 판 X1039 ══════════════════════════════════════
      사장님 말씀 (2026-12-18) 「PC 누르면, 컨셉 + 목표업적 입력하는 칸을 단계별과 월별 영업활동 같이 만들어서 같이 터치하고 관리할 수 있도록」
        → 「우선 B인데 조금 더 다듬고 PC는 누르면 고객 누르면 어떻게 되는지 재구성해줘」 → 목각 docs/mokgak/단계월별_PC컨셉.html 「응 목각대로 하고」.
      ★ <b>PC 분은 새로 세지 않습니다</b> — actData().pc(APEX_STAGE.posOf 가 PC 라고 답한 분 · 12월 영업활동 PC 칸과 같은 자) · 오늘 분은 stmRows(PC) 그대로.
@@ -3347,7 +3347,7 @@
       cusSync(id, { stage: '계약완료', contract_premium: won });
       try { g.toast('🎉 계약완료로 옮기고 계약 업적 ' + v + '만원을 적었어요 · 다음은 증권 전달이에요'); } catch (e2) {}
       paint();
-      try { var t = g.document.getElementById('cusTodo'); if (t && typeof g.cusTodoHtml === 'function') t.outerHTML = g.cusTodoHtml(); } catch (e3) {}   /* 📋 판 X1036 — 할 일 띠의 ✓ 계약됐어요 */
+      try { var t = g.document.getElementById('cusTodo'); if (t && typeof g.cusTodoHtml === 'function') t.outerHTML = g.cusTodoHtml(); } catch (e3) {}   /* 📋 판 X1039 — 할 일 띠의 ✓ 계약됐어요 */
     });
   }
   function goalVal(id) { var i = el(id); return Math.max(0, Math.round(+((i && i.value) || 0) || 0)); }
@@ -5394,7 +5394,7 @@
     aiDel: function (id) { aiMineSet(aiMine().filter(function (x) { return x !== id; })); aiSheet(); },
     aiUp: function (id) { var L = aiMine(), i = L.indexOf(id); if (i > 0) { L.splice(i, 1); L.splice(i - 1, 0, id); aiMineSet(L); } aiSheet(); },
     amt: amtSheet, won: wonSheet, amtPut: amtPut, wonPut: wonPut,
-    pcBoard: pcBoard, pcEdit: pcEdit, pcCf: pcCf, pcPut: pcPut, pcRun: pcRun, pcGo: pcGo,   /* 📝 판 X1036 */
+    pcBoard: pcBoard, pcEdit: pcEdit, pcCf: pcCf, pcPut: pcPut, pcRun: pcRun, pcGo: pcGo,   /* 📝 판 X1039 */
     numQ: function (q) { var i = el('hv2Num'); if (i) i.value = q; },
     ta: function (key) { try { g.HM_TAMSG.openTa(key); } catch (e) { try { g.go('ta_script'); } catch (e2) {} } },
     res: function (key, k) {
