@@ -803,7 +803,59 @@
       '#hv2Sheet h2{font-size:16px;font-weight:800;margin:18px 2px 8px}',
       '#hv2Sheet .nwh{margin-top:12px;background:#ECFDF3;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.5;color:#05603A}',
       '#hv2Sheet .nwh div+div{margin-top:6px}',
-      '#hv2Sheet .nwh b{display:block;font-size:13px;color:#027A48;margin-bottom:1px}'
+      '#hv2Sheet .nwh b{display:block;font-size:13px;color:#027A48;margin-bottom:1px}',
+      /* 🧭 판 X1043 — 오늘 내비: 왼쪽 오늘 길 · 가운데 지금 할 일 한 장 · 큰 단추 하나 (목각 docs/mokgak/오늘_내비.html) */
+      '.hv2.hv2-nav{max-width:1180px}',
+      '.hv2 .tdn-g{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}',
+      '@media(min-width:900px){.hv2 .tdn-g{grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}.hv2 .tdn-rail{position:sticky;top:70px}.hv2 .tdn-rail ol{display:block!important}.hv2 .tdn-rt{display:none!important}}',
+      '.hv2 .tdn-rail{background:#fff;border-radius:var(--r);padding:16px 14px}',
+      '.hv2 .tdn-rh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}',
+      '.hv2 .tdn-rh>b{font-size:18px;font-weight:800}',
+      '.hv2 .tdn-rh>span{font-size:14px;color:var(--sub);flex:1}',
+      '.hv2 .tdn-bar{flex-basis:100%;height:8px;background:var(--line2);border-radius:4px;overflow:hidden}',
+      '.hv2 .tdn-bar i{display:block;height:100%;background:var(--green);border-radius:4px}',
+      '.hv2 .tdn-rt{height:36px;padding:0 12px;border-radius:18px;background:var(--line2);font-size:14px;font-weight:700;color:var(--sub)}',
+      '.hv2 .tdn-rail ol{list-style:none;margin:10px 0 0;padding:0;display:none}',
+      '.hv2 .tdn-rail.open ol{display:block}',
+      '.hv2 .tdn-rail li button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border-radius:12px;font-size:16px;color:var(--ink)}',
+      '.hv2 .tdn-rail li i{flex:0 0 30px;height:30px;border-radius:50%;background:var(--line2);color:var(--sub);font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}',
+      '.hv2 .tdn-rail li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.hv2 .tdn-rail li em{font-style:normal;font-weight:800;color:var(--warn);font-size:14px}',
+      '.hv2 .tdn-rail li.dn span{color:var(--sub3);text-decoration:line-through}',
+      '.hv2 .tdn-rail li.dn i{background:var(--green);color:#fff}',
+      '.hv2 .tdn-rail li.sk span{color:var(--sub3)}',
+      '.hv2 .tdn-rail li.cur i{background:var(--blue);color:#fff}',
+      '.hv2 .tdn-rail li.at button{background:var(--blue-l);color:var(--blue);font-weight:800}',
+      '.hv2 .tdn-card{background:#fff;border-radius:24px;padding:22px 20px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}',
+      '@media(min-width:900px){.hv2 .tdn-card{padding:30px 34px 24px;min-height:420px}}',
+      '.hv2 .tdn-n{font-size:15px;font-weight:800;color:var(--blue)}',
+      '.hv2 .tdn-t{font-size:26px;line-height:1.3;font-weight:800;margin:6px 0 12px;letter-spacing:-.3px}',
+      '@media(min-width:900px){.hv2 .tdn-t{font-size:34px}}',
+      '.hv2 .tdn-hint{background:var(--line2);border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.6;color:var(--sub)}',
+      '.hv2 .tdn-hint b{color:var(--ink)}',
+      '.hv2 .tdn-how{margin-top:6px;color:var(--ink)}',
+      '.hv2 .tdn-ul{margin:6px 0 0;padding-left:4px;list-style:none}',
+      '.hv2 .tdn-ul li{padding:3px 0;color:var(--ink)}',
+      '.hv2 .tdn-msg{background:#FEF9C3;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.6;white-space:pre-line;margin-top:10px;max-height:9.6em;overflow:auto}',
+      '.hv2 .tdn-big{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;margin-top:16px;border-radius:18px;background:var(--blue);color:#fff!important;font-size:22px;font-weight:800;text-align:center!important}',
+      '.hv2 .tdn-big.ok{background:var(--green)}',
+      '.hv2 .tdn-fl{margin:14px 2px 6px;font-size:15px;font-weight:700;color:var(--sub)}',
+      '.hv2 .tdn-res{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+      '.hv2 .tdn-res button{min-height:58px;border-radius:14px;background:var(--line2);font-size:17px;font-weight:800;text-align:center}',
+      '.hv2 .tdn-res button.ok{background:var(--green-l);color:var(--green)}',
+      '.hv2 .tdn-done{display:block;width:100%;min-height:52px;margin-top:8px;border-radius:14px;background:var(--green-l);color:var(--green);font-size:17px;font-weight:800;text-align:center!important}',
+      '.hv2 .tdn-sm{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}',
+      '.hv2 .tdn-sm>*{min-height:44px;padding:0 14px;border-radius:22px;background:var(--line2);font-size:15px;font-weight:700;color:var(--sub);display:inline-flex;align-items:center;white-space:nowrap}',
+      '.hv2 .tdn-sm:empty{display:none}',
+      '.hv2 .tdn-sm1{display:block;margin:12px auto 0;font-size:14px;color:var(--sub2);text-decoration:underline}',
+      '.hv2 .tdn-ok{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--green-l);color:var(--green);font-size:17px;font-weight:800}',
+      '.hv2 .tdn-tune{display:block;width:100%;margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--blue-l);color:var(--blue);font-size:16px;text-align:left}',
+      '.hv2 .tdn-alm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:8px;padding:14px 18px;border-radius:16px;background:var(--warn-l);color:var(--warn);font-size:17px;font-weight:700}',
+      '.hv2 .tdn-alm em{font-style:normal;font-weight:800}',
+      '.hv2 .tdn-card .yrv{border:0;padding:0;margin-top:6px}',
+      '.hv2 .tdn-all,.hv2 .tdn-back{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:18px;padding:14px;border-radius:16px;background:#fff;font-size:16px;font-weight:800;color:var(--sub);text-align:center!important}',
+      '.hv2 .tdn-back{margin:8px 0 4px;color:var(--blue)}',
+      '.hv2 .tdn-all small,.hv2 .tdn-back small{font-size:13px;font-weight:500;color:var(--sub3)}'
     ];
     var st = d.createElement('style'); st.id = 'hmV2Css'; st.textContent = C.join('\n');
     d.head.appendChild(st);
@@ -3796,6 +3848,143 @@
   }
   function myEdit(fn) { var o = layGet(); fn(o); laySet(o); paint(); sheet(myHtml()); }
 
+  /* ══ 🧭 오늘 내비 (판 X1043 · 사장님 말씀 2026-12-18 「고민없이 따라만 가면 하루가 마무리 되도록 … 어렵지 않고 누구나 할 수 있고 따르는게 가장 중요해」 · 목각 docs/mokgak/오늘_내비.html) ══
+     약속 다섯 — ① 한 화면에 할 일 하나 ② 큰 단추 하나 ③ 결과는 한 번 ④ 다음은 저절로 ⑤ 약속 30분 전이면 끼어듦.
+     ★ 새로 지은 것은 <b>「오늘 길」 차례 하나</b>(tdnSteps)뿐입니다 — 사람 · 끝냄은 hmLeft().seq(index.html 한 곳 · 5번),
+       어제 돌아보기는 yrvHtml, 점수는 c6Data, 결과는 HOME_V2.res · sent · met · hmQfin, 미루기는 hmSkip, 카톡은 c6KkList · c6KkNext 그대로 부릅니다.
+     ★ 예전 칸(미션 카드 · 단계 표 · 일정 · 상품전략)은 지우지 않고 맨 아래 「☰ 오늘 전체 보기」 로 물립니다 — 다시 「🧭 오늘 내비로」 한 번.
+     ★ 고른 것은 이 기기에만(TDN_LS) · 자동 점검 브라우저는 예전처럼 전체 화면(on() 과 같은 약속 · 점검 수십 개가 그 화면을 지킴) — 내비는 check-todaynav 가 켜고 봅니다.
+     ★ 팀원 화면(who 가 내가 아님)이면 내비를 안 세웁니다 — 남의 하루를 대신 따라가지 않게. */
+  var TDN_LS = 'apex_home_nav', TDN_GOAL_LS = 'apex_tdn_goal', TDN_END_LS = 'apex_tdn_end';
+  var TDN_PICK = -1, TDN_RAIL = false, TDN_NOW = false;
+  function tdnOn() {
+    var v = T(function () { return g.localStorage.getItem(TDN_LS); }, '') || '';
+    if (v === '1') return true;
+    if (v === 'all') return false;
+    return !robot();
+  }
+  function tdnSet(v) { try { g.localStorage.setItem(TDN_LS, v ? '1' : 'all'); } catch (e) {} TDN_PICK = -1; paint(); try { g.scrollTo(0, 0); } catch (e2) {} }
+  function tdnDay(k) { return T(function () { return g.localStorage.getItem(k); }, '') === ymdPlus(0); }
+  function tdnDaySet(end, v) { try { if (v) g.localStorage.setItem(end ? TDN_END_LS : TDN_GOAL_LS, ymdPlus(0)); else g.localStorage.removeItem(end ? TDN_END_LS : TDN_GOAL_LS); } catch (e) {} }   /* 그날 한 번 — 오늘 목표를 봤나 · 오늘 끝을 눌렀나 */
+  /* 이분께 오늘 할 일 — 600클럽 활동 이름(C6_ACT · 한 곳) · 없으면 단계 이름 */
+  var TDN_VERB = { ta: '께 전화 걸기', cho: ' 초회상담', eol: ' 얼굴 보기', con: ' 청약 서류 받기', pol: '께 증권 전달', ref: '께 소개 여쭙기', dong: ' 동행상담' };
+  var TDN_LAB = { ta: '전화', cho: '초회상담', eol: '얼굴 보기', con: '청약 서류', pol: '증권 전달', ref: '소개 여쭙기', dong: '동행상담' };
+  function tdnWhat(x) {
+    var a = isCall(x) ? 'ta' : T(function () { return c6ActOf(x); }, ''), A = a ? C6_ACT[a] : null;
+    var stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
+    if (x.k === 'appt') return { a: a, e: '🤝', v: ' 만남', lab: '만남', p: A ? A.p : 0, how: A ? c6How(a, x.key) : '' };   /* 약속은 시각이 먼저 — 「○○님 만남 · 10:00」 */
+    return { a: a, e: (a && C6_ACT[a]) ? C6_ACT[a].e : '👤', v: TDN_VERB[a] || (stg ? ' · ' + stg : ''), lab: TDN_LAB[a] || stg,
+      p: A ? A.p : 0, how: A ? c6How(a, x.key) : '' };
+  }
+  function tdnSteps() {
+    var td = ymdPlus(0), S = [], L = T(function () { return g.hmLeft(); }, null) || {};
+    S.push({ k: 'yrv', e: '☀️', t: '어제 돌아보기', dn: T(function () { return g.localStorage.getItem(YRV_LS); }, '') === td });
+    S.push({ k: 'goal', e: '🎯', t: '오늘 목표', dn: tdnDay(TDN_GOAL_LS) });
+    (L.seq || []).forEach(function (r) {
+      var x = r && r.x; if (!x || !x.key) return;
+      var W = tdnWhat(x);
+      S.push({ k: 'p', x: x, e: W.e, t: nameOf(x) + '님' + (W.lab ? ' · ' + W.lab : ''), tm: x.k === 'appt' ? misTm(x.s) : '', dn: !!r.dn,
+        sk: !r.dn && !!T(function () { return g.hmSkipped(x.key); }, false) });
+    });
+    var K = T(c6KkList, null) || [], sent = T(c6KkSent, {}) || {}, AP = T(c6AlimPref, {}) || {};
+    var kl = K.filter(function (y) { return !sent[y.key] && !T(function () { return c6AlimAuto(y, AP); }, false); });
+    if (kl.length || K.some(function (y) { return sent[y.key]; })) S.push({ k: 'kk', e: '💬', t: '약속 인사 카톡' + (kl.length ? ' ' + kl.length + '통' : ''), dn: !kl.length, n: kl.length });
+    S.push({ k: 'end', e: '🌙', t: '마감', dn: tdnDay(TDN_END_LS) });
+    return S;
+  }
+  /* 지금 할 일 — 안 끝난 첫 칸 · 사람은 「나중에」 로 민 분을 뒤로(hmNext 와 같은 약속) */
+  function tdnCur(S) {
+    var i;
+    for (i = 0; i < S.length; i++) if (!S[i].dn && !S[i].sk) return i;
+    for (i = 0; i < S.length; i++) if (!S[i].dn) return i;
+    return S.length - 1;
+  }
+  /* ⏰ 약속 30분 전이면 맨 위에 끼어듦 — 그릴 때 한 번 셈(타이머 · 서버 없음 · 7번) */
+  function tdnAlarm() {
+    var A = T(apptRows, null); if (!A || !A.left.length) return '';
+    var n = new Date(), now = n.getHours() * 60 + n.getMinutes(), best = null;
+    A.left.forEach(function (x) {
+      var hm = misTm(x.s); if (!hm) return;
+      var m = hm.split(':'), d = (+m[0]) * 60 + (+m[1]) - now;
+      if (d >= -15 && d <= 30 && (!best || d < best.d)) best = { x: x, d: d, hm: hm };
+    });
+    if (!best) return '';
+    return '<button type="button" class="tdn-alm" onclick="' + nmGo(best.x) + '"><span>⏰ ' + (best.d > 0 ? best.d + '분 뒤' : '지금') + ' <b>' + E(nameOf(best.x)) + '님</b> 만남 · ' + E(best.hm) + '</span><em>준비 한 장 보기 ›</em></button>';
+  }
+  function tdnRail(S, cur, at) {
+    var dn = S.filter(function (s) { return s.dn; }).length, D = T(c6Data, null);
+    var head = '<div class="tdn-rh"><b>오늘 길</b><span>' + S.length + '개 중 <b>' + dn + '개</b> 끝' + (D ? ' · 🏆 ' + D.p + ' / ' + D.goal + 'P' : '') + '</span>' +
+      '<div class="tdn-bar"><i style="width:' + Math.round(dn * 100 / Math.max(1, S.length)) + '%"></i></div>' +
+      '<button type="button" class="tdn-rt" onclick="HOME_V2.tdnRail()">' + (TDN_RAIL ? '길 접기 ▴' : '길 보기 ▾') + '</button></div>';
+    return '<div class="tdn-rail' + (TDN_RAIL ? ' open' : '') + '">' + head + '<ol>' + S.map(function (s, i) {
+      return '<li class="' + (s.dn ? 'dn' : '') + (i === at ? ' at' : '') + (i === cur ? ' cur' : '') + (s.sk ? ' sk' : '') + '"><button type="button" onclick="HOME_V2.tdnPick(' + i + ')">' +
+        '<i>' + (s.dn ? '✓' : (i + 1)) + '</i><span>' + s.e + ' ' + E(s.t) + '</span>' + (s.tm ? '<em>' + E(s.tm) + '</em>' : '') + '</button></li>';
+    }).join('') + '</ol></div>';
+  }
+  function tdnHd(i, n, lab) { return '<div class="tdn-n">' + (i + 1) + ' / ' + n + ' · ' + lab + '</div>'; }
+  function tdnPerson(s, i, n) {
+    var x = s.x, key = Q(x.key), W = tdnWhat(x), nm = nameOf(x);
+    var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
+    var h = tdnHd(i, n, s.dn ? '끝낸 일' : '지금 할 일') + '<h2 class="tdn-t">' + E(nm) + '님' + E(W.v) + '</h2>';
+    h += '<div class="tdn-hint">' + why + (W.how ? '<div class="tdn-how">💡 ' + E(W.how) + (W.p ? ' <b>· 🏆 ' + W.p + 'P</b>' : '') + '</div>' : '') + '</div>';
+    if (s.dn) return h + '<div class="tdn-ok">✓ 오늘 끝낸 분이에요</div><div class="tdn-sm"><button type="button" onclick="' + nmGo(x) + '">이분 자세히</button><button type="button" onclick="HOME_V2.tdnPick(-1)">← 지금 할 일로</button></div>';
+    var tel = T(function () { return g.hmTelOf(x); }, ''), telA = tel ? 'href="tel:' + E(String(tel).replace(/[^0-9+]/g, '')) + '"' : '';
+    var callBig = tel ? '<a class="tdn-big" ' + telA + '>📞 전화 걸기</a>' : '<button type="button" class="tdn-big" onclick="' + nmGo(x) + '">📞 번호 보고 걸기</button>';
+    if (isCall(x)) {
+      h += callBig + '<div class="tdn-fl">끊고 나서 — 결과 하나만 누르세요</div><div class="tdn-res">' +
+        '<button type="button" class="ok" onclick="HOME_V2.res(\'' + key + '\',\'ok\')">✅ 약속 잡았어요</button>' +
+        '<button type="button" onclick="HOME_V2.res(\'' + key + '\',\'miss\')">📵 안 받아요</button>' +
+        '<button type="button" onclick="HOME_V2.res(\'' + key + '\',\'hold\')">🔁 생각해 볼게요</button>' +
+        '<button type="button" onclick="HOME_V2.res(\'' + key + '\',\'soft\')">🙅 거절하셨어요</button></div>';
+    } else if (metRow(x)) {
+      h += '<button type="button" class="tdn-big" onclick="HOME_V2.met(\'' + key + '\')">🤝 만났어요</button>' +
+        '<div class="tdn-sm">' + (tel ? '<a ' + telA + '>📞 전화</a>' : '') + '</div>';
+    } else {
+      var k = msgKey(x), t = msgText(k, x);
+      if (t) h += '<div class="tdn-msg">' + E(t) + '</div><button type="button" class="tdn-big" onclick="' + (g.MSG_V2 ? 'HOME_V2.say(\'' + key + '\')' : 'HOME_V2.sent(\'' + key + '\',\'' + Q(k) + '\')') + '">💬 보내기</button>' +
+        '<div class="tdn-sm"><button type="button" onclick="HOME_V2.sent(\'' + key + '\',\'' + Q(k) + '\')">📋 복사 · 보냈어요</button>' + (tel ? '<a ' + telA + '>📞 전화로 대신</a>' : '') + '</div>';
+      else h += callBig + '<button type="button" class="tdn-done" onclick="HOME_V2.tdnFin(\'' + key + '\')">✅ 했어요 — 다음</button>';
+    }
+    h += '<div class="tdn-sm"><button type="button" onclick="HOME_V2.recPick(\'' + key + '\')">🧭 권할 것</button>' +
+      '<button type="button" onclick="' + nmGo(x) + '">이분 자세히</button>' +
+      '<button type="button" onclick="hmSkip(\'' + key + '\')">⏭ 이분은 나중에</button></div>';
+    return h;
+  }
+  function tdnGoalCard(i, n) {
+    var D = T(c6Data, null), tm = tuneMine(), TU = tm ? tuneOf(tm.k) : null;
+    var h = tdnHd(i, n, '오늘 목표') + '<h2 class="tdn-t">오늘 600클럽 <b>' + (D ? D.goal : c6Goal()) + 'P</b></h2>';
+    if (D) h += '<div class="tdn-hint">' + (D.p ? '지금까지 <b>' + D.p + 'P</b> · ' : '') + (D.R.length ? '이렇게 채워요' : '벌써 다 채웠어요 🎉') +
+      (D.R.length ? '<ul class="tdn-ul">' + D.R.map(function (r) { return '<li>' + r.e + ' ' + E(r.t) + ' <b>' + r.p + 'P</b></li>'; }).join('') + '</ul>' : '') + '</div>';
+    else h += '<div class="tdn-hint">오늘 기록을 읽는 중이에요</div>';
+    if (TU) h += '<div class="tdn-tune">✏️ 오늘 다듬을 한 가지 — <b>' + TU[1] + ' ' + E(TU[2]) + '</b></div>';
+    return h + '<button type="button" class="tdn-big" onclick="HOME_V2.tdnGoal()">좋아요 — 시작</button>';
+  }
+  function tdnKk(s, i, n) {
+    var h = tdnHd(i, n, '카톡') + '<h2 class="tdn-t">약속 인사 카톡' + (s.n ? ' <b>' + s.n + '통</b>' : '') + '</h2>';
+    if (!s.n) return h + '<div class="tdn-ok">✓ 오늘 보낼 인사는 다 보냈어요</div>';
+    return h + '<div class="tdn-hint">오늘 · 내일 약속 잡힌 분들께 보낼 글을 앱이 채워 뒀어요 — 카카오톡에서 보내기만 누르세요</div>' +
+      '<button type="button" class="tdn-big" onclick="HOME_V2.c6KkNext()">💬 하나씩 보내기</button>';
+  }
+  function tdnEnd(s, i, n) {
+    var D = T(c6Data, null), L = T(function () { return g.hmLeft(); }, null) || {}, tm = tuneGet(), TU = tm && tm.d === ymdPlus(1) ? tuneOf(tm.k) : null;
+    var h = tdnHd(i, n, '마감') + '<h2 class="tdn-t">' + (s.dn ? '오늘 끝 ✓ 수고하셨어요' : '수고하셨어요') + '</h2>';
+    h += '<div class="tdn-hint">' + (D ? '🏆 오늘 <b>' + D.p + ' / ' + D.goal + 'P</b><br>' + E(D.bits.filter(function (b) { return b[2]; }).map(function (b) { return b[1] + ' ' + b[2]; }).join(' · ') || '아직 기록이 없어요') : '') +
+      (L.n ? '<br>못 한 분 <b>' + L.n + '분</b>은 내일 맨 앞으로 이어져요' : '') + '</div>';
+    h += '<button type="button" class="tdn-tune" onclick="HOME_V2.night()">✏️ 내일 하나만 다듬는다면? ' + (TU ? '<b>' + TU[1] + ' ' + E(TU[2]) + '</b>' : '<b>고르기 ›</b>') + '</button>';
+    return h + (s.dn ? '<button type="button" class="tdn-sm1" onclick="HOME_V2.tdnEnd(0)">마감 다시 열기</button>'
+      : '<button type="button" class="tdn-big ok" onclick="HOME_V2.tdnEnd(1)">오늘 끝 ✓</button>');
+  }
+  function tdnHtml() {
+    var S = tdnSteps(), cur = tdnCur(S), at = TDN_PICK >= 0 && TDN_PICK < S.length ? TDN_PICK : cur, s = S[at], n = S.length, card;
+    if (s.k === 'yrv') card = tdnHd(at, n, '어제 돌아보기') + (part(function () { YRV_OPEN = true; var r = yrvHtml(); YRV_OPEN = false; return r; }) || '<div class="tdn-hint">어제 기록을 읽는 중이에요</div>');
+    else if (s.k === 'goal') card = tdnGoalCard(at, n);
+    else if (s.k === 'kk') card = tdnKk(s, at, n);
+    else if (s.k === 'end') card = tdnEnd(s, at, n);
+    else card = tdnPerson(s, at, n);
+    if (at !== cur && s.k !== 'p') card += '<div class="tdn-sm"><button type="button" onclick="HOME_V2.tdnPick(-1)">← 지금 할 일로</button></div>';
+    return '<div class="tdn">' + tdnAlarm() + '<div class="tdn-g">' + tdnRail(S, cur, at) + '<div class="tdn-card" data-k="' + s.k + '">' + card + '</div></div>' +
+      '<button type="button" class="tdn-all" onclick="HOME_V2.tdnSet(0)">☰ 오늘 전체 보기 <small>단계 표 · 일정 · 상품전략 · 600클럽 자세히</small></button></div>';
+  }
   function html() {
     jvFresh();                                   /* ⚡ 이번 그리기는 처음부터 — jvData · misItems (7번) */
     T(function () { return g.hmStepsFresh(); }, 0);   /* ⚡ 오늘 할 일도 — 판 X600 (7번) */
@@ -3820,7 +4009,11 @@
          접는 자리에만 문(<code>sh ? '' : …</code>)을 세웁니다 — <b>차례는 한 곳</b>(5번).
        ★ 접힌 칸은 <b>부르지도 않습니다</b> — 동선처럼 길찾기를 묻는 칸이 있어서입니다 (7번). */
     var sh = shortOn(), LY = layGet();
-    return topHtml() + T(function () { return g.fstHtml('home'); }, '') +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
+    /* 🧭 판 X1043 — 오늘 내비: 내 화면이고 내비를 고른(또는 안 고른) 기기면 「오늘 길」 + 지금 할 일 한 장만 */
+    TDN_NOW = tdnOn() && c6Me();
+    if (TDN_NOW) return topHtml() + T(function () { return g.fstHtml('home'); }, '') + tdnHtml() + jvbHtml();
+    return topHtml() + T(function () { return g.fstHtml('home'); }, '') +
+      '<button type="button" class="tdn-back" onclick="HOME_V2.tdnSet(1)">🧭 오늘 내비로 <small>할 일 하나씩 따라가기</small></button>' +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
       (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
       (part(yrvHtml) || layMb(part(jvHtml))) +   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위 · 봤으면 한 줄) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
@@ -5107,7 +5300,7 @@
     var r = el('hv2Rail'), l = r ? r.scrollLeft : 0;
     T(function () { c6Pull(); return 0; }, 0);   /* ☁️ 판 X770 — 1분에 한 번 다른 기기 것 */
     C6_MEMO = null; C6_PAINT = true;   /* 🎯 판 X768 — 그리는 동안만 오늘 권유를 한 번 읽음 */
-    try { box.innerHTML = html(); }
+    try { box.innerHTML = html(); box.classList.toggle('hv2-nav', TDN_NOW); }
     catch (e) { C6_PAINT = false; C6_MEMO = null; fallback(e); return; }
     C6_PAINT = false; C6_MEMO = null;
     var r2 = el('hv2Rail'); if (r2 && l) r2.scrollLeft = l;
@@ -5215,6 +5408,7 @@
       p.classList.add('hm-v2');
       p.classList.toggle('hm-v2-old', OLD);
       box.innerHTML = html();
+      box.classList.toggle('hv2-nav', TDN_NOW);   /* 🧭 판 X1043 — 내비면 오른쪽 고객 창 칸을 안 세움(index.html cusSideFit 이 이 이름표를 봄) */
       dots();
       /* 📇 판 X824 — 처음 세울 때도 오른쪽 고객 창 칸(화면 이름이 바뀐 뒤에 재도록 한 박자 뒤) */
       try { if (g.cusSideLay && g.setTimeout) g.setTimeout(function () { try { g.cusSideLay(); } catch (e1) {} }, 0); } catch (e0) {}
@@ -5323,7 +5517,18 @@
     talkCp: function (i) { copyT(TXT[i]); },
     studyMore: function () { STUDY_ALL = STUDY_ALL ? 0 : 1; studySheet(); },
     jv: jvSheet, jvDo: jvDo,
-    yrvSeen: function () { YRV_OPEN = false; try { g.localStorage.setItem(YRV_LS, ymdPlus(0)); } catch (e) {} paint(); },
+    /* 🧭 판 X1043 — 오늘 내비 */
+    tdnSet: tdnSet, tdnOn: tdnOn, tdnSteps: function () { return tdnSteps(); },
+    tdnPick: function (i) { TDN_PICK = i; TDN_RAIL = false; paint(); },
+    tdnRail: function () { TDN_RAIL = !TDN_RAIL; paint(); },
+    tdnGoal: function () { tdnDaySet(0, 1); TDN_PICK = -1; paint(); },
+    tdnEnd: function (v) { tdnDaySet(1, v); TDN_PICK = -1; paint(); if (v) T(function () { g.toast('🌙 오늘 끝 — 수고하셨어요'); return 1; }, 0); },
+    tdnFin: function (key) {
+      var x = rowOf(key), a = x ? T(function () { return c6ActOf(x); }, '') : '', P = a ? T(c6Plan, null) : null, it = P ? c6Find(P, key) : null;
+      if (a && P && P.me && !(it && it.st)) T(function () { c6Did(key); return 1; }, 0);   /* 🏆 600클럽 [했어요] 와 같은 함수 — 점수 한 곳 */
+      TDN_PICK = -1; try { g.hmQfin(key); } catch (e) {}
+    },
+    yrvSeen: function () { YRV_OPEN = false; TDN_PICK = -1; try { g.localStorage.setItem(YRV_LS, ymdPlus(0)); } catch (e) {} paint(); },
     yrvOpen: function () { YRV_OPEN = true; paint(); },
     tune: tuneSheet,
     tunePick: function (k, tom) { tuneSet(k); if (tom) { var nt = el('hv2Tune'); if (nt) nt.innerHTML = tuneRows(1); } else close(); paint(); },
