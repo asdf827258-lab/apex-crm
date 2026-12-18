@@ -9700,7 +9700,16 @@ function arLoad(force){
        ★ 그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noDong 으로 적어 둡니다 —
          그때 홈은 동네를 <b>안 여쭙니다</b>(담을 곳이 없습니다 · 1번). */
     AR.noDong=false;
-    return read(full+',client_id,dong').then(function(rD){
+    /* 📝 <b>컨셉(concept)</b> — migration_92 를 돌린 서버에만 있습니다(판 X1035 · 사장님 말씀 2026-12-18
+       「PC 누르면, 컨셉 + 목표업적 입력하는 칸」 → 「배정 DB에 칸 새로」). 부르는 횟수는 그대로 — 칸만 하나 늘렸습니다 (7번).
+       그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noConcept 로 적어 둡니다 — 그때 PC 한 판은 컨셉을 <b>안 여쭙니다</b>(1번). */
+    AR.noConcept=false;
+    return read(full+',client_id,dong,concept').then(function(rC){
+      if(!rC||!rC.error)return rC;
+      if(!down((rC.error||{}).message))return rC;
+      AR.noConcept=true;
+      return read(full+',client_id,dong');
+    }).then(function(rD){
       if(!rD||!rD.error)return rD;
       if(!down((rD.error||{}).message))return rD;
       AR.noDong=true;
@@ -10731,6 +10740,8 @@ function arDbCalc(dbs,calls){
          ⚠ 칸을 못 읽은 서버에서는 undefined 입니다 — 0 으로 바꾸지 않습니다.
            0 으로 바꾸면 「한 건도 없다」 가 되어 버립니다 (1번).         */
       expect:x.expect_premium,contract:x.contract_premium,
+      /* 📝 컨셉 — 못 읽은 서버(AR.noConcept)면 undefined · 안 적혔으면 빈 글. 짐작해 채우지 않습니다 (1번 · 판 X1035) */
+      concept:x.concept==null?(AR.noConcept?undefined:''):(''+x.concept),
       closed:(''+(x.closed_reason||'')).trim(),
       cAt:(''+(x.contracted_at||'')).slice(0,10),
       pAt:(''+(x.policy_sent_at||'')).slice(0,10),
