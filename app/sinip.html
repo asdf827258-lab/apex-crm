@@ -215,7 +215,7 @@ details.hdw>summary{border-bottom:1px solid #D4D7DC}
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="pg" id="pg"></div></div>
 <div id="prt"></div>
 <script src="sinip-data.js"></script>
-<script src="보험아카데미/excourse.js"></script><!-- 🎓 전문가 2주 — 날 목록은 EX_DAYS 한 곳(아카데미와 같은 파일 · 판 X1037) -->
+<script src="보험아카데미/excourse.js"></script><!-- 🎓 전문가 2주 — 날 목록은 EX_DAYS 한 곳(아카데미와 같은 파일 · 판 X1038) -->
 <script>
 /* ════════════════════════════════════════════════════════════════════
    상태 — 교육생 여럿 · 지금 보는 한 사람(SN.cur)
@@ -238,7 +238,7 @@ function snSumWrite(){
     var j=snJudge(c),nx=null,i;
     for(i=0;i<SN_TASKS.length;i++)if(!isDone(c,SN_TASKS[i].n)){nx={n:SN_TASKS[i].n,t:SN_TASKS[i].t};break;}
     localStorage.setItem(SN_SUM,JSON.stringify({name:c.name,done:j.done,of:SN_TASKS.length,pass:j.pass,text:j.text,why:j.why,stage:snStageNow(c),next:nx,at:Date.now()}));
-    /* 🎓 전문가 2주 요약 — 아카데미 #EX · 앱 성장 길이 읽기만 합니다 (판 X1037 · 5번) */
+    /* 🎓 전문가 2주 요약 — 아카데미 #EX · 앱 성장 길이 읽기만 합니다 (판 X1038 · 5번) */
     var x=exJudge(c),days={};for(i=0;i<EX_DAYS.length;i++){var o=c.ex&&c.ex[EX_DAYS[i].k];if(o&&o.s)days[EX_DAYS[i].k]={s:o.s,d:o.d||''};}
     localStorage.setItem(EX_SUM,JSON.stringify({name:c.name,done:x.done,of:EX_DAYS.length,pass:x.pass,text:x.text,next:x.next,days:days,at:Date.now()}));
   }catch(e){}
@@ -268,7 +268,7 @@ function snJudge(c){
   var pass=why.length===0;
   return {done:done,avg:avg,min:min,law:law,pass:pass,text:pass?SN_RULE.pass:SN_RULE.fail,why:why};
 }
-/* ── 🎓 전문가 2주 — 날마다 1~4점, 3점 이상이면 그날 완료 · 열흘이 다 완료면 수료 (판 X1037).
+/* ── 🎓 전문가 2주 — 날마다 1~4점, 3점 이상이면 그날 완료 · 열흘이 다 완료면 수료 (판 X1038).
       기준 점수는 4주와 같은 SN_SCORE.done 하나(5번). 날 목록은 excourse.js 의 EX_DAYS 한 곳. ── */
 function exScore(c,k){var t=c&&c.ex&&c.ex[k];return t&&t.s?t.s:0;}
 function exJudge(c){
@@ -520,7 +520,7 @@ function renderPlan(c){
     if(redo.length){var rn=[];for(i=0;i<redo.length;i++)rn.push(redo[i]+'. '+taskOf(redo[i]).t);h+='<div class="redo">🔁 <b>재실습</b> — '+esc(rn.join(' · '))+'</div>';}
     h+='</div>';
   }
-  /* 4주 다음 — 🎓 전문가 2주 (판 X1037 · 옛 📈 변액 과정 X888 은 그 7일차를 더 깊게) */
+  /* 4주 다음 — 🎓 전문가 2주 (판 X1038 · 옛 📈 변액 과정 X888 은 그 7일차를 더 깊게) */
   h+='<button type="button" class="nextc card" data-view="ex">W5 ~ W6 · 다음 과정 — 🎓 전문가 2주 (보험 마스터 1~9권 · 종합 모의상담 · 수료) ›</button>';
   return h;
 }
@@ -689,7 +689,7 @@ document.addEventListener('change',function(e){
   if(e.target.id==='who'){SN.curName=e.target.value;snSaveLocal();render();return;}
   if(e.target.dataset&&e.target.dataset.text){snSetText(e.target.dataset.text,e.target.value);}
 });
-snLoad();if(location.hash==='#ex')SN.view='ex';snSumWrite();render();svPull();   /* #ex — 아카데미 전문가 2주의 「점수 매기기」 가 여기로 (판 X1037) */
+snLoad();if(location.hash==='#ex')SN.view='ex';snSumWrite();render();svPull();   /* #ex — 아카데미 전문가 2주의 「점수 매기기」 가 여기로 (판 X1038) */
 </script>
 <script src="apex-onm.js"></script><!-- 🏷 판 X984 — 조직 이름은 우리 조직에만(본체가 이 기기에 적은 판정을 읽기만) -->
 </body>

@@ -47,7 +47,7 @@ function bkTabsHtml(){
   var h = '<button type="button" class="bk-tab" data-bktab="HOME"><b><i class="bk-ico">📕 </i><span class="bk-long">보험 </span>마스터</b><span>1~7권 · 심화 · 내 진도</span></button>';
   BOOK_ORDER.forEach(function(k){ var b = BOOKS[k];
     h += '<button type="button" class="bk-tab" data-bktab="'+k+'"><b><i class="bk-ico">'+b.ico+' </i>'+k+'</b><span>'+bkEsc(b.role)+'</span></button>'; });
-  /* 🎓 전문가 2주 — 판 X1037 · 정착 4주 다음 한 길(excourse.js) · 변액 · 리스크 매니저는 그 7 · 8일차를 더 깊게 */
+  /* 🎓 전문가 2주 — 판 X1038 · 정착 4주 다음 한 길(excourse.js) · 변액 · 리스크 매니저는 그 7 · 8일차를 더 깊게 */
   if(window.VC_COURSES && VC_COURSES.EX)
     h += '<button type="button" class="bk-tab" data-bktab="EX"><b><i class="bk-ico">🎓 </i>전문가 2주</b><span>정착 4주 다음 · 열흘</span></button>';
   /* 📈 변액 과정 — 판 X888 · 전문가 2주 7일차를 더 깊게(varcourse.js) */

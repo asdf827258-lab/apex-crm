@@ -218,7 +218,7 @@ const SEED = () => {
   is(Object.keys(이름표).length >= 11 && 어긋남.length === 0,
      '  교재 장 이름 ' + Object.keys(이름표).length + '개가 <b>교재 원본</b>과 같다' + (어긋남.length ? ' ← ' + 어긋남.join(', ') : ''));
 
-  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 🎓 전문가 2주(판 X1037) · 모르면 모른다고');
+  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 🎓 전문가 2주(판 X1038) · 모르면 모른다고');
   const S = await pg.evaluate(() => {
     const 서버전 = window.__sbCalls;
     ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));

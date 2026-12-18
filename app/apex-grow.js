@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════
-   🌱 <b>성장</b> — 정착 4주 → 전문가 2주, 한 길 (판 X1037 · 처음 X888 · 옛 성장 로드맵 X409 → X475 를 걷음)
+   🌱 <b>성장</b> — 정착 4주 → 전문가 2주, 한 길 (판 X1038 · 처음 X888 · 옛 성장 로드맵 X409 → X475 를 걷음)
 
    사장님 말씀 (2026-12-14) — 「성장로드맵 다 지워버리고, 이거로 하나 만들고 싶은데, 그리고 이걸
    이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」.
@@ -21,7 +21,7 @@
 
 var GR_KEY='apex_grow_v1';
 var GR={subj:{}};
-var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1', GR_SUM_RM='bohum_rm_sum_v1', GR_SUM_EX='apex_sinip_ex_sum_v1';   /* EX — 판 X1037 · 쓰는 곳은 sinip.html 한 곳 */
+var GR_SUM_SINIP='apex_sinip_sum_v1', GR_SUM_VAR='bohum_var_sum_v1', GR_SUM_RM='bohum_rm_sum_v1', GR_SUM_EX='apex_sinip_ex_sum_v1';   /* EX — 판 X1038 · 쓰는 곳은 sinip.html 한 곳 */
 
 /* 교재(보험 마스터 아카데미) 장 이름 — 📚 전체 과목의 「보험 지식」 이 부릅니다. check-edu 가 교재 원본과 맞대 봅니다. */
 var GR_ACAD={
@@ -152,7 +152,7 @@ function grOpen(k,v){
 /* ── 🛤 길 — 이 표 한 곳 (5번). 진도는 그 화면이 남긴 요약에서 ── */
 var GR_PATH=[
  {k:'sinip',e:'🎓',t:'정착 4주 교과서',s:'육성관리표 44과제 — 지식에서 화법까지 · 관리자와 매주 채점',sum:GR_SUM_SINIP,open:"grOpen('go','sinip')"},
- {k:'ex',   e:'🎓',t:'전문가 2주',     s:'보험 마스터 1~9권을 열흘에 — 보장 전문가 · 재무 전문가 · 종합 모의상담 · 수료',sum:GR_SUM_EX,open:"grOpen('acad','EX')"}   /* 판 X1037 — 한 길. 📈 변액 · 🛡️ 리스크 매니저는 그 7 · 8일차를 더 깊게(아카데미 탭 · 전체 과목) */
+ {k:'ex',   e:'🎓',t:'전문가 2주',     s:'보험 마스터 1~9권을 열흘에 — 보장 전문가 · 재무 전문가 · 종합 모의상담 · 수료',sum:GR_SUM_EX,open:"grOpen('acad','EX')"}   /* 판 X1038 — 한 길. 📈 변액 · 🛡️ 리스크 매니저는 그 7 · 8일차를 더 깊게(아카데미 탭 · 전체 과목) */
 ];
 function grSum(key){ try{ var o=JSON.parse(localStorage.getItem(key)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
 /* 한 칸의 지금 — {n:한 것, of:전부, ok:다 했나, next:다음 이름, txt:한 줄}. 모르면 n=null */

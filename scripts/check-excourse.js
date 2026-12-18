@@ -1,4 +1,4 @@
-/* 🎓 <b>전문가 2주 — 정착 4주 다음 한 길이 서나</b> — 판 X1037
+/* 🎓 <b>전문가 2주 — 정착 4주 다음 한 길이 서나</b> — 판 X1038
    사장님 말씀 (2026-12-18) 「4주 교육에서 모든 교육을 추가로 끝내고 싶은데 전문가 2주 과정 을 만들어서」 →
    「한 길로 전문가 2주 만들어줘」.
 
@@ -20,7 +20,7 @@ const BJS = rd('app/보험아카데미/books.js'), AIX = rd('app/보험아카데
 /* 금액 · 비율 · 나이 · 기간 — 「1권」 · 「1~4점」 같은 권 · 점수는 빼고 */
 const NUM = /\d[\d,.]*\s*(만원|원|억|%|세|일\b|개월|년|만\b|배)/;
 
-console.log('🎓 전문가 2주 — 정착 4주 다음 한 길 (판 X1037)');
+console.log('🎓 전문가 2주 — 정착 4주 다음 한 길 (판 X1038)');
 const el = () => ({ style: {}, classList: { add(){}, remove(){}, toggle(){} }, appendChild(){}, setAttribute(){}, addEventListener(){} });
 const box = { document: { createElement: el, head: el(), documentElement: el(), addEventListener(){}, querySelector(){ return null; }, querySelectorAll(){ return []; }, getElementById(){ return null; } },
   location: { hash: '' }, addEventListener(){}, localStorage: { getItem(){ return null; }, setItem(){} }, setTimeout(){} };

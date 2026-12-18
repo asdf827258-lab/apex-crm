@@ -137,7 +137,7 @@ function vcTalkHtml(s, open, C){
 }
 function vcEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function vcRd(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
-function vcState(C){ C = vcC(C); if(C.state) return C.state(); var v = vcRd(C.key) || {}; v.done = v.done || {}; return v; }   /* 판 X1037 — 전문가 2주는 점수를 정착 4주 교과서 한 곳에서 읽음 */
+function vcState(C){ C = vcC(C); if(C.state) return C.state(); var v = vcRd(C.key) || {}; v.done = v.done || {}; return v; }   /* 판 X1038 — 전문가 2주는 점수를 정착 4주 교과서 한 곳에서 읽음 */
 function vcToday(){ var d = new Date(); function p(n){ return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 function vcNext(v, C){ var S = vcC(C).steps; for(var i = 0; i < S.length; i++) if(!v.done[S[i].k]) return S[i]; return null; }
 function vcDoneN(v, C){ var n = 0; vcC(C).steps.forEach(function(s){ if(v.done[s.k]) n++; }); return n; }
@@ -152,7 +152,7 @@ function vcIsRoute(id){ return !!(id && VC_COURSES.hasOwnProperty(id)); }
 
 /* 볼 것 한 줄 — 덱은 #FM-키, 교재는 #BMn-쪽. 이름은 그 자리(FM_DECKS · 덱 제목)에서 꺼냅니다 */
 function vcSee(x){
-  if(x.go){   /* 판 X1037 — 전문가 2주의 그날을 더 깊게 하는 과정(#VAR · #RM) */
+  if(x.go){   /* 판 X1038 — 전문가 2주의 그날을 더 깊게 하는 과정(#VAR · #RM) */
     var G = VC_COURSES[x.go]; if(!G) return '';
     return '<a class="vc-see" href="#' + G.id + '"><b>' + vcEsc(G.h) + ' — 더 깊게</b><span>' + G.steps.length + '걸음 · ' + vcEsc(G.nav) + '</span></a>';
   }

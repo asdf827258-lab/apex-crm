@@ -114,11 +114,11 @@ is(kSin && kSin === kVcS && kSin === kGrS, '교과서 요약 열쇠가 셋 다 �
 is(kVc && kVc === kGrV, '변액 과정 요약 열쇠를 홈 「📚 공부」 의 grNow(apex-grow.js)가 그대로 읽는다 ← ' + [kVc, kGrV].join(' · '));
 is(/function vcSave\(v[^)]*\)\{[^\n]*vcSumWrite\(v\b/.test(VCS), '합격을 누를 때마다 요약을 남긴다');
 is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /snLoad\(\);[^\n]*snSumWrite\(\);render\(\)/.test(SIN), '교과서는 열 때 · 저장할 때마다 요약을 남긴다');
-/* 판 X1037 — 길은 정착 4주 → 🎓 전문가 2주(한 길). 변액 과정은 그 7일차를 더 깊게 — 전문가 2주 7일차 칸에서 이 과정으로, 끝에서 전문가 2주로 돌아갑니다 */
+/* 판 X1038 — 길은 정착 4주 → 🎓 전문가 2주(한 길). 변액 과정은 그 7일차를 더 깊게 — 전문가 2주 7일차 칸에서 이 과정으로, 끝에서 전문가 2주로 돌아갑니다 */
 is((SIN.match(/class="nextc[^"]*" data-view="ex"/g) || []).length >= 2 && /bohumAt\(a\.dataset\.goex\?'EX':'VAR'\)/.test(SIN),
-   '교과서 → 다음 과정은 🎓 전문가 2주 — 통과 줄 · 4주 구성 맨 밑 (판 X1037)');
+   '교과서 → 다음 과정은 🎓 전문가 2주 — 통과 줄 · 4주 구성 맨 밑 (판 X1038)');
 is(/\{ k: 'D7'[\s\S]*?\{ go: 'VAR' \}/.test(fs.readFileSync(path.join(ROOT, 'app/보험아카데미/excourse.js'), 'utf8')) && /next: 'EX', nextLab: '전문가 2주로 돌아가기'/.test(VCS),
-   '변액 과정 = 전문가 2주 7일차를 더 깊게 — 7일차 칸에서 들어오고, 끝에서 전문가 2주로 돌아간다 (판 X1037)');
+   '변액 과정 = 전문가 2주 7일차를 더 깊게 — 7일차 칸에서 들어오고, 끝에서 전문가 2주로 돌아간다 (판 X1038)');
 
 console.log('\n[7] 그려 보면');
 let h = '', h2 = '', sum1 = null, sum2 = null;
