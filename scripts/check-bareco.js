@@ -18,7 +18,7 @@ const ROOT = process.cwd();
 const srv = http.createServer((rq, rs) => {
   let f = path.join(ROOT, decodeURIComponent(url.parse(rq.url).pathname));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { rs.writeHead(404); rs.end('no'); return; }
-  rs.writeHead(200, { 'Content-Type': /\.js$/.test(f) ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
+  rs.writeHead(200, { 'Content-Type': /\.js$/.test(f) ? 'text/javascript; charset=utf-8' : /\.css$/.test(f) ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8' });
   fs.createReadStream(f).pipe(rs);
 });
 let bad = 0;
