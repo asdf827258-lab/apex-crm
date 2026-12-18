@@ -2,7 +2,7 @@
    사장님 말씀 2026-12-14 「(DB영업 세일즈 행동 가이드북 v2 PDF) 이거 내 버전으로 전체 제작해줘」
 
    ── 보는 것 (브라우저 안 띄움) ──
-     [1] 앱에 달림 — 메뉴 표 · 언제 쓰는가(고객 만나기) · 옷 · 길 · 틀(iframe db-guide.html) · 배울 때 칩 · 신입 교과서 자료
+     [1] 앱에 달림 — 메뉴 표 · 언제 쓰는가(고객 만나기) · 옷 · 길 · 틀(iframe db-guide.html) · 배울 때 칩 · 정착 교과서 자료
      [2] 원본 뼈대가 다 섬 — 7단계 · 01~12장 · 부록 둘(3대 기본 · 용어 15)이 차례와 몸에 모두
      [3] 「📱 APEX 에서」 단추가 가리키는 화면이 메뉴 표(TABS)에 실제로 있다 · 파일 고리는 실제 파일
      [4] 남의 것을 옮기지 않음 — 남의 사업단 이름 · 전화번호 · 그림 파일(<img>) · 원본 사례 보험료 · QR 없음 (9번 · 1번 · 3번)
@@ -38,7 +38,7 @@ is(/db_guide:'meet'/.test(IX) && /db_guide:1[,}]/.test(IX), '언제 쓰는가 = 
 is(/else if\(tab==='db_guide'\)dyn\.innerHTML=renderDbGuidePage\(\);/.test(IX) && /function renderDbGuidePage\(\)/.test(IX) &&
    /<iframe src="db-guide\.html"/.test(IX), '길 · 틀 — db-guide.html 을 띄움(화법 한 권과 같은 틀)');
 is(/\['db_guide','🧭','DB 영업 행동 가이드북'\]/.test(IX), '「배울 때」 칩에 섬');
-is(/u:'db-guide\.html#c00'/.test(SD), '신입 4주 교과서 1주 자료에 섬');
+is(/u:'db-guide\.html#c00'/.test(SD), '정착 4주 교과서 1주 자료에 섬');
 
 console.log('\n[2] 원본 뼈대가 다 섬');
 const CH = [['c00', '7단계'], ['c01', 'TA 직후'], ['c02', 'AP까지 연락'], ['c03', 'AP 첫 만남'], ['c04', '준비물·질문지'],

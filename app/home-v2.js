@@ -3702,7 +3702,7 @@
     var sh = shortOn(), LY = layGet();
     return topHtml() + T(function () { return g.fstHtml('home'); }, '') +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
       (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
-      T(function () { return g.TSTEP ? g.TSTEP.html() : ''; }, '') +   /* ☀ 판 X1027 — 오늘의 한 걸음(today-step.js · 한 줄 · 받은 한마디 · 업적 사다리 · 지점장 팀 한마디) */
+      T(function () { return g.TSTEP ? g.TSTEP.html() : ''; }, '') +   /* ☀ 판 X1032 — 오늘의 한 걸음(today-step.js · 한 줄 · 받은 한마디 · 업적 사다리 · 지점장 팀 한마디) */
       (part(yrvHtml) || layMb(part(jvHtml))) +   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위 · 봤으면 한 줄) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
       /* ✂ 판 X819 — 사장님 말씀 (2026-12-11) 「4번은 … 뺄후보 3개 빼고, 3개는 펼치기 버튼을 제대로 만든뒤」.
@@ -3853,7 +3853,7 @@
   }
 
   /* 📚 공부 시트 (시안 9차 openStudy · 판 X514) — 오늘의 공부 하나 → 내 길 → 과정.
-     ★ 판 X888 — 「오늘의 공부」 = app/apex-grow.js 의 grNow() 그대로 (판 X939 — 내 길 = 🎓 신입 4주 교과서 대표 칸) — 신입 4주 교과서의 다음 과제,
+     ★ 판 X888 — 「오늘의 공부」 = app/apex-grow.js 의 grNow() 그대로 (판 X939 — 내 길 = 🎓 정착 4주 교과서 대표 칸) — 정착 4주 교과서의 다음 과제,
        그것을 마치면 📈 변액 과정의 다음 걸음. 진도는 그 화면이 남긴 요약을 읽기만(이 시트는 세지 않음 · 5번).
        성장 화면이 없는 판이면 이 칸만 빠집니다. */
   function studyNow() { return T(function () { return g.grNow(); }, null); }
@@ -3864,7 +3864,7 @@
         (N.d ? '<div class="d">' + E(strip(N.d)) + '</div>' : '') +
         (N.open ? '<button type="button" class="btn p" onclick="HOME_V2.close();' + E(N.open) + '">' + (N.done ? '다시 보기' : '시작하기') + '</button>' : '') + '</div>';
     }
-    if (N && can('sinip')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'sinip\')"><span class="e">🎓</span><div class="tx"><div class="t1">신입 4주 교과서 → 변액 과정</div>' +
+    if (N && can('sinip')) h += '<h2>내 길</h2><div class="list"><button type="button" class="li" onclick="HOME_V2.close();go(\'sinip\')"><span class="e">🎓</span><div class="tx"><div class="t1">정착 4주 교과서 → 변액 과정</div>' +
       '<div class="t2">' + E(N.done ? '두 길을 다 걸었어요' : ((N.i + 1) + '번째 길 · ' + N.t)) + '</div></div><span class="ar">›</span></button></div>';
     var L = dockItems('study').filter(function (it) { return it.id !== 'sinip'; }), n = STUDY_ALL ? L.length : 5;
     if (L.length) h += '<h2>과정 <small>' + L.length + '개</small></h2>' + dockRows(L.slice(0, n)) +
