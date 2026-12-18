@@ -216,8 +216,11 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     return 'deck:' + await f.evaluate(() => { const t = document.getElementById('ttl').textContent; for (let i = 0; i < APEX.count; i++) if (t.indexOf(' · ' + APEX.title(i)) >= 0) return APEX.title(i); return '?'; });
   };
   const deckDo = async fn => { const h = await sp.$('#famDeck iframe'); if (!h) return; await (await h.contentFrame()).evaluate(fn); };
+  /* 판 X1058 — 표지는 한 박자 더(넘기면 먼저 「왜 저에게」) — 두 번 넘겨야 이야기로 갑니다 */
   await sp.evaluate(() => goToId('s1')); await sp.evaluate(() => changeSlide(1));
-  ok(await where() === 'deck:보험이란', '보장분석 표지에서 「다음」 → 가족 설계 「보험이란」');
+  ok(await where() === 'main:s1', '보장분석 표지에서 첫 「다음」 → 표지에 머물며 「왜 저에게」');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:보험이란', '보장분석 표지에서 두 번째 「다음」 → 가족 설계 「보험이란」');
   await deckDo(() => APEX.prev());
   ok(await where() === 'main:s1', '「보험이란」 에서 「이전」 → 보장분석 표지로 돌아온다');
   await sp.evaluate(() => goToId('s1b')); await sp.evaluate(() => changeSlide(-1));

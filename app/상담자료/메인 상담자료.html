@@ -3112,6 +3112,20 @@
     #s1 .s1pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); max-width:none; width:auto;
       display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:center;
       text-align:left; overflow-y:auto; overscroll-behavior:contain; padding:0 clamp(28px,5vw,88px); }
+    /* 판 X1058 — 표지 한 박자: 「왜 저에게」 (아이스브레이킹) */
+    #s1 .s1-why{ display:none; margin:22px 0 0; padding:16px 0 0; border-top:1px solid rgba(200,173,116,.35); }
+    #s1.s1-why-on .s1-why{ display:block; animation:s1WhyIn .5s ease both; }
+    #s1.s1-why-on .s1-toc, #s1.s1-why-on .s1-bdg, #s1.s1-why-on .s1-sub, #s1.s1-why-on .s1-start-hint:not(.s1-hint2), #s1:not(.s1-why-on) .s1-hint2{ display:none; }
+    @keyframes s1WhyIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+    #s1 .s1-why-q{ font-family:var(--rr-serif); font-size:clamp(20px,2.1vw,30px); line-height:1.35; color:var(--rr-gold); }
+    #s1 .s1-why-a{ font-size:15px; color:#cfd8e6; margin:6px 0 14px; }
+    #s1 .s1-why ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    #s1 .s1-why li{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid rgba(200,173,116,.35); background:rgba(255,255,255,.04); min-width:0; }
+    #s1 .s1-why li i{ font-style:normal; font-size:22px; }
+    #s1 .s1-why li b{ font-size:16px; color:#fff; }
+    #s1 .s1-why li small{ font-size:13px; color:#cfd8e6; }
+    @media (max-width:900px){ #s1 .s1-why ul{ grid-template-columns:1fr; gap:6px; } #s1 .s1-why li{ flex-direction:row; align-items:baseline; gap:8px; padding:8px 10px; } #s1 .s1-why li small{ display:none; } }
+    @media print{ #s1 .s1-why{ display:block; } }
     /* 인쇄는 칸을 띠 사이에 띄우지 않습니다 — 떠 있으면 표지 높이가 0 이 되어 다음 장과 겹칩니다 */
     @media print{ #s1 .s1pb{ position:static; overflow:visible; padding:24px 40px; } }
     /* apex-deck.js 의 옛 표지 다듬기(동그란 사진 190px · 이름 58px · 가운데 금선)가 이 틀을 덮지 않게 — 이 덱에서만 */
@@ -3484,7 +3498,9 @@
             <li><b>04</b>가족 설계<small>배치 · 치료 · 보험료</small></li>
             <li><b>05</b>노후까지<small>맡기시면</small></li>
           </ol>
-          <div class="s1-foot"><span id="s1Date"></span><span class="s1-start-hint">화면을 넘겨 상담을 시작하세요 →</span></div>
+          <!-- 판 X1058 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다 (아이스브레이킹). 말은 fam-rail.js 의 FAM_WHY 한 곳 -->
+          <div class="s1-why" id="s1Why"></div>
+          <div class="s1-foot"><span id="s1Date"></span><span class="s1-start-hint">넘기시면 — 왜 저에게 맡기시는지부터 →</span><span class="s1-start-hint s1-hint2">넘기시면 — 우리 집 이야기부터 →</span></div>
         </div>
         <!-- 편집 가능한 자기소개 — 사진·이름은 ✏️ 편집 버튼 → profileData 와 실시간 연동 -->
         <div class="s1-me animate-up opacity-0 delay-2" id="s1Me">
@@ -11701,6 +11717,12 @@ ${JSON.stringify(insurances.map(i => ({
     }
     /* 가족 설계 장에서 넘기다 앞뒤가 이 덱의 장이면 — 덮개를 걷고 그 장으로 */
     function famDeckToMain(id) { famDeckClose(); goToId(id); }
+    /* 판 X1059 — 이야기 끝(맺음)의 「🧩 보험추천으로」. 앱 안이면 앱이 보험추천 화면을 연다(apex:reco) · 따로 열었으면 그 쪽으로 */
+    function famDeckToReco() {
+      famDeckClose();
+      try { if (window.parent && window.parent !== window) { window.parent.postMessage({ t: 'apex:reco' }, location.origin); return; } } catch (e) {}
+      location.href = '../insight-reco.html';
+    }
     /* 이 덱의 장이 이야기(fam-rail.js · FAM_MAIN)에 있으면 「다음 · 이전」 은 그 줄을 따른다.
        이야기 밖의 장(점들 · ☰ 로 바로 간 장)은 예전처럼 한 장씩 (헛것을 막지 않는다 — 8번) */
     function famStoryStep(dir) {
@@ -11826,7 +11848,7 @@ ${JSON.stringify(insurances.map(i => ({
        풀어 말할 것은 여기 대본에 장마다 박자(①②③)로. 「여쭐 말」 은 이야기 순서표(fam-rail.js)의 ask 한 곳에서 (5번).
        [분, 말할 것, 진행] — 숫자를 지어 넣지 않는다(1번) · 지급은 약관 · 심사, 세금은 요건 충족 시(2번) */
     var FAM_SAY = {   /* var — 덱이 처음 그려질 때(goTo)가 이 줄보다 먼저 올 수 있다 */
-      s1: [1, '안녕하세요, 오늘 시간 내 주셔서 고마워요. 저는 (이름) 이에요.<br>오늘은 상품 이야기는 안 할게요. <b>고객님 가족 이야기</b>부터 같이 볼게요.<br>순서는 다섯 가지예요 — 먼저 우리 집 돈, 왜 저희인지, 지금 보험 점검, 가족 설계, 그리고 노후까지요.<br>보시다가 궁금하신 건 언제든 끊고 물어보셔도 돼요.', '표지의 사진 · 이름은 「내 소개」 에서 옵니다. 「안 하셔도 된다」 는 말은 진심일 때만. 증권 사진이 있으시면 지금 아래 📎 띠로 먼저 받아 둡니다.'],
+      s1: [2, '① 안녕하세요, 오늘 시간 내 주셔서 고마워요. 저는 (이름) 이에요. 오늘은 상품 이야기는 안 할게요. <b>고객님 가족 이야기</b>부터 같이 볼게요.<br>② (넘기면) 그 전에 하나만 여쭤볼게요 — <b>혹시 지금 보험 증권, 어디 두셨는지 기억나세요?</b><br>· (웃으며) 괜찮아요, 대부분 그러세요. 그걸 대신 챙겨 드리는 사람이 저예요.<br>· 그래서 저는 세 가지를 해요. <b>여러 보험사를 같은 담보로</b> 비교해서 고르시게 하고, <b>아프실 때 제일 먼저</b> 전화 받아서 진료예약 · 동행 · 청구까지 같이 가요. 그리고 <b>해마다</b> 점검해서 노후 연금까지 한 사람이 봐요.<br>· 오늘은 그 첫날이에요. 궁금하신 건 언제든 끊고 물어보셔도 돼요.', '표지는 두 박자 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다. 사진 · 이름은 「내 소개」 에서 옵니다. 대답을 기다려 주세요(증권 위치를 모르시면 📎 띠로 「사진 한 장만 주셔도 돼요」).'],
       s1b: [1, '① 보험은 가입하는 날보다 <b>받는 날</b>이 더 중요해요.<br>② 가입할 땐 누구나 친절해요. 그런데 정말 아프실 때, 서류를 들고 병원 앞에서 혼자 계시면 안 되잖아요.<br>③ 그래서 저희는 보험을 파는 순간이 아니라, <b>받으시는 순간</b>까지 같이 있어요. 보험의 값은 그때 정해지거든요.<br>④ 지금부터 저희가 실제로 어떻게 하는지 보여 드릴게요.', '실제 지급 여부와 금액은 약관과 보험사 심사가 기준이라고 덧붙입니다.'],
       s5: [3, '① 말 한마디가 4,000만 원을 만든 이야기예요.<br>② 같은 병, 같은 보험인데도 병원에서 어떻게 말씀하셨는지, 서류를 어떻게 챙기셨는지에 따라 받는 돈이 달라져요.<br>③ (사례 카드를 하나 열며) 이건 실제로 받아 드린 알림이에요. 이름이랑 계좌는 가렸어요.<br>④ 위에 적힌 건 그동안 받아 드린 합계예요. 자랑하려는 게 아니라, 아프실 때 제가 옆에 있으면 이런 일이 생긴다는 걸 보여 드리고 싶어서요.', '카드 하나만 열어 보여 드립니다. 「누구나 이만큼 받는다」 로 들리지 않게 — 지급은 약관 · 심사 결과에 따릅니다. 개인정보 가림을 열기 전에 한 번 더 봅니다.'],
       s6: [3, '① 보험만 드리는 게 아니에요. 필요하실 때 이런 도움도 같이 드려요.<br>· <b>헬스케어</b> — 24시간 건강상담, 병원 · 의사 안내, 큰 병원 진료예약 대행, 간호사 동행 같은 거예요.<br>· <b>개인사업자 · 법인</b> — 요즘은 직장인분들도 절세나 노후 자금을 많이 궁금해하세요.<br>· <b>교통사고</b> — 보험사는 내 편만은 아니에요. 처음부터 같이 챙겨요.<br>· <b>손해사정사 협력</b> — 보험금 다툼이 생기면 전문가와 함께해요.<br>② 이 중에 요즘 제일 궁금하신 게 있으세요? (고르신 칸만 열어요)', '다 열지 말고 고객이 고른 한 칸만 엽니다. 헬스케어 서비스는 상품 · 회원 등급마다 다르니 안내서로 확인. 세제 혜택은 요건 충족 시에만 — 판단은 세무 전문가와 함께.'],
@@ -15270,6 +15292,13 @@ ${JSON.stringify(insurances.map(i => ({
     /* 열 때 한 번 — 표지의 들어오는 움직임이 끝난 뒤에 잽니다 */
     window.addEventListener('DOMContentLoaded', function () { setTimeout(msFitAll, 700); });
     function changeSlide(dir) {
+      /* 판 X1058 — 표지는 한 박자 더: 넘기면 먼저 「왜 저에게」 가 서고, 한 번 더 넘기면 다음 장 */
+      const s0 = slides[cur];
+      if (s0 && s0.id === 's1' && document.getElementById('s1Why')) {
+        const on = s0.classList.contains('s1-why-on');
+        if (dir > 0 && !on) { s0.classList.add('s1-why-on'); return; }
+        if (dir < 0 && on) { s0.classList.remove('s1-why-on'); return; }
+      }
       if (famStoryStep(dir)) return;
       const n = (cur + dir + total) % total;
       goTo(n);
@@ -15542,6 +15571,13 @@ ${JSON.stringify(insurances.map(i => ({
     var s1 = document.getElementById('s1'), me = document.getElementById('s1Me');
     if (!s1 || !me) return;
     function vis(e) { if (!e) return false; var c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && e.offsetWidth > 0; }
+      function s1WhyFill() {
+        const w = window.FAM_WHY, el = document.getElementById('s1Why'); if (!w || !el) return;
+        const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        el.innerHTML = '<div class="s1-why-q">“' + e(w.q) + '”</div><div class="s1-why-a">' + e(w.a) + '</div><ul>' +
+          w.rows.map(r => '<li><i>' + e(r[0]) + '</i><b>' + e(r[1]) + '</b><small>' + e(r[2]) + '</small></li>').join('') + '</ul>';
+        const bd = document.querySelector('#s1 .s1-bdg'); if (bd) bd.innerHTML = w.rows.map(r => '<li>' + e(r[1]) + '</li>').join('');
+      }
     function s1Fit() {
       var H = innerHeight, top = 0, bot = H;
       ['nameBtn', 'apiBtn', 'sectionTabs', 'hamBtn'].forEach(function (id) {
@@ -15567,7 +15603,7 @@ ${JSON.stringify(insurances.map(i => ({
     var nb = document.getElementById('nameBtnLabel');
     if (nb) new MutationObserver(apiPlace).observe(nb, { childList: true, characterData: true, subtree: true });
     window.s1Fit = s1Fit;
-    function all() { slot(); apiPlace(); s1Fit(); }
+    function all() { s1WhyFill(); slot(); apiPlace(); s1Fit(); }
     var d = new Date(), sd = document.getElementById('s1Date');
     if (sd) sd.textContent = d.getFullYear() + '. ' + String(d.getMonth() + 1).padStart(2, '0') + '.';
     addEventListener('resize', all);
