@@ -7,8 +7,8 @@
      [1] ★★ 싣기 — index.html 에 am-v2.js 한 줄(team-v2.js 바로 뒤) · 여는 단추는 새 오늘 화면 · 팀 한눈에만
      [2] ★★ 지점장 · 대표만 — hwhoCan 이 아니면 시트를 안 엶
      [3] ★★ 팀원 한 줄 — 출근 = 성장판 출근(lastAtt) · 미션 네 칸 = 그날 체크판(GB.ckIt) · 약속 = 배정 줄(AR.db) · 전화 = 팀 한눈에 그대로 · 못 읽으면 「…」
-     [4] ★★ 판 X1034 — 고른 팀의 팀원 카드만 · 출근 · 미션 · 약속 · 활동 0 은 검은 팀 머리 한 줄(누적 숫자 · 격려 · 할 일은 check-teamcare.js)
-     [X1034] ★★★ 지점장 · 팀장은 우리 팀만(팀 소속표) · 단장님은 지점 칸 전부
+     [4] ★★ 판 X1038 — 고른 팀의 팀원 카드만 · 출근 · 미션 · 약속 · 활동 0 은 검은 팀 머리 한 줄(누적 숫자 · 격려 · 할 일은 check-teamcare.js)
+     [X1038] ★★★ 지점장 · 팀장은 우리 팀만(팀 소속표) · 단장님은 지점 칸 전부
      [5] ★★ 카톡 문구 — 팀원 이름만(고객 이름 없음) · 복사만(있던 copyText) · 보내지 않음
      [6] ★★ 지점장 체크리스트 — 실행 체크판 지점장 표(CK_LDR a · b · c · d) 그대로 · ✓ 는 있던 ckToggle('day', id) · 칸 옆 숫자는 ①과 gbMiss
      [7] ★★ 서버에 묻지도 쓰지도 않음 · 이 기기에도 안 담음 · 13px 밑 글씨 없음
@@ -48,8 +48,8 @@ function box(opt) {
       ckIt: { u1: { [TD]: { d4: 1, d5: 1, d6: 1, d8: 1, d10: 1, d1: 1 } }, u3: { [TD]: { d4: 1, d5: 1 }, '2026-11-26': { d9: 1, d10: 1 } } }
     },
     AR: opt.ar === false ? { loaded: false } : { loaded: true, db: [
-      { id: 'a', who: 'u1', appt: TD + 'T16:30:00', name: '홍갑돌' }, { id: 'b', who: 'u1', appt: TD + 'T14:00:00', name: '임꺽정' },
-      { id: 'c', who: 'u3', appt: '2026-11-28T10:00:00', name: '성춘향' }, { id: 'd', who: 'u2', appt: null, name: '변학도' }].concat(opt.arX || []) },
+      { id: 'a', who: 'u1', appt: TD + 'T16:30:00+09:00', name: '홍갑돌' }, { id: 'b', who: 'u1', appt: TD + 'T14:00:00+09:00', name: '임꺽정' },
+      { id: 'c', who: 'u3', appt: '2026-11-28T10:00:00+09:00', name: '성춘향' }, { id: 'd', who: 'u2', appt: null, name: '변학도' }].concat(opt.arX || []) },
     TEAM_V2: { team: () => opt.team || [{ id: 'me', me: true, nm: '나', tm: '본부' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 12, zero: false },
       { id: 'u2', nm: '홍길순', tm: '건우TEAM', call: 0, zero: true }, { id: 'u3', nm: '홍판서', tm: '미은TEAM', call: null, zero: null }] },
     CK_LDR: LDR, ckLoad: sc => (sc === 'day' ? ck : {}), ckToggle: (sc, id) => { said.push(['ck', sc, id]); if (ck[id]) delete ck[id]; else ck[id] = 1; },
@@ -58,7 +58,7 @@ function box(opt) {
     HOME_V2: { sheet: h => { sheetEl.innerHTML = h; sheetEl.box = { innerHTML: '', set: 1 }; }, close: () => said.push(['close']) },
     teamV2Open: () => said.push(['teamV2Open']), teamV2Member: id => said.push(['teamV2Member', id]),
     arLoad: () => said.push(['arLoad']), gbLoad: () => said.push(['gbLoad']),
-    /* 💛 판 X1034 — 누가 보나: 기본은 대표(전 지점) · opt.role 이면 그 역할 · 팀 = 팀 소속표(arTeamOf — 이름으로 번호를 지음) */
+    /* 💛 판 X1038 — 누가 보나: 기본은 대표(전 지점) · opt.role 이면 그 역할 · 팀 = 팀 소속표(arTeamOf — 이름으로 번호를 지음) */
     osRole: () => opt.role || 'owner', osIsOwner: () => !opt.role || opt.role === 'owner', arMyId: () => 'me',
     arTeamOf: id => { const t = (opt.team || [{ id: 'me', tm: opt.myTm || '본부' }, { id: 'u1', tm: '건우TEAM' }, { id: 'u2', tm: '건우TEAM' }, { id: 'u3', tm: '미은TEAM' }]).find(x => x.id === id);
       const k = t ? (id === 'me' && opt.myTm ? opt.myTm : t.tm) : ''; return k && k !== '소속 없음' ? 'T:' + k : ''; },
@@ -97,7 +97,7 @@ console.log('\n[3] 팀원 한 줄 — 있던 칸만');
   is(JSON.stringify(by.u1.ap) === '["14:00","16:30"]' && by.u3.ap.length === 0 && by.u2.ap.length === 0, '약속 = 배정 줄(AR.db) 오늘 것만 · 시각 차례로 — 내일 약속 · 약속 없는 줄은 안 셈');
   B.g.amV2T('건우TEAM'); const hg = html(B); B.g.amV2T('미은TEAM'); const hm = html(B);
   is(/>홍길동<\/button>/.test(hg) && /<div class="old"><span>출근 ✓<\/span>/.test(hg) && /🤝 오늘 약속 2곳 · 14:00부터/.test(hg) && /📞 오늘 12통/.test(hg) && /📞 오늘 …/.test(hm),
-    '카드 안 작은 줄(판 X1034) — 출근 · 미션 · 약속 n곳 · 오늘 전화(못 읽은 분은 「…」)');
+    '카드 안 작은 줄(판 X1038) — 출근 · 미션 · 약속 n곳 · 오늘 전화(못 읽은 분은 「…」)');
   is(!/홍갑돌|임꺽정|성춘향|변학도/.test(h + hg + hm), '고객 이름은 한 글자도 안 나옴 — 약속은 곳 수 · 시각만');
   const N = box({ gb: false, ar: false }); N.g.amV2Open(); N.g.amV2T('건우TEAM'); const n = html(N);
   is(/<span>출근 …<\/span>/.test(n) && /<span>미션 …<\/span>/.test(n) && /🤝 …/.test(n) && !/<em>출근 전<\/em>/.test(n) && !/0\/4/.test(n),'아직 못 읽었으면 「…」 — 「출근 전」 · 「0/4」 라고 안 적음(1번)');
@@ -106,7 +106,7 @@ console.log('\n[3] 팀원 한 줄 — 있던 칸만');
 
 console.log('\n[4] 줄 차례 · 칸 누르기');
 {
-  /* 💛 판 X1034 — 출근 · 미션 · 약속 · 활동 0 네 칸은 검은 팀 머리 한 줄로(칸을 눌러 거르던 자리는 지점 칸이 대신) */
+  /* 💛 판 X1038 — 출근 · 미션 · 약속 · 활동 0 네 칸은 검은 팀 머리 한 줄로(칸을 눌러 거르던 자리는 지점 칸이 대신) */
   const B = box(); B.g.amV2Open(); B.g.amV2T('건우TEAM'); let h = html(B);
   const order = []; h.replace(/class="nm" onclick="amV2Member\('[^']*'\)">([^<]+)<\/button>/g, (m, n) => { order.push(n); return m; });
   is(order.join('|') === '홍길동|홍길순', '고른 팀의 카드만 — ' + order.join('|'));
@@ -175,7 +175,7 @@ console.log('\n[X788] 👥 팀별로 · 지점장은 내 팀 (사장님 말씀 2
   const ix = ['[11/27(금) 아침 점검 · 3개 팀]', '📊 전체 출근 2 / 3명 · 어제 목표 달성 1명', '━ 건우TEAM 1명 ━', '━ 미은TEAM 1명 ━', '━ 소속 없음 1명 ━', '🏆 오늘 30P'].map(k => c.indexOf(k));
   is(ix.every(x => x >= 0) && ix.every((x, i) => !i || x > ix[i - 1]), '팀이 둘 이상 — 📊 전체 한 줄 → 팀마다 「━ ○○팀 n명 ━」 덩이(「소속 없음」 은 맨 끝) → 600클럽 · 구호');
   is(/━ 건우TEAM 1명 ━\n✅ 출근 1 \/ 1명\n🏆 어제\(11\/26\) 목표 달성 👏 홍길동 34/.test(c) && /━ 미은TEAM 1명 ━\n✅ 출근 0 \/ 1명 · ⏰ 출근 전 1명\n📵 어제 기록 없음 1명/.test(c), '덩이마다 그 팀 사람만 센 출근 · 🏆 · 📵');
-  /* 💛 판 X1034 — 팀 칩 자리 = 지점 칸(이름 · 인원 · 통화 · 계약 · 상태 인원) · 아무 칸도 안 고르면 카드 없이 안내 */
+  /* 💛 판 X1038 — 팀 칩 자리 = 지점 칸(이름 · 인원 · 통화 · 계약 · 상태 인원) · 아무 칸도 안 고르면 카드 없이 안내 */
   const chips = []; h.replace(/class="tch bc( on)?" onclick="amV2T\('([^']*)'\)"><b>([^<]+)<\/b>(\d+)명/g, (m, on, k, n, x) => { chips.push((on ? '*' : '') + n + x); return m; });
   is(chips.join('|') === '건우TEAM1|미은TEAM1|소속 없음1', '시트 맨 위 지점 칸 — 팀마다 사람 수(「소속 없음」 은 맨 끝) ← ' + chips.join('|'));
   is(!/class="mc"/.test(h) && /지점 칸을 누르면 그 팀원 카드가 펼쳐져요/.test(h), '처음(아무 칸도 안 고름)엔 카드 없이 안내 한 줄 — 47명을 한 번에 늘어놓지 않음');
@@ -202,9 +202,9 @@ console.log('\n[X788] 👥 팀별로 · 지점장은 내 팀 (사장님 말씀 2
     /if\(ids\[i\]===me\|\|\(myTeam&&t===myTeam\)\)out\.push\(ids\[i\]\);/.test(IX), '지점장이 자기 팀만 보는 건 있던 명단(hwhoRoster — 대표 · 본부장 말고는 내 팀만) 그대로');
 }
 
-console.log('\n[X812 → X1034] 🏠 지점장 · 팀장은 우리 팀만 · 단장님은 전 지점 (사장님 말씀 2026-12-18 「각 리더들이, 또는 내가 전체적인 관리」)');
+console.log('\n[X812 → X1038] 🏠 지점장 · 팀장은 우리 팀만 · 단장님은 전 지점 (사장님 말씀 2026-12-18 「각 리더들이, 또는 내가 전체적인 관리」)');
 {
-  /* 판 X812 의 「전 팀이 보이는 지점장은 처음에 내 팀 칩」 은 판 X1034 부터 「지점장은 처음부터 끝까지 우리 팀만」 으로 좁힘 */
+  /* 판 X812 의 「전 팀이 보이는 지점장은 처음에 내 팀 칩」 은 판 X1038 부터 「지점장은 처음부터 끝까지 우리 팀만」 으로 좁힘 */
   const tm = [{ id: 'me', me: true, nm: '나', tm: '건우TEAM' }, { id: 'u3', nm: '홍판서', tm: '소속 없음' }, { id: 'u1', nm: '홍길동', tm: '건우TEAM' }, { id: 'u2', nm: '홍길순', tm: '미은TEAM' }];
   const on = h => { const m = h.match(/class="tch bc on" onclick="amV2T\('([^']*)'\)"/); return m ? m[1] : '(없음)'; };
   let B = box({ team: tm, role: 'branch_manager' }); B.g.amV2Open(); let h = html(B);

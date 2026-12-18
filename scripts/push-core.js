@@ -719,7 +719,7 @@ async function claudePush(m) {
   return { ok: sent > 0, sent: sent, gone: gone, failed: failed, phones: phones, unknown: unknown };
 }
 
-/* ══ 💛 판 X1034 — <b>팀 챙김 알람</b> (사장님 말씀 2026-12-18 「APEX로 알람 띄울 수 있도록 하고, 도움 필요하다고 하면 각 리더와 내게 알람이 뜨도록」) ══
+/* ══ 💛 판 X1038 — <b>팀 챙김 알람</b> (사장님 말씀 2026-12-18 「APEX로 알람 띄울 수 있도록 하고, 도움 필요하다고 하면 각 리더와 내게 알람이 뜨도록」) ══
    앱(app/team-care.js)이 한마디를 담은 <b>바로 뒤</b>에 push?a=care 로 그 줄 id 하나만 보냅니다. 서버가 장부를 다시 읽어 확인합니다.
    · nudge — 보낸 사람이 그 줄의 from_user 이고 · 10분 안 · 받는 팀원의 팀장 · 지점장(같은 팀) 또는 대표 · 관리자 → 받는 팀원 폰
    · help  — 누른 사람이 그 줄의 to_user 이고 · 지금 「도와주세요」 · 10분 안 → 그 팀원의 팀장 · 지점장(팀 소속표) 폰.

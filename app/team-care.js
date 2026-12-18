@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   team-care.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일</b> (판 X1034)
+   team-care.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일</b> (판 X1038)
 
    사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
    그걸 팀별로 정리해 두는 것이 제일 중요」 → 시안(코드\팀관리_시안) 「응, 이대로」.
@@ -39,7 +39,7 @@
     var s = { wk: null, avg3: null, ap28: null, mc: null, cum: null, last: null, lastDays: null, prev: null, join: null, dayCalls: null, d14: null };
     if (calls) {
       var w0 = weekStart(now), p0 = w0 - 21 * DAY, a0 = now - 28 * DAY, wk = 0, pv = 0, ap = 0, last = null, dbs = {}, nDb = 0;
-      var b0 = dayStart(now) - 13 * DAY, d14 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   /* 📊 판 X1034 — 최근 14일 하루 통화(맨 끝 = 오늘) */
+      var b0 = dayStart(now) - 13 * DAY, d14 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   /* 📊 판 X1038 — 최근 14일 하루 통화(맨 끝 = 오늘) */
       calls.forEach(function (c) {
         var t = c && c.call_at ? Date.parse(c.call_at) : NaN; if (isNaN(t) || t > now) return;
         if (t >= b0) d14[Math.min(13, Math.floor((t - b0) / DAY))]++;
@@ -87,7 +87,7 @@
     if (!s.avg3) return null;
     var r = s.wk / s.avg3; return r >= 2 ? Math.floor(r) + '배' : (Math.round(r * 10) / 10) + '배';
   }
-  /* ── 📋 판 X1034 — 그 사람 <b>실제 일감</b>(앱이 이미 읽은 배정 DB 줄 AR.db 그대로 · 새로 안 읽음) ──
+  /* ── 📋 판 X1038 — 그 사람 <b>실제 일감</b>(앱이 이미 읽은 배정 DB 줄 AR.db 그대로 · 새로 안 읽음) ──
      rows = [{ who, name, appt, n, last, got, closed, cAt, k }] · k = 단계 칸(APEX_STAGE.posOf · 앱 쪽에서 붙임)
      · 오늘 약속 = 약속 시각이 오늘(KST)
      · 결과 안 적은 약속 = 지난 30일 안 약속인데 그날 · 그 뒤 통화 기록이 없음(계약 · 닫힘 · 청약/증권 칸은 뺌)
@@ -219,7 +219,7 @@
     return o;
   }
   function rank(s) { var st = states(s); for (var i = 0; i < ST_ORDER.length; i++) if (st.indexOf(ST_ORDER[i]) >= 0) return ST_ORDER[i] === 'rest' ? 9 : i; return 5; }
-  /* ── 🔔 판 X1034 — 폰 알람 글 · 누구에게(서버 push-core.js carePush 가 이 파일을 그대로 읽음 · 두 벌 안 둠) ──
+  /* ── 🔔 판 X1038 — 폰 알람 글 · 누구에게(서버 push-core.js carePush 가 이 파일을 그대로 읽음 · 두 벌 안 둠) ──
      · 💛 한마디 → 받은 팀원 한 사람 폰. 보내는 사람이 그분의 팀장 · 지점장(같은 팀) 또는 대표 · 관리자일 때만
        (= 앱의 apex_req_i_lead 와 같은 자: profiles.team_id 같음 · 또는 팀 소속표 team_members 같은 팀).
      · 🙋 도와주세요 → 그 팀원의 팀장 · 지점장(팀 소속표 기준 · 활동 중) 폰. ★ 대표 · 관리자 · 마스터에게는 안 보냄

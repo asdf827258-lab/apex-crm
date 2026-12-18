@@ -28,7 +28,7 @@
    ── 깨지지 않게 ─────────────────────────────────────────────────
      · 서버에 새로 묻지 않습니다 — 있던 gbLoad · arLoad 를 안 읽었을 때만 부름.
      · 시트는 새 오늘 화면의 그 시트(HOME_V2.sheet) — 새 화면을 끄면 들어오는 단추도 같이 사라짐.
-   ── 💛 판 X1034 · 사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
+   ── 💛 판 X1038 · 사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
       그걸 팀별로 정리해 두는 것이 제일 중요」 → 시안(코드\팀관리_시안) 「응, 이대로」 ─────────────────────
      · 맨 위 팀 칩 자리 = <b>지점(팀) 칸</b>: 칸마다 인원 · 이번 주 통화 · 이번 달 계약 · 🔥 ✅ 🎉 💤 🌱 인원 — 누르면 그 팀만 펼침.
      · 팀 머리(검은 띠): 팀 · 팀장 · 이번 주 통화 · 28일 약속 · 이번 달 계약(누적) · 상태별 인원.
@@ -102,7 +102,7 @@
       '.am2 .tch small{font-size:13px;color:var(--sub3);margin-left:2px}.am2 .tch.on{background:var(--ink);color:#fff}.am2 .tch.on small{color:#D1D6DB}',
       '.am2 .tgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--sub);padding:14px 0 4px;border-top:6px solid var(--line2)}',
       '.am2 .tgh:first-child{border-top:0}.am2 .tgh span{font-size:13px;color:var(--sub3)}',
-      /* 💛 판 X1034 — 지점 칸 · 검은 띠 · 팀원 카드(시안 그대로) */
+      /* 💛 판 X1038 — 지점 칸 · 검은 띠 · 팀원 카드(시안 그대로) */
       '.am2 .brs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}',
       '.am2 .bc{display:block;text-align:left;border:1px solid #E5E8EB;border-radius:14px;padding:10px 11px;background:#fff;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;min-height:44px}',
       '.am2 .bc b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}.am2 .bc .bt{display:block;margin-top:4px;font-size:13px}',
@@ -126,7 +126,7 @@
       '.am2 .act .p{background:#3182F6;border-color:#3182F6;color:#fff}.am2 .act .on{background:#E8F7EE;border-color:#0F9D58;color:#0F9D58}.am2 .act .dis{color:#8B95A1;border-style:dashed}',
       '.am2 .sent{font-size:13px;font-weight:700;color:#1A56DB;margin-top:8px}',
       '.am2 .more{text-align:center;font-size:13px;color:var(--sub2);padding:10px;border:1px dashed #D1D6DB;border-radius:12px;margin-bottom:10px}',
-      /* 💛 판 X1034 ＋ 사장님 말씀 「조금만 더 디테일하고」 — 14일 막대 · 600클럽 · 할 일 「왜」 · 🙋 도움 요청(빨갛지 않게) */
+      /* 💛 판 X1038 ＋ 사장님 말씀 「조금만 더 디테일하고」 — 14일 막대 · 600클럽 · 할 일 「왜」 · 🙋 도움 요청(빨갛지 않게) */
       '.am2 .todo small{font-size:13px;color:#6B7684}',
       '.am2 .flow{display:flex;align-items:flex-end;gap:10px;margin:0 0 8px}.am2 .flow .bl{flex:1;min-width:0}',
       '.am2 .flow .bl span{display:block;font-size:13px;color:var(--sub2);margin-bottom:3px}',
@@ -156,8 +156,10 @@
   function apptsOf(id) {
     var td = today();
     if (!T(function () { return g.AR.loaded; }, false)) return null;
-    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.who === id && r.appt && String(r.appt).slice(0, 10) === td; })
-      .map(function (r) { return String(r.appt).slice(11, 16); }).sort();
+    /* 💛 판 X1038 — 약속 시각은 서버가 UTC 로 줍니다(14:00 → 05:00+00). 글자를 그대로 자르면 9시간 어긋나 KST 로 읽어 씁니다 */
+    var kd = function (r) { var t = Date.parse(r.appt); return isNaN(t) ? '' : new Date(t + 9 * 3600000).toISOString(); };
+    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.who === id && r.appt && kd(r).slice(0, 10) === td; })
+      .map(function (r) { return kd(r).slice(11, 16); }).sort();
   }
   /* ══ 🏆 판 X780 — 600클럽 어제 · 오늘 점수 (사장님 말씀 2026-12-08 「응 자동으로」 — 아침점검 카톡 🏆 · 🟡 · 👥 줄) ══
      팀원 폰이 오늘 화면을 그릴 때 내 daily_checks c600 줄에 적어 둔 총점(tp · 창마다 [점수, 시각])을 <b>읽기만</b> 합니다.
@@ -221,7 +223,7 @@
     var B = GBo(), on = {}, has = !!(B && B.loaded && B.rows && B.rows.length);
     if (has) B.rows.forEach(function (r) { if (r && r.id) on[r.id] = 1; });
     var L = (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me && (!has || on[t.id]); });
-    /* 💛 판 X1034 — 지점장 · 팀장은 우리 팀만(팀 소속표) · 내 팀을 모르면 아무도 안 세움 */
+    /* 💛 판 X1038 — 지점장 · 팀장은 우리 팀만(팀 소속표) · 내 팀을 모르면 아무도 안 세움 */
     if (boss()) return L;
     var mt = myTeamId(); if (!mt) return [];
     return L.filter(function (t) { return T(function () { return g.arTeamOf(t.id); }, '') === mt; });
@@ -357,7 +359,7 @@
       '<div class="foot">실행 체크판 지점장 탭과 같은 칸이에요 — 여기서 누르면 거기도, 달력도 같이 바뀌어요</div>';
   }
 
-  /* ── 💛 판 X1034 — 팀원 카드 ─────────────────────────────────────── */
+  /* ── 💛 판 X1038 — 팀원 카드 ─────────────────────────────────────── */
   function TC() { return T(function () { return g.TEAM_CARE; }, null); }
   var ROLE = { member: '팀원', leader: '팀장', branch_manager: '지점장', master: '마스터', admin: '관리자', owner: '대표' };
   function gbRow(id) { var o = null; (T(function () { return GBo().rows; }, []) || []).forEach(function (r) { if (r && r.id === id) o = r; }); return o; }
@@ -451,7 +453,7 @@
   }
   function html() {
     c6Load(rosterIds());   /* 🏆 판 X780 — 명단 먼저 읽고 · 판 X784 — 테스트 계정 뺀 같은 명단 */
-    T(function () { TC().load(rosterIds(), function () { repaint(); }); return 0; }, 0);   /* 💛 판 X1034 — 누적 숫자(1분에 한 번) */
+    T(function () { TC().load(rosterIds(), function () { repaint(); }); return 0; }, 0);   /* 💛 판 X1038 — 누적 숫자(1분에 한 번) */
     var A = team();
     if (!A.length) return '<h1>☀️ 팀 아침 점검</h1><div class="wait">' + (!ready() ? '팀 명단을 읽는 중이에요…' : boss() ? '보여 드릴 팀원이 없어요' : myTeamId() ? '팀 소속표에 우리 팀원이 아직 없어요' : '팀 소속표에 내 팀이 없어요 — 설정 「팀원 권한 관리」 에서 팀을 정하면 우리 팀이 보여요') + '</div>' + ckHtml(counts([]));
     var ks = teamsOf(A);
@@ -492,8 +494,8 @@
   }
   function setQ(k) { S.q = S.q === k ? '' : k; repaint(); }
   function ck(id) { try { g.ckToggle('day', id); } catch (e) {} repaint(); }
-  function setT(k) { S.want = false; S.tm = k && S.tm !== k ? k : ''; S.q = ''; repaint(); }   /* 💛 판 X1034 — 펼친 칸을 다시 누르면 접힘 */
-  /* 💛 판 X1034 — 보내기 · 칭찬은 우리 팀원(명단 안)에게만 · 하루 한 번(TEAM_CARE.send 가 막음) */
+  function setT(k) { S.want = false; S.tm = k && S.tm !== k ? k : ''; S.q = ''; repaint(); }   /* 💛 판 X1038 — 펼친 칸을 다시 누르면 접힘 */
+  /* 💛 판 X1038 — 보내기 · 칭찬은 우리 팀원(명단 안)에게만 · 하루 한 번(TEAM_CARE.send 가 막음) */
   function inScope(id) { return rosterIds().indexOf(id) >= 0; }
   function findT(id) { var o = null; team().forEach(function (t) { if (t.id === id) o = t; }); return o; }
   function send(id) {
@@ -507,7 +509,7 @@
     var c = careOf(t, {}), i = rosterIds().indexOf(id);
     C.send(id, C.rule.praiseText(c ? c.s : null, i), inScope, function () { repaint(); }); repaint();
   }
-  /* 🙋 판 X1034 — 도움 요청 줄 · 알람(?tc=help.<id>)을 누르면 그분 팀을 펴고 그 카드로. 카드가 그려졌으면 true */
+  /* 🙋 판 X1038 — 도움 요청 줄 · 알람(?tc=help.<id>)을 누르면 그분 팀을 펴고 그 카드로. 카드가 그려졌으면 true */
   function isOpen() { var sh = el('hv2Sheet'); return !!(sh && sh.classList.contains('on') && sh.querySelector('.am2[data-am]')); }
   function help(id) {
     if (!T(function () { return g.hwhoCan(); }, false)) return false;
