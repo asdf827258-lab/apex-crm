@@ -1464,7 +1464,7 @@ body[data-sample] #finSampleBar{display:block}
 #finEmptyCard .fnv-alt button{border:0;background:none;padding:6px 2px;min-height:36px;color:var(--sg-ink);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @keyframes fnvFlash{0%,100%{box-shadow:0 0 0 0 rgba(80,37,255,0)}30%,70%{box-shadow:0 0 0 4px rgba(80,37,255,.35)}}
 .fnv-flash{animation:fnvFlash 1.2s ease-in-out 2;border-radius:12px}
-@media screen{.tab-pane .card-tag,.report-kicker{display:none!important}}
+@media screen{.tab-pane .card-tag,.tab-pane .sec-tag:not(.fnv-tag),.tab-pane .pr-kicker,.tab-pane .fnv-en,.report-kicker{display:none!important}}
 .ff-wk{margin-top:12px;min-height:44px;border:0;border-radius:12px;background:#191F28;color:#FFFFFF;font:inherit;font-size:15px;font-weight:700;padding:0 16px;cursor:pointer}
 .wk-doors{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .wk-doors button{min-height:48px;border:1px solid #E8EAEE;border-radius:14px;background:#FFFFFF;color:#191F28;font:inherit;font-size:15px;font-weight:700;text-align:left;padding:10px 14px;cursor:pointer}
@@ -6131,7 +6131,7 @@ function renderTotalReport(){
   var h='';
 
   h+='<div style="border-radius:20px;padding:30px 34px;background:linear-gradient(135deg,#191F28 0%,#191F28 60%,#1B64DA 100%);color:#FFFFFF;margin-bottom:14px">'+
-    '<div style="font-size:var(--t6,13px);font-weight:800;letter-spacing:2px;color:#EAF3FF">TOTAL FINANCIAL REPORT</div>'+
+    '<div class="fnv-en" style="font-size:var(--t6,13px);font-weight:800;letter-spacing:2px;color:#EAF3FF">TOTAL FINANCIAL REPORT</div>'+
     '<div style="font-size:29px;font-weight:800;letter-spacing:-1.2px;margin-top:8px;line-height:1.3">'+trEsc(c.name)+'님의<br>종합 재무 정리표</div>'+
     '<div style="font-size:var(--t6,13px);color:#EAF3FF;margin-top:10px;line-height:1.7">흩어져 있던 걸 한 장에 모았습니다. 지금 잘 하고 계신 것과, 조금만 손보면 되는 것을 나눠서 정리했습니다.</div>'+
     '<div style="font-size:var(--t6,13px);color:#EAF3FF;margin-top:14px">'+today+' 기준 · '+c.age+'세 · 은퇴까지 '+c.left+'년</div>'+

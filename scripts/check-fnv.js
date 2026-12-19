@@ -46,8 +46,13 @@ let bad = 0; const is = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); 
     await p.click('.top-tab-grid .report-tab:has-text("돈의 흐름")'); await p.waitForTimeout(1200);
     const head = await p.evaluate(() => { const h = document.querySelector('#tab-cashflow .sec-hd'); const r = h.getBoundingClientRect(); return { top: Math.round(r.top), h: innerHeight }; });
     is(head.top >= -10 && head.top < head.h * 0.5, '[6] 메뉴를 누르면 그 화면 머리가 화면 위쪽으로 온다 — ' + head.top + 'px / ' + head.h);
-    const en = await p.evaluate(() => [...document.querySelectorAll('#tab-cashflow *, #tab-dashboard *, .report-kicker')].filter((e) => e.children.length === 0 && e.offsetParent && /^[A-Z][A-Z0-9 ·&\-\/+]{6,}$/.test(e.textContent.trim())).map((e) => e.textContent.trim()));
-    is(!en.length, '[4] 영어 머리글이 화면에 안 보인다' + (en.length ? ' — ' + en.slice(0, 3).join(', ') : ''));
+    /* [4] 아홉 화면을 다 엽니다 — 두 화면만 보다가 보장 점검 · 한 장 정리에 남은 머리글을 놓쳤습니다(가상 상담에서 찾음) */
+    const en = [];
+    for (const t of ['dashboard', 'cashflow', 'factcheck', 'insurance', 'invest', 'realestate', 'edufund', 'inherit', 'total']) {
+      await p.evaluate((t) => switchTab(t), t); await p.waitForTimeout(500);
+      en.push(...await p.evaluate((t) => [...document.querySelectorAll('#tab-' + t + ' *, .report-kicker')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && /^[A-Z][A-Z0-9 ·&\-\/+.]{5,}$/.test(n.textContent.trim()))).map((e) => t + ':' + e.textContent.trim().slice(0, 30)), t));
+    }
+    is(!en.length, '[4] 아홉 화면 어디에도 영어 머리글이 안 보인다' + (en.length ? ' — ' + en.slice(0, 3).join(', ') : ''));
     is(!(await p.evaluate(() => [...document.querySelectorAll('button')].some((x) => /보고서 새로고침/.test(x.textContent) && !/보험/.test(x.textContent)))), '[5] 「보고서 새로고침」 단추가 없다 — 칸에 적으면 바로 바뀐다');
     is(!errs.length, '페이지 오류 0' + (errs.length ? ' — ' + errs[0] : ''));
     await p.close();
