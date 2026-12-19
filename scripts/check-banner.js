@@ -144,7 +144,8 @@ const DRAW = (skin) => {
   sec('[5] ★★ 사진이 서버로 안 나간다');
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
+  /* 🏷 판 X984 — apex-onm.js(조직 이름을 우리 조직에만 · 글만 바꾸고 아무것도 안 보냄)는 같은 폴더의 재료로 셈 */
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -323,7 +324,7 @@ const DRAW = (skin) => {
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
-  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|banner\/)/.test(r.u));
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[17] ★★ 열둘 연달아 — 빈 그림 0');

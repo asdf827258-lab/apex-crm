@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   check-wkrep.js — 📅 <b>주간 보고서 — 팀원마다 자기 것을 받나</b> (판 X974)
+   check-wkrep.js — 📅 <b>주간 보고서 — 팀원마다 자기 것을 받나</b> (판 X1064)
 
    사장님 말씀 (2026-12-16) 「주간보고서를 각자 팀원들이 받을수 있도록 만들어주고 …
    CRM 사용설명서와 루틴을 분석해서 만들어보자」.
@@ -76,7 +76,7 @@ console.log('\n[1] 싣기 · 받는 길');
   const G = box(); const r = G.g.wkrGo();
   is(r === 'home', 'wkrGo 는 첫 화면을 오늘로 돌려줌');
   is(/g\.location\.hash === '#wkrep'[\s\S]{0,80}replaceState/.test(WK), '열면 주소의 #wkrep 을 지움 — 새로 고쳐도 또 안 뜸');
-  is(/var wkB = T\(function \(\) \{ return g\.WKREP\.btnHtml\(\); \}, ''\);/.test(HV) && /<span class="hb">' \+ jvB \+ meB \+ wkB \+ '<\/span>/.test(HV), '새 오늘 화면 인사 줄 오른쪽 📅 — 🤖 · 🙋 뒤 맨 끝(앞 두 단추 차례 그대로)');
+  is(/var wkB = T\(function \(\) \{ return g\.WKREP\.btnHtml\(\); \}, ''\);/.test(HV) && /<span class="hb">' \+ (?:yb \+ )?jvB \+ meB \+ wkB \+ '<\/span>/.test(HV), '새 오늘 화면 인사 줄 오른쪽 📅 — (🤖 어제) · 🤖 · 🙋 뒤 맨 끝(앞 단추 차례 그대로)');
   is(/typeof g\.wkrOpen === 'function' \? '<div class="list"[^']*'?[\s\S]{0,200}wkrOpen\(\)/.test(TM), '🙋 나 시트에 「내 주간 보고서」 한 줄(누구나)');
 }
 

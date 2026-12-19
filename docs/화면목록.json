@@ -1,8 +1,8 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-15 10:39",
+  "뽑은판": "2026-12-19 10:00",
   "갈래수": 16,
-  "화면수": 134,
+  "화면수": 137,
   "메뉴에서는수": 31,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
@@ -30,7 +30,7 @@
           "id": "med_disclosure",
           "icon": "🩺",
           "title": "알릴의무/보험금찾아줌",
-          "hide": false
+          "hide": true
         },
         {
           "id": "c600",
@@ -142,6 +142,12 @@
           "id": "frmake",
           "icon": "🔀",
           "title": "보장분석 전&후 만들기",
+          "hide": true
+        },
+        {
+          "id": "reco",
+          "icon": "🧩",
+          "title": "보험추천 · 가족 한 장",
           "hide": true
         },
         {
@@ -319,7 +325,7 @@
         {
           "id": "sinip",
           "icon": "🎓",
-          "title": "신입 4주 교과서",
+          "title": "정착 4주 교과서",
           "hide": false
         },
         {
@@ -517,6 +523,12 @@
     {
       "group": "자료 조회",
       "items": [
+        {
+          "id": "fee_find",
+          "icon": "💰",
+          "title": "수수료·시책 찾기",
+          "hide": false
+        },
         {
           "id": "ref_find",
           "icon": "🔎",
@@ -769,6 +781,12 @@
           "id": "banner3w",
           "icon": "🏆",
           "title": "3W 축하 배너",
+          "hide": true
+        },
+        {
+          "id": "awards_ppt",
+          "icon": "🏅",
+          "title": "시상식 PPT",
           "hide": true
         },
         {

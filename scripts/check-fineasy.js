@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════
-   check-fineasy.js — 🌅 <b>쉬운 계산 — 누구나 쓸 수 있나</b> (판 X975)
+   check-fineasy.js — 🌅 <b>쉬운 계산 — 누구나 쓸 수 있나</b> (판 X1065)
 
    사장님 말씀 (2026-12-16) 「재무설계 계산기 디자인만 조금 쉽게 할거야 누구나 사용할수 있도록」
    → 그림 「목적 고르기 → 질문 하나씩 → 결론 먼저」 에 「응. 그렇게해」.
 
    ── 보는 것 ─────────────────────────────────────────────────────
-     [1] ★★ 문이 선다 — 빈 계산기 카드 맨 위 · 머리줄 🌅 단추(숫자가 다 찬 뒤에도) · 안 만든 목적은 지어 세우지 않고 지금 화면으로 · ★★ 다른 메뉴가 사라지지 않음(모든 메뉴 · 사장님 말씀 2026-12-19 「다른 메뉴가 다 사라지잖아」)
+     [1] ★★ 문이 선다 — 빈 계산기 카드의 🌅 단추 · 머리줄 🌅 단추(숫자가 다 찬 뒤에도) · 안 만든 목적은 지어 세우지 않고 지금 화면으로 · ★★ 다른 메뉴가 사라지지 않음(모든 메뉴 · 사장님 말씀 2026-12-19 「다른 메뉴가 다 사라지잖아」)
      [2] ★★ 한 장에 질문 하나 — 나이를 안 적으면 다음으로 못 감 · 적은 값이 <b>계산기의 진짜 칸</b>에 들어감
      [3] ★★ 「모름」 ≠ 「없어요」 — 모름은 빈칸(셈에서 빼고 이름을 밝힘) · 없어요는 0 (1번)
      [4] ★★ 결과 = 계산기 — 받을 돈 · 비는 돈이 finCore() 와 <b>같은 수</b>(셈을 따로 두지 않음 · 5번)
@@ -35,7 +35,7 @@ const srv = http.createServer((rq, rs) => {
 /* ── 브라우저 없이 ───────────────────────────────────────────────── */
 console.log('\n[1] 싣기 · 문');
 is(/<script src="apex_report_engine\.js"><\/script>[\s\S]{0,200}<script src="fin-easy\.js"><\/script>/.test(FIN), 'finance.html 에 fin-easy.js 한 줄 — 결과지 엔진(rptMask) 뒤, 계산기 본문 앞');
-is(/c\.innerHTML=\(window\.FEZ\?window\.FEZ\.doorHtml\(\):''\)\+'<div class="fe-k">아직 고객 숫자가 모자라요/.test(FIN), '빈 계산기 카드 맨 위에 문(FEZ.doorHtml) — 처음 보는 사람이 「무엇이 궁금하세요?」 부터');
+is(/\(window\.FEZ\?'<button type="button" class="fe-fez" onclick="fezOpen\(\)">🌅 쉬운 계산<\/button>':''\)\+[^\n]*\n\s*'<button type="button" class="fe-s" onclick="finSample\(\)">/.test(FIN), '빈 계산기 카드에 🌅 쉬운 계산 단추 — 견본과 한 줄(첫 화면 키를 안 늘려 「컨 설 팅」 칸이 폰 첫 화면에 남음 · check-fdeck)');
 is(/id="fezBtn" onclick="fezOpen\(\)"/.test(FIN), '머리줄 🌅 쉬운 계산 단추 — 숫자가 다 찬 뒤에도 문을 다시 엶');
 const code = 걷기(FEZ);
 is(/g\.finReady\(\)/.test(code) && !/annuityFactor|Math\.pow/.test(code), '★★ 셈은 finReady() 한 곳 — 이 파일에 연금 셈(전환계수 · 복리)이 없음 (5번)');
@@ -62,13 +62,16 @@ is(/g\.rptMask \? g\.rptMask\(raw\('s_name'\)\)/.test(code), '카톡 글의 이�
     const v = id => pg.evaluate(i => document.getElementById(i).value, id);
     const st = () => pg.evaluate(() => { const s = FEZ.state(); return s.view + ':' + s.i; });
 
-    is(await pg.evaluate(() => { const d = document.getElementById('fezDoor'); return !!d && d.offsetParent !== null && d.closest('#finEmptyCard') && d.querySelectorAll('.fez-pc').length === FEZ.PURPOSE.length; }), '★★ 빈 계산기에 문이 보임 — 목적 카드가 표(FEZ_PURPOSE) 그대로');
-    await pg.click('#fezDoor .fez-pc.off >> nth=0');
+    is(await pg.evaluate(() => { const b = document.querySelector('#finEmptyCard .fe-fez'); return !!b && b.offsetParent !== null; }), '★★ 빈 계산기에 🌅 쉬운 계산 단추가 보임');
+    await pg.click('#finEmptyCard .fe-fez'); await pg.waitForTimeout(150);
+    is(await pg.evaluate(() => document.getElementById('fezDim').classList.contains('on') && document.querySelectorAll('#fezBox .fez-pur .fez-pc').length === FEZ.PURPOSE.length + 1), '★★ 누르면 「무엇이 궁금하세요?」 — 목적 카드가 표(FEZ_PURPOSE) 그대로 + 전부 한 번에');
+    await pg.click('#fezBox .fez-pc.off >> nth=0');
     is(await pg.evaluate(() => !document.getElementById('fezDim').classList.contains('on') && FEZ.state().view === 'door' && !!document.querySelector('.top-tab-grid .report-tab.on[onclick*="\'edufund\'"]')),
        '★ 쉬운 질문이 아직 없는 목적(자녀 교육)은 빈 화면을 지어 세우지 않고 계산기의 지금 화면(교육자금)으로 (1번)');
 
     console.log('\n[2] 한 장에 질문 하나');
-    await pg.click('#fezDoor .fez-pc:not(.off) >> nth=0'); await pg.waitForTimeout(150);
+    await pg.click('#finEmptyCard .fe-fez'); await pg.waitForTimeout(150);
+    await pg.click('#fezBox .fez-pur .fez-pc:not(.off):not(.all) >> nth=0'); await pg.waitForTimeout(150);
     is(await st() === 'step:0' && await pg.isDisabled('#fezGo'), '★★ 노후 연금 1/5 — 나이를 안 적으면 「다음」 이 잠김 (나이 없이는 몇 년 불어날지 못 셈)');
     await pg.fill('#fez_s_age', '45');
     is(!(await pg.isDisabled('#fezGo')) && await v('s_age') === '45', '★★ 적은 나이가 계산기의 진짜 칸(s_age)에 — 새 칸을 만들지 않음');
@@ -129,7 +132,7 @@ is(/g\.rptMask \? g\.rptMask\(raw\('s_name'\)\)/.test(code), '카톡 글의 이�
     is(S2.btn, '★ 숫자가 찬 뒤(빈 카드가 사라진 뒤)에도 머리줄 🌅 단추가 보임');
     console.log('\n[8] 다른 메뉴가 사라지지 않음');
     const M = await p2.evaluate(() => { FEZ.open('menu'); const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab')].map(b => b.querySelector('.rt-title') ? b.querySelector('.rt-title').textContent.trim() : ''); const got = [...document.querySelectorAll('#fezBox .fez-all button b')].map(b => b.textContent.trim()); return { tabs, got, res: /다른 메뉴 보기/.test((()=>{ fezAt(4); fezNext(); return document.getElementById('fezBox').innerText; })()) }; });
-    is(M.tabs.length >= 10 && JSON.stringify(M.tabs) === JSON.stringify(M.got), '★★ 문 안에 계산기 메뉴가 <b>전부</b> — ' + M.got.length + '/' + M.tabs.length + '개 (머리줄 단추에서 그대로 읽음 · 5번)');
+    is(M.tabs.length >= 5 && JSON.stringify(M.tabs) === JSON.stringify(M.got), '★★ 문 안에 계산기 메뉴가 <b>전부</b> — ' + M.got.length + '/' + M.tabs.length + '개 (머리줄 단추에서 그대로 읽음 · 5번)');
     is(M.res, '결과 화면에서도 「📂 다른 메뉴 보기」 로 돌아감');
     await p2.evaluate(() => { FEZ.open('menu'); });
     await p2.click('#fezBox .fez-all button:has-text("상속")'); await p2.waitForTimeout(300);

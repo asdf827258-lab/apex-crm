@@ -160,7 +160,7 @@ const readCovers = page => page.evaluate(() => Object.keys(DECK).map(k => {
   is(NT.every(n => n.heads && n.heads.length >= 1 && n.items >= 3),
      '  갈래마다 자기 면책이 붙는다 — ' + NT.map(n => n.trk + ':' + n.items + '줄').join(' · '));
   /* 남의 갈래 면책이 붙어 있으면 인쇄물에서 「이건 뭡니까」 를 듣는다 */
-  const MARK = { w: '갈래 A', d: '갈래 B', t: '갈래 C', e: '갈래 D', c: '갈래 E' };
+  const MARK = { w: '갈래 A', d: '갈래 B', t: '갈래 C', e: '갈래 D', c: '갈래 E', h: '갈래 F' };  /* 판 X890 — 상속 */
   NT.forEach(n => {
     const mine = MARK[n.trk];
     const others = Object.keys(MARK).filter(k => k !== n.trk).map(k => MARK[k]);
@@ -176,7 +176,7 @@ const readCovers = page => page.evaluate(() => Object.keys(DECK).map(k => {
   /* <b>버그가 살던 자리.</b> 일곱 묶음이 공통 칸에 통째로 있어서 달러 상담에도
      공무원 면책이 따라 나갔다. 상자 안만 재면 이것이 조용히 되살아난다 —
      되돌려 보고 확인했다. */
-  const SPILL = ['갈래 A', '갈래 B', '갈래 C', '갈래 D', '갈래 E', '공무원연금 비교'];
+  const SPILL = ['갈래 A', '갈래 B', '갈래 C', '갈래 D', '갈래 E', '갈래 F', '공무원연금 비교'];
   const spilt = SPILL.filter(w => NT.some(n => n.outside.indexOf(w) >= 0));
   is(spilt.length === 0, '  공통 칸에 갈래 면책이 흘러 있지 않다'
      + (spilt.length ? ' — 흘러 있는 것: ' + spilt.join(', ') : ''));

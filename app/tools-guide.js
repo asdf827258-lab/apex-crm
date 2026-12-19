@@ -22,8 +22,12 @@
   'use strict';
   if (!g || typeof g.tlpBodyHtml !== 'function') return;          /* 도구 화면이 없는 판 — 아무것도 안 함 */
   var O = g.tlpBodyHtml;
-  var S = { pick: -1, more: false, edit: false, ask: false, q: '', newOwn: false };   /* 이 화면에서만(저장 안 함) */
+  var S = { pick: -1, more: false, edit: false, ask: false, q: '', newOwn: false, focus: -1 };   /* 이 화면에서만(저장 안 함) */
   var FOLD = 'apex_tg_fold';
+  /* 🧭 판 X1001 — 사장님 말씀 (2026-12-17) 「상황별로 사용할수 있도록 흐름 별로 정리해서 … TA부터 -CS까지 … 그 순서대로 메뉴들을 밑에 내려서
+     도구 들어가면 바로 확인할 수 있도록」. 기본은 <b>한눈에</b>(길 칸이 차례로 서고 칸마다 메뉴가 <b>전부</b> 아래로) —
+     예전 「한 칸씩」 판은 단추 하나로 돌아갑니다. 고른 판만 이 기기에 적어 둡니다(고객 값이 아님). */
+  var VIEW = 'apex_tg_view';
   /* 길 칸 짧은 이름 — 칸의 첫 단계로 찾음(표 BOX 의 when 은 길어서 폰 한 줄에 안 들어감) */
   /* 판 X858 · 사장님 말씀 (2026-12-12) 「pc가 청약 / 증권전달 소개 고객관리가 cs야」 — 이름은 APEX_STAGE.pos 와 같은 말.
      PC 칸(표 BOX)은 옛 뜻 「CS」 로 적힌 분(청약 중)도 같이 받습니다 · 계약 뒤 칸이 CS(증권 · 소개 · 관리) */
@@ -163,14 +167,97 @@
       '.tg-er .e{flex:none}.tg-er .n{flex:1;min-width:0;font-size:var(--t6);font-weight:700;color:var(--t-ink);line-height:1.35;word-break:keep-all}.tg-er .k.top{background:var(--t-point);color:#fff}' +
       '.tg-er.add{cursor:pointer;background:var(--t-card);border-style:dashed}.tg-er.add .k{background:var(--t-point-l);color:var(--t-point)}' +
       '.tg-ib{flex:none;min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:10px;background:none;font-family:inherit;font-size:var(--t5);font-weight:800;color:var(--t-sub2);cursor:pointer}' +
-      '.tg-ib:disabled{opacity:.25;cursor:default}.tg-ib.x{font-size:var(--t6);color:#D14343}';
+      '.tg-ib:disabled{opacity:.25;cursor:default}.tg-ib.x{font-size:var(--t6);color:#D14343}' +
+      /* 🧭 흐름 한눈에 (판 X1001) — 넓으면 칸이 옆으로 차례, 좁으면 위에서 아래로 */
+      '.tg{container-type:inline-size}' +
+      '.tg-h .tg-sub{font-size:var(--t6);font-weight:700;color:var(--t-sub)}' +
+      '.tg-vw{display:inline-flex;margin-left:auto;border:1px solid var(--t-line);border-radius:999px;padding:2px;background:var(--t-bg-2)}' +
+      '.tg-vw button{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:none;font-family:inherit;font-size:var(--t6);font-weight:800;color:var(--t-sub2);cursor:pointer}' +
+      '.tg-vw button.on{background:var(--t-card);color:var(--t-point);box-shadow:0 1px 3px rgba(0,0,0,.12)}' +
+      '.tg-vw+.x{margin-left:0}' +
+      '.tg-flow{display:grid;grid-template-columns:repeat(var(--tgn,5),minmax(0,1fr));gap:8px;margin-top:8px;counter-reset:tg}' +
+      '.tg-col{position:relative;display:flex;flex-direction:column;min-width:0;padding:10px 8px 6px;border:1px solid var(--t-line);border-radius:var(--t-r-sm);background:var(--t-bg-3)}' +
+      '.tg-col.now{border:2px solid var(--t-point);background:var(--t-point-l)}' +
+      '.tg-col+.tg-col:before{content:"›";position:absolute;left:-8px;top:12px;width:8px;text-align:center;color:var(--t-sub);font-weight:800}' +
+      '.tg-ch{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:var(--t6);color:var(--t-ink);line-height:1.3}' +
+      '.tg-ch b{font-size:var(--t5);font-weight:800;word-break:keep-all}' +
+      '.tg-ch .no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--t-ink);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+      '.tg-ch .c{font-weight:700;color:var(--t-sub)}' +
+      '.tg-ch .nw{font-size:12px;font-weight:800;color:#fff;background:var(--t-point);border-radius:999px;padding:2px 8px}' +
+      '.tg-cs{margin:4px 0 6px;font-size:12.5px;line-height:1.45;color:var(--t-sub);word-break:keep-all}' +
+      '.tg-cl{display:flex;flex-direction:column;gap:4px;flex:1}' +
+      '.tg-fi{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:5px 7px;border:1px solid var(--t-line-2,var(--t-line));border-radius:10px;background:var(--t-card);font-family:inherit;text-align:left;cursor:pointer}' +
+      '.tg-fi .k{flex:0 0 18px;height:18px;border-radius:50%;background:var(--t-point);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+      '.tg-fi .e{flex:none;font-size:15px}.tg-fi .n{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--t-ink);line-height:1.3;word-break:keep-all}' +
+      '.tg-fi.top{border-color:var(--t-point)}.tg-fi:hover{border-color:var(--t-point)}' +
+      '.tg-ce{min-height:40px;margin-top:4px;border:0;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--t-point);cursor:pointer}' +
+      '.tg-col.fo{animation:tgfo .8s ease 3}@keyframes tgfo{50%{box-shadow:0 0 0 5px var(--t-point-l),0 0 0 7px var(--t-point)}}' +
+      '.tg-pk{margin-top:8px;padding:10px;border:1px solid var(--t-line);border-radius:var(--t-r-sm);background:var(--t-bg-3)}' +
+      '.tg-pk .tg-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}' +
+      '@container (max-width:760px){.tg-flow{grid-template-columns:1fr;gap:10px}' +
+        '.tg-col+.tg-col:before{content:"↓";left:50%;top:-11px;width:16px;margin-left:-8px;background:var(--t-card);line-height:12px}' +
+        '.tg-cl{display:grid;grid-template-columns:1fr 1fr}.tg-ce{position:absolute;top:2px;right:4px;margin:0;min-height:44px;padding:0 8px}' +
+        '.tg-h{flex-wrap:wrap}.tg-h .tg-sub{display:none}}';
     g.document.head.appendChild(st);
   }
+  function oneMode() { return T(function () { return g.localStorage.getItem(VIEW) === 'one'; }, false); }
+  function vwBtns(one) {
+    return '<span class="tg-vw" role="group" aria-label="보는 방식">' +
+      '<button type="button" class="' + (one ? '' : 'on') + '" onclick="tgView(0)" aria-pressed="' + !one + '">한눈에</button>' +
+      '<button type="button" class="' + (one ? 'on' : '') + '" onclick="tgView(1)" aria-pressed="' + one + '">한 칸씩</button></span>';
+  }
+  /* 한 줄 메뉴 단추 — 흐름 판 · 그 밖에 판이 같이 씀 */
+  function fi(it, k) {
+    return '<button type="button" class="tg-fi' + (k < 3 ? ' top' : '') + '" onclick="go(\'' + esc(it.id) + '\')">' +
+      (k < 3 ? '<span class="k">' + (k + 1) + '</span>' : '') + '<span class="e">' + it.icon + '</span><span class="n">' + esc(it.title) + '</span></button>';
+  }
+  /* 🧭 흐름 한눈에 — 길 칸(첫 연락 › TA › AP › PC › CS)이 차례로 서고, 칸마다 그 칸 메뉴가 <b>다</b> 아래로 내려옴(숨긴 것 없음).
+     앞 셋은 ①②③(오늘 카드가 번호로 세우는 그 셋) · 지금 할 칸은 👉 지금 · 칸마다 ✏️ 로 내 배치 */
+  function flow() {
+    var C = tally(), R = rec(C), P = path(), B = boxes();
+    var h = '<div class="tg tg-fl" id="tgCard"><div class="tg-h">🧭 상담 흐름 <span class="tg-sub">TA부터 CS까지 · 차례대로</span>' + vwBtns(false) +
+      '<button type="button" class="x" onclick="tgFold(true)" aria-label="상담 흐름 접기">접기</button></div>';
+    h += '<div class="tg-why">👉 ' + esc(R.why) + '</div>';
+    h += '<div class="tg-flow" style="--tgn:' + Math.max(1, P.length) + '">';
+    P.forEach(function (x, k) {
+      var st = x.b.st[0], aim = T(function () { return g.APEX_STAGE.aimText(st); }, '') || x.b.sub || '', L = items(x.b), now = x.i === R.i;
+      h += '<section class="tg-col' + (now ? ' now' : '') + (x.i === S.focus ? ' fo' : '') + '" data-tg-col="' + esc(label(x.b)) + '">' +
+        '<div class="tg-ch"><span class="no">' + (k + 1) + '</span><b>' + esc(label(x.b)) + '</b><span class="c">' + (C.n[x.i] || 0) + '분</span>' +
+        (now ? '<span class="nw">👉 지금</span>' : '') + '</div>' +
+        '<div class="tg-cs">' + esc(aim) + '</div><div class="tg-cl">';
+      L.forEach(function (it, j) { h += fi(it, j); });
+      if (!L.length) h += '<div class="tg-cs">아직 메뉴가 없어요</div>';
+      h += '</div><button type="button" class="tg-ce" onclick="tgEditAt(' + x.i + ')">✏️ 배치' + (my().box[keyOf(x.b)] ? ' · 내 것' : '') + '</button></section>';
+    });
+    h += '</div>';
+    /* 단계 밖 상황 — 누르면 그 칸 메뉴가 바로 아래 펴짐 */
+    var SD = side(), pk = (S.pick >= 0 && B[S.pick] && !(B[S.pick].st && B[S.pick].st.length)) ? S.pick : -1;
+    h += '<div class="tg-side"><span>그 밖에</span>';
+    SD.forEach(function (x) {
+      h += '<button type="button" class="tg-st' + (x.i === pk ? ' on' : '') + '" onclick="tgPick(' + (x.i === pk ? -1 : x.i) + ')">' +
+        (x.b.own ? '📁 ' : '') + esc(String(x.b.when || '').replace(' — ', ' · ')) + '</button>';
+    });
+    h += S.newOwn
+      ? '<div class="tg-new"><input class="tg-in" id="tgOwnName" maxlength="14" placeholder="상황 이름 — 예) 개척 · 소개 받은 날" ' +
+        'onkeydown="if(event.key===\'Enter\')tgOwnNew()"><button type="button" class="tg-st on" onclick="tgOwnNew()">만들기</button>' +
+        '<button type="button" class="tg-st" onclick="tgOwnStart(false)">취소</button></div>'
+      : '<button type="button" class="tg-st tg-plus" onclick="tgOwnStart(true)">＋ 내 상황</button>';
+    h += '</div>';
+    if (pk >= 0) {
+      var PL = items(B[pk]);
+      h += '<div class="tg-pk"><div class="tg-cs">' + esc(B[pk].sub || '') + '</div><div class="tg-cl">';
+      PL.forEach(function (it, j) { h += fi(it, j); });
+      if (!PL.length) h += '<div class="tg-cs">아직 메뉴가 없어요</div>';
+      h += '</div><button type="button" class="tg-ce" onclick="tgEditAt(' + pk + ')">✏️ 배치</button></div>';
+    }
+    return h + '</div>';
+  }
   function card() {
-    if (folded()) return '<button type="button" class="tg-open" onclick="tgFold(false)">🧭 지금 할 일 — 상황에 맞는 메뉴 펴기</button>';
+    if (folded()) return '<button type="button" class="tg-open" onclick="tgFold(false)">🧭 상담 흐름 — TA부터 CS까지 메뉴 펴기</button>';
+    if (!S.edit && !oneMode()) return flow();
     var C = tally(), R = rec(C), P = path(), B = boxes();
     var cur = (S.pick >= 0 && B[S.pick]) ? S.pick : R.i, b = B[cur] || {}, stage = (b.st && b.st[0]) || '';
-    var h = '<div class="tg" id="tgCard"><div class="tg-h">🧭 지금 할 일<button type="button" class="x" onclick="tgFold(true)" aria-label="지금 할 일 접기">접기</button></div>';
+    var h = '<div class="tg" id="tgCard"><div class="tg-h">🧭 지금 할 일' + (S.edit ? '' : vwBtns(true)) + '<button type="button" class="x" onclick="tgFold(true)" aria-label="지금 할 일 접기">접기</button></div>';
     /* ① 길 한 줄 — 칸마다 내 고객 수 */
     h += '<div class="tg-path">';
     P.forEach(function (x, k) {
@@ -278,10 +365,29 @@
       var p = g.document.querySelector('#tgCard .tg-path'), b = p && p.querySelector('.tg-st.on');
       if (p && b) p.scrollLeft = Math.max(0, b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2);
     });
+    /* 🧭 판 X1002 — 오늘 화면에서 「흐름 전체 보기」 로 왔으면 그 칸을 화면 가운데로 · 한 번만(다시 그리면 안 움직임) */
+    T(function () {
+      if (S.focus < 0) return;
+      var c = g.document.querySelector('#tgCard .tg-col.fo');
+      if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+      S.focus = -1;
+    });
   }
   function repaint() { T(function () { g.tlpPaint(); }); }
+  /* 🧭 판 X1002 — 사장님 말씀 (2026-12-17) 「머지되면 오늘 화면에도 연결흐름 만들어줘」.
+     오늘 화면이 흐름 칸을 물을 때는 <b>여기 한 곳</b>에 묻습니다(5번) — 칸 이름 · 메뉴 차례 · 🙈 · 내 배치가 도구 화면과 같음.
+     col(단계 값) = { i, label, items } · tgFocus(단계 값) = 도구로 가서 그 칸을 보여 줌(한 칸씩 판이면 그 칸을 고름) */
+  function col(s) { var i = idxOfStage(s), b = i >= 0 ? boxes()[i] : null; return b ? { i: i, label: label(b), items: items(b) } : null; }
+  g.tgFocus = function (s) {
+    var i = s ? idxOfStage(s) : -1;
+    S.focus = i; S.pick = i; S.more = false; S.edit = false; S.ask = false; S.q = '';
+    T(function () { g.go('tools'); });
+  };
   g.tgPick = function (i) { S.pick = +i; S.more = false; S.edit = false; S.ask = false; S.q = ''; repaint(); };
   g.tgMore = function () { S.more = !S.more; repaint(); };
+  g.tgView = function (one) { T(function () { if (one) g.localStorage.setItem(VIEW, 'one'); else g.localStorage.removeItem(VIEW); }); S.pick = -1; S.more = false; S.edit = false; repaint(); };
+  /* 흐름 판에서 그 칸 ✏️ — 고치는 판은 한 칸 판이 맡고, 「다 했어요」 면 흐름 판으로 돌아옴 */
+  g.tgEditAt = function (i) { S.pick = +i; S.edit = true; S.ask = false; S.q = ''; repaint(); };
   g.tgFold = function (v) { T(function () { if (v) g.localStorage.setItem(FOLD, '1'); else g.localStorage.removeItem(FOLD); }); S.pick = -1; S.edit = false; repaint(); };
   /* ✏️ 메뉴 배치 (판 X641) */
   g.tgEdit = function () { var x = curBox(); S.pick = x.i; S.edit = true; S.ask = false; S.q = ''; repaint(); };
@@ -320,5 +426,5 @@
     if (x.b && x.b.own) { m.own = m.own.filter(function (o) { return o.k !== x.b.own; }); delete m.box['own:' + x.b.own]; save(m); }
     S.ask = false; S.edit = false; S.pick = -1; repaint();
   };
-  g.TOOLS_GUIDE = { on: on, show: show, tally: tally, rec: rec, items: items, rawIds: rawIds, path: path, side: side, card: card, my: my, keyOf: keyOf, boxes: boxes, S: S };
+  g.TOOLS_GUIDE = { col: col, flow: flow, oneMode: oneMode, on: on, show: show, tally: tally, rec: rec, items: items, rawIds: rawIds, path: path, side: side, card: card, my: my, keyOf: keyOf, boxes: boxes, S: S };
 })(typeof window !== 'undefined' ? window : this);

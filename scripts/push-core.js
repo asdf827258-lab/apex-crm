@@ -491,7 +491,7 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
-/* ══ 📅 <b>주간 보고서 도착</b> — 금요일 한 번 (판 X974) ════════════════════
+/* ══ 📅 <b>주간 보고서 도착</b> — 금요일 한 번 (판 X1064) ════════════════════
    사장님 말씀 (2026-12-16) 「주간보고서를 각자 팀원들이 받을수 있도록」.
    ★ 언제 · 무슨 글은 app/alm-slots.js 의 ALM_WEEK 한 곳 — 여기 또 안 적습니다 (5번).
    ★ <b>아무것도 안 셉니다</b> (1번) — 「왔어요」 까지만. 숫자는 앱(app/wk-rep.js)이 열 때 셉니다.
@@ -521,6 +521,39 @@ async function wkPush(h, opt) {
     else { failed++; await touch(row.endpoint, (row.fail || 0) + 1); }
   }
   return { ok: true, due: true, devices: on.length, sent: sent, gone: gone, failed: failed };
+}
+
+/* ══ 🟢 <b>네이버 일정</b> 알람 (판 X1015 · 사장님 말씀 2026-12-17 「각자 할일들을 알람을 미리 계속 띄어줘야만해」) ══
+   네이버 줄이 적힌 칸(apex_naver_cal_v1)의 주인 <b>본인 폰에만</b> — 사장님은 사장님 네이버 전부, 팀원은 이름이 든 줄만
+   (팀원 몫은 naver-run.js 가 나눠 적음). 아침 8시 「오늘 네이버 일정」 + 시각 있는 일정 30분 전 ⏰.
+   ★ 무엇을 언제 보낼지는 app/naver-rule.js(NVR) 한 곳. 칸이 깨졌으면 그 사람은 건너뜀(bad · 1번).
+   ★ 부르는 곳은 netlify/functions/promise-cron.js(30분마다). */
+async function naverPush(h, opt) {
+  opt = opt || {};
+  let V = null;
+  try { V = require('../app/naver-rule.js'); } catch (e) { V = null; }
+  if (!V) return { ok: false, reason: 'naver-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const slot = (h === V.SLOT_H && min === 0) || !!opt.force;
+  const today = opt.today || V.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;
+  const q = await sb('apex_user_kv?k=eq.' + encodeURIComponent(V.KEY) + '&select=user_id,v&limit=2000');
+  if (!q.ok || !Array.isArray(q.json)) return { ok: false, reason: '네이버 칸을 못 읽었습니다 — ' + String(q.text || '').slice(0, 120) };
+  const out = new Map();
+  let bad = 0, slotN = 0, soonN = 0;
+  for (const r of q.json) {
+    const d = V.parse(r.v);
+    if (!d || !r.user_id) { bad++; continue; }
+    const L = [];
+    if (slot) { const m = V.slotPush(d.items, V.SLOT_H, today, d.src === 'team'); if (m) { slotN++; L.push(m); } }
+    const s = V.soonPush(d.items, today, nowMin); if (s) { soonN++; L.push(s); }
+    if (L.length) out.set(r.user_id, L);
+  }
+  if (opt.dry) return { ok: true, dry: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, out: out };
+  if (!out.size) return { ok: true, people: 0, sent: 0, kv: q.json.length, bad: bad, slot: slot };
+  const dl = await deliver(out);
+  if (!dl.ok) return dl;
+  return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
 /* 이 시각에 <b>깨워야 할 폰</b>을 고르는 조건.
@@ -724,7 +757,7 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, wkPush,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, naverPush, wkPush,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
   claudePush, claudeNote, claudeIsDesk
 };

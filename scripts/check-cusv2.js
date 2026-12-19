@@ -22,6 +22,7 @@
      [13] ★★ 판 X515 — 고객 탭 목록(시안 rCust · rList): 담당자 · 찾기는 예전 그대로 거친 줄 · 단계 칩 · 한 줄 칸 · 넣기 · 예전 화면 길
      [15] ★★ 판 X585 — ✏️ 실명 한 번에 적기: 가린 이름만 있는 분만 띠 · 시트 · 저장은 있던 cmRealSet 만(배정 DB · 실명 있는 분 · 빈 칸은 안 건드림)
      [16] ★★ 판 X585 — 👤 배정 DB 의 실명을 자동으로: cmName = 실명표 → 이어진 줄(client_id) → 같은 담당자 · 같은 모양 딱 한 분. 둘이 다르면 안 씀 · 서버 더 안 부름
+     [17] ★★ 판 X982 — 지금 상황 「개업 · 사업」 + 🏢 법인 모듈 꺼짐 → 켜기 한 줄(MOD_LIST · modSet 만) · 켜짐 · 모름 · 다른 상황엔 안 섬
      [10] ★ 이분 여정 — 「지금」 칸을 단계 · 약속 날로 세고, 보낸 날은 지어 붙이지 않는다 · 보낼 말 · 자세히 시트
    ═══════════════════════════════════════════════════════════════ */
 'use strict';
@@ -116,7 +117,10 @@ is(IX.split(hostLine).length === 2 && IX.indexOf(hostLine) < IX.indexOf(`cusSec(
   '요약 자리(cv2Box) 한 줄이 osClientDetailHtml 안, 예전 요약(cuwNow) 바로 앞 — 파일이 없어도 빈 칸');
 const cp = IX.slice(IX.indexOf('function cuwPaint(c){'), IX.indexOf('function osClientDetailHtml(c){'));
 is(/try\{ if\(typeof cusV2Paint==='function'\)cusV2Paint\(c\); \}catch\(eV2\)\{\}/.test(cp), 'cuwPaint 안에서 다시 그리기 — typeof · try 안');
-is((IX.match(/cusV2/g) || []).length === 12, 'index.html 에 cusV2 이름은 열두 번뿐 — 고객 창 세 자리(네 번) + 고객 목록 세 자리(여섯 번 · 판 X515) + PC 나란히 한 자리(두 번 · 판 X608)');
+is((IX.match(/cusV2/g) || []).length === 14, 'index.html 에 cusV2 이름은 열네 번뿐 — 고객 창 세 자리(네 번) + 고객 목록 세 자리(여섯 번 · 판 X515) + PC 나란히 한 자리(두 번 · 판 X608) + 배정 DB 창 한 자리(두 번 · 판 X1058)');
+{ const dbw = IX.slice(IX.indexOf('function cusDbHtml('), IX.indexOf('function cusSec('));
+  is(/try\{ if\(typeof cusV2DbSendHtml==='function'\)h\+=cusV2DbSendHtml\(r\); \}catch\(eS\)\{\}/.test(dbw) && dbw.indexOf('cusV2DbSendHtml') > dbw.indexOf('어떻게 됐나요?') && dbw.indexOf('cusV2DbSendHtml') < dbw.indexOf('cshStageHtml'),
+    '배정 DB 창(cusDbHtml) — 결과 바로 밑 📅 약속 잡혔어요 · 💬 보낼 말 한 줄 · typeof · try 안(판 X1058)'); }
 is(/if\(OSC\.view==='detail'&&OSC\.current\)\{ var cwh=osClientDetailHtml\(OSC\.current\); try\{ if\(typeof cusV2Split==='function'\)\{ var cws=cusV2Split\(cwh\); if\(cws\)return cws; \} \}catch\(eSp\)\{\} return cwh; \}/.test(IX),
   'PC 나란히(판 X608) — 고객 창을 그릴 때 한 줄 · typeof · try 안 · 빈 글이면 예전 그대로');
 
@@ -156,8 +160,8 @@ is(sets.length === 1 && /setItem\(KEY,/.test(sets[0]), '저장은 이 기기 고
 {
   const sv = sc.match(/cmSave\([^)]*\)/g) || [];
   is(!/cshMark|hdbTo|cmNextSave/.test(sc) && sv.length === 2 && /cmSave\(id, \{ care: v \}/.test(sc) && /cmSave\(id, \{ worry: v \}/.test(sc) &&
-     (sc.match(/cmTouchAdd\(/g) || []).length === 2 && /function cmTouchAdd\(/.test(IX) && /function cmSave\(/.test(IX),
-    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd 두 곳 (새 저장 코드 없음)');
+     (sc.match(/cmTouchAdd\(/g) || []).length === 3 && /function cmTouchAdd\(/.test(IX) && /function cmSave\(/.test(IX),
+    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd 세 곳(판 X1058 💬 보낼 말 하나 더) (새 저장 코드 없음)');
 }
 
 console.log('\n[8] 옷은 .cv2 아래 · 요약 탭에서만 감춘다');
@@ -207,7 +211,10 @@ is(/class="chip w">거절/.test(h), '거절 단계는 이름 줄에 「거절」
   /* 판 X748 — 첫 화면 한 장에서는 띠의 「✍️ 기록」 · 「📅 일정 잡기」 를 안 세웁니다(바로 밑 기록 한 칸 · 바로 위 📅 와 같은 일). 그 둘은 「고치기」 화면 띠에 그대로 */
   is(/<b>기한 지남 · 증권 전달<\/b><\/span><\/div>/.test(h9) && /class="rec1"[\s\S]*?data-res=/.test(h9), '② 할 일이면 띠는 글만 · 적는 것은 바로 밑 「기록 한 칸」');
   let h10 = paint(box({}, {}));
-  is(/class="nxb none"[\s\S]*?아직 잡힌 게 없어요/.test(h10) && !/📅 일정 잡기/.test(h10.slice(0, h10.indexOf('class="rec1"'))) && /📅<span>일정<\/span>/.test(h10), '② 할 일 · 약속이 없으면 「아직 잡힌 게 없어요」(지어내지 않음) · 잡기는 바로 위 📅');
+  /* 판 X1058 — 잡기는 위 📅 가 아니라 결과 칸의 「📅 약속 잡혔어요」(J) 하나 — 위 줄에 또 세우지 않음 (5번) */
+  { const B10 = box({}, {}); B10.g.HOME_V2 = { sched: () => {}, amt: () => {}, won: () => {} }; const hj = paint(B10), top = hj.slice(0, hj.indexOf('class="rec1"'));
+    is(/class="nxb none[^"]*"[\s\S]*?아직 잡힌 게 없어요/.test(h10) && !/📅 일정 잡기|📅<span>일정<\/span>/.test(top) && /class="ap" onclick="cusV2Appt\(\)">📅 약속 잡혔어요/.test(hj),
+      '② 할 일 · 약속이 없으면 「아직 잡힌 게 없어요」(지어내지 않음) · 잡기는 결과 칸의 「📅 약속 잡혔어요」 하나'); }
   is(!/class="tb2"/.test(h8) && /data-fd="deep"/.test(h8) && /data-fd="more"/.test(h8) && /class="steps"/.test(h8),
     '② 첫 화면은 탭 대신 접힌 줄 둘(🔎 이분 자세히 · 📂 더 보기) — 단계 칸은 그 안에 그대로');
   B8.g.cusV2Tab('edit'); B8.flush();
@@ -253,9 +260,14 @@ op.onSent(op.items[0], 'sms');
 is(B.g.said.some(x => x[0] === 'touch' && x[1] === 'c1' && x[2] === 'TA 카톡 · 전날 확인' && x[3] === '문자'),
   '「보냈어요」 → 있던 접촉 기록(cmTouchAdd)에 「TA 카톡 · 전날 확인」 · 문자로 보냈으면 「문자」');
 h = paint(B);
-is(/<b>안부 카톡 · 문자<\/b>/.test(h) && /class="sayc" onclick="cusV2Say\(\)"/.test(h) && /class="bub">\[ccMsg\]/.test(h) && h.indexOf('<b>안부 카톡 · 문자</b>') < h.indexOf('<b>아는 것</b>'),
-  '고객 화면 「안부 카톡 · 문자」 칸 — 이분께 맞춘 글을 카톡 말풍선으로 미리 · 누르면 보내기 화면(여정 다음 · 아는 것 앞)');
-is(/onclick="cusV2Say\(\)">💬<span>카톡·문자<\/span>/.test(h), '💬 단추는 보내기 화면(카톡 · 문자 고름)');
+is(/<b>💬 보낼 말<\/b>/.test(h) && /onclick="cusV2Send\(\)"/.test(h) && /class="bub"><span>\[ccMsg\]/.test(h) && h.indexOf('<b>💬 보낼 말</b>') < h.indexOf('<b>아는 것</b>') &&
+   (h.match(/class="bub"><span>\[ccMsg\]/g) || []).length === 1,
+  '고객 화면 「💬 보낼 말」 칸(판 X1058 · 옛 「안부 카톡 · 문자」) — 이분께 맞춘 글을 카톡 말풍선으로 미리 · 누르면 보내기 화면 · 아는 것 앞 · 같은 글이 두 번 안 섬');
+{ const n0 = B.g.__msgLog.length; B.g.cusV2Send(); const o2 = B.g.__msgLog[n0];
+  is(o2 && o2.items[0] && /ccMsg/.test(o2.items[0].text('kakao')), '「💬 카톡으로 보내기」 → 보내기 화면(MSG_V2) · 맨 앞이 미리 보인 그 글'); }
+/* 판 X1058 — 첫 화면 한 장에서는 위 💬 를 또 안 세움: 「💬 보낼 말」 의 단추 하나가 보내기 화면(고쳐 쓰기 · 다른 글 · 복사)으로 (5번) */
+is(!/<span>카톡·문자<\/span>/.test(h) && (h.match(/onclick="cusV2Send\(\)"/g) || []).length === 1 && !/📋 복사|다른 글 고르기/.test(h.slice(h.indexOf('id="cv2Send"'))),
+  '💬 보내기 단추는 하나 — 보내기 화면(MSG_V2)이 고쳐 쓰기 · 다른 글 · 복사를 다 함 · 위 줄 💬 · 복사 · 다른 글 고르기를 따로 안 둠');
 B = box({}, { stage: '미접촉' }); h = paint(B);
 is(/jr-r now"><i><\/i><span class="jr-t">📞 첫 전화[\s\S]*?go\('ta_script'\)">TA 대본/.test(h), '첫 전화가 지금이면 「TA 대본」(TA 스크립트로)');
 B = box({}); paint(B); B.g.cusV2Rec();
@@ -544,6 +556,25 @@ console.log('\n[X720] 🗂 카드 열기 — 8통장 진단 뺌 · 📝 보장�
     '고객 창 보장 탭 단추 이름 「보장분석 전&후 만들기」 → 「📝 보장분석 자료만들기」 · 이어서 연락 줄은 cus-v2 한 곳');
   const bs = SRC.slice(SRC.indexOf('function baTouch'), SRC.indexOf('/* 고객 화면 칸 — 오늘 보낼 만한 글'));
   is(bs.length > 50 && !/localStorage|\.from\(|\.rpc\(/.test(bs), '저장 없음 · 서버 안 부름');
+}
+
+console.log('\n[17] 🏢 판 X982 — 지금 상황 「개업 · 사업」 인데 법인 모듈이 꺼져 있으면 켜기 한 줄 (사장님 고른 안 2026-12-16 「사업자 고객 → 법인 모듈」)');
+{
+  const MODS = [{ k: 'biz', e: '🏢', t: '법인', g: ['법인 컨설팅'], d: '사업자 진단 · 정책자금 · 법인 세금 · 퇴직금' }];
+  const biz = { care: '개업 · 사업', worry: '', fam: '', touch: [] };
+  const mk = (meta, on) => { const X = box({}, { meta }); X.g.MOD_LIST = MODS; X.g.__set = [];
+    if (on !== undefined) { X.g.modOn = k => (k === 'biz' ? on : true); X.g.modSet = (k, v) => { X.g.__set.push([k, v]); on = v; }; }
+    return X; };
+  let X = mk(biz, false), hh = paint(X);
+  is(/data-mod-hint="biz"/.test(hh) && /🏢 <b>법인<\/b> 일이 꺼져 있어요/.test(hh) && /사업자 진단 · 정책자금/.test(hh) && /cusV2ModOn\('biz'\)/.test(hh),
+    '★ 개업 · 사업 + 법인 꺼짐 → 「🏢 법인 일이 꺼져 있어요 … 켜기」 한 줄 (이름 · 설명은 MOD_LIST 에서)');
+  X.g.cusV2ModOn('biz'); X.flush();
+  is(X.g.__set.length === 1 && X.g.__set[0][0] === 'biz' && X.g.__set[0][1] === true && !/data-mod-hint/.test(X.els.cv2Box.innerHTML),
+    '★ 켜기 → 있던 modSet(biz, true) 하나만 부르고, 다시 그리면 그 줄이 사라진다');
+  is(!/data-mod-hint/.test(paint(mk(biz, true))), '법인이 이미 켜져 있으면 안 섭니다');
+  is(!/data-mod-hint/.test(paint(mk(biz))), '켜졌는지 모르면(modOn 없음) 안 섭니다 — 모름을 꺼짐으로 단정해 조르지 않음 (1번)');
+  is(!/data-mod-hint/.test(paint(mk({ care: '결혼 준비', worry: '', fam: '', touch: [] }, false))), '다른 상황이면 법인이 꺼져 있어도 안 섭니다');
+  is(/\.cv2 \.sit-mod button\{[^}]*min-height:44px/.test(SRC), '켜기 단추는 44px');
 }
 
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 새 고객 화면은 예전 고객 창을 안 깨고 시안 차례로 섭니다');

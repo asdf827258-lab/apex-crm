@@ -1,4 +1,4 @@
-/* ═══ 🌅 쉬운 계산 — 목적 고르기 → 한 장에 질문 하나 → 결론 먼저 (판 X975) ═══════════════
+/* ═══ 🌅 쉬운 계산 — 목적 고르기 → 한 장에 질문 하나 → 결론 먼저 (판 X1065) ═══════════════
    사장님 말씀 2026-12-16 「재무설계 계산기 디자인만 조금 쉽게 할거야 누구나 사용할수 있도록」
    → 그림 셋 중 「목적 고르기 → 질문 하나씩 → 결론 먼저」 에 「응. 그렇게해」.
    ★ 이 파일은 <b>문</b>일 뿐입니다. 숫자는 계산기 칸(s_age · s_target · s_nps …)에 그대로 적고,
@@ -100,10 +100,10 @@
     '#fezDim.on{display:block}' +
     '#fezBox{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 18px 0}' +
     '.fez-top{display:flex;align-items:center;gap:10px;min-height:44px}' +
-    '.fez-top .fez-k{flex:1;font-size:14px;font-weight:800;color:#1B64DA}' +
+    '.fez-top .fez-k{flex:1;font-size:14px;font-weight:800;color:var(--sg-pur,#1B64DA)}' +
     '.fez-x{border:0;background:#fff;border-radius:12px;width:44px;height:44px;font-size:20px;color:#4E5968;cursor:pointer}' +
     '.fez-bar{height:6px;background:#E5E8EB;border-radius:3px;margin:4px 0 18px;overflow:hidden}' +
-    '.fez-bar b{display:block;height:6px;background:#3182F6;border-radius:3px;transition:width .25s}' +
+    '.fez-bar b{display:block;height:6px;background:var(--sg-pur,#3182F6);border-radius:3px;transition:width .25s}' +
     '.fez-h{font-size:26px;font-weight:800;line-height:1.32;margin:4px 0 0}' +
     '.fez-sub{font-size:15px;color:#4E5968;margin-top:8px;line-height:1.5}' +
     '.fez-body{flex:1;padding-bottom:20px}' +
@@ -123,23 +123,23 @@
     '.fez-f input{-moz-appearance:textfield;appearance:textfield}.fez-f input::-webkit-inner-spin-button,.fez-f input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}' +
     '.fez-f .fez-u{font-size:17px;color:#6B7684;font-weight:700}' +
     '.fez-f .fez-st{font-size:13px;font-weight:700;margin-top:4px;color:#6B7684}' +
-    '.fez-f .fez-st.zero{color:#1B64DA}' +
+    '.fez-f .fez-st.zero{color:var(--sg-pur,#1B64DA)}' +
     '.fez-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}' +
     '.fez-chips button{border:0;background:#F2F4F6;border-radius:10px;padding:10px 13px;font:inherit;font-size:15px;font-weight:700;color:#4E5968;cursor:pointer;min-height:44px}' +
-    '.fez-chips button.on{background:#E8F3FF;color:#1B64DA}' +
+    '.fez-chips button.on{background:var(--sg-pur-l,#E8F3FF);color:var(--sg-pur,#1B64DA)}' +
     '.fez-ex{border:1.5px dashed #C9CFD6;background:transparent}' +
     '.fez-ex .fez-note{font-size:13px;color:#4E5968;margin-top:6px;line-height:1.5}' +
-    '.fez-ex .fez-est{font-size:15px;font-weight:800;color:#1B64DA;margin-top:6px}' +
+    '.fez-ex .fez-est{font-size:15px;font-weight:800;color:var(--sg-pur,#1B64DA);margin-top:6px}' +
     '.fez-foot{position:sticky;bottom:0;background:#F2F4F6;padding:12px 0 18px}' +
-    '.fez-go{display:block;width:100%;border:0;background:#3182F6;color:#fff;border-radius:16px;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;min-height:56px}' +
+    '.fez-go{display:block;width:100%;border:0;background:var(--sg-pur,#3182F6);color:#fff;border-radius:16px;font:inherit;font-size:18px;font-weight:800;padding:16px;cursor:pointer;min-height:56px}' +
     '.fez-go:disabled{background:#C9CFD6;cursor:default}' +
-    '.fez-go2{display:block;width:100%;border:0;background:#E8F3FF;color:#1B64DA;border-radius:16px;font:inherit;font-size:16px;font-weight:800;padding:14px;margin-top:8px;cursor:pointer;min-height:50px}' +
+    '.fez-go2{display:block;width:100%;border:0;background:var(--sg-pur-l,#E8F3FF);color:var(--sg-pur,#1B64DA);border-radius:16px;font:inherit;font-size:16px;font-weight:800;padding:14px;margin-top:8px;cursor:pointer;min-height:50px}' +
     '.fez-sm{display:flex;justify-content:space-between;margin-top:10px}' +
     '.fez-sm button{border:0;background:transparent;font:inherit;font-size:15px;color:#4E5968;font-weight:700;padding:8px 4px;cursor:pointer;min-height:44px}' +
     '.fez-card{background:#fff;border-radius:20px;padding:20px 18px;margin-top:12px}' +
     '.fez-tag{display:inline-block;background:#FFF4E6;color:#B54708;font-size:13px;font-weight:800;border-radius:7px;padding:3px 8px;margin-bottom:6px}' +
     '.fez-k2{font-size:16px;font-weight:800}' +
-    '.fez-big{font-size:38px;font-weight:900;color:#3182F6;margin-top:4px;letter-spacing:-.03em}' +
+    '.fez-big{font-size:38px;font-weight:900;color:var(--sg-pur,#3182F6);margin-top:4px;letter-spacing:-.03em}' +
     '.fez-big small{font-size:18px;color:#191F28;font-weight:800;margin-left:2px}' +
     '.fez-gap{font-size:16px;color:#333D4B;margin-top:6px;line-height:1.5;font-weight:600}' +
     '.fez-gap b{color:#D92D20}' +
@@ -151,21 +151,11 @@
     '.fez-unk b{color:#191F28}' +
     '.fez-nx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#191F28;text-align:left;padding:13px 0;border-bottom:1px solid #F2F4F6;cursor:pointer;min-height:50px}' +
     '.fez-nx button:last-child{border:0}' +
-    '.fez-nx button em{font-style:normal;color:#1B64DA;font-weight:900;width:20px}' +
+    '.fez-nx button em{font-style:normal;color:var(--sg-pur,#1B64DA);font-weight:900;width:20px}' +
     '.fez-nx button span{flex:1}' +
     '.fez-nx button i{font-style:normal;color:#B0B8C1}' +
     '.fez-fine{font-size:13px;color:#4E5968;line-height:1.6;margin-top:12px}' +
     '.fez-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#191F28;color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;z-index:9810;max-width:88vw;text-align:center}' +
-    /* 빈 계산기 카드에 서는 작은 문 */
-    '#fezDoor{margin:0 0 14px}' +
-    '#fezDoor .fez-dk{font-size:14px;font-weight:800;color:#1B64DA}' +
-    '#fezDoor .fez-dh{font-size:18px;font-weight:800;margin-top:2px}' +
-    '#fezDoor .fez-pur{margin-top:10px;grid-template-columns:repeat(4,1fr);gap:6px}' +
-    '#fezDoor .fez-pc{background:#E8F3FF;min-height:64px;padding:8px 4px;text-align:center;font-size:14px;border-radius:14px}' +
-    '#fezDoor .fez-pc.off{background:#F2F4F6;color:#4E5968}' +
-    '#fezDoor .fez-pc i{font-size:22px;margin:0 0 2px}' +
-    '#fezDoor .fez-pc span,#fezDoor .fez-pc em{display:none}' +
-    '#fezDoor .fez-dn2{display:block;width:100%;border:0;background:#fff;border:1px solid #E5E8EB;border-radius:12px;font:inherit;font-size:15px;font-weight:800;color:#1B64DA;margin-top:8px;min-height:44px;cursor:pointer}' +
     '.fez-allh{font-size:17px;font-weight:800;margin:26px 0 0}' +
     '.fez-allh span{font-size:14px;color:#4E5968;font-weight:700;margin-left:4px}' +
     '.fez-all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}' +
@@ -246,15 +236,16 @@
       '<div class="fez-sm"><button type="button" onclick="fezPrev()">‹ 이전</button>' + (st.need ? '<span></span>' : '<button type="button" onclick="fezNext()">건너뛰기 — 모름으로 둡니다</button>') + '</div></div>';
   }
 
-  var COL = { nps: '#3182F6', retp: '#5EA0FF', priv: '#93C2FF', house: '#B8D8FF', acc: '#1B64DA' };
+  /* 계산기 옷(보라 한 벌 · --sg-pur)과 같은 집안 — 판 X1017 */
+  var COL = { nps: '#5025FF', retp: '#7E5CFF', priv: '#A68FFF', house: '#CFC2FF', acc: '#3A12D9' };
   function donut(r) {
     var tot = Math.max(r.target, r.total), off = 25, seg = '';
     r.parts.forEach(function (p) {
       var len = p.v / tot * 100;
-      seg += '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + (COL[p.k] || '#3182F6') + '" stroke-width="6" stroke-dasharray="' + len.toFixed(2) + ' ' + (100 - len).toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"/>';
+      seg += '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + (COL[p.k] || '#5025FF') + '" stroke-width="6" stroke-dasharray="' + len.toFixed(2) + ' ' + (100 - len).toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"/>';
       off -= len;
     });
-    var lg = r.parts.map(function (p) { return '<div><i style="background:' + (COL[p.k] || '#3182F6') + '"></i>' + esc(p.label) + ' ' + man(p.v) + '</div>'; }).join('');
+    var lg = r.parts.map(function (p) { return '<div><i style="background:' + (COL[p.k] || '#5025FF') + '"></i>' + esc(p.label) + ' ' + man(p.v) + '</div>'; }).join('');
     if (r.gap > 0) lg += '<div><i style="background:#E5E8EB"></i>비는 돈 ' + man(r.gap) + '</div>';
     return '<div class="fez-dn"><svg width="112" height="112" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E5E8EB" stroke-width="6"/>' + seg + '</svg><div class="fez-lg">' + (lg || '<div>아직 확인된 연금이 없어요</div>') + '</div></div>';
   }
@@ -402,13 +393,5 @@
   };
   g.fezCopy = function () { var t = text(); if (t) copy(t); };
 
-  /* 빈 계산기 카드 맨 위에 서는 작은 문 — finEmptyPaint 가 부릅니다 */
-  function doorHtml() {
-    ensure();
-    var n = menuBtns().length;
-    return '<div id="fezDoor"><div class="fez-dk">🌅 쉬운 계산</div><div class="fez-dh">무엇이 궁금하세요?</div>' + purHtml(false) +
-      '<button type="button" class="fez-dn2" onclick="fezOpen(\'menu\')">📂 다른 메뉴' + (n ? ' ' + n + '개' : '') + ' 모두 보기 ›</button></div>';
-  }
-
-  g.FEZ = { open: open, close: close, result: result, text: text, doorHtml: doorHtml, PURPOSE: FEZ_PURPOSE, STEPS: FEZ_STEPS, state: function () { return S; } };
+  g.FEZ = { open: open, close: close, result: result, text: text, PURPOSE: FEZ_PURPOSE, STEPS: FEZ_STEPS, state: function () { return S; } };
 })(window);

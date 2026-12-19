@@ -69,7 +69,9 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
     els => els.map(e => ({ k: e.getAttribute('data-tk'),
                            n: (e.querySelector('.n') || {}).textContent || '',
                            now: e.classList.contains('now') })));
-  is(tracks.length === 5, '다섯 트랙이 다 있다 — ' + tracks.map(t => t.k).join(' '));
+  /* 판 X890 — 상속(h)이 들어와 여섯. 수를 못 박지 않고 <b>트랙 표(apex-track.js)와 하나도 안 어긋나는가</b>로 잽니다 (8번) */
+  const want = await page.evaluate(() => (window.APEX_TRACK && window.APEX_TRACK.keys) ? window.APEX_TRACK.keys() : []);
+  is(want.length >= 5 && tracks.map(t => t.k).join(' ') === want.join(' '), '트랙 표의 ' + want.length + '가지가 다 있다 — ' + tracks.map(t => t.k).join(' '));
   ['w', 'd', 't', 'e', 'c'].forEach(k => is(tracks.some(t => t.k === k), '  트랙 ' + k));
 
   console.log('\n[2] 지금 보는 탭을 알려 준다');

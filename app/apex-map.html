@@ -1651,6 +1651,10 @@ var DATA = {
        "id": "frmake"
       },
       {
+       "t": "보험추천 · 가족 한 장",
+       "id": "reco"
+      },
+      {
        "t": "제안서 비교",
        "id": "compare"
       },
@@ -1769,7 +1773,7 @@ var DATA = {
      "t": "🌱 성장",
      "leaves": [
       {
-       "t": "신입 4주 교과서",
+       "t": "정착 4주 교과서",
        "id": "sinip"
       },
       {
@@ -1907,6 +1911,10 @@ var DATA = {
     {
      "t": "🔎 자료 조회",
      "leaves": [
+      {
+       "t": "수수료·시책 찾기",
+       "id": "fee_find"
+      },
       {
        "t": "찾아보기",
        "id": "ref_find"
@@ -2084,6 +2092,10 @@ var DATA = {
        "id": "banner3w"
       },
       {
+       "t": "시상식 PPT",
+       "id": "awards_ppt"
+      },
+      {
        "t": "TEAM 총괄 관리 🔓",
        "id": "teamhub"
       },
@@ -2172,6 +2184,10 @@ var DATA = {
      "t": "🔓 메뉴에서 뺐지만 열리는 곳",
      "leaves": [
       {
+       "t": "알릴의무/보험금찾아줌",
+       "id": "med_disclosure"
+      },
+      {
        "t": "보험금 찾아줌",
        "id": "ref_hidden"
       },
@@ -2214,6 +2230,10 @@ var DATA = {
       {
        "t": "보장분석 전&후 만들기",
        "id": "frmake"
+      },
+      {
+       "t": "보험추천 · 가족 한 장",
+       "id": "reco"
       },
       {
        "t": "제안서 비교",
@@ -2470,6 +2490,10 @@ var DATA = {
       {
        "t": "3W 축하 배너",
        "id": "banner3w"
+      },
+      {
+       "t": "시상식 PPT",
+       "id": "awards_ppt"
       },
       {
        "t": "감사로그",
@@ -3253,6 +3277,13 @@ var DATA = {
     "k": [],
     "hide": true
    },
+   "reco": {
+    "n": "보험추천 · 가족 한 장",
+    "g": "증권 분석",
+    "d": "보장분석이나 나이만 넣으면 빈칸마다 이번 달 상품과 약관 원문을 보여 주고, 가족 전체의 설계 전후를 한 장으로 본다",
+    "k": [],
+    "hide": true
+   },
    "onecmp": {
     "n": "한장 보험료 비교",
     "g": "증권 분석",
@@ -3469,7 +3500,7 @@ var DATA = {
     "hide": true
    },
    "sinip": {
-    "n": "신입 4주 교과서",
+    "n": "정착 4주 교과서",
     "g": "성장",
     "d": "성장 대표 칸 — 신입 TFA 개인별 육성관리표(엑셀) 그대로 · 통과하면 📈 변액 과정으로 · 맨 아래 📚 전체 과목 — 44과제를 1~4점으로 매기는 채점표(3점 이상 완료 · 확인일 저절로) · 역량 5줄 초기/4주차 · 준법 · 최종 판정(통과 / 보완교육·재평가) · 4주 구성(주마다 과제와 보험 마스터 아카데미 · TA · 화법 한 권 · 담보 사전의 그 쪽) · 주간 체크인 · 월간 피드백 · 30·60·90일 · 인쇄 · 엑셀 받기",
     "k": [
@@ -3638,7 +3669,8 @@ var DATA = {
     "n": "알릴의무/보험금찾아줌",
     "g": "하루 시작",
     "d": "심평원 PDF 하나로 알릴의무를 거르고, 예외질환에 맞는 가입 가능한 회사·상품과 못 받은 보험금까지 한 번에",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "car_fault": {
     "n": "자동차사고 과실·보상",
@@ -3646,6 +3678,12 @@ var DATA = {
     "d": "자동차 사고 과실과 보상을 따져 준다",
     "k": [],
     "hide": true
+   },
+   "fee_find": {
+    "n": "수수료·시책 찾기",
+    "g": "자료 조회",
+    "d": "EM센터 수수료표(익월 · 총 %)와 이번 달 시책을 회사 · 상품 · 구분으로 찾는다 — 설계사 내부용",
+    "k": ["💰 수수료(익월 · 총)", "🎯 이번 달 시책"]
    },
    "ref_find": {
     "n": "찾아보기",
@@ -3878,6 +3916,16 @@ var DATA = {
     ],
     "hide": true
    },
+   "awards_ppt": {
+    "n": "시상식 PPT",
+    "g": "조직 관리",
+    "d": "엑셀에 사람만 넣으면 시상식 PPT 한 벌 — 3W · 클럽 등급 · 사업단 리뷰 · MVP(영화식 소개 영상 → 발표) · 테마 다섯",
+    "k": [
+     "엑셀·사진·PPT 는 이 기기 안에서만 — 서버로 안 감 (awards.html · awards-deck.js)"
+    ],
+    "hide": true
+   },
+
    "org": {
     "n": "조직도",
     "g": "조직 관리",
@@ -8151,6 +8199,41 @@ JV_FIND.push({k:'uw', id:'ref_underwrite', n:'가입(인수) 확인', find:funct
        '자비스는 「됩니다 · 안 됩니다」 를 말하지 않습니다. 알릴 것은 사실대로 알리고, 결과는 심사로 확인합니다.'],
     open:{local:1, fn:'jvHere', to:['ref_underwrite'], label:'🪟 ' + MENU.ref_underwrite.n + ' 열기'}}], more:0, unit:'건'};
 }});
+/* 💰 수수료·시책 · 🔎 애스크나우 받아 둔 답 — 판 X1051 · 사장님 2026-12-18 「애스크나우와 + 자비스를 합쳐서 무엇이든 물어보면 가져올 수 있을 만큼 가져오고 싶고,
+   em센터의 수수료와 시책도 물어보면 찾을 수 있도록」. 자료는 본체(app/apex-fee-find.js)가 한 번 읽어 둔 것 — 여기서 서버를 부르지 않고 본체 함수를 부릅니다(5번).
+   숫자는 EM센터 · 애스크나우가 준 그대로이고, 자비스가 지어 보태지 않습니다(1번). 새로 묻는 것은 🔎 상품찾아줌 창(애스크나우 탭이 열려 있어야 함). */
+var JV_FEE_RE = /수수료|시책|시상금?|익월\s*%|수당/;
+function jvFeeHost(P){ P = P || jvBrainHost(); return (P && typeof P.feeSearch === 'function') ? P : null; }
+JV_FIND.push({k:'fee', id:'fee_find', n:'수수료 · 시책', know:1, find:function(q, P){
+  if (!JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P) return null;
+  var F = P.FEE || {}, open = {local:1, fn:'jvHere', to:['fee_find'], label:'💰 수수료·시책 찾기 열기'};
+  if (F.st !== 'ok'){
+    try { P.feeLoad(); } catch(e){}
+    return {rows:[{t:'💰 수수료 · 시책', s:[F.st === 'deny' ? 'CRM 에 로그인한 팀원만 볼 수 있어요.' : 'EM센터 자료를 읽는 중이에요 — 한 번 더 물어봐 주세요.'], open:open}], more:0, unit:'건'};
+  }
+  var R = P.feeSearch(q);
+  return {rows:[{t:'💰 ' + (R.cos.length ? R.cos.join(' · ') + ' ' : '') + (R.wantFee && !R.wantPro ? '수수료' : (R.wantPro && !R.wantFee ? '시책' : '수수료 · 시책')),
+    s:P.feeLines(R, 6), open:open}], more:0, unit:'건'};
+}});
+var JV_ASK_RE = /상품|인수|가입|보장|담보|간편|종신|건강보험|치료비|진단비|유병|특약|판매|비교|라인업/;
+JV_FIND.push({k:'asknow', id:'med_disclosure', n:'애스크나우 받아 둔 답', know:1, find:function(q, P){
+  if (!JV_ASK_RE.test(q) || JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P || typeof P.askSnapFind !== 'function') return null;
+  var A = P.ASKSNAP || {}, open = {fn:'askOpen', to:[], label:'🔎 상품찾아줌에서 새로 묻기'};
+  if (A.st !== 'ok'){ try { P.askSnapLoad(); } catch(e){} return null; }
+  var L = P.askSnapFind(q);
+  if (!L.length) return {rows:[{t:'🔎 애스크나우에 물어볼까요?', s:['팀이 받아 둔 애스크나우 답 중에는 맞는 것이 없어요.',
+    '🔎 상품찾아줌에서 물으면 애스크나우 답과 이번 달 소식지 상품이 같이 나와요 — 애스크나우 탭이 열려 있어야 해요.'], open:open}], more:0, unit:'건'};
+  return {rows:L.map(function(v){
+    var t = String(v.answer || '').replace(/[#*|>`]/g, ' ').replace(/[ \t]+/g, ' ').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var d = new Date(new Date(v.fetched_at).getTime() + 9 * 3600e3);
+    return {t:'🔎 애스크나우 · ' + v.q, s:t.slice(0, 4).map(function(x){ return x.length > 120 ? x.slice(0, 119) + '…' : x; })
+      .concat([(d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일에 받아 둔 답 · 팀 공용 · 설계사 내부용 — 고객에게 보이지 마세요']), open:open};
+  }), more:0, unit:'건'};
+}});
+/* 자비스를 열면 한 번 미리 읽어 둡니다 — 로그인돼 있을 때만, 한 창에 한 번(본체가 기억) */
+setTimeout(function(){ try { var P = jvFeeHost(); if (P && P.OS && P.OS.session){ P.feeLoad(); P.askSnapLoad(); } } catch(e){} }, 1500);
 /* 두 갈래로 — 「무엇을 · 어떻게」(단계 지도 · 점검) 와 「뭐라고 말하나 · 보내나」(대본 · 보낼 글 · 증권 전달 · 다섯 마디).
    한 갈래로 두면 「증권 전달할 때 뭐라고 해」 에 말 없는 단계 카드가 먼저 섰습니다 (판 X280) */
 var JV_STAGE_SAY = ['touch', 'say', 'appt', 'pdel', 'frame'];
@@ -9155,7 +9238,7 @@ function jvPenTail(S, say){
   if (canFin && S.fin !== 'sent') b += '<button type="button" class="st-here jp-fin">' + (S.fin === 'busy' ? '넘기는 중…' : '📊 계산기로 이 값 넘기기') + '</button>';
   if (S.fin === 'sent') b += '<button type="button" class="jp-undo">↩ 계산기 값 되돌리기</button>';
   var note = '';
-  if (S.fin === 'sent') note = '✅ 계산기 「연금 시뮬레이션」 으로 넘겼습니다 — ' + jvPenDiff(S) + '.';
+  if (S.fin === 'sent') note = '✅ 계산기로 넘기고 연금 발표덱을 열었습니다 — ' + jvPenDiff(S) + '.';
   else if (S.fin === 'undone') note = '↩ 계산기 값을 넘기기 전으로 되돌렸습니다.';
   else if (S.fin === 'fail') note = '⚠ 계산기가 답하지 않아 넘기지 못했습니다 — 계산기 화면을 한 번 열고 다시 눌러 주세요.';
   else if (canFin) note = '계산기의 나이 · 성별 · 은퇴 나이 칸도 이 값으로 바뀝니다 — 넘긴 뒤 「되돌리기」 로 돌릴 수 있습니다.';
@@ -10102,5 +10185,6 @@ redraw();
 /* 글꼴이 자리를 잡은 뒤 한 번 더 재고, 그다음 뇌를 한가운데로 */
 setTimeout(function(){ fitAll(); setTimeout(centerBrain, 340); }, 60);
 </script>
+<script src="apex-onm.js"></script><!-- 🏷 판 X984 — 조직 이름은 우리 조직에만(본체가 이 기기에 적은 판정을 읽기만) -->
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════════
-   check-sinip.js — 🎓 신입 4주 교과서 (판 X838)
+   check-sinip.js — 🎓 정착 4주 교과서 (판 X838)
    사장님 말씀 2026-12-12 「(신입관리표.xlsx) 여기에 맞게 전체 자료를 재구성하고 엑셀처럼 한눈에 보이는
    채점표를 만들고, … 이제까지 첨부한 모든 자료를 동원해서 여기에 맞춰 교육구성을 짜서 만들어줘」.
 
@@ -99,11 +99,11 @@ const nX = Object.values(D.M).reduce((a, L) => a + L.filter(m => m.x).length, 0)
 is(nX >= 25, '🏛 공신력 있는 기관 원문(금감원 · 금융위 · 법령 · 협회 · 개인정보위) ' + nX + '곳');
 is(nums.every(n => D.M[n].length || needN.indexOf(n) >= 0), '자료가 하나도 없는 과제는 반드시 요청 목록에 있다');
 is(D.N.length >= 1 && D.N.every(x => x.t && x.ask && x.n.length && x.n.every(n => n >= 1 && n <= 44)), '📮 아직 없는 자료 — 무엇을 · 어떤 과제에 · 무엇을 주시면 되는지가 적혀 있다 (' + D.N.length + '건)');
-is([43].every(n => needN.indexOf(n) >= 0), '앱 · 바깥 어디에도 없는 것(43 300클럽 기준)은 요청 목록에 있다');
+is(needN.indexOf(43) < 0 && D.M[43].some(m => m.u === 'sinip-book.html#c-300'), '43 300클럽 기준 — 받은 자료(본부 시책 포스터 · 하루 양식 · 엑셀)로 채웠고 요청 목록에서 빠졌다(판 X1040 · 배점은 check-club300 이 잰다)');
 
 console.log('\n[4] 본체에 붙었나');
-is(/\{id:'sinip',[^}]*title:'신입 4주 교과서'/.test(IX), 'TABS 에 신입 4주 교과서');
-is(/\{id:'sinip',[^}\n]*title:'신입 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X939)');
+is(/\{id:'sinip',[^}]*title:'정착 4주 교과서'/.test(IX), 'TABS 에 정착 4주 교과서');
+is(/\{id:'sinip',[^}\n]*title:'정착 4주 교과서'[^}\n]*\}/.test(IX) && !/\{id:'sinip',[^}\n]*hide:true/.test(IX), '메뉴에 <b>숨지 않고</b> 선다 — 「성장」 의 대표 칸 (판 X939)');
 is(/else if\(tab==='sinip'\)\{?dyn\.innerHTML=renderSinipPage\(\);/.test(IX) && /<iframe src="sinip\.html"/.test(IX), "go('sinip') 이 sinip.html 을 띄운다");
 is(/var T_SKIN=\{[^}]*\bsinip:1/.test(IX), 'T_SKIN — 다른 교육 화면과 같은 옷');
 is(/\{id:'bohum',icon:'📕',title:'보험 마스터 아카데미'/.test(IX), '「보험 마스터 아카데미」 는 그대로 (건드리지 않음)');
@@ -135,14 +135,15 @@ is(Object.keys(CH).every(n => new RegExp('<section class="ch" id="' + CH[n] + '"
 is(Object.keys(CH).every(n => D.M[n].some(m => m.u === 'sinip-book.html#' + CH[n])), '그 열 과제의 자료 칸이 제 장을 가리킨다');
 const TALK = { 5: 'c-t5', 8: 'c-t8', 16: 'c-t16', 26: 'c-t26', 27: 'c-t27', 28: 'c-t28', 36: 'c-t36', 39: 'c-t39' };   /* 🗣 화법 장 (판 X881) — 33 은 c-design 안 c-design-talk */
 const PB = [2, 4, 5, 7, 8, 11, 12, 13, 14, 16, 17, 18, 19, 21, 24, 27, 28, 29, 33, 37, 39, 41, 43, 44];   /* 📐 보강 장 (판 X950) — 신입 눈으로 따라가다 막힌 과제 */
-is((BK.match(/<div class="from">어디서 왔나 · /g) || []).length === Object.keys(CH).length + Object.keys(TALK).length + PB.length, '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번)');
+const SECS = BK.split('<section class="ch"').slice(1);   /* 판 X1040 — 한 장 안에 출처가 둘(화면 순서 · 받은 자료)인 장이 생겨 「장마다」 를 장 단위로 잽니다 */
+is(SECS.length >= Object.keys(CH).length + Object.keys(TALK).length + PB.length && SECS.every(x => /<div class="from">어디서 왔나 · /.test(x)), '장마다 「어디서 왔나」 가 있다 — 출처 없는 장이 없다(1번) ← ' + SECS.length + '장');
 const hm = rd('app/home-v2.js').match(/var C6_PT = \{([^}]*)\}/)[1], C6 = {};
 hm.replace(/(\w+):\s*(\d+)/g, (_, k, v) => { C6[k] = +v; });
 const BKP = {}; BK.replace(/data-c6="(\w+)">(\d+)P</g, (_, k, v) => { BKP[k] = +v; });
 is(Object.keys(C6).length === 5 && JSON.stringify(C6) === JSON.stringify(BKP), '600클럽 점수 — 보충 교재 표와 홈의 C6_PT 가 같다(5번) ← 홈 ' + JSON.stringify(C6) + ' · 책 ' + JSON.stringify(BKP));
 const bmLinks = [...BK.matchAll(/href="(보험아카데미\/books\/bm\/(\w+)\.html)#p(\d+)"/g)];
 is(bmLinks.length >= 8 && bmLinks.every(m => fs.existsSync(path.join(ROOT, 'app', m[1]))), '보충 교재의 교재 쪽 링크 ' + bmLinks.length + '곳 — 그 파일이 있다');
-is(!/apps\.apple\.com\/[^"]*id\d/.test(BK) && !/300클럽[^<]*\d+P/.test(BK), '확인 못 한 것은 적지 않는다 — 앱 주소 번호 · 300클럽 점수');
+is(!/apps\.apple\.com\/[^"]*id\d/.test(BK), '확인 못 한 것은 적지 않는다 — 앱 주소 번호 (300클럽 점수는 판 X1040 에 받은 포스터로 채움 — check-club300)');
 is(D.M[12][0].u === '상담자료/ap_blank.html', '과제 12 — 첫 자료가 AP 「종이 한 장 상담」 덱(누르면 바로 열림)');
 const apN = (AP.match(/\n\s*say:'/g) || []).length, apA = (AP.match(/\n\s*ask:'/g) || []).length, apS = (AP.match(/\n\s*src:'/g) || []).length;
 is(apN === 9 && apA >= 8 && apS === 9, 'AP 덱 — 아홉 장 · 장마다 대본(say) · 근거(src) ← say ' + apN + ' · ask ' + apA + ' · src ' + apS);
@@ -210,6 +211,21 @@ const Q14 = { '상황파악 질문': '고객이 현재 처해 있는 배경, 정
 const q14Bad = Object.keys(Q14).filter(k => !new RegExp('<td><b>' + k + '</b></td><td>' + Q14[k] + '</td>').test(p14));
 is(/data-q14="노션4"/.test(p14) && !q14Bad.length, '과제 14 — 질문 목적 넷이 노션 원문 그대로 한 줄씩 ← ' + (q14Bad.join(' · ') || '넷 다'));
 is(!/비과세|과세/.test(p14t.split('어디서 왔나 · 노션 「재무설계 질문」')[0].split('질문은 목적으로 넷')[1] || 'x') && /재무설계 질문/.test(p14t), '과제 14 — 세금 결론(비과세) 예문은 옮기지 않았다(2번)');
+/* 판 X971 — 과제 41 : 보케어 매뉴얼 「보험금 청구 V2」 순서대로 · 원본 그림은 안 올림 · 주민번호 예시 숫자 없음 */
+const bc = secOf('c-bocare'), bct = bc.replace(/<[^>]+>/g, '');
+const BCSTEP = ['[보상관리] → [보험금청구]', '최대 3개 보험사 동시청구 가능', '[단체실손보험] 체크', '계좌정보 입력', '[청구서류 파일 첨부(클릭)]', '[청구하기]', '[서명요청 알림톡 발송]'];
+const bcMiss = BCSTEP.filter(w => bct.indexOf(w) < 0);
+is(/data-bocare="폰"/.test(bc) && (bc.match(/<ol class="steps" id="bcSteps">([\s\S]*?)<\/ol>/) || ['', ''])[1].split('<li>').length - 1 === 6 && !bcMiss.length, '과제 41 — 폰 청구가 매뉴얼 차례대로 여섯 묶음 ← ' + (bcMiss.join(' · ') || '다 있음'));
+is(['가상 FAX번호 필요, 보험사에 문의', '상단 [단체실손보험] 체크', '모바일 청구 링크로 청구'].every(w => bct.indexOf(w) >= 0) && /청구 5분 이내에만 취소 가능/.test(bct) && /보상담당자가 배정이 안 된 경우 접수가 되지 않습니다/.test(bct), '과제 41 — 별 셋 · 전송취소 · 「전송완료 ≠ 접수」 가 매뉴얼 글 그대로');
+is(!/\d{6}\s*-\s*\d{7}|\d{6}-\d{7}/.test(bc) && !/<img/.test(bc) && !/우리 자료에 없는 것 — 보케어/.test(bc) && !D.N.some(x => x.n.indexOf(41) >= 0), '과제 41 — 주민번호 꼴 숫자 · 매뉴얼 그림 없음 · 「캡처 주세요」 요청이 내려갔다');
+/* 판 X1013 — 과제 33 : 어느 회사 설계창이든 일곱 칸 · 회사별 단추 이름은 지어 적지 않음(1번) */
+const p33 = secOf('c-p33'), p33t = p33.replace(/<[^>]+>/g, '');
+const DS7 = ['사람', '직업', '상품 · 고지 유형', '기간', '담보', '계산', '저장 · 출력'];
+const ds = [...((p33.match(/<ol class="steps" id="dsMap">([\s\S]*?)<\/ol>/) || ['', ''])[1].matchAll(/<b class="h">([^<]+)<\/b>/g))].map(m => m[1]);
+is(/data-design="지도"/.test(p33) && ds.join('|') === DS7.join('|'), '과제 33 — 어느 회사 설계창이든 같은 일곱 칸이 차례대로 ← ' + ds.join(' · '));
+const dsNote = (p33.match(/<table id="dsNote">([\s\S]*?)<\/table>/) || ['', ''])[1];
+is(/<th>회사<\/th>/.test(dsNote) && (dsNote.match(/<tr><td><\/td>/g) || []).length >= 3 && /dsStuck/.test(p33), '과제 33 — 「막힐 때」 표 · 「내 회사 노트」 빈 줄(교육생이 채우는 증빙)');
+is(/지어 적게 되기 때문입니다/.test(p33t) && !/(삼성|한화|교보|흥국|DB|KB|현대|메리츠|롯데|NH|라이나|AIA|신한|동양|미래에셋|ABL|하나손해|하나생명|농협)/.test(p33t.split('🧭 어느 회사 설계창이든')[1] || 'x') && !/\d+\s*(세|만원|원|%)/.test((p33t.split('🧭 어느 회사 설계창이든')[1] || '').replace(/100세 만기/g, '').replace(/월 10만원 예산 설계/g, '')), '과제 33 — 회사 이름 · 단추 경로 · 나이 · 금액을 지어 적지 않았다(「100세 만기」 · 「월 10만원 예산 설계」 장 이름은 빼고 잼)');
 /* 사장님 결정 2026-12-15 — 셋 */
 const BM4 = rd('app/보험아카데미/books/bm/BM4.html'), ACAD = ['data2.js', 'cases2.js', 'design.js', 'analysis.js', 'books/bm/BM4.html', 'books/bm/BM9.html'].map(f => rd('app/보험아카데미/' + f)).join('');
 is(/겹치면 하나로/.test(BM4) && !/유리한 중복|좋은 중복|자기부담금 상쇄|정리하지 말고 둔/.test(ACAD + BK), '일배책 두 개 → 하나로 정리 — 교재 · 사례 · 보충 교재 어디에도 「유리한 중복 · 두라」 가 없다');
@@ -284,8 +300,8 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
     await p.click('[data-view="plan"]');
     is(await p.$$eval('.wt[data-open]', x => x.length) === 44, '4주 구성 — 44과제가 다 선다');
     is(await p.$$eval('.card .need', x => x.length) === D.N.length, '4주 구성 맨 위에 「📮 아직 없는 자료」 ' + D.N.length + '건이 다 선다');
-    await p.evaluate(() => openTask(43, 'info'));
-    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 없는 과제 한 장(43)에 무엇을 요청했는지가 같이 보인다');
+    await p.evaluate(() => openTask(17, 'info'));
+    is(await p.evaluate(() => document.querySelectorAll('#pg .need').length >= 1), '자료가 남은 과제 한 장(17)에 무엇을 요청했는지가 같이 보인다 (43 은 판 X1040 에 채움)');
     await p.click('#pg [data-act="close"]'); await p.click('[data-view="plan"]');
     is(await p.evaluate(() => document.querySelector('.wt[data-open="5"] .chip').classList.contains('s2') && /재실습/.test(document.querySelector('#wkW1').textContent)), '4주 구성에도 같은 점수 · 2점 과제는 「재실습」 에');
     await p.click('.wt[data-open="9"]'); await p.click('#pg [data-score="9"][data-v="4"]'); await p.click('#pg [data-act="close"]');
@@ -491,4 +507,4 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
   } finally { await b.close(); srv.close(); }
   fin2();
 })().catch(e => { console.error(e); process.exit(1); });
-function fin2() { console.log(bad ? '\n✗ 신입 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 신입 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }
+function fin2() { console.log(bad ? '\n✗ 정착 4주 교과서 — 고칠 자리 ' + bad + '곳' : '\n✓ 정착 4주 교과서 — 모두 통과'); process.exit(bad ? 1 : 0); }

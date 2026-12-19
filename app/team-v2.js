@@ -251,7 +251,7 @@
       '<span style="flex:none;min-width:52px;text-align:center;padding:6px 10px;border-radius:99px;font-size:13px;font-weight:700;' + (nh ? 'background:#027A48;color:#fff">켜짐' : 'background:#E5E8EB;color:#4E5968">꺼짐') + '</span></button></div>';
     /* 📱 폰 확인 한 장 (판 X576 · pchk-v2.js) — 대표만 */
     var pcRow = (typeof g.pchkOpen === 'function' && T(function () { return g.osIsAppAdmin(); }, false)) ? '<div class="list" style="margin-bottom:12px"><button type="button" class="li" onclick="pchkOpen()"><div class="tile">📱</div><div class="tx"><div class="t1">폰 확인 한 장</div><div class="t2">한 줄씩 눌러 보고 ✓ · 이상해요 남기기 · 대표만</div></div><span class="ar">›</span></button></div>' : '';
-    /* 📅 주간 보고서 (wk-rep.js · 판 X974) — 누구나 */
+    /* 📅 주간 보고서 (wk-rep.js · 판 X1064) — 누구나 */
     var wkRow = typeof g.wkrOpen === 'function' ? '<div class="list" style="margin-bottom:12px"><button type="button" class="li" onclick="HOME_V2.close();wkrOpen()"><div class="tile">📅</div><div class="tx"><div class="t1">내 주간 보고서</div><div class="t2">한 주 숫자 · 돌아보기 · 지점장님께 카톡</div></div><span class="ar">›</span></button></div>' : '';
     return '<h1 style="margin-bottom:12px">나</h1>' + pcRow + nwRow + wkRow + (rows ? '<div class="list">' + rows + '</div>' : '<div class="wait">열 수 있는 칸이 없어요</div>') +
       '<div class="foot">메뉴 전체는 위 ☰ 에 그대로 있어요</div>';
