@@ -324,7 +324,8 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   });
   ok(tone.serif && tone.ink === 'rgb(11, 31, 58)', '보장분석 본문 제목이 명조 · 네이비 (' + tone.ink + ')');
   ok(tone.acc === 'rgb(180, 35, 44)', '제목의 강조는 붉은 한 점 (' + tone.acc + ')');
-  ok(/radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
+  /* 판 X1060 — 표지는 ③ 네이비 모눈(사장님이 고르심 2026-12-19) — 그러데이션 겹 안에 밤 남색(#0f2340)이 있으면 된다 */
+  ok(/gradient/.test(tone.cover) && /rgb\(15, 35, 64\)|radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
   ok(/II · 왜 저희인가/.test(tone.k1) && /III · 내 보험 점검/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
   ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');
   ok(tone.kept > 0, '어두운 사진 위 글(지급 사례)은 원래 색을 지킨다 — 네이비로 묻히지 않게');

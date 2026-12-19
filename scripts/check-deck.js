@@ -334,7 +334,9 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
         /* 원래 표지가 가려졌는가 — 두 개가 겹쳐 보이면 안 된다 */
         heroHidden: hero ? (hero.offsetParent === null) : true,
         photoW: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ width: 0 }) })
-          .getBoundingClientRect().width)
+          .getBoundingClientRect().width),
+        photoH: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ height: 0 }) })
+          .getBoundingClientRect().height)
       });
     }, 520));
   });
@@ -352,7 +354,11 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
   is(/NBN/.test(CV.vert) && /MBC/.test(CV.vert), '왼쪽 세로에 방송사가 뽑힌다 — ' + CV.vert);
   is(/TEAM ONTOP/.test(CV.team), '팀 이름이 왼쪽 아래에 놓인다');
   is(CV.heroHidden, '원래 표지는 가려진다 — 두 개가 겹쳐 보이지 않는다');
-  is(CV.photoW > 300, '인물 사진이 왼쪽 ' + CV.photoW + 'px 를 채운다');
+  /* 판 X1060 — 사장님 말씀 (2026-12-19) 「진짜 전문 포트폴리오 투자 사진처럼 … 사진이 너무 길기만해」.
+     전에는 「왼쪽 300px 를 채운다」 를 쟀다 — 그 꼴이 바로 「길기만한」 사진이었다. 이제는 인물 사진이 서고(사람이 남는다),
+     4:5 인물 사진 비율을 지키는지(길쭉하게 늘지 않는지)를 잰다 */
+  const ratio = CV.photoW ? CV.photoH / CV.photoW : 0;
+  is(CV.photoW >= 120 && ratio >= 1.1 && ratio <= 1.4, '인물 사진이 4:5 인물 사진으로 선다 — ' + CV.photoW + '×' + CV.photoH + ' (길쭉하게 안 늘어난다)');
 
 
   /* 이름이 없으면 새 표지를 짓지 않는다 — 빈 표지보다 원래 것이 낫다 */

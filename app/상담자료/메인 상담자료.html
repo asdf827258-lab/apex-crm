@@ -3160,33 +3160,49 @@
     #s1 .s1-bdg{ list-style:none; padding:0; margin:10px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:12.5px; color:var(--rr-ondk); }
     /* 「내 소개」 가 있으면 STARRING 표지가 오른쪽 칸으로 — 검은 판 · 왼쪽 큰 사진 대신 금선 액자 한 칸 */
     #s1.apex-star .s1-hero{ display:none !important; }
-    #s1Me .apex-star-wrap{ position:static; inset:auto; width:100%; display:flex; flex-direction:row; align-items:center; gap:22px; background:transparent; overflow:visible; }
-    #s1Me .apex-star-wrap .as-photo{ flex:0 0 38%; aspect-ratio:4/5; max-height:46vh; border:1px solid var(--rr-gold); padding:6px; background:transparent; }
-    #s1Me .as-photo::before, #s1Me .as-photo::after, #s1Me .as-vert, #s1Me .as-team{ display:none; }
-    /* 사진이 있으면 사진이 크게 — 처음 만나는 자리라 사람이 남아야 합니다(apex-deck.js 6 · 7 의 뜻 그대로).
-       오른쪽 칸을 넓히고 사진은 칸 끝에 칸 높이만큼 세웁니다 */
-    @media (min-width:901px){
-      #s1 .s1pb{ grid-auto-rows:minmax(100%,auto); }
-      #s1.apex-star:has(.apex-star-wrap:not(.nophoto)) .s1pb{ grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
-      #s1Me .apex-star-wrap:not(.nophoto){ align-items:stretch; height:100%; }
-      #s1Me .apex-star-wrap:not(.nophoto) .as-photo{ order:2; flex:0 0 50%; aspect-ratio:auto; max-height:none; }
-      #s1Me .apex-star-wrap:not(.nophoto) .as-info{ flex:1; }
-      #s1.apex-star:has(.apex-star-wrap:not(.nophoto)) .s1-me{ align-items:stretch; }
-    }
-    #s1Me .as-info{ padding:0 !important; text-align:left; justify-content:center; }
-    #s1Me .as-info::before{ display:none; }
-    #s1Me .as-name{ font-size:clamp(40px,4.2vw,64px); margin-top:8px; }
-    #s1Me .as-en{ font-size:12px; letter-spacing:.3em; }
-    #s1Me .as-role{ justify-content:flex-start; margin-top:14px; font-size:clamp(15px,1.4vw,20px); }
-    #s1Me .as-role::before{ display:none; }
-    #s1Me .as-quote{ margin-top:8px; font-size:clamp(13px,1.1vw,16px); }
-    #s1Me .as-rule{ margin-top:14px; background:linear-gradient(90deg,rgba(200,173,116,.55),transparent); }
-    #s1Me .as-facts{ justify-content:flex-start; flex-wrap:wrap; gap:14px 28px; margin-top:12px; text-align:left; }
-    #s1Me .as-fv{ white-space:normal; }
-    #s1Me .as-chips, #s1Me .as-shots{ justify-content:flex-start; margin-top:12px; }
+    /* 판 X1060 — 사장님 말씀 (2026-12-19) 「진짜 전문 포트폴리오 투자 사진처럼 … 사진이 너무 길기만해」 「배경을 좀 바꿔봐 테두리랑」 → 시안 A + ③.
+       펀드 운용역 프로필(팩트시트) 꼴: 4:5 사진(인화지 흰 테두리) 옆에 이름 · 직함, 아래에 가는 금선 표(LICENSE · ON AIR · CAREER · FOCUS).
+       글은 apex-deck.js 가 짓는 그대로 — 여기서는 놓는 자리만 바꾼다(.as-info 를 풀어 칸 하나에 앉힌다). 맺음 장이 이 칸을 옷째 빌려 간다 */
+    #s1Me .apex-star-wrap{ position:static; inset:auto; width:100%; height:auto; display:grid; grid-template-columns:auto minmax(0,1fr);
+      grid-template-rows:1fr auto auto auto auto; column-gap:clamp(18px,2.2vw,32px); align-content:center; background:transparent; overflow:visible; }
+    #s1Me .apex-star-wrap.nophoto{ grid-template-columns:minmax(0,1fr); }
+    #s1Me .as-info{ display:contents; text-align:left; }
+    #s1Me .as-star, #s1Me .as-name, #s1Me .as-en, #s1Me .as-role, #s1Me .as-quote{ text-align:left; justify-self:start; }
+    #s1Me .apex-star-wrap .as-photo{ grid-column:1; grid-row:1 / 6; align-self:end; width:clamp(150px,13vw,224px); aspect-ratio:4/5; max-height:none; flex:none;
+      border:6px solid #f4efe4; padding:0; background:#1b2a44; box-shadow:0 24px 50px rgba(0,0,0,.5); overflow:hidden; }
+    #s1Me .as-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+    #s1Me .as-photo::before, #s1Me .as-photo::after, #s1Me .as-vert, #s1Me .as-team, #s1Me .as-rule{ display:none; }
+    #s1Me .as-issue{ grid-column:-2; grid-row:1; align-self:end; }
+    #s1Me .as-star{ grid-column:-2; grid-row:2; justify-content:flex-start; }
+    #s1Me .as-name{ grid-column:-2; grid-row:3; font-size:clamp(40px,4vw,60px); margin-top:6px; line-height:1.05; }
+    #s1Me .as-en{ grid-column:-2; grid-row:4; font-size:11px; letter-spacing:.32em; margin-top:6px; }
+    #s1Me .as-role{ grid-column:-2; grid-row:5; justify-content:flex-start; margin-top:10px; font-size:clamp(15px,1.3vw,19px); }
+    #s1Me .as-role::before, #s1Me .as-info::before{ display:none; }
+    #s1Me .as-quote, #s1Me .as-facts, #s1Me .as-chips, #s1Me .as-shots, #s1Me .as-edit{ grid-column:1 / -1; }
+    #s1Me .as-quote{ margin-top:22px; font-size:clamp(13px,1.1vw,16px); text-align:left; }
+    #s1Me .as-facts{ display:grid; grid-template-columns:1fr; gap:0; margin-top:20px; text-align:left; justify-content:stretch; }
+    #s1Me .as-fact{ display:grid; grid-template-columns:clamp(84px,8vw,120px) minmax(0,1fr); align-items:baseline; padding:11px 0; border-top:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-fact:last-child{ border-bottom:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-fv{ margin-top:0; white-space:normal; line-height:1.5; }
+    #s1Me .as-chips{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px 8px; margin-top:0; padding:10px 0;
+      border-bottom:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-chips::before{ content:"FOCUS"; flex:0 0 clamp(84px,8vw,120px); text-align:left; font-family:"Noto Sans KR",sans-serif; font-size:10px; letter-spacing:.28em; color:rgba(212,185,120,.80); font-weight:700; }
+    #s1Me .as-facts + .as-chips{ border-top:0; }
+    #s1Me .as-shots{ justify-content:flex-start; margin-top:14px; }
     #s1Me .as-shot{ width:clamp(96px,9vw,140px); }
-    #s1Me .as-edit{ position:static; order:9; align-self:flex-start; margin-top:14px; opacity:.8; }
-    #presentation #s1 .as-chips{ border:0 !important; padding:0 !important; background:transparent !important; }
+    #s1Me .as-edit{ position:static; order:9; justify-self:start; margin-top:14px; opacity:.8; }
+    /* 덱 전체 글씨 규칙이 표 머리글 · 태그를 키우지 않게 — 팩트시트는 작은 머리글이 맛이다 */
+    #presentation #s1Me .as-fl, #presentation #s1Me .as-chips::before{ font-size:10.5px !important; letter-spacing:.28em !important; font-family:"Noto Sans KR",sans-serif !important; text-align:left; }
+    #presentation #s1Me .as-fv{ font-size:clamp(14px,1.15vw,16.5px) !important; }
+    #presentation #s1Me .as-chip{ font-size:12.5px !important; padding:5px 13px !important; }
+    #presentation #s1 .as-chips{ background:transparent !important; border-left:0 !important; border-right:0 !important; border-top:0 !important; border-radius:0 !important; }
+    /* ③ 네이비 모눈 · 금선 액자 · 윗단 금띠 — 표지 판에만 (챕터 표지는 그대로) */
+    #presentation #s1, #presentation #s1.apex-star{
+      background:linear-gradient(#c8ad74,#e6cf9b 50%,#c8ad74) 22px 22px / calc(100% - 44px) 4px no-repeat,
+        linear-gradient(rgba(200,173,116,.045) 1px,transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg,rgba(200,173,116,.045) 1px,transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(165deg,#0f2340 0%,#0a1830 55%,#071122 100%) !important;
+      outline:1px solid rgba(200,173,116,.7); outline-offset:-22px; }
     /* 오른쪽 위 「← → 또는 클릭」 — ☰ 밑에 깔리던 자리, ☰ 왼쪽으로 비켜 섭니다 */
     #hint{ right:96px; top:30px; }
     @media (max-width:900px){
@@ -3201,12 +3217,12 @@
       #s1 .s1-toc small, #s1 .s1-foot .s1-start-hint{ display:none; }
       #s1 .s1-foot{ margin-top:12px; }
       #s1 .s1-me{ border-left:0; padding-left:0; border-top:1px solid rgba(200,173,116,.3); padding-top:16px; }
-      #presentation #s1 .s1-hero-photo, #s1Me .apex-star-wrap .as-photo{ flex-basis:34%; }
-      #s1Me .apex-star-wrap{ flex-direction:row; gap:16px; }
-      #s1Me .as-info{ text-align:left; justify-content:flex-start; }
-      #s1Me .as-facts, #s1Me .as-chips, #s1Me .as-shots, #s1Me .as-role{ justify-content:flex-start; }
+      #presentation #s1 .s1-hero-photo{ flex-basis:34%; }
+      #s1Me .apex-star-wrap .as-photo{ width:clamp(88px,26vw,120px); border-width:4px; }
       #s1Me .as-name{ font-size:clamp(30px,9vw,42px); }
       #s1Me .as-quote, #s1Me .as-shots{ display:none; }
+      #s1Me .as-facts{ margin-top:12px; } #s1Me .as-fact{ padding:7px 0; }
+      #presentation #s1, #presentation #s1.apex-star{ outline-offset:-10px; }
       #hint{ display:none; }
     }
     /* 폰 — 이름 단추는 ✏️ 만(가운데 상담 탭에 깔리던 자리), 🔑 API 는 ☰ 안의 「🔑 API 키」 로 */
