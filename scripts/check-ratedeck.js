@@ -83,7 +83,8 @@ if (RT) {
   is(body(s8).includes(at.toFixed(2) + '%') && body(s8).includes('약 ' + Math.round(72 / at) + '년') && body(s8).includes(c25 + '%') && body(s8).includes('약 ' + Math.round(72 / c25) + '년'), '72 어림셈 — 세후 ' + at.toFixed(2) + '% · ' + Math.round(72 / at) + '년 · ' + Math.round(72 / c25) + '년이 RT 계산과 같다');
   const last = a => a[a.length - 1][1].toFixed(2);
   const s12 = find(/Ⅱ-4 · 2026년 지금/);
-  is(body(s12).includes(last(RT.bok) + '%') && body(s12).includes('3.75~' + last(RT.fed) + '%'), '2026 지금 — 한국 ' + last(RT.bok) + ' · 미국 윗끝 ' + last(RT.fed) + ' 이 RT 마지막 값과 같다');
+  const fedLo = (RT.fed[RT.fed.length - 1][1] - 0.25).toFixed(2); /* 판 X1063 — 범위 아래끝은 윗끝 − 0.25 (3.75 를 못 박지 않음 · 12월 인상 뒤 4.00~4.25) */
+  is(body(s12).includes(last(RT.bok) + '%') && body(s12).includes(fedLo + '~' + last(RT.fed) + '%'), '2026 지금 — 한국 ' + last(RT.bok) + ' · 미국 ' + fedLo + '~' + last(RT.fed) + ' 이 RT 마지막 값과 같다');
   is(body(s12).includes((RT.fed[RT.fed.length - 1][1] - RT.bok[RT.bok.length - 1][1]).toFixed(2) + '%p') && body(s12).includes(RT.cpi2611 + '%'), '2026 지금 — 한미 차 · 11월 물가가 RT 와 같다');
   const s14 = find(/data-fig="rtMk"/);
   is(RT.mk.every(m => note(s14).includes(m[1] + '%') || note(s14).includes(String(m[1]).replace('-', '−') + '%')) && RT.mk.every(m => note(s14).includes(m[2] + '%')), '2022 · 2023 — 대본의 지수 등락이 RT 와 같다');
@@ -128,7 +129,7 @@ is((all.match(/15\.4%/g) || []).length > 0 && secs.every(s => !/15\.4%/.test(txt
 is(!/연\s?12\s?회|12번까지|무료로 \d+/.test(all), '펀드 변경 횟수를 적지 않는다 (공적 출처 못 찾음)');
 is(!/(바꿔도|변경해도|바꾸면)[^.。]{0,12}세금(이|은)?\s?(없|안 붙|안 생)/.test(all), '「펀드를 바꿔도 세금 없음」 단정 0');
 is((all.match(/원금\s?보장/g) || []).length > 0 && (all.match(/원금\s?보장[^.。,]{0,4}/g) || []).every(x => /안|않|비/.test(x) || /원금\s?비보장/.test(x)), '「원금 보장」 은 「안 됨 · 않 · 비」 와만');
-is(/예상/.test(body(find(/Ⅱ-4 · 2026년 지금/)) + note(find(/Ⅱ-4 · 2026년 지금/))) && /정해진 게 아니에요/.test(all), '12월 미국 결정은 「예상 · 정해진 게 아니에요」');
+is(/예상/.test(body(find(/Ⅱ-4 · 2026년 지금/)) + note(find(/Ⅱ-4 · 2026년 지금/))) && /정해진 게 아니에요/.test(all), '앞으로의 금리 결정은 「예상 · 정해진 게 아니에요」');
 is(!/(무조건|반드시 오|확정 수익|절대 안전|손해 볼 일 없)/.test(all), '단정 말 0');
 
 const tfSecs = secs.filter(x => /data-part="Ⅶ 비과세의 자리"/.test(x));
