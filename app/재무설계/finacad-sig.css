@@ -1,7 +1,7 @@
 /* 🟣 재무 마스터 아카데미 — 시그널플래너 옷 (같이 쓰는 한 벌)
    이 옷을 입는 덱: <html class="sig"> 에 이 파일 하나만 부릅니다. 색 · 틀 · 「읽는 법」 · 움직임 멈춤 규칙을 덱마다 따로 적지 않습니다 (CLAUDE.md 5번).
    지키는 자: scripts/check-rate50.js [9] */
-/* ── 판 X1068 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」
+/* ── 판 X1071 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」
    ① 시그널플래너 옷 — 색 · 글꼴은 판 X832(app/ba-sig.js)에서 재어 온 값 그대로: 보라 #5025FF · 연보라 #F2EEFF · 바탕 #F2F3F6 · 글씨 #141824 · 둥근 흰 카드(테두리 없음).
       그래프의 파랑 · 빨강은 그대로 둡니다 — 대본이 「파랑 · 빨강」 으로 읽고, 시그널판도 색은 강조에만 보라를 씁니다.
    ② 보고서 틀(시안 C) — 맨 위 머리띠 · 「그림 N」 · 그림 아래 「읽는 법」 한 줄(시안 3번) · 칸 이름은 쉬운 말로.
@@ -10,7 +10,8 @@ html.sig[data-skin]{--paper:#F2F3F6;--card:#FFFFFF;--ink:#141824;--ink2:#3A3F4B;
   --sh:0 1px 2px rgba(20,24,36,.04),0 10px 30px rgba(20,24,36,.06)}
 html.sig body{letter-spacing:-.02em}
 html.sig .s{background:var(--paper)}
-html.sig .s:before{content:'APEX 리포트  ·  금리 · 연금 · 비과세';position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;padding:0 64px;font-size:12.5px;font-weight:800;color:#5025FF;border-bottom:1px solid #E6E3F5;z-index:2}
+/* 머리띠 글은 덱마다 <html style="--sg-band:'…'"> 로 — 안 적으면 「APEX 리포트」 만 */
+html.sig .s:before{content:var(--sg-band,'APEX 리포트');position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;padding:0 64px;font-size:12.5px;font-weight:800;color:#5025FF;border-bottom:1px solid #E6E3F5;z-index:2}
 html.sig .s:after{content:attr(data-part);position:absolute;right:64px;top:0;height:32px;display:flex;align-items:center;font-size:12.5px;font-weight:800;color:#8A8FA0;z-index:3}
 html.sig.norail .m{padding-top:48px}
 html.sig .card .ic.lg{width:46px;height:46px}
@@ -52,3 +53,15 @@ html.sig:not(.still) .s.on.go .card{animation:sgIn .5s cubic-bezier(.2,.7,.2,1) 
 body.pv .s *,#pv .s *{animation:none!important}
 @media print{.s *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.s *{animation:none!important}}
+
+/* 목표 셋 · 확인 다섯 문제 · 대본 칸 머리 — 시그널 옷을 입은 강의 덱이 같이 씁니다 (판 X1070 에서 옮김 · X1072) */
+.goal3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;flex:none}
+.goal3 .g{background:var(--ac-l);border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.5;font-weight:700;color:var(--ink)}
+.goal3 .g i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--ac-d);margin-bottom:2px}
+.quiz5{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;flex:1;margin-top:12px;min-height:0}
+.quiz5 .q{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:11px 16px;display:flex;flex-direction:column;gap:5px}
+.quiz5 .q b.n{font-size:12px;font-weight:800;color:var(--ac)}
+.quiz5 .q p{font-size:16px;line-height:1.45;font-weight:700}
+.quiz5 .q .a{font-size:15px;line-height:1.45;color:var(--ac-dd);background:var(--ac-l);border-radius:10px;padding:6px 10px;font-weight:700}
+.quiz5 .q.last{background:var(--ac);justify-content:center}.quiz5 .q.last p{color:#fff;font-size:19px}
+aside.note b.k{display:inline-block;margin-top:6px}

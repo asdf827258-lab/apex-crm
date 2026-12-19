@@ -1,5 +1,5 @@
 /* ⏱ <b>금리에서 비과세까지 — 50분 강의 29장</b>
-   판 X1067 · 사장님 말씀 2026-12-19 「더 자세히 준비해서 50분 교육 자료 만들어줘」 → (고르심) 「금리 · 연금 · 비과세」
+   판 X1070 · 사장님 말씀 2026-12-19 「더 자세히 준비해서 50분 교육 자료 만들어줘」 → (고르심) 「금리 · 연금 · 비과세」
    몸: app/재무설계/금리에서_비과세까지_50분.html · 그림 · 숫자(RT 표)는 finacad-core.js 한 곳 · 넘기기는 finacad-deck.js 한 곳
    37장(84분 · check-ratedeck) 의 뼈대를 50분으로 줄이고 장마다 강사 대본을 자세히 쓴 판입니다.
 
@@ -179,7 +179,7 @@ const left = HARD.filter(w => plain.includes(w));
 is(left.length === 0, '어려운 말은 풀이표 · 괄호 · 출처 · 대본 안에서만' + (left.length ? ' — 밖에 ' + left.join(' · ') : ''));
 is(((secs[1] || '').match(/<tr><td>/g) || []).length === 8, '풀이표 여덟 줄');
 
-console.log('[9] 시그널플래너 옷 · 읽는 법 · 움직임 (판 X1068 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」)');
+console.log('[9] 시그널플래너 옷 · 읽는 법 · 움직임 (판 X1071 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」)');
 /* 옷 · 움직임은 두 덱 이상이 같이 쓰는 한 벌 — finacad-sig.css · finacad-motion.js (5번). 되돌려 볼 때: R50_SIG · R50_MOT */
 const SIG = rd(process.env.R50_SIG || D + 'finacad-sig.css'), MOT = rd(process.env.R50_MOT || D + 'finacad-motion.js');
 is(/<html[^>]*class="sig"/.test(h) && /<link rel="stylesheet" href="finacad-sig.css">/.test(h) && /<script src="finacad-motion.js"><\/script>/.test(h), '덱은 옷 · 움직임을 한 벌에서 부른다 (class="sig" · finacad-sig.css · finacad-motion.js)');
