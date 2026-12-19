@@ -83,7 +83,7 @@ if (RT) {
   is(body(s8).includes(at.toFixed(2) + '%') && body(s8).includes('약 ' + Math.round(72 / at) + '년') && body(s8).includes(c25 + '%') && body(s8).includes('약 ' + Math.round(72 / c25) + '년'), '72 어림셈 — 세후 ' + at.toFixed(2) + '% · ' + Math.round(72 / at) + '년 · ' + Math.round(72 / c25) + '년이 RT 계산과 같다');
   const last = a => a[a.length - 1][1].toFixed(2);
   const s12 = find(/Ⅱ-4 · 2026년 지금/);
-  const fedLo = (RT.fed[RT.fed.length - 1][1] - 0.25).toFixed(2); /* 판 X1063 — 범위 아래끝은 윗끝 − 0.25 (3.75 를 못 박지 않음 · 12월 인상 뒤 4.00~4.25) */
+  const fedLo = (RT.fed[RT.fed.length - 1][1] - 0.25).toFixed(2); /* 판 X1064 — 범위 아래끝은 윗끝 − 0.25 (3.75 를 못 박지 않음 · 12월 인상 뒤 4.00~4.25) */
   is(body(s12).includes(last(RT.bok) + '%') && body(s12).includes(fedLo + '~' + last(RT.fed) + '%'), '2026 지금 — 한국 ' + last(RT.bok) + ' · 미국 ' + fedLo + '~' + last(RT.fed) + ' 이 RT 마지막 값과 같다');
   is(body(s12).includes((RT.fed[RT.fed.length - 1][1] - RT.bok[RT.bok.length - 1][1]).toFixed(2) + '%p') && body(s12).includes(RT.cpi2611 + '%'), '2026 지금 — 한미 차 · 11월 물가가 RT 와 같다');
   const s14 = find(/data-fig="rtMk"/);
