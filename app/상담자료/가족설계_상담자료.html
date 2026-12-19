@@ -539,8 +539,9 @@ td.no{color:#c9c3dc}
 .pb .prep{margin-top:44px;font-size:15px;letter-spacing:.14em;color:#bfb196;text-transform:uppercase}
 .pb .prep b{color:#f3ead6;letter-spacing:0;text-transform:none;font-size:18px;margin:0 14px 0 6px}
 .pbr{display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(200,173,116,.45);padding-left:48px}
-.pbr .ph{width:100%;aspect-ratio:4/5;max-height:430px;border:1px solid #c8ad74;padding:8px;display:grid;place-items:center;background:rgba(255,255,255,.03)}
-.pbr .ph img{width:100%;height:100%;object-fit:cover;display:block}
+/* 판 X1069 — 위쪽 공용 .ph(min-height:360 · 둥근 모서리)가 이 칸을 길게 늘려 사진이 칸 밖으로 넘쳤다. 4:5 그대로 */
+.pbr .ph{width:240px;aspect-ratio:4/5;min-height:0;max-height:none;border-radius:0;border:1px solid #c8ad74;padding:6px;display:grid;place-items:center;background:rgba(255,255,255,.03);overflow:hidden}
+.pbr .ph{position:relative}.pbr .ph img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;display:block}
 .pbr .ph img[hidden],.pbr .ph span[hidden]{display:none}  /* 판 X1044 — display:block 이 hidden 을 이겨 빈 사진 칸에 깨진 그림 · 「담당 컨설턴트 사진」 글이 떴습니다 */
 .pbr .ph span{font-family:var(--serif);font-size:44px;letter-spacing:.2em;color:rgba(200,173,116,.55)}
 .pbr .who{margin-top:22px}
@@ -713,8 +714,11 @@ td.no{color:#c9c3dc}
 .close2.star .cl-q{font-size:21px}.close2.star .cl-big{font-size:46px}.close2.star .cl-pr{gap:36px;margin-top:30px}.close2.star .cl-pr b{font-size:24px}
 .close2.star .pact{margin-top:30px;flex-wrap:nowrap}.close2.star .pq{font-size:21px;margin-right:2px}.close2.star .pchip{font-size:18px;padding:8px 20px;white-space:nowrap}
 .close2.star .cl-me{display:none}
-#clStar{height:100%;min-height:0;display:flex;align-items:center}#clStar[hidden]{display:none}
-#clStar .apex-star-wrap{width:100%}
+.starbox{position:relative;width:100%;aspect-ratio:16/10;align-self:center;overflow:hidden;background:#08080A;border:1px solid rgba(200,173,116,.6);box-shadow:0 18px 44px rgba(0,0,0,.45)}.starbox[hidden]{display:none}
+/* 판 X1070 — 보장분석 표지(STARRING)를 처음 그대로 작게 — 1440×900 판을 통째로 줄여 그림처럼 띄운다 */
+.starbox .sbx-in{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;transform:scale(var(--ss,.4))}
+/* 표지도 같은 칸을 빌려 온다 — 빌려 오면 이 덱이 따로 그린 사진 · 이름은 숨는다 */
+.pb.star{grid-template-columns:minmax(0,1fr) 600px;gap:56px}.pb.star .pbr>:not(#cvStar){display:none}
 .cl-me #clPhone{font-size:16px;letter-spacing:.06em;margin-top:8px}
 </style>
 <script src="fam-rail.js"></script>
@@ -732,6 +736,7 @@ td.no{color:#c9c3dc}
   <div class="prep">Prepared for<b><span class="nmv"></span> 님</b><span id="cvDate"></span></div>
  </div>
  <div class="pbr">
+  <div id="cvStar" class="starbox" hidden></div>
   <div class="ph"><img id="cvPhoto" alt="담당 컨설턴트 사진" hidden><span id="cvPh">APEX</span></div>
   <div class="who"><b id="cvName">담당 컨설턴트</b><span id="cvTitle"></span></div>
   <p class="mt" id="cvMotto" hidden></p>
@@ -926,7 +931,7 @@ td.no{color:#c9c3dc}
   <div class="pact b"><span class="pq">설계안 세 개, 언제 가져오면 편하세요?</span><span class="pchip">이번 주</span><span class="pchip">다음 주</span></div>
   <button type="button" class="toreco" id="toReco" hidden>🧩 보험추천으로 — 지금 보장 한눈에 ›</button>
  </div>
- <div id="clStar" hidden></div>
+ <div id="clStar" class="starbox" hidden></div>
  <aside class="cl-me">
   <div class="cl-ph"><img id="clPhoto" alt="" hidden><span id="clPh">APEX</span></div>
   <div class="cl-fl">YOUR CONSULTANT</div>
@@ -1436,30 +1441,30 @@ function prof(o){
  if(typeof o.closing==='string'&&o.closing.trim())$('clBig').innerHTML=o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>');
  borrowCover();
 }
-/* 판 X1066 — 맺음 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지의 오른쪽 칸(#s1Me · STARRING · 「내 소개」 의
-   이름 · 직함 · 한 줄 · LICENSE · ON AIR · CAREER · 태그 · 사진)을 그 모습 그대로 빌려 온다.
+/* 판 X1066 · X1070 — 맺음 오른쪽 · 가족 표지 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지(STARRING · 「내 소개」 의
+   이름 · 직함 · 한 줄 · LICENSE · ON AIR · CAREER · 태그 · 사진)를 <b>처음 그대로</b> 작게 줄여 그림처럼 띄운다(사장님 말씀 2026-12-19).
    짓는 곳은 apex-deck.js 하나, 스펙을 고치는 곳도 「내 소개」 하나 (5번). 그 옷도 저쪽 규칙을 그대로 옮겨 입힌다.
    표지가 없는 곳(혼자 열림 · 보험추천에서 열림)에서는 .cl-me 가 대신 선다 */
 function borrowCover(){
- const box=$('clStar');let P=null;
- try{if(parent!==window)P=parent.document}catch(e){}
- const src=P&&P.querySelector('#s1Me .apex-star-wrap');
- /* 표지가 칸을 다시 짓는 사이(잠깐 비는 때)에 물으면 이미 빌려 온 것을 그대로 둔다 */
- if(!box||!src){if(box&&box.firstChild)return true;if(box)box.hidden=true;document.querySelector('.close2').classList.remove('star');return false}
+ const boxes=[['clStar','.close2'],['cvStar','.pb']].map(([id,host])=>{const x=$(id);return x&&{x,host:x.closest(host)}}).filter(Boolean);
+ let P=null;try{if(parent!==window)P=parent.document}catch(e){}
+ const src=P&&P.querySelector('#s1 .apex-star-wrap');
+ if(!boxes.length)return false;
+ const size=()=>boxes.forEach(b=>{if(b.x.offsetWidth)b.x.style.setProperty('--ss',b.x.offsetWidth/1440)});
+ /* 표지가 판을 다시 짓는 사이(잠깐 비는 때)에 물으면 이미 빌려 온 것을 그대로 둔다 */
+ if(!src){if(boxes[0].x.firstChild){size();return true}boxes.forEach(b=>{b.x.hidden=true;b.host&&b.host.classList.remove('star')});return false}
  if(!document.getElementById('clStarCss')){
-  const want=t=>/#s1Me|\.as-|apex-star/.test(t||'');let css='';
+  /* apex-deck.js 가 입히는 STARRING 옷(.apex-star-wrap · .as-*)만 옮긴다 — 저쪽 덱 고유의 #s1 덧칠과 좁은 화면 규칙은 안 옮긴다(작은 그림은 언제나 넓은 판) */
+  const want=t=>t&&/\.as-|apex-star-wrap/.test(t)&&t.indexOf('#')<0;let css='';
   for(const sh of P.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
-   for(const r of rs){
-    if(r.selectorText!==undefined){if(want(r.selectorText))css+=r.cssText}
-    else if(r.conditionText!==undefined&&r.cssRules){let inner='';for(const q of r.cssRules)if(q.selectorText&&want(q.selectorText))inner+=q.cssText;if(inner)css+='@media '+r.conditionText+'{'+inner+'}'}
-   }}
-  const cs=parent.getComputedStyle(P.documentElement),vars=['--rr-gold','--rr-ondk'].map(v=>v+':'+(cs.getPropertyValue(v)||'').trim()).join(';');
-  const st=document.createElement('style');st.id='clStarCss';st.textContent='#clStar{'+vars+'}'+css.replace(/#s1Me\b/g,'#clStar');document.head.appendChild(st);
+   for(const r of rs)if(r.selectorText!==undefined&&want(r.selectorText))css+=r.selectorText.split(',').map(x=>'.sbx-in '+x.trim()).join(',')+r.cssText.slice(r.cssText.indexOf('{'))}
+  const st=document.createElement('style');st.id='clStarCss';st.textContent=css;document.head.appendChild(st);
  }
- box.innerHTML=src.outerHTML;
- box.querySelectorAll('[data-apex-edit],.as-issue').forEach(n=>n.remove());
- box.hidden=false;document.querySelector('.close2').classList.add('star');return true;
+ boxes.forEach(b=>{b.x.innerHTML='<div class="sbx-in">'+src.outerHTML+'</div>';b.x.querySelectorAll('[data-apex-edit],.as-issue,.as-edit').forEach(n=>n.remove());b.x.hidden=false;b.host&&b.host.classList.add('star')});
+ size();
+ return true;
 }
+addEventListener('resize',()=>{try{borrowCover()}catch(e){}});
 /* 맺음의 기본 말 — 첫 장에서 던진 질문(FAM_WHY 한 곳)을 거둬들인다. 「내 소개」 에 클로징 멘트가 있으면 prof 가 그 말로 바꾼다 */
 (function(){const q=(window.FAM_WHY&&FAM_WHY.q)||'';$('clQ').textContent=q?'처음에 여쭤봤죠 — “'+q+'”':'';$('clQ').hidden=!q;
  $('clBig').innerHTML='이제는 기억 안 하셔도 돼요.<br><em>제가 기억하겠습니다.</em>'})();
@@ -1500,7 +1505,7 @@ function ui(){
  renderNotes();
  if(FROM==='reco'){try{parent.famDeckStep&&parent.famDeckStep(left)}catch(e){}}
 }
-function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(s.dataset.t==='맺음')borrowCover();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
+function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(s.dataset.t==='맺음'||s.dataset.t==='표지')borrowCover();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
 function goTo(i,instant){cur=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:cur*deck.clientWidth,behavior:instant?'auto':'smooth'});enter();}
 function next(){const s=slides[cur],n=step.get(s)??0;if(n<builds(s).length){step.set(s,n+1);apply(s);ui()}else if(toApp(1)||toMain(1))return;else if(cur<slides.length-1)goTo(cur+1)}
 function prev(){if(toApp(-1)||toMain(-1))return;if(cur>0){const t=slides[cur-1];if(!step.has(t))full(t);goTo(cur-1)}}
