@@ -12587,9 +12587,9 @@ var CZ_CP = {                       /* 제안서 $71,000 기준 · 해마다 받
 };
 function czSet(k,v){
   if(k==='mode'||k==='cp')CZ[k]=v; else CZ[k]=parseFloat(v)||0;
-  var was=document.activeElement&&/^cz(Amt|Years)$/.test(document.activeElement.id)?document.activeElement.id:'';
-  czPaint();
-  if(was){ var e=document.getElementById(was); if(e) try{ e.focus(); }catch(x){} }   /* 시안 — 한 글자마다 칸을 새로 그려 커서가 빠지던 것 */
+  var out=document.getElementById('czOut');
+  if((k==='amt'||k==='years')&&out){ var t=document.createElement('div'); try{ t.innerHTML=czHtml(); var n=t.querySelector('#czOut'); if(n){ out.innerHTML=n.innerHTML; return; } }catch(x){} }
+  czPaint();   /* 시안 — 한 글자마다 칸을 새로 그려 커서가 빠지던 것 */
 }
 function czFx(){ return fxRate(); }
 /* ※ czWon 은 <b>만원 단위 숫자</b>를 받는다. 원 단위를 그대로 넣으면
@@ -12703,10 +12703,11 @@ function czHtml(){
       '<input type="number" inputmode="decimal" id="czYears" value="'+CZ.years+'" step="1" oninput="czSet(\'years\',this.value)" '+
       'style="width:100%;box-sizing:border-box;border:1px solid #EAF3FF;border-radius:8px;padding:10px;font-size:var(--t3,17px);font-weight:800;font-family:inherit"></div>':'')+
     '</div>';
+  h+='<div id="czOut">';   /* 시안 — 결과만 다시 그립니다. 입력칸까지 다시 그리면 한 글자 치고 커서가 빠졌습니다 */
   if(amt<=0)
     return h+'<div style="background:var(--ink-9);border:1px dashed var(--ink-6);border-radius:14px;padding:20px;'+
       'font-size:var(--t6,13px);color:var(--ink-4);line-height:1.8">금액을 적으시면 여기에 <b>연금 · 달러 · 일시납</b> 세 갈래가 '+
-      '나란히 섭니다. 지금은 <b>아무 숫자도 만들지 않습니다.</b></div>';
+      '나란히 섭니다. 지금은 <b>아무 숫자도 만들지 않습니다.</b></div></div>';
   h+='<div style="display:flex;gap:10px;flex-wrap:wrap">';
   if(isM){
     h+=czPension(won,CZ.years);
@@ -12734,7 +12735,7 @@ function czHtml(){
     '실제 계약은 나이·건강·상품과 <b>보험사 심사 결과</b>에 따릅니다. '+
     '세제 혜택은 <b>요건을 충족할 때</b> 적용되고 법령·개인 상황에 따라 달라집니다 — 세무 확인이 필요합니다. '+
     '외화보험은 <b>환율 변동</b>으로 원화 수령액이 달라져 손실이 날 수 있습니다.</div>';
-  return h;
+  return h+'</div>';
 }
 function czPaint(){
   var box=document.getElementById('closeOne');
