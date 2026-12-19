@@ -3259,8 +3259,8 @@ body.insight-mode #insightScreen{display:block;}
      db-crm.html 도 같은 파일을 싣는다 — /app/apex-cusone.js -->
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
-<script src="claim-desk-data.js?v=20261219c"></script>
-<script src="claim-form-presets.js?v=20261219b"></script>
+<script src="claim-desk-data.js?v=20261219e"></script>
+<script src="claim-form-presets.js?v=20261219c"></script>
 <script src="apex-claim-send.js?v=20261219a"></script>
 <script src="질병가이드-코드.js"></script>
 
@@ -9702,7 +9702,16 @@ function arLoad(force){
        ★ 그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noDong 으로 적어 둡니다 —
          그때 홈은 동네를 <b>안 여쭙니다</b>(담을 곳이 없습니다 · 1번). */
     AR.noDong=false;
-    return read(full+',client_id,dong').then(function(rD){
+    /* 📝 <b>컨셉(concept)</b> — migration_92 를 돌린 서버에만 있습니다(판 X1039 · 사장님 말씀 2026-12-18
+       「PC 누르면, 컨셉 + 목표업적 입력하는 칸」 → 「배정 DB에 칸 새로」). 부르는 횟수는 그대로 — 칸만 하나 늘렸습니다 (7번).
+       그 칸이 없는 서버면 <b>한 번만 내려가</b> 예전 그대로 읽고 AR.noConcept 로 적어 둡니다 — 그때 PC 한 판은 컨셉을 <b>안 여쭙니다</b>(1번). */
+    AR.noConcept=false;
+    return read(full+',client_id,dong,concept').then(function(rC){
+      if(!rC||!rC.error)return rC;
+      if(!down((rC.error||{}).message))return rC;
+      AR.noConcept=true;
+      return read(full+',client_id,dong');
+    }).then(function(rD){
       if(!rD||!rD.error)return rD;
       if(!down((rD.error||{}).message))return rD;
       AR.noDong=true;
@@ -10733,6 +10742,8 @@ function arDbCalc(dbs,calls){
          ⚠ 칸을 못 읽은 서버에서는 undefined 입니다 — 0 으로 바꾸지 않습니다.
            0 으로 바꾸면 「한 건도 없다」 가 되어 버립니다 (1번).         */
       expect:x.expect_premium,contract:x.contract_premium,
+      /* 📝 컨셉 — 못 읽은 서버(AR.noConcept)면 undefined · 안 적혔으면 빈 글. 짐작해 채우지 않습니다 (1번 · 판 X1039) */
+      concept:x.concept==null?(AR.noConcept?undefined:''):(''+x.concept),
       closed:(''+(x.closed_reason||'')).trim(),
       cAt:(''+(x.contracted_at||'')).slice(0,10),
       pAt:(''+(x.policy_sent_at||'')).slice(0,10),
@@ -23533,8 +23544,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-19 10:30';
-var APP_BUILD_NOTE='🤝 <b>클로징 두 장</b>(판 X1066 · 사장님 말씀 2026-12-18~19 「클로징은 다시 해보자」 「기존에 보장분석 상담자료 그거 이미지로 쓰려고 한건데」) — 「맡기시면」 은 가족 한 장(사람마다 한 달 얼마 · 합계)에 「이대로 / 조금 가볍게」, 「맺음」 은 첫 장 질문을 거둬들이고 큰 글 「이제는 기억 안 하셔도 돼요. 제가 기억하겠습니다.」 + 「언제 가져오면 편하세요? 이번 주 · 다음 주」. 오른쪽은 <b>보장분석 표지의 소개 칸을 그대로</b> 빌려 와 세웁니다(스펙은 「내 소개」 한 곳에서). 그 소개 칸은 <b>펀드 운용역 프로필</b>처럼 — 4:5 사진 옆에 이름, 아래 금선 표(LICENSE · CAREER · FOCUS) — 길쭉하던 사진을 줄였고, 표지 · 맺음 배경은 <b>네이비 모눈 · 금선 액자</b>입니다. 「내 설정 → 내 소개」 에 <b>클로징 멘트</b> 칸을 새로 두었습니다(적으면 그 말이 맺음 큰 글). 같이 나가는 판: 🧩 <b>보험추천 — 보장분석 전·후와 같은 옷 · 8장부터만 · 상담자료 끝에서 바로</b>(판 X1065 · 사장님 말씀 2026-12-18) — 글씨를 한 단 줄이고 색 · 글꼴을 보장분석 전·후와 맞췄습니다. 순서 띠는 「🧩 지금 보장 한눈에」 부터이고, 보장분석 상담자료 맨 끝(맺음)의 「🧩 보험추천으로」 를 누르면 바로 넘어갑니다. 상담은 보장분석 상담자료에서 합니다. 같이 나가는 판: 🧭 <b>노후 시뮬레이션을 「노후까지」 장 안에 바로 · 첫 장에서 「왜 저에게」</b>(판 X1064 · 사장님 말씀 2026-12-18) — 가족 설계 상담 「노후까지」 장에 들어서면 우리 집 저축 여력으로 매달 연금에 넣을 돈 · 65세까지 쌓이는 돈 · 65세부터 매달 받는 돈이 바로 섭니다(− · + 로 같이 움직임 · 예시 · 국민·퇴직연금은 확인 전). 보장분석 표지는 넘기면 「혹시 지금 보험 증권, 어디 두셨는지 기억나세요?」 와 왜 저에게 세 가지가 섭니다. — 그 전 판 ↓ 🏛 <b>상담자료 표지를 한 장으로 다시 앉혔습니다</b>(판 X1044 · 사장님 말씀 2026-12-18 「표지 봐봐」) — 보장분석 상담자료 표지의 머리글·배지가 위아래 띠에 깔리고 이름·API 단추가 겹치던 것을 풀었습니다. 왼쪽은 보고서(제목·차례), 오른쪽은 담당 컨설턴트이고, 내 소개를 넣으면 빈 검은 장 대신 표지 오른쪽에 앉습니다. 가족 설계 상담 표지는 사진이 없을 때 깨진 그림이 찍히던 것을 막았습니다. — 그 전 판 ↓ 📞 <b>흥국생명 · 하나생명 가상 팩스 안내</b>(판 X1057 · 사장님 말씀 2026-12-18 「가상 팩스 안내 넣기」) — 두 회사는 고정 팩스번호 없이 고객센터에서 청구할 때마다 가상 팩스번호를 받습니다. 청구 화면 회사 카드에 「📞 가상 팩스번호 받기 — 흥국생명 1588-2288 → 9 → 3 → 2 · 하나생명 1577-1112 → 4」 가 서고, 번호를 누르면 바로 전화가 걸립니다. 받은 번호를 「받은 가상 번호 적기」 로 적으면 <b>이번 청구만</b> 그 번호로 보냅니다(폰 팩스앱 복사 · 바로 팩스) — 청구마다 다를 수 있어 저장하지 않습니다.';
+var APP_BUILD='2026-12-19 20:33';
+var APP_BUILD_NOTE='🤝 <b>클로징 두 장</b>(판 X1066 · 사장님 말씀 2026-12-18~19 「클로징은 다시 해보자」 「기존에 보장분석 상담자료 그거 이미지로 쓰려고 한건데」) — 「맡기시면」 은 가족 한 장(사람마다 한 달 얼마 · 합계)에 「이대로 / 조금 가볍게」, 「맺음」 은 첫 장 질문을 거둬들이고 큰 글 「이제는 기억 안 하셔도 돼요. 제가 기억하겠습니다.」 + 「언제 가져오면 편하세요? 이번 주 · 다음 주」. 오른쪽은 <b>보장분석 표지의 소개 칸을 그대로</b> 빌려 와 세웁니다(스펙은 「내 소개」 한 곳에서). 그 소개 칸은 <b>펀드 운용역 프로필</b>처럼 — 4:5 사진 옆에 이름, 아래 금선 표(LICENSE · CAREER · FOCUS) — 길쭉하던 사진을 줄였고, 표지 · 맺음 배경은 <b>네이비 모눈 · 금선 액자</b>입니다. 「내 설정 → 내 소개」 에 <b>클로징 멘트</b> 칸을 새로 두었습니다(적으면 그 말이 맺음 큰 글). 같이 나가는 판: 🧩 <b>보험추천 — 보장분석 전·후와 같은 옷 · 8장부터만 · 상담자료 끝에서 바로</b>(판 X1065 · 사장님 말씀 2026-12-18) — 글씨를 한 단 줄이고 색 · 글꼴을 보장분석 전·후와 맞췄습니다. 순서 띠는 「🧩 지금 보장 한눈에」 부터이고, 보장분석 상담자료 맨 끝(맺음)의 「🧩 보험추천으로」 를 누르면 바로 넘어갑니다. 상담은 보장분석 상담자료에서 합니다. 같이 나가는 판: 🧭 <b>노후 시뮬레이션을 「노후까지」 장 안에 바로 · 첫 장에서 「왜 저에게」</b>(판 X1064 · 사장님 말씀 2026-12-18) — 가족 설계 상담 「노후까지」 장에 들어서면 우리 집 저축 여력으로 매달 연금에 넣을 돈 · 65세까지 쌓이는 돈 · 65세부터 매달 받는 돈이 바로 섭니다(− · + 로 같이 움직임 · 예시 · 국민·퇴직연금은 확인 전). 보장분석 표지는 넘기면 「혹시 지금 보험 증권, 어디 두셨는지 기억나세요?」 와 왜 저에게 세 가지가 섭니다. — 그 전 판 ↓ 🏛 <b>상담자료 표지를 한 장으로 다시 앉혔습니다</b>(판 X1044 · 사장님 말씀 2026-12-18 「표지 봐봐」) — 보장분석 상담자료 표지의 머리글·배지가 위아래 띠에 깔리고 이름·API 단추가 겹치던 것을 풀었습니다. 왼쪽은 보고서(제목·차례), 오른쪽은 담당 컨설턴트이고, 내 소개를 넣으면 빈 검은 장 대신 표지 오른쪽에 앉습니다. 가족 설계 상담 표지는 사진이 없을 때 깨진 그림이 찍히던 것을 막았습니다. — 그 전 판 ↓ 📞 <b>흥국생명 · 하나생명 가상 팩스 안내</b>(판 X1057 · 사장님 말씀 2026-12-18 「가상 팩스 안내 넣기」) — 두 회사는 고정 팩스번호 없이 고객센터에서 청구할 때마다 가상 팩스번호를 받습니다. 청구 화면 회사 카드에 「📞 가상 팩스번호 받기 — 흥국생명 1588-2288 → 9 → 3 → 2 · 하나생명 1577-1112 → 4」 가 서고, 번호를 누르면 바로 전화가 걸립니다. 받은 번호를 「받은 가상 번호 적기」 로 적으면 <b>이번 청구만</b> 그 번호로 보냅니다(폰 팩스앱 복사 · 바로 팩스) — 청구마다 다를 수 있어 저장하지 않습니다. — 그 전 판 ↓ 📋 <b>오늘 맨 위 정리</b> — 📋 단계별이 맨 위(600클럽 카드 바로 위) · 🎯 이번 달 목표는 단계별 머리 칩 한 곳 · 🤖 어제 돌아보기와 🛰 자비스 챙기는 중이 한 칸(「✓ 봤어요」 는 머리 오른쪽 작은 단추 · 기록 없으면 한 줄) · 팀 명단 빈 칸은 한 줄 · 「지금 할 일」 은 한 번(600클럽 꼬리 · 풍선의 미션 말 뺌) · 「단계마다 여는 메뉴」 줄과 목표 카드 · 상품전략 펼치기 칸은 숨김(✏️ 오늘 꾸미기 「＋ 보이기」 로 다시) (판 X1063 · 판 X1062 📠 팩스 길 · 판 X1060 💬 보낼 말 테마 · 판 X1061 오늘 카드 ↔ 고객 창 도 함께 들어 있습니다)';
 
 
 
@@ -29490,11 +29501,18 @@ function hwhoMe(){
      ① 사람을 아직 못 읽었다        → 까닭 + <b>↻ 팀 명단 읽기</b>
      ② 팀 나눔을 못 읽었다(지점장)  → 까닭 + <b>↻ 팀 명단 읽기</b>
      ③ 정말 내 팀에 나 혼자다       → 그대로 적는다 (단추 없음)         */
-function hwhoBarHtml(){
+function hwhoBarHtml(slim){
   if(!hwhoCan())return '';
   var L=hwhoList(),r=hwhoRoster(),셈=hwhoHasN();
   var cur=hwhoId(),me=(typeof arMyId==='function')?arMyId():'',i,x,tot=0,셌나=false;
   var mine=hwhoIsMe(),all=hwhoIsAll();
+  /* 🗜 판 X1063 — slim(오늘 화면 · home-v2 whoHtml 만 넘김): <b>고를 사람이 없고 내 화면일 때</b>는 한 줄.
+     사장님 말씀 (2026-12-19) 「a부터 e까지 해줘」 의 A — 빈 칸이 두 줄 · 세 줄을 차지하지 않게.
+     ★ 까닭과 「↻ 팀 명단 읽기」 단추는 그대로 섭니다(사라지지 않음 · 6번) · 남의 화면이면 아래 예전 판 그대로(경고는 안 줄임 · 1번) */
+  if(slim&&mine&&L.length<2){
+    var sm=r.팀모름?'<b>내 팀을 아직 못 읽었어요</b> — 그래서 아무도 안 세웠어요':r.원수<2?'<b>팀 명단을 아직 못 읽었어요</b>':'<b>내 팀에는 다른 설계사가 없어요</b>';
+    return '<div class="hwho slim"><div class="hwho-none"><span class="hwho-tx">👥 '+sm+'</span>'+(r.팀모름||r.원수<2?'<button type="button" class="hwho-more" onclick="hwhoReload()">↻ 팀 명단 읽기</button>':'')+'</div></div>';
+  }
   for(i=0;i<L.length;i++)if(L[i].n!=null){tot+=L[i].n;셌나=true;}
   /* 🔲 <b>폰에서 내 화면일 때는 설명 줄을 안 적습니다</b> (판 X219 · 사장님 말씀
      「지금 할것이 너무 많은 자리를 차지하고 있어」). 아래 칩이 <b>「홍길동 (나)」</b>
@@ -82439,10 +82457,13 @@ function cusNxHtml(){
     h+='<button type="button" class="t-chip'+(on?' on':'')+'" data-nx="'+d+'" aria-pressed="'+(on?'true':'false')+'" onclick="cusNxPick(\''+d+'\')">'+
        CUS_NX_D[i][0]+' <b>'+osEsc(cusNxDay(d))+'</b></button>';
   }
+  /* 📋 판 X1039 — 오늘 관리 · PC 관리 차례 안이면 「정하고 다음 분 →」 (할 일 띠 · cusQAfter) */
+  var qn=(typeof cusQNow==='function')?cusQNow():'';
   h+='</div><div class="t-fld" style="margin-top:10px"><span class="l">날짜 고르기</span>'+
      '<input type="date" id="cusNxDate" min="'+cmToday()+'" value="'+osEsc(X.sel)+'" onchange="cusNxPick(this.value)"></div>'+
-     '<button type="button" class="t-btn" id="cusNxOk" style="margin-top:14px"'+(X.sel?'':' disabled')+' onclick="cusNxOk()">'+
-       (X.sel?('✓ '+osEsc(cusNxDay(X.sel))+' 로 정하기'):'날짜를 골라 주세요')+'</button>'+
+     '<button type="button" class="t-btn" id="cusNxOk" style="margin-top:14px"'+(X.sel?'':' disabled')+' onclick="cusNxOk('+(qn?'1':'')+')">'+
+       (X.sel?('✓ '+osEsc(cusNxDay(X.sel))+' 로 정하기'+(qn?' · 다음 분 →':'')):'날짜를 골라 주세요')+'</button>'+
+     (qn&&X.sel?'<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxOk()">정하고 이분 창에 남기</button>':'')+
      (second?'<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxSkip()">날짜 없이 두기</button>':
              '<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxClose()">'+(X.def?'이대로 두기':'닫기')+'</button>')+
      '</div>';
@@ -82459,13 +82480,16 @@ function cusNxPick(d){
   CUS_NX.sel=d; cusNxPaint();
 }
 function cusNxShut(){ var h=document.getElementById('cusNxHost'); if(h)h.innerHTML=''; }
-function cusNxOk(){
+function cusNxOk(go){
   var X=CUS_NX,id=X.id,d=X.sel,nm=(typeof cshNm==='function')?cshNm(id):'고객';
   if(!id||!d)return;
   cusNxShut();
+  /* 📋 판 X1039 — 차례 안이면 <b>저장이 끝난 뒤</b> 다음 분 창으로. 먼저 넘기면 저장 뒤 다시 그리기(cmDetailPaint)가
+     지난 분 칸을 다음 분 창에 그립니다 */
+  var nx=function(){ if(go&&typeof cusQAfter==='function')cusQAfter(); };
   /* 먼저 골라 둔 날 그대로면 이미 저장돼 있습니다 — 또 저장하지 않습니다 (7번) */
-  if(d===X.def&&cusNxOf(id)===d){ toast(nm+'님 다음 연락 — '+cusNxDay(d)); return; }
-  cusNxPut(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); });
+  if(d===X.def&&cusNxOf(id)===d){ toast(nm+'님 다음 연락 — '+cusNxDay(d)); nx(); return; }
+  if(!cusNxPut(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); nx(); }))nx();
 }
 /* 닫기 — 날짜가 이미 있으면 그대로 닫고, <b>없으면 한 번 더</b> 묻습니다 */
 function cusNxClose(){
@@ -85092,9 +85116,18 @@ function cusOverCss(){
     /* ⏭ 판 X843 — 창 맨 아래에 붙는 「오늘 N분 중 K번째 · 이분 끝 · 다음 분」 띠(cusQ*) */
     '#cusOver .cusq{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));'+
       'background:var(--t-card);border-top:1px solid var(--t-line);box-shadow:0 -6px 18px rgba(15,23,42,.08)}'+
+    '#cusOver .cusq-t{flex:1 1 100%;font-size:15px;font-weight:700;color:var(--t-ink);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#cusOver .cusq-t b{color:var(--t-point)}'+
     '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
     '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
     '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
+    /* 📋 판 X1039 — 창 맨 위 「할 일 띠」(cusTodo*) — 오늘 관리 · PC 관리 */
+    '#cusOver .cust{position:relative;padding:12px 64px 12px 16px;background:var(--t-point-l);border-bottom:1px solid var(--t-line);box-shadow:0 6px 16px rgba(15,23,42,.06)}'+
+    '#cusOver .cust-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--t-point)}#cusOver .cust-h span{margin-left:auto;font-size:15px;color:var(--t-sub);font-weight:700}'+
+    '#cusOver .cust-t{margin-top:4px;font-size:17px;font-weight:800;color:var(--t-ink);line-height:1.45}#cusOver .cust-t small{display:block;font-size:15px;font-weight:600;color:var(--t-sub)}'+
+    '#cusOver .cust-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'+
+    '#cusOver .cust-c button{min-height:44px;padding:0 14px;border:1px solid var(--t-line);border-radius:22px;background:var(--t-card);color:var(--t-ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}'+
+    '#cusOver .cust-c button.miss{border-style:dashed;color:var(--t-warn)}#cusOver .cust-c button.won{background:var(--t-pos);border-color:var(--t-pos);color:var(--t-on-pos,#fff)}'+
+    '#cusOver .cust-c button.go{background:var(--t-point);border-color:var(--t-point);color:var(--t-on-pt,#fff)}'+
     'body.cov-on{overflow:hidden}body.cov-on #osGuideFab,body.cov-on #osVaFab,body.cov-on #osVaPanel{display:none!important}';
   document.head.appendChild(s);
 }
@@ -85115,7 +85148,7 @@ function cusOverTry(){
   var dk=(typeof CUS_SIDE!=='undefined')&&CUS_SIDE.on&&cusSideFit();
   h.className=dk?'dock':''; h.style.cssText=dk?CUS_SIDE.css:'';
   h.innerHTML=(dk?'':'<div class="cov-dim" onclick="cusOverClose()"></div>')+
-    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+html+cusQBarHtml()+
+    '<div class="cov-box" id="cusOverBox" role="dialog" aria-modal="true">'+cusTodoHtml()+html+cusQBarHtml()+
     '<button type="button" class="cov-x" onclick="cusOverClose()" aria-label="닫고 오늘로" title="닫고 오늘로">✕</button></div>';
   h.classList.add('on'); if(dk)document.body.classList.remove('cov-on'); else document.body.classList.add('cov-on'); CUS_OVER.on=true;
   try{ var b=document.getElementById('cusOverBox'); if(b)b.scrollTop=0; }catch(e1){}
@@ -85133,7 +85166,7 @@ function cusOverClose(){
   if(!CUS_OVER.on)return;
   var y=CUS_OVER.y,my=CUS_OVER.my,rx=CUS_OVER.rx;
   cusOverDrop();
-  CUS_WIN.from='';CUS_WIN.db='';CUS_WIN.show=false;
+  CUS_WIN.from='';CUS_WIN.db='';CUS_WIN.show=false;CUS_QM={k:'',ids:[],todo:''};
   OSC.view='list';OSC.current=null;cusReset();
   go('home');
   var back=function(){ try{ var m=document.getElementById('main'),r=document.querySelector('.hv2 .qrail');
@@ -85173,12 +85206,19 @@ function cusQNext(skip){
   return null;
 }
 function cusQBarHtml(){
+  /* 📋 판 X1039 — PC 관리 차례면 「다음 PC 분」 띠 */
+  var pi=(typeof cusQPcIdx==='function')?cusQPcIdx():-1;
+  if(pi>=0){
+    var nid=CUS_QM.ids[pi+1],nr=nid?cusQPcRow(nid):null,nn=nr?(function(){ try{ return hmFullNm(nr.name||''); }catch(e){ return nr.name||''; } })():'';
+    return '<div class="cusq" id="cusQ"><span class="cusq-n">📝 PC <b>'+CUS_QM.ids.length+'분</b> 중 <b>'+(pi+1)+'번째</b></span>'+
+      '<button type="button" class="cusq-b on" onclick="cusQPcNext()">'+(nid?'다음 PC 분 <b>'+osEsc(nn||'다음 분')+'</b> ›':'✅ PC 관리 끝')+'</button></div>';
+  }
   if(typeof hmLeft!=='function'||typeof hmSteps!=='function')return '';
   var Q=null; try{ Q=hmLeft(); }catch(e){ Q=null; }
   if(!Q||!Q.all)return '';
   var cur=cusQCur(),open=cur&&!hmIsDone(cur.key)&&!hmQdone(cur.key),nx=cusQNext(open?cur.key:'');
   var nm=function(x){ var t=''; try{ t=hmFullNm(x.t||''); }catch(e){ t=x.t||''; } return osEsc(t||'다음 분'); };
-  var h='<div class="cusq" id="cusQ">';
+  var h='<div class="cusq" id="cusQ">'+cusQTodoHtml();
   h+=Q.n?('<span class="cusq-n" data-ask="오늘몇분">오늘 볼 분 <b>'+Q.all+'분</b> 중 <b>'+(Q.done+1)+'번째</b></span>')
         :('<span class="cusq-n">오늘 <b>'+Q.all+'분</b>을 다 보셨습니다 🎉</span>');
   if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
@@ -85201,6 +85241,74 @@ function cusQFin(){
   hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
   if(nx)cusQOpen(nx); else { try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){} }
 }
+/* ══ 📋 <b>할 일 띠</b> — 고객 창 맨 위 (판 X1039 · cusTodo* · cusQPc*) ══════════════════════════════
+   사장님 말씀 (2026-12-18) 「PC 누르면 컨셉 + 목표업적 입력하는 칸을 … 같이 터치하고 관리」 · 「우선 B인데 … PC는 누르면 고객 누르면
+   어떻게 되는지 재구성해줘」 → 목각 docs/mokgak/단계월별_PC컨셉.html · 고객창_할일모드.html 「응 목각대로 하고」.
+   ★ <b>새로 세지 않습니다</b> (5번) — 오늘 관리는 위 cusQ* 그대로(누가 · 몇 번째 = hmLeft · 지금 분 = cusQCur · 할 일 한 줄 = 그 줄의 s).
+     창 맨 위 띠는 「이분에게 오늘 무엇을 하나」 한 줄만 보탭니다. 결과 단추는 <b>창 안 「기록 한 칸」 한 곳</b> — 띠에 또 세우지 않습니다
+     (오늘 카드와 창이 같은 단추를 두 벌 세운 것이 사장님이 겹친다고 하신 자리입니다).
+   ★ PC 관리 = 오늘 화면 📝 PC 한 판에서 「▶ 차례로 보기」 를 누른 분들(배정 줄 번호 차례). 띠에 컨셉 · 목표업적 · ✓ 계약됐어요가 섭니다 —
+     적는 곳은 home-v2 의 그 시트들(HOME_V2.pcEdit · won) 하나(pipeline_save · 5번). 맨 아래 띠는 「다음 PC 분」 이 됩니다.
+   ★ 결과를 적고 「다음엔 언제?」 를 고르면 그 시트에서 바로 다음 분으로 넘어갈 수 있습니다(cusNxOk(1) → cusQAfter).
+   ★ 서버 부름 0 · 저장 0 (보이는 것만) — 컨셉 · 목표업적 저장은 home-v2 pexSave 한 곳. */
+var CUS_QM={k:'',ids:[],todo:''};
+function cusQPcIdx(){
+  if(CUS_QM.k!=='pc')return -1;
+  for(var i=0;i<CUS_QM.ids.length;i++)if(cusQIs({k:'db',id:CUS_QM.ids[i]}))return i;
+  return -1;
+}
+function cusQPcStart(ids,todo){
+  CUS_QM={k:'pc',ids:(ids||[]).map(String).filter(Boolean),todo:todo||''};
+  if(!CUS_QM.ids.length){ CUS_QM.k=''; toast('차례로 볼 PC 분이 없어요'); return; }
+  CUS_WIN.from='home';
+  cusQOpen({k:'db',id:CUS_QM.ids[0]});
+}
+function cusQPcNext(){
+  var i=cusQPcIdx(),n=CUS_QM.ids[i+1];
+  if(n){ cusQOpen({k:'db',id:n}); return; }
+  toast('📝 PC '+CUS_QM.ids.length+'분을 다 보셨어요 🎉');
+  CUS_QM={k:'',ids:[],todo:''};
+  try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); var t=document.getElementById('cusTodo'); if(t)t.outerHTML=cusTodoHtml(); }catch(e){}
+}
+/* 띠의 컨셉 · 목표업적 · 계약됐어요 — 적는 시트는 home-v2 한 곳(pcEdit · won · pipeline_save). 여기서 HOME_V2 를 부르는 자리는 이 한 곳(check-homev2) */
+function cusTodoGo(k,id){ try{ var H=window.HOME_V2; if(H&&typeof H[k]==='function')H[k](id,1); }catch(e){} }
+function cusQPcRow(id){ var r=null; try{ r=hdbRow(id); }catch(e){ r=null; } return r; }
+function cusTodoHtml(){
+  var i=cusQPcIdx(),h='';
+  if(i>=0){
+    var id=CUS_QM.ids[i],r=cusQPcRow(id)||{},man=Math.round((+r.expect||0)/10000),cf=r.concept,q=String(id).replace(/'/g,'');
+    h='<div class="cust" id="cusTodo"><div class="cust-h">📝 PC 관리 <span>'+(i+1)+' / '+CUS_QM.ids.length+'</span></div>'+
+      '<div class="cust-t">'+osEsc(CUS_QM.todo||'청약 서류와 날짜를 잡습니다')+'<small>컨셉 · 목표업적을 채우고, 결과는 아래에서 한 번만</small></div>'+
+      '<div class="cust-c">'+
+      (cf===undefined?'':'<button type="button" class="'+(cf?'':'miss')+'" onclick="cusTodoGo(\'pcEdit\',\''+q+'\')">'+(cf?'🎯 '+osEsc(cf):'🎯 컨셉 ＋')+'</button>')+
+      '<button type="button" class="'+(man?'':'miss')+'" onclick="cusTodoGo(\'pcEdit\',\''+q+'\')">'+(man?'💰 목표 '+man+'만':'💰 목표업적 ＋')+'</button>'+
+      (String(r.stage||'')==='계약완료'?'<button type="button" class="won" disabled>✓ 계약됐어요</button>':'<button type="button" class="won" onclick="cusTodoGo(\'won\',\''+q+'\')">✓ 계약됐어요</button>')+
+      '</div></div>';
+    return h;
+  }
+  var cur=null; try{ cur=cusQCur(); }catch(e){ cur=null; }
+  if(!cur||!cur.s)return '';
+  /* 몇 번째인지는 맨 아래 띠(cusQBarHtml)가 이미 적습니다 — 여기 또 적으면 한 창이 같은 수를 두 번 말합니다 (5번 · check-onesay) */
+  /* 🧭 판 X1058 — 오늘 차례의 할 일 한 줄은 <b>맨 아래 띠(cusQBarHtml) 첫 줄</b>로 — 위에 서면 폰에서 145px 를 먹어
+     「✍ 기록 한 칸」 · 「📌 다음 할 일」 이 첫 화면 밖으로 밀렸습니다(check-cuwfold). 할 일 → 「✅ 이분 끝」 이 한 띠에 붙어 읽힙니다.
+     ★ PC 관리 차례(위)는 단추(컨셉 · 목표업적 · 계약됐어요)가 있어 그대로 맨 위. */
+  return '';
+}
+function cusQTodoHtml(){
+  if(typeof cusQPcIdx==='function'&&cusQPcIdx()>=0)return '';
+  var cur=null; try{ cur=cusQCur(); }catch(e){ cur=null; }
+  if(!cur||!cur.s)return '';
+  var lab=(cur.k==='appt')?'🤝 오늘 약속':'📋 오늘 할 일';
+  return '<div class="cusq-t" id="cusQT"><b>'+lab+'</b> — '+osEsc(String(cur.s).replace(/<[^>]*>/g,''))+'</div>';
+}
+/* 「다음엔 언제?」 를 고른 뒤 — 차례 목록 안이면 다음 분으로 */
+function cusQNow(){
+  if(!CUS_OVER.on)return '';
+  if(cusQPcIdx()>=0)return 'pc';
+  var c=null; try{ c=cusQCur(); }catch(e){ c=null; }
+  return (c&&!hmIsDone(c.key)&&!hmQdone(c.key))?'today':'';
+}
+function cusQAfter(){ var k=cusQNow(); if(k==='pc')cusQPcNext(); else if(k==='today')cusQFin(); }
 /* ══ 📇 <b>넓은 화면 오늘 — 오른쪽 고객 창 칸</b> (판 X824 · cusSide*) ══════════════════════
    사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려, 오른쪽을 효과적으로 어떻게 할지,
    고객 창을 그쪽에 띄우면서 관리하도록 하면 좋을거 같고 연동 시켜서 마무리해줘」.
@@ -85440,6 +85548,8 @@ function cusDbHtml(dbid){
       h+='<button type="button" class="t-chip" data-res="'+CSH_RES[i][0]+'" onclick="cusDbMark(\''+osEsc(r.id)+'\',\''+CSH_RES[i][0]+'\')">'+
          osEsc(CSH_RES[i][1])+' <b>'+CSH_RES[i][2]+'일 뒤</b></button>';
     h+='</div></div>';
+    /* 🧭 판 X1058 — 결과 바로 밑 📅 약속 잡혔어요 · 💬 보낼 말(오늘 카드 「이 말로 보내기」 가 넘긴 🎣 한 줄이 맨 위) — 몸은 cus-v2.js dbSendHtml 하나 */
+    try{ if(typeof cusV2DbSendHtml==='function')h+=cusV2DbSendHtml(r); }catch(eS){}
     h+=cshStageHtml('',r.id);
   }else h+='<div class="t-note">담당자가 따로 있는 분이라 여기서는 <b>보기만</b> 합니다 — 기록 · 단계는 담당자가 남깁니다.</div>';
   /* 없는 칸 — 지어 세우지 않고 말합니다 (1번) */

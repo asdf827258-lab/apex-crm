@@ -114,11 +114,15 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     /* 판 X825 — 칸을 누르면 먼저 <b>그 단계 분들 한 판</b>(#hv2Sheet)이 뜹니다. 좁히기는 그 판의 「지금 이분에서 차례로」 = HOME_V2.stm(k) 그대로라
        칸을 눌러 판이 뜨는지 본 뒤, 판을 닫고 같은 좁히기를 부릅니다 (재는 것은 예전 그대로) */
     O.pops = 0;
+    /* 🧭 판 X1058 — 칸을 누르면 <b>바로 좁혀지고</b>(사장님 고른 흐름 「누르면 그분들만」) 그 한 판은 좁힌 머리의 「📋 한눈에」 — 둘 다 그대로 잽니다 */
     const pick = async (b) => {
-      const k = ((b.getAttribute('onclick') || '').match(/stmPop\('([a-z]+)'\)/) || [])[1] || '';
+      const k = ((b.getAttribute('onclick') || '').match(/(?:stmPop|stm)\('([a-z]+)'\)/) || [])[1] || '';
       b.click(); await new Promise((r) => setTimeout(r, 300));
-      const sh = document.getElementById('hv2Sheet'); if (sh && /오늘 남은 분/.test(sh.innerText || '')) O.pops++;
-      try { HOME_V2.close(); HOME_V2.stm(k); } catch (e) {}
+      let sh = document.getElementById('hv2Sheet');
+      if (sh && sh.offsetParent !== null && /오늘 남은 분/.test(sh.innerText || '')) O.pops++;
+      else { const pb = Array.from(document.querySelectorAll('.qhd button')).find((x) => /한눈에/.test(x.textContent)); if (pb) { pb.click(); await new Promise((r) => setTimeout(r, 300)); sh = document.getElementById('hv2Sheet'); if (sh && /오늘 남은 분/.test(sh.innerText || '')) O.pops++; } }
+      try { HOME_V2.close(); } catch (e) {}
+      if (!document.querySelector('.stm-r button.on')) { try { HOME_V2.stm(k); } catch (e) {} }
     };
 
     O.chips = chips().map((b) => b.innerText.replace(/\s+/g, ' ').trim());
@@ -127,7 +131,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     O.allCards = document.querySelectorAll('.qc').length;
     /* 미션 다섯 칸(행동)·📊 영업활동·「지금 이분」 은 <b>그대로 있나</b> (6번) */
     O.misRows = document.querySelectorAll('.mis-r').length;
-    O.act = document.querySelectorAll('.act-r button').length;
+    O.act = document.querySelectorAll('.act-r button').length || document.querySelectorAll('.stm-r button small.mo').length;   /* 판 X1058 — 그 달 영업활동은 단계 칸 안 「N월 n」 */
 
     /* 눌러서 좁혀지나 — <b>칸을 눌러서</b> 봅니다(이름으로 세지 않습니다 · 8번) */
     O.each = [];
@@ -145,13 +149,13 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
         nearN: document.querySelectorAll('.stmL.near button').length
       });
       /* 다음 칸을 누르기 전에 전체로 — 서로 섞이지 않게 */
-      const x = document.querySelector('.stm-x'); if (x) { x.click(); await new Promise((r) => setTimeout(r, 450)); }
+      const x = document.querySelector('.stm-x:not(.stm-o)'); if (x) { x.click(); await new Promise((r) => setTimeout(r, 450)); }
     }
     /* ✕ 전체 로 그대로 돌아오나 */
     if (chips()[2]) { await pick(chips()[2]); await new Promise((r) => setTimeout(r, 600)); }
     O.narrowed = tx('.qhd').replace(/\s+/g, ' ').trim();
-    O.hasX = !!document.querySelector('.stm-x');
-    const xb = document.querySelector('.stm-x'); if (xb) { xb.click(); await new Promise((r) => setTimeout(r, 600)); }
+    O.hasX = !!document.querySelector('.stm-x:not(.stm-o)');   /* 판 X1058 — 📋 한눈에 · 📊 이번 달 명단(.stm-o)은 같은 옷 · 닫기는 ✕ 하나 */
+    const xb = document.querySelector('.stm-x:not(.stm-o)'); if (xb) { xb.click(); await new Promise((r) => setTimeout(r, 600)); }
     O.back = tx('.qhd').replace(/\s+/g, ' ').trim();
     O.backCards = document.querySelectorAll('.qc').length;
 
@@ -181,7 +185,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   });
   /* 🏆 판 X733 — 카드엔 ▶ 고객관리 시작 한 줄(나머지 넷은 시트 · 사장님 말씀 「이걸 없애도 되고」) */
   is(R.misRows >= 1, '미션 ▶ 고객관리 시작 줄은 그대로 있나 (6번 · 판 X733 네 줄은 시트로) — ' + R.misRows + '줄');
-  is(R.act >= 4, '📊 영업활동 네 칸도 그대로 있나 (6번) — ' + R.act + '칸');
+  is(R.act >= 4, '📊 영업활동(그 달 수)도 그대로 있나 (6번 · 판 X1058 부터 단계 칸 안) — ' + R.act + '칸');
 
   head('👆 [2] 이름을 누르면 「지금 이분」 이 그 단계 분들만');
   /* 🪜 판 X858 — 사장님 말씀 「pc가 청약 · 증권전달 소개 고객관리가 cs야」: 칸은 흐름대로 TA · AP · PC(청약) · 증권전달 · CS(고객관리).

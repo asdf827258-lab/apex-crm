@@ -617,7 +617,14 @@ window.CLAIM_DESK={
      "trust": "공식"
     }
    ],
-   "gaps": "cyber.metlife.co.kr(청구절차 안내·보험금청구·서식) 와 brand.metlife.co.kr(FAQ)가 해외 IP에서 접속 제한 오류 페이지로 넘어가 직접 열지 못함 — 웹팩스·100만원 조건은 검색엔진 색인 발췌로만 확인. 현행 고정 청구 팩스번호·우편 주소·이메일 청구·카카오 청구·실손24 참여 확인 못 함. form URL 은 홈페이지 메뉴의 '보험금' 구비서류 링크로, 내용(PDF 여부)은 열어 보지 못함. 앱 등록정보는 '보험금 접수절차 안내/필요서류 안내/예상보험금 조회'와 카메라 '문서촬영'만 적혀 있어 앱 내 사진 청구 여부는 null."
+   "gaps": "cyber.metlife.co.kr(청구절차 안내·보험금청구·서식) 와 brand.metlife.co.kr(FAQ)가 해외 IP에서 접속 제한 오류 페이지로 넘어가 직접 열지 못함 — 웹팩스·100만원 조건은 검색엔진 색인 발췌로만 확인. 현행 고정 청구 팩스번호·우편 주소·이메일 청구·카카오 청구·실손24 참여 확인 못 함. form URL 은 홈페이지 메뉴의 '보험금' 구비서류 링크로, 내용(PDF 여부)은 열어 보지 못함. 앱 등록정보는 '보험금 접수절차 안내/필요서류 안내/예상보험금 조회'와 카메라 '문서촬영'만 적혀 있어 앱 내 사진 청구 여부는 null.",
+   "vfax": {
+    "tel": "1588-9600",
+    "keys": "콜센터에서 웹팩스번호 받기",
+    "for": "메트라이프 보험금 청구서 안내 — 「콜센터 1588-9600 을 통하여 웹팩스번호를 부여받은 후 접수가 가능합니다」. 팩스 접수는 청구액(지급액) 100만원까지 · 사망 · 장해 · 진단보험금은 불가 (판 X1062 · 사장님이 받아 주신 회사 양식)",
+    "src": "https://www.metlife.co.kr",
+    "trust": "공식"
+   }
   },
   {
    "name": "푸본현대생명",
@@ -1066,7 +1073,7 @@ window.CLAIM_DESK={
    "fax": [
     {
      "no": "02-3299-5544",
-     "for": "사고보험금 FAX 접수 (피보험자별 지급총액 100만원 이하 · 수익자가 고객확인 대상이면 불가) (검색엔진 색인 발췌로만 확인 — 이 환경에서 원문 직접 열람 불가)",
+     "for": "사고보험금 FAX 접수 (피보험자별 지급총액 100만원 이하 · 수익자가 고객확인 대상이면 불가) (검색엔진 색인 발췌로만 확인 — 이 환경에서 원문 직접 열람 불가) — 2026.04 청구서에도 「팩스 이용 가능 (100만원 이하 · 모바일 보험금청구FAX 300만원 이하)」 만 있고 번호는 안 찍혀 있어 그대로 「확인 전」",
      "src": "https://www.abllife.co.kr/st/custDesk/insSrvcGudn/acdtInsmClamGudn/acdtInsmClamGudn1?page=index",
      "trust": "2차"
     }
@@ -1089,9 +1096,9 @@ window.CLAIM_DESK={
     "trust": "2차"
    },
    "post": {
-    "addr": "(03116) 서울시 종로구 종로 400, 8층(숭인동) ABL생명 사고보험금 담당자 — 등기 (검색엔진 색인 발췌로만 확인 — 이 환경에서 원문 직접 열람 불가)",
-    "src": "https://www.abllife.co.kr/st/custDesk/insSrvcGudn/acdtInsmClamGudn/acdtInsmClamGudn1?page=index",
-    "trust": "2차"
+    "addr": "(03116) 서울시 종로구 종로 400, 8층(숭인동) ABL생명 사고보험금 담당자 — 등기 · 사고보험금 청구서에 찍힌 주소 (판 X1062)",
+    "src": "https://www.abllife.co.kr/cms/adm/attach/attach03/attach032/attach0322/attach03223/%EC%82%AC%EA%B3%A0%EB%B3%B4%ED%97%98%EA%B8%88%EC%B2%AD%EA%B5%AC%EC%84%9C20260410.pdf",
+    "trust": "공식"
    },
    "form": {
     "url": "https://www.abllife.co.kr/cms/adm/attach/attach03/attach032/attach0322/attach03223/%EC%82%AC%EA%B3%A0%EB%B3%B4%ED%97%98%EA%B8%88%EC%B2%AD%EA%B5%AC%EC%84%9C20260410.pdf",
@@ -1608,15 +1615,15 @@ window.CLAIM_DESK={
    "fax": [
     {
      "no": "0505-136-6500",
-     "for": "장기보험 상해/질병 보험금 청구 (검색 색인상 kbinsure.co.kr 페이지에도 「장기보험 상해/질병: 0505-136-6500」 문구가 있다고 나오나 해당 페이지를 직접 열지 못함)",
-     "src": "https://dazabi.com/Content/insu_link/insu_callcenter.php",
-     "trust": "2차"
+     "for": "장기보험 보험금 청구 팩스 접수 — KB손해보험 보험금 청구서 안내 쪽 「팩스접수 : 장기보험 0505-136-6500」 에 찍힌 번호 (판 X1062 · 사장님이 받아 주신 회사 양식). 그 양식에 「100만원 미만건만 접수 가능」",
+     "src": "https://www.kbinsure.co.kr",
+     "trust": "공식"
     },
     {
      "no": "0505-136-6600",
-     "for": "모음 사이트 표기 '단체 상해·질병 팩스' (검색 요약은 '일반보험 상해/질병'으로 표기 — 용도 표기가 어긋나 공식 확인 필요)",
-     "src": "https://dazabi.com/Content/insu_link/insu_callcenter.php",
-     "trust": "2차",
+     "for": "단체보험 보험금 청구 팩스 — 같은 양식 「단체보험 0505-136-6600」 (개인 장기보험은 위 6500번)",
+     "src": "https://www.kbinsure.co.kr",
+     "trust": "공식",
      "side": true
     },
     {
@@ -1636,7 +1643,11 @@ window.CLAIM_DESK={
    },
    "web": null,
    "kakao": null,
-   "post": null,
+   "post": {
+    "addr": "(04027) 서울시 마포구 양화로 19 (합정동) KB손해보험 합정빌딩 19층 인보험사고접수센터 (우편접수만 가능) — 보험금 청구서 안내 쪽에 찍힌 주소",
+    "src": "https://www.kbinsure.co.kr",
+    "trust": "공식"
+   },
    "form": null,
    "call": {
     "no": "1544-0114 (대표콜센터: 계약관리, 사고접수, 보상)",
@@ -1911,7 +1922,7 @@ window.CLAIM_DESK={
     "trust": "공식"
    },
    "form": {
-    "url": "https://www.yebyeol.co.kr/RW031010DM.scp?menuId=MN0501020",
+    "url": "https://www.yebyeol.co.kr/webdocs/resources/files/rw031010dm/inbohum_chunggu.pdf",
     "src": "https://www.yebyeol.co.kr/RW031010DM.scp?menuId=MN0501020",
     "trust": "공식"
    },
@@ -2237,7 +2248,14 @@ window.CLAIM_DESK={
      "trust": "공식"
     }
    ],
-   "gaps": "www.axa.co.kr / m.axa.co.kr 은 해외 IP에 '해외 상담 채널 안내' 한 장만 보여 주고 PDF까지 막아 청구 안내·팩스·우편·양식을 못 읽음. 그 안내의 '대표 고객센터' 번호가 화면 글자는 '+82 31 8002 8000', 링크(tel:)는 '+82318002800'으로 서로 달라 call 은 null 로 둠. 블로그(postype)는 1566-1566·1566-2266을 적었으나 출처가 블로그뿐이라 쓰지 않음. 국내 IP에서 확인 필요."
+   "gaps": "www.axa.co.kr / m.axa.co.kr 은 해외 IP에 '해외 상담 채널 안내' 한 장만 보여 주고 PDF까지 막아 청구 안내·팩스·우편·양식을 못 읽음. 그 안내의 '대표 고객센터' 번호가 화면 글자는 '+82 31 8002 8000', 링크(tel:)는 '+82318002800'으로 서로 달라 call 은 null 로 둠. 블로그(postype)는 1566-1566·1566-2266을 적었으나 출처가 블로그뿐이라 쓰지 않음. 국내 IP에서 확인 필요.",
+   "vfax": {
+    "tel": "1566-2266",
+    "keys": "사고접수 후 문자로 받기",
+    "for": "AXA손해보험 보험금 청구서 안내 — 「FAX 서류접수 : 사고접수 후 문자 메시지를 통해 전달받은 가상 FAX번호 사용」 (먼저 1566-2266 · 앱 · 홈페이지로 사고접수) (판 X1062 · 사장님이 받아 주신 회사 양식)",
+    "src": "https://www.axa.co.kr",
+    "trust": "공식"
+   }
   },
   {
    "name": "캐롯손해보험",
@@ -2280,8 +2298,8 @@ window.CLAIM_DESK={
     "trust": "공식"
    },
    "form": {
-    "url": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/",
-    "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/",
+    "url": "https://carrot.hwgeneralins.com/cdn/dis/doc/pdf/form/0_%ED%95%9C%ED%99%94%EC%86%90%EB%B3%B4%EC%88%98%EC%A0%95_%EB%B3%B4%ED%97%98%EA%B8%88%EC%B2%AD%EA%B5%AC%EC%84%9C.pdf",
+    "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/?page=DownloadFormTemplate",
     "trust": "공식"
    },
    "call": {
@@ -2309,6 +2327,11 @@ window.CLAIM_DESK={
      "t": "뉴데일리 2025-10-01: '한화손보는 1일 캐롯손보를 공식 합병했다.' 옛 www.carrotins.com 은 carrot.hwgeneralins.com 으로 넘어감.",
      "src": "https://biz.newdaily.co.kr/site/data/html/2025/10/01/2025100100245.amp.html",
      "trust": "2차"
+    },
+    {
+     "t": "판 X1059 — 캐롯은 이제 「한화손보 캐롯」: 홈페이지 바닥이 「한화손해보험 주식회사」, 「양식 다운로드 → 보험금 청구서」 파일 이름이 「한화손보수정_보험금청구서」 이고 첫 장이 한화손해보험 청구서와 똑같음 (2026-12-19 확인)",
+     "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/?page=DownloadFormTemplate",
+     "trust": "공식"
     }
    ],
    "gaps": "캐롯 청구 안내 페이지는 화면을 JS로 그려서, 팩스·이메일·우편·전화 문구는 그 페이지가 불러오는 JS 묶음(https://carrot.hwgeneralins.com/_next/static/chunks/32817-60bce00c9f25309d.js)에서 읽음. 보험금청구서 PDF 직링크는 JS 안의 PDF_LINK 표에 있는데 찾지 못해 form 은 '양식 다운로드' 가 있는 안내 페이지로 둠. 캐롯 상품은 운전자·여행·펫·홈 등 미니/일반보험이 중심이라 '장기보험 청구' 전용 창구는 따로 없음. 한화손해보험 본체(장기) 청구 창구와 같은지는 확인 안 함. 사본 청구 금액 한도·실손24 참여 여부는 못 찾음."
