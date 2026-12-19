@@ -76,8 +76,38 @@
   lifeRuler('scLife2',[{k:'통계 (2024년생)',v:83.7,c:C.gray,t:C.sub},{k:'보험사 · 남',sub:'경험생명표',v:86.3,c:C.blue,t:C.blueT},{k:'보험사 · 여',sub:'경험생명표',v:90.7,c:C.pos,t:C.posT}],
     [{a:65,b:86.3,y:166,c:C.blueT,lab:'약 '+Math.round(86.3-65)+'년',r:1},{a:65,b:90.7,y:262,c:C.posT,lab:'약 '+Math.round(90.7-65)+'년',r:1}]);
 
-  /* 노인 열 명 — 빨간 사람 = 빈곤 (39.7% → 3.97명) */
-  (function(){var rows=[{k:'한국',sub:'66세 이상',v:39.7,c:C.neg,t:C.negT},{k:'OECD 평균',sub:'66세 이상',v:14.8,c:C.blue,t:C.blueT},{k:'한국 75세 이상',sub:'초고령',v:54.0,c:C.neg,t:C.negT,r:1}];
+  /* 한국과 미국 — 경제 · 인구 · 가계 · 노후 숫자는 이 표 한 곳 (판 X1073 · 덱 달러에서_ETF까지 짝 「한국과 미국」 · 지키는 자 scripts/check-krus.js)
+     출처는 덱의 출처 줄에 그대로 · 「계산」 표시는 원자료 숫자를 나눈 값 */
+  var KU={
+    /* IMF World Economic Outlook 2026년 10월 (DataMapper, 2026.10.8 갱신) — 2025년 · 명목 GDP 십억 달러 · 1인당 달러 */
+    gdp:{kr:1881.7,us:30861.3},pc:{kr:36408,us:90267},
+    /* 실질 성장률 % — 2024 · 2025 실적(한국은행 2026.6.9 · 미 BEA 2026.9.30 개정) · 2026 은 IMF 전망 */
+    gr:[['2024년',2.2,3.0,''],['2025년',1.1,2.3,''],['2026년',3.3,2.3,'전망']],grBok26:3.9,
+    /* OECD 국민계정(지출) 2025 명목으로 계산 — GDP 중 수출 · 가계 소비 % */
+    exp:{kr:46.0,us:10.8},con:{kr:48.1,us:67.6},
+    /* 산업통상부 「2025년 연간 수출입 동향」(2026.1.1, 한국무역신문) · 「2026년 11월 수출입 동향」(2026.12.1, 계산) — 수출 중 반도체 % */
+    chip25:24.4,chip2611:51.8,
+    /* 합계출산율 — 한국 2025(RT.tfrAdd) · 미국 2024 CDC 「Births: Final Data for 2024」(2026.6.9) */
+    tfrUs:1.60,
+    /* 65세 이상 % — 한국 행정안전부 주민등록 2026년 11월(계산) · 미국 Census Vintage 2025(2025.7.1, 계산) · 한국 20% 넘은 날 2024.12.23(행정안전부) */
+    old:{kr:22.3,us:18.9},super:'2024년 12월',
+    /* 기대수명 2025 — 국가데이터처 「2025년 생명표」(파이낸셜뉴스 2026.12.9) · CDC NCHS Data Brief 581(2026.12.17) */
+    life:{kr:84.0,us:79.3},
+    /* 가계 자산 2024 — 한국경제인협회 「주요국 가계 자산 구성 비교」(2025.12.8) · 비금융 % · 금융자산 안: 현금예금 · 보험연금 · 투자상품 % */
+    real:{kr:64.5,us:32.0},fin:{kr:[46.3,28.9,24.0],us:[14.7,26.6,56.1]},
+    /* OECD 「Pensions at a Glance 2025」 — 평균임금 · 의무 공적연금 총소득대체율 % · 미국은 자발적 사적연금을 더하면 · 사적연금 자산/GDP % (2024 말) */
+    rr:{kr:33.4,us:39.7,oecd:52.0,usAll:74.8},pa:{kr:31.8,us:153.3},
+    /* 같은 보고서 표 7.2 — 66세 이상 상대빈곤율 % · 75세 넘으면 · 65~69세 고용률(한국 국가 노트, 2024) */
+    pov:{kr:39.7,us:22.9,oecd:14.8,kr75:54.0,us75:26.7},emp65:{kr:57,oecd:26},
+    /* 국민연금 노령연금 월평균 2026.3(국민연금공단 자료 · 뉴스1 2026.7.6) */
+    npAvg:703152,
+    /* 고용노동부 · 금감원 「2025년 퇴직연금 투자 백서」(2026.5.20) — 적립금 조원 · 10년 연환산 수익률 % · 2025년 수령을 시작한 계좌 중 연금으로 받은 비율 % */
+    rp:{amt:501.4,r10:2.64,r10safe:2.11,r10inv:4.48,annAcc:16.5,annAmt:61.6}
+  };
+  if(typeof window!=='undefined')window.KU=KU;
+
+  /* 노인 열 명 — 빨간 사람 = 빈곤 (KU.pov → 열 명 중 몇) */
+  (function(){var rows=[{k:'한국',sub:'66세 이상',v:KU.pov.kr,c:C.neg,t:C.negT},{k:'OECD 평균',sub:'66세 이상',v:KU.pov.oecd,c:C.blue,t:C.blueT},{k:'한국 75세 이상',sub:'초고령',v:KU.pov.kr75,c:C.neg,t:C.negT,r:1}];
     var s='',n=0;rows.forEach(function(r,i){var y=40+i*118,g=T(250,y+58,r.k,{s:22,w:800,c:C.ink2,a:'end'})+T(250,y+84,r.sub,{s:15,w:600,c:C.mute,a:'end'});
       for(var j=0;j<10;j++){var cx=300+j*64,fy=y+100,fr=Math.max(0,Math.min(1,r.v/10-j));
         g+=man(cx,fy,.62,{c:C.gray2,pt:C.gray,old:1,hr:'#D1D6DB'});
@@ -1404,6 +1434,94 @@
       T(neg?x0+16:x0-16,y+34,p[0],{s:18,w:900,c:C.ink2,a:neg?null:'end'})+T(neg?x0-w-12:x0+w+12,y+36,(p[1]>0?'+':'')+p[1]+'%',{s:22,w:900,c:neg?C.negT:C.posT,a:neg?'end':null})+'</g>';});
     s+='<g data-r="4">'+T(568,350,'작년에 잘 된 것이 올해도 잘 되지는 않아요 — 그래서 한 곳에 몰지 않아요',{s:17,w:900,c:C.ink2,a:'middle'})+'</g>';
     put('usPerf',sv(1136,370,s));})();
+
+  /* ══ 한국과 미국 — 그림은 모두 KU 표에서 (판 X1073) · 한국 = 파랑, 미국 = 주황 ══ */
+  function kuPair(id,title,note,rows,H){var s='',x0=360,W=640;
+    s+=T(30,36,title,{s:20,w:800,c:C.ink2})+T(1106,36,note,{s:13,w:700,c:C.mute,a:'end'});
+    s+=R(780,52,18,18,C.blue,{rx:5})+T(806,67,'한국',{s:15,w:900,c:C.blueT})+R(870,52,18,18,C.warn,{rx:5})+T(896,67,'미국',{s:15,w:900,c:C.warnT});
+    var gh=(H-110)/rows.length;
+    rows.forEach(function(r,i){var y=86+i*gh,mx=r.max||Math.max(r.kr,r.us),bh=Math.min(36,gh/2-10);
+      s+='<g data-r="'+(i+1)+'">'+T(x0-20,y+bh+6,r.k,{s:19,w:900,c:C.ink2,a:'end'})+(r.sub?T(x0-20,y+bh+30,r.sub,{s:13,w:700,c:C.mute,a:'end'}):'')+
+        R(x0,y,W*r.kr/mx,bh,C.blue,{rx:10})+T(x0+W*r.kr/mx+12,y+bh-9,r.f(r.kr),{s:20,w:900,c:C.blueT})+
+        R(x0,y+bh+8,W*r.us/mx,bh,C.warn,{rx:10})+T(x0+W*r.us/mx+12,y+2*bh-1,r.f(r.us),{s:20,w:900,c:C.warnT})+'</g>';});
+    put(id,sv(1136,H,s));}
+  function pct(v){return v.toFixed(1)+'%';}
+  (function(){var tfrKr=(RT.tfrAdd.filter(function(t){return t.y===2025;})[0]||{}).v;
+    kuPair('kuSize','경제 크기와 한 사람당 소득 — 미국이 훨씬 커요','IMF 2026년 10월 · 2025년 · 달러',[
+      {k:'경제 전체 크기',sub:'명목 GDP',kr:KU.gdp.kr,us:KU.gdp.us,f:function(v){return (v/1000).toFixed(2)+'조 달러';}},
+      {k:'한 사람당',sub:'1인당 GDP',kr:KU.pc.kr,us:KU.pc.us,f:function(v){return (v/10000).toFixed(2)+'만 달러';}}],380);
+    kuPair('kuStruct','한국은 「파는 나라」, 미국은 「쓰는 나라」 예요','OECD 국민계정 2025 · GDP 중 비율로 계산',[
+      {k:'수출',sub:'밖에 파는 몫',kr:KU.exp.kr,us:KU.exp.us,max:80,f:pct},
+      {k:'가계 소비',sub:'안에서 쓰는 몫',kr:KU.con.kr,us:KU.con.us,max:80,f:pct}],380);
+    kuPair('kuPop','사람 — 한국은 덜 태어나고, 더 늙고, 더 오래 살아요','국가데이터처 · 행정안전부 · 미 CDC · 미 인구조사국',[
+      {k:'아이 수(출산율)',sub:'엄마 한 명이 평생',kr:tfrKr,us:KU.tfrUs,max:2,f:function(v){return v.toFixed(2)+'명';}},
+      {k:'65세 이상',sub:'인구 중 비율',kr:KU.old.kr,us:KU.old.us,max:30,f:pct},
+      {k:'기대수명',sub:'태어나면 평균',kr:KU.life.kr,us:KU.life.us,max:100,f:function(v){return v.toFixed(1)+'세';}}],440);
+    kuPair('kuPa','퇴직연금 · 개인연금에 모아 둔 돈 — 경제 크기와 견주면','OECD 「Pensions at a Glance 2025」 · 2024년 말 · GDP 대비',[
+      {k:'사적연금 자산',sub:'GDP 대비',kr:KU.pa.kr,us:KU.pa.us,max:170,f:pct}],230);
+    kuPair('kuPov','노인 빈곤 — 한국은 미국보다 훨씬 많아요','OECD 「Pensions at a Glance 2025」 표 7.2 · 상대빈곤율',[
+      {k:'66세 이상',sub:'OECD 평균 '+KU.pov.oecd.toFixed(1)+'%',kr:KU.pov.kr,us:KU.pov.us,max:60,f:pct},
+      {k:'75세 넘으면',sub:'더 나이 들수록',kr:KU.pov.kr75,us:KU.pov.us75,max:60,f:pct}],360);
+  })();
+
+  /* 나라 연금이 채워 주는 몫 — 한 줄씩 (한국의 「사적연금까지」 칸은 OECD 표에 비어 있어 막대를 세우지 않아요 · 1번) */
+  (function(){var s='',x0=420,k=8,Rw=[['한국 · 나라 연금만',KU.rr.kr,C.blue,1],['미국 · 나라 연금만',KU.rr.us,C.warn,1],['OECD 평균',KU.rr.oecd,C.gray,2],['미국 · 개인이 든 연금까지',KU.rr.usAll,C.warn,3]];
+    s+=T(30,36,'은퇴하면 — 나라 연금이 월급의 몇 %를 채워 줄까요',{s:20,w:800,c:C.ink2})+T(1106,36,'OECD 「Pensions at a Glance 2025」 · 평균 월급 · 총소득대체율',{s:13,w:700,c:C.mute,a:'end'});
+    Rw.forEach(function(r,i){var y=64+i*72,w=r[1]*k;s+='<g data-r="'+r[3]+'">'+T(x0-20,y+38,r[0],{s:18,w:900,c:C.ink2,a:'end'})+R(x0,y+10,w,44,r[2],{rx:12,op:i===3?.6:1})+T(x0+w+12,y+42,r[1].toFixed(1)+'%',{s:22,w:900,c:C.ink})+'</g>';});
+    s+='<g data-r="3">'+T(568,370,'한국의 「개인이 든 연금까지」 는 OECD 표에 숫자가 없어 그리지 않았어요',{s:14,w:700,c:C.mute,a:'middle'})+'</g>';
+    put('kuRr',sv(1136,386,s));})();
+
+  /* 성장률 — 해마다 두 막대 */
+  (function(){var s='',x0=180,Y0=320,k=60,gw=280;
+    s+=T(30,36,'경제 성장률 — 한국은 해마다 크게 흔들려요',{s:20,w:800,c:C.ink2})+T(1106,36,'실질 % · 2024 · 2025 실적(한국은행 · 미 BEA) · 2026 IMF 전망',{s:13,w:700,c:C.mute,a:'end'});
+    s+=R(780,52,18,18,C.blue,{rx:5})+T(806,67,'한국',{s:15,w:900,c:C.blueT})+R(870,52,18,18,C.warn,{rx:5})+T(896,67,'미국',{s:15,w:900,c:C.warnT});
+    s+='<line x1="120" x2="1080" y1="'+Y0+'" y2="'+Y0+'" stroke="'+C.ink2+'" stroke-width="2"/>';
+    KU.gr.forEach(function(g,i){var x=x0+i*gw;s+='<g data-r="'+(i+1)+'">'+R(x,Y0-g[1]*k,90,g[1]*k,C.blue,{rx:10,op:g[3]?.6:1})+T(x+45,Y0-g[1]*k-12,g[1].toFixed(1)+'%',{s:22,w:900,c:C.blueT,a:'middle'})+
+      R(x+104,Y0-g[2]*k,90,g[2]*k,C.warn,{rx:10,op:g[3]?.6:1})+T(x+149,Y0-g[2]*k-12,g[2].toFixed(1)+'%',{s:22,w:900,c:C.warnT,a:'middle'})+T(x+97,Y0+30,g[0]+(g[3]?' ('+g[3]+')':''),{s:17,w:900,c:C.ink2,a:'middle'})+'</g>';});
+    s+='<g data-r="4">'+T(568,388,'한국은행은 11월에 올해 한국 성장률을 '+KU.grBok26+'%로 더 높여 봤어요 — 반도체 수출 덕분이에요',{s:15,w:800,c:C.sub,a:'middle'})+'</g>';
+    put('kuGrowth',sv(1136,404,s));})();
+
+  /* 가계 재산 — 집 vs 금융 · 100% 막대 */
+  (function(){var s='',x0=200,W=880;
+    s+=T(30,36,'가계 재산 — 한국은 집에, 미국은 금융자산에',{s:20,w:800,c:C.ink2})+T(1106,36,'한국경제인협회 「주요국 가계 자산 구성 비교」 · 2024년',{s:13,w:700,c:C.mute,a:'end'});
+    [['한국',KU.real.kr],['미국',KU.real.us]].forEach(function(r,i){var y=80+i*120,w=W*r[1]/100;
+      s+='<g data-r="'+(i+1)+'">'+T(x0-24,y+50,r[0],{s:26,w:900,c:i?C.warnT:C.blueT,a:'end'})+R(x0,y,w,80,C.gray,{rx:14})+T(x0+20,y+50,'집 · 땅 같은 실물 '+r[1].toFixed(1)+'%',{s:20,w:900,c:'#fff'})+
+        R(x0+w+6,y,W-w-6,80,i?C.warn:C.blue,{rx:14})+T(x0+W-20,y+50,'금융자산 '+(100-r[1]).toFixed(1)+'%',{s:20,w:900,c:'#fff',a:'end'})+'</g>';});
+    s+='<g data-r="3">'+T(568,350,'한국 가계 재산의 셋 중 둘이 집 · 땅이에요 — 팔기 전엔 매달 쓸 돈이 되지 않아요',{s:17,w:900,c:C.ink2,a:'middle'})+'</g>';
+    put('kuAsset',sv(1136,380,s));})();
+
+  /* 금융자산 안 — 예금 · 보험연금 · 투자 */
+  (function(){var s='',x0=200,W=880,col=[C.gray,C.pos,C.neg],lab=['현금 · 예금','보험 · 연금','주식 · 펀드 같은 투자'];
+    s+=T(30,36,'금융자산 안을 열어 보면 — 한국은 예금, 미국은 투자',{s:20,w:800,c:C.ink2})+T(1106,36,'같은 자료 · 금융자산 중 % · 나머지는 기타',{s:13,w:700,c:C.mute,a:'end'});
+    lab.forEach(function(l,j){s+=R(300+j*230,54,18,18,col[j],{rx:5})+T(326+j*230,69,l,{s:15,w:800,c:C.ink2});});
+    [['한국',KU.fin.kr],['미국',KU.fin.us]].forEach(function(r,i){var y=96+i*112,x=x0;s+='<g data-r="'+(i+1)+'">'+T(x0-24,y+46,r[0],{s:26,w:900,c:i?C.warnT:C.blueT,a:'end'});
+      r[1].forEach(function(v,j){var w=W*v/100;s+=R(x,y,w-4,74,col[j],{rx:12})+(w>70?T(x+w/2,y+46,v.toFixed(1)+'%',{s:20,w:900,c:'#fff',a:'middle'}):'');x+=w;});s+='</g>';});
+    s+='<g data-r="3">'+T(568,352,'예금은 안전하지만 물가를 이기기 어렵고, 투자는 흔들리지만 오래 두면 불어날 수 있어요',{s:16,w:800,c:C.sub,a:'middle'})+'</g>';
+    put('kuFin',sv(1136,376,s));})();
+
+  /* 퇴직연금 — 어디에 두었나에 따라 10년 수익률 */
+  (function(){var s='',x0=380,k=110,Rw=[['예금처럼 (원리금보장형)',KU.rp.r10safe,C.gray],['전체 평균',KU.rp.r10,C.blue],['투자로 (실적배당형)',KU.rp.r10inv,C.pos]];
+    s+=T(30,36,'한국 퇴직연금 '+KU.rp.amt+'조원 — 어디에 두었나에 따라 10년이 달라요',{s:20,w:800,c:C.ink2})+T(1106,36,'고용노동부 · 금감원 퇴직연금 백서 · 10년 연평균 · 비용 뺀 뒤',{s:13,w:700,c:C.mute,a:'end'});
+    Rw.forEach(function(r,i){var y=74+i*84,w=r[1]*k;s+='<g data-r="'+(i+1)+'">'+T(x0-20,y+38,r[0],{s:19,w:900,c:C.ink2,a:'end'})+R(x0,y+8,w,50,r[2],{rx:12})+T(x0+w+14,y+42,'연 '+r[1]+'%',{s:24,w:900,c:C.ink})+'</g>';});
+    s+='<g data-r="4">'+T(568,350,'대부분이 예금처럼 두어서, 10년 평균이 물가를 겨우 따라가는 수준이었어요',{s:16,w:800,c:C.sub,a:'middle'})+'</g>';
+    put('kuRp',sv(1136,370,s));})();
+
+  /* 퇴직연금 — 연금으로 받나, 한 번에 받나 */
+  (function(){var s='';
+    s+=T(30,36,'퇴직연금을 받을 때 — 연금으로 받는 계좌는 열에 둘도 안 돼요',{s:20,w:800,c:C.ink2})+T(1106,36,'같은 백서 · 2025년에 받기 시작한 계좌 · 55세 이상',{s:13,w:700,c:C.mute,a:'end'});
+    [['계좌 수로 보면',KU.rp.annAcc],['금액으로 보면',KU.rp.annAmt]].forEach(function(r,i){var cx=300+i*540,cy=200,R0=110,a=r[1]/100*2*Math.PI,x=cx+R0*Math.sin(a),y=cy-R0*Math.cos(a);
+      s+='<g data-r="'+(i+1)+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+R0+'" fill="none" stroke="'+C.gray+'" stroke-width="44" opacity=".35"/>'+
+        '<path d="M'+cx+','+(cy-R0)+' A'+R0+','+R0+' 0 '+(r[1]>50?1:0)+' 1 '+x.toFixed(1)+','+y.toFixed(1)+'" fill="none" stroke="'+C.pos+'" stroke-width="44"/>'+
+        T(cx,cy+10,r[1]+'%',{s:36,w:900,c:C.posT,a:'middle'})+T(cx,cy+40,'연금으로',{s:15,w:800,c:C.sub,a:'middle'})+T(cx,cy+R0+56,r[0],{s:19,w:900,c:C.ink2,a:'middle'})+'</g>';});
+    s+='<g data-r="3">'+T(568,392,'큰 금액은 연금으로 받는 쪽이 늘었지만, 작은 계좌는 대부분 한 번에 찾아 써요',{s:16,w:800,c:C.sub,a:'middle'})+'</g>';
+    put('kuAnn',sv(1136,404,s));})();
+
+  /* 노후가 다른 네 가지 이유 — 구조 그림 */
+  (function(){var s='',D=[['hourglass','더 오래 살아요','모아 둔 돈이 더 오래 버텨야 해요'],['house','집에 묶여 있어요','재산은 있는데 매달 쓸 돈이 없어요'],['bank','예금에 머물러요','안전하지만 물가를 이기기 어려워요'],['coin','한 번에 찾아 써요','연금이 아니라 목돈으로 끝나요']];
+    s+=T(30,40,'한국과 미국의 노후가 다른 네 가지 이유',{s:20,w:800,c:C.ink2})+T(1106,40,'구조 그림 · 근거는 앞 장들의 숫자',{s:13,w:600,c:C.mute,a:'end'});
+    D.forEach(function(d,i){var x=30+i*272;s+='<g data-r="'+(i<2?1:2)+'">'+R(x,74,256,250,'#fff',{rx:22,st:C.line,sw:2})+ICO(d[0],x+128,138,84)+T(x+128,222,d[1],{s:21,w:900,c:C.ink,a:'middle'})+T(x+128,256,d[2],{s:14,w:700,c:C.sub,a:'middle'})+'</g>';});
+    s+='<g data-r="3">'+T(568,370,'그래서 한국의 노후 준비는 「더 모으기」 보다 「매달 나오게 바꾸기」 가 먼저예요',{s:18,w:900,c:C.blueT,a:'middle'})+'</g>';
+    put('kuWhy',sv(1136,396,s));})();
 
   /* 금리가 1%p 오르면 채권 값은 — 만기가 길수록 더 흔들려요 · 설명용 계산 (표면이자 4% · 금리 4% → 5%) */
   (function(){function px(c,y,n){var p=0;for(var t=1;t<=n;t++)p+=c/Math.pow(1+y,t);return p+100/Math.pow(1+y,n);}
