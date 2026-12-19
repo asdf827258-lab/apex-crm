@@ -1911,7 +1911,7 @@ window.CLAIM_DESK={
     "trust": "공식"
    },
    "form": {
-    "url": "https://www.yebyeol.co.kr/RW031010DM.scp?menuId=MN0501020",
+    "url": "https://www.yebyeol.co.kr/webdocs/resources/files/rw031010dm/inbohum_chunggu.pdf",
     "src": "https://www.yebyeol.co.kr/RW031010DM.scp?menuId=MN0501020",
     "trust": "공식"
    },
@@ -2280,8 +2280,8 @@ window.CLAIM_DESK={
     "trust": "공식"
    },
    "form": {
-    "url": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/",
-    "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/",
+    "url": "https://carrot.hwgeneralins.com/cdn/dis/doc/pdf/form/0_%ED%95%9C%ED%99%94%EC%86%90%EB%B3%B4%EC%88%98%EC%A0%95_%EB%B3%B4%ED%97%98%EA%B8%88%EC%B2%AD%EA%B5%AC%EC%84%9C.pdf",
+    "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/?page=DownloadFormTemplate",
     "trust": "공식"
    },
    "call": {
@@ -2309,6 +2309,11 @@ window.CLAIM_DESK={
      "t": "뉴데일리 2025-10-01: '한화손보는 1일 캐롯손보를 공식 합병했다.' 옛 www.carrotins.com 은 carrot.hwgeneralins.com 으로 넘어감.",
      "src": "https://biz.newdaily.co.kr/site/data/html/2025/10/01/2025100100245.amp.html",
      "trust": "2차"
+    },
+    {
+     "t": "판 X1059 — 캐롯은 이제 「한화손보 캐롯」: 홈페이지 바닥이 「한화손해보험 주식회사」, 「양식 다운로드 → 보험금 청구서」 파일 이름이 「한화손보수정_보험금청구서」 이고 첫 장이 한화손해보험 청구서와 똑같음 (2026-12-19 확인)",
+     "src": "https://carrot.hwgeneralins.com/desktop/reward/claim/guide/?page=DownloadFormTemplate",
+     "trust": "공식"
     }
    ],
    "gaps": "캐롯 청구 안내 페이지는 화면을 JS로 그려서, 팩스·이메일·우편·전화 문구는 그 페이지가 불러오는 JS 묶음(https://carrot.hwgeneralins.com/_next/static/chunks/32817-60bce00c9f25309d.js)에서 읽음. 보험금청구서 PDF 직링크는 JS 안의 PDF_LINK 표에 있는데 찾지 못해 form 은 '양식 다운로드' 가 있는 안내 페이지로 둠. 캐롯 상품은 운전자·여행·펫·홈 등 미니/일반보험이 중심이라 '장기보험 청구' 전용 창구는 따로 없음. 한화손해보험 본체(장기) 청구 창구와 같은지는 확인 안 함. 사본 청구 금액 한도·실손24 참여 여부는 못 찾음."
