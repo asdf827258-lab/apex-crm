@@ -102,8 +102,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* 🗂 📇 판 X883 — 매일 여는 홈 · 내 할 일 · 고객 명단은 그대로 섭니다(keep). old — 판 X883 전부터 숨은 「윤시현의 두뇌」(자비스로 흡수 · 판 X372) */
     /* 고지체크(med_disclosure)는 메인 메뉴로 두라는 말씀(2026-11-26)이 있어 keep 이었다가, 판 X981 에 사장님이 바꾸셔서
        (2026-12-16 「하루 시작 더 줄이기」) 이 판에 묶습니다 — 고객 창 PC 단계 도구에서도 열립니다(check-alrilclaim) */
-    { host: 'day_hub', group: '하루 시작', n: 5, keep: ['home', 'c600', 'mytodo'], old: ['brain'], side: ['assistant', 'voiceasst'],
-      find: [['AI 비서', 'assistant'], ['음성 비서', 'voiceasst'], ['업적', 'myperf'], ['하루 도구', 'day_hub']] },
+    /* 🤖 판 X1076 — AI 비서 · 음성 비서는 🤖 물어보기(cs_ai) 한 곳으로 옮겼습니다(moved · check-csgroup 이 그쪽을 봅니다) — 여기 셋 */
+    { host: 'day_hub', group: '하루 시작', n: 3, keep: ['home', 'c600', 'mytodo'], old: ['brain'], moved: { assistant: 'cs_ai', voiceasst: 'cs_ai' }, side: ['myperf', 'airep'],
+      find: [['업적', 'myperf'], ['알릴의무', 'med_disclosure'], ['하루 도구', 'day_hub']] },
     { host: 'cust_hub', group: '내 고객', n: 3, keep: ['clients'], side: ['keep4', 'rjnews'],
       find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
     /* 🛡 판 X887 — 전&후 만들기는 온 화면(app/ba.html)으로 열려 띠가 안 섭니다(full). old — 판 X787 · X553 에 전&후 만들기 안으로 들어가 숨은 일곱 */
@@ -126,7 +127,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   const lost = mem.filter(id => { const r = mn && mn.all.find(i => i.id === id); return !r || !r.hide; });
   const dup = mem.filter(id => others.indexOf(id) >= 0);
   /* 숨긴 칸이 묶음에서 빠지면 메뉴에서도 판에서도 안 보입니다 — 숨긴 것은 <b>모두</b> 묶음에 들어야 하고 한 번씩만 섭니다 */
-  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0 && (H.old || []).indexOf(i.id) < 0).map(i => i.id);
+  /* 판 X1076 — moved: 다른 분류판으로 집을 옮긴 것. 그 집에 <b>실제로</b> 서 있어야 빠져나갑니다(안 그러면 고아로 웁니다) */
+  const movedOk = await page.evaluate(M => { const o = {}; Object.keys(M || {}).forEach(id => { o[id] = csgMembers(M[id]).indexOf(id) >= 0; }); return o; }, H.moved || {});
+  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0 && (H.old || []).indexOf(i.id) < 0 && !movedOk[i.id]).map(i => i.id);
   const twice = mem.filter((x, i) => mem.indexOf(x) !== i);
   ok(mem.length === H.n && orphan.length === 0 && twice.length === 0, '② ' + H.group + '에 묶인 화면 ' + mem.length + '개 (' + H.n + ') — ' + mem.join(' · ') +
     (orphan.length ? ' — 숨겼는데 묶음에 없는 것: ' + orphan.join(' · ') : '') + (twice.length ? ' — 두 번 선 것: ' + twice.join(' · ') : ''));
@@ -223,18 +226,21 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   /* 판 X878 — 조직 관리도 묶었으니 「메뉴에 선다」 가 아니라 「조직 관리 묶음(팀 운영)으로 가는 길이 있다」 를 봅니다 */
   ok(gw.orgAll.indexOf('emcenter') >= 0 && gw.orgAll.indexOf('educal') >= 0 && gw.host.join() === 'org_hub,org_hub', '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 의 팀 운영 묶음에 섭니다 (' + gw.host.join(' · ') + ')');
   ok(gw.orphan.length === 0, '⑨ 숨긴 성장 화면은 모두 로드맵 「전체 과목」 에 섭니다' + (gw.orphan.length ? ' — 빠진 것: ' + gw.orphan.join(' · ') : ''));
-  await page.evaluate(() => go('talkbook')); await page.waitForTimeout(450);
+  /* 판 X1076 — 화법 한 권(talkbook)은 🗣 말하기로 집을 옮겼습니다 · 과목 띠는 DB 가이드북으로 잽니다.
+     분류판에 집이 있는 화면은 과목 띠에 안 섭니다 — 섰다가 누르면 띠가 바뀌어 길을 잃습니다 */
+  await page.evaluate(() => go('db_guide')); await page.waitForTimeout(450);
   const gb = await page.evaluate(() => {
     const d = document.getElementById('dynPane'), b = d.querySelector('.csg-band'), o = b && b.querySelector('.csg-t.on');
-    const S = GR_SUBJ.find(x => (x.it || []).some(i => i[0] === 'talkbook'));
+    const S = GR_SUBJ.find(x => (x.it || []).some(i => i[0] === 'db_guide'));
+    const inHub = id => Object.keys(HUB_MAP).some(k => HUB_MAP[k].band && (HUB_MAP[k].g || []).some(g => (g.it || []).some(x => x.id === id)));
     const hid = TABS.find(x => x.group === '성장').items.filter(i => i.hide).map(i => i.id);
-    const want = S.it.map(i => i[0]).filter(id => hid.indexOf(id) >= 0 && navItemOf(id));
+    const want = S.it.map(i => i[0]).filter(id => hid.indexOf(id) >= 0 && navItemOf(id) && !inHub(id));
     return { host: b ? b.getAttribute('data-host') : '', first: !!b && d.firstElementChild === b, on: o ? o.getAttribute('data-tab') : '',
       sib: b ? Array.from(b.querySelectorAll('.csg-t')).map(x => x.getAttribute('data-tab')) : [], want,
       onR: o ? Math.round(o.getBoundingClientRect().right) : 9999, vw: window.innerWidth };
   });
-  ok(gb.host === 'sinip' && gb.first && gb.on === 'talkbook' && gb.sib.join() === gb.want.join() && gb.onR <= gb.vw,
-    '⑨ 화법 한 권 — 맨 위 띠가 같은 과목 형제 ' + gb.sib.length + '칸 (' + gb.sib.join(' · ') + ') · 켜진 것 ' + gb.on + ' · 오른쪽 끝 ' + gb.onR + '/' + gb.vw);
+  ok(gb.host === 'sinip' && gb.first && gb.on === 'db_guide' && gb.sib.join() === gb.want.join() && gb.sib.indexOf('talkbook') < 0 && gb.onR <= gb.vw,
+    '⑨ DB 가이드북 — 맨 위 띠가 같은 과목 형제 ' + gb.sib.length + '칸 (' + gb.sib.join(' · ') + ') · 켜진 것 ' + gb.on + ' · 오른쪽 끝 ' + gb.onR + '/' + gb.vw);
   await tap(page, '#dynPane .csg-band .csg-t[data-tab=rej_gym]'); await page.waitForTimeout(450);
   const g2 = await page.evaluate(() => currentTab());
   ok(g2 === 'rej_gym', '⑨ 띠에서 거절 근육 훈련을 누르면 그 화면 (' + g2 + ')');

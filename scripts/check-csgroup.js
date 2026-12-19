@@ -11,7 +11,10 @@
    ⑦ 화면 가득 여는 것(보장분석 상담자료 · 재무설계 계산기)도 판에서 열린다
    ⑧ 숨긴 칸도 ☰ 메뉴 찾기에 <b>제 이름으로</b> 선다 (「TA 스크립트」 · 「금소법」) · 묶음 이름으로 찾으면 묶음이 선다
    ⑨ 폰 폭(390)에서 띠가 화면을 옆으로 밀지 않는다 · 띠 단추는 44px 이상
-   ⑩ 조용하다                                                                                        */
+   ⑩ 조용하다
+   🗣 🤖 판 X1076 — 「물어보기 말하기 먼저」: 말하기에 대본 · 화법 일곱(성장에서 셋 · 상담 도구에서 하나 더),
+      물어보기(옛 「AI 에게 묻기」)에 AI 여덟(하루 도구에서 둘 · 성장에서 둘)이 모입니다. 묶인 것은 이제 20.
+      숨었는지는 <b>그 화면이 든 메뉴 묶음</b>에서 봅니다(성장 · 하루 시작에서 온 것도 있습니다).            */
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -19,7 +22,10 @@ const path = require('path');
 
 const ROOT = process.cwd();
 const PORT = 8879;
-const HOSTS = { cs_deck: '상담자료', cs_say: '말하기', cs_ai: 'AI 에게 묻기', cs_calc: '계산기' };
+const HOSTS = { cs_deck: '상담자료', cs_say: '말하기', cs_ai: '물어보기', cs_calc: '계산기' };
+/* 판 X1076 — 한 곳에 모였는지 (같은 일을 하는 문이 다른 묶음에 남지 않았나) */
+const ONE = { cs_say: ['ta_script', 'silson5', 'ta_say', 'saybook', 'mikki_talk', 'ta_train', 'talkbook'],
+  cs_ai: ['assistant', 'voiceasst', 'cs_assist', 'cs_needs', 'ins_asst', 'cs_gso', 'apexmap', 'helpme'] };
 const SEVEN = ['insight', 'cs_deck', 'cs_say', 'cs_ai', 'cs_calc', 'utphoto', 'dz_guide'];
 
 const STUB = `
@@ -78,7 +84,8 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   /* ① 메뉴 */
   const mn = await page.evaluate(() => {
     const g = TABS.find(x => x.group === '상담 도구'); if (!g) return null;
-    return { show: g.items.filter(i => !i.hide).map(i => i.id), all: g.items.map(i => ({ id: i.id, hide: !!i.hide })) };
+    const all = []; TABS.forEach(G => (G.items || []).forEach(i => all.push({ id: i.id, hide: !!i.hide })));   /* 판 X1076 — 다른 묶음에서 온 것도 */
+    return { show: g.items.filter(i => !i.hide).map(i => i.id), all };
   });
   ok(!!mn && mn.show.length === 7 && SEVEN.every(id => mn.show.indexOf(id) >= 0),
     '① 메뉴 「상담 도구」 에 서는 칸 ' + (mn ? mn.show.length : 0) + '개 — ' + (mn ? mn.show.join(' · ') : '묶음이 없습니다'));
@@ -90,8 +97,15 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   const allMem = [].concat(...Object.values(mem));
   const twice = allMem.filter((x, i) => allMem.indexOf(x) !== i);
   const lost = allMem.filter(id => { const r = mn && mn.all.find(i => i.id === id); return !r || !r.hide; });
-  ok(allMem.length === 12 && twice.length === 0, '② 묶인 화면 ' + allMem.length + '개 (12) · 두 묶음에 든 것 ' + twice.length + (twice.length ? ' — ' + twice.join(' · ') : ''));
-  ok(lost.length === 0, '② 묶인 열둘은 메뉴 표에 그대로 있고 목록에서만 숨깁니다' + (lost.length ? ' — 아닌 것: ' + lost.join(' · ') : ''));
+  ok(allMem.length === 20 && twice.length === 0, '② 묶인 화면 ' + allMem.length + '개 (20) · 두 묶음에 든 것 ' + twice.length + (twice.length ? ' — ' + twice.join(' · ') : ''));
+  ok(lost.length === 0, '② 묶인 스물은 메뉴 표에 그대로 있고 목록에서만 숨깁니다' + (lost.length ? ' — 아닌 것: ' + lost.join(' · ') : ''));
+  /* 판 X1076 — 한 집: 모일 것이 다 모였고, 그 화면이 <b>다른 분류판</b>에 또 서지 않고, 열면 띠가 이 묶음 것입니다 */
+  const home = await page.evaluate(O => { const r = {}; Object.keys(O).forEach(h => { r[h] = O[h].map(id => ({ id, host: csgHostOf(id),
+    other: Object.keys(HUB_MAP).filter(k => k !== h && (HUB_MAP[k].g || []).some(g => (g.it || []).some(x => x.id === id))) })); }); return r; }, ONE);
+  for (const h of Object.keys(ONE)) {
+    const miss = home[h].filter(x => mem[h].indexOf(x.id) < 0 || x.host !== h || x.other.length).map(x => x.id + '(' + (x.host || '집 없음') + (x.other.length ? ' · ' + x.other.join(',') + ' 에도' : '') + ')');
+    ok(miss.length === 0, '② ' + HOSTS[h] + ' — 같은 일을 하는 ' + ONE[h].length + '개가 이 한 곳에 모이고 띠도 여기 것' + (miss.length ? ' — 어긋난 것: ' + miss.join(' · ') : ''));
+  }
 
   for (const h of Object.keys(HOSTS)) {
     /* ③ 고르는 판 */
@@ -155,13 +169,13 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   }
 
   /* ⑧ 메뉴 찾기 — 서랍에 실제로 선 단추를 셉니다 */
-  for (const [q, want] of [['TA 스크립트', 'ta_script'], ['금소법', 'cs_gso'], ['보낼 말', 'saybook'], ['말하기', 'cs_say'], ['AI 에게 묻기', 'cs_ai'], ['실무 계산기', 'calc']]) {
+  for (const [q, want] of [['TA 스크립트', 'ta_script'], ['금소법', 'cs_gso'], ['보낼 말', 'saybook'], ['말하기', 'cs_say'], ['물어보기', 'cs_ai'], ['AI 에게 묻기', 'cs_ai'], ['음성 비서', 'voiceasst'], ['TA 전체 대본', 'ta_say'], ['실무 계산기', 'calc']]) {
     const ids = await page.evaluate(q => { navFind(q); const r = Array.from(document.querySelectorAll('#sidebar .tab-btn[data-tab]')).map(b => b.getAttribute('data-tab')); navFind(''); return r; }, q);
     ok(ids.indexOf(want) >= 0, '⑧ 메뉴 찾기 「' + q + '」 → ' + want + (ids.indexOf(want) >= 0 ? ' 이 섭니다' : ' 이 안 섭니다 (' + ids.join(' · ') + ')'));
   }
 
   ok(errs.length === base, '⑩ 조용합니다' + (errs.length > base ? ' — ' + errs.slice(base, base + 2).join(' / ') : ''));
   await browser.close(); server.close();
-  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '상담 도구 묶음 점검 통과 — 메뉴 일곱 칸 · 묶인 열둘 그대로 · 띠로 옆 도구까지'));
+  console.log('\n' + (fail ? '✗ ' + fail + '가지 빨간불' : '상담 도구 묶음 점검 통과 — 메뉴 일곱 칸 · 묶인 스물 그대로 · 말하기 · 물어보기는 한 곳 · 띠로 옆 도구까지'));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
