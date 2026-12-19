@@ -1,4 +1,4 @@
-/* check-todaytop.js — 📋 오늘 맨 위 정리 (판 X1062)
+/* check-todaytop.js — 📋 오늘 맨 위 정리 (판 X1063)
 
    사장님 말씀 (2026-12-19)
      「단계별 맨위로 하고, 어제 돌아보기 / 자비스챙기기를 하나로해 그리고 a부터 e까지 해줘」
@@ -75,7 +75,7 @@ const SEED = (lead) => {
     return { p, ctx };
   };
 
-  console.log('\n📋 오늘 맨 위 정리 (판 X1062)');
+  console.log('\n📋 오늘 맨 위 정리 (판 X1063)');
   const { p, ctx } = await open(true);
   const R = await p.evaluate(() => {
     const hv = document.getElementById('hv2');
