@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   교육 덱 공통 옷 — edu-deck.css  (판 X1068 · 두 번째 판 X1069)
+   교육 덱 공통 옷 — edu-deck.css  (판 X1073 · 두 번째 판 X1074)
    본인부담상한제 · 복합재가 · 일배책 세 덱이 같이 입는다 (5번: 한 벌만).
    사장님 말씀 「더 쉽고 고급스럽게 … 정말 보기 쉽게 공부할수 있도록」 —
    한 장에 한 가지 · 흰 바탕 넓은 여백 · 큰 글씨 · 표지는 깊은 블루 한 면.
@@ -123,7 +123,7 @@ td{padding:13px 14px;border-bottom:1px solid var(--line)}
   .qz .a{display:flex!important;gap:12px;align-items:center} .qz button{display:none}
 }
 
-/* ── 한 덱으로 잇기 (판 X1072) — 이야기 장 · 세 갈래 띠 · 단어 칩 ───────────── */
+/* ── 한 덱으로 잇기 (판 X1075) — 이야기 장 · 세 갈래 띠 · 단어 칩 ───────────── */
 /* 이야기 장 — 갈래가 바뀌는 자리. 표지처럼 깊은 블루 한 면 */
 .s.chap{background:linear-gradient(150deg,#0B1B47 0%,#173AB8 100%);color:#fff;justify-content:center}
 .s.chap .kick{color:#9DB8FF} .s.chap .kick:before{background:#9DB8FF}
