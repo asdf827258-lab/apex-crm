@@ -5,7 +5,7 @@
    → 그림 「목적 고르기 → 질문 하나씩 → 결론 먼저」 에 「응. 그렇게해」.
 
    ── 보는 것 ─────────────────────────────────────────────────────
-     [1] ★★ 문이 선다 — 빈 계산기 카드 맨 위 · 머리줄 🌅 단추(숫자가 다 찬 뒤에도) · 안 만든 목적은 안 열림(1번)
+     [1] ★★ 문이 선다 — 빈 계산기 카드 맨 위 · 머리줄 🌅 단추(숫자가 다 찬 뒤에도) · 안 만든 목적은 지어 세우지 않고 지금 화면으로 · ★★ 다른 메뉴가 사라지지 않음(모든 메뉴 · 사장님 말씀 2026-12-19 「다른 메뉴가 다 사라지잖아」)
      [2] ★★ 한 장에 질문 하나 — 나이를 안 적으면 다음으로 못 감 · 적은 값이 <b>계산기의 진짜 칸</b>에 들어감
      [3] ★★ 「모름」 ≠ 「없어요」 — 모름은 빈칸(셈에서 빼고 이름을 밝힘) · 없어요는 0 (1번)
      [4] ★★ 결과 = 계산기 — 받을 돈 · 비는 돈이 finCore() 와 <b>같은 수</b>(셈을 따로 두지 않음 · 5번)
@@ -64,7 +64,8 @@ is(/g\.rptMask \? g\.rptMask\(raw\('s_name'\)\)/.test(code), '카톡 글의 이�
 
     is(await pg.evaluate(() => { const d = document.getElementById('fezDoor'); return !!d && d.offsetParent !== null && d.closest('#finEmptyCard') && d.querySelectorAll('.fez-pc').length === FEZ.PURPOSE.length; }), '★★ 빈 계산기에 문이 보임 — 목적 카드가 표(FEZ_PURPOSE) 그대로');
     await pg.click('#fezDoor .fez-pc.off >> nth=0');
-    is(!(await pg.evaluate(() => document.getElementById('fezDim').classList.contains('on'))), '★ 아직 안 만든 목적은 안 열림 — 빈 화면을 지어 세우지 않음 (1번)');
+    is(await pg.evaluate(() => !document.getElementById('fezDim').classList.contains('on') && FEZ.state().view === 'door' && !!document.querySelector('.top-tab-grid .report-tab.on[onclick*="\'edufund\'"]')),
+       '★ 쉬운 질문이 아직 없는 목적(자녀 교육)은 빈 화면을 지어 세우지 않고 계산기의 지금 화면(교육자금)으로 (1번)');
 
     console.log('\n[2] 한 장에 질문 하나');
     await pg.click('#fezDoor .fez-pc:not(.off) >> nth=0'); await pg.waitForTimeout(150);
@@ -126,6 +127,13 @@ is(/g\.rptMask \? g\.rptMask\(raw\('s_name'\)\)/.test(code), '카톡 글의 이�
     const S2 = await p2.evaluate(() => { FEZ.open('pen'); fezAt(4); fezNext(); return { t: document.getElementById('fezBox').innerText, k: FEZ.text(), btn: !!document.getElementById('fezBtn') && document.getElementById('fezBtn').offsetParent !== null }; });
     is(/견본 · 홍길동 — 실제 고객이 아닙니다/.test(S2.t) && /견본 숫자 — 실제 고객이 아닙니다/.test(S2.k), '★★ 견본 숫자는 화면 · 카톡 글 둘 다 「견본」 이라 밝힘 (1번)');
     is(S2.btn, '★ 숫자가 찬 뒤(빈 카드가 사라진 뒤)에도 머리줄 🌅 단추가 보임');
+    console.log('\n[8] 다른 메뉴가 사라지지 않음');
+    const M = await p2.evaluate(() => { FEZ.open('menu'); const tabs = [...document.querySelectorAll('.top-tab-grid .report-tab')].map(b => b.querySelector('.rt-title') ? b.querySelector('.rt-title').textContent.trim() : ''); const got = [...document.querySelectorAll('#fezBox .fez-all button b')].map(b => b.textContent.trim()); return { tabs, got, res: /다른 메뉴 보기/.test((()=>{ fezAt(4); fezNext(); return document.getElementById('fezBox').innerText; })()) }; });
+    is(M.tabs.length >= 10 && JSON.stringify(M.tabs) === JSON.stringify(M.got), '★★ 문 안에 계산기 메뉴가 <b>전부</b> — ' + M.got.length + '/' + M.tabs.length + '개 (머리줄 단추에서 그대로 읽음 · 5번)');
+    is(M.res, '결과 화면에서도 「📂 다른 메뉴 보기」 로 돌아감');
+    await p2.evaluate(() => { FEZ.open('menu'); });
+    await p2.click('#fezBox .fez-all button:has-text("상속")'); await p2.waitForTimeout(300);
+    is(await p2.evaluate(() => !document.getElementById('fezDim').classList.contains('on') && document.getElementById('tab-inherit').classList.contains('on') && document.getElementById('tab-inherit').offsetParent !== null), '★★ 모든 메뉴에서 누르면 그 화면(상속·증여)이 실제로 열림');
     is(outside === 0, '★ 문을 연 뒤 바깥 주소를 한 번도 안 부름 (7번) — ' + outside + '번' + (seen.length ? ' · ' + seen.slice(0, 3).join(' · ') : ''));
   } catch (e) { is(false, '돌다가 멈춤 — ' + e.message); }
   await br.close(); srv.close();

@@ -16,10 +16,25 @@
   /* 목적 카드 — 늘어도 빠뜨릴 자리가 없게 표 하나(5번). on:false 는 아직 안 만든 것(지어내지 않음 · 1번) */
   var FEZ_PURPOSE = [
     { k: 'pen',  ico: '🌅', t: '노후 연금', s: '은퇴 뒤 매달 얼마?',     on: true  },
-    { k: 'edu',  ico: '🎓', t: '자녀 교육', s: '대학까지 얼마 필요?',     on: false },
-    { k: 'ins',  ico: '🛡️', t: '보험 점검', s: '지금 보장 충분?',         on: false },
-    { k: 'home', ico: '🏠', t: '집 · 대출', s: '갚으면서 모을 수 있나',   on: false }
+    { k: 'edu',  ico: '🎓', t: '자녀 교육', s: '대학까지 얼마 필요?',     on: false, tab: 'edufund' },
+    { k: 'ins',  ico: '🛡️', t: '보험 점검', s: '지금 보장 충분?',         on: false, tab: 'insurance' },
+    { k: 'home', ico: '🏠', t: '집 · 대출', s: '갚으면서 모을 수 있나',   on: false, tab: 'realestate' }
   ];
+  /* ★ 사장님 말씀 2026-12-19 「다른 메뉴가 다 사라지잖아」 — 문이 넷만 보여 주자 계산기의 나머지 화면
+     (현금흐름 · 투자 · 상속 · 팩트체크 · 상담 가이드 …)으로 갈 길이 안 보였습니다.
+     그래서 <b>모든 메뉴</b>를 문 안에 같이 세웁니다. 목록은 여기 적지 않고 계산기 머리줄 단추
+     (.top-tab-grid .report-tab)에서 <b>그대로 읽습니다</b> — 메뉴가 늘어도 빠뜨릴 자리가 없습니다(5번).
+     누르면 그 단추를 그대로 누릅니다(여는 자를 두 벌 만들지 않음). 쉬운 질문이 아직 없는 목적도
+     막다른 길이 아니라 그 목적의 <b>지금 화면</b>(tab)으로 갑니다. */
+  function menuBtns() {
+    var a = d.querySelectorAll('.top-tab-grid .report-tab'), o = [];
+    for (var i = 0; i < a.length; i++) {
+      var b = a[i], ico = b.querySelector('.rt-ico'), tt = b.querySelector('.rt-title'), sb = b.querySelector('.rt-sub');
+      var t = tt ? tt.textContent.trim() : b.textContent.trim();
+      if (t) o.push({ b: b, ico: ico ? ico.textContent.trim() : '', t: t, s: sb ? sb.textContent.trim() : '' });
+    }
+    return o;
+  }
 
   /* 질문 — 한 장에 하나. f 의 id 는 계산기의 진짜 칸입니다(새 칸을 만들지 않습니다) */
   var FEZ_STEPS = {
@@ -150,7 +165,14 @@
     '#fezDoor .fez-pc.off{background:#F2F4F6;color:#4E5968}' +
     '#fezDoor .fez-pc i{font-size:22px;margin:0 0 2px}' +
     '#fezDoor .fez-pc span,#fezDoor .fez-pc em{display:none}' +
-    '#fezDoor .fez-dn2{font-size:13px;color:#4E5968;margin-top:8px}';
+    '#fezDoor .fez-dn2{display:block;width:100%;border:0;background:#fff;border:1px solid #E5E8EB;border-radius:12px;font:inherit;font-size:15px;font-weight:800;color:#1B64DA;margin-top:8px;min-height:44px;cursor:pointer}' +
+    '.fez-allh{font-size:17px;font-weight:800;margin:26px 0 0}' +
+    '.fez-allh span{font-size:14px;color:#4E5968;font-weight:700;margin-left:4px}' +
+    '.fez-all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}' +
+    '.fez-all button{display:flex;flex-direction:column;align-items:flex-start;border:0;background:#fff;border-radius:14px;padding:12px;font:inherit;text-align:left;cursor:pointer;min-height:64px;color:#191F28}' +
+    '.fez-all button i{font-style:normal;font-size:20px}' +
+    '.fez-all button b{font-size:15px;font-weight:800;margin-top:2px}' +
+    '.fez-all button span{font-size:13px;color:#6B7684;font-weight:600}';
 
   function ensure() {
     if ($('fezDim')) return;
@@ -163,7 +185,7 @@
   function purHtml(withAll) {
     var h = FEZ_PURPOSE.map(function (p) {
       return '<button type="button" class="fez-pc' + (p.on ? '' : ' off') + '" onclick="fezPick(\'' + p.k + '\')"><i>' + p.ico + '</i>' + esc(p.t) +
-        '<span>' + esc(p.s) + '</span>' + (p.on ? '' : '<em>다음에 열려요</em>') + '</button>';
+        '<span>' + esc(p.s) + '</span>' + (p.on ? '' : '<em>지금 화면으로 ›</em>') + '</button>';
     }).join('');
     if (withAll) h += '<button type="button" class="fez-pc all" onclick="fezAll()"><i>📊</i><div>전부 한 번에 (종합 재무설계)<span>지금처럼 모든 칸</span></div></button>';
     return '<div class="fez-pur">' + h + '</div>';
@@ -171,11 +193,20 @@
 
   function nameOf() { var n = raw('s_name'); return n ? n : ''; }
 
+  function allHtml() {
+    var M = menuBtns();
+    if (!M.length) return '';
+    return '<div class="fez-allh" id="fezAllH">📂 모든 메뉴 <span>' + M.length + '개 — 바로 열기</span></div><div class="fez-all">' +
+      M.map(function (m, i) {
+        return '<button type="button" onclick="fezMenu(' + i + ')"><i>' + esc(m.ico) + '</i><b>' + esc(m.t) + '</b>' + (m.s ? '<span>' + esc(m.s) + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+  }
+
   function doorView() {
     var nm = nameOf();
     return '<div class="fez-top"><div class="fez-k">🌅 쉬운 계산</div><button type="button" class="fez-x" onclick="fezClose()" aria-label="닫기">✕</button></div>' +
       '<div class="fez-body"><div class="fez-h">' + (nm ? esc(nm) + ' 님,<br>' : '') + '오늘 무엇이 궁금하세요?</div>' +
-      '<div class="fez-sub">하나만 고르면 그 얘기에 필요한 칸만 나와요.</div>' + purHtml(true) + '</div>';
+      '<div class="fez-sub">하나만 고르면 그 얘기에 필요한 칸만 나와요.</div>' + purHtml(true) + allHtml() + '</div>';
   }
 
   function fieldHtml(f) {
@@ -249,6 +280,7 @@
         '<button type="button" onclick="fezDeep()"><em>1</em><span>' + (r.gap > 0 ? '비는 ' + man(r.gap) + '을 채우는 길 — 연금 시뮬레이션' : '연금 시뮬레이션에서 자세히') + '</span><i>›</i></button>' +
         '<button type="button" onclick="fezDeck()"><em>2</em><span>고객에게 보여 주기 — 발표 덱</span><i>›</i></button>' +
         '<button type="button" onclick="fezAt(0)"><em>3</em><span>숫자 고치기</span><i>›</i></button>' +
+        '<button type="button" onclick="fezOpen(\'menu\')"><em>📂</em><span>다른 메뉴 보기</span><i>›</i></button>' +
       '</div>' +
       '<div class="fez-fine">지금 적은 숫자로만 셈했어요. 실제 연금액은 공단 · 회사 조회액과 다를 수 있어요. 연금저축 · IRP 는 지금 넣는 돈을 은퇴까지 이어 간다고 보고, 계산기의 기대 수익률로 셉니다(가정).</div>' +
       '</div>' +
@@ -309,18 +341,36 @@
     $('fezDim').classList.add('on');
     try { d.documentElement.style.overflow = 'hidden'; } catch (e) {}
     paint();
+    if (k === 'menu') { var h = $('fezAllH'); if (h && h.scrollIntoView) try { h.scrollIntoView({ block: 'start' }); } catch (e) { h.scrollIntoView(); } }
   }
   function close() {
     var dim = $('fezDim'); if (dim) dim.classList.remove('on');
     try { d.documentElement.style.overflow = ''; } catch (e) {}
   }
 
+  /* 그 화면 열기 — 계산기 머리줄 단추를 그대로 누릅니다(switchTab 을 따로 부르지 않음 · 5번) */
+  function goTab(tab, msg) {
+    var b = d.querySelector('.top-tab-grid .report-tab[onclick*="\'' + tab + '\'"]');
+    close();
+    if (b) b.click(); else if (typeof g.switchTab === 'function') g.switchTab(tab, null);
+    /* 빈 계산기에서는 분석 화면이 숨어 있습니다(body.fin-empty) — 아무 일도 안 난 것처럼 보이지 않게 까닭을 말합니다(1번) */
+    if (d.body.classList.contains('fin-empty')) toast('그 화면은 소득 · 지출 칸을 채우면 섭니다');
+    else if (msg) toast(msg);
+    try { var p = $('tab-' + tab); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  g.fezMenu = function (i) {
+    var m = menuBtns()[i]; if (!m) return;
+    close();
+    m.b.click();
+    if (d.body.classList.contains('fin-empty') && !/apexPickTrack/.test(m.b.getAttribute('onclick') || '')) toast('그 화면은 소득 · 지출 칸을 채우면 섭니다');
+    try { var pane = d.querySelector('.tab-pane.on'); if (pane && pane.scrollIntoView) pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  };
   g.fezOpen = open;
   g.fezClose = close;
   g.fezPick = function (k) {
     var P = FEZ_PURPOSE.filter(function (p) { return p.k === k; })[0];
     if (!P) return;
-    if (!P.on) { toast(P.t + ' 은 다음 순서로 만들어요 — 지금은 「📊 전부 한 번에」 로 보세요'); return; }
+    if (!P.on) { goTab(P.tab, P.t + ' 쉬운 질문은 다음 순서예요 — 지금 화면을 엽니다'); return; }
     open(k);
   };
   g.fezAll = function () {
@@ -343,12 +393,7 @@
   };
   g.fezPrev = function () { if (S.i > 0) { S.i--; S.view = 'step'; } else S.view = 'door'; paint(); };
   g.fezAt = function (i) { S.i = i; S.view = 'step'; paint(); };
-  g.fezDeep = function () {
-    close();
-    var b = d.querySelector('.report-tab[onclick*="\'pension\'"]');
-    if (typeof g.switchTab === 'function') g.switchTab('pension', b);
-    try { var p = $('tab-pension'); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-  };
+  g.fezDeep = function () { goTab('pension'); };
   g.fezDeck = function () { close(); if (typeof g.apexPickTrack === 'function') g.apexPickTrack(); };
   g.fezShare = function () {
     var t = text(); if (!t) return;
@@ -360,9 +405,9 @@
   /* 빈 계산기 카드 맨 위에 서는 작은 문 — finEmptyPaint 가 부릅니다 */
   function doorHtml() {
     ensure();
-    var on = FEZ_PURPOSE.filter(function (p) { return p.on; }).map(function (p) { return p.ico + ' ' + p.t; }).join(' · ');
+    var n = menuBtns().length;
     return '<div id="fezDoor"><div class="fez-dk">🌅 쉬운 계산</div><div class="fez-dh">무엇이 궁금하세요?</div>' + purHtml(false) +
-      '<div class="fez-dn2">지금은 ' + esc(on) + '부터 — 나머지는 차례로 열려요</div></div>';
+      '<button type="button" class="fez-dn2" onclick="fezOpen(\'menu\')">📂 다른 메뉴' + (n ? ' ' + n + '개' : '') + ' 모두 보기 ›</button></div>';
   }
 
   g.FEZ = { open: open, close: close, result: result, text: text, doorHtml: doorHtml, PURPOSE: FEZ_PURPOSE, STEPS: FEZ_STEPS, state: function () { return S; } };
