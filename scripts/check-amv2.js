@@ -273,5 +273,65 @@ console.log('\n[8] ⚠ 고객 정보 빈칸 — 팀원 한 줄씩 (판 X691 · �
   is(!/infoGapOf|GAP\b/.test(걷기(AM)), '아침 점검은 세지 않고 받기만(새 자 없음)');
 }
 
+console.log('\n[X1072] 🤖 어제 팀 돌아보기 · 오늘 화면 요약 한 줄 (사장님 고름 2026-12-20 「안 B 만들기」)');
+{
+  const YD = '2026-11-26';   /* TD 11-27(금) 의 지난 영업일 */
+  const rows = [
+    { member_id: 'u1', check_date: YD, items: { goal: 30, tp: { d1: [34, 200] } } },
+    { member_id: 'u3', check_date: YD, items: { goal: 30, tp: { d1: [12, 100] } } }];
+  const mk = o => { const B = box(Object.assign({ c6: rows }, o || {})); if (B.g.GB.loaded) B.g.GB.callDay = { u1: { [YD]: 12, [TD]: 3 }, u3: { [YD]: 2 } }; return B; };
+  let B = mk(); B.g.amV2Open(); let h = html(B);
+  const iY = h.indexOf('🤖 어제(11/26 목) 팀 돌아보기'), iT = h.indexOf('<h2>☀️ 오늘 점검</h2>'), iTile = h.indexOf('<div class="tg">');
+  is(iY > 0 && iT > iY && iTile > iT, '시트 맨 위가 「🤖 어제(지난 영업일 · 요일) 팀 돌아보기」 — 그 밑에 「☀️ 오늘 점검」 · 오늘 네 칸은 그대로');
+  is(/class="yt g[^"]*"[^>]*><b>1명<\/b><span>👏 30P 달성/.test(h) && /class="yt y on"[^>]*><b>1명<\/b><span>🟡 아쉬움/.test(h) && /class="yt n[^"]*"[^>]*><b>1명<\/b><span>📵 기록 없음/.test(h),
+    '세 칸 — 👏 30P 달성 1 · 🟡 아쉬움 1 · 📵 기록 없음 1(앱을 안 연 분) · 처음엔 같이 채울 🟡 칸이 켜짐');
+  const yr = () => { const o = []; html(B).replace(/class="yr"[\s\S]*?<div class="rn">([^<]+)<small>[\s\S]*?<em class="(\w)">([^<]+)<\/em>[\s\S]*?<div class="yb">([\s\S]*?)<\/div><\/button>/g, (m, n, k, e, b) => { o.push([n, k, e, b.replace(/<[^>]+>/g, '')]); return m; }); return o; };
+  let R = yr();
+  is(R.length === 1 && R[0][0] === '홍판서' && R[0][2] === '🏆 12P · 18P 모자람' && R[0][3] === '📞 어제 2통 · 🎯 미션 2/4',
+    '🟡 줄 — 어제 점수 · 모자란 점수 · 📞 어제 통수(GB.callDay[어제]) · 🎯 어제 미션(GB.ckIt[어제] · MIS4) ← ' + JSON.stringify(R));
+  B.g.amV2Y('hit'); R = yr();
+  is(R.length === 1 && R[0][0] === '홍길동' && R[0][2] === '🏆 34P 👏' && R[0][3] === '📞 어제 12통 · 🎯 미션 0/4', '👏 칸을 누르면 달성한 분 — 오늘 통수(3)가 아니라 어제 것(12)');
+  B.g.amV2Y('none'); R = yr();
+  is(R.length === 1 && R[0][0] === '홍길순' && R[0][2] === '📵 기록 없음' && R[0][3] === '📞 어제 0통 · 🎯 미션 0/4', '📵 칸 — 앱을 안 연 분은 「기록 없음」(0P 라고 안 적음)');
+  B.g.amV2Y('none');
+  is(/class="y0">칸을 누르면/.test(html(B)) && !/class="yr"/.test(html(B)), '한 번 더 누르면 닫힘');
+  B.g.amV2Member('u3');
+  is(B.said.some(x => x[0] === 'teamV2Member' && x[1] === 'u3'), '어제 줄을 누르면 그분 화면(teamV2Member) — 오늘 줄과 같은 길');
+  is(/<button type="button" class="tvb" onclick="teamV2Open\(\)">📊 우리 팀 한눈에 \(목표 · 실적\)/.test(h), '📊 우리 팀 한눈에 — 빼지 않고 시트 안 단추로');
+  B.g.amV2YCopy(); const c = (B.said.filter(x => x[0] === 'copy').pop() || [])[1] || '';
+  is(/^\[11\/26\(목\) 어제 돌아보기\]/.test(c) && /🏆 어제\(11\/26\) 목표 달성 👏 홍길동 34/.test(c) && /🟡 아쉬운 분 · 오늘 같이 채워요 💪 홍판서 12/.test(c) && /📵 어제 기록 없음 1명/.test(c) && /📞 어제 팀 전화 14통/.test(c),
+    '💬 어제 돌아보기 카톡 — 날짜 · 🏆 · 🟡 · 📵(인원수만) · 팀 전화 합 ← ' + JSON.stringify(c));
+  is(!/홍갑돌|임꺽정|성춘향|변학도/.test(c) && !/출근|약속/.test(c), '팀원 이름 · 점수만 — 고객 이름 · 오늘 일은 안 들어감');
+  const mc = B.g.AM_V2.msgText(B.g.AM_V2.team());
+  is(/🏆 어제\(11\/26\) 목표 달성 👏 홍길동 34/.test(mc) && /🟡 아쉬운 분 · 오늘 같이 채워요 💪 홍판서 12/.test(mc), '아침 점검 카톡의 🏆 · 🟡 줄도 같은 자(yLines 한 곳)');
+  is((AM.match(/'🏆 어제\('/g) || []).length === 1 && (AM.match(/🟡 아쉬운 분 · 오늘 같이 채워요/g) || []).length === 1, '🏆 · 🟡 줄을 만드는 곳은 하나(쌍둥이 없음)');
+
+  /* 못 읽었으면 */
+  const N = mk({ gb: false, c6: null }); N.g.amV2Open(); const n = html(N);
+  is(/class="yt g[^"]*"[^>]*><b>…<\/b>/.test(n) && /어제 점수를 못 읽었어요/.test(n) && !/class="yr"/.test(n) && !/어제 돌아보기 카톡 문구 복사/.test(n), '600클럽을 못 읽었으면 세 칸 「…」 · 줄 · 복사 단추 없음(0명이라고 안 적음)');
+  const G = mk({ gb: false }); G.g.amV2Open();   /* 처음엔 🟡 칸이 켜져 있음 */
+  is(/📞 어제 … · 🎯 미션 …/.test(html(G)), '성장판을 못 읽었으면 📞 · 🎯 는 「…」');
+
+  /* 🏠 오늘 화면 요약 한 줄 */
+  B = mk(); let q0 = B.said.filter(x => x[0] === 'q').length;
+  let sh = B.g.AM_V2.sumHtml();
+  is(/^<button type="button" class="tmsum" id="hv2TmSum" onclick="amV2Open\(\)"><b>👥 우리 팀 · 어제\(11\/26\) 돌아보기<span>›<\/span><\/b>/.test(sh), '요약 한 줄 — 「👥 우리 팀 · 어제(M/D) 돌아보기 ›」 · 누르면 아침 점검 시트');
+  is(/<span class="g">👏 달성 1<\/span><span class="y">🟡 아쉬움 1<\/span><span>📵 1<\/span><span>오늘 출근 2\/3<\/span>/.test(sh), '칩 — 👏 달성 · 🟡 아쉬움 · 📵 · 오늘 출근(성장판 lastAtt 그대로) ← ' + sh.replace(/^[\s\S]*class="l">/, ''));
+  B.g.AM_V2.sumHtml(); B.g.AM_V2.sumHtml();
+  is(B.said.filter(x => x[0] === 'q').length - q0 === 1, '요약 줄은 몇 번을 그려도 서버는 그날 한 번(7번)');
+  const F = mk({ c6: null }); delete F.g.osClient; const fh = F.g.AM_V2.sumHtml();
+  is(/어제 점수 못 읽음/.test(fh) && !/👏 달성/.test(fh), '못 읽었으면 「어제 점수 못 읽음」 — 숫자를 안 지어냄');
+  const W = mk({ c6: null, gb: false }); W.g.osClient = () => ({ from: () => { const ch = { select: () => ch, eq: () => ch, in: () => ch, gte: () => ch, lte: () => ch, then: () => {} }; return ch; } });
+  const wh = W.g.AM_V2.sumHtml();
+  is(/어제 점수 읽는 중…/.test(wh) && !/오늘 출근/.test(wh), '읽는 동안은 「읽는 중」 · 성장판을 못 읽었으면 출근 칩 없음');
+  is(mk({ lead: false }).g.AM_V2.sumHtml() === '', '설계사에게는 안 섬(hwhoCan)');
+  is(/var tsum = \(g\.AM_V2 && typeof g\.AM_V2\.sumHtml === 'function'\) \? T\(function \(\) \{ return g\.AM_V2\.sumHtml\(\); \}, ''\) : '';\s*if \(tsum\) h \+= tsum;/.test(HV),
+    '오늘 화면 팀 칸 — 단추 둘(📊 · ☀️) 대신 요약 한 줄(AM_V2.sumHtml) · am-v2 가 없을 때만 예전 단추');
+  const hc = (HV.match(/\.hv2 \.tmsum[^']*/g) || []).join(' '), px = (hc.match(/font-size:(\d+)px/g) || []).map(x => +x.replace(/\D/g, ''));
+  is(px.length >= 3 && px.every(v => v >= 15), '요약 줄 글씨 15px 이상 — ' + px.join(','));
+  const yc = (AM.match(/'\.am2 \.(yh|yt|yr|yb|y0|tvb)[^']*/g) || []).join(' '), ypx = (yc.match(/font-size:(\d+)px/g) || []).map(x => +x.replace(/\D/g, ''));
+  is(ypx.length >= 4 && ypx.every(v => v >= 15) && /\.am2 \.yr\{[^}]*min-height:56px/.test(yc) && /\.am2 \.yt\{[^}]*min-height:76px/.test(yc), '어제 칸 글씨 · 누르는 칸 크기 — ' + ypx.join(','));
+}
+
 console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 팀 아침 점검은 있던 칸만 읽고, 체크는 실행 체크판 그 칸에 담습니다');
 process.exit(bad ? 1 : 0);

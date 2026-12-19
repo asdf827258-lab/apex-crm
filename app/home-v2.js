@@ -105,6 +105,11 @@
       '.hv2 .hello .hb{flex:none;display:flex;gap:6px}',
       '.hv2 .tmall{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:-4px 0 12px;padding:0 14px;border-radius:14px;background:#fff;font-size:14px;font-weight:700;color:var(--ink)}',
       '.hv2 .tmall span{color:#B0B8C1;font-size:18px}',
+      /* 👥 판 X1072 — 팀 칸 요약 한 줄(어제 돌아보기 · AM_V2.sumHtml) */
+      '.hv2 .tmsum{display:block;width:100%;margin:-4px 0 12px;padding:12px 14px;border:0;border-radius:14px;background:#191F28;color:#fff;font:inherit;text-align:left;cursor:pointer}',
+      '.hv2 .tmsum>b{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800}.hv2 .tmsum>b span{color:#8B95A1;font-size:18px}',
+      '.hv2 .tmsum .l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hv2 .tmsum .l span{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-size:15px;font-weight:700;color:#E5E8EB}',
+      '.hv2 .tmsum .l span.g{color:#7EE2A8}.hv2 .tmsum .l span.y{color:#FFD37A}',
       '.hv2 .whowrap{margin:0 0 12px}',
       /* 🗜 판 X1063 A — 고를 분 없는 팀 칸은 한 줄(까닭 · ↻ 단추는 그대로) */
       '.hv2 .whowrap .hwho.slim{margin:0;padding:4px 6px 4px 12px}.hv2 .whowrap .hwho.slim .hwho-none{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.4}',
@@ -1049,9 +1054,15 @@
     if (A) h += '<button type="button" class="' + (all ? 'on' : '') + '" onclick="hwhoSet(\'' + Q(A) + '\')"><div class="ring">🏢</div>팀 전체</button>';
     h += '</div>';
     /* 📊 시안 「팀」 탭 — 아래 탭 띠는 그대로 두라 하셔서 여기서 시트로 (team-v2.js · 판 X528) */
-    if (typeof g.teamV2Open === 'function') h += '<button type="button" class="tmall" onclick="teamV2Open()">📊 우리 팀 한눈에<span>›</span></button>';
-    /* ☀️ 팀 아침 점검 · 지점장 체크리스트 (am-v2.js · 판 X589) */
-    if (typeof g.amV2Open === 'function') h += '<button type="button" class="tmall" onclick="amV2Open()">☀️ 팀 아침 점검 · 지점장 체크리스트<span>›</span></button>';
+    /* 👥 판 X1072 — 단추 둘(📊 우리 팀 한눈에 · ☀️ 팀 아침 점검)을 「어제 돌아보기」 요약 한 줄로(AM_V2.sumHtml · 사장님 고름 「안 B」).
+       누르면 아침 점검 시트 — 맨 위가 어제 팀 돌아보기 · 그 안에 📊 우리 팀 한눈에 단추(빼지 않음). am-v2 가 없을 때만 예전 단추 둘. */
+    var tsum = (g.AM_V2 && typeof g.AM_V2.sumHtml === 'function') ? T(function () { return g.AM_V2.sumHtml(); }, '') : '';
+    if (tsum) h += tsum;
+    else {
+      if (typeof g.teamV2Open === 'function') h += '<button type="button" class="tmall" onclick="teamV2Open()">📊 우리 팀 한눈에<span>›</span></button>';
+      /* ☀️ 팀 아침 점검 · 지점장 체크리스트 (am-v2.js · 판 X589) */
+      if (typeof g.amV2Open === 'function') h += '<button type="button" class="tmall" onclick="amV2Open()">☀️ 팀 아침 점검 · 지점장 체크리스트<span>›</span></button>';
+    }
     if (cur && cur !== me) h += '<div class="whonote"><span>' + (all ? '🏢 팀 전체를 보고 있어요 — 내 것이 아니에요' : '👀 ' + E(T(function () { return g.hwhoName(cur); }, '팀원')) + '님 화면을 그대로 보고 있어요') + '</span><button type="button" onclick="hwhoMe()">← 내 화면</button></div>';
     return h;
   }
