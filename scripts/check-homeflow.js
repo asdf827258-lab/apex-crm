@@ -4,7 +4,7 @@
    오늘 화면의 📋 단계별 칸에서 바로 타고 들어가게 합니다.
 
    재는 것 (진짜 app/index.html 을 띄워서 · 바깥은 안 부름 · 폰 390 · PC 1440)
-     [1] 📋 단계별 아래 「🧭 단계마다 여는 메뉴 · 도구에서 흐름으로」 한 줄이 서고 눌림 → 도구로 가서 흐름 판이 섬
+     [1] (판 X1062 D) 📋 단계별 아래 「🧭 단계마다 여는 메뉴 · 도구에서 흐름으로」 줄은 <b>없음</b> — 흐름은 단계 칸 판 [3] 에서
      [2] 단계 칸(TA · AP · PC · 증권전달 · CS)을 누른 판에 「이 단계에서 여는 메뉴」 ①②③ —
          도구 흐름의 그 칸 앞 셋과 <b>같은 메뉴</b>(도구에서 차례를 바꾸면 여기도 바뀜) · 누르면 그 화면이 열림
      [3] 「도구에서 흐름 전체 보기」 → 도구 · 그 칸에 표시가 붙고 화면 안에 들어와 있음
@@ -61,13 +61,10 @@ const flowOn = p => p.evaluate(() => { const c = document.querySelector('#tgCard
     console.log('\n── ' + vp.width + 'px');
     let { p, ctx } = await boot(browser, vp, errs);
 
-    console.log('[1] 📋 단계별 → 도구 흐름');
-    const strip = await p.$$eval('.stm button', bs => bs.filter(b => /도구에서 흐름/.test(b.textContent)).length);
-    ok(strip === 1, '단계별 칸 아래 「도구에서 흐름으로」 한 줄');
-    await p.evaluate(() => { const b = [...document.querySelectorAll('.stm button')].find(b => /도구에서 흐름/.test(b.textContent)); if (b) b.setAttribute('data-hf', 'strip'); });
-    ok(await hit(p, '[data-hf="strip"]'), '손가락이 닿음(가려지지 않음)');
-    if (strip) { await p.click('[data-hf="strip"]'); await p.waitForTimeout(900); }
-    ok(await flowOn(p), '누르면 도구 「상담 흐름」 이 섬');
+    console.log('[1] 📋 단계별 — 「도구에서 흐름으로」 줄은 뺌(판 X1062 D) · 흐름은 단계 칸 판의 「흐름 전체 보기」 로(아래 [3])');
+    const strip = await p.$$eval('.hv2 button', bs => bs.filter(b => /도구에서 흐름/.test(b.textContent)).length);
+    ok(strip === 0, '오늘 화면에 「단계마다 여는 메뉴 · 도구에서 흐름으로」 줄이 없음 — 같은 길을 두 곳에 안 둠 (사장님 말씀 2026-12-19 「a부터 e까지」 의 D)');
+    ok(await p.evaluate(() => typeof tgFocus === 'function' && !!TOOLS_GUIDE.col('AP')), '도구 흐름판(tgFocus · TOOLS_GUIDE)은 그대로 있음');
 
     console.log('[2] 단계 칸 → 이 단계에서 여는 메뉴 = 도구 흐름의 그 칸 앞 셋');
     for (const [k, st] of STAGES) {
