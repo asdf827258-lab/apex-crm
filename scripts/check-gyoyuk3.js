@@ -1,0 +1,56 @@
+/* 📚 교육 덱 셋 — 본인부담상한제 · 복합재가급여 · 일배책 — 판 X1067
+
+   사장님 말씀 (2026-12-19) — 「본인부담상한제, 복합재가, 일배책에 대한 이해 각각 교육 자료 만들어」
+
+   세 덱은 app/상담자료/교육/ 에 있고 옷(edu-deck.css)과 넘기기(edu-deck.js)를 한 벌로 같이 씁니다 (5번).
+   여기서 재는 것 (브라우저 없음 · 몇 초) —
+     [1] 세 덱이 있고, 한 벌 옷·넘기기를 부르나 (덱 안에 따로 옷을 지어 넣지 않았나 — 5번)
+     [2] 짧은가 — 표지 포함 10장 이하 (「너무 길다」)
+     [3] 표지 빼고 <b>모든 장에 출처</b>가 서 있나 (9번 · 지어내지 않는다 1번)
+     [4] 숫자가 공식 표와 같은가 — 공단 2026 상한액 14칸 · 복지부 재가 한도 1·2등급
+     [5] 조건을 빼먹지 않았나 — 상한액 「매년 바뀝니다」 · 상한제는 급여에만 · 복합재가 「두 가지 이상」·90일·판매중지
+         · 일배책 「전동」 제외 · 누수 2020년 4월 · 비례보상
+     [6] tnum 없음 (4-1번) · 한 장 안 조각 애니메이션 없음 (발표자 보기 다음 장 미리보기)
+     [7] edu-deck.js 문법 */
+'use strict';
+var fs=require('fs'),path=require('path'),vm=require('vm');
+var D=path.join(__dirname,'..','app','상담자료','교육');
+var bad=[],ok=0;
+function t(c,m){ if(c) ok++; else bad.push(m); }
+function rd(f){ try{ return fs.readFileSync(path.join(D,f),'utf8'); }catch(e){ return null; } }
+
+var DECKS={
+  '본인부담상한제.html':{must:['매년 바뀝니다','급여에만','비급여','선별급여','사전급여','사후환급','226만','3조 760억','89.1%'],
+    nums:['90','112','173','326','446','536','843','143','181','245','404','580','698','1,096'],bar:true},
+  '복합재가급여.html':{must:['두 가지 이상','방문요양, 방문목욕, 방문간호, 주ㆍ야간보호 및 단기보호','90일','특약 무효','판매중지','20만원 수준','인지지원등급','15%','통합재가서비스'],
+    nums:['2,512,900','2,891,400','2,331,200','2,682,300','101.9','109.8','116.5']},
+  '일상생활배상책임.html':{must:['전동킥보드','2020년 4월','구조 하자','이사','급배수시설누출손해','150만','파인','가족형','세대를 같이하는 친족'],
+    nums:[]}
+};
+var css=rd('edu-deck.css'), js=rd('edu-deck.js');
+t(css&&js,'[1] edu-deck.css · edu-deck.js 가 없습니다');
+Object.keys(DECKS).forEach(function(f){
+  var h=rd(f), d=DECKS[f];
+  if(!h){ bad.push('[1] '+f+' 가 없습니다'); return; }
+  t(/href="edu-deck\.css"/.test(h)&&/src="edu-deck\.js"/.test(h),'[1] '+f+' — 한 벌 옷·넘기기를 안 부릅니다');
+  t(!/<style[\s>]/i.test(h),'[1] '+f+' — 덱 안에 <style> 을 따로 지었습니다 (옷은 edu-deck.css 한 벌)');
+  var ss=h.split(/<section class="s/).slice(1);
+  t(ss.length>=5&&ss.length<=10,'[2] '+f+' — '+ss.length+'장 (5~10장)');
+  ss.forEach(function(s,i){
+    if(/^ cover/.test(s)) return;
+    t(/class="src"/.test(s)||/<b>출처<\/b>/.test(s),'[3] '+f+' '+(i+1)+'장 — 출처가 없습니다');
+  });
+  var txt=h.replace(/<[^>]+>/g,' ');
+  d.must.forEach(function(m){ t(txt.indexOf(m)>=0||h.indexOf(m)>=0,'[5] '+f+' — 「'+m+'」 이(가) 빠졌습니다'); });
+  /* 막대 그림의 칸 하나하나가 표와 같은지 — 그림 글자(>값<)로 잽니다. 같은 수가 본문에 또 있어도 속지 않게 */
+  if(d.bar) d.nums.forEach(function(n){ t(h.indexOf('>'+n+'</text>')>=0,'[4] '+f+' — 상한액 막대에 공식 값 「'+n+'」 이(가) 없습니다'); });
+  else d.nums.forEach(function(n){ t(new RegExp('(^|[^0-9,.])'+n.replace(/[.,]/g,'\\$&')+'([^0-9]|$)').test(txt),'[4] '+f+' — 공식 값 「'+n+'」 이(가) 화면에 없습니다'); });
+  t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(h),'[6] '+f+' — tnum 을 썼습니다 (4-1번)');
+});
+if(css) t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(css),'[6] edu-deck.css — tnum 을 썼습니다');
+if(js){
+  t(!/fragment|data-step|\.step\b/.test(js),'[6] edu-deck.js — 한 장 안 조각 애니메이션이 있습니다');
+  try{ new vm.Script(js); ok++; }catch(e){ bad.push('[7] edu-deck.js 문법 — '+e.message); }
+}
+if(bad.length){ console.log('❌ 교육 덱 셋 — '+bad.length+'곳\n  '+bad.join('\n  ')); process.exit(1); }
+console.log('✅ 교육 덱 셋 — '+ok+'가지 다 맞습니다');
