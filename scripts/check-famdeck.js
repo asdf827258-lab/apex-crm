@@ -198,7 +198,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(/요건 충족 시/.test(nw.pt) && /세무 전문가/.test(nw.pt) && !/\d+\s*만원\s*까지|\d+세\s*이상/.test(nw.pt), '노후까지 — 세금은 요건 충족 시 · 한도 · 나이 숫자를 안 적는다 (2번)');
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
-  /* 판 X1060 — 클로징 두 장 (다시) : 맡기시면 = 가족 한 장(사람마다 한 달 얼마 · 합계가 plan 과 같은 수) + 「이대로 / 조금 가볍게」,
+  /* 판 X1066 — 클로징 두 장 (다시) : 맡기시면 = 가족 한 장(사람마다 한 달 얼마 · 합계가 plan 과 같은 수) + 「이대로 / 조금 가볍게」,
      맺음 = 처음 질문 회수 + 클로징 멘트(「내 소개」 에 적으면 그 말) + 「언제」 를 묻는 약속 · 오른쪽은 보장분석 표지 그대로 */
   const cl = await fr.evaluate(() => {
     const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
@@ -215,7 +215,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(cl.pc.length === 3 && /언제/.test(cl.pc[0].t) && cl.pc.slice(1).every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.pc.map(c => c.t).join(' / ') + ')');
   ok(/생각해 볼게요/.test(cl.ne) && /부담/.test(cl.ne) && /충분/.test(cl.ne) && /상의/.test(cl.ne) && /이번 주가 편하세요/.test(cl.ne), '맺음 대본 — 망설임 네 가지에 다정한 대답 · 약속은 고르게 묻는다');
   ok(/이 순서 그대로/.test(cl.nm) && /조금 가볍게/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 「이대로 / 조금 가볍게」 를 묻고 심사 결과에 따른다');
-  /* 판 X1060 다시 — 맺음 오른쪽은 새로 그리지 않고 보장분석 표지의 오른쪽 칸(STARRING)을 그대로 빌려 온다.
+  /* 판 X1066 다시 — 맺음 오른쪽은 새로 그리지 않고 보장분석 표지의 오른쪽 칸(STARRING)을 그대로 빌려 온다.
      스펙은 「내 소개」 한 곳(LICENSE · CAREER · 태그 …)에서 고치고, 표지와 맺음이 같은 모습이어야 한다.
      클로징 멘트는 맺음 큰 글로 — 날글은 글자 그대로 (태그로 안 읽힌다) */
   await page.evaluate(() => window.postMessage({ t: 'apex:intro', data: { name: '홍길동', title: '보장분석 전문가', license: 'AFPK', career: '보험 상담 12년', tags: '보장분석\n보상 지원' } }, location.origin));
@@ -258,7 +258,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     return 'deck:' + await f.evaluate(() => { const t = document.getElementById('ttl').textContent; for (let i = 0; i < APEX.count; i++) if (t.indexOf(' · ' + APEX.title(i)) >= 0) return APEX.title(i); return '?'; });
   };
   const deckDo = async fn => { const h = await sp.$('#famDeck iframe'); if (!h) return; await (await h.contentFrame()).evaluate(fn); };
-  /* 판 X1058 — 표지는 한 박자 더(넘기면 먼저 「왜 저에게」) — 두 번 넘겨야 이야기로 갑니다 */
+  /* 판 X1064 — 표지는 한 박자 더(넘기면 먼저 「왜 저에게」) — 두 번 넘겨야 이야기로 갑니다 */
   await sp.evaluate(() => goToId('s1')); await sp.evaluate(() => changeSlide(1));
   ok(await where() === 'main:s1', '보장분석 표지에서 첫 「다음」 → 표지에 머물며 「왜 저에게」');
   await sp.evaluate(() => changeSlide(1));
@@ -324,7 +324,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   });
   ok(tone.serif && tone.ink === 'rgb(11, 31, 58)', '보장분석 본문 제목이 명조 · 네이비 (' + tone.ink + ')');
   ok(tone.acc === 'rgb(180, 35, 44)', '제목의 강조는 붉은 한 점 (' + tone.acc + ')');
-  /* 판 X1060 — 표지는 ③ 네이비 모눈(사장님이 고르심 2026-12-19) — 그러데이션 겹 안에 밤 남색(#0f2340)이 있으면 된다 */
+  /* 판 X1066 — 표지는 ③ 네이비 모눈(사장님이 고르심 2026-12-19) — 그러데이션 겹 안에 밤 남색(#0f2340)이 있으면 된다 */
   ok(/gradient/.test(tone.cover) && /rgb\(15, 35, 64\)|radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
   ok(/II · 왜 저희인가/.test(tone.k1) && /III · 내 보험 점검/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
   ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');

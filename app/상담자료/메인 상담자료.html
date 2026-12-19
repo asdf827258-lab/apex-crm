@@ -3112,7 +3112,7 @@
     #s1 .s1pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); max-width:none; width:auto;
       display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:center;
       text-align:left; overflow-y:auto; overscroll-behavior:contain; padding:0 clamp(28px,5vw,88px); }
-    /* 판 X1058 — 표지 한 박자: 「왜 저에게」 (아이스브레이킹) */
+    /* 판 X1064 — 표지 한 박자: 「왜 저에게」 (아이스브레이킹) */
     #s1 .s1-why{ display:none; margin:22px 0 0; padding:16px 0 0; border-top:1px solid rgba(200,173,116,.35); }
     #s1.s1-why-on .s1-why{ display:block; animation:s1WhyIn .5s ease both; }
     #s1.s1-why-on .s1-toc, #s1.s1-why-on .s1-bdg, #s1.s1-why-on .s1-sub, #s1.s1-why-on .s1-start-hint:not(.s1-hint2), #s1:not(.s1-why-on) .s1-hint2{ display:none; }
@@ -3160,7 +3160,7 @@
     #s1 .s1-bdg{ list-style:none; padding:0; margin:10px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:12.5px; color:var(--rr-ondk); }
     /* 「내 소개」 가 있으면 STARRING 표지가 오른쪽 칸으로 — 검은 판 · 왼쪽 큰 사진 대신 금선 액자 한 칸 */
     #s1.apex-star .s1-hero{ display:none !important; }
-    /* 판 X1060 — 사장님 말씀 (2026-12-19) 「진짜 전문 포트폴리오 투자 사진처럼 … 사진이 너무 길기만해」 「배경을 좀 바꿔봐 테두리랑」 → 시안 A + ③.
+    /* 판 X1066 — 사장님 말씀 (2026-12-19) 「진짜 전문 포트폴리오 투자 사진처럼 … 사진이 너무 길기만해」 「배경을 좀 바꿔봐 테두리랑」 → 시안 A + ③.
        펀드 운용역 프로필(팩트시트) 꼴: 4:5 사진(인화지 흰 테두리) 옆에 이름 · 직함, 아래에 가는 금선 표(LICENSE · ON AIR · CAREER · FOCUS).
        글은 apex-deck.js 가 짓는 그대로 — 여기서는 놓는 자리만 바꾼다(.as-info 를 풀어 칸 하나에 앉힌다). 맺음 장이 이 칸을 옷째 빌려 간다 */
     #s1Me .apex-star-wrap{ position:static; inset:auto; width:100%; height:auto; display:grid; grid-template-columns:auto minmax(0,1fr);
@@ -3514,7 +3514,7 @@
             <li><b>04</b>가족 설계<small>배치 · 치료 · 보험료</small></li>
             <li><b>05</b>노후까지<small>맡기시면</small></li>
           </ol>
-          <!-- 판 X1058 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다 (아이스브레이킹). 말은 fam-rail.js 의 FAM_WHY 한 곳 -->
+          <!-- 판 X1064 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다 (아이스브레이킹). 말은 fam-rail.js 의 FAM_WHY 한 곳 -->
           <div class="s1-why" id="s1Why"></div>
           <div class="s1-foot"><span id="s1Date"></span><span class="s1-start-hint">넘기시면 — 왜 저에게 맡기시는지부터 →</span><span class="s1-start-hint s1-hint2">넘기시면 — 우리 집 이야기부터 →</span></div>
         </div>
@@ -11723,7 +11723,7 @@ ${JSON.stringify(insurances.map(i => ({
     function famDeckIntro() {
       const f = document.querySelector('#famDeck iframe'); if (!f) return;
       const p = (typeof profileData === 'object' && profileData) || {};
-      /* 판 X1060 — 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다. 맺음 오른쪽은 이 덱 표지의 #s1Me 를 저쪽이 그대로 빌려 간다 */
+      /* 판 X1066 — 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다. 맺음 오른쪽은 이 덱 표지의 #s1Me 를 저쪽이 그대로 빌려 간다 */
       const I = (typeof window.apexDeckIntro === 'object' && window.apexDeckIntro) || {};
       const d = { name: I.name || p.name || '', title: [I.title, I.org].filter(Boolean).join(' · ') || p.title || '', motto: I.motto || p.intro || '', phone: I.phone || p.phone || '',
         photo: I.photo || (p.photos && p.photos[0]) || '', closing: I.closing || '' };
@@ -11736,7 +11736,7 @@ ${JSON.stringify(insurances.map(i => ({
     }
     /* 가족 설계 장에서 넘기다 앞뒤가 이 덱의 장이면 — 덮개를 걷고 그 장으로 */
     function famDeckToMain(id) { famDeckClose(); goToId(id); }
-    /* 판 X1059 — 이야기 끝(맺음)의 「🧩 보험추천으로」. 앱 안이면 앱이 보험추천 화면을 연다(apex:reco) · 따로 열었으면 그 쪽으로 */
+    /* 판 X1065 — 이야기 끝(맺음)의 「🧩 보험추천으로」. 앱 안이면 앱이 보험추천 화면을 연다(apex:reco) · 따로 열었으면 그 쪽으로 */
     function famDeckToReco() {
       famDeckClose();
       try { if (window.parent && window.parent !== window) { window.parent.postMessage({ t: 'apex:reco' }, location.origin); return; } } catch (e) {}
@@ -15311,7 +15311,7 @@ ${JSON.stringify(insurances.map(i => ({
     /* 열 때 한 번 — 표지의 들어오는 움직임이 끝난 뒤에 잽니다 */
     window.addEventListener('DOMContentLoaded', function () { setTimeout(msFitAll, 700); });
     function changeSlide(dir) {
-      /* 판 X1058 — 표지는 한 박자 더: 넘기면 먼저 「왜 저에게」 가 서고, 한 번 더 넘기면 다음 장 */
+      /* 판 X1064 — 표지는 한 박자 더: 넘기면 먼저 「왜 저에게」 가 서고, 한 번 더 넘기면 다음 장 */
       const s0 = slides[cur];
       if (s0 && s0.id === 's1' && document.getElementById('s1Why')) {
         const on = s0.classList.contains('s1-why-on');

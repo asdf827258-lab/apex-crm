@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .cv{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k));
  color-scheme:light;background:#fff;color:var(--ink);padding:64px 88px 0;box-shadow:0 8px 30px rgba(11,31,58,.14);overflow:hidden;font-size:18px;line-height:1.5}
 /* 프라이빗 뱅킹 — 표지 · 맺음만 (미드나이트 네이비 · 금선 · 아이보리) */
-/* 판 X1060 — ③ 네이비 모눈 · 금선 액자 · 윗단 금띠 (보장분석 표지와 같은 판) */
+/* 판 X1066 — ③ 네이비 모눈 · 금선 액자 · 윗단 금띠 (보장분석 표지와 같은 판) */
 .cv.dk{background:linear-gradient(#c8ad74,#e6cf9b 50%,#c8ad74) 22px 22px/calc(100% - 44px) 4px no-repeat,linear-gradient(rgba(200,173,116,.045) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(200,173,116,.045) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(165deg,#0f2340 0%,#0a1830 55%,#071122 100%);outline:1px solid rgba(200,173,116,.7);outline-offset:-22px;color:#f3ead6;--mute:#bfb196;--rule:#a8843f;--acc:#c8ad74;--hi:#e6cf9b;--ondk:#cfc3a8}
 .cv h1{font-size:104px;line-height:1.02;margin:0;font-weight:800;letter-spacing:-.03em}
 .cv h2{font-size:46px;line-height:1.12;margin:0;font-weight:800;letter-spacing:-.02em}
@@ -662,7 +662,7 @@ td.no{color:#c9c3dc}
 .wt td{font-size:24px}.wt td b{font-size:26px}
 .pk div{font-size:24px}
 
-/* 판 X1058 — 노후까지: 시뮬레이션을 장 안에 바로 (클릭해서 따로 안 들어감) */
+/* 판 X1064 — 노후까지: 시뮬레이션을 장 안에 바로 (클릭해서 따로 안 들어감) */
 .p3>div{grid-template-columns:96px minmax(0,1fr) auto}
 .p3 .pv{font-family:var(--serif);font-size:30px;color:var(--c3d);white-space:nowrap}
 .p3 .pv.un{font-family:inherit;font-size:17px;font-weight:700;color:var(--mute);border:1px dashed var(--line);padding:6px 12px}
@@ -679,10 +679,10 @@ td.no{color:#c9c3dc}
 .plife em{font-style:normal;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--c1)}
 .plife b{font-size:22px}
 .plife span{font-size:17px;color:var(--mute)}
-/* 판 X1059 — 보장분석 상담자료의 끝(맺음)에서 🧩 보험추천으로 바로 (보장분석에서 열었을 때만) */
+/* 판 X1065 — 보장분석 상담자료의 끝(맺음)에서 🧩 보험추천으로 바로 (보장분석에서 열었을 때만) */
 .toreco{margin-top:34px;align-self:flex-start;min-height:56px;padding:0 28px;border-radius:999px;border:1px solid var(--hi);background:var(--hi);color:#0e1a2b;font:800 22px/1 inherit;font-family:inherit;cursor:pointer}
 
-/* 판 X1060 — 클로징 두 장 (다시) : 「맡기시면」 = 가족 한 장 + 「이대로 / 조금 가볍게」, 「맺음」 = 처음 질문 회수 + 내 클로징 멘트 + 약속 · 오른쪽에 내 약력 (보장분석 표지처럼) */
+/* 판 X1066 — 클로징 두 장 (다시) : 「맡기시면」 = 가족 한 장 + 「이대로 / 조금 가볍게」, 「맺음」 = 처음 질문 회수 + 내 클로징 멘트 + 약속 · 오른쪽에 내 약력 (보장분석 표지처럼) */
 .fam1{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:16px;margin-top:34px}
 .fam1>div{background:var(--soft);border-top:3px solid var(--brand);padding:24px 24px 18px;min-height:300px}
 .fam1 .fn{font-size:22px;font-weight:800;color:var(--ink)}
@@ -1220,7 +1220,7 @@ function renderMg(){
 }
 /* ⑤ 박자에 숫자가 1억 → 2.93억으로 올라간다 (막대와 함께). 다 채운 채로 들어오면 끝 숫자 그대로 */
 {const g=$('mgGro');let raf=0;if(g&&window.MutationObserver)new MutationObserver(()=>{if(!g.classList.contains('on'))return;cancelAnimationFrame(raf);const t0=performance.now(),a=MG.won,z=MG.won*MG.x;const f=t=>{const k=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-k,3);$('mgCnt').textContent=eok(a+(z-a)*e);if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}).observe(g,{attributes:true,attributeFilter:['class']})}
-/* 판 X1058 — 노후 시뮬레이션. 숫자를 지어내지 않는다 (1번):
+/* 판 X1064 — 노후 시뮬레이션. 숫자를 지어내지 않는다 (1번):
    · 넣는 돈 — 저축 여력(restMon) 안에서 설계사가 고객과 같이 정한다. 처음엔 그 절반에서 시작
    · 굴림 — 「치료비가 지키는 노후」 와 같은 예시 수익률(MG 하나에서 셈) · 보장 아님
    · 받기 — 65세부터 20년 나눠 받는 예시, 받는 동안의 이자는 빼고(보수적으로)
@@ -1248,7 +1248,7 @@ function renderPen(){
 {const rg=$('penRg'),set=v=>{penM=Math.max(0,Math.min(+rg.max,v));renderPen()};
  rg.addEventListener('input',()=>set(+rg.value));rg.addEventListener('change',()=>rg.blur());
  document.querySelectorAll('.sim .pbt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();set(penM+ +b.dataset.d);b.blur()}));}
-/* 판 X1058 — 표지 담당 컨설턴트 칸의 「왜 저에게」 는 fam-rail.js 의 FAM_WHY 한 곳에서 (5번) */
+/* 판 X1064 — 표지 담당 컨설턴트 칸의 「왜 저에게」 는 fam-rail.js 의 FAM_WHY 한 곳에서 (5번) */
 if(window.FAM_WHY){const u=$('cvWhy');if(u){u.textContent='';FAM_WHY.rows.forEach(r=>{const li=document.createElement('li');li.textContent=r[1];u.appendChild(li)})}}
 function renderDW(){
  const me=PL.M[0],a=AGEN(),L=[];
@@ -1267,7 +1267,7 @@ function renderDW(){
  $('dwRn').innerHTML=r6?`지금 갱신형 보험료 <b>월 ${man(r6.v)}</b>`:'60대 이후는 갱신형 대신 장기요양';
  $('dwPen').innerHTML=`갱신형을 줄이는 그때, 그 보험료와 남는 돈 <b>월 ${man(penMon())}</b>을 <b>연금</b>으로`;
 }
-/* 판 X1060 — 클로징 ① 가족 한 장 : 사람마다 한 달 얼마 · 든 담보 셋 · 합계와 가구 소득 비율. 값은 plan() 하나에서 (5번) */
+/* 판 X1066 — 클로징 ① 가족 한 장 : 사람마다 한 달 얼마 · 든 담보 셋 · 합계와 가구 소득 비율. 값은 plan() 하나에서 (5번) */
 function renderFam1(){
  const M=PL.M.filter(p=>p.items&&p.items.some(r=>r.on));
  $('fam1').innerHTML=M.map(p=>`<div class="b"><div class="fn">${p.nm}</div><div class="fa">월 ${man(p.amt)}</div><ul>${p.items.filter(r=>r.on).slice(0,3).map(r=>`<li>${labelOf(r.p,r.k,r.a)}</li>`).join('')}</ul></div>`).join('');
@@ -1431,12 +1431,12 @@ function prof(o){
  const img=$('cvPhoto');
  if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){img.src=ph;img.hidden=false;$('cvPh').hidden=true}else{img.hidden=true;$('cvPh').hidden=false}
  $('cvGuide').hidden=!!(nm||ph);
- /* 판 X1060 — 맺음 : 사진 · 클로징 멘트. 안 넘어온 칸은 그대로 둔다. 오른쪽 칸은 표지에서 빌려 온다 */
+ /* 판 X1066 — 맺음 : 사진 · 클로징 멘트. 안 넘어온 칸은 그대로 둔다. 오른쪽 칸은 표지에서 빌려 온다 */
  const ci=$('clPhoto');if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){ci.src=ph;ci.hidden=false;$('clPh').hidden=true}
  if(typeof o.closing==='string'&&o.closing.trim())$('clBig').innerHTML=o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>');
  borrowCover();
 }
-/* 판 X1060 — 맺음 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지의 오른쪽 칸(#s1Me · STARRING · 「내 소개」 의
+/* 판 X1066 — 맺음 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지의 오른쪽 칸(#s1Me · STARRING · 「내 소개」 의
    이름 · 직함 · 한 줄 · LICENSE · ON AIR · CAREER · 태그 · 사진)을 그 모습 그대로 빌려 온다.
    짓는 곳은 apex-deck.js 하나, 스펙을 고치는 곳도 「내 소개」 하나 (5번). 그 옷도 저쪽 규칙을 그대로 옮겨 입힌다.
    표지가 없는 곳(혼자 열림 · 보험추천에서 열림)에서는 .cl-me 가 대신 선다 */

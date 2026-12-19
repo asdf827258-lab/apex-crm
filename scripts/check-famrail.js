@@ -51,7 +51,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
     first: ((window.FAM_RAIL || [])[0] || {}).app,
     askSame: (window.FAM_RAIL || []).filter(r => r.t && r.ask).every(r => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === r.t) return (APEX.note(i) || [])[2] === r.ask; return false; })
   }));
-  /* 판 X1059 — 사장님 말씀 (2026-12-18) 「보험 추천은 오직 8장부터만」 — 레일은 🧩 지금 보장 한눈에부터, 덱 칸은 그 뒤 장들 차례 그대로 */
+  /* 판 X1065 — 사장님 말씀 (2026-12-18) 「보험 추천은 오직 8장부터만」 — 레일은 🧩 지금 보장 한눈에부터, 덱 칸은 그 뒤 장들 차례 그대로 */
   const d0 = r1.deck.indexOf(r1.rail[0]);
   ok(r1.rail.length > 0 && d0 > 0 && JSON.stringify(r1.rail) === JSON.stringify(r1.deck.slice(d0)), '레일의 덱 칸 = 덱의 「' + r1.rail[0] + '」 부터 차례 (' + r1.rail.length + '장)');
   ok(r1.first === 'reco' && !r1.rail.some(t => ['표지', '보험이란', '가장이 멈추면', '우리가 왜 다른가'].includes(t)), '보험추천 레일은 8장(🧩 지금 보장 한눈에)부터 — 앞의 니즈 · 왜 저희인가 장은 없다');
@@ -95,7 +95,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   ok(!(await deckShown(p)) && await p.evaluate(() => APEX_RECO.S.view) === 'f', '배치도에서 「앞」 → 덱이 걷히고 👨‍👩‍👧 가족 한 장으로');
   await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '아프면 이렇게 들어옵니다'); APEX_RECO.railGo(r); }); await p.waitForTimeout(500);
   ok(await deckShown(p), '레일에서 덱 장을 누르면 다시 덮인다');
-  /* 판 X1059 — 첫 칸(🧩 지금 보장 한눈에)에서는 「앞 장」 이 없다 — 니즈 장으로 돌아가지 않는다 */
+  /* 판 X1065 — 첫 칸(🧩 지금 보장 한눈에)에서는 「앞 장」 이 없다 — 니즈 장으로 돌아가지 않는다 */
   await p.evaluate(() => APEX_RECO.railGo(0)); await p.waitForTimeout(300);
   ok(!(await deckShown(p)) && await p.evaluate(() => !!document.querySelector('#rla [data-rlgo="-1"][disabled]')), '첫 칸에서는 「앞 장」 이 잠겨 있다 — 앞의 상담자료로 안 돌아간다');
   await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '맺음'); APEX_RECO.railGo(r); }); await p.waitForTimeout(400);
