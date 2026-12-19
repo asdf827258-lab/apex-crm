@@ -17,11 +17,13 @@
    표지 칸(.s1pb)을 <b>붙박이 띠 사이</b>에 둡니다. 위아래 자리는 숫자로 박지
    않고 s1Fit() 이 띠를 <b>재어서</b> 줍니다 — 띠가 바뀌어도 따라옵니다.
    내 소개(STARRING)는 오른쪽 칸(#s1Me)으로 옮겨 앉힙니다.
+   ★ 판 X1069 (2026-12-19 「원래 보장분석 상담자료 표지로 만들어줘 처음 수정전!」) — 내 소개가 있으면 다시
+   <b>처음 그대로</b> STARRING 판이 표지 전체를 씁니다. 띠에 안 깔려야 하는 것은 그 판의 <b>글</b>입니다.
 
    ── 여기서 재는 것 (이름이 아니라 <b>눈에 보이는 결과</b>로 — 8번) ──────
      [1] ★★ 표지 칸이 어떤 붙박이 띠와도 <b>안 겹치나</b> (넓은 화면 · 폰 · 소개 셋)
      [2] ★  붙박이 띠끼리도 안 겹치나 (이름 단추 · API · 📎 띠 · 점 띠)
-     [3] ★  내 소개를 넣으면 <b>표지 칸 안에</b> 서나 (따로 빈 장이 안 되나)
+     [3] ★  내 소개를 넣으면 STARRING 판이 <b>표지 전체</b>로 서나 (판 X1069 · 옮겨 앉지 않나)
      [4] ★  인쇄에서 표지가 키를 갖나 (떠 있으면 0 이 되어 다음 장과 겹칩니다)
      [5] ★  가족 설계 표지 — 사진이 없을 때 깨진 그림이 안 보이나
 */
@@ -76,16 +78,23 @@ srv.listen(0, async () => {
     const box = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     /* 4px 까지는 겹침으로 안 봅니다 — 점 띠 바깥 여백이 아래 띠에 2px 걸쳐 있는데 글자는 안 닿습니다 (8번 · 헛것) */
     const hit = (a, c) => a.l < c.r - 4 && c.l < a.r - 4 && a.t < c.b - 4 && c.t < a.b - 4;
+    /* 판 X1069 — 「내 소개」 가 있으면 처음 그대로의 STARRING 판이 표지 전체를 씁니다(사진은 판 끝까지 깔리는 것이 그 옷).
+       그때 띠에 안 깔려야 하는 것은 <b>글</b>(STARRING · 이름 · 직함 · 이력 · 태그)입니다 — 그 글들을 한 칸으로 묶어 잽니다 */
     const pb = document.querySelector('#s1 .s1pb');
     const out = { pb: !!(pb && vis(pb)), covers: [], self: [], star: null, me: 0 };
-    if (!out.pb) return out;
-    const P = box(pb);
+    let P = null;
+    const st = document.querySelector('#s1 .apex-star-wrap');
+    if (st && vis(st)) {
+      const S = st.getBoundingClientRect(), C = document.getElementById('s1').getBoundingClientRect();
+      out.star = st.parentNode.id === 's1' && S.width >= C.width - 2 && S.height >= C.height - 2;
+      const tx = [...st.querySelectorAll('.as-info > *:not(.as-edit)')].filter(vis).map(box);
+      if (tx.length) { P = tx.reduce((a, c) => ({ l: Math.min(a.l, c.l), t: Math.min(a.t, c.t), r: Math.max(a.r, c.r), b: Math.max(a.b, c.b) })); out.pb = true; }
+    } else if (out.pb) P = box(pb);
+    if (!P) return out;
     const ch = CHROME.map(s => [s, document.querySelector(s)]).filter(([, e]) => vis(e)).map(([s, e]) => [s, box(e)]);
     ch.forEach(([s, c]) => { if (hit(P, c)) out.covers.push(s); });
     for (let i = 0; i < ch.length; i++) for (let j = i + 1; j < ch.length; j++)
       if (hit(ch[i][1], ch[j][1])) out.self.push(ch[i][0] + '·' + ch[j][0]);
-    const st = document.querySelector('#s1 .apex-star-wrap');
-    if (st && vis(st)) out.star = !!pb.contains(st);
     const me = document.getElementById('s1Me'); out.me = me && vis(me) ? Math.round(me.getBoundingClientRect().height) : 0;
     return out;
   }, CHROME);
@@ -93,7 +102,7 @@ srv.listen(0, async () => {
   const CASES = [
     ['넓은 화면 · 소개 없음', 1366, 768, null], ['폰 · 소개 없음', 390, 844, null],
     ['넓은 화면 · 소개(사진 없음)', 1366, 768, ''], ['폰 · 소개(사진 없음)', 390, 844, ''],
-    ['넓은 화면 · 소개(사진)', 1366, 768, PH], ['좁은 노트북 · 소개 없음', 1024, 640, null]
+    ['넓은 화면 · 소개(사진)', 1366, 768, PH], ['폰 · 소개(사진)', 390, 844, PH], ['좁은 노트북 · 소개 없음', 1024, 640, null]
   ];
   const R = [];
   for (const [name, w, h, photo] of CASES) {
@@ -112,8 +121,8 @@ srv.listen(0, async () => {
   head('[2] ★  붙박이 띠끼리도 안 겹치나');
   R.forEach(([n, , m]) => is(!m.self.length, n + (m.self.length ? ' — 겹침: ' + m.self.join(' ') : '')));
 
-  head('[3] ★  내 소개가 <b>표지 칸 안에</b> 서나 · 오른쪽 칸이 비지 않나');
-  R.filter(([, ph]) => ph !== null).forEach(([n, , m]) => is(m.star === true, n + ' — ' + (m.star === null ? '소개가 안 보임' : m.star ? '표지 안' : '표지 밖에 따로 섬')));
+  head('[3] ★  내 소개가 <b>처음 그대로의 STARRING 판</b>으로 표지 전체에 서나 · 소개가 없으면 오른쪽 칸이 비지 않나 (판 X1069)');
+  R.filter(([, ph]) => ph !== null).forEach(([n, , m]) => is(m.star === true, n + ' — ' + (m.star === null ? '소개가 안 보임' : m.star ? '표지 전체' : '판이 표지 일부만 씀(옮겨 앉음)')));
   R.filter(([, ph]) => ph === null).forEach(([n, , m]) => is(m.me > 80, n + ' — 오른쪽 칸 ' + m.me + 'px'));
 
   head('[4] ★  인쇄에서 표지가 키를 갖나');

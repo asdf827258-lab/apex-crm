@@ -183,7 +183,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const cv0 = await solo.evaluate(() => ({ n: document.getElementById('cvName').textContent, g: document.getElementById('cvGuide').hidden,
     img: document.getElementById('cvPhoto').hidden }));
   ok(cv0.n === '담당 컨설턴트' && !cv0.g && cv0.img, '소개가 없으면 이름을 지어내지 않고 「내 소개」 로 안내한다');
-  /* 판 X1067 — 사장님 말씀 (2026-12-19) 「사진이 안 바뀌어 보여」: 혼자 열린 덱(표지 칸을 빌려 올 곳이 없음)에서도
+  /* 판 X1068 — 사장님 말씀 (2026-12-19) 「사진이 안 바뀌어 보여」: 혼자 열린 덱(표지 칸을 빌려 올 곳이 없음)에서도
      사진이 4:5 칸 안에 선다 — 위쪽 공용 .ph(min-height:360)가 칸을 늘려 사진이 이름 위로 넘쳤다 */
   const ph0 = await solo.evaluate(() => new Promise(r => {
     window.postMessage({ t: 'apex:intro', data: { name: '홍길동', photo: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#456"/></svg>') } }, location.origin);
@@ -235,18 +235,22 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
       setTimeout(() => {
         /* 덮개를 앞에서 걷은 뒤라 크기로는 못 잰다 — 이 문서 안에서 조상까지 display 사슬로 잰다 */
         const box = document.getElementById('clStar'), vis = e => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (getComputedStyle(n).display === 'none') return false; return true; };
-        const src = parent.document.querySelector('#s1Me .as-name');
+        const src = parent.document.querySelector('#s1 .apex-star-wrap .as-name');
         const nm = box && box.querySelector('.as-name');
         r({ on: vis(box) && !!box.querySelector('.apex-star-wrap'), star: !!(box && box.querySelector('.as-star')),
           name: nm ? nm.textContent : '', facts: box ? box.querySelectorAll('.as-fact').length : 0,
           font: nm ? getComputedStyle(nm).fontFamily : '', srcFont: src ? parent.getComputedStyle(src).fontFamily : '-',
+          /* 덮개가 걷혀 크기가 0 이라 글자 그대로의 옷(computed)으로 잰다 — 칸 비율 · 판 크기 */
+          ar: box ? (a => a.length === 2 ? a[0] / a[1] : 0)((getComputedStyle(box).aspectRatio.match(/[\d.]+/g) || []).map(Number)) : 0, full: (() => { const w = box && box.querySelector('.apex-star-wrap'), i = w && w.parentElement, c = i && getComputedStyle(i); return !!(c && c.width === '1440px' && c.height === '900px' && getComputedStyle(w).position === 'absolute'); })(),
           size: nm ? parseFloat(getComputedStyle(nm).fontSize) : 0, edit: !!(box && box.querySelector('[data-apex-edit]')),
           old: vis(document.querySelector('.cl-me')), cv: (() => { const c = document.getElementById('cvStar'), n = c && c.querySelector('.as-name'); return { on: vis(c) && !!(c && c.querySelector('.apex-star-wrap')), name: n ? n.textContent : '', own: vis(document.getElementById('cvName')) }; })(), big: document.getElementById('clBig').innerHTML, tag: !!document.querySelector('#clBig b') });
       }, 500);
     }, 300));
   });
   ok(cl2.on && cl2.star && cl2.name === '홍길동' && cl2.facts >= 2 && !cl2.old, '맺음 오른쪽 — 보장분석 표지의 STARRING 칸을 그대로 빌려 온다 (이름 ' + cl2.name + ' · 스펙 ' + cl2.facts + '칸 · 따로 그린 카드는 숨음)');
-  ok(cl2.cv.on && cl2.cv.name === '홍길동' && !cl2.cv.own, '가족 설계 표지도 같은 소개 칸을 빌려 온다 — 따로 그린 사진 · 이름은 숨는다 (판 X1067)');
+  ok(cl2.cv.on && cl2.cv.name === '홍길동' && !cl2.cv.own, '가족 설계 표지도 같은 소개 칸을 빌려 온다 — 따로 그린 사진 · 이름은 숨는다 (판 X1068)');
+  /* 판 X1069 — 「원래 보장분석 상담자료 표지로 … 처음 수정전!」 · 빌려 온 것은 표지 한 장을 <b>통째로</b> 줄인 그림(1440×900 판 · 16:10) */
+  ok(cl2.full && Math.abs(cl2.ar - 1.6) < 0.05, '맺음 오른쪽은 처음 그대로의 표지 한 장을 줄인 그림 — 판 ' + (cl2.full ? '1440×900' : '아님') + ' · 비율 ' + cl2.ar.toFixed(2) + ' (판 X1069)');
   ok(cl2.font === cl2.srcFont && cl2.size >= 34 && !cl2.edit, '빌려 온 칸이 표지와 같은 옷을 입는다 (글꼴 같음 · 이름 ' + cl2.size + 'px) · 고객 앞이라 「고치기」 단추는 안 선다');
   ok(/끝까지 곁에 있겠습니다\.<br>&lt;b&gt;홍길동&lt;\/b&gt; 드림/.test(cl2.big) && !cl2.tag, '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로 · 날글은 글자 그대로)');
 
