@@ -77,13 +77,13 @@ const SHOT = process.env.NOWLINE_SHOT || '';
   }
 
   console.log('\n[1] ☀️ 09:00 — 아침 5분');
-  const A = await at('09:00', []);
-  is(A.has && /☀️ 아침 5분/.test(A.txt) && /아침 5분 · 지금 할 일 (📞 고객관리 시작|🤝 오늘 약속)/.test(A.txt), '아침 — 「☀️ 아침 5분 · 지금 할 일 · ①/②」 ← ' + A.txt.slice(0, 90));
-  is(A.below === 1, '오늘의 미션 머리(진행 막대 · 600클럽이면 🏆 고객관리 [600클럽] 줄 · 판 X1015) 밑에 선다');
+  const A = await at('09:00', []), B = await at('14:00', []), C = await at('20:00', []);
+  /* 🗜 판 X1067 안 B — 아침 「📞 고객관리 시작 · 아래 지금 이분 카드부터」 는 바로 밑 카드와 같은 말이라 안 섬(600클럽을 쓰는 판) */
+  is(!A.has || /🤝 오늘 약속/.test(A.txt), '아침 📞 고객관리 + 600클럽 — 이 줄은 안 서고 밑 「지금 이분」 카드가 그 일 ← ' + (A.txt || '(없음)').slice(0, 90));
+  is(B.has && B.below === 1, '낮 줄은 오늘의 미션 머리(진행 막대 · 600클럽이면 🏆 고객관리 [600클럽] 줄 · 판 X1015) 밑에 선다');
   console.log('\n[3] 누르면 그 미션의 시트');
-  is(A.btn && /HOME_V2\.mis\([01]\)/.test(A.oc) && A.sheetOn, '단추 하나 → 그 미션 시트가 열린다 ← ' + (A.sheet || '').slice(0, 60));
+  is(B.btn && /HOME_V2\.mis\([12]\)/.test(B.oc) && B.sheetOn, '단추 하나 → 그 미션 시트가 열린다 ← ' + (B.sheet || '').slice(0, 60));
   console.log('\n[2] 🤝 14:00 · 🌙 20:00');
-  const B = await at('14:00', []), C = await at('20:00', []);
   is(B.has && /🤝 만남 사이/.test(B.txt) && /지금 할 일 (🤝 오늘 약속|✍️ 통화 결과)/.test(B.txt), '낮 — 「🤝 만남 사이」 ← ' + B.txt.slice(0, 80));
   is(C.has && /🌙 퇴근 5분/.test(C.txt) && /지금 할 일 ✍️ 통화 결과 · 만난 분 기록/.test(C.txt) && /HOME_V2\.mis\(2\)/.test(C.oc), '퇴근 — 「🌙 퇴근 5분 · ③ 기록부터」 ← ' + C.txt.slice(0, 80));
   console.log('\n[4] 그때 미션을 다 끝냈으면 — 다음 때를 알려 줌');
@@ -97,8 +97,8 @@ const SHOT = process.env.NOWLINE_SHOT || '';
   const F = await at('14:00', ['d4', 'd5', 'd6', 'd8', 'd9', 'd10']);
   is(F.allOk ? !F.has : true, '다 끝냈으면(오늘 미션 완료) 이 줄은 없다' + (F.allOk ? '' : ' — 씨에 오늘 약속이 남아 완료가 안 섬(그때는 퇴근 줄이 서는 게 맞음)'));
   console.log('\n[6] 폰에 맞나');
-  is([A, B, C].every((x) => x.small === 0), '글씨 15px 아래 0');
-  is([A, B, C].every((x) => x.right <= x.vw + 0.5), '옆으로 안 넘침 (390)');
+  is([A, B, C].filter((x) => x.has).every((x) => x.small === 0), '글씨 15px 아래 0');
+  is([A, B, C].filter((x) => x.has).every((x) => x.right <= x.vw + 0.5), '옆으로 안 넘침 (390)');
   const errs = [].concat(A.errs, B.errs, C.errs, D.errs, E.errs, F.errs).filter((x) => /nowHtml|nowSlot|NOW_SLOT/.test(x));
   is(!errs.length, '이 줄 때문에 터진 에러 0' + (errs.length ? ' ← ' + errs[0] : ''));
   await br.close(); srv.close();
