@@ -833,7 +833,8 @@
       '<div class="r1c">' + (T(function () { return typeof g.HOME_V2.sched === 'function'; }, false) ? '<button type="button" class="ap" onclick="cusV2Appt()">📅 약속 잡혔어요<small>언제 · 몇 시</small></button>' : '') +
       R.map(function (r) {
         return '<button type="button" data-res="' + E(r[0]) + '" onclick="cusV2Res(\'' + Q(r[0]) + '\')">' + E(r[1]) + '<small>' + r[2] + '일 뒤</small></button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '</div>';
   }
   /* 🧭 판 X1058 — B <b>💬 보낼 말</b>을 결과 바로 밑에(사장님 말씀 2026-12-18 「이 흐름대로 만들기」 · 목각 오늘_눌러보기).
      ★ 글은 있던 sayItems 한 곳(이분께 맞춘 글 · 여정 오늘 칸 TA 글 · 안부) — 오늘 카드에서 「💬 이 말로 보내기」 를 눌러 왔으면
@@ -978,7 +979,10 @@
     inw = T(function () { return g.INW_NWS ? g.INW_NWS.who(c.id, 'nwsw') : ''; }, '') + inw;
     /* 🧭 판 X1058 — 안부 카톡 · 문자(sayHtml)는 첫 화면 「💬 보낼 말」(sendHtml)로 올라감 — 접힌 칸에 같은 글이 또 서지 않게 (5번) */
     var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(knowHtml, c) + part(insHtml, c);
-    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
+    /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다.
+       첫 화면이 아니라 「📂 더 보기」 맨 위 — 첫 화면 눈금(누를 것 12 · check-onepage)을 안 늘리려고 */
+    var go1 = typeof g.dbgoOpen === 'function' ? '<button type="button" class="li" data-dbgo="1" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')"><div class="tile">▶</div><div class="tx"><div class="t1">이 분 가이드북대로 따라하기</div><div class="t2">한 걸음씩 · 했어요 누르면 기록 · 단계 · 다음 연락이 남아요</div></div><span class="ar">›</span></button>' : '';
+    var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + go1 + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + part(sendHtml, c) + log3Html(c) +
       foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
