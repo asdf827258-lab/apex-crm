@@ -64,7 +64,8 @@ is(/\$\('pdfSlot'\)[\s\S]{0,200}pslot\.appendChild\(card\)/.test(S), 'PDF 카드
 console.log('[6] 칸마다 꼭 묻는 것만 보인다 (판 X872 · 「너무 복잡해 지금 · 간단하게 정리해줘」)');
 /* 1~5 칸에서 「＋ 더 적기」(.fq-x) 밖에 선 입력칸 수 — 많아지면 다시 복잡해진 것 */
 const MUST = { '가족': ['s_name', 's_age', 's_gender', 'inh_spouse', 'inh_children'], '소득': ['s_gross', 's_spouse'],
-  '고정 지출': ['s_housing', 's_insurance', 's_edu'], '대출 · 집': ['s_loan', 's_debt', 'r_house_type'], '생활비': ['s_food', 's_dining'] };
+  /* 시안(가상 상담 ⑦) — 통신 · 교통 · 쇼핑 · 여행을 폈습니다: 접어 둔 세 칸 때문에 남는 돈이 179만 → 59만으로 세 배 달랐습니다 */
+  '고정 지출': ['s_housing', 's_insurance', 's_edu', 's_telecom', 's_transport'], '대출 · 집': ['s_loan', 's_debt', 'r_house_type'], '생활비': ['s_food', 's_dining', 's_shopping', 's_travel'] };
 const secBody = t => { const s = secs.find(x => x.t === t); if (!s) return ''; const nx = secs[secs.indexOf(s) + 1]; return side.slice(s.at, nx ? nx.at : side.length); };
 for (const t of Object.keys(MUST)) {
   const body = secBody(t), x = body.indexOf('<div class="fq-x">');

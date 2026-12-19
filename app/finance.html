@@ -1714,10 +1714,16 @@ function finSum(ids){ return ids.reduce(function(a,id){ return a+finNum(id); },0
 function finQuickTax(t){ t=Math.max(0,Number(t)||0); var rows=[[10000,.10,0],[50000,.20,1000],[100000,.30,6000],[300000,.40,16000],[Infinity,.50,46000]];
   for(var i=0;i<rows.length;i++) if(t<=rows[i][0]) return Math.max(0,Math.round(t*rows[i][1]-rows[i][2])); return 0; }
 function finTaxRate(t){ return t>300000?50:t>100000?40:t>50000?30:t>10000?20:t>0?10:0; }
+/* 시안(가상 상담 ⑧) — 주택연금에 넣을 집 값은 한 곳에서. 사는 집이 자가면 「주택 현재 시세」, 아니면 「그 밖의 부동산」.
+   전에는 시세 7억 5천을 넣어도 한눈에 결과가 「부동산 평가액을 넣으면 섭니다」 라며 다른 칸을 또 달라고 했습니다 */
+function finHouseVal(){
+  var ht=(document.getElementById('r_house_type')||{}).value||'', hv=finNum('r_house_val');
+  return (/^자가/.test(ht)&&hv>0)?hv:finNum('s_realty');
+}
 /* 지금 준비된 연금 — 연금 시뮬레이션 탭(renderPensionSim)과 결과지·상담이 이것만 부릅니다 */
 function finReady(){
   var nps=finNum('s_nps'), retp=finNum('s_retire_pen'), priv=finNum('s_pen_now'), rage=finNum('s_rage',65), hp=0, hpMan=0, h=null, acc=null;
-  try{ if(typeof housePension==='function'){ h=housePension(finNum('s_realty'),rage); hpMan=(h&&h.man)||0; } }catch(e){}
+  try{ if(typeof housePension==='function'){ h=housePension(finHouseVal(),rage); hpMan=(h&&h.man)||0; } }catch(e){}
   if(typeof PSIM!=='undefined'&&PSIM&&PSIM.useHouse) hp=hpMan;
   try{ if(typeof psAccPlan==='function') acc=psAccPlan(); }catch(e){ acc=null; }
   var accMan=acc?acc.man:0;
@@ -1806,7 +1812,7 @@ function finCore(){
   var R=finReady(), totalPension=R.total, pensionGap=Math.max(target-totalPension,0);
   var house=finNum('r_house_val'), mort=finNum('r_mortgage'), mr=finNum('r_mortgage_rate',3.8)/100/12;
   var mortPay=mort>0?Math.round(mort*mr*Math.pow(1+mr,360)/(Math.pow(1+mr,360)-1)):0;
-  var realty=finNum('s_realty')+house, debt=finNum('s_debt')+mort, net=Math.max(realty+finNum('s_pen_now')+finNum('s_severance')-debt,0);
+  var realty=finNum('s_realty')+house, debt=Math.max(finNum('s_debt'),mort) /* 시안 — 「총 부채」 는 주택담보를 포함한 수라 더하면 두 번 셉니다 */, net=Math.max(realty+finNum('s_pen_now')+finNum('s_severance')-debt,0);
   var H=finInherit(), N=finNhis();
   var insFee=finNum('ins_monthly')||finNum('s_insurance');
   var d={ name:finVal('s_name','고객'), age:age, gender:finVal('s_gender',''), job:finVal('s_job',''), risk:finVal('s_itype','중립형'), riskType:finVal('s_itype','중립형'),
@@ -1862,10 +1868,10 @@ function finSevOut(){
 }
 /* 주택연금 — finReady 가 이미 센 값(housePension) 그대로 */
 function finHouseOut(){
-  var e=document.getElementById('s_realty'), raw=e?String(e.value).trim():'';
-  if(raw===''||!(+raw>0)) return {known:false};
+  var hv=finHouseVal();
+  if(!(hv>0)) return {known:false};
   var R=finReady(), h=R.housePen||{man:0};
-  return {known:true, realty:+raw, man:h.man||0, young:!!h.young, over:!!h.over, used:R.house>0, rage:finCore().rage};
+  return {known:true, realty:hv, man:h.man||0, young:!!h.young, over:!!h.over, used:R.house>0, rage:finCore().rage};
 }
 /* 사업자 세금 — 사업/부업 소득(경비 뺀 것)만 떼어 종합소득세 기본세율로 어림(지방소득세 포함 · 공제 전).
    ★ 공제를 빼지 않은 어림이라 실제보다 클 수 있고, 월급과 합쳐 신고하면 구간이 올라 커질 수도 있습니다 — 둘 다 화면에 적습니다 */
@@ -1944,6 +1950,31 @@ document.addEventListener('input',function(e){
   setTimeout(finEmptyPaint,0);
 },true);
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(finEmptyPaint,0); }); else setTimeout(finEmptyPaint,0);
+/* 지출 여덟 칸 권장 범위 — 한 곳(5번). 돈의 흐름 카드와 빈 곳 점검 표가 둘 다 이것을 읽습니다.
+   전에는 카드가 「권장 10~25%」 라 적고 20% 를 넘으면 「과다」, 표는 따로 25% · 20% · 15% … 를 들고 있었습니다.
+   모으는 돈(save)은 많을수록 좋으니 「과다」 가 아니라 아래 끝보다 적으면 「부족」 입니다. */
+/* 보험료(ins)는 따로 적지 않고 IP_RULE.premLo~premHi 를 읽습니다 — 화면마다 5~12% · 8~15% 가 따로 서 7% 를 한 곳은 「적정」, 한 곳은 「얇다」 했습니다 */
+var FIN_PILL={house:{lo:20,hi:30},loan:{lo:10,hi:25},car:{lo:5,hi:12},edu:{lo:10,hi:20},tel:{lo:2,hi:5},med:{lo:2,hi:6},save:{lo:10,hi:20,save:true}};
+/* 자가인데 「무주택 세대주? 월세 세액공제」, 직장인인데 「개인/사업자/법인?」 을 묻게 하던 자리 — 고객 칸을 보고 맞는 질문으로 */
+function finPillFit(p){
+  var ht=(document.getElementById('r_house_type')||{}).value||'', jg=(document.getElementById('s_jobg')||{}).value||'', self=String((document.getElementById('s_self')||{}).value||'').trim();
+  if(p.pk==='house'&&/^자가/.test(ht)){ p.q='관리비 · 재산세까지 넣었나? 몇 년 더 살 집인가?'; p.action='자가라 월세 세액공제는 해당 없음. 주거비는 대출과 함께 🏠 집 · 대출 화면에서 봅니다'; }
+  if(p.pk==='car'&&jg!=='self'&&!(+self>0)){ p.q='차가 몇 대? 할부 · 리스가 남았나?'; p.action='할부 · 자동차보험 정리 → 줄인 돈은 연금 · 투자 자동이체로'; }
+}
+/* 「남는 돈으로 목표를 같이 할 수 있나」 — 답하는 곳 하나(5번). 한눈에 보기 · 돈의 흐름 · 빈 곳 점검이 다 이것을 읽습니다.
+   전에는 셋이 따로 세어 한 고객에게 「충족」 「부분 가능」 「구조 개선 필요」 세 답이 섰습니다(시안 · 가상 상담 ⑤) */
+function finSimul(surplus,savingRatio){
+  if(surplus<0) return {k:'bad',label:'구조 개선 시급',action:'⚠️ 적자 구조. 주거·대출·보험·연금 네 곳에서 남는 돈을 먼저 만들어요'};
+  if(savingRatio<FIN_RULE.saveGood) return {k:'part',label:'부분 가능',action:'⚠️ 남는 돈은 있지만 모으는 돈이 소득의 '+savingRatio+'% — '+FIN_RULE.saveGood+'% 이상이면 목표를 같이 할 수 있어요'};
+  return {k:'ok',label:'동시 진행 가능',action:'✅ 주택 · 교육 · 은퇴 목표를 같이 진행할 수 있어요'};
+}
+function finPill(k){ return k==='ins'?{lo:IP_RULE.premLo,hi:IP_RULE.premHi,ins:true}:FIN_PILL[k]; }
+function finPillJudge(k,v,inc){
+  var P=finPill(k), pct=inc>0?v/inc*100:0;
+  if(P.ins&&pct>0&&pct<P.lo) return {ok:false,label:'확인'};   /* 보험료가 낮으면 보장이 얇을 수 있습니다 — 「과다」 도 「적정」 도 아닙니다 */
+  if(P.save) return pct<P.lo?{ok:false,label:'부족'}:{ok:true,label:'적정'};
+  return pct>P.hi?{ok:false,label:'과다'}:{ok:true,label:'적정'};
+}
 /* ── 초보 설계사 길잡이 (fnv*) ─────────────────────────────────────────────
    ① 메뉴 이름은 <b>메뉴 칸 한 곳</b>(.mm .report-tab 의 .rt-title)에서만 읽습니다 — 화면 머리 · 상담 순서가 따로 이름을 들고 있어
       같은 화면이 「빈 곳 점검 · 팩트체크 · 3대 점검」 셋으로 불렸습니다 (5번).
@@ -1959,10 +1990,12 @@ function fnvEmptyHead(miss){
   var n=FNV.tab&&fnvTabName(FNV.tab), w=(miss&&miss.length?miss.join(' · '):'소득 · 지출')+' 칸을 채우면 ';
   return n?'「'+n.t+'」 화면은 '+w+'섭니다':w+'여기에 분석이 섭니다';
 }
-function fnvGoFill(){
-  var miss=finMissing(), id=miss[0]==='지출'?'s_housing':'s_gross', el=document.getElementById(id); if(!el) return;
+function fnvGoFill(){ var miss=finMissing(); fnvGoTo(miss[0]==='지출'?'s_housing':'s_gross'); }
+function fnvGoTo(id){
+  var el=document.getElementById(id); if(!el) return;
   try{ if(sbmPhone()&&sbmShut()) sbmSet(false); }catch(x){}
   var sec=el.closest('.sb-section'); if(sec) sec.classList.add('on');
+  var fx=el.closest('.fq-x'); if(fx&&!el.offsetParent){ var mb=fx.previousElementSibling; if(mb&&mb.classList.contains('fq-more-btn')) mb.click(); }
   try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(x){ el.scrollIntoView(); }
   setTimeout(function(){ try{ el.focus({preventScroll:true}); }catch(x){ el.focus(); } },350);
   var box=el.closest('.sf')||el; box.classList.remove('fnv-flash'); void box.offsetWidth; box.classList.add('fnv-flash');
@@ -2180,12 +2213,13 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>보장성 보험료/월</label><input placeholder="예: 45" type="number" id="s_insurance" oninput="render()"></div>
         </div>
         <div class="sf"><label>자녀 교육비/월</label><input placeholder="예: 50" type="number" id="s_edu" oninput="render()"></div>
-        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>4칸 · 몰라도 됩니다</em></button>
-        <div class="fq-x">
+        <!-- 시안(가상 상담 ⑦) — 통신 · 교통은 거의 모든 집에 있어 펴 둡니다. 접어 두고 「몰라도 됩니다」 라 하자, 안 물은 세 칸 때문에 남는 돈이 179만 → 59만으로 세 배 차이 났습니다 -->
         <div class="sf2">
           <div class="sf"><label>통신/구독/월</label><input placeholder="예: 15" type="number" id="s_telecom" oninput="render()"></div>
           <div class="sf"><label>교통/차량/월</label><input placeholder="예: 30" type="number" id="s_transport" oninput="render()"></div>
         </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>2칸 · 비우면 0으로 셉니다</em></button>
+        <div class="fq-x">
         <div class="sf2">
           <div class="sf"><label>의료/건강/월</label><input placeholder="예: 10" type="number" id="s_medical" oninput="render()"></div>
           <div class="sf"><label>부모 부양비/월</label><input placeholder="예: 0" type="number" id="s_support" oninput="render()"></div>
@@ -2201,7 +2235,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <div class="sb-body">
         <div class="sf2">
           <div class="sf"><label>대출 원리금/월</label><input placeholder="예: 80" type="number" id="s_loan" oninput="render()"></div>
-          <div class="sf"><label>총 부채(만원)</label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
+          <div class="sf"><label>총 부채(만원) <small style="font-weight:700;color:#646979">주택담보 포함</small></label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
         </div>
         <div class="sf"><label>주택 보유 형태</label> <select id="r_house_type" onchange="render()"> <option>자가(1주택)</option><option>자가(다주택)</option> <option>전세</option><option>월세</option><option>무주택</option> </select> </div>
         <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>11칸 · 몰라도 됩니다</em></button>
@@ -2219,7 +2253,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>주택담보대출 잔액(만)</label><input placeholder="예: 20000" type="number" id="r_mortgage" oninput="render()"></div>
           <div class="sf"><label>담보대출 금리(%)</label><input type="number" id="r_mortgage_rate" value="3.8" step="0.1" oninput="render()"></div>
         </div>
-        <div class="sf"><label>부동산 자산(만원)</label><input placeholder="예: 80000" type="number" id="s_realty" oninput="render()"></div>
+        <div class="sf"><label>그 밖의 부동산(만원) <small style="font-weight:700;color:#646979">사는 집 말고</small></label><input placeholder="예: 80000" type="number" id="s_realty" oninput="render()"></div>
         <div class="fq-h">집을 살 계획</div>
         <div class="fq-h">집을 살 계획</div>
         <div class="sf2">
@@ -2243,13 +2277,13 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>식비/월</label><input placeholder="예: 80" type="number" id="s_food" oninput="render()"></div>
           <div class="sf"><label>외식/문화/월</label><input placeholder="예: 40" type="number" id="s_dining" oninput="render()"></div>
         </div>
-        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>3칸 · 몰라도 됩니다</em></button>
-        <div class="fq-x">
-        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
         <div class="sf2">
           <div class="sf"><label>쇼핑/의류/월</label><input placeholder="예: 30" type="number" id="s_shopping" oninput="render()"></div>
           <div class="sf"><label>여행/취미/월</label><input placeholder="예: 15" type="number" id="s_travel" oninput="render()"></div>
         </div>
+        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>1칸 · 비우면 0으로 셉니다</em></button>
+        <div class="fq-x">
         <div class="sf"><label>기타/월</label><input placeholder="예: 5" type="number" id="s_choice_etc" oninput="render()"></div>
         </div>
       </div>
@@ -2696,7 +2730,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <div class="tab-pane" id="tab-insurance">
     <div class="sec-hd">
       <div><div class="sec-tag">INSURANCE DASHBOARD</div><div class="sec-title">보험 보장분석 대시보드</div></div>
-      <button onclick="renderInsuranceDashboard()" class="print-btn">🔄 보험보고서 새로고침</button>
+      <!-- 시안 — 「🔄 보험보고서 새로고침」 뺌: 증권 칸은 적는 대로 바로 다시 그립니다 -->
     </div>
     <div id="insurance-dashboard-content"></div>
   </div>
@@ -3697,9 +3731,9 @@ function render() {
   if ($('health-score-wrap')) {
     $('health-svg').innerHTML = gaugeSVG(healthScore);
     $('health-items').innerHTML = `<div class="pb-wrap">
-      ${FSC.parts.map(x=>({l:x.l,v:Math.round(x.v/x.max*100)})).map(it=>`<div class="pb-item">
-        <div class="pb-row"><span class="pb-lbl" style="font-size:var(--t6,13px)">${it.l}</span>
-          <span class="pb-val" style="font-size:var(--t6,13px);color:${colorOf(it.v)}">${it.v}%</span></div>
+      ${FSC.parts.map(x=>({l:x.l,v:Math.round(x.v/x.max*100),pt:x.v,max:x.max})).map(it=>`<div class="pb-item">
+        <div class="pb-row"><span class="pb-lbl" style="font-size:var(--t6,13px)">${it.l} 점수</span>
+          <span class="pb-val" style="font-size:var(--t6,13px);color:${colorOf(it.v)}">${it.pt} / ${it.max}점</span></div>
         <div class="pb-track"><div class="pb-fill" style="width:${it.v}%;background:${colorOf(it.v)}"></div></div>
       </div>`).join('')}
     </div>`;
@@ -3786,10 +3820,10 @@ function render() {
             action: insurance/totalIncome > IP_RULE.premHi/100 ? '보험료 과다. 갱신형 정리·중복 제거 검토 필요' : '✅ 보험료 유지 구조 양호'
           },
           {ico:'🎯', title:'③ 동시성',
-            val: simultaneousOK ? '병행 가능' : '구조 개선 필요',
-            ok: simultaneousOK, warn: saving/totalIncome >= 0.15,
+            val: finSimul(surplus,savingRatio).label,
+            ok: finSimul(surplus,savingRatio).k==='ok', warn: finSimul(surplus,savingRatio).k==='part',
             desc:`저축률 ${savingRatio}% / 잉여금 ${fmt(surplus)}만원`,
-            action: !simultaneousOK ? '주거·대출·보험·연금 4개 레버 최적화로 잉여금 창출 필요' : '✅ 목표자금 동시 진행 가능'
+            action: finSimul(surplus,savingRatio).action
           },
         ].map(f=>{
           const c = f.ok ? 'var(--grn)' : f.warn ? 'var(--org)' : 'var(--red)';
@@ -3840,44 +3874,46 @@ function render() {
       </div>
     `;
     $('income-expense-detail').innerHTML = `
-      <div class="mb blue"><div class="ml">월 총 소득</div><div class="mv b">${fmt(totalIncome)}<small>만</small></div><div class="mu">세후 실수령</div></div>
+      <div class="mb blue"><div class="ml">월 총 소득</div><div class="mv b">${fmt(totalIncome)}<small>만</small></div><div class="mu">세전 기준</div></div>
       <div class="mb red"><div class="ml">월 총 지출</div><div class="mv r">${fmt(totalExpense)}<small>만</small></div><div class="mu">필수+선택</div></div>
       <div class="mb ${surplus<0?'red':'green'}"><div class="ml">잉여금</div><div class="mv ${surplus<0?'r':'g'}">${fmt(surplus)}<small>만</small></div><div class="mu">${surplus<0?'⚠️ 적자':'✅ 흑자'}</div></div>
     `;
   }
 
-  // 8대 지출 컨설팅
+  // 8대 지출 컨설팅 — 권장 범위는 FIN_PILL 한 곳(시안 · 가상 상담 ③: 「권장 10~25%」 인데 23% 를 「과다」 라 했습니다)
   if ($('eight-pillar')) {
     const pillars = [
-      {ico:'🏠',name:'주거비',val:housing,rec:20,recDesc:'소득의 20~30%',
+      {ico:'🏠',name:'주거비',val:housing,pk:'house',
         q:'무주택 세대주? 월세 이체 증빙 가능?',action:'월세 세액공제(최대 17%) 혜택 점검. 주거비 상한선 기준 보험·연금 회복 시뮬'},
-      {ico:'💳',name:'대출 원리금',val:loan,rec:20,recDesc:'소득의 10~25%',
+      {ico:'💳',name:'대출 원리금',val:loan,pk:'loan',
         q:'대출 종류/만기/금리 방식? 금리 인상 시 상환액 증가?',action:'현금흐름 관점 상환기간 연장(리파이낸싱) 가이드. 소득 상실 대비 질병·상해 방어자산 세팅'},
-      {ico:'🛡️',name:'보장성 보험료',val:insurance,rec:10,recDesc:'소득의 5~12%',
+      {ico:'🛡️',name:'보장성 보험료',val:insurance,pk:'ins',
         q:'60세 이후 유지 가능? 중복·갱신·낮은 담보?',action:'4축 100점 Audit 실시. 갱신형 정리·코어비갱신 다이어트'},
-      {ico:'🚘',name:'차량 유지비',val:transport,rec:8,recDesc:'소득의 5~12%',
+      {ico:'🚘',name:'차량 유지비',val:transport,pk:'car',
         q:'개인/사업자/법인? 업무용 운행기록 분리?',action:'사업자 비용처리 누수 점검. 절감 유지비 → 연금·투자 자동이체'},
-      {ico:'📚',name:'자녀 교육비',val:edu,rec:15,recDesc:'소득의 10~20%',
+      {ico:'📚',name:'자녀 교육비',val:edu,pk:'edu',
         q:'국가 지원금·바우처 수령 여부?',action:'출산·지원금으로 현금흐름 보강. 부모 치료비 통장 완비로 교육 계획 방어'},
-      {ico:'📱',name:'통신·구독료',val:telecom,rec:4,recDesc:'소득의 2~5%',
+      {ico:'📱',name:'통신·구독료',val:telecom,pk:'tel',
         q:'현재 요금제/결합/OTT 합계?',action:'알뜰폰·결합 정리. 절감액 100% → 연금 자동이체 강제 전환'},
-      {ico:'💊',name:'의료·건강비',val:medical,rec:4,recDesc:'소득의 2~6%',
+      {ico:'💊',name:'의료·건강비',val:medical,pk:'med',
         q:'가족력(암/뇌/심)? 최근 검사·치료 이력?',action:'가족력 기반 암·뇌·심 보장 보강. 진단비=생활비 프레임으로 빈틈 제거'},
-      {ico:'🏛️',name:'연금·절세 저축',val:pension+irp+isa+taxfree,rec:20,recDesc:'소득의 10~20%',
+      {ico:'🏛️',name:'연금·절세 저축',val:pension+irp+isa+taxfree,pk:'save',
         q:'고용형태(DB/DC)? 비과세 주머니 있나?',action:'절세 3단 콤보 [ISA + IRP/연금저축 + 장기 비과세(달러/변액)] 제안'},
     ];
     $('eight-pillar').innerHTML = `
       <div style="display:flex;flex-direction:column;gap:7px">
         ${pillars.map(p=>{
           const pct = totalIncome>0?Math.round(p.val/totalIncome*100):0;
-          const overRec = pct > p.rec;
+          const J = finPillJudge(p.pk, p.val, totalIncome); p.recDesc = '소득의 '+finPill(p.pk).lo+'~'+finPill(p.pk).hi+'%';
+          const overRec = !J.ok;
+          finPillFit(p);   /* 시안(가상 상담 ⑨) — 고객 상황에 안 맞는 질문은 바꿉니다 */
           const c = overRec ? 'var(--red)' : 'var(--grn)';
           return `<div style="border:1.5px solid var(--g2);border-radius:10px;padding:10px 13px">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
               <div style="display:flex;align-items:center;gap:7px">
                 <span style="font-size:var(--t3,17px)">${p.ico}</span>
                 <span style="font-size:var(--t6,13px);font-weight:700;color:var(--g9)">${p.name}</span>
-                <span class="badge ${overRec?'red':'green'}">${overRec?'과다':'적정'}</span>
+                <span class="badge ${overRec?'red':'green'}">${J.label}</span>
               </div>
               <div style="text-align:right">
                 <div style="font-size:var(--t5,14px);font-weight:800;color:${c}">${fmt(p.val)}만</div>
@@ -3908,9 +3944,7 @@ function render() {
         <div class="mb gold"><div class="ml">年 잉여금</div><div class="mv o">${fmt(surplus*12)}<small>만</small></div></div>
         <div class="mb green"><div class="ml">10년 누적(5%)</div><div class="mv g">${fmt(surplus>0?Math.round(surplus*((Math.pow(1.004167,120)-1)/0.004167)):0)}<small>만</small></div></div>
       </div>
-      ${surplus < 0 ? `<div class="hb red">⚠️ <b>적자 구조:</b> 월 ${fmt(Math.abs(surplus))}만원 초과 지출. 4개 레버(주거·대출·보험·연금) 최적화 시급</div>` :
-        surplus < 50 ? `<div class="hb orange">⚠️ <b>잉여금 부족:</b> 주택·교육·은퇴 목표자금 동시 진행이 어렵습니다. 선택 지출 ${fmt(Math.round(50-surplus))}만원 절감 권장</div>` :
-        `<div class="hb green">✅ <b>동시성 충족:</b> 잉여금 ${fmt(surplus)}만원으로 주요 목표자금 동시 진행 가능합니다</div>`}
+      ${(function(F){ return `<div class="hb ${F.k==='ok'?'green':F.k==='part'?'orange':'red'}">${F.k==='ok'?'✅':'⚠️'} <b>${F.label}:</b> ${F.action.replace(/^[✅⚠️ ]+/,'')}</div>`; })(finSimul(surplus,savingRatio))}
     `;
   }
 
@@ -4263,18 +4297,18 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
               tag: insRatio<IP_RULE.premLo?'fc-warn':insRatio<=IP_RULE.premHi?'fc-ok':'fc-bad',
               tagLabel: insRatio<IP_RULE.premLo?'보장 점검':insRatio<=IP_RULE.premHi?'유지 가능':'구조 개선',
               val:`소득의 ${insRatio}%`,
-              desc:`보험료 ${fmt(insurance)}만원 / 권장 5~12%`,
+              desc:`보험료 ${fmt(insurance)}만원 / 권장 ${IP_RULE.premLo}~${IP_RULE.premHi}%`,
               guide:'소득이 줄어드는 은퇴 이후에도 끝까지 유지 가능한 보험료 구조인지가 핵심',
               action: insRatio>IP_RULE.premHi?'⚠️ 갱신형 비중 점검. 중복 정리→코어비갱신 다이어트 권장':'✅ 보험료 유지 구조 양호 — 갱신형 비중 재확인 권장'
             },
             {
               n:'③ 동시성 검증',
-              tag: surplus>=0&&savingRatio>=FIN_RULE.saveGood?'fc-ok':surplus>=0?'fc-warn':'fc-bad',
-              tagLabel: surplus>=0&&savingRatio>=FIN_RULE.saveGood?'동시 진행 가능':surplus>=0?'부분 가능':'구조 개선 시급',
+              tag: {ok:'fc-ok',part:'fc-warn',bad:'fc-bad'}[finSimul(surplus,savingRatio).k],
+              tagLabel: finSimul(surplus,savingRatio).label,
               val:`잉여금 ${fmt(surplus)}만원 / 저축 ${savingRatio}%`,
               desc:'주택·교육·은퇴 목표자금이 동시에 진행 가능한 잉여금 구조 검증',
               guide:'큰 목표자금인 주택/교육/은퇴가 한쪽으로 쏠리지 않고 동시 진행 가능한지 확인',
-              action: surplus<0?'⚠️ 적자 구조. 4개 레버(주거·대출·보험·연금) 최적화 시급':savingRatio<FIN_RULE.saveGood?'⚠️ 저축률 미달. 선택 지출 절감으로 저축률 20% 이상 확보 필요':'✅ 목표자금 동시 진행 가능'
+              action: finSimul(surplus,savingRatio).action
             },
           ].map(f=>`<div style="border:1.5px solid var(--g2);border-radius:10px;padding:12px">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
@@ -4324,21 +4358,22 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
           <thead><tr><th>항목</th><th>현재</th><th>권장</th><th>상태</th><th>실행 포인트</th></tr></thead>
           <tbody>
             ${[
-              {n:'🏠 주거비',v:housing,rec:totalIncome>0?Math.round(totalIncome*0.25):0,action:'월세 세액공제 확인 / 상한선 기준 보험·연금 회복'},
-              {n:'💳 대출 원리금',v:loan,rec:totalIncome>0?Math.round(totalIncome*0.2):0,action:'리파이낸싱 검토 / 소득 상실 대비 보험 세팅'},
-              {n:'🛡️ 보장성 보험',v:insurance,rec:totalIncome>0?Math.round(totalIncome*0.1):0,action:'4축 100점 Audit / 갱신형 다이어트'},
-              {n:'🚘 차량 유지비',v:transport,rec:totalIncome>0?Math.round(totalIncome*0.08):0,action:'사업자 비용처리 / 절감액 → 연금 이체'},
-              {n:'📚 자녀 교육비',v:edu,rec:totalIncome>0?Math.round(totalIncome*0.15):0,action:'국가 지원금 수령 확인 / 치료비 통장 완비'},
-              {n:'📱 통신·구독료',v:telecom,rec:totalIncome>0?Math.round(totalIncome*0.04):0,action:'알뜰폰·결합 정리 / 절감액 연금 자동이체'},
-              {n:'💊 의료·건강비',v:medical,rec:totalIncome>0?Math.round(totalIncome*0.04):0,action:'가족력 기반 보장 보강 / 진단비=생활비 프레임'},
-              {n:'🏛️ 연금·절세',v:pensionInvest,rec:totalIncome>0?Math.round(totalIncome*0.15):0,action:'ISA+IRP/연금저축+달러/변액 3단 콤보'},
+              {n:'🏠 주거비',v:housing,pk:'house',action:'월세 세액공제 확인 / 상한선 기준 보험·연금 회복'},
+              {n:'💳 대출 원리금',v:loan,pk:'loan',action:'리파이낸싱 검토 / 소득 상실 대비 보험 세팅'},
+              {n:'🛡️ 보장성 보험',v:insurance,pk:'ins',action:'4축 100점 Audit / 갱신형 다이어트'},
+              {n:'🚘 차량 유지비',v:transport,pk:'car',action:'사업자 비용처리 / 절감액 → 연금 이체'},
+              {n:'📚 자녀 교육비',v:edu,pk:'edu',action:'국가 지원금 수령 확인 / 치료비 통장 완비'},
+              {n:'📱 통신·구독료',v:telecom,pk:'tel',action:'알뜰폰·결합 정리 / 절감액 연금 자동이체'},
+              {n:'💊 의료·건강비',v:medical,pk:'med',action:'가족력 기반 보장 보강 / 진단비=생활비 프레임'},
+              {n:'🏛️ 연금·절세',v:pensionInvest,pk:'save',action:'ISA+IRP/연금저축+달러/변액 3단 콤보'},
             ].map(r=>{
-              const ok = r.v <= r.rec;
+              finPillFit(r);   /* 시안 — 자가 · 직장인에게 안 맞는 실행 포인트를 바꿉니다 */
+              const J = finPillJudge(r.pk, r.v, totalIncome), P = finPill(r.pk), ok = J.ok;
               return `<tr>
                 <td style="font-weight:700">${r.n}</td>
                 <td style="font-weight:700">${fmt(r.v)}만</td>
-                <td style="color:var(--g5)">${fmt(r.rec)}만 이하</td>
-                <td><span class="fc-tag ${ok?'fc-ok':'fc-bad'}">${ok?'적정':'과다'}</span></td>
+                <td style="color:var(--g5)">${P.save?fmt(Math.round(totalIncome*P.lo/100))+'만 이상':fmt(Math.round(totalIncome*P.hi/100))+'만 이하'}</td>
+                <td><span class="fc-tag ${ok?'fc-ok':'fc-bad'}">${J.label}</span></td>
                 <td style="font-size:var(--t6,13px);color:var(--g6)">${r.action}</td>
               </tr>`;}).join('')}
           </tbody>
@@ -6138,7 +6173,7 @@ function renderTotalReport(){
   '</div>';
 
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:14px">'+
-    trStat('한 달 들어오는 돈',trMan(c.inc),'세후 기준','#1B64DA')+
+    trStat('한 달 들어오는 돈',trMan(c.inc),'세전 기준 · 세금·4대보험 빼기 전','#1B64DA')+
     trStat('한 달 나가는 돈',trMan(c.fix+c.opt),'고정 '+trMan(c.fix)+' · 선택 '+trMan(c.opt),'#5F6573')+
     trStat('지금 저축·투자',trMan(c.sav),'소득의 '+c.savRate+'%','#5025FF')+
     trStat(c.rest>=0?'남는 돈':'모자란 돈',trMan(Math.abs(c.rest)),c.rest>=0?'아직 자리를 못 잡은 돈':'먼저 손봐야 할 부분',c.rest>=0?'#047857':'#C8261B')+
@@ -7211,7 +7246,13 @@ function renderRealEstate() {
   var debtRatio = houseVal>0 ? Math.round(mortgage/houseVal*100) : 0;
   var monthlyInterest = Math.round(mortgage*(mtgRate/100)/12);
   var monthlyPrincipal = mpay(mortgage, mtgRate, 30);
-  var incomeRatio = netIncome>0 ? Math.round(monthlyPrincipal/netIncome*100) : 0;
+  /* 시안(가상 상담 ④) — 고객이 「대출 원리금/월」 을 적었으면 그 숫자가 매달 나가는 돈입니다. 전에는 잔액 · 금리로 30년을
+     다시 셈한 149만원이 섰고, 다른 화면은 적은 160만원을 말했습니다. 셈한 값은 「30년으로 바꾸면」 참고로만 둡니다.
+     금리 칸을 안 고쳤으면 3.8% 는 고객 금리가 아니라 가정이라 그렇게 밝힙니다(1번). */
+  var userPay = parseFloat((($('s_loan')||{}).value||'').replace(/,/g,''))||0;
+  var payShown = userPay>0 ? userPay : monthlyPrincipal;
+  var rateE = $('r_mortgage_rate'), rateAssumed = !rateE || rateE.value===rateE.defaultValue;
+  var incomeRatio = netIncome>0 ? Math.round(payShown/netIncome*100) : 0;
   var assumedBuyPrice = Math.round(houseVal / Math.pow(1+growth/100, Math.max(holdYears,1)));
   var capitalGain = Math.max(houseVal - assumedBuyPrice, 0);
   function acqRate(price, multi){
@@ -7261,7 +7302,7 @@ function renderRealEstate() {
     '<div class="mb blue"><div class="ml">시세</div><div class="mv b">'+fmt0(houseVal)+'<small>만</small></div><div class="mu">'+region+' · '+houseType+'</div></div>'+
     '<div class="mb"><div class="ml">대출잔액</div><div class="mv">'+fmt0(mortgage)+'<small>만</small></div><div class="mu">LTV '+debtRatio+'%</div></div>'+
     '<div class="mb green"><div class="ml">순자산</div><div class="mv g">'+fmt0(netAsset)+'<small>만</small></div><div class="mu">시세-대출</div></div>'+
-    '<div class="mb gold"><div class="ml">월 원리금</div><div class="mv o">'+fmt0(monthlyPrincipal)+'<small>만</small></div><div class="mu">소득대비 '+incomeRatio+'%</div></div>'+
+    '<div class="mb gold"><div class="ml">월 원리금</div><div class="mv o">'+fmt0(payShown)+'<small>만</small></div><div class="mu">소득대비 '+incomeRatio+'%</div></div>'+
     '<div class="mb '+(score>=60?'green':'red')+'"><div class="ml">은행 진단</div><div class="mv '+(score>=60?'g':'r')+'">'+score+'<small>점</small></div><div class="mu">'+grade+'</div></div></div>'+
     '<div class="g2"><div>'+row('보유기간',holdYears+'년')+row('추정 취득가',fmt0(assumedBuyPrice)+'만원')+row('상승액',fmt0(capitalGain)+'만원','var(--pos)')+row('월 이자만 납부 시',fmt0(monthlyInterest)+'만원','var(--warn)')+row('월 원리금 30년',fmt0(monthlyPrincipal)+'만원',incomeRatio>40?'var(--neg)':'var(--primary)')+'</div><div>'+row('취득세 추정',fmt0(acqTax)+'만원','var(--neg)',isMulti?'다주택 중과 가능':'1주택 일반')+row('연 보유세 추정',fmt0(annualHoldingTax)+'만원','var(--warn)','재산세+종부세')+row('양도세 추정',fmt0(transferTax)+'만원',transferTax?'var(--neg)':'var(--pos)',transferTax?'비과세 요건 점검':'1주택 2년 보유 가정')+row('은행 LTV 한도',fmt0(ltvLoanLimit)+'만원','var(--primary)',ltvLimit+'%')+row('DSR 월상환 한도',fmt0(dsrLimit)+'만원','var(--primary)','소득 40%')+'</div></div>'+
     hb(score>=60?'green':'orange','🏦 <b>은행원식 1차 진단:</b> '+name+'님은 현재 LTV '+debtRatio+'%, DSR '+currentDsr+'% 구조입니다. '+(currentDsr>40?'월 상환액이 DSR 40%를 초과할 수 있어 대환·만기연장·원금상환 조정이 우선입니다.':currentDsr>30?'추가 대출은 가능하나 금리상승 시 방어 여력이 줄어듭니다.':'상환 여력이 비교적 안정적이므로 고정금리/정책대출 우선 검토가 가능합니다.'));
@@ -7319,7 +7360,7 @@ function renderRealEstate() {
   function reRow(l,v,note,color){
     return '<div class="cmp-row"><div><span class="cmp-lbl">'+l+'</span>'+
       (note?'<span style="display:block;font-size:var(--t6,13px);color:var(--ink-5);margin-top:2px">'+note+'</span>':'')+
-      '</div><div class="cmp-val"'+(color?' style="color:'+color+'"':'')+'>'+Math.round(v).toLocaleString()+'만원</div></div>';
+      '</div><div class="cmp-val"'+(color?' style="color:'+color+'"':'')+'>'+(Math.abs(v)>=10000?eok(v):Math.round(v).toLocaleString()+'만원')+'</div></div>';   /* 시안 — 큰 금액은 억으로(4번) */
   }
 
   var reEquity  = Math.max(houseVal - mortgage, 0);                       // 부동산 순자산
@@ -7350,9 +7391,9 @@ function renderRealEstate() {
       '그 안에 팔아야 하면 제값을 받기 어렵습니다. 상속재산·사망보험금은 '+
       '<b>🏛️ 상속·증여 탭</b>의 값을 그대로 가져옵니다.</div></div>'+
     '<div style="margin-top:12px">'+
-      reRow('이 집의 순자산', reEquity, '시세 '+Math.round(houseVal).toLocaleString()+'만원 − 대출 '+Math.round(mortgage).toLocaleString()+'만원')+
+      reRow('이 집의 순자산', reEquity, '시세 '+eok(houseVal)+' − 대출 '+eok(mortgage))+
       reRow('상속재산 중 부동산 비중', reShare, null) .replace('만원','%')+
-      reRow('예상 상속세', reTaxAmt, '총 '+Math.round(reEstate).toLocaleString()+'만원 − 공제 '+Math.round(reDed).toLocaleString()+'만원')+
+      reRow('예상 상속세', reTaxAmt, '총 '+eok(reEstate)+' − 공제 '+eok(reDed))+
       reRow('현금 납부재원 (사망보험금·사망보장금)', reFund, reGmdb>0?('사망보험금 '+Math.round(reLife).toLocaleString()+' + 사망보장금 '+Math.round(reGmdb).toLocaleString()):null)+
     '</div>'+
     (reGap>0
@@ -7393,9 +7434,11 @@ function renderRealEstate() {
       '한 장으로 섭니다. 지금은 <b>아무 숫자도 만들지 않습니다.</b></div>';
   }else{
     var myPct=Math.max(0,Math.min(100,100-debtRatio));
-    var tone=incomeRatio>=50?'#C8261B':(incomeRatio>=40?'#A34B08':'#047857');
-    var toneL=incomeRatio>=50?'#FDECEC':(incomeRatio>=40?'#FFF4E5':'#E7F6F0');
-    var word=incomeRatio>=50?'무겁습니다':(incomeRatio>=40?'빠듯합니다':'감당하고 계십니다');
+    /* 시안 — 「빠듯」 의 문턱은 돈의 흐름과 같은 FIN_PILL.loan.hi 한 곳(5번). 전에는 여기만 40% 라 25% 를 넘어 「과다」 인 고객에게도 「감당」 이라 했습니다 */
+    var LH=FIN_PILL.loan.hi;
+    var tone=incomeRatio>=40?'#C8261B':(incomeRatio>LH?'#A34B08':'#047857');
+    var toneL=incomeRatio>=40?'#FDECEC':(incomeRatio>LH?'#FFF4E5':'#E7F6F0');
+    var word=incomeRatio>=40?'무겁습니다':(incomeRatio>LH?'빠듯합니다':'감당하고 계십니다');
     oneBody=
       '<div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1);margin-bottom:9px">'+
         '이 집 <b style="color:var(--primary)">'+eok(houseVal)+'</b> 가운데 <b>내 몫</b>은 이만큼입니다</div>'+
@@ -7411,13 +7454,16 @@ function renderRealEstate() {
         '<span style="color:var(--ink-5)">·</span>'+
         '<span><b>대출 잔액</b> '+eok(mortgage)+'</span>'+
         '<span style="color:var(--ink-5)">·</span>'+
-        '<span><b>금리</b> '+fmt1(mtgRate)+'%</span></div>'+
+        '<span><b>금리</b> '+fmt1(mtgRate)+'%'+(rateAssumed?' <span style="color:var(--ink-5)">(가정 — 고객 금리를 적으면 바뀝니다)</span>':'')+'</span></div>'+
       '<div style="font-size:var(--t6,13px);font-weight:800;color:var(--ink-1);margin-bottom:9px">'+
         '매달 나가는 원리금은 소득의 <b style="color:'+tone+'">'+incomeRatio+'%</b> 입니다</div>'+
       '<div style="height:14px;border-radius:999px;background:#F2F3F6;overflow:hidden;margin-bottom:7px">'+
         '<div style="width:'+Math.max(0,Math.min(100,incomeRatio))+'%;height:100%;background:'+tone+'"></div></div>'+
       '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:var(--t6,13px);color:var(--ink-3)">'+
-        '<span><b>원리금</b> '+fmt0(monthlyPrincipal)+'만원 / 월 <span style="color:var(--ink-5)">(30년 기준)</span></span>'+
+        (userPay>0
+          ? '<span><b>지금 갚는 돈</b> '+fmt0(userPay)+'만원 / 월 <span style="color:var(--ink-5)">(적어 주신 값)</span></span>'+
+            '<span style="color:var(--ink-5)">·</span><span>30년으로 나누면 '+fmt0(monthlyPrincipal)+'만원 / 월</span>'
+          : '<span><b>원리금</b> '+fmt0(monthlyPrincipal)+'만원 / 월 <span style="color:var(--ink-5)">(30년 기준)</span></span>')+
         '<span style="color:var(--ink-5)">·</span>'+
         '<span><b>이자만</b> '+fmt0(monthlyInterest)+'만원 / 월</span>'+
         '<span style="color:var(--ink-5)">·</span>'+
@@ -7426,7 +7472,7 @@ function renderRealEstate() {
         'padding:13px 15px;font-size:var(--t6,13px);line-height:1.85;color:var(--ink-2)">'+
         '집은 있는데 <b>매달 나가는 돈</b>이 소득의 <b style="color:'+tone+'">'+incomeRatio+'%</b> 라 '+
         '<b>'+word+'</b>. '+
-        (incomeRatio>=40
+        (incomeRatio>LH
           ? '아래에서 <b>금리·기간·정책대출</b>을 바꿔 보시면 이 막대가 바로 움직입니다. '+
             '먼저 줄일 수 있는 것이 무엇인지부터 봅니다.'
           : '여유가 있는 만큼 <b>남는 돈을 어디에 둘지</b>가 다음 이야기입니다.')+
@@ -8025,6 +8071,14 @@ window.addEventListener('DOMContentLoaded', function(){
     var box=$('consulting-guide-content'); if(box) box.innerHTML=html; return html;
   }
   function renderInsurance(){addStyle(); var d=data(); var level=finInsKind(d); var box=$('insurance-dashboard-content'); if(!box) return '';
+    /* 시안(가상 상담 ②) — 증권 칸이 비면 0 을 늘어놓지 않고 「모름」 과 채울 칸을 말합니다(1번) */
+    if(typeof finInsKnown==='function'&&!finInsKnown()){ var pm=String(($('s_insurance')||{}).value||'').trim();
+      box.innerHTML='<div id="insUnknown" style="background:#FFFFFF;border:1px solid #E8EAEE;border-radius:20px;padding:24px 22px;color:#191F28">'+
+        '<div style="color:var(--sg-pur);font-weight:700;font-size:14px">아직 보험 증권이 없어요</div>'+
+        '<h3 style="margin:6px 0 0;font-size:21px;font-weight:800">보장은 지금 「모름」이에요 — 0원이 아닙니다</h3>'+
+        '<p style="margin:8px 0 0;color:#5F6573;font-size:15px;line-height:1.65">'+(pm?'보험료 월 '+esc(pm)+'만원은 적어 주셨어요. ':'')+'그 돈으로 무엇을 얼마나 보장받는지는 증권을 넣어야 압니다. 넣기 전에는 부족액을 셈하지 않습니다.</p>'+
+        '<button type="button" onclick="fnvGoTo(\'ins_cancer_dx\')" style="margin-top:14px;min-height:48px;border:0;border-radius:12px;background:var(--sg-pur);color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;padding:0 22px;cursor:pointer">🛡️ 보험 증권 칸 채우기</button></div>';
+      return box.innerHTML; }
     var html='<article class="pretty-report"><section class="pr-hero"><div><div class="pr-kicker">INSURANCE DASHBOARD</div><h1>'+esc(d.name)+' 보험 보장분석</h1><p>고객의 보험을 암·뇌·심·치료비·간병·재가급여·종신보험 관점으로 나누어 현재 보장과 부족 보장을 한눈에 확인합니다.</p></div><div class="pr-score"><span>보장상태</span><b>'+ (level==='good'?'良':level==='warn'?'補':'缺') +'</b><em>'+ (level==='good'?'균형':level==='warn'?'보완':'부족') +'</em></div></section><section class="pr-metrics">'+metric('월 보험료',fmt(d.insFee),'소득 대비 '+pct(d.insRatio),d.insRatio<=IP_RULE.premHi?'green':'red')+metric('암 진단비',fmt(d.cancer),'치료비 '+fmt(d.cancerTreat),d.cancer>=FIN_RULE.insCancer?'green':'red')+metric('뇌·심 진단비',fmt(d.brain+d.heart),'뇌 '+fmt(d.brain)+' / 심 '+fmt(d.heart),(d.brain>=FIN_RULE.insBrain&&d.heart>=FIN_RULE.insHeart)?'green':'red')+metric('간병·재가',fmt(d.care),'간병/장기요양 리스크',(d.care>0?'green':'red'))+metric('갱신형 건수',String(d.renewal)+'건','보험료 상승 가능성',d.renewal<=2?'green':'red')+metric('종신/상속재원',fmt(num('inh_life',0)),'상속세 부족 '+fmt(d.inheritGap),d.inheritGap<=0?'green':'gold')+'</section><div class="pr-section-title">보장 평가</div><div class="pr-grid2">'+card('암 보장','진단+치료',d.cancer>=FIN_RULE.insCancer?'good':'warn','진단비는 치료기간 생활비, 암 치료비 담보는 표적항암·면역항암·수술·방사선 등 치료 선택권을 지키는 구조입니다.')+card('뇌혈관 보장','범위 확인',d.brain>=FIN_RULE.insBrain?'good':'warn','뇌출혈만 있는지, 뇌졸중/뇌혈관질환까지 포함되는지 확인해야 합니다. 진단비와 주요치료비를 함께 봅니다.')+card('심혈관 보장','범위 확인',d.heart>=FIN_RULE.insHeart?'good':'warn','급성심근경색만 있는지, 허혈성심장질환/심혈관질환까지 포함되는지 확인합니다.')+card('간병·재가급여','가족 보호',d.care>0?'good':'bad','간병은 병원비보다 가족의 시간과 소득을 빼앗는 리스크입니다. 간병인, 재가급여, 장기요양 보장을 같이 봅니다.')+'</div><div class="pr-section-title">최근 담보 확인 링크</div><table class="pr-table"><thead><tr><th>영역</th><th>고객 설명</th><th>확인</th></tr></thead><tbody><tr><td>암 주요치료비</td><td>표적항암·면역항암·고액치료비 등 치료 과정 보장 확인</td><td><a target="_blank" href="https://search.naver.com/search.naver?query=%EC%95%94%EB%B3%B4%ED%97%98+%EC%A3%BC%EC%9A%94%EC%B9%98%EB%A3%8C%EB%B9%84+%ED%91%9C%EC%A0%81%ED%95%AD%EC%95%94">네이버 검색</a></td></tr><tr><td>뇌혈관</td><td>뇌출혈 한정인지 뇌혈관질환까지인지 범위 확인</td><td><a target="_blank" href="https://search.naver.com/search.naver?query=%EB%87%8C%ED%98%88%EA%B4%80%EC%A7%88%ED%99%98+%EB%B3%B4%ED%97%98+%EB%8B%B4%EB%B3%B4">네이버 검색</a></td></tr><tr><td>심혈관</td><td>급성심근경색 한정인지 허혈성/심혈관까지인지 확인</td><td><a target="_blank" href="https://search.naver.com/search.naver?query=%ED%97%88%ED%98%88%EC%84%B1%EC%8B%AC%EC%9E%A5%EC%A7%88%ED%99%98+%EC%8B%AC%ED%98%88%EA%B4%80+%EB%B3%B4%ED%97%98">네이버 검색</a></td></tr><tr><td>간병·재가급여</td><td>간병인, 재가급여, 장기요양 등급 연계 확인</td><td><a target="_blank" href="https://search.naver.com/search.naver?query=%EA%B0%84%EB%B3%91%EC%9D%B8+%EC%9E%AC%EA%B0%80%EA%B8%89%EC%97%AC+%EB%B3%B4%ED%97%98+%EB%8B%B4%EB%B3%B4">네이버 검색</a></td></tr></tbody></table></article>';
     box.innerHTML=html; return html;
   }
@@ -8527,6 +8581,7 @@ window.addEventListener('DOMContentLoaded', function(){
     var box=$('insurance-dashboard-content');
     if(!box || !box.innerHTML) return;
     if(box.querySelector('#ins-portfolio-block')) return;
+    if(box.querySelector('#insUnknown')) return;   /* 시안 — 증권이 없으면 「0원 · 부족 1억 3,500만」 표를 붙이지 않습니다(1번) */
     box.insertAdjacentHTML('beforeend', buildPortfolio());
   }
 
@@ -11599,6 +11654,11 @@ function renderPensionSim(){
    ═══════════════════════════════════════════════════════════ */
 var IP_ME=[['암 진단비','ins_cancer_dx'],['뇌혈관 진단비','ins_brain'],['허혈성 심장 진단비','ins_heart'],['암 치료비','ins_cancer_treat'],
   ['표적·면역 치료','ins_advanced_cancer'],['뇌·심 치료비','ins_vascular_treat'],['수술비','ins_surgery'],['입원일당·간병인','ins_caregiver'],['재가·장기요양','ins_homecare']];
+/* 시안(가상 상담 ②) — 보험 증권 칸이 하나도 안 찼으면 보장은 「0」 이 아니라 「모름」입니다(1번).
+   증권을 안 넣은 고객에게 「암 진단비 0원 · 부족 1억 3,500만」 을 내밀면 「저 보험 있어요」 한마디에 상담이 깨집니다. */
+function finInsKnown(){
+  return IP_ME.map(function(x){ return x[1]; }).concat(['ins_life','inh_life']).some(function(id){ var e=document.getElementById(id); return !!(e&&String(e.value).trim()!==''); });
+}
 function ipPlan(){
   function n(id){ var e=document.getElementById(id), v=parseFloat(e?String(e.value).replace(/,/g,''):''); return isFinite(v)?v:0; }
   function sum(ids){ return ids.reduce(function(a,id){ return a+n(id); },0); }
@@ -11690,7 +11750,7 @@ function fsPlan(n){
   var M=APEX_REPORT.man;
   /* ★ 판 X201 — 사장님 말씀 「통보하듯이 말하지말고 이해가 될 수 있도록」. 칸마다 「가능 · 주의」 만 붙이지 않고
        <b>왜 그렇게 봤는지</b>(고객 숫자 · 계산기 기준)와 <b>그래서 무엇을 하면 되는지</b>를 한 줄로 말합니다. */
-  var sr=Math.floor(cash.saveRatio);
+  var sr=Math.round(cash.saveRatio);   /* 시안(가상 상담 ⑤) — 다른 화면처럼 반올림: 2.9% 를 여기만 「2%」 라 했습니다 */
   var cashWhy=cash.surplus<0?'매달 '+M(-cash.surplus)+'이 모자라요 — 모자란 만큼 빚이나 저축을 깨서 메우고 있는 셈이에요.'
     : cash.kind==='good'?'매달 '+M(cash.surplus)+'이 남고, 모으는 돈이 월급의 '+sr+'%예요 — 계산기 기준('+FIN_RULE.saveGood+'% 이상)을 넘어요.'
     : '매달 '+M(cash.surplus)+'이 남지만 모으는 돈은 월급의 '+sr+'%예요 — 계산기는 '+FIN_RULE.saveGood+'% 이상을 넉넉하다고 봐요. 남는 돈 일부를 모으는 쪽으로 옮기면 올라가요.';
@@ -11714,8 +11774,8 @@ function fsPlan(n){
   var order=[
     {k:'cash',  t:'남는 돈 (현금흐름)', kind:cash.kind, why:cashWhy},
     {k:'emerg', t:'비상금', kind:eKind, why:eWhy},
-    {k:'fam',   t:'보장 · 가족 지키기', kind:fKind, why:fWhy},
-    {k:'me',    t:'보장 · 내 연금 지키기', kind:cov(X.me), why:mWhy},
+    {k:'fam',   t:'보장 · 가족 지키기', kind:finInsKnown()?fKind:null, why:finInsKnown()?fWhy:'보험 증권을 아직 안 넣었어요 — 지금은 「모름」이에요. 왼쪽 🛡️ 보험 증권 칸을 채우면 섭니다.'},
+    {k:'me',    t:'보장 · 내 연금 지키기', kind:finInsKnown()?cov(X.me):null, why:finInsKnown()?mWhy:'보험 증권을 아직 안 넣었어요 — 지금은 「모름」이에요. 증권을 넣으면 섭니다.'},
     {k:'debt',  t:'대출', kind:dKind, why:dWhy},
     {k:'retire',t:'노후 연금', kind:n?finPenKind(n.goal,n.now):null, why:rWhy}];
   if(edu.on) order.push({k:'edu', t:'교육비', kind:edu.kind, why:'막내 독립까지 '+ey+'년 · 앞으로 약 '+APEX_REPORT.man(edu.total)+(edu.endAge>rage?' · 은퇴 뒤까지 이어져요':'')});
@@ -12392,7 +12452,7 @@ function glcMoneyHtml(){
   else if(HO.young) h+=box('house','🏠','주택연금','아직 가입 전','est','','은퇴 나이(**'+HO.rage+'세**)에는 아직 가입할 수 있는 나이가 아니에요.','가입할 수 있는 나이가 되면 집에 살면서 매달 받을 수 있어요 — 한국주택금융공사 심사 결과에 따릅니다.',null);
   else h+=box('house','🏠','주택연금',HO.over?'대상이 아닐 수 있어요':'추정',HO.over?'warn':'est',APEX_REPORT.parts.big(HO.man,'만 원 / 월'),
       (HO.over?'집값이 가입 기준을 넘어 **대상이 아닐 수 있어요** — 기준까지만 넣어 본 참고값이에요.':'**'+HO.rage+'세**부터 집에 살면서 평생 매달 받는다고 어림한 값이에요.'),
-      (HO.used?'노후 계산에 **넣었어요**.':'노후 계산에는 **안 넣었어요** — 「연금 시뮬레이션」 탭에서 켤 수 있어요.')+' 한국주택금융공사 기준표('+HOUSE_PEN.asOf+') 어림 · 심사 결과에 따릅니다.',null);
+      (HO.used?'노후 계산에 **넣었어요**.':'노후 계산에는 **안 넣었어요** — 집을 담보로 받는 돈이라 따로 보여 드려요.')+' 한국주택금융공사 기준표('+HOUSE_PEN.asOf+') 어림 · 심사 결과에 따릅니다.',null);
   /* ④ 사업자 세금 — 매출 · 경비 · 실소득을 한 줄로 가르고, 매달 떼어 둘 돈을 크게 */
   var BZ=finBizTax();
   function flow(B){
@@ -12517,7 +12577,8 @@ function dolPairB(usd,dec){ return dolUsd(usd,dec)+'<span style="display:block;f
 
    계산이 안 되는 갈래는 <b>빈칸으로 두지 않고 왜 안 되는지</b> 말한다.
    ═══════════════════════════════════════════════════════════════ */
-var CZ = { mode:'month', amt:50, years:10, cp:'y10' };
+/* 시안(가상 상담 ⑥) — 금액은 비워 둡니다. 전에는 50만원이 미리 들어 있어 아무도 안 적었는데 「지금 적으신 50만원」 이라 했습니다(1번) */
+var CZ = { mode:'month', amt:0, years:10, cp:'y10' };
 var CZ_CP = {                       /* 제안서 $71,000 기준 · 해마다 받는 쿠폰 */
   base:71000,
   t:{ y5 :{t:'5년형',  n:5,  each:8502.51},
@@ -12526,7 +12587,9 @@ var CZ_CP = {                       /* 제안서 $71,000 기준 · 해마다 받
 };
 function czSet(k,v){
   if(k==='mode'||k==='cp')CZ[k]=v; else CZ[k]=parseFloat(v)||0;
+  var was=document.activeElement&&/^cz(Amt|Years)$/.test(document.activeElement.id)?document.activeElement.id:'';
   czPaint();
+  if(was){ var e=document.getElementById(was); if(e) try{ e.focus(); }catch(x){} }   /* 시안 — 한 글자마다 칸을 새로 그려 커서가 빠지던 것 */
 }
 function czFx(){ return fxRate(); }
 /* ※ czWon 은 <b>만원 단위 숫자</b>를 받는다. 원 단위를 그대로 넣으면
@@ -12634,10 +12697,10 @@ function czHtml(){
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px">'+
     '<div><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">'+
       (isM?'월 납입액(만원)':'목돈(만원)')+'</label>'+
-      '<input type="number" inputmode="decimal" value="'+amt+'" step="'+(isM?10:1000)+'" oninput="czSet(\'amt\',this.value)" '+
+      '<input type="number" inputmode="decimal" id="czAmt" value="'+(amt>0?amt:'')+'" placeholder="'+(isM?'예: 50':'예: 5000')+'" step="'+(isM?10:1000)+'" oninput="czSet(\'amt\',this.value)" '+
       'style="width:100%;box-sizing:border-box;border:1px solid #EAF3FF;border-radius:8px;padding:10px;font-size:var(--t3,17px);font-weight:800;font-family:inherit"></div>'+
     (isM?'<div><label style="display:block;font-size:var(--t6,13px);font-weight:700;color:var(--ink-4);margin-bottom:4px">납입기간(년) — 연금</label>'+
-      '<input type="number" inputmode="decimal" value="'+CZ.years+'" step="1" oninput="czSet(\'years\',this.value)" '+
+      '<input type="number" inputmode="decimal" id="czYears" value="'+CZ.years+'" step="1" oninput="czSet(\'years\',this.value)" '+
       'style="width:100%;box-sizing:border-box;border:1px solid #EAF3FF;border-radius:8px;padding:10px;font-size:var(--t3,17px);font-weight:800;font-family:inherit"></div>':'')+
     '</div>';
   if(amt<=0)

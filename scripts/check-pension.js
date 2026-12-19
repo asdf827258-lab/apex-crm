@@ -53,7 +53,7 @@ const near = (a, b, tol, m) => is(Math.abs(a - b) <= tol, m + ' — 나온 값 '
      화면에 한 번도 서지 않는 죽은 판이라 지웠습니다. 이제 셈하는 자리는 finReady 하나이고,
      연금 시뮬레이션 탭 · 대시보드 · 결과지 · 상담이 모두 그것을 부릅니다. 퇴직금 연금화(sevPensionOf)를
      「준비된 연금」 에 더하는 화면은 이제 없습니다 — 사이드바 「퇴직연금」 칸에 적힌 것만 더합니다(1번). */
-  is(/h=housePension\(finNum\('s_realty'\),rage\)/.test(fin) && (fin.match(/[^ \w]housePension\(/g) || []).length === 1 && !/(const|var|let) +sevPension *=/.test(fin),
+  is(/h=housePension\(finHouseVal\(\),rage\)/.test(fin) && (fin.match(/[^ \w]housePension\(/g) || []).length === 1 && !/(const|var|let) +sevPension *=/.test(fin),
     '주택연금은 한 자리(finReady)만 새 함수를 부른다 — 한 곳만 고치면 화면끼리 달라진다');
   is(/var HOUSE_PEN *= *\{/.test(fin), '주택연금 기준표가 한 곳에 모였다');
   is(/asOf:/.test(fin) && /base:/.test(fin), '언제 · 무엇을 기준으로 한 표인지 적어 뒀다');
