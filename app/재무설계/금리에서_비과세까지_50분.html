@@ -14,6 +14,7 @@
 <script src="../apex_report_icons.js"></script>
 <script src="finacad-core.js"></script>
 <link rel="stylesheet" href="finacad-deck.css">
+<link rel="stylesheet" href="finacad-sig.css">
 <style>
 /* 판 X1067 — 이 덱만의 것: 목표 칸 · 확인 문제 칸 · 대본 다섯 칸 머리. 옷 · 틀 · 그림은 같이 쓰는 finacad-deck.css · finacad-core.js 한 곳 */
 .goal3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;flex:none}
@@ -26,57 +27,6 @@
 .quiz5 .q .a{font-size:15px;line-height:1.45;color:var(--ac-dd);background:var(--ac-l);border-radius:10px;padding:6px 10px;font-weight:700}
 .quiz5 .q.last{background:var(--ac);justify-content:center}.quiz5 .q.last p{color:#fff;font-size:19px}
 aside.note b.k{display:inline-block;margin-top:6px}
-/* ── 판 X1068 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」
-   ① 시그널플래너 옷 — 색 · 글꼴은 판 X832(app/ba-sig.js)에서 재어 온 값 그대로: 보라 #5025FF · 연보라 #F2EEFF · 바탕 #F2F3F6 · 글씨 #141824 · 둥근 흰 카드(테두리 없음).
-      그래프의 파랑 · 빨강은 그대로 둡니다 — 대본이 「파랑 · 빨강」 으로 읽고, 시그널판도 색은 강조에만 보라를 씁니다.
-   ② 보고서 틀(시안 C) — 맨 위 머리띠 · 「그림 N」 · 그림 아래 「읽는 법」 한 줄(시안 3번) · 칸 이름은 쉬운 말로.
-   ③ 움직임 — 장에 들어오면 떠오르고, 막대가 자라고, 선이 그려지고, 큰 숫자가 올라갑니다. 발표자 창 · 인쇄 · 움직임 줄이기에서는 멈춘 채 다 보입니다. */
-html.sig[data-skin]{--paper:#F2F3F6;--card:#FFFFFF;--ink:#141824;--ink2:#3A3F4B;--ink3:#5F6573;--line:#ECEDF1;--ac:#5025FF;--ac-d:#3D12E6;--ac-dd:#2A1290;--ac-l:#F2EEFF;--kick:#5025FF;
-  --sh:0 1px 2px rgba(20,24,36,.04),0 10px 30px rgba(20,24,36,.06)}
-html.sig body{letter-spacing:-.02em}
-html.sig .s{background:var(--paper)}
-html.sig .s:before{content:'APEX 리포트  ·  금리 · 연금 · 비과세';position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;padding:0 64px;font-size:12.5px;font-weight:800;color:#5025FF;border-bottom:1px solid #E6E3F5;z-index:2}
-html.sig .s:after{content:attr(data-part);position:absolute;right:64px;top:0;height:32px;display:flex;align-items:center;font-size:12.5px;font-weight:800;color:#8A8FA0;z-index:3}
-html.sig.norail .m{padding-top:48px}
-html.sig .card .ic.lg{width:46px;height:46px}
-html.sig .kick{display:flex;align-items:center;gap:8px;color:#5025FF}
-html.sig .kick:before{content:'';width:8px;height:8px;border-radius:50%;background:#5025FF;flex:none}
-html.sig h2{color:#141824;font-weight:900}
-html.sig .tk{background:#fff;border-radius:16px;box-shadow:var(--sh);color:#141824}
-html.sig .tk b{background:#5025FF;color:#fff;border-radius:999px;padding:2px 10px;margin-right:8px;font-size:13px}
-html.sig .vis,html.sig .card{border:0;border-radius:24px;box-shadow:var(--sh);background:#fff}
-/* 「그림 N」 은 그림 아래 「읽는 법」 줄 머리에 — 그림 칸 안에 띠를 더 넣으면 그래프가 그만큼 작아집니다 */
-.how{flex:none;margin-top:8px;font-size:15.5px;line-height:1.5;color:#3A3F4B;background:#fff;border-radius:14px;padding:7px 14px;box-shadow:var(--sh)}
-.how b{color:#141824}
-.how[data-fn]:before{content:'그림 ' attr(data-fn);display:inline-block;color:#fff;background:#5025FF;border-radius:999px;padding:1px 9px;margin-right:6px;font-size:12.5px;font-weight:900}
-.how b.hl{display:inline-block;color:#3D12E6;background:#F2EEFF;border-radius:999px;padding:1px 9px;margin-right:8px;font-size:12.5px;font-weight:900}
-html.sig .cal{border-radius:16px}
-html.sig .cal.key{background:#F2EEFF;color:#2A1290}
-html.sig[data-skin] .cal.key:before{content:'꼭 기억해요'}
-html.sig[data-skin] .cal.warn:before{content:'조심할 점'}
-html.sig[data-skin] .cal.tip:before{content:'이렇게 해요'}
-html.sig .chip{background:#F2EEFF;color:#3D12E6}
-html.sig .ppf{background:var(--paper)}
-html.sig .ppf b{color:#5025FF}
-html.sig .ppf i{background:#5025FF}
-html.sig table.t th{background:#F2EEFF;color:#2A1290}
-/* 표지 · 시그널 보라 한 벌 (판 X980 통합상담 표지와 같은 결) */
-html.sig .s.cover{background:radial-gradient(120% 90% at 15% 0%,#6A45FF 0%,#4A22E0 52%,#2A1290 100%);color:#fff}
-html.sig .s.cover:before{color:#D9CCFF;border-bottom-color:rgba(255,255,255,.18)}
-html.sig .s.cover:after{color:#D9CCFF}
-html.sig .cover h1{color:#fff}html.sig .cover h1 .ac{color:#D9CCFF}
-html.sig .cover .kick{color:#fff;background:rgba(255,255,255,.14)}html.sig .cover .kick:before{background:#D9CCFF}
-html.sig .cover .sub,html.sig .cover .sub b{color:#E4DCFF}
-html.sig .cover .chip{background:rgba(255,255,255,.14);color:#fff}
-html.sig .cover .card{background:rgba(255,255,255,.96)}
-html.sig .cover .ppf{background:transparent;border-top-color:rgba(255,255,255,.18);color:#D9CCFF}html.sig .cover .ppf b,html.sig .cover .ppf em{color:#fff}
-/* 움직임 */
-@keyframes sgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-html.sig:not(.still) .s.on.go .m>*{animation:sgIn .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
-html.sig:not(.still) .s.on.go .card{animation:sgIn .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--j,0)*110ms + 250ms)}
-body.pv .s *,#pv .s *{animation:none!important}
-@media print{.s *{animation:none!important}}
-@media (prefers-reduced-motion:reduce){.s *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -438,40 +388,6 @@ body.pv .s *,#pv .s *{animation:none!important}
 })();
 </script>
 <script src="finacad-deck.js"></script>
-<script>
-/* 판 X1068 — 그림 번호 · 장에 들어올 때 움직임. 넘기기는 finacad-deck.js 한 곳 그대로 — 여기서는 「장이 켜졌다」 만 보고 덧칠합니다.
-   ⚠ 장(#deck 바로 아래 .s)만 지켜봅니다 — classList.remove 는 없는 이름에도 속성을 다시 써서, 아래 칸까지 보면 제 꼬리를 무는 고리가 됩니다.
-   움직임은 Web Animations(fill:backwards)라 끝나면 원래 모습 그대로 — 발표자 창의 미리보기 · 인쇄 · 점검이 보는 글은 안 바뀝니다. */
-(function(){
-  var H=document.documentElement,S=[].slice.call(document.querySelectorAll('#deck > .s')),n=0;
-  S.forEach(function(s){[].forEach.call(s.querySelectorAll('.vis'),function(v){n++;var w=v.nextElementSibling;v.setAttribute('data-fn',n);if(w&&w.classList.contains('how'))w.setAttribute('data-fn',n);});
-    [].forEach.call(s.querySelectorAll('.m'),function(m){[].forEach.call(m.children,function(c,i){c.style.setProperty('--i',Math.min(i,8));});});
-    [].forEach.call(s.querySelectorAll('.card'),function(c,j){c.style.setProperty('--j',j%6);});});
-  if(/[?&]presenter/.test(location.search)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||!Element.prototype.animate){H.classList.add('still');return;}
-  var keep=[];
-  function count(el,d){if(el.children.length)return;var t=el.textContent,m=t.match(/([+−-]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/);if(!m)return;
-    var whole=m[2].replace(/,/g,''),dec=m[3]||'';if(!dec&&/^(19|20)\d\d$/.test(whole))return;
-    var v=parseFloat(whole+dec),pre=t.slice(0,m.index)+m[1],post=t.slice(m.index+m[0].length),dp=dec?dec.length-1:0,com=/,/.test(m[2]),t0=null;
-    function fmt(x){var r=x.toFixed(dp);if(com){var q=r.split('.');q[0]=q[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');r=q.join('.');}return r;}
-    keep.push([el,t]);
-    function f(ts){if(t0===null)t0=ts+d;var k=Math.min(1,Math.max(0,(ts-t0)/1100));k=1-Math.pow(1-k,3);el.textContent=k<1?pre+fmt(v*k)+post:t;if(k<1)requestAnimationFrame(f);}
-    requestAnimationFrame(f);}
-  function play(s){
-    s.classList.add('go');
-    [].forEach.call(s.querySelectorAll('.vis svg'),function(svg){var vb=(svg.getAttribute('viewBox')||'0 0 1000 1000').split(/[ ,]+/).map(Number),W=vb[2],Hh=vb[3],k=0,j=0;
-      [].forEach.call(svg.querySelectorAll('path,polyline,line'),function(e){var f=(e.getAttribute('fill')||'').toLowerCase(),st=e.getAttribute('stroke'),L;
-        if(!st||st==='none'||(f&&f!=='none'&&e.tagName!=='line'))return;try{L=e.getTotalLength();}catch(x){return;}if(!L||L<40)return;
-        e.animate([{strokeDasharray:L+' '+L,strokeDashoffset:L},{strokeDasharray:L+' '+L,strokeDashoffset:0}],{duration:1300,delay:300+(k++%8)*120,easing:'cubic-bezier(.3,.6,.2,1)',fill:'backwards'});});
-      [].forEach.call(svg.querySelectorAll('rect'),function(e){var w=+e.getAttribute('width')||0,h=+e.getAttribute('height')||0;if(!w||!h||w>W*.7||h>Hh*.7)return;
-        var hor=w>h*1.6;e.style.transformBox='fill-box';e.style.transformOrigin=hor?'left center':'center bottom';
-        e.animate([{transform:hor?'scaleX(0)':'scaleY(0)'},{transform:'none'}],{duration:900,delay:250+(j++%14)*60,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});});
-      [].forEach.call(svg.querySelectorAll('text,circle'),function(e,i){e.animate([{opacity:0},{opacity:1}],{duration:500,delay:700+(i%20)*25,fill:'backwards'});});});
-    [].forEach.call(s.querySelectorAll('.card p'),function(el){if(parseFloat(getComputedStyle(el).fontSize)>=28)count(el,350);});}
-  var mo=new MutationObserver(function(ms){ms.forEach(function(x){var s=x.target,on=s.classList.contains('on'),go=s.classList.contains('go');
-    if(on&&!go)play(s);else if(!on&&go)s.classList.remove('go');});});
-  S.forEach(function(s){mo.observe(s,{attributes:true,attributeFilter:['class']});if(s.classList.contains('on'))play(s);});
-  window.addEventListener('beforeprint',function(){keep.forEach(function(p){p[0].textContent=p[1];});});
-})();
-</script>
+<script src="finacad-motion.js"></script>
 </body>
 </html>

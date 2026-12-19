@@ -180,13 +180,17 @@ is(left.length === 0, '어려운 말은 풀이표 · 괄호 · 출처 · 대본 
 is(((secs[1] || '').match(/<tr><td>/g) || []).length === 8, '풀이표 여덟 줄');
 
 console.log('[9] 시그널플래너 옷 · 읽는 법 · 움직임 (판 X1068 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」)');
-is(/<html[^>]*class="sig"/.test(h) && /html\.sig\[data-skin\]\{[^}]*--ac:#5025FF/.test(h) && /--paper:#F2F3F6/.test(h), '시그널 옷 — 보라 #5025FF · 바탕 #F2F3F6 (판 X832 에서 재어 온 값)');
+/* 옷 · 움직임은 두 덱 이상이 같이 쓰는 한 벌 — finacad-sig.css · finacad-motion.js (5번). 되돌려 볼 때: R50_SIG · R50_MOT */
+const SIG = rd(process.env.R50_SIG || D + 'finacad-sig.css'), MOT = rd(process.env.R50_MOT || D + 'finacad-motion.js');
+is(/<html[^>]*class="sig"/.test(h) && /<link rel="stylesheet" href="finacad-sig.css">/.test(h) && /<script src="finacad-motion.js"><\/script>/.test(h), '덱은 옷 · 움직임을 한 벌에서 부른다 (class="sig" · finacad-sig.css · finacad-motion.js)');
+is(!/html\.sig\[data-skin\]\{/.test(h) && !/new MutationObserver/.test(h), '덱 안에 옷 · 움직임을 다시 적지 않는다 (쌍둥이 0)');
+is(/html\.sig\[data-skin\]\{[^}]*--ac:#5025FF/.test(SIG) && /--paper:#F2F3F6/.test(SIG), '시그널 옷 — 보라 #5025FF · 바탕 #F2F3F6 (판 X832 에서 재어 온 값)');
 const hows = secs.map(s => { const f = fig(s); if (!f) return null; const m = s.match(/<div class="vis" data-fig="[^"]+"><\/div>\s*<p class="how">([\s\S]*?)<\/p>/); return m ? txt(m[1]) : ''; }).filter(x => x !== null);
 is(hows.length === 19 && hows.every(x => /^읽는 법/.test(x) && x.length > 25), '그림 19개마다 바로 아래 「읽는 법」 한 줄 (지금 ' + hows.filter(x => /^읽는 법/.test(x)).length + ')');
 is(hows.every(x => !/\d/.test(x.replace(/^읽는 법/, '').replace(/1차 · 2차/, ''))), '「읽는 법」 에는 숫자를 적지 않는다 — 숫자는 그림 · RT 한 곳에서만');
-is(/\[\?&\]presenter/.test(h) && /body\.pv \.s \*,#pv \.s \*\{animation:none!important\}/.test(h) && /@media print\{\.s \*\{animation:none!important\}\}/.test(h) && /prefers-reduced-motion/.test(h), '움직임은 발표자 창 · 미리보기 · 인쇄 · 움직임 줄이기에서 멈춘다 (다음 장 미리보기가 가려지지 않게)');
-is(/fill:'backwards'/.test(h) && !/fill:'forwards'/.test(h), '움직임이 끝나면 원래 모습 그대로 (fill:backwards)');
-is(/mo\.observe\(s,\{attributes:true,attributeFilter:\['class'\]\}\)/.test(h) && !/subtree:true/.test(h), '장(.s)만 지켜본다 — 아래 칸까지 보면 classList 가 제 꼬리를 무는 고리가 된다');
+is(/\[\?&\]presenter/.test(MOT) && /body\.pv \.s \*,#pv \.s \*\{animation:none!important\}/.test(SIG) && /@media print\{\.s \*\{animation:none!important\}\}/.test(SIG) && /prefers-reduced-motion/.test(SIG) && /prefers-reduced-motion/.test(MOT), '움직임은 발표자 창 · 미리보기 · 인쇄 · 움직임 줄이기에서 멈춘다 (다음 장 미리보기가 가려지지 않게)');
+is(/fill:'backwards'/.test(MOT) && !/fill:'forwards'/.test(MOT), '움직임이 끝나면 원래 모습 그대로 (fill:backwards)');
+is(/mo\.observe\(s,\{attributes:true,attributeFilter:\['class'\]\}\)/.test(MOT) && !/subtree:true/.test(MOT), '장(.s)만 지켜본다 — 아래 칸까지 보면 classList 가 제 꼬리를 무는 고리가 된다');
 
 console.log(bad ? '\n✗ ' + bad + '곳' : '\n✓ 금리에서 비과세까지 50분 강의 29장 — 모두 지킵니다');
 process.exit(bad ? 1 : 0);
