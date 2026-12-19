@@ -1,4 +1,4 @@
-/* 교육 덱 공통 넘기기 — edu-deck.js (판 X1067)
+/* 교육 덱 공통 넘기기 — edu-deck.js (판 X1068 · X1069)
    ← → · 스페이스 · 클릭 · 밀기 · #3 으로 바로 가기 · P 인쇄.
    ★ 클릭 애니메이션(한 장 안에서 조각조각 나오기)은 넣지 않는다 —
      발표자 보기에서 다음 장 미리보기가 막힌다. 한 번 누르면 한 장이다. */
@@ -8,7 +8,7 @@
   var ss=[].slice.call(deck.querySelectorAll('.s')), i=0, n=ss.length;
   ss.forEach(function(s,k){
     var p=document.createElement('div'); p.className='pg'; p.textContent=(k+1)+' / '+n; s.appendChild(p);
-    if(!s.classList.contains('cover')){var b=document.createElement('div');b.className='brand';b.textContent='APEX · YUN PRO';s.appendChild(b);}
+    if(!s.classList.contains('cover')){var b=document.createElement('div');b.className='brand';b.innerHTML='<b>'+(deck.getAttribute('data-name')||'')+'</b> · APEX YUN PRO 교육';s.appendChild(b);}
   });
   var bar=document.createElement('div'); bar.className='bar'; document.body.appendChild(bar);
   var nav=document.createElement('div'); nav.className='nav';
@@ -34,8 +34,13 @@
     else if(e.key==='Home') show(0); else if(e.key==='End') show(n-1);
     else if(e.key==='p'||e.key==='P') window.print();
   });
+  /* 퀴즈 — 「정답 보기」 를 누르면 그 줄만 열린다. 넘기기로 번지지 않게 막는다 */
+  deck.addEventListener('click',function(e){
+    var q=e.target.closest('.qz button'); if(!q) return;
+    e.stopPropagation(); q.parentNode.classList.add('open');
+  });
   document.querySelector('.stage').addEventListener('click',function(e){
-    if(e.target.closest('a')) return;
+    if(e.target.closest('a,.qz')) return;
     show(i+(e.clientX<window.innerWidth*0.3?-1:1));
   });
   var x0=null;

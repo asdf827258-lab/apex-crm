@@ -1,4 +1,4 @@
-/* 📚 교육 덱 셋 — 본인부담상한제 · 복합재가급여 · 일배책 — 판 X1067
+/* 📚 교육 덱 셋 — 본인부담상한제 · 복합재가급여 · 일배책 — 판 X1068
 
    사장님 말씀 (2026-12-19) — 「본인부담상한제, 복합재가, 일배책에 대한 이해 각각 교육 자료 만들어」
 
@@ -11,7 +11,11 @@
      [5] 조건을 빼먹지 않았나 — 상한액 「매년 바뀝니다」 · 상한제는 급여에만 · 복합재가 「두 가지 이상」·90일·판매중지
          · 일배책 「전동」 제외 · 누수 2020년 4월 · 비례보상
      [6] tnum 없음 (4-1번) · 한 장 안 조각 애니메이션 없음 (발표자 보기 다음 장 미리보기)
-     [7] edu-deck.js 문법 */
+     [7] edu-deck.js 문법
+   ── 판 X1069 · 사장님 말씀 (2026-12-19) 「더 쉽고 고급스럽게 만들어줘 정말 보기 쉽게 공부할수 있도록」 ──
+     [2] 한 장에 한 가지로 나누면서 장이 늘었습니다 — 표지 포함 12장 이하로 넓힙니다
+     [8] 공부하는 자리가 서 있나 — 「단어 정리」(.term 셋 이상) · 「확인 퀴즈」(문제 셋, 문제마다 정답 칸이 처음부터 들어 있나)
+     [9] 퀴즈 「정답 보기」 를 눌러도 다음 장으로 안 넘어가나 — 넘기기가 그 누름을 받지 않나 (edu-deck.js) */
 'use strict';
 var fs=require('fs'),path=require('path'),vm=require('vm');
 var D=path.join(__dirname,'..','app','상담자료','교육');
@@ -35,7 +39,7 @@ Object.keys(DECKS).forEach(function(f){
   t(/href="edu-deck\.css"/.test(h)&&/src="edu-deck\.js"/.test(h),'[1] '+f+' — 한 벌 옷·넘기기를 안 부릅니다');
   t(!/<style[\s>]/i.test(h),'[1] '+f+' — 덱 안에 <style> 을 따로 지었습니다 (옷은 edu-deck.css 한 벌)');
   var ss=h.split(/<section class="s/).slice(1);
-  t(ss.length>=5&&ss.length<=10,'[2] '+f+' — '+ss.length+'장 (5~10장)');
+  t(ss.length>=5&&ss.length<=12,'[2] '+f+' — '+ss.length+'장 (5~12장)');
   ss.forEach(function(s,i){
     if(/^ cover/.test(s)) return;
     t(/class="src"/.test(s)||/<b>출처<\/b>/.test(s),'[3] '+f+' '+(i+1)+'장 — 출처가 없습니다');
@@ -45,11 +49,16 @@ Object.keys(DECKS).forEach(function(f){
   /* 막대 그림의 칸 하나하나가 표와 같은지 — 그림 글자(>값<)로 잽니다. 같은 수가 본문에 또 있어도 속지 않게 */
   if(d.bar) d.nums.forEach(function(n){ t(h.indexOf('>'+n+'</text>')>=0,'[4] '+f+' — 상한액 막대에 공식 값 「'+n+'」 이(가) 없습니다'); });
   else d.nums.forEach(function(n){ t(new RegExp('(^|[^0-9,.])'+n.replace(/[.,]/g,'\\$&')+'([^0-9]|$)').test(txt),'[4] '+f+' — 공식 값 「'+n+'」 이(가) 화면에 없습니다'); });
+  t((h.match(/class="term"/g)||[]).length>=3,'[8] '+f+' — 「단어 정리」 가 셋보다 적습니다');
+  var qz=h.split('class="qz"').slice(1);
+  t(qz.length>=3,'[8] '+f+' — 확인 퀴즈 문제가 '+qz.length+'개 (셋 이상)');
+  qz.forEach(function(q,k){ t(/class="a"><span class="ox [ox]">[OX]<\/span><span>[^<]{6,}/.test(q),'[8] '+f+' 퀴즈 '+(k+1)+' — 정답·풀이 칸이 비었습니다'); });
   t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(h),'[6] '+f+' — tnum 을 썼습니다 (4-1번)');
 });
 if(css) t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(css),'[6] edu-deck.css — tnum 을 썼습니다');
 if(js){
   t(!/fragment|data-step|\.step\b/.test(js),'[6] edu-deck.js — 한 장 안 조각 애니메이션이 있습니다');
+  t(/closest\('\.qz button'\)/.test(js)&&/stopPropagation/.test(js)&&/closest\('a,\.qz'\)/.test(js),'[9] edu-deck.js — 퀴즈 누름이 넘기기로 번집니다 (정답 보기 → 다음 장)');
   try{ new vm.Script(js); ok++; }catch(e){ bad.push('[7] edu-deck.js 문법 — '+e.message); }
 }
 if(bad.length){ console.log('❌ 교육 덱 셋 — '+bad.length+'곳\n  '+bad.join('\n  ')); process.exit(1); }
