@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8"/><meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>목각 — 오늘 내비 (따라만 가면 하루가 끝나는 화면)</title>
+<style>
+:root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--sub2:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--blue-d:#1B64DA;--blue-l:#E8F3FF;--red:#F04452;--green:#12B886;--green-l:#E6FCF5;--warn:#E8590C;--warn-l:#FFF4E6;--yel:#FFD43B}
+*{box-sizing:border-box}
+body{margin:0;background:#E9ECEF;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);padding:30px}
+h1{font-size:30px;margin:0 0 8px}
+.lead{font-size:17px;color:var(--sub);line-height:1.65;margin:0 0 22px}
+.sec{margin:0 0 46px}.sec>h2{font-size:24px;margin:0 0 6px}.sec>.why{font-size:16px;color:var(--sub);margin:0 0 14px;line-height:1.6}
+.rules{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:1380px}
+.rules div{background:#fff;border-radius:16px;padding:16px;font-size:15px;color:var(--sub);line-height:1.5}
+.rules b{display:block;font-size:18px;color:var(--ink);margin-bottom:4px}
+.rules i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}
+
+.pc{width:1380px;height:800px;background:var(--bg);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.12);overflow:hidden;display:flex;border:1px solid #DDE1E5}
+.rail{width:330px;background:#fff;border-right:1px solid var(--line);padding:22px 18px;display:flex;flex-direction:column;gap:6px}
+.rail h3{margin:0 0 4px;font-size:18px}
+.bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 14px}.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.st{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;font-size:16px;color:var(--sub)}
+.st em{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none}
+.st.ok{color:var(--sub2)}.st.ok em{background:var(--green);color:#fff}.st.ok span{text-decoration:line-through}
+.st.now{background:var(--blue-l);color:var(--blue-d);font-weight:800}.st.now em{background:var(--blue);color:#fff}
+.st small{margin-left:auto;font-size:13px;color:var(--warn);font-weight:800}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:18px;position:relative}
+.top{position:absolute;top:18px;left:30px;right:30px;display:flex;gap:10px;align-items:center;font-size:15px;color:var(--sub)}
+.top .p{background:#fff;border-radius:99px;padding:7px 14px;font-weight:800}
+.top .sp{flex:1}
+.big{width:760px;background:#fff;border-radius:28px;padding:36px 40px;box-shadow:0 8px 30px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:16px}
+.step{font-size:16px;font-weight:800;color:var(--blue)}
+.do{font-size:36px;font-weight:900;line-height:1.25;margin:0}
+.hint{font-size:18px;color:var(--sub);line-height:1.6;background:var(--bg);border-radius:16px;padding:16px 18px}
+.hint b{color:var(--ink)}
+.go{height:74px;border-radius:20px;background:var(--blue);color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px}
+.go.g{background:var(--green)}
+.small{display:flex;gap:10px;justify-content:center}
+.small span{font-size:16px;color:var(--sub);background:var(--bg);border-radius:12px;padding:11px 16px;font-weight:700}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.res div{height:92px;border-radius:20px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:900;gap:2px}
+.res div small{font-size:14px;color:var(--sub2);font-weight:700}
+.res div.y{background:var(--green-l);color:#0C8A66}
+.nextp{font-size:16px;color:var(--sub);text-align:center}.nextp b{color:var(--ink)}
+.alarm{width:760px;background:var(--warn-l);border:2px solid #FFC078;border-radius:18px;padding:14px 18px;font-size:17px;font-weight:800;color:var(--warn);display:flex;align-items:center;gap:10px}
+.alarm span{margin-left:auto;background:var(--warn);color:#fff;border-radius:12px;padding:8px 14px;font-size:15px}
+.note{position:absolute;background:#191F28;color:#fff;font-size:15px;font-weight:700;padding:9px 13px;border-radius:12px;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:2}
+.note::before{content:attr(data-n);display:inline-block;background:var(--yel);color:#191F28;border-radius:999px;width:24px;height:24px;text-align:center;line-height:24px;margin-right:7px;font-weight:900}
+.rel{position:relative}
+
+.phones{display:flex;gap:18px}
+.ph{width:316px;height:690px;background:var(--bg);border-radius:36px;border:10px solid #191F28;overflow:hidden;display:flex;flex-direction:column}
+.ph .pt{background:#fff;padding:14px 16px 10px;font-size:13px;color:var(--sub)}
+.ph .pt b{font-size:15px;color:var(--ink)}
+.ph .pbar{height:8px;border-radius:99px;background:var(--bg);margin-top:8px;overflow:hidden}.ph .pbar i{display:block;height:100%;background:var(--green)}
+.ph .pb{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ph .card{background:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.ph .do{font-size:23px}.ph .hint{font-size:15px;padding:12px 14px}.ph .go{height:62px;font-size:20px;border-radius:16px}
+.ph .res div{height:76px;font-size:18px;border-radius:16px}.ph .res div small{font-size:12px}
+.ph .small span{font-size:13px;padding:9px 10px;white-space:nowrap}
+.ph .cap{text-align:center;font-size:14px;font-weight:800;color:var(--sub);margin-top:8px}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:1380px}
+.flow div{background:#fff;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:800;min-width:150px;text-align:center}
+.flow div small{display:block;font-size:13px;color:var(--sub2);font-weight:700;margin-top:3px}
+.flow b{font-size:22px;color:var(--sub2)}
+.flow div.now{background:var(--blue);color:#fff}.flow div.now small{color:#D0E4FF}
+</style></head><body>
+
+<h1>오늘 내비 — 따라만 가면 하루가 끝나는 화면</h1>
+<p class="lead">차 내비처럼 — <b>화면에는 언제나 「지금 할 일 하나」 와 큰 단추 하나</b>만 있습니다. 누르고 결과를 고르면 다음 할 일이 저절로 옵니다.<br>
+메뉴를 고르거나 「다음에 누구 하지?」 를 고민할 일이 없습니다. 하루 끝에 「🌙 마감」 까지 오면 그날이 끝난 것입니다.<br>
+이름 · 수는 모두 견본입니다.</p>
+
+<div class="sec" id="r0">
+<h2>다섯 가지 약속</h2>
+<div class="rules">
+  <div><i>☝️</i><b>한 화면에 할 일 하나</b>지금 할 것만 크게. 나머지는 왼쪽 길에 작게.</div>
+  <div><i>🔵</i><b>큰 단추는 하나</b>단추 말이 곧 할 일 — 「이견본님께 전화 걸기」.</div>
+  <div><i>👆</i><b>결과는 한 번 누름</b>날짜는 앱이 정합니다. 바꾸고 싶을 때만 바꿉니다.</div>
+  <div><i>➡️</i><b>다음은 저절로</b>누가 다음인지 앱이 고릅니다(약속 · 시간 · 단계 순).</div>
+  <div><i>⏰</i><b>시간이 되면 끼어듦</b>약속 30분 전엔 「준비 한 장」 이 맨 앞으로.</div>
+</div>
+</div>
+
+<div class="sec" id="r1">
+<h2>하루 길 — 아침부터 마감까지 이 차례로</h2>
+<div class="flow">
+  <div>☀️ 어제 돌아보기<small>1분</small></div><b>›</b>
+  <div>🎯 오늘 목표<small>600클럽 30P</small></div><b>›</b>
+  <div class="now">📞 연락할 분<small>한 분씩 · 결과 한 번</small></div><b>›</b>
+  <div>🤝 약속<small>30분 전 준비 한 장</small></div><b>›</b>
+  <div>📝 서류 · 증권<small>PC · CS</small></div><b>›</b>
+  <div>💬 카톡 보내기<small>⭐ 추천 뉴스</small></div><b>›</b>
+  <div>🌙 마감<small>점수 · 내일 하나</small></div>
+</div>
+</div>
+
+<!-- PC · 할 일 -->
+<div class="sec" id="p1">
+<h2>넓은 화면 ① — 지금 할 일 하나</h2>
+<p class="why">왼쪽은 오늘 길(지금 어디쯤인지), 가운데는 <b>지금 할 일 한 장</b>. 고객 창 · 카드 · 단계 표를 따로 찾지 않습니다.</p>
+<div class="pc rel">
+  <div class="rail">
+    <h3>오늘 길</h3>
+    <div style="font-size:14px;color:var(--sub)">8개 중 <b style="color:var(--ink)">2개</b> 끝 · 🏆 12 / 30P</div>
+    <div class="bar"><i style="width:25%"></i></div>
+    <div class="st ok"><em>✓</em><span>☀️ 어제 돌아보기</span></div>
+    <div class="st ok"><em>✓</em><span>🎯 오늘 목표</span></div>
+    <div class="st now"><em>3</em>📞 이견본님 · 첫 통화</div>
+    <div class="st"><em>4</em>📝 홍길순님 · 청약 서류</div>
+    <div class="st"><em>5</em>🤝 김견본님 만남<small>10:00</small></div>
+    <div class="st"><em>6</em>📞 근처 두 분</div>
+    <div class="st"><em>7</em>💬 카톡 3통</div>
+    <div class="st"><em>8</em>🌙 마감</div>
+  </div>
+  <div class="main">
+    <div class="top"><span class="p">12월 18일 (목)</span><span class="sp"></span><span class="p">🎤 말로 묻기</span></div>
+    <div class="big">
+      <div class="step">3 / 8 · 지금 할 일</div>
+      <p class="do">이견본님께 전화 걸기</p>
+      <div class="hint">신청하고 <b>36일째</b>, 아직 첫 통화 전이에요.<br>이렇게 시작해 보세요 — 「<b>보장분석 신청해 주셔서, 한 번 정리해 드리려고 연락드렸어요</b>」</div>
+      <div class="go">📞 전화 걸기</div>
+      <div class="small"><span>💬 카톡으로 대신</span><span>📖 대본 다 보기</span><span>⏭ 이분은 나중에</span></div>
+    </div>
+  </div>
+  <div class="note" data-n="1" style="left:20px;top:742px">지금 어디쯤인지 — 끝낸 건 줄 긋기</div>
+  <div class="note" data-n="2" style="left:880px;top:268px">단추 말 = 할 일</div>
+  <div class="note" data-n="3" style="left:880px;top:640px">첫마디까지 적어 줌</div>
+</div>
+</div>
+
+<!-- PC · 결과 -->
+<div class="sec" id="p2">
+<h2>넓은 화면 ② — 전화를 끊으면: 결과 한 번 → 다음은 저절로</h2>
+<p class="why">네 단추 중 하나만 누릅니다. 다음 연락 날은 앱이 정하고(바꾸고 싶을 때만 「날 바꾸기」), <b>바로 다음 할 일이 옵니다</b>. 약속 30분 전이면 주황 띠가 끼어듭니다.</p>
+<div class="pc rel">
+  <div class="rail">
+    <h3>오늘 길</h3>
+    <div style="font-size:14px;color:var(--sub)">8개 중 <b style="color:var(--ink)">2개</b> 끝 · 🏆 12 / 30P</div>
+    <div class="bar"><i style="width:25%"></i></div>
+    <div class="st ok"><em>✓</em><span>☀️ 어제 돌아보기</span></div>
+    <div class="st ok"><em>✓</em><span>🎯 오늘 목표</span></div>
+    <div class="st now"><em>3</em>📞 이견본님 · 첫 통화</div>
+    <div class="st"><em>4</em>📝 홍길순님 · 청약 서류</div>
+    <div class="st"><em>5</em>🤝 김견본님 만남<small>10:00</small></div>
+    <div class="st"><em>6</em>📞 근처 두 분</div>
+    <div class="st"><em>7</em>💬 카톡 3통</div>
+    <div class="st"><em>8</em>🌙 마감</div>
+  </div>
+  <div class="main">
+    <div class="top"><span class="p">12월 18일 (목)</span><span class="sp"></span><span class="p">🎤 말로 묻기</span></div>
+    <div class="alarm">⏰ 30분 뒤 김견본님 만남 (10:00 · 순천)<span>준비 한 장 보기</span></div>
+    <div class="big">
+      <div class="step">3 / 8 · 이견본님 — 어떻게 됐나요?</div>
+      <div class="res">
+        <div class="y">✅ 약속 잡았어요<small>날짜 넣기 · +3P</small></div>
+        <div>📵 안 받아요<small>내일 다시 · +1P</small></div>
+        <div>🔁 다음에 하재요<small>7일 뒤 다시</small></div>
+        <div>🙅 거절하셨어요<small>30일 뒤 안부만</small></div>
+      </div>
+      <div class="nextp">누르면 바로 다음 — <b>📝 홍길순님 · 청약 서류</b> · <span style="text-decoration:underline">날 바꾸기</span></div>
+    </div>
+  </div>
+  <div class="note" data-n="4" style="left:880px;top:640px">한 번 누르면 끝 — 날짜 · 점수는 앱이</div>
+  <div class="note" data-n="5" style="left:880px;top:56px">약속 시간이 되면 맨 앞으로</div>
+</div>
+</div>
+
+<!-- 폰 -->
+<div class="sec" id="m1">
+<h2>폰 — 똑같은 길, 한 장씩</h2>
+<p class="why">폰에서도 같은 차례입니다. 위에 「3 / 8」 과 막대, 가운데 할 일 한 장, 아래 큰 단추. 엄지 하나로 하루가 끝납니다.</p>
+<div class="phones">
+  <div>
+  <div class="ph"><div class="pt"><b>☀️ 좋은 아침이에요</b> · 1 / 8<div class="pbar"><i style="width:4%"></i></div></div>
+    <div class="pb"><div class="card">
+      <div class="step">어제 돌아보기 · 1분</div>
+      <p class="do" style="font-size:24px">어제 6분께 연락, 약속 1건 잡으셨어요</p>
+      <div class="hint">못 끝낸 것 하나 — <b>홍길순님 서류</b>는 오늘 4번째로 넣어 뒀어요.</div>
+      <div class="go">봤어요 — 오늘 시작</div>
+    </div></div></div>
+  <div class="cap">① 아침 — 어제 한 장</div></div>
+  <div>
+  <div class="ph"><div class="pt"><b>📞 지금 할 일</b> · 3 / 8 · 🏆 12P<div class="pbar"><i style="width:25%"></i></div></div>
+    <div class="pb"><div class="card">
+      <div class="step">3 / 8</div>
+      <p class="do">이견본님께 전화 걸기</p>
+      <div class="hint">36일째 첫 통화 전. 「보장분석 신청해 주셔서 정리해 드리려고요」</div>
+      <div class="go">📞 전화 걸기</div>
+      <div class="small"><span>💬 카톡</span><span>📖 대본</span><span>⏭ 나중에</span></div>
+    </div></div></div>
+  <div class="cap">② 할 일 하나 · 단추 하나</div></div>
+  <div>
+  <div class="ph"><div class="pt"><b>📞 이견본님</b> · 3 / 8<div class="pbar"><i style="width:25%"></i></div></div>
+    <div class="pb"><div class="card">
+      <div class="step">어떻게 됐나요?</div>
+      <div class="res">
+        <div class="y">✅ 약속<small>+3P</small></div>
+        <div>📵 안 받음<small>내일</small></div>
+        <div>🔁 다음에<small>7일 뒤</small></div>
+        <div>🙅 거절<small>30일 뒤</small></div>
+      </div>
+      <div class="nextp" style="font-size:14px">다음 — <b>📝 홍길순님 서류</b></div>
+    </div></div></div>
+  <div class="cap">③ 결과 한 번 → 다음 저절로</div></div>
+  <div>
+  <div class="ph"><div class="pt"><b>🌙 오늘 마감</b> · 8 / 8<div class="pbar"><i style="width:100%"></i></div></div>
+    <div class="pb"><div class="card">
+      <div class="step">수고하셨어요</div>
+      <p class="do" style="font-size:24px">🏆 오늘 26 / 30P</p>
+      <div class="hint">연락 7분 · 약속 2건 · 카톡 3통<br>못 한 것 — <b>근처 한 분</b>은 내일 맨 앞에</div>
+      <div class="hint" style="background:var(--blue-l)">내일 하나만 다듬는다면? <b>첫마디를 더 짧게</b></div>
+      <div class="go g">오늘 끝 ✓</div>
+    </div></div></div>
+  <div class="cap">④ 저녁 — 마감 한 장</div></div>
+</div>
+</div>
+
+<div class="sec" id="r2">
+<h2>지금 있는 것을 어디에 쓰나 — 새로 만드는 것은 「길」 하나</h2>
+<div class="rules" style="grid-template-columns:repeat(3,1fr)">
+  <div><b>그대로 씀</b>어제 돌아보기 · 600클럽 점수 · 결과 단추(CSH_RES)와 「다음엔 언제?」 · 다음 분 차례(hmLeft) · TA 대본 · ⭐ 뉴스 추천 · 약속 알림</div>
+  <div><b>새로 만듦</b>「오늘 길」 — 위 것들을 <b>한 줄 차례</b>로 세우는 것 하나와, 할 일 한 장을 그리는 틀 하나</div>
+  <div><b>뒤로 물림</b>단계 표 · 일정 · 상품전략 · 고객 창은 <b>지우지 않고</b> 「☰ 더 보기」 와 고객 이름 누름으로 — 찾는 사람만</div>
+</div>
+</div>
+</body></html>
