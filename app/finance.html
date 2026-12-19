@@ -1458,6 +1458,13 @@ body.fin-empty .tab-pane:not(#tab-factfind){display:none!important}
 #finSampleBar{display:none;background:#FFF4E5;color:#A34B08;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}
 body[data-sample] #finSampleBar{display:block}
 @media print{#finSampleBar,#finEmptyCard,.fin-sample-btn{display:none!important}}
+/* 초보 길잡이 (fnv*) — 큰 단추 하나 · 나머지는 작은 글 단추 · 데려간 칸은 잠깐 빛남 · 영어 머리글은 화면에서 감춤(인쇄는 그대로) */
+#finEmptyCard .fe-b button.fnv-go{background:var(--sg-pur);font-size:16px;padding:0 22px;min-height:48px}
+#finEmptyCard .fnv-alt{margin-top:10px;color:var(--sg-mute);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#finEmptyCard .fnv-alt button{border:0;background:none;padding:6px 2px;min-height:36px;color:var(--sg-ink);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@keyframes fnvFlash{0%,100%{box-shadow:0 0 0 0 rgba(80,37,255,0)}30%,70%{box-shadow:0 0 0 4px rgba(80,37,255,.35)}}
+.fnv-flash{animation:fnvFlash 1.2s ease-in-out 2;border-radius:12px}
+@media screen{.tab-pane .card-tag,.report-kicker{display:none!important}}
 .ff-wk{margin-top:12px;min-height:44px;border:0;border-radius:12px;background:#191F28;color:#FFFFFF;font:inherit;font-size:15px;font-weight:700;padding:0 16px;cursor:pointer}
 .wk-doors{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .wk-doors button{min-height:48px;border:1px solid #E8EAEE;border-radius:14px;background:#FFFFFF;color:#191F28;font:inherit;font-size:15px;font-weight:700;text-align:left;padding:10px 14px;cursor:pointer}
@@ -1911,15 +1918,19 @@ function finEmptyPaint(){
   finBizSync();
   var miss=finMissing(), empty=miss.length>0;
   document.body.classList.toggle('fin-empty',empty);
-  var h3=document.querySelector('#finEmptyCard h3'); if(h3) h3.textContent=miss.join(' · ')+' 칸을 채우면 여기에 분석이 섭니다';
+  var h3=document.querySelector('#finEmptyCard h3'); if(h3) h3.textContent=fnvEmptyHead(miss);
+  var go=document.getElementById('fnvGo'); if(go) go.textContent='✏️ '+(miss[0]||'소득')+' 칸부터 채우기';
   var pane=document.querySelector('.tab-pane'); if(!pane||!pane.parentNode) return;
   if(!document.getElementById('finEmptyCard')){
     var c=document.createElement('div'); c.id='finEmptyCard';
-    c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+(miss.join(' · ')||'왼쪽')+' 칸을 채우면 여기에 분석이 섭니다</h3>'+
-      '<p>지금은 아무 숫자도 만들지 않습니다 — 비운 칸을 0 으로 세면 없는 남는 돈이 생깁니다. 고객 365일에서 불러오거나, 함께 점검 상담에서 같이 채워도 됩니다.</p>'+
-      '<div class="fe-b"><button type="button" onclick="wkOpen()">🧭 함께 점검 상담으로 같이 채우기</button>'+
-      '<button type="button" onclick="if(window.showFactfind)showFactfind()">📋 칸을 한 번에 채우기</button>'+
-      '<button type="button" class="fe-s" onclick="finSample()">🧪 견본(홍길동) 넣기</button></div>';
+    /* 판 X1069 — 초보 설계사 눈 (사장님 말씀 2026-12-19 「설계사들이 쉽게 따라가야」 → 카드 「1순위 · 길 하나로」).
+       시작 단추가 넷(함께 점검 · 칸 한 번에 · 견본 · 상담 순서)이라 어느 것이 첫걸음인지 몰랐습니다 — 큰 단추는 <b>하나</b>,
+       나머지는 작은 글 단추로 내립니다. 큰 단추는 모자란 칸으로 <b>데려갑니다</b>(fnvGoFill). */
+    c.innerHTML='<div class="fe-k">아직 고객 숫자가 모자라요</div><h3>'+fnvEmptyHead(miss)+'</h3>'+
+      '<p>비운 칸을 0 으로 세면 없는 남는 돈이 생겨서, 지금은 아무 숫자도 만들지 않습니다.</p>'+
+      '<div class="fe-b"><button type="button" id="fnvGo" class="fnv-go" onclick="fnvGoFill()">✏️ '+(miss[0]||'소득')+' 칸부터 채우기</button></div>'+
+      '<div class="fnv-alt">또는 <button type="button" onclick="wkOpen()">🧭 고객에게 물으며 채우기</button>'+
+      '<button type="button" onclick="finSample()">🧪 견본(홍길동)으로 연습하기</button></div>';
     pane.parentNode.insertBefore(c,pane.parentNode.firstChild);
     var bar=document.createElement('div'); bar.id='finSampleBar';
     bar.innerHTML='🧪 <b>견본(홍길동) 숫자</b>로 보는 중입니다 — 실제 고객이 아닙니다. 고객 숫자를 넣거나 불러오면 사라집니다.';
@@ -1933,6 +1944,49 @@ document.addEventListener('input',function(e){
   setTimeout(finEmptyPaint,0);
 },true);
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(finEmptyPaint,0); }); else setTimeout(finEmptyPaint,0);
+/* ── 초보 설계사 길잡이 (fnv*) ─────────────────────────────────────────────
+   ① 메뉴 이름은 <b>메뉴 칸 한 곳</b>(.mm .report-tab 의 .rt-title)에서만 읽습니다 — 화면 머리 · 상담 순서가 따로 이름을 들고 있어
+      같은 화면이 「빈 곳 점검 · 팩트체크 · 3대 점검」 셋으로 불렸습니다 (5번).
+   ② 빈 화면에서 메뉴를 누르면 <b>아무것도 안 바뀌어</b> 고장처럼 보였습니다 — 그 화면 이름을 안내 카드에 적고 카드로 데려갑니다.
+   ③ 메뉴를 누르면 내용 맨 위로 내려갑니다 — 메뉴가 첫 화면을 다 차지해 내용이 아래 300px 만 보였습니다. */
+var FNV={tab:''};
+function fnvTabBtn(tab){ return document.querySelector('.top-tab-grid .report-tab[onclick*="\''+tab+'\'"]'); }
+function fnvTabName(tab){
+  var b=fnvTabBtn(tab), t=b&&b.querySelector('.rt-title'), i=b&&b.querySelector('.rt-ico');
+  return t?{t:t.textContent.trim(), ico:i?i.textContent.trim():''}:null;
+}
+function fnvEmptyHead(miss){
+  var n=FNV.tab&&fnvTabName(FNV.tab), w=(miss&&miss.length?miss.join(' · '):'소득 · 지출')+' 칸을 채우면 ';
+  return n?'「'+n.t+'」 화면은 '+w+'섭니다':w+'여기에 분석이 섭니다';
+}
+function fnvGoFill(){
+  var miss=finMissing(), id=miss[0]==='지출'?'s_housing':'s_gross', el=document.getElementById(id); if(!el) return;
+  try{ if(sbmPhone()&&sbmShut()) sbmSet(false); }catch(x){}
+  var sec=el.closest('.sb-section'); if(sec) sec.classList.add('on');
+  try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(x){ el.scrollIntoView(); }
+  setTimeout(function(){ try{ el.focus({preventScroll:true}); }catch(x){ el.focus(); } },350);
+  var box=el.closest('.sf')||el; box.classList.remove('fnv-flash'); void box.offsetWidth; box.classList.add('fnv-flash');
+  setTimeout(function(){ box.classList.remove('fnv-flash'); },2400);
+}
+function fnvTags(){
+  document.querySelectorAll('.tab-pane').forEach(function(p){
+    var tag=p.querySelector('.sec-hd .sec-tag'), n=fnvTabName(p.id.replace(/^tab-/,'')); if(!tag||!n) return;
+    var v=(n.ico?n.ico+' ':'')+n.t; if(tag.textContent!==v){ tag.textContent=v; tag.classList.add('fnv-tag'); }
+  });
+}
+function fnvAfterTab(tab,btn){
+  if(!btn||!btn.classList||!btn.classList.contains('report-tab')) return;   /* 메뉴를 사람이 눌렀을 때만 — 상담 순서 · 다른 화면의 「보기」 는 제 자리를 압니다 */
+  FNV.tab=tab;
+  var go;
+  if(document.body.classList.contains('fin-empty')){
+    finEmptyPaint(); go=document.getElementById('finEmptyCard');
+    if(go){ go.classList.remove('fnv-flash'); void go.offsetWidth; go.classList.add('fnv-flash'); }
+  } else {
+    var d=document.getElementById('dkDoor'); go=(d&&!d.hidden&&d.offsetHeight)?d:document.getElementById('tab-'+tab);
+  }
+  if(go&&go.scrollIntoView) setTimeout(function(){ try{ go.scrollIntoView({block:'start',behavior:'smooth'}); }catch(x){ go.scrollIntoView(); } },30);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fnvTags); else setTimeout(fnvTags,0);
 function finEmergKind(E){ return !E.known||E.months==null?'warn':(E.months>=FIN_RULE.emergOk?'good':(E.months>=FIN_RULE.emergWarn?'warn':'bad')); }
 function finCashKind(d){ return d.surplus>=0&&d.saveRatio>=FIN_RULE.saveGood?'good':d.surplus>=0?'warn':'bad'; }
 function finDebtKind(d){ return d.dsr<=FIN_RULE.dsrOk&&d.ltv<=FIN_RULE.ltvOk?'good':(d.dsr<=FIN_RULE.dsrWarn||d.ltv<=FIN_RULE.ltvWarn?'warn':'bad'); }
@@ -2325,7 +2379,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 
   </div><!-- /sb-scroll -->
 
-  <button class="gen-btn" onclick="render()">📊 보고서 새로고침</button>
+  <!-- 판 X1069 — 「📊 보고서 새로고침」 은 뺐습니다: 칸에 적으면 바로 바뀌는데, 큰 단추가 있어 초보는 매번 눌러야 하는 줄 알았습니다 -->
   <button class="gen-btn wk-btn" onclick="wkOpen()">🧭 함께 점검 상담</button>
   <button class="gen-btn wk-btn glc-btn" onclick="glcOpen()">📊 한눈에 결과</button>
 </div>
@@ -2650,7 +2704,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
   <!-- 6. 팩트체크 3대 점검 -->
   <div class="tab-pane" id="tab-factcheck">
     <div class="sec-hd">
-      <div><div class="sec-tag">FACT CHECK · 3-POINT DIAGNOSIS</div><div class="sec-title">현금흐름 3대 점검 & 8대 레버 진단</div></div>
+      <div><div class="sec-tag">FACT CHECK · 3-POINT DIAGNOSIS</div><div class="sec-title">비상금 · 보험 · 노후 — 빈 곳 세 가지 점검</div></div>
     </div>
     <div id="factcheck-full"></div>
   </div>
@@ -10701,6 +10755,7 @@ function apexWrapSwitchTab(){
     try{ if(tab === 'edufund') renderEduFund(); }catch(e){ console.error('교육자금 렌더:', e); }
     try{ apexPaintBtn(); }catch(e){}
     try{ dkDoorPaint(); }catch(e){}
+    try{ fnvAfterTab(tab, btn); }catch(e){}
     return r;
   };
   wrapped.__apex = true;
@@ -10783,14 +10838,17 @@ function painOf(){
   for(var i=0;i<PAIN.length;i++) if(PAIN[i].id===FLOW.pain) return PAIN[i];
   return PAIN[0];
 }
+function fnvStepName(tab,fb){ var n=(typeof fnvTabName==='function')&&fnvTabName(tab); return n?((n.ico?n.ico+' ':'')+n.t):fb; }
 function steps(){
   var p = painOf();
   return [
-    { tab:'factcheck', t:'팩트체크',       s:'빈 곳을 고객이 먼저 말하게 한다' },
-    { tab:'dashboard', t:'종합 대시보드',   s:'확인한 것을 한 장으로 요약' },
-    { tab:'cashflow',  t:'현금흐름 분석',   s:'어디서 옮길 수 있는지 찾는다' },
-    { tab:p.tab,       t:p.t,              s:p.why + ' — 여기 하나만 깊게' },
-    { tab:'total',     t:'종합 재무설계',   s:'한 장으로 닫고 고객 365일에 저장' }
+    /* 판 X1069 — 메뉴 「1 지금 우리 집」 순서(한눈에 보기 → 돈의 흐름 → 빈 곳 점검)와 같게, 이름도 메뉴 칸에서 읽습니다(fnvStepName).
+       전에는 팩트체크부터라 메뉴 번호 · 상담 순서 번호가 서로 달랐습니다 (사장님 카드 2026-12-19 「1순위 · 길 하나로」) */
+    { tab:'dashboard', t:fnvStepName('dashboard','한눈에 보기'), s:'우리 집 돈을 한 장으로 먼저 같이 봐요' },
+    { tab:'cashflow',  t:fnvStepName('cashflow','돈의 흐름'),    s:'매달 어디로 나가는지, 옮길 곳을 찾아요' },
+    { tab:'factcheck', t:fnvStepName('factcheck','빈 곳 점검'),  s:'비상금 · 보험 · 노후 중 빈 곳을 고객이 먼저 말하게 해요' },
+    { tab:p.tab,       t:fnvStepName(p.tab,p.t),                 s:p.why + ' — 여기 하나만 깊게' },
+    { tab:'total',     t:fnvStepName('total','한 장 정리'),      s:'한 장으로 닫고 고객 365일에 저장해요' }
   ];
 }
 

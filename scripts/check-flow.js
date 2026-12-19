@@ -5,7 +5,8 @@
 
      ① 상담자료 sec1 → 계산기   적은 것을 들고 넘어간다
         (전에는 계산기→통합상담 21곳이 이어져 있는데 이 길만 0개였다)
-     ② 계산기 안 상담 순서       팩트체크 → 대시보드 → 현금흐름 → 아픈 곳 → 종합
+     ② 계산기 안 상담 순서       메뉴 1단계 순서(한눈에 보기 → 돈의 흐름 → 빈 곳 점검) → 아픈 곳 → 한 장 정리
+        (판 X1069 — 전에는 팩트체크부터라 메뉴 번호와 어긋났습니다. 이제 「메뉴 맨 앞 칸에서 시작하나」 를 잽니다)
      ③ 마지막 자리              고객 365일 저장 · 아픈 곳에 맞는 발표자료
 
    하나라도 끊기면 상담이 메뉴에서 헤맨다. 여기서 확인한다.           */
@@ -98,12 +99,16 @@ const B = 'http://127.0.0.1:' + PORT;
   await fin.evaluate(pain => window.postMessage({ type: 'apexFinFlow', at: 0, pain }, location.origin), sent.pain);
   await fin.waitForTimeout(900);
   const s0 = await fin.evaluate(() => window.apexFlow.state());
-  is(s0.on === true && s0.i === 0, '상담 순서가 팩트체크부터 켜진다');
+  /* 메뉴 맨 앞 칸 — 상담 순서는 메뉴 번호와 같은 자리에서 시작해야 합니다(이름 · 순서를 두 벌로 두지 않기) */
+  const firstTab = await fin.evaluate(() => { const b = document.querySelector('.top-tab-grid .report-tab'); const m = b && /switchTab\('([a-z]+)'/.exec(b.getAttribute('onclick') || ''); return m ? m[1] : ''; });
+  is(s0.on === true && s0.i === 0, '상담 순서가 1단계부터 켜진다');
   is(s0.pain === sent.pain, '아픈 곳이 상담자료에서 고른 그대로다 (' + s0.pain + ')');
-  is(await fin.isVisible('#tab-factcheck.on'), '팩트체크 탭이 실제로 열렸다');
+  is(!!firstTab && await fin.isVisible('#tab-' + firstTab + '.on'), '메뉴 맨 앞 칸(' + firstTab + ')에서 시작한다 — 메뉴 번호와 상담 순서가 같다');
+  const t0 = (await fin.textContent('.flw-t')).trim(), m0 = await fin.evaluate((t) => (document.querySelector('.top-tab-grid .report-tab[onclick*="\'' + t + '\'"] .rt-title') || {}).textContent || '', firstTab);
+  is(!!m0 && t0.indexOf(m0.trim()) >= 0, '1단계 이름이 메뉴 칸 이름과 같다 — 「' + t0 + '」 / 메뉴 「' + m0.trim() + '」');
 
   /* ── ④ 순서를 끝까지 밟는가 ──────────────────────────────────── */
-  console.log('\n[4] 팩트체크부터 종합 재무설계까지 이어지는가');
+  console.log('\n[4] 1단계부터 한 장 정리까지 이어지는가');
   is((await fin.textContent('.flw-count')).trim() === '1 / 5', '1 / 5 로 시작한다');
   is(await fin.isDisabled('#flowPrev'), '첫 단계에서 「이전」이 눌리지 않는다');
   const seen = [];
@@ -131,10 +136,12 @@ const B = 'http://127.0.0.1:' + PORT;
   is(await fin.isVisible('#tab-inherit.on'), '상속·증여로 바꾸니 따라 옮긴다');
 
   console.log('\n[6] 손으로 다른 탭을 눌러도 바가 따라오는가');
+  /* 돈의 흐름이 몇 번째인지는 메뉴 1단계 칸 순서에서 읽습니다 — 숫자를 못 박으면 순서를 바꿀 때마다 자가 웁니다(8번) */
+  const cfAt = await fin.evaluate(() => [...document.querySelectorAll('.top-tab-grid .mm-g:first-child .report-tab')].findIndex((b) => /'cashflow'/.test(b.getAttribute('onclick') || '')));
   await fin.evaluate(() => window.switchTab('cashflow'));
   await fin.waitForTimeout(600);
-  is((await fin.textContent('.flw-count')).trim() === '3 / 5',
-    '바가 3 / 5 로 따라온다 — 엉뚱한 자리를 가리키지 않는다');
+  is(cfAt >= 0 && (await fin.textContent('.flw-count')).trim() === (cfAt + 1) + ' / 5',
+    '바가 ' + (cfAt + 1) + ' / 5 로 따라온다 — 엉뚱한 자리를 가리키지 않는다');
 
   console.log('\n[7] 닫히는가 · 기억하는가');
   await fin.click('.flw-x'); await fin.waitForTimeout(400);
@@ -142,10 +149,10 @@ const B = 'http://127.0.0.1:' + PORT;
      눌러도 안 닫히는 것처럼 보였다. 그래서 여기서 못 박는다. */
   is(await fin.isVisible('#flowBar.mini'), '× 를 누르면 닫혀서 작은 알약이 된다');
   const s1 = await fin.evaluate(() => window.apexFlow.state());
-  is(s1.on === false && s1.i === 2 && s1.pain === 'inherit', '자리와 고른 것을 기억한다');
+  is(s1.on === false && s1.i === cfAt && s1.pain === 'inherit', '자리와 고른 것을 기억한다');
   await fin.reload({ waitUntil: 'domcontentloaded' }); await fin.waitForTimeout(2500);
   const s2 = await fin.evaluate(() => window.apexFlow.state());
-  is(s2.i === 2 && s2.pain === 'inherit', '새로고침해도 기억한다');
+  is(s2.i === cfAt && s2.pain === 'inherit', '새로고침해도 기억한다');
 
   /* ── ⑤ 상담을 닫는 자리 ──────────────────────────────────────── */
   console.log('\n[8] 마지막 자리에서 상담이 닫히는가');
