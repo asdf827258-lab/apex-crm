@@ -707,9 +707,13 @@ td.no{color:#c9c3dc}
 .cl-fl{font-size:12px;letter-spacing:.32em;color:#c8ad74;font-weight:700}
 .cl-me #clName{font-family:var(--serif);font-size:40px;color:#f6ecd4;font-weight:600;line-height:1.2}
 .cl-me #clTitle{font-size:17px;color:#e6cf9b}
-.cl-me ul{list-style:none;margin:16px 0 4px;padding:14px 0 0;border-top:1px solid rgba(200,173,116,.3);display:grid;gap:6px}
-.cl-me li{font-size:16px;line-height:1.5;color:#eee6d3}.cl-me li::before{content:"";display:inline-block;width:14px;height:1px;vertical-align:5px;margin-right:10px;background:#c8a25b}
-.cl-me ul[hidden]{display:none}
+/* 맺음 오른쪽 = 보장분석 표지 오른쪽 칸(STARRING) 그대로 — 표지에서 빌려 온다(borrowCover). 혼자 열렸으면 아래 .cl-me 가 선다 */
+.close2.star{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px}
+.close2.star .cl-q{font-size:21px}.close2.star .cl-big{font-size:46px}.close2.star .cl-pr{gap:36px;margin-top:30px}.close2.star .cl-pr b{font-size:24px}
+.close2.star .pact{margin-top:30px;flex-wrap:nowrap}.close2.star .pq{font-size:21px;margin-right:2px}.close2.star .pchip{font-size:18px;padding:8px 20px;white-space:nowrap}
+.close2.star .cl-me{display:none}
+#clStar{height:100%;min-height:0;display:flex;align-items:center}#clStar[hidden]{display:none}
+#clStar .apex-star-wrap{width:100%}
 .cl-me #clPhone{font-size:16px;letter-spacing:.06em;margin-top:8px}
 </style>
 <script src="fam-rail.js"></script>
@@ -921,11 +925,11 @@ td.no{color:#c9c3dc}
   <div class="pact b"><span class="pq">설계안 세 개, 언제 가져오면 편하세요?</span><span class="pchip">이번 주</span><span class="pchip">다음 주</span></div>
   <button type="button" class="toreco" id="toReco" hidden>🧩 보험추천으로 — 지금 보장 한눈에 ›</button>
  </div>
+ <div id="clStar" hidden></div>
  <aside class="cl-me">
   <div class="cl-ph"><img id="clPhoto" alt="" hidden><span id="clPh">APEX</span></div>
   <div class="cl-fl">YOUR CONSULTANT</div>
   <b id="clName">담당 컨설턴트</b><span id="clTitle"></span>
-  <ul id="clBio" hidden></ul>
   <span id="clPhone"></span>
  </aside>
 </div><div class="ft"><span>보험은 판매가 아니라 책임입니다 · 아프실 때 제일 먼저 생각나는 사람이 저였으면 합니다 · 보험료와 보장은 심사 결과와 약관에 따릅니다</span><span class="pg"></span></div></div></section>
@@ -1426,15 +1430,40 @@ function prof(o){
  const img=$('cvPhoto');
  if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){img.src=ph;img.hidden=false;$('cvPh').hidden=true}else{img.hidden=true;$('cvPh').hidden=false}
  $('cvGuide').hidden=!!(nm||ph);
- /* 판 X1060 — 맺음 오른쪽 : 사진 · 약력(한 줄에 하나, 여섯 줄까지) · 클로징 멘트. 안 넘어온 칸은 그대로 둔다 */
+ /* 판 X1060 — 맺음 : 사진 · 클로징 멘트. 안 넘어온 칸은 그대로 둔다. 오른쪽 칸은 표지에서 빌려 온다 */
  const ci=$('clPhoto');if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){ci.src=ph;ci.hidden=false;$('clPh').hidden=true}
- if(typeof o.bio==='string'&&o.bio.trim()){const L=o.bio.split(/\n/).map(t=>t.trim()).filter(Boolean).slice(0,6);$('clBio').innerHTML=L.map(t=>'<li>'+esc(t)+'</li>').join('');$('clBio').hidden=!L.length}
  if(typeof o.closing==='string'&&o.closing.trim())$('clBig').innerHTML=o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>');
+ borrowCover();
+}
+/* 판 X1060 — 맺음 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지의 오른쪽 칸(#s1Me · STARRING · 「내 소개」 의
+   이름 · 직함 · 한 줄 · LICENSE · ON AIR · CAREER · 태그 · 사진)을 그 모습 그대로 빌려 온다.
+   짓는 곳은 apex-deck.js 하나, 스펙을 고치는 곳도 「내 소개」 하나 (5번). 그 옷도 저쪽 규칙을 그대로 옮겨 입힌다.
+   표지가 없는 곳(혼자 열림 · 보험추천에서 열림)에서는 .cl-me 가 대신 선다 */
+function borrowCover(){
+ const box=$('clStar');let P=null;
+ try{if(parent!==window)P=parent.document}catch(e){}
+ const src=P&&P.querySelector('#s1Me .apex-star-wrap');
+ /* 표지가 칸을 다시 짓는 사이(잠깐 비는 때)에 물으면 이미 빌려 온 것을 그대로 둔다 */
+ if(!box||!src){if(box&&box.firstChild)return true;if(box)box.hidden=true;document.querySelector('.close2').classList.remove('star');return false}
+ if(!document.getElementById('clStarCss')){
+  const want=t=>/#s1Me|\.as-|apex-star/.test(t||'');let css='';
+  for(const sh of P.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
+   for(const r of rs){
+    if(r.selectorText!==undefined){if(want(r.selectorText))css+=r.cssText}
+    else if(r.conditionText!==undefined&&r.cssRules){let inner='';for(const q of r.cssRules)if(q.selectorText&&want(q.selectorText))inner+=q.cssText;if(inner)css+='@media '+r.conditionText+'{'+inner+'}'}
+   }}
+  const cs=parent.getComputedStyle(P.documentElement),vars=['--rr-gold','--rr-ondk'].map(v=>v+':'+(cs.getPropertyValue(v)||'').trim()).join(';');
+  const st=document.createElement('style');st.id='clStarCss';st.textContent='#clStar{'+vars+'}'+css.replace(/#s1Me\b/g,'#clStar');document.head.appendChild(st);
+ }
+ box.innerHTML=src.outerHTML;
+ box.querySelectorAll('[data-apex-edit],.as-issue').forEach(n=>n.remove());
+ box.hidden=false;document.querySelector('.close2').classList.add('star');return true;
 }
 /* 맺음의 기본 말 — 첫 장에서 던진 질문(FAM_WHY 한 곳)을 거둬들인다. 「내 소개」 에 클로징 멘트가 있으면 prof 가 그 말로 바꾼다 */
 (function(){const q=(window.FAM_WHY&&FAM_WHY.q)||'';$('clQ').textContent=q?'처음에 여쭤봤죠 — “'+q+'”':'';$('clQ').hidden=!q;
  $('clBig').innerHTML='이제는 기억 안 하셔도 돼요.<br><em>제가 기억하겠습니다.</em>'})();
 try{const t=window.top;if(t!==window&&typeof t.advGet==='function')prof(t.advGet())}catch(e){}
+borrowCover();
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data;if(m&&m.t==='apex:intro')prof(m.data)});
 {const d=new Date();$('cvDate').textContent=d.getFullYear()+'. '+String(d.getMonth()+1).padStart(2,'0')+'.'}
 
@@ -1470,7 +1499,7 @@ function ui(){
  renderNotes();
  if(FROM==='reco'){try{parent.famDeckStep&&parent.famDeckStep(left)}catch(e){}}
 }
-function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
+function enter(){const s=slides[cur];if(!step.has(s)){step.set(s,0);apply(s)}ui();if(s.dataset.t==='맺음')borrowCover();if(FROM==='reco'){try{parent.famDeckAt&&parent.famDeckAt(s.dataset.t)}catch(e){}}}
 function goTo(i,instant){cur=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:cur*deck.clientWidth,behavior:instant?'auto':'smooth'});enter();}
 function next(){const s=slides[cur],n=step.get(s)??0;if(n<builds(s).length){step.set(s,n+1);apply(s);ui()}else if(toApp(1)||toMain(1))return;else if(cur<slides.length-1)goTo(cur+1)}
 function prev(){if(toApp(-1)||toMain(-1))return;if(cur>0){const t=slides[cur-1];if(!step.has(t))full(t);goTo(cur-1)}}

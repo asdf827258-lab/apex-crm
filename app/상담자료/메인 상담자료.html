@@ -3194,8 +3194,6 @@
       #s1 .s1-kick{ gap:8px; font-size:10px; letter-spacing:.12em; }
       #s1 .s1-kick i, #s1 .s1-foot{ display:none; }
       #s1Me .as-issue, #s1Me .as-edit, #presentation #s1 .s1-bdg{ display:none !important; }
-      /* 판 X1060 — 폰에서는 약력 두 줄까지 (나머지는 넓은 화면·맺음 장에서) */
-      #s1Me .as-bio{ margin-top:12px; padding-top:10px; } #s1Me .as-bio li:nth-child(n+3){ display:none; }
       #presentation #s1 .s1-h{ font-size:clamp(30px,8.4vw,40px) !important; margin-top:14px; }
       #s1 .s1-toc{ grid-template-columns:1fr 1fr; gap:6px 14px; margin-top:16px; padding-top:12px; }
       #s1 .s1-toc li{ font-size:13px; }
@@ -11709,10 +11707,10 @@ ${JSON.stringify(insurances.map(i => ({
     function famDeckIntro() {
       const f = document.querySelector('#famDeck iframe'); if (!f) return;
       const p = (typeof profileData === 'object' && profileData) || {};
-      /* 판 X1060 — 약력(bio) · 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다 */
+      /* 판 X1060 — 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다. 맺음 오른쪽은 이 덱 표지의 #s1Me 를 저쪽이 그대로 빌려 간다 */
       const I = (typeof window.apexDeckIntro === 'object' && window.apexDeckIntro) || {};
       const d = { name: I.name || p.name || '', title: [I.title, I.org].filter(Boolean).join(' · ') || p.title || '', motto: I.motto || p.intro || '', phone: I.phone || p.phone || '',
-        photo: I.photo || (p.photos && p.photos[0]) || '', bio: I.bio || '', closing: I.closing || '' };
+        photo: I.photo || (p.photos && p.photos[0]) || '', closing: I.closing || '' };
       try { f.contentWindow.postMessage({ t: 'apex:intro', data: d }, location.origin); } catch (e) {}
     }
     function famDeckClose() {

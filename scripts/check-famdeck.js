@@ -16,7 +16,7 @@
    연금까지 터치해서 그 무엇도 나에게 맡기도록 … 보장분석 상담자료의 멋스러운 표지와 합쳐서 … 우리가 왜다른지 합쳐서」
      [8] 옷 두 벌 — 표지 · 맺음은 밤색 판(그러데이션) · 본문은 흰 종이 · 제목은 명조 · 장마다 갈래 머리글 · 옛 색 이름 0
      [9] 표지 설계사 소개 — 보장분석 상담자료의 소개가 그대로 넘어온다 · 비어 있으면 지어내지 않고 「내 소개」 로 안내
-     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(가족 한 장) · 맺음(처음 질문 회수 · 클로징 멘트 · 약력)
+     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(가족 한 장) · 맺음(처음 질문 회수 · 클로징 멘트 · 표지 STARRING 그대로)
    사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
      [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
           (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
@@ -199,7 +199,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
   /* 판 X1060 — 클로징 두 장 (다시) : 맡기시면 = 가족 한 장(사람마다 한 달 얼마 · 합계가 plan 과 같은 수) + 「이대로 / 조금 가볍게」,
-     맺음 = 처음 질문 회수 + 클로징 멘트(「내 소개」 에 적으면 그 말) + 「언제」 를 묻는 약속 · 오른쪽에 사진 · 약력 */
+     맺음 = 처음 질문 회수 + 클로징 멘트(「내 소개」 에 적으면 그 말) + 「언제」 를 묻는 약속 · 오른쪽은 보장분석 표지 그대로 */
   const cl = await fr.evaluate(() => {
     const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
     const im = at('맡기시면'), ie = at('맺음'), cv = i => document.querySelectorAll('.cv')[i];
@@ -215,14 +215,32 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   ok(cl.pc.length === 3 && /언제/.test(cl.pc[0].t) && cl.pc.slice(1).every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.pc.map(c => c.t).join(' / ') + ')');
   ok(/생각해 볼게요/.test(cl.ne) && /부담/.test(cl.ne) && /충분/.test(cl.ne) && /상의/.test(cl.ne) && /이번 주가 편하세요/.test(cl.ne), '맺음 대본 — 망설임 네 가지에 다정한 대답 · 약속은 고르게 묻는다');
   ok(/이 순서 그대로/.test(cl.nm) && /조금 가볍게/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 「이대로 / 조금 가볍게」 를 묻고 심사 결과에 따른다');
-  /* 「내 소개」 의 약력 · 클로징 멘트가 넘어오면 맺음에 그대로 선다 — 날글은 글자 그대로 (태그로 안 읽힌다) */
+  /* 판 X1060 다시 — 맺음 오른쪽은 새로 그리지 않고 보장분석 표지의 오른쪽 칸(STARRING)을 그대로 빌려 온다.
+     스펙은 「내 소개」 한 곳(LICENSE · CAREER · 태그 …)에서 고치고, 표지와 맺음이 같은 모습이어야 한다.
+     클로징 멘트는 맺음 큰 글로 — 날글은 글자 그대로 (태그로 안 읽힌다) */
+  await page.evaluate(() => window.postMessage({ t: 'apex:intro', data: { name: '홍길동', title: '보장분석 전문가', license: 'AFPK', career: '보험 상담 12년', tags: '보장분석\n보상 지원' } }, location.origin));
+  await page.waitForTimeout(700);
   const cl2 = await fr.evaluate(() => {
-    window.postMessage({ t: 'apex:intro', data: { name: '홍길동', bio: 'MDRT 3년 연속\nAFPK 보유\n<b>굵게</b>', closing: '끝까지 곁에 있겠습니다.\n홍길동 드림' } }, location.origin);
-    return new Promise(r => setTimeout(() => r({ bio: [...document.querySelectorAll('#clBio li')].map(e => e.textContent), hid: document.getElementById('clBio').hidden,
-      big: document.getElementById('clBig').innerHTML, tag: !!document.querySelector('#clBio li b') }), 300));
+    window.postMessage({ t: 'apex:intro', data: { name: '홍길동', closing: '끝까지 곁에 있겠습니다.\n<b>홍길동</b> 드림' } }, location.origin);
+    return new Promise(r => setTimeout(() => {
+      const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
+      APEX.goTo(at('맺음'), true);
+      setTimeout(() => {
+        /* 덮개를 앞에서 걷은 뒤라 크기로는 못 잰다 — 이 문서 안에서 조상까지 display 사슬로 잰다 */
+        const box = document.getElementById('clStar'), vis = e => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (getComputedStyle(n).display === 'none') return false; return true; };
+        const src = parent.document.querySelector('#s1Me .as-name');
+        const nm = box && box.querySelector('.as-name');
+        r({ on: vis(box) && !!box.querySelector('.apex-star-wrap'), star: !!(box && box.querySelector('.as-star')),
+          name: nm ? nm.textContent : '', facts: box ? box.querySelectorAll('.as-fact').length : 0,
+          font: nm ? getComputedStyle(nm).fontFamily : '', srcFont: src ? parent.getComputedStyle(src).fontFamily : '-',
+          size: nm ? parseFloat(getComputedStyle(nm).fontSize) : 0, edit: !!(box && box.querySelector('[data-apex-edit]')),
+          old: vis(document.querySelector('.cl-me')), big: document.getElementById('clBig').innerHTML, tag: !!document.querySelector('#clBig b') });
+      }, 500);
+    }, 300));
   });
-  ok(!cl2.hid && cl2.bio.length === 3 && cl2.bio[0] === 'MDRT 3년 연속' && !cl2.tag, '맺음 오른쪽 — 약력이 한 줄에 하나로 선다 · 날글은 글자 그대로 (' + cl2.bio.join(' / ') + ')');
-  ok(/끝까지 곁에 있겠습니다\.<br>홍길동 드림/.test(cl2.big), '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로)');
+  ok(cl2.on && cl2.star && cl2.name === '홍길동' && cl2.facts >= 2 && !cl2.old, '맺음 오른쪽 — 보장분석 표지의 STARRING 칸을 그대로 빌려 온다 (이름 ' + cl2.name + ' · 스펙 ' + cl2.facts + '칸 · 따로 그린 카드는 숨음)');
+  ok(cl2.font === cl2.srcFont && cl2.size >= 34 && !cl2.edit, '빌려 온 칸이 표지와 같은 옷을 입는다 (글꼴 같음 · 이름 ' + cl2.size + 'px) · 고객 앞이라 「고치기」 단추는 안 선다');
+  ok(/끝까지 곁에 있겠습니다\.<br>&lt;b&gt;홍길동&lt;\/b&gt; 드림/.test(cl2.big) && !cl2.tag, '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로 · 날글은 글자 그대로)');
 
   /* ══ [11] 한 줄 이야기 ══ */
   console.log('\n[11] 한 줄 이야기 — 보장분석 ↔ 가족 설계');
