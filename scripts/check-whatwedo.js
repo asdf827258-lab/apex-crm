@@ -103,10 +103,12 @@ const srv = http.createServer((rq, rs) => {
   const C = await deck.evaluate(() => {
     const ss = document.querySelectorAll('.slide');
     let at = -1, i;
-    for (i = 0; i < ss.length; i++) if (ss[i].id === 's1b') at = i;
-    return { at, first: ss[0] && ss[0].id, next: ss[at + 1] && ss[at + 1].id, total: ss.length };
+    let me = -1;
+    for (i = 0; i < ss.length; i++) { if (ss[i].id === 's1b') at = i; if (ss[i].id === 's1') me = i; }
+    return { at, me, first: ss[me] && ss[me].id, next: ss[at + 1] && ss[at + 1].id, total: ss.length };
   });
-  is(C.at === 1, '  <b>표지(' + C.first + ') 바로 다음</b>이다 — ' + (C.at + 1) + '번째 장');
+  /* 판 X1072 — 1번 장에 TFA 표지(s0)가 섰다. 지키는 것은 「내 소개(s1) 바로 다음」 이다 — 몇 번째 장인지가 아니다 (8번) */
+  is(C.me >= 0 && C.at === C.me + 1, '  <b>내 소개(' + C.first + ') 바로 다음</b>이다 — ' + (C.at + 1) + '번째 장');
   is(C.next === 's2', '  그다음이 <b>Chapter 1</b> 이다 — ' + C.next);
 
   console.log('\n[4] 앱이 보낸 글이 그대로 들어간다 · 빈 칸은 안 세운다');
