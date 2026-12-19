@@ -22,6 +22,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>보험추천</title>
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -239,6 +240,26 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media (min-width:1280px){body.rlon{padding-right:324px}body.rlon .rlb,body.rlon .rlsheet{display:none!important}body.rlon #famDeck{right:324px}}
 @media (max-width:1279px){body.rlon .rla{display:none}body.rlon .wrap{padding-bottom:calc(170px + var(--rlsafe,0px))}body.rlon .key{bottom:calc(160px + var(--rlsafe,0px))}}
 @media print{.rl,.rlsheet,#famDeck,#railT{display:none!important}body.rlon{padding:0!important}}
+/* ══ 판 X1065 — 보장분석 전·후(ba.html)와 같은 옷 · 글씨 한 단 작게 ══════════════════
+   사장님 말씀 (2026-12-18) 「보험추천 … 글씨도 너무 크고 해서, 보장분석 전후 상담자료에 테마로 만들어, 똑같이」
+   · 색은 ba.html 이 화면에 실제로 찍는 값(브라우저로 재어 옮김 · 2026-12-18) — ba.html 의 편집판 --e-* 는 그 파일 안에만 있어 가리킬 수 없다.
+     ba.html 의 색을 바꾸면 여기도 — check-recotheme 가 두 화면의 계산된 색을 견준다 (5번)
+   · 글꼴은 Pretendard, 바탕 글씨 14px — ba.html 과 같은 크기. 눌리는 칸은 44px 를 지킨다 */
+:root{--t-point:#5025FF;--t-point-l:#F2EEFF;--t-point-d:#5025FF;--t-sub:#6B7684;--t-sub2:#8B95A1;
+ --t-pos:#2E7D64;--t-pos-l:#EAF4EF;--t-warn:#C98A2B;--t-warn-l:#FBF3E4;--t-neg:#C8463D;--t-neg-l:#FBEFED}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px;line-height:1.6}
+.bar h1{font-size:17px}
+.vw button{font-size:14px;padding:0 14px}
+h2{font-size:18px}
+.lead{font-size:13.5px}
+.lb{font-size:13px}
+.seg button,.btn{font-size:14px}
+input[type=number],select,textarea{font-size:15px}
+.msg{font-size:14px}.note{font-size:12.5px}
+.lines table{font-size:13.5px}.lines th{font-size:12.5px}
+.tg{font-size:12.5px}
+/* 요약 세 칸 — 옅은 회색은 종이에서 대비가 모자라(4.19) 한 톤 진하게 · 글씨도 전·후 옷 크기로 */
+.csum div{font-size:13.5px;color:#4E5968}.csum b{font-size:26px}
 </style>
 </head>
 <body>

@@ -1,5 +1,5 @@
 /* ⏱ <b>금리에서 비과세까지 — 50분 강의 29장</b>
-   판 X1064 · 사장님 말씀 2026-12-19 「더 자세히 준비해서 50분 교육 자료 만들어줘」 → (고르심) 「금리 · 연금 · 비과세」
+   판 X1067 · 사장님 말씀 2026-12-19 「더 자세히 준비해서 50분 교육 자료 만들어줘」 → (고르심) 「금리 · 연금 · 비과세」
    몸: app/재무설계/금리에서_비과세까지_50분.html · 그림 · 숫자(RT 표)는 finacad-core.js 한 곳 · 넘기기는 finacad-deck.js 한 곳
    37장(84분 · check-ratedeck) 의 뼈대를 50분으로 줄이고 장마다 강사 대본을 자세히 쓴 판입니다.
 
@@ -179,7 +179,7 @@ const left = HARD.filter(w => plain.includes(w));
 is(left.length === 0, '어려운 말은 풀이표 · 괄호 · 출처 · 대본 안에서만' + (left.length ? ' — 밖에 ' + left.join(' · ') : ''));
 is(((secs[1] || '').match(/<tr><td>/g) || []).length === 8, '풀이표 여덟 줄');
 
-console.log('[9] 시그널플래너 옷 · 읽는 법 · 움직임 (판 X1065 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」)');
+console.log('[9] 시그널플래너 옷 · 읽는 법 · 움직임 (판 X1068 · 사장님 말씀 2026-12-19 「이거를 이제 시그널플래너 테마로 해보자 3번으로 가되 말을 정말 쉽게」)');
 is(/<html[^>]*class="sig"/.test(h) && /html\.sig\[data-skin\]\{[^}]*--ac:#5025FF/.test(h) && /--paper:#F2F3F6/.test(h), '시그널 옷 — 보라 #5025FF · 바탕 #F2F3F6 (판 X832 에서 재어 온 값)');
 const hows = secs.map(s => { const f = fig(s); if (!f) return null; const m = s.match(/<div class="vis" data-fig="[^"]+"><\/div>\s*<p class="how">([\s\S]*?)<\/p>/); return m ? txt(m[1]) : ''; }).filter(x => x !== null);
 is(hows.length === 19 && hows.every(x => /^읽는 법/.test(x) && x.length > 25), '그림 19개마다 바로 아래 「읽는 법」 한 줄 (지금 ' + hows.filter(x => /^읽는 법/.test(x)).length + ')');
