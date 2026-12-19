@@ -133,8 +133,8 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       const all = document.querySelectorAll('#cv2Send'); return s ? { tx: s.innerText.replace(/\s+/g, ' '), n: all.length,
         afterRes: (() => { const r = [...document.querySelectorAll('[data-res], .cv2 .r1c button')].filter(b => !/약속 잡혔어요/.test(b.textContent))[0]; return !r || !!(r.compareDocumentPosition(s) & 4); })() } : null; });
     if (E1.none) is(false, '[E] 카드에 「💬 이 말로 보내기」 단추가 없음 ← ' + E1.btns);
-    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /카드에서 넘어옴/.test(B1.tx), '[E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
-    is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사도 여기서/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳 · 단추 「💬 카톡으로 보내기」(고쳐 쓰기 · 다른 글 · 복사는 그 안)');
+    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /추천 · 🎣 상품전략기/.test(B1.tx), '[E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
+    is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사/.test(B1.tx) && !/카드에서 넘어옴/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳 · 단추 「💬 카톡으로 보내기」(고쳐 쓰기 · 다른 글 · 복사는 그 안)');
     /* 그 단추가 정말 보내기 화면을 열고, 거기 맨 앞이 그 글인가 — 「복사」 · 「다른 글」 을 따로 안 둔 대신 */
     const B2k = await Q(() => { const k = document.querySelector('#cv2Send .kk'); if (k) k.click(); return !!k; });
     await page.waitForTimeout(500);

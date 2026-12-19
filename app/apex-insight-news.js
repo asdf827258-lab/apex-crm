@@ -1822,8 +1822,35 @@
     who: function (cid, cls) {   /* 이분께 — 오늘 고객 카드 · 고객 한 장 */
       if (!cid) return '';
       return '<button type="button" class="' + (cls || 'qnews') + '" onclick="inwNwsOpen(\'\',\'' + E(cid) + '\')"><b>📰 이분께 보낼 뉴스</b><span>상황에 맞게 추천 · 고르기</span><i>›</i></button>';
-    }
+    },
+    say: nwsSay
   };
+  /* 💬 보낼 말 테마 — 📜 정책 · 📦 상품 · 💰 금리 · 🌐 오늘 뉴스 (판 X1060)
+     사장님 말씀 2026-12-19 「카톡이 상품전략기 말만 있고 상품정책뉴스나, 4년분급 관리 등 여러가지 테마로 선택할수 있도록 하기로 했잖아」.
+     ★ 고르는 자 · 글은 있던 것 그대로 — 뉴스 고르기(nwsBuild · 이분 상황 점수) · 카톡 문구(msgText · 고른 말투) 한 곳씩 (5번).
+       갈래마다 맨 위 하나만 · 기사는 제목 · 언론사 · 주소를 그대로 붙임(9번) · 기사가 없는 갈래는 안 세움(지어내지 않음 · 1번).
+     ★ 서버 안 부름(nwsLive 는 이 기기에 받아 둔 것) · 고객 창이 그릴 때마다 부르므로 1분 기억(nwsRecNow 와 같은 꼴 · 7번). */
+  var NWS_SAY = { k: '', at: 0, L: null }, NWS_SAY_T = { prod: ['📦', '상품 소식'], pol: ['📜', '정책 뉴스'], rate: ['💰', '금리 뉴스'], today: ['🌐', '오늘 뉴스'] };
+  function nwsSay(cid) {
+    var k = (cid || '') + '|' + kToday() + '|' + nwsLive().length + '|' + mkPicks().length + '|' + msgTone() + '|' + (NWS.D ? 1 : 0), now = Date.now();
+    if (NWS_SAY.k === k && now - NWS_SAY.at < 60000) return NWS_SAY.L.slice();
+    var D = null, out = [], seen = {}, tone = msgTone();
+    try { D = nwsBuild({ cid: cid || '', D: NWS.D || WEEK.D || null }); } catch (e) { D = null; }
+    var add = function (x, star) {
+      if (!x || !x.title || seen[x.title]) return; seen[x.title] = 1;
+      var T0 = NWS_SAY_T[x.tab] || ['📰', '뉴스'], P = x.tab === 'prod' ? { cat: x.cat, title: x.title } : { _pol: nwsPol(x), title: x.title };
+      out.push({ lb: T0[0] + ' ' + T0[1], th: 'news', tab: x.tab, rec: !!star,   /* ⭐ 는 고객 창이 맨 앞 하나에만 붙임 — 두 별이 서면 어느 것이 추천인지 헷갈림 */
+        note: x.title + (x.source ? ' — ' + x.source : '') + (x.why && x.why.length ? ' · ' + x.why[0] : ''),
+        text: function () {
+          var t = msgText(P, tone);
+          if (x.link) t += '\n\n[읽어 보실 만한 기사]\n' + x.title + (x.source ? ' — ' + x.source : '') + '\n' + x.link;
+          return t;
+        } });
+    };
+    if (D) { add(D.rec, 1); ['pol', 'prod', 'rate', 'today'].forEach(function (t) { add((D[t] || [])[0]); }); }
+    NWS_SAY = { k: k, at: now, L: out };
+    return out.slice();
+  }
   (function () {
     if (typeof window.renderNewsLive === 'function') {
       var _rn = window.renderNewsLive;

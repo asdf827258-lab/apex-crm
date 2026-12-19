@@ -837,7 +837,7 @@
   }
   /* 🧭 판 X1058 — B <b>💬 보낼 말</b>을 결과 바로 밑에(사장님 말씀 2026-12-18 「이 흐름대로 만들기」 · 목각 오늘_눌러보기).
      ★ 글은 있던 sayItems 한 곳(이분께 맞춘 글 · 여정 오늘 칸 TA 글 · 안부) — 오늘 카드에서 「💬 이 말로 보내기」 를 눌러 왔으면
-       그 카드의 🎣 한 줄(HM_DOOR · HV2_PASS)을 맨 위에 「🎣 카드에서 넘어옴」 으로. 보내기 화면은 MSG_V2 하나(「보냈어요」 = 접촉 기록 한 줄).
+       그 카드의 🎣 한 줄(HM_DOOR · HV2_PASS)을 맨 위에 「⭐ 추천 · 🎣 상품전략기」 로(판 X1060). 보내기 화면은 MSG_V2 하나(「보냈어요」 = 접촉 기록 한 줄).
      ★ 「다른 글 고르기」 = 같은 보내기 화면의 글 목록 + 📰 이분께 맞는 뉴스(🔎 이분 자세히 맨 위 그 칸)를 폄. 새 저장 없음. */
   function passOf(c) {
     var P = g.HV2_PASS, d = dbRow();
@@ -845,11 +845,45 @@
     if ((P.cid && P.cid === c.id) || (P.db && d && d.id === P.db)) return P.t;
     return '';
   }
-  function sendItems(c) {
-    var L = sayItems(c), t = passOf(c);
-    if (t) L.unshift({ lb: '🎣 카드에서 넘어옴', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return t; } });
+  /* 💬 판 X1060 — <b>테마로 고르기</b> (사장님 말씀 2026-12-19 「카톡이 상품전략기 말만 있고 상품정책뉴스나, 4년분급 관리 등
+     여러가지 테마로 선택할수 있도록 하기로 했잖아」). ⭐ 추천 하나를 맨 앞에 · 나머지는 테마 칩으로 보내기 화면(MSG_V2)에서 고름.
+     🎣 상품전략기(카드에서 넘어온 한 줄) · 📆 4년 관리(mstOf · mstSay — 그 달 마디 글 + 기사) · 🙋 이분께 맞춘 글 ·
+     📜 정책 · 📦 상품 · 💰 금리 · 🌐 오늘 뉴스(INW_NWS.say — 뉴스 창과 같은 고르는 자 · 같은 카톡 문구) · 📜 단계 첫 마디 · ☕ 안부.
+     ★ 글은 모두 있던 원본에서만 — 원본이 비면 그 테마는 안 섬(지어내지 않음 · 1번). 새 저장 없음 · 서버 안 부름. */
+  function keepItem(c) {
+    var r = T(function () { return g.mstOf({ id: c.id }); }, null), x = r && (r.due || r.next);
+    if (!x || !x.step || typeof g.mstSay !== 'function') return null;
+    var m = x.step.m, t = T(function () { return g.mstSay(c.id, m); }, '');
+    if (!t) return null;
+    return { lb: '📆 4년 관리 · ' + m + '개월째', th: 'keep', due: !!r.due,
+      note: (x.step.t || '') + (r.due ? ' — 지금 연락할 때예요' : ' — ' + (x.at || '') + ' 마디 · 미리 보기'), text: function () { return t; } };
+  }
+  function star(L) {
+    var a = L[0], b = {}, k;
+    if (!a) return L;
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) b[k] = a[k];
+    b.lb = '⭐ 추천 · ' + String(a.lb).replace(/^⭐\s*/, ''); L[0] = b;
     return L;
   }
+  function sendItems(c) {
+    var S = sayItems(c), t = passOf(c), K = keepItem(c), N = T(function () { return g.INW_NWS.say(c.id); }, []) || [], L = [];
+    var mine = S.filter(function (x) { return /^🙋/.test(x.lb); }), rest = S.filter(function (x) { return !/^🙋/.test(x.lb); });
+    if (t) L.push({ lb: '🎣 상품전략기', th: 'pass', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return t; } });
+    if (K && K.due) L.push(K);
+    L = L.concat(mine, N, rest);
+    if (K && !K.due) L.push(K);
+    return star(L);
+  }
+  function themeSum(L) {   /* 「⭐ 🎣 📆 📜 💰 ☕」 — 글이 아니라 <b>테마</b> 그림만(안부 여럿은 ☕ 하나 · 같은 그림은 한 번) */
+    var o = [], seen = {};
+    L.forEach(function (x, i) {
+      var e = x.th === 'pass' ? '🎣' : x.th === 'keep' ? '📆' : x.th === 'news' ? ({ prod: '📦', pol: '📜', rate: '💰', today: '🌐' }[x.tab] || '📰') :
+        /^(⭐ 추천 · )?🙋/.test(x.lb) ? '🙋' : x.k ? '💬' : '☕';
+      if (!seen[e]) { seen[e] = 1; o.push(e); }
+    });
+    return o.join(' ');
+  }
+
   function sendHtml(c) {
     if (!g.MSG_V2) return '';
     var L = sendItems(c), it = L[0]; if (!it) return '';
@@ -858,13 +892,16 @@
       /* 말풍선은 두 줄까지 — 빈 줄은 접고 · 다 보는 것은 보내기 화면에서 (첫 화면 한 장 · check-onepage) */
       '<div class="bub"><span>' + E(tx.replace(/\n\s*\n+/g, '\n')) + '</span></div>' +
       /* 단추 하나 — 「📋 복사」 · 「다른 글 고르기」 는 따로 안 둡니다: 보내기 화면(MSG_V2)이 고쳐 쓰기 · 다른 글 · 복사를 다 합니다 (5번 · 같은 일 두 단추) */
-      '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기<small>고쳐 쓰기 · 다른 글 ' + L.length + '개 · 복사도 여기서</small></button></div></div>';
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기<small>테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · 고쳐 쓰기 · 복사</small></button></div></div>';
   }
   function sendGo(ch) {
     var c = cur(); if (!c || !g.MSG_V2) return;
-    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말', ch: ch || 'kakao', items: sendItems(c),
+    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말 · 테마 고르기', ch: ch || 'kakao', items: sendItems(c),
       onSent: function (it, chn) {
-        try { g.cmTouchAdd(c.id, (it && it.k ? 'TA 카톡 · ' : '안부 · ') + strip(it ? it.lb : '').replace(/^\S+\s/, ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
+        /* 접촉 기록 한 줄 — 어느 테마로 보냈는지(판 X1060): 🎣 상품전략 · 📆 4년 관리 · 📰 뉴스 · TA · 안부 */
+        var pre = !it ? '안부 · ' : it.th === 'pass' ? '상품전략 · ' : it.th === 'keep' ? '' : it.th === 'news' ? '뉴스 · ' : it.k ? 'TA 카톡 · ' : '안부 · ';
+        var lb = strip(it ? it.lb : '').replace(/^⭐ 추천 · /, '').replace(/^\S+\s/, '');
+        try { g.cmTouchAdd(c.id, pre + lb + (it && it.th === 'news' && it.note ? ' — ' + String(it.note).split(' — ')[0].slice(0, 40) : ''), chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); } catch (e) {}
       } });
   }
   /* 🧭 판 X1058 — B · E · J 를 <b>배정 DB 창</b>(index.html cusDbHtml · CRM 에만 있는 분)에도. 오늘 카드의 대부분이 이 분들입니다.
@@ -873,10 +910,12 @@
   var DBS = null;
   function dbItems(r) {
     var out = [], P = g.HV2_PASS;
-    if (P && P.t && P.db && P.db === r.id) out.push({ lb: '🎣 카드에서 넘어옴', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return P.t; } });
+    if (P && P.t && P.db && P.db === r.id) out.push({ lb: '🎣 상품전략기', th: 'pass', note: '오늘 카드의 꺼낼 한 줄(상품전략기 · 이번 달)', text: function () { return P.t; } });
     var S = T(function () { return g.APEX_STAGE.script(r.stage, r.source); }, null);
     if (S && S.say) out.push({ lb: '📜 ' + (S.t || (r.stage + ' 첫 마디')), note: 'TA 스크립트 · 이분 단계', text: function () { return S.say; } });
-    return out;
+    /* 💬 판 X1060 — 배정 DB 분께도 뉴스 테마(이분 기록이 고객 명단에 없으니 오늘 추천 기준 · 4년 관리는 계약 고객만이라 안 섬) */
+    out = out.concat(T(function () { return g.INW_NWS.say(''); }, []) || []);
+    return star(out);
   }
   function dbSendHtml(r) {
     if (!r || !r.id) return '';
@@ -888,7 +927,7 @@
     return '<div class="cv2 cv2db">' + ap + (tx ? '<div class="snd" id="cv2Send"><div class="sec1"><b>💬 보낼 말</b><small>' + E(it.lb) + '</small></div>' +
       '<div class="bub"><span>' + E(tx.replace(/\n\s*\n+/g, '\n')) + '</span></div>' +
       /* 고객 창과 같은 꼴 — 단추 하나(보내기 화면이 고쳐 쓰기 · 다른 글 · 복사). 글이 하나뿐이면 「💬 보낼 말 모음」 으로 가는 줄만 */
-      '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>고쳐 쓰기 · ' + (L.length > 1 ? '다른 글 ' + L.length + '개 · ' : '') + '복사도 여기서</small></button></div>' +
+      '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>' + (L.length > 1 ? '테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · ' : '') + '고쳐 쓰기 · 복사</small></button></div>' +
       (L.length < 2 && typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
   }
   function dbSend() {
