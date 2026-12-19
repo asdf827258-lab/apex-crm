@@ -183,7 +183,7 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const cv0 = await solo.evaluate(() => ({ n: document.getElementById('cvName').textContent, g: document.getElementById('cvGuide').hidden,
     img: document.getElementById('cvPhoto').hidden }));
   ok(cv0.n === '담당 컨설턴트' && !cv0.g && cv0.img, '소개가 없으면 이름을 지어내지 않고 「내 소개」 로 안내한다');
-  /* 판 X1068 — 사장님 말씀 (2026-12-19) 「사진이 안 바뀌어 보여」: 혼자 열린 덱(표지 칸을 빌려 올 곳이 없음)에서도
+  /* 판 X1069 — 사장님 말씀 (2026-12-19) 「사진이 안 바뀌어 보여」: 혼자 열린 덱(표지 칸을 빌려 올 곳이 없음)에서도
      사진이 4:5 칸 안에 선다 — 위쪽 공용 .ph(min-height:360)가 칸을 늘려 사진이 이름 위로 넘쳤다 */
   const ph0 = await solo.evaluate(() => new Promise(r => {
     window.postMessage({ t: 'apex:intro', data: { name: '홍길동', photo: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#456"/></svg>') } }, location.origin);
@@ -248,9 +248,9 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     }, 300));
   });
   ok(cl2.on && cl2.star && cl2.name === '홍길동' && cl2.facts >= 2 && !cl2.old, '맺음 오른쪽 — 보장분석 표지의 STARRING 칸을 그대로 빌려 온다 (이름 ' + cl2.name + ' · 스펙 ' + cl2.facts + '칸 · 따로 그린 카드는 숨음)');
-  ok(cl2.cv.on && cl2.cv.name === '홍길동' && !cl2.cv.own, '가족 설계 표지도 같은 소개 칸을 빌려 온다 — 따로 그린 사진 · 이름은 숨는다 (판 X1068)');
-  /* 판 X1069 — 「원래 보장분석 상담자료 표지로 … 처음 수정전!」 · 빌려 온 것은 표지 한 장을 <b>통째로</b> 줄인 그림(1440×900 판 · 16:10) */
-  ok(cl2.full && Math.abs(cl2.ar - 1.6) < 0.05, '맺음 오른쪽은 처음 그대로의 표지 한 장을 줄인 그림 — 판 ' + (cl2.full ? '1440×900' : '아님') + ' · 비율 ' + cl2.ar.toFixed(2) + ' (판 X1069)');
+  ok(cl2.cv.on && cl2.cv.name === '홍길동' && !cl2.cv.own, '가족 설계 표지도 같은 소개 칸을 빌려 온다 — 따로 그린 사진 · 이름은 숨는다 (판 X1069)');
+  /* 판 X1070 — 「원래 보장분석 상담자료 표지로 … 처음 수정전!」 · 빌려 온 것은 표지 한 장을 <b>통째로</b> 줄인 그림(1440×900 판 · 16:10) */
+  ok(cl2.full && Math.abs(cl2.ar - 1.6) < 0.05, '맺음 오른쪽은 처음 그대로의 표지 한 장을 줄인 그림 — 판 ' + (cl2.full ? '1440×900' : '아님') + ' · 비율 ' + cl2.ar.toFixed(2) + ' (판 X1070)');
   ok(cl2.font === cl2.srcFont && cl2.size >= 34 && !cl2.edit, '빌려 온 칸이 표지와 같은 옷을 입는다 (글꼴 같음 · 이름 ' + cl2.size + 'px) · 고객 앞이라 「고치기」 단추는 안 선다');
   ok(/끝까지 곁에 있겠습니다\.<br>&lt;b&gt;홍길동&lt;\/b&gt; 드림/.test(cl2.big) && !cl2.tag, '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로 · 날글은 글자 그대로)');
 

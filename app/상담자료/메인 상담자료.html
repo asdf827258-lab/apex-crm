@@ -3106,7 +3106,7 @@
     /* ═══ 판 X1044 — 표지 한 장 (왼쪽 보고서 · 오른쪽 담당 컨설턴트) ═══
        위 · 아래 여백(--s1t · --s1b)은 s1Fit() 이 붙박이 띠를 재어 줍니다 — 띠가 바뀌어도 여기 숫자를 고치지 않습니다 */
     #presentation #s1{ padding:0 !important; }
-    /* 판 X1069 — 「내 소개」 가 있으면 처음 그대로의 STARRING 판(apex-deck.js · 검은 판 · 왼쪽 큰 사진 · 오른쪽 금 이름)이 표지 전체를 씁니다.
+    /* 판 X1070 — 「내 소개」 가 있으면 처음 그대로의 STARRING 판(apex-deck.js · 검은 판 · 왼쪽 큰 사진 · 오른쪽 금 이름)이 표지 전체를 씁니다.
        사장님 말씀 (2026-12-19) 「원래 보장분석 상담자료 표지로 만들어줘 처음 수정전!」 — 왼쪽 보고서 · 오른쪽 칸(#s1Me)은 「내 소개」 가 없을 때만 */
     /* 보이는 칸 자체를 띠 사이에 둡니다 — 여백(padding)으로 두면 넘칠 때 띠 밑으로 비쳐 보입니다 */
     #s1 .s1pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); max-width:none; width:auto;
@@ -3126,7 +3126,7 @@
     #s1 .s1-why li small{ font-size:13px; color:#cfd8e6; }
     @media (max-width:900px){ #s1 .s1-why ul{ grid-template-columns:1fr; gap:6px; } #s1 .s1-why li{ flex-direction:row; align-items:baseline; gap:8px; padding:8px 10px; } #s1 .s1-why li small{ display:none; } }
     @media print{ #s1 .s1-why{ display:block; } }
-    /* 판 X1069 — STARRING 판 위의 「왜 저에게」: 넘기면 오른쪽 이력(한 줄 · LICENSE · 태그)이 비켜 서고 그 자리에 세 가지가 섭니다 */
+    /* 판 X1070 — STARRING 판 위의 「왜 저에게」: 넘기면 오른쪽 이력(한 줄 · LICENSE · 태그)이 비켜 서고 그 자리에 세 가지가 섭니다 */
     #presentation #s1>.apex-star-wrap .as-chips{ border:0 !important; padding:0 !important; background:transparent !important; }
     #presentation #s1.apex-star>#s1Why{ position:absolute; z-index:5; right:clamp(26px,3.6vw,52px); bottom:calc(var(--s1b,150px) + 4px); width:min(50%,660px);
       margin:0; padding:18px 20px; border:1px solid rgba(212,185,120,.45); background:rgba(8,8,10,.86); text-align:left; }
@@ -15597,7 +15597,7 @@ ${JSON.stringify(insurances.map(i => ({
      사장님 말씀 (2026-12-18) 「표지 봐봐」 — 「APEX 사업단」 이 위 상담 탭 밑에, 네 가지 소개가 아래 넘김 띠 밑에
      깔려 있었고, 「내 소개」 가 있으면 검은 STARRING 판이 왼쪽 절반을 비운 채 섰습니다.
      · s1Fit — 위 · 아래 붙박이 띠를 <b>재어서</b> 표지 여백(--s1t · --s1b)을 줍니다. 띠 높이를 여기 적어 두지 않습니다.
-     · STARRING 표지(apex-deck.js 가 #s1 에 붙임)는 판 X1069 부터 다시 표지 전체를 씁니다(처음 그대로) — 오른쪽 칸(#s1Me)은 「내 소개」 가 없을 때만.
+     · STARRING 표지(apex-deck.js 가 #s1 에 붙임)는 판 X1070 부터 다시 표지 전체를 씁니다(처음 그대로) — 오른쪽 칸(#s1Me)은 「내 소개」 가 없을 때만.
      · 🔑 API 단추는 ✏️ 이름 단추 오른쪽 끝에 붙습니다 — 이름이 길면 겹치던 자리.                        */
   (function () {
     var s1 = document.getElementById('s1'), me = document.getElementById('s1Me');
@@ -15627,7 +15627,7 @@ ${JSON.stringify(insurances.map(i => ({
       if (!n || !a || !vis(n)) return;
       a.style.left = Math.round(n.getBoundingClientRect().right + 8) + 'px';
     }
-    /* 판 X1069 — STARRING 판은 옮기지 않습니다(처음 그대로 표지 전체). 예전에 옮겨 둔 것이 있으면 되돌립니다.
+    /* 판 X1070 — STARRING 판은 옮기지 않습니다(처음 그대로 표지 전체). 예전에 옮겨 둔 것이 있으면 되돌립니다.
        「왜 저에게」 칸은 판이 있으면 표지 바로 아래(#s1 의 자식)로, 없으면 왼쪽 보고서 칸 안으로 */
     function slot() {
       var w = me.querySelector('.apex-star-wrap');

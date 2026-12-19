@@ -539,7 +539,7 @@ td.no{color:#c9c3dc}
 .pb .prep{margin-top:44px;font-size:15px;letter-spacing:.14em;color:#bfb196;text-transform:uppercase}
 .pb .prep b{color:#f3ead6;letter-spacing:0;text-transform:none;font-size:18px;margin:0 14px 0 6px}
 .pbr{display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(200,173,116,.45);padding-left:48px}
-/* 판 X1068 — 위쪽 공용 .ph(min-height:360 · 둥근 모서리)가 이 칸을 길게 늘려 사진이 칸 밖으로 넘쳤다. 4:5 그대로 */
+/* 판 X1069 — 위쪽 공용 .ph(min-height:360 · 둥근 모서리)가 이 칸을 길게 늘려 사진이 칸 밖으로 넘쳤다. 4:5 그대로 */
 .pbr .ph{width:240px;aspect-ratio:4/5;min-height:0;max-height:none;border-radius:0;border:1px solid #c8ad74;padding:6px;display:grid;place-items:center;background:rgba(255,255,255,.03);overflow:hidden}
 .pbr .ph{position:relative}.pbr .ph img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;display:block}
 .pbr .ph img[hidden],.pbr .ph span[hidden]{display:none}  /* 판 X1044 — display:block 이 hidden 을 이겨 빈 사진 칸에 깨진 그림 · 「담당 컨설턴트 사진」 글이 떴습니다 */
@@ -715,7 +715,7 @@ td.no{color:#c9c3dc}
 .close2.star .pact{margin-top:30px;flex-wrap:nowrap}.close2.star .pq{font-size:21px;margin-right:2px}.close2.star .pchip{font-size:18px;padding:8px 20px;white-space:nowrap}
 .close2.star .cl-me{display:none}
 .starbox{position:relative;width:100%;aspect-ratio:16/10;align-self:center;overflow:hidden;background:#08080A;border:1px solid rgba(200,173,116,.6);box-shadow:0 18px 44px rgba(0,0,0,.45)}.starbox[hidden]{display:none}
-/* 판 X1069 — 보장분석 표지(STARRING)를 처음 그대로 작게 — 1440×900 판을 통째로 줄여 그림처럼 띄운다 */
+/* 판 X1070 — 보장분석 표지(STARRING)를 처음 그대로 작게 — 1440×900 판을 통째로 줄여 그림처럼 띄운다 */
 .starbox .sbx-in{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;transform:scale(var(--ss,.4))}
 /* 표지도 같은 칸을 빌려 온다 — 빌려 오면 이 덱이 따로 그린 사진 · 이름은 숨는다 */
 .pb.star{grid-template-columns:minmax(0,1fr) 600px;gap:56px}.pb.star .pbr>:not(#cvStar){display:none}
@@ -1441,7 +1441,7 @@ function prof(o){
  if(typeof o.closing==='string'&&o.closing.trim())$('clBig').innerHTML=o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>');
  borrowCover();
 }
-/* 판 X1066 · X1069 — 맺음 오른쪽 · 가족 표지 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지(STARRING · 「내 소개」 의
+/* 판 X1066 · X1070 — 맺음 오른쪽 · 가족 표지 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지(STARRING · 「내 소개」 의
    이름 · 직함 · 한 줄 · LICENSE · ON AIR · CAREER · 태그 · 사진)를 <b>처음 그대로</b> 작게 줄여 그림처럼 띄운다(사장님 말씀 2026-12-19).
    짓는 곳은 apex-deck.js 하나, 스펙을 고치는 곳도 「내 소개」 하나 (5번). 그 옷도 저쪽 규칙을 그대로 옮겨 입힌다.
    표지가 없는 곳(혼자 열림 · 보험추천에서 열림)에서는 .cl-me 가 대신 선다 */
