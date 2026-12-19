@@ -24,6 +24,7 @@
      [3] ★  내 소개를 넣으면 <b>표지 칸 안에</b> 서나 (따로 빈 장이 안 되나)
      [4] ★  인쇄에서 표지가 키를 갖나 (떠 있으면 0 이 되어 다음 장과 겹칩니다)
      [5] ★  가족 설계 표지 — 사진이 없을 때 깨진 그림이 안 보이나
+     [7] ★  (판 X1060) 「내 소개」 의 약력이 표지에 선다 — 한 줄에 하나 · 표지 칸 안 · 폰은 두 줄 · 날글은 글자 그대로
 */
 'use strict';
 const { chromium } = require('playwright');
@@ -46,7 +47,9 @@ const is = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (!ok
 const PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#8a9bb0"/></svg>');
 const intro = photo => ({ photo, name: '홍길동', nameEn: 'HONG GIL DONG', title: '보장분석 전문가', org: '견본지점',
   issue: 'No.01', motto: '한 사람에게 꼭 맞는 보장을 설계합니다.', license: '생명·손해', career: '상담 7년', onair: '',
-  tags: '보장분석', team: 'TEAM SAMPLE' });
+  tags: '보장분석', team: 'TEAM SAMPLE',
+  /* 판 X1060 — 약력 (한 줄에 하나 · 쉼표는 안 자른다 · 날글은 글자 그대로) */
+  bio: 'MDRT 3년 연속\nAFPK, CFP 보유\n보험 상담 12년\n<i>손해사정사</i>와 함께하는 보상 지원' });
 
 const srv = http.createServer((q, s) => {
   const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -87,6 +90,9 @@ srv.listen(0, async () => {
     const st = document.querySelector('#s1 .apex-star-wrap');
     if (st && vis(st)) out.star = !!pb.contains(st);
     const me = document.getElementById('s1Me'); out.me = me && vis(me) ? Math.round(me.getBoundingClientRect().height) : 0;
+    const li = [...document.querySelectorAll('#s1 .as-bio li')].filter(vis);
+    out.bio = { n: li.length, txt: li.map(e => e.textContent), tag: !!document.querySelector('#s1 .as-bio li i'),
+      out: li.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > P.b + 4 || r.top < P.t - 4; }).length };
     return out;
   }, CHROME);
 
@@ -141,6 +147,14 @@ srv.listen(0, async () => {
   }
 
   const errs = R.flatMap(([, , , e]) => e);
+  head('[7] ★  (판 X1060) 약력이 표지에 선다');
+  R.filter(([, ph]) => ph !== null).forEach(([n, , m]) => {
+    const phone = /폰/.test(n), b = m.bio || { n: 0, txt: [], out: 0 };
+    /* 폰은 표지 칸이 위아래로 넘겨 보는 칸이라(overflow-y:auto) 「보이는 높이 밖」 은 잴 것이 아닙니다 — 넓은 화면만 잽니다 (8번 · 헛것) */
+    is(b.n === (phone ? 2 : 4) && b.txt[1] === 'AFPK, CFP 보유' && !b.tag && (phone || b.out === 0),
+      n + ' — 약력 ' + b.n + '줄' + (b.out ? ' · 표지 칸 밖 ' + b.out : '') + (b.tag ? ' · 날글이 태그로 읽힘' : '') + ' (' + b.txt.join(' / ') + ')');
+  });
+
   head('[6] 페이지 오류');
   is(!errs.length, errs.length ? errs.slice(0, 3).join(' | ') : '없음');
 

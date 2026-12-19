@@ -28,6 +28,8 @@
      ②③ 은 이 파일이 iframe 밖에서 혼자 열렸을 때를 위한 대비다. */
   var INTRO = {
     name: '', title: '', org: '', years: '', phone: '', email: '', motto: '', tags: '', bio: '',
+    /* 판 X1060 — 맺음 장 큰 글(클로징 멘트). 비면 덱의 기본 말이 선다 */
+    closing: '',
     /* 표지(STARRING)에만 쓰는 값들 */
     nameEn: '', license: '', onair: '', career: '', issue: '', team: '',
     photo: '', photo2: '', photo3: ''
@@ -468,6 +470,9 @@
       return t.replace(/^\s+|\s+$/g, '');
     }).filter(Boolean);
   }
+  function bioLines() {
+    return ('' + (INTRO.bio || '')).split(/\n/).map(function (t) { return t.replace(/^\s+|\s+$/g, ''); }).filter(Boolean).slice(0, 6);
+  }
   function station(t) { return ('' + t).split(/[「\s]/)[0] || ''; }
   /* 이름을 못 받았으면 로마자를 억지로 만들지 않는다 — 틀린 이름은 안 쓰는 게 낫다 */
   function coverPhotos() {
@@ -534,6 +539,10 @@
       'border:1px solid rgba(212,185,120,.26);display:block}',
       '.as-cap{margin-top:6px;font-size:10.5px;color:rgba(226,214,190,.80);text-align:left;',
       'font-family:"Noto Sans KR",sans-serif;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.as-bio{margin-top:20px;padding-top:14px;border-top:1px solid rgba(212,185,120,.28)}',
+      '.as-bio ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}',
+      '.as-bio li{font-size:clamp(13px,1.12vw,16px);color:#EEE6D3;line-height:1.5;font-family:"Noto Sans KR",sans-serif;font-weight:500}',
+      '.as-bio li::before{content:"";display:inline-block;width:14px;height:1px;vertical-align:5px;margin-right:10px;background:#C8A25B}',
       '.as-cap i{color:#EF4444;font-style:normal;margin-right:4px}',
       '.as-edit{position:absolute;right:18px;bottom:52px;z-index:4;padding:5px 13px;border-radius:999px;',
       'border:1px solid rgba(212,185,120,.36);background:rgba(255,255,255,.05);color:#E8DCC0;',
@@ -578,6 +587,9 @@
         (INTRO.nameEn ? '<div class="as-en">' + esc(INTRO.nameEn) + '</div>' : '') +
         (INTRO.title ? '<div class="as-role">' + esc(INTRO.title) + '</div>' : '') +
         (INTRO.motto ? '<div class="as-quote">“' + esc(INTRO.motto) + '”</div>' : '') +
+        /* 판 X1060 — 「내 소개」 의 경력·자격(약력)을 표지에. 줄바꿈 한 줄이 한 줄 (쉼표로는 안 자른다) · 여섯 줄까지 · 비면 안 선다 */
+        (bioLines().length ? '<div class="as-bio"><div class="as-fl">PROFILE · 약력</div><ul>' +
+          bioLines().map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>' : '') +
         (facts.length ? '<div class="as-rule"></div><div class="as-facts">' +
           facts.map(function (f) {
             return '<div class="as-fact"><div class="as-fl">' + f.l + '</div>' +

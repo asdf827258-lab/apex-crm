@@ -16,7 +16,7 @@
    연금까지 터치해서 그 무엇도 나에게 맡기도록 … 보장분석 상담자료의 멋스러운 표지와 합쳐서 … 우리가 왜다른지 합쳐서」
      [8] 옷 두 벌 — 표지 · 맺음은 밤색 판(그러데이션) · 본문은 흰 종이 · 제목은 명조 · 장마다 갈래 머리글 · 옛 색 이름 0
      [9] 표지 설계사 소개 — 보장분석 상담자료의 소개가 그대로 넘어온다 · 비어 있으면 지어내지 않고 「내 소개」 로 안내
-     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문)
+     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(가족 한 장) · 맺음(처음 질문 회수 · 클로징 멘트 · 약력)
    사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
      [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
           (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
@@ -192,27 +192,37 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const w = at('우리가 왜 다른가'), p = at('노후까지'), m = at('맡기시면');
     const n4 = document.querySelectorAll('#rc .n')[3], rc4 = n4 ? [...n4.childNodes].filter(x => x.nodeName !== 'I').map(x => x.textContent).join('') : '';
     return { rows: w.querySelectorAll('tbody tr').length, src: /머니투데이/.test(w.textContent), pt: p.textContent,
-      now: document.getElementById('penNow').textContent, rc4, dq: m.querySelectorAll('#dq>div').length };
+      now: document.getElementById('penNow').textContent, rc4, fam: m.querySelectorAll('#fam1>div').length };
   });
   ok(nw.rows >= 5 && nw.src, '왜 다른가 — 다섯 줄 · 통계는 출처까지 (' + nw.rows + '줄)');
   ok(/요건 충족 시/.test(nw.pt) && /세무 전문가/.test(nw.pt) && !/\d+\s*만원\s*까지|\d+세\s*이상/.test(nw.pt), '노후까지 — 세금은 요건 충족 시 · 한도 · 나이 숫자를 안 적는다 (2번)');
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
-  ok(nw.dq === 3, '맡기시면 — 세 가지만 여쭙는다');
-  /* 판 X1060 — 클로징 두 장 : 맡기시면 = 세 질문 + 세 걸음(고르시는 분은 고객) · 맺음 = 책임 + 「언제」 를 묻는 약속 · 망설임 대답은 대본에 */
+  /* 판 X1060 — 클로징 두 장 (다시) : 맡기시면 = 가족 한 장(사람마다 한 달 얼마 · 합계가 plan 과 같은 수) + 「이대로 / 조금 가볍게」,
+     맺음 = 처음 질문 회수 + 클로징 멘트(「내 소개」 에 적으면 그 말) + 「언제」 를 묻는 약속 · 오른쪽에 사진 · 약력 */
   const cl = await fr.evaluate(() => {
     const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
     const im = at('맡기시면'), ie = at('맺음'), cv = i => document.querySelectorAll('.cv')[i];
-    APEX.goTo(ie, true); APEX.full(ie);
-    const ch = [...cv(ie).querySelectorAll('.pact span')].map(e => ({ t: e.textContent, bg: getComputedStyle(e).backgroundColor }));
-    return { step: [...cv(im).querySelectorAll('.cstep li')].map(e => e.innerText.replace(/\s+/g, ' ')),
-      ch, nm: [].concat(APEX.note(im) || []).join(' '), ne: [].concat(APEX.note(ie) || []).join(' ') };
+    const num = t => parseFloat(String(t).replace(/[^\d.]/g, '')) || 0;
+    const cards = [...cv(im).querySelectorAll('#fam1>div')].map(e => num(e.querySelector('.fa').textContent));
+    return { cards, sum: cards.reduce((a, b) => a + b, 0), tot: num(document.querySelector('#famTot b').textContent),
+      ch: [...cv(im).querySelectorAll('.fch span')].map(e => e.textContent), q: document.getElementById('clQ').textContent,
+      big: document.getElementById('clBig').textContent, pc: [...cv(ie).querySelectorAll('.pact span')].map(e => ({ t: e.textContent, bg: getComputedStyle(e).backgroundColor })),
+      why: (window.FAM_WHY || {}).q || '', nm: [].concat(APEX.note(im) || []).join(' '), ne: [].concat(APEX.note(ie) || []).join(' ') };
   });
-  ok(cl.step.length === 3 && /권하지 않/.test(cl.step[0]) && /설계안 세 개/.test(cl.step[1]) && /고객님/.test(cl.step[2]), '맡기시면 — 오늘은 권하지 않음 → 설계안 세 개 → 고르시는 분은 고객님 (' + cl.step.length + '걸음)');
-  const chips = cl.ch.slice(1);
-  ok(cl.ch.length === 3 && /언제/.test(cl.ch[0].t) && chips.every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.ch.map(c => c.t).join(' / ') + ')');
+  ok(cl.cards.length >= 2 && Math.abs(cl.sum - cl.tot) < 0.6 && cl.ch.join('/') === '이대로/조금 가볍게', '맡기시면 — 가족 한 장 · 사람마다 더하면 합계와 같다 (' + cl.cards.join('+') + ' ≈ ' + cl.tot + ') · 「이대로 / 조금 가볍게」');
+  ok(!!cl.why && cl.q.indexOf(cl.why) >= 0 && /제가 기억하겠습니다/.test(cl.big), '맺음 — 첫 장 질문(FAM_WHY 한 곳)을 거둬들이고 기본 말이 선다');
+  ok(cl.pc.length === 3 && /언제/.test(cl.pc[0].t) && cl.pc.slice(1).every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.pc.map(c => c.t).join(' / ') + ')');
   ok(/생각해 볼게요/.test(cl.ne) && /부담/.test(cl.ne) && /충분/.test(cl.ne) && /상의/.test(cl.ne) && /이번 주가 편하세요/.test(cl.ne), '맺음 대본 — 망설임 네 가지에 다정한 대답 · 약속은 고르게 묻는다');
-  ok(/생활비랑 대출/.test(cl.nm) && /부담되세요/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 질문 하나에 답 하나 · 심사 결과에 따른다');
+  ok(/이 순서 그대로/.test(cl.nm) && /조금 가볍게/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 「이대로 / 조금 가볍게」 를 묻고 심사 결과에 따른다');
+  /* 「내 소개」 의 약력 · 클로징 멘트가 넘어오면 맺음에 그대로 선다 — 날글은 글자 그대로 (태그로 안 읽힌다) */
+  const cl2 = await fr.evaluate(() => {
+    window.postMessage({ t: 'apex:intro', data: { name: '홍길동', bio: 'MDRT 3년 연속\nAFPK 보유\n<b>굵게</b>', closing: '끝까지 곁에 있겠습니다.\n홍길동 드림' } }, location.origin);
+    return new Promise(r => setTimeout(() => r({ bio: [...document.querySelectorAll('#clBio li')].map(e => e.textContent), hid: document.getElementById('clBio').hidden,
+      big: document.getElementById('clBig').innerHTML, tag: !!document.querySelector('#clBio li b') }), 300));
+  });
+  ok(!cl2.hid && cl2.bio.length === 3 && cl2.bio[0] === 'MDRT 3년 연속' && !cl2.tag, '맺음 오른쪽 — 약력이 한 줄에 하나로 선다 · 날글은 글자 그대로 (' + cl2.bio.join(' / ') + ')');
+  ok(/끝까지 곁에 있겠습니다\.<br>홍길동 드림/.test(cl2.big), '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로)');
 
   /* ══ [11] 한 줄 이야기 ══ */
   console.log('\n[11] 한 줄 이야기 — 보장분석 ↔ 가족 설계');
