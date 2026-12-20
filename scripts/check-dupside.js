@@ -23,8 +23,12 @@
      [5] ★ 길은 안 지웠다 — 카드 이름을 누르면 오른쪽 창이 그분으로 (6번)
      [6] ★ 오른쪽 아래 띠는 그대로 말한다 — 「오늘 볼 분 N분 중 M번째」
      [7] 폰 — 예전 그대로: 머리 「N번째」 · 카드 「✍ 결과만」 · 「📍 지금 상황 … 고르기」 셋 다 있다
+     [9] ★ 「🤝 만남 사이 · 지금 할 일 ✍ 통화 결과 · 만난 분 기록」 — 넓은 화면에선 왼쪽에 안 선다
+         (오른쪽 창 「✍ 기록 한 칸」 이 바로 옆에서 그 일을 합니다) · 폰에는 그대로 선다
+         ※ 시계를 13시(🤝 만남 사이)에 못 박고 잽니다 — 때마다 미션이 달라 안 박으면 CI 가 도는 시각에 매입니다
      [8] 콘솔 에러 0건                                                                         */
 const { chromium } = require('playwright');
+const CLK = require('./lib-clock.js');   /* 시계를 못 박습니다 — 「지금 할 일」 은 때에 따라 바뀝니다 (lib-clock 한 곳) */
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -99,7 +103,8 @@ const NTHS = () => {
   const errs = [];
 
   const open = async (w, h) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
+    const ctx = await b.newContext(CLK.ctxOpt({ viewport: { width: w, height: h }, hasTouch: w < 500 }));
+    await CLK.pin(ctx, 13);   /* 🤝 만남 사이 — 「지금 할 일」 이 ✍ 기록인 때 */
     await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
     const pg = await ctx.newPage();
     /* 바깥 주소(글꼴 · CDN)는 이 자가 일부러 끊습니다 — 그때 나는 net::ERR_FAILED 는 앱 탓이 아닙니다.
@@ -161,6 +166,10 @@ const NTHS = () => {
   const got = await pg.evaluate(() => ((document.querySelector('#cusOver .cov-nm, #cusOverBox') || {}).innerText || '').replace(/\s+/g, ' ').slice(0, 60));
   is(!go2.no && go2.want && got.indexOf(go2.want) >= 0, '[5] 카드 이름을 누르면 오른쪽 창이 그분(' + (go2.want || '?') + ')으로 — 길은 그대로 ← ' + got.slice(0, 40));
   is(/오늘 볼 분/.test(C.bar) && /\d+\s*번째/.test(C.bar), '[6] 오른쪽 아래 띠는 그대로 말한다 ← ' + C.bar);
+  const NOW1 = await pg.evaluate(() => {
+    const e = document.querySelector('.hv2 .now1'); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : '';
+  });
+  is(!/기록/.test(NOW1), '[9] 넓은 화면 — 왼쪽 「지금 할 일」 에 ✍ 기록이 안 선다 (오른쪽 「✍ 기록 한 칸」 한 곳) ← ' + (NOW1 || '(줄 없음)'));
   await ctx.close();
 
   /* ───────────────────── 폰 ───────────────────── */
@@ -176,6 +185,8 @@ const NTHS = () => {
   is(/\d+\s*번째/.test(P.hd), '[7a] 폰 머리에 「N번째」 그대로 ← ' + P.hd);
   is(P.n > 1 && P.btn.some(t => /결과만/.test(t)), '[7b] 폰 카드에 「✍ 결과만」 그대로 (카드 ' + P.n + '장)');
   is(/지금 상황/.test(P.tx) && P.btn.some(t => /^(고르기|바꾸기)$/.test(t)), '[7c] 폰 카드에 「📍 지금 상황 … 고르기」 그대로');
+  const PN = await pg.evaluate(() => { const e = document.querySelector('.hv2 .now1'); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : ''; });
+  is(/기록/.test(PN), '[9b] 폰 — 「🤝 만남 사이 · 지금 할 일 ✍ … 기록」 그대로 (오른쪽 창이 없으니 여기가 유일한 길 · 6번) ← ' + (PN || '(줄 없음)'));
   await ctx.close();
 
   is(errs.length === 0, '[8] 콘솔 에러 0건 ' + (errs.length ? '← ' + errs.slice(0, 2).join(' / ') : ''));

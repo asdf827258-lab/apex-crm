@@ -2009,6 +2009,11 @@
     /* 🗜 판 X1064 안 B — 📞 고객관리 + 600클럽이면 안 섬: 바로 밑 「지금 이분」 카드가 곧 그 일이라 같은 말이 두 번 섰음
        (다듬을 것은 맨 위 어제 돌아보기가 말함) · 낮 · 퇴근의 다른 일은 한 줄로 그대로 */
     if (m.j === 'call' && T(function () { return c6Data(); }, null)) return '';
+    /* 📇 판 X1079 — 같은 까닭으로 <b>✍ 기록</b>도 안 섭니다. 넓은 화면에서 오른쪽 창이 그분을 들고 있으면
+       그 창 「✍ 기록 한 칸」(통화됐어요 · 부재 · 거절 · 만났어요 · 다음에)이 <b>바로 옆에서 그 일</b>을 합니다 —
+       왼쪽에 또 「✍ 통화 결과 · 만난 분 기록」 을 크게 적으면 한 화면에 ✍ 기록이 두 번 섭니다 (5번).
+       창을 ✕ 로 닫으면 오른쪽에 적을 칸이 없으니 이 줄이 다시 섭니다 (6번) · 폰 · 1280 아래는 늘 그대로입니다. */
+    if (m.j === 'rec' && qlOn() && T(function () { return g.CUS_OVER.on; }, false)) return '';
     if (tu && say && say.t) say = { t: '✏️ ' + tu[2] + ' · ' + say.t };
     return '<button type="button" class="now1" onclick="HOME_V2.mis(' + k + ')"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + ' · 지금 할 일</span> ' +
       '<b>' + m.e + ' ' + E(m.t) + '</b><small>' + E(say && say.t ? say.t : S[k].sub) + '</small></span><span class="ar">›</span></button>';
