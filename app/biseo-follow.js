@@ -155,7 +155,7 @@
   }
   function normFw(fw) {
     fw = fw || {};
-    return { st: fw.st || 0, i: fw.i || 0, done: fw.done || {}, add: arr(fw.add), drop: arr(fw.drop), chk: fw.chk || {}, res: fw.res || {}, end: fw.end || 0 };
+    return { st: fw.st || 0, i: fw.i || 0, tan: +fw.tan || 0, done: fw.done || {}, add: arr(fw.add), drop: arr(fw.drop), chk: fw.chk || {}, res: fw.res || {}, end: fw.end || 0 };
   }
 
   /* ---------------------------------------------------------------
@@ -218,15 +218,21 @@
     /* 소개 → 같은 분 계약 바로 뒤 */
     cards.forEach(function (c) { if (c.kind === 'ref' && !c.timed && ctSlot[c.cid] != null) c.slot = ctSlot[c.cid] + 0.2; });
 
-    /* 전화 N통 — 재연락 먼저, 그다음 TA 명단 */
-    var n = callsNeeded(ctx.data, ctx.tamin), seen = {}, names = [];
+    /* 전화 N통 — 재연락 먼저, 그다음 TA 명단
+       ★ 오늘 걸기로 한 통 수는 <b>하루에 한 번</b> 정하고 그대로 둡니다.
+         600클럽의 「통화 N통」 은 적을수록 <b>줄어드는 수</b>(남은 통)라서, 그것을 그대로
+         머리글에 쓰면 한 통 적을 때마다 「전화 5통」 이 「4통」 이 되어 <b>눈앞에서 목표가
+         줄고 명단에서 사람이 사라집니다</b> — 한 화면이 같은 물음에 두 답입니다 (0-1번).
+       ★ 정한 수는 <b>하루 줄(fw)</b> 에 담습니다. 새로 세는 자가 아니라 「어디까지 했나」 를
+         담던 그 자리이고, 점수는 여전히 c6Data() 한 곳에서만 나옵니다 (5번). */
+    var n = (ctx.fw && +ctx.fw.tan) || callsNeeded(ctx.data, ctx.tamin), seen = {}, names = [];
     ctx.recon.concat(ctx.pool.filter(function (r) { return r.ta; })).forEach(function (r) {
       if (!r.cid || seen[r.cid] || names.length >= n) return; seen[r.cid] = 1; names.push(r);
     });
     if (names.length) {
       var rc = names.filter(function (r) { return r.tag === '재연락'; }).length;
-      push({ id: 'ta', kind: 'ta', slot: SLOT.ta, p: 0, n: names.length, names: names,
-             title: '전화 ' + names.length + '통',
+      push({ id: 'ta', kind: 'ta', slot: SLOT.ta, p: 0, n: n, names: names,
+             title: '전화 ' + n + '통',
              say: rc ? '재연락 약속한 분 ' + rc + '분이 맨 위예요. 약속부터 지켜요.' : '오전 전화 시간이에요. 위에서부터 차례로 걸어요.',
              src: (rc ? '재연락 알림 ' + rc + '분 · ' : '') + '600클럽 TA 명단 · 한 통마다 바로 적힙니다' });
     }
@@ -299,7 +305,13 @@
     F.score = function () { var d = F.ctx.data || {}; return { p: +d.p || 0, goal: +d.goal || 30 }; };
     function save() { var c = F.current(); F.ctx.fw.i = c ? c.i : F.cards.length; src.fwSave(F.ctx.td, F.ctx.fw); }
 
-    F.start = function () { F.ctx.fw.st = 1; save(); return F; };
+    F.start = function () {
+      F.ctx.fw.st = 1;
+      /* ★ 오늘의 전화 통 수를 여기서 한 번 얼립니다 — 이미 돌던 save() 를 쓰므로
+         서버를 더 부르지 않습니다 (7번). */
+      if (!F.ctx.fw.tan) { var ta = F.byId('ta'); if (ta) F.ctx.fw.tan = ta.n; }
+      save(); return F;
+    };
     /* result 를 주면 **정말로 적습니다** — src.callLog(본체 hdbCall) 를 부르고,
        그 줄은 다시 못 지웁니다. 건 전화를 「안 걸었다」 로 되돌릴 수는 없습니다 (1번). */
     F.tick = function (id, cid, result) {
@@ -484,7 +496,7 @@
     }
     if (c.kind === 'ta' || c.kind === 'sub') {
       var got = (F.ctx.fw.chk[c.id] || []).length;
-      body = '<div class="bsf-cnt"><span>걸었어요</span><b class="bsf-num">' + got + ' / ' + arr(c.names).length + '</b></div>' +
+      body = '<div class="bsf-cnt"><span>걸었어요</span><b class="bsf-num">' + got + ' / ' + (c.n || arr(c.names).length) + '</b></div>' +
         namesList(F, c, true) +
         '';
     }
@@ -502,7 +514,7 @@
       (c.carry ? '<span class="bsf-chip bsf-chip-or">어제 못 한 분</span>' : '');
     var yesLb = c.kind === 'clm' ? '청구 화면 열기' : (c.kind === 'ta' || c.kind === 'sub') ? '다 걸었어요' : '했어요' + (c.p ? ' +' + c.p + 'P' : '');
     var yesOff = (c.kind === 'ta' || c.kind === 'sub') && !F.allTicked(c);
-    if (yesOff) yesLb = '다 걸었어요 · ' + (F.ctx.fw.chk[c.id] || []).length + ' / ' + arr(c.names).length;
+    if (yesOff) yesLb = '다 걸었어요 · ' + (F.ctx.fw.chk[c.id] || []).length + ' / ' + (c.n || arr(c.names).length);
 
     return '<div class="bsf-panel bsf-card" data-card="' + esc(c.id) + '" data-kind="' + c.kind + '">' +
       '<div class="bsf-c">' +
@@ -678,7 +690,7 @@
     '.bsf-names{margin-top:4px}',
     '.bsf-row.on .bsf-row-t>b{color:var(--t-sub2)}',
     '.bsf-note{font-size:15px;color:var(--t-sub2);margin-top:10px}',
-    '.bsf-dock{position:sticky;bottom:var(--bsf-bot,0px);z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:-4px;background:linear-gradient(transparent,var(--t-bg) 26%)}',
+    '.bsf-dock{position:sticky;bottom:var(--bsf-bot,0px);z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:-4px;background:linear-gradient(transparent,var(--t-bg) 20px)}'   /* ★ 20px 부터 <b>꽉 찬 바탕</b> — 단추가 22px 에서 시작하므로 그 밑으로 글자가 비쳐 보이지 않습니다. 26% 로 두었더니 띠가 길어질수록 비치는 자리가 같이 길어졌습니다 */,
     '.bsf-btn{width:100%;border-radius:var(--t-r-btn)!important;padding:17px!important;font-size:17px!important;font-weight:800;background:var(--t-point)!important;color:#fff!important;transition:opacity .2s,transform .1s}',
     '.bsf-btn:active{transform:scale(.98)}',
     '.bsf-btn[disabled]{opacity:.35;cursor:default}',

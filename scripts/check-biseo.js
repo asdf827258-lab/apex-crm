@@ -24,6 +24,7 @@
       return F.current();
     }
     function arr(a) { return Array.isArray(a) ? a : []; }
+    function txt(h) { return String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' '); }
     function askP(html) { var m = html.match(/data-ask="오늘600" data-p="(\d+)"/); return m ? +m[1] : null; }
 
     return Promise.resolve()
@@ -214,6 +215,26 @@
           if (F.current() && F.current().id === c.id) { stuck = c.id; break; }
         }
         ok('9g 전부 「못 했어요」 여도 갇히지 않고 퇴근 전까지 간다', !stuck && F.stage() === 'pm', stuck || F.stage());
+      });
+    })
+
+    /* 9h. 한 통 적었다고 머리글·분모가 줄지 않는다 — 600클럽의 「통화 N통」 은
+           남은 통이라 적을수록 줄어듭니다. 그 수를 그대로 쓰면 사장님 눈앞에서
+           「전화 5통」 이 「4통」 이 되고 명단에서 사람이 사라집니다 (0-1번).
+       ★ 눈에 보이는 결과로 잽니다 — 머리글 글자와 「걸었어요 x / N」 의 N (8번). */
+    .then(function () {
+      var F = fresh();
+      return F.load().then(function () {
+        F.start();
+        var ta = upTo(F, 'ta'); if (!ta) { ok('9h 한 통 적어도 「전화 N통」 이 그대로다', false, '전화 카드가 없습니다'); return; }
+        var h0 = F.html(), t0 = (txt(h0).match(/전화\s*(\d+)\s*통/) || [])[1], d0 = (txt(h0).match(/걸었어요\s*\d+\s*\/\s*(\d+)/) || [])[1];
+        var who = arr(ta.names)[0];
+        F.tick(ta.id, who && who.cid, '상담');
+        var h1 = F.html(), t1 = (txt(h1).match(/전화\s*(\d+)\s*통/) || [])[1], d1 = (txt(h1).match(/걸었어요\s*(\d+)\s*\/\s*(\d+)/) || []);
+        ok('9h 한 통 적어도 머리글 「전화 ' + t0 + '통」 이 그대로다', t0 && t1 === t0, t0 + '통 → ' + t1 + '통');
+        ok('9i 분모도 그대로이고 적은 수만 오른다', d0 && d1[2] === d0 && +d1[1] === 1, '0 / ' + d0 + ' → ' + d1[1] + ' / ' + d1[2]);
+        var lost = arr(ta.names).length - arr(F.byId('ta').names).length;
+        ok('9j 적은 분이 명단에서 사라지지 않는다', lost <= 0 && txt(h1).indexOf(who.name) > 0, '명단 ' + arr(ta.names).length + ' → ' + arr(F.byId('ta').names).length);
       });
     })
 
