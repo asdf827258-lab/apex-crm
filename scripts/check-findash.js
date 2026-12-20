@@ -38,10 +38,10 @@ const head = (t) => console.log('\n' + t);
 
   head('나. 모자라는 돈에 「−」');
   const m1 = await pg.evaluate(() => { const c = [...document.querySelectorAll('#dash-metrics .mb')].pop(); return { l: c.querySelector('.ml').textContent, v: c.querySelector('.mv').textContent.trim(), s: finCore().surplus }; });
-  is(m1.s < 0 && m1.l === '월 모자라는 돈' && m1.v.startsWith('−' + Math.abs(m1.s)), '견본(남는 돈 ' + m1.s + ') — 「월 모자라는 돈 −' + Math.abs(m1.s) + '만」 — 지금: ' + m1.l + ' ' + m1.v);
+  is(m1.s < 0 && m1.l === '한 달에 모자라는 돈' && m1.v.startsWith('−' + Math.abs(m1.s)), '견본(남는 돈 ' + m1.s + ') — 「한 달에 모자라는 돈 −' + Math.abs(m1.s) + '만」 — 지금: ' + m1.l + ' ' + m1.v);
   const m2 = await pg.evaluate(() => { const e = document.getElementById('s_gross'); e.value = '9000'; e.dispatchEvent(new Event('input', { bubbles: true })); render();
     const c = [...document.querySelectorAll('#dash-metrics .mb')].pop(); return { l: c.querySelector('.ml').textContent, v: c.querySelector('.mv').textContent.trim(), s: finCore().surplus }; });
-  is(m2.s > 0 && m2.l === '월 잉여금' && !/^[−-]/.test(m2.v), '남으면(' + m2.s + ') 「월 잉여금」 · 「−」 없음 — 지금: ' + m2.l + ' ' + m2.v);
+  is(m2.s > 0 && m2.l === '한 달에 남는 돈' && !/^[−-]/.test(m2.v), '남으면(' + m2.s + ') 「한 달에 남는 돈」 · 「−」 없음 — 지금: ' + m2.l + ' ' + m2.v);
 
   head('다. 두 칸 격자가 폰에서 한 칸 · PC 는 그대로');
   const c1 = await pg.evaluate(() => { const g = document.querySelector('#tab-dashboard .g2'), cols = getComputedStyle(g).gridTemplateColumns.split(' ').length, r = [];
