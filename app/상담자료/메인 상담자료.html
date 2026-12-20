@@ -66,6 +66,10 @@
       width: 100%;
       height: 100%;
       position: relative;
+      /* 판 X1074 — 쉬는 장은 옆으로 60px 비켜 서 있습니다(translateX). 폰은 그만큼 화면을 넓혀 잡아
+         첫 장이 왼쪽으로 밀려 잘렸습니다(실제 아이폰 비율에서 폭 390 → 492). 판 밖은 잘라 둡니다 */
+      overflow: hidden;
+      overflow: clip;
     }
 
     .slide {
@@ -2682,7 +2686,7 @@
       /* ① 몸통 — 화면 한 장에 가두던 것을 푼다 */
       html, body { overflow: visible !important; height: auto !important;
         width: auto !important; background: #fff !important; }
-      #presentation { height: auto !important; position: static !important; }
+      #presentation { height: auto !important; position: static !important; overflow: visible !important; }
 
       /* ② 겹쳐 선 17장을 세로로 — 한 장이 한 쪽.
          안이 길면 다음 쪽으로 <b>흘러가게</b> 둡니다(break-inside:auto) — 잘라 버리지
@@ -3315,6 +3319,22 @@
       #s0 .tfa-dia{ display:none; } #s0 .tfa-line{ margin-top:8px; } #s0 .tfa-promise{ margin-top:8px; } #s0 .tfa-steps{ margin-top:10px; }
       #s0 .tfa-steps li{ padding-top:6px; } #s0 .tfa-six-h{ margin-bottom:6px; } #s0 .tfa-six li{ padding:8px 10px; }
       #s0 .tfa-six li.on{ padding-top:13px; } #s0 .tfa-today{ top:-9px; right:8px; font-size:10px; padding:1px 8px; }
+    }
+    /* 판 X1074 — 키 작은 폰(아이폰 13 사파리: 주소창·아래 띠를 빼면 664px). 세 걸음은 2번 장 목차에도 있어 접고,
+       여섯 가지는 이름만 세 줄로. 글꼴이 기계마다 달라 40px 넘게 비워 둡니다 */
+    @media (max-width:900px) and (max-height:780px){
+      #s0 .tfa-pb{ gap:10px; } #s0 .tfa-kick{ margin-top:8px; } #s0 .tfa-h{ font-size:clamp(38px,11vw,46px); }
+      #s0 .tfa-promise{ display:none; } #s0 .tfa-line{ font-size:15px; margin-top:6px; } #s0 .tfa-steps{ display:none; }
+      #s0 .tfa-six li{ padding:7px 10px; } #s0 .tfa-six li.on{ padding-top:12px; } #s0 .tfa-six{ gap:7px; }
+    }
+    @media (max-width:900px) and (max-height:700px){
+      #s0 .tfa-kick{ display:none; } #s0 .tfa-h{ font-size:clamp(34px,10vw,42px); margin-top:4px; } #s0 .tfa-six li b{ font-size:13px; }
+    }
+    @media (max-width:360px){
+      #s0 .tfa-brand{ flex-wrap:nowrap; white-space:nowrap; font-size:10px; gap:6px; letter-spacing:0; } #s0 .tfa-brand *{ letter-spacing:.08em; }
+    }
+    @media (max-width:900px) and (max-height:600px){
+      #s0 .tfa-line{ display:none; } #s0 .tfa-six-h{ display:none; } #s0 .tfa-pb{ gap:6px; }
     }
     /* ═══ 판 X1031 — 우리의 분석은 왜 다른가 (#s8) ═══ */
     #s8 .anw{ max-width:1240px; }
@@ -15760,8 +15780,13 @@ ${JSON.stringify(insurances.map(i => ({
     window.s1Fit = s1Fit;
     /* 판 X1072 — 주소 꼬리표(#s1 · #s2 …)는 쪽 번호인데 장 id 와 이름이 겹칩니다. 1번 장(s0)을 끼운 뒤로 #s1 이 2번 장을 가리켜
        브라우저가 옆 장(오른쪽으로 비켜 서 있는)으로 화면을 60px 밀었습니다. 판은 옆으로 움직일 일이 없으니 밀리면 바로 되돌립니다 */
-    addEventListener('scroll', function () { if (scrollX) scrollTo(0, scrollY); }, { passive: true });
-    addEventListener('hashchange', function () { if (scrollX) scrollTo(0, scrollY); });
+    /* 판 X1074 — 폰은 창이 아니라 판(#presentation)을 밀었습니다(잘라 둔 상자도 꼬리표로는 밀립니다). 둘 다 되돌립니다 */
+    var pres = document.getElementById('presentation');
+    function unSlide() { if (scrollX) scrollTo(0, scrollY); if (pres && (pres.scrollLeft || pres.scrollTop)) { pres.scrollLeft = 0; pres.scrollTop = 0; } }
+    addEventListener('scroll', unSlide, { passive: true });
+    if (pres) pres.addEventListener('scroll', unSlide, { passive: true });
+    addEventListener('hashchange', unSlide);
+    unSlide();
     function all() { s1WhyFill(); slot(); apiPlace(); s1Fit(); }
     var d = new Date(), sd = document.getElementById('s1Date');
     if (sd) sd.textContent = d.getFullYear() + '. ' + String(d.getMonth() + 1).padStart(2, '0') + '.';
