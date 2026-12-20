@@ -108,6 +108,14 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
       겹침: (q('.hv2 .qhd span') || '').replace(/[◀▶\s]/g, ''),
       미룬: (function () { var m = (q('.hv2 .hfw') || '').match(/미룬 것 (\d+)가지/); return m ? +m[1] : 0; })(),
       높이: (function () { var e = document.querySelector('.hv2 .hfw'); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; })(),
+      클럽: (function () {
+        /* 「고객관리 [600클럽] … N / 30P」 가 적힌 칸 — 따라가기 카드 안에도 「600클럽」 글자가
+           있어서(🏆 얼찍 3P 600클럽) 글자만으로 고르면 엉뚱한 칸을 집습니다 */
+        var t = [...document.querySelectorAll('.hv2 .cms, .hv2 .c6s, .hv2 [class*="c6"]')]
+          .map(e => (e.innerText || '').replace(/\s+/g, ' '))
+          .find(x => /600클럽/.test(x) && /\d+\s*\/\s*\d+P/.test(x)) || '';
+        var m = t.match(/(\d+)\s*\/\s*\d+P/); return m ? +m[1] : -1;
+      })(),
       첫판: innerHeight
     };
   }, NM);
@@ -203,6 +211,37 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
       /오늘 할 일 끝/.test(e1.머리) && /한것\d+가지/.test(e1.머리.replace(/\s/g, '')) , e1.머리.slice(0, 60));
     ok('⑤b 미뤘다가 나중에 한 것을 <b>「못 한 것」 이라 적지 않음</b> (1번)',
       !/못 한 것/.test(e1.머리), e1.머리.slice(0, 70));
+
+    /* ⑪ ★ 사장님 말씀의 또 한 축 — <b>오른쪽에서 적으면</b> 왼쪽도 다음 장이 되고
+       오른쪽도 그 분으로 따라오며, <b>오늘 활동량(600클럽)</b>도 그때 오릅니다.
+       「✅ 했어요」 는 기록 없이 넘기는 길이라 활동량이 안 오릅니다 — 지어내지 않습니다 (1번). */
+    const pgR = await open(1440);
+    await pgR.evaluate(() => { try { cusGo({ cli: 'c7' }); } catch (e) {} });
+    await pgR.waitForTimeout(1500);
+    await click(pgR, '.hv2 .hfw-b .go');
+    await pgR.waitForTimeout(2000);
+    const r0 = await look(pgR);
+    const 눌렀나 = await pgR.evaluate(() => {
+      const pick = [...document.querySelectorAll('#cusOver button')].find(e => /통화됐어요/.test(e.innerText));
+      if (pick) pick.click();
+      return !!pick;
+    });
+    await pgR.waitForTimeout(900);
+    await pgR.evaluate(() => {
+      const t = document.querySelector('#cusOver textarea, #cusOver input[type=text]');
+      if (t) { t.value = '안부 전화드렸습니다'; t.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    await pgR.waitForTimeout(600);
+    await pgR.evaluate(() => { const b = [...document.querySelectorAll('#cusOver button')].find(e => /남기기/.test(e.innerText)); if (b) b.click(); });
+    await pgR.waitForTimeout(3400);
+    const r1 = await look(pgR);
+    ok('⑪ 오른쪽 창에서 기록을 남기면 <b>왼쪽도 다음 장</b>이 됨 (판 X1087 과 맞물림)',
+      눌렀나 && r0.장 !== r1.장 && /^2\//.test(r1.장), r0.장 + ' → ' + r1.장);
+    ok('⑪b 그때 <b>오른쪽도 그 다음 분</b>으로 따라옴 (한 화면에 한 답 · 0-1)',
+      !!r1.카드 && r1.오른쪽 === r1.카드 && r1.오른쪽 !== r0.오른쪽,
+      r0.오른쪽 + ' → 카드 ' + r1.카드 + ' / 오른쪽 ' + r1.오른쪽);
+    ok('⑪c 적으면 <b>오늘 활동량(600클럽)</b>도 그때 오름 (사장님 말씀 「활동량하고 맞추어서」)',
+      r1.클럽 > r0.클럽, r0.클럽 + 'P → ' + r1.클럽 + 'P');
 
     /* ⑥ 「그냥 볼게요」 로 길을 되돌릴 수 있나 (6번) */
     const pg2 = await open(1440);

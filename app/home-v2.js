@@ -3526,10 +3526,11 @@
      「따라만 가면」 이려면 열자마자 보여야 합니다. ★ <b>끄면 제자리</b>입니다 (6번) —
      다음 그리기에서 html() 이 원래 자리에 세웁니다. 옮기는 것은 <b>그 칸 하나</b>뿐이고
      「어제 돌아보기 · 단계별」 은 그대로 그 아래 섭니다. */
+  var HFW_AT = '';   /* 마지막으로 오른쪽을 맞춘 장 */
   function hfwTop() {
     var hv = el('hv2'); if (!hv) return;
     var box = hv.querySelector('.mis .c6rail'); if (!box) return;
-    if (!hfwOn()) { box.classList.remove('hfw-top'); return; }
+    if (!hfwOn()) { box.classList.remove('hfw-top'); HFW_AT = ''; return; }
     var i, hello = null, kid = hv.children;
     for (i = 0; i < kid.length; i++) if (kid[i].className && String(kid[i].className).indexOf('hello') >= 0) { hello = kid[i]; break; }
     var at = hello ? hello.nextSibling : (hv.firstChild || null);
@@ -3540,6 +3541,12 @@
        떨어졌다 붙어 <b>저절로 지금 장(맨 앞)</b>에 섭니다 — 재어 보고 뺐습니다. 일부러 밀어 두면
        같은 것을 두 곳에서 묻는 셈이고(5번), 지워도 안 울어 알람 구실을 못 했습니다 (8번).
        「머리와 눈앞이 같은가」 는 자(check-hfw ②b · ②e · ⑦c · ⑦e)가 지킵니다. */
+    /* ★ <b>장이 바뀌면 오른쪽도 그 분으로</b> — 넘긴 길이 무엇이든 여기 한 곳입니다 (5번).
+       「✅ 했어요」 · 「⏭ 못 했어요」 뿐 아니라 <b>오른쪽 창에서 「남기기」</b> 를 누르셔도
+       그 줄이 끝나 다음 장이 됩니다(판 X1087 cuwLog). 그때 오른쪽이 안 따라오면
+       왼쪽은 「2/8장 홍길순님」 인데 창에는 홍길동이 떠 있습니다 — 한 화면에 두 답 (0-1). */
+    var rk = el('hv2Rail'), ck = rk && rk.children[0], k = ck && ck.getAttribute('data-k');
+    if (k && k !== HFW_AT) { HFW_AT = k; hfwSide(); }
   }
   /* ✅ 판 X1088 — <b>오른쪽을 그 카드의 그 분으로.</b>
      사장님 말씀 (2026-12-20) 「오른쪽엔 <b>그 고객과 연관된 정보</b>를 띄우라구」.
@@ -5951,9 +5958,8 @@
         var o = hfwGet(); o.on = true; o.off = false; hfwSet(o);
         paint();
         try { if (typeof g.hmPaint === 'function') g.hmPaint(); } catch (e) {}
-        /* ★ 시작하자마자 <b>오른쪽도 첫 장의 그 분으로</b> — 「시작할게요」 를 눌렀는데
-           오른쪽이 엉뚱한 분이면 따라갈 수가 없습니다. 아래 띠도 그때 같이 내려갑니다. */
-        hfwSide();
+        /* ★ 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) — 시작하는 순간에도 「장이 바뀐 것」 이라
+           거기서 첫 장의 그 분으로 엽니다. 여기서 또 부르면 같은 것을 두 곳에서 묻습니다. */
         try { if (typeof g.cusQBarPaint === 'function') g.cusQBarPaint(); } catch (e2) {}
       },
       hfwOff: function () {
@@ -5969,7 +5975,7 @@ hfwYes: function (k) {
   var o = hfwGet(), j = o.miss.indexOf(String(k));
   if (j >= 0) { o.miss.splice(j, 1); hfwSet(o); }
   try { g.hmQfin(k); } catch (e) { try { g.hmQdoneSet(k); g.hmPaint(); } catch (e2) {} }
-  hfwSide();
+  /* 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) */
 },
 /* ★ 「못 했어요」 는 <b>미루기</b>입니다 — 지우지 않습니다. 내일 아침이면 다시 맨 앞에 섭니다 (1번 · 6번) */
 hfwNo: function (k) {
@@ -5978,7 +5984,7 @@ hfwNo: function (k) {
   if (o.miss.indexOf(s) < 0) o.miss.push(s);
   hfwSet(o); paint();
   try { if (typeof g.toast === 'function') g.toast('미뤘습니다 — 맨 뒤에 다시 섭니다. 오늘 못 하시면 내일 아침 맨 앞입니다', 4200); } catch (e) {}
-  hfwSide();
+  /* 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) */
 },
 nextNow: function () { railStep(1); },
     prev: function () { railStep(-1); },
