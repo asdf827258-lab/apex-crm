@@ -119,7 +119,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     /* ⚠ 처음에 <b>동선과 영업 한 바퀴를 같은 이름표(.road2)</b> 로 적어, 동선을
        아예 안 보고 있었습니다 — 되돌려 보니 안 울어서 알았습니다 (8번).
        동선은 <code>.rtc</code>, 영업 한 바퀴는 <code>.road2</code> 입니다. */
-    const 칸 = { '팀 명단': '.whowrap', '이번 달 목표': '.mon', '상품전략': '.insc',
+    const 칸 = { '팀 명단': '.whowrap', '어제 돌아보기': '.yrv', '이번 달 목표': '.mon', '상품전략': '.insc',
       '이번 주': '.wkc', '동선': '.rtc', '영업 한 바퀴': '.road2', '저녁': '.eve', '다른 메뉴': '.mm' };
     const 선칸 = () => { const h = el('hv2'); const o = {};
       Object.keys(칸).forEach((k) => { o[k] = !!(h && 보임(h.querySelector(칸[k]))); }); return o; };
@@ -161,7 +161,8 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
       짧은글: 글머리(짧은단추()), 큰글: 큰글읽기(), 띠: 띠() };
     O.짧은단추있나 = !!짧은단추(); O.큰단추있나 = 큰글읽기() !== '없음';
     O.남은것처음 = { 지금할것: !!el('hv2').querySelector('.mis-h,.qrail'),
-      다섯걸음: !!el('hv2').querySelector('.steps5'), 챙기는중: !!el('hv2').querySelector('.jv') };
+      다섯걸음: !!el('hv2').querySelector('.steps5'), 챙기는중: !!el('hv2').querySelector('.jv'),
+      아래띠: !!(el('hv2').querySelector('.dock') || el('hv2').querySelector('.jvb')) };
 
     /* ── [1~4] 🗜 짧게 — <b>실제 단추를 누릅니다</b> ── */
     O.부름전 = true;
@@ -205,7 +206,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 
   const P = R.처음, S = R.짧게, B = R.크게;
   /* 안내 줄과 짝지은 여덟 이름 — 화면 안 <code>칸</code> 과 <b>같은 글</b>이어야 합니다 */
-  const 칸이름 = ['팀 명단', '이번 달 목표', '상품전략', '이번 주', '동선', '영업 한 바퀴', '저녁', '다른 메뉴'];
+  const 칸이름 = ['팀 명단', '어제 돌아보기', '이번 달 목표', '상품전략', '이번 주', '동선', '영업 한 바퀴', '저녁', '다른 메뉴'];
 
   head('[1] ★★ <b>「🗜 짧게」가 정말 접나</b>');
   is(R.짧은단추있나, '  「🗜 짧게」 단추가 선다 — 눌러 볼 수 있다');
@@ -217,7 +218,8 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     is(선것.length >= 2, '  켜기 전에 접을 칸이 서 있다 — ' + 선것.length + '칸 (' + 선것.join(' · ') + ')');
     is(사라진.length === 선것.length, '  <b>서 있던 칸이 모두 접혔다</b> — ' + 사라진.length + '/' + 선것.length +
       (사라진.length === 선것.length ? '' : ' ← 안 접힌 것 ' + 선것.filter((k) => S.칸[k]).join(' · ')));
-    is(S.키 > 0 && S.키 <= P.키 * 0.95, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
+    /* 판 X1063 — 오늘이 이미 짧아져(목표 · 상품전략 칸 숨김 · 단계 메뉴 줄 뺌) 비율(5%) 대신 <b>접은 만큼</b>(60px 이상) 줄었나를 잽니다 — 「눌러도 그대로」(판 X597 의 그 병)는 여전히 웁니다 */
+    is(S.키 > 0 && S.키 <= P.키 - 60, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
       (P.키 ? Math.round((1 - S.키 / P.키) * 100) : 0) + '% 줄었음)');
     is(S.잼 && P.잼 && S.잼.단추 < P.잼.단추, '  누를 것도 줄었다 — ' + P.잼.단추 + '개 → ' + S.잼.단추 + '개');
 
@@ -235,7 +237,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     head('[3] ★★ <b>남길 것은 남나</b>');
     is(R.남은것짧게.지금할것, '  🎯 지금 할 것(미션 · 지금 이분)이 남았다');
     is(R.남은것짧게.챙기는중, '  🛰 챙기는 중이 남았다 — 사장님이 바로 앞 판에서 고치라 하신 칸');
-    is(R.남은것짧게.아래띠, '  아래 띠(상품전략·화법·공부 · 자비스)가 남았다');
+    is(R.남은것짧게.아래띠 === R.남은것처음.아래띠, '  아래 띠(자비스 말풍선)는 짧게가 안 건드림 — 처음 ' + R.남은것처음.아래띠 + ' · 짧게 ' + R.남은것짧게.아래띠 + ' (판 X1063 — 풍선은 미션 말을 안 해 할 말이 없으면 안 뜸)');
 
     head('[4] ★★ <b>다시 누르면 그대로 돌아오나</b> (6번)');
     is(R.짧게되돌림.키 === P.키, '  키가 <b>정확히</b> 돌아온다 — ' + R.짧게되돌림.키 + 'px (처음 ' + P.키 + 'px)');

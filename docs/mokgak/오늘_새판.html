@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8"/><meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>목각 — 오늘 새 판 (넓은 화면 · 세 가지 구상)</title>
+<style>
+:root{color-scheme:light;--ink:#191F28;--sub:#4E5968;--sub2:#8B95A1;--line:#E5E8EB;--bg:#F2F4F6;--blue:#3182F6;--blue-d:#1B64DA;--blue-l:#E8F3FF;--red:#F04452;--red-l:#FFEEEE;--green:#12B886;--green-l:#E6FCF5;--warn:#E8590C;--warn-l:#FFF4E6;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#E9ECEF;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);padding:30px}
+h1{font-size:30px;margin:0 0 8px}
+.lead{font-size:17px;color:var(--sub);line-height:1.6;margin:0 0 20px}
+.sec{margin:0 0 46px}
+.sec>h2{font-size:24px;margin:0 0 6px}
+.sec>.why{font-size:16px;color:var(--sub);margin:0 0 14px;line-height:1.55}
+.tag{display:inline-block;font-size:14px;font-weight:800;padding:5px 11px;border-radius:999px;margin-left:8px;vertical-align:3px}
+.tag.rec{background:var(--blue);color:#fff}.tag.alt{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.scr{width:1380px;height:820px;background:var(--bg);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.12);overflow:hidden;display:flex;flex-direction:column;border:1px solid #DDE1E5}
+.top{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 22px;font-size:16px;flex:none}
+.top b{font-size:18px}.top .sp{flex:1}.top .pill{background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:700;font-size:15px;color:var(--sub)}
+.top .pt{color:var(--blue);font-weight:800}
+.body{flex:1;display:flex;gap:16px;padding:16px;min-height:0}
+.card{background:#fff;border-radius:18px;padding:16px 18px}
+.muted{color:var(--sub2)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--sub)}
+.chip.ta{background:#FFF0F0;color:#E03131}.chip.ap{background:#FFF4E6;color:#E8590C}.chip.pc{background:var(--blue-l);color:var(--blue-d)}.chip.cs{background:var(--green-l);color:#0C8A66}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:14px;font-weight:800;font-size:16px;background:var(--bg);color:var(--ink)}
+.btn.p{background:var(--blue);color:#fff}.btn.g{background:var(--green);color:#fff}
+.note{position:absolute;background:#191F28;color:#fff;font-size:15px;font-weight:700;padding:9px 13px;border-radius:12px;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.note::before{content:attr(data-n);display:inline-block;background:#FFD43B;color:#191F28;border-radius:999px;width:24px;height:24px;text-align:center;line-height:24px;margin-right:7px;font-weight:900}
+.rel{position:relative}
+
+/* ── 구상 1 · 받은편지함 ── */
+.q{width:400px;flex:none;display:flex;flex-direction:column;gap:12px;min-height:0}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stg div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}
+.stg i{display:block;font-style:normal;font-size:13px;font-weight:800;color:var(--sub)}
+.stg b{display:block;font-size:24px;line-height:1.15}
+.stg small{display:block;font-size:12px;color:var(--sub2)}
+.qh{font-size:14px;font-weight:800;color:var(--sub2);margin:6px 4px 4px}
+.qr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid transparent}
+.qr .av{width:40px;height:40px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.qr .t{flex:1;min-width:0}.qr .t b{font-size:17px}.qr .t div{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.qr .tm{font-size:14px;font-weight:800;color:var(--warn)}
+.qr.on{border-color:var(--blue);background:var(--blue-l)}
+.qr.done{opacity:.5}
+.doors{display:flex;gap:8px;flex-wrap:wrap}
+.doors span{flex:1;min-width:110px;background:#fff;border-radius:12px;padding:10px;text-align:center;font-size:14px;font-weight:800;color:var(--sub)}
+.w{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wh{display:flex;align-items:center;gap:14px}
+.wh .av{width:54px;height:54px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center}
+.wh h3{margin:0;font-size:24px}.wh .sub{font-size:15px;color:var(--sub);margin-top:3px}
+.wh .sp{flex:1}
+.why1{background:var(--blue-l);border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700}
+.why1 small{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-top:3px}
+.steps{display:flex;gap:8px}
+.steps div{flex:1;border-radius:14px;padding:12px;background:#fff;border:2px solid var(--line);font-size:15px;font-weight:800;color:var(--sub)}
+.steps div em{font-style:normal;display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--bg);text-align:center;line-height:24px;margin-right:6px;color:var(--sub)}
+.steps div.ok{border-color:var(--green);color:#0C8A66}.steps div.ok em{background:var(--green);color:#fff}
+.steps div.now{border-color:var(--blue);color:var(--blue-d);background:var(--blue-l)}.steps div.now em{background:var(--blue);color:#fff}
+.stepbody{display:flex;gap:12px;flex:1;min-height:0}
+.msgbox{flex:1.4;display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--bg);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.6}
+.alts{display:flex;gap:8px}.alts span{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:14px;color:var(--sub);text-align:center}
+.alts span.on{border:2px solid var(--blue);color:var(--blue-d);font-weight:800}
+.side{flex:1;display:flex;flex-direction:column;gap:10px}
+.side .card{padding:12px 14px;font-size:14px;color:var(--sub);line-height:1.55}
+.side .card b{color:var(--ink);font-size:15px}
+.res{display:flex;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px}
+.res .l{font-weight:800;font-size:15px;color:var(--sub);margin-right:4px;white-space:nowrap}
+.res .btn{min-height:50px;flex:1;font-size:15px;white-space:nowrap;padding:0 10px}
+.res .btn b{color:var(--blue);margin-left:3px}
+.res .nx{flex:1.6}
+
+/* ── 구상 2 · 집중 모드 ── */
+.strip{display:flex;gap:8px;padding:0 4px;align-items:center;flex:none}
+.strip .p{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:8px 14px 8px 8px;font-weight:800;font-size:15px;border:2px solid transparent}
+.strip .p .av{width:30px;height:30px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);display:flex;align-items:center;justify-content:center;font-size:14px}
+.strip .p.on{border-color:var(--blue);background:var(--blue-l)}.strip .p.done{opacity:.45;text-decoration:line-through}
+.focus{flex:1;background:#fff;border-radius:22px;padding:26px 30px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.big{font-size:30px;font-weight:900}
+.stepbig{display:flex;gap:14px;flex:1;min-height:0}
+.stepbig .col{flex:1;border-radius:18px;background:var(--bg);padding:18px;display:flex;flex-direction:column;gap:10px}
+.stepbig .col h4{margin:0;font-size:18px}
+.stepbig .col.now{background:var(--blue-l);outline:3px solid var(--blue)}
+.stepbig .col p{margin:0;font-size:15px;color:var(--sub);line-height:1.55}
+
+/* ── 구상 3 · 하루 시간표 ── */
+.tl{flex:1;display:flex;gap:14px;min-height:0}
+.lane{flex:1;background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lane h4{margin:0 0 2px;font-size:18px}.lane h4 small{font-size:14px;color:var(--sub2);font-weight:700;margin-left:6px}
+.slot{border-radius:14px;padding:11px 13px;background:var(--bg);font-size:15px;line-height:1.45}
+.slot b{font-size:16px}.slot.on{background:var(--blue-l);outline:2px solid var(--blue)}.slot.ok{background:var(--green-l)}
+.slot .muted{font-size:13px}
+
+.cmp{width:1380px;border-collapse:separate;border-spacing:0;background:#fff;border-radius:16px;overflow:hidden;font-size:16px}
+.cmp th,.cmp td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{background:#F8F9FA;font-size:15px;color:var(--sub)}
+.cmp td.y{color:#0C8A66;font-weight:800}.cmp td.n{color:#C92A2A;font-weight:700}
+</style></head><body>
+
+<h1>오늘 새 판 — 넓은 화면을 어떻게 다시 짤까</h1>
+<p class="lead">지금은 <b>왼쪽 「지금 이분」 카드</b>와 <b>오른쪽 고객 창</b>이 같은 분을 두 번 보여 줍니다(보낼 글 · 결과 · 단계 도구 · 다음 분이 두 벌).<br>
+그래서 「카드를 줄일까, 창을 줄일까」 가 아니라 <b>화면 틀 자체</b>를 바꾸는 세 구상입니다. 폰 화면은 어느 구상이든 지금처럼 한 줄씩 — 넓은 화면만 바뀝니다.<br>
+이름 · 수는 모두 견본입니다.</p>
+
+<!-- ══════════ 구상 1 ══════════ -->
+<div class="sec" id="s1">
+<h2>① 차례 목록 + 작업판 <span class="tag rec">추천</span></h2>
+<p class="why">메일 앱처럼 — <b>왼쪽은 오늘 볼 분 목록(한 줄씩)</b>, <b>오른쪽은 고른 한 분의 작업판 하나</b>. 카드와 창이 따로 없으니 겹칠 것이 없습니다.<br>
+아침에 열면 오른쪽에 「☀️ 어제 돌아보기」 가 먼저 서고, 「봤어요」 를 누르면 첫 분이 열립니다.</p>
+<div class="scr rel">
+  <div class="top"><b>12월 18일 (목)</b><span class="pill">🏆 600클럽 <span class="pt">12</span> / 30P</span><span class="pill">오늘 볼 분 <b>4</b> · 끝낸 분 <b>1</b></span><span class="sp"></span><span class="pill">📅 일정 2</span><span class="pill">🎤 음성 비서</span></div>
+  <div class="body">
+    <div class="q">
+      <div class="card" style="padding:12px">
+        <div class="stg">
+          <div><i>TA</i><b>3</b><small>12월 41</small></div>
+          <div><i>AP</i><b>1</b><small>12월 9</small></div>
+          <div style="background:var(--blue-l)"><i>PC</i><b>2</b><small>12월 4</small></div>
+          <div><i>전달</i><b>0</b><small>12월 2</small></div>
+          <div><i>CS</i><b>1</b><small>12월 6</small></div>
+        </div>
+      </div>
+      <div class="qh">🤝 약속</div>
+      <div class="qr"><div class="av">김</div><div class="t"><b>김견본님</b> <span class="chip ap">AP</span><div>순천 · 보장분석 들고 만남</div></div><span class="tm">10:00</span></div>
+      <div class="qh">📞 오늘 연락</div>
+      <div class="qr on"><div class="av">이</div><div class="t"><b>이견본님</b> <span class="chip ta">TA</span><div>등록 36일째 · 아직 첫 통화 전</div></div></div>
+      <div class="qr"><div class="av">홍</div><div class="t"><b>홍길순님</b> <span class="chip pc">PC</span><div>청약 서류 · 컨셉 비었음</div></div></div>
+      <div class="qh">✅ 끝낸 분</div>
+      <div class="qr done"><div class="av">홍</div><div class="t"><b>홍길동님</b> <span class="chip cs">CS</span><div>증권 전달 · 소개 부탁</div></div></div>
+      <div style="flex:1"></div>
+      <div class="doors"><span>📅 일정 · 동선</span><span>🧭 상품전략</span><span>🏆 600클럽</span></div>
+    </div>
+    <div class="w">
+      <div class="card wh"><div class="av">이</div><div><h3>이견본님 <span class="chip ta">TA · 약속 잡기</span></h3><div class="sub">순천 · 보장분석 신청 · 010-0000-0003</div></div><span class="sp"></span><span class="btn p">📞 전화</span><span class="btn">💬 카톡</span><span class="btn">📂 기록 · 보장</span></div>
+      <div class="why1">📋 오늘 할 일 — 첫 통화로 약속 잡기<small>신청하고 36일째 아직 연락이 없었습니다. 보장분석 신청하신 분이라 「한 번 정리해 드릴 날」 로 여쭙니다.</small></div>
+      <div class="steps"><div class="ok"><em>✓</em>보낼 글</div><div class="now"><em>2</em>보낼 뉴스</div><div><em>3</em>단계 도구</div><div><em>4</em>결과 한 번</div></div>
+      <div class="stepbody">
+        <div class="msgbox card">
+          <div style="font-weight:800;font-size:16px">📰 오늘 보낼 뉴스 — ⭐ 이분께 맞는 것 먼저</div>
+          <div class="msg"><b>⭐ 추천</b> · 실손 보험료 갱신 안내 기사 한 장<br><span class="muted" style="font-size:14px">신청 사유(보장분석)와 맞습니다 · 카톡 문구까지 붙어 있습니다</span></div>
+          <div class="alts"><span class="on">⭐ 추천</span><span>정책 · 상품</span><span>금리</span><span>오늘의 뉴스</span></div>
+          <div style="display:flex;gap:8px;margin-top:auto"><span class="btn p" style="flex:1">💬 이 한 장 보내기</span><span class="btn" style="flex:1">건너뛰기 →</span></div>
+        </div>
+        <div class="side">
+          <div class="card"><b>🧵 지난 연락</b><br>아직 없음 · 배정 11-20</div>
+          <div class="card"><b>🧭 이 단계에 쓸 것</b><br>TA 스크립트 · 약속 안내 문자</div>
+          <div class="card"><b>📍 지금 상황</b><br>사는 곳 순천 · 만난 횟수 0</div>
+        </div>
+      </div>
+      <div class="res"><span class="l">어떻게 됐나요?</span><span class="btn">통화됐어요<b>3일</b></span><span class="btn">부재<b>1일</b></span><span class="btn">거절<b>30일</b></span><span class="btn">다음에<b>7일</b></span><span class="btn g nx">✅ 이분 끝 · 다음 홍길순님 ›</span></div>
+    </div>
+  </div>
+  <div class="note" data-n="1" style="left:32px;top:648px">왼쪽은 <u>이름 한 줄</u>만 — 누르면 오른쪽이 그분</div>
+  <div class="note" data-n="2" style="left:450px;top:560px">할 일을 차례(①→④)로 — 지금 칸만 펼침</div>
+  <div class="note" data-n="3" style="left:850px;top:590px">결과 · 다음 분은 <u>여기 한 곳</u></div>
+</div>
+</div>
+
+<!-- ══════════ 구상 2 ══════════ -->
+<div class="sec" id="s2">
+<h2>② 한 분 집중 모드 <span class="tag alt">대안</span></h2>
+<p class="why">「고객관리 시작」 을 누르면 <b>화면 전체가 한 분</b>이 됩니다. 위에 오늘 차례가 이름 알약으로 한 줄, 아래는 할 일 네 칸이 크게.<br>
+아주 크고 단순하지만, 일하는 동안 <b>단계 표 · 일정 · 600클럽이 안 보입니다</b>(끝나면 오늘로 돌아감).</p>
+<div class="scr rel">
+  <div class="top"><b>📞 고객관리 중</b><span class="pill">4분 중 2번째</span><span class="sp"></span><span class="pill">✕ 오늘로 돌아가기</span></div>
+  <div class="body" style="flex-direction:column">
+    <div class="strip"><span class="p done"><span class="av">홍</span>홍길동님</span><span class="p on"><span class="av">이</span>이견본님</span><span class="p"><span class="av">김</span>김견본님 10:00</span><span class="p"><span class="av">홍</span>홍길순님</span></div>
+    <div class="focus">
+      <div style="display:flex;align-items:center;gap:14px"><span class="big">이견본님</span><span class="chip ta" style="font-size:15px">TA · 약속 잡기</span><span style="flex:1"></span><span class="btn p">📞 전화</span><span class="btn">💬 카톡</span></div>
+      <div class="why1">📋 첫 통화로 약속 잡기 — 등록 36일째, 아직 연락 전</div>
+      <div class="stepbig">
+        <div class="col"><h4>① 💬 보낼 글</h4><p>「고객님, 안녕하세요 😊 이번 달 보험료가…」<br>문구 셋 중 고르기 · 복사</p></div>
+        <div class="col now"><h4>② 📰 보낼 뉴스</h4><p>⭐ 추천 한 장 먼저<br>정책 · 금리 · 오늘의 뉴스</p></div>
+        <div class="col"><h4>③ 🧭 단계 도구</h4><p>TA 스크립트<br>약속 안내 문자</p></div>
+        <div class="col"><h4>④ ✍️ 결과 한 번</h4><p>통화됐어요 · 부재 · 거절 · 다음에<br>→ 다음엔 언제?</p></div>
+      </div>
+      <div class="res" style="padding:0"><span class="btn">통화됐어요<b>3일</b></span><span class="btn">부재<b>1일</b></span><span class="btn">거절<b>30일</b></span><span class="btn">다음에<b>7일</b></span><span class="btn g nx">✅ 이분 끝 · 다음 김견본님 ›</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ 구상 3 ══════════ -->
+<div class="sec" id="s3">
+<h2>③ 하루 시간표 <span class="tag alt">대안</span></h2>
+<p class="why">오늘을 <b>아침 · 낮 · 저녁 세 칸</b>으로 — 약속은 시간 칸에, 걸 분은 빈 시간에 끼워 둡니다. 동선 · 네이버 일정과 잘 맞습니다.<br>
+누르면 그분 창이 뜨는 것은 지금과 같아, <b>겹침은 줄지만 다 없어지지는 않습니다</b>.</p>
+<div class="scr rel">
+  <div class="top"><b>12월 18일 (목)</b><span class="pill">🏆 600클럽 12 / 30P</span><span class="pill">TA 3 · AP 1 · PC 2 · CS 1</span><span class="sp"></span><span class="pill">📅 네이버 일정 2</span></div>
+  <div class="body">
+    <div class="tl">
+      <div class="lane"><h4>☀️ 아침<small>9 ~ 12시</small></h4>
+        <div class="slot ok"><b>✓ 어제 돌아보기</b><div class="muted">봤어요 · 9:05</div></div>
+        <div class="slot"><b>10:00 김견본님</b> <span class="chip ap">AP</span><div class="muted">순천 · 보장분석 들고 만남</div></div>
+        <div class="slot"><b>📞 이견본님</b> <span class="chip ta">TA</span><div class="muted">만남 가는 길 · 빈 시간</div></div>
+      </div>
+      <div class="lane"><h4>🤝 낮<small>12 ~ 18시</small></h4>
+        <div class="slot on"><b>📝 홍길순님</b> <span class="chip pc">PC</span><div class="muted">청약 서류 · 컨셉 적기</div></div>
+        <div class="slot"><b>14:00 교육</b><div class="muted">네이버 일정 · 교육 10P</div></div>
+        <div class="slot"><b>📞 걸 분 2</b><div class="muted">근처 · 순천</div></div>
+      </div>
+      <div class="lane"><h4>🌙 저녁<small>18시 ~</small></h4>
+        <div class="slot"><b>💬 보낼 카톡 3</b><div class="muted">⭐ 추천 뉴스 · 생일</div></div>
+        <div class="slot"><b>🏆 600클럽 마감</b><div class="muted">오늘 12 / 30P</div></div>
+        <div class="slot"><b>📝 내일 다듬을 것</b><div class="muted">어제 돌아보기로 넘어감</div></div>
+      </div>
+    </div>
+    <div style="width:420px;background:#FAFBFC;border:2px solid var(--blue);border-radius:18px;padding:16px;font-size:15px;color:var(--sub)">
+      <b style="font-size:18px;color:var(--ink)">📝 홍길순님 — 오른쪽 고객 창</b><br><br>지금 고객 창 그대로(할 일 띠 · 결과 · 다음 분).<br>왼쪽 칸은 <b>이름 · 시간</b>만 적어 겹침이 줄어듭니다.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ 견줌 ══════════ -->
+<div class="sec" id="s4">
+<h2>세 구상 견주기</h2>
+<table class="cmp">
+<tr><th style="width:250px"></th><th>① 차례 목록 + 작업판</th><th>② 한 분 집중</th><th>③ 하루 시간표</th></tr>
+<tr><td>같은 것이 두 번 나오나</td><td class="y">없음 — 작업판 하나</td><td class="y">없음</td><td class="n">줄지만 남음</td></tr>
+<tr><td>일하면서 오늘 전체가 보이나</td><td class="y">왼쪽 목록 · 단계 표 그대로</td><td class="n">안 보임(돌아가야)</td><td class="y">시간표로 보임</td></tr>
+<tr><td>어제 돌아보기 → 첫 분</td><td class="y">아침에 오른쪽에 먼저</td><td>시작 전에 한 번</td><td class="y">아침 칸 맨 위</td></tr>
+<tr><td>설계사가 배우기</td><td class="y">메일 앱과 같아 쉬움</td><td class="y">가장 쉬움</td><td>시간 감각이 필요</td></tr>
+<tr><td>폰 화면</td><td>목록 → 누르면 전체 화면(지금과 같음)</td><td>지금과 같음</td><td>세 칸이 위아래로</td></tr>
+<tr><td>지금 있는 것 다시 쓰기</td><td class="y">고객 창 · 할 일 띠 · 결과 단추 · 뉴스 추천 그대로 옮김</td><td class="y">그대로 옮김</td><td>시간 칸 새로 만듦</td></tr>
+</table>
+</div>
+
+</body></html>

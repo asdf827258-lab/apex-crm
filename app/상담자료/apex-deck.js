@@ -28,6 +28,8 @@
      ②③ 은 이 파일이 iframe 밖에서 혼자 열렸을 때를 위한 대비다. */
   var INTRO = {
     name: '', title: '', org: '', years: '', phone: '', email: '', motto: '', tags: '', bio: '',
+    /* 판 X1066 — 맺음 장 큰 글(클로징 멘트). 비면 덱의 기본 말이 선다 */
+    closing: '',
     /* 표지(STARRING)에만 쓰는 값들 */
     nameEn: '', license: '', onair: '', career: '', issue: '', team: '',
     photo: '', photo2: '', photo3: ''

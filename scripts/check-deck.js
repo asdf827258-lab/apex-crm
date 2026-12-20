@@ -334,7 +334,9 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
         /* 원래 표지가 가려졌는가 — 두 개가 겹쳐 보이면 안 된다 */
         heroHidden: hero ? (hero.offsetParent === null) : true,
         photoW: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ width: 0 }) })
-          .getBoundingClientRect().width)
+          .getBoundingClientRect().width),
+        photoH: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ height: 0 }) })
+          .getBoundingClientRect().height)
       });
     }, 520));
   });
@@ -352,7 +354,9 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
   is(/NBN/.test(CV.vert) && /MBC/.test(CV.vert), '왼쪽 세로에 방송사가 뽑힌다 — ' + CV.vert);
   is(/TEAM ONTOP/.test(CV.team), '팀 이름이 왼쪽 아래에 놓인다');
   is(CV.heroHidden, '원래 표지는 가려진다 — 두 개가 겹쳐 보이지 않는다');
-  is(CV.photoW > 300, '인물 사진이 왼쪽 ' + CV.photoW + 'px 를 채운다');
+  /* 판 X1070 — 사장님 말씀 (2026-12-19) 「원래 보장분석 상담자료 표지로 만들어줘 처음 수정전!」.
+     X1066 에 4:5 작은 인물 사진으로 바꿨다가 처음 그대로(검은 판 · 왼쪽 큰 사진)로 되돌렸다 — 처음 자 그대로 잰다 */
+  is(CV.photoW > 300, '인물 사진이 왼쪽 ' + CV.photoW + 'px 를 채운다 (처음 그대로의 STARRING 판)');
 
 
   /* 이름이 없으면 새 표지를 짓지 않는다 — 빈 표지보다 원래 것이 낫다 */
