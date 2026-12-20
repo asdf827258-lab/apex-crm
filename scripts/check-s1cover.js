@@ -192,6 +192,36 @@ srv.listen(0, async () => {
     await ctx.close();
   }
 
+  /* 판 X1075 — 2번 장(소개)도 진짜 폰으로. 라이브에서 「내 소개」 가 있으면 사진이 맨 위 띠 밑으로 눌려 얼굴이 안 보였고,
+     없으면 담당 컨설턴트 칸이 📎 띠 밑으로 잘렸습니다 */
+  head('[9] ★  진짜 폰으로 2번 장 — 소개 사진이 띠 밑에 안 눌리고 · 담당 컨설턴트 칸이 안 잘리나 (판 X1075)');
+  for (const dn of ['iPhone 13', 'iPhone SE']) for (const withIntro of [true, false]) {
+    const d = devices[dn], ctx = await b.newContext(d);
+    await ctx.route('**://**', rt => rt.request().url().startsWith(BASE) ? rt.continue() : rt.abort());
+    const p = await ctx.newPage();
+    await p.goto(BASE + MAIN, { waitUntil: 'load' }); await p.waitForTimeout(1500);
+    if (withIntro) { await p.evaluate(d => window.postMessage({ t: 'apex:intro', data: d }, location.origin), intro(PH)); await p.waitForTimeout(800); }
+    await p.evaluate(() => { const s = [...document.querySelectorAll('.slide')]; goTo(s.findIndex(x => x.id === 's1')); }); await p.waitForTimeout(2500);
+    const m = await p.evaluate(() => {
+      const s1 = document.getElementById('s1'), top = parseFloat(getComputedStyle(s1).getPropertyValue('--s1t')) || 0;
+      const bot = innerHeight - (parseFloat(getComputedStyle(s1).getPropertyValue('--s1b')) || 0);
+      const star = s1.classList.contains('apex-star'), ph = s1.querySelector('.apex-star-wrap .as-photo');
+      const info = [...s1.querySelectorAll('.apex-star-wrap .as-info > *')].filter(e => e.getClientRects().length && getComputedStyle(e).display !== 'none' && !e.classList.contains('as-edit') && !e.classList.contains('as-issue'));
+      const me = s1.querySelector('.s1-me'), pb = s1.querySelector('.s1pb');
+      return { star, see: ph ? Math.round(ph.getBoundingClientRect().bottom - top) : null,
+        infoBot: info.length ? Math.round(Math.max(...info.map(e => e.getBoundingClientRect().bottom)) - bot) : null,
+        meCut: me && !star ? Math.round(me.getBoundingClientRect().bottom - pb.getBoundingClientRect().bottom) : null };
+    });
+    const tag = dn + ' (' + d.viewport.width + '×' + d.viewport.height + ') · ' + (withIntro ? '소개 있음' : '소개 없음');
+    if (withIntro) {
+      is(m.star && m.see >= 100, tag + ' — 맨 위 띠 밑으로 보이는 사진 ' + m.see + 'px');
+      is(m.infoBot !== null && m.infoBot <= 2, tag + ' — 이력이 아래 띠에 ' + (m.infoBot > 2 ? m.infoBot + 'px 깔림' : '안 깔림'));
+    } else {
+      is(!m.star && m.meCut !== null && m.meCut <= 2, tag + ' — 담당 컨설턴트 칸 ' + (m.meCut > 2 ? m.meCut + 'px 잘림' : '안 잘림'));
+    }
+    await ctx.close();
+  }
+
   const errs = R.flatMap(([, , , e]) => e);
   head('[6] 페이지 오류');
   is(!errs.length, errs.length ? errs.slice(0, 3).join(' | ') : '없음');
