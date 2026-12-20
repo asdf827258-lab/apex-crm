@@ -16,12 +16,24 @@
   --orange:#FF8A3D; --orange-l:#FFF1E7; --shadow:0 2px 12px rgba(0,27,55,.06);
   --font:Pretendard,"Pretendard Variable","Noto Sans KR",-apple-system,sans-serif;
 }
-:root[data-theme="dark"]{
-  --bg:#101014; --card:#1D1D23; --ink:#F2F4F6; --ink2:#D9DCE0; --sub:#B0B8C1; --mute:#7E8794;
-  --line:#2D2D36; --soft:#26262E; --blue:#4C9AFF; --blue-d:#7AB4FF; --blue-l:#1A2A44;
-  --green:#22C384; --green-l:#13302A; --red:#FF6B78; --red-l:#3A1E24;
-  --orange:#FF9F5E; --orange-l:#3A2618; --shadow:none;
+/* ── 본체(app/index.html :root)의 진짜 이름·값을 그대로 옮겨 둡니다 ──────────
+   따라가기(.bsf)는 **이 이름만** 읽습니다. 목각 틀의 위 색판과 섞지 마십시오 —
+   위는 목각 것, 아래는 본체 것입니다. 본체 값이 바뀌면 여기도 같이 고칩니다. */
+:root{
+  --t-bg:#F2F4F6; --t-bg-2:#F5F7F9; --t-card:#FFFFFF;
+  --t-ink:#191F28; --t-ink-2:#4E5968; --t-sub:#636C78; --t-sub2:var(--t-sub);
+  --t-line:#E5E8EB;
+  --t-point:#1A56DB; --t-point-d:#123A96; --t-point-l:#EBF3FF;
+  --t-pos:#059669; --t-pos-l:#ECFDF5; --t-neg:#DC2626; --t-neg-l:#FEF2F2;
+  --t-pur:#7C3AED; --t-pur-l:#F5F3FF;
+  --t-r:20px; --t-r-btn:15px; --t-r-sm:13px; --t-r-sheet:24px; --t-r-xs:10px;
+  --t-font:Pretendard,"Pretendard Variable","Noto Sans KR",-apple-system,sans-serif;
+  --shadow-sm:0 2px 12px rgba(0,27,55,.06);
 }
+/* ⛔ 어두운 화면은 두지 않습니다. 본체가 <meta name="color-scheme" content="light">
+     와 :root{color-scheme:light} 로 **밝은 화면 한 벌**로 못 박혀 있습니다
+     (2026-09-30 사장님 「블랙인데」 — 안드로이드 크롬 자동 다크로 242→34/255 로
+     뒤집혔던 자리). 목각에만 어두운 화면을 두면 없는 것을 보여 주게 됩니다 (1번). */
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
      letter-spacing:-.015em;word-break:keep-all;-webkit-text-size-adjust:100%}
@@ -32,6 +44,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
 .mk-top button{font:inherit;font-size:15px;font-weight:700;color:var(--sub);background:var(--soft);
      border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
 .mk-top button.on{background:var(--blue);color:#fff}
+.mk-note{font-size:15px;font-weight:700;color:var(--sub)}
 .mk-wrap{max-width:1360px;margin:0 auto;padding:20px 16px 64px;display:flex;gap:20px;
      align-items:flex-start;flex-wrap:wrap}
 .mk-col{flex:1 1 360px;min-width:0}
@@ -46,7 +59,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
 .mk-note li+li{margin-top:4px}
 .mk-warn{background:var(--orange-l);color:#7a4312;border-radius:14px;padding:12px 14px;
      font-size:15px;font-weight:700;margin-top:10px}
-:root[data-theme="dark"] .mk-warn{color:var(--orange)}
 @media (max-width:900px){ .mk-phone{height:720px} }
 </style>
 </head>
@@ -54,7 +66,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
 
 <div class="mk-top">
   <h1>목각 — 오늘의 비서 「따라가기」<small>견본 자료 · 눌러 보셔도 서버로 아무것도 안 갑니다</small></h1>
-  <button id="mkTheme" type="button">🌙 어두운 화면</button>
+  <span class="mk-note">☀️ 본체는 밝은 화면 한 벌입니다 (2026-09-30)</span>
   <button id="mkReset" type="button">↺ 처음부터</button>
 </div>
 
@@ -98,14 +110,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
   boot();
 
   document.getElementById('mkReset').addEventListener('click', boot);
-
-  var t = document.getElementById('mkTheme');
-  t.addEventListener('click', function () {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
-    t.textContent = dark ? '🌙 어두운 화면' : '☀️ 밝은 화면';
-    t.classList.toggle('on', !dark);
-  });
 })();
 </script>
 </body>

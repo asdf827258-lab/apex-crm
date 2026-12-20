@@ -53,6 +53,17 @@
     how: function (a, key) { return call(G.c6How, a, key) || ''; },
     nb: function () { var N = G.NB || {}; return { rows: N.rows || [], content: N.content || [] }; },
     tamin: function () { return +G.C6_TAMIN || 3; },
+    /* ★ 본체의 아래 고정 띠(폰 탭바) 걸개 — 단추 칸이 그 밑으로 숨지 않게 높이를 잽니다.
+         본체 이름은 여기 한 곳에만 둡니다 (8번 · 걸개는 파일 맨 위 한 곳). */
+    botBarSel: '.tabbar',
+    /* ★ 머리띠(아침 브리핑 띠)를 대신하므로, 머리띠가 지던 말을 그대로 부릅니다 (5번).
+         본체 = osBriefLabel(osBriefKind()) · osTodayStr(). 「지금 어느 브리핑인가」를
+         여기서 다시 세지 않습니다 — 없으면 날짜만 섭니다 (1번 · 모르면 모른다). */
+    brief: function () {
+      var k = call(G.osBriefKind), lab = k ? call(G.osBriefLabel, k) : '';
+      var dt = call(G.osTodayStr);
+      return (lab || '') + (lab && dt ? ' · ' : '') + (dt || '');
+    },
     claimsFix: function () { return Q('claimsFix'); },      /* claims.status='보완' */
     due: function () { return Q('dueConsults'); },          /* consultations.due_date <= 오늘 */
     recontact: function () { return Q('recontact'); },      /* notifications kind=재연락, 미확인 */
@@ -121,7 +132,7 @@
       arr(nb.rows).forEach(function (r) { if (!r.kind || r.kind === 'consult_prep') { var p = nPrep(r); if (p.cid) prep[p.cid] = p; } });
       var d = src.day(td);
       return {
-        td: td, now: src.now(), me: src.me(),
+        td: td, now: src.now(), me: src.me(), brief: (src.brief ? src.brief() : ''),
         plan: arr((src.plan() || {}).items).map(nItem),
         data: src.data() || { p: 0, goal: 30 },
         pool: arr((src.pool() || {}).rows).map(function (r) { var o = nPerson(r); o.ta = isTA(r); return o; }),
@@ -351,14 +362,26 @@
     return '<div class="bsf-bar" role="img" aria-label="' + s.p + ' / ' + s.goal + 'P"><i style="width:' + pc + '%"></i></div>';
   }
 
+  /* ★ 머리띠를 대신합니다 (사장님 2026-12-20 「오늘을 이어서」).
+       ⛔ 눈썹글 「오늘의 비서」는 두지 않습니다 — 화면 제목이 이미 「오늘의 AI 비서」라
+          한 화면에 같은 말이 두 번 섭니다 (0-1번 · 스스로 어긋난 자리).
+       대신 머리띠가 지고 있던 ① 브리핑 이름 · 날짜를 그대로 옮겨 답니다 → .bsf-when
+         (6번 · 말을 지우지 않는다).
+       ② 머리띠의 「AI 없이 실제 데이터 집계 … 근거를 확인하고」 한 줄은 **옮기지 않습니다** —
+          화면 부제(osPage 3번째 칸)가 이미 「근거와 함께 알려드립니다(무-AI 집계 우선)」 라고
+          말합니다. 옮기면 한 화면이 같은 말을 두 번 합니다 (0-1번). 머리띠가 그 말을 두 번째로
+          하고 있던 것이고, 머리띠를 빼면 그 겹침도 같이 없어집니다.
+       ⚠ 본체에 붙이는 판에서 할 일 —
+          ⓐ renderAssistant 의 머리띠(hd)를 **뺀다**. 안 빼면 브리핑 이름·날짜가 두 벌이 됩니다.
+          ⓑ osPage 의 **부제는 남긴다**. 그것까지 빼면 「무-AI 집계」 라는 말이 사라집니다. */
   function head(F) {
     var g = greet(F), st = F.stage();
-    var top = '<div class="bsf-top"><span class="bsf-eb">오늘의 비서</span>' + scorePill(F) + '</div>';
+    var top = '<div class="bsf-top"><span class="bsf-when">' + esc(F.ctx.brief || F.ctx.td) + '</span>' + scorePill(F) + '</div>';
     if (st === 'card') {
       var w = workCards(F), d = w.filter(function (x) { return x.state; }).length,
           pc = Math.round(d / Math.max(1, w.length) * 100);
       return '<div class="bsf-head" data-stage="card">' + top +
-        '<div class="bsf-step"><b class="bsf-num">' + (d + 1) + '</b> / ' + w.length + '장<span>' + g.ask + '</span></div>' +
+        '<div class="bsf-step"><span><b class="bsf-num">' + (d + 1) + '</b> / ' + w.length + '장</span><span>' + g.ask + '</span></div>' +
         '<div class="bsf-bar"><i style="width:' + pc + '%"></i></div></div>';
     }
     return '<div class="bsf-head" data-stage="' + st + '">' + top +
@@ -538,7 +561,7 @@
        <b>본체가 쓰는 그 색</b>을 그대로 씁니다. 본체 테마가 바뀌면 따라갑니다 (5번).
      ⛔ --t-seal · --t-sealk 는 광고심의 색이라 쓰지 않습니다. */
   var CSS = [
-    '.bsf{font-family:var(--t-font);font-size:16px;line-height:1.6;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;color:var(--t-ink);display:flex;flex-direction:column;gap:12px;margin:0 0 20px;max-width:100%}',
+    '.bsf{font-family:var(--t-font);font-size:16px;line-height:1.6;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;color:var(--t-ink);display:flex;flex-direction:column;gap:12px;margin:0 0 20px;max-width:100%;padding-bottom:var(--bsf-bot,0px)}',
     '.bsf *{box-sizing:border-box;margin:0;padding:0}',
     '.bsf button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}',
     '.bsf button:focus-visible{outline:3px solid var(--t-point);outline-offset:2px;border-radius:var(--t-r-xs)}',
@@ -548,7 +571,7 @@
     '.bsf-c{background:var(--t-card);border-radius:var(--t-r-sheet);padding:22px 20px;box-shadow:var(--shadow-sm);min-width:0}',
     '.bsf-head{display:flex;flex-direction:column;gap:6px;padding:4px 4px 2px}',
     '.bsf-top{display:flex;align-items:center;justify-content:space-between;gap:8px}',
-    '.bsf-eb{font-size:15px;font-weight:800;color:var(--t-point)}',
+    '.bsf-when{font-size:15px;font-weight:700;color:var(--t-sub);letter-spacing:.2px}',
     '.bsf-score{display:inline-flex;align-items:center;gap:5px;background:var(--t-card);border-radius:20px;padding:5px 14px 5px 8px;box-shadow:var(--shadow-sm);font-size:15px;font-weight:800;color:var(--t-sub)}',
     '.bsf-score b{font-size:17px;color:var(--t-ink)}',
     '.bsf-score-ic{font-size:17px}',
@@ -618,7 +641,7 @@
     '.bsf-row.on .bsf-ck{background:var(--t-point)!important;border-color:var(--t-point)!important;color:#fff!important}',
     '.bsf-row.on .bsf-row-t>b{color:var(--t-sub2)}',
     '.bsf-note{font-size:15px;color:var(--t-sub2);margin-top:10px}',
-    '.bsf-dock{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:-4px;background:linear-gradient(transparent,var(--t-bg) 26%)}',
+    '.bsf-dock{position:sticky;bottom:var(--bsf-bot,0px);z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:-4px;background:linear-gradient(transparent,var(--t-bg) 26%)}',
     '.bsf-btn{width:100%;border-radius:var(--t-r-btn)!important;padding:17px!important;font-size:17px!important;font-weight:800;background:var(--t-point)!important;color:#fff!important;transition:opacity .2s,transform .1s}',
     '.bsf-btn:active{transform:scale(.98)}',
     '.bsf-btn[disabled]{opacity:.35;cursor:default}',
@@ -649,8 +672,8 @@
     var doc = el.ownerDocument;
     injectCss(doc);
     var F = createFlow(srcOver), listOpen = false;
-    function draw() { el.innerHTML = F.html({ listOpen: listOpen }); }
-    el.innerHTML = '<div class="bsf"><div class="bsf-head"><span class="bsf-eb">오늘의 비서</span></div>' +
+    function draw() { el.innerHTML = F.html({ listOpen: listOpen }); fitBot(); }
+    el.innerHTML = '<div class="bsf"><div class="bsf-head"><span class="bsf-when">오늘을 읽는 중…</span></div>' +
       '<div class="bsf-c"><p class="bsf-lead">오늘 할 일을<br>모으는 중이에요…</p></div></div>';
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-bs]');
@@ -674,8 +697,35 @@
         if (t) { var top = t.getBoundingClientRect().top; if (top < 0 || top > vh * 0.5) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       }
     });
+    /* 아래 고정 띠 밑으로 단추가 숨지 않게 — 재어서 깝니다.
+       ⚠ 폰에서만 서는 띠라 창 크기가 바뀌면 다시 잽니다. 띠가 없으면 0 입니다. */
+    function fitBot() {
+      var w = doc.defaultView || G, h = 0;
+      try {
+        var b = src0.botBarSel && doc.querySelector(src0.botBarSel), cs = b && w.getComputedStyle(b);
+        if (cs && cs.position === 'fixed' && cs.display !== 'none') {
+          var top = b.getBoundingClientRect().top;
+          h = Math.max(0, Math.round((w.innerHeight || 0) - top));          /* ① 띠 높이만큼 올린다 */
+          el.style.setProperty('--bsf-bot', h + 'px');
+          /* ② 그래도 겹치면 **겹친 만큼** 더 올린다 — 붙는 자리가 창이 아니라
+                스크롤 칸에 붙어서, 띠 높이만으로는 모자랄 때가 있습니다.
+                아래에 아직 내용이 있을 때(= 정말 붙어 있을 때)만 잽니다. */
+          var root = el.querySelector('.bsf'), dock = el.querySelector('.bsf-dock');
+          if (dock && root && root.getBoundingClientRect().bottom > top) {
+            var over = Math.round(dock.getBoundingClientRect().bottom - top);
+            if (over > 0) h += over;
+          }
+        }
+      } catch (e) {}
+      el.style.setProperty('--bsf-bot', h + 'px');
+    }
+    var src0 = F.src;
+    try { (doc.defaultView || G).addEventListener('resize', fitBot); } catch (e) {}
+    fitBot();
+
     F.redraw = draw;
-    F.ready = F.load().then(function () { draw(); return F; });
+    F.fitBot = fitBot;
+    F.ready = F.load().then(function () { draw(); fitBot(); return F; });
     el._bsf = F;
     return F;
   }

@@ -44,6 +44,11 @@
     T.C6_ACT = { sns: { lb: 'SNS', p: SNS_P } };
     T.ME = { name: opt.me || '지은' };
     T.c6Td = function () { return td; };
+    /* 머리띠가 지던 말 — 본체 osBriefKind/osBriefLabel/osTodayStr 의 견본 짝.
+       본체와 달리 시계를 보지 않고 견본이 못 박아 둔 시각(now)을 봅니다 — 재는 자가 흔들리지 않게. */
+    T.osTodayStr = function () { return td; };
+    T.osBriefKind = function () { var h = (opt.now ? new Date(opt.now) : new Date(td + 'T08:20:00')).getHours(); return h < 11 ? 'morning' : h < 17 ? 'day' : 'evening'; };
+    T.osBriefLabel = function (k) { return ({ morning: '아침 브리핑', day: '주간 브리핑', evening: '퇴근 전 브리핑' })[k] || '브리핑'; };
     T.c6Data = function () {                       /* ★ 점수는 여기 한 곳 */
       var p = pts(), need = Math.max(0, GOAL - p - pending());
       return { p: p, goal: GOAL, R: need ? ['통화 ' + need + '통'] : [] };

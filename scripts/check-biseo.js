@@ -8,7 +8,7 @@
 (function (G) {
   'use strict';
 
-  function run(BSF, SAMPLE) {
+  function run(BSF, SAMPLE, srcTxt) {
     var out = [];
     function ok(name, pass, info) { out.push({ name: name, pass: !!pass, info: info || '' }); }
     function fresh(opt) {
@@ -33,6 +33,21 @@
       return F.load().then(function () {
         var am = F.html().replace(/<br>/g, ' ').replace(/\s+/g, ' ');
         ok('1a 첫 화면 = 인사 「오늘 영업, 제가 도와드릴게요?」', /오늘 영업, 제가 도와드릴게요\?/.test(am) && /data-stage="am"/.test(am));
+
+        /* ★ 머리띠를 대신한다 (사장님 2026-12-20 「머리띠를 대신하는걸로 가고 눈썹글도 빼줘」).
+             ⓐ 눈썹글이 없어야 하고  ⓑ 머리띠가 지던 말 둘은 사라지면 안 됩니다.
+             ⚠ 클래스 이름이 아니라 **눈에 보이는 글자**로 잽니다 (8번). */
+        ok('1f 눈썹글 「오늘의 비서」가 없다 (화면 제목과 두 번 서지 않게)', !/오늘의 비서/.test(am), am.slice(0, 90));
+        ok('1g 머리띠가 지던 말 ① 브리핑 이름 · 날짜가 선다',
+           am.indexOf(G.osBriefLabel(G.osBriefKind()) + ' · ' + G.osTodayStr()) > 0,
+           G.osBriefLabel(G.osBriefKind()) + ' · ' + G.osTodayStr());
+        /* 머리띠를 대신하는 까닭이 「인사가 두 번 서지 않게」이므로, 그것을 잽니다.
+           ⚠ 머리띠의 「AI 없이 실제 데이터 집계」 한 줄은 일부러 **안 옮겼습니다** —
+             화면 부제가 이미 그 말을 합니다. 붙이는 판에서 부제를 남기는지는
+             거기 자(본체를 보는 자)가 잽니다. 여기서 흉내 내지 않습니다 (0-2번 · 테두리). */
+        ok('1h 인사가 한 번만 선다 (머리띠를 대신하므로)',
+           am.split('오늘 영업,').length - 1 === 1, am.split('오늘 영업,').length - 1 + '번');
+        if (srcTxt) ok('1i 어느 걸음에서도 눈썹글을 찍지 않는다 (로딩 뼈대까지)', srcTxt.indexOf('>오늘의 비서<') < 0);
         F.start();
         var h = F.html(), c = F.current();
         ok('1b 시작하면 첫 카드가 선다', c && /class="bsf-panel bsf-card"/.test(h) && h.indexOf('data-card="' + c.id + '"') > 0, c && c.id);
@@ -140,7 +155,8 @@
     var path = require('path');
     var BSF = require(path.join(__dirname, '..', 'app', 'biseo-follow.js'));
     var SAMPLE = require(path.join(__dirname, '..', 'app', 'biseo-follow.sample.js'));
-    run(BSF, SAMPLE).then(function (r) {
+    var SRC = require('fs').readFileSync(path.join(__dirname, '..', 'app', 'biseo-follow.js'), 'utf8');
+    run(BSF, SAMPLE, SRC).then(function (r) {
       var bad = r.filter(function (x) { return !x.pass; });
       r.forEach(function (x) { console.log((x.pass ? '  ✓ ' : '  ✗ ') + x.name + (x.pass ? '' : ' ← ' + x.info)); });
       console.log(bad.length ? '\ncheck-biseo: ' + bad.length + '개 틀림' : '\ncheck-biseo: ' + r.length + '개 다 맞음');
