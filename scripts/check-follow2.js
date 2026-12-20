@@ -211,6 +211,63 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
     ok('⑦ 다 돌고 나서도 점수가 ' + NM.length + ' 그대로',
       String(end.점수) === String(NM.length), '끝 점수 ' + end.점수);
 
+    /* ───── 둘째 바퀴 — 「다음엔 언제?」 창의 「정하기 · 다음 분 →」 길 ─────
+       ⚠ 사장님은 적고 나면 <b>눈앞을 덮은 그 창</b>의 단추를 누르십니다. 위 바퀴는 그 창을 지나쳐
+         뒤의 띠를 눌렀습니다 — 그래서 이 길이 끊긴 것을 한동안 못 봤습니다.
+         재어 보니 「다음 분 →」 이라 적힌 단추를 눌러도 <b>홍길동 자리에 홍길동</b> 그대로였습니다.
+       ★ 안 재는 길은 또 끊깁니다 (8번). */
+    /* ★ 첫 바퀴의 끝 표시(localStorage)를 물려받으면 둘째 바퀴에 챙길 분이 없습니다 — 비우고 새로 엽니다 */
+    await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+    await pg.goto('http://127.0.0.1:' + port + '/app/index.html', { waitUntil: 'domcontentloaded' });
+    await pg.waitForFunction(() => typeof window.OS !== 'undefined' && typeof window.go === 'function', { timeout: 120000 });
+    await pg.waitForTimeout(2500);
+    await pg.evaluate(SEED, NM);
+    await pg.waitForTimeout(2500);
+    await pg.evaluate(() => { try { cusGo({ cli: 'c1' }); } catch (e) {} });
+    await pg.waitForTimeout(1800);
+
+    const w2 = [];
+    let dlgSeen = 0, dlgSaid = 0;
+    for (let i = 0; i < NM.length; i++) {
+      const a = await look();
+      if (a.no) break;
+      await pg.evaluate(() => {
+        const ov = document.getElementById('cusOver');
+        if (!ov) return;
+        const r = [...ov.querySelectorAll('button')].find(x => /통화됐어요/.test(x.innerText));
+        if (r) r.click();
+        const sv = [...ov.querySelectorAll('button')].find(x => /^남기기/.test((x.innerText || '').trim()));
+        if (sv) sv.click();
+      });
+      await pg.waitForTimeout(1500);
+      const d = await pg.evaluate(() => {
+        const vis = [...document.querySelectorAll('button')].filter(x => x.offsetParent);
+        const nx = vis.find(x => /로 정하기 · 다음 분/.test(x.innerText || ''));
+        const seen = /다음엔 언제/.test(document.body.innerText || '');
+        if (!nx) return { seen: seen, said: 0 };
+        nx.click();
+        return { seen: seen, said: 1 };
+      });
+      if (d.seen) dlgSeen++;
+      if (d.said) dlgSaid++;
+      await pg.waitForTimeout(1800);
+      const b2 = await look();
+      w2.push({ 전: a.누구, 후: b2.no ? '' : b2.누구, 번째: b2.no ? '' : b2.번째 });
+      if (i < NM.length - 1 && (b2.no || b2.누구 === a.누구)) break;
+    }
+    const moved = w2.filter((r, j) => j < NM.length - 1 && r.후 && r.후 !== r.전).length;
+
+    ok('⑨ 적으면 「다음엔 언제?」 창이 뜸',
+      dlgSeen === NM.length, dlgSeen + '/' + NM.length + '번 떴습니다');
+
+    ok('⑩ 그 창의 「다음 분 →」 이 <b>정말 다음 분으로</b> 감 (화면이 한 말이 거짓이 아님)',
+      dlgSaid === NM.length && moved === NM.length - 1,
+      '단추 ' + dlgSaid + '번 · 넘어감 ' + moved + '/' + (NM.length - 1) + ' · ' + w2.map(r => r.전 + '→' + (r.후 || '?')).join(' '));
+
+    ok('⑪ 그 길로만 가도 여덟 분이 다 나옴',
+      w2.length === NM.length && new Set(w2.map(r => r.전)).size === NM.length,
+      w2.map(r => r.전).join('→'));
+
     /* ⑧ 터진 데 없음 */
     const bad = errs.filter(e => !/ERR_FAILED|ERR_ABORTED|ERR_BLOCKED|Failed to fetch|NetworkError/.test(e));
     ok('⑧ 따라가는 동안 터진 데 없음', bad.length === 0, bad.slice(0, 2).join(' | '));
