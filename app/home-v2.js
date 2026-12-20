@@ -1136,12 +1136,41 @@
     return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.appt && String(r.appt).slice(0, 10) === ds && (!w || r.who === w); })
       .sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; });
   }
-  function misCalls() {
-    var w = who() || T(function () { return g.arMyId(); }, ''), td = ymdPlus(0), n = 0;
+  /* ══ 📞 <b>그날 몇 통 걸었나 — 묻는 곳은 여기 하나</b> (판 X1078) ══════════════
+     사장님 말씀 (2026-12-20) 「오늘 이분하고 오늘 활동량하고 맞추어서 … 컴퓨터에서
+     편안하게 <b>따라만 가도 고객 관리가 되는</b> 완벽한 시스템을 만들고 싶어」.
+
+     ⚠ 재어 보니 <b>따라만 가면 활동량이 0 그대로</b>였습니다. 오른쪽 고객 창에서
+       「통화됐어요 → 남기기」 를 눌러도 600클럽은 <b>0 / 30P</b> 였습니다 —
+       그 기록은 <b>고객 창 접촉기록</b>(mlogRows src 'cli')에 남는데, 여기서는
+       <b>배정 줄 통화 장부</b>(AR.calls)만 세고 있었기 때문입니다.
+     ⚠ 그래서 한 화면이 같은 창의 같은 손짓에 <b>두 답</b>을 냈습니다 —
+       「🤝 만났어요」 는 600클럽에 오르고(yrvDay 가 mlogRows 를 읽습니다)
+       「☎️ 통화됐어요」 는 안 올랐습니다. 같은 자리에서 같게 세야 합니다 (0-1번).
+     ★ <b>두 번 세지 않습니다</b> — mlogRows 는 배정 줄 통화를 src 'db' 로 따로
+       담아 주므로 <b>'cli' 만</b> 봅니다. 「DB 상담은 통화로 이미 셌으니 또 안 셈」
+       이라는 이 파일의 본래 규칙 그대로입니다 (5번).
+     ★ 통화로 치는 갈래는 <b>전화 · 부재 · 거절</b>입니다 — 배정 줄 장부가 부재 ·
+       상담 · 거절을 모두 한 통으로 세는 것과 같습니다. 카톡 · 문자는 통화가
+       아니고, 만남은 <b>만남</b>으로 따로 셉니다(여기서 또 세면 겹칩니다).
+     ★ <b>모르면 모른다</b>고 합니다 (1번) — 배정 줄을 아직 못 읽었으면 null.
+       접촉기록을 못 읽는 것은 0 이 아니라 <b>안 보탬</b>입니다.
+     ★ 오늘(misCalls)과 어제 돌아보기(yrvDay)가 <b>이 자 하나</b>를 부릅니다 —
+       따로 세던 탓에 같은 날 수가 갈릴 자리였습니다 (5번). */
+  var C6_CALL_KG = { '전화': 1, '부재': 1, '거절': 1 };
+  function c6CallsOn(ds) {
+    var w = who() || T(function () { return g.arMyId(); }, ''), n = 0;
     if (!T(function () { return g.AR.loaded; }, false)) return null;
-    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === td && (!w || c.w === w)) n++; });
+    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === ds && (!w || c.w === w)) n++; });
+    var ML = T(function () { return g.mlogRows(String(ds).slice(0, 7)); }, null);
+    if (ML) ML.forEach(function (x) {
+      if (!x || x.src !== 'cli' || x.d !== ds) return;
+      if (w && x.who && x.who !== w) return;
+      if (C6_CALL_KG[T(function () { return g.mlogKg(x.how); }, '')]) n++;
+    });
     return n;
   }
+  function misCalls() { return c6CallsOn(ymdPlus(0)); }
   /* 🏆 판 X708 — 600클럽 활동량 (사장님 말씀 2026-12-03 「자비스가 적었어요는, 오늘 꼭 해야할 미션
      600클럽에 맞추어서 활동 권유 세팅 … 전화 10통 카톡 10건은 빼버리고 활동량을 권유해줘 —
      무조건 활동량을 관리하는게 목표야」).
@@ -3668,8 +3697,7 @@
   function yrvDay(ds) {
     if (!T(function () { return g.AR.loaded; }, false)) return null;
     var me = T(function () { return g.arMyId(); }, '') || '', w = who() || me, mine = !who() || who() === me;
-    var n = 0, met = null, con = 0, pol = 0;
-    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === ds && (!w || c.w === w)) n++; });
+    var n = c6CallsOn(ds) || 0, met = null, con = 0, pol = 0;   /* 📞 판 X1078 — 오늘과 <b>같은 자</b>(c6CallsOn) · 여기서 또 안 셈 (5번) */
     (T(function () { return g.AR.db; }, []) || []).forEach(function (r) {
       if (!r || (w && r.who !== w)) return;
       if (String(r.cAt || '').slice(0, 10) === ds) con++;

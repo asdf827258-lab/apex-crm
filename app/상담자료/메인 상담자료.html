@@ -3166,7 +3166,7 @@
     #s1 .s1-foot .s1-start-hint{ letter-spacing:0; }
     #s1 .s1-me{ min-width:0; align-self:stretch; display:flex; align-items:center; border-left:1px solid rgba(200,173,116,.3); padding-left:clamp(24px,3vw,48px); }
     #s1 .s1-hero{ display:flex; flex-direction:row; align-items:center; gap:22px; margin:0; width:100%; }
-    #presentation #s1 .s1-hero-photo{ flex:0 0 38%; width:auto !important; height:auto !important; max-height:46vh; aspect-ratio:4/5; border-radius:3px; padding:6px;
+    #presentation #s1 .s1-hero-photo{ box-sizing:border-box; flex:0 0 38%; width:auto !important; height:auto !important; max-height:46vh; aspect-ratio:4/5; border-radius:3px; padding:6px;
       display:grid; place-items:center; border:1px solid var(--rr-gold) !important; background:rgba(255,255,255,.03) !important; box-shadow:none !important; transform:none !important; }
     #s1 .s1-hero-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
     #presentation #s1 .s1-hero-ph{ font-family:var(--rr-serif); font-size:clamp(14px,1.4vw,20px) !important; letter-spacing:.2em; color:rgba(200,173,116,.6); }
@@ -3241,6 +3241,27 @@
       #s1Me .as-facts{ margin-top:12px; } #s1Me .as-fact{ padding:7px 0; }
       #presentation #s1:not(.apex-star){ outline-offset:-10px; }
       #hint{ display:none; }
+    }
+    /* 판 X1075 — 키 작은 폰(아이폰 사파리: 주소창·아래 띠를 빼면 664px). 라이브에서 재어 보니
+       ① 「내 소개」 가 있으면 이력이 자리를 다 먹어 사진이 맨 위 띠 밑 164px 띠로 눌려 얼굴이 안 보였고
+       ② 「내 소개」 가 없으면 담당 컨설턴트 칸이 📎 띠 밑으로 내려가 잘렸습니다. 덧말부터 접어 사진·이름 칸을 살립니다 */
+    @media (max-width:900px) and (max-height:780px){
+      #presentation #s1>.apex-star-wrap .as-en, #presentation #s1>.apex-star-wrap .as-rule, #presentation #s1>.apex-star-wrap .as-team{ display:none !important; }
+      #presentation #s1>.apex-star-wrap .as-star{ margin-top:0; }
+      #presentation #s1>.apex-star-wrap .as-name{ font-size:clamp(34px,10vw,44px) !important; }
+      #presentation #s1>.apex-star-wrap .as-role{ margin-top:6px !important; font-size:16px !important; }
+      #presentation #s1>.apex-star-wrap .as-facts{ margin-top:10px !important; }
+      #presentation #s1>.apex-star-wrap .as-chips{ margin-top:10px !important; }
+      #presentation #s1>.apex-star-wrap:not(.nophoto) .as-info{ padding-top:4px !important; }
+      #s1 .s1pb{ gap:10px; } #s1 .s1-sub{ display:none; } #presentation #s1 .s1-h{ font-size:clamp(26px,7.6vw,34px) !important; margin-top:8px; }
+      #s1 .s1-toc{ margin-top:10px; padding-top:8px; gap:4px 14px; } #s1 .s1-toc li{ font-size:12.5px; }
+      #s1 .s1-me{ padding-top:10px; } #s1 .s1-hero{ gap:12px; } #presentation #s1 .s1-hero-photo{ flex:0 0 64px; padding:3px; }
+      #s1 .s1-hero-name{ font-size:20px !important; } #s1 .s1-hero-title{ font-size:11.5px !important; line-height:1.4; } #s1 .s1-hero-edit{ display:none !important; }
+    }
+    @media (max-width:900px) and (max-height:620px){
+      #presentation #s1>.apex-star-wrap .as-star, #presentation #s1>.apex-star-wrap .as-chips{ display:none !important; }
+      #presentation #s1>.apex-star-wrap .as-name{ font-size:32px !important; } #presentation #s1>.apex-star-wrap .as-facts{ margin-top:6px !important; } #presentation #s1>.apex-star-wrap .as-fl{ font-size:9.5px !important; }
+      #s1 .s1-kick{ display:none; } #s1 .s1-toc li:nth-child(n+5){ display:none; }
     }
     /* 폰 — 이름 단추는 ✏️ 만(가운데 상담 탭에 깔리던 자리), 🔑 API 는 ☰ 안의 「🔑 API 키」 로 */
     @media (max-width:600px){ #nameBtnLabel{ display:none; } #apiBtn{ display:none !important; } }
