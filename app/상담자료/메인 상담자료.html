@@ -3245,97 +3245,89 @@
     /* 폰 — 이름 단추는 ✏️ 만(가운데 상담 탭에 깔리던 자리), 🔑 API 는 ☰ 안의 「🔑 API 키」 로 */
     @media (max-width:600px){ #nameBtnLabel{ display:none; } #apiBtn{ display:none !important; } }
 
-    /* ═══ 판 X1072 — 1번 장 TFA 표지 (#s0) · 상담기록지 앞면 오른쪽 옷 ═══
-       검은 판 · 금선 두 겹 액자 · 「보험 상담」 지우고 TFA · 여섯 가지 · 세 걸음. 위아래 자리는 s1Fit() 이 띠를 재어 줍니다(--s1t · --s1b) */
+    /* ═══ 판 X1074 — 1번 장 TFA 표지 (#s0) = 사장님이 만드신 「TFA 상담기록지」 앞면 오른쪽 그대로 ═══
+       (판 X1072 에서 제가 따로 그린 검은 판을 걷었습니다 — 사장님 말씀 2026-12-20 「배경 디자인하고 내가 다 해놨잖아!」)
+       양복 사진 배경 · 금선 두 겹 액자 · 가운데 한 줄 · 로고 셋 · 여섯 가지 3×2 · 세 걸음.
+       넓은 화면은 상기록지 비율 그대로 한 판(.tfa-st 980px)을 띠 사이에 맞춰 키웁니다(tfaFit) · 폰은 한 줄로 다시 섭니다 */
     #presentation #s0{ padding:0 !important; color:#efe6d2; overflow:hidden;
-      background:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),
-        radial-gradient(90% 70% at 50% 18%,#2c2c2e 0%,#151516 52%,#0a0a0b 100%) !important; }
-    #s0::before{ content:""; position:absolute; inset:16px; border:1px solid rgba(200,165,95,.55); pointer-events:none; }
-    #s0::after{ content:""; position:absolute; inset:24px; border:1px solid rgba(200,165,95,.22); pointer-events:none; }
-    #s0 .tfa-pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
-      gap:clamp(28px,4vw,64px); align-items:center; padding:0 clamp(40px,5.5vw,96px); overflow-y:auto; overscroll-behavior:contain; z-index:1; }
-    #s0 .tfa-l{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; }
-    #s0 .tfa-brand{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; font-weight:700; letter-spacing:.04em; color:#e8dcc0; }
-    #s0 .tfa-brand i{ width:1px; height:16px; background:rgba(200,165,95,.55); }
-    #s0 .tfa-apex{ display:inline-flex; align-items:center; gap:6px; letter-spacing:.32em; color:#d9d9dc; font-weight:600; }
-    #s0 .tfa-apex svg{ width:18px; height:16px; color:#b9bcc2; }
-    #s0 .tfa-kospi{ color:#d4b26a; }
-    #s0 .tfa-kick{ margin-top:clamp(18px,2.6vh,30px); font-size:12.5px; letter-spacing:.34em; color:#c9a861; font-weight:600; }
-    #s0 .tfa-was{ margin-top:10px; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:clamp(18px,1.7vw,24px); color:rgba(239,230,210,.55); }
+      background:linear-gradient(180deg,rgba(8,8,9,.58) 0%,rgba(8,8,9,.38) 38%,rgba(8,8,9,.62) 78%,rgba(8,8,9,.86) 100%),
+        url("tfa-bg.jpg") center 22%/cover no-repeat,#0b0b0c !important; }
+    #s0::before{ content:""; position:absolute; inset:16px; border:1px solid rgba(200,165,95,.6); pointer-events:none; z-index:2; }
+    #s0::after{ content:""; position:absolute; inset:24px; border:1px solid rgba(200,165,95,.24); pointer-events:none; z-index:2; }
+    #s0 .tfa-pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); overflow:hidden; z-index:1; }
+    #s0 .tfa-st{ position:absolute; left:50%; top:50%; width:980px; transform:translate(-50%,-50%) scale(var(--tfa-k,1)); transform-origin:50% 50%;
+      display:flex; flex-direction:column; align-items:center; text-align:center; }
+    #s0 .tfa-brand{ display:flex; align-items:center; justify-content:center; gap:22px; }
+    #s0 .tfa-brand i{ width:1px; height:30px; background:rgba(200,165,95,.6); }
+    #s0 .tfa-aplus{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 10px; border-radius:7px; background:#fff; color:#1b1b1b; font-size:16px; font-weight:800; letter-spacing:-.01em; }
+    #s0 .tfa-aplus img{ height:30px; width:auto; }
+    #s0 .tfa-apex{ height:46px; width:auto; }
+    #s0 .tfa-kospi{ color:#d9b765; font-size:22px; font-weight:800; letter-spacing:-.01em; }
+    #s0 .tfa-kick{ margin-top:18px; font-size:16px; letter-spacing:.06em; color:#d9b765; font-weight:500; }
+    #s0 .tfa-was{ margin-top:6px; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:21px; color:rgba(239,230,210,.5); }
     #s0 .tfa-was s{ text-decoration:none; position:relative; }
-    #s0 .tfa-was s::after{ content:""; position:absolute; left:-6%; top:54%; height:3px; width:0; background:#d1443a; border-radius:2px; }
+    #s0 .tfa-was s::after{ content:""; position:absolute; left:-12%; top:52%; height:3px; width:0; background:#d1443a; border-radius:2px; }
     #s0.active .tfa-was s::after{ animation:tfaStrike .55s .55s ease-out forwards; }
-    @keyframes tfaStrike{ to{ width:112%; } }
-    #s0 .tfa-h{ margin:4px 0 0; font-family:var(--rr-serif,"Noto Serif KR",serif); font-weight:700; font-size:clamp(48px,6vw,92px); line-height:1.06; color:#f2e6cb; letter-spacing:-.01em; }
-    #s0 .tfa-h b{ background:linear-gradient(180deg,#f4d892 0%,#d3a650 55%,#a97f35 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
-    #s0 .tfa-promise{ margin:14px 0 0; font-size:clamp(13px,1.1vw,15.5px); color:#d8ceb8; }
-    #s0 .tfa-promise q{ quotes:"“" "”"; color:#f0d48f; font-weight:700; }
-    #s0 .tfa-dia{ display:flex; align-items:center; gap:10px; margin:14px 0 0; color:#c9a861; font-size:11px; }
-    #s0 .tfa-dia i{ width:64px; height:1px; background:rgba(200,165,95,.55); }
-    #s0 .tfa-line{ margin:12px 0 0; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:clamp(17px,1.6vw,23px); line-height:1.55; color:#efe6d2; }
-    #s0 .tfa-steps{ list-style:none; margin:clamp(16px,2.6vh,28px) 0 0; padding:0; width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-    #s0 .tfa-steps li{ border-top:2px solid rgba(200,165,95,.75); padding-top:10px; font-size:clamp(14px,1.2vw,17px); font-weight:800; color:#fff8ea; min-width:0; }
-    #s0 .tfa-steps b{ display:block; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:clamp(18px,1.6vw,22px); color:#d4b26a; font-weight:600; margin-bottom:2px; }
-    #s0 .tfa-steps small{ display:block; margin-top:4px; font-size:12px; font-weight:500; color:#b9ae97; line-height:1.45; }
-    #s0 .tfa-r{ min-width:0; }
-    #s0 .tfa-six-h{ font-size:13px; letter-spacing:.12em; font-weight:800; color:#d4b26a; margin-bottom:12px; text-align:center; }
-    #s0 .tfa-six{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    #s0 .tfa-six li{ position:relative; min-width:0; padding:14px 16px 15px; border:1px solid rgba(200,165,95,.42); border-radius:6px; background:linear-gradient(180deg,rgba(40,36,30,.82),rgba(22,20,18,.82)); }
-    #s0 .tfa-six li b{ display:flex; align-items:baseline; gap:10px; padding-bottom:8px; border-bottom:1px solid rgba(200,165,95,.3); font-size:clamp(15px,1.3vw,18px); color:#fff6e4; font-weight:800; }
-    #s0 .tfa-six li em{ font-style:normal; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:clamp(14px,1.15vw,16px); color:#d4b26a; font-weight:600; }
-    #s0 .tfa-six li span{ display:block; margin-top:8px; font-size:clamp(12.5px,1.02vw,14.5px); line-height:1.55; color:#cbbfa6; }
-    #s0 .tfa-six li.on{ border:1.5px solid #f3ead6; box-shadow:0 0 0 1px rgba(243,234,214,.25),0 10px 28px rgba(0,0,0,.45); }
-    #s0 .tfa-today{ position:absolute; top:-10px; right:12px; padding:2px 10px; border-radius:999px; background:#d4b26a; color:#1a160f; font-style:normal; font-size:11.5px; font-weight:800; }
-    #s0 .tfa-foot{ position:absolute; left:0; right:0; bottom:calc(var(--s1b,150px) - 28px); text-align:center; font-size:10.5px; letter-spacing:.28em; color:rgba(200,165,95,.6); pointer-events:none; }
-    /* 들어오는 움직임 — 왼쪽 글이 먼저, 여섯 칸이 하나씩 채워지고, 세 걸음이 마지막 */
-    #s0 .tfa-l>*:not(.tfa-steps), #s0 .tfa-six-h, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:0; }
-    #s0.active .tfa-l>*:not(.tfa-steps){ animation:tfaUp .6s ease both; }
+    @keyframes tfaStrike{ to{ width:124%; } }
+    #s0 .tfa-h{ margin:0; font-weight:900; font-size:76px; line-height:1.06; color:#f3e7cc; letter-spacing:-.02em; }
+    #s0 .tfa-h b{ color:#d9b765; background:linear-gradient(180deg,#f2d48c 0%,#d6a952 60%,#b8893c 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    #s0 .tfa-promise{ margin:10px 0 0; font-size:17px; color:#e3d9c3; }
+    #s0 .tfa-promise q{ quotes:"\" " " \""; color:#f0d48f; font-weight:700; }
+    #s0 .tfa-dia{ display:flex; align-items:center; gap:12px; margin:10px 0 0; color:#c9a861; font-size:11px; }
+    #s0 .tfa-dia i{ width:120px; height:1px; background:rgba(200,165,95,.6); }
+    #s0 .tfa-line{ margin:8px 0 0; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:24px; line-height:1.5; color:#efe6d2; }
+    #s0 .tfa-six-h{ margin:16px 0 10px; font-size:16px; font-weight:800; color:#d9b765; }
+    #s0 .tfa-six{ list-style:none; margin:0; padding:0; width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; text-align:left; }
+    #s0 .tfa-six li{ position:relative; min-width:0; padding:12px 16px 13px; border:1px solid rgba(200,165,95,.5); border-radius:7px; background:rgba(28,24,19,.86); }
+    #s0 .tfa-six li b{ display:flex; align-items:baseline; gap:12px; padding-bottom:8px; border-bottom:1px solid rgba(200,165,95,.32); font-size:19px; color:#fff6e4; font-weight:800; }
+    #s0 .tfa-six li em{ font-style:normal; font-size:17px; color:#d9b765; font-weight:700; }
+    #s0 .tfa-six li span{ display:block; margin-top:8px; font-size:15.5px; line-height:1.5; color:#d3c7ad; }
+    #s0 .tfa-six li.on{ border:1.5px solid #f6efe0; box-shadow:0 0 0 1px rgba(246,239,224,.2),0 10px 28px rgba(0,0,0,.5); }
+    #s0 .tfa-today{ position:absolute; top:-12px; right:12px; padding:2px 11px; border-radius:999px; background:#d9b765; color:#1a160f; font-style:normal; font-size:13px; font-weight:800; }
+    #s0 .tfa-steps{ list-style:none; margin:16px 0 0; padding:0; width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; }
+    #s0 .tfa-steps li{ border-top:2px solid rgba(200,165,95,.8); padding-top:8px; font-size:19px; font-weight:800; color:#fff8ea; min-width:0; }
+    #s0 .tfa-steps b{ display:block; font-size:24px; line-height:1.15; color:#d9b765; font-weight:800; margin-bottom:2px; }
+    #s0 .tfa-steps small{ display:block; margin-top:3px; font-size:15px; font-weight:500; color:#b9ae97; }
+    #s0 .tfa-foot{ position:absolute; left:0; right:0; bottom:calc(var(--s1b,150px) - 26px); text-align:center; font-size:10.5px; letter-spacing:.28em; color:rgba(200,165,95,.6); pointer-events:none; z-index:1; }
+    /* 들어오는 움직임 — 위에서부터 차례로, 여섯 칸이 하나씩 채워지고, 세 걸음이 마지막 */
+    #s0 .tfa-st>*:not(.tfa-six):not(.tfa-steps), #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:0; }
+    #s0.active .tfa-st>*:not(.tfa-six):not(.tfa-steps){ animation:tfaUp .6s ease both; }
     #s0.active .tfa-kick{ animation-delay:.1s; } #s0.active .tfa-was{ animation-delay:.2s; } #s0.active .tfa-h{ animation-delay:.35s; }
-    #s0.active .tfa-promise{ animation-delay:.5s; } #s0.active .tfa-dia{ animation-delay:.6s; } #s0.active .tfa-line{ animation-delay:.7s; }
-    #s0.active .tfa-six-h{ animation:tfaUp .5s .8s ease both; }
+    #s0.active .tfa-promise{ animation-delay:.5s; } #s0.active .tfa-dia{ animation-delay:.6s; } #s0.active .tfa-line{ animation-delay:.7s; } #s0.active .tfa-six-h{ animation-delay:.8s; }
     #s0.active .tfa-six li{ animation:tfaUp .5s ease both; }
     #s0.active .tfa-six li:nth-child(1){ animation-delay:.95s; } #s0.active .tfa-six li:nth-child(2){ animation-delay:1.1s; } #s0.active .tfa-six li:nth-child(3){ animation-delay:1.25s; }
     #s0.active .tfa-six li:nth-child(4){ animation-delay:1.4s; } #s0.active .tfa-six li:nth-child(5){ animation-delay:1.55s; } #s0.active .tfa-six li:nth-child(6){ animation-delay:1.7s; }
     #s0.active .tfa-steps li{ animation:tfaUp .5s ease both; }
     #s0.active .tfa-steps li:nth-child(1){ animation-delay:1.95s; } #s0.active .tfa-steps li:nth-child(2){ animation-delay:2.1s; } #s0.active .tfa-steps li:nth-child(3){ animation-delay:2.25s; }
     @keyframes tfaUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
-    @media (prefers-reduced-motion:reduce){ #s0 .tfa-l>*, #s0 .tfa-six-h, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:112%; } }
-    @media print{ #s0 .tfa-pb{ position:static; overflow:visible; padding:40px; } #s0 .tfa-l>*, #s0 .tfa-six-h, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:112%; } #s0 .tfa-foot{ position:static; margin-top:12px; } }
-    /* 키가 낮은 노트북(1024×640 등) — 칸은 그대로, 여백과 풀이 줄만 줄입니다 */
-    @media (min-width:901px) and (max-height:720px){
-      #s0 .tfa-kick{ margin-top:10px; } #s0 .tfa-h{ font-size:clamp(40px,5vw,64px); } #s0 .tfa-promise, #s0 .tfa-dia, #s0 .tfa-line{ margin-top:8px; }
-      #s0 .tfa-line{ font-size:16px; } #s0 .tfa-steps{ margin-top:12px; } #s0 .tfa-steps small{ display:none; }
-      #s0 .tfa-six{ gap:8px; } #s0 .tfa-six li{ padding:10px 12px 11px; } #s0 .tfa-six li span{ margin-top:5px; font-size:12px; line-height:1.45; } #s0 .tfa-six-h{ margin-bottom:8px; }
-    }
+    @media (prefers-reduced-motion:reduce){ #s0 .tfa-st>*, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:124%; } }
+    @media print{ #s0 .tfa-pb{ position:static; overflow:visible; padding:30px 0; } #s0 .tfa-st{ position:static; transform:none; margin:0 auto; }
+      #s0 .tfa-st>*, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:124%; } #s0 .tfa-foot{ position:static; margin-top:12px; } }
+    @media (min-width:901px){ #s0.tfa-tight .tfa-steps small, #s0.tfa-tight .tfa-dia{ display:none; } #s0.tfa-tight .tfa-kick{ margin-top:12px; } #s0.tfa-tight .tfa-line{ margin-top:10px; } }
+    /* 폰 — 한 판을 줄이면 글이 너무 작아져, 한 줄로 다시 세웁니다. 여섯 가지는 이름만 두 줄씩 */
     @media (max-width:900px){
       #s0::before{ inset:8px; } #s0::after{ inset:13px; }
-      #s0 .tfa-pb{ grid-template-columns:1fr; align-items:start; gap:14px; padding:0 22px 10px; }
-      #s0 .tfa-brand{ font-size:11px; gap:8px; } #s0 .tfa-kick{ margin-top:12px; font-size:10.5px; }
-      #s0 .tfa-h{ font-size:clamp(40px,12vw,54px); } #s0 .tfa-line{ font-size:16px; } #s0 .tfa-promise{ font-size:12.5px; }
-      #s0 .tfa-steps{ gap:8px; } #s0 .tfa-steps li{ font-size:13px; } #s0 .tfa-steps small{ display:none; }
-      #s0 .tfa-six{ gap:8px; } #s0 .tfa-six li{ padding:10px 11px; } #s0 .tfa-six li b{ font-size:14px; gap:6px; padding-bottom:0; border-bottom:0; } #s0 .tfa-six li span{ display:none; }
+      #s0 .tfa-st{ left:22px; right:22px; width:auto; transform:translateY(-50%) scale(var(--tfa-k,1)); transform-origin:50% 50%; }
+      #s0 .tfa-brand{ gap:10px; } #s0 .tfa-brand i{ height:20px; }
+      #s0 .tfa-aplus{ height:30px; padding:0 9px 0 6px; font-size:11.5px; gap:5px; border-radius:5px; } #s0 .tfa-aplus img{ height:20px; }
+      #s0 .tfa-apex{ height:30px; } #s0 .tfa-kospi{ font-size:13px; }
+      #s0 .tfa-kick{ margin-top:12px; font-size:11px; } #s0 .tfa-was{ font-size:15px; margin-top:2px; }
+      #s0 .tfa-h{ font-size:clamp(34px,10.5vw,46px); } #s0 .tfa-promise{ margin-top:6px; font-size:12px; }
+      #s0 .tfa-dia{ margin-top:8px; } #s0 .tfa-dia i{ width:60px; } #s0 .tfa-line{ margin-top:6px; font-size:16px; }
+      #s0 .tfa-six-h{ margin:12px 0 6px; font-size:12.5px; }
+      #s0 .tfa-six{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      #s0 .tfa-six li{ padding:8px 10px; } #s0 .tfa-six li.on{ padding-top:12px; }
+      #s0 .tfa-six li b{ font-size:13.5px; gap:6px; padding-bottom:0; border-bottom:0; } #s0 .tfa-six li em{ font-size:12.5px; } #s0 .tfa-six li span{ display:none; }
+      #s0 .tfa-today{ top:-9px; right:8px; font-size:10px; padding:1px 8px; }
+      #s0 .tfa-steps{ margin-top:12px; gap:10px; } #s0 .tfa-steps li{ font-size:12.5px; padding-top:6px; } #s0 .tfa-steps b{ font-size:16px; } #s0 .tfa-steps small{ display:none; }
       #s0 .tfa-foot{ display:none; }
-      /* 기계마다 글꼴이 달라 키가 20px 남짓 달라집니다(CI 에서 넘침) — 폰은 넉넉히 비워 둡니다 */
-      #s0 .tfa-dia{ display:none; } #s0 .tfa-line{ margin-top:8px; } #s0 .tfa-promise{ margin-top:8px; } #s0 .tfa-steps{ margin-top:10px; }
-      #s0 .tfa-steps li{ padding-top:6px; } #s0 .tfa-six-h{ margin-bottom:6px; } #s0 .tfa-six li{ padding:8px 10px; }
-      #s0 .tfa-six li.on{ padding-top:13px; } #s0 .tfa-today{ top:-9px; right:8px; font-size:10px; padding:1px 8px; }
     }
-    /* 판 X1074 — 키 작은 폰(아이폰 13 사파리: 주소창·아래 띠를 빼면 664px). 세 걸음은 2번 장 목차에도 있어 접고,
-       여섯 가지는 이름만 세 줄로. 글꼴이 기계마다 달라 40px 넘게 비워 둡니다 */
-    @media (max-width:900px) and (max-height:780px){
-      #s0 .tfa-pb{ gap:10px; } #s0 .tfa-kick{ margin-top:8px; } #s0 .tfa-h{ font-size:clamp(38px,11vw,46px); }
-      #s0 .tfa-promise{ display:none; } #s0 .tfa-line{ font-size:15px; margin-top:6px; } #s0 .tfa-steps{ display:none; }
-      #s0 .tfa-six li{ padding:7px 10px; } #s0 .tfa-six li.on{ padding-top:12px; } #s0 .tfa-six{ gap:7px; }
-    }
-    @media (max-width:900px) and (max-height:700px){
-      #s0 .tfa-kick{ display:none; } #s0 .tfa-h{ font-size:clamp(34px,10vw,42px); margin-top:4px; } #s0 .tfa-six li b{ font-size:13px; }
-    }
-    @media (max-width:360px){
-      #s0 .tfa-brand{ flex-wrap:nowrap; white-space:nowrap; font-size:10px; gap:6px; letter-spacing:0; } #s0 .tfa-brand *{ letter-spacing:.08em; }
-    }
-    @media (max-width:900px) and (max-height:600px){
-      #s0 .tfa-line{ display:none; } #s0 .tfa-six-h{ display:none; } #s0 .tfa-pb{ gap:6px; }
-    }
+    /* 키 작은 폰(아이폰 사파리: 주소창·아래 띠를 빼면 664px) — 세 걸음(2번 장 목차에도 있음)·약속 줄부터 접습니다. 글꼴이 기계마다 달라 넉넉히 비웁니다 */
+    @media (max-width:900px) and (max-height:780px){ #s0 .tfa-steps{ display:none; } #s0 .tfa-promise{ display:none; } #s0 .tfa-h{ font-size:clamp(32px,10vw,42px); } }
+    @media (max-width:900px) and (max-height:700px){ #s0 .tfa-kick{ display:none; } #s0 .tfa-dia{ display:none; } }
+    @media (max-width:900px) and (max-height:600px){ #s0 .tfa-line{ display:none; } #s0 .tfa-six-h{ display:none; } }
+    @media (max-width:360px){ #s0 .tfa-brand{ gap:7px; } #s0 .tfa-aplus{ font-size:10.5px; height:26px; } #s0 .tfa-aplus img{ height:17px; } #s0 .tfa-kospi{ font-size:11.5px; } #s0 .tfa-apex{ height:24px; }
+      #s0 .tfa-h{ font-size:31px; } #s0 .tfa-line{ font-size:14.5px; } #s0 .tfa-six li{ padding:7px 9px; } #s0 .tfa-six li b{ font-size:12.5px; } #s0 .tfa-six li em{ font-size:11.5px; } }
     /* ═══ 판 X1031 — 우리의 분석은 왜 다른가 (#s8) ═══ */
     #s8 .anw{ max-width:1240px; }
     #s8 .anw-h{ font-size:clamp(34px,3.8vw,52px) !important; }
@@ -3594,21 +3586,14 @@
          사진은 옮기지 않고 판은 CSS 로만 그립니다(9번). 자기소개(STARRING)는 다음 장 #s1 그대로. -->
     <div class="slide active tfa" id="s0">
       <div class="tfa-pb">
-        <div class="tfa-l">
-          <div class="tfa-brand"><span class="tfa-apex"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 2 L98 88 L76 88 L50 43 L24 88 L2 88 Z" fill="currentColor"/></svg>APEX</span><i></i><span>에이플러스에셋</span><i></i><span class="tfa-kospi">◆ 코스피 상장기업</span></div>
+        <div class="tfa-st">
+          <div class="tfa-brand"><span class="tfa-aplus"><img src="tfa-aplus.png" alt="">에이플러스에셋</span><i></i><img class="tfa-apex" src="tfa-apex.png" alt="APEX"><i></i><span class="tfa-kospi">◈ 코스피상장기업</span></div>
           <div class="tfa-kick">TOTAL FINANCIAL ADVISOR</div>
           <div class="tfa-was"><s>보험 상담</s></div>
-          <h1 class="tfa-h"><b>TFA</b> 상담</h1>
+          <h1 class="tfa-h"><b>TFA</b> 상담기록지</h1>
           <p class="tfa-promise">고객님께 <q>딱 필요한 만큼</q>을 정리하고 안내할 것을 약속합니다.</p>
           <div class="tfa-dia" aria-hidden="true"><i></i>◆<i></i></div>
           <p class="tfa-line">보험 하나가 아니라,<br>고객님 인생을 한 장에 그립니다.</p>
-          <ol class="tfa-steps">
-            <li><b>01</b>팩트파인딩<small>고객님께 대해 · 돈의 흐름 · 마음</small></li>
-            <li><b>02</b>리스크 그리기<small>10년 뒤 · 20년 뒤 · 걱정 미리 그리기</small></li>
-            <li><b>03</b>가족 소개<small>아끼는 분들께도 한 장을</small></li>
-          </ol>
-        </div>
-        <div class="tfa-r">
           <div class="tfa-six-h">TFA가 함께 보는 여섯 가지</div>
           <ul class="tfa-six">
             <li class="on"><b><em>01</em>보장 · 위험 관리</b><span>아플 때 · 소득이 멈출 때<br>지금 보장으로 버틸 수 있는지</span><i class="tfa-today">오늘은 여기부터</i></li>
@@ -3618,6 +3603,11 @@
             <li><b><em>05</em>부채 · 대출</b><span>금리 · 만기 · 갚는 순서를<br>한 장에 정리합니다</span></li>
             <li><b><em>06</em>가족 재무</b><span>자녀 교육 · 부모님 간병<br>겹치는 시기를 미리</span></li>
           </ul>
+          <ol class="tfa-steps">
+            <li><b>01</b>팩트파인딩<small>고객님에 대해 · 돈의 흐름 · 마음</small></li>
+            <li><b>02</b>리스크 그리기<small>10년 뒤 · 20년 뒤 · 걱정 미리 그리기</small></li>
+            <li><b>03</b>가족 소개<small>아끼는 분들께도 한 장을</small></li>
+          </ol>
         </div>
       </div>
       <div class="tfa-foot">APEX-YUNPRO · TOTAL FINANCIAL ADVISORY</div>
@@ -15758,7 +15748,26 @@ ${JSON.stringify(insurances.map(i => ({
       [s1, document.getElementById('s0')].forEach(function (el) { if (!el) return;
         el.style.setProperty('--s1t', Math.round(top + 18) + 'px');
         el.style.setProperty('--s1b', Math.round(H - bot + 14) + 'px'); });
+      tfaFit();
     }
+    /* 판 X1074 — 1번 장은 상담기록지 비율 그대로인 한 판(.tfa-st)을 띠 사이 빈자리에 맞춰 키웁니다. 폰은 CSS 가 한 줄로 다시 세웁니다 */
+    function tfaFit() {
+      var s0 = document.getElementById('s0'); if (!s0) return;
+      var pb = s0.querySelector('.tfa-pb'), st = s0.querySelector('.tfa-st'); if (!pb || !st) return;
+      if (innerWidth <= 900) {   /* 폰은 한 줄로 서되, 글꼴이 기계마다 달라 넘치면 그만큼만 줄입니다 */
+        s0.style.removeProperty('--tfa-k');
+        var kp = Math.min(1, (pb.clientHeight - 6) / st.offsetHeight);
+        if (kp < 1) s0.style.setProperty('--tfa-k', Math.max(.6, kp).toFixed(3));
+        return;
+      }
+      var fit = function () { return Math.min((pb.clientWidth - 80) / st.offsetWidth, (pb.clientHeight - 16) / st.offsetHeight, 1.25); };
+      s0.classList.remove('tfa-tight');
+      var k = fit();
+      if (k < .8) { s0.classList.add('tfa-tight'); k = fit(); }   /* 노트북처럼 키가 낮으면 덧말(세 걸음 아랫줄·◆ 줄)을 접어 글씨를 키웁니다 */
+      s0.style.setProperty('--tfa-k', Math.max(.4, k).toFixed(3));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tfaFit(); });
+    addEventListener('load', function () { tfaFit(); });
     function apiPlace() {
       var n = document.getElementById('nameBtn'), a = document.getElementById('apiBtn');
       if (!n || !a || !vis(n)) return;

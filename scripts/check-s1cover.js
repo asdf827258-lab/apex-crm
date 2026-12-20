@@ -176,15 +176,19 @@ srv.listen(0, async () => {
     await ctx.route('**://**', rt => rt.request().url().startsWith(BASE) ? rt.continue() : rt.abort());
     const p = await ctx.newPage();
     await p.goto(BASE + MAIN, { waitUntil: 'load' }); await p.waitForTimeout(3000);
-    const m = await p.evaluate(() => {
+    const m = await p.evaluate(async () => {
+      const bgOk = await fetch('tfa-bg.jpg').then(r => r.ok, () => false);
       const pres = document.getElementById('presentation'), s0 = document.getElementById('s0'), pb = s0.querySelector('.tfa-pb');
       const li = [...pb.querySelectorAll('.tfa-six li')], last = li[li.length - 1].getBoundingClientRect().bottom;
-      return { iw: innerWidth, off: Math.round(visualViewport.offsetLeft), ps: pres.scrollLeft, left: Math.round(s0.getBoundingClientRect().left),
-        cut: Math.round(last - pb.getBoundingClientRect().bottom), over: pb.scrollHeight - pb.clientHeight };
+      const imgs = [...s0.querySelectorAll('.tfa-brand img')], bg = getComputedStyle(s0).backgroundImage;
+      return { art: bgOk && /tfa-bg\.jpg/.test(bg) && imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0), iw: innerWidth, off: Math.round(visualViewport.offsetLeft), ps: pres.scrollLeft, left: Math.round(s0.getBoundingClientRect().left),
+        cut: Math.round(last - pb.getBoundingClientRect().bottom), head: Math.round(pb.querySelector('.tfa-brand').getBoundingClientRect().top - pb.getBoundingClientRect().top) };
     });
     const w = d.viewport.width;
+    is(m.art, dn + ' — 상담기록지 옷(양복 사진 배경 · 에이플러스에셋 · APEX 로고)이 ' + (m.art ? '섬' : '안 섬'));
     is(m.iw === w && !m.off && !m.ps && !m.left, dn + ' — 화면 폭 ' + m.iw + '/' + w + (m.off || m.ps || m.left ? ' · 옆으로 밀림 ' + Math.max(m.off, m.ps, -m.left) + 'px' : ' · 안 밀림'));
-    is(m.over <= 2 && m.cut <= 0, dn + ' (' + w + '×' + d.viewport.height + ') — 여섯 가지 ' + (m.cut > 0 ? m.cut + 'px 잘림' : '안 잘림 · 남는 ' + (-m.cut) + 'px'));
+    /* 눈에 보이는 자리로 잽니다 — 폰은 글꼴이 커지면 판을 그만큼 줄여(tfaFit) 넣으므로 scrollHeight 는 줄이기 전 키를 셉니다 */
+    is(m.head >= -1 && m.cut <= 0, dn + ' (' + w + '×' + d.viewport.height + ') — ' + (m.head < -1 ? '로고 줄이 위로 ' + (-m.head) + 'px 잘림 · ' : '') + '여섯 가지 ' + (m.cut > 0 ? m.cut + 'px 잘림' : '안 잘림 · 남는 ' + (-m.cut) + 'px'));
     await ctx.close();
   }
 
