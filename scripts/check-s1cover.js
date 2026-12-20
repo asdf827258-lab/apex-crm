@@ -28,7 +28,7 @@
      [5] ★  가족 설계 표지 — 사진이 없을 때 깨진 그림이 안 보이나
 */
 'use strict';
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -166,6 +166,61 @@ srv.listen(0, async () => {
 
   head('[7] ★  1번 장 TFA 표지 — 첫 장으로 서고 · 띠에 안 깔리고 · 안 넘치고 · 옆으로 안 밀리나 (판 X1072)');
   tfa.forEach(([n, m]) => is(m.first === 's0' && !m.covers.length && m.over <= 2 && !m.sx, n + ' — 첫 장 ' + m.first + (m.covers.length ? ' · 띠 밑에 깔림: ' + m.covers.join(' ') : '') + ' · 넘침 ' + m.over + 'px · 옆 밀림 ' + (m.sx || 0) + 'px'));
+
+  /* 판 X1074 — 진짜 폰처럼(isMobile) 열면 쉬는 장이 옆으로 비켜 선 60px 만큼 화면이 넓어지고, 주소 꼬리표 #s1 이
+     판을 옆 장으로 끌어 1번 장이 왼쪽으로 잘렸습니다. 아이폰 13 사파리는 키가 664px 이라 여섯 가지도 아래가 잘렸습니다.
+     위 [7] 은 폭·키만 맞춘 창이라 이것을 못 봤습니다 */
+  head('[8] ★  진짜 폰으로 열면 — 1번 장이 옆으로 안 밀리고 · 여섯 가지가 안 잘리나 (판 X1074)');
+  for (const dn of ['iPhone 13', 'iPhone SE', 'Galaxy S9+']) {
+    const d = devices[dn], ctx = await b.newContext(d);
+    await ctx.route('**://**', rt => rt.request().url().startsWith(BASE) ? rt.continue() : rt.abort());
+    const p = await ctx.newPage();
+    await p.goto(BASE + MAIN, { waitUntil: 'load' }); await p.waitForTimeout(3000);
+    const m = await p.evaluate(async () => {
+      const bgOk = await fetch('tfa-bg.jpg').then(r => r.ok, () => false);
+      const pres = document.getElementById('presentation'), s0 = document.getElementById('s0'), pb = s0.querySelector('.tfa-pb');
+      const li = [...pb.querySelectorAll('.tfa-six li')], last = li[li.length - 1].getBoundingClientRect().bottom;
+      const imgs = [...s0.querySelectorAll('.tfa-brand img')], bg = getComputedStyle(s0).backgroundImage;
+      return { art: bgOk && /tfa-bg\.jpg/.test(bg) && imgs.length === 2 && imgs.every(i => i.complete && i.naturalWidth > 0), iw: innerWidth, off: Math.round(visualViewport.offsetLeft), ps: pres.scrollLeft, left: Math.round(s0.getBoundingClientRect().left),
+        cut: Math.round(last - pb.getBoundingClientRect().bottom), head: Math.round(pb.querySelector('.tfa-brand').getBoundingClientRect().top - pb.getBoundingClientRect().top) };
+    });
+    const w = d.viewport.width;
+    is(m.art, dn + ' — 상담기록지 옷(양복 사진 배경 · 에이플러스에셋 · APEX 로고)이 ' + (m.art ? '섬' : '안 섬'));
+    is(m.iw === w && !m.off && !m.ps && !m.left, dn + ' — 화면 폭 ' + m.iw + '/' + w + (m.off || m.ps || m.left ? ' · 옆으로 밀림 ' + Math.max(m.off, m.ps, -m.left) + 'px' : ' · 안 밀림'));
+    /* 눈에 보이는 자리로 잽니다 — 폰은 글꼴이 커지면 판을 그만큼 줄여(tfaFit) 넣으므로 scrollHeight 는 줄이기 전 키를 셉니다 */
+    is(m.head >= -1 && m.cut <= 0, dn + ' (' + w + '×' + d.viewport.height + ') — ' + (m.head < -1 ? '로고 줄이 위로 ' + (-m.head) + 'px 잘림 · ' : '') + '여섯 가지 ' + (m.cut > 0 ? m.cut + 'px 잘림' : '안 잘림 · 남는 ' + (-m.cut) + 'px'));
+    await ctx.close();
+  }
+
+  /* 판 X1075 — 2번 장(소개)도 진짜 폰으로. 라이브에서 「내 소개」 가 있으면 사진이 맨 위 띠 밑으로 눌려 얼굴이 안 보였고,
+     없으면 담당 컨설턴트 칸이 📎 띠 밑으로 잘렸습니다 */
+  head('[9] ★  진짜 폰으로 2번 장 — 소개 사진이 띠 밑에 안 눌리고 · 담당 컨설턴트 칸이 안 잘리나 (판 X1075)');
+  for (const dn of ['iPhone 13', 'iPhone SE']) for (const withIntro of [true, false]) {
+    const d = devices[dn], ctx = await b.newContext(d);
+    await ctx.route('**://**', rt => rt.request().url().startsWith(BASE) ? rt.continue() : rt.abort());
+    const p = await ctx.newPage();
+    await p.goto(BASE + MAIN, { waitUntil: 'load' }); await p.waitForTimeout(1500);
+    if (withIntro) { await p.evaluate(d => window.postMessage({ t: 'apex:intro', data: d }, location.origin), intro(PH)); await p.waitForTimeout(800); }
+    await p.evaluate(() => { const s = [...document.querySelectorAll('.slide')]; goTo(s.findIndex(x => x.id === 's1')); }); await p.waitForTimeout(2500);
+    const m = await p.evaluate(() => {
+      const s1 = document.getElementById('s1'), top = parseFloat(getComputedStyle(s1).getPropertyValue('--s1t')) || 0;
+      const bot = innerHeight - (parseFloat(getComputedStyle(s1).getPropertyValue('--s1b')) || 0);
+      const star = s1.classList.contains('apex-star'), ph = s1.querySelector('.apex-star-wrap .as-photo');
+      const info = [...s1.querySelectorAll('.apex-star-wrap .as-info > *')].filter(e => e.getClientRects().length && getComputedStyle(e).display !== 'none' && !e.classList.contains('as-edit') && !e.classList.contains('as-issue'));
+      const me = s1.querySelector('.s1-me'), pb = s1.querySelector('.s1pb');
+      return { star, see: ph ? Math.round(ph.getBoundingClientRect().bottom - top) : null,
+        infoBot: info.length ? Math.round(Math.max(...info.map(e => e.getBoundingClientRect().bottom)) - bot) : null,
+        meCut: me && !star ? Math.round(me.getBoundingClientRect().bottom - pb.getBoundingClientRect().bottom) : null };
+    });
+    const tag = dn + ' (' + d.viewport.width + '×' + d.viewport.height + ') · ' + (withIntro ? '소개 있음' : '소개 없음');
+    if (withIntro) {
+      is(m.star && m.see >= 100, tag + ' — 맨 위 띠 밑으로 보이는 사진 ' + m.see + 'px');
+      is(m.infoBot !== null && m.infoBot <= 2, tag + ' — 이력이 아래 띠에 ' + (m.infoBot > 2 ? m.infoBot + 'px 깔림' : '안 깔림'));
+    } else {
+      is(!m.star && m.meCut !== null && m.meCut <= 2, tag + ' — 담당 컨설턴트 칸 ' + (m.meCut > 2 ? m.meCut + 'px 잘림' : '안 잘림'));
+    }
+    await ctx.close();
+  }
 
   const errs = R.flatMap(([, , , e]) => e);
   head('[6] 페이지 오류');
