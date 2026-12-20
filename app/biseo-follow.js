@@ -56,6 +56,12 @@
     /* ★ 본체의 아래 고정 띠(폰 탭바) 걸개 — 단추 칸이 그 밑으로 숨지 않게 높이를 잽니다.
          본체 이름은 여기 한 곳에만 둡니다 (8번 · 걸개는 파일 맨 위 한 곳). */
     botBarSel: '.tabbar',
+    /* ★ 통화 한 통을 **적는 곳** — 본체 <code>hdbCall</code> 하나입니다.
+         그 자가 calls 표에 한 줄 넣고, AR.calls 가 그것을 세고, c6Data() 가 점수로 바꿉니다.
+         따라가기는 여기서 **한 톨도 따로 세지 않습니다** (5번).
+       ⚠ 결과 낱말도 본체가 쓰는 그대로(부재 · 상담)입니다. 거절은 바로 안 적습니다 —
+         본체 말 그대로 「한 번 적히면 그 고객께 다시 전화를 안 겁니다」. */
+    callLog: function (cid, result) { return call(G.hdbCall, cid, result); },
     /* ★ 머리띠(아침 브리핑 띠)를 대신하므로, 머리띠가 지던 말을 그대로 부릅니다 (5번).
          본체 = osBriefLabel(osBriefKind()) · osTodayStr(). 「지금 어느 브리핑인가」를
          여기서 다시 세지 않습니다 — 없으면 날짜만 섭니다 (1번 · 모르면 모른다). */
@@ -149,7 +155,7 @@
   }
   function normFw(fw) {
     fw = fw || {};
-    return { st: fw.st || 0, i: fw.i || 0, done: fw.done || {}, add: arr(fw.add), drop: arr(fw.drop), chk: fw.chk || {}, end: fw.end || 0 };
+    return { st: fw.st || 0, i: fw.i || 0, done: fw.done || {}, add: arr(fw.add), drop: arr(fw.drop), chk: fw.chk || {}, res: fw.res || {}, end: fw.end || 0 };
   }
 
   /* ---------------------------------------------------------------
@@ -222,7 +228,7 @@
       push({ id: 'ta', kind: 'ta', slot: SLOT.ta, p: 0, n: names.length, names: names,
              title: '전화 ' + names.length + '통',
              say: rc ? '재연락 약속한 분 ' + rc + '분이 맨 위예요. 약속부터 지켜요.' : '오전 전화 시간이에요. 위에서부터 차례로 걸어요.',
-             src: (rc ? '재연락 알림 ' + rc + '분 · ' : '') + '600클럽 TA 명단 · 통화 기록은 따로 세요' });
+             src: (rc ? '재연락 알림 ' + rc + '분 · ' : '') + '600클럽 TA 명단 · 한 통마다 바로 적힙니다' });
     }
 
     /* SNS — 하는 날만 */
@@ -244,7 +250,7 @@
       var c = { id: a.id, kind: 'sub', slot: at.slot + 0.1, seq: at.seq + 0.5, p: 0, n: a.n, names: arr(a.names), after: a.after,
                 title: '대신 전화 ' + a.n + '통',
                 say: '괜찮아요. 못 채운 ' + a.n + 'P는 전화 ' + a.n + '통으로 메워요. 그분은 내일 아침 맨 앞에 둘게요.',
-                src: '600클럽 TA 명단 다음 분들 · 통화 기록은 따로 세요' };
+                src: '600클럽 TA 명단 다음 분들 · 한 통마다 바로 적힙니다' };
       cards.push(c); byId[c.id] = c;
     });
     cards = cards.filter(function (c) { return ctx.fw.drop.indexOf(c.id) < 0; });
@@ -294,9 +300,14 @@
     function save() { var c = F.current(); F.ctx.fw.i = c ? c.i : F.cards.length; src.fwSave(F.ctx.td, F.ctx.fw); }
 
     F.start = function () { F.ctx.fw.st = 1; save(); return F; };
-    F.tick = function (id, cid) {
+    /* result 를 주면 **정말로 적습니다** — src.callLog(본체 hdbCall) 를 부르고,
+       그 줄은 다시 못 지웁니다. 건 전화를 「안 걸었다」 로 되돌릴 수는 없습니다 (1번). */
+    F.tick = function (id, cid, result) {
       var l = F.ctx.fw.chk[id] = F.ctx.fw.chk[id] || [], k = l.indexOf(cid);
-      if (k >= 0) l.splice(k, 1); else l.push(cid);
+      if (result) {
+        if (k < 0) { src.callLog(cid, result); l.push(cid); F.ctx.fw.res[cid] = result; F.reload(); }
+      } else if (k >= 0) { if (!F.ctx.fw.res[cid]) l.splice(k, 1); }   /* 이미 적힌 통화는 못 지웁니다 */
+      else l.push(cid);
       save(); return F;
     };
     F.allTicked = function (card) { var l = F.ctx.fw.chk[card.id] || []; return arr(card.names).every(function (r) { return l.indexOf(r.cid) >= 0; }); };
@@ -431,18 +442,34 @@
       '</div>';
   }
 
+  /* 통화 결과 — 본체 홈 카드와 **같은 두 낱말**입니다 (5번).
+     [적는 값, 보이는 글]. 「🚫 거절」 은 여기서 안 적습니다 — 고객 창으로 보냅니다. */
+  var CALL_RES = [['부재', '📵 부재'], ['상담', '🤝 통화됨']];
   function namesList(F, c, checkable) {
-    var l = F.ctx.fw.chk[c.id] || [];
+    var l = F.ctx.fw.chk[c.id] || [], R = F.ctx.fw.res || {};
     return '<ul class="bsf-rows bsf-names">' + arr(c.names).map(function (r) {
-      var on = l.indexOf(r.cid) >= 0;
+      var on = l.indexOf(r.cid) >= 0, said = R[r.cid] || '';
       return '<li class="bsf-row' + (on ? ' on' : '') + '">' +
-        (checkable
-          ? '<button class="bsf-ck" data-bs="tick" data-id="' + esc(c.id) + '" data-cid="' + esc(r.cid) + '" aria-pressed="' + (on ? 'true' : 'false') + '">✓</button>'
-          : ic('👤')) +
+        (checkable ? '<span class="bsf-ck' + (on ? ' on' : '') + '" aria-hidden="true">' + (on ? '✓' : '📞') + '</span>' : ic('👤')) +
         '<div class="bsf-row-t"><b>' + esc(r.name) + '님' + (r.tag ? ' <span class="bsf-chip bsf-chip-or">' + esc(r.tag) + '</span>' : '') + '</b>' +
         (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</div>' +
-        '<div class="bsf-row-r"><button class="bsf-link" data-bs="cust" data-cid="' + esc(r.cid) + '">고객 창 ›</button></div></li>';
-    }).join('') + '</ul>';
+        '<div class="bsf-row-r">' +
+        (checkable
+          ? (on ? '<span class="bsf-said">' + esc(said === '상담' ? '통화됨' : said || '적었어요') + '</span>'
+                : r.cid
+                  ? CALL_RES.map(function (v) {
+                      return '<button class="bsf-call" data-bs="tick" data-id="' + esc(c.id) + '" data-cid="' + esc(r.cid) +
+                        '" data-res="' + esc(v[0]) + '">' + v[1] + '</button>';
+                    }).join('')
+                  /* 번호를 못 읽으면 **적는 단추를 세우지 않습니다** — 눌러도 아무 일이 없는
+                     단추가 제일 나쁩니다. 모르면 모른다고 적습니다 (1번 · 6번). */
+                  : '<span class="bsf-said bsf-said-no">번호를 못 읽어 여기서는 못 적어요</span>')
+          : '') +
+        (r.cid ? '<button class="bsf-link" data-bs="cust" data-cid="' + esc(r.cid) + '">고객 창 ›</button>' : '') +
+        '</div></li>';
+    }).join('') +
+    '</ul>' + (checkable ? '<p class="bsf-note">누르면 <b>그 자리에서 통화로 적힙니다</b> — 600클럽 점수도 같이 오릅니다. ' +
+      '🚫 거절은 <b>고객 창</b>에서 적습니다: 한 번 적히면 그 고객께 다시 전화를 안 겁니다.</p>' : '');
   }
 
   function cardView(F, c) {
@@ -459,7 +486,7 @@
       var got = (F.ctx.fw.chk[c.id] || []).length;
       body = '<div class="bsf-cnt"><span>걸었어요</span><b class="bsf-num">' + got + ' / ' + arr(c.names).length + '</b></div>' +
         namesList(F, c, true) +
-        '<p class="bsf-note">체크는 보기용이에요. 통화 수는 통화 기록에서 그대로 세요.</p>';
+        '';
     }
     if (c.kind === 'clm') body = namesList(F, c, false);
     if (c.kind === 'sns' && c.content) {
@@ -470,7 +497,7 @@
 
     var how = (C6_KINDS[c.kind] || c.kind === 'ta' || c.kind === 'sub') ? F.src.how(c.kind === 'sub' ? 'ta' : c.kind, c.key || c.id) : '';
     var chips = '<span class="bsf-chip">' + (c.t || '') + '</span>' +
-      '<span class="bsf-chip ' + (c.p ? 'bsf-chip-p' : '') + '">' + (c.p ? '+' + c.p + 'P' : (c.kind === 'ta' || c.kind === 'sub') ? '점수는 통화 기록으로' : '점수 없음') + '</span>' +
+      '<span class="bsf-chip ' + (c.p ? 'bsf-chip-p' : '') + '">' + (c.p ? '+' + c.p + 'P' : (c.kind === 'ta' || c.kind === 'sub') ? '한 통마다 점수' : '점수 없음') + '</span>' +
       (c.due ? '<span class="bsf-chip bsf-chip-red">기한 오늘</span>' : '') +
       (c.carry ? '<span class="bsf-chip bsf-chip-or">어제 못 한 분</span>' : '');
     var yesLb = c.kind === 'clm' ? '청구 화면 열기' : (c.kind === 'ta' || c.kind === 'sub') ? '다 걸었어요' : '했어요' + (c.p ? ' +' + c.p + 'P' : '');
@@ -571,6 +598,13 @@
     '.bsf-c{background:var(--t-card);border-radius:var(--t-r-sheet);padding:22px 20px;box-shadow:var(--shadow-sm);min-width:0}',
     '.bsf-head{display:flex;flex-direction:column;gap:6px;padding:4px 4px 2px}',
     '.bsf-top{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '.bsf-call{font:inherit;font-size:15px;font-weight:700;color:var(--t-ink-2);background:var(--t-bg-2);border:1px solid var(--t-line);border-radius:var(--t-r-xs);padding:9px 11px;margin-left:6px;cursor:pointer;min-height:44px}',
+    '.bsf-call:hover{background:var(--t-point-l);color:var(--t-point);border-color:var(--t-point-l)}',
+    '.bsf-said{font-size:15px;font-weight:800;color:var(--t-pos);margin:0 10px 0 6px}',
+    '.bsf-said-no{color:var(--t-sub);font-weight:700}',
+    '.bsf-ck{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;font-size:15px;border-radius:50%;background:var(--t-bg-2);color:var(--t-sub)}',
+    '.bsf-ck.on{background:var(--t-pos-l);color:var(--t-pos);font-weight:800}',
+    '.bsf-note b{color:var(--t-ink-2);font-weight:800}',
     '.bsf-when{font-size:15px;font-weight:700;color:var(--t-sub);letter-spacing:.2px}',
     '.bsf-score{display:inline-flex;align-items:center;gap:5px;background:var(--t-card);border-radius:20px;padding:5px 14px 5px 8px;box-shadow:var(--shadow-sm);font-size:15px;font-weight:800;color:var(--t-sub)}',
     '.bsf-score b{font-size:17px;color:var(--t-ink)}',
@@ -599,6 +633,11 @@
     '.bsf-row-t b{font-size:17px;font-weight:700;line-height:1.4}',
     '.bsf-row-t span{font-size:15px;color:var(--t-sub2);line-height:1.45}',
     '.bsf-row-r{flex:none}',
+    /* 전화 줄은 오른쪽에 단추가 둘 더 붙습니다 — 폰에서는 이름을 밀어내
+       「뺑덕어멈님」 이 한 글자씩 세로로 쌓였습니다. 좁으면 **아랫줄로 내립니다**. */
+    '.bsf-names .bsf-row{flex-wrap:wrap}',
+    '.bsf-names .bsf-row-t{flex:1 1 auto;min-width:150px}',
+    '@media(max-width:620px){.bsf-names .bsf-row-r{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;margin:6px 0 0}.bsf-names .bsf-call{margin:0 0 0 8px}}',
     '.bsf-row.y .bsf-row-t b{color:var(--t-sub2);text-decoration:line-through}',
     '.bsf-row.cur .bsf-row-t b{color:var(--t-point)}',
     '.bsf-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--t-bg-2);display:grid;place-items:center;font-size:20px;line-height:1}',
@@ -637,8 +676,6 @@
     '.bsf-cnt{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:15px;font-weight:700;color:var(--t-sub)}',
     '.bsf-cnt b{font-size:18px;color:var(--t-point)}',
     '.bsf-names{margin-top:4px}',
-    '.bsf-ck{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--t-line)!important;color:transparent!important;font-weight:900;font-size:16px!important;display:grid;place-items:center;transition:background .15s,border-color .15s}',
-    '.bsf-row.on .bsf-ck{background:var(--t-point)!important;border-color:var(--t-point)!important;color:#fff!important}',
     '.bsf-row.on .bsf-row-t>b{color:var(--t-sub2)}',
     '.bsf-note{font-size:15px;color:var(--t-sub2);margin-top:10px}',
     '.bsf-dock{position:sticky;bottom:var(--bsf-bot,0px);z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:-4px;background:linear-gradient(transparent,var(--t-bg) 26%)}',
@@ -687,7 +724,7 @@
       }
       else if (a === 'yes') F.yes(id);
       else if (a === 'no') F.no(id);
-      else if (a === 'tick') F.tick(id, b.getAttribute('data-cid'));
+      else if (a === 'tick') F.tick(id, b.getAttribute('data-cid'), b.getAttribute('data-res'));
       else if (a === 'cust') { F.src.openCust(b.getAttribute('data-cid')); return; }
       listOpen = !!(el.querySelector('.bsf-all') || {}).open;
       draw();

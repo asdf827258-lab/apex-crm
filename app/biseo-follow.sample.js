@@ -11,7 +11,8 @@
   function install(T, opt) {
     opt = opt || {};
     var td = opt.td || '2026-12-21';
-    var S = { done: {}, ed: false, sns: false, base: 4, store: {} };   /* base = 이미 한 통화 점수 */
+    var S = { done: {}, ed: false, sns: false, base: 4, store: {}, calls: [] };   /* base = 이미 한 통화 점수 · calls = 오늘 적힌 통화 */
+    var TA_PT = 1;   /* 본체 C6_PT.ta — 통화 한 통 1P */
 
     var PLAN = [
       { key: 'k-deliv-choi', act: 'deliv', cid: 'c03', name: '홍길동', p: 2, line: '40대 · 종신 계약 지난주 · 증권 오늘 도착' },
@@ -33,6 +34,7 @@
       var p = S.base;
       PLAN.forEach(function (it) { if (S.done[it.key]) p += it.p; });
       if (S.ed) p += ED.p; if (S.sns) p += SNS_P;
+      p += S.calls.length * TA_PT;        /* 적힌 통화 — 본체에서는 AR.calls 가 셉니다 */
       return p;
     }
     function pending() {
@@ -44,6 +46,13 @@
     T.C6_ACT = { sns: { lb: 'SNS', p: SNS_P } };
     T.ME = { name: opt.me || '지은' };
     T.c6Td = function () { return td; };
+    /* 본체 hdbCall(dbId, 결과) 의 견본 짝 — calls 표에 한 줄 넣는 자리입니다.
+       같은 분을 두 번 적지 않습니다(본체도 줄마다 한 번씩 누릅니다). */
+    T.hdbCall = function (cid, result) {
+      if (!cid) return false;
+      S.calls.push({ cid: cid, result: result, d: td });
+      return true;
+    };
     /* 머리띠가 지던 말 — 본체 osBriefKind/osBriefLabel/osTodayStr 의 견본 짝.
        본체와 달리 시계를 보지 않고 견본이 못 박아 둔 시각(now)을 봅니다 — 재는 자가 흔들리지 않게. */
     T.osTodayStr = function () { return td; };

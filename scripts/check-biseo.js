@@ -23,6 +23,7 @@
       }
       return F.current();
     }
+    function arr(a) { return Array.isArray(a) ? a : []; }
     function askP(html) { var m = html.match(/data-ask="오늘600" data-p="(\d+)"/); return m ? +m[1] : null; }
 
     return Promise.resolve()
@@ -82,8 +83,8 @@
         F.no(ct.id);
         var nx = F.current(), want = Math.min(BSF.SUB_MAX, ct.p);
         ok('3a 계약 못 했어요 → 다음 장이 「대신 전화」', nx && nx.kind === 'sub', nx && nx.id);
-        ok('3b N = 못 한 점수 ' + ct.p + 'P → ' + want + '통 (≤5)', nx && nx.n === want && nx.names.length <= want, nx && (nx.n + '통 · 명단 ' + nx.names.length));
-        ok('3c 대신 전화 명단은 전화 카드 분들과 겹치지 않는다', nx && nx.names.every(function (r) { var ta = F.byId('ta'); return !ta || ta.names.every(function (t) { return t.cid !== r.cid; }); }));
+        ok('3b N = 못 한 점수 ' + ct.p + 'P → ' + want + '통 (≤5)', !!(nx && nx.kind === 'sub' && nx.n === want && arr(nx.names).length <= want), nx ? (nx.kind + ' · ' + nx.n + '통 · 명단 ' + arr(nx.names).length) : '다음 장이 없음');
+        ok('3c 대신 전화 명단은 전화 카드 분들과 겹치지 않는다', nx && arr(nx.names).length > 0 && arr(nx.names).every(function (r) { var ta = F.byId('ta'); return !ta || ta.names.every(function (t) { return t.cid !== r.cid; }); }));
 
         /* 4. 계약 못 했으면 같은 분 소개 카드가 빠진다 */
         ok('4  계약 못 했어요 → 같은 분 소개 카드가 줄에서 빠진다', !F.cards.some(function (x) { return x.kind === 'ref' && x.cid === ct.cid; }));
@@ -145,6 +146,77 @@
       ok('8  CSS 에 15px 아래 글씨 없음', small.length === 0, small.join(' '));
     })
 
+    /* 9. ★★ 따라만 가면 하루가 닫히나 (사장님 2026-12-20 「한장도 빠짐없이 돌려봐
+          따라만 가면 해결이 되는지」) — 한 장도 안 빼고 눌러 끝까지 갑니다. */
+    .then(function () {
+      var F = fresh(), spy = [], real = G.hdbCall;      /* 덮지 않고 지나가게 — 덮으면 견본 장부가 안 쌓입니다 */
+      G.hdbCall = function (cid, res) { spy.push(cid + ':' + res); return real(cid, res); };
+      return F.load().then(function () {
+        F.start();
+        var g = 0, c, taGain = 0;
+        while (F.stage() === 'card' && g++ < 40) {
+          c = F.current();
+          if (c.kind === 'ta' || c.kind === 'sub') {
+            /* ⚠ 자료(allTicked)가 아니라 **눈에 보이는 단추**로 잽니다 (8번). */
+            var h0 = F.html(), off = /data-bs="yes"[^>]*disabled/.test(h0);
+            ok('9c [' + c.id + '] 한 통도 안 적었으면 「다 걸었어요」 단추가 안 눌린다', off,
+               off ? '' : '그냥 눌린다');
+            var p0 = F.score().p;
+            c.names.forEach(function (r) { F.tick(c.id, r.cid, '상담'); });
+            taGain = F.score().p - p0;
+            ok('9b [' + c.id + '] 전화 ' + c.names.length + '명을 적으면 그만큼 점수가 오른다 (+' + taGain + 'P)',
+               taGain === c.names.length, '+' + taGain + 'P');
+            ok('9f [' + c.id + '] 한 번 적은 통화는 지워지지 않는다',
+               (F.tick(c.id, c.names[0].cid), F.allTicked(c)));
+          }
+          F.yes(c.id);
+        }
+        var sc = F.score();
+        ok('9a ★ 따라만 가면 목표에 닿는다 — ' + sc.p + '/' + sc.goal + 'P', sc.p >= sc.goal, sc.p + '/' + sc.goal + 'P');
+        ok('9  따라만 가면 퇴근 전 브리핑까지 간다', F.stage() === 'pm', F.stage());
+        ok('9d 통화는 따라가기가 세지 않는다 — 본체 hdbCall 을 부른다 (' + spy.length + '번)',
+           spy.length > 0 && spy.every(function (x) { return /:(부재|상담)$/.test(x); }), spy.join(' '));
+      });
+    })
+
+    /* 9e. 못 했어요 → 대신 전화를 다 적으면 잃은 점수가 메워지나 */
+    .then(function () {
+      var F = fresh();
+      return F.load().then(function () {
+        F.start();
+        var g = 0, c; while ((c = F.current()) && c.kind !== 'ct' && g++ < 20) {
+          if (c.kind === 'ta') c.names.forEach(function (r) { F.tick(c.id, r.cid, '상담'); });
+          F.yes(c.id);
+        }
+        var lost = c.p, p0 = F.score().p;
+        F.no(c.id);
+        var sub = F.current();
+        if (!sub || sub.kind !== 'sub') {
+          ok('9e 계약 ' + lost + 'P 를 못 하면 대신 전화가 바로 다음 장에 끼어든다', false,
+             '다음 장이 ' + (sub ? sub.kind : '없음'));
+        } else {
+          arr(sub.names).forEach(function (r) { F.tick(sub.id, r.cid, '부재'); });
+          var got = F.score().p - p0;
+          ok('9e 계약 ' + lost + 'P 를 못 해도 대신 전화 ' + sub.n + '통으로 ' + got + 'P 를 메운다',
+             got === Math.min(BSF.SUB_MAX, lost), '+' + got + 'P');
+        }
+      });
+    })
+
+    /* 9g. 전부 「못 했어요」 여도 길이 안 끊긴다 */
+    .then(function () {
+      var F = fresh();
+      return F.load().then(function () {
+        F.start();
+        var g = 0, stuck = '';
+        while (F.stage() === 'card' && g++ < 60) {
+          var c = F.current(); F.no(c.id);
+          if (F.current() && F.current().id === c.id) { stuck = c.id; break; }
+        }
+        ok('9g 전부 「못 했어요」 여도 갇히지 않고 퇴근 전까지 간다', !stuck && F.stage() === 'pm', stuck || F.stage());
+      });
+    })
+
     .then(function () { return out; });
   }
 
@@ -161,6 +233,12 @@
       r.forEach(function (x) { console.log((x.pass ? '  ✓ ' : '  ✗ ') + x.name + (x.pass ? '' : ' ← ' + x.info)); });
       console.log(bad.length ? '\ncheck-biseo: ' + bad.length + '개 틀림' : '\ncheck-biseo: ' + r.length + '개 다 맞음');
       process.exit(bad.length ? 1 : 0);
+    }, function (e) {
+      /* ★ 자가 터지면 **반드시 빨간불**입니다. 전에는 조용히 0 으로 나가
+           CI 가 초록으로 보였습니다 — 안 울리는 알람은 알람이 아닙니다 (8번). */
+      console.log('\ncheck-biseo: 자가 돌다 터졌습니다 — ' + (e && e.message ? e.message : e));
+      console.log((e && e.stack ? e.stack : '').split('\n').slice(0, 4).join('\n'));
+      process.exit(1);
     });
   } else if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
