@@ -2213,13 +2213,12 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>보장성 보험료/월</label><input placeholder="예: 45" type="number" id="s_insurance" oninput="render()"></div>
         </div>
         <div class="sf"><label>자녀 교육비/월</label><input placeholder="예: 50" type="number" id="s_edu" oninput="render()"></div>
-        <!-- 시안(가상 상담 ⑦) — 통신 · 교통은 거의 모든 집에 있어 펴 둡니다. 접어 두고 「몰라도 됩니다」 라 하자, 안 물은 세 칸 때문에 남는 돈이 179만 → 59만으로 세 배 차이 났습니다 -->
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>4칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
         <div class="sf2">
           <div class="sf"><label>통신/구독/월</label><input placeholder="예: 15" type="number" id="s_telecom" oninput="render()"></div>
           <div class="sf"><label>교통/차량/월</label><input placeholder="예: 30" type="number" id="s_transport" oninput="render()"></div>
         </div>
-        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>2칸 · 비우면 0으로 셉니다</em></button>
-        <div class="fq-x">
         <div class="sf2">
           <div class="sf"><label>의료/건강/월</label><input placeholder="예: 10" type="number" id="s_medical" oninput="render()"></div>
           <div class="sf"><label>부모 부양비/월</label><input placeholder="예: 0" type="number" id="s_support" oninput="render()"></div>
@@ -2235,7 +2234,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <div class="sb-body">
         <div class="sf2">
           <div class="sf"><label>대출 원리금/월</label><input placeholder="예: 80" type="number" id="s_loan" oninput="render()"></div>
-          <div class="sf"><label>총 부채(만원) <small style="font-weight:700;color:#646979">주택담보 포함</small></label><input placeholder="예: 25000" type="number" id="s_debt" oninput="render()"></div>
+          <div class="sf"><label>총 부채(만원)</label><input placeholder="주택담보 포함" type="number" id="s_debt" oninput="render()"></div>
         </div>
         <div class="sf"><label>주택 보유 형태</label> <select id="r_house_type" onchange="render()"> <option>자가(1주택)</option><option>자가(다주택)</option> <option>전세</option><option>월세</option><option>무주택</option> </select> </div>
         <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>11칸 · 몰라도 됩니다</em></button>
@@ -2277,13 +2276,13 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
           <div class="sf"><label>식비/월</label><input placeholder="예: 80" type="number" id="s_food" oninput="render()"></div>
           <div class="sf"><label>외식/문화/월</label><input placeholder="예: 40" type="number" id="s_dining" oninput="render()"></div>
         </div>
+        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>3칸 · 몰라도 됩니다</em></button>
+        <div class="fq-x">
+        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
         <div class="sf2">
           <div class="sf"><label>쇼핑/의류/월</label><input placeholder="예: 30" type="number" id="s_shopping" oninput="render()"></div>
           <div class="sf"><label>여행/취미/월</label><input placeholder="예: 15" type="number" id="s_travel" oninput="render()"></div>
         </div>
-        <div class="sb-note">식비는 꼭 나가는 돈으로, 나머지는 줄일 수 있는 돈으로 셉니다</div>
-        <button type="button" class="fq-more-btn" onclick="fqMore(this)" aria-expanded="false">＋ 더 적기 <em>1칸 · 비우면 0으로 셉니다</em></button>
-        <div class="fq-x">
         <div class="sf"><label>기타/월</label><input placeholder="예: 5" type="number" id="s_choice_etc" oninput="render()"></div>
         </div>
       </div>
