@@ -25,7 +25,7 @@
        ✓ 는 있던 ckToggle('day', id) — 실행 체크판 · 달력과 같은 칸(새 저장 코드 없음).
        칸 옆 숫자(출근 전 · 활동 0 · 먼저 볼 사람)는 ①과 성장판(gbMiss)이 이미 센 것.
 
-   ④ 🤖 판 X1072 — 맨 위 「어제 팀 돌아보기」(사장님 고름 2026-12-20 「안 B 만들기」): 👏 30P 달성 · 🟡 아쉬움 · 📵 기록 없음 세 칸 → 누르면 그 분들
+   ④ 🤖 판 X1073 — 맨 위 「어제 팀 돌아보기」(사장님 고름 2026-12-20 「안 B 만들기」): 👏 30P 달성 · 🟡 아쉬움 · 📵 기록 없음 세 칸 → 누르면 그 분들
        줄마다 어제 🏆 점수 · 📞 통수(GB.callDay) · 🎯 미션 n/4(GB.ckIt) · 💬 어제 돌아보기 카톡 복사 · 📊 우리 팀 한눈에 단추(빼지 않고 여기로).
        오늘 화면 팀 칸의 단추 둘은 요약 한 줄(sumHtml — 「어제 👏 · 🟡 · 📵 · 오늘 출근」)로 — 누르면 이 시트. 그 줄의 서버 읽기는 그날 한 번(soft).
 
@@ -95,7 +95,7 @@
       '.am2 .tch small{font-size:13px;color:var(--sub3);margin-left:2px}.am2 .tch.on{background:var(--ink);color:#fff}.am2 .tch.on small{color:#D1D6DB}',
       '.am2 .tgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--sub);padding:14px 0 4px;border-top:6px solid var(--line2)}',
       '.am2 .tgh:first-child{border-top:0}.am2 .tgh span{font-size:13px;color:var(--sub3)}',
-      /* 🤖 판 X1072 — 어제 팀 돌아보기(맨 위) */
+      /* 🤖 판 X1073 — 어제 팀 돌아보기(맨 위) */
       '.am2 .yh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:18px;font-weight:800;margin:4px 2px 8px}.am2 .yh small{font-size:15px;font-weight:700;color:var(--sub2)}',
       '.am2 .yg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
       '.am2 .yt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:76px;padding:12px;border:0;border-radius:16px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}',
@@ -142,7 +142,7 @@
     for (k in t) if (Object.prototype.hasOwnProperty.call(t, k) && t[k] && (!best || +t[k][1] > +best[1])) best = t[k];
     return best ? (+best[0] || 0) : null;
   }
-  /* 🤖 판 X1072 — soft = 오늘 화면 요약 줄에서: <b>그날 한 번만</b>(읽었거나 한 번 해 봤으면 다시 안 부름 · 7번). 시트를 열면 예전처럼 1분에 한 번. */
+  /* 🤖 판 X1073 — soft = 오늘 화면 요약 줄에서: <b>그날 한 번만</b>(읽었거나 한 번 해 봤으면 다시 안 부름 · 7번). 시트를 열면 예전처럼 1분에 한 번. */
   function c6Load(ids, soft) {
     var sb = T(function () { return g.osClient(); }, null), now = Date.now(), td = today();
     if (!sb || !ids.length || C6R.busy || (C6R.ok && C6R.td === td && now - C6R.at < 60000)) return;
@@ -260,7 +260,7 @@
     var out = [];
     if (ready()) out.push('✅ 출근 ' + (L.length - c.noatt) + ' / ' + L.length + '명' + (na.length ? ' · ⏰ 출근 전 ' + na.length + '명' : ''));   /* 판 X786 · 사장님 말씀 (2026-12-09) 「응 줄여줘」 — ⏰ · 🎯 도 이름 대신 인원수(누군지는 시트 줄에서) */
     /* 🏆 판 X780 — 어제 600클럽 · 30P 넘김(박수) · 아쉬운 분(판 X810 — 「못 채움」 대신 같이 채우자는 말) · 기록 없음 — 읽은 뒤에만
-       🤖 판 X1072 — 그 세 줄은 yLines 한 곳(어제 돌아보기 카톡도 같은 줄) */
+       🤖 판 X1073 — 그 세 줄은 yLines 한 곳(어제 돌아보기 카톡도 같은 줄) */
     out = out.concat(yLines(L));
     if (ap.length) out.push('🤝 오늘 약속: ' + ap.map(function (t) { return nmOf(t) + ' ' + t.ap.length + '곳'; }).join(' · '));
     var pc = L.filter(function (t) { return t.pc; }).sort(function (a, b) { return b.pc - a.pc; });
@@ -270,7 +270,7 @@
     if (gq.length) out.push('📋 고객 정보 빈칸: ' + gq.map(function (t) { return nmOf(t) + ' ' + t.gp.n + '분'; }).join(' · ') + ' — 고객 창 「고치기」 에서 채워 주세요');
     return out;
   }
-  /* ══ 🤖 판 X1072 — 어제 팀 돌아보기 (사장님 고름 2026-12-20 「안 B 만들기」 · 팀장 화면 팀원 어제 한눈에) ══
+  /* ══ 🤖 판 X1073 — 어제 팀 돌아보기 (사장님 고름 2026-12-20 「안 B 만들기」 · 팀장 화면 팀원 어제 한눈에) ══
      ★ 새로 세지 않습니다 — 🏆 어제 점수 = 위 600클럽 줄(c6Of · 지난 영업일) · 📞 어제 통수 = 성장판 그날 통수(GB.callDay — 팀 한눈에와 같은 자)
        · 🎯 어제 미션 = 그날 체크판(GB.ckIt — 오늘 점검 네 칸과 같은 MIS4). 못 읽었으면 「…」 · 앱을 안 연 분은 「기록 없음」 — 0 으로 안 적음(1번).
      ★ 세 칸(👏 달성 · 🟡 아쉬움 · 📵 기록 없음)의 판정은 hitOf 와 카톡 yLines 가 쓰는 그 자 하나(5번). */
@@ -410,7 +410,7 @@
       return '<div class="tgh">' + E(k) + '<span>' + M.length + '명' + (r ? ' · 출근 ' + (M.length - cm.noatt) + ' / ' + M.length : '') + '</span></div>' + sortL(M).map(rowHtml).join('');
     }).join('') : sortL(L).map(rowHtml).join('');
     return '<h1>☀️ ' + (nmT ? E(nmT) + ' ' : '팀 ') + '아침 점검</h1><div class="lead">' + E(dayLabel()) + ' · ' + L0.length + '명 · 어제 돌아보기 → 출근 → 오늘의 미션 → 약속 순서로 보세요</div>' + chips +
-      ySec(L0) + '<h2>☀️ 오늘 점검</h2>' +   /* 🤖 판 X1072 — 맨 위가 어제 · 그 밑 오늘 점검은 그대로 */
+      ySec(L0) + '<h2>☀️ 오늘 점검</h2>' +   /* 🤖 판 X1073 — 맨 위가 어제 · 그 밑 오늘 점검은 그대로 */
       '<div class="tg">' + tile('noatt', r ? c.noatt + '명' : '…', '출근 전', c.noatt) + tile('nomis', r ? c.nomis + '명' : '…', '미션 아직 안 연 분', c.nomis) +
         tile('ap', T(function () { return g.AR.loaded; }, false) ? c.ap + '곳' : '…', '오늘 약속' + (c.apN ? ' · ' + c.apN + '명' : '')) + tile('zero', r ? c.zero + '명' : '…', '오늘 활동 0', c.zero) +
         '<button type="button" class="tt wide' + (S.q === 'gap' ? ' on' : '') + '" onclick="amV2Q(\'gap\')"><b class="' + (c.gp ? 'gp' : '') + '">' + (c.gpOk ? c.gp + '명' : '…') + '</b><span>고객 정보 빈칸 있는 팀원' + (c.gpN ? ' · 모두 ' + c.gpN + '분 — 누르면 많은 분부터' : '') + '</span></button>' + '</div>' +

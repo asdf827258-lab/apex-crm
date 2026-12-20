@@ -69,6 +69,21 @@ srv.listen(0, async () => {
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE + url, { waitUntil: 'load' });
     await p.waitForTimeout(1500);
+    /* 판 X1072 — 1번 장은 TFA 표지(s0) · 내 소개 표지(s1)는 2번 장. 1번 장을 먼저 재 두고 2번 장으로 갑니다 */
+    if (url === MAIN) {
+      tfa.push([w + '×' + h, await p.evaluate(CHROME => {
+        const vis = el => { if (!el) return false; const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+        const box = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+        const hit = (a, c) => a.l < c.r - 4 && c.l < a.r - 4 && a.t < c.b - 4 && c.t < a.b - 4;
+        const first = document.querySelector('.slide.active'), pb = document.querySelector('#s0 .tfa-pb');
+        if (!pb || !vis(pb)) return { first: first && first.id, covers: ['(칸 안 보임)'], over: 0 };
+        const P = box(pb);
+        return { first: first && first.id, over: pb.scrollHeight - pb.clientHeight, sx: scrollX,
+          covers: CHROME.map(s => [s, document.querySelector(s)]).filter(([, e]) => vis(e) && hit(P, box(e))).map(([s]) => s) };
+      }, CHROME)]);
+      await p.evaluate(() => goToId('s1'));
+      await p.waitForTimeout(900);
+    }
     return { ctx, p, errs };
   };
 
@@ -104,7 +119,7 @@ srv.listen(0, async () => {
     ['넓은 화면 · 소개(사진 없음)', 1366, 768, ''], ['폰 · 소개(사진 없음)', 390, 844, ''],
     ['넓은 화면 · 소개(사진)', 1366, 768, PH], ['폰 · 소개(사진)', 390, 844, PH], ['좁은 노트북 · 소개 없음', 1024, 640, null]
   ];
-  const R = [];
+  const R = [], tfa = [];
   for (const [name, w, h, photo] of CASES) {
     const { ctx, p, errs } = await open(MAIN, w, h);
     if (photo !== null) {
@@ -148,6 +163,9 @@ srv.listen(0, async () => {
     is(r.n > 0 && r.broken === 0, w + 'px — 사진 칸 ' + r.n + ' · 깨진 채 보이는 그림 ' + r.broken);
     await ctx.close();
   }
+
+  head('[7] ★  1번 장 TFA 표지 — 첫 장으로 서고 · 띠에 안 깔리고 · 안 넘치고 · 옆으로 안 밀리나 (판 X1072)');
+  tfa.forEach(([n, m]) => is(m.first === 's0' && !m.covers.length && m.over <= 2 && !m.sx, n + ' — 첫 장 ' + m.first + (m.covers.length ? ' · 띠 밑에 깔림: ' + m.covers.join(' ') : '') + ' · 넘침 ' + m.over + 'px · 옆 밀림 ' + (m.sx || 0) + 'px'));
 
   const errs = R.flatMap(([, , , e]) => e);
   head('[6] 페이지 오류');

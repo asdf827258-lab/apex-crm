@@ -104,6 +104,8 @@ srv.listen(0, async () => {
   head('[4] ★★ 표지 — 넘기면 「왜 저에게」, 한 번 더 넘기면 이야기, 되돌리면 접힘');
   for (const [w, h] of [[1366, 768], [390, 844]]) {
     const m = await page(MAIN, w, h);
+    /* 판 X1072 — 1번 장은 TFA 표지(s0), 내 소개 표지(s1)는 2번 장 — 그 장에서 넘겨 봅니다 */
+    await m.evaluate(() => goToId('s1')); await m.waitForTimeout(800);
     const st = () => m.evaluate(() => { const s = document.getElementById('s1'), y = document.getElementById('s1Why'), o = document.getElementById('famDeck');
       const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;
       return { id: slides[cur].id, why: vis(y), toc: vis(s.querySelector('.s1-toc')), q: y ? y.textContent : '', wq: (window.FAM_WHY || {}).q || '', fam: !!o && getComputedStyle(o).display !== 'none' }; });
