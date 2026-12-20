@@ -227,7 +227,7 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
     await pg.waitForTimeout(1800);
 
     const w2 = [];
-    let dlgSeen = 0, dlgSaid = 0;
+    let dlgSeen = 0, dlgSaid = 0; const lab = [];
     for (let i = 0; i < NM.length; i++) {
       const a = await look();
       if (a.no) break;
@@ -242,14 +242,19 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
       await pg.waitForTimeout(1500);
       const d = await pg.evaluate(() => {
         const vis = [...document.querySelectorAll('button')].filter(x => x.offsetParent);
-        const nx = vis.find(x => /로 정하기 · 다음 분/.test(x.innerText || ''));
+        /* ★ 마지막 분은 「· 오늘 끝 🎉」 이므로 <b>「로 정하기」</b> 로 찾습니다 — 글자가 아니라
+           「그 단추를 누르면 따라가기가 이어지나」 를 재는 자입니다 (8번). 글자 자체는 ⑫ 가 봅니다. */
+        const nx = vis.find(x => /로 정하기/.test(x.innerText || ''));
         const seen = /다음엔 언제/.test(document.body.innerText || '');
-        if (!nx) return { seen: seen, said: 0 };
+        const any = vis.find(x => /로 정하기/.test(x.innerText || ''));
+        const label = any ? (any.innerText || '').replace(/\s+/g, ' ').trim() : '';
+        if (!nx) return { seen: seen, said: 0, label: label };
         nx.click();
-        return { seen: seen, said: 1 };
+        return { seen: seen, said: 1, label: label };
       });
       if (d.seen) dlgSeen++;
       if (d.said) dlgSaid++;
+      if (d.label) lab.push(d.label);
       await pg.waitForTimeout(1800);
       const b2 = await look();
       w2.push({ 전: a.누구, 후: b2.no ? '' : b2.누구, 번째: b2.no ? '' : b2.번째 });
@@ -260,13 +265,20 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
     ok('⑨ 적으면 「다음엔 언제?」 창이 뜸',
       dlgSeen === NM.length, dlgSeen + '/' + NM.length + '번 떴습니다');
 
-    ok('⑩ 그 창의 「다음 분 →」 이 <b>정말 다음 분으로</b> 감 (화면이 한 말이 거짓이 아님)',
+    ok('⑩ 그 창의 단추가 <b>정말 다음 분으로</b> 감 (화면이 한 말이 거짓이 아님)',
       dlgSaid === NM.length && moved === NM.length - 1,
       '단추 ' + dlgSaid + '번 · 넘어감 ' + moved + '/' + (NM.length - 1) + ' · ' + w2.map(r => r.전 + '→' + (r.후 || '?')).join(' '));
 
     ok('⑪ 그 길로만 가도 여덟 분이 다 나옴',
       w2.length === NM.length && new Set(w2.map(r => r.전)).size === NM.length,
       w2.map(r => r.전).join('→'));
+
+    /* ⑫ 마지막 분이면 「다음 분 →」 이라 적지 않는다 — 없는 다음을 있다고 하지 않습니다 (1번) */
+    const midOk = lab.slice(0, NM.length - 1).every(t => /다음 분 →/.test(t));
+    const endLab = lab[NM.length - 1] || '';
+    ok('⑫ 마지막 분에서는 「다음 분 →」 이라 적지 않음 (없는 다음을 있다 하지 않음)',
+      midOk && !!endLab && !/다음 분 →/.test(endLab),
+      '앞 ' + (NM.length - 1) + '장 다음분 ' + (midOk ? 'O' : 'X') + ' · 마지막 「' + endLab + '」');
 
     /* ⑧ 터진 데 없음 */
     const bad = errs.filter(e => !/ERR_FAILED|ERR_ABORTED|ERR_BLOCKED|Failed to fetch|NetworkError/.test(e));
