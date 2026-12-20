@@ -25,7 +25,10 @@
      · 재난적의료비 · 장기요양 인정점수
      [2] 28장 이하 · [10] 갈래 넷(1 → 2 → 3 → 4)
      [4] 기준중위소득 2026 · 2027 여섯 칸씩 · 선정기준 4인 · 재난적의료비 보험료 기준 — 복지부 · 공단 표 그대로
-     [5] 「상한제는 중위소득이 아니라 보험료」 · 재난적의료비 개별심사 · 신청 180일 · 인정점수 45점 · 감경 60% */
+     [5] 「상한제는 중위소득이 아니라 보험료」 · 재난적의료비 개별심사 · 신청 180일 · 인정점수 45점 · 감경 60%
+   ── 판 X1078 · 사장님 말씀 (2026-12-20) 「이거 pptx로 지금 이 디자인으로 애니메이션 넣어서 만들어내보내」 ──
+     PPTX 로 옮기며 찾은 것 — 짧은 퀴즈의 「정답 보기」 를 누르면 카드가 5px 씩 커져 여섯째 카드가 출처 줄을 덮었습니다.
+     [11] 짧은 퀴즈 단추와 O/X 동그라미의 높이가 같은가 — 같아야 열어도 카드 높이가 그대로입니다 */
 'use strict';
 var fs=require('fs'),path=require('path'),vm=require('vm');
 var D=path.join(__dirname,'..','app','상담자료','교육');
@@ -82,6 +85,8 @@ Object.keys(DECKS).forEach(function(f){
   qz.forEach(function(q,k){ t(/class="a"><span class="ox [ox]">[OX]<\/span><span>[^<]{6,}/.test(q),'[8] '+f+' 퀴즈 '+(k+1)+' — 정답·풀이 칸이 비었습니다'); });
   t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(h),'[6] '+f+' — tnum 을 썼습니다 (4-1번)');
 });
+if(css){ var bh=(css.match(/\.qz\.c button\{[^}]*height:(\d+)px/)||[])[1], oh=(css.match(/\.qz\.c \.ox\{[^}]*height:(\d+)px/)||[])[1];
+  t(bh&&oh&&bh===oh,'[11] edu-deck.css — 짧은 퀴즈 단추('+bh+')와 O/X('+oh+') 높이가 다릅니다 (정답을 열면 카드가 커져 출처를 덮습니다)'); }
 if(css) t(!/font-feature-settings[^;}]*tnum|tabular-nums/.test(css),'[6] edu-deck.css — tnum 을 썼습니다');
 if(js){
   t(!/fragment|data-step|\.step\b/.test(js),'[6] edu-deck.js — 한 장 안 조각 애니메이션이 있습니다');
