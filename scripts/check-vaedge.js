@@ -1,10 +1,12 @@
-/* ⭐ <b>변액의 우위 — 깊이 공부와 비과세 포트폴리오 36장 · 75분</b>
+/* ⭐ <b>변액의 우위 — 깊이 공부와 비과세 포트폴리오 41장 · 85분</b>
    판 X1084 · 사장님 말씀 2026-12-19 「지금까지 말한걸 합쳐서 변액의 우위와, 압도적인 공부를 할수 있도록 그리고 비과세 포트폴리오 예시 까지 해봐」
-   몸: app/재무설계/변액의_우위_75분.html · 숫자(RT · US · KU · PX 표) · 포트폴리오 비율(PF 표 — 예시) · 그림은 finacad-core.js 한 곳
+   판 X1085 · 사장님 말씀 2026-12-20 「변액 자체에 대한 이해가 1강으로 넣어주면 좋을거 같아! 배운것모으기랑 함꼐」
+     → 1강 = 변액 이해(무엇 · 금리형과 차이 · 세 가족 · 한 계약의 일생 · 맞는 돈) + 배운 것 모으기 · 목차는 1~4강
+   몸: app/재무설계/변액의_우위_85분.html · 숫자(RT · US · KU · PX 표) · 포트폴리오 비율(PF 표 — 예시) · 그림은 finacad-core.js 한 곳
    앞의 「금리에서 비과세까지 50분」(check-rate50) · 「달러에서 ETF까지」(check-usdeck) · 「한국과 미국」(check-krus) 을 한 줄로 모은 덱입니다.
 
    ── 보는 것 (브라우저 없음 · 몇 초) ───────────────────────────
-     [1] 36장 · 75분 — 대본 시각이 맞물림 · 표지의 「36장 · 75분」 · 인쇄 쪽수 · 목차 여섯
+     [1] 41장 · 85분 — 대본 시각이 맞물림 · 표지의 「41장 · 85분」 · 인쇄 쪽수 · 목차 여섯
      [2] 한 줄로 — 표지 뺀 장마다 꼭 하나 · 해요체
      [3] 숫자는 표 한 곳 — 대본의 KU · US 숫자가 core 표와 같다 · PX 숫자는 data-px 로만 읽는다(덱에 손으로 적지 않음) ·
          포트폴리오 대본의 비율 · 금액이 PF 표와 같다 · 「배운 것 모으기」 그림의 나라 연금 비율도 KU 를 읽는다
@@ -17,9 +19,9 @@
 const fs = require('fs');
 const path = require('path');
 const D = 'app/재무설계/';
-const F = process.env.VA_FILE || D + '변액의_우위_75분.html';
+const F = process.env.VA_FILE || D + '변액의_우위_85분.html';
 const CORE = process.env.VA_CORE || D + 'finacad-core.js';
-const N_SL = 36, MIN = 75;
+const N_SL = 41, MIN = 85;
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const rd = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
@@ -102,7 +104,7 @@ const deep = nk.filter(n => /<b class="k">📚 깊이<\/b>/.test(n)).length;
 is(deep >= 30, '「📚 깊이」 — 강사가 먼저 읽어 둘 공부 거리가 ' + deep + '장에 (30장 이상)');
 is(nk.filter(n => /🙋 물어보기|👉 짚을 곳/.test(n)).length >= 30 && nk.filter(n => /📌 강사 메모/.test(n)).length >= 32, '물어보기 · 짚을 곳 · 강사 메모가 넉넉히');
 is(/class="goal3"/.test(secs[1] || '') && (secs[1].match(/class="g"/g) || []).length === 3, '처음에 목표 셋');
-const study = byKick('Ⅲ-9');
+const study = byKick('3강-9');
 is((study.match(/<tr><td>/g) || []).length >= 10, '공부 노트 — 말 · 쉬운 말 · 고객 앞에서 이렇게 열 줄 이상');
 const pair = byKick('짝 연습'), qa = byKick('깊이 Q&amp;A'), quiz = byKick('확인 다섯 문제');
 is((pair.match(/class="ob3"/g) || []).length === 3 && (qa.match(/<tr><td>/g) || []).length === 6 && (quiz.match(/class="q"/g) || []).length === 5 && (quiz.match(/class="a" data-r="\d"/g) || []).length === 5, '짝 연습 셋 · 깊이 Q&A 여섯 · 확인 다섯 문제(답은 눌러야 보임)');
@@ -110,7 +112,19 @@ is((pair.match(/class="ob3"/g) || []).length === 3 && (qa.match(/<tr><td>/g) || 
 console.log('[5] 출처');
 const srcLess = secs.slice(2).filter(s => s !== pair && !src(s));
 is(srcLess.length === 0, '표지 · 목표 · 짝 연습 빼고 장마다 출처 줄 (빠진 곳 ' + srcLess.length + ')');
-is(['vaNeed', 'vaEdge', 'vaSwitch', 'pfBucket'].every(f => /구조 그림/.test(src(byFig(f)))), '새 구조 그림 넷은 「구조 그림」');
+is(['vaWhat', 'vaVsFixed', 'vaLife', 'vaNeed', 'vaEdge', 'vaSwitch', 'pfBucket'].every(f => /구조 그림/.test(src(byFig(f)))), '새 구조 그림 일곱은 「구조 그림」');
+
+console.log('[5-1] 1강 — 변액 이해가 배운 것 모으기보다 먼저 (판 X1085)');
+const k1 = secs.map((s, i) => [i, (s.match(/<div class="kick">1강-(\d+)/) || [])[1]]).filter(x => x[1]);
+is(P[1] === '1강 · 변액 이해 · 배운 것' && P.slice(2, 5).join('|') === '2강 · 변액의 우위|3강 · 속까지 공부|4강 · 비과세 포트폴리오', '목차 — 1강 「변액 이해 · 배운 것」 · 2~4강');
+is(k1.length >= 10 && k1.every((x, j) => +x[1] === j + 1), '1강 장 번호가 1강-1 부터 이어진다 (' + k1.length + '장)');
+const ord = ['vaWhat', 'vaVsFixed', 'vaLife', 'cvFit', 'vaNeed'].map(f => secs.indexOf(byFig(f)));
+is(ord.every(i => i > 1) && ord.every((v, j) => !j || v > ord[j - 1]) && ord[3] < secs.indexOf(byKick('1강-6')), '변액이 무엇 → 금리형과 차이 → 한 계약의 일생 → 맞는 돈 → (배운 것 모으기) → 다섯 가지 차례');
+const fam = byKick('1강-3');
+is(['변액연금', '변액유니버설', '변액종신'].every(w => body(fam).includes(w)) && (fam.match(/class="card/g) || []).length >= 3, '세 가족 — 연금 · 유니버설 · 종신 카드 셋');
+const vf = core.slice(core.indexOf("put('vaWhat'"), core.indexOf("put('vaVsFixed'"));
+is(/주계약은 보호 대상이 아니에요/.test(vf) && /최저보증 보험금은 보호/.test(vf) && /예금보험공사/.test(src(byFig('vaVsFixed'))), '금리형과 차이 — 예금자보호를 「주계약은 대상 아님 · 최저보증 보험금은 보호」 로 · 출처 예금보험공사');
+is(/원금이 보장되지 않아요|원금 비보장/.test(core.slice(core.indexOf("put('vaNeed'"), core.indexOf("put('vaWhat'"))), '변액이란 그림에 원금 비보장');
 is(['pfA', 'pfB', 'pfC', 'pfGlide'].every(f => /^예시 · /.test(src(byFig(f))) && /권유 아님/.test(src(byFig(f)))) && ['pfA', 'pfB', 'pfC'].every(f => /수익률은 적지 않았어요/.test(src(byFig(f)))), '포트폴리오 장은 「예시 · 권유 아님」 · 「수익률은 적지 않았어요」');
 is(/예시 · 권유가 아니에요 · 수익률은 적지 않았어요/.test(core) && /예시 · 성향과 상품의 펀드 목록에 따라 달라요/.test(core), '포트폴리오 그림 안에도 「예시」 를 적는다');
 
