@@ -34,6 +34,7 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 
 /* 견본 — 옛이야기 이름만 (3번) */
 const NM = ['홍길동', '홍길순', '임꺽정', '이몽룡', '성춘향', '변학도', '심청', '놀부'];
+const SRC0 = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const SEED = (NM) => {
   document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide').forEach(x => x.remove());
   ['osLoadProfile', 'osProfileApply', 'osShowLoginGate', 'arLoad', 'chkLoad']
@@ -149,7 +150,15 @@ const P = p => p.evaluate(() => {
   const n6 = await p.evaluate(() => { AR.loaded = false; const v = window.c6Info().now; AR.loaded = true; return v; });
   is(n6 === null, '  배정 줄을 못 읽으면 600클럽이 null — 0 이라 안 한다');
 
-  console.log('\n[7] 콘솔');
+  console.log('\n[7] 창의 말이 사실인가 (1번)');
+  /* ⚠ 고치기 전 창은 「단계 · 통화 기록은 안 남고」 라고 적었습니다. 이제 그 전화가
+     600클럽 통화로 들어가므로 그 말은 <b>거짓</b>이 됩니다 — 말도 같이 고쳤습니다. */
+  is(!/단계 · 통화 기록은 안 남고/.test(SRC0) && !/단계·통화 기록은 안 남았습니다/.test(SRC0),
+     '  「통화 기록은 안 남는다」 는 옛말이 안 남아 있다');
+  is(/600클럽 오늘 통화에 들어갑니다/.test(SRC0),
+     '  배정 줄 없는 분께도 「600클럽 오늘 통화에 들어갑니다」 라고 적는다');
+
+  console.log('\n[8] 콘솔');
   is(errs.length === 0, '  에러 0건' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
 
   await ctx.close(); await b.close(); srv.close();
