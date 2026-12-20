@@ -2765,7 +2765,7 @@
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
     /* 🗜 판 X1012 — 🙋 이분 상황(첫 통화)은 「왜 지금」 밑 한 줄 · 누르면 도와드릴 것이 다 뜨는 판(helpSheet) · 📍 지금 상황도 이 자리 */
     if (isCall(x) && !dk) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
-    h += sitHtml(x);
+    h += sitHtml(x, dk);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
     /* 📇 판 X1061 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
     /* 🧭 판 X1058 — 폰도 같은 짧은 카드(목각 오늘_눌러보기): 🎣 한 줄(C) + 큰 단추 하나(E · 첫 통화면 📞) + ✍ 결과만.
@@ -2778,7 +2778,10 @@
       /* 🩺 읽은 증권이 있는 분은 그 한 가지가 🎣 자리(더 그분 것) — 없으면 🎣 꺼낼 한 줄 */
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
       return h + (CK1 ? chkHtml(CK1) : T(function () { return doorHtml(x); }, '')) +
-        '<div class="qb2">' + b1 + '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button></div></div>';
+        /* 📇 판 X1079 — 넓은 화면은 「✍ 결과만」 을 안 세웁니다. 그 단추가 여는 곳(그분 고객 창)이
+           <b>오른쪽에 이미 떠 있고</b>, 거기 「✍ 기록 한 칸」 이 같은 일을 합니다 (5번).
+           ★ 길은 안 지웁니다 (6번) — 카드 이름(.nm)을 누르면 같은 nmGo 로 갑니다(오른쪽 창이 다른 분을 들고 있을 때). */
+        '<div class="qb2">' + b1 + (dk ? '' : '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button>') + '</div></div>';
     }
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
@@ -2876,9 +2879,15 @@
         고른 것은 CUS_V2.appsBy 한 곳으로 들어가 오늘 카드 · 고객 화면 「권할 것」 에 같이 섬. */
   function isBoss() { return !!T(function () { return g.osIsAppAdmin(); }, false); }
   function careList() { return (T(function () { return g.CM_CARE; }, []) || []).filter(Boolean); }
-  function sitHtml(x) {
+  function sitHtml(x, dk) {
     var id = cliOf(x); if (!id || !careList().length) return '';
     var c = T(function () { return g.cmOf(id).care; }, '') || '';
+    /* 📇 판 X1079 — 넓은 화면은 <b>묻지 않습니다</b>. 「요즘 이분께 무슨 일이 있나요?」 를 묻는 곳은
+       오른쪽 창의 ❓ 여쭙겠습니다 한 곳입니다 — <b>같은 칸(care) · 같은 목록(CM_CARE)</b>
+       (index.html 의 cqaSpecs ⑦). 여기서 또 물으면 한 화면에서 같은 빈칸을 두 곳이 묻습니다 (5번).
+       ★ 적힌 값은 그대로 보여 주고, <b>비었으면 줄을 안 세웁니다</b> — 「몰라요」 라고만 적어 두고
+         채울 단추를 감추는 꼴을 만들지 않으려고요 (6번). 폰 · 1280 아래는 그대로입니다. */
+    if (dk) return c ? '<div class="qsit"><span class="k">📍 지금 상황</span><b>' + E(c) + '</b></div>' : '';
     return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
       '<button type="button" onclick="HOME_V2.sit(\'' + Q(x.key) + '\')">' + (c ? '바꾸기' : '고르기') + '</button></div>';
   }
@@ -3338,7 +3347,18 @@
        fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
             '<button type="button" class="stm-x stm-o" onclick="HOME_V2.stmPop(\'' + fm.k + '\')">📋 한눈에</button><button type="button" class="stm-x stm-o" onclick="HOME_V2.act(\'' + fm.k + '\')">📊 이번 달 명단</button><button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
-          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? (ro ? ' · 동선 차례' : ' · 가벼운 분부터') : '') + (qlOn() ? ' · 오른쪽에 그분 창' : '') : '')) + nav + '</span></div>';
+          /* 📇 판 X1079 — 「몇 번째인가」 를 <b>한 곳</b>에서만 (0-1 · 5번).
+             넓은 화면은 오른쪽 창 아래 띠(cusQBarHtml · data-ask="오늘몇분")가 「오늘 볼 분 N분 중 M번째」 를 말합니다.
+             ⚠ 여기서 또 세면 <b>한 화면이 같은 물음에 두 답</b>입니다 — 재어 보니 「이분 끝」 을 두 번 누른 뒤
+               왼쪽은 <b>1번째</b>(카드 띠 자리) · 오른쪽은 <b>3번째</b>(오늘 진도)로 갈렸습니다. 카드 띠 자리는 밑의 점이 말합니다.
+             폰 · 1280 아래는 오른쪽 창이 없어 그대로 「N번째」 를 적습니다 (6번). */
+          : (list.length ? (function () {
+              var pt = [];
+              if (!qlOn()) pt.push('<b id="hv2Nth">1</b>번째');
+              if (list.length > 1) pt.push(ro ? '동선 차례' : '가벼운 분부터');
+              if (qlOn()) pt.push('오른쪽에 그분 창');
+              return pt.join(' · ');
+            })() : '')) + nav + '</span></div>';
     if (!list.length) {
       if (nf) return h + '<div class="qempty"><b>🟢</b>근처 분이 오늘 목록엔 없어요 — 🗺 지도에서 그 동네 분들을 보세요</div>';
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +

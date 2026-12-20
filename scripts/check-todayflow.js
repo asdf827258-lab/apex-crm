@@ -10,7 +10,7 @@
      [G] 📅 오늘 일정 · 동선 — 약속 칩(10:00) · 누르면 그분 창 · 🗺 지도 · 📆 이번 주(누르면 펴짐) · 접힌 「오늘 일정」 칸은 따로 안 섬(같은 일정 두 곳 X)
      [I] 약속 있는 날 카드 첫 분 = 약속 분 · 머리 「동선 차례」
      [H] 카드 📍 동네 · ⏰ 시각 — 동네를 모르면 「📍 동네 적기」(지어내지 않음 · 1번)
-     [D] ◀ ▶ · ← → 키로 「N번째」 가 바뀜
+     [D] ◀ ▶ · ← → 키로 <b>앞에 선 카드</b>가 바뀜 (폰은 「N번째」 글자도 · 넓은 화면은 그 글자가 없어야 함 — 판 X1079)
      [C] 🎣 꺼낼 한 줄 = HM_DOOR.line 그대로 · 🏆 「소식지 기준」
      [E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄
      [B] 고객 창 — 결과 단추 다음 「💬 보낼 말」 · 단추는 「💬 카톡으로 보내기」 하나(고쳐 쓰기 · 다른 글 · 복사는 보내기 화면 안) · 같은 글이 두 번 안 섬
@@ -116,12 +116,25 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(/10:00/.test(kimAll) && /순천/.test(kimAll) && (kimAll.match(/10:00/g) || []).length === 1, '[H] 약속 분 카드에 시각 · 동네가 한 번씩(이미 적힌 것은 📍 줄에 또 안 적음) ← ' + kimAll.slice(0, 80));
     is(!park || /동네 적기/.test(park[1]) && !/순천/.test(park[1]), '[H] 동네를 모르는 분은 「📍 동네 적기」 — 동네를 지어 적지 않음 ← ' + (park ? park[1] : '(카드에 없음)'));
 
-    /* [D] */
-    const nth = () => Q(() => (document.getElementById('hv2Nth') || {}).textContent || '');
-    const d0 = await nth(); await Q(() => HOME_V2.nextNow()); await page.waitForTimeout(700); const d1 = await nth();
+    /* [D] — ★ 이 자가 <b>지키려던 것</b>: ◀ ▶ · ← → 로 <b>앞에 선 카드가 바뀌는가</b> (8번).
+       판 X1079 로 넓은 화면에서는 머리의 「N번째」 를 뺐습니다 — 오른쪽 창 아래 띠가 「오늘 볼 분 N분 중 M번째」 를
+       말하고 있어 한 화면이 같은 물음에 두 답이었습니다(재어 보니 왼쪽 1 · 오른쪽 3). 그래서 걸개를
+       <b>글자(hv2Nth)에서 눈에 보이는 결과</b>(지금 앞에 선 카드가 누구인가 · 켜진 점)로 옮깁니다.
+       폰은 「N번째」 가 그대로 있으므로 거기서도 같이 봅니다 — 글자를 없애면 폰 쪽이 웁니다. */
+    const at = () => Q(() => {
+      const r = document.getElementById('hv2Rail'); if (!r || !r.children.length) return '(카드없음)';
+      const d = [...document.querySelectorAll('#hv2Dots i')], j = d.findIndex(x => x.classList.contains('on'));
+      const w0 = r.children[0].offsetWidth + 10;
+      const i = Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w0 || 1))));
+      const c = r.children[i], nm = (c && c.querySelector('.nm') || {}).textContent || '';
+      return i + '/' + j + ':' + nm + ':' + ((document.getElementById('hv2Nth') || {}).textContent || '-');
+    });
+    const d0 = await at(); await Q(() => HOME_V2.nextNow()); await page.waitForTimeout(700); const d1 = await at();
     if (w < 500) await Q(() => HOME_V2.prev()); else await page.keyboard.press('ArrowLeft');   /* 폰은 키보드가 없어 ◀ · 넓은 화면은 ← 키 */
-    await page.waitForTimeout(900); const d2 = await nth();
-    is(d0 === '1' && d1 === '2' && d2 === '1', '[D] ▶ 다음 · ' + (w < 500 ? '◀ 앞' : '← 키 앞') + ' — 「N번째」 가 따라 바뀜 ← ' + [d0, d1, d2].join(' → '));
+    await page.waitForTimeout(900); const d2 = await at();
+    const pn = w < 500 ? ':1' : ':-';   /* 폰은 「1번째」 글자까지 · 넓은 화면은 그 글자가 없어야 함(판 X1079) */
+    is(/^0\/0:/.test(d0) && /^1\/1:/.test(d1) && d2 === d0 && d0 !== d1 && d0.endsWith(pn),
+      '[D] ▶ 다음 · ' + (w < 500 ? '◀ 앞' : '← 키 앞') + ' — 앞에 선 카드 · 켜진 점이 따라 바뀜' + (w < 500 ? ' · 폰은 「N번째」 글자도' : ' · 넓은 화면엔 「N번째」 글자 없음') + ' ← ' + [d0, d1, d2].join(' → '));
 
     /* [C] */
     const C = await Q(() => { const c = document.querySelector('#hv2Rail .qc .qdoor'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
