@@ -5157,6 +5157,9 @@
     if (C6_PAINT && C6_MEMO) return C6_MEMO;
     if (!T(function () { return g.AR.loaded; }, false)) return null;
     var td = ymdPlus(0), o = c6Ld(td), dirty = false;
+    /* 🌱 판 X1090 — 아침에 짠 권유는 그날 고정이지만, 목표가 바뀌면(위촉일을 넣어 300클럽 ↔ 600클럽) 다시 짬 — 「30P = …」 가 15P 목표 옆에 남지 않게(0-1번).
+       이미 한 것([했어요] · ＋ −)은 그대로 들고 감 */
+    var keep = o && o.plan && +o.goal && +o.goal !== c6Goal() ? o : null; if (keep) o = null;
     if (!o || !o.plan) {
       var S = T(function () { return g.hmSteps(); }, []) || [], have = {}, plan = [], carry = [], prev = null;
       for (var b = 1; b <= 5 && !prev; b++) { var po = c6Ld(ymdPlus(-b)); if (po && po.plan) prev = po; }
@@ -5194,7 +5197,7 @@
       var tc = Math.max(0, goal - sum - (sns ? 5 : 0)), had = plan.filter(function (it) { return it.a === 'ta'; }).length;
       ta.slice(0, Math.max(0, tc - had)).forEach(function (x) { have[x.key] = 1; plan.push(c6Item(x, 'ta')); });
       var nw = new Date();
-      o = { at: ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2), goal: goal, sns: sns, tc: tc, plan: plan, opt: opt, man: {}, x: {}, ep: 0 };
+      o = { at: ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2), goal: goal, sns: sns, tc: tc, plan: plan, opt: opt, man: keep ? keep.man || {} : {}, x: keep ? keep.x || {} : {}, ep: keep ? +keep.ep || 0 : 0 };
       dirty = true; c6Gc();
     }
     o.man = o.man || {}; o.x = o.x || {};

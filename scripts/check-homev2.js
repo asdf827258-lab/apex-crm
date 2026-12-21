@@ -1805,6 +1805,7 @@ console.log('\n[X1090] 🌱 300클럽 — 신입(위촉 6개월 이내)은 하�
   const M = X.g.HOME_V2.c6Mon(), I = X.g.c6Info();
   is(C().id === 'c300' && /class="c6f-p[^"]*">\d+ \/ 15P</.test(h) && /고객관리 \[300클럽\]/.test(h) && /🌱 이번 달 300클럽<\/b><span[^>]*>\d+ \/ 300P/.test(h) && M.goal === 300 && I.mon === 300 && I.day === 15 && I.club === '300클럽',
     '위촉 2달째 → 300클럽: 오늘 15P · 이번 달 300P · 이름표 「고객관리 [300클럽]」 · 자비스가 읽는 값도 같음 ← ' + JSON.stringify({ day: I.day, mon: I.mon, goal: M.goal }));
+  is(/<b>15P<\/b> = [^<]*TA \d+/.test(h) && !/<b>30P<\/b> = /.test(h), '아침에 짠 권유도 새 목표로 다시 짬 — 「15P = … TA n」 (「30P = …」 가 15P 목표 옆에 안 남음)');
   is(!/600클럽|600P|\/ 30P/.test(h.replace(/go\('c600'\)/g, '').replace(/<div class="c6club[^"]*"[^>]*><span>[^<]*<b>300클럽<\/b>[^<]*<b>[\d-]+<\/b>부터 600클럽<\/span>/, '')), '300클럽일 때 홈 칸에 600클럽 · 600P · 30P 가 한 글자도 안 남음 (같은 물음에 두 답 없음 · 0-1번)');
   X.els.c6pg = { innerHTML: '' }; X.g.HOME_V2.c6PgPaint();
   const pg = X.els.c6pg.innerHTML;
