@@ -517,8 +517,9 @@
       '.hv2 .dock button{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;text-align:center}',
       '.hv2 .dock button:active{background:var(--blue-l);color:var(--blue)}',
       '.hv2 .dock .e{font-size:18px}',
-      '#hv2{padding-bottom:64px}',
-      '@media(min-width:1101px){.hv2 .dock{position:sticky;left:auto;right:auto;bottom:16px;margin-top:12px}#hv2{padding-bottom:0}}',
+      '#hv2{padding-bottom:64px;padding-bottom:max(64px,var(--jvb-h,0px))}',
+      '.hv2 .list.rt5{scroll-margin-bottom:calc(18px + var(--jvb-h,0px));scroll-margin-top:12px}',
+      '@media(min-width:1101px){.hv2 .dock{position:sticky;left:auto;right:auto;bottom:16px;margin-top:12px}#hv2{padding-bottom:0;padding-bottom:var(--jvb-h,0px)}}',
       /* 판 X591 — 사장님 말씀 「컴퓨터 버전은 한줄로만 세우지말고 11월 상품전략 이하 내용은 오른쪽으로 배치해서 한눈에」
          왼쪽 = 인사 ~ 지금 이분 · 오른쪽 = 🧭 상품전략 ~ ☰ 다른 메뉴. 폰 · 좁은 창은 예전처럼 한 줄(왼쪽 다음 오른쪽 = 예전 차례 그대로). */
       '@media(min-width:1101px){.hv2{max-width:1180px}.hv2 .hv2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}.hv2 .hv2-c{min-width:0}.hv2 .hv2-c>:first-child,.hv2 .hv2-c>.hv2-b:first-child>:first-child{margin-top:0}.hv2 .hv2-c.sp{display:flex;flex-direction:column;justify-content:space-between}}',
@@ -4281,6 +4282,21 @@
     return '<div class="rtpk"><div class="rtpk-q">어느 동네로 가세요? <small>내 고객이 있는 동네 · 사람 수</small></div><div class="rtpk-r">' +
       (hasA ? b('', '📅 약속 동선') : '') + R.map(function (r) { return b(r.k, r.k + ' ' + r.n); }).join('') + '</div></div>';
   }
+  /* 🗺 판 X1107 — 동네를 누르면 <b>그 명단으로 데려갑니다.</b>
+     재어 보니 명단은 나오고 있었는데 <b>화면 밖</b>에 섬습니다 — 폰에서 첫 줄이 y1110,
+     창은 1100 이었고 PC 도 y1056 로 바닥에 걸쳌습니다. 누른 자리에서는 아무 일도 안 일어나 보였습니다.
+     ★ 비켜 세우는 키(떠 있는 말풍선)는 jvbFit 한 곳에서 재고, 여기는 그것을 읽는 CSS 변수만 타고 갑니다 (5번). */
+  function rtSee() {
+    var go = function () {
+      var L = null;
+      try { L = g.document.querySelector('.hv2 .list.rt5'); } catch (e) { L = null; }
+      if (!L || typeof L.scrollIntoView !== 'function') return;
+      try { L.scrollIntoView({ block: 'end', inline: 'nearest', behavior: 'smooth' }); }
+      catch (e2) { try { L.scrollIntoView(false); } catch (e3) {} }
+    };
+    if (typeof g.requestAnimationFrame === 'function') g.requestAnimationFrame(function () { g.setTimeout(go, 60); });
+    else g.setTimeout(go, 80);
+  }
   /* 🗺 펼친 「오늘 어디로?」 안에 다섯 분을 바로 — 그림의 번호와 같은 차례 · 누르면 그분 고객 창(시트를 안 열어도 됨) */
   function rtList() {
     var D = routeData();
@@ -4724,10 +4740,26 @@
     if (JVB.watch || typeof g.addEventListener !== 'function') return; JVB.watch = true;
     var t = 0; g.addEventListener('scroll', function () { if (t) return; t = setTimeout(function () { t = 0; jvbSec(); }, 150); }, true);
   }
+  /* 🤖 판 X1107 — 떠 있는 말풍선이 밑의 글을 덮지 않게, 그 키만큼 아래를 비웁니다.
+     사장님 말씀 (2026-12-21) 「눌러서 명단이 안나와서 너무 답답해. 그리고 지도도 그렇고」 —
+     명단은 나오고 있었는데 폰에서 말풍선이 그 위에 떠 <b>두 줄을 통째로 덮고</b> 있었습니다.
+     ★ 말풍선은 안 지웁니다 — 사장님이 「절대 안사라지게 고정값으로」 하셨습니다(판 X823). 글이 비켜 섭니다.
+     ★ 키를 아는 곳은 여기 하나 — CSS 는 var(--jvb-h) 만 읽습니다 (5번). */
+  function jvbFit() {
+    var r = el('hv2'); if (!r || !r.style || !r.style.setProperty) return;
+    var b = el('hv2Jvb'), h = 0;
+    if (b && b.offsetHeight) {
+      var bt = 0;
+      try { bt = parseFloat(g.getComputedStyle(b).bottom) || 0; } catch (e) { bt = 0; }
+      h = Math.round(b.offsetHeight + bt + 14);
+    }
+    r.style.setProperty('--jvb-h', h + 'px');
+  }
   function jvbRe() {
     var b = el('hv2Jvb'); if (!b) return;
     var h = jvbHtml(), t = g.document.createElement('div'); t.innerHTML = h;
     if (t.firstChild) b.parentNode.replaceChild(t.firstChild, b); else b.parentNode.removeChild(b);
+    T(function () { jvbFit(); return 0; }, 0);
   }
   /* ⚠ 판 X676 — 자비스 알람: 고객 정보가 비어 자비스가 못 챙기는 분이 있으면 말풍선이 <b>먼저</b> 알립니다.
      「정리하기」 를 누르면 시트 맨 위 정리 칸으로 가고, 그 뒤로는 말풍선이 예전 말(지금 칸 따라)로 돌아갑니다(이 화면 동안 · 저장 안 함). */
@@ -5844,6 +5876,7 @@
     try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}
     qlAfter();   /* 📇 판 X824 — 넓은 화면이면 오른쪽에 고객 창 칸(index.html cusSide*) · 자리가 모자라면 오늘을 한 줄로 */
     try { bal(); } catch (e2) {}
+    try { jvbFit(); } catch (e5) {}   /* 🤖 판 X1107 — 떠 있는 말풍선 키만큼 아래를 비움 */
     try { hfwTop(); } catch (e4) {}   /* 🙋 판 X1088 — 따라가는 중이면 그 칸을 맨 위로 (bal 뒤) */
   }
   /* ⚖️ 판 X592 — 사장님 말씀 「좌우 칸 대칭 맞추고」. 넓은 화면(두 칸)에서만:
@@ -6158,7 +6191,7 @@
     /* 🗂 판 X658 — 접힌 줄 펴기 · 접기(이 기기에 남음) */
     fold: function (k) { foldTo(k, !foldOpen()[k]); },
     /* 🗺 판 X658 — 동네 고르기(''=약속 동선으로) · 시트에서 누르면 시트도 다시 */
-    rtPick: function (k, inSheet) { RT_PICK = k || null; foldSet('route', 1); paint(); if (inSheet) routeSheet(); },
+    rtPick: function (k, inSheet) { RT_PICK = k || null; foldSet('route', 1); paint(); if (inSheet) routeSheet(); else T(function () { rtSee(); return 0; }, 0); },
     sent: function (key, k) { API.copy(key, k); try { g.hmQfin(key); } catch (e) {} },
     ch: function (c) { CH = c; try { g.HM_TAMSG.setCh(c); } catch (e) {} paint(); },
     next: function (i) { var r = el('hv2Rail'); if (!r || !r.children.length) return; var n = r.children[(i + 1) % r.children.length]; r.scrollTo({ left: n.offsetLeft - r.offsetLeft, behavior: 'smooth' }); },
