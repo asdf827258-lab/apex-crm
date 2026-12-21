@@ -117,7 +117,17 @@ is(IX.split(hostLine).length === 2 && IX.indexOf(hostLine) < IX.indexOf(`cusSec(
   '요약 자리(cv2Box) 한 줄이 osClientDetailHtml 안, 예전 요약(cuwNow) 바로 앞 — 파일이 없어도 빈 칸');
 const cp = IX.slice(IX.indexOf('function cuwPaint(c){'), IX.indexOf('function osClientDetailHtml(c){'));
 is(/try\{ if\(typeof cusV2Paint==='function'\)cusV2Paint\(c\); \}catch\(eV2\)\{\}/.test(cp), 'cuwPaint 안에서 다시 그리기 — typeof · try 안');
-is((IX.match(/cusV2/g) || []).length === 14, 'index.html 에 cusV2 이름은 열네 번뿐 — 고객 창 세 자리(네 번) + 고객 목록 세 자리(여섯 번 · 판 X515) + PC 나란히 한 자리(두 번 · 판 X608) + 배정 DB 창 한 자리(두 번 · 판 X1058)');
+/* ★ 판 X1117 — 「몇 번 적혔나」 가 아니라 「index.html 이 제 손으로 다시 짓지 않고 <b>부르기만</b> 하나」 를 잽니다 (8번).
+   부르는 자리는 늘어도 됩니다(판 X1117 에 중심 세 가지가 cusV2SendAny 를 하나 더 부릅니다).
+   늘면 안 되는 것은 <b>index.html 안의 선언</b>과 <b>맨몸 부름</b>입니다 — 파일이 없을 때 터집니다. */
+{ const defs = IX.match(/function\s+cusV2\w*\s*\(|(?:window\.|g\.)?cusV2\w*\s*=\s*function/g) || [];
+  const uses = IX.match(/cusV2\w*/g) || [];
+  const names = [...new Set(uses)], naked = [];
+  names.forEach(nm => { const re = new RegExp(nm + '\\s*\\(', 'g'); let m;
+    while ((m = re.exec(IX))) { const back = IX.slice(Math.max(0, m.index - 200), m.index);
+      if (back.indexOf('typeof ' + nm + "==='function'") < 0 && back.indexOf('typeof ' + nm + " === 'function'") < 0) naked.push(nm); } });
+  is(defs.length === 0 && naked.length === 0 && uses.length >= 14,
+    'index.html 은 고객 창을 제 손으로 안 짓고 부르기만 한다 — 선언 ' + defs.length + '개 · 맨몸 부름 ' + JSON.stringify([...new Set(naked)]) + ' · 부르는 자리 ' + uses.length + '곳(열네 곳 이상)'); }
 { const dbw = IX.slice(IX.indexOf('function cusDbHtml('), IX.indexOf('function cusSec('));
   is(/try\{ if\(typeof cusV2DbSendHtml==='function'\)h\+=cusV2DbSendHtml\(r\); \}catch\(eS\)\{\}/.test(dbw) && dbw.indexOf('cusV2DbSendHtml') > dbw.indexOf('어떻게 됐나요?') && dbw.indexOf('cusV2DbSendHtml') < dbw.indexOf('cshStageHtml'),
     '배정 DB 창(cusDbHtml) — 결과 바로 밑 📅 약속 잡혔어요 · 💬 보낼 말 한 줄 · typeof · try 안(판 X1058)'); }
