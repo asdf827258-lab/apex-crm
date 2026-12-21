@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>APEX 재무상담소 — 돈을 나눠 담는 이유와 은퇴 전략</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<!-- 🩺 APEX 재무상담소 · 목각판 (판 X1094) — 사장님 말씀 2026-12-21
+     「변액에 교육으로 재무클리닉 재무상담소 처럼 재무상담을 달러와 등등 포트폴리오를 짜는이유와 은퇴전략까지 준비 잘해서
+      재무상담 자료도 따로 만들어줘 아직 병합하진 말고 목각 버전으로 재구성해서 만들어봐 고객에게 전달 할수 있도록」
+     ◾ 고객이 보는 화면입니다. 옷은 사장님 목각(docs/APEX_목각_폰.html)의 색 · 글씨 · 칸 그대로 — 흰 칸 · 회색 바탕 · 파랑 하나.
+     ◾ 숫자는 하나도 손으로 적지 않습니다. finacad-core.js 의 표(RT · KU · US · PF) 한 곳에서 읽어 data-v 자리에 넣습니다(5번).
+       표를 못 읽으면 숫자 자리는 「—」 로 두고 그렇다고 적습니다 — 0 으로 채우지 않습니다(1번).
+     ◾ 포트폴리오는 예시(홍길동 님)입니다. 수익률 · 받을 돈은 적지 않습니다. 세금은 「요건 충족 시」 · 숫자 0(2번).
+     ◾ 고객 이름을 받지 않습니다 — 「고객님」 으로만 부릅니다(3번). 서버를 부르지 않고, 기기에 아무것도 남기지 않습니다(7번). -->
+<style>
+:root{color-scheme:light;
+  /* 이름에 mk- 를 붙입니다 — finacad-core 의 옷(data-skin)이 --bg · --ink · --line 을 덮어 바탕이 베이지로 변했던 자리 */
+  --mk-ink:#191F28;--mk-sub:#8B95A1;--mk-sub2:#6B7684;--mk-line:#E5E8EB;--mk-bg:#F2F4F6;
+  --mk-point:#1A56DB;--mk-point-l:#EBF3FF;--mk-pos:#059669;--mk-pos-l:#ECFDF5;
+  --mk-warn:#D97706;--mk-warn-l:#FFF7ED;--mk-neg:#DC2626;--mk-neg-l:#FEF2F2;--mk-pur:#7C3AED;--mk-pur-l:#F5F3FF;
+  --mk-font:'Pretendard','Malgun Gothic',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html{background:var(--mk-bg)}
+body{font-family:var(--mk-font);color:var(--mk-ink);background:var(--mk-bg);word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:0 0 40px}
+/* 맨 위 */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 20px;background:rgba(242,244,246,.92);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px)}
+.top .lg{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.top .lg b{color:var(--mk-point)}
+.top button{font:inherit;font-size:13px;font-weight:700;height:34px;padding:0 13px;border-radius:11px;border:0;background:#fff;color:var(--mk-sub2);cursor:pointer}
+.top button:active{transform:scale(.97)}
+.hero{padding:22px 24px 8px}
+.kick{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:9px;background:var(--mk-point-l);color:var(--mk-point);font-size:13px;font-weight:800;letter-spacing:-.01em}
+.h1{margin-top:14px;font-size:29px;font-weight:800;line-height:1.36;letter-spacing:-.03em}
+.h1 em,.h2 em{font-style:normal;color:var(--mk-point)}
+.lead{margin-top:12px;font-size:16px;line-height:1.7;color:var(--mk-sub2);font-weight:500}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
+.toc a{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 14px;border-radius:16px;background:#fff;color:var(--mk-ink);text-decoration:none;font-size:14.5px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.toc a i{font-style:normal;font-size:19px}
+/* 칸 */
+.sec{padding:26px 16px 0}
+.sec>.hd{padding:0 8px 12px}
+.no{font-size:13px;font-weight:800;color:var(--mk-point);letter-spacing:.02em}
+.h2{margin-top:6px;font-size:23px;font-weight:800;line-height:1.4;letter-spacing:-.03em}
+.hd p{margin-top:8px;font-size:15.5px;line-height:1.7;color:var(--mk-sub2);font-weight:500}
+.card{background:#fff;border-radius:22px;padding:20px 20px;margin:0 0 10px}
+.card h3{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.45}
+.card p,.card li{font-size:15.5px;line-height:1.75;color:#333D4B;font-weight:500}
+.card p+p{margin-top:8px}
+.card ul{padding-left:1.1em;margin-top:6px}
+.card li{margin:0 0 4px}
+.card b{font-weight:800;color:var(--mk-ink)}
+.q{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--mk-point-l);color:var(--mk-point);font-size:15px;font-weight:700;line-height:1.6}
+.q:before{content:'🙋 '}
+.src{margin-top:12px;font-size:12.5px;line-height:1.6;color:var(--mk-sub);font-weight:500}
+.how{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--mk-sub2);font-weight:600}
+.how b{color:var(--mk-point)}
+/* 결론 셋 */
+.cc{display:flex;gap:14px;align-items:flex-start}
+.cc+.cc{margin-top:16px;padding-top:16px;border-top:1px solid var(--mk-line)}
+.cc .n{flex:0 0 34px;height:34px;border-radius:12px;background:var(--mk-point);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.cc h3{font-size:17px}
+.cc p{margin-top:4px;font-size:15px;color:var(--mk-sub2)}
+/* 큰 숫자 */
+.big{display:flex;gap:8px;margin:14px 0 4px}
+.big>div{flex:1;border-radius:16px;background:#F7F9FA;padding:14px 12px}
+.big .k{font-size:13px;font-weight:700;color:var(--mk-sub2);line-height:1.4}
+.big .v{margin-top:4px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.big .v.neg{color:var(--mk-neg)}.big .v.pos{color:var(--mk-pos)}.big .v.pt{color:var(--mk-point)}
+/* 막대 */
+.bars{margin-top:14px}
+.br{display:grid;grid-template-columns:76px 1fr 58px;gap:8px;align-items:center;margin:0 0 9px}
+.br .l{font-size:13.5px;font-weight:700;color:var(--mk-sub2);line-height:1.3}
+.br .t{height:22px;border-radius:7px;background:#F2F4F6;overflow:hidden;position:relative}
+.br .f{height:100%;width:0;border-radius:7px;background:var(--mk-point);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.br .f.neg{background:var(--mk-neg)}.br .f.pos{background:var(--mk-pos)}.br .f.gray{background:#B0B8C1}.br .f.warn{background:var(--mk-warn)}
+.br .r{font-size:14px;font-weight:800;text-align:right}
+/* 쌓은 막대 */
+.stk{display:flex;height:38px;border-radius:11px;overflow:hidden;margin-top:6px;background:#F2F4F6}
+.stk>i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:800;color:#fff;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1);white-space:nowrap;overflow:hidden}
+.stkl{display:flex;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:800}
+.lg2{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--mk-sub2)}
+.lg2 span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* 짝 막대 (예금 · 물가) */
+.pair{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:16px;padding-bottom:22px;position:relative;border-bottom:1.5px solid var(--mk-line)}
+.pair .y{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;position:relative;border-radius:6px}
+.pair .y.bad{background:var(--mk-neg-l)}
+.pair .y i{display:block;width:42%;height:0;border-radius:4px 4px 0 0;transition:height 1s cubic-bezier(.2,.7,.2,1)}
+.pair .y i.d{background:var(--mk-point)}.pair .y i.c{background:#F87171}
+.pair .y b{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--mk-sub)}
+/* 바구니 */
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bk>div{border-radius:16px;padding:14px;background:#F7F9FA}
+.bk .e{font-size:22px}
+.bk h4{margin-top:6px;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.bk p{margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--mk-sub2);font-weight:600}
+.bk .tag{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;background:#fff;color:var(--mk-sub2)}
+.bk .va{background:var(--mk-point-l)}
+.bk .va .tag{background:var(--mk-point);color:#fff}
+/* 탭 */
+.tabs{display:flex;gap:6px;margin-top:4px;padding:4px;background:#F2F4F6;border-radius:14px}
+.tabs button{flex:1;font:inherit;font-size:14px;font-weight:800;height:40px;border:0;border-radius:11px;background:transparent;color:var(--mk-sub2);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--mk-ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pf{display:none}.pf.on{display:block}
+.pf .who{margin-top:14px;font-size:15px;font-weight:800}
+.pf .base{font-size:13.5px;color:var(--mk-sub2);font-weight:600;margin-top:2px}
+.why{margin-top:12px;padding:12px 14px;border-radius:14px;background:#F7F9FA}
+.why li{font-size:14.5px;line-height:1.65}
+/* 단계 */
+.st{position:relative;padding-left:30px}
+.st:before{content:'';position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--mk-line)}
+.st>div{position:relative;padding:0 0 16px}
+.st>div:last-child{padding-bottom:0}
+.st>div:before{content:attr(data-n);position:absolute;left:-30px;top:0;width:24px;height:24px;border-radius:8px;background:var(--mk-point);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.st h4{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.st p{margin-top:3px;font-size:14.5px;line-height:1.65;color:var(--mk-sub2);font-weight:500}
+.st .pill{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:8px;background:var(--mk-point-l);color:var(--mk-point)}
+/* 체크 */
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--mk-line);cursor:pointer}
+.ck label:first-child{border-top:0}
+.ck input{appearance:none;-webkit-appearance:none;flex:0 0 26px;height:26px;border-radius:9px;border:2px solid #D1D6DB;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+.ck input:checked{background:var(--mk-point);border-color:var(--mk-point)}
+.ck input:checked:after{content:'✓';color:#fff;font-weight:900;font-size:15px}
+.ck b{display:block;font-size:15.5px}
+.ck span{font-size:14px;color:var(--mk-sub2);font-weight:500;line-height:1.55}
+.ckr{margin-top:12px;padding:13px 14px;border-radius:14px;background:var(--mk-warn-l);color:#9A4A07;font-size:14.5px;font-weight:700;line-height:1.6}
+.ckr.ok{background:var(--mk-pos-l);color:#047857}
+/* 자세히 */
+details.more{margin-top:12px;border-radius:14px;background:#F7F9FA}
+details.more summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:14.5px;font-weight:800;color:var(--mk-sub2)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:' ＋';color:var(--mk-point)}
+details.more[open] summary:after{content:' －'}
+details.more .in{padding:0 14px 14px}
+details.more .in p,details.more .in li{font-size:14.5px}
+.warn{background:var(--mk-warn-l)}
+.warn h3{color:#9A4A07}
+.note li{font-size:14px;line-height:1.7;color:var(--mk-sub2)}
+.sign{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:10px 12px;font-size:14.5px;font-weight:700;color:var(--mk-sub2)}
+.sign i{display:block;border-bottom:1.5px solid var(--mk-line);height:22px}
+.foot{padding:18px 24px 0;font-size:12.5px;color:var(--mk-sub);line-height:1.6;text-align:center}
+#nodata{display:none;margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:var(--mk-warn-l);color:#9A4A07;font-size:14px;font-weight:700}
+#nodata.on{display:block}
+/* 움직임 — 눈에 들어올 때 한 번만 */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.br .f,.stk>i,.pair .y i{transition:none}}
+@media (min-width:700px){.wrap{max-width:560px}.h1{font-size:32px}}
+@media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
+  body{background:#fff}
+  .top,.toc,.tabs,#nodata{display:none!important}
+  .wrap{max-width:none}
+  .rv{opacity:1!important;transform:none!important}
+  .pf{display:block!important;margin-top:10px}
+  details.more>.in{display:block}
+  .wrap{zoom:.92}
+  .card{break-inside:auto;border:1px solid var(--mk-line);padding:16px 18px}
+  .sec{break-inside:auto;padding-top:12px}
+  .sec>.hd,.card h3,.stkl,.pf .who{break-after:avoid}
+  .bars,.big,.bk,.stk,.pair,.br,.cc,.st>div,.ck label,.why,.q,details.more,.lg2{break-inside:avoid}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="lg">APEX <b>재무상담소</b></div>
+  <button type="button" id="share">🔗 보내기</button>
+  <button type="button" id="prt">🖨 인쇄</button>
+</div>
+<div class="wrap">
+  <div id="nodata">숫자 표를 읽지 못했어요 — 숫자 자리는 「—」 로 비워 두었어요. 담당 설계사에게 다시 받아 주세요.</div>
+
+  <div class="hero rv">
+    <span class="kick">🩺 재무 클리닉 · 고객님께 드리는 자료</span>
+    <h1 class="h1">고객님 돈이<br><em>오래 가도록</em><br>나눠 담는 법</h1>
+    <p class="lead">왜 통장에만 두면 안 되는지, 왜 달러도 조금 담는지, 은퇴 앞뒤로 무엇이 달라지는지 — 한 장씩 같이 볼게요. 어려운 말은 쉬운 말로 바꿔 두었어요.</p>
+    <nav class="toc">
+      <a href="#s1"><i>✅</i>오늘의 결론</a>
+      <a href="#s2"><i>🏦</i>통장만으로는</a>
+      <a href="#s3"><i>🏠</i>우리 집 재산</a>
+      <a href="#s4"><i>💵</i>달러를 조금</a>
+      <a href="#s5"><i>🧺</i>나눠 담기</a>
+      <a href="#s6"><i>🌅</i>은퇴 전략</a>
+      <a href="#s7"><i>🧾</i>비과세의 자리</a>
+      <a href="#s8"><i>📝</i>만나서 볼 것</a>
+    </nav>
+  </div>
+
+  <!-- 1 결론 -->
+  <section class="sec" id="s1">
+    <div class="hd rv"><div class="no">01 · 오늘의 결론</div><h2 class="h2">먼저 <em>결론 세 줄</em>이에요</h2><p>자세한 이유는 아래에서 하나씩 볼게요.</p></div>
+    <div class="card rv">
+      <div class="cc"><div class="n">1</div><div><h3>돈마다 이름을 붙여요</h3><p>곧 쓸 돈 · 몇 해 안에 쓸 돈 · 오래 둘 돈 · 평생 매달 쓸 돈. 이름이 다르면 담는 그릇도 달라요.</p></div></div>
+      <div class="cc"><div class="n">2</div><div><h3>한 나라 · 한 통화에 몰지 않아요</h3><p>집 · 예금 · 월급 · 국민연금이 모두 원화예요. 오래 둘 돈의 일부는 세계와 달러에 나눠 담아요.</p></div></div>
+      <div class="cc"><div class="n">3</div><div><h3>은퇴 앞뒤로 전략을 바꿔요</h3><p>쌓는 때 → 옮기는 때 → 나눠 받는 때. 은퇴가 가까울수록 「불리기」 보다 「매달 끊기지 않게」 예요.</p></div></div>
+      <p class="q">이 세 줄 중에, 고객님이 지금 이미 하고 계신 건 몇 개일까요?</p>
+    </div>
+  </section>
+
+  <!-- 2 통장 -->
+  <section class="sec" id="s2">
+    <div class="hd rv"><div class="no">02 · 진단 ①</div><h2 class="h2">안전한 통장도<br><em>물가를 못 이기면</em> 작아져요</h2></div>
+    <div class="card rv">
+      <h3>해마다 예금 이자와 물가</h3>
+      <div class="pair" id="pair"></div>
+      <div class="lg2"><span style="--c:var(--mk-point)">정기예금 금리</span><span style="--c:#F87171">물가 상승률</span><span style="--c:var(--mk-neg-l)">물가가 더 높았던 해</span></div>
+      <div class="big">
+        <div><div class="k">물가가 이자보다 높았던 해</div><div class="v neg"><span data-v="badYears">—</span>해</div></div>
+        <div><div class="k"><span data-v="worstYear">—</span>년 이자 − 물가</div><div class="v neg"><span data-v="worstGap">—</span>%p</div></div>
+      </div>
+      <p class="how"><b>읽는 법</b> 분홍 칸은 통장에 두기만 해도 살 수 있는 양이 줄어든 해예요. 이자에는 세금도 붙어서 실제로는 더 뒤로 가요.</p>
+      <details class="more"><summary>자세히 보기</summary><div class="in">
+        <p>이자에서 물가를 뺀 값을 <b>실질금리</b>라고 해요. 숫자는 그대로인데 살 수 있는 양이 줄어드는 거예요.</p>
+        <p>그렇다고 예금이 나쁜 건 아니에요. <b>곧 쓸 돈은 예금이 맞아요.</b> 문제는 10년, 20년 둘 돈을 통장에만 둘 때예요.</p>
+      </div></details>
+      <p class="q">통장에 10년 넘게 그대로 있는 돈, 있으세요?</p>
+      <p class="src">자료 · 정기예금 금리 — 한국은행 ECOS 121Y002 (신규취급액 · 연평균) · 소비자물가 상승률 — 국가데이터처</p>
+    </div>
+  </section>
+
+  <!-- 3 재산 -->
+  <section class="sec" id="s3">
+    <div class="hd rv"><div class="no">03 · 진단 ②</div><h2 class="h2">우리 집 재산은<br><em>한쪽에 몰려</em> 있어요</h2></div>
+    <div class="card rv">
+      <h3>가계 재산 중 집 · 땅(비금융) 비중</h3>
+      <div class="bars">
+        <div class="br"><div class="l">한국</div><div class="t"><div class="f warn" data-w="KU.real.kr"></div></div><div class="r"><span data-v="KU.real.kr">—</span>%</div></div>
+        <div class="br"><div class="l">미국</div><div class="t"><div class="f gray" data-w="KU.real.us"></div></div><div class="r"><span data-v="KU.real.us">—</span>%</div></div>
+      </div>
+      <h3 style="margin-top:18px">금융자산 안은 어떻게 나뉘었나</h3>
+      <div class="stkl"><span>한국</span></div>
+      <div class="stk" id="finKr"></div>
+      <div class="stkl"><span>미국</span></div>
+      <div class="stk" id="finUs"></div>
+      <div class="lg2"><span style="--c:#B0B8C1">현금 · 예금</span><span style="--c:#7C3AED">보험 · 연금</span><span style="--c:var(--mk-point)">투자 상품</span></div>
+      <p class="how"><b>읽는 법</b> 한국은 집에 많이, 금융자산 안에서도 예금에 많이 두었어요. 미국은 투자 몫이 커요.</p>
+      <details class="more"><summary>자세히 보기</summary><div class="in">
+        <p>미국 가계 투자의 큰 몫은 퇴직연금 안에 있어요. 월급에서 <b>자동으로</b> 빠져 펀드로 들어가고, <b>오래</b> 두고, 중간에 <b>꺼내기 어렵게</b> 되어 있어요.</p>
+        <p>「미국처럼 투자하세요」 가 아니에요. <b>오래 둘 돈과 곧 쓸 돈을 나눠 보자</b>는 이야기예요. 투자는 원금이 보장되지 않아요.</p>
+      </div></details>
+      <p class="q">고객님 재산을 이 막대로 그리면, 어느 나라 쪽에 가까우세요?</p>
+      <p class="src">자료 · 한국경제인협회 「주요국 가계 자산 구성 비교」(2025.12.8) · 2024년 기준</p>
+    </div>
+  </section>
+
+  <!-- 4 달러 -->
+  <section class="sec" id="s4">
+    <div class="hd rv"><div class="no">04 · 달러를 조금 담는 이유</div><h2 class="h2">원화가 흔들릴 때<br><em>버팀목</em>이 돼 줬어요</h2></div>
+    <div class="card rv">
+      <h3>큰 위기 때 1달러 값(원)</h3>
+      <div class="bars" id="fx"></div>
+      <div class="big">
+        <div><div class="k">세계 외환보유액 중 달러</div><div class="v pt"><span data-v="US.cofer.0.1">—</span>%</div></div>
+        <div><div class="k">외환거래에 달러가 끼는 비율</div><div class="v pt"><span data-v="US.bis">—</span>%</div></div>
+      </div>
+      <p class="how"><b>읽는 법</b> 막대가 길수록 원화 가치가 많이 떨어졌던 때예요. 그때 달러 자산을 가진 분은 덜 흔들렸어요.</p>
+      <details class="more"><summary>그런데 — 늘 그렇진 않아요</summary><div class="in">
+        <p>올해만 해도 1달러가 <b><span data-v="US.krw26Hi">—</span>원</b>까지 올랐다가 <b><span data-v="US.krw26Lo">—</span>원</b>까지 내려왔어요. 달러가 내리는 해에는 해외 자산이 줄어 보여요.</p>
+        <p>그래서 <b>「달러에 다 걸자」 가 아니라 「조금은 나눠 담자」</b> 예요. 집 · 예금 · 월급 · 국민연금이 전부 원화라서, 오래 둘 돈의 일부만 세계 주식 · 채권(달러 자산)에 담아 한쪽으로 쏠린 걸 덜어요.</p>
+        <p>달러를 직접 사는 것 말고도, 세계 주식 · 채권 펀드에 담는 방법이 있어요. 펀드에 따라 환율 위험을 막아 둔 것과 안 막은 것이 달라요.</p>
+      </div></details>
+      <p class="q">고객님 재산 중 달러로 된 건 몇 %쯤 될까요?</p>
+      <p class="src">자료 · 원/달러 종가(블록미디어 · 뉴시스 · 한국경제) · IMF COFER(2026.9.30 발표, 2026년 2분기) · BIS 3년 주기 조사(2025.4) · 올해 고점 · 저점(뉴데일리 2026.10.26 · 파이낸셜뉴스 2026.12.12)</p>
+    </div>
+  </section>
+
+  <!-- 5 포트폴리오 -->
+  <section class="sec" id="s5">
+    <div class="hd rv"><div class="no">05 · 포트폴리오를 짜는 이유</div><h2 class="h2">상품보다 먼저<br><em>돈에 이름</em>을 붙여요</h2><p>바구니마다 목표가 달라서, 담는 그릇도 달라요.</p></div>
+    <div class="card rv">
+      <div class="bk">
+        <div><div class="e">🧯</div><h4>① 비상금</h4><p>갑자기 큰돈이 들 때 바로 꺼내요</p><span class="tag">예금 · 입출금</span></div>
+        <div><div class="e">🗓</div><h4>② 몇 해 안에 쓸 돈</h4><p>전세 · 차 · 교육비 — 원금을 지켜요</p><span class="tag">적금 · 금리형</span></div>
+        <div class="va"><div class="e">🌱</div><h4>③ 오래 둘 돈</h4><p>물가를 이기고, 세계에 나눠 담아요</p><span class="tag">펀드 · 변액</span></div>
+        <div class="va"><div class="e">🌅</div><h4>④ 평생 매달 쓸 돈</h4><p>끊기지 않게 평생 나눠 받아요</p><span class="tag">연금 · 변액연금</span></div>
+      </div>
+      <p class="how"><b>읽는 법</b> 파란 칸(③ · ④)만 변액이 맞는 자리예요. 앞의 두 바구니가 먼저 차 있어야 끝까지 갈 수 있어요.</p>
+      <p class="q">갑자기 큰돈이 들면, 고객님은 지금 어디서 꺼내세요?</p>
+    </div>
+    <div class="card rv">
+      <h3>나이에 따라 이렇게 나눠 볼 수 있어요 <span style="color:var(--mk-sub);font-weight:700;font-size:13px">· 예시</span></h3>
+      <div class="tabs" id="tabs"><button type="button" class="on" data-k="a">30대</button><button type="button" data-k="b">50대</button><button type="button" data-k="c">60대</button></div>
+      <div id="pfs"></div>
+      <p class="src">예시 · 권유가 아니에요 · 수익률과 받을 돈은 일부러 적지 않았어요 · 실제 비율은 성향 진단과 그 상품의 펀드 목록으로 정해요</p>
+    </div>
+    <div class="card rv">
+      <h3>변액 안에서는 펀드 비율을 이렇게 옮겨 가요 <span style="color:var(--mk-sub);font-weight:700;font-size:13px">· 예시</span></h3>
+      <div id="glide" style="margin-top:10px"></div>
+      <div class="lg2"><span style="--c:#1B64DA">주식</span><span style="--c:#03B26C">채권</span><span style="--c:#B0B8C1">단기 자금</span></div>
+      <p class="how"><b>읽는 법</b> 쓸 날이 다가올수록 주식 몫은 줄고 채권 몫이 늘어요. 해마다 한 번, 처음 정한 비율로 되돌려요.</p>
+      <details class="more"><summary>왜 비율을 정하고 되돌리나요?</summary><div class="in">
+        <p>금리 · 주가를 맞히려 하면 늘 한 박자 늦어요. 그래서 <b>비율을 먼저 정하고, 많이 벗어나면 되돌리는</b> 방법을 써요 — 오른 것을 조금 팔고, 내린 것을 조금 사는 일이에요.</p>
+        <p>변액은 계약 안에서 펀드를 바꿀 때 그 자리에서 세금이 생기지 않아서, 이 되돌리기를 하기 좋은 그릇이에요(비과세는 요건 충족 시).</p>
+        <p>은퇴 직전 몇 해에 크게 떨어지면 회복할 시간이 짧아요. 그래서 쓸 날이 가까울수록 덜 흔들리게 옮겨 가요.</p>
+      </div></details>
+      <p class="q">1년에 한 번, 이 막대를 같이 보는 날을 정해 둘까요?</p>
+    </div>
+  </section>
+
+  <!-- 6 은퇴 -->
+  <section class="sec" id="s6">
+    <div class="hd rv"><div class="no">06 · 은퇴 전략</div><h2 class="h2">나라 연금은 <em>바닥</em>이고,<br>그 위는 내 몫이에요</h2></div>
+    <div class="card rv">
+      <h3>나라 연금이 은퇴 전 월급의 몇 %를 채워 주나 <span style="color:var(--mk-sub);font-weight:700;font-size:13px">· 평균 월급을 받던 분 기준</span></h3>
+      <div class="bars">
+        <div class="br"><div class="l">한국</div><div class="t"><div class="f warn" data-w="KU.rr.kr"></div></div><div class="r"><span data-v="KU.rr.kr">—</span>%</div></div>
+        <div class="br"><div class="l">미국</div><div class="t"><div class="f gray" data-w="KU.rr.us"></div></div><div class="r"><span data-v="KU.rr.us">—</span>%</div></div>
+        <div class="br"><div class="l">OECD 평균</div><div class="t"><div class="f gray" data-w="KU.rr.oecd"></div></div><div class="r"><span data-v="KU.rr.oecd">—</span>%</div></div>
+      </div>
+      <div class="big">
+        <div><div class="k">2025년 퇴직연금을 받기 시작한 계좌 중 연금으로 받은 비율</div><div class="v neg"><span data-v="KU.rp.annAcc">—</span>%</div></div>
+        <div><div class="k">한국 기대수명</div><div class="v pt"><span data-v="KU.life.kr">—</span>세</div></div>
+      </div>
+      <p class="how"><b>읽는 법</b> 나라 연금만으로는 월급의 절반이 안 돼요. 그런데 오래 살고, 모은 돈은 한 번에 찾는 분이 많아요.</p>
+      <p class="src">자료 · OECD 「Pensions at a Glance 2025」(의무 공적연금 소득대체율) · 고용노동부 · 금감원 「2025년 퇴직연금 투자 백서」(2026.5.20) · 국가데이터처 「2025년 생명표」</p>
+    </div>
+    <div class="card rv">
+      <h3>은퇴 전략은 세 때로 나눠요</h3>
+      <div class="st" style="margin-top:14px">
+        <div data-n="1"><h4>쌓는 때</h4><p>매달 자동으로 넣고, 오래 둘 돈은 세계 주식 몫을 크게. 흔들리는 날에도 깨지 않는 게 제일 중요해요.</p><span class="pill">비상금 먼저 · 매달 넣기</span></div>
+        <div data-n="2"><h4>옮기는 때 — 은퇴가 보이기 시작하면</h4><p>주식 몫을 조금씩 줄이고 채권 · 단기 자금을 늘려요. 퇴직금을 한 번에 찾을지, 연금으로 받을지 미리 정해요.</p><span class="pill">덜 흔들리게 · 받는 법 정하기</span></div>
+        <div data-n="3"><h4>나눠 받는 때</h4><p>국민연금 · 퇴직연금 · 개인연금을 <b>매달 들어오는 월급</b>처럼 이어 붙여요. 얼마나 사실지 모르니, 평생 나눠 받는 길을 하나는 두세요.</p><span class="pill">매달 끊기지 않게 · 평생</span></div>
+      </div>
+      <details class="more"><summary>연금 세 층 · 받는 순서</summary><div class="in">
+        <ul>
+          <li><b>1층 국민연금</b> — 바닥이에요. 물가에 맞춰 오르지만 월급의 절반이 안 돼요.</li>
+          <li><b>2층 퇴직연금</b> — 한 번에 찾으면 노후 월급이 되지 못해요. 연금으로 받으면 세금에 유리할 수 있어요(요건 충족 시).</li>
+          <li><b>3층 개인연금</b> — 연금저축 · IRP는 넣을 때 세금을 돌려받는 장점, 변액연금은 오래 굴리고 평생 받는 장점이 있어요. 둘 다 쓰시는 분이 많아요.</li>
+        </ul>
+        <p style="margin-top:8px">은퇴하면 <b>건강보험료</b>도 따라와요. 연금 · 이자 · 임대료가 「소득」 으로 잡혀 보험료가 붙을 수 있어요. 무엇이 소득으로 잡히는지, 받는 순서를 어떻게 할지는 만나서 같이 계산해요. 기준은 바뀌는 값이라 건강보험공단 · 세무 전문가와 확인해요.</p>
+      </div></details>
+      <p class="q">돈이 먼저 끝나는 게 걱정되세요, 덜 쓰고 남기는 게 아까우세요?</p>
+    </div>
+  </section>
+
+  <!-- 7 비과세 -->
+  <section class="sec" id="s7">
+    <div class="hd rv"><div class="no">07 · 비과세의 자리</div><h2 class="h2">「비과세 상품」 이 아니라<br><em>조건을 지키면</em> 비과세예요</h2></div>
+    <div class="card rv">
+      <p>저축성보험은 요건 충족 시 불어난 몫에 세금이 붙지 않아요. 들어가는 문은 셋이에요.</p>
+      <div class="bk">
+        <div><div class="e">💰</div><h4>한 번에 넣는 문</h4><p>목돈을 한 번에. 그 사람 이름의 모으는 보험을 다 더해서 봐요</p></div>
+        <div><div class="e">📆</div><h4>매달 넣는 문</h4><p>매달 꾸준히, 정한 기간을 끝까지</p></div>
+        <div style="grid-column:1/-1"><div class="e">🌅</div><h4>평생 연금 문</h4><p>평생 연금으로만 받는 조건</p></div>
+      </div>
+      <p class="how"><b>읽는 법</b> 문마다 지켜야 할 조건이 있고, 하나라도 어긋나면 비과세에서 빠질 수 있어요(요건 충족 시). 한도 · 나이 · 기간 같은 숫자는 법이 바뀌면 달라져서 일부러 적지 않았어요.</p>
+      <details class="more"><summary>비과세가 「새는 걸 막는」 자리인 이유</summary><div class="in">
+        <p>예금 이자 · 배당이 많으면 세금이 높은 칸으로 올라갈 수 있고, 은퇴 뒤에는 건강보험료도 따라와요. 조건을 지킨 보험의 불어난 몫은 그 바구니 밖에 둘 수 있어요(요건 충족 시).</p>
+        <p>그래서 비과세의 자리는 「더 불리는 곳」 이 아니라 <b>「새는 걸 막는 곳」</b> 이에요. 꺼내기 · 줄이기 · 계약자 바꾸기 전에는 꼭 세무 전문가와 먼저 확인해요.</p>
+      </div></details>
+      <p class="src">세부 요건은 계약하는 날의 법과 세무 전문가로 확인해요.</p>
+    </div>
+  </section>
+
+  <!-- 8 체크 -->
+  <section class="sec" id="s8">
+    <div class="hd rv"><div class="no">08 · 만나서 같이 볼 것</div><h2 class="h2">다섯 칸에 <em>「네」</em> 가 나오면,<br>그때 시작해요</h2><p>직접 눌러 보세요. 이 화면에만 표시되고 어디에도 저장되지 않아요.</p></div>
+    <div class="card rv">
+      <div class="ck" id="ck">
+        <label><input type="checkbox"><div><b>비상금 바구니가 차 있어요</b><span>갑자기 큰돈이 들어도 이 돈을 깨지 않아도 돼요</span></div></label>
+        <label><input type="checkbox"><div><b>이 돈을 쓸 날이 멀어요</b><span>몇 해 안에 쓸 돈이 아니에요</span></div></label>
+        <label><input type="checkbox"><div><b>흔들려도 견딜 수 있어요</b><span>떨어진 해에도 깨지 않고 기다릴 수 있어요 — 원금이 보장되지 않아요</span></div></label>
+        <label><input type="checkbox"><div><b>다른 그릇과 견줘 봤어요</b><span>연금저축 · IRP · 예금과 무엇이 다른지 들었어요</span></div></label>
+        <label><input type="checkbox"><div><b>끝까지 갈 수 있는 금액이에요</b><span>매달 넣는 돈이 생활에 무리가 없어요</span></div></label>
+      </div>
+      <div class="ckr" id="ckr">체크 안 된 칸부터 같이 풀어요 — 그게 먼저예요.</div>
+    </div>
+    <div class="card rv">
+      <h3>만나서 이 세 가지를 같이 계산해 드려요</h3>
+      <ul>
+        <li>고객님 돈을 네 바구니로 나누면 지금 어디가 비어 있는지</li>
+        <li>은퇴 뒤 매달 들어올 돈 — 국민연금 · 퇴직연금 · 개인연금을 이어 붙이면</li>
+        <li>지금 가진 보험 · 연금이 이 그림에서 어디에 서 있는지(증권을 같이 봐요)</li>
+      </ul>
+      <div class="sign"><span>담당 설계사</span><i></i><span>연락처</span><i></i><span>만날 날</span><i></i></div>
+    </div>
+  </section>
+
+  <!-- 꼭 -->
+  <section class="sec">
+    <div class="card warn rv">
+      <h3>꼭 알아 두실 것</h3>
+      <ul class="note">
+        <li>변액보험은 펀드 실적에 따라 받는 돈이 달라지고, <b>원금이 보장되지 않아요.</b> 일찍 해지하면 낸 돈보다 적을 수 있어요.</li>
+        <li>이 자료의 나눔 비율은 <b>예시</b>예요. 실제 비율은 성향 진단과 상품의 펀드 목록으로 정해요.</li>
+        <li>비과세는 <b>요건 충족 시</b>예요. 세부 요건은 세무 전문가와 확인해요.</li>
+        <li>보험료 · 보장은 <b>심사 결과에 따릅니다.</b></li>
+        <li>숫자는 공신력 있는 기관 자료를 옮겼고, 장마다 출처를 적었어요. 지난 숫자가 앞날을 약속하지는 않아요.</li>
+      </ul>
+    </div>
+  </section>
+  <div class="foot">APEX 재무상담소 · 고객님께 드리는 설명 자료예요 · 상품 권유 자료가 아니에요</div>
+</div>
+<script src="finacad-core.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var ok=!!(window.KU&&window.US&&window.PF&&window.RT);
+  if(!ok)$('nodata').classList.add('on');
+  /* 표에서 읽기 — 길이 없으면 null(모름). 0 으로 채우지 않습니다(1번) */
+  function get(p){var o=window;String(p).split('.').forEach(function(k){o=(o==null)?null:o[k];});return (o==null||o==='')?null:o;}
+  var fmt=function(v,d){if(v==null||isNaN(v))return '—';var n=+v;return (d!=null?n.toFixed(d):String(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
+  /* 표에서 셈한 값 — 셈은 여기 한 곳 */
+  var D={};
+  if(ok){
+    var R=window.RT,gap=R.yr.map(function(y,i){return {y:y,g:+(R.dep[i]-R.cpi[i]).toFixed(2)};});
+    var bad=gap.filter(function(x){return x.g<0;}),w=bad.slice().sort(function(a,b){return a.g-b.g;})[0];
+    D.badYears=bad.length;D.worstYear=w?w.y:null;D.worstGap=w?w.g.toFixed(2):null;
+  }
+  [].forEach.call(document.querySelectorAll('[data-v]'),function(e){var k=e.getAttribute('data-v');var v=(k in D)?D[k]:get(k);
+    e.textContent=(typeof v==='number')?(/Year$/.test(k)?String(v):fmt(v)):(v==null?'—':v);});
+  /* 막대 너비 — 값이 100 을 넘지 않는 비율만 */
+  [].forEach.call(document.querySelectorAll('[data-w]'),function(e){var v=get(e.getAttribute('data-w'));e.setAttribute('data-to',v==null?0:Math.min(100,v));});
+  if(ok){
+    /* 예금 · 물가 짝 막대 */
+    var R2=window.RT,mx=Math.max.apply(null,R2.dep.concat(R2.cpi)),h='';
+    R2.yr.forEach(function(y,i){var b=R2.dep[i]<R2.cpi[i];h+='<div class="y'+(b?' bad':'')+'"><i class="d" data-h="'+(R2.dep[i]/mx*100).toFixed(1)+'"></i><i class="c" data-h="'+(R2.cpi[i]/mx*100).toFixed(1)+'"></i><b>'+String(y).slice(2)+'</b></div>';});
+    $('pair').innerHTML=h;
+    /* 금융자산 쌓은 막대 */
+    var cols=['#B0B8C1','#7C3AED','var(--mk-point)'];
+    [['finKr',window.KU.fin.kr],['finUs',window.KU.fin.us]].forEach(function(z){$(z[0]).innerHTML=z[1].map(function(v,i){return '<i style="background:'+cols[i]+'" data-to="'+v+'">'+fmt(v,1)+'%</i>';}).join('');});
+    /* 위기 때 환율 — 막대는 가장 높은 값 기준 */
+    var pk=window.US.krwPeak,pm=Math.max.apply(null,pk.map(function(r){return r[1];}));
+    $('fx').innerHTML=pk.map(function(r){return '<div class="br"><div class="l">'+r[2]+'<br><span style="font-weight:600;color:var(--mk-sub)">'+r[0].slice(0,4)+'</span></div><div class="t"><div class="f'+(r[1]===pm?' neg':'')+'" data-to="'+(r[1]/pm*100).toFixed(1)+'"></div></div><div class="r">'+fmt(Math.round(r[1]))+'</div></div>';}).join('');
+    /* 포트폴리오 예시 셋 — PF 표 그대로 */
+    var P=window.PF;  /* 색도 표 그대로 — split · fund 한 줄은 [이름, 값, 색] */
+    var pfh='';['a','b','c'].forEach(function(k,ix){var p=P[k];if(!p)return;var tot=p.split.reduce(function(s,x){return s+x[1];},0)||1;
+      pfh+='<div class="pf'+(ix?'':' on')+'" data-k="'+k+'"><div class="who">'+p.who+'</div><div class="base">'+(p.base||'')+'</div>'
+        +'<div class="bars">'+p.split.map(function(x){return '<div class="br"><div class="l">'+x[0]+'</div><div class="t"><div class="f" style="background:'+x[2]+'" data-to="'+(x[1]/tot*100).toFixed(1)+'"></div></div><div class="r">'+x[1]+(p.unit==='만원'?'만':'%')+'</div></div>';}).join('')+'</div>'
+        +(p.fund?'<div style="margin-top:6px;font-size:13.5px;font-weight:800;color:var(--mk-sub2)">그중 변액 안 펀드</div><div class="stk">'+p.fund.map(function(f){return '<i style="background:'+f[2]+'" data-to="'+f[1]+'">'+(f[1]>=25?f[0]+' '+f[1]+'%':f[1]>=10?f[1]+'%':'')+'</i>';}).join('')+'</div><div class="lg2">'+p.fund.map(function(f){return '<span style="--c:'+f[2]+'">'+f[0]+' '+f[1]+'%</span>';}).join('')+'</div>':'')
+        +(p.why?'<ul class="why">'+p.why.map(function(w){return '<li>'+w+'</li>';}).join('')+'</ul>':'')+'</div>';});
+    $('pfs').innerHTML=pfh;
+    /* 나이별 펀드 비율 */
+    $('glide').innerHTML=(P.glide||[]).map(function(g){return '<div class="stkl" style="margin-top:10px;font-size:13.5px"><span>'+g[0]+'</span></div><div class="stk" style="height:30px">'+g.slice(1).map(function(v,i){return v?'<i style="background:'+['#1B64DA','#03B26C','#B0B8C1'][i]+'" data-to="'+v+'">'+(v>=10?v+'%':'')+'</i>':'';}).join('')+'</div>';}).join('');
+  }
+  $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+    [].forEach.call(document.querySelectorAll('.pf'),function(p){var on=p.getAttribute('data-k')===b.getAttribute('data-k');p.classList.toggle('on',on);if(on)grow(p);});};
+  /* 체크 — 화면에만, 저장 0 */
+  $('ck').onchange=function(){var n=this.querySelectorAll('input:checked').length,r=$('ckr');
+    r.classList.toggle('ok',n===5);r.textContent=n===5?'다섯 칸 모두 「네」 예요 — 이제 고객님 숫자로 같이 짜 볼게요.':'「네」 '+n+'칸 · 체크 안 된 칸부터 같이 풀어요 — 그게 먼저예요.';};
+  /* 움직임 — 눈에 들어올 때 한 번만 자라요 */
+  function grow(root){[].forEach.call(root.querySelectorAll('[data-to]'),function(e){e.style.width=e.getAttribute('data-to')+'%';});
+    [].forEach.call(root.querySelectorAll('[data-h]'),function(e){e.style.height=e.getAttribute('data-h')+'%';});}
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window&&!still){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');grow(x.target);io.unobserve(x.target);}});},{threshold:.15});
+    [].forEach.call(document.querySelectorAll('.rv'),function(e){io.observe(e);});}
+  else{[].forEach.call(document.querySelectorAll('.rv'),function(e){e.classList.add('in');});grow(document);}
+  /* 인쇄 — 움직임 없이 다 펴서 */
+  function allOut(){[].forEach.call(document.querySelectorAll('.rv'),function(e){e.classList.add('in');});grow(document);[].forEach.call(document.querySelectorAll('details.more'),function(d){d.open=true;});}
+  window.addEventListener('beforeprint',allOut);
+  $('prt').onclick=function(){allOut();setTimeout(function(){window.print();},50);};
+  /* 보내기 — 주소만 넘깁니다(고객 정보 0) */
+  $('share').onclick=function(){var u=location.href.split('#')[0],t='APEX 재무상담소 — 돈을 나눠 담는 이유와 은퇴 전략';
+    if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alert('주소를 복사했어요 — 카톡에 붙여 보내세요.');});}
+    else{prompt('이 주소를 복사해 보내세요',u);}};
+})();
+</script>
+</body>
+</html>
