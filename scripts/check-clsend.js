@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -32,6 +32,7 @@ if (RV === 139) DATA = DATA.replace('"no": "02-2270-1577",', '"no": "02-2270-157
 if (RV === 140) JS = JS.replace("if (vf) return {", "if (false) return {");
 if (RV === 142) DATA = DATA.replace(/("no": "0505-136-6500"[^}]*"trust": )"공식"/, '$1"2차"');
 if (RV === 143) JS = JS.replace("'<div class=\"cls-acts\"><button type=\"button\" class=\"cls-btn\" onclick=\"clsLogAdd(\\'' + esc(k) + '\\',\\'fax\\')\">✅ 팩스로 보냈어요</button></div></div>'", "'</div>'");
+if (RV === 144) JS = JS.replace("function memoDx(t) { return !!(", "function memoDx(t) { return false && !!(");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
@@ -963,6 +964,18 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
     is(['메트라이프생명', 'AXA손해보험'].every(n => { const v = coN(n).vfax; return !!v && /^1\d{3}-\d{4}$/.test(v.tel) && v.trust === '공식' && /양식/.test(v.for) && !T.faxFor(coN(n)); }),
       '  메트라이프 · AXA — 가상 팩스 받는 길이 있고, 받기 전에는 보낼 번호가 없다');
     is(!T.faxFor(coN('ABL생명')) && coN('ABL생명').post.trust === '공식', '  ABL생명 — 청구서에 팩스 번호가 안 찍혀 「확인 전」 그대로 · 우편 주소는 공식');
+    /* 📝 판 X1091 — 진단명 칸이 따로 없는 양식은 진단명을 「청구 내용」 칸에 함께 (전에는 그 양식 어디에도 안 들어갔음) */
+    if (typeof T.fValT === 'function') {
+      const d0 = T.S.dx, m0 = T.S.memo, tM = { f: [{ k: 'memo' }] }, tB = { f: [{ k: 'memo' }, { k: 'dx' }] };
+      T.S.dx = '손목 골절'; T.S.memo = '';
+      is(T.fValT('memo', false, tM) === '손목 골절' && T.fValT('memo', false, tB) === '', '  진단명 칸이 없는 양식은 「청구 내용」 칸에 진단명 · 둘 다 있는 양식은 따로 (같은 말 두 번 안 적음)');
+      T.S.memo = '계단에서 넘어짐';
+      is(T.fValT('memo', false, tM) === '손목 골절 · 계단에서 넘어짐' && T.fValT('memo', false, tB) === '계단에서 넘어짐' && T.fValT('dx', false, tB) === '손목 골절', '  둘 다 적으면 「진단명 · 청구 내용」 으로 한 칸에');
+      T.S.dx = ''; is(T.fValT('memo', false, tM) === '계단에서 넘어짐', '  진단명이 비면 청구 내용만 (지어 채우지 않음)');
+      T.S.dx = d0; T.S.memo = m0;
+      const P1 = ctx.CLAIM_FORM_PRESET || {}, lone = Object.keys(P1).filter(h => { const ks = P1[h].f.map(a => a[0]); return ks.indexOf('memo') >= 0 && ks.indexOf('dx') < 0; });
+      is(lone.length >= 10 && /fValT\(m\.k, fx, t\)/.test(fnOf('formPaint')), '  양식 그림을 그리는 곳이 이 값을 쓴다 — 진단명 칸 없는 맞춰 둔 양식 ' + lone.length + '판');
+    } else is(false, '  fValT 를 못 찾았습니다');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
