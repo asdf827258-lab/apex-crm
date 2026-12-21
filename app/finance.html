@@ -1516,6 +1516,10 @@ body[data-sample] #finSampleBar{display:block}
   #tab-dashboard .dash-act{flex-wrap:wrap;width:100%}
   #tab-dashboard .dash-act #dash-date{width:100%}
   #tab-dashboard .dash-act .print-btn{white-space:nowrap;min-height:44px}
+  /* 판 X1089 — 단추 셋이 두 줄(둘 + 하나)로 서던 것을 한 줄 세 칸으로 (사장님 시안 「세 곳 정리」 2026-12-21) */
+  #tab-dashboard .dash-act{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #tab-dashboard .dash-act #dash-date{grid-column:1/-1}
+  #tab-dashboard .dash-act .print-btn{padding:10px 4px;font-size:13px;letter-spacing:-.04em;justify-content:center;text-align:center;min-width:0;margin:0}
 }
 /* 판 X218 — 폰(390)에서 두 칸 격자(.g2)가 칸마다 160px 로 눌려 「재무 건전성 점수」 오른쪽 글(남는 돈 · 저축률 …)이
    칸 밖으로 잘렸고, 네 칸(.m4)은 「월 / 모자라는 / 돈」 처럼 이름이 세 줄로 꺾였습니다. 좁으면 한 칸 · 두 칸으로 */
@@ -2416,12 +2420,7 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
 
   <!-- 1. 종합 대시보드 -->
   <div class="tab-pane on" id="tab-dashboard">
-    <div class="print-guide-card">
-      <div>
-        <div class="pg-title">🗺️ 전체 가이드맵 인쇄 안내</div>
-        <div class="pg-desc">왼쪽 고객정보를 입력한 뒤 상단 <b>🗺️ 전체 가이드맵 인쇄</b> 버튼을 누르면 종합 대시보드부터 상속·증여까지 모든 카테고리가 공백 없이 이어진 한 권의 A4 자료로 출력됩니다.</div>
-      </div>
-    </div>
+    <!-- 판 X1089 — 「🗺️ 전체 가이드맵 인쇄 안내」 칸을 뺐습니다(사장님 시안 「세 곳 정리」 2026-12-21). 그 단추는 이 화면에 없어 안내가 헛말이었습니다 -->
     <div class="sec-hd">
       <div>
         <div class="sec-tag">COMPREHENSIVE DASHBOARD</div>
@@ -2510,9 +2509,9 @@ function ipBand(age){ age=Number(age)||0; for(var i=0;i<IP_AGE.length;i++) if(ag
       <div class="card-body" id="eight-pillar"></div>
     </div>
 
-    <!-- 잉여금 분석 -->
+    <!-- 남는 돈 분석 -->
     <div class="card">
-      <div class="card-hd"><div class="card-tag">SURPLUS ANALYSIS</div><div class="card-title">잉여금 & 목표자금 동시성 검증</div></div>
+      <div class="card-hd"><div class="card-tag">SURPLUS ANALYSIS</div><div class="card-title">남는 돈 & 목표자금 동시성 검증</div></div>
       <div class="card-body" id="surplus-analysis"></div>
     </div>
   </div>
@@ -3589,9 +3588,9 @@ function render() {
       <div class="mb green"><div class="ml">월 저축·투자</div>
         <div class="mv g">${fmt(saving)}<small style="font-size:var(--t6,13px)"> 만</small></div>
         <div class="mu">소득 대비 ${savingRatio}%</div></div>
-      <div class="mb ${surplus<0?'red':'gold'}"><div class="ml">${surplus<0?'월 모자라는 돈':'월 잉여금'}</div>
+      <div class="mb ${surplus<0?'red':'gold'}"><div class="ml">${surplus<0?'한 달에 모자라는 돈':'한 달에 남는 돈'}</div>
         <div class="mv ${surplus<0?'r':'o'}">${surplus<0?'−':''}${fmt(Math.abs(surplus))}<small style="font-size:var(--t6,13px)"> 만</small></div>
-        <div class="mu">${surplus<0?'⚠️ 적자':'✅ 흑자'} ${surplusRatio}%</div></div>
+        <div class="mu">${surplus<0?'⚠️ 적자 · 소득의 '+Math.abs(surplusRatio)+'%':'소득의 '+surplusRatio+'%'}</div></div>
     `;
   }
 
@@ -3602,7 +3601,7 @@ function render() {
       {label:'필수지출',val:essential,color:'#C8261B'},
       {label:'선택지출',val:choice,color:'#A34B08'},
       {label:'저축·투자',val:saving,color:'#047857'},
-      ...(surplus>0?[{label:'잉여금',val:surplus,color:'#5F6573'}]:[]),
+      ...(surplus>0?[{label:'남는 돈',val:surplus,color:'#5F6573'}]:[]),
     ];
     $('cf-stack').innerHTML = `
       <div class="stack-bar" style="margin-bottom:8px">
@@ -3734,8 +3733,8 @@ function render() {
           {ico:'🎯', title:'③ 동시성',
             val: simultaneousOK ? '병행 가능' : '구조 개선 필요',
             ok: simultaneousOK, warn: saving/totalIncome >= 0.15,
-            desc:`저축률 ${savingRatio}% / 잉여금 ${fmt(surplus)}만원`,
-            action: !simultaneousOK ? '주거·대출·보험·연금 4개 레버 최적화로 잉여금 창출 필요' : '✅ 목표자금 동시 진행 가능'
+            desc:`저축률 ${savingRatio}% / 남는 돈 ${fmt(surplus)}만원`,
+            action: !simultaneousOK ? '주거·대출·보험·연금 4개 레버 최적화로 남는 돈 창출 필요' : '✅ 목표자금 동시 진행 가능'
           },
         ].map(f=>{
           const c = f.ok ? 'var(--grn)' : f.warn ? 'var(--org)' : 'var(--red)';
@@ -3759,7 +3758,7 @@ function render() {
       {l:'선택지출',v:choice,c:'#A34B08'},
       {l:'저축·투자',v:saving,c:'#047857'},
       /* 판 X202 — 모자라면 0 으로 자르지 않고 「모자라는 돈 −99만」 이라고 적습니다. 막대에는 안 쌓습니다(쌓으면 지출+저축이 부풀어 보임) */
-      surplus>=0 ? {l:'잉여금',v:surplus,c:'#646979'} : {l:'모자라는 돈',v:-surplus,c:'#C8261B',neg:true},
+      surplus>=0 ? {l:'남는 돈',v:surplus,c:'#646979'} : {l:'모자라는 돈',v:-surplus,c:'#C8261B',neg:true},
     ];
     const maxV = Math.max(totalIncome, totalExpense+saving, 1);
     $('income-expense-chart').innerHTML = `
@@ -3788,7 +3787,7 @@ function render() {
     $('income-expense-detail').innerHTML = `
       <div class="mb blue"><div class="ml">월 총 소득</div><div class="mv b">${fmt(totalIncome)}<small>만</small></div><div class="mu">세후 실수령</div></div>
       <div class="mb red"><div class="ml">월 총 지출</div><div class="mv r">${fmt(totalExpense)}<small>만</small></div><div class="mu">필수+선택</div></div>
-      <div class="mb ${surplus<0?'red':'green'}"><div class="ml">잉여금</div><div class="mv ${surplus<0?'r':'g'}">${fmt(surplus)}<small>만</small></div><div class="mu">${surplus<0?'⚠️ 적자':'✅ 흑자'}</div></div>
+      <div class="mb ${surplus<0?'red':'green'}"><div class="ml">${surplus<0?'모자라는 돈':'남는 돈'}</div><div class="mv ${surplus<0?'r':'g'}">${fmt(surplus)}<small>만</small></div><div class="mu">${surplus<0?'⚠️ 적자':'✅ 흑자'}</div></div>
     `;
   }
 
@@ -3841,7 +3840,7 @@ function render() {
     `;
   }
 
-  // 잉여금 분석
+  // 남는 돈 분석
   if ($('surplus-analysis')) {
     const goals = [
       {name:'주택 자금',monthly:Math.round(0.3*surplus),years:5},
@@ -3850,13 +3849,13 @@ function render() {
     ];
     $('surplus-analysis').innerHTML = `
       <div class="mg m3" style="margin-bottom:10px">
-        <div class="mb blue"><div class="ml">月 잉여금</div><div class="mv b">${fmt(surplus)}<small>만</small></div></div>
-        <div class="mb gold"><div class="ml">年 잉여금</div><div class="mv o">${fmt(surplus*12)}<small>만</small></div></div>
+        <div class="mb blue"><div class="ml">한 달에 남는 돈</div><div class="mv b">${fmt(surplus)}<small>만</small></div></div>
+        <div class="mb gold"><div class="ml">1년에 남는 돈</div><div class="mv o">${fmt(surplus*12)}<small>만</small></div></div>
         <div class="mb green"><div class="ml">10년 누적(5%)</div><div class="mv g">${fmt(surplus>0?Math.round(surplus*((Math.pow(1.004167,120)-1)/0.004167)):0)}<small>만</small></div></div>
       </div>
       ${surplus < 0 ? `<div class="hb red">⚠️ <b>적자 구조:</b> 월 ${fmt(Math.abs(surplus))}만원 초과 지출. 4개 레버(주거·대출·보험·연금) 최적화 시급</div>` :
-        surplus < 50 ? `<div class="hb orange">⚠️ <b>잉여금 부족:</b> 주택·교육·은퇴 목표자금 동시 진행이 어렵습니다. 선택 지출 ${fmt(Math.round(50-surplus))}만원 절감 권장</div>` :
-        `<div class="hb green">✅ <b>동시성 충족:</b> 잉여금 ${fmt(surplus)}만원으로 주요 목표자금 동시 진행 가능합니다</div>`}
+        surplus < 50 ? `<div class="hb orange">⚠️ <b>남는 돈 부족:</b> 주택·교육·은퇴 목표자금 동시 진행이 어렵습니다. 선택 지출 ${fmt(Math.round(50-surplus))}만원 절감 권장</div>` :
+        `<div class="hb green">✅ <b>동시성 충족:</b> 남는 돈 ${fmt(surplus)}만원으로 주요 목표자금 동시 진행 가능합니다</div>`}
     `;
   }
 
@@ -4217,8 +4216,8 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
               n:'③ 동시성 검증',
               tag: surplus>=0&&savingRatio>=FIN_RULE.saveGood?'fc-ok':surplus>=0?'fc-warn':'fc-bad',
               tagLabel: surplus>=0&&savingRatio>=FIN_RULE.saveGood?'동시 진행 가능':surplus>=0?'부분 가능':'구조 개선 시급',
-              val:`잉여금 ${fmt(surplus)}만원 / 저축 ${savingRatio}%`,
-              desc:'주택·교육·은퇴 목표자금이 동시에 진행 가능한 잉여금 구조 검증',
+              val:`남는 돈 ${fmt(surplus)}만원 / 저축 ${savingRatio}%`,
+              desc:'주택·교육·은퇴 목표자금이 동시에 진행 가능한 남는 돈 구조 검증',
               guide:'큰 목표자금인 주택/교육/은퇴가 한쪽으로 쏠리지 않고 동시 진행 가능한지 확인',
               action: surplus<0?'⚠️ 적자 구조. 4개 레버(주거·대출·보험·연금) 최적화 시급':savingRatio<FIN_RULE.saveGood?'⚠️ 저축률 미달. 선택 지출 절감으로 저축률 20% 이상 확보 필요':'✅ 목표자금 동시 진행 가능'
             },
@@ -4258,7 +4257,7 @@ function renderFactCheck(essential, totalIncome, emerg, insurance, surplus, savi
               <div style="font-size:var(--t6,13px);color:var(--blue);font-weight:700">🔑 ${m.lever}</div>
             </div>`;}).join('')}
         </div>
-        <div class="hb navy">💡 <b>개입 레버 4가지:</b> 주거·대출·보험·연금(절세) 4개 레버로 잉여금을 만들어내는 것이 현금흐름 컨설팅의 핵심입니다.</div>
+        <div class="hb navy">💡 <b>개입 레버 4가지:</b> 주거·대출·보험·연금(절세) 4개 레버로 남는 돈을 만들어내는 것이 현금흐름 컨설팅의 핵심입니다.</div>
       </div>
     </div>
 
@@ -8037,12 +8036,12 @@ window.addEventListener('DOMContentLoaded', function(){
       '<div class="fm-client"><span>'+esc(d.name)+'</span><span>'+d.age+'세</span><span>'+esc(d.gender)+'</span><span>'+esc(d.job)+'</span><span>투자성향 '+esc(d.risk)+'</span></div>'+ 
       '<div class="fm-summary"><b>상담 진행 핵심</b><p>오늘 상담은 ① 현금흐름이 남는지 ② 은퇴 후 연금과 건강보험료가 버틸 수 있는지 ③ 보험이 치료비·소득공백·간병을 막는지 ④ 부동산 대출이 소득 대비 무리 없는지 ⑤ 상속세 납부재원이 있는지 순서로 확인합니다.</p></div>'+ 
       '<div class="fm-map-grid">'+
-      card('dashboard','01','종합 대시보드','전체 재무 안정도 확인',[stat('월 소득',fmt(d.income)),stat('월 잉여금',fmt(d.surplus)),stat('저축률',pct(d.saveRatio)),stat('순자산',fmt(d.net))],'고객의 전체 재무 상태를 먼저 보여주는 첫 화면입니다. 숫자가 복잡해지기 전에 소득, 지출, 저축, 순자산, 안정도 점수만으로 오늘 상담의 방향을 잡습니다.',d.score>=75?'good':d.score>=55?'warn':'bad',d.score>=75?'양호':d.score>=55?'점검 필요':'우선 개선')+
-      card('cashflow','02','현금흐름 분석','소득·지출·저축 구조',[stat('고정지출',fmt(d.fixed)),stat('선택지출',fmt(d.choice)),stat('고정지출률',pct(d.fixedRatio)),stat('저축/투자',fmt(d.saving))],'현금흐름은 모든 계약의 출발점입니다. 잉여금이 부족하면 보험·연금·투자 제안은 작게, 잉여금이 안정적이면 목적자금별로 나누어 설계합니다.',cashKind,cashKind==='good'?'확장 가능':cashKind==='warn'?'조정 필요':'지출 정리')+
+      card('dashboard','01','종합 대시보드','전체 재무 안정도 확인',[stat('월 소득',fmt(d.income)),stat('한 달에 남는 돈',fmt(d.surplus)),stat('저축률',pct(d.saveRatio)),stat('순자산',fmt(d.net))],'고객의 전체 재무 상태를 먼저 보여주는 첫 화면입니다. 숫자가 복잡해지기 전에 소득, 지출, 저축, 순자산, 안정도 점수만으로 오늘 상담의 방향을 잡습니다.',d.score>=75?'good':d.score>=55?'warn':'bad',d.score>=75?'양호':d.score>=55?'점검 필요':'우선 개선')+
+      card('cashflow','02','현금흐름 분석','소득·지출·저축 구조',[stat('고정지출',fmt(d.fixed)),stat('선택지출',fmt(d.choice)),stat('고정지출률',pct(d.fixedRatio)),stat('저축/투자',fmt(d.saving))],'현금흐름은 모든 계약의 출발점입니다. 남는 돈이 부족하면 보험·연금·투자 제안은 작게, 남는 돈이 안정적이면 목적자금별로 나누어 설계합니다.',cashKind,cashKind==='good'?'확장 가능':cashKind==='warn'?'조정 필요':'지출 정리')+
       card('pension','03','연금 시뮬레이션','은퇴 월소득과 공백',[stat('은퇴까지',d.years+'년'),stat('목표 생활비(오늘 돈)',fmt(d.target)),stat('지금 준비된 연금',fmt(d.totalPension)),stat('월 부족액',fmt(d.pensionGap))],'연금은 “얼마를 모을까”가 아니라 은퇴 후 매월 얼마가 들어오는지로 봅니다. 부족액이 있으면 연금저축, IRP, 비과세 연금, 달러자산 순서로 보완합니다.',pensionKind,pensionKind==='good'?'목표 근접':pensionKind==='warn'?'일부 부족':'보완 필요')+
       card('dollar','04','달러·투자 전략','성향별 2~3개만 제시',[stat('투자성향',d.risk),stat('월 투자여력',fmt(Math.max(d.surplus,0))),stat('추천라인업','2~3개'),stat('핵심방향','분산')],lineups(d.risk)+'로 과하지 않게 제시합니다. 전체 펀드 라인업을 보여주기보다 고객 성향에 맞는 후보만 짧게 보여주는 것이 상담 집중도를 높입니다.','warn','선별 제안')+
       card('insurance','05','보험 대시보드','암·뇌·심·간병 점검',[stat('월 보험료',fmt(d.insFee)),stat('소득대비',pct(d.insRatio)),stat('암 진단/치료',fmt(d.cancer)+' / '+fmt(d.cancerTreat)),stat('뇌·심',fmt(d.brain+d.heart))],'보험은 상품 설명이 아니라 재무방어 장치로 설명합니다. 암·뇌·심 진단비, 치료비, 간병, 재가급여, 종신보험을 고객의 나이와 가족 현금흐름에 맞게 연결합니다.',insKind,insKind==='good'?'핵심 양호':insKind==='warn'?'보완 여지':'부족 확인')+
-      card('factcheck','06','팩트체크 3대 점검','생존·유지·목표 검증',[stat('잉여금',fmt(d.surplus)),stat('보험료율',pct(d.insRatio)),stat('연금부족',fmt(d.pensionGap)),stat('건보증가',fmt(d.nhisGap))],'계약 전 반드시 확인할 세 가지는 비상시 버틸 수 있는지, 은퇴 이후 유지 가능한지, 대출·교육·노후 목표가 동시에 가능한지입니다.',(d.surplus>=0&&d.insRatio<=IP_RULE.premHi)?'good':'warn',(d.surplus>=0&&d.insRatio<=IP_RULE.premHi)?'진행 가능':'조건 조정')+
+      card('factcheck','06','팩트체크 3대 점검','생존·유지·목표 검증',[stat('남는 돈',fmt(d.surplus)),stat('보험료율',pct(d.insRatio)),stat('연금부족',fmt(d.pensionGap)),stat('건보증가',fmt(d.nhisGap))],'계약 전 반드시 확인할 세 가지는 비상시 버틸 수 있는지, 은퇴 이후 유지 가능한지, 대출·교육·노후 목표가 동시에 가능한지입니다.',(d.surplus>=0&&d.insRatio<=IP_RULE.premHi)?'good':'warn',(d.surplus>=0&&d.insRatio<=IP_RULE.premHi)?'진행 가능':'조건 조정')+
       card('realestate','07','부동산·대출 분석','LTV·DSR·월상환',[stat('주택시세',fmt(d.house)),stat('대출잔액',fmt(d.mort)),stat('LTV',pct(d.ltv)),stat('DSR',pct(d.dsr))],'부동산은 자산이지만 현금흐름을 압박할 수도 있습니다. 월 원리금, DSR, LTV, 정책대출 가능성, 금리변동 리스크를 함께 봅니다.',loanKind,loanKind==='good'?'안정권':loanKind==='warn'?'주의권':'부담 높음')+
       card('inherit','08','상속·증여 설계','세금과 납부재원',[stat('상속재산',fmt(d.estate)),stat('과세표준',fmt(d.taxable)),stat('예상상속세',fmt(d.inheritTax)),stat('부족재원',fmt(d.inheritGap))],'상속은 세금 계산보다 납부재원이 더 중요합니다. 부동산 중심 자산이면 종신보험, 사전증여, 신탁·유언, 유동성 자산 확보를 분리해 검토합니다.',inheritKind,inheritKind==='good'?'재원 확보':inheritKind==='warn'?'검토 필요':'재원 부족')+
       /* 판 X205 — 단계별 질문을 따로 적지 않고 「함께 점검 상담」 의 흐름(이해 · 위기 · 전략 · 점검 · 정리)을 그대로 보여 줍니다 */
@@ -9216,7 +9215,7 @@ function gwa(w){
   return ((c-0xAC00)%28)>0 ? '과' : '와';
 }
 /* 제안 월납입액 — 리포트와 PPT가 같은 값을 쓰도록 한 곳에서 계산.
-   ① 부족액의 절반  ② 소득의 20%  ③ 실제 잉여금(없으면 소득의 10%) 중 가장 작은 값 */
+   ① 부족액의 절반  ② 소득의 20%  ③ 실제 남는 돈(없으면 소득의 10%) 중 가장 작은 값 */
 function apxFill(o){
   o=o||{};
   var half=Math.round(Math.max(0,o.gap||0)/2)||30;
