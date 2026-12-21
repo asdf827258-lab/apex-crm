@@ -23,7 +23,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 /* ★ 「눌러도 아무 일 없는 자리」 — 걸개는 <b>여기 한 곳</b>입니다 (CLAUDE.md 8번).
-   클래스 이름(.qgo · .qwhy)을 못 박아 두었더니 판 X1111 에서 카드 속이 바뀌자 자가 울었습니다 —
+   클래스 이름(.qgo · .qwhy)을 못 박아 두었더니 판 X1114 에서 카드 속이 바뀌자 자가 울었습니다 —
    앱은 멀쩡했고 자가 틀렸습니다. 그래서 <b>꼴이 아니라 결과</b>로 찾습니다:
    글이 있고 · 눌리는 것이 아니고(단추·링크·onclick 조상 없음) · 손가락이 닿을 만한 크기. */
 const DEAD_SPOT = function (card) {

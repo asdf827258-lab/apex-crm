@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -34,6 +34,7 @@ if (RV === 142) DATA = DATA.replace(/("no": "0505-136-6500"[^}]*"trust": )"공�
 if (RV === 143) JS = JS.replace("'<div class=\"cls-acts\"><button type=\"button\" class=\"cls-btn\" onclick=\"clsLogAdd(\\'' + esc(k) + '\\',\\'fax\\')\">✅ 팩스로 보냈어요</button></div></div>'", "'</div>'");
 if (RV === 144) JS = JS.replace("function memoDx(t) { return !!(", "function memoDx(t) { return false && !!(");
 if (RV === 145) JS = JS.replace("if (m.r && S.kind !== 'acc') return;", "");
+if (RV === 146) JS = JS.replace("appHtml() + '</div>';", "'</div>';");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
@@ -991,6 +992,21 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
         T.S.kind = k0;
       } else is(false, '  clsKind 를 못 찾았습니다');
       is(/S\.kind = ''/.test(fnOf('syncCustomer')), '  고객을 바꾸면 질병 · 다침을 비운다'); }
+    /* 📠 판 X1111 — 내 팩스 앱 시험 · 설치 안내. 어느 팩스 앱이든(공유 창) · 견본 한 장 · 이 기기에만 · 서버 안 부름 */
+    if (typeof T.appHtml === 'function') {
+      delete store.apex_cls_faxapp_v1;
+      const V0 = T.view();
+      is(/🧪 내 팩스 앱 시험/.test(V0) && /어느 것이든/.test(V0) && /apps\.apple\.com\/kr\/app\/id1487591338/.test(V0) && /play\.google\.com\/store\/search/.test(V0) && /1장에 문자 1건/.test(V0),
+        '  4 맨 위에 「🧪 내 팩스 앱 시험」 · 어느 팩스 앱이든 · 모바일팩스 설치 안내(1장에 문자 1건)가 선다');
+      is(!T.appOk() && /clsAppTest\(\)/.test(T.appHtml()), '  시험 전에는 「시험 전」 — 모르면 됐다고 하지 않는다');
+      store.apex_cls_faxapp_v1 = JSON.stringify({ ok: '2026-12-21' });
+      is(T.appOk() && /내 팩스 앱 시험 ✓ \(2026-12-21/.test(T.appHtml()) && !/모바일팩스 i/.test(T.appHtml()), '  「✅ 글씨 잘 보여요」 뒤에는 한 줄로 접힌다 (그 기기에만)');
+      delete store.apex_cls_faxapp_v1;
+      const AT = fnOf('appTest');
+      is(!!AT && !/call\(|fetch\(|osClient/.test(AT) && /appSheet\(no\)/.test(AT) && /navigator\.share/.test(AT), '  시험은 견본 한 장을 공유 창으로만 — 우리 서버를 부르지 않는다 (7번)');
+      is(/🧪 시험 발송 — 보험사로 가지 않습니다/.test(fnOf('appSheet')) && /홍길동/.test(fnOf('appSheet')), '  견본에는 「🧪 시험 발송」 · 홍길동 · 가짜 번호뿐 (3번)');
+      is(/아직 내 팩스 앱 시험 전/.test(fnOf('coCard')), '  회사 카드에도 「아직 내 팩스 앱 시험 전」 을 적는다');
+    } else is(false, '  appHtml 을 못 찾았습니다');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');

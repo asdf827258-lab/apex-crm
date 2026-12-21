@@ -606,7 +606,7 @@
       '.hv2 .li-m{flex:0 0 auto;align-self:center;width:40px;height:40px;border-radius:12px;background:#EAF1FF;color:#1B64DA;font-size:17px;border:0;cursor:pointer}',
       '.hv2 .qpick-r{display:flex;justify-content:flex-end;margin-top:8px}',
       '.hv2 .qpick-r .qpick{padding:7px 13px;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800;border:0;cursor:pointer}',
-      /* 📋 판 X1111 — 「오늘 이분께」 + 「열어 볼 칸」. 글씨는 15px 밑으로 안 내려갑니다(판 X1071) · 색은 이 화면이 쓰던 #1B64DA 한 곳 */
+      /* 📋 판 X1114 — 「오늘 이분께」 + 「열어 볼 칸」. 글씨는 15px 밑으로 안 내려갑니다(판 X1071) · 색은 이 화면이 쓰던 #1B64DA 한 곳 */
       '.hv2 .qdo{margin:10px 0 0;padding:11px 12px;border-radius:12px;background:#F4F7FF;border:1px solid #DCE6FB}',
       '.hv2 .qdo-t{font-size:15px;line-height:1.5;font-weight:600;color:var(--ink,#191F28)}',
       '.hv2 .qdo-t b{font-size:15px;font-weight:800;color:#1B64DA;margin-right:3px}',   /* ★ 같은 줄에 — 블록으로 세우면 16장이 저마다 한 줄씩 더 길어져 아래쪽 바닥을 넘습니다(check-lowtrim [6]) */
@@ -2891,7 +2891,7 @@
   }
   function cardHtml(x, i) {
     var key = Q(x.key), nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
-    /* 📋 판 X1111 — 「왜 지금」 과 「뭐 할지」 를 <b>갈라 둘니다</b>.
+    /* 📋 판 X1114 — 「왜 지금」 과 「뭐 할지」 를 <b>갈라 둘니다</b>.
        ⚠ 여태는 한 줄이었습니다 — hmWhy 가 비면 그 자리에 <b>할 일(x.s)</b> 이 그냥 들어았고,
          그래서 카드마다 「📋 오늘 이분께」 라벨이 붙었다 안 붙었다 했습니다(재어 보니 16장 중 4장).
        ★ 이제 「왜」 는 hmWhy 가 말할 때만 서고, 「뭐 할지」 는 <b>늘 같은 자리</b>(qdo)에 섭니다. */
@@ -2903,7 +2903,7 @@
     var h = '<div class="qc' + (dk ? ' dk' : '') + '" data-i="' + i + '" data-k="' + E(x.key) + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + (sk1 ? '<button type="button" class="qsk" aria-label="오늘은 뒤로" onclick="hmSkip(\'' + key + '\')">뒤로</button>' : '') + '</div>' + (!dk && x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
     h += T(function () { return whereHtml(x, why); }, '');   /* 🧭 판 X1058 — H 언제 · 어디(「왜 지금」 이 이미 말한 것은 빼고) */
     if (w0) h += '<div class="qwhy">' + w0 + '</div>';
-    /* 📋 판 X1111 — 「오늘 이분께 무엇을」 + 「어느 칸을 열까요」.
+    /* 📋 판 X1114 — 「오늘 이분께 무엇을」 + 「어느 칸을 열까요」.
        ⚠ 여태 이 자리는 <code>&lt;small&gt;x.s&lt;/small&gt;</code> 하나였고, 그 꼬리글은 <b>13px · 한 줄에서 잘림</b>이라
          「소개해 주신 지 44일. 어떻게 됐는…」 으로 끝이 사라졌습니다. 이제 제 칸에서 끝까지 섭니다. */
     h += T(function () { return qdoHtml(x, key, w0, dk); }, '');
@@ -3452,7 +3452,7 @@
     var D = doorOf(x);
     return { t: t, top: top, cat: P.by === 'none' ? '' : (P.cat || ''), band: D.band, lab: D.lab, prod: D.prod };
   }
-  /* ══ 📋 판 X1111 — 「지금 이분」 에서 <b>오늘 뭐 할지</b> 와 <b>어느 칸을 열지</b> ════
+  /* ══ 📋 판 X1114 — 「지금 이분」 에서 <b>오늘 뭐 할지</b> 와 <b>어느 칸을 열지</b> ════
      사장님 말씀 (2026-12-21) 「<b>상품전략만 지금띄우잖아 이러면 안되고, 선택할수 있도록 해야지</b>
      클릭하면, <b>오른쪽에 화면을 바로 띄우던가, 핸드폰이면 그쪽 칸으로 변경</b>되도록 바꾸고
      오늘 이분이 너무 비효율적이야. 여기서 <b>오늘 이분에게 뭐할지도</b> 띄워야지」.
@@ -3486,7 +3486,7 @@
     /* 「왜 지금」 이 이미 그 말을 했으면 또 안 적습니다 (한 화면 두 답 금지) */
     if (todo && strip(why || '').indexOf(todo) >= 0) todo = '';
     var cid = qdoCid(x), ch = '';
-    /* ★ 판 X1112 — 「어디에 열리나」 는 <b>칩 자신이</b> 지고 갑니다(따로 한 줄 세우지 않습니다).
+    /* ★ 판 X1115 — 「어디에 열리나」 는 <b>칩 자신이</b> 지고 갑니다(따로 한 줄 세우지 않습니다).
        아래쪽 키에 바닥이 있어(check-lowtrim [6]) 16장 카드마다 한 줄을 더 세우면 그 바닥을 넘습니다 —
        말을 지우는 대신 단추의 이름표로 옮겨 다습니다(눈 · 돋보기 · 소리 내어 읽는 기계 모두 읽습니다). */
     if (cid) ch = '<div class="qdo-r">' + QDO.map(function (o) {
@@ -6376,7 +6376,7 @@ nextNow: function () { railStep(1); },
          ③ 보내면 그 창의 onSent 가 <b>접촉 기록</b>을 남깁니다(cmTouchAdd)
        ★ 글을 여기서 지지 않고 목록도 안 만듭니다 — 그러면 두 벌이 됩니다 (5번).
        ★ 창이 그려지는 데 시간이 걸려 두 번 더 두드립니다 — 떠면 그만둡니다(보내기 화면이 두 번 뜨지 않게). */
-    /* 📋 판 X1111 — 카드에서 고른 칸을 그분 창에서 엽니다.
+    /* 📋 판 X1114 — 카드에서 고른 칸을 그분 창에서 엽니다.
        넓은 화면 = 오른쪽 칸 · 폰 = 아래에서 올라오는 판 — 그 갈림은 <b>cusGo 안에 이미</b> 있습니다 (5번).
        고객 줄이 없으면 칩을 안 세우므로 여기까지 오지 않지만, 혼시 비면 <b>이름과 같은 길</b>로 보냅니다. */
     qdo: function (key, tab) {
