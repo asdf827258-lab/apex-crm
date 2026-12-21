@@ -260,6 +260,57 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   const only = D2.filter(t => D1.btn.indexOf(t) < 0);
   is(D2.length > 0 && only.length === 0, '④d ★ 폰에만 있는 단추가 없다 — 넓은 화면이 폰보다 할 수 있는 게 적지 않다 ← ' + (only.join(' · ') || '(없음)'));
 
+  /* ───── ④e~④h 📏 되살린 것이 <b>따라가기를 화면 밖으로 밀지 않나</b> ───── */
+  /* ⚠ 판 X1090 에서 실제로 그랬습니다 — 📋 단계별을 되살리자 그 291px 가 「✅ 했어요」 를
+     노트북(720)·폰에서 <b>화면 밖</b>으로 밀어 냈습니다. check-hfw 는 1000px 창에서만 재어
+     못 봤습니다. 사장님이 쓰시는 크기로 잽니다 (8번 — 넓히되 느슨하게 하지 않습니다). */
+  console.log('\n📏 되살린 것이 따라가기를 밀어 내지 않나 — 사장님이 쓰시는 화면 크기로');
+  const SZ = [[1280, 720, '노트북'], [390, 844, '폰'], [390, 667, '작은 폰']];
+  for (const [w, h, lab] of SZ) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h } });
+    await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
+    const p3 = await ctx.newPage();
+    p3.on('pageerror', e => errs.push(e.message));
+    await p3.goto('http://127.0.0.1:' + port + '/app/index.html', { waitUntil: 'domcontentloaded' });
+    await p3.waitForFunction(() => typeof window.OS !== 'undefined' && typeof window.go === 'function', { timeout: 180000 });
+    await p3.waitForTimeout(2600);
+    await p3.evaluate(SEED, { NM, DB });
+    await p3.waitForTimeout(2600);
+    await p3.evaluate(() => { HOME_V2.hfwGo(); });
+    await p3.waitForTimeout(2200);
+    const F = await p3.evaluate(() => {
+      const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+      const H = innerHeight, bs = [...document.querySelectorAll('.hv2 .hfw-go button')];
+      const bad = [];
+      bs.forEach(e => {
+        const q = e.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+        const nm = T(e).slice(0, 10);
+        if (q.top < 0 || q.bottom > H) { bad.push(nm + ' 화면 밖 ' + Math.round(q.top) + '~' + Math.round(q.bottom) + '/' + H); return; }
+        const top = document.elementFromPoint(cx, cy);
+        if (!(top && (e === top || e.contains(top) || top.contains(e)))) bad.push(nm + ' 가림(' + (top ? String(top.className || top.tagName) : '?') + ')');
+      });
+      const stm = document.querySelector('.hv2-stm'), fw = document.querySelector('.hv2 .hfw');
+      return { n: bs.length, bad: bad.join(' · '),
+               stmTop: stm ? Math.round(stm.getBoundingClientRect().top) : -1,
+               fwTop: fw ? Math.round(fw.getBoundingClientRect().top) : -1,
+               chips: document.querySelectorAll('.hv2-stm .stm-r button').length,
+               jvb: (function () { const e = document.querySelector('.jvb'); return e ? T(e).slice(0, 30) : ''; })() };
+    });
+    is(F.n >= 2 && !F.bad, '④e ' + lab + ' ' + w + '×' + h + ' — 「했어요 · 못 했어요」 가 스크롤 없이 눌린다 ← ' + (F.bad || F.n + '개 다 눌림'));
+    is(F.chips >= 5 && F.stmTop >= 0 && F.stmTop < F.fwTop,
+       '④f ' + lab + ' — 📋 단계별도 같이, 따라가기 위에 (칩 ' + F.chips + '개 · 단계별 ' + F.stmTop + ' < 따라가기 ' + F.fwTop + ')');
+    is(!F.jvb, '④g ' + lab + ' — 따라가는 중에는 🤖 말풍선을 안 띄운다 (같은 말 두 번 · 카드를 덮었음) ← ' + (F.jvb || '(없음)'));
+    /* 끄면 말풍선이 바로 돌아오나 — 끄는 게 아니라 비키는 것 (6번) */
+    await p3.evaluate(() => { HOME_V2.hfwOff(); });
+    await p3.waitForTimeout(1600);
+    const J = await p3.evaluate(() => {
+      const e = document.querySelector('.jvb');
+      return e ? ((e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30)) : '';
+    });
+    is(!!J, '④h ' + lab + ' — 「그냥 볼게요」 로 끄면 말풍선이 바로 돌아온다 ← ' + (J || '(안 돌아옴)'));
+    await ctx.close();
+  }
+
   /* ───── ⑤ 숫자는 그래도 한 곳 (되살리며 되살리면 안 되는 것 · 0-1번) ───── */
   console.log('\n⑤ 🔢 그래도 「N번째」 는 한 곳 — 되살리면 안 되는 것');
   const E1 = await pg.evaluate(() => {

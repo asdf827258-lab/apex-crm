@@ -108,6 +108,24 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
       겹침: (q('.hv2 .qhd span') || '').replace(/[◀▶\s]/g, ''),
       미룬: (function () { var m = (q('.hv2 .hfw') || '').match(/미룬 것 (\d+)가지/); return m ? +m[1] : 0; })(),
       높이: (function () { var e = document.querySelector('.hv2 .hfw'); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; })(),
+      /* 🙋 판 X1090 — ②f 의 걸개를 <b>눈에 보이는 결과</b>로 옮겼습니다 (CLAUDE.md 8번).
+         예전에는 「칸 꼭대기가 화면의 45% 위인가」 라는 <b>꼴</b>이었는데, 그 자가 지키려던 것은
+         주석대로 「<b>열자마자 보여야 따라갈 수 있다</b>」 입니다. 이제 「✅ 했어요 · ⏭ 못 했어요」
+         <b>단추가 스크롤 없이 화면 안에 온전히 들어오고, 그 자리를 눌렀을 때 정말 그 단추가 잡히나</b>
+         를 봅니다 — 45% 보다 <b>엄격합니다</b>(아래 띠에 덮이면 45% 안이어도 웁니다). */
+      누를수있나: (function () {
+        var H = innerHeight, bs = [].slice.call(document.querySelectorAll('.hv2 .hfw-go button'));
+        if (!bs.length) return { n: 0, bad: '단추가 없음' };
+        var bad = [];
+        bs.forEach(function (e) {
+          var q = e.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+          var nm = (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 10);
+          if (q.top < 0 || q.bottom > H) { bad.push(nm + ' 화면 밖(' + Math.round(q.top) + '~' + Math.round(q.bottom) + '/' + H + ')'); return; }
+          var top = document.elementFromPoint(cx, cy);
+          if (!(top && (e === top || e.contains(top) || top.contains(e)))) bad.push(nm + ' 가림(' + ((top && top.className) || '?') + ')');
+        });
+        return { n: bs.length, bad: bad.join(' · ') };
+      })(),
       클럽: (function () {
         /* 「고객관리 [600클럽] … N / 30P」 가 적힌 칸 — 따라가기 카드 안에도 「600클럽」 글자가
            있어서(🏆 얼찍 3P 600클럽) 글자만으로 고르면 엉뚱한 칸을 집습니다 */
@@ -116,7 +134,9 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
           .find(x => /600클럽/.test(x) && /\d+\s*\/\s*\d+P/.test(x)) || '';
         var m = t.match(/(\d+)\s*\/\s*\d+P/); return m ? +m[1] : -1;
       })(),
-      첫판: innerHeight
+      첫판: innerHeight,
+      단계별자리: (function () { var e = document.querySelector('.hv2-stm'); return e ? Math.round(e.getBoundingClientRect().top) : -1; })(),
+      따라가기자리: (function () { var e = document.querySelector('.hv2 .hfw'); return e ? Math.round(e.getBoundingClientRect().top) : -1; })()
     };
   }, NM);
   const click = (pg, sel) => pg.evaluate(s => { const b = document.querySelector(s); if (!b) return 0; b.click(); return 1; }, sel);
@@ -155,8 +175,13 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
       !!a1.카드 && a1.오른쪽 === a1.카드, a1.카드 + ' / 오른쪽 ' + (a1.오른쪽 || '(다른 분)'));
 
     /* ★ 사장님 말씀 「기존 오늘에서 <b>칸을 맨 위에</b>」 — 열자마자 보여야 따라갈 수 있습니다 */
-    ok('②f 따라가는 중에는 <b>열자마자 보이는 자리</b>에 섬 (스크롤 없이)',
-      a1.높이 > 0 && a1.높이 < a1.첫판 * 0.45, a1.높이 + 'px / 화면 ' + a1.첫판 + 'px');
+    ok('②f 따라가는 중 <b>「했어요 · 못 했어요」 가 스크롤 없이 눌린다</b> (열자마자 따라갈 수 있나)',
+      a1.누를수있나.n >= 2 && !a1.누를수있나.bad, a1.누를수있나.bad || (a1.누를수있나.n + '개 다 눌림'));
+    /* 📋 판 X1090 — 그 위에 📋 단계별도 같이 섭니다. 사장님 말씀 (2026-12-19) 「단계별 맨위로 하고」 와
+       (2026-12-20) 「칸을 맨 위에」 가 부딪히지 않게 <b>인사 → 단계별 → 따라가기</b> 차례입니다. */
+    ok('②g 따라가는 중에도 📋 단계별이 <b>따라가기 위에</b> 함께 섬 (두 말씀을 다 지킴)',
+      a1.단계별자리 >= 0 && a1.따라가기자리 >= 0 && a1.단계별자리 < a1.따라가기자리,
+      '단계별 ' + a1.단계별자리 + ' / 따라가기 ' + a1.따라가기자리);
 
     /* ★ 사장님 말씀의 고갱이 — 오른쪽이 그 카드의 그 분인가 */
     const seen = [];

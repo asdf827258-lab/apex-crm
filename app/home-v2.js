@@ -268,6 +268,16 @@
       '.hv2 .stm{margin:4px 0 2px;padding:11px 4px 2px;border-top:1px solid var(--line2)}',
       /* 📋 판 X1063 — 맨 위 단계별 카드 · 머리 🎯 목표 칩 */
       '.hv2 .hv2-stm{background:#fff;border-radius:var(--r);padding:6px 10px 4px;margin-top:10px}.hv2 .hv2-stm .stm{margin:0;border-top:0;padding-top:8px}',
+      /* 📋 판 X1090 — <b>따라가는 중에는 단계별이 몸을 줄입니다.</b> 재어 보니 단계별이 291~298px 를 먹어
+         노트북(720) · 폰에서 「✅ 했어요」 가 <b>화면 밖</b>이었습니다 — 따라갈 수가 없습니다.
+         사장님 두 말씀이 부딪힌 자리입니다(2026-12-19 「단계별 맨위로 하고」 · 2026-12-20 「따라만 가면」).
+         ★ 접는 것은 <b>아랫단(목표 · 오늘 N분 · N월)</b> 뿐이고 <b>단계 이름과 사람 수는 그대로</b> 섭니다 —
+           누르면 그 단계로 좁혀지는 길도 그대로입니다 (6번). 「그냥 볼게요」 로 끄면 바로 다 돌아옵니다. */
+      '.hv2 .hv2-stm.hfw-slim .stm-r button small{display:none}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-r button{padding:8px 10px;gap:2px}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-r button b{font-size:19px}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-h span{display:none}' +
+      '.hv2 .hv2-stm.hfw-slim .pcbar{display:none}',
       '.hv2 .stm-h{flex-wrap:wrap;align-items:center;padding-bottom:6px}.hv2 .hv2-stm .stm-h span{order:3;flex:1 1 100%;text-align:left}'+
       '.hv2 .stm-goal{flex:none;margin-left:auto;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:var(--blue-l);color:var(--blue);font:inherit;font-size:15px;font-weight:800;white-space:nowrap}',
       '.hv2 .stm-goal.ok{background:var(--green-l);color:var(--green)}.hv2 .stm-goal.no{background:#FFF4E6;color:#B45309}',
@@ -3534,18 +3544,31 @@
   function hfwTop() {
     var hv = el('hv2'); if (!hv) return;
     var box = hv.querySelector('.mis .c6rail'); if (!box) return;
-    if (!hfwOn()) { box.classList.remove('hfw-top'); HFW_AT = ''; return; }
-    /* 📋 판 X1090 — <b>단계별을 밀어 내리지 않습니다.</b> 사장님 말씀 (2026-12-19) 「단계별 맨위로 하고」(판 X1063)
-       를 오늘 말씀이 덮으면 안 됩니다 (1번). 재어 보니 판 X1088 이 레일을 인사 바로 뒤로 올려
-       📋 단계별이 3번째 → 5번째로 <b>레일 밑</b>으로 내려갔습니다 — 사장님 말씀 (2026-12-21)
-       「단계별에서도 … 사라져있고」 가 그 자리입니다. 단계별이 서 있으면 <b>그 바로 뒤</b>에 섭니다. */
-    var i, anc = null, kid = hv.children;
+    var stm0 = hv.querySelector('.hv2-stm');
+    if (!hfwOn()) {
+      box.classList.remove('hfw-top'); HFW_AT = '';
+      if (stm0) stm0.classList.remove('hfw-slim');     /* 끄면 단계별이 바로 다 돌아옵니다 */
+      return;                                          /* 자리는 다음 paint() 가 제자리로 그립니다 */
+    }
+    /* 📋 판 X1090 — 따라가는 중에는 <b>인사 → 📋 단계별 → 🙋 따라가기</b> 차례로 둘을 같이 올립니다.
+       사장님 두 말씀이 부딪힌 자리입니다 —
+         (2026-12-19) 「<b>단계별 맨위로</b> 하고」(판 X1063)
+         (2026-12-20) 「기존 오늘에서 <b>칸을 맨 위에</b> … 따라만 가면」(판 X1088)
+       판 X1088 은 레일만 인사 뒤로 올려 단계별을 레일(746px) 밑으로 밀었고, 폰에서는 화면 밖으로
+       나가 사장님이 「<b>사라져있고</b>」(2026-12-21) 라고 보셨습니다. 그렇다고 단계별만 위에 두면
+       재어 보니 노트북(720)·폰에서 「✅ 했어요」 가 <b>화면 밖</b>이라 따라갈 수가 없었습니다.
+       둘을 나란히 올리면 둘 다 섭니다 — 🤖 어제 돌아보기는 <b>지우지 않고</b> 그 밑으로 갑니다 (6번). */
+    var i, kid = hv.children, hello = null, stm = null;
     for (i = 0; i < kid.length; i++) {
       var cn = String(kid[i].className || '');
-      if (cn.indexOf('hv2-stm') >= 0) { anc = kid[i]; break; }          /* ① 📋 단계별 뒤 */
-      if (!anc && cn.indexOf('hello') >= 0) anc = kid[i];               /* ② 없으면 인사 뒤 */
+      if (!hello && cn.indexOf('hello') >= 0) hello = kid[i];
+      if (!stm && cn.indexOf('hv2-stm') >= 0) stm = kid[i];
     }
-    var at = anc ? anc.nextSibling : (hv.firstChild || null);
+    var at = hello ? hello.nextSibling : (hv.firstChild || null);
+    /* 📋 판 X1090 — 따라가는 중에는 단계별이 몸을 줄여 「✅ 했어요」 가 화면 안에 섭니다 (CSS 쪽 쪽지) */
+    if (stm) stm.classList.add('hfw-slim');
+    if (stm && stm !== at) { try { hv.insertBefore(stm, at); } catch (e0) {} }   /* ① 📋 단계별을 인사 바로 뒤로 */
+    at = stm ? stm.nextSibling : at;                                             /* ② 🙋 따라가기는 그 바로 뒤 */
     if (!(box.parentNode === hv && box.nextSibling === at)) {
       try { hv.insertBefore(box, at); box.classList.add('hfw-top'); } catch (e) {}
     }
@@ -4608,6 +4631,12 @@
   }
   function jvbHtml() {
     if (JVB.off) return '';
+    /* 🤖 판 X1090 — <b>따라가는 중에는 말풍선을 안 띄웁니다.</b> 말풍선은 「지금 무엇을 할까요」 를
+       말하는 자인데, 따라가기 칸이 바로 위에서 「M / N장 · 누구님 — 무엇」 을 이미 말합니다 —
+       한 화면이 같은 물음에 두 답입니다 (0-1 · 5번). 재어 보니 자리까지 겹쳐, 노트북에서는
+       「✅ 했어요」 를, 폰에서는 「지금 이분」 카드 이름줄을 <b>덮고</b> 있었습니다.
+       ★ 「그냥 볼게요」 로 따라가기를 끄면 <b>바로 다시 뜹니다</b> — 끄는 것이 아닙니다 (6번). */
+    if (hfwOn()) return '';
     var d = T(function () { return jvbData(JVB.i); }, null); if (!d) return '';
     return '<div class="jvb" id="hv2Jvb"><button type="button" class="jvb-a" onclick="HOME_V2.ai()" aria-label="자비스">🤖</button>' +
       '<div class="jvb-b"><small>자비스</small><span>' + E(d.t) + '</span>' + (d.go ? '<button type="button" class="jvb-go" onclick="' + d.go + '">' + E(d.lab) + ' ›</button>' : '') + '</div>' +
