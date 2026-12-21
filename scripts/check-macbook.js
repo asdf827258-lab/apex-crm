@@ -13,7 +13,7 @@
      [3] ★★ 🍎 키노트용 — 키노트가 못 읽는 화려한 장 넘김(p14·p15) · 자동 등장 효과를 빼고 · 글꼴은 맥 기본 고딕 ·
          맥에서 열면 저절로 켜진다 · 영상 소리는 AAC 아니면 빼고 말한다(키노트는 Opus 를 못 튼다) · 끄면 PowerPoint 판은 예전 그대로
    ⚠ 되돌려 본 것: heicOne 이 늘 원본을 내게 하면 [1] · awhFit 을 비우면 [2] · opts.mac 을 안 보면 [3] ·
-     AAC_ONLY 를 늘 false 로 두면 [3] 의 영상 소리가 빨간불입니다.  */
+     AAC_ONLY 를 늘 false 로 두면 [3] 의 영상 소리(빠른 길 · 녹화기 길 둘 다)가 빨간불입니다.  */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.cwd(), PORT = 9289;
@@ -173,8 +173,20 @@ async function open(br, url, opt){
     });
     is(au.mac.mp4 >= 1 && au.mac.opus === 0, '키노트 판 영상에 Opus 소리가 없다 — AAC 거나 소리 없이 (' + JSON.stringify(au.mac).slice(0, 120) + ')');
     is(au.mac.aac > 0 || /키노트가 틀 수 있게/.test(au.mac.warns), '소리를 뺐으면 그렇다고 말한다 (지어내지 않는다)');
-    is(t.errs.length === 0, '화면 오류 0 — ' + t.errs.join(' | '));
     await t.ctx.close();
+    /* 빠른 길(WebCodecs)이 없는 브라우저 — 녹화기(MediaRecorder)로 굽는 길도 같은지. 크롬 녹화기는 MP4 에도 Opus 를 넣습니다 (CI 에서 그렇게 잡혔습니다) */
+    const rc = await open(br, '/app/awards.html', { init: () => { try { delete window.VideoEncoder; window.VideoEncoder = undefined; } catch (e) {} } });
+    await rc.pg.waitForFunction(() => typeof AWD === 'object' && typeof awdData === 'function', null, { timeout: 30000 });
+    await rc.pg.evaluate(() => document.getElementById('awdDemo').click()); await rc.pg.waitForTimeout(600);
+    const ar = await rc.pg.evaluate(async () => {
+      const res = await AWD.build(awdData(), { theme: awd.theme, mac: true, video: false, fx: { open: true, tier: false, close: false, anim: false, trans: false } });
+      const z = await JSZip.loadAsync(res.blob), mp = Object.keys(z.files).filter(n => /\.(mp4|webm)$/.test(n));
+      let opus = 0; for (const n of mp) { const u = await z.file(n).async('uint8array'), t = new TextDecoder('latin1').decode(u); if (/Opus|dOps|A_OPUS/.test(t)) opus++; }
+      return { media: mp.length, opus, warns: (res.warns || []).join(' ') };
+    });
+    is(ar.media >= 1 && ar.opus === 0, '녹화기로 굽는 길에서도 키노트 판 영상에 Opus 가 없다 (' + JSON.stringify(ar).slice(0, 120) + ')');
+    await rc.ctx.close();
+    is(t.errs.length === 0, '화면 오류 0 — ' + t.errs.join(' | '));
     const m = await open(br, '/app/awards.html', { init: () => { Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }); } });
     await m.pg.waitForFunction(() => typeof awdData === 'function', null, { timeout: 30000 });
     is(await m.pg.evaluate(() => document.getElementById('awdMac').checked === true), '맥에서 열면 「키노트용」 이 저절로 켜진다');

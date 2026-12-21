@@ -921,7 +921,9 @@
       var mime = pickMime(); if (!mime) return reject(new Error('이 브라우저는 영상 만들기를 못 합니다 (MediaRecorder 없음)'));
       var c = cv(VW, VH), ctx = c.getContext('2d'), D = clip.dur;
       var stream = c.captureStream(30), ac = null;
-      if (clip.audio) try {
+      /* 🍎 키노트용인데 이 녹화기가 AAC 를 못 넣으면(크롬은 MP4 에도 Opus 를 넣습니다) 소리 없이 녹화한다 (판 X1098) */
+      var mute = AAC_ONLY && !/mp4a/.test(mime);
+      if (clip.audio && !mute) try {
         var AC = G.AudioContext || G.webkitAudioContext; ac = new AC(); var dest = ac.createMediaStreamDestination();
         clip.audio(ac, dest, ac.currentTime + 0.05); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
       } catch (e) { ac = null; }
@@ -930,7 +932,7 @@
       rec.onstop = function () {
         if (ac) try { ac.close(); } catch (e) {}
         resolve({ mimeFull: mime, blob: new Blob(parts, { type: mime.split(';')[0] }), mime: mime.split(';')[0], ext: /mp4/.test(mime) ? 'mp4' : 'webm', poster: clipPoster(clip), dur: D, how: 'recorder',
-          audio: !clip.audio ? '' : /mp4a/.test(mime) ? 'aac' : 'opus', silent: !clip.audio });
+          audio: !clip.audio || mute ? '' : /mp4a/.test(mime) ? 'aac' : 'opus', silent: !clip.audio });
       };
       var t0 = performance.now(); rec.start(250);
       (function loop() {
