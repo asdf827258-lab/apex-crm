@@ -197,8 +197,8 @@ function bnbGo(){
         bnbMsg(n + ' / ' + todo.length + ' — ' + it.name + ' 만드는 중…' + left + (todo.length > 1 ? ' (화면을 켜 두세요)' : '')); bnbPaintGrid();
         return new Promise(function(r){ setTimeout(r, 20); }).then(function(){ return bnImg(it.file._url || (it.file._url = URL.createObjectURL(it.file))).catch(function(){ throw new Error(bnOpenFail(it.file)); }); })
           .then(function(img){
-            var cut = bnCutout(img, 14), au = bnAuto(cut);
-            if (!au) throw new Error('사진에서 사람을 못 찾음 (배경이 단색인 사진이 잘 됩니다)');
+            var cut = bnCutout(img, 14), au = bnAuto(cut), why = bnCutWhy(au);
+            if (why) throw new Error(why);
             cut.auto = au;
             var o = {theme:it.theme, layout:it.layout, mode:it.modeAuto ? (au.half ? 'asis' : 'body') : it.mode, flip:au.vSide === 'left', size:it.size, dx:it.dx, dy:it.dy,
                      weeks:it.weeks, name:it.name, title:it.title, org:it.org};
