@@ -30,7 +30,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1400, height: 1000 } });
+  const pg = await br.newPage({ viewport: { width: 1400, height: 1000 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.route('**://**', r => /^http:\/\/127\.0\.0\.1/.test(r.request().url()) ? r.continue() : r.abort());
   /* 판 X506 — 만들기가 네 걸음으로 나뉘었다. 이 자는 만들기 칸 전부를 보는 자라 「한 장으로 다 보기」 로 연다 */
@@ -122,19 +122,19 @@ const head = (t) => console.log('\n' + t);
     localStorage.clear(); doSample(); S.rankOpen = true;
     const K = n => Object.keys(SNAME).find(k => SNAME[k] === n);
     /* 실제 KB 제안서와 같은 꼴 — 유사암 · 질병 수술비(작은 것, 100% 채움)가 앞에 놓여 있다 */
-    const cov = {}; cov[K('유사암')] = '1000'; cov[K('질병 수술비')] = '30'; cov[K('일반암')] = '5000'; cov[K('급여 암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
+    const cov = {}; cov[K('유사암')] = '1000'; cov[K('질병 수술비')] = '30'; cov[K('일반암')] = '5000'; cov[K('암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
     S.after = [{ id: 'big', co: 'K손보', nm: '넓은 플랜', premMan: '25', cov, ext: [] },
                { id: 'cheap', co: 'M손보', nm: '알뜰 플랜', premMan: '1', cov: { cancer2: '1000' }, ext: [] }];
     save(); go('edit');
     const L = rankProps(), big = L.find(x => x.p.id === 'big');
-    const keys = { 유사암: K('유사암'), 질병수술비: K('질병 수술비'), 일반암: K('일반암'), 급여: K('급여 암주요치료비'), 뇌혈관: K('뇌혈관질환 진단') };
+    const keys = { 유사암: K('유사암'), 질병수술비: K('질병 수술비'), 일반암: K('일반암'), 급여: K('암주요치료비'), 뇌혈관: K('뇌혈관질환 진단') };
     return { keys, first2: big.parts.slice(0, 2).map(x => SNAME[x.k]), allK: big.parts.map(x => SNAME[x.k] + ':' + x.p + ':' + x.add),
       order: L.map(x => x.p.id + ':' + x.rank), eff: L.map(x => x.p.id + ':' + (x.eff || 0).toFixed(2) + ':' + x.effN), top: L.effTop && L.effTop.p.id,
       html: document.getElementById('baRank').innerText };
   });
   is(Object.values(R.keys).every(Boolean), '담보 이름표 다섯 개를 찾았다 — ' + JSON.stringify(R.keys));
   is(!R.first2.includes('유사암') && !R.first2.includes('질병 수술비'), '1순위 이유 앞 두 줄이 유사암 · 질병 수술비가 아니다 — 「' + R.first2.join(' · ') + '」 (전부: ' + R.allK.join(' / ') + ')');
-  is(R.first2.every(n => /일반암|급여 암주요치료비|뇌혈관/.test(n)), '큰 자리(일반암 · 급여 암주요치료비 · 뇌혈관)가 앞에 선다');
+  is(R.first2.every(n => /일반암|암주요치료비|뇌혈관/.test(n)), '큰 자리(일반암 · 암주요치료비 · 뇌혈관)가 앞에 선다');
   is(R.order[0] === 'big:1', '순위는 그대로 — 넓게 채우는 쪽이 1순위 (' + R.order.join(' / ') + ')');
   is(R.top === 'cheap' && /보험료 대비/.test(R.html) && /1만원당/.test(R.html), '💰 보험료 대비로는 2순위 알뜰 플랜이 앞이라고 적는다 — ' + R.eff.join(' / '));
   is(/알뜰 플랜.* 쪽이 1만원당 가장 많이 채웁니다/.test(R.html) && /채움 점수 = 채우는 비율 × 급함/.test(R.html), '안내 문장 · 점수 풀이가 화면에 있다');
@@ -147,17 +147,17 @@ const head = (t) => console.log('\n' + t);
   await pg.evaluate(() => {
     localStorage.clear(); S = blank(); doSample(); S.rankOpen = true; S.rankEd = {};
     const K = n => Object.keys(SNAME).find(k => SNAME[k] === n);
-    const cov = {}; cov[K('일반암')] = '5000'; cov[K('급여 암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
+    const cov = {}; cov[K('일반암')] = '5000'; cov[K('암주요치료비')] = '10000'; cov[K('뇌혈관질환 진단')] = '2000';
     S.after = [{ id: 'big', co: 'K손보', nm: '넓은 플랜', premMan: '25', cov, ext: [] },
                { id: 'cheap', co: 'M손보', nm: '알뜰 플랜', premMan: '1', cov: { cancer2: '1000' }, ext: [] }];
     save(); go('edit');
   });
   const auto = await pg.evaluate(() => rankProps().map(x => x.p.id + ':' + x.rank + ':' + x.sc));
-  is(/1차안/.test(await pg.locator('#baRank').innerText()) && await pg.locator('#baRank button:has-text("✏️ 고치기")').count() === 1, '처음엔 「1차안입니다」 와 ✏️ 고치기 단추');
-  await pg.locator('#baRank button:has-text("✏️ 고치기")').click();
+  is(/1차안/.test(await pg.locator('#baRank').innerText()) && await pg.locator('#baRank button:has-text("고치기")').count() === 1, '처음엔 「1차안입니다」 와 ✏️ 고치기 단추');
+  await pg.locator('#baRank button:has-text("고치기")').click();
   is(await pg.locator('#baRank textarea.rk-t').count() === 3, '고치는 중 — 제안마다 이유 칸 두 개 + 발표 한 마디 칸');
   /* 2순위를 위로 */
-  await pg.locator('#baRank .pk-i').nth(1).locator('button:has-text("▲ 위로")').click();
+  await pg.locator('#baRank .pk-i').nth(1).locator('button:has-text("위로")').click();
   const moved = await pg.evaluate(() => rankProps().map(x => x.p.id + ':' + x.rank + ':' + x.sc));
   is(moved[0].startsWith('cheap:1') && moved[1].startsWith('big:2'), '▲ 로 알뜰 플랜이 1순위 — ' + moved.join(' / '));
   is(moved.map(m => m.split(':')[2]).sort().join() === auto.map(m => m.split(':')[2]).sort().join(), '점수(숫자)는 그대로');
@@ -169,7 +169,15 @@ const head = (t) => console.log('\n' + t);
   await pg.locator('#baRank textarea.rk-t').last().fill('오늘은 알뜰 플랜 하나만 보시면 됩니다.');
   await pg.locator('#baRank button:has-text("다 고쳤습니다")').click();
   const ed = await pg.locator('#baRank').innerText();
-  is(/예산이 빠듯하셔서 이것부터/.test(ed) && /고친 순위/.test(ed) && /✏️/.test(await pg.locator('#baRank summary').innerText()), '고친 이유가 보이고 「고친 순위」 · 머리줄에 ✏️');
+  is(/예산이 빠듯하셔서 이것부터/.test(ed) && /고친 순위/.test(ed) && (await pg.locator('#baRank summary').evaluate((e) => {
+      /* ⚠ 판 X719 — 전에는 「글에 ✏️ 가 들었나」 로 물었습니다. 그 글자가
+         <b>선 그림</b>으로 바뀜어 글에서 사라졌습니다. 지키려는 것은
+         <b>「고쳤다는 표가 머리줄에 서나」</b> 입니다 — 그림이든 글자든 상관없습니다 (8번).
+         갈아끼운 자리에는 data-emo 표가 남습니다. */
+      return /\u270F/.test(e.innerText)
+          || !!e.querySelector('[data-emo*="\u270F"], svg.ico')
+          || /\u270F/.test(e.getAttribute('data-emo') || '');
+    })), '고친 이유가 보이고 「고친 순위」 · 머리줄에 고쳐다는 표');
   const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem(LS)).rankEd);
   is(saved && saved.op && saved.op[0] === 'p:cheap' && /빠듯/.test(saved.why['p:cheap']), '고친 것은 저장된다 — 다시 열어도 남는다');
   await pg.evaluate(() => { S.deck = false; save(); go('show'); });
@@ -189,9 +197,17 @@ const head = (t) => console.log('\n' + t);
   is(g1.length === g0.length - 1 && g1.indexOf(g0[0]) < 0, '빼기 — 「' + g0[0] + '」 가 빠지고 나머지가 당겨진다 (' + g1.join(' · ') + ')');
   /* 1차안에 없던 묶음을 넣는다(방금 뺀 것 말고) */
   const nms = await pg.locator('#baRank .rk-add button').allInnerTexts();
-  const ix = nms.findIndex(t => !g0.includes(t.replace(/^\+\s*\S+\s*/, '')));
+  /* ⚠⚠ 판 X719 — 이 줄은 단추 글을 <b>「+ 이모지 이름」</b> 으로 보고
+     앞 두 토막을 깎았습니다. 이모지가 <b>선 그림</b>으로 바뀜어 글은 「+ 이름」 이 되었고,
+     그러자 <b>이름까지 깎여</b> 빈 글자가 되었습니다. ★ 이제 「+」 와 <b>이모지가
+     있으면 그것만</b> 깎습니다 — 그림이든 글자든 같은 이름이 나옵니다 (8번). */
+  const addName = (t) => String(t || '')
+    .replace(/^\+\s*/, '')
+    .replace(/^[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}]\u{FE0F}?\s*/u, '')
+    .trim();
+  const ix = nms.findIndex(t => !g0.includes(addName(t)));
   const addBtn = pg.locator('#baRank .rk-add button').nth(ix);
-  const addNm = nms[ix].replace(/^\+\s*\S+\s*/, '');
+  const addNm = addName(nms[ix]);
   await addBtn.click();
   const g2 = await pg.evaluate(() => rankSuggest().pick.map(x => x.g.mid));
   is(g2.length === g1.length + 1 && g2[g2.length - 1] === addNm, '+ 넣기 — 「' + addNm + '」 가 맨 뒤에 붙는다 (' + g2.join(' · ') + ')');

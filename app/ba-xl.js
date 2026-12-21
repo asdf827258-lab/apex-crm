@@ -460,16 +460,25 @@
       if (r - 1 > 첫) merges.push('A' + 첫 + ':A' + (r - 1));
     });
 
-    /* 맨 아래 — 월 보험료.  ⚠ 합계는 calc() 가 낸 값 그대로입니다 (5번) */
+    /* 맨 아래 — 월 보험료.
+       ★ 판 X747 — 합계는 <b>premCalc 한 곳</b>이 답합니다 (사장님 말씀 2026-12-06 「응 같게 맞춰주고」).
+         calc().premB 는 <b>납입이 끝난 계약까지</b> 더해, 화면은 117,500원인데 엑셀은 12.99(129,900원)
+         이었습니다 — 한 고객에게 두 답(0-1 · 5번). 납입완료 계약 칸에는 그 계약의 보험료가 그대로
+         적히되, 합계에서 뺐다고 결과 칸에 밝힙니다. 견줄 수 없으면(한쪽 모름) 비웁니다 (1번). */
     var P = function (k) { return X._PST(STD.length, k); };
+    var PC = g.premCalc(), r2 = function (v) { return v === null ? null : Math.round(v * 100) / 100; };
+    var 완납 = PC.rows.filter(function (q) { return q.side === 'before' && q.b && q.b.done && q.b.prem !== null; }).length;
     var pr = [cel(0, r, '', 8), cel(1, r, '월 보험료', 3), cel(2, r, '만원', 8), cel(3, r, '', 10)];
-    pr.push(cel(cSumB, r, C.premB, P(2)));
+    pr.push(cel(cSumB, r, r2(PC.monB), P(2)));
     B.forEach(function (x, i2) { pr.push(cel(cB0 + i2, r, N(x.prem), x.act === 'cancel' ? P(4) : P(0))); });
-    pr.push(cel(cSumA, r, C.premA, P(3)));
+    pr.push(cel(cSumA, r, r2(PC.monA), P(3)));
     A.forEach(function (x, i2) { pr.push(cel(cA0 + i2, r, N(x.prem), P(1))); });
-    var dp = Math.round((C.premA - C.premB) * 100) / 100;
+    var dp = r2(PC.monD);
     pr.push(cel(cDif, r, dp, dp > 0 ? P(6) : (dp < 0 ? P(5) : P(0))));
-    pr.push(cel(cRes, r, (C.premBn || C.premAn) ? ('보험료 모름 ' + (C.premBn + C.premAn) + '건') : '', 18));
+    var 쪽 = [];
+    if (완납) 쪽.push('납입완료 ' + 완납 + '건은 합계에서 뺌');
+    if (PC.noPremB || PC.noPremA) 쪽.push('보험료 모름 ' + (PC.noPremB + PC.noPremA) + '건');
+    pr.push(cel(cRes, r, 쪽.join(' · '), 18));
     out.push(row(r, pr));
 
     /* 비워 둔 띠 자리를 이제 채웁니다 — 칸 수를 알게 됐습니다 */
@@ -654,7 +663,7 @@
     var 끝 = r - 1;
     return { xml: X._sheet(out.join(''), { freeze: [1, 머리줄], fit: true, fitH: true, cols: 너비, draw: !!도해,
       /* 탭에 그 묶음 색 · 머리줄에서 거르기 · 「후 − 권장」 칸에 셀 안 막대 */
-      tabColor: String(gp.c || '#3E6FD9').replace('#', '').toUpperCase(),
+      tabColor: String(gp.c || '#505050').replace('#', '').toUpperCase(),
       filter: 'A' + 머리줄 + ':H' + 끝,
       bar: (끝 >= 첫줄 && 모자람) ? ('F' + 첫줄 + ':F' + 끝) : '',
       merge: ['A1:H1', 'A2:H2'], zoom: 90 }),
@@ -770,7 +779,22 @@
   }
 
   /* ══ 내려받기 ══════════════════════════════════════════════════ */
+  /* ★ 판 X745 — <b>만들기(build)와 내려받기(make)를 갈랐습니다.</b>
+     사장님 말씀 (2026-12-05) 「엑셀 다운로드 전 한번에 <b>엑셀처럼 싹 볼수 있도록</b> 띄어주는것도」.
+     미리보기(ba-mok.js · bmkXlOpen)는 <b>이 build 가 낸 시트 XML 그대로</b>를 펴서 보여 줍니다 —
+     화면용 표를 따로 짜면 미리보기와 파일이 두 벌이 되어 언젠가 어긋납니다 (5번). */
   X.make = function (opt) {
+    var o = X.build(opt);
+    var blob = X._zip(o.files), fn = o.name;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fn;
+    /* ⚠ 누르자마자 지우면 브라우저가 <b>이름을 못 받아</b> 「download」 로
+       떨어집니다. 내려받기가 시작할 틈을 주고 치웁니다. */
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+    return { name: fn, size: blob.size, cols: o.cols, sheets: o.sheets };
+  };
+  X.build = function (opt) {
     opt = opt || {};
     var S = g.S, STD = g.STD, C = g.calc();
     var 실명 = (S.who && S.who.name) ? String(S.who.name) : '';
@@ -893,14 +917,10 @@
       }
     });
 
-    var blob = X._zip(files);
     var fn = '보장분석_전후_한눈에_' + nm + '_' + (new Date()).toISOString().slice(0, 10) + '.xlsx';
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fn;
-    /* ⚠ 누르자마자 지우면 브라우저가 <b>이름을 못 받아</b> 「download」 로
-       떨어집니다. 내려받기가 시작할 틈을 주고 치웁니다. */
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
-    return { name: fn, size: blob.size, cols: cols(S), sheets: SH.map(function (q) { return q.n; }) };
+    return { name: fn, files: files, cols: cols(S), sheets: SH.map(function (q) { return q.n; }),
+      /* 미리보기가 쓰는 것 — 시트마다 XML · 붙는 그림(도해 SVG · 그래프 여부) */
+      sh: SH.map(function (q, i2) { return { n: q.n, x: q.x, 도해: q.도해 || '', 그래프: !!q.그림 }; }),
+      styles: files.filter(function (f) { return f.name === 'xl/styles.xml'; })[0].data };
   };
 })(window);

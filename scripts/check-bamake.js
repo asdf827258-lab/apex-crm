@@ -42,7 +42,7 @@ const srv = http.createServer((rq, rs) => {
 
   await new Promise(r => srv.listen(0, r));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1400, height: 950 } });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 950 } }); await page.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.goto('http://127.0.0.1:' + srv.address().port + '/app/index.html', { waitUntil: 'domcontentloaded' });
@@ -52,11 +52,17 @@ const srv = http.createServer((rq, rs) => {
   const m = await page.evaluate(() => {
     let it = null, grp = null;
     TABS.forEach(g => (g.items || []).forEach(x => { if (x.id === 'frmake') { it = x; grp = g.group; } }));
-    return { has: !!it, title: it && it.title, grp: grp, hide: !!(it && it.hide),
+    /* 판 X887 — 「증권 분석」 이 「🛡 보장분석」 묶음 판 한 칸이 되어 이 줄은 목록에서 숨고 판에 섭니다.
+       지키는 것은 「메뉴에서 그 자리로 가는 길」 — 제 줄이 보이거나, 같은 칸에 <b>보이는</b> 묶음 판의 줄(HUB_MAP)로 서 있거나 */
+    const host = (typeof csgHostOf === 'function') ? csgHostOf('frmake') : '';
+    let hostVis = false; TABS.forEach(g => { if (g.group === grp) (g.items || []).forEach(x => { if (x.id === host && !x.hide) hostVis = true; }); });
+    const row = !!(host && typeof csgMembers === 'function' && csgMembers(host).indexOf('frmake') >= 0);
+    return { has: !!it, title: it && it.title, grp: grp, hide: !!(it && it.hide), host: host, hostVis: hostVis, row: row,
              opens: (typeof openBa === 'function'),
              wired: /openBa\(\)/.test(String(go)) };
   });
-  is(m.has && !m.hide, '메뉴에 「' + (m.title || '?') + '」 가 보이게 있다 (' + m.grp + ')');
+  is(m.has && (!m.hide || (m.hostVis && m.row)), '메뉴에서 「' + (m.title || '?') + '」 로 가는 길이 보인다 (' + m.grp + ' — ' +
+     (!m.hide ? '제 줄' : ('「' + m.host + '」 묶음 판 ' + (m.hostVis ? '보임' : '숨음 ✗') + ' · 판의 줄 ' + (m.row ? '있음' : '없음 ✗'))) + ')');
   is(m.opens && m.wired, '그 메뉴가 <b>이 화면</b>을 연다 — 옛 리포트가 아니다');
 
   const opened = await page.evaluate(() => {
@@ -327,7 +333,7 @@ const srv = http.createServer((rq, rs) => {
   }
 
   sec('[4] 혼자서도 열리는가 — 파일을 그냥 열었을 때');
-  const solo = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  const solo = await browser.newPage({ viewport: { width: 1400, height: 900 } }); await solo.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const se = []; solo.on('pageerror', e => se.push(e.message));
   await solo.goto('http://127.0.0.1:' + srv.address().port + '/app/ba.html', { waitUntil: 'domcontentloaded' });
   await solo.waitForTimeout(1200);

@@ -59,7 +59,9 @@ is(/\.pc2\{display:grid/.test(PAGE) && /\.tc2\{display:grid/.test(PAGE) && /\.tk
 
 console.log('\n[6] 📑 편집부 비교표 → 줄마다 약관 원문 (판 X472 · 사장님 말씀 「약관 세개 비교해주는 디테일을 더 높여줘」)');
 let SEED = null;
-try { const TAG = '<script id="seed" type="application/json">', a = PAGE.indexOf(TAG) + TAG.length; SEED = JSON.parse(PAGE.slice(a, PAGE.indexOf('</script>', a))); } catch (e) {}
+// 판 X680 (2026-12 새 달): [6]~[16] 은 11월 판의 상품·약관을 잰 기록이라, 새 달로 갈아 끼운 뒤에는 보관한 11월 판(app/insight/2026-11.html — 11월 마지막 라이브 그대로)을 잰다.
+const PAGE11 = rd('app/insight/2026-11.html') || PAGE;
+try { const TAG = '<script id="seed" type="application/json">', a = PAGE11.indexOf(TAG) + TAG.length; SEED = JSON.parse(PAGE11.slice(a, PAGE11.indexOf('</script>', a))); } catch (e) {}
 const TDS = SEED ? (SEED.editorial.terms_compare || []).filter(t => t.detail) : [];
 is(/function tdHTML\(/.test(PAGE) && /tdHTML\(tcs\[TC\]/.test(PAGE), '약관 비교 탭이 편집부 비교 밑에 상세표를 그린다');
 is(TDS.length >= 3, '편집부 비교 ' + TDS.length + '개에 상세표가 붙었다 (3개 이상)');
@@ -223,6 +225,36 @@ is(PJ5('fubon-hyundai-life-02').indexOf('매년 받는 연금액은 공시이율
 is(KF6('fubon-hyundai-life-04').indexOf('진단 첫해분은 확정') >= 0 && KF6('fubon-hyundai-life-04').indexOf('최초 진단 1회만') >= 0, '푸본 마이픽 — 검진지원 첫해 확정 · 최초 진단 1회만');
 is(PJ5('fubon-hyundai-life-03').indexOf('3년 미만 해지 시 환급금 0원') >= 0, '푸본 탑픽II — 3년 미만 해지 시 환급금 0원, 3~5년 표준형 50%');
 is(KF6('fubon-hyundai-life-05').indexOf('10/20/30년납 또는 전기납') >= 0, '푸본 스마트픽 — 전기납만이 아니라 10/20/30년납도');
+
+console.log('\n[17] 🗓 12월 소식지 새 판 + 🧩 조합 빌더 다시 (판 X680 · 사장님 말씀 「상품 12월거 넣을건데 … 약관도 발췌해와줘 똑같이 그리고 상품 조합기가 빠져있어서 … 원래 있었거든」)');
+let S12 = null;
+try { const TAG = '<script id="seed" type="application/json">', a = PAGE.indexOf(TAG) + TAG.length; S12 = JSON.parse(PAGE.slice(a, PAGE.indexOf('</script>', a))); } catch (e) {}
+const P12 = S12 ? S12.products : [], CUR12 = P12.filter(p => !p.month || p.month >= '2026-12');
+is(!!S12 && S12.meta.month_key === '2026-12', '라이브 판은 2026년 12월 (지난달은 app/insight/2026-11.html 로 보관 — 위 [6]~[16] 이 그 판을 잰다)');
+is(/"month":\s*"2026-11"/.test(PAGE11) && PAGE11 !== PAGE, '11월 마지막 라이브 판을 그대로 보관 (2026-11.html)');
+is(CUR12.length >= 140, '12월 소식지 상품 ' + CUR12.length + '개 (30개사)');
+const T12 = CUR12.filter(p => p.terms);
+let q12 = 0, b12 = 0;
+T12.forEach(p => [...(p.terms.clauses || []), ...Object.values(p.terms.pay_rules || {})].forEach(q => { if (!q || !q.quote) return; q12++; if (!(q.vf && q.vf.ok)) b12++; }));
+is(T12.length >= 131, '12월 상품 중 약관 발췌가 붙은 것 ' + T12.length + '개 (못 붙인 9개: 한화손보 4 · 라이나손보 더핏 3 · 메리츠 통합2대 1 · 동양 건강플러스종신 1)');
+is(q12 >= 1800 && b12 === 0, '12월 약관 문장 ' + q12 + '개가 전부 PDF 에서 글자 그대로 (어긋남 ' + b12 + ')');
+is(T12.every(p => p.customer), '약관이 붙은 12월 상품은 모두 고객 화면이 있다 (' + T12.filter(p => p.customer).length + '/' + T12.length + ')');
+const IDS12 = new Set(P12.map(p => p.id));
+is(S12 && (S12.editorial.sets || []).length >= 6 && S12.editorial.sets.every(st => st.steps.every(s => IDS12.has(s.id))), '조합 세트 ' + (S12 ? (S12.editorial.sets || []).length : 0) + '가지 — 고른 상품이 판에 다 있다');
+is(S12 && (S12.editorial.terms_compare || []).length >= 11 && S12.editorial.terms_compare.every(t => t.ids.every(i => IDS12.has(i)) && (!t.detail || t.detail.ids.every(i => IDS12.has(i)))), '11월 약관 비교표를 이어받고, 칸마다 상품이 있다 (12월에 다시 나온 상품은 12월 판으로 · 10월 상품은 그 상품만 함께 실음)');
+console.log('  — 🧩 조합 빌더');
+is(/data-t="combo"/.test(PAGE) && /combo: renderCombo/.test(PAGE) && /function renderCombo\(/.test(PAGE), '「🧩 조합 빌더」 탭이 다시 섰다 (11-09 탭을 줄일 때 빠졌던 것)');
+is(/const EVENTS = \[\['cancer_dx'/.test(PAGE) && /function cbCV\(/.test(PAGE) && /function cbPitch\(/.test(PAGE), '사건 11가지 · 사건별 보장 지도 · 자동 점검 · 브리핑 · 고객에게 보여주기');
+is(/onclick="cbAdd\('\$\{p\.id\}'\)">🧩 담기/.test(PAGE) && /🧩 조합 빌더로 열기/.test(PAGE) && /🧩 이 조합을 빌더로/.test(PAGE), '상품 한 장 · 추천 결과 · 짜 둔 조합에서 바로 담는다');
+is(/새로 계산한 숫자 없음/.test(PAGE), '빌더 금액은 소식지·약관 요약뿐이라고 밝힌다 (새 숫자를 만들지 않음)');
+is(P12.filter(p => p.plus && p.plus.events).length >= 190, '사건별 금액이 있는 상품 ' + P12.filter(p => p.plus && p.plus.events).length + '개');
+console.log('  — 카드 문장을 약관대로 (새 검수자 판정 · 몇 군데만 잰다)');
+const J12 = id => { const p = P12.find(x => x.id === id); return p ? JSON.stringify([p.key_features, p.why_good, p.talk_flow, p.plus]) : ''; };
+is(!!J12('db-fire-01') && J12('db-fire-01').indexOf('연간한도 없이') < 0, 'DB 디비통치 — 「연간한도 없이 1억 6천만」 을 뺌(비급여 쪽 연간 총 8천만 한도)');
+is(!!J12('meritz-fire-02') && J12('meritz-fire-02').indexOf('1~3종은 20%') < 0, '메리츠 1-5종수술비 — 1~3종 체증은 20% 가 아니라 25%p 씩');
+is(!!J12('kb-fire-05') && J12('kb-fire-05').indexOf('선행질환(고혈압') < 0, 'KB 신특정 순통치 — 고혈압·당뇨·이상지질혈증은 대상 질병이 아님');
+is(!!J12('fubon-hyundai-life-01') && J12('fubon-hyundai-life-01').indexOf('11년째부터는 125%') >= 0, '푸본 원픽 — 사망보장 125% 는 11년째부터');
+is(!!J12('metlife-05') && J12('metlife-05').indexOf('최대 150%') >= 0, '메트 백만인 달러종신 — 소식지 $19,880 예시에 약관 체증 한도(최대 150%)를 밝힘');
 
 console.log('\n' + (bad ? '✗ ' + bad + '곳이 어긋났습니다' : '✓ 상품전략기 한 칸에서 「무엇을 권할까」 와 「어떻게 말을 꺼낼까」 가 같은 대본으로 이어집니다.'));
 process.exit(bad ? 1 : 0);

@@ -299,8 +299,10 @@ const SEED=(role)=>`
       n:document.querySelectorAll('#cregSheet.on .creg-c').length,
       t:((document.querySelector('#cregSheet.on')||{}).innerText)||''
     }));
-    ok('⑦ 홈에서 「고객 넣기」 — 어느 쪽인지 먼저 묻는다 (바로 DB 창이 뜨지 않는다)',
-       pickOn.creg&&!pickOn.hdb&&pickOn.n>=2&&/내 고객/.test(pickOn.t)&&/배정 DB/.test(pickOn.t),
+    /* ★ 판 X819 (2026-12-11 「고객 등록이 DB통합CRM에 연결되어서 … 하나로」) — 「어느 쪽」 걸음을 걷었습니다.
+       둘째 화면은 「넣으면 고객 365일 · DB 통합 CRM 둘 다」 + 회사 배정 DB 작은 문 하나. DB 창은 <b>여전히 바로 안 뜹니다</b>. */
+    ok('⑦ 홈에서 「고객 넣기」 — 넣으면 고객 365일 · DB 통합 CRM 둘 다 · 회사 배정 DB 는 작은 문 (바로 DB 창이 뜨지 않는다)',
+       pickOn.creg&&!pickOn.hdb&&pickOn.n>=1&&/DB 통합 CRM/.test(pickOn.t)&&/배정 DB/.test(pickOn.t),
        '고르개 '+pickOn.creg+' · DB창 '+pickOn.hdb+' · 갈래 '+pickOn.n);
     await p.evaluate(()=>{const b=[...document.querySelectorAll('#cregSheet .creg-c')].find(x=>/배정 DB/.test(x.innerText));if(b)b.click();});
     await p.waitForTimeout(450);

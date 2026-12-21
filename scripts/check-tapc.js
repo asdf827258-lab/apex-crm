@@ -109,18 +109,17 @@ const SEED = `
       '  밀려난 음성 비서가 <b>없어지지 않았다</b> — 칩으로 그대로 섭니다 (6번)');
   }
 
-  console.log('\n[2] ⚠️ <b>PC — 예외질환이 있고, 못 박은 앞 셋을 밀지 않았다</b>');
+  /* 🪜 판 X950 · 사장님 말씀 (2026-12-15) 「PC는 제안&청약」 — 제안 줄이 다시 PC 앞입니다(판 X858 전 차례).
+     그래서 사장님이 못 박으신 차례 — 앞 셋(2026-09-18 전&후 · 보장분석 · 제안서 비교) · 예외질환 <b>넷째</b>(2026-10-09) — 를
+     <b>PC 줄</b>에서 그대로인지 봅니다. 넷째는 「칩 한 줄의 첫 자리라 밀지 않아도 바로 보입니다」(그때 말씀 그대로). */
+  console.log('\n[2] ⚠️ <b>예외질환 — PC(제안 · 청약) 줄의 못 박은 차례</b>');
   {
     const box = (stg.match(/\{when:'PC',[\s\S]*?items:\[([^\]]*)\]/) || ['', ''])[1];
     const ids = box.split(',').map(s => s.replace(/['\s]/g, '')).filter(Boolean);
-    is(ids.indexOf('ref_underwrite') >= 0, '  PC 묶음에 예외질환 인수확인이 <b>있다</b>');
-    /* 2026-09-18 사장님이 못 박으신 자리 — check-tdo 가 따로 지키지만,
-       여기서도 <b>밀지 않았는지</b> 봅니다. 앞의 셋이 번호 갈래입니다. */
-    is(ids[0] === 'frmake' && ids[1] === 'bojang' && ids[2] === 'compare',
-      '  사장님이 못 박으신 <b>앞의 셋</b>이 그대로다 — ' + ids.slice(0, 3).join(' · '));
-    is(ids[3] === 'ref_underwrite',
-      '  예외질환이 <b>넷째</b>다 — 칩 한 줄의 첫 자리라 밀지 않아도 보입니다');
-    is(Z.pc.indexOf('ref_underwrite') === 3, '  오늘 카드도 같은 자리에 준다 — ' + Z.pc.slice(0, 5).join(' · '));
+    is(ids.slice(0, 4).join(',') === 'frmake,bojang,compare,ref_underwrite',
+      '  PC 줄에 못 박으신 차례가 그대로다 — 전&후 · 보장분석 · 제안서 비교 · 예외질환 넷째 (' + ids.slice(0, 4).join(' · ') + ')');
+    is(ids.indexOf('med_disclosure') > 3, '  청약 도구(알릴의무)는 그 뒤에 — 하나도 안 빠짐 (' + ids.slice(4).join(' · ') + ')');
+    is(Z.pc.slice(0, 5).indexOf('ref_underwrite') >= 0, '  오늘 카드도 같은 자리에 준다 — ' + Z.pc.slice(0, 5).join(' · '));
   }
 
   console.log('\n[3] 🧰 <b>오늘 카드에 정말 서나</b> — 세워서 읽습니다');
@@ -147,8 +146,8 @@ const SEED = `
     '  「지금 할 것」 에 TA·PC 줄이 선다 — ' + (R.줄 || []).join(' · ') + (R.X ? (' ⚠ ' + R.X) : ''));
   is(!R.TA.없음 && /TA 스크립트/.test((R.TA.번호 || [])[0] || ''),
     '  TA 줄 <b>갈래 1</b> 이 TA 스크립트다 — 「' + (((R.TA.번호 || [])[0]) || '없음').slice(0, 30) + '」');
-  is(!R.PC.없음 && /예외질환/.test((R.PC.칩 || [])[0] || ''),
-    '  PC 줄 <b>첫 칩</b>이 예외질환이다 — 「' + (((R.PC.칩 || [])[0]) || '없음') + '」');
+  is(!R.PC.없음 && (R.PC.번호 || []).concat(R.PC.칩 || []).some(t => /예외질환/.test(t)),
+    '  PC(제안 · 청약) 줄에 예외질환이 선다(번호 갈래 또는 칩 첫 자리 · 판 X950) — 「' + (R.PC.번호 || []).concat(R.PC.칩 || []).join(' / ').slice(0, 90) + '」');
   is(!R.PC.없음 && (R.PC.번호 || []).length === 4,
     '  PC 는 <b>네 갈래</b> 그대로다 — 도구 셋 + 했습니다 (' + ((R.PC.번호 || []).length) + ')');
 

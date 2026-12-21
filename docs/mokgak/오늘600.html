@@ -1,0 +1,324 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 오늘 600클럽 한 판 (시간표 · 동선 · 걸 분 · 카톡)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   목각 — 「오늘」 을 600클럽 한 판으로 · 2026-12-12
+   사장님 말씀 「600클럽 통해서 고객도 한번에 관리 … 지역동선하고, 네이버캘린더 연동해서 스케줄 한번에
+   띄워주고 … 고객에게 전달할 말도 자동으로 보낼수 있도록 … 카카오톡으로」 → 「알림톡이랑 반자동으로 진행해」.
+   ★ 앱이 아닙니다. 이름·숫자·시각은 전부 견본(홍길동 …)입니다.
+   ★ 있는 것을 잇는 그림입니다 — 600클럽 점수(home-v2.js C6_PT 한 곳) · 포지션 걸 분(판 X733) ·
+     네이버 일정(판 X635 naver-cal.js) · 동선(오늘 🚗 동선 · route-km) · 고객 창(판 X814 · X824) ·
+     보낼 말(apex-stage.js TOUCH/APPT). 새로 만드는 것은 「💬 오늘 보낼 카톡」 과 「빈 시간 → 근처 걸 분」 둘.
+   ★ 단계 순서는 사장님 말씀(PC = 청약 · CS = 증권전달·소개·고객관리)대로 그렸습니다 — 앱 단계표는 아직 옛 뜻입니다(오른쪽 설명).
+   ══════════════════════════════════════════════════════════════ */
+:root{color-scheme:light;--ink:#191F28;--sub:#8B95A1;--sub2:#6B7684;--line:#E5E8EB;--bg:#F2F4F6;
+  --point:#3182F6;--point-l:#E8F3FF;--pos:#059669;--pos-l:#ECFDF5;--warn:#D97706;--warn-l:#FFF7ED;--neg:#DC2626;--neg-l:#FEF2F2;
+  --nv:#03C75A;--nv-l:#E9F9EF;--kk:#FEE500;--kk-l:#FFFBD1;--font:'Pretendard','Malgun Gothic',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:#fff;color:var(--ink)}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.head{padding:30px 34px 4px}.head h1{font-size:25px;font-weight:800;letter-spacing:-.025em}
+.head p{margin-top:8px;font-size:14px;color:var(--sub2);line-height:1.6}
+.pickbar{display:flex;flex-wrap:wrap;gap:7px;padding:16px 34px 0}
+.pickbar button{height:34px;padding:0 14px;border-radius:11px;background:#F2F4F6;font-size:13px;font-weight:700;color:var(--sub2)}
+.pickbar button.on{background:var(--ink);color:#fff}
+.stage{padding:24px 34px 60px;display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.side{flex:1;min-width:300px;max-width:560px}
+.side .box{background:#F7F9FA;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.side .box h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.side .box p,.side .box li{margin-top:7px;font-size:13.5px;color:var(--sub2);line-height:1.65;font-weight:500}
+.side .box ul,.side .box ol{padding-left:18px}.side .box b{color:var(--ink)}
+.side .box.q{background:#191F28}.side .box.q h3,.side .box.q b{color:#fff}.side .box.q p,.side .box.q li{color:#C9D1DA}
+.flowline{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.flowline span{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px;background:#fff;color:var(--ink)}
+.flowline i{font-style:normal;color:var(--sub);font-size:12px;align-self:center}
+.side .box.q .flowline span{background:#2B323C;color:#fff}
+/* 폰 */
+.phone{position:relative;width:410px;flex:0 0 410px;height:864px;background:#0B0D10;border-radius:46px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+.scr{width:390px;height:844px;border-radius:38px;overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:700}
+.body{flex:1;overflow:auto;padding:0 16px 18px}.body::-webkit-scrollbar{width:0}
+.tabs{flex:0 0 74px;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:14px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#B0B8C1}
+.tabs button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.55}
+.tabs button.on{color:var(--ink)}.tabs button.on i{filter:none;opacity:1}
+/* 조각 */
+.ts{font-size:13px;color:var(--sub);font-weight:600;margin:4px 2px 0}
+.card{background:#fff;border-radius:18px;padding:15px;margin-bottom:10px}
+.card h4{font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card h4 small{font-size:11.5px;color:var(--sub);font-weight:600}
+.chip{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:7px;font-size:11px;font-weight:800;background:var(--point-l);color:var(--point);white-space:nowrap}
+.chip.g{background:var(--pos-l);color:var(--pos)}.chip.w{background:var(--warn-l);color:var(--warn)}.chip.n{background:var(--neg-l);color:var(--neg)}.chip.m{background:#F2F4F6;color:var(--sub2)}.chip.nv{background:var(--nv-l);color:#02913F}.chip.k{background:var(--kk-l);color:#7A6A00}
+/* 600 */
+.c6{background:#fff;border-radius:20px;padding:16px;margin:6px 0 10px}
+.c6 .top{display:flex;justify-content:space-between;align-items:baseline}
+.c6 .top b{font-size:15px;font-weight:800}
+.c6 .top span{font-size:26px;font-weight:900;letter-spacing:-.03em}.c6 .top span small{font-size:14px;color:var(--sub);font-weight:700}
+.bar{height:10px;border-radius:5px;background:#F2F4F6;overflow:hidden;margin:8px 0 4px;position:relative}
+.bar i{display:block;height:100%;background:var(--point);border-radius:5px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.c6 .mon{font-size:12px;color:var(--sub2);font-weight:600;display:flex;justify-content:space-between}
+.c6 .rec{margin-top:10px;background:#F7F9FA;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--sub2)}
+.c6 .rec div{display:flex;justify-content:space-between;margin-top:4px;color:var(--ink);font-weight:700}
+.c6 .rec div b{color:var(--point)}
+/* 시간표 */
+.tl{position:relative;padding-left:52px}
+.tl .it{position:relative;padding:8px 0 8px 12px;border-left:2px solid #E5E8EB}
+.tl .it .hm{position:absolute;left:-52px;top:8px;width:42px;text-align:right;font-size:12px;font-weight:800;color:var(--sub2)}
+.tl .it::before{content:"";position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--point)}
+.tl .it.nv::before{border-color:var(--nv)}.tl .it.td::before{border-color:var(--warn)}
+.tl .it b{font-size:14px;font-weight:700;display:block;letter-spacing:-.01em}
+.tl .it span{font-size:12px;color:var(--sub);font-weight:600}
+.tl .gap{margin:2px 0;padding:10px 12px;border-radius:14px;background:var(--point-l);border:1.5px dashed var(--point);cursor:pointer;display:block;width:100%;text-align:left}
+.tl .gap b{font-size:13px;color:var(--point);font-weight:800;display:block}
+.tl .gap span{font-size:12px;color:var(--sub2);font-weight:600}
+.tl .gap .who{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+/* 지도 */
+.map{border-radius:14px;overflow:hidden;background:#EEF2F5;margin-top:8px}
+/* 포지션 */
+.pos{display:flex;gap:5px;margin:10px 0 6px;overflow:auto}.pos::-webkit-scrollbar{height:0}
+.pos button{flex:1;min-width:58px;background:#F7F9FA;border-radius:12px;padding:7px 0;text-align:center}
+.pos button b{display:block;font-size:16px;font-weight:800}.pos button span{font-size:11px;color:var(--sub2);font-weight:700}
+.pos button.on{background:var(--ink);color:#fff}.pos button.on span{color:#C9D1DA}
+.row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #F2F4F6;width:100%;text-align:left}
+.row:first-child{border-top:0}
+.av{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:var(--point-l);color:var(--point);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.row .tx span{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx b .chip{display:inline-flex;width:auto;margin-top:0;vertical-align:1px}
+.mini{height:30px;padding:0 10px;border-radius:9px;background:#F2F4F6;font-size:12px;font-weight:800;color:var(--sub2);white-space:nowrap}
+.mini.b{background:var(--point);color:#fff}.mini.k{background:var(--kk);color:#191F28}.mini.done{background:var(--pos-l);color:var(--pos)}
+/* 카톡 */
+.kk-h{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.kk-h i{font-style:normal;width:26px;height:26px;border-radius:8px;background:var(--kk);display:flex;align-items:center;justify-content:center;font-size:14px}
+.auto{border:1.5px solid var(--pos);}
+.msgp{background:#B2C7DA;border-radius:14px;padding:12px;margin-top:8px}
+.bub{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:12.5px;line-height:1.6;max-width:92%;white-space:pre-line}
+.bub.at{border-top:22px solid var(--kk);border-radius:12px;position:relative}
+.bub.at::before{content:"알림톡 도착";position:absolute;top:-18px;left:10px;font-size:11px;font-weight:800;color:#3C3300}
+.btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:14px;background:var(--point);color:#fff;font-size:14.5px;font-weight:800;width:100%}
+.btn.k{background:var(--kk);color:#191F28}.btn.g{background:#F2F4F6;color:var(--sub2)}.btn.l{background:var(--point-l);color:var(--point)}
+.note{font-size:11.5px;color:var(--sub);line-height:1.6;margin:8px 2px 0}
+.tg{width:40px;height:24px;border-radius:12px;background:#E5E8EB;position:relative;flex:0 0 40px}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tg.on{background:var(--pos)}.tg.on::after{left:19px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:88%;overflow:auto}
+.sheet h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.sheet p{font-size:12.5px;color:var(--sub2);margin:5px 0 8px;line-height:1.55}
+.toast{position:absolute;left:16px;right:16px;top:50px;pointer-events:none;background:#191F28;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.5;z-index:6}
+.prog{display:flex;gap:3px;margin:8px 0}.prog i{flex:1;height:4px;border-radius:2px;background:#E5E8EB}.prog i.on{background:var(--kk)}.prog i.dn{background:var(--pos)}
+/* PC */
+.pc{width:1280px;max-width:100%;height:800px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:400px 420px 1fr;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.12);border:1px solid var(--line)}
+.pane{overflow:auto;padding:16px}.pane+.pane{border-left:1px solid var(--line)}
+.cw h2{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.steps{display:flex;margin:10px 0}
+.steps span{flex:1;text-align:center;font-size:11px;font-weight:800;color:#B0B8C1;padding:6px 0;border-bottom:3px solid #E5E8EB}
+.steps span.d{color:var(--sub2);border-color:var(--point-l)}.steps span.c{color:var(--point);border-color:var(--point)}
+</style></head>
+<body>
+<div class="head">
+  <h1>APEX 목각 · 오늘 = 600클럽 한 판</h1>
+  <p>시간표(약속 + 🟢 네이버 + 할 일) · 빈 시간에 근처 걸 분 · 포지션별 걸 분 · 💬 오늘 보낼 카톡(알림톡은 저절로 · 나머지는 반자동)을 한 화면에.<br>
+  누르면 움직입니다. 이름·숫자·시각은 모두 견본입니다. 짝 그림: <code>docs/mokgak/누구나판.html</code></p>
+</div>
+<div class="pickbar" id="pick"></div>
+<div class="stage" id="stage"></div>
+<script>
+/* ── 단계 — 사장님 말씀(2026-12-12)대로: PC = 청약 · CS = 증권전달·소개·고객관리 ── */
+var POS=[{k:'TA',e:'☎️',t:'TA',s:'전화로 약속'},{k:'AP',e:'🤝',t:'AP',s:'만남 · 보장분석 · 제안'},{k:'PC',e:'✍️',t:'PC',s:'청약'},{k:'CS',e:'🛡',t:'CS',s:'증권전달 · 소개 · 고객관리'}];
+/* 600클럽 점수 — 앱 home-v2.js C6_PT 와 같은 값(통화 1 · 만남 3 · 계약 5 · 증권 3 · SNS 5). 여기서 다시 정하지 않음 */
+var PT={ta:1,meet:3,con:5,pol:3,sns:5};
+var PPL={
+ TA:[['홍길순','DB 배정 2일째 · 첫 통화','역삼동',1],['홍길자','거절 41일 · 소식 3번 읽음','선릉',1],['홍민준','부재 2번 · 3일 지남','서초동',0],['홍서연','소개 받음 · 첫 통화','잠실',0]],
+ AP:[['홍길동','오늘 11:00 만남 · 증권 3건 받음','역삼동',1],['홍지우','보장분석 끝 · 제안 날 잡기','논현동',0]],
+ PC:[['홍길수','오늘 14:00 청약 · 서류 챙기기','서초동',1],['홍예린','청약 전날 · 알릴 의무 안내','방배동',0]],
+CS:[['홍길영','증권 나옴 · 전달 안 함 3일째','역삼동',1],['홍길남','유지 13개월 · 석 달 전화 차례','선릉',1],['홍하은','청구 서류 받음 · 접수 확인','대치동',0],['홍도윤','생일 내일','역삼동',0]]
+};
+var SCHED=[
+ ['09:30','nv','팀 미팅','🟢 네이버 · 사무실'],
+ ['11:00','ap','홍길동 · AP 만남','역삼동 · 보장분석 전&후 챙김'],
+ ['gap','11:50 ~ 13:40 빈 시간','근처 걸 분 3 — 들르면 만남 +3P씩'],
+ ['14:00','pc','홍길수 · PC 청약','서초동 · 서류 · 알릴 의무'],
+ ['16:00','td','할 일 · 홍하은 청구 서류 접수','📋 내 할 일'],
+ ['19:00','nv','개인 일정','🟢 네이버 · 이름만 보입니다']
+];
+var KAUTO=[ /* 알림톡 — 정보성만 · 검수 통과 템플릿 · 저녁에 한 번 */
+ {who:'홍길동',tpl:'약속 확인',when:'내일 약속 하루 전',txt:'[약속 확인]\n홍길동 고객님, 내일(12/13) 오후 3시 역삼동에서 뵙기로 한 일정 안내드립니다.\n바뀌셔야 하면 이 번호로 편히 말씀 주세요.\n\n담당 설계사 ○○○'},
+ {who:'홍예린',tpl:'약속 확인',when:'내일 약속 하루 전',txt:'[약속 확인]\n홍예린 고객님, 내일(12/13) 오전 10시 일정 안내드립니다.\n\n담당 설계사 ○○○'},
+ {who:'홍길영',tpl:'증권 발송 안내',when:'증권 나온 날',txt:'[증권 안내]\n홍길영 고객님, 가입하신 계약의 증권이 발행되었습니다.\n직접 찾아뵙고 전해 드리려 합니다 — 편한 날을 알려 주세요.\n\n담당 설계사 ○○○'},
+ {who:'홍하은',tpl:'청구 접수 확인',when:'청구 서류 받은 날',txt:'[청구 접수]\n홍하은 고객님, 보내 주신 청구 서류를 받았습니다.\n접수 후 진행 상황을 다시 알려 드리겠습니다.\n\n담당 설계사 ○○○'}
+];
+var KHAND=[ /* 반자동 — 안부 · 권유 · 축하 · 소식 (광고성 · 사람 말이 필요한 것) */
+ {who:'홍도윤',why:'생일 내일',txt:'도윤 님, 내일이 생신이시죠? 🎂\n바쁘시겠지만 하루만큼은 푹 쉬시고 좋은 분들과 맛있는 것 드세요.\n늘 건강하시길 바랄게요!'},
+ {who:'홍길남',why:'CS 13개월 · 안부',txt:'길남 님, 잘 지내셨어요? 날이 많이 추워졌네요.\n그동안 병원 다녀오신 일은 없으셨는지 궁금해서 연락드렸어요.\n혹시 청구할 일 있으시면 사진만 보내 주셔도 제가 챙겨 드릴게요.'},
+ {who:'홍길자',why:'거절 고객 소식',txt:'길자 님, 지난번에 보내 드린 소식 잘 보셨나요?\n이번 주엔 실손 바뀌는 이야기가 많던데, 궁금하신 것 있으시면 편하게 물어보세요.'},
+ {who:'홍길순',why:'TA 전 인사',txt:'안녕하세요, 길순 님. 이번에 보험 점검 도와드리게 된 ○○○입니다.\n오늘 오후에 잠깐 전화 드려도 괜찮을까요?'}
+];
+var S={v:'today',pos:'TA',done:{},sent:{},auto:{},gap:false,sheet:null,q:0,toast:'',alim:true,cust:'홍길동'};
+KAUTO.forEach(function(x,i){S.auto[i]=true;});
+function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pts(){var p=12;Object.keys(S.done).forEach(function(k){if(S.done[k])p+=S.done[k];});return p;}
+
+function c6(){
+  var p=pts(),goal=30,rest=Math.max(0,goal-p);
+  var h='<div class="c6"><div class="top"><b>🏆 오늘 600클럽</b><span>'+p+'<small> / '+goal+'P</small></span></div>';
+  h+='<div class="bar"><i style="width:'+Math.min(100,p/goal*100)+'%"></i></div>';
+  h+='<div class="mon"><span>이번 달 412 / 600P · 견본</span><span>지금쯤 와야 할 자리 390P ✓</span></div>';
+  if(rest>0){
+    var m=Math.min(2,Math.ceil(rest/PT.meet)),r2=Math.max(0,rest-m*PT.meet);
+    h+='<div class="rec">🤖 남은 '+rest+'P — 이것만 하면 달성<div><span>🤝 빈 시간에 근처 '+m+'분 들르기</span><b>+'+(m*PT.meet)+'P</b></div>'+(r2?'<div><span>📞 통화 '+r2+'통</span><b>+'+r2+'P</b></div>':'')+'</div>';
+  }else h+='<div class="rec" style="color:var(--pos)">오늘 목표 달성 🎉 — 더 하면 이번 달 600P가 빨라져요</div>';
+  return h+'</div>';
+}
+function mapSvg(big){
+  var w=big?380:326,hh=big?220:150;
+  var pins=[[0.22,0.32,'11:00','길동','#3182F6'],[0.4,0.55,'근처','길영','#D97706'],[0.52,0.3,'근처','길남','#D97706'],[0.36,0.78,'근처','길순','#D97706'],[0.78,0.62,'14:00','길수','#3182F6']];
+  var s='<svg viewBox="0 0 '+w+' '+hh+'" width="100%" style="display:block"><rect width="'+w+'" height="'+hh+'" fill="#EEF2F5"/>';
+  for(var i=1;i<7;i++)s+='<line x1="'+(w*i/7)+'" y1="0" x2="'+(w*i/7-14)+'" y2="'+hh+'" stroke="#fff" stroke-width="5"/>';
+  for(i=1;i<4;i++)s+='<line x1="0" y1="'+(hh*i/4)+'" x2="'+w+'" y2="'+(hh*i/4+8)+'" stroke="#fff" stroke-width="5"/>';
+  var path=S.gap?[0,2,1,3,4]:[0,4];
+  s+='<polyline fill="none" stroke="#3182F6" stroke-width="3" stroke-dasharray="'+(S.gap?'0':'6 5')+'" points="'+path.map(function(k){return pins[k][0]*w+','+pins[k][1]*hh;}).join(' ')+'"/>';
+  pins.forEach(function(p,k){if(!S.gap&&p[2]==='근처'){s+='<circle cx="'+p[0]*w+'" cy="'+p[1]*hh+'" r="6" fill="#fff" stroke="'+p[4]+'" stroke-width="2"/>';return;}
+    s+='<circle cx="'+p[0]*w+'" cy="'+p[1]*hh+'" r="9" fill="'+p[4]+'"/><text x="'+(p[0]*w+12)+'" y="'+(p[1]*hh+4)+'" font-size="11" font-weight="800" fill="#191F28">'+p[3]+' · '+p[2]+'</text>';});
+  return s+'</svg>';
+}
+function vToday(){
+  var h='<div class="ts">12월 12일 금요일 · 견본</div>'+c6();
+  /* 시간표 */
+  h+='<div class="card"><h4>📅 오늘 시간표 <small>약속 · <span class="chip nv">🟢 네이버</span> · 할 일 한 줄</small></h4><div class="tl" style="margin-top:8px">';
+  SCHED.forEach(function(x){
+    if(x[0]==='gap'){
+      h+='<button class="gap" data-act="gap"><b>🗺 '+x[1]+' — '+(S.gap?'들르는 길 넣음 ✓':'근처 걸 분 3')+'</b><span>'+(S.gap?'역삼 → 선릉 → 역삼 → 서초 · 지도에 그렸어요':'역삼·선릉 · 들르면 만남 +3P씩 · 눌러서 동선에 넣기')+'</span>'+
+        '<div class="who"><span class="chip w">📜 홍길영 증권</span><span class="chip w">🛡 홍길남 CS</span><span class="chip w">☎️ 홍길순 TA</span></div></button>';return;}
+    h+='<div class="it '+(x[1]==='nv'?'nv':x[1]==='td'?'td':'')+'"><span class="hm">'+x[0]+'</span><b>'+E(x[2])+'</b><span>'+E(x[3])+'</span></div>';});
+  h+='</div><div class="map">'+mapSvg()+'</div><div class="note">지도는 그림입니다 — 실제로는 지금 오늘 「🚗 동선」(카카오맵 · 거리 재기) 그대로 씁니다.</div></div>';
+  /* 포지션 */
+  h+='<div class="card"><h4>👥 포지션별 오늘 걸 분 <small>600클럽 권유만큼</small></h4><div class="pos">';
+  POS.forEach(function(p){h+='<button data-act="pos" data-k="'+p.k+'" class="'+(S.pos===p.k?'on':'')+'"><b>'+PPL[p.k].length+'</b><span>'+p.e+' '+p.t+'</span></button>';});
+  var P=POS.filter(function(p){return p.k===S.pos;})[0];
+  h+='</div><div style="font-size:12px;color:var(--sub2);font-weight:700;margin:2px 2px 4px">'+P.e+' '+P.t+' = '+P.s+'</div>';
+  PPL[S.pos].forEach(function(r,i){var id=S.pos+i,d=S.done[id];
+    var gain=S.pos==='TA'?PT.ta:S.pos==='PC'?PT.con:(S.pos==='CS'&&i===0)?PT.pol:PT.meet;
+    h+='<div class="row"><button class="av" data-act="cust" data-n="'+r[0]+'">'+r[0].slice(-1)+'</button><button class="tx" data-act="cust" data-n="'+r[0]+'" style="text-align:left"><b>'+r[0]+(r[3]?' <span class="chip w">근처</span>':'')+'</b><span>'+E(r[1])+' · '+r[2]+'</span></button>'+
+      (d?'<span class="mini done">+'+d+'P ✓</span>':'<button class="mini b" data-act="done" data-id="'+id+'" data-p="'+gain+'">했어요 +'+gain+'</button>')+'</div>';});
+  h+='</div>';
+  /* 카톡 요약 */
+  var na=KAUTO.filter(function(x,i){return S.auto[i];}).length,nh=KHAND.length-Object.keys(S.sent).length;
+  h+='<button class="card" data-act="v" data-v="kakao" style="display:block;width:100%;text-align:left"><div class="kk-h"><i>💬</i><b style="font-size:15px">오늘 보낼 카톡 '+(na+KHAND.length)+'건</b></div>'+
+    '<div style="display:flex;gap:6px"><span class="chip g">🤖 알림톡 '+na+' · 오후 6시 저절로</span><span class="chip k">✋ 내가 보낼 것 '+nh+'</span></div><div class="note">눌러서 보기 ›</div></button>';
+  return h;
+}
+function vKakao(){
+  var h='<div style="display:flex;align-items:center;gap:8px;margin:4px 0 10px"><button data-act="v" data-v="today" style="font-size:22px;color:var(--sub)">‹</button><b style="font-size:20px;letter-spacing:-.02em">💬 오늘 보낼 카톡</b></div>';
+  h+='<div class="card auto"><h4>🤖 알림톡 — 저절로 <small>오후 6시에 한 번</small></h4><div class="note" style="margin-top:4px">정보성 안내만(약속 확인 · 증권 · 청구 접수). 검수를 통과한 틀에 이름·날짜만 끼웁니다. 빼실 분은 끄세요.</div>';
+  KAUTO.forEach(function(x,i){h+='<div class="row"><div class="av" style="background:var(--pos-l);color:var(--pos)">'+x.who.slice(-1)+'</div><button class="tx" data-act="prev" data-i="'+i+'" style="text-align:left"><b>'+x.who+' · '+x.tpl+'</b><span>'+x.when+' · 미리 보기 ›</span></button><button data-act="auto" data-i="'+i+'"><div class="tg'+(S.auto[i]?' on':'')+'"></div></button></div>';});
+  h+='<button class="btn l" style="margin-top:8px;height:42px" data-act="v" data-v="alim">⚙️ 알림톡 설정 · 틀 · 보내는 시각</button></div>';
+  h+='<div class="card"><h4>✋ 반자동 — 내가 보냄 <small>안부 · 축하 · 권유 · 소식</small></h4><div class="note" style="margin-top:4px">앱이 말을 만들어 두면, 고쳐서 카톡으로 보냅니다. 내 카톡에서 내 이름으로 갑니다.</div>';
+  KHAND.forEach(function(x,i){var s=S.sent[i];h+='<div class="row"><div class="av" style="background:var(--kk-l);color:#7A6A00">'+x.who.slice(-1)+'</div><div class="tx"><b>'+x.who+'</b><span>'+x.why+'</span></div>'+(s?'<span class="mini done">보냄 ✓</span>':'<button class="mini k" data-act="one" data-i="'+i+'">보내기</button>')+'</div>';});
+  var left=KHAND.length-Object.keys(S.sent).length;
+  h+=left?'<button class="btn k" style="margin-top:10px" data-act="queue">한 분씩 차례로 보내기 ('+left+') ›</button>':'<div class="btn g" style="margin-top:10px">오늘 보낼 것 다 보냈어요 🎉</div>';
+  h+='</div><div class="note">⛔ 개인 카톡으로 저절로 보내기(매크로)는 만들지 않습니다 — 카카오 약관 위반이라 계정이 정지될 수 있습니다.<br>상품 권유가 들어간 글은 광고라 알림톡으로 못 갑니다(검수 반려) — 그래서 반자동 칸에 둡니다.</div>';
+  return h;
+}
+function vAlim(){
+  var h='<div style="display:flex;align-items:center;gap:8px;margin:4px 0 10px"><button data-act="v" data-v="kakao" style="font-size:22px;color:var(--sub)">‹</button><b style="font-size:20px;letter-spacing:-.02em">⚙️ 알림톡 설정</b></div>';
+  h+='<div class="card"><h4>연결</h4>'+
+    '<div class="row"><div class="av" style="background:var(--kk)">💬</div><div class="tx"><b>카카오톡 채널 · 우리 지점</b><span>GA 가 채널 하나 · 보내는 글 아래 「담당 설계사 ○○○」</span></div><span class="chip w">연결 전 · 견본</span></div>'+
+    '<div class="row"><div class="av">📨</div><div class="tx"><b>보내는 업체 · 솔라피</b><span>지금 채용 문자에 쓰는 그 업체 · 같은 열쇠</span></div><span class="chip m">문자만 연결</span></div>'+
+    '<div class="row"><button class="tx" data-act="alim" style="text-align:left"><b>알림톡 저절로 보내기</b><span>꺼 두면 전부 반자동 칸으로</span></button><button data-act="alim"><div class="tg'+(S.alim?' on':'')+'"></div></button></div></div>';
+  h+='<div class="card"><h4>틀(템플릿) <small>카카오 검수를 받아야 씁니다</small></h4>';
+  [['약속 확인','약속 하루 전','검수 받을 것'],['증권 발송 안내','증권 나온 날','검수 받을 것'],['청구 접수 확인','청구 서류 받은 날','검수 받을 것'],['납입 안내','보험료 빠지기 전','검수 받을 것'],['생일 축하','—','❌ 정보성이 아니라 반자동']].forEach(function(t){
+    h+='<div class="row"><div class="tx"><b>'+t[0]+'</b><span>'+t[1]+'</span></div><span class="chip '+(t[2].charAt(0)==='❌'?'n':'m')+'">'+t[2]+'</span></div>';});
+  h+='</div><div class="card"><h4>보내는 시각</h4><div class="row"><div class="tx"><b>하루 한 번 · 오후 6시</b><span>밤 · 이른 아침에는 안 보냅니다 · 보내기 전에 오늘 화면에 먼저 보여 드림</span></div></div></div>';
+  h+='<div class="note">⚠ 틀 이름·검수 여부는 견본입니다. 실제 틀을 만들기 전에 카카오 비즈메시지 공식 기준을 확인합니다 — 2026년에 정보성 기준이 바뀌었다는 안내가 있습니다.</div>';
+  return h;
+}
+var VIEWS={today:vToday,kakao:vKakao,alim:vAlim};
+function sheetH(){
+  if(S.sheet==null)return '';
+  var x,h='<div class="dim" data-act="close"><div class="sheet">';
+  if(S.sheet.k==='prev'){x=KAUTO[S.sheet.i];
+    h+='<h3>'+x.who+' · '+x.tpl+'</h3><p>알림톡은 검수받은 틀 그대로 갑니다 — 여기서 글을 고칠 수 없습니다. 이름 · 날짜만 바뀝니다.</p><div class="msgp"><div class="bub at">'+E(x.txt)+'</div></div><button class="btn g" style="margin-top:12px" data-act="close">닫기</button>';}
+  else{
+    var list=S.sheet.k==='queue'?S.sheet.list:[S.sheet.i],cur=list[S.q];x=KHAND[cur];
+    h+=(list.length>1?'<div class="prog">'+list.map(function(k,j){return '<i class="'+(j<S.q?'dn':j===S.q?'on':'')+'"></i>';}).join('')+'</div>':'');
+    h+='<h3>'+x.who+' 님께 · '+x.why+'</h3><p>고칠 곳이 있으면 고치세요. [카톡으로 보내기]를 누르면 카톡이 열리고, <b>받는 분을 고른 뒤 보내기</b>를 한 번 누르시면 됩니다.</p>';
+    h+='<textarea style="width:100%;height:130px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;line-height:1.6">'+E(x.txt)+'</textarea>';
+    h+='<button class="btn k" style="margin-top:10px" data-act="send">카톡으로 보내기</button><div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" data-act="copy">복사만</button><button class="btn g" data-act="skip">'+(list.length>1&&S.q<list.length-1?'건너뛰기 ›':'닫기')+'</button></div>';}
+  return h+'</div></div>';
+}
+function phone(){
+  var h='<div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="body" id="pbody">'+VIEWS[S.v]()+'</div>';
+  h+='<div class="tabs">'+[['today','🏠','오늘'],['c','👥','고객'],['t','🧰','도구'],['l','🌱','배움'],['m','🙋','나']].map(function(t){return '<button data-act="v" data-v="'+(t[0].length>1?t[0]:'today')+'" class="'+(t[0]==='today'?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+'</button>';}).join('')+'</div>';
+  return h+sheetH()+(S.toast?'<div class="toast">'+E(S.toast)+'</div>':'')+'</div></div>';
+}
+function custPane(){
+  var n=S.cust,st=n==='홍길수'?2:n==='홍길영'||n==='홍길남'||n==='홍하은'||n==='홍도윤'?3:n==='홍길동'||n==='홍지우'?1:0;
+  var h='<div class="cw"><div style="font-size:12px;color:var(--sub);font-weight:700">📇 고객 창 — 판 X824 그대로 · 이름을 누르면 바뀝니다</div><h2 style="margin-top:6px">'+n+' <span class="chip">'+POS[st].e+' '+POS[st].t+' · '+POS[st].s+'</span></h2>';
+  h+='<div class="steps">'+POS.map(function(p,i){return '<span class="'+(i<st?'d':i===st?'c':'')+'">'+p.t+'</span>';}).join('')+'</div>';
+  h+='<div class="card" style="background:var(--point);color:#fff"><div style="font-size:12px;opacity:.85;font-weight:700">다음 ›</div><b style="font-size:17px">'+['약속 잡기 — TA 대본','보장분석 전&후 · 제안','청약 서류 · 알릴 의무','증권 직접 전하기 · 소개 여쭙기 · 석 달 안부'][st]+'</b></div>';
+  h+='<div class="card"><h4>이 단계 도구 <small>지금 apex-stage.js 도구 묶음에서</small></h4><div style="font-size:13px;color:var(--sub2);line-height:1.9;margin-top:6px">'+[['☎️ TA 스크립트','📞 30초 TA','💬 보낼 말'],['🔀 보장분석 전&후','🧭 상품전략기','📋 상담자료'],['🩺 고지체크','📝 상담카드','📜 증권 전달 미리 안내'],['📜 증권 전달','🙌 소개 여쭙기','📆 4년 유지관리','💰 청구·사후관리','💉 실비계산기']][st].join('<br>')+'</div></div>';
+  h+='<div class="card"><h4>보낼 카톡</h4><div style="font-size:13px;color:var(--sub2);margin-top:6px">'+(KAUTO.some(function(x){return x.who===n;})?'🤖 오늘 저녁 알림톡 1건 예정':'')+(KHAND.some(function(x){return x.who===n;})?'✋ 오늘 반자동 1건':'')+'&nbsp;</div></div>';
+  return h+'<div class="note">그 아래 보장 · 계약 · 서류 · 기록은 지금 고객 창 그대로입니다.</div></div>';
+}
+function pc(){
+  var keepV=S.v;S.v='today';var t=vToday();S.v=keepV;
+  t=t.split('<button class="card" data-act="v" data-v="kakao"')[0];
+  var parts=t.split('<div class="card"><h4>👥');
+  return '<div class="pc"><div class="pane">'+parts[0]+'</div><div class="pane"><div class="card"><h4>👥'+parts[1]+'<div style="height:10px"></div>'+vKakao().replace(/^<div style="display:flex[^]*?<\/div>/,'')+'</div><div class="pane">'+custPane()+'</div></div>';
+}
+var SIDE={
+ today:[['한 화면 · 다섯 칸','<ol><li><b>🏆 600클럽</b> — 점수 · 권유는 지금 오늘 화면 그대로(판 X708 · X768). 점수표는 앱 한 곳(C6_PT).</li><li><b>📅 시간표</b> — 약속 + <b>🟢 네이버</b>(판 X635) + 할 일을 시간순 한 줄로. 지금은 「내 캘린더」 에만 합쳐 보입니다.</li><li><b>🗺 빈 시간 → 근처 걸 분</b> <span style="color:var(--pur);font-weight:800">새로</span> — 약속 사이 빈 시간에 그 동네 걸 분을 끼워 넣고 동선을 다시 그립니다. 들르면 만남 +3P.</li><li><b>👥 포지션별 걸 분</b> — 판 X733 그대로. 이름을 누르면 고객 창.</li><li><b>💬 오늘 보낼 카톡</b> <span style="color:var(--pur);font-weight:800">새로</span> — 알림톡(저절로) · 반자동(내가)을 한 줄에.</li></ol>'],
+  ['효율 — 셋을 한 줄로 잇기','<p>시간표의 <b>빈 시간</b> → 동선이 <b>근처 고객</b>으로 채움 → 그 고객이 <b>600클럽 권유</b> → 다녀와 [했어요] 하면 <b>점수가 저절로</b>. 점선 상자를 눌러 보세요 — 지도가 바뀝니다.</p>'],
+  ['🟢 네이버 — 「누구나」 가 되려면','<p>지금은 <b>사장님 계정 하나</b>만 됩니다(서버 환경변수에 아이디 · 앱 비밀번호 한 벌). 설계사마다 쓰려면 각자 네이버 <b>앱 비밀번호</b>를 서버에 맡겨야 합니다 — 정하실 일입니다(아래).</p>']],
+ kakao:[['💬 알림톡 + 반자동 — 나누는 기준','<p><b>🤖 알림톡(저절로)</b>: 약속 확인 · 증권 발송 · 청구 접수 · 납입 안내처럼 <b>정보성</b>. 검수받은 틀에 이름 · 날짜만 끼우고, 하루 한 번 저녁에. 오늘 화면에 먼저 보여 드리고 빼고 싶은 분은 끕니다.</p><p><b>✋ 반자동(내가)</b>: 생일 · 안부 · 소식 · 권유. 앱이 말을 만들고(지금 「보낼 말 모음」 한 표 — apex-stage.js), 설계사가 고쳐서 <b>[카톡으로 보내기] → 받는 분 고르기 → 보내기</b>. 「한 분씩 차례로」 를 누르면 다음 분이 이어서 뜹니다.</p>'],
+  ['지켜야 할 것','<ul><li>상품 권유 · 혜택 문구는 알림톡 검수에서 반려됩니다 → 반자동.</li><li>개인 카톡 자동 발송(매크로) 안 만듦 — 계정 정지 위험.</li><li>보험 광고에 해당하는 글은 심의필이 따로 필요합니다 — 반자동 글에도 상품 이야기는 「보낼 말」 의 심의 통과 글만.</li><li>알림톡 글에 주민번호 · 병명 같은 민감한 것은 안 넣습니다.</li></ul>']],
+ alim:[['⚙️ 설정','<p>채널은 <b>GA · 지점 단위로 하나</b> — 설계사마다 채널을 만들면 검수 · 비용이 사람 수만큼 늘어납니다. 글 맨 아래에 「담당 설계사 ○○○」 를 넣어 누가 보낸 것인지 알게 합니다.</p><p>보내는 업체는 이미 쓰는 <b>솔라피</b>(채용 문자) — 알림톡도 같은 곳에서 보냅니다. 새 업체 계약이 필요 없습니다.</p><p>건마다 비용이 듭니다 — 금액은 업체 요금표를 보고 적겠습니다(지금 안 적음).</p>']],
+ pc:[['🖥 PC — 판 X824 를 넓힌 것','<p>왼쪽: 600클럽 · 시간표 · 지도 · 가운데: 포지션 걸 분 + 오늘 보낼 카톡 · 오른쪽: <b>고객 창</b>(판 X824 그대로). 가운데에서 이름을 누르면 오른쪽이 바뀝니다.</p>']]
+};
+var Q='<div class="box q"><h3>⚠ 정하실 것 둘</h3><p><b>① 단계 순서 — 사장님 말씀(2026-12-12)</b></p><div class="flowline"><span>미접촉·부재·거절</span><i>→</i><span>TA</span><i>→</i><span>AP 만남·보장분석·제안</span><i>→</i><span>PC 청약</span><i>→</i><span>CS 증권전달·소개·고객관리</span></div>'+
+ '<p>앱 단계표(apex-stage.js)는 지금 <b>PC = 「제안서 들고 다시 묻는 자리」 · CS = 「청약」</b>이고 순서도 PC → CS → 계약완료입니다. 대본 · 약속 문구 · 도구 묶음 약 300곳이 이 뜻으로 적혀 있습니다(10월에 CS 칸에 청약 도구 일곱을 더하실 때도 이 뜻이었습니다).</p>'+
+ '<p>그래서 고칠 때 — 지금 <b>PC 의 제안 대본은 AP 로</b>, <b>CS 의 청약 대본은 PC 로</b> 옮기고, CS 는 이미 한 묶음인 <b>계약완료 · 증권전달 · 소개완료</b> 줄에 「CS · 고객관리」 이름을 붙입니다(4년 유지관리가 이어짐).</p>'+
+ '<p>⚠ <b>팀 DB 를 세어 보니(2026-12-12)</b> — 「CS」 28분 · 「PC」 72분이 <b>모두 계약일이 비어 있습니다</b>. 팀이 앱 뜻대로 <b>CS = 청약 중</b>으로 써 왔다는 뜻입니다. 그대로 두고 이름만 바꾸면 청약 중인 28분이 「고객관리」 로 읽힙니다 — 옮기기(CS → PC) 전에 여쭙니다.</p>'+
+'<p><b>② 네이버 캘린더를 설계사마다</b> — 각자 앱 비밀번호를 서버에 맡기게 할까요, 사장님 · 지점장만 먼저 할까요?</p></div>';
+var PICK=[['today','🏠 오늘 한 판'],['kakao','💬 오늘 보낼 카톡'],['alim','⚙️ 알림톡 설정'],['pc','🖥 PC']];
+var MODE='phone';
+function render(){
+  var cur=MODE==='pc'?'pc':S.v;
+  document.getElementById('pick').innerHTML=PICK.map(function(x){return '<button data-pick="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('');
+  var side=(SIDE[cur]||[]).map(function(b){return '<div class="box"><h3>'+b[0]+'</h3>'+b[1]+'</div>';}).join('')+Q;
+  document.getElementById('stage').innerHTML=(MODE==='pc'?pc():phone())+'<div class="side">'+side+'</div>';
+}
+document.addEventListener('click',function(e){
+  var pk=e.target.closest('[data-pick]');
+  if(pk){var v=pk.getAttribute('data-pick');if(v==='pc')MODE='pc';else{MODE='phone';S.v=v;}S.sheet=null;S.toast='';render();history.replaceState(null,'','?v='+v);return;}
+  var a=e.target.closest('[data-act]');if(!a)return;
+  if(a.classList.contains('dim')&&e.target!==a)return; /* 시트 안 빈 곳을 누른 것 — 닫지 않음 */
+  var act=a.getAttribute('data-act'),i=+a.getAttribute('data-i');S.toast='';
+  if(act==='v'){S.v=a.getAttribute('data-v');if(MODE==='pc'&&S.v==='today'){}else if(MODE==='pc')MODE='phone';}
+  else if(act==='gap'){S.gap=!S.gap;if(S.gap)S.toast='빈 시간에 홍길영 · 홍길남 · 홍길순 님을 넣어 동선을 다시 그렸어요 (그림)';}
+  else if(act==='pos'){S.pos=a.getAttribute('data-k');}
+  else if(act==='done'){S.done[a.getAttribute('data-id')]=+a.getAttribute('data-p');S.toast='+'+a.getAttribute('data-p')+'P — 600클럽에 더했어요';}
+  else if(act==='cust'){S.cust=a.getAttribute('data-n');if(MODE!=='pc')S.toast=S.cust+' 님 고객 창이 이 자리에 뜹니다 (판 X814 그대로)';}
+  else if(act==='auto'){S.auto[i]=!S.auto[i];S.toast=KAUTO[i].who+' 님 알림톡 '+(S.auto[i]?'보냄':'뺌 — 반자동 칸으로도 안 갑니다');}
+  else if(act==='prev'){S.sheet={k:'prev',i:i};}
+  else if(act==='one'){S.sheet={k:'one',i:i};S.q=0;}
+  else if(act==='queue'){var L=[];KHAND.forEach(function(x,k){if(!S.sent[k])L.push(k);});S.sheet={k:'queue',list:L};S.q=0;}
+  else if(act==='send'||act==='skip'||act==='copy'){
+    var list=S.sheet.k==='queue'?S.sheet.list:[S.sheet.i],cur=list[S.q];
+    if(act==='copy'){S.toast='복사했어요 — 카톡에 붙여 넣으세요';render();return;}
+    if(act==='send'){S.sent[cur]=1;S.toast='카톡이 열립니다 → 받는 분 고르기 → 보내기 (그림)';}
+    if(S.q<list.length-1)S.q++;else S.sheet=null;
+  }
+  else if(act==='alim'){S.alim=!S.alim;S.toast='알림톡 저절로 보내기 '+(S.alim?'켬':'끔 — 전부 반자동 칸으로');}
+  else if(act==='close'){S.sheet=null;}
+  var keep=document.getElementById('pbody'),y=keep?keep.scrollTop:0;render();var nb=document.getElementById('pbody');if(nb&&act!=='v')nb.scrollTop=y;
+});
+(function(){var m=location.search.match(/[?&]v=([a-z]+)/);if(m){if(m[1]==='pc')MODE='pc';else if(VIEWS[m[1]])S.v=m[1];}render();})();
+</script>
+</body></html>

@@ -57,7 +57,11 @@ const srv = http.createServer((rq, rs) => {
   rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(rs);
 });
-const 메뉴선 = 90;
+/* 판 X863 — 상담 도구를 15칸 → 7칸으로 묶어 메뉴 줄이 99 → 91 로 줄었습니다. 박은 수(90)는 <b>메뉴를 줄이면</b> 울어서
+   지키려던 뜻(「메뉴 줄마다 단추가 선다」)이 아니라 「메뉴가 이만큼 길다」 를 쟀습니다(8번). 이제 <b>줄 수만큼 섰나</b>를 잽니다.
+   판 X869 · X870 — 콘텐츠 · 광고도 묶자 바닥으로 박아 둔 80 이 또 울었습니다(74줄). 같은 실수를 두 번 하지 않게 바닥을
+   <b>앱의 메뉴 표가 세는 칸 수</b>에 견줍니다 — 서랍이 덜 그려지면 울고, 메뉴를 줄여서는 안 웁니다 */
+const 메뉴몫 = 0.9;
 /* 폰에서 ⭐ 칸이 홈을 얼마나 늘려도 되나 — 재어 보니 여덟 칸에 +54px 입니다.
    홈 눈금은 2,870px 이고 지금 2,726px 이라 남은 자리가 144px 뿐입니다. */
 const 폰늘선 = 90;   /* 재어 보니 103칸 — 등급에 따라 좀 줄어들 수 있어 낮게 잡습니다 (8번) */
@@ -155,9 +159,11 @@ const SEED = () => {
     const bs = [].slice.call(document.querySelectorAll('.nav-stg'))
                  .filter(x => x.getBoundingClientRect().height > 0);
     return { 수: bs.length, 작: bs.filter(x => x.getBoundingClientRect().height < 44).length,
-             줄: document.querySelectorAll('.nav-row').length };
+             줄: document.querySelectorAll('.nav-row').length,
+             /* 앱이 아는 「메뉴에 서야 할 칸」 — 숨긴 갈래 · 숨긴 칸 · 등급에 막힌 칸을 뺀 수 (여기 따로 안 적습니다 · 5번) */
+             표: (window.TABS || []).filter(g => !g.hide).reduce((n, g) => n + (g.items || []).filter(t => !t.hide && (typeof navItemOf !== 'function' || navItemOf(t.id))).length, 0) };
   });
-  is(a.수 >= 메뉴선, '  🗂 전체에서 <b>' + a.수 + '칸</b>에 단추가 선다 (메뉴 줄 ' + a.줄 + ' · 선 ' + 메뉴선 + ')');
+  is(a.줄 >= Math.floor(a.표 * 메뉴몫) && a.수 >= a.줄, '  🗂 전체에서 <b>' + a.수 + '칸</b>에 단추가 선다 (메뉴 줄 ' + a.줄 + ' · 앱 표 ' + a.표 + '칸의 ' + Math.round(메뉴몫 * 100) + '% 이상이어야)');
   is(a.작 === 0, '  44px 못 미치는 단추 ' + a.작 + '개 (판 X146·X147)');
 
   head('[2] ★ 고르개가 <b>상담 순서 그대로</b> 선다 — 차례는 APEX_STAGE.order 한 곳');

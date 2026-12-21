@@ -76,6 +76,7 @@
       '.tm2 .tmr-s{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--sub2)}',
       '.tm2 .tmr-s .ok{color:var(--pr);font-weight:700}.tm2 .tmr-s .no{color:var(--sub3)}',
       '.tm2 .tmr-s em{font-style:normal;font-weight:700;color:var(--warn)}',
+      '.tm2 .tmr-s em.gp{color:#F04452}',   /* 판 X691 */
       '.tm2 .box{background:#fff;border:1px solid #EEF0F2;border-radius:18px;padding:16px}',
       '.tm2 .box+.box{margin-top:10px}',
       '.tm2 .big{font-size:19px;font-weight:800;line-height:1.35}',
@@ -139,6 +140,7 @@
       goal: pr ? (+pr.goal_prem || 0) : (PF.loaded ? 0 : null), act: pr ? (+pr.act_prem || 0) : (PF.loaded ? 0 : null),
       exp: won == null ? null : Math.round(won / 10000),
       call: call, promo: promo, n: nList[id] == null ? null : nList[id],
+      gp: T(function () { return g.HOME_V2.infoGapOf(id); }, null),   /* 판 X691 — 고객 정보 빈칸(배정 DB · 오늘 화면 자비스와 같은 자) · 못 읽으면 null */
       zero: ready() ? !(promo || (row && row.last === gday) || call) : null
     };
   }
@@ -163,7 +165,8 @@
       (t.goal ? '<div class="tmr-v">' + man(t.act || 0) + ' / ' + man(t.goal) + '</div>' : (t.goal === 0 ? '<div class="tmr-v w">목표 없음</div>' : '<div class="tmr-v">…</div>')) + '</div>' +
       '<div class="tmr-bar"><i class="act" style="width:' + w(t.act) + '%"></i><i class="exp" style="width:' + w(t.exp) + '%"></i>' + (t.goal ? '<span class="gl" style="left:' + Math.min(99.5, w(t.goal)) + '%"></span>' : '') + '</div>' +
       '<div class="tmr-s"><span>📞 ' + (t.call == null ? '…' : t.call) + '</span>' + (t.n != null ? '<span>오늘 챙길 ' + t.n + '</span>' : '') +
-      '<span class="' + (t.promo ? 'ok' : 'no') + '">📣 ' + (t.promo ? '올림' : '아직') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') + '</div></button>';
+      '<span class="' + (t.promo ? 'ok' : 'no') + '">📣 ' + (t.promo ? '올림' : '아직') + '</span>' + (t.zero ? '<em>오늘 활동 0</em>' : '') +
+      (t.gp && t.gp.n ? '<em class="gp">⚠ 고객 정보 빈칸 ' + t.gp.n + '분</em>' : '') + '</div></button>';
   }
   function teamHtml() {
     var L0 = team();

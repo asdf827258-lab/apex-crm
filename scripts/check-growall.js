@@ -18,7 +18,11 @@ const G = rd('app/apex-grow.js'), IX = rd('app/index.html');
 const ids = {}, grow = [];
 const tm = IX.match(/\{group:'성장',items:\[([\s\S]*?)\n \]\}/);
 (IX.match(/\{id:'([a-z0-9_]+)'/g) || []).forEach(m => { ids[m.slice(5, -1)] = 1; });
-if (tm) (tm[1].match(/\{id:'([a-z0-9_]+)'[^\n]*/g) || []).forEach(m => { if (!/hide:true/.test(m)) grow.push(m.match(/id:'([a-z0-9_]+)'/)[1]); });   // 숨긴 칸(hide:true)은 메뉴에 안 서므로 빼고
+/* 판 X871 — 성장 17칸을 메뉴에서 「성장 로드맵」 한 칸으로 묶었습니다. 묶인 열넷은 목록에서 숨고 <b>전체 과목으로만</b> 찾아 들어가므로
+   이제 숨긴 칸이야말로 전체 과목에 다 서야 합니다. 예전처럼 숨긴 칸을 빼면 자가 0칸을 재며 눈이 멉니다(8번).
+   예외 하나: helpme(무엇을 할지 모르겠다면)는 판 X871 전부터 숨어 있었고 「도와줘」 단추로 엽니다 — 공부 과목이 아닙니다. */
+const GROW_EXEMPT = ['helpme'];
+if (tm) (tm[1].match(/\{id:'([a-z0-9_]+)'[^\n]*/g) || []).forEach(m => { const id = m.match(/id:'([a-z0-9_]+)'/)[1]; if (GROW_EXEMPT.indexOf(id) < 0) grow.push(id); });
 
 const store = {};
 const ctx = { console, JSON, Math, Object, Array, String,
@@ -29,8 +33,10 @@ ctx.window = ctx; vm.createContext(ctx);
 try { vm.runInContext(G, ctx); } catch (e) { console.log('    ' + e.message); }
 
 console.log('📚 성장 로드맵 「전체 과목」 (판 X644)');
-console.log('\n[1] 넷째 장');
-is(/\['path','🪜 한 길','순서대로 · 교육'\],\['know','🧰 매번','찾아 쓰기'\],\['cust','🤝 고객 앞','같이 보기'\],\['all','📚 전체 과목'/.test(G) && /if\(GR\.tab==='all'\)return h\+grAllHtml\(\);/.test(G), '장 넷 — 한 길 · 매번 · 고객 앞 · 📚 전체 과목');
+console.log('\n[1] 🎓 정착 4주 교과서 맨 아래 — 접힌 📚 전체 과목 (판 X939 · 🌱 성장 과정 화면은 걷음)');
+is(/<details class="t-card gr-all"/.test(G) && /<summary>📚 전체 과목/.test(G) && /\+grAllHtml\(\)\+'<\/details>'/.test(G), '📚 전체 과목이 접힌 칸으로 선다');
+is(/function renderSinipPage\(\)\{[\s\S]{0,1600}?grAllPane\(\)/.test(IX) && !/function renderGrow\(/.test(G), '그 칸은 <b>교과서 화면 맨 아래</b>에 서고, 성장 과정 화면(renderGrow)은 없다');
+is(!/var GR_LV=|var GR_KNOW=|var GR_CUST=/.test(G), '옛 로드맵 표(레벨 · 매번 · 고객 앞)가 남지 않음');
 
 console.log('\n[2] 과목 일곱');
 const S = ctx.GR_SUBJ || [];
@@ -44,7 +50,7 @@ is(acad.length >= 11 && !noAcad.length, '교재 장 ' + acad.length + '개가 GR
 is(S.every(x => (x.it || []).every(i => i[1] && !/\d\s*(%|원|만|억|배)/.test(i[1]))), '줄마다 한 줄 설명 · 금액 · 비율 숫자 없음');
 
 console.log('\n[3] 빠짐 없이');
-const cover = grow.filter(x => x !== 'edu' && all.indexOf(x) < 0);
+const cover = grow.filter(x => x !== 'sinip' && all.indexOf(x) < 0);   /* 판 X939 — 대표 칸(교과서)은 이 목록의 주인 */
 is(grow.length > 5 && !cover.length, '성장 묶음 메뉴 ' + (grow.length - 1) + '칸이 전체 과목에 다 섬' + (cover.length ? ' ← 빠짐: ' + cover.join(', ') : ''));
 
 console.log('\n[4] 체크는 한 길과 같은 자리');
@@ -54,8 +60,11 @@ is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단�
 is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
 is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
 
-console.log('\n[5] 한 길 Lv.1');
-is((ctx.GR_LV || [])[1] && ctx.GR_LV[1].st.some(s => s.go === 'talkbook'), 'Lv.1 첫 전화 · 첫 상담에 📖 화법 한 권');
+console.log('\n[5] 한 길 — 🎓 정착 4주 → 🎓 전문가 2주 (판 X1038 · 처음 X888 · X963 은 셋이었음 — 변액 · 리스크 매니저는 그 7 · 8일차를 더 깊게)');
+const P = ctx.GR_PATH || [];
+is(P.length === 2 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'ex' && /grOpen\('acad','EX'\)/.test(P[1].open),
+   '① 정착 4주 교과서(go sinip) → ② 전문가 2주(아카데미 #EX) ← ' + P.map(x => x.k).join(' → '));
+is(all.indexOf('sinip') < 0 && /'sinip':'';\}/.test(IX.match(/function csgHostOf[^\n]*/)[0] || ''), '정착 4주 교과서는 전체 과목의 <b>주인</b> — 목록에 또 안 서고, 숨긴 형제 화면의 띠가 교과서로 돌아간다');
 
-console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 공부할 수 있는 것 전부를 과목 일곱으로 한눈에 · 체크는 한 길과 한 자리');
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 🎓 정착 4주 교과서가 대표 칸 · 공부할 수 있는 것 전부는 그 맨 아래 과목 일곱으로');
 process.exit(bad ? 1 : 0);

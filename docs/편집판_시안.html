@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko" data-theme="light"><meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<!-- 🌗 흰색 고정 — 사장님 말씀 2026-10-03. 폰을 다크로 켜 두셔도 이 쪽은 안 바뀝니다 (check-lightmode) -->
+<title>편집판 시안 — 사장님이 주신 PDF 에서 잰 색</title>
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  편집판 시안 (판 X713)
+
+  사장님 말씀 (2026-12-03) —
+   「캐릭터 수정하고, 입력하는 칸도 전부 재구성하고 글씨 자간 등 테마 아예
+     바꾸고 싶은데 잠시만 색상 디자인을 참조해서 웹사이트 꾸민것처럼
+     예쁘게 만들어서 해줘 전체적인 테마를」
+
+  주신 것 — 「미리비즈 커뮤니케이션 · 마케팅 트렌드 보고서」 PDF 9쪽 (1440x810pt).
+
+  ★ 여기 적힌 hex 는 <b>눈으로 고른 것이 아닙니다.</b>
+    아홉 쪽을 40dpi 그림으로 펴서 <b>점 1,166,400개를 세어</b> 나온 값입니다.
+    옆에 적힌 % 는 아홉 쪽 전체에서 그 색이 차지한 넓이입니다.
+    그래서 「주황이 어떤 주황인가」 를 지어낼 일이 없습니다 (CLAUDE.md 1번).
+
+  ★ 이 파일은 <b>점검이 읽습니다</b> — check-baed.js 가 여기 적힌 값만
+    테마에 쓰였는지 그때그때 견줍니다. 자 안에 색을 베껴 적지 않습니다 (5번).
+    docs/토스판_사본.html 이 옛 테마에 대해 하던 일과 같은 자리입니다.
+
+  ⚠ 재어 보니 <b>유채색은 주황 하나뿐</b>이었습니다. 파랑·초록·보라가 한 점도
+    없습니다 (채도 0.25 넘는 점 가운데 주황 밖은 전부 사진의 검정 언저리).
+    그래서 이 테마는 <b>주황 하나 · 검정 하나 · 회색 다섯</b>으로 섭니다.
+  ════════════════════════════════════════════════════════════════════════
+-->
+<style>
+:root{
+  /* ── 잰 값 그대로 ───────────────────────────────────────────── */
+  --e-ora:#FF7B0F;      /* 11.04% · 머리띠 · 번호 · 채움 — 유일한 밝은 색 */
+  --e-ora-p:#DF6B0D;    /*  0.10% · 눌린 주황 */
+  --e-ora-l:#F6A05A;    /*  0.14% · 옅은 주황 — 탭에서 번호를 파낸 색 */
+  --e-ora-ll:#EEC09A;   /*  0.11% · 더 옅은 주황 */
+  --e-ora-d:#A54F09;    /*  0.10% · 짙은 주황 — 흰 바탕 위 글씨용 (대비 5.64) */
+  --e-ink:#000000;      /*  5.49% · 글씨 · 오른쪽 검정 블록 · 가름선 */
+  --e-ink2:#292929;     /*  0.22% · 한 겹 연한 잉크 */
+  --e-sub:#505050;      /*  0.82% · 보조 글씨 (흰 위 8.06 · 회색 위 6.46) */
+  --e-mute:#949494;     /*  0.68% · 흐린 것 — ⛔ 글씨로 쓰면 3.03, 선·표시만 */
+  --e-bg:#E6E6E6;       /* 57.40% · 화면 바탕 — 시안의 절반 넘는 넓이 */
+  --e-panel:#D0D0D0;    /*  4.88% · 가라앉은 칸 */
+  --e-line:#C9C9C9;     /*  0.74% · 선 */
+  --e-line2:#DBDBDB;    /*  1.51% · 옅은 선 */
+  --e-card:#FFFFFF;     /*  0.32% (+#FDFDFD 1.56%) · 흰 칸 */
+
+  /* ── 섞어 만든 둘 — <b>시안에 없습니다. 유도한 값입니다.</b> ──────────
+     시안은 보고서라 「옅은 주황 바탕 위에 글씨」 가 없습니다. 우리 화면에는
+     그 자리(고른 칸 · 지금 여기)가 꼭 있어, 주황을 <b>흰 바탕에 섞어</b> 만듭니다.
+     섞은 비율을 적어 둡니다 — 뒤에서 되짚을 수 있어야 하기 때문입니다 (1번).  */
+  --e-tint:#FFEFE2;     /* = #FF7B0F 를 흰 바탕에 12% · 검정 글씨 대비 18.70 */
+  --e-tint2:#FFF4EC;    /* = #FF7B0F 를 흰 바탕에  8% · 짙은주황 글씨 대비 5.21 */
+}
+/* ── ⛔ 안 되는 짝 — 재어 보고 뺀 것들 ────────────────────────────
+     흰 글씨 on 주황(#FF7B0F)  …… 2.60  ✗   → 주황 위에는 <b>검정</b>(8.09)
+     주황 글씨 on 흰 바탕       …… 2.60  ✗   → 글씨 주황은 <b>#A54F09</b>(5.64)
+     흰 글씨 on 눌린주황        …… 3.36  ✗
+     #949494 글씨 on 흰 바탕    …… 3.03  ✗   → 글씨로는 #505050
+   ── ✓ 되는 짝 ───────────────────────────────────────────────
+     검정 on 주황 8.09 · 검정 on 바탕회색 16.83 · 검정 on 칸회색 13.62
+     흰 on 검정 21.00 · 주황 on 검정 8.09 · #505050 on 흰 8.06 / 바탕 6.46
+     #A54F09 on 흰 5.64 / 바탕회색 4.52 / 옅은주황 5.02~5.21 · 흰 on #A54F09 5.64 */
+body{margin:0;background:var(--e-bg);color:var(--e-ink);
+ font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;letter-spacing:-.02em}
+.band{background:var(--e-ora);color:var(--e-ink);padding:14px 20px;display:flex;align-items:center;gap:14px}
+.band b{font-size:26px;font-weight:900;letter-spacing:-.04em}
+.band .no{background:var(--e-ink);color:var(--e-ora);padding:2px 10px;font-weight:900}
+.wrap{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:2px;
+ border-top:2px solid var(--e-ink)}
+.sw{background:var(--e-card);padding:0;border:1px solid var(--e-line)}
+.sw .c{height:62px;border-bottom:1px solid var(--e-line)}
+.sw .t{padding:7px 9px;font-size:13px;font-weight:800}
+.sw .t em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--e-sub);letter-spacing:0}
+</style>
+<div class="band"><span class="no">01</span><b>편집판 시안 — 잰 값</b></div>
+<div class="wrap" id="w"></div>
+<script>
+/* 이 표가 곧 위 :root 입니다 — 두 벌로 두지 않으려고 여기서 읽어 그립니다 (5번) */
+var S=getComputedStyle(document.documentElement),
+    N={'--e-ora':'주황 11.04%','--e-ora-p':'눌린 주황 0.10%','--e-ora-l':'옅은 주황 0.14%',
+       '--e-ora-ll':'더 옅은 주황 0.11%','--e-ora-d':'짙은 주황(글씨) 0.10%','--e-ink':'검정 5.49%',
+       '--e-ink2':'잉크2 0.22%','--e-sub':'보조 글씨 0.82%','--e-mute':'흐림 0.68%',
+       '--e-bg':'바탕 57.40%','--e-panel':'칸 4.88%','--e-line':'선 0.74%','--e-line2':'옅은 선 1.51%',
+       '--e-card':'흰 칸 0.32%','--e-tint':'옅은주황 12% · 섞음','--e-tint2':'옅은주황 8% · 섞음'};
+var h='';for(var k in N){var v=S.getPropertyValue(k).trim();
+ h+='<div class="sw"><div class="c" style="background:'+v+'"></div><div class="t">'+v.toUpperCase()+
+    '<em>'+N[k]+'</em></div></div>';}
+document.getElementById('w').innerHTML=h;
+</script>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 오늘 = 고객관리 [600클럽] 하나로</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 사장님 말씀 (2026-12-17) 「단계별과 12월 영업활동을 매칭해서 한번에 보이게하고 / 오늘의 미션이 애매해, 고객관리랑 오늘의 미션을 합쳐
+   이번주 이건 월간 스케줄을 네이버캘린더에 모두 연동시켜서 각자 할일들을 알람을 미리 계속 띄어줘야만해 / 내꺼 네이버캘린더에 있는
+   스케줄을 모두 불러와서 여기에도 연동시켜서 각자 이름에 맞게 띄어줘야만해 / 상품전략기가 오늘에 미치는건 고객의 상황에 맞게 안내와
+   이미지까지 한번에 갈 수 있도록 / 오늘 걸 분 한줄씩 보기는 필요없어 — 오늘의 미션이 고객관리 600클럽이 될거니까」
+   ★ 목각입니다 — 앱은 아직 안 바꿨습니다. 그림 속 이름은 견본(홍길동)입니다. 숫자도 견본입니다. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Pretendard Variable',sans-serif;background:#F2F4F6;color:#191F28;padding:28px 18px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.k{font-size:12px;font-weight:800;letter-spacing:.14em;color:#3182F6}
+h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:4px 0 6px}
+h1 em{font-style:normal;color:#3182F6}
+.lead{font-size:16px;line-height:1.65;color:#4E5968;margin-bottom:20px}
+.lead b{color:#191F28}
+.sec{background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:18px}
+.sec h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.sec .h2s{font-size:14px;color:#8B95A1;margin-bottom:14px;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F2F4F6;vertical-align:top;line-height:1.5}
+th{font-size:13px;color:#8B95A1;font-weight:700}
+td.to{color:#1B64DA;font-weight:700}
+td small{display:block;color:#8B95A1;font-size:12.5px}
+.cols{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+/* 폰 */
+.ph{width:390px;max-width:100%;background:#F2F4F6;border-radius:34px;padding:14px 12px 18px;border:10px solid #191F28;margin:0 auto}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+.hd{display:flex;align-items:center;gap:8px}
+.hd .t{font-size:18px;font-weight:800;flex:1}
+.hd .p{font-size:14px;font-weight:800;color:#1B64DA;background:#E8F3FF;border-radius:999px;padding:5px 10px}
+.now{margin-top:10px;background:#E8F3FF;border-radius:14px;padding:11px 12px}
+.now .a{font-size:13px;font-weight:800;color:#1B64DA}
+.now .b{font-size:16px;font-weight:800;margin-top:2px}
+.grid{display:grid;grid-template-columns:46px repeat(5,1fr);gap:4px;margin-top:12px;font-size:13px}
+.grid div{background:#F9FAFB;border-radius:10px;padding:7px 2px;text-align:center;line-height:1.25}
+.grid .rh{background:none;text-align:left;font-weight:800;color:#8B95A1;padding-left:0;display:flex;align-items:center}
+.grid .ch{background:none;font-weight:800;color:#4E5968;font-size:12.5px}
+.grid b{display:block;font-size:17px}
+.grid small{display:block;font-size:11.5px;color:#8B95A1}
+.grid .hot{background:#FFF4E5}
+.grid .hot b{color:#E8590C}
+.rail{display:flex;gap:8px;margin-top:12px;overflow:hidden}
+.qc{flex:none;width:300px;background:#fff;border:1.5px solid #E5E8EB;border-radius:16px;padding:12px}
+.qc .n{font-size:17px;font-weight:800}
+.qc .n span{font-size:13px;color:#1B64DA;background:#E8F3FF;border-radius:8px;padding:3px 7px;margin-left:6px}
+.qc .w{font-size:14px;color:#4E5968;margin-top:6px}
+.qc .r{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.qc .r button{height:44px;border:0;border-radius:12px;font:800 14.5px Pretendard,sans-serif;background:#F2F4F6}
+.qc .r .rc{background:#E8F3FF;color:#1B64DA}
+.gone{margin-top:8px;font-size:13px;color:#F04452;text-decoration:line-through}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs span{flex:1;text-align:center;font-size:14px;font-weight:800;border-radius:10px;padding:9px 0;background:#F2F4F6;color:#4E5968}
+.tabs .on{background:#191F28;color:#fff}
+.ev{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #F2F4F6;font-size:14.5px}
+.ev .tm{width:46px;font-weight:800;color:#4E5968}
+.ev .tx{flex:1}
+.ev .tx small{display:block;font-size:12.5px;color:#8B95A1}
+.ev .al{font-size:12.5px;font-weight:800;color:#1B64DA;background:#E8F3FF;border-radius:8px;padding:3px 6px}
+.nv{color:#03C75A;font-weight:800}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:16px 14px;border:1.5px solid #E5E8EB}
+.sheet h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.sit{background:#F9FAFB;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.55}
+.img{margin:10px auto 0;width:200px;height:356px;border-radius:16px;background:linear-gradient(180deg,#E8F3FF,#fff 46%);border:1.5px solid #E5E8EB;padding:14px 12px;font-size:12.5px;line-height:1.5;color:#4E5968}
+.img b{display:block;font-size:16px;color:#191F28;margin-bottom:6px;line-height:1.35}
+.img i{font-style:normal;display:block;background:#fff;border-radius:8px;padding:6px 8px;margin-top:5px;font-weight:700;color:#191F28}
+.img u{text-decoration:none;display:block;margin-top:10px;font-size:11px;color:#8B95A1}
+.go{display:flex;gap:6px;margin-top:10px}
+.go button{flex:1;height:46px;border:0;border-radius:12px;font:800 15px Pretendard,sans-serif;background:#F2F4F6}
+.go .p{background:#FEE500}
+.q{background:#FFF4E5;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.7}
+.q b{color:#E8590C}
+ol.plan{padding-left:20px;font-size:15px;line-height:1.75}
+ol.plan li{margin-bottom:6px}
+ol.plan small{color:#8B95A1}
+</style></head><body><div class="wrap">
+
+<div class="k">APEX 목각 · 오늘 화면</div>
+<h1>오늘 = <em>고객관리 [600클럽]</em> 하나로</h1>
+<p class="lead">「오늘의 미션」 과 「고객관리 [600클럽]」 이 따로 서 있어서 무엇부터인지 애매했습니다. <b>둘을 한 카드로</b> 합치고,
+<b>단계별</b>(오늘)과 <b>12월 영업활동</b>(이번 달)을 <b>한 표</b>로 맞춥니다. 일정은 <b>🟢 네이버 + 앱</b>을 한 자리에 모아 <b>각자 이름대로</b> 띄우고
+<b>미리 알람</b>을 보냅니다. 🧭 권할 것은 <b>안내 → 고객에게 보낼 그림 한 장 → 카톡</b>까지 한 번에 갑니다. <b>빠지는 기능은 「오늘 걸 분 한 줄씩 보기」 하나뿐입니다.</b></p>
+
+<div class="cols">
+<div>
+<div class="ph">
+  <!-- ① 한 카드 -->
+  <div class="card">
+    <div class="hd"><span style="font-size:22px">🏆</span><span class="t">고객관리 [600클럽]</span><span class="p">0 / 30P</span></div>
+    <div class="now"><div class="a">☀️ 지금 할 일</div><div class="b">📞 홍길동님께 첫 통화부터</div></div>
+    <!-- ② 단계 × 오늘 · 12월 -->
+    <div class="grid">
+      <div class="rh"></div><div class="ch">☎️ TA</div><div class="ch">🤝 AP</div><div class="ch">✍️ PC</div><div class="ch">📜 증권</div><div class="ch">💙 CS</div>
+      <div class="rh">오늘</div><div class="hot"><b>2</b><small>/ 목표 10</small></div><div><b>0</b><small>/ 목표 1</small></div><div class="hot"><b>1</b><small>분</small></div><div><b>0</b><small>분</small></div><div><b>0</b><small>분</small></div>
+      <div class="rh">12월</div><div><b>14</b><small>통화</small></div><div><b>0</b><small>약속</small></div><div><b>1</b><small>제안·청약</small></div><div><b>0</b><small>전달</small></div><div><b>0</b><small>관리·청구</small></div>
+    </div>
+    <div style="font-size:12.5px;color:#8B95A1;margin-top:6px">칸을 누르면 그 단계 분들만 「지금 이분」 에 · 12월 줄을 누르면 명단</div>
+    <!-- ③ 지금 이분 -->
+    <div class="rail">
+      <div class="qc"><div class="n">홍길동님<span>TA · 첫 통화</span></div><div class="w">🆕 아직 한 번도 연락 안 하셨습니다</div>
+        <div class="r"><button>📞 번호 보고 걸기</button><button class="rc">🧭 권할 것</button></div></div>
+      <div class="qc"></div>
+    </div>
+    <div class="gone">📋 오늘 걸 분 한 줄씩 보기 › — 뺍니다</div>
+  </div>
+  <!-- ④ 일정 -->
+  <div class="card">
+    <div class="hd"><span style="font-size:20px">📅</span><span class="t">내 일정</span><span style="font-size:12.5px;color:#03C75A;font-weight:800">🟢 네이버 함께</span></div>
+    <div class="tabs"><span class="on">오늘</span><span>이번 주</span><span>12월</span></div>
+    <div class="ev"><span class="tm">10:00</span><span class="tx">지점 교육 <small><span class="nv">🟢 네이버</span></small></span><span class="al">🔔 30분 전</span></div>
+    <div class="ev"><span class="tm">14:00</span><span class="tx">홍길동님 상담 · 순천 <small>앱 약속 · 동선 3분</small></span><span class="al">🔔 30분 전</span></div>
+    <div class="ev"><span class="tm">17:30</span><span class="tx">증권 전달 — 홍길순님 <small><span class="nv">🟢 네이버</span></small></span><span class="al">🔔 30분 전</span></div>
+  </div>
+</div>
+<div style="height:16px"></div>
+<div class="ph" style="padding-top:20px;background:#191F28AA">
+  <div class="sheet">
+    <div style="font-size:13px;color:#8B95A1">홍길동님</div>
+    <h3>🧭 권할 것 — 이분 상황에 맞춰</h3>
+    <div class="sit">📍 <b>40대 · 자녀 둘 · 실손만 있음</b><br>→ 상품전략기 「가족 생활비 공백」 칸<br><small style="color:#8B95A1">상황을 모르면 이번 달 1위 칸으로 — 그렇다고 적습니다</small></div>
+    <div class="img"><b>홍○○님, 이 세 가지만<br>한번 같이 볼까요?</b>
+      <i>① 아프면 쉬는 동안 생활비는?</i><i>② 지금 실손이 몇 세대인지</i><i>③ 아이들 보장이 겹치진 않는지</i>
+      <u>만나서 10분이면 같이 확인해요 · 보험료·보장은 심사 결과에 따릅니다</u></div>
+    <div class="go"><button>⬇️ 그림 저장</button><button class="p">💬 카톡으로 보내기</button></div>
+  </div>
+</div>
+</div>
+
+<div>
+<div class="sec">
+<h2>무엇을 바꾸나 — 다섯 가지</h2>
+<div class="h2s">빼는 기능은 「오늘 걸 분 한 줄씩 보기」 하나 · 나머지는 합치고 잇기만</div>
+<table>
+<tr><th>#</th><th>지금</th><th>바꾼 뒤</th></tr>
+<tr><td>①</td><td>「🎯 오늘의 미션」 카드 안에 「🏆 고객관리 [600클럽]」 줄이 또 있음 — 무엇이 먼저인지 애매</td><td class="to">한 카드 「🏆 고객관리 [600클럽]」 · 맨 위 점수 · 바로 밑 「지금 할 일」 한 줄</td></tr>
+<tr><td>②</td><td>「단계별」 다섯 칸(오늘)과 「12월 영업활동」 네 칸(이번 달)이 멀리 따로</td><td class="to">한 표 — 단계 다섯 × 오늘 · 12월 두 줄<small>증권 전달은 12월 칸이 없던 것을 「증권 전달일 적힌 건수」 로 채움(지어내지 않음)</small></td></tr>
+<tr><td>③</td><td>「📋 오늘 걸 분 한 줄씩 보기 ›」</td><td class="to">뺌 — 「지금 이분」 이 그 일을 함<small>단계 칸을 누르면 그 단계 분들만 넘겨 보기는 그대로</small></td></tr>
+<tr><td>④</td><td>네이버 일정은 「내 캘린더」 탭에만 · 오늘엔 「오늘 일정·동선」 접힌 칸 · 알람은 앱 약속만</td><td class="to">「📅 내 일정」 한 칸 — 오늘 · 이번 주 · 12월 탭 · 🟢 네이버 + 앱 일정 한 줄로 · 줄마다 🔔 30분 전 알람(폰)<small>아침 8시 「오늘 할 일」 알람에도 네이버 일정이 들어감</small></td></tr>
+<tr><td>⑤</td><td>🧭 권할 것 → 상품전략기로 가면 거기서 다시 찾아야 함 · 고객에게 보낼 그림 없음</td><td class="to">한 판에 — 이분 상황 → 맞는 전략 칸 → <b>고객에게 보낼 세로 그림 한 장</b>(점검 포인트 셋만 · 상품 이름 없음 · 「심사 결과에 따릅니다」) → 💬 카톡</td></tr>
+</table>
+</div>
+
+<div class="sec">
+<h2>네이버 캘린더 — 지금 어디까지 됐나</h2>
+<div class="h2s">재어 본 값 (2026-12-17 22:16 기준)</div>
+<table>
+<tr><th>자리</th><th>지금</th></tr>
+<tr><td>사장님 네이버 → 앱</td><td>✅ 서버가 30분마다 읽음 — 지금 <b>7건</b>(오늘 ~ 1월 8일) · <b>「내 캘린더」 탭에만</b> 보임</td></tr>
+<tr><td>앱 → 사장님 네이버</td><td>✅ 내 일정 · 약속을 네이버로 보냄</td></tr>
+<tr><td>오늘 화면 · 600클럽 시간표</td><td>❌ 네이버 일정이 안 들어감 → <b>④ 에서 넣음</b></td></tr>
+<tr><td>팀원 각자에게</td><td>❌ 사장님 네이버 하나만 연결됨 → <b>아래 정하실 것</b></td></tr>
+<tr><td>미리 알람</td><td>△ 앱 약속은 30분 전 · 아침 8·12·17시에 이미 감 · <b>네이버 일정은 안 감</b> → ④ 에서 넣음</td></tr>
+</table>
+</div>
+
+<div class="sec">
+<h2>정하실 것 — 「각자 이름에 맞게」</h2>
+<div class="q">사장님 네이버 일정 7건 가운데 <b>「이름 : 일정」 꼴로 적힌 것은 0건</b>이고, 제목에 사람 이름이 들어간 것이 2건입니다.<br>
+그래서 <b>어느 일정이 누구 것인지</b> 정하는 법이 필요합니다.
+<ol class="plan" style="margin-top:8px">
+<li><b>제목에 팀원 이름이 들어가면 그 팀원 오늘에도 띄움</b> (추천) — 「홍길동 교육」 → 홍길동 팀원 화면 · 알람 <small>그 팀원에게는 자기 이름이 든 일정만 갑니다 · 나머지는 사장님만</small></li>
+<li><b>「이름 : 일정」 으로 적은 것만</b> — 더 확실하지만 네이버에 적는 법을 바꾸셔야 함</li>
+<li><b>팀원 각자 자기 네이버를 연결</b> — 가장 깔끔하지만 팀원마다 네이버 「애플리케이션 비밀번호」 를 넣어야 함</li>
+</ol></div>
+</div>
+
+<div class="sec">
+<h2>만드는 차례</h2>
+<ol class="plan">
+<li>① 한 카드 + ② 한 표 + ③ 뺌 — 오늘 화면만 (서버 안 건드림)</li>
+<li>④ 📅 내 일정 — 🟢 네이버 + 앱 일정 · 오늘/이번 주/12월 · 알람 30분 전 (기존 약속 알람 서버에 네이버 일정을 더함)</li>
+<li>④-2 팀원 이름대로 나누기 — 정하신 방법으로</li>
+<li>⑤ 🧭 권할 것 → 고객에게 보낼 그림 한 장 → 카톡 (보험 집 사진(판 X1010)과 같은 굽는 길)</li>
+</ol>
+</div>
+</div>
+</div>
+</div></body></html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · 오늘 화면, 하루 세 번만 여세요 — 설계사 교육 한 장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 판 X998 — 사장님 말씀 (2026-12-17) 「오늘에서 더 효율적으로 관리하고 싶은데 너라면 설계사들을 어떻게 가르칠거니」 → 고르신 것 「A + C 같이」.
+   C = 이 한 장. 지점장이 교육에서 펴는 종이입니다 — 앱에 이미 있는 자리만 가리키고, 새 기능을 약속하지 않습니다.
+   ★ 화면 그림은 사진이 아니라 앱의 그 줄(.now1)을 같은 색으로 다시 그린 것입니다 (9번).
+   ★ 숫자는 앱에 적힌 것뿐입니다(600클럽 하루 목표 30P · 지점장 40P). */
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Pretendard Variable',sans-serif;background:#eef1f6;color:#191f28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:296mm;margin:16px auto;background:#fff;padding:13mm 12mm 9mm;display:flex;flex-direction:column;gap:15px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+@media print{body{background:#fff}.pg{margin:0;box-shadow:none}}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b64da;padding-bottom:8px}
+.hd .k{font-size:11px;font-weight:800;letter-spacing:.14em;color:#1b64da}
+.hd h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:2px}
+.hd h1 em{font-style:normal;color:#1b64da}
+.hd .r{text-align:right;font-size:10.5px;color:#6b7684;line-height:1.5}
+.lead{display:grid;grid-template-columns:1fr 260px;gap:14px;align-items:center;background:#f2f6fd;border-radius:12px;padding:14px 15px}
+.lead p{font-size:15px;line-height:1.65;color:#333d4b}
+.lead p b{color:#1b64da}
+.now1{display:block;border-radius:14px;background:#fff;padding:10px 12px;box-shadow:0 1px 4px rgba(27,100,218,.15);position:relative}
+.now1 .s{display:block;font-size:11.5px;font-weight:800;color:#1b64da}
+.now1 b{display:block;font-size:14px;font-weight:800;margin-top:1px}
+.now1 small{display:block;font-size:11px;color:#6b7684;margin-top:1px}
+.now1 .ar{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#1b64da;font-size:16px}
+.now1 .cap{position:absolute;left:12px;top:-9px;font-size:9.5px;font-weight:800;background:#1b64da;color:#fff;border-radius:99px;padding:1px 7px}
+h2{font-size:17px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+h2 .n{width:21px;height:21px;border-radius:6px;background:#1b64da;color:#fff;font-size:12px;display:grid;place-items:center}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t{border:1px solid #e5e8eb;border-radius:12px;padding:12px 12px;display:flex;flex-direction:column;gap:8px}
+.t .w{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.t .w small{display:block;font-size:12.5px;color:#8b95a1;font-weight:600;letter-spacing:0}
+.t ol{margin-left:16px}
+.t li{font-size:13.6px;line-height:1.55;color:#333d4b;margin-bottom:3px}
+.t li b{color:#191f28}
+.t .say{font-size:13px;line-height:1.45;color:#1957c2;background:#f2f6fd;border-radius:8px;padding:5px 8px;margin-top:auto}
+.t.am{border-top:4px solid #ffb020}.t.mid{border-top:4px solid #1b64da}.t.eve{border-top:4px solid #5b4bd6}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wk div{background:#f9fafb;border-radius:9px;padding:9px 7px;font-size:12.5px;line-height:1.45;color:#4e5968;min-height:96px}
+.wk div b{display:block;font-size:13.5px;color:#1b64da;margin-bottom:2px}
+.wk div.go{background:#e8f0fe}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.box{border:1px solid #e5e8eb;border-radius:12px;padding:13px 14px}
+.box li{font-size:13.6px;line-height:1.55;color:#333d4b;margin:0 0 4px 16px}
+.box li b{color:#191f28}
+.no li{color:#4e5968}
+.no li b{color:#d22030}
+.one{background:#1b64da;color:#fff;border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.55}
+.one b{font-weight:800}
+.ft{margin-top:auto;font-size:10.5px;line-height:1.5;color:#8b95a1;border-top:1px solid #eef0f3;padding-top:6px}
+</style></head><body>
+<div class="pg">
+
+  <div class="hd">
+    <div><div class="k">APEX 사업단 · 지점장 교육용</div>
+      <h1>오늘 화면, <em>하루 세 번만</em> 여세요</h1></div>
+    <div class="r">설계사 교육 한 장<br>오늘(홈) 화면 기준</div>
+  </div>
+
+  <div class="lead">
+    <p>메뉴는 외우지 않아도 됩니다. 오늘 화면을 열면 <b>맨 위 한 줄</b>이 지금 시각에 할 일을 알려 줍니다.
+      그 줄을 <b>누르면 바로 그 일</b>로 갑니다. 끝내면 다음 일로 바뀝니다.<br>
+      교육은 이것 하나만 몸에 익히게 하면 됩니다 — <b>열고, 한 줄 누르고, 끝내기.</b></p>
+    <div class="now1"><span class="cap">오늘 화면 맨 위</span><span class="s">☀️ 아침 5분 · 지금 할 일</span><b>📞 고객관리 시작</b><small>오늘 걸 분부터 한 줄씩</small><span class="ar">›</span></div>
+  </div>
+
+  <h2><span class="n">1</span>하루 세 번 — 언제 열고, 무엇을 끝내나</h2>
+  <div class="g3">
+    <div class="t am">
+      <div class="w">☀️ 아침 5분<small>출근해서 바로 · 11시 전</small></div>
+      <ol>
+        <li><b>🏆 고객관리 [600클럽]</b> 펴기 — 오늘 걸 분을 위에서부터</li>
+        <li><b>🤝 오늘 약속</b> 확인 — 시간 · 장소</li>
+        <li><b>🛰 챙기는 중</b> — 📄 증권 <b>빨간 D+</b> 줄부터</li>
+      </ol>
+      <div class="say">「오늘 누구한테 먼저 연락하지?」 — 고민하지 말고 위에서부터.</div>
+    </div>
+    <div class="t mid">
+      <div class="w">🤝 만남 사이<small>11시 ~ 18시 · 틈날 때</small></div>
+      <ol>
+        <li><b>지금 이분</b> 카드 — 전화 → 안 받으시면 카톡</li>
+        <li>만나고 나오면 <b>그 자리에서</b> 「🤝 만났어요」</li>
+        <li>통화 결과 <b>한 줄</b> — 저녁까지 미루지 않기</li>
+      </ol>
+      <div class="say">기억이 남아 있을 때 한 줄이면 됩니다. 저녁엔 다시 떠올려야 합니다.</div>
+    </div>
+    <div class="t eve">
+      <div class="w">🌙 퇴근 5분<small>18시 이후 · 하루 끝</small></div>
+      <ol>
+        <li><b>✍️ 기록</b> 남은 것 닫기</li>
+        <li><b>🩺 내일 상담 자료</b> 준비</li>
+        <li><b>🏆 오늘 점수</b> 확인 — 하루 목표 30P(지점장 40P)</li>
+      </ol>
+      <div class="say">다 끝내면 「오늘 미션 완료 🎉」 — 맨 위 한 줄은 사라집니다.</div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span>가르치는 순서 — 하루에 단추 하나씩</h2>
+  <div class="wk">
+    <div><b>1일</b>오늘 화면 열고 맨 위 한 줄 한 번 누르기</div>
+    <div><b>2일</b>600클럽 펴서 위에서 세 분께 전화</div>
+    <div><b>3일</b>만난 뒤 그 자리에서 「만났어요」 + 한 줄</div>
+    <div><b>4일</b>챙기는 중 — 증권 D+ 빨간 줄 정리</div>
+    <div><b>5일</b>퇴근 5분 — 기록 · 내일 자료 · 점수</div>
+    <div class="go"><b>6일</b>세 번을 혼자 돌려 보기</div>
+    <div class="go"><b>7일</b>지점장과 아침 점검에서 같이 보기</div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h2 style="margin-bottom:6px"><span class="n">3</span>지점장이 아침마다 볼 것 셋</h2>
+      <ul>
+        <li><b>🎯 미션 아직 안 연 분</b> — ☀️ 팀 아침 점검 맨 위. 이분께 먼저 전화</li>
+        <li><b>🏆 600클럽 오늘 점수</b> — 30P 전이면 「600클럽 펴서 위에서부터」 한마디</li>
+        <li><b>📋 고객 정보 빈칸</b> — 전화번호가 비면 자비스가 못 챙깁니다</li>
+      </ul>
+    </div>
+    <div class="box no">
+      <h2 style="margin-bottom:6px"><span class="n">4</span>이렇게는 가르치지 마세요</h2>
+      <ul>
+        <li><b>메뉴 순서대로 다 보여 주기</b> — 첫날에 다 보면 다음 날 안 엽니다</li>
+        <li><b>저녁에 몰아서 기록</b> — 누구와 무슨 말을 했는지 흐려집니다</li>
+        <li><b>점수만 다그치기</b> — 맨 위 한 줄을 같이 눌러 주는 것이 먼저입니다</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="one">한 줄로 — <b>「오늘 화면 열고, 맨 위 한 줄 누르고, 끝내기. 하루 세 번.」</b> 이것만 되면 나머지는 화면이 데려갑니다.</div>
+
+  <div class="ft">APEX YUN PRO · 오늘(홈) 화면의 「지금 할 일」 한 줄(판 X998) · 시각은 그 폰의 시계를 따릅니다(아침 11시 전 · 낮 18시 전 · 그 뒤 퇴근).
+    화면 이름 · 단추는 앱에 지금 있는 그대로입니다 — 앱이 바뀌면 이 종이도 같이 고칩니다.</div>
+</div>
+</body></html>

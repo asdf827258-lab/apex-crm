@@ -41,7 +41,11 @@ let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 
 console.log('[1] 메뉴 다섯 자리');
-is(/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'\}/.test(SRC), 'TABS 「하루 시작」 에 myperf (ak 홈 — 홈과 같은 문)');
+/* 판 X883 — 하루 시작을 묶으며 내 업적 입력은 「🗂 하루 도구」 판으로 들어갔습니다(목록에서만 숨김 · hide:true). 지키려던 것은
+   「누구나(문 = 홈) 메뉴에서 갈 길이 있나」 — 숨겼다면 그 판(HUB_MAP.day_hub)에 서 있어야 합니다 (CLAUDE.md 8번). */
+is(/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'\}/.test(SRC) ||
+   (/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈',hide:true\}/.test(SRC) && /\n day_hub:\{band:1[\s\S]{0,1200}\{id:'myperf',/.test(SRC)),
+   'TABS 「하루 시작」 에 myperf (ak 홈 — 홈과 같은 문 · 숨겼으면 🗂 하루 도구 판에)');
 is(/\n myperf:\{tag:'MY',title:'내 업적 입력',desc:'[^']{1,80}'\}/.test(SRC), 'TAB_META.myperf');
 is(/airep:'today', myperf:'today'/.test(SRC), "NAV_WHEN.myperf = 'today'");
 is(/var T_SKIN=\{myperf:1,/.test(SRC), 'T_SKIN.myperf');
