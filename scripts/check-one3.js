@@ -22,7 +22,7 @@
  *   [10] 굽는 길이 <b>한 곳</b> — 뉴스 한 장과 보낼 말 그림이 같은 자를 지난다 (5번)
  *   [11] 새로 세운 줄에 <b>15px 아래 글씨 0개</b> · 콘솔 에러 0건
  *   [12] 이분께 <b>없는 갈래</b>는 「아직 없음」 이라 적는다 (1번)
- *   [13] 없는 갈래를 눌러도 <b>다른 글을 열지 않는다</b> (지어내지 않음 · 1번)
+ *   [13] 눌러도 <b>다른 글을 안 열고</b>, 어디서 생기는지 <b>말해 준다</b> (1번 · 6번)
  */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
@@ -98,14 +98,19 @@ const is = (ok, t) => { n++; if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗
       if (!b) return r({ err: '🧭 칸이 없음' });
       const txt = (b.innerText || '').replace(/\s+/g, ' ').trim();
       const has = (typeof cusV2Has === 'function') ? !!cusV2Has('상품전략기') : null;
+      /* ★ 견본이 toast 를 벙어리로 막아 두었으므로(check-gone 의 SEED), 여기서 귀를 답니다 —
+         「아무 말도 안 하고 가만히 있는가」 를 재려는 것입니다 (6번 · 죽은 단추 금지). */
+      const said = []; const t0 = window.toast;
+      window.toast = function (m) { said.push(String(m)); try { return t0.apply(this, arguments); } catch (e) {} };
       b.click();
-      setTimeout(() => r({ txt, has, open: !!document.querySelector(S.sheet) }), 1400);
+      setTimeout(() => { window.toast = t0; r({ txt, has, said, open: !!document.querySelector(S.sheet) }); }, 1400);
     }, 300));
   }, ONE);
   is(!NO.err && NO.has === false && /아직 없음/.test(NO.txt || ''),
      '[12] 이분께 없는 갈래는 「아직 없음」 이라 적는다 \u2190 ' + JSON.stringify(NO.txt || NO.err));
-  is(!NO.err && NO.open === false,
-     '[13] 없는 갈래를 눌러도 다른 글을 열지 않는다 (지어내지 않음 · 1번) \u2190 ' + (NO.open ? '열렸습니다' : '안 열림'));
+  const said = (NO.said || []).join(' ');
+  is(!NO.err && NO.open === false && /꺼낼 한 줄|꺼낸 한 줄/.test(said),
+     '[13] 눌러도 다른 글을 안 열고, 어디서 생기는지 말해 준다 \u2190 ' + (NO.open ? '열렸습니다' : '안 열림') + ' · 「' + (said.slice(0, 54) || '아무 말 없음') + '」');
 
   /* ── 홈 카드의 「💬 보낼 말 고르기」 — 있던 목록을 그대로 봅니다 (견줄 자리) ── */
   const ALL = await pg.evaluate(S => {
