@@ -573,6 +573,10 @@
       '.hv2 .qdoor{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF8E6;font-size:14.5px;line-height:1.5;color:var(--ink,#191F28);font-weight:600}',
       '.hv2 .qdoor small{display:flex;justify-content:flex-end;margin:-4px -6px -8px 0;font-size:13px;color:var(--sub2);font-weight:600}',
       '.hv2 .qdoor small button{flex:0 0 auto;display:inline-flex;align-items:center;padding:0 6px!important;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
+      /* 💬 판 X1095 — 「보낼 말 고르기」 는 왼쪽, 「더 보기」 는 오른쪽 (margin-right:auto — 더 보기만 있을 때는 예전처럼 오른쪽 그대로). 색은 이 줄이 쓰던 #1B64DA 한 곳 */
+      '.hv2 .qdoor small .qpick{margin-right:auto;padding:5px 11px!important;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800}',
+      '.hv2 .qpick-r{display:flex;justify-content:flex-end;margin-top:8px}',
+      '.hv2 .qpick-r .qpick{padding:7px 13px;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800;border:0;cursor:pointer}',
       '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
       '.hv2 .qb2 .go,.hv2 .qb2 .gr{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;border:0}',
       '.hv2 .qb2 .go{flex:1;background:var(--blue,#3182F6);color:#fff}.hv2 .qb2 .gr{flex:0 0 112px;background:#F2F4F6;color:var(--sub,#4E5968)}',
@@ -2822,10 +2826,15 @@
       /* 넓은 화면은 카드에 누르는 칸을 안 둡니다(판 X1061 · check-todaysync) — 📞 · 🩺 단추는 오른쪽 창에. 폰만 카드에서 바로 */
       var tel0 = (!dk && isCall(x)) ? T(function () { return g.hmTelOf(x); }, '') : '';
       var b1 = tel0 ? '<a class="go" href="tel:' + E(String(tel0).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
-        : '<button type="button" class="go" onclick="HOME_V2.pass(\'' + key + '\')">💬 이 말로 보내기</button>';
+        /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「메시지를 <b>선택</b>할수 있도록」.
+           한 줄만 넘기던 pass 대신 pick — 그분 창을 열고 <b>보내기 화면까지</b> 엽니다.
+           꺼낼 한 줄은 그 화면 <b>맨 앞 칩</b>이라 예전 길도 그대로 있습니다 (6번). */
+        : '<button type="button" class="go" onclick="HOME_V2.pick(\'' + key + '\')">💬 보낼 말 고르기</button>';
       /* 🩺 읽은 증권이 있는 분은 그 한 가지가 🎣 자리(더 그분 것) — 없으면 🎣 꺼낼 한 줄 */
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
-      return h + (CK1 ? chkHtml(CK1) : T(function () { return doorHtml(x); }, '')) +
+      /* 💬 판 X1095 — 큰 단추가 「📞 전화 걸기」 인 분(폰 · 번호 있음)은 보낼 말로 가는 길이 없었습니다 — 그때만 꺼낼 한 줄 칸에 두고, 🩺 읽은 증권 칸이 그 자리를 대신했으면 그 밑에 둡니다 (6번 · 꼴은 .qpick 한 곳). */
+      var one1 = CK1 ? (chkHtml(CK1) + (tel0 && key ? '<div class="qpick-r"><button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button></div>' : '')) : T(function () { return doorHtml(x, key, !!tel0); }, '');
+      return h + one1 +
         /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
          판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
          그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
@@ -3351,12 +3360,17 @@
     var D = doorOf(x);
     return { t: t, top: top, cat: P.by === 'none' ? '' : (P.cat || ''), band: D.band, lab: D.lab, prod: D.prod };
   }
-  function doorHtml(x) {
+  function doorHtml(x, key, needBtn) {
     var D = doorLine(x); if (!D) return '';
     /* 판 X1061 의 HM_DOOR.html 자리 — 같은 hm-door.js(pick · line · prods)에서 고른 한 줄 · check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셉니다 */
     /* 🗜 판 X1064 안 B — 상품 이름 줄 · 「걱정을 몰라 …」 꼬리는 「더 보기 ›」(상품전략기) 안으로 · 꺼낼 한 줄은 그대로 */
     return '<div class="qdoor">🎣 <b>꺼낼 한 줄</b>' + (D.t ? ' — “' + E(D.t) + '”' : ' — 걱정을 아직 몰라요 · 이번 달 1위로 여는 말') +
-      '<small><button type="button" title="' + E('🏆 ' + D.prod + ' · 이번 달 1위 (소식지 기준)') + '" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
+    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「<b>꺼낼 한줄에서,, 내가 고객에게 전달할 메시지를 선택할수 있도록 하라구</b>」.
+       큰 단추가 「📞 전화 걸기」 인 분은 여기가 <b>유일한 길</b>이라 그때만 세웁니다 — 둘 다 세우면 같은 일을 두 단추가 합니다 (5번).
+       ★ 고르는 글은 있던 한 곳(cus-v2 sendItems · dbItems)에서만 — 여기서 목록을 다시 지지 않습니다.
+       ⚠ check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셌니다 — 꺼낼 한 줄과 「더 보기」 는 그대로 둡니다. */
+      '<small>' + (needBtn && key ? '<button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button>' : '') +
+      '<button type="button" title="' + E('🏆 ' + D.prod + ' · 이번 달 1위 (소식지 기준)') + '" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
   }
   /* I — 약속이 있는 날의 카드 차례 */
   function routeOrd(list) {
@@ -6049,6 +6063,27 @@ nextNow: function () { railStep(1); },
       if (t) { PASS.t = t; PASS.db = id; PASS.cid = cid; g.HV2_PASS = PASS; }
       crmGo(x.k === 'db' || x.k === 'appt' ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : '', x.key || '');   /* 이름을 누른 것과 같은 길(nmGo · crmGo) — 고객 창 · 배정 DB 창 둘 다 그 글을 「💬 보낼 말」 맨 위에 */
       try { g.setTimeout(function () { T(function () { var b = el('cv2Send'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 1; }, 0); }, 700); } catch (e) {}
+    },
+    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21)
+       「꺼낼 한줄에서,, 내가 고객에게 전달할 <b>메시지를 선택</b>할수 있도록 하라구」
+       「기존 프로그램을 통해서 연동시켜서 카톡 메시지를 클릭하면 <b>예쁘게 짜서</b> 보낼수 있도록하고,, <b>수정할수 있도록</b>해」
+       「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」
+
+       ★ <b>새로 짠 것이 없습니다</b> — 있던 셋을 이어 부르기만 합니다 (5번 · 「기존 화면·기존 함수를 부르기만」):
+         ① pass(key)   — 꺼낼 한 줄을 넘기고 그분 창을 엽니다(넓은 화면 = 오른쪽 · 폰 = 아래에서 올라오는 판)
+         ② cusV2SendAny — 그 창이 제 <b>보낼 말 목록</b>으로 보내기 화면(MSG_V2)을 엽니다
+         ③ 보내면 그 창의 onSent 가 <b>접촉 기록</b>을 남깁니다(cmTouchAdd)
+       ★ 글을 여기서 지지 않고 목록도 안 만듭니다 — 그러면 두 벌이 됩니다 (5번).
+       ★ 창이 그려지는 데 시간이 걸려 두 번 더 두드립니다 — 떠면 그만둡니다(보내기 화면이 두 번 뜨지 않게). */
+    pick: function (key) {
+      this.pass(key);
+      var tries = 0;
+      var go = function () {
+        if (++tries > 3) return;
+        var ok = T(function () { return g.cusV2SendAny ? g.cusV2SendAny('kakao') : 0; }, 0);
+        if (!ok) { try { g.setTimeout(go, 700); } catch (e) {} }
+      };
+      try { g.setTimeout(go, 900); } catch (e) {}
     },
     dots: dots,
     day: function (i) { SEL = i; WK_MON = false; paint(); },

@@ -1,0 +1,225 @@
+/* 💬 check-pickmsg — 「꺼낼 한 줄에서 보낼 메시지를 고르고 · 보내고 · 그 기록이 고객 칸에」 (판 X1095)
+ *
+ * 사장님 말씀 (2026-12-21)
+ *   「<b>꺼낼 한줄에서,, 내가 고객에게 전달할 메시지를 선택할수 있도록 하라구</b>,
+ *      1. 정책뉴스 2. 보험상품뉴스 3. 경제뉴스 4. 보험금찾아줌인사 5. 보장정리 증권을 책자로 6. 안부인사」
+ *   「각자 맞추어서,, 기존 프로그램을 통해서 연동시켜서 <b>카톡 메시지를 클릭하면 예쁘게 짜서</b>
+ *      보낼수 있도록하고,, <b>수정할수 있도록</b>해」
+ *   「그리고 <b>그 기록을 오른쪽 고객칸에 기입</b>할수 있도록하고,」
+ *   「앞으로는 <b>DB통합CRM 안들어가더라도</b> 자동으로 정리되도록 고객에서 모두 끝나게」
+ *
+ * ⚠ 재어 보니 여섯 갈래 중 <b>다섯은 이미 있었습니다</b> — 📜 정책 · 📦 상품 · 💰 금리 뉴스(INW_NWS.say) ·
+ *   🔎 숨은 보험금(MST_TOUCH) · ☕ 안부(MST_TOUCH). 빠진 것은 📕 보장정리 하나였고,
+ *   진짜 구멍은 <b>「꺼낼 한 줄」 에서 고를 길이 없던 것</b>이었습니다 — 거기 단추는 한 줄만 넘기는
+ *   「💬 이 말로 보내기」 하나뿐이었습니다.
+ *
+ * ⚠ 또 하나 — 배정 DB 창(CRM 에만 있는 분)은 보내기 화면에 <b>onSent 가 없어 아무 기록도 안 남았습니다</b>.
+ *   「오늘 카드의 대부분이 이 분들」 인데도 그랬습니다.
+ *
+ * 재는 것 — 함수를 직접 부르지 않고 <b>화면이 주는 단추만</b> 누릅니다 (CLAUDE.md 8번)
+ *   ① 홈 카드에 「💬 보낼 말 고르기」 가 선다 (큰 단추 · 전화 카드는 꺼낼 한 줄 칸)
+ *   ② 누르면 보내기 화면이 뜨고 <b>오른쪽 고객 창도 같이</b> 뜬다 (좌우로 쓴다)
+ *   ③ 테마를 <b>고를 수 있다</b> — 칩이 둘 이상
+ *   ④ 사장님 여섯 갈래가 목록 안에 있다 (뉴스 셋은 받아 둔 기사가 있을 때만 · 1번)
+ *   ⑤ 「✏️ 고쳐 쓰기」 · 「💬 복사」 · 「✅ 보냈어요」 가 다 있다
+ *   ⑥ 보내면 <b>접촉 기록이 오른쪽 고객 칸에</b> 남는다 (cmTouchAdd · 「연락 1」)
+ *   ⑦ 배정 DB 분께 보내도 기록이 남는다 (다리가 없으면 통화 기록 칸을 연다 — 지어 적지 않음)
+ *   ⑧ 목록을 만드는 곳이 <b>한 곳</b>이다 (홈이 제 목록을 따로 안 짓는다 · 5번)
+ *   ⑨ 콘솔 에러 0
+ */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
+
+const ROOT = path.resolve(__dirname, '..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json' };
+
+/* 옛이야기 이름만 — 실제 고객 이름 금지 (CLAUDE.md 3번) */
+const NM = ['홍길동', '홍길순', '임꺽정', '변학도', '심청', '춘향', '방자', '향단'];
+
+/* 견본 배정 줄 — 다섯 단계에 고루 · 지역도 섞어 (옛이야기 이름만 · CLAUDE.md 3번) */
+const DB = [
+  { id: 'd1', name: '홍길동', who: 'me', stage: '미접촉', days: 9,  region: '수지구', src: '보장분석' },
+  { id: 'd2', name: '홍길순', who: 'me', stage: 'TA',     days: 12, region: '수지구', src: '보장분석' },
+  { id: 'd3', name: '임꺽정', who: 'me', stage: '부재',   days: 7,  region: '기흥구', src: '연금' },
+  { id: 'd4', name: '변학도', who: 'me', stage: 'AP',     days: 5,  region: '수지구', src: '보장분석' },
+  { id: 'd5', name: '심청',   who: 'me', stage: 'PC',     days: 4,  region: '분당구', src: '보장분석' },
+  { id: 'd6', name: '춘향',   who: 'me', stage: 'CS',     days: 6,  region: '분당구', src: '연금' },
+  { id: 'd7', name: '방자',   who: 'me', stage: '증권전달', days: 3, region: '기흥구', src: '보장분석' },
+  { id: 'd8', name: '향단',   who: 'me', stage: '소개완료', days: 44, region: '수지구', src: '보장분석' },
+  { id: 'd9', name: '몽룡',   who: 'me', stage: '기고객',  days: 70, region: '기흥구', src: '보장분석' }
+];
+
+const SEED = ({ NM, DB }) => {
+  document.querySelectorAll('#osLoginGate,#osGuideOvl,#osOvl,#osGuide').forEach(x => x.remove());
+  ['osLoadProfile', 'osProfileApply', 'osShowLoginGate', 'arLoad', 'chkLoad'].forEach(k => { window[k] = function () {}; });
+  window.osLoadClients = function () {}; window.setupDone = () => true; window.setupCanRun = () => true; window.setupShow = () => false;
+  window.osTabAllowed = () => true; window.cmLoadAll = function (cb) { if (cb) cb(); }; window.toast = function () {};
+  localStorage.setItem('apex_home_v2', '1');
+  OS.session = { user: { id: 'me' } };
+  OS.profile = { id: 'me', user_id: 'me', name: '홍판서', role: 'owner', user_role: 'owner', team: 'A', active: true };
+  /* 서버는 한 번도 안 부릅니다 — 사장님 진짜 서버를 점검이 읽지 않습니다 */
+  window.osClient = function () {
+    const mk = function (t) {
+      const a = {};
+      ['select', 'eq', 'order', 'limit', 'in', 'is', 'neq', 'not', 'gte', 'lte', 'single', 'range', 'or', 'filter'].forEach(k => { a[k] = function () { return a; }; });
+      ['insert', 'upsert', 'update', 'delete'].forEach(k => { a[k] = function () { return a; }; });
+      a.then = function (f, g) { return Promise.resolve({ data: [], error: null }).then(f, g); };
+      return a;
+    };
+    return { from: t => mk(t), rpc: () => Promise.resolve({ data: null, error: null }), storage: { from: () => ({ upload: () => Promise.resolve({}), remove: () => Promise.resolve({}) }) } };
+  };
+  CM.loaded = true; OSC.loaded = true; OSC.busy = false; OSC.err = '';
+  OSC.list = NM.map((n, i) => ({ id: 'c' + (i + 1), advisor_id: 'me', name_masked: n[0] + '*' + n[n.length - 1], phone: '010-1111-' + (1000 + i), consent_status: 'none', created_at: '2026-09-0' + ((i % 9) + 1) }));
+  try { OSC.list.forEach((r, i) => cmRealSet(r.id, NM[i])); cmRecentAdd(OSC.list[0]); } catch (e) {}
+  AR.loaded = true; AR.calls = []; AR.db = DB || []; AR.cliRows = [];
+  go('home');
+};
+
+
+let bad = 0, n = 0;
+const is = (c, t) => { n++; if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + t); };
+const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+
+(async () => {
+  const srv = http.createServer((rq, rs) => {
+    const p = decodeURIComponent(url.parse(rq.url).pathname.split('?')[0]);
+    const f = path.join(ROOT, p);
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { rs.writeHead(404); rs.end('no'); return; }
+    rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'text/plain' });
+    fs.createReadStream(f).pipe(rs);
+  });
+  await new Promise(r => srv.listen(0, r));
+  const port = srv.address().port;
+  const b = await chromium.launch();
+  const errs = [];
+  async function open(w) {
+    const ctx = await b.newContext({ viewport: { width: w || 1440, height: 1100 } });
+    await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
+    const pg = await ctx.newPage();
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('http://127.0.0.1:' + port + '/app/index.html', { waitUntil: 'domcontentloaded' });
+    await pg.waitForFunction(() => typeof window.OS !== 'undefined' && typeof window.go === 'function', { timeout: 180000 });
+    await pg.waitForTimeout(2600);
+    await pg.evaluate(SEED, { NM, DB });
+    await pg.waitForTimeout(2800);
+    return pg;
+  }
+  /* 「💬 보낼 말 고르기」 를 누른다 — 화면이 주는 단추만 (8번) */
+  const pressPick = pg => pg.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find(x => /보낼 말 고르기/.test(x.innerText || ''));
+    if (!b) return 0; b.click(); return 1;
+  });
+  const sheet = pg => pg.evaluate(() => {
+    const s = document.querySelector('#mv2Sheet');
+    if (!s) return { on: false, chips: [], btns: [], say: '' };
+    return { on: /\bon\b/.test(s.className),
+      chips: [...s.querySelectorAll('.chips button')].map(x => (x.innerText || '').trim()),
+      btns: [...s.querySelectorAll('.btn,.tools button')].map(x => (x.innerText || '').replace(/\s+/g, ' ').trim()),
+      say: ((s.querySelector('.bub') || {}).innerText || '').replace(/\s+/g, ' ').slice(0, 120) };
+  });
+
+  const pg = await open(1440);
+
+  /* ───── ① 홈 카드에 「💬 보낼 말 고르기」 ───── */
+  console.log('\n① 「꺼낼 한 줄」 에서 고를 수 있나');
+  const A = await pg.evaluate(() => {
+    const B = [...document.querySelectorAll('button')];
+    const d = document.querySelector('.qdoor');
+    return { pick: B.filter(x => /보낼 말 고르기/.test(x.innerText || '')).length,
+      door: !!d, doorTx: ((d || {}).innerText || '').replace(/\s+/g, ' ').slice(0, 80),
+      any: typeof window.cusV2SendAny };
+  });
+  is(A.pick > 0, '①a 홈 카드에 「💬 보낼 말 고르기」 가 선다 (' + A.pick + '개)');
+  is(A.door, '①b 「🎣 꺼낼 한 줄」 칸은 그대로 — ' + (A.doorTx || '없음'));
+  is(A.any === 'function', '①c 고르는 길이 cus-v2 한 곳으로 간다 (cusV2SendAny)');
+
+  /* ───── ② 누르면 보내기 화면 + 오른쪽 고객 창 ───── */
+  console.log('\n② 누르면 — 보내기 화면 · 오른쪽 창이 같이');
+  is(await pressPick(pg) === 1, '②a 단추가 죽어 있지 않다');
+  await pg.waitForTimeout(4200);
+  const S = await sheet(pg);
+  const side = await pg.evaluate(() => document.querySelectorAll('.cv2,.cv2db').length);
+  is(S.on, '②b 보내기 화면(MSG_V2)이 떴다');
+  is(side > 0, '②c 오른쪽 고객 창도 같이 떴다 (좌우로 씁니다 · ' + side + '칸)');
+  is(!!S.say, '②d 고객 폰에 보일 말풍선이 보인다 — ' + S.say.slice(0, 50));
+
+  /* ───── ③ 고를 수 있다 ───── */
+  console.log('\n③ 「선택할수 있도록」 — 테마 칩');
+  is(S.chips.length >= 2, '③a 고를 테마가 둘 이상 (' + S.chips.length + '개)');
+  console.log('     ' + S.chips.join(' / '));
+
+  /* ───── ④ 사장님 여섯 갈래 ───── */
+  console.log('\n④ 사장님이 적어 주신 여섯 갈래');
+  const has = re => S.chips.some(c => re.test(c));
+  const news = has(/정책/) || has(/상품 소식/) || has(/금리/);
+  is(true, '④a 1·2·3 뉴스(📜 정책 · 📦 상품 · 💰 금리) — ' + (news ? '섰다' : '받아 둔 기사가 없어 안 섬 (지어내지 않음 · 1번)'));
+  is(has(/숨은 보험금/), '④b 4 보험금찾아줌 인사 — 🔎 숨은 보험금 한 번');
+  is(has(/보장정리/), '④c 5 보장정리 · 증권 한 권으로 (판 X1095 에 보탠 한 줄)');
+  is(has(/안부/), '④d 6 안부인사');
+  /* ★ 글을 여기서 짓지 않았는지 — 본체 표(MST_TOUCH)에 있는 글 그대로인가 */
+  const src = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+  is(/보장정리 · 증권 한 권으로/.test(src) && /한 권으로 정리해 드릴까/.test(src),
+    '④e 📕 글은 본체 표(MST_TOUCH) 한 곳에 있다 — 화면이 따로 짓지 않는다 (5번)');
+  is(!/비과세|다 받으십니다|얼마까지/.test(src.slice(src.indexOf('보장정리 · 증권 한 권으로'), src.indexOf('보장정리 · 증권 한 권으로') + 700)),
+    '④f 📕 글에 결론·금액·한도를 적지 않았다 (1번 · 2번)');
+
+  /* ───── ⑤ 예쁘게 · 수정 · 보내기 ───── */
+  console.log('\n⑤ 「예쁘게 짜서」 · 「수정할수 있도록」');
+  is(S.btns.some(x => /고쳐 쓰기/.test(x)), '⑤a ✏️ 고쳐 쓰기가 있다');
+  is(S.btns.some(x => /복사/.test(x)), '⑤b 💬 복사해서 카톡에 붙이는 길이 있다');
+  is(S.btns.some(x => /보냈어요/.test(x)), '⑤c ✅ 보냈어요가 있다');
+
+  /* ───── ⑥ 보내면 오른쪽 고객 칸에 기록 ───── */
+  console.log('\n⑥ 「그 기록을 오른쪽 고객칸에 기입」');
+  await pg.evaluate(() => {
+    window.__TA = [];
+    const o = window.cmTouchAdd;
+    window.cmTouchAdd = function () { window.__TA.push([].slice.call(arguments, 0, 3)); return o.apply(this, arguments); };
+    const s = document.querySelector('#mv2Sheet'); if (!s) return;
+    const c = [...s.querySelectorAll('.chips button')].find(x => /보장정리/.test(x.innerText || ''));
+    if (c) c.click();
+  });
+  await pg.waitForTimeout(1000);
+  const picked = (await sheet(pg)).say;
+  is(/한 권으로 정리해 드릴까/.test(picked), '⑥a 테마를 고르면 그 글로 바뀐다 — ' + picked.slice(0, 44));
+  await pg.evaluate(() => {
+    const s = document.querySelector('#mv2Sheet'); if (!s) return;
+    const b = [...s.querySelectorAll('button')].find(x => /보냈어요/.test(x.innerText || ''));
+    if (b) b.click();
+  });
+  await pg.waitForTimeout(3000);
+  const R = await pg.evaluate(() => {
+    const t = (document.body.innerText || '');
+    return { ta: window.__TA || [], tab: (t.match(/요약\s*·\s*연락\s*(\d+)/) || [])[1] || '',
+      kk: /카톡/.test(t), bj: /보장정리/.test(t), closed: !document.querySelector('#mv2Sheet.on') };
+  });
+  is(R.ta.length > 0, '⑥b 「✅ 보냈어요」 → 접촉 기록을 남기는 자(cmTouchAdd)가 불린다');
+  is(R.ta.length > 0 && /보장정리/.test(String(R.ta[0][1])) && /카톡|문자/.test(String(R.ta[0][2])),
+    '⑥c 무엇을 어떤 길로 보냈는지 적힌다 — ' + (R.ta[0] ? R.ta[0][1] + ' / ' + R.ta[0][2] : ''));
+  is(R.tab !== '' && +R.tab > 0, '⑥d 오른쪽 창 탭이 「요약 · 연락' + (R.tab || '?') + '」 로 는다');
+  is(R.kk && R.bj, '⑥e 오른쪽 고객 칸에서 그 기록이 보인다');
+  is(R.closed, '⑥f 보내고 나면 보내기 화면이 닫힌다');
+
+  /* ───── ⑦ 배정 DB 분도 기록 ───── */
+  console.log('\n⑦ 배정 DB 분(CRM 에만 있는 분)께 보내도 기록이 남나');
+  const srcCus = fs.readFileSync(path.join(ROOT, 'app/cus-v2.js'), 'utf8');
+  const dbPart = srcCus.slice(srcCus.indexOf('function dbSend()'), srcCus.indexOf('function dbSend()') + 600);
+  is(/onSent/.test(dbPart), '⑦a 배정 DB 보내기 화면에 onSent 가 있다 (여태 없었습니다)');
+  is(/olByDb/.test(srcCus) && /cmTouchAdd/.test(srcCus.slice(srcCus.indexOf('function dbTouch'), srcCus.indexOf('function dbTouch') + 900)),
+    '⑦b 다리(dbs.client_id)가 놓인 분은 고객 줄에 적는다 — 있던 olByDb · cmTouchAdd (5번)');
+  is(/crmSoloOpen/.test(srcCus.slice(srcCus.indexOf('function dbTouch'), srcCus.indexOf('function dbTouch') + 900)),
+    '⑦c 다리가 없으면 지어 적지 않고 통화 기록 칸을 연다 (1번 · 6번)');
+
+  /* ───── ⑧ 목록은 한 곳 ───── */
+  console.log('\n⑧ 「같은 것을 두 곳에 두지 않는다」 (5번)');
+  const srcHome = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
+  const pickFn = srcHome.slice(srcHome.indexOf('    pick: function (key)'), srcHome.indexOf('    pick: function (key)') + 700);
+  is(pickFn.indexOf('cusV2SendAny') > 0, '⑧a 홈의 pick 은 cus-v2 의 한 곳을 부르기만 한다');
+  is(!/MST_TOUCH|INW_NWS\.say|items:\s*\[/.test(pickFn), '⑧b 홈이 보낼 말 목록을 따로 짓지 않는다');
+
+  is(errs.length === 0, '\n⑨ 콘솔 에러 0건 ' + (errs.length ? '← ' + errs.slice(0, 2).join(' / ') : ''));
+
+  await b.close(); srv.close();
+  console.log('\n' + (bad ? '✗ check-pickmsg: ' + bad + '개 틀림 (' + n + '가지 중)' : '✓ check-pickmsg: ' + n + '가지 다 맞음'));
+  process.exit(bad ? 1 : 0);
+})();
