@@ -152,5 +152,5 @@ td.hl{background:#EAF0FF;font-weight:800}
 /* 짧은 퀴즈 — 정답을 열어도 카드 높이가 그대로 (열면 카드마다 5px 커져 여섯째가 출처 줄을 덮었다 · 판 X1099) */
 .qz.c button{height:37px;padding:0 14px} .qz.c .ox{width:37px;height:37px;font-size:20px}
 
-/* ── 특강 2027 (판 X1101) — 상태 알약 색 · 확정 / 예산 확정 / 정부 검토 ───── */
+/* ── 특강 2027 (판 X1101 · X1102) — 상태 알약 색 · 확정 / 예산 확정 / 정부 검토 ───── */
 .pill.g{background:#E7F6EE;color:#12A150} .pill.o{background:#FFF1DD;color:#B45F00}
