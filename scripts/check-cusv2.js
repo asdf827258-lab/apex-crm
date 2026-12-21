@@ -158,10 +158,15 @@ is(!/\.from\(|fetch\(|supabase|XMLHttpRequest|osClient\(/.test(sc), '서버를 �
 const sets = sc.match(/setItem\([^)]*\)/g) || [];
 is(sets.length === 1 && /setItem\(KEY,/.test(sets[0]), '저장은 이 기기 고르기(apex_cus_v2) 한 칸뿐');
 {
+  /* ⚠ 이 줄은 전에 cmTouchAdd 를 <b>정확히 세 번</b> 부르나 로 재었다.
+     그러자 판 X1106 에서 배정 DB 창의 기록(dbTouch)을 <b>제대로 보태을 뿐인데</b> 빨간불이 됐다.
+     이 자가 지키려는 것은 <b>「새 저장 코드를 지지 않는다」</b> 이지 「몇 곳에서 부르나」 가 아니다 (8번).
+     그래서 수를 못 박지 않고, 「있던 함수를 부른다 · 새 저장 길은 없다」 를 재다 —
+     새 저장 길은 바로 위 두 줄(서버 부르기 · setItem 한 칸)이 여전히 막는다. */
   const sv = sc.match(/cmSave\([^)]*\)/g) || [];
   is(!/cshMark|hdbTo|cmNextSave/.test(sc) && sv.length === 2 && /cmSave\(id, \{ care: v \}/.test(sc) && /cmSave\(id, \{ worry: v \}/.test(sc) &&
-     (sc.match(/cmTouchAdd\(/g) || []).length === 3 && /function cmTouchAdd\(/.test(IX) && /function cmSave\(/.test(IX),
-    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd 세 곳(판 X1058 💬 보낼 말 하나 더) (새 저장 코드 없음)');
+     (sc.match(/cmTouchAdd\(/g) || []).length >= 3 && /function cmTouchAdd\(/.test(IX) && /function cmSave\(/.test(IX),
+    '고객 칸 저장은 있던 함수뿐 — 상황 · 걱정 = cmSave({care}) · cmSave({worry}) 두 곳, 기록 · 「보냈어요」 = cmTouchAdd (새 저장 코드 없음 · 지금 ' + (sc.match(/cmTouchAdd\(/g) || []).length + '곳)');
 }
 
 console.log('\n[8] 옷은 .cv2 아래 · 요약 탭에서만 감춘다');

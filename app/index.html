@@ -3065,6 +3065,8 @@ body.insight-mode #insightScreen{display:block;}
     <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X787)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:sum')" title="제안서를 설명자료로 요약">📄<span class="ff-t"> 제안서 요약</span></button>
     <button class="ff-add" onclick="bapdSw('bapd:kakao')" title="제안서마다 카톡 한 통">💬<span class="ff-t"> 카톡 요약</span></button>
+    <!-- 🪪 판 X822 — 그분 한 장에서 들어왔을 때만 섭니다 (baBackBtn) -->
+    <button class="ff-add" id="baBackCus" onclick="baBackCus()" hidden style="display:none">← 고객 님께로</button>
     <button class="ff-ico" onclick="baAskSave()" title="고객 365일에 저장">💾</button>
     <button class="ff-ico" onclick="baReload()" title="새로고침">↺</button>
     <button class="ff-ico" onclick="baNewTab()" title="새 탭에서 열기">↗</button>
@@ -3090,6 +3092,10 @@ body.insight-mode #insightScreen{display:block;}
     <button class="ff-ico" onclick="crmFeedOpen()" title="내 전화 습관 AI 피드백">🧠</button>
     <button class="ff-ico" onclick="crmGuideOpen()" title="사용 안내">📖</button>
     <button class="ff-ico" onclick="reloadCrm()" title="새로고침">↺</button>
+    <!-- 📈 판 X1106 — 사장님 말씀 (2026-12-21) 「DB통합CRM은 <b>타율 확인하기 위해서</b> 들어갈수 있도록 할거야」.
+         타율은 CRM 안 「📈 KPI·타율 분석」 에 <b>이미 다 있습니다</b>(배정→접촉→상담→약속 · DB 종류별 · 팀별).
+         없던 것은 <b>거기로 바로 가는 길</b>이라 단추 하나만 둡니다. 첫 화면은 그대로 팀 대시보드입니다(판 X761 결정을 안 덮습니다). -->
+    <button class="ff-ico" onclick="crmKpiGo()" title="📈 KPI·타율 분석">📈</button>
     <button class="ff-ico" onclick="openCrmNewTab()" title="새 탭에서 열기">↗</button>
   </div>
 </div>
@@ -14761,6 +14767,14 @@ function olToMine(dbId){
     crmLinkSet(dbId,id,function(){
       toast((msk||osMaskName(name))+' 님을 내 고객으로 옮겼습니다 — 줄은 하나입니다');
       try{ osLoadClients(); }catch(e2){}
+      /* 🪪 판 X822 — ★ <b>옮겼으면 그분 한 장을 엽니다.</b> 사장님 말씀
+         「고객 이 칸에서 <b>한번에 다 해결</b>되도록 … 안 된다면 db crm 들어가서
+         <b>하나로 된 고객창</b>을 띄울 수 있도록」. 여태는 쪽지만 뜨고 얇은 창에
+         그대로 남아, 네 탭(정보 · 보장 · 서류)을 보려면 <b>명단으로 나가 다시
+         찾아</b> 들어가야 했습니다.
+         ★ 여는 길은 <b>cusGo 하나</b>입니다 — 명단에 아직 없으면 그 자가 한 줄
+           받아 엽니다 (5번 · 새 길을 안 만듭니다). */
+      try{ cusGo({cli:id,tab:'sum'}); }catch(e3){}
     });
   });
 }
@@ -23192,7 +23206,7 @@ function openFinanceNewTab(){
    화면은 <b>app/ba.html</b> 한 파일이다. 이 파일에서 고치지 않는다.
    저장은 이쪽이 한다 — 안쪽은 <b>자료 한 덩이</b>만 넘긴다.
    그래야 안쪽이 서버·로그인·마스킹을 몰라도 된다.                    */
-var BA_URL='ba.html', BA={cid:'',name:'',rid:null,busy:false};
+var BA_URL='ba.html', BA={cid:'',name:'',rid:null,busy:false,back:''};
 function mountBa(){
   var f=$('baFrame'); if(!f||f._mounted)return;
   f.removeAttribute('srcdoc');
@@ -23210,6 +23224,13 @@ function exitBa(){
   /* 틀은 그대로 둔다 — 다음에 <b>즉시</b> 뜬다. 적어 두신 것도 안 사라진다 */
   if(typeof baSubClose==='function')baSubClose();   /* 안에서 연 📑·🧠 도 닫는다 (판 X556) */
   $('baScreen').classList.remove('on');
+  /* 🏠 <b>여기는 언제나 홈입니다</b> — 사장님 말씀 2026-11-14 「워크스페이스
+     누르면, <b>우리 홈 화면으로 돌아오도록</b> 만들어 오류걸리더라」. 예전에
+     「그 전 화면」 으로 보냈다가 자비스↔CRM 을 오가면 홈에 못 닿았습니다.
+     ⚠ 2026-12-07 에 이 줄을 그분에게로 돌리려다 멈췄습니다 — <b>오늘 말씀으로
+       지난 말씀을 덮지 않습니다</b> (1번). 그분에게로 가는 길은 <b>단추를
+       하나 더</b> 세워서 냈습니다(baBackCus · 판 X822). */
+  BA.back='';
   go('home');
 }
 /* 판 X807 — 전·후 만들기 안 🧰 메뉴에서 본 앱의 다른 화면(📸 비대면 상담자료 …)으로 갈 때.
@@ -23220,13 +23241,44 @@ function baGoOut(tab){
   go(tab);
   toast('「보장분석 전·후 만들기」 로 돌아오시면 적어 두신 그대로 있습니다',3500);
 }
+/* 🪪 판 X822 — ★★ <b>그분께로 돌아가는 길</b>(사장님 말씀 2026-12-07 「고객 이
+   칸에서 <b>한번에 다 해결</b>되도록」). 고객 한 장에서 「📝 보장분석
+   자료만들기」 로 들어오셨을 때만 섭니다 — 메뉴로 바로 오셨으면 돌아갈
+   자리가 없어 <b>단추도 안 섭니다</b>(없는 길을 세우지 않습니다 · 1번).
+   ★ 「← 워크스페이스」 는 <b>한 글자도 안 건드렸습니다</b> — 그 단추는 사장님이
+     홈으로 가라고 하신 자리입니다 (6번 · 길을 안 지웁니다).
+   ★ 여는 길은 <b>cusGo 하나</b>입니다 (5번). */
+function baBackCus(){
+  var bk=BA.back; if(!bk)return;
+  if(typeof baSubClose==='function')baSubClose();
+  var sc=$('baScreen'); if(sc)sc.classList.remove('on');
+  BA.back='';
+  try{ cusGo({cli:bk,tab:'cov'}); }catch(e){ go('home'); }
+}
+/* 그 단추는 <b>열 때마다</b> 섰다 사라집니다 — 들고 온 분이 있을 때만 */
+function baBackBtn(){
+  var e=$('baBackCus'); if(!e)return;
+  var nm=(BA.back&&BA.name)?BA.name:'';
+  /* ⚠ hidden 만으로는 안 숨습니다 — .ff-add 의 display 가 이깁니다.
+     자가 그 자리를 잡아 주었습니다 (8번). 둘 다 겁니다. */
+  e.hidden=!BA.back;
+  e.style.display=BA.back?'':'none';
+  if(BA.back)e.textContent='← '+(nm||'고객')+' 님께로';
+}
 function openBa(){
   /* 고객을 보던 중이면 <b>그 고객 자료</b>를 들고 연다 */
   try{ if(typeof OSC!=='undefined'&&OSC.current){BA.cid=OSC.current.id;BA.name=(OSC.current.name_masked||'');} }catch(e){}
+  /* 🪪 판 X822 — <b>그분 한 장에서 들어왔는가</b>를 적어 둔다(나올 때 그리로).
+     ⚠ OSC.current 만 보면 안 된다 — 아까 보다 닫은 분이 거기 남아 있어,
+       메뉴로 들어오셨는데 엉뚱한 분에게 떨어집니다. <b>그 창이 지금 떠
+       있을 때만</b> 적습니다 (1번). */
+  BA.back='';
+  try{ if(document.getElementById('cusWin')&&typeof OSC!=='undefined'&&OSC.current)BA.back=OSC.current.id; }catch(eB){}
   /* <b>화면을 먼저</b> 띄운다 — 싣기를 기다렸다 띄우면 아무 일도 안 난 것처럼 보인다 */
   var sc=$('baScreen'); if(sc)sc.classList.add('on');
   try{ if(window.innerWidth<=880){$('sidebar').classList.remove('open');$('scrim').classList.remove('on');} }catch(e){}
   try{ if(window.history&&history.replaceState)history.replaceState(null,'','#frmake'); }catch(e){}
+  try{ baBackBtn(); }catch(eB2){}
   mountBa();
 }
 /* 주소(#frmake)로 바로 들어오거나 새로고침해도 <b>그 화면</b>이 뜬다 */
@@ -23548,8 +23600,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-21 19:06';
-var APP_BUILD_NOTE='🖼 <b>카톡 한 장 그림을 💬 카톡 요약에서도 · 📋 이미지 복사</b>(판 X1097 · 사장님 말씀 2026-12-21) — 💬 카카오톡용 요약 맨 위에 전·후 만들기의 카톡 그림 한 장을 그대로 · 📤 카톡으로 보내기 · 📋 이미지 복사(카톡 대화창에 붙여 넣으면 바로) · 💾 저장. 카톡 정리 · 카톡 한 장 그림 창에도 📋 이미지 복사. 배서 계약 팝업에서 「담보 고치기」 가 안 펴지던 것 고침. 지금 보험 없이 제안서만 넣으면 바꾸면 보험료가 「—」 로 지워지던 것 고침 · 같이 나가는 판: 📷 판 X1096 팔짱 배너 — 사진이 여러 꼴로 와도 안 깨지게: 옆에 덧붙인 여백은 걷고 · 아래 바탕에 속아 팔 없는 흉상이 되지 않고 · 얼굴이 꽉 찬 사진은 얼굴을 지어 채우지 않고 다른 사진을 달라고 말합니다. ★ 바로 앞 판(이미 라이브): 🏆 <b>회사 시상 — 시상식 PPT · 3W 축하 배너를 한 칸에서</b>(판 X1095).';
+var APP_BUILD='2026-12-21 21:40';
+var APP_BUILD_NOTE='🗺 <b>오늘 어디로? — 동네를 누르면 명단으로 데려갑니다</b>(판 X1107 · 사장님 말씀 2026-12-21 「눌러서 명단이 안나와서 너무 답답해. 그리고 지도도 그렇고」). 명단은 <b>나오고 있었습니다</b> — 그런데 폰에서 첫 줄이 y1110(창 1100)로 화면 밖에 서고, PC 도 y1056 으로 바닥에 걸쳌습니다. 거기에 떠 있는 자비스 말풍선이 <b>두 줄을 통째로 덮고</b> 있었습니다 — 「수지구 들를 분 3명을 묶어 넣었어요」 하면서 그 세 분을 가렸습니다. ★ 말풍선은 안 지우고(판 X823 「절대 안사라지게 고정값으로」) <b>글이 비켝니다</b> — 덮는 키는 jvbFit 한 곳에서 재고 CSS 는 --jvb-h 만 읽습니다. 재는 자 check-rtsee 14가지. · 같이 실려 나갑니다 — 📋 <b>단계별 「지금」과 「12월」 두 줄로 갈라 세우고 누르면 명단</b>(판 X1103) · 갈라 세운 뒤 글씨가 줄고 단추가 터진 자리와 🙋 인사 한 줄 (판 X1105) · 💬 보낼 말 고르기 (판 X1106). · 📷 <b>팔짱 배너 — 사진이 여러 꼴로 와도 안 깨짐</b>(판 X1096 · 다른 갈래)도 같이 실려 나갑니다. · 🖼 <b>카톡 한 장 그림을 💬 카톡 요약에서도 · 📋 이미지 복사</b>(판 X1097 · 다른 갈래)도 같이 실려 나갑니다.';
 
 
 
@@ -23984,6 +24036,18 @@ function crmFeedCss(){
 function openCrmNewTab(){
   var w=window.open(CRM_URL,'_blank','noopener');
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
+}
+/* 📈 판 X1106 — 타율 칸으로 바로. 틀을 <b>새로 지지 않고</b> 있던 틀(crmFrame)의 주소에 page=kpi 를 붙입니다.
+   CRM 화면이 아직 안 떠 있으면 먼저 엽니다(go('crm') — 있던 길). 틀이 없으면 새 탭으로 (1번 · 조용히 안 지나감). */
+function crmKpiGo(){
+  try{ if(typeof go==='function'&&OS&&OS.tab!=='crm')go('crm'); }catch(e){}
+  var f=$('crmFrame');
+  if(!f){ var w=window.open(CRM_URL+'?page=kpi','_blank','noopener'); if(!w)toast('팝업이 차단되었습니다'); return; }
+  try{
+    f._mounted=true;
+    f.src=CRM_URL+'?v='+encodeURIComponent(APP_BUILD)+'&page=kpi';
+    toast('📈 KPI·타율 분석으로 갑니다');
+  }catch(e2){ openCrmNewTab(); }
 }
 function exitCrm(){go('home');}
 /* ════════ DB 통합 CRM 사용 안내 — 캡처와 함께 접기/펴기로 한눈에 ════════ */
@@ -31177,13 +31241,27 @@ function hmSkipHtml(r){
    ★ 「오늘 관리 d/a명」(hmMsCare)은 <b>다른 물음</b>이라 그대로 둡니다 —
      그쪽은 「눌렀나」 가 아니라 <b>전화·카톡 기록이 남았나</b> 를 셉니다. */
 function hmLeft(){
-  var S=[],L=[],i,x,done=0;
+  var S=[],L=[],i,x,done=0,seen={};
   try{ S=hmSteps(); }catch(e){ S=[]; }
   for(i=0;i<S.length;i++){
     x=S[i];
     if(!(HM_ACT[x.k]&&HM_ACT[x.k].ba))continue;      /* 사람인 줄만 (5번) */
+    seen[x.key]=1;
     if(hmIsDone(x.key)||hmQdone(x.key)){ done++; continue; }
     L.push(x);
+  }
+  /* ✅ 판 X1087 — <b>끝낸 분이 줄에서 빠져도 「한 분」 으로 셉니다.</b>
+     사장님 말씀 (2026-12-20) 「따라만 가면 고객 한명 한명 제대로 관리 되도록해」.
+     ⚠ 재어 보니 기록 한 줄을 남기면 그 분은 「오늘 연락한 분」 이 되어 <b>hmSteps() 에서 사라집니다.</b>
+       그러면 위 순회가 그 분을 아예 못 봐서 done 에도 안 들어갔고, 「오늘 볼 분 <b>8분</b>」 이
+       조용히 <b>7분</b>이 됐습니다 — 한 분을 챙겼는데 <b>한 일이 사라진</b> 것처럼 보였습니다 (1번).
+     ★ 끝 표시(hmQdoneAll)는 <b>오늘치만</b> 담기므로(날이 바뀌면 비워집니다) 그것으로 셉니다.
+     ★ 사람인 줄인지는 <b>위와 같은 자</b>(HM_ACT[k].ba)로 가립니다 — 두 곳에서 따로 안 가립니다 (5번). */
+  var A=[]; try{ A=hmQdoneAll()||[]; }catch(eQ){ A=[]; }
+  for(i=0;i<A.length;i++){
+    if(seen[A[i]])continue;
+    x=String(A[i]).split(':')[0];
+    if(HM_ACT[x]&&HM_ACT[x].ba)done++;
   }
   return {list:L,n:L.length,done:done,all:L.length+done};
 }
@@ -32848,8 +32926,28 @@ function cimpSort(){
 }
 /* <b>넣을 분을 세는 자리도 하나</b>입니다 (5번) — 단추에 적는 수와 실제로
    들어가는 줄이 따로 세면 「9명 넣기」 를 눌러 11명이 들어갑니다.        */
+/* ══ 📁 <b>지금 나눈 것</b> — 묻는 곳은 여기 하나입니다 (5번) ═══════════
+   ★★ 사장님 말씀 2026-12-17 「새로운 설계사들이 … <b>엑셀로 넣기 했는데 안 들어가져서</b>」.
+     재어 보니 이것이었습니다 — 나눈 결과(CIMP.sort)는 <b>한 번 짓고 다시 안 지었습니다.</b>
+     고객 명단이 아직 오는 중에 나누면 「이미 계신 분을 못 읽었다」 가 <b>그대로 굳어</b>,
+     뒤늦게 명단이 와도 넣기 단추가 <b>영영 꺼진 채</b>였습니다. 화면은 「잠시 뒤 다시
+     눌러 주십시오」 라고 하는데 <b>다시 눌러도 살아나지 않습니다</b> — 고치라고 적어 둔
+     말이 거짓이 되는 자리입니다 (1번).
+   ★ <b>새 설계사가 꼭 걸립니다</b> — 고객이 0명이라 고객 365일을 한 번도 안 열고
+     바로 엑셀로 들어오시고, 그때 명단은 아직 오는 중입니다.
+   ★ 고치는 법은 <b>다시 묻는 것</b> 하나입니다 — 못 읽었다고 굳은 뒤에 명단이 왔으면
+     그때 <b>다시 나눕니다</b>. 나누는 자(cimpSort)는 한 글자도 안 건드립니다 (5번).  */
+function cimpSortNow(){
+  var S=CIMP.sort;
+  if(S&&S.have&&!S.have.loaded){
+    var H=null;
+    try{ H=cimpHaveIx(); }catch(e){ H=null; }
+    if(H&&H.loaded)S=CIMP.sort=cimpSort();
+  }
+  return S||(CIMP.sort=cimpSort());
+}
 function cimpPickList(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),out=[],i,o;
+  var S=cimpSortNow(),out=[],i,o;
   for(i=0;i<S.ok.length;i++){ o=S.ok[i]; if(o.g&&CIMP.off[o.g])continue; out.push(o); }
   if(CIMP.maybe)for(i=0;i<S.maybe.length;i++){ o=S.maybe[i]; if(o.g&&CIMP.off[o.g])continue; out.push(o); }
   return out;
@@ -32868,7 +32966,7 @@ function cimpPickList(){
    ★ 세는 곳은 여기 하나입니다 — 화면에 적는 수와 실제로 적히는 줄이
      따로 세면 「3명」 이라 해 놓고 5명이 바뀝니다 (5번).             */
 function cimpFill(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),put=[],keep=0,i,o,m;
+  var S=cimpSortNow(),put=[],keep=0,i,o,m;
   for(i=0;i<S.dupHave.length;i++){
     o=S.dupHave[i];
     if(!o||!o.have||!o.have.id||!o.g)continue;
@@ -33170,7 +33268,7 @@ function cimpBucket(e,t,n,why,cls){
     '<span class="m"><b>'+t+'</b> <i>'+n+'명</i>'+(why?('<span class="w">'+why+'</span>'):'')+'</span></div>';
 }
 function cimpSortHtml(){
-  var S=CIMP.sort||(CIMP.sort=cimpSort()),P=cimpPickList(),i,g,h;
+  var S=cimpSortNow(),P=cimpPickList(),i,g,h;
   h='<div class="cimp-t">🗂 <b>분류</b> — 모두 '+S.all.length+'줄</div>'+
     '<div class="cimp-d">'+osEsc(CIMP.fname)+'</div>'+cimpSay();
   if(!S.have.loaded){
@@ -33288,7 +33386,7 @@ window.cimpGo=function(){
   /* 🗂 <b>이미 계신 분에게 갈래만</b> 붙이러 오셨을 수도 있습니다 (판 X398) */
   var FI=cimpFill(),fill=(CIMP.fill&&FI.put.length)?FI.put:[];
   if(!P.length&&!fill.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
-  if(!(CIMP.sort&&CIMP.sort.have.loaded)){ CIMP.err='이미 계신 분 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오.';cimpPaint();return; }
+  if(!(cimpSortNow().have.loaded)){ CIMP.err='이미 계신 분 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오.';cimpPaint();return; }
   if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
   if(CIMP.busy)return;
   /* 갈래 붙이기가 끝나야 화면이 맞습니다 — 두 길이 같은 끝으로 모입니다 (5번) */
@@ -33337,6 +33435,16 @@ function cimpDoneHtml(){
     (r.ok?('<b>'+r.ok+'명</b>을 내 고객으로 넣었습니다')
          :('이미 계신 <b>'+fl+'분</b>에게 갈래를 붙였습니다'))+'</div>';
   h+='<div class="cimp-d">고객 365일 에서 바로 보입니다.</div>';
+  /* 🔗 판 X1076 — ★★ <b>여기서 끝나게 합니다.</b> 사장님 말씀 2026-12-17
+     「고객 창에서 db통합crm까지 모두 관리 되는지 <b>창 전환없이 마무리</b> 되는지」.
+     엑셀로 넣은 분은 <b>고객 365일에만</b> 서고 DB 통합 CRM 에는 없었습니다
+     (한 분씩 넣기만 crmOneMake 를 거칩니다 · 판 X819). 그러면 그 분들은 고객 창에서
+     「✏️ CRM 칸 고치기」 가 아예 안 서고, 창을 바꿔 DB 통합 CRM 으로 가셔야 했습니다.
+     ★ 올리는 길은 <b>이미 있는 그 띄</b>(crmOneBand · 「한 번에 맞추기」) 하나입니다 —
+       고객 명단 맨 위에 서는 바로 그것입니다(cus-v2.js). 여기서 <b>부르기만</b> 합니다 (5번).
+     ★ 서버는 <b>누르셨을 때만</b> 불립니다 — 엑셀 500줄을 못마때 올리면
+       넣자마자 500번을 부릅니다 (7번). 고르시는 것은 사장님입니다. */
+  try{ if(typeof crmOneBand==='function'){ var _b1=crmOneBand(); if(_b1){ try{ cregCss(); }catch(eC1){} h+=_b1; } } }catch(eB1){}
   h+='<div class="cimp-bks">'+
     cimpBucket('✅','넣었습니다',r.ok,'','ok')+
     cimpBucket('🙈','이름이 없어 안 넣음',S.noName.length,'','no')+
@@ -34005,7 +34113,7 @@ window.dbimpGo=function(){
   var P=cimpPickList(),i,r,rows=[],pick=[],noWho=0,cantWho=0,noWhoNm={},me=null;
   try{ me=(typeof arMyId==='function')?arMyId():null; }catch(e){ me=null; }
   if(!P.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
-  if(!(CIMP.sort&&CIMP.sort.have.loaded)){
+  if(!(cimpSortNow().have.loaded)){
     CIMP.err='배정 DB 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오. 모른 채로 넣으면 같은 분이 한 줄 더 생깁니다.';
     cimpPaint();return; }
   if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
@@ -82421,7 +82529,7 @@ function cshMark(id,key,tc){
   toast((id?(cshNm(id)+'님 — '):'')+r[5]+' 적었습니다. '+
     (to&&to!==from?('단계가 '+from+' → '+to+' 로 갔고, '):'')+
     (id?(keep?('다음 연락은 잡혀 있던 '+due+' 그대로입니다'):('다음 연락은 '+due+' 입니다')):'')+
-    (!dbid?' (배정 DB 줄과 안 이어져 있어 단계·통화 기록은 안 남았습니다)':'')+
+    (!dbid?' (배정 DB 줄과 안 이어져 있어 단계는 안 바뀌었습니다 — 전화는 600클럽 오늘 통화에 들어갑니다)':'')+
     (!id?' 이 줄은 아직 <b>내 고객</b>이 아니라 고객 쪽 기록·다음 할 일은 안 남았습니다 — 명단에서 「🪪 내 고객으로」 를 누르시면 그때부터 같이 남습니다.'.replace(/<[^>]*>/g,''):''),6000);
   cshClose();
   /* 📅 판 X749 — 적고 나면 「다음엔 언제?」 를 꼭 묻습니다. 규칙 날짜를 먼저 골라 둡니다 */
@@ -82494,10 +82602,22 @@ function cusNxHtml(){
   }
   /* 📋 판 X1039 — 오늘 관리 · PC 관리 차례 안이면 「정하고 다음 분 →」 (할 일 띠 · cusQAfter) */
   var qn=(typeof cusQNow==='function')?cusQNow():'';
+  /* ✅ 판 X1087 — <b>마지막 분이면 「다음 분 →」 이라 적지 않습니다.</b>
+     ⚠ 사진을 보니 향단(여덟 분 중 끝) 자리에서도 단추가 「· 다음 분 →」 이었습니다. 누르면 「다 보셨습니다」 로
+       제대로 가지만, <b>다음 분이 없는데 있다고 적은</b> 것입니다 (1번).
+     ★ 「다음이 있나」 를 아는 곳은 <b>cusQNext 한 곳</b>입니다 — 아래 띠(cusQBarHtml)도 그 자에게 물어
+       「✅ 이분 끝 · 다음 분 ○○ ›」 과 「✅ 이분 끝」 을 가릅니다. 여기서 또 세지 않습니다 (5번). */
+  var qEnd=false;
+  if(qn==='today'){ try{ var qc=cusQCur(); qEnd=!!(qc&&!cusQNext(qc.key)); }catch(eE){ qEnd=false; } }
   h+='</div><div class="t-fld" style="margin-top:10px"><span class="l">날짜 고르기</span>'+
      '<input type="date" id="cusNxDate" min="'+cmToday()+'" value="'+osEsc(X.sel)+'" onchange="cusNxPick(this.value)"></div>'+
-     '<button type="button" class="t-btn" id="cusNxOk" style="margin-top:14px"'+(X.sel?'':' disabled')+' onclick="cusNxOk('+(qn?'1':'')+')">'+
-       (X.sel?('✓ '+osEsc(cusNxDay(X.sel))+' 로 정하기'+(qn?' · 다음 분 →':'')):'날짜를 골라 주세요')+'</button>'+
+     /* ✅ 판 X1087 — 단추에 <b>그때 물은 답을 그대로</b> 들려 보냅니다('today' · 'pc').
+        ⚠ 전엔 1 만 보내고 누를 때 cusQNow() 를 <b>다시 물었습니다.</b> 그런데 적고 나면 그 분은 끝난 분이라
+          cusQNow() 가 '' 로 바뀌어, <b>「다음 분 →」 이라 적힌 단추를 눌러도 아무 데도 안 갔습니다</b> —
+          재어 보니 홍길동 자리에 홍길동 그대로였습니다. <b>화면이 한 말이 거짓이 되는</b> 자리입니다 (1번).
+        ★ 묻는 곳은 여전히 cusQNow 한 곳입니다 — 그릴 때 한 번 묻고 그 답을 들고 갑니다 (5번). */
+     '<button type="button" class="t-btn" id="cusNxOk" style="margin-top:14px"'+(X.sel?'':' disabled')+' onclick="cusNxOk('+(qn?"'"+qn+"'":'')+')">'+
+       (X.sel?('✓ '+osEsc(cusNxDay(X.sel))+' 로 정하기'+(qn?(qEnd?' · 오늘 끝 🎉':' · 다음 분 →'):'')):'날짜를 골라 주세요')+'</button>'+
      (qn&&X.sel?'<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxOk()">정하고 이분 창에 남기</button>':'')+
      (second?'<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxSkip()">날짜 없이 두기</button>':
              '<button type="button" class="t-btn g sm" style="margin-top:10px" onclick="cusNxClose()">'+(X.def?'이대로 두기':'닫기')+'</button>')+
@@ -82521,7 +82641,7 @@ function cusNxOk(go){
   cusNxShut();
   /* 📋 판 X1039 — 차례 안이면 <b>저장이 끝난 뒤</b> 다음 분 창으로. 먼저 넘기면 저장 뒤 다시 그리기(cmDetailPaint)가
      지난 분 칸을 다음 분 창에 그립니다 */
-  var nx=function(){ if(go&&typeof cusQAfter==='function')cusQAfter(); };
+  var nx=function(){ if(go&&typeof cusQAfter==='function')cusQAfter(go==='1'?'':go); };
   /* 먼저 골라 둔 날 그대로면 이미 저장돼 있습니다 — 또 저장하지 않습니다 (7번) */
   if(d===X.def&&cusNxOf(id)===d){ toast(nm+'님 다음 연락 — '+cusNxDay(d)); nx(); return; }
   if(!cusNxPut(id,d,function(){ toast(nm+'님 다음 연락을 '+cusNxDay(d)+' 로 잡았습니다'); nx(); }))nx();
@@ -83983,7 +84103,22 @@ var MST_TOUCH=[
       '날씨가 바뀌는 때라 건강 잘 챙기시라고 연락드려요 🍂\n' +
       '\n' +
       '필요하신 것 있으시면 언제든 편하게 연락 주세요.\n' +
-      '늘 곁에서 챙기겠습니다 🙏'}
+      '늘 곁에서 챙기겠습니다 🙏'},
+ /* 📕 판 X1106 — 사장님 말씀 (2026-12-21) 보낼 메시지 여섯 갈래 중 다섯째 「<b>보장정리 증권을 책자로</b>」.
+    ★ 앞의 네은 이미 있었습니다 — 📜 정책 · 📦 상품 · 💰 금리 뉴스는 INW_NWS.say, 🔎 숨은 보험금은 바로 위 칸,
+      ☕ 안부는 이 표의 🍂 · 👨‍👩‍👧 입니다. 빠진 것은 이 하나뿐이라 여기 한 줄만 보텉니다 (5번 · 표는 한 곳).
+    ★ 「언제 · 얼마 · 몇 개」 같은 <b>숫자를 적지 않습니다</b> — 증권을 읽어 봐야 아는 것입니다 (1번).
+    ★ 「비과세」 · 「다 받으십니다」 같은 <b>결론도 안 적습니다</b> — 정리해 드리겠다는 말까지입니다 (2번). */
+ {ic:'📕', t:'보장정리 · 증권 한 권으로', cat:'ins',
+  why:'여러 회사에 흔어진 증권은 고객도 못 봅니다. 한 권으로 묶어 드리면 그 자리에서 빈 곳이 보입니다.',
+  say:'고객님, 안녕하세요 😊\n' +
+      '가입하신 보험을 한 권으로 정리해 드릴까 해서요 📕\n' +
+      '\n' +
+      '어느 회사 · 어떤 보장이 어디까지인지\n' +
+      '한 장씩 보기 좋게 묶어서 드립니다 📋\n' +
+      '\n' +
+      '증권은 사진으로 보내 주셔도 됩니다.\n' +
+      '읽어 보고 정리된 것만 다시 보내 드릴게요 🙂'}
 ];
 /* 48개월 표를 <b>한 번</b> 짓습니다 — 화면은 이 표만 읽습니다 */
 var MST_STEPS=(function(){
@@ -84724,12 +84859,16 @@ function osLoadClients(){
      뼈대가 영영 돌고, 화면은 고장난 줄도 모른 채 기다립니다 (1번). */
   var oops=function(e){
     OSC.busy=false;OSC.loaded=true;OSC.err=(e&&e.message)||'네트워크 오류';
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi2){}
     try{holdCss();}catch(e5){}
     try{osSetList(holdSayOr('fail',{what:'고객 목록',why:OSC.err,again:'OSC.loaded=false;osLoadClients()'}));}catch(e6){}
     try{if(typeof hmPaint==='function')hmPaint();}catch(e7){}
   };
   var done=function(rows){
     OSC.busy=false;OSC.loaded=true;OSC.err='';
+    /* 📁 넣기 화면이 열려 있으면 <b>같이 다시 그립니다</b> — 안 그리면
+       명단이 왔는지 누르기 전까지 모릅니다. 닫혀 있으면 그대로 돌아갑니다 (판 X1076) */
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi){}
     /* 설계사에게는 <b>자기 고객만</b> 남긴다 — 여기 한 곳에서 (3번·5번) */
     OSC.list=osMineOnly(rows||[]);
     /* 켜면 언제나 내 고객부터 보인다. 팀 전체는 위 담당자 줄에서 「전체」 를 눌러야 나온다.
@@ -84771,6 +84910,7 @@ function osLoadClients(){
        적고 끝이라, 사장님이 하실 수 있는 일이 새로고침밖에 없었습니다 (8번). */
     OSC.busy=false;OSC.loaded=true;OSC.err=(r.error.message||'네트워크 오류');
     try{holdCss();}catch(e3){}
+    try{ if(typeof cimpPaint==='function')cimpPaint(); }catch(eCi3){}
     osSetList(holdSayOr('fail',{what:'고객 목록',why:OSC.err,again:'osQDrop("clients");OSC.loaded=false;osLoadClients()'}));
     try{if(typeof hmPaint==='function')hmPaint();}catch(e4){}
   },oops);
@@ -85240,6 +85380,11 @@ function cusQNext(skip){
   for(i=0;i<L.length;i++)if(!(skip&&L[i].key===skip)&&!cusQIs(L[i]))return L[i];
   return null;
 }
+/* 🙋 판 X1088 — <b>띠를 다시 그리는 곳은 여기 하나.</b> 같은 두 줄이 세 자리에 흩어져 있어
+   따라가기가 켜졌을 때 띠를 내리려 해도 <b>한 자리만 고치면 나머지가 옛 띠를 그대로 두었습니다</b> (5번). */
+function cusQBarPaint(){
+  try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){}
+}
 function cusQBarHtml(){
   /* 📋 판 X1039 — PC 관리 차례면 「다음 PC 분」 띠 */
   var pi=(typeof cusQPcIdx==='function')?cusQPcIdx():-1;
@@ -85251,6 +85396,14 @@ function cusQBarHtml(){
   if(typeof hmLeft!=='function'||typeof hmSteps!=='function')return '';
   var Q=null; try{ Q=hmLeft(); }catch(e){ Q=null; }
   if(!Q||!Q.all)return '';
+  /* 🙋 판 X1088 — <b>넓은 화면에서 따라가는 중이면 이 띠를 안 세웁니다.</b>
+     사장님 말씀 (2026-12-20) 「오른쪽엔 그 고객과 연관된 <b>정보</b>를 띄우라구」 — 정보이지 단추가 아닙니다.
+     ⚠ 사진을 보니 한 화면에 <b>같은 일을 하는 파란 큰 단추가 둘</b>이었습니다 —
+       왼쪽 따라가기 「✅ 했어요」 와 여기 「✅ 이분 끝 · 다음 분 ○○ ›」. 「선택의 고민 없이」 에 어긋납니다.
+     ★ <b>길을 안 지웁니다</b> (6번) — 「그냥 볼게요」 로 따라가기를 끄면 이 띠가 그대로 섭니다.
+       폰 · 1280 아래는 왼쪽이 안 보이므로 <b>늘 그대로</b>입니다. 창의 「✍ 기록 한 칸」 도 그대로입니다(판 X1087).
+     ★ 「따라가는 중인가」 를 아는 곳은 <b>HOME_V2.hfwOn 한 곳</b>입니다 — 여기서 또 가리지 않습니다 (5번). */
+  try{ if(HOME_V2.hfwOn()&&cusSideFit())return ''; }catch(eFw){}
   var cur=cusQCur(),open=cur&&!hmIsDone(cur.key)&&!hmQdone(cur.key),nx=cusQNext(open?cur.key:'');
   var nm=function(x){ var t=''; try{ t=hmFullNm(x.t||''); }catch(e){ t=x.t||''; } return osEsc(t||'다음 분'); };
   var h='<div class="cusq" id="cusQ">'+cusQTodoHtml();
@@ -85269,12 +85422,23 @@ function cusQOpen(x){
 }
 function cusQGo(){ cusQOpen(cusQNext('')); }
 function cusQFin(){
-  var cur=cusQCur(); if(!cur)return;
+  var cur=cusQCur();
+  /* ✅ 판 X1087 — <b>기록을 남긴 뒤에도 다음 분으로 갑니다.</b>
+     ⚠ 재어 보니 「✍ 기록 한 칸」 에 결과를 적으면 그 분이 오늘 줄에서 빠져 cusQCur() 가 <b>null</b> 이 되고,
+       여기서 그냥 돌아섰습니다. 그래서 「✅ 이분 끝 · 다음 분 ○○ ›」 이 <b>글자만 있고 눌러도 아무 일 없는
+       죽은 단추</b>였습니다 — 여덟 번 눌러 여덟 번 다 같은 분이었습니다. 따라가기가 첫 분에서 멈춘 자리입니다.
+     ★ 이미 한 일이므로 끝낼 것은 없고, <b>다음 분을 여는 길</b>(cusQOpen)만 그대로 탑니다 — 새로 지은 것 없음. */
+  if(!cur){
+    var nx0=cusQNext('');
+    if(nx0){ cusQOpen(nx0); return; }
+    cusQBarPaint();
+    return;
+  }
   var nx=cusQNext(cur.key);
   /* 같은 분이 오늘 줄에 두 번(배정 줄 · 고객 365일 줄 — 이어진 분) 서 있으면 <b>둘 다</b> 끝 — 안 그러면 다음 분이 또 이분입니다 */
   try{ hmSteps().forEach(function(x){ if(x.key!==cur.key&&HM_ACT[x.k]&&HM_ACT[x.k].ba&&cusQIs(x))hmQdoneSet(x.key); }); }catch(e0){}
   hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
-  if(nx)cusQOpen(nx); else { try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); }catch(e){} }
+  if(nx)cusQOpen(nx); else cusQBarPaint();
 }
 /* ══ 📋 <b>할 일 띠</b> — 고객 창 맨 위 (판 X1039 · cusTodo* · cusQPc*) ══════════════════════════════
    사장님 말씀 (2026-12-18) 「PC 누르면 컨셉 + 목표업적 입력하는 칸을 … 같이 터치하고 관리」 · 「우선 B인데 … PC는 누르면 고객 누르면
@@ -85284,7 +85448,9 @@ function cusQFin(){
      (오늘 카드와 창이 같은 단추를 두 벌 세운 것이 사장님이 겹친다고 하신 자리입니다).
    ★ PC 관리 = 오늘 화면 📝 PC 한 판에서 「▶ 차례로 보기」 를 누른 분들(배정 줄 번호 차례). 띠에 컨셉 · 목표업적 · ✓ 계약됐어요가 섭니다 —
      적는 곳은 home-v2 의 그 시트들(HOME_V2.pcEdit · won) 하나(pipeline_save · 5번). 맨 아래 띠는 「다음 PC 분」 이 됩니다.
-   ★ 결과를 적고 「다음엔 언제?」 를 고르면 그 시트에서 바로 다음 분으로 넘어갈 수 있습니다(cusNxOk(1) → cusQAfter).
+   ★ 결과를 적고 「다음엔 언제?」 를 고르면 그 시트에서 바로 다음 분으로 넘어갈 수 있습니다
+     (cusNxOk('today'|'pc') → cusQAfter — 판 X1087 부터 <b>그때 물은 답을 들려 보냅니다</b>. 적고 나면 그 분은
+      끝난 분이라 누를 때 다시 물으면 '' 가 되어 아무 데도 안 갔습니다).
    ★ 서버 부름 0 · 저장 0 (보이는 것만) — 컨셉 · 목표업적 저장은 home-v2 pexSave 한 곳. */
 var CUS_QM={k:'',ids:[],todo:''};
 function cusQPcIdx(){
@@ -85303,7 +85469,8 @@ function cusQPcNext(){
   if(n){ cusQOpen({k:'db',id:n}); return; }
   toast('📝 PC '+CUS_QM.ids.length+'분을 다 보셨어요 🎉');
   CUS_QM={k:'',ids:[],todo:''};
-  try{ var b=document.getElementById('cusQ'); if(b)b.outerHTML=cusQBarHtml(); var t=document.getElementById('cusTodo'); if(t)t.outerHTML=cusTodoHtml(); }catch(e){}
+  cusQBarPaint();
+  try{ var t=document.getElementById('cusTodo'); if(t)t.outerHTML=cusTodoHtml(); }catch(e){}
 }
 /* 띠의 컨셉 · 목표업적 · 계약됐어요 — 적는 시트는 home-v2 한 곳(pcEdit · won · pipeline_save). 여기서 HOME_V2 를 부르는 자리는 이 한 곳(check-homev2) */
 function cusTodoGo(k,id){ try{ var H=window.HOME_V2; if(H&&typeof H[k]==='function')H[k](id,1); }catch(e){} }
@@ -85332,9 +85499,18 @@ function cusTodoHtml(){
 function cusQTodoHtml(){
   if(typeof cusQPcIdx==='function'&&cusQPcIdx()>=0)return '';
   var cur=null; try{ cur=cusQCur(); }catch(e){ cur=null; }
-  if(!cur||!cur.s)return '';
+  if(!cur)return '';
+  /* ✅ 판 X1087 — <b>「이분께 오늘 무엇을 하나」 가 창에 꼭 한 줄 섭니다.</b>
+     ⚠ 재어 보니 여덟 분을 따라가는 동안 <b>여덟 분 모두 이 줄이 없었습니다</b> — cur.s 가 비어 있어서입니다.
+       그래서 오른쪽 창만 보고 있으면 그 분께 무엇을 할지 알 길이 없어 왼쪽 카드를 다시 봐야 했습니다.
+     ★ 왼쪽 오늘 카드는 비어 있을 때 <b>hmWhy(x)</b> 를 씁니다 — <b>그 자를 그대로</b> 부릅니다. 새로 짓지 않습니다 (5번).
+     ★ 둘 다 비면 <b>줄을 안 세웁니다</b> — 모르면서 아는 척 적지 않습니다 (1번). */
+  var t=String(cur.s||'');
+  if(!t){ try{ t=String(hmWhy(cur)||''); }catch(eW){ t=''; } }
+  t=t.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+  if(!t)return '';
   var lab=(cur.k==='appt')?'🤝 오늘 약속':'📋 오늘 할 일';
-  return '<div class="cusq-t" id="cusQT"><b>'+lab+'</b> — '+osEsc(String(cur.s).replace(/<[^>]*>/g,''))+'</div>';
+  return '<div class="cusq-t" id="cusQT"><b>'+lab+'</b> — '+osEsc(t)+'</div>';
 }
 /* 「다음엔 언제?」 를 고른 뒤 — 차례 목록 안이면 다음 분으로 */
 function cusQNow(){
@@ -85343,7 +85519,13 @@ function cusQNow(){
   var c=null; try{ c=cusQCur(); }catch(e){ c=null; }
   return (c&&!hmIsDone(c.key)&&!hmQdone(c.key))?'today':'';
 }
-function cusQAfter(){ var k=cusQNow(); if(k==='pc')cusQPcNext(); else if(k==='today')cusQFin(); }
+/* ✅ 판 X1087 — 들려 보낸 답(k)이 있으면 <b>그것</b>을 씁니다. 없을 때만 지금 묻습니다.
+   ⚠ 적고 나면 그 분은 「끝난 분」 이라 cusQNow() 가 '' 가 됩니다 — 여기서 다시 물으면
+     「다음 분 →」 이라 적힌 단추가 <b>아무 데도 안 가는</b> 단추가 됩니다. */
+function cusQAfter(k){
+  if(!k)k=cusQNow();
+  if(k==='pc')cusQPcNext(); else if(k==='today')cusQFin();
+}
 /* ══ 📇 <b>넓은 화면 오늘 — 오른쪽 고객 창 칸</b> (판 X824 · cusSide*) ══════════════════════
    사장님 말씀 (2026-12-11) 「컴퓨터로 보면 너무 붕 떠버려, 오른쪽을 효과적으로 어떻게 할지,
    고객 창을 그쪽에 띄우면서 관리하도록 하면 좋을거 같고 연동 시켜서 마무리해줘」.
@@ -86654,7 +86836,7 @@ function cuwComposeHtml(c){
   h+='</div><input class="cuw-in" id="cuwNote" maxlength="140" placeholder="들은 말 한 줄 — 그대로 적어 두십시오">'+
     '<button type="button" class="t-btn sm" onclick="cuwLog(\''+ids+'\')">남기기'+
       (r?(' · 다음 연락 '+osEsc(cshDayPlus(r[2]))):'')+'</button>'+
-    (cuwDbId(c.id)?'':'<div class="t-note">배정 DB 줄과 안 이어진 분이라 <b>단계 · 통화 기록은 안 남고</b>, 접촉 기록과 다음 날만 남습니다.</div>')+
+    (cuwDbId(c.id)?'':'<div class="t-note">배정 DB 줄과 안 이어진 분이라 <b>단계는 안 바뀌지만</b>, 적으신 전화는 접촉 기록으로 남아 <b>600클럽 오늘 통화에 들어갑니다</b>(판 X1078).</div>')+
     '</div>';
   return h;
 }
@@ -86668,8 +86850,19 @@ function cuwPick(kind,v){
 function cuwLog(id){
   var note=(osVal('cuwNote')||'').replace(/^\s+|\s+$/g,'');
   if(!CUW.res&&!note){ toast('결과를 고르시거나 들은 말을 한 줄 적어 주십시오'); return; }
+  /* ✅ 판 X1087 — <b>적기 전에</b> 이 분이 오늘 차례의 어느 줄인지 집어 둡니다.
+     적고 나면 그 분은 오늘 줄에서 빠져 cusQCur() 가 null 이 되므로, 그때는 더 물을 수 없습니다
+     (끝낸 분의 빈칸을 미리 집어 두는 hmQfin 과 같은 결입니다). */
+  var qk=''; try{ var q0=(typeof cusQCur==='function')?cusQCur():null; qk=(q0&&q0.key)||''; }catch(eQ0){ qk=''; }
   if(CUW.res){ CSH.id=id||''; CSH.dbid=cuwDbId(id); cshMark(id,CUW.res,{how:CUW.how,note:note}); }
   else cmTouchAdd(id,note,CUW.how,cuwToday());
+  /* ✅ 판 X1087 — 적었으면 그 분은 <b>오늘 챙긴 분</b>입니다. 끝 표시를 남겨 hmLeft() 가 셉니다 —
+     안 남기면 「오늘 볼 분 N분」 만 줄고 「몇 번째」 가 제자리라, 여덟 분을 다 챙겨도 <b>한 일이 안 적힙니다</b>.
+     ★ 담는 자리는 「✅ 이분 끝」 이 쓰던 <b>그 칸 하나</b>(hmQdoneSet · 오늘치만) 입니다 — 새 저장 코드 없음 (5번). */
+  if(qk&&typeof hmQdoneSet==='function'){ try{ hmQdoneSet(qk); }catch(eQ1){} }
+  /* ✅ 판 X1087 — <b>오늘 화면을 다시 그립니다.</b> 재어 보니 점수는 1P 로 올랐는데 화면은 <b>0 / 30P</b> 그대로였습니다 —
+     적은 것이 안 보이니 「따라가도 아무 일도 안 일어난다」 로 보였습니다. 그리는 자는 hmPaint 한 곳입니다. */
+  if(typeof hmPaint==='function'){ setTimeout(function(){ try{ hmPaint(); }catch(eP){} },260); }
   CUW.res='';
   var n=document.getElementById('cuwNote'); if(n)n.value='';
   setTimeout(function(){ try{ if(OSC.current&&OSC.current.id===id){ var e=document.getElementById('cuwCompose'); if(e)e.innerHTML=cuwComposeHtml(OSC.current); cmDetailPaint(id); } }catch(e2){} },600);
