@@ -1,4 +1,4 @@
-/* 📈 <b>변액 과정 — 신입 4주 다음 길이 서나</b> — 판 X888
+/* 📈 <b>변액 과정 — 정착 4주 다음 길이 서나</b> — 판 X888
 
    사장님 말씀 (2026-12-14) — 「성장로드맵 다 지워버리고, 이거로(신입 4주 교과서) 하나 만들고 싶은데, 그리고
    이걸 이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에 변액교육으로 이어지기로 해줘」.
@@ -49,7 +49,7 @@ function slides(f) {
   return (deckTitles[f] = src.split(/<section\b/).slice(1).map(x => { const m = /<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(x); return m ? title(m[1]) : ''; }));
 }
 
-console.log('📈 변액 과정 — 신입 4주 다음 길 (판 X888)');
+console.log('📈 변액 과정 — 정착 4주 다음 길 (판 X888)');
 console.log('\n[1] 걸음 여덟');
 is(ran && S.length === 8, '걸음 ' + S.length + '개를 읽었다 (여덟이 아니면 이 자가 아무것도 못 보는 것입니다 · 8번)');
 is(S.every(s => s.k && s.t && s.goal && s.pass && (s.see || []).length), '걸음마다 목표 · 볼 것 · 합격이 있다');
@@ -113,9 +113,12 @@ const kVc = k(VCS, /VC_SUM = '([^']+)'/), kGrV = k(GROW, /GR_SUM_VAR='([^']+)'/)
 is(kSin && kSin === kVcS && kSin === kGrS, '교과서 요약 열쇠가 셋 다 같다 ← ' + [kSin, kVcS, kGrS].join(' · '));
 is(kVc && kVc === kGrV, '변액 과정 요약 열쇠를 홈 「📚 공부」 의 grNow(apex-grow.js)가 그대로 읽는다 ← ' + [kVc, kGrV].join(' · '));
 is(/function vcSave\(v[^)]*\)\{[^\n]*vcSumWrite\(v\b/.test(VCS), '합격을 누를 때마다 요약을 남긴다');
-is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /snLoad\(\);snSumWrite\(\);render\(\)/.test(SIN), '교과서는 열 때 · 저장할 때마다 요약을 남긴다');
-is((SIN.match(/href="보험아카데미\/index\.html#VAR" data-govar="1"/g) || []).length >= 2 && /window\.parent\.bohumAt\('VAR'\)/.test(SIN),
-   '교과서 → 변액 과정 길 — 통과 줄 · 4주 구성 맨 밑(앱 안이면 앱 교재 화면으로)');
+is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /snLoad\(\);[^\n]*snSumWrite\(\);render\(\)/.test(SIN), '교과서는 열 때 · 저장할 때마다 요약을 남긴다');
+/* 판 X1038 — 길은 정착 4주 → 🎓 전문가 2주(한 길). 변액 과정은 그 7일차를 더 깊게 — 전문가 2주 7일차 칸에서 이 과정으로, 끝에서 전문가 2주로 돌아갑니다 */
+is((SIN.match(/class="nextc[^"]*" data-view="ex"/g) || []).length >= 2 && /bohumAt\(a\.dataset\.goex\?'EX':'VAR'\)/.test(SIN),
+   '교과서 → 다음 과정은 🎓 전문가 2주 — 통과 줄 · 4주 구성 맨 밑 (판 X1038)');
+is(/\{ k: 'D7'[\s\S]*?\{ go: 'VAR' \}/.test(fs.readFileSync(path.join(ROOT, 'app/보험아카데미/excourse.js'), 'utf8')) && /next: 'EX', nextLab: '전문가 2주로 돌아가기'/.test(VCS),
+   '변액 과정 = 전문가 2주 7일차를 더 깊게 — 7일차 칸에서 들어오고, 끝에서 전문가 2주로 돌아간다 (판 X1038)');
 
 console.log('\n[7] 그려 보면');
 let h = '', h2 = '', sum1 = null, sum2 = null;
@@ -190,5 +193,5 @@ const q39 = (p39.match(/“[^”]*”/g) || []).join(' ');
 const n39 = q39.match(/\d[\d,.]*\s*(세\b|세 |개월|년|만\s*원|억|%|원\b)/g);
 is(q39.length > 40 && /요건/.test(q39) && !n39, '6권 39쪽 고객에게 하는 말에 기간 · 한도 숫자가 없다 (요건의 이름만)' + (n39 ? ' ← ' + n39.join(', ') : ''));
 
-console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 신입 4주 다음 — 변액 과정 여덟 걸음이 교재 안에 서고, 덱 · 쪽은 있는 것만 가리킵니다');
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 정착 4주 다음 — 변액 과정 여덟 걸음이 교재 안에 서고, 덱 · 쪽은 있는 것만 가리킵니다');
 process.exit(bad ? 1 : 0);

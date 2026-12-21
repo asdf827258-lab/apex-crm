@@ -23,7 +23,7 @@
        만들고 … 이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에 변액교육으로」.
        옛 [4]~[8] · [12](레벨 다섯 · 열두 주제 · 매번 찾기 · 고객 앞 분류)는 화면과 함께 걷었습니다.
      ★ 판 X939 — 사장님 말씀 (2026-12-14) 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서
-       대표메뉴로 만들어라」. 🌱 성장 과정 화면은 걷고 메뉴 「성장」 에는 🎓 신입 4주 교과서 한 칸만.
+       대표메뉴로 만들어라」. 🌱 성장 과정 화면은 걷고 메뉴 「성장」 에는 🎓 정착 4주 교과서 한 칸만.
      [4] 🎓 대표 칸 — 성장 묶음에 서는 칸은 교과서 <b>하나</b> · 누르면 바로 교과서 · 옛 이름 edu 도 교과서로 ·
          성장 과정 화면(지금 할 것 · 길 둘)은 <b>없다</b> · 전체 과목은 교과서 맨 아래 접혀.
      [5] 교재 장 이름(GR_ACAD)은 <b>교재 원본</b>과 같다 (1번).
@@ -91,7 +91,7 @@ const SEED = () => {
 };
 
 (async () => {
-  console.log('🎓 성장 — 신입 4주 교과서가 대표 칸 (판 X379 · X380 → X409 → X475 → X888 → X939)');
+  console.log('🎓 성장 — 정착 4주 교과서가 대표 칸 (판 X379 · X380 → X409 → X475 → X888 → X939)');
 
   await new Promise(r => srv.listen(PORT, r));
   const br = await chromium.launch();
@@ -146,7 +146,7 @@ const SEED = () => {
   const 옛낱말 = await pg.evaluate(() => /본인 점검란/.test((navItemOf('academy') || {}).ak || ''));
   is(옛낱말, '  옛 이름은 <b>찾기 낱말</b>에 남았다 — 옛 이름으로 찾아도 열린다');
 
-  sec('[4] 🎓 대표 칸 — 신입 4주 교과서 하나 · 성장 과정 화면은 없다 (판 X939)');
+  sec('[4] 🎓 대표 칸 — 정착 4주 교과서 하나 · 성장 과정 화면은 없다 (판 X939)');
   const E = await pg.evaluate(() => new Promise(r => {
     const g = TABS.filter(x => x.group === '성장')[0] || { items: [] };
     const 선칸 = g.items.filter(x => !x.hide).map(x => x.id);
@@ -167,9 +167,9 @@ const SEED = () => {
       img: document.querySelectorAll('#dynPane img').length,
       sw: document.documentElement.scrollWidth, iw: innerWidth }); }, 900);
   }));
-  is(E.선칸.length === 1 && E.선칸[0] === 'sinip', '  메뉴 「성장」 에 서는 칸은 <b>🎓 신입 4주 교과서 하나</b> ← ' + E.선칸.join(' · '));
-  is(/신입 4주 교과서/.test(E.기둥), '  ☰ 서랍 맨 위 기둥(「오늘 하루」 위)에 <b>🎓 신입 4주 교과서</b>가 바로 선다 ← ' + (E.기둥 || '(없음)'));
-  is(/신입 4주 교과서/.test(E.제목) && E.틀, '  옛 이름(edu)으로 불러도 <b>교과서가 바로</b> 열린다 ← ' + E.제목);
+  is(E.선칸.length === 1 && E.선칸[0] === 'sinip', '  메뉴 「성장」 에 서는 칸은 <b>🎓 정착 4주 교과서 하나</b> ← ' + E.선칸.join(' · '));
+  is(/정착 4주 교과서/.test(E.기둥), '  ☰ 서랍 맨 위 기둥(「오늘 하루」 위)에 <b>🎓 정착 4주 교과서</b>가 바로 선다 ← ' + (E.기둥 || '(없음)'));
+  is(/정착 4주 교과서/.test(E.제목) && E.틀, '  옛 이름(edu)으로 불러도 <b>교과서가 바로</b> 열린다 ← ' + E.제목);
   is(E.옛화면 === 0 && E.그리개 === 'undefined', '  🌱 성장 과정 화면(지금 할 것 · 길 둘)이 <b>없다</b> (사장님 말씀 「성장과정 그딴거 없이」)');
   is(E.전체 && E.접힘 && E.맨아래, '  📚 전체 과목은 교과서 <b>맨 아래 접혀</b> 있다 — 띠가 이 표로 열넷을 엽니다');
   is(!/undefined|NaN|\[object/.test(E.글), '  화면에 <b>부서진 값</b>이 없다');
@@ -218,25 +218,25 @@ const SEED = () => {
   is(Object.keys(이름표).length >= 11 && 어긋남.length === 0,
      '  교재 장 이름 ' + Object.keys(이름표).length + '개가 <b>교재 원본</b>과 같다' + (어긋남.length ? ' ← ' + 어긋남.join(', ') : ''));
 
-  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 변액 과정 · 모르면 모른다고');
+  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 🎓 전문가 2주(판 X1038) · 모르면 모른다고');
   const S = await pg.evaluate(() => {
     const 서버전 = window.__sbCalls;
-    ['apex_sinip_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
     const a = grNow();
     localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 12, of: 44, pass: false, text: '보완교육·재평가', next: { n: 13, t: '고객 니즈 질문' } }));
     const b = grNow();
     localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 44, of: 44, pass: true, text: '통과', next: null }));
-    localStorage.setItem('bohum_var_sum_v1', JSON.stringify({ done: 3, of: 8, next: { k: 'V4', t: '💪 파는 사람의 확신' } }));
+    localStorage.setItem('apex_sinip_ex_sum_v1', JSON.stringify({ name: '홍길동', done: 3, of: 10, pass: false, text: '진행 중', next: { k: 'D4', t: '🛏️ 4일차 · 4권 — 입원 · 간병과 생활 담보' } }));
     const c = grNow();
     let 연곳 = ''; const 옛 = window.bohumAt; window.bohumAt = h => { 연곳 = h; };
     try { (new Function(c.open))(); } catch (e) {} window.bohumAt = 옛;
-    ['apex_sinip_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
     return { a, b, c, 연곳, 서버: window.__sbCalls - 서버전 };
   });
   is(/시작/.test(S.a.n) && /아직 시작 전/.test(S.a.d) && !/\d+ \/ \d+/.test(S.a.d), '  한 번도 안 연 기기 — 수를 <b>지어 적지 않고</b> 「아직 시작 전」 ← ' + S.a.n);
   is(/13번 · 고객 니즈 질문/.test(S.b.n) && /12 \/ 44/.test(S.b.d) && S.b.i === 0, '  교과서 중이면 <b>교과서가 남긴 다음 과제</b> ← ' + S.b.n);
-  is(/파는 사람의 확신/.test(S.c.n) && /3 \/ 8/.test(S.c.d) && S.c.i === 1, '  교과서를 통과하면 <b>변액 과정의 다음 걸음</b> ← ' + S.c.n);
-  is(S.연곳 === 'VAR', '  그 문은 보험 마스터 아카데미의 <b>변액 과정(#VAR)</b>으로 ← ' + (S.연곳 || '(안 감)'));
+  is(/4일차 · 4권/.test(S.c.n) && /3 \/ 10/.test(S.c.d) && S.c.i === 1, '  교과서를 통과하면 <b>전문가 2주의 다음 날</b> ← ' + S.c.n);
+  is(S.연곳 === 'EX', '  그 문은 보험 마스터 아카데미의 <b>전문가 2주(#EX)</b>로 ← ' + (S.연곳 || '(안 감)'));
   is(S.서버 === 0, '  서버를 안 부른다 — ' + S.서버 + '번 (7번)');
 
   sec('[7] ★ 진도를 <b>여기서 세지 않는다</b> — 그 화면이 남긴 요약을 읽기만 (5번)');
@@ -270,7 +270,7 @@ const SEED = () => {
   const 바뀜 = 옮긴것.filter(id => W.분류[id] !== (id === 'bohum' ? 'know' : 'meet'));
   is(바뀜.length === 0, '  옮긴 일곱의 「언제 쓰는지」 가 <b>그대로</b>다' +
      (바뀜.length ? ' ← ' + 바뀜.map(x => x + '→' + W.분류[x]).join(', ') : ''));
-  is(W.sinip === 'know', '  🎓 신입 4주 교과서(옛 성장 칸 자리)는 <b>찾아보고 배우기</b> 다 ← ' + W.sinip);
+  is(W.sinip === 'know', '  🎓 정착 4주 교과서(옛 성장 칸 자리)는 <b>찾아보고 배우기</b> 다 ← ' + W.sinip);
 
   sec('[11] 읽히나 · 누를 수 있나 · 조용한가');
   const R = await pg.evaluate(() => new Promise(r => {
@@ -302,5 +302,5 @@ const SEED = () => {
   await br.close(); srv.close();
   console.log('\n──────────────────────────────');
   if (bad) { console.log('✗ ' + bad + '가지가 어긋납니다'); process.exit(1); }
-  console.log('✓ 성장 — 도구 바로 밑에 🎓 신입 4주 교과서 한 칸 · 성장 과정 화면 없음 · 지금 할 것은 홈 공부가 · 전체 과목은 교과서 맨 아래, 길은 하나도 안 사라졌습니다.');
+  console.log('✓ 성장 — 도구 바로 밑에 🎓 정착 4주 교과서 한 칸 · 성장 과정 화면 없음 · 지금 할 것은 홈 공부가 · 전체 과목은 교과서 맨 아래, 길은 하나도 안 사라졌습니다.');
 })();

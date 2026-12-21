@@ -12,6 +12,7 @@
      [7] 서버를 안 부른다 — 이 쪽이 부르는 것은 seed 한 쪽뿐 (7번)
      [8] 👨‍👩‍👧 가족 한 장 · 설계 전후 (판 X986) · [1] 의 「🛡 보장분석」 분류판 줄 (판 X967 · 열어 보는 것은 check-ctgroup ④)
      [9] 오늘 약속 옆 「🧩 보험추천」 (판 X972) — 나이를 모르면 짐작하지 않고 나이 칸부터
+     [10] 카드는 「이 칸」 것만 — 묶음 값에 꼬리표 · 한 줄은 그 담보 · 가장의 암 진단비는 바닥(비갱신) + 경제활동기(갱신) 두 줄 (판 X1032)
    node scripts/check-reco.js                       */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -176,6 +177,38 @@ srv.listen(0, async () => {
     await p.fill('#age', '42'); await p.waitForTimeout(300);
     is((await p.$$('.card')).length >= 6 && !(await p.isVisible('#ageHint')), '나이를 넣으면 빈칸마다 카드가 선다');
     is(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), '폰 390 — 옆으로 밀리지 않는다');
+
+    /* 판 X1032 — 사장님 말씀 2026-12-18 「애초에 우리가 만드려고 했던거 잘되니」 → 손으로 눌러 보니 카드가 거짓말: 
+       항암 1억 칸에 「약물 5천 + 뇌 4천 + 심장 4천」 묶음 값 75,290원 · 항암 칸의 「고객에게 한 줄」 이 뇌·심장 글 · 암 진단비 8천을 간편 갱신형 하나로 */
+    console.log('\n[10] 카드는 「이 칸」 것만 — 보험료 · 한 줄 · 암 진단비 두 줄 (판 X1032)');
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.goto(`http://localhost:${port}/insight-reco.html`); await p.waitForSelector('.card', { timeout: 20000 });
+    await p.fill('#age', '45'); await p.click('#sex button[data-v="M"]'); await p.waitForTimeout(400);
+    const K = await p.$$eval('#cards .card', a => a.map(c => ({ g: c.querySelector('.g').textContent, pn: c.querySelector('.pn').textContent,
+      pf: (c.querySelector('.pf') || { textContent: '' }).textContent, one: (c.querySelector('.p1') || { textContent: '' }).textContent })));
+    const ct = K.find(x => /항암약물 · 방사선/.test(x.g));
+    is(!!ct && /75,290원/.test(ct.pf) && /뇌혈관[^]*함께 든 값/.test(ct.pf), '★ 항암 칸의 묶음 값(75,290원)에는 「뇌혈관 · 심장까지 함께 든 값」 이 붙는다');
+    is(!!ct && !/뇌혈관|허혈|심장/.test(ct.one.replace(/고객에게 한 줄/, '')), '★ 항암 칸의 「고객에게 한 줄」 에 뇌 · 심장 글이 안 선다');
+    is(!!ct && /항암|약물|방사선/.test(ct.one), '항암 칸의 한 줄은 항암 · 방사선 이야기');
+    /* 보이는 값 바로 앞 글(.src)에 그 칸의 담보 말이 있어야 한다 — 걸개는 화면 글 (8번) */
+    const KW = [[/항암약물 · 방사선/, /항암|약물|방사선/], [/비급여 암/, /비급여|하이클래스|비통치/], [/암 진단비/, /암.{0,10}진단|진단.{0,6}암|일반\s*암|5회\s*암|치\.?단\.?비/],
+      [/간병인/, /간병/], [/뇌혈관/, /뇌/], [/허혈성 심장/, /심장|허혈|심근/], [/순환계/, /순환계|순통치|순주치/], [/수술비/, /수술/]];
+    const SRC = await p.$$eval('#cards .card', a => a.map(c => [c.querySelector('.g').textContent, (c.querySelector('.pf .src') || { textContent: '' }).textContent, /설계서로/.test((c.querySelector('.pf') || { textContent: '' }).textContent)]));
+    const badSrc = SRC.filter(([g, src, none]) => { if (none) return false; const kw = KW.find(([n]) => n.test(g)); return !kw || !kw[1].test(src.split('→')[0]); });
+    is(SRC.length > 0 && !badSrc.length, `보험료 예시는 그 칸 담보 글 바로 뒤의 값만 — ${SRC.filter(x => !x[2]).length}칸 · 나머지는 「설계서로」` + (badSrc.length ? ' — 어긋남: ' + badSrc.map(x => x[0] + ' ← ' + x[1]).join(' / ') : ''));
+    const base = K.find(x => /평생 바닥/.test(x.g)), top = K.find(x => /경제활동기 \(갱신형\)/.test(x.g));
+    is(!!base && !!top && /3,000만 비어/.test(await p.textContent('#cards')) && /5,000만 비어/.test(await p.textContent('#cards')), '★ 가장의 암 진단비 8천 → 평생 바닥 3천(100세 · 비갱신) + 경제활동기 5천(갱신형) 두 줄');
+    const CP = await p.evaluate(() => { const R = APEX_RECO, g = R.recoGaps(); const b = g.find(r => r.part === 'base'), t = g.find(r => r.part === 'top');
+      const pb = b && R.cands(b)[0], pt = t && R.cands(t)[0]; return { b: pb && pb.full, t: pt && pt.full }; });
+    is(!!CP.b && !/갱신/.test(CP.b.replace(/비갱신/g, '')) && /진단/.test(CP.b), `바닥 칸은 비갱신 · 진단비 상품 — ${CP.b && CP.b.slice(0, 40)}`);
+    is(!!CP.t && /갱신/.test(CP.t), `경제활동기 칸은 갱신형 — ${CP.t && CP.t.slice(0, 40)}`);
+    const G2 = await p.evaluate(() => APEX_RECO.recoGaps().map(r => r.k));
+    is(G2.filter(k => k === 'cdiag').length === 2 && (await p.evaluate(() => APEX_RECO.rows().filter(r => r.k === 'cdiag').length)) === 1, '셈(rows · 가족 한 장)은 한 칸 그대로 — 카드에서만 둘');
+    const sm = await p.textContent('#sum');
+    is(/평생 바닥[^\n]*3,000만/.test(sm) && /경제활동기 \(갱신형\)[^\n]*5,000만/.test(sm) && /함께 든 값/.test(sm), '설계 요약에도 두 줄 · 묶음 값 표시');
+    const pts = await p.evaluate(() => { const R = APEX_RECO; const all = R.cands({ k: 'cdiag', tgt: 3000, cur: 0, gap: 3000, part: 'base' }).concat(R.cands({ k: 'ctreat', tgt: 10000, cur: 0, gap: 10000 }));
+      return all.flatMap(q => q.pts.map(x => x[2])); });
+    is(!pts.includes(23760) && !pts.includes(20480), '「(타사 암진단비 2천 20,480~23,760원)」 괄호 안 남의 값을 이 상품 값으로 안 읽는다');
     is(!errs.length, '스크립트 오류 없음' + (errs.length ? ' — ' + errs[0] : ''));
   } catch (e) { is(false, '브라우저 시험이 멈췄다 — ' + e.message); }
   await b.close(); srv.close();
