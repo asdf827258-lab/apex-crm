@@ -93,18 +93,38 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     const F = await Q(() => { const h = document.querySelector('.hv2'); const ck = h.querySelector('.cms .c6ck');
       const cells = [...h.querySelectorAll('.stm-r button')];
       return { ck: ck ? ck.innerText.replace(/\s+/g, ' ') : '', cols: ck ? getComputedStyle(ck).gridTemplateColumns.split(' ').length : 0, n: cells.length, mo: cells.filter(b => b.querySelector('small.mo')).length,
-        apMo: (cells[1] && cells[1].querySelector('small.mo') || {}).textContent || '', ap: HOME_V2.actData().ap.length, m: (+HOME_V2.actData().ym.slice(5)) + '월' }; });
+        /* 📅 판 X1103 — 「N월 n」 은 칸 안 작은 글(small.mo)이 아니라 <b>아랫줄 다섯 칸</b>에 섭니다.
+           사장님 말씀 (2026-12-21) 「총 현재현황 / 이번달현황 그냥 분리해」. 지키려는 것은
+           <b>이번 달 수가 actData 와 같은가</b>이지 「어느 태그에 있나」 가 아닙니다 (8번). */
+        mcell: [...h.querySelectorAll('.stm .act.stmmon .act-r.act5 button')].map(b => ((b.querySelector('b') || {}).textContent || '').trim()),
+        ap: HOME_V2.actData().ap.length, m: (+HOME_V2.actData().ym.slice(5)) + '월' }; });
     /* 판 X1067 안 B — 칸 넷 한 줄 · 숫자가 위(「0 📞 통화」) */
     is(/\d 📞 통화/.test(F.ck) && /\d 🤝 만남/.test(F.ck) && /\d 📄 증권전달/.test(F.ck) && F.cols >= 4,
       '[F] 🏆 600클럽 머리에 오늘 체크 칩(통화 · 만남 · 증권전달 …) ← ' + F.ck);
-    is(F.n === 5 && F.mo === 5 && F.apMo.replace(/\s+/g, ' ') === F.m + ' ' + F.ap, '[F] 단계 다섯 칸마다 「N월 n」 — AP 칸 = actData 약속 수 ← ' + F.n + '칸 · ' + F.mo + ' · ' + F.apMo);
+    is(F.n === 5 && F.mcell.length === 5 && F.mo === 0 && F.mcell[1] === String(F.ap),
+      '[F] 이번 달 수는 <b>아랫줄 다섯 칸</b>에 · AP 칸 = actData 약속 수 ← 지금 ' + F.n + '칸 · ' + F.m + ' ' + F.mcell.join('/') + ' · actData ' + F.ap);
+    is(F.mo === 0, '[F] 단계 칸 안에는 「N월」 이 안 섮인다 (한 칸에 수 셋 금지 · 0-1번) — ' + F.mo + '곳');
     const before = await Q(() => document.querySelectorAll('#hv2Rail .qc').length);
-    await Q(() => document.querySelectorAll('.stm-r button')[1].click()); await page.waitForTimeout(300);
+    /* ★ <b>사람이 있는</b> 칸을 골라 누릅니다 — 빈 칸을 누르면 좁혀도 줄 수가 같아
+       「좁혀졌나」 를 재지 못합니다(전엔 AP 칸을 고정으로 눌렀습니다). */
+    const pick = await Q(() => { const bs = [...document.querySelectorAll('.stm-r button')];
+      /* ★ <b>「오늘 N분」 이 있는</b> 칸을 골라야 좁히기가 뜻이 있습니다. 판 X1103 부터 상자의 큰 수는
+         「지금 몇 명」(총 현재)이라, 그걸로 고르면 오늘 차례가 비어 좁힐 게 없는 칸을 고릅니다. */
+      const i = bs.findIndex(b => +((((b.querySelector('small') || {}).textContent || '').match(/오늘\s*(\d+)분/) || [0, 0])[1]) > 0);
+      const j = i < 0 ? 1 : i; bs[j].click();
+      return ((bs[j].querySelector('em') || {}).textContent || '').trim(); });
+    await page.waitForTimeout(800);
+    /* ★ 판 X1103 — 칸을 누르면 <b>먼저 명단 한 판</b>이 섭니다. 좁히는 길은 그 판 안에 그대로 있습니다. */
+    await Q(() => { const sh = document.getElementById('hv2Sheet');
+      if (!sh || sh.offsetHeight < 50) return; const b = [...sh.querySelectorAll('button,a')].find(x => /이분들만 차례로/.test(x.innerText || '')); if (b) b.click(); });
+    await page.waitForTimeout(900);
     const F2 = await Q(() => ({ n: document.querySelectorAll('#hv2Rail .qc').length, hd: (document.querySelector('.hv2 .qhd') || {}).innerText || '',
       on: !!document.querySelector('.stm-r button.on') }));
-    is(F2.on && /✕ 전체/.test(F2.hd) && /이번 달 명단/.test(F2.hd) && F2.n <= before, '[F] 단계 칸을 누르면 카드가 그 단계 분들만 · 머리에 「📊 이번 달 명단」 · 「✕ 전체」 ← ' + before + ' → ' + F2.n);
-    await Q(() => document.querySelectorAll('.stm-r button')[1].click()); await page.waitForTimeout(300);
-    is(await Q(() => !document.querySelector('.stm-r button.on')), '[F] 다시 누르면 전체로');
+    is(F2.on && /✕ 전체/.test(F2.hd) && /이번 달 명단/.test(F2.hd) && F2.n <= before, '[F] 단계 칸(' + pick + ')을 누르면 카드가 그 단계 분들만 · 머리에 「📊 이번 달 명단」 · 「✕ 전체」 · 머리「' + String(F2.hd).replace(/\s+/g, ' ').slice(0, 44) + '」 ← ' + before + ' → ' + F2.n);
+    /* ★ 「✕ 전체」 로 되돌아옵니다 — 칸을 다시 누르면 이제 한 판이 열립니다 (길은 둘 다 살아 있습니다) */
+    await Q(() => { const b = [...document.querySelectorAll('.hv2 .qhd button,.hv2 .qhd a')].find(x => /전체/.test(x.innerText || '')); if (b) b.click(); });
+    await page.waitForTimeout(600);
+    is(await Q(() => !document.querySelector('.stm-r button.on')), '[F] 「✕ 전체」 로 다시 전체로 (6번)');
 
     /* [G] */
     /* 판 X1067 안 B — 머리줄(📅 오늘 일정 · 동선)은 안 세우고 🗺 지도 · 📆 이번 주가 일정 줄 끝 두 칸(.tlx-m) */

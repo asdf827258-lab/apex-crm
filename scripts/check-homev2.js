@@ -1344,9 +1344,14 @@ console.log('\n[35] 🎯 미션 + 지금 이분 한 카드 · 📊 이번 달 �
     '영업활동 — TA = 이번 달 내 통화 2통(지난달 · 남의 것 안 셈) · AP = 이번 달로 잡힌 약속 2 · PC = 청약 중 2(옛 CS 포함 · 남의 PC 안 셈) · CS = 계약 뒤 1 · 계약 = 계약일이 이번 달');
   let h = X.els.hv2.innerHTML;
   /* 🧭 판 X1058 — F 사장님 고름 「B · 카드 다섯 · 두 층」: 그 달 영업활동은 따로 줄이 아니라 <b>단계 칸마다 「11월 n」</b>(빼지 않음 · 같은 자 actData) */
-  const mon = (h.slice(h.indexOf('class="stm-r'), h.indexOf('</div>', h.indexOf('class="stm-r'))).match(/<small class="mo">11월 <b>(\d+)<\/b><\/small>/g) || []).map(x => +x.match(/<b>(\d+)/)[1]);
+  /* 📊 판 X1058 → X1103 — 사장님 말씀 (2026-12-21) 「단계별 클릭하면 총 현재현황 / 이번달현황 <b>그냥 분리해</b>」.
+     그 달 영업활동은 이제 단계 칸 안 「N월 n」 이 아니라 <b>아랫줄 다섯 칸</b>(.act.stmmon)에 섭니다.
+     ★ 자가 지키려는 것은 <b>그 수가 사라지지 않고 actData 와 같은가</b>이지 「어느 태그에 들어 있나」 가 아닙니다 (8번). */
+  const monBlk = h.indexOf('class="act stmmon"') >= 0 ? h.slice(h.indexOf('class="act stmmon"')) : '';
+  const mon = ((monBlk.slice(0, monBlk.indexOf('</div></div>') + 1)).match(/<b>(\d+)<\/b>/g) || []).map(x => +x.match(/<b>(\d+)/)[1]);
   is(mon.join(',') === [D.taN, D.ap.length, D.pc.length, D.pdel.length, D.cs.length].join(',') && mon.join(',') === '2,2,2,0,1',
-    '단계 다섯 칸마다 그 달 영업활동 「11월 n」 — TA 통화 · AP 약속 · PC 제안·청약 · 증권 전달 · CS (actData 와 같은 수 · 지어내지 않음) ← ' + mon.join(','));
+    '그 달 영업활동 다섯 칸 — TA 통화 · AP 약속 · PC 제안·청약 · 증권 전달 · CS (actData 와 같은 수 · 지어내지 않음) ← ' + mon.join(','));
+  is(h.indexOf('<small class="mo">') < 0, '단계 칸 안에는 「N월 n」 이 안 섮인다 (한 칸에 수 셋 금지 · 0-1번 · 판 X1103)');
   const a = h.indexOf('class="cms'), b = h.indexOf('class="stm-r'), c = h.indexOf('class="mis-now"'), e = h.indexOf('</div>', h.lastIndexOf('id="hv2Rail"'));
   /* 판 X1015 — 차례가 바뀜: 🏆 600클럽 머리 → 📋 단계 표 → 📊 그 달 영업활동(단계 표 바로 밑 · 사장님 말씀 2026-12-17 「단계별 과 12월 영업활동을 매칭해서 한번에」) → 지금 이분 */
   is(a > 0 && b > 0 && b < h.indexOf('<div class="mis') && c > a && h.indexOf('class="act"') < 0 && h.indexOf('class="c6m"') < 0 && h.indexOf('<div class="mis') < a &&   /* 판 X1063 — 📋 단계별은 600클럽 카드 바로 위(맨 위) */ h.indexOf('class="hv2-c"') < h.indexOf('<div class="mis'), '한 카드 차례(판 X1015) — 🏆 600클럽 머리 → 단계 표 → 바로 밑 📊 영업활동 → 지금 이분 · 영업활동은 빼지 않음(사장님 말씀 2026-12-01 「한눈에 내 활동은 중요하니까」)');
@@ -1455,7 +1460,9 @@ console.log('\n[X668] 🛰 챙기는 중은 미션 카드 안 맨 아래 (사장
   const jvAt = h.indexOf('class="jv"');
   is(/class="mis"/.test(h) && (h.match(/class="jv"/g) || []).length === 1 && jvAt > h.indexOf('class="yrv') && h.indexOf('class="yrv') >= 0 && jvAt < h.indexOf('class="mis"'),
     '챙기는 중이 <b>한 번만</b> · 맨 위 🤖 어제 돌아보기 카드 맨 아래(판 X1007 — 자비스 칸 하나)');
-  { const mo = h.indexOf('<small class="mo">'); is(mo > 0 && mo > h.indexOf('class="stm-r') && mo < h.indexOf('class="mis-now"') && (cut < 0 || mo < cut), '📊 그 달 영업활동은 미션 카드 안 그대로(빼지 않음 · 판 X1058 부터 단계 칸 안 「N월 n」 · 지금 이분 위)'); }
+  /* 📊 판 X1103 — 그 달 영업활동은 <b>단계 줄 바로 밑 · 지금 이분 위</b>에 따로 한 줄로 섭니다(칸 안이 아니라).
+     자리는 그대로 재되 「어떤 태그로 있나」 가 아니라 <b>그 줄이 거기 있나</b> 를 봅니다. */
+  { const mo = h.indexOf('class="act stmmon"'); is(mo > 0 && mo > h.indexOf('class="stm-r') && mo < h.indexOf('class="mis-now"') && (cut < 0 || mo < cut), '📊 그 달 영업활동은 미션 카드 안 그대로(빼지 않음 · 단계 줄 밑 · 지금 이분 위 · 판 X1103)'); }
   is(/\(part\(yrvHtml\) \|\| \(yrvSeen\(\) \? '' : layMb\(part\(jvHtml\)\)\)\)/.test(SRC),
     '어제 돌아보기를 못 세우는 판이면 🛰 챙기는 중이 혼자라도 섬 — 길은 안 지움 (판 X1007) · 봤으면 인사 줄 「🤖 어제 ›」 단추 안(판 X1058)');
 }
@@ -1766,8 +1773,8 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
     '▶ 고객관리 시작 밑 — 600클럽 맞춤 몇 명 · 포지션 칩 · 앞당긴 분은 이름을 누르면 그분 줄(HOME_V2.crm)');
   is(/⚠ 배정 고객이 모자라 통화 \d+통 자리가 비어요/.test(h), '배정 고객이 모자라면 채운 척 안 하고 그렇게 적음');
   is(/class="c6f-p[^"]*">\d+ \/ 30P<\/span>/.test(h0) && !/<div class="mis-h">[\s\S]{0,80}(30P|600P)/.test(h0) && (h0.match(/\d+ \/ 30P/g) || []).length === 1, '600클럽 오늘 점수는 🏆 고객관리 [600클럽] 줄 한 곳 — 미션 머리엔 안 적음(판 X1007 · 같은 점수가 네 곳이었음)');
-  is(/class="c6m"/.test(h) && /🏆 이번 달 600클럽/.test(h) && /영업일 <b>\d+ \/ \d+일<\/b>째/.test(h) && !/<b>통화 결과 · 만난 분 기록<\/b>/.test(h) && !/<b>SNS 올리기<\/b>/.test(h) && /<small class="mo">\d+월 <b>\d+<\/b>/.test(h),
-    '네 줄(약속 · 기록 · 내일 자료 · SNS) 대신 🏆 이번 달 600클럽 — 📊 그 달 영업활동은 그대로(판 X1058 부터 단계 칸 안)');
+  is(/class="c6m"/.test(h) && /🏆 이번 달 600클럽/.test(h) && /영업일 <b>\d+ \/ \d+일<\/b>째/.test(h) && !/<b>통화 결과 · 만난 분 기록<\/b>/.test(h) && !/<b>SNS 올리기<\/b>/.test(h) && /class="act stmmon"/.test(h),
+    '네 줄(약속 · 기록 · 내일 자료 · SNS) 대신 🏆 이번 달 600클럽 — 📊 그 달 영업활동은 그대로(판 X1103 부터 따로 한 줄)');
   X.g.AR.loaded = false; X.g.HOME_V2.paint();
   is(/<b>통화 결과 · 만난 분 기록<\/b>/.test(X.els.hv2.innerHTML) && !/class="c6p"/.test(X.els.hv2.innerHTML), '배정 DB 를 못 읽었으면(600클럽을 못 셈) 예전 네 줄 그대로 — 길 안 지움');
   const csrc = SRC.slice(SRC.indexOf('var C6_POS'), SRC.indexOf('function misSay'));
@@ -2140,9 +2147,12 @@ console.log('\n[X1015] 🏆 오늘 = 고객관리 [600클럽] 하나로 — 단�
   B.g.HOME_V2.apply(dyn(B)); let h = B.els.hv2.innerHTML;
   /* 🧭 판 X1058 F — 그 달 영업활동은 단계 칸 안 「11월 n」(사장님 고름 「B · 카드 다섯 · 두 층」) · 칸을 누르면 그 단계 분들만 · 좁힌 머리에 「📊 이번 달 명단」 */
   const ac = h.slice(h.indexOf('class="stm-r'), h.indexOf('</div>', h.indexOf('class="stm-r')));
-  const cells = (ac.match(/onclick="HOME_V2\.stm\('(ta|ap|pc|pdel|cs)'\)"[^]*?<small class="mo">11월 <b>\d+<\/b>/g) || []).length;
-  is(cells === 5 && /HOME_V2\.stm\('pdel'\)"><em>[^<]*증권[^<]*<\/em>[^]*?<small class="mo">11월 <b>1<\/b>/.test(ac) && h.indexOf('<div class="act">') < 0,
-    '단계 다섯 칸마다 그 달 영업활동 — TA · AP · PC · 📜 증권 전달(이번 달 전달 1) · CS (' + cells + '칸 · 따로 서던 줄은 칸 안으로)');
+  const mb = h.indexOf('class="act stmmon"') >= 0 ? h.slice(h.indexOf('class="act stmmon"')) : '';
+  const cells = (ac.match(/onclick="HOME_V2\.stmPop\('(ta|ap|pc|pdel|cs)'\)"/g) || []).length;
+  const mcells = (mb.match(/onclick="HOME_V2\.act\('(ta|ap|pc|pdel|cs)'\)"/g) || []).length;
+  /* 📜 증권 전달 칸이 <b>아랫줄에도</b> 섬니다 — 이번 달 전달 1 (판 X1015 부터 사장님이 찾으신 칸) */
+  is(cells === 5 && mcells === 5 && /HOME_V2\.act\('pdel'\)"><em>[^<]*증권[^<]*<\/em><b>1<\/b>/.test(mb),
+    '단계 다섯 칸 + 그 달 영업활동 다섯 칸 — TA · AP · PC · 📜 증권 전달(이번 달 전달 1) · CS (지금 ' + cells + '칸 · 이번 달 ' + mcells + '칸)');
   B.g.HOME_V2.stm('pdel'); h = B.els.hv2.innerHTML;
   is(/onclick="HOME_V2\.act\('pdel'\)"/.test(h) && /onclick="HOME_V2\.stmPop\(/.test(h), '증권 전달 칸을 누르면 좁힌 머리에 「📊 이번 달 명단」(actSheet) · 「📋 한눈에」(stmPop) — 예전 길 그대로');
   B.g.HOME_V2.stm('pdel');

@@ -130,6 +130,9 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
     };
 
     O.chips = chips().map((b) => b.innerText.replace(/\s+/g, ' ').trim());
+    /* 🎯 판 X1105 — 「목표 N」 은 이제 <b>12월 줄</b>에 섭니다(이번 달 수니까). 지키려던 것은
+       「칸 어디에 있나」 가 아니라 <b>목표를 목표라고 적나</b> 였으므로 카드 전체에서 찾습니다 (8번). */
+    O.card = ((document.querySelector('.hv2 .stm') || {}).innerText || '').replace(/\s+/g, ' ').trim();
     O.stmH = tx('.stm-h').replace(/\s+/g, ' ').trim();
     O.allQhd = tx('.qhd').replace(/\s+/g, ' ').trim();
     O.allCards = document.querySelectorAll('.qc').length;
@@ -238,8 +241,10 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(!/^\s*모두/.test(R.stmH.replace('📋 단계별', '').trim()), '그냥 「모두 N분」 이라 적지 않나 — 아래 「0 / N」 과 다른 물음입니다');
 
   head('🎯 [6] 목표는 「목표」 라고 적나 (1번)');
-  is(/목표\s*10/.test(R.chips[0] || ''), 'TA 가 「목표 10」 인가 — 세어 본 수가 아닙니다 · ' + (R.chips[0] || ''));
-  is(/목표\s*1\b/.test(R.chips[1] || ''), 'AP 가 「목표 1」 인가 — ' + (R.chips[1] || ''));
+  is(/목표\s*10/.test(R.card || ''), 'TA 목표가 「목표 10」 으로 적혀 있나 — 세어 본 수가 아닙니다 · ' + (R.card || '').slice(0, 90));
+  is(/목표\s*1\b/.test(R.card || ''), 'AP 목표가 「목표 1」 로 적혀 있나');
+  /* ★ 지금 줄은 <b>지금 몇 명</b>만 말합니다 — 거기 목표를 두면 한 칸에 두 달의 수가 섭니다 (0-1번) */
+  is(!(R.chips || []).some(t => /목표/.test(t)), '지금 줄 칸에는 목표를 안 섮는다 (이번 달 수는 12월 줄로) ← ' + (R.chips || []).join(' | ').slice(0, 80));
   is(!/목표/.test(R.chips[2] || '') && !/목표/.test(R.chips[3] || '') && !/목표/.test(R.chips[4] || ''),
     '목표를 안 정한 칸에는 목표를 지어 적지 않나 (1번)');
   /* ⚠ 처음에 <code>const</code> 로 재다 틀렸습니다 — 코드는 <code>var</code> 입니다.

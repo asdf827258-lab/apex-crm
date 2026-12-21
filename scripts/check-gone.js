@@ -123,6 +123,18 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     ta.click(); return { ok: 1 };
   });
   await pg.waitForTimeout(1600);
+  /* 📋 판 X1103 — 사장님 말씀 (2026-12-21) 「눌러서 명단이 안나와서 너무 답답해」 로
+     칸을 누르면 <b>먼저 명단 한 판</b>이 섭니다. 좁히는 길은 그 판 안으로 옮겨갔고, 여기서
+     지키려는 것은 여전히 <b>「지금 이분」 이 그 단계 분들로 좁혀지나</b> 입니다 — 길이 한 칸
+     깊어졌을 뿐 사라지지 않았음을 <b>끝까지 가 보고</b> 재니다 (6번 · 8번). */
+  await pg.evaluate(() => {
+    const sh = document.getElementById('hv2Sheet');
+    if (!sh || sh.offsetHeight < 50) return 0;
+    const b = [...sh.querySelectorAll('button,a')].find(x => /이분들만 차례로/.test((x.innerText || '')));
+    if (b) { b.click(); return 1; }
+    return 0;
+  });
+  await pg.waitForTimeout(1400);
   const A3 = await pg.evaluate(() => {
     const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     const rail = document.getElementById('hv2Rail');
@@ -173,6 +185,15 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     ap.click(); return { ok: 1 };
   });
   await pg.waitForTimeout(1600);
+  /* ★ 판 X1103 — 여기도 한 판을 지나 좁힙니다 (①c~①e 와 같은 길) */
+  await pg.evaluate(() => {
+    const sh = document.getElementById('hv2Sheet');
+    if (!sh || sh.offsetHeight < 50) return 0;
+    const b = [...sh.querySelectorAll('button,a')].find(x => /이분들만 차례로/.test((x.innerText || '')));
+    if (b) { b.click(); return 1; }
+    return 0;
+  });
+  await pg.waitForTimeout(1400);
   const B4 = await pg.evaluate(() => {
     const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     const rail = document.getElementById('hv2Rail');

@@ -75,21 +75,30 @@ const SEED = () => {
 
   console.log('\n[1] 📋 단계 칸 → 그 단계 분들 한 판');
   const on = await p.evaluate(() => [...document.querySelectorAll('#hv2 .stm-r button')].map(x => x.getAttribute('onclick')));
-  /* 판 X1058 — 칸은 그 단계로 좁히기(HOME_V2.stm) · 한 판은 좁힌 머리의 「📋 한눈에」(stmPop) — 한 판 자체는 그대로 */
-  is(on.length === 5 && on.every(o => /^HOME_V2\.stm\('(ta|ap|pdel|pc|cs)'\)$/.test(o)), '  단계 칸 다섯 → 그 단계로 좁히기(HOME_V2.stm) — ' + on.join(' · '));
+  /* 판 X1058 → X1103 — 사장님 말씀 (2026-12-21) 「단계별 클릭하면 … <b>눌러서 명단이 안나와서 너무 답답해</b>」.
+     이제 칸을 누르면 <b>바로 한 판</b>이 섭니다. 좁히는 길은 그 판 안 「▶ 지금 이분에서 이분들만 차례로」 로
+     갑니다 — 길은 안 지웠습니다 (6번 · check-stmsplit ⑥ 가 그걸 지킵니다).
+     ★ 자는 <b>어느 함수를 부르나</b>가 아니라 <b>그 단계 분들에게 닿는가</b>를 재니다 (8번). 둘 다
+     받되, <b>어느 것이든 빈 칸은 안 받습니다</b> — 단계 이름이 그대로 붙어 있어야 합니다. */
+  is(on.length === 5 && on.every(o => /^HOME_V2\.(stm|stmPop)\('(ta|ap|pdel|pc|cs)'\)$/.test(o || '')), '  단계 칸 다섯 → 그 단계로 (좁히기 또는 한 판) — ' + on.join(' · '));
   await p.evaluate(() => { const x = hmLeft().list.find(r => r.k === 'db' && r.tk === 'TA'); if (x) hmQfin(x.key); });
   await p.waitForTimeout(300);
   await p.click('#hv2 .stm-r button');
-  await p.waitForTimeout(500);
-  const pop = await p.evaluate(() => { const x = document.querySelector('#hv2 .qhd .stm-o, #hv2 .stm-x.stm-o'); return x ? x.getAttribute('onclick') : ''; });
-  is(/HOME_V2\.stmPop\('ta'\)/.test(pop), '  좁힌 머리에 「📋 한눈에」 → HOME_V2.stmPop(\'ta\') — ' + pop);
-  await p.evaluate(() => { const x = document.querySelector('#hv2 .qhd .stm-o, #hv2 .stm-x.stm-o'); if (x) x.click(); });
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(700);
+  /* ★ 한 판이 바로 서면 그대로, 좁히기가 먼저면 좁힌 머리의 「📋 한눈에」 를 한 번 더 —
+     두 꼴을 다 받되, <b>끝에 서는 판은 똑같이</b> 재서 느슨해지지 않게 합니다 (8번). */
+  if (!(await sheetTx())) {
+    await p.evaluate(() => { const x = document.querySelector('#hv2 .qhd .stm-o, #hv2 .stm-x.stm-o'); if (x) x.click(); });
+    await p.waitForTimeout(600);
+  }
   let t1 = await sheetTx();
-  is(/☎️ TA — 오늘 3분/.test(t1) && /2\s*남은 분/.test(t1) && /1\s*마친 분/.test(t1), '  머리 — 오늘 3분 · 남은 2 · 마친 1');
+  is(/☎️ TA — /.test(t1) && /2\s*남은 분/.test(t1) && /1\s*마친 분/.test(t1), '  머리 — ☎️ TA · 남은 2 · 마친 1 ← ' + String(t1).slice(0, 60));
   is(/오늘 남은 분 2[\s\S]*홍길순님[\s\S]*홍갑돌님/.test(t1) && /오늘 마친 분 1[\s\S]*✅ 홍길동님/.test(t1), '  남은 분(홍길순 · 홍갑돌) · ✅ 마친 분(홍길동)');
   const go1 = await p.evaluate(() => [...document.querySelectorAll('#hv2Sheet .spr')].map(x => x.getAttribute('onclick')));
-  is(go1.length === 3 && go1.every(o => /^HOME_V2\.close\(\);HOME_V2\.crm\('d\d'/.test(o)), '  이름 → 판 닫고 그분 고객 창(HOME_V2.crm) — ' + go1[0]);
+  /* ★ 판 X1103 으로 판에 「📌 지금 이 단계에 계신 분」 명단이 한 묶음 더 섬니다 — 줄 수는 늘어납니다.
+     지키려는 것은 <b>이름을 누르면 그분 고객 창이 열리나</b> 이므로, 줄 수는 열고 <b>줄마다</b> 제대로
+     가는지는 그대로 재니다 — 한 줄이라도 말짱이면 빨간불입니다 (8번). */
+  is(go1.length >= 3 && go1.every(o => /^HOME_V2\.close\(\);HOME_V2\.crm\('d\d'/.test(o)), '  이름 → 판 닫고 그분 고객 창(HOME_V2.crm) · ' + go1.length + '줄 — ' + go1[0]);
   await p.evaluate(() => HOME_V2.stmPop('pdel')); await p.waitForTimeout(300);
   t1 = await sheetTx();
   is(/📜 증권전달/.test(t1) && /이몽룡님/.test(t1), '  📜 증권전달 칸도 — 이몽룡님');

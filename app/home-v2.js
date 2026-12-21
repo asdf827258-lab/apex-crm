@@ -277,7 +277,12 @@
       '.hv2 .hv2-stm.hfw-slim .stm-r button{padding:8px 10px;gap:2px}' +
       '.hv2 .hv2-stm.hfw-slim .stm-r button b{font-size:19px}' +
       '.hv2 .hv2-stm.hfw-slim .stm-h span{display:none}' +
-      '.hv2 .hv2-stm.hfw-slim .pcbar{display:none}',
+      '.hv2 .hv2-stm.hfw-slim .pcbar{display:none}' +
+      /* 📊 판 X1105 — 따라가는 중에는 <b>12월 줄도 같이 접습니다</b>. 그 줄이 서 있으면 390×667 작은
+         폰에서 「했어요 · 못 했어요」 가 <b>y697 — 화면 밖</b>으로 밀려 나갑니다(check-gone ④e 가 그 자리에서
+         울었습니다). 「따라만 가면」 이려면 누를 것이 늘 눈에 있어야 합니다.
+         ★ 지우는 게 아니라 <b>따라가는 동안만</b> 접힙니다 — 「그냥 볼게요」 로 끄면 바로 돌아옵니다 (6번). */
+      '.hv2 .hv2-stm.hfw-slim .act.stmmon{display:none}',
       '.hv2 .stm-h{flex-wrap:wrap;align-items:center;padding-bottom:6px}.hv2 .hv2-stm .stm-h span{order:3;flex:1 1 100%;text-align:left}'+
       '.hv2 .stm-goal{flex:none;margin-left:auto;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:var(--blue-l);color:var(--blue);font:inherit;font-size:15px;font-weight:800;white-space:nowrap}',
       '.hv2 .stm-goal.ok{background:var(--green-l);color:var(--green)}.hv2 .stm-goal.no{background:#FFF4E6;color:#B45309}',
@@ -308,8 +313,16 @@
       '.hv2 .stm .stm-r em{font-size:13px}.hv2 .stm .stm-r b{font-size:28px;line-height:1.1}.hv2 .stm .stm-r small{font-size:12.5px;word-break:keep-all}',
       '.hv2 .stm .stm-r button.ok{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green)}.hv2 .stm .stm-r button.ok b{color:var(--green)}',
       '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
-      '.hv2 .stm .stm-r.stm1{grid-template-columns:40px repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
+      '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
       '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
+      /* 📊 판 X1105 — 아랫줄은 <b>머리글로</b> 가릅니다. 줄머리(.lgd)로 갈랐더니 40px 가 칸 너비를
+         빼앗아 글씨가 12~13px 로 쪼그라들고 단추가 터졌습니다(check-bigtext 가 그 자리에서 울었습니다).
+         칸은 다섯 칸 그대로 두고, 「지금」 은 칸 머리글이 · 「12월」 은 이 줄 머리글이 말합니다 (8번). */
+      '.hv2 .stm .act.stmmon{margin-top:12px}.hv2 .stm .act.stmmon .act-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 2px 6px}',
+      '.hv2 .stm .act.stmmon .act-h b{font-size:16px;font-weight:800;color:var(--ink)}.hv2 .stm .act.stmmon .act-h span{font-size:15px;font-weight:600;color:var(--sub)}',
+      '.hv2 .stm .act.stmmon .act-r.act5 button{min-height:80px;justify-content:flex-start;padding-top:9px}',
+      /* ✂ 판 X1105 — 「목표 10」 이 세 줄로 접혀 칸마다 숫자 높이가 어긋났습니다. 한 줄로 못 박고 위로 붙입니다. */
+      '.hv2 .stm .act.stmmon small.gl{color:var(--sub2);font-weight:700;white-space:nowrap;letter-spacing:-.4px}',
       '.hv2 .stm .act-r.act5 button{min-height:64px;background:#F7F9FC}.hv2 .stm .act-r.act5 em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
       '.hv2 .stm .act-r.act5 button{position:relative}.hv2 .stm .act-r.act5 b{font-size:21px}.hv2 .stm .act-r.act5 small{font-size:12px}',
       /* 📝 PC 띠 — 표 바로 밑 한 줄(누르면 PC 한 판) */
@@ -520,6 +533,10 @@
       /* 🙋 판 X1088 — 오늘 따라가기 (hfw) · 색·모서리·글꼴은 <b>본체 토큰 그대로</b> (사장님 「토큰과 클래스는 반드시 한 곳에만」) */
       '.hv2 .hfw{margin:20px 2px 2px;padding:16px 16px 14px;border-radius:var(--t-r,20px);background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB)}',
       '.hv2 .hfw.ask{background:var(--t-point,#1A56DB);border-color:var(--t-point,#1A56DB);color:#fff}',
+      /* ✂ 판 X1105 — 묻는 판은 좀 더 바짝. 아래에 카드가 이어 서므로 해마다 놓아 두면 두 번 띄웁니다. */
+      '.hv2 .hfw.ask{margin-top:14px;padding:13px 14px 12px}',
+      '.hv2 .hfw.ask>b{font-size:18px}',
+      '.hv2 .hfw.ask .hfw-b{margin-top:11px}',
       '.hv2 .hfw.ask b,.hv2 .hfw.ask span,.hv2 .hfw.ask em{color:#fff}',
       '.hv2 .hfw>b{display:block;font-size:19px;font-weight:800;line-height:1.35}',
       '.hv2 .hfw>span{display:block;margin-top:6px;font-size:15px;font-weight:600;line-height:1.5;opacity:.95}',
@@ -908,7 +925,7 @@
       '#hv2 .stm-h span,#hv2 .stm .stm-r.stm1 em,#hv2 .stm .stm-r.stm1 small,#hv2 .stm .stm-r.stm1 b i,#hv2 .stm-r em,#hv2 .stm-r small,#hv2 .stm-r b i,' +
         '#hv2 .c6f-s,#hv2 .c6f-p,#hv2 .c6x-t small,#hv2 .c6x-l,#hv2 .qhd span,#hv2 .qwhere,#hv2 .qwhere button,#hv2 .qdoor small,#hv2 .qdoor small button,#hv2 .qsit .k,#hv2 .qsit button,' +
         '#hv2 .tlx-r button small,#hv2 .tlx-m button small,#hv2 .tlx-e,#hv2 .jv-t small,#hv2 .jv-gap,#hv2 .qnews b,#hv2 .qnews i,#hv2 .qnews span,#hv2 .hv2-my small,' +
-        '#hv2 .stm-r small.mo b,#hv2 .pcbar span,#hv2 .pcbar span i,#hv2 .tlx-r button,#hv2 .qtop .av,#hv2 .c6x-b,#hv2 .qdoor,#hv2 .qdoor b,#hv2 .qnv button,#hv2 .qsit .no{font-size:15px!important}',
+        '#hv2 .stm .act-r.act5 em,#hv2 .stm .act-r.act5 small,#hv2 .stm .act-r.act5 b,#hv2 .stm .act-r.act5 small.gl,#hv2 .stm-r small.mo b,#hv2 .pcbar span,#hv2 .pcbar span i,#hv2 .tlx-r button,#hv2 .qtop .av,#hv2 .c6x-b,#hv2 .qdoor,#hv2 .qdoor b,#hv2 .qnv button,#hv2 .qsit .no{font-size:15px!important}',
       /* 글씨가 커져 좁은 칸이 터지지 않게 — 단계 칸 「/ 목표 10」 은 한 줄 · 600클럽 머리 제목이 안 잘리게 · 일정 칩은 조금 좁게 */
       '#hv2 .stm .stm-r.stm1 em{letter-spacing:-.4px;line-height:1.25}#hv2 .stm .stm-r.stm1 small,#hv2 .stm .stm-r.stm1 b i{letter-spacing:-.4px;line-height:1.25;white-space:nowrap}#hv2 .stm .stm-r.stm1 button{padding-left:0;padding-right:0}',
       '#hv2 .cms.c6f .mis-r.cms-b{gap:8px}#hv2 .cms.c6f .cms-b .mis-c{width:38px;height:38px;flex:none}#hv2 .c6f-p{padding:2px 7px;letter-spacing:-.3px}#hv2 .cms.c6f .mis-t b{letter-spacing:-.4px}',
@@ -1693,7 +1710,7 @@
       return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stmPop(\'' + m.k + '\')">' +
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
         '<b>' + (bk == null ? num : bk) + '<i>' + (bk == null ? ' 오늘' : '명') + '</i></b>' +
-        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '오늘 없어요')) + (gl ? ' · 목표 ' + gl : '') + '</small>' +   /* 오늘 · 밀린 을 한 수로 안 뭉갬(0-1번) */
+        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +   /* 오늘 · 밀린 을 한 수로 안 뭉갬(0-1번) */
         '</button>';   /* 📅 「12월 N」 은 아래 <b>따로 한 줄</b>로 섭니다 (판 X1103) */   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
     }).join('');
     var f = STM_F ? stmOf(STM_F) : null;
@@ -1707,7 +1724,7 @@
       /* 📋 판 X1039 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
       /* 🏷 판 X1103 — 줄머리 <b>「지금」 · 「12월」</b> (판 X1039 의 .lgd 칸을 도로 세웁니다).
          수만 두 줄로 나란히 두면 <b>어느 줄이 무엇인지</b>를 칸마다 적어야 합니다 — 줄머리 한 번이면 됩니다 (0-1번). */
-      '<div class="stm-r stm1"><span class="lgd">지금</span>' + h + '</div>' + stmMonRow(AD, mo) + T(function () { return pcBarHtml(); }, '') +
+      '<div class="stm-r stm1">' + h + '</div>' + stmMonRow(AD, mo) + T(function () { return pcBarHtml(); }, '') +
       /* 🧭 판 X1063 D — 「단계마다 여는 메뉴 · 도구에서 흐름으로」 줄은 뺌(도구 화면 흐름판 tgFocus 가 그대로 · 같은 길을 두 곳에 안 둠) */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
   }
@@ -1716,14 +1733,20 @@
      「12월 N」 으로 접어 넣으면서 한 칸에 수가 셋이 됐습니다. 사장님 말씀대로 <b>도로 가릅니다</b>.
      ★ 수도 명단도 <b>actData · actSheet 한 곳</b>입니다 (5번) — 여기서 새로 세지 않습니다.
      ★ 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마」 — 그 네 칸이 여기 다섯으로 섭니다. */
-  var MON_LAB = { ta: '통화', ap: '약속', pc: '제안·청약', pdel: '증권 전달', cs: '관리·청구' };
+  /* ✂ 판 X1105 — 글씨를 15px 로 올리면 「제안·청약」 은 68px 칸을 넘습니다. 두 글자로 줄이되,
+     단추 속 숨은 글(em)에는 <b>단계 이름 그대로</b> 남아 읽어 주는 기계가 제대로 읽습니다. */
+  var MON_LAB = { ta: '통화', ap: '약속', pc: '제안', pdel: '전달', cs: '관리' };
   function stmMonRow(AD, mo) {
     if (!AD) return '';
-    return '<div class="act"><div class="act-h"><b>📊 ' + E(mo) + ' 한 일</b><span>이번 달 · 누르면 명단</span></div><div class="act-r act5"><span class="lgd">' + E(mo) + '</span>' +
+    return '<div class="act stmmon"><div class="act-h"><b>📊 ' + E(mo) + ' 한 일</b><span>이번 달 · 누르면 명단</span></div><div class="act-r act5">' +
       STM.map(function (m) {
         var n = T(function () { return m.k === 'ta' ? AD.taN : m.k === 'ap' ? AD.ap.length : m.k === 'pc' ? AD.pc.length : m.k === 'pdel' ? AD.pdel.length : m.k === 'cs' ? AD.cs.length : null; }, null);
+        /* 🎯 판 X1105 — 「목표 N」 은 <b>이번 달 수</b>라 이 줄에 붙입니다. 윗줄(지금 몇 명)에 붙여 두었더니
+           「지금 3명 · 목표 10」 이 돼 <b>같은 칸에 두 달의 수</b>가 섬였고, 글도 칸을 넘어 터졌습니다 (0-1번). */
+        var gl = T(function () { return m.goal ? m.goal() : 0; }, 0);
         return '<button type="button" onclick="HOME_V2.act(\'' + m.k + '\')"><em>' + m.e + ' ' + E(m.t) + '</em>' +
-          '<b>' + (n == null ? '–' : n) + '</b><small>' + E(MON_LAB[m.k] || '') + '</small></button>';
+          '<b>' + (n == null ? '–' : n) + '</b><small>' + E(MON_LAB[m.k] || '') + '</small>' +
+          (gl ? '<small class="gl">목표 ' + gl + '</small>' : '') + '</button>';
       }).join('') + '</div></div>';
   }
   /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
@@ -3577,8 +3600,10 @@
     /* ① 시작 전 */
     if (!hfwOn()) {
       return '<div class="hfw ask"><b>🙋 오늘 영업, 제가 도와드릴게요?</b>' +
-        '<span>' + (me ? E(me) + '님, ' : '') + '오늘 <b data-ask="오늘몇분">' + n + '</b>가지를 <b>한 장씩</b> 띄워 드립니다 — 「했어요 · 못 했어요」 둘만 누르시면 됩니다' +
-        (qlOn() ? '<em>오른쪽에는 그 분 창이 같이 섭니다</em>' : '') + '</span>' +
+        /* ✂ 판 X1105 — <b>한 줄로</b>. 여기에 세 줄을 적었더니 홈 아래쪽이 <b>209px</b> 길어져
+           check-lowtrim 이 울었습니다. 「했어요 · 못 했어요」 는 <b>단추가 제 입으로</b> 말하고,
+           「오른쪽에 그분 창」 은 바로 밑 「지금 이분」 줄이 이미 적습니다 — 두 벌이었습니다 (5번). */
+        '<span>' + (me ? E(me) + '님, ' : '') + '오늘 <b data-ask="오늘몇분">' + n + '</b>가지를 <b>한 장씩</b> 띄워 드립니다</span>' +
         '<div class="hfw-b"><button type="button" class="go" onclick="HOME_V2.hfwGo()">네, 시작할게요 ›</button>' +
         '<button type="button" class="gr" onclick="HOME_V2.hfwOff()">그냥 볼게요</button></div></div>';
     }

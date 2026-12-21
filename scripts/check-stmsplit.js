@@ -136,16 +136,18 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   const M = await pg.evaluate(() => {
     const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     return { 줄: document.querySelectorAll('.stm .act-r.act5 button').length,
-      /* ★ <b>눈에 보이는</b> 줄머리를 봅니다 — .act-h 는 이 카드에서 숨겨져 있어(판 X1039)
-         그것을 재면 <b>안 보이는 글</b>로 초록을 받습니다 (8번). */
-      머리: T(document.querySelector('.stm .act-r.act5 .lgd')),
-      줄머리지금: T(document.querySelector('.stm .stm-r.stm1 .lgd')),
+      /* ★ <b>눈에 보이는</b> 머리글을 봅니다 — .act-h 는 이 카드에서 기본으로 숨겨져 있어(판 X1039)
+         그것을 그냥 재면 <b>안 보이는 글</b>로 초록을 받습니다 (8번). 높이까지 같이 재서
+         <b>정말 서 있는지</b>를 봅니다. (판 X1105 — 줄머리 40px 가 칸 너비를 빼앗아 글씨가
+         12~13px 로 쪼그라들어 check-bigtext 가 울었습니다. 줄머리 대신 <b>머리글</b>로 가릅니다.) */
+      머리: (function () { const e = document.querySelector('.stm .act.stmmon .act-h'); return e && e.offsetHeight > 8 ? T(e) : ''; })(),
+      줄머리지금: (function () { const e = document.querySelector('.stm .stm-h span'); return e && e.offsetHeight > 8 ? T(e) : ''; })(),
       칸속12월: document.querySelectorAll('.stm .stm-r.stm1 button small.mo').length,
       칸글: [...document.querySelectorAll('.stm .stm-r.stm1 button')].map(b => T(b)) };
   });
   is(M.줄 === 5, '③a 12월 줄이 <b>따로</b> 다섯 칸으로 선다 — ' + M.줄 + '칸');
-  is(/월/.test(M.머리), '③b 12월 줄에 <b>눈에 보이는 줄머리</b>가 있다 — 「' + M.머리.slice(0, 12) + '」');
-  is(/지금/.test(M.줄머리지금), '③e 윗줄에도 줄머리 <b>「지금」</b> 이 있다 — 두 줄이 무엇인지 칸마다 안 적어도 됩니다 (0-1번) — 「' + M.줄머리지금.slice(0, 12) + '」');
+  is(/\d+월/.test(M.머리), '③b 12월 줄에 <b>눈에 보이는 머리글</b>이 있다 — 「' + M.머리.slice(0, 24) + '」');
+  is(/지금/.test(M.줄머리지금), '③e 윗줄은 <b>칸 머리글</b>이 「지금」 이라 말한다 — 두 줄이 무엇인지 칸마다 안 적어도 됩니다 (0-1번) — 「' + M.줄머리지금.slice(0, 12) + '」');
   is(M.칸속12월 === 0, '③c 단계 칸 안에는 12월 수가 <b>없다</b>(한 칸에 수 셋 금지) — ' + M.칸속12월 + '곳');
   is(M.칸글.every(t => !/\d+월/.test(t)), '③d 단계 칸 글에도 「N월」 이 안 섞인다 ← ' + M.칸글.join(' | ').slice(0, 90));
 
