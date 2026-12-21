@@ -34,7 +34,7 @@
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [11] ✍️ 바로 적기 (판 X988 「프로그램으로 편안하게」) — 한 줄 가르기 · 칸 → 명단 · 주수 빠진 줄은 「어느 칸 몇 번째 줄」 · 고른 사진이 안 풀림 · 다시 열면 그대로
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
-     [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
+     [10] 도구 메뉴 🏢 팀 운영(축하 · 기록) → 🏆 회사 시상(판 X1095) 안에 서고, 누르면 이 화면이 뜬다
    되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 등장 효과를 클릭으로 → [5] · Fallback 빼기 → [5] · 불꽃 되풀이 빼기 → [6] · 오프닝을 표지 뒤로 → [6] · 등급 높이를 무시(모두 같은 영상) → [6] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
      엑셀 읽기를 awards.html 에 한 벌 더 → [1] · 등급 무대를 하나로 고정 → [7] · 기본 테마를 다른 것으로 → [7] ·
      그림을 페이지 열 때 안 받기 → [8]
@@ -312,12 +312,14 @@ const SHEETS = [
 
   sec('[10] 도구 메뉴');
   const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
-  is(/\{id:'awards_ppt',[^}]*title:'시상식 PPT'/.test(IX), 'TABS 에 「시상식 PPT」');
+  /* 판 X1095 — 시상식 PPT 는 🏆 회사 시상 한 판 안으로 들어갔습니다(3W 축하 배너와 같이). 지킬 것은 <b>메뉴에서 가는 길</b>입니다.
+     판을 실제로 눌러 오가는 것은 check-awardhub 가 잽니다 */
+  is(/\{id:'awards_ppt',[^}]*title:'시상식 PPT'/.test(IX), 'TABS 에 「시상식 PPT」 (찾기 · 옛 주소)');
   const hub = (IX.match(/org_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0];
-  is(/\{id:'awards_ppt',d:'[^']+'\}/.test(hub), '🏢 팀 운영 — 축하 · 기록 칸에 선다');
-  is(/\bawards_ppt:'run'/.test(IX) && /else if\(tab==='awards_ppt'\)dyn\.innerHTML=renderAwardsPptPage\(\);/.test(IX), '누르면 renderAwardsPptPage 로 열린다');
-  const rf = (IX.match(/function renderAwardsPptPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
-  is(/<iframe src=\\?"awards\.html\\?"/.test(rf), '몸은 awards.html 한 파일');
+  is(/\{id:'award_hub',d:'[^']*시상식 PPT[^']*'\}/.test(hub), '🏢 팀 운영 — 축하 · 기록 칸의 🏆 회사 시상에 「시상식 PPT」 가 섭니다');
+  is(/\bawards_ppt:'run'/.test(IX) && /else if\(tab==='awards_ppt'\)dyn\.innerHTML=renderAwardsPptPage\(\);/.test(IX) && /function renderAwardsPptPage\(\)\{ return renderAwardHubPage\('awards'\); \}/.test(IX), '옛 화면(awards_ppt)도 같은 판을 시상식 쪽으로 연다');
+  const awh = (IX.match(/var AWH_ITEMS=\{[\s\S]*?\n\};/) || [''])[0];
+  is(/awards:\{[^}]*src:'awards\.html'/.test(awh), '몸은 awards.html 한 파일');
 
   sec('[0] 화면 오류');
   is(!errs.length, '화면 오류 0' + (errs.length ? ' — ' + errs[0] : ''));
