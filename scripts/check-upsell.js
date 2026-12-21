@@ -7,7 +7,7 @@
    시뮬레이션」 → A안 「응 a로 해보자」 — 「아프면 이렇게 들어옵니다」 바로 뒤에 두 장.
 
    이 자는 —
-     [1] 두 장이 「아프면 이렇게 들어옵니다」 바로 뒤, 「가장은 크게」 바로 앞에 선다 (덱 · fam-rail 한 줄 둘 다)
+     [1] ① 은 「아프면 이렇게 들어옵니다」 바로 뒤, ② 는 「치료비가 지키는 노후」 바로 앞 (덱 · fam-rail 한 줄 둘 다 · 판 X1112)
      [2] 확률 숫자는 출처 있는 것만 — 44.6 · 38.2 · 98.6 이 출처 줄과 함께 선다. 다른 퍼센트를 지어 적지 않는다 (1번)
      [3] 「1만 원당 받을 수 있는 돈」 은 예시 단가(priceOf) 그대로 셈한 값이다 — 「예시 단가」 라고 밝힌다
      [4] 가장 시뮬레이션 — 셋 중 가운데가 「추천」 · 보험료는 담보 보험료의 합 · 고객 숫자를 바꾸면 따라 바뀐다
@@ -49,12 +49,15 @@ srv.listen(0, async () => {
   const ia = titles.indexOf(A), ib = titles.indexOf(B);
   const show = async i => { await p.evaluate(i => { APEX.goTo(i); APEX.full(i); }, i); await p.waitForTimeout(500); };
 
-  head('[1] 자리 — 「아프면 이렇게 들어옵니다」 바로 뒤, 「가장은 크게」 바로 앞');
-  is(ia > 0 && titles[ia - 1] === '아프면 이렇게 들어옵니다' && ib === ia + 1 && titles[ib + 1] === '가장은 크게, 평생은 두 겹으로',
-    '덱 차례 — ' + titles.slice(Math.max(0, ia - 1), ib + 2).join(' → '));
-  const rail = await p.evaluate(() => (window.FAM_STORY || []).map(r => r.t || ''));
-  const ra = rail.indexOf(A);
-  is(ra > 0 && rail[ra + 1] === B && rail[ra - 1] === '아프면 이렇게 들어옵니다', '상담 이야기 한 줄(fam-rail)에도 같은 자리');
+  /* 판 X1112 — 사장님 말씀 (2026-12-21) 「진짜 감동으로 … 마지막에 전문가적인 금액 배치와 담보 배치」 — 네 막으로 다시 짜며
+     ①「수술로 끝나지 않습니다」 는 II 막(보이지 않는 곳까지 — 아프면 바로 뒤), ②「가장이 받았을 때」 는 III 막(우리 가족 — 치료비가 지키는 노후 바로 앞)으로 갈라 섰다 */
+  head('[1] 자리 — ① 「아프면 이렇게 들어옵니다」 바로 뒤 · ② 「치료비가 지키는 노후」 바로 앞');
+  is(ia > 0 && titles[ia - 1] === '아프면 이렇게 들어옵니다', '덱 — ① 은 아프면 바로 뒤 (' + titles.slice(Math.max(0, ia - 1), ia + 1).join(' → ') + ')');
+  is(ib > ia && titles[ib + 1] === '치료비가 지키는 노후', '덱 — ② 는 치료비가 지키는 노후 바로 앞 (' + titles.slice(ib, ib + 2).join(' → ') + ')');
+  const rail = await p.evaluate(() => (window.FAM_STORY || []).map(r => r.t || r.main || r.app || ''));
+  const ra = rail.indexOf(A), rb = rail.indexOf(B);
+  is(ra > 0 && rail[ra - 1] === '아프면 이렇게 들어옵니다' && rail[ra + 1] === 's5', '상담 이야기 한 줄(fam-rail) — ① 뒤에 💰 지급 사례(s5)로 이어진다');
+  is(rb > ra && rail[rb + 1] === '치료비가 지키는 노후', '상담 이야기 한 줄(fam-rail) — ② 는 치료비가 지키는 노후 바로 앞');
 
   head('[2] 확률은 출처 있는 숫자만');
   await show(ia);
