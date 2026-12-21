@@ -19,6 +19,10 @@
      [5] ★ 이름을 누르면 그분 창이 선다 (막다른 길이 아니다)
      [6] 줄마다 💬 가 있다 (판 X1106 — 가는 길에 미리 한 통)
      [7] 콘솔 에러 0건
+     [8] ★ 명단 밑에 「▶ 이 동네 분들만 차례로」 가 선다 (판 X1113 · 사장님 「1번 좋은데」)
+     [9] ★★ 누르면 「지금 이분」 이 <b>그 동네 분들로만</b> 좁혀진다 (머리글에 동네 이름과 수)
+    [10] ★★ 그 차례가 <b>명단과 같다</b> — 여기서 또 줄 세우지 않는다 (5번)
+    [11] ★ 「✕ 전체」 로 풀린다 — 감추는 것이 아니라 좁히는 것 (6번)
 
    ⚠ 견본(이름 · 배정 줄 · 서버)은 check-gone.js 것을 <b>그대로 떼어 옵니다</b> —
      두 벌로 두면 한쪽만 늙습니다 (CLAUDE.md 5번). */
@@ -111,6 +115,32 @@ is(Array.isArray(DB) && DB.length > 5 && typeof SEED === 'function', 'check-gone
       return q.length ? (q[0].innerText || '').replace(/\s+/g, ' ').slice(0, 70) : null;
     });
     is(!!open1, '[5] ' + tag + ' 이름을 누르면 그분 창이 선다 ← ' + (open1 || '안 섬'));
+
+    /* ── 판 X1113 — 명단에서 바로 따라가기 ── */
+    await pg.evaluate(() => { const x = [...document.querySelectorAll('#hv2 button')].find(e => /\uC5B4\uB514\uB85C/.test((e.innerText || '').replace(/\s+/g, ' '))); if (x && x.getAttribute('aria-expanded') === 'false') x.click(); });
+    await pg.waitForTimeout(700);
+    await press(pg, RE_CHIP);
+    await pg.waitForTimeout(2300);
+    const seat = () => pg.evaluate(() => {
+      const q = document.querySelector('.hv2 .qhd'), r = document.getElementById('hv2Rail');
+      const nm = r ? [...r.querySelectorAll('[class*=card], .qc')].map(e => (((e.innerText || '').match(/([\uAC00-\uD7A3]{2,4})\uB2D8/) || [0, ''])[1])).filter(Boolean) : [];
+      return { hd: q ? (q.innerText || '').replace(/\s+/g, ' ').trim() : '', nm: [...new Set(nm)] };
+    });
+    const mok = await pg.evaluate(() => [...document.querySelectorAll('.hv2 .list.rt5 .li')].map(e => (((e.innerText || '').match(/([\uAC00-\uD7A3]{2,4})\uB2D8/) || [0, ''])[1])).filter(Boolean));
+    const b4 = await seat();
+    const btn = await press(pg, '\uC774 \uB3D9\uB124 \uBD84\uB4E4\uB9CC \uCC28\uB840\uB85C');
+    is(!!btn, '[8] ' + tag + ' \uBA85\uB2E8 \uBC11\uC5D0 \u300C\u25B6 \uC774 \uB3D9\uB124 \uBD84\uB4E4\uB9CC \uCC28\uB840\uB85C\u300D \u2190 ' + (btn || '\uC5C6\uC74C'));
+    await pg.waitForTimeout(2000);
+    const af = await seat();
+    is(af.nm.length === mok.length && af.nm.length > 0 && af.nm.length < b4.nm.length,
+      '[9] ' + tag + ' \uB204\uB974\uBA74 \u300C\uC9C0\uAE08 \uC774\uBD84\u300D \uC774 ' + b4.nm.length + '\uBD84 \u2192 ' + af.nm.length + '\uBD84 \u2190 ' + af.hd.slice(0, 60));
+    is(JSON.stringify(af.nm) === JSON.stringify(mok),
+      '[10] ' + tag + ' \uCC28\uB840\uAC00 \uBA85\uB2E8\uACFC \uAC19\uB2E4 \u2190 \uBA85\uB2E8 ' + JSON.stringify(mok) + ' / \uCE74\uB4DC ' + JSON.stringify(af.nm));
+    await press(pg, '\u2715 \uC804\uCCB4');
+    await pg.waitForTimeout(1800);
+    const bk = await seat();
+    is(bk.nm.length === b4.nm.length, '[11] ' + tag + ' \u300C\u2715 \uC804\uCCB4\u300D \uB85C \uD480\uB9B0\uB2E4 \u2190 ' + af.nm.length + '\uBD84 \u2192 ' + bk.nm.length + '\uBD84');
+
     await pg.close();
   }
   is(errs.length === 0, '[7] 콘솔 에러 0건 ← ' + errs.slice(0, 2).join(' | '));
