@@ -1,4 +1,4 @@
-/* 📋 check-qdo — 「지금 이분」 에서 <b>오늘 뭐 할지</b> 와 <b>어느 칸을 열지</b> (판 X1111)
+/* 📋 check-qdo — 「지금 이분」 에서 <b>오늘 뭐 할지</b> 와 <b>어느 칸을 열지</b> (판 X1111 · X1112)
  *
  * 사장님 말씀 (2026-12-21)
  *   「고쳐야지 오늘 이분에서, <b>상품전략만 지금띄우잖아 이러면 안되고, 선택할수 있도록 해야지</b>
@@ -15,7 +15,7 @@
  *   [1] 카드마다 「오늘 이분께」 한 줄이 선다 (한 장도 빠짐없이)
  *   [2] 그 글이 <b>오른쪽 고객 창</b> 「오늘 할 일」 과 같다 — 한 화면 두 답 금지 (5번)
  *   [3] 15px 아래 글씨가 없고 글이 잘리지 않는다 (판 X1071 · 예전 13px 꼬리글 자리)
- *   [4] 「열어 볼 칸」 — 보장 · 서류 · 정보 셋이 선다
+ *   [4] 열어 볼 칸 — 보장 · 서류 · 정보 칩 셋이 선다(어디에 열리는지는 칩 제 이름표에)
  *   [5] PC — 🩺 보장을 누르면 <b>오른쪽 칸</b>이 그 탭으로 서고 카드를 안 덮는다
  *   [6] 폰 — 같은 칩이 <b>아래에서 올라오는 판</b>을 그 탭으로 연다
  *   [7] 고객 줄이 없는 배정 분께는 칩을 <b>안 세운다</b> — 눌러도 못 가는 단추 금지 (1번)
@@ -125,9 +125,12 @@ const is = (ok, t) => { n++; if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗
   /* [2] 카드의 할 일 == 오른쪽 창의 할 일 (같은 자를 쓰나) */
   const P2 = await pc.evaluate(() => {
     const pane = document.querySelector('#cusOver .cusq-t');
-    const card = document.querySelector('.hv2 .qc .qdo');
+    const card0 = document.querySelector('.hv2 .qc .qdo');
+    /* ★ 칩 줄은 <b>글자가 아니라 칸으로</b> 뗄니다 — 안내 글을 고칠 때마다 자가 울지 않게 (8번) */
+    const card = card0 ? card0.cloneNode(true) : null;
+    if (card) [...card.querySelectorAll('.qdo-r')].forEach(e => e.remove());
     const cut = s => (s || '').replace(/\s+/g, ' ').replace(/^.*?(오늘 할 일|오늘 이분께)\s*[—-]?\s*/, '').trim();
-    return { pane: cut(pane && pane.innerText), card: cut(card && card.innerText).split('열어 볼 칸')[0].trim() };
+    return { pane: cut(pane && pane.innerText), card: cut(card && card.textContent).trim() };
   });
   is(!!P2.pane && !!P2.card && P2.pane === P2.card,
     '[2] 카드와 오른쪽 창이 <b>같은 말</b>을 한다 (hmTodoOf 한 곳) ← 카드「' + P2.card.slice(0, 34) + '」 / 창「' + P2.pane.slice(0, 34) + '」');

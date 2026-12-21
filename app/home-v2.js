@@ -609,9 +609,8 @@
       /* 📋 판 X1111 — 「오늘 이분께」 + 「열어 볼 칸」. 글씨는 15px 밑으로 안 내려갑니다(판 X1071) · 색은 이 화면이 쓰던 #1B64DA 한 곳 */
       '.hv2 .qdo{margin:10px 0 0;padding:11px 12px;border-radius:12px;background:#F4F7FF;border:1px solid #DCE6FB}',
       '.hv2 .qdo-t{font-size:15px;line-height:1.5;font-weight:600;color:var(--ink,#191F28)}',
-      '.hv2 .qdo-t b{display:block;font-size:15px;font-weight:800;color:#1B64DA}',
-      '.hv2 .qdo-l{margin:9px 0 6px;font-size:15px;font-weight:700;color:var(--sub,#4E5968)}',
-      '.hv2 .qdo-r{display:flex;flex-wrap:wrap;gap:6px}',
+      '.hv2 .qdo-t b{font-size:15px;font-weight:800;color:#1B64DA;margin-right:3px}',   /* ★ 같은 줄에 — 블록으로 세우면 16장이 저마다 한 줄씩 더 길어져 아래쪽 바닥을 넘습니다(check-lowtrim [6]) */
+      '.hv2 .qdo-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}',
       '.hv2 .qdo-r button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:0 6px;white-space:nowrap;border:1px solid #CBD9F7;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:800;color:#1B64DA;cursor:pointer}',
       '.hv2 .qdo-r button i{font-style:normal;font-size:16px}',
       '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
@@ -3487,12 +3486,16 @@
     /* 「왜 지금」 이 이미 그 말을 했으면 또 안 적습니다 (한 화면 두 답 금지) */
     if (todo && strip(why || '').indexOf(todo) >= 0) todo = '';
     var cid = qdoCid(x), ch = '';
+    /* ★ 판 X1112 — 「어디에 열리나」 는 <b>칩 자신이</b> 지고 갑니다(따로 한 줄 세우지 않습니다).
+       아래쪽 키에 바닥이 있어(check-lowtrim [6]) 16장 카드마다 한 줄을 더 세우면 그 바닥을 넘습니다 —
+       말을 지우는 대신 단추의 이름표로 옮겨 다습니다(눈 · 돋보기 · 소리 내어 읽는 기계 모두 읽습니다). */
     if (cid) ch = '<div class="qdo-r">' + QDO.map(function (o) {
-      return '<button type="button" onclick="HOME_V2.qdo(\'' + Q(key) + '\',\'' + o.k + '\')"><i aria-hidden="true">' + o.e + '</i>' + E(o.t) + '</button>';
+      var lb = o.t + ' — 누르면 ' + (dk ? '오른쪽에' : '아래에서') + ' 바로 서요';
+      return '<button type="button" title="' + E(lb) + '" aria-label="' + E(lb) + '" onclick="HOME_V2.qdo(\'' + Q(key) + '\',\'' + o.k + '\')"><i aria-hidden="true">' + o.e + '</i>' + E(o.t) + '</button>';
     }).join('') + '</div>';
     if (!todo && !ch) return '';
     return '<div class="qdo">' + (todo ? '<div class="qdo-t"><b>\uD83D\uDCCB 오늘 이분께</b> ' + E(todo) + '</div>' : '') +
-      (ch ? '<div class="qdo-l">열어 볼 칸 — 누르면 ' + (dk ? '오른쪽에' : '아래에서') + ' 바로 서요</div>' + ch : '') + '</div>';
+      (ch || '') + '</div>';
   }
   function doorHtml(x, key, needBtn) {
     var D = doorLine(x); if (!D) return '';
