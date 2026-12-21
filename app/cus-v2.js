@@ -930,10 +930,26 @@
       '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>' + (L.length > 1 ? '테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · ' : '') + '고쳐 쓰기 · 복사</small></button></div>' +
       (L.length < 2 && typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
   }
+  /* 📝 판 X1106 — 사장님 말씀 (2026-12-21) 「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」.
+     ⚠ 여태 이 창(배정 DB · CRM 에만 있는 분)은 <b>onSent 가 없어 보내도 아무 기록도 안 남았습니다</b> —
+       고객 창(sendGo)은 남겨 왔는데 여기만 빠졌고, 「오늘 카드의 대부분이 이 분들」 입니다.
+     ★ 다리(dbs.client_id)가 놓인 분은 <b>고객 줄에</b> 적습니다 — 있던 olByDb · cmTouchAdd 그대로 (5번).
+     ★ 다리가 없거나 명단을 아직 안 읽었으면 <b>지어서 적지 않고</b> 그 줄의 통화 기록 칸을 엽니다(crmSoloOpen) —
+       「남긴 것처럼 보이고 실은 없는」 것보다 낫습니다 (1번 · 6번). */
+  function dbTouch(r, it, chn) {
+    var M = T(function () { return g.olByDb(); }, null);
+    var c = M && r && M[r.id] ? M[r.id] : null;
+    var pre = !it ? '안부 · ' : it.th === 'pass' ? '상품전략 · ' : it.th === 'news' ? '뉴스 · ' : it.k ? 'TA 카톡 · ' : '안부 · ';
+    var lb = strip(it ? it.lb : '').replace(/^⭐ 추천 · /, '').replace(/^\S+\s/, '');
+    if (c && c.id) { try { g.cmTouchAdd(c.id, pre + lb, chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); return 1; } catch (e) {} }
+    try { if (typeof g.crmSoloOpen === 'function') { g.crmSoloOpen(r.id, 'call'); return 0; } } catch (e2) {}
+    return 0;
+  }
   function dbSend() {
     var r = DBS; if (!r) return;
     var L = dbItems(r);
-    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객'), tel: r.phone || '', title: '💬 보낼 말', ch: 'kakao', items: L });
+    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객'), tel: r.phone || '', title: '💬 보낼 말 · 테마 고르기', ch: 'kakao', items: L,
+      onSent: function (it, chn) { dbTouch(r, it, chn); } });
   }
   /* J — 📅 약속 잡혔어요: 오늘 화면의 그 「일정 넣기」 판(이분이 골라진 채 · 오늘/내일/모레 · 시각) — 넣으면 앱 달력 · 오늘 「📅 오늘 일정 · 동선」 에 섬 */
   function appt() {
@@ -1284,6 +1300,15 @@
   g.cusV2Send = function () { sendGo('kakao'); };   /* 🧭 판 X1058 — B 💬 보낼 말 */
   g.cusV2DbSendHtml = dbSendHtml;   /* 🧭 판 X1058 — 배정 DB 창(cusDbHtml)이 부름 */
   g.cusV2DbSend = dbSend;
+  /* 💬 판 X1106 — 홈 카드의 「보낼 말 고르기」(HOME_V2.pick) 가 부릅니다.
+     지금 열린 것이 고객이면 고객 목록(sendItems), 배정 DB 줄이면 그 목록(dbItems) —
+     <b>가리는 곳은 여기 한 곳</b>입니다. 홈은 목록을 따로 안 만듭니다 (5번).
+     창이 아직 안 떠서 둘 다 없으면 0 을 돌려 부른 쪽이 한 번 더 두드리게 합니다. */
+  g.cusV2SendAny = function (ch) {
+    if (cur()) { sendGo(ch || 'kakao'); return 1; }
+    if (DBS) { dbSend(); return 1; }
+    return 0;
+  };
   g.cusV2Appt = appt;     /* J 📅 약속 잡혔어요 */
   g.cusV2Talk = talk;    /* 판 X748 — 연락 기록 전체 펴기 */
   g.cusV2Split = split;

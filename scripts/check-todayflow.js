@@ -10,9 +10,9 @@
      [G] 📅 오늘 일정 · 동선 — 약속 칩(10:00) · 누르면 그분 창 · 🗺 지도 · 📆 이번 주(누르면 펴짐) · 접힌 「오늘 일정」 칸은 따로 안 섬(같은 일정 두 곳 X)
      [I] 약속 있는 날 카드 첫 분 = 약속 분 · 머리 「동선 차례」
      [H] 카드 📍 동네 · ⏰ 시각 — 동네를 모르면 「📍 동네 적기」(지어내지 않음 · 1번)
-     [D] ◀ ▶ · ← → 키로 「N번째」 가 바뀜
+     [D] ◀ ▶ · ← → 키로 <b>앞에 선 카드</b>가 바뀜 (폰은 「N번째」 글자도 · 넓은 화면은 그 글자가 없어야 함 — 판 X1079)
      [C] 🎣 꺼낼 한 줄 = HM_DOOR.line 그대로 · 🏆 「소식지 기준」
-     [E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄
+     [E] 카드의 <b>💬 단추</b> → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 (글자는 안 박음 · 8번)
      [B] 고객 창 — 결과 단추 다음 「💬 보낼 말」 · 단추는 「💬 카톡으로 보내기」 하나(고쳐 쓰기 · 다른 글 · 복사는 보내기 화면 안) · 같은 글이 두 번 안 섬
      [J] 「📅 약속 잡혔어요」 → 오늘 화면의 그 일정 넣기 판(HOME_V2.sched · 그분이 골라진 채)
      [A] 「✓ 봤어요」 뒤엔 인사 줄 「🤖 어제 ›」 하나 · 누르면 다시 폄
@@ -24,6 +24,15 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+/* ★★ <b>걸개는 여기 한 곳</b> (8번 · 판 X1101).
+   [E] 가 카드의 보낼 말 단추를 <b>글자 「이 말로 보내기」</b> 로 찾고 있었습니다.
+   판 X1106 에서 사장님 말씀대로 그 단추가 <b>「💬 보낼 말 고르기」</b> 가 되자
+   자가 못 찾아 CI 가 빨간불이 됐습니다 — 앱이 아니라 <b>자가 틀린</b> 자리입니다.
+   이 자가 지키려는 것은 <b>「카드에서 눌러 그분 창 보낼 말로 가는가」</b> 이지
+   단추에 무슨 글자가 적혔는가가 아닙니다. 그래서 <b>💬 하나</b>로 넓힙니다 —
+   카드 안(#hv2Rail .qc)에 💬 단추는 그 하나뿐이라 느슨해지지 않습니다.
+   ⚠ 단추를 빼면 E1.none 으로 그대로 웁니다(되돌려 보고 확인했습니다). */
+const MSG_BTN = '💬';
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = t => console.log('\n' + t);
@@ -78,24 +87,44 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForFunction(() => window.AR && AR.loaded && (AR.db || []).length >= 5 && document.querySelector('.hv2'), null, { timeout: 60000 }).catch(() => {});
     await page.waitForTimeout(800);
     await page.addStyleTag({ content: '#arBriefOvl,#mcPop,#owOvl{display:none!important}' });
-    const Q = s => page.evaluate(s);
+    const Q = (s, arg) => (arg === undefined ? page.evaluate(s) : page.evaluate(s, arg));   /* 판 X1101 — 걸개(MSG_BTN)를 넘길 수 있게 */
 
     /* [F] */
     const F = await Q(() => { const h = document.querySelector('.hv2'); const ck = h.querySelector('.cms .c6ck');
       const cells = [...h.querySelectorAll('.stm-r button')];
       return { ck: ck ? ck.innerText.replace(/\s+/g, ' ') : '', cols: ck ? getComputedStyle(ck).gridTemplateColumns.split(' ').length : 0, n: cells.length, mo: cells.filter(b => b.querySelector('small.mo')).length,
-        apMo: (cells[1] && cells[1].querySelector('small.mo') || {}).textContent || '', ap: HOME_V2.actData().ap.length, m: (+HOME_V2.actData().ym.slice(5)) + '월' }; });
+        /* 📅 판 X1103 — 「N월 n」 은 칸 안 작은 글(small.mo)이 아니라 <b>아랫줄 다섯 칸</b>에 섭니다.
+           사장님 말씀 (2026-12-21) 「총 현재현황 / 이번달현황 그냥 분리해」. 지키려는 것은
+           <b>이번 달 수가 actData 와 같은가</b>이지 「어느 태그에 있나」 가 아닙니다 (8번). */
+        mcell: [...h.querySelectorAll('.stm .act.stmmon .act-r.act5 button')].map(b => ((b.querySelector('b') || {}).textContent || '').trim()),
+        ap: HOME_V2.actData().ap.length, m: (+HOME_V2.actData().ym.slice(5)) + '월' }; });
     /* 판 X1067 안 B — 칸 넷 한 줄 · 숫자가 위(「0 📞 통화」) */
     is(/\d 📞 통화/.test(F.ck) && /\d 🤝 만남/.test(F.ck) && /\d 📄 증권전달/.test(F.ck) && F.cols >= 4,
       '[F] 🏆 600클럽 머리에 오늘 체크 칩(통화 · 만남 · 증권전달 …) ← ' + F.ck);
-    is(F.n === 5 && F.mo === 5 && F.apMo.replace(/\s+/g, ' ') === F.m + ' ' + F.ap, '[F] 단계 다섯 칸마다 「N월 n」 — AP 칸 = actData 약속 수 ← ' + F.n + '칸 · ' + F.mo + ' · ' + F.apMo);
+    is(F.n === 5 && F.mcell.length === 5 && F.mo === 0 && F.mcell[1] === String(F.ap),
+      '[F] 이번 달 수는 <b>아랫줄 다섯 칸</b>에 · AP 칸 = actData 약속 수 ← 지금 ' + F.n + '칸 · ' + F.m + ' ' + F.mcell.join('/') + ' · actData ' + F.ap);
+    is(F.mo === 0, '[F] 단계 칸 안에는 「N월」 이 안 섮인다 (한 칸에 수 셋 금지 · 0-1번) — ' + F.mo + '곳');
     const before = await Q(() => document.querySelectorAll('#hv2Rail .qc').length);
-    await Q(() => document.querySelectorAll('.stm-r button')[1].click()); await page.waitForTimeout(300);
+    /* ★ <b>사람이 있는</b> 칸을 골라 누릅니다 — 빈 칸을 누르면 좁혀도 줄 수가 같아
+       「좁혀졌나」 를 재지 못합니다(전엔 AP 칸을 고정으로 눌렀습니다). */
+    const pick = await Q(() => { const bs = [...document.querySelectorAll('.stm-r button')];
+      /* ★ <b>「오늘 N분」 이 있는</b> 칸을 골라야 좁히기가 뜻이 있습니다. 판 X1103 부터 상자의 큰 수는
+         「지금 몇 명」(총 현재)이라, 그걸로 고르면 오늘 차례가 비어 좁힐 게 없는 칸을 고릅니다. */
+      const i = bs.findIndex(b => +((((b.querySelector('small') || {}).textContent || '').match(/오늘\s*(\d+)분/) || [0, 0])[1]) > 0);
+      const j = i < 0 ? 1 : i; bs[j].click();
+      return ((bs[j].querySelector('em') || {}).textContent || '').trim(); });
+    await page.waitForTimeout(800);
+    /* ★ 판 X1103 — 칸을 누르면 <b>먼저 명단 한 판</b>이 섭니다. 좁히는 길은 그 판 안에 그대로 있습니다. */
+    await Q(() => { const sh = document.getElementById('hv2Sheet');
+      if (!sh || sh.offsetHeight < 50) return; const b = [...sh.querySelectorAll('button,a')].find(x => /이분들만 차례로/.test(x.innerText || '')); if (b) b.click(); });
+    await page.waitForTimeout(900);
     const F2 = await Q(() => ({ n: document.querySelectorAll('#hv2Rail .qc').length, hd: (document.querySelector('.hv2 .qhd') || {}).innerText || '',
       on: !!document.querySelector('.stm-r button.on') }));
-    is(F2.on && /✕ 전체/.test(F2.hd) && /이번 달 명단/.test(F2.hd) && F2.n <= before, '[F] 단계 칸을 누르면 카드가 그 단계 분들만 · 머리에 「📊 이번 달 명단」 · 「✕ 전체」 ← ' + before + ' → ' + F2.n);
-    await Q(() => document.querySelectorAll('.stm-r button')[1].click()); await page.waitForTimeout(300);
-    is(await Q(() => !document.querySelector('.stm-r button.on')), '[F] 다시 누르면 전체로');
+    is(F2.on && /✕ 전체/.test(F2.hd) && /이번 달 명단/.test(F2.hd) && F2.n <= before, '[F] 단계 칸(' + pick + ')을 누르면 카드가 그 단계 분들만 · 머리에 「📊 이번 달 명단」 · 「✕ 전체」 · 머리「' + String(F2.hd).replace(/\s+/g, ' ').slice(0, 44) + '」 ← ' + before + ' → ' + F2.n);
+    /* ★ 「✕ 전체」 로 되돌아옵니다 — 칸을 다시 누르면 이제 한 판이 열립니다 (길은 둘 다 살아 있습니다) */
+    await Q(() => { const b = [...document.querySelectorAll('.hv2 .qhd button,.hv2 .qhd a')].find(x => /전체/.test(x.innerText || '')); if (b) b.click(); });
+    await page.waitForTimeout(600);
+    is(await Q(() => !document.querySelector('.stm-r button.on')), '[F] 「✕ 전체」 로 다시 전체로 (6번)');
 
     /* [G] */
     /* 판 X1067 안 B — 머리줄(📅 오늘 일정 · 동선)은 안 세우고 🗺 지도 · 📆 이번 주가 일정 줄 끝 두 칸(.tlx-m) */
@@ -116,26 +145,39 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(/10:00/.test(kimAll) && /순천/.test(kimAll) && (kimAll.match(/10:00/g) || []).length === 1, '[H] 약속 분 카드에 시각 · 동네가 한 번씩(이미 적힌 것은 📍 줄에 또 안 적음) ← ' + kimAll.slice(0, 80));
     is(!park || /동네 적기/.test(park[1]) && !/순천/.test(park[1]), '[H] 동네를 모르는 분은 「📍 동네 적기」 — 동네를 지어 적지 않음 ← ' + (park ? park[1] : '(카드에 없음)'));
 
-    /* [D] */
-    const nth = () => Q(() => (document.getElementById('hv2Nth') || {}).textContent || '');
-    const d0 = await nth(); await Q(() => HOME_V2.nextNow()); await page.waitForTimeout(700); const d1 = await nth();
+    /* [D] — ★ 이 자가 <b>지키려던 것</b>: ◀ ▶ · ← → 로 <b>앞에 선 카드가 바뀌는가</b> (8번).
+       판 X1079 로 넓은 화면에서는 머리의 「N번째」 를 뺐습니다 — 오른쪽 창 아래 띠가 「오늘 볼 분 N분 중 M번째」 를
+       말하고 있어 한 화면이 같은 물음에 두 답이었습니다(재어 보니 왼쪽 1 · 오른쪽 3). 그래서 걸개를
+       <b>글자(hv2Nth)에서 눈에 보이는 결과</b>(지금 앞에 선 카드가 누구인가 · 켜진 점)로 옮깁니다.
+       폰은 「N번째」 가 그대로 있으므로 거기서도 같이 봅니다 — 글자를 없애면 폰 쪽이 웁니다. */
+    const at = () => Q(() => {
+      const r = document.getElementById('hv2Rail'); if (!r || !r.children.length) return '(카드없음)';
+      const d = [...document.querySelectorAll('#hv2Dots i')], j = d.findIndex(x => x.classList.contains('on'));
+      const w0 = r.children[0].offsetWidth + 10;
+      const i = Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / (w0 || 1))));
+      const c = r.children[i], nm = (c && c.querySelector('.nm') || {}).textContent || '';
+      return i + '/' + j + ':' + nm + ':' + ((document.getElementById('hv2Nth') || {}).textContent || '-');
+    });
+    const d0 = await at(); await Q(() => HOME_V2.nextNow()); await page.waitForTimeout(700); const d1 = await at();
     if (w < 500) await Q(() => HOME_V2.prev()); else await page.keyboard.press('ArrowLeft');   /* 폰은 키보드가 없어 ◀ · 넓은 화면은 ← 키 */
-    await page.waitForTimeout(900); const d2 = await nth();
-    is(d0 === '1' && d1 === '2' && d2 === '1', '[D] ▶ 다음 · ' + (w < 500 ? '◀ 앞' : '← 키 앞') + ' — 「N번째」 가 따라 바뀜 ← ' + [d0, d1, d2].join(' → '));
+    await page.waitForTimeout(900); const d2 = await at();
+    const pn = w < 500 ? ':1' : ':-';   /* 폰은 「1번째」 글자까지 · 넓은 화면은 그 글자가 없어야 함(판 X1079) */
+    is(/^0\/0:/.test(d0) && /^1\/1:/.test(d1) && d2 === d0 && d0 !== d1 && d0.endsWith(pn),
+      '[D] ▶ 다음 · ' + (w < 500 ? '◀ 앞' : '← 키 앞') + ' — 앞에 선 카드 · 켜진 점이 따라 바뀜' + (w < 500 ? ' · 폰은 「N번째」 글자도' : ' · 넓은 화면엔 「N번째」 글자 없음') + ' ← ' + [d0, d1, d2].join(' → '));
 
     /* [C] */
     const C = await Q(() => { const c = document.querySelector('#hv2Rail .qc .qdoor'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
     is(/🎣/.test(C) && (!/🏆/.test(C) || /소식지 기준/.test(C)) && !/\d+(,\d{3})*\s*(만원|원)/.test(C), '[C] 🎣 꺼낼 한 줄 · 🏆 는 「소식지 기준」 · 금액을 지어 적지 않음 ← ' + C.slice(0, 120));
 
     /* [E] → [B] */
-    const E1 = await Q(() => { const b = [...document.querySelectorAll('#hv2Rail .qc')][0]; const go = b && [...b.querySelectorAll('button')].find(x => /이 말로 보내기/.test(x.textContent));
-      if (!go) return { none: 1, btns: b ? [...b.querySelectorAll('button')].map(x => x.textContent.trim()).join('|') : '' }; go.click(); return { t: (window.HV2_PASS || {}).t || '' }; });
+    const E1 = await Q(RES => { const RE = new RegExp(RES); const b = [...document.querySelectorAll('#hv2Rail .qc')][0]; const go = b && [...b.querySelectorAll('button')].find(x => RE.test(x.textContent));
+      if (!go) return { none: 1, btns: b ? [...b.querySelectorAll('button')].map(x => x.textContent.trim()).join('|') : '' }; go.click(); return { t: (window.HV2_PASS || {}).t || '' }; }, MSG_BTN);
     await page.waitForTimeout(1200);
     const B1 = await Q(() => { const s = document.querySelector('#cv2Send'); const w = s && s.closest('#cusOver, .cv2, body');
       const all = document.querySelectorAll('#cv2Send'); return s ? { tx: s.innerText.replace(/\s+/g, ' '), n: all.length,
         afterRes: (() => { const r = [...document.querySelectorAll('[data-res], .cv2 .r1c button')].filter(b => !/약속 잡혔어요/.test(b.textContent))[0]; return !r || !!(r.compareDocumentPosition(s) & 4); })() } : null; });
-    if (E1.none) is(false, '[E] 카드에 「💬 이 말로 보내기」 단추가 없음 ← ' + E1.btns);
-    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /추천 · 🎣 상품전략기/.test(B1.tx), '[E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
+    if (E1.none) is(false, '[E] 카드에 💬 보낼 말 단추가 없음 ← ' + E1.btns);
+    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /추천 · 🎣 상품전략기/.test(B1.tx), '[E] 카드의 💬 단추 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
     is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사/.test(B1.tx) && !/카드에서 넘어옴/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳 · 단추 「💬 카톡으로 보내기」(고쳐 쓰기 · 다른 글 · 복사는 그 안)');
     /* 그 단추가 정말 보내기 화면을 열고, 거기 맨 앞이 그 글인가 — 「복사」 · 「다른 글」 을 따로 안 둔 대신 */
     const B2k = await Q(() => { const k = document.querySelector('#cv2Send .kk'); if (k) k.click(); return !!k; });

@@ -45,6 +45,8 @@
         'transform:translateY(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:9993;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));' +
         'scrollbar-width:none;color:var(--ink);font-size:15px;line-height:1.45;word-break:keep-all;-webkit-font-smoothing:antialiased}',
       '#mv2Sheet.on{transform:none}',
+      /* 📐 그분 칸 위에 붙었을 때 — 자리만 바뀝니다(색 · 글씨 그대로) */
+      '#mv2Sheet.side{margin:0;border-radius:20px 20px 0 0;max-height:86vh;box-shadow:0 -8px 28px rgba(0,0,0,.14)}',
       '#mv2Sheet *{box-sizing:border-box}',
       '#mv2Sheet button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}',
       '#mv2Sheet .grab{width:40px;height:5px;border-radius:3px;background:#D1D6DB;margin:0 auto 12px}',
@@ -139,6 +141,50 @@
   }
   function paint() { var sh = el('mv2Sheet'); if (sh && ST) sh.innerHTML = html(); }
 
+  /* ── 📐 넓은 화면에서는 <b>그분 칸 위에</b> 섭니다 ──────────────────
+
+     사장님 말씀 (2026-12-21) 「<b>좌우로 활용하기 쉽도록</b>」 · 「오른쪽엔 그 고객과 연관된 정보를 띄우라구」.
+
+     전에는 보내기 창이 <b>화면 가운데</b> 섬니다. 1600px 에서 재 보니 520~1080 —
+     따라가던 <b>왼쪽 카드를 통째로 덮었습니다.</b> 무엇을 보고 쓰는 중인지가 안 보였습니다.
+     이제 그분 칸이 <b>옆에 서 있을 때만</b> 그 기둥 위로 붙입니다 — 왼쪽은 따라가기, 오른쪽은 그분.
+
+     ★ 붙을 자리를 아는 곣은 <b>여기 한 곳</b>입니다 (5번 · 8번) — DOCK_SEL.
+     ★ 칸이 없거나 좁으면 <b>예전 그대로</b> 가운데입니다 — 폰은 한 글자도 안 바뀝니다.
+     ★ 여는 마다 재서 붙입니다 — 창 크기가 바뀜면 떠짐니다(아래 rewrap). */
+  var DOCK_SEL = '#cusOver', DOCK_MIN = 1200, DOCK_PAD = 12, dockOn = 0;
+  function dockBox() {
+    try {
+      if (!g.innerWidth || g.innerWidth < DOCK_MIN) return null;
+      var e = g.document.querySelector(DOCK_SEL);
+      if (!e) return null;
+      var st = g.getComputedStyle(e);
+      if (st.display === 'none' || st.visibility === 'hidden') return null;
+      var b = e.getBoundingClientRect();
+      /* 옆에 <b>나란히</b> 서 있을 때만 — 화면을 덮고 있으면 가운데가 맞습니다 */
+      if (b.width < 320 || b.width > g.innerWidth * 0.7 || b.left < g.innerWidth * 0.4) return null;
+      return b;
+    } catch (e2) { return null; }
+  }
+  function dock() {
+    var sh = el('mv2Sheet'); if (!sh) return;
+    var b = dockBox();
+    if (!b) { sh.classList.remove('side'); sh.style.left = ''; sh.style.right = ''; sh.style.maxWidth = '';
+      var d0 = el('mv2Dim'); if (d0) { d0.style.left = ''; d0.style.right = ''; }
+      dockOn = 0; return; }
+    sh.classList.add('side');
+    sh.style.left = Math.round(b.left + DOCK_PAD) + 'px';
+    sh.style.right = Math.round(g.innerWidth - b.right + DOCK_PAD) + 'px';
+    sh.style.maxWidth = 'none';
+    /* 어둡게도 <b>그분 칸만</b> — 왼쪽 따라가기는 밝게 두고 그대로 누를 수 있게 둡니다.
+       전체를 덮으면 「왼쪽을 보며 오른쪽에 쓴다」 가 안 됩니다 — 사장님이 하시려는 것이 그겁니다. */
+    var dm = el('mv2Dim');
+    if (dm) { dm.style.left = Math.round(b.left) + 'px'; dm.style.right = '0'; }
+    dockOn = 1;
+  }
+  function rewrap() { if (el('mv2Sheet') && el('mv2Sheet').classList.contains('on')) dock(); }
+  try { g.addEventListener('resize', rewrap); } catch (e3) {}
+
   function open(o) {
     try {
       o = o || {}; o.items = (o.items || []).filter(function (x) { return x && x.lb; });
@@ -147,7 +193,7 @@
       var d = g.document, dim = el('mv2Dim'), sh = el('mv2Sheet');
       if (!dim) { dim = d.createElement('div'); dim.id = 'mv2Dim'; dim.setAttribute('onclick', 'MSG_V2.close()'); d.body.appendChild(dim); }
       if (!sh) { sh = d.createElement('div'); sh.id = 'mv2Sheet'; d.body.appendChild(sh); }
-      paint(); sh.scrollTop = 0;
+      paint(); sh.scrollTop = 0; dock();
       g.setTimeout(function () { dim.classList.add('on'); sh.classList.add('on'); }, 10);
     } catch (e) {}
   }

@@ -233,7 +233,7 @@ const DRAW = (skin) => {
   await pg.setInputFiles('#bnbPh', [
     { name: 'sample.png', mimeType: 'image/png', buffer: buf },
     { name: '홍길순_프로필.png'.normalize('NFD'), mimeType: 'image/png', buffer: buf }]);
-  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5 && bnb.files.length === 2, null, { timeout: 20000 });   /* 사진은 HEIC 인지 한 번 보고 들어옵니다 (판 X1098) */
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5 && bnb.files.length === 2, null, { timeout: 20000 });   /* 사진은 HEIC 인지 한 번 보고 들어옵니다 (판 X1110) */
   const its = await pg.evaluate(() => bnb.items.map(it => ({ n: it.name, ok: !it.why.length, why: it.why.join('|'), note: it.note.join('|'),
     f: it.file && it.file.name.normalize('NFC'), th: it.theme, lay: it.layout, mode: it.mode, title: it.title, w: it.weeks })));
   is(its[0].ok && its[0].f === 'sample.png', '「사진 파일」 칸 이름으로 짝 (확장자 달라도) — ' + its[0].f);

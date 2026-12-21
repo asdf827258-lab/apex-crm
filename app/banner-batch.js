@@ -302,7 +302,7 @@ function bnbInit(){
   document.getElementById('bnbPh').addEventListener('change', function(){
     var raw = Array.prototype.slice.call(this.files || []);
     bnbMsg('사진 ' + raw.length + '장을 여는 중…');
-    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 둡니다 (heic-fix.js · 판 X1098) */
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 둡니다 (heic-fix.js · 판 X1110) */
     (window.heicFix ? heicFix(raw) : Promise.resolve(raw)).then(function(fs){
       bnb.files = fs; bnb.pick = {}; bnb.adj = {};
       var st = window.heicFix ? heicFix.last : {n:0, fail:[]};

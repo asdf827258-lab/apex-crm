@@ -921,7 +921,7 @@
       var mime = pickMime(); if (!mime) return reject(new Error('이 브라우저는 영상 만들기를 못 합니다 (MediaRecorder 없음)'));
       var c = cv(VW, VH), ctx = c.getContext('2d'), D = clip.dur;
       var stream = c.captureStream(30), ac = null;
-      /* 🍎 키노트용인데 이 녹화기가 AAC 를 못 넣으면(크롬은 MP4 에도 Opus 를 넣습니다) 소리 없이 녹화한다 (판 X1098) */
+      /* 🍎 키노트용인데 이 녹화기가 AAC 를 못 넣으면(크롬은 MP4 에도 Opus 를 넣습니다) 소리 없이 녹화한다 (판 X1110) */
       var mute = AAC_ONLY && !/mp4a/.test(mime);
       if (clip.audio && !mute) try {
         var AC = G.AudioContext || G.webkitAudioContext; ac = new AC(); var dest = ac.createMediaStreamDestination();
@@ -1016,7 +1016,7 @@
   function makeClipBest(clip, onTick) {
     if (!wcSup) wcSup = wcSupport();
     return wcSup.then(function (sup) {
-      /* 🍎 키노트는 Opus 소리가 든 영상을 못 틉니다 — AAC 가 아니면 소리 없이 굽는다 (판 X1098) */
+      /* 🍎 키노트는 Opus 소리가 든 영상을 못 틉니다 — AAC 가 아니면 소리 없이 굽는다 (판 X1110) */
       if (sup && AAC_ONLY && sup.audio !== 'aac') sup = { video: sup.video, audio: '' };
       return sup ? makeClipWC(clip, sup, onTick) : makeClipRec(clip, onTick);
     });
@@ -1370,7 +1370,7 @@
           zip.file(n, x, { createFolders: false });
         });
       })).then(function () {
-        /* 🍎 키노트용이면 바탕 글꼴 표(한글 → 맑은 고딕)도 맥 기본 고딕으로 (판 X1098) */
+        /* 🍎 키노트용이면 바탕 글꼴 표(한글 → 맑은 고딕)도 맥 기본 고딕으로 (판 X1110) */
         if (!fx.mac || !zip.file('ppt/theme/theme1.xml')) return;
         return zip.file('ppt/theme/theme1.xml').async('string').then(function (t) { zip.file('ppt/theme/theme1.xml', t.split('typeface="맑은 고딕"').join('typeface="Apple SD Gothic Neo"'), { createFolders: false }); });
       }).then(function () { return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); });
@@ -1393,7 +1393,7 @@
   function build(D, opts) {
     opts = opts || {}; var T = THEMES[opts.theme] || THEMES.noir, step = opts.onStep || function () {}, warns = [];
     var fx = Object.assign({ open: false, tier: false, close: false, anim: true, trans: true }, opts.fx || {}); OBJ_SEQ = 0;
-    /* 🍎 맥 키노트용 (판 X1098 · 「맥북에서 안된다 — PPT가 키노트에서 깨짐」) — 키노트가 못 읽는 세 가지를 뺀다:
+    /* 🍎 맥 키노트용 (판 X1110 · 「맥북에서 안된다 — PPT가 키노트에서 깨짐」) — 키노트가 못 읽는 세 가지를 뺀다:
        PowerPoint 2010 뒤의 화려한 장 넘김(프레스티지·커튼·번쩍) → 페이드 · 자동 등장 효과 → 없음 ·
        글꼴 「맑은 고딕」(맥에 없음) → 맥 기본 「Apple SD Gothic Neo」. 영상은 그대로(MP4 · H.264 · AAC — 키노트가 읽는 꼴). */
     KFONT = opts.mac ? 'Apple SD Gothic Neo' : '맑은 고딕'; AAC_ONLY = !!opts.mac;

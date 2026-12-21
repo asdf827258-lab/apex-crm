@@ -270,7 +270,7 @@ const SHEETS = [
     { name: '김예시_프로필.png', mimeType: 'image/png', buffer: png },     /* 이름으로 */
     { name: '이예시.png', mimeType: 'image/png', buffer: png }, { name: '이예시 (2).png', mimeType: 'image/png', buffer: png },   /* 둘 — 안 고름 */
     { name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
-  /* 사진은 고르는 순간 HEIC 인지 한 번 보고(판 X1098 · heic-fix.js) 들어옵니다 — 다 들어올 때까지 기다립니다 */
+  /* 사진은 고르는 순간 HEIC 인지 한 번 보고(판 X1110 · heic-fix.js) 들어옵니다 — 다 들어올 때까지 기다립니다 */
   await pg.waitForFunction(() => awd.files.length === 5, null, { timeout: 30000 });
   const m9 = await pg.evaluate(() => { const f = (k, n) => awd.parsed.parts[k].rows.find(r => r.name === n);
     return { file: awdPhotoFor(f('w3', '홍길동')).how, name: awdPhotoFor(f('clubs', '김예시')).how, dup: awdPhotoFor(f('clubs', '이예시')).how, miss: awdPhotoFor(f('clubs', '박예시')).how,

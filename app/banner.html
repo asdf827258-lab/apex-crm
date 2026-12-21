@@ -904,7 +904,7 @@ function bnInit(){
     var f0 = fileIn.files && fileIn.files[0]; if (!f0) return;
     var f = f0, url = '';
     bnMsg('사진을 여는 중…');
-    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 엽니다 (heic-fix.js · 판 X1098) */
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 엽니다 (heic-fix.js · 판 X1110) */
     (window.heicOne ? heicOne(f0) : Promise.resolve(f0)).catch(function(){ return f0; }).then(function(g){ f = g; url = URL.createObjectURL(f); return bnImg(url); }).then(function(im){
       bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null; bnState.modeUser = false;
       bnState.fromBatch = null; document.getElementById('bnbPut').hidden = true;
