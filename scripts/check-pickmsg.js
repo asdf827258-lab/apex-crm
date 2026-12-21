@@ -327,6 +327,42 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   is(Kz.active !== '' && Kz.active !== 'page-zzzz', '⑫e 엉뚱한 page= 는 <b>빈 화면을 만들지 않는다</b> — 될 것만 받는다 (8번 · ' + (Kz.active || '✗ 아무 칸도 안 켜짐') + ')');
   is(Kz.active === K0.active, '⑫f 엉뚱한 값이면 <b>그냥 열 때와 같다</b> — 첫 화면은 그대로 팀 대시보드 (판 X761 · ' + (K0.active || '?') + ')');
 
+  /* ───── ⑬ 좌우로 활용하기 쉽도록 ───── */
+  console.log('\n⑬ 「좌우로 활용하기 쉽도록」 · 「오른쪽엔 그 고객과 연관된 정보를」');
+  const lrSide = async w => {
+    const pg = await open(w);
+    const hit = await pg.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find(x => /보낼 말 고르기/.test(x.innerText || '') && x.offsetParent);
+      if (!b) return 0; b.scrollIntoView({ block: 'center' }); b.click(); return 1;
+    });
+    await pg.waitForTimeout(3800);
+    const r = await pg.evaluate(() => {
+      const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+      const sh = document.getElementById('mv2Sheet'), ov = document.querySelector('#cusOver');
+      const s = sh ? sh.getBoundingClientRect() : null, o = ov ? ov.getBoundingClientRect() : null;
+      /* 왼쪽 따라가기 카드 = 「꺼낼 한 줄」 을 가진, 눈에 보이는 칸 */
+      const card = [...document.querySelectorAll('#hv2 div')].filter(e => {
+        const b = e.getBoundingClientRect();
+        return b.width > 200 && b.height > 60 && /꺼낼 한 줄/.test(T(e)) && getComputedStyle(e).display !== 'none';
+      }).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+      const c = card ? card.getBoundingClientRect() : null;
+      return { w: innerWidth, sheet: s ? [Math.round(s.left), Math.round(s.right)] : null,
+        rail: o ? [Math.round(o.left), Math.round(o.right)] : null,
+        card: c ? [Math.round(c.left), Math.round(c.right)] : null,
+        cover: (s && c) ? Math.round(Math.max(0, Math.min(s.right, c.right) - Math.max(s.left, c.left))) : -1,
+        open: !!(sh && sh.classList.contains('on')) };
+    });
+    await pg.close();
+    return Object.assign({ hit }, r);
+  };
+  const SW = await lrSide(1600), SP = await lrSide(390);
+  is(SW.open && SW.rail && SW.sheet && SW.sheet[0] >= SW.rail[0] && SW.sheet[1] <= SW.rail[1],
+    '⑬a 넓은 화면 — 보내기 창이 <b>그분 칸 위에</b> 선다 (창 ' + JSON.stringify(SW.sheet) + ' · 칸 ' + JSON.stringify(SW.rail) + ')');
+  is(SW.card && SW.cover === 0,
+    '⑬b 왼쪽 따라가기 카드를 <b>한 치도 안 덮는다</b> (카드 ' + JSON.stringify(SW.card) + ' · 겹침 ' + SW.cover + 'px)');
+  is(SP.open && SP.sheet && SP.sheet[0] <= 2 && SP.sheet[1] >= 388,
+    '⑬c 폰은 <b>한 글자도 안 바뀝니다</b> — 아래에서 올라오는 그대로 (' + JSON.stringify(SP.sheet) + ')');
+
   is(errs.length === 0, '\n⑨ 콘솔 에러 0건 ' + (errs.length ? '← ' + errs.slice(0, 2).join(' / ') : ''));
 
   await b.close(); srv.close();
