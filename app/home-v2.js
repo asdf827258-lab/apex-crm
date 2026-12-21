@@ -2039,11 +2039,12 @@
     /* 🗜 판 X1064 안 B — 📞 고객관리 + 600클럽이면 안 섬: 바로 밑 「지금 이분」 카드가 곧 그 일이라 같은 말이 두 번 섰음
        (다듬을 것은 맨 위 어제 돌아보기가 말함) · 낮 · 퇴근의 다른 일은 한 줄로 그대로 */
     if (m.j === 'call' && T(function () { return c6Data(); }, null)) return '';
-    /* 📇 판 X1079 — 같은 까닭으로 <b>✍ 기록</b>도 안 섭니다. 넓은 화면에서 오른쪽 창이 그분을 들고 있으면
-       그 창 「✍ 기록 한 칸」(통화됐어요 · 부재 · 거절 · 만났어요 · 다음에)이 <b>바로 옆에서 그 일</b>을 합니다 —
-       왼쪽에 또 「✍ 통화 결과 · 만난 분 기록」 을 크게 적으면 한 화면에 ✍ 기록이 두 번 섭니다 (5번).
-       창을 ✕ 로 닫으면 오른쪽에 적을 칸이 없으니 이 줄이 다시 섭니다 (6번) · 폰 · 1280 아래는 늘 그대로입니다. */
-    if (m.j === 'rec' && qlOn() && T(function () { return g.CUS_OVER.on; }, false)) return '';
+    /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      
     if (tu && say && say.t) say = { t: '✏️ ' + tu[2] + ' · ' + say.t };
     return '<button type="button" class="now1" onclick="HOME_V2.mis(' + k + ')"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + ' · 지금 할 일</span> ' +
       '<b>' + m.e + ' ' + E(m.t) + '</b><small>' + E(say && say.t ? say.t : S[k].sub) + '</small></span><span class="ar">›</span></button>';
@@ -2794,7 +2795,9 @@
   function cardHtml(x, i) {
     var key = Q(x.key), nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
     var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
-    var dk = qlOn(), sk1 = !dk && typeof g.cusOverTry === 'function';   /* 🗜 판 X1064 안 B — 「뒤로」 는 이름 옆 작은 단추(밑 한 줄을 안 씀) */
+    /* 🗜 판 X1064 안 B — 「뒤로」 는 이름 옆 작은 단추(밑 한 줄을 안 씀)
+       👤 판 X1090 — <b>넓은 화면에도 섭니다.</b> 「오늘은 이분 뒤로」 는 오른쪽 창에 없는 길입니다 (6번) */
+    var dk = qlOn(), sk1 = typeof g.cusOverTry === 'function';
     var h = '<div class="qc' + (dk ? ' dk' : '') + '" data-i="' + i + '" data-k="' + E(x.key) + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + (sk1 ? '<button type="button" class="qsk" aria-label="오늘은 뒤로" onclick="hmSkip(\'' + key + '\')">뒤로</button>' : '') + '</div>' + (!dk && x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
     h += T(function () { return whereHtml(x, why); }, '');   /* 🧭 판 X1058 — H 언제 · 어디(「왜 지금」 이 이미 말한 것은 빼고) */
     h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
@@ -2813,10 +2816,12 @@
       /* 🩺 읽은 증권이 있는 분은 그 한 가지가 🎣 자리(더 그분 것) — 없으면 🎣 꺼낼 한 줄 */
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
       return h + (CK1 ? chkHtml(CK1) : T(function () { return doorHtml(x); }, '')) +
-        /* 📇 판 X1079 — 넓은 화면은 「✍ 결과만」 을 안 세웁니다. 그 단추가 여는 곳(그분 고객 창)이
-           <b>오른쪽에 이미 떠 있고</b>, 거기 「✍ 기록 한 칸」 이 같은 일을 합니다 (5번).
-           ★ 길은 안 지웁니다 (6번) — 카드 이름(.nm)을 누르면 같은 nmGo 로 갑니다(오른쪽 창이 다른 분을 들고 있을 때). */
-        '<div class="qb2">' + b1 + (dk ? '' : '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button>') + '</div>' + hfwBtnHtml(x, i) + '</div>';
+        /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      '<div class="qb2">' + b1 + '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button></div>' + hfwBtnHtml(x, i) + '</div>';
     }
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
@@ -2917,13 +2922,12 @@
   function sitHtml(x, dk) {
     var id = cliOf(x); if (!id || !careList().length) return '';
     var c = T(function () { return g.cmOf(id).care; }, '') || '';
-    /* 📇 판 X1079 — 넓은 화면은 <b>묻지 않습니다</b>. 「요즘 이분께 무슨 일이 있나요?」 를 묻는 곳은
-       오른쪽 창의 ❓ 여쭙겠습니다 한 곳입니다 — <b>같은 칸(care) · 같은 목록(CM_CARE)</b>
-       (index.html 의 cqaSpecs ⑦). 여기서 또 물으면 한 화면에서 같은 빈칸을 두 곳이 묻습니다 (5번).
-       ★ 적힌 값은 그대로 보여 주고, <b>비었으면 줄을 안 세웁니다</b> — 「몰라요」 라고만 적어 두고
-         채울 단추를 감추는 꼴을 만들지 않으려고요 (6번). 폰 · 1280 아래는 그대로입니다. */
-    if (dk) return c ? '<div class="qsit"><span class="k">📍 지금 상황</span><b>' + E(c) + '</b></div>' : '';
-    return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
+    /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
       '<button type="button" onclick="HOME_V2.sit(\'' + Q(x.key) + '\')">' + (c ? '바꾸기' : '고르기') + '</button></div>';
   }
   /* 🙋 판 X1012 — 첫 통화 카드의 「이분 상황 · 도와드릴 것」 상자를 누르면 뜨는 한 판으로(카드엔 한 줄) — 글은 예전 상자 그대로 */
@@ -3531,9 +3535,17 @@
     var hv = el('hv2'); if (!hv) return;
     var box = hv.querySelector('.mis .c6rail'); if (!box) return;
     if (!hfwOn()) { box.classList.remove('hfw-top'); HFW_AT = ''; return; }
-    var i, hello = null, kid = hv.children;
-    for (i = 0; i < kid.length; i++) if (kid[i].className && String(kid[i].className).indexOf('hello') >= 0) { hello = kid[i]; break; }
-    var at = hello ? hello.nextSibling : (hv.firstChild || null);
+    /* 📋 판 X1090 — <b>단계별을 밀어 내리지 않습니다.</b> 사장님 말씀 (2026-12-19) 「단계별 맨위로 하고」(판 X1063)
+       를 오늘 말씀이 덮으면 안 됩니다 (1번). 재어 보니 판 X1088 이 레일을 인사 바로 뒤로 올려
+       📋 단계별이 3번째 → 5번째로 <b>레일 밑</b>으로 내려갔습니다 — 사장님 말씀 (2026-12-21)
+       「단계별에서도 … 사라져있고」 가 그 자리입니다. 단계별이 서 있으면 <b>그 바로 뒤</b>에 섭니다. */
+    var i, anc = null, kid = hv.children;
+    for (i = 0; i < kid.length; i++) {
+      var cn = String(kid[i].className || '');
+      if (cn.indexOf('hv2-stm') >= 0) { anc = kid[i]; break; }          /* ① 📋 단계별 뒤 */
+      if (!anc && cn.indexOf('hello') >= 0) anc = kid[i];               /* ② 없으면 인사 뒤 */
+    }
+    var at = anc ? anc.nextSibling : (hv.firstChild || null);
     if (!(box.parentNode === hv && box.nextSibling === at)) {
       try { hv.insertBefore(box, at); box.classList.add('hfw-top'); } catch (e) {}
     }
@@ -4287,7 +4299,15 @@
     if (sh) return '';
     if (k === 'mon') return layMb(monHtml());
     if (k === 'insc') return fold('insc', inscHtml());
-    if (k === 'plan') return TL_ON ? '' : fold('plan', fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)));   /* 🧭 판 X1058 — 미션 카드에 📅 오늘 일정 · 동선(tlHtml)이 섰으면 안 세움(같은 것 두 곳 X) */
+    /* 🗺 판 X1090 — 사장님 말씀 (2026-12-21) 「지역동선 해서, <b>지역별로 추천하는 고객들</b> 띄웠는데 그것도 지금 사라져있고」.
+       판 X1058 이 📅 오늘 일정 · 동선(tlHtml)을 🎯 미션 카드에 세우며 이 칸을 <b>통째로</b> 껐는데, tlHtml 이 대신한 것은
+       「오늘 일정」 뿐이고 <b>🗺 지역별 추천 고객</b>(rtChips · routeHtml · rtList)은 그 뒤로 <b>어디에도 안 섰습니다</b>.
+       재어 보니 「오늘 꾸미기」 에는 R 칸에 그대로 켜져 있는데 화면에만 없었습니다 — 켠 칸이 안 서면 거짓말입니다 (1번).
+       그래서 겹치는 「📆 이번 주 일정」 만 tlHtml 에 맡기고 <b>지역동선은 여기 그대로</b> 세웁니다 (5번 · 6번). */
+    if (k === 'plan') {
+      var rt = fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList));
+      return TL_ON ? rt : fold('plan', fold('week', weekHtml()) + rt);
+    }
     if (k === 'steps') return layMb(fold('steps', T(stepsHtml, '')));
     if (k === 'road') return fold('road', T(roadHtml, ''));
     if (k === 'menu') return T(menuHtml, '');
@@ -4296,13 +4316,15 @@
   function layCol(ks, L, sh) { return ks.map(function (k) { return layCard(k, L, sh); }).join(''); }
   function myRow(k, c, i, n) {
     var C = LAY_C[k], lock = !!C[2];
-    /* 🧭 판 X1058 — 📅 오늘 일정 · 동선은 🎯 미션 카드 안(단계 표 밑 · G)에 섭니다 — 옮기기 · 숨기기 단추를 세우면 눌러도 아무 일이 없어 안 세움 (6번) */
-    if (k === 'plan' && TL_ON) return '<div class="myr"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + '<small>🎯 미션 카드 안 · 단계 표 밑</small></span></div>';
-    return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + (lock ? '<small>🔒 늘 보임</small>' : '') + '</span>' +
-      (c !== 'off' ? '<button type="button" aria-label="위로" ' + (i ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',-1)">▲</button>' +
+    var btn = (c !== 'off' ? '<button type="button" aria-label="위로" ' + (i ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',-1)">▲</button>' +
         '<button type="button" aria-label="아래로" ' + (i < n - 1 ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',1)">▼</button>' +
         '<button type="button" onclick="HOME_V2.myCol(\'' + k + '\')">' + (c === 'L' ? '오른쪽 →' : '← 왼쪽') + '</button>' : '') +
-      (lock ? '' : '<button type="button" class="' + (c === 'off' ? 'on' : '') + '" onclick="HOME_V2.myOff(\'' + k + '\')">' + (c === 'off' ? '＋ 보이기' : '숨기기') + '</button>') + '</div>';
+      (lock ? '' : '<button type="button" class="' + (c === 'off' ? 'on' : '') + '" onclick="HOME_V2.myOff(\'' + k + '\')">' + (c === 'off' ? '＋ 보이기' : '숨기기') + '</button>');
+    /* 🗺 판 X1058 → X1090 — 📅 오늘 일정 · 동선 중 <b>「오늘 일정」 만</b> 🎯 미션 카드 안에 섰습니다.
+       이 칸에는 🗺 지역동선 · 추천 고객이 그대로 서므로 <b>단추도 그대로</b> 세웁니다 — 예전엔 안 세워,
+       눌러 숨길 길이 없었습니다 (6번). 무엇이 어디 서는지는 적어 드립니다 (1번). */
+    if (k === 'plan' && TL_ON) return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">🗺</span><span class="mnm">지역동선 · 추천 고객<small>📅 오늘 일정은 🎯 미션 카드 안</small></span>' + btn + '</div>';
+    return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + (lock ? '<small>🔒 늘 보임</small>' : '') + '</span>' + btn + '</div>';
   }
   function myHtml() {
     var o = layGet(), grp = function (c, t) {

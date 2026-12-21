@@ -151,9 +151,14 @@ const NTHS = () => {
              hd: ((document.querySelector('.hv2 .qhd') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
              bar: ((document.querySelector('#cusQ .cusq-n') || {}).innerText || '').replace(/\s+/g, ' ').trim() };
   });
-  is(C.n > 1 && C.btn.filter(t => /결과만/.test(t)).length === 0, '[3] 왼쪽 카드에 「결과만」 0개 (카드 ' + C.n + '장) ← ' + C.btn.join(' · ').slice(0, 90));
-  is(C.btn.filter(t => /^(고르기|바꾸기)$/.test(t)).length === 0 && !/몰라요/.test(C.tx),
-     '[4] 왼쪽 카드에 「지금 상황」 고르기·바꾸기 0개 — 묻는 곳은 오른쪽 ❓ 여쭙겠습니다 한 곳 ← ' + C.btn.join(' · ').slice(0, 90));
+  /* ★ 판 X1090 — [3] [4] [9] 를 <b>뒤집었습니다.</b> 사장님 말씀 (2026-12-21) 「지금 이분에서도, 그렇고」(사라져 있다).
+     판 X1079 의 제 판단(「좌우가 겹치니 넓은 화면에선 뺀다」)을 사장님이 뒤집으셨습니다 — <b>기능이 그 자리에
+     있는 것</b>이 먼저입니다 (CLAUDE.md 6번). 그래서 이제 「안 선다」 가 아니라 <b>「선다」</b> 를 잽니다.
+     ⚠ 그래도 <b>숫자만은</b> 한 곳입니다 — [1] [2] [1b] 는 그대로입니다. 왼쪽 1번째 · 오른쪽 3번째로 갈린
+       그 수는 되살리면 사장님께 <b>틀린 숫자</b>를 보여 드립니다 (0-1번). */
+  is(C.n > 1 && C.btn.filter(t => /결과만/.test(t)).length > 0, '[3] 왼쪽 카드에 「✍ 결과만」 그대로 선다 (카드 ' + C.n + '장) ← ' + C.btn.join(' · ').slice(0, 90));
+  is(C.btn.filter(t => /^(고르기|바꾸기)$/.test(t)).length > 0 || /지금 상황/.test(C.tx),
+     '[4] 왼쪽 카드에 「📍 지금 상황 … 고르기」 그대로 선다 ← ' + C.btn.join(' · ').slice(0, 90));
   is(!/\d+\s*번째/.test(C.hd), '[1b] 왼쪽 머리에 「N번째」 없음 ← ' + C.hd);
 
   /* [5] 길은 안 지웠다 — 두 번째 카드 이름을 누르면 오른쪽 창이 그분으로 */
@@ -169,7 +174,7 @@ const NTHS = () => {
   const NOW1 = await pg.evaluate(() => {
     const e = document.querySelector('.hv2 .now1'); return e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : '';
   });
-  is(!/기록/.test(NOW1), '[9] 넓은 화면 — 왼쪽 「지금 할 일」 에 ✍ 기록이 안 선다 (오른쪽 「✍ 기록 한 칸」 한 곳) ← ' + (NOW1 || '(줄 없음)'));
+  is(/기록/.test(NOW1), '[9] 넓은 화면 — 왼쪽 「지금 할 일 ✍ … 기록」 그대로 선다 (판 X1090 · 사장님이 뒤집으심) ← ' + (NOW1 || '(줄 없음)'));
   await ctx.close();
 
   /* ───────────────────── 폰 ───────────────────── */

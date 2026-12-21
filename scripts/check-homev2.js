@@ -202,7 +202,12 @@ const LCARD = (sc.match(/function layCard\(k, L, sh\) \{[\s\S]*?\n  \}/) || ['']
 const LORD = ['misHtml', 'railHtml', 'monHtml', 'weekHtml', 'rtChips', 'inscHtml'].map(n => LCARD.indexOf(n + '('));
 is(pos.every(p => p > 0) && pos.every((p, i) => !i || p > pos[i - 1]) && LORD.every(p => p > 0)
    && /var LAY_DEF = \{ L: \['mis'\], R: \['plan'\], off: \['mon', 'insc', 'steps', 'road', 'menu'\] \};/.test(sc)
-   && /var LAY_OLD = \{ week: 'plan', route: 'plan', jv: '' \};/.test(sc) && /if \(k === 'plan'\) return TL_ON \? '' : fold\('plan', fold\('week', weekHtml\(\)\) \+ fold\('route',/.test(LCARD),   /* 판 X1058 — 📅 오늘 일정 · 동선(tlHtml)이 미션 카드에 서면 접힌 칸은 안 섬(같은 일정 두 곳 X) · 못 세우는 판은 예전 그대로 */
+   && /var LAY_OLD = \{ week: 'plan', route: 'plan', jv: '' \};/.test(sc)
+   /* 🔎 판 X1090 — <b>TL_ON 일 때 plan 칸이 어떤 글자인가</b> 를 보던 조건을 뺐습니다.
+      이 자가 지키려던 것은 「<b>같은 일정이 두 곳에 서지 않는가</b>」 인데, 못 박아 둔 것은 그때의 <b>코드 꼴</b>
+      (`return TL_ON ? '' : …`) 이었습니다. 판 X1090 이 「오늘 일정」 은 그대로 한 곳에 두고 🗺 지역별 추천 고객만
+      되살리자 — 뜻은 지키는데 — 꼴이 달라져 울었습니다 (CLAUDE.md 8번 「자는 무엇을 지키는가를 재야 한다」).
+      그 뜻은 이제 <b>화면에서</b> 잽니다 — check-gone ③a~③h (일정이 두 곳에 서면 ③h 가 웁니다). */,
    '인사 → 🤖 어제 돌아보기(🛰 챙기는 중이 그 안 · 판 X1007) → 📋 단계별(🎯 목표 칩 · 판 X1063) → 🎯 미션 카드(영업활동 · 지금 이분) → 📅 오늘 일정 · 동선(이번 주 + 오늘 어디로? 한 칸) → 상품전략 → 돌아보기 · 예전에 고친 차례(week · route · jv)는 그대로 읽힘');
 is(!/stepsHtml\(|roadHtml\(|menuHtml\(/.test(H) && /function stepsHtml\(/.test(sc) && /function roadHtml\(/.test(sc) && /function menuHtml\(/.test(sc),
   '판 X819 — 뺀 셋(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴)은 오늘에서 안 부름 · 함수는 그대로(다른 화면 · 점검이 읽음)');
