@@ -77912,7 +77912,7 @@ function renderAwardHubPage(pick){
     fr+=on?awhFrame(k):'';
   }
   return osFrameOpen()+awhCss()+'<div class="page-hd">'+
-    '<div class="page-tag">팀 축하</div>'+
+    '<div class="page-tag" id="awhTag">팀 축하 · '+AWH_ITEMS[AWH_PICK].t+'</div>'+
     '<div class="page-title">🏆 회사 시상</div>'+
     '<div class="page-desc">시상식 PPT 와 3W 축하 배너를 <b>한 곳에서</b> 만듭니다. 위에서 고르면 아래가 바뀝니다 — 오가도 적던 것은 그대로입니다. '+
       '엑셀 · 사진은 <b>이 기기 안에서만</b> 씁니다.</div></div>'+
@@ -77927,6 +77927,7 @@ function awhFrame(k){
 function awhPick(k){
   if(!AWH_ITEMS[k])return;
   AWH_PICK=k;
+  var tg=document.getElementById('awhTag');if(tg)tg.textContent='팀 축하 · '+AWH_ITEMS[k].t;   /* 지금 무엇을 만드는지 머리에도 */
   var box=document.getElementById('awhBox');if(!box)return;
   var bs=document.querySelectorAll('.awh-pick .awh-b'),i,f;
   for(i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-awh')===k;bs[i].classList[on?'add':'remove']('on');bs[i].setAttribute('aria-selected',on?'true':'false');}
@@ -77937,10 +77938,10 @@ function awhPick(k){
 function awhCss(){
   return '<style>.awh-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}'+
     '.awh-b{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:64px;padding:12px 14px;border-radius:14px;cursor:pointer;'+
-      'border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:var(--txt,#222);font:inherit}'+
-    '.awh-b .awh-t{display:block;font-size:16px;font-weight:800;margin-bottom:2px}.awh-b small{display:block;font-size:13px;line-height:1.45;opacity:.75}'+
-    '.awh-b .awh-i{font-size:26px;line-height:1}'+
-    '.awh-b.on{border-color:#b8902f;background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.04));box-shadow:0 0 0 2px rgba(184,144,47,.25)}'+
+      'border:1.5px solid var(--ink-7);background:var(--white);color:var(--ink-1);font:inherit}'+
+    '.awh-b .awh-t{display:block;font-size:var(--t3);font-weight:800;margin-bottom:2px}.awh-b small{display:block;font-size:var(--t6);line-height:1.45;color:var(--ink-4)}'+
+    '.awh-b .awh-i{font-size:var(--t1);line-height:1}'+
+    '.awh-b.on{border-color:var(--primary);background:var(--primary-light)}'+   /* 색표는 한 벌 — 손으로 적은 색 없음 (5번) */
     '@media (max-width:560px){.awh-pick{grid-template-columns:1fr}.awh-b small{display:none}.awh-b{min-height:52px;align-items:center}}</style>';
 }
 /* 옛 두 화면 — 같은 판을 그 쪽을 켠 채로 (찾기 · 옛 주소 · 다른 화면의 단추가 그대로 통합니다) */
