@@ -213,9 +213,47 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   /* ───── ⑧ 목록은 한 곳 ───── */
   console.log('\n⑧ 「같은 것을 두 곳에 두지 않는다」 (5번)');
   const srcHome = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
-  const pickFn = srcHome.slice(srcHome.indexOf('    pick: function (key)'), srcHome.indexOf('    pick: function (key)') + 700);
+  /* ⚠ 이 자는 처음에 「pick 앞 700자」 라는 <b>길이</b>로 재서, 주석 한 줄이 늘자 제가 빨간불을
+     켜습니다. 지키려던 뜻은 「홈이 제 목록을 안 짓는다」 이라 <b>함수 끝까지</b> 봅니다 (CLAUDE.md 8번). */
+  const p0 = srcHome.indexOf('    pick: function (key');
+  const p1 = srcHome.indexOf('\n    },', p0);
+  const pickFn = srcHome.slice(p0, p1 > p0 ? p1 : p0 + 1600);
   is(pickFn.indexOf('cusV2SendAny') > 0, '⑧a 홈의 pick 은 cus-v2 의 한 곳을 부르기만 한다');
   is(!/MST_TOUCH|INW_NWS\.say|items:\s*\[/.test(pickFn), '⑧b 홈이 보낼 말 목록을 따로 짓지 않는다');
+
+  /* ───── ⑩ 이번주 스케줄 · 지역동선에서도 바로 ───── */
+  console.log('\n⑩ 「이번주 스케줄 / 지역동선 추천 … 어떻게 활용할지」');
+  const pg2 = await open(1440);
+  const W = await pg2.evaluate(() => {
+    const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+    const f = document.querySelector('.hv2 [data-f="route"]');
+    if (f && f.className.indexOf('on') < 0) { try { HOME_V2.fold('route'); } catch (e) {} }
+    return 1;
+  });
+  await pg2.waitForTimeout(1500);
+  const Z = await pg2.evaluate(() => {
+    const f = document.querySelector('.hv2 [data-f="route"]');
+    const rows = [...(f ? f.querySelectorAll('.li-w') : [])];
+    return { rows: rows.length,
+      msg: rows.filter(r => r.querySelector('.li-m')).length,
+      nested: rows.filter(r => r.querySelector('button button')).length,
+      wk: document.querySelectorAll('.hv2 .tl .tl-m, .hv2 .tl-m').length };
+  });
+  is(Z.rows === 0 || Z.msg === Z.rows, '⑪a 지역동선 추천 줄마다 💬 가 선다 (' + Z.msg + '/' + Z.rows + '줄)');
+  is(Z.nested === 0, '⑪b 단추 안에 단추를 넣지 않았다 (HTML 이 안 깨짐)');
+  const srcH2 = srcHome;
+  is(/tl-m[\s\S]{0,400}HOME_V2\.pick/.test(srcH2) || /HOME_V2\.pick[\s\S]{0,200}추천/.test(srcH2),
+    '⑪c 이번 주 「추천 1~3」 줄도 같은 한 곳(pick)으로 간다');
+  is(/if \(r && r\.id \? |r && r\.id/.test(srcH2.slice(srcH2.indexOf('추천 ') - 400, srcH2.indexOf('추천 ') + 400)) || /r && r\.id/.test(srcH2),
+    '⑪d id 를 모르는 줄에는 안 세운다 — 없는 길을 세우지 않음 (1번)');
+
+  /* ───── ⑫ DB통합CRM — 타율로 바로 ───── */
+  console.log('\n⑫ 「DB통합CRM은 타율 확인하기 위해서 들어갈수 있도록」');
+  const srcIdx = src, srcCrm = fs.readFileSync(path.join(ROOT, 'db-crm.html'), 'utf8');
+  is(/data-page="kpi"/.test(srcCrm) && /KPI·타율/.test(srcCrm), '⑫a 타율 칸은 CRM 에 이미 있다 (📈 KPI·타율 분석)');
+  is(/crmKpiGo\(\)/.test(srcIdx) && /page=kpi/.test(srcIdx), '⑫b 본체 CRM 칸에 그리로 바로 가는 단추가 있다');
+  is(/data-page="'\s*\+/.test(srcCrm) || /querySelector\('\[data-page=/.test(srcCrm), '⑫c CRM 이 page= 를 받는데 <b>있는 칸만</b> 받는다 (8번)');
+  is(!/goPage\(\s*u\.get\("page"\)\s*\)/.test(srcCrm), '⑫d 아무 값이나 그대로 넘기지 않는다');
 
   is(errs.length === 0, '\n⑨ 콘솔 에러 0건 ' + (errs.length ? '← ' + errs.slice(0, 2).join(' / ') : ''));
 

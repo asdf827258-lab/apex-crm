@@ -575,6 +575,10 @@
       '.hv2 .qdoor small button{flex:0 0 auto;display:inline-flex;align-items:center;padding:0 6px!important;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
       /* 💬 판 X1095 — 「보낼 말 고르기」 는 왼쪽, 「더 보기」 는 오른쪽 (margin-right:auto — 더 보기만 있을 때는 예전처럼 오른쪽 그대로). 색은 이 줄이 쓰던 #1B64DA 한 곳 */
       '.hv2 .qdoor small .qpick{margin-right:auto;padding:5px 11px!important;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800}',
+      '.hv2 .tl-m{float:right;margin-left:8px;width:30px;height:30px;border-radius:9px;background:#EAF1FF;color:#1B64DA;font-size:14px;border:0;cursor:pointer}',
+      '.hv2 .li-w{display:flex;align-items:stretch;gap:6px}',
+      '.hv2 .li-w .li{flex:1 1 auto;min-width:0}',
+      '.hv2 .li-m{flex:0 0 auto;align-self:center;width:40px;height:40px;border-radius:12px;background:#EAF1FF;color:#1B64DA;font-size:17px;border:0;cursor:pointer}',
       '.hv2 .qpick-r{display:flex;justify-content:flex-end;margin-top:8px}',
       '.hv2 .qpick-r .qpick{padding:7px 13px;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800;border:0;cursor:pointer}',
       '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
@@ -3699,8 +3703,12 @@
       if (!RR.list.length) RR = { list: recAny() };   /* 동네가 적힌 분이 없어도 만날 분은 추천 (판 X512 · 「약속 없어도 추천 띄우고」) */
       if (RR.list.length) {
         if (!SL.length) h = h.replace('<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>', '<div class="tl" style="color:var(--sub2)">오늘은 약속이 없어요 — 이 동네를 묶어 보세요</div>');
+        /* 💬 판 X1095 — 이번 주 칸의 「추천 1~3」 줄은 <b>글만</b> 있었습니다 — 오늘 누구를 만날지만 말하고
+           그분께 연락할 길이 없었습니다. 줄마다 💬 를 두어 가는 길에 미리 한 통 보내시게 합니다.
+           ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번). ★ id 를 모르는 줄에는 <b>안 세웁니다</b> — 없는 길을 세우지 않습니다 (1번). */
         h += RR.list.slice(0, 3).map(function (r, i) {
-          return '<div class="tl"><span class="t">추천 ' + (i + 1) + '</span><span class="x">' + E([nameOf({ t: r.name }) + '님', r.stage || '첫 전화', [r.region, r.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '</span></div>';
+          return '<div class="tl">' + (r && r.id ? '<button type="button" class="qpick tl-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(r.id) + '\')">💬</button>' : '') +
+            '<span class="t">추천 ' + (i + 1) + '</span><span class="x">' + E([nameOf({ t: r.name }) + '님', r.stage || '첫 전화', [r.region, r.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '</span></div>';
         }).join('');
       }
     }
@@ -4202,8 +4210,15 @@
   function rtList() {
     var D = routeData();
     if (D.kind !== 'rec' || !D.near.length) return '';
+    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「오늘에서, 이번주 스케줄 / 지역동선 추천
+       잘 되어 있는거, <b>어떻게 활용할지 계획짜서</b> 해주고」.
+       동네를 고르면 그 동네 분들이 서는데, 그다음이 없었습니다 — 누르면 창만 열렸습니다.
+       가는 길에 <b>미리 한 통</b> 보내는 것이 동선의 일입니다 — 줄마다 💬 를 둡니다.
+       ★ 그 💬 는 카드의 「보낼 말 고르기」 와 <b>같은 한 곳</b>(HOME_V2.pick)으로 갑니다 (5번).
+       ★ 단추 안에 단추를 넣지 않습니다 — 줄을 .li-w 로 감싸고 나란히 둡니다(HTML 이 깨집니다). */
     return '<div class="list rt5">' + D.near.slice(0, 5).map(function (n, i) {
-      return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>';
+      return '<div class="li-w"><button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>' +
+        '<button type="button" class="qpick li-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(n.id) + '\')">💬</button></div>';
     }).join('') + '</div>';
   }
   /* ══ 📋 <b>단계 칸을 누르면 그 단계 분들 한 판</b> (판 X825) ══
@@ -6075,8 +6090,10 @@ nextNow: function () { railStep(1); },
          ③ 보내면 그 창의 onSent 가 <b>접촉 기록</b>을 남깁니다(cmTouchAdd)
        ★ 글을 여기서 지지 않고 목록도 안 만듭니다 — 그러면 두 벌이 됩니다 (5번).
        ★ 창이 그려지는 데 시간이 걸려 두 번 더 두드립니다 — 떠면 그만둡니다(보내기 화면이 두 번 뜨지 않게). */
-    pick: function (key) {
-      this.pass(key);
+    pick: function (key, dbid) {
+      if (key) this.pass(key);
+      else if (dbid) { this.crm(dbid, ''); }   /* 🗺 지역동선 추천 줄 — 카드가 아니라 배정 DB id 로 엽니다 */
+      else return;
       var tries = 0;
       var go = function () {
         if (++tries > 3) return;
