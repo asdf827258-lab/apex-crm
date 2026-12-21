@@ -156,6 +156,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   const hit = async (pg, fr, sel) => { const bx = await (await fr.$(sel)).boundingBox(); if (!bx) return 'no box';
     const pts = [[.5, .5], [.15, .2], [.85, .2], [.15, .85], [.85, .85]].map(([u, v]) => [bx.x + bx.width * u, bx.y + bx.height * v]);
     return pg.evaluate(P => { for (const [x, y] of P) { const e = document.elementFromPoint(x, y); if (!e || e.id !== 'insightFrame') return e ? (e.id || e.className || e.tagName) + '' : 'none'; } return 'insightFrame'; }, pts); };
+  const pageNo = (df, t) => df.evaluate(t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i + 1; return -1; }, t);
   const ttl = df => df.evaluate(() => document.getElementById('ttl').innerText);
   {
     const { pg, fr } = await inApp({ width: 390, height: 844 });
@@ -174,7 +175,9 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
     ok(g.deck <= g.bar + 1 && await hit(pg, fr, '#rlb .nx') === 'insightFrame', '폰: 덱을 열어도 아래 띠가 덱 밑에 남고 눌린다');
     const t0 = await ttl(df); await fr.evaluate(() => document.querySelector('#rlb .nx').click()); await pg.waitForTimeout(600); const t1 = await ttl(df);   /* 덮였는지는 위에서 따로 잰다 — 여기서는 「다음」 이 하는 일만 */
     const n0 = +((t0.match(/남은 애니메이션 (\d+)/) || [])[1] || 0), n1 = +((t1.match(/남은 애니메이션 (\d+)/) || [])[1] || 0);
-    ok(n0 > 0 && n1 === n0 - 1 && /10 \/ \d+/.test(t1), '덱 장에서 「다음」 은 그림을 한 칸 채운다 — 빈 그림을 건너뛰지 않는다 (' + n0 + ' → ' + n1 + ')');
+    /* 판 X1111 — 장 번호를 박아 두지 않는다(장이 늘면 헛울음). 그 장이 몇 번째인지 덱에 물어 견준다 (8번) */
+    const pnA = await pageNo(df, '가장은 크게, 평생은 두 겹으로');
+    ok(n0 > 0 && n1 === n0 - 1 && new RegExp('(^|\\D)' + pnA + ' / \\d+').test(t1), '덱 장에서 「다음」 은 그림을 한 칸 채운다 — 빈 그림을 건너뛰지 않는다 (' + n0 + ' → ' + n1 + ')');
     ok(/그림 채우기/.test(await fr.locator('#rlb .nx').innerText()), '남은 그림이 있으면 단추가 「그림 채우기」 라고 말한다');
     await pg.close();
   }
@@ -182,8 +185,8 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
     const { pg, fr } = await inApp({ width: 1440, height: 900 });
     await fr.locator('#rla [data-rl="' + await fr.evaluate(() => window.FAM_RAIL.findIndex(r => r.t === '가장은 크게, 평생은 두 겹으로')) + '"]').click(); await pg.waitForTimeout(400);
     const df = await frameOf(fr); await pg.waitForTimeout(1200);
-    const t = await ttl(df);
-    ok(/10 \/ \d+/.test(t) && !/남은 애니메이션/.test(t), '넓은 화면: 목록에서 고른 장은 다 채운 채로 선다 — ' + t.replace(/\s+/g, ' '));
+    const t = await ttl(df), pnB = await pageNo(df, '가장은 크게, 평생은 두 겹으로');
+    ok(new RegExp('(^|\\D)' + pnB + ' / \\d+').test(t) && !/남은 애니메이션/.test(t), '넓은 화면: 목록에서 고른 장은 다 채운 채로 선다 — ' + t.replace(/\s+/g, ' '));
     await pg.close();
   }
 

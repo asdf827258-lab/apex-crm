@@ -720,6 +720,47 @@ td.no{color:#c9c3dc}
 /* 표지도 같은 칸을 빌려 온다 — 빌려 오면 이 덱이 따로 그린 사진 · 이름은 숨는다 */
 .pb.star{grid-template-columns:minmax(0,1fr) 600px;gap:56px}.pb.star .pbr>:not(#cvStar){display:none}
 .cl-me #clPhone{font-size:16px;letter-spacing:.06em;margin-top:8px}
+/* 판 X1111 — 업셀링 두 장 (사장님 말씀 2026-12-21 「치료 확률을 따져서, 더 높은 가성비있는 플랜 … 가장이 받았을 때 시뮬레이션」 → A안)
+   ① 수술로 끝나지 않습니다 — 출처 있는 숫자만 · 1만 원당 받을 수 있는 돈(예시 단가)
+   ② 가장이 받았을 때 — 진단비 위주 · 추천 · 든든 셋을 나란히, 고객이 고른다 */
+.up1{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:28px;min-height:540px}
+.upl{display:grid;gap:16px;grid-auto-rows:1fr}
+.upr{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-left:6px solid var(--brand);border-radius:var(--rad);padding:18px 24px}
+.upr:nth-child(2){border-left-color:var(--acc)}.upr:nth-child(3){border-left-color:var(--c3)}
+.upn{font-family:var(--serif);font-size:70px;font-weight:700;line-height:1;color:var(--brand);text-align:right}
+.upr:nth-child(2) .upn{color:var(--acc)}.upr:nth-child(3) .upn{color:var(--c3d);font-size:58px}
+.upn small{font-size:26px;margin-left:2px}
+.upt{font-size:20px;line-height:1.45;color:var(--mute)}.upt b{display:block;font-size:28px;color:var(--ink);margin-bottom:2px}
+.upt span{display:block;font-size:18px;color:var(--brand);font-weight:700;margin-top:2px}
+.upv{background:var(--soft);border-radius:var(--rad);padding:26px 28px;display:flex;flex-direction:column}
+.upv h3{margin:0 0 22px;font-size:26px}
+.upe{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:22px}
+.upe>span{font-size:20px;font-weight:700;line-height:1.3}.upe>span small{display:block;font-size:15px;color:var(--mute);font-weight:600}
+.upe .bar{height:52px;background:#fff;border-radius:6px;position:relative;overflow:hidden}
+.upe .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .9s ease}
+.upe .bar b{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px}
+.js .upv:not(.on) .bar i{width:0!important}
+.upv p{margin:auto 0 0;font-size:16px;color:var(--mute)}
+.upv strong{display:block;margin:6px 0 14px;font-family:var(--serif);font-size:26px;line-height:1.35;color:var(--brand)}
+.up3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.upc{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:20px 26px 14px;position:relative}
+.upc.rec{border:3px solid var(--acc);box-shadow:0 10px 28px rgba(180,35,44,.14)}
+.upc .rb{position:absolute;top:-15px;left:18px;background:var(--acc);color:#fff;font-size:14px;font-weight:800;padding:4px 12px;border-radius:20px}
+.upc h3{margin:0;font-size:30px}.upc .tg{font-size:17px;color:var(--mute);font-weight:700}
+.upc .pr{font-family:var(--serif);font-size:48px;font-weight:700;color:var(--brand);margin:6px 0 8px}.upc .pr small{font-size:18px;color:var(--mute);margin-right:4px}
+.upc.rec .pr{color:var(--acc)}
+.upc ul{list-style:none;margin:0;padding:0;font-size:20px}
+.upc li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.upc li b{white-space:nowrap}.upc li.no b{color:#b3bcc8}
+.upm{margin-top:16px}.upm .upml{display:block;border:0;padding:0;font-size:17px;color:var(--mute);margin-bottom:6px}.upm .upml b{color:var(--ink);font-size:24px;margin:0 4px}
+.upm .tr{height:20px;margin-bottom:20px;background:var(--soft);border-radius:8px;position:relative}
+.upm .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--c2);transition:width .9s ease}
+.upc.rec .upm .tr i{background:var(--acc)}
+.upm .tr em{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink);font-style:normal}
+.upm .tr em::after{content:'1년';position:absolute;bottom:-22px;left:-12px;font-size:14px;font-weight:800;color:var(--ink)}
+.js .upc:not(.on) .upm .tr i{width:0!important}
+.upk{margin-top:22px;background:var(--ink);color:#fff;border-radius:var(--rad);padding:20px 28px;font-size:25px;line-height:1.5}
+.upk b{color:var(--hi)}
 </style>
 <script src="fam-rail.js"></script>
 </head>
@@ -841,6 +882,28 @@ td.no{color:#c9c3dc}
  <div class="tp" id="tp"></div>
  <div class="bags b" id="bags"></div>
  <div class="ft"><span>지급 기준 · 한도 · 다시 받는 조건은 약관에 따릅니다</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide" data-t="수술로 끝나지 않습니다"><div class="cv">
+ <div class="kick">IV · 가족 설계 · 치료 확률</div>
+ <h2>암은 수술 한 번으로 끝나지 않는 경우가 많습니다</h2>
+ <div class="up1">
+  <div class="upl">
+   <div class="upr b"><div class="upn">44.6<small>%</small></div><div class="upt"><b>남자 2명 중 1명</b>기대수명까지 살면 한 번은 암<span>여자는 38.2% · 3명 중 1명</span></div></div>
+   <div class="upr b"><div class="upn">98.6<small>%</small></div><div class="upt"><b>수술 뒤에도 항암</b>위암 2~3기 수술 환자 중 권고된 항암치료를 받은 비율</div></div>
+   <div class="upr b"><div class="upn">여러<small>번</small></div><div class="upt"><b>항암 · 방사선은 회차로</b>몇 달에 걸쳐, 치료받을 때마다</div></div>
+  </div>
+  <div class="upv b"><h3>보험료 1만 원당 받을 수 있는 돈</h3><div id="upEff"></div><strong>같은 1만 원이어도, 자주 받는 치료 쪽에 담으면 더 많이</strong><p>예시 단가 · <span class="nmv">고객</span>님 나이 · 납입기간으로 셈</p></div>
+ </div>
+ <div class="ft"><span>출처 · 국가암정보센터(2023년 국가암등록통계) · 건강보험심사평가원 위암 4차 적정성 평가(2017년 입원 진료분, 데일리팜 2019. 5. 22. 보도) · 지급은 약관과 심사 결과에 따릅니다</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide" data-t="가장이 받았을 때"><div class="cv">
+ <div class="kick">IV · 가족 설계 · 가장 시뮬레이션</div>
+ <h2 id="upH">가장이 암 진단을 받았다면</h2>
+ <div class="up3" id="up3"></div>
+ <div class="upk b" id="upK"></div>
+ <div class="ft"><span>예시 단가 · 같은 나이와 납입기간으로 셈 — 보험료와 보장은 심사 결과와 약관에 따릅니다 · 치료비 1억은 한도입니다</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide" data-t="가장은 크게, 평생은 두 겹으로"><div class="cv">
@@ -1208,6 +1271,35 @@ function renderTP(){
  $('tp').innerHTML=ST.map((s,i)=>{const L=s.p.filter(Boolean);return `<div class="stg b"><div class="sn">${i+1}단계</div><h3>${s.n}</h3><div class="d">${s.d}</div>`+(L.length?L.map(([n,t,m])=>`<div class="pay" style="border-left-color:${PAY[t][1]}"><b>${n}</b><span class="ty" style="background:${PAY[t][1]}">${PAY[t][0]}</span>${m?`<small>${m}</small>`:''}</div>`).join(''):'<div class="pay"><b style="color:var(--acc)">— 비어 있음</b></div>')+(s.hi?`<div class="hi">${s.hi}</div>`:'')+'</div>'}).join('');
  $('bags').innerHTML=`<div style="background:var(--c2)"><b>생활비 주머니</b>진단비 ${dx?won(dx):'—'} → 멈춘 월급을 대신</div><div style="background:var(--c1)"><b>치료비 주머니</b>항암 · 방사선 1억 · 수술비 · 실손</div><div style="background:var(--c3d)"><b>곁 주머니</b>간병인 하루 6시간 — 가족이 일을 쉬지 않게</div>`;
 }
+/* 판 X1111 — 업셀링 두 장. 셈은 여기 하나 — 보험료는 priceOf(예시 단가) 그대로, 숫자는 지어내지 않는다 (1번) */
+function upPlans(){
+ const me=PL.M[0],tg6=target(me,'a6'),bh=target(me,'a3');
+ const mk=(nm,tag,it)=>{const g=k=>{const x=it.find(x=>x[0]===k);return x?x[1]:0},has=k=>it.some(x=>x[0]===k);
+  return {nm,tag,v:it.reduce((s,[k,a])=>s+priceOf(me,k,a),0),dx:g('a2')+g('a6'),tx:has('a1')?10000:0,care:has('a5'),bh:g('a3')}};
+ const rec=[['a1',0],['a2',3000],['a5',0],['a4',0],['a3',LO.a3*2]].concat(tg6?[['a6',tg6]]:[]);
+ const big=tg6?rec.map(x=>x[0]==='a6'?['a6',Math.min(10000,rnd1k(tg6*1.5))]:x[0]==='a3'?['a3',bh]:x)
+              :rec.map(x=>x[0]==='a2'?['a2',5000]:x[0]==='a3'?['a3',bh]:x);
+ return [mk('진단비 위주','흔히 드는 방식',[['a2',3000],['a3',bh],['a4',0]]),mk('추천','생활비에 맞춘 금액',rec),mk('든든','여유가 되시면',big)];
+}
+function renderUp(){
+ const me=PL.M[0],g=old()?60:+S.age;
+ const E=[['항암 · 방사선','치료받을 때마다 · 한도',10000,priceOf(me,'a1'),'var(--acc)'],
+  ...(old()?[]:[['갱신형 암진단','65세 전후까지',5000,priceOf(me,'a6',5000),'var(--c2)']]),
+  ['비갱신 암진단','100세까지',3000,priceOf(me,'a2',3000),'var(--brand)']].map(x=>[...x,x[2]/x[3]]);
+ const mx=Math.max(...E.map(x=>x[5]));
+ $('upEff').innerHTML=E.map(([n,sm,a,v,c,r])=>`<div class="upe"><span>${n}<small>${sm} ${amt(a)}</small></span><div class="bar"><i style="width:${Math.max(18,r/mx*100)}%;background:${c}"></i><b>${won(Math.round(r))}</b></div></div>`).join('');
+ const P=upPlans(),gap=Math.max(0,out()-(hhInc()-(+S.inc1))),mm=v=>gap>0?v/gap:0,top=Math.max(15,...P.map(p=>mm(p.dx)));
+ $('upH').textContent=`${iga(me.nm)} 암 진단을 받았다면 — 셋 중에 고르세요`;
+ $('up3').innerHTML=P.map((p,i)=>`<div class="upc b${i===1?' rec':''}">${i===1?'<span class="rb">추천</span>':''}<h3>${p.nm}</h3><div class="tg">${p.tag}</div>
+  <div class="pr"><small>월</small>${man(p.v)}</div><ul>
+  <li><span>진단 때 한 번에</span><b>${amt(p.dx)}</b></li>
+  <li class="${p.tx?'':'no'}"><span>항암 · 방사선</span><b>${p.tx?'1억까지':'없음'}</b></li>
+  <li class="${p.care?'':'no'}"><span>간병인</span><b>${p.care?'하루 6시간':'없음'}</b></li>
+  <li class="${p.bh?'':'no'}"><span>뇌 · 심</span><b>${p.bh?'각 '+amt(p.bh):'없음'}</b></li></ul>
+  <div class="upm"><div class="upml">${gap>0?`멈춘 월급<b>${mo(mm(p.dx))}</b>버팀`:'월급 공백 <b>없음</b>'}</div><div class="tr"><i style="width:${gap>0?Math.min(100,mm(p.dx)/top*100):0}%"></i>${gap>0?`<em style="left:${12/top*100}%"></em>`:''}</div></div></div>`).join('');
+ const [a,b]=P,dv=b.v-a.v;
+ $('upK').innerHTML=`진단비 위주에서 추천으로 — 한 달 <b>${dv>0?'+'+man(dv):man(dv)}</b>, 진단 때 <b>+${amt(b.dx-a.dx)}</b>에 항암 · 방사선 <b>1억까지</b>`;
+}
 /* 갱신형을 줄이는 그때 연금으로 옮길 수 있는 돈 — 셈은 여기 하나 (5번) */
 const restMon=()=>hhInc()-(+S.life)-(+S.loan||0)-PL.used; /* 저축 여력 — 돈의 길 · 배치도 · 노후까지가 같이 부른다 */
 function penMon(){const r6=PL.M[0].items.find(r=>r.k==='a6'&&r.on);return PL.left+(r6?r6.v:0)}
@@ -1403,6 +1495,8 @@ const NOTE={
  '가장이 멈추면':[3,'① 평소엔 초록 막대만큼 들어와요. 그런데 아파서 1년을 쉬면 어떻게 될까요?<br>(빨간 칸을 하나씩 따라가며) 들어오는 돈은 없는데, 생활비랑 대출은 매달 그대로 나가요.<br>② 1년이면 이만큼 빈칸이 생겨요. 진단 때 목돈이 있으면 몇 달을 버틸 수 있는지 여기 보여요.<br>③ 하나만 더요. 암 5년 생존율이 <b>72.9%</b>예요. 낫는 분이 많다는 뜻이지만, 그만큼 <b>치료가 오래 걸린다</b>는 뜻이기도 해요. 그래서 생활비 주머니랑 치료비 주머니는 따로 있어야 해요.','혹시 1년 쉬시게 되면, 생활비는 어디서 꺼내실 것 같으세요?','겁주지 않게, 담담하게. 72.9%는 보건복지부 · 국립암센터 2022년 국가암등록통계(2024.12 발표) — 출처를 같이 읽어 드립니다.'],
  '보장 배치도':[5,'① <b>맨 위</b>는 우리 집 돈이에요. 소득, 생활비, 대출, 그리고 남는 저축 여력. 이 숫자 맞으세요?<br>② <b>가장</b> 칸이 제일 크죠. 여기가 멈추면 집이 멈춰요. 주머니가 세 개예요 — 생활비 주머니(진단비), 치료비 주머니(항암 · 방사선), 곁 주머니(간병인). 아래 막대는 아프면 생활비를 몇 달 버티는지예요.<br>③ <b>배우자</b>분은 아프실 때 치료비랑 간병인이요. 간병인이 곁에 있어야 가장이 일을 계속할 수 있어요.<br>④ <b>아이</b>는 큰 병 진단 · 수술은 오래, 입원 · 통원은 30세까지요.<br>⑤ <b>부모님</b>은 예산을 따로 봐요. 간병인, 장기요양 — 간병비가 우리 생활비로 오지 않게요.<br>⑥ 초록 체크는 막혀 있는 곳이에요. 빈 곳은 다음 장들에서 같이 채워요.','이 중에 제일 먼저 마음 쓰이는 분은 누구세요?','위 네 숫자부터 확인 → 가장 → 배우자 → 아이 → 부모님 순서로 짚습니다. 자세한 건 다음 장들에서. 금액은 예시 설계 — 심사 결과와 약관에 따릅니다.'],
  '아프면 이렇게 들어옵니다':[3,'가장이 암에 걸렸다고 해 볼게요. 단계마다 어떤 돈이 들어오는지 하나씩 볼게요.<br>① <b>이상 신호 · 검사</b> — 검진에서 이상이 나오면 큰 병원 예약부터 해야 해요. 검사비는 실손이 내고, 진료예약 대행으로 기다림을 줄여요.<br>② <b>진단 확정</b> — 진단이 나오면 진단비가 한 번에 목돈으로 들어와요. 이 돈이 멈춘 월급이에요. 생활비 몇 달 치인지 여기 적혀 있어요.<br>③ <b>수술</b> — 수술하면 수술 종류에 따라 수술비가 나오고, 실손도 같이 나와요.<br>④ <b>항암 · 방사선</b> — 제일 오래 걸리는 게 이거예요. 치료받을 때마다 항암약물 · 방사선 치료비가 나오고, 비싼 비급여 치료는 주요치료비가 덧대요.<br>⑤ <b>입원 · 간병</b> — 입원하면 간병인이 하루 몇 시간 곁에 있어요. 가족이 일을 안 쉬어도 돼요.<br>⑥ <b>전이 · 재발</b> — 다른 곳으로 번지거나 다시 생기면, 부위별 진단비가 다시 나와요.<br>⑦ 정리하면 주머니가 세 개예요. <b>생활비 주머니, 치료비 주머니, 곁 주머니.</b>','진단 때 들어오는 돈은 어디에 쓰시겠어요?','단계를 손으로 따라갑니다. 금액 · 한도 · 다시 받는 조건은 약관 기준이라고 말합니다. 담보 이름은 실제 설계안에 따라 달라집니다.'],
+ '수술로 끝나지 않습니다':[3,'① 먼저 숫자 하나 볼게요. 우리나라 남자는 기대수명까지 살면 <b>2명 중 1명</b>이 암을 겪어요. 여자는 3명 중 1명이고요. 국가암정보센터 통계예요.<br>② 그런데 진단만 받고 끝나는 게 아니에요. 위암 2~3기로 수술받은 분들 중 <b>98.6%</b>가 수술 뒤에 권고된 항암치료까지 받았어요. 건강보험심사평가원 평가 결과예요.<br>③ 그리고 항암 · 방사선은 한 번이 아니라 <b>몇 달에 걸쳐 여러 번</b>이에요. 그래서 「치료받을 때마다」 나오는 담보가 실제로 일을 제일 많이 해요.<br>④ (오른쪽 막대) 같은 1만 원을 내도, 어디에 담느냐에 따라 받을 수 있는 돈이 이만큼 달라요. 자주 받는 치료 쪽, 그리고 일하는 동안만 크게 받는 갱신형이 같은 돈에 더 많이 받아요. 이건 예시 단가로 셈한 거예요.','아프시면 수술 한 번이면 끝날 거라고 생각하셨어요?','숫자는 출처를 같이 읽어 줍니다. 「모든 암이 항암을 한다」 로 넓히지 않습니다 — 항암 전체 국가통계는 없습니다(국가암정보센터). 위암 2~3기 예로만 말합니다. 치료비 1억은 한도라고 꼭 말합니다.'],
+ '가장이 받았을 때':[4,'① 가장께서 오늘 암 진단을 받으셨다고 해 볼게요. 세 가지로 견줘 볼게요.<br>② <b>진단비 위주</b> — 흔히 이렇게 드세요. 진단 때 목돈은 나오는데, 치료받는 몇 달 동안 따로 나오는 돈이 없어요.<br>③ <b>추천</b> — 고객님 생활비에 맞춘 거예요. 진단 때 멈춘 월급 몇 달 치가 한 번에 들어오고(막대에 1년 선이 있어요), 항암 · 방사선은 치료받을 때마다 1억까지 나와요. 간병인도 같이요.<br>④ <b>든든</b> — 여유가 되시면 갱신형을 조금 더 키우고 뇌 · 심까지 넉넉히 담아요.<br>⑤ (아래 줄) 진단비 위주에서 추천으로 가면 한 달에 이만큼 더 내시는데, 그 대신 받는 돈이 이렇게 달라져요. 숫자는 예시 단가예요 — 실제 보험료는 심사 결과에 따라요.','세 가지 중에 어느 쪽이 마음 편하세요?','고르게 합니다 — 밀지 않습니다. 예산이 넘치면 다음 장 「한 달에 얼마」 에서 줄입니다. 생활비 · 대출 숫자를 바꾸면 이 장도 같이 바뀝니다.'],
  '가장은 크게, 평생은 두 겹으로':[2,'① 줄마다 이 보장이 <b>몇 살까지</b> 가는지예요. 빨간 빗금이 갱신형이에요. 책임이 큰 지금 크게 받고, 65세 전후에 줄여요.<br>② <b>65세 전후까지는 크게</b> — 갱신형 진단비가 쉬는 동안의 월급이에요. 아이가 크고 대출이 끝날 때까지요. 지금 갱신형 보험료는 여기 적힌 만큼이에요.<br>③ <b>65세 이후엔 두 겹으로 평생</b> — 비갱신 진단비, 치료비, 간병인은 100세까지 가요. 갱신형을 줄이는 그때, 그 보험료는 연금으로 옮겨요.<br>④ 하나는 꼭 말씀드릴게요. 갱신형은 갱신 때 <b>보험료가 오를 수 있어요.</b> 그래서 언제 줄일지까지 지금 같이 정해 둬요.','아이가 독립하고 대출이 끝나는 때가 언제쯤일까요?','갱신 때 오를 수 있다는 것, 언제 줄일지까지 지금 정한다는 것을 꼭 말합니다.'],
  '상황별 한 장 로드맵':[3,'비슷한 가족은 1 · 2 · 3순위로 이렇게 담습니다. 1순위는 모두의 치료비 · 곁, 2순위는 가장의 소득, 3순위는 배우자.','우리 집이랑 비슷한 가족은 어느 쪽 같으세요?','「지금 고객」으로 먼저 보여 주고, 비슷한 상황을 눌러 비교합니다. 「이 상황으로 계산」은 앞 장 숫자까지 바꾸니 상담 중에는 조심해서.'],
  '한 달에 얼마, 누구에게':[3,'① <b>맨 위</b>는 한 달 보험료 합계예요. 예산 안인지, 소득의 몇 %인지도 보여요. 옆은 20년 동안 낼 합계랑, 남는 돈이에요.<br>② <b>가장</b>에게 제일 많이 둬요. 암에 걸리면 진단 때 목돈, 항암 · 방사선 치료비, 간병인까지요.<br>③ <b>배우자</b>분은 치료비랑 간병인 중심이에요. 빗금은 예산 때문에 다음으로 미룬 부분이에요.<br>④ <b>아이</b>는 큰 병 진단 · 수술이랑 입원비예요. 입원비는 30세까지요.<br>⑤ <b>부모님</b>은 예산을 따로 봐요. 간병인 · 장기요양 · 다치셨을 때요.<br>⑥ 누구에게 얼마를 두는지가 설계예요. 가장에게 가장 많이요.','한 달 이 정도면 괜찮으실까요?','부담된다고 하시면 빼지 말고 금액을 낮춥니다. 단가는 예시 — 실제 보험료는 심사 결과에 따르고, 갱신형은 갱신 때 오를 수 있습니다.'],
@@ -1480,7 +1574,7 @@ const deck=$('deck'),slides=[...deck.children];
 /* 보고서 머리글 — 장마다 어느 갈래인가. 장 이름이 바뀌면 여기 한 곳만 (5번) */
 const SEC={'보험이란':'I · 먼저 봅니다','두 사람 이야기':'I · 먼저 봅니다','평생을 한 장으로':'I · 먼저 봅니다','우리 집 돈의 길':'I · 먼저 봅니다','가장이 멈추면':'I · 먼저 봅니다',
  '우리가 왜 다른가':'II · 왜 저희인가',
- '보장 배치도':'IV · 가족 설계','아프면 이렇게 들어옵니다':'IV · 가족 설계','가장은 크게, 평생은 두 겹으로':'IV · 가족 설계','한 달에 얼마, 누구에게':'IV · 가족 설계','상황별 한 장 로드맵':'부록 · 비슷한 가족은',
+ '보장 배치도':'IV · 가족 설계','아프면 이렇게 들어옵니다':'IV · 가족 설계','수술로 끝나지 않습니다':'IV · 가족 설계','가장이 받았을 때':'IV · 가족 설계','가장은 크게, 평생은 두 겹으로':'IV · 가족 설계','한 달에 얼마, 누구에게':'IV · 가족 설계','상황별 한 장 로드맵':'부록 · 비슷한 가족은',
  '치료비가 지키는 노후':'V · 노후까지','노후까지':'V · 노후까지','맡기시면':'V · 맡기시면'};
 /* III · 내 보험 점검은 이 덱에 없다 — 보장분석 상담자료(AI 보장분석) · 🧩 보험추천 칸이 맡는다 (fam-rail.js) */
 slides.forEach(s=>{const c=s.querySelector('.cv');if(!c)return;c.dataset.rh=c.classList.contains('dk')?'APEX  ·  PRIVATE CONSULTING':'FAMILY PROTECTION REPORT   ·   가족 보장 설계 보고서';c.dataset.sec=SEC[s.dataset.t]||''});
@@ -1516,7 +1610,7 @@ function setLect(on){lect=on;document.body.classList.toggle('lect',on);$('lect')
 function setOpen(on){$('setp').hidden=!on;$('set').setAttribute('aria-pressed',on);if(on)$('nm').focus()}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('이 화면에서는 전체 화면이 막혀 있습니다')}}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
-function render(){if(S.bauto)S.bud=autoBud();PL=plan();chips();renderName();renderRoad();renderStop();renderMap();renderTP();renderDW();renderTot();renderOne();renderFam1();renderPen();renderMg();$('lfAge').textContent='지금 '+AGEN()+'세 → 일을 놓는 나이';step.forEach((v,sl)=>apply(sl));}
+function render(){if(S.bauto)S.bud=autoBud();PL=plan();chips();renderName();renderRoad();renderStop();renderMap();renderTP();renderUp();renderDW();renderTot();renderOne();renderFam1();renderPen();renderMg();$('lfAge').textContent='지금 '+AGEN()+'세 → 일을 놓는 나이';step.forEach((v,sl)=>apply(sl));}
 
 /* 덮개가 걷혀(너비 0) 있는 동안의 스크롤은 세지 않는다 — 0 으로 나누면 지금 장을 잃는다 (판 X1018) */
 let sct;deck.addEventListener('scroll',()=>{clearTimeout(sct);sct=setTimeout(()=>{if(!deck.clientWidth)return;const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){if(i<cur&&!step.has(slides[i]))full(slides[i]);cur=i;enter()}},90)});
@@ -1556,7 +1650,9 @@ if(FROM==='main'||FROM==='reco'){const bk=$('back');bk.hidden=false;bk.textConte
 $('reset').addEventListener('click',()=>{S={...DEF};oneK=null;oneInc=null;oneLife='mid';render()});
 
 render();fit();ro.observe(deck);
-window.APEX={goTo,next,prev,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()}};
+window.APEX={goTo,next,prev,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()},
+ /* 판 X1111 — 점검이 업셀링 두 장의 셈을 따로 해 볼 수 있게: 예시 단가 하나 · 표기 둘만 내어 준다 */
+ up:{price:(k,a)=>priceOf(PL.M[0],k,a),old:()=>old(),won:v=>won(v),man:v=>man(v)}};
 let start=0;{const m=location.search.match(/[?&]t=([^&]+)/);if(m){const t=decodeURIComponent(m[1]),i=slides.findIndex(x=>x.dataset.t===t);if(i>=0)start=i}}
 if(start>=slides.length)start=0;
 /* 보험추천 상담 순서 목록에서 바로 고른 장은 다 채운 채로 (whole=1) — 다음 · 이전으로 들어온 장은 한 칸씩 */

@@ -6,7 +6,7 @@
 
    보는 것 — 눈에 보이는 결과로 잽니다 (8번)
      [1] 보장분석 상담자료 ☰ 메뉴에서 눌러 열린다 · 덱이 그 위에 덮인다 (자리를 안 옮긴다)
-     [2] 첫 PPT 흐름 그대로 — 먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 … → 맺음 · 15장 이내
+     [2] 첫 PPT 흐름 그대로 — 먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 … → 맺음 · 17장 이내 (판 X1111)
      [3] 월급날 순서가 「대출 → 생활비 → 보험 → 저축·연금」
      [4] 상황 고르기가 숫자를 바꾼다 (50대 가장 → 가장 나이 50)
      [5] 아무것도 저장하지 않는다 — 이름 · 생활비를 바꿔도 저장칸이 그대로
@@ -98,7 +98,10 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const titles = await fr.evaluate(() => Array.from({ length: APEX.count }, (_, i) => APEX.title(i)));
   /* 판 X1022 — 「맺음」 뒤는 부록(비슷한 가족은)이라 이야기 장 수에 안 셉니다 */
   const story = titles.slice(0, titles.indexOf('맺음') + 1);
-  ok(story.length >= 10 && story.length <= 15, '15장 이내 — ' + story.length + '장' + (titles.length > story.length ? ' (+ 부록 ' + (titles.length - story.length) + ')' : ''));
+  /* 판 X1111 — 사장님 말씀 (2026-12-21) 「치료 확률 … 가장이 받았을 때 시뮬레이션」 A안(두 장)으로 15 → 17.
+     그 위로는 늘리지 않는다 — 넣을 때는 다른 장을 부록으로 뺀다 */
+  const MAXS = 17;
+  ok(story.length >= 10 && story.length <= MAXS, MAXS + '장 이내 — ' + story.length + '장' + (titles.length > story.length ? ' (+ 부록 ' + (titles.length - story.length) + ')' : ''));
   let last = -1, order = true;
   FLOW.forEach(t => { const i = titles.indexOf(t); if (i <= last) { order = false; console.log('    ✗ 차례가 어긋남: ' + t + ' (' + i + ')'); } last = i; });
   ok(order, '먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 → … → 맺음');
