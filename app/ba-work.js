@@ -359,7 +359,12 @@
          신입이 「무엇을 보내야 하나」 를 단추 여섯 앞에서 고르지 않게 — 그 창이 <b>언제 쓰는지</b>와 함께 고르게 합니다 */
       ['📤', '고객에게 보내기 — 카톡 · 종이 · 엑셀', '카톡 정리 · 카톡 그림 · A4 보고서 · 최종 보고서 · 가로 인쇄 · 엑셀을 한 창에서', 'bsdOpen()', '고객에게 보내기'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
-      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
+      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료'],
+      /* 🩺 판 X1115 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 … 오른쪽 메뉴칸에다가 넣어줘」.
+         이 화면을 떠나지 않고 <b>이 안 칸</b>에서 엽니다(ba-pd.js 의 BA_IN 한 표 · baSubOpen) — 적던 고객 · 보험은 그대로 */
+      ['🩺', '알릴의무 — 고지 · 가입 경로', '병력 · 투약을 넣으면 알릴 것 · 가입 길까지', 'baParentSub(\'med_disclosure\')', '알릴의무'],
+      ['💰', '보험금 찾아줌 — 숨은 보험금', '미청구 · 휴면 보험금 조회', 'baParentSub(\'ref_hidden\')', '보험금 찾아줌'],
+      ['⚠️', '예외질환 인수확인', '질환 · 상황을 넣으면 인수 가능성 · 고지 포인트', 'baParentSub(\'ref_underwrite\')', '예외질환']];
   }
   function tools() {
     /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X818 — 📸 은 앞 여섯으로 */
@@ -377,6 +382,11 @@
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
         ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
+      /* 판 X1115 — 「🛡 보장분석」 묶음(도구)에서 걷은 셋 — 지우지 않고 여기로 (index.html HUB_MAP.an_hub) */
+      { k: 'more', h: '🔎 다른 보장분석 화면', items: [
+        ['🧩', '보험추천 · 가족 한 장', '빈칸마다 이번 달 상품 · 약관 원문 · 여쭐 말', 'baParentGo(\'reco\')', '보험추천'],
+        ['📊', '제안서 비교', '여러 보험사 제안서의 담보 · 보험료를 한눈에', 'baParentGo(\'compare\')', '제안서 비교'],
+        ['🧭', '보험 해석 — 가이드 상담', '첫 목표에 맞춰 무엇을 · 왜 물을지', 'baParentGo(\'interpret\')', '보험 해석']] },
       { k: 'save', h: '💾 저장 · 불러오기', items: [
         ['💾', '파일로 저장', '이 기기에 .json', 'doSave()'],
         ['📂', '불러오기', '저장해 둔 .json', 'document.getElementById(\'loadFile\').click()'],
@@ -654,7 +664,7 @@
     '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
     '.bwk-rtg button:hover{border-color:var(--gc,#5025FF);background:#fff}',
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
-    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
+    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-more{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     /* 판 X818 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
@@ -746,7 +756,7 @@
     ' body.bwk-on .bwk-gd li.done .n{background:#5025FF}',
     /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
     ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#5025FF}',
-    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-more,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
     ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
