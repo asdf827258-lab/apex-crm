@@ -12,7 +12,7 @@
      [H] 카드 📍 동네 · ⏰ 시각 — 동네를 모르면 「📍 동네 적기」(지어내지 않음 · 1번)
      [D] ◀ ▶ · ← → 키로 <b>앞에 선 카드</b>가 바뀜 (폰은 「N번째」 글자도 · 넓은 화면은 그 글자가 없어야 함 — 판 X1079)
      [C] 🎣 꺼낼 한 줄 = HM_DOOR.line 그대로 · 🏆 「소식지 기준」
-     [E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄
+     [E] 카드의 <b>💬 단추</b> → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 (글자는 안 박음 · 8번)
      [B] 고객 창 — 결과 단추 다음 「💬 보낼 말」 · 단추는 「💬 카톡으로 보내기」 하나(고쳐 쓰기 · 다른 글 · 복사는 보내기 화면 안) · 같은 글이 두 번 안 섬
      [J] 「📅 약속 잡혔어요」 → 오늘 화면의 그 일정 넣기 판(HOME_V2.sched · 그분이 골라진 채)
      [A] 「✓ 봤어요」 뒤엔 인사 줄 「🤖 어제 ›」 하나 · 누르면 다시 폄
@@ -24,6 +24,15 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+/* ★★ <b>걸개는 여기 한 곳</b> (8번 · 판 X1101).
+   [E] 가 카드의 보낼 말 단추를 <b>글자 「이 말로 보내기」</b> 로 찾고 있었습니다.
+   판 X1095 에서 사장님 말씀대로 그 단추가 <b>「💬 보낼 말 고르기」</b> 가 되자
+   자가 못 찾아 CI 가 빨간불이 됐습니다 — 앱이 아니라 <b>자가 틀린</b> 자리입니다.
+   이 자가 지키려는 것은 <b>「카드에서 눌러 그분 창 보낼 말로 가는가」</b> 이지
+   단추에 무슨 글자가 적혔는가가 아닙니다. 그래서 <b>💬 하나</b>로 넓힙니다 —
+   카드 안(#hv2Rail .qc)에 💬 단추는 그 하나뿐이라 느슨해지지 않습니다.
+   ⚠ 단추를 빼면 E1.none 으로 그대로 웁니다(되돌려 보고 확인했습니다). */
+const MSG_BTN = '💬';
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = t => console.log('\n' + t);
@@ -78,7 +87,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForFunction(() => window.AR && AR.loaded && (AR.db || []).length >= 5 && document.querySelector('.hv2'), null, { timeout: 60000 }).catch(() => {});
     await page.waitForTimeout(800);
     await page.addStyleTag({ content: '#arBriefOvl,#mcPop,#owOvl{display:none!important}' });
-    const Q = s => page.evaluate(s);
+    const Q = (s, arg) => (arg === undefined ? page.evaluate(s) : page.evaluate(s, arg));   /* 판 X1101 — 걸개(MSG_BTN)를 넘길 수 있게 */
 
     /* [F] */
     const F = await Q(() => { const h = document.querySelector('.hv2'); const ck = h.querySelector('.cms .c6ck');
@@ -141,14 +150,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(/🎣/.test(C) && (!/🏆/.test(C) || /소식지 기준/.test(C)) && !/\d+(,\d{3})*\s*(만원|원)/.test(C), '[C] 🎣 꺼낼 한 줄 · 🏆 는 「소식지 기준」 · 금액을 지어 적지 않음 ← ' + C.slice(0, 120));
 
     /* [E] → [B] */
-    const E1 = await Q(() => { const b = [...document.querySelectorAll('#hv2Rail .qc')][0]; const go = b && [...b.querySelectorAll('button')].find(x => /이 말로 보내기/.test(x.textContent));
-      if (!go) return { none: 1, btns: b ? [...b.querySelectorAll('button')].map(x => x.textContent.trim()).join('|') : '' }; go.click(); return { t: (window.HV2_PASS || {}).t || '' }; });
+    const E1 = await Q(RES => { const RE = new RegExp(RES); const b = [...document.querySelectorAll('#hv2Rail .qc')][0]; const go = b && [...b.querySelectorAll('button')].find(x => RE.test(x.textContent));
+      if (!go) return { none: 1, btns: b ? [...b.querySelectorAll('button')].map(x => x.textContent.trim()).join('|') : '' }; go.click(); return { t: (window.HV2_PASS || {}).t || '' }; }, MSG_BTN);
     await page.waitForTimeout(1200);
     const B1 = await Q(() => { const s = document.querySelector('#cv2Send'); const w = s && s.closest('#cusOver, .cv2, body');
       const all = document.querySelectorAll('#cv2Send'); return s ? { tx: s.innerText.replace(/\s+/g, ' '), n: all.length,
         afterRes: (() => { const r = [...document.querySelectorAll('[data-res], .cv2 .r1c button')].filter(b => !/약속 잡혔어요/.test(b.textContent))[0]; return !r || !!(r.compareDocumentPosition(s) & 4); })() } : null; });
-    if (E1.none) is(false, '[E] 카드에 「💬 이 말로 보내기」 단추가 없음 ← ' + E1.btns);
-    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /추천 · 🎣 상품전략기/.test(B1.tx), '[E] 「💬 이 말로 보내기」 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
+    if (E1.none) is(false, '[E] 카드에 💬 보낼 말 단추가 없음 ← ' + E1.btns);
+    else is(!!B1 && E1.t && B1.tx.indexOf(E1.t.slice(0, 12)) >= 0 && /추천 · 🎣 상품전략기/.test(B1.tx), '[E] 카드의 💬 단추 → 그분 창 「💬 보낼 말」 맨 위가 그 🎣 한 줄 ← ' + (B1 ? B1.tx.slice(0, 90) : '창에 보낼 말 없음'));
     is(!!B1 && B1.n === 1 && /카톡으로 보내기/.test(B1.tx) && /복사/.test(B1.tx) && !/카드에서 넘어옴/.test(B1.tx) && B1.afterRes, '[B] 고객 창 결과 단추 다음 「💬 보낼 말」 한 곳 · 단추 「💬 카톡으로 보내기」(고쳐 쓰기 · 다른 글 · 복사는 그 안)');
     /* 그 단추가 정말 보내기 화면을 열고, 거기 맨 앞이 그 글인가 — 「복사」 · 「다른 글」 을 따로 안 둔 대신 */
     const B2k = await Q(() => { const k = document.querySelector('#cv2Send .kk'); if (k) k.click(); return !!k; });
