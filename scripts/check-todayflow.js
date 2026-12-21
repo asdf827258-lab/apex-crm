@@ -83,9 +83,10 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* [F] */
     const F = await Q(() => { const h = document.querySelector('.hv2'); const ck = h.querySelector('.cms .c6ck');
       const cells = [...h.querySelectorAll('.stm-r button')];
-      return { ck: ck ? ck.innerText.replace(/\s+/g, ' ') : '', n: cells.length, mo: cells.filter(b => b.querySelector('small.mo')).length,
+      return { ck: ck ? ck.innerText.replace(/\s+/g, ' ') : '', cols: ck ? getComputedStyle(ck).gridTemplateColumns.split(' ').length : 0, n: cells.length, mo: cells.filter(b => b.querySelector('small.mo')).length,
         apMo: (cells[1] && cells[1].querySelector('small.mo') || {}).textContent || '', ap: HOME_V2.actData().ap.length, m: (+HOME_V2.actData().ym.slice(5)) + '월' }; });
-    is(/📞 통화 \d/.test(F.ck) && /🤝 만남 \d/.test(F.ck) && /증권전달 \d/.test(F.ck) && /🎓|교육/.test(F.ck) || /📞 통화 \d/.test(F.ck) && /증권전달 \d/.test(F.ck),
+    /* 판 X1067 안 B — 칸 넷 한 줄 · 숫자가 위(「0 📞 통화」) */
+    is(/\d 📞 통화/.test(F.ck) && /\d 🤝 만남/.test(F.ck) && /\d 📄 증권전달/.test(F.ck) && F.cols >= 4,
       '[F] 🏆 600클럽 머리에 오늘 체크 칩(통화 · 만남 · 증권전달 …) ← ' + F.ck);
     is(F.n === 5 && F.mo === 5 && F.apMo.replace(/\s+/g, ' ') === F.m + ' ' + F.ap, '[F] 단계 다섯 칸마다 「N월 n」 — AP 칸 = actData 약속 수 ← ' + F.n + '칸 · ' + F.mo + ' · ' + F.apMo);
     const before = await Q(() => document.querySelectorAll('#hv2Rail .qc').length);
@@ -97,12 +98,13 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(await Q(() => !document.querySelector('.stm-r button.on')), '[F] 다시 누르면 전체로');
 
     /* [G] */
-    const G = await Q(() => { const t = document.getElementById('hv2Tl'); return t ? { tx: t.innerText.replace(/\s+/g, ' '), chips: [...t.querySelectorAll('.tlx-r > *')].map(x => x.innerText.replace(/\s+/g, ' ')),
+    /* 판 X1067 안 B — 머리줄(📅 오늘 일정 · 동선)은 안 세우고 🗺 지도 · 📆 이번 주가 일정 줄 끝 두 칸(.tlx-m) */
+    const G = await Q(() => { const t = document.getElementById('hv2Tl'); return t ? { tx: t.innerText.replace(/\s+/g, ' '), hd: !!t.querySelector('.tlx-h'), mn: [...t.querySelectorAll('.tlx-m button')].map(x => x.innerText.replace(/\s+/g, ' ')), chips: [...t.querySelectorAll('.tlx-r > *')].map(x => x.innerText.replace(/\s+/g, ' ')),
       plan: !!document.querySelector('.hv2 details[data-fd="plan"], .hv2 [data-fold="plan"]') } : null; });
-    is(!!G && /📅 오늘 일정 · 동선/.test(G.tx) && /🗺 지도/.test(G.tx) && /📆 이번 주/.test(G.tx) && G.chips.some(c => /10:00/.test(c)) && !G.plan,
-      '[G] 📅 오늘 일정 · 동선 한 칸 — 10:00 약속 칩 · 🗺 지도 · 📆 이번 주 · 접힌 일정 칸은 따로 안 섬 ← ' + (G ? G.chips.join(' | ') : '없음'));
+    is(!!G && !G.hd && G.mn.length === 2 && /🗺 지도/.test(G.mn[0]) && /📆 이번 주/.test(G.mn[1]) && G.chips.some(c => /10:00/.test(c)) && !G.plan,
+      '[G] 오늘 일정 · 동선 한 칸 — 10:00 약속 칩 + 끝에 🗺 지도 · 📆 이번 주 · 머리줄 · 접힌 일정 칸은 따로 안 섬 ← ' + (G ? G.chips.join(' | ') + ' ‖ ' + G.mn.join(' | ') : '없음'));
     await Q(() => HOME_V2.tlWeek()); await page.waitForTimeout(250);
-    is(await Q(() => { const t = document.getElementById('hv2Tl'); return !!t && /▴/.test(t.innerText) && t.innerText.length > 60; }), '[G] 📆 이번 주를 누르면 그 칸 안에서 펴짐');
+    is(await Q(() => { const t = document.getElementById('hv2Tl'); return !!t && !!t.querySelector('.tlx-m button.on') && /접기/.test(t.innerText) && !!t.querySelector('.tlx-w') && t.innerText.length > 60; }), '[G] 📆 이번 주를 누르면 그 칸 안에서 펴짐(단추는 「접기」)');
     await Q(() => HOME_V2.tlWeek()); await page.waitForTimeout(250);
 
     /* [I] · [H] */

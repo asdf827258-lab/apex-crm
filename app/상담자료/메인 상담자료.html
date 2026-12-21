@@ -66,6 +66,10 @@
       width: 100%;
       height: 100%;
       position: relative;
+      /* 판 X1074 — 쉬는 장은 옆으로 60px 비켜 서 있습니다(translateX). 폰은 그만큼 화면을 넓혀 잡아
+         첫 장이 왼쪽으로 밀려 잘렸습니다(실제 아이폰 비율에서 폭 390 → 492). 판 밖은 잘라 둡니다 */
+      overflow: hidden;
+      overflow: clip;
     }
 
     .slide {
@@ -2682,7 +2686,7 @@
       /* ① 몸통 — 화면 한 장에 가두던 것을 푼다 */
       html, body { overflow: visible !important; height: auto !important;
         width: auto !important; background: #fff !important; }
-      #presentation { height: auto !important; position: static !important; }
+      #presentation { height: auto !important; position: static !important; overflow: visible !important; }
 
       /* ② 겹쳐 선 17장을 세로로 — 한 장이 한 쪽.
          안이 길면 다음 쪽으로 <b>흘러가게</b> 둡니다(break-inside:auto) — 잘라 버리지
@@ -3106,12 +3110,39 @@
     /* ═══ 판 X1044 — 표지 한 장 (왼쪽 보고서 · 오른쪽 담당 컨설턴트) ═══
        위 · 아래 여백(--s1t · --s1b)은 s1Fit() 이 붙박이 띠를 재어 줍니다 — 띠가 바뀌어도 여기 숫자를 고치지 않습니다 */
     #presentation #s1{ padding:0 !important; }
-    #presentation #s1.apex-star{ background:radial-gradient(120% 90% at 78% 0%,#1b3a6b 0%,var(--rr-deep) 55%,#0a172e 100%) !important; }
-    #presentation #s1.apex-star>.slide-content{ display:grid !important; }
+    /* 판 X1070 — 「내 소개」 가 있으면 처음 그대로의 STARRING 판(apex-deck.js · 검은 판 · 왼쪽 큰 사진 · 오른쪽 금 이름)이 표지 전체를 씁니다.
+       사장님 말씀 (2026-12-19) 「원래 보장분석 상담자료 표지로 만들어줘 처음 수정전!」 — 왼쪽 보고서 · 오른쪽 칸(#s1Me)은 「내 소개」 가 없을 때만 */
     /* 보이는 칸 자체를 띠 사이에 둡니다 — 여백(padding)으로 두면 넘칠 때 띠 밑으로 비쳐 보입니다 */
     #s1 .s1pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); max-width:none; width:auto;
       display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:center;
       text-align:left; overflow-y:auto; overscroll-behavior:contain; padding:0 clamp(28px,5vw,88px); }
+    /* 판 X1064 — 표지 한 박자: 「왜 저에게」 (아이스브레이킹) */
+    #s1 .s1-why{ display:none; margin:22px 0 0; padding:16px 0 0; border-top:1px solid rgba(200,173,116,.35); }
+    #s1.s1-why-on .s1-why{ display:block; animation:s1WhyIn .5s ease both; }
+    #s1.s1-why-on .s1-toc, #s1.s1-why-on .s1-bdg, #s1.s1-why-on .s1-sub, #s1.s1-why-on .s1-start-hint:not(.s1-hint2), #s1:not(.s1-why-on) .s1-hint2{ display:none; }
+    @keyframes s1WhyIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+    #s1 .s1-why-q{ font-family:var(--rr-serif); font-size:clamp(20px,2.1vw,30px); line-height:1.35; color:var(--rr-gold); }
+    #s1 .s1-why-a{ font-size:15px; color:#cfd8e6; margin:6px 0 14px; }
+    #s1 .s1-why ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    #s1 .s1-why li{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid rgba(200,173,116,.35); background:rgba(255,255,255,.04); min-width:0; }
+    #s1 .s1-why li i{ font-style:normal; font-size:22px; }
+    #s1 .s1-why li b{ font-size:16px; color:#fff; }
+    #s1 .s1-why li small{ font-size:13px; color:#cfd8e6; }
+    @media (max-width:900px){ #s1 .s1-why ul{ grid-template-columns:1fr; gap:6px; } #s1 .s1-why li{ flex-direction:row; align-items:baseline; gap:8px; padding:8px 10px; } #s1 .s1-why li small{ display:none; } }
+    @media print{ #s1 .s1-why{ display:block; } }
+    /* 판 X1070 — STARRING 판 위의 「왜 저에게」: 넘기면 오른쪽 이력(한 줄 · LICENSE · 태그)이 비켜 서고 그 자리에 세 가지가 섭니다 */
+    #presentation #s1>.apex-star-wrap .as-chips{ border:0 !important; padding:0 !important; background:transparent !important; }
+    #presentation #s1.apex-star>#s1Why{ position:absolute; z-index:5; right:clamp(26px,3.6vw,52px); bottom:calc(var(--s1b,150px) + 4px); width:min(50%,660px);
+      margin:0; padding:18px 20px; border:1px solid rgba(212,185,120,.45); background:rgba(8,8,10,.86); text-align:left; }
+    #presentation #s1.apex-star:not(.s1-why-on)>#s1Why{ display:none !important; }
+    #presentation #s1.apex-star.s1-why-on>#s1Why{ display:block !important; animation:s1WhyIn .5s ease both; }
+    #s1.apex-star.s1-why-on .as-role, #s1.apex-star.s1-why-on .as-quote, #s1.apex-star.s1-why-on .as-rule, #s1.apex-star.s1-why-on .as-facts, #s1.apex-star.s1-why-on .as-chips, #s1.apex-star.s1-why-on .as-shots{ opacity:0; transition:opacity .3s; }
+    #s1.apex-star>#s1Why .s1-why-q{ color:#E2C98F; }
+    /* 글은 위 · 아래 붙박이 띠 사이에 — 사진은 그대로 판 끝까지(처음 옷), 글만 s1Fit() 이 잰 여백 안으로 */
+    #presentation #s1>.apex-star-wrap.nophoto .as-info{ padding-top:var(--s1t,92px) !important; padding-bottom:var(--s1b,150px) !important; }
+    @media (max-width:900px){ #presentation #s1>.apex-star-wrap .as-info{ padding-bottom:var(--s1b,150px) !important; } #presentation #s1>.apex-star-wrap:not(.nophoto) .as-quote{ display:none; } #presentation #s1>.apex-star-wrap:not(.nophoto) .as-photo{ flex:1 1 auto; min-height:0; } #presentation #s1>.apex-star-wrap:not(.nophoto) .as-info{ flex:0 0 auto; padding-top:0 !important; } }
+    @media (max-width:900px){ #presentation #s1.apex-star>#s1Why{ left:14px; right:14px; width:auto; padding:12px 14px; background:rgba(8,8,10,.96); } }
+    @media print{ #presentation #s1.apex-star>#s1Why{ display:none !important; } }
     /* 인쇄는 칸을 띠 사이에 띄우지 않습니다 — 떠 있으면 표지 높이가 0 이 되어 다음 장과 겹칩니다 */
     @media print{ #s1 .s1pb{ position:static; overflow:visible; padding:24px 40px; } }
     /* apex-deck.js 의 옛 표지 다듬기(동그란 사진 190px · 이름 58px · 가운데 금선)가 이 틀을 덮지 않게 — 이 덱에서만 */
@@ -3135,7 +3166,7 @@
     #s1 .s1-foot .s1-start-hint{ letter-spacing:0; }
     #s1 .s1-me{ min-width:0; align-self:stretch; display:flex; align-items:center; border-left:1px solid rgba(200,173,116,.3); padding-left:clamp(24px,3vw,48px); }
     #s1 .s1-hero{ display:flex; flex-direction:row; align-items:center; gap:22px; margin:0; width:100%; }
-    #presentation #s1 .s1-hero-photo{ flex:0 0 38%; width:auto !important; height:auto !important; max-height:46vh; aspect-ratio:4/5; border-radius:3px; padding:6px;
+    #presentation #s1 .s1-hero-photo{ box-sizing:border-box; flex:0 0 38%; width:auto !important; height:auto !important; max-height:46vh; aspect-ratio:4/5; border-radius:3px; padding:6px;
       display:grid; place-items:center; border:1px solid var(--rr-gold) !important; background:rgba(255,255,255,.03) !important; box-shadow:none !important; transform:none !important; }
     #s1 .s1-hero-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
     #presentation #s1 .s1-hero-ph{ font-family:var(--rr-serif); font-size:clamp(14px,1.4vw,20px) !important; letter-spacing:.2em; color:rgba(200,173,116,.6); }
@@ -3146,33 +3177,49 @@
     #s1 .s1-bdg{ list-style:none; padding:0; margin:10px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:12.5px; color:var(--rr-ondk); }
     /* 「내 소개」 가 있으면 STARRING 표지가 오른쪽 칸으로 — 검은 판 · 왼쪽 큰 사진 대신 금선 액자 한 칸 */
     #s1.apex-star .s1-hero{ display:none !important; }
-    #s1Me .apex-star-wrap{ position:static; inset:auto; width:100%; display:flex; flex-direction:row; align-items:center; gap:22px; background:transparent; overflow:visible; }
-    #s1Me .apex-star-wrap .as-photo{ flex:0 0 38%; aspect-ratio:4/5; max-height:46vh; border:1px solid var(--rr-gold); padding:6px; background:transparent; }
-    #s1Me .as-photo::before, #s1Me .as-photo::after, #s1Me .as-vert, #s1Me .as-team{ display:none; }
-    /* 사진이 있으면 사진이 크게 — 처음 만나는 자리라 사람이 남아야 합니다(apex-deck.js 6 · 7 의 뜻 그대로).
-       오른쪽 칸을 넓히고 사진은 칸 끝에 칸 높이만큼 세웁니다 */
-    @media (min-width:901px){
-      #s1 .s1pb{ grid-auto-rows:minmax(100%,auto); }
-      #s1.apex-star:has(.apex-star-wrap:not(.nophoto)) .s1pb{ grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
-      #s1Me .apex-star-wrap:not(.nophoto){ align-items:stretch; height:100%; }
-      #s1Me .apex-star-wrap:not(.nophoto) .as-photo{ order:2; flex:0 0 50%; aspect-ratio:auto; max-height:none; }
-      #s1Me .apex-star-wrap:not(.nophoto) .as-info{ flex:1; }
-      #s1.apex-star:has(.apex-star-wrap:not(.nophoto)) .s1-me{ align-items:stretch; }
-    }
-    #s1Me .as-info{ padding:0 !important; text-align:left; justify-content:center; }
-    #s1Me .as-info::before{ display:none; }
-    #s1Me .as-name{ font-size:clamp(40px,4.2vw,64px); margin-top:8px; }
-    #s1Me .as-en{ font-size:12px; letter-spacing:.3em; }
-    #s1Me .as-role{ justify-content:flex-start; margin-top:14px; font-size:clamp(15px,1.4vw,20px); }
-    #s1Me .as-role::before{ display:none; }
-    #s1Me .as-quote{ margin-top:8px; font-size:clamp(13px,1.1vw,16px); }
-    #s1Me .as-rule{ margin-top:14px; background:linear-gradient(90deg,rgba(200,173,116,.55),transparent); }
-    #s1Me .as-facts{ justify-content:flex-start; flex-wrap:wrap; gap:14px 28px; margin-top:12px; text-align:left; }
-    #s1Me .as-fv{ white-space:normal; }
-    #s1Me .as-chips, #s1Me .as-shots{ justify-content:flex-start; margin-top:12px; }
+    /* 판 X1066 — 사장님 말씀 (2026-12-19) 「진짜 전문 포트폴리오 투자 사진처럼 … 사진이 너무 길기만해」 「배경을 좀 바꿔봐 테두리랑」 → 시안 A + ③.
+       펀드 운용역 프로필(팩트시트) 꼴: 4:5 사진(인화지 흰 테두리) 옆에 이름 · 직함, 아래에 가는 금선 표(LICENSE · ON AIR · CAREER · FOCUS).
+       글은 apex-deck.js 가 짓는 그대로 — 여기서는 놓는 자리만 바꾼다(.as-info 를 풀어 칸 하나에 앉힌다). 맺음 장이 이 칸을 옷째 빌려 간다 */
+    #s1Me .apex-star-wrap{ position:static; inset:auto; width:100%; height:auto; display:grid; grid-template-columns:auto minmax(0,1fr);
+      grid-template-rows:1fr auto auto auto auto; column-gap:clamp(18px,2.2vw,32px); align-content:center; background:transparent; overflow:visible; }
+    #s1Me .apex-star-wrap.nophoto{ grid-template-columns:minmax(0,1fr); }
+    #s1Me .as-info{ display:contents; text-align:left; }
+    #s1Me .as-star, #s1Me .as-name, #s1Me .as-en, #s1Me .as-role, #s1Me .as-quote{ text-align:left; justify-self:start; }
+    #s1Me .apex-star-wrap .as-photo{ grid-column:1; grid-row:1 / 6; align-self:end; width:clamp(150px,13vw,224px); aspect-ratio:4/5; max-height:none; flex:none;
+      border:6px solid #f4efe4; padding:0; background:#1b2a44; box-shadow:0 24px 50px rgba(0,0,0,.5); overflow:hidden; }
+    #s1Me .as-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+    #s1Me .as-photo::before, #s1Me .as-photo::after, #s1Me .as-vert, #s1Me .as-team, #s1Me .as-rule{ display:none; }
+    #s1Me .as-issue{ grid-column:-2; grid-row:1; align-self:end; }
+    #s1Me .as-star{ grid-column:-2; grid-row:2; justify-content:flex-start; }
+    #s1Me .as-name{ grid-column:-2; grid-row:3; font-size:clamp(40px,4vw,60px); margin-top:6px; line-height:1.05; }
+    #s1Me .as-en{ grid-column:-2; grid-row:4; font-size:11px; letter-spacing:.32em; margin-top:6px; }
+    #s1Me .as-role{ grid-column:-2; grid-row:5; justify-content:flex-start; margin-top:10px; font-size:clamp(15px,1.3vw,19px); }
+    #s1Me .as-role::before, #s1Me .as-info::before{ display:none; }
+    #s1Me .as-quote, #s1Me .as-facts, #s1Me .as-chips, #s1Me .as-shots, #s1Me .as-edit{ grid-column:1 / -1; }
+    #s1Me .as-quote{ margin-top:22px; font-size:clamp(13px,1.1vw,16px); text-align:left; }
+    #s1Me .as-facts{ display:grid; grid-template-columns:1fr; gap:0; margin-top:20px; text-align:left; justify-content:stretch; }
+    #s1Me .as-fact{ display:grid; grid-template-columns:clamp(84px,8vw,120px) minmax(0,1fr); align-items:baseline; padding:11px 0; border-top:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-fact:last-child{ border-bottom:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-fv{ margin-top:0; white-space:normal; line-height:1.5; }
+    #s1Me .as-chips{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px 8px; margin-top:0; padding:10px 0;
+      border-bottom:1px solid rgba(200,173,116,.28); }
+    #s1Me .as-chips::before{ content:"FOCUS"; flex:0 0 clamp(84px,8vw,120px); text-align:left; font-family:"Noto Sans KR",sans-serif; font-size:10px; letter-spacing:.28em; color:rgba(212,185,120,.80); font-weight:700; }
+    #s1Me .as-facts + .as-chips{ border-top:0; }
+    #s1Me .as-shots{ justify-content:flex-start; margin-top:14px; }
     #s1Me .as-shot{ width:clamp(96px,9vw,140px); }
-    #s1Me .as-edit{ position:static; order:9; align-self:flex-start; margin-top:14px; opacity:.8; }
-    #presentation #s1 .as-chips{ border:0 !important; padding:0 !important; background:transparent !important; }
+    #s1Me .as-edit{ position:static; order:9; justify-self:start; margin-top:14px; opacity:.8; }
+    /* 덱 전체 글씨 규칙이 표 머리글 · 태그를 키우지 않게 — 팩트시트는 작은 머리글이 맛이다 */
+    #presentation #s1Me .as-fl, #presentation #s1Me .as-chips::before{ font-size:10.5px !important; letter-spacing:.28em !important; font-family:"Noto Sans KR",sans-serif !important; text-align:left; }
+    #presentation #s1Me .as-fv{ font-size:clamp(14px,1.15vw,16.5px) !important; }
+    #presentation #s1Me .as-chip{ font-size:12.5px !important; padding:5px 13px !important; }
+    #presentation #s1 .as-chips{ background:transparent !important; border-left:0 !important; border-right:0 !important; border-top:0 !important; border-radius:0 !important; }
+    /* ③ 네이비 모눈 · 금선 액자 · 윗단 금띠 — 표지 판에만 (챕터 표지는 그대로) */
+    #presentation #s1:not(.apex-star){
+      background:linear-gradient(#c8ad74,#e6cf9b 50%,#c8ad74) 22px 22px / calc(100% - 44px) 4px no-repeat,
+        linear-gradient(rgba(200,173,116,.045) 1px,transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg,rgba(200,173,116,.045) 1px,transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(165deg,#0f2340 0%,#0a1830 55%,#071122 100%) !important;
+      outline:1px solid rgba(200,173,116,.7); outline-offset:-22px; }
     /* 오른쪽 위 「← → 또는 클릭」 — ☰ 밑에 깔리던 자리, ☰ 왼쪽으로 비켜 섭니다 */
     #hint{ right:96px; top:30px; }
     @media (max-width:900px){
@@ -3187,17 +3234,121 @@
       #s1 .s1-toc small, #s1 .s1-foot .s1-start-hint{ display:none; }
       #s1 .s1-foot{ margin-top:12px; }
       #s1 .s1-me{ border-left:0; padding-left:0; border-top:1px solid rgba(200,173,116,.3); padding-top:16px; }
-      #presentation #s1 .s1-hero-photo, #s1Me .apex-star-wrap .as-photo{ flex-basis:34%; }
-      #s1Me .apex-star-wrap{ flex-direction:row; gap:16px; }
-      #s1Me .as-info{ text-align:left; justify-content:flex-start; }
-      #s1Me .as-facts, #s1Me .as-chips, #s1Me .as-shots, #s1Me .as-role{ justify-content:flex-start; }
+      #presentation #s1 .s1-hero-photo{ flex-basis:34%; }
+      #s1Me .apex-star-wrap .as-photo{ width:clamp(88px,26vw,120px); border-width:4px; }
       #s1Me .as-name{ font-size:clamp(30px,9vw,42px); }
       #s1Me .as-quote, #s1Me .as-shots{ display:none; }
+      #s1Me .as-facts{ margin-top:12px; } #s1Me .as-fact{ padding:7px 0; }
+      #presentation #s1:not(.apex-star){ outline-offset:-10px; }
       #hint{ display:none; }
+    }
+    /* 판 X1075 — 키 작은 폰(아이폰 사파리: 주소창·아래 띠를 빼면 664px). 라이브에서 재어 보니
+       ① 「내 소개」 가 있으면 이력이 자리를 다 먹어 사진이 맨 위 띠 밑 164px 띠로 눌려 얼굴이 안 보였고
+       ② 「내 소개」 가 없으면 담당 컨설턴트 칸이 📎 띠 밑으로 내려가 잘렸습니다. 덧말부터 접어 사진·이름 칸을 살립니다 */
+    @media (max-width:900px) and (max-height:780px){
+      #presentation #s1>.apex-star-wrap .as-en, #presentation #s1>.apex-star-wrap .as-rule, #presentation #s1>.apex-star-wrap .as-team{ display:none !important; }
+      #presentation #s1>.apex-star-wrap .as-star{ margin-top:0; }
+      #presentation #s1>.apex-star-wrap .as-name{ font-size:clamp(34px,10vw,44px) !important; }
+      #presentation #s1>.apex-star-wrap .as-role{ margin-top:6px !important; font-size:16px !important; }
+      #presentation #s1>.apex-star-wrap .as-facts{ margin-top:10px !important; }
+      #presentation #s1>.apex-star-wrap .as-chips{ margin-top:10px !important; }
+      #presentation #s1>.apex-star-wrap:not(.nophoto) .as-info{ padding-top:4px !important; }
+      #s1 .s1pb{ gap:10px; } #s1 .s1-sub{ display:none; } #presentation #s1 .s1-h{ font-size:clamp(26px,7.6vw,34px) !important; margin-top:8px; }
+      #s1 .s1-toc{ margin-top:10px; padding-top:8px; gap:4px 14px; } #s1 .s1-toc li{ font-size:12.5px; }
+      #s1 .s1-me{ padding-top:10px; } #s1 .s1-hero{ gap:12px; } #presentation #s1 .s1-hero-photo{ flex:0 0 64px; padding:3px; }
+      #s1 .s1-hero-name{ font-size:20px !important; } #s1 .s1-hero-title{ font-size:11.5px !important; line-height:1.4; } #s1 .s1-hero-edit{ display:none !important; }
+    }
+    @media (max-width:900px) and (max-height:620px){
+      #presentation #s1>.apex-star-wrap .as-star, #presentation #s1>.apex-star-wrap .as-chips{ display:none !important; }
+      #presentation #s1>.apex-star-wrap .as-name{ font-size:32px !important; } #presentation #s1>.apex-star-wrap .as-facts{ margin-top:6px !important; } #presentation #s1>.apex-star-wrap .as-fl{ font-size:9.5px !important; }
+      #s1 .s1-kick{ display:none; } #s1 .s1-toc li:nth-child(n+5){ display:none; }
     }
     /* 폰 — 이름 단추는 ✏️ 만(가운데 상담 탭에 깔리던 자리), 🔑 API 는 ☰ 안의 「🔑 API 키」 로 */
     @media (max-width:600px){ #nameBtnLabel{ display:none; } #apiBtn{ display:none !important; } }
 
+    /* ═══ 판 X1074 — 1번 장 TFA 표지 (#s0) = 사장님이 만드신 「TFA 상담기록지」 앞면 오른쪽 그대로 ═══
+       (판 X1072 에서 제가 따로 그린 검은 판을 걷었습니다 — 사장님 말씀 2026-12-20 「배경 디자인하고 내가 다 해놨잖아!」)
+       양복 사진 배경 · 금선 두 겹 액자 · 가운데 한 줄 · 로고 셋 · 여섯 가지 3×2 · 세 걸음.
+       넓은 화면은 상기록지 비율 그대로 한 판(.tfa-st 980px)을 띠 사이에 맞춰 키웁니다(tfaFit) · 폰은 한 줄로 다시 섭니다 */
+    #presentation #s0{ padding:0 !important; color:#efe6d2; overflow:hidden;
+      background:linear-gradient(180deg,rgba(8,8,9,.58) 0%,rgba(8,8,9,.38) 38%,rgba(8,8,9,.62) 78%,rgba(8,8,9,.86) 100%),
+        url("tfa-bg.jpg") center 22%/cover no-repeat,#0b0b0c !important; }
+    #s0::before{ content:""; position:absolute; inset:16px; border:1px solid rgba(200,165,95,.6); pointer-events:none; z-index:2; }
+    #s0::after{ content:""; position:absolute; inset:24px; border:1px solid rgba(200,165,95,.24); pointer-events:none; z-index:2; }
+    #s0 .tfa-pb{ position:absolute; left:0; right:0; top:var(--s1t,92px); bottom:var(--s1b,150px); overflow:hidden; z-index:1; }
+    #s0 .tfa-st{ position:absolute; left:50%; top:50%; width:980px; transform:translate(-50%,-50%) scale(var(--tfa-k,1)); transform-origin:50% 50%;
+      display:flex; flex-direction:column; align-items:center; text-align:center; }
+    #s0 .tfa-brand{ display:flex; align-items:center; justify-content:center; gap:22px; }
+    #s0 .tfa-brand i{ width:1px; height:30px; background:rgba(200,165,95,.6); }
+    #s0 .tfa-aplus{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 10px; border-radius:7px; background:#fff; color:#1b1b1b; font-size:16px; font-weight:800; letter-spacing:-.01em; }
+    #s0 .tfa-aplus img{ height:30px; width:auto; }
+    #s0 .tfa-apex{ height:46px; width:auto; }
+    #s0 .tfa-kospi{ color:#d9b765; font-size:22px; font-weight:800; letter-spacing:-.01em; }
+    #s0 .tfa-kick{ margin-top:18px; font-size:16px; letter-spacing:.06em; color:#d9b765; font-weight:500; }
+    #s0 .tfa-was{ margin-top:6px; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:21px; color:rgba(239,230,210,.5); }
+    #s0 .tfa-was s{ text-decoration:none; position:relative; }
+    #s0 .tfa-was s::after{ content:""; position:absolute; left:-12%; top:52%; height:3px; width:0; background:#d1443a; border-radius:2px; }
+    #s0.active .tfa-was s::after{ animation:tfaStrike .55s .55s ease-out forwards; }
+    @keyframes tfaStrike{ to{ width:124%; } }
+    #s0 .tfa-h{ margin:0; font-weight:900; font-size:76px; line-height:1.06; color:#f3e7cc; letter-spacing:-.02em; }
+    #s0 .tfa-h b{ color:#d9b765; background:linear-gradient(180deg,#f2d48c 0%,#d6a952 60%,#b8893c 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    #s0 .tfa-promise{ margin:10px 0 0; font-size:17px; color:#e3d9c3; }
+    #s0 .tfa-promise q{ quotes:"\" " " \""; color:#f0d48f; font-weight:700; }
+    #s0 .tfa-dia{ display:flex; align-items:center; gap:12px; margin:10px 0 0; color:#c9a861; font-size:11px; }
+    #s0 .tfa-dia i{ width:120px; height:1px; background:rgba(200,165,95,.6); }
+    #s0 .tfa-line{ margin:8px 0 0; font-family:var(--rr-serif,"Noto Serif KR",serif); font-size:24px; line-height:1.5; color:#efe6d2; }
+    #s0 .tfa-six-h{ margin:16px 0 10px; font-size:16px; font-weight:800; color:#d9b765; }
+    #s0 .tfa-six{ list-style:none; margin:0; padding:0; width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; text-align:left; }
+    #s0 .tfa-six li{ position:relative; min-width:0; padding:12px 16px 13px; border:1px solid rgba(200,165,95,.5); border-radius:7px; background:rgba(28,24,19,.86); }
+    #s0 .tfa-six li b{ display:flex; align-items:baseline; gap:12px; padding-bottom:8px; border-bottom:1px solid rgba(200,165,95,.32); font-size:19px; color:#fff6e4; font-weight:800; }
+    #s0 .tfa-six li em{ font-style:normal; font-size:17px; color:#d9b765; font-weight:700; }
+    #s0 .tfa-six li span{ display:block; margin-top:8px; font-size:15.5px; line-height:1.5; color:#d3c7ad; }
+    #s0 .tfa-six li.on{ border:1.5px solid #f6efe0; box-shadow:0 0 0 1px rgba(246,239,224,.2),0 10px 28px rgba(0,0,0,.5); }
+    #s0 .tfa-today{ position:absolute; top:-12px; right:12px; padding:2px 11px; border-radius:999px; background:#d9b765; color:#1a160f; font-style:normal; font-size:13px; font-weight:800; }
+    #s0 .tfa-steps{ list-style:none; margin:16px 0 0; padding:0; width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; }
+    #s0 .tfa-steps li{ border-top:2px solid rgba(200,165,95,.8); padding-top:8px; font-size:19px; font-weight:800; color:#fff8ea; min-width:0; }
+    #s0 .tfa-steps b{ display:block; font-size:24px; line-height:1.15; color:#d9b765; font-weight:800; margin-bottom:2px; }
+    #s0 .tfa-steps small{ display:block; margin-top:3px; font-size:15px; font-weight:500; color:#b9ae97; }
+    #s0 .tfa-foot{ position:absolute; left:0; right:0; bottom:calc(var(--s1b,150px) - 26px); text-align:center; font-size:10.5px; letter-spacing:.28em; color:rgba(200,165,95,.6); pointer-events:none; z-index:1; }
+    /* 들어오는 움직임 — 위에서부터 차례로, 여섯 칸이 하나씩 채워지고, 세 걸음이 마지막 */
+    #s0 .tfa-st>*:not(.tfa-six):not(.tfa-steps), #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:0; }
+    #s0.active .tfa-st>*:not(.tfa-six):not(.tfa-steps){ animation:tfaUp .6s ease both; }
+    #s0.active .tfa-kick{ animation-delay:.1s; } #s0.active .tfa-was{ animation-delay:.2s; } #s0.active .tfa-h{ animation-delay:.35s; }
+    #s0.active .tfa-promise{ animation-delay:.5s; } #s0.active .tfa-dia{ animation-delay:.6s; } #s0.active .tfa-line{ animation-delay:.7s; } #s0.active .tfa-six-h{ animation-delay:.8s; }
+    #s0.active .tfa-six li{ animation:tfaUp .5s ease both; }
+    #s0.active .tfa-six li:nth-child(1){ animation-delay:.95s; } #s0.active .tfa-six li:nth-child(2){ animation-delay:1.1s; } #s0.active .tfa-six li:nth-child(3){ animation-delay:1.25s; }
+    #s0.active .tfa-six li:nth-child(4){ animation-delay:1.4s; } #s0.active .tfa-six li:nth-child(5){ animation-delay:1.55s; } #s0.active .tfa-six li:nth-child(6){ animation-delay:1.7s; }
+    #s0.active .tfa-steps li{ animation:tfaUp .5s ease both; }
+    #s0.active .tfa-steps li:nth-child(1){ animation-delay:1.95s; } #s0.active .tfa-steps li:nth-child(2){ animation-delay:2.1s; } #s0.active .tfa-steps li:nth-child(3){ animation-delay:2.25s; }
+    @keyframes tfaUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+    @media (prefers-reduced-motion:reduce){ #s0 .tfa-st>*, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:124%; } }
+    @media print{ #s0 .tfa-pb{ position:static; overflow:visible; padding:30px 0; } #s0 .tfa-st{ position:static; transform:none; margin:0 auto; }
+      #s0 .tfa-st>*, #s0 .tfa-six li, #s0 .tfa-steps li{ opacity:1 !important; animation:none !important; } #s0 .tfa-was s::after{ width:124%; } #s0 .tfa-foot{ position:static; margin-top:12px; } }
+    @media (min-width:901px){ #s0.tfa-tight .tfa-steps small, #s0.tfa-tight .tfa-dia{ display:none; } #s0.tfa-tight .tfa-kick{ margin-top:12px; } #s0.tfa-tight .tfa-line{ margin-top:10px; } }
+    /* 폰 — 한 판을 줄이면 글이 너무 작아져, 한 줄로 다시 세웁니다. 여섯 가지는 이름만 두 줄씩 */
+    @media (max-width:900px){
+      #s0::before{ inset:8px; } #s0::after{ inset:13px; }
+      #s0 .tfa-st{ left:22px; right:22px; width:auto; transform:translateY(-50%) scale(var(--tfa-k,1)); transform-origin:50% 50%; }
+      #s0 .tfa-brand{ gap:10px; } #s0 .tfa-brand i{ height:20px; }
+      #s0 .tfa-aplus{ height:30px; padding:0 9px 0 6px; font-size:11.5px; gap:5px; border-radius:5px; } #s0 .tfa-aplus img{ height:20px; }
+      #s0 .tfa-apex{ height:30px; } #s0 .tfa-kospi{ font-size:13px; }
+      #s0 .tfa-kick{ margin-top:12px; font-size:11px; } #s0 .tfa-was{ font-size:15px; margin-top:2px; }
+      #s0 .tfa-h{ font-size:clamp(34px,10.5vw,46px); } #s0 .tfa-promise{ margin-top:6px; font-size:12px; }
+      #s0 .tfa-dia{ margin-top:8px; } #s0 .tfa-dia i{ width:60px; } #s0 .tfa-line{ margin-top:6px; font-size:16px; }
+      #s0 .tfa-six-h{ margin:12px 0 6px; font-size:12.5px; }
+      #s0 .tfa-six{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      #s0 .tfa-six li{ padding:8px 10px; } #s0 .tfa-six li.on{ padding-top:12px; }
+      #s0 .tfa-six li b{ font-size:13.5px; gap:6px; padding-bottom:0; border-bottom:0; } #s0 .tfa-six li em{ font-size:12.5px; } #s0 .tfa-six li span{ display:none; }
+      #s0 .tfa-today{ top:-9px; right:8px; font-size:10px; padding:1px 8px; }
+      #s0 .tfa-steps{ margin-top:12px; gap:10px; } #s0 .tfa-steps li{ font-size:12.5px; padding-top:6px; } #s0 .tfa-steps b{ font-size:16px; } #s0 .tfa-steps small{ display:none; }
+      #s0 .tfa-foot{ display:none; }
+    }
+    /* 키 작은 폰(아이폰 사파리: 주소창·아래 띠를 빼면 664px) — 세 걸음(2번 장 목차에도 있음)·약속 줄부터 접습니다. 글꼴이 기계마다 달라 넉넉히 비웁니다 */
+    @media (max-width:900px) and (max-height:780px){ #s0 .tfa-steps{ display:none; } #s0 .tfa-promise{ display:none; } #s0 .tfa-h{ font-size:clamp(32px,10vw,42px); } }
+    @media (max-width:900px) and (max-height:700px){ #s0 .tfa-kick{ display:none; } #s0 .tfa-dia{ display:none; } }
+    @media (max-width:900px) and (max-height:600px){ #s0 .tfa-line{ display:none; } #s0 .tfa-six-h{ display:none; } }
+    @media (max-width:360px){ #s0 .tfa-brand{ gap:7px; } #s0 .tfa-aplus{ font-size:10.5px; height:26px; } #s0 .tfa-aplus img{ height:17px; } #s0 .tfa-kospi{ font-size:11.5px; } #s0 .tfa-apex{ height:24px; }
+      #s0 .tfa-h{ font-size:31px; } #s0 .tfa-line{ font-size:14.5px; } #s0 .tfa-six li{ padding:7px 9px; } #s0 .tfa-six li b{ font-size:12.5px; } #s0 .tfa-six li em{ font-size:11.5px; } }
     /* ═══ 판 X1031 — 우리의 분석은 왜 다른가 (#s8) ═══ */
     #s8 .anw{ max-width:1240px; }
     #s8 .anw-h{ font-size:clamp(34px,3.8vw,52px) !important; }
@@ -3451,8 +3602,40 @@
 
   <div id="presentation">
 
+    <!-- 판 X1072 — 1번 장: TFA 표지 (사장님 말씀 2026-12-19 「이거 메인 화면 오른쪽꺼로 예쁘게 꾸며봐 · 홍길동 저거를 2번으로 · 자기소개는 2번 페이지는 1번」)
+         TFA 상담기록지 앞면 오른쪽(검은 판 · 금선 액자 · 「보험 상담」 지우고 TOTAL FINANCIAL ADVISOR · 여섯 가지 · 세 걸음)을 화면 판으로.
+         사진은 옮기지 않고 판은 CSS 로만 그립니다(9번). 자기소개(STARRING)는 다음 장 #s1 그대로. -->
+    <div class="slide active tfa" id="s0">
+      <div class="tfa-pb">
+        <div class="tfa-st">
+          <div class="tfa-brand"><span class="tfa-aplus"><img src="tfa-aplus.png" alt="">에이플러스에셋</span><i></i><img class="tfa-apex" src="tfa-apex.png" alt="APEX"><i></i><span class="tfa-kospi">◈ 코스피상장기업</span></div>
+          <div class="tfa-kick">TOTAL FINANCIAL ADVISOR</div>
+          <div class="tfa-was"><s>보험 상담</s></div>
+          <h1 class="tfa-h"><b>TFA</b> 상담기록지</h1>
+          <p class="tfa-promise">고객님께 <q>딱 필요한 만큼</q>을 정리하고 안내할 것을 약속합니다.</p>
+          <div class="tfa-dia" aria-hidden="true"><i></i>◆<i></i></div>
+          <p class="tfa-line">보험 하나가 아니라,<br>고객님 인생을 한 장에 그립니다.</p>
+          <div class="tfa-six-h">TFA가 함께 보는 여섯 가지</div>
+          <ul class="tfa-six">
+            <li class="on"><b><em>01</em>보장 · 위험 관리</b><span>아플 때 · 소득이 멈출 때<br>지금 보장으로 버틸 수 있는지</span><i class="tfa-today">오늘은 여기부터</i></li>
+            <li><b><em>02</em>노후 · 연금</b><span>몇 살까지 일하고<br>한 달 얼마로 사실지</span></li>
+            <li><b><em>03</em>자산 · 투자</b><span>모으는 순서와<br>지금 굴리는 돈의 자리</span></li>
+            <li><b><em>04</em>세금 · 상속</b><span>요건을 함께 짚고<br>판단은 세무 전문가와 함께</span></li>
+            <li><b><em>05</em>부채 · 대출</b><span>금리 · 만기 · 갚는 순서를<br>한 장에 정리합니다</span></li>
+            <li><b><em>06</em>가족 재무</b><span>자녀 교육 · 부모님 간병<br>겹치는 시기를 미리</span></li>
+          </ul>
+          <ol class="tfa-steps">
+            <li><b>01</b>팩트파인딩<small>고객님에 대해 · 돈의 흐름 · 마음</small></li>
+            <li><b>02</b>리스크 그리기<small>10년 뒤 · 20년 뒤 · 걱정 미리 그리기</small></li>
+            <li><b>03</b>가족 소개<small>아끼는 분들께도 한 장을</small></li>
+          </ol>
+        </div>
+      </div>
+      <div class="tfa-foot">APEX-YUNPRO · TOTAL FINANCIAL ADVISORY</div>
+    </div>
+
     <!-- SLIDE 1: TITLE -->
-    <div class="slide active" id="s1">
+    <div class="slide" id="s1">
       <div class="slide-bg">
         <div class="grid-bg"></div>
         <div class="orb orb-blue" style="top:-100px;right:-100px;"></div>
@@ -3484,7 +3667,9 @@
             <li><b>04</b>가족 설계<small>배치 · 치료 · 보험료</small></li>
             <li><b>05</b>노후까지<small>맡기시면</small></li>
           </ol>
-          <div class="s1-foot"><span id="s1Date"></span><span class="s1-start-hint">화면을 넘겨 상담을 시작하세요 →</span></div>
+          <!-- 판 X1064 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다 (아이스브레이킹). 말은 fam-rail.js 의 FAM_WHY 한 곳 -->
+          <div class="s1-why" id="s1Why"></div>
+          <div class="s1-foot"><span id="s1Date"></span><span class="s1-start-hint">넘기시면 — 왜 저에게 맡기시는지부터 →</span><span class="s1-start-hint s1-hint2">넘기시면 — 우리 집 이야기부터 →</span></div>
         </div>
         <!-- 편집 가능한 자기소개 — 사진·이름은 ✏️ 편집 버튼 → profileData 와 실시간 연동 -->
         <div class="s1-me animate-up opacity-0 delay-2" id="s1Me">
@@ -11603,7 +11788,8 @@ ${JSON.stringify(insurances.map(i => ({
     /* 번호는 아래에서 <b>줄 순서대로</b> 다시 매긴다 — 손으로 적은 번호를
        믿으면 장을 하나 끼울 때마다 목차가 엉뚱한 곳으로 간다 (5번). */
     const HAM_SLIDES = [
-      { idx: 0,  chap: '표지',  title: '👋 표지' },
+      { idx: 0,  chap: '표지',  title: '🏛 TFA 표지' },
+      { idx: 0,  chap: '표지',  title: '👋 내 소개' },
       { idx: 1,  chap: '표지',  title: '🤝 우리가 하는 일' },
       { idx: 1,  chap: 'CH 1',  title: 'Chapter 1 인트로' },
       { idx: 2,  chap: 'CH 1',  title: '고객님 보험 누가 책임?' },
@@ -11691,7 +11877,10 @@ ${JSON.stringify(insurances.map(i => ({
     function famDeckIntro() {
       const f = document.querySelector('#famDeck iframe'); if (!f) return;
       const p = (typeof profileData === 'object' && profileData) || {};
-      const d = { name: p.name || '', title: p.title || '', motto: p.intro || '', phone: p.phone || '', photo: (p.photos && p.photos[0]) || '' };
+      /* 판 X1066 — 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다. 맺음 오른쪽은 이 덱 표지의 #s1Me 를 저쪽이 그대로 빌려 간다 */
+      const I = (typeof window.apexDeckIntro === 'object' && window.apexDeckIntro) || {};
+      const d = { name: I.name || p.name || '', title: [I.title, I.org].filter(Boolean).join(' · ') || p.title || '', motto: I.motto || p.intro || '', phone: I.phone || p.phone || '',
+        photo: I.photo || (p.photos && p.photos[0]) || '', closing: I.closing || '' };
       try { f.contentWindow.postMessage({ t: 'apex:intro', data: d }, location.origin); } catch (e) {}
     }
     function famDeckClose() {
@@ -11701,6 +11890,12 @@ ${JSON.stringify(insurances.map(i => ({
     }
     /* 가족 설계 장에서 넘기다 앞뒤가 이 덱의 장이면 — 덮개를 걷고 그 장으로 */
     function famDeckToMain(id) { famDeckClose(); goToId(id); }
+    /* 판 X1065 — 이야기 끝(맺음)의 「🧩 보험추천으로」. 앱 안이면 앱이 보험추천 화면을 연다(apex:reco) · 따로 열었으면 그 쪽으로 */
+    function famDeckToReco() {
+      famDeckClose();
+      try { if (window.parent && window.parent !== window) { window.parent.postMessage({ t: 'apex:reco' }, location.origin); return; } } catch (e) {}
+      location.href = '../insight-reco.html';
+    }
     /* 이 덱의 장이 이야기(fam-rail.js · FAM_MAIN)에 있으면 「다음 · 이전」 은 그 줄을 따른다.
        이야기 밖의 장(점들 · ☰ 로 바로 간 장)은 예전처럼 한 장씩 (헛것을 막지 않는다 — 8번) */
     function famStoryStep(dir) {
@@ -11826,7 +12021,8 @@ ${JSON.stringify(insurances.map(i => ({
        풀어 말할 것은 여기 대본에 장마다 박자(①②③)로. 「여쭐 말」 은 이야기 순서표(fam-rail.js)의 ask 한 곳에서 (5번).
        [분, 말할 것, 진행] — 숫자를 지어 넣지 않는다(1번) · 지급은 약관 · 심사, 세금은 요건 충족 시(2번) */
     var FAM_SAY = {   /* var — 덱이 처음 그려질 때(goTo)가 이 줄보다 먼저 올 수 있다 */
-      s1: [1, '안녕하세요, 오늘 시간 내 주셔서 고마워요. 저는 (이름) 이에요.<br>오늘은 상품 이야기는 안 할게요. <b>고객님 가족 이야기</b>부터 같이 볼게요.<br>순서는 다섯 가지예요 — 먼저 우리 집 돈, 왜 저희인지, 지금 보험 점검, 가족 설계, 그리고 노후까지요.<br>보시다가 궁금하신 건 언제든 끊고 물어보셔도 돼요.', '표지의 사진 · 이름은 「내 소개」 에서 옵니다. 「안 하셔도 된다」 는 말은 진심일 때만. 증권 사진이 있으시면 지금 아래 📎 띠로 먼저 받아 둡니다.'],
+      s0: [1, '① 안녕하세요, 오늘 시간 내 주셔서 고마워요.<br>② (「보험 상담」 줄이 지워지면) 오늘은 <b>보험 상담</b>이 아니에요. 저는 <b>TFA</b> — 고객님 돈 전체를 같이 보는 사람이에요.<br>③ (여섯 칸이 채워지면) 보장 · 노후 · 자산 · 세금 · 대출 · 가족, 이 여섯 가지를 같이 봐요. 혹시 이 중에 요즘 제일 마음 쓰이는 게 어떤 거세요?<br>· (대답을 듣고) 네, 그것도 꼭 같이 볼게요. 오늘은 <b>첫 번째, 보장</b>부터 시작할게요.<br>④ 순서는 세 걸음이에요. 먼저 고객님 이야기를 듣고, 10년 · 20년 뒤를 같이 그려 보고, 마음에 드시면 아끼는 분께도 한 장 그려 드려요.', '1번 장 TFA 표지 — 움직임이 다 끝난 뒤(약 2초) 말을 시작하세요. 세금 칸은 「요건을 함께 짚고 판단은 세무 전문가와 함께」 그대로 — 결론을 말하지 않습니다. 넘기면 2번 장 내 소개(STARRING)입니다.'],
+      s1: [2, '① 저는 (이름) 이에요. 오늘은 상품 이야기는 안 할게요. <b>고객님 가족 이야기</b>부터 같이 볼게요.<br>② (넘기면) 그 전에 하나만 여쭤볼게요 — <b>혹시 지금 보험 증권, 어디 두셨는지 기억나세요?</b><br>· (웃으며) 괜찮아요, 대부분 그러세요. 그걸 대신 챙겨 드리는 사람이 저예요.<br>· 그래서 저는 세 가지를 해요. <b>여러 보험사를 같은 담보로</b> 비교해서 고르시게 하고, <b>아프실 때 제일 먼저</b> 전화 받아서 진료예약 · 동행 · 청구까지 같이 가요. 그리고 <b>해마다</b> 점검해서 노후 연금까지 한 사람이 봐요.<br>· 오늘은 그 첫날이에요. 궁금하신 건 언제든 끊고 물어보셔도 돼요.', '표지는 두 박자 — 넘기면 목차 자리에 「왜 저에게」 가 섭니다. 사진 · 이름은 「내 소개」 에서 옵니다. 대답을 기다려 주세요(증권 위치를 모르시면 📎 띠로 「사진 한 장만 주셔도 돼요」).'],
       s1b: [1, '① 보험은 가입하는 날보다 <b>받는 날</b>이 더 중요해요.<br>② 가입할 땐 누구나 친절해요. 그런데 정말 아프실 때, 서류를 들고 병원 앞에서 혼자 계시면 안 되잖아요.<br>③ 그래서 저희는 보험을 파는 순간이 아니라, <b>받으시는 순간</b>까지 같이 있어요. 보험의 값은 그때 정해지거든요.<br>④ 지금부터 저희가 실제로 어떻게 하는지 보여 드릴게요.', '실제 지급 여부와 금액은 약관과 보험사 심사가 기준이라고 덧붙입니다.'],
       s5: [3, '① 말 한마디가 4,000만 원을 만든 이야기예요.<br>② 같은 병, 같은 보험인데도 병원에서 어떻게 말씀하셨는지, 서류를 어떻게 챙기셨는지에 따라 받는 돈이 달라져요.<br>③ (사례 카드를 하나 열며) 이건 실제로 받아 드린 알림이에요. 이름이랑 계좌는 가렸어요.<br>④ 위에 적힌 건 그동안 받아 드린 합계예요. 자랑하려는 게 아니라, 아프실 때 제가 옆에 있으면 이런 일이 생긴다는 걸 보여 드리고 싶어서요.', '카드 하나만 열어 보여 드립니다. 「누구나 이만큼 받는다」 로 들리지 않게 — 지급은 약관 · 심사 결과에 따릅니다. 개인정보 가림을 열기 전에 한 번 더 봅니다.'],
       s6: [3, '① 보험만 드리는 게 아니에요. 필요하실 때 이런 도움도 같이 드려요.<br>· <b>헬스케어</b> — 24시간 건강상담, 병원 · 의사 안내, 큰 병원 진료예약 대행, 간호사 동행 같은 거예요.<br>· <b>개인사업자 · 법인</b> — 요즘은 직장인분들도 절세나 노후 자금을 많이 궁금해하세요.<br>· <b>교통사고</b> — 보험사는 내 편만은 아니에요. 처음부터 같이 챙겨요.<br>· <b>손해사정사 협력</b> — 보험금 다툼이 생기면 전문가와 함께해요.<br>② 이 중에 요즘 제일 궁금하신 게 있으세요? (고르신 칸만 열어요)', '다 열지 말고 고객이 고른 한 칸만 엽니다. 헬스케어 서비스는 상품 · 회원 등급마다 다르니 안내서로 확인. 세제 혜택은 요건 충족 시에만 — 판단은 세무 전문가와 함께.'],
@@ -15070,11 +15266,12 @@ ${JSON.stringify(insurances.map(i => ({
     // ── Navigation ──
     /** 챕터 정의 — 각 슬라이드 인덱스가 어느 챕터에 속하는지 */
     const CHAPTERS = [
-      { name: '표지',  color: 'var(--muted)', start: 0,  end: 0 },   // s1
-      { name: 'CH 1', color: '#1a73e8',      start: 1,  end: 6 },   // s2, s3~s7
-      { name: 'CH 2', color: '#a855f7',      start: 7,  end: 9 },   // s8, s9~s10
-      { name: 'CH 3', color: '#22c55e',      start: 10, end: 12 },  // s11, s12~s13
-      { name: 'CH 4', color: '#ff6b35',      start: 13, end: 15 },  // s14, s15~s16
+      /* 판 X1072 — 1번 장 TFA 표지(s0)를 끼워 한 칸씩 밀었다 */
+      { name: '표지',  color: 'var(--muted)', start: 0,  end: 1 },   // s0 TFA · s1 내 소개
+      { name: 'CH 1', color: '#1a73e8',      start: 2,  end: 7 },
+      { name: 'CH 2', color: '#a855f7',      start: 8,  end: 10 },
+      { name: 'CH 3', color: '#22c55e',      start: 11, end: 13 },
+      { name: 'CH 4', color: '#ff6b35',      start: 14, end: 17 },
     ];
     function chapterOf(i) { return CHAPTERS.find(c => i >= c.start && i <= c.end) || CHAPTERS[0]; }
 
@@ -15105,6 +15302,8 @@ ${JSON.stringify(insurances.map(i => ({
       el.textContent = ch.name;
       el.style.color = ch.color === 'var(--muted)' ? 'var(--muted)' : ch.color;
     }
+    /* 판 X1072 — 처음 열 때도 진짜 장 수로 (전에는 글에 박힌 「1 / 16」 이 첫 장에서만 보였다) */
+    (function () { var c = document.getElementById('slideCounter'); if (c) c.textContent = '1 / ' + total; })();
     function updateProgress() {
       document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
     }
@@ -15135,10 +15334,12 @@ ${JSON.stringify(insurances.map(i => ({
         document.title = `${meta.title} — APEX 사업단 상담`;
       } catch (e) {}
       // ─── 슬라이드별 후크 (챕터 표지 4개 추가로 인덱스 시프트됨) ───
-      if (n === 2) resetS2();
-      if (n === 3) triggerS3();
-      if (n !== 9) resetS8();
-      if (n === 15) refreshClientSummary();
+      /* 판 X1072 — 번호가 아니라 장 이름으로 (1번 장에 TFA 표지를 끼우며 번호가 하나씩 밀렸다 · 5번) */
+      const sid = slides[n] && slides[n].id;
+      if (sid === 's2') resetS2();
+      if (sid === 's3') triggerS3();
+      if (sid !== 's9') resetS8();
+      if (sid === 's15') refreshClientSummary();
       if (typeof famDockSync === 'function') famDockSync();   /* 판 X1020 — 이야기 띠 */
       if (slides[n] && slides[n].id === 's8' && typeof anwLoad === 'function') anwLoad();   /* 판 X1031 — 치료 과정 그림은 이 장에서 받는다 */
       if (typeof famSaySync === 'function') famSaySync();   /* 판 X1024 — 화법 대본 */
@@ -15270,6 +15471,13 @@ ${JSON.stringify(insurances.map(i => ({
     /* 열 때 한 번 — 표지의 들어오는 움직임이 끝난 뒤에 잽니다 */
     window.addEventListener('DOMContentLoaded', function () { setTimeout(msFitAll, 700); });
     function changeSlide(dir) {
+      /* 판 X1064 — 표지는 한 박자 더: 넘기면 먼저 「왜 저에게」 가 서고, 한 번 더 넘기면 다음 장 */
+      const s0 = slides[cur];
+      if (s0 && s0.id === 's1' && document.getElementById('s1Why')) {
+        const on = s0.classList.contains('s1-why-on');
+        if (dir > 0 && !on) { s0.classList.add('s1-why-on'); return; }
+        if (dir < 0 && on) { s0.classList.remove('s1-why-on'); return; }
+      }
       if (famStoryStep(dir)) return;
       const n = (cur + dir + total) % total;
       goTo(n);
@@ -15449,16 +15657,19 @@ ${JSON.stringify(insurances.map(i => ({
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
     });
   }
-  function wdSet(id, v) { var e = document.getElementById(id); if (e && v) e.textContent = v; }
+  /* 판 X1087 — 빈 칸이 오면 앞사람 글을 남기지 않고 처음 글로 되돌립니다 */
+  function wdSet(id, v) { var e = document.getElementById(id); if (!e) return; if (e.getAttribute('data-def') === null) e.setAttribute('data-def', e.textContent); e.textContent = v || e.getAttribute('data-def'); }
   function wdApply(o) {
     if (!o || typeof o !== 'object') return;
     try {
       wdSet('wdKick', o.wdKick);
       wdSet('wdLead', o.wdLead);
       /* 제목은 쉼표에서 줄을 바꾸고 뒷마디를 강조한다 — 토스처럼 두 줄로 */
-      var t = ('' + (o.wdTitle || '')).trim();
+      var t = ('' + (o.wdTitle || '')).trim(), elT = document.getElementById('wdTitle');
+      if (elT && elT.getAttribute('data-defh') === null) elT.setAttribute('data-defh', elT.innerHTML);
+      if (!t && elT) elT.innerHTML = elT.getAttribute('data-defh');
       if (t) {
-        var el = document.getElementById('wdTitle'), i = t.lastIndexOf(',');
+        var el = elT, i = t.lastIndexOf(',');
         if (el) el.innerHTML = (i > 0 && i < t.length - 1)
           ? wdEsc(t.slice(0, i + 1)) + '<br><span class="gradient-text">' + wdEsc(t.slice(i + 1).trim()) + '</span>'
           : '<span class="gradient-text">' + wdEsc(t) + '</span>';
@@ -15494,21 +15705,16 @@ ${JSON.stringify(insurances.map(i => ({
   function apply(o) {
     if (!o || typeof o !== 'object') return;
     try {
-      var p = {};
-      try { p = JSON.parse(localStorage.getItem('s6_profile') || 'null') || {}; } catch (e) { p = {}; }
-      if (o.name) p.name = o.name;
-      if (o.title || o.org) p.title = [o.title, o.org].filter(Boolean).join(' · ');
-      if (o.phone) p.phone = o.phone;
-      if (o.email) p.email = o.email;
-      if (o.motto) p.intro = o.motto;
-      if (o.bio) p.bio = o.bio;
-      if (o.tags) p.specialties = o.tags;
-      if (o.photo) { p.photos = p.photos || [null, null, null]; p.photos[0] = o.photo; }
-      localStorage.setItem('s6_profile', JSON.stringify(p));
+      /* 판 X1087 — 앱이 보내 준 것은 <b>로그인한 그 사람의 소개 전부</b>입니다. 이 기기의 공용 칸(s6_profile)과
+         섞지도, 거기 적지도 않습니다. 전에는 빈 칸을 공용 칸 값으로 남겨 두고 다시 공용 칸에 적어,
+         한 기기를 같이 쓰면 동료의 사진·한 줄 소개가 내 소개 장에 섞여 떴습니다. 빈 칸은 빈 칸입니다 */
+      var tx = function (v) { return ('' + (v == null ? '' : v)).trim(); };
+      var p = { name: tx(o.name), title: [tx(o.title), tx(o.org)].filter(Boolean).join(' · '), phone: tx(o.phone), email: tx(o.email),
+        intro: tx(o.motto), bio: tx(o.bio), specialties: tx(o.tags), photos: [o.photo || null, o.photo2 || null, o.photo3 || null] };
       if (typeof profileData === 'object' && profileData) {
         for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) profileData[k] = p[k];
       }
-      if (typeof presenterName !== 'undefined' && p.name) presenterName = p.name;
+      if (typeof presenterName !== 'undefined') presenterName = p.name;
       if (typeof applyProfile === 'function') applyProfile();
     } catch (e) { /* 소개가 안 들어와도 자료는 열려야 한다 */ }
   }
@@ -15536,12 +15742,19 @@ ${JSON.stringify(insurances.map(i => ({
      사장님 말씀 (2026-12-18) 「표지 봐봐」 — 「APEX 사업단」 이 위 상담 탭 밑에, 네 가지 소개가 아래 넘김 띠 밑에
      깔려 있었고, 「내 소개」 가 있으면 검은 STARRING 판이 왼쪽 절반을 비운 채 섰습니다.
      · s1Fit — 위 · 아래 붙박이 띠를 <b>재어서</b> 표지 여백(--s1t · --s1b)을 줍니다. 띠 높이를 여기 적어 두지 않습니다.
-     · STARRING 표지(apex-deck.js 가 #s1 에 붙임)는 오른쪽 칸(#s1Me)으로 옮깁니다 — 짓는 곳은 그대로 apex-deck.js 하나(5번).
+     · STARRING 표지(apex-deck.js 가 #s1 에 붙임)는 판 X1070 부터 다시 표지 전체를 씁니다(처음 그대로) — 오른쪽 칸(#s1Me)은 「내 소개」 가 없을 때만.
      · 🔑 API 단추는 ✏️ 이름 단추 오른쪽 끝에 붙습니다 — 이름이 길면 겹치던 자리.                        */
   (function () {
     var s1 = document.getElementById('s1'), me = document.getElementById('s1Me');
     if (!s1 || !me) return;
     function vis(e) { if (!e) return false; var c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && e.offsetWidth > 0; }
+      function s1WhyFill() {
+        const w = window.FAM_WHY, el = document.getElementById('s1Why'); if (!w || !el) return;
+        const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        el.innerHTML = '<div class="s1-why-q">“' + e(w.q) + '”</div><div class="s1-why-a">' + e(w.a) + '</div><ul>' +
+          w.rows.map(r => '<li><i>' + e(r[0]) + '</i><b>' + e(r[1]) + '</b><small>' + e(r[2]) + '</small></li>').join('') + '</ul>';
+        const bd = document.querySelector('#s1 .s1-bdg'); if (bd) bd.innerHTML = w.rows.map(r => '<li>' + e(r[1]) + '</li>').join('');
+      }
     function s1Fit() {
       var H = innerHeight, top = 0, bot = H;
       ['nameBtn', 'apiBtn', 'sectionTabs', 'hamBtn'].forEach(function (id) {
@@ -15551,23 +15764,58 @@ ${JSON.stringify(insurances.map(i => ({
         var e = document.getElementById(id); if (!vis(e)) return;
         var r = e.getBoundingClientRect(); if (r.top > H * 0.5) bot = Math.min(bot, r.top);
       });
-      s1.style.setProperty('--s1t', Math.round(top + 18) + 'px');
-      s1.style.setProperty('--s1b', Math.round(H - bot + 14) + 'px');
+      [s1, document.getElementById('s0')].forEach(function (el) { if (!el) return;
+        el.style.setProperty('--s1t', Math.round(top + 18) + 'px');
+        el.style.setProperty('--s1b', Math.round(H - bot + 14) + 'px'); });
+      tfaFit();
     }
+    /* 판 X1074 — 1번 장은 상담기록지 비율 그대로인 한 판(.tfa-st)을 띠 사이 빈자리에 맞춰 키웁니다. 폰은 CSS 가 한 줄로 다시 세웁니다 */
+    function tfaFit() {
+      var s0 = document.getElementById('s0'); if (!s0) return;
+      var pb = s0.querySelector('.tfa-pb'), st = s0.querySelector('.tfa-st'); if (!pb || !st) return;
+      if (innerWidth <= 900) {   /* 폰은 한 줄로 서되, 글꼴이 기계마다 달라 넘치면 그만큼만 줄입니다 */
+        s0.style.removeProperty('--tfa-k');
+        var kp = Math.min(1, (pb.clientHeight - 6) / st.offsetHeight);
+        if (kp < 1) s0.style.setProperty('--tfa-k', Math.max(.6, kp).toFixed(3));
+        return;
+      }
+      var fit = function () { return Math.min((pb.clientWidth - 80) / st.offsetWidth, (pb.clientHeight - 16) / st.offsetHeight, 1.25); };
+      s0.classList.remove('tfa-tight');
+      var k = fit();
+      if (k < .8) { s0.classList.add('tfa-tight'); k = fit(); }   /* 노트북처럼 키가 낮으면 덧말(세 걸음 아랫줄·◆ 줄)을 접어 글씨를 키웁니다 */
+      s0.style.setProperty('--tfa-k', Math.max(.4, k).toFixed(3));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tfaFit(); });
+    addEventListener('load', function () { tfaFit(); });
     function apiPlace() {
       var n = document.getElementById('nameBtn'), a = document.getElementById('apiBtn');
       if (!n || !a || !vis(n)) return;
       a.style.left = Math.round(n.getBoundingClientRect().right + 8) + 'px';
     }
+    /* 판 X1070 — STARRING 판은 옮기지 않습니다(처음 그대로 표지 전체). 예전에 옮겨 둔 것이 있으면 되돌립니다.
+       「왜 저에게」 칸은 판이 있으면 표지 바로 아래(#s1 의 자식)로, 없으면 왼쪽 보고서 칸 안으로 */
     function slot() {
-      var w = s1.querySelector(':scope > .apex-star-wrap');
-      if (w) me.appendChild(w);
+      var w = me.querySelector('.apex-star-wrap');
+      if (w) s1.appendChild(w);
+      var y = document.getElementById('s1Why'), rep = s1.querySelector('.s1-rep'), ft = rep && rep.querySelector('.s1-foot');
+      if (!y || !rep) return;
+      if (s1.classList.contains('apex-star')) { if (y.parentNode !== s1) s1.appendChild(y); }
+      else if (y.parentNode !== rep) rep.insertBefore(y, ft);
     }
-    new MutationObserver(function () { slot(); s1Fit(); }).observe(s1, { childList: true });
+    new MutationObserver(function () { slot(); s1Fit(); }).observe(s1, { childList: true, attributes: true, attributeFilter: ['class'] });
     var nb = document.getElementById('nameBtnLabel');
     if (nb) new MutationObserver(apiPlace).observe(nb, { childList: true, characterData: true, subtree: true });
     window.s1Fit = s1Fit;
-    function all() { slot(); apiPlace(); s1Fit(); }
+    /* 판 X1072 — 주소 꼬리표(#s1 · #s2 …)는 쪽 번호인데 장 id 와 이름이 겹칩니다. 1번 장(s0)을 끼운 뒤로 #s1 이 2번 장을 가리켜
+       브라우저가 옆 장(오른쪽으로 비켜 서 있는)으로 화면을 60px 밀었습니다. 판은 옆으로 움직일 일이 없으니 밀리면 바로 되돌립니다 */
+    /* 판 X1074 — 폰은 창이 아니라 판(#presentation)을 밀었습니다(잘라 둔 상자도 꼬리표로는 밀립니다). 둘 다 되돌립니다 */
+    var pres = document.getElementById('presentation');
+    function unSlide() { if (scrollX) scrollTo(0, scrollY); if (pres && (pres.scrollLeft || pres.scrollTop)) { pres.scrollLeft = 0; pres.scrollTop = 0; } }
+    addEventListener('scroll', unSlide, { passive: true });
+    if (pres) pres.addEventListener('scroll', unSlide, { passive: true });
+    addEventListener('hashchange', unSlide);
+    unSlide();
+    function all() { s1WhyFill(); slot(); apiPlace(); s1Fit(); }
     var d = new Date(), sd = document.getElementById('s1Date');
     if (sd) sd.textContent = d.getFullYear() + '. ' + String(d.getMonth() + 1).padStart(2, '0') + '.';
     addEventListener('resize', all);

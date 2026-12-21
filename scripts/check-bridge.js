@@ -198,8 +198,10 @@ const is = (c, m) => c ? ok(m) : no(m);
   const B = await page.evaluate(() => {
     var f = document.getElementById('sangdamFrame');
     var w = f.contentWindow, d = f.contentDocument;
+    /* 판 X1087 — 소개는 이제 기기 공용 칸(s6_profile)에 안 쌓인다(사람마다 따로).
+       그래서 공용 칸이 아니라 <b>상담자료가 실제로 쓰는 값</b>(profileData)을 잰다 */
     var prof = {};
-    try { prof = JSON.parse(w.localStorage.getItem('s6_profile') || '{}'); } catch (e) {}
+    try { prof = w.eval('typeof profileData === "object" && profileData ? profileData : {}') || {}; } catch (e) {}
     var badge = d.getElementById('apexLinkBadge');
     var got = [];
     try { got = w.s10ExportInsurances ? w.s10ExportInsurances() : []; } catch (e) {}
@@ -217,7 +219,7 @@ const is = (c, m) => c ? ok(m) : no(m);
   await page.waitForTimeout(500);
   const S = await page.evaluate(() => {
     var w = document.getElementById('sangdamFrame').contentWindow, p = {};
-    try { p = JSON.parse(w.localStorage.getItem('s6_profile') || '{}'); } catch (e) {}
+    try { p = w.eval('typeof profileData === "object" && profileData ? profileData : {}') || {}; } catch (e) {}
     return { after: p.name };
   });
   B.safeBefore = B.before; B.safeAfter = S.after;
