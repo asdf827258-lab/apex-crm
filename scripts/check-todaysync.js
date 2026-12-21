@@ -22,6 +22,26 @@ const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+/* ★ 「눌러도 아무 일 없는 자리」 — 걸개는 <b>여기 한 곳</b>입니다 (CLAUDE.md 8번).
+   클래스 이름(.qgo · .qwhy)을 못 박아 두었더니 판 X1114 에서 카드 속이 바뀌자 자가 울었습니다 —
+   앱은 멀쩡했고 자가 틀렸습니다. 그래서 <b>꼴이 아니라 결과</b>로 찾습니다:
+   글이 있고 · 눌리는 것이 아니고(단추·링크·onclick 조상 없음) · 손가락이 닿을 만한 크기. */
+const DEAD_SPOT = function (card) {
+  var NO = { BUTTON: 1, A: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, LABEL: 1, SUMMARY: 1 };
+  var all = card.querySelectorAll('*'), i, el, p, ok, r;
+  for (i = 0; i < all.length; i++) {
+    el = all[i];
+    if (el.children.length) continue;                       /* 글만 든 가장 안쪽 칸 */
+    if (!(el.textContent || '').replace(/\s+/g, '')) continue;
+    ok = true;
+    for (p = el; p && p !== card; p = p.parentElement)
+      if (NO[p.tagName] || p.getAttribute('onclick') || p.getAttribute('role') === 'button') { ok = false; break; }
+    if (!ok) continue;
+    r = el.getBoundingClientRect();
+    if (r.width >= 40 && r.height >= 10) return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }
+  return null;
+};
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 const head = t => console.log('\n' + t);
@@ -109,9 +129,12 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
       is(V && V.dock && V.same && /오늘 할 일|오늘 약속/.test(V.win) && /TA[\s\S]*AP[\s\S]*PC[\s\S]*CS/.test(V.win), '[4] 열자마자 오른쪽에 첫 카드 분(' + (V && V.nm) + ') · 오늘 할 일 띠 · 단계 띠 (창 ' + (V && V.dock) + ' · 같은 분 ' + (V && V.same) + ')');
       /* [5] */
       /* 사람처럼 — 카드 줄을 눌러 잡고(진짜 마우스 눌림) 옆으로 넘김. 다시 그릴 때 앱이 되살리는 scroll 과 다른 점이 「손이 닿았나」 입니다 */
-      const RB = await page.evaluate(() => { try { osGuideClose(); } catch (e) {} ['osGuideOvl', 'owOvl'].forEach(id => { const o = document.getElementById(id); if (o) o.remove(); });   /* 처음 한 번 뜨는 안내 덮개 */
-        const r = document.getElementById('hv2Rail'); r.scrollIntoView({ block: 'center' }); const q = (r.children[0].querySelector('.qgo') || r.children[0].querySelector('.qwhy')).getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; });   /* 눌러도 아무 일 없는 자리(「오른쪽 창에서 이어서」 글) */
-      await page.mouse.move(RB.x, RB.y); await page.mouse.down(); await page.mouse.up();
+      const RB = await page.evaluate((src) => { try { osGuideClose(); } catch (e) {} ['osGuideOvl', 'owOvl'].forEach(id => { const o = document.getElementById(id); if (o) o.remove(); });   /* 처음 한 번 뜨는 안내 덮개 */
+        const r = document.getElementById('hv2Rail'); r.scrollIntoView({ block: 'center' });
+        return (new Function('return (' + src + ')'))()(r.children[0]);   /* 눌러도 아무 일 없는 글자리 — 걸개는 맨 위 DEAD_SPOT 한 곳 */
+      }, DEAD_SPOT.toString());
+      is(!!RB, '[5-전] 카드 안에 눌러도 아무 일 없는 글자리가 있다' + (RB ? '' : ' ← 못 찾음'));
+      if (RB) { await page.mouse.move(RB.x, RB.y); await page.mouse.down(); await page.mouse.up(); }
       await page.evaluate(() => { const r = document.getElementById('hv2Rail'); r.scrollLeft = 2 * (r.children[0].offsetWidth + 10); });
       await page.waitForTimeout(1800);
       V = await view();

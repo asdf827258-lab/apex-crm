@@ -47,6 +47,7 @@
   var SEL = null;                     /* 이번 주 — 고른 날(0=월) */
   var MOPEN = false, MG = {};         /* ☰ 다른 메뉴 */
   var RT_PICK = null;                 /* 🗺 오늘 어디로? — 고른 동네(이 화면이 떠 있는 동안만 · 판 X658) */
+  var RT_F = false;                   /* 🗺 그 동네 분들만 차례로 — 「지금 이분」 을 그 동네로만 좁힙니다 (판 X1113) */
   var GOAL_TRY = 0;
 
   function el(id) { return g.document.getElementById(id); }
@@ -268,6 +269,21 @@
       '.hv2 .stm{margin:4px 0 2px;padding:11px 4px 2px;border-top:1px solid var(--line2)}',
       /* 📋 판 X1063 — 맨 위 단계별 카드 · 머리 🎯 목표 칩 */
       '.hv2 .hv2-stm{background:#fff;border-radius:var(--r);padding:6px 10px 4px;margin-top:10px}.hv2 .hv2-stm .stm{margin:0;border-top:0;padding-top:8px}',
+      /* 📋 판 X1090 — <b>따라가는 중에는 단계별이 몸을 줄입니다.</b> 재어 보니 단계별이 291~298px 를 먹어
+         노트북(720) · 폰에서 「✅ 했어요」 가 <b>화면 밖</b>이었습니다 — 따라갈 수가 없습니다.
+         사장님 두 말씀이 부딪힌 자리입니다(2026-12-19 「단계별 맨위로 하고」 · 2026-12-20 「따라만 가면」).
+         ★ 접는 것은 <b>아랫단(목표 · 오늘 N분 · N월)</b> 뿐이고 <b>단계 이름과 사람 수는 그대로</b> 섭니다 —
+           누르면 그 단계로 좁혀지는 길도 그대로입니다 (6번). 「그냥 볼게요」 로 끄면 바로 다 돌아옵니다. */
+      '.hv2 .hv2-stm.hfw-slim .stm-r button small{display:none}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-r button{padding:8px 10px;gap:2px}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-r button b{font-size:19px}' +
+      '.hv2 .hv2-stm.hfw-slim .stm-h span{display:none}' +
+      '.hv2 .hv2-stm.hfw-slim .pcbar{display:none}' +
+      /* 📊 판 X1105 — 따라가는 중에는 <b>12월 줄도 같이 접습니다</b>. 그 줄이 서 있으면 390×667 작은
+         폰에서 「했어요 · 못 했어요」 가 <b>y697 — 화면 밖</b>으로 밀려 나갑니다(check-gone ④e 가 그 자리에서
+         울었습니다). 「따라만 가면」 이려면 누를 것이 늘 눈에 있어야 합니다.
+         ★ 지우는 게 아니라 <b>따라가는 동안만</b> 접힙니다 — 「그냥 볼게요」 로 끄면 바로 돌아옵니다 (6번). */
+      '.hv2 .hv2-stm.hfw-slim .act.stmmon{display:none}',
       '.hv2 .stm-h{flex-wrap:wrap;align-items:center;padding-bottom:6px}.hv2 .hv2-stm .stm-h span{order:3;flex:1 1 100%;text-align:left}'+
       '.hv2 .stm-goal{flex:none;margin-left:auto;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:var(--blue-l);color:var(--blue);font:inherit;font-size:15px;font-weight:800;white-space:nowrap}',
       '.hv2 .stm-goal.ok{background:var(--green-l);color:var(--green)}.hv2 .stm-goal.no{background:#FFF4E6;color:#B45309}',
@@ -300,6 +316,14 @@
       '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
       '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
       '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
+      /* 📊 판 X1105 — 아랫줄은 <b>머리글로</b> 가릅니다. 줄머리(.lgd)로 갈랐더니 40px 가 칸 너비를
+         빼앗아 글씨가 12~13px 로 쪼그라들고 단추가 터졌습니다(check-bigtext 가 그 자리에서 울었습니다).
+         칸은 다섯 칸 그대로 두고, 「지금」 은 칸 머리글이 · 「12월」 은 이 줄 머리글이 말합니다 (8번). */
+      '.hv2 .stm .act.stmmon{margin-top:12px}.hv2 .stm .act.stmmon .act-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 2px 6px}',
+      '.hv2 .stm .act.stmmon .act-h b{font-size:16px;font-weight:800;color:var(--ink)}.hv2 .stm .act.stmmon .act-h span{font-size:15px;font-weight:600;color:var(--sub)}',
+      '.hv2 .stm .act.stmmon .act-r.act5 button{min-height:80px;justify-content:flex-start;padding-top:9px}',
+      /* ✂ 판 X1105 — 「목표 10」 이 세 줄로 접혀 칸마다 숫자 높이가 어긋났습니다. 한 줄로 못 박고 위로 붙입니다. */
+      '.hv2 .stm .act.stmmon small.gl{color:var(--sub2);font-weight:700;white-space:nowrap;letter-spacing:-.4px}',
       '.hv2 .stm .act-r.act5 button{min-height:64px;background:#F7F9FC}.hv2 .stm .act-r.act5 em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
       '.hv2 .stm .act-r.act5 button{position:relative}.hv2 .stm .act-r.act5 b{font-size:21px}.hv2 .stm .act-r.act5 small{font-size:12px}',
       /* 📝 PC 띠 — 표 바로 밑 한 줄(누르면 PC 한 판) */
@@ -494,8 +518,13 @@
       '.hv2 .dock button{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;text-align:center}',
       '.hv2 .dock button:active{background:var(--blue-l);color:var(--blue)}',
       '.hv2 .dock .e{font-size:18px}',
-      '#hv2{padding-bottom:64px}',
-      '@media(min-width:1101px){.hv2 .dock{position:sticky;left:auto;right:auto;bottom:16px;margin-top:12px}#hv2{padding-bottom:0}}',
+      '#hv2{padding-bottom:64px;padding-bottom:max(64px,var(--jvb-h,0px))}',
+      '.hv2 .list.rt5{scroll-margin-bottom:calc(18px + var(--jvb-h,0px));scroll-margin-top:12px}',
+      '.hv2 .list.rt5 .rt-go{display:block;width:100%;margin:10px 0 2px;padding:13px 14px;border:0;border-radius:var(--t-r-btn,15px);background:var(--t-point,#1A56DB);color:#fff;font-size:16px;font-weight:800;letter-spacing:-.3px;cursor:pointer;font-family:inherit}',
+      '.hv2 .list.rt5 .rt-go i{font-style:normal;opacity:.82;font-weight:700;margin-left:4px}',
+      '.hv2 .list.rt5 .rt-go.on{background:var(--t-card,#fff);color:var(--t-point,#1A56DB);box-shadow:inset 0 0 0 1.5px var(--t-point,#1A56DB)}',
+      '.hv2 .list.rt5 .rt-go:active{filter:brightness(.94)}',
+      '@media(min-width:1101px){.hv2 .dock{position:sticky;left:auto;right:auto;bottom:16px;margin-top:12px}#hv2{padding-bottom:0;padding-bottom:var(--jvb-h,0px)}}',
       /* 판 X591 — 사장님 말씀 「컴퓨터 버전은 한줄로만 세우지말고 11월 상품전략 이하 내용은 오른쪽으로 배치해서 한눈에」
          왼쪽 = 인사 ~ 지금 이분 · 오른쪽 = 🧭 상품전략 ~ ☰ 다른 메뉴. 폰 · 좁은 창은 예전처럼 한 줄(왼쪽 다음 오른쪽 = 예전 차례 그대로). */
       '@media(min-width:1101px){.hv2{max-width:1180px}.hv2 .hv2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}.hv2 .hv2-c{min-width:0}.hv2 .hv2-c>:first-child,.hv2 .hv2-c>.hv2-b:first-child>:first-child{margin-top:0}.hv2 .hv2-c.sp{display:flex;flex-direction:column;justify-content:space-between}}',
@@ -507,6 +536,40 @@
       '.hv2 .jv-t small{font-size:13px;color:var(--sub2)}',
       '.hv2 .jv-gap{display:block;font-style:normal;font-size:13px;font-weight:700;color:#F04452;margin:2px 0 1px}',
       '.hv2 .jv-gap.w{color:var(--sub2);font-weight:600}',
+      /* 🙋 판 X1088 — 오늘 따라가기 (hfw) · 색·모서리·글꼴은 <b>본체 토큰 그대로</b> (사장님 「토큰과 클래스는 반드시 한 곳에만」) */
+      '.hv2 .hfw{margin:20px 2px 2px;padding:16px 16px 14px;border-radius:var(--t-r,20px);background:var(--t-card,#fff);border:1px solid var(--t-line,#E5E8EB)}',
+      '.hv2 .hfw.ask{background:var(--t-point,#1A56DB);border-color:var(--t-point,#1A56DB);color:#fff}',
+      /* ✂ 판 X1105 — 묻는 판은 좀 더 바짝. 아래에 카드가 이어 서므로 해마다 놓아 두면 두 번 띄웁니다. */
+      '.hv2 .hfw.ask{margin-top:14px;padding:13px 14px 12px}',
+      '.hv2 .hfw.ask>b{font-size:18px}',
+      '.hv2 .hfw.ask .hfw-b{margin-top:11px}',
+      '.hv2 .hfw.ask b,.hv2 .hfw.ask span,.hv2 .hfw.ask em{color:#fff}',
+      '.hv2 .hfw>b{display:block;font-size:19px;font-weight:800;line-height:1.35}',
+      '.hv2 .hfw>span{display:block;margin-top:6px;font-size:15px;font-weight:600;line-height:1.5;opacity:.95}',
+      '.hv2 .hfw>span em,.hv2 .hfw>em{display:block;margin-top:4px;font-style:normal;font-size:15px;font-weight:600;opacity:.88}',
+      '.hv2 .hfw>small{display:block;margin-top:6px;font-size:15px;font-weight:600;color:var(--t-sub,#6B7684)}',
+      '.hv2 .hfw-b{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}',
+      '.hv2 .hfw-b button{flex:1 1 150px;min-height:48px;border:0;border-radius:var(--t-r-btn,15px);font-size:17px;font-weight:800;cursor:pointer}',
+      '.hv2 .hfw-b .go{background:#fff;color:var(--t-point,#1A56DB)}',
+      '.hv2 .hfw-b .gr{flex:0 1 120px;background:rgba(255,255,255,.18);color:#fff;font-weight:700}',
+      '.hv2 .hfw.run{padding:12px 14px 14px}',
+      '.hv2 .hfw-r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.hv2 .hfw-r1>b{flex:1 1 auto;font-size:17px;font-weight:800;line-height:1.4}',
+      '.hv2 .hfw.run>em{display:block;margin-top:6px;font-style:normal;font-size:15px;font-weight:600;color:var(--t-sub,#6B7684)}',
+      '.hv2 .hfw-n{flex:0 0 auto;padding:5px 11px;border-radius:999px;background:var(--t-point,#1A56DB);color:#fff;font-size:15px;font-weight:800}',
+      '.hv2 .hfw-n b{color:#fff;font-size:17px;font-weight:900}',
+      '.hv2 .hfw-x{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid var(--t-line,#E5E8EB);border-radius:var(--t-r-btn,15px);background:transparent;color:var(--t-sub,#6B7684);font-size:15px;font-weight:700;cursor:pointer}',
+      '.hv2 .hfw.end{text-align:center;background:#E8F3FF;border-color:#C9E0FF}',
+      '.hv2 .hfw.end>b{font-size:21px}',
+      '.hv2 .hfw-go{display:flex;gap:8px;margin-top:12px}',
+      '.hv2 .hfw-go button{flex:1;min-height:52px;border:0;border-radius:var(--t-r-btn,15px);font-size:17px;font-weight:800;cursor:pointer}',
+      '.hv2 .hfw-go .y{background:var(--t-point,#1A56DB);color:#fff}',
+      '.hv2 .hfw-go .n{flex:0 0 40%;background:var(--t-bg,#F2F4F6);color:var(--t-sub,#6B7684)}',
+      '.hv2 .c6rail.hfw-top{margin:10px 0 14px;border-radius:var(--t-r,20px);overflow:hidden}',
+      '.hv2 .c6rail.hfw-top .hfw{margin-top:0}',
+      '.hv2 .hfw.re{display:flex;align-items:center;gap:10px;padding:10px 12px}',
+      '.hv2 .hfw.re button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--t-point,#1A56DB);border-radius:var(--t-r-btn,15px);background:#fff;color:var(--t-point,#1A56DB);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}',
+      '.hv2 .hfw.re>span{flex:1 1 180px;margin-top:0;font-size:15px;font-weight:600;color:var(--t-sub,#6B7684)}',
       /* 지금 이분 */
       '.hv2 .qhd{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}',
       '.hv2 .qhd b{font-size:18px;font-weight:800}',
@@ -535,6 +598,21 @@
       '.hv2 .qdoor{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF8E6;font-size:14.5px;line-height:1.5;color:var(--ink,#191F28);font-weight:600}',
       '.hv2 .qdoor small{display:flex;justify-content:flex-end;margin:-4px -6px -8px 0;font-size:13px;color:var(--sub2);font-weight:600}',
       '.hv2 .qdoor small button{flex:0 0 auto;display:inline-flex;align-items:center;padding:0 6px!important;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
+      /* 💬 판 X1106 — 「보낼 말 고르기」 는 왼쪽, 「더 보기」 는 오른쪽 (margin-right:auto — 더 보기만 있을 때는 예전처럼 오른쪽 그대로). 색은 이 줄이 쓰던 #1B64DA 한 곳 */
+      '.hv2 .qdoor small .qpick{margin-right:auto;padding:5px 11px!important;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800}',
+      '.hv2 .tl-m{float:right;margin-left:8px;width:30px;height:30px;border-radius:9px;background:#EAF1FF;color:#1B64DA;font-size:14px;border:0;cursor:pointer}',
+      '.hv2 .li-w{display:flex;align-items:stretch;gap:6px}',
+      '.hv2 .li-w .li{flex:1 1 auto;min-width:0}',
+      '.hv2 .li-m{flex:0 0 auto;align-self:center;width:40px;height:40px;border-radius:12px;background:#EAF1FF;color:#1B64DA;font-size:17px;border:0;cursor:pointer}',
+      '.hv2 .qpick-r{display:flex;justify-content:flex-end;margin-top:8px}',
+      '.hv2 .qpick-r .qpick{padding:7px 13px;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800;border:0;cursor:pointer}',
+      /* 📋 판 X1114 — 「오늘 이분께」 + 「열어 볼 칸」. 글씨는 15px 밑으로 안 내려갑니다(판 X1071) · 색은 이 화면이 쓰던 #1B64DA 한 곳 */
+      '.hv2 .qdo{margin:10px 0 0;padding:11px 12px;border-radius:12px;background:#F4F7FF;border:1px solid #DCE6FB}',
+      '.hv2 .qdo-t{font-size:15px;line-height:1.5;font-weight:600;color:var(--ink,#191F28)}',
+      '.hv2 .qdo-t b{font-size:15px;font-weight:800;color:#1B64DA;margin-right:3px}',   /* ★ 같은 줄에 — 블록으로 세우면 16장이 저마다 한 줄씩 더 길어져 아래쪽 바닥을 넘습니다(check-lowtrim [6]) */
+      '.hv2 .qdo-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}',
+      '.hv2 .qdo-r button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:0 6px;white-space:nowrap;border:1px solid #CBD9F7;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:800;color:#1B64DA;cursor:pointer}',
+      '.hv2 .qdo-r button i{font-style:normal;font-size:16px}',
       '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
       '.hv2 .qb2 .go,.hv2 .qb2 .gr{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;border:0}',
       '.hv2 .qb2 .go{flex:1;background:var(--blue,#3182F6);color:#fff}.hv2 .qb2 .gr{flex:0 0 112px;background:#F2F4F6;color:var(--sub,#4E5968)}',
@@ -805,9 +883,9 @@
       '.hv2 .hv2-fh .ic{font-size:22px;flex:none}',
       '.hv2 .hv2-fh .tx{flex:1;min-width:0}',
       '.hv2 .hv2-fh .tx b{display:block;font-size:15px;font-weight:800}',
-      '.hv2 .hv2-fh .tx small{display:block;font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}',
+      '.hv2 .hv2-fh .tx small{display:block;font-size:15px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}',
       /* 판 X819 — 「펼치기 ▾」 를 <b>눌러지게 보이는 단추</b>로(작은 ▾ 하나라 누르는 자리인 줄 몰랐음) · 줄 전체도 그대로 눌림 */
-      '.hv2 .hv2-fh .ar{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:var(--blue-l);color:var(--blue);font-size:14px;font-weight:800;white-space:nowrap}',
+      '.hv2 .hv2-fh .ar{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:var(--blue-l);color:var(--blue);font-size:15px;font-weight:800;white-space:nowrap}',
       '.hv2 .hv2-f.on .hv2-fh .ar{background:var(--line2);color:var(--sub2)}',
       '.hv2 .hv2-f:not(.on)>.hv2-fb{display:none}',
       '.hv2 .hv2-fb{padding:0 8px 10px;border-top:1px solid var(--line2)}',
@@ -860,7 +938,7 @@
       '#hv2 .stm-h span,#hv2 .stm .stm-r.stm1 em,#hv2 .stm .stm-r.stm1 small,#hv2 .stm .stm-r.stm1 b i,#hv2 .stm-r em,#hv2 .stm-r small,#hv2 .stm-r b i,' +
         '#hv2 .c6f-s,#hv2 .c6f-p,#hv2 .c6x-t small,#hv2 .c6x-l,#hv2 .qhd span,#hv2 .qwhere,#hv2 .qwhere button,#hv2 .qdoor small,#hv2 .qdoor small button,#hv2 .qsit .k,#hv2 .qsit button,' +
         '#hv2 .tlx-r button small,#hv2 .tlx-m button small,#hv2 .tlx-e,#hv2 .jv-t small,#hv2 .jv-gap,#hv2 .qnews b,#hv2 .qnews i,#hv2 .qnews span,#hv2 .hv2-my small,' +
-        '#hv2 .stm-r small.mo b,#hv2 .pcbar span,#hv2 .pcbar span i,#hv2 .tlx-r button,#hv2 .qtop .av,#hv2 .c6x-b,#hv2 .qdoor,#hv2 .qdoor b,#hv2 .qnv button,#hv2 .qsit .no{font-size:15px!important}',
+        '#hv2 .stm .act-r.act5 em,#hv2 .stm .act-r.act5 small,#hv2 .stm .act-r.act5 b,#hv2 .stm .act-r.act5 small.gl,#hv2 .stm-r small.mo b,#hv2 .pcbar span,#hv2 .pcbar span i,#hv2 .tlx-r button,#hv2 .qtop .av,#hv2 .c6x-b,#hv2 .qdoor,#hv2 .qdoor b,#hv2 .qnv button,#hv2 .qsit .no{font-size:15px!important}',
       /* 글씨가 커져 좁은 칸이 터지지 않게 — 단계 칸 「/ 목표 10」 은 한 줄 · 600클럽 머리 제목이 안 잘리게 · 일정 칩은 조금 좁게 */
       '#hv2 .stm .stm-r.stm1 em{letter-spacing:-.4px;line-height:1.25}#hv2 .stm .stm-r.stm1 small,#hv2 .stm .stm-r.stm1 b i{letter-spacing:-.4px;line-height:1.25;white-space:nowrap}#hv2 .stm .stm-r.stm1 button{padding-left:0;padding-right:0}',
       '#hv2 .cms.c6f .mis-r.cms-b{gap:8px}#hv2 .cms.c6f .cms-b .mis-c{width:38px;height:38px;flex:none}#hv2 .c6f-p{padding:2px 7px;letter-spacing:-.3px}#hv2 .cms.c6f .mis-t b{letter-spacing:-.4px}',
@@ -1138,12 +1216,41 @@
     return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.appt && String(r.appt).slice(0, 10) === ds && (!w || r.who === w); })
       .sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; });
   }
-  function misCalls() {
-    var w = who() || T(function () { return g.arMyId(); }, ''), td = ymdPlus(0), n = 0;
+  /* ══ 📞 <b>그날 몇 통 걸었나 — 묻는 곳은 여기 하나</b> (판 X1078) ══════════════
+     사장님 말씀 (2026-12-20) 「오늘 이분하고 오늘 활동량하고 맞추어서 … 컴퓨터에서
+     편안하게 <b>따라만 가도 고객 관리가 되는</b> 완벽한 시스템을 만들고 싶어」.
+
+     ⚠ 재어 보니 <b>따라만 가면 활동량이 0 그대로</b>였습니다. 오른쪽 고객 창에서
+       「통화됐어요 → 남기기」 를 눌러도 600클럽은 <b>0 / 30P</b> 였습니다 —
+       그 기록은 <b>고객 창 접촉기록</b>(mlogRows src 'cli')에 남는데, 여기서는
+       <b>배정 줄 통화 장부</b>(AR.calls)만 세고 있었기 때문입니다.
+     ⚠ 그래서 한 화면이 같은 창의 같은 손짓에 <b>두 답</b>을 냈습니다 —
+       「🤝 만났어요」 는 600클럽에 오르고(yrvDay 가 mlogRows 를 읽습니다)
+       「☎️ 통화됐어요」 는 안 올랐습니다. 같은 자리에서 같게 세야 합니다 (0-1번).
+     ★ <b>두 번 세지 않습니다</b> — mlogRows 는 배정 줄 통화를 src 'db' 로 따로
+       담아 주므로 <b>'cli' 만</b> 봅니다. 「DB 상담은 통화로 이미 셌으니 또 안 셈」
+       이라는 이 파일의 본래 규칙 그대로입니다 (5번).
+     ★ 통화로 치는 갈래는 <b>전화 · 부재 · 거절</b>입니다 — 배정 줄 장부가 부재 ·
+       상담 · 거절을 모두 한 통으로 세는 것과 같습니다. 카톡 · 문자는 통화가
+       아니고, 만남은 <b>만남</b>으로 따로 셉니다(여기서 또 세면 겹칩니다).
+     ★ <b>모르면 모른다</b>고 합니다 (1번) — 배정 줄을 아직 못 읽었으면 null.
+       접촉기록을 못 읽는 것은 0 이 아니라 <b>안 보탬</b>입니다.
+     ★ 오늘(misCalls)과 어제 돌아보기(yrvDay)가 <b>이 자 하나</b>를 부릅니다 —
+       따로 세던 탓에 같은 날 수가 갈릴 자리였습니다 (5번). */
+  var C6_CALL_KG = { '전화': 1, '부재': 1, '거절': 1 };
+  function c6CallsOn(ds) {
+    var w = who() || T(function () { return g.arMyId(); }, ''), n = 0;
     if (!T(function () { return g.AR.loaded; }, false)) return null;
-    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === td && (!w || c.w === w)) n++; });
+    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === ds && (!w || c.w === w)) n++; });
+    var ML = T(function () { return g.mlogRows(String(ds).slice(0, 7)); }, null);
+    if (ML) ML.forEach(function (x) {
+      if (!x || x.src !== 'cli' || x.d !== ds) return;
+      if (w && x.who && x.who !== w) return;
+      if (C6_CALL_KG[T(function () { return g.mlogKg(x.how); }, '')]) n++;
+    });
     return n;
   }
+  function misCalls() { return c6CallsOn(ymdPlus(0)); }
   /* 🏆 판 X708 — 600클럽 활동량 (사장님 말씀 2026-12-03 「자비스가 적었어요는, 오늘 꼭 해야할 미션
      600클럽에 맞추어서 활동 권유 세팅 … 전화 10통 카톡 10건은 빼버리고 활동량을 권유해줘 —
      무조건 활동량을 관리하는게 목표야」).
@@ -1501,6 +1608,18 @@
     for (var i = 0; i < STM.length; i++) if (STM[i].st.indexOf(st) >= 0) return STM[i].k;
     return '';
   }
+  /* 📌 판 X1103 — <b>총 현재현황</b>: <b>지금</b> 그 단계에 계신 분을 다섯으로 가릅니다.
+     사장님 말씀 (2026-12-21) 「단계별 클릭하면 <b>총 현재현황 / 이번달현황 그냥 분리해</b>,
+     눌러서 <b>명단이 안나와서 너무 답답해</b>」.
+     ★ 단계 뜻은 <b>stmKeyOf 한 곳</b>입니다 (5번) — 여기서 다시 가르지 않습니다.
+     ★ 「오늘 챙길 분」(stmRows)과 <b>다른 수</b>입니다. 그래서 줄머리에 <b>「지금」</b> 이라고
+       적습니다 — 한 화면이 같은 물음에 두 답을 하지 않게 (0-1번).
+     ★ 보고 있는 분(who)만 — 배정 줄을 거르는 자는 actData 하나입니다. */
+  function stmBook(db) {
+    var o = { ta: [], ap: [], pc: [], pdel: [], cs: [] };
+    (db || []).forEach(function (r) { if (!r || !r.id) return; var k = stmKeyOf(r.stage); if (o[k]) o[k].push(r); });
+    return o;
+  }
   function stmGap(k) { return gapWho(function (q, r) { return r.sk === k; }); }
   /* 빈칸 줄(jvGaps)에서 고른 분들을 <b>한 분 한 줄</b>로 묶는 곳 — 단계(stmGap) · 미션(misGap)이 같이 씁니다 (5번) */
   function gapWho(pick) {
@@ -1595,12 +1714,17 @@
       if (gl && c >= gl) cls.push('ok');
       if (o) cls.push('late');
       /* 🧭 판 X1058 — F 누르면 「지금 이분」 이 그 단계 분들만(다시 누르면 전체) · 한 판(남은 · 마친 · 밀린)은 좁힌 머리의 「📋 한눈에」 (판 X825 stmPop 그대로) */
-      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
+      /* 📋 판 X1103 — ① 큰 수는 <b>지금 이 단계에 계신 분</b>(총 현재현황) ② 누르면 <b>명단</b>(stmPop).
+         여태 큰 수가 「오늘 챙길 분」 이고 그 밑에 「12월 N」 이 끼어 있어 <b>한 칸에 수가 셋</b>이었고,
+         눌러도 「지금 이분」 만 좁혀져 <b>명단이 안 나왔습니다</b> — 사장님 말씀 2026-12-21.
+         ★ 좁히는 길은 <b>그 판 안</b>에 그대로 있습니다(「▶ 지금 이분에서 이분들만 차례로」) — 길을 안 지웁니다 (6번).
+         ★ 배정 줄을 아직 못 읽었으면 <b>옛 수(오늘 챙길 분)</b>를 그대로 적고 「오늘」 이라고 말합니다 (1번). */
+      var bk = (AD && AD.now && AD.now[m.k]) ? AD.now[m.k].length : null;
+      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stmPop(\'' + m.k + '\')">' +
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
-        '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
+        '<b>' + (bk == null ? num : bk) + '<i>' + (bk == null ? ' 오늘' : '명') + '</i></b>' +
         '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +   /* 오늘 · 밀린 을 한 수로 안 뭉갬(0-1번) */
-        (monN(m.k) != null ? '<small class="mo">' + mo + ' <b>' + monN(m.k) + '</b></small>' : '') +
-        '</button>';   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
+        '</button>';   /* 📅 「12월 N」 은 아래 <b>따로 한 줄</b>로 섭니다 (판 X1103) */   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
     }).join('');
     var f = STM_F ? stmOf(STM_F) : null;
     /* ⚠ 「다섯 단계 N분」 이라고 <b>무엇을 센 수인지</b> 적습니다. 바로 아래 「지금 이분」 의
@@ -1609,11 +1733,34 @@
     return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
       /* 🤖 판 X1007 — 합계 「N분」 · 「정보 빈칸 N분」 은 뺌(사람 수는 인사 한 줄, 빈칸은 어제 돌아보기 🛰 줄 한 곳 · 목각 ①).
          ★ 칸마다 수는 그대로 서므로 <b>그 수가 무엇인지</b>는 남깁니다 — 「다섯 단계 · 오늘 챙길 분」 (0-1번 · check-stmis) */
-      (tot ? '다섯 단계 · 오늘 챙길 분 · 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span>' + T(stmGoalHtml, '') + '</div>' +   /* 🎯 판 X1063 C — 목표 한 곳 */
+      (AD && AD.now ? '지금 이 단계에 계신 분 · <b>누르면 명단</b>' : (tot ? '다섯 단계 · 오늘 챙길 분 · 누르면 명단' : '이 다섯 단계에 오늘 챙길 분은 없어요')) + '</span>' + T(stmGoalHtml, '') + '</div>' +   /* 🎯 판 X1063 C — 목표 한 곳 */
       /* 📋 판 X1039 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
-      '<div class="stm-r stm1">' + h + '</div>' + T(function () { return pcBarHtml(); }, '') +
+      /* 🏷 판 X1103 — 줄머리 <b>「지금」 · 「12월」</b> (판 X1039 의 .lgd 칸을 도로 세웁니다).
+         수만 두 줄로 나란히 두면 <b>어느 줄이 무엇인지</b>를 칸마다 적어야 합니다 — 줄머리 한 번이면 됩니다 (0-1번). */
+      '<div class="stm-r stm1">' + h + '</div>' + stmMonRow(AD, mo) + T(function () { return pcBarHtml(); }, '') +
       /* 🧭 판 X1063 D — 「단계마다 여는 메뉴 · 도구에서 흐름으로」 줄은 뺌(도구 화면 흐름판 tgFocus 가 그대로 · 같은 길을 두 곳에 안 둠) */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
+  }
+  /* 📅 판 X1103 — <b>이번달현황</b>을 같은 차례로 <b>따로 한 줄</b>.
+     판 X1015 가 세웠던 그 줄이고 CSS(.act-r.act5)도 그대로 있습니다 — 판 X1058 이 단계 칸 안
+     「12월 N」 으로 접어 넣으면서 한 칸에 수가 셋이 됐습니다. 사장님 말씀대로 <b>도로 가릅니다</b>.
+     ★ 수도 명단도 <b>actData · actSheet 한 곳</b>입니다 (5번) — 여기서 새로 세지 않습니다.
+     ★ 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마」 — 그 네 칸이 여기 다섯으로 섭니다. */
+  /* ✂ 판 X1105 — 글씨를 15px 로 올리면 「제안·청약」 은 68px 칸을 넘습니다. 두 글자로 줄이되,
+     단추 속 숨은 글(em)에는 <b>단계 이름 그대로</b> 남아 읽어 주는 기계가 제대로 읽습니다. */
+  var MON_LAB = { ta: '통화', ap: '약속', pc: '제안', pdel: '전달', cs: '관리' };
+  function stmMonRow(AD, mo) {
+    if (!AD) return '';
+    return '<div class="act stmmon"><div class="act-h"><b>📊 ' + E(mo) + ' 한 일</b><span>이번 달 · 누르면 명단</span></div><div class="act-r act5">' +
+      STM.map(function (m) {
+        var n = T(function () { return m.k === 'ta' ? AD.taN : m.k === 'ap' ? AD.ap.length : m.k === 'pc' ? AD.pc.length : m.k === 'pdel' ? AD.pdel.length : m.k === 'cs' ? AD.cs.length : null; }, null);
+        /* 🎯 판 X1105 — 「목표 N」 은 <b>이번 달 수</b>라 이 줄에 붙입니다. 윗줄(지금 몇 명)에 붙여 두었더니
+           「지금 3명 · 목표 10」 이 돼 <b>같은 칸에 두 달의 수</b>가 섬였고, 글도 칸을 넘어 터졌습니다 (0-1번). */
+        var gl = T(function () { return m.goal ? m.goal() : 0; }, 0);
+        return '<button type="button" onclick="HOME_V2.act(\'' + m.k + '\')"><em>' + m.e + ' ' + E(m.t) + '</em>' +
+          '<b>' + (n == null ? '–' : n) + '</b><small>' + E(MON_LAB[m.k] || '') + '</small>' +
+          (gl ? '<small class="gl">목표 ' + gl + '</small>' : '') + '</button>';
+      }).join('') + '</div></div>';
   }
   /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
   function stmOffHtml(m, off) {
@@ -1657,7 +1804,7 @@
     });
     /* 판 X858 — PC · CS 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 「CS」 = 청약 중 → PC · 계약완료 · 증권전달 · 소개완료 → CS) */
     var pk = function (r) { return T(function () { return g.APEX_STAGE.posOf(r.stage || '미접촉', r.cAt).k; }, ''); };
-    return { ym: ym, by: by, ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
+    return { ym: ym, by: by, now: stmBook(db), ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
       ap: db.filter(function (r) { return r.appt && String(r.appt).slice(0, 7) === ym; }).sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; }),
       pc: db.filter(function (r) { return pk(r) === 'PC'; }), cs: db.filter(function (r) { return pk(r) === 'CS'; }), won: db.filter(function (r) { return String(r.cAt || '').slice(0, 7) === ym; }),
       /* 📜 판 X1015 — 12월 증권 전달 = 증권 전달일(pAt · policy_sent_at)이 이번 달인 분. 적힌 날짜만 셈 — 날짜가 없으면 안 셈(지어내지 않음 · 1번) */
@@ -1989,6 +2136,12 @@
     /* 🗜 판 X1064 안 B — 📞 고객관리 + 600클럽이면 안 섬: 바로 밑 「지금 이분」 카드가 곧 그 일이라 같은 말이 두 번 섰음
        (다듬을 것은 맨 위 어제 돌아보기가 말함) · 낮 · 퇴근의 다른 일은 한 줄로 그대로 */
     if (m.j === 'call' && T(function () { return c6Data(); }, null)) return '';
+    /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      
     if (tu && say && say.t) say = { t: '✏️ ' + tu[2] + ' · ' + say.t };
     return '<button type="button" class="now1" onclick="HOME_V2.mis(' + k + ')"><span class="now1-t"><span class="now1-s">' + sl.e + ' ' + E(sl.t) + ' · 지금 할 일</span> ' +
       '<b>' + m.e + ' ' + E(m.t) + '</b><small>' + E(say && say.t ? say.t : S[k].sub) + '</small></span><span class="ar">›</span></button>';
@@ -2738,14 +2891,25 @@
   }
   function cardHtml(x, i) {
     var key = Q(x.key), nm = nameOf(x), stg = x.kt || T(function () { return g.hmOrdOf(x.k).t; }, '') || '';
-    var why = T(function () { return g.hmWhy(x); }, '') || E(x.s || '');
-    var dk = qlOn(), sk1 = !dk && typeof g.cusOverTry === 'function';   /* 🗜 판 X1064 안 B — 「뒤로」 는 이름 옆 작은 단추(밑 한 줄을 안 씀) */
+    /* 📋 판 X1114 — 「왜 지금」 과 「뭐 할지」 를 <b>갈라 둘니다</b>.
+       ⚠ 여태는 한 줄이었습니다 — hmWhy 가 비면 그 자리에 <b>할 일(x.s)</b> 이 그냥 들어았고,
+         그래서 카드마다 「📋 오늘 이분께」 라벨이 붙었다 안 붙었다 했습니다(재어 보니 16장 중 4장).
+       ★ 이제 「왜」 는 hmWhy 가 말할 때만 서고, 「뭐 할지」 는 <b>늘 같은 자리</b>(qdo)에 섭니다. */
+    var w0 = T(function () { return g.hmWhy(x); }, '') || '';
+    var why = w0 || E(x.s || '');
+    /* 🗜 판 X1064 안 B — 「뒤로」 는 이름 옆 작은 단추(밑 한 줄을 안 씀)
+       👤 판 X1090 — <b>넓은 화면에도 섭니다.</b> 「오늘은 이분 뒤로」 는 오른쪽 창에 없는 길입니다 (6번) */
+    var dk = qlOn(), sk1 = typeof g.cusOverTry === 'function';
     var h = '<div class="qc' + (dk ? ' dk' : '') + '" data-i="' + i + '" data-k="' + E(x.key) + '"><div class="qtop"><div class="av">' + E(nm.charAt(0)) + '</div><span class="nm" role="button" onclick="' + nmGo(x) + '">' + E(nm) + '님</span>' + (stg ? '<span class="sg">' + E(stg) + '</span>' : '') + (sk1 ? '<button type="button" class="qsk" aria-label="오늘은 뒤로" onclick="hmSkip(\'' + key + '\')">뒤로</button>' : '') + '</div>' + (!dk && x.k === 'db' && /^(AP|PC|CS)$/.test(String(x.tk || '')) && x.id ? '<div class="qamt' + (/^(PC|CS)$/.test(String(x.tk || '')) ? ' two' : '') + '">' + amtChip(x.id) + (/^(PC|CS)$/.test(String(x.tk || '')) ? '<button type="button" class="btn ok" onclick="HOME_V2.won(\'' + Q(x.id) + '\')">✓ 계약됐어요</button>' : '') + '</div>' : '');   /* 🗜 판 X1012 — 청약 분은 💰 목표 금액 옆에 「✓ 계약됐어요」(돈 이야기 한 줄 · 따로 한 줄 안 씀) */
     h += T(function () { return whereHtml(x, why); }, '');   /* 🧭 판 X1058 — H 언제 · 어디(「왜 지금」 이 이미 말한 것은 빼고) */
-    h += '<div class="qwhy">' + why + (x.s && why.indexOf(strip(x.s)) < 0 ? '<small>' + E(x.s) + '</small>' : '') + '</div>';
+    if (w0) h += '<div class="qwhy">' + w0 + '</div>';
+    /* 📋 판 X1114 — 「오늘 이분께 무엇을」 + 「어느 칸을 열까요」.
+       ⚠ 여태 이 자리는 <code>&lt;small&gt;x.s&lt;/small&gt;</code> 하나였고, 그 꼬리글은 <b>13px · 한 줄에서 잘림</b>이라
+         「소개해 주신 지 44일. 어떻게 됐는…」 으로 끝이 사라졌습니다. 이제 제 칸에서 끝까지 섭니다. */
+    h += T(function () { return qdoHtml(x, key, w0, dk); }, '');
     /* 🗜 판 X1012 — 🙋 이분 상황(첫 통화)은 「왜 지금」 밑 한 줄 · 누르면 도와드릴 것이 다 뜨는 판(helpSheet) · 📍 지금 상황도 이 자리 */
     if (isCall(x) && !dk) { var P0 = taDb(x); h += '<button type="button" class="qhelp" onclick="HOME_V2.help(\'' + key + '\')">🙋 ' + (P0.db ? E(P0.db.src) + (P0.th && P0.th.kw ? ' <b>' + E(strip(P0.th.kw)) + '</b>' : '') + ' 신청' : '신청 경로를 몰라요') + ' <span>도와드릴 것 ›</span></button>'; }
-    h += sitHtml(x);
+    h += sitHtml(x, dk);
     h += T(function () { return c6StripHtml(x); }, '');   /* 🎯 판 X768 — 이분께 할 600클럽 활동 · 점수 · [했어요] */
     /* 📇 판 X1061 — 넓은 화면은 여기까지 + 🧭 상품전략기 내용 · 누르는 일은 오른쪽 창 */
     /* 🧭 판 X1058 — 폰도 같은 짧은 카드(목각 오늘_눌러보기): 🎣 한 줄(C) + 큰 단추 하나(E · 첫 통화면 📞) + ✍ 결과만.
@@ -2754,11 +2918,21 @@
       /* 넓은 화면은 카드에 누르는 칸을 안 둡니다(판 X1061 · check-todaysync) — 📞 · 🩺 단추는 오른쪽 창에. 폰만 카드에서 바로 */
       var tel0 = (!dk && isCall(x)) ? T(function () { return g.hmTelOf(x); }, '') : '';
       var b1 = tel0 ? '<a class="go" href="tel:' + E(String(tel0).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
-        : '<button type="button" class="go" onclick="HOME_V2.pass(\'' + key + '\')">💬 이 말로 보내기</button>';
+        /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「메시지를 <b>선택</b>할수 있도록」.
+           한 줄만 넘기던 pass 대신 pick — 그분 창을 열고 <b>보내기 화면까지</b> 엽니다.
+           꺼낼 한 줄은 그 화면 <b>맨 앞 칩</b>이라 예전 길도 그대로 있습니다 (6번). */
+        : '<button type="button" class="go" onclick="HOME_V2.pick(\'' + key + '\')">💬 보낼 말 고르기</button>';
       /* 🩺 읽은 증권이 있는 분은 그 한 가지가 🎣 자리(더 그분 것) — 없으면 🎣 꺼낼 한 줄 */
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
-      return h + (CK1 ? chkHtml(CK1) : T(function () { return doorHtml(x); }, '')) +
-        '<div class="qb2">' + b1 + '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button></div></div>';
+      /* 💬 판 X1106 — 큰 단추가 「📞 전화 걸기」 인 분(폰 · 번호 있음)은 보낼 말로 가는 길이 없었습니다 — 그때만 꺼낼 한 줄 칸에 두고, 🩺 읽은 증권 칸이 그 자리를 대신했으면 그 밑에 둡니다 (6번 · 꼴은 .qpick 한 곳). */
+      var one1 = CK1 ? (chkHtml(CK1) + (tel0 && key ? '<div class="qpick-r"><button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button></div>' : '')) : T(function () { return doorHtml(x, key, !!tel0); }, '');
+      return h + one1 +
+        /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      '<div class="qb2">' + b1 + '<button type="button" class="gr" onclick="' + nmGo(x) + '">✍ 결과만</button></div>' + hfwBtnHtml(x, i) + '</div>';
     }
     /* 🩺 판 X765 — <b>읽은 증권으로 오늘 꺼낼 한 가지</b>를 이 줄에 세우고,
        쓰던 단추 셋도 여기서 바로 눌리게 합니다
@@ -2811,7 +2985,7 @@
     h += '<div class="qbtns' + (cl ? '' : ' n4') + '"><button type="button" class="rc" onclick="HOME_V2.recPick(\'' + key + '\')">🧭 권할 것 ›</button>' +
       (cl ? '' : '<button type="button" class="rc dt" aria-label="이분 자세히" onclick="' + nmGo(x) + '">이분 자세히</button>') +
       '<button type="button" onclick="HOME_V2.next(' + i + ')">다음 →</button><button type="button" class="sk" aria-label="오늘은 뒤로" onclick="hmSkip(\'' + key + '\')">오늘은 뒤로</button></div>';
-    return h + '</div>';
+    return h + hfwBtnHtml(x, i) + '</div>';
   }
   /* 🧭 권할 것 (판 X568 · 3차 점검표 ⑪ · 시안 9차 qCard 맨 아래 「권할 것」 · 사장님 말씀 「그 다음거 진행해」 2026-11-26).
      고객 365일 고객 카드는 맨 아래 단추가 「🧭 권할 것」 — 한 번에 고객 화면 「이분께 권할 것」 시트(cusV2Rec · 무엇을 · 어떻게 · 들고 갈 화면 · 이 말이 나오면).
@@ -2856,10 +3030,15 @@
         고른 것은 CUS_V2.appsBy 한 곳으로 들어가 오늘 카드 · 고객 화면 「권할 것」 에 같이 섬. */
   function isBoss() { return !!T(function () { return g.osIsAppAdmin(); }, false); }
   function careList() { return (T(function () { return g.CM_CARE; }, []) || []).filter(Boolean); }
-  function sitHtml(x) {
+  function sitHtml(x, dk) {
     var id = cliOf(x); if (!id || !careList().length) return '';
     var c = T(function () { return g.cmOf(id).care; }, '') || '';
-    return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
+    /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
+         판 X1079 에서 제가 「좌우가 겹친다」 며 넓은 화면에서 뺐던 것입니다. 사장님은 <b>겹침보다 기능이
+         그 자리에 있는 것</b>을 보십니다 — 되살립니다 (6번 「길·단추를 안 지운다」).
+         ⚠ 되살리지 <b>않는</b> 것은 「N번째」 숫자 하나뿐입니다. 그것은 재어 보니 왼쪽 1번째 · 오른쪽 3번째로
+            <b>갈린 수</b>라, 되살리면 사장님께 틀린 숫자를 보여 드립니다 (0-1번 · check-dupside [1][2]). */
+      return '<div class="qsit"><span class="k">📍 지금 상황</span>' + (c ? '<b>' + E(c) + '</b>' : '<span class="no">몰라요</span>') +
       '<button type="button" onclick="HOME_V2.sit(\'' + Q(x.key) + '\')">' + (c ? '바꾸기' : '고르기') + '</button></div>';
   }
   /* 🙋 판 X1012 — 첫 통화 카드의 「이분 상황 · 도와드릴 것」 상자를 누르면 뜨는 한 판으로(카드엔 한 줄) — 글은 예전 상자 그대로 */
@@ -3187,6 +3366,11 @@
     if (!qlOn()) return;
     g.setTimeout(function () {
       var r = el('hv2Rail'); if (!r || !r.children.length) return;
+      /* 🙋 판 X1088 — <b>따라가는 중에는 레일이 주인입니다.</b> 평소에는 「창에 떠 있는 분」 을
+         찾아 레일을 그리로 옮기는데, 따라가는 중에 그러면 머리가 「1/8장 홍길동님」 인데
+         바로 밑 카드는 먼저 열어 두셨던 <b>다른 분</b>이 섭니다 — 한 화면에 두 답입니다 (0-1).
+         여기서는 레일을 지금 장에 두고, 창은 hfwSide() 가 그 분으로 따라오게 합니다. */
+      if (hfwOn()) { hfwTop(); return; }
       if (Date.now() - QL_GO < 2500) return;
       for (var k = 0; k < r.children.length; k++) {
         if (qlIs(rowOf(r.children[k].getAttribute('data-k')))) {
@@ -3268,12 +3452,62 @@
     var D = doorOf(x);
     return { t: t, top: top, cat: P.by === 'none' ? '' : (P.cat || ''), band: D.band, lab: D.lab, prod: D.prod };
   }
-  function doorHtml(x) {
+  /* ══ 📋 판 X1114 — 「지금 이분」 에서 <b>오늘 뭐 할지</b> 와 <b>어느 칸을 열지</b> ════
+     사장님 말씀 (2026-12-21) 「<b>상품전략만 지금띄우잖아 이러면 안되고, 선택할수 있도록 해야지</b>
+     클릭하면, <b>오른쪽에 화면을 바로 띄우던가, 핸드폰이면 그쪽 칸으로 변경</b>되도록 바꾸고
+     오늘 이분이 너무 비효율적이야. 여기서 <b>오늘 이분에게 뭐할지도</b> 띄워야지」.
+
+     ⚠ 재어 보니 (PC 1440 · 카드 411px) 카드가 품은 글은 <b>🎣 꺼낼 한 줄(상품전략) 하나</b>였고,
+       단추 일곱 중 그분 칸을 여는 것은 「✍ 결과만」(요약·연락) 하나뿐이라
+       <b>보장 · 서류 · 정보는 카드에서 갈 길이 없었습니다.</b>
+       「오늘 뭐 할지」 는 「왜 지금」 밑 <b>13px 꼬리글</b>로 한 줄에서 잘려 있었습니다.
+
+     ★ <b>말도 창도 새로 안 짓습니다</b> (5번) —
+       「무엇을」 는 hmTodoOf() 한 곣(= arTodoOf) · 여는 것은 cusGo() 하나입니다.
+       넓은 화면은 오른쪽 칸, 폰은 아래에서 올라오는 판 — 그 갈림도 cusGo 안에 이미 있습니다.
+     ★ 탭 이름은 본체 CUS_TABS 를 <b>가리킬 뿐</b>입니다 — 여기서 다시 적지 않습니다.
+     ★ <b>빈 칸은 안 세웁니다</b> — 고객 줄이 없는 배정 분께 「🩺 보장」 을 내주면
+       눌러도 요약으로 갑니다. 그건 거짓말입니다 (1번). */
+  var QDO = [
+    { k: 'cov', e: '\uD83E\uDE7A', t: '보장' },
+    { k: 'doc', e: '\uD83D\uDCC4', t: '서류' },
+    { k: 'info', e: '\uD83D\uDCC7', t: '정보' }
+  ];
+  /* 이 줄이 <b>고객 칸을 여는 분인가</b> — 아는 곣은 여기 하나 (5번) */
+  function qdoCid(x) {
+    var c = cliOf(x); if (c) return c;
+    var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || x.db || '') : ((x && x.db) || '');
+    if (!id) return '';
+    return T(function () { var r = g.hdbRow(id); return (r && g.crmLinkOf(r)) || ''; }, '') || '';
+  }
+  function qdoHtml(x, key, why, dk) {
+    if (!x) return '';
+    var todo = T(function () { return g.hmTodoOf(x); }, '') || '';
+    /* 「왜 지금」 이 이미 그 말을 했으면 또 안 적습니다 (한 화면 두 답 금지) */
+    if (todo && strip(why || '').indexOf(todo) >= 0) todo = '';
+    var cid = qdoCid(x), ch = '';
+    /* ★ 판 X1115 — 「어디에 열리나」 는 <b>칩 자신이</b> 지고 갑니다(따로 한 줄 세우지 않습니다).
+       아래쪽 키에 바닥이 있어(check-lowtrim [6]) 16장 카드마다 한 줄을 더 세우면 그 바닥을 넘습니다 —
+       말을 지우는 대신 단추의 이름표로 옮겨 다습니다(눈 · 돋보기 · 소리 내어 읽는 기계 모두 읽습니다). */
+    if (cid) ch = '<div class="qdo-r">' + QDO.map(function (o) {
+      var lb = o.t + ' — 누르면 ' + (dk ? '오른쪽에' : '아래에서') + ' 바로 서요';
+      return '<button type="button" title="' + E(lb) + '" aria-label="' + E(lb) + '" onclick="HOME_V2.qdo(\'' + Q(key) + '\',\'' + o.k + '\')"><i aria-hidden="true">' + o.e + '</i>' + E(o.t) + '</button>';
+    }).join('') + '</div>';
+    if (!todo && !ch) return '';
+    return '<div class="qdo">' + (todo ? '<div class="qdo-t"><b>\uD83D\uDCCB 오늘 이분께</b> ' + E(todo) + '</div>' : '') +
+      (ch || '') + '</div>';
+  }
+  function doorHtml(x, key, needBtn) {
     var D = doorLine(x); if (!D) return '';
     /* 판 X1061 의 HM_DOOR.html 자리 — 같은 hm-door.js(pick · line · prods)에서 고른 한 줄 · check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셉니다 */
     /* 🗜 판 X1064 안 B — 상품 이름 줄 · 「걱정을 몰라 …」 꼬리는 「더 보기 ›」(상품전략기) 안으로 · 꺼낼 한 줄은 그대로 */
     return '<div class="qdoor">🎣 <b>꺼낼 한 줄</b>' + (D.t ? ' — “' + E(D.t) + '”' : ' — 걱정을 아직 몰라요 · 이번 달 1위로 여는 말') +
-      '<small><button type="button" title="' + E('🏆 ' + D.prod + ' · 이번 달 1위 (소식지 기준)') + '" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「<b>꺼낼 한줄에서,, 내가 고객에게 전달할 메시지를 선택할수 있도록 하라구</b>」.
+       큰 단추가 「📞 전화 걸기」 인 분은 여기가 <b>유일한 길</b>이라 그때만 세웁니다 — 둘 다 세우면 같은 일을 두 단추가 합니다 (5번).
+       ★ 고르는 글은 있던 한 곳(cus-v2 sendItems · dbItems)에서만 — 여기서 목록을 다시 지지 않습니다.
+       ⚠ check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셌니다 — 꺼낼 한 줄과 「더 보기」 는 그대로 둡니다. */
+      '<small>' + (needBtn && key ? '<button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button>' : '') +
+      '<button type="button" title="' + E('🏆 ' + D.prod + ' · 이번 달 1위 (소식지 기준)') + '" onclick="hmDoorGo(\'' + Q(D.cat) + '\',\'' + Q(D.band) + '\')">더 보기 ›</button></small></div>';
   }
   /* I — 약속이 있는 날의 카드 차례 */
   function routeOrd(list) {
@@ -3290,6 +3524,24 @@
     list.forEach(function (x, i) { if (!used[i]) out.push(x); });
     return out;
   }
+  /* ══ 🙋 <b>오늘 따라가기</b> (판 X1088 · hfw*) ══════════════════════════════
+     사장님 말씀 (2026-12-20) 「지금 이분 하고 애초에 내가 프롬프트 준거를 <b>합쳐서</b>
+     따라만 가더라도 <b>다</b> 할 수 있도록 하고 <b>오른쪽엔 그 고객과 연관된 정보</b>를 띄우라구」.
+     앞선 말씀 (2026-12-18) 「선택의 고민 없이 따라만 가면 하루를 해낼 수 있도록 복잡하지 않게」 ·
+     (2026-12-20) 「오늘 영업 제가 도와드릴게요? 이런 느낌의 도움말과 오늘을 이어서」.
+
+     ⚠ 재어 보니 「지금 이분」 은 <b>사람 줄만</b> 품었고(여덟 분 다 touch) 시작도 끝도 없었습니다.
+       카드 단추는 넷이라 「선택의 고민 없이」 가 아니었습니다. 지시서의 따라가기는 목각에만 있어
+       본체에 <b>한 줄도</b> 안 실려 있었습니다.
+
+     ★ <b>차례를 새로 만들지 않습니다</b> (5번) — hmSteps() 가 낸 줄을 lightOrd · routeOrd 가
+       세운 그대로 씁니다. bsQueue 를 본체로 옮기면 차례가 두 벌이 됩니다.
+     ★ <b>「했어요」 는 hmQfin(key) 한 곳</b> — 끝 표시 · 토스트 · 다시 그리기 · 빈칸 묻기가 다 거기 있습니다.
+       새 저장 코드 0줄.
+     ★ <b>「몇 째인가 · 몇 남았나」 도 hmLeft() 한 곳</b>에 묻습니다. 여기서 또 세지 않습니다.
+     ★ <b>시각을 지어내지 않습니다</b> (1번) — 약속처럼 시각이 <b>있는</b> 줄만 그 시각을 적습니다.
+     ★ <b>길을 안 지웁니다</b> (6번) — 「그냥 볼게요」 로 지금 꼴 그대로 갑니다. 카드의 기존 단추도 그대로 남습니다.
+     ★ 오른쪽 창은 카드가 바뀔 때 이미 따라옵니다(판 X1061) — <b>그 길을 그대로</b> 씁니다. */
   function railHtml(L) {
     var list = lightOrd((L && L.list) || []), all = (L && L.all) || list.length;   /* 🌱 가벼운 분부터 (판 X658) */
     /* 📋 판 X665 — <b>미션 이름을 누르면 그 단계 분들만</b> 섭니다 (사장님 말씀
@@ -3311,14 +3563,49 @@
       var nid = {}; tlNearRows().forEach(function (n) { if (n && n.id) nid[n.id] = 1; });
       nf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && nid[x.id || x.db || '']; });
     }
-    if (nf) list = nf; else if (!fm) { ro = T(function () { return routeOrd(list); }, null); if (ro) list = ro; }
+    /* 🗺 판 X1113 — 사장님 말씀 (2026-12-21) 「1번 좋은데」: 동네를 고르고 「▶ 이 동네 분들만 차례로」 를
+       누르면 「지금 이분」 이 <b>그 동네 분들로만</b> 됩니다. 단계별 한 판의 「▶ 이분들만 차례로」 와 같은 결입니다.
+       ★ 사람을 새로 고르지 않습니다 — routeData().near <b>그 줄</b>에서 가르기만 합니다 (5번).
+       ★ 차례도 새로 안 정합니다 — 바로 위 명단에 1·2·3 으로 서 있는 <b>그 차례 그대로</b> 섬니다 —
+         여기서 또 줄 세우면 명단과 카드의 차례가 갈려 같은 분이 자리를 옮겨 다닙니다 (5번).
+       ★ 「✕ 전체」 로 언제든 푼니다 — 감추는 것이 아니라 좁히는 것입니다 (6번). */
+    var rf = null;
+    if (!fm && !nf && RT_F) {
+      var ord = {}, oi = 0;
+      (T(function () { return routeData().near; }, []) || []).forEach(function (q) { if (q && q.id && !(q.id in ord)) ord[q.id] = oi++; });
+      var rkey = function (x) { return x.id || x.db || ''; };
+      rf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && (rkey(x) in ord); })
+               .sort(function (p, q) { return ord[rkey(p)] - ord[rkey(q)]; });
+      if (!rf.length) rf = null;
+    }
+    if (nf) list = nf; else if (rf) list = rf; else if (!fm) { ro = T(function () { return routeOrd(list); }, null); if (ro) list = ro; }
+    /* 🙋 판 X1088 — <b>미룬 것은 맨 뒤로</b>. 차례를 새로 세우지 않고 lightOrd·routeOrd 가 세운 줄을 <b>가르기만</b> 합니다 (5번) */
+    list = hfwOrd(list);
     var nav = list.length > 1 ? '<span class="qnv"><button type="button" aria-label="앞 분" onclick="HOME_V2.prev()">◀</button><button type="button" aria-label="다음 분" onclick="HOME_V2.nextNow()">▶</button></span>' : '';
-    var h = '<div class="qhd"><b>지금 이분</b><span>' +
+    /* 🙋 판 X1088 — 좁혀 본 것(단계·근처)이 아닐 때만 따라가기 머리를 세웁니다.
+       좁힌 줄은 「오늘 다」 가 아니라 그 단계만이라, 거기에 「오늘 할 일 끝!」 이라 적으면 거짓이 됩니다 (1번). */
+    var hfwH = (!fm && !nf && !rf) ? hfwHeadHtml(L, list) : '';
+    var h = hfwH + '<div class="qhd"><b>지금 이분</b><span>' +
       (nf ? '🟢 빈 시간 · 근처 ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.tlNear()">✕ 전체</button>' :
+       rf ? '🗺 ' + E(RT_PICK || '동선') + ' ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.rtGo()">✕ 전체</button>' :
        fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
             '<button type="button" class="stm-x stm-o" onclick="HOME_V2.stmPop(\'' + fm.k + '\')">📋 한눈에</button><button type="button" class="stm-x stm-o" onclick="HOME_V2.act(\'' + fm.k + '\')">📊 이번 달 명단</button><button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
-          : (list.length ? '<b id="hv2Nth">1</b>번째' + (list.length > 1 ? (ro ? ' · 동선 차례' : ' · 가벼운 분부터') : '') + (qlOn() ? ' · 오른쪽에 그분 창' : '') : '')) + nav + '</span></div>';
+          /* 📇 판 X1079 — 「몇 번째인가」 를 <b>한 곳</b>에서만 (0-1 · 5번).
+             넓은 화면은 오른쪽 창 아래 띠(cusQBarHtml · data-ask="오늘몇분")가 「오늘 볼 분 N분 중 M번째」 를 말합니다.
+             ⚠ 여기서 또 세면 <b>한 화면이 같은 물음에 두 답</b>입니다 — 재어 보니 「이분 끝」 을 두 번 누른 뒤
+               왼쪽은 <b>1번째</b>(카드 띠 자리) · 오른쪽은 <b>3번째</b>(오늘 진도)로 갈렸습니다. 카드 띠 자리는 밑의 점이 말합니다.
+             폰 · 1280 아래는 오른쪽 창이 없어 그대로 「N번째」 를 적습니다 (6번). */
+          : (list.length ? (function () {
+              /* 🙋 판 X1088 — 따라가는 중에는 <b>윗 띠가 이미</b> 「M / N장 · 누구 — 무엇」 을 말합니다.
+                 여기서 또 적으면 한 화면이 같은 물음에 두 답입니다 (0-1 · 5번). ◀▶ 만 남깁니다. */
+              if (hfwOn()) return '';
+              var pt = [];
+              if (!qlOn()) pt.push('<b id="hv2Nth">1</b>번째');
+              if (list.length > 1) pt.push(ro ? '동선 차례' : '가벼운 분부터');
+              if (qlOn()) pt.push('오른쪽에 그분 창');
+              return pt.join(' · ');
+            })() : '')) + nav + '</span></div>';
     if (!list.length) {
       if (nf) return h + '<div class="qempty"><b>🟢</b>근처 분이 오늘 목록엔 없어요 — 🗺 지도에서 그 동네 분들을 보세요</div>';
       h += '<div class="qempty"><b>' + (fm ? '👍' : '🎉') + '</b>' +
@@ -3343,6 +3630,151 @@
     return h;
   }
   /* 🧭 이번 달 상품전략 — 상황별 1위 상품(HM_DOOR_TOP) · 오늘 볼 분 중 맞는 분 */
+  var HFW_K = 'apex_hfw_';
+  function hfwKey() { return HFW_K + (T(function () { return g.mcalToday(); }, '') || ''); }
+  function hfwGet() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(hfwKey()) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.miss || !o.miss.length) o.miss = [];
+    return { on: !!o.on, off: !!o.off, miss: o.miss };
+  }
+  function hfwSet(o) { try { localStorage.setItem(hfwKey(), JSON.stringify(o || {})); } catch (e) {} }
+  function hfwMissed(key) { return hfwGet().miss.indexOf(String(key)) >= 0; }
+  /* 못 한 것은 <b>맨 뒤로</b> — 지우지 않습니다. 내일 아침이면 다시 맨 앞에 섭니다. */
+  function hfwOrd(list) {
+    var M = hfwGet().miss; if (!M.length) return list;
+    var a = [], b = [];
+    list.forEach(function (x) { (M.indexOf(String(x.key)) >= 0 ? b : a).push(x); });
+    return a.concat(b);
+  }
+  /* 이 줄에 적힌 시각 — <b>있을 때만</b>. 없으면 빈 글자 (1번) */
+  function hfwAt(x) {
+    var t = (x && (x.t || x.time || x.at)) || '';
+    t = String(t).replace(/\s+/g, '');
+    return /^\d{1,2}:\d{2}$/.test(t) ? t : '';
+  }
+  function hfwWhat(x) {
+    var A = g.HM_ACT && g.HM_ACT[x.k];
+    return (A && A.t) || '할 일';
+  }
+  /* 따라가는 중인가 — 시작했고, 아직 안 끈 날 */
+  function hfwOn() { var o = hfwGet(); return o.on && !o.off; }
+  /* 머리 세 판 — 시작 전 · 따라가는 중 · 끝 */
+  function hfwHeadHtml(L, list) {
+    var o = hfwGet(), done = (L && L.done) || 0, all = (L && L.all) || 0, n = list.length;
+    var me = T(function () { return (g.OS.profile.name || '').split(' ')[0]; }, '') || '';
+    /* ⓪ 「그냥 볼게요」 로 끄신 뒤 — <b>정말 꺼집니다.</b> 끄고도 또 「도와드릴게요?」 를 물으면
+       끈 것이 아닙니다. 다만 <b>그날 다시 시작할 길</b>은 남깁니다 — 길을 지우지 않습니다 (6번). */
+    if (o.off && n) {
+      return '<div class="hfw re"><button type="button" onclick="HOME_V2.hfwGo()">🙋 따라가기</button>' +
+        '<span>한 장씩 띄워 드릴까요 — <b data-ask="오늘몇분">' + n + '</b>가지 남았습니다</span></div>';
+    }
+    /* ③ 끝 — 오늘 줄이 비었습니다 */
+    if (!n) {
+      /* ★ 「못 한 것」 은 <b>정말 안 끝난 것</b>만 셉니다 — 미뤘다가 나중에 하신 것까지 세면 거짓입니다 (1번) */
+      var mi = o.miss.filter(function (k) {
+        return !T(function () { return g.hmQdone(k); }, false) && !T(function () { return g.hmIsDone(k); }, false);
+      }).length;
+      return '<div class="hfw end"><b>🎉 오늘 할 일 끝!</b>' +
+        '<span data-ask="오늘몇분">한 것 <b>' + done + '</b>가지' + (mi ? ' · 못 한 것 <b>' + mi + '</b>가지' : '') + '</span>' +
+        (mi ? '<small>못 한 것은 <b>내일 아침 맨 앞</b>에 섭니다 — 사라지지 않습니다</small>' : '') + '</div>';
+    }
+    /* ① 시작 전 */
+    if (!hfwOn()) {
+      return '<div class="hfw ask"><b>🙋 오늘 영업, 제가 도와드릴게요?</b>' +
+        /* ✂ 판 X1105 — <b>한 줄로</b>. 여기에 세 줄을 적었더니 홈 아래쪽이 <b>209px</b> 길어져
+           check-lowtrim 이 울었습니다. 「했어요 · 못 했어요」 는 <b>단추가 제 입으로</b> 말하고,
+           「오른쪽에 그분 창」 은 바로 밑 「지금 이분」 줄이 이미 적습니다 — 두 벌이었습니다 (5번). */
+        '<span>' + (me ? E(me) + '님, ' : '') + '오늘 <b data-ask="오늘몇분">' + n + '</b>가지를 <b>한 장씩</b> 띄워 드립니다</span>' +
+        '<div class="hfw-b"><button type="button" class="go" onclick="HOME_V2.hfwGo()">네, 시작할게요 ›</button>' +
+        '<button type="button" class="gr" onclick="HOME_V2.hfwOff()">그냥 볼게요</button></div></div>';
+    }
+    /* ② 따라가는 중 — 지금 장의 시각·갈래는 <b>그 줄에 적힌 것만</b> */
+    var x = list[0] || {}, at = hfwAt(x), m = done + 1, who = T(function () { return nameOf(x); }, '') || '';
+    /* ★ 단추를 <b>머리에</b> 둡니다 — 카드 안에 두었더니 카드가 길어 <b>화면 밖으로 잘렸습니다</b>.
+       「따라만 가면」 이려면 누를 것이 늘 눈에 있어야 합니다. 카드가 길든 짧든 자리가 안 바뀝니다. */
+    return '<div class="hfw run">' +
+      '<div class="hfw-r1"><span class="hfw-n" data-ask="오늘몇분"><b>' + m + '</b> / ' + all + '장</span>' +
+      '<b>' + (who ? E(who) + '님 — ' : '') + (at ? at + ' · ' : '') + E(hfwWhat(x)) + '</b>' +
+      '<button type="button" class="hfw-x" onclick="HOME_V2.hfwOff()">그냥 볼게요</button></div>' +
+      (o.miss.length ? '<em>미룬 것 ' + o.miss.length + '가지는 <b>맨 뒤</b>에 다시 섭니다</em>' : '') +
+      '<div class="hfw-go">' +
+      '<button type="button" class="y" onclick="HOME_V2.hfwYes(\'' + Q(x.key) + '\')">✅ 했어요</button>' +
+      '<button type="button" class="n" onclick="HOME_V2.hfwNo(\'' + Q(x.key) + '\')">⏭ 못 했어요</button></div></div>';
+  }
+  /* ✅ 판 X1088 — <b>따라가는 중에는 그 칸을 「오늘」 맨 위로.</b>
+     사장님 말씀 (2026-12-20) 「기존 오늘에서 <b>칸을 맨 위에</b> … 오늘을 이어서」.
+     재어 보니 따라가기가 <b>900px</b> 아래에 있어 화면(980px)에 거의 안 걸렸습니다 —
+     「따라만 가면」 이려면 열자마자 보여야 합니다. ★ <b>끄면 제자리</b>입니다 (6번) —
+     다음 그리기에서 html() 이 원래 자리에 세웁니다. 옮기는 것은 <b>그 칸 하나</b>뿐이고
+     「어제 돌아보기 · 단계별」 은 그대로 그 아래 섭니다. */
+  var HFW_AT = '';   /* 마지막으로 오른쪽을 맞춘 장 */
+  function hfwTop() {
+    var hv = el('hv2'); if (!hv) return;
+    var box = hv.querySelector('.mis .c6rail'); if (!box) return;
+    var stm0 = hv.querySelector('.hv2-stm');
+    if (!hfwOn()) {
+      box.classList.remove('hfw-top'); HFW_AT = '';
+      if (stm0) stm0.classList.remove('hfw-slim');     /* 끄면 단계별이 바로 다 돌아옵니다 */
+      return;                                          /* 자리는 다음 paint() 가 제자리로 그립니다 */
+    }
+    /* 📋 판 X1090 — 따라가는 중에는 <b>인사 → 📋 단계별 → 🙋 따라가기</b> 차례로 둘을 같이 올립니다.
+       사장님 두 말씀이 부딪힌 자리입니다 —
+         (2026-12-19) 「<b>단계별 맨위로</b> 하고」(판 X1063)
+         (2026-12-20) 「기존 오늘에서 <b>칸을 맨 위에</b> … 따라만 가면」(판 X1088)
+       판 X1088 은 레일만 인사 뒤로 올려 단계별을 레일(746px) 밑으로 밀었고, 폰에서는 화면 밖으로
+       나가 사장님이 「<b>사라져있고</b>」(2026-12-21) 라고 보셨습니다. 그렇다고 단계별만 위에 두면
+       재어 보니 노트북(720)·폰에서 「✅ 했어요」 가 <b>화면 밖</b>이라 따라갈 수가 없었습니다.
+       둘을 나란히 올리면 둘 다 섭니다 — 🤖 어제 돌아보기는 <b>지우지 않고</b> 그 밑으로 갑니다 (6번). */
+    var i, kid = hv.children, hello = null, stm = null;
+    for (i = 0; i < kid.length; i++) {
+      var cn = String(kid[i].className || '');
+      if (!hello && cn.indexOf('hello') >= 0) hello = kid[i];
+      if (!stm && cn.indexOf('hv2-stm') >= 0) stm = kid[i];
+    }
+    var at = hello ? hello.nextSibling : (hv.firstChild || null);
+    /* 📋 판 X1090 — 따라가는 중에는 단계별이 몸을 줄여 「✅ 했어요」 가 화면 안에 섭니다 (CSS 쪽 쪽지) */
+    if (stm) stm.classList.add('hfw-slim');
+    if (stm && stm !== at) { try { hv.insertBefore(stm, at); } catch (e0) {} }   /* ① 📋 단계별을 인사 바로 뒤로 */
+    at = stm ? stm.nextSibling : at;                                             /* ② 🙋 따라가기는 그 바로 뒤 */
+    if (!(box.parentNode === hv && box.nextSibling === at)) {
+      try { hv.insertBefore(box, at); box.classList.add('hfw-top'); } catch (e) {}
+    }
+    /* ★ <b>레일을 따로 밀지 않습니다.</b> 칸을 옮기면(insertBefore) 레일이 DOM 에서 한 번
+       떨어졌다 붙어 <b>저절로 지금 장(맨 앞)</b>에 섭니다 — 재어 보고 뺐습니다. 일부러 밀어 두면
+       같은 것을 두 곳에서 묻는 셈이고(5번), 지워도 안 울어 알람 구실을 못 했습니다 (8번).
+       「머리와 눈앞이 같은가」 는 자(check-hfw ②b · ②e · ⑦c · ⑦e)가 지킵니다. */
+    /* ★ <b>장이 바뀌면 오른쪽도 그 분으로</b> — 넘긴 길이 무엇이든 여기 한 곳입니다 (5번).
+       「✅ 했어요」 · 「⏭ 못 했어요」 뿐 아니라 <b>오른쪽 창에서 「남기기」</b> 를 누르셔도
+       그 줄이 끝나 다음 장이 됩니다(판 X1087 cuwLog). 그때 오른쪽이 안 따라오면
+       왼쪽은 「2/8장 홍길순님」 인데 창에는 홍길동이 떠 있습니다 — 한 화면에 두 답 (0-1). */
+    var rk = el('hv2Rail'), ck = rk && rk.children[0], k = ck && ck.getAttribute('data-k');
+    if (k && k !== HFW_AT) { HFW_AT = k; hfwSide(); }
+  }
+  /* ✅ 판 X1088 — <b>오른쪽을 그 카드의 그 분으로.</b>
+     사장님 말씀 (2026-12-20) 「오른쪽엔 <b>그 고객과 연관된 정보</b>를 띄우라구」.
+     ⚠ 재어 보니 카드가 변학도 · 심청으로 넘어가는 동안 <b>오른쪽은 홍길동 그대로</b>였습니다 —
+       qlSync 는 창이 이미 열려 있으면 「손으로 넘긴 것」 이 아닌 한 창을 안 바꿉니다(판 X1061).
+       따라가기의 「했어요 · 못 했어요」 는 <b>사장님이 손으로 누르신 것</b>이니 손이 맞습니다.
+     ★ 창을 여는 자는 <b>qlSync 한 곳</b>입니다 — 새로 열지 않습니다 (5번).
+     ★ 사람이 아닌 줄(내 일정 · 도와줄 것)은 띄울 분이 없어 <b>창을 그대로 둡니다</b> — 아무나 띄우지 않습니다 (1번). */
+  function hfwSide() {
+    if (!qlOn()) return;
+    g.setTimeout(function () {
+      try {
+        var r = el('hv2Rail'); if (!r || !r.children.length) return;
+        qh();                     /* 손이 닿았다고 적어 둡니다 — 사장님이 누르신 것입니다 */
+        QL_AUTO = 0; QL_GO = 0;   /* 앞서 앱이 넘긴 자취는 지웁니다 */
+        qlSync(0, true);
+      } catch (e) {}
+    }, 520);
+  }
+  /* ★ 「했어요 · 못 했어요」 를 누르는 곳은 <b>머리 한 곳</b>입니다 (5번).
+     처음엔 카드 안에 두었는데 카드가 길어 <b>화면 밖으로 잘렸습니다</b> — 사진에서 보였습니다.
+     두 곳에 두면 한 화면에 같은 단추가 두 벌 섭니다. */
+  function hfwBtnHtml() { return ''; }
+
   function inscHtml() {
     var tops = T(function () { return g.HM_DOOR_TOP.cats; }, null), CATS = T(function () { return g.MK_TALK.CATS; }, {}) || {};
     if (!tops) return '';
@@ -3422,8 +3854,12 @@
       if (!RR.list.length) RR = { list: recAny() };   /* 동네가 적힌 분이 없어도 만날 분은 추천 (판 X512 · 「약속 없어도 추천 띄우고」) */
       if (RR.list.length) {
         if (!SL.length) h = h.replace('<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>', '<div class="tl" style="color:var(--sub2)">오늘은 약속이 없어요 — 이 동네를 묶어 보세요</div>');
+        /* 💬 판 X1106 — 이번 주 칸의 「추천 1~3」 줄은 <b>글만</b> 있었습니다 — 오늘 누구를 만날지만 말하고
+           그분께 연락할 길이 없었습니다. 줄마다 💬 를 두어 가는 길에 미리 한 통 보내시게 합니다.
+           ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번). ★ id 를 모르는 줄에는 <b>안 세웁니다</b> — 없는 길을 세우지 않습니다 (1번). */
         h += RR.list.slice(0, 3).map(function (r, i) {
-          return '<div class="tl"><span class="t">추천 ' + (i + 1) + '</span><span class="x">' + E([nameOf({ t: r.name }) + '님', r.stage || '첫 전화', [r.region, r.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '</span></div>';
+          return '<div class="tl">' + (r && r.id ? '<button type="button" class="qpick tl-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(r.id) + '\')">💬</button>' : '') +
+            '<span class="t">추천 ' + (i + 1) + '</span><span class="x">' + E([nameOf({ t: r.name }) + '님', r.stage || '첫 전화', [r.region, r.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · ')) + '</span></div>';
         }).join('');
       }
     }
@@ -3449,11 +3885,18 @@
     if (day === td) { var nm0 = c6Min(c6Now()); if (nm0 != null && (+m[1]) * 60 + (+m[2]) <= nm0) return ''; }   /* 지금 시각 = 600클럽 시간표와 같은 자(c6Now · 한국 시각) */
     return ' <i class="wkb" title="30분 전에 폰 알람">🔔</i>';
   }
+  /* 💬 판 X1099 — 사장님 말씀 (2026-12-21) 「이번주 스케줄 … 어떻게 <b>활용</b>할지」.
+     이번 주 일정 줄은 <b>글만</b> 있었습니다 — 모레 2시에 누구를 만나는지는 알려 주는데
+     그분께 <b>전날 확인 한 통</b> 보낼 길이 없었습니다. 「추천 1~3」 줄과 같은 💬 를 답니다.
+     ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번) — 여기는 <b>고객 번호</b>(z.id)로 엽니다.
+     ★ 🟢 네이버 · ✏️ 내 일정처럼 <b>그분이 누군지 모르는 줄</b>에는 안 세웁니다 — 없는 길을 세우지 않습니다 (1번). */
+  var WK_WHO = { appt: 1, touch: 1, bd: 1, next: 1, sig: 1, madi: 1 };   /* 사람이 걸린 종류 — 네이버(nv) · 내 일정(my) 은 아님 */
   function wkLine(z, day, td) {
     var s = String(z.s || ''), tm = (s.match(/^\d{1,2}:\d{2}/) || [''])[0];
+    var who = (z && WK_WHO[z.k] && z.id) ? ('<button type="button" class="qpick tl-m" title="\ubcf4\ub0bc \ub9d0 \uace0\ub974\uae30" onclick="HOME_V2.pick(\'\',\'\',\'' + Q(z.id) + '\')">\ud83d\udcac</button>') : '';
     var nm = z.k === 'nv' ? '🟢 ' + String(z.t || '') : z.k === 'my' ? String(z.t || '') : z.t ? nameOf({ t: z.t }) + '님' : '';
     var rest = s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '').replace(/^네이버( · 종일)?$/, '');
-    return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '"><span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
+    return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '">' + who + '<span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
   }
   /* 그 달 남은 날 — 날마다 한 줄 머리 + 일정 셋까지 · 여덟 날까지(나머지는 달력 크게) */
   function wkMonHtml(it, td) {
@@ -3677,8 +4120,7 @@
   function yrvDay(ds) {
     if (!T(function () { return g.AR.loaded; }, false)) return null;
     var me = T(function () { return g.arMyId(); }, '') || '', w = who() || me, mine = !who() || who() === me;
-    var n = 0, met = null, con = 0, pol = 0;
-    (T(function () { return g.AR.calls; }, []) || []).forEach(function (c) { if (c && c.d === ds && (!w || c.w === w)) n++; });
+    var n = c6CallsOn(ds) || 0, met = null, con = 0, pol = 0;   /* 📞 판 X1078 — 오늘과 <b>같은 자</b>(c6CallsOn) · 여기서 또 안 셈 (5번) */
     (T(function () { return g.AR.db; }, []) || []).forEach(function (r) {
       if (!r || (w && r.who !== w)) return;
       if (String(r.cAt || '').slice(0, 10) === ds) con++;
@@ -3922,13 +4364,69 @@
     return '<div class="rtpk"><div class="rtpk-q">어느 동네로 가세요? <small>내 고객이 있는 동네 · 사람 수</small></div><div class="rtpk-r">' +
       (hasA ? b('', '📅 약속 동선') : '') + R.map(function (r) { return b(r.k, r.k + ' ' + r.n); }).join('') + '</div></div>';
   }
+  /* 🗺 판 X1107 — 동네를 누르면 <b>그 명단으로 데려갑니다.</b>
+     재어 보니 명단은 나오고 있었는데 <b>화면 밖</b>에 섬습니다 — 폰에서 첫 줄이 y1110,
+     창은 1100 이었고 PC 도 y1056 로 바닥에 걸쳌습니다. 누른 자리에서는 아무 일도 안 일어나 보였습니다.
+     ★ 비켜 세우는 키(떠 있는 말풍선)는 jvbFit 한 곳에서 재고, 여기는 그것을 읽는 CSS 변수만 타고 갑니다 (5번). */
+  /* 🗺 진짜 굴러가는 칸을 찾는다 — 창이 아니라 안쪽 칸이 굴러가는 화면이 있습니다. */
+  function rtScOf(e) {
+    var n = e && e.parentNode;
+    while (n && n.nodeType === 1) {
+      var oy = '';
+      try { oy = g.getComputedStyle(n).overflowY || ''; } catch (x) { oy = ''; }
+      if (/(auto|scroll|overlay)/.test(oy) && n.scrollHeight > n.clientHeight + 4) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function rtSee() {
+    /* ★ scrollIntoView 에 맡기지 않고 <b>직접 재서</b> 옮깁니다.
+       scroll-margin 은 그리기 전의 값으로 계산되어, 글꼴이 늦게 바뀜거나 말풍선이
+       한 줄 더 접히면 그만큼 어꺋나고, 그때 다시 덮였습니다(CI 에서 두 줄).
+       그래서 <b>그때그때 말풍선의 진짜 자리를 재서</b> 세 번 맞춥니다 (8번). */
+    var tr = 0;
+    var go = function () {
+      var L = null;
+      try { L = g.document.querySelector('.hv2 .list.rt5'); } catch (e) { L = null; }
+      if (!L || !L.getBoundingClientRect) return;
+      if (!tr) { try { L.scrollIntoView({ block: 'end', inline: 'nearest' }); } catch (e0) { try { L.scrollIntoView(false); } catch (e1) {} } }
+      T(function () { jvbFit(); return 0; }, 0);   /* 말풍선이 늦게 떠면 비울 자리도 그때 다시 재니다 (5번) */
+      var vh = g.innerHeight || (g.document.documentElement && g.document.documentElement.clientHeight) || 800;
+      var fl = vh, jv = el('hv2Jvb');
+      if (jv && jv.offsetHeight) { var jr = jv.getBoundingClientRect(); if (jr.top > 40 && jr.top < fl) fl = jr.top; }
+      var r = L.getBoundingClientRect(), d = 0;
+      if (r.bottom > fl - 10) d = r.bottom - (fl - 10);
+      else if (r.top < 8) d = r.top - 8;
+      /* 위로 너무 밀어 머리가 잘리지 않게 */
+      if (d > 0 && r.top - d < 8) d = Math.max(0, r.top - 8);
+      if (Math.abs(d) > 2) {
+        var sc = rtScOf(L);
+        if (sc) sc.scrollTop += d;
+        else { try { g.scrollBy(0, d); } catch (e2) { try { g.scrollTo(0, (g.pageYOffset || 0) + d); } catch (e3) {} } }
+      }
+      tr++; if (tr < 4) g.setTimeout(go, tr === 1 ? 240 : 420);
+    };
+    if (typeof g.requestAnimationFrame === 'function') g.requestAnimationFrame(function () { g.setTimeout(go, 60); });
+    else g.setTimeout(go, 80);
+  }
   /* 🗺 펼친 「오늘 어디로?」 안에 다섯 분을 바로 — 그림의 번호와 같은 차례 · 누르면 그분 고객 창(시트를 안 열어도 됨) */
   function rtList() {
     var D = routeData();
     if (D.kind !== 'rec' || !D.near.length) return '';
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「오늘에서, 이번주 스케줄 / 지역동선 추천
+       잘 되어 있는거, <b>어떻게 활용할지 계획짜서</b> 해주고」.
+       동네를 고르면 그 동네 분들이 서는데, 그다음이 없었습니다 — 누르면 창만 열렸습니다.
+       가는 길에 <b>미리 한 통</b> 보내는 것이 동선의 일입니다 — 줄마다 💬 를 둡니다.
+       ★ 그 💬 는 카드의 「보낼 말 고르기」 와 <b>같은 한 곳</b>(HOME_V2.pick)으로 갑니다 (5번).
+       ★ 단추 안에 단추를 넣지 않습니다 — 줄을 .li-w 로 감싸고 나란히 둡니다(HTML 이 깨집니다). */
     return '<div class="list rt5">' + D.near.slice(0, 5).map(function (n, i) {
-      return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>';
-    }).join('') + '</div>';
+      return '<div class="li-w"><button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>' +
+        '<button type="button" class="qpick li-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(n.id) + '\')">💬</button></div>';
+    }).join('') +
+      /* 🗺 판 X1113 — 명단에서 바로 <b>따라가기로</b>. 이름을 한 분씩 누르는 것만 있었습니다. */
+      '<button type="button" class="rt-go' + (RT_F ? ' on' : '') + '" onclick="HOME_V2.rtGo()">' +
+        (RT_F ? '✕ 동네로 좁힌 것 풀기' : '▶ 이 동네 분들만 차례로 <i>' + D.near.slice(0, 5).length + '분</i>') + '</button>' +
+      '</div>';
   }
   /* ══ 📋 <b>단계 칸을 누르면 그 단계 분들 한 판</b> (판 X825) ══
      사장님 말씀 (2026-12-11) 「단계별 누르면, 팝업으로 띄우고 여기에 해당되는 고객들 정리해서 띄어줘야지 완료되신분들」.
@@ -3968,11 +4466,28 @@
       return '<button type="button" class="spr' + (ok ? ' ok' : '') + '" onclick="HOME_V2.close();' + nmGo(x) + '"><b>' + (ok ? '✅ ' : '') + E(nameOf(x)) + '님</b>' +
         (s ? '<small>' + E(s) + '</small>' : '') + '<i>›</i></button>';
     };
-    var h = '<h1>' + m.e + ' ' + E(m.t) + ' — 오늘 ' + (left.length + done.length + off.length) + '분</h1>' +
+    /* 📌 판 X1103 — 맨 위는 <b>총 현재현황</b>(지금 이 단계에 계신 분 전체), 그 밑이 오늘입니다.
+       사장님 말씀 「총 현재현황 / 이번달현황 그냥 분리해」 — 셋을 <b>또렷이 갈라</b> 적습니다 (0-1번). */
+    var AD = T(function () { return actData(); }, null);
+    var bk = (AD && AD.now && AD.now[m.k]) ? AD.now[m.k] : null;
+    var monN = !AD ? null : T(function () { return m.k === 'ta' ? AD.taN : m.k === 'ap' ? AD.ap.length : m.k === 'pc' ? AD.pc.length : m.k === 'pdel' ? AD.pdel.length : m.k === 'cs' ? AD.cs.length : null; }, null);
+    var h = '<h1>' + m.e + ' ' + E(m.t) + (bk ? ' — 지금 ' + bk.length + '명' : ' — 오늘 ' + (left.length + done.length + off.length) + '분') + '</h1>' +
       '<div class="sub">' + m.aim + '</div>' +
       '<div class="spn"><span><b>' + left.length + '</b>남은 분</span><span class="ok"><b>' + done.length + '</b>마친 분</span>' +
       (m.all ? '<span class="late"><b>' + off.length + '</b>밀린 분</span>' : '') + (gp.length ? '<span class="gp"><b>' + gp.length + '</b>정보 빈칸</span>' : '') + '</div>';
     h += T(function () { return stmFlowHtml(m); }, '');   /* 🧭 판 X1002 — 이 단계에서 여는 메뉴 · 흐름 전체로 */
+    /* 📌 총 현재현황 — 지금 이 단계에 계신 분 전체 (배정 줄 그대로 · 새로 세지 않음) */
+    if (bk) {
+      var SB = 60;
+      h += '<div class="spl"><div class="lb">📌 지금 이 단계에 계신 분 — 모두 ' + bk.length + '명' +
+        (monN != null ? ' <span class="mo">· 📊 ' + E((AD.ym ? (+AD.ym.slice(5)) + '월' : '이번 달')) + ' ' + monN + '건</span>' : '') + '</div>' +
+        (bk.length ? bk.slice(0, SB).map(function (r) {
+          return '<button type="button" class="spr" onclick="HOME_V2.close();HOME_V2.crm(\'' + Q(r.id) + '\',\'\')"><b>' + E(nameOf({ t: r.name || '' })) + '님</b>' +
+            '<small>' + E([r.stage || '', r.region || '', r.appt ? '약속 있음' : ''].filter(Boolean).join(' · ') || '단계만 적혀 있어요') + '</small><i>›</i></button>';
+        }).join('') : '<div class="spe">지금 이 단계에 계신 분이 없어요</div>') +
+        (bk.length > SB ? '<div class="mo">외 ' + (bk.length - SB) + '명 — DB 통합 CRM 에서 다 봐요</div>' : '') + '</div>';
+      if (monN != null) h += '<button type="button" class="btn g" onclick="HOME_V2.close();HOME_V2.act(\'' + m.k + '\')">📊 ' + E((AD.ym ? (+AD.ym.slice(5)) + '월' : '이번 달')) + ' 한 일 ' + monN + '건 명단</button>';
+    }
     h += '<div class="spl"><div class="lb">📞 오늘 남은 분 ' + left.length + '</div>' +
       (left.length ? left.map(function (x) { return row(x, 0); }).join('') : '<div class="spe">오늘 목록에서는 다 챙겼어요 👍</div>') + '</div>';
     h += '<div class="spl"><div class="lb">✅ 오늘 마친 분 ' + done.length + '</div>' +
@@ -4060,7 +4575,15 @@
     if (sh) return '';
     if (k === 'mon') return layMb(monHtml());
     if (k === 'insc') return fold('insc', inscHtml());
-    if (k === 'plan') return TL_ON ? '' : fold('plan', fold('week', weekHtml()) + fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList)));   /* 🧭 판 X1058 — 미션 카드에 📅 오늘 일정 · 동선(tlHtml)이 섰으면 안 세움(같은 것 두 곳 X) */
+    /* 🗺 판 X1090 — 사장님 말씀 (2026-12-21) 「지역동선 해서, <b>지역별로 추천하는 고객들</b> 띄웠는데 그것도 지금 사라져있고」.
+       판 X1058 이 📅 오늘 일정 · 동선(tlHtml)을 🎯 미션 카드에 세우며 이 칸을 <b>통째로</b> 껐는데, tlHtml 이 대신한 것은
+       「오늘 일정」 뿐이고 <b>🗺 지역별 추천 고객</b>(rtChips · routeHtml · rtList)은 그 뒤로 <b>어디에도 안 섰습니다</b>.
+       재어 보니 「오늘 꾸미기」 에는 R 칸에 그대로 켜져 있는데 화면에만 없었습니다 — 켠 칸이 안 서면 거짓말입니다 (1번).
+       그래서 겹치는 「📆 이번 주 일정」 만 tlHtml 에 맡기고 <b>지역동선은 여기 그대로</b> 세웁니다 (5번 · 6번). */
+    if (k === 'plan') {
+      var rt = fold('route', part(function () { return rtChips(0); }) + part(routeHtml) + part(rtList));
+      return TL_ON ? rt : fold('plan', fold('week', weekHtml()) + rt);
+    }
     if (k === 'steps') return layMb(fold('steps', T(stepsHtml, '')));
     if (k === 'road') return fold('road', T(roadHtml, ''));
     if (k === 'menu') return T(menuHtml, '');
@@ -4069,13 +4592,15 @@
   function layCol(ks, L, sh) { return ks.map(function (k) { return layCard(k, L, sh); }).join(''); }
   function myRow(k, c, i, n) {
     var C = LAY_C[k], lock = !!C[2];
-    /* 🧭 판 X1058 — 📅 오늘 일정 · 동선은 🎯 미션 카드 안(단계 표 밑 · G)에 섭니다 — 옮기기 · 숨기기 단추를 세우면 눌러도 아무 일이 없어 안 세움 (6번) */
-    if (k === 'plan' && TL_ON) return '<div class="myr"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + '<small>🎯 미션 카드 안 · 단계 표 밑</small></span></div>';
-    return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + (lock ? '<small>🔒 늘 보임</small>' : '') + '</span>' +
-      (c !== 'off' ? '<button type="button" aria-label="위로" ' + (i ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',-1)">▲</button>' +
+    var btn = (c !== 'off' ? '<button type="button" aria-label="위로" ' + (i ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',-1)">▲</button>' +
         '<button type="button" aria-label="아래로" ' + (i < n - 1 ? '' : 'disabled ') + 'onclick="HOME_V2.myMv(\'' + k + '\',1)">▼</button>' +
         '<button type="button" onclick="HOME_V2.myCol(\'' + k + '\')">' + (c === 'L' ? '오른쪽 →' : '← 왼쪽') + '</button>' : '') +
-      (lock ? '' : '<button type="button" class="' + (c === 'off' ? 'on' : '') + '" onclick="HOME_V2.myOff(\'' + k + '\')">' + (c === 'off' ? '＋ 보이기' : '숨기기') + '</button>') + '</div>';
+      (lock ? '' : '<button type="button" class="' + (c === 'off' ? 'on' : '') + '" onclick="HOME_V2.myOff(\'' + k + '\')">' + (c === 'off' ? '＋ 보이기' : '숨기기') + '</button>');
+    /* 🗺 판 X1058 → X1090 — 📅 오늘 일정 · 동선 중 <b>「오늘 일정」 만</b> 🎯 미션 카드 안에 섰습니다.
+       이 칸에는 🗺 지역동선 · 추천 고객이 그대로 서므로 <b>단추도 그대로</b> 세웁니다 — 예전엔 안 세워,
+       눌러 숨길 길이 없었습니다 (6번). 무엇이 어디 서는지는 적어 드립니다 (1번). */
+    if (k === 'plan' && TL_ON) return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">🗺</span><span class="mnm">지역동선 · 추천 고객<small>📅 오늘 일정은 🎯 미션 카드 안</small></span>' + btn + '</div>';
+    return '<div class="myr' + (c === 'off' ? ' off' : '') + '"><span class="mic">' + C[0] + '</span><span class="mnm">' + E(C[1]) + (lock ? '<small>🔒 늘 보임</small>' : '') + '</span>' + btn + '</div>';
   }
   function myHtml() {
     var o = layGet(), grp = function (c, t) {
@@ -4331,10 +4856,26 @@
     if (JVB.watch || typeof g.addEventListener !== 'function') return; JVB.watch = true;
     var t = 0; g.addEventListener('scroll', function () { if (t) return; t = setTimeout(function () { t = 0; jvbSec(); }, 150); }, true);
   }
+  /* 🤖 판 X1107 — 떠 있는 말풍선이 밑의 글을 덮지 않게, 그 키만큼 아래를 비웁니다.
+     사장님 말씀 (2026-12-21) 「눌러서 명단이 안나와서 너무 답답해. 그리고 지도도 그렇고」 —
+     명단은 나오고 있었는데 폰에서 말풍선이 그 위에 떠 <b>두 줄을 통째로 덮고</b> 있었습니다.
+     ★ 말풍선은 안 지웁니다 — 사장님이 「절대 안사라지게 고정값으로」 하셨습니다(판 X823). 글이 비켜 섭니다.
+     ★ 키를 아는 곳은 여기 하나 — CSS 는 var(--jvb-h) 만 읽습니다 (5번). */
+  function jvbFit() {
+    var r = el('hv2'); if (!r || !r.style || !r.style.setProperty) return;
+    var b = el('hv2Jvb'), h = 0;
+    if (b && b.offsetHeight) {
+      var bt = 0;
+      try { bt = parseFloat(g.getComputedStyle(b).bottom) || 0; } catch (e) { bt = 0; }
+      h = Math.round(b.offsetHeight + bt + 14);
+    }
+    r.style.setProperty('--jvb-h', h + 'px');
+  }
   function jvbRe() {
     var b = el('hv2Jvb'); if (!b) return;
     var h = jvbHtml(), t = g.document.createElement('div'); t.innerHTML = h;
     if (t.firstChild) b.parentNode.replaceChild(t.firstChild, b); else b.parentNode.removeChild(b);
+    T(function () { jvbFit(); return 0; }, 0);
   }
   /* ⚠ 판 X676 — 자비스 알람: 고객 정보가 비어 자비스가 못 챙기는 분이 있으면 말풍선이 <b>먼저</b> 알립니다.
      「정리하기」 를 누르면 시트 맨 위 정리 칸으로 가고, 그 뒤로는 말풍선이 예전 말(지금 칸 따라)로 돌아갑니다(이 화면 동안 · 저장 안 함). */
@@ -4359,6 +4900,12 @@
   }
   function jvbHtml() {
     if (JVB.off) return '';
+    /* 🤖 판 X1090 — <b>따라가는 중에는 말풍선을 안 띄웁니다.</b> 말풍선은 「지금 무엇을 할까요」 를
+       말하는 자인데, 따라가기 칸이 바로 위에서 「M / N장 · 누구님 — 무엇」 을 이미 말합니다 —
+       한 화면이 같은 물음에 두 답입니다 (0-1 · 5번). 재어 보니 자리까지 겹쳐, 노트북에서는
+       「✅ 했어요」 를, 폰에서는 「지금 이분」 카드 이름줄을 <b>덮고</b> 있었습니다.
+       ★ 「그냥 볼게요」 로 따라가기를 끄면 <b>바로 다시 뜹니다</b> — 끄는 것이 아닙니다 (6번). */
+    if (hfwOn()) return '';
     var d = T(function () { return jvbData(JVB.i); }, null); if (!d) return '';
     return '<div class="jvb" id="hv2Jvb"><button type="button" class="jvb-a" onclick="HOME_V2.ai()" aria-label="자비스">🤖</button>' +
       '<div class="jvb-b"><small>자비스</small><span>' + E(d.t) + '</span>' + (d.go ? '<button type="button" class="jvb-go" onclick="' + d.go + '">' + E(d.lab) + ' ›</button>' : '') + '</div>' +
@@ -5445,6 +5992,8 @@
     try { if (g.cusSideLay) g.cusSideLay(); } catch (e3) {}
     qlAfter();   /* 📇 판 X824 — 넓은 화면이면 오른쪽에 고객 창 칸(index.html cusSide*) · 자리가 모자라면 오늘을 한 줄로 */
     try { bal(); } catch (e2) {}
+    try { jvbFit(); } catch (e5) {}   /* 🤖 판 X1107 — 떠 있는 말풍선 키만큼 아래를 비움 */
+    try { hfwTop(); } catch (e4) {}   /* 🙋 판 X1088 — 따라가는 중이면 그 칸을 맨 위로 (bal 뒤) */
   }
   /* ⚖️ 판 X592 — 사장님 말씀 「좌우 칸 대칭 맞추고」. 넓은 화면(두 칸)에서만:
      ① 오른쪽 맨 위 data-mv 칸(목표 · 다섯 걸음 · 챙기는 중)을 차례 그대로 왼쪽 끝으로 옮겨 두 칸 높이 차를 가장 작게
@@ -5758,13 +6307,53 @@
     /* 🗂 판 X658 — 접힌 줄 펴기 · 접기(이 기기에 남음) */
     fold: function (k) { foldTo(k, !foldOpen()[k]); },
     /* 🗺 판 X658 — 동네 고르기(''=약속 동선으로) · 시트에서 누르면 시트도 다시 */
-    rtPick: function (k, inSheet) { RT_PICK = k || null; foldSet('route', 1); paint(); if (inSheet) routeSheet(); },
+    rtPick: function (k, inSheet) { RT_PICK = k || null; foldSet('route', 1); paint(); if (inSheet) routeSheet(); else T(function () { rtSee(); return 0; }, 0); },
     sent: function (key, k) { API.copy(key, k); try { g.hmQfin(key); } catch (e) {} },
     ch: function (c) { CH = c; try { g.HM_TAMSG.setCh(c); } catch (e) {} paint(); },
     next: function (i) { var r = el('hv2Rail'); if (!r || !r.children.length) return; var n = r.children[(i + 1) % r.children.length]; r.scrollTo({ left: n.offsetLeft - r.offsetLeft, behavior: 'smooth' }); },
     /* 🧭 판 X1058 — D ◀ ▶ (· PC ← → 키) · 지금 보는 카드에서 한 장씩 — 넘기면 오른쪽 창도 따라감(dots → qlSync) */
-    nextNow: function () { railStep(1); },
+      /* 🙋 판 X1088 — 오늘 따라가기 (hfw*) */
+      /* ★ 「따라가는 중인가」 를 묻는 곳 — 바깥(오른쪽 띠)도 여기에 묻습니다 (5번) */
+      hfwOn: function () { return hfwOn(); },
+      hfwGo: function () {
+        var o = hfwGet(); o.on = true; o.off = false; hfwSet(o);
+        paint();
+        try { if (typeof g.hmPaint === 'function') g.hmPaint(); } catch (e) {}
+        /* ★ 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) — 시작하는 순간에도 「장이 바뀐 것」 이라
+           거기서 첫 장의 그 분으로 엽니다. 여기서 또 부르면 같은 것을 두 곳에서 묻습니다. */
+        try { if (typeof g.cusQBarPaint === 'function') g.cusQBarPaint(); } catch (e2) {}
+      },
+      hfwOff: function () {
+        var o = hfwGet(); o.off = true; hfwSet(o);
+        paint();
+        /* 끄면 아래 띠가 <b>다시 섭니다</b> — 그 길이 유일한 길이 되므로 (6번) */
+        try { if (typeof g.cusQBarPaint === 'function') g.cusQBarPaint(); } catch (e) {}
+      },
+/* ★ 「했어요」 는 hmQfin 한 곳 — 끝 표시 · 토스트 · 다시 그리기 · 빈칸 묻기가 다 거기 있습니다 (5번) */
+hfwYes: function (k) {
+  if (!k) return;
+  /* 미뤘던 줄을 끝냈으면 <b>미룬 목록에서 뺍니다</b> — 안 빼면 끝 판이 「못 한 것 1가지」 라고 <b>거짓</b>을 적습니다 (1번) */
+  var o = hfwGet(), j = o.miss.indexOf(String(k));
+  if (j >= 0) { o.miss.splice(j, 1); hfwSet(o); }
+  try { g.hmQfin(k); } catch (e) { try { g.hmQdoneSet(k); g.hmPaint(); } catch (e2) {} }
+  /* 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) */
+},
+/* ★ 「못 했어요」 는 <b>미루기</b>입니다 — 지우지 않습니다. 내일 아침이면 다시 맨 앞에 섭니다 (1번 · 6번) */
+hfwNo: function (k) {
+  if (!k) return;
+  var o = hfwGet(), s = String(k);
+  if (o.miss.indexOf(s) < 0) o.miss.push(s);
+  hfwSet(o); paint();
+  try { if (typeof g.toast === 'function') g.toast('미뤘습니다 — 맨 뒤에 다시 섭니다. 오늘 못 하시면 내일 아침 맨 앞입니다', 4200); } catch (e) {}
+  /* 오른쪽은 hfwTop 한 곳이 맞춥니다 (5번) */
+},
+nextNow: function () { railStep(1); },
     prev: function () { railStep(-1); },
+    /* 🗺 판 X1113 — 그 동네 분들만 차례로 (tlNear 와 같은 결 · 좁히기지 감추기가 아닙니다) */
+    rtGo: function () {
+      RT_F = !RT_F; STM_F = ''; NEAR_F = false; paint();
+      try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    },
     tlNear: function () { NEAR_F = !NEAR_F; STM_F = ''; paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
     tlWeek: function () { TL_WK = !TL_WK; paint(); },
     /* E — 「💬 이 말로 보내기」: 이 카드의 🎣 한 줄을 고객 창 「💬 보낼 말」 맨 위로 넘기고 그분 창을 엶(넓은 화면이면 오른쪽 창 그대로) */
@@ -5775,6 +6364,40 @@
       if (t) { PASS.t = t; PASS.db = id; PASS.cid = cid; g.HV2_PASS = PASS; }
       crmGo(x.k === 'db' || x.k === 'appt' ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : '', x.key || '');   /* 이름을 누른 것과 같은 길(nmGo · crmGo) — 고객 창 · 배정 DB 창 둘 다 그 글을 「💬 보낼 말」 맨 위에 */
       try { g.setTimeout(function () { T(function () { var b = el('cv2Send'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 1; }, 0); }, 700); } catch (e) {}
+    },
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21)
+       「꺼낼 한줄에서,, 내가 고객에게 전달할 <b>메시지를 선택</b>할수 있도록 하라구」
+       「기존 프로그램을 통해서 연동시켜서 카톡 메시지를 클릭하면 <b>예쁘게 짜서</b> 보낼수 있도록하고,, <b>수정할수 있도록</b>해」
+       「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」
+
+       ★ <b>새로 짠 것이 없습니다</b> — 있던 셋을 이어 부르기만 합니다 (5번 · 「기존 화면·기존 함수를 부르기만」):
+         ① pass(key)   — 꺼낼 한 줄을 넘기고 그분 창을 엽니다(넓은 화면 = 오른쪽 · 폰 = 아래에서 올라오는 판)
+         ② cusV2SendAny — 그 창이 제 <b>보낼 말 목록</b>으로 보내기 화면(MSG_V2)을 엽니다
+         ③ 보내면 그 창의 onSent 가 <b>접촉 기록</b>을 남깁니다(cmTouchAdd)
+       ★ 글을 여기서 지지 않고 목록도 안 만듭니다 — 그러면 두 벌이 됩니다 (5번).
+       ★ 창이 그려지는 데 시간이 걸려 두 번 더 두드립니다 — 떠면 그만둡니다(보내기 화면이 두 번 뜨지 않게). */
+    /* 📋 판 X1114 — 카드에서 고른 칸을 그분 창에서 엽니다.
+       넓은 화면 = 오른쪽 칸 · 폰 = 아래에서 올라오는 판 — 그 갈림은 <b>cusGo 안에 이미</b> 있습니다 (5번).
+       고객 줄이 없으면 칩을 안 세우므로 여기까지 오지 않지만, 혼시 비면 <b>이름과 같은 길</b>로 보냅니다. */
+    qdo: function (key, tab) {
+      var x = rowOf(key); if (!x) return;
+      var cid = qdoCid(x);
+      close();
+      if (cid) { try { g.cusGo({ cli: cid, tab: tab }); return; } catch (e0) {} }
+      crmGo(x.k === 'db' || x.k === 'appt' ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : '', x.key || '');
+    },
+    pick: function (key, dbid, cid) {
+      if (key) this.pass(key);
+      else if (dbid) { this.crm(dbid, ''); }   /* 🗺 지역동선 추천 줄 — 카드가 아니라 배정 DB id 로 엽니다 */
+      else if (cid) { try { g.cusGo({ cli: cid }); } catch (e0) { return; } }   /* 📅 이번 주 일정 줄 — 고객 번호로 (판 X1099) */
+      else return;
+      var tries = 0;
+      var go = function () {
+        if (++tries > 3) return;
+        var ok = T(function () { return g.cusV2SendAny ? g.cusV2SendAny('kakao') : 0; }, 0);
+        if (!ok) { try { g.setTimeout(go, 700); } catch (e) {} }
+      };
+      try { g.setTimeout(go, 900); } catch (e) {}
     },
     dots: dots,
     day: function (i) { SEL = i; WK_MON = false; paint(); },
