@@ -853,9 +853,9 @@
       '.hv2 .hv2-fh .ic{font-size:22px;flex:none}',
       '.hv2 .hv2-fh .tx{flex:1;min-width:0}',
       '.hv2 .hv2-fh .tx b{display:block;font-size:15px;font-weight:800}',
-      '.hv2 .hv2-fh .tx small{display:block;font-size:13px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}',
+      '.hv2 .hv2-fh .tx small{display:block;font-size:15px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}',
       /* 판 X819 — 「펼치기 ▾」 를 <b>눌러지게 보이는 단추</b>로(작은 ▾ 하나라 누르는 자리인 줄 몰랐음) · 줄 전체도 그대로 눌림 */
-      '.hv2 .hv2-fh .ar{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:var(--blue-l);color:var(--blue);font-size:14px;font-weight:800;white-space:nowrap}',
+      '.hv2 .hv2-fh .ar{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:var(--blue-l);color:var(--blue);font-size:15px;font-weight:800;white-space:nowrap}',
       '.hv2 .hv2-f.on .hv2-fh .ar{background:var(--line2);color:var(--sub2)}',
       '.hv2 .hv2-f:not(.on)>.hv2-fb{display:none}',
       '.hv2 .hv2-fb{padding:0 8px 10px;border-top:1px solid var(--line2)}',

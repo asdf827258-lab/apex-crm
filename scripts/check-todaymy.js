@@ -146,9 +146,21 @@ const SEED = () => {
   const cols = () => p.evaluate(() => [...document.querySelectorAll('#hv2 .hv2-g > .hv2-c')].map(c => [...c.children].map(e => e.getAttribute('data-f') || (e.querySelector('[data-f]') ? e.querySelector('[data-f]').getAttribute('data-f') : '') || (e.className || '').toString().split(' ')[0])));
   const c0 = await cols();
   /* 판 X1058 — 📅 오늘 일정 · 동선은 따로 칸이 아니라 🎯 미션 카드 안(단계 표 밑 · #hv2Tl). 오른쪽엔 상품전략 → 「✏️ 오늘 꾸미기」 */
+  /* ⚠ 판 X1090 — 이 줄은 전에 <b>「route 칸이 없다」</b> 를 재었습니다(판 X1058 이 통째로 끐 채로).
+     그런데 사장님 말씀 (2026-12-21) 「지역동선 해서, 지역별로 추천하는 고객들 띄웠는데 <b>그것도 지금 사라져있고</b>」 로
+     그 칸을 되살렸습니다 — 이 줄은 <b>사장님이 고치라 하신 그 버그를 지키고</b> 있었습니다.
+     판 X1058 이 진짜 지키려던 것은 <b>📅 오늘 일정(#hv2Tl)이 🎯 미션 카드 안에 · 한 곳에만</b> 선다 였으므로
+     걸개를 그리로 옮깁니다 (8번 — 꼴이 아니라 뜻). */
   const tlIn = await p.evaluate(() => !!document.querySelector('#hv2 [data-f="mis"] #hv2Tl, #hv2 .hv2-c:first-child #hv2Tl'));
-  is(c0.length === 2 && c0[0][0] === 'mis' && tlIn && c0[1].indexOf('insc') < 0 && c0[1].indexOf('mon') < 0 &&   /* 판 X1063 — 목표 · 상품전략 칸은 처음엔 숨김(목표는 단계별 머리 칩) */ c0[0].concat(c0[1]).indexOf('plan') < 0 && c0[1].indexOf('week') < 0 && c0[1].indexOf('route') < 0 && c0[1][c0[1].length - 1] === 'hv2-my',
-    '  안 고쳤으면 처음 차례 — 왼쪽 미션(안에 📅 오늘 일정 · 동선 한 칸) · 오른쪽 「✏️ 오늘 꾸미기」(목표 · 상품전략은 숨긴 칸 · 판 X1063) — ' + JSON.stringify(c0) + ' · 미션 안 일정 ' + tlIn);
+  const tlN = await p.evaluate(() => document.querySelectorAll('#hv2 #hv2Tl, #hv2 .tlx').length);
+  const rtRec = await p.evaluate(() => {
+    const e = document.querySelector('#hv2 [data-f="route"]');
+    if (!e) return 'none';
+    const t = (e.innerText || '').replace(/\s+/g, ' ');
+    return (/추천|들를|동네/.test(t) ? 'rec' : '') + (e.querySelector('#hv2Tl') ? '+tl' : '');
+  });
+  is(c0.length === 2 && c0[0][0] === 'mis' && tlIn && c0[1].indexOf('insc') < 0 && c0[1].indexOf('mon') < 0 &&   /* 판 X1063 — 목표 · 상품전략 칸은 처음엔 숨김(목표는 단계별 머리 칩) */ c0[0].concat(c0[1]).indexOf('plan') < 0 && c0[1].indexOf('week') < 0 && tlN === 1 && rtRec !== '+tl' && c0[1][c0[1].length - 1] === 'hv2-my',
+    '  안 고쳤으면 처음 차례 — 왼쪽 미션(안에 📅 오늘 일정 · 동선 한 칸) · 오른쪽 「✏️ 오늘 꾸미기」(목표 · 상품전략은 숨긴 칸 · 판 X1063) — ' + JSON.stringify(c0) + ' · 미션 안 일정 ' + tlIn + ' · 일정 칸 수 ' + tlN + ' · 🗺 칸 ' + rtRec);
   await p.click('#hv2 .hv2-my'); await p.waitForTimeout(300);
   const s4 = await p.evaluate(() => [...document.querySelectorAll('#hv2Sheet .myr')].map(r => r.querySelector('.mnm').textContent + '|' + [...r.querySelectorAll('button')].map(b => b.textContent).join(',')));
   const misRow = s4.find(r => /오늘의 미션/.test(r)) || '';
@@ -160,7 +172,16 @@ const SEED = () => {
   const c4 = await cols(), L4 = await p.evaluate(() => HOME_V2.myGet()), ls4 = await p.evaluate(() => JSON.parse(localStorage.getItem('apex_hv2_lay1') || 'null'));
   is(L4.L[0] === 'mis' && L4.off.indexOf('mis') < 0, '  미션은 숨기기를 눌러도 그대로');
   const planRow = s4.find(r => /오늘 일정/.test(r)) || '';
-  is(/미션 카드 안/.test(planRow) && !/,/.test(planRow.split('|')[1] || '') && !(planRow.split('|')[1] || ''), '  📅 오늘 일정 · 동선 — 꾸미기 목록엔 「🎯 미션 카드 안」 · 눌러도 아무 일 없는 옮기기 단추는 안 섬 — ' + planRow);
+  /* ⚠ 이 줄은 전에 그 줄의 단추가 <b>하나도 없어야</b> 통과였습니다 —
+     그때는 🗺 칸이 꺼져 있어 눌러도 아무 일이 없었기 때문입니다(6번 — 할 일 없는 단추는 안 세운다).
+     판 X1090 으로 그 칸이 <b>정말 설니다</b> — 이제 단추는 일을 합니다. 단추가 있나 없나를 묻지 않고
+     <b>눌렀을 때 정말 움직이나</b> 를 재다 — 안 움직이면 여전히 헛단추입니다 (8번). */
+  const rtWas = (await cols())[1].indexOf('route') >= 0 ? 'R' : ((await cols())[0].indexOf('route') >= 0 ? 'L' : '');
+  await p.evaluate(() => HOME_V2.myCol('plan')); await p.waitForTimeout(400);
+  const rtNow = (await cols())[1].indexOf('route') >= 0 ? 'R' : ((await cols())[0].indexOf('route') >= 0 ? 'L' : '');
+  is((!(planRow.split('|')[1] || '') && !rtWas) || (rtWas && rtNow && rtWas !== rtNow), '  🗺 지역동선 칸의 옮기기 단추는 <b>정말 옮긴다</b> — 할 일 없는 단추는 안 세운다 (6번 · 판 X1090 · ' + (rtWas || '칸 없음') + ' → ' + (rtNow || '칸 없음') + ')');
+  /* ★ 재고 나서 <b>제자리로</b> 돌려 둡니다 — 뒤에 오는 줄들이 앞에서 쟴 자리(c4 · L4)와 견줭니다. */
+  if (rtWas && rtNow && rtWas !== rtNow) { await p.evaluate(() => HOME_V2.myCol('plan')); await p.waitForTimeout(400); }
   is(c4[1].indexOf('insc') >= 0 && L4.off.indexOf('insc') < 0, '  상품전략 「＋ 보이기」 → 오른쪽에 섬(판 X1063 — 처음엔 숨김)');
   is(c4[1].indexOf('road') >= 0, '  내 고객 한눈에 「＋ 보이기」 → 오른쪽에 섬');
   is(!!ls4 && JSON.stringify(ls4) === JSON.stringify(L4) && JSON.stringify(await p.evaluate(() => HOME_V2.prefGet('hv2_lay'))) === JSON.stringify(L4), '  이 기기 + 계정 한 줄(prefPut hv2_lay)에 같이 담김');
