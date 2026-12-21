@@ -592,7 +592,7 @@
       '.hv2 .qdoor{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF8E6;font-size:14.5px;line-height:1.5;color:var(--ink,#191F28);font-weight:600}',
       '.hv2 .qdoor small{display:flex;justify-content:flex-end;margin:-4px -6px -8px 0;font-size:13px;color:var(--sub2);font-weight:600}',
       '.hv2 .qdoor small button{flex:0 0 auto;display:inline-flex;align-items:center;padding:0 6px!important;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;color:#1B64DA;cursor:pointer}',
-      /* 💬 판 X1095 — 「보낼 말 고르기」 는 왼쪽, 「더 보기」 는 오른쪽 (margin-right:auto — 더 보기만 있을 때는 예전처럼 오른쪽 그대로). 색은 이 줄이 쓰던 #1B64DA 한 곳 */
+      /* 💬 판 X1106 — 「보낼 말 고르기」 는 왼쪽, 「더 보기」 는 오른쪽 (margin-right:auto — 더 보기만 있을 때는 예전처럼 오른쪽 그대로). 색은 이 줄이 쓰던 #1B64DA 한 곳 */
       '.hv2 .qdoor small .qpick{margin-right:auto;padding:5px 11px!important;border-radius:999px;background:#1B64DA;color:#fff;font-size:13.5px;font-weight:800}',
       '.hv2 .tl-m{float:right;margin-left:8px;width:30px;height:30px;border-radius:9px;background:#EAF1FF;color:#1B64DA;font-size:14px;border:0;cursor:pointer}',
       '.hv2 .li-w{display:flex;align-items:stretch;gap:6px}',
@@ -2896,13 +2896,13 @@
       /* 넓은 화면은 카드에 누르는 칸을 안 둡니다(판 X1061 · check-todaysync) — 📞 · 🩺 단추는 오른쪽 창에. 폰만 카드에서 바로 */
       var tel0 = (!dk && isCall(x)) ? T(function () { return g.hmTelOf(x); }, '') : '';
       var b1 = tel0 ? '<a class="go" href="tel:' + E(String(tel0).replace(/[^0-9+]/g, '')) + '">📞 전화 걸기</a>'
-        /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「메시지를 <b>선택</b>할수 있도록」.
+        /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「메시지를 <b>선택</b>할수 있도록」.
            한 줄만 넘기던 pass 대신 pick — 그분 창을 열고 <b>보내기 화면까지</b> 엽니다.
            꺼낼 한 줄은 그 화면 <b>맨 앞 칩</b>이라 예전 길도 그대로 있습니다 (6번). */
         : '<button type="button" class="go" onclick="HOME_V2.pick(\'' + key + '\')">💬 보낼 말 고르기</button>';
       /* 🩺 읽은 증권이 있는 분은 그 한 가지가 🎣 자리(더 그분 것) — 없으면 🎣 꺼낼 한 줄 */
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
-      /* 💬 판 X1095 — 큰 단추가 「📞 전화 걸기」 인 분(폰 · 번호 있음)은 보낼 말로 가는 길이 없었습니다 — 그때만 꺼낼 한 줄 칸에 두고, 🩺 읽은 증권 칸이 그 자리를 대신했으면 그 밑에 둡니다 (6번 · 꼴은 .qpick 한 곳). */
+      /* 💬 판 X1106 — 큰 단추가 「📞 전화 걸기」 인 분(폰 · 번호 있음)은 보낼 말로 가는 길이 없었습니다 — 그때만 꺼낼 한 줄 칸에 두고, 🩺 읽은 증권 칸이 그 자리를 대신했으면 그 밑에 둡니다 (6번 · 꼴은 .qpick 한 곳). */
       var one1 = CK1 ? (chkHtml(CK1) + (tel0 && key ? '<div class="qpick-r"><button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button></div>' : '')) : T(function () { return doorHtml(x, key, !!tel0); }, '');
       return h + one1 +
         /* 👤 판 X1090 — 사장님 말씀 (2026-12-21) 「<b>지금 이분에서도, 그렇고</b>」 (사라져 있다).
@@ -3435,7 +3435,7 @@
     /* 판 X1061 의 HM_DOOR.html 자리 — 같은 hm-door.js(pick · line · prods)에서 고른 한 줄 · check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셉니다 */
     /* 🗜 판 X1064 안 B — 상품 이름 줄 · 「걱정을 몰라 …」 꼬리는 「더 보기 ›」(상품전략기) 안으로 · 꺼낼 한 줄은 그대로 */
     return '<div class="qdoor">🎣 <b>꺼낼 한 줄</b>' + (D.t ? ' — “' + E(D.t) + '”' : ' — 걱정을 아직 몰라요 · 이번 달 1위로 여는 말') +
-    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「<b>꺼낼 한줄에서,, 내가 고객에게 전달할 메시지를 선택할수 있도록 하라구</b>」.
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「<b>꺼낼 한줄에서,, 내가 고객에게 전달할 메시지를 선택할수 있도록 하라구</b>」.
        큰 단추가 「📞 전화 걸기」 인 분은 여기가 <b>유일한 길</b>이라 그때만 세웁니다 — 둘 다 세우면 같은 일을 두 단추가 합니다 (5번).
        ★ 고르는 글은 있던 한 곳(cus-v2 sendItems · dbItems)에서만 — 여기서 목록을 다시 지지 않습니다.
        ⚠ check-todaysync [3] 이 이 칸(.qdoor)을 상품전략기 내용으로 셌니다 — 꺼낼 한 줄과 「더 보기」 는 그대로 둡니다. */
@@ -3771,7 +3771,7 @@
       if (!RR.list.length) RR = { list: recAny() };   /* 동네가 적힌 분이 없어도 만날 분은 추천 (판 X512 · 「약속 없어도 추천 띄우고」) */
       if (RR.list.length) {
         if (!SL.length) h = h.replace('<div class="tl" style="color:var(--sub2)">이날은 일정이 없어요</div>', '<div class="tl" style="color:var(--sub2)">오늘은 약속이 없어요 — 이 동네를 묶어 보세요</div>');
-        /* 💬 판 X1095 — 이번 주 칸의 「추천 1~3」 줄은 <b>글만</b> 있었습니다 — 오늘 누구를 만날지만 말하고
+        /* 💬 판 X1106 — 이번 주 칸의 「추천 1~3」 줄은 <b>글만</b> 있었습니다 — 오늘 누구를 만날지만 말하고
            그분께 연락할 길이 없었습니다. 줄마다 💬 를 두어 가는 길에 미리 한 통 보내시게 합니다.
            ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번). ★ id 를 모르는 줄에는 <b>안 세웁니다</b> — 없는 길을 세우지 않습니다 (1번). */
         h += RR.list.slice(0, 3).map(function (r, i) {
@@ -4285,7 +4285,7 @@
   function rtList() {
     var D = routeData();
     if (D.kind !== 'rec' || !D.near.length) return '';
-    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21) 「오늘에서, 이번주 스케줄 / 지역동선 추천
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21) 「오늘에서, 이번주 스케줄 / 지역동선 추천
        잘 되어 있는거, <b>어떻게 활용할지 계획짜서</b> 해주고」.
        동네를 고르면 그 동네 분들이 서는데, 그다음이 없었습니다 — 누르면 창만 열렸습니다.
        가는 길에 <b>미리 한 통</b> 보내는 것이 동선의 일입니다 — 줄마다 💬 를 둡니다.
@@ -6211,7 +6211,7 @@ nextNow: function () { railStep(1); },
       crmGo(x.k === 'db' || x.k === 'appt' ? (x.id || (x.k === 'appt' ? x.db || '' : '')) : '', x.key || '');   /* 이름을 누른 것과 같은 길(nmGo · crmGo) — 고객 창 · 배정 DB 창 둘 다 그 글을 「💬 보낼 말」 맨 위에 */
       try { g.setTimeout(function () { T(function () { var b = el('cv2Send'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 1; }, 0); }, 700); } catch (e) {}
     },
-    /* 💬 판 X1095 — 사장님 말씀 (2026-12-21)
+    /* 💬 판 X1106 — 사장님 말씀 (2026-12-21)
        「꺼낼 한줄에서,, 내가 고객에게 전달할 <b>메시지를 선택</b>할수 있도록 하라구」
        「기존 프로그램을 통해서 연동시켜서 카톡 메시지를 클릭하면 <b>예쁘게 짜서</b> 보낼수 있도록하고,, <b>수정할수 있도록</b>해」
        「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」

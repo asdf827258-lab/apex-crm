@@ -3092,7 +3092,7 @@ body.insight-mode #insightScreen{display:block;}
     <button class="ff-ico" onclick="crmFeedOpen()" title="내 전화 습관 AI 피드백">🧠</button>
     <button class="ff-ico" onclick="crmGuideOpen()" title="사용 안내">📖</button>
     <button class="ff-ico" onclick="reloadCrm()" title="새로고침">↺</button>
-    <!-- 📈 판 X1095 — 사장님 말씀 (2026-12-21) 「DB통합CRM은 <b>타율 확인하기 위해서</b> 들어갈수 있도록 할거야」.
+    <!-- 📈 판 X1106 — 사장님 말씀 (2026-12-21) 「DB통합CRM은 <b>타율 확인하기 위해서</b> 들어갈수 있도록 할거야」.
          타율은 CRM 안 「📈 KPI·타율 분석」 에 <b>이미 다 있습니다</b>(배정→접촉→상담→약속 · DB 종류별 · 팀별).
          없던 것은 <b>거기로 바로 가는 길</b>이라 단추 하나만 둡니다. 첫 화면은 그대로 팀 대시보드입니다(판 X761 결정을 안 덮습니다). -->
     <button class="ff-ico" onclick="crmKpiGo()" title="📈 KPI·타율 분석">📈</button>
@@ -16576,6 +16576,9 @@ var TABS=[
    /* 🏅 <b>시상식 PPT</b> — 판 X989 · 2026-12-15 사장님 말씀 「등급에 맞는 사람만 입력하면 자동으로 어워즈 자료가 완성되는 pptx …
       mvp 대상이전엔 화려한 영화시상식처럼 소개영상」. 몸은 awards.html 한 파일 · 엑셀·사진·PPT 는 이 기기 안에서만 (3번). */
    {id:'awards_ppt',tk:'조직',icon:'🏅',title:'시상식 PPT',cnt:'',ak:'시상식 어워즈 PPT 파워포인트 MVP 클럽 등급 3W 소개 영상 테마 발표',hide:true},
+  /* 🏆 판 X1095 — 사장님 말씀 2026-12-21 「배너/ 시상식 다 따로 있는데 그냥 - 회사 시상 칸 안에서 같이 할수 있도록 시상 및 배너는 하나로 합치고」.
+     팀 운영에는 이 한 칸만 섭니다. 위 둘(banner3w · awards_ppt)은 찾기 · 옛 주소로 열면 같은 판이 그 쪽을 켠 채로 뜹니다. */
+   {id:'award_hub',tk:'조직',icon:'🏆',title:'회사 시상',cnt:'',ak:'회사 시상 시상식 어워즈 PPT 3W 축하 배너 포스터 MVP 클럽 등급 주 승격',hide:true},
    /* ── 아래 여섯은 눈에서만 뺀다. <b>지우지 않는다.</b> ──────────────
       같은 일이 TFA 업무관리 안에 있어서 메뉴에 두 번 서 있었다.
       hide 를 달면 왼쪽 목록에서는 안 보이지만
@@ -16848,7 +16851,7 @@ var NAV_WHEN={
  bohum:'know', manual:'know', apexmap:'know', apexmaster:'know', helpme:'know',
  academy_notion:'know', academy:'know', mycoach:'know', growboard:'know',
  /* ⚙️ 팀 · 설정 */
- org_hub:'run', org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run', banner3w:'run', awards_ppt:'run',
+ org_hub:'run', org:'run', attend:'run', audit:'run', teamhub:'run', daily:'run', banner3w:'run', awards_ppt:'run', award_hub:'run',
  report:'run', branch_coach:'run', hq:'run',
  emcenter:'run',        /* 「EM 전용 운영센터」 · 교육시스템EM — 업적·시책·월급은 조직을 돌리는 일입니다 */
  educal:'run',          /* 「APEX 교육 캘린더」 · 교육시스템EM — 교육 일정을 짜는 것도 조직을 돌리는 일입니다 */
@@ -17290,7 +17293,7 @@ var HUB_MAP={
   say:'<b>세 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 팀 전체 명단은 메뉴의 <b>🗂️ 팀·DB 관리</b>.',
   g:[{t:'사람',s:'누가 있고 · 누가 오나 · 누가 나왔나',it:[{id:'org',d:'본부 · 지점 · 팀 구성원을 계층으로 한눈에'},{id:'recruit',d:'후보에게 보낼 링크 · 들어온 상담 신청 대기열'},{id:'attend',d:'팀원 월간 출근과 핵심 지표 · 접속만 해도 출근 기록'}]},
      {t:'교육 · 브리핑',s:'팀을 돌리는 하루',it:[{id:'report',d:'오늘 우리 조직이 만든 것과 팀원 소통 상태를 한 장으로'},{id:'educal'},{id:'emcenter',d:'주간 마감 · 업적 입력 · 월급 정산 · 시책 관리 (새 탭)'}]},
-     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'banner3w',d:'사진 · 주수 · 성함 · 소속을 넣으면 축하 배너로 · 사진은 이 기기 안에서만'},{id:'awards_ppt',d:'사람만 엑셀에 넣으면 시상식 PPT 한 벌 · MVP 앞 영화식 소개 영상 · 테마 다섯'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]},
+     {t:'축하 · 기록',s:'알리고 · 남긴다',it:[{id:'award_hub',d:'🏅 시상식 PPT · 🏆 3W 축하 배너를 한 칸에서 — 사람만 넣으면 PPT 한 벌 · 사진 넣으면 축하 배너'},{id:'audit',d:'로그인 · 고객등록 · 문서업로드 등 주요 활동 기록'}]}]},
  /* 🗂 📇 판 X883 — 하루 시작 · 내 고객의 묶음. 한 줄 설명은 그 화면이 적어 둔 말을 옮겼습니다(열어 읽고 적었습니다 · 1번) */
  day_hub:{band:1,tag:'하루 시작',icon:'🗂',title:'하루 도구',
   say:'<b>세 갈래</b>로 묶었습니다 — 열 수 있는 것만 섭니다. 매일 여는 <b>🏠 홈</b> · <b>🏆 600클럽</b> · <b>📋 내 할 일</b>은 메뉴에 그대로. <b>🩺 알릴의무/보험금찾아줌</b>은 고객 창의 PC(청약) · CS 단계 도구에서도 열립니다.',
@@ -22587,7 +22590,7 @@ var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,kee
             org:1,contracts:1,claims:1,
             talkbook:1,ta_script:1,ta_say:1,content:1,med_disclosure:1,saybook:1,
             pricing:1,wallets:1,teamhub:1,biz_news:1,settings:1,
-            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,banner3w:1,awards_ppt:1,sinip:1,db_guide:1};
+            rej_gym:1,ta_train:1,silson5:1,bcd_lec:1,jiin_grow:1,kijun:1,banner3w:1,awards_ppt:1,award_hub:1,sinip:1,db_guide:1};
 /* ══ 🔦 <b>공지사항(notice)이 옷을 도로 입었습니다</b> (2026-09-30) ══════
    ★ 여기는 <b>한 번 넣었다 뺐다 다시 넣은</b> 자리입니다. 까닭을 남깁니다.
 
@@ -23091,6 +23094,7 @@ function go(tab){
   else if(tab==='db_guide')dyn.innerHTML=renderDbGuidePage();
   else if(tab==='banner3w')dyn.innerHTML=renderBanner3wPage();
   else if(tab==='awards_ppt')dyn.innerHTML=renderAwardsPptPage();
+  else if(tab==='award_hub')dyn.innerHTML=renderAwardHubPage();
   /* 📣 새 알리기(시안 9차 · 판 X528 · grow-v2.js) — 빈 글이면 예전 콘텐츠 판, 그 맨 위에 「✨ 새 알리기」.
      ⚠ renderContentHub 는 그대로 둡니다 — 분류판은 한 벌(check-conthub [8]) */
   else if(tab==='content'){ var v2g=''; try{ if(typeof growV2Html==='function')v2g=growV2Html(); }catch(eV2g){}
@@ -23597,7 +23601,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-21 18:20';
-var APP_BUILD_NOTE='✂ 갈라 세우니 글씨가 줄고 단추가 터져 <b>줄머리 대신 머리글</b>로 가릅니다(판 X1105) — 칸은 다섯 칸 그대로고 「목표 N」 은 이번 달 수라 12월 줄로 옮겼습니다. 🙋 인사도 한 줄로 깎아 작은 폰에서 「했어요 · 못 했어요」 가 화면 안에 섭니다. 📋 <b>단계별 — 「지금」 과 「12월」 을 두 줄로 갈라 세우고, 누르면 명단이 뜹니다</b>(판 X1103 · 사장님 말씀 2026-12-21 「단계별 클릭하면 총 현재현황 / 이번달현황 그냥 분리해, 눌러서 명단이 안나와서 너무 답답해」). 윗줄은 <b>지금 그 단계에 계신 분 몇 명</b>, 아랫줄은 <b>이번 달에 한 일 몇 건</b> — 줄머리에 「지금」 · 「12월」 이라 써 두 수가 섞이지 않습니다. 칸을 누르면 <b>그 분들 이름이 그 자리에 섭니다</b> — 지금 명단은 판에서 바로, 이번 달 명단은 한 번 더 눌러. 🙋 작업대에서도 말풍선은 그대로 서고 「묻기」 를 가리지 않습니다(판 X1100). 📐 왼쪽은 따라가기 · 오른쪽은 그분(판 X1095~X1099) · 🗺 지역별 추천 고객과 📋 단계별 명단이 돌아왔습니다(판 X1088~X1090). 같이 실려 나가는 판 — X822 · X823 · X1076~X1079 · X1101 · X1102 · 시상식 PPT(X1094). X1080~X1087 · X1091~X1093 은 이미 라이브입니다.';
+var APP_BUILD_NOTE='✂ 갈라 세우니 글씨가 줄고 단추가 터져 <b>줄머리 대신 머리글</b>로 가릅니다(판 X1105) — 칸은 다섯 칸 그대로고 「목표 N」 은 이번 달 수라 12월 줄로 옮겼습니다. 🙋 인사도 한 줄로 깎아 작은 폰에서 「했어요 · 못 했어요」 가 화면 안에 섭니다. 📋 <b>단계별 — 「지금」 과 「12월」 을 두 줄로 갈라 세우고, 누르면 명단이 뜹니다</b>(판 X1103 · 사장님 말씀 2026-12-21 「단계별 클릭하면 총 현재현황 / 이번달현황 그냥 분리해, 눌러서 명단이 안나와서 너무 답답해」). 윗줄은 <b>지금 그 단계에 계신 분 몇 명</b>, 아랫줄은 <b>이번 달에 한 일 몇 건</b> — 줄머리에 「지금」 · 「12월」 이라 써 두 수가 섞이지 않습니다. 칸을 누르면 <b>그 분들 이름이 그 자리에 섭니다</b> — 지금 명단은 판에서 바로, 이번 달 명단은 한 번 더 눌러. 🙋 작업대에서도 말풍선은 그대로 서고 「묻기」 를 가리지 않습니다(판 X1100). 📐 왼쪽은 따라가기 · 오른쪽은 그분(판 X1106 · X1096~X1099) · 🗺 지역별 추천 고객과 📋 단계별 명단이 돌아왔습니다(판 X1088~X1090). 같이 실려 나가는 판 — X822 · X823 · X1076~X1079 · X1101 · X1102 · X1103 · X1105 · 시상식 PPT · 3W 축하 배너 한 칸(X1095). X1080~X1087 · X1091~X1093 은 이미 라이브입니다.';
 
 
 
@@ -24033,7 +24037,7 @@ function openCrmNewTab(){
   var w=window.open(CRM_URL,'_blank','noopener');
   if(!w)toast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.');
 }
-/* 📈 판 X1095 — 타율 칸으로 바로. 틀을 <b>새로 지지 않고</b> 있던 틀(crmFrame)의 주소에 page=kpi 를 붙입니다.
+/* 📈 판 X1106 — 타율 칸으로 바로. 틀을 <b>새로 지지 않고</b> 있던 틀(crmFrame)의 주소에 page=kpi 를 붙입니다.
    CRM 화면이 아직 안 떠 있으면 먼저 엽니다(go('crm') — 있던 길). 틀이 없으면 새 탭으로 (1번 · 조용히 안 지나감). */
 function crmKpiGo(){
   try{ if(typeof go==='function'&&OS&&OS.tab!=='crm')go('crm'); }catch(e){}
@@ -51312,7 +51316,7 @@ var MAN_MAP=[
      chips:[['mkt_hub','📣','광고 · 유입'],['mkt_meta','📣','메타 광고 가이드'],['mkt_volume','📊','키워드 검색량'],['mkt_combine','🔑','키워드 조합기'],['mkt_landing','🎯','리드 랜딩페이지'],['mkt_card','💼','디지털 명함'],['ext_reply','✳️','소상공인 AI 답글'],['ext_thread','📤','스레드 반자동발행'],['ext_naver','📈','네이버 광고 대량등록기']],
      how:'만든 콘텐츠를 퍼뜨리고 문의를 받는 도구입니다. 메뉴에는 「광고 · 유입」 한 칸만 서고, 누르면 갈래 셋(광고 내기 · 키워드 찾기 · 나를 알리기)에 여덟 화면이 섭니다 — 연 화면 맨 위 띠로 옆 화면에 바로 갑니다(판 X870).'},
     {no:12,ic:'🏢',cat:'조직 관리',when:'팀을 볼 때',
-     chips:[['crm','🗂️','팀·DB 관리'],['org_hub','🏢','팀 운영'],['recruit','📩','채용 대기열'],['org','🏢','조직도'],['emcenter','🎓','EM 전용 운영센터'],['educal','📅','APEX 교육 캘린더'],['banner3w','🏆','3W 축하 배너'],['awards_ppt','🏅','시상식 PPT'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
+     chips:[['crm','🗂️','팀·DB 관리'],['org_hub','🏢','팀 운영'],['recruit','📩','채용 대기열'],['org','🏢','조직도'],['emcenter','🎓','EM 전용 운영센터'],['educal','📅','APEX 교육 캘린더'],['award_hub','🏆','회사 시상'],['teamhub','📋','실행 체크판'],['attend','🗓️','출근 현황'],['daily','📒','매일 취합'],['report','📊','대표 브리핑']],
      how:'메뉴에는 <b>🗂️ 팀·DB 관리</b>(팀 전체 명단 · 배정 — 빽)와 <b>🏢 팀 운영</b> 두 칸만 섭니다(판 X878). 팀 운영을 누르면 갈래 셋(사람 · 교육·브리핑 · 축하·기록)에 아홉 화면이 서고, 연 화면 맨 위 띠로 옆 화면에 바로 갑니다 — 열 수 있는 것만 섭니다.<br>조직도는 서버가 정본이라 어느 컴퓨터에서 봐도 같습니다. 팀 코칭·승인·감사로그는 리더에게만 보입니다.<br><b>📩 채용 대기열</b> — 후보에게 링크나 QR 을 보내면 후보가 <b>혼자</b> 사주·성향 검사를 하고 마지막에 상담 신청을 누릅니다. 들어온 건은 대기열에 저절로 쌓이고 <b>오늘 연락할 사람</b>이 위에서부터 섭니다. 줄 세우는 기준은 끝까지 했는지·본인이 밝힌 의향·연락 가능한 시간을 남겼는지 같은 <b>행동</b>뿐이고, 성향이나 사주는 <b>한 점도 안 들어갑니다</b>. 면담 전에는 브리프 한 장을 열고, 입사 뒤에는 13주 정착까지 따라갑니다.'},
     {no:13,ic:'🌱',cat:'성장',when:'배울 때',
      chips:[['sinip','🎓','정착 4주 교과서'],['talkbook','📖','화법 한 권'],['db_guide','🧭','DB 영업 행동 가이드북'],['manual','📘','APEX 사용가이드'],['apexmaster','🎓','APEX 마스터 과정'],['rej_gym','🥊','거절 근육 훈련'],['bohum','📕','보험 마스터 아카데미'],['academy','📈','90일 아카데미'],['ta_train','🎓','신입 TA 교육'],['ta_say','🎙','TA 전체 대본'],['jiin_grow','🌱','지인 8주 성장 프로그램'],['fp_talk','🗣️','재무설계 실전화법서'],['bcd_lec','🎤','B·C·D 영업 강의'],['academy_notion','📓','APEX ACADEMY']],
@@ -77992,34 +77996,65 @@ function renderDbGuidePage(){
         'style="width:100%;height:80vh;border:0;display:block;background:#fff"></iframe>'+
     '</div></div></div>';
 }
-/* ══ 🏆 <b>3W 축하 배너</b> (판 X681) — 몸은 banner.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
-   ★ allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
-   점검 : scripts/check-banner.js */
-function renderBanner3wPage(){
-  return osFrameOpen()+'<div class="page-hd">'+
-    '<div class="page-tag">팀 축하</div>'+
-    '<div class="page-title">🏆 3W 축하 배너</div>'+
-    '<div class="page-desc">사진 · 주수 · 성함 · 소속을 넣으면 <b>금박 축하 배너</b>로 뽑습니다. 얼굴 위주 사진은 팔짱 상반신으로 '+
-      '합성하고, 얼굴은 <b>크기만</b> 바뀝니다. <b>👥 여러 명</b>은 엑셀 한 장 + 사진 여러 장으로 한 번에 ZIP 으로 받습니다. 사진은 <b>이 기기 안에서만</b> 처리됩니다.</div></div>'+
-    '<div class="card"><div class="card-body" style="padding:0">'+
-      '<iframe src="banner.html" title="3W 축하 배너" loading="lazy" allow="web-share" '+
-        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'+
-    '</div></div></div>';
+/* ══ 🏆 <b>회사 시상</b> (판 X1095) — 🏅 시상식 PPT · 🏆 3W 축하 배너를 <b>한 판</b>에서.
+   사장님 말씀 2026-12-21 「배너/ 시상식 다 따로 있는데 그냥 - 회사 시상 칸 안에서 같이 할수 있도록 시상 및 배너는 하나로 합치고」.
+   ★ 몸은 그대로 둘 — awards.html · banner.html. 여기는 <b>고르는 단추 둘 + 틀 둘</b>뿐입니다(새 옷 없음 · 5번).
+   ★ 틀을 <b>둘 다 살려 둡니다</b> — 오가도 다시 안 읽어, 적던 명단 · 넣던 사진이 그대로 남습니다. 안 연 쪽은 처음 누를 때 엽니다.
+   ★ 「어느 쪽을 보나」 는 AWH_PICK 한 곳만 압니다. 옛 두 화면(banner3w · awards_ppt)은 이 판을 그 쪽을 켠 채로 부릅니다.
+   ★ 배너 틀은 allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
+   점검 : scripts/check-awardhub.js (판) · check-awards.js · check-banner.js (몸) */
+var AWH_ITEMS={
+  awards:{icon:'🏅',t:'시상식 PPT',src:'awards.html',allow:'',
+    d:'명단에 <b>사람만</b> 적으면 표지 · 3W · 클럽 등급 · MVP 까지 <b>PowerPoint 한 벌</b> · 오프닝 · 등급 입장 · MVP 소개 영상이 들어갑니다.'},
+  banner:{icon:'🏆',t:'3W 축하 배너',src:'banner.html',allow:'web-share',
+    d:'사진 · 주수 · 성함 · 소속을 넣으면 <b>금박 축하 배너</b> · 👥 여러 명은 엑셀 한 장 + 사진 여러 장으로 한 번에 ZIP.'}
+};
+var AWH_ORDER=['awards','banner'], AWH_PICK='awards';
+function renderAwardHubPage(pick){
+  if(pick&&AWH_ITEMS[pick])AWH_PICK=pick;
+  var btn='',fr='',k,it,on;
+  for(var i=0;i<AWH_ORDER.length;i++){
+    k=AWH_ORDER[i];it=AWH_ITEMS[k];on=(k===AWH_PICK);
+    btn+='<button type="button" class="awh-b'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-awh="'+k+'" onclick="awhPick(\''+k+'\')">'+
+      '<span class="awh-i">'+it.icon+'</span><span><span class="awh-t">'+it.t+'</span><small>'+it.d+'</small></span></button>';
+    fr+=on?awhFrame(k):'';
+  }
+  return osFrameOpen()+awhCss()+'<div class="page-hd">'+
+    '<div class="page-tag" id="awhTag">팀 축하 · '+AWH_ITEMS[AWH_PICK].t+'</div>'+
+    '<div class="page-title">🏆 회사 시상</div>'+
+    '<div class="page-desc">시상식 PPT 와 3W 축하 배너를 <b>한 곳에서</b> 만듭니다. 위에서 고르면 아래가 바뀝니다 — 오가도 적던 것은 그대로입니다. '+
+      '엑셀 · 사진은 <b>이 기기 안에서만</b> 씁니다.</div></div>'+
+    '<div class="awh-pick" role="tablist" aria-label="무엇을 만들까요">'+btn+'</div>'+
+    '<div class="card"><div class="card-body" style="padding:0" id="awhBox">'+fr+'</div></div></div>';
 }
-/* ══ 🏅 <b>시상식 PPT</b> (판 X989) — 몸은 awards.html. 띄우는 틀은 위 3W 축하 배너와 같은 것(새 옷 없음).
-   그리는 것은 awards-deck.js 한 곳 · 엑셀 읽기는 xl-mini.js (배너와 같은 한 벌 · 5번).
-   점검 : scripts/check-awards.js */
-function renderAwardsPptPage(){
-  return osFrameOpen()+'<div class="page-hd">'+
-    '<div class="page-tag">팀 축하</div>'+
-    '<div class="page-title">🏅 시상식 PPT</div>'+
-    '<div class="page-desc">엑셀에 <b>사람만</b> 적어 넣으면 표지 · 3W · 클럽 등급 · 사업단 리뷰 · MVP 까지 <b>PowerPoint 한 벌</b>로 나옵니다. '+
-      'MVP 앞에는 <b>영화식 소개 영상</b>이 들어가고, 테마는 다섯 가지입니다. 엑셀·사진은 <b>이 기기 안에서만</b> 씁니다.</div></div>'+
-    '<div class="card"><div class="card-body" style="padding:0">'+
-      '<iframe src="awards.html" title="시상식 PPT" loading="lazy" '+
-        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'+
-    '</div></div></div>';
+function awhFrame(k){
+  var it=AWH_ITEMS[k];
+  return '<iframe src="'+it.src+'" title="'+it.t+'" data-awh="'+k+'" loading="lazy"'+(it.allow?' allow="'+it.allow+'"':'')+
+    ' style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>';
 }
+function awhPick(k){
+  if(!AWH_ITEMS[k])return;
+  AWH_PICK=k;
+  var tg=document.getElementById('awhTag');if(tg)tg.textContent='팀 축하 · '+AWH_ITEMS[k].t;   /* 지금 무엇을 만드는지 머리에도 */
+  var box=document.getElementById('awhBox');if(!box)return;
+  var bs=document.querySelectorAll('.awh-pick .awh-b'),i,f;
+  for(i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-awh')===k;bs[i].classList[on?'add':'remove']('on');bs[i].setAttribute('aria-selected',on?'true':'false');}
+  var fs=box.querySelectorAll('iframe[data-awh]'),has=false;
+  for(i=0;i<fs.length;i++){f=fs[i];if(f.getAttribute('data-awh')===k){f.style.display='block';has=true;}else f.style.display='none';}
+  if(!has)box.insertAdjacentHTML('beforeend',awhFrame(k));
+}
+function awhCss(){
+  return '<style>.awh-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}'+
+    '.awh-b{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:64px;padding:12px 14px;border-radius:14px;cursor:pointer;'+
+      'border:1.5px solid var(--ink-7);background:var(--white);color:var(--ink-1);font:inherit}'+
+    '.awh-b .awh-t{display:block;font-size:var(--t3);font-weight:800;margin-bottom:2px}.awh-b small{display:block;font-size:var(--t6);line-height:1.45;color:var(--ink-4)}'+
+    '.awh-b .awh-i{font-size:var(--t1);line-height:1}'+
+    '.awh-b.on{border-color:var(--primary);background:var(--primary-light)}'+   /* 색표는 한 벌 — 손으로 적은 색 없음 (5번) */
+    '@media (max-width:560px){.awh-pick{grid-template-columns:1fr}.awh-b small{display:none}.awh-b{min-height:52px;align-items:center}}</style>';
+}
+/* 옛 두 화면 — 같은 판을 그 쪽을 켠 채로 (찾기 · 옛 주소 · 다른 화면의 단추가 그대로 통합니다) */
+function renderBanner3wPage(){ return renderAwardHubPage('banner'); }
+function renderAwardsPptPage(){ return renderAwardHubPage('awards'); }
 /* ══ 🥊 <b>거절 근육 훈련</b> — 2026-10-07 ═══════════════════════════════
    사장님 말씀 — 「(보험저널TV 강의) 이걸 토대로 <b>고객의 거절에 익숙해지는
    교육과 프로그램</b>을 만들어줘」.
@@ -84069,7 +84104,7 @@ var MST_TOUCH=[
       '\n' +
       '필요하신 것 있으시면 언제든 편하게 연락 주세요.\n' +
       '늘 곁에서 챙기겠습니다 🙏'},
- /* 📕 판 X1095 — 사장님 말씀 (2026-12-21) 보낼 메시지 여섯 갈래 중 다섯째 「<b>보장정리 증권을 책자로</b>」.
+ /* 📕 판 X1106 — 사장님 말씀 (2026-12-21) 보낼 메시지 여섯 갈래 중 다섯째 「<b>보장정리 증권을 책자로</b>」.
     ★ 앞의 네은 이미 있었습니다 — 📜 정책 · 📦 상품 · 💰 금리 뉴스는 INW_NWS.say, 🔎 숨은 보험금은 바로 위 칸,
       ☕ 안부는 이 표의 🍂 · 👨‍👩‍👧 입니다. 빠진 것은 이 하나뿐이라 여기 한 줄만 보텉니다 (5번 · 표는 한 곳).
     ★ 「언제 · 얼마 · 몇 개」 같은 <b>숫자를 적지 않습니다</b> — 증권을 읽어 봐야 아는 것입니다 (1번).

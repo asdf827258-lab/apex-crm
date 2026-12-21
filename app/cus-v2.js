@@ -930,7 +930,7 @@
       '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>' + (L.length > 1 ? '테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · ' : '') + '고쳐 쓰기 · 복사</small></button></div>' +
       (L.length < 2 && typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
   }
-  /* 📝 판 X1095 — 사장님 말씀 (2026-12-21) 「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」.
+  /* 📝 판 X1106 — 사장님 말씀 (2026-12-21) 「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」.
      ⚠ 여태 이 창(배정 DB · CRM 에만 있는 분)은 <b>onSent 가 없어 보내도 아무 기록도 안 남았습니다</b> —
        고객 창(sendGo)은 남겨 왔는데 여기만 빠졌고, 「오늘 카드의 대부분이 이 분들」 입니다.
      ★ 다리(dbs.client_id)가 놓인 분은 <b>고객 줄에</b> 적습니다 — 있던 olByDb · cmTouchAdd 그대로 (5번).
@@ -1300,7 +1300,7 @@
   g.cusV2Send = function () { sendGo('kakao'); };   /* 🧭 판 X1058 — B 💬 보낼 말 */
   g.cusV2DbSendHtml = dbSendHtml;   /* 🧭 판 X1058 — 배정 DB 창(cusDbHtml)이 부름 */
   g.cusV2DbSend = dbSend;
-  /* 💬 판 X1095 — 홈 카드의 「보낼 말 고르기」(HOME_V2.pick) 가 부릅니다.
+  /* 💬 판 X1106 — 홈 카드의 「보낼 말 고르기」(HOME_V2.pick) 가 부릅니다.
      지금 열린 것이 고객이면 고객 목록(sendItems), 배정 DB 줄이면 그 목록(dbItems) —
      <b>가리는 곳은 여기 한 곳</b>입니다. 홈은 목록을 따로 안 만듭니다 (5번).
      창이 아직 안 떠서 둘 다 없으면 0 을 돌려 부른 쪽이 한 번 더 두드리게 합니다. */
