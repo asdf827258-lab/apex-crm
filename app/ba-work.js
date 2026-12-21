@@ -163,7 +163,8 @@
       '<div class="bwk-prem"><div><span>🔵 월 보험료 · 지금</span><b>' + g.fee(P.monB) + '</b></div>' +
       '<div class="ar" aria-hidden="true">→</div>' +
       '<div><span>🟢 바꾸면</span><b class="' + (d > 0 ? 'up' : (d < 0 ? 'dn' : '')) + '">' + g.fee(P.monA) + '</b></div></div>' +
-      '<div class="bwk-dl">' + (d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
+      '<div class="bwk-dl">' + (P.noneB && d !== null ? '지금 넣은 보험이 없어 <b>새로 드는 보험료만</b> — 매달 <b>' + g.fee(P.monA) + '</b>' :   /* 판 X1094 */
+        d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
         (d === 0 ? '매달 내는 돈은 <b>그대로</b>' : ('매달 <b>' + g.fee(Math.abs(d)) + '</b> ' + (d > 0 ? '더 냅니다' : '덜 냅니다')))) + '</div>' +
       ((P.noPremB || P.noPremA) ? '<div class="bwk-warn">보험료를 안 적은 계약은 합계에서 뺐습니다 (지금 ' + P.noPremB + '건 · 바꾸면 ' + P.noPremA + '건)</div>' : '') +
       '<div class="bwk-cnt"><div class="up"><b>' + D.gain.length + '</b><span>늘어나는 담보</span></div>' +

@@ -71,7 +71,8 @@ function btkExplain() {
   if (up.length) out.push('이번에는 ' + (mv.length ? mv.join(' ') + ' ' : '') + up.join(' · ') + ' 쪽을 채우는 방향으로 정리해 봤어요.');
   else if (mv.length) out.push('이번에는 ' + mv.join(' ') + ' 정리하는 방향이에요.');
   var d = P.monD;
-  if (d !== null && d !== undefined) out.push(d === 0 ? '매달 보험료는 지금과 같아요.' : '매달 보험료는 ' + fee(Math.abs(d)) + ' ' + (d > 0 ? '늘어요' : '줄어요') + '.');
+  if (P.noneB && d !== null && d !== undefined) out.push('새로 드는 보험료는 매달 ' + fee(P.monA) + '이에요.');   /* 판 X1094 — 지금 보험 0건 */
+  else if (d !== null && d !== undefined) out.push(d === 0 ? '매달 보험료는 지금과 같아요.' : '매달 보험료는 ' + fee(Math.abs(d)) + ' ' + (d > 0 ? '늘어요' : '줄어요') + '.');
   if (X && X.st.x) {
     var gone = X.ks.filter(function (k) { return bctState(k, X.C) === 'x'; }).slice(0, 3).map(btkNm);
     out.push('다만 ' + gone.join(' · ') + btkJ(gone[gone.length - 1], '은', '는') + ' 바꾼 뒤에 없어져요. 이 부분은 꼭 같이 확인하고 정하면 좋겠어요.');
@@ -87,8 +88,9 @@ function btkText() {
   var td = new Date();
   T.push('📋 ' + btkWho() + ' 보험, 이렇게 바뀝니다 (' + td.getFullYear() + '.' + (td.getMonth() + 1) + '.' + td.getDate() + ')');
   T.push('', '💰 보험료');
-  T.push('· 지금 월 ' + fee(P.monB) + ' → 바꾸면 월 ' + fee(P.monA));
-  if (P.monD !== null && P.monD !== undefined) T.push('· ' + (P.monD === 0 ? '매달 그대로' : '매달 ' + fee(Math.abs(P.monD)) + ' ' + (P.monD > 0 ? '더' : '덜')));
+  if (P.noneB && P.monA !== null) T.push('· 지금 넣은 보험 없음 → 새로 드는 보험료 월 ' + fee(P.monA));   /* 판 X1094 */
+  else T.push('· 지금 월 ' + fee(P.monB) + ' → 바꾸면 월 ' + fee(P.monA));
+  if (!P.noneB && P.monD !== null && P.monD !== undefined) T.push('· ' + (P.monD === 0 ? '매달 그대로' : '매달 ' + fee(Math.abs(P.monD)) + ' ' + (P.monD > 0 ? '더' : '덜')));
   if (P.noPremB || P.noPremA) T.push('· 보험료를 모르는 계약은 합계에서 뺐어요');
   T.push('', '📂 계약마다');
   ['keep', 'endo', 'cancel', 'new'].forEach(function (a) {
@@ -176,7 +178,7 @@ function btkOpen() {
     '<div class="tk-cols"><section><h3>📝 보낼 글 <small>고쳐서 보내셔도 됩니다</small></h3><textarea id="btkTx" spellcheck="false"></textarea>' +
     '<div class="tk-bt"><button class="tk-pri" onclick="btkCopy()">📋 글 복사</button><button onclick="btkShareTx()">📤 보내기</button></div></section>' +
     '<section><h3>🖼 한 장 그림 <small>세로 한 장 · 폰에서 넘기지 않고 봅니다</small></h3><div id="btkIm" class="tk-im"><p class="tk-ld">그림을 만드는 중…</p></div>' +
-    '<div class="tk-bt"><button class="tk-pri" onclick="btkShareImg()">📤 그림 보내기</button><button onclick="btkSaveImg()">💾 저장</button><button onclick="btkMake()">↻ 다시</button></div></section></div>' +
+    '<div class="tk-bt"><button class="tk-pri" onclick="btkShareImg()">📤 그림 보내기</button><button onclick="btkCopyImg()">📋 이미지 복사</button><button onclick="btkSaveImg()">💾 저장</button><button onclick="btkMake()">↻ 다시</button></div></section></div>' +
     '<p class="tk-fin">고객 자료는 이 기기 안에서만 글 · 그림으로 만들었습니다 — 보내실 분이 맞는지 한 번 더 확인하고 보내 주세요.</p></div>';
   box.style.display = 'flex';
   btkFill();
@@ -203,16 +205,38 @@ function btkShareTx() {
   if (navigator.share) navigator.share({ text: v }).catch(function (e) { if (e && e.name !== 'AbortError') btkCopy(); });
   else btkCopy();
 }
-function btkSaveImg() {
-  if (!BTK.img) { toast('그림이 아직 안 만들어졌습니다', 3000); return; }
-  var a = document.createElement('a'); a.href = BTK.img.url; a.download = btkFile(); document.body.appendChild(a); a.click(); a.remove();
+/* 판 X1094 — 그림 한 장을 보내는 세 길(📤 보내기 · 📋 이미지 복사 · 💾 저장)은 <b>여기 한 곳</b>에만 둡니다.
+   카톡 정리 · 카톡 한 장 그림(ba-rep.js) · 💬 카카오톡용 요약(ba-pd.js, 바깥 창)이 모두 이것을 부릅니다 — 세 벌 두면 한 곳만 고쳐집니다 (5번).
+   win 은 <b>누른 창</b>입니다. 복사·보내기는 누른 그 창의 navigator 로 해야 브라우저가 받아 줍니다(바깥 창에서 누르면 바깥 창). */
+function btkImgSay(win) { return (win && typeof win.toast === 'function') ? win.toast : toast; }   /* 알림도 누른 창에 띄웁니다 */
+function btkImgSave(blob, name, win) {
+  win = win || window; var say = btkImgSay(win);
+  if (!blob) { say('그림이 아직 안 만들어졌습니다', 3000); return; }
+  var d = win.document, u = win.URL.createObjectURL(blob), a = d.createElement('a');
+  a.href = u; a.download = name; d.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { win.URL.revokeObjectURL(u); }, 4000);
 }
-function btkShareImg() {
-  if (!BTK.img) { toast('그림이 아직 안 만들어졌습니다', 3000); return; }
-  var f = null; try { f = new File([BTK.img.blob], btkFile(), { type: 'image/png' }); } catch (e) {}
-  if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: '보험 정리' }).catch(function (e) { if (e && e.name !== 'AbortError') btkSaveImg(); });
-  else btkSaveImg();
+function btkImgShare(blob, name, title, win) {
+  win = win || window; var say = btkImgSay(win);
+  if (!blob) { say('그림이 아직 안 만들어졌습니다', 3000); return; }
+  var n = win.navigator, f = null; try { f = new win.File([blob], name, { type: 'image/png' }); } catch (e) {}
+  if (f && n.canShare && n.canShare({ files: [f] })) n.share({ files: [f], title: title || '보험 정리' }).catch(function (e) { if (e && e.name !== 'AbortError') btkImgSave(blob, name, win); });
+  else btkImgSave(blob, name, win);
 }
+/* 📋 이미지 복사 — 카톡 PC 창 · 대화방에 Ctrl+V(폰은 길게 눌러 붙여넣기)로 바로 보냅니다.
+   복사를 못 받는 브라우저(아이폰 일부 · 옛 판)는 <b>모른다고 하고</b> 저장으로 넘깁니다 — 「복사했습니다」 라고 거짓말하지 않습니다. */
+function btkImgCopy(blob, name, win) {
+  win = win || window; var say = btkImgSay(win);
+  if (!blob) { say('그림이 아직 안 만들어졌습니다', 3000); return Promise.resolve(false); }
+  var n = win.navigator, CI = win.ClipboardItem;
+  var no = function () { say('이 브라우저는 그림 복사를 못 해서 저장했습니다 — 카톡에서 사진으로 붙여 주세요', 4500); btkImgSave(blob, name, win); return false; };
+  if (!CI || !n.clipboard || !n.clipboard.write) return Promise.resolve(no());
+  var it; try { it = new CI({ 'image/png': blob }); } catch (e) { return Promise.resolve(no()); }
+  return n.clipboard.write([it]).then(function () { say('📋 그림을 복사했습니다 — 카톡 대화창에 붙여 넣으면 바로 갑니다', 3500); return true; }, function () { return no(); });
+}
+function btkSaveImg() { btkImgSave(BTK.img && BTK.img.blob, btkFile()); }
+function btkShareImg() { btkImgShare(BTK.img && BTK.img.blob, btkFile(), '보험 정리'); }
+function btkCopyImg() { return btkImgCopy(BTK.img && BTK.img.blob, btkFile()); }
 
 (function () {
   var st = document.createElement('style'); st.id = 'btkCss'; st.textContent = [

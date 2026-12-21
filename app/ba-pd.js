@@ -1123,6 +1123,9 @@
       '.bapd-chip.on{background:var(--t-point);border-color:var(--t-point);color:#fff}' +
       '.bapd-heard{width:100%;border-collapse:collapse;font-size:var(--t6);color:var(--t-ink)}.bapd-heard td,.bapd-heard th{border-bottom:1px solid var(--t-line-2);padding:8px 6px;text-align:left;vertical-align:top}' +
       '.bapd-heard th{color:var(--t-sub);font-weight:800}.bapd-heard .no{color:var(--t-warn-d,#C2410C);font-weight:800}' +
+      '.bapd-kim{margin-bottom:12px}.bapd-kim-bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bapd-kim-bt .btn{flex:1 1 120px;min-height:48px}' +
+      '.bapd-kim-bt .bapd-kim-kk{background:#FEE500;border-color:#FEE500;color:#191F28}' +
+      '.bapd-kim-im{text-align:center;background:var(--t-bg);border-radius:12px;padding:10px}.bapd-kim-im img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}' +
       '.bapd-kk{border:1px solid var(--t-line-2);border-radius:13px;padding:12px 14px;margin-top:10px;background:var(--t-card)}' +
       '.bapd-kk-t{font-size:var(--t6);font-weight:800;color:var(--t-ink)}.bapd-kk-t span{font-weight:600;color:var(--t-sub);margin-left:6px}' +
       '.bapd-kk textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;border:1px solid var(--t-line);border-radius:10px;padding:10px 12px;font-size:var(--t6);line-height:1.7;font-family:inherit;color:var(--t-ink);background:#FFFDE7;min-height:230px}' +
@@ -1180,8 +1183,49 @@
       '</style>';
   }
   /* 💬 카카오톡용 요약 — 설명자료 없이도 따로 만든다 (판 X787) */
+  /* 🖼 한 장 그림 — 전·후 만들기의 「📱 카톡 한 장 그림」(ba-rep.js) 을 <b>그대로</b> 이 자리에도 (판 X1094)
+     사장님 말씀 (2026-12-21) 「3번에서 이미지로 만드는 부분 … 지금 너무 잘되어있는데, 이거 카카오톡으로도 바로 보낼수 있도록
+     오른쪽에 카카오톡 요약에서도 같이 넣어서 만들어줘. 그리고 이미지 복사해서도 바로 보낼수 있도록」.
+     ★ 그림은 한 벌입니다 — 안쪽 창(ba.html)의 brpBake 가 굽고, 여기는 받아서 보여 줄 뿐입니다(따로 그리면 두 그림이 어긋납니다 · 5번).
+     ★ 보내기 · 복사 · 저장은 안쪽의 btkImg* 한 곳을 부르되, <b>누른 이 창(window)</b>을 넘깁니다 — 복사는 누른 창에서 해야 브라우저가 받아 줍니다.
+     AI 도 서버도 안 씁니다 — 이 기기 안에서 굽습니다. 이름은 안쪽의 「이름 넣기」 를 따릅니다(기본 「고객님」 · 3번). */
+  var KIM = { img: null, seq: 0 };
+  function kimFw() { var w = frameWin(); try { return (w && typeof w.brpBake === 'function' && typeof w.btkImgCopy === 'function' && w.S && (w.S.before.length || w.S.after.length)) ? w : null; } catch (e) { return null; } }
+  function kimHtml() {
+    var ok = !!kimFw();
+    return '<div class="card bapd-kim" id="bapdKim"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">🖼 한 장 그림 — 보험이 이렇게 바뀌어요</div>' +
+      '<div class="bapd-fine">전·후 만들기에 넣은 보험 그대로 — 점수 · 보험료 · 빠지는 것 · 만나서 볼 것. <b>📋 이미지 복사</b> 하고 카톡 대화창에 붙여 넣으면 바로 갑니다.</div>' +
+      (ok ? '<div class="bapd-kim-bt"><button type="button" class="btn btn-primary bapd-kim-kk" onclick="bapdKim(\'share\')">📤 카톡으로 보내기</button>' +
+        '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'copy\')">📋 이미지 복사</button>' +
+        '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'save\')">💾 저장</button>' +
+        '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'make\')">↻ 다시</button></div>' +
+        '<div class="bapd-kim-im" id="bapdKimIm"><p class="bapd-fine">그림을 만드는 중…</p></div>' :
+        '<div class="bapd-fine">아직 그림을 만들 보험이 없습니다 — 🔀 전·후 만들기에 지금 보험이나 제안서를 넣으면 여기에 그림 한 장이 섭니다. 아무 숫자도 만들지 않습니다.</div>') +
+      '</div></div>';
+  }
+  function kimMake() {
+    var fw = kimFw(), im = document.getElementById('bapdKimIm'); if (!fw || !im) return;
+    var my = ++KIM.seq; im.innerHTML = '<p class="bapd-fine">그림을 만드는 중…</p>';
+    fw.brpBake().then(function (x) {
+      if (my !== KIM.seq) return;
+      var el = document.getElementById('bapdKimIm'); if (!el) return;
+      if (KIM.img && KIM.img.url) URL.revokeObjectURL(KIM.img.url);
+      x.url = URL.createObjectURL(x.blob); x.name = fw.brpFile(); KIM.img = x;
+      el.innerHTML = '<img src="' + x.url + '" alt="보험이 이렇게 바뀌어요 — 카톡 그림 한 장">';
+    }).catch(function (e) { var el = document.getElementById('bapdKimIm'); if (el && my === KIM.seq) el.innerHTML = '<p class="bapd-fine">그림을 만들지 못했습니다 — ' + esc((e && e.message) || e) + ' · 아래 글은 그대로 보내실 수 있습니다</p>'; });
+  }
+  window.bapdKim = function (act) {
+    if (act === 'make') { kimMake(); return; }
+    var fw = kimFw(), b = KIM.img && KIM.img.blob;
+    if (!fw) return;
+    if (!b) { if (typeof toast === 'function') toast('그림이 아직 안 만들어졌습니다', 3000); return; }
+    if (act === 'copy') return fw.btkImgCopy(b, KIM.img.name, window);
+    if (act === 'share') return fw.btkImgShare(b, KIM.img.name, '보장 한 장', window);
+    fw.btkImgSave(b, KIM.img.name, window);
+  };
   function kakaoPage() {
-    return dirBox() + '<div class="card"><div class="card-body">' + slotsHtml() +
+    setTimeout(kimMake, 0);   /* 그려진 뒤에 굽습니다 — 열 때마다 지금 넣은 보험으로 새로 */
+    return dirBox() + kimHtml() + '<div class="card"><div class="card-body">' + slotsHtml() +
       '<div class="bapd-row"><label>고객 호칭<input id="bapdName" placeholder="김○○" value="' + esc(S.nameShow) + '"></label></div>' +
       '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary" id="bapdKkGo" onclick="bapdKakao()">💬 카카오톡용 요약 만들기</button></div>' +
       '<div class="bapd-fine">제안서마다 한 통씩 — 두뇌가 잡은 방향과 고객이 한 말을 같이 보냅니다. 📄 제안서 요약을 먼저 만들었으면 그 컨셉도 씁니다. 고객 이름은 AI 로 보내지 않습니다.</div>' +
@@ -1851,6 +1895,6 @@
   }
   /* 점검(check-bapd)이 안을 들여다보는 문 — 화면은 이걸 쓰지 않는다 */
   window.bapdT = { dirRules: dirRules, ffRead: ffRead, ffText: ffText, dirOut: dirOutHtml, brainHtml: brainHtml, kakaoPage: kakaoPage, page: page, view: viewOf, fromCard: fromCard,
-    audit: audit, deck: deckHtml, S: S, brain: BAPD_BRAIN, sw: swHtml, kakao: kakaoHtml, out: outHtml, said: BAPD_SAID, maxpr: BAPD_MAXPR, kk: BAPD_KAKAO, ex: prExcerpt, amts: exAmts, exCheck: exCheck, exAudit: exAudit, exBlock: exBlock, exMatch: exMatchHtml };
+    audit: audit, deck: deckHtml, S: S, brain: BAPD_BRAIN, sw: swHtml, kakao: kakaoHtml, kim: kimHtml, out: outHtml, said: BAPD_SAID, maxpr: BAPD_MAXPR, kk: BAPD_KAKAO, ex: prExcerpt, amts: exAmts, exCheck: exCheck, exAudit: exAudit, exBlock: exBlock, exMatch: exMatchHtml };
   if (!mount()) document.addEventListener('DOMContentLoaded', mount);
 })();

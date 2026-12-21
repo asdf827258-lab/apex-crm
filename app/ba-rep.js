@@ -133,7 +133,7 @@
       '<input value="' + E(ag.nm) + '" placeholder="담당 이름" oninput="frAgentSet(\'nm\',this.value)" onchange="brpPaint()" aria-label="담당 이름">' +
       '<input value="' + E(ag.tel) + '" placeholder="연락처" inputmode="tel" oninput="frAgentSet(\'tel\',this.value)" onchange="brpPaint()" aria-label="담당 연락처"></div>' +
       (a4 ? '<div class="brp-bt"><button class="brp-go" onclick="brpPrint()">🖨 인쇄 · PDF로 저장</button></div>' :
-        '<div class="brp-bt"><button class="brp-kk" onclick="brpShare()">📤 그림 보내기</button><button onclick="brpSave()">💾 저장</button><button onclick="brpPaint()">↻ 다시</button></div>') + '</div>';
+        '<div class="brp-bt"><button class="brp-kk" onclick="brpShare()">📤 그림 보내기</button><button onclick="brpCopy()">📋 이미지 복사</button><button onclick="brpSave()">💾 저장</button><button onclick="brpPaint()">↻ 다시</button></div>') + '</div>';
   }
   function brpPaint() {
     var box = document.getElementById('brp'); if (!box || !BRP.on) return;
@@ -173,16 +173,10 @@
     st.textContent = '@page{size:A4 portrait;margin:10mm 11mm}';
     setTimeout(function () { try { window.print(); } catch (e) {} }, 60);
   }
-  function brpSave() {
-    if (!BRP.img) { if (g.toast) g.toast('그림이 아직 안 만들어졌습니다', 3000); return; }
-    var a = document.createElement('a'); a.href = BRP.img.url; a.download = file(); document.body.appendChild(a); a.click(); a.remove();
-  }
-  function brpShare() {
-    if (!BRP.img) { if (g.toast) g.toast('그림이 아직 안 만들어졌습니다', 3000); return; }
-    var f = null; try { f = new File([BRP.img.blob], file(), { type: 'image/png' }); } catch (e) {}
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: '보장 한 장' }).catch(function (e) { if (e && e.name !== 'AbortError') brpSave(); });
-    else brpSave();
-  }
+  /* 보내기 · 복사 · 저장은 ba-talk.js 의 btkImg* 한 곳 (판 X1094 · 5번) */
+  function brpSave() { g.btkImgSave(BRP.img && BRP.img.blob, file()); }
+  function brpShare() { g.btkImgShare(BRP.img && BRP.img.blob, file(), '보장 한 장'); }
+  function brpCopy() { return g.btkImgCopy(BRP.img && BRP.img.blob, file()); }
   document.addEventListener('keydown', function (e) { if (BRP.on && (e.key === 'Escape' || e.key === 'Esc')) brpClose(); });
 
   /* ── 옷 — 토스 테마(밝은 바탕 · 흰 카드 · 파랑) · 지금 빨강 / 바꾸면 파랑은 판 그대로 ── */
@@ -263,6 +257,7 @@
   if (document.head) css(); else document.addEventListener('DOMContentLoaded', css);
 
   g.brpOpen = brpOpen; g.brpClose = brpClose; g.brpTab = brpTab; g.brpName = brpName; g.brpPaint = brpPaint;
-  g.brpPrint = brpPrint; g.brpSave = brpSave; g.brpShare = brpShare;
+  g.brpPrint = brpPrint; g.brpSave = brpSave; g.brpShare = brpShare; g.brpCopy = brpCopy;
+  g.brpBake = bake; g.brpFile = file;   /* 💬 카카오톡용 요약(ba-pd.js · 바깥 창)이 같은 그림을 굽습니다 — 그림은 한 벌 (판 X1094) */
   g.brpA4Html = a4Html; g.brpKkHtml = kkHtml;
 })();
