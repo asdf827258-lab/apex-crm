@@ -23620,8 +23620,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-22 06:05';
-var APP_BUILD_NOTE='🎯 <b>고객 관리를 원툴로 — 그분 창 머리에 중심 세 가지가 서고, 누르면 화면을 안 바꾸고 그 자리에서 보낼 말과 그림 한 장이 열립니다</b>(판 X1117 · 사장님 말씀 2026-12-21 「고객 관리를 원툴로 하게끔하고」 「내용을 조금 더 길게 유입되고 관심갖게끔 멘트와 이미지를 제작해」). 🩺 알릴의무·보험금 찾아줌 · 🧭 상품전략기 · 🧠 보장분석 컨설팅 셋입니다. 보낼 말은 60~114자에서 <b>195~278자</b>로 늘렸고, 큰 글씨 머리글과 점 둘셋을 담은 <b>720px 그림 한 장</b>이 같이 서서 📷 복사 · ⬇️ 저장 됩니다. 그림에는 고객 실명을 안 넣고 담당 설계사 이름만 넣습니다. 금액·한도·「비과세」 결론은 적지 않습니다. 목록은 여전히 한 곳(sendItems)에서만 나옵니다 — 세 가지는 고르기만 합니다. 이분께 <b>없는 갈래</b>는 「아직 없음」 이라 적고, 눌러도 다른 글을 열지 않습니다(🧭 상품전략기는 오늘 화면 🎣 「꺼낼 한 줄」 에서 이분을 고르면 섭니다). └ 같이 실려 나가는 판 — X1115 🛡 보장분석 컨설팅 자료(전·후 만들기 이름 · 오른쪽 메뉴에 알릴의무 · 보험금 찾아줌 · 예외질환) · X1116 🧩 아래 고정 띠에 ✍️ 콘텐츠 · 🤖 비서 화면 오른쪽 고객 칸 · 「✅ 이분 끝」 한 번에 적기.';
+var APP_BUILD='2026-12-22 06:30';
+var APP_BUILD_NOTE='🎯 <b>그분 창 머리가 한 줄로 — 「지금 연락하기」 둘과 중심 세 가지가 나란히 서고, 「📌 다음 할 일 · 약속」 이 폰 첫 화면으로 돌아왔습니다</b>(판 X1118 · 사장님 말씀 2026-12-21 「남은 구멍 둘 해결하고」 「고객 관리를 원툴로 하게끔하고」). 어제 중심 세 가지를 <b>줄 하나로 더 달았더니</b> 머리가 82px 길어져 「📌 다음 할 일 · 약속」 이 폰(390×844) 첫 화면 <b>밖</b>(809~916px)으로 밀렸습니다 — check-cuwfold 가 그 자리에서 빨간불을 켰습니다. 줄을 하나로 모아 📞 전화 · 💬 문자 · 🩺 알릴의무 · 🧭 상품전략기 · 🧠 보장분석 다섯이 한 줄에 서고, 할 일은 <b>726~833px</b> 로 돌아왔습니다(줄 높이 그대로 60px). 걷어 낸 둘은 <b>그 자리에 이미 있습니다</b> — 「✍ 기록」 은 바로 아래 「✍ 기록 한 칸」, 「📄 보장」 은 바로 위 「보장」 탭(부르던 함수는 지우지 않았습니다). 글씨는 13px → <b>15px</b> 로 올렸고, 풀이말(보험금 찾아줌 · 이번 달 한 줄 · 컨설팅 자료)은 폰에서는 이름표로, PC·오른쪽 칸에서는 글로 섭니다. 재는 자 둘도 고쳤습니다 — 「✅ 이분 끝」 이 적힌 것이 없으면 「무엇을 하셨나요?」 를 먼저 묻게 된 뒤(판 X1116)로 check-cusq · check-todaysync 가 옛 길을 누르고 있었습니다. 이제 <b>사람이 보는 대로</b> 단추를 누르고 물음이 서면 결과를 고릅니다. └ 같이 실려 나가는 판 — X1115 🛡 보장분석 컨설팅 자료 · X1116 🧩 아래 고정 띠에 ✍️ 콘텐츠 · X1117 🎯 중심 세 가지와 긴 멘트 · 그림 한 장.';
 
 
 
@@ -85542,13 +85542,45 @@ function cusOverEnd(){ if(typeof CUS_OVER!=='undefined'&&CUS_OVER.on)cusOverDrop
      (오늘 화면의 그 단추와 같은 함수 — 끝낸 분의 빈칸 하나 여쭙기도 같이 섭니다). 여는 길은 오늘 이름 단추가 끝내 부르는 cusGo · hmOpen.
    ★ 오늘 위에 뜬 창(#cusOver)에서만 섭니다 — 고객 화면에서 연 창에는 「오늘」 이 없습니다.
    ★ 이 창의 분이 오늘 줄에 없으면 「이분 끝」 을 안 세웁니다 — 끝낼 줄이 없는 분입니다(없는 단추 · 8번). 다음 분만 섭니다. */
+/* 🧭 「이 줄이 지금 창에 선 <b>그분</b>인가」 — 아는 곳은 여기 하나입니다 (5번).
+   ★ 판 X1118 — 오늘 줄은 <b>세 가지 꼴</b>로 들어옵니다 —
+       배정 줄 {k:'db'|'appt', id:'d4'} · 접촉 줄 {k:'touch', id:'c1'} ·
+       <b>기고객 줄 {k:'db', id:'c1'}</b> — k 는 'db' 인데 id 는 <b>고객 365일 줄</b>입니다.
+     마지막 것을 배정 id 로만 찾다가 hdbRow('c1') 이 없어 <b>아무와도 안 맞았습니다.</b>
+     그래서 그 줄은 영원히 「다음 분」 으로 남고, 눌러도 같은 분이 다시 서는
+     <b>죽은 단추</b>가 됐습니다 — 재어 보니 열 번 눌러 열 번 다 이견본님이었습니다
+     (사장님 말씀 2026-12-21 「따라만 가면 고객 한명 한명 제대로 관리 되도록해」).
+   ★ 줄에서 <b>고객 id</b> 와 <b>배정 id</b> 를 꺼내는 곳도 여기 하나입니다 — 부르는 쪽은 다시 세지 않습니다. */
+function cusQCid(x){
+  if(!x)return '';
+  var id=''+(x.id||x.db||''),r=null;
+  if(!id)return '';
+  try{ r=hdbRow(id); }catch(e){ r=null; }
+  if(r){ try{ return ''+(crmLinkOf(r)||''); }catch(e2){ return ''; } }
+  return id;                 /* 배정 줄이 아니면 그 id 가 곧 고객 365일 줄 (기고객 · 접촉) */
+}
+function cusQDbid(x){
+  if(!x)return '';
+  var id=''+(x.id||x.db||''),r=null;
+  if(!id)return '';
+  try{ r=hdbRow(id); }catch(e){ r=null; }
+  return r?id:'';
+}
 function cusQIs(x){
   if(!x)return false;
-  var dbid=(x.k==='db'||x.k==='appt')?(''+(x.id||x.db||'')):'';
-  if(OSC.view==='dbwin')return !!dbid&&dbid===(''+CUS_WIN.db);
-  var c=OSC.current; if(!c||!c.id)return false;
-  if(dbid){ var r=null; try{ r=hdbRow(dbid); }catch(e){ r=null; } return !!r&&(''+crmLinkOf(r))===(''+c.id); }
-  return (''+(x.id||''))===(''+c.id);
+  var dbid=cusQDbid(x),cid=cusQCid(x);
+  if(OSC.view==='dbwin'){
+    if(dbid)return dbid===(''+CUS_WIN.db);
+    var w=''; try{ w=''+(crmLinkOf(hdbRow(CUS_WIN.db))||''); }catch(e){ w=''; }
+    return !!cid&&cid===w;   /* 배정 창에 선 그 배정 줄이 가리키는 고객이 이분인가 */
+  }
+  var c=OSC.current;
+  return !!(c&&c.id)&&!!cid&&cid===(''+c.id);
+}
+/* 같은 분이 오늘 줄에 <b>두 번 이상</b>(배정 줄 · 고객 365일 줄 · 기고객 줄) 서 있으면 <b>다 끝</b> —
+   안 그러면 다음 분이 또 이분입니다. 묻는 길(cusQAskPick) 과 바로 넘기는 길(cusQGoFin) 이 <b>같이</b> 씁니다 (5번). */
+function cusQDoneSame(key){
+  try{ hmSteps().forEach(function(x){ if(x.key!==key&&HM_ACT[x.k]&&HM_ACT[x.k].ba&&cusQIs(x))hmQdoneSet(x.key); }); }catch(e){}
 }
 function cusQCur(){
   var S=[],i; try{ S=hmSteps(); }catch(e){ S=[]; }
@@ -85614,7 +85646,7 @@ function cusQGo(){ cusQOpen(cusQNext('')); }
      (한 화면에 같은 큰 단추가 둘이던 것이 사장님이 겹친다고 하신 자리입니다 · 판 X1088).
    ★ <b>지어내지 않습니다</b> (1번) — 「그냥 넘기기」 가 있어, 아무 일도 없었던 분은 아무것도 안 적힙니다.
    ★ 적을 곳이 없는 분(고객 줄이 없는 배정 분)께는 <b>묻지 않고</b> 그대로 넘깁니다 — 못 가는 단추 금지 (6번). */
-var CUS_QA={key:''};
+var CUS_QA={key:'',said:''};   /* said — 방금 적은 분. 서버에 닿기 전 다시 물어 <b>같은 분께 두 번</b> 묻던 자리 (판 X1118) */
 function cusQAskId(){ try{ return (OSC.current&&OSC.current.id)?(''+OSC.current.id):''; }catch(e){ return ''; } }
 /* 오늘 이분께 <b>적힌 것이 있나</b> — 읽기만 합니다 */
 function cusQLogged(id){
@@ -85634,16 +85666,20 @@ function cusQAskHtml(){
   return h;
 }
 function cusQAskPick(key){
-  var id=cusQAskId(); CUS_QA.key='';
+  var id=cusQAskId(); CUS_QA.key=''; CUS_QA.said=id;
   if(!id){ cusQGoFin(); return; }
   try{ cuwRes(id,key); }catch(e){}     /* 「기록 한 칸」 과 같은 길 — cuwLog 안에서 끝 표시(hmQdoneSet)까지 합니다 */
+  /* ★ 판 X1118 — 저쪽이 끝 표시를 하는 줄은 <b>고객 365일 줄 하나</b>뿐입니다. 같은 분이 배정 줄 ·
+     기고객 줄로 <b>두세 번</b> 서 있으면 나머지가 남아, 다음 분이 또 이분이 되어 그 자리에서 멈춥니다.
+     그래서 빈 열쇠로 불러 <b>지금 창에 선 그분의 줄을 다 </b>쓸어 둡니다 (idempotent — 두 번 세지 않습니다). */
+  cusQDoneSame('');
   /* 끝 표시는 저쪽이 했으므로 여기서는 <b>다음 분만</b> 엽니다 — 두 번 세지 않습니다 (5번) */
   setTimeout(function(){ try{ var n=cusQNext(''); if(n)cusQOpen(n); else cusQBarPaint(); }catch(e2){} },320);
 }
 function cusQAskSkip(){ CUS_QA.key=''; cusQGoFin(); }
 function cusQFin(){
   var cur0=cusQCur(),id0=cusQAskId();
-  if(cur0&&id0&&!CUS_QA.key&&!cusQLogged(id0)){ CUS_QA.key=cur0.key||'1'; cusQBarPaint(); return; }
+  if(cur0&&id0&&!CUS_QA.key&&id0!==CUS_QA.said&&!cusQLogged(id0)){ CUS_QA.key=cur0.key||'1'; cusQBarPaint(); return; }
   CUS_QA.key='';
   cusQGoFin();
 }
@@ -85661,8 +85697,7 @@ function cusQGoFin(){
     return;
   }
   var nx=cusQNext(cur.key);
-  /* 같은 분이 오늘 줄에 두 번(배정 줄 · 고객 365일 줄 — 이어진 분) 서 있으면 <b>둘 다</b> 끝 — 안 그러면 다음 분이 또 이분입니다 */
-  try{ hmSteps().forEach(function(x){ if(x.key!==cur.key&&HM_ACT[x.k]&&HM_ACT[x.k].ba&&cusQIs(x))hmQdoneSet(x.key); }); }catch(e0){}
+  cusQDoneSame(cur.key);   /* 같은 분이 두 번 서 있으면 다 끝 — 아는 곳은 cusQDoneSame 한 곳 (5번) */
   hmQfin(cur.key);   /* 오늘 화면 「이분 끝」 과 같은 함수 — 남은 수 · 빈칸 여쭙기 그대로 */
   if(nx)cusQOpen(nx); else cusQBarPaint();
 }
@@ -86154,17 +86189,19 @@ function cusWinCss(){
    '.cuw-meta i{font-style:normal;color:var(--t-sub)}.cuw-meta b{color:var(--t-neg);font-weight:800}'+
    '.cuw-meta .ed{border:0;background:none;color:var(--t-point);font-family:inherit;font-weight:800;font-size:13px;padding:0 0 0 4px;cursor:pointer}'+
    '.cuw-stg{border:0;background:var(--t-ink);color:#fff;font-family:inherit;font-weight:900;font-size:13px;border-radius:9px;padding:0 10px;min-height:36px;flex:none;cursor:pointer}'+
-   '.cuw-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 8px}'+
-   /* 🎯 판 X1117 — 중심 세 가지 한 줄. 글씨는 15px 바닥(판 X1071) — 위 네 단추(13px)는 그대로 둡니다 */
-   '.cuw-acts3{grid-template-columns:repeat(3,1fr);padding:0 0 8px}'+
-   '.cuw-acts3>button{flex-direction:column;gap:1px;min-height:60px;padding:6px 4px;line-height:1.25;font-size:15px;background:var(--t-card);border:1px solid var(--t-line)}'+
-   '.cuw-acts3>button>i{font-style:normal;font-size:19px;line-height:1.1}'+
-   '.cuw-acts3>button>small{font-size:15px;font-weight:600;color:var(--t-sub)}'+
-   '.cuw-acts3>button.off{opacity:.62}'+
-   '.cuw-acts3>button.off>small{color:var(--t-mute,var(--t-sub))}'+
+   /* 🎯 판 X1118 — 「지금 연락하기」 둘과 <b>중심 세 가지</b>가 <b>한 줄</b>입니다. 줄을 하나 더 두면
+      「📌 다음 할 일 · 약속」 이 폰 첫 화면 밖으로 밀립니다 — check-cuwfold 가 82px 을 쟀습니다.
+      걷어 낸 둘은 그 자리에 이미 있어 두 벌이 아닙니다 (5번) — 「✍ 기록」 은 바로 아래 「✍ 기록 한 칸」,
+      「📄 보장」 은 바로 위 「보장」 탭. 글씨는 15px 바닥(판 X1071). */
+   '.cuw-acts{display:grid;grid-template-columns:.7fr .7fr 1.2fr 1.2fr 1.2fr;gap:6px;padding:8px 0 8px}'+
+   '.cuw-acts>*>i{font-style:normal;font-size:17px;line-height:1.15}'+
+   '.cuw-acts>*>small{display:none}'+
+   '@media (min-width:521px){.cuw-acts>*>small{display:block;font-size:15px;font-weight:600;color:var(--t-sub)}.cuw-acts>*{min-height:62px}}'+
+   '.cuw-acts>button.off{opacity:.62}'+
+   '.cuw-acts>button.off>small{color:var(--t-mute,var(--t-sub))}'+
    /* 옛 머리 옷 「.osc-top .tel{margin-left:auto…}」 이 이 단추에도 걸려 PC 폭에서 「📞 전화」 만 좁았습니다 — 칸을 채우게 */
-   '#cusWin .cuw-acts>.tel{margin:0;border-radius:11px;padding:0 6px;min-height:44px;display:flex;font-size:13px}'+
-   '.cuw-acts>*{border:0;background:var(--t-bg-2);border-radius:11px;font-family:inherit;font-size:13px;font-weight:800;color:var(--t-ink);min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;cursor:pointer}'+
+   '#cusWin .cuw-acts>.tel{margin:0;border-radius:11px;padding:3px 2px;min-height:44px;display:flex;font-size:15px}'+
+   '.cuw-acts>*{border:0;background:var(--t-bg-2);border-radius:11px;font-family:inherit;font-size:15px;font-weight:800;color:var(--t-ink);min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;padding:3px 2px;text-decoration:none;cursor:pointer;white-space:nowrap}'+
    '.cuw-now{background:var(--t-ink);color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 8px}'+
    '.cuw-now .k{font-size:13px;font-weight:900;color:#93C5FD}'+
    '.cuw-now .t{font-size:16px;font-weight:800;margin:3px 0 1px;letter-spacing:-.03em}'+
@@ -86293,13 +86330,15 @@ function oscTopHtml(c){
       '<div class="cuw-meta"><span>'+bits.join('</span> · <span>')+'</span> <button type="button" class="ed" onclick="oscTopEdit()">고치기</button>'+
         '<button type="button" class="ed cns" onclick="cuwSheet(\'cns\')">'+cnsChipTxt(c)+'</button></div></div>'+
     '<button type="button" class="cuw-stg" onclick="cuwSheet(\'stage\')">'+osEsc(st||'단계')+' ▾</button></div>'+
+    /* 🎯 판 X1118 — 한 줄에 <b>다섯</b>: 「지금 연락하기」 둘 + 중심 세 가지.
+       「✍ 기록」(바로 아래 「✍ 기록 한 칸」) 과 「📄 보장」(바로 위 「보장」 탭) 은 그 자리에 이미 있어
+       단추를 걷었습니다 (5번). 부르던 함수 cuwWrite · cusTab('cov') 는 <b>그대로 둡니다</b> —
+       지우지 않고 부르는 자리만 한 곳으로 모읍니다. */
     '<div class="cuw-acts">'+
-      (ph?('<a class="tel" href="tel:'+osEsc(ph)+'">📞 전화</a>'):'<button type="button" onclick="cuwSheet(\'base\')">📞 번호 넣기</button>')+
-      '<button type="button" onclick="ccSms(\''+osEsc(c.id)+'\')">💬 문자</button>'+
-      '<button type="button" onclick="cuwWrite()">✍ 기록</button>'+
-      '<button type="button" onclick="cusTab(\'cov\')">📄 보장</button></div>'+
-    /* 🎯 판 X1117 — 중심 세 가지. 위 네 단추는 「지금 연락하기」, 이 줄은 「무엇으로 연락하나」 라 같은 일을 두 벌로 두지 않습니다 (5번) */
-    '<div class="cuw-acts cuw-acts3">'+cus3Html(c)+'</div>';
+      (ph?('<a class="tel" href="tel:'+osEsc(ph)+'" title="전화 걸기" aria-label="전화 걸기"><i aria-hidden="true">📞</i>전화</a>')
+         :'<button type="button" title="전화번호 넣기" aria-label="전화번호 넣기" onclick="cuwSheet(\'base\')"><i aria-hidden="true">📞</i>번호</button>')+
+      '<button type="button" title="문자 보내기" aria-label="문자 보내기" onclick="ccSms(\''+osEsc(c.id)+'\')"><i aria-hidden="true">💬</i>문자</button>'+
+      cus3Html(c)+'</div>';
 }
 /* ══ 🎯 <b>중심 세 가지</b> — 그분 칸 머리에서 바로 (판 X1117) ═══════════════════════
    사장님 말씀 (2026-12-21)
@@ -86313,9 +86352,9 @@ function oscTopHtml(c){
      그 글이 아직 없는 분이면 맨 앞 글이 섭니다 — 없는 것을 지어 세우지 않습니다.
    ★ 세 도구 화면(med_disclosure · insight · frmake)은 <b>그대로 있습니다</b> — 메뉴 · 찾기로 열립니다. */
 var CUS3=[
- {s:'숨은 보험금', e:'🩺', t:'알릴의무',   d:'보험금 찾아줌', no:'이분께 보낼 숨은 보험금 글이 아직 없습니다'},
- {s:'상품전략기',  e:'🧭', t:'상품전략기', d:'이번 달 한 줄', no:'이분께 꺼낸 한 줄이 아직 없습니다 — 오늘 화면 🎣 「꺼낼 한 줄」 에서 이분을 고르면 여기 섭니다'},
- {s:'보장정리',    e:'🧠', t:'보장분석',   d:'컨설팅 자료', no:'이분께 보낼 보장정리 글이 아직 없습니다'}
+ {s:'숨은 보험금', e:'🩺', t:'알릴의무',   fn:'알릴의무 · 보험금 찾아줌', d:'보험금 찾아줌', no:'이분께 보낼 숨은 보험금 글이 아직 없습니다'},
+ {s:'상품전략기',  e:'🧭', t:'상품전략기', fn:'상품전략기',               d:'이번 달 한 줄', no:'이분께 꺼낸 한 줄이 아직 없습니다 — 오늘 화면 🎣 「꺼낼 한 줄」 에서 이분을 고르면 여기 섭니다'},
+ {s:'보장정리',    e:'🧠', t:'보장분석',   fn:'보장분석 컨설팅',          d:'컨설팅 자료', no:'이분께 보낼 보장정리 글이 아직 없습니다'}
 ];
 /* 「이분께 그 글이 있나」 는 cusV2Has 한 곳에만 묻습니다 — 여기서 다시 세지 않습니다 (5번).
    없으면 <b>있는 척 열지 않고</b> 어디서 생기는지 말합니다 (1번). 단추는 그대로 둡니다 (6번). */
@@ -86331,7 +86370,7 @@ function cus3Html(c){
   var h='',i,o,lb,on;
   for(i=0;i<CUS3.length;i++){
     o=CUS3[i]; on=cus3Has(o.s,c);
-    lb=on?(o.t+' · '+o.d+' — 누르면 화면을 안 바꾸고 이분께 보낼 말이 열립니다'):o.no;
+    lb=on?(o.fn+' · '+o.d+' — 누르면 화면을 안 바꾸고 이분께 보낼 말이 열립니다'):o.no;
     h+='<button type="button"'+(on?'':' class="off"')+' title="'+osEsc(lb)+'" aria-label="'+osEsc(lb)+'" onclick="cus3Go(\''+osEsc(o.s)+'\')">'+
        '<i aria-hidden="true">'+o.e+'</i>'+osEsc(o.t)+'<small>'+osEsc(on?o.d:'아직 없음')+'</small></button>';
   }
