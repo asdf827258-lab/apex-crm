@@ -1437,8 +1437,10 @@ function prof(o){
  if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){img.src=ph;img.hidden=false;$('cvPh').hidden=true}else{img.hidden=true;$('cvPh').hidden=false}
  $('cvGuide').hidden=!!(nm||ph);
  /* 판 X1066 — 맺음 : 사진 · 클로징 멘트. 안 넘어온 칸은 그대로 둔다. 오른쪽 칸은 표지에서 빌려 온다 */
- const ci=$('clPhoto');if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){ci.src=ph;ci.hidden=false;$('clPh').hidden=true}
- if(typeof o.closing==='string'&&o.closing.trim())$('clBig').innerHTML=o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>');
+ /* 판 X1087 — 빈 칸은 앞사람 것을 남기지 않습니다(한 기기를 같이 쓰면 동료 사진·멘트가 남았습니다) */
+ const ci=$('clPhoto');if(/^(data:image\/|https?:|\/|blob:)/.test(ph)){ci.src=ph;ci.hidden=false;$('clPh').hidden=true}else{ci.hidden=true;ci.removeAttribute('src');$('clPh').hidden=false}
+ const cb=$('clBig');if(cb.dataset.def===undefined)cb.dataset.def=cb.innerHTML;
+ cb.innerHTML=(typeof o.closing==='string'&&o.closing.trim())?o.closing.trim().split(/\n/).map(t=>esc(t.trim())).filter(Boolean).join('<br>'):cb.dataset.def;
  borrowCover();
 }
 /* 판 X1066 · X1070 — 맺음 오른쪽 · 가족 표지 오른쪽은 새로 그리지 않는다. 보장분석 상담자료 표지(STARRING · 「내 소개」 의
