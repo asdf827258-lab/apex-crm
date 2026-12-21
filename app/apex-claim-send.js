@@ -115,7 +115,7 @@
     if (!c) return;
     if (S.cid !== String(c.id)) {
       S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.vfax = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
-      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
+      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.kind = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -1874,7 +1874,11 @@
       row('받을 계좌', ac) +
       '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" type="date" id="clsTx" title="치료(사고)받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">' +
       '<input class="cls-in" id="clsHosp" placeholder="병원 이름" value="' + esc(S.hosp) + '" onchange="clsRecIn()"></div>' +
-      '<div style="margin-top:8px"><input class="cls-in" id="clsDx" placeholder="진단명 · 사고 내용 — 청구서 양식 · 청구 이력에 (표지엔 안 나가요)" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' +
+      '<div class="cls-chips" style="margin-top:8px">' + [['ill', '🤒 질병'], ['acc', '🩹 다침(재해)']].map(function (o) {
+        return '<button type="button" class="cls-chip' + (S.kind === o[0] ? ' on' : '') + '" onclick="clsKind(\'' + o[0] + '\')">' + (S.kind === o[0] ? '✓ ' : '') + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="cls-s">「다침(재해)」 을 고르면 <b>「사고내용(질병제외)」 칸</b>이 있는 양식(NH농협생명 · 미래에셋 · 한화생명)에 사고일 · 경위가 들어갑니다. 질병이거나 안 고르면 그 칸은 비웁니다.</div>' +
+      '<div style="margin-top:8px"><input class="cls-in" id="clsDx" placeholder=""진단명 · 사고 내용 — 청구서 양식 · 청구 이력에 (표지엔 안 나가요)" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' +
       '<div class="cls-s" style="margin-top:6px">' + (miss.length ? '빈 칸: <b>' + esc(miss.join(' · ')) + '</b> — 비어 있으면 양식에도 빈칸으로 나갑니다(고객이 손으로 적습니다). 지어 채우지 않습니다.' : '✅ 청구서에 들어갈 것이 다 있습니다.') + '</div>' +
       '<div class="cls-s">주민번호 · 계좌는 <b>폰에서 만드는 PDF · 사진</b>(보험사 앱 · 메일 · 내 팩스 앱)에만 들어갑니다. <b>「📠 앱에서 바로 팩스」</b>는 우리 서버를 지나므로 그 칸을 <b>빈칸</b>으로 보냅니다.</div>' +
       '<div class="cls-acts"><button type="button" class="cls-btn' + (S.sign ? ' g' : '') + '" onclick="clsSign()">' + (S.sign ? '✍ 서명 다시 받기 (받음 ✓)' : '✍ 고객 서명 받기') + '</button></div>' +
@@ -1996,7 +2000,7 @@
   /* 📐 판 X1003 — 맞춰 둔 칸 자리(claim-form-presets.js). 열쇠는 양식 PDF 의 SHA-256 — 판이 바뀌면 안 붙습니다 (1번) */
   function presets() { return window.CLAIM_FORM_PRESET || {}; }
   function presetCo(k) { var P = presets(), h; for (h in P) if (P.hasOwnProperty(h) && keyOf(P[h].co) === k) return P[h]; return null; }
-  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; if (a[6]) m.c = a[6]; return m; }); }
+  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; if (a[6]) m.c = a[6]; if (a[7]) m.r = 1; return m; }); }
   function sha256(buf) {
     try { if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(''); } catch (e) { return Promise.resolve(''); }
     return crypto.subtle.digest('SHA-256', buf).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }, function () { return ''; });
@@ -2031,6 +2035,7 @@
       t.f.filter(function (m) { return (m.pg || 0) === pg; }).map(function (m) {
         var i = t.f.indexOf(m), v = m.k === 'memo' ? fValT('memo', false, t) : fShow(m.k);
         if (m.b && !S.benSame) return '';
+        if (m.r && S.kind !== 'acc') return '';
         return '<span class="cls-fm" style="left:' + (m.x * 100).toFixed(2) + '%;top:' + (m.y * 100).toFixed(2) + '%" onclick="event.stopPropagation();clsFormDel(\'' + esc(k) + '\',' + i + ')">' + esc(v || ('[' + fName(m.k) + ']')) + '</span>';
       }).join('') + '</div>';
     var added = S.files.some(function (f) { return f.made && f.co === k; });
@@ -2085,6 +2090,7 @@
             t.f.forEach(function (m) {
               if ((m.pg || 0) !== pg) return;
               if (m.b && !S.benSame) return;   /* 📐 수익자 줄 — 받는 분이 피보험자 본인일 때만 */
+              if (m.r && S.kind !== 'acc') return;   /* 🩹 판 X1093 — 「사고내용(질병제외)」 칸은 다침(재해)일 때만 */
               if (m.k === 'sign') { if (sg) { var w = cv.width * 0.1, h = w * sg.naturalHeight / sg.naturalWidth; g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h); } return; }
               var v = fValT(m.k, fx, t); if (!v) return;
               g.font = '600 ' + Math.round(cv.width * 0.018 * (m.s || 1)) + 'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -2245,6 +2251,8 @@
     afterSend(k, ch);
   };
   /* 🧾 판 X938 */
+  /* 🩹 판 X1093 — 질병 · 다침(재해). 다시 누르면 「안 고름」 — 모르면 재해 칸을 비웁니다 (1번) */
+  window.clsKind = function (v) { S.kind = S.kind === v ? '' : v; S.built = {}; redraw(); };
   window.clsRecIn = function () {
     var t = document.getElementById('clsTx'), d = document.getElementById('clsDx'), o = document.getElementById('clsHosp');
     S.tx = t ? String(t.value || '') : S.tx; S.dx = d ? String(d.value || '').replace(/^\s+|\s+$/g, '').slice(0, 80) : S.dx;
