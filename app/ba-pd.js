@@ -73,7 +73,7 @@
     try { var bar = w && w.document.querySelector('.bar'); if (bar) top = Math.round(bar.getBoundingClientRect().bottom); } catch (e) {}
     if (box) box.style.top = Math.max(40, top) + 'px';
   }
-  /* 🩺 판 X1099 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 보장분석 전&후 자료만들기에도 넣어주고, 그걸, 오른쪽 메뉴칸에다가 넣어줘
+  /* 🩺 판 X1115 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 보장분석 전&후 자료만들기에도 넣어주고, 그걸, 오른쪽 메뉴칸에다가 넣어줘
      … 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
      세 화면을 <b>새로 만들지 않고</b> 본체의 그 화면(renderToolPage)을 이 안 칸(#baSub)에 그대로 그립니다 — 두 벌이면 한쪽만 고쳐집니다 (5번).
      표는 이 한 곳 — 오른쪽 메뉴(ba-work.js)도 이것을 가리킵니다(baParentSub). */

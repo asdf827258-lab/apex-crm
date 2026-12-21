@@ -109,7 +109,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
     /* 🛡 판 X887 — 전&후 만들기는 온 화면(app/ba.html)으로 열려 띠가 안 섭니다(full). old — 판 X787 · X553 에 전&후 만들기 안으로 들어가 숨은 일곱 */
     /* 🧩 판 X967 — 상품 추천 · 가족 한 장(reco)도 상품전략기 틀로 열리는 온 화면이라 띠가 안 섭니다(full) */
-    /* 🛡 판 X1099 — 사장님 말씀 (2026-12-21) 「보장분석 전&후 비교자료를 보장분석 컨설팅 자료로 만들어주고, 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
+    /* 🛡 판 X1115 — 사장님 말씀 (2026-12-21) 「보장분석 전&후 비교자료를 보장분석 컨설팅 자료로 만들어주고, 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
        묶음에는 컨설팅 자료(frmake) 한 줄 — 🧩 보험추천 · 📊 제안서 비교 · 🧭 보험 해석은 컨설팅 자료 안 오른쪽 메뉴로 옮겨(old) 찾기 · 주소는 그대로(check-kkimg 가 그 단추를 잽니다) */
     { host: 'an_hub', group: '증권 분석', n: 1, full: ['frmake'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets', 'reco', 'compare', 'interpret'], side: [],
       find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['전&후', 'frmake'], ['컨설팅 자료', 'frmake'], ['증권 분석', 'an_hub']] },
@@ -170,7 +170,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       '④ ' + id + ' — 맨 위 형제 띠 ' + bd.n + '칸 · 켜진 것 ' + bd.on + ' · 오른쪽 끝 ' + bd.onR + '/' + bd.vw + ' · 단추 ' + Math.round(bd.hmin) + 'px · 가로 ' + bd.sw + '/' + bd.cw);
   }
 
-  /* ⑤ 옆 화면 · 묶음 단추 — 묶음에 띠 화면이 둘 이상일 때만 (판 X1099 — 🛡 보장분석은 한 줄이라 옆 화면이 없습니다) */
+  /* ⑤ 옆 화면 · 묶음 단추 — 묶음에 띠 화면이 둘 이상일 때만 (판 X1115 — 🛡 보장분석은 한 줄이라 옆 화면이 없습니다) */
   if (H.side && H.side.length === 2) {
   await page.evaluate(id => go(id), H.side[0]); await page.waitForTimeout(350);
   await tap(page, '#dynPane .csg-band .csg-t[data-tab=' + H.side[1] + ']'); await page.waitForTimeout(350);
