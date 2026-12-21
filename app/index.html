@@ -23548,8 +23548,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-21 17:12';
-var APP_BUILD_NOTE='📷 판 X1096 팔짱 배너 — 사진이 여러 꼴로 와도 안 깨지게: 옆에 덧붙인 여백은 걷고 · 아래 바탕에 속아 팔 없는 흉상이 되지 않고 · 얼굴이 꽉 찬 사진은 얼굴을 지어 채우지 않고 다른 사진을 달라고 말합니다. ★ 바로 앞 판(이미 라이브): 🏆 <b>회사 시상 — 시상식 PPT · 3W 축하 배너를 한 칸에서</b>(판 X1095).';
+var APP_BUILD='2026-12-21 19:13';
+var APP_BUILD_NOTE='🍎 판 X1098 맥북에서도 — 아이폰·맥 사진(HEIC)을 이 기기 안에서 풀어 열고 · 회사 시상 화면이 속까지 다 보이게 늘어나고 · 시상식 PPT 에 「🍎 맥 키노트용」 (맥이면 저절로). ★ 바로 앞 판(이미 라이브): 📷 판 X1096 팔짱 배너.';
 
 
 
@@ -77921,8 +77921,18 @@ function renderAwardHubPage(pick){
 }
 function awhFrame(k){
   var it=AWH_ITEMS[k];
-  return '<iframe src="'+it.src+'" title="'+it.t+'" data-awh="'+k+'" loading="lazy"'+(it.allow?' allow="'+it.allow+'"':'')+
+  /* 판 X1098 — 틀은 「속이 다 보이는 키」로 늘어납니다. 틀 안에서 따로 굴러가면 맥(스크롤 막대가 숨은)에서
+     「PPT 만들기」 같은 아래 단추가 <b>없는 것처럼</b> 보였습니다 (사장님 「맥북에서 안된다 — 화면·단추가 안 뜸」).
+     loading="lazy" 도 뺍니다 — 사파리는 안쪽 스크롤 칸에 든 게으른 틀을 늦게 엽니다. */
+  return '<iframe src="'+it.src+'" title="'+it.t+'" data-awh="'+k+'" onload="awhFit(this)"'+(it.allow?' allow="'+it.allow+'"':'')+
     ' style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>';
+}
+function awhFit(f){
+  var d;try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.documentElement)return;
+  var set=function(){if(f.style.display==='none')return;var h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>200&&Math.abs(h-f.offsetHeight)>2)f.style.height=h+'px';};
+  set();
+  if(window.ResizeObserver&&!f._awhRo){f._awhRo=new ResizeObserver(set);f._awhRo.observe(d.documentElement);if(d.body)f._awhRo.observe(d.body);}
 }
 function awhPick(k){
   if(!AWH_ITEMS[k])return;
@@ -77932,7 +77942,7 @@ function awhPick(k){
   var bs=document.querySelectorAll('.awh-pick .awh-b'),i,f;
   for(i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-awh')===k;bs[i].classList[on?'add':'remove']('on');bs[i].setAttribute('aria-selected',on?'true':'false');}
   var fs=box.querySelectorAll('iframe[data-awh]'),has=false;
-  for(i=0;i<fs.length;i++){f=fs[i];if(f.getAttribute('data-awh')===k){f.style.display='block';has=true;}else f.style.display='none';}
+  for(i=0;i<fs.length;i++){f=fs[i];if(f.getAttribute('data-awh')===k){f.style.display='block';has=true;awhFit(f);}else f.style.display='none';}
   if(!has)box.insertAdjacentHTML('beforeend',awhFrame(k));
 }
 function awhCss(){

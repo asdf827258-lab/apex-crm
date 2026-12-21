@@ -270,6 +270,8 @@ const SHEETS = [
     { name: '김예시_프로필.png', mimeType: 'image/png', buffer: png },     /* 이름으로 */
     { name: '이예시.png', mimeType: 'image/png', buffer: png }, { name: '이예시 (2).png', mimeType: 'image/png', buffer: png },   /* 둘 — 안 고름 */
     { name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
+  /* 사진은 고르는 순간 HEIC 인지 한 번 보고(판 X1098 · heic-fix.js) 들어옵니다 — 다 들어올 때까지 기다립니다 */
+  await pg.waitForFunction(() => awd.files.length === 5, null, { timeout: 30000 });
   const m9 = await pg.evaluate(() => { const f = (k, n) => awd.parsed.parts[k].rows.find(r => r.name === n);
     return { file: awdPhotoFor(f('w3', '홍길동')).how, name: awdPhotoFor(f('clubs', '김예시')).how, dup: awdPhotoFor(f('clubs', '이예시')).how, miss: awdPhotoFor(f('clubs', '박예시')).how,
       sel: document.querySelectorAll('#awdList select[data-k]').length, dataPhoto: !!awdData().clubs.find(p => p.name === '김예시').photo, noPhoto: !awdData().clubs.find(p => p.name === '이예시').photo }; });
@@ -297,7 +299,7 @@ const SHEETS = [
   is(T.tiers.join('>') === 'NOBLESS CLUB>ROYAL CLUB' && T.roy === '견본사업단', '비운 등급(PREMIUM)은 장을 안 세우고 · 사업단이 PPT 로 넘어간다 — ' + T.tiers.join('>'));
   is(/「3W」 칸 2번째 줄 넣지 않음 — 「3W 주수」/.test(T.list), '주수가 빠진 줄은 넣지 않고 「어느 칸 몇 번째 줄」 인지 말한다 (지어내지 않음 · 1번)');
   await pg.setInputFiles('#awdPh', [{ name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
-  await pg.waitForFunction(() => document.querySelectorAll('#awdList select[data-k]').length > 0);
+  await pg.waitForFunction(() => awd.files.length === 1 && document.querySelectorAll('#awdList select[data-k]').length > 0);
   await pg.evaluate(() => { const s = Array.from(document.querySelectorAll('#awdList select[data-k]')).find(x => /박예시/.test(x.getAttribute('data-k'))); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   await pg.fill(ta(2), '정예시 지점장 견본지점');
   await pg.waitForFunction(() => awd.parsed && awd.parsed.rows.length === 7);

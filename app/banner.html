@@ -89,7 +89,7 @@
         <img id="thumb" alt="">
         <div><b id="dropT">사진 고르기</b><small>배경이 단색인 프로필 사진이 가장 잘 됩니다 · 배경을 지운 PNG 도 됩니다</small></div>
       </div>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
     </label>
     <div class="row2">
       <label class="f"><span>② 주수</span><input type="number" id="weeks" inputmode="numeric" min="1" max="9999" placeholder="예: 50"></label>
@@ -146,7 +146,7 @@
     </label>
     <label class="f"><span>② 사진 여러 장</span>
       <div class="drop" id="bnbPhDrop" role="button" tabindex="0"><div><b id="bnbPhT">사진 고르기 (여러 장)</b><small>한 번에 여러 장을 고르세요 · 파일 이름에 성함이 들어 있으면 저절로 짝지어집니다</small></div></div>
-      <input type="file" id="bnbPh" accept="image/*" multiple hidden>
+      <input type="file" id="bnbPh" accept="image/*,.heic,.heif" multiple hidden>
     </label>
     <div id="bnbList"></div>
     <button class="btn main" id="bnbGo" disabled>모두 만들기</button>
@@ -197,7 +197,7 @@ function bnFree(cv){ if (cv){ cv.width = 0; cv.height = 0; } }
 /* 사진을 못 열 때 까닭을 말한다 — 아이폰 HEIC 는 PC 크롬이 못 연다 */
 function bnOpenFail(f){
   var n = (f && (f.name || '')) + ' ' + (f && f.type || '');
-  if (/heic|heif/i.test(n)) return '이 사진(HEIC)은 이 브라우저에서 못 엽니다 — 폰에서 JPG/PNG 로 저장해 넣거나, 폰에서 바로 고르세요';
+  if (/heic|heif/i.test(n)) return '이 사진(HEIC)을 풀지 못했습니다 — 사파리로 열어 넣거나, 사진 앱에서 JPG 로 내보내 넣어 주세요';
   return '사진을 열지 못했습니다 — JPG · PNG 사진인지 확인해 주세요' + (f && f.name ? ' (' + f.name + ')' : '');
 }
 function bnMsg(t, err){ var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
@@ -833,6 +833,7 @@ function bnPreview(){
         pv.getContext('2d').drawImage(cv, 0, 0);
         bnFree(cv);
         var auto = (!bnState.modeUser && bnState.cut && bnState.cut.auto.half) ? ' · 이미 상반신 사진이라 몸을 붙이지 않았어요(⑧ 에서 바꿀 수 있어요)' : '';
+        if (bnState.heic) auto += ' · 아이폰·맥 사진(HEIC)을 이 기기 안에서 JPG 로 풀어 열었습니다';
         bnMsg((bnReady() ? '미리보기입니다 — 「배너 만들기」 를 누르면 고화질로 뽑습니다' : '주수와 성함을 넣으면 뽑을 수 있습니다') + auto);
       });
     }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
@@ -900,16 +901,19 @@ function bnInit(){
   drop.addEventListener('click', function(){ fileIn.click(); });
   drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') fileIn.click(); });
   fileIn.addEventListener('change', function(){
-    var f = fileIn.files && fileIn.files[0]; if (!f) return;
-    var url = URL.createObjectURL(f);
-    bnImg(url).then(function(im){
+    var f0 = fileIn.files && fileIn.files[0]; if (!f0) return;
+    var f = f0, url = '';
+    bnMsg('사진을 여는 중…');
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 엽니다 (heic-fix.js · 판 X1098) */
+    (window.heicOne ? heicOne(f0) : Promise.resolve(f0)).catch(function(){ return f0; }).then(function(g){ f = g; url = URL.createObjectURL(f); return bnImg(url); }).then(function(im){
       bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null; bnState.modeUser = false;
       bnState.fromBatch = null; document.getElementById('bnbPut').hidden = true;
       var t = document.getElementById('thumb'); t.src = url; t.style.display = 'block';
       document.getElementById('dropT').textContent = '사진 바꾸기';
       ['sSize', 'sX', 'sY'].forEach(function(id){ var s = document.getElementById(id); s.value = s.defaultValue; s.nextElementSibling.textContent = s.value + (id === 'sSize' ? '%' : ''); });
+      bnState.heic = f !== f0;
       bnPreview();
-    }).catch(function(){ bnMsg(bnOpenFail(f), true); });
+    }).catch(function(){ bnMsg(bnOpenFail(f0), true); });
   });
   bnChips('themes', 'theme'); bnChips('layouts', 'layout'); bnChips('modes', 'mode');
   ['sSize', 'sX', 'sY', 'sBg'].forEach(function(id){
@@ -930,6 +934,7 @@ function bnInit(){
 }
 bnInit();
 </script>
+<script src="heic-fix.js"></script>
 <script src="xl-mini.js"></script>
 <script src="banner-batch.js"></script>
 <script src="banner-tour.js"></script>

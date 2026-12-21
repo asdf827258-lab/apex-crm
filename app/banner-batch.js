@@ -257,7 +257,7 @@ function bnbEdit(i){
   var it = bnb.items[i]; if (!it || !it.file) return;
   bnImg(it.file._url).then(function(im){
     bnState.src = im; bnState.srcKey = 'bnb' + i + it.file.name + it.file.size; bnState.cut = null; bnState.flipUser = null; bnState.lastFull = null;
-    bnState.theme = it.theme; bnState.layout = it.layout; bnState.mode = it.mode; bnState.fromBatch = i;
+    bnState.theme = it.theme; bnState.layout = it.layout; bnState.mode = it.mode; bnState.fromBatch = i; bnState.heic = !!it.file.heicFrom;
     bnbSetChip('themes', it.theme); bnbSetChip('layouts', it.layout); bnbSetChip('modes', it.mode);
     [['weeks', it.weeks], ['name', it.name], ['title', it.title], ['org', it.org]].forEach(function(p){ document.getElementById(p[0]).value = p[1]; });
     [['sSize', it.size, '%'], ['sX', it.dx, ''], ['sY', it.dy, '']].forEach(function(p){ var s = document.getElementById(p[0]); s.value = p[1]; s.nextElementSibling.textContent = p[1] + p[2]; });
@@ -300,9 +300,17 @@ function bnbInit(){
     }).catch(function(e){ bnbMsg('명단을 못 읽었습니다: ' + e.message, true); });
   });
   document.getElementById('bnbPh').addEventListener('change', function(){
-    bnb.files = Array.prototype.slice.call(this.files || []); bnb.pick = {}; bnb.adj = {};
-    document.getElementById('bnbPhT').textContent = '사진 ' + bnb.files.length + '장';
-    bnbRebuild();
+    var raw = Array.prototype.slice.call(this.files || []);
+    bnbMsg('사진 ' + raw.length + '장을 여는 중…');
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 둡니다 (heic-fix.js · 판 X1098) */
+    (window.heicFix ? heicFix(raw) : Promise.resolve(raw)).then(function(fs){
+      bnb.files = fs; bnb.pick = {}; bnb.adj = {};
+      var st = window.heicFix ? heicFix.last : {n:0, fail:[]};
+      document.getElementById('bnbPhT').textContent = '사진 ' + bnb.files.length + '장';
+      bnbRebuild();
+      if (st.n || st.fail.length) bnbMsg((st.n ? '아이폰·맥 사진(HEIC) ' + st.n + '장을 JPG 로 풀었습니다 — 이 기기 안에서만' : '') +
+        (st.fail.length ? (st.n ? ' · ' : '') + '못 푼 사진: ' + st.fail.join(', ') : ''), !!st.fail.length);
+    });
   });
   document.getElementById('bnbGo').addEventListener('click', bnbGo);
   document.getElementById('bnbZip').addEventListener('click', bnbZipAll);

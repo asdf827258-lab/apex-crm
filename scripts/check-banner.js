@@ -145,7 +145,7 @@ const DRAW = (skin) => {
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
   /* 🏷 판 X984 — apex-onm.js(조직 이름을 우리 조직에만 · 글만 바꾸고 아무것도 안 보냄)는 같은 폴더의 재료로 셈 */
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|heic-fix\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -233,7 +233,7 @@ const DRAW = (skin) => {
   await pg.setInputFiles('#bnbPh', [
     { name: 'sample.png', mimeType: 'image/png', buffer: buf },
     { name: '홍길순_프로필.png'.normalize('NFD'), mimeType: 'image/png', buffer: buf }]);
-  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5, null, { timeout: 20000 });
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5 && bnb.files.length === 2, null, { timeout: 20000 });   /* 사진은 HEIC 인지 한 번 보고 들어옵니다 (판 X1098) */
   const its = await pg.evaluate(() => bnb.items.map(it => ({ n: it.name, ok: !it.why.length, why: it.why.join('|'), note: it.note.join('|'),
     f: it.file && it.file.name.normalize('NFC'), th: it.theme, lay: it.layout, mode: it.mode, title: it.title, w: it.weeks })));
   is(its[0].ok && its[0].f === 'sample.png', '「사진 파일」 칸 이름으로 짝 (확장자 달라도) — ' + its[0].f);
@@ -325,7 +325,7 @@ const DRAW = (skin) => {
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
-  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|heic-fix\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
@@ -334,7 +334,7 @@ const DRAW = (skin) => {
   await pg.click('#tabs button[data-v=many]');
   await pg.setInputFiles('#bnbXl', { name: '열둘.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(xl12) });
   await pg.setInputFiles('#bnbPh', [{ name: 'sample.png', mimeType: 'image/png', buffer: buf }]);
-  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12, null, { timeout: 20000 });
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12 && bnb.files.length === 1, null, { timeout: 20000 });
   const msgs = new Set();
   await pg.exposeFunction('__bnMsgSeen', (t) => msgs.add(t));
   await pg.evaluate(() => { const m = document.getElementById('bnbMsg'); new MutationObserver(() => window.__bnMsgSeen(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });

@@ -1010,10 +1010,14 @@
     });
   }
   /* 둘 중 고르기 — 빠른 길이 있으면 그것, 없으면 실제 시간 녹화 */
-  var wcSup = null;
+  var wcSup = null, AAC_ONLY = false;
   function makeClipBest(clip, onTick) {
     if (!wcSup) wcSup = wcSupport();
-    return wcSup.then(function (sup) { return sup ? makeClipWC(clip, sup, onTick) : makeClipRec(clip, onTick); });
+    return wcSup.then(function (sup) {
+      /* 🍎 키노트는 Opus 소리가 든 영상을 못 틉니다 — AAC 가 아니면 소리 없이 굽는다 (판 X1098) */
+      if (sup && AAC_ONLY && sup.audio !== 'aac') sup = { video: sup.video, audio: '' };
+      return sup ? makeClipWC(clip, sup, onTick) : makeClipRec(clip, onTick);
+    });
   }
   function makeIntroBest(T, o, onTick) { return makeClipBest(introClip(T, o), onTick); }
 
@@ -1363,7 +1367,11 @@
           if (x.indexOf(tr) < 0) x = x.replace('</p:sld>', tr + tm + '</p:sld>');
           zip.file(n, x, { createFolders: false });
         });
-      })).then(function () { return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); });
+      })).then(function () {
+        /* 🍎 키노트용이면 바탕 글꼴 표(한글 → 맑은 고딕)도 맥 기본 고딕으로 (판 X1098) */
+        if (!fx.mac || !zip.file('ppt/theme/theme1.xml')) return;
+        return zip.file('ppt/theme/theme1.xml').async('string').then(function (t) { zip.file('ppt/theme/theme1.xml', t.split('typeface="맑은 고딕"').join('typeface="Apple SD Gothic Neo"'), { createFolders: false }); });
+      }).then(function () { return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); });
     });
   }
 
@@ -1383,6 +1391,11 @@
   function build(D, opts) {
     opts = opts || {}; var T = THEMES[opts.theme] || THEMES.noir, step = opts.onStep || function () {}, warns = [];
     var fx = Object.assign({ open: false, tier: false, close: false, anim: true, trans: true }, opts.fx || {}); OBJ_SEQ = 0;
+    /* 🍎 맥 키노트용 (판 X1098 · 「맥북에서 안된다 — PPT가 키노트에서 깨짐」) — 키노트가 못 읽는 세 가지를 뺀다:
+       PowerPoint 2010 뒤의 화려한 장 넘김(프레스티지·커튼·번쩍) → 페이드 · 자동 등장 효과 → 없음 ·
+       글꼴 「맑은 고딕」(맥에 없음) → 맥 기본 「Apple SD Gothic Neo」. 영상은 그대로(MP4 · H.264 · AAC — 키노트가 읽는 꼴). */
+    KFONT = opts.mac ? 'Apple SD Gothic Neo' : '맑은 고딕'; AAC_ONLY = !!opts.mac;
+    if (opts.mac) { fx.trans = false; fx.anim = false; fx.mac = true; }
     function warn(m) { if (warns.indexOf(m) < 0) warns.push(m); }
     D = Object.assign({}, D); D.monthEn = D.monthEn || MONTH_EN[+D.month || 0] || '';
     var artReady = T.apex ? loadArt().then(function (miss) { if (miss.length) warn('APEX 바탕 그림 ' + miss.length + '개를 못 불러와 그 자리는 어두운 바탕으로 대신했습니다 (' + miss.join(', ') + ') — 인터넷이 이어진 상태에서 화면을 다시 열어 주세요'); }) : Promise.resolve();
@@ -1426,7 +1439,8 @@
       });
       return chain.then(function () {
         var vs = [vOpen, vClose].concat(videos, Object.keys(vTier).map(function (k) { return vTier[k]; })).filter(Boolean), loud = vs.filter(function (v) { return !v.silent; });
-        if (loud.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어 ' + (loud.some(function (v) { return v.audio === 'opus'; }) ? 'Opus 로' : '소리 없이') + ' 넣었습니다 — 윈도 PowerPoint 에서 소리가 안 날 수 있습니다. 크롬·엣지(윈도·맥)에서 만들면 AAC 로 들어갑니다');
+        if (opts.mac && loud.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어, 키노트가 틀 수 있게 영상을 소리 없이 넣었습니다 — 맥의 사파리·크롬에서 만들면 소리까지 들어갑니다');
+        else if (loud.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어 ' + (loud.some(function (v) { return v.audio === 'opus'; }) ? 'Opus 로' : '소리 없이') + ' 넣었습니다 — 윈도 PowerPoint 에서 소리가 안 날 수 있습니다. 크롬·엣지(윈도·맥)에서 만들면 AAC 로 들어갑니다');
         if (vs.some(function (v) { return v.how === 'recorder'; })) warn('이 브라우저는 영상을 빨리 굽지 못해 실제 시간만큼 녹화했습니다 — 조각 MP4 라 PowerPoint 에 따라 안 열릴 수 있습니다. 크롬·엣지 최신을 권합니다');
         step('슬라이드 그리는 중', 0.75);
         var pres = new G.PptxGenJS(); pres.layout = 'LAYOUT_WIDE'; pres.title = (D.org || '') + ' ' + (D.month || '') + '월 어워즈';
