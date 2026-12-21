@@ -16558,7 +16558,7 @@ var TABS=[
    {id:'educal',icon:'📅',title:'APEX 교육 캘린더',cnt:'',tk:'교육시스템EM',ak:'교육 캘린더 일정 신입 교육 주간 팀별 교육 운영표 본부장 루틴 공지',hide:true},
    /* 🏆 <b>3W 축하 배너</b> — 판 X681 · 2026-12-02 사장님 말씀 「사진 / 주수 / 성함 / 소속 등 넣으면 이대로 뽑아주는 프로그램」 ·
       「얼굴의 원본은 절대 건드리지 말고」. 몸은 banner.html 한 파일 · 재료는 app/banner/ · 사진은 이 기기 안에서만 (3번). */
-   {id:'banner3w',tk:'조직',icon:'🏆',title:'3W 축하 배너',cnt:'',ak:'조직 축하 배너 포스터 3W 주 시상 승격 사진 합성 지점장',hide:true},
+   {id:'banner3w',tk:'조직',icon:'🏆',title:'3W 축하 배너',cnt:'',ak:'조직 축하 배너 포스터 3W 주 시상 승격 사진 합성 지점장 인스타 스토리 카드뉴스 만들기 캐러셀',hide:true},
    /* 🏅 <b>시상식 PPT</b> — 판 X989 · 2026-12-15 사장님 말씀 「등급에 맞는 사람만 입력하면 자동으로 어워즈 자료가 완성되는 pptx …
       mvp 대상이전엔 화려한 영화시상식처럼 소개영상」. 몸은 awards.html 한 파일 · 엑셀·사진·PPT 는 이 기기 안에서만 (3번). */
    {id:'awards_ppt',tk:'조직',icon:'🏅',title:'시상식 PPT',cnt:'',ak:'시상식 어워즈 PPT 파워포인트 MVP 클럽 등급 3W 소개 영상 테마 발표',hide:true},
@@ -23544,8 +23544,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-21 10:54';
-var APP_BUILD_NOTE='🌱 <b>홈에서 300클럽으로 세기 — 위촉 6개월 이내</b>(판 X1092 · 사장님 말씀 2026-12-21 「홈에서 300클럽 점수세기 만들어줘 · 신입기준으로 6개월이내」) — 홈 「고객관리」 칸을 펴거나 600클럽 화면 맨 위에서 <b>위촉일</b>을 넣으면, 6개월이 될 때까지 오늘 목표 15P · 이번 달 300P 로 셉니다(그날부터 600클럽 30P · 600P). 안 넣으면 예전처럼 600클럽 · 지점장은 늘 40P · 800P. 점수표는 300클럽 포스터와 같아 그대로입니다. ★ 같이 실려 나가는 판 — X1093 질병 · 다침 고르기 · X1091 진단명 칸 없는 양식 · 그 앞 판들.';
+var APP_BUILD='2026-12-21 15:56';
+var APP_BUILD_NOTE='🎨 <b>배너 · 카드뉴스 만들기 — 한 화면에서 고르기</b>(판 X1095 · 사장님 말씀 2026-12-21 「CRM에 배너만들기 고, 카드뉴스 만드는거랑 한 화면에서 선택해서 할수 있도록」) — 「3W 축하 배너」 화면 위에 세 갈래: 📱 3W 배너 · 인스타 스토리(새 · 기본) · 🏆 금박 세로(그대로) · 🃏 카드뉴스. 인스타 스토리 배너는 ON TOP 로고를 아래로 · 에이플 마크를 「100주」 줄 높이로 · 사진을 조금 위로 · 글꼴은 3W·주수 을유1945 · 소속·직함 G마켓 산스 Medium · 성함 G마켓 산스 Bold · CONGRATULATIONS 에스코어 드림 3. ★ 팔짱이 안 잘리게 — 사진에서 손 자리를 찾아 손까지 화면 안에 들어오게 크기를 맞춥니다. 👥 여러 명은 명단 + 사진 여러 장 → ZIP. 사진은 이 기기 안에서만.';
 
 
 
@@ -77887,16 +77887,38 @@ function renderDbGuidePage(){
 /* ══ 🏆 <b>3W 축하 배너</b> (판 X681) — 몸은 banner.html. 띄우는 틀은 위 화법 한 권과 같은 것(새 옷 없음).
    ★ allow="web-share" — 안에서 「카톡 등으로 보내기」(navigator.share)가 iframe 에서도 열리게.
    점검 : scripts/check-banner.js */
+/* ══ 🎨 <b>배너 · 카드뉴스 만들기</b> (판 X1095) — 2026-12-21 사장님 말씀
+   「CRM에 배너만들기 고, 카드뉴스 만드는거랑 한 화면에서 선택해서 할 수 있도록」 · 「배너는 그렇게(인스타 스토리 시안대로) 만들 수 있도록」.
+   한 화면 위에 세 갈래 — 📱 인스타 스토리 배너(시상카드/index.html · 새로 기본) · 🏆 금박 세로 배너(banner.html · 그대로) ·
+   🃏 카드뉴스(정책·상품 뉴스의 「오늘의 카드뉴스」 와 같은 renderTodayCard · 같은 #cnHost — 두 벌 만들지 않음 · 5번).
+   갈래 목록은 MK_KINDS 한 곳 (삼항 사슬 없이 · 5번) · 마지막에 고른 갈래는 이 기기에 기억. 점검 : scripts/check-mkhub.js */
+var MK_KIND_KEY='apex_mk_kind';
+var MK_KINDS=[
+  {k:'story',ic:'📱',t:'3W 배너 · 인스타 스토리',d:'9:16 꽉 찬 축하 배너 · 사진은 가운데 · 팔짱까지 · 👥 여러 명은 명단+사진 → ZIP'},
+  {k:'gold', ic:'🏆',t:'3W 배너 · 금박 세로',  d:'금박 세로 배너 · 얼굴 위주 사진은 팔짱 상반신으로 합성'},
+  {k:'card', ic:'🃏',t:'카드뉴스',              d:'뉴스·키워드로 8~10장 캐러셀 · 1080×1350 저장'}];
+function mkKind(){ var k=''; try{ k=localStorage.getItem(MK_KIND_KEY)||''; }catch(e){} return MK_KINDS.some(function(x){ return x.k===k; })?k:'story'; }
+function mkPick(k){ try{ localStorage.setItem(MK_KIND_KEY,k); }catch(e){} var dyn=$('dynPane'); if(dyn) dyn.innerHTML=renderBanner3wPage(); }
 function renderBanner3wPage(){
+  var k=mkKind(), cur=MK_KINDS.filter(function(x){ return x.k===k; })[0];
+  var chips=MK_KINDS.map(function(x){
+    return '<button type="button" class="chip-opt'+(x.k===k?' on':'')+'" aria-pressed="'+(x.k===k)+'" onclick="mkPick(\''+x.k+'\')" style="min-height:44px'+(x.k===k?';background:var(--primary,#1d4ed8);border-color:var(--primary,#1d4ed8);color:#fff':'')+'">'+x.ic+' '+osEsc(x.t)+'</button>';
+  }).join('');
+  /* 갈래마다 몸 — 고른 것만 그린다(카드뉴스는 고를 때만 renderTodayCard) */
+  var BODY={
+    story:function(){ return '<iframe src="시상카드/index.html?embed=1&amp;s=B&amp;f=story" title="3W 인스타 스토리 배너" loading="lazy" '+
+        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'; },
+    gold:function(){ return '<iframe src="banner.html" title="3W 축하 배너" loading="lazy" allow="web-share" '+
+        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'; },
+    card:function(){ return '<div id="cnHost" style="padding:14px">'+renderTodayCard()+'</div>'; }};
   return osFrameOpen()+'<div class="page-hd">'+
-    '<div class="page-tag">팀 축하</div>'+
-    '<div class="page-title">🏆 3W 축하 배너</div>'+
-    '<div class="page-desc">사진 · 주수 · 성함 · 소속을 넣으면 <b>금박 축하 배너</b>로 뽑습니다. 얼굴 위주 사진은 팔짱 상반신으로 '+
-      '합성하고, 얼굴은 <b>크기만</b> 바뀝니다. <b>👥 여러 명</b>은 엑셀 한 장 + 사진 여러 장으로 한 번에 ZIP 으로 받습니다. 사진은 <b>이 기기 안에서만</b> 처리됩니다.</div></div>'+
-    '<div class="card"><div class="card-body" style="padding:0">'+
-      '<iframe src="banner.html" title="3W 축하 배너" loading="lazy" allow="web-share" '+
-        'style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>'+
-    '</div></div></div>';
+    '<div class="page-tag">만들기</div>'+
+    '<div class="page-title">🎨 배너 · 카드뉴스 만들기</div>'+
+    '<div class="page-desc">위에서 <b>무엇을 만들지</b> 고르세요 — 3W 축하 배너(인스타 스토리 · 금박 세로)와 카드뉴스를 <b>한 화면</b>에서 만듭니다. '+
+      '사진은 <b>이 기기 안에서만</b> 처리되고 서버로 가지 않습니다.</div></div>'+
+    '<div class="chips" role="tablist" style="margin:0 0 6px">'+chips+'</div>'+
+    '<div style="font-size:var(--t6);color:var(--t-sub);margin:0 0 12px">'+osEsc(cur.d)+'</div>'+
+    '<div class="card"><div class="card-body" style="padding:0">'+BODY[k]()+'</div></div></div>';
 }
 /* ══ 🏅 <b>시상식 PPT</b> (판 X989) — 몸은 awards.html. 띄우는 틀은 위 3W 축하 배너와 같은 것(새 옷 없음).
    그리는 것은 awards-deck.js 한 곳 · 엑셀 읽기는 xl-mini.js (배너와 같은 한 벌 · 5번).

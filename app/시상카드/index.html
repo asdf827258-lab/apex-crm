@@ -8,7 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+KR:wght@900&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <script src="logos.js"></script>
+<script src="../banner-cut.js"></script><!-- 사진 배경 걷기 — 금박 배너와 한 벌 (판 X1095) -->
+<script src="../xl-mini.js"></script><!-- 엑셀·CSV 읽기 · ZIP 쓰기 — 금박 배너·시상식 PPT 와 한 벌 -->
 <style>
+/* 사장님 지정 글꼴 (2026-12-21) — 3W·주수 을유1945 · 소속·직함 G마켓 산스 Medium · 성함 G마켓 산스 Bold · CONGRATULATIONS 에스코어 드림 3 */
+@font-face{font-family:'Eulyoo1945';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2102-01@1.0/Eulyoo1945-SemiBold.woff') format('woff');font-weight:normal;font-display:swap}
+@font-face{font-family:'GmarketSansMedium';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-weight:normal;font-display:swap}
+@font-face{font-family:'GmarketSansBold';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:normal;font-display:swap}
+@font-face{font-family:'S-CoreDream-3Light';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-3Light.woff') format('woff');font-weight:normal;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Noto Sans KR',sans-serif;background:#f3f1ee;color:#1d1d1f}
 .wrap{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:340px 1fr;gap:22px}
@@ -30,6 +37,14 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid 
 .tname{font-size:14px;font-weight:700;margin:0 0 10px}
 .fmt{display:flex;gap:6px}.fmt button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:9px;border-radius:10px;border:2px solid #ddd;background:#fff;cursor:pointer}
 .fmt button.on{border-color:#1d1d1f;background:#1d1d1f;color:#fff}
+details.many{margin-top:16px;border:1px solid #e3ddd2;border-radius:12px;padding:4px 12px 12px}
+details.many summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:110px;font:inherit;font-size:14px;padding:10px;border:1px solid #ddd;border-radius:10px}
+.mrow{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid #f0ebe2}
+.mrow b{min-width:58px}.mrow .no{color:#b03a2e}.mrow .ok{color:#2f7d4f}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.mgrid img{width:100%;border-radius:8px;display:block}
+body.embed .wrap{padding:12px}
 input[type=range]{padding:0;border:0}
 </style>
 </head>
@@ -68,7 +83,19 @@ input[type=range]{padding:0;border:0}
       <button class="ghost" id="bAll">8단계 한 번에</button>
       <button class="ghost" id="bSheet">한 장으로 묶기</button>
     </div>
-    <p class="note">카드 1080×1350 · 스토리 1080×1920 — 2배 해상도로 저장.<br>50주 미만은 50주 색, 400주부터는 블랙다이아.</p>
+    <p class="note">카드 1080×1350 · 스토리 1080×1920 — 2배 해상도로 저장.<br>50주 미만은 50주 색, 400주부터는 블랙다이아.<br>사진은 <b>이 기기 안에서만</b> 씁니다 — 서버로 가지 않습니다.</p>
+    <details class="many" id="many">
+      <summary>👥 여러 명 한 번에 (명단 + 사진 여러 장 → ZIP)</summary>
+      <label>① 명단 — 엑셀(.xlsx)·CSV 를 고르거나 아래에 붙여넣기</label>
+      <input id="mFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <textarea id="mText" placeholder="한 줄에 한 분 — 성함, 직함, 주수, 소속&#10;예) 홍길동, 지점장, 120, 온탑사업단 견본지점&#10;(엑셀에서 칸째 복사해 붙여도 됩니다 · 첫 줄이 머리글이면 칸 이름으로 읽습니다)"></textarea>
+      <label>② 사진 여러 장 — 파일 이름에 성함이 들어 있으면 저절로 짝지어집니다</label>
+      <input id="mPhotos" type="file" accept="image/*" multiple>
+      <div id="mRows"></div>
+      <div class="btns"><button id="mGo" disabled>모두 만들기</button><button class="ghost" id="mZip" disabled>📦 ZIP 받기</button></div>
+      <p class="note" id="mMsg">디자인·모양은 위에서 고른 그대로 나갑니다. 사진·주수가 없는 분은 <b>지어 채우지 않고 건너뜁니다</b> — 줄마다 까닭을 적습니다.</p>
+      <div class="mgrid" id="mGrid"></div>
+    </details>
   </div>
   <div class="stage">
     <p class="tname" id="tName"></p>
@@ -116,6 +143,11 @@ function tierOf(weeks){
 
 var W=1080, H=1350, K=2;            /* 논리 크기 · 저장 배율 */
 var IMG={};
+/* 글꼴 — 칸마다 한 곳에서 (5번). 캔버스 글꼴 줄은 fnt('num', 크기) 로 만든다 */
+var FONT={num:'"Eulyoo1945"', org:'"GmarketSansMedium"', name:'"GmarketSansBold"', cg:'"S-CoreDream-3Light"'};
+function fnt(k, px){ return px+'px '+FONT[k]+', "Noto Sans KR", sans-serif'; }
+/* 글꼴을 못 받아도(인터넷이 막히거나 글꼴 서버가 멈춰도) 화면은 선다 — 기본 글꼴로 그린다 */
+function fload(f, t){ return document.fonts.load(f, t).catch(function(){ return []; }); }
 
 /* ── 도구 ─────────────────────────────────────────── */
 function cv(w,h){ var c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.ceil(h); return c; }
@@ -298,7 +330,7 @@ function draw(out, d){
 
   /* ★ 3W 50주 — 입체 금박 */
   var head=(d.head||'3W')+' '+d.weeks, sz=200;
-  var parts=function(s){ return [{t:head+'\u2009', font:'900 '+(s*K)+'px "Cinzel"', size:s*K},{t:'주', font:'900 '+(s*.92*K)+'px "Noto Serif KR"', size:s*K}]; };
+  var parts=function(s){ return [{t:head+'\u2009', font:fnt('num',s*K), size:s*K},{t:'주', font:fnt('num',s*.92*K), size:s*K}]; };
   var nm=textMask(parts(sz), 2*K);
   while(nm.width/K>880 && sz>90){ sz-=6; nm=textMask(parts(sz), 2*K); }
   var nf=foil(nm,T,{depth:8,blur:12,flat:T.num});
@@ -309,25 +341,25 @@ function draw(out, d){
 
   /* 소속 */
   x.fillStyle=T.ink; x.textAlign='center';
-  var os=64; do{ x.font='700 '+os+'px "Noto Sans KR"'; if(x.measureText(d.org).width<=820) break; os-=2; }while(os>30);
+  var os=64; do{ x.font=fnt('org',os); if(x.measureText(d.org).width<=820) break; os-=2; }while(os>30);
   x.letterSpacing='1px';
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?8:0; x.shadowOffsetY=T.dark?2:1.5;
   x.fillText(d.org, W/2, 800); x.restore();
   x.letterSpacing='0px';
 
   /* 이름 + 직책 */
-  var ns=140; x.font='900 '+ns+'px "Noto Sans KR"'; var nw=x.measureText(d.name).width;
-  x.font='700 58px "Noto Sans KR"'; var rw=d.role?x.measureText(d.role).width:0;
+  var ns=140; x.font=fnt('name',ns); var nw=x.measureText(d.name).width;
+  x.font=fnt('org',58); var rw=d.role?x.measureText(d.role).width:0;
   var gap=d.role?26:0, sx0=(W-(nw+gap+rw))/2;
   x.textAlign='left';
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?14:10; x.shadowOffsetY=6;
-  x.font='900 '+ns+'px "Noto Sans KR"'; x.fillStyle=T.ink; x.fillText(d.name, sx0, 990);
+  x.font=fnt('name',ns); x.fillStyle=T.ink; x.fillText(d.name, sx0, 990);
   x.restore();
-  if(d.role){ x.font='700 58px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 984); }
+  if(d.role){ x.font=fnt('org',58); x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 984); }
 
   /* CONGRATULATIONS */
   x.textAlign='center';
-  var cg=textMask([{t:'CONGRATULATIONS', font:'600 '+(24*K)+'px "Cinzel"', size:24*K}], 12*K);
+  var cg=textMask([{t:'CONGRATULATIONS', font:fnt('cg',24*K), size:24*K}], 12*K);
   put(x, foil(cg,T,{depth:0,blur:3,glint:0,ang:90}), W/2+6, 1080);
 
   /* 하단 에이플러스에셋 마크 (금박) */
@@ -378,7 +410,7 @@ function drawStory(out, d){
 
   /* 3W 50주 — 한 색 입체 */
   var head=(d.head||'3W')+' '+d.weeks, sz=184;
-  var parts=function(s){ return [{t:head+' ', font:'900 '+(s*K)+'px "Cinzel"', size:s*K},{t:'주', font:'900 '+(s*.92*K)+'px "Noto Serif KR"', size:s*K}]; };
+  var parts=function(s){ return [{t:head+' ', font:fnt('num',s*K), size:s*K},{t:'주', font:fnt('num',s*.92*K), size:s*K}]; };
   var nm=textMask(parts(sz), 2*K);
   while(nm.width/K>900 && sz>90){ sz-=6; nm=textMask(parts(sz), 2*K); }
   put(x, foil(nm,T,{depth:8,blur:12,flat:T.num}), W/2, 560 - nm.base/K);
@@ -386,15 +418,15 @@ function drawStory(out, d){
 
   /* 소속 · 이름 */
   x.fillStyle=T.ink; x.textAlign='center';
-  var os=54; do{ x.font='700 '+os+'px "Noto Sans KR"'; if(x.measureText(d.org).width<=860) break; os-=2; }while(os>30);
+  var os=54; do{ x.font=fnt('org',os); if(x.measureText(d.org).width<=860) break; os-=2; }while(os>30);
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?8:0; x.shadowOffsetY=T.dark?2:1.5;
   x.fillText(d.org, W/2, 700); x.restore();
-  var ns=118; x.font='900 '+ns+'px "Noto Sans KR"'; var nw=x.measureText(d.name).width;
-  x.font='700 52px "Noto Sans KR"'; var rw=d.role?x.measureText(d.role).width:0;
+  var ns=118; x.font=fnt('name',ns); var nw=x.measureText(d.name).width;
+  x.font=fnt('org',52); var rw=d.role?x.measureText(d.role).width:0;
   var gap=d.role?24:0, sx0=(W-(nw+gap+rw))/2; x.textAlign='left';
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?14:10; x.shadowOffsetY=6;
-  x.font='900 '+ns+'px "Noto Sans KR"'; x.fillStyle=T.ink; x.fillText(d.name, sx0, 840); x.restore();
-  if(d.role){ x.font='700 52px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 834); }
+  x.font=fnt('name',ns); x.fillStyle=T.ink; x.fillText(d.name, sx0, 840); x.restore();
+  if(d.role){ x.font=fnt('org',52); x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, 834); }
 
   /* 금테 두 줄 — 사진이 그 위로 올라와 테를 뚫고 나온다 */
   x.lineWidth=2.5; x.strokeStyle=fr; rrect(x,30,30,W-60,H-60,44); x.stroke();
@@ -408,8 +440,20 @@ function drawStory(out, d){
 }
 
 /* 사진 자리 — 스토리(A)·배너(B) 함께 쓴다. 크기·높이는 막대(%·±)로 기본값에서 옮긴다 */
+/* 사진 크기·자리 — 사진을 읽어 둔 것(meta)이 있으면 ① 얼굴 폭을 모든 카드에서 같게 ② 단, 손(팔짱)이 화면 안에 들어오는 만큼까지만 키운다.
+   「팔짱끼는게 계속 짤리거든」 (2026-12-21 사장님). 손을 넣느라 줄여도 얼굴 크기의 62% 아래로는 안 줄인다. 막대(사진 크기 %)는 그 위에 곱한다.
+   점검(check-mkhub)이 이 셈을 그대로 불러 「손 아래 끝이 화면 안」 을 잰다 */
+function photoGeom(d, H, basePw, baseTop){
+  var top=baseTop+(d.po||0), M=d.photo&&d.photo.meta, pw;
+  if(M){
+    var asp=d.photo.height/d.photo.width, pwFace=0.38*basePw/M.fw, pwArm=M.hb?(H-PHOTO_FOOT-top)/(M.hb*asp):1e9;
+    pw=Math.min(Math.max(Math.min(pwFace, pwArm), pwFace*.62), basePw*1.9)*(d.pz||100)/100;
+  } else pw=basePw*(d.pz||100)/100;
+  return {pw:pw, top:top, hx:(d.hx!=null)?d.hx:(M?M.fx:0)};
+}
 function photoSlot(x, T, W, H, d, basePw, baseTop, cx){
-  var pw=basePw*(d.pz||100)/100, top=baseTop+(d.po||0); cx=(cx||W/2)-(d.hx||0)*pw;   /* cx — 사진 가운데 (C 는 오른쪽) · hx — 얼굴이 사진 가운데서 벗어난 만큼(폭 대비) 되돌려 얼굴을 가운데로 */
+  var G=photoGeom(d, H, basePw, baseTop), pw=G.pw, top=G.top;
+  cx=(cx||W/2)-G.hx*pw;   /* cx — 사진 가운데 (C 는 오른쪽) · hx — 얼굴이 사진 가운데서 벗어난 만큼(폭 대비) 되돌려 얼굴을 가운데로 */
   var hl=x.createRadialGradient(cx,top+pw*.36,20,cx,top+pw*.44,pw*.85);
   hl.addColorStop(0,rgba(T.dark?T.spark:'255,255,255',T.dark?.30:.75)); hl.addColorStop(1,rgba(T.dark?T.spark:'255,255,255',0));
   x.fillStyle=hl; x.fillRect(0,top-200,W,H-top+200);
@@ -428,9 +472,74 @@ function photoSlot(x, T, W, H, d, basePw, baseTop, cx){
     x.font='400 24px "Noto Sans KR"'; x.fillText('배경을 뺀 PNG(누끼)가 제일 곱습니다', cx, Math.min(H-65, top+745*u));
   }
   /* 아래로 스며들기 — 사진 끝이 칼로 자른 듯 보이지 않게 */
-  var fd=x.createLinearGradient(0,H-260,0,H);
-  fd.addColorStop(0,rgba(hex2rgb(T.bg[2]),0)); fd.addColorStop(1,rgba(hex2rgb(T.bg[2]),T.dark?.92:.6));
-  x.fillStyle=fd; x.fillRect(0,H-260,W,260);
+  var fd=x.createLinearGradient(0,H-200,0,H);
+  fd.addColorStop(0,rgba(hex2rgb(T.bg[2]),0)); fd.addColorStop(1,rgba(hex2rgb(T.bg[2]),T.dark?.9:.55));
+  x.fillStyle=fd; x.fillRect(0,H-200,W,200);
+}
+var PHOTO_FOOT=110;   /* 손 아래 끝과 화면 바닥 사이 — 스며들기(200)에 손이 묻히지 않게 */
+
+/* ── 사진 읽기 — 둘레 빈칸 잘라 내기 · 배경이 있으면 걷기 · 얼굴 폭 · 손 아래 끝 ──
+   사진은 이 브라우저 안에서만 (서버로 안 감). 배경 걷기는 3W 금박 배너와 같은 bnCutout 한 벌 (banner-cut.js · 5번) */
+function analyzePhoto(im){
+  var w0=im.naturalWidth||im.width, h0=im.naturalHeight||im.height, src=im;
+  var probe=cv(Math.min(400,w0), Math.max(1,Math.round(h0*Math.min(400,w0)/w0))), px=ctx(probe);
+  px.drawImage(im,0,0,probe.width,probe.height);
+  var pd=px.getImageData(0,0,probe.width,probe.height).data, tr=0, i;
+  for(i=3;i<pd.length;i+=4) if(pd[i]<250) tr++;
+  if(tr<probe.width*probe.height*0.02 && typeof bnCutout==='function'){
+    var c=bnCutout(im,14), cc=cv(c.w,c.h), cx2=ctx(cc), id=cx2.createImageData(c.w,c.h);
+    for(i=0;i<c.w*c.h;i++){ id.data[i*4]=c.R[i]; id.data[i*4+1]=c.G[i]; id.data[i*4+2]=c.B[i]; id.data[i*4+3]=Math.round(c.a[i]*255); }
+    cx2.putImageData(id,0,0); src=cc; w0=c.w; h0=c.h;
+  }
+  /* 둘레 빈칸 잘라 내기 — 사진 위 끝이 머리 꼭대기가 되게 */
+  var s=Math.min(1,600/w0), tw=Math.max(1,Math.round(w0*s)), th=Math.max(1,Math.round(h0*s)), t=cv(tw,th), tx=ctx(t);
+  tx.drawImage(src,0,0,tw,th);
+  var td=tx.getImageData(0,0,tw,th).data, x0=tw, x1=-1, y0=th, y1=-1, xx, yy;
+  for(yy=0;yy<th;yy++) for(xx=0;xx<tw;xx++) if(td[(yy*tw+xx)*4+3]>40){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; }
+  if(x1<0) return null;
+  var X0=Math.max(0,Math.floor(x0/s)-2), Y0=Math.max(0,Math.floor(y0/s)-2), X1=Math.min(w0,Math.ceil((x1+1)/s)+2), Y1=Math.min(h0,Math.ceil((y1+1)/s)+2);
+  var out=cv(X1-X0,Y1-Y0); ctx(out).drawImage(src,X0,Y0,X1-X0,Y1-Y0,0,0,X1-X0,Y1-Y0);
+  out.meta=skinMeta(out);
+  return out;
+}
+/* 살빛 덩어리로 얼굴 폭(사진 폭 대비) · 얼굴 가운데 · 손 아래 끝(사진 높이 대비)을 잰다.
+   얼굴 = 위쪽 45% 안에서 가장 큰 살빛 덩어리 (갈색 머리가 붙어 넓게 잡히면 0.45 로 묶는다).
+   손 = 얼굴 아래에 따로 떨어진 살빛 덩어리 — 없으면(주머니 손) 손 맞춤을 하지 않는다 */
+function skinMeta(c){
+  var W2=200, H2=Math.max(1,Math.round(c.height*W2/c.width)), m=cv(W2,H2), mx=ctx(m);
+  mx.drawImage(c,0,0,W2,H2);
+  var a=mx.getImageData(0,0,W2,H2).data, N=W2*H2, sk=new Uint8Array(N), lab=new Int32Array(N), i;
+  for(i=0;i<N;i++){
+    var R=a[i*4],G=a[i*4+1],B=a[i*4+2],A=a[i*4+3];
+    var Y=.299*R+.587*G+.114*B, Cr=128+.5*R-.4187*G-.0813*B, Cb=128-.1687*R-.3313*G+.5*B;
+    sk[i]=(A>200&&Cr>135&&Cr<180&&Cb>80&&Cb<130&&Y>70)?1:0;
+  }
+  var comps=[], st=[], L=0;
+  for(i=0;i<N;i++){
+    if(!sk[i]||lab[i]) continue;
+    L++; lab[i]=L; st.length=0; st.push(i);
+    var cp={n:0,top:H2,bot:0,rows:{}};
+    while(st.length){
+      var p=st.pop(), px2=p%W2, py=(p/W2)|0; cp.n++;
+      if(py<cp.top)cp.top=py; if(py>cp.bot)cp.bot=py;
+      var r=cp.rows[py]; if(!r){ cp.rows[py]=[px2,px2]; } else { if(px2<r[0])r[0]=px2; if(px2>r[1])r[1]=px2; }
+      if(px2>0&&sk[p-1]&&!lab[p-1]){lab[p-1]=L;st.push(p-1);} if(px2<W2-1&&sk[p+1]&&!lab[p+1]){lab[p+1]=L;st.push(p+1);}
+      if(py>0&&sk[p-W2]&&!lab[p-W2]){lab[p-W2]=L;st.push(p-W2);} if(py<H2-1&&sk[p+W2]&&!lab[p+W2]){lab[p+W2]=L;st.push(p+W2);}
+    }
+    if(cp.n>=12) comps.push(cp);
+  }
+  var face=null;
+  comps.forEach(function(cp){ if(cp.n>=30&&cp.top<H2*.45&&(!face||cp.n>face.n)) face=cp; });
+  if(!face) return null;
+  var fh=face.bot-face.top, ws=[], cs=[];
+  for(var y=Math.round(face.top+fh*.3); y<=Math.round(face.top+fh*.6); y++){ var rr=face.rows[y]; if(rr){ ws.push(rr[1]-rr[0]+1); cs.push((rr[0]+rr[1])/2); } }
+  ws.sort(function(p,q){return p-q;});
+  var fw=ws.length?ws[ws.length>>1]/W2:0.3; fw=Math.min(0.45,Math.max(0.17,fw));
+  var fx=cs.length?cs.reduce(function(p,q){return p+q;},0)/cs.length/W2-0.5:0;
+  var hb=0;
+  /* 얼굴보다 훨씬 큰 살빛 덩어리는 손이 아니다 — 베이지 바지 · 흰 정장 (실제로 그렇게 잘못 잡혔다) */
+  comps.forEach(function(cp){ if(cp!==face&&cp.n>=Math.max(12,face.n*.12)&&cp.n<=face.n*1.3&&cp.top>face.bot+fh*.15) hb=Math.max(hb,cp.bot+1); });
+  return {fw:fw, fx:fx, hb:hb?Math.min(1,hb/H2):0};
 }
 
 
@@ -460,8 +569,10 @@ function wmInf(x, T, cx, cy, w){
 
 /* ── 디자인 B · 세로 배너 — 큰 3W 아래 주수, 그 밑에 사진 (다른 세션 시안을 이 색표로) ── */
 var LAYOUT_B={
-  story:{H:1920, ap:[150,128], inf:[300,128], on:[50,330], w3:[262,594], wk:[104,724], org:[44,820], nm:[100,930], cg:1000, ph:[620,1040], wm:1080},
-  card: {H:1350, ap:[124,58],  inf:[220,44],  on:[40,186], w3:[166,368], wk:[70,452],  org:[36,520], nm:[78,604],  cg:654, ph:[540,700], wm:980}
+  /* 2026-12-21 사장님 — ① ON TOP 로고는 밑으로(스토리 윗줄 프로필에 안 가리게) ② 에이플 마크는 「100주」 줄과 같은 높이 ③ 사진은 조금 위로.
+     ap = [마크 폭] — 높이는 주수 줄(wk)에서 셈한다 (같은 것을 두 곳에 적지 않는다 · 5번) */
+  story:{H:1920, ap:[150], inf:[280,200], on:[46,372], w3:[236,598], wk:[100,718], org:[42,800], nm:[96,898], cg:958, ph:[620,985], wm:1080},
+  card: {H:1350, ap:[120], inf:[200,70],  on:[36,200], w3:[156,374], wk:[66,454],  org:[34,512], nm:[74,590],  cg:636, ph:[540,665], wm:980}
 };
 function drawB(out, d){
   var T=tierOf(d.weeks), L=LAYOUT_B[d.fmt==='story'?'story':'card'], W=1080, H=L.H;
@@ -481,8 +592,9 @@ function drawB(out, d){
   [[W*.62,.5],[W*.78,.3]].forEach(function(a){ x.globalAlpha=a[1]; x.lineWidth=1.4; x.beginPath(); x.ellipse(W/2,cy,a[0],a[0]*.55,0,Math.PI*1.08,Math.PI*1.92); x.stroke(); });
   x.restore();
 
-  /* 오른쪽 위 마크 */
-  put(x, foil(apMask(L.ap[0]),T,{depth:3,blur:5,ang:100}), W-58-L.ap[0]/2, L.ap[1]);
+  /* 에이플 마크 — 오른쪽, 「100주」 줄 가운데 높이에 맞춘다 */
+  var apm=apMask(L.ap[0]), wkMid=L.wk[1]-L.wk[0]*.36;
+  put(x, foil(apm,T,{depth:3,blur:5,ang:100}), W-70-L.ap[0]/2, wkMid-apm.height/K/2);
   /* ∞ */
   var im=IMG.inf, iw=L.inf[0], ih=iw*im.height/im.width;
   var m=cv(iw*K, ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
@@ -493,27 +605,27 @@ function drawB(out, d){
   sideRules(x, W/2, L.on[1]-L.on[0]*.33, ot.width/K/2+18, 150, T, true);
 
   /* 3W — 크게 */
-  var w3=textMask([{t:d.head||'3W', font:'900 '+(L.w3[0]*K)+'px "Cinzel"', size:L.w3[0]*K}], 2*K);
+  var w3=textMask([{t:d.head||'3W', font:fnt('num',L.w3[0]*K), size:L.w3[0]*K}], 2*K);
   put(x, rimFoil(w3,T,{rim:5,depth:10,blur:14,flat:T.num}), W/2, L.w3[1]-w3.base/K);
   /* 주수 */
-  var wk=textMask([{t:String(d.weeks), font:'900 '+(L.wk[0]*K)+'px "Cinzel"', size:L.wk[0]*K},{t:'주', font:'900 '+(L.wk[0]*.9*K)+'px "Noto Serif KR"', size:L.wk[0]*K}], 1*K);
+  var wk=textMask([{t:String(d.weeks), font:fnt('num',L.wk[0]*K), size:L.wk[0]*K},{t:'주', font:fnt('num',L.wk[0]*.9*K), size:L.wk[0]*K}], 1*K);
   put(x, rimFoil(wk,T,{rim:3,depth:5,blur:8,flat:T.num}), W/2, L.wk[1]-wk.base/K);
 
   /* 소속 · 이름 */
   x.fillStyle=T.ink; x.textAlign='center';
-  var os=L.org[0]; do{ x.font='700 '+os+'px "Noto Sans KR"'; if(x.measureText(d.org).width<=860) break; os-=2; }while(os>26);
+  var os=L.org[0]; do{ x.font=fnt('org',os); if(x.measureText(d.org).width<=860) break; os-=2; }while(os>26);
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?8:0; x.shadowOffsetY=T.dark?2:1.5;
   x.fillText(d.org, W/2, L.org[1]); x.restore();
-  var ns=L.nm[0], rs=Math.round(ns*.46); x.font='900 '+ns+'px "Noto Sans KR"'; var nw=x.measureText(d.name).width;
-  x.font='700 '+rs+'px "Noto Sans KR"'; var rw=d.role?x.measureText(d.role).width:0;
+  var ns=L.nm[0], rs=Math.round(ns*.46); x.font=fnt('name',ns); var nw=x.measureText(d.name).width;
+  x.font=fnt('org',rs); var rw=d.role?x.measureText(d.role).width:0;
   var gap=d.role?ns*.2:0, sx0=(W-(nw+gap+rw))/2; x.textAlign='left';
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?14:10; x.shadowOffsetY=5;
-  x.font='900 '+ns+'px "Noto Sans KR"'; x.fillStyle=T.ink; x.fillText(d.name, sx0, L.nm[1]); x.restore();
-  if(d.role){ x.font='700 '+rs+'px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, L.nm[1]-ns*.05); }
+  x.font=fnt('name',ns); x.fillStyle=T.ink; x.fillText(d.name, sx0, L.nm[1]); x.restore();
+  if(d.role){ x.font=fnt('org',rs); x.fillStyle=T.dark?T.sub:T.ink; x.fillText(d.role, sx0+nw+gap, L.nm[1]-ns*.05); }
 
   /* ── CONGRATULATIONS ── */
   var cgs=d.fmt==='story'?22:18;
-  var cg=textMask([{t:'CONGRATULATIONS', font:'600 '+(cgs*K)+'px "Cinzel"', size:cgs*K}], cgs*.5*K);
+  var cg=textMask([{t:'CONGRATULATIONS', font:fnt('cg',cgs*K), size:cgs*K}], cgs*.5*K);
   put(x, foil(cg,T,{depth:0,blur:3,flat:T.num}), W/2+cgs*.25, L.cg-cg.base/K);
   sideRules(x, W/2, L.cg-cgs*.36, cg.width/K/2+16, 130, T, false);
 
@@ -559,7 +671,7 @@ function drawC(out, d){
   sideRules(x, W/2, L.on[1]-L.on[0]*.33, ot.width/K/2+18, 150, T, true);
   /* 3W 250주 — 한 줄, 은테 */
   var head=(d.head||'3W')+' '+d.weeks, sz=L.w3[0];
-  var parts=function(z){ return [{t:head+' ', font:'900 '+(z*K)+'px "Cinzel"', size:z*K},{t:'주', font:'900 '+(z*.92*K)+'px "Noto Serif KR"', size:z*K}]; };
+  var parts=function(z){ return [{t:head+' ', font:fnt('num',z*K), size:z*K},{t:'주', font:fnt('num',z*.92*K), size:z*K}]; };
   var nm=textMask(parts(sz), 2*K);
   while(nm.width/K>900 && sz>80){ sz-=6; nm=textMask(parts(sz), 2*K); }
   put(x, rimFoil(nm,T,{rim:5,depth:9,blur:13,flat:T.num}), W/2, L.w3[1]-nm.base/K);
@@ -575,19 +687,19 @@ function drawC(out, d){
   x.textAlign='left'; x.fillStyle=T.ink;
   var sh=function(){ x.shadowColor=T.dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.9)'; x.shadowBlur=T.dark?10:0; x.shadowOffsetY=T.dark?3:1.5; };
   /* 소속 — 길면 두 줄 */
-  x.save(); sh(); x.font='700 '+L.org[0]+'px "Noto Sans KR"';
+  x.save(); sh(); x.font=fnt('org',L.org[0]);
   var org=d.org||'', lines=[org];
   if(x.measureText(org).width>MW && org.indexOf(' ')>0){ var cut=org.lastIndexOf(' '); lines=[org.slice(0,cut), org.slice(cut+1)]; }
-  lines.forEach(function(t,i){ var z=L.org[0]; do{ x.font='700 '+z+'px "Noto Sans KR"'; if(x.measureText(t).width<=MW) break; z-=2; }while(z>22);
+  lines.forEach(function(t,i){ var z=L.org[0]; do{ x.font=fnt('org',z); if(x.measureText(t).width<=MW) break; z-=2; }while(z>22);
     x.fillText(t, X0, L.org[1]+(i-(lines.length-1))*L.org[0]*1.3); });
   x.restore();
   /* 이름 — 칸에 맞춰 줄인다 */
-  var ns=L.nm[0]; do{ x.font='900 '+ns+'px "Noto Sans KR"'; if(x.measureText(d.name).width<=MW) break; ns-=4; }while(ns>50);
+  var ns=L.nm[0]; do{ x.font=fnt('name',ns); if(x.measureText(d.name).width<=MW) break; ns-=4; }while(ns>50);
   x.save(); x.shadowColor=T.dark?'rgba(0,0,0,.6)':'rgba(90,55,20,.25)'; x.shadowBlur=T.dark?16:10; x.shadowOffsetY=6;
   x.fillStyle=T.ink; x.fillText(d.name, X0-4, L.nm[1]); x.restore();
-  if(d.role){ x.save(); sh(); x.font='700 '+L.role[0]+'px "Noto Sans KR"'; x.fillStyle=T.dark?T.sub:T.ink; x.letterSpacing='4px'; x.fillText(d.role, X0, L.role[1]); x.restore(); }
+  if(d.role){ x.save(); sh(); x.font=fnt('org',L.role[0]); x.fillStyle=T.dark?T.sub:T.ink; x.letterSpacing='4px'; x.fillText(d.role, X0, L.role[1]); x.restore(); }
   var cgs=d.fmt==='story'?20:17;
-  var cg=textMask([{t:'CONGRATULATIONS', font:'600 '+(cgs*K)+'px "Cinzel"', size:cgs*K}], cgs*.45*K);
+  var cg=textMask([{t:'CONGRATULATIONS', font:fnt('cg',cgs*K), size:cgs*K}], cgs*.45*K);
   var cgc=foil(cg,T,{depth:0,blur:3,flat:T.num}); x.drawImage(cgc, X0-10*K/K - cgc.pad/K, L.cg-cg.base/K-cgc.pad/K, cgc.width/K, cgc.height/K);
 
   [[905,L.w3[1]-L.w3[0]*.75,30],[150,L.w3[1]-L.w3[0]*.15,24],[980,L.ph[1]+260,24],[120,L.line[1]+120,22]].forEach(function(s){ star(x,s[0],s[1],s[2],T.spark,T.dark?.95:.85); });
@@ -614,7 +726,7 @@ function drawSheet(out, d){
   /* 머리 — ∞ · 3W AWARD · 설명 */
   var im=IMG.inf, iw=170, ih=iw*im.height/im.width, m=cv(iw*K,ih*K); ctx(m).drawImage(im,0,0,m.width,m.height);
   put(x, foil(m,TOP,{depth:2,blur:5,ang:95}), SW/2, 46);
-  var tt=textMask([{t:'3W AWARD', font:'900 '+(84*K)+'px "Cinzel"', size:84*K}], 10*K);
+  var tt=textMask([{t:'3W AWARD', font:fnt('num',84*K), size:84*K}], 10*K);
   put(x, foil(tt,TOP,{depth:5,blur:9,flat:TOP.num}), SW/2+5, 46+ih+16);
   x.textAlign='center'; x.fillStyle='#e9d6a6'; x.font='700 30px "Noto Sans KR"'; x.letterSpacing='2px';
   x.fillText('50주마다 한 단계 · 8단계 색', SW/2, 46+ih+16+84+70); x.letterSpacing='0px';
@@ -629,7 +741,7 @@ function drawSheet(out, d){
     x.save(); rrect(x,cx,cy,cw,ch,18); x.clip(); x.drawImage(tmp,cx,cy,cw,ch); x.restore();
     x.lineWidth=1.5; x.strokeStyle=bands(x.createLinearGradient(cx,cy,cx+cw,cy+ch),t.metal); x.globalAlpha=.8; rrect(x,cx,cy,cw,ch,18); x.stroke(); x.globalAlpha=1;
     /* 이름표 — 금박 주수 + 색 이름 */
-    var lb=textMask([{t:t.w+(t.w===400?'+':''), font:'900 '+(40*K)+'px "Cinzel"', size:40*K},{t:'주', font:'900 '+(36*K)+'px "Noto Serif KR"', size:40*K}], 1*K);
+    var lb=textMask([{t:t.w+(t.w===400?'+':''), font:fnt('num',40*K), size:40*K},{t:'주', font:fnt('num',36*K), size:40*K}], 1*K);
     put(x, foil(lb, Object.assign({},t,{dark:true}), {depth:2,blur:4,flat:t.dark?t.num:t.metal[6]}), cx+cw/2, cy+ch+20);
     x.textAlign='center'; x.font='700 22px "Noto Sans KR"'; x.fillStyle='#d8cfc0'; x.letterSpacing='1px';
     x.fillText(t.name+'  ·  '+t.en, cx+cw/2, cy+ch+98); x.letterSpacing='0px';
@@ -650,7 +762,7 @@ function data(){
            fmt:FMT, style:STYLE, photo:IMG.photo||null, pz:+$('fPw').value, po:+$('fPy').value, wz:+$('fWz').value };
 }
 /* 한글 글꼴은 글자 묶음별로 나눠 받는다 — 그 이름의 글자를 먼저 받아야 캔버스에 바로 선다 */
-function fontsFor(d){ var f=document.fonts; return Promise.all([f.load('900 140px "Noto Sans KR"',d.name||'가'), f.load('700 60px "Noto Sans KR"',(d.org||'')+(d.role||'')+'가'), f.load('900 100px "Noto Serif KR"','주')]); }
+function fontsFor(d){ return Promise.all([fload(fnt('name',100),(d.name||'')+'가'), fload(fnt('org',60),(d.org||'')+(d.role||'')+'가'), fload(fnt('num',100),(d.head||'3W')+'0123456789주+'), fload(fnt('cg',30),'CONGRATULATIONS'), fload('700 60px "Noto Sans KR"','사진을 넣어 주세요')]); }
 var seq=0;
 function paint(){
   var d=data(), my=++seq; fontsFor(d).then(function(){ if(my===seq) render($('cv'), d); }); $('vPw').textContent=d.pz+'%'; $('vWz').textContent=d.wz+'%'; $('vPy').textContent=(d.po>0?'+':'')+d.po; var t=tierOf(d.weeks);
@@ -682,7 +794,8 @@ function init(){
   pick('fmtBtns', function(b){ FMT=b.dataset.f; });
   pick('styleBtns', function(b){ STYLE=b.dataset.s; });
   /* 사진은 이 브라우저 안에서만 쓴다 — 어디로도 올리지 않는다 */
-  $('fPhoto').onchange=function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ loadImg(r.result).then(function(im){ IMG.photo=im; paint(); }); }; r.readAsDataURL(f); };
+  $('fPhoto').onchange=function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ loadImg(r.result).then(function(im){ IMG.photo=analyzePhoto(im)||im; paint(); }); }; r.readAsDataURL(f); };
+  manyInit();
   $('bSave').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); render(c,d); save(c,d); }); };
   $('bAll').onclick=function(){
     var d=data(), c=cv(1,1);
@@ -691,21 +804,102 @@ function init(){
   $('bSheet').onclick=function(){ var d=data(); fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); var a=document.createElement('a'); a.download='3W_8단계_한장_'+(d.name||'')+'.png'; a.href=c.toDataURL('image/png'); a.click(); }); };
   var q=new URLSearchParams(location.search);
   [['w','fWeeks'],['org','fOrg'],['name','fName'],['role','fRole'],['head','fHead']].forEach(function(p){ if(q.has(p[0])) $(p[1]).value=q.get(p[0]); });
+  /* 본체(CRM)의 「배너 · 카드뉴스 만들기」 안에서 열 때 — ?embed=1&s=B&f=story : 고른 디자인·모양으로 바로 연다 */
+  if(q.get('embed')) document.body.classList.add('embed');
+  if(q.get('s')){ var sb=document.querySelector('#styleBtns button[data-s="'+q.get('s')+'"]'); if(sb) sb.onclick(); }
+  if(q.get('f')){ var fb=document.querySelector('#fmtBtns button[data-f="'+q.get('f')+'"]'); if(fb) fb.onclick(); }
   paint();
   window.CARD_READY=true;
 }
 
 function loadImg(src){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ok(im)}; im.src=src; }); }
 Promise.all([loadImg(LOGO_INF),
-  document.fonts.load('900 100px "Cinzel"','3W 0123456789'), document.fonts.load('600 30px "Cinzel"','CONGRATULATIONS'),
-  document.fonts.load('700 40px "Cormorant Garamond"','ON TOP'),
-  document.fonts.load('900 100px "Noto Serif KR"','주'),
-  document.fonts.load('700 60px "Noto Sans KR"','온탑사업단 더원원지점장'), document.fonts.load('900 120px "Noto Sans KR"','홍길동')
+  fload('900 100px "Cinzel"','3W 0123456789'), fload('600 30px "Cinzel"','CHAMPAGNE WEEKS'),
+  fload(fnt('num',100),'3W 0123456789주'), fload(fnt('cg',30),'CONGRATULATIONS'),
+  fload(fnt('org',60),'온탑사업단 지점장TFA'), fload(fnt('name',100),'홍길동'),
+  fload('700 40px "Cormorant Garamond"','ON TOP'),
+  fload('900 100px "Noto Serif KR"','주'),
+  fload('700 60px "Noto Sans KR"','온탑사업단 더원원지점장'), fload('900 120px "Noto Sans KR"','홍길동')
 ]).then(function(r){ IMG.inf=r[0]; return document.fonts.ready; }).then(init);
 
 /* 바깥에서 한 장 그려 받기 (일괄 뽑기용) */
 window.renderSheet=function(d){ return fontsFor(d).then(function(){ var c=cv(1,1); drawSheet(c,d); return c.toDataURL('image/png'); }); };
-window.renderCard=function(d){ return fontsFor(d).then(function(){ return d.photoSrc?loadImg(d.photoSrc):null; }).then(function(ph){ if(ph) d.photo=ph; var c=cv(1,1); render(c,d); return c.toDataURL('image/png'); }); };
+window.renderCard=function(d){ return fontsFor(d).then(function(){ return d.photoSrc?loadImg(d.photoSrc):null; }).then(function(ph){ if(ph) d.photo=analyzePhoto(ph)||ph; var c=cv(1,1); render(c,d); return c.toDataURL('image/png'); }); };
+/* 점검용 — B 스토리 판에서 이 사진이 놓일 자리 (photoSlot 과 같은 셈 · photoGeom 한 곳) */
+window.photoPlaceB=function(src){ return loadImg(src).then(function(im){ var a=analyzePhoto(im), L=LAYOUT_B.story; if(!a) return null;
+  var g=photoGeom({photo:a, pz:100, po:0}, L.H, L.ph[0], L.ph[1]); return {pw:g.pw, top:g.top, ph:g.pw*a.height/a.width, meta:a.meta, H:L.H, foot:PHOTO_FOOT}; }); };
+window.photoMeta=function(src){ return loadImg(src).then(function(im){ var a=analyzePhoto(im); return a?{w:a.width,h:a.height,meta:a.meta}:null; }); };
+
+/* ── 👥 여러 명 한 번에 — 명단(엑셀·CSV·붙여넣기) + 사진 여러 장 → 모두 만들기 → ZIP ──
+   읽기·ZIP 은 xl-mini.js 한 벌 (bnbReadFile · bnbZip · bnbDown). 지어 채우지 않는다 — 빠진 줄은 까닭을 적고 건너뛴다 (1번). */
+var MANY={rows:[], photos:[], made:[]};
+var MANY_COLS={name:/^(성함|이름|성명)$/, role:/^(직함|직책|직급)$/, weeks:/^(3W\s*)?주수$/i, org:/^소속$/, biz:/^사업단$/, br:/^지점$/, file:/^사진\s*파일$/};
+function manyParse(rows){
+  rows=rows.filter(function(r){ return r && r.some(function(v){ return String(v==null?'':v).trim(); }); });
+  if(!rows.length) return [];
+  var hd=rows[0].map(function(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }), col={}, k;
+  hd.forEach(function(h,i){ for(k in MANY_COLS) if(MANY_COLS[k].test(h) && col[k]==null) col[k]=i; });
+  var body=rows;
+  if(col.name!=null) body=rows.slice(1); else col={name:0, role:1, weeks:2, org:3};
+  function g(r,k){ return col[k]==null?'':String(r[col[k]]==null?'':r[col[k]]).trim(); }
+  return body.map(function(r){
+    var org=g(r,'org') || [g(r,'biz'),g(r,'br')].filter(Boolean).join(' ');
+    return {name:g(r,'name'), role:g(r,'role'), weeks:parseInt(g(r,'weeks').replace(/[^0-9]/g,''),10)||0, org:org, file:g(r,'file')};
+  }).filter(function(r){ return r.name; });
+}
+function manyText(t){ return t.split(/\r?\n/).map(function(l){ return l.split(l.indexOf('\t')>=0?'\t':','); }); }
+function manyNorm(s){ return String(s||'').normalize('NFC').replace(/\s+/g,''); }
+function manyMatch(){
+  MANY.rows.forEach(function(r){
+    r.photo=null;
+    MANY.photos.forEach(function(p){
+      if(r.photo) return;
+      var fn=manyNorm(p.name);
+      if((r.file && fn.indexOf(manyNorm(r.file))===0) || fn.indexOf(manyNorm(r.name))>=0) r.photo=p;
+    });
+  });
+  var h='';
+  MANY.rows.forEach(function(r){
+    var why=!r.weeks?'주수가 없습니다':(!r.photo?'짝지을 사진이 없습니다 (파일 이름에 「'+r.name+'」)':'');
+    h+='<div class="mrow"><b>'+osE(r.name)+'</b><span>'+osE(r.role)+' · '+(r.weeks?r.weeks+'주':'?')+' · '+osE(r.org)+'</span>'+
+       (why?'<span class="no">⚠ '+why+'</span>':'<span class="ok">✓ '+osE(r.photo.name)+'</span>')+'</div>';
+  });
+  $('mRows').innerHTML=h;
+  $('mGo').disabled=!MANY.rows.some(function(r){ return r.weeks&&r.photo; });
+}
+function osE(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function manyGroup(w){ var g=Math.floor(w/100)*100; return g?g+'주 이상':'100주 미만'; }
+function manyGo(){
+  var base=data(), todo=MANY.rows.filter(function(r){ return r.weeks&&r.photo; }), i=0;
+  MANY.made=[]; $('mGrid').innerHTML=''; $('mGo').disabled=true; $('mZip').disabled=true;
+  function next(){
+    if(i>=todo.length){ $('mMsg').textContent='완성 '+MANY.made.length+'장 — 📦 ZIP 으로 받으세요'+(MANY.rows.length>todo.length?' · 못 만든 '+(MANY.rows.length-todo.length)+'분은 위 줄에 까닭을 적었습니다':''); $('mZip').disabled=!MANY.made.length; $('mGo').disabled=false; return; }
+    var r=todo[i++]; $('mMsg').textContent='만드는 중… '+i+' / '+todo.length+' · '+r.name;
+    var rd=new FileReader();
+    rd.onload=function(){ loadImg(rd.result).then(function(im){
+      var d=Object.assign({},base,{weeks:r.weeks, name:r.name, role:r.role, org:r.org, photo:analyzePhoto(im)||im, pz:100, po:0, hx:null});
+      return fontsFor(d).then(function(){
+        var c=cv(1,1); render(c,d);
+        c.toBlob(function(bl){
+          bl.arrayBuffer().then(function(buf){
+            MANY.made.push({name:'3W_시상카드/'+manyGroup(r.weeks)+'/3W_'+r.weeks+'주_'+r.name+(r.role?'_'+r.role:'')+'.jpg', data:new Uint8Array(buf)});
+            var im2=document.createElement('img'); im2.src=URL.createObjectURL(bl); im2.alt=r.name; $('mGrid').appendChild(im2);
+            c.width=c.height=0; setTimeout(next,30);
+          });
+        },'image/jpeg',0.92);
+      });
+    }).catch(function(){ setTimeout(next,30); }); };
+    rd.readAsDataURL(r.photo);
+  }
+  next();
+}
+function manyInit(){
+  $('mText').addEventListener('input',function(){ MANY.rows=manyParse(manyText(this.value)); manyMatch(); });
+  $('mFile').onchange=function(){ var f=this.files[0]; if(!f) return; bnbReadFile(f).then(function(rows){ MANY.rows=manyParse(rows); manyMatch(); }).catch(function(){ $('mMsg').textContent='명단을 읽지 못했습니다 — .xlsx · .csv 인지 확인해 주세요'; }); };
+  $('mPhotos').onchange=function(){ MANY.photos=Array.prototype.slice.call(this.files); manyMatch(); };
+  $('mGo').onclick=manyGo;
+  $('mZip').onclick=function(){ if(MANY.made.length) bnbDown(bnbZip(MANY.made),'3W_시상카드_'+MANY.made.length+'명.zip'); };
+}
 </script>
 </body>
 </html>
