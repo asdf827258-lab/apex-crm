@@ -83,7 +83,7 @@ is(Array.isArray(DB) && DB.length > 5 && typeof SEED === 'function', 'check-gone
     is(chips.length >= 2, '[1] ' + tag + ' 동네 칩이 선다 ← ' + JSON.stringify(chips.slice(0, 5)));
 
     const got = await press(pg, RE_CHIP);
-    await pg.waitForTimeout(1600);
+    await pg.waitForTimeout(2600);   /* 맞추는 세 번째 판까지 기다립니다 (rtSee) */
     const R = await pg.evaluate(r => {
       const rows = [...document.querySelectorAll('#hv2 button, #hv2 a')].filter(e => new RegExp(r).test((e.innerText || '').replace(/\s+/g, ' ').trim()));
       if (!rows.length) return { rows: 0 };

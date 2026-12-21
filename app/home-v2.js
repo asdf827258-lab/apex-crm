@@ -4286,13 +4286,43 @@
      재어 보니 명단은 나오고 있었는데 <b>화면 밖</b>에 섬습니다 — 폰에서 첫 줄이 y1110,
      창은 1100 이었고 PC 도 y1056 로 바닥에 걸쳌습니다. 누른 자리에서는 아무 일도 안 일어나 보였습니다.
      ★ 비켜 세우는 키(떠 있는 말풍선)는 jvbFit 한 곳에서 재고, 여기는 그것을 읽는 CSS 변수만 타고 갑니다 (5번). */
+  /* 🗺 진짜 굴러가는 칸을 찾는다 — 창이 아니라 안쪽 칸이 굴러가는 화면이 있습니다. */
+  function rtScOf(e) {
+    var n = e && e.parentNode;
+    while (n && n.nodeType === 1) {
+      var oy = '';
+      try { oy = g.getComputedStyle(n).overflowY || ''; } catch (x) { oy = ''; }
+      if (/(auto|scroll|overlay)/.test(oy) && n.scrollHeight > n.clientHeight + 4) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
   function rtSee() {
+    /* ★ scrollIntoView 에 맡기지 않고 <b>직접 재서</b> 옮깁니다.
+       scroll-margin 은 그리기 전의 값으로 계산되어, 글꼴이 늦게 바뀜거나 말풍선이
+       한 줄 더 접히면 그만큼 어꺋나고, 그때 다시 덮였습니다(CI 에서 두 줄).
+       그래서 <b>그때그때 말풍선의 진짜 자리를 재서</b> 세 번 맞춥니다 (8번). */
+    var tr = 0;
     var go = function () {
       var L = null;
       try { L = g.document.querySelector('.hv2 .list.rt5'); } catch (e) { L = null; }
-      if (!L || typeof L.scrollIntoView !== 'function') return;
-      try { L.scrollIntoView({ block: 'end', inline: 'nearest', behavior: 'smooth' }); }
-      catch (e2) { try { L.scrollIntoView(false); } catch (e3) {} }
+      if (!L || !L.getBoundingClientRect) return;
+      if (!tr) { try { L.scrollIntoView({ block: 'end', inline: 'nearest' }); } catch (e0) { try { L.scrollIntoView(false); } catch (e1) {} } }
+      T(function () { jvbFit(); return 0; }, 0);   /* 말풍선이 늦게 떠면 비울 자리도 그때 다시 재니다 (5번) */
+      var vh = g.innerHeight || (g.document.documentElement && g.document.documentElement.clientHeight) || 800;
+      var fl = vh, jv = el('hv2Jvb');
+      if (jv && jv.offsetHeight) { var jr = jv.getBoundingClientRect(); if (jr.top > 40 && jr.top < fl) fl = jr.top; }
+      var r = L.getBoundingClientRect(), d = 0;
+      if (r.bottom > fl - 10) d = r.bottom - (fl - 10);
+      else if (r.top < 8) d = r.top - 8;
+      /* 위로 너무 밀어 머리가 잘리지 않게 */
+      if (d > 0 && r.top - d < 8) d = Math.max(0, r.top - 8);
+      if (Math.abs(d) > 2) {
+        var sc = rtScOf(L);
+        if (sc) sc.scrollTop += d;
+        else { try { g.scrollBy(0, d); } catch (e2) { try { g.scrollTo(0, (g.pageYOffset || 0) + d); } catch (e3) {} } }
+      }
+      tr++; if (tr < 4) g.setTimeout(go, tr === 1 ? 240 : 420);
     };
     if (typeof g.requestAnimationFrame === 'function') g.requestAnimationFrame(function () { g.setTimeout(go, 60); });
     else g.setTimeout(go, 80);
