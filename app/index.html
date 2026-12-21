@@ -23620,8 +23620,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-22 05:10';
-var APP_BUILD_NOTE='🎯 <b>고객 관리를 원툴로 — 그분 창 머리에 중심 세 가지가 서고, 누르면 화면을 안 바꾸고 그 자리에서 보낼 말과 그림 한 장이 열립니다</b>(판 X1117 · 사장님 말씀 2026-12-21 「고객 관리를 원툴로 하게끔하고」 「내용을 조금 더 길게 유입되고 관심갖게끔 멘트와 이미지를 제작해」). 🩺 알릴의무·보험금 찾아줌 · 🧭 상품전략기 · 🧠 보장분석 컨설팅 셋입니다. 보낼 말은 60~114자에서 <b>195~278자</b>로 늘렸고, 큰 글씨 머리글과 점 둘셋을 담은 <b>720px 그림 한 장</b>이 같이 서서 📷 복사 · ⬇️ 저장 됩니다. 그림에는 고객 실명을 안 넣고 담당 설계사 이름만 넣습니다. 금액·한도·「비과세」 결론은 적지 않습니다. 목록은 여전히 한 곳(sendItems)에서만 나옵니다 — 세 가지는 고르기만 합니다. └ 같이 실려 나가는 판 — X1115 🛡 보장분석 컨설팅 자료(전·후 만들기 이름 · 오른쪽 메뉴에 알릴의무 · 보험금 찾아줌 · 예외질환) · X1116 🧩 아래 고정 띠에 ✍️ 콘텐츠 · 🤖 비서 화면 오른쪽 고객 칸 · 「✅ 이분 끝」 한 번에 적기.';
+var APP_BUILD='2026-12-22 06:05';
+var APP_BUILD_NOTE='🎯 <b>고객 관리를 원툴로 — 그분 창 머리에 중심 세 가지가 서고, 누르면 화면을 안 바꾸고 그 자리에서 보낼 말과 그림 한 장이 열립니다</b>(판 X1117 · 사장님 말씀 2026-12-21 「고객 관리를 원툴로 하게끔하고」 「내용을 조금 더 길게 유입되고 관심갖게끔 멘트와 이미지를 제작해」). 🩺 알릴의무·보험금 찾아줌 · 🧭 상품전략기 · 🧠 보장분석 컨설팅 셋입니다. 보낼 말은 60~114자에서 <b>195~278자</b>로 늘렸고, 큰 글씨 머리글과 점 둘셋을 담은 <b>720px 그림 한 장</b>이 같이 서서 📷 복사 · ⬇️ 저장 됩니다. 그림에는 고객 실명을 안 넣고 담당 설계사 이름만 넣습니다. 금액·한도·「비과세」 결론은 적지 않습니다. 목록은 여전히 한 곳(sendItems)에서만 나옵니다 — 세 가지는 고르기만 합니다. 이분께 <b>없는 갈래</b>는 「아직 없음」 이라 적고, 눌러도 다른 글을 열지 않습니다(🧭 상품전략기는 오늘 화면 🎣 「꺼낼 한 줄」 에서 이분을 고르면 섭니다). └ 같이 실려 나가는 판 — X1115 🛡 보장분석 컨설팅 자료(전·후 만들기 이름 · 오른쪽 메뉴에 알릴의무 · 보험금 찾아줌 · 예외질환) · X1116 🧩 아래 고정 띠에 ✍️ 콘텐츠 · 🤖 비서 화면 오른쪽 고객 칸 · 「✅ 이분 끝」 한 번에 적기.';
 
 
 
@@ -86160,6 +86160,8 @@ function cusWinCss(){
    '.cuw-acts3>button{flex-direction:column;gap:1px;min-height:60px;padding:6px 4px;line-height:1.25;font-size:15px;background:var(--t-card);border:1px solid var(--t-line)}'+
    '.cuw-acts3>button>i{font-style:normal;font-size:19px;line-height:1.1}'+
    '.cuw-acts3>button>small{font-size:15px;font-weight:600;color:var(--t-sub)}'+
+   '.cuw-acts3>button.off{opacity:.62}'+
+   '.cuw-acts3>button.off>small{color:var(--t-mute,var(--t-sub))}'+
    /* 옛 머리 옷 「.osc-top .tel{margin-left:auto…}」 이 이 단추에도 걸려 PC 폭에서 「📞 전화」 만 좁았습니다 — 칸을 채우게 */
    '#cusWin .cuw-acts>.tel{margin:0;border-radius:11px;padding:0 6px;min-height:44px;display:flex;font-size:13px}'+
    '.cuw-acts>*{border:0;background:var(--t-bg-2);border-radius:11px;font-family:inherit;font-size:13px;font-weight:800;color:var(--t-ink);min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;cursor:pointer}'+
@@ -86297,7 +86299,7 @@ function oscTopHtml(c){
       '<button type="button" onclick="cuwWrite()">✍ 기록</button>'+
       '<button type="button" onclick="cusTab(\'cov\')">📄 보장</button></div>'+
     /* 🎯 판 X1117 — 중심 세 가지. 위 네 단추는 「지금 연락하기」, 이 줄은 「무엇으로 연락하나」 라 같은 일을 두 벌로 두지 않습니다 (5번) */
-    '<div class="cuw-acts cuw-acts3">'+cus3Html()+'</div>';
+    '<div class="cuw-acts cuw-acts3">'+cus3Html(c)+'</div>';
 }
 /* ══ 🎯 <b>중심 세 가지</b> — 그분 칸 머리에서 바로 (판 X1117) ═══════════════════════
    사장님 말씀 (2026-12-21)
@@ -86311,21 +86313,27 @@ function oscTopHtml(c){
      그 글이 아직 없는 분이면 맨 앞 글이 섭니다 — 없는 것을 지어 세우지 않습니다.
    ★ 세 도구 화면(med_disclosure · insight · frmake)은 <b>그대로 있습니다</b> — 메뉴 · 찾기로 열립니다. */
 var CUS3=[
- {s:'숨은 보험금', e:'🩺', t:'알릴의무',   d:'보험금 찾아줌'},
- {s:'상품전략기',  e:'🧭', t:'상품전략기', d:'이번 달 한 줄'},
- {s:'보장정리',    e:'🧠', t:'보장분석',   d:'컨설팅 자료'}
+ {s:'숨은 보험금', e:'🩺', t:'알릴의무',   d:'보험금 찾아줌', no:'이분께 보낼 숨은 보험금 글이 아직 없습니다'},
+ {s:'상품전략기',  e:'🧭', t:'상품전략기', d:'이번 달 한 줄', no:'이분께 꺼낸 한 줄이 아직 없습니다 — 오늘 화면 🎣 「꺼낼 한 줄」 에서 이분을 고르면 여기 섭니다'},
+ {s:'보장정리',    e:'🧠', t:'보장분석',   d:'컨설팅 자료', no:'이분께 보낼 보장정리 글이 아직 없습니다'}
 ];
+/* 「이분께 그 글이 있나」 는 cusV2Has 한 곳에만 묻습니다 — 여기서 다시 세지 않습니다 (5번).
+   없으면 <b>있는 척 열지 않고</b> 어디서 생기는지 말합니다 (1번). 단추는 그대로 둡니다 (6번). */
+function cus3Has(s,c){ try{ return (typeof cusV2Has==='function')?!!cusV2Has(s,c):true; }catch(e){ return true; } }
 function cus3Go(s){
+  var i,o=null;
+  for(i=0;i<CUS3.length;i++)if(CUS3[i].s===s)o=CUS3[i];
+  if(o&&!cus3Has(s)){ try{ toast(o.no); }catch(e0){} return; }
   try{ if(typeof cusV2SendAny==='function'&&cusV2SendAny('kakao',s))return; }catch(e){}
   try{ toast('보낼 말을 아직 못 불러왔습니다 — 잠시 뒤 다시 눌러 주세요'); }catch(e2){}
 }
-function cus3Html(){
-  var h='',i,o,lb;
+function cus3Html(c){
+  var h='',i,o,lb,on;
   for(i=0;i<CUS3.length;i++){
-    o=CUS3[i];
-    lb=o.t+' · '+o.d+' — 누르면 화면을 안 바꾸고 이분께 보낼 말이 열립니다';
-    h+='<button type="button" title="'+osEsc(lb)+'" aria-label="'+osEsc(lb)+'" onclick="cus3Go(\''+osEsc(o.s)+'\')">'+
-       '<i aria-hidden="true">'+o.e+'</i>'+osEsc(o.t)+'<small>'+osEsc(o.d)+'</small></button>';
+    o=CUS3[i]; on=cus3Has(o.s,c);
+    lb=on?(o.t+' · '+o.d+' — 누르면 화면을 안 바꾸고 이분께 보낼 말이 열립니다'):o.no;
+    h+='<button type="button"'+(on?'':' class="off"')+' title="'+osEsc(lb)+'" aria-label="'+osEsc(lb)+'" onclick="cus3Go(\''+osEsc(o.s)+'\')">'+
+       '<i aria-hidden="true">'+o.e+'</i>'+osEsc(o.t)+'<small>'+osEsc(on?o.d:'아직 없음')+'</small></button>';
   }
   return h;
 }

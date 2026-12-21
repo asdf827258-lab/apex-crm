@@ -1308,6 +1308,14 @@
      지금 열린 것이 고객이면 고객 목록(sendItems), 배정 DB 줄이면 그 목록(dbItems) —
      <b>가리는 곳은 여기 한 곳</b>입니다. 홈은 목록을 따로 안 만듭니다 (5번).
      창이 아직 안 떠서 둘 다 없으면 0 을 돌려 부른 쪽이 한 번 더 두드리게 합니다. */
+  /* 🎯 판 X1117 — 「이분께 그 갈래 글이 있나」 를 아는 곳은 <b>여기 하나</b>입니다 (5번).
+     중심 세 가지(그분 창 머리)가 이것을 물어, 없는 글을 있는 척 열지 않습니다 (1번). */
+  g.cusV2Has = function (start, c) {
+    c = c || cur(); if (!c || !start) return 0;
+    return T(function () {
+      return sendItems(c).some(function (x) { return String(x.lb).indexOf(start) >= 0; }) ? 1 : 0;
+    }, 0);
+  };
   g.cusV2SendAny = function (ch, start) {
     if (cur()) { sendGo(ch || 'kakao', start); return 1; }
     if (DBS) { dbSend(); return 1; }

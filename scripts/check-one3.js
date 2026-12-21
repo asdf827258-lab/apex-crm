@@ -21,6 +21,8 @@
  *   [9] 미리 보기가 <b>칸 밖으로 안 넘는다</b>
  *   [10] 굽는 길이 <b>한 곳</b> — 뉴스 한 장과 보낼 말 그림이 같은 자를 지난다 (5번)
  *   [11] 새로 세운 줄에 <b>15px 아래 글씨 0개</b> · 콘솔 에러 0건
+ *   [12] 이분께 <b>없는 갈래</b>는 「아직 없음」 이라 적는다 (1번)
+ *   [13] 없는 갈래를 눌러도 <b>다른 글을 열지 않는다</b> (지어내지 않음 · 1번)
  */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
@@ -79,6 +81,31 @@ const is = (ok, t) => { n++; if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗
 
   console.log('\n🎯 고객 관리를 원툴로 · 중심 세 가지 · 멘트와 그림 (판 X1117)\n');
   console.log('[1440×1100] 넓은 화면 — 오늘 → 그분 창');
+
+  /* ── 오른쪽 칸에서 그분 창을 먼저 엽니다 — 아직 꺼낸 한 줄이 없는 자리 ── */
+  await pg.evaluate(S => {
+    const sd = document.querySelector(S.rail);
+    const row = sd && [...sd.querySelectorAll('button')].find(e => /홍길동/.test(e.innerText || ''));
+    if (row) row.click();
+  }, ONE);
+  await pg.waitForTimeout(1800);
+
+  /* ── 없는 갈래는 있는 척 하지 않는다 (1번) ───────── */
+  const NO = await pg.evaluate(S => {
+    return new Promise(r => setTimeout(() => {
+      const w = document.querySelector(S.win);
+      const b = [...w.querySelectorAll('button')].find(e => (e.innerText || '').indexOf('상품전략기') >= 0);
+      if (!b) return r({ err: '🧭 칸이 없음' });
+      const txt = (b.innerText || '').replace(/\s+/g, ' ').trim();
+      const has = (typeof cusV2Has === 'function') ? !!cusV2Has('상품전략기') : null;
+      b.click();
+      setTimeout(() => r({ txt, has, open: !!document.querySelector(S.sheet) }), 1400);
+    }, 300));
+  }, ONE);
+  is(!NO.err && NO.has === false && /아직 없음/.test(NO.txt || ''),
+     '[12] 이분께 없는 갈래는 「아직 없음」 이라 적는다 \u2190 ' + JSON.stringify(NO.txt || NO.err));
+  is(!NO.err && NO.open === false,
+     '[13] 없는 갈래를 눌러도 다른 글을 열지 않는다 (지어내지 않음 · 1번) \u2190 ' + (NO.open ? '열렸습니다' : '안 열림'));
 
   /* ── 홈 카드의 「💬 보낼 말 고르기」 — 있던 목록을 그대로 봅니다 (견줄 자리) ── */
   const ALL = await pg.evaluate(S => {
@@ -140,8 +167,9 @@ const is = (ok, t) => { n++; if (!ok) bad++; console.log((ok ? '  ✓ ' : '  ✗
     };
     
     const w = document.querySelector(S.win);
-    const btn = [...w.querySelectorAll('button')].find(e => (e.innerText || '').indexOf('보장분석') >= 0);
+    const btn = w && [...w.querySelectorAll('button')].find(e => (e.innerText || '').indexOf('보장분석') >= 0);
     const tab0 = (typeof currentTab === 'function') ? currentTab() : '';
+    if (!btn) return { err: '그분 창이 없음', tab0, tab1: tab0, open: false, all: [], pick: [], body: '' };
     btn.click();
     return new Promise(r => setTimeout(() => {
       const sh = document.querySelector(S.sheet);
