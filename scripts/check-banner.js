@@ -13,7 +13,7 @@
      [7] 주수가 길어도 3W 줄이 판 밖으로 안 나간다 (네 자리 · A·B 둘 다)
      [8] 성함이 길어도 판 밖으로 안 나간다
      [9] 주수를 바꾸면 그 자리 금박 글자가 바뀐다 (지어낸 고정 그림이 아니다)
-     [10] 도구 메뉴 🏢 조직 관리에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
+     [10] 도구 메뉴 🏢 팀 운영 → 🏆 회사 시상(판 X1095) 안에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
    ── 👥 여러 명 한 번에 (판 X707 · 「사진하고 + 엑셀로 내용정리해서 보내주면 … 한번에 읽어내서 자동으로」)
      [11] 📄 양식이 진짜 .xlsx 이고, 이 화면이 그대로 다시 읽는다 (왕복)
      [12] 사진 짝 — 「사진 파일」 칸 이름 · 비면 파일 이름에 든 성함 · 맥(NFD) 파일 이름도
@@ -199,15 +199,16 @@ const DRAW = (skin) => {
   const grp = (IX.match(/\{group:'조직 관리',items:\[[\s\S]*?\n \]\}/) || [''])[0];
   /* 판 X878 — 조직 관리를 「팀 운영」 분류판으로 묶었습니다. 지킬 것은 「메뉴 목록에 선다」 가 아니라 <b>메뉴에서 가는 길이 있다</b>입니다 (8번):
      목록에 그대로 서 있거나, 숨겼다면 그 묶음(HUB_MAP 의 band 분류판)이 같은 갈래에 <b>숨지 않고</b> 서 있어야 합니다 */
-  const bnHid = /id:'banner3w'[^}]*hide:true/.test(grp);
-  const bnHub = (IX.match(/\n (\w+):\{band:1[\s\S]*?\n (?=\w+:\{|\};)/g) || []).map(b => b.match(/^\n (\w+)/)[1] + '|' + /\{id:'banner3w'/.test(b)).filter(x => /\|true$/.test(x)).map(x => x.split('|')[0]);
-  const bnHubShown = bnHub.some(h => new RegExp("\\{id:'" + h + "'(?![^}]*hide:true)[^}]*\\}").test(grp));
-  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && (!bnHid || bnHubShown), '🏢 조직 관리에서 「3W 축하 배너」 로 가는 길 — ' + (bnHid ? '묶음 ' + (bnHub.join(' · ') || '없음') + (bnHubShown ? ' 이 메뉴에 섭니다' : ' 이 메뉴에 안 섭니다') : '목록에 바로 섭니다'));
-  is(/\bbanner3w:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
-  is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX), '누르면 renderBanner3wPage 로 열린다');
-  const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
-  is(/<iframe src=\\?"banner\.html\\?"/.test(rf) && /allow=\\?"web-share\\?"/.test(rf), '몸은 banner.html 한 파일 · allow="web-share"');
-  is(/\['banner3w','🏆','3W 축하 배너'\]/.test(IX), '사용가이드 조직 관리 칸에도');
+  /* 판 X1095 — 배너는 🏆 회사 시상 한 판 안으로 들어갔습니다(시상식 PPT 와 같이). 지킬 것은 그대로 <b>메뉴에서 가는 길</b>입니다:
+     팀 운영 묶음(band)에 회사 시상이 서고 · 그 판이 banner.html 을 web-share 를 허락한 채 띄우고 · 옛 화면(banner3w)도 같은 판을 배너 쪽으로 엽니다.
+     판을 실제로 눌러 오가는 것은 check-awardhub 가 잽니다 (5번 — 두 곳에서 세지 않음) */
+  const hubBlk = (IX.match(/org_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0];
+  is(/\{id:'award_hub',d:'[^']+'\}/.test(hubBlk) && /\{id:'award_hub',[^}]*title:'회사 시상'/.test(grp), '🏢 팀 운영 → 🏆 회사 시상 칸이 섭니다');
+  const awh = (IX.match(/var AWH_ITEMS=\{[\s\S]*?\n\};/) || [''])[0];
+  is(/banner:\{[^}]*src:'banner\.html',allow:'web-share'/.test(awh), '회사 시상 판이 banner.html 을 띄운다 · allow="web-share"');
+  is(/\bbanner3w:'run'/.test(IX) && /\baward_hub:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
+  is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX) && /function renderBanner3wPage\(\)\{ return renderAwardHubPage\('banner'\); \}/.test(IX), '옛 화면(banner3w)도 같은 판을 배너 쪽으로 연다');
+  is(/\['award_hub','🏆','회사 시상'\]/.test(IX), '사용가이드 조직 관리 칸에도');
 
   sec('[11] 📄 양식 왕복');
   await pg.click('#tabs button[data-v=many]');
