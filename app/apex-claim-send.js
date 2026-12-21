@@ -318,7 +318,9 @@
       (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
       '「📱 폰 팩스앱으로 보내기」 를 누르면 ' + (faxFor(co) ? '팩스 번호 <b>' + esc(faxFor(co).no) + '</b> 가 복사되고 ' : '') +
       '폰의 팩스 앱(예: 모바일팩스 — 문자로 나가 문자 무제한 요금제면 사실상 무료) · 메일 · 카톡으로 그대로 넘어갑니다. 처음 한 번은 🧪 시험 번호로 보내 보세요.</div>';
-    if (b && b.shared) h += '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff">📱 폰 팩스 앱으로 보내셨으면 아래 <b>「✅ 팩스로 보냈어요」</b> 를 눌러 주세요 — 그래야 그 고객 청구 이력에 남고 오늘 화면이 챙깁니다.</div>';
+    /* 📱 판 X1068 — 팩스 앱에서 돌아오면 그 자리에서 한 번에 누르게 단추를 쪽지 안에 둡니다(아래 줄까지 내려가지 않게). 누르는 것은 그대로 사람입니다 — 보냈는지는 앱이 모릅니다 (1번) */
+    if (b && b.shared) h += '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff">📱 폰 팩스 앱으로 보내셨으면 <b>「✅ 팩스로 보냈어요」</b> 를 눌러 주세요 — 그래야 그 고객 청구 이력에 남고 오늘 화면이 챙깁니다.' +
+      '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsLogAdd(\'' + esc(k) + '\',\'fax\')">✅ 팩스로 보냈어요</button></div></div>';
     if (b && b.fax) h += '<div class="cls-note">' + esc(b.fax) + '</div>';
     if (b) h += '<div class="cls-note">🧪 시험 번호: ' + (testNo() ? '<b>' + esc(testNo()) + '</b>' : '아직 없음') +
       ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSet()">' + (testNo() ? '고치기' : '적기') + '</button> — 보험사 번호는 그대로 두고 이 번호로만 보냅니다. 보낸 기록 · 청구 이력에는 안 남습니다.' +

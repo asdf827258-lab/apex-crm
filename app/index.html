@@ -3259,9 +3259,9 @@ body.insight-mode #insightScreen{display:block;}
      db-crm.html 도 같은 파일을 싣는다 — /app/apex-cusone.js -->
 <script src="apex-cusone.js?v=7"></script>
 <script src="질병가이드-data.js"></script>
-<script src="claim-desk-data.js?v=20261219d"></script>
+<script src="claim-desk-data.js?v=20261219e"></script>
 <script src="claim-form-presets.js?v=20261219c"></script>
-<script src="apex-claim-send.js?v=20261219a"></script>
+<script src="apex-claim-send.js?v=20261219b"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -4229,6 +4229,8 @@ var ADV_FIELDS=[
   {k:'motto', t:'한 줄 소개 (표지 따옴표 안에 들어갑니다)', ph:'한 사람의 인생에 꼭 맞는 보장을 설계합니다', span:true},
   {k:'tags',  t:'전문 분야 (쉼표로 나눔 · 표지 알약)', ph:'운전자보험, 종신·정기보험, 보장분석, 은퇴·연금설계', span:true},
   {k:'bio',   t:'경력·자격 (줄바꿈으로 여러 줄)', ph:'MDRT 3년 연속\nAFPK 보유', span:true, area:true},
+  /* 판 X1066 — 상담자료 맨 끝(맺음) 장의 큰 글. 비우면 기본 말(「이제는 기억 안 하셔도 돼요. 제가 기억하겠습니다.」)이 섭니다 */
+  {k:'closing', t:'클로징 멘트 (상담자료 맺음 장 큰 글 · 줄바꿈 가능 · 비우면 기본 말)', ph:'이제는 기억 안 하셔도 돼요.\n제가 기억하겠습니다.', span:true, area:true},
   /* ── 여기부터는 표지(STARRING) 에만 쓰입니다 ── */
   {k:'nameEn',  t:'이름 영문 (표지 큰 이름 아래)', ph:'YOON SI HYEON', cover:true},
   {k:'issue',   t:'표지 번호',      ph:'No.07 / 08', cover:true},
@@ -4502,8 +4504,8 @@ function advCardHtml(){
       '<button class="btn btn-primary" onclick="advSave()">저장</button>'+
       '<button class="btn btn-ghost" onclick="go(\'sangdam\')">📋 보장분석 상담자료에서 보기</button>'+
     '</div>'+
-    '<div class="acad-note" style="margin-top:10px">이 값은 <b>이 기기의 내 계정 칸</b>에 저장됩니다. '+
-    '다른 컴퓨터에서 처음 열면 한 번 더 채워 주셔야 합니다. '+
+    '<div class="acad-note" style="margin-top:10px">이 값은 <b>내 아이디</b>에 저장됩니다 — 어느 기기에서 들어와도 같은 소개가 따라오고, '+
+    '같은 컴퓨터·태블릿을 같이 써도 <b>다른 분 상담자료에는 안 섭니다</b>(각자 자기 것만). 비워 둔 칸은 표지에서도 비어 나옵니다. '+
     '고객 실명·전화는 여기 넣지 마십시오 — 이 칸은 <b>설계사 소개용</b>입니다.</div>'+
   '</div></div>';
 }
@@ -23543,7 +23545,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-21 10:40';
-var APP_BUILD_NOTE='🧮 <b>계산기 세 곳 정리</b> — 한눈에 보기에서 「가이드맵 인쇄 안내」 칸을 빼고, 폰에서 단추 셋(보고서 출력 · 함께 점검 상담 · 한눈에 결과)을 한 줄로, 「월 잉여금 ✅ 흑자」 를 「한 달에 남는 돈 · 소득의 N%」 로 · 다른 화면의 「잉여금」 도 모두 「남는 돈」 (판 X1089) · 같이 실림: 💬 보낼 말을 테마로(판 X1060) · 🧭 오늘 한 화면 A~J(판 X1058) · 📇 오늘 카드 ↔ 오른쪽 고객 창(판 X1061)';
+var APP_BUILD_NOTE='🧮 <b>계산기 세 곳 정리</b> — 한눈에 보기에서 「가이드맵 인쇄 안내」 칸을 빼고, 폰에서 단추 셋(보고서 출력 · 함께 점검 상담 · 한눈에 결과)을 한 줄로, 「월 잉여금 ✅ 흑자」 를 「한 달에 남는 돈 · 소득의 N%」 로 · 다른 화면의 「잉여금」 도 모두 「남는 돈」 (판 X1089) · 같이 실림: 👤 2번 장 자기소개는 각자 자기 것만(판 X1087) · 💬 보낼 말을 테마로(판 X1060) · 🧭 오늘 한 화면 A~J(판 X1058) · 📇 오늘 카드 ↔ 오른쪽 고객 창(판 X1061)';
 
 
 
@@ -29499,11 +29501,18 @@ function hwhoMe(){
      ① 사람을 아직 못 읽었다        → 까닭 + <b>↻ 팀 명단 읽기</b>
      ② 팀 나눔을 못 읽었다(지점장)  → 까닭 + <b>↻ 팀 명단 읽기</b>
      ③ 정말 내 팀에 나 혼자다       → 그대로 적는다 (단추 없음)         */
-function hwhoBarHtml(){
+function hwhoBarHtml(slim){
   if(!hwhoCan())return '';
   var L=hwhoList(),r=hwhoRoster(),셈=hwhoHasN();
   var cur=hwhoId(),me=(typeof arMyId==='function')?arMyId():'',i,x,tot=0,셌나=false;
   var mine=hwhoIsMe(),all=hwhoIsAll();
+  /* 🗜 판 X1063 — slim(오늘 화면 · home-v2 whoHtml 만 넘김): <b>고를 사람이 없고 내 화면일 때</b>는 한 줄.
+     사장님 말씀 (2026-12-19) 「a부터 e까지 해줘」 의 A — 빈 칸이 두 줄 · 세 줄을 차지하지 않게.
+     ★ 까닭과 「↻ 팀 명단 읽기」 단추는 그대로 섭니다(사라지지 않음 · 6번) · 남의 화면이면 아래 예전 판 그대로(경고는 안 줄임 · 1번) */
+  if(slim&&mine&&L.length<2){
+    var sm=r.팀모름?'<b>내 팀을 아직 못 읽었어요</b> — 그래서 아무도 안 세웠어요':r.원수<2?'<b>팀 명단을 아직 못 읽었어요</b>':'<b>내 팀에는 다른 설계사가 없어요</b>';
+    return '<div class="hwho slim"><div class="hwho-none"><span class="hwho-tx">👥 '+sm+'</span>'+(r.팀모름||r.원수<2?'<button type="button" class="hwho-more" onclick="hwhoReload()">↻ 팀 명단 읽기</button>':'')+'</div></div>';
+  }
   for(i=0;i<L.length;i++)if(L[i].n!=null){tot+=L[i].n;셌나=true;}
   /* 🔲 <b>폰에서 내 화면일 때는 설명 줄을 안 적습니다</b> (판 X219 · 사장님 말씀
      「지금 할것이 너무 많은 자리를 차지하고 있어」). 아래 칩이 <b>「홍길동 (나)」</b>
@@ -47172,6 +47181,8 @@ window.addEventListener('message',function(ev){
   /* 상담자료의 「결과 보고서」 를 누르면 상담자료가 알려 준다.
      보고서에서 끝내지 않고 이 고객의 숫자로 넘어가시라고 길을 놓는다. */
   if(m.t==='apex:next'){prFromSangdam(m.k);return;}
+  /* 판 X1065 — 보장분석 상담자료 맨 끝 「🧩 보험추천으로」 → 보험추천 화면 (이름 · 연락처는 안 넘긴다 — 3번) */
+  if(m.t==='apex:reco'){RECO_FROM='';go('reco');return;}
   /* 표지의 「내 소개 고치기」 — 값을 넣는 곳은 설정 한 곳뿐이다 */
   if(m.t==='apex:editintro'){
     go('settings');

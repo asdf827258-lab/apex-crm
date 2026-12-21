@@ -147,21 +147,21 @@ const SEED = () => {
   const c0 = await cols();
   /* 판 X1058 — 📅 오늘 일정 · 동선은 따로 칸이 아니라 🎯 미션 카드 안(단계 표 밑 · #hv2Tl). 오른쪽엔 상품전략 → 「✏️ 오늘 꾸미기」 */
   const tlIn = await p.evaluate(() => !!document.querySelector('#hv2 [data-f="mis"] #hv2Tl, #hv2 .hv2-c:first-child #hv2Tl'));
-  is(c0.length === 2 && c0[0][0] === 'mis' && tlIn && c0[1].indexOf('insc') >= 0 && c0[0].concat(c0[1]).indexOf('plan') < 0 && c0[1].indexOf('week') < 0 && c0[1].indexOf('route') < 0 && c0[1][c0[1].length - 1] === 'hv2-my',
-    '  안 고쳤으면 처음 차례 — 왼쪽 미션(안에 📅 오늘 일정 · 동선 한 칸) · 오른쪽 상품전략 → 「✏️ 오늘 꾸미기」 — ' + JSON.stringify(c0) + ' · 미션 안 일정 ' + tlIn);
+  is(c0.length === 2 && c0[0][0] === 'mis' && tlIn && c0[1].indexOf('insc') < 0 && c0[1].indexOf('mon') < 0 &&   /* 판 X1063 — 목표 · 상품전략 칸은 처음엔 숨김(목표는 단계별 머리 칩) */ c0[0].concat(c0[1]).indexOf('plan') < 0 && c0[1].indexOf('week') < 0 && c0[1].indexOf('route') < 0 && c0[1][c0[1].length - 1] === 'hv2-my',
+    '  안 고쳤으면 처음 차례 — 왼쪽 미션(안에 📅 오늘 일정 · 동선 한 칸) · 오른쪽 「✏️ 오늘 꾸미기」(목표 · 상품전략은 숨긴 칸 · 판 X1063) — ' + JSON.stringify(c0) + ' · 미션 안 일정 ' + tlIn);
   await p.click('#hv2 .hv2-my'); await p.waitForTimeout(300);
   const s4 = await p.evaluate(() => [...document.querySelectorAll('#hv2Sheet .myr')].map(r => r.querySelector('.mnm').textContent + '|' + [...r.querySelectorAll('button')].map(b => b.textContent).join(',')));
   const misRow = s4.find(r => /오늘의 미션/.test(r)) || '';
   is(s4.length === 7, '  칸 일곱이 다 목록에(판 X1007 — 이번 주 · 오늘 어디로? 가 한 칸 · 자비스는 맨 위 어제 돌아보기로) — ' + s4.length);
   is(/🔒 늘 보임/.test(misRow) && !/숨기기/.test(misRow), '  🎯 미션 · 📊 영업활동 — 🔒 숨기기 단추 없음(사장님 말씀 「영업활동 네칸은 빼지마」)');
-  is(s4.filter(r => /＋ 보이기/.test(r)).length === 3, '  숨긴 칸 셋(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴) — 「＋ 보이기」');
-  await p.evaluate(() => { HOME_V2.myOff('mis'); HOME_V2.myCol('plan'); HOME_V2.myMv('insc', -1); HOME_V2.myOff('road'); HOME_V2.myOff('insc'); });
+  is(s4.filter(r => /＋ 보이기/.test(r)).length === 5, '  숨긴 칸 다섯(목표 · 상품전략 · 다섯 걸음 · 내 고객 한눈에 · 다른 메뉴) — 「＋ 보이기」 (판 X1063 — 지우지 않고 숨김)');
+  await p.evaluate(() => { HOME_V2.myOff('mis'); HOME_V2.myCol('plan'); HOME_V2.myOff('road'); HOME_V2.myOff('insc'); HOME_V2.myMv('insc', -1); });
   await p.waitForTimeout(400);
   const c4 = await cols(), L4 = await p.evaluate(() => HOME_V2.myGet()), ls4 = await p.evaluate(() => JSON.parse(localStorage.getItem('apex_hv2_lay1') || 'null'));
   is(L4.L[0] === 'mis' && L4.off.indexOf('mis') < 0, '  미션은 숨기기를 눌러도 그대로');
   const planRow = s4.find(r => /오늘 일정/.test(r)) || '';
   is(/미션 카드 안/.test(planRow) && !/,/.test(planRow.split('|')[1] || '') && !(planRow.split('|')[1] || ''), '  📅 오늘 일정 · 동선 — 꾸미기 목록엔 「🎯 미션 카드 안」 · 눌러도 아무 일 없는 옮기기 단추는 안 섬 — ' + planRow);
-  is(c4[1].indexOf('insc') < 0 && L4.off.indexOf('insc') >= 0, '  상품전략 숨기기 → 화면에서 빠짐');
+  is(c4[1].indexOf('insc') >= 0 && L4.off.indexOf('insc') < 0, '  상품전략 「＋ 보이기」 → 오른쪽에 섬(판 X1063 — 처음엔 숨김)');
   is(c4[1].indexOf('road') >= 0, '  내 고객 한눈에 「＋ 보이기」 → 오른쪽에 섬');
   is(!!ls4 && JSON.stringify(ls4) === JSON.stringify(L4) && JSON.stringify(await p.evaluate(() => HOME_V2.prefGet('hv2_lay'))) === JSON.stringify(L4), '  이 기기 + 계정 한 줄(prefPut hv2_lay)에 같이 담김');
   await p.evaluate(() => go('home')); await p.waitForTimeout(500);

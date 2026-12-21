@@ -16,7 +16,7 @@
    연금까지 터치해서 그 무엇도 나에게 맡기도록 … 보장분석 상담자료의 멋스러운 표지와 합쳐서 … 우리가 왜다른지 합쳐서」
      [8] 옷 두 벌 — 표지 · 맺음은 밤색 판(그러데이션) · 본문은 흰 종이 · 제목은 명조 · 장마다 갈래 머리글 · 옛 색 이름 0
      [9] 표지 설계사 소개 — 보장분석 상담자료의 소개가 그대로 넘어온다 · 비어 있으면 지어내지 않고 「내 소개」 로 안내
-     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(세 질문)
+     [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(가족 한 장) · 맺음(처음 질문 회수 · 클로징 멘트 · 표지 STARRING 그대로)
    사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
      [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
           (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
@@ -183,6 +183,13 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const cv0 = await solo.evaluate(() => ({ n: document.getElementById('cvName').textContent, g: document.getElementById('cvGuide').hidden,
     img: document.getElementById('cvPhoto').hidden }));
   ok(cv0.n === '담당 컨설턴트' && !cv0.g && cv0.img, '소개가 없으면 이름을 지어내지 않고 「내 소개」 로 안내한다');
+  /* 판 X1069 — 사장님 말씀 (2026-12-19) 「사진이 안 바뀌어 보여」: 혼자 열린 덱(표지 칸을 빌려 올 곳이 없음)에서도
+     사진이 4:5 칸 안에 선다 — 위쪽 공용 .ph(min-height:360)가 칸을 늘려 사진이 이름 위로 넘쳤다 */
+  const ph0 = await solo.evaluate(() => new Promise(r => {
+    window.postMessage({ t: 'apex:intro', data: { name: '홍길동', photo: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#456"/></svg>') } }, location.origin);
+    setTimeout(() => { const box = document.querySelector('.pbr .ph').getBoundingClientRect(), im = document.getElementById('cvPhoto').getBoundingClientRect(), nm = document.getElementById('cvName').getBoundingClientRect();
+      r({ ratio: box.height / box.width, spill: Math.round(im.bottom - box.bottom), over: im.bottom > nm.top + 1 }); }, 400); }));
+  ok(ph0.ratio > 1.1 && ph0.ratio < 1.4 && ph0.spill <= 1 && !ph0.over, '혼자 열린 표지 — 사진이 4:5 칸 안에 서고 이름을 덮지 않는다 (비율 ' + ph0.ratio.toFixed(2) + ')');
   await solo.close();
 
   /* ══ [10] 새 세 장 ══ */
@@ -192,13 +199,60 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     const w = at('우리가 왜 다른가'), p = at('노후까지'), m = at('맡기시면');
     const n4 = document.querySelectorAll('#rc .n')[3], rc4 = n4 ? [...n4.childNodes].filter(x => x.nodeName !== 'I').map(x => x.textContent).join('') : '';
     return { rows: w.querySelectorAll('tbody tr').length, src: /머니투데이/.test(w.textContent), pt: p.textContent,
-      now: document.getElementById('penNow').textContent, rc4, dq: m.querySelectorAll('#dq>div').length };
+      now: document.getElementById('penNow').textContent, rc4, fam: m.querySelectorAll('#fam1>div').length };
   });
   ok(nw.rows >= 5 && nw.src, '왜 다른가 — 다섯 줄 · 통계는 출처까지 (' + nw.rows + '줄)');
   ok(/요건 충족 시/.test(nw.pt) && /세무 전문가/.test(nw.pt) && !/\d+\s*만원\s*까지|\d+세\s*이상/.test(nw.pt), '노후까지 — 세금은 요건 충족 시 · 한도 · 나이 숫자를 안 적는다 (2번)');
   const num = t => (t.match(/[\d.,]+만/) || [''])[0];
   ok(num(nw.now) && num(nw.now) === num(nw.rc4), '저축 여력이 돈의 길과 같은 수 — ' + nw.now + ' / ' + nw.rc4.replace(/\s+/g, ' '));
-  ok(nw.dq === 3, '맡기시면 — 세 가지만 여쭙는다');
+  /* 판 X1066 — 클로징 두 장 (다시) : 맡기시면 = 가족 한 장(사람마다 한 달 얼마 · 합계가 plan 과 같은 수) + 「이대로 / 조금 가볍게」,
+     맺음 = 처음 질문 회수 + 클로징 멘트(「내 소개」 에 적으면 그 말) + 「언제」 를 묻는 약속 · 오른쪽은 보장분석 표지 그대로 */
+  const cl = await fr.evaluate(() => {
+    const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
+    const im = at('맡기시면'), ie = at('맺음'), cv = i => document.querySelectorAll('.cv')[i];
+    const num = t => parseFloat(String(t).replace(/[^\d.]/g, '')) || 0;
+    const cards = [...cv(im).querySelectorAll('#fam1>div')].map(e => num(e.querySelector('.fa').textContent));
+    return { cards, sum: cards.reduce((a, b) => a + b, 0), tot: num(document.querySelector('#famTot b').textContent),
+      ch: [...cv(im).querySelectorAll('.fch span')].map(e => e.textContent), q: document.getElementById('clQ').textContent,
+      big: document.getElementById('clBig').textContent, pc: [...cv(ie).querySelectorAll('.pact span')].map(e => ({ t: e.textContent, bg: getComputedStyle(e).backgroundColor })),
+      why: (window.FAM_WHY || {}).q || '', nm: [].concat(APEX.note(im) || []).join(' '), ne: [].concat(APEX.note(ie) || []).join(' ') };
+  });
+  ok(cl.cards.length >= 2 && Math.abs(cl.sum - cl.tot) < 0.6 && cl.ch.join('/') === '이대로/조금 가볍게', '맡기시면 — 가족 한 장 · 사람마다 더하면 합계와 같다 (' + cl.cards.join('+') + ' ≈ ' + cl.tot + ') · 「이대로 / 조금 가볍게」');
+  ok(!!cl.why && cl.q.indexOf(cl.why) >= 0 && /제가 기억하겠습니다/.test(cl.big), '맺음 — 첫 장 질문(FAM_WHY 한 곳)을 거둬들이고 기본 말이 선다');
+  ok(cl.pc.length === 3 && /언제/.test(cl.pc[0].t) && cl.pc.slice(1).every(c => /주/.test(c.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), '맺음 — 할지 말지가 아니라 「언제」 를 묻고, 고를 것 둘이 밤색 판에 그대로 선다 (' + cl.pc.map(c => c.t).join(' / ') + ')');
+  ok(/생각해 볼게요/.test(cl.ne) && /부담/.test(cl.ne) && /충분/.test(cl.ne) && /상의/.test(cl.ne) && /이번 주가 편하세요/.test(cl.ne), '맺음 대본 — 망설임 네 가지에 다정한 대답 · 약속은 고르게 묻는다');
+  ok(/이 순서 그대로/.test(cl.nm) && /조금 가볍게/.test(cl.nm) && /심사 결과/.test(cl.nm), '맡기시면 대본 — 「이대로 / 조금 가볍게」 를 묻고 심사 결과에 따른다');
+  /* 판 X1066 다시 — 맺음 오른쪽은 새로 그리지 않고 보장분석 표지의 오른쪽 칸(STARRING)을 그대로 빌려 온다.
+     스펙은 「내 소개」 한 곳(LICENSE · CAREER · 태그 …)에서 고치고, 표지와 맺음이 같은 모습이어야 한다.
+     클로징 멘트는 맺음 큰 글로 — 날글은 글자 그대로 (태그로 안 읽힌다) */
+  await page.evaluate(() => window.postMessage({ t: 'apex:intro', data: { name: '홍길동', title: '보장분석 전문가', license: 'AFPK', career: '보험 상담 12년', tags: '보장분석\n보상 지원' } }, location.origin));
+  await page.waitForTimeout(700);
+  const cl2 = await fr.evaluate(() => {
+    window.postMessage({ t: 'apex:intro', data: { name: '홍길동', closing: '끝까지 곁에 있겠습니다.\n<b>홍길동</b> 드림' } }, location.origin);
+    return new Promise(r => setTimeout(() => {
+      const at = t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i; };
+      APEX.goTo(at('맺음'), true);
+      setTimeout(() => {
+        /* 덮개를 앞에서 걷은 뒤라 크기로는 못 잰다 — 이 문서 안에서 조상까지 display 사슬로 잰다 */
+        const box = document.getElementById('clStar'), vis = e => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (getComputedStyle(n).display === 'none') return false; return true; };
+        const src = parent.document.querySelector('#s1 .apex-star-wrap .as-name');
+        const nm = box && box.querySelector('.as-name');
+        r({ on: vis(box) && !!box.querySelector('.apex-star-wrap'), star: !!(box && box.querySelector('.as-star')),
+          name: nm ? nm.textContent : '', facts: box ? box.querySelectorAll('.as-fact').length : 0,
+          font: nm ? getComputedStyle(nm).fontFamily : '', srcFont: src ? parent.getComputedStyle(src).fontFamily : '-',
+          /* 덮개가 걷혀 크기가 0 이라 글자 그대로의 옷(computed)으로 잰다 — 칸 비율 · 판 크기 */
+          ar: box ? (a => a.length === 2 ? a[0] / a[1] : 0)((getComputedStyle(box).aspectRatio.match(/[\d.]+/g) || []).map(Number)) : 0, full: (() => { const w = box && box.querySelector('.apex-star-wrap'), i = w && w.parentElement, c = i && getComputedStyle(i); return !!(c && c.width === '1440px' && c.height === '900px' && getComputedStyle(w).position === 'absolute'); })(),
+          size: nm ? parseFloat(getComputedStyle(nm).fontSize) : 0, edit: !!(box && box.querySelector('[data-apex-edit]')),
+          old: vis(document.querySelector('.cl-me')), cv: (() => { const c = document.getElementById('cvStar'), n = c && c.querySelector('.as-name'); return { on: vis(c) && !!(c && c.querySelector('.apex-star-wrap')), name: n ? n.textContent : '', own: vis(document.getElementById('cvName')) }; })(), big: document.getElementById('clBig').innerHTML, tag: !!document.querySelector('#clBig b') });
+      }, 500);
+    }, 300));
+  });
+  ok(cl2.on && cl2.star && cl2.name === '홍길동' && cl2.facts >= 2 && !cl2.old, '맺음 오른쪽 — 보장분석 표지의 STARRING 칸을 그대로 빌려 온다 (이름 ' + cl2.name + ' · 스펙 ' + cl2.facts + '칸 · 따로 그린 카드는 숨음)');
+  ok(cl2.cv.on && cl2.cv.name === '홍길동' && !cl2.cv.own, '가족 설계 표지도 같은 소개 칸을 빌려 온다 — 따로 그린 사진 · 이름은 숨는다 (판 X1069)');
+  /* 판 X1070 — 「원래 보장분석 상담자료 표지로 … 처음 수정전!」 · 빌려 온 것은 표지 한 장을 <b>통째로</b> 줄인 그림(1440×900 판 · 16:10) */
+  ok(cl2.full && Math.abs(cl2.ar - 1.6) < 0.05, '맺음 오른쪽은 처음 그대로의 표지 한 장을 줄인 그림 — 판 ' + (cl2.full ? '1440×900' : '아님') + ' · 비율 ' + cl2.ar.toFixed(2) + ' (판 X1070)');
+  ok(cl2.font === cl2.srcFont && cl2.size >= 34 && !cl2.edit, '빌려 온 칸이 표지와 같은 옷을 입는다 (글꼴 같음 · 이름 ' + cl2.size + 'px) · 고객 앞이라 「고치기」 단추는 안 선다');
+  ok(/끝까지 곁에 있겠습니다\.<br>&lt;b&gt;홍길동&lt;\/b&gt; 드림/.test(cl2.big) && !cl2.tag, '맺음 큰 글 — 「내 소개」 의 클로징 멘트가 기본 말을 대신한다 (줄바꿈 그대로 · 날글은 글자 그대로)');
 
   /* ══ [11] 한 줄 이야기 ══ */
   console.log('\n[11] 한 줄 이야기 — 보장분석 ↔ 가족 설계');
@@ -216,8 +270,11 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     return 'deck:' + await f.evaluate(() => { const t = document.getElementById('ttl').textContent; for (let i = 0; i < APEX.count; i++) if (t.indexOf(' · ' + APEX.title(i)) >= 0) return APEX.title(i); return '?'; });
   };
   const deckDo = async fn => { const h = await sp.$('#famDeck iframe'); if (!h) return; await (await h.contentFrame()).evaluate(fn); };
+  /* 판 X1064 — 표지는 한 박자 더(넘기면 먼저 「왜 저에게」) — 두 번 넘겨야 이야기로 갑니다 */
   await sp.evaluate(() => goToId('s1')); await sp.evaluate(() => changeSlide(1));
-  ok(await where() === 'deck:보험이란', '보장분석 표지에서 「다음」 → 가족 설계 「보험이란」');
+  ok(await where() === 'main:s1', '보장분석 표지에서 첫 「다음」 → 표지에 머물며 「왜 저에게」');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:보험이란', '보장분석 표지에서 두 번째 「다음」 → 가족 설계 「보험이란」');
   await deckDo(() => APEX.prev());
   ok(await where() === 'main:s1', '「보험이란」 에서 「이전」 → 보장분석 표지로 돌아온다');
   await sp.evaluate(() => goToId('s1b')); await sp.evaluate(() => changeSlide(-1));
@@ -279,7 +336,8 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   });
   ok(tone.serif && tone.ink === 'rgb(11, 31, 58)', '보장분석 본문 제목이 명조 · 네이비 (' + tone.ink + ')');
   ok(tone.acc === 'rgb(180, 35, 44)', '제목의 강조는 붉은 한 점 (' + tone.acc + ')');
-  ok(/radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
+  /* 판 X1066 — 표지는 ③ 네이비 모눈(사장님이 고르심 2026-12-19) — 그러데이션 겹 안에 밤 남색(#0f2340)이 있으면 된다 */
+  ok(/gradient/.test(tone.cover) && /rgb\(15, 35, 64\)|radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
   ok(/II · 왜 저희인가/.test(tone.k1) && /III · 내 보험 점검/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
   ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');
   ok(tone.kept > 0, '어두운 사진 위 글(지급 사례)은 원래 색을 지킨다 — 네이비로 묻히지 않게');
