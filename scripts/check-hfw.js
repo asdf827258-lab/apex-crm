@@ -260,7 +260,7 @@ const ok = (name, pass, info) => { out.push({ name: name, pass: !!pass, info: in
     await pgR.evaluate(() => { const b = [...document.querySelectorAll('#cusOver button')].find(e => /남기기/.test(e.innerText)); if (b) b.click(); });
     await pgR.waitForTimeout(3400);
     const r1 = await look(pgR);
-    ok('⑪ 오른쪽 창에서 기록을 남기면 <b>왼쪽도 다음 장</b>이 됨 (판 X1091 과 맞물림)',
+    ok('⑪ 오른쪽 창에서 기록을 남기면 <b>왼쪽도 다음 장</b>이 됨 (판 X1094 과 맞물림)',
       눌렀나 && r0.장 !== r1.장 && /^2\//.test(r1.장), r0.장 + ' → ' + r1.장);
     ok('⑪b 그때 <b>오른쪽도 그 다음 분</b>으로 따라옴 (한 화면에 한 답 · 0-1)',
       !!r1.카드 && r1.오른쪽 === r1.카드 && r1.오른쪽 !== r0.오른쪽,
