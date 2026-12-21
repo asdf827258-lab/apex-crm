@@ -3743,11 +3743,18 @@
     if (day === td) { var nm0 = c6Min(c6Now()); if (nm0 != null && (+m[1]) * 60 + (+m[2]) <= nm0) return ''; }   /* 지금 시각 = 600클럽 시간표와 같은 자(c6Now · 한국 시각) */
     return ' <i class="wkb" title="30분 전에 폰 알람">🔔</i>';
   }
+  /* 💬 판 X1099 — 사장님 말씀 (2026-12-21) 「이번주 스케줄 … 어떻게 <b>활용</b>할지」.
+     이번 주 일정 줄은 <b>글만</b> 있었습니다 — 모레 2시에 누구를 만나는지는 알려 주는데
+     그분께 <b>전날 확인 한 통</b> 보낼 길이 없었습니다. 「추천 1~3」 줄과 같은 💬 를 답니다.
+     ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번) — 여기는 <b>고객 번호</b>(z.id)로 엽니다.
+     ★ 🟢 네이버 · ✏️ 내 일정처럼 <b>그분이 누군지 모르는 줄</b>에는 안 세웁니다 — 없는 길을 세우지 않습니다 (1번). */
+  var WK_WHO = { appt: 1, touch: 1, bd: 1, next: 1, sig: 1, madi: 1 };   /* 사람이 걸린 종류 — 네이버(nv) · 내 일정(my) 은 아님 */
   function wkLine(z, day, td) {
     var s = String(z.s || ''), tm = (s.match(/^\d{1,2}:\d{2}/) || [''])[0];
+    var who = (z && WK_WHO[z.k] && z.id) ? ('<button type="button" class="qpick tl-m" title="\ubcf4\ub0bc \ub9d0 \uace0\ub974\uae30" onclick="HOME_V2.pick(\'\',\'\',\'' + Q(z.id) + '\')">\ud83d\udcac</button>') : '';
     var nm = z.k === 'nv' ? '🟢 ' + String(z.t || '') : z.k === 'my' ? String(z.t || '') : z.t ? nameOf({ t: z.t }) + '님' : '';
     var rest = s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '').replace(/^네이버( · 종일)?$/, '');
-    return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '"><span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
+    return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '">' + who + '<span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
   }
   /* 그 달 남은 날 — 날마다 한 줄 머리 + 일정 셋까지 · 여덟 날까지(나머지는 달력 크게) */
   function wkMonHtml(it, td) {
@@ -6139,9 +6146,10 @@ nextNow: function () { railStep(1); },
          ③ 보내면 그 창의 onSent 가 <b>접촉 기록</b>을 남깁니다(cmTouchAdd)
        ★ 글을 여기서 지지 않고 목록도 안 만듭니다 — 그러면 두 벌이 됩니다 (5번).
        ★ 창이 그려지는 데 시간이 걸려 두 번 더 두드립니다 — 떠면 그만둡니다(보내기 화면이 두 번 뜨지 않게). */
-    pick: function (key, dbid) {
+    pick: function (key, dbid, cid) {
       if (key) this.pass(key);
       else if (dbid) { this.crm(dbid, ''); }   /* 🗺 지역동선 추천 줄 — 카드가 아니라 배정 DB id 로 엽니다 */
+      else if (cid) { try { g.cusGo({ cli: cid }); } catch (e0) { return; } }   /* 📅 이번 주 일정 줄 — 고객 번호로 (판 X1099) */
       else return;
       var tries = 0;
       var go = function () {

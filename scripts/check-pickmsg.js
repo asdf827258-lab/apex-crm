@@ -256,13 +256,32 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   const W2 = await pg2.evaluate(() => {
     const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
     const w = document.querySelector('#hv2Tl .tlx-w') || document.querySelector('.hv2 [data-f="week"] .hv2-fb');
-    const m = [...(w ? w.querySelectorAll('.tl-m') : [])];
-    return { pane: !!w, m: m.length, rec: (T(w).match(/추천 \d/g) || []).length };
+    /* 「추천 N」 줄만 골라 그 줄 안의 💬 를 셋니다 — 칸 전체를 세면
+       판 X1099 에서 보퀔 <b>일정 줄</b>의 💬 까지 같이 세어 엉뜹한 수가 나옵니다 (5번). */
+    const rows = [...(w ? w.querySelectorAll('.tl') : [])];
+    const rec = rows.filter(x => /추천 \d/.test(T(x)));
+    return { pane: !!w, m: rec.filter(x => x.querySelector('.tl-m')).length, rec: rec.length };
   });
   is(WK !== '', '⑪c 📆 이번 주 로 가는 길이 있다 (' + (WK === 'tl' ? '📅 오늘 일정 칸 안' : WK === 'fold' ? '접는 칸' : '✗ 없음') + ')');
   /* ⚠ 「추천이 0줄이면 통과」 로 두었더니 단추를 뺀 되돌림에도 안 울었습니다 — 안 울리는 알람은 알람이 아닙니다 (8번).
      견본은 이 자가 직접 깔아 두므로 「추천이 적어도 한 줄」 을 같이 요구합니다. */
   is(W2.pane && W2.rec >= 1 && W2.m === W2.rec, '⑪d 이번 주 「추천 1~3」 줄마다 💬 가 선다 (칸 ' + W2.pane + ' · 💬 ' + W2.m + '/추천 ' + W2.rec + '줄)');
+
+  /* ①f 이번 주 <b>일정 줄</b>에도 — 전날 확인 한 통 (판 X1099).
+     ★ 사람이 걸린 줄에만 — 「외 N건」 · 「계획 🗓 N분」 같은 <b>묶음 줄</b>에는 안 섭니다 (1번). */
+  const W3 = await pg2.evaluate(() => {
+    const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+    const w = document.querySelector('#hv2Tl .tlx-w') || document.querySelector('.hv2 [data-f="week"] .hv2-fb');
+    const rows = [...(w ? w.querySelectorAll('.tl') : [])];
+    const who = rows.filter(x => /님/.test(T(x)));           /* 「…님」 이 들면 사람 줄 */
+    const lump = rows.filter(x => /외 \d+건|계획 🗓/u.test(T(x)));
+    return { rows: rows.length, who: who.length, whoMsg: who.filter(x => x.querySelector('.tl-m')).length,
+      lump: lump.length, lumpMsg: lump.filter(x => x.querySelector('.tl-m')).length };
+  });
+  is(W3.who >= 1 && W3.whoMsg === W3.who,
+    '①f 이번 주 <b>일정 줄</b>도 사람이면 💬 가 선다 — 전날 확인 한 통 (' + W3.whoMsg + '/' + W3.who + '줄)');
+  is(W3.lumpMsg === 0,
+    '①g 「외 N건」 · 「계획」 같은 <b>묶음 줄</b>에는 안 섬 — 없는 길을 세우지 않음 (1번 · ' + W3.lumpMsg + '/' + W3.lump + ')');
 
   /* ①e 눌렀을 때 정말 보내기 화면까지 가는가 — 두 길 모두 */
   let sentOpen = 0;
