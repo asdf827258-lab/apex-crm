@@ -2889,7 +2889,7 @@ body.insight-mode #insightScreen{display:block;}
    이제 둘이 맞물립니다 — <b>1101px 위는 기둥, 아래는 띠.</b> 어느 폭에서도
    길이 <b>꼭 하나</b>입니다 (5번 · 두 곳이 되지도, 없어지지도 않습니다). */
 @media(max-width:1100px){
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;
     z-index:150;background:var(--white);border-top:1px solid var(--ink-7);
     box-shadow:var(--shadow-sm);padding-bottom:env(safe-area-inset-bottom,0px)}
   .tb-b{appearance:none;border:0;background:none;font-family:inherit;cursor:pointer;
@@ -17132,7 +17132,12 @@ var TB=[
       「☰ 메뉴 전체」 로 엽니다. 길을 지우지 않았습니다 (1번).
     ★ w 는 그대로 둡니다 — 그 갈래 화면에 서 있으면 이 칸이 켜져
       「이건 도구에 있습니다」 를 가리킵니다. pin 으로 제 화면도 켭니다. */
- {id:'tools',   e:'🧰',t:'도구',  w:['meet','after','know','run','grow'],pin:['tools','content']},
+ {id:'tools',   e:'🧰',t:'도구',  w:['meet','after','know','run','grow'],pin:['tools']},
+ /* ✍️ 판 X1116 — 사장님 말씀 (2026-12-21) 「콘텐츠 하단 메뉴 고정에 넣어줘」.
+    판 X955 에 「끄는 모듈이라 모두의 띄에 세울 칸이 아니다」 고 적었는데, 사장님이 그 결정을 바꾸셨습니다.
+    ★ 모듈을 끔 분께는 그대로 안 섭니다 — tbCan 이 osTabAllowed 를 묻고, 띄는 이제 칸 수를 스스로 맞춥니다(grid-auto-columns).
+    ★ 핀은 허브가 묶는 여덟 화면 그대로 — HUB_MAP.content 에 있는 이름을 옮겨 적은 것이 아니라 그 열들입니다. */
+ {id:'content', e:'✍️',t:'콘텐츠',pin:['content','biz_news','news_live','insta','blog','threads','video','simui']},
  /* ✍️ 콘텐츠 — 사장님 말씀 2026-10-13 「콘텐츠 들어가면 한번에 보이게」.
     여태 이 칸은 news_live(고객에게 전할 뉴스) <b>한 화면</b>으로 갔습니다.
     이제 <b>허브</b>로 갑니다 — 셋이 한 자리에 섭니다 (판 X99). */
@@ -23600,8 +23605,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-22 03:20';
-var APP_BUILD_NOTE='📋 <b>「지금 이분」 에서 오늘 무엇을 할지가 서고, 보장·서류·정보를 골라 바로 엽니다</b>(판 X1115 · 사장님 말씀 2026-12-21 「상품전략만 지금띄우잖아 … 선택할수 있도록 해야지 … 오늘 이분에게 뭐할지도 띄워야지」). 카드가 품은 글은 🎣 꺼낼 한 줄(상품전략) 하나였고, 보장·서류·정보는 카드에서 갈 길이 없었습니다. 이제 「📋 오늘 이분께」 한 줄이 16장 모두에 서고(예전얻 는 13px 꼬리글로 잘렸습니다), 칩을 누르면 넓은 화면은 오른쪽 칸이 · 폰은 아래에서 올라오는 판이 그 칸으로 서죠. 「오늘 무엇을」 은 hmTodoOf 한 곳이고 오른쪽 창도 그 자를 부릅니다. ★ X1115 — 이름표를 같은 줄에 두어 카드가 한 줄씩 짧아졌습니다(아래쪽 키 1,043 → 1,020px · check-lowtrim 의 바닥 안으로), 「어디에 열리나」 는 칩 제 이름표가 지고 갑니다. ★ 이 판에는 🍎 <b>맥북에서도</b>(판 X1110 · 아이폰·맥 사진 HEIC 풀기 · 회사 시상 틀 · 키노트용 PPT)도 함께 실려 나갑니다. 📠 <b>내 팩스 앱 시험 · 설치 안내</b>(판 X1111)도 같이 실려 나갑니다.';
+var APP_BUILD='2026-12-22 03:40';
+var APP_BUILD_NOTE='🧩 <b>아래 고정 띠에 ✍️ 콘텐츠가 서고, 🤖 비서 화면에도 오른쪽 고객 칸이 서며, 「✅ 이분 끝」 을 누르면 그 자리에서 묻고 한 번에 적힙니다</b>(판 X1116 · 사장님 말씀 2026-12-21 「남은 구멍 둘 해결하고 … 콘텐츠 하단 메뉴 고정에 넣어줘」). 띠는 칸 수를 스스로 맞춰 권한으로 꺼져도 빈 자리가 안 생깁니다. 「무엇을 하셨나요?」 는 기록 한 칸과 <b>같은 길</b>로 적습니다 — 새 저장 코드는 안 지었습니다. 「그냥 넘기기」 는 아무것도 안 적습니다. └ 같이 실려 나가는 판 — X1113 🗺 동네별 차례로 · X1114·X1115 📋 지금 이분의 할 일과 보장·서류·정보 칩.';
 
 
 
@@ -85357,6 +85362,12 @@ function cusOverCss(){
     '#cusOver .cusq-n{flex:1 1 140px;font-size:14px;color:var(--t-sub)}#cusOver .cusq-n b{color:var(--t-ink)}'+
     '#cusOver .cusq-b{flex:1 1 200px;min-height:48px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg);color:var(--t-ink);font-size:15px;font-weight:700;cursor:pointer}'+
     '#cusOver .cusq-b.on{background:var(--t-point);border-color:var(--t-point);color:#fff}'+
+    '/* ✅ 판 X1116 — 「무엇을 하셨나요?」 — 누른 그 순간에만 서는 줄 */'+
+    '#cusOver .cusq-ask{flex:1 1 100%;font-size:15px}'+
+    '#cusOver .cusq-ask .cusq-n{display:block;margin:0 0 7px;font-size:15px;font-weight:700;color:var(--t-ink)}'+
+    '#cusOver .cusq-ask .t-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}'+
+    '#cusOver .cusq-ask .t-chip{flex:1 1 auto;min-height:46px;padding:0 12px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card);font:inherit;font-size:15px;font-weight:700;color:var(--t-ink);cursor:pointer}'+
+    '#cusOver .cusq-ask .t-chip:hover{border-color:var(--t-point);color:var(--t-point)}'+
     /* 📋 판 X1039 — 창 맨 위 「할 일 띠」(cusTodo*) — 오늘 관리 · PC 관리 */
     '#cusOver .cust{position:relative;padding:12px 64px 12px 16px;background:var(--t-point-l);border-bottom:1px solid var(--t-line);box-shadow:0 6px 16px rgba(15,23,42,.06)}'+
     '#cusOver .cust-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--t-point)}#cusOver .cust-h span{margin-left:auto;font-size:15px;color:var(--t-sub);font-weight:700}'+
@@ -85368,9 +85379,12 @@ function cusOverCss(){
     'body.cov-on{overflow:hidden}body.cov-on #osGuideFab,body.cov-on #osVaFab,body.cov-on #osVaPanel{display:none!important}';
   document.head.appendChild(s);
 }
-/* 오늘에서 불렀을 때만 덮개로 — 아니면 false(예전처럼 고객 화면으로) */
+/* 🪟 오른쪽 칸이 설 수 있는 화면에서 불렀으면 <b>그 화면 위에</b> — 아니면 false(예전처럼 고객 화면으로)
+   ⚠ 판 X1116 전에는 여기가 'home' 을 <b>못 박아</b> 두었습니다. 그래서 🤖 비서 화면에서 분을 고르면
+     창이 안 뜨고 go('clients') 로 <b>화면이 바뀌었습니다</b> — 사장님 「화면 전환시키지말고」 그 자리입니다.
+   ★ 「어느 화면에서 되나」 를 아는 곳은 <b>CUS_SIDE_TABS 하나</b>입니다 (5번). */
 function cusOverTry(){
-  if(CUS_WIN.from!=='home'&&!CUS_OVER.on)return false;
+  if(!(CUS_WIN.from&&CUS_SIDE_TABS[CUS_WIN.from])&&!CUS_OVER.on)return false;
   var html='';
   try{ html=(OSC.view==='dbwin'&&CUS_WIN.db)?cusDbHtml(CUS_WIN.db):(OSC.current?osClientDetailHtml(OSC.current):''); }catch(e){ html=''; }
   if(!html)return false;
@@ -85471,7 +85485,8 @@ function cusQBarHtml(){
   var h='<div class="cusq" id="cusQ">'+cusQTodoHtml();
   h+=Q.n?('<span class="cusq-n" data-ask="오늘몇분">오늘 볼 분 <b>'+Q.all+'분</b> 중 <b>'+(Q.done+1)+'번째</b></span>')
         :('<span class="cusq-n">오늘 <b>'+Q.all+'분</b>을 다 보셨습니다 🎉</span>');
-  if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
+  if(open&&CUS_QA.key)h+=cusQAskHtml();
+  else if(open)h+='<button type="button" class="cusq-b on" onclick="cusQFin()">✅ 이분 끝'+(nx?' · 다음 분 <b>'+nm(nx)+'</b> ›':'')+'</button>';
   else if(nx)h+='<button type="button" class="cusq-b" onclick="cusQGo()">다음 분 <b>'+nm(nx)+'</b> ›</button>';
   return h+'</div>';
 }
@@ -85483,7 +85498,50 @@ function cusQOpen(x){
   try{ if(id&&hdbRow(id)){ cusGo({db:id}); return; } if(x.key)hmOpen(x.key); }catch(e2){}
 }
 function cusQGo(){ cusQOpen(cusQNext('')); }
+/* ✅ 판 X1116 — 「✅ 이분 끝」 을 누르면 <b>적힐 것이 없는 채로</b> 넘어가던 자리
+   (사장님 말씀 2026-12-21 「남은 구멍 둘 해결하고」).
+   재어 보니 「이분 끝」 은 <b>끝 표시만</b> 남기고 접촉 기록은 안 남겨, 따라만 가면
+   600클럽 「오늘 통화」 가 <b>0</b> 이었습니다 — 손으로 「✍ 기록 한 칸」 을 또 적어야 했습니다.
+   ★ <b>새 저장 코드를 짓지 않습니다</b> — 「기록 한 칸」 이 쓰는 cuwRes 그 길을 부릅니다 (5번).
+     결과 표도 CSH_RES 한 곳에서 꺼냅니다 — 여기 옮겨 적으면 저쪽을 고칠 때 이쪽만 낡습니다.
+   ★ <b>단추를 두 벌 세우지 않습니다</b> — 이 물음은 <b>누른 그 순간에만</b> 띠에 섰다가 사라집니다
+     (한 화면에 같은 큰 단추가 둘이던 것이 사장님이 겹친다고 하신 자리입니다 · 판 X1088).
+   ★ <b>지어내지 않습니다</b> (1번) — 「그냥 넘기기」 가 있어, 아무 일도 없었던 분은 아무것도 안 적힙니다.
+   ★ 적을 곳이 없는 분(고객 줄이 없는 배정 분)께는 <b>묻지 않고</b> 그대로 넘깁니다 — 못 가는 단추 금지 (6번). */
+var CUS_QA={key:''};
+function cusQAskId(){ try{ return (OSC.current&&OSC.current.id)?(''+OSC.current.id):''; }catch(e){ return ''; } }
+/* 오늘 이분께 <b>적힌 것이 있나</b> — 읽기만 합니다 */
+function cusQLogged(id){
+  if(!id)return false;
+  try{
+    var L=(cmOf(id).touch)||[],t=ccToday(),i;
+    for(i=0;i<L.length;i++)if(L[i]&&L[i].at===t)return true;
+  }catch(e){}
+  return false;
+}
+function cusQAskHtml(){
+  if(!CUS_QA.key||typeof CSH_RES==='undefined')return '';
+  var h='<div class="cusq-ask"><span class="cusq-n">무엇을 하셨나요? — 고르시면 적히고 다음 분으로 갑니다</span><div class="t-chips">',i;
+  for(i=0;i<CSH_RES.length;i++)
+    h+='<button type="button" class="t-chip" onclick="cusQAskPick(\''+osEsc(CSH_RES[i][0])+'\')">'+osEsc(CSH_RES[i][1])+'</button>';
+  h+='<button type="button" class="t-chip" onclick="cusQAskSkip()">그냥 넘기기</button></div></div>';
+  return h;
+}
+function cusQAskPick(key){
+  var id=cusQAskId(); CUS_QA.key='';
+  if(!id){ cusQGoFin(); return; }
+  try{ cuwRes(id,key); }catch(e){}     /* 「기록 한 칸」 과 같은 길 — cuwLog 안에서 끝 표시(hmQdoneSet)까지 합니다 */
+  /* 끝 표시는 저쪽이 했으므로 여기서는 <b>다음 분만</b> 엽니다 — 두 번 세지 않습니다 (5번) */
+  setTimeout(function(){ try{ var n=cusQNext(''); if(n)cusQOpen(n); else cusQBarPaint(); }catch(e2){} },320);
+}
+function cusQAskSkip(){ CUS_QA.key=''; cusQGoFin(); }
 function cusQFin(){
+  var cur0=cusQCur(),id0=cusQAskId();
+  if(cur0&&id0&&!CUS_QA.key&&!cusQLogged(id0)){ CUS_QA.key=cur0.key||'1'; cusQBarPaint(); return; }
+  CUS_QA.key='';
+  cusQGoFin();
+}
+function cusQGoFin(){
   var cur=cusQCur();
   /* ✅ 판 X1087 — <b>기록을 남긴 뒤에도 다음 분으로 갑니다.</b>
      ⚠ 재어 보니 「✍ 기록 한 칸」 에 결과를 적으면 그 분이 오늘 줄에서 빠져 cusQCur() 가 <b>null</b> 이 되고,
@@ -85603,9 +85661,19 @@ function cusQAfter(k){
    ★ 칸이 들어갈 자리가 모자라면(1280~1700) 오늘 칸을 좁히고 한 줄로 세웁니다(.hv2-one). 폰 · 좁은 화면은 그대로(덮개).
    ★ 다른 화면으로 가면 칸을 걷습니다(cusOverEnd · go 머리를 안 늘림). 서버는 명단을 아직 안 읽었을 때 한 번만(osLoadClients · 7번). */
 var CUS_SIDE={on:false,css:'',w:0,q:'',ro:null,rt:0,tries:0};
+/* 🧩 판 X1116 — <b>오른쪽 고객 칸이 설 수 있는 화면</b>은 <b>여기 한 곳</b>이 압니다 (5번).
+   사장님 말씀 (2026-12-21) 「남은 구멍 둘 해결하고」 — 오늘에는 서는데 🤖 비서 화면에는 안 섬습니다.
+   비서 화면도 「오늘 누구부터」 를 말하는 자리라, 그분을 열려면 <b>화면을 바꿔야</b> 했습니다.
+   ★ 화면 이름을 여러 곳에 흔지 않습니다 — CUS_SIDE_TABS 한 줄만 고치면 한 화면이 늘어납니다. */
+var CUS_SIDE_TABS={home:1,assistant:1};
+/* 그 화면의 <b>본문 칸</b> — 오늘은 제 칸이 따로 있고, 나머지는 지금 선 판입니다 */
+function cusSidePane(){
+  return document.querySelector('.tab-pane.hm-v2')||document.querySelector('#dynPane .tab-pane.on')||null;
+}
 function cusSideFit(){
   var t=''; try{ t=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ t=''; }
-  return window.innerWidth>=1280&&t==='home'&&!!document.getElementById('hv2');
+  if(!(window.innerWidth>=1280&&CUS_SIDE_TABS[t]))return false;
+  return t==='home'?!!document.getElementById('hv2'):!!cusSidePane();
 }
 function cusSideCss(){
   if(document.getElementById('cusSideCss'))return;
@@ -85631,18 +85699,18 @@ function cusSideCss(){
 }
 /* 자리 재기 — 오늘이 그대로 들어가면 그대로, 모자라면 오늘을 좁힘 */
 function cusSideLay(){
-  var pane=document.querySelector('.tab-pane.hm-v2'),hv=document.getElementById('hv2'),m=document.getElementById('main');
-  if(!cusSideFit()||!pane||!hv||!m){
+  var pane=cusSidePane(),hv=document.getElementById('hv2'),m=document.getElementById('main');
+  if(!cusSideFit()||!pane||!m){
     cusSideOff();
     /* 다른 화면에서 오늘로 올 때는 그리는 순간 아직 앞 화면 이름(lastTab)이라 — 화면이 바뀐 뒤 한 번 더 잼 */
-    if(pane&&hv&&m&&!CUS_SIDE.again){ CUS_SIDE.again=1; setTimeout(function(){ CUS_SIDE.again=0; try{ if(cusSideFit())cusSideLay(); }catch(e){} },0); }
+    if(pane&&m&&!CUS_SIDE.again){ CUS_SIDE.again=1; setTimeout(function(){ CUS_SIDE.again=0; try{ if(cusSideFit())cusSideLay(); }catch(e){} },0); }
     return;
   }
   cusSideCss();
   var mr=m.getBoundingClientRect(),PW=1080,W=Math.min(600,Math.floor(mr.width-PW-24));
   if(W<440){ W=440; PW=Math.max(600,Math.floor(mr.width-W-24)); }
   pane.style.maxWidth=PW+'px';
-  if(PW<1000)hv.classList.add('hv2-one'); else hv.classList.remove('hv2-one');
+  if(hv){ if(PW<1000)hv.classList.add('hv2-one'); else hv.classList.remove('hv2-one'); }
   var tn=document.querySelector('.topnav'),top=tn?Math.max(0,Math.round(tn.getBoundingClientRect().bottom)):0;
   var css='top:'+top+'px;width:'+W+'px;right:'+Math.max(0,Math.round(window.innerWidth-mr.right))+'px';
   var sd=document.getElementById('cusSide');
@@ -85666,7 +85734,7 @@ function cusSideOff(){
   if(!CUS_SIDE.on)return;
   CUS_SIDE.on=false; document.body.classList.remove('cus-side');
   var sd=document.getElementById('cusSide'); if(sd)sd.parentNode.removeChild(sd);
-  var pane=document.querySelector('.tab-pane.hm-v2'),hv=document.getElementById('hv2');
+  var pane=cusSidePane(),hv=document.getElementById('hv2');
   if(pane)pane.style.maxWidth=''; if(hv)hv.classList.remove('hv2-one');
   var ov=document.getElementById('cusOver');
   if(ov&&ov.classList.contains('dock')&&CUS_OVER.on){ try{ cusOverTry(); }catch(e){} }
