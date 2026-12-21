@@ -26,14 +26,16 @@
      [6] ★★ MVP 소개 영상 — MVP 부문마다 영상 장이 발표 장 바로 앞에 서고, 장이 열리면 저절로 튼다 ·
          그냥 MP4(조각 아님 · moov 가 앞) · H.264 · 소리가 AAC 가 아니면 <b>그렇다고 알린다</b> ·
          판 X1042 — 오프닝 영상은 표지 바로 앞 · 등급마다 입장 영상은 그 등급 표지 바로 앞 · 마지막 장 뒤 불꽃은 <b>되풀이</b>(repeatCount) ·
-         소리 없는 불꽃 영상은 「AAC 로 못 만들었다」 셈에 넣지 않는다
+         소리 없는 불꽃 영상은 「AAC 로 못 만들었다」 셈에 넣지 않는다 ·
+         ★ 판 X1094 (사장님 2026-12-21 「더 웅장하도록 · 노래도 웅장하게 · 등급별로 점점 더 효과적으로 올라 갈수 있도록」) —
+         같은 무대·같은 글자로 등급 높이만 바꿔 구워 보면 <b>길이 · 밝기 · 소리 크기</b>가 아래 → 가운데 → 맨 위로 갈수록 커진다 (눈과 귀로 재는 결과)
      [7] 테마 여섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다) · ★ 기본은 APEX —
          사장님 바탕·로고 그림 여덟을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [11] ✍️ 바로 적기 (판 X988 「프로그램으로 편안하게」) — 한 줄 가르기 · 칸 → 명단 · 주수 빠진 줄은 「어느 칸 몇 번째 줄」 · 고른 사진이 안 풀림 · 다시 열면 그대로
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
      [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
-   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 등장 효과를 클릭으로 → [5] · Fallback 빼기 → [5] · 불꽃 되풀이 빼기 → [6] · 오프닝을 표지 뒤로 → [6] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
+   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 등장 효과를 클릭으로 → [5] · Fallback 빼기 → [5] · 불꽃 되풀이 빼기 → [6] · 오프닝을 표지 뒤로 → [6] · 등급 높이를 무시(모두 같은 영상) → [6] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
      엑셀 읽기를 awards.html 에 한 벌 더 → [1] · 등급 무대를 하나로 고정 → [7] · 기본 테마를 다른 것으로 → [7] ·
      그림을 페이지 열 때 안 받기 → [8]
 */
@@ -218,6 +220,22 @@ const SHEETS = [
   is(op.length === 1 && op[0] === 0 && /AWARDS/.test(textOf(VS[1].x)) && /prst="prestige"/.test(VS[1].x), '오프닝 영상은 맨 앞 — 바로 다음이 표지');
   is(tv.length === r6.tiers && tv.every(i => VS[i + 1] && !/<a:videoFile\b/.test(VS[i + 1].x) && /<p:pic>/.test(VS[i + 1].x)), '등급마다 입장 영상 한 편 — 그 등급 표지 바로 앞 (' + tv.length + '/' + r6.tiers + ')');
   is(cl.length === 1 && cl[0] === VS.length - 1 && /repeatCount="indefinite"/.test(VS[cl[0]].x) && /CONGRATULATIONS/.test(textOf(VS[cl[0]].x)), '마지막 장 — 축하 글 뒤에서 불꽃이 되풀이된다 (멈추지 않는다)');
+  const esc = await pg.evaluate(async () => {   /* 같은 무대 · 같은 글자 — 등급 높이(L)만 바꾼다 */
+    const T = AWD.THEMES.apex, D = { year: 2026, monthEn: 'DECEMBER', brand: 'ONTOP', org: '견본본부', month: 12 };
+    const lv = [0, 0.5, 1].map(L => AWD._clips.tier(T, D, 'ROYAL CLUB', 'navySpot', 3, L)), lum = [], rms = [];
+    for (const c of lv) {
+      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; const x = cv.getContext('2d'); let s = 0, n = 0;
+      for (const t of [c.hit + 0.25, c.hit + 0.9, c.hit + 1.6]) { c.frame(x, t); const d = x.getImageData(0, 0, 1280, 720).data; for (let i = 0; i < d.length; i += 4 * 97) { s += d[i] + d[i + 1] + d[i + 2]; n++; } }
+      lum.push(Math.round(s / n));
+      const oac = new OfflineAudioContext(2, Math.round(48000 * c.dur), 48000); c.audio(oac, oac.destination, 0); const bf = await oac.startRendering(), ch = bf.getChannelData(0);
+      let q = 0; const a = Math.round(48000 * (c.hit + 1.0)), e = Math.round(48000 * (c.dur - 0.6)); for (let i = a; i < e; i++) q += ch[i] * ch[i]; rms.push(+Math.sqrt(q / (e - a)).toFixed(4));
+    }
+    return { dur: lv.map(c => c.dur), lum, rms };
+  });
+  const up = (a, k) => a[1] > a[0] * k && a[2] > a[1] * k;
+  is(up(esc.dur, 1.05), '등급이 오를수록 입장 영상이 길다 — ' + esc.dur.join(' → ') + '초');
+  is(up(esc.lum, 1.08), '등급이 오를수록 화면이 화려하다 (빛·불꽃 밝기 ' + esc.lum.join(' → ') + ')');
+  is(up(esc.rms, 1.05) && esc.rms[2] > esc.rms[0] * 1.5, '등급이 오를수록 소리가 웅장하다 (「쿵」 뒤 소리 크기 ' + esc.rms.join(' → ') + ')');
   const mp4n = Object.keys(vz).filter(n => /^ppt\/media\/.*\.mp4$/.test(n));
   const relMp4 = (i) => { const t = i == null ? null : (VS[i].rel.match(/Target="\.\.\/media\/([^"]+\.mp4)"/) || [])[1]; return t ? vz['ppt/media/' + t] : null; };
   const mp4 = relMp4(vidIdx[0]) || Buffer.alloc(0);   /* 소리 있는 MVP 영상으로 잰다 (불꽃은 소리가 없다) */
