@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   교육 덱 공통 옷 — edu-deck.css  (판 X1087 · 두 번째 판 X1088)
+   교육 덱 공통 옷 — edu-deck.css  (판 X1095 · 두 번째 판 X1096)
    본인부담상한제 · 복합재가 · 일배책 세 덱이 같이 입는다 (5번: 한 벌만).
    사장님 말씀 「더 쉽고 고급스럽게 … 정말 보기 쉽게 공부할수 있도록」 —
    한 장에 한 가지 · 흰 바탕 넓은 여백 · 큰 글씨 · 표지는 깊은 블루 한 면.
@@ -123,7 +123,7 @@ td{padding:13px 14px;border-bottom:1px solid var(--line)}
   .qz .a{display:flex!important;gap:12px;align-items:center} .qz button{display:none}
 }
 
-/* ── 한 덱으로 잇기 (판 X1089) — 이야기 장 · 세 갈래 띠 · 단어 칩 ───────────── */
+/* ── 한 덱으로 잇기 (판 X1097) — 이야기 장 · 세 갈래 띠 · 단어 칩 ───────────── */
 /* 이야기 장 — 갈래가 바뀌는 자리. 표지처럼 깊은 블루 한 면 */
 .s.chap{background:linear-gradient(150deg,#0B1B47 0%,#173AB8 100%);color:#fff;justify-content:center}
 .s.chap .kick{color:#9DB8FF} .s.chap .kick:before{background:#9DB8FF}
@@ -144,13 +144,13 @@ td{padding:13px 14px;border-bottom:1px solid var(--line)}
 .word b{color:var(--blue)}
 .qz.c{padding:12px 22px} .qz.c .q{font-size:20px} .qz.c button{padding:9px 14px;font-size:16px;min-width:104px}
 
-/* ── 부록 기준표 (판 X1090) — 숫자 많은 표 · 급여 % 알약 · 짚을 칸 ─────────── */
+/* ── 부록 기준표 (판 X1098) — 숫자 많은 표 · 급여 % 알약 · 짚을 칸 ─────────── */
 table.tbl th,table.tbl td{padding:9px 10px;font-size:19px}
 table.tbl th{font-size:15px}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#EAF0FF;color:#173AB8;font-size:14px;font-weight:800;vertical-align:2px}
 td.hl{background:#EAF0FF;font-weight:800}
-/* 짧은 퀴즈 — 정답을 열어도 카드 높이가 그대로 (열면 카드마다 5px 커져 여섯째가 출처 줄을 덮었다 · 판 X1091) */
+/* 짧은 퀴즈 — 정답을 열어도 카드 높이가 그대로 (열면 카드마다 5px 커져 여섯째가 출처 줄을 덮었다 · 판 X1099) */
 .qz.c button{height:37px;padding:0 14px} .qz.c .ox{width:37px;height:37px;font-size:20px}
 
-/* ── 특강 2027 (판 X1094) — 상태 알약 색 · 확정 / 예산 확정 / 정부 검토 ───── */
+/* ── 특강 2027 (판 X1101) — 상태 알약 색 · 확정 / 예산 확정 / 정부 검토 ───── */
 .pill.g{background:#E7F6EE;color:#12A150} .pill.o{background:#FFF1DD;color:#B45F00}
