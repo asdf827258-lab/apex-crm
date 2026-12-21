@@ -154,13 +154,14 @@
         <input type="file" id="awdXl" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       </div>
       <div class="drop" id="awdPhDrop" role="button" tabindex="0" style="margin-top:12px"><div>🖼</div><div><b id="awdPhT">사진 넣기 (없어도 됩니다)</b><small>여러 장 한꺼번에 · 파일 이름에 성함이 있으면 저절로 짝 · 배경 지운 PNG 가 가장 예쁩니다</small></div></div>
-      <input type="file" id="awdPh" accept="image/*" multiple hidden>
+      <input type="file" id="awdPh" accept="image/*,.heic,.heif" multiple hidden>
     </div>
 
     <div class="card">
       <h2><em>2</em> 만들기</h2>
       <label class="f"><span>본부 이름 (표지에 나옵니다)</span><input type="text" id="awdOrg" placeholder="예: 온탑본부"></label>
       <div class="themes" id="awdThemes"></div>
+      <label class="chk"><input type="checkbox" id="awdMac"><span><b>🍎 맥 키노트로 열 거예요</b><small>키노트가 못 읽는 화려한 장 넘김 · 자동 등장 효과를 빼고, 글꼴을 맥 기본 고딕으로 · 영상은 그대로 · 맥에서 열면 저절로 켜집니다</small></span></label>
       <button class="btn main" id="awdGo" type="button" disabled>🏆 PPT 만들기</button>
       <div class="bar" id="awdBar" hidden><i></i></div>
       <div class="msg" id="awdMsg"></div>
@@ -194,6 +195,7 @@
     </div>
   </section>
 </main>
+<script src="heic-fix.js"></script>
 <script src="xl-mini.js"></script>
 <script src="vendor/pptxgen-4.0.1.bundle.js"></script>
 <script src="vendor/mp4-muxer-5.2.2.js"></script>
@@ -440,7 +442,7 @@ function awdGo(){
   var D = awdData(), theme = awd.theme, t0 = Date.now(), last = '';
   awdMsg('만드는 중…');
   function on(id){ return document.getElementById(id).checked; }
-  return AWD.build(D, {theme: theme, video: on('awdVideo'), fx: {open: on('awdFxOpen'), tier: on('awdFxTier'), close: on('awdFxClose'), anim: on('awdFxAnim'), trans: on('awdFxTrans')}, onStep: function(m, f){
+  return AWD.build(D, {theme: theme, mac: on('awdMac'), video: on('awdVideo'), fx: {open: on('awdFxOpen'), tier: on('awdFxTier'), close: on('awdFxClose'), anim: on('awdFxAnim'), trans: on('awdFxTrans')}, onStep: function(m, f){
     if (m) last = m; if (f != null) bar.firstChild.style.width = Math.round(f * 100) + '%'; awdMsg(last + (f != null ? ' · ' + Math.round(f * 100) + '%' : ''));
   }}).then(function(r){
     var name = [D.org || '시상식', D.month ? D.month + '월' : '', '어워즈', AWD.THEMES[theme].apex ? '' : AWD.THEMES[theme].label.replace(/\s/g, '')]   /* 기본 테마는 파일 이름에 APEX 를 안 붙인다 (판 X995) */.filter(Boolean).join('_') + '.pptx';
@@ -471,6 +473,8 @@ function awdDemoSheets(){   /* 견본 — 점검·처음 보는 분용 (실제 �
 function awdInit(){
   if (/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(navigator.userAgent)) document.getElementById('awdInApp').hidden = false;
   var now = new Date(); document.getElementById('awdYear').value = now.getFullYear(); document.getElementById('awdMonth').value = now.getMonth() + 1;
+  /* 맥이면 「키노트용」 을 미리 켜 둡니다 — 맥에서 PPTX 를 누르면 키노트가 엽니다 (판 X1110) */
+  if (/Mac/i.test(navigator.platform || '') && !/iPhone|iPad/i.test(navigator.userAgent || '') && !(navigator.maxTouchPoints > 1)) document.getElementById('awdMac').checked = true;
   awdThemes(); AWD.loadArt().then(awdThemes);   /* APEX 바탕 그림은 지금 한 번만 받는다 — 만드는 동안엔 요청 0 */
   document.getElementById('awdThemes').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return; awd.theme = b.getAttribute('data-v');
@@ -491,10 +495,18 @@ function awdInit(){
       .catch(function(e){ awdMsg('엑셀을 못 읽었습니다: ' + e.message, true); });
   });
   document.getElementById('awdPh').addEventListener('change', function(){
-    awd.files.forEach(function(f){ if (f._u) URL.revokeObjectURL(f._u); });
-    awd.files = Array.prototype.slice.call(this.files || []); awd.pick = {};
-    document.getElementById('awdPhT').textContent = '사진 ' + awd.files.length + '장';
-    awdPaint();
+    var raw = Array.prototype.slice.call(this.files || []);
+    awdMsg('사진 ' + raw.length + '장을 여는 중…');
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 둡니다 (heic-fix.js · 판 X1110) */
+    (window.heicFix ? heicFix(raw) : Promise.resolve(raw)).then(function(fs){
+      awd.files.forEach(function(f){ if (f._u) URL.revokeObjectURL(f._u); });
+      awd.files = fs; awd.pick = {};
+      var st = window.heicFix ? heicFix.last : {n:0, fail:[]};
+      document.getElementById('awdPhT').textContent = '사진 ' + awd.files.length + '장';
+      awdPaint();
+      awdMsg(st.n || st.fail.length ? (st.n ? '아이폰·맥 사진(HEIC) ' + st.n + '장을 JPG 로 풀었습니다 — 이 기기 안에서만' : '') +
+        (st.fail.length ? (st.n ? ' · ' : '') + '못 푼 사진: ' + st.fail.join(', ') : '') : '', !!st.fail.length);
+    });
   });
   document.getElementById('awdList').addEventListener('change', function(e){
     var sel = e.target.closest('select[data-k]'); if (!sel) return;
