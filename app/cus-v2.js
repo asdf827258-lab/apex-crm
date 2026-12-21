@@ -620,7 +620,9 @@
     if (M) out.push({ lb: '📜 ' + M.t, k: k, note: 'TA 스크립트 · 이분 여정의 오늘 칸', text: function (ch) { return T(function () { return g.TA_MSG.textFor(k, msgCtx(c), ch); }, '') || ''; } });
     (T(function () { return g.HM_TAMSG.list({ k: 'touch' }); }, []) || []).forEach(function (mk) {
       var m = T(function () { return g.MST_TOUCH[+String(mk).slice(1)]; }, null); if (!m) return;
-      out.push({ lb: m.ic + ' ' + m.t, note: m.why, text: function (ch) { return T(function () { return g.HM_TAMSG.text(mk, { k: 'touch' }, ch); }, '') || m.say; } });
+      /* 🖼 판 X1117 — 그림 한 장이 쓸 ic · hd · pt 도 같이 넣습니다. 여기서 지어 적는 것이 아니라
+         안부 글 표(MST_TOUCH)가 이미 지고 있는 것을 그대로 전합니다 — 뜻은 한 곳입니다 (5번). */
+      out.push({ lb: m.ic + ' ' + m.t, ic: m.ic, hd: m.hd, pt: m.pt, note: m.why, text: function (ch) { return T(function () { return g.HM_TAMSG.text(mk, { k: 'touch' }, ch); }, '') || m.say; } });
     });
     if (first) out.sort(function (a, b) { return (b.k === first ? 1 : 0) - (a.k === first ? 1 : 0); });
     return out;
@@ -894,9 +896,11 @@
       /* 단추 하나 — 「📋 복사」 · 「다른 글 고르기」 는 따로 안 둡니다: 보내기 화면(MSG_V2)이 고쳐 쓰기 · 다른 글 · 복사를 다 합니다 (5번 · 같은 일 두 단추) */
       '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기<small>테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · 고쳐 쓰기 · 복사</small></button></div></div>';
   }
-  function sendGo(ch) {
+  /* 🎯 판 X1117 — start 를 받습니다. 중심 세 가지(🩺 알릴의무·보험금찾아줌 · 🧭 상품전략기 · 🧠 보장분석 컨설팅)
+     가 <b>화면을 안 바꾸고</b> 그분께 바로 가는 길입니다. 목록은 여전히 sendItems 한 곳에서만 나옵니다 (5번). */
+  function sendGo(ch, start) {
     var c = cur(); if (!c || !g.MSG_V2) return;
-    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말 · 테마 고르기', ch: ch || 'kakao', items: sendItems(c),
+    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말 · 테마 고르기', ch: ch || 'kakao', start: start || '', items: sendItems(c),
       onSent: function (it, chn) {
         /* 접촉 기록 한 줄 — 어느 테마로 보냈는지(판 X1060): 🎣 상품전략 · 📆 4년 관리 · 📰 뉴스 · TA · 안부 */
         var pre = !it ? '안부 · ' : it.th === 'pass' ? '상품전략 · ' : it.th === 'keep' ? '' : it.th === 'news' ? '뉴스 · ' : it.k ? 'TA 카톡 · ' : '안부 · ';
@@ -1304,8 +1308,8 @@
      지금 열린 것이 고객이면 고객 목록(sendItems), 배정 DB 줄이면 그 목록(dbItems) —
      <b>가리는 곳은 여기 한 곳</b>입니다. 홈은 목록을 따로 안 만듭니다 (5번).
      창이 아직 안 떠서 둘 다 없으면 0 을 돌려 부른 쪽이 한 번 더 두드리게 합니다. */
-  g.cusV2SendAny = function (ch) {
-    if (cur()) { sendGo(ch || 'kakao'); return 1; }
+  g.cusV2SendAny = function (ch, start) {
+    if (cur()) { sendGo(ch || 'kakao', start); return 1; }
     if (DBS) { dbSend(); return 1; }
     return 0;
   };
