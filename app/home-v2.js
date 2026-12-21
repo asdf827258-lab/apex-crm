@@ -308,7 +308,7 @@
       '.hv2 .stm .stm-r em{font-size:13px}.hv2 .stm .stm-r b{font-size:28px;line-height:1.1}.hv2 .stm .stm-r small{font-size:12.5px;word-break:keep-all}',
       '.hv2 .stm .stm-r button.ok{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green)}.hv2 .stm .stm-r button.ok b{color:var(--green)}',
       '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
-      '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
+      '.hv2 .stm .stm-r.stm1{grid-template-columns:40px repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
       '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
       '.hv2 .stm .act-r.act5 button{min-height:64px;background:#F7F9FC}.hv2 .stm .act-r.act5 em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
       '.hv2 .stm .act-r.act5 button{position:relative}.hv2 .stm .act-r.act5 b{font-size:21px}.hv2 .stm .act-r.act5 small{font-size:12px}',
@@ -1578,6 +1578,18 @@
     for (var i = 0; i < STM.length; i++) if (STM[i].st.indexOf(st) >= 0) return STM[i].k;
     return '';
   }
+  /* 📌 판 X1103 — <b>총 현재현황</b>: <b>지금</b> 그 단계에 계신 분을 다섯으로 가릅니다.
+     사장님 말씀 (2026-12-21) 「단계별 클릭하면 <b>총 현재현황 / 이번달현황 그냥 분리해</b>,
+     눌러서 <b>명단이 안나와서 너무 답답해</b>」.
+     ★ 단계 뜻은 <b>stmKeyOf 한 곳</b>입니다 (5번) — 여기서 다시 가르지 않습니다.
+     ★ 「오늘 챙길 분」(stmRows)과 <b>다른 수</b>입니다. 그래서 줄머리에 <b>「지금」</b> 이라고
+       적습니다 — 한 화면이 같은 물음에 두 답을 하지 않게 (0-1번).
+     ★ 보고 있는 분(who)만 — 배정 줄을 거르는 자는 actData 하나입니다. */
+  function stmBook(db) {
+    var o = { ta: [], ap: [], pc: [], pdel: [], cs: [] };
+    (db || []).forEach(function (r) { if (!r || !r.id) return; var k = stmKeyOf(r.stage); if (o[k]) o[k].push(r); });
+    return o;
+  }
   function stmGap(k) { return gapWho(function (q, r) { return r.sk === k; }); }
   /* 빈칸 줄(jvGaps)에서 고른 분들을 <b>한 분 한 줄</b>로 묶는 곳 — 단계(stmGap) · 미션(misGap)이 같이 씁니다 (5번) */
   function gapWho(pick) {
@@ -1672,12 +1684,17 @@
       if (gl && c >= gl) cls.push('ok');
       if (o) cls.push('late');
       /* 🧭 판 X1058 — F 누르면 「지금 이분」 이 그 단계 분들만(다시 누르면 전체) · 한 판(남은 · 마친 · 밀린)은 좁힌 머리의 「📋 한눈에」 (판 X825 stmPop 그대로) */
-      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stm(\'' + m.k + '\')">' +
+      /* 📋 판 X1103 — ① 큰 수는 <b>지금 이 단계에 계신 분</b>(총 현재현황) ② 누르면 <b>명단</b>(stmPop).
+         여태 큰 수가 「오늘 챙길 분」 이고 그 밑에 「12월 N」 이 끼어 있어 <b>한 칸에 수가 셋</b>이었고,
+         눌러도 「지금 이분」 만 좁혀져 <b>명단이 안 나왔습니다</b> — 사장님 말씀 2026-12-21.
+         ★ 좁히는 길은 <b>그 판 안</b>에 그대로 있습니다(「▶ 지금 이분에서 이분들만 차례로」) — 길을 안 지웁니다 (6번).
+         ★ 배정 줄을 아직 못 읽었으면 <b>옛 수(오늘 챙길 분)</b>를 그대로 적고 「오늘」 이라고 말합니다 (1번). */
+      var bk = (AD && AD.now && AD.now[m.k]) ? AD.now[m.k].length : null;
+      return '<button type="button" class="' + cls.join(' ') + '" onclick="HOME_V2.stmPop(\'' + m.k + '\')">' +
         '<em>' + m.e + ' ' + E(m.t) + '</em>' +
-        '<b>' + num + (gl ? '<i> / 목표 ' + gl + '</i>' : '') + '</b>' +
-        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '없어요')) + '</small>' +   /* 오늘 · 밀린 을 한 수로 안 뭉갬(0-1번) */
-        (monN(m.k) != null ? '<small class="mo">' + mo + ' <b>' + monN(m.k) + '</b></small>' : '') +
-        '</button>';   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
+        '<b>' + (bk == null ? num : bk) + '<i>' + (bk == null ? ' 오늘' : '명') + '</i></b>' +
+        '<small>' + (o ? '오늘 ' + c + ' · <b style="color:var(--warn)">밀린 ' + o + '</b>' : (num ? '오늘 ' + num + '분' : '오늘 없어요')) + (gl ? ' · 목표 ' + gl : '') + '</small>' +   /* 오늘 · 밀린 을 한 수로 안 뭉갬(0-1번) */
+        '</button>';   /* 📅 「12월 N」 은 아래 <b>따로 한 줄</b>로 섭니다 (판 X1103) */   /* ⚠ 칸마다 「빈칸 n」 도 뺌 — 누르면 여는 한 판(stmPop)에는 그대로 섬 */
     }).join('');
     var f = STM_F ? stmOf(STM_F) : null;
     /* ⚠ 「다섯 단계 N분」 이라고 <b>무엇을 센 수인지</b> 적습니다. 바로 아래 「지금 이분」 의
@@ -1686,11 +1703,28 @@
     return '<div class="stm"><div class="stm-h"><b>📋 단계별</b><span>' +
       /* 🤖 판 X1007 — 합계 「N분」 · 「정보 빈칸 N분」 은 뺌(사람 수는 인사 한 줄, 빈칸은 어제 돌아보기 🛰 줄 한 곳 · 목각 ①).
          ★ 칸마다 수는 그대로 서므로 <b>그 수가 무엇인지</b>는 남깁니다 — 「다섯 단계 · 오늘 챙길 분」 (0-1번 · check-stmis) */
-      (tot ? '다섯 단계 · 오늘 챙길 분 · 누르면 그분들만' : '이 다섯 단계에 오늘 챙길 분은 없어요') + '</span>' + T(stmGoalHtml, '') + '</div>' +   /* 🎯 판 X1063 C — 목표 한 곳 */
+      (AD && AD.now ? '지금 이 단계에 계신 분 · <b>누르면 명단</b>' : (tot ? '다섯 단계 · 오늘 챙길 분 · 누르면 명단' : '이 다섯 단계에 오늘 챙길 분은 없어요')) + '</span>' + T(stmGoalHtml, '') + '</div>' +   /* 🎯 판 X1063 C — 목표 한 곳 */
       /* 📋 판 X1039 — B′: 줄머리 「오늘」 한 번 · 바로 밑 같은 칸 차례로 「12월」 · 그 밑 📝 PC 띠 */
-      '<div class="stm-r stm1">' + h + '</div>' + T(function () { return pcBarHtml(); }, '') +
+      /* 🏷 판 X1103 — 줄머리 <b>「지금」 · 「12월」</b> (판 X1039 의 .lgd 칸을 도로 세웁니다).
+         수만 두 줄로 나란히 두면 <b>어느 줄이 무엇인지</b>를 칸마다 적어야 합니다 — 줄머리 한 번이면 됩니다 (0-1번). */
+      '<div class="stm-r stm1"><span class="lgd">지금</span>' + h + '</div>' + stmMonRow(AD, mo) + T(function () { return pcBarHtml(); }, '') +
       /* 🧭 판 X1063 D — 「단계마다 여는 메뉴 · 도구에서 흐름으로」 줄은 뺌(도구 화면 흐름판 tgFocus 가 그대로 · 같은 길을 두 곳에 안 둠) */
       (f ? '<div class="stm-aim">' + f.e + ' <b>' + E(f.t) + '</b> — ' + f.aim + '</div>' : '') + '</div>';
+  }
+  /* 📅 판 X1103 — <b>이번달현황</b>을 같은 차례로 <b>따로 한 줄</b>.
+     판 X1015 가 세웠던 그 줄이고 CSS(.act-r.act5)도 그대로 있습니다 — 판 X1058 이 단계 칸 안
+     「12월 N」 으로 접어 넣으면서 한 칸에 수가 셋이 됐습니다. 사장님 말씀대로 <b>도로 가릅니다</b>.
+     ★ 수도 명단도 <b>actData · actSheet 한 곳</b>입니다 (5번) — 여기서 새로 세지 않습니다.
+     ★ 사장님 말씀 (2026-12-01) 「영업활동 네칸은 빼지마」 — 그 네 칸이 여기 다섯으로 섭니다. */
+  var MON_LAB = { ta: '통화', ap: '약속', pc: '제안·청약', pdel: '증권 전달', cs: '관리·청구' };
+  function stmMonRow(AD, mo) {
+    if (!AD) return '';
+    return '<div class="act"><div class="act-h"><b>📊 ' + E(mo) + ' 한 일</b><span>이번 달 · 누르면 명단</span></div><div class="act-r act5"><span class="lgd">' + E(mo) + '</span>' +
+      STM.map(function (m) {
+        var n = T(function () { return m.k === 'ta' ? AD.taN : m.k === 'ap' ? AD.ap.length : m.k === 'pc' ? AD.pc.length : m.k === 'pdel' ? AD.pdel.length : m.k === 'cs' ? AD.cs.length : null; }, null);
+        return '<button type="button" onclick="HOME_V2.act(\'' + m.k + '\')"><em>' + m.e + ' ' + E(m.t) + '</em>' +
+          '<b>' + (n == null ? '–' : n) + '</b><small>' + E(MON_LAB[m.k] || '') + '</small></button>';
+      }).join('') + '</div></div>';
   }
   /* ⚠ 밀려 있던 분 — <b>왜 빠져 있었는지</b> 까지 적습니다. 날수는 tdoWait 한 곳에서 읽습니다 (5번) */
   function stmOffHtml(m, off) {
@@ -1734,7 +1768,7 @@
     });
     /* 판 X858 — PC · CS 칸 뜻은 APEX_STAGE.posOf 한 곳(옛 「CS」 = 청약 중 → PC · 계약완료 · 증권전달 · 소개완료 → CS) */
     var pk = function (r) { return T(function () { return g.APEX_STAGE.posOf(r.stage || '미접촉', r.cAt).k; }, ''); };
-    return { ym: ym, by: by, ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
+    return { ym: ym, by: by, now: stmBook(db), ta: ta, taN: taN, taP: Object.keys(ta).filter(function (id) { return by[id]; }).length,
       ap: db.filter(function (r) { return r.appt && String(r.appt).slice(0, 7) === ym; }).sort(function (a, b) { return String(a.appt) < String(b.appt) ? -1 : 1; }),
       pc: db.filter(function (r) { return pk(r) === 'PC'; }), cs: db.filter(function (r) { return pk(r) === 'CS'; }), won: db.filter(function (r) { return String(r.cAt || '').slice(0, 7) === ym; }),
       /* 📜 판 X1015 — 12월 증권 전달 = 증권 전달일(pAt · policy_sent_at)이 이번 달인 분. 적힌 날짜만 셈 — 날짜가 없으면 안 셈(지어내지 않음 · 1번) */
@@ -4275,11 +4309,28 @@
       return '<button type="button" class="spr' + (ok ? ' ok' : '') + '" onclick="HOME_V2.close();' + nmGo(x) + '"><b>' + (ok ? '✅ ' : '') + E(nameOf(x)) + '님</b>' +
         (s ? '<small>' + E(s) + '</small>' : '') + '<i>›</i></button>';
     };
-    var h = '<h1>' + m.e + ' ' + E(m.t) + ' — 오늘 ' + (left.length + done.length + off.length) + '분</h1>' +
+    /* 📌 판 X1103 — 맨 위는 <b>총 현재현황</b>(지금 이 단계에 계신 분 전체), 그 밑이 오늘입니다.
+       사장님 말씀 「총 현재현황 / 이번달현황 그냥 분리해」 — 셋을 <b>또렷이 갈라</b> 적습니다 (0-1번). */
+    var AD = T(function () { return actData(); }, null);
+    var bk = (AD && AD.now && AD.now[m.k]) ? AD.now[m.k] : null;
+    var monN = !AD ? null : T(function () { return m.k === 'ta' ? AD.taN : m.k === 'ap' ? AD.ap.length : m.k === 'pc' ? AD.pc.length : m.k === 'pdel' ? AD.pdel.length : m.k === 'cs' ? AD.cs.length : null; }, null);
+    var h = '<h1>' + m.e + ' ' + E(m.t) + (bk ? ' — 지금 ' + bk.length + '명' : ' — 오늘 ' + (left.length + done.length + off.length) + '분') + '</h1>' +
       '<div class="sub">' + m.aim + '</div>' +
       '<div class="spn"><span><b>' + left.length + '</b>남은 분</span><span class="ok"><b>' + done.length + '</b>마친 분</span>' +
       (m.all ? '<span class="late"><b>' + off.length + '</b>밀린 분</span>' : '') + (gp.length ? '<span class="gp"><b>' + gp.length + '</b>정보 빈칸</span>' : '') + '</div>';
     h += T(function () { return stmFlowHtml(m); }, '');   /* 🧭 판 X1002 — 이 단계에서 여는 메뉴 · 흐름 전체로 */
+    /* 📌 총 현재현황 — 지금 이 단계에 계신 분 전체 (배정 줄 그대로 · 새로 세지 않음) */
+    if (bk) {
+      var SB = 60;
+      h += '<div class="spl"><div class="lb">📌 지금 이 단계에 계신 분 — 모두 ' + bk.length + '명' +
+        (monN != null ? ' <span class="mo">· 📊 ' + E((AD.ym ? (+AD.ym.slice(5)) + '월' : '이번 달')) + ' ' + monN + '건</span>' : '') + '</div>' +
+        (bk.length ? bk.slice(0, SB).map(function (r) {
+          return '<button type="button" class="spr" onclick="HOME_V2.close();HOME_V2.crm(\'' + Q(r.id) + '\',\'\')"><b>' + E(nameOf({ t: r.name || '' })) + '님</b>' +
+            '<small>' + E([r.stage || '', r.region || '', r.appt ? '약속 있음' : ''].filter(Boolean).join(' · ') || '단계만 적혀 있어요') + '</small><i>›</i></button>';
+        }).join('') : '<div class="spe">지금 이 단계에 계신 분이 없어요</div>') +
+        (bk.length > SB ? '<div class="mo">외 ' + (bk.length - SB) + '명 — DB 통합 CRM 에서 다 봐요</div>' : '') + '</div>';
+      if (monN != null) h += '<button type="button" class="btn g" onclick="HOME_V2.close();HOME_V2.act(\'' + m.k + '\')">📊 ' + E((AD.ym ? (+AD.ym.slice(5)) + '월' : '이번 달')) + ' 한 일 ' + monN + '건 명단</button>';
+    }
     h += '<div class="spl"><div class="lb">📞 오늘 남은 분 ' + left.length + '</div>' +
       (left.length ? left.map(function (x) { return row(x, 0); }).join('') : '<div class="spe">오늘 목록에서는 다 챙겼어요 👍</div>') + '</div>';
     h += '<div class="spl"><div class="lb">✅ 오늘 마친 분 ' + done.length + '</div>' +

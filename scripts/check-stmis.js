@@ -119,7 +119,11 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
       const k = ((b.getAttribute('onclick') || '').match(/(?:stmPop|stm)\('([a-z]+)'\)/) || [])[1] || '';
       b.click(); await new Promise((r) => setTimeout(r, 300));
       let sh = document.getElementById('hv2Sheet');
-      if (sh && sh.offsetParent !== null && /오늘 남은 분/.test(sh.innerText || '')) O.pops++;
+      /* ★★ <b>눈에 보이나</b>를 offsetParent 로 물으면 <b>붙박이 판이 거짓으로 안 보인다</b>고 답합니다
+         (position:fixed 는 offsetParent 가 null 입니다). 판 X1103 에서 칸이 판을 바로 열자
+         이 줄이 그 판을 <b>못 봤습니다</b> — 앱이 아니라 자가 틀린 자리입니다 (8번).
+         <b>높이</b>로 묻습니다 — 그것이 「섰나」 의 뜻입니다. */
+      if (sh && sh.offsetHeight > 50 && /오늘 남은 분/.test(sh.innerText || '')) O.pops++;
       else { const pb = Array.from(document.querySelectorAll('.qhd button')).find((x) => /한눈에/.test(x.textContent)); if (pb) { pb.click(); await new Promise((r) => setTimeout(r, 300)); sh = document.getElementById('hv2Sheet'); if (sh && /오늘 남은 분/.test(sh.innerText || '')) O.pops++; } }
       try { HOME_V2.close(); } catch (e) {}
       if (!document.querySelector('.stm-r button.on')) { try { HOME_V2.stm(k); } catch (e) {} }
@@ -225,7 +229,12 @@ const SRC = fs.readFileSync(path.join(ROOT, 'app/home-v2.js'), 'utf8');
   is(/오늘\s*1/.test(c3) && /밀린\s*2/.test(c3), '증권전달 칸이 「오늘 1 · 밀린 2」 로 가려 적나 — ' + c3);
   is(/증권전달\s*3/.test(c3), '칸의 큰 수는 둘을 더한 3인가 — ' + c3);
   is(/증권전달\s*1분\s*·\s*밀린\s*2분/.test((R.each[3] || {}).qhd || ''), '「지금 이분」 머리도 둘을 가려 적나 — ' + String((R.each[3] || {}).qhd || '').slice(0, 44));
-  is(/다섯 단계/.test(R.stmH), '머리글이 「무엇을 센 수인지」 적나 (0-1번) — ' + R.stmH.slice(0, 40));
+  /* ★ <b>「다섯 단계」 라는 글자</b>를 못 박아 두었더니, 판 X1103 에서 머리글이
+     「지금 이 단계에 계신 분」 으로 바뀌자 <b>더 또렷해졌는데도</b> 울었습니다 (8번).
+     이 줄이 지키려는 것은 <b>「그 수가 무엇을 센 수인지 적었나」</b> 입니다 —
+     「단계」 와 <b>언제의 수인지</b>(지금 · 오늘)를 같이 적었으면 됩니다.
+     ⚠ 머리글에서 그 말을 빼 보면 그대로 웁니다(되돌려 확인). */
+  is(/단계/.test(R.stmH) && /(지금|오늘)/.test(R.stmH), '머리글이 「무엇을 센 수인지」 적나 (0-1번) — ' + R.stmH.slice(0, 40));
   is(!/^\s*모두/.test(R.stmH.replace('📋 단계별', '').trim()), '그냥 「모두 N분」 이라 적지 않나 — 아래 「0 / N」 과 다른 물음입니다');
 
   head('🎯 [6] 목표는 「목표」 라고 적나 (1번)');
