@@ -360,7 +360,7 @@
       '.hv2 .c6p-g button{min-height:36px;font-size:14px;font-weight:700;background:#EAF2FF;color:var(--ink);border-radius:10px;padding:4px 10px}.hv2 .c6p-g button i{font-style:normal;font-size:12px;color:var(--sub2);margin-left:4px}.hv2 .c6p-g span{font-size:13px;color:var(--sub2)}',
       '.hv2 .c6p-s{margin:8px 0 0;font-size:13px;font-weight:700;color:#F04452}',
       '.hv2 .c6m{margin:10px 0 6px;border-top:1px solid var(--line2);padding:12px 4px 6px;cursor:pointer}',
-      /* 🌱 판 X1090 — 어느 클럽으로 세나 · 위촉일 한 줄 */
+      /* 🌱 판 X1092 — 어느 클럽으로 세나 · 위촉일 한 줄 */
       '.hv2 .c6club{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f8);font-size:15px;line-height:1.45}.hv2 .c6club.new{background:#eef8ef}.hv2 .c6club span{flex:1 1 200px;min-width:0}.hv2 .c6club label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--sub)}.hv2 .c6club input{font-size:16px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;max-width:100%}',
       '.hv2 .c6m-h{display:flex;justify-content:space-between;align-items:baseline}.hv2 .c6m-h b{font-size:16px;font-weight:800}.hv2 .c6m-h span{font-size:16px;font-weight:800;color:var(--blue)}.hv2 .c6m-h span.ok{color:var(--green)}',
       '.hv2 .c6m-bar{position:relative;height:8px;border-radius:4px;background:var(--line2);margin:8px 0}.hv2 .c6m-bar i{display:block;height:100%;border-radius:4px;background:var(--blue)}.hv2 .c6m-bar s{position:absolute;top:-3px;width:2px;height:14px;background:#191F28;border-radius:1px}',
@@ -1155,7 +1155,7 @@
      ★ 하루 목표 = 600P ÷ 20영업일 = 30P · 지점장 800P ÷ 20 = 40P.
      ★ 권유 = 남은 점수를 <b>오늘 할 수 있는 것</b>으로 나눔 — SNS(올리는 날이고 아직이면) → 남은 약속 만나기 → 나머지는 통화. 저장 없음. */
   var C6_PT = { ta: 1, meet: 3, con: 5, pol: 3, sns: 5 };
-  /* 🌱 판 X1090 — 사장님 「홈에서 300클럽 점수세기 · 신입기준으로 6개월이내」.
+  /* 🌱 판 X1092 — 사장님 「홈에서 300클럽 점수세기 · 신입기준으로 6개월이내」.
      기준(하루 · 한 달 · 이름)은 <b>여기 한 곳</b> — c6Club() 하나가 답하고 c6Data · c6Goal · c6Mon · 글자가 다 그것을 부릅니다(5번).
      ★ 위촉일은 프로필에 없어 <b>본인이 넣습니다</b>(apex_c6_start_v1 · apex_ 라 본인 기기끼리 따라감).
        안 넣으면 600클럽 그대로 — 「신입인지」 를 지어 정하지 않습니다(1번). 지점장은 언제나 800P.
@@ -1174,7 +1174,7 @@
     /* 🎯 판 X768 — 오늘 권유(c6Plan)의 [했어요] · 끝냄 · ＋ − 몫(ep)을 총점에 더함 · 권유가 서면 「약속 n곳」 대신 「권유 n분」 */
     var PL = T(function () { return c6Plan(); }, null), ep = PL ? PL.ep : 0;
     var p = n * C6_PT.ta + met * C6_PT.meet + con * C6_PT.con + pol * C6_PT.pol + sns * C6_PT.sns + ep;
-    var goal = c6Club().day;   /* 🌱 판 X1090 — 300클럽 15 · 600클럽 30 · 지점장 40 (c6Club 한 곳) */
+    var goal = c6Club().day;   /* 🌱 판 X1092 — 300클럽 15 · 600클럽 30 · 지점장 40 (c6Club 한 곳) */
     if (PL) T(function () { c6Tp(p); return 1; }, 0);   /* 🏆 판 X780 — 팀장 아침 카톡이 읽는 오늘 총점(내 화면 · 권유가 선 뒤에만) */
     var wd = new Date(td + 'T00:00:00Z').getUTCDay(), snsDay = [1, 2, 4, 5].indexOf(wd) >= 0;
     var R = [], rest = goal - p;
@@ -1345,7 +1345,7 @@
         : '팀 명단 · 통화 기록을 읽는 중이에요 — 다 읽으면 저절로 섭니다') + '</div>' +
         '<button type="button" class="btn g" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
     }
-    h += T(function () { return c6ClubHtml(); }, '');   /* 🌱 판 X1090 */
+    h += T(function () { return c6ClubHtml(); }, '');   /* 🌱 판 X1092 */
     h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X979 — 맨 위 */
     h += '<div class="c6pg-q"><span data-ask="오늘600">오늘 <b>' + D.p + ' / ' + D.goal + 'P</b></span>' +
       (PL ? '<span data-ask="걸분600">걸 분 <b>' + n + '명</b></span>' : '') + '</div>';
@@ -5101,7 +5101,7 @@
     c6Sv(td, o);
   }
   function c6DbRow(id) { var L = T(function () { return g.AR.db; }, []) || [], i; for (i = 0; i < L.length; i++) if (L[i] && L[i].id === id) return L[i]; return null; }
-  /* 🌱 판 X1090 — 300클럽 · 600클럽 기준 한 곳 (설명은 C6_PT 위) */
+  /* 🌱 판 X1092 — 300클럽 · 600클럽 기준 한 곳 (설명은 C6_PT 위) */
   var C6_START_LS = 'apex_c6_start_v1';
   var C6_CLUBS = { c300: { id: 'c300', nm: '300클럽', day: 15, mon: 300 }, c600: { id: 'c600', nm: '600클럽', day: 30, mon: 600 }, bm: { id: 'bm', nm: '600클럽', day: 40, mon: 800 } };
   var C6_NEW_MON = 6;   /* 위촉 뒤 몇 달까지 300클럽 — 사장님 말씀 「6개월이내」 */
@@ -5157,7 +5157,7 @@
     if (C6_PAINT && C6_MEMO) return C6_MEMO;
     if (!T(function () { return g.AR.loaded; }, false)) return null;
     var td = ymdPlus(0), o = c6Ld(td), dirty = false;
-    /* 🌱 판 X1090 — 아침에 짠 권유는 그날 고정이지만, 목표가 바뀌면(위촉일을 넣어 300클럽 ↔ 600클럽) 다시 짬 — 「30P = …」 가 15P 목표 옆에 남지 않게(0-1번).
+    /* 🌱 판 X1092 — 아침에 짠 권유는 그날 고정이지만, 목표가 바뀌면(위촉일을 넣어 300클럽 ↔ 600클럽) 다시 짬 — 「30P = …」 가 15P 목표 옆에 남지 않게(0-1번).
        이미 한 것([했어요] · ＋ −)은 그대로 들고 감 */
     var keep = o && o.plan && +o.goal && +o.goal !== c6Goal() ? o : null; if (keep) o = null;
     if (!o || !o.plan) {

@@ -219,7 +219,7 @@ is(scP.split(PEX_RPC).length === 2 && !/\.(insert|update|upsert|delete|rpc)\(/.t
 /* 판 X898 — 📣 600클럽 알림톡 칸이 상태를 <b>한 번</b> 묻는 자리(alimtalk · 보내지 않음 · ALIM.asked 로 한 번만 — check-alim 이 잽니다) */
 is((sc.match(/fetch\('([^']+)'/g) || []).sort().join() === "fetch('/.netlify/functions/alimtalk',fetch('/.netlify/functions/route-km'", '부르는 주소는 지역 동선의 길찾기(route-km) · 알림톡 상태(alimtalk) 둘뿐');
 const 담기 = (scP.match(/setItem\(([^,]+),/g) || []).map(x => x.replace(/setItem\(|,/g, ''));
-is(담기.length === 14 && 담기.indexOf('C6_START_LS') >= 0 /* 판 X1090 — 300클럽 위촉일(apex_c6_start_v1 · 본인 기기끼리) */ && 담기.indexOf('YRV_LS') >= 0 && 담기.indexOf('TUNE_LS') >= 0 /* 판 X1007 — 어제 돌아보기 「봤어요」(그날) · 다듬을 한 가지(이 기기) */ && 담기.indexOf('C6_ED_KEY') >= 0 /* 판 X979 — 600클럽 맨 위 교육 일정(내 설정 apex_c6edu_v1 · 내 계정 다른 기기에도) */ && 담기.indexOf('C6KK_LS') >= 0 /* 판 X893 — 600클럽 「오늘 보낼 카톡」 보냄 표시(오늘 하루 · 이 기기에만 · 글은 안 담음) */ && 담기.indexOf('LAY_LS') >= 0 && 담기.indexOf('MSG_LS') >= 0 /* 판 X825 — 오늘 꾸미기 · 고친 문구(내 설정 · prefPut 과 같이) */ && 담기.indexOf('c6Key(ds)') >= 0 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 600클럽 오늘 권유 · [했어요] · 교육 일정(판 X979) · 오늘 보낸 카톡 표시(판 X893) · ＋ −(판 X768 · 이 기기에만) · 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문) · 300클럽 위촉일(판 X1090)뿐 — ' + 담기.join(', '));
+is(담기.length === 14 && 담기.indexOf('C6_START_LS') >= 0 /* 판 X1092 — 300클럽 위촉일(apex_c6_start_v1 · 본인 기기끼리) */ && 담기.indexOf('YRV_LS') >= 0 && 담기.indexOf('TUNE_LS') >= 0 /* 판 X1007 — 어제 돌아보기 「봤어요」(그날) · 다듬을 한 가지(이 기기) */ && 담기.indexOf('C6_ED_KEY') >= 0 /* 판 X979 — 600클럽 맨 위 교육 일정(내 설정 apex_c6edu_v1 · 내 계정 다른 기기에도) */ && 담기.indexOf('C6KK_LS') >= 0 /* 판 X893 — 600클럽 「오늘 보낼 카톡」 보냄 표시(오늘 하루 · 이 기기에만 · 글은 안 담음) */ && 담기.indexOf('LAY_LS') >= 0 && 담기.indexOf('MSG_LS') >= 0 /* 판 X825 — 오늘 꾸미기 · 고친 문구(내 설정 · prefPut 과 같이) */ && 담기.indexOf('c6Key(ds)') >= 0 && 담기.indexOf('FOLD_KEY') >= 0 && 담기.indexOf('KEY') >= 0 && 담기.indexOf('BIG_KEY') >= 0 && 담기.indexOf("'apexRouteKmV1'") >= 0 && 담기.indexOf('aiKey()') >= 0 && 담기.indexOf('newKey()') >= 0, '이 기기에 담는 것은 600클럽 오늘 권유 · [했어요] · 교육 일정(판 X979) · 오늘 보낸 카톡 표시(판 X893) · ＋ −(판 X768 · 이 기기에만) · 켜짐 표시 · 큰 글씨(보기 취향 · 판 X597) · 길찾기 거리(지역 동선과 같은 칸) · 자비스에 더한 메뉴(판 X549) · 신입 도움말 켜짐(판 X551 · 둘 다 즐겨찾기와 같은 자리) · 편 줄(판 X658 · 접기 문) · 300클럽 위촉일(판 X1092)뿐 — ' + 담기.join(', '));
 
 console.log('\n[7] 옛 홈은 숨기기만 · 터지면 예전 화면');
 is(/hm-v2:not\(\.hm-v2-old\)>\*:not\(#hv2\)\{display:none!important\}/.test(sc), '옛 칸은 CSS 로 숨기기만(지우지 않음)');
@@ -1788,7 +1788,7 @@ console.log('\n[X733] 🏆 이번 달 600클럽 · 오늘 걸 분을 600클럽�
   delete X.els.c6pg; X.g.AR.loaded = true;
 }
 
-console.log('\n[X1090] 🌱 300클럽 — 신입(위촉 6개월 이내)은 하루 15P · 한 달 300P (사장님 말씀 2026-12-21 「홈에서 300클럽 점수세기 만들어줘 · 신입기준으로 6개월이내」)');
+console.log('\n[X1092] 🌱 300클럽 — 신입(위촉 6개월 이내)은 하루 15P · 한 달 300P (사장님 말씀 2026-12-21 「홈에서 300클럽 점수세기 만들어줘 · 신입기준으로 6개월이내」)');
 {
   const pad = n => ('0' + n).slice(-2), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const now = new Date(), td = ymd(now), ago = m => ymd(new Date(now.getFullYear(), now.getMonth() - m, now.getDate()));
@@ -1973,7 +1973,7 @@ console.log('\n[X768] 🎯 600클럽 권유 — 한 분에 하나씩 · 아침 �
     is(Object.keys(ss).length >= 2 && !ss.myn, '날마다 돌아감 — ' + Object.keys(ss).join(','));
   }
   const blk = sc.slice(sc.indexOf('var C6_ACT'), sc.indexOf('function paint()')).split(C6S_BLK).join('');
-  is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 3 && (blk.match(/setItem\(C6_ED_KEY,/g) || []).length === 1 && (blk.match(/setItem\(C6_START_LS,/g) || []).length === 1, '담는 자리는 c6Sv 한 칸 + 교육 일정 c6EdSv 한 칸(판 X979 · 내 설정) + 300클럽 위촉일 한 칸(판 X1090) — 서버는 ☁️ 덩어리(판 X770) 하나로만');
+  is(blk.length > 3000 && !/\.from\(|\.rpc\(|\.upsert\(|fetch\(/.test(blk) && (blk.match(/setItem\(/g) || []).length === 3 && (blk.match(/setItem\(C6_ED_KEY,/g) || []).length === 1 && (blk.match(/setItem\(C6_START_LS,/g) || []).length === 1, '담는 자리는 c6Sv 한 칸 + 교육 일정 c6EdSv 한 칸(판 X979 · 내 설정) + 300클럽 위촉일 한 칸(판 X1092) — 서버는 ☁️ 덩어리(판 X770) 하나로만');
 
   console.log('\n[X770] ☁️ 600클럽 폰 · PC 같이 (사장님 말씀 2026-12-07 「전체 다 공유 되도록! 해야지」)');
   const calls = (C6S_BLK.match(/\.from\('[^']+'\)\.[a-z]+\(/g) || []);
