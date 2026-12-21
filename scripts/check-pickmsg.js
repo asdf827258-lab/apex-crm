@@ -241,19 +241,91 @@ const TX = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
   });
   is(Z.rows === 0 || Z.msg === Z.rows, '⑪a 지역동선 추천 줄마다 💬 가 선다 (' + Z.msg + '/' + Z.rows + '줄)');
   is(Z.nested === 0, '⑪b 단추 안에 단추를 넣지 않았다 (HTML 이 안 깨짐)');
-  const srcH2 = srcHome;
-  is(/tl-m[\s\S]{0,400}HOME_V2\.pick/.test(srcH2) || /HOME_V2\.pick[\s\S]{0,200}추천/.test(srcH2),
-    '⑪c 이번 주 「추천 1~3」 줄도 같은 한 곳(pick)으로 간다');
-  is(/if \(r && r\.id \? |r && r\.id/.test(srcH2.slice(srcH2.indexOf('추천 ') - 400, srcH2.indexOf('추천 ') + 400)) || /r && r\.id/.test(srcH2),
-    '⑪d id 를 모르는 줄에는 안 세운다 — 없는 길을 세우지 않음 (1번)');
+  /* ① 이번 주 — 두 자리 중 어디에 서든 <b>화면에서</b> 재어 봅니다 (8번 — 꼴이 아니라 뜻).
+     📆 이번 주 는 📅 오늘 일정 칸 안(tlWeek · .tlx-w) 이거나, 그 칸이 꺼져 있으면 접는 칸(data-f="week") 입니다 —
+     둘 다 같은 weekHtml() 을 부르므로 자리를 가리지 않고 「그게 어디에 서든 💬 가 있나」 만 봅니다. */
+  const WK = await pg2.evaluate(() => {
+    const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+    const bt = [...document.querySelectorAll('#hv2Tl .tlx-m button')].find(b => /\u{1F4C6}/u.test(T(b)));
+    if (bt) { bt.click(); return 'tl'; }
+    const f = document.querySelector('.hv2 [data-f="week"]');
+    if (f) { try { HOME_V2.fold('week'); } catch (e) {} return 'fold'; }
+    return '';
+  });
+  await pg2.waitForTimeout(1800);
+  const W2 = await pg2.evaluate(() => {
+    const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+    const w = document.querySelector('#hv2Tl .tlx-w') || document.querySelector('.hv2 [data-f="week"] .hv2-fb');
+    const m = [...(w ? w.querySelectorAll('.tl-m') : [])];
+    return { pane: !!w, m: m.length, rec: (T(w).match(/추천 \d/g) || []).length };
+  });
+  is(WK !== '', '⑪c 📆 이번 주 로 가는 길이 있다 (' + (WK === 'tl' ? '📅 오늘 일정 칸 안' : WK === 'fold' ? '접는 칸' : '✗ 없음') + ')');
+  /* ⚠ 「추천이 0줄이면 통과」 로 두었더니 단추를 뺀 되돌림에도 안 울었습니다 — 안 울리는 알람은 알람이 아닙니다 (8번).
+     견본은 이 자가 직접 깔아 두므로 「추천이 적어도 한 줄」 을 같이 요구합니다. */
+  is(W2.pane && W2.rec >= 1 && W2.m === W2.rec, '⑪d 이번 주 「추천 1~3」 줄마다 💬 가 선다 (칸 ' + W2.pane + ' · 💬 ' + W2.m + '/추천 ' + W2.rec + '줄)');
+
+  /* ①e 눌렀을 때 정말 보내기 화면까지 가는가 — 두 길 모두 */
+  let sentOpen = 0;
+  if (W2.m) {
+    await pg2.evaluate(() => {
+      const w = document.querySelector('#hv2Tl .tlx-w') || document.querySelector('.hv2 [data-f="week"] .hv2-fb');
+      const x = w && w.querySelector('.tl-m'); if (x) x.click();
+    });
+    await pg2.waitForTimeout(3400);
+    sentOpen = await pg2.evaluate(() => [...document.querySelectorAll('div,section')].some(e => {
+      const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden') return 0;
+      return /보낼 말|테마 고르기/.test(((e.innerText) || '').replace(/\s+/g, ' ')) && e.getBoundingClientRect().width > 300;
+    }));
+  }
+  is(W2.m >= 1 && sentOpen, '⑪e 이번 주 줄의 💬 를 누르면 보내기 화면이 뜹니다');
 
   /* ───── ⑫ DB통합CRM — 타율로 바로 ───── */
   console.log('\n⑫ 「DB통합CRM은 타율 확인하기 위해서 들어갈수 있도록」');
-  const srcIdx = src, srcCrm = fs.readFileSync(path.join(ROOT, 'db-crm.html'), 'utf8');
-  is(/data-page="kpi"/.test(srcCrm) && /KPI·타율/.test(srcCrm), '⑫a 타율 칸은 CRM 에 이미 있다 (📈 KPI·타율 분석)');
-  is(/crmKpiGo\(\)/.test(srcIdx) && /page=kpi/.test(srcIdx), '⑫b 본체 CRM 칸에 그리로 바로 가는 단추가 있다');
-  is(/data-page="'\s*\+/.test(srcCrm) || /querySelector\('\[data-page=/.test(srcCrm), '⑫c CRM 이 page= 를 받는데 <b>있는 칸만</b> 받는다 (8번)');
-  is(!/goPage\(\s*u\.get\("page"\)\s*\)/.test(srcCrm), '⑫d 아무 값이나 그대로 넘기지 않는다');
+  /* ⚠ 처음엔 이 넷을 <b>글자로</b> 재었는데(crmKpiGo 가 소스에 있나 · data-page 가 있나),
+     단추를 빼 되돌림에도 <b>둘 다 안 울었습니다</b> — 함수 선언과 다른 칸의 data-page 가 그대로 남아 있었기 때문입니다.
+     그래서 <b>눈에 보이는 결과</b>로 옮겼습니다 (8번) — 눌렀더니 틀 주소에 page=kpi 가 붙나 · 그 주소로 열면 타율 칸이 정말 서나. */
+  const pg3 = await open(1440);
+  await pg3.evaluate(() => { try { go('crm'); } catch (e) {} });
+  await pg3.waitForTimeout(3600);
+  const K = await pg3.evaluate(() => {
+    const T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim();
+    const bs = [...document.querySelectorAll('#crmScreen button, #crmScreen a')].filter(x => x.offsetParent);
+    const kb = bs.find(x => /\u{1F4C8}/u.test(T(x)) || /타율/.test(x.title || ''));
+    const fr = document.querySelector('#crmScreen iframe');
+    if (kb) kb.click();
+    return { btn: !!kb, frame: !!fr, before: fr ? fr.getAttribute('src') || '' : '' };
+  });
+  await pg3.waitForTimeout(2200);
+  const K2 = await pg3.evaluate(() => {
+    const fr = document.querySelector('#crmScreen iframe');
+    return { src: fr ? fr.getAttribute('src') || '' : '' };
+  });
+  is(K.btn, '⑫b 본체 CRM 칸에 타율로 바로 가는 단추가 <b>선다</b>' + (K.btn ? '' : ' ← 안 보임'));
+  is(!K.btn || /page=kpi/.test(K2.src), '⑫c 누르면 그 칸으로 <b>간다</b> (틀 주소에 page=kpi)' + (/page=kpi/.test(K2.src) ? '' : ' ← ' + (K2.src || '틀 없음').slice(-60)));
+  await pg3.close();
+
+  /* → 그 주소로 열면 타율 칸이 정말 서나 · 엉뚱한 값은 빈 화면을 안 만드나 */
+  const crmPg = async q => {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } });
+    await ctx.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
+    const pg = await ctx.newPage();
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('http://127.0.0.1:' + port + '/db-crm.html' + q, { waitUntil: 'domcontentloaded' });
+    await pg.waitForTimeout(3200);
+    const r = await pg.evaluate(() => {
+      /* 눈에 보이는 결과 = <b>어느 칸이 켜져 있나</b>(.page.active) — goPage 가 하는 일 그대로.
+         ★ 점검은 사장님 진짜 서버를 안 읽으므로 로그인 덮개가 서 있습니다 —
+         그래도 「어느 칸로 갔나」 는 그 뒤에서 그대로 재집니다. */
+      const a = document.querySelector('.page.active');
+      return { active: a ? a.id : '', all: [...document.querySelectorAll('.page')].length };
+    });
+    await pg.close();
+    return r;
+  };
+  const Kp = await crmPg('?page=kpi'), Kz = await crmPg('?page=zzzz'), K0 = await crmPg('');
+  is(Kp.active === 'page-kpi', '⑫d page=kpi 로 열면 <b>타율 칸이 켜진다</b> (' + (Kp.active || '✗ 아무 칸도 안 켜짐') + ')');
+  is(Kz.active !== '' && Kz.active !== 'page-zzzz', '⑫e 엉뚱한 page= 는 <b>빈 화면을 만들지 않는다</b> — 될 것만 받는다 (8번 · ' + (Kz.active || '✗ 아무 칸도 안 켜짐') + ')');
+  is(Kz.active === K0.active, '⑫f 엉뚱한 값이면 <b>그냥 열 때와 같다</b> — 첫 화면은 그대로 팀 대시보드 (판 X761 · ' + (K0.active || '?') + ')');
 
   is(errs.length === 0, '\n⑨ 콘솔 에러 0건 ' + (errs.length ? '← ' + errs.slice(0, 2).join(' / ') : ''));
 
