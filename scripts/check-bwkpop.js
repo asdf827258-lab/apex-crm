@@ -99,7 +99,7 @@ srv.listen(0, async () => {
     await pg.click(POP + ' .bwk-popok'); await pg.waitForTimeout(300);
     is(!(await pg.$(POP)), '「다 고쳤어요」 로 닫힌다');
 
-    head('[3-2] 배서 계약 — 창 안에서 「배서 후 담보」 를 고칠 수 있다 (판 X1094)');
+    head('[3-2] 배서 계약 — 창 안에서 「배서 후 담보」 를 고칠 수 있다 (판 X1097)');
     /* 사장님 말씀 2026-12-21 「배서에서 수정 버튼 누르면, 담보 수정이 안되는데」 — 「✏️ 담보 고치기로」 가 작업대에 없는
        예전 ③ 칸(#beCard)으로 보내 아무 일도 없었다. 눌러서 <b>창 안에</b> 적는 칸이 서고, 적은 값이 cov2 에 남는지 잰다. */
     await pg.evaluate(() => { S.padOpen = {}; setAct(0, 'endo'); S.polOpen = {}; S.polOpen[S.before[0].id || 'before0'] = true; render(); }); await pg.waitForTimeout(350);

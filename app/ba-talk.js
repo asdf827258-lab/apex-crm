@@ -71,7 +71,7 @@ function btkExplain() {
   if (up.length) out.push('이번에는 ' + (mv.length ? mv.join(' ') + ' ' : '') + up.join(' · ') + ' 쪽을 채우는 방향으로 정리해 봤어요.');
   else if (mv.length) out.push('이번에는 ' + mv.join(' ') + ' 정리하는 방향이에요.');
   var d = P.monD;
-  if (P.noneB && d !== null && d !== undefined) out.push('새로 드는 보험료는 매달 ' + fee(P.monA) + '이에요.');   /* 판 X1094 — 지금 보험 0건 */
+  if (P.noneB && d !== null && d !== undefined) out.push('새로 드는 보험료는 매달 ' + fee(P.monA) + '이에요.');   /* 판 X1097 — 지금 보험 0건 */
   else if (d !== null && d !== undefined) out.push(d === 0 ? '매달 보험료는 지금과 같아요.' : '매달 보험료는 ' + fee(Math.abs(d)) + ' ' + (d > 0 ? '늘어요' : '줄어요') + '.');
   if (X && X.st.x) {
     var gone = X.ks.filter(function (k) { return bctState(k, X.C) === 'x'; }).slice(0, 3).map(btkNm);
@@ -88,7 +88,7 @@ function btkText() {
   var td = new Date();
   T.push('📋 ' + btkWho() + ' 보험, 이렇게 바뀝니다 (' + td.getFullYear() + '.' + (td.getMonth() + 1) + '.' + td.getDate() + ')');
   T.push('', '💰 보험료');
-  if (P.noneB && P.monA !== null) T.push('· 지금 넣은 보험 없음 → 새로 드는 보험료 월 ' + fee(P.monA));   /* 판 X1094 */
+  if (P.noneB && P.monA !== null) T.push('· 지금 넣은 보험 없음 → 새로 드는 보험료 월 ' + fee(P.monA));   /* 판 X1097 */
   else T.push('· 지금 월 ' + fee(P.monB) + ' → 바꾸면 월 ' + fee(P.monA));
   if (!P.noneB && P.monD !== null && P.monD !== undefined) T.push('· ' + (P.monD === 0 ? '매달 그대로' : '매달 ' + fee(Math.abs(P.monD)) + ' ' + (P.monD > 0 ? '더' : '덜')));
   if (P.noPremB || P.noPremA) T.push('· 보험료를 모르는 계약은 합계에서 뺐어요');
@@ -205,7 +205,7 @@ function btkShareTx() {
   if (navigator.share) navigator.share({ text: v }).catch(function (e) { if (e && e.name !== 'AbortError') btkCopy(); });
   else btkCopy();
 }
-/* 판 X1094 — 그림 한 장을 보내는 세 길(📤 보내기 · 📋 이미지 복사 · 💾 저장)은 <b>여기 한 곳</b>에만 둡니다.
+/* 판 X1097 — 그림 한 장을 보내는 세 길(📤 보내기 · 📋 이미지 복사 · 💾 저장)은 <b>여기 한 곳</b>에만 둡니다.
    카톡 정리 · 카톡 한 장 그림(ba-rep.js) · 💬 카카오톡용 요약(ba-pd.js, 바깥 창)이 모두 이것을 부릅니다 — 세 벌 두면 한 곳만 고쳐집니다 (5번).
    win 은 <b>누른 창</b>입니다. 복사·보내기는 누른 그 창의 navigator 로 해야 브라우저가 받아 줍니다(바깥 창에서 누르면 바깥 창). */
 function btkImgSay(win) { return (win && typeof win.toast === 'function') ? win.toast : toast; }   /* 알림도 누른 창에 띄웁니다 */

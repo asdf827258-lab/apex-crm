@@ -173,7 +173,7 @@
     st.textContent = '@page{size:A4 portrait;margin:10mm 11mm}';
     setTimeout(function () { try { window.print(); } catch (e) {} }, 60);
   }
-  /* 보내기 · 복사 · 저장은 ba-talk.js 의 btkImg* 한 곳 (판 X1094 · 5번) */
+  /* 보내기 · 복사 · 저장은 ba-talk.js 의 btkImg* 한 곳 (판 X1097 · 5번) */
   function brpSave() { g.btkImgSave(BRP.img && BRP.img.blob, file()); }
   function brpShare() { g.btkImgShare(BRP.img && BRP.img.blob, file(), '보장 한 장'); }
   function brpCopy() { return g.btkImgCopy(BRP.img && BRP.img.blob, file()); }
@@ -258,6 +258,6 @@
 
   g.brpOpen = brpOpen; g.brpClose = brpClose; g.brpTab = brpTab; g.brpName = brpName; g.brpPaint = brpPaint;
   g.brpPrint = brpPrint; g.brpSave = brpSave; g.brpShare = brpShare; g.brpCopy = brpCopy;
-  g.brpBake = bake; g.brpFile = file;   /* 💬 카카오톡용 요약(ba-pd.js · 바깥 창)이 같은 그림을 굽습니다 — 그림은 한 벌 (판 X1094) */
+  g.brpBake = bake; g.brpFile = file;   /* 💬 카카오톡용 요약(ba-pd.js · 바깥 창)이 같은 그림을 굽습니다 — 그림은 한 벌 (판 X1097) */
   g.brpA4Html = a4Html; g.brpKkHtml = kkHtml;
 })();
