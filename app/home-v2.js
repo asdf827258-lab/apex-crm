@@ -47,6 +47,7 @@
   var SEL = null;                     /* 이번 주 — 고른 날(0=월) */
   var MOPEN = false, MG = {};         /* ☰ 다른 메뉴 */
   var RT_PICK = null;                 /* 🗺 오늘 어디로? — 고른 동네(이 화면이 떠 있는 동안만 · 판 X658) */
+  var RT_F = false;                   /* 🗺 그 동네 분들만 차례로 — 「지금 이분」 을 그 동네로만 좁힙니다 (판 X1110) */
   var GOAL_TRY = 0;
 
   function el(id) { return g.document.getElementById(id); }
@@ -519,6 +520,10 @@
       '.hv2 .dock .e{font-size:18px}',
       '#hv2{padding-bottom:64px;padding-bottom:max(64px,var(--jvb-h,0px))}',
       '.hv2 .list.rt5{scroll-margin-bottom:calc(18px + var(--jvb-h,0px));scroll-margin-top:12px}',
+      '.hv2 .list.rt5 .rt-go{display:block;width:100%;margin:10px 0 2px;padding:13px 14px;border:0;border-radius:var(--t-r-btn,15px);background:var(--t-point,#1A56DB);color:#fff;font-size:16px;font-weight:800;letter-spacing:-.3px;cursor:pointer;font-family:inherit}',
+      '.hv2 .list.rt5 .rt-go i{font-style:normal;opacity:.82;font-weight:700;margin-left:4px}',
+      '.hv2 .list.rt5 .rt-go.on{background:var(--t-card,#fff);color:var(--t-point,#1A56DB);box-shadow:inset 0 0 0 1.5px var(--t-point,#1A56DB)}',
+      '.hv2 .list.rt5 .rt-go:active{filter:brightness(.94)}',
       '@media(min-width:1101px){.hv2 .dock{position:sticky;left:auto;right:auto;bottom:16px;margin-top:12px}#hv2{padding-bottom:0;padding-bottom:var(--jvb-h,0px)}}',
       /* 판 X591 — 사장님 말씀 「컴퓨터 버전은 한줄로만 세우지말고 11월 상품전략 이하 내용은 오른쪽으로 배치해서 한눈에」
          왼쪽 = 인사 ~ 지금 이분 · 오른쪽 = 🧭 상품전략 ~ ☰ 다른 메뉴. 폰 · 좁은 창은 예전처럼 한 줄(왼쪽 다음 오른쪽 = 예전 차례 그대로). */
@@ -3497,15 +3502,31 @@
       var nid = {}; tlNearRows().forEach(function (n) { if (n && n.id) nid[n.id] = 1; });
       nf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && nid[x.id || x.db || '']; });
     }
-    if (nf) list = nf; else if (!fm) { ro = T(function () { return routeOrd(list); }, null); if (ro) list = ro; }
+    /* 🗺 판 X1110 — 사장님 말씀 (2026-12-21) 「1번 좋은데」: 동네를 고르고 「▶ 이 동네 분들만 차례로」 를
+       누르면 「지금 이분」 이 <b>그 동네 분들로만</b> 됩니다. 단계별 한 판의 「▶ 이분들만 차례로」 와 같은 결입니다.
+       ★ 사람을 새로 고르지 않습니다 — routeData().near <b>그 줄</b>에서 가르기만 합니다 (5번).
+       ★ 차례도 새로 안 정합니다 — 바로 위 명단에 1·2·3 으로 서 있는 <b>그 차례 그대로</b> 섬니다 —
+         여기서 또 줄 세우면 명단과 카드의 차례가 갈려 같은 분이 자리를 옮겨 다닙니다 (5번).
+       ★ 「✕ 전체」 로 언제든 푼니다 — 감추는 것이 아니라 좁히는 것입니다 (6번). */
+    var rf = null;
+    if (!fm && !nf && RT_F) {
+      var ord = {}, oi = 0;
+      (T(function () { return routeData().near; }, []) || []).forEach(function (q) { if (q && q.id && !(q.id in ord)) ord[q.id] = oi++; });
+      var rkey = function (x) { return x.id || x.db || ''; };
+      rf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && (rkey(x) in ord); })
+               .sort(function (p, q) { return ord[rkey(p)] - ord[rkey(q)]; });
+      if (!rf.length) rf = null;
+    }
+    if (nf) list = nf; else if (rf) list = rf; else if (!fm) { ro = T(function () { return routeOrd(list); }, null); if (ro) list = ro; }
     /* 🙋 판 X1088 — <b>미룬 것은 맨 뒤로</b>. 차례를 새로 세우지 않고 lightOrd·routeOrd 가 세운 줄을 <b>가르기만</b> 합니다 (5번) */
     list = hfwOrd(list);
     var nav = list.length > 1 ? '<span class="qnv"><button type="button" aria-label="앞 분" onclick="HOME_V2.prev()">◀</button><button type="button" aria-label="다음 분" onclick="HOME_V2.nextNow()">▶</button></span>' : '';
     /* 🙋 판 X1088 — 좁혀 본 것(단계·근처)이 아닐 때만 따라가기 머리를 세웁니다.
        좁힌 줄은 「오늘 다」 가 아니라 그 단계만이라, 거기에 「오늘 할 일 끝!」 이라 적으면 거짓이 됩니다 (1번). */
-    var hfwH = (!fm && !nf) ? hfwHeadHtml(L, list) : '';
+    var hfwH = (!fm && !nf && !rf) ? hfwHeadHtml(L, list) : '';
     var h = hfwH + '<div class="qhd"><b>지금 이분</b><span>' +
       (nf ? '🟢 빈 시간 · 근처 ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.tlNear()">✕ 전체</button>' :
+       rf ? '🗺 ' + E(RT_PICK || '동선') + ' ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.rtGo()">✕ 전체</button>' :
        fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
             '<button type="button" class="stm-x stm-o" onclick="HOME_V2.stmPop(\'' + fm.k + '\')">📋 한눈에</button><button type="button" class="stm-x stm-o" onclick="HOME_V2.act(\'' + fm.k + '\')">📊 이번 달 명단</button><button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
@@ -4340,7 +4361,11 @@
     return '<div class="list rt5">' + D.near.slice(0, 5).map(function (n, i) {
       return '<div class="li-w"><button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>' +
         '<button type="button" class="qpick li-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(n.id) + '\')">💬</button></div>';
-    }).join('') + '</div>';
+    }).join('') +
+      /* 🗺 판 X1110 — 명단에서 바로 <b>따라가기로</b>. 이름을 한 분씩 누르는 것만 있었습니다. */
+      '<button type="button" class="rt-go' + (RT_F ? ' on' : '') + '" onclick="HOME_V2.rtGo()">' +
+        (RT_F ? '✕ 동네로 좁힌 것 풀기' : '▶ 이 동네 분들만 차례로 <i>' + D.near.slice(0, 5).length + '분</i>') + '</button>' +
+      '</div>';
   }
   /* ══ 📋 <b>단계 칸을 누르면 그 단계 분들 한 판</b> (판 X825) ══
      사장님 말씀 (2026-12-11) 「단계별 누르면, 팝업으로 띄우고 여기에 해당되는 고객들 정리해서 띄어줘야지 완료되신분들」.
@@ -6263,6 +6288,11 @@ hfwNo: function (k) {
 },
 nextNow: function () { railStep(1); },
     prev: function () { railStep(-1); },
+    /* 🗺 판 X1110 — 그 동네 분들만 차례로 (tlNear 와 같은 결 · 좁히기지 감추기가 아닙니다) */
+    rtGo: function () {
+      RT_F = !RT_F; STM_F = ''; NEAR_F = false; paint();
+      try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    },
     tlNear: function () { NEAR_F = !NEAR_F; STM_F = ''; paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
     tlWeek: function () { TL_WK = !TL_WK; paint(); },
     /* E — 「💬 이 말로 보내기」: 이 카드의 🎣 한 줄을 고객 창 「💬 보낼 말」 맨 위로 넘기고 그분 창을 엶(넓은 화면이면 오른쪽 창 그대로) */
