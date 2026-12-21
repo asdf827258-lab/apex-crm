@@ -47,7 +47,7 @@
   var SEL = null;                     /* 이번 주 — 고른 날(0=월) */
   var MOPEN = false, MG = {};         /* ☰ 다른 메뉴 */
   var RT_PICK = null;                 /* 🗺 오늘 어디로? — 고른 동네(이 화면이 떠 있는 동안만 · 판 X658) */
-  var RT_F = false;                   /* 🗺 그 동네 분들만 차례로 — 「지금 이분」 을 그 동네로만 좁힙니다 (판 X1110) */
+  var RT_F = false;                   /* 🗺 그 동네 분들만 차례로 — 「지금 이분」 을 그 동네로만 좁힙니다 (판 X1113) */
   var GOAL_TRY = 0;
 
   function el(id) { return g.document.getElementById(id); }
@@ -3563,7 +3563,7 @@
       var nid = {}; tlNearRows().forEach(function (n) { if (n && n.id) nid[n.id] = 1; });
       nf = list.filter(function (x) { return (x.k === 'db' || x.k === 'appt') && nid[x.id || x.db || '']; });
     }
-    /* 🗺 판 X1110 — 사장님 말씀 (2026-12-21) 「1번 좋은데」: 동네를 고르고 「▶ 이 동네 분들만 차례로」 를
+    /* 🗺 판 X1113 — 사장님 말씀 (2026-12-21) 「1번 좋은데」: 동네를 고르고 「▶ 이 동네 분들만 차례로」 를
        누르면 「지금 이분」 이 <b>그 동네 분들로만</b> 됩니다. 단계별 한 판의 「▶ 이분들만 차례로」 와 같은 결입니다.
        ★ 사람을 새로 고르지 않습니다 — routeData().near <b>그 줄</b>에서 가르기만 합니다 (5번).
        ★ 차례도 새로 안 정합니다 — 바로 위 명단에 1·2·3 으로 서 있는 <b>그 차례 그대로</b> 섬니다 —
@@ -4423,7 +4423,7 @@
       return '<div class="li-w"><button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>' +
         '<button type="button" class="qpick li-m" title="보낼 말 고르기" onclick="HOME_V2.pick(\'\',\'' + Q(n.id) + '\')">💬</button></div>';
     }).join('') +
-      /* 🗺 판 X1110 — 명단에서 바로 <b>따라가기로</b>. 이름을 한 분씩 누르는 것만 있었습니다. */
+      /* 🗺 판 X1113 — 명단에서 바로 <b>따라가기로</b>. 이름을 한 분씩 누르는 것만 있었습니다. */
       '<button type="button" class="rt-go' + (RT_F ? ' on' : '') + '" onclick="HOME_V2.rtGo()">' +
         (RT_F ? '✕ 동네로 좁힌 것 풀기' : '▶ 이 동네 분들만 차례로 <i>' + D.near.slice(0, 5).length + '분</i>') + '</button>' +
       '</div>';
@@ -6349,7 +6349,7 @@ hfwNo: function (k) {
 },
 nextNow: function () { railStep(1); },
     prev: function () { railStep(-1); },
-    /* 🗺 판 X1110 — 그 동네 분들만 차례로 (tlNear 와 같은 결 · 좁히기지 감추기가 아닙니다) */
+    /* 🗺 판 X1113 — 그 동네 분들만 차례로 (tlNear 와 같은 결 · 좁히기지 감추기가 아닙니다) */
     rtGo: function () {
       RT_F = !RT_F; STM_F = ''; NEAR_F = false; paint();
       try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}

@@ -23601,7 +23601,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-22 03:20';
-var APP_BUILD_NOTE='📋 <b>「지금 이분」 에서 오늘 무엇을 할지가 서고, 보장·서류·정보를 골라 바로 엽니다</b>(판 X1112 · 사장님 말씀 2026-12-21 「상품전략만 지금띄우잖아 … 선택할수 있도록 해야지 … 오늘 이분에게 뭐할지도 띄워야지」). 카드가 품은 글은 🎣 꺼낼 한 줄(상품전략) 하나였고, 보장·서류·정보는 카드에서 갈 길이 없었습니다. 이제 「📋 오늘 이분께」 한 줄이 16장 모두에 서고(예전얻 는 13px 꼬리글로 잘렸습니다), 칩을 누르면 넓은 화면은 오른쪽 칸이 · 폰은 아래에서 올라오는 판이 그 칸으로 서죠. 「오늘 무엇을」 은 hmTodoOf 한 곳이고 오른쪽 창도 그 자를 부릅니다. ★ X1112 — 이름표를 같은 줄에 두어 카드가 한 줄씩 짧아졌습니다(아래쪽 키 1,043 → 1,020px · check-lowtrim 의 바닥 안으로), 「어디에 열리나」 는 칩 제 이름표가 지고 갑니다.';
+var APP_BUILD_NOTE='📋 <b>「지금 이분」 에서 오늘 무엇을 할지가 서고, 보장·서류·정보를 골라 바로 엽니다</b>(판 X1112 · 사장님 말씀 2026-12-21 「상품전략만 지금띄우잖아 … 선택할수 있도록 해야지 … 오늘 이분에게 뭐할지도 띄워야지」). 카드가 품은 글은 🎣 꺼낼 한 줄(상품전략) 하나였고, 보장·서류·정보는 카드에서 갈 길이 없었습니다. 이제 「📋 오늘 이분께」 한 줄이 16장 모두에 서고(예전얻 는 13px 꼬리글로 잘렸습니다), 칩을 누르면 넓은 화면은 오른쪽 칸이 · 폰은 아래에서 올라오는 판이 그 칸으로 서죠. 「오늘 무엇을」 은 hmTodoOf 한 곳이고 오른쪽 창도 그 자를 부릅니다. ★ X1112 — 이름표를 같은 줄에 두어 카드가 한 줄씩 짧아졌습니다(아래쪽 키 1,043 → 1,020px · check-lowtrim 의 바닥 안으로), 「어디에 열리나」 는 칩 제 이름표가 지고 갑니다. ★ 이 판에는 🍎 <b>맥북에서도</b>(판 X1110 · 아이폰·맥 사진 HEIC 풀기 · 회사 시상 틀 · 키노트용 PPT)도 함께 실려 나갑니다.';
 
 
 
@@ -78081,8 +78081,18 @@ function renderAwardHubPage(pick){
 }
 function awhFrame(k){
   var it=AWH_ITEMS[k];
-  return '<iframe src="'+it.src+'" title="'+it.t+'" data-awh="'+k+'" loading="lazy"'+(it.allow?' allow="'+it.allow+'"':'')+
+  /* 판 X1110 — 틀은 「속이 다 보이는 키」로 늘어납니다. 틀 안에서 따로 굴러가면 맥(스크롤 막대가 숨은)에서
+     「PPT 만들기」 같은 아래 단추가 <b>없는 것처럼</b> 보였습니다 (사장님 「맥북에서 안된다 — 화면·단추가 안 뜸」).
+     loading="lazy" 도 뺍니다 — 사파리는 안쪽 스크롤 칸에 든 게으른 틀을 늦게 엽니다. */
+  return '<iframe src="'+it.src+'" title="'+it.t+'" data-awh="'+k+'" onload="awhFit(this)"'+(it.allow?' allow="'+it.allow+'"':'')+
     ' style="width:100%;height:86vh;border:0;display:block;background:#fff"></iframe>';
+}
+function awhFit(f){
+  var d;try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.documentElement)return;
+  var set=function(){if(f.style.display==='none')return;var h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>200&&Math.abs(h-f.offsetHeight)>2)f.style.height=h+'px';};
+  set();
+  if(window.ResizeObserver&&!f._awhRo){f._awhRo=new ResizeObserver(set);f._awhRo.observe(d.documentElement);if(d.body)f._awhRo.observe(d.body);}
 }
 function awhPick(k){
   if(!AWH_ITEMS[k])return;
@@ -78092,7 +78102,7 @@ function awhPick(k){
   var bs=document.querySelectorAll('.awh-pick .awh-b'),i,f;
   for(i=0;i<bs.length;i++){var on=bs[i].getAttribute('data-awh')===k;bs[i].classList[on?'add':'remove']('on');bs[i].setAttribute('aria-selected',on?'true':'false');}
   var fs=box.querySelectorAll('iframe[data-awh]'),has=false;
-  for(i=0;i<fs.length;i++){f=fs[i];if(f.getAttribute('data-awh')===k){f.style.display='block';has=true;}else f.style.display='none';}
+  for(i=0;i<fs.length;i++){f=fs[i];if(f.getAttribute('data-awh')===k){f.style.display='block';has=true;awhFit(f);}else f.style.display='none';}
   if(!has)box.insertAdjacentHTML('beforeend',awhFrame(k));
 }
 function awhCss(){

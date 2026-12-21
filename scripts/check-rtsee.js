@@ -19,7 +19,7 @@
      [5] ★ 이름을 누르면 그분 창이 선다 (막다른 길이 아니다)
      [6] 줄마다 💬 가 있다 (판 X1106 — 가는 길에 미리 한 통)
      [7] 콘솔 에러 0건
-     [8] ★ 명단 밑에 「▶ 이 동네 분들만 차례로」 가 선다 (판 X1110 · 사장님 「1번 좋은데」)
+     [8] ★ 명단 밑에 「▶ 이 동네 분들만 차례로」 가 선다 (판 X1113 · 사장님 「1번 좋은데」)
      [9] ★★ 누르면 「지금 이분」 이 <b>그 동네 분들로만</b> 좁혀진다 (머리글에 동네 이름과 수)
     [10] ★★ 그 차례가 <b>명단과 같다</b> — 여기서 또 줄 세우지 않는다 (5번)
     [11] ★ 「✕ 전체」 로 풀린다 — 감추는 것이 아니라 좁히는 것 (6번)
@@ -116,7 +116,7 @@ is(Array.isArray(DB) && DB.length > 5 && typeof SEED === 'function', 'check-gone
     });
     is(!!open1, '[5] ' + tag + ' 이름을 누르면 그분 창이 선다 ← ' + (open1 || '안 섬'));
 
-    /* \u2500\u2500 \ud310 X1110 \u2014 \uba85\ub2e8\uc5d0\uc11c \ubc14\ub85c \ub530\ub77c\uac00\uae30 \u2500\u2500 */
+    /* ── 판 X1113 — 명단에서 바로 따라가기 ── */
     await pg.evaluate(() => { const x = [...document.querySelectorAll('#hv2 button')].find(e => /\uC5B4\uB514\uB85C/.test((e.innerText || '').replace(/\s+/g, ' '))); if (x && x.getAttribute('aria-expanded') === 'false') x.click(); });
     await pg.waitForTimeout(700);
     await press(pg, RE_CHIP);
