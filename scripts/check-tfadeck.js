@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-tfadeck — TFA 종합재무설계 고객용 12장 · 설계사용 25장 (판 X1125)
+/* check-tfadeck — TFA 종합재무설계 고객용 12장 · 설계사용 25장 (판 X1129)
    사장님 말씀 2026-12-22 「연금을 둘다 100만원으로 해서 비교하고 원금회수시점 … 화면이 너무 어둡기만한데」 →
    「그렇게 해줘」(고객용 12장 + 고객 숫자 칸) → 「앱 매뉴에 붙이고 PR열고 합쳐줘」.
 
@@ -19,7 +19,7 @@ const is = (ok, msg) => { console.log((ok ? '  ✅ ' : '  ❌ ') + msg); if (!ok
 const secs = s => s.split(/<section\b/).slice(1).map(x => x.split('</section>')[0]);
 const txt = h => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-console.log('check-tfadeck — TFA 고객용 12장 · 설계사용 25장 (판 X1125)');
+console.log('check-tfadeck — TFA 고객용 12장 · 설계사용 25장 (판 X1129)');
 const ok12 = fs.existsSync(F12), ok25 = fs.existsSync(F25);
 is(ok12 && ok25, '① 두 덱 파일이 있다');
 if (!ok12 || !ok25) process.exit(1);
