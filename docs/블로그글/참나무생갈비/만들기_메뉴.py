@@ -2,7 +2,7 @@
 # 가격 = 네이버 플레이스 「참나무 생갈비 순천본점」 업체 메뉴 (2026.12.22 에 읽음)
 # 중량 = 업체가 올린 메뉴판 사진 · 사이드 = 사장님이 찍은 벽 메뉴판(92)과 업체 메뉴판 사진이 같음
 # ⚠ 업체 메뉴판 사진(2025.9)엔 고기 16,000원, 플레이스 메뉴엔 17,000원 — 플레이스 값을 적고 「바뀔 수 있어요」. 지어내지 않음.
-import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys, os; sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from 공통 import *
 CREAM=(246,239,225); WOOD=(92,58,34); INK=(34,30,28); RED=(190,44,38); GREY=(120,110,100); CARD=(255,251,243); LINE=(226,214,192); GD=(196,156,84)
 SRCN='가격 : 참나무 생갈비 순천본점 네이버 플레이스 업체 메뉴 (2026.12.22 기준) · 중량 : 업체 메뉴판 사진 · 바뀔 수 있어요'

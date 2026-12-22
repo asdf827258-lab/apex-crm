@@ -1,7 +1,7 @@
 # 참나무 생갈비 (순천 연향동) — 사진 → 1080×1080 · 색감 · 포인트 글 · 로고(내 사진) / 출처(업체 사진)
 # 사장님 말씀 2026-12-22 「전남 순천 참나무생갈비 압도적인 분위기와 맛 야외 노포 분위기까지 맛이 너무 미치고 고소해」
 # 다른 손님·직원 얼굴은 모자이크하거나 잘라 낸다. 01(썸네일)은 만들기_썸네일.py, 11·12(메뉴 판)는 만들기_메뉴.py.
-import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys, os; sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from 공통 import *
 # 번호_이름, 원본, 자르기, 모자이크, (큰 글, 작은 글), 업체 사진?, 차림표?
 MINE=lambda n: SRC+'%d.jpg'%n

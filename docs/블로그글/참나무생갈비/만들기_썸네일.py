@@ -1,6 +1,6 @@
 # 참나무 생갈비 썸네일 3가지 — 삼식이 포차 2판 · 삼산회관 틀(명조 900 · Pretendard · 색 셋 · 여백)을 그대로.
 # 사람 = 사장님 표지 반신(누끼) · 가게·음식 = 사장님 사진만 · 글 = 원고에 있는 말만.
-import sys, os, random; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys, os, random; sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from 공통 import *
 TOUT=S+'cn/thumb/'; os.makedirs(TOUT,exist_ok=True)
 CREAM=(244,238,227); INK=(24,22,20); RED=(196,40,36); G2=(214,178,108)
