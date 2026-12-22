@@ -40,7 +40,7 @@
 
   /* ── 세 칸 전환 띠 — 「보장분석 전&후 만들기」 한 화면처럼 ── */
   var BAPD_SW = [
-    { id: 'frmake',     ic: '🔀', t: '전·후 만들기' },
+    { id: 'frmake',     ic: '🔀', t: '컨설팅 자료' },
     { id: 'bapd:brain', ic: '🧠', t: '윤시현의 두뇌' },
     { id: 'bapd:sum',   ic: '📄', t: 'AI 제안서 요약' },
     { id: 'bapd:kakao', ic: '💬', t: '카카오톡용 요약' }
@@ -64,7 +64,7 @@
     return h + '</div>';
   }
   /* 사장님 말씀 2026-11-25 「보장분석 전후 만들기 클릭하면 그 안에 배치해줘」 (판 X556)
-     → 전·후 만들기 껍데기(#baScreen)가 떠 있으면 <b>밖으로 나가지 않고</b> 그 안, 안쪽 위 띠
+     → 컨설팅 자료 껍데기(#baScreen)가 떠 있으면 <b>밖으로 나가지 않고</b> 그 안, 안쪽 위 띠
        바로 아래(#baSub)에 그린다. 껍데기가 없을 때(메뉴 찾기·주소)는 예전처럼 제 화면으로 간다. */
   function baOn() { var sc = document.getElementById('baScreen'); return !!(sc && sc.classList.contains('on')); }
   function frameWin() { var f = document.getElementById('baFrame'); try { return f && f.contentWindow; } catch (e) { return null; } }
@@ -134,7 +134,7 @@
   if (window.addEventListener) window.addEventListener('resize', function () { var b = document.getElementById('baSub'); if (b && b.classList.contains('on')) fitTop(); });
   window.bapdSw = function (id) {
     if (baOn()) { if (id === 'frmake') window.baSubClose(); else window.baSubOpen(id); return; }
-    if (typeof go === 'function') go(id);   /* 껍데기가 없을 때 — go 가 'bapd:*' 를 전·후 만들기 안으로 보낸다 (판 X787) */
+    if (typeof go === 'function') go(id);   /* 껍데기가 없을 때 — go 가 'bapd:*' 를 컨설팅 자료 안으로 보낸다 (판 X787) */
   };
   window.bapdSwHtml = swHtml;
 
@@ -225,7 +225,7 @@
   /* ══ 🧠 윤시현의 두뇌 — 팩트파인딩 → 상담 방향 (판 X787 · 사장님 말씀 2026-12-08
      「고객 팩트파인딩을 입력하면, 고객의 상담 방향성 잡아주는거까지 잘 되도록 해서 전체 재구성하자,
        윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」) ══
-     ★ 팩트파인딩을 두 번 받지 않는다 — 나이 · 성별 · 은퇴 · 월 소득 · 월 생활비 · 연금 · 가족은 전·후 만들기
+     ★ 팩트파인딩을 두 번 받지 않는다 — 나이 · 성별 · 은퇴 · 월 소득 · 월 생활비 · 연금 · 가족은 컨설팅 자료
        「고객 · 가족」 칸(S.who · S.fam), 지금 보험 · 보험료는 premCalc, 빈 곳은 자동 보장분석(fitCalc) 에서 <b>읽기만</b> 한다.
        여기서 묻는 것은 거기 없는 것뿐 — 걱정 · 돈 계획 · 건강 · 지금 상황 · 더 낼 수 있는 돈 · 고객이 한 말.
      ★ 방향은 규칙(dirRules)이 <b>먼저 바로</b> 세운다 — AI 가 없어도 · 실패해도 방향이 선다. AI 는 그 위에서 다듬는다.
@@ -307,7 +307,7 @@
     var type, why;
     if (choose) { type = '고르기형'; why = nPr >= 2 ? '제안서가 ' + nPr + '개라 같은 잣대로 나란히 놓습니다' : '여러 제안 중 고르는 자리입니다'; }
     else if (sick) { type = '문턱비교형'; why = '건강 이야기가 있어 「가입이 되는 길」 부터 봐야 합니다'; }
-    else if (o.nB && (sw || over || burden)) { type = '재배치형'; why = sw ? ((o.cancel > 0 ? '전·후 만들기에서 해지로 고른 계약이 ' + o.cancel + '건 있어' : '해지 · 전환을 보고 있어') + ' 같은 돈 안에서 다시 놓습니다') : (over ? '지금 보험료가 이 도구 기준 적정 범위 위입니다' : '보험료가 부담이라고 하셨습니다'); }
+    else if (o.nB && (sw || over || burden)) { type = '재배치형'; why = sw ? ((o.cancel > 0 ? '컨설팅 자료에서 해지로 고른 계약이 ' + o.cancel + '건 있어' : '해지 · 전환을 보고 있어') + ' 같은 돈 안에서 다시 놓습니다') : (over ? '지금 보험료가 이 도구 기준 적정 범위 위입니다' : '보험료가 부담이라고 하셨습니다'); }
     else if (pension && (o.age === null || o.age === undefined || o.age >= 40)) { type = '현금흐름형'; why = '노후 걱정이 먼저라 지금 내는 돈을 은퇴 뒤 받는 돈으로 이어 봅니다'; }
     else if (save && !gaps.length) { type = '새저축형'; why = '보장 빈 곳보다 모을 목표가 먼저입니다'; }
     else { type = '공백발견형'; why = gaps.length ? '빈 곳(' + gaps[0].t + ')이 보입니다 — 넘치는 곳과 나란히 보여 드립니다' : (o.nB ? '자동 보장분석에서 크게 빈 곳은 안 보입니다 — 넘치는 곳 · 겹치는 곳을 봅니다' : '지금 보험을 아직 안 넣었습니다 — 넣으면 빈 곳이 보입니다'); }
@@ -345,7 +345,7 @@
       '공백발견형': '넘치는 곳 ↔ 0원인 곳을 나란히 — 자동 보장분석 표로'
     }[type];
     var steps = ['여는 질문 — 고객 이야기부터(아래 「처음 물을 말」)',
-      o.nB ? '사실 한 장 — 지금 보험 ' + o.nB + '건 · 월 ' + wF(o.monB) + '을 보여 드리고 맞는지 확인받기' : '사실 한 장 — 지금 보험을 넣어 한 장으로(🔀 전·후 만들기 ① 지금 보험 넣기)',
+      o.nB ? '사실 한 장 — 지금 보험 ' + o.nB + '건 · 월 ' + wF(o.monB) + '을 보여 드리고 맞는지 확인받기' : '사실 한 장 — 지금 보험을 넣어 한 장으로(🔀 컨설팅 자료 ① 지금 보험 넣기)',
       mid, '방향 한 문장 — ' + line, '다음 걸음 — 📄 AI 제안서 요약 → 💬 카카오톡용 요약'];
 
     var Q = [];
@@ -370,7 +370,7 @@
     if (o.nB && !o.sil) C.push('실손이 안 보입니다 — 있는지 먼저 확인');
     if (o.noPremB) C.push('보험료를 안 적은 계약이 ' + o.noPremB + '건 — 지금 보험료 합계가 실제보다 작습니다');
     var miss = [];
-    if (!o.ok) miss.push('전·후 만들기 정보(아직 안 열림)');
+    if (!o.ok) miss.push('컨설팅 자료 정보(아직 안 열림)');
     else {
       if (o.age === null || o.age === undefined) miss.push('나이');
       if (o.inc === null || o.inc === undefined) miss.push('월 소득');
@@ -431,7 +431,7 @@
       '<b>상담 순서</b><span>' + ul(c.steps, 1) + '</span>' +
       '<b>처음 물을 말</b><span class="bapd-qs">' + ul(c.qs) + '</span>' +
       '<b>조심할 것</b><span>' + ul(c.cautions) + '</span>' +
-      (c.miss && c.miss.length ? '<b>비어 있는 칸</b><span class="bapd-miss">' + esc(c.miss.join(' · ')) + ' — 채우면 방향이 더 맞아집니다 <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 전·후 만들기에서 채우기</button></span>' : '') +
+      (c.miss && c.miss.length ? '<b>비어 있는 칸</b><span class="bapd-miss">' + esc(c.miss.join(' · ')) + ' — 채우면 방향이 더 맞아집니다 <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 컨설팅 자료에서 채우기</button></span>' : '') +
       '</div>' +
       ((S.dirFlags || []).length ? '<div class="bapd-warn">' + S.dirFlags.map(function (f) { return '⚠️ ' + esc(f.t); }).join('<br>') + '</div>' : '') +
       '<div class="btn-row" style="margin-top:12px">' +
@@ -447,7 +447,7 @@
   function factRows(o) {
     var R = [];
     function r(k, v, need) { R.push('<b>' + k + '</b><span' + (need ? ' class="bapd-miss"' : '') + '>' + v + '</span>'); }
-    if (!o.ok) { r('전·후 만들기', '아직 안 열렸습니다 — 열면 고객 · 가족 · 지금 보험을 저절로 읽습니다', 1); return R.join(''); }
+    if (!o.ok) { r('컨설팅 자료', '아직 안 열렸습니다 — 열면 고객 · 가족 · 지금 보험을 저절로 읽습니다', 1); return R.join(''); }
     r('고객', (o.age !== null ? o.age + '세' : '나이 —') + (o.sex ? ' · ' + esc(o.sex) : '') + (o.ret !== null ? ' · 은퇴 ' + o.ret + '세' : ''), o.age === null);
     r('돈', '월 소득 ' + wW(o.inc) + ' · 월 생활비 ' + wW(o.exp) + (o.free !== null && o.free !== undefined ? ' · 남는 돈 ' + wW(o.free) : ''), o.inc === null || o.exp === null);
     if (o.pnNat !== null || o.pnPriv !== null) r('연금(월)', '국민 ' + wW(o.pnNat) + ' · 퇴직·개인 ' + wW(o.pnPriv));
@@ -459,7 +459,7 @@
   /* ══ 🧭 두뇌 도우미 — 나이 · 직업 · 니즈 → 방향 · 흐름 · 화법 · 채울 것 · 공부할 것 (판 X807 · 사장님 말씀 2026-12-09
      「윤시현의 두뇌 상담방향 이거 하나로 연령대별로, 직업에 따라, 니즈에 따라 상담 방향성과 흐름과 안내 화법까지 더 디테일하게
        하나로 … 신입 입장에서 보면서 스스로 분석하고 어느 부분을 채워야할지, 공부도 하고 … 자세히 천천히 하나씩 따라갈수 있도록 도우미」) ══
-     ★ 표는 한 곳씩 — 나이는 전·후 만들기 AGE_GUIDE(ageOf), 직업 · 니즈는 여기(BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).
+     ★ 표는 한 곳씩 — 나이는 컨설팅 자료 AGE_GUIDE(ageOf), 직업 · 니즈는 여기(BAPD_JOB · BAPD_NEED) — 단추 · 화면 · AI 가 모두 이것을 읽는다 (5번).
      ★ 통계 · 확률 · 금액은 적지 않는다 — 「무엇을 먼저 보고 · 어떻게 묻나」 만 (1번).
      ★ 세금은 「요건 충족 시」 · 한도 · 나이 · 세율 숫자는 적지 않는다 (2번). 보험료 · 보장은 「심사 결과에 따릅니다」.
      ★ 화법은 다정하게 · 질문으로 — 단정하지 않는다. {고객} 은 부를 때 호칭으로 바뀐다(이름은 AI 로 안 간다 · 3번). */
@@ -509,7 +509,7 @@
       look: ['진단비 · 수술', '간병 · 요양', '배우자 보험과 같이 — 한 분만 넉넉하지 않나'],
       talk: ['{고객}님이 아프시면 집안일과 아이는 누가 봐 주실 수 있어요?', '남편(배우자)분 보험도 같이 한번 봐 드릴까요?'],
       care: ['「소득이 없으니 보험이 덜 필요하다」 고 말하지 않기'],
-      study: ['가족 단위로 보장을 나란히 보는 법(전·후 만들기 가족 칸)'] },
+      study: ['가족 단위로 보장을 나란히 보는 법(컨설팅 자료 가족 칸)'] },
     { k: '학생 · 사회초년생', life: '부모님 보험 아래 있는 경우가 많고, 처음 내 이름으로 드는 때입니다',
       look: ['부모님이 든 계약 확인', '실손', '작은 보험료로 진단비 기본'],
       talk: ['{고객}님, 부모님이 들어 주신 보험이 있는지 아세요?', '처음 내 이름으로 드는 거라면, 어떤 게 제일 걱정되세요?'],
@@ -594,14 +594,14 @@
   function bapdFill(o, ff) {
     var F = [];
     function f(c, t, where, act) { if (c) F.push({ t: t, where: where, act: act }); }
-    f(!o.ok, '전·후 만들기가 아직 안 열렸습니다', '🔀 전·후 만들기를 한 번 열어 주세요', "bapdSw('frmake')");
+    f(!o.ok, '컨설팅 자료가 아직 안 열렸습니다', '🔀 컨설팅 자료를 한 번 열어 주세요', "bapdSw('frmake')");
     if (o.ok) {
-      f(o.age === null || o.age === undefined, '나이 — 연령대별 길잡이가 서지 않습니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
-      f(!o.sex, '성별 — 💯 한장 보험료 비교에 꼭 필요합니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
-      f(o.inc === null || o.inc === undefined, '월 소득 — 적정 보험료 범위를 못 셉니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
-      f(o.exp === null || o.exp === undefined, '월 생활비 — 남는 돈을 못 셉니다', '🔀 전·후 만들기 › 고객 · 가족', "bapdSw('frmake')");
-      f(!o.nB, '지금 보험 — 빈 곳 · 넉넉한 곳이 안 보입니다', '🔀 전·후 만들기 › ① 지금 보험 넣기', "bapdSw('frmake')");
-      f(o.nB && o.noPremB, '보험료를 안 적은 계약 ' + (o.noPremB || 0) + '건 — 합계가 실제보다 작습니다', '🔀 전·후 만들기 › 계약마다 보험료', "bapdSw('frmake')");
+      f(o.age === null || o.age === undefined, '나이 — 연령대별 길잡이가 서지 않습니다', '🔀 컨설팅 자료 › 고객 · 가족', "bapdSw('frmake')");
+      f(!o.sex, '성별 — 💯 한장 보험료 비교에 꼭 필요합니다', '🔀 컨설팅 자료 › 고객 · 가족', "bapdSw('frmake')");
+      f(o.inc === null || o.inc === undefined, '월 소득 — 적정 보험료 범위를 못 셉니다', '🔀 컨설팅 자료 › 고객 · 가족', "bapdSw('frmake')");
+      f(o.exp === null || o.exp === undefined, '월 생활비 — 남는 돈을 못 셉니다', '🔀 컨설팅 자료 › 고객 · 가족', "bapdSw('frmake')");
+      f(!o.nB, '지금 보험 — 빈 곳 · 넉넉한 곳이 안 보입니다', '🔀 컨설팅 자료 › ① 지금 보험 넣기', "bapdSw('frmake')");
+      f(o.nB && o.noPremB, '보험료를 안 적은 계약 ' + (o.noPremB || 0) + '건 — 합계가 실제보다 작습니다', '🔀 컨설팅 자료 › 계약마다 보험료', "bapdSw('frmake')");
     }
     f(!(ff.job || []).length, '직업 — 직업별 길잡이가 서지 않습니다', '이 도우미 ① 고객 알기', 'bapdStep(0)');
     f(!(ff.worry || []).length, '걱정 · 돈 계획 — 니즈별 흐름이 서지 않습니다', '이 도우미 ② 니즈 듣기', 'bapdStep(1)');
@@ -609,7 +609,7 @@
     return F;
   }
   var BAPD_STEPS = [
-    { k: '고객 알기', ic: '👤', why: '같은 보험도 나이와 직업에 따라 먼저 볼 곳이 다릅니다. 숫자는 「전·후 만들기」 에 한 번만 적고 여기서는 읽기만 합니다.' },
+    { k: '고객 알기', ic: '👤', why: '같은 보험도 나이와 직업에 따라 먼저 볼 곳이 다릅니다. 숫자는 「컨설팅 자료」 에 한 번만 적고 여기서는 읽기만 합니다.' },
     { k: '니즈 듣기', ic: '💭', why: '방향은 고객이 한 말에서 나옵니다. 설계사가 먼저 상품을 말하면 고객은 듣지 않습니다 — 걱정부터 들어 주세요.' },
     { k: '빈 곳 보기', ic: '🔍', why: '지금 보험을 한 장으로 보면 넉넉한 곳과 빈 곳이 나란히 보입니다. 이 대비가 상담의 출발점입니다.' },
     { k: '방향 · 흐름 · 화법', ic: '🧭', why: '고객 정보와 니즈로 상담 방향을 잡고, 나이 · 직업 · 니즈에 맞는 흐름과 물을 말을 한 장으로 모읍니다.' },
@@ -633,7 +633,7 @@
   function bapdGuideHtml(o, ff) {
     var G = bapdGuide(o, ff || curFF()), tags = [];
     if (G.age) tags.push(G.age.t); G.jobs.forEach(function (j) { tags.push(j.k); }); G.needs.forEach(function (n) { tags.push(n.k); });
-    if (!tags.length) return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이</div><div class="bapd-none">나이 · 가족 · 지금 보험(전·후 만들기)을 채우면 맞춤 흐름 · 화법이 섭니다.</div></div>';
+    if (!tags.length) return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이</div><div class="bapd-none">나이 · 가족 · 지금 보험(컨설팅 자료)을 채우면 맞춤 흐름 · 화법이 섭니다.</div></div>';
     return '<div class="bapd-gbox" id="bapdGuide"><div class="bapd-q-t">🗺 맞춤 길잡이 <span>' + esc(tags.join(' · ')) + '</span></div>' +
       /* 연령대 한 줄은 ① 이 고객은 칸에 한 번만 (판 X827) */
       (false ? '<div class="bapd-life">👤 <b>' + esc(G.age.t) + '</b> — ' + (G.age.one || '') + ' <button type="button" class="btn btn-ghost bapd-mini" onclick="bapdAgeEdit()">✏️ 이 연령대 기준 고치기</button></div>' : '') +
@@ -658,10 +658,10 @@
       '<div class="bapd-q-t" style="margin-top:14px">➡️ 다음 걸음</div>' +
       '<div class="btn-row"><button type="button" class="btn btn-primary" onclick="bapdSw(\'bapd:sum\')">📄 AI 제안서 요약 →</button>' +
       '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'bapd:kakao\')">💬 카카오톡용 요약 →</button>' +
-      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 전·후 만들기로</button></div>';
+      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 컨설팅 자료로</button></div>';
   }
   function bapdGapHtml(o) {
-    if (!o.ok || !o.nB) return '<div class="bapd-none">지금 보험이 아직 없습니다 — 「🔀 전·후 만들기 › ① 지금 보험 넣기」 에서 증권 · KB 보장분석을 넣으면 여기 빈 곳이 섭니다.</div>' +
+    if (!o.ok || !o.nB) return '<div class="bapd-none">지금 보험이 아직 없습니다 — 「🔀 컨설팅 자료 › ① 지금 보험 넣기」 에서 증권 · KB 보장분석을 넣으면 여기 빈 곳이 섭니다.</div>' +
       '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 지금 보험 넣으러 가기</button></div>';
     var rows = o.rows || [], gap = rows.filter(function (r) { return r.g === 'D' || r.g === 'F'; }), full = rows.filter(function (r) { return r.g === 'A'; }), mid = rows.filter(function (r) { return r.g !== 'A' && r.g !== 'D' && r.g !== 'F'; });
     function em(L) { return L.length ? L.map(function (x) { return '<em class="g' + x.g + '">' + esc(x.t) + ' ' + x.g + (x.gt ? ' · ' + esc(x.gt) : '') + '</em>'; }).join(' ') : '—'; }
@@ -833,7 +833,7 @@
   /* ══ 🧠 이 고객 읽기 — 고를 것 없이 (판 X827) ══════════════════════════════════════════
      사장님 말씀 2026-12-12 「윤시현의 두뇌 너무 선택하고 쓸모없게 되있어, 선택없이 이 고객의 상황과 보험을
        풀어줘야지 우리가 뭘 선택하는게 아니라」.
-     ■ 칩을 고르는 다섯 걸음을 걷고, <b>전·후 만들기에 넣은 것</b>(고객 · 가족 · 지금 보험 · 해지 · 배서)만으로
+     ■ 칩을 고르는 다섯 걸음을 걷고, <b>컨설팅 자료에 넣은 것</b>(고객 · 가족 · 지금 보험 · 해지 · 배서)만으로
        위에서 아래로 한 장에 풀어 씁니다 — ① 이 고객은 ② 지금 보험은 ③ 바꾸면 ④ 그래서 이 고객에게 ⑤ 방향 · 흐름 · 화법
        ⑥ 아직 모르는 것 — 이렇게 물어보세요 ⑦ 공부할 것.
      ■ 걱정(니즈)은 <b>자료에서 읽습니다</b> — 읽은 까닭을 줄마다 같이 적어, 신입이 「왜 이 방향인가」 를 배웁니다.
@@ -872,7 +872,7 @@
   function bapdAsk(o, ff) {
     var A = [];
     function a(c, t, q, where) { if (c) A.push({ t: t, q: q, where: where || '' }); }
-    a(!o.ok, '전·후 만들기', '전·후 만들기를 한 번 열어 주세요 — 고객 · 가족 · 지금 보험을 저절로 읽습니다', 'frmake');
+    a(!o.ok, '컨설팅 자료', '컨설팅 자료를 한 번 열어 주세요 — 고객 · 가족 · 지금 보험을 저절로 읽습니다', 'frmake');
     if (o.ok) {
       a(o.age === null || o.age === undefined, '나이', '{고객}님, 실례지만 올해 연세가 어떻게 되세요?', 'frmake');
       a(!o.sex, '성별', '— 💯 한장 보험료 비교에 꼭 필요합니다', 'frmake');
@@ -890,8 +890,8 @@
   function bapdLostHtml() {
     var w = frameWin(), X = null, T = null, P = null;
     try { X = w && typeof w.bctAll === 'function' ? w.bctAll() : null; T = w && w.tally ? w.tally() : null; P = w && w.premCalc ? w.premCalc() : null; } catch (e) { X = null; }
-    if (!X || !T) return '<div class="bapd-none">전·후 만들기가 아직 안 열렸습니다.</div>';
-    if (!X.pols.length) return '<div class="bapd-none">아직 해지 · 배서로 고른 계약이 없습니다 — 전·후 만들기에서 계약마다 유지 · 배서 · 해지를 누르면 여기 빠지는 담보가 섭니다.</div>';
+    if (!X || !T) return '<div class="bapd-none">컨설팅 자료가 아직 안 열렸습니다.</div>';
+    if (!X.pols.length) return '<div class="bapd-none">아직 해지 · 배서로 고른 계약이 없습니다 — 컨설팅 자료에서 계약마다 유지 · 배서 · 해지를 누르면 여기 빠지는 담보가 섭니다.</div>';
     function nm(k) { try { return w.bctNm(k); } catch (e) { return k; } }
     function by(s) { return X.ks.filter(function (k) { try { return w.bctState(k, X.C) === s; } catch (e) { return false; } }); }
     var x = by('x'), h = by('h'), o2 = by('o'), d = P ? P.monD : null;
@@ -946,7 +946,7 @@
       me('네, 그래서 더 꼼꼼히 봐 드리고 싶었어요. 내시는 만큼 제대로 받으셔야 하니까요.');
     } else {
       me('{고객}님, 지금 들고 계신 보험 증권이나 보장분석 한 장 보여 주실 수 있으세요? 그걸 보면서 이야기하면 훨씬 쉬워요.');
-      tip('지금 보험을 아직 안 넣었습니다 — 전·후 만들기에 넣으면 이 대화가 그 고객 숫자로 다시 섭니다.');
+      tip('지금 보험을 아직 안 넣었습니다 — 컨설팅 자료에 넣으면 이 대화가 그 고객 숫자로 다시 섭니다.');
     }
     var rows = (o.rows || []), good = rows.filter(function (r) { return /^[AB]$/.test(r.g); }), bad = rows.filter(function (r) { return /^[DF]$/.test(r.g) && BAPD_RP_GAP[r.k]; })
       .sort(function (a, b) { return a.rate - b.rate; });
@@ -1013,7 +1013,7 @@
   };
   /* 맨 위 한 줄 — 이 고객을 한 문장으로 */
   function bapdOneLine(o, N, D) {
-    if (!o.ok) return '전·후 만들기를 열면 이 고객을 저절로 읽습니다.';
+    if (!o.ok) return '컨설팅 자료를 열면 이 고객을 저절로 읽습니다.';
     var A = bapdAgeOf(o.age), p = [];
     p.push((o.age !== null && o.age !== undefined ? o.age + '세' : '나이 모름') + (o.sex ? ' ' + o.sex : '') + (A ? ' · ' + A.t : ''));
     var kids = (o.fam || []).filter(function (f) { return /자녀|아들|딸/.test(f.rel); }).length; if (kids) p.push('자녀 ' + kids + '명');
@@ -1043,7 +1043,7 @@
       : '<div class="bapd-none">자료만으로는 먼저 볼 걱정이 안 읽힙니다 — 나이 · 가족 · 지금 보험을 넣으면 섭니다. 아래 질문으로 먼저 들어 보세요.</div>';
     var s5 = '<div class="bapd-q-t">고객에게 묻기 전에는 <b>모르는 것</b> <span>— 지어 채우지 않습니다. 이렇게 물어보세요</span></div><div class="bapd-ask">' +
       ask.map(function (x) { return '<div><b>' + esc(x.t) + '</b><span>' + (/^—/.test(x.q) ? esc(x.q) : '💬 ' + esc(fill(x.q))) + '</span>' +
-        (x.where ? '<button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'' + x.where + '\')">🔀 전·후 만들기에 적기</button>' : '') + '</div>'; }).join('') + '</div>' +
+        (x.where ? '<button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'' + x.where + '\')">🔀 컨설팅 자료에 적기</button>' : '') + '</div>'; }).join('') + '</div>' +
       '<details class="bapd-more"><summary>📝 들은 것이 있으면 적어 두기 <small>(안 적어도 됩니다 — 📄 제안서 요약 · 💬 카톡에 같이 갑니다)</small></summary>' +
       (cards.length ? '<label class="bapd-wide">📝 상담카드에서 가져오기 <select id="bapdCard" onchange="bapdCardPick(this.value)"><option value="">— 상담카드 (' + cards.length + '장) —</option>' +
         cards.map(function (c, i) { return '<option value="' + i + '"' + (String(S.ff.card) === String(i) ? ' selected' : '') + '>' + esc(c.name || ('상담카드 ' + (i + 1))) + '</option>'; }).join('') + '</select></label>' : '') +
@@ -1054,9 +1054,9 @@
       '<div class="bapd-q-t" style="margin-top:14px">➡️ 다음 걸음</div>' +
       '<div class="btn-row"><button type="button" class="btn btn-primary" onclick="bapdSw(\'bapd:sum\')">📄 AI 제안서 요약 →</button>' +
       '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'bapd:kakao\')">💬 카카오톡용 요약 →</button>' +
-      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 전·후 만들기로</button></div>';
+      '<button type="button" class="btn btn-ghost" onclick="bapdSw(\'frmake\')">🔀 컨설팅 자료로</button></div>';
     return '<div class="bapd-lead">🧠 <b>윤시현의 두뇌 — 이 고객을 읽었습니다.</b> 고를 것 없이 위에서 아래로 읽으세요. ' +
-      '전·후 만들기에 넣은 고객 · 가족 · 지금 보험 · 해지 · 배서를 <b>그대로 읽어</b> 풀었고, 자료로 모르는 것은 <b>지어 채우지 않고</b> 「이렇게 물어보세요」 로 둡니다.</div>' +
+      '컨설팅 자료에 넣은 고객 · 가족 · 지금 보험 · 해지 · 배서를 <b>그대로 읽어</b> 풀었고, 자료로 모르는 것은 <b>지어 채우지 않고</b> 「이렇게 물어보세요」 로 둡니다.</div>' +
       '<div class="bapd-one" id="bapdOne">📌 ' + esc(bapdOneLine(o, E.N, D)) + (D && D.line ? '<br><b>🧭 ' + rich(fill(D.line)) + '</b>' : '') + '</div>' +
       bapdSec(0, '👤', '이 고객은', s0, '<button type="button" class="btn btn-ghost bapd-mini" onclick="bapdSw(\'frmake\')">🔀 거기서 고치기</button>') +
       bapdSec(1, '🛡', '지금 보험은', bapdGapHtml(o)) +
@@ -1235,13 +1235,13 @@
   function kimHtml() {
     var ok = !!kimFw();
     return '<div class="card bapd-kim" id="bapdKim"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">🖼 한 장 그림 — 보험이 이렇게 바뀌어요</div>' +
-      '<div class="bapd-fine">전·후 만들기에 넣은 보험 그대로 — 점수 · 보험료 · 빠지는 것 · 만나서 볼 것. <b>📋 이미지 복사</b> 하고 카톡 대화창에 붙여 넣으면 바로 갑니다.</div>' +
+      '<div class="bapd-fine">컨설팅 자료에 넣은 보험 그대로 — 점수 · 보험료 · 빠지는 것 · 만나서 볼 것. <b>📋 이미지 복사</b> 하고 카톡 대화창에 붙여 넣으면 바로 갑니다.</div>' +
       (ok ? '<div class="bapd-kim-bt"><button type="button" class="btn btn-primary bapd-kim-kk" onclick="bapdKim(\'share\')">📤 카톡으로 보내기</button>' +
         '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'copy\')">📋 이미지 복사</button>' +
         '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'save\')">💾 저장</button>' +
         '<button type="button" class="btn btn-ghost" onclick="bapdKim(\'make\')">↻ 다시</button></div>' +
         '<div class="bapd-kim-im" id="bapdKimIm"><p class="bapd-fine">그림을 만드는 중…</p></div>' :
-        '<div class="bapd-fine">아직 그림을 만들 보험이 없습니다 — 🔀 전·후 만들기에 지금 보험이나 제안서를 넣으면 여기에 그림 한 장이 섭니다. 아무 숫자도 만들지 않습니다.</div>') +
+        '<div class="bapd-fine">아직 그림을 만들 보험이 없습니다 — 🔀 컨설팅 자료에 지금 보험이나 제안서를 넣으면 여기에 그림 한 장이 섭니다. 아무 숫자도 만들지 않습니다.</div>') +
       '</div></div>';
   }
   function kimMake() {
