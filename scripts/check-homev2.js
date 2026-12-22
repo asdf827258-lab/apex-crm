@@ -1846,6 +1846,12 @@ console.log('\n[X1092] 🌱 300클럽 — 신입(위촉 6개월 이내)은 하�
   const sw = 걷기(SRC);
   is(!/branch_manager' \? 40 : 30/.test(sw) && !/C6_MON_GOAL/.test(sw) && /function c6Goal\(\) \{ return c6Club\(\)\.day; \}/.test(sw) && (sw.match(/day: 15, mon: 300/g) || []).length === 1 && /var goal = c6Club\(\)\.day;/.test(sw) && /var goal = c6Club\(\)\.mon;/.test(sw),
     '기준은 c6Club 한 곳 — 하루 목표 두 곳(c6Data · c6Goal) · 한 달 목표(c6Mon)가 다 그것을 부름 (예전 쌍둥이 40 : 30 없음 · 5번)');
+  /* 🌱 판 X1122 — 300클럽 교육 점수 = 포스터 그대로(교과서 300클럽 장 data-c3 와 같은 값) · 점수를 묻는 곳은 c6EdP 하나 */
+  const BK = fs.readFileSync(path.join(ROOT, 'app/sinip-book.html'), 'utf8'), bk = k => +((BK.match(new RegExp('data-c3="' + k + '">(\\d+)P')) || [])[1]);
+  const E3 = (sw.match(/var C6_EDU300 = \{ half: \{ t: '반나절', p: (\d+) \}, full: \{ t: '종일', p: (\d+) \}, event: \{ t: '행사 · CIS', p: (\d+) \} \};/) || []).slice(1).map(Number);
+  is(E3.length === 3 && E3[0] === bk('eduh') && E3[1] === bk('eduf') && E3[2] === bk('event'), '(판 X1122) 300클럽 교육 점수 = 교과서 포스터 값 — 반나절 ' + E3[0] + ' · 종일 ' + E3[1] + ' · 행사 ' + E3[2] + ' ← 교과서 ' + [bk('eduh'), bk('eduf'), bk('event')].join(' · '));
+  is((sw.match(/C6_ACT\.edu\.p/g) || []).length === 3 && /function c6EdP\(e\) \{ return c6Club\(\)\.id === 'c300' \? C6_EDU300\[c6EdK\(e\)\]\.p : C6_ACT\.edu\.p; \}/.test(sw) && !/\* C6_ACT\.edu\.p|C6_ACT\.edu\.p \*/.test(sw),
+    '(판 X1122) 교육 점수는 c6EdP 한 곳 — 「n × 10P」 로 따로 세는 자리 없음 (600클럽 안내 글 두 자리만 C6_ACT.edu 를 읽음)');
   is(/apex_c6_start_v1/.test(sw) && !/(key|token|secret|rrn|passw|credential)/i.test('apex_c6_start_v1'), '위촉일은 apex_ 칸 — 본인 기기끼리 따라감(apex-kv-sync · 막는 말이 안 듦)');
 }
 
