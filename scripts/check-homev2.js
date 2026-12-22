@@ -61,7 +61,12 @@ const MISNOW = /class="mis-now">(?:(?!class="mis-now")[\s\S]){0,6000}?<div class
 const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const JS = ['app/hm-door.js', 'app/hm-tamsg.js', 'ta-open.js', 'ta-msg.js', 'app/apex-grow.js']
   .map(p => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch (e) { return ''; } }).join('\n');
-const 걷기 = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
+/* ⚠ 판 X1120 — <b>HTML 쪽지(&lt;!-- --&gt;)도 걷어 냅니다.</b>
+   이 자가 세는 것은 「옛 홈이 HOME_V2 를 <b>부르는</b> 자리」 입니다. 그런데 걷어 내는 것이
+   /* *&#47; 뿐이라, 스크립트를 싣는 줄 위에 「HOME_V2 의 문으로 부릅니다」 라고 <b>쪽지</b>를
+   한 줄 적었더니 그것까지 세어 울었습니다 — 부르지도 않는 글자에 빨간불입니다 (8번).
+   ⚠ 느슨해지지 않습니다 — 진짜 부르는 자리를 하나 더 두면 여전히 웁니다(되돌려 보고 확인). */
+const 걷기 = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
 const sc = 걷기(SRC);
 /* 판 X526 — 사장님이 고르신 「같은 서버 문 한 줄」: 「DB · 업적관리」 가 쓰는 pipeline_save 를 부르는 자리 <b>하나</b>만 빼고 본다 */
 const PEX_RPC = ".rpc('pipeline_save', { p_id: id, p: patch })";

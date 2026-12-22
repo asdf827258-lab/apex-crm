@@ -6310,6 +6310,18 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, qh: qh, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
+    /* 🙋 판 X1120 — 🤖 비서 화면 「따라가기」(app/biseo-follow.js) 가 <b>600클럽을 그대로 부르도록</b> 낸 문입니다.
+       사장님 말씀 (2026-12-20) 「본체 crm과 협업해서 만들어봐 지금 기능들 다 만들어놓았단 말이야」.
+       ★ <b>새로 세는 자를 만들지 않습니다</b> (5번) — 점수도 목표도 하루 줄도 여기 있는 그 함수가 답합니다.
+         따라가기는 한 톨도 따로 세지 않고, 「했어요」 는 c6Did · c6EdCk 를 부릅니다.
+       ★ 함수를 옮기거나 베끼지 않았습니다 — <b>부르는 문만</b> 냈습니다.
+       ⚠ c6Ld · c6Sv 의 열쇠는 「apex_c6_day_<b>누구</b>_날짜」 라 밖에서 흉내 내면 <b>다른 줄에 적습니다</b>.
+         그래서 반드시 이 문으로 들어와야 합니다 (5번). */
+    c6Data: function () { return c6Data(); }, c6Td: function () { return c6Td(); },
+    c6Day: function (ds) { return c6Day(ds); }, c6EdDay: function (ds) { return c6EdDay(ds); },
+    c6SnsDay: function (ds) { return c6SnsDay(ds); }, c6How: function (a, k) { return c6How(a, k); },
+    c6Ld: function (ds) { return c6Ld(ds); }, c6Sv: function (ds, o, nu) { return c6Sv(ds, o, nu); },
+    c6Tamin: function () { return C6_TAMIN; }, c6ActAll: function () { return C6_ACT; },
     c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6EdCk: c6EdCk, c6EdAdd: c6EdAdd, c6EdDel: c6EdDel, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Start: c6StartSet, c6Club: function (td) { return c6Club(td); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,
