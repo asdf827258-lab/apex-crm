@@ -2794,6 +2794,30 @@
     #s11 .slide-content.chapter-cover>div:first-child{margin-top:9vh}
     #s11 .pk-say{margin-top:30px;font-size:22px;line-height:1.6;color:#e7eefc;font-family:'Noto Serif KR',serif}
     #s11 .pk-say strong{color:#d6b66e;font-weight:700}
+    /* 판 X1130 — 폰에서 13장이 깨졌다(라이브 아이폰): 세 칸이 가로로 붙어 한두 글자씩 끊기고, 맨 위 띠가 위 메뉴에 가리고,
+       마지막 한 줄이 아래 넘김 막대에 덮였다. 폰에서는 세 칸을 위아래 한 줄씩(번호 · 때 · 무엇)으로 쌓고 위아래에 자리를 둔다 */
+    @media (max-width:760px){
+      #s11 .slide-content.chapter-cover{justify-content:flex-start !important;padding:88px 18px 100px !important}
+      #s11 .slide-content.chapter-cover>div:first-child{margin-top:0}
+      #s11 .ch-tag{display:none !important}
+      #s11 .ch-title{font-size:clamp(22px,6.6vw,30px) !important;line-height:1.3 !important;margin-bottom:0 !important}
+      #s11 .pk3{grid-template-columns:1fr;gap:8px;margin-top:16px}
+      #s11 .pk{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 14px}
+      #s11 .pk i{position:static;transform:none;grid-row:1 / span 3;display:flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:13px;line-height:1}
+      #s11 .pk em{font-size:12px;letter-spacing:.04em}
+      #s11 .pk b{font-size:17px;margin-top:1px}
+      #s11 .pk span{font-size:13px;line-height:1.4;margin-top:2px}
+      #s11 .pk-say{margin-top:14px;font-size:15px;line-height:1.55}
+    }
+    /* 키 작은 폰(아이폰 사파리 664px 안팎) — 칸의 풀이 한 줄을 접어 마지막 한 줄이 아래 띠에 안 덮이게 */
+    @media (max-width:760px) and (max-height:760px){
+      #s11 .pk span{display:none}
+    }
+    @media (max-width:760px) and (max-height:620px){
+      #s11 .slide-content.chapter-cover{padding-top:98px !important;padding-bottom:96px !important}
+      #s11 .ch-title{font-size:20px !important}
+      #s11 .pk3{gap:6px;margin-top:12px} #s11 .pk{padding:6px 12px} #s11 .pk em{font-size:11px} #s11 .pk b{font-size:15px} #s11 .pk-say{font-size:13px;margin-top:8px;line-height:1.5}
+    }
     #s12 .pa{margin-top:22px;display:flex;flex-direction:column;gap:8px}
     #s12 .pa-h,#s12 .pa-row{display:grid;grid-template-columns:170px 1fr 1.25fr;gap:10px}
     #s12 .pa-h>div{font-size:16px;font-weight:800;padding:8px 16px}

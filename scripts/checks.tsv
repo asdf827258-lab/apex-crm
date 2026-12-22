@@ -722,3 +722,4 @@ web	check-one600	node scripts/check-one600.js
 web	💡 가족 설계 업셀링 두 장 — 출처 있는 치료 확률 · 1만 원당 받는 돈 · 가장이 받았을 때 셋 중 고르기 (판 X1125)	node scripts/check-upsell.js
 fast	💎 보험의 핵심 · 그냥 든 보험과 보장자산 한 장 — 핵심 세 칸 · 비교 여섯 줄 · 출처 없는 숫자 · AI 머리글 (판 X1128)	node scripts/check-coreasset.js
 web	🤝 TFA 고객용 12장 · 설계사용 25장 — 장 수 · 글꼴이 파일 안에 · tnum 은 화면만 · 비과세 장마다 요건 충족 · 보험료 장마다 심사 결과 · 숫자 저장 · 전송 없음 · 국민연금 비워 시작 · 숫자를 넣으면 비교 · 빈칸이 바뀌나 · 없는 나이는 KDB 숫자 안 만드나 · 입력 중 Enter 로 안 넘어가나 (판 X1129)	node scripts/check-tfadeck.js
+web	📱 13장 「보험의 핵심」 이 폰에서도 서나 — 세 칸이 위아래로 · 제목과 마지막 한 줄이 위 메뉴 · 아래 넘김 막대에 안 덮이나 · PC 는 그대로 (판 X1130 · 사장님 말씀 2026-12-22 「응 폰도 고치고」)	node scripts/check-corephone.js
