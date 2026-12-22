@@ -1,4 +1,4 @@
-# 참나무 생갈비 메뉴 판 2장 — 11 메뉴·가격 한눈에 · 12 고기 네 가지
+# 참나무 생갈비 메뉴 판 — 08 메뉴·가격 한눈에 (업체 사진은 안 씀 · 2026-12-22 「업체 사진 빼기」)
 # 가격 = 네이버 플레이스 「참나무 생갈비 순천본점」 업체 메뉴 (2026.12.22 에 읽음)
 # 중량 = 업체가 올린 메뉴판 사진 · 사이드 = 사장님이 찍은 벽 메뉴판(92)과 업체 메뉴판 사진이 같음
 # ⚠ 업체 메뉴판 사진(2025.9)엔 고기 16,000원, 플레이스 메뉴엔 17,000원 — 플레이스 값을 적고 「바뀔 수 있어요」. 지어내지 않음.
@@ -43,19 +43,5 @@ def board():
     box(L,'식사 · 후식',[('냉면정식','8,000'),('후식냉면','5,000'),('후식라면','4,000'),('누룽지','2,000'),('된장국','2,000'),('공기밥','1,000')])
     box(R,'술 · 음료',[('소주','5,000'),('맥주','5,000'),('복분자','15,000'),('음료','2,000')])
     return im
-def gallery():
-    im,d=base('MEAT','고기는 딱 네 가지')
-    items=[('m_돼지생갈비.img','돼지생갈비','200g · 17,000원'),('m_생삼겹.img','생삼겹','150g · 17,000원'),
-           ('m_생목살.img','생목살','150g · 17,000원'),('m_생닭발.img','생닭발','250g · 19,000원')]
-    L,G=52,20; cw=(W-2*L-G)//2; ch=(W-212-100-G)//2
-    for i,(f,n,pr) in enumerate(items):
-        x=L+(i%2)*(cw+G); y=212+(i//2)*(ch+G)
-        d.rounded_rectangle((x,y,x+cw,y+ch),radius=14,fill=(255,255,255),outline=LINE,width=2)
-        p=ImageOps.fit(load(BIZ+f),(cw-16,ch-96),Image.LANCZOS)
-        m=Image.new('L',p.size,0); ImageDraw.Draw(m).rounded_rectangle((0,0,p.width-1,p.height-1),radius=10,fill=255); im.paste(p,(x+8,y+8),m)
-        d.text((x+24,y+ch-62),n,font=P('Bold',30),fill=INK); d.text((x+cw-24,y+ch-58),pr,font=P('Black',26),fill=RED,anchor='ra')
-    d.text((W/2,W-80),'고기 사진 : 업체 메뉴 사진 (네이버 플레이스)',font=P('Medium',17),fill=GREY,anchor='mm')
-    return im
-board().convert('RGB').save(OUT+'11_메뉴_가격.jpg',quality=94)
-gallery().convert('RGB').save(OUT+'12_고기_네가지.jpg',quality=94)
+board().convert('RGB').save(OUT+'08_메뉴_가격.jpg',quality=94)
 print('ok')
