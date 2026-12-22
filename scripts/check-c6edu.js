@@ -10,7 +10,8 @@
      [4] ★ 자비스 권유 — 오늘 안 간 교육이 있으면 맨 앞 줄 「🎓 교육 n번 참석」
      [5] 일정 넣기 — 날짜 · 시각 · 이름을 적고 누르면 목록에 서고 내 설정(apex_c6edu_v1)에 담김 · 이름이 비면 안 담김 · ✕ 로 지움
      [6] ★★ 단계 줄에 증권전달 칸 — 증권 전달일이 없으면 단계만 바꾸지 않고 DB 통합 CRM 고치기 창(날짜 칸)을 엶 · 서버에 안 씀
-     [7] 누르는 것 44px 이상 · 글 13px 이상 · 콘솔 에러 0건 */
+     [7] 누르는 것 44px 이상 · 글 13px 이상 · 콘솔 에러 0건
+     [8] ★★ 판 X1119 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로(반나절 5 · 종일 15 · 행사 15) · 600클럽은 10P 그대로 */
 const { chromium } = require('playwright');
 const CLK = require('./lib-clock.js');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -147,6 +148,38 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* [7] */
     a = await read();
     is(a.small === 0 && a.tiny === 0, '[7] 교육 칸 — 누르는 것 44px · 글 13px 이상 (작은 것 ' + a.small + ' · 잔 글 ' + a.tiny + ')');
+    /* [8] 🌱 판 X1119 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로: 반나절 5P · 종일 15P · 행사(CIS) 15P */
+    await page.evaluate(td => {
+      const d = new Date(td + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 2);
+      localStorage.setItem('apex_c6_start_v1', d.toISOString().slice(0, 10));
+      localStorage.setItem('apex_c6edu_v1', JSON.stringify([{ id: 'f1', d: td, tm: '09:00', t: '신입 종일 과정', k: 'full' }, { id: 'f2', d: td, tm: '', t: '예전 일정(길이 없음)' }]));
+      go('c600');
+    }, TD);
+    await page.waitForTimeout(500);
+    let s0 = await read();
+    const s0rows = await page.evaluate(() => [...document.querySelectorAll('#c6pg .c6ed-r .c6ed-k')].map(e => e.textContent));
+    const sel = await page.evaluate(() => [...document.querySelectorAll('#c6edK option')].map(o => o.textContent));
+    is(s0rows.join('|') === '종일 15P|반나절 5P' && sel.join('|') === '반나절 5P|종일 15P|행사 · CIS 15P', '[8] 300클럽 — 일정마다 길이 · 점수가 섬(길이 없는 예전 일정은 반나절 5P) · 넣을 때 고르는 칸 — ' + s0rows.join(' · ') + ' / ' + sel.join(' · '));
+    const sAdv = await page.evaluate(() => { const r = document.querySelector('#c6pg .c6s-r > div'); return r ? r.textContent.replace(/\s+/g, ' ').trim() : ''; });
+    is(/^🎓 교육 2번 참석\s*\+20P/.test(sAdv), '[8] 권유 맨 앞 「🎓 교육 2번 참석 +20P」(15 + 5) — ' + sAdv);
+    await page.evaluate(() => HOME_V2.c6EdCk('f1')); await page.waitForTimeout(400);
+    let s1 = await read();
+    is(s1.today === s0.today + 15 && s1.mon === s0.mon + 15 && /\+15P/.test(s1.head), '[8] 종일 ✓ = +15P — 오늘 ' + s0.today + '→' + s1.today + ' · 달 ' + s0.mon + '→' + s1.mon + ' · ' + s1.head);
+    await page.evaluate(() => HOME_V2.c6EdCk('f2')); await page.waitForTimeout(400);
+    let s2 = await read();
+    is(s2.today === s1.today + 5 && /\+20P/.test(s2.head), '[8] 반나절 ✓ = +5P — ' + s2.today + ' · ' + s2.head);
+    await page.fill('#c6edD', TD); await page.fill('#c6edN', 'CIS 행사'); await page.selectOption('#c6edK', 'event'); await page.evaluate(() => document.querySelector('.c6ed-add .mini').click()); await page.waitForTimeout(400);
+    const sL = await page.evaluate(() => JSON.parse(localStorage.getItem('apex_c6edu_v1') || '[]').find(e => e.t === 'CIS 행사'));
+    is(!!sL && sL.k === 'event', '[8] 고른 길이가 일정에 담김 — ' + JSON.stringify(sL));
+    await page.evaluate(() => { localStorage.removeItem('apex_c6_start_v1'); go('c600'); }); await page.waitForTimeout(500);
+    let s3 = await read();
+    const s3k = await page.evaluate(() => ({ k: document.querySelectorAll('#c6pg .c6ed-k').length, sel: !!document.getElementById('c6edK') }));
+    is(s3.today === s2.today - 20 + 20 && /\+20P/.test(s3.head) && s3k.k === 0 && !s3k.sel, '[8] 위촉일을 지우면(600클럽) 다시 한 번 10P — 둘 ✓ = +20P · 길이 칸 안 섬 — ' + s3.head);
+    await page.evaluate(([td, nx]) => {
+      localStorage.setItem('apex_c6edu_v1', JSON.stringify([{ id: 'e1', d: td, tm: '14:00', t: '손해보험 트렌드' }, { id: 'e2', d: td, tm: '', t: 'TA 콜 연습' }, { id: 'e3', d: nx, tm: '09:30', t: '상담 롤플레잉' }]));
+      go('c600');
+    }, [TD, nxt]);
+    await page.waitForTimeout(400);
     /* [6] */
     const sg = await page.evaluate(() => [...document.querySelectorAll('#c6pg .c6r-st')].map(e => [...e.querySelectorAll('button')].map(x => x.textContent)));
     is(sg.length > 0 && sg.every(r => r.join(',') === 'TA,AP,PC,증권전달'), '[6] 단계 줄 넷 — ' + JSON.stringify(sg[0]));
