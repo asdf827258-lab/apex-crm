@@ -172,7 +172,7 @@ function bctRecoOpen() {
   o.querySelector('iframe').src = bctRecoUrl(); o.style.display = 'flex';
 }
 function bctRecoClose() { var o = document.getElementById('bctReco'); if (o) { o.style.display = 'none'; o.querySelector('iframe').src = 'about:blank'; } }
-window.baRecoClose = bctRecoClose;   /* 추천 화면의 「← 전·후 만들기」 가 부른다 */
+window.baRecoClose = bctRecoClose;   /* 추천 화면의 「← 컨설팅 자료」 가 부른다 */
 
 /* ══ 📋 빠진 보장 한눈에 — 골라서 💯 한장 보험료 비교 (판 X818) ══════════════════════
    사장님 말씀 (2026-12-11) 「빠진 보험 보장들을 총 정리해서 한번에 띄우고
