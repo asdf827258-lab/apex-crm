@@ -25,14 +25,18 @@ node scripts/scan.js --fast      # 본체가 지금 어떤 꼴인가 — 몇 초
 
 앞의 둘은 브라우저를 안 띄워 **몇 초**면 끝납니다. 고치는 중에 계속 돌리십시오.
 
-CI 전체는 **5~7분** 걸립니다 — `scripts/checks.tsv` 에 적힌 점검을 여섯 갈래로
-나눠 동시에 돕니다. **몇 가지인지는 여기 안 적습니다** — 점검을 하나 넣을 때마다
-이 줄이 낡아 거짓말이 됩니다. 세시려면 `node scripts/run-checks.js --list`.
+CI 전체는 **15분 안팎** 걸립니다 — `scripts/checks.tsv` 에 적힌 점검을 여러 갈래로
+나눠 동시에 돕니다. **몇 가지인지도, 몇 갈래인지도 여기 안 적습니다** — 점검을 하나 넣을
+때마다 이 줄이 낡아 거짓말이 됩니다. 세시려면 `node scripts/run-checks.js --list`,
+갈래 수는 `--plan`. ★ 갈래 수는 `run-checks.js` 의 `PER_SHARD`(한 갈래에 몇 개까지) 한 줄이
+정하고, CI 가 그것을 물어 그만큼 띄웁니다 — 여섯으로 못 박아 두었다가 한 갈래가 93개가 되어
+25분 제한에 잘린 적이 있습니다 (2026-12-22 · 판 X1131 · `check-cilist` 가 지킵니다).
 문법이 깨졌으면 **30초** 만에 빨간불이 뜹니다(빠른 갈래가 먼저 돕니다).
 
 ```bash
 node scripts/run-checks.js --group fast     # 브라우저 없는 것만 — 몇 초
-node scripts/run-checks.js --shard 3/6      # CI 의 3번 갈래만 그대로
+node scripts/run-checks.js --plan           # CI 가 몇 갈래로 나누나
+node scripts/run-checks.js --shard 3/14     # CI 의 3번 갈래만 그대로 (뒤 수는 --plan 의 답)
 node scripts/run-checks.js --only nav,공지   # 이름에 그 글자가 든 것만
 ```
 
@@ -458,8 +462,8 @@ node scripts/check-twins.js && node scripts/check-sane.js        # ⑤ 붙인 �
 
 ### 값
 
-PR 하나에 CI **5~7분**(전에는 22분이었습니다 — 점검을 여섯 갈래로 나눴습니다).
-세 세션이면 PR 셋이 **동시에** 돌아 시계로는 그대로 5~7분입니다.
+PR 하나에 CI **15분 안팎**(한 줄로 세우면 한 시간이 넘습니다 — 점검을 여러 갈래로 나눕니다).
+세 세션이면 PR 셋이 **동시에** 돌아 시계로는 그대로 15분 안팎입니다.
 다만 병합은 한 줄로 서므로, 두 번째부터는 `git merge origin/main` 뒤 CI 를
 한 판 더 돕니다 — 그래도 예전 한 판보다 짧습니다.
 
