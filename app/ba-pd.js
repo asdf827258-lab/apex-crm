@@ -55,8 +55,8 @@
   }
   function swHtml(cur) {
     if (cur === 'bapd' || cur === 'bojang') cur = 'bapd:' + (cur === 'bojang' ? 'brain' : S.view);
-    var h = '<div class="bapd-sw" role="tablist" aria-label="보장분석 전&amp;후 만들기">' +
-      '<span class="bapd-sw-t">보장분석 전&amp;후 만들기 ›</span>';
+    var h = '<div class="bapd-sw" role="tablist" aria-label="보장분석 컨설팅 자료">' +
+      '<span class="bapd-sw-t">보장분석 컨설팅 자료 ›</span>';
     BAPD_SW.forEach(function (s) {
       h += '<button type="button" role="tab" class="bapd-sw-b' + (s.id === cur ? ' on' : '') +
         '" aria-selected="' + (s.id === cur) + '" onclick="bapdSw(\'' + s.id + '\')">' + s.ic + ' ' + s.t + '</button>';
@@ -73,9 +73,50 @@
     try { var bar = w && w.document.querySelector('.bar'); if (bar) top = Math.round(bar.getBoundingClientRect().bottom); } catch (e) {}
     if (box) box.style.top = Math.max(40, top) + 'px';
   }
+  /* 🩺 판 X1115 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 보장분석 전&후 자료만들기에도 넣어주고, 그걸, 오른쪽 메뉴칸에다가 넣어줘
+     … 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
+     세 화면을 <b>새로 만들지 않고</b> 본체의 그 화면(renderToolPage)을 이 안 칸(#baSub)에 그대로 그립니다 — 두 벌이면 한쪽만 고쳐집니다 (5번).
+     표는 이 한 곳 — 오른쪽 메뉴(ba-work.js)도 이것을 가리킵니다(baParentSub). */
+  var BA_IN = {
+    med_disclosure: { ic: '🩺', t: '알릴의무' },
+    ref_hidden:     { ic: '💰', t: '보험금 찾아줌' },
+    ref_underwrite: { ic: '⚠️', t: '예외질환 인수확인' }
+  };
+  window.BA_IN = BA_IN;
+  function inCss() {
+    if (document.getElementById('bapdInCss')) return;
+    var st = document.createElement('style'); st.id = 'bapdInCss';
+    st.textContent = '.bapd-inbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #E5E8EB}' +
+      '.bapd-inbar .btn{min-height:44px}.bapd-inbar b{font-size:17px;color:#191F28}.bapd-inbar span{font-size:13px;color:#6B7684}';
+    document.head.appendChild(st);
+  }
+  function inBar(tab) {
+    inCss();
+    var x = BA_IN[tab];
+    return '<div class="bapd-inbar"><button type="button" class="btn btn-ghost" onclick="baSubClose()">← 보장분석 컨설팅 자료로</button>' +
+      '<b>' + x.ic + ' ' + esc(x.t) + '</b><span>적어 두신 고객 · 보험은 그대로 있습니다</span></div>';
+  }
+  /* 같은 화면이 바깥(#dynPane)에도 그려져 있으면 id(card_… · res_…)가 두 벌이 되어 「생성하기」 가 바깥 칸에 씁니다 — 겹치면 바깥 것을 비웁니다 */
+  function dupClear(box) {
+    try {
+      var d = document.getElementById('dynPane'); if (!d || !box) return;
+      var ids = box.querySelectorAll('[id]'), i;
+      for (i = 0; i < ids.length; i++) if (d.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(ids[i].id) : ids[i].id))) { d.innerHTML = ''; return; }
+    } catch (e) {}
+  }
   window.baSubOpen = function (tab) {
     try { keepInputs(); } catch (e) {}
     tab = viewOf(tab);
+    if (BA_IN[tab]) {
+      if (!baOn() && typeof openBa === 'function') openBa();
+      var bx = document.getElementById('baSub'); if (!bx) { if (typeof go === 'function') go(tab); return; }
+      bx.innerHTML = inBar(tab) + ((typeof renderToolPage === 'function') ? renderToolPage(tab) : '');
+      bx.classList.add('on'); bx.scrollTop = 0; bx.setAttribute('data-tab', tab);
+      dupClear(bx);
+      var w2 = frameWin(); try { if (w2) { w2.BA_SUB = tab; if (w2.baTabsPaint) w2.baTabsPaint(); } } catch (e) {}
+      fitTop(); setTimeout(fitTop, 300);
+      return;
+    }
     if (tab !== 'bapd') return;
     if (!baOn() && typeof openBa === 'function') openBa();
     var box = document.getElementById('baSub'); if (!box) { if (typeof go === 'function') go(tab); return; }
@@ -1685,7 +1726,7 @@
   function exListHtml() {
     var L = (S.parts || []).filter(function (p) { return p.slot === 'pr'; });
     if (!L.length) return '';
-    return '<div class="card" style="margin-top:12px"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">📋 제안서에서 그대로 떠 온 담보 ' + L.length + '개</div>' +
+    return '<div class="card" style="margin-top:12px"><div class="card-body"><div class="bapd-line" style="font-size:var(--t5)">📋 제안서에서 그대로 떠 온 담보 — 제안서 ' + L.length + '개</div>' +
       L.map(function (p) {
         var e = p.ex || {}, n = (e.rows || []).length, t = [e.sum ? '[담보 표]\n' + e.sum : '', e.pay ? '[받는 돈(지급금액)]\n' + e.pay : '', e.det ? '[담보별 조건]\n' + e.det : ''].filter(Boolean).join('\n\n');
         return '<details class="bapd-ex"><summary>📄 ' + esc(p.name) + (e.title ? ' · ' + esc(e.title) : '') + ' — ' + (t ? '담보 ' + n + '줄' : '<em>' + (p.img ? '그림 PDF — 글로 못 뜸' : '표를 못 찾음') + '</em>') + '</summary>' +
@@ -1879,7 +1920,7 @@
       var MT = { brain: ['🧠 윤시현의 두뇌', '팩트파인딩을 넣으면 상담 방향(유형 · 출발 금액 · 상담 순서 · 처음 물을 말)을 잡아 드립니다.'],
                  sum: ['📄 AI 제안서 요약', '보장분석 · 제안서를 넣으면 두뇌가 잡은 방향대로 16:9 설명자료(대본 포함)를 만듭니다.'],
                  kakao: ['💬 카카오톡용 요약', '제안서마다 고객에게 보낼 카톡 한 통 — 담보 · 받는 돈 · 조건을 원문과 대 봅니다.'] };
-      TAB_META.bapd = { tag: '보장분석 전&후 만들기',
+      TAB_META.bapd = { tag: '보장분석 컨설팅 자료',
         get title() { return (MT[S.view] || MT.brain)[0]; }, get desc() { return (MT[S.view] || MT.brain)[1]; } };
     }
     /* 🧹 걷은 칸 → 새 자리 (판 X787) — go() 맨 앞이 이 한 표만 봅니다. 메뉴 · 홈 · 고객 · 지도 · 성장 단추가 옛 이름을 불러도 여기로 */
