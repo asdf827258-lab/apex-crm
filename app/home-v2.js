@@ -763,6 +763,13 @@
       '.hv2 .wkd button small{font-size:12px;font-weight:800;color:var(--blue);line-height:1}',
       '.hv2 .wkd button.on small{color:#9EC5FF}',
       '.hv2 .wkp{font-size:14px;line-height:1.55;color:var(--sub);margin:0 0 10px}',
+      /* 🗺 판 X1132 — 이번 주 줄 밑 「그 동네 들를 분」. 줄 하나를 더 쓰므로 <b>작게 쓰지 않습니다</b>
+         (판 X1071 글씨 15px 바닥) — 대신 위아래 여백을 줄여 키를 아낍니다. */
+      '.hv2 .wknr{margin-top:-2px}',
+      '.hv2 .wknr-b{border:0;background:transparent;padding:2px 0;font-family:inherit;font-size:15px;line-height:1.4;color:var(--blue);cursor:pointer;text-align:left}',
+      '.hv2 .wknr-b b{font-weight:800}',
+      '.hv2 .wknr-b i{font-style:normal;opacity:.7;margin-left:3px}',
+      '.hv2 .wknr-b:hover{text-decoration:underline}',
       '.hv2 .wkp b{color:var(--ink)}',
       '.hv2 .wkp span{display:block;font-size:13px;color:var(--sub2)}',
       '.hv2 .tl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}',
@@ -3968,11 +3975,48 @@
      ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번) — 여기는 <b>고객 번호</b>(z.id)로 엽니다.
      ★ 🟢 네이버 · ✏️ 내 일정처럼 <b>그분이 누군지 모르는 줄</b>에는 안 세웁니다 — 없는 길을 세우지 않습니다 (1번). */
   var WK_WHO = { appt: 1, touch: 1, bd: 1, next: 1, sig: 1, madi: 1 };   /* 사람이 걸린 종류 — 네이버(nv) · 내 일정(my) 은 아님 */
+  /* ══ 🗺 판 X1132 — <b>이번 주 일정 줄에 그 동네를 붙입니다</b> ══
+     사장님 말씀 (2026-12-22) 「지도 이번 주 동선」 · 앞서 (2026-12-21) 「오늘에서, 이번주 스케줄 /
+     지역동선 추천 잘 되어 있는거, <b>어떻게 활용할지 계획짜서</b> 해주고」.
+
+     둘 다 잘 서 있었는데 <b>서로를 몰랐습니다</b> — 모레 분당구에 약속이 있어도 이번 주 칸은
+     그 줄만 적었고, 그쪽에 들를 분이 더 있는지는 🗺 칸을 따로 열어 봐야 알았습니다.
+     한 번 나가서 한 건만 하고 돌아오던 자리입니다.
+
+     ★ <b>사람을 새로 고르지 않습니다</b> (5번) — 동네로 묶는 것은 recBy() 한 곳이고,
+       누르면 이미 있는 HOME_V2.rtPick(동네) 이 그 동네 다섯 분과 「▶ 이 동네 분들만 차례로」 를 세웁니다.
+     ★ <b>지난 날엔 안 붙입니다</b> — 이미 지난 약속 옆에 「들를 분」 은 할 일이 아닙니다.
+     ★ 동네가 안 적힌 분껜 <b>아무 말도 안 짓습니다</b> (1번). 그쪽에 더 갈 분이 없으면 줄도 안 섭니다. */
+  function wkNear(z, day, td) {
+    /* ★ <b>오늘은 안 붙입니다</b> — 오늘 그쪽에 누가 있는지는 🗺 「오늘 어디로?」 와 시간 줄의
+         「가는 김에」 가 이미 말합니다. 여기서 또 적으면 한 화면이 같은 말을 두 번 합니다 (5번 · 0-1번).
+         이 줄이 메우는 자리는 <b>내일 뒤</b> — 그때는 아무도 말해 주지 않았습니다. */
+    if (!day || !td || day <= td) return null;
+    if (!z || z.k !== 'appt') return null;                    /* 약속 줄만 */
+    var W = T(function () { return rowDbRow(z); }, null);
+    if (!W || !W.r || !W.r.region) return null;               /* 동네를 모르면 안 적습니다 */
+    var k = recKey(W.r.region), B = T(function () { return recBy().by[k]; }, null) || [];
+    var n = 0;
+    B.forEach(function (r) { if (r.id !== W.id) n++; });
+    return n ? { k: k, rg: [W.r.region, W.r.dong].filter(Boolean).join(' '), n: n } : null;
+  }
+  function wkNearLine(z, day, td) {
+    var N = wkNear(z, day, td);
+    if (!N) return '';
+    /* ⚠ 말에 「이분 말고」 를 꼭 둡니다 — 눌러서 열리는 동네 명단에는 <b>이 약속 당사자도 들어</b> 있어
+       수가 하나 더 큽니다. 둘은 서로 다른 물음에 답하는 수입니다 (0-1번). */
+    return '<div class="tl wknr"><span class="t"></span><span class="x">' +
+      '<button type="button" class="wknr-b" onclick="HOME_V2.rtPick(\'' + Q(N.k) + '\',1)">' +
+      '🗺 ' + E(N.rg) + ' — 이분 말고 <b>' + N.n + '분</b> 더 있어요 <i>명단 보기 ›</i></button></span></div>';
+  }
   function wkLine(z, day, td) {
     var s = String(z.s || ''), tm = (s.match(/^\d{1,2}:\d{2}/) || [''])[0];
     var who = (z && WK_WHO[z.k] && z.id) ? ('<button type="button" class="qpick tl-m" title="\ubcf4\ub0bc \ub9d0 \uace0\ub974\uae30" onclick="HOME_V2.pick(\'\',\'\',\'' + Q(z.id) + '\')">\ud83d\udcac</button>') : '';
     var nm = z.k === 'nv' ? '🟢 ' + String(z.t || '') : z.k === 'my' ? String(z.t || '') : z.t ? nameOf({ t: z.t }) + '님' : '';
     var rest = s.replace(/^\d{1,2}:\d{2}\s*·?\s*/, '').replace(/^네이버( · 종일)?$/, '');
+    return wkLineOne(z, day, td, who, nm, tm, rest) + wkNearLine(z, day, td);
+  }
+  function wkLineOne(z, day, td, who, nm, tm, rest) {
     return '<div class="tl' + (z.k === 'nv' ? ' nv' : '') + '">' + who + '<span class="t">' + E(tm || (z.k === 'nv' ? '종일' : WK_KO[z.k]) || '일정') + '</span><span class="x">' + E([nm, rest].filter(Boolean).join(' · ')) + wkBell(z, day, td) + '</span></div>';
   }
   /* 그 달 남은 날 — 날마다 한 줄 머리 + 일정 셋까지 · 여덟 날까지(나머지는 달력 크게) */
@@ -5103,17 +5147,32 @@
        거리는 약속 동선과 같은 자(길찾기 · 어림). 좌표가 없는 분은 「주소 모르는 곳 N」.
      ★ 동네가 적힌 분이 하나도 없으면 <b>지어내지 않고</b> 지역 동선에서 동네를 고르게 안내합니다. */
   var REC_ORD = { AP: 1, PC: 2, CS: 3, TA: 4, '미접촉': 5, '부재': 6 };
+  /* 🗺 판 X1132 — <b>동네로 묶는 자는 여기 한 곳</b>입니다 (5번).
+     여태 recRoute() 안에만 있어, 이번 주 일정에서 「이 약속이 어느 동네인가」 를 물으려면
+     같은 셈을 한 벌 더 써야 했습니다. 두 벌이 되면 「광양」·「광양시」 가 갈라집니다(판 X510). */
+  function recKey(v) { return String(v == null ? '' : v).replace(/\s+/g, '').replace(/(특별자치시|특별자치도|특별시|광역시|시|군)$/, ''); }
+  /* ⚠ <b>쓰다 남은 값을 두지 않습니다.</b> 처음엔 AR.db 배열이 그대로면 지난 묶음을 돌려줬는데,
+     배열은 그대로 두고 <b>그 안의 동네·단계만 바뀌는</b> 자리가 있어(자도, 라이브의 단계 고치기도)
+     옛 묶음이 그대로 나왔습니다 — CI 에서 「동네 모름 추천이 안 선다」 로 걸렸습니다.
+     한 번 부를 때마다 셉니다. 배정 DB 몇백 줄을 한 번 훑는 것뿐이라 눈에 안 띕니다. */
+  function recBy() {
+    var rows0 = T(function () { return g.AR.db; }, []) || [];
+    var who = T(function () { return g.hwhoFor(); }, '') || '', all = T(function () { return g.hwhoIsAll(); }, false);
+    var by = {}, rows = [];
+    rows0.forEach(function (r) {
+      if (!(r && r.id && r.region && REC_ORD[String(r.stage || '미접촉')] && (all || !who || r.who === who))) return;
+      rows.push(r);
+      var k = recKey(r.region); (by[k] = by[k] || []).push(r);
+    });
+    return { by: by, rows: rows };
+  }
   function recRoute() {
     var who = T(function () { return g.hwhoFor(); }, '') || '', all = T(function () { return g.hwhoIsAll(); }, false);
     /* 같은 동네를 하나로 — 「광양」·「광양시」·「광양 시」 (판 X510 · 라이브에서 좌표 있는 분이 「광양시」 쪽에 따로 있었음) */
-    var key = function (v) { return String(v == null ? '' : v).replace(/\s+/g, '').replace(/(특별자치시|특별자치도|특별시|광역시|시|군)$/, ''); };
-    var rows = (T(function () { return g.AR.db; }, []) || []).filter(function (r) {
-      return r && r.id && r.region && REC_ORD[String(r.stage || '미접촉')] && (all || !who || r.who === who);
-    });
+    var key = recKey;
+    var B = recBy(), rows = B.rows, by = B.by, today = {};   /* 🗺 판 X1132 — 묶는 자는 recBy 한 곳 (5번) */
     if (!rows.length) return { rg: '', list: [], km: null, miss: 0, rgs: [], k: '' };
-    var by = {}, today = {};
     (T(function () { return g.hmSteps(); }, []) || []).forEach(function (x) { if (x && x.region) today[key(x.region)] = 1; });
-    rows.forEach(function (r) { var k = key(r.region); (by[k] = by[k] || []).push(r); });
     /* ★ 판 X510 — 좌표가 있는 분을 먼저. 라이브에서 팀원 화면을 차례로 열어 보니 단계 차례 앞 여섯 분이
          모두 좌표가 없어 「주소 모르는 곳 6」 만 서고 거리가 빈 경우가 셋이었습니다.
          ① 이분의 배정 DB 좌표를 한 번 읽고(80분씩 · 처음 한 번만) ② 동네는 「오늘 볼 분이 있는 곳」 다음
