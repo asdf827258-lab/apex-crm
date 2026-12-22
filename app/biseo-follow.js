@@ -532,7 +532,7 @@
       return row(ic(c.kind), esc(c.title), c.t, c.p ? '<span class="bsf-chip bsf-chip-p">+' + c.p + 'P</span>' : '');
     }).join('');
 
-    return '<div class="bsf-panel bsf-am">' +
+    return '<div class="bsf-panel">' +
       '<div class="bsf-c">' +
         '<div class="bsf-stats"><div><span>오늘 카드</span><b class="bsf-num">' + todo.length + '<small>장</small></b></div>' +
         '<div><span>카드 점수</span><b class="bsf-num">+' + gain + '<small>P</small></b></div>' +
