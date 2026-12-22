@@ -48,6 +48,14 @@
   var MOPEN = false, MG = {};         /* ☰ 다른 메뉴 */
   var RT_PICK = null;                 /* 🗺 오늘 어디로? — 고른 동네(이 화면이 떠 있는 동안만 · 판 X658) */
   var RT_F = false;                   /* 🗺 그 동네 분들만 차례로 — 「지금 이분」 을 그 동네로만 좁힙니다 (판 X1113) */
+  /* 🗺📋 판 X1119 — 사장님 말씀 (2026-12-22) 「<b>지도와 단계별 활용</b>」.
+     여태 단계(STM_F)와 동네(RT_F)는 <b>서로를 끄는 사이</b>였습니다 — rtGo 가 STM_F 를 지우고,
+     레일도 「!fm && RT_F」 일 때만 동네로 걸렀습니다. 그래서 「<b>TA 3명 중 수지구 2분</b>」 을 묶을 길이
+     아예 없었습니다. 단계별 팝업 명단은 「홍길동님 미접촉 · <b>수지구</b>」 라고 <b>동네를 이미 적고 있는데</b>
+     그것으로 묶지를 못했습니다. RG_F 는 <b>단계와 같이 쓰는 동네</b>입니다 — 단계 ∩ 동네.
+     ★ RT_F(지도에서 켠 동네 좁히기)와 <b>다른 자</b>입니다. RT_F 는 단계를 풀고 동선 차례로 섭니다.
+       RG_F 는 단계를 <b>그대로 두고</b> 그 안에서 동네만 더 좁힙니다. 둘을 같이 켜지 않습니다. */
+  var RG_F = '';                      /* 📋 단계 안에서 고른 동네 — STM_F 가 있을 때만 뜻이 있습니다 (판 X1119) */
   var GOAL_TRY = 0;
 
   function el(id) { return g.document.getElementById(id); }
@@ -344,6 +352,15 @@
       '.hv2 .sfl-all i{margin-left:auto;font-style:normal}',
       /* 밀려 있던 분 · 그 동네에서 더 만날 분 — 같은 꼴, 빛깔만 다름 */
       '.hv2 .stm-x{display:inline-block;margin-left:7px;padding:3px 8px;border-radius:10px;background:var(--blue-l);font-size:12px;font-weight:800;color:var(--blue)}',
+      /* 🗺📋 판 X1119 — 단계별 한 판의 <b>동네 칩</b> · 레일 띠의 <b>🗺 동네</b> (사장님 「지도와 단계별 활용」).
+         빛깔은 동선과 같은 파랑 한 벌(--blue-l · --blue) — 새 빛깔을 만들지 않습니다. 글씨 15px 바닥(판 X1071). */
+      '.hv2 .srg-r{display:flex;flex-wrap:wrap;gap:6px;padding-top:3px}',
+      '.hv2 .srg-c{border:0;background:var(--blue-l);color:var(--blue);border-radius:11px;padding:8px 12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;min-height:40px}',
+      '.hv2 .srg-c i{font-style:normal;opacity:.75;margin-left:3px}',
+      '.hv2 .srg-c.on{background:var(--blue);color:#fff}',
+      '.hv2 .srg-c.on i{opacity:.9}',
+      '.hv2 .stm-rg{display:inline-block;margin-left:6px;padding:2px 4px 2px 8px;border-radius:10px;background:var(--blue-l);color:var(--blue);font-weight:800}',
+      '.hv2 .stm-rg .stm-x{margin-left:4px;padding:2px 7px}',
       '.hv2 .stmL{margin-top:11px;border-radius:12px;padding:10px 12px;background:var(--warn-l)}',
       '.hv2 .stmL.near{background:var(--blue-l)}',
       '.hv2 .stmL .lb{font-size:13px;font-weight:800;color:var(--warn);line-height:1.5;padding-bottom:5px}',
@@ -1286,7 +1303,7 @@
     var wd = new Date(td + 'T00:00:00Z').getUTCDay(), snsDay = [1, 2, 4, 5].indexOf(wd) >= 0;
     var R = [], rest = goal - p;
     var EdT = PL && PL.me ? T(function () { return c6EdDay(td); }, []) : [], EdL = EdT.filter(function (e) { return !PL || PL.ed.indexOf(e.id) < 0; }), edLeft = EdL.length, edP = c6EdPs(EdL);
-    if (rest > 0 && edLeft > 0) { R.push({ e: '🎓', t: '교육 ' + edLeft + '번 참석', p: edP }); rest -= edP; }   /* 🌱 판 X1119 — 점수는 c6EdP(300클럽이면 포스터대로) */   /* 🎓 판 X979 — 오늘 교육이 있으면 맨 앞 */
+    if (rest > 0 && edLeft > 0) { R.push({ e: '🎓', t: '교육 ' + edLeft + '번 참석', p: edP }); rest -= edP; }   /* 🌱 판 X1122 — 점수는 c6EdP(300클럽이면 포스터대로) */   /* 🎓 판 X979 — 오늘 교육이 있으면 맨 앞 */
     if (PL && rest > 0 && PL.pend.length) { var pp = 0; PL.pend.forEach(function (it) { pp += C6_ACT[it.a].p; }); R.push({ e: '🎯', t: '권유 ' + PL.pend.length + '분', p: pp }); rest -= pp; }
     if (rest > 0 && !sns && snsDay) { R.push({ e: '📣', t: 'SNS 1건', p: C6_PT.sns }); rest -= C6_PT.sns; }
     if (!PL && rest > 0 && left) { var k = Math.min(left, Math.ceil(rest / C6_PT.meet)); R.push({ e: '🤝', t: '약속 ' + k + '곳 만나기', p: k * C6_PT.meet }); rest -= k * C6_PT.meet; }
@@ -1594,6 +1611,10 @@
       aim: '<b>고객관리</b> — 소개해 주신 분께 어떻게 됐는지 알려 드리고 · 기고객은 <b>안부</b>부터' }
   ];
   var STM_F = '';                   /* 지금 고른 미션 — 「지금 이분」 을 그 단계로만 좁힙니다 */
+  /* 🗺📋 판 X1119 — <b>단계와 동네를 담는 곳은 여기 하나입니다</b> (5번).
+     단계를 바꾸거나 풀면 동네도 같이 풀립니다 — 안 그러면 TA 에서 고른 「수지구」 가 PC 로 옮겨 가
+     <b>고르지도 않은 동네로 좁힌 채</b> 서게 됩니다. 네 곳(stmGo · stm · rtGo · tlNear)이 이것을 부릅니다. */
+  function stmSet(k, rg) { STM_F = k || ''; RG_F = STM_F ? (rg || '') : ''; }
   function stmOf(k) { var i; for (i = 0; i < STM.length; i++) if (STM[i].k === k) return STM[i]; return null; }
   /* ⚠ <b>빈칸도 단계로 가릅니다</b> — 판 X683 · 사장님 말씀 (2026-12-02) 「이걸 분류해서 오늘 할일에 띄어서 연결하고 싶은데 오늘이분? 거기에 맞추어서」.
      자비스 시트 맨 위 「고객 정보 정리 안 됨」(jvGaps · 판 X676 · X682)을 <b>새로 세지 않고</b> 그 줄을 단계 다섯(STM)으로 가르기만 합니다 (5번).
@@ -3420,13 +3441,35 @@
       '<button type="button" class="' + (TL_WK ? 'on' : '') + '" aria-label="이번 주 일정" onclick="HOME_V2.tlWeek()">📆<small>' + (TL_WK ? '접기' : '이번 주') + '</small></button></div>';
     return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
   }
-  /* H — 언제 · 어디 한 줄. 동네 = 배정 줄(region · dong) · 거리 = 오늘 첫 약속 자리에서(같은 자 legs) · 약속이면 그 시각 */
-  function whereHtml(x, why) {
+  /* 🗺 <b>오늘 줄 하나의 배정 줄을 찾는 곳은 여기 하나입니다</b> (판 X1119 · 5번).
+     여태 whereHtml 안에만 있어서, 동네로 묶으려면 같은 네 줄을 또 적어야 했습니다 —
+     그러면 한쪽만 고쳐져 「카드엔 수지구인데 묶을 땐 안 잡히는」 자리가 납니다.
+     돌려주는 것 = { id: 배정 줄 id, r: 배정 줄, rg: 「용인시 수지구」 처럼 이어 붙인 동네 }. */
+  function rowDbRow(x) {
     var id = x && (x.k === 'db' || x.k === 'appt') ? (x.id || x.db || '') : '';
     if (!id && cliOf(x)) id = T(function () { return g.olDbOf(x.id); }, '') || '';
     var r = id ? T(function () { return g.hdbRow(id); }, null) : null;
-    var M = (!r && x && x.k === 'appt') ? metRow(x) : null; if (M) { id = M.id; r = T(function () { return g.hdbRow(id); }, null); }
-    var rg = r ? [r.region, r.dong].filter(Boolean).join(' ') : '';
+    var M = (!r && x && x.k === 'appt') ? metRow(x) : null;
+    if (M) { id = M.id; r = T(function () { return g.hdbRow(id); }, null); }
+    return { id: id, r: r, rg: r ? [r.region, r.dong].filter(Boolean).join(' ') : '' };
+  }
+  /* 🗺 그 줄들이 <b>어느 동네에 몇 분</b>인가 — 사람을 새로 고르지 않고 받은 줄을 세기만 합니다 (5번).
+     ★ 동네가 안 적힌 분은 <b>빼지 않고</b> 따로 셉니다(no) — 「없는 사람」 으로 만들지 않습니다 (1번). */
+  function rowRgs(rows) {
+    var m = {}, out = [], no = 0;
+    (rows || []).forEach(function (x) {
+      var rg = T(function () { return rowDbRow(x).rg; }, '') || '';
+      if (!rg) { no++; return; }
+      if (!m[rg]) { m[rg] = { rg: rg, n: 0 }; out.push(m[rg]); }
+      m[rg].n++;
+    });
+    out.sort(function (a, b) { return b.n - a.n || (a.rg < b.rg ? -1 : 1); });
+    out.no = no;
+    return out;
+  }
+  /* H — 언제 · 어디 한 줄. 동네 = 배정 줄(region · dong) · 거리 = 오늘 첫 약속 자리에서(같은 자 legs) · 약속이면 그 시각 */
+  function whereHtml(x, why) {
+    var W = rowDbRow(x), id = W.id, r = W.r, rg = W.rg;
     var bits = [], tm = x && x.k === 'appt' ? (String(x.s || '').match(/^\d{1,2}:\d{2}/) || [''])[0] : '';
     if (tm) bits.push('⏰ ' + tm + ' 약속');
     var A = T(function () { return g.hmRtAppts(); }, []) || [];
@@ -3556,6 +3599,12 @@
       off = T(function () { return stmOff(fm, L); }, []) || [];
       gpL = T(function () { return stmGap(fm.k); }, []) || [];   /* 판 X683 — 그 단계 고객 정보 빈칸 */
       list = lightOrd(T(function () { return stmRows(fm, L); }, []) || []);
+      /* 🗺📋 판 X1119 — <b>단계 ∩ 동네</b>. 바로 위에서 그 단계로 좁힌 줄에서 <b>그 동네만 가릅니다</b>.
+         ★ 차례를 새로 안 세웁니다 — lightOrd 가 세운 그 줄에서 <b>가르기만</b> 합니다 (5번).
+         ★ 그 동네에 그 단계 분이 하나도 없으면 <b>조용히 전체로 돌아가지 않습니다</b> — 빈 줄 그대로 두고
+           띠가 「수지구 0분」 이라 적습니다. 되돌아가면 사장님은 <b>수지구를 보고 있다고 믿은 채</b>
+           전체를 보시게 됩니다 (1번). */
+      if (RG_F) list = list.filter(function (x) { return T(function () { return rowDbRow(x).rg; }, '') === RG_F; });
     }
     /* 🧭 판 X1058 — G 「빈 시간 · 근처 N분」 을 누르면 그 분들만(가는 김에) · I 약속 있는 날은 동선 차례 */
     var nf = null, ro = null;
@@ -3588,7 +3637,9 @@
     var h = hfwH + '<div class="qhd"><b>지금 이분</b><span>' +
       (nf ? '🟢 빈 시간 · 근처 ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.tlNear()">✕ 전체</button>' :
        rf ? '🗺 ' + E(RT_PICK || '동선') + ' ' + list.length + '분 <button type="button" class="stm-x" onclick="HOME_V2.rtGo()">✕ 전체</button>' :
-       fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length ? ' · 밀린 ' + off.length + '분' : '') +
+       fm ? fm.e + ' ' + E(fm.t) + ' ' + list.length + '분' + (off.length && !RG_F ? ' · 밀린 ' + off.length + '분' : '') +
+            /* 🗺 판 X1119 — 동네로도 좁혔으면 <b>그 동네를 적고</b>, ✕ 는 동네만 풉니다(단계는 그대로) */
+            (RG_F ? ' <span class="stm-rg">🗺 ' + E(RG_F) + '<button type="button" class="stm-x" title="동네만 풀기" onclick="HOME_V2.stmRg(\'' + Q(fm.k) + '\',\'\')">✕</button></span>' : '') +
             '<button type="button" class="stm-x stm-o" onclick="HOME_V2.stmPop(\'' + fm.k + '\')">📋 한눈에</button><button type="button" class="stm-x stm-o" onclick="HOME_V2.act(\'' + fm.k + '\')">📊 이번 달 명단</button><button type="button" class="stm-x" onclick="HOME_V2.stm(\'\')">✕ 전체</button>'
           /* 🤖 판 X1007 — 「0 / 6」 을 뺌: 오늘 몇 분인지는 인사 한 줄(「오늘 N분」)만 말함(목각 ① 「5번 → 1번」) · 여기는 지금 몇 번째 카드인가 */
           /* 📇 판 X1079 — 「몇 번째인가」 를 <b>한 곳</b>에서만 (0-1 · 5번).
@@ -4488,6 +4539,19 @@
         (bk.length > SB ? '<div class="mo">외 ' + (bk.length - SB) + '명 — DB 통합 CRM 에서 다 봐요</div>' : '') + '</div>';
       if (monN != null) h += '<button type="button" class="btn g" onclick="HOME_V2.close();HOME_V2.act(\'' + m.k + '\')">📊 ' + E((AD.ym ? (+AD.ym.slice(5)) + '월' : '이번 달')) + ' 한 일 ' + monN + '건 명단</button>';
     }
+    /* 🗺📋 판 X1119 — 사장님 말씀 (2026-12-22) 「<b>지도와 단계별 활용</b>」.
+       명단은 「홍길동님 미접촉 · <b>수지구</b>」 라고 동네를 <b>이미 적고 있었는데</b> 그것으로 묶을 길이
+       없었습니다 — 「TA 3명 중 수지구 2분」 을 못 골랐습니다. 칩을 누르면 그 단계 · 그 동네만 섭니다.
+       ★ 세는 줄은 <b>바로 아래 「오늘 남은 분」 그 줄</b>(left)입니다 — 「수지구 2」 를 눌렀는데 2분이
+         아니면 그 수는 거짓말입니다 (1번). 배정 줄 전체(bk)로 세면 그렇게 갈립니다.
+       ★ 동네가 둘 이상일 때만 세웁니다 — 하나뿐이면 고를 것이 없어 누를 데가 없는 단추가 됩니다. */
+    var RG = T(function () { return rowRgs(left); }, []) || [];
+    if (RG.length > 1) h += '<div class="spl srg"><div class="lb">🗺 이 단계 · 동네별 — 누르면 그 동네 분들만 차례로</div><div class="srg-r">' +
+      RG.map(function (q) {
+        return '<button type="button" class="srg-c' + (RG_F === q.rg && STM_F === m.k ? ' on' : '') + '" onclick="HOME_V2.stmRg(\'' + Q(m.k) + '\',\'' + Q(q.rg) + '\')">' +
+          E(q.rg) + ' <i>' + q.n + '</i></button>';
+      }).join('') + '</div>' +
+      (RG.no ? '<div class="mo">동네가 안 적힌 분 ' + RG.no + '명 — 고객 창에서 채우면 동선에 묶입니다</div>' : '') + '</div>';
     h += '<div class="spl"><div class="lb">📞 오늘 남은 분 ' + left.length + '</div>' +
       (left.length ? left.map(function (x) { return row(x, 0); }).join('') : '<div class="spe">오늘 목록에서는 다 챙겼어요 👍</div>') + '</div>';
     h += '<div class="spl"><div class="lb">✅ 오늘 마친 분 ' + done.length + '</div>' +
@@ -5339,10 +5403,19 @@
       return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(a.id) + '\',\'\')"><div class="tile no">' + (i + 1) + '</div><div class="tx"><div class="t1">' + E((a.hm || '시간 미정') + ' · ' + nameOf({ t: a.nm }) + '님') + '</div>' +
         '<div class="t2">' + E([pl || '장소 미정', a.st].filter(Boolean).join(' · ')) + '</div></div><span class="ar">›</span></button>';
     }).join('') + '</div>';
-    if (D.near.length) h += '<h2>' + (D.kind === 'rec' ? '들를 분' : D.kind === 'any' ? '만날 분' : '가는 김에 들를 분') + ' <small>' + (D.kind === 'rec' ? '같은 동네 · 가까운 차례로' : D.kind === 'any' ? '만남 → 제안 → 청약 → 연락 차례' : '같은 동네 · 연락 주기가 된 분') + '</small></h2><div class="list">' + D.near.slice(0, 8).map(function (n) {
+    /* 🗺 판 X1119 — 사장님 말씀 (2026-12-22) 「지도와 단계별 활용」.
+       재어 보니 <b>시트가 접힌 칸보다 적게 주고 있었습니다</b> — 접힌 「🗺 오늘 어디로?」 안에는 줄마다
+       💬 보낼 말이 있고 「▶ 이 동네 분들만 차례로」 가 서는데, 🗺 지도 단추로 연 <b>이 시트</b>에는
+       둘 다 없어 한 분씩 창을 열고 돌아와야 했습니다. 눈에 더 잘 띄는 길이 할 수 있는 일이 더 적었습니다.
+       ★ 같은 것을 두 벌 만들지 않습니다 (5번) — 접힌 칸이 쓰는 <b>rtList() 그 한 곳</b>을 시트도 부릅니다. */
+    if (D.kind === 'rec' && D.near.length) h += '<h2>들를 분 <small>같은 동네 · 가까운 차례로</small></h2>' + part(rtList);
+    else if (D.near.length) h += '<h2>' + (D.kind === 'any' ? '만날 분' : '가는 김에 들를 분') + ' <small>' + (D.kind === 'any' ? '만남 → 제안 → 청약 → 연락 차례' : '같은 동네 · 연락 주기가 된 분') + '</small></h2><div class="list">' + D.near.slice(0, 8).map(function (n) {
       return '<button type="button" class="li" onclick="HOME_V2.crm(\'' + Q(n.id) + '\',\'\')">' + (D.kind === 'rec' ? '<div class="tile no">' + (D.near.indexOf(n) + 1) + '</div>' : '<div class="tile w">📞</div>') + '<div class="tx"><div class="t1">' + E(nameOf({ t: n.nm }) + '님') + '</div><div class="t2">' + E(n.why) + '</div></div><span class="ar">›</span></button>';
     }).join('') + '</div>';
-    h += '<button type="button" class="btn p" style="margin-top:14px" onclick="HOME_V2.close();hmRtOpen()">🗺 지역 동선 · 카카오맵으로 크게 보기</button>';
+    /* 🗺 판 X1119 — 「▶ 이 동네 분들만 차례로」 가 바로 위에 서면서 <b>파란 단추가 둘</b>이 되어
+       어느 것이 오늘 할 일인지 한 박자 늦게 읽혔습니다. 할 일은 ▶ 쪽이고 카카오맵은 <b>보는 것</b>이라
+       뒤 단추를 옅게 둡니다 — 길은 그대로 있습니다(감추지 않습니다 · 6번). */
+    h += '<button type="button" class="btn ' + (D.kind === 'rec' && D.near.length ? 'g' : 'p') + '" style="margin-top:14px" onclick="HOME_V2.close();hmRtOpen()">🗺 지역 동선 · 카카오맵으로 크게 보기</button>';
     sheet(h);
   }
   /* 📅 <b>일정 넣기</b> — 사장님 말씀 (2026-11-21) 「캘린더 입력이 편해야 하는데 갤럭시든 아이폰 이든」. 시안 6차 「＋ 일정 넣기」.
@@ -5745,7 +5818,7 @@
       ta.slice(0, Math.max(0, tc - had)).forEach(function (x) { have[x.key] = 1; plan.push(c6Item(x, 'ta')); });
       var nw = new Date();
       o = { at: ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2), goal: goal, sns: sns, tc: tc, plan: plan, opt: opt, man: {}, x: {}, ep: 0 };
-      /* 🌱 판 X1119 — 다시 짤 때 이미 한 것은 <b>다</b> 들고 감([했어요] man · ＋ − x · 교육 ✓ ed · 고친 때 mu · xu …) — 짠 것(권유 명단 · 목표)만 새로 */
+      /* 🌱 판 X1122 — 다시 짤 때 이미 한 것은 <b>다</b> 들고 감([했어요] man · ＋ − x · 교육 ✓ ed · 고친 때 mu · xu …) — 짠 것(권유 명단 · 목표)만 새로 */
       if (keep) for (var kk in keep) if (Object.prototype.hasOwnProperty.call(keep, kk) && !/^(at|goal|sns|tc|plan|opt)$/.test(kk)) o[kk] = keep[kk];
       dirty = true; c6Gc();
     }
@@ -5867,7 +5940,7 @@
        점수는 C6_ACT.edu 한 곳에서만 · 오늘 총점 · 이번 달에 같이 더해짐(ep).
      ★ 오늘 교육만 ✓ 가 섭니다 — 지난 날 · 다가올 날은 볼 수만(지난 날 ✓ 를 나중에 넣어 점수를 만들지 않게). 팀원 화면에선 안 섬(내 목록). */
   var C6_ED_KEY = 'apex_c6edu_v1';
-  /* 🌱 판 X1119 — 사장님 고르심(2026-12-22 「포스터대로 바꾸기」): <b>300클럽</b>일 때 교육 점수는 성장포인트 300클럽 포스터 그대로 —
+  /* 🌱 판 X1122 — 사장님 고르심(2026-12-22 「포스터대로 바꾸기」): <b>300클럽</b>일 때 교육 점수는 성장포인트 300클럽 포스터 그대로 —
      반나절 5P · 종일 15P · 행사(CIS) 15P. 일정마다 무엇인지 고릅니다(k). 600클럽 · 지점장은 예전대로 한 번 10P(C6_ACT.edu).
      ★ 점수를 묻는 곳은 c6EdP 하나 — 권유 · 총점 · 머리 · 알림이 다 그것을 부릅니다(5번). 값은 교과서 300클럽 장(data-c3)과 같아야 합니다(check-homev2). */
   var C6_EDU300 = { half: { t: '반나절', p: 5 }, full: { t: '종일', p: 15 }, event: { t: '행사 · CIS', p: 15 } };
@@ -6157,11 +6230,19 @@
     infoGapOf: infoGapOf,   /* 판 X691 — 지점장 팀 명단 줄(team-v2 · am-v2 가 부름) */
     /* 판 X683 — 자비스 시트 단계별 칩: 시트를 닫고 그 단계로 좁힌 뒤 빈칸 묶음으로 */
     stmGo: function (k) {
-      close(); STM_F = k || ''; paint();
+      close(); stmSet(k); paint();
       try { var r = el('hv2StmGap') || el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     },
     /* 판 X825 — 📋 단계 칸 한 판 · 💬 문구 고치기 · ✏️ 오늘 꾸미기 */
     stmPop: function (k) { var h = T(function () { return stmPopHtml(k); }, ''); if (h) sheet(h); },
+    /* 🗺📋 판 X1119 — 사장님 말씀 (2026-12-22) 「지도와 단계별 활용」.
+       단계별 한 판에서 <b>동네를 고르면</b> 「지금 이분」 이 <b>그 단계 · 그 동네</b> 분들만 됩니다.
+       rg 가 빈 글이면 동네만 풀고 단계는 그대로 둡니다. 사람을 새로 고르지 않습니다 (5번) —
+       레일이 이미 세운 줄에서 rowDbRow 로 <b>가르기만</b> 합니다. */
+    stmRg: function (k, rg) {
+      close(); RT_F = false; NEAR_F = false; stmSet(k, rg); paint();
+      try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    },
     msgEd: function (key, k) {
       if (!key) { MSG_ED = ''; paint(); return; }
       var x = rowOf(key); MSG_ED = key + '|' + k; MSG_DR = msgText(k, x); paint();
@@ -6187,7 +6268,10 @@
     myGet: function () { return layGet(); },
     stm: function (k, keep) {
       /* keep — 한 판의 「이분들만 차례로」: 칸을 눌러 이미 그 단계로 좁혀 둔 채 왔으면 풀지 않고 그대로 (판 X1058 · 칸 = 좁히기) */
-      STM_F = (k && STM_F === k && !keep) ? '' : (k || '');
+      /* 🗺 판 X1119 — 고른 동네는 <b>같은 단계에 머무를 때만</b> 지킵니다. 재어 보니 TA 에서 고른
+         「수지구」 가 CS 한 판의 「▶ 이분들만 차례로」 를 타고 따라와, <b>고르지도 않은 동네로 좁힌 채</b>
+         「CS 1분」 이 섰습니다 (check-mapstm [6] 이 잡았습니다). */
+      stmSet((k && STM_F === k && !keep) ? '' : (k || ''), (keep && STM_F === k) ? RG_F : '');
       paint();
       try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     },
@@ -6363,10 +6447,13 @@ nextNow: function () { railStep(1); },
     prev: function () { railStep(-1); },
     /* 🗺 판 X1113 — 그 동네 분들만 차례로 (tlNear 와 같은 결 · 좁히기지 감추기가 아닙니다) */
     rtGo: function () {
-      RT_F = !RT_F; STM_F = ''; NEAR_F = false; paint();
+      /* 🗺 판 X1119 — 이 단추는 이제 접힌 칸과 <b>🗺 지도 시트 두 곳</b>에 섭니다. 시트에서 누르면
+         시트가 떠 있는 채 뒤에서만 좁혀져 아무 일도 안 난 것처럼 보였습니다 — 닫고 레일로 갑니다.
+         접힌 칸에서 누를 때는 열린 시트가 없어 close() 가 아무 일도 안 합니다. */
+      close(); RT_F = !RT_F; stmSet(''); NEAR_F = false; paint();
       try { var r = el('hv2Rail') || el('hv2'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     },
-    tlNear: function () { NEAR_F = !NEAR_F; STM_F = ''; paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
+    tlNear: function () { NEAR_F = !NEAR_F; stmSet(''); paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
     tlWeek: function () { TL_WK = !TL_WK; paint(); },
     /* E — 「💬 이 말로 보내기」: 이 카드의 🎣 한 줄을 고객 창 「💬 보낼 말」 맨 위로 넘기고 그분 창을 엶(넓은 화면이면 오른쪽 창 그대로) */
     pass: function (key) {

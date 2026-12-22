@@ -11,7 +11,7 @@
      [5] 일정 넣기 — 날짜 · 시각 · 이름을 적고 누르면 목록에 서고 내 설정(apex_c6edu_v1)에 담김 · 이름이 비면 안 담김 · ✕ 로 지움
      [6] ★★ 단계 줄에 증권전달 칸 — 증권 전달일이 없으면 단계만 바꾸지 않고 DB 통합 CRM 고치기 창(날짜 칸)을 엶 · 서버에 안 씀
      [7] 누르는 것 44px 이상 · 글 13px 이상 · 콘솔 에러 0건
-     [8] ★★ 판 X1119 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로(반나절 5 · 종일 15 · 행사 15) · 600클럽은 10P 그대로 */
+     [8] ★★ 판 X1122 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로(반나절 5 · 종일 15 · 행사 15) · 600클럽은 10P 그대로 */
 const { chromium } = require('playwright');
 const CLK = require('./lib-clock.js');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -148,7 +148,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* [7] */
     a = await read();
     is(a.small === 0 && a.tiny === 0, '[7] 교육 칸 — 누르는 것 44px · 글 13px 이상 (작은 것 ' + a.small + ' · 잔 글 ' + a.tiny + ')');
-    /* [8] 🌱 판 X1119 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로: 반나절 5P · 종일 15P · 행사(CIS) 15P */
+    /* [8] 🌱 판 X1122 — 300클럽(위촉 6개월 이내)이면 교육 점수는 포스터대로: 반나절 5P · 종일 15P · 행사(CIS) 15P */
     await page.evaluate(td => {
       const d = new Date(td + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 2);
       localStorage.setItem('apex_c6_start_v1', d.toISOString().slice(0, 10));
