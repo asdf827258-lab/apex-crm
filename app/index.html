@@ -3059,7 +3059,7 @@ body.insight-mode #insightScreen{display:block;}
        없어도 설계사 도구는 치워지지만, 브라우저 주소창까지는 안 사라진다. -->
   <iframe id="baFrame" class="fin-frame" title="보장분석 컨설팅 자료" allow="fullscreen"></iframe>
   <!-- 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약이 <b>이 화면 안</b>, 안쪽 위 띠 바로 아래에 열리는 자리 (판 X556 · X787 · app/ba-pd.js) -->
-  <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 전&amp;후 만들기 안의 화면"></div>
+  <div id="baSub" class="ba-sub" role="region" aria-label="보장분석 컨설팅 자료 안의 화면"></div>
   <div class="fin-float">
     <button class="ff-back" onclick="exitBa()">← 워크스페이스</button>
     <button class="ff-add" onclick="bapdSw('bapd:brain')" title="팩트파인딩으로 상담 방향 잡기 (판 X787)">🧠<span class="ff-t"> 윤시현의 두뇌</span></button>
@@ -3299,6 +3299,10 @@ body.insight-mode #insightScreen{display:block;}
 <!-- 🟢 네이버 캘린더 ↔ 내 캘린더 (판 X635) — 서버 naver-sync 가 30분마다 주고받고, 여기는 받은 일정을 「내 캘린더」 에 🟢 로 더하기만 (mcalItems 감쌈) -->
 <script src="naver-cal.js"></script>
 <script src="cus-v2.js"></script>
+<!-- 🙋 오늘의 비서 「따라가기」 (판 X1120 · 사장님 말씀 2026-12-20 「오늘 영업 제가 도와드릴게요? 이런 느낌의 도움말과 오늘을 이어서」)
+     ★ home-v2.js 뒤에 와야 합니다 — 600클럽 함수를 HOME_V2 의 문으로 부릅니다.
+     ★ 견본(biseo-follow.sample.js)은 <b>싣지 않습니다</b> — 재는 자 전용이고, 가짜 이름은 본체로 안 들어옵니다. -->
+<script src="biseo-follow.js"></script>
 <script src="msg-v2.js"></script>
 <script src="cal-v2.js"></script>
 <script src="cal-plan.js?v=20261201a"></script>
@@ -6393,7 +6397,7 @@ function consultFields(){return CONSULT_FIELDS.map(function(f){var w=f.span?' sp
 /* 🧭 판 X787 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳. 예전 엔진(renderConsultOld · consultRun)은 되돌림용으로 둡니다 */
 function renderConsult(){
  return '<div class="card" style="margin-top:14px"><div class="card-body"><div class="notice" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">'
-  +'<span style="font-size:var(--t5);line-height:1.6">🧭 <b>팩트파인딩 → 상담 방향은 이제 한 곳</b> — 「보장분석 전&amp;후 만들기 › 🧠 윤시현의 두뇌」 에서 잡습니다.</span>'
+  +'<span style="font-size:var(--t5);line-height:1.6">🧭 <b>팩트파인딩 → 상담 방향은 이제 한 곳</b> — 「보장분석 컨설팅 자료 › 🧠 윤시현의 두뇌」 에서 잡습니다.</span>'
   +'<button class="btn btn-primary" style="min-height:44px" onclick="go(\'bapd:brain\')">🧠 두뇌 열기</button></div></div></div>';
 }
 function renderConsultOld(){
@@ -7494,7 +7498,7 @@ function osTabProbe(tab){
   /* go()의 분기를 부작용 없이 흉내내 HTML을 반환. 실패 시 throw. finance/crm은 iframe이라 존재만 확인 */
   if(tab==='finance'){if(typeof mountFinance==='function'&&document.getElementById('finB64'))return '재무설계 모듈 존재';throw new Error('mountFinance/finB64 없음');}
   if(tab==='crm'){if(typeof mountCrm==='function')return 'CRM 모듈 존재';throw new Error('mountCrm 없음');}
-  if(tab==='frmake'){if(typeof openBa==='function'&&document.getElementById('baFrame'))return '보장 전·후 만들기 모듈 존재';throw new Error('openBa/baFrame 없음');}
+  if(tab==='frmake'){if(typeof openBa==='function'&&document.getElementById('baFrame'))return '보장분석 컨설팅 자료 모듈 존재';throw new Error('openBa/baFrame 없음');}
   if(tab==='onecmp'){if(typeof mountOneCmp==='function'&&document.getElementById('onecmpFrame'))return '한장 보험료 비교 모듈 존재';throw new Error('mountOneCmp/onecmpFrame 없음');}
   if(tab==='home'||tab==='dashboard')return (typeof renderHome==='function')?renderHome():renderDashboard();
   if(tab==='settings')return renderSettings();
@@ -11731,7 +11735,7 @@ function arTkCount(who,L){
 
    <b>사장님이 직접 정해 주신 다섯</b>입니다 —
      미접촉  정책·상품 뉴스 · TA 스크립트
-     AP      보장분석 상담자료 · 재무설계 실전화법서 · 보장 전·후 만들기
+     AP      보장분석 상담자료 · 재무설계 실전화법서 · 보장분석 컨설팅 자료
      PC      비포&애프터 · 윤시현의 두뇌 · 재무설계 계산기
      계약완료 증권 전달 · 비포&애프터(→ 가입설계 요청서)
      거절    미끼상품&접촉전략 · 고객에게 전할 뉴스
@@ -14620,7 +14624,7 @@ function dbpHtml(){
       무엇으로 터치할지</b> — 이게 가장 어려울 것 같아」
 
    ── 어려웠던 까닭은 자료가 없어서가 아니었습니다 ──────────────────
-   「보장분석 전·후 만들기」는 <b>이미 고객별로</b> 서버에 남기고 있었습니다 —
+   「보장분석 컨설팅 자료」는 <b>이미 고객별로</b> 서버에 남기고 있었습니다 —
    saved_reports(kind='ba_state', client_id=…) 에 {state, sum}. 그런데
    <b>아무도 그것을 다시 안 읽었습니다.</b> 저장만 하고, 그 뒤 터치에 쓰는
    자리가 없었습니다. 그래서 여기서 <b>읽어 옵니다</b>.
@@ -15022,7 +15026,7 @@ function chkRowHtml(p){
       '<div class="chk-b">'+
         '<button type="button" class="btn btn-primary" onclick="chkCopy(\''+osEsc(p.id)+'\')">📋 복사</button>'+
         (p.cid?('<button type="button" class="btn btn-ghost" onclick="chkOpenCli(\''+osEsc(p.cid)+'\')">🗂 고객 카드</button>'):'')+
-        '<button type="button" class="btn btn-ghost" onclick="chkGoBa()">📝 전·후 만들기</button></div>';
+        '<button type="button" class="btn btn-ghost" onclick="chkGoBa()">📝 보장분석 컨설팅 자료</button></div>';
   }else{
     body='<div class="chk-no">'+CHK_WHY[s.why]+'</div>'+
       (s.C.none?('<div class="chk-say soft">'+s.C.none+'</div>'):'')+
@@ -16244,15 +16248,15 @@ var TABS=[
  ]},
  {group:'증권 분석',items:[
    /* 2026-11-24 사장님 말씀 「AI 보장분석 이름을 없애고 보장분석 전후 만들기 안에 넣어서 관리하자」 (판 X553).
-      목록에서는 숨기고(hide) 이름을 「전&후 만들기 · AI 리포트」 로 바꿉니다. go('bojang')·주소·찾기·단계 칩은
+      목록에서는 숨기고(hide) 이름을 「보장분석 AI 리포트」 로 바꿉니다. go('bojang')·주소·찾기·단계 칩은
       그대로 열립니다 — 세 화면 머리에 같은 전환 띠(🔀 전·후 · 📑 AI 리포트 · 🧠 설명자료)가 섭니다(app/ba-pd.js). */
    /* 🧹 판 X787 — 사장님 말씀 2026-12-08 「윤시현의 두뇌랑 AI제안서생성 등 보장분석에 관련된 다른 도구들을 중복된 거 없이 지우고 싶어
       … 윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」.
       보장분석은 「🔀 전&후 만들기」 한 줄 — 그 안 위 띠에 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬 카카오톡용 요약 (app/ba-pd.js).
       AI 리포트 · AI 제안서 생성 · 제안서 카톡설명 · 한장 보험료 비교 · 치료비 지급지도 · 8통장 진단지도는 목록에서 걷었고(hide),
       옛 이름으로 불러도 go() 맨 앞의 TAB_MOVED 한 표가 새 자리로 보냅니다. 코드는 남겨 두어 언제든 되돌립니다(사장님이 고르신 방식). */
-   {id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true,ak:'보장분석'},
-   {id:'bapd',tk:'보장분석',icon:'🧠',title:'전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약',cnt:'',hide:true,ak:'보장분석 윤시현의 두뇌 팩트파인딩 상담 방향 제안서 요약 설명자료 카톡 요약 컨셉 연금 비과세'},
+   {id:'bojang',icon:'📑',title:'보장분석 AI 리포트',cnt:'',hide:true,ak:'보장분석'},
+   {id:'bapd',tk:'보장분석',icon:'🧠',title:'컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약',cnt:'',hide:true,ak:'보장분석 윤시현의 두뇌 팩트파인딩 상담 방향 제안서 요약 설명자료 카톡 요약 컨셉 연금 비과세'},
    /* 비포&애프터는 <b>목록에서만</b> 숨긴다 — 전·후 비교를 메뉴에서 두 곳이
       묻지 않게. 들어가는 길은 고객 365일 → 고객 → 풀리포트의 「🔄 빠른
       비포&애프터」. hide 를 달면 목록에는 안 서지만 🔎 메뉴 찾기·음성·
@@ -16644,7 +16648,7 @@ var TAB_META={
  dz_guide:{tag:'CONSULT',title:'질병 보험가이드',desc:'질병마다 원인·치료과정·그 단계에서 열리는 담보·화법을 한 자리에 모아 둔 자료입니다. 담보 이름은 보장분석이 쓰는 이름 그대로입니다.'},
  treatpay:{tag:'ANALYSIS',title:'치료비 지급지도',desc:'질병별 치료 여정과 단계별 보장 지급, 보험 유무에 따른 가계 부담 차이를 그래프로 보여주는 상담자료입니다.'},
  endorse:{tag:'CONTRACT',title:'배서 안내서 생성',desc:'계약 변경(배서) 유형을 고르고 변경 전·후를 입력하면 필요서류·유의사항·고객 안내문을 한 번에 만들어 줍니다. 실제 배서 접수·심사는 보험사 기준을 따릅니다.'},
- bojang:{tag:'보장분석 전&후 만들기',title:'AI 리포트',desc:'보장분석 리포트 PDF를 올리면 1:1 맞춤 상담 리포트로 변환합니다.'},
+ bojang:{tag:'보장분석 컨설팅 자료',title:'AI 리포트',desc:'보장분석 리포트 PDF를 올리면 1:1 맞춤 상담 리포트로 변환합니다.'},
  compare:{tag:'ANALYSIS',title:'제안서 비교',desc:'여러 보험사 제안서를 올리면 담보·보험료를 한눈에 비교합니다.'},
  katalk:{tag:'ANALYSIS',title:'제안서 카톡 설명',desc:'제안서 PDF를 고객에게 바로 보낼 카톡 설명 메시지로 만듭니다.'},
  mkt_combine:{tag:'MARKETING',title:'키워드 조합기',desc:'시드 키워드를 조합해 콘텐츠·검색 키워드를 대량 생성합니다.'},
@@ -22504,7 +22508,7 @@ function osFullMode(on){
           모두 <b>제 파일을 싣는 iframe</b> 입니다. 껍데기(#onecmpScreen 따위)에
           옷을 붙여도 그 안은 <b>다른 문서</b>라 안 닿습니다 — 껍데기에는 떠 있는
           단추 대여섯 잎뿐입니다. <b>저마다 제 파일에서 입어야 합니다.</b>
-          frmake      app/ba.html                      (전·후 만들기)
+          frmake      app/ba.html                      (컨설팅 자료)
           onecmp      코드가 정하는 src                  (한장 보험료 비교)
           sangdam     app/상담자료/메인 상담자료.html        「다. 발표 덱」
           mikki_talk  app/상담자료/미끼상품_접촉전략.html     「다. 발표 덱」
@@ -22649,7 +22653,7 @@ var T_SKIN={myperf:1,mytodo:1,c600:1,emcenter:1,home:1,dashboard:1,clients:1,kee
 /* ══ 🧑 <b>지금 상담 중인 그 분</b> — 묻는 자리는 하나 (cs*) ═══════════
    사장님 말씀 (2026-10-09 · 판 X76) — 낮을 걸어 보니 상담 화면 열셋 가운데
    <b>고객 365일만</b> 그 분을 알고 나머지는 몰랐습니다. 고객 앞에 앉아
-   전·후 만들기를 열고 상담자료를 띄우는데, 어느 화면도 「누구 상담인지」
+   컨설팅 자료를 열고 상담자료를 띄우는데, 어느 화면도 「누구 상담인지」
    를 안 적었습니다.
 
    ★ <b>자리를 새로 만들지 않습니다.</b> 네 화면에 이름 칸이 <b>이미</b>
@@ -22820,7 +22824,7 @@ function goMoved(tab){
   if(!mv||go._mv)return tab;
   if(/^bapd/.test(mv)&&typeof baSubOpen==='function'){
     go._mv=1;
-    try{go('frmake');if(typeof osTabAllowed!=='function'||osTabAllowed('frmake'))baSubOpen(mv);}   /* 전·후 만들기가 잠긴 분에겐 잠금 화면만 */
+    try{go('frmake');if(typeof osTabAllowed!=='function'||osTabAllowed('frmake'))baSubOpen(mv);}   /* 컨설팅 자료가 잠긴 분에겐 잠금 화면만 */
     finally{go._mv=0;}
     return 0;
   }
@@ -23254,7 +23258,7 @@ function exitBa(){
   go('home');
 }
 /* 판 X807 — 전·후 만들기 안 🧰 메뉴에서 본 앱의 다른 화면(📸 비대면 상담자료 …)으로 갈 때.
-   틀(baFrame)은 그대로 두므로 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 */
+   틀(baFrame)은 그대로 두므로 「보장분석 컨설팅 자료」 로 돌아오면 적어 둔 그대로입니다 */
 function baGoOut(tab){
   if(typeof baSubClose==='function')baSubClose();
   var sc=$('baScreen'); if(sc)sc.classList.remove('on');
@@ -23621,7 +23625,7 @@ function owCss(){
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
 var APP_BUILD='2026-12-22 23:17';
-var APP_BUILD_NOTE='🎯 <b>광고에서 들어온 분이 고르고 신청하는 한 장</b> (판 X1119) — 광고 → <b>세 가지 중 하나</b>(내 보험 한 장으로 정리 · 여러 회사 나란히 비교 · 몇 가지 질문으로 점검) → 연락처와 질문 셋 → 광고성과의 <b>「넘길 차례」</b>. 들어온 분은 이름·연락처가 채워진 채로 서고, 설계사만 고르면 배정 DB 로 갑니다. <b>메타 토큰이 없어도 오늘 돕니다.</b> ⚠ 준법감시인 확인 전에는 신청 단추가 서지 않습니다 — 번호를 채우시면 그때부터 받습니다.';
+var APP_BUILD_NOTE='🎯 <b>광고에서 들어온 분이 고르고 신청하는 한 장</b> (판 X1130) — 광고 → <b>세 가지 중 하나</b>(내 보험 한 장으로 정리 · 여러 회사 나란히 비교 · 몇 가지 질문으로 점검) → 연락처와 질문 셋 → 광고성과의 <b>「넘길 차례」</b>. 들어온 분은 이름·연락처가 채워진 채로 서고, 설계사만 고르면 배정 DB 로 갑니다. <b>메타 토큰이 없어도 오늘 돕니다.</b> ⚠ 준법감시인 확인 전에는 신청 단추가 서지 않습니다 — 번호를 채우시면 그때부터 받습니다. ◾ 같이 들어 있습니다: 먼저 나간 <b>🤝 TFA 종합재무설계</b>(2026-12-22 18:55)까지 그대로.';
 
 
 
@@ -27075,7 +27079,7 @@ var GB_AX=[
   fix:'시간을 정하세요. 오전 10시~11시는 전화만 합니다. 마음이 생길 때 하려면 안 하게 됩니다.'},
  {k:'cli', n:'고객', t:8,   u:'명', w:'최근 30일 새 고객 카드', tab:'clients', tn:'고객',
   fix:'약속이 잡히면 끊자마자 카드를 만듭니다. 이따가는 없습니다.'},
- {k:'rep', n:'자료', t:8,   u:'건', w:'최근 30일 만든 자료',    tab:'bojang',  tn:'전&후 만들기 · AI 리포트',
+ {k:'rep', n:'자료', t:8,   u:'건', w:'최근 30일 만든 자료',    tab:'bojang',  tn:'보장분석 AI 리포트',
   fix:'만나기 전날 준비합니다. 당일 아침은 늦습니다. 준비 없이 나가면 그 상담은 이미 진 것입니다.'},
  {k:'stu', n:'공부', t:12,  u:'개', w:'합격한 주제',            tab:'growboard',tn:'배워서 터치할 것',
   fix:'하루 한 장만 읽습니다. 읽고 그날 한 명에게 써 봅니다. 안 써 본 화법은 상담에서 안 나옵니다.'}
@@ -28643,7 +28647,7 @@ var FP_ROLE=[
  ['고객 상황을 그림으로 보여 주기','재무&보장 상담자료','fp_deck'],
  ['부족액을 숫자로 못 박기','재무설계 계산기','finance'],
  ['말을 어떻게 꺼낼지','재무설계 실전화법서','fp_talk'],
- ['보장에 뚫린 곳 찾기','전&후 만들기 · AI 리포트','bojang'],
+ ['보장에 뚫린 곳 찾기','보장분석 AI 리포트','bojang'],
  ['들은 것을 남기기','상담카드·팩트파인딩','fact_find'],
  ['고객 파일로 쌓기','고객','clients']
 ];
@@ -37661,7 +37665,7 @@ function hmBaOf(x){
    그래서 가는 곳이 다릅니다 —
      ✗ <b>AI 보장분석(bojang)</b> · <b>AI 제안서 생성</b> : 새로 만드는 자리.
        고객이 안 붙습니다.
-     ✓ <b>보장분석 전·후 만들기(openBa)</b> : 증권을 읽어
+     ✓ <b>보장분석 컨설팅 자료(openBa)</b> : 증권을 읽어
        <b>saved_reports(kind='ba_state', client_id=…)</b> 로 <b>그 분께</b>
        붙입니다. 다음에 열면 그 자료가 그대로 올라옵니다 — 매번 관리하는
        자리가 여기입니다.
@@ -42191,7 +42195,7 @@ function hmTeamCss(){
 var HM_CLI_DOOR=[
  ['clients','🗂️','고객 365일','한 분씩 깊게'],
  ['crm','📇','DB 통합 CRM','받은 DB 를 한 판에'],
- ['frmake','📑','보장 전·후 만들기','증권을 끌어다 놓으면 됩니다']
+ ['frmake','📑','보장분석 컨설팅 자료','증권을 끌어다 놓으면 됩니다']
 ];
 function hmCliHtml(){
   var L=(typeof cmRecent==='function')?cmRecent():[],i,n=hmCliTotal(),h='';
@@ -44615,16 +44619,30 @@ function nbCss(){
 
 function renderAssistant(){
   if(!OS.profile)return osPage('AI 비서','오늘의 AI 비서','로그인 후 역할·시간대별 능동 브리핑이 열립니다.',osLoginGate('오늘의 AI 비서는 로그인 후 이용할 수 있습니다.'));
+  /* 🙋 <b>따라가기가 머리띠를 대신합니다</b> (판 X1120)
+     사장님 말씀 (2026-12-20) 「기존 오늘에서 칸을 맨 위에 <b>오늘 영업 제가 도와드릴게요?</b> 이런 느낌의
+     도움말과 오늘을 이어서」 · (2026-12-21) 「<b>머리띠를 대신하는걸로 가고 눈썹글도 빼줘</b>」.
+     ★ 머리띠가 지던 말(브리핑 이름 · 날짜 · 설계사 이름)은 <b>따라가기 머리</b>가 그대로 집니다 —
+       BSF 의 SRC.brief() 가 osBriefLabel(osBriefKind()) · osTodayStr() 을 부릅니다. 두 곳에서 안 세웁니다 (5번).
+     ★ 「눈썹글」(아래 항목은 AI 없이 … 근거를 확인하고 …)은 <b>뺐습니다</b> — 사장님 말씀 그대로.
+     ★ 기존 비서 카드 셋(밤사이 상담 준비 · 투자 브리핑 · 지금 처리할 일)은 <b>한 줄도 안 지웠습니다</b> —
+       「전체 보기 ▸」 로 접어 둘 뿐입니다 (6번 · 길을 안 지웁니다).
+     ★ 따라가기를 못 싣는 판(스크립트가 안 왔거나 옛 판)에서는 머리띠가 <b>그대로 섭니다</b> —
+       빈 화면을 세우지 않습니다 (1번). */
+  var rest='<div id="osNightBrief" style="margin-top:14px"></div>'+
+    '<div id="osInvBrief" style="margin-top:14px"></div>'+
+    '<div id="osAsstBody" style="margin-top:14px"><div class="osc-loading">오늘 업무를 집계하는 중…</div></div>';
+  if(window.BSF&&typeof BSF.mount==='function'&&typeof BSF.wrapRest==='function'){
+    return osPage('AI 비서','오늘의 AI 비서','오늘 하루를 차례대로 짚어 드립니다 — 따라만 가시면 됩니다.',
+      '<div id="bsFollow"></div>'+BSF.wrapRest(rest));
+  }
   var nm=(OS.profile.name)||'';var role=osRole();var k=osBriefKind();
   var hd='<div class="osc-panel" style="margin-top:4px;background:linear-gradient(135deg,#0F172A 0%,var(--t-point) 70%);color:#fff;border:none">'+
     '<div style="font-size:var(--t6);font-weight:800;letter-spacing:.4px;opacity:.85">'+osEsc(osBriefLabel(k))+' · '+osEsc(osTodayStr())+'</div>'+
     '<div style="font-size:var(--t3);font-weight:800;margin-top:5px;line-height:1.4">'+osEsc(nm||'설계사')+' '+osEsc(osRoleLabel(role))+'님, 오늘 처리할 일을 데이터로 먼저 정리했습니다.</div>'+
     '<div style="font-size:var(--t6);opacity:.82;margin-top:6px;line-height:1.5">아래 항목은 <b>AI 없이 실제 데이터 집계</b>로 생성됩니다. 각 항목의 <b>근거</b>를 확인하고 바로 이동하세요.</div>'+
   '</div>';
-  return osPage('AI 비서','오늘의 AI 비서','데이터를 먼저 읽어 오늘 처리할 일을 근거와 함께 알려드립니다(무-AI 집계 우선).',
-    hd+'<div id="osNightBrief" style="margin-top:14px"></div>'+
-    '<div id="osInvBrief" style="margin-top:14px"></div>'+
-    '<div id="osAsstBody" style="margin-top:14px"><div class="osc-loading">오늘 업무를 집계하는 중…</div></div>');
+  return osPage('AI 비서','오늘의 AI 비서','데이터를 먼저 읽어 오늘 처리할 일을 근거와 함께 알려드립니다(무-AI 집계 우선).',hd+rest);
 }
 
 /* ══════════════ 아침 투자 브리핑 ══════════════
@@ -44780,13 +44798,44 @@ function osCountQ(sb,tbl,build){
     }catch(e){res({skipped:true});}
   });
 }
+/* 🤖 <b>비서 카드 셋의 거르개를 한 곳에</b> (판 X1120)
+   사장님 말씀 (2026-12-20) 「본체 crm과 협업해서 만들어봐 지금 기능들 다 만들어놓았단 말이야」.
+   비서 화면 「따라가기」 는 청구 보완 · 상담 기한 · 재연락을 <b>카드로</b> 세웁니다 — 그러려면
+   「몇 건인가」 가 아니라 <b>「누구인가」</b> 가 필요합니다. 그렇다고 같은 거르개를 두 벌 적으면
+   한쪽만 고쳐져 <b>카드의 수와 비서 카드의 수가 갈립니다</b> (5번).
+   그래서 거르개는 여기 한 곳이고, 아래 osAsstSpecs 도 <b>이것을 부릅니다</b>.
+   ★ 줄은 30개까지만 받습니다 — 화면에 세우는 것은 몇 분뿐이고, 되풀이해 부르지 않습니다 (7번). */
+var OS_ASST_F={
+  dueConsults:{tbl:'consultations',f:function(q,uid,today){return q.eq('advisor_id',uid).lte('due_date',today);}},
+  recontact:{tbl:'notifications',f:function(q,uid){return q.eq('user_id',uid).eq('kind','reconnect').is('read_at',null);}},
+  claimsFix:{tbl:'claims',f:function(q){return q.eq('status','supplement');}}
+};
+function osAsstRows(k){
+  return new Promise(function(res){
+    var S=OS_ASST_F[k],sb=null;
+    try{ sb=osClient(); }catch(e){}
+    if(!sb||!S||!OS.session||!OS.session.user){ res([]); return; }
+    try{
+      var uid=OS.session.user.id,today=osTodayStr();
+      S.f(sb.from(S.tbl).select('*').limit(30),uid,today).then(function(r){
+        res((r&&!r.error&&r.data)?r.data:[]);
+      },function(){ res([]); });
+    }catch(e2){ res([]); }
+  });
+}
+/* 따라가기가 부르는 문 — 못 받으면 빈 줄입니다(지어내지 않습니다 · 1번) */
+var OS_ASST_Q={
+  claimsFix:function(){return osAsstRows('claimsFix');},
+  dueConsults:function(){return osAsstRows('dueConsults');},
+  recontact:function(){return osAsstRows('recontact');}
+};
 /* 역할별 능동 신호 정의 */
 function osAsstSpecs(role,uid,today){
   var adv=[
-    {key:'schedule',icon:'📅',label:'오늘·지연 상담 후속',tab:'clients',run:function(sb){return osCountQ(sb,'consultations',function(q){return q.eq('advisor_id',uid).lte('due_date',today);});},ev:'consultations.due_date ≤ 오늘'},
-    {key:'reconnect',icon:'🔔',label:'재연락 알림',tab:'clients',run:function(sb){return osCountQ(sb,'notifications',function(q){return q.eq('user_id',uid).eq('kind','reconnect').is('read_at',null);});},ev:'notifications(kind=재연락, 미확인)'},
+    {key:'schedule',icon:'📅',label:'오늘·지연 상담 후속',tab:'clients',run:function(sb){return osCountQ(sb,'consultations',function(q){return OS_ASST_F.dueConsults.f(q,uid,today);});},ev:'consultations.due_date ≤ 오늘'},
+    {key:'reconnect',icon:'🔔',label:'재연락 알림',tab:'clients',run:function(sb){return osCountQ(sb,'notifications',function(q){return OS_ASST_F.recontact.f(q,uid,today);});},ev:'notifications(kind=재연락, 미확인)'},
     {key:'aftercare',icon:'🩹',label:'미완료 사후관리',tab:'claims',run:function(sb){return osCountQ(sb,'aftercare_tasks',function(q){return q.eq('assignee_id',uid).neq('status','done').lte('due_date',today);});},ev:'aftercare_tasks(기한 도래, 미완료)'},
-    {key:'claim_supp',icon:'🧾',label:'청구 보완 필요',tab:'claims',run:function(sb){return osCountQ(sb,'claims',function(q){return q.eq('status','supplement');});},ev:'claims.status=보완'},
+    {key:'claim_supp',icon:'🧾',label:'청구 보완 필요',tab:'claims',run:function(sb){return osCountQ(sb,'claims',function(q){return OS_ASST_F.claimsFix.f(q,uid,today);});},ev:'claims.status=보완'},
     {key:'review',icon:'🔍',label:'담보 검수 대기',tab:'clients',run:function(sb){return osCountQ(sb,'extraction_runs',function(q){return q.is('approved_at',null);});},ev:'extraction_runs(미검수)'},
     {key:'doc',icon:'📄',label:'서류 처리 대기',tab:'clients',run:function(sb){return osCountQ(sb,'documents',function(q){return q.in('parse_status',['pending','failed']);});},ev:'documents(대기/실패)'},
     {key:'learning',icon:'🎓',label:'성장 과제',tab:'academy',run:function(sb){return osCountQ(sb,'learning_tasks',function(q){return q.eq('advisor_id',uid).eq('status','open');});},ev:'learning_tasks.status=open'}
@@ -44808,6 +44857,12 @@ function osAsstSpecs(role,uid,today){
 }
 function osAssistantAfterRender(){
   if(!OS.profile)return;
+  /* 🙋 판 X1120 — 따라가기를 세웁니다. 밤사이 상담 준비(NB)는 바로 아래에서 받아 오므로
+     따라가기는 <b>제 자료가 오면 스스로 다시 그립니다</b>(BSF.mount 가 ready 를 돌려줍니다). */
+  try{
+    var bsEl=document.getElementById('bsFollow');
+    if(bsEl&&window.BSF&&typeof BSF.mount==='function')BSF.mount(bsEl);
+  }catch(eBs){}
   nbCss();NB.loaded=false;NB.rows=[];nbPaint();nbLoad();
   IVB.loaded=false;IVB.reports=[];IVB.alerts=[];IVB.signals=[];IVB.brief=null;ivbPaint();ivbLoad();
   var sb=osClient();var box=document.getElementById('osAsstBody');if(!sb||!box)return;
@@ -50322,7 +50377,7 @@ var AC_ROAD=[
  {r:'DAY 15~28',p:'3~4주',goal:'접촉(TA) · 팩트파인딩(AP)',focus:'약속 만들기 · 질문으로 문제 발견',out:'TA 스크립트 · 상담카드 10건',grow:'연락 → 상담 연결',
   tools:[['fact_find','📝','상담카드·팩트파인딩'],['cs_assist','💬','AI 상담 어시스턴트'],['crm','🗄️','DB 통합 CRM']]},
  {r:'DAY 29~42',p:'5~6주',goal:'보장 풀컨셉',focus:'치료비 통장 · 간병 · 생활위험',out:'보장분석 3건 · 3분 설명',grow:'상품 설명 → 가계 방어 설명',
-  tools:[['bojang','📑','전&후 만들기 · AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']]},
+  tools:[['bojang','📑','보장분석 AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']]},
  {r:'DAY 43~56',p:'7~8주',goal:'저축 풀컨셉',focus:'현금흐름 · 목적자금 · 세금 · 유동성',out:'8통장 진단 5건 · 목적별 설계표',grow:'수익률 중심 → 목적 중심',
   tools:[['wallets','🗺️','8통장 진단지도'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']]},
  {r:'DAY 57~70',p:'9~10주',goal:'연금 · 투자 · 재무지도',focus:'위험성향 · 노후 · 보장과 저축 연결',out:'풀컨셉 제안서 1건',grow:'상품 판매 → 삶의 순서 설계',
@@ -50367,7 +50422,7 @@ var AC_WEEKS=[
   study:'진단 · 수술 · 치료 · 소득공백 구조',
   out:'보장분석 3건 · 3분 설명 · 사례 2개',criterion:'보장을 담보가 아니라 가계 방어 구조로 설명한다',
   crm:'AI 보장분석으로 기존계약의 강점을 먼저 정리하고, 치료비 지급지도로 "언제 얼마가 필요한가"를 보여 줍니다.',
-  tools:[['bojang','📑','전&후 만들기 · AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']],
+  tools:[['bojang','📑','보장분석 AI 리포트'],['treatpay','💉','치료비 지급지도'],['interpret','🧠','보험 해석']],
   todo:['보장분석 3건 실행 후 고객 365일에 저장','치료비 지급지도로 소득공백 설명 연습','기존계약 강점을 먼저 말하는 순서 지키기']},
 
  {n:6,stage:'보장Ⅱ',topic:'실손 · 간병 · 재가급여 · 생활위험',
@@ -50427,7 +50482,7 @@ var AC_STUDY=[
  ['접촉 TA','첫 멘트·거절 대응·재접촉',3,'cs_assist','AI 상담 어시스턴트'],
  ['팩트파인딩','소득·가족·보장·걱정·우선순위',4,'fact_find','상담카드·팩트파인딩'],
  ['치료비 통장','암·뇌·심 진단/수술/치료/소득공백',5,'treatpay','치료비 지급지도'],
- ['보장분석','강점·공백·중복·구조위험',5,'bojang','전&후 만들기 · AI 리포트'],
+ ['보장분석','강점·공백·중복·구조위험',5,'bojang','보장분석 AI 리포트'],
  ['생활보장','실손·간병·재가·운전자·화재',6,'ref_kcd','질병코드·특약'],
  ['청구 실무','지급명세서·서류·부지급 대응',6,'claims','청구·사후관리'],
  ['현금흐름','소득·지출·비상금·부채·저축여력',7,'wallets','8통장 진단지도'],
@@ -51021,12 +51076,12 @@ var MAN_CASE=[
   s:['<b>AI 보장분석</b>에 PDF 를 올립니다 — 계약과 담보가 그대로 섭니다.',
      '숫자가 이상하면 <b>보험 해석</b>에서 담보 하나하나를 봅니다.',
      '고객에게 보여 줄 것은 <b>비포&애프터</b>로 만듭니다.'],
-  c:[['bojang','📑','전&후 만들기 · AI 리포트'],['interpret','🧠','보험 해석'],['frmake','🔀','보장분석 컨설팅 자료']],
+  c:[['bojang','📑','보장분석 AI 리포트'],['interpret','🧠','보험 해석'],['frmake','🔀','보장분석 컨설팅 자료']],
   t:'가지고 계신 보장분석 PDF 를 하나 올려 보십시오. <b>읽은 값 표로</b> 를 눌러 원문과 견줘 보시면, 무엇을 읽고 무엇을 못 읽었는지 그대로 보입니다.'},
 
  {k:'reorg',ic:'🔄',w:'「보험을 정리하고 싶다」 고 한다',
   g:'<b>먼저 지키고</b> 나중에 바꿉니다. 해지는 되돌릴 수 없습니다.',
-  s:['<b>보장분석 컨설팅 자료</b>(전·후 만들기)에서 유지·배서·해지를 하나씩 고릅니다.',
+  s:['<b>보장분석 컨설팅 자료</b>에서 유지·배서·해지를 하나씩 고릅니다.',
      '전과 후를 <b>한 화면</b>에 놓고 무엇이 늘고 무엇이 빠지는지 같이 봅니다.',
      '<b>계약관리 판단</b>으로 해지의 불이익을 먼저 확인합니다 — 신규 승낙 전에는 정리하지 않습니다.'],
   c:[['frmake','📝','보장분석 컨설팅 자료'],['contracts','📜','계약관리 판단']],
@@ -51176,7 +51231,7 @@ var MAN_EASY_STEPS=[
   x:'하루만 지나도 누가 뭐라고 했는지 섞입니다 — 끊자마자 누르십시오.',
   go:[['home','🏠','홈'],['crm','📋','DB 통합 CRM']]},
  {n:'⑤',t:'보장분석 넣기',w:'상담 전날',
-  s:['「보장분석 전&amp;후 만들기」 에 KB보장분석 PDF 를 끌어다 놓습니다',
+  s:['「보장분석 컨설팅 자료」 에 KB보장분석 PDF 를 끌어다 놓습니다',
      '상담 자리에서는 「👤 고객에게 보여주기」 로 한 장씩 넘깁니다'],
   x:'못 읽은 칸은 <b>모름</b>으로 남습니다 — 0 으로 채우지 않습니다. 보험료·보장은 심사 결과에 따릅니다.',
   go:[['frmake','🔀','보장분석 컨설팅 자료']]},
@@ -51244,7 +51299,7 @@ var MAN_EASY_DAY=[
      글 한 줄을 먼저 보내는 자리라, 여기서 바로 갈 수 있게 길을 놓습니다. */
   go:[['ta_script','☎️','TA 스크립트'],['saybook','💬','보낼 말 모음']]},
  {tm:'14:00',w:'고객 미팅',q:'제 보험, 뭐가 문제예요?',
-  s:['전날 「보장분석 전&amp;후 만들기」 에 PDF 를 넣어 둡니다','「👤 고객에게 보여주기」 로 한 장씩 — 고객이 멈추는 장에서 같이 멈춥니다'],
+  s:['전날 「보장분석 컨설팅 자료」 에 PDF 를 넣어 둡니다','「👤 고객에게 보여주기」 로 한 장씩 — 고객이 멈추는 장에서 같이 멈춥니다'],
   say:null,
   tip:function(){ return (typeof TDO!=='undefined'&&TDO.AP)?('오늘의 목표 — '+manEasyTxt(TDO.AP.way)):''; },
   go:[['frmake','🔀','보장분석 컨설팅 자료']]},
@@ -51341,7 +51396,7 @@ function manFlow(){
   var h='<div style="font-size:var(--t6);color:var(--t-ink);line-height:1.7">APEX YUN PRO 는 <b>‘보험을 파는 설계사가 아닌, 삶을 설계하는 설계사’</b>를 위한 올인원 워크스페이스입니다. 상담 준비 → 상담 → 설계·시각화 → 클로징 → 청구·사후관리 → 콘텐츠까지 한 흐름으로 씁니다. <b>메뉴 갈래가 이 흐름 순서대로</b> 놓여 있습니다 — 위에서 아래로 내려가면 그게 하루입니다.</div>';
   h+=manUL([
     '<b>아침 (15분)</b> · 🌅 하루 시작 · '+manChip('home','🏠','홈')+'에서 오늘 할 일과 팔로업을 봅니다. '+manChip('airep','🧭','TFA 업무관리')+'에서 오늘 터치할 사람이 뜹니다. 리더는 '+manChip('report','📊','대표 브리핑')+'으로 팀 상태를 확인합니다.',
-    '<b>상담 전 (20분)</b> · 🗂 내 고객 → 🛡 증권 분석 · '+manChip('clients','🗂️','고객 365일')+'에서 지난 기록을 확인하고, '+manChip('bojang','📑','전&후 만들기 · AI 리포트')+'에 증권 PDF 를 넣어 <b>19~21장짜리 리포트</b>를 뽑습니다. 더 파고들 때 '+manChip('interpret','🧠','보험 해석')+' · '+manChip('treatpay','💉','치료비 지급지도')+' · '+manChip('wallets','🗺️','8통장 지도')+'.',
+    '<b>상담 전 (20분)</b> · 🗂 내 고객 → 🛡 증권 분석 · '+manChip('clients','🗂️','고객 365일')+'에서 지난 기록을 확인하고, '+manChip('bojang','📑','보장분석 AI 리포트')+'에 증권 PDF 를 넣어 <b>19~21장짜리 리포트</b>를 뽑습니다. 더 파고들 때 '+manChip('interpret','🧠','보험 해석')+' · '+manChip('treatpay','💉','치료비 지급지도')+' · '+manChip('wallets','🗺️','8통장 지도')+'.',
     /* 🧭 판 X350 — 짧게(check-read 80자). */
     '<b>상품 고를 때</b> · '+manChip('insight','🧭','상품전략기')+'에서 이번 달 신상품·추천 순위를 봅니다.',
     '<b>상담 중</b> · 💬 상담 도구 · '+manChip('wallets','🗺️','8통장 진단')+'으로 현황을 짚고, '+manChip('cs_needs','⚡','니즈 시뮬레이터')+' · '+manChip('cs_assist','💬','AI 어시스턴트')+'로 니즈를 환기한 뒤 '+manChip('finance','📊','재무설계 계산기')+'의 <b>팩트파인딩 → 재무설계 PPT</b>를 한 장씩 넘기며 설명하고, '+manChip('frmake','🔀','보장분석 컨설팅 자료')+'로 전후를 보여줍니다.',
@@ -51371,8 +51426,8 @@ var MAN_MAP=[
      chips:[['clients','🗂️','고객 365일'],['cust_hub','📇','고객 관리'],['keep4','📆','4년 유지관리'],['rjnews','📰','거절 고객 소식'],['fact_find','📝','상담카드·팩트파인딩'],['crm','🗄️','DB 통합 CRM']],
      how:'메뉴에는 <b>👥 고객</b> · <b>📇 고객 관리</b> 두 칸만 섭니다(판 X883) — 고객 관리를 누르면 4년 유지관리 · 거절 고객 소식 · 상담카드가 섭니다. 고객 365일은 담당자별로 갈라져 있고 이름으로 바로 찾습니다. CRM 에서 배정받은 DB 를 고객 365일로 넘길 수 있습니다.'},
     {no:4,ic:'🛡',cat:'증권 분석',when:'만나기 전, 혼자 뜯어볼 때',
-     chips:[['an_hub','🛡','보장분석'],['bojang','📑','전&후 만들기 · AI 리포트'],['frmake','🔀','보장분석 컨설팅 자료'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
-     how:'메뉴에는 <b>🛡 보장분석</b> 한 칸만 섭니다(판 X887) — 누르면 갈래 둘(고객 증권 보기 · 제안서 · 상담 순서)에 <b>전&후 만들기 · 제안서 비교 · 보험 해석</b>이 서고, 제안서 비교 · 보험 해석은 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 윤시현의 두뇌 · 제안서 요약 · 카톡 요약은 전&후 만들기 <b>안</b> 위 띠에 있습니다. 메뉴 찾기에서 「제안서 비교」 처럼 제 이름으로 찾아도 그 화면이 바로 섭니다.'},
+     chips:[['an_hub','🛡','보장분석'],['bojang','📑','보장분석 AI 리포트'],['frmake','🔀','보장분석 컨설팅 자료'],['compare','📊','제안서 비교'],['onecmp','💯','한장 보험료 비교'],['ai_prop','🧾','AI 제안서 생성'],['katalk','💬','제안서 카톡설명'],['interpret','🧠','보험 해석'],['treatpay','💉','치료비 지급지도'],['wallets','🗺️','8통장 진단지도'],['sangdam','📋','보장분석 상담자료']],
+     how:'메뉴에는 <b>🛡 보장분석</b> 한 칸만 섭니다(판 X887) — 누르면 갈래 둘(고객 증권 보기 · 제안서 · 상담 순서)에 <b>보장분석 컨설팅 자료 · 제안서 비교 · 보험 해석</b>이 서고, 제안서 비교 · 보험 해석은 연 화면 맨 위 띠로 옆 화면에 바로 갑니다. 윤시현의 두뇌 · 제안서 요약 · 카톡 요약은 보장분석 컨설팅 자료 <b>안</b> 위 띠에 있습니다. 메뉴 찾기에서 「제안서 비교」 처럼 제 이름으로 찾아도 그 화면이 바로 섭니다.'},
     {no:5,ic:'💬',cat:'상담 도구',when:'고객 앞에서 쓸 때',
      chips:[['cs_deck','📑','상담자료'],['cs_say','🗣','말하기'],['cs_ai','🤖','AI 에게 묻기'],['cs_calc','🧮','계산기'],['ta_script','☎️','TA 스크립트'],['silson5','📞','30초 TA · 무사고 할인'],['cs_assist','💬','AI 상담 어시스턴트'],['cs_needs','⚡','니즈 시뮬레이터'],['ins_asst','🩺','보험 비서'],['cs_gso','🤖','금소법 AI'],['kijun','📏','보험의 기준 · 셀프 점검'],['utphoto','📸','비대면 상담사진·멘트'],['fp_deck','📊','재무&보장 상담자료'],['dz_guide','🩺','질병 보험가이드'],['mikki_talk','🎣','미끼상품&접촉전략'],['finance','📊','재무설계 계산기'],['calc','🧮','실무 계산기']],
      how:'메뉴에는 <b>일곱 칸</b>만 섭니다(판 X863) — 📑 상담자료 · 🗣 말하기 · 🤖 AI 에게 묻기 · 🧮 계산기는 누르면 안에 든 도구를 고르는 판이 뜨고, 연 화면 맨 위 띠로 옆 도구로 바로 넘어갑니다. 옛 이름(TA 스크립트 · 금소법 AI …)으로 찾아도 그대로 열립니다. 혼자 준비하는 것(3번)과 고객 앞에서 쓰는 것(4번)을 나눴습니다. 배우는 자리(교재·강의·훈련)는 바로 아래 <b>🎓 교육</b>으로 모았습니다 — 여기는 고객 앞에서 쥐는 것만 둡니다.'},
@@ -51546,7 +51601,7 @@ function manFrame(){
 function manProcess(){
   var h='<div style="font-size:var(--t6);color:var(--t-sub);line-height:1.6;margin-bottom:4px">모든 상담은 이 5단계를 따릅니다. 신입에게는 <b>답만 주지 말고 “왜 이 질문을 하는지”</b>를 함께 가르칩니다. 고객의 핵심 문제는 <b>최대 3개</b>로 요약합니다.</div>';
   h+=manStepBox(1,'관계·신뢰 (라포)','상담의 목적을 함께 합의합니다. 파는 자리가 아니라 “현재를 점검하고 빈틈을 함께 찾는 자리”임을 정합니다.');
-  h+=manStepBox(2,'현황 파악','증권·현금흐름·건강을 확인합니다. '+manChip('clients','🗂️','고객 365일')+manChip('interpret','🧠','보험 해석')+manChip('bojang','📑','전&후 만들기 · AI 리포트')+' <span style="color:var(--t-sub)">— 기존 계약의 강점을 먼저 인정합니다.</span>');
+  h+=manStepBox(2,'현황 파악','증권·현금흐름·건강을 확인합니다. '+manChip('clients','🗂️','고객 365일')+manChip('interpret','🧠','보험 해석')+manChip('bojang','📑','보장분석 AI 리포트')+' <span style="color:var(--t-sub)">— 기존 계약의 강점을 먼저 인정합니다.</span>');
   h+=manStepBox(3,'핵심 문제 3개로 요약','8통장 지도로 빈틈을 뽑아 <b>가장 중요한 문제 3개</b>로 정리합니다. '+manChip('wallets','🗺️','8통장 진단지도')+' <span style="color:var(--t-sub)">— 많이 나열하지 않고 우선순위를 정합니다.</span>');
   h+=manStepBox(4,'설계·시각화','문제를 숫자와 그림으로 “보이게” 만듭니다. '+manChip('finance','📊','재무설계 계산기')+manChip('frmake','🔀','보장분석 컨설팅 자료')+manChip('treatpay','💉','치료비 지급지도')+' <span style="color:var(--t-sub)">— A/B/C 대안을 제시하고 고객이 고르게 합니다.</span>');
   h+=manStepBox(5,'클로징·사후관리 약속','결정을 정리해 발송하고 사후관리를 약속합니다. '+manChip('katalk','💬','제안서 카톡설명')+manChip('claims','🧾','청구·사후관리')+' <span style="color:var(--t-sub)">— 발송 전 준법감시 확인. 고위험 제안은 본부장 승인 후 발송.</span>');
@@ -51781,7 +51836,7 @@ function manLead(){
     '<b>전화를 안 건다</b> · 이유는 셋입니다 — 시간이 없다 / 걸 데가 없다 / 걸기가 두렵다. <b>어느 쪽인지부터 가릅니다.</b> 시간이면 콜 시간을 고정하고, 걸 데가 없으면 미접촉 DB 를 같이 열고, 두려우면 옆에서 한 통을 같이 듣습니다(끼어들지 않습니다).',
     '<b>통화는 도는데 약속이 없다</b> · 통화량 문제가 아니라 <b>첫 30초</b>입니다. 실제로 어떻게 여는지 말해보게 합니다. "언제 시간 되세요"로 묻고 있으면 그게 원인입니다 — <b>두 개 중 고르게</b> 바꿉니다.',
     '<b>약속은 잡히는데 못 만난다</b> · 잡은 날과 만나는 날 사이가 <b>5일</b>을 넘으면 절반이 사라집니다. 당일 확인 문자, 전날 한 번 더.',
-    '<b>상담은 하는데 안 넘어간다</b> · 대개 설명이 깁니다. <b>고객이 말한 걱정 하나</b>로 좁히고 '+manChip('bojang','📑','전&후 만들기 · AI 리포트')+' · '+manChip('frmake','🔀','보장분석 컨설팅 자료')+'로 그 하나만 눈에 보이게 만듭니다. 상품을 더 넣지 않습니다 — 선택지가 늘면 결정이 미뤄집니다.'
+    '<b>상담은 하는데 안 넘어간다</b> · 대개 설명이 깁니다. <b>고객이 말한 걱정 하나</b>로 좁히고 '+manChip('bojang','📑','보장분석 AI 리포트')+' · '+manChip('frmake','🔀','보장분석 컨설팅 자료')+'로 그 하나만 눈에 보이게 만듭니다. 상품을 더 넣지 않습니다 — 선택지가 늘면 결정이 미뤄집니다.'
   ]);
 
   h+='<div style="font-weight:800;color:var(--t-ink);font-size:var(--t6);margin:16px 0 4px">대화 원칙 4가지</div>';
@@ -53741,7 +53796,7 @@ var RT_STEP=[
    {s:'무엇부터 물어볼지 모르겠습니다',w:'만나기 전날',tab:'fact_find',tn:'상담카드·팩트파인딩',
     how:'네 칸을 미리 열어 둡니다. 화면에 있는 순서대로 물으면 됩니다. 외울 필요가 없습니다.',
     out:'질문 순서'},
-   {s:'증권을 받았습니다',w:'받은 그 자리',tab:'bojang',tn:'전&후 만들기 · AI 리포트',
+   {s:'증권을 받았습니다',w:'받은 그 자리',tab:'bojang',tn:'보장분석 AI 리포트',
     how:'사진을 올리면 어떤 담보가 있고 어디가 비었는지 정리됩니다. 그 자리에서 판단은 하지 않습니다. 읽어만 줍니다.',
     out:'보장 분석표'},
    {s:'건강 이야기가 나왔습니다',w:'상담 중',tab:'med_disclosure',tn:'알릴의무/보험금찾아줌',
@@ -84101,7 +84156,7 @@ var MST_FIXED=[
   why:'4년의 반을 왔습니다. 여기서 흔들리면 남은 두 해를 못 갑니다. 「바꿀 것이 없다」 도 알려 드릴 소식입니다.',
   check:['보험료가 거르지 않고 빠지고 있는지','보험사에서 갱신 안내를 받으신 것이 있는지',
          '그사이 병원 다녀오신 일이 있는지 → 있으면 청구를 대신 살피기'],
-  tell:['두 해 동안의 보장을 한 장으로 다시 보여 드리기 — 「보장분석 전&후 만들기」','바꿀 것이 없으면 없다고 분명히 말씀드리기',
+  tell:['두 해 동안의 보장을 한 장으로 다시 보여 드리기 — 「보장분석 컨설팅 자료」','바꿀 것이 없으면 없다고 분명히 말씀드리기',
         '주변에 같이 봐 드릴 분이 계시면 편하게 소개해 주십사 하는 부탁'],
   say:'고객님, 안녕하세요. 가입하신 지 벌써 두 해가 되었습니다.\n' +
       '그동안 보장이 잘 지켜지고 있는지 한 번 정리해서 보여 드리고 싶어 연락드렸습니다.\n' +
@@ -86437,7 +86492,7 @@ function oscBaPaint(){
    전&후 만들기가 여기에 고정되어 있어야 한다」.
 
    전·후를 만드는 화면이 <b>둘</b>이었다 — baba(비포&애프터)와
-   frmake(보장분석 전&후 만들기). 고객 카드에서 어느 쪽으로 가느냐에 따라
+   frmake(보장분석 컨설팅 자료). 고객 카드에서 어느 쪽으로 가느냐에 따라
    만든 자료가 <b>다른 자리</b>에 쌓여, 같은 고객인데 한쪽에서는 전·후가
    있고 다른 쪽에서는 없었다. 들어가는 길을 <b>하나로</b> 못 박는다 (5번).
 
@@ -90111,7 +90166,7 @@ function frSet(h){var el=document.getElementById('frBody');if(el)el.innerHTML=h;
 /* 보던 고객이 있으면 그 고객의 <b>전·후 리포트</b> 자리로, 없으면 고객 목록으로.
    목록에서 고객을 고르면 상세가 열리고 풀리포트가 저절로 실린다(osClientsAfterRender). */
 function frMakeGo(){
-  FR.page='make';                    /* 메뉴 이름이 「전·후 만들기」다 — 그 화면으로 연다 */
+  FR.page='make';                    /* 메뉴 이름이 「컨설팅 자료」다 — 그 화면으로 연다 */
   if(typeof OSC!=='undefined'&&OSC.current){
     OSC.view='detail';
     if(typeof go==='function')go('clients');
@@ -90140,7 +90195,7 @@ function frGo(v){
 /* 이름은 frOpenBaba 그대로 둔다 — 부르는 자리가 여럿이라 이름을 바꾸면
    한 곳을 빠뜨린다. <b>여는 화면만</b> 전&후 만들기로 바꾼다 (5번). */
 function frOpenBaba(){
-  toast('보장분석 전&후 만들기를 엽니다 — 만든 뒤 풀리포트의 「✍ 계약·담보 조치」나 전후 비교 표에서 <b>🔄 가져오기</b>를 누르세요',7000);
+  toast('보장분석 컨설팅 자료를 엽니다 — 만든 뒤 풀리포트의 「✍ 계약·담보 조치」나 전후 비교 표에서 <b>🔄 가져오기</b>를 누르세요',7000);
   if(typeof go==='function')go('frmake');
 }
 function frToggle(k){FR.open[k]=!FR.open[k];frPaint();}
@@ -90165,7 +90220,7 @@ function frPaint(){
   var h='';
   h+=frNoticeHtml(T);
   h+='<div class="fr-top fr-noprint">'+
-    frTabBtn('make','🔀 전·후 만들기')+
+    frTabBtn('make','🔀 컨설팅 자료')+
     frTabBtn('client','📄 고객용 리포트')+
     frTabBtn('detail','🔎 설계사 상세')+
     frTabBtn('edit','✍ 계약·담보 조치')+
@@ -90174,7 +90229,7 @@ function frPaint(){
     '<span class="fr-do">'+
       /* 「빠른 비포&애프터」 를 뺐다 — 전·후를 만드는 길이 둘이면 만든 것이
          두 자리로 갈린다 (5번). 이 자리에서 여는 것은 <b>전&후 만들기</b> 하나다. */
-      '<button class="gh" onclick="frOpenBaba()">🔀 보장분석 전&후 만들기</button>'+
+      '<button class="gh" onclick="frOpenBaba()">🔀 보장분석 컨설팅 자료</button>'+
       '<button class="gh" onclick="frLoad()">↻ 다시 불러오기</button>'+
       '<button class="gh" onclick="frPrint(\'ba\')">🖨 전·후 한 장만</button>'+
       '<button onclick="frPrint()">🖨 보고서 저장 (A4)</button>'+

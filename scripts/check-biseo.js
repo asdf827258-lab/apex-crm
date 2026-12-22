@@ -66,11 +66,11 @@
       return F.load().then(function () {
         F.start();
         var c = upTo(F, 'deliv:k-deliv-choi');
-        var p0 = G.c6Data().p;
+        var p0 = G.HOME_V2.c6Data().p;
         F.yes(c.id);
-        var p1 = G.c6Data().p, shown = askP(F.html());
+        var p1 = G.HOME_V2.c6Data().p, shown = askP(F.html());
         ok('2a 했어요 → c6Did 가 불려 c6Data 가 오른다 (+' + c.p + 'P)', p1 - p0 === c.p, p0 + '→' + p1);
-        ok('2b 따라가기 data-ask="오늘600" 수 = c6Data().p', shown === p1, 'shown ' + shown + ' / c6Data ' + p1);
+        ok('2b 따라가기 data-ask="오늘600" 수 = HOME_V2.c6Data().p', shown === p1, 'shown ' + shown + ' / c6Data ' + p1);
         ok('2c 따라가기는 점수를 따로 담지 않는다 (fw 에 p 없음)', !('p' in F.ctx.fw) && JSON.stringify(F.ctx.fw).indexOf('"p"') < 0);
       });
     })
@@ -104,7 +104,11 @@
       return F.load().then(function () {
         F.start();
         var c = upTo(F, 'cho:k-cho-kim'); F.no(c.id);
-        ok('3e 초회상담 못 했어요 (3P) → 대신 전화 3통', F.current().kind === 'sub' && F.current().n === 3, F.current().id + ' ' + F.current().n);
+        /* ⚠ 판 X1120 — 「3P」 를 못 박아 두었더니 본체 초회상담이 <b>4P</b> 라 울었습니다.
+           자가 지키려던 것은 숫자 3 이 아니라 <b>「못 한 점수만큼 통수(≤5)」</b> 입니다 — 그것을 잽니다 (8번). */
+        var want = Math.min(BSF.SUB_MAX, c.p);
+        ok('3e 초회상담 못 했어요 (' + c.p + 'P) → 대신 전화 ' + want + '통',
+           F.current().kind === 'sub' && F.current().n === want, F.current().id + ' ' + F.current().n + ' (바라던 ' + want + ')');
       });
     })
 
@@ -137,7 +141,7 @@
         ok('7a 청약 기한 오늘 → 계약 카드에 「기한 오늘」', ct && ct.due);
         ok('7b 전화 카드 맨 위 = 재연락 분', ta && ta.names[0].tag === '재연락' && ta.names[1].tag === '재연락');
         F.start(); upTo(F, 'deliv:k-deliv-choi');
-        ok('7c 「이렇게 말해요」 = c6How 문구 그대로', F.html().indexOf(G.c6How('deliv', 'k-deliv-choi')) > 0);
+        ok('7c 「이렇게 말해요」 = c6How 문구 그대로', F.html().indexOf(G.HOME_V2.c6How('deliv', 'k-deliv-choi')) > 0);
       });
     })
 

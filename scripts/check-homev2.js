@@ -61,7 +61,12 @@ const MISNOW = /class="mis-now">(?:(?!class="mis-now")[\s\S]){0,6000}?<div class
 const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 const JS = ['app/hm-door.js', 'app/hm-tamsg.js', 'ta-open.js', 'ta-msg.js', 'app/apex-grow.js']
   .map(p => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch (e) { return ''; } }).join('\n');
-const 걷기 = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
+/* ⚠ 판 X1120 — <b>HTML 쪽지(&lt;!-- --&gt;)도 걷어 냅니다.</b>
+   이 자가 세는 것은 「옛 홈이 HOME_V2 를 <b>부르는</b> 자리」 입니다. 그런데 걷어 내는 것이
+   /* *&#47; 뿐이라, 스크립트를 싣는 줄 위에 「HOME_V2 의 문으로 부릅니다」 라고 <b>쪽지</b>를
+   한 줄 적었더니 그것까지 세어 울었습니다 — 부르지도 않는 글자에 빨간불입니다 (8번).
+   ⚠ 느슨해지지 않습니다 — 진짜 부르는 자리를 하나 더 두면 여전히 웁니다(되돌려 보고 확인). */
+const 걷기 = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
 const sc = 걷기(SRC);
 /* 판 X526 — 사장님이 고르신 「같은 서버 문 한 줄」: 「DB · 업적관리」 가 쓰는 pipeline_save 를 부르는 자리 <b>하나</b>만 빼고 본다 */
 const PEX_RPC = ".rpc('pipeline_save', { p_id: id, p: patch })";
@@ -1846,6 +1851,12 @@ console.log('\n[X1092] 🌱 300클럽 — 신입(위촉 6개월 이내)은 하�
   const sw = 걷기(SRC);
   is(!/branch_manager' \? 40 : 30/.test(sw) && !/C6_MON_GOAL/.test(sw) && /function c6Goal\(\) \{ return c6Club\(\)\.day; \}/.test(sw) && (sw.match(/day: 15, mon: 300/g) || []).length === 1 && /var goal = c6Club\(\)\.day;/.test(sw) && /var goal = c6Club\(\)\.mon;/.test(sw),
     '기준은 c6Club 한 곳 — 하루 목표 두 곳(c6Data · c6Goal) · 한 달 목표(c6Mon)가 다 그것을 부름 (예전 쌍둥이 40 : 30 없음 · 5번)');
+  /* 🌱 판 X1122 — 300클럽 교육 점수 = 포스터 그대로(교과서 300클럽 장 data-c3 와 같은 값) · 점수를 묻는 곳은 c6EdP 하나 */
+  const BK = fs.readFileSync(path.join(ROOT, 'app/sinip-book.html'), 'utf8'), bk = k => +((BK.match(new RegExp('data-c3="' + k + '">(\\d+)P')) || [])[1]);
+  const E3 = (sw.match(/var C6_EDU300 = \{ half: \{ t: '반나절', p: (\d+) \}, full: \{ t: '종일', p: (\d+) \}, event: \{ t: '행사 · CIS', p: (\d+) \} \};/) || []).slice(1).map(Number);
+  is(E3.length === 3 && E3[0] === bk('eduh') && E3[1] === bk('eduf') && E3[2] === bk('event'), '(판 X1122) 300클럽 교육 점수 = 교과서 포스터 값 — 반나절 ' + E3[0] + ' · 종일 ' + E3[1] + ' · 행사 ' + E3[2] + ' ← 교과서 ' + [bk('eduh'), bk('eduf'), bk('event')].join(' · '));
+  is((sw.match(/C6_ACT\.edu\.p/g) || []).length === 3 && /function c6EdP\(e\) \{ return c6Club\(\)\.id === 'c300' \? C6_EDU300\[c6EdK\(e\)\]\.p : C6_ACT\.edu\.p; \}/.test(sw) && !/\* C6_ACT\.edu\.p|C6_ACT\.edu\.p \*/.test(sw),
+    '(판 X1122) 교육 점수는 c6EdP 한 곳 — 「n × 10P」 로 따로 세는 자리 없음 (600클럽 안내 글 두 자리만 C6_ACT.edu 를 읽음)');
   is(/apex_c6_start_v1/.test(sw) && !/(key|token|secret|rrn|passw|credential)/i.test('apex_c6_start_v1'), '위촉일은 apex_ 칸 — 본인 기기끼리 따라감(apex-kv-sync · 막는 말이 안 듦)');
 }
 
