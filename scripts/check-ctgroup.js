@@ -112,7 +112,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* 🛡 판 X1115 — 사장님 말씀 (2026-12-21) 「보장분석 전&후 비교자료를 보장분석 컨설팅 자료로 만들어주고, 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
        묶음에는 컨설팅 자료(frmake) 한 줄 — 🧩 보험추천 · 📊 제안서 비교 · 🧭 보험 해석은 컨설팅 자료 안 오른쪽 메뉴로 옮겨(old) 찾기 · 주소는 그대로(check-kkimg 가 그 단추를 잽니다) */
     { host: 'an_hub', group: '증권 분석', n: 1, full: ['frmake'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets', 'reco', 'compare', 'interpret'], side: [],
-      find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['전&후', 'frmake'], ['컨설팅 자료', 'frmake'], ['증권 분석', 'an_hub']] },
+      find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['보장분석 컨설팅', 'frmake'], ['컨설팅 자료', 'frmake'], ['증권 분석', 'an_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */

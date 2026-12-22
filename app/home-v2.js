@@ -1471,7 +1471,7 @@
     }
     h += T(function () { return c6ClubHtml(); }, '');   /* 🌱 판 X1092 */
     h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X979 — 맨 위 */
-    /* 🙋 판 X1123 — 「오늘 N/30P」 가 이 화면에 <b>세 번</b> 섰습니다 (이 줄 · 활동량 게이지 머리 · 따라가기 머리).
+    /* 🙋 판 X1124 — 「오늘 N/30P」 가 이 화면에 <b>세 번</b> 섰습니다 (이 줄 · 활동량 게이지 머리 · 따라가기 머리).
        ★ <b>이 줄을 남깁니다</b> — 세 화면이 같은 수인지 재는 닻(data-ask)이 여기 있고, 자료를 다 읽기 전에도
          <b>곧바로</b> 섭니다. 대신 바로 아래 따라가기가 제 점수 딱지를 접고(bsf-nos), 게이지는 접는 칸으로
          내려갑니다 — 한 화면에 한 번만 (0-1번 · 5번). */
@@ -1480,7 +1480,7 @@
     /* 「＋ 권유 밖에서 한 것」 은 아래 오늘 권유 칸 맨 끝에도 섭니다 — 그 칸이 없을 때만 여기 (같은 단추 두 개 안 세움) */
     h += '<div class="c6pg-btn' + (rec ? ' one' : '') + '"><button type="button" class="btn p" onclick="HOME_V2.mis(0)">📋 오늘 걸 분 ' + n + '명 한 줄씩 걸기</button>' +
       (rec ? '' : '<button type="button" class="btn g" onclick="HOME_V2.c6Ex()">＋ 권유 밖에서 한 것</button>') + '</div>';
-    /* 🙋 판 X1123 — 사장님 말씀 (2026-12-22) 「<b>600클럽은 한 칸으로 굴려야 되는데 너무 겹쳐</b>」.
+    /* 🙋 판 X1124 — 사장님 말씀 (2026-12-22) 「<b>600클럽은 한 칸으로 굴려야 되는데 너무 겹쳐</b>」.
        재어 보니 같은 8분이 홈 · 이 화면 · 비서 <b>세 칸</b>에 섰고, 「했어요」 를 누르는 자리가
        이 화면(8개)과 비서 두 군데였습니다 — <b>굴리는 칸이 둘</b>입니다 (5번 · 0-1번).
        ★ 굴리는 칸을 <b>따라가기 하나</b>로 둡니다. 두 벌을 그리는 것이 아니라 <b>같은 한 벌</b>이라,
@@ -1500,7 +1500,7 @@
   }
   /* index.html 은 이 둘을 window 에서 부릅니다(go('c600') · 명단을 다 읽은 arPaintTail) — HOME_V2 를 부르는 자리를 늘리지 않게 */
   g.c6PageHtml = function () {
-    /* ⚠ 판 X1123 — go('c600') 은 이 글만 받아 붙이고 <b>c6PgPaint 를 안 부릅니다</b>.
+    /* ⚠ 판 X1124 — go('c600') 은 이 글만 받아 붙이고 <b>c6PgPaint 를 안 부릅니다</b>.
        그래서 600클럽 → 비서 → 600클럽 으로 돌아오면 따라가기가 <b>빈 상자</b>로 남았습니다
        (처음 한 번은 명단을 다 읽은 arPaintTail 이 대신 세워 줘서 안 보였습니다).
        붙은 <b>뒤에</b> 세워야 하므로 한 박자 뒤로 미룹니다 — 세우는 곳은 c6Mount6 <b>한 곳</b>입니다 (5번). */
@@ -1509,14 +1509,14 @@
     return h;
   };
   g.c6PgPaint = function () { c6PgPaint(); };
-  /* 🙋 판 X1123 — 따라가기를 세우는 곳은 여기 하나 (비서 화면과 <b>같은 한 벌</b>) */
+  /* 🙋 판 X1124 — 따라가기를 세우는 곳은 여기 하나 (비서 화면과 <b>같은 한 벌</b>) */
   function c6Mount6() {
     try { var bf = el('bsFollow6'); if (bf && !bf.firstChild && g.BSF && g.BSF.mount) g.BSF.mount(bf); } catch (e) { }
   }
   function c6PgPaint() {
     var box = el('c6pg'); if (!box) return;
     try { box.innerHTML = c6PageHtml(); } catch (e) { box.innerHTML = '<div class="c6pg-wait">600클럽을 그리다 멈췄어요 — 오늘 화면에서 다시 열어 주세요.</div>'; }
-    c6Mount6();   /* 🙋 판 X1123 — 세우는 곳은 한 곳 */
+    c6Mount6();   /* 🙋 판 X1124 — 세우는 곳은 한 곳 */
   }
   function misSay(m) {
     var P = [], t = '';
@@ -4305,7 +4305,7 @@
   var PLACE_G = {
     st_ta: ['ref_hidden'],
     st_ap: ['fact_find', 'cs_deck', 'fp_deck', 'kijun', 'sangdam', 'utphoto', 'cs_needs'],
-    st_an: ['an_hub', 'frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 전·후 만들기 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
+    st_an: ['an_hub', 'frmake', 'bapd', 'interpret'],   /* 판 X787 — 보장분석은 컨설팅 자료 한 곳 + 그 안의 🧠 두뇌 · 📄 요약 · 💬 카톡(bapd) */
     st_pc: ['cs_calc', 'finance', 'compare', 'calc'],
     st_cs: ['ref_underwrite', 'med_disclosure', 'cs_gso'],   /* 판 X854 — 보험사 전산은 🔎 찾아보기 한 칸으로(아래 find) */
     st_cm: ['cc_hub', 'pdel', 'claims', 'keep4', 'med_silbi', 'endorse', 'contracts', 'car_fault', 'med_checkup'],

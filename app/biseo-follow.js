@@ -724,7 +724,7 @@
     '.bsf-ck.on{background:var(--t-pos-l);color:var(--t-pos);font-weight:800}',
     '.bsf-note b{color:var(--t-ink-2);font-weight:800}',
     '.bsf-when{font-size:15px;font-weight:700;color:var(--t-sub);letter-spacing:.2px}',
-    /* 🙋 판 X1123 — 둘러싼 화면이 이미 「오늘 N/30P」 를 적었으면(600클럽 화면) 딱지를 접습니다.
+    /* 🙋 판 X1124 — 둘러싼 화면이 이미 「오늘 N/30P」 를 적었으면(600클럽 화면) 딱지를 접습니다.
        ★ 지우지 않습니다 — 그 이름표로 세 화면이 같은 수인지 재기 때문입니다 (0-1번). */
     '.bsf-nos .bsf-score{display:none}',
     '.bsf-score{display:inline-flex;align-items:center;gap:5px;background:var(--t-card);border-radius:20px;padding:5px 14px 5px 8px;box-shadow:var(--shadow-sm);font-size:15px;font-weight:800;color:var(--t-sub)}',
