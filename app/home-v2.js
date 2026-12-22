@@ -5151,19 +5151,20 @@
      여태 recRoute() 안에만 있어, 이번 주 일정에서 「이 약속이 어느 동네인가」 를 물으려면
      같은 셈을 한 벌 더 써야 했습니다. 두 벌이 되면 「광양」·「광양시」 가 갈라집니다(판 X510). */
   function recKey(v) { return String(v == null ? '' : v).replace(/\s+/g, '').replace(/(특별자치시|특별자치도|특별시|광역시|시|군)$/, ''); }
-  var REC_BY = null;
+  /* ⚠ <b>쓰다 남은 값을 두지 않습니다.</b> 처음엔 AR.db 배열이 그대로면 지난 묶음을 돌려줬는데,
+     배열은 그대로 두고 <b>그 안의 동네·단계만 바뀌는</b> 자리가 있어(자도, 라이브의 단계 고치기도)
+     옛 묶음이 그대로 나왔습니다 — CI 에서 「동네 모름 추천이 안 선다」 로 걸렸습니다.
+     한 번 부를 때마다 셉니다. 배정 DB 몇백 줄을 한 번 훑는 것뿐이라 눈에 안 띕니다. */
   function recBy() {
     var rows0 = T(function () { return g.AR.db; }, []) || [];
     var who = T(function () { return g.hwhoFor(); }, '') || '', all = T(function () { return g.hwhoIsAll(); }, false);
-    if (REC_BY && REC_BY.src === rows0 && REC_BY.who === who && REC_BY.all === all) return REC_BY;
     var by = {}, rows = [];
     rows0.forEach(function (r) {
       if (!(r && r.id && r.region && REC_ORD[String(r.stage || '미접촉')] && (all || !who || r.who === who))) return;
       rows.push(r);
       var k = recKey(r.region); (by[k] = by[k] || []).push(r);
     });
-    REC_BY = { src: rows0, who: who, all: all, by: by, rows: rows };
-    return REC_BY;
+    return { by: by, rows: rows };
   }
   function recRoute() {
     var who = T(function () { return g.hwhoFor(); }, '') || '', all = T(function () { return g.hwhoIsAll(); }, false);

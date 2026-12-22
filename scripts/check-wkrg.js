@@ -65,8 +65,13 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
 
   /* 견본 — 모레 수지구 약속(그쪽에 다른 분이 더 있음) · 어제 수지구 약속 · 내일 동네 모르는 분 약속 */
   const sown = await pg.evaluate(() => {
-    const ds = n => { const d = new Date(); d.setDate(d.getDate() + n);
-      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    /* ★ 오늘은 <b>앱의 cmToday()</b> 에 묻습니다 — 날을 제 손으로 만들지 않습니다 (5번 · check-clockfree).
+       이 그릇의 시계(UTC)로 세면 한국이 이미 다음 날인 15시(UTC) 뒤에는 하루가 어긋나,
+       매일 그 시각부터 CI 가 빨개집니다. 실제로 그랬습니다. */
+    const T0 = cmToday();
+    const base = new Date(T0 + 'T00:00:00Z');
+    /* 하루씩 옮기는 셈만 여기서 합니다 — 기준은 위의 cmToday() 입니다 */
+    const ds = n => new Date(base.getTime() + n * 86400000).toISOString().slice(0, 10);
     const db = AR.db || [], sj = db.filter(r => r && r.region === '수지구');
     if (sj.length < 2) return null;
     sj[0].appt = ds(2) + 'T14:00';          /* 모레 — 서야 함 */
@@ -82,7 +87,7 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
     noAll.forEach(r => { r.region = ''; r.dong = ''; });
     if (noAll[0]) noAll[0].appt = ds(1) + 'T11:00';
     try { hmStepsFresh(); HOME_V2.paint(); osGuideClose(); } catch (e) { }
-    return { rg: sj[0].region, id: sj[0].id, noRg: noAll.length, today: !!td };
+    return { rg: sj[0].region, id: sj[0].id, noRg: noAll.length, today: !!td, td: T0 };
   });
   if (!sown) { console.log('✗ 견본을 못 세웠습니다 — 수지구 두 분이 필요합니다'); process.exit(1); }
   await pg.waitForTimeout(2200);
@@ -104,10 +109,11 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
   };
   const openDay = async (off) => {
     await openWeek();
-    await pg.evaluate((o) => {
-      const i = ((new Date().getDay() + 6) % 7) + o;
+    await pg.evaluate((a) => {
+      /* 월=0 인 자리. 앱이 말하는 오늘로 셉니다 (위와 같은 까닭) */
+      const i = ((new Date(a.td + 'T00:00:00Z').getUTCDay() + 6) % 7) + a.o;
       if (i >= 0 && i < 7) HOME_V2.day(i);
-    }, off);
+    }, { o: off, td: sown.td });
     await pg.waitForTimeout(1900);
     return await pg.evaluate((S) => {
       const w = document.querySelector(S.week);
