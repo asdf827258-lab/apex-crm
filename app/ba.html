@@ -11,7 +11,7 @@
      <b>가림막</b>(:not([data-theme=light]))으로 껐을 뿐입니다. 재는 자는
      scripts/check-lightmode.js -->
 <meta name="color-scheme" content="light"/>
-<title>보장 전·후 만들기 — APEX YUN PRO</title>
+<title>보장분석 컨설팅 자료 — APEX YUN PRO</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- 🟣 판 X718 · <b>부드럽고 예쁜 글씨체</b> — 제목에만 얹는 명조입니다.
      사장님 말씀 (2026-12-03) 「<b>부드럽고 예쁜 글씨체</b>」.
@@ -4053,7 +4053,7 @@ function go(m){
 }
 /* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X787) */
 /* 판 X807 — 본 앱의 다른 화면(📸 비대면 상담자료 등)으로. 전·후 틀은 그대로 두고 나가므로
-   메뉴의 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
+   메뉴의 「보장분석 컨설팅 자료」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
 function baParentGo(t){
   save();
   try{ if(parent&&parent!==window&&typeof parent.baGoOut==='function'){parent.baGoOut(t);return;} }catch(e){}
@@ -10342,7 +10342,7 @@ function baDaeHtml(L,cur){
    ■ 앱 밖(이 화면만 따로 연 때)에서는 두뇌가 없다고 적습니다 — 지어 채우지 않습니다 (1번). */
 function baDaeBrain(){
   var B=null;try{if(window.parent&&window.parent!==window&&typeof window.parent.bapdBriefOf==='function')B=window.parent.bapdBriefOf();}catch(e){B=null;}
-  if(!B)return '<div class="db"><div class="dfine">🧠 두뇌는 앱 안에서 「보장 전·후 만들기」 를 열었을 때 섭니다 — 이 화면만 따로 열면 읽을 곳이 없습니다.</div></div>';
+  if(!B)return '<div class="db"><div class="dfine">🧠 두뇌는 앱 안에서 「보장분석 컨설팅 자료」 를 열었을 때 섭니다 — 이 화면만 따로 열면 읽을 곳이 없습니다.</div></div>';
   var h='<div class="db dbr">'+
     '<div class="bb1">📌 '+esc(B.one)+(B.dir?'<br><b>🧭 '+esc(B.dir)+'</b>':'')+'</div>';
   if(B.needs&&B.needs.length)h+='<div class="bbh">💭 먼저 필요한 것 <small>— 자료에서 읽은 것 · 고객 확인 전</small></div>'+B.needs.map(function(n){return '<div class="bbn"><b>'+esc(n.k)+'</b><small>'+esc(n.why)+'</small></div>';}).join('');
