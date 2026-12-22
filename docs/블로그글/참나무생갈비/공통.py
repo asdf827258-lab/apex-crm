@@ -20,33 +20,65 @@ def SF(ch,size):
 def load(path):
     return ImageOps.exif_transpose(Image.open(path)).convert('RGB')
 def mosaic(im,box,k=26):
-    r=im.crop(box); w,h=r.size
-    r=r.resize((max(1,w//k),max(1,h//k)),Image.BILINEAR).resize((w,h),Image.NEAREST); im.paste(r,box[:2])
+    """다른 사람 얼굴 가리기 — 네모 칸 대신 가장자리가 녹아드는 흐림"""
+    x0,y0,x1,y1=box; pad=40; X0,Y0=max(0,x0-pad),max(0,y0-pad); X1,Y1=min(im.width,x1+pad),min(im.height,y1+pad)
+    r=im.crop((X0,Y0,X1,Y1)); bl=r.filter(ImageFilter.GaussianBlur(max(18,(x1-x0)//6)))
+    m=Image.new('L',r.size,0); ImageDraw.Draw(m).rounded_rectangle((x0-X0,y0-Y0,x1-X0,y1-Y0),radius=30,fill=255)
+    m=m.filter(ImageFilter.GaussianBlur(pad//2)); r.paste(bl,(0,0),m); im.paste(r,(X0,Y0))
+LOOK=os.environ.get('LOOK','A')   # A 노포 밤(호박빛) · B 필름 · 0 예전 색감
+def _lut(f): return [max(0,min(255,int(round(f(v/255)*255)))) for v in range(256)]
 def tone(im, menu=False):
-    im=ImageOps.autocontrast(im,cutoff=0.5)
-    im=ImageEnhance.Brightness(im).enhance(1.05)
-    im=ImageEnhance.Color(im).enhance(1.04 if menu else 1.14)
-    im=ImageEnhance.Contrast(im).enhance(1.06)
-    return im.filter(ImageFilter.UnsharpMask(radius=2,percent=80 if menu else 60,threshold=3))
+    if LOOK=='0' or menu:
+        im=ImageOps.autocontrast(im,cutoff=0.5)
+        im=ImageEnhance.Brightness(im).enhance(1.05)
+        im=ImageEnhance.Color(im).enhance(1.04 if menu else 1.14)
+        im=ImageEnhance.Contrast(im).enhance(1.06)
+        return im.filter(ImageFilter.UnsharpMask(radius=2,percent=80 if menu else 60,threshold=3))
+    im=ImageOps.autocontrast(im,cutoff=0.08)            # 밤은 밤답게 — 검정을 억지로 밝히지 않는다
+    return im.filter(ImageFilter.UnsharpMask(radius=2,percent=45,threshold=3))
+def _bloom(im,th=205,r=22,k=0.42):
+    """전구·숯불 같은 밝은 점만 번지게"""
+    L=im.convert('L').point(lambda v:255 if v>th else int(255*max(0,(v-th+40)/40.0)) if v>th-40 else 0)
+    hi=Image.composite(im,Image.new('RGB',im.size,(0,0,0)),L).filter(ImageFilter.GaussianBlur(r))
+    return Image.blend(im,ImageChops.screen(im,hi),k)
+def _grain(im,sigma=7,a=0.06):
+    n=Image.effect_noise(im.size,sigma*6).convert('L')
+    return Image.blend(im,ImageChops.overlay(im,Image.merge('RGB',(n,n,n))),a)
+def _vig(im,k):
+    v=Image.new('L',(W,W),0); ImageDraw.Draw(v).ellipse((-120,-120,W+120,W+120),fill=255)
+    v=v.filter(ImageFilter.GaussianBlur(170)); return Image.composite(im,ImageEnhance.Brightness(im).enhance(1-k),v)
+def cinema(im, menu=False):
+    if menu: return _vig(im,0.3)
+    if LOOK=='0':
+        r,g,b=im.split()
+        lut_r=[min(255,int(v+10*(v/255)**1.5)) for v in range(256)]
+        lut_b=[max(0,min(255,int(v+9*(1-v/255)**2-7*(v/255)**2))) for v in range(256)]
+        im=Image.merge('RGB',(r.point(lut_r),g,b.point(lut_b)))
+        glow=im.filter(ImageFilter.GaussianBlur(18)); im=Image.blend(im,ImageChops.screen(im,glow),0.18)
+        return _vig(im,0.55)
+    r,g,b=im.split()
+    if LOOK=='A':   # 노포 밤 — 진한 그늘 · 호박빛 · 전구·숯불 번짐
+        s=lambda x: x+0.22*(x-0.5)*(1-abs(2*x-1))            # 더 진한 S
+        r=r.point(_lut(lambda x: min(1,(s(x)**0.97)*1.07+0.01)))
+        g=g.point(_lut(lambda x: (s(x)**1.0)*0.99))
+        b=b.point(_lut(lambda x: max(0,(s(x)**1.08)*0.80+0.02*(1-x)**2)))
+        im=Image.merge('RGB',(r,g,b)); im=ImageEnhance.Color(im).enhance(1.12)
+        im=_bloom(im,195,30,0.62); im=_vig(im,0.62); return _grain(im,7,0.08)
+    # B 필름 — 검정 띄우고 · 그늘 청록 · 밝은 데 크림 · 채도 낮게 · 입자 굵게
+    r=r.point(_lut(lambda x: 0.06+0.92*x**1.08+0.03*x**3))
+    g=g.point(_lut(lambda x: 0.085+0.89*x**1.0))
+    b=b.point(_lut(lambda x: 0.11+0.76*x**0.98))
+    im=Image.merge('RGB',(r,g,b)); im=ImageEnhance.Color(im).enhance(0.82)
+    im=_bloom(im,210,20,0.35); im=_vig(im,0.45); return _grain(im,10,0.14)
 def square(im,box):
     """자르기가 네모면 그대로, 아니면 흐린 배경 위에 통째로 앉힌다."""
     c=im.crop(box)
     if c.width==c.height: return c.resize((W,W),Image.LANCZOS)
     bg=ImageOps.fit(c,(W,W)).filter(ImageFilter.GaussianBlur(40)); bg=ImageEnhance.Brightness(bg).enhance(0.55)
     t=c.copy(); t.thumbnail((W,W),Image.LANCZOS); bg.paste(t,((W-t.width)//2,(W-t.height)//2)); return bg
-def cinema(im, menu=False):
-    if not menu:
-        r,g,b=im.split()
-        lut_r=[min(255,int(v+10*(v/255)**1.5)) for v in range(256)]
-        lut_b=[max(0,min(255,int(v+9*(1-v/255)**2-7*(v/255)**2))) for v in range(256)]
-        im=Image.merge('RGB',(r.point(lut_r),g,b.point(lut_b)))
-        glow=im.filter(ImageFilter.GaussianBlur(18)); im=Image.blend(im,ImageChops.screen(im,glow),0.18)
-    v=Image.new('L',(W,W),0); ImageDraw.Draw(v).ellipse((-160,-160,W+160,W+160),fill=255)
-    v=v.filter(ImageFilter.GaussianBlur(150)); k=0.3 if menu else 0.55
-    return Image.composite(im,ImageEnhance.Brightness(im).enhance(1-k),v)
 def point(im,no,big,small):
     """아래쪽 어둡게 · 금색 번호 · 명조 큰 글 · 작은 설명 · 얇은 금테"""
-    b=im.convert('RGBA'); gh=430; g=Image.new('L',(1,gh))
+    b=im.convert('RGBA'); gh=380; g=Image.new('L',(1,gh))
     for y in range(gh): g.putpixel((0,y),int(225*(y/(gh-1))**1.6))
     b.paste(Image.new('RGBA',(W,gh),(8,7,6,255)),(0,W-gh),g.resize((W,gh)))
     d=ImageDraw.Draw(b)
