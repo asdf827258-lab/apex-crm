@@ -51,6 +51,8 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd();
 const FILE = 'app/상담자료/메인 상담자료.html';
+/* 판 X1127 — 「칸으로 맞추는 장치가 도나」 를 재는 쪽(걸개)은 여기 한 곳. 창이 작으면 넘치는 쪽이어야 한다 (8번) */
+const PROBE = 's14';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const 소스 = fs.readFileSync(path.join(ROOT, FILE), 'utf8');
 
@@ -150,12 +152,14 @@ const 잼 = `(() => {
       '  ' + w.replace('x', '×') + ' — 글씨를 내린 쪽 <b>' + 글줄인것.length + '쪽</b> (칸만으로 끝났다)' +
       (글줄인것.length ? (' ← ' + 글줄인것.map(x => x.id + ' ×' + x.배수).join(' · ')) : ''));
   }
+  /* 판 X1127 — s11 을 「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산」 으로 다시 쓰며 짧아져, 이제 1600×900 · 1366×768 에서도
+     칸을 줄이지 않고 그대로 든다(넘침 0). 자가 지키려던 것은 「넘치던 쪽을 칸으로 맞추는 장치가 실제로 돈다」 이므로,
+     그 장치를 재는 쪽(걸개)을 아직 넘치는 s14 로 한 곳(PROBE)에 두고, s11 은 「줄였든 안 줄였든 들기만 하면」 된다 (8번) */
+  const s14_1600 = 창별['1600x900'].find(x => x.id === PROBE);
   const s11_1600 = 창별['1600x900'].find(x => x.id === 's11');
-  const s14_1600 = 창별['1600x900'].find(x => x.id === 's14');
-  is(!!s11_1600 && !!s14_1600 && s11_1600.칸 < 1 && s14_1600.칸 < 1,
-    '    1600×900 에서 그 두 쪽의 <b>칸은 실제로 줄었다</b> (s11 ×' +
-    (s11_1600 ? s11_1600.칸 : '?') + ' · s14 ×' + (s14_1600 ? s14_1600.칸 : '?') +
-    ') — 0 이면 장치가 아예 안 도는 것입니다');
+  is(!!s14_1600 && s14_1600.칸 < 1 && !!s11_1600 && s11_1600.넘침 <= 8,
+    '    1600×900 에서 넘치던 쪽(' + PROBE + ')의 <b>칸은 실제로 줄었다</b> (' + PROBE + ' ×' +
+    (s14_1600 ? s14_1600.칸 : '?') + ') · s11 은 ×' + (s11_1600 ? s11_1600.칸 : '?') + ' 로 든다 (넘침 ' + (s11_1600 ? s11_1600.넘침 : '?') + 'px) — 1 이면 장치가 아예 안 도는 것입니다');
 
   head('[4] ★★ 배수 <b>바닥 0.85</b> 를 안 뚫는다');
   let 제일낮은 = 1, 어디 = '';
@@ -173,24 +177,24 @@ const 잼 = `(() => {
   head('[5] ★ 발표 중에 <b>다시 안 움직인다</b> — 쪽을 넘겨도 값이 그대로');
   {
     const { ctx, pg } = await 열기(1600, 900);
-    const 전 = await pg.evaluate(() => {
-      const s = document.getElementById('s11'), b = s.querySelector('.slide-content');
+    const 전 = await pg.evaluate((PROBE_ID) => {
+      const s = document.getElementById(PROBE_ID), b = s.querySelector('.slide-content');
       return (s.style.getPropertyValue('--msfit') || '1') + '/' + (b.style.zoom || '1');
-    });
-    /* s11 로 들어가 보고, 지나쳐 가 보고, 돌아와 본다 */
-    for (const id of ['s11', 's12', 's14', 's11']) {
+    }, PROBE);
+    /* 재는 쪽(PROBE)으로 들어가 보고, 지나쳐 가 보고, 돌아와 본다 */
+    for (const id of [PROBE, 's12', 's11', PROBE]) {
       await pg.evaluate((id) => { if (typeof window.goToId === 'function') window.goToId(id); }, id);
       await pg.waitForTimeout(260);
     }
     await pg.waitForTimeout(600);
-    const 후 = await pg.evaluate(() => {
-      const s = document.getElementById('s11'), b = s.querySelector('.slide-content');
+    const 후 = await pg.evaluate((PROBE_ID) => {
+      const s = document.getElementById(PROBE_ID), b = s.querySelector('.slide-content');
       return (s.style.getPropertyValue('--msfit') || '1') + '/' + (b.style.zoom || '1');
-    });
+    }, PROBE);
     const 넘 = await pg.evaluate(() => {
       const s = document.querySelector('.slide.active'); return s.id + ' +' + (s.scrollHeight - s.clientHeight);
     });
-    is(전 === 후, '  쪽을 네 번 넘겨도 s11 의 값이 <b>그대로</b>다 — ' + 전 + ' → ' + 후 +
+    is(전 === 후, '  쪽을 네 번 넘겨도 ' + PROBE + ' 의 값이 <b>그대로</b>다 — ' + 전 + ' → ' + 후 +
       (전 === 후 ? '' : ' ← 들어올 때 다시 재면 움직이는 중인 길이를 읽습니다'));
     is(/\+([0-8])$/.test(넘), '  넘겨 온 쪽이 <b>여전히 든다</b> — ' + 넘 + 'px');
     await ctx.close();
@@ -199,17 +203,17 @@ const 잼 = `(() => {
   head('[6] ★ <b>창 크기가 바뀌면 다시 맞춘다</b>');
   {
     const { ctx, pg } = await 열기(1920, 1080);
-    const 전 = await pg.evaluate(() => {
-      const s = document.getElementById('s11');
+    const 전 = await pg.evaluate((PROBE_ID) => {
+      const s = document.getElementById(PROBE_ID);
       return { 손: s.style.getPropertyValue('--msfit') !== '', 넘침: s.scrollHeight - s.clientHeight };
-    });
+    }, PROBE);
     await pg.setViewportSize({ width: 1366, height: 768 });
     await pg.waitForTimeout(900);
-    const 후 = await pg.evaluate(() => {
-      const s = document.getElementById('s11'), b = s.querySelector('.slide-content');
+    const 후 = await pg.evaluate((PROBE_ID) => {
+      const s = document.getElementById(PROBE_ID), b = s.querySelector('.slide-content');
       return { 손: s.style.getPropertyValue('--msfit') !== '' || !!b.style.zoom, 넘침: s.scrollHeight - s.clientHeight };
-    });
-    is(!전.손 && 전.넘침 <= 8, '    1920×1080 에서는 s11 을 안 건드렸고 들었다 (넘침 ' + 전.넘침 + 'px)');
+    }, PROBE);
+    is(!전.손 && 전.넘침 <= 8, '    1920×1080 에서는 ' + PROBE + ' 를 안 건드렸고 들었다 (넘침 ' + 전.넘침 + 'px)');
     is(후.손 && 후.넘침 <= 8,
       '  ★ 창을 1366×768 로 줄이자 <b>다시 맞췄다</b> — 넘침 ' + 후.넘침 + 'px' +
       (후.손 ? '' : ' ← 창이 바뀌었는데 안 다시 쟀습니다'));
