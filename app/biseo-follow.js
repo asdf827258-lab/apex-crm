@@ -36,23 +36,54 @@
     if (typeof f !== 'function') return Promise.resolve([]);
     return Promise.resolve().then(f).then(function (r) { return r || []; }, function () { return []; });
   }
-  function dayKey(td) { return 'apex_c6_day_' + td; }
+  /* ⚠ 판 X1120 — 하루 줄 열쇠를 여기서 짓던 자리였습니다. <b>지웠습니다</b> —
+     본체 열쇠는 「apex_c6_day_<b>누구</b>_날짜」 라 여기서 흉내 내면 다른 줄에 적었습니다.
+     읽고 쓰는 길은 이제 HOME_V2.c6Ld · c6Sv <b>하나</b>입니다 (5번). */
 
+  /* ⚠ 판 X1120 — 600클럽 함수들은 <b>home-v2.js 안</b>에 있습니다. window 에 없습니다.
+     재어 보니 c6Data · c6Td · c6Pool · c6Day · c6EdDay · c6SnsDay · c6How · c6Ld · c6Sv ·
+     C6_TAMIN · C6_ACT <b>열하나가 다 undefined</b> 였습니다 — 목각은 window 에 있다고 보고 썼습니다.
+     그래서 <b>HOME_V2 가 낸 문</b>으로 들어갑니다 (판 X1120 에서 낸 문 · 5번).
+     없으면 지어내지 않고 빈 값을 돌려줍니다 — 화면은 「아직 없어요」 라고 적습니다 (1번). */
   var SRC = {
-    me: function () { var m = G.ME || G.me || {}; return m.name || m.nm || ''; },
+    me: function () { try { return (G.OS && G.OS.profile && G.OS.profile.name) || ''; } catch (e) { return ''; } },
     now: function () { return new Date(); },
-    td: function () { return G.c6Td ? G.c6Td() : ymd(new Date()); },
+    td: function () { return call(H().c6Td) || ymd(new Date()); },
     plan: function () { return call(H().c6Plan) || { items: [] }; },
-    data: function () { return call(G.c6Data) || { p: 0, goal: 30, R: [] }; },
-    pool: function () { return call(G.c6Pool) || { rows: [] }; },
-    ed: function (td) { return call(G.c6EdDay, td) || null; },
-    day: function (td) { return call(G.c6Day, td) || {}; },
-    snsDay: function (td) { return !!call(G.c6SnsDay, td); },
+    data: function () { return call(H().c6Data) || { p: 0, goal: 30, R: [] }; },
+    /* ⚠ 판 X1120 — 본체 c6Pool() 의 줄은 <b>{nm,pos,go,ds}</b> 입니다(cid 도 ta 도 없습니다).
+       누구인지는 go 안에 있습니다 — 본체가 거기서 지어 넣는 「HOME_V2.crm('<고객>','<열쇠>')」 입니다.
+       ★ 읽는 자리를 <b>여기 한 곳</b>으로 둡니다 — 흩어 놓으면 본체가 go 를 바꿀 때 세 곳을 고칩니다 (5번).
+       ★ 이 명단은 600클럽이 「오늘 통화 N통」 으로 고른 분들이라 <b>다 거는 분</b>입니다. */
+    pool: function () {
+      var P = call(H().c6Pool) || { rows: [] };
+      return { need: P.need, rows: (P.rows || []).map(function (r) {
+        var m = /crm\(\s*'([^']*)'\s*,\s*'([^']*)'/.exec(r.go || '') || [];
+        return { cid: m[1] || '', key: m[2] || '', go: r.go || '', name: r.nm || '', line: '', ta: true, pos: r.pos || '' };
+      }) };
+    },
+    /* ⚠ 판 X1120 — 본체 c6EdDay(ds) 는 <b>줄의 배열</b>을 돌려줍니다(없으면 []). 목각은 한 덩이로 보았습니다.
+       오늘 교육이 여럿이면 <b>맨 앞 하나</b>만 카드로 세웁니다 — 교육 점수는 C6_ACT.edu 한 곳입니다 (5번). */
+    ed: function (td) {
+      var e = call(H().c6EdDay, td);
+      if (e && e.length != null) e = e[0] || null;
+      if (!e) return null;
+      return { id: e.id || e.key || 'ed', t: e.t || e.time || null, title: e.title || e.nm || e.t2 || '오늘 교육',
+               place: e.place || e.pl || '', p: +(e.p != null ? e.p : (call(H().c6ActAll) || {}).edu && (call(H().c6ActAll)).edu.p) || 0,
+               done: !!(e.done || e.ok || e.c) };
+    },
+    /* ⚠ 본체 c6Day(ds) 도 <b>줄의 배열</b>입니다 — {items:[…]} 가 아닙니다 */
+    day: function (td) {
+      var d = call(H().c6Day, td);
+      if (d && d.length != null) return { items: d };
+      return d || {};
+    },
+    snsDay: function (td) { return !!call(H().c6SnsDay, td); },
     snsDone: function () { var m = call(G.hmMsCk); return !!(m && m.d10); },
-    snsP: function () { var a = G.C6_ACT && G.C6_ACT.sns; return (a && +a.p) || 0; },
-    how: function (a, key) { return call(G.c6How, a, key) || ''; },
+    snsP: function () { var A = call(H().c6ActAll) || {}; return (A.sns && +A.sns.p) || 0; },
+    how: function (a, key) { return call(H().c6How, a, key) || ''; },
     nb: function () { var N = G.NB || {}; return { rows: N.rows || [], content: N.content || [] }; },
-    tamin: function () { return +G.C6_TAMIN || 3; },
+    tamin: function () { return +call(H().c6Tamin) || 3; },
     /* ★ 본체의 아래 고정 띠(폰 탭바) 걸개 — 단추 칸이 그 밑으로 숨지 않게 높이를 잽니다.
          본체 이름은 여기 한 곳에만 둡니다 (8번 · 걸개는 파일 맨 위 한 곳). */
     botBarSel: '.tabbar',
@@ -73,21 +104,36 @@
     claimsFix: function () { return Q('claimsFix'); },      /* claims.status='보완' */
     due: function () { return Q('dueConsults'); },          /* consultations.due_date <= 오늘 */
     recontact: function () { return Q('recontact'); },      /* notifications kind=재연락, 미확인 */
-    fwGet: function (td) {                                   /* ★ c6 하루 줄 읽기 */
-      var d = call(G.c6Ld, td);
-      if (!d) { try { d = JSON.parse(G.localStorage.getItem(dayKey(td)) || '{}'); } catch (e) { d = {}; } }
+    /* ★ c6 하루 줄 — 열쇠가 「apex_c6_day_<b>누구</b>_날짜」 라 밖에서 흉내 내면 <b>다른 줄</b>에 적습니다.
+         그래서 localStorage 를 직접 건드리지 않고 반드시 HOME_V2 의 문으로만 들어갑니다 (5번).
+         문이 없으면 <b>안 적습니다</b> — 엉뚱한 줄에 적는 것보다 안 적는 편이 낫습니다 (1번). */
+    fwGet: function (td) {
+      var d = call(H().c6Ld, td);
       return (d && d.fw) || null;
     },
     fwSave: function (td, fw) {                              /* c6Sv 가 폰·PC 공유 길(판 X770)로 */
-      if (typeof G.c6Sv === 'function') return G.c6Sv(td, { fw: fw });
-      try { var d = JSON.parse(G.localStorage.getItem(dayKey(td)) || '{}'); d.fw = fw; G.localStorage.setItem(dayKey(td), JSON.stringify(d)); } catch (e) {}
+      var d = call(H().c6Ld, td) || {};
+      d.fw = fw;
+      return call(H().c6Sv, td, d);
     },
     did: function (key) { return call(H().c6Did, key); },
     edCk: function (id) { return call(H().c6EdCk, id); },
-    snsCk: function () { return call(H().c6SnsCk) || call(G.hmMsSet, 'd10', true); },   /* ★ 기존 SNS 체크 이름 */
+    /* ★ SNS 체크 — 본체 snsDid() 가 ckToggle('day','d10') 을 부르고 토스트까지 냅니다.
+         여기서 ckToggle 을 직접 부르면 <b>두 번째 길</b>이 생겨 한쪽만 고쳐집니다 (5번). */
+    snsCk: function () { return call(G.snsDid); },
     goClaims: function () { return call(G.go, 'claims'); },
-    openCust: function (cid) { return call(G.openCustomer || G.openCust, cid); },        /* ★ 고객 창 여는 이름 */
-    after: function () { call(G.refreshHomeMission); }                                   /* ★ 홈·600클럽 다시 그리기 */
+    /* ★ 고객 창 — 넓은 화면이면 오른쪽 칸, 폰이면 올라오는 판. 그 갈림을 아는 곳은 HOME_V2.crm 하나입니다. */
+    openCust: function (cid, key) {
+      /* 본체 crm(cid, key) — 고객 줄이 있으면 cid, 배정만 있으면 열쇠(「db:d5:PC」) 로 엽니다.
+         열쇠를 cid 자리에 그냥 넣으면 <b>아무도 안 열립니다</b> — 조용히 아무 일 없는 단추가 됩니다 (6번). */
+      var isKey = cid && cid.indexOf(':') >= 0;
+      return call(H().crm, isKey ? '' : (cid || ''), key || (isKey ? cid : ''));
+    },
+    /* ★ 홈 · 600클럽 다시 그리기 — HOME_V2.paint 하나입니다. */
+    after: function () { call(H().paint); },
+    /* ★ 🙈 이름 가리기 — 홈이 쓰는 그 자(hmFullNm)를 지납니다. 띠를 누르면 여기도 같이 가려집니다
+         (2026-11-09 사장님 결정 · 판 X399 · CLAUDE.md 3번 「홈에 이름을 세울 때는 hmFullNm」). */
+    nm: function (s) { return (typeof G.hmFullNm === 'function') ? G.hmFullNm(s) : (s || ''); }
   };
 
   /* ---------------------------------------------------------------
@@ -110,18 +156,47 @@
   /* 그림 글자만 여기서 — 이름·점수는 C6_ACT 가 먼저 */
   var ICO = { clm: '🧾', ed: '🎓', deliv: '📄', cho: '🧾', ct: '✍️', ref: '🎁', meet: '🤝', ta: '📞', sub: '📞', sns: '📣', pm: '🌙' };
   var LB = { clm: '청구 보완', ed: '교육', deliv: '증권전달', cho: '초회상담', ct: '계약', ref: '소개', meet: '얼굴 찍기', ta: '전화', sub: '대신 전화', sns: 'SNS', pm: '퇴근 전 브리핑' };
-  function lb(k) { var a = G.C6_ACT && G.C6_ACT[k]; return (a && (a.lb || a.label || a.nm)) || LB[k] || k; }
-  var C6_KINDS = { deliv: 1, cho: 1, ct: 1, ref: 1, meet: 1 };   /* c6Plan().items 에서 오는 것 */
+  /* 판 X1120 — 본체 C6_ACT 는 window 가 아니라 HOME_V2 안에 있고, 이름 칸은 <b>t</b>, 말은 <b>how</b> 입니다 */
+  function act6(k) { var A = call(H().c6ActAll) || {}; return A[k] || null; }
+  function lb(k) { var a = act6(k) || (G.C6_ACT && G.C6_ACT[k]); return (a && (a.lb || a.label || a.nm || a.t)) || LB[k] || k; }
+  function howOf(k) { var a = act6(k); return (a && a.how) || ''; }
+  /* ⚠ 판 X1120 — <b>갈래 이름이 본체와 다릅니다.</b> 재어 보니 본체 C6_ACT 의 열쇠는
+     ta · cho · eol · dong · con · pol · ref · myn · rec · edu 입니다.
+     목각이 지어 둔 deliv · meet · ct 는 본체에 <b>없습니다</b>.
+     ★ 삼항 사슬로 늘어놓으면 하나를 빠뜨립니다 (5번) — <b>표 하나</b>로 둡니다.
+     ★ 본체에 있는 갈래는 <b>하나도 안 빠뜨립니다</b> — 빠뜨리면 그 분이 조용히 사라지고,
+       「따라만 가면 다 된다」 가 거짓이 됩니다 (사장님 말씀 2026-12-20). */
+  var ACT_MAP = { pol: 'deliv', eol: 'meet', con: 'ct', cho: 'cho', ref: 'ref',
+                  ta: 'ta6', dong: 'dong', myn: 'myn', rec: 'rec', edu: 'edu6' };
+  /* ⚠ ta6(600클럽 TA 전화)는 <b>일부러 뺍니다</b> — 전화는 이미 「전화 N통」 카드 한 장이
+     맡고 있습니다. 카드를 또 세우면 같은 분이 두 장에 서고 한 화면이 같은 물음에 두 답을 합니다 (5번 · 0-1번).
+     대신 600클럽이 고른 그 분들을 <b>전화 카드의 명단으로</b> 넘깁니다 — 아래 planTA. */
+  var C6_KINDS = { deliv: 1, cho: 1, ct: 1, ref: 1, meet: 1,
+                   dong: 1, myn: 1, rec: 1, edu6: 1 };   /* c6Plan().items 에서 오는 것 */
   var SUB_MAX = 5;
 
   /* 자료 모양 맞추기 (본체 필드 이름이 조금 달라도 받습니다) */
+  /* 🙈 판 X1120 — 이름은 <b>들어오는 길 한 곳</b>에서 hmFullNm 을 지납니다.
+     그리는 자리마다 부르면 한 곳을 빠뜨려 「여기만 실명」 이 됩니다 (5번 · 3번). */
+  function NM(s) { return call(SRC.nm, s) || (s || ''); }
+  /* ⚠ 판 X1120 — 본체 c6Plan().items 의 <b>진짜 모양</b>은 {key,id,k,a,t,s,c,st,opt} 입니다.
+     목각은 {act,name,cid,p,done,line} 으로 보고 썼는데 <b>여섯 다 이름이 다릅니다</b> —
+       act→a · name→<b>t</b> · cid→id(+k 가 db 인지 touch 인지) · done→c · line→s ·
+       <b>p 는 아예 없습니다</b>(C6_ACT[a].p 한 곳에서 옵니다 — 여기서 점수를 짓지 않습니다 · 5번).
+     ⚠ it.t 는 <b>이름</b>입니다(「심청」). 목각은 시각으로 보았습니다 — 시각 꼴일 때만 시각으로 읽습니다. */
+  function actP(a) { var A = call(H().c6ActAll) || {}; return (A[a] && +A[a].p) || 0; }
   function nItem(it) {
-    return { key: it.key || it.id, act: it.act || it.k || it.type, cid: it.cid || it.customer_id || '',
-             name: it.name || it.nm || '', p: +(it.p || 0), t: it.t || it.time || null,
-             done: !!(it.done || it.ok), line: it.line || it.memo || '', carry: !!it.carry };
+    var a = it.a || it.act || it.k || it.type, tt = it.t;
+    return { key: it.key || it.id, act: ACT_MAP[a] || it.act || a, a6: a,
+             cid: it.cid || it.customer_id || ((it.k === 'touch' || it.k === 'db' || it.k === 'appt') ? (it.id || '') : ''),
+             ck: it.k || '',
+             name: NM(it.name || it.nm || (typeof tt === 'string' && !/^\d{1,2}:\d{2}$/.test(tt) ? tt : '')),
+             p: +(it.p != null ? it.p : actP(a)) || 0,
+             t: (typeof tt === 'string' && /^\d{1,2}:\d{2}$/.test(tt)) ? tt : (it.time || null),
+             done: !!(it.done || it.ok || it.c), line: it.line || it.memo || it.s || '', carry: !!it.carry };
   }
   function nPerson(r, tag) {
-    return { cid: r.cid || r.customer_id || r.id || '', name: r.name || r.nm || '',
+    return { cid: r.cid || r.customer_id || r.client_id || r.id || '', name: NM(r.name || r.nm || ''),
              line: r.line || r.memo || r.note || '', tag: tag || r.tag || '' };
   }
   function isTA(r) { return !!(r.ta || r.kind === 'TA' || r.act === 'ta' || r.type === 'TA'); }
@@ -141,7 +216,11 @@
         td: td, now: src.now(), me: src.me(), brief: (src.brief ? src.brief() : ''),
         plan: arr((src.plan() || {}).items).map(nItem),
         data: src.data() || { p: 0, goal: 30 },
-        pool: arr((src.pool() || {}).rows).map(function (r) { var o = nPerson(r); o.ta = isTA(r); return o; }),
+        pool: arr((src.pool() || {}).rows).map(function (r) {
+          var o = nPerson(r); o.ta = isTA(r); o.key = r.key || ''; o.go = r.go || '';
+          if (!o.cid && o.key) o.cid = o.key;        /* 고객 줄이 없는 분은 열쇠로 가립니다 — 두 번 세지 않게 */
+          return o;
+        }),
         ed: src.ed(td),
         sched: Array.isArray(d) ? d : arr(d && (d.items || d.list)),
         sns: src.snsDay(td), snsDone: src.snsDone(), snsP: src.snsP(),
@@ -191,12 +270,21 @@
     }
 
     /* 600클럽 오늘 권유 (c6Plan().items) */
-    var ctSlot = {};
+    var ctSlot = {}, planTA = [];
     ctx.plan.forEach(function (it) {
+      /* 600클럽이 「오늘 이분께 전화」 라고 고른 분 — 카드로 세우지 않고 전화 카드 명단 맨 앞에 둡니다 */
+      if (it.act === 'ta6') {
+        if (!it.done) planTA.push({ cid: it.cid || it.key, key: it.key, name: it.name, line: it.line || '', tag: '', c6: 1 });
+        return;
+      }
       if (!C6_KINDS[it.act]) return;
       var t = hm(it.t); if (t == null) t = schedT(it.cid, it.act);
       var c = { id: it.act + ':' + (it.key || it.cid), kind: it.act, key: it.key, cid: it.cid, name: it.name, p: it.p,
                 done: it.done, line: it.line, carry: it.carry, timed: t != null, slot: t != null ? t : SLOT[it.act] };
+      /* ★ 판 X1120 — 아래 if 가 하나도 안 맞는 갈래(동행 · 면담 · 채용 · 600클럽 TA · 교육)도
+         <b>제목 없이 서지 않게</b> 기본 제목을 먼저 둡니다. 말은 C6_ACT 의 how 한 곳에서 옵니다 (5번). */
+      c.title = (it.name ? it.name + '님 ' : '') + lb(it.a6 || it.act);
+      c.say = howOf(it.a6) || '';
       if (it.act === 'deliv') { c.title = it.name + '님 증권 전달'; c.say = '증권은 오전에 전해요. 받는 날 기분이 제일 좋아서 소개 얘기가 잘 나와요.'; }
       if (it.act === 'meet')  { c.title = it.name + '님 얼굴 찍고 오기'; c.say = '오늘은 팔지 않아요. 얼굴만 보고 안부만 남겨요.'; }
       if (it.act === 'cho') {
@@ -226,7 +314,7 @@
        ★ 정한 수는 <b>하루 줄(fw)</b> 에 담습니다. 새로 세는 자가 아니라 「어디까지 했나」 를
          담던 그 자리이고, 점수는 여전히 c6Data() 한 곳에서만 나옵니다 (5번). */
     var n = (ctx.fw && +ctx.fw.tan) || callsNeeded(ctx.data, ctx.tamin), seen = {}, names = [];
-    ctx.recon.concat(ctx.pool.filter(function (r) { return r.ta; })).forEach(function (r) {
+    ctx.recon.concat(planTA).concat(ctx.pool.filter(function (r) { return r.ta; })).forEach(function (r) {
       if (!r.cid || seen[r.cid] || names.length >= n) return; seen[r.cid] = 1; names.push(r);
     });
     if (names.length) {
@@ -317,7 +405,16 @@
     F.tick = function (id, cid, result) {
       var l = F.ctx.fw.chk[id] = F.ctx.fw.chk[id] || [], k = l.indexOf(cid);
       if (result) {
-        if (k < 0) { src.callLog(cid, result); l.push(cid); F.ctx.fw.res[cid] = result; F.reload(); }
+        if (k < 0) {
+          src.callLog(cid, result); l.push(cid); F.ctx.fw.res[cid] = result;
+          /* ★ 판 X1120 — 600클럽이 고른 분이면 그 권유도 같이 「했음」 으로 둡니다.
+             통화 기록만 남기면 <b>점수가 안 오릅니다</b> — 점수는 c6Did 가 담는 o.man 에서 나옵니다.
+             점수를 여기서 더하지는 않습니다. 부르기만 합니다 (5번). */
+          var nm0 = null, cc = F.byId(id);
+          arr(cc && cc.names).forEach(function (r0) { if (r0.cid === cid) nm0 = r0; });
+          if (nm0 && nm0.c6 && nm0.key) src.did(nm0.key);
+          F.reload();
+        }
       } else if (k >= 0) { if (!F.ctx.fw.res[cid]) l.splice(k, 1); }   /* 이미 적힌 통화는 못 지웁니다 */
       else l.push(cid);
       save(); return F;
@@ -435,7 +532,7 @@
       return row(ic(c.kind), esc(c.title), c.t, c.p ? '<span class="bsf-chip bsf-chip-p">+' + c.p + 'P</span>' : '');
     }).join('');
 
-    return '<div class="bsf-panel bsf-am">' +
+    return '<div class="bsf-panel">' +
       '<div class="bsf-c">' +
         '<div class="bsf-stats"><div><span>오늘 카드</span><b class="bsf-num">' + todo.length + '<small>장</small></b></div>' +
         '<div><span>카드 점수</span><b class="bsf-num">+' + gain + '<small>P</small></b></div>' +
@@ -477,7 +574,7 @@
                      단추가 제일 나쁩니다. 모르면 모른다고 적습니다 (1번 · 6번). */
                   : '<span class="bsf-said bsf-said-no">번호를 못 읽어 여기서는 못 적어요</span>')
           : '') +
-        (r.cid ? '<button class="bsf-link" data-bs="cust" data-cid="' + esc(r.cid) + '">고객 창 ›</button>' : '') +
+        (r.cid ? '<button class="bsf-link" data-bs="cust" data-cid="' + esc(r.cid) + '" data-ckey="' + esc(r.key || '') + '">고객 창 ›</button>' : '') +
         '</div></li>';
     }).join('') +
     '</ul>' + (checkable ? '<p class="bsf-note">누르면 <b>그 자리에서 통화로 적힙니다</b> — 600클럽 점수도 같이 오릅니다. ' +
@@ -526,7 +623,7 @@
       '</div>' +
       (how ? '<div class="bsf-c bsf-how"><div class="bsf-cap">💬 이렇게 말해요</div><p>“' + esc(how) + '”</p></div>' : '') +
       '<div class="bsf-src"><span>근거 · ' + esc(c.src) + '</span>' +
-        (c.cid ? '<button class="bsf-link" data-bs="cust" data-cid="' + esc(c.cid) + '">고객 창 열기 ›</button>' : '') + '</div>' +
+        (c.cid ? '<button class="bsf-link" data-bs="cust" data-cid="' + esc(c.cid) + '" data-ckey="' + esc(c.key || '') + '">고객 창 열기 ›</button>' : '') + '</div>' +
       (nx ? '<div class="bsf-c bsf-next"><ul class="bsf-rows">' + row(ic(nx.kind), esc(nx.title), '다음 · ' + (nx.t || '마지막'), '') + '</ul></div>' : '') +
       '<div class="bsf-dock">' +
         '<button class="bsf-btn" data-bs="yes" data-id="' + esc(c.id) + '"' + (yesOff ? ' disabled' : '') + '>' + yesLb + '</button>' +
@@ -600,6 +697,15 @@
        <b>본체가 쓰는 그 색</b>을 그대로 씁니다. 본체 테마가 바뀌면 따라갑니다 (5번).
      ⛔ --t-seal · --t-sealk 는 광고심의 색이라 쓰지 않습니다. */
   var CSS = [
+    /* 🖥 판 X1120 — <b>오른쪽 고객 칸 밑으로 들어가지 않게.</b>
+       재어 보니 1280px 에서 414px · 1440px 에서 322px · 1600px 에서 162px 이 칸 밑에
+       깔려 「했어요」 단추의 오른쪽이 가려졌습니다. (옛 비서 카드도 main 에서 똑같이
+       깔려 있었습니다 — 제가 만든 것은 아니지만, <b>여기서는 그 자리가 단추</b>라
+       하루가 멈춥니다. 사장님 말씀 「따라만 가면」.)
+       ★ 너비를 새로 정하지 않습니다 — 본체가 칸을 세우며 적어 두는 --cus-side-w 를
+         그대로 읽습니다. 칸이 걷히면 body.cus-side 가 빠져 저절로 돌아옵니다 (5번).
+       ★ 폰은 한 글자도 안 바뀝니다 — 폰에서는 이 칸이 아예 안 섭니다. */
+    'body.cus-side .bsf,body.cus-side .bsf-rest{margin-right:calc(var(--cus-side-w,0px) + 16px)}',
     '.bsf{font-family:var(--t-font);font-size:16px;line-height:1.6;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;color:var(--t-ink);display:flex;flex-direction:column;gap:12px;margin:0 0 20px;max-width:100%;padding-bottom:var(--bsf-bot,0px)}',
     '.bsf *{box-sizing:border-box;margin:0;padding:0}',
     '.bsf button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}',
@@ -618,6 +724,9 @@
     '.bsf-ck.on{background:var(--t-pos-l);color:var(--t-pos);font-weight:800}',
     '.bsf-note b{color:var(--t-ink-2);font-weight:800}',
     '.bsf-when{font-size:15px;font-weight:700;color:var(--t-sub);letter-spacing:.2px}',
+    /* 🙋 판 X1124 — 둘러싼 화면이 이미 「오늘 N/30P」 를 적었으면(600클럽 화면) 딱지를 접습니다.
+       ★ 지우지 않습니다 — 그 이름표로 세 화면이 같은 수인지 재기 때문입니다 (0-1번). */
+    '.bsf-nos .bsf-score{display:none}',
     '.bsf-score{display:inline-flex;align-items:center;gap:5px;background:var(--t-card);border-radius:20px;padding:5px 14px 5px 8px;box-shadow:var(--shadow-sm);font-size:15px;font-weight:800;color:var(--t-sub)}',
     '.bsf-score b{font-size:17px;color:var(--t-ink)}',
     '.bsf-score-ic{font-size:17px}',
@@ -737,7 +846,7 @@
       else if (a === 'yes') F.yes(id);
       else if (a === 'no') F.no(id);
       else if (a === 'tick') F.tick(id, b.getAttribute('data-cid'), b.getAttribute('data-res'));
-      else if (a === 'cust') { F.src.openCust(b.getAttribute('data-cid')); return; }
+      else if (a === 'cust') { F.src.openCust(b.getAttribute('data-cid'), b.getAttribute('data-ckey') || ''); return; }
       listOpen = !!(el.querySelector('.bsf-all') || {}).open;
       draw();
       if (a === 'start' || a === 'yes' || a === 'no') {
