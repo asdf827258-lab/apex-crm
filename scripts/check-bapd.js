@@ -73,7 +73,7 @@ is(/요건 충족 시/.test(T.brain) && /한도·나이·개월·세율 숫자�
 is(/연금은 상품부터 시작하지 않는다/.test(T.brain), '두뇌 규칙에 연금 풀어가는 순서가 들어 있다');
 
 console.log('\n[5] 본체 — AI 보장분석이 전&후 만들기 안으로');
-is(/\{id:'bojang',icon:'📑',title:'보장분석 AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「보장분석 AI 리포트」 다 (지운 게 아니다 · 6번 · 판 X1122 옛 이름 「전&후 만들기」 걷음)');
+is(/\{id:'bojang',icon:'📑',title:'보장분석 AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「보장분석 AI 리포트」 다 (지운 게 아니다 · 6번 · 판 X1123 옛 이름 「전&후 만들기」 걷음)');
 is(/\{id:'bapd',[^}]*hide:true/.test(IDX), '제안서 설명자료 칸이 있다 (찾기·주소로 열린다)');
 is(IDX.indexOf("title:'AI 보장분석'") < 0 && IDX.indexOf("'bojang','📑','AI 보장분석'") < 0, '메뉴·칩에 「AI 보장분석」 이름표가 안 남았다');
 is(/onclick="bapdSw\('bapd:brain'\)"/.test(IDX) && /onclick="bapdSw\('bapd:sum'\)"/.test(IDX) && /onclick="bapdSw\('bapd:kakao'\)"/.test(IDX) && !/bapdSw\('bojang'\)/.test(IDX), '전·후 만들기 떠 있는 띠에 🧠 · 📄 · 💬 세 칸이 있다 (판 X787 — 📑 AI 리포트는 걷음)');
