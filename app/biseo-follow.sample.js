@@ -14,38 +14,46 @@
     var S = { done: {}, ed: false, sns: false, base: 4, store: {}, calls: [] };   /* base = 이미 한 통화 점수 · calls = 오늘 적힌 통화 */
     var TA_PT = 1;   /* 본체 C6_PT.ta — 통화 한 통 1P */
 
+    /* ⚠ 판 X1120 — 본체 c6Plan().items 의 <b>진짜 모양</b>으로 적습니다.
+       {key, id, k, a, t(<b>이름</b>), s(단계 꼬리), c(했나)} 이고 <b>p 는 없습니다</b> —
+       점수는 C6_ACT[a].p 한 곳에서 옵니다. 목각은 {act,name,cid,p} 로 적어 두었는데,
+       그 모양으로 두면 <b>자는 초록인데 본체에선 안 도는</b> 꼴이 됩니다 (8번).
+       a 값도 본체 것입니다 — pol(증권전달) · eol(얼찍) · con(계약체결) · cho · ref · ta. */
+    var ACT_P = { ta: 1, cho: 4, eol: 3, dong: 10, con: 5, pol: 3, ref: 2, myn: 5, rec: 20, edu: 10 };
     var PLAN = [
-      { key: 'k-deliv-choi', act: 'deliv', cid: 'c03', name: '홍길동', p: 2, line: '40대 · 종신 계약 지난주 · 증권 오늘 도착' },
-      { key: 'k-meet-yoon',  act: 'meet',  cid: 'c07', name: '홍길순', p: 1, line: '어제 못 뵌 분 · 근처 카페 운영', carry: true },
-      { key: 'k-ct-lee',     act: 'ct',    cid: 'c05', name: '홍갑돌', p: 5, line: '30대 · 실손+암 설계 확정 · 서명만 남음' },
-      { key: 'k-ref-lee',    act: 'ref',   cid: 'c05', name: '홍갑돌', p: 3, line: '계약 뒤 소개 한 분 여쭙기' },
-      { key: 'k-cho-kim',    act: 'cho',   cid: 'c01', name: '홍말순', p: 3, line: '35세 · 지인 소개 · 첫 만남' },
-      { key: 'k-cho-park',   act: 'cho',   cid: 'c02', name: '홍판서', p: 3, line: '29세 · 블로그 보고 연락' }
+      { key: 'k-deliv-choi', id: 'c03', k: 'touch', a: 'pol', t: '홍길동', s: '증권전달 · 만남', c: 0 },
+      { key: 'k-meet-yoon',  id: 'c07', k: 'touch', a: 'eol', t: '홍길순', s: '얼찍 · 만남', c: 0, carry: true },
+      { key: 'k-ct-lee',     id: 'c05', k: 'db',    a: 'con', t: '홍갑돌', s: 'PC · 만남', c: 0 },
+      { key: 'k-ref-lee',    id: 'c05', k: 'db',    a: 'ref', t: '홍갑돌', s: '계약 뒤 소개', c: 0 },
+      { key: 'k-cho-kim',    id: 'c01', k: 'db',    a: 'cho', t: '홍말순', s: 'AP · 만남', c: 0 },
+      { key: 'k-cho-park',   id: 'c02', k: 'db',    a: 'cho', t: '홍판서', s: 'AP · 전화', c: 0 }
     ];
+    /* 본체 c6Day(ds) 는 <b>줄의 배열</b>입니다 — {k,id,t,who} (일정 시각은 따로 옵니다) */
     var SCHED = [
       { t: '13:00', cid: 'c05', act: 'ct' },
       { t: '14:00', cid: 'c01', act: 'cho' },
       { t: '16:30', cid: 'c02', act: 'cho' }
     ];
+    /* 본체 c6EdDay(ds) 도 <b>줄의 배열</b>입니다(없으면 []) */
     var ED = { id: 'ed-1221', t: '09:00', title: '아침 교육 — 실손 4세대 바뀐 점', p: 2, place: '지점 교육장' };
     var SNS_P = 2, GOAL = opt.goal || 30;
 
     function pts() {
       var p = S.base;
-      PLAN.forEach(function (it) { if (S.done[it.key]) p += it.p; });
+      PLAN.forEach(function (it) { if (S.done[it.key]) p += ACT_P[it.a] || 0; });
       if (S.ed) p += ED.p; if (S.sns) p += SNS_P;
       p += S.calls.length * TA_PT;        /* 적힌 통화 — 본체에서는 AR.calls 가 셉니다 */
       return p;
     }
     function pending() {
-      var p = 0; PLAN.forEach(function (it) { if (!S.done[it.key]) p += it.p; });
+      var p = 0; PLAN.forEach(function (it) { if (!S.done[it.key]) p += ACT_P[it.a] || 0; });
       if (!S.ed) p += ED.p; if (!S.sns) p += SNS_P; return p;
     }
 
-    T.C6_TAMIN = 3;
-    T.C6_ACT = { sns: { lb: 'SNS', p: SNS_P } };
-    T.ME = { name: opt.me || '지은' };
-    T.c6Td = function () { return td; };
+    /* ⚠ 판 X1120 — 600클럽 함수는 본체에서 <b>HOME_V2 안</b>에 있습니다(window 가 아닙니다).
+       재어 보니 window.c6Data · c6Td … 열하나가 다 undefined 였습니다. 견본이 window 에 꽂아 두면
+       <b>자는 초록인데 본체에선 안 도는</b> 꼴이 됩니다 — 견본을 본체 모양에 맞춥니다 (8번). */
+    T.OS = { profile: { name: opt.me || '지은' } };
     /* 본체 hdbCall(dbId, 결과) 의 견본 짝 — calls 표에 한 줄 넣는 자리입니다.
        같은 분을 두 번 적지 않습니다(본체도 줄마다 한 번씩 누릅니다). */
     T.hdbCall = function (cid, result) {
@@ -63,31 +71,54 @@
       return { p: p, goal: GOAL, R: need ? ['통화 ' + need + '통'] : [] };
     };
     T.HOME_V2 = {
-      c6Plan: function () { return { items: PLAN.map(function (it) { var o = {}; for (var k in it) o[k] = it[k]; o.done = !!S.done[it.key]; return o; }) }; },
+      c6Td: function () { return td; },
+      c6Data: function () {                       /* ★ 점수는 여기 한 곳 */
+        var p = pts(), need = Math.max(0, GOAL - p - pending());
+        return { p: p, goal: GOAL, R: need ? ['통화 ' + need + '통'] : [] };
+      },
+      c6Plan: function () { return { items: PLAN.map(function (it) { var o = {}; for (var k in it) o[k] = it[k]; o.c = S.done[it.key] ? 1 : 0; return o; }) }; },
       c6Did: function (key) { S.done[key] = true; },
       c6EdCk: function () { S.ed = true; },
-      c6SnsCk: function () { S.sns = true; }
+      c6EdDay: function () { return [{ id: ED.id, t: ED.t, title: ED.title, p: ED.p, place: ED.place, done: S.ed }]; },
+      c6Day: function () { return SCHED.slice(); },
+      c6SnsDay: function () { return opt.sns !== false; },
+      c6Tamin: function () { return 3; },
+      c6ActAll: function () {
+        var A = { sns: { lb: 'SNS', t: 'SNS', p: SNS_P } };
+        Object.keys(ACT_P).forEach(function (k) { A[k] = { t: k, p: ACT_P[k], how: '' }; });
+        A.pol.t = '증권전달'; A.eol.t = '얼찍'; A.con.t = '계약체결'; A.cho.t = '초회상담'; A.ref.t = '소개 여쭙기'; A.ta.t = 'TA 전화';
+        return A;
+      },
+      c6Ld: function (d) { return S.store[d] || null; },
+      c6Sv: function (d, o) { var r = S.store[d] = S.store[d] || {}; for (var k in o) r[k] = JSON.parse(JSON.stringify(o[k])); },
+      crm: function (cid) { if (T.console) T.console.log('[견본] 고객 창 열기 —', cid); },
+      paint: function () {},
+      c6Pool: function () { return POOL(); },
+      c6How: function (a) { return HOW(a); }
     };
-    T.c6EdDay = function () { return { id: ED.id, t: ED.t, title: ED.title, p: ED.p, place: ED.place, done: S.ed }; };
-    T.c6Day = function () { return { items: SCHED }; };
-    T.c6SnsDay = function () { return opt.sns !== false; };
+    /* 📣 SNS — 본체는 snsDid() 가 ckToggle('day','d10') 을 부릅니다 */
+    T.snsDid = function () { S.sns = true; };
     T.hmMsCk = function () { return { d10: S.sns }; };
-    T.c6Pool = function () {
-      return { rows: [
-        { cid: 'c11', name: '임꺽정', ta: true, line: '작년 실손 청구 도와드린 분' },
-        { cid: 'c12', name: '이몽룡', ta: true, line: '자녀 보험 문의했던 분' },
-        { cid: 'c13', name: '성춘향', ta: true, line: '3년 전 계약 · 갱신 시기' },
-        { cid: 'c14', name: '변학도', ta: true, line: '이직했다고 들은 분' },
-        { cid: 'c15', name: '방자', ta: true, line: '결혼 소식' },
-        { cid: 'c16', name: '향단', line: '세미나 참석자' },
-        { cid: 'c17', name: '놀부', line: '지인 모임에서 명함 교환' },
-        { cid: 'c18', name: '흥부', line: '블로그 댓글 남긴 분' },
-        { cid: 'c19', name: '심청', line: '소개받은 분' },
-        { cid: 'c20', name: '심봉사', line: '작년 상담만 하고 보류' },
-        { cid: 'c21', name: '월매', line: '육아휴직 중' }
+    /* 🙈 이름 가리기 — 견본은 안 가립니다(본체 hmFullNm 의 가리지 않은 쪽과 같은 답) */
+    T.hmFullNm = function (x) { return x == null ? '' : ('' + x); };
+    /* ⚠ 판 X1120 — 본체 c6Pool().rows 의 진짜 모양은 <b>{nm, pos, go, ds}</b> 입니다.
+       누구인지는 go 안에 있습니다. cid · ta · line 은 본체에 <b>없습니다</b> (8번). */
+    function POOL() {
+      return { need: 5, rows: [
+        { nm: '임꺽정', pos: 'TA', go: "HOME_V2.crm('c11','')", ds: '' },
+        { nm: '이몽룡', pos: 'TA', go: "HOME_V2.crm('c12','')", ds: '' },
+        { nm: '성춘향', pos: 'TA', go: "HOME_V2.crm('c13','')", ds: '' },
+        { nm: '변학도', pos: 'TA', go: "HOME_V2.crm('c14','')", ds: '' },
+        { nm: '방자', pos: 'TA', go: "HOME_V2.crm('c15','')", ds: '' },
+        { nm: '향단', pos: 'TA', go: "HOME_V2.crm('c16','')", ds: '' },
+        { nm: '놀부', pos: 'TA', go: "HOME_V2.crm('c17','')", ds: '' },
+        { nm: '흥부', pos: 'TA', go: "HOME_V2.crm('c18','')", ds: '' },
+        { nm: '심청', pos: 'TA', go: "HOME_V2.crm('c19','')", ds: '' },
+        { nm: '심봉사', pos: 'TA', go: "HOME_V2.crm('c20','')", ds: '' },
+        { nm: '월매', pos: 'TA', go: "HOME_V2.crm('c21','')", ds: '' }
       ] };
-    };
-    T.c6How = function (a) {                       /* 본체에선 분마다 · 날마다 다른 말 */
+    }
+    function HOW(a) {                              /* 본체에선 분마다 · 날마다 다른 말 */
       var H = {
         deliv: '증권 직접 드리려고 왔어요. 혹시 주변에 보험 때문에 고민하시는 분 계시면 저 한 번만 소개해 주세요.',
         meet:  '지나가다 얼굴 뵈러 왔어요. 요즘 가게는 어떠세요?',
@@ -117,9 +148,7 @@
         { cid: 'c42', name: '뺑덕어멈', memo: '견적 비교해 보고 연락 달라고 함' }
       ]; }
     };
-    T.c6Ld = function (d) { return S.store[d] || null; };
-    T.c6Sv = function (d, o) { var r = S.store[d] = S.store[d] || {}; for (var k in o) r[k] = JSON.parse(JSON.stringify(o[k])); };
-    T.openCustomer = function (cid) { if (T.alert) T.alert('고객 창 열기 — ' + cid + ' (견본)'); };
+
     T.go = function (v) { if (T.console) T.console.log('[견본] go', v); };
     T.__BSF_SAMPLE = S;
     return S;

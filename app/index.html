@@ -3299,6 +3299,10 @@ body.insight-mode #insightScreen{display:block;}
 <!-- 🟢 네이버 캘린더 ↔ 내 캘린더 (판 X635) — 서버 naver-sync 가 30분마다 주고받고, 여기는 받은 일정을 「내 캘린더」 에 🟢 로 더하기만 (mcalItems 감쌈) -->
 <script src="naver-cal.js"></script>
 <script src="cus-v2.js"></script>
+<!-- 🙋 오늘의 비서 「따라가기」 (판 X1120 · 사장님 말씀 2026-12-20 「오늘 영업 제가 도와드릴게요? 이런 느낌의 도움말과 오늘을 이어서」)
+     ★ home-v2.js 뒤에 와야 합니다 — 600클럽 함수를 HOME_V2 의 문으로 부릅니다.
+     ★ 견본(biseo-follow.sample.js)은 <b>싣지 않습니다</b> — 재는 자 전용이고, 가짜 이름은 본체로 안 들어옵니다. -->
+<script src="biseo-follow.js"></script>
 <script src="msg-v2.js"></script>
 <script src="cal-v2.js"></script>
 <script src="cal-plan.js?v=20261201a"></script>
@@ -23620,8 +23624,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-22 17:13';
-var APP_BUILD_NOTE='📋 <b>「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산입니다」 · 「그냥 든 보험과 보장자산, 무엇이 다를까요?」 한 장 비교</b>(판 X1127 · 사장님 말씀 2026-12-22 「보험은 나를 지키는것이 아닌, 내 가족을 힘들지 않게 하는 자산 입니다. 감동을 줘」 · 「보험과 보장자산의 차이를 한장으로 비교해」). 보장분석 상담자료 13장 — 내가 아플 때 가족이 곁에 있게 · 일을 쉬는 동안 아이의 하루는 그대로 · 나이 들어서 자식에게 짐이 되지 않게, 14장은 그냥 든 보험 ↔ 설계된 보장자산 여섯 줄. 출처 없는 숫자(70% 해약 · ×1.4배 · 9,000만원)는 지움. 보장분석표 머리글에서 AI 문구 빼기. 같이 실림: 📋 <b>「두 사람 이야기」 를 따뜻한 말투로 — 「두 분 다, 가족을 위해 매달 30만 원씩 준비하셨어요 … 무엇이 달랐을까요?」</b>(판 X1126 · 사장님 말씀 2026-12-22 「보험료는 같았습니다 이런말보다, 따뜻한 말투와 무엇이 다른지 궁금하게」). 답은 마지막에 한 줄로 — 「고객님의 30만 원은 지금 어디에 있을까요?」. 같이 실림: 📋 <b>보장분석 상담자료를 네 막으로 — 마음 · 보이지 않는 곳까지 · 우리 가족 · 전문가의 배치</b>(판 X1125 · 사장님 말씀 2026-12-21 「진짜 감동으로 … 마지막에 전문가적인 금액 배치와 담보 배치」). 맨 앞 「어느 평범한 화요일」(지어낸 이야기라고 밝힘) → 치료 과정 · 지급 사례 · 왜 다른가 → 가장이 받았을 때 → 배치도 · 보험료 · 노후. 보험이란 · 돈의 길 등은 뒤 부록(강의자료)으로. 같이 실림: 판 X1124 업셀링 두 장 「수술로 끝나지 않습니다」(국가암정보센터 · 심평원 출처 확률) · 「가장이 받았을 때」(셋 중 고르기) — 그 전 판 ↓ 🧹 <b>옛 이름 「전·후 만들기」 걷기</b>(판 X1123 · 사장님 말씀 2026-12-22 「옛 이름은 다 지워버려」) — 단추 · 안내 · 사용가이드 · 지도 · 자비스 · 고객 풀리포트까지 모두 「보장분석 컨설팅 자료」 로 · AI 리포트는 「보장분석 AI 리포트」 · 같이 나가는 판: 🏆 판 X1121 3W 배너 — 남의 사진이 붙지 않게. 엑셀 양식 견본 「사진 파일: 홍길동.jpg」 를 안 지우고 성함만 바꿔 적으면 그 칸이 「홍길동_프로필.png」 를 먼저 집어 <b>다른 분 사진</b>을 조용히 붙였습니다. 이제 그분 성함이 든 사진을 먼저 쓰고, 사진 한 장이 저절로 두 분에게 붙으면 더 확실한 한 분만 남기고 나머지는 「사진」 칸에서 고르라고 멈춥니다(손으로 고른 것 · 엑셀에 똑같이 적은 것은 그대로). 라이브에서 한 명 · 여러 명(PNG · JPG · HEIC · 엑셀) · 회사 시상 안 · 아이폰 엔진 모두 다시 만들어 봤습니다. ★ 바로 앞 판(이미 라이브): 🌱 판 X1122 300클럽 교육 점수 · 판 X1119 지도와 단계별 활용.';
+var APP_BUILD='2026-12-22 18:41';
+var APP_BUILD_NOTE='📋 <b>「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산입니다」 · 「그냥 든 보험과 보장자산, 무엇이 다를까요?」 한 장 비교</b>(판 X1128 · 사장님 말씀 2026-12-22 「보험은 나를 지키는것이 아닌, 내 가족을 힘들지 않게 하는 자산 입니다. 감동을 줘」 · 「보험과 보장자산의 차이를 한장으로 비교해」). 보장분석 상담자료 13장 — 내가 아플 때 가족이 곁에 있게 · 일을 쉬는 동안 아이의 하루는 그대로 · 나이 들어서 자식에게 짐이 되지 않게, 14장은 그냥 든 보험 ↔ 설계된 보장자산 여섯 줄. 출처 없는 숫자(70% 해약 · ×1.4배 · 9,000만원)는 지움. 보장분석표 머리글에서 AI 문구 빼기. 같이 실림: 📋 <b>「두 사람 이야기」 를 따뜻한 말투로 — 「두 분 다, 가족을 위해 매달 30만 원씩 준비하셨어요 … 무엇이 달랐을까요?」</b>(판 X1127 · 사장님 말씀 2026-12-22 「보험료는 같았습니다 이런말보다, 따뜻한 말투와 무엇이 다른지 궁금하게」). 답은 마지막에 한 줄로 — 「고객님의 30만 원은 지금 어디에 있을까요?」. 같이 실림: 📋 <b>보장분석 상담자료를 네 막으로 — 마음 · 보이지 않는 곳까지 · 우리 가족 · 전문가의 배치</b>(판 X1126 · 사장님 말씀 2026-12-21 「진짜 감동으로 … 마지막에 전문가적인 금액 배치와 담보 배치」). 맨 앞 「어느 평범한 화요일」(지어낸 이야기라고 밝힘) → 치료 과정 · 지급 사례 · 왜 다른가 → 가장이 받았을 때 → 배치도 · 보험료 · 노후. 보험이란 · 돈의 길 등은 뒤 부록(강의자료)으로. 같이 실림: 판 X1125 업셀링 두 장 「수술로 끝나지 않습니다」(국가암정보센터 · 심평원 출처 확률) · 「가장이 받았을 때」(셋 중 고르기) — 그 전 판 ↓ 🏆 <b>600클럽을 한 칸으로 — 이제 「했어요」 를 누르는 자리가 한 곳뿐입니다.</b> 🏆 고객관리 [600클럽] 화면도 🙋 비서와 <b>같은 따라가기 한 벌</b>을 씁니다 — 한쪽에서 한 장을 넘기면 다른 쪽도 그 자리에서 이어집니다. 옛 칸(오늘 권유 · 걸 분 · 카톡 · 이번 달)은 <b>한 줄도 안 지우고</b> 「전체 보기 ▸」 안에 그대로 있습니다. 「오늘 N/30P」 도 한 화면에 한 번만 섭니다. ⚠ 600클럽 → 비서 → 600클럽 으로 돌아오면 따라가기가 <b>빈 상자</b>로 남던 것을 고쳤습니다. (판 X1124 · 사장님 말씀 「600클럽은 한 칸으로 굴려야 되는데 너무 겹쳐」)<br>└ 같이 실려 나가는 판 — X1120 🙋 오늘의 AI 비서가 「따라가기」 로 · X1121 🏆 3W 배너 · X1122 🌱 300클럽 교육 점수 · X1123 🔀 「전·후 만들기」 → 「보장분석 컨설팅 자료」.';
 
 
 
@@ -44615,16 +44619,30 @@ function nbCss(){
 
 function renderAssistant(){
   if(!OS.profile)return osPage('AI 비서','오늘의 AI 비서','로그인 후 역할·시간대별 능동 브리핑이 열립니다.',osLoginGate('오늘의 AI 비서는 로그인 후 이용할 수 있습니다.'));
+  /* 🙋 <b>따라가기가 머리띠를 대신합니다</b> (판 X1120)
+     사장님 말씀 (2026-12-20) 「기존 오늘에서 칸을 맨 위에 <b>오늘 영업 제가 도와드릴게요?</b> 이런 느낌의
+     도움말과 오늘을 이어서」 · (2026-12-21) 「<b>머리띠를 대신하는걸로 가고 눈썹글도 빼줘</b>」.
+     ★ 머리띠가 지던 말(브리핑 이름 · 날짜 · 설계사 이름)은 <b>따라가기 머리</b>가 그대로 집니다 —
+       BSF 의 SRC.brief() 가 osBriefLabel(osBriefKind()) · osTodayStr() 을 부릅니다. 두 곳에서 안 세웁니다 (5번).
+     ★ 「눈썹글」(아래 항목은 AI 없이 … 근거를 확인하고 …)은 <b>뺐습니다</b> — 사장님 말씀 그대로.
+     ★ 기존 비서 카드 셋(밤사이 상담 준비 · 투자 브리핑 · 지금 처리할 일)은 <b>한 줄도 안 지웠습니다</b> —
+       「전체 보기 ▸」 로 접어 둘 뿐입니다 (6번 · 길을 안 지웁니다).
+     ★ 따라가기를 못 싣는 판(스크립트가 안 왔거나 옛 판)에서는 머리띠가 <b>그대로 섭니다</b> —
+       빈 화면을 세우지 않습니다 (1번). */
+  var rest='<div id="osNightBrief" style="margin-top:14px"></div>'+
+    '<div id="osInvBrief" style="margin-top:14px"></div>'+
+    '<div id="osAsstBody" style="margin-top:14px"><div class="osc-loading">오늘 업무를 집계하는 중…</div></div>';
+  if(window.BSF&&typeof BSF.mount==='function'&&typeof BSF.wrapRest==='function'){
+    return osPage('AI 비서','오늘의 AI 비서','오늘 하루를 차례대로 짚어 드립니다 — 따라만 가시면 됩니다.',
+      '<div id="bsFollow"></div>'+BSF.wrapRest(rest));
+  }
   var nm=(OS.profile.name)||'';var role=osRole();var k=osBriefKind();
   var hd='<div class="osc-panel" style="margin-top:4px;background:linear-gradient(135deg,#0F172A 0%,var(--t-point) 70%);color:#fff;border:none">'+
     '<div style="font-size:var(--t6);font-weight:800;letter-spacing:.4px;opacity:.85">'+osEsc(osBriefLabel(k))+' · '+osEsc(osTodayStr())+'</div>'+
     '<div style="font-size:var(--t3);font-weight:800;margin-top:5px;line-height:1.4">'+osEsc(nm||'설계사')+' '+osEsc(osRoleLabel(role))+'님, 오늘 처리할 일을 데이터로 먼저 정리했습니다.</div>'+
     '<div style="font-size:var(--t6);opacity:.82;margin-top:6px;line-height:1.5">아래 항목은 <b>AI 없이 실제 데이터 집계</b>로 생성됩니다. 각 항목의 <b>근거</b>를 확인하고 바로 이동하세요.</div>'+
   '</div>';
-  return osPage('AI 비서','오늘의 AI 비서','데이터를 먼저 읽어 오늘 처리할 일을 근거와 함께 알려드립니다(무-AI 집계 우선).',
-    hd+'<div id="osNightBrief" style="margin-top:14px"></div>'+
-    '<div id="osInvBrief" style="margin-top:14px"></div>'+
-    '<div id="osAsstBody" style="margin-top:14px"><div class="osc-loading">오늘 업무를 집계하는 중…</div></div>');
+  return osPage('AI 비서','오늘의 AI 비서','데이터를 먼저 읽어 오늘 처리할 일을 근거와 함께 알려드립니다(무-AI 집계 우선).',hd+rest);
 }
 
 /* ══════════════ 아침 투자 브리핑 ══════════════
@@ -44780,13 +44798,44 @@ function osCountQ(sb,tbl,build){
     }catch(e){res({skipped:true});}
   });
 }
+/* 🤖 <b>비서 카드 셋의 거르개를 한 곳에</b> (판 X1120)
+   사장님 말씀 (2026-12-20) 「본체 crm과 협업해서 만들어봐 지금 기능들 다 만들어놓았단 말이야」.
+   비서 화면 「따라가기」 는 청구 보완 · 상담 기한 · 재연락을 <b>카드로</b> 세웁니다 — 그러려면
+   「몇 건인가」 가 아니라 <b>「누구인가」</b> 가 필요합니다. 그렇다고 같은 거르개를 두 벌 적으면
+   한쪽만 고쳐져 <b>카드의 수와 비서 카드의 수가 갈립니다</b> (5번).
+   그래서 거르개는 여기 한 곳이고, 아래 osAsstSpecs 도 <b>이것을 부릅니다</b>.
+   ★ 줄은 30개까지만 받습니다 — 화면에 세우는 것은 몇 분뿐이고, 되풀이해 부르지 않습니다 (7번). */
+var OS_ASST_F={
+  dueConsults:{tbl:'consultations',f:function(q,uid,today){return q.eq('advisor_id',uid).lte('due_date',today);}},
+  recontact:{tbl:'notifications',f:function(q,uid){return q.eq('user_id',uid).eq('kind','reconnect').is('read_at',null);}},
+  claimsFix:{tbl:'claims',f:function(q){return q.eq('status','supplement');}}
+};
+function osAsstRows(k){
+  return new Promise(function(res){
+    var S=OS_ASST_F[k],sb=null;
+    try{ sb=osClient(); }catch(e){}
+    if(!sb||!S||!OS.session||!OS.session.user){ res([]); return; }
+    try{
+      var uid=OS.session.user.id,today=osTodayStr();
+      S.f(sb.from(S.tbl).select('*').limit(30),uid,today).then(function(r){
+        res((r&&!r.error&&r.data)?r.data:[]);
+      },function(){ res([]); });
+    }catch(e2){ res([]); }
+  });
+}
+/* 따라가기가 부르는 문 — 못 받으면 빈 줄입니다(지어내지 않습니다 · 1번) */
+var OS_ASST_Q={
+  claimsFix:function(){return osAsstRows('claimsFix');},
+  dueConsults:function(){return osAsstRows('dueConsults');},
+  recontact:function(){return osAsstRows('recontact');}
+};
 /* 역할별 능동 신호 정의 */
 function osAsstSpecs(role,uid,today){
   var adv=[
-    {key:'schedule',icon:'📅',label:'오늘·지연 상담 후속',tab:'clients',run:function(sb){return osCountQ(sb,'consultations',function(q){return q.eq('advisor_id',uid).lte('due_date',today);});},ev:'consultations.due_date ≤ 오늘'},
-    {key:'reconnect',icon:'🔔',label:'재연락 알림',tab:'clients',run:function(sb){return osCountQ(sb,'notifications',function(q){return q.eq('user_id',uid).eq('kind','reconnect').is('read_at',null);});},ev:'notifications(kind=재연락, 미확인)'},
+    {key:'schedule',icon:'📅',label:'오늘·지연 상담 후속',tab:'clients',run:function(sb){return osCountQ(sb,'consultations',function(q){return OS_ASST_F.dueConsults.f(q,uid,today);});},ev:'consultations.due_date ≤ 오늘'},
+    {key:'reconnect',icon:'🔔',label:'재연락 알림',tab:'clients',run:function(sb){return osCountQ(sb,'notifications',function(q){return OS_ASST_F.recontact.f(q,uid,today);});},ev:'notifications(kind=재연락, 미확인)'},
     {key:'aftercare',icon:'🩹',label:'미완료 사후관리',tab:'claims',run:function(sb){return osCountQ(sb,'aftercare_tasks',function(q){return q.eq('assignee_id',uid).neq('status','done').lte('due_date',today);});},ev:'aftercare_tasks(기한 도래, 미완료)'},
-    {key:'claim_supp',icon:'🧾',label:'청구 보완 필요',tab:'claims',run:function(sb){return osCountQ(sb,'claims',function(q){return q.eq('status','supplement');});},ev:'claims.status=보완'},
+    {key:'claim_supp',icon:'🧾',label:'청구 보완 필요',tab:'claims',run:function(sb){return osCountQ(sb,'claims',function(q){return OS_ASST_F.claimsFix.f(q,uid,today);});},ev:'claims.status=보완'},
     {key:'review',icon:'🔍',label:'담보 검수 대기',tab:'clients',run:function(sb){return osCountQ(sb,'extraction_runs',function(q){return q.is('approved_at',null);});},ev:'extraction_runs(미검수)'},
     {key:'doc',icon:'📄',label:'서류 처리 대기',tab:'clients',run:function(sb){return osCountQ(sb,'documents',function(q){return q.in('parse_status',['pending','failed']);});},ev:'documents(대기/실패)'},
     {key:'learning',icon:'🎓',label:'성장 과제',tab:'academy',run:function(sb){return osCountQ(sb,'learning_tasks',function(q){return q.eq('advisor_id',uid).eq('status','open');});},ev:'learning_tasks.status=open'}
@@ -44808,6 +44857,12 @@ function osAsstSpecs(role,uid,today){
 }
 function osAssistantAfterRender(){
   if(!OS.profile)return;
+  /* 🙋 판 X1120 — 따라가기를 세웁니다. 밤사이 상담 준비(NB)는 바로 아래에서 받아 오므로
+     따라가기는 <b>제 자료가 오면 스스로 다시 그립니다</b>(BSF.mount 가 ready 를 돌려줍니다). */
+  try{
+    var bsEl=document.getElementById('bsFollow');
+    if(bsEl&&window.BSF&&typeof BSF.mount==='function')BSF.mount(bsEl);
+  }catch(eBs){}
   nbCss();NB.loaded=false;NB.rows=[];nbPaint();nbLoad();
   IVB.loaded=false;IVB.reports=[];IVB.alerts=[];IVB.signals=[];IVB.brief=null;ivbPaint();ivbLoad();
   var sb=osClient();var box=document.getElementById('osAsstBody');if(!sb||!box)return;

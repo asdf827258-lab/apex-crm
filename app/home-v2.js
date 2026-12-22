@@ -1471,26 +1471,52 @@
     }
     h += T(function () { return c6ClubHtml(); }, '');   /* 🌱 판 X1092 */
     h += '<div class="c6pg-sec c6pg-ed">' + T(function () { return c6EdHtml(T(function () { return c6Plan(); }, null)); }, '') + '</div>';   /* 🎓 판 X979 — 맨 위 */
+    /* 🙋 판 X1124 — 「오늘 N/30P」 가 이 화면에 <b>세 번</b> 섰습니다 (이 줄 · 활동량 게이지 머리 · 따라가기 머리).
+       ★ <b>이 줄을 남깁니다</b> — 세 화면이 같은 수인지 재는 닻(data-ask)이 여기 있고, 자료를 다 읽기 전에도
+         <b>곧바로</b> 섭니다. 대신 바로 아래 따라가기가 제 점수 딱지를 접고(bsf-nos), 게이지는 접는 칸으로
+         내려갑니다 — 한 화면에 한 번만 (0-1번 · 5번). */
     h += '<div class="c6pg-q"><span data-ask="오늘600">오늘 <b>' + D.p + ' / ' + D.goal + 'P</b></span>' +
       (PL ? '<span data-ask="걸분600">걸 분 <b>' + n + '명</b></span>' : '') + '</div>';
-    h += T(function () { return c6Html(D); }, '');
     /* 「＋ 권유 밖에서 한 것」 은 아래 오늘 권유 칸 맨 끝에도 섭니다 — 그 칸이 없을 때만 여기 (같은 단추 두 개 안 세움) */
     h += '<div class="c6pg-btn' + (rec ? ' one' : '') + '"><button type="button" class="btn p" onclick="HOME_V2.mis(0)">📋 오늘 걸 분 ' + n + '명 한 줄씩 걸기</button>' +
       (rec ? '' : '<button type="button" class="btn g" onclick="HOME_V2.c6Ex()">＋ 권유 밖에서 한 것</button>') + '</div>';
-    h += '<div class="c6pg-sec"><h3>📅 오늘 시간표</h3>' + part(c6TlHtml) + '</div>';
-    if (rec) h += '<div class="c6pg-sec"><h3>🎯 오늘 권유</h3>' + rec + '</div>';
-    if (pool) h += '<div class="c6pg-sec"><h3>👥 포지션별 오늘 걸 분</h3>' + pool + '</div>';
-    h += '<div class="c6pg-sec"><h3>💬 오늘 보낼 카톡</h3>' + part(c6KkHtml) + '</div>';
-    if (mon) h += '<div class="c6pg-sec"><h3>📅 이번 달</h3>' + mon + '</div>';
+    /* 🙋 판 X1124 — 사장님 말씀 (2026-12-22) 「<b>600클럽은 한 칸으로 굴려야 되는데 너무 겹쳐</b>」.
+       재어 보니 같은 8분이 홈 · 이 화면 · 비서 <b>세 칸</b>에 섰고, 「했어요」 를 누르는 자리가
+       이 화면(8개)과 비서 두 군데였습니다 — <b>굴리는 칸이 둘</b>입니다 (5번 · 0-1번).
+       ★ 굴리는 칸을 <b>따라가기 하나</b>로 둡니다. 두 벌을 그리는 것이 아니라 <b>같은 한 벌</b>이라,
+         이 화면에서 한 장을 넘기면 비서에서도 그 자리에서 이어집니다(하루 줄이 한 곳이라서).
+       ★ 옛 칸(오늘 권유 · 걸 분 · 카톡 · 이번 달)은 <b>한 줄도 안 지우고</b> 접습니다 (6번). */
+    var rest = T(function () { return c6Html(D); }, '') +
+      '<div class="c6pg-sec"><h3>📅 오늘 시간표</h3>' + part(c6TlHtml) + '</div>' +
+      (rec ? '<div class="c6pg-sec"><h3>🎯 오늘 권유</h3>' + rec + '</div>' : '') +
+      (pool ? '<div class="c6pg-sec"><h3>👥 포지션별 오늘 걸 분</h3>' + pool + '</div>' : '') +
+      '<div class="c6pg-sec"><h3>💬 오늘 보낼 카톡</h3>' + part(c6KkHtml) + '</div>' +
+      (mon ? '<div class="c6pg-sec"><h3>📅 이번 달</h3>' + mon + '</div>' : '');
+    if (g.BSF && typeof g.BSF.mount === 'function' && typeof g.BSF.wrapRest === 'function') {
+      h += '<div id="bsFollow6" class="bsf-nos"></div>' + g.BSF.wrapRest(rest);
+    } else h += rest;      /* 따라가기를 못 실으면 옛 칸이 <b>그대로</b> 섭니다 — 빈 화면을 세우지 않습니다 (1번) */
     h += '<button type="button" class="btn g c6pg-home" onclick="go(\'home\')">🏠 오늘 화면으로</button>';
     return h;
   }
   /* index.html 은 이 둘을 window 에서 부릅니다(go('c600') · 명단을 다 읽은 arPaintTail) — HOME_V2 를 부르는 자리를 늘리지 않게 */
-  g.c6PageHtml = function () { return c6PageHtml(); };
+  g.c6PageHtml = function () {
+    /* ⚠ 판 X1124 — go('c600') 은 이 글만 받아 붙이고 <b>c6PgPaint 를 안 부릅니다</b>.
+       그래서 600클럽 → 비서 → 600클럽 으로 돌아오면 따라가기가 <b>빈 상자</b>로 남았습니다
+       (처음 한 번은 명단을 다 읽은 arPaintTail 이 대신 세워 줘서 안 보였습니다).
+       붙은 <b>뒤에</b> 세워야 하므로 한 박자 뒤로 미룹니다 — 세우는 곳은 c6Mount6 <b>한 곳</b>입니다 (5번). */
+    var h = c6PageHtml();
+    setTimeout(c6Mount6, 0);
+    return h;
+  };
   g.c6PgPaint = function () { c6PgPaint(); };
+  /* 🙋 판 X1124 — 따라가기를 세우는 곳은 여기 하나 (비서 화면과 <b>같은 한 벌</b>) */
+  function c6Mount6() {
+    try { var bf = el('bsFollow6'); if (bf && !bf.firstChild && g.BSF && g.BSF.mount) g.BSF.mount(bf); } catch (e) { }
+  }
   function c6PgPaint() {
     var box = el('c6pg'); if (!box) return;
-    try { box.innerHTML = c6PageHtml(); } catch (e) { box.innerHTML = '<div class="c6pg-wait">600클럽을 그리다 멈췄어요 — 오늘 화면에서 다시 열어 주세요</div>'; }
+    try { box.innerHTML = c6PageHtml(); } catch (e) { box.innerHTML = '<div class="c6pg-wait">600클럽을 그리다 멈췄어요 — 오늘 화면에서 다시 열어 주세요.</div>'; }
+    c6Mount6();   /* 🙋 판 X1124 — 세우는 곳은 한 곳 */
   }
   function misSay(m) {
     var P = [], t = '';
@@ -6322,6 +6348,18 @@
     misRail: function () { close(); var A = apptRows(); if (A.left[0]) misRail(A.left[0].key); },
     crm: crmGo, qh: qh, act: actSheet, actData: actData, bal: bal,
     c6Pool: function () { return c6Pool(); }, c6Mon: function () { return c6Mon(); },
+    /* 🙋 판 X1120 — 🤖 비서 화면 「따라가기」(app/biseo-follow.js) 가 <b>600클럽을 그대로 부르도록</b> 낸 문입니다.
+       사장님 말씀 (2026-12-20) 「본체 crm과 협업해서 만들어봐 지금 기능들 다 만들어놓았단 말이야」.
+       ★ <b>새로 세는 자를 만들지 않습니다</b> (5번) — 점수도 목표도 하루 줄도 여기 있는 그 함수가 답합니다.
+         따라가기는 한 톨도 따로 세지 않고, 「했어요」 는 c6Did · c6EdCk 를 부릅니다.
+       ★ 함수를 옮기거나 베끼지 않았습니다 — <b>부르는 문만</b> 냈습니다.
+       ⚠ c6Ld · c6Sv 의 열쇠는 「apex_c6_day_<b>누구</b>_날짜」 라 밖에서 흉내 내면 <b>다른 줄에 적습니다</b>.
+         그래서 반드시 이 문으로 들어와야 합니다 (5번). */
+    c6Data: function () { return c6Data(); }, c6Td: function () { return c6Td(); },
+    c6Day: function (ds) { return c6Day(ds); }, c6EdDay: function (ds) { return c6EdDay(ds); },
+    c6SnsDay: function (ds) { return c6SnsDay(ds); }, c6How: function (a, k) { return c6How(a, k); },
+    c6Ld: function (ds) { return c6Ld(ds); }, c6Sv: function (ds, o, nu) { return c6Sv(ds, o, nu); },
+    c6Tamin: function () { return C6_TAMIN; }, c6ActAll: function () { return C6_ACT; },
     c6Plan: function () { return c6Plan(); }, c6Act: function (x) { return c6ActOf(x); }, c6Did: c6Did, c6EdCk: c6EdCk, c6EdAdd: c6EdAdd, c6EdDel: c6EdDel, c6Go: c6Go, c6Ex: c6Ex, c6Kk: c6KkOpen, c6KkNext: c6KkNext, c6KkSend: c6KkSend, c6Alim: c6Alim, c6AlimState: function () { return { st: ALIM.st, fail: ALIM.fail, asked: ALIM.asked, pref: c6AlimPref() }; }, c6KkData: function () { return c6KkList() || []; }, c6NearIds: function () { var N = c6Near(); return N ? N.near.map(function (n) { return n.id; }) : []; }, c6X: c6X, c6Fold: function () { C6_OPEN = !C6_OPEN; paint(); }, c6Start: c6StartSet, c6Club: function (td) { return c6Club(td); }, c6Page: function () { return c6PageHtml(); }, c6PgPaint: c6PgPaint,   /* 🏆 판 X884 */ c6How: c6How, C6_HOW: C6_HOW, c6Stg: c6Stg, c6TaAll: function () { C6_TAALL = !C6_TAALL; paint(); }, c6More: function () { var P = c6Plan(); return P ? c6More(P) : null; }, whoQ: function (v) { WHO.q = String(v || ''); if (!whoF()) paint(); }, whoT: function (k) { WHO.t = String(k || '*'); WHO.q = ''; paint(); },   /* 🏷 판 X778 */ c6Mg: c6Mg, c6Pull: function () { c6Pull(1); }, c6Flush: c6Flush,   /* 🎯 판 X768 · ☁️ X770 */   /* 판 X733 — 재는 자(check-homev2)가 읽음 */
     mis: misSheet, misDid: function (i, ck) { misDid(i, ck, 0); }, misUndo: function (i, ck) { misDid(i, ck, 1); },
     misApt: misApt,

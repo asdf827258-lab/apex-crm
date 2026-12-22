@@ -51,7 +51,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd();
 const FILE = 'app/상담자료/메인 상담자료.html';
-/* 판 X1127 — 「칸으로 맞추는 장치가 도나」 를 재는 쪽(걸개)은 여기 한 곳. 창이 작으면 넘치는 쪽이어야 한다 (8번) */
+/* 판 X1128 — 「칸으로 맞추는 장치가 도나」 를 재는 쪽(걸개)은 여기 한 곳. 창이 작으면 넘치는 쪽이어야 한다 (8번) */
 const PROBE = 's14';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const 소스 = fs.readFileSync(path.join(ROOT, FILE), 'utf8');
@@ -152,7 +152,7 @@ const 잼 = `(() => {
       '  ' + w.replace('x', '×') + ' — 글씨를 내린 쪽 <b>' + 글줄인것.length + '쪽</b> (칸만으로 끝났다)' +
       (글줄인것.length ? (' ← ' + 글줄인것.map(x => x.id + ' ×' + x.배수).join(' · ')) : ''));
   }
-  /* 판 X1127 — s11 을 「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산」 으로 다시 쓰며 짧아져, 이제 1600×900 · 1366×768 에서도
+  /* 판 X1128 — s11 을 「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산」 으로 다시 쓰며 짧아져, 이제 1600×900 · 1366×768 에서도
      칸을 줄이지 않고 그대로 든다(넘침 0). 자가 지키려던 것은 「넘치던 쪽을 칸으로 맞추는 장치가 실제로 돈다」 이므로,
      그 장치를 재는 쪽(걸개)을 아직 넘치는 s14 로 한 곳(PROBE)에 두고, s11 은 「줄였든 안 줄였든 들기만 하면」 된다 (8번) */
   const s14_1600 = 창별['1600x900'].find(x => x.id === PROBE);
