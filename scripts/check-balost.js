@@ -173,7 +173,8 @@ const head = (t) => console.log('\n' + t);
     bwkMore(true); const all = [].filter.call(document.querySelectorAll('#bwkRail button[onclick^="bwkClose"]'), seen).length; bwkMore(false);
     return { vis, all };
   });
-  is(r7.vis === 5, '★ 처음 보이는 메뉴 단추 5개(넷 + 더 보기 · 판 X830) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
+  /* 판 X1115 — 사장님 말씀 2026-12-21 「알릴의무/보험금찾아줌/예외질환을 … 오른쪽 메뉴칸에다가 넣어줘」 → 넷 + 🩺 💰 ⚠️ 셋 + 더 보기 */
+  is(r7.vis === 8, '★ 처음 보이는 메뉴 단추 8개(넷 + 🩺 💰 ⚠️ 셋 + 더 보기 · 판 X830 · X1115) — ' + r7.vis + '개 (예전엔 스물 넘게 한 판)');
   is(r7.all >= 20, '「더 보기」 를 누르면 나머지가 다 선다 — 지운 기능 없음 (' + r7.all + '가지)');
 
   head('[8] 터진 것');
