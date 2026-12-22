@@ -35,6 +35,8 @@
           이름으로 짝이 안 된 줄은 「사진」 칸에서 골라 짝지으면 만들 수 있게 되고, 이미 만든 다른 분 판은 안 지워진다
      [22] ★★ 이미 상반신인 사진(배경 지운 PNG 등)은 몸을 또 안 붙인다 — 얼굴 위주 사진은 붙인다 ·
           흰 배경에서 머리가 사진 맨 위에 닿아도 머리 위에 흰 네모가 안 남는다
+     [23] ★★ 남의 사진이 붙지 않는다 (판 X1121) — 양식 견본 「사진 파일: 홍길동.jpg」 를 그대로 두고 성함만
+          바꿔 적어도, 그분 이름의 사진이 있으면 그것을 쓰고 · 사진 한 장이 저절로 두 분에게 붙으면 한 분은 멈춘다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -287,6 +289,37 @@ const DRAW = (skin) => {
   const after = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, how: bnb.items[3].match, made: bnb.items.filter(it => it.blob).length }));
   is(after.ok && after.how === 'hand', '사진을 고르면 그 줄이 「만들 수 있음 · 손으로 고름」 — ' + JSON.stringify(after));
   is(after.made === before.made && after.made >= 3, '이미 만든 다른 분 판은 그대로 (' + before.made + ' → ' + after.made + ')');
+  sec('[23] ★★ 남의 사진이 붙지 않는다');
+  const share = await pg.evaluate(() => {
+    const keep = { rows: bnb.rows, head: bnb.head, map: bnb.map, files: bnb.files, pick: bnb.pick, adj: bnb.adj };
+    const F = n => new File([new Uint8Array(8)], n, { type: 'image/png' });
+    const run = (rows, files, pick) => {
+      bnb.head = ['사진 파일', '성함', '주수']; bnb.map = bnbMap(bnb.head); bnb.rows = rows; bnb.files = files; bnb.pick = pick || {}; bnb.adj = {};
+      return bnbItems().map(it => ({ n: it.name, f: it.file ? it.file.name : '', how: it.match, why: it.why.join('|') }));
+    };
+    /* ① 견본 「홍길동.jpg」 가 남은 줄(시험01) — 시험01 사진이 있으니 그것을 쓴다 */
+    const a = run([['홍길동.jpg', '시험01', '200'], ['홍길동_프로필.png', '홍길동', '100']], [F('시험01.jpg'), F('홍길동_프로필.png')]);
+    /* ② 시험02 사진이 없으면 — 견본 칸이 홍길동 사진을 집지만, 홍길동 줄이 더 확실하므로 시험02 는 멈춘다 */
+    const b = run([['홍길동.jpg', '시험02', '200'], ['홍길동_프로필.png', '홍길동', '100']], [F('홍길동_프로필.png')]);
+    /* ③ 손으로 같은 사진을 두 분에게 고르면 — 사람이 정한 것이라 그대로 */
+    const c = run([['', '시험03', '50'], ['', '시험04', '60']], [F('단체.png')], { 0: 0, 1: 0 });
+    /* ④ 견본 칸이 <b>똑같은</b> 「홍길동.jpg」 를 가리켜도 — 성함이 든 홍길동 줄이 이기고 시험05 가 멈춘다 */
+    const d = run([['홍길동.jpg', '시험05', '200'], ['', '홍길동', '100']], [F('홍길동.jpg')]);
+    /* ⑤ 엑셀에 같은 파일 이름을 두 분에게 일부러 적은 것은 그대로 */
+    const e = run([['공용.png', '시험06', '50'], ['공용.png', '시험07', '60']], [F('공용.png')]);
+    Object.assign(bnb, keep); bnbRebuild();
+    return { a, b, c, d, e };
+  });
+  is(share.a[0].f === '시험01.jpg' && share.a[0].how === 'name' && share.a[1].f === '홍길동_프로필.png',
+     '견본 「홍길동.jpg」 가 남은 줄도 그분 이름의 사진으로 — ' + JSON.stringify(share.a));
+  is(share.b[1].f === '홍길동_프로필.png' && !share.b[0].f && /홍길동 님에게도 붙음/.test(share.b[0].why),
+     '★★ 사진 한 장이 저절로 두 분에게 — 더 확실한 홍길동만 남고 시험02 는 멈추고 까닭 — ' + share.b[0].why);
+  is(share.c[0].f === '단체.png' && share.c[1].f === '단체.png' && !share.c[0].why && !share.c[1].why,
+     '손으로 같은 사진을 고른 것은 그대로 둔다');
+  is(share.d[1].f === '홍길동.jpg' && !share.d[0].f && /홍길동 님에게도/.test(share.d[0].why),
+     '★★ 견본 칸이 똑같은 「홍길동.jpg」 를 가리켜도 성함이 든 홍길동이 이긴다 — ' + JSON.stringify(share.d));
+  is(share.e[0].f === '공용.png' && share.e[1].f === '공용.png' && !share.e[0].why && !share.e[1].why,
+     '엑셀에 같은 파일 이름을 일부러 적은 것은 그대로 둔다');
   await pg.click('#tabs button[data-v=one]'); await pg.waitForTimeout(200);
 
   sec('[22] ★★ 이미 상반신 · 흰 배경 윗머리');
