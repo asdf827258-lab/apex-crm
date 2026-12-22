@@ -185,6 +185,29 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   ok('8b 폰에서 오른쪽으로 넘치는 칸이 없다', M.panel && M.over === 0, M.over);
   ok('8c 폰에서도 15px 아래 글씨가 없다', M.panel && M.small === 0, M.small);
 
+  /* [10] 🖥 오른쪽 고객 칸 <b>밑으로 들어가지 않는다</b>
+     단추가 칸 밑에 깔리면 눌리지 않아 하루가 그 자리에서 멈춥니다 (6번 — 죽은 단추).
+     ⚠ 너비를 못 박지 않습니다 — 본체가 칸을 세우며 적는 --cus-side-w 를 그대로 봅니다 (8번). */
+  for (const W of [1280, 1440, 1600]) {
+    await pg.setViewportSize({ width: W, height: 1100 });
+    await pg.waitForTimeout(700);
+    await pg.evaluate(() => { try { go('home'); } catch (e) {} });
+    await pg.waitForTimeout(1600);
+    await pg.evaluate(() => { try { go('assistant'); } catch (e) {} });
+    await pg.waitForTimeout(2600);
+    const O = await pg.evaluate((s) => {
+      const side = document.getElementById('cusSide');
+      if (!side) return { none: 1 };
+      const sb = side.getBoundingClientRect();
+      const box = document.querySelector(s.panel);
+      if (!box) return { none: 2 };
+      const over = [...box.querySelectorAll('button, h3, p')].filter(e => e.offsetParent && e.getBoundingClientRect().right > sb.left + 1).length;
+      return { over, right: Math.round(box.getBoundingClientRect().right), sl: Math.round(sb.left) };
+    }, SEL);
+    if (O.none) { ok('10 (' + W + 'px) 고객 칸이 안 서서 건너뜀', true, 'none=' + O.none); continue; }
+    ok('10 (' + W + 'px) 따라가기가 고객 칸 밑으로 안 들어간다', O.over === 0, '칸 밑에 깔린 것 ' + O.over + '개 (판 오른쪽 ' + O.right + ' · 칸 왼쪽 ' + O.sl + ')');
+  }
+
   /* [9] ★ 폰에서 하다 PC 에서 열어도 <b>그 자리에서 이어진다</b>
      어디까지 했나(fw)는 600클럽 하루 줄(c6Ld · c6Sv)에 담깁니다. 그 열쇠는
      「apex_c6_day_<b>누구</b>_날짜」 라 밖에서 흉내 내면 <b>다른 줄</b>에 적힙니다 —

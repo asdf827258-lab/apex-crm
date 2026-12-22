@@ -697,6 +697,15 @@
        <b>본체가 쓰는 그 색</b>을 그대로 씁니다. 본체 테마가 바뀌면 따라갑니다 (5번).
      ⛔ --t-seal · --t-sealk 는 광고심의 색이라 쓰지 않습니다. */
   var CSS = [
+    /* 🖥 판 X1120 — <b>오른쪽 고객 칸 밑으로 들어가지 않게.</b>
+       재어 보니 1280px 에서 414px · 1440px 에서 322px · 1600px 에서 162px 이 칸 밑에
+       깔려 「했어요」 단추의 오른쪽이 가려졌습니다. (옛 비서 카드도 main 에서 똑같이
+       깔려 있었습니다 — 제가 만든 것은 아니지만, <b>여기서는 그 자리가 단추</b>라
+       하루가 멈춥니다. 사장님 말씀 「따라만 가면」.)
+       ★ 너비를 새로 정하지 않습니다 — 본체가 칸을 세우며 적어 두는 --cus-side-w 를
+         그대로 읽습니다. 칸이 걷히면 body.cus-side 가 빠져 저절로 돌아옵니다 (5번).
+       ★ 폰은 한 글자도 안 바뀝니다 — 폰에서는 이 칸이 아예 안 섭니다. */
+    'body.cus-side .bsf,body.cus-side .bsf-rest{margin-right:calc(var(--cus-side-w,0px) + 16px)}',
     '.bsf{font-family:var(--t-font);font-size:16px;line-height:1.6;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;color:var(--t-ink);display:flex;flex-direction:column;gap:12px;margin:0 0 20px;max-width:100%;padding-bottom:var(--bsf-bot,0px)}',
     '.bsf *{box-sizing:border-box;margin:0;padding:0}',
     '.bsf button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}',
