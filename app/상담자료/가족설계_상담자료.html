@@ -646,7 +646,7 @@ td.no{color:#c9c3dc}
 
 /* 판 X1023 — 쉬운 보기: 60대도 20대도 한눈에. 화면엔 큰 말 · 숫자만, 풀어 말할 것은 「화법」 대본으로 */
 .rk .bad b,.rk .ok b{font-size:22px;margin:0}
-/* 판 X1121 — 두 사람 이야기 · 따뜻한 말투로 궁금하게 (사장님 말씀 2026-12-22) */
+/* 판 X1125 — 두 사람 이야기 · 따뜻한 말투로 궁금하게 (사장님 말씀 2026-12-22) */
 .cv .tsub{margin:10px 0 0;font-size:24px;color:var(--mute);line-height:1.45}.cv .tsub b{color:var(--c4d,#b3261e)}
 .cv .tans{margin:20px 0 0;font-size:25px;font-weight:700;line-height:1.45;padding:14px 20px;border-left:5px solid var(--c3);background:var(--soft)}.cv .tans em{font-style:normal;color:var(--c3d,#8a6a1f)}
 .ph .ez1{font-size:28px;font-weight:800;line-height:1.35;margin:22px 0 0;color:#fff}
@@ -723,7 +723,7 @@ td.no{color:#c9c3dc}
 /* 표지도 같은 칸을 빌려 온다 — 빌려 오면 이 덱이 따로 그린 사진 · 이름은 숨는다 */
 .pb.star{grid-template-columns:minmax(0,1fr) 600px;gap:56px}.pb.star .pbr>:not(#cvStar){display:none}
 .cl-me #clPhone{font-size:16px;letter-spacing:.06em;margin-top:8px}
-/* 판 X1119 — 업셀링 두 장 (사장님 말씀 2026-12-21 「치료 확률을 따져서, 더 높은 가성비있는 플랜 … 가장이 받았을 때 시뮬레이션」 → A안)
+/* 판 X1123 — 업셀링 두 장 (사장님 말씀 2026-12-21 「치료 확률을 따져서, 더 높은 가성비있는 플랜 … 가장이 받았을 때 시뮬레이션」 → A안)
    ① 수술로 끝나지 않습니다 — 출처 있는 숫자만 · 1만 원당 받을 수 있는 돈(예시 단가)
    ② 가장이 받았을 때 — 진단비 위주 · 추천 · 든든 셋을 나란히, 고객이 고른다 */
 .up1{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:28px;min-height:540px}
@@ -764,7 +764,7 @@ td.no{color:#c9c3dc}
 .js .upc:not(.on) .upm .tr i{width:0!important}
 .upk{margin-top:22px;background:var(--ink);color:#fff;border-radius:var(--rad);padding:20px 28px;font-size:25px;line-height:1.5}
 .upk b{color:var(--hi)}
-/* 판 X1120 — 1막 「어느 평범한 화요일」 (사장님 말씀 2026-12-21 「진짜 감동으로 잡고 싶어」) — 숫자 없이 마음만, 한 장면씩 */
+/* 판 X1124 — 1막 「어느 평범한 화요일」 (사장님 말씀 2026-12-21 「진짜 감동으로 잡고 싶어」) — 숫자 없이 마음만, 한 장면씩 */
 .tue{position:absolute;left:88px;right:88px;top:92px;bottom:104px;display:flex;flex-direction:column}
 .tue h2{color:#f6ecd4!important;font-size:48px;margin-top:6px}
 .tue .tue-tl{list-style:none;margin:auto 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
@@ -1300,7 +1300,7 @@ function renderTP(){
  $('tp').innerHTML=ST.map((s,i)=>{const L=s.p.filter(Boolean);return `<div class="stg b"><div class="sn">${i+1}단계</div><h3>${s.n}</h3><div class="d">${s.d}</div>`+(L.length?L.map(([n,t,m])=>`<div class="pay" style="border-left-color:${PAY[t][1]}"><b>${n}</b><span class="ty" style="background:${PAY[t][1]}">${PAY[t][0]}</span>${m?`<small>${m}</small>`:''}</div>`).join(''):'<div class="pay"><b style="color:var(--acc)">— 비어 있음</b></div>')+(s.hi?`<div class="hi">${s.hi}</div>`:'')+'</div>'}).join('');
  $('bags').innerHTML=`<div style="background:var(--c2)"><b>생활비 주머니</b>진단비 ${dx?won(dx):'—'} → 멈춘 월급을 대신</div><div style="background:var(--c1)"><b>치료비 주머니</b>항암 · 방사선 1억 · 수술비 · 실손</div><div style="background:var(--c3d)"><b>곁 주머니</b>간병인 하루 6시간 — 가족이 일을 쉬지 않게</div>`;
 }
-/* 판 X1119 — 업셀링 두 장. 셈은 여기 하나 — 보험료는 priceOf(예시 단가) 그대로, 숫자는 지어내지 않는다 (1번) */
+/* 판 X1123 — 업셀링 두 장. 셈은 여기 하나 — 보험료는 priceOf(예시 단가) 그대로, 숫자는 지어내지 않는다 (1번) */
 function upPlans(){
  const me=PL.M[0],tg6=target(me,'a6'),bh=target(me,'a3');
  const mk=(nm,tag,it)=>{const g=k=>{const x=it.find(x=>x[0]===k);return x?x[1]:0},has=k=>it.some(x=>x[0]===k);
@@ -1682,7 +1682,7 @@ $('reset').addEventListener('click',()=>{S={...DEF};oneK=null;oneInc=null;oneLif
 
 render();fit();ro.observe(deck);
 window.APEX={goTo,next,prev,full:i=>full(slides[i]),count:slides.length,title:i=>slides[i].dataset.t,note:i=>NOTE[slides[i].dataset.t],set:o=>{S={...DEF,...o};render()},setOne:k=>{oneK=k;oneInc=null;oneLife='mid';renderOne()},
- /* 판 X1119 — 점검이 업셀링 두 장의 셈을 따로 해 볼 수 있게: 예시 단가 하나 · 표기 둘만 내어 준다 */
+ /* 판 X1123 — 점검이 업셀링 두 장의 셈을 따로 해 볼 수 있게: 예시 단가 하나 · 표기 둘만 내어 준다 */
  up:{price:(k,a)=>priceOf(PL.M[0],k,a),old:()=>old(),won:v=>won(v),man:v=>man(v)}};
 let start=0;{const m=location.search.match(/[?&]t=([^&]+)/);if(m){const t=decodeURIComponent(m[1]),i=slides.findIndex(x=>x.dataset.t===t);if(i>=0)start=i}}
 if(start>=slides.length)start=0;
