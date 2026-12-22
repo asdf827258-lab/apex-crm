@@ -763,7 +763,7 @@
       '.hv2 .wkd button small{font-size:12px;font-weight:800;color:var(--blue);line-height:1}',
       '.hv2 .wkd button.on small{color:#9EC5FF}',
       '.hv2 .wkp{font-size:14px;line-height:1.55;color:var(--sub);margin:0 0 10px}',
-      /* 🗺 판 X1131 — 이번 주 줄 밑 「그 동네 들를 분」. 줄 하나를 더 쓰므로 <b>작게 쓰지 않습니다</b>
+      /* 🗺 판 X1132 — 이번 주 줄 밑 「그 동네 들를 분」. 줄 하나를 더 쓰므로 <b>작게 쓰지 않습니다</b>
          (판 X1071 글씨 15px 바닥) — 대신 위아래 여백을 줄여 키를 아낍니다. */
       '.hv2 .wknr{margin-top:-2px}',
       '.hv2 .wknr-b{border:0;background:transparent;padding:2px 0;font-family:inherit;font-size:15px;line-height:1.4;color:var(--blue);cursor:pointer;text-align:left}',
@@ -3975,7 +3975,7 @@
      ★ 같은 한 곳(HOME_V2.pick)으로 갑니다 (5번) — 여기는 <b>고객 번호</b>(z.id)로 엽니다.
      ★ 🟢 네이버 · ✏️ 내 일정처럼 <b>그분이 누군지 모르는 줄</b>에는 안 세웁니다 — 없는 길을 세우지 않습니다 (1번). */
   var WK_WHO = { appt: 1, touch: 1, bd: 1, next: 1, sig: 1, madi: 1 };   /* 사람이 걸린 종류 — 네이버(nv) · 내 일정(my) 은 아님 */
-  /* ══ 🗺 판 X1131 — <b>이번 주 일정 줄에 그 동네를 붙입니다</b> ══
+  /* ══ 🗺 판 X1132 — <b>이번 주 일정 줄에 그 동네를 붙입니다</b> ══
      사장님 말씀 (2026-12-22) 「지도 이번 주 동선」 · 앞서 (2026-12-21) 「오늘에서, 이번주 스케줄 /
      지역동선 추천 잘 되어 있는거, <b>어떻게 활용할지 계획짜서</b> 해주고」.
 
@@ -5147,7 +5147,7 @@
        거리는 약속 동선과 같은 자(길찾기 · 어림). 좌표가 없는 분은 「주소 모르는 곳 N」.
      ★ 동네가 적힌 분이 하나도 없으면 <b>지어내지 않고</b> 지역 동선에서 동네를 고르게 안내합니다. */
   var REC_ORD = { AP: 1, PC: 2, CS: 3, TA: 4, '미접촉': 5, '부재': 6 };
-  /* 🗺 판 X1131 — <b>동네로 묶는 자는 여기 한 곳</b>입니다 (5번).
+  /* 🗺 판 X1132 — <b>동네로 묶는 자는 여기 한 곳</b>입니다 (5번).
      여태 recRoute() 안에만 있어, 이번 주 일정에서 「이 약속이 어느 동네인가」 를 물으려면
      같은 셈을 한 벌 더 써야 했습니다. 두 벌이 되면 「광양」·「광양시」 가 갈라집니다(판 X510). */
   function recKey(v) { return String(v == null ? '' : v).replace(/\s+/g, '').replace(/(특별자치시|특별자치도|특별시|광역시|시|군)$/, ''); }
@@ -5170,7 +5170,7 @@
     var who = T(function () { return g.hwhoFor(); }, '') || '', all = T(function () { return g.hwhoIsAll(); }, false);
     /* 같은 동네를 하나로 — 「광양」·「광양시」·「광양 시」 (판 X510 · 라이브에서 좌표 있는 분이 「광양시」 쪽에 따로 있었음) */
     var key = recKey;
-    var B = recBy(), rows = B.rows, by = B.by, today = {};   /* 🗺 판 X1131 — 묶는 자는 recBy 한 곳 (5번) */
+    var B = recBy(), rows = B.rows, by = B.by, today = {};   /* 🗺 판 X1132 — 묶는 자는 recBy 한 곳 (5번) */
     if (!rows.length) return { rg: '', list: [], km: null, miss: 0, rgs: [], k: '' };
     (T(function () { return g.hmSteps(); }, []) || []).forEach(function (x) { if (x && x.region) today[key(x.region)] = 1; });
     /* ★ 판 X510 — 좌표가 있는 분을 먼저. 라이브에서 팀원 화면을 차례로 열어 보니 단계 차례 앞 여섯 분이

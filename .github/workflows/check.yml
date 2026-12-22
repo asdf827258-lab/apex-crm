@@ -8,8 +8,13 @@ name: 자동 점검
 # 점검이 133가지가 되면서 한 줄로 세워 돌리니 <한 판에 22분>이 걸렸다.
 # 세션을 여럿 돌려도 PR 마다 22분씩 서니, 사람을 늘려도 안 빨라졌다.
 #
-# 그래서 점검 목록을 scripts/checks.tsv 로 빼고, 여기서 <여섯 갈래로
+# 그래서 점검 목록을 scripts/checks.tsv 로 빼고, 여기서 <여러 갈래로
 # 나눠 동시에> 돌린다. 22분 → 5~6분.
+#
+# ★ 갈래 수는 여기 적지 않는다 (판 X1131). 여섯으로 못 박아 두었더니 점검이
+#   556가지가 되자 한 갈래가 24분이 걸려 25분 제한에 잘렸다. 이제 빠른 갈래가
+#   run-checks.js --plan 으로 「몇 갈래인가」 를 물어 그만큼 띄운다 — 한 갈래에
+#   몇 개까지인지는 run-checks.js 의 PER_SHARD 한 줄이 정한다.
 #
 # 덤으로 부딪히는 자리 하나가 없어졌다. 새 점검을 넣을 때 여태 이 파일을
 # 고쳐야 했고 세션이 여럿이면 매번 부딪혔다.
@@ -29,6 +34,9 @@ jobs:
     name: 빠른 점검 (문법 · 쌍둥이 · SQL)
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      n: ${{ steps.plan.outputs.n }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: 소스 체크아웃
         uses: actions/checkout@v4
@@ -42,10 +50,13 @@ jobs:
           python-version: '3.11'
       - name: 목록이 성한가
         run: node scripts/run-checks.js --list
+      - name: 몇 갈래로 나눌까
+        id: plan
+        run: node scripts/run-checks.js --plan
       - name: 브라우저 없는 점검 전부
         run: node scripts/run-checks.js --group fast
 
-  # ── ② 브라우저를 띄우는 점검 — 여섯 갈래로 나눠 동시에 ─────────────
+  # ── ② 브라우저를 띄우는 점검 — 여러 갈래로 나눠 동시에 ───────────────
   #    fail-fast: false — 한 갈래가 빨개져도 나머지를 끝까지 돌린다.
   #    그래야 한 판에 무엇이 다 틀렸는지 보인다(다시 돌리면 또 5분이다).
   web:
@@ -56,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: ${{ fromJson(needs.fast.outputs.shards) }}
     steps:
       - name: 소스 체크아웃
         uses: actions/checkout@v4
@@ -74,5 +85,5 @@ jobs:
         run: |
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
-      - name: 화면 점검 ${{ matrix.shard }}/6
-        run: node scripts/run-checks.js --shard ${{ matrix.shard }}/6
+      - name: 화면 점검 ${{ matrix.shard }}/${{ needs.fast.outputs.n }}
+        run: node scripts/run-checks.js --shard ${{ matrix.shard }}/${{ needs.fast.outputs.n }}
