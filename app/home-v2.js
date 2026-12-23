@@ -525,8 +525,15 @@
       'body.hv2-big #hv2 .dock button{font-size:15px;min-height:46px}',
       'body.hv2-big #hv2 .jvb-b{font-size:16px}',
       'body.hv2-big #hv2 .jvb-b small,body.hv2-big #hv2 .jvb-go,body.hv2-big #hv2 .jvb-x{font-size:15px}',
-      '.hv2 .jvb{position:fixed;left:12px;right:70px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:141;display:flex;align-items:flex-end;gap:8px;pointer-events:none}',
-      '.hv2 .jvb>*{pointer-events:auto}',
+      /* 🤖 판 X1137 — 사장님 말씀 (2026-12-23) 「숨기지 말고 직관적으로 볼 수 있는지」.
+         말풍선이 <b>떠 있어서</b>(position:fixed · bottom 126px) 폰에서 단계별 숫자 칸을
+         통째로 덮고 있었습니다 — 재어 보니 TA·AP·PC 세 수가 안 보였습니다.
+         맨 아래만 비우는 --jvb-h 로는 <b>가운데를 보고 있을 때</b>를 못 막습니다.
+         ★ <b>흐름 안으로 옮깁니다</b> — 인사 바로 밑에 한 칸으로 섭니다. 아무것도 안 덮고,
+           첫 화면에서 바로 보입니다. 지우는 것이 아니라 <b>자리를 옮기는</b> 것입니다 (6번).
+         ⚠ 판 X823 의 「절대 안 사라지게」 는 <b>다른 말풍선</b>(보장 전·후 만들기 .bar .bm)
+           이야기입니다 — 대장을 읽고 확인했습니다. 이 말풍선은 묶인 데가 없습니다. */
+      '.hv2 .jvb{margin:0 0 12px;display:flex;align-items:flex-end;gap:8px}',
       '.hv2 .jvb-a{flex:none;width:44px;height:44px;border-radius:22px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:22px}',
       '.hv2 .jvb-b{position:relative;flex:0 1 auto;min-width:0;max-width:300px;background:#fff;border-radius:16px 16px 16px 4px;box-shadow:0 6px 20px rgba(0,0,0,.14);padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink)}',
       '.hv2 .jvb-b small{display:block;font-size:13px;font-weight:800;color:var(--blue);margin-bottom:2px}',
@@ -4773,7 +4780,7 @@
        ★ 접힌 칸은 <b>부르지도 않습니다</b> — 동선처럼 길찾기를 묻는 칸이 있어서입니다 (7번). */
     var sh = shortOn(), LY = layGet();
     return topHtml() + T(function () { return g.fstHtml('home'); }, '') +   /* 👋 판 X948 — 첫 시작(index.html fst* · 내 고객이 한 분도 없다고 확실할 때만) */
-      (sh ? '' : whoHtml()) + helloHtml(L) + (sh ? shortNote() : '') +
+      (sh ? '' : whoHtml()) + helloHtml(L) + jvbHtml() + (sh ? shortNote() : '') +   /* 🤖 판 X1137 — 인사 바로 밑(떠 있지 않음) */
       (sh ? layMb(part(jvHtml)) : (part(yrvHtml) || (yrvSeen() ? '' : layMb(part(jvHtml))))) +   /* 🗜 판 X1063 — 짧게 보기는 어제 돌아보기를 접고 🛰 챙기는 중만 */   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위) · 🧭 판 X1058 봤으면 인사 줄 「🤖 어제 ›」 단추 하나(챙기는 중도 그 안) */
       layStm(part(function () { return stmHtml(L); }) || part(stmGoalHtml)) +   /* 배정 줄을 못 읽은 판에도 🎯 목표 칩은 섬(목표를 잃지 않음) */   /* 📋 판 X1063 — 단계별 맨 위 · 600클럽 카드 바로 위(어제 돌아보기는 ✓ 봤어요 누르면 접혀 인사 줄 단추로 → 그때부터 단계별이 인사 바로 밑) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
@@ -4783,7 +4790,7 @@
        남은 셋(🧭 상품전략 · 📆 이번 주 · 🗺 오늘 어디로?)은 <b>처음엔 접힘</b> + 오른쪽 「펼치기 ▾」 단추(fold). */
       '</div><div class="hv2-c">' + layCol(LY.R, L, sh) +
       (sh ? '' : (MIS_ALL === null ? eveHtml(L) : '') + '<button type="button" class="hv2-my" onclick="HOME_V2.my()">✏️ 오늘 꾸미기 <small>칸 순서 · 왼쪽/오른쪽 · 숨기기</small></button>') + '</div></div>' +
-      jvbHtml();   /* 판 X1004 — 떠 있는 바(dockHtml · 🧭 상품전략 · 💬 화법 · 📚 공부)는 거둠: 아래 🧰 도구 · 🌱 배움 탭과 같은 곳(목각 ②). 함수 · 시트는 그대로(HOME_V2.dock) */
+      '';   /* 🤖 판 X1137 — 말풍선은 위(인사 밑)로 옮겼습니다 · 판 X1004 — 떠 있는 바(dockHtml · 🧭 상품전략 · 💬 화법 · 📚 공부)는 거둠: 아래 🧰 도구 · 🌱 배움 탭과 같은 곳(목각 ②). 함수 · 시트는 그대로(HOME_V2.dock) */
     /* ⚠ 판 X511 — 맨 아래 「새 오늘 화면 (시험) · 시안 9차 디자인 · …」 설명 줄을 거뒀습니다
          (시안에 없음 · 토스 원칙 ③ 화면에 설명 문장 금지). 예전 화면으로 가는 길은 맨 위 「↩ 예전 화면」 단추 하나. */
   }
@@ -4996,14 +5003,12 @@
      ★ 말풍선은 안 지웁니다 — 사장님이 「절대 안사라지게 고정값으로」 하셨습니다(판 X823). 글이 비켜 섭니다.
      ★ 키를 아는 곳은 여기 하나 — CSS 는 var(--jvb-h) 만 읽습니다 (5번). */
   function jvbFit() {
+    /* 🤖 판 X1137 — 말풍선이 더는 떠 있지 않으므로 <b>비워 둘 자리가 없습니다</b>.
+       예전에는 맨 아래를 말풍선 키만큼 비웠는데(--jvb-h), 이제 흐름 안에 서므로
+       그만큼 비우면 아무것도 없는 빈 바닥이 생깁니다. 0 으로 둡니다.
+       ★ 변수는 <b>그대로 둡니다</b> — CSS 세 자리가 읽습니다 (5번). */
     var r = el('hv2'); if (!r || !r.style || !r.style.setProperty) return;
-    var b = el('hv2Jvb'), h = 0;
-    if (b && b.offsetHeight) {
-      var bt = 0;
-      try { bt = parseFloat(g.getComputedStyle(b).bottom) || 0; } catch (e) { bt = 0; }
-      h = Math.round(b.offsetHeight + bt + 14);
-    }
-    r.style.setProperty('--jvb-h', h + 'px');
+    r.style.setProperty('--jvb-h', '0px');
   }
   function jvbRe() {
     var b = el('hv2Jvb'); if (!b) return;

@@ -23624,8 +23624,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-23 01:10';
-var APP_BUILD_NOTE='🗺 <b>이번 주 일정이 그 동네를 같이 말합니다 — 한 번 나가서 두 건.</b> 📆 이번 주에서 모레 약속 줄 밑에 「🗺 수지구 — <b>이분 말고 2분 더 있어요</b>」 가 섭니다. 누르면 그 동네 명단이 열리고 「▶ 이 동네 분들만 차례로」 로 바로 따라갈 수 있습니다. 오늘 줄에는 안 붙습니다 — 🗺 「오늘 어디로?」 가 이미 말하고 있어서입니다. (판 X1132 · 사장님 말씀 「지도 이번 주 동선」) · 같이 실려 나갑니다 — 🧰 자동 점검이 25분 제한에 잘리지 않게 화면 점검 갈래를 점검 수에 맞춰 저절로 나눕니다 (판 X1131).';
+var APP_BUILD='2026-12-23 07:20';
+var APP_BUILD_NOTE='👁 <b>가리던 것을 치우고, 숨겨 둔 것을 폈습니다.</b> 🤖 자비스 말풍선이 폰에서 단계별 숫자(TA·AP·PC)를 덮고 있었습니다 — <b>인사 바로 밑</b>으로 옮겨 이제 아무것도 안 가립니다. 👤 고객 창의 「📣 한 장 · 🔎 한눈에 · 🧵 한 줄기」 셋이 전부 접혀 있었는데 <b>처음부터 펴집니다</b> — 접고 싶으면 머리를 누르면 그 폰이 기억합니다. 「✍ 기록 한 칸」 은 그대로 첫 화면 안에 있습니다. (판 X1137 · 사장님 말씀 「숨기지 말고 직관적으로」)';
 
 
 
@@ -86266,6 +86266,11 @@ function cusWinCss(){
    '.cuw-now .bt button.p{background:var(--t-point)}'+
    '.cuw-ch{display:flex;align-items:center;justify-content:space-between;gap:8px}'+
    '.cuw-ch .ed{border:0;background:none;color:var(--t-sub);font-family:inherit;font-weight:800;font-size:13px;min-height:36px;padding:0 2px;cursor:pointer}'+
+   /* 👁 판 X1137 — 편 칸에도 「펴기」 라고 적혀 있었습니다. 글은 CSS 가 바꿉니다 —
+      누를 때마다 다시 그리지 않아도 맞습니다 (5번 · 묻는 곳은 details[open] 하나). */
+   '.cuw-fold .ed i{font-style:normal}'+
+   '.cuw-fold .ed .shut{display:none}.cuw-fold[open] .ed .shut{display:inline}'+
+   '.cuw-fold[open] .ed .open{display:none}'+
    '.cuw-kv{display:grid;grid-template-columns:auto 1fr;column-gap:12px;margin-top:4px}'+
    '.cuw-kv>div{padding:6px 0;border-top:1px solid var(--t-line-2);font-size:14px}'+
    '.cuw-kv>div:nth-child(-n+2){border-top:0}'+
@@ -87425,10 +87430,19 @@ function cuwPaint(c){
   try{ oscTopPaint(); }catch(x){}
   try{ if(typeof cusV2Paint==='function')cusV2Paint(c); }catch(eV2){}   /* 🪪 새 고객 화면도 같이 (판 X512) */
 }
-/* ✂ 판 X847 — 접는 칸(cuwFold*) · 편 것은 이 기기만 기억(apex_cuw_open_v1 · 서버 안 감) */
-var CUW_OPEN_KEY='apex_cuw_open_v1';
-function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}'); return !!(o&&o[k]); }catch(e){ return false; } }
-function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_OPEN_KEY)||'{}')||{}; if(on)o[k]=1; else delete o[k]; localStorage.setItem(CUW_OPEN_KEY,JSON.stringify(o)); }catch(e){} }
+/* ✂ 판 X847 — 접는 칸(cuwFold*) · 이 기기만 기억(서버 안 감)
+   👁 판 X1137 — 사장님 말씀 (2026-12-23) 「<b>숨기지 말고 직관적으로 볼 수 있는지</b>」.
+     X847 에서는 <b>처음엔 접힘</b>이었습니다. 그때 까닭은 「창 줄이기」 였는데, 다시 재어 보니
+     셋을 다 펴도 <b>늘어나는 키가 461px(0.55화면)</b>이고 통화하며 누르는 「✍ 기록 한 칸」 은
+     <b>445px 그대로 첫 화면 안</b>에 섭니다 — 접는 칸들이 그 밑에 있어서입니다.
+     즉 X847 이 진짜 지키려던 것(기록 한 칸이 첫 화면 안)은 <b>펴도 안 깨집니다</b>.
+     그래서 기본을 <b>펴짐</b>으로 돌립니다. 고객 앞에서 제일 먼저 볼 것을 한 번 더 누르게 하지 않습니다.
+   ★ 뜻이 뒤집혀 <b>열쇠 이름도 새로</b> 둡니다 — 예전 열쇠(apex_cuw_open_v1)에 「폈다」 고 담긴 값이
+     새 뜻에서는 「접었다」 가 되어, 폈던 기기가 되레 접힙니다. 담는 것은 이제 <b>접은 칸</b>입니다. */
+var CUW_SHUT_KEY='apex_cuw_shut_v1';
+var CUW_OPEN_KEY=CUW_SHUT_KEY;   /* 옛 이름으로 부르는 자리가 있어 가리킵니다 (5번) */
+function cuwFoldOpen(k){ try{ var o=JSON.parse(localStorage.getItem(CUW_SHUT_KEY)||'{}'); return !(o&&o[k]); }catch(e){ return true; } }
+function cuwFoldSet(k,on){ try{ var o=JSON.parse(localStorage.getItem(CUW_SHUT_KEY)||'{}')||{}; if(on)delete o[k]; else o[k]=1; localStorage.setItem(CUW_SHUT_KEY,JSON.stringify(o)); }catch(e){} }
 function cuwFoldPrint(on){
   /* 인쇄 직전에 펴는 곳은 여기 하나입니다 — 정책·상품 뉴스의 주제 접기(details.bzn-fold · 판 X869) ·
      질병 가이드의 묶음 접기 · 도구 설명(details.dz-fold · dz-how · 판 X905) · 알릴의무 경로 지도(details.uw-fold · 판 X930)도 같이 폅니다 (5번) */
@@ -87440,7 +87454,7 @@ try{ window.addEventListener('beforeprint',function(){ cuwFoldPrint(true); }); w
 function cuwFold(k,t,s,inner){
   /* 모양은 「💬 보낼 말」 이 이미 쓰는 접는 칸(details.cuw-fold · t-card 머리 · 「펴기」)과 같습니다 — 새 옷을 안 만듭니다 (5번) */
   return '<details class="cuw-fold" data-fold="'+k+'"'+(cuwFoldOpen(k)?' open':'')+' ontoggle="if(!this.getAttribute(\'data-pr\'))cuwFoldSet(\''+k+'\',this.open)">'+
-    '<summary class="t-card cuw-ch"><span class="t-lab">'+t+' <small class="cuw-fs">'+s+'</small></span><span class="ed">펴기</span></summary>'+inner+'</details>';
+    '<summary class="t-card cuw-ch"><span class="t-lab">'+t+' <small class="cuw-fs">'+s+'</small></span><span class="ed"><i class="open">펴기</i><i class="shut">접기</i></span></summary>'+inner+'</details>';
 }
 function osClientDetailHtml(c){
   var cs=c.consent_status||'none',id=c.id;

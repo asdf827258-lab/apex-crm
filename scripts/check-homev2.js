@@ -734,9 +734,12 @@ console.log('\n[18] 💰 예상 월납 · ✓ 계약됐어요 · 🛰 자비스 
     '동선 — 시트의 그 그림(mapSvg)을 오늘 칸에 바로 · 좌표 모르면 예전 한 줄 · 누르면 시트');
   is(/\(longMsg\(t\) \? '<button type="button" class="more" onclick="HOME_V2\.msgAll\(this\)">전체 보기 ▾<\/button>'/.test(sc) && /\.qmsg\.open \.tx\{display:block;-webkit-line-clamp:unset/.test(sc) && /function longMsg\(t\) \{ t = String\(t \|\| ''\); return t\.split\('\\n'\)\.length > 2 \|\| t\.length > 46; \}/.test(sc) && /\.hv2 \.qmsg \.tx\{display:-webkit-box;-webkit-line-clamp:2;/.test(sc),
     '카톡 글 — 카드엔 두 줄(판 X1007 카드 줄이기) · 넘으면 「전체 보기 ▾」 · 누르면 다 펴짐(줄 높이도 다시)');
-  is(/'\.hv2 \.jvb-b\{position:relative;flex:0 1 auto;min-width:0;max-width:300px;/.test(sc) && /pointer-events:none\}',\r?\n      '\.hv2 \.jvb>\*\{pointer-events:auto\}'/.test(sc) &&
+  /* 👁 판 X1137 — 「빈 자리는 누름 안 막음」(pointer-events 짝)은 <b>떠 있을 때만</b> 뜻이 있던 것입니다.
+     흐름 안으로 옮겨 덮는 자리가 아예 없어졌으므로 그 짝은 걷었습니다. 남은 뜻 둘만 잽니다 —
+     글만큼 넓어지나(최대 300px) · 내리면 보는 칸에 맞춰 말이 바뀌나. */
+  is(/'\.hv2 \.jvb-b\{position:relative;flex:0 1 auto;min-width:0;max-width:300px;/.test(sc) &&
      /var JVB_SEC = \[\['mis', '\.hv2 \.mis'\], \['card', '#hv2Rail'\], \['route', '\.hv2 \.rtc'\], \['jv', '\.hv2 \.jv'\]\];/.test(sc) && /prefLoad\(\);\r?\n      jvbWatch\(\);/.test(sc),
-    '말풍선 — 글만큼(최대 300px) · 빈 자리는 누름 안 막음 · 내리면 보는 칸(미션 · 카드 · 동선 · 챙기는 중)에 맞춰 말이 바뀜');
+    '말풍선 — 글만큼(최대 300px) · 내리면 보는 칸(미션 · 카드 · 동선 · 챙기는 중)에 맞춰 말이 바뀜');
   {
     const Y = box({ apex_home_v2: '1' }, '', {});
     const put = [];
@@ -1147,7 +1150,13 @@ console.log('\n[28] 💬 자비스 말풍선 (판 X564 · 사장님 말씀 「�
   is(/오늘 미션 완료 🎉/.test(h) && !/jvb-go/.test(h), '다 끝나면 「오늘 미션 완료 🎉」 (단추 없음)');
   X.g.HOME_V2.jvbOff(); X.g.HOME_V2.paint();
   is(!/hv2Jvb/.test(X.els.hv2.innerHTML), '✕ 로 닫으면 다시 그려도 안 뜸');
-  is(/'\.hv2 \.jvb\{position:fixed;left:12px;right:70px;/.test(sc), '오른쪽 70px 비움 — 🎙 · ? 단추 안 가림(아래 세 칸과 같은 폭)');
+  /* 👁 판 X1137 — 예전에는 '.hv2 .jvb{position:fixed;left:12px;right:70px;' 라는 <b>글자를 그대로</b>
+     못 박아 두었습니다. 지키려던 것은 <b>「말풍선이 다른 것을 안 가린다」</b> 하나였는데, 꼴을 박아
+     두니 자리를 옮기자마자 울었습니다 (8번). 이제 말풍선은 <b>떠 있지 않습니다</b> — 흐름 안에 서므로
+     가릴 수가 없습니다. 여기서는 「안 떠 있다」 만 보고, 진짜로 안 덮는지는 <b>check-jvbflow</b> 가
+     폰·PC 를 열어 픽셀로 잽니다. */
+  is(/'\.hv2 \.jvb\{/.test(sc) && !/'\.hv2 \.jvb\{[^']*position:(fixed|absolute)/.test(sc),
+    '말풍선은 떠 있지 않다 — 흐름 안이라 🎙 · ? 단추도 본문도 못 가림 (덮는지는 check-jvbflow 가 픽셀로)');
   const jv = sc.slice(sc.indexOf('  var JVB = {'), sc.indexOf('  function dockHtml('));
   is(jv.length > 200 && !/setItem|\.rpc\(|\.from\(|fetch\(/.test(jv), '저장 · 서버 없음 — 고르는 자는 있던 toolsOf · misState');
 }
@@ -1307,7 +1316,10 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
   /* 🗜 판 X597 — 예전에는 이 줄의 <b>글자를 그대로</b> 못 박았는데, 접는 문
      (<code>sh ? '' : …</code>)이 들어오자 글자가 달라져 울었습니다. 못 박을 것은 글자가
      아니라 <b>칸이 어느 쪽 기둥에 서는가</b>입니다 — 그것만 봅니다 (8번). */
-  const RET = (SRC.split('\r\n').join('\n').match(/return topHtml\(\)[\s\S]*?jvbHtml\(\);/) || [''])[0];
+  /* 👁 판 X1137 — 예전에는 「jvbHtml(); 로 끝난다」 를 걸개로 삼아 글을 떼었는데, 말풍선을 위로
+     옮기자 떼어 낸 글이 <b>빈 글</b>이 되어 아래 칸이 통째로 울었습니다. 짓는 줄 전체가 필요한
+     것이므로 <b>함수가 닫히는 데까지</b> 뗍니다 (8번 — 꼴이 아니라 지키려는 것). */
+  const RET = (SRC.split('\r\n').join('\n').match(/return topHtml\(\)[\s\S]*?\n  \}/) || [''])[0];
   const 기둥 = RET.split('\'</div><div class="hv2-c">\'');
   const 왼 = 기둥[0] || '', 오른 = 기둥[1] || '';
   /* ⚠ <code>part(routeHtml)</code> 는 괄호 없이 넘기는 자리라 <code>routeHtml(</code> 로는
@@ -1319,7 +1331,11 @@ console.log('\n[34] 🤖 자비스가 짠 오늘 순서 · AP 글씨 · 목표 �
     && 왼.indexOf('layCol(LY.L') > 0 && 왼.indexOf('LY.R') < 0
     && 차례(오른, ['layCol(LY.R', 'eveHtml'])   /* 판 X825 — 칸은 오늘 꾸미기(LAY_DEF 기본 = 왼 mis · 오른 mon jv insc week route) · 판 X819 steps · road · menu 는 숨긴 칸 */
     && /var LAY_DEF = \{ L: \['mis'\], R: \['plan'\], off: \['mon', 'insc'/.test(SRC)   /* 판 X1063 — 목표는 단계별 머리 칩 · 상품전략 펼치기는 숨긴 칸 */   /* 판 X1007 — 챙기는 중은 어제 돌아보기 안 · 이번 주 + 오늘 어디로? = plan */
-    && /'<\/div><\/div>' \+\n\s*jvbHtml\(\);/.test(RET) && RET.indexOf('dockHtml()') < 0,   /* 판 X1004 — 떠 있는 바 거둠 */
+    /* 👁 판 X1137 — 예전에는 맨 끝이 jvbHtml() 인지를 못 박았는데, 뜻은 「떠 있는 바(dockHtml)를
+       거뒀다」 하나였습니다. 말풍선은 이제 <b>인사 바로 밑</b>으로 옮겼습니다 — 폰에서 단계별
+       숫자를 덮고 있어서입니다. 자리를 재는 쪽은 check-jvbflow 입니다. */
+    && /'<\/div><\/div>' \+/.test(RET) && RET.indexOf('dockHtml()') < 0
+    && /helloHtml\(L\) \+ jvbHtml\(\)/.test(RET),   /* 판 X1004 떠 있는 바 거둠 · 판 X1137 말풍선은 인사 밑 */
     'PC 두 줄(판 X592) — 인사까지 위 한 줄 · 왼쪽 = 🎯 미션 카드 · 오른쪽 = 목표 · 다섯 걸음 · 챙기는 중(옮길 수 있음) → 🧭 상품전략 ~ ☰ 다른 메뉴');
   is(/@media\(min-width:1101px\)\{\.hv2\{max-width:1180px\}\.hv2 \.hv2-g\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(SRC), '1101px 이상에서만 두 줄 · 그 밑은 예전처럼 한 줄(560px)');
 }
