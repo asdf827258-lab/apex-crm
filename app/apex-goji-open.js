@@ -33,7 +33,8 @@
     if (m) { m.textContent = t; m.style.color = bad ? '#B91C1C' : ''; }
   }
 
-  window.gojiOpen = function () {
+  /* page — 고지체크 안의 다른 화면(예: 'ask.html' = 🔎 상품찾아줌 · 판 X1027). 비우면 고지체크 첫 화면 */
+  window.gojiOpen = function (page) {
     var sb = typeof osClient === 'function' ? osClient() : null;
     if (!sb) { say('서버 연결 모듈을 불러오지 못했어요. 새로고침해 주세요.', true); return; }
     /* 창은 누른 순간에 먼저 연다 — 기다린 뒤에 열면 팝업 차단에 걸린다 */
@@ -45,7 +46,7 @@
       return fetch(OPEN_FN, { method: 'POST', headers: { Authorization: 'Bearer ' + tok } });
     }).then(function (res) { return res.json(); }).then(function (d) {
       if (!d || !d.h) throw new Error((d && d.error) || '고지체크를 열지 못했어요.');
-      var url = GOJI + '#h=' + encodeURIComponent(d.h);
+      var url = GOJI + (/^[a-z-]+\.html$/.test(page || '') ? page : '') + '#h=' + encodeURIComponent(d.h);
       if (w && !w.closed) w.location.href = url; else location.href = url;
       say('');
     })['catch'](function (e) {

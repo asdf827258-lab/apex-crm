@@ -98,8 +98,9 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     is(!!ap && ap.id === 'd3', '[3] 오늘 약속 카드 이름(달력 줄)도 그분 배정 번호를 싣는다 — ' + (ap ? ap.on : '약속 카드 없음'));
     /* 판 X762 — 번호 없는 단추는 고객 365일 분(배정 줄 없음)만 · 그 단추도 아래 [2] 에서 그분 고객 창으로 열리는지 잽니다 */
     const WANT = b => b.id === 'd4' ? 'cli:c1' : (b.id ? b.id : 'cli:*');
-    is(NB.filter(b => b.id).length >= 5 && ['이분 자세히'].every(x => NB.some(b => b.t.indexOf(x) === 0 && b.id)),
-      '[2] 「이분 자세히」 도 이름과 같은 길(HOME_V2.crm · 배정 번호를 싣는다)');
+    /* 판 X1058 — 짧은 카드(폰 · PC 같은 꼴)는 「이분 자세히」 자리에 「✍ 결과만」(같은 길 · 그분 창이 열려 결과를 누름). 긴 카드는 그대로 「이분 자세히」 */
+    is(NB.filter(b => b.id).length >= 5 && NB.some(b => (b.t.indexOf('이분 자세히') === 0 || b.t.indexOf('✍ 결과만') === 0) && b.id),
+      '[2] 「이분 자세히」(짧은 카드는 「✍ 결과만」) 도 이름과 같은 길(HOME_V2.crm · 배정 번호를 싣는다)');
 
     const box = (sel, on) => page.evaluate(([s, o]) => {
       const e = [...document.querySelectorAll(s)].find(x => (o == null || x.getAttribute('onclick') === o) && x.getClientRects().length);

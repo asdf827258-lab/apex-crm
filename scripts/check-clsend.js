@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더· 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -28,6 +28,14 @@ const JG = R('app/증권전달/index.html');
 /* 되돌림 — 자가 정말 우는지 */
 if (RV === 1) DATA = DATA.replace(/"src":\s*"https?:[^"]+"/, '"src":""');
 if (RV === 2) DATA = DATA.replace(/"trust":\s*"2차"/, '"trust":"공식?"');
+if (RV === 139) DATA = DATA.replace('"no": "02-2270-1577",', '"no": "02-2270-1577", "trust0": 1,').replace(/("no": "02-2270-1577"[^}]*"trust": )"2차"/, '$1"공식"');
+if (RV === 140) JS = JS.replace("if (vf) return {", "if (false) return {");
+if (RV === 142) DATA = DATA.replace(/("no": "0505-136-6500"[^}]*"trust": )"공식"/, '$1"2차"');
+if (RV === 143) JS = JS.replace("'<div class=\"cls-acts\"><button type=\"button\" class=\"cls-btn\" onclick=\"clsLogAdd(\\'' + esc(k) + '\\',\\'fax\\')\">✅ 팩스로 보냈어요</button></div></div>'", "'</div>'");
+if (RV === 144) JS = JS.replace("function memoDx(t) { return !!(", "function memoDx(t) { return false && !!(");
+if (RV === 145) JS = JS.replace("if (m.r && S.kind !== 'acc') return;", "");
+if (RV === 146) JS = JS.replace("appHtml() + '</div>';", "'</div>';");
+if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
 if (RV === 4) JS = JS.replace("lsSet(LOG_KEY, L);", "lsSet(LOG_KEY, L); localStorage.setItem('apex_cls_files', JSON.stringify(S.files));");
 if (RV === 5) JS = JS.replace(/보험사 심사 결과에 따릅니다/g, '보험사가 정합니다');
@@ -73,6 +81,9 @@ if (RV === 124) JS = JS.replace("lib.getDocument({ data: buf, cMapUrl: PDF_CMAP,
 if (RV === 125) JS = JS.replace("g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width", "g.fillText(ch.charAt(ci), (m.x) * cv.width");
 if (RV === 126) JS = JS.replace("['tm0', '치료일 · 월(두 칸)', function () { var v = dpart(S.tx, 1); return v ? ('0' + v).slice(-2) : ''; }]", "['tm0', '치료일 · 월(두 칸)', function () { return dpart(S.tx, 1); }]");
 if (RV === 127) JS = JS.replace("if (a[6]) m.c = a[6]; ", "");
+if (RV === 129) JS = JS.replace("cp = fx ? copyNo(fx.no) : false;", "cp = false;");
+if (RV === 130) JS = JS.replace("var co = coByKey(k), fx = co ? faxFor(co) : null,", "var co = coByKey(k), fx = co ? (faxFor(co) || (co.fax || [])[0]) : null,");
+if (RV === 131) JS = JS.replace("navigator.share({ files: [f], title: b.name }).then(function () { b.shared = 1; redraw(); })", "navigator.share({ files: [f], title: b.name }).then(function () {})");
 if (RV === 50) JS = JS.replace("var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: false };", "var BD = { rows: null, busy: false, err: '', tried: false, st: 'all', real: true };");
 if (RV === 17) IDX = IDX.replace("clsOpenFor('보완 서류 제출'+((p&&p.treated_at)?(' · 치료일 '+p.treated_at):''),id);", "clsOpenFor('보완 서류 제출 · '+(p&&p.diagnosis));");
 if (RV === 18) IDX = IDX.replace("r.status==='supplement'&&typeof clsOpenFor==='function'", "typeof clsOpenFor==='function'");
@@ -171,7 +182,7 @@ const one = (co, k, x) => {
 (D.list.concat(D.silson24 ? [D.silson24] : [])).forEach(co => {
   (co.fax || []).forEach(f => { one(co, 'fax', f); if (!/^(0\d{1,3}|1\d{3}|050\d?)-?\d{3,4}-?\d{4}$|^1\d{3}-\d{4}$/.test(String(f.no).trim())) badFax.push(co.name + ' ' + f.no); });
   (co.email || []).forEach(e => one(co, 'email', e));
-  ['app', 'web', 'kakao', 'post', 'form', 'call'].forEach(k => one(co, k, co[k]));
+  ['app', 'web', 'kakao', 'post', 'form', 'call', 'vfax'].forEach(k => one(co, k, co[k]));
   ['web', 'form'].forEach(k => { if (co[k] && !/^https?:\/\//.test(co[k].url || '')) badUrl.push(co.name + '.' + k); });
   (co.notes || []).forEach(n => one(co, 'note', n));
 });
@@ -409,6 +420,7 @@ is(/닿았다는 뜻 아님/.test(MC) && /닿았다고 세지 않습니다/.test
 console.log('\n⑤-10 🧾 보내면 청구 이력에 · 💬 접수 안내 (판 X938)');
 const X973 = [];
 const X1025 = [];   /* 판 X973 — 결과 날짜 찍기는 서버를 기다리므로 끝에서 함께 기다립니다 */
+const X1037 = [];   /* 판 X1037 — 공유가 끝난 뒤를 끝에서 함께 기다립니다 */
 const X938 = (async function () {
   const vm = require('vm'), store = {}, calls = [];
   let gate = 'ok', locked = false, dj = null;
@@ -848,7 +860,8 @@ console.log('\n⑤-19 📐 맞춰 둔 칸 자리 — 양식을 넣으면 그 회
     if (!dc || dc.g !== p.g) bad1.push(p.co + ' 갈래(g)');
     (p.f || []).forEach(a => {
       const ok = Array.isArray(a) && FK.indexOf(a[0]) >= 0 && a.slice(1).every(v => typeof v === 'number') &&
-        a[1] > 0 && a[1] < 1 && a[2] > 0 && a[2] < 1 && (a[3] | 0) === a[3] && (a[4] == null || a[4] === 0 || a[4] === 1) && (a[5] == null || (a[5] >= .5 && a[5] <= 1.2));
+        a[1] > 0 && a[1] < 1 && a[2] > 0 && a[2] < 1 && (a[3] | 0) === a[3] && (a[4] == null || a[4] === 0 || a[4] === 1) && (a[5] == null || a[5] === 0 || (a[5] >= .5 && a[5] <= 1.2)) &&
+        (a[7] == null || a[7] === 0 || a[7] === 1);   /* 판 X1093 — 8번째 값 1 = 다침(재해)일 때만 */
       if (!ok) bad1.push(p.co + ' ' + JSON.stringify(a));
     });
   });
@@ -915,10 +928,89 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
     const R = L.map(T.rdOf);
     const off = L.filter(c => (c.fax || []).some(f => !f.side && f.trust === '공식')).map(c => c.name);
     const need = R.filter(r => r.fax === 'check' || r.fax === 'none').map(r => r.co.name);
+    /* 📠 판 X1055 — 사장님이 받아 주신 회사 청구서 1쪽에 찍힌 팩스 — 그 회사 양식이 출처라 보낼 번호 */
+    is(['현대해상', '롯데손해보험'].every(n => { const c = L.filter(x => x.name === n)[0], f = c && T.faxFor(c); return !!f && f.trust === '공식' && /청구서[^]{0,30}1쪽/.test(f.for) && /^https:\/\//.test(f.src); }) &&
+       ['현대해상', '롯데손해보험'].every(n => off.indexOf(n) >= 0), '  현대해상 · 롯데손해보험 — 회사 청구서에 찍힌 팩스가 보낼 번호 (출처 · 「청구서 1쪽」 이 붙어 있다)');
+    /* 📠 판 X1056 — 받아 주신 생명보험 양식에 찍힌 팩스 · 우편. 처브 · 푸본현대는 보낼 번호, IBK 는 사망보험금 신청서라 「확인 전」,
+       흥국 · 하나는 새 양식이 가상 팩스(ARS)로 안내해 옛 고정 번호에 ⚠ (1번 — 어긋나면 어긋난다고 적는다) */
+    const coN = n => L.filter(x => x.name === n)[0];
+    is(['처브라이프생명', '푸본현대생명'].every(n => { const f = T.faxFor(coN(n)); return !!f && f.trust === '공식' && /청구서/.test(f.for); }) &&
+       ['처브라이프생명', '푸본현대생명', '흥국생명', '하나생명', 'IBK연금보험'].every(n => coN(n).post && coN(n).post.trust === '공식' && /^https:\/\//.test(coN(n).post.src)),
+      '  처브라이프 · 푸본현대생명 — 양식에 찍힌 팩스가 보낼 번호 · 다섯 곳 우편 주소가 공식');
+    is(!T.faxFor(coN('IBK연금보험')) && (coN('IBK연금보험').fax || []).length === 1 && /사망보험금 신청서/.test(coN('IBK연금보험').fax[0].for),
+      '  IBK연금보험 — 사망보험금 신청서에 찍힌 팩스는 「확인 전」 (보낼 번호로 안 쓴다)');
+    is(['흥국생명', '하나생명'].every(n => !T.faxFor(coN(n)) && coN(n).fax.some(f => /^⚠/.test(f.for) && /가상|1588-2288/.test(f.for))),
+      '  흥국 · 하나생명 — 새 양식이 가상 팩스(ARS)라 옛 고정 번호에 ⚠ 가 붙고 보낼 번호가 아니다');
+    /* 📞 판 X1057 — 가상 팩스(ARS) 안내 · 받은 번호는 이번 청구에만 (저장하지 않음 — 청구마다 다를 수 있음) */
+    is(['흥국생명', '하나생명'].every(n => { const v = coN(n).vfax; return !!v && /^1\d{3}-\d{4}$/.test(v.tel) && /번/.test(v.keys) && v.trust === '공식'; }),
+      '  흥국 · 하나생명 — 가상 팩스 받는 길(콜센터 번호 → 누를 번호)이 양식 출처와 함께 있다');
+    if (typeof ctx.clsVfax === 'function' && T.view) {
+      const kH = T.keyOf('흥국생명');
+      T.view(); T.S.cos = [kH]; let H0 = T.view();   /* 처음 그릴 때 고객을 맞추며 고른 회사를 비우므로 한 번 그린 뒤 고른다 */
+      is(/가상 팩스번호 받기/.test(H0) && /href="tel:15882288"/.test(H0) && /9번 → 3번 → 2번/.test(H0) && /받은 가상 번호 적기/.test(H0), '  흥국생명 카드에 「📞 가상 팩스번호 받기 — 1588-2288 → 9 → 3 → 2」 와 적는 단추');
+      const ls0 = JSON.stringify(store);
+      ctx.prompt = () => '12345'; ctx.clsVfax(kH);
+      is(!T.faxFor(coN('흥국생명')), '  팩스번호 꼴이 아니면 받지 않는다');
+      ctx.prompt = () => '0505-123-4567'; ctx.clsVfax(kH);
+      const fv = T.faxFor(coN('흥국생명'));
+      is(!!fv && fv.no === '0505-123-4567' && fv.trust === '이번 청구' && T.rdOf(coN('흥국생명')).fax === 'mine', '  받은 가상 번호가 이번 청구의 보낼 번호가 된다');
+      is(JSON.stringify(store) === ls0, '  가상 번호는 기기에 저장하지 않는다 (청구마다 다를 수 있음)');
+      is(/S\.vfax = \{\}/.test(fnOf('syncCustomer')), '  고객을 바꾸면 가상 번호를 비운다');
+      ctx.prompt = () => ''; ctx.clsVfax(kH);
+      is(!T.faxFor(coN('흥국생명')), '  비우면 지워진다');
+    } else is(false, '  clsVfax 를 못 찾았습니다');
+    /* 📠 판 X1062 — 받아 주신 양식을 다시 다 훑어 찾은 것. KB손해보험 장기보험 팩스(0505-136-6500)가 양식에 찍혀 있어 보낼 번호,
+       메트라이프 · AXA 는 고정 번호 없이 가상 팩스(웹팩스 · 문자)로 안내해 그 길을 적는다 — 번호는 지어 적지 않는다 (1번) */
+    { const fk = T.faxFor(coN('KB손해보험'));
+      is(!!fk && fk.no === '0505-136-6500' && fk.trust === '공식' && /100만원 미만/.test(fk.for) && coN('KB손해보험').post && coN('KB손해보험').post.trust === '공식',
+        '  KB손해보험 — 양식에 찍힌 장기보험 팩스가 보낼 번호 (100만원 미만) · 우편 주소 공식'); }
+    is(['메트라이프생명', 'AXA손해보험'].every(n => { const v = coN(n).vfax; return !!v && /^1\d{3}-\d{4}$/.test(v.tel) && v.trust === '공식' && /양식/.test(v.for) && !T.faxFor(coN(n)); }),
+      '  메트라이프 · AXA — 가상 팩스 받는 길이 있고, 받기 전에는 보낼 번호가 없다');
+    is(!T.faxFor(coN('ABL생명')) && coN('ABL생명').post.trust === '공식', '  ABL생명 — 청구서에 팩스 번호가 안 찍혀 「확인 전」 그대로 · 우편 주소는 공식');
+    /* 📝 판 X1091 — 진단명 칸이 따로 없는 양식은 진단명을 「청구 내용」 칸에 함께 (전에는 그 양식 어디에도 안 들어갔음) */
+    if (typeof T.fValT === 'function') {
+      const d0 = T.S.dx, m0 = T.S.memo, tM = { f: [{ k: 'memo' }] }, tB = { f: [{ k: 'memo' }, { k: 'dx' }] };
+      T.S.dx = '손목 골절'; T.S.memo = '';
+      is(T.fValT('memo', false, tM) === '손목 골절' && T.fValT('memo', false, tB) === '', '  진단명 칸이 없는 양식은 「청구 내용」 칸에 진단명 · 둘 다 있는 양식은 따로 (같은 말 두 번 안 적음)');
+      T.S.memo = '계단에서 넘어짐';
+      is(T.fValT('memo', false, tM) === '손목 골절 · 계단에서 넘어짐' && T.fValT('memo', false, tB) === '계단에서 넘어짐' && T.fValT('dx', false, tB) === '손목 골절', '  둘 다 적으면 「진단명 · 청구 내용」 으로 한 칸에');
+      T.S.dx = ''; is(T.fValT('memo', false, tM) === '계단에서 넘어짐', '  진단명이 비면 청구 내용만 (지어 채우지 않음)');
+      T.S.dx = d0; T.S.memo = m0;
+      const P1 = ctx.CLAIM_FORM_PRESET || {}, lone = Object.keys(P1).filter(h => { const ks = P1[h].f.map(a => a[0]); return ks.indexOf('memo') >= 0 && ks.indexOf('dx') < 0; });
+      is(lone.length >= 10 && /fValT\(m\.k, fx, t\)/.test(fnOf('formPaint')), '  양식 그림을 그리는 곳이 이 값을 쓴다 — 진단명 칸 없는 맞춰 둔 양식 ' + lone.length + '판');
+    } else is(false, '  fValT 를 못 찾았습니다');
+    /* 🩹 판 X1093 — 질병 · 다침(재해). 「사고내용(질병제외)」 칸(8번째 값 1)은 다침일 때만 · 모르면 비움 (1번) */
+    { const P2 = ctx.CLAIM_FORM_PRESET || {}, byCo = n => Object.keys(P2).map(h => P2[h]).filter(p => p.co === n)[0];
+      is(['NH농협생명', '미래에셋생명', '한화생명'].every(n => { const p = byCo(n); return !!p && p.f.some(a => a[7] === 1 && a[0] === 'memo') && p.f.some(a => a[7] === 1 && /^t(x|yy)$/.test(a[0])); }),
+        '  NH농협생명 · 미래에셋 · 한화생명 — 사고일 · 경위 칸이 「다침일 때만」 으로 있다');
+      const FP = fnOf('formPaint');
+      is(/if \(m\.r && S\.kind !== 'acc'\) return;/.test(FP) && /if \(a\[7\]\) m\.r = 1;/.test(fnOf('presetF')), '  그리는 곳이 다침(acc)이 아니면 그 칸을 건너뛴다 (안 고름 · 질병 = 비움)');
+      if (typeof ctx.clsKind === 'function') {
+        const k0 = T.S.kind; T.S.kind = '';
+        ctx.clsKind('acc'); const a1 = T.S.kind; ctx.clsKind('acc'); const a2 = T.S.kind; ctx.clsKind('ill'); const a3 = T.S.kind;
+        is(a1 === 'acc' && a2 === '' && a3 === 'ill', '  「🩹 다침」 을 누르면 다침 · 다시 누르면 안 고름 · 「🤒 질병」 은 질병');
+        T.S.kind = k0;
+      } else is(false, '  clsKind 를 못 찾았습니다');
+      is(/S\.kind = ''/.test(fnOf('syncCustomer')), '  고객을 바꾸면 질병 · 다침을 비운다'); }
+    /* 📠 판 X1111 — 내 팩스 앱 시험 · 설치 안내. 어느 팩스 앱이든(공유 창) · 견본 한 장 · 이 기기에만 · 서버 안 부름 */
+    if (typeof T.appHtml === 'function') {
+      delete store.apex_cls_faxapp_v1;
+      const V0 = T.view();
+      is(/🧪 내 팩스 앱 시험/.test(V0) && /어느 것이든/.test(V0) && /apps\.apple\.com\/kr\/app\/id1487591338/.test(V0) && /play\.google\.com\/store\/search/.test(V0) && /1장에 문자 1건/.test(V0),
+        '  4 맨 위에 「🧪 내 팩스 앱 시험」 · 어느 팩스 앱이든 · 모바일팩스 설치 안내(1장에 문자 1건)가 선다');
+      is(!T.appOk() && /clsAppTest\(\)/.test(T.appHtml()), '  시험 전에는 「시험 전」 — 모르면 됐다고 하지 않는다');
+      store.apex_cls_faxapp_v1 = JSON.stringify({ ok: '2026-12-21' });
+      is(T.appOk() && /내 팩스 앱 시험 ✓ \(2026-12-21/.test(T.appHtml()) && !/모바일팩스 i/.test(T.appHtml()), '  「✅ 글씨 잘 보여요」 뒤에는 한 줄로 접힌다 (그 기기에만)');
+      delete store.apex_cls_faxapp_v1;
+      const AT = fnOf('appTest');
+      is(!!AT && !/call\(|fetch\(|osClient/.test(AT) && /appSheet\(no\)/.test(AT) && /navigator\.share/.test(AT), '  시험은 견본 한 장을 공유 창으로만 — 우리 서버를 부르지 않는다 (7번)');
+      is(/🧪 시험 발송 — 보험사로 가지 않습니다/.test(fnOf('appSheet')) && /홍길동/.test(fnOf('appSheet')), '  견본에는 「🧪 시험 발송」 · 홍길동 · 가짜 번호뿐 (3번)');
+      is(/아직 내 팩스 앱 시험 전/.test(fnOf('coCard')), '  회사 카드에도 「아직 내 팩스 앱 시험 전」 을 적는다');
+    } else is(false, '  appHtml 을 못 찾았습니다');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
-    const P = ctx.CLAIM_FORM_PRESET || {}, pc = Object.keys(P).map(h => P[h].co);
+    const P = ctx.CLAIM_FORM_PRESET || {}, pc = Array.from(new Set(Object.keys(P).map(h => P[h].co)));   /* 판 X1052 — 한 회사에 판이 둘(AIG · DB)이어도 회사로는 하나 */
     is(R.filter(r => r.form === 'preset').map(r => r.co.name).sort().join() === pc.slice().sort().join(), '  「칸 자리 맞춰 둠」 은 자리 파일에 있는 회사와 꼭 같다 (' + pc.length + '곳)');
     const txt = T.rdText();
     const nums = (txt.match(/\d{2,4}-\d{3,4}-\d{4}/g) || []);
@@ -989,12 +1081,96 @@ console.log('\n⑤-22 📐 칸 이름이 그려지나 · 한 글자씩 네모 �
       is(calls.some(c => c[0] === '홍길동' && c[1] === 100), '  보통 칸은 그대로 한 줄');
     }).catch(e => is(false, '  양식을 못 그렸습니다 — ' + e.message)));
   } else is(false, '  CLS_T 를 못 찾았습니다');
-  const pc = { window: {} }; vm.runInNewContext(R('app/claim-form-presets.js'), pc);
+  let PRE2 = R('app/claim-form-presets.js');
+  if (RV === 132) PRE2 = PRE2.replace("co: '메리츠화재', g: 'nl'", "co: '메리츠', g: 'nl'");
+  if (RV === 134) PRE2 = PRE2.replace("co: 'KB손해보험', g: 'nl'", "co: 'KB손보', g: 'nl'");
+  if (RV === 135) PRE2 = PRE2.replace("['rrn1', .6024, .2085, 0, 0, 1, .0261]", "['rrn1', .6024, .2085, 0, 0, 1]");
+  if (RV === 141) PRE2 = PRE2.replace("{ co: '캐롯손해보험', g: 'nl'", "{ co: '캐롯', g: 'nl'");
+  if (RV === 136) PRE2 = PRE2.replace("co: '한화손해보험', g: 'nl'", "co: '한화손보', g: 'nl'");
+  if (RV === 137) PRE2 = PRE2.replace("['acct', .541, .7194, 0, 1, 1, .0286]", "['acct', .541, .7194, 0, 1]");
+  if (RV === 133) PRE2 = PRE2.replace("['acct', .1539, .7685, 0, 1, 1, .0399]", "['acct', .1539, .7685, 0, 1]");
+  if (RV === 128) PRE2 = PRE2.replace("{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [", "{ co: 'NH농협생명', g: 'life', at: '2026-12-18', f: [['tyy', .315, .195, 0], ");
+  const pc = { window: {} }; vm.runInNewContext(PRE2, pc);
   const P = pc.window.CLAIM_FORM_PRESET || {}, ibk = Object.keys(P).filter(h => P[h].co === 'IBK연금보험').map(h => P[h])[0];
   /* IBK 에서 받은 양식은 사망보험금 신청서 — 받는 분이 고객(피보험자) 본인이 아니라 상속인입니다. 고객 이름 · 계좌를 적으면 틀린 청구가 됩니다 */
   is(!!ibk && ibk.f.every(a => /^w(yy|y2|mm|dd|m0|d0)$/.test(a[0])), '  IBK 사망보험금 신청서에는 날짜만 — 고객 이름 · 주민번호 · 계좌를 안 적는다');
+  /* 📐 판 X1033 — 사고일 · 장소 · 경위 칸이 「재해 때만」(질병 제외)인 양식 — 질병 청구에 날짜를 적으면 틀린 칸이 됩니다 */
+  const onlyAcc = ['하나생명', 'NH농협생명', '미래에셋생명', '한화생명'];
+  const leak = Object.keys(P).filter(h => onlyAcc.indexOf(P[h].co) >= 0 && P[h].f.some(a => /^(tx|tyy|ty2|tmm|tdd|tm0|td0|hosp|memo)$/.test(a[0]) && a[7] !== 1)).map(h => P[h].co);   /* 판 X1093 — 「다침일 때만」(8번째 값 1) 은 질병 청구에 안 적히므로 됨 */
+  is(onlyAcc.every(c => Object.keys(P).some(h => P[h].co === c)) && !leak.length, '  「재해 때만」 사고 칸이 있는 양식(' + onlyAcc.join(' · ') + ')은 사고일 · 장소 · 경위를 비운다 — 적는 것은 「🩹 다침」 을 골랐을 때만' + (leak.length ? ' — 적힌 곳: ' + leak.join(',') : ''));
   const n = Object.keys(P).length, life = Object.keys(P).filter(h => P[h].g === 'life').length;
-  is(n >= 20 && life >= 17, '  맞춘 양식 ' + n + '곳 (생명 ' + life + ')');
+  is(n >= 23 && life >= 20, '  맞춘 양식 ' + n + '곳 (생명 ' + life + ')');
+  /* 📐 판 X1041 — 손해보험 · 공제 다섯 곳. 회사 공식 자료실에서 받은 판의 지문으로만 붙습니다 */
+  const nl5 = ['메리츠화재', '하나손해보험', 'AIG손해보험', '수협공제', '신협공제'], KF = (T && T.FORM_F || []).map(f => f[0]);
+  const got5 = nl5.map(c => Object.keys(P).map(h => P[h]).filter(p => p.co === c)[0]);
+  is(got5.every(Boolean), '  손해보험 · 공제 ' + nl5.length + '곳 칸 자리 — ' + nl5.filter((c, i) => !got5[i]).join(' · ') + (got5.every(Boolean) ? '모두 있음' : ' 없음'));
+  is(got5.every(p => !p || (p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'nm') && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign'))),
+    '  다섯 곳 모두 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  const mz = got5[0];
+  is(!!mz && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0', 'acct'].every(k => mz.f.some(a => a[0] === k && a[6] > .03 && a[6] < .05)), '  메리츠화재는 숫자를 점선 칸마다 한 글자씩 (칸 사이 0.04 안팎)');
+  is(Object.keys(P).filter(h => P[h].g === 'coop').length >= 2 && got5.slice(3).every(p => !p || p.g === 'coop'), '  수협 · 신협은 「공제」 갈래');
+  /* 📐 판 X1052 — 사장님이 받아 주신 손해보험 다섯. AIG · DB 는 지문이 다른 판이 하나씩 더 — 첫 장이 같아 같은 자리 */
+  const byCo = c => Object.keys(P).map(h => P[h]).filter(p => p.co === c);
+  const same = (a, b) => !!a && !!b && JSON.stringify(a.f) === JSON.stringify(b.f);
+  is(byCo('AIG손해보험').length >= 2 && same(byCo('AIG손해보험')[0], byCo('AIG손해보험')[1]) && byCo('DB손해보험').length >= 2 && same(byCo('DB손해보험')[0], byCo('DB손해보험')[1]),
+    '  AIG · DB — 받아 주신 판(지문 다름)도 붙고, 첫 장이 같아 자리가 같다');
+  const kb = byCo('KB손해보험')[0], nh = byCo('NH농협손해보험')[0], axa = byCo('AXA손해보험')[0];
+  is(!!axa && !!kb && !!nh && [axa, kb, nh].every(p => p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign')),
+    '  AXA · KB · NH농협손해보험 — 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  is(!!kb && !!nh && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3', 'tyy', 'tm0', 'td0'].every(k => kb.f.some(a => a[0] === k && a[6] > .03) && nh.f.some(a => a[0] === k && a[6] > .02)),
+    '  KB · NH농협손해보험은 숫자를 칸마다 한 글자씩');
+  /* 📐 판 X1053 — 받아 주신 현대해상 · 흥국화재 · 롯데손해보험 · 한화손해보험. 롯데는 글자 없는 그림 양식이라 칸을 그림에서 쟀습니다 */
+  const four = ['현대해상', '흥국화재', '롯데손해보험', '한화손해보험'].map(c => byCo(c)[0]);
+  is(four.every(p => !!p && p.g === 'nl' && p.f.every(a => KF.indexOf(a[0]) >= 0) && p.f.some(a => a[0] === 'nm') && p.f.some(a => a[0] === 'acct' && a[4] === 1) && p.f.some(a => a[0] === 'sign')),
+    '  현대해상 · 흥국화재 · 롯데손해보험 · 한화손해보험 — 이름 · 수익자 계좌 · 서명이 있고, 없는 칸 이름을 안 쓴다');
+  const [hd, , lt, hw] = four;
+  is(!!hd && !!lt && !!hw && ['rrn1', 'rrn2', 'ph1', 'ph2', 'ph3'].every(k => [hd, lt, hw].every(p => p.f.some(a => a[0] === k && a[6] > .02 && a[6] < .05))),
+    '  현대해상 · 롯데 · 한화 — 주민번호 · 연락처를 칸마다 한 글자씩');
+  is(!!lt && !!hw && [lt, hw].every(p => p.f.some(a => a[0] === 'acct' && a[6] > .02)) && ['tyy', 'tm0', 'td0'].every(k => [lt, hw].every(p => p.f.some(a => a[0] === k && a[6] > .02))),
+    '  롯데 · 한화 — 계좌번호 · 사고일도 네모 칸마다 한 글자씩 (칸에 걸쳐 한 줄로 쓰지 않는다)');
+  /* 📐 판 X1059 — 남은 손해보험 두 곳. 캐롯은 「한화손보 캐롯」 — 받은 청구서가 한화손보 것(첫 장이 그림으로 같음)이라 같은 자리 */
+  const cr = byCo('캐롯손해보험')[0], yb = byCo('예별손해보험')[0];
+  is(!!cr && same(cr, byCo('한화손해보험')[0]) && cr.g === 'nl', '  캐롯손해보험 — 한화손보 청구서와 같은 자리');
+  is(!!yb && yb.g === 'nl' && yb.f.every(a => KF.indexOf(a[0]) >= 0) && ['nm', 'rrn1', 'rrn2', 'ph1', 'tyy', 'memo', 'dx', 'hosp'].every(k => yb.f.some(a => a[0] === k)) && yb.f.some(a => a[0] === 'acct' && a[4] === 1) && yb.f.some(a => a[0] === 'sign'),
+    '  예별손해보험 — 이름 · 주민번호 · 연락처 · 사고일 · 경위 · 진단 · 병원 · 수익자 계좌 · 서명');
+  const nlCos = Array.from(new Set(Object.keys(P).filter(h => P[h].g === 'nl').map(h => P[h].co)));
+  const nlAll = (ctx.CLAIM_DESK ? ctx.CLAIM_DESK.list : []).filter(c => c.g === 'nl').map(c => c.name);
+  is(nlAll.length >= 15 && nlAll.every(n => nlCos.indexOf(n) >= 0), '  손해보험 ' + nlAll.length + '곳 모두 청구서 칸 자리가 있다 (' + nlAll.filter(n => nlCos.indexOf(n) < 0).join(', ') + ')');
+}
+console.log('\n⑤-23 📱 폰 팩스 앱으로 보내기 — 번호 복사 · 보낸 뒤 기록 (판 X1037)');
+{
+  /* 솔라피 없이 폰 팩스 앱(문자로 나감)으로 보내는 길이 기본 — 받는 번호를 손으로 치다 틀리면 남의 팩스로 서류가 갑니다.
+     확인된 번호만 복사하고(2차는 안 넣음 · 1번), 보낸 뒤 「✅ 팩스로 보냈어요」 를 누르게 해 청구 이력에 남깁니다 */
+  const copied = [], shared = [], store = {}, host = { innerHTML: '' };
+  const ctx = { console, Date, Math, JSON, String, Number, Array, Object, isNaN, isFinite, parseInt, Promise, setTimeout: () => 0,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    document: { getElementById: id => (id === 'clsHost' ? host : null), head: { appendChild() {} }, createElement: () => ({}) },
+    File: class { constructor(b, n, o) { this.name = n; this.type = o.type; } }, Blob: class {},
+    navigator: { clipboard: { writeText: d => { copied.push(d); return Promise.resolve(); } }, canShare: () => true, share: o => { shared.push(o); return Promise.resolve(); } },
+    toast: () => {}, confirm: () => true };
+  ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(DATA, ctx); vm.runInContext(JS, ctx); } catch (e) { is(false, '  모듈을 돌리지 못했습니다 — ' + e.message); }
+  const T = ctx.CLS_T, share = ctx.clsShare;
+  if (T && share) {
+    const L = ctx.CLAIM_DESK.list, off = L.filter(c => T.faxFor(c))[0], sec = L.filter(c => (c.fax || []).length && !T.faxFor(c))[0];
+    const kOff = T.keyOf(off.name), kSec = T.keyOf(sec.name);
+    T.S.built[kOff] = { blob: {}, name: 'a.pdf', pages: 3 }; T.S.built[kSec] = { blob: {}, name: 'b.pdf', pages: 3 };
+    share(kOff);
+    is(copied.length === 1 && copied[0] === String(T.faxFor(off).no).replace(/\D/g, ''), '  ' + off.name + ' — 공유 창을 열기 전에 확인된 팩스 번호를 숫자만 복사 (' + copied.join(',') + ')');
+    is(shared.length === 1 && /pdf/.test(shared[0].files[0].type), '  묶음 PDF 를 폰 공유 창(팩스 앱)으로 넘긴다');
+    share(kSec);
+    is(copied.length === 1, '  ' + sec.name + ' — 2차 번호(' + sec.fax[0].no + ')는 복사하지 않는다');
+    X1037.push(Promise.resolve().then(() => 0).then(() => {
+      is(T.S.built[kOff].shared === 1, '  공유가 끝나면 그 묶음에 「보냈을 수 있음」 표시');
+      const v = T.S.built[kOff];
+      T.S.cos = [kOff]; const H = (typeof T.view === 'function') ? T.view() : host.innerHTML;
+      is(/폰 팩스 앱으로 보내셨으면[^]*「✅ 팩스로 보냈어요」/.test(H) && /clsLogAdd\('[^']+','fax'\)/.test(H) && v.shared === 1, '  보낸 뒤 「✅ 팩스로 보냈어요」 를 누르라는 줄이 선다 — 그래야 청구 이력에 남는다');
+      /* 판 X1068 — 그 줄 <b>안에</b> 단추가 있어야 팩스 앱에서 돌아온 자리에서 바로 누른다 (아래 줄 단추로는 안 된다) */
+      const note = (H.match(/<div class="cls-note"[^>]*>📱 폰 팩스 앱으로 보내셨으면[^]*?<\/div><\/div>/) || [''])[0];
+      is(/<button[^>]*onclick="clsLogAdd\('[^']+','fax'\)"[^>]*>✅ 팩스로 보냈어요<\/button>/.test(note), '  그 줄 안에 「✅ 팩스로 보냈어요」 단추가 있다 — 돌아온 자리에서 한 번에 (판 X1068)');
+    }));
+  } else is(false, '  CLS_T · clsShare 를 못 찾았습니다');
+  is(/📱 폰 팩스앱으로 보내기 \(무료/.test(JSC) && !/📤 보내기/.test(JSC), '  단추 이름이 「📱 폰 팩스앱으로 보내기」 — 옛 「📤 보내기」 를 가리키는 말이 안 남았다');
 }
 console.log('\n⑥ 표지 이름은 가림이 기본');
 is(/S = \{ cid: '', cos: \[\], q: '', files: \[\], real: false/.test(JS) && /var BD = \{[^}]*real: false \}/.test(JS), '  처음엔 가린 이름 — 표지(S.real) · 전체 청구(BD.real) 둘 다 false');
@@ -1010,7 +1186,7 @@ is(/clmGo\(\\'send\\'\)">📮 보험사로 보내기/.test(IDX) && /CLM\.tab==='
 is(/onclick="clsOpenFor\(\)">📮 보험사로 보내기/.test(IDX), '  고객 창 「🧾 청구」 에 「📮 보험사로 보내기」');
 is(/intent: 'print'/.test(JS) && /pdfWait/.test(JS), '  PDF 는 intent:print · 시간 제한(4-1)');
 
-Promise.all([fnDone, X938].concat(X973, X1025)).then(() => {
+Promise.all([fnDone, X938].concat(X973, X1025, X1037)).then(() => {
   console.log(bad ? '\n✗ ' + bad + '곳 틀림' : '\n✓ 보험사로 청구 보내기 — 모두 맞음');
   process.exit(bad ? 1 : 0);
 }, (e) => { console.log('  ✗ 서버 함수를 돌리지 못했습니다 — ' + e.message); process.exit(1); });

@@ -29,15 +29,21 @@ var BCT_OC_ORIGIN = 'https://apex-hb-onecompare.netlify.app';
 var BCT_LS = 'apex_ba_oc_v1';   /* apex_ — 본인만 보는 서버 칸(apex_user_kv)으로 올라가 다른 기기에서도 그대로 (판 X465 · check-kvall). 이름 · 주민번호는 안 담깁니다 */
 /* 한장비교 담보 묶음(needs) ← 이 화면 담보 — 묶음 안에서는 <b>가장 큰 금액</b> 하나(겹쳐 보는 담보라 더하지 않음) */
 var BCT_NEED = [
-  { key: 'cancer_diag',   t: '암 진단비',        ks: ['cancer', 'cancerI'] },
-  { key: 'cancer_main',   t: '암 치료비',        ks: ['cantx', 'cantxG', 'target', 'immuno', 'antican', 'anticanD'] },
-  { key: 'cancer_nonpay', t: '비급여 암 치료비', ks: ['cantxN'] },
-  { key: 'brain',         t: '뇌혈관',           ks: ['brain', 'stroke', 'brainh', 'braini'] },
-  { key: 'heart',         t: '심장',             ks: ['heartA', 'heart', 'mi'] },
+  { key: 'cancer_diag',   t: '암 진단비',        ks: ['cancer', 'cancerI'],                                        reco: 'cdiag' },
+  { key: 'cancer_main',   t: '암 치료비',        ks: ['cantx', 'cantxG', 'target', 'immuno', 'antican', 'anticanD'], reco: 'ctreat' },
+  { key: 'cancer_nonpay', t: '비급여 암 치료비', ks: ['cantxN'],                                                   reco: 'cnon' },
+  { key: 'brain',         t: '뇌혈관',           ks: ['brain', 'stroke', 'brainh', 'braini'],                      reco: 'brain' },
+  { key: 'heart',         t: '심장',             ks: ['heartA', 'heart', 'mi'],                                    reco: 'heart' },
   { key: 'circ',          t: '2·3대 포괄',       ks: ['circD'] },
   { key: 'surgery',       t: '수술비',           ks: ['surg'] },
-  { key: 'nsurg',         t: '큰 수술(1~5종)',   ks: ['surg5D'] },
-  { key: 'care',          t: '간병 · 치매',      ks: ['ltcD', 'dem2'] }
+  { key: 'nsurg',         t: '큰 수술(1~5종)',   ks: ['surg5D'],                                                   reco: 'surg' },
+  { key: 'care',          t: '간병 · 치매',      ks: ['ltcD', 'dem2'],                                             reco: 'ltc' }
+];
+/* 🧩 보험추천 칸(reco) — 위 묶음의 reco 가 1차 · 한장비교에 묶음이 없는 담보만 여기 (판 X1035 · 겹치는 담보 없음).
+   circD(순환계 <b>진단</b>) · surg(작은 질병수술비)는 추천 칸(순환계 <b>치료비</b> · 큰 수술)과 뜻이 달라 옮기지 않는다 (1번) */
+var BCT_RECO_ADD = [
+  { reco: 'care', ks: ['nurUD'] },
+  { reco: 'circ', ks: ['cvTx', 'brainTx', 'heartTx'] }
 ];
 
 function bctNm(k) { return (typeof beNm === 'function') ? beNm(k) : (SNAME[k] || NAME[k] || k); }
@@ -123,9 +129,50 @@ function bctBox() {
       '<div class="bct-sq"><button onclick="bctSumOpen()">📋 담보 보고 골라서 · 한 걸음씩</button></div>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) :
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
     /* 판 X844 — 「빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로」 — 빠진 것이 한장비교에 없어도 부족한 곳은 채울 수 있어 밖에 둡니다 */
+    bctRecoBtn() +
     (typeof bflOpen === 'function' ? '<button class="bct-go2" onclick="bflOpen()">📄 빠진 것 + 부족한 곳 채우면 — 한장 보험료 비교 자료</button>' : '') +
     '</div>';
 }
+
+/* ══ 🧩 빠진 만큼 상품 추천 — 이 화면 위에 (판 X1035) ═════════════════════════════
+   사장님 말씀 (2026-12-18) 「보장분석 전후 만들기에서도 잘 되는지 찾아봐
+                             뺀 보장만큼 보험을 비교해서 바로 화면에 추천 띄울수 있도록」
+   · 금액은 <b>diff(calc()).loss</b> — 「줄어드는 담보」 와 같은 수(새 보험 · 남는 계약으로 채워진 만큼은 이미 빠짐 · 5번)
+   · 칸 옮기기는 BCT_NEED.reco + BCT_RECO_ADD 한 곳. 한 칸 안에서는 <b>가장 큰 금액 하나</b>(겹쳐 보는 담보라 더하지 않음 — bctNeeds 와 같은 셈)
+   · 추천 엔진은 🧩 보험추천(insight-reco.html) 하나 — 그 화면을 「뺀 만큼」 으로 이 위에 띄운다
+   · 주소에는 나이 · 성별 · 금액 · 담보 이름만 (이름 · 생년월일 · 주민번호 없음 · 3번) · 나이 · 성별을 모르면 짐작하지 않고 그 화면이 묻는다 (1번)
+   · 추천 칸이 없는 담보(실손 · 사망 · 일당 …)는 버리지 않고 「설계서로」 이름을 넘긴다 */
+function bctRecoGap() {
+  var L = diff(calc()).loss, by = {}, g = {}, used = {}, miss = [], i;
+  for (i = 0; i < L.length; i++) by[L[i].k] = L[i].v;
+  BCT_NEED.concat(BCT_RECO_ADD).forEach(function (d) {
+    if (!d.reco) return; var m = 0;
+    d.ks.forEach(function (k) { if (by[k] > 0) { used[k] = 1; if (by[k] > m) m = by[k]; } });
+    if (m > 0) g[d.reco] = Math.max(g[d.reco] || 0, d.reco === 'ltc' ? 1 : Math.round(m));
+  });
+  for (i = 0; i < L.length; i++) if (!used[L[i].k]) miss.push(bctNm(L[i].k));
+  return { g: g, n: Object.keys(g).length, miss: miss };
+}
+function bctRecoUrl() {
+  var R = bctRecoGap(), W = bctWho(), q = 'from=ba&gap=' + encodeURIComponent(Object.keys(R.g).map(function (k) { return k + ':' + R.g[k]; }).join(','));
+  if (W.age !== null) q += '&age=' + W.age;
+  if (W.sex) q += '&sex=' + W.sex;
+  if (R.miss.length) q += '&miss=' + encodeURIComponent(R.miss.slice(0, 20).join('|'));
+  return 'insight-reco.html?' + q;
+}
+function bctRecoBtn() {
+  var R = bctRecoGap(); if (!R.n) return '';
+  return '<button class="bct-go2 bct-rc" onclick="bctRecoOpen()">🧩 빠진 만큼 상품 추천 <small>' + R.n + '칸 · 이 화면에서</small></button>';
+}
+function bctRecoOpen() {
+  var o = document.getElementById('bctReco');
+  if (!o) { o = document.createElement('div'); o.id = 'bctReco'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '빠진 만큼 상품 추천');
+    o.innerHTML = '<div class="hd"><b>🧩 빠진 만큼 상품 추천</b><button type="button" onclick="bctRecoClose()">✕ 닫기</button></div><iframe title="빠진 만큼 상품 추천"></iframe>';
+    document.body.appendChild(o); }
+  o.querySelector('iframe').src = bctRecoUrl(); o.style.display = 'flex';
+}
+function bctRecoClose() { var o = document.getElementById('bctReco'); if (o) { o.style.display = 'none'; o.querySelector('iframe').src = 'about:blank'; } }
+window.baRecoClose = bctRecoClose;   /* 추천 화면의 「← 컨설팅 자료」 가 부른다 */
 
 /* ══ 📋 빠진 보장 한눈에 — 골라서 💯 한장 보험료 비교 (판 X818) ══════════════════════
    사장님 말씀 (2026-12-11) 「빠진 보험 보장들을 총 정리해서 한번에 띄우고
@@ -475,6 +522,11 @@ function bctRepaint() { try { if (typeof render === 'function') render(); } catc
     '.bct-gt table{width:100%;border-collapse:collapse;font-size:13.5px}.bct-gt th{text-align:left;color:#6B7684;font-weight:700;font-size:12px;padding:4px 6px;border-bottom:1px solid #E5E8EB}.bct-gt td{padding:6px;border-bottom:1px solid #F2F4F6}.bct-gt small{color:#6B7684}',
     '.bct-rp p{margin:0 0 6px;font-size:14px;line-height:1.65;padding:8px 11px;border-radius:12px;max-width:92%}.bct-rp b{display:block;font-size:11.5px;color:#6B7684;margin-bottom:2px}',
     '.bct-rp .me{background:#EEF4FF}.bct-rp .you{background:#F2F4F6;margin-left:auto}.bct-rp .tip{background:#FFF8E6;color:#7A5B00;font-size:12.5px;max-width:100%}',
-    '@media print{.bct-go,.bct-all,#bctSum{display:none}}'
+    '#bctReco{display:none;position:fixed;inset:0;z-index:9500;background:rgba(10,18,32,.55);flex-direction:column;padding:14px}',
+    '#bctReco .hd{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px 12px 0 0;padding:8px 12px;font-size:16px}',
+    '#bctReco .hd button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #D1D6DB;background:#fff;font-weight:700;cursor:pointer}',
+    '#bctReco iframe{flex:1;border:0;background:#fff;border-radius:0 0 12px 12px;width:100%}',
+    '.bct-rc small{font-weight:600;opacity:.8;margin-left:4px}',
+    '@media print{.bct-go,.bct-all,#bctSum,.bct-rc,#bctReco{display:none}}'
   ].join('\n'); document.head.appendChild(st);
 })();

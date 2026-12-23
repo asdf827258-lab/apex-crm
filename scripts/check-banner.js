@@ -13,7 +13,7 @@
      [7] 주수가 길어도 3W 줄이 판 밖으로 안 나간다 (네 자리 · A·B 둘 다)
      [8] 성함이 길어도 판 밖으로 안 나간다
      [9] 주수를 바꾸면 그 자리 금박 글자가 바뀐다 (지어낸 고정 그림이 아니다)
-     [10] 도구 메뉴 🏢 조직 관리에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
+     [10] 도구 메뉴 🏢 팀 운영 → 🏆 회사 시상(판 X1095) 안에 서고, 누르면 이 화면이 뜬다 (보내기가 iframe 에서도 열리게)
    ── 👥 여러 명 한 번에 (판 X707 · 「사진하고 + 엑셀로 내용정리해서 보내주면 … 한번에 읽어내서 자동으로」)
      [11] 📄 양식이 진짜 .xlsx 이고, 이 화면이 그대로 다시 읽는다 (왕복)
      [12] 사진 짝 — 「사진 파일」 칸 이름 · 비면 파일 이름에 든 성함 · 맥(NFD) 파일 이름도
@@ -35,6 +35,8 @@
           이름으로 짝이 안 된 줄은 「사진」 칸에서 골라 짝지으면 만들 수 있게 되고, 이미 만든 다른 분 판은 안 지워진다
      [22] ★★ 이미 상반신인 사진(배경 지운 PNG 등)은 몸을 또 안 붙인다 — 얼굴 위주 사진은 붙인다 ·
           흰 배경에서 머리가 사진 맨 위에 닿아도 머리 위에 흰 네모가 안 남는다
+     [23] ★★ 남의 사진이 붙지 않는다 (판 X1121) — 양식 견본 「사진 파일: 홍길동.jpg」 를 그대로 두고 성함만
+          바꿔 적어도, 그분 이름의 사진이 있으면 그것을 쓰고 · 사진 한 장이 저절로 두 분에게 붙으면 한 분은 멈춘다
    ⚠ 되돌려 본 것: 인물 전체에 색을 덧씌우면 [4] · 사진을 fetch 로 보내면 [5] ·
      fit(맞춤 줄임)을 빼면 [7] 이 빨간불입니다.  */
 const { chromium } = require('playwright');
@@ -145,7 +147,7 @@ const DRAW = (skin) => {
   const posts = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts.length === 0, 'GET 말고 보낸 요청 0 — ' + posts.length);
   /* 🏷 판 X984 — apex-onm.js(조직 이름을 우리 조직에만 · 글만 바꾸고 아무것도 안 보냄)는 같은 폴더의 재료로 셈 */
-  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
+  const odd = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|heic-fix\.js|banner\/)/.test(r.u));
   is(odd.length === 0, '재료 폴더 밖으로 부른 것 0 — ' + odd.map(r => r.u).join(' '));
   const outside = reqs.filter(r => !r.u.startsWith('http://127.0.0.1') && !/^blob:|^data:/.test(r.u) && !/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard/.test(r.u));
   is(outside.length === 0, '바깥은 글꼴(Pretendard) 말고 0 — ' + outside.map(r => r.u).join(' '));
@@ -199,15 +201,16 @@ const DRAW = (skin) => {
   const grp = (IX.match(/\{group:'조직 관리',items:\[[\s\S]*?\n \]\}/) || [''])[0];
   /* 판 X878 — 조직 관리를 「팀 운영」 분류판으로 묶었습니다. 지킬 것은 「메뉴 목록에 선다」 가 아니라 <b>메뉴에서 가는 길이 있다</b>입니다 (8번):
      목록에 그대로 서 있거나, 숨겼다면 그 묶음(HUB_MAP 의 band 분류판)이 같은 갈래에 <b>숨지 않고</b> 서 있어야 합니다 */
-  const bnHid = /id:'banner3w'[^}]*hide:true/.test(grp);
-  const bnHub = (IX.match(/\n (\w+):\{band:1[\s\S]*?\n (?=\w+:\{|\};)/g) || []).map(b => b.match(/^\n (\w+)/)[1] + '|' + /\{id:'banner3w'/.test(b)).filter(x => /\|true$/.test(x)).map(x => x.split('|')[0]);
-  const bnHubShown = bnHub.some(h => new RegExp("\\{id:'" + h + "'(?![^}]*hide:true)[^}]*\\}").test(grp));
-  is(/\{id:'banner3w',[^}]*title:'3W 축하 배너'/.test(grp) && (!bnHid || bnHubShown), '🏢 조직 관리에서 「3W 축하 배너」 로 가는 길 — ' + (bnHid ? '묶음 ' + (bnHub.join(' · ') || '없음') + (bnHubShown ? ' 이 메뉴에 섭니다' : ' 이 메뉴에 안 섭니다') : '목록에 바로 섭니다'));
-  is(/\bbanner3w:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
-  is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX), '누르면 renderBanner3wPage 로 열린다');
-  const rf = (IX.match(/function renderBanner3wPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
-  is(/<iframe src=\\?"banner\.html\\?"/.test(rf) && /allow=\\?"web-share\\?"/.test(rf), '몸은 banner.html 한 파일 · allow="web-share"');
-  is(/\['banner3w','🏆','3W 축하 배너'\]/.test(IX), '사용가이드 조직 관리 칸에도');
+  /* 판 X1095 — 배너는 🏆 회사 시상 한 판 안으로 들어갔습니다(시상식 PPT 와 같이). 지킬 것은 그대로 <b>메뉴에서 가는 길</b>입니다:
+     팀 운영 묶음(band)에 회사 시상이 서고 · 그 판이 banner.html 을 web-share 를 허락한 채 띄우고 · 옛 화면(banner3w)도 같은 판을 배너 쪽으로 엽니다.
+     판을 실제로 눌러 오가는 것은 check-awardhub 가 잽니다 (5번 — 두 곳에서 세지 않음) */
+  const hubBlk = (IX.match(/org_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0];
+  is(/\{id:'award_hub',d:'[^']+'\}/.test(hubBlk) && /\{id:'award_hub',[^}]*title:'회사 시상'/.test(grp), '🏢 팀 운영 → 🏆 회사 시상 칸이 섭니다');
+  const awh = (IX.match(/var AWH_ITEMS=\{[\s\S]*?\n\};/) || [''])[0];
+  is(/banner:\{[^}]*src:'banner\.html',allow:'web-share'/.test(awh), '회사 시상 판이 banner.html 을 띄운다 · allow="web-share"');
+  is(/\bbanner3w:'run'/.test(IX) && /\baward_hub:'run'/.test(IX), '때 표(NAV_WHEN) — 팀 · 설정');
+  is(/else if\(tab==='banner3w'\)dyn\.innerHTML=renderBanner3wPage\(\);/.test(IX) && /function renderBanner3wPage\(\)\{ return renderAwardHubPage\('banner'\); \}/.test(IX), '옛 화면(banner3w)도 같은 판을 배너 쪽으로 연다');
+  is(/\['award_hub','🏆','회사 시상'\]/.test(IX), '사용가이드 조직 관리 칸에도');
 
   sec('[11] 📄 양식 왕복');
   await pg.click('#tabs button[data-v=many]');
@@ -232,7 +235,7 @@ const DRAW = (skin) => {
   await pg.setInputFiles('#bnbPh', [
     { name: 'sample.png', mimeType: 'image/png', buffer: buf },
     { name: '홍길순_프로필.png'.normalize('NFD'), mimeType: 'image/png', buffer: buf }]);
-  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5, null, { timeout: 20000 });
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 5 && bnb.files.length === 2, null, { timeout: 20000 });   /* 사진은 HEIC 인지 한 번 보고 들어옵니다 (판 X1110) */
   const its = await pg.evaluate(() => bnb.items.map(it => ({ n: it.name, ok: !it.why.length, why: it.why.join('|'), note: it.note.join('|'),
     f: it.file && it.file.name.normalize('NFC'), th: it.theme, lay: it.layout, mode: it.mode, title: it.title, w: it.weeks })));
   is(its[0].ok && its[0].f === 'sample.png', '「사진 파일」 칸 이름으로 짝 (확장자 달라도) — ' + its[0].f);
@@ -286,6 +289,37 @@ const DRAW = (skin) => {
   const after = await pg.evaluate(() => ({ ok: !bnb.items[3].why.length, how: bnb.items[3].match, made: bnb.items.filter(it => it.blob).length }));
   is(after.ok && after.how === 'hand', '사진을 고르면 그 줄이 「만들 수 있음 · 손으로 고름」 — ' + JSON.stringify(after));
   is(after.made === before.made && after.made >= 3, '이미 만든 다른 분 판은 그대로 (' + before.made + ' → ' + after.made + ')');
+  sec('[23] ★★ 남의 사진이 붙지 않는다');
+  const share = await pg.evaluate(() => {
+    const keep = { rows: bnb.rows, head: bnb.head, map: bnb.map, files: bnb.files, pick: bnb.pick, adj: bnb.adj };
+    const F = n => new File([new Uint8Array(8)], n, { type: 'image/png' });
+    const run = (rows, files, pick) => {
+      bnb.head = ['사진 파일', '성함', '주수']; bnb.map = bnbMap(bnb.head); bnb.rows = rows; bnb.files = files; bnb.pick = pick || {}; bnb.adj = {};
+      return bnbItems().map(it => ({ n: it.name, f: it.file ? it.file.name : '', how: it.match, why: it.why.join('|') }));
+    };
+    /* ① 견본 「홍길동.jpg」 가 남은 줄(시험01) — 시험01 사진이 있으니 그것을 쓴다 */
+    const a = run([['홍길동.jpg', '시험01', '200'], ['홍길동_프로필.png', '홍길동', '100']], [F('시험01.jpg'), F('홍길동_프로필.png')]);
+    /* ② 시험02 사진이 없으면 — 견본 칸이 홍길동 사진을 집지만, 홍길동 줄이 더 확실하므로 시험02 는 멈춘다 */
+    const b = run([['홍길동.jpg', '시험02', '200'], ['홍길동_프로필.png', '홍길동', '100']], [F('홍길동_프로필.png')]);
+    /* ③ 손으로 같은 사진을 두 분에게 고르면 — 사람이 정한 것이라 그대로 */
+    const c = run([['', '시험03', '50'], ['', '시험04', '60']], [F('단체.png')], { 0: 0, 1: 0 });
+    /* ④ 견본 칸이 <b>똑같은</b> 「홍길동.jpg」 를 가리켜도 — 성함이 든 홍길동 줄이 이기고 시험05 가 멈춘다 */
+    const d = run([['홍길동.jpg', '시험05', '200'], ['', '홍길동', '100']], [F('홍길동.jpg')]);
+    /* ⑤ 엑셀에 같은 파일 이름을 두 분에게 일부러 적은 것은 그대로 */
+    const e = run([['공용.png', '시험06', '50'], ['공용.png', '시험07', '60']], [F('공용.png')]);
+    Object.assign(bnb, keep); bnbRebuild();
+    return { a, b, c, d, e };
+  });
+  is(share.a[0].f === '시험01.jpg' && share.a[0].how === 'name' && share.a[1].f === '홍길동_프로필.png',
+     '견본 「홍길동.jpg」 가 남은 줄도 그분 이름의 사진으로 — ' + JSON.stringify(share.a));
+  is(share.b[1].f === '홍길동_프로필.png' && !share.b[0].f && /홍길동 님에게도 붙음/.test(share.b[0].why),
+     '★★ 사진 한 장이 저절로 두 분에게 — 더 확실한 홍길동만 남고 시험02 는 멈추고 까닭 — ' + share.b[0].why);
+  is(share.c[0].f === '단체.png' && share.c[1].f === '단체.png' && !share.c[0].why && !share.c[1].why,
+     '손으로 같은 사진을 고른 것은 그대로 둔다');
+  is(share.d[1].f === '홍길동.jpg' && !share.d[0].f && /홍길동 님에게도/.test(share.d[0].why),
+     '★★ 견본 칸이 똑같은 「홍길동.jpg」 를 가리켜도 성함이 든 홍길동이 이긴다 — ' + JSON.stringify(share.d));
+  is(share.e[0].f === '공용.png' && share.e[1].f === '공용.png' && !share.e[0].why && !share.e[1].why,
+     '엑셀에 같은 파일 이름을 일부러 적은 것은 그대로 둔다');
   await pg.click('#tabs button[data-v=one]'); await pg.waitForTimeout(200);
 
   sec('[22] ★★ 이미 상반신 · 흰 배경 윗머리');
@@ -324,7 +358,7 @@ const DRAW = (skin) => {
   sec('[16] ★★ 여러 명도 서버로 안 나간다');
   const posts2 = reqs.filter(r => r.m !== 'GET' || r.post);
   is(posts2.length === 0, 'GET 말고 보낸 요청 0 — ' + posts2.length);
-  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|banner\/)/.test(r.u));
+  const odd2 = reqs.filter(r => r.u.startsWith('http://127.0.0.1') && !/\/app\/(banner\.html|banner-batch\.js|banner-tour\.js|apex-onm\.js|xl-mini\.js|heic-fix\.js|banner\/)/.test(r.u));
   is(odd2.length === 0, '재료 밖으로 부른 것 0 — ' + odd2.map(r => r.u).join(' '));
 
   sec('[17] ★★ 열둘 연달아 — 빈 그림 0');
@@ -333,7 +367,7 @@ const DRAW = (skin) => {
   await pg.click('#tabs button[data-v=many]');
   await pg.setInputFiles('#bnbXl', { name: '열둘.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(xl12) });
   await pg.setInputFiles('#bnbPh', [{ name: 'sample.png', mimeType: 'image/png', buffer: buf }]);
-  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12, null, { timeout: 20000 });
+  await pg.waitForFunction(() => bnb.items && bnb.items.length === 12 && bnb.files.length === 1, null, { timeout: 20000 });
   const msgs = new Set();
   await pg.exposeFunction('__bnMsgSeen', (t) => msgs.add(t));
   await pg.evaluate(() => { const m = document.getElementById('bnbMsg'); new MutationObserver(() => window.__bnMsgSeen(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });

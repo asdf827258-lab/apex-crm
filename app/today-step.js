@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   today-step.js — ☀ <b>오늘의 한 걸음</b> (판 X1032)
+   today-step.js — ☀ <b>오늘의 한 걸음</b> (판 X1151)
 
    사업단장 말씀 (2026-12-18)
      「응 CRM카드로 그리고 업적까지 독려할수 있도록 작은거 부터 터치할수 있도록
@@ -216,7 +216,7 @@
       '<div class="bt" style="margin-top:8px"><button type="button" class="pri" onclick="TSTEP.send(1)"' + (S.sending ? ' disabled' : '') + '>보내기</button><button type="button" class="no" onclick="TSTEP.send(-1)">닫기</button></div>';
     return h + '<div class="mu">CRM 첫 화면 이 카드에 떠요 · 고객에게는 안 가요</div></div>';
   }
-  /* 📊 판 X1033 — 팀 관리판(team-board.js)으로 가는 단추 하나 · 단장님 · 지점장 · 팀장만 */
+  /* 📊 판 X1152 — 팀 관리판(team-board.js)으로 가는 단추 하나 · 단장님 · 지점장 · 팀장만 */
   function boardBtn() {
     if (!T(function () { return g.TBD.can(); }, false)) return '';
     return '<button type="button" class="go no" style="width:100%;margin-top:12px;text-align:center" onclick="TBD.open()">📊 팀 관리판 — 팀원 한눈에 · 한마디 · 칭찬</button>';

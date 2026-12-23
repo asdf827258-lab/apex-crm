@@ -331,6 +331,20 @@ const SEED = () => {
     o.meta = ((top && top.querySelector('.cuw-meta')) || {}).textContent || '';
     o.tel = !!(top && top.querySelector('a[href^="tel:"]'));
     o.acts = top ? top.textContent : '';
+    /* 🧭 판 X1118 — 「번호를 넣을 길이 있나」 를 <b>눈에 보이는 결과</b>로 잽니다.
+       예전엔 단추 글자(「📞 번호 넣기」)를 못 박아 두었는데, 그 줄이 다섯 칸이 되어 글을
+       「번호」 로 줄이자 <b>앱이 아니라 자가</b> 울었습니다. 자는 꼴이 아니라 지키려는 것을
+       재야 합니다 (8번) — 눌러서 <b>번호 넣는 칸이 서는가</b>. */
+    o.telBtn = (function () {
+      var bs = top ? [].slice.call(top.querySelectorAll('button,a')) : [], b = null, i;
+      for (i = 0; i < bs.length; i++) if (/번호/.test(bs[i].textContent || '')) { b = bs[i]; break; }
+      if (!b) return '번호 단추 없음';
+      b.click();
+      var s = document.getElementById('cusWin').getAttribute('data-sheet') || '(안 열림)';
+      var ph = !!(document.getElementById('cliPhone') && document.getElementById('cliPhone').offsetParent !== null);
+      try { cuwSheet(''); } catch (e) {}
+      return s + (ph ? ' · 번호 칸 보임' : ' · 번호 칸 안 보임');
+    })();
     /* 지금 할 일 — 차례는 오늘 약속 → 기한 지난 할 일 → 물음 하나 */
     const keep = { db: CUS.db, m: CM.meta.c1 };
     const t = cuwToday();
@@ -357,7 +371,7 @@ const SEED = () => {
   });
   is(R11.stg === 1 && R11.stgTxt === 0, '  단계는 머리의 <b>딱지 하나</b> — 딱지 ' + R11.stg + '곳 · 「지금 단계」 글 ' + R11.stgTxt + '곳');
   is(/모름/.test(R11.meta), '  모르는 것은 「모름」 이라 적는다 (1번) — ' + R11.meta.replace(/\s+/g, ' ').slice(0, 60));
-  is(!R11.tel && /번호 넣기/.test(R11.acts), '  번호가 없으면 전화 단추 대신 「📞 번호 넣기」 — 빈 tel: 을 안 건다');
+  is(!R11.tel && R11.telBtn.indexOf('base') === 0 && R11.telBtn.indexOf('번호 칸 보임') > 0, '  번호가 없으면 빈 tel: 을 안 걸고, 그 단추가 <b>번호 넣는 칸</b>을 연다 — ' + R11.telBtn);
   is(/오늘 약속/.test(R11.n1) && R11.n1.indexOf('기한 지남') < 0, '  ① 오늘 약속이 있으면 그것이 먼저');
   is(/기한 지남/.test(R11.n2) && /만기 안내/.test(R11.n2), '  ② 약속이 없으면 기한 지난 할 일');
   is(!/cuw-now/.test(R11.n3), '  ③ 둘 다 없으면 「지금 할 일」 칸을 안 세우고 물음 하나로');

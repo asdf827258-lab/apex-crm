@@ -1635,11 +1635,11 @@ var DATA = {
      "t": "🛡 증권 분석",
      "leaves": [
       {
-       "t": "전&후 만들기 · AI 리포트",
+       "t": "보장분석 AI 리포트",
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
+       "t": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
       },
       {
@@ -1647,7 +1647,7 @@ var DATA = {
        "id": "an_hub"
       },
       {
-       "t": "보장분석 전&후 만들기",
+       "t": "보장분석 컨설팅 자료",
        "id": "frmake"
       },
       {
@@ -1912,6 +1912,10 @@ var DATA = {
      "t": "🔎 자료 조회",
      "leaves": [
       {
+       "t": "수수료·시책 찾기",
+       "id": "fee_find"
+      },
+      {
        "t": "찾아보기",
        "id": "ref_find"
       },
@@ -2092,6 +2096,10 @@ var DATA = {
        "id": "awards_ppt"
       },
       {
+       "t": "회사 시상",
+       "id": "award_hub"
+      },
+      {
        "t": "TEAM 총괄 관리 🔓",
        "id": "teamhub"
       },
@@ -2216,15 +2224,15 @@ var DATA = {
        "id": "brain"
       },
       {
-       "t": "전&후 만들기 · AI 리포트",
+       "t": "보장분석 AI 리포트",
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
+       "t": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
       },
       {
-       "t": "보장분석 전&후 만들기",
+       "t": "보장분석 컨설팅 자료",
        "id": "frmake"
       },
       {
@@ -2490,6 +2498,10 @@ var DATA = {
       {
        "t": "시상식 PPT",
        "id": "awards_ppt"
+      },
+      {
+       "t": "회사 시상",
+       "id": "award_hub"
       },
       {
        "t": "감사로그",
@@ -3240,14 +3252,14 @@ var DATA = {
     "k": []
    },
    "bojang": {
-    "n": "전&후 만들기 · AI 리포트",
+    "n": "보장분석 AI 리포트",
     "g": "증권 분석",
     "d": "보장분석 PDF 를 상담용 리포트로 바꾼다",
     "k": [],
     "hide": true
    },
    "bapd": {
-    "n": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
+    "n": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
     "g": "증권 분석",
     "d": "🧠 팩트파인딩으로 상담 방향 · 📄 제안서를 설명자료로 요약 · 💬 제안서마다 카톡 한 통",
     "k": [],
@@ -3267,9 +3279,9 @@ var DATA = {
     "hide": true
    },
    "frmake": {
-    "n": "보장분석 전&후 만들기",
+    "n": "보장분석 컨설팅 자료",
     "g": "증권 분석",
-    "d": "기존 보험과 새 제안을 한 화면에서 만들어 고객 화면으로 넘긴다",
+    "d": "지금 보험을 정리하고 새 제안과 전·후로 나란히 견줘 고객 화면으로 넘긴다 — 보장분석 전&후 비교자료",
     "k": [],
     "hide": true
    },
@@ -3675,6 +3687,12 @@ var DATA = {
     "k": [],
     "hide": true
    },
+   "fee_find": {
+    "n": "수수료·시책 찾기",
+    "g": "자료 조회",
+    "d": "EM센터 수수료표(익월 · 총 %)와 이번 달 시책을 회사 · 상품 · 구분으로 찾는다 — 설계사 내부용",
+    "k": ["💰 수수료(익월 · 총)", "🎯 이번 달 시책"]
+   },
    "ref_find": {
     "n": "찾아보기",
     "g": "자료 조회",
@@ -3912,6 +3930,15 @@ var DATA = {
     "d": "엑셀에 사람만 넣으면 시상식 PPT 한 벌 — 3W · 클럽 등급 · 사업단 리뷰 · MVP(영화식 소개 영상 → 발표) · 테마 다섯",
     "k": [
      "엑셀·사진·PPT 는 이 기기 안에서만 — 서버로 안 감 (awards.html · awards-deck.js)"
+    ],
+    "hide": true
+   },
+   "award_hub": {
+    "n": "회사 시상",
+    "g": "조직 관리",
+    "d": "시상식 PPT 와 3W 축하 배너를 한 칸에서 — 위 단추로 오가고, 오가도 적던 명단 · 넣던 사진은 그대로",
+    "k": [
+     "몸은 그대로 둘 (awards.html · banner.html) — 엑셀·사진은 이 기기 안에서만"
     ],
     "hide": true
    },
@@ -7044,7 +7071,7 @@ function jvNear(q){
     });
   });
   /* 판 X854 — 옮겨 간 칸(TAB_MOVED)이 같이 걸리면 <b>그쪽을 앞에</b> — 더 좁은 이름이고, 누르면 go() 가 그 탭(질병코드 · 🧠 두뇌)에 앉힙니다.
-     옮겨 간 자리(찾아보기 · 전·후 만들기)는 옛 낱말을 같이 들고 있어 늘 같이 걸립니다 */
+     옮겨 간 자리(찾아보기 · 컨설팅 자료)는 옛 낱말을 같이 들고 있어 늘 같이 걸립니다 */
   out = out.filter(function(id){ return jvMv(id) !== id; }).concat(out.filter(function(id){ return jvMv(id) === id; }));
   return out.slice(0, 4);
 }
@@ -8189,6 +8216,41 @@ JV_FIND.push({k:'uw', id:'ref_underwrite', n:'가입(인수) 확인', find:funct
        '자비스는 「됩니다 · 안 됩니다」 를 말하지 않습니다. 알릴 것은 사실대로 알리고, 결과는 심사로 확인합니다.'],
     open:{local:1, fn:'jvHere', to:['ref_underwrite'], label:'🪟 ' + MENU.ref_underwrite.n + ' 열기'}}], more:0, unit:'건'};
 }});
+/* 💰 수수료·시책 · 🔎 애스크나우 받아 둔 답 — 판 X1051 · 사장님 2026-12-18 「애스크나우와 + 자비스를 합쳐서 무엇이든 물어보면 가져올 수 있을 만큼 가져오고 싶고,
+   em센터의 수수료와 시책도 물어보면 찾을 수 있도록」. 자료는 본체(app/apex-fee-find.js)가 한 번 읽어 둔 것 — 여기서 서버를 부르지 않고 본체 함수를 부릅니다(5번).
+   숫자는 EM센터 · 애스크나우가 준 그대로이고, 자비스가 지어 보태지 않습니다(1번). 새로 묻는 것은 🔎 상품찾아줌 창(애스크나우 탭이 열려 있어야 함). */
+var JV_FEE_RE = /수수료|시책|시상금?|익월\s*%|수당/;
+function jvFeeHost(P){ P = P || jvBrainHost(); return (P && typeof P.feeSearch === 'function') ? P : null; }
+JV_FIND.push({k:'fee', id:'fee_find', n:'수수료 · 시책', know:1, find:function(q, P){
+  if (!JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P) return null;
+  var F = P.FEE || {}, open = {local:1, fn:'jvHere', to:['fee_find'], label:'💰 수수료·시책 찾기 열기'};
+  if (F.st !== 'ok'){
+    try { P.feeLoad(); } catch(e){}
+    return {rows:[{t:'💰 수수료 · 시책', s:[F.st === 'deny' ? 'CRM 에 로그인한 팀원만 볼 수 있어요.' : 'EM센터 자료를 읽는 중이에요 — 한 번 더 물어봐 주세요.'], open:open}], more:0, unit:'건'};
+  }
+  var R = P.feeSearch(q);
+  return {rows:[{t:'💰 ' + (R.cos.length ? R.cos.join(' · ') + ' ' : '') + (R.wantFee && !R.wantPro ? '수수료' : (R.wantPro && !R.wantFee ? '시책' : '수수료 · 시책')),
+    s:P.feeLines(R, 6), open:open}], more:0, unit:'건'};
+}});
+var JV_ASK_RE = /상품|인수|가입|보장|담보|간편|종신|건강보험|치료비|진단비|유병|특약|판매|비교|라인업/;
+JV_FIND.push({k:'asknow', id:'med_disclosure', n:'애스크나우 받아 둔 답', know:1, find:function(q, P){
+  if (!JV_ASK_RE.test(q) || JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P || typeof P.askSnapFind !== 'function') return null;
+  var A = P.ASKSNAP || {}, open = {fn:'askOpen', to:[], label:'🔎 상품찾아줌에서 새로 묻기'};
+  if (A.st !== 'ok'){ try { P.askSnapLoad(); } catch(e){} return null; }
+  var L = P.askSnapFind(q);
+  if (!L.length) return {rows:[{t:'🔎 애스크나우에 물어볼까요?', s:['팀이 받아 둔 애스크나우 답 중에는 맞는 것이 없어요.',
+    '🔎 상품찾아줌에서 물으면 애스크나우 답과 이번 달 소식지 상품이 같이 나와요 — 애스크나우 탭이 열려 있어야 해요.'], open:open}], more:0, unit:'건'};
+  return {rows:L.map(function(v){
+    var t = String(v.answer || '').replace(/[#*|>`]/g, ' ').replace(/[ \t]+/g, ' ').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var d = new Date(new Date(v.fetched_at).getTime() + 9 * 3600e3);
+    return {t:'🔎 애스크나우 · ' + v.q, s:t.slice(0, 4).map(function(x){ return x.length > 120 ? x.slice(0, 119) + '…' : x; })
+      .concat([(d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일에 받아 둔 답 · 팀 공용 · 설계사 내부용 — 고객에게 보이지 마세요']), open:open};
+  }), more:0, unit:'건'};
+}});
+/* 자비스를 열면 한 번 미리 읽어 둡니다 — 로그인돼 있을 때만, 한 창에 한 번(본체가 기억) */
+setTimeout(function(){ try { var P = jvFeeHost(); if (P && P.OS && P.OS.session){ P.feeLoad(); P.askSnapLoad(); } } catch(e){} }, 1500);
 /* 두 갈래로 — 「무엇을 · 어떻게」(단계 지도 · 점검) 와 「뭐라고 말하나 · 보내나」(대본 · 보낼 글 · 증권 전달 · 다섯 마디).
    한 갈래로 두면 「증권 전달할 때 뭐라고 해」 에 말 없는 단계 카드가 먼저 섰습니다 (판 X280) */
 var JV_STAGE_SAY = ['touch', 'say', 'appt', 'pdel', 'frame'];
