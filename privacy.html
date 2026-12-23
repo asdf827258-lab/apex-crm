@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light"/>
+<title>개인정보 처리방침 · APEX</title>
+<!--
+  APEX YUN PRO — 광고 상담 신청 개인정보 처리방침 <b>틀</b> (판 X1146)
+  ─────────────────────────────────────────────────────────────────────────
+  사장님 말씀 (2026-12-23) 「방침 페이지 틀」.
+
+  ★ 왜 이 주소가 필요한가 — 메타 인스턴트 양식은 <b>개인정보처리방침 공개
+    주소</b>가 없으면 승인이 나지 않습니다. 기본 문구만 두고 실제 주소를
+    안 넣으면 심사에서 걸리고, 그 주소를 눌렀을 때 수집 목적과 이용 내용이
+    <b>실제로 적혀 있어야</b> 합니다.
+
+  ★ 앱 안에도 방침을 만들어 주는 자리가 있지만 쓸 수 없습니다 —
+    ① 로그인 뒤에만 열립니다(메타는 누구나 열 수 있는 주소를 요구합니다)
+    ② 대상이 다릅니다. 그쪽은 <b>이 앱을 쓰는 설계사</b>에 관한 것이고,
+       이 주소는 <b>광고로 들어온 고객</b>에 관한 것입니다. 받는 항목도
+       목적도 다릅니다.
+
+  ⛔⛔ <b>여기에 법률 문서를 지어 쓰지 않았습니다</b> (CLAUDE.md 1번).
+    칸은 전부 비워 두었고, 비어 있는 칸은 그럴듯한 글 대신 「아직 채워지지
+    않았습니다」 라고 <b>그렇게 적습니다.</b> 방침은 틀리면 고객이 그것을
+    사실로 믿고, 틀린 방침은 없는 것보다 나쁩니다.
+
+  ⛔ <b>조문 번호 · 과태료 금액 · 「필수 항목 N개」 같은 수를 적지 않았습니다.</b>
+    찾아본 자료마다 항목 수를 10 · 11+4 · 15 · 24 로 다르게 세고, 과태료
+    금액은 확인되지 않았습니다. 바뀌는 값을 외워 적는 것이 이 자리에서
+    가장 위험합니다 (CLAUDE.md 2번).
+
+  ★ 칸마다 세 가지 상태가 있습니다 — <b>빈 칸</b>(아직) · <b>해당없음</b>
+    (해당하지 않는다고 사람이 정한 것) · <b>채운 글</b>. 「모른다」 와
+    「없다」 는 다릅니다 (1번). 해당없음은 그렇게 적힙니다.
+
+  ★ 다 채워지기 전에는 맨 위에 빨간 띠가 서고, 「이 주소를 메타 양식에
+    넣지 마십시오」 라고 적습니다. 주석이 아니라 코드가 막습니다 (8번).
+
+  ⚠ 서버를 한 번도 안 부릅니다 (7번). 바깥 스크립트도 안 붙입니다.
+-->
+<style>
+:root{ color-scheme:light;  /* 🌗 흰색 고정 (사장님 말씀 2026-10-03) */
+  --bg:#f4f6f9; --card:#fff; --ink:#0b1420; --mute:#5b6a7d; --line:#e4e9f0;
+  --key:#2b6ef6; --key-soft:#eaf1ff; --warn:#b42318; --warn-soft:#fff2f0;
+  --todo:#8a6d00; --todo-soft:#fff8e1;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.72;letter-spacing:-.01em;padding:0 0 80px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+#gate{display:none;background:var(--warn-soft);border-bottom:1px solid #ffd9d4;padding:14px 16px}
+#gate.on{display:block}
+#gate b{color:var(--warn)}
+#gate .n{font-size:14px;color:var(--mute);margin-top:6px}
+#gate ul{margin:8px 0 0;padding-left:20px;color:var(--warn);font-size:14px;line-height:1.7}
+
+header{padding:32px 0 6px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:0 0 8px}
+.who{margin:0;color:var(--mute);font-size:15px}
+.dates{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.dates b{color:var(--ink)}
+
+.intro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:20px 0 0}
+.intro p{margin:0;font-size:15px;color:var(--mute)}
+
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:12px}
+section h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+section h2 .tag{font-size:12px;font-weight:700;color:var(--mute);background:#f1f4f8;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+section .hint{margin:0 0 10px;font-size:13px;color:var(--mute)}
+section .body{white-space:pre-wrap}
+section .todo{background:var(--todo-soft);border:1px dashed #e8d49a;border-radius:10px;padding:12px;color:var(--todo);font-size:14px}
+section .none{color:var(--mute)}
+
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.7}
+@media print{
+  body{background:#fff;padding:0}
+  #gate{border:2px solid #000}
+  section{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <b>⚠ 준법감시인 확인 전입니다 — 이 주소를 메타 양식에 넣지 마십시오.</b>
+  <div class="n">아래 칸이 채워지면 이 띠가 사라집니다. <code>privacy.html</code> 의 <code>POL</code> 에 적습니다.
+    해당하지 않는 칸은 <code>'해당없음'</code> 이라고 적으시면 그렇게 적힙니다.</div>
+  <ul id="gateList"></ul>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>개인정보 처리방침</h1>
+    <p class="who" id="hWho">—</p>
+    <p class="dates">시행일 <b id="hFrom">—</b> · 마지막 고친 날 <b id="hEdit">—</b></p>
+  </header>
+
+  <div class="intro">
+    <p id="hIntro">—</p>
+  </div>
+
+  <div id="secs"></div>
+
+  <footer>
+    <p id="hMore">—</p>
+    <p>이 방침을 고칠 때는 고친 내용과 시행일을 이 자리에 함께 적고, 바뀌기 전 방침도 확인할 수 있게 둡니다.</p>
+  </footer>
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────────────────────
+ * POL — 준법감시인이 채우는 칸. <b>제가 지어서 채우지 않았습니다.</b>
+ *
+ * ★ 비어 있으면 그 칸은 「아직 채워지지 않았습니다」 라고 적힙니다 —
+ *   그럴듯한 법률 문장을 대신 넣지 않습니다. 틀린 방침은 없는 것보다
+ *   나쁩니다 (CLAUDE.md 1번).
+ * ★ 해당하지 않는 칸은 '해당없음' 이라고 적으십시오. 그러면 「해당하지
+ *   않습니다」 라고 적힙니다 — 「모른다」 와 「없다」 는 다릅니다 (1번).
+ * ★ 글 안에서 줄을 바꾸시려면 \n 을 쓰십시오. 날글 그대로 찍힙니다.
+ * ────────────────────────────────────────────────────────────────── */
+var POL = {
+  who:    '',   /* 누가 처리하나 — 상호 · 대표자 · 주소 */
+  from:   '',   /* 시행일 — 예: 2027-01-05 */
+  edit:   '',   /* 마지막 고친 날 */
+  intro:  '',   /* 머리글 — 무엇에 대한 방침인지 한두 줄 */
+  more:   '',   /* 바닥글 — 분쟁 조정·신고처 등 (해당없음 가능) */
+
+  /* ── 어느 경우에나 적는 칸 ────────────────────────────────── */
+  purpose:'',   /* 처리 목적 */
+  items:  '',   /* 처리하는 개인정보 항목 */
+  keep:   '',   /* 처리·보유 기간 */
+  destroy:'',   /* 파기 절차와 방법 */
+  rights: '',   /* 정보주체와 법정대리인의 권리·의무 및 행사 방법 */
+  officer:'',   /* 개인정보 보호책임자 또는 담당 부서 연락처 */
+  safety: '',   /* 안전성 확보조치 */
+
+  /* ── 해당하는 경우에만 — 아니면 '해당없음' ────────────────── */
+  third:  '',   /* 제3자 제공 */
+  trust:  '',   /* 처리 위탁 */
+  sensi:  '',   /* 민감정보 공개 가능성과 비공개를 고르는 방법 */
+  pseudo: '',   /* 가명정보 처리 */
+  auto:   '',   /* 쿠키 등 자동 수집 장치의 설치·운영과 거부 방법 */
+  abroad: '',   /* 국외 이전 */
+  agent:  ''    /* 국내대리인 */
+};
+
+/* ── 칸의 차례와 이름 — <b>여기 한 곳</b>에서만 정합니다 (5번) ────
+ * ⚠ 항목 수를 적지 않습니다. 찾아본 자료마다 10 · 11+4 · 15 · 24 로
+ *   다르게 세고 있어, 수를 적는 순간 그 줄이 거짓말이 됩니다 (1번).
+ *   법령 원문과 개인정보보호위원회의 작성지침을 직접 보고 맞추십시오.
+ * ───────────────────────────────────────────────────────────────── */
+var SECT = [
+  { k:'purpose', t:'처리 목적',                          w:'always', h:'받은 개인정보를 무엇에 쓰는지.' },
+  { k:'items',   t:'처리하는 개인정보 항목',              w:'always', h:'실제로 받는 칸을 그대로. 안 받는 것은 적지 않습니다.' },
+  { k:'keep',    t:'처리 및 보유 기간',                   w:'always', h:'언제까지 두고 언제 지우는지.' },
+  { k:'destroy', t:'파기 절차와 방법',                    w:'always', h:'어떻게 지우는지.' },
+  { k:'rights',  t:'정보주체와 법정대리인의 권리·의무 및 행사 방법', w:'always', h:'열람·정정·삭제·처리정지를 어디로 어떻게 요구하는지.' },
+  { k:'officer', t:'개인정보 보호책임자 · 담당 부서',     w:'always', h:'이름 또는 부서와 연락처.' },
+  { k:'safety',  t:'안전성 확보조치',                     w:'always', h:'무엇으로 지키는지.' },
+  { k:'third',   t:'제3자 제공',                          w:'if',     h:'누구에게 무엇을 왜 주는지. 안 주면 해당없음.' },
+  { k:'trust',   t:'처리 위탁',                           w:'if',     h:'맡기는 곳과 맡기는 일. 안 맡기면 해당없음.' },
+  { k:'sensi',   t:'민감정보 공개 가능성과 비공개 선택 방법', w:'if',  h:'해당 없으면 해당없음.' },
+  { k:'pseudo',  t:'가명정보 처리',                       w:'if',     h:'해당 없으면 해당없음.' },
+  { k:'auto',    t:'쿠키 등 자동 수집 장치',              w:'if',     h:'설치·운영과 거부 방법. 안 쓰면 해당없음.' },
+  { k:'abroad',  t:'국외 이전',                           w:'if',     h:'해당 없으면 해당없음.' },
+  { k:'agent',   t:'국내대리인',                          w:'if',     h:'지정하지 않았으면 해당없음.' }
+];
+var HEAD = [
+  { k:'who',   t:'누가 처리하나' }, { k:'from', t:'시행일' },
+  { k:'edit',  t:'마지막 고친 날' }, { k:'intro', t:'머리글' },
+  { k:'more',  t:'바닥글' }
+];
+
+var NONE = '해당없음';
+function polVal(p, k) { return String(((p || POL)[k] == null ? '' : (p || POL)[k])).trim(); }
+function polIsNone(v) { return v === NONE; }
+
+/* 무엇이 비었나 — 한 곳에서만 답합니다 (5번).
+   '해당없음' 은 <b>채운 것</b>입니다 — 사람이 그렇게 정한 것이니까요. */
+function polMissing(p) {
+  var out = [], i;
+  for (i = 0; i < HEAD.length; i++) if (!polVal(p, HEAD[i].k)) out.push(HEAD[i].t);
+  for (i = 0; i < SECT.length; i++) if (!polVal(p, SECT[i].k)) out.push(SECT[i].t);
+  return out;
+}
+function polReady(p) { return polMissing(p).length === 0; }
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 한 칸을 어떻게 적을까 — 비었으면 <b>비었다고</b> 적습니다.
+   그럴듯한 법률 문장을 대신 넣지 않습니다 (1번). */
+function polCell(v, hint) {
+  if (!v) return '<div class="todo">아직 채워지지 않았습니다 — 준법감시인이 주시는 글을 넣습니다.' +
+                 (hint ? '<br><span style="opacity:.8">' + esc(hint) + '</span>' : '') + '</div>';
+  if (polIsNone(v)) return '<p class="body none">해당하지 않습니다.</p>';
+  return '<p class="body">' + esc(v) + '</p>';
+}
+
+function polDraw() {
+  var h = '', i, s, v;
+  for (i = 0; i < SECT.length; i++) {
+    s = SECT[i]; v = polVal(null, s.k);
+    h += '<section data-k="' + esc(s.k) + '"><h2>' + esc(s.t) +
+         (s.w === 'if' ? '<span class="tag">해당하는 경우</span>' : '') + '</h2>' +
+         (v ? '' : '<p class="hint">' + esc(s.h) + '</p>') +
+         polCell(v, v ? '' : '') + '</section>';
+  }
+  $('secs').innerHTML = h;
+
+  $('hWho').textContent   = polVal(null, 'who')  || '—';
+  $('hFrom').textContent  = polVal(null, 'from') || '—';
+  $('hEdit').textContent  = polVal(null, 'edit') || '—';
+  var intro = polVal(null, 'intro'), more = polVal(null, 'more');
+  $('hIntro').innerHTML = intro
+    ? (polIsNone(intro) ? '<span class="none">해당하지 않습니다.</span>' : esc(intro))
+    : '<span style="color:var(--todo)">아직 채워지지 않았습니다 — 무엇에 대한 방침인지 한두 줄.</span>';
+  $('hMore').innerHTML = more
+    ? (polIsNone(more) ? '<span class="none">해당하지 않습니다.</span>' : esc(more))
+    : '<span style="color:var(--todo)">아직 채워지지 않았습니다 — 분쟁 조정·신고처 등.</span>';
+
+  var miss = polMissing();
+  if (miss.length) {
+    $('gate').className = 'on';
+    $('gateList').innerHTML = miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+  } else {
+    $('gate').className = '';
+  }
+}
+polDraw();
+</script>
+</body>
+</html>
