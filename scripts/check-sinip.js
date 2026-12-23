@@ -372,23 +372,36 @@ is(D.N.some(x => x.n.indexOf(33) >= 0 && x.n.indexOf(18) >= 0), '화면 순서�
     is(await pa.evaluate(() => { const s = document.querySelector('.sl.on'); return [...s.querySelectorAll('.k')].length >= 3 && [...s.querySelectorAll('.k')].every(e => e.classList.contains('t') || +e.style.strokeDashoffset === 0); }),
       '앞 장에 이미 그린 선(인생 한 줄 · 곡선)은 다시 긋지 않는다');
     is(!apErr.length, 'AP 덱 오류 없음 ' + apErr.join(' | '));
-    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X850)');
+    console.log('\n[13] 📝 수기 채점표 — A4 한 장에 딱 맞게 (판 X850) · 뒷면 전문가 2주 (판 X1140)');
     /* 사장님 말씀 2026-12-12 「이거 수기로 체크할수 있도록도 만들어 a4 한장에 딱 맞게 차게」 — 실제로 PDF 를 뽑아 잽니다 */
     const pq = await b.newPage({ viewport: { width: 900, height: 1200 } }); const a4Err = []; pq.on('pageerror', e => a4Err.push(e.message));
     await pq.goto('http://127.0.0.1:' + PORT + '/app/sinip-a4.html'); await pq.waitForTimeout(1200);
     const a4 = await pq.evaluate(() => { const s = document.getElementById('sh'), r = s.getBoundingClientRect(), k = [...s.children], last = k[k.length - 1].getBoundingClientRect();
       const pad = parseFloat(getComputedStyle(s).paddingBottom);
-      return { n: document.querySelectorAll('.r[data-n]').length, box: document.querySelectorAll('.r[data-n] .b').length, w: Math.round(r.width), h: Math.round(r.height), sh: s.scrollHeight, gap: Math.round(r.bottom - pad - last.bottom),
-        comp: document.querySelectorAll('.cp tbody tr').length, rule: /통과/.test(s.textContent) && /보완교육·재평가/.test(s.textContent), cut: [...document.querySelectorAll('.r[data-n] .t')].filter(t => t.scrollHeight > t.clientHeight + 1).length }; });
+      return { n: document.querySelectorAll('#sh .r[data-n]').length, box: document.querySelectorAll('#sh .r[data-n] .b').length, w: Math.round(r.width), h: Math.round(r.height), sh: s.scrollHeight, gap: Math.round(r.bottom - pad - last.bottom),
+        comp: document.querySelectorAll('.cp tbody tr').length, rule: /통과/.test(s.textContent) && /보완교육·재평가/.test(s.textContent), cut: [...document.querySelectorAll('#sh .r[data-n] .t')].filter(t => t.scrollHeight > t.clientHeight + 1).length }; });
     is(a4.n === 44 && a4.box === 176, '44과제 · 과제마다 1 · 2 · 3 · 4 칸 ← ' + a4.n + '과제 · ' + a4.box + '칸');
     is(a4.comp === 6 && a4.rule, '역량 다섯 줄 + 평균 · 최저 · 판정(통과 / 보완교육·재평가)');
     is(Math.abs(a4.w - 794) <= 2 && Math.abs(a4.h - 1123) <= 2 && a4.sh <= a4.h, '종이 = A4(210 × 297mm) · 넘치지 않음 ← ' + a4.w + '×' + a4.h + ' · 안 ' + a4.sh);
     is(a4.gap >= 0 && a4.gap <= 6, '아래까지 꽉 참 — 빈 띠 없음 ← 남은 ' + a4.gap + 'px');
     is(a4.cut === 0, '과제 이름이 칸 밖으로 잘리지 않음');
+    /* 🎓 판 X1140 — 뒷면 = 전문가 2주 열흘(EX_DAYS 한 곳) · 이 종이도 A4 한 쪽에 꽉 */
+    const bk = await pq.evaluate(() => { const s = document.getElementById('sh2'); if (!s || !s.children.length) return null; const r = s.getBoundingClientRect(), k = [...s.children], last = k[k.length - 1].getBoundingClientRect(), pad = parseFloat(getComputedStyle(s).paddingBottom);
+      return { d: [...s.querySelectorAll('.r[data-d]')].map(x => x.getAttribute('data-d')), box: s.querySelectorAll('.r[data-d] .b').length, ok: s.querySelectorAll('.r[data-d] .b3').length, pass: s.querySelectorAll('.r[data-d] .t em').length,
+        w: Math.round(r.width), h: Math.round(r.height), sh: s.scrollHeight, gap: Math.round(r.bottom - pad - last.bottom), cut: [...s.querySelectorAll('.r[data-d] .t')].filter(t => t.scrollHeight > t.clientHeight + 1).length,
+        fill: (() => { const D = s.querySelector('.days'), R = s.querySelectorAll('.days .r[data-d]'); return D && R.length ? Math.round(D.getBoundingClientRect().bottom - R[R.length - 1].getBoundingClientRect().bottom) : 99; })(),
+        wk: [...s.querySelectorAll('.days .s')].map(x => x.textContent), rule: /열흘 모두 3점 이상이면 「수료」/.test(s.textContent), law: /요건 충족 시/.test(s.textContent) && /심사 결과에 따릅니다/.test(s.textContent) }; });
+    const EXD = await pq.evaluate(() => typeof EX_DAYS === 'undefined' ? [] : EX_DAYS.map(d => d.k));
+    is(!!bk && bk.d.join() === EXD.join() && EXD.length === 10 && bk.box === 40 && bk.ok === 20 && bk.pass === 10, '(판 X1140) 뒷면 — 전문가 2주 열흘이 EX_DAYS 그대로 · 날마다 1~4 칸(3 · 4 = 완료 칸) · 통과 기준 ← ' + (bk && bk.d.join(',')));
+    is(!!bk && bk.wk.length === 2 && /1주차.*보장 전문가/.test(bk.wk[0]) && /2주차.*재무 전문가/.test(bk.wk[1]) && bk.rule && bk.law, '(판 X1140) 뒷면 — 주차 이름(EX_WK) · 수료 기준 · 세금 · 심사 문구');
+    is(!!bk && Math.abs(bk.w - 794) <= 2 && Math.abs(bk.h - 1123) <= 2 && bk.sh <= bk.h && bk.gap >= 0 && bk.gap <= 6 && bk.fill >= 0 && bk.fill <= 3 && bk.cut === 0, '(판 X1140) 뒷면도 A4 · 넘치지 않고 꽉 참(열흘 줄이 표 바닥까지) · 글이 안 잘림 ← ' + (bk && bk.w + '×' + bk.h + ' · 남은 ' + bk.gap + 'px · 표 바닥 ' + bk.fill + 'px · 잘림 ' + bk.cut));
     await pq.emulateMedia({ media: 'print' });
-    const pdf = (await pq.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })).toString('latin1');
-    const pgN = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
-    is(pgN === 1, '인쇄하면 딱 한 쪽 ← ' + pgN + '쪽');
+    const pgs = async () => ((await pq.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const pgN = await pgs();
+    await pq.evaluate(() => document.body.setAttribute('data-only', '1')); const pg1 = await pgs();
+    await pq.evaluate(() => document.body.setAttribute('data-only', '2')); const pg2 = await pgs();
+    await pq.evaluate(() => document.body.removeAttribute('data-only'));
+    is(pgN === 2 && pg1 === 1 && pg2 === 1, '인쇄하면 앞 · 뒤 딱 두 쪽 · 「앞면만」 · 「뒷면만」 은 한 쪽씩 ← ' + pgN + ' · ' + pg1 + ' · ' + pg2 + '쪽');
     is(!a4Err.length, '수기 채점표 오류 없음 ' + a4Err.join(' | '));
     is(await p.evaluate(() => { SN.view = 'sheet'; render(); const a = document.getElementById('a4Link'); return !!a && /^sinip-a4\.html(\?who=)?/.test(a.getAttribute('href')); }), '채점표 아래에 「📝 수기 채점표 A4」 — 그 교육생 머리 칸을 채워 엶');
     console.log('\n[14] 📒 노션 원본 펼침 — 과제마다 노션 대목이 원문 링크와 함께 (판 X849)');
