@@ -92,21 +92,26 @@ function bnbItems(){
     function num(k, d, lo, hi){ var v = parseFloat(g(k)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
     it.size = num('size', 100, 80, 125); it.dx = num('dx', 0, -120, 120); it.dy = num('dy', 0, -150, 150);
     if (bnb.adj[ri]){ it.size = bnb.adj[ri].size; it.dx = bnb.adj[ri].dx; it.dy = bnb.adj[ri].dy; }
-    /* 사진 짝 — ① 손으로 고른 것 ② 「사진 파일」 칸 이름 ③ 파일 이름에 성함이 든 것
-       ④ 파일 이름(두 글자 이상)이 성함 칸 안에 든 것(성함 칸에 「김도은 지점장」 처럼 직함이 붙어 있어도) */
+    /* 사진 짝 — ① 손으로 고른 것 ② 「사진 파일」 칸 이름과 <b>똑같은</b> 사진 ③ 파일 이름에 성함이 든 것
+       ④ 파일 이름(두 글자 이상)이 성함 칸 안에 든 것(성함 칸에 「김도은 지점장」 처럼 직함이 붙어 있어도)
+       ⑤ 「사진 파일」 칸 이름이 <b>들어 있는</b> 사진 — 맨 끝. 판 X1121: 양식 견본 「홍길동.jpg」 를 그대로 둔 채 성함만
+          바꿔 적으면, 이 칸이 성함보다 먼저 「홍길동_프로필.png」 를 집어 <b>다른 분 사진</b>을 조용히 붙였습니다. */
     var want = g('photo'), cand = [], pw = [], nm = bnbNorm(it.name);
+    function byName(){
+      if (!nm) return [];
+      var c = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(nm) >= 0; });
+      if (!c.length) c = bnb.files.filter(function(f){ var b = bnbBase(f.name); return b.length >= 2 && nm.indexOf(b) >= 0; });
+      return c;
+    }
     if (bnb.pick[ri] != null && bnb.files[bnb.pick[ri]]){ cand = [bnb.files[bnb.pick[ri]]]; it.match = 'hand'; }
+    else if (want && (byBase[bnbBase(want)] || []).length){ cand = byBase[bnbBase(want)]; it.match = 'col'; }
+    else if ((cand = byName()).length){ it.match = 'name'; }
     else if (want){
-      cand = byBase[bnbBase(want)] || [];
-      if (!cand.length) cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(bnbBase(want)) >= 0; });
+      cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(bnbBase(want)) >= 0; });
       if (!cand.length) pw.push('사진 「' + want + '」 이 고른 사진 중에 없음');
-      it.match = 'col';
-    } else if (nm){
-      cand = bnb.files.filter(function(f){ return bnbBase(f.name).indexOf(nm) >= 0; });
-      if (!cand.length) cand = bnb.files.filter(function(f){ var b = bnbBase(f.name); return b.length >= 2 && nm.indexOf(b) >= 0; });
-      if (!cand.length) pw.push('파일 이름에 「' + it.name + '」 이 든 사진이 없음');
-      it.match = 'name';
-    } else pw.push('사진 파일 칸이 비어 있음');
+      it.match = 'colpart';
+    } else if (nm){ pw.push('파일 이름에 「' + it.name + '」 이 든 사진이 없음'); it.match = 'name'; }
+    else pw.push('사진 파일 칸이 비어 있음');
     if (cand.length > 1) pw.push('사진이 ' + cand.length + '장 겹침');
     else if (cand.length === 1) it.file = cand[0];
     if (pw.length && bnb.files.length) pw[pw.length - 1] += ' — 맨 앞 「사진」 칸에서 골라 주세요';
@@ -114,6 +119,28 @@ function bnbItems(){
     if (!it.name) it.why.unshift('성함이 비어 있음');
     if (!it.weeks) it.why.unshift('주수가 비어 있음');
     items.push(it);
+  });
+  /* 판 X1121 — 사진 한 장이 <b>저절로</b> 두 분 이상에게 붙으면, 더 확실하게 짝지어진 분만 남기고 나머지는 멈춥니다.
+     확실한 정도 = 파일 이름에 <b>그분 성함</b>이 들었나(4) + 「사진 파일」 칸과 똑같나(2) · 일부만 같나(1).
+     손으로 고른 것 · 엑셀에 <b>똑같은 파일 이름</b>을 적은 것끼리는 사람이 정한 것이라 그대로 둡니다.
+     남의 얼굴로 축하 배너가 나가는 것이 가장 큰 사고입니다 (양식 견본 「홍길동.jpg」 를 안 지운 줄). */
+  function sure(it){
+    var b = bnbBase(it.file.name), nm = bnbNorm(it.name);
+    return (nm && (b.indexOf(nm) >= 0 || (b.length >= 2 && nm.indexOf(b) >= 0)) ? 4 : 0) + (it.match === 'col' ? 2 : it.match === 'colpart' ? 1 : 0);
+  }
+  var byFile = {};
+  items.forEach(function(it){ if (it.file){ var k = bnb.files.indexOf(it.file); (byFile[k] = byFile[k] || []).push(it); } });
+  Object.keys(byFile).forEach(function(k){
+    var g = byFile[k].filter(function(it){ return it.match !== 'hand'; }); if (g.length < 2) return;   /* 손으로 고른 줄은 남을 밀어내지도 않습니다 */
+    var sc = g.map(sure), top = Math.max.apply(null, sc);
+    var keep = g.filter(function(it, i){ return sc[i] === top; });
+    var meant = keep.every(function(it){ return it.match === 'col'; });   /* 엑셀에 똑같이 적은 것끼리 — 사람이 정한 것 */
+    g.forEach(function(it, i){
+      if (sc[i] === top && (keep.length === 1 || meant)) return;
+      var who = g.filter(function(o){ return o !== it; }).map(function(o){ return o.name || ('줄 ' + o.row); }).join(' · ');
+      it.why.push('사진 「' + it.file.name + '」 이 ' + who + ' 님에게도 붙음 — 맨 앞 「사진」 칸에서 이분 사진을 골라 주세요');
+      it.file = null;
+    });
   });
   return items;
 }
@@ -147,7 +174,7 @@ function bnbPaintList(){
     /* 사진 칸 — 저절로 짝지은 사진이 미리 골라져 있고, 틀리거나 비었으면 여기서 고릅니다 */
     var sel = '<select class="bnb-pick" data-ri="' + it.ri + '" aria-label="' + bnbEsc((it.name || ('줄 ' + it.row)) + ' 사진') + '"><option value="">— 사진 고르기 —</option>' +
       bnb.files.map(function(f, fi){ return '<option value="' + fi + '"' + (it.file === f ? ' selected' : '') + '>' + bnbEsc(f.name) + '</option>'; }).join('') + '</select>';
-    var how = it.file ? ({hand:'손으로 고름', col:'「사진 파일」 칸', name:'이름으로 짝'}[it.match] || '') : '';
+    var how = it.file ? ({hand:'손으로 고름', col:'「사진 파일」 칸', colpart:'「사진 파일」 칸(이름 일부)', name:'이름으로 짝'}[it.match] || '') : '';
     h += '<tr><td>' + (url ? '<img src="' + url + '" alt="">' : '') + (bnb.files.length ? sel : '') + (how ? '<small class="ok">' + how + '</small>' : '') +
       '</td><td>' + it.row + '</td><td>' + bnbEsc(it.name || '—') + (it.org ? '<br><small>' + bnbEsc(it.org) + '</small>' : '') +
       '</td><td>' + bnbEsc(it.weeks ? it.weeks + '주' : '—') + '</td><td class="' + (good ? 'ok' : 'no') + '">' +
@@ -197,8 +224,8 @@ function bnbGo(){
         bnbMsg(n + ' / ' + todo.length + ' — ' + it.name + ' 만드는 중…' + left + (todo.length > 1 ? ' (화면을 켜 두세요)' : '')); bnbPaintGrid();
         return new Promise(function(r){ setTimeout(r, 20); }).then(function(){ return bnImg(it.file._url || (it.file._url = URL.createObjectURL(it.file))).catch(function(){ throw new Error(bnOpenFail(it.file)); }); })
           .then(function(img){
-            var cut = bnCutout(img, 14), au = bnAuto(cut);
-            if (!au) throw new Error('사진에서 사람을 못 찾음 (배경이 단색인 사진이 잘 됩니다)');
+            var cut = bnCutout(img, 14), au = bnAuto(cut), why = bnCutWhy(au);
+            if (why) throw new Error(why);
             cut.auto = au;
             var o = {theme:it.theme, layout:it.layout, mode:it.modeAuto ? (au.half ? 'asis' : 'body') : it.mode, flip:au.vSide === 'left', size:it.size, dx:it.dx, dy:it.dy,
                      weeks:it.weeks, name:it.name, title:it.title, org:it.org};
@@ -257,7 +284,7 @@ function bnbEdit(i){
   var it = bnb.items[i]; if (!it || !it.file) return;
   bnImg(it.file._url).then(function(im){
     bnState.src = im; bnState.srcKey = 'bnb' + i + it.file.name + it.file.size; bnState.cut = null; bnState.flipUser = null; bnState.lastFull = null;
-    bnState.theme = it.theme; bnState.layout = it.layout; bnState.mode = it.mode; bnState.fromBatch = i;
+    bnState.theme = it.theme; bnState.layout = it.layout; bnState.mode = it.mode; bnState.fromBatch = i; bnState.heic = !!it.file.heicFrom;
     bnbSetChip('themes', it.theme); bnbSetChip('layouts', it.layout); bnbSetChip('modes', it.mode);
     [['weeks', it.weeks], ['name', it.name], ['title', it.title], ['org', it.org]].forEach(function(p){ document.getElementById(p[0]).value = p[1]; });
     [['sSize', it.size, '%'], ['sX', it.dx, ''], ['sY', it.dy, '']].forEach(function(p){ var s = document.getElementById(p[0]); s.value = p[1]; s.nextElementSibling.textContent = p[1] + p[2]; });
@@ -300,9 +327,17 @@ function bnbInit(){
     }).catch(function(e){ bnbMsg('명단을 못 읽었습니다: ' + e.message, true); });
   });
   document.getElementById('bnbPh').addEventListener('change', function(){
-    bnb.files = Array.prototype.slice.call(this.files || []); bnb.pick = {}; bnb.adj = {};
-    document.getElementById('bnbPhT').textContent = '사진 ' + bnb.files.length + '장';
-    bnbRebuild();
+    var raw = Array.prototype.slice.call(this.files || []);
+    bnbMsg('사진 ' + raw.length + '장을 여는 중…');
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 둡니다 (heic-fix.js · 판 X1110) */
+    (window.heicFix ? heicFix(raw) : Promise.resolve(raw)).then(function(fs){
+      bnb.files = fs; bnb.pick = {}; bnb.adj = {};
+      var st = window.heicFix ? heicFix.last : {n:0, fail:[]};
+      document.getElementById('bnbPhT').textContent = '사진 ' + bnb.files.length + '장';
+      bnbRebuild();
+      if (st.n || st.fail.length) bnbMsg((st.n ? '아이폰·맥 사진(HEIC) ' + st.n + '장을 JPG 로 풀었습니다 — 이 기기 안에서만' : '') +
+        (st.fail.length ? (st.n ? ' · ' : '') + '못 푼 사진: ' + st.fail.join(', ') : ''), !!st.fail.length);
+    });
   });
   document.getElementById('bnbGo').addEventListener('click', bnbGo);
   document.getElementById('bnbZip').addEventListener('click', bnbZipAll);

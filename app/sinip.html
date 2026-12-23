@@ -430,7 +430,7 @@ function renderEx(c){
     '<table class="xl" id="xlEx"><thead><tr><th class="w-no">일</th><th>그날 · 📖 공부</th><th class="w-ev dsk">3점 기준</th><th class="w-v">1</th><th class="w-v">2</th><th class="w-v">3</th><th class="w-v">4</th><th class="w-dt dsk">확인일</th></tr></thead><tbody>';
   for(w=1;w<=2;w++){
     var cnt=0,tot=0;for(i=0;i<EX_DAYS.length;i++)if(EX_DAYS[i].wk===w){tot++;if(exScore(c,EX_DAYS[i].k)>=SN_SCORE.done)cnt++;}
-    h+='<tr class="stg"><td colspan="'+(nar?6:8)+'">'+w+'주차 '+(w===1?'🩺':'🗺️')+' <small>'+(w===1?'보장 전문가 — 1~5권':'재무 전문가 — 6 · 7 · 8 · 9권 · 종합 모의상담')+'</small><span class="cnt">'+cnt+'/'+tot+'</span></td></tr>';
+    h+='<tr class="stg"><td colspan="'+(nar?6:8)+'">'+w+'주차 '+EX_WK[w].ico+' <small>'+EX_WK[w].t+'</small><span class="cnt">'+cnt+'/'+tot+'</span></td></tr>';
     for(i=0;i<EX_DAYS.length;i++){
       d=EX_DAYS[i];if(d.wk!==w)continue;s=exScore(c,d.k);o=(c.ex&&c.ex[d.k])||{};
       var tag=s>=SN_SCORE.done?'<small class="mb ok">✓ 완료 '+esc(o.d||'')+'</small>':s?'<small class="mb">'+SN_SCORE.lab[s]+' · 재실습</small>':'';
@@ -493,7 +493,7 @@ function renderComp(c){
      '<td>'+(j.avg===null?'—':j.avg)+'</td><td>'+(j.min===null?'—':j.min)+'</td><td>'+j.done+'/'+SN_TASKS.length+'</td><td>'+esc(c.law||'—')+'</td>'+
      '<td style="color:'+(j.pass?'#047857':'#C0262D')+';font-size:13px">'+esc(j.text)+'</td></tr></tbody></table>'+
      '<div style="padding:10px 14px 14px"><div style="font-size:12px;color:var(--sub);line-height:1.55">통과 = 과제 '+SN_RULE.tasks+'개 모두 3점 이상 · 4주차 역량 평균 '+SN_RULE.avg+' 이상 · 최저 '+SN_RULE.min+' 이상 · 준법 '+SN_RULE.law+'. 하나라도 안 되면 「'+SN_RULE.fail+'」.</div>'+
-     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4</a></div></div></div>';
+     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4 (앞 4주 · 뒤 전문가 2주)</a></div></div></div>';
   return h;
 }
 

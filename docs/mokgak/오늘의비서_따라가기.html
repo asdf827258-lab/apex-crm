@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>목각 — 오늘의 비서 「따라가기」</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+/* ── 목각 틀 — 이 옷은 <b>목각 것</b>입니다. 본체로 옮기지 않습니다 (CLAUDE.md) ── */
+:root{color-scheme:light;
+  --bg:#F2F4F6; --card:#FFFFFF; --ink:#191F28; --ink2:#333D4B; --sub:#4E5968; --mute:#8B95A1;
+  --line:#E5E8EB; --soft:#F2F4F6; --blue:#3182F6; --blue-d:#1B64DA; --blue-l:#E8F3FF;
+  --green:#03B26C; --green-l:#E5F8EF; --red:#F04452; --red-l:#FFEEF0;
+  --orange:#FF8A3D; --orange-l:#FFF1E7; --shadow:0 2px 12px rgba(0,27,55,.06);
+  --font:Pretendard,"Pretendard Variable","Noto Sans KR",-apple-system,sans-serif;
+}
+/* ── 본체(app/index.html :root)의 진짜 이름·값을 그대로 옮겨 둡니다 ──────────
+   따라가기(.bsf)는 **이 이름만** 읽습니다. 목각 틀의 위 색판과 섞지 마십시오 —
+   위는 목각 것, 아래는 본체 것입니다. 본체 값이 바뀌면 여기도 같이 고칩니다. */
+:root{
+  --t-bg:#F2F4F6; --t-bg-2:#F5F7F9; --t-card:#FFFFFF;
+  --t-ink:#191F28; --t-ink-2:#4E5968; --t-sub:#636C78; --t-sub2:var(--t-sub);
+  --t-line:#E5E8EB;
+  --t-point:#1A56DB; --t-point-d:#123A96; --t-point-l:#EBF3FF;
+  --t-pos:#059669; --t-pos-l:#ECFDF5; --t-neg:#DC2626; --t-neg-l:#FEF2F2;
+  --t-pur:#7C3AED; --t-pur-l:#F5F3FF;
+  --t-r:20px; --t-r-btn:15px; --t-r-sm:13px; --t-r-sheet:24px; --t-r-xs:10px;
+  --t-font:Pretendard,"Pretendard Variable","Noto Sans KR",-apple-system,sans-serif;
+  --shadow-sm:0 2px 12px rgba(0,27,55,.06);
+}
+/* ⛔ 어두운 화면은 두지 않습니다. 본체가 <meta name="color-scheme" content="light">
+     와 :root{color-scheme:light} 로 **밝은 화면 한 벌**로 못 박혀 있습니다
+     (2026-09-30 사장님 「블랙인데」 — 안드로이드 크롬 자동 다크로 242→34/255 로
+     뒤집혔던 자리). 목각에만 어두운 화면을 두면 없는 것을 보여 주게 됩니다 (1번). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+     letter-spacing:-.015em;word-break:keep-all;-webkit-text-size-adjust:100%}
+.mk-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+     padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.mk-top h1{font-size:17px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+.mk-top h1 small{display:block;font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0}
+.mk-top button{font:inherit;font-size:15px;font-weight:700;color:var(--sub);background:var(--soft);
+     border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+.mk-top button.on{background:var(--blue);color:#fff}
+.mk-note{font-size:15px;font-weight:700;color:var(--sub)}
+.mk-wrap{max-width:1360px;margin:0 auto;padding:20px 16px 64px;display:flex;gap:20px;
+     align-items:flex-start;flex-wrap:wrap}
+.mk-col{flex:1 1 360px;min-width:0}
+.mk-cap{font-size:15px;font-weight:800;color:var(--mute);margin:0 0 8px 4px}
+.mk-phone{width:390px;max-width:100%;height:844px;overflow:auto;background:var(--bg);
+     border:10px solid #222;border-radius:44px;padding:14px 12px;box-shadow:0 18px 50px rgba(0,27,55,.18)}
+.mk-pc{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
+.mk-note{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);
+     font-size:16px;color:var(--sub);margin-bottom:16px}
+.mk-note b{color:var(--ink)}
+.mk-note ul{margin:8px 0 0 18px}
+.mk-note li+li{margin-top:4px}
+.mk-warn{background:var(--orange-l);color:#7a4312;border-radius:14px;padding:12px 14px;
+     font-size:15px;font-weight:700;margin-top:10px}
+@media (max-width:900px){ .mk-phone{height:720px} }
+</style>
+</head>
+<body>
+
+<div class="mk-top">
+  <h1>목각 — 오늘의 비서 「따라가기」<small>견본 자료 · 눌러 보셔도 서버로 아무것도 안 갑니다</small></h1>
+  <span class="mk-note">☀️ 본체는 밝은 화면 한 벌입니다 (2026-09-30)</span>
+  <button id="mkReset" type="button">↺ 처음부터</button>
+</div>
+
+<div class="mk-wrap">
+  <div class="mk-col" style="flex:1 1 420px">
+    <p class="mk-cap">📱 폰 390</p>
+    <div class="mk-phone"><div id="bsPhone"></div></div>
+  </div>
+  <div class="mk-col" style="flex:2 1 520px">
+    <div class="mk-note">
+      <b>이 목각은 무엇인가</b>
+      <ul>
+        <li>「오늘의 AI 비서」 맨 위에 설 <b>따라가기</b> 한 판입니다 — 인사 → 카드 한 장씩 → 퇴근 전 브리핑.</li>
+        <li>단추는 <b>「했어요」 · 「못 했어요」 둘뿐</b>입니다. 못 했으면 <b>대신 전화 N통</b>이 바로 다음 장에 끼어듭니다.</li>
+        <li>점수는 <b>c6Data() 한 곳</b>에서만 나옵니다 — 따라가기는 점수를 따로 세거나 담지 않습니다.</li>
+        <li>밤사이 상담 준비가 <b>없는 분</b>에게는 아무 말도 지어내지 않습니다.</li>
+      </ul>
+      <div class="mk-warn">⚠ 아직 <b>본체에 안 붙였습니다</b> — 여기 보이는 고객·점수는 전부 지어낸 견본입니다.
+        본체에 붙일 때는 c6Data · HOME_V2.c6Plan · OS_ASST_Q 같은 <b>이미 있는 함수</b>를 그대로 부릅니다.</div>
+    </div>
+    <p class="mk-cap">🖥 넓은 화면</p>
+    <div class="mk-pc"><div id="bsPc"></div></div>
+  </div>
+</div>
+
+<script src="../../app/biseo-follow.js"></script>
+<script src="../../app/biseo-follow.sample.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* 견본 자료를 창에 깔고 두 자리에 같은 모듈을 세웁니다 */
+  function boot() {
+    window.BSF_SAMPLE.install(window, {});
+    if (window.__BSF_SAMPLE) { window.__BSF_SAMPLE.store = {}; }
+    ['bsPhone', 'bsPc'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.innerHTML = '';
+      window.BSF.mount(el);
+    });
+  }
+  boot();
+
+  document.getElementById('mkReset').addEventListener('click', boot);
+})();
+</script>
+</body>
+</html>
